@@ -9,3 +9,6 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Artefacto de auditoría generado por dump.sh
+dump.md
