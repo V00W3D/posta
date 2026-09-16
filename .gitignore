@@ -1,0 +1,11 @@
+# Rust: artefactos de compilación (los lockfiles SÍ se versionan: app binaria)
+target/
+
+# Node/bun: artefactos (lockfiles SÍ se versionan)
+node_modules/
+dist/
+
+# Entorno local — nunca subir secretos
+.env
+.env.*
+!.env.example
