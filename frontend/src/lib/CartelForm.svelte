@@ -26,6 +26,8 @@
 	let body = $state('');
 	let tag = $state('');
 	let zone = $state('');
+	let lat = $state('');
+	let lng = $state('');
 	let resolutionRule: ReglaResolucion = $state('expira');
 	let isPublishing = $state(false);
 	let errorMessage = $state<string | null>(null);
@@ -45,6 +47,10 @@
 		if (body.trim()) input.cuerpo = body.trim();
 		if (tag.trim()) input.tag = tag.trim();
 		if (zone.trim()) input.zone = zone.trim();
+		// Ubicación opcional: el backend valida que el punto caiga en una zona
+		// publicada (San Miguel de Tucumán) y asigna la zona automáticamente.
+		if (lat.trim() !== '') input.lat = Number(lat);
+		if (lng.trim() !== '') input.lng = Number(lng);
 
 		try {
 			const cartel = await crearCartel(input);
@@ -123,6 +129,33 @@
 			{/each}
 		</select>
 	</label>
+
+	<div class="mb-3 grid grid-cols-2 gap-2">
+		<label class="block">
+			<span class="mb-1 block text-sm font-medium text-gray-700">Latitud (opcional)</span>
+			<input
+				class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+				bind:value={lat}
+				type="number"
+				step="any"
+				placeholder="-26.8308"
+			/>
+		</label>
+		<label class="block">
+			<span class="mb-1 block text-sm font-medium text-gray-700">Longitud (opcional)</span>
+			<input
+				class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+				bind:value={lng}
+				type="number"
+				step="any"
+				placeholder="-65.2053"
+			/>
+		</label>
+	</div>
+	<p class="mb-3 -mt-2 text-xs text-gray-400">
+		Si ponés una ubicación, tiene que estar dentro del área verificada de Posta
+		(San Miguel de Tucumán); la zona se asigna sola.
+	</p>
 
 	{#if errorMessage}
 		<p class="mb-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-600">{errorMessage}</p>

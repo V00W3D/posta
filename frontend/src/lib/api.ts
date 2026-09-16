@@ -45,6 +45,8 @@ export interface CartelInput {
 	cuerpo?: string;
 	tag?: string;
 	zone?: string;
+	lat?: number;
+	lng?: number;
 	regla_resolucion?: ReglaResolucion;
 }
 
