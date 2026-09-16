@@ -28,9 +28,16 @@ BIN="backend/target/debug/posta-backend"
 ULTIMO_BUILD="sin compilado"
 [ -x "$BIN" ] && ULTIMO_BUILD=$(stat -c '%y' "$BIN" | cut -d. -f1)
 
-# --- Archivos incluidos (trackeados por git, excepto el dump y lockfiles) ---
+# --- Archivos incluidos (trackeados por git, sin binarios ni secretos) ---
 mapfile -t FILES < <(
-  git ls-files -z | tr '\0' '\n' | grep -v -E '(^|/)\.env\.' | grep -v -E '^\.env$' | grep -v -E '(^|/)\.gitignore$' | grep -v -E '(^|/)(bun\.lock|bun\.lockb|Cargo\.lock|package-lock\.json)$' | grep -v -E "^$OUT\$" | sort
+  git ls-files -z | tr '\0' '\n' \
+    | grep -v -E '(^|/)\.env\.' \
+    | grep -v -E '^\.env$' \
+    | grep -v -E '(^|/)\.gitignore$' \
+    | grep -v -E '(^|/)(bun\.lock|bun\.lockb|Cargo\.lock|package-lock\.json)$' \
+    | grep -v -E "^$OUT\$" \
+    | grep -v -E '\.(png|jpe?g|gif|webp|bmp|avif|svg|ico|icns|pdf|woff2?|ttf|otf|eot|mp3|mp4|webm|ogg|wav|zip|gz|tar|db|sqlite)$' \
+    | sort
 )
 
 TOTAL_FILES=${#FILES[@]}
