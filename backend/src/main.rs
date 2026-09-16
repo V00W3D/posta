@@ -9,6 +9,7 @@ mod db;
 use axum::{routing::get, Json, Router};
 use sqlx::PgPool;
 use std::net::SocketAddr;
+use tower_http::cors::{Any, CorsLayer};
 use tracing::info;
 
 /// Estado compartido: pool de conexiones, visible para los handlers de cartel.rs.
@@ -42,9 +43,24 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     info!("DB conectada");
 
     let state = AppState { pool };
+
+    // CORS de desarrollo: solo orígenes del frontend local (vite :1420).
+    // En producción se restringe al dominio real de Posta antes de liberar.
+    let cors = CorsLayer::new()
+        .allow_origin([
+            "http://localhost:1420".parse().unwrap(),
+            "http://127.0.0.1:1420".parse().unwrap(),
+        ])
+        .allow_methods(Any)
+        .allow_headers([
+            axum::http::header::CONTENT_TYPE,
+            axum::http::HeaderName::from_static("x-dev-user"),
+        ]);
+
     let app = Router::new()
         .route("/health", get(health))
         .merge(cartel::router())
+        .layer(cors)
         .with_state(state);
 
     let addr: SocketAddr = bind_addr.parse()?;
