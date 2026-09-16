@@ -37,8 +37,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let bind_addr = std::env::var("BIND_ADDR").unwrap_or_else(|_| "127.0.0.1:8080".into());
 
     let pool = db::init_pool(&database_url).await?;
-    sqlx::migrate!().run(&pool).await?;
-    info!("DB conectada y migraciones aplicadas");
+    info!("DB conectada");
 
     let state = AppState { pool };
     let app = Router::new()
