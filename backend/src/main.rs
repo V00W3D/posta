@@ -5,6 +5,7 @@
 
 pub mod cartel;
 mod db;
+mod geo;
 
 use axum::{routing::get, Json, Router};
 use sqlx::PgPool;
@@ -60,6 +61,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let app = Router::new()
         .route("/health", get(health))
         .merge(cartel::router())
+        .merge(geo::router())
         .layer(cors)
         .with_state(state);
 

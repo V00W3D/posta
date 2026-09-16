@@ -200,6 +200,18 @@ CREATE TABLE password_reset_tokens (
 );
 CREATE INDEX IF NOT EXISTS idx_pwreset_user ON password_reset_tokens(user_id);
 
+-- Zonas verificadas de Posta: la cartelera es hiperlocal, un cartel con
+-- ubicación solo es válido si cae dentro de alguna zona (point-in-polygon).
+-- boundary: anillo cerrado [[lat, lng], ...] con >= 3 puntos (sin PostGIS).
+CREATE TABLE zones (
+    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name       TEXT NOT NULL UNIQUE CHECK (char_length(name) BETWEEN 1 AND 120),
+    kind       TEXT NOT NULL DEFAULT 'ciudad',
+    boundary   JSONB NOT NULL,
+    source     TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 -- ============================================================
 -- CARTELES — la primitiva única del dominio
 -- ============================================================

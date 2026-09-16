@@ -67,6 +67,8 @@ async function manejarRespuesta<T>(res: Response): Promise<T> {
 		}
 		throw new Error(message);
 	}
+	// 204 No Content (p. ej. DELETE) no tiene cuerpo que parsear.
+	if (res.status === 204) return undefined as T;
 	return (await res.json()) as T;
 }
 
@@ -87,4 +89,23 @@ export async function crearCartel(input: CartelInput): Promise<Cartel> {
 	});
 	const body = await manejarRespuesta<{ data: Cartel }>(res);
 	return body.data;
+}
+
+/** Resuelve un cartel (PATCH /carteles/:id/resolver) — idempotente en el backend. */
+export async function resolverCartel(id: string): Promise<Cartel> {
+	const res = await pedir(`/carteles/${id}/resolver`, {
+		method: 'PATCH',
+		headers: { 'X-Dev-User': DEV_USER_ID }
+	});
+	const body = await manejarRespuesta<{ data: Cartel }>(res);
+	return body.data;
+}
+
+/** Baja blanda de un cartel (DELETE /carteles/:id) — 204 sin cuerpo. */
+export async function borrarCartel(id: string): Promise<void> {
+	const res = await pedir(`/carteles/${id}`, {
+		method: 'DELETE',
+		headers: { 'X-Dev-User': DEV_USER_ID }
+	});
+	await manejarRespuesta<void>(res);
 }

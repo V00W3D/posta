@@ -1,6 +1,6 @@
 // TYPE: Functional
 // ROLE: CRUD de carteles: expone los endpoints REST sobre v_carteles_activos (paso 3 del MVP).
-// RESPONSIBILITY: Validar entrada, aplicar reglas del cartel y servir listado, detalle, alta, resolución y baja blanda.
+// RESPONSIBILITY: Validar entrada, aplicar reglas del cartel —incluida la zona efectiva verificada contra geo::zona_de_punto— y servir listado, detalle, alta, resolución y baja blanda.
 // MAIN OPERATION: router() — monta /carteles con sus rutas; cada handler falla con error JSON uniforme si la DB no responde.
 
 use axum::{
@@ -272,6 +272,38 @@ async fn create_cartel(
     author_existe(&state.pool, author_id).await?;
     validar_create(&payload)?;
 
+    // Zona efectiva: la cartelera es hiperlocal. Con ubicación completa el
+    // punto DEBE caer en una zona publicada; si el usuario no mandó zone se
+    // asigna el nombre de la zona que contiene el punto. Punto fuera de toda
+    // zona → 400 y NO se inserta.
+    let zone_efectiva: Option<String> = match (payload.lat, payload.lng) {
+        (Some(lat), Some(lng)) => {
+            let zonas = crate::geo::cargar_zones(&state.pool).await?;
+            match crate::geo::zona_de_punto(&zonas, lat, lng) {
+                Some(zona) => payload
+                    .zone
+                    .as_deref()
+                    .filter(|z| !z.trim().is_empty())
+                    .map(|z| z.to_string())
+                    .or(Some(zona.name.clone())),
+                None => {
+                    return Err(ApiError::Validation(
+                        "La ubicación está fuera del área verificada de Posta (San Miguel de Tucumán)".into(),
+                    ))
+                }
+            }
+        }
+        // Sin ubicación: comportamiento histórico (zone tal como venga).
+        (None, None) => payload.zone.clone(),
+        // Ubicación incompleta: no hay punto que verificar contra zonas;
+        // se rechaza para que la regla hiperlocal no tenga puerta lateral.
+        _ => {
+            return Err(ApiError::Validation(
+                "lat y lng deben enviarse juntos para publicar con ubicación".into(),
+            ))
+        }
+    };
+
     let regla = payload.regla_resolucion.as_deref().unwrap_or("expira");
     let nuevo_id: Uuid = sqlx::query_scalar(
         "INSERT INTO carteles
@@ -287,7 +319,7 @@ async fn create_cartel(
     .bind(&payload.foto)
     .bind(payload.lat)
     .bind(payload.lng)
-    .bind(&payload.zone)
+    .bind(&zone_efectiva)
     .bind(regla)
     .fetch_one(&state.pool)
     .await?;

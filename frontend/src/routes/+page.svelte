@@ -99,7 +99,7 @@
 	{:else}
 		<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 			{#each filteredPosters as poster (poster.id)}
-				<CartelCard cartel={poster} />
+				<CartelCard cartel={poster} onchange={loadPosters} />
 			{/each}
 		</div>
 	{/if}
