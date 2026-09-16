@@ -1,3 +1,54 @@
-fn main() {
-    println!("Hello, world!");
+// TYPE: Functional
+// ROLE: Punto de entrada del backend: levanta el pool y sirve Axum (paso 2 del MVP).
+// RESPONSIBILITY: Cargar config, conectar DB, iniciar migraciones y arrancar el servidor.
+// MAIN OPERATION: main() — escucha en BIND_ADDR; falla si la DB no responde.
+
+mod db;
+
+use axum::{routing::get, Json, Router};
+use sqlx::PgPool;
+use std::net::SocketAddr;
+use tracing::info;
+
+#[derive(Clone)]
+struct AppState {
+    pool: PgPool,
+}
+
+/// Health check: responde 200 solo si la DB responde una consulta.
+/// Es la verificación mínima de que pool + esquema están vivos.
+async fn health(axum::extract::State(state): axum::extract::State<AppState>) -> Json<serde_json::Value> {
+    let db_ok = sqlx::query_scalar::<_, i32>("SELECT 1")
+        .fetch_one(&state.pool)
+        .await
+        .is_ok();
+    Json(serde_json::json!({ "status": if db_ok { "ok" } else { "degraded" }, "db": db_ok }))
+}
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    dotenvy::dotenv().ok();
+    tracing_subscriber::fmt()
+        .with_env_filter(tracing_subscriber::EnvFilter::try_from_default_env()
+            .unwrap_or_else(|_| "info".into()))
+        .init();
+
+    let database_url = std::env::var("DATABASE_URL").expect("DATABASE_URL debe estar en .env");
+    let bind_addr = std::env::var("BIND_ADDR").unwrap_or_else(|_| "127.0.0.1:8080".into());
+
+    let pool = db::init_pool(&database_url).await?;
+    sqlx::migrate!().run(&pool).await?;
+    info!("DB conectada y migraciones aplicadas");
+
+    let state = AppState { pool };
+    let app = Router::new()
+        .route("/health", get(health))
+        .with_state(state);
+
+    let addr: SocketAddr = bind_addr.parse()?;
+    let listener = tokio::net::TcpListener::bind(addr).await?;
+    info!("API escuchando en {addr}");
+    axum::serve(listener, app).await?;
+
+    Ok(())
 }
