@@ -1,8 +1,9 @@
 // TYPE: Functional
-// ROLE: Punto de entrada del backend: levanta el pool y sirve Axum (paso 2 del MVP).
-// RESPONSIBILITY: Cargar config, conectar DB, iniciar migraciones y arrancar el servidor.
+// ROLE: Punto de entrada del backend: levanta el pool y sirve Axum (paso 3 del MVP).
+// RESPONSIBILITY: Cargar config, conectar DB y arrancar el servidor con los routers montados.
 // MAIN OPERATION: main() — escucha en BIND_ADDR; falla si la DB no responde.
 
+pub mod cartel;
 mod db;
 
 use axum::{routing::get, Json, Router};
@@ -10,9 +11,10 @@ use sqlx::PgPool;
 use std::net::SocketAddr;
 use tracing::info;
 
+/// Estado compartido: pool de conexiones, visible para los handlers de cartel.rs.
 #[derive(Clone)]
-struct AppState {
-    pool: PgPool,
+pub struct AppState {
+    pub pool: PgPool,
 }
 
 /// Health check: responde 200 solo si la DB responde una consulta.
@@ -42,6 +44,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let state = AppState { pool };
     let app = Router::new()
         .route("/health", get(health))
+        .merge(cartel::router())
         .with_state(state);
 
     let addr: SocketAddr = bind_addr.parse()?;
