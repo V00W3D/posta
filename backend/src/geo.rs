@@ -4,9 +4,9 @@
 // MAIN OPERATION: router() — monta GET /zona/verificar; cargar_zones() alimenta la verificación desde la DB.
 
 use axum::{
-    extract::{rejection::QueryRejection, Query, State},
-    routing::get,
     Json, Router,
+    extract::{Query, State, rejection::QueryRejection},
+    routing::get,
 };
 use serde::Deserialize;
 use serde_json::json;
@@ -45,8 +45,7 @@ pub fn point_in_polygon(lat: f64, lng: f64, ring: &[[f64; 2]]) -> bool {
         let (yj, xj) = (ring[j][0], ring[j][1]);
         // El segmento horizontal (yj == yi) corta el cortocircuito antes de
         // dividir por cero: la condición (yi > lat) != (yj > lat) es false.
-        let cruza = ((yi > lat) != (yj > lat))
-            && (lng < (xj - xi) * (lat - yi) / (yj - yi) + xi);
+        let cruza = ((yi > lat) != (yj > lat)) && (lng < (xj - xi) * (lat - yi) / (yj - yi) + xi);
         if cruza {
             inside = !inside;
         }
@@ -67,15 +66,15 @@ pub async fn cargar_zones(pool: &PgPool) -> Result<Vec<Zone>, sqlx::Error> {
         let id: Uuid = row.try_get("id")?;
         let name: String = row.try_get("name")?;
         let boundary_text: String = row.try_get("boundary")?;
-        let boundary: Vec<[f64; 2]> = serde_json::from_str(&boundary_text)
-            .map_err(|e| sqlx::Error::Decode(Box::new(e)))?;
+        let boundary: Vec<[f64; 2]> =
+            serde_json::from_str(&boundary_text).map_err(|e| sqlx::Error::Decode(Box::new(e)))?;
         zones.push(Zone { id, name, boundary });
     }
     Ok(zones)
 }
 
 /// Primera zona del catálogo (orden alfabético) que contiene el punto.
-pub fn zona_de_punto<'a>(zones: &'a [Zone], lat: f64, lng: f64) -> Option<&'a Zone> {
+pub fn zona_de_punto(zones: &[Zone], lat: f64, lng: f64) -> Option<&Zone> {
     zones
         .iter()
         .find(|z| point_in_polygon(lat, lng, &z.boundary))
@@ -99,9 +98,7 @@ async fn verificar_zona(
         ApiError::Validation("lat y lng son obligatorios y deben ser números".into())
     })?;
     if !q.lat.is_finite() || !(-90.0..=90.0).contains(&q.lat) {
-        return Err(ApiError::Validation(
-            "lat debe estar entre -90 y 90".into(),
-        ));
+        return Err(ApiError::Validation("lat debe estar entre -90 y 90".into()));
     }
     if !q.lng.is_finite() || !(-180.0..=180.0).contains(&q.lng) {
         return Err(ApiError::Validation(
@@ -110,7 +107,9 @@ async fn verificar_zona(
     }
     let zonas = cargar_zones(&state.pool).await?;
     let zona = zona_de_punto(&zonas, q.lat, q.lng);
-    Ok(Json(json!({ "data": { "dentro": zona.is_some(), "zona": zona.map(|z| z.name.as_str()) } })))
+    Ok(Json(
+        json!({ "data": { "dentro": zona.is_some(), "zona": zona.map(|z| z.name.as_str()) } }),
+    ))
 }
 
 /// Router del módulo: expone la verificación de zona sobre el estado compartido.

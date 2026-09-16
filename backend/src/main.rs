@@ -4,10 +4,11 @@
 // MAIN OPERATION: main() — escucha en BIND_ADDR; falla si la DB no responde.
 
 pub mod cartel;
+mod categoria;
 mod db;
 mod geo;
 
-use axum::{routing::get, Json, Router};
+use axum::{Json, Router, routing::get};
 use sqlx::PgPool;
 use std::net::SocketAddr;
 use tower_http::cors::{Any, CorsLayer};
@@ -21,7 +22,9 @@ pub struct AppState {
 
 /// Health check: responde 200 solo si la DB responde una consulta.
 /// Es la verificación mínima de que pool + esquema están vivos.
-async fn health(axum::extract::State(state): axum::extract::State<AppState>) -> Json<serde_json::Value> {
+async fn health(
+    axum::extract::State(state): axum::extract::State<AppState>,
+) -> Json<serde_json::Value> {
     let db_ok = sqlx::query_scalar::<_, i32>("SELECT 1")
         .fetch_one(&state.pool)
         .await
@@ -33,8 +36,9 @@ async fn health(axum::extract::State(state): axum::extract::State<AppState>) -> 
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     dotenvy::dotenv().ok();
     tracing_subscriber::fmt()
-        .with_env_filter(tracing_subscriber::EnvFilter::try_from_default_env()
-            .unwrap_or_else(|_| "info".into()))
+        .with_env_filter(
+            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
+        )
         .init();
 
     let database_url = std::env::var("DATABASE_URL").expect("DATABASE_URL debe estar en .env");
@@ -61,6 +65,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let app = Router::new()
         .route("/health", get(health))
         .merge(cartel::router())
+        .merge(categoria::router())
         .merge(geo::router())
         .layer(cors)
         .with_state(state);

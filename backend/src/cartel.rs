@@ -4,11 +4,11 @@
 // MAIN OPERATION: router() — monta /carteles con sus rutas; cada handler falla con error JSON uniforme si la DB no responde.
 
 use axum::{
+    Json, Router,
     extract::{Path, Query, State},
     http::{HeaderMap, StatusCode},
     response::{IntoResponse, Response},
     routing::{get, patch},
-    Json, Router,
 };
 use chrono::{DateTime, Utc};
 use serde::Deserialize;
@@ -19,24 +19,16 @@ use uuid::Uuid;
 
 use crate::AppState;
 
-/// Categorías fijas del dominio (CHECK de la tabla carteles).
-const CATEGORIAS: [&str; 6] = [
-    "Venta/Oferta",
-    "Objetos perdidos",
-    "Alerta/Reporte",
-    "Ayuda mutua",
-    "Propuesta",
-    "Servicio",
-];
-
 /// Reglas de resolución permitidas (CHECK de la tabla carteles).
 const REGLAS_RESOLUCION: [&str; 3] = ["consenso", "claim", "expira"];
 
 /// Columnas de la vista activa; se reutilizan en listado, detalle y alta.
+/// La vista expone `categoria` (SLUG del catálogo) + metadata de presentación.
 const SELECT_ACTIVO: &str = "id, author_id, author_username, categoria, titulo, cuerpo, tag, lat, lng, zone, regla_resolucion, resolved, created_at, expires_at FROM v_carteles_activos";
 
-/// Mismas columnas pero desde tabla + join users, para resolver (la vista excluye resueltos).
-const SELECT_TABLA: &str = "c.id, c.author_id, u.username AS author_username, c.categoria, c.titulo, c.cuerpo, c.tag, c.lat, c.lng, c.zone, c.regla_resolucion, c.resolved, c.created_at, c.expires_at FROM carteles c JOIN users u ON u.id = c.author_id";
+/// Mismas columnas pero desde tabla + join usuarios + join catálogo, para
+/// resolver (la vista excluye resueltos). `categoria` = slug de categorias.
+const SELECT_TABLA: &str = "c.id, c.author_id, u.username AS author_username, c2.slug AS categoria, c.titulo, c.cuerpo, c.tag, c.lat, c.lng, c.zone, c.regla_resolucion, c.resolved, c.created_at, c.expires_at FROM carteles c JOIN users u ON u.id = c.author_id JOIN categorias c2 ON c2.id = c.categoria_id";
 
 /// Cartel tal como lo expone la API (mapeo runtime de v_carteles_activos).
 #[derive(Debug, Clone, serde::Serialize)]
@@ -87,6 +79,7 @@ struct ListQuery {
 }
 
 /// Cuerpo de POST /carteles. `cuerpo` por defecto '' si no llega.
+/// `categoria` es el SLUG del catálogo (ej. "venta_oferta"), no el label.
 #[derive(Debug, Deserialize)]
 struct CreateCartelRequest {
     categoria: String,
@@ -143,7 +136,11 @@ impl IntoResponse for ApiError {
                 )
             }
         };
-        (status, Json(json!({ "error": { "code": code, "message": message } }))).into_response()
+        (
+            status,
+            Json(json!({ "error": { "code": code, "message": message } })),
+        )
+            .into_response()
     }
 }
 
@@ -155,9 +152,9 @@ fn parse_uuid(raw: &str) -> Result<Uuid, ApiError> {
 /// Identidad temporal: extrae el autor del header X-Dev-User.
 /// Punto único de reemplazo cuando exista auth real (token de sesión).
 fn dev_author(headers: &HeaderMap) -> Result<Uuid, ApiError> {
-    let raw = headers
-        .get("x-dev-user")
-        .ok_or_else(|| ApiError::Validation("Header X-Dev-User requerido (debe ser un UUID de usuario)".into()))?;
+    let raw = headers.get("x-dev-user").ok_or_else(|| {
+        ApiError::Validation("Header X-Dev-User requerido (debe ser un UUID de usuario)".into())
+    })?;
     let value = raw
         .to_str()
         .map_err(|_| ApiError::Validation("Header X-Dev-User debe ser un UUID válido".into()))?;
@@ -181,12 +178,9 @@ async fn author_existe(pool: &PgPool, id: Uuid) -> Result<(), ApiError> {
 }
 
 /// Valida el payload de alta contra las reglas del dominio (400 VALIDATION).
+/// La categoría NO se valida acá: se resuelve contra el catálogo en la DB
+/// dentro de create_cartel (única fuente de verdad del dominio).
 fn validar_create(p: &CreateCartelRequest) -> Result<(), ApiError> {
-    if !CATEGORIAS.contains(&p.categoria.as_str()) {
-        return Err(ApiError::Validation(
-            "categoria debe ser una de: Venta/Oferta, Objetos perdidos, Alerta/Reporte, Ayuda mutua, Propuesta, Servicio".into(),
-        ));
-    }
     let titulo_len = p.titulo.chars().count();
     if !(3..=120).contains(&titulo_len) {
         return Err(ApiError::Validation(
@@ -198,22 +192,24 @@ fn validar_create(p: &CreateCartelRequest) -> Result<(), ApiError> {
             "cuerpo no puede superar 2000 caracteres".into(),
         ));
     }
-    if let Some(regla) = &p.regla_resolucion {
-        if !REGLAS_RESOLUCION.contains(&regla.as_str()) {
-            return Err(ApiError::Validation(
-                "regla_resolucion debe ser una de: consenso, claim, expira".into(),
-            ));
-        }
+    if let Some(regla) = &p.regla_resolucion
+        && !REGLAS_RESOLUCION.contains(&regla.as_str())
+    {
+        return Err(ApiError::Validation(
+            "regla_resolucion debe ser una de: consenso, claim, expira".into(),
+        ));
     }
-    if let Some(lat) = p.lat {
-        if !lat.is_finite() || !(-90.0..=90.0).contains(&lat) {
-            return Err(ApiError::Validation("lat debe estar entre -90 y 90".into()));
-        }
+    if let Some(lat) = p.lat
+        && (!lat.is_finite() || !(-90.0..=90.0).contains(&lat))
+    {
+        return Err(ApiError::Validation("lat debe estar entre -90 y 90".into()));
     }
-    if let Some(lng) = p.lng {
-        if !lng.is_finite() || !(-180.0..=180.0).contains(&lng) {
-            return Err(ApiError::Validation("lng debe estar entre -180 y 180".into()));
-        }
+    if let Some(lng) = p.lng
+        && (!lng.is_finite() || !(-180.0..=180.0).contains(&lng))
+    {
+        return Err(ApiError::Validation(
+            "lng debe estar entre -180 y 180".into(),
+        ));
     }
     Ok(())
 }
@@ -272,6 +268,20 @@ async fn create_cartel(
     author_existe(&state.pool, author_id).await?;
     validar_create(&payload)?;
 
+    // Categoría: única fuente de verdad es el catálogo activo en la DB.
+    // El payload manda el slug (contrato estable); se resuelve el id, o 400.
+    let categoria_id: Uuid =
+        sqlx::query_scalar("SELECT id FROM categorias WHERE slug = $1 AND active = TRUE")
+            .bind(&payload.categoria)
+            .fetch_optional(&state.pool)
+            .await?
+            .ok_or_else(|| {
+                ApiError::Validation(format!(
+                    "categoria '{}' no existe en el catálogo activo",
+                    payload.categoria
+                ))
+            })?;
+
     // Zona efectiva: la cartelera es hiperlocal. Con ubicación completa el
     // punto DEBE caer en una zona publicada; si el usuario no mandó zone se
     // asigna el nombre de la zona que contiene el punto. Punto fuera de toda
@@ -286,11 +296,10 @@ async fn create_cartel(
                     .filter(|z| !z.trim().is_empty())
                     .map(|z| z.to_string())
                     .or(Some(zona.name.clone())),
-                None => {
-                    return Err(ApiError::Validation(
-                        "La ubicación está fuera del área verificada de Posta (San Miguel de Tucumán)".into(),
-                    ))
-                }
+                None => return Err(ApiError::Validation(
+                    "La ubicación está fuera del área verificada de Posta (San Miguel de Tucumán)"
+                        .into(),
+                )),
             }
         }
         // Sin ubicación: comportamiento histórico (zone tal como venga).
@@ -300,19 +309,19 @@ async fn create_cartel(
         _ => {
             return Err(ApiError::Validation(
                 "lat y lng deben enviarse juntos para publicar con ubicación".into(),
-            ))
+            ));
         }
     };
 
     let regla = payload.regla_resolucion.as_deref().unwrap_or("expira");
     let nuevo_id: Uuid = sqlx::query_scalar(
         "INSERT INTO carteles
-            (author_id, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, regla_resolucion)
+            (author_id, categoria_id, titulo, cuerpo, tag, foto, lat, lng, zone, regla_resolucion)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
          RETURNING id",
     )
     .bind(author_id)
-    .bind(&payload.categoria)
+    .bind(categoria_id)
     .bind(&payload.titulo)
     .bind(&payload.cuerpo)
     .bind(&payload.tag)
@@ -325,12 +334,16 @@ async fn create_cartel(
     .await?;
 
     let mut qb = QueryBuilder::<sqlx::Postgres>::new("SELECT ");
-    qb.push(SELECT_ACTIVO).push(" WHERE id = ").push_bind(nuevo_id);
+    qb.push(SELECT_ACTIVO)
+        .push(" WHERE id = ")
+        .push_bind(nuevo_id);
     let cartel = qb
         .build_query_as::<CartelOut>()
         .fetch_optional(&state.pool)
         .await?
-        .ok_or(ApiError::Internal("El cartel recién creado no aparece en la vista activa"))?;
+        .ok_or(ApiError::Internal(
+            "El cartel recién creado no aparece en la vista activa",
+        ))?;
     Ok((StatusCode::CREATED, Json(json!({ "data": cartel }))))
 }
 

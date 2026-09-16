@@ -4,7 +4,8 @@
 --                 y datos base (roles, países, géneros, tipos de dispositivo).
 -- DEFINES: users, user_names, user_last_names, roles, genders, nationalities,
 --          devices, device_types, sessions, email_verifications,
---          phone_verifications, password_reset_tokens, carteles + triggers/views.
+--          phone_verifications, password_reset_tokens, categories, zones,
+--          carteles + triggers/views.
 -- NOTA: Este archivo es idempotente DESTRUCTIVO en dev: DROP ... CASCADE y recrea.
 --       En producción se aplica una sola vez por esquema.
 
@@ -27,6 +28,7 @@ DROP TABLE IF EXISTS email_verifications CASCADE;
 DROP TABLE IF EXISTS sessions CASCADE;
 DROP TABLE IF EXISTS devices CASCADE;
 DROP TABLE IF EXISTS device_types CASCADE;
+DROP TABLE IF EXISTS categorias CASCADE;
 DROP TABLE IF EXISTS carteles CASCADE;
 DROP TABLE IF EXISTS user_last_names CASCADE;
 DROP TABLE IF EXISTS user_names CASCADE;
@@ -76,6 +78,29 @@ CREATE TABLE device_types (
     name       TEXT NOT NULL UNIQUE CHECK (name IN ('desktop', 'web', 'mobile')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Categorías del dominio: catálogo único (reemplaza el CHECK hardcodeado
+-- que obligaba a sincronizar schema.sql + cartel.rs + api.ts a mano).
+-- slug = clave estable en inglés/snake_case, usada como identificador de
+-- negocio en el frontend (nunca cambia aunque cambien los labels).
+-- accent_hex = color de acento de marca para esa categoría en la UI.
+-- icon = nombre de ícono (lucide-svelte) asociado.
+-- label_es / label_en: la app es internacional; i18n completo (tabla de
+-- traducciones) es prematuro con 2 locales conocidos.
+-- TODO: si se agregan más de ~3 locales, extraer a
+-- categoria_translations(categoria_id, locale, label).
+CREATE TABLE categorias (
+    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    slug       TEXT NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9_]+$'),
+    label_es   TEXT NOT NULL CHECK (char_length(label_es) BETWEEN 1 AND 60),
+    label_en   TEXT NOT NULL CHECK (char_length(label_en) BETWEEN 1 AND 60),
+    accent_hex TEXT NOT NULL CHECK (accent_hex ~* '^#[0-9a-f]{6}$'),
+    icon       TEXT NOT NULL,
+    sort_order SMALLINT NOT NULL DEFAULT 0,
+    active     BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_categorias_active_sort ON categorias(active, sort_order);
 
 -- ============================================================
 -- USERS — la entidad persona (usuario o anónimo total)
@@ -218,10 +243,8 @@ CREATE TABLE zones (
 CREATE TABLE carteles (
     id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     author_id        UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    categoria        TEXT NOT NULL CHECK (categoria IN (
-        'Venta/Oferta','Objetos perdidos','Alerta/Reporte',
-        'Ayuda mutua','Propuesta','Servicio'
-    )),
+    -- Categoría resuelta contra el catálogo: única fuente de verdad.
+    categoria_id     UUID NOT NULL REFERENCES categorias(id),
     titulo           TEXT NOT NULL CHECK (char_length(titulo) BETWEEN 3 AND 120),
     cuerpo           TEXT NOT NULL DEFAULT '' CHECK (char_length(cuerpo) <= 2000),
     tag              TEXT,
@@ -238,7 +261,7 @@ CREATE TABLE carteles (
     expires_at       TIMESTAMPTZ NOT NULL DEFAULT (now() + interval '30 days')
 );
 CREATE INDEX IF NOT EXISTS idx_carteles_zone ON carteles(zone);
-CREATE INDEX IF NOT EXISTS idx_carteles_categoria ON carteles(categoria);
+CREATE INDEX IF NOT EXISTS idx_carteles_categoria_id ON carteles(categoria_id);
 CREATE INDEX IF NOT EXISTS idx_carteles_created ON carteles(created_at DESC);
 
 -- ============================================================
@@ -387,13 +410,19 @@ JOIN devices d ON d.id = s.device_id
 JOIN device_types dt ON dt.id = d.device_type_id
 WHERE s.revoked_at IS NULL AND s.expires_at > now();
 
--- Carteles activos (sin soft-delete y sin resolver por expiración)
+-- Carteles activos (sin soft-delete y sin resolver por expiración).
+-- La categoría se expone como slug (contrato estable de la API) + metadata
+-- de presentación resuelta desde el catálogo, sin romper el JSON actual.
 CREATE VIEW v_carteles_activos AS
 SELECT
     c.id,
     c.author_id,
     u.username AS author_username,
-    c.categoria,
+    c2.slug AS categoria,
+    c2.label_es AS categoria_label_es,
+    c2.label_en AS categoria_label_en,
+    c2.accent_hex AS categoria_accent_hex,
+    c2.icon AS categoria_icon,
     c.titulo,
     c.cuerpo,
     c.tag,
@@ -406,54 +435,8 @@ SELECT
     c.expires_at
 FROM carteles c
 JOIN users u ON u.id = c.author_id
+JOIN categorias c2 ON c2.id = c.categoria_id
 WHERE c.deleted = FALSE
   AND c.resolved = FALSE
   AND c.expires_at > now();
 
--- ============================================================
--- SEED — datos base obligatorios
--- ============================================================
-
-INSERT INTO roles (name) VALUES ('admin'), ('user')
-ON CONFLICT (name) DO NOTHING;
-
-INSERT INTO genders (name) VALUES
-    ('Femenino'), ('Masculino'), ('No binario'), ('Otro'), ('Prefiero no decir')
-ON CONFLICT (name) DO NOTHING;
-
-INSERT INTO device_types (name) VALUES ('desktop'), ('web'), ('mobile')
-ON CONFLICT (name) DO NOTHING;
-
-INSERT INTO nationalities (iso2, name_spanish, lat, lng) VALUES
-    ('AR', 'Argentina',      -38.4161, -63.6167),
-    ('BO', 'Bolivia',        -16.2902, -63.5887),
-    ('BR', 'Brasil',         -14.2350, -51.9253),
-    ('CL', 'Chile',          -35.6751, -71.5430),
-    ('CO', 'Colombia',        4.5709, -74.2973),
-    ('CR', 'Costa Rica',      9.7489, -83.7534),
-    ('CU', 'Cuba',           21.5218, -77.7812),
-    ('DO', 'República Dominicana', 18.7357, -70.1627),
-    ('EC', 'Ecuador',        -1.8312, -78.1834),
-    ('SV', 'El Salvador',    13.7942, -88.8965),
-    ('ES', 'España',         40.4637,  -3.7492),
-    ('US', 'Estados Unidos', 37.0902, -95.7129),
-    ('FR', 'Francia',        46.2276,   2.2137),
-    ('GT', 'Guatemala',      15.7835, -90.2308),
-    ('HN', 'Honduras',       15.2000, -86.2419),
-    ('IT', 'Italia',         41.8719,  12.5674),
-    ('MX', 'México',         23.6345, -102.5528),
-    ('NI', 'Nicaragua',      12.8654, -85.2072),
-    ('PA', 'Panamá',          8.5380, -80.7821),
-    ('PY', 'Paraguay',      -23.4425, -58.4438),
-    ('PE', 'Perú',           -9.1900, -75.0152),
-    ('PT', 'Portugal',       39.3999,  -8.2245),
-    ('GB', 'Reino Unido',    55.3781,  -3.4360),
-    ('UY', 'Uruguay',       -32.5228, -55.7658),
-    ('VE', 'Venezuela',       6.4238, -66.5897),
-    ('DE', 'Alemania',       51.1657,  10.4515),
-    ('CA', 'Canadá',         56.1304, -106.3468),
-    ('AU', 'Australia',     -25.2744, 133.7751),
-    ('JP', 'Japón',          36.2048, 138.2529),
-    ('CN', 'China',          35.8617, 104.1954),
-    ('IN', 'India',          20.5937,  78.9629)
-ON CONFLICT (iso2) DO NOTHING;
