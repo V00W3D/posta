@@ -6,7 +6,8 @@
 use axum::extract::State;
 use axum::Json;
 
-use super::{AuthError, SessionToken};
+use super::AuthError;
+use super::helpers::{fetch_device_type_id, fetch_nationality_id, fetch_role_id, generate_token, hash_password};
 use crate::AppState;
 
 #[derive(serde::Deserialize)]
@@ -47,30 +48,14 @@ pub async fn handler(
         return Err(AuthError::Validation("Al menos un apellido es obligatorio".into()));
     }
 
-    // ── Hash de password (argon2id) ─────────────────────────────
-    use argon2::PasswordHasher;
-    let pass_hash = argon2::Argon2::default()
-        .hash_password(input.password.as_bytes())
-        .map_err(|e| AuthError::Validation(format!("Error al hashear password: {e}")))?
-        .to_string();
+    // ── Preparar datos ──────────────────────────────────────────
+    let pass_hash = hash_password(&input.password)?;
+    let role_id = fetch_role_id(&state.pool, "user").await?;
+    let nationality_id = fetch_nationality_id(&state.pool, &input.nationality_iso2).await?;
+    let device_type_id = fetch_device_type_id(&state.pool, "web").await?;
+    let (token, token_hash) = generate_token();
 
-    // ── Resolver nationality_id ─────────────────────────────────
-    let nationality_id: uuid::Uuid = sqlx::query_scalar(
-        "SELECT id FROM nationalities WHERE iso2 = $1"
-    )
-    .bind(&input.nationality_iso2)
-    .fetch_optional(&state.pool)
-    .await?
-    .ok_or_else(|| AuthError::Validation(format!("Nacionalidad '{}' no encontrada", input.nationality_iso2)))?;
-
-    // ── Resolver role_id (user por defecto via trigger, pero lo hacemos explícito) ──
-    let role_id: uuid::Uuid = sqlx::query_scalar(
-        "SELECT id FROM roles WHERE name = 'user'"
-    )
-    .fetch_one(&state.pool)
-    .await?;
-
-    // ── Transacción: crear user + names + last_names + sesión ───
+    // ── Transacción ─────────────────────────────────────────────
     let mut tx = state.pool.begin().await?;
 
     // Crear usuario
@@ -109,7 +94,7 @@ pub async fn handler(
     .execute(&mut *tx)
     .await?;
 
-    // Crear nombres medios (si hay)
+    // Crear nombres medios
     for (i, name) in input.middle_names.iter().enumerate() {
         if !name.is_empty() {
             sqlx::query(
@@ -137,14 +122,8 @@ pub async fn handler(
         }
     }
 
-    // Crear dispositivo (web por defecto)
-    let device_type_id: uuid::Uuid = sqlx::query_scalar(
-        "SELECT id FROM device_types WHERE name = 'web'",
-    )
-    .fetch_one(&mut *tx)
-    .await?;
-
-    let fingerprint = format!("register-{}", user_id); // TODO: real fingerprint from client
+    // Crear dispositivo
+    let fingerprint = format!("register-{}", user_id); // TODO: real fingerprint
     let device_id: uuid::Uuid = sqlx::query_scalar(
         r#"
         INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent)
@@ -158,8 +137,6 @@ pub async fn handler(
     .await?;
 
     // Crear sesión
-    let token = SessionToken::generate();
-    let token_hash = token.hash();
     sqlx::query(
         r#"
         INSERT INTO sessions (user_id, device_id, token_hash, expires_at)
@@ -176,8 +153,5 @@ pub async fn handler(
 
     tracing::info!("usuario registrado: {} ({})", input.username, user_id);
 
-    Ok(Json(RegisterOutput {
-        token: token.0,
-        user_id,
-    }))
+    Ok(Json(RegisterOutput { token, user_id }))
 }

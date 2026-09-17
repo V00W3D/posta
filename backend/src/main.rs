@@ -1,12 +1,13 @@
 // TYPE: Functional
-// ROLE: Punto de entrada del backend: levanta el pool y sirve Axum (paso 3 del MVP).
-// RESPONSIBILITY: Cargar config, conectar DB y arrancar el servidor con los routers montados.
+// ROLE: Punto de entrada del backend: levanta el pool y sirve Axum.
+// RESPONSIBILITY: Cargar config, conectar DB y arrancar el servidor.
 // MAIN OPERATION: main() — escucha en BIND_ADDR; falla si la DB no responde.
 
 pub mod auth;
 pub mod cartel;
 mod categoria;
 mod db;
+mod env;
 mod geo;
 pub mod posta;
 
@@ -16,14 +17,11 @@ use std::net::SocketAddr;
 use tower_http::cors::{Any, CorsLayer};
 use tracing::info;
 
-/// Estado compartido: pool de conexiones, visible para los handlers.
 #[derive(Clone)]
 pub struct AppState {
     pub pool: PgPool,
 }
 
-/// Health check: responde 200 solo si la DB responde una consulta.
-/// Es la verificación mínima de que pool + esquema están vivos.
 async fn health(
     axum::extract::State(state): axum::extract::State<AppState>,
 ) -> Json<serde_json::Value> {
@@ -43,16 +41,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         )
         .init();
 
-    let database_url = std::env::var("DATABASE_URL").expect("DATABASE_URL debe estar en .env");
-    let bind_addr = std::env::var("BIND_ADDR").unwrap_or_else(|_| "127.0.0.1:8080".into());
+    let database_url = env::required("DATABASE_URL");
+    let bind_addr = env::optional("BIND_ADDR", "127.0.0.1:8080");
 
     let pool = db::init_pool(&database_url).await?;
     info!("DB conectada");
 
     let state = AppState { pool };
 
-    // CORS de desarrollo: solo orígenes del frontend local (vite :1420).
-    // En producción se restringe al dominio real de Posta antes de liberar.
     let cors = CorsLayer::new()
         .allow_origin([
             "http://localhost:1420".parse().unwrap(),

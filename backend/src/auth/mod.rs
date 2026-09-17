@@ -1,8 +1,9 @@
 // TYPE: Functional
 // ROLE: Módulo de autenticación — registra, loguea, desloguea y extrae sesión.
-// RESPONSIBILITY: Router de auth, tipos compartidos, extractor AuthUser y middleware pool.
+// RESPONSIBILITY: Router de auth, tipos compartidos, extractor AuthUser y helpers.
 // MAIN OPERATION: router() — monta POST /auth/{register,login,logout} + pool injection layer.
 
+pub mod helpers;
 pub mod login;
 pub mod logout;
 pub mod middleware;
@@ -36,28 +37,7 @@ async fn inject_pool(
     next.run(req).await
 }
 
-// ── Tipos compartidos ─────────────────────────────────────────────
-
-/// Token opaco devuelto al cliente (SHA-256 hasheado en DB).
-pub struct SessionToken(pub String);
-
-impl SessionToken {
-    /// Genera un token aleatorio de 32 bytes en hex (64 chars).
-    pub fn generate() -> Self {
-        use rand::Rng;
-        let mut bytes = [0u8; 32];
-        rand::thread_rng().fill(&mut bytes);
-        Self(hex::encode(bytes))
-    }
-
-    /// SHA-256 del token para almacenar en DB.
-    pub fn hash(&self) -> String {
-        use sha2::{Sha256, Digest};
-        let mut hasher = Sha256::new();
-        hasher.update(self.0.as_bytes());
-        format!("{:x}", hasher.finalize())
-    }
-}
+// ── Errores ───────────────────────────────────────────────────────
 
 /// Errores de autenticación — se serializan como JSON 4xx.
 #[derive(Debug, thiserror::Error)]
