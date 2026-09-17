@@ -74,11 +74,11 @@
 </script>
 
 <article
-	class="group flex flex-col border border-ink-200 bg-paper-raised px-5 pt-4 pb-4 transition-[border-color,transform] duration-(--transition-base) hover:border-ink-300"
+	class="group flex flex-col border border-ink-200 bg-paper-raised px-5 pt-5 pb-4 transition-[border-color] duration-(--transition-base) hover:border-ink-300"
 	style="border-top: 2px solid {accent}; border-radius: var(--radius-xs);"
 >
 	<!-- Header: kicker + mapa -->
-	<div class="mb-2.5 flex items-center justify-between gap-2">
+	<div class="mb-3 flex items-center justify-between gap-2">
 		<Badge color={accent}>
 			{labelDe(cartel.categoria)}
 		</Badge>
@@ -100,15 +100,15 @@
 		{cartel.titulo}
 	</h3>
 	{#if cartel.cuerpo}
-		<p class="mt-1.5 line-clamp-3 text-body text-ink-700">{cartel.cuerpo}</p>
+		<p class="mt-2 line-clamp-3 text-body leading-relaxed text-ink-700">{cartel.cuerpo}</p>
 	{/if}
 
 	<!-- Footer: autor + fecha -->
 	<footer
-		class="mt-3 flex items-center justify-between gap-2 border-t border-ink-200 pt-2.5 text-caption text-ink-600"
+		class="mt-4 flex items-center justify-between gap-2 border-t border-ink-200 pt-3 text-caption text-ink-600"
 	>
 		<span>{cartel.author_username} · {cartel.zone ?? 'Sin zona'}</span>
-		<span>{formatDate(cartel.created_at)}</span>
+		<time datetime={cartel.created_at}>{formatDate(cartel.created_at)}</time>
 	</footer>
 
 	<!-- Acciones del autor -->

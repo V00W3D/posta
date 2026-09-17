@@ -67,7 +67,7 @@
 <svelte:window onkeydown={handleKeydown} />
 
 <!-- Masthead: cabecera editorial, no header de app -->
-<header class="border-b border-ink-300 bg-paper px-4 pt-6 pb-3">
+<header class="border-b border-ink-300 bg-paper px-4 pt-5 pb-3">
 	<div class="masthead-rule mx-auto flex max-w-5xl items-end justify-between">
 		<div>
 			<h1 class="font-display text-4xl font-semibold tracking-tight text-ink-900">Posta</h1>
@@ -77,32 +77,32 @@
 		</div>
 		<div class="flex items-center gap-2 pb-1">
 			<button
-				class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-sm text-ink-600 transition-colors hover:bg-brand-soft hover:text-brand"
+				class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm text-ink-600 transition-colors hover:bg-ink-200 hover:text-ink-900"
 				onclick={toggleTheme}
 				aria-label={getTheme() === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
 			>
 				{#if getTheme() === 'dark'}
-					<Sun size={18} />
+					<Sun size={16} />
 				{:else}
-					<Moon size={18} />
+					<Moon size={16} />
 				{/if}
 			</button>
 			<!-- Espacio reservado para perfil/sesión (auth futuro) -->
 			<div
-				class="h-9 w-9 rounded-sm border border-dashed border-ink-300 opacity-40"
+				class="h-8 w-8 rounded-sm border border-dashed border-ink-300 opacity-40"
 				title="Próximamente: sesión de usuario"
 			></div>
 		</div>
 	</div>
 
 	<!-- Navegación de secciones -->
-	<div class="mx-auto mt-4 max-w-5xl">
+	<div class="mx-auto mt-3 max-w-5xl">
 		<CategoryFilter selected={selectedCategory} onselect={(s) => (selectedCategory = s)} />
 	</div>
 </header>
 
 <!-- Contenido: columnas tipo clasificados -->
-<main class="mx-auto max-w-5xl px-4 py-6">
+<main class="mx-auto max-w-5xl px-4 py-8">
 	{#if isLoading}
 		<!-- Skeleton loading: cards fantasma en columnas -->
 		<div class="classifieds">
@@ -123,13 +123,13 @@
 	{:else if filteredPosters.length === 0}
 		<!-- Estado vacío con ilustración propia (sello de diario), no texto pelado -->
 		<div class="flex flex-col items-center py-20 text-center">
-			<svg width="72" height="72" viewBox="0 0 72 72" fill="none" aria-hidden="true" class="mb-4 opacity-70">
-				<circle cx="36" cy="36" r="33" stroke="var(--color-ink-300)" stroke-width="1.5" />
-				<circle cx="36" cy="36" r="25" stroke="var(--color-ink-300)" stroke-width="1.5" stroke-dasharray="3 4" />
+			<svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="mb-4 opacity-60">
+				<circle cx="32" cy="32" r="29" stroke="var(--color-ink-300)" stroke-width="1" />
+				<circle cx="32" cy="32" r="21" stroke="var(--color-ink-300)" stroke-width="1" stroke-dasharray="2 3" />
 				<path
-					d="M25 38 L33 46 L48 27"
+					d="M22 34 L29 41 L43 24"
 					stroke="var(--color-brand)"
-					stroke-width="3"
+					stroke-width="2.5"
 					stroke-linecap="round"
 					stroke-linejoin="round"
 					fill="none"
@@ -149,11 +149,11 @@
 
 <!-- Botón de publicar: sello, no círculo flotante genérico -->
 <button
-	class="fixed right-6 bottom-6 z-20 flex cursor-pointer items-center gap-2 rounded-md bg-brand px-5 py-3 text-white shadow-md transition hover:bg-brand-ink"
+	class="fixed right-6 bottom-6 z-20 flex cursor-pointer items-center gap-2 rounded-sm bg-brand px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-brand-ink"
 	onclick={() => (isFormOpen = true)}
 >
-	<PenLine size={18} />
-	<span class="font-medium">Publicar</span>
+	<PenLine size={16} />
+	<span>Publicar</span>
 </button>
 
 <!-- Modal de publicación -->

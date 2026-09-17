@@ -38,11 +38,11 @@
 		'inline-flex items-center justify-center gap-2 font-medium transition-colors duration-[var(--transition-fast)] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap';
 
 	const variants: Record<string, string> = {
-		brand: 'bg-ink-900 text-[var(--color-paper)] hover:bg-brand active:bg-brand-ink',
+		brand: 'bg-brand text-white hover:bg-brand-ink active:bg-brand-ink',
 		secondary:
-			'bg-transparent border border-ink-300 text-ink-900 hover:border-ink-900',
-		ghost: 'bg-transparent text-ink-700 hover:text-ink-900 hover:bg-ink-200',
-		danger: 'bg-transparent border border-danger text-danger hover:bg-danger hover:text-[var(--color-paper)]'
+			'bg-transparent border border-ink-300 text-ink-700 hover:border-ink-900 hover:text-ink-900',
+		ghost: 'bg-transparent text-ink-600 hover:text-ink-900 hover:bg-ink-200',
+		danger: 'bg-transparent border border-danger text-danger hover:bg-danger hover:text-white'
 	};
 
 	const sizes: Record<string, string> = {

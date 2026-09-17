@@ -27,7 +27,7 @@
 </script>
 
 <textarea
-	class="w-full resize-y rounded-xs border border-ink-300 bg-paper-raised px-3 py-2 text-body text-ink-900 placeholder:text-ink-600/60 transition-colors duration-(--transition-fast) focus:border-ink-900 focus:outline-none disabled:opacity-50"
+	class="w-full resize-y rounded-xs border border-ink-300 bg-paper-raised px-3 py-2 text-body text-ink-900 placeholder:text-ink-600/50 transition-colors duration-(--transition-fast) focus:border-brand focus:outline-none disabled:opacity-50"
 	{placeholder}
 	{disabled}
 	{rows}

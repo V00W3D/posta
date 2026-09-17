@@ -39,7 +39,7 @@
 	}: Props = $props();
 
 	const inputClass =
-		'w-full rounded-[var(--radius-xs)] border bg-paper-raised px-3 py-2 text-body text-ink-900 placeholder:text-ink-600/60 transition-colors duration-[var(--transition-fast)] focus:outline-none focus:border-ink-900';
+		'w-full rounded-[var(--radius-xs)] border bg-paper-raised px-3 py-2 text-body text-ink-900 placeholder:text-ink-600/50 transition-colors duration-[var(--transition-fast)] focus:outline-none focus:border-brand';
 </script>
 
 {#if label}

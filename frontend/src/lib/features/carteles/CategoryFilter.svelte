@@ -24,22 +24,22 @@
 	let { selected, onselect }: Props = $props();
 </script>
 
-<nav class="flex items-center gap-6 overflow-x-auto" aria-label="Filtrar por categoría">
+<nav class="flex items-center gap-1 overflow-x-auto" aria-label="Filtrar por categoría">
 	<button
-		class="type-kicker shrink-0 cursor-pointer border-b-2 py-2.5 whitespace-nowrap transition-colors {selected ===
+		class="type-kicker shrink-0 cursor-pointer border-b-2 py-2 px-1 whitespace-nowrap transition-colors {selected ===
 		'Todas'
 			? 'border-ink-900 text-ink-900!'
-			: 'border-transparent hover:text-ink-900!'}"
+			: 'border-transparent text-ink-600 hover:text-ink-900!'}"
 		onclick={() => onselect('Todas')}
 	>
 		Todas
 	</button>
 	{#each getCategorias() as c (c.slug)}
 		<button
-			class="type-kicker shrink-0 cursor-pointer border-b-2 py-2.5 whitespace-nowrap transition-colors {selected ===
+			class="type-kicker shrink-0 cursor-pointer border-b-2 py-2 px-1 whitespace-nowrap transition-colors {selected ===
 			c.slug
 				? 'text-ink-900!'
-				: 'border-transparent hover:text-ink-900!'}"
+				: 'border-transparent text-ink-600 hover:text-ink-900!'}"
 			style={selected === c.slug ? `border-color: ${accentDe(c.slug)};` : ''}
 			onclick={() => onselect(c.slug)}
 		>
