@@ -13,7 +13,7 @@
 	 */
 
 	import Badge from '$lib/design-system/primitives/Badge.svelte';
-	import { MapPin } from 'lucide-svelte';
+	import { MapPin } from '@lucide/svelte';
 
 	interface Props {
 		categoria: string;

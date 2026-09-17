@@ -16,7 +16,7 @@
 	import Badge from '$lib/design-system/primitives/Badge.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
-	import { MapPin } from 'lucide-svelte';
+	import { MapPin } from '@lucide/svelte';
 
 	interface Props {
 		/** Datos del cartel a renderizar. */

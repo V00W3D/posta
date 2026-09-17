@@ -17,7 +17,7 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
-	import { Plus, Sun, Moon } from 'lucide-svelte';
+	import { Plus, Sun, Moon } from '@lucide/svelte';
 
 	let posters: Cartel[] = $state([]);
 	let isLoading = $state(true);

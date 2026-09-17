@@ -7,7 +7,7 @@
 	 */
 
 	import { getToasts, dismissToast } from '$lib/stores/toast.svelte';
-	import { Info, CheckCircle, XCircle, AlertTriangle } from 'lucide-svelte';
+	import { Info, CheckCircle, XCircle, AlertTriangle } from '@lucide/svelte';
 
 	const icons = {
 		info: Info,
