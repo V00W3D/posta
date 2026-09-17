@@ -9,15 +9,19 @@ export const API_BASE_URL = 'http://127.0.0.1:8080';
 // Se reemplazará por el token de sesión cuando exista autenticación.
 export const DEV_USER_ID = '85db5954-07eb-4049-9910-c1f5fab73771';
 
-export const CATEGORIAS = [
-	'Venta/Oferta',
-	'Objetos perdidos',
-	'Alerta/Reporte',
-	'Ayuda mutua',
-	'Propuesta',
-	'Servicio'
-] as const;
-export type Categoria = (typeof CATEGORIAS)[number];
+// Catálogo de categorías — fuente de verdad en el backend (GET /categorias).
+// El frontend NO hardcodea la lista: se carga una vez y se guarda en
+// stores/categorias.svelte.ts. `slug` es la clave estable de negocio que viaja
+// en Cartel.categoria / CartelInput.categoria.
+export interface Categoria {
+	id: string;
+	slug: string;
+	label_es: string;
+	label_en: string;
+	accent_hex: string;
+	icon: string;
+	sort_order: number;
+}
 
 export const REGLAS_RESOLUCION = ['consenso', 'claim', 'expira'] as const;
 export type ReglaResolucion = (typeof REGLAS_RESOLUCION)[number];
@@ -26,7 +30,8 @@ export interface Cartel {
 	id: string;
 	author_id: string;
 	author_username: string;
-	categoria: Categoria;
+	/** Slug de categoría del catálogo de /categorias (fuente de verdad). */
+	categoria: string;
 	titulo: string;
 	cuerpo: string;
 	tag: string | null;
@@ -40,7 +45,8 @@ export interface Cartel {
 }
 
 export interface CartelInput {
-	categoria: Categoria;
+	/** Slug de categoría del catálogo de /categorias. */
+	categoria: string;
 	titulo: string;
 	cuerpo?: string;
 	tag?: string;
@@ -72,6 +78,12 @@ async function manejarRespuesta<T>(res: Response): Promise<T> {
 	// 204 No Content (p. ej. DELETE) no tiene cuerpo que parsear.
 	if (res.status === 204) return undefined as T;
 	return (await res.json()) as T;
+}
+
+export async function listarCategorias(): Promise<Categoria[]> {
+	const res = await pedir('/categorias');
+	const body = await manejarRespuesta<{ data: Categoria[] }>(res);
+	return body.data;
 }
 
 export async function listarCarteles(): Promise<Cartel[]> {

@@ -5,16 +5,15 @@
 	// MAIN OPERATION: loadPosters() y panel de alta con CartelForm.
 
 	import { onMount } from 'svelte';
-	import { CATEGORIAS, listarCarteles, type Cartel, type Categoria } from '$lib/api';
+	import { listarCarteles, type Cartel } from '$lib/api';
+	import { cargarCategorias, getCategorias, labelDe } from '$lib/stores/categorias.svelte';
 	import CartelCard from '$lib/CartelCard.svelte';
 	import CartelForm from '$lib/CartelForm.svelte';
-
-	type FiltroCategoria = Categoria | 'Todas';
 
 	let posters: Cartel[] = $state([]);
 	let isLoading = $state(true);
 	let loadError = $state<string | null>(null);
-	let selectedCategory: FiltroCategoria = $state('Todas');
+	let selectedCategory: string = $state('Todas');
 	let isFormOpen = $state(false);
 
 	// Filtro en cliente sobre los datos ya cargados (decisión: sin re-fetch).
@@ -25,6 +24,7 @@
 	);
 
 	onMount(() => {
+		cargarCategorias();
 		loadPosters();
 	});
 
@@ -70,9 +70,9 @@
 		<button class={tabClass(selectedCategory === 'Todas')} onclick={() => (selectedCategory = 'Todas')}>
 			Todas
 		</button>
-		{#each CATEGORIAS as categoria (categoria)}
-			<button class={tabClass(selectedCategory === categoria)} onclick={() => (selectedCategory = categoria)}>
-				{categoria}
+		{#each getCategorias() as c (c.slug)}
+			<button class={tabClass(selectedCategory === c.slug)} onclick={() => (selectedCategory = c.slug)}>
+				{c.label_es}
 			</button>
 		{/each}
 	</div>

@@ -4,15 +4,9 @@
 	// RESPONSIBILITY: Validar campos mínimos, enviar POST a /carteles y notificar al padre el resultado.
 	// MAIN OPERATION: publicar() — crearCartel(input) y avisar oncreated/error.
 
-	import {
-		CATEGORIAS,
-		crearCartel,
-		REGLAS_RESOLUCION,
-		type Cartel,
-		type CartelInput,
-		type Categoria,
-		type ReglaResolucion
-	} from '$lib/api';
+	import { onMount } from 'svelte';
+	import { crearCartel, REGLAS_RESOLUCION, type Cartel, type CartelInput, type ReglaResolucion } from '$lib/api';
+	import { cargarCategorias, getCategorias } from '$lib/stores/categorias.svelte';
 
 	interface Props {
 		oncreated: (cartel: Cartel) => void;
@@ -21,7 +15,7 @@
 
 	let { oncreated, oncancel }: Props = $props();
 
-	let category: Categoria = $state('Propuesta');
+	let category: string = $state('propuesta');
 	let title = $state('');
 	let body = $state('');
 	let tag = $state('');
@@ -31,6 +25,8 @@
 	let resolutionRule: ReglaResolucion = $state('expira');
 	let isPublishing = $state(false);
 	let errorMessage = $state<string | null>(null);
+
+	onMount(() => { cargarCategorias(); });
 
 	async function publish(event: SubmitEvent) {
 		event.preventDefault();
@@ -74,8 +70,8 @@
 			bind:value={category}
 			required
 		>
-			{#each CATEGORIAS as categoria (categoria)}
-				<option value={categoria}>{categoria}</option>
+			{#each getCategorias() as c (c.slug)}
+				<option value={c.slug}>{c.label_es}</option>
 			{/each}
 		</select>
 	</label>

@@ -6,7 +6,9 @@
 	//                 con auth real se reemplaza la comparación por el token).
 	// MAIN OPERATION: render del cartel + onchange() al resolver/borrar.
 
+	import { onMount } from 'svelte';
 	import { DEV_USER_ID, borrarCartel, resolverCartel, type Cartel } from '$lib/api';
+	import { cargarCategorias, labelDe, accentDe } from '$lib/stores/categorias.svelte';
 
 	interface Props {
 		cartel: Cartel;
@@ -19,6 +21,8 @@
 	// Solo el autor (dev) ve acciones; la autorización real llega con auth.
 	let esAutor = $derived(cartel.author_id === DEV_USER_ID);
 	let actuando = $state(false);
+
+	onMount(() => { cargarCategorias(); });
 
 	function formatDate(iso: string): string {
 		return new Date(iso).toLocaleDateString('es-AR');
@@ -54,8 +58,8 @@
 
 <article class="flex flex-col rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
 	<div class="mb-2 flex items-center justify-between gap-2">
-		<span class="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
-			{cartel.categoria}
+		<span class="rounded-full px-2 py-0.5 text-xs font-medium" style="background-color: {accentDe(cartel.categoria)}20; color: {accentDe(cartel.categoria)}">
+			{labelDe(cartel.categoria)}
 		</span>
 		{#if cartel.lat !== null && cartel.lng !== null}
 			<!-- Ver en mapa: web usa Google Maps; en Tauri se reemplazará por WebviewWindow. -->
