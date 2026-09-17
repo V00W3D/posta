@@ -1,16 +1,25 @@
 <script lang="ts">
-	// TYPE: Functional
-	// ROLE: Tarjeta de cartel — mapea el JSON de CartelOut directo a la UI.
-	// RESPONSIBILITY: Mostrar un Cartel y, cuando el autor es el usuario actual,
-	//                 exponer acciones de resolver y borrar (dev: DEV_USER_ID;
-	//                 con auth real se reemplaza la comparación por el token).
-	// MAIN OPERATION: render del cartel + onchange() al resolver/borrar.
+	/**
+	 * @component CartelCard
+	 * @description Tarjeta de cartel — renderiza un Cartel del backend con
+	 *              badge de categoría (color accent), acciones de resolver/borrar
+	 *              para el autor, y enlace al mapa. Usa primitives del design system.
+	 *
+	 * @prop {Cartel} cartel - Datos del cartel a renderizar.
+	 * @prop {() => void} [onchange] - Callback para recargar la lista tras una acción.
+	 */
 
-	import { onMount } from 'svelte';
 	import { DEV_USER_ID, borrarCartel, resolverCartel, type Cartel } from '$lib/features/carteles/api';
 	import { cargarCategorias, labelDe, accentDe } from '$lib/stores/categorias.svelte';
+	import { addToast } from '$lib/stores/toast.svelte';
+	import { formatDate } from '$lib/utils/format';
+	import Badge from '$lib/design-system/primitives/Badge.svelte';
+	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Modal from '$lib/design-system/primitives/Modal.svelte';
+	import { MapPin } from 'lucide-svelte';
 
 	interface Props {
+		/** Datos del cartel a renderizar. */
 		cartel: Cartel;
 		/** Callback para que el padre recargue la lista tras una acción. */
 		onchange?: () => void;
@@ -18,86 +27,103 @@
 
 	let { cartel, onchange }: Props = $props();
 
-	// Solo el autor (dev) ve acciones; la autorización real llega con auth.
+	/** Solo el autor (dev) ve acciones; la autorización real llega con auth. */
 	let esAutor = $derived(cartel.author_id === DEV_USER_ID);
 	let actuando = $state(false);
+	let showDeleteConfirm = $state(false);
 
-	onMount(() => { cargarCategorias(); });
-
-	function formatDate(iso: string): string {
-		return new Date(iso).toLocaleDateString('es-AR');
-	}
+	// Cargar catálogo de categorías al montar
+	cargarCategorias();
 
 	async function handleResolve() {
 		if (actuando) return;
 		actuando = true;
 		try {
 			await resolverCartel(cartel.id);
+			addToast('success', 'Cartel resuelto');
 			onchange?.();
 		} catch (error) {
-			window.alert(error instanceof Error ? error.message : 'Error al resolver');
+			addToast('error', error instanceof Error ? error.message : 'Error al resolver');
 		} finally {
 			actuando = false;
 		}
 	}
 
+	function confirmDelete() {
+		showDeleteConfirm = true;
+	}
+
 	async function handleDelete() {
+		showDeleteConfirm = false;
 		if (actuando) return;
-		if (!window.confirm(`¿Borrar el cartel «${cartel.titulo}»?`)) return;
 		actuando = true;
 		try {
 			await borrarCartel(cartel.id);
+			addToast('success', 'Cartel borrado');
 			onchange?.();
 		} catch (error) {
-			window.alert(error instanceof Error ? error.message : 'Error al borrar');
+			addToast('error', error instanceof Error ? error.message : 'Error al borrar');
 		} finally {
 			actuando = false;
 		}
 	}
 </script>
 
-<article class="flex flex-col rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+<article class="flex flex-col rounded-[var(--radius-md)] border border-ink-300 bg-paper-raised p-4 shadow-sm">
+	<!-- Header: badge + mapa -->
 	<div class="mb-2 flex items-center justify-between gap-2">
-		<span class="rounded-full px-2 py-0.5 text-xs font-medium" style="background-color: {accentDe(cartel.categoria)}20; color: {accentDe(cartel.categoria)}">
+		<Badge color={accentDe(cartel.categoria)}>
 			{labelDe(cartel.categoria)}
-		</span>
+		</Badge>
 		{#if cartel.lat !== null && cartel.lng !== null}
-			<!-- Ver en mapa: web usa Google Maps; en Tauri se reemplazará por WebviewWindow. -->
 			<a
-				class="text-xs text-gray-400 hover:text-green-700"
+				class="flex items-center gap-1 text-caption text-ink-600 hover:text-brand transition-colors"
 				href="https://www.google.com/maps/search/?api=1&query={cartel.lat},{cartel.lng}"
 				target="_blank"
 				rel="noreferrer"
 			>
-				📍 ver en mapa
+				<MapPin size={14} />
+				<span>ver en mapa</span>
 			</a>
 		{/if}
 	</div>
-	<h3 class="text-base font-semibold text-gray-900">{cartel.titulo}</h3>
+
+	<!-- Título + cuerpo -->
+	<h3 class="font-display text-body-lg font-semibold text-ink-900">{cartel.titulo}</h3>
 	{#if cartel.cuerpo}
-		<p class="mt-1 line-clamp-3 text-sm text-gray-600">{cartel.cuerpo}</p>
+		<p class="mt-1 line-clamp-3 text-body text-ink-600">{cartel.cuerpo}</p>
 	{/if}
-	<footer class="mt-3 flex items-center justify-between gap-2 text-xs text-gray-400">
+
+	<!-- Footer: autor + fecha -->
+	<footer class="mt-3 flex items-center justify-between gap-2 text-caption text-ink-600">
 		<span>{cartel.author_username} · {cartel.zone ?? 'Sin zona'}</span>
 		<span>{formatDate(cartel.created_at)}</span>
 	</footer>
 
+	<!-- Acciones del autor -->
 	{#if esAutor}
-		<div class="mt-3 flex justify-end gap-2 border-t border-gray-100 pt-2">
-			<button
-				class="rounded-md border border-green-700 px-3 py-1 text-xs font-medium text-green-700 hover:bg-green-50"
-				disabled={actuando}
-				onclick={handleResolve}
-			>
-				{actuando ? '…' : 'Resolver'}
-			</button>
-			<button
-				class="rounded-md border border-red-200 px-3 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
-				disabled={actuando}
-				onclick={handleDelete}
-			>
-				{actuando ? '…' : 'Borrar'}
-			</button>
+		<div class="mt-3 flex justify-end gap-2 border-t border-ink-300 pt-2">
+			<Button variant="secondary" size="sm" loading={actuando} onclick={handleResolve}>
+				Resolver
+			</Button>
+			<Button variant="danger" size="sm" loading={actuando} onclick={confirmDelete}>
+				Borrar
+			</Button>
 		</div>
 	{/if}
 </article>
+
+<!-- Modal de confirmación de borrado -->
+<Modal bind:open={showDeleteConfirm} title="Borrar cartel" onclose={() => showDeleteConfirm = false}>
+	<p class="mb-4 text-body text-ink-600">
+		¿Borrar el cartel «{cartel.titulo}»? Esta acción no se puede deshacer.
+	</p>
+	<div class="flex justify-end gap-2">
+		<Button variant="secondary" size="sm" onclick={() => showDeleteConfirm = false}>
+			Cancelar
+		</Button>
+		<Button variant="danger" size="sm" loading={actuando} onclick={handleDelete}>
+			Borrar
+		</Button>
+	</div>
+</Modal>

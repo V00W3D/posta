@@ -1,13 +1,27 @@
 <script lang="ts">
-	// Tarjeta de cartel de la cartelera — pieza base de la UI de Posta.
-	// Recibe los campos mínimos de un Cartel y los presenta como tarjeta.
+	/**
+	 * @component Card
+	 * @description Tarjeta de cartel legacy — pieza base original de la UI.
+	 *              Preferir CartelCard.svelte para uso en producción.
+	 *
+	 * @prop {string} categoria - Nombre de la categoría.
+	 * @prop {string} titulo - Título del cartel.
+	 * @prop {string} texto - Cuerpo del cartel.
+	 * @prop {string} autor - Nombre del autor.
+	 * @prop {string} barrio - Barrio/zona.
+	 * @prop {boolean} [conUbicacion=false] - Si tiene ubicación.
+	 */
+
+	import Badge from '$lib/design-system/primitives/Badge.svelte';
+	import { MapPin } from 'lucide-svelte';
+
 	interface Props {
 		categoria: string;
 		titulo: string;
 		texto: string;
 		autor: string;
 		barrio: string;
-		conUbicacion: boolean;
+		conUbicacion?: boolean;
 	}
 
 	let {
@@ -20,18 +34,19 @@
 	}: Props = $props();
 </script>
 
-<article class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+<article class="rounded-[var(--radius-md)] border border-ink-300 bg-paper-raised p-4 shadow-sm">
 	<div class="mb-2 flex items-center justify-between">
-		<span class="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
-			{categoria}
-		</span>
+		<Badge>{categoria}</Badge>
 		{#if conUbicacion}
-			<span class="text-xs text-gray-400" title="Tiene ubicación">📍 ver en mapa</span>
+			<span class="flex items-center gap-1 text-caption text-ink-600">
+				<MapPin size={14} />
+				ver en mapa
+			</span>
 		{/if}
 	</div>
-	<h3 class="text-base font-semibold text-gray-900">{titulo}</h3>
-	<p class="mt-1 text-sm text-gray-600">{texto}</p>
-	<footer class="mt-3 text-xs text-gray-400">
+	<h3 class="font-display text-body-lg font-semibold text-ink-900">{titulo}</h3>
+	<p class="mt-1 text-body text-ink-600">{texto}</p>
+	<footer class="mt-3 text-caption text-ink-600">
 		{autor} · {barrio}
 	</footer>
 </article>

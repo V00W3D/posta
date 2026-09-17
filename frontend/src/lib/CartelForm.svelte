@@ -1,15 +1,25 @@
 <script lang="ts">
-	// TYPE: Functional
-	// ROLE: Formulario de alta — recolecta los campos de un cartel nuevo y lo publica.
-	// RESPONSIBILITY: Validar campos mínimos, enviar POST a /carteles y notificar al padre el resultado.
-	// MAIN OPERATION: publicar() — crearCartel(input) y avisar oncreated/error.
+	/**
+	 * @component CartelForm
+	 * @description Formulario de alta — recolecta los campos de un cartel nuevo
+	 *              y lo publica. Organizado en secciones visuales, con primitives
+	 *              del design system y feedback vía Toast (no window.alert).
+	 *
+	 * @prop {() => void} oncreated - Callback cuando se crea el cartel exitosamente.
+	 * @prop {() => void} oncancel - Callback para cerrar el formulario.
+	 */
 
-	import { onMount } from 'svelte';
 	import { crearCartel, REGLAS_RESOLUCION, type Cartel, type CartelInput, type ReglaResolucion } from '$lib/features/carteles/api';
 	import { cargarCategorias, getCategorias } from '$lib/stores/categorias.svelte';
+	import { addToast } from '$lib/stores/toast.svelte';
+	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Input from '$lib/design-system/primitives/Input.svelte';
+	import Select from '$lib/design-system/primitives/Select.svelte';
 
 	interface Props {
+		/** Callback al crear el cartel exitosamente. */
 		oncreated: (cartel: Cartel) => void;
+		/** Callback para cancelar y cerrar el formulario. */
 		oncancel: () => void;
 	}
 
@@ -24,16 +34,28 @@
 	let lng = $state('');
 	let resolutionRule: ReglaResolucion = $state('expira');
 	let isPublishing = $state(false);
-	let errorMessage = $state<string | null>(null);
+	let showLocation = $state(false);
 
-	onMount(() => { cargarCategorias(); });
+	// Cargar catálogo de categorías
+	cargarCategorias();
+
+	/** Opciones del select de categorías (desde el store). */
+	const categoryOptions = $derived(
+		getCategorias().map((c) => ({ value: c.slug, label: c.label_es }))
+	);
+
+	/** Opciones del select de reglas de resolución. */
+	const resolutionOptions = [
+		{ value: 'consenso', label: 'Consenso — se resuelve entre las partes' },
+		{ value: 'claim', label: 'Reclamo — el primer interesado se lo lleva' },
+		{ value: 'expira', label: 'Expira — se cierra automáticamente' }
+	];
 
 	async function publish(event: SubmitEvent) {
 		event.preventDefault();
 		if (isPublishing) return;
 
 		isPublishing = true;
-		errorMessage = null;
 
 		const input: CartelInput = {
 			categoria: category,
@@ -43,135 +65,121 @@
 		if (body.trim()) input.cuerpo = body.trim();
 		if (tag.trim()) input.tag = tag.trim();
 		if (zone.trim()) input.zone = zone.trim();
-		// Ubicación opcional: el backend valida que el punto caiga en una zona
-		// publicada (San Miguel de Tucumán) y asigna la zona automáticamente.
-		if (lat.trim() !== '') input.lat = Number(lat);
-		if (lng.trim() !== '') input.lng = Number(lng);
+		if (lat.trim() !== '' && lng.trim() !== '') {
+			input.lat = Number(lat);
+			input.lng = Number(lng);
+		}
 
 		try {
 			const cartel = await crearCartel(input);
+			addToast('success', '¡Cartel publicado!');
 			oncreated(cartel);
 		} catch (error) {
-			errorMessage =
-				error instanceof Error ? error.message : 'Error inesperado al publicar';
+			addToast('error', error instanceof Error ? error.message : 'Error inesperado al publicar');
 		} finally {
 			isPublishing = false;
 		}
 	}
 </script>
 
-<form class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm" onsubmit={publish}>
-	<h2 class="mb-3 text-lg font-semibold text-gray-900">Publicar cartel</h2>
+<form class="rounded-[var(--radius-lg)] border border-ink-300 bg-paper-raised p-6 shadow-md" onsubmit={publish}>
+	<!-- Sección: Contenido -->
+	<h2 class="mb-4 font-display text-display-sm font-semibold text-ink-900">Publicar cartel</h2>
 
-	<label class="mb-2 block">
-		<span class="mb-1 block text-sm font-medium text-gray-700">Categoría</span>
-		<select
-			class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+	<div class="space-y-3">
+		<Select
+			label="Categoría"
 			bind:value={category}
+			options={categoryOptions}
 			required
-		>
-			{#each getCategorias() as c (c.slug)}
-				<option value={c.slug}>{c.label_es}</option>
-			{/each}
-		</select>
-	</label>
+		/>
 
-	<label class="mb-2 block">
-		<span class="mb-1 block text-sm font-medium text-gray-700">Título</span>
-		<input
-			class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+		<Input
+			label="Título"
 			bind:value={title}
+			placeholder="Ej.: Bicicleta perdida en la plaza"
 			minlength={3}
 			maxlength={120}
 			required
-			placeholder="Ej.: Bicicleta perdida en la plaza"
 		/>
-	</label>
 
-	<label class="mb-2 block">
-		<span class="mb-1 block text-sm font-medium text-gray-700">Cuerpo (opcional)</span>
-		<textarea
-			class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
-			bind:value={body}
-			maxlength={2000}
-			rows={4}
-			placeholder="Contá los detalles…"
-		></textarea>
-	</label>
+		<label class="block">
+			<span class="mb-1 block text-body font-medium text-ink-900">Cuerpo (opcional)</span>
+			<textarea
+				class="w-full rounded-[var(--radius-sm)] border border-ink-300 bg-paper-raised px-3 py-2 text-body text-ink-900 placeholder:text-ink-600/50 transition-colors focus:outline-none focus:ring-2 focus:ring-brand/30"
+				bind:value={body}
+				maxlength={2000}
+				rows={4}
+				placeholder="Contá los detalles…"
+			></textarea>
+		</label>
 
-	<label class="mb-2 block">
-		<span class="mb-1 block text-sm font-medium text-gray-700">Tag (opcional)</span>
-		<input
-			class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+		<Input
+			label="Tag (opcional)"
 			bind:value={tag}
 			placeholder="Ej.: urgente"
 		/>
-	</label>
 
-	<label class="mb-2 block">
-		<span class="mb-1 block text-sm font-medium text-gray-700">Zona</span>
-		<input
-			class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+		<Input
+			label="Zona"
 			bind:value={zone}
 			placeholder="Ej.: Villa Crespo"
 		/>
-	</label>
-
-	<label class="mb-3 block">
-		<span class="mb-1 block text-sm font-medium text-gray-700">Regla de resolución</span>
-		<select class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" bind:value={resolutionRule}>
-			{#each REGLAS_RESOLUCION as regla (regla)}
-				<option value={regla}>{regla}</option>
-			{/each}
-		</select>
-	</label>
-
-	<div class="mb-3 grid grid-cols-2 gap-2">
-		<label class="block">
-			<span class="mb-1 block text-sm font-medium text-gray-700">Latitud (opcional)</span>
-			<input
-				class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
-				bind:value={lat}
-				type="number"
-				step="any"
-				placeholder="-26.8308"
-			/>
-		</label>
-		<label class="block">
-			<span class="mb-1 block text-sm font-medium text-gray-700">Longitud (opcional)</span>
-			<input
-				class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
-				bind:value={lng}
-				type="number"
-				step="any"
-				placeholder="-65.2053"
-			/>
-		</label>
 	</div>
-	<p class="mb-3 -mt-2 text-xs text-gray-400">
-		Si ponés una ubicación, tiene que estar dentro del área verificada de Posta
-		(San Miguel de Tucumán); la zona se asigna sola.
-	</p>
 
-	{#if errorMessage}
-		<p class="mb-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-600">{errorMessage}</p>
-	{/if}
-
-	<div class="flex justify-end gap-2">
+	<!-- Sección: Ubicación (colapsable) -->
+	<div class="mt-4">
 		<button
 			type="button"
-			class="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700"
-			onclick={oncancel}
-			disabled={isPublishing}
+			class="flex items-center gap-2 text-body font-medium text-brand hover:text-brand-ink transition-colors cursor-pointer"
+			onclick={() => showLocation = !showLocation}
 		>
+			<span class="text-body-lg">{showLocation ? '▾' : '▸'}</span>
+			Ubicación (opcional)
+		</button>
+
+		{#if showLocation}
+			<div class="mt-3 space-y-3 pl-6 border-l-2 border-ink-300">
+				<div class="grid grid-cols-2 gap-3">
+					<Input
+						label="Latitud"
+						bind:value={lat}
+						type="number"
+						step="any"
+						placeholder="-26.8308"
+					/>
+					<Input
+						label="Longitud"
+						bind:value={lng}
+						type="number"
+						step="any"
+						placeholder="-65.2053"
+					/>
+				</div>
+				<p class="text-caption text-ink-600">
+					Si ponés una ubicación, tiene que estar dentro del área verificada de Posta
+					(San Miguel de Tucumán); la zona se asigna sola.
+				</p>
+			</div>
+		{/if}
+	</div>
+
+	<!-- Sección: Resolución -->
+	<div class="mt-4">
+		<Select
+			label="Cómo se resuelve"
+			bind:value={resolutionRule}
+			options={resolutionOptions}
+		/>
+	</div>
+
+	<!-- Acciones -->
+	<div class="mt-6 flex justify-end gap-2">
+		<Button variant="secondary" onclick={oncancel} disabled={isPublishing}>
 			Cancelar
-		</button>
-		<button
-			type="submit"
-			class="rounded-md bg-green-700 px-4 py-2 text-sm font-medium text-white"
-			disabled={isPublishing}
-		>
+		</Button>
+		<Button variant="brand" type="submit" loading={isPublishing}>
 			{isPublishing ? 'Publicando…' : 'Publicar'}
-		</button>
+		</Button>
 	</div>
 </form>
