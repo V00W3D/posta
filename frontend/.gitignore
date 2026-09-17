@@ -21,6 +21,5 @@ Thumbs.db
 # Vite
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
-
-# Storybook
-/storybook-static
+# Playwright
+test-results
