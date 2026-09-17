@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Cargar GET /categorias una sola vez y exponer lookup por slug.
 // MAIN OPERATION: cargarCategorias() (idempotente) + helpers labelDe/accentDe.
 
-import { listarCategorias, type Categoria } from '$lib/api';
+import { listarCategorias, type Categoria } from '$lib/features/carteles/api';
 
 let categorias = $state<Categoria[]>([]);
 let cargadas = $state(false);

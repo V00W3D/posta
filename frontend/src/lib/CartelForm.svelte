@@ -5,7 +5,7 @@
 	// MAIN OPERATION: publicar() — crearCartel(input) y avisar oncreated/error.
 
 	import { onMount } from 'svelte';
-	import { crearCartel, REGLAS_RESOLUCION, type Cartel, type CartelInput, type ReglaResolucion } from '$lib/api';
+	import { crearCartel, REGLAS_RESOLUCION, type Cartel, type CartelInput, type ReglaResolucion } from '$lib/features/carteles/api';
 	import { cargarCategorias, getCategorias } from '$lib/stores/categorias.svelte';
 
 	interface Props {

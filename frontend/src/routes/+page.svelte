@@ -5,7 +5,7 @@
 	// MAIN OPERATION: loadPosters() y panel de alta con CartelForm.
 
 	import { onMount } from 'svelte';
-	import { listarCarteles, type Cartel } from '$lib/api';
+	import { listarCarteles, type Cartel } from '$lib/features/carteles/api';
 	import { cargarCategorias, getCategorias, labelDe } from '$lib/stores/categorias.svelte';
 	import CartelCard from '$lib/CartelCard.svelte';
 	import CartelForm from '$lib/CartelForm.svelte';

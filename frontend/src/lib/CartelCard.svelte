@@ -7,7 +7,7 @@
 	// MAIN OPERATION: render del cartel + onchange() al resolver/borrar.
 
 	import { onMount } from 'svelte';
-	import { DEV_USER_ID, borrarCartel, resolverCartel, type Cartel } from '$lib/api';
+	import { DEV_USER_ID, borrarCartel, resolverCartel, type Cartel } from '$lib/features/carteles/api';
 	import { cargarCategorias, labelDe, accentDe } from '$lib/stores/categorias.svelte';
 
 	interface Props {

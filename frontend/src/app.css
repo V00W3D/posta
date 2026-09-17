@@ -1,1 +1,181 @@
-@import "tailwindcss/index.css";
+/* TYPE: Declarative/Data
+ * ROLE: Design system tokens — fuente única de verdad para colores, tipografía,
+ *       espaciado y radios de Posta. Mapeados a Tailwind 4 vía @theme.
+ * RESPONSIBILITY: Definir tokens CSS custom properties (light/dark) y exponerlos
+ *                 como utilidades de Tailwind (bg-paper, text-ink-900, etc.).
+ * DEFINES: Paleta de color, escala tipográfica, radios, sombras, espaciado base.
+ */
+
+@import 'tailwindcss/index.css';
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/figtree';
+
+/* ============================================================
+ * TOKENS — Modo claro (default)
+ * ============================================================ */
+:root {
+	/* --- Color de marca (terracota) --- */
+	--color-brand:        #C1622B;
+	--color-brand-ink:    #7A3814;
+	--color-brand-soft:   #F3E1D3;
+
+	/* --- Superficies --- */
+	--color-paper:        #FAF7F1;
+	--color-paper-raised: #FFFFFF;
+
+	/* --- Tinta (texto + bordes) --- */
+	--color-ink-900:      #1B1B1F;
+	--color-ink-600:      #55565C;
+	--color-ink-300:      #D8D4CA;
+
+	/* --- Semánticos de sistema --- */
+	--color-success:      #5F7A52;
+	--color-warning:      #B7791F;
+	--color-danger:       #B4432A;
+
+	/* --- Sombras (cálidas, con tinte ink) --- */
+	--shadow-sm: 0 1px 2px rgb(27 27 31 / 0.06);
+	--shadow-md: 0 1px 2px rgb(27 27 31 / 0.06), 0 8px 24px rgb(27 27 31 / 0.06);
+	--shadow-lg: 0 2px 4px rgb(27 27 31 / 0.08), 0 16px 48px rgb(27 27 31 / 0.10);
+
+	/* --- Radios --- */
+	--radius-sm: 8px;
+	--radius-md: 12px;
+	--radius-lg: 20px;
+
+	/* --- Escala tipográfica (ratio 1.25) --- */
+	--font-display: 'Fraunces', Georgia, serif;
+	--font-body:    'Figtree', system-ui, sans-serif;
+
+	--text-display-lg: 2rem;       /* 32px */
+	--text-display:    1.6rem;     /* 25.6px */
+	--text-display-sm: 1.28rem;    /* 20.48px */
+	--text-body-lg:    1.125rem;   /* 18px */
+	--text-body:       1rem;       /* 16px */
+	--text-caption:    0.8rem;     /* 12.8px */
+
+	/* --- Espaciado base --- */
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-6: 1.5rem;
+	--space-8: 2rem;
+	--space-12: 3rem;
+	--space-16: 4rem;
+
+	/* --- Transiciones --- */
+	--transition-fast: 120ms ease;
+	--transition-base: 200ms ease;
+}
+
+/* ============================================================
+ * TOKENS — Modo oscuro
+ * ============================================================ */
+:root[data-theme='dark'] {
+	--color-brand:        #E08A52;
+	--color-brand-ink:    #F2B589;
+	--color-brand-soft:   #3A2A1F;
+
+	--color-paper:        #15161A;
+	--color-paper-raised: #1E2024;
+
+	--color-ink-900:      #F3F1EC;
+	--color-ink-600:      #A9A8A3;
+	--color-ink-300:      #34353B;
+
+	--color-success:      #93B27F;
+	--color-warning:      #D9A441;
+	--color-danger:       #E07456;
+
+	--shadow-sm: 0 1px 2px rgb(0 0 0 / 0.20);
+	--shadow-md: 0 1px 2px rgb(0 0 0 / 0.24), 0 8px 24px rgb(0 0 0 / 0.28);
+	--shadow-lg: 0 2px 4px rgb(0 0 0 / 0.28), 0 16px 48px rgb(0 0 0 / 0.32);
+}
+
+/* ============================================================
+ * MAPEO A TAILWIND 4 — @theme registra los tokens como utilidades
+ * ============================================================ */
+@theme {
+	/* Colores de marca */
+	--color-brand:        var(--color-brand);
+	--color-brand-ink:    var(--color-brand-ink);
+	--color-brand-soft:   var(--color-brand-soft);
+
+	/* Superficies */
+	--color-paper:        var(--color-paper);
+	--color-paper-raised: var(--color-paper-raised);
+
+	/* Tinta */
+	--color-ink-900:      var(--color-ink-900);
+	--color-ink-600:      var(--color-ink-600);
+	--color-ink-300:      var(--color-ink-300);
+
+	/* Semánticos */
+	--color-success:      var(--color-success);
+	--color-warning:      var(--color-warning);
+	--color-danger:       var(--color-danger);
+
+	/* Tipografía */
+	--font-display: var(--font-display);
+	--font-body:    var(--font-body);
+
+	/* Radios */
+	--radius-sm: var(--radius-sm);
+	--radius-md: var(--radius-md);
+	--radius-lg: var(--radius-lg);
+
+	/* Sombras */
+	--shadow-sm: var(--shadow-sm);
+	--shadow-md: var(--shadow-md);
+	--shadow-lg: var(--shadow-lg);
+
+	/* Espaciado */
+	--spacing-1:  var(--space-1);
+	--spacing-2:  var(--space-2);
+	--spacing-3:  var(--space-3);
+	--spacing-4:  var(--space-4);
+	--spacing-6:  var(--space-6);
+	--spacing-8:  var(--space-8);
+	--spacing-12: var(--space-12);
+	--spacing-16: var(--space-16);
+
+	/* Transiciones */
+	--transition-fast: var(--transition-fast);
+	--transition-base: var(--transition-base);
+}
+
+/* ============================================================
+ * ESTILOS GLOBALES BASE
+ * ============================================================ */
+
+/* Fuente body global */
+html {
+	font-family: var(--font-body);
+	color: var(--color-ink-900);
+	background-color: var(--color-paper);
+	transition: color var(--transition-base), background-color var(--transition-base);
+}
+
+/* Tipografía display */
+h1, h2, h3 {
+	font-family: var(--font-display);
+	font-optical-sizing: auto;
+}
+
+/* Hairlines cálidos (estilo editorial) */
+hr {
+	border-color: var(--color-ink-300);
+}
+
+/* Scrollbar sutil */
+::-webkit-scrollbar {
+	width: 6px;
+}
+::-webkit-scrollbar-track {
+	background: transparent;
+}
+::-webkit-scrollbar-thumb {
+	background: var(--color-ink-300);
+	border-radius: 3px;
+}
