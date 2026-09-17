@@ -6,13 +6,13 @@
 /// Macro para declarar rutas y componer sub-routers de forma compacta.
 ///
 /// Acepta 3-tuples `("METHOD", "/path", handler)` y expresiones de sub-router
-/// como `auth::rutas()`. Los items se separan con comas.
+/// como `auth::routes()`. Los items se separan con comas.
 ///
 /// ```ignore
 /// r!(
 ///     ("GET", "/health", health),
-///     auth::rutas(),
-///     cartel::rutas(),
+///     auth::routes(),
+///     posta::routes(),
 /// )
 /// ```
 #[macro_export]
@@ -34,7 +34,7 @@ macro_rules! r {
         __route $(.merge(r!($($rest)*)))?
     }};
 
-    // Item es una expresión de sub-router (ej: auth::rutas(), una variable, etc.)
+    // Item es una expresión de sub-router (ej: auth::routes(), una variable, etc.)
     ($subrouter:expr $(, $($rest:tt)*)?) => {{
         $subrouter $(.merge(r!($($rest)*)))?
     }};

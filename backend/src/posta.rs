@@ -1,7 +1,7 @@
 // TYPE: Functional
-// ROLE: CRUD de carteles/reportes: expone endpoints REST sobre v_carteles_activos.
-// RESPONSIBILITY: Validar entrada, aplicar zona y servir listado, detalle, alta, resolución y baja blanda.
-// MAIN OPERATION: routes() — monta /carteles con sus rutas; usa AuthUser y AppError.
+// ROLE: CRUD de postas: expone endpoints REST sobre v_postas_activas.
+// RESPONSIBILITY: Validar entrada, verificar zona y servir listado, detalle, alta, resolución y baja de postas.
+// MAIN OPERATION: routes() — monta /postas con sus rutas; usa AuthUser y AppError.
 
 use axum::{
     extract::{Path, Query},
@@ -20,11 +20,11 @@ use crate::utils::types::{Data, Response};
 use crate::utils::validate::validate;
 
 const RESOLUTION_RULES: [&str; 3] = ["consenso", "claim", "expira"];
-const SELECT_ACTIVE: &str = "id, author_id, author_username, categoria, titulo, cuerpo, tag, lat, lng, zone, regla_resolucion, resolved, created_at, expires_at FROM v_carteles_activos";
-const SELECT_TABLE: &str = "c.id, c.author_id, u.username AS author_username, c2.slug AS categoria, c.titulo, c.cuerpo, c.tag, c.lat, c.lng, c.zone, c.regla_resolucion, c.resolved, c.created_at, c.expires_at FROM carteles c JOIN users u ON u.id = c.author_id JOIN categorias c2 ON c2.id = c.categoria_id";
+const SELECT_ACTIVE: &str = "id, author_id, author_username, categoria, titulo, cuerpo, tag, lat, lng, zone, regla_resolucion, resolved, created_at, expires_at FROM v_postas_activas";
+const SELECT_TABLE: &str = "p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.lat, p.lng, p.zone, p.regla_resolucion, p.resolved, p.created_at, p.expires_at FROM postas p JOIN users u ON u.id = p.author_id JOIN categorias c ON c.id = p.categoria_id";
 
 #[derive(Debug, Clone, Serialize, FromRow)]
-pub struct ReportOut {
+pub struct PostaOut {
     pub id: Uuid,
     pub author_id: Uuid,
     pub author_username: String,
@@ -43,12 +43,13 @@ pub struct ReportOut {
 
 #[derive(Debug, Deserialize)]
 struct ListQuery {
+    q: Option<String>,
     zone: Option<String>,
     categoria: Option<String>,
 }
 
 #[derive(Debug, Deserialize, Validate)]
-struct CreateReportRequest {
+struct CreatePostaRequest {
     categoria: String,
     #[validate(length(min = 3, max = 120, message = "titulo must be between 3 and 120 characters"))]
     titulo: String,
@@ -67,7 +68,7 @@ fn parse_uuid(raw: &str) -> Result<Uuid, AppError> {
     Uuid::parse_str(raw).map_err(|_| AppError::Validation("id must be a valid UUID".into()))
 }
 
-fn validate_geo_and_rule(p: &CreateReportRequest) -> Result<(), AppError> {
+fn validate_geo_and_rule(p: &CreatePostaRequest) -> Result<(), AppError> {
     if let Some(rule) = &p.regla_resolucion && !RESOLUTION_RULES.contains(&rule.as_str()) {
         return Err(AppError::Validation("regla_resolucion must be one of: consenso, claim, expira".into()));
     }
@@ -80,34 +81,47 @@ fn validate_geo_and_rule(p: &CreateReportRequest) -> Result<(), AppError> {
     Ok(())
 }
 
-async fn list_reports(Query(q): Query<ListQuery>) -> Response<Json<Data<Vec<ReportOut>>>> {
+async fn list_postas(Query(q): Query<ListQuery>) -> Response<Json<Data<Vec<PostaOut>>>> {
     let mut qb = QueryBuilder::<sqlx::Postgres>::new("SELECT ");
     qb.push(SELECT_ACTIVE);
     let mut with_where = false;
+
+    if let Some(search) = q.q.as_deref().filter(|s| !s.trim().is_empty()) {
+        qb.push(if with_where { " AND " } else { " WHERE " })
+            .push("(titulo ILIKE ")
+            .push_bind(format!("%{search}%"))
+            .push(" OR cuerpo ILIKE ")
+            .push_bind(format!("%{search}%"))
+            .push(")");
+        with_where = true;
+    }
+
     if let Some(zone) = q.zone {
         qb.push(if with_where { " AND " } else { " WHERE " }).push("zone = ").push_bind(zone);
         with_where = true;
     }
+
     if let Some(categoria) = q.categoria {
         qb.push(if with_where { " AND " } else { " WHERE " }).push("categoria = ").push_bind(categoria);
     }
-    qb.push(" ORDER BY created_at DESC");
-    let data: Vec<ReportOut> = qb.build_query_as::<ReportOut>().fetch_all(&*crate::config::pgsql::POOL).await?;
+
+    qb.push(" ORDER BY created_at DESC LIMIT 50");
+    let data: Vec<PostaOut> = qb.build_query_as::<PostaOut>().fetch_all(&*crate::config::pgsql::POOL).await?;
     Ok(Json(Data::new(data)))
 }
 
-async fn get_report(Path(id_raw): Path<String>) -> Response<Json<Data<ReportOut>>> {
+async fn get_posta(Path(id_raw): Path<String>) -> Response<Json<Data<PostaOut>>> {
     let id = parse_uuid(&id_raw)?;
     let mut qb = QueryBuilder::<sqlx::Postgres>::new("SELECT ");
     qb.push(SELECT_ACTIVE).push(" WHERE id = ").push_bind(id);
-    let data = qb.build_query_as::<ReportOut>().fetch_optional(&*crate::config::pgsql::POOL).await?.ok_or(AppError::NotFound)?;
+    let data = qb.build_query_as::<PostaOut>().fetch_optional(&*crate::config::pgsql::POOL).await?.ok_or(AppError::NotFound)?;
     Ok(Json(Data::new(data)))
 }
 
-async fn create_report(
+async fn create_posta(
     auth: AuthUser,
-    Json(payload): Json<CreateReportRequest>,
-) -> Response<(StatusCode, Json<Data<ReportOut>>)> {
+    Json(payload): Json<CreatePostaRequest>,
+) -> Response<(StatusCode, Json<Data<PostaOut>>)> {
     validate(&payload)?;
     validate_geo_and_rule(&payload)?;
 
@@ -128,48 +142,48 @@ async fn create_report(
             }
         }
         (None, None) => payload.zone.clone(),
-        _ => return Err(AppError::Validation("lat and lng must both be provided for posts with location".into())),
+        _ => return Err(AppError::Validation("lat and lng must both be provided for postas with location".into())),
     };
 
     let rule = payload.regla_resolucion.as_deref().unwrap_or("expira");
     let new_id: Uuid = scalar!(
-        "INSERT INTO carteles (author_id, categoria_id, titulo, cuerpo, tag, foto, lat, lng, zone, regla_resolucion) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id",
+        "INSERT INTO postas (author_id, categoria_id, titulo, cuerpo, tag, foto, lat, lng, zone, regla_resolucion) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id",
         [auth.user_id, categoria_id, payload.titulo, payload.cuerpo, payload.tag, payload.foto, payload.lat, payload.lng, effective_zone, rule]
     )?;
 
     let mut qb = QueryBuilder::<sqlx::Postgres>::new("SELECT ");
     qb.push(SELECT_ACTIVE).push(" WHERE id = ").push_bind(new_id);
-    let data = qb.build_query_as::<ReportOut>().fetch_optional(&*crate::config::pgsql::POOL).await?
+    let data = qb.build_query_as::<PostaOut>().fetch_optional(&*crate::config::pgsql::POOL).await?
         .ok_or(AppError::NotFound)?;
     Ok((StatusCode::CREATED, Json(Data::new(data))))
 }
 
-async fn resolve_report(
+async fn resolve_posta(
     auth: AuthUser,
     Path(id_raw): Path<String>,
-) -> Response<Json<Data<ReportOut>>> {
+) -> Response<Json<Data<PostaOut>>> {
     let id = parse_uuid(&id_raw)?;
 
     let affected = crate::x!(
-        "UPDATE carteles SET resolved = TRUE, resolved_by = $2 WHERE id = $1 AND deleted = FALSE AND expires_at > now()",
+        "UPDATE postas SET resolved = TRUE, resolved_by = $2 WHERE id = $1 AND deleted = FALSE AND expires_at > now()",
         [id, auth.user_id]
     )?;
     if affected == 0 { return Err(AppError::NotFound); }
 
     let mut qb = QueryBuilder::<sqlx::Postgres>::new("SELECT ");
-    qb.push(SELECT_TABLE).push(" WHERE c.id = ").push_bind(id);
-    let data = qb.build_query_as::<ReportOut>().fetch_optional(&*crate::config::pgsql::POOL).await?
+    qb.push(SELECT_TABLE).push(" WHERE p.id = ").push_bind(id);
+    let data = qb.build_query_as::<PostaOut>().fetch_optional(&*crate::config::pgsql::POOL).await?
         .ok_or(AppError::NotFound)?;
     Ok(Json(Data::new(data)))
 }
 
-async fn delete_report(
+async fn delete_posta(
     _auth: AuthUser,
     Path(id_raw): Path<String>,
 ) -> Response<StatusCode> {
     let id = parse_uuid(&id_raw)?;
     let affected = crate::x!(
-        "UPDATE carteles SET deleted_at = now() WHERE id = $1 AND deleted = FALSE AND resolved = FALSE AND expires_at > now()",
+        "UPDATE postas SET deleted_at = now() WHERE id = $1 AND deleted = FALSE AND resolved = FALSE AND expires_at > now()",
         [id]
     )?;
     if affected == 0 { return Err(AppError::NotFound); }
@@ -178,10 +192,10 @@ async fn delete_report(
 
 pub fn routes() -> axum::Router {
     r!(
-        ("GET",    "/carteles",            list_reports),
-        ("POST",   "/carteles",            create_report),
-        ("GET",    "/carteles/{id}",       get_report),
-        ("DELETE", "/carteles/{id}",       delete_report),
-        ("PATCH",  "/carteles/{id}/resolver", resolve_report)
+        ("GET",    "/postas",            list_postas),
+        ("POST",   "/postas",            create_posta),
+        ("GET",    "/postas/{id}",       get_posta),
+        ("DELETE", "/postas/{id}",       delete_posta),
+        ("PATCH",  "/postas/{id}/resolver", resolve_posta)
     )
 }

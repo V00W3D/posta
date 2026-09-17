@@ -10,8 +10,7 @@ pub mod config;
 pub mod auth;
 pub mod category;
 pub mod geo;
-pub mod post;
-pub mod report;
+pub mod posta;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

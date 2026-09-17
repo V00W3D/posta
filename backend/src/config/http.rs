@@ -11,8 +11,7 @@ use tracing::info;
 use crate::auth;
 use crate::category;
 use crate::geo;
-use crate::post;
-use crate::report;
+use crate::posta;
 
 async fn health() -> Json<serde_json::Value> {
     let db_ok = sqlx::query_scalar::<_, i32>("SELECT 1")
@@ -46,10 +45,9 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     let app = r!(
         ("GET", "/health", health),
         auth::routes(),
-        report::routes(),
         category::routes(),
         geo::routes(),
-        post::routes(),
+        posta::routes(),
     )
     .layer(cors);
 

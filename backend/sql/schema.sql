@@ -5,14 +5,12 @@
 -- DEFINES: users, user_names, user_last_names, roles, genders, nationalities,
 --          devices, device_types, sessions, email_verifications,
 --          phone_verifications, password_reset_tokens, categories, zones,
---          carteles + triggers/views.
+--          postas + triggers/views.
 -- NOTA: Este archivo es idempotente DESTRUCTIVO en dev: DROP ... CASCADE y recrea.
 --       En producción se aplica una sola vez por esquema.
 
 -- ============================================================
 -- Posta — esquema completo
--- Diseño en 5FN: cada concepto atómico en su tabla; los datos
--- multivaluados (nombres, apellidos) van en tablas con posición.
 -- ============================================================
 
 -- ------------------------------------------------------------
@@ -21,7 +19,7 @@
 DROP VIEW IF EXISTS v_sessions_active CASCADE;
 DROP VIEW IF EXISTS v_user_devices CASCADE;
 DROP VIEW IF EXISTS v_users_full CASCADE;
-DROP VIEW IF EXISTS v_carteles_activos CASCADE;
+DROP VIEW IF EXISTS v_postas_activas CASCADE;
 DROP TABLE IF EXISTS password_reset_tokens CASCADE;
 DROP TABLE IF EXISTS phone_verifications CASCADE;
 DROP TABLE IF EXISTS email_verifications CASCADE;
@@ -36,7 +34,6 @@ DROP TABLE IF EXISTS posta_ubicaciones CASCADE;
 DROP TABLE IF EXISTS posta_fechas CASCADE;
 DROP TABLE IF EXISTS postas CASCADE;
 DROP TABLE IF EXISTS categorias CASCADE;
-DROP TABLE IF EXISTS carteles CASCADE;
 DROP TABLE IF EXISTS user_last_names CASCADE;
 DROP TABLE IF EXISTS user_names CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
@@ -86,16 +83,7 @@ CREATE TABLE device_types (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Categorías del dominio: catálogo único (reemplaza el CHECK hardcodeado
--- que obligaba a sincronizar schema.sql + cartel.rs + api.ts a mano).
--- slug = clave estable en inglés/snake_case, usada como identificador de
--- negocio en el frontend (nunca cambia aunque cambien los labels).
--- accent_hex = color de acento de marca para esa categoría en la UI.
--- icon = nombre de ícono (lucide-svelte) asociado.
--- label_es / label_en: la app es internacional; i18n completo (tabla de
--- traducciones) es prematuro con 2 locales conocidos.
--- TODO: si se agregan más de ~3 locales, extraer a
--- categoria_translations(categoria_id, locale, label).
+-- Categorías del dominio: catálogo único
 CREATE TABLE categorias (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     slug       TEXT NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9_]+$'),
@@ -109,75 +97,16 @@ CREATE TABLE categorias (
 );
 CREATE INDEX idx_categorias_active_sort ON categorias(active, sort_order);
 
--- ============================================================
--- POSTAS — la cosa real y citable de la que hablan los carteles
--- ============================================================
--- Una posta NO tiene categoría ni tipo rígido: puede representar un
--- evento, un comercio, cualquier hecho durable. Varios carteles de
--- distintas categorías pueden citar la MISMA posta (ver carteles.posta_id),
--- evitando que el mismo hecho se reescriba N veces.
-CREATE TABLE postas (
-    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    autor_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    titulo      TEXT NOT NULL CHECK (char_length(titulo) BETWEEN 3 AND 120),
-    descripcion TEXT NOT NULL DEFAULT '',
-    deleted     BOOLEAN NOT NULL DEFAULT FALSE,
-    deleted_at  TIMESTAMPTZ,
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE TRIGGER trg_postas_updated
-    BEFORE UPDATE ON postas
-    FOR EACH ROW EXECUTE FUNCTION fn_set_updated_at();
-
-CREATE TRIGGER trg_postas_deleted
-    BEFORE UPDATE OF deleted_at ON postas
-    FOR EACH ROW EXECUTE FUNCTION fn_sync_deleted();
-
--- N fechas por posta (una posta puede tener varias: "fecha del evento",
--- "límite de entradas", etc.) — `etiqueta` es libre, sin enum.
-CREATE TABLE posta_fechas (
+-- Zonas verificadas de Posta: la cartelera es hiperlocal, una posta con
+-- ubicación solo es válida si cae dentro de alguna zona (point-in-polygon).
+-- boundary: anillo cerrado [[lat, lng], ...] con >= 3 puntos (sin PostGIS).
+CREATE TABLE zones (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    posta_id   UUID NOT NULL REFERENCES postas(id) ON DELETE CASCADE,
-    etiqueta   TEXT,
-    inicio     TIMESTAMPTZ NOT NULL,
-    fin        TIMESTAMPTZ,
-    position   SMALLINT NOT NULL CHECK (position > 0),
-    UNIQUE (posta_id, position)
-);
-
--- N ubicaciones por posta ("sede" vs "punto de venta de entradas", etc.).
-CREATE TABLE posta_ubicaciones (
-    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    posta_id   UUID NOT NULL REFERENCES postas(id) ON DELETE CASCADE,
-    etiqueta   TEXT,
-    lat        DOUBLE PRECISION NOT NULL CHECK (lat BETWEEN -90 AND 90),
-    lng        DOUBLE PRECISION NOT NULL CHECK (lng BETWEEN -180 AND 180),
-    zone       TEXT,
-    position   SMALLINT NOT NULL CHECK (position > 0),
-    UNIQUE (posta_id, position)
-);
-
--- N urls por posta ("sitio oficial", "Instagram", "repo", etc.).
-CREATE TABLE posta_urls (
-    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    posta_id   UUID NOT NULL REFERENCES postas(id) ON DELETE CASCADE,
-    etiqueta   TEXT,
-    url        TEXT NOT NULL,
-    position   SMALLINT NOT NULL CHECK (position > 0),
-    UNIQUE (posta_id, position)
-);
-
--- Atributos libres clave/valor (patrón EAV liviano): lo heterogéneo entre
--- postas (precio, promo, cupo…) que no merece columna fija en `postas`.
-CREATE TABLE posta_atributos (
-    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    posta_id   UUID NOT NULL REFERENCES postas(id) ON DELETE CASCADE,
-    clave      TEXT NOT NULL,
-    valor      TEXT NOT NULL,
-    position   SMALLINT NOT NULL CHECK (position > 0),
-    UNIQUE (posta_id, position)
+    name       TEXT NOT NULL UNIQUE CHECK (char_length(name) BETWEEN 1 AND 120),
+    kind       TEXT NOT NULL DEFAULT 'ciudad',
+    boundary   JSONB NOT NULL,
+    source     TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- ============================================================
@@ -186,19 +115,14 @@ CREATE TABLE posta_atributos (
 CREATE TABLE users (
     id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     username          TEXT NOT NULL UNIQUE CHECK (char_length(username) BETWEEN 3 AND 30),
-    -- hash argon2id (formato PHC string), NUNCA la contraseña en claro
     pass_hash         TEXT NOT NULL,
-    -- email: OBLIGATORIO (login). vemail = email verificado confirmado
     email             TEXT NOT NULL UNIQUE CHECK (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
     vemail            TEXT UNIQUE,
-    -- teléfono opcional; vphone = teléfono verificado
     phone             TEXT UNIQUE,
     vphone            TEXT UNIQUE,
-    -- NULL = se asigna 'user' por trigger; admin se setea explícitamente
     role_id           UUID NOT NULL REFERENCES roles(id),
     gender_id         UUID REFERENCES genders(id),
     nationality_id    UUID NOT NULL REFERENCES nationalities(id),
-    -- soft delete: flag + timestamp sincronizados por trigger
     deleted           BOOLEAN NOT NULL DEFAULT FALSE,
     deleted_at        TIMESTAMPTZ,
     created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -214,10 +138,9 @@ CREATE TABLE user_names (
     position   SMALLINT NOT NULL CHECK (position > 0),
     UNIQUE (user_id, kind, position)
 );
--- Máximo UN primer nombre por usuario (los "middle" pueden ser N)
 CREATE UNIQUE INDEX uq_user_names_first ON user_names(user_id) WHERE kind = 'first';
 
--- Apellidos: N apellidos con posición (separados, como corresponde)
+-- Apellidos: N apellidos con posición
 CREATE TABLE user_last_names (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -229,10 +152,6 @@ CREATE TABLE user_last_names (
 -- ============================================================
 -- DISPOSITIVOS — identidad de hardware/cliente
 -- ============================================================
--- fingerprint_hash: SHA-256 hex de características ESTABLES del cliente
--- (user-agent normalizado + id persistente local, NUNCA la IP).
--- → VPN/cambio de red NO rompe la identidad del dispositivo.
--- last_ip es SOLO informativa (auditoría), no participa de la unicidad.
 CREATE TABLE devices (
     id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     device_type_id    UUID NOT NULL REFERENCES device_types(id),
@@ -244,13 +163,12 @@ CREATE TABLE devices (
 );
 
 -- ============================================================
--- SESIONES — N sesiones por usuario, pero 1 activa por dispositivo
+-- SESIONES — N sesiones por usuario, 1 activa por dispositivo
 -- ============================================================
 CREATE TABLE sessions (
     id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id            UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     device_id          UUID NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
-    -- token opaco hasheado; refresh_token para rotación futura
     token_hash         TEXT NOT NULL UNIQUE,
     refresh_token_hash TEXT UNIQUE,
     ip                 INET,
@@ -262,12 +180,11 @@ CREATE TABLE sessions (
 );
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_device ON sessions(device_id);
--- 1 sesión ACTIVA por usuario+dispositivo (revocadas no cuentan)
 CREATE UNIQUE INDEX uq_sessions_active_user_device
     ON sessions(user_id, device_id) WHERE revoked_at IS NULL;
 
 -- ============================================================
--- VERIFICACIONES (email / phone) — futuro auth
+-- VERIFICACIONES Y PASSWORDS
 -- ============================================================
 CREATE TABLE email_verifications (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -278,7 +195,6 @@ CREATE TABLE email_verifications (
     used_at    TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
--- máx 1 verificación de email pendiente por usuario
 CREATE UNIQUE INDEX uq_email_verif_pending ON email_verifications(user_id) WHERE used_at IS NULL;
 
 CREATE TABLE phone_verifications (
@@ -292,7 +208,6 @@ CREATE TABLE phone_verifications (
 );
 CREATE UNIQUE INDEX uq_phone_verif_pending ON phone_verifications(user_id) WHERE used_at IS NULL;
 
--- Recuperación de contraseña
 CREATE TABLE password_reset_tokens (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -303,25 +218,12 @@ CREATE TABLE password_reset_tokens (
 );
 CREATE INDEX IF NOT EXISTS idx_pwreset_user ON password_reset_tokens(user_id);
 
--- Zonas verificadas de Posta: la cartelera es hiperlocal, un cartel con
--- ubicación solo es válido si cae dentro de alguna zona (point-in-polygon).
--- boundary: anillo cerrado [[lat, lng], ...] con >= 3 puntos (sin PostGIS).
-CREATE TABLE zones (
-    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    name       TEXT NOT NULL UNIQUE CHECK (char_length(name) BETWEEN 1 AND 120),
-    kind       TEXT NOT NULL DEFAULT 'ciudad',
-    boundary   JSONB NOT NULL,
-    source     TEXT NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
 -- ============================================================
--- CARTELES — la primitiva única del dominio
+-- POSTAS — la entidad central de la aplicación
 -- ============================================================
-CREATE TABLE carteles (
+CREATE TABLE postas (
     id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     author_id        UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    -- Categoría resuelta contra el catálogo: única fuente de verdad.
     categoria_id     UUID NOT NULL REFERENCES categorias(id),
     titulo           TEXT NOT NULL CHECK (char_length(titulo) BETWEEN 3 AND 120),
     cuerpo           TEXT NOT NULL DEFAULT '' CHECK (char_length(cuerpo) <= 2000),
@@ -336,23 +238,70 @@ CREATE TABLE carteles (
     deleted          BOOLEAN NOT NULL DEFAULT FALSE,
     deleted_at       TIMESTAMPTZ,
     created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
-    expires_at       TIMESTAMPTZ NOT NULL DEFAULT (now() + interval '30 days'),
-    -- Cita opcional a una posta (el hecho real del que habla este cartel).
-    posta_id         UUID REFERENCES postas(id) ON DELETE SET NULL
+    updated_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+    expires_at       TIMESTAMPTZ NOT NULL DEFAULT (now() + interval '30 days')
 );
-CREATE INDEX IF NOT EXISTS idx_carteles_zone ON carteles(zone);
-CREATE INDEX IF NOT EXISTS idx_carteles_categoria_id ON carteles(categoria_id);
-CREATE INDEX IF NOT EXISTS idx_carteles_created ON carteles(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_postas_zone ON postas(zone);
+CREATE INDEX IF NOT EXISTS idx_postas_categoria_id ON postas(categoria_id);
+CREATE INDEX IF NOT EXISTS idx_postas_created ON postas(created_at DESC);
 
--- Borrador de posta en construcción — RESERVADA para una fase futura de
--- agente conversacional. Se crea vacía en este documento: NO se implementa
--- ningún router ni lógica de IA todavía.
--- `contenido` es un snapshot JSONB con la MISMA forma que tendrá la posta
--- final: { titulo, descripcion, fechas:[], ubicaciones:[], urls:[], atributos:[] }.
+CREATE TRIGGER trg_postas_updated
+    BEFORE UPDATE ON postas
+    FOR EACH ROW EXECUTE FUNCTION fn_set_updated_at();
+
+CREATE TRIGGER trg_postas_deleted
+    BEFORE UPDATE OF deleted_at ON postas
+    FOR EACH ROW EXECUTE FUNCTION fn_sync_deleted();
+
+-- N fechas opcionales por posta
+CREATE TABLE posta_fechas (
+    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    posta_id   UUID NOT NULL REFERENCES postas(id) ON DELETE CASCADE,
+    etiqueta   TEXT,
+    inicio     TIMESTAMPTZ NOT NULL,
+    fin        TIMESTAMPTZ,
+    position   SMALLINT NOT NULL CHECK (position > 0),
+    UNIQUE (posta_id, position)
+);
+
+-- N ubicaciones opcionales adicionales por posta
+CREATE TABLE posta_ubicaciones (
+    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    posta_id   UUID NOT NULL REFERENCES postas(id) ON DELETE CASCADE,
+    etiqueta   TEXT,
+    lat        DOUBLE PRECISION NOT NULL CHECK (lat BETWEEN -90 AND 90),
+    lng        DOUBLE PRECISION NOT NULL CHECK (lng BETWEEN -180 AND 180),
+    zone       TEXT,
+    position   SMALLINT NOT NULL CHECK (position > 0),
+    UNIQUE (posta_id, position)
+);
+
+-- N urls por posta
+CREATE TABLE posta_urls (
+    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    posta_id   UUID NOT NULL REFERENCES postas(id) ON DELETE CASCADE,
+    etiqueta   TEXT,
+    url        TEXT NOT NULL,
+    position   SMALLINT NOT NULL CHECK (position > 0),
+    UNIQUE (posta_id, position)
+);
+
+-- Atributos libres clave/valor
+CREATE TABLE posta_atributos (
+    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    posta_id   UUID NOT NULL REFERENCES postas(id) ON DELETE CASCADE,
+    clave      TEXT NOT NULL,
+    valor      TEXT NOT NULL,
+    position   SMALLINT NOT NULL CHECK (position > 0),
+    UNIQUE (posta_id, position)
+);
+
+-- ============================================================
+-- BORRADORES DE POSTAS (conversacional / agente)
+-- ============================================================
 CREATE TABLE posta_borradores (
     id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     autor_id             UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    cartel_origen_id     UUID REFERENCES carteles(id) ON DELETE SET NULL,
     estado               TEXT NOT NULL DEFAULT 'pendiente'
                               CHECK (estado IN ('pendiente', 'aprobado', 'descartado')),
     contenido            JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -367,9 +316,6 @@ CREATE TRIGGER trg_posta_borradores_updated
     BEFORE UPDATE ON posta_borradores
     FOR EACH ROW EXECUTE FUNCTION fn_set_updated_at();
 
--- Historial de mensajes del borrador — normalizado (lista ordenada real),
--- a diferencia de `contenido` que es un snapshot reemplazable en cada turno.
--- RESERVADA junto con posta_borradores: sin router ni lógica todavía.
 CREATE TABLE posta_borrador_mensajes (
     id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     borrador_id  UUID NOT NULL REFERENCES posta_borradores(id) ON DELETE CASCADE,
@@ -381,10 +327,9 @@ CREATE TABLE posta_borrador_mensajes (
 );
 
 -- ============================================================
--- TRIGGERS
+-- TRIGGERS GENERALES
 -- ============================================================
 
--- updated_at automático en tablas con versionado
 CREATE OR REPLACE FUNCTION fn_set_updated_at()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -397,7 +342,6 @@ CREATE TRIGGER trg_users_updated
     BEFORE UPDATE ON users
     FOR EACH ROW EXECUTE FUNCTION fn_set_updated_at();
 
--- soft delete: sincroniza flag y timestamp
 CREATE OR REPLACE FUNCTION fn_sync_deleted()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -412,11 +356,6 @@ CREATE TRIGGER trg_users_deleted
     BEFORE UPDATE OF deleted_at ON users
     FOR EACH ROW EXECUTE FUNCTION fn_sync_deleted();
 
-CREATE TRIGGER trg_carteles_deleted
-    BEFORE UPDATE OF deleted_at ON carteles
-    FOR EACH ROW EXECUTE FUNCTION fn_sync_deleted();
-
--- rol por defecto 'user' si no se especifica
 CREATE OR REPLACE FUNCTION fn_default_role()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -431,10 +370,6 @@ CREATE TRIGGER trg_users_default_role
     BEFORE INSERT ON users
     FOR EACH ROW EXECUTE FUNCTION fn_default_role();
 
--- rotación de sesión: al crear una sesión activa, revoca las anteriores
--- del mismo usuario+dispositivo → "1 sesión activa por dispositivo".
--- BEFORE INSERT: debe revocar ANTES para que el unique index parcial
--- (WHERE revoked_at IS NULL) no bloquee la nueva sesión.
 CREATE OR REPLACE FUNCTION fn_rotate_session()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -458,8 +393,6 @@ CREATE TRIGGER trg_sessions_rotate
 -- VISTAS
 -- ============================================================
 
--- Usuario completo: nombres y apellidos reconstruidos por posición
--- (subqueries escalares: evitan producto cartesiano entre names y last_names)
 CREATE VIEW v_users_full AS
 SELECT
     u.id,
@@ -488,7 +421,6 @@ LEFT JOIN genders g ON g.id = u.gender_id
 LEFT JOIN nationalities n ON n.id = u.nationality_id
 ORDER BY u.id;
 
--- Sesiones activas con dispositivo resuelto
 CREATE VIEW v_sessions_active AS
 SELECT
     s.id,
@@ -508,7 +440,6 @@ JOIN devices d ON d.id = s.device_id
 JOIN device_types dt ON dt.id = d.device_type_id
 WHERE s.revoked_at IS NULL AND s.expires_at > now();
 
--- Dispositivos de cada usuario (con sus sesiones activas)
 CREATE VIEW v_user_devices AS
 SELECT
     s.user_id,
@@ -526,33 +457,30 @@ JOIN devices d ON d.id = s.device_id
 JOIN device_types dt ON dt.id = d.device_type_id
 WHERE s.revoked_at IS NULL AND s.expires_at > now();
 
--- Carteles activos (sin soft-delete y sin resolver por expiración).
--- La categoría se expone como slug (contrato estable de la API) + metadata
--- de presentación resuelta desde el catálogo, sin romper el JSON actual.
-CREATE VIEW v_carteles_activos AS
+-- Postas activas
+CREATE VIEW v_postas_activas AS
 SELECT
-    c.id,
-    c.author_id,
+    p.id,
+    p.author_id,
     u.username AS author_username,
-    c2.slug AS categoria,
-    c2.label_es AS categoria_label_es,
-    c2.label_en AS categoria_label_en,
-    c2.accent_hex AS categoria_accent_hex,
-    c2.icon AS categoria_icon,
-    c.titulo,
-    c.cuerpo,
-    c.tag,
-    c.lat,
-    c.lng,
-    c.zone,
-    c.regla_resolucion,
-    c.resolved,
-    c.created_at,
-    c.expires_at
-FROM carteles c
-JOIN users u ON u.id = c.author_id
-JOIN categorias c2 ON c2.id = c.categoria_id
-WHERE c.deleted = FALSE
-  AND c.resolved = FALSE
-  AND c.expires_at > now();
-
+    c.slug AS categoria,
+    c.label_es AS categoria_label_es,
+    c.label_en AS categoria_label_en,
+    c.accent_hex AS categoria_accent_hex,
+    c.icon AS categoria_icon,
+    p.titulo,
+    p.cuerpo,
+    p.tag,
+    p.lat,
+    p.lng,
+    p.zone,
+    p.regla_resolucion,
+    p.resolved,
+    p.created_at,
+    p.expires_at
+FROM postas p
+JOIN users u ON u.id = p.author_id
+JOIN categorias c ON c.id = p.categoria_id
+WHERE p.deleted = FALSE
+  AND p.resolved = FALSE
+  AND p.expires_at > now();
