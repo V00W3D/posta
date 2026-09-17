@@ -1,64 +1,96 @@
 -- TYPE: Declarative/Data
--- ROLE: Esquema completo de la base de Posta en 1 solo archivo (sin migraciones).
--- RESPONSIBILITY: Declarar todas las tablas compactas (5FN), triggers, UNIQUE, INDEX, VIEWS
---                 y datos base (roles, países, géneros, tipos de dispositivo).
--- DEFINES: users, user_names, roles, genders, nationalities,
---          devices, device_types, sessions, user_tokens, categories, zones,
---          postas, posta_items + triggers/views.
--- NOTA: Este archivo es idempotente DESTRUCTIVO en dev: DROP ... CASCADE y recrea.
---       En producción se aplica una sola vez por esquema.
+-- ROLE: Esquema de base de datos PostgreSQL para Posta (TFI - UTN-FRT).
+-- RESPONSIBILITY: Declarar la estructura relacional (5FN), integridad referencial,
+--                 triggers de automatización, índices de rendimiento y vistas de lectura.
+-- NOTA: Archivo idempotente destructivo para desarrollo local (DROP ... CASCADE y recrea).
+--       En producción se aplica mediante herramientas de migración controladas.
 
--- ============================================================
--- Posta — esquema compacto sin redundancia
--- ============================================================
+-- ============================================================================
+-- ÍNDICE DE SECCIONES DEL ESQUEMA
+-- ============================================================================
+-- 1. LIMPIEZA / RESET (Ambiente de desarrollo)
+-- 2. EXTENSIONES
+-- 3. TABLAS DE TIPOS Y CATÁLOGOS BASE (Diccionarios / Dominios cerrados)
+-- 4. DOMINIO DE USUARIOS Y AUTENTICACIÓN
+-- 5. DOMINIO DE DISPOSITIVOS Y SESIONES
+-- 6. DOMINIO DE TOKENS TEMPORALES (Verificaciones y Recuperación)
+-- 7. DOMINIO PRINCIPAL: POSTAS Y CONTENIDOS (La entidad central del sistema)
+-- 8. DOMINIO DE AGENTE / BORRADORES (IA conversacional)
+-- 9. TRIGGERS Y FUNCIONES DE AUTOMATIZACIÓN
+-- 10. VISTAS CONSOLIDADAS DE LECTURA (Queries optimizadas para la API)
+-- ============================================================================
 
--- ------------------------------------------------------------
--- LIMPIEZA (dev): borra todo en orden y recrea
--- ------------------------------------------------------------
+
+-- ============================================================================
+-- 1. LIMPIEZA / RESET (Ambiente de desarrollo)
+-- ============================================================================
 DROP VIEW IF EXISTS v_sessions_active CASCADE;
 DROP VIEW IF EXISTS v_user_devices CASCADE;
 DROP VIEW IF EXISTS v_users_full CASCADE;
 DROP VIEW IF EXISTS v_postas_activas CASCADE;
-DROP TABLE IF EXISTS user_tokens CASCADE;
-DROP TABLE IF EXISTS sessions CASCADE;
-DROP TABLE IF EXISTS devices CASCADE;
-DROP TABLE IF EXISTS device_types CASCADE;
+
 DROP TABLE IF EXISTS posta_borrador_mensajes CASCADE;
 DROP TABLE IF EXISTS posta_borradores CASCADE;
 DROP TABLE IF EXISTS posta_items CASCADE;
 DROP TABLE IF EXISTS postas CASCADE;
-DROP TABLE IF EXISTS categorias CASCADE;
+DROP TABLE IF EXISTS user_tokens CASCADE;
+DROP TABLE IF EXISTS sessions CASCADE;
+DROP TABLE IF EXISTS devices CASCADE;
 DROP TABLE IF EXISTS user_names CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
-DROP TABLE IF EXISTS roles CASCADE;
-DROP TABLE IF EXISTS genders CASCADE;
+DROP TABLE IF EXISTS zones CASCADE;
+DROP TABLE IF EXISTS categorias CASCADE;
+DROP TABLE IF EXISTS device_types CASCADE;
 DROP TABLE IF EXISTS nationalities CASCADE;
+DROP TABLE IF EXISTS genders CASCADE;
+DROP TABLE IF EXISTS roles CASCADE;
+
 DROP FUNCTION IF EXISTS fn_set_updated_at CASCADE;
 DROP FUNCTION IF EXISTS fn_sync_deleted CASCADE;
 DROP FUNCTION IF EXISTS fn_default_role CASCADE;
 DROP FUNCTION IF EXISTS fn_rotate_session CASCADE;
 
+
+-- ============================================================================
+-- 2. EXTENSIONES
+-- ============================================================================
+-- pgcrypto: soporte para generación de identificadores UUIDv4 (gen_random_uuid)
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
--- ============================================================
--- CATÁLOGOS (tablas base)
--- ============================================================
 
--- Roles del sistema: obligatorios admin y user
+-- ============================================================================
+-- 3. TABLAS DE TIPOS Y CATÁLOGOS BASE (Diccionarios / Lookups)
+-- ============================================================================
+-- [NOTA PARA LECTURA]: Estas tablas son diccionarios de datos de solo lectura
+-- operativa. Definen los tipos y catálogos válidos del sistema. No representan
+-- entidades dinámicas creadas recurrentemente por usuarios comunes.
+
+-- ----------------------------------------------------------------------------
+-- 3.1. Roles de usuario
+-- Define el nivel de privilegios y autorización en el sistema (RBAC mínimo).
+-- Valores estándar: 'admin', 'user'.
+-- ----------------------------------------------------------------------------
 CREATE TABLE roles (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name       TEXT NOT NULL UNIQUE CHECK (char_length(name) BETWEEN 1 AND 50),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Género: OPCIONAL en el usuario, catálogo abierto
+-- ----------------------------------------------------------------------------
+-- 3.2. Géneros
+-- Catálogo de identidad de género. Campo opcional en el perfil de usuario.
+-- ----------------------------------------------------------------------------
 CREATE TABLE genders (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name       TEXT NOT NULL UNIQUE CHECK (char_length(name) BETWEEN 1 AND 50),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Nacionalidad: OBLIGATORIA, de aquí sale la posición inicial.
+-- ----------------------------------------------------------------------------
+-- 3.3. Nacionalidades
+-- Catálogo de países con código estándar ISO 3166-1 alfa-2.
+-- lat/lng: Coordenadas geográficas del centroide del país para geolocalización inicial.
+-- ----------------------------------------------------------------------------
 CREATE TABLE nationalities (
     id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     iso2         CHAR(2) NOT NULL UNIQUE,
@@ -68,14 +100,23 @@ CREATE TABLE nationalities (
     created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Tipos de dispositivo: desktop | web | mobile
+-- ----------------------------------------------------------------------------
+-- 3.4. Tipos de Dispositivo
+-- Clasificación de las plataformas clientes que consumen la API ('desktop', 'web', 'mobile').
+-- ----------------------------------------------------------------------------
 CREATE TABLE device_types (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name       TEXT NOT NULL UNIQUE CHECK (name IN ('desktop', 'web', 'mobile')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Categorías del dominio: catálogo único
+-- ----------------------------------------------------------------------------
+-- 3.5. Categorías de Postas
+-- Catálogo único del dominio de publicación. 
+-- slug: Identificador canónico en snake_case para la API y frontend.
+-- accent_hex & icon: Metadatos estéticos de presentación para la UI (Lucide icon, color hex).
+-- active: Permite deshabilitar categorías sin romper integridad referencial histórica.
+-- ----------------------------------------------------------------------------
 CREATE TABLE categorias (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     slug       TEXT NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9_]+$'),
@@ -89,7 +130,12 @@ CREATE TABLE categorias (
 );
 CREATE INDEX idx_categorias_active_sort ON categorias(active, sort_order);
 
--- Zonas verificadas: polígono de control geográfico hiperlocal (point-in-polygon)
+-- ----------------------------------------------------------------------------
+-- 3.6. Zonas Geográficas Verificadas
+-- Polígonos de delimitación urbana para validar publicaciones hiperlocales.
+-- boundary: Estructura GeoJSON/Array de coordenadas [[lat, lng], ...] evaluadas
+--           mediante el algoritmo point-in-polygon (sin dependencia obligada de PostGIS).
+-- ----------------------------------------------------------------------------
 CREATE TABLE zones (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name       TEXT NOT NULL UNIQUE CHECK (char_length(name) BETWEEN 1 AND 120),
@@ -99,9 +145,18 @@ CREATE TABLE zones (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- ============================================================
--- USERS — entidad persona
--- ============================================================
+
+-- ============================================================================
+-- 4. DOMINIO DE USUARIOS Y AUTENTICACIÓN
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- 4.1. Usuarios (Entidad principal de identidad)
+-- Almacena credenciales, estado de cuenta y vínculos a catálogos base.
+-- pass_hash: Hash de contraseña utilizando Argon2id (formato PHC).
+-- vemail / vphone: Dirección o teléfono una vez verificado exitosamente.
+-- deleted / deleted_at: Implementación de borrado lógico (soft-delete).
+-- ----------------------------------------------------------------------------
 CREATE TABLE users (
     id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     username          TEXT NOT NULL UNIQUE CHECK (char_length(username) BETWEEN 3 AND 30),
@@ -119,8 +174,13 @@ CREATE TABLE users (
     updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Nombres y apellidos unificados en una sola tabla:
--- kind: 'first' (primer nombre), 'additional' (segundo/tercer nombre), 'last' (apellidos)
+-- ----------------------------------------------------------------------------
+-- 4.2. Nombres de Usuario (5FN - Normalización completa)
+-- Unifica nombres y apellidos de una persona en una sola tabla ordenada:
+--   - 'first': Primer nombre (restringido a máximo 1 por usuario).
+--   - 'additional': Segundos nombres o nombres compuestos intermedios.
+--   - 'last': Apellidos (en orden por position).
+-- ----------------------------------------------------------------------------
 CREATE TABLE user_names (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -131,9 +191,16 @@ CREATE TABLE user_names (
 );
 CREATE UNIQUE INDEX uq_user_names_first ON user_names(user_id) WHERE kind = 'first';
 
--- ============================================================
--- DISPOSITIVOS — hardware/cliente
--- ============================================================
+
+-- ============================================================================
+-- 5. DOMINIO DE DISPOSITIVOS Y SESIONES
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- 5.1. Dispositivos (Clientes físicos o navegadores conocidos)
+-- fingerprint_hash: SHA-256 de atributos estables del cliente (no depende de la IP).
+-- last_ip / last_user_agent: Datos de auditoría para detección de anomalías.
+-- ----------------------------------------------------------------------------
 CREATE TABLE devices (
     id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     device_type_id    UUID NOT NULL REFERENCES device_types(id),
@@ -144,9 +211,12 @@ CREATE TABLE devices (
     last_seen_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- ============================================================
--- SESIONES — sesiones de usuario (1 activa por dispositivo)
--- ============================================================
+-- ----------------------------------------------------------------------------
+-- 5.2. Sesiones de Usuario
+-- Almacena tokens opacos Bearer hasheados en base de datos (arquitectura JWT-less).
+-- Regla de negocio: 1 sola sesión activa por combinación (usuario + dispositivo).
+-- Al iniciar sesión en un dispositivo conocido, se revoca la sesión anterior (vía trigger).
+-- ----------------------------------------------------------------------------
 CREATE TABLE sessions (
     id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id            UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -165,26 +235,46 @@ CREATE INDEX IF NOT EXISTS idx_sessions_device ON sessions(device_id);
 CREATE UNIQUE INDEX uq_sessions_active_user_device
     ON sessions(user_id, device_id) WHERE revoked_at IS NULL;
 
--- ============================================================
--- USER TOKENS UNIFICADOS (email_verification, phone_verification, password_reset, etc.)
--- ============================================================
+
+-- ============================================================================
+-- 6. DOMINIO DE TOKENS TEMPORALES (Unificados)
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- 6.1. Tokens de Usuario
+-- Tabla genérica y compacta que centraliza los tokens temporales de ciclo de vida:
+--   - 'email_verification': Confirmación de correo electrónico.
+--   - 'phone_verification': Validación de número telefónico.
+--   - 'password_reset': Recuperación de credenciales.
+-- payload: Información contextual transitoria (ej. el nuevo email antes de confirmar).
+-- ----------------------------------------------------------------------------
 CREATE TABLE user_tokens (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     kind       TEXT NOT NULL CHECK (kind IN ('email_verification', 'phone_verification', 'password_reset')),
     token_hash TEXT NOT NULL UNIQUE,
-    payload    TEXT, -- ej: nuevo email o nuevo teléfono si aplica
+    payload    TEXT,
     expires_at TIMESTAMPTZ NOT NULL,
     used_at    TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_user_tokens_user ON user_tokens(user_id, kind);
--- Máximo 1 token pendiente del mismo tipo por usuario
 CREATE UNIQUE INDEX uq_user_tokens_pending ON user_tokens(user_id, kind) WHERE used_at IS NULL;
 
--- ============================================================
--- POSTAS — la entidad central de la aplicación
--- ============================================================
+
+-- ============================================================================
+-- 7. DOMINIO PRINCIPAL: POSTAS Y CONTENIDOS (Entidad de negocio central)
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- 7.1. Postas
+-- Unidad atómica y pública de información en la aplicación ("lo que se postea").
+-- Contiene el encabezado principal, estado de resolución, zona asignada y ciclo de vida.
+-- regla_resolucion:
+--   - 'expira': La posta vence automáticamente cumplido expires_at.
+--   - 'claim': El autor o un tercero marca la posta como resuelta (ej. objeto encontrado).
+--   - 'consenso': Requiere validación comunitaria.
+-- ----------------------------------------------------------------------------
 CREATE TABLE postas (
     id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     author_id        UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -209,39 +299,40 @@ CREATE INDEX IF NOT EXISTS idx_postas_zone ON postas(zone);
 CREATE INDEX IF NOT EXISTS idx_postas_categoria_id ON postas(categoria_id);
 CREATE INDEX IF NOT EXISTS idx_postas_created ON postas(created_at DESC);
 
-CREATE TRIGGER trg_postas_updated
-    BEFORE UPDATE ON postas
-    FOR EACH ROW EXECUTE FUNCTION fn_set_updated_at();
-
-CREATE TRIGGER trg_postas_deleted
-    BEFORE UPDATE OF deleted_at ON postas
-    FOR EACH ROW EXECUTE FUNCTION fn_sync_deleted();
-
--- ============================================================
--- POSTA ITEMS UNIFICADOS (ubicación, fecha, url, imagen, atributo, etc.)
--- ============================================================
--- En vez de tablas separadas (posta_fechas, posta_ubicaciones, posta_urls, posta_atributos),
--- se unifica en posta_items con kind discriminador y payload JSONB flexible.
+-- ----------------------------------------------------------------------------
+-- 7.2. Items de Posta (Contenido polimórfico unificado)
+-- Permite adjuntar N elementos multimedia, temporales, espaciales o atributos a una posta.
+-- Sustituye la necesidad de tablas satélite rígidas.
+-- kind:
+--   - 'location':  data: { "lat": -26.83, "lng": -65.20, "zone": "SMT" }
+--   - 'date':      data: { "start": "2026-10-01T20:00:00Z", "end": "..." }
+--   - 'url':       data: { "url": "https://..." }
+--   - 'image':     data: { "url": "...", "caption": "..." }
+--   - 'attribute': data: { "key": "precio", "value": "1500" }
+-- ----------------------------------------------------------------------------
 CREATE TABLE posta_items (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     posta_id   UUID NOT NULL REFERENCES postas(id) ON DELETE CASCADE,
     kind       TEXT NOT NULL CHECK (kind IN ('location', 'date', 'url', 'image', 'attribute')),
-    label      TEXT, -- etiqueta opcional ("Sede", "Inicio evento", "Instagram", "Precio")
-    data       JSONB NOT NULL DEFAULT '{}'::jsonb, -- datos tipados del item:
-               -- location:  { "lat": -26.83, "lng": -65.20, "zone": "San Miguel de Tucumán" }
-               -- date:      { "start": "2026-10-01T20:00:00Z", "end": "..." }
-               -- url:       { "url": "https://..." }
-               -- image:     { "url": "...", "caption": "..." }
-               -- attribute: { "key": "precio", "value": "1500" }
+    label      TEXT,
+    data       JSONB NOT NULL DEFAULT '{}'::jsonb,
     position   SMALLINT NOT NULL CHECK (position > 0),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (posta_id, kind, position)
 );
 CREATE INDEX IF NOT EXISTS idx_posta_items_lookup ON posta_items(posta_id, kind);
 
--- ============================================================
--- BORRADORES DE POSTAS (conversacional / agente)
--- ============================================================
+
+-- ============================================================================
+-- 8. DOMINIO DE AGENTE / BORRADORES (IA Conversacional con Candle)
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- 8.1. Borradores de Posta
+-- Mantiene el estado interactivo cuando la IA (Candle) dialoga con el usuario
+-- para redactar una posta asistida antes de su confirmación final.
+-- estado: 'pendiente' -> 'aprobado' (se inserta en postas) o 'descartado'.
+-- ----------------------------------------------------------------------------
 CREATE TABLE posta_borradores (
     id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     autor_id             UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -255,10 +346,10 @@ CREATE TABLE posta_borradores (
 CREATE INDEX idx_posta_borradores_pendientes
     ON posta_borradores(autor_id) WHERE estado = 'pendiente';
 
-CREATE TRIGGER trg_posta_borradores_updated
-    BEFORE UPDATE ON posta_borradores
-    FOR EACH ROW EXECUTE FUNCTION fn_set_updated_at();
-
+-- ----------------------------------------------------------------------------
+-- 8.2. Mensajes del Borrador
+-- Transcripción y turnos del diálogo conversacional entre el usuario y el agente de IA.
+-- ----------------------------------------------------------------------------
 CREATE TABLE posta_borrador_mensajes (
     id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     borrador_id  UUID NOT NULL REFERENCES posta_borradores(id) ON DELETE CASCADE,
@@ -269,10 +360,14 @@ CREATE TABLE posta_borrador_mensajes (
     UNIQUE (borrador_id, position)
 );
 
--- ============================================================
--- TRIGGERS GENERALES
--- ============================================================
 
+-- ============================================================================
+-- 9. TRIGGERS Y FUNCIONES DE AUTOMATIZACIÓN
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- 9.1. Actualización automática de updated_at
+-- ----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION fn_set_updated_at()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -285,6 +380,18 @@ CREATE TRIGGER trg_users_updated
     BEFORE UPDATE ON users
     FOR EACH ROW EXECUTE FUNCTION fn_set_updated_at();
 
+CREATE TRIGGER trg_postas_updated
+    BEFORE UPDATE ON postas
+    FOR EACH ROW EXECUTE FUNCTION fn_set_updated_at();
+
+CREATE TRIGGER trg_posta_borradores_updated
+    BEFORE UPDATE ON posta_borradores
+    FOR EACH ROW EXECUTE FUNCTION fn_set_updated_at();
+
+-- ----------------------------------------------------------------------------
+-- 9.2. Sincronización automática de borrado lógico (soft-delete)
+-- Si se asigna fecha a deleted_at, marca deleted = true automáticamente y viceversa.
+-- ----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION fn_sync_deleted()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -299,6 +406,13 @@ CREATE TRIGGER trg_users_deleted
     BEFORE UPDATE OF deleted_at ON users
     FOR EACH ROW EXECUTE FUNCTION fn_sync_deleted();
 
+CREATE TRIGGER trg_postas_deleted
+    BEFORE UPDATE OF deleted_at ON postas
+    FOR EACH ROW EXECUTE FUNCTION fn_sync_deleted();
+
+-- ----------------------------------------------------------------------------
+-- 9.3. Asignación automática de rol 'user' por defecto
+-- ----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION fn_default_role()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -313,6 +427,10 @@ CREATE TRIGGER trg_users_default_role
     BEFORE INSERT ON users
     FOR EACH ROW EXECUTE FUNCTION fn_default_role();
 
+-- ----------------------------------------------------------------------------
+-- 9.4. Rotación de sesiones por dispositivo
+-- Asegura que un usuario solo conserve 1 sesión activa por dispositivo registrado.
+-- ----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION fn_rotate_session()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -332,10 +450,15 @@ CREATE TRIGGER trg_sessions_rotate
     BEFORE INSERT ON sessions
     FOR EACH ROW EXECUTE FUNCTION fn_rotate_session();
 
--- ============================================================
--- VISTAS
--- ============================================================
 
+-- ============================================================================
+-- 10. VISTAS CONSOLIDADAS DE LECTURA (API View Layer)
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- 10.1. Vista de Usuario Completo (v_users_full)
+-- Agrega nombres, apellidos y relaciones de catálogo en un solo registro plano.
+-- ----------------------------------------------------------------------------
 CREATE VIEW v_users_full AS
 SELECT
     u.id,
@@ -364,6 +487,10 @@ LEFT JOIN genders g ON g.id = u.gender_id
 LEFT JOIN nationalities n ON n.id = u.nationality_id
 ORDER BY u.id;
 
+-- ----------------------------------------------------------------------------
+-- 10.2. Vista de Sesiones Activas (v_sessions_active)
+-- Sesiones no revocadas y vigentes con datos del cliente resueltos.
+-- ----------------------------------------------------------------------------
 CREATE VIEW v_sessions_active AS
 SELECT
     s.id,
@@ -383,6 +510,10 @@ JOIN devices d ON d.id = s.device_id
 JOIN device_types dt ON dt.id = d.device_type_id
 WHERE s.revoked_at IS NULL AND s.expires_at > now();
 
+-- ----------------------------------------------------------------------------
+-- 10.3. Vista de Dispositivos por Usuario (v_user_devices)
+-- Relaciona el historial de dispositivos asociados al usuario y su sesión actual.
+-- ----------------------------------------------------------------------------
 CREATE VIEW v_user_devices AS
 SELECT
     s.user_id,
@@ -400,7 +531,12 @@ JOIN devices d ON d.id = s.device_id
 JOIN device_types dt ON dt.id = d.device_type_id
 WHERE s.revoked_at IS NULL AND s.expires_at > now();
 
--- Postas activas
+-- ----------------------------------------------------------------------------
+-- 10.4. Vista de Postas Activas (v_postas_activas)
+-- Principal vista consumida por el feed de la aplicación.
+-- Filtra postas vigentes (no borradas, no resueltas y no expiradas),
+-- vinculando autor y metadatos de categoría.
+-- ----------------------------------------------------------------------------
 CREATE VIEW v_postas_activas AS
 SELECT
     p.id,
