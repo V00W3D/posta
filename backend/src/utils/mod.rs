@@ -8,6 +8,6 @@ pub mod db;
 pub mod env;
 pub mod error;
 #[macro_use]
-pub mod rutas;
+pub mod routes;
 pub mod types;
-pub mod validar;
+pub mod validate;

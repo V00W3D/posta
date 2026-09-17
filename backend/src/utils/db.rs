@@ -1,39 +1,21 @@
 // TYPE: Functional
-// ROLE: Capa de acceso a datos — pool global + macros de queries.
-// RESPONSIBILITY: Exponer POOL y macros q!(), x!() para SQL sin ceremonia.
-// DEFINES: POOL (PgPool global), q!() (SELECT → Vec<PgRow>), x!() (INSERT/UPDATE/DELETE → affected rows).
+// ROLE: Capa de acceso a datos — macros de queries SQL.
+// RESPONSIBILITY: Exponer macros q!(), x!(), etc. para SQL conciso.
+// DEFINES: q!(), x!(), q1!(), q_as!(), q1_as!(), scalar!(), opt!(), tx!(), tx_scalar!().
 
-use sqlx::postgres::{PgPool, PgPoolOptions};
-pub use sqlx::Postgres;
-use std::sync::LazyLock;
-use std::time::Duration;
-
-/// Pool global — se usa como `db::POOL`, nunca se pasa como parámetro.
-pub static POOL: LazyLock<PgPool> = LazyLock::new(|| {
-    let url = crate::utils::env::required("DATABASE_URL");
-    tokio::runtime::Handle::current()
-        .block_on(
-            PgPoolOptions::new()
-                .max_connections(5)
-                .acquire_timeout(Duration::from_secs(5))
-                .connect(&url),
-        )
-        .expect("No se pudo conectar a la DB")
-});
+pub use crate::config::pgsql::Postgres;
 
 /// Ejecutar SELECT y devolver `Vec<PgRow>`.
 ///
 /// ```ignore
 /// let rows = q!("SELECT id, username FROM users WHERE email = $1", [email])?;
-/// let user_id: uuid::Uuid = rows[0].get("id");
-/// let username: String = rows[0].get("username");
 /// ```
 #[macro_export]
 macro_rules! q {
     ($sql:expr, [$($arg:expr),* $(,)?]) => {{
         let mut __q = sqlx::query($sql);
         $(__q = __q.bind($arg);)*
-        __q.fetch_all(&*$crate::utils::db::POOL)
+        __q.fetch_all(&*$crate::config::pgsql::POOL)
             .await
             .map_err($crate::utils::error::AppError::from)
     }};
@@ -49,7 +31,7 @@ macro_rules! x {
     ($sql:expr, [$($arg:expr),* $(,)?]) => {{
         let mut __q = sqlx::query($sql);
         $(__q = __q.bind($arg);)*
-        __q.execute(&*$crate::utils::db::POOL)
+        __q.execute(&*$crate::config::pgsql::POOL)
             .await
             .map(|r| r.rows_affected())
             .map_err($crate::utils::error::AppError::from)
@@ -62,7 +44,7 @@ macro_rules! q1 {
     ($sql:expr, [$($arg:expr),* $(,)?]) => {{
         let mut __q = sqlx::query($sql);
         $(__q = __q.bind($arg);)*
-        __q.fetch_optional(&*$crate::utils::db::POOL)
+        __q.fetch_optional(&*$crate::config::pgsql::POOL)
             .await
             .map_err($crate::utils::error::AppError::from)?
             .ok_or($crate::utils::error::AppError::NotFound)
@@ -73,9 +55,9 @@ macro_rules! q1 {
 #[macro_export]
 macro_rules! q_as {
     ($type:ty, $sql:expr, [$($arg:expr),* $(,)?]) => {{
-        let mut __q = sqlx::query_as::<$crate::utils::db::Postgres, $type>($sql);
+        let mut __q = sqlx::query_as::<$crate::config::pgsql::Postgres, $type>($sql);
         $(__q = __q.bind($arg);)*
-        __q.fetch_all(&*$crate::utils::db::POOL)
+        __q.fetch_all(&*$crate::config::pgsql::POOL)
             .await
             .map_err($crate::utils::error::AppError::from)
     }};
@@ -85,9 +67,9 @@ macro_rules! q_as {
 #[macro_export]
 macro_rules! q1_as {
     ($type:ty, $sql:expr, [$($arg:expr),* $(,)?]) => {{
-        let mut __q = sqlx::query_as::<$crate::utils::db::Postgres, $type>($sql);
+        let mut __q = sqlx::query_as::<$crate::config::pgsql::Postgres, $type>($sql);
         $(__q = __q.bind($arg);)*
-        __q.fetch_optional(&*$crate::utils::db::POOL)
+        __q.fetch_optional(&*$crate::config::pgsql::POOL)
             .await
             .map_err($crate::utils::error::AppError::from)?
             .ok_or($crate::utils::error::AppError::NotFound)
@@ -100,7 +82,7 @@ macro_rules! scalar {
     ($sql:expr, [$($arg:expr),* $(,)?]) => {{
         let mut __q = sqlx::query_scalar($sql);
         $(__q = __q.bind($arg);)*
-        __q.fetch_optional(&*$crate::utils::db::POOL)
+        __q.fetch_optional(&*$crate::config::pgsql::POOL)
             .await
             .map_err($crate::utils::error::AppError::from)?
             .ok_or($crate::utils::error::AppError::NotFound)
@@ -113,7 +95,7 @@ macro_rules! opt {
     ($sql:expr, [$($arg:expr),* $(,)?]) => {{
         let mut __q = sqlx::query($sql);
         $(__q = __q.bind($arg);)*
-        __q.fetch_optional(&*$crate::utils::db::POOL)
+        __q.fetch_optional(&*$crate::config::pgsql::POOL)
             .await
             .map_err($crate::utils::error::AppError::from)
     }};
@@ -143,5 +125,3 @@ macro_rules! tx_scalar {
             .map_err($crate::utils::error::AppError::from)
     }};
 }
-
-

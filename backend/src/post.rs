@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: CRUD mínimo de postas (la cosa real y citable, sin categoría propia).
 // RESPONSIBILITY: Alta manual y búsqueda por título — SIN lógica de IA/agente.
-// MAIN OPERATION: rutas() — monta GET /postas (búsqueda) y POST /postas (alta).
+// MAIN OPERATION: routes() — monta GET /postas (búsqueda) y POST /postas (alta).
 
 use axum::http::StatusCode;
 use axum::{extract::Query, Json};
@@ -12,48 +12,48 @@ use validator::Validate;
 
 use crate::auth::middleware::AuthUser;
 use crate::utils::types::{Data, Response};
-use crate::utils::validar::validar;
+use crate::utils::validate::validate;
 
 #[derive(Debug, Deserialize)]
-struct BuscarQuery {
+struct SearchQuery {
     q: Option<String>,
 }
 
 #[derive(Debug, Serialize, FromRow)]
-pub struct PostaOut {
+pub struct PostOut {
     pub id: Uuid,
     pub titulo: String,
     pub descripcion: String,
 }
 
 #[derive(Debug, Deserialize, Validate)]
-struct CreatePostaRequest {
-    #[validate(length(min = 3, message = "titulo debe tener al menos 3 caracteres"))]
+struct CreatePostRequest {
+    #[validate(length(min = 3, message = "titulo must have at least 3 characters"))]
     titulo: String,
     #[serde(default)]
     descripcion: String,
 }
 
 #[derive(Serialize)]
-pub struct CreatePostaResponse {
+pub struct CreatePostResponse {
     pub id: Uuid,
 }
 
-async fn list_postas(Query(params): Query<BuscarQuery>) -> Response<Json<Data<Vec<PostaOut>>>> {
-    let patron = format!("%{}%", params.q.unwrap_or_default());
+async fn list_posts(Query(params): Query<SearchQuery>) -> Response<Json<Data<Vec<PostOut>>>> {
+    let pattern = format!("%{}%", params.q.unwrap_or_default());
     let data = q_as!(
-        PostaOut,
+        PostOut,
         "SELECT id, titulo, descripcion FROM postas WHERE deleted = FALSE AND titulo ILIKE $1 ORDER BY created_at DESC LIMIT 20",
-        [&patron]
+        [&pattern]
     )?;
     Ok(Json(Data::new(data)))
 }
 
-async fn create_posta(
+async fn create_post(
     auth: AuthUser,
-    Json(payload): Json<CreatePostaRequest>,
-) -> Response<(StatusCode, Json<Data<CreatePostaResponse>>)> {
-    validar(&payload)?;
+    Json(payload): Json<CreatePostRequest>,
+) -> Response<(StatusCode, Json<Data<CreatePostResponse>>)> {
+    validate(&payload)?;
 
     let id: Uuid = scalar!(
         "INSERT INTO postas (autor_id, titulo, descripcion) VALUES ($1, $2, $3) RETURNING id",
@@ -62,13 +62,13 @@ async fn create_posta(
 
     Ok((
         StatusCode::CREATED,
-        Json(Data::new(CreatePostaResponse { id })),
+        Json(Data::new(CreatePostResponse { id })),
     ))
 }
 
-pub fn rutas() -> axum::Router {
+pub fn routes() -> axum::Router {
     r!(
-        ("GET",  "/postas", list_postas),
-        ("POST", "/postas", create_posta)
+        ("GET",  "/postas", list_posts),
+        ("POST", "/postas", create_post)
     )
 }

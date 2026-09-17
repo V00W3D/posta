@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Catálogo de categorías: expone GET /categorias con las filas activas.
 // RESPONSIBILITY: Servir el catálogo (única fuente de verdad del dominio) ordenado por sort_order.
-// MAIN OPERATION: rutas() — monta GET /categorias; list_categorias() lee el catálogo activo.
+// MAIN OPERATION: routes() — monta GET /categorias; list_categories() lee el catálogo activo.
 
 use axum::Json;
 use serde::Serialize;
@@ -11,7 +11,7 @@ use uuid::Uuid;
 use crate::utils::types::{Data, Response};
 
 #[derive(Debug, Clone, Serialize, FromRow)]
-pub struct CategoriaOut {
+pub struct CategoryOut {
     pub id: Uuid,
     pub slug: String,
     pub label_es: String,
@@ -21,15 +21,15 @@ pub struct CategoriaOut {
     pub sort_order: i16,
 }
 
-async fn list_categorias() -> Response<Json<Data<Vec<CategoriaOut>>>> {
+async fn list_categories() -> Response<Json<Data<Vec<CategoryOut>>>> {
     let data = q_as!(
-        CategoriaOut,
+        CategoryOut,
         "SELECT id, slug, label_es, label_en, accent_hex, icon, sort_order FROM categorias WHERE active = TRUE ORDER BY sort_order",
         []
     )?;
     Ok(Json(Data::new(data)))
 }
 
-pub fn rutas() -> axum::Router {
-    r!(("GET", "/categorias", list_categorias))
+pub fn routes() -> axum::Router {
+    r!(("GET", "/categorias", list_categories))
 }

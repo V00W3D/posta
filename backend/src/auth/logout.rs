@@ -26,6 +26,6 @@ pub async fn handler(auth: AuthUser) -> Response<Json<Output>> {
         return Err(AppError::NotFound);
     }
 
-    tracing::info!("logout: usuario {} revocó sesión {}", auth.user_id, auth.session_id);
+    tracing::info!("Logout: user {} revoked session {}", auth.user_id, auth.session_id);
     Ok(Json(Output { success: true }))
 }

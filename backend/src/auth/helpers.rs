@@ -1,7 +1,7 @@
 // TYPE: Functional
-// ROLE: Helpers de auth — funciones con nombres del dominio.
-// RESPONSIBILITY: Hash/verificar passwords, generar tokens, resolver IDs.
-// MAIN OPERATION: hash_password(), verify_password(), generate_token(), fetch_*().
+// ROLE: Helpers de autenticación.
+// RESPONSIBILITY: Hash/verificar passwords, generar tokens, resolver IDs, sesiones.
+// MAIN OPERATION: hash_password(), verify_password(), generate_token(), fetch_*(), upsert_device(), create_session().
 
 use crate::utils::error::AppError;
 
@@ -11,7 +11,7 @@ pub fn hash_password(plain: &str) -> Result<String, AppError> {
     use argon2::PasswordHasher;
     let hash = argon2::Argon2::default()
         .hash_password(plain.as_bytes())
-        .map_err(|e| AppError::Validation(format!("Error al hashear password: {e}")))?;
+        .map_err(|e| AppError::Validation(format!("Failed to hash password: {e}")))?;
     Ok(hash.to_string())
 }
 
@@ -27,7 +27,7 @@ pub fn verify_password(plain: &str, hash: &str) -> Result<(), AppError> {
 // ── Token ─────────────────────────────────────────────────────────
 
 pub fn hash_token(token: &str) -> String {
-    use sha2::{Sha256, Digest};
+    use sha2::{Digest, Sha256};
     hex::encode(Sha256::digest(token.as_bytes()))
 }
 
@@ -54,27 +54,27 @@ pub async fn fetch_nationality_id(iso2: &str) -> Result<uuid::Uuid, AppError> {
     scalar!("SELECT id FROM nationalities WHERE iso2 = $1", [iso2])
 }
 
-pub async fn upsert_device(fingerprint: &str, tipo: uuid::Uuid, ua: &Option<String>) -> Result<uuid::Uuid, AppError> {
+pub async fn upsert_device(fingerprint: &str, device_type: uuid::Uuid, user_agent: &Option<String>) -> Result<uuid::Uuid, AppError> {
     use sqlx::Row;
     let existing = opt!("SELECT id FROM devices WHERE fingerprint_hash = $1", [fingerprint])?;
     match existing {
         Some(r) => {
             let id: uuid::Uuid = r.get("id");
-            x!("UPDATE devices SET last_seen_at = now(), last_user_agent = $2 WHERE id = $1", [id, ua])?;
+            x!("UPDATE devices SET last_seen_at = now(), last_user_agent = $2 WHERE id = $1", [id, user_agent])?;
             Ok(id)
         }
         None => {
             scalar!(
                 "INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent) VALUES ($1, $2, $3) RETURNING id",
-                [tipo, fingerprint, ua]
+                [device_type, fingerprint, user_agent]
             )
         }
     }
 }
 
-pub async fn crear_sesion(user_id: uuid::Uuid, device_id: uuid::Uuid, dias: i32) -> Result<String, AppError> {
+pub async fn create_session(user_id: uuid::Uuid, device_id: uuid::Uuid, days: i32) -> Result<String, AppError> {
     let (token, token_hash) = generate_token();
-    let interval = format!("{dias} days");
+    let interval = format!("{days} days");
     x!(
         "INSERT INTO sessions (user_id, device_id, token_hash, expires_at) VALUES ($1, $2, $3, now() + $4::interval)",
         [user_id, device_id, token_hash, interval]

@@ -1,16 +1,16 @@
 // TYPE: Functional
 // ROLE: Registro de usuario nuevo — crea user + names + last_names + sesión.
-// RESPONSIBILITY: Validar input, hashear password, insertar en DB, retornar token.
+// RESPONSIBILITY: Validar input, hashear password, insertar en DB con transacción, retornar token.
 // MAIN OPERATION: handler() — POST /register con JSON body.
 
 use axum::Json;
 use serde::Deserialize;
 use validator::Validate;
 
+use crate::config::pgsql as db;
 use crate::utils::error::AppError;
 use crate::utils::types::Response;
-use crate::utils::validar::validar;
-use crate::utils::db;
+use crate::utils::validate::validate;
 
 use super::helpers::*;
 
@@ -43,7 +43,7 @@ pub struct Output {
 // ── Handler ───────────────────────────────────────────────────────
 
 pub async fn handler(Json(input): Json<Input>) -> Response<Json<Output>> {
-    validar(&input)?;
+    validate(&input)?;
 
     let pass_hash = hash_password(&input.password)?;
     let role_id = fetch_role_id("user").await?;
@@ -60,7 +60,7 @@ pub async fn handler(Json(input): Json<Input>) -> Response<Json<Output>> {
     )
     .map_err(|e| {
         AppError::from_unique(e, &[
-            ("users_username_key", "nombre de usuario"),
+            ("users_username_key", "username"),
             ("users_email_key", "email"),
         ])
     })?;
@@ -93,7 +93,7 @@ pub async fn handler(Json(input): Json<Input>) -> Response<Json<Output>> {
     )?;
 
     tx.commit().await?;
-    tracing::info!("usuario registrado: {} ({})", input.username, user_id);
+    tracing::info!("Registered user: {} ({})", input.username, user_id);
 
     Ok(Json(Output { token, user_id }))
 }
