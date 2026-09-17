@@ -11,8 +11,8 @@
 	import { cargarCategorias } from '$lib/stores/categorias.svelte';
 	import { getTheme, toggleTheme } from '$lib/stores/theme.svelte';
 	import { addToast } from '$lib/stores/toast.svelte';
-	import CartelCard from '$lib/CartelCard.svelte';
-	import CartelForm from '$lib/CartelForm.svelte';
+	import CartelCard from '$lib/features/carteles/CartelCard.svelte';
+	import CartelForm from '$lib/features/carteles/CartelForm.svelte';
 	import CategoryFilter from '$lib/features/carteles/CategoryFilter.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';

@@ -35,3 +35,8 @@ export function labelDe(slug: string): string {
 export function accentDe(slug: string): string {
 	return categorias.find((c) => c.slug === slug)?.accent_hex ?? '#166534';
 }
+
+/** Busca una categoría por su slug; undefined si no está cargada o no existe. */
+export function getCategoriaBySlug(slug: string): Categoria | undefined {
+	return categorias.find((c) => c.slug === slug);
+}
