@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Ocultar la ceremonia de validator detrás de una función simple.
 // MAIN OPERATION: validar() — valida un tipo que impl Validate.
 
-use crate::error::AppError;
+use crate::utils::error::AppError;
 
 /// Validar un input. Si falla, devuelve AppError::Validation con el mensaje.
 ///

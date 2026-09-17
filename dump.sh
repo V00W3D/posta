@@ -29,7 +29,7 @@ ULTIMO_BUILD="sin compilado"
 [ -x "$BIN" ] && ULTIMO_BUILD=$(stat -c '%y' "$BIN" | cut -d. -f1)
 
 # --- Archivos incluidos (trackeados por git, sin binarios ni secretos) ---
-mapfile -t FILES < <(
+mapfile -t RAW_FILES < <(
   git ls-files -z | tr '\0' '\n' \
     | grep -v -E '(^|/)\.env\.' \
     | grep -v -E '^\.env$' \
@@ -39,6 +39,11 @@ mapfile -t FILES < <(
     | grep -v -E '\.(png|jpe?g|gif|webp|bmp|avif|svg|ico|icns|pdf|woff2?|ttf|otf|eot|mp3|mp4|webm|ogg|wav|zip|gz|tar|db|sqlite)$' \
     | sort
 )
+
+FILES=()
+for f in "${RAW_FILES[@]}"; do
+  [ -f "$f" ] && FILES+=("$f")
+done
 
 TOTAL_FILES=${#FILES[@]}
 TOTAL_LINES=0
@@ -54,9 +59,23 @@ for f in "${FILES[@]}"; do
   TOTAL_BYTES=$(( TOTAL_BYTES + b ))
 done
 
-PESO_TARGET=$(du -sb --exclude=node_modules target 2>/dev/null | cut -f1 || echo 0)
-PESO_NODEMOD=$(du -sb --exclude=.git frontend/node_modules 2>/dev/null | cut -f1 || echo 0)
-PESO_GIT=$(du -sb .git 2>/dev/null | cut -f1 || echo 0)
+PESO_TARGET=0
+if [ -d "backend/target" ]; then
+  PESO_TARGET=$(du -sb --exclude=node_modules backend/target 2>/dev/null | cut -f1 || echo 0)
+elif [ -d "target" ]; then
+  PESO_TARGET=$(du -sb --exclude=node_modules target 2>/dev/null | cut -f1 || echo 0)
+fi
+
+PESO_NODEMOD=0
+if [ -d "frontend/node_modules" ]; then
+  PESO_NODEMOD=$(du -sb --exclude=.git frontend/node_modules 2>/dev/null | cut -f1 || echo 0)
+fi
+
+PESO_GIT=0
+if [ -d ".git" ]; then
+  PESO_GIT=$(du -sb .git 2>/dev/null | cut -f1 || echo 0)
+fi
+
 PESO_PROYECTO=$(du -sb --exclude=node_modules --exclude=target --exclude=.git --exclude="$OUT" . 2>/dev/null | cut -f1 || echo "$TOTAL_BYTES")
 
 # --- Generar dump ---

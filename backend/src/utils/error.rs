@@ -27,6 +27,20 @@ pub enum AppError {
     Internal(#[from] sqlx::Error),
 }
 
+impl AppError {
+    pub fn from_unique(err: impl Into<Self>, pairs: &[(&str, &str)]) -> Self {
+        let app_err = err.into();
+        if let AppError::Internal(sqlx::Error::Database(ref db)) = app_err {
+            for &(constraint, field) in pairs {
+                if db.constraint() == Some(constraint) {
+                    return AppError::Conflict(format!("El {field} ya existe"));
+                }
+            }
+        }
+        app_err
+    }
+}
+
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
         let (status, message) = match &self {

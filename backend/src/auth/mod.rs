@@ -1,7 +1,7 @@
 // TYPE: Functional
-// ROLE: Módulo de autenticación — registra, loguea, desloguea y extrae sesión.
-// RESPONSIBILITY: Router de auth, extractor AuthUser y helpers.
-// MAIN OPERATION: router() — monta POST /auth/{register,login,logout}.
+// ROLE: Módulo de autenticación — rutas de auth.
+// RESPONSIBILITY: Exponer rutas de auth, inyectar pool en requests.
+// MAIN OPERATION: rutas() — retorna Router con POST /register, /login, /logout.
 
 pub mod helpers;
 pub mod login;
@@ -11,19 +11,10 @@ pub mod register;
 
 use axum::Router;
 
-pub fn router() -> Router<crate::AppState> {
-    Router::new()
-        .route("/register", axum::routing::post(register::handler))
-        .route("/login", axum::routing::post(login::handler))
-        .route("/logout", axum::routing::post(logout::handler))
-        .layer(axum::middleware::from_fn(inject_pool))
-}
-
-async fn inject_pool(
-    req: axum::http::Request<axum::body::Body>,
-    next: axum::middleware::Next,
-) -> axum::response::Response {
-    let mut req = req;
-    req.extensions_mut().insert(crate::db::POOL.clone());
-    next.run(req).await
+pub fn rutas() -> Router {
+    r!(
+        ("POST", "/register", register::handler),
+        ("POST", "/login",    login::handler),
+        ("POST", "/logout",   logout::handler)
+    )
 }
