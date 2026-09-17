@@ -3,7 +3,7 @@
 	 * @component CartelForm
 	 * @description Formulario de alta — recolecta los campos de un cartel nuevo
 	 *              y lo publica. Organizado en secciones visuales, con primitives
-	 *              del design system y feedback vía Toast (no window.alert).
+	 *              del design system, LocationPicker interactivo y feedback vía Toast.
 	 *
 	 * @prop {() => void} oncreated - Callback cuando se crea el cartel exitosamente.
 	 * @prop {() => void} oncancel - Callback para cerrar el formulario.
@@ -15,6 +15,7 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Select from '$lib/design-system/primitives/Select.svelte';
+	import LocationPicker from '$lib/features/carteles/LocationPicker.svelte';
 
 	interface Props {
 		/** Callback al crear el cartel exitosamente. */
@@ -30,8 +31,8 @@
 	let body = $state('');
 	let tag = $state('');
 	let zone = $state('');
-	let lat = $state('');
-	let lng = $state('');
+	let lat = $state<number | null>(null);
+	let lng = $state<number | null>(null);
 	let resolutionRule: ReglaResolucion = $state('expira');
 	let isPublishing = $state(false);
 	let showLocation = $state(false);
@@ -65,9 +66,9 @@
 		if (body.trim()) input.cuerpo = body.trim();
 		if (tag.trim()) input.tag = tag.trim();
 		if (zone.trim()) input.zone = zone.trim();
-		if (lat.trim() !== '' && lng.trim() !== '') {
-			input.lat = Number(lat);
-			input.lng = Number(lng);
+		if (lat !== null && lng !== null) {
+			input.lat = lat;
+			input.lng = lng;
 		}
 
 		try {
@@ -139,27 +140,8 @@
 		</button>
 
 		{#if showLocation}
-			<div class="mt-3 space-y-3 pl-6 border-l-2 border-ink-300">
-				<div class="grid grid-cols-2 gap-3">
-					<Input
-						label="Latitud"
-						bind:value={lat}
-						type="number"
-						step="any"
-						placeholder="-26.8308"
-					/>
-					<Input
-						label="Longitud"
-						bind:value={lng}
-						type="number"
-						step="any"
-						placeholder="-65.2053"
-					/>
-				</div>
-				<p class="text-caption text-ink-600">
-					Si ponés una ubicación, tiene que estar dentro del área verificada de Posta
-					(San Miguel de Tucumán); la zona se asigna sola.
-				</p>
+			<div class="mt-3 pl-6 border-l-2 border-ink-300">
+				<LocationPicker bind:lat bind:lng />
 			</div>
 		{/if}
 	</div>

@@ -123,3 +123,31 @@ export async function borrarCartel(id: string): Promise<void> {
 	});
 	await manejarRespuesta<void>(res);
 }
+
+/** Resultado de verificación de zona para un punto geográfico. */
+export interface VerificarZonaResult {
+	/** `true` si el punto cae dentro de una zona publicada. */
+	dentro: boolean;
+	/** Nombre de la zona que contiene el punto, o `null` si está fuera. */
+	zona: string | null;
+}
+
+/**
+ * Verifica si un punto (lat, lng) cae dentro de una zona publicada.
+ *
+ * @param lat - Latitud del punto (-90 a 90).
+ * @param lng - Longitud del punto (-180 a 180).
+ * @returns Resultado con `{ dentro, zona }`.
+ * @throws {Error} Si el servidor responde con error o los parámetros son inválidos.
+ *
+ * @example
+ * ```ts
+ * const r = await verificarZona(-26.8308, -65.2053);
+ * if (r.dentro) console.log(`Dentro de: ${r.zona}`);
+ * ```
+ */
+export async function verificarZona(lat: number, lng: number): Promise<VerificarZonaResult> {
+	const res = await pedir(`/zona/verificar?lat=${lat}&lng=${lng}`);
+	const body = await manejarRespuesta<{ data: VerificarZonaResult }>(res);
+	return body.data;
+}
