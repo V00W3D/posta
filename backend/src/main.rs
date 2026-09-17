@@ -6,27 +6,27 @@
 pub mod auth;
 pub mod cartel;
 mod categoria;
-mod db;
+pub mod db;
 mod env;
+mod error;
 mod geo;
 pub mod posta;
+mod types;
+mod validar;
 
 use axum::{Json, Router, routing::get};
-use sqlx::PgPool;
 use std::net::SocketAddr;
 use tower_http::cors::{Any, CorsLayer};
 use tracing::info;
 
 #[derive(Clone)]
 pub struct AppState {
-    pub pool: PgPool,
+    pub pool: sqlx::PgPool,
 }
 
-async fn health(
-    axum::extract::State(state): axum::extract::State<AppState>,
-) -> Json<serde_json::Value> {
+async fn health() -> Json<serde_json::Value> {
     let db_ok = sqlx::query_scalar::<_, i32>("SELECT 1")
-        .fetch_one(&state.pool)
+        .fetch_one(&*db::POOL)
         .await
         .is_ok();
     Json(serde_json::json!({ "status": if db_ok { "ok" } else { "degraded" }, "db": db_ok }))
@@ -41,13 +41,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         )
         .init();
 
-    let database_url = env::required("DATABASE_URL");
-    let bind_addr = env::optional("BIND_ADDR", "127.0.0.1:8080");
-
-    let pool = db::init_pool(&database_url).await?;
+    // Forzar inicialización del pool
+    let _ = &*db::POOL;
     info!("DB conectada");
 
-    let state = AppState { pool };
+    let bind_addr = env::optional("BIND_ADDR", "127.0.0.1:8080");
 
     let cors = CorsLayer::new()
         .allow_origin([
@@ -68,7 +66,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .merge(geo::router())
         .merge(posta::router())
         .layer(cors)
-        .with_state(state);
+        .with_state(AppState { pool: db::POOL.clone() });
 
     let addr: SocketAddr = bind_addr.parse()?;
     let listener = tokio::net::TcpListener::bind(addr).await?;

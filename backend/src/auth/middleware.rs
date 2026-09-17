@@ -7,9 +7,8 @@ use axum::extract::FromRequestParts;
 use axum::http::request::Parts;
 use sqlx::PgPool;
 
-use super::AuthError;
+use crate::error::AppError;
 
-/// Datos del usuario autenticado, disponible en handlers que requieren sesión.
 #[derive(Debug, Clone)]
 pub struct AuthUser {
     pub user_id: uuid::Uuid,
@@ -19,103 +18,60 @@ pub struct AuthUser {
 }
 
 impl AuthUser {
-    /// Hash SHA-256 de un token para comparar con el stored hash.
     fn hash_token(token: &str) -> String {
         use sha2::{Sha256, Digest};
-        let mut hasher = Sha256::new();
-        hasher.update(token.as_bytes());
-        format!("{:x}", hasher.finalize())
+        hex::encode(Sha256::digest(token.as_bytes()))
     }
 }
 
-/// Extraer `Authorization: Bearer <token>` del header.
-fn extract_bearer_token(parts: &mut Parts) -> Result<String, AuthError> {
-    let auth_header = parts
-        .headers
-        .get("authorization")
+fn extract_bearer(parts: &mut Parts) -> Result<String, AppError> {
+    let header = parts.headers.get("authorization")
         .and_then(|v| v.to_str().ok())
-        .ok_or(AuthError::InvalidToken)?;
+        .ok_or(AppError::Unauthorized)?;
 
-    let token = auth_header
-        .strip_prefix("Bearer ")
-        .ok_or(AuthError::InvalidToken)?;
-
-    if token.is_empty() {
-        return Err(AuthError::InvalidToken);
-    }
-
-    Ok(token.to_string())
+    header.strip_prefix("Bearer ")
+        .filter(|t| !t.is_empty())
+        .map(|t| t.to_string())
+        .ok_or(AppError::Unauthorized)
 }
 
-/// Implementación de FromRequestParts para usar como extractor en handlers.
-///
-/// Requiere que el `PgPool` esté en `request.extensions()`.
-/// El middleware `inject_pool` (en mod.rs) se encarga de ponerlo ahí.
-///
-/// Uso:
-/// ```ignore
-/// async fn my_handler(auth: AuthUser) -> ... {
-///     // auth.user_id, auth.username, auth.role disponibles
-/// }
-/// ```
 impl<S> FromRequestParts<S> for AuthUser
 where
     S: Send + Sync,
 {
-    type Rejection = AuthError;
+    type Rejection = AppError;
 
     async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
-        let token = extract_bearer_token(parts)?;
-        let token_hash = Self::hash_token(&token);
+        let token = extract_bearer(parts)?;
+        let hash = Self::hash_token(&token);
 
-        // Obtener pool de extensions (inyectado por el middleware)
-        let pool = parts
-            .extensions
-            .get::<PgPool>()
-            .cloned()
+        let pool = parts.extensions.get::<PgPool>().cloned()
             .ok_or_else(|| {
-                tracing::error!("PgPool no encontrado en request extensions");
-                AuthError::Internal(sqlx::Error::PoolClosed)
+                tracing::error!("PgPool no encontrado en extensions");
+                AppError::Internal(sqlx::Error::PoolClosed)
             })?;
 
-        // Buscar sesión activa + usuario
-        let row: (uuid::Uuid, uuid::Uuid, String, String) = sqlx::query_as(
-            r#"
-            SELECT s.id AS session_id, u.id AS user_id, u.username, r.name AS role
-            FROM sessions s
-            JOIN users u ON u.id = s.user_id
-            JOIN roles r ON r.id = u.role_id
-            WHERE s.token_hash = $1
-              AND s.revoked_at IS NULL
-              AND s.expires_at > now()
-              AND u.deleted = FALSE
-            "#,
+        let rows = sqlx::query_as::<_, (uuid::Uuid, uuid::Uuid, String, String)>(
+            "SELECT s.id, u.id, u.username, r.name
+             FROM sessions s
+             JOIN users u ON u.id = s.user_id
+             JOIN roles r ON r.id = u.role_id
+             WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > now() AND u.deleted = FALSE",
         )
-        .bind(&token_hash)
+        .bind(&hash)
         .fetch_optional(&pool)
-        .await
-        .map_err(|e| {
-            tracing::error!("auth middleware db error: {e}");
-            AuthError::Internal(e)
-        })?
-        .ok_or(AuthError::SessionExpired)?;
+        .await?
+        .ok_or(AppError::Unauthorized)?;
 
-        let (session_id, user_id, username, role) = row;
+        let (session_id, user_id, username, role) = rows;
 
-        // Actualizar last_seen (fire and forget)
-        let session_id_for_bg = session_id;
+        let pool_bg = pool.clone();
+        let sid = session_id;
         tokio::spawn(async move {
             let _ = sqlx::query("UPDATE sessions SET last_seen_at = now() WHERE id = $1")
-                .bind(session_id_for_bg)
-                .execute(&pool)
-                .await;
+                .bind(sid).execute(&pool_bg).await;
         });
 
-        Ok(AuthUser {
-            user_id,
-            username,
-            role,
-            session_id,
-        })
+        Ok(AuthUser { user_id, username, role, session_id })
     }
 }

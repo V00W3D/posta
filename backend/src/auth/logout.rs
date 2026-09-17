@@ -6,34 +6,26 @@
 use axum::extract::State;
 use axum::Json;
 
-use super::AuthError;
+use crate::{x, error::AppError, types::Response};
+
 use super::middleware::AuthUser;
 use crate::AppState;
 
 #[derive(serde::Serialize)]
-pub struct LogoutOutput {
+pub struct Output {
     pub success: bool,
 }
 
-/// POST /auth/logout — revoca la sesión actual.
-/// Requiere Authorization: Bearer <token>.
 pub async fn handler(
-    State(state): State<AppState>,
+    State(_state): State<AppState>,
     auth: AuthUser,
-) -> Result<Json<LogoutOutput>, AuthError> {
-    // Revocar la sesión actual
-    let result = sqlx::query(
-        "UPDATE sessions SET revoked_at = now() WHERE id = $1 AND revoked_at IS NULL",
-    )
-    .bind(auth.session_id)
-    .execute(&state.pool)
-    .await?;
+) -> Response<Json<Output>> {
+    let affected = x!("UPDATE sessions SET revoked_at = now() WHERE id = $1 AND revoked_at IS NULL", [auth.session_id])?;
 
-    if result.rows_affected() == 0 {
-        return Err(AuthError::SessionExpired);
+    if affected == 0 {
+        return Err(AppError::NotFound);
     }
 
     tracing::info!("logout: usuario {} revocó sesión {}", auth.user_id, auth.session_id);
-
-    Ok(Json(LogoutOutput { success: true }))
+    Ok(Json(Output { success: true }))
 }
