@@ -1,8 +1,10 @@
 <script lang="ts">
 	/**
 	 * @component Badge
-	 * @description Badge/tag reutilizable para categorías y etiquetas.
-	 *              Color personalizable vía prop o heredado del design system.
+	 * @description Etiqueta de categoría estilo "kicker" editorial: pequeño
+	 *              trazo vertical de color + versalitas con tracking, sin
+	 *              fondo relleno ni forma de píldora. Se lee como la
+	 *              volanta de una sección de diario, no como un tag de SaaS.
 	 *
 	 * @prop {string} color - Color hex de acento (ej. accent_hex de la categoría).
 	 * @prop {string} children - Texto del badge.
@@ -18,9 +20,7 @@
 	let { color = 'var(--color-brand)', children }: Props = $props();
 </script>
 
-<span
-	class="inline-flex items-center rounded-full px-2 py-0.5 text-caption font-medium"
-	style="background-color: {color}18; color: {color};"
->
+<span class="inline-flex items-center gap-2 type-kicker" style="color: {color};">
+	<span class="h-2.5 w-0.5 shrink-0" style="background-color: {color};"></span>
 	{@render children()}
 </span>

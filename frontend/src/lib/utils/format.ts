@@ -2,7 +2,7 @@
  * @module format
  * @description Funciones de formato reutilizables para Posta.
  *              Cada función es pura, documentada con JSDoc completo
- *              y TypeDoc-ready. Sin dependencias de estado o.side effects.
+ *              y TypeDoc-ready. Sin dependencias de estado o side effects.
  */
 
 /**
@@ -23,6 +23,31 @@ export function formatDate(iso: string, locale: string = 'es-AR'): string {
 	const date = new Date(iso);
 	if (isNaN(date.getTime())) throw new RangeError(`Fecha ISO inválida: ${iso}`);
 	return date.toLocaleDateString(locale);
+}
+
+/**
+ * Formatea la fecha actual en formato largo tipo cabecera de diario
+ * (ej. "viernes 18 de septiembre de 2026"). Usada en el masthead del
+ * header para reforzar la estética editorial — un diario real siempre
+ * muestra su fecha de edición junto al nombre.
+ *
+ * @param date - Fecha a formatear; por defecto la fecha actual.
+ * @param locale - Locale BCP-47 a usar; por defecto `es-AR`.
+ * @returns La fecha en formato largo, en minúsculas (estilo tipográfico
+ *          de cabecera editorial, no Title Case de UI genérica).
+ *
+ * @example
+ * ```ts
+ * formatDateline(new Date('2026-09-18')); // "viernes 18 de septiembre de 2026"
+ * ```
+ */
+export function formatDateline(date: Date = new Date(), locale: string = 'es-AR'): string {
+	return date.toLocaleDateString(locale, {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric'
+	});
 }
 
 /**

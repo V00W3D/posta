@@ -2,10 +2,11 @@
 	/**
 	 * @component Button
 	 * @description Botón reutilizable con variantes de color, tamaños y estado
-	 *              de carga. Usa los tokens del design system de Posta.
+	 *              de carga. Radios sobrios y sin sombra propia: el peso visual
+	 *              lo da el color/borde, no un box-shadow flotante.
 	 *
-	 * @prop {string} [variant='brand'] - Variante visual: `'brand'` | `'secondary'` | `'danger'`.
-	 * @prop {string} [size='md'] - Tamaño: `'sm'` | `'md'` | `'lg'`.
+	 * @prop {string} [variant='brand'] - `'brand'` | `'secondary'` | `'ghost'` | `'danger'`.
+	 * @prop {string} [size='md'] - `'sm'` | `'md'` | `'lg'`.
 	 * @prop {boolean} [loading=false] - Muestra spinner y deshabilita el botón.
 	 * @prop {boolean} [disabled=false] - Deshabilita el botón.
 	 * @prop {string} [type='button'] - Tipo HTML del botón.
@@ -14,7 +15,7 @@
 	import type { Snippet } from 'svelte';
 
 	interface Props {
-		variant?: 'brand' | 'secondary' | 'danger';
+		variant?: 'brand' | 'secondary' | 'ghost' | 'danger';
 		size?: 'sm' | 'md' | 'lg';
 		loading?: boolean;
 		disabled?: boolean;
@@ -33,18 +34,21 @@
 		children
 	}: Props = $props();
 
-	const base = 'inline-flex items-center justify-center gap-2 font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
+	const base =
+		'inline-flex items-center justify-center gap-2 font-medium transition-colors duration-[var(--transition-fast)] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap';
 
 	const variants: Record<string, string> = {
-		brand: 'bg-brand text-white hover:bg-brand-ink active:bg-brand-ink',
-		secondary: 'bg-paper-raised border border-ink-300 text-ink-900 hover:bg-ink-300/30',
-		danger: 'bg-danger text-white hover:opacity-90'
+		brand: 'bg-ink-900 text-[var(--color-paper)] hover:bg-brand active:bg-brand-ink',
+		secondary:
+			'bg-transparent border border-ink-300 text-ink-900 hover:border-ink-900',
+		ghost: 'bg-transparent text-ink-700 hover:text-ink-900 hover:bg-ink-200',
+		danger: 'bg-transparent border border-danger text-danger hover:bg-danger hover:text-[var(--color-paper)]'
 	};
 
 	const sizes: Record<string, string> = {
-		sm: 'text-caption px-3 py-1.5 rounded-[var(--radius-sm)]',
-		md: 'text-body px-4 py-2 rounded-[var(--radius-md)]',
-		lg: 'text-body-lg px-6 py-3 rounded-[var(--radius-md)]'
+		sm: 'text-[13px] px-3 py-[0.4rem] rounded-[var(--radius-xs)]',
+		md: 'text-body px-4 py-2 rounded-[var(--radius-sm)]',
+		lg: 'text-body-lg px-6 py-3 rounded-[var(--radius-sm)] tracking-[-0.01em]'
 	};
 </script>
 
@@ -55,7 +59,9 @@
 	onclick={() => onclick?.()}
 >
 	{#if loading}
-		<span class="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"></span>
+		<span
+			class="h-3.5 w-3.5 animate-spin rounded-full border-[1.5px] border-current border-t-transparent"
+		></span>
 	{/if}
 	{@render children()}
 </button>

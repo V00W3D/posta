@@ -13,7 +13,8 @@
 	 * @prop {number | null} lng - Longitud seleccionada (bindeable).
 	 */
 
-	import { onMount, onDestroy } from 'svelte';
+	import { onMount, onDestroy, tick } from 'svelte';
+	import 'leaflet/dist/leaflet.css';
 	import { verificarZona } from '$lib/features/carteles/api';
 
 	interface Props {
@@ -34,23 +35,6 @@
 	let marker: unknown = $state(null);
 	let verificationStatus = $state<'idle' | 'loading' | 'inside' | 'outside'>('idle');
 	let zoneName = $state<string | null>(null);
-	let leafletLoaded = $state(false);
-
-	/** Carga Leaflet dinámicamente (solo en browser, evita SSR issues). */
-	async function loadLeaflet(): Promise<void> {
-		if (typeof window === 'undefined') return;
-		const L = await import('leaflet');
-
-		// Importar CSS de Leaflet dinámicamente
-		if (!document.querySelector('link[href*="leaflet"]')) {
-			const link = document.createElement('link');
-			link.rel = 'stylesheet';
-			link.href = `https://unpkg.com/leaflet@1.9.4/dist/leaflet.css`;
-			document.head.appendChild(link);
-		}
-
-		return L.default as unknown as Promise<void>;
-	}
 
 	/**
 	 * Verifica el punto contra el backend y actualiza el estado visual.
@@ -77,9 +61,8 @@
 
 	onMount(async () => {
 		const L = (await import('leaflet')).default;
-		leafletLoaded = true;
 
-		// Esperar a que el DOM esté listo
+		// Esperar a que el DOM esté listo (tick nativo de Svelte, no reinventado).
 		await tick();
 
 		if (!mapEl) return;
@@ -147,11 +130,6 @@
 		}
 	});
 
-	/** Ticker mínimo para esperar el DOM. */
-	function tick(): Promise<void> {
-		return new Promise((resolve) => setTimeout(resolve, 0));
-	}
-
 	onDestroy(() => {
 		if (map) {
 			(map as { remove: () => void }).remove();
@@ -201,7 +179,7 @@
 
 			<button
 				type="button"
-				class="text-caption text-ink-600 hover:text-danger transition-colors cursor-pointer"
+				class="cursor-pointer text-caption text-ink-600 transition-colors hover:text-danger"
 				onclick={clearMarker}
 			>
 				Limpiar

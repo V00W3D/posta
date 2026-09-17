@@ -1,23 +1,25 @@
 <script lang="ts">
 	/**
 	 * @component Page
-	 * @description Cartelera principal — página de inicio que lista y crea
-	 *              carteles de Posta. Header con identidad, filtro de categorías,
-	 *              skeleton loading, y FAB para publicar.
+	 * @description Cartelera principal — masthead editorial (nombre + fecha,
+	 *              como la cabecera de un diario), navegación de secciones,
+	 *              columnas tipo clasificados y botón de publicar como sello.
+	 *              Deliberadamente alejada del layout "grid de cards + FAB
+	 *              circular" que comparte cualquier app genérica.
 	 */
 
 	import { onMount } from 'svelte';
 	import { listarCarteles, type Cartel } from '$lib/features/carteles/api';
 	import { cargarCategorias } from '$lib/stores/categorias.svelte';
 	import { getTheme, toggleTheme } from '$lib/stores/theme.svelte';
-	import { addToast } from '$lib/stores/toast.svelte';
+	import { formatDateline } from '$lib/utils/format';
 	import CartelCard from '$lib/features/carteles/CartelCard.svelte';
 	import CartelForm from '$lib/features/carteles/CartelForm.svelte';
 	import CategoryFilter from '$lib/features/carteles/CategoryFilter.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
-	import { Plus, Sun, Moon } from '@lucide/svelte';
+	import { PenLine, Sun, Moon } from '@lucide/svelte';
 
 	let posters: Cartel[] = $state([]);
 	let isLoading = $state(true);
@@ -31,6 +33,9 @@
 			? posters
 			: posters.filter((p) => p.categoria === selectedCategory)
 	);
+
+	/** Dateline del masthead — se calcula una sola vez al montar la página. */
+	const dateline = formatDateline();
 
 	onMount(() => {
 		cargarCategorias();
@@ -61,17 +66,18 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<!-- Header -->
-<header class="sticky top-0 z-10 border-b border-ink-300 bg-paper/90 px-4 py-3 backdrop-blur">
-	<div class="mx-auto flex max-w-5xl items-center justify-between">
+<!-- Masthead: cabecera editorial, no header de app -->
+<header class="border-b border-ink-300 bg-paper px-4 pt-6 pb-3">
+	<div class="masthead-rule mx-auto flex max-w-5xl items-end justify-between">
 		<div>
-			<h1 class="font-display text-display-sm font-bold text-brand">Posta</h1>
-			<p class="text-caption text-ink-600">Cartelera hiperlocal verificada por barrio</p>
+			<h1 class="font-display text-4xl font-semibold tracking-tight text-ink-900">Posta</h1>
+			<p class="mt-1 text-caption tracking-wide text-ink-600 capitalize">
+				{dateline} · Cartelera hiperlocal verificada
+			</p>
 		</div>
-		<div class="flex items-center gap-2">
-			<!-- Toggle dark mode -->
+		<div class="flex items-center gap-2 pb-1">
 			<button
-				class="flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] text-ink-600 hover:bg-brand-soft hover:text-brand transition-colors cursor-pointer"
+				class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-sm text-ink-600 transition-colors hover:bg-brand-soft hover:text-brand"
 				onclick={toggleTheme}
 				aria-label={getTheme() === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
 			>
@@ -82,25 +88,29 @@
 				{/if}
 			</button>
 			<!-- Espacio reservado para perfil/sesión (auth futuro) -->
-			<div class="h-9 w-9 rounded-[var(--radius-sm)] border border-dashed border-ink-300 opacity-40" title="Próximamente: sesión de usuario"></div>
+			<div
+				class="h-9 w-9 rounded-sm border border-dashed border-ink-300 opacity-40"
+				title="Próximamente: sesión de usuario"
+			></div>
 		</div>
+	</div>
+
+	<!-- Navegación de secciones -->
+	<div class="mx-auto mt-4 max-w-5xl">
+		<CategoryFilter selected={selectedCategory} onselect={(s) => (selectedCategory = s)} />
 	</div>
 </header>
 
-<!-- Filtro + contenido -->
-<main class="mx-auto max-w-5xl px-4 py-4">
-	<div class="mb-4">
-		<CategoryFilter selected={selectedCategory} onselect={(s) => selectedCategory = s} />
-	</div>
-
+<!-- Contenido: columnas tipo clasificados -->
+<main class="mx-auto max-w-5xl px-4 py-6">
 	{#if isLoading}
-		<!-- Skeleton loading: cards fantasma -->
-		<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-			{#each Array(4) as _}
-				<div class="flex flex-col gap-3 rounded-[var(--radius-md)] border border-ink-300 bg-paper-raised p-4">
+		<!-- Skeleton loading: cards fantasma en columnas -->
+		<div class="classifieds">
+			{#each Array(6) as _}
+				<div class="flex flex-col gap-3 border-t-2 border-ink-300 px-4 pt-3 pb-4">
 					<Skeleton variant="text" width="30%" />
 					<Skeleton variant="text" width="80%" height="1.2rem" />
-					<Skeleton variant="rect" height="4rem" />
+					<Skeleton variant="rect" height="3rem" />
 					<Skeleton variant="text" width="50%" />
 				</div>
 			{/each}
@@ -111,12 +121,25 @@
 			<Button variant="secondary" onclick={loadPosters}>Reintentar</Button>
 		</div>
 	{:else if filteredPosters.length === 0}
-		<div class="py-16 text-center">
-			<p class="mb-2 font-display text-display-sm text-ink-600">Todavía no hay carteles</p>
-			<p class="text-body text-ink-600">¡publicá el primero!</p>
+		<!-- Estado vacío con ilustración propia (sello de diario), no texto pelado -->
+		<div class="flex flex-col items-center py-20 text-center">
+			<svg width="72" height="72" viewBox="0 0 72 72" fill="none" aria-hidden="true" class="mb-4 opacity-70">
+				<circle cx="36" cy="36" r="33" stroke="var(--color-ink-300)" stroke-width="1.5" />
+				<circle cx="36" cy="36" r="25" stroke="var(--color-ink-300)" stroke-width="1.5" stroke-dasharray="3 4" />
+				<path
+					d="M25 38 L33 46 L48 27"
+					stroke="var(--color-brand)"
+					stroke-width="3"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					fill="none"
+				/>
+			</svg>
+			<p class="mb-1 font-display text-display-sm text-ink-900">Todavía no hay carteles</p>
+			<p class="text-body text-ink-600">Sé el primero en publicar algo en tu zona.</p>
 		</div>
 	{:else}
-		<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+		<div class="classifieds">
 			{#each filteredPosters as poster (poster.id)}
 				<CartelCard cartel={poster} onchange={loadPosters} />
 			{/each}
@@ -124,17 +147,16 @@
 	{/if}
 </main>
 
-<!-- FAB: publicar cartel -->
+<!-- Botón de publicar: sello, no círculo flotante genérico -->
 <button
-	class="fixed right-6 bottom-6 z-20 flex h-14 w-14 items-center justify-center rounded-[var(--radius-md)] bg-brand text-white shadow-md transition hover:bg-brand-ink cursor-pointer"
-	title="Publicar cartel"
-	aria-label="Publicar cartel"
-	onclick={() => isFormOpen = true}
+	class="fixed right-6 bottom-6 z-20 flex cursor-pointer items-center gap-2 rounded-md bg-brand px-5 py-3 text-white shadow-md transition hover:bg-brand-ink"
+	onclick={() => (isFormOpen = true)}
 >
-	<Plus size={24} />
+	<PenLine size={18} />
+	<span class="font-medium">Publicar</span>
 </button>
 
 <!-- Modal de publicación -->
-<Modal bind:open={isFormOpen} title="Nuevo cartel" onclose={() => isFormOpen = false}>
-	<CartelForm oncreated={handleCreated} oncancel={() => isFormOpen = false} />
+<Modal bind:open={isFormOpen} title="Nuevo cartel" onclose={() => (isFormOpen = false)}>
+	<CartelForm oncreated={handleCreated} oncancel={() => (isFormOpen = false)} />
 </Modal>

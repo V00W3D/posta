@@ -2,7 +2,9 @@
 	/**
 	 * @component Input
 	 * @description Input de texto reutilizable con label, error y placeholder.
-	 *              Usa tokens del design system de Posta.
+	 *              Label en versalitas trackeadas (estilo formulario formal /
+	 *              dossier), borde recto sin radio grande y foco por
+	 *              cambio de borde en vez de "ring" difuso.
 	 *
 	 * @prop {string} value - Valor bindeado del input.
 	 * @prop {string} [label] - Texto del label visible.
@@ -36,12 +38,13 @@
 		step
 	}: Props = $props();
 
-	const inputClass = 'w-full rounded-[var(--radius-sm)] border bg-paper-raised px-3 py-2 text-body text-ink-900 placeholder:text-ink-600/50 transition-colors focus:outline-none focus:ring-2 focus:ring-brand/30';
+	const inputClass =
+		'w-full rounded-[var(--radius-xs)] border bg-paper-raised px-3 py-2 text-body text-ink-900 placeholder:text-ink-600/60 transition-colors duration-[var(--transition-fast)] focus:outline-none focus:border-ink-900';
 </script>
 
 {#if label}
-	<label for={undefined} class="mb-1 block">
-		<span class="text-body font-medium text-ink-900">{label}</span>
+	<label for={undefined} class="mb-1.5 block">
+		<span class="type-kicker">{label}</span>
 		{#if required}
 			<span class="text-danger">*</span>
 		{/if}

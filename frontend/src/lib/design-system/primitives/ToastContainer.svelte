@@ -1,44 +1,49 @@
 <script lang="ts">
 	/**
 	 * @component ToastContainer
-	 * @description Contenedor de notificaciones toast — se renderiza una vez
-	 *              en el layout y muestra los toasts activos del store.
-	 *              Posicionado fijo arriba a la derecha.
+	 * @description Contenedor de notificaciones — tarjetas con fondo neutro y
+	 *              una barra de acento a la izquierda (no bloques de color
+	 *              sólido tipo alerta de sistema operativo). Se renderiza una
+	 *              vez en el layout y muestra los toasts activos del store.
 	 */
 
 	import { getToasts, dismissToast } from '$lib/stores/toast.svelte';
-	import { Info, CheckCircle, XCircle, AlertTriangle } from '@lucide/svelte';
+	import { fly, fade } from 'svelte/transition';
+	import { Info, CheckCircle2, XCircle, AlertTriangle, X } from '@lucide/svelte';
 
 	const icons = {
 		info: Info,
-		success: CheckCircle,
+		success: CheckCircle2,
 		error: XCircle,
 		warning: AlertTriangle
 	};
 
-	const colors: Record<string, string> = {
-		info: 'bg-ink-600 text-white',
-		success: 'bg-success text-white',
-		error: 'bg-danger text-white',
-		warning: 'bg-warning text-ink-900'
+	const accents: Record<string, string> = {
+		info: 'var(--color-ink-600)',
+		success: 'var(--color-success)',
+		error: 'var(--color-danger)',
+		warning: 'var(--color-warning)'
 	};
 </script>
 
-<div class="fixed right-4 top-4 z-[100] flex flex-col gap-2" aria-live="polite">
+<div class="fixed top-4 right-4 z-100 flex w-full max-w-xs flex-col gap-2" aria-live="polite">
 	{#each getToasts() as toast (toast.id)}
 		{@const Icon = icons[toast.type]}
 		<div
-			class="flex items-center gap-2 rounded-[var(--radius-md)] px-4 py-3 text-body font-medium shadow-md {colors[toast.type]}"
+			class="flex items-start gap-3 border border-ink-300 bg-paper-raised py-3 pr-3 pl-4 text-body shadow-md"
+			style="border-left: 3px solid {accents[toast.type]}; border-radius: var(--radius-sm);"
 			role="alert"
+			in:fly={{ x: 24, duration: 160 }}
+			out:fade={{ duration: 120 }}
 		>
-			<Icon size={18} />
-			<span>{toast.message}</span>
+			<Icon size={16} style="color: {accents[toast.type]}; margin-top: 2px; flex-shrink: 0;" />
+			<span class="flex-1 text-ink-900">{toast.message}</span>
 			<button
-				class="ml-2 opacity-70 hover:opacity-100 cursor-pointer"
+				class="mt-0.5 shrink-0 cursor-pointer text-ink-600 transition-colors hover:text-ink-900"
 				onclick={() => dismissToast(toast.id)}
 				aria-label="Cerrar"
 			>
-				<XCircle size={16} />
+				<X size={14} />
 			</button>
 		</div>
 	{/each}

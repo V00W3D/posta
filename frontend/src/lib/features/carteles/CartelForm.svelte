@@ -2,8 +2,10 @@
 	/**
 	 * @component CartelForm
 	 * @description Formulario de alta — recolecta los campos de un cartel nuevo
-	 *              y lo publica. Organizado en secciones visuales, con primitives
-	 *              del design system, LocationPicker interactivo y feedback vía Toast.
+	 *              y lo publica. Organizado en secciones con kickers de
+	 *              versalitas (tratamiento de dossier/expediente), primitives
+	 *              del design system, LocationPicker interactivo y feedback
+	 *              vía Toast.
 	 *
 	 * @prop {() => void} oncreated - Callback cuando se crea el cartel exitosamente.
 	 * @prop {() => void} oncancel - Callback para cerrar el formulario.
@@ -15,7 +17,9 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Select from '$lib/design-system/primitives/Select.svelte';
+	import Textarea from '$lib/design-system/primitives/Textarea.svelte';
 	import LocationPicker from '$lib/features/carteles/LocationPicker.svelte';
+	import { ChevronRight, ChevronDown } from '@lucide/svelte';
 
 	interface Props {
 		/** Callback al crear el cartel exitosamente. */
@@ -37,7 +41,6 @@
 	let isPublishing = $state(false);
 	let showLocation = $state(false);
 
-	// Cargar catálogo de categorías
 	cargarCategorias();
 
 	/** Opciones del select de categorías (desde el store). */
@@ -83,17 +86,12 @@
 	}
 </script>
 
-<form class="rounded-[var(--radius-lg)] border border-ink-300 bg-paper-raised p-6 shadow-md" onsubmit={publish}>
+<form onsubmit={publish}>
 	<!-- Sección: Contenido -->
-	<h2 class="mb-4 font-display text-display-sm font-semibold text-ink-900">Publicar cartel</h2>
+	<p class="type-kicker mb-3">01 — Contenido</p>
 
-	<div class="space-y-3">
-		<Select
-			label="Categoría"
-			bind:value={category}
-			options={categoryOptions}
-			required
-		/>
+	<div class="space-y-4">
+		<Select label="Categoría" bind:value={category} options={categoryOptions} required />
 
 		<Input
 			label="Título"
@@ -105,61 +103,47 @@
 		/>
 
 		<label class="block">
-			<span class="mb-1 block text-body font-medium text-ink-900">Cuerpo (opcional)</span>
-			<textarea
-				class="w-full rounded-[var(--radius-sm)] border border-ink-300 bg-paper-raised px-3 py-2 text-body text-ink-900 placeholder:text-ink-600/50 transition-colors focus:outline-none focus:ring-2 focus:ring-brand/30"
-				bind:value={body}
-				maxlength={2000}
-				rows={4}
-				placeholder="Contá los detalles…"
-			></textarea>
+			<span class="type-kicker mb-1.5 block">Cuerpo (opcional)</span>
+			<Textarea bind:value={body} maxlength={2000} rows={4} placeholder="Contá los detalles…" />
 		</label>
 
-		<Input
-			label="Tag (opcional)"
-			bind:value={tag}
-			placeholder="Ej.: urgente"
-		/>
-
-		<Input
-			label="Zona"
-			bind:value={zone}
-			placeholder="Ej.: Villa Crespo"
-		/>
+		<div class="grid grid-cols-2 gap-3">
+			<Input label="Tag (opcional)" bind:value={tag} placeholder="Ej.: urgente" />
+			<Input label="Zona" bind:value={zone} placeholder="Ej.: Villa Crespo" />
+		</div>
 	</div>
 
 	<!-- Sección: Ubicación (colapsable) -->
-	<div class="mt-4">
+	<div class="mt-6 border-t border-ink-200 pt-4">
 		<button
 			type="button"
-			class="flex items-center gap-2 text-body font-medium text-brand hover:text-brand-ink transition-colors cursor-pointer"
-			onclick={() => showLocation = !showLocation}
+			class="flex w-full cursor-pointer items-center gap-1.5 type-kicker text-ink-900 transition-colors hover:text-brand"
+			onclick={() => (showLocation = !showLocation)}
 		>
-			<span class="text-body-lg">{showLocation ? '▾' : '▸'}</span>
-			Ubicación (opcional)
+			{#if showLocation}
+				<ChevronDown size={13} />
+			{:else}
+				<ChevronRight size={13} />
+			{/if}
+			02 — Ubicación (opcional)
 		</button>
 
 		{#if showLocation}
-			<div class="mt-3 pl-6 border-l-2 border-ink-300">
+			<div class="mt-3 border-l-2 border-ink-200 pl-4">
 				<LocationPicker bind:lat bind:lng />
 			</div>
 		{/if}
 	</div>
 
 	<!-- Sección: Resolución -->
-	<div class="mt-4">
-		<Select
-			label="Cómo se resuelve"
-			bind:value={resolutionRule}
-			options={resolutionOptions}
-		/>
+	<div class="mt-6 border-t border-ink-200 pt-4">
+		<p class="type-kicker mb-3">03 — Resolución</p>
+		<Select label="Cómo se resuelve" bind:value={resolutionRule} options={resolutionOptions} />
 	</div>
 
 	<!-- Acciones -->
-	<div class="mt-6 flex justify-end gap-2">
-		<Button variant="secondary" onclick={oncancel} disabled={isPublishing}>
-			Cancelar
-		</Button>
+	<div class="mt-6 flex justify-end gap-2 border-t border-ink-200 pt-5">
+		<Button variant="secondary" onclick={oncancel} disabled={isPublishing}>Cancelar</Button>
 		<Button variant="brand" type="submit" loading={isPublishing}>
 			{isPublishing ? 'Publicando…' : 'Publicar'}
 		</Button>

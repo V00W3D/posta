@@ -26,14 +26,26 @@ export function getCategorias(): Categoria[] {
 	return categorias;
 }
 
+/** Mensaje de error de la última carga, o `null` si no hubo problema. */
+export function getErrorCarga(): string | null {
+	return errorCarga;
+}
+
 /** Label en español para un slug dado (fallback: el slug crudo). */
 export function labelDe(slug: string): string {
 	return categorias.find((c) => c.slug === slug)?.label_es ?? slug;
 }
 
-/** Color accent para un slug dado (fallback: verde Posta). */
+/**
+ * Color de acento para un slug dado.
+ *
+ * Fallback: `var(--color-ink-600)`, un gris neutro que respeta el tema
+ * activo (claro/oscuro) — NUNCA un color hardcodeado. Antes este fallback
+ * era `#166534` (verde Tailwind), colado justo en el punto que debía
+ * garantizar cero verde en toda la app.
+ */
 export function accentDe(slug: string): string {
-	return categorias.find((c) => c.slug === slug)?.accent_hex ?? '#166534';
+	return categorias.find((c) => c.slug === slug)?.accent_hex ?? 'var(--color-ink-600)';
 }
 
 /** Busca una categoría por su slug; undefined si no está cargada o no existe. */

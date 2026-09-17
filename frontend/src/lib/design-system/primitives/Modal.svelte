@@ -1,16 +1,18 @@
 <script lang="ts">
 	/**
 	 * @component Modal
-	 * @description Modal accesible con foco atrapado, cierre con Escape,
-	 *              click fuera y transiciones sutiles. Reutilizable para
-	 *              confirmaciones, formularios y contenido dinámico.
+	 * @description Panel modal accesible — foco atrapado, cierre con Escape,
+	 *              click fuera y transición sutil. Diseño sobrio (dossier):
+	 *              borde fino, sombra mínima, radios casi rectos.
+	 *              Contenido con scroll independiente del panel.
 	 *
 	 * @prop {boolean} open - Estado de apertura (bindeable).
-	 * @prop {string} [title] - Título del modal (opcional).
+	 * @prop {string} [title] - Título del panel (opcional).
 	 * @prop {() => void} [onclose] - Callback al cerrar.
 	 */
 
 	import { onMount } from 'svelte';
+	import { fade, fly } from 'svelte/transition';
 	import type { Snippet } from 'svelte';
 
 	interface Props {
@@ -21,7 +23,7 @@
 	}
 
 	let { open = $bindable(false), title, onclose, children }: Props = $props();
-	let modalEl = $state<HTMLElement | null>(null);
+	let panelEl = $state<HTMLElement | null>(null);
 
 	function close() {
 		open = false;
@@ -39,11 +41,10 @@
 		if (e.target === e.currentTarget) close();
 	}
 
-	// Trap focus dentro del modal cuando está abierto
 	onMount(() => {
 		function trapFocus(e: KeyboardEvent) {
-			if (!open || !modalEl || e.key !== 'Tab') return;
-			const focusable = modalEl.querySelectorAll<HTMLElement>(
+			if (!open || !panelEl || e.key !== 'Tab') return;
+			const focusable = panelEl.querySelectorAll<HTMLElement>(
 				'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
 			);
 			if (focusable.length === 0) return;
@@ -61,7 +62,6 @@
 		return () => document.removeEventListener('keydown', trapFocus);
 	});
 
-	// Bloquear scroll del body cuando el modal está abierto
 	$effect(() => {
 		if (typeof document === 'undefined') return;
 		if (open) {
@@ -69,7 +69,9 @@
 		} else {
 			document.body.style.overflow = '';
 		}
-		return () => { document.body.style.overflow = ''; };
+		return () => {
+			document.body.style.overflow = '';
+		};
 	});
 </script>
 
@@ -79,21 +81,43 @@
 	<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
 	<div
 		role="presentation"
-		class="fixed inset-0 z-50 flex items-center justify-center p-4"
-		style="background-color: rgb(27 27 31 / 0.40);"
+		class="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
+		style="background-color: rgb(23 23 26 / 0.45); backdrop-filter: blur(2px);"
 		onclick={handleBackdrop}
+		transition:fade={{ duration: 140 }}
 	>
 		<div
-			bind:this={modalEl}
+			bind:this={panelEl}
 			role="dialog"
 			aria-modal="true"
 			aria-label={title ?? ''}
-			class="w-full max-w-md rounded-[var(--radius-lg)] bg-paper-raised p-6 shadow-lg"
+			class="w-full max-w-lg border border-ink-300 bg-paper-raised shadow-md
+				max-h-[92vh] sm:max-h-[85vh]
+				rounded-t-lg sm:rounded-lg
+				flex flex-col"
+			transition:fly={{ duration: 160, y: 12 }}
 		>
 			{#if title}
-				<h2 class="mb-4 font-display text-display-sm font-semibold text-ink-900">{title}</h2>
+				<header class="flex items-center justify-between border-b border-ink-300 px-6 py-4 shrink-0">
+					<h2 class="font-display text-display-sm font-semibold text-ink-900">
+						{title}
+					</h2>
+					<button
+						type="button"
+						class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm text-ink-600 transition-colors hover:bg-ink-200 hover:text-ink-900"
+						onclick={close}
+						aria-label="Cerrar"
+					>
+						<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+							<path d="M1 1l12 12M13 1L1 13" />
+						</svg>
+					</button>
+				</header>
 			{/if}
-			{@render children()}
+
+			<div class="overflow-y-auto px-6 py-5 flex-1 min-h-0">
+				{@render children()}
+			</div>
 		</div>
 	</div>
 {/if}
