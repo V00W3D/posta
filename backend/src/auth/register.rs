@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Registro de usuario nuevo — crea user + names + last_names + sesión.
+// ROLE: Registro de usuario nuevo — crea user + names + sesión.
 // RESPONSIBILITY: Validar input, hashear password, insertar en DB con transacción, retornar token.
 // MAIN OPERATION: handler() — POST /register con JSON body.
 
@@ -65,17 +65,20 @@ pub async fn handler(Json(input): Json<Input>) -> Response<Json<Output>> {
         ])
     })?;
 
+    // Primer nombre
     tx!(&mut tx, "INSERT INTO user_names (user_id, kind, name, position) VALUES ($1, 'first', $2, 1)", [user_id, input.first_name])?;
 
+    // Nombres adicionales
     for (i, name) in input.middle_names.iter().enumerate() {
         if !name.is_empty() {
-            tx!(&mut tx, "INSERT INTO user_names (user_id, kind, name, position) VALUES ($1, 'middle', $2, $3)", [user_id, name, (i + 1) as i16])?;
+            tx!(&mut tx, "INSERT INTO user_names (user_id, kind, name, position) VALUES ($1, 'additional', $2, $3)", [user_id, name, (i + 1) as i16])?;
         }
     }
 
+    // Apellidos
     for (i, last_name) in input.last_names.iter().enumerate() {
         if !last_name.is_empty() {
-            tx!(&mut tx, "INSERT INTO user_last_names (user_id, last_name, position) VALUES ($1, $2, $3)", [user_id, last_name, (i + 1) as i16])?;
+            tx!(&mut tx, "INSERT INTO user_names (user_id, kind, name, position) VALUES ($1, 'last', $2, $3)", [user_id, last_name, (i + 1) as i16])?;
         }
     }
 

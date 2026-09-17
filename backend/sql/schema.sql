@@ -1,16 +1,15 @@
 -- TYPE: Declarative/Data
 -- ROLE: Esquema completo de la base de Posta en 1 solo archivo (sin migraciones).
--- RESPONSIBILITY: Declarar todas las tablas (5FN), triggers, UNIQUE, INDEX, VIEWS
+-- RESPONSIBILITY: Declarar todas las tablas compactas (5FN), triggers, UNIQUE, INDEX, VIEWS
 --                 y datos base (roles, países, géneros, tipos de dispositivo).
--- DEFINES: users, user_names, user_last_names, roles, genders, nationalities,
---          devices, device_types, sessions, email_verifications,
---          phone_verifications, password_reset_tokens, categories, zones,
---          postas + triggers/views.
+-- DEFINES: users, user_names, roles, genders, nationalities,
+--          devices, device_types, sessions, user_tokens, categories, zones,
+--          postas, posta_items + triggers/views.
 -- NOTA: Este archivo es idempotente DESTRUCTIVO en dev: DROP ... CASCADE y recrea.
 --       En producción se aplica una sola vez por esquema.
 
 -- ============================================================
--- Posta — esquema completo
+-- Posta — esquema compacto sin redundancia
 -- ============================================================
 
 -- ------------------------------------------------------------
@@ -20,21 +19,15 @@ DROP VIEW IF EXISTS v_sessions_active CASCADE;
 DROP VIEW IF EXISTS v_user_devices CASCADE;
 DROP VIEW IF EXISTS v_users_full CASCADE;
 DROP VIEW IF EXISTS v_postas_activas CASCADE;
-DROP TABLE IF EXISTS password_reset_tokens CASCADE;
-DROP TABLE IF EXISTS phone_verifications CASCADE;
-DROP TABLE IF EXISTS email_verifications CASCADE;
+DROP TABLE IF EXISTS user_tokens CASCADE;
 DROP TABLE IF EXISTS sessions CASCADE;
 DROP TABLE IF EXISTS devices CASCADE;
 DROP TABLE IF EXISTS device_types CASCADE;
 DROP TABLE IF EXISTS posta_borrador_mensajes CASCADE;
 DROP TABLE IF EXISTS posta_borradores CASCADE;
-DROP TABLE IF EXISTS posta_atributos CASCADE;
-DROP TABLE IF EXISTS posta_urls CASCADE;
-DROP TABLE IF EXISTS posta_ubicaciones CASCADE;
-DROP TABLE IF EXISTS posta_fechas CASCADE;
+DROP TABLE IF EXISTS posta_items CASCADE;
 DROP TABLE IF EXISTS postas CASCADE;
 DROP TABLE IF EXISTS categorias CASCADE;
-DROP TABLE IF EXISTS user_last_names CASCADE;
 DROP TABLE IF EXISTS user_names CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 DROP TABLE IF EXISTS roles CASCADE;
@@ -66,14 +59,13 @@ CREATE TABLE genders (
 );
 
 -- Nacionalidad: OBLIGATORIA, de aquí sale la posición inicial.
--- lat/lng = punto de referencia del país (para geolocalización inicial).
 CREATE TABLE nationalities (
-    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    iso2       CHAR(2) NOT NULL UNIQUE,
+    id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    iso2         CHAR(2) NOT NULL UNIQUE,
     name_spanish TEXT NOT NULL UNIQUE,
-    lat        DOUBLE PRECISION,
-    lng        DOUBLE PRECISION,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    lat          DOUBLE PRECISION,
+    lng          DOUBLE PRECISION,
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- Tipos de dispositivo: desktop | web | mobile
@@ -97,9 +89,7 @@ CREATE TABLE categorias (
 );
 CREATE INDEX idx_categorias_active_sort ON categorias(active, sort_order);
 
--- Zonas verificadas de Posta: la cartelera es hiperlocal, una posta con
--- ubicación solo es válida si cae dentro de alguna zona (point-in-polygon).
--- boundary: anillo cerrado [[lat, lng], ...] con >= 3 puntos (sin PostGIS).
+-- Zonas verificadas: polígono de control geográfico hiperlocal (point-in-polygon)
 CREATE TABLE zones (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name       TEXT NOT NULL UNIQUE CHECK (char_length(name) BETWEEN 1 AND 120),
@@ -110,7 +100,7 @@ CREATE TABLE zones (
 );
 
 -- ============================================================
--- USERS — la entidad persona (usuario o anónimo total)
+-- USERS — entidad persona
 -- ============================================================
 CREATE TABLE users (
     id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -129,28 +119,20 @@ CREATE TABLE users (
     updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Nombres: primer nombre (máx 1) y nombres adicionales (N) con posición
+-- Nombres y apellidos unificados en una sola tabla:
+-- kind: 'first' (primer nombre), 'additional' (segundo/tercer nombre), 'last' (apellidos)
 CREATE TABLE user_names (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    kind       TEXT NOT NULL CHECK (kind IN ('first', 'middle')),
+    kind       TEXT NOT NULL CHECK (kind IN ('first', 'additional', 'last')),
     name       TEXT NOT NULL CHECK (char_length(name) BETWEEN 1 AND 100),
     position   SMALLINT NOT NULL CHECK (position > 0),
     UNIQUE (user_id, kind, position)
 );
 CREATE UNIQUE INDEX uq_user_names_first ON user_names(user_id) WHERE kind = 'first';
 
--- Apellidos: N apellidos con posición
-CREATE TABLE user_last_names (
-    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    last_name  TEXT NOT NULL CHECK (char_length(last_name) BETWEEN 1 AND 100),
-    position   SMALLINT NOT NULL CHECK (position > 0),
-    UNIQUE (user_id, position)
-);
-
 -- ============================================================
--- DISPOSITIVOS — identidad de hardware/cliente
+-- DISPOSITIVOS — hardware/cliente
 -- ============================================================
 CREATE TABLE devices (
     id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -163,7 +145,7 @@ CREATE TABLE devices (
 );
 
 -- ============================================================
--- SESIONES — N sesiones por usuario, 1 activa por dispositivo
+-- SESIONES — sesiones de usuario (1 activa por dispositivo)
 -- ============================================================
 CREATE TABLE sessions (
     id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -184,39 +166,21 @@ CREATE UNIQUE INDEX uq_sessions_active_user_device
     ON sessions(user_id, device_id) WHERE revoked_at IS NULL;
 
 -- ============================================================
--- VERIFICACIONES Y PASSWORDS
+-- USER TOKENS UNIFICADOS (email_verification, phone_verification, password_reset, etc.)
 -- ============================================================
-CREATE TABLE email_verifications (
+CREATE TABLE user_tokens (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind       TEXT NOT NULL CHECK (kind IN ('email_verification', 'phone_verification', 'password_reset')),
     token_hash TEXT NOT NULL UNIQUE,
-    new_email  TEXT NOT NULL,
+    payload    TEXT, -- ej: nuevo email o nuevo teléfono si aplica
     expires_at TIMESTAMPTZ NOT NULL,
     used_at    TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE UNIQUE INDEX uq_email_verif_pending ON email_verifications(user_id) WHERE used_at IS NULL;
-
-CREATE TABLE phone_verifications (
-    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    token_hash TEXT NOT NULL UNIQUE,
-    new_phone  TEXT NOT NULL,
-    expires_at TIMESTAMPTZ NOT NULL,
-    used_at    TIMESTAMPTZ,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE UNIQUE INDEX uq_phone_verif_pending ON phone_verifications(user_id) WHERE used_at IS NULL;
-
-CREATE TABLE password_reset_tokens (
-    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    token_hash TEXT NOT NULL UNIQUE,
-    expires_at TIMESTAMPTZ NOT NULL,
-    used_at    TIMESTAMPTZ,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS idx_pwreset_user ON password_reset_tokens(user_id);
+CREATE INDEX IF NOT EXISTS idx_user_tokens_user ON user_tokens(user_id, kind);
+-- Máximo 1 token pendiente del mismo tipo por usuario
+CREATE UNIQUE INDEX uq_user_tokens_pending ON user_tokens(user_id, kind) WHERE used_at IS NULL;
 
 -- ============================================================
 -- POSTAS — la entidad central de la aplicación
@@ -253,48 +217,27 @@ CREATE TRIGGER trg_postas_deleted
     BEFORE UPDATE OF deleted_at ON postas
     FOR EACH ROW EXECUTE FUNCTION fn_sync_deleted();
 
--- N fechas opcionales por posta
-CREATE TABLE posta_fechas (
+-- ============================================================
+-- POSTA ITEMS UNIFICADOS (ubicación, fecha, url, imagen, atributo, etc.)
+-- ============================================================
+-- En vez de tablas separadas (posta_fechas, posta_ubicaciones, posta_urls, posta_atributos),
+-- se unifica en posta_items con kind discriminador y payload JSONB flexible.
+CREATE TABLE posta_items (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     posta_id   UUID NOT NULL REFERENCES postas(id) ON DELETE CASCADE,
-    etiqueta   TEXT,
-    inicio     TIMESTAMPTZ NOT NULL,
-    fin        TIMESTAMPTZ,
+    kind       TEXT NOT NULL CHECK (kind IN ('location', 'date', 'url', 'image', 'attribute')),
+    label      TEXT, -- etiqueta opcional ("Sede", "Inicio evento", "Instagram", "Precio")
+    data       JSONB NOT NULL DEFAULT '{}'::jsonb, -- datos tipados del item:
+               -- location:  { "lat": -26.83, "lng": -65.20, "zone": "San Miguel de Tucumán" }
+               -- date:      { "start": "2026-10-01T20:00:00Z", "end": "..." }
+               -- url:       { "url": "https://..." }
+               -- image:     { "url": "...", "caption": "..." }
+               -- attribute: { "key": "precio", "value": "1500" }
     position   SMALLINT NOT NULL CHECK (position > 0),
-    UNIQUE (posta_id, position)
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (posta_id, kind, position)
 );
-
--- N ubicaciones opcionales adicionales por posta
-CREATE TABLE posta_ubicaciones (
-    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    posta_id   UUID NOT NULL REFERENCES postas(id) ON DELETE CASCADE,
-    etiqueta   TEXT,
-    lat        DOUBLE PRECISION NOT NULL CHECK (lat BETWEEN -90 AND 90),
-    lng        DOUBLE PRECISION NOT NULL CHECK (lng BETWEEN -180 AND 180),
-    zone       TEXT,
-    position   SMALLINT NOT NULL CHECK (position > 0),
-    UNIQUE (posta_id, position)
-);
-
--- N urls por posta
-CREATE TABLE posta_urls (
-    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    posta_id   UUID NOT NULL REFERENCES postas(id) ON DELETE CASCADE,
-    etiqueta   TEXT,
-    url        TEXT NOT NULL,
-    position   SMALLINT NOT NULL CHECK (position > 0),
-    UNIQUE (posta_id, position)
-);
-
--- Atributos libres clave/valor
-CREATE TABLE posta_atributos (
-    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    posta_id   UUID NOT NULL REFERENCES postas(id) ON DELETE CASCADE,
-    clave      TEXT NOT NULL,
-    valor      TEXT NOT NULL,
-    position   SMALLINT NOT NULL CHECK (position > 0),
-    UNIQUE (posta_id, position)
-);
+CREATE INDEX IF NOT EXISTS idx_posta_items_lookup ON posta_items(posta_id, kind);
 
 -- ============================================================
 -- BORRADORES DE POSTAS (conversacional / agente)
@@ -409,9 +352,9 @@ SELECT
     n.lng AS nationality_lng,
     (SELECT name FROM user_names WHERE user_id = u.id AND kind = 'first' ORDER BY position LIMIT 1) AS first_name,
     (SELECT string_agg(name, ' ' ORDER BY position)
-       FROM user_names WHERE user_id = u.id AND kind = 'middle') AS middle_names,
-    (SELECT string_agg(last_name, ' ' ORDER BY position)
-       FROM user_last_names WHERE user_id = u.id) AS last_names,
+       FROM user_names WHERE user_id = u.id AND kind = 'additional') AS additional_names,
+    (SELECT string_agg(name, ' ' ORDER BY position)
+       FROM user_names WHERE user_id = u.id AND kind = 'last') AS last_names,
     u.deleted,
     u.deleted_at,
     u.created_at
