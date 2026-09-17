@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Cargar config, conectar DB y arrancar el servidor con los routers montados.
 // MAIN OPERATION: main() — escucha en BIND_ADDR; falla si la DB no responde.
 
+pub mod auth;
 pub mod cartel;
 mod categoria;
 mod db;
@@ -15,7 +16,7 @@ use std::net::SocketAddr;
 use tower_http::cors::{Any, CorsLayer};
 use tracing::info;
 
-/// Estado compartido: pool de conexiones, visible para los handlers de cartel.rs.
+/// Estado compartido: pool de conexiones, visible para los handlers.
 #[derive(Clone)]
 pub struct AppState {
     pub pool: PgPool,
@@ -60,11 +61,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .allow_methods(Any)
         .allow_headers([
             axum::http::header::CONTENT_TYPE,
-            axum::http::HeaderName::from_static("x-dev-user"),
+            axum::http::header::AUTHORIZATION,
         ]);
 
     let app = Router::new()
         .route("/health", get(health))
+        .merge(auth::router())
         .merge(cartel::router())
         .merge(categoria::router())
         .merge(geo::router())
