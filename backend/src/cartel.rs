@@ -151,7 +151,7 @@ fn parse_uuid(raw: &str) -> Result<Uuid, ApiError> {
 
 /// Identidad temporal: extrae el autor del header X-Dev-User.
 /// Punto único de reemplazo cuando exista auth real (token de sesión).
-fn dev_author(headers: &HeaderMap) -> Result<Uuid, ApiError> {
+pub(crate) fn dev_author(headers: &HeaderMap) -> Result<Uuid, ApiError> {
     let raw = headers.get("x-dev-user").ok_or_else(|| {
         ApiError::Validation("Header X-Dev-User requerido (debe ser un UUID de usuario)".into())
     })?;

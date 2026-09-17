@@ -7,6 +7,7 @@ pub mod cartel;
 mod categoria;
 mod db;
 mod geo;
+pub mod posta;
 
 use axum::{Json, Router, routing::get};
 use sqlx::PgPool;
@@ -67,6 +68,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .merge(cartel::router())
         .merge(categoria::router())
         .merge(geo::router())
+        .merge(posta::router())
         .layer(cors)
         .with_state(state);
 
