@@ -1,16 +1,16 @@
-// TYPE: Orchestrator
+// TYPE: Functional
 // ROLE: Punto de entrada del backend.
-// RESPONSIBILITY: Inicializar variables de entorno, logging y orquestar el arranque de la aplicación.
-// MAIN OPERATION: main() — carga .env, configura tracing y delega en config::http::serve().
+// RESPONSIBILITY: Declarar módulos, cargar .env, logging y delegar en server::serve().
 
-#[macro_use]
-pub mod utils;
 pub mod config;
-
-pub mod auth;
-pub mod category;
-pub mod geo;
-pub mod posta;
+pub mod contracts;
+pub mod crypto;
+pub mod db;
+pub mod error;
+pub mod handlers;
+pub mod http;
+pub mod repositories;
+pub mod server;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -21,5 +21,5 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         )
         .init();
 
-    config::http::serve().await
+    server::serve().await
 }

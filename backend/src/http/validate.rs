@@ -1,9 +1,9 @@
 // TYPE: Functional
-// ROLE: Helper de validación — un solo lugar para validar inputs.
-// RESPONSIBILITY: Ocultar la ceremonia de validator detrás de una función simple.
-// MAIN OPERATION: validate() — valida un tipo que implementa Validate.
+// ROLE: Validación de inputs — una sola puerta.
+// RESPONSIBILITY: Ocultar la ceremonia de validator detrás de `validate(&x)?`.
+// MAIN OPERATION: validate().
 
-use crate::utils::error::AppError;
+use crate::error::AppError;
 
 /// Validar un input. Si falla, devuelve AppError::Validation con el mensaje.
 ///

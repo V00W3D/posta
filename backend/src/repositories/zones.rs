@@ -1,18 +1,11 @@
 // TYPE: Functional
-// ROLE: Verificación geográfica: carga el catálogo de zonas y resuelve si un punto cae dentro de alguna.
-// RESPONSIBILITY: Exponer el predicado punto-en-zona que create_report usa para fijar la zona, y el endpoint GET /zona/verificar.
-// MAIN OPERATION: routes() — monta GET /zona/verificar; load_zones() alimenta la verificación desde la DB.
+// ROLE: Persistencia de zonas + matemática punto-en-polígono.
+// RESPONSIBILITY: Cargar el catálogo y decidir si un punto cae adentro.
+//                  Lo usan handlers/verify_zone y handlers/write_postas.
+// DEFINES: Zone, point_in_polygon, load_zones, zone_for_point.
 
-use axum::{
-    Json,
-    extract::{Query, rejection::QueryRejection},
-};
-use serde::{Deserialize, Serialize};
 use sqlx::{PgPool, Row};
 use uuid::Uuid;
-
-use crate::utils::error::AppError;
-use crate::utils::types::{Data, Response};
 
 #[derive(Debug, Clone)]
 pub struct Zone {
@@ -52,40 +45,6 @@ pub async fn load_zones(pool: &PgPool) -> Result<Vec<Zone>, sqlx::Error> {
 
 pub fn zone_for_point(zones: &[Zone], lat: f64, lng: f64) -> Option<&Zone> {
     zones.iter().find(|z| point_in_polygon(lat, lng, &z.boundary))
-}
-
-#[derive(Debug, Deserialize)]
-struct VerifyQuery {
-    lat: f64,
-    lng: f64,
-}
-
-#[derive(Serialize)]
-pub struct ZoneVerifyOut {
-    pub dentro: bool,
-    pub zona: Option<String>,
-}
-
-async fn verify_zone(
-    query: Result<Query<VerifyQuery>, QueryRejection>,
-) -> Response<Json<Data<ZoneVerifyOut>>> {
-    let Query(q) = query.map_err(|_| AppError::Validation("lat and lng are required and must be numbers".into()))?;
-    if !q.lat.is_finite() || !(-90.0..=90.0).contains(&q.lat) {
-        return Err(AppError::Validation("lat must be between -90 and 90".into()));
-    }
-    if !q.lng.is_finite() || !(-180.0..=180.0).contains(&q.lng) {
-        return Err(AppError::Validation("lng must be between -180 and 180".into()));
-    }
-    let zones = load_zones(&crate::config::pgsql::POOL).await?;
-    let zone = zone_for_point(&zones, q.lat, q.lng);
-    Ok(Json(Data::new(ZoneVerifyOut {
-        dentro: zone.is_some(),
-        zona: zone.map(|z| z.name.clone()),
-    })))
-}
-
-pub fn routes() -> axum::Router {
-    r!(("GET", "/zona/verificar", verify_zone))
 }
 
 #[cfg(test)]
