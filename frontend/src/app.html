@@ -4,6 +4,17 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
+		<script>
+			// Tema antes del primer paint (evita flash claro en usuarios dark).
+			// Misma regla que stores/theme: localStorage > sistema > light.
+			try {
+				var t = localStorage.getItem('posta-theme');
+				if (t !== 'dark' && t !== 'light') {
+					t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+				}
+				document.documentElement.setAttribute('data-theme', t);
+			} catch (e) {}
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

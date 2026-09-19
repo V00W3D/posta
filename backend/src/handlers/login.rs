@@ -45,10 +45,7 @@ impl Contract for Login {
         // Sin fingerprint del cliente, dispositivo único por login: compartirlo
         // revocaría la sesión anterior por el trigger de rotación.
         let raw_fp = input.device_fingerprint.unwrap_or_else(|| {
-            format!("anon-{}-{}", user_id, std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .map(|d| d.as_nanos())
-                .unwrap_or(0))
+            format!("anon-{}-{}", user_id, uuid::Uuid::new_v4())
         });
         let device_id =
             upsert_device(&raw_fp, device_type_id, &input.user_agent).await?;

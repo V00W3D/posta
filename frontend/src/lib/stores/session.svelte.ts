@@ -10,36 +10,31 @@
  * <script>
  *   import { session } from '$lib/stores/session.svelte';
  * </script>
- * {#if session.esAutor(cartel.author_id)}…{/if}
+ * {#if session.esAutor(posta.author_id)}…{/if}
  * ```
  */
 
-/** Identidad temporal del dueño mientras no exista auth. */
-const DEV_USER_ID = '85db5954-07eb-4049-9910-c1f5fab73771';
-
-export interface SessionUser {
-	id: string;
-	username: string;
+/**
+ * Id de desarrollo: solo existe en `vite dev` (`import.meta.env.DEV`) y
+ * sale de `VITE_DEV_USER_ID` (.env). En el bundle de producción esta rama
+ * no existe: sin sesión no hay identidad.
+ */
+function devUserId(): string {
+	if (!import.meta.env.DEV) return '';
+	const v = import.meta.env.VITE_DEV_USER_ID;
+	if (typeof v === 'string' && v) return v;
+	// Fallback documentado para `bun run dev` sin .env.
+	return '85db5954-07eb-4049-9910-c1f5fab73771';
 }
 
+/** Token Bearer futuro (nadie lo setea hasta la pantalla de login). */
 let token = $state<string | null>(null);
-let user = $state<SessionUser | null>(null);
 
 /** Sesión actual: identidad, auth para `http` y ownership. */
 export const session = {
-	/** Id de usuario efectivo (sesión o desarrollo). */
+	/** Id de usuario efectivo (desarrollo). Vacío en prod sin login. */
 	get userId(): string {
-		return user?.id ?? DEV_USER_ID;
-	},
-
-	/** Token Bearer cuando exista auth; `null` hoy. */
-	get token(): string | null {
-		return token;
-	},
-
-	/** Usuario logueado; `null` hoy. */
-	get user(): SessionUser | null {
-		return user;
+		return devUserId();
 	},
 
 	/** Headers de auth para `http`: Bearer si hay token, X-Dev-User si no. */
@@ -51,17 +46,5 @@ export const session = {
 	/** ¿Este author_id es el usuario actual? (la autorización real es del backend). */
 	esAutor(authorId: string): boolean {
 		return authorId === this.userId;
-	},
-
-	/** Guarda una sesión real (auth futuro). */
-	signIn(nextToken: string, nextUser: SessionUser): void {
-		token = nextToken;
-		user = nextUser;
-	},
-
-	/** Cierra la sesión. */
-	signOut(): void {
-		token = null;
-		user = null;
 	}
 };

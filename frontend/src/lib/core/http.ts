@@ -12,7 +12,7 @@
  * @example
  * ```ts
  * import { http } from '$lib/core/http';
- * const postas = await http.get<Cartel[]>('/postas');
+ * const postas = await http.get<Posta[]>('/postas');
  * ```
  */
 
@@ -31,9 +31,10 @@ export class ApiError extends Error {
 	}
 }
 
-/** Base configurable por entorno; fallback al backend local. */
+/** Base configurable por entorno (`VITE_API_URL`, único prefijo que expone
+ *  Vite por `import.meta.env`); fallback al backend local. */
 export const BASE_URL: string =
-	import.meta.env.PUBLIC_API_URL ?? 'http://127.0.0.1:8080';
+	import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8080';
 
 export interface RequestOptions extends RequestInit {
 	/** Params serializados con URLSearchParams (números incluidos). */

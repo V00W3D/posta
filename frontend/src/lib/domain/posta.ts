@@ -1,19 +1,19 @@
 /**
- * @module cartel
+ * @module posta
  * @description Dominio cartelera — tipos, límites y reglas en un solo lugar.
  *              Única fuente del frontend para longitudes, rangos, reglas de
  *              resolución y el mapeo form-state → payload de API (el form
- *              habla en inglés, la API en español).
+ *              ya habla con nombres de la API).
  *
  * @example
  * ```ts
- * import { toCartelInput, REGLAS } from '$lib/domain/cartel';
- * const input = toCartelInput({ category, title, body, ... });
+ * import { toPostaInput, REGLAS } from '$lib/domain/posta';
+ * const input = toPostaInput({ categoria, titulo, cuerpo, ... });
  * ```
  */
 
 /** Límites del dominio (backend: CHECK + validator; form: atributos HTML). */
-export const CARTEL_LIMITS = {
+export const POSTA_LIMITS = {
 	titulo: { min: 3, max: 120 },
 	cuerpo: { max: 2000 },
 	lat: { min: -90, max: 90 },
@@ -32,24 +32,17 @@ export type ReglaResolucion = (typeof REGLAS)[number]['value'];
 /** Regla por defecto al abrir el form. */
 export const REGLA_DEFAULT: ReglaResolucion = 'expira';
 
-/** Categoría por defecto al abrir el form (primer slug del catálogo real). */
-export const CATEGORIA_FALLBACK = 'propuesta';
-
 // Catálogo de categorías — fuente de verdad en el backend (GET /categorias).
 // El frontend NO hardcodea la lista: se carga una vez y se guarda en
 // stores/categorias. `slug` es la clave estable de negocio que viaja
-// en Cartel.categoria / CartelInput.categoria.
+// en Posta.categoria / PostaInput.categoria.
 export interface Categoria {
-	id: string;
 	slug: string;
 	label_es: string;
-	label_en: string;
 	accent_hex: string;
-	icon: string;
-	sort_order: number;
 }
 
-export interface Cartel {
+export interface Posta {
 	id: string;
 	author_id: string;
 	author_username: string;
@@ -67,7 +60,7 @@ export interface Cartel {
 	expires_at: string;
 }
 
-export interface CartelInput {
+export interface PostaInput {
 	/** Slug de categoría del catálogo de /categorias. */
 	categoria: string;
 	titulo: string;
@@ -79,34 +72,34 @@ export interface CartelInput {
 	regla_resolucion?: ReglaResolucion;
 }
 
-/** Estado crudo del form (nombres del form, en inglés). */
-export interface CartelFormState {
-	category: string;
-	title: string;
-	body: string;
-	tag: string;
-	zone: string;
+/** Estado crudo del form, ya con nombres de la API. */
+export interface PostaFormState {
+	categoria: string;
+	titulo: string;
+	cuerpo: string;
+	etiqueta: string;
+	zona: string;
 	lat: number | null;
 	lng: number | null;
-	resolutionRule: ReglaResolucion;
+	regla: ReglaResolucion;
 }
 
 /**
- * Mapea el estado del form al payload de API: trimmea, omite vacíos y
+ * Mapea el estado del form al payload de API: trimmea y omite vacíos,
  * solo manda lat/lng si van juntos. Puro y testeable.
  */
-export function toCartelInput(s: CartelFormState): CartelInput {
-	const input: CartelInput = {
-		categoria: s.category,
-		titulo: s.title.trim(),
-		regla_resolucion: s.resolutionRule
+export function toPostaInput(s: PostaFormState): PostaInput {
+	const input: PostaInput = {
+		categoria: s.categoria,
+		titulo: s.titulo.trim(),
+		regla_resolucion: s.regla
 	};
-	const cuerpo = s.body.trim();
+	const cuerpo = s.cuerpo.trim();
 	if (cuerpo) input.cuerpo = cuerpo;
-	const tag = s.tag.trim();
-	if (tag) input.tag = tag;
-	const zone = s.zone.trim();
-	if (zone) input.zone = zone;
+	const etiqueta = s.etiqueta.trim();
+	if (etiqueta) input.tag = etiqueta;
+	const zona = s.zona.trim();
+	if (zona) input.zone = zona;
 	if (s.lat !== null && s.lng !== null) {
 		input.lat = s.lat;
 		input.lng = s.lng;

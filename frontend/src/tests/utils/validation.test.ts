@@ -29,7 +29,7 @@ describe('validateCuerpo', () => {
 	});
 
 	it('retorna null para cuerpo válido', () => {
-		expect(validateCuerpo('Detalle del cartel')).toBeNull();
+		expect(validateCuerpo('Detalle del posta')).toBeNull();
 	});
 
 	it('retorna error para cuerpo muy largo', () => {

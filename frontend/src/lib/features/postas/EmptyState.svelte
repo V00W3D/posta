@@ -3,7 +3,7 @@
  * @component EmptyState
  * @description Estado vacío con sello de diario propio, no texto pelado.
  *
- * @prop {string} [title='Todavía no hay carteles'] - Título.
+ * @prop {string} [title='Todavía no hay postas'] - Título.
  * @prop {string} [subtitle='Sé el primero en publicar algo en tu zona.'] - Bajada.
  */
 interface Props {
@@ -14,7 +14,7 @@ interface Props {
 }
 
 let {
-	title = 'Todavía no hay carteles',
+	title = 'Todavía no hay postas',
 	subtitle = 'Sé el primero en publicar algo en tu zona.'
 }: Props = $props();
 </script>

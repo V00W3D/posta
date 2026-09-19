@@ -1,64 +1,64 @@
 <script lang="ts">
 	/**
 	 * @component Page
-	 * @description Cartelera principal — orquestación delgada: masthead,
+	 * @description Página principal — orquestación delgada: masthead,
 	 *              filtro, columnas y modal de publicación. Los datos los
-	 *              maneja `cartelera` (createResource) y las secciones viven
-	 *              en sus componentes.
+	 *              maneja `postas` (createResource) y la lista visible es
+	 *              la cartelera. Las secciones viven en sus componentes.
 	 */
 
 	import { onMount } from 'svelte';
 	import { createResource } from '$lib/core/async.svelte';
-	import { cartelesApi } from '$lib/features/carteles/api';
+	import { postasApi } from '$lib/features/postas/api';
 	import { categorias } from '$lib/stores/categorias.svelte';
-	import { formatDateline } from '$lib/utils/format';
-	import CartelCard from '$lib/features/carteles/CartelCard.svelte';
-	import CartelForm from '$lib/features/carteles/CartelForm.svelte';
-	import CategoryFilter from '$lib/features/carteles/CategoryFilter.svelte';
-	import Masthead from '$lib/features/carteles/Masthead.svelte';
-	import EmptyState from '$lib/features/carteles/EmptyState.svelte';
+	import { fechaPortada } from '$lib/utils/format';
+	import PostaCard from '$lib/features/postas/PostaCard.svelte';
+	import PostaForm from '$lib/features/postas/PostaForm.svelte';
+	import CategoryFilter from '$lib/features/postas/CategoryFilter.svelte';
+	import Masthead from '$lib/features/postas/Masthead.svelte';
+	import EmptyState from '$lib/features/postas/EmptyState.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
 	import { PenLine } from '@lucide/svelte';
 
-	const cartelera = createResource(cartelesApi.listar);
+	const postas = createResource(postasApi.listar);
 
-	let selectedCategory: string = $state('Todas');
-	let isFormOpen = $state(false);
+	let categoriaElegida: string = $state('Todas');
+	let formAbierto = $state(false);
 
-	/** Filtro en cliente sobre los datos ya cargados (decisión: sin re-fetch). */
-	let filteredPosters = $derived(
-		!cartelera.data
+	/** La cartelera: filtro en cliente sobre datos ya cargados (sin re-fetch). */
+	let cartelera = $derived(
+		!postas.data
 			? []
-			: selectedCategory === 'Todas'
-				? cartelera.data
-				: cartelera.data.filter((p) => p.categoria === selectedCategory)
+			: categoriaElegida === 'Todas'
+				? postas.data
+				: postas.data.filter((p) => p.categoria === categoriaElegida)
 	);
 
-	/** Dateline del masthead — se calcula una sola vez al montar la página. */
-	const dateline = formatDateline();
+	/** Fecha del masthead — una sola vez al montar. */
+	const fecha = fechaPortada();
 
 	onMount(() => {
 		categorias.load();
-		cartelera.load();
+		postas.load();
 	});
 
-	function handleCreated() {
-		isFormOpen = false;
-		cartelera.reload();
+	function trasCrear() {
+		formAbierto = false;
+		postas.reload();
 	}
 </script>
 
-<Masthead {dateline}>
-	{#snippet nav()}
-		<CategoryFilter selected={selectedCategory} onselect={(s) => (selectedCategory = s)} />
+<Masthead {fecha}>
+	{#snippet navegacion()}
+		<CategoryFilter elegida={categoriaElegida} onselect={(s) => (categoriaElegida = s)} />
 	{/snippet}
 </Masthead>
 
 <!-- Contenido: columnas tipo clasificados -->
 <main class="mx-auto max-w-5xl px-4 py-8">
-	{#if cartelera.loading}
+	{#if postas.loading}
 		<!-- Skeleton loading: cards fantasma en columnas -->
 		<div class="classifieds">
 			{#each Array(6) as _}
@@ -70,17 +70,17 @@
 				</div>
 			{/each}
 		</div>
-	{:else if cartelera.error}
+	{:else if postas.error}
 		<div class="py-16 text-center">
-			<p class="mb-3 text-body text-danger">{cartelera.error}</p>
-			<Button variant="secondary" onclick={() => cartelera.reload()}>Reintentar</Button>
+			<p class="mb-3 text-body text-danger">{postas.error}</p>
+			<Button variant="secondary" onclick={() => postas.reload()}>Reintentar</Button>
 		</div>
-	{:else if filteredPosters.length === 0}
+	{:else if cartelera.length === 0}
 		<EmptyState />
 	{:else}
 		<div class="classifieds">
-			{#each filteredPosters as poster (poster.id)}
-				<CartelCard cartel={poster} onchange={() => cartelera.reload()} />
+			{#each cartelera as posta (posta.id)}
+				<PostaCard {posta} onchange={() => postas.reload()} />
 			{/each}
 		</div>
 	{/if}
@@ -88,14 +88,14 @@
 
 <!-- Botón de publicar: sello, no círculo flotante genérico -->
 <button
-	class="fixed right-6 bottom-6 z-20 flex cursor-pointer items-center gap-2 rounded-sm bg-brand px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-brand-ink"
-	onclick={() => (isFormOpen = true)}
+	class="fixed right-6 bottom-6 z-20 flex cursor-pointer items-center gap-2 rounded-sm bg-brand px-4 py-2.5 text-sm font-medium text-on-brand shadow-sm transition-colors hover:bg-brand-ink"
+	onclick={() => (formAbierto = true)}
 >
 	<PenLine size={16} />
 	<span>Publicar</span>
 </button>
 
 <!-- Modal de publicación -->
-<Modal bind:open={isFormOpen} title="Nuevo cartel" onclose={() => (isFormOpen = false)}>
-	<CartelForm oncreated={handleCreated} oncancel={() => (isFormOpen = false)} />
+<Modal bind:open={formAbierto} title="Nueva posta" onclose={() => (formAbierto = false)}>
+	<PostaForm oncreated={trasCrear} oncancel={() => (formAbierto = false)} />
 </Modal>

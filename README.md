@@ -90,8 +90,8 @@ La IA de visión identifica el objeto y busca postas relacionadas: locales de co
 | Autenticación | Token Bearer con tabla de sesiones (no JWT) |
 | IA — voz a texto | [Candle](https://github.com/huggingface/candle) (Rust ML) |
 | IA — visión | Candle (reconocimiento de imágenes) |
-| Frontend | Tauri (app desktop/mobile) |
-| Macros SQL | Propias: `q!`, `x!`, `q_as!`, `scalar!`, `tx!`, `opt!`… |
+| Frontend | SvelteKit 5 + Tauri (app desktop/mobile) |
+| Acceso a datos | Builders tipados `Db`/`Tx` (0 macros) |
 
 ---
 
@@ -99,32 +99,25 @@ La IA de visión identifica el objeto y busca postas relacionadas: locales de co
 
 ```
 backend/src/
-├── main.rs              # Orquestador: init + config::http::serve()
-│
-├── config/
-│   ├── pgsql.rs         # Pool de conexiones PostgreSQL (POOL global)
-│   └── http.rs          # Axum: CORS, router r!(), listener, serve()
-│
-├── utils/
-│   ├── db.rs            # Macros SQL: q!, x!, q1!, q_as!, scalar!, tx!, opt!, …
-│   ├── env.rs           # required() / optional() para variables de entorno
-│   ├── error.rs         # AppError — tipo único de error de la app
-│   ├── routes.rs        # Macro r!() para declarar rutas de forma compacta
-│   ├── types.rs         # Response<T>, Data<T> — tipos globales de respuesta
-│   └── validate.rs      # validate() — wrapper del crate validator
-│
-├── auth/
-│   ├── mod.rs           # routes() → Router con /register, /login, /logout
-│   ├── middleware.rs    # AuthUser extractor (token Bearer → sesión válida)
-│   ├── helpers.rs       # hash_password, generate_token, create_session, …
-│   ├── register.rs
-│   ├── login.rs
-│   └── logout.rs
-│
-├── report.rs            # CRUD de postas/carteles (entidad principal)
-├── category.rs          # Catálogo de categorías
-├── post.rs              # Postas cortas
-└── geo.rs               # Verificación geográfica (zonas, point-in-polygon)
+├── main.rs              # Bootstrap: .env, logging, server::serve()
+├── server.rs            # app() (Router + CORS) y serve() (listen)
+├── config.rs            # Config tipado (DB, pool, CORS, bind, modo)
+├── error.rs             # AppError → {error:{code,message}} + HTTP codes
+├── db/                  # POOL (init async) + builders Db/Tx sin macros
+├── http/                # Endpoint/Contract + handlers + traza dev + AuthUser
+├── contracts/           # Una intención = un archivo (I/O + METHOD/PATH/ACCESS)
+├── handlers/            # Negocio por intención (services, sin HTTP)
+├── repositories/        # Queries por dominio (postas, zones, session)
+├── crypto.rs            # argon2 (spawn_blocking), tokens, fingerprints
+└── sql/                 # schema.sql + seed.sql (se aplican con psql)
+
+frontend/src/
+├── core/                # http (ApiError) + async (Resource/Action)
+├── domain/              # Tipos, límites y reglas (posta.ts)
+├── features/postas/     # UI de cartelera + api delgada
+├── features/mapa/       # Leaflet (carga diferida)
+├── design-system/       # Primitivas + Field + ConfirmHost
+└── stores/              # theme, toast, session, categorias
 ```
 
 ---
@@ -162,15 +155,16 @@ Los documentos de referencia del TFI están en [`docs/tfi/`](docs/tfi/):
 ## Levantar el backend
 
 ```bash
-# 1. Variables de entorno
+# 1. Variables de entorno (ver backend/.env.example para todas)
 cp backend/.env.example backend/.env
-# Editar DATABASE_URL y BIND_ADDR
+# Editar DATABASE_URL
 
-# 2. Migraciones
-cd backend && sqlx migrate run
+# 2. Schema (sin migraciones: se aplica directo con psql)
+psql "$DATABASE_URL" -f backend/sql/schema.sql
+psql "$DATABASE_URL" -f backend/sql/seed.sql
 
 # 3. Compilar y correr
-cargo run
+cd backend && cargo run
 ```
 
 ---
@@ -182,9 +176,9 @@ cargo run
 | Auth (register / login / logout) | ✅ Funcional |
 | Middleware de sesión (AuthUser) | ✅ Funcional |
 | Categorías | ✅ Funcional |
-| Postas / Cartelera (report) | 🔧 En progreso |
+| Postas / Cartelera | ✅ Funcional |
 | Zonas geográficas | ✅ Funcional |
 | IA — voz a texto (Candle) | 🔲 Pendiente |
 | IA — visión (Candle) | 🔲 Pendiente |
-| Frontend (Tauri) | 🔲 Pendiente |
+| Frontend (SvelteKit + Tauri) | ✅ Funcional |
 | Privacidad de postas y vínculos | 🔲 En diseño |

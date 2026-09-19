@@ -17,55 +17,11 @@
 @import '@fontsource-variable/figtree';
 
 /* ============================================================
- * TOKENS — Modo claro (default)
+ * TOKENS BASE (sin color): espaciado, layout y movimiento.
+ * Los colores viven en @theme (claro) + [data-theme='dark'] (overrides).
  * ============================================================ */
 :root {
-	/* --- Color de marca (terracota quemada, más grave que "naranja") --- */
-	--color-brand:        #9C4A24;
-	--color-brand-ink:    #6B3015;
-	--color-brand-soft:   #EFE0D3;
-
-	/* --- Superficies --- */
-	--color-paper:        #FAF8F4;
-	--color-paper-raised: #FFFFFF;
-
-	/* --- Tinta (texto + bordes) --- */
-	--color-ink-900:      #17171A;
-	--color-ink-700:      #3A3B40;
-	--color-ink-600:      #5B5C62;
-	--color-ink-300:      #DFDBD1;
-	--color-ink-200:      #EBE7DE;
-
-	/* --- Semánticos de sistema (apagados, no "banderas de color") --- */
-	--color-success:      #4E6B43;
-	--color-warning:      #96631A;
-	--color-danger:       #9A3A26;
-
-	/* --- Sombras: casi ausentes, un único nivel para overlays --- */
-	--shadow-sm: 0 1px 1px rgb(23 23 26 / 0.05);
-	--shadow-md: 0 6px 20px -8px rgb(23 23 26 / 0.18);
-
-	/* --- Radios: sobrios, casi rectos (dossier, no "app burbuja") --- */
-	--radius-xs: 2px;
-	--radius-sm: 3px;
-	--radius-md: 5px;
-	--radius-lg: 8px;
-
-	/* --- Tipografía --- */
-	--font-display: 'Fraunces', Georgia, serif;
-	--font-body:    'Figtree', system-ui, sans-serif;
-
-	/* Escala tipográfica (ratio ~1.22, sobria) */
-	--text-display-xl: 2.75rem;   /* 44px — nameplate */
-	--text-display-lg: 1.875rem;  /* 30px */
-	--text-display:    1.5rem;    /* 24px */
-	--text-display-sm: 1.25rem;   /* 20px */
-	--text-body-lg:    1.0625rem; /* 17px */
-	--text-body:       0.9375rem; /* 15px */
-	--text-caption:    0.75rem;   /* 12px */
-	--text-micro:      0.6875rem; /* 11px — small caps labels */
-
-	/* --- Espaciado base --- */
+	/* --- Espaciado base (lo usa el CSS plano; Tailwind trae su propia escala) --- */
 	--space-1: 0.25rem;
 	--space-2: 0.5rem;
 	--space-3: 0.75rem;
@@ -75,9 +31,11 @@
 	--space-12: 3rem;
 	--space-16: 4rem;
 
-	/* --- Transiciones: rápidas, sin "bounce" --- */
-	--transition-fast: 110ms cubic-bezier(0.4, 0, 0.2, 1);
-	--transition-base: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+	/* --- Movimiento: duración y easing separados (un shorthand como
+	 * "110ms cubic-bezier(...)" es un transition-duration inválido) --- */
+	--duration-fast: 110ms;
+	--duration-base: 180ms;
+	--ease-out: cubic-bezier(0.4, 0, 0.2, 1);
 
 	/* --- Layout --- */
 	--content-width: 72rem;
@@ -85,12 +43,13 @@
 }
 
 /* ============================================================
- * TOKENS — Modo oscuro
+ * TOKENS — Modo oscuro (solo overrides de color/sombra)
  * ============================================================ */
 :root[data-theme='dark'] {
 	--color-brand:        #D08355;
 	--color-brand-ink:    #E8A87C;
 	--color-brand-soft:   #33241A;
+	--color-on-brand:     #211711;
 
 	--color-paper:        #121214;
 	--color-paper-raised: #19191C;
@@ -105,53 +64,61 @@
 	--color-warning:      #CB9C4E;
 	--color-danger:       #C97A61;
 
+	--color-scrim:        rgb(0 0 0 / 0.6);
+
 	--shadow-sm: 0 1px 1px rgb(0 0 0 / 0.30);
 	--shadow-md: 0 10px 28px -10px rgb(0 0 0 / 0.55);
 }
 
 /* ============================================================
- * MAPEO A TAILWIND 4 — @theme registra los tokens como utilidades
+ * MAPEO A TAILWIND 4 — @theme registra valores claros como utilidades
+ * (bg-brand, text-body, rounded-xs...). El bloque dark de arriba los
+ * pisa por cascada en runtime: mismo utility, otro valor.
  * ============================================================ */
 @theme {
-	--color-brand:        var(--color-brand);
-	--color-brand-ink:    var(--color-brand-ink);
-	--color-brand-soft:   var(--color-brand-soft);
+	/* Terracota quemada; --color-on-brand es su texto AA en ambos temas */
+	--color-brand:        #9C4A24;
+	--color-brand-ink:    #6B3015;
+	--color-brand-soft:   #EFE0D3;
+	--color-on-brand:     #FFFFFF;
 
-	--color-paper:        var(--color-paper);
-	--color-paper-raised: var(--color-paper-raised);
+	--color-paper:        #FAF8F4;
+	--color-paper-raised: #FFFFFF;
 
-	--color-ink-900:      var(--color-ink-900);
-	--color-ink-700:      var(--color-ink-700);
-	--color-ink-600:      var(--color-ink-600);
-	--color-ink-300:      var(--color-ink-300);
-	--color-ink-200:      var(--color-ink-200);
+	--color-ink-900:      #17171A;
+	--color-ink-700:      #3A3B40;
+	--color-ink-600:      #5B5C62;
+	--color-ink-300:      #DFDBD1;
+	--color-ink-200:      #EBE7DE;
 
-	--color-success:      var(--color-success);
-	--color-warning:      var(--color-warning);
-	--color-danger:       var(--color-danger);
+	/* Semánticos apagados, no "banderas de color" */
+	--color-success:      #4E6B43;
+	--color-warning:      #96631A;
+	--color-danger:       #9A3A26;
 
-	--font-display: var(--font-display);
-	--font-body:    var(--font-body);
+	/* Scrim de overlays */
+	--color-scrim:        rgb(23 23 26 / 0.45);
 
-	--radius-xs: var(--radius-xs);
-	--radius-sm: var(--radius-sm);
-	--radius-md: var(--radius-md);
-	--radius-lg: var(--radius-lg);
+	--font-display: 'Fraunces', Georgia, serif;
+	--font-body:    'Figtree', system-ui, sans-serif;
 
-	--shadow-sm: var(--shadow-sm);
-	--shadow-md: var(--shadow-md);
+	/* Escala tipográfica (ratio ~1.22, sobria) */
+	--text-display-xl: 2.75rem;
+	--text-display-lg: 1.875rem;
+	--text-display:    1.5rem;
+	--text-display-sm: 1.25rem;
+	--text-body-lg:    1.0625rem;
+	--text-body:       0.9375rem;
+	--text-caption:    0.75rem;
+	--text-micro:      0.6875rem;
 
-	--spacing-1:  var(--space-1);
-	--spacing-2:  var(--space-2);
-	--spacing-3:  var(--space-3);
-	--spacing-4:  var(--space-4);
-	--spacing-6:  var(--space-6);
-	--spacing-8:  var(--space-8);
-	--spacing-12: var(--space-12);
-	--spacing-16: var(--space-16);
+	--radius-xs: 2px;
+	--radius-sm: 3px;
+	--radius-md: 5px;
+	--radius-lg: 8px;
 
-	--transition-fast: var(--transition-fast);
-	--transition-base: var(--transition-base);
+	--shadow-sm: 0 1px 1px rgb(23 23 26 / 0.05);
+	--shadow-md: 0 6px 20px -8px rgb(23 23 26 / 0.18);
 }
 
 /* ============================================================
@@ -162,7 +129,9 @@ html {
 	font-family: var(--font-body);
 	color: var(--color-ink-900);
 	background-color: var(--color-paper);
-	transition: color var(--transition-base), background-color var(--transition-base);
+	transition:
+		color var(--duration-base) var(--ease-out),
+		background-color var(--duration-base) var(--ease-out);
 	-webkit-font-smoothing: antialiased;
 	text-rendering: optimizeLegibility;
 }
@@ -233,10 +202,9 @@ a {
 	padding: 0.5rem 0.75rem;
 	font-size: var(--text-body);
 	color: var(--color-ink-900);
-	transition:
-		color var(--transition-fast),
-		background-color var(--transition-fast),
-		border-color var(--transition-fast);
+	transition-property: color, background-color, border-color;
+	transition-duration: var(--duration-fast);
+	transition-timing-function: var(--ease-out);
 }
 @utility field-control-error {
 	border-color: var(--color-danger);

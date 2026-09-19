@@ -82,7 +82,7 @@
 	<div
 		role="presentation"
 		class="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
-		style="background-color: rgb(23 23 26 / 0.45); backdrop-filter: blur(2px);"
+		style="background-color: var(--color-scrim); backdrop-filter: blur(2px);"
 		onclick={handleBackdrop}
 		transition:fade={{ duration: 140 }}
 	>

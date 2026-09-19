@@ -8,7 +8,6 @@
 use axum::extract::FromRequestParts;
 use axum::http::request::Parts;
 
-use crate::config;
 use crate::crypto::hash_token;
 use crate::db::Db;
 use crate::error::AppError;
@@ -46,8 +45,10 @@ struct DevRow {
     role: String,
 }
 
-/// Auth temporal SOLO dev: resuelve el UUID del header contra users.
-/// Sin sesión (nil): logout y last_seen no hacen nada. En prod, 401.
+/// Auth temporal SOLO debug: resuelve el UUID del header contra users.
+/// Sin sesión (nil): logout y last_seen no hacen nada.
+/// No compila en release: en prod, Bearer o 401.
+#[cfg(debug_assertions)]
 async fn dev_user(parts: &Parts) -> Result<AuthUser, AppError> {
     let raw = parts
         .headers
@@ -85,14 +86,13 @@ where
     async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
         let token = match extract_bearer(parts) {
             Ok(token) => token,
-            // Sin Bearer en dev se acepta X-Dev-User (UUID directo). En prod
-            // este header no existe: Bearer o 401. Puerta explícita, no default.
-            Err(e) => {
-                if config::is_dev() {
-                    return dev_user(parts).await;
-                }
-                return Err(e);
-            }
+            // Sin Bearer en debug se acepta X-Dev-User (UUID directo).
+            // En release este header no existe: la rama no compila.
+            // Puerta explícita de desarrollo, no default.
+            #[cfg(debug_assertions)]
+            Err(_) => return dev_user(parts).await,
+            #[cfg(not(debug_assertions))]
+            Err(e) => return Err(e),
         };
         let hash = hash_token(&token);
 

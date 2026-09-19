@@ -1,78 +1,94 @@
 <script lang="ts">
 	/**
-	 * @component CartelForm
-	 * @description Formulario de alta — recolecta los campos de un cartel nuevo
-	 *              y lo publica. Secciones con kickers (dossier), primitives
-	 *              del design system, LocationPicker y feedback vía Toast.
-	 *              El payload se arma con `toCartelInput` (puro y testeable).
+	 * @component PostaForm
+	 * @description Formulario de alta — recolecta los campos de una posta nueva
+	 *              y la publica. Estado con nombres de la API, secciones con
+	 *              kickers (dossier), primitives del design system,
+	 *              LocationPicker y feedback vía Toast. El payload se arma con
+	 *              `toPostaInput` (puro y testeable).
 	 *
-	 * @prop {(cartel: Cartel) => void} oncreated - Callback al crear exitosamente.
+	 * @prop {(posta: Posta) => void} oncreated - Callback al crear exitosamente.
 	 * @prop {() => void} oncancel - Callback para cancelar y cerrar.
 	 */
 
 	import { createAction } from '$lib/core/async.svelte';
-	import { cartelesApi } from '$lib/features/carteles/api';
+	import { postasApi } from '$lib/features/postas/api';
 	import {
-		CARTEL_LIMITS,
-		CATEGORIA_FALLBACK,
+		POSTA_LIMITS,
+		REGLA_DEFAULT,
 		REGLAS,
-		toCartelInput,
-		type Cartel,
-		type CartelFormState,
+		toPostaInput,
+		type Posta,
+		type PostaFormState,
 		type ReglaResolucion
-	} from '$lib/domain/cartel';
+	} from '$lib/domain/posta';
 	import { categorias } from '$lib/stores/categorias.svelte';
+	import { toast } from '$lib/stores/toast.svelte';
+	import { validateTitulo, validateCuerpo, validateCoords } from '$lib/utils/validation';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Select from '$lib/design-system/primitives/Select.svelte';
 	import Textarea from '$lib/design-system/primitives/Textarea.svelte';
-	import LocationPicker from '$lib/features/carteles/LocationPicker.svelte';
+	import LocationPicker from '$lib/features/postas/LocationPicker.svelte';
 	import { ChevronRight, ChevronDown } from '@lucide/svelte';
 
 	interface Props {
-		/** Callback al crear el cartel exitosamente. */
-		oncreated: (cartel: Cartel) => void;
+		/** Callback al crear la posta exitosamente. */
+		oncreated: (posta: Posta) => void;
 		/** Callback para cancelar y cerrar el formulario. */
 		oncancel: () => void;
 	}
 
 	let { oncreated, oncancel }: Props = $props();
 
-	let category: string = $state(CATEGORIA_FALLBACK);
-	let title = $state('');
-	let body = $state('');
-	let tag = $state('');
-	let zone = $state('');
+	let categoria = $state('');
+	let titulo = $state('');
+	let cuerpo = $state('');
+	let etiqueta = $state('');
+	let zona = $state('');
 	let lat = $state<number | null>(null);
 	let lng = $state<number | null>(null);
-	let resolutionRule: ReglaResolucion = $state('expira');
-	let showLocation = $state(false);
+	let regla: ReglaResolucion = $state(REGLA_DEFAULT);
+	let mostrarUbicacion = $state(false);
 
 	categorias.load();
 
+	// Sin hardcodear slug: la categoría inicial es la primera del catálogo.
+	$effect(() => {
+		if (!categoria && categorias.list.length > 0) {
+			categoria = categorias.list[0].slug;
+		}
+	});
+
 	/** Opciones del select de categorías (desde el store). */
-	const categoryOptions = $derived(
+	const opcionesCategoria = $derived(
 		categorias.list.map((c) => ({ value: c.slug, label: c.label_es }))
 	);
 
 	/** Opciones del select de reglas (valor + label + hint del dominio). */
-	const resolutionOptions = REGLAS.map((r) => ({
+	const opcionesRegla = REGLAS.map((r) => ({
 		value: r.value,
 		label: `${r.label} — ${r.hint}`
 	}));
 
 	const publicar = createAction(
-		async (state: CartelFormState) => cartelesApi.crear(toCartelInput(state)),
+		async (state: PostaFormState) => postasApi.crear(toPostaInput(state)),
 		{
-			ok: '¡Cartel publicado!',
+			ok: '¡Posta publicada!',
 			fallback: 'Error inesperado al publicar',
-			onDone: (cartel) => oncreated(cartel)
+			onDone: (posta) => oncreated(posta)
 		}
 	);
 
 	function publish(event: SubmitEvent) {
 		event.preventDefault();
-		publicar.run({ category, title, body, tag, zone, lat, lng, resolutionRule });
+		const invalido =
+			validateTitulo(titulo) ?? validateCuerpo(cuerpo) ?? validateCoords(lat, lng);
+		if (invalido) {
+			toast.show('error', invalido);
+			return;
+		}
+		publicar.run({ categoria, titulo, cuerpo, etiqueta, zona, lat, lng, regla });
 	}
 </script>
 
@@ -81,28 +97,28 @@
 	<p class="type-kicker mb-3">01 — Contenido</p>
 
 	<div class="space-y-4">
-		<Select label="Categoría" bind:value={category} options={categoryOptions} required />
+		<Select label="Categoría" bind:value={categoria} options={opcionesCategoria} required />
 
 		<Input
 			label="Título"
-			bind:value={title}
+			bind:value={titulo}
 			placeholder="Ej.: Bicicleta perdida en la plaza"
-			minlength={CARTEL_LIMITS.titulo.min}
-			maxlength={CARTEL_LIMITS.titulo.max}
+			minlength={POSTA_LIMITS.titulo.min}
+			maxlength={POSTA_LIMITS.titulo.max}
 			required
 		/>
 
 		<Textarea
 			label="Cuerpo (opcional)"
-			bind:value={body}
-			maxlength={CARTEL_LIMITS.cuerpo.max}
+			bind:value={cuerpo}
+			maxlength={POSTA_LIMITS.cuerpo.max}
 			rows={4}
 			placeholder="Contá los detalles…"
 		/>
 
 		<div class="grid grid-cols-2 gap-3">
-			<Input label="Tag (opcional)" bind:value={tag} placeholder="Ej.: urgente" />
-			<Input label="Zona" bind:value={zone} placeholder="Ej.: Villa Crespo" />
+			<Input label="Tag (opcional)" bind:value={etiqueta} placeholder="Ej.: urgente" />
+			<Input label="Zona" bind:value={zona} placeholder="Ej.: Barrio Sur" />
 		</div>
 	</div>
 
@@ -111,9 +127,9 @@
 		<button
 			type="button"
 			class="flex w-full cursor-pointer items-center gap-1.5 type-kicker text-ink-900 transition-colors hover:text-brand"
-			onclick={() => (showLocation = !showLocation)}
+			onclick={() => (mostrarUbicacion = !mostrarUbicacion)}
 		>
-			{#if showLocation}
+			{#if mostrarUbicacion}
 				<ChevronDown size={13} />
 			{:else}
 				<ChevronRight size={13} />
@@ -121,7 +137,7 @@
 			02 — Ubicación (opcional)
 		</button>
 
-		{#if showLocation}
+		{#if mostrarUbicacion}
 			<div class="mt-3 border-l-2 border-ink-200 pl-4">
 				<LocationPicker bind:lat bind:lng />
 			</div>
@@ -131,7 +147,7 @@
 	<!-- Sección: Resolución -->
 	<div class="mt-6 border-t border-ink-200 pt-4">
 		<p class="type-kicker mb-3">03 — Resolución</p>
-		<Select label="Cómo se resuelve" bind:value={resolutionRule} options={resolutionOptions} />
+		<Select label="Cómo se resuelve" bind:value={regla} options={opcionesRegla} />
 	</div>
 
 	<!-- Acciones -->

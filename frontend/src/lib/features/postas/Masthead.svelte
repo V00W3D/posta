@@ -5,19 +5,19 @@
  *              (tema + espacio de sesión). La navegación de secciones va
  *              por slot para no acoplar el filtro.
  *
- * @prop {string} dateline - Fecha editorial ("viernes 12 de septiembre...").
+ * @prop {string} fecha - Fecha editorial ("viernes 12 de septiembre...").
  */
-import ThemeToggle from '$lib/features/carteles/ThemeToggle.svelte';
+import ThemeToggle from '$lib/features/postas/ThemeToggle.svelte';
 import type { Snippet } from 'svelte';
 
 interface Props {
 	/** Línea de fecha del masthead. */
-	dateline: string;
+	fecha: string;
 	/** Navegación de secciones (tabs). */
-	nav?: Snippet;
+	navegacion?: Snippet;
 }
 
-let { dateline, nav }: Props = $props();
+let { fecha, navegacion }: Props = $props();
 </script>
 
 <header class="border-b border-ink-300 bg-paper px-4 pt-5 pb-3">
@@ -25,7 +25,7 @@ let { dateline, nav }: Props = $props();
 		<div>
 			<h1 class="font-display text-4xl font-semibold tracking-tight text-ink-900">Posta</h1>
 			<p class="mt-1 text-caption tracking-wide text-ink-600 capitalize">
-				{dateline} · Cartelera hiperlocal verificada
+				{fecha} · Cartelera hiperlocal verificada
 			</p>
 		</div>
 		<div class="flex items-center gap-2 pb-1">
@@ -38,9 +38,9 @@ let { dateline, nav }: Props = $props();
 		</div>
 	</div>
 
-	{#if nav}
+	{#if navegacion}
 		<div class="mx-auto mt-3 max-w-5xl">
-			{@render nav()}
+			{@render navegacion()}
 		</div>
 	{/if}
 </header>

@@ -8,9 +8,9 @@
  *
  * @example
  * ```ts
- * const cartelera = createResource(cartelesApi.listar);
+ * const cartelera = createResource(postasApi.listar);
  * await cartelera.load(); // cartelera.data / .loading / .error
- * const publicar = createAction(crearCartel, { ok: '¡Publicado!', onDone: cerrar });
+ * const publicar = createAction(crearPosta, { ok: '¡Publicado!', onDone: cerrar });
  * ```
  */
 

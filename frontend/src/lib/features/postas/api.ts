@@ -1,25 +1,25 @@
 // TYPE: Functional
-// ROLE: API de la feature carteles — objetos delgados sobre core/http.
+// ROLE: API de la feature postas — objetos delgados sobre core/http.
 // RESPONSIBILITY: Solo mapear endpoint → función tipada. Base URL, auth,
 //                  errores y unwrap de `{data}` viven en lib/core/http.ts.
-//                  Los tipos viven en lib/domain/cartel.ts.
-// MAIN OPERATION: cartelesApi, categoriasApi, zonaApi.
+//                  Los tipos viven en lib/domain/posta.ts.
+// MAIN OPERATION: postasApi, categoriasApi, zonaApi.
 
 import { http } from '$lib/core/http';
-import type { Cartel, CartelInput, Categoria, VerificarZonaResult } from '$lib/domain/cartel';
+import type { Posta, PostaInput, Categoria, VerificarZonaResult } from '$lib/domain/posta';
 
-/** CRUD de postas sobre core/http (la entidad es posta; `cartelesApi`
+/** CRUD de postas sobre core/http (la entidad es posta; `postasApi`
  *  conserva el nombre histórico del módulo en el frontend). */
-export const cartelesApi = {
+export const postasApi = {
 	/** Lista la cartelera activa. */
-	listar: (): Promise<Cartel[]> => http.get<Cartel[]>('/postas'),
+	listar: (): Promise<Posta[]> => http.get<Posta[]>('/postas'),
 
-	/** Crea un cartel (requiere X-Dev-User en dev, lo pone http). */
-	crear: (input: CartelInput): Promise<Cartel> => http.post<Cartel>('/postas', input),
+	/** Crea un posta (requiere X-Dev-User en dev, lo pone http). */
+	crear: (input: PostaInput): Promise<Posta> => http.post<Posta>('/postas', input),
 
-	/** Resuelve un cartel — idempotente en el backend. */
-	resolver: (id: string): Promise<Cartel> =>
-		http.patch<Cartel>(`/postas/${id}/resolver`),
+	/** Resuelve un posta — idempotente en el backend. */
+	resolver: (id: string): Promise<Posta> =>
+		http.patch<Posta>(`/postas/${id}/resolver`),
 
 	/** Baja blanda — 204 sin cuerpo. */
 	borrar: (id: string): Promise<void> => http.del<void>(`/postas/${id}`)

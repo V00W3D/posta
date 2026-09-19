@@ -9,7 +9,7 @@
 /// ```ignore
 /// let db_url = required("DATABASE_URL");
 /// ```
-pub fn required(key: &str) -> String {
+fn required(key: &str) -> String {
     std::env::var(key).unwrap_or_else(|_| panic!("{key} debe estar definida en .env"))
 }
 
@@ -18,7 +18,7 @@ pub fn required(key: &str) -> String {
 /// ```ignore
 /// let addr = optional("BIND_ADDR", "127.0.0.1:8080");
 /// ```
-pub fn optional(key: &str, default: &str) -> String {
+fn optional(key: &str, default: &str) -> String {
     std::env::var(key).unwrap_or_else(|_| default.to_string())
 }
 

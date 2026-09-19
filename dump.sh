@@ -29,15 +29,16 @@ ULTIMO_BUILD="sin compilado"
 [ -x "$BIN" ] && ULTIMO_BUILD=$(stat -c '%y' "$BIN" | cut -d. -f1)
 
 # --- Archivos incluidos (trackeados por git, sin binarios ni secretos) ---
+# .env.example SÍ entra (plantilla sin secretos); .env y *.local, nunca.
 mapfile -t RAW_FILES < <(
   git ls-files -z | tr '\0' '\n' \
-    | grep -v -E '(^|/)\.env\.' \
-    | grep -v -E '^\.env$' \
+    | grep -v -E '(^|/)\.env$' \
+    | grep -v -E '\.env\.local$' \
     | grep -v -E '(^|/)\.gitignore$' \
     | grep -v -E '(^|/)(bun\.lock|bun\.lockb|Cargo\.lock|package-lock\.json)$' \
     | grep -v -E "^$OUT\$" \
     | grep -v -E '\.(png|jpe?g|gif|webp|bmp|avif|svg|ico|icns|pdf|woff2?|ttf|otf|eot|mp3|mp4|webm|ogg|wav|zip|gz|tar|db|sqlite)$' \
-    | sort
+    | LC_ALL=C sort
 )
 
 FILES=()
@@ -100,7 +101,7 @@ echo
 echo "TOTAL archivos: $TOTAL_FILES | líneas: $TOTAL_LINES | peso incluido: $(hr "$TOTAL_BYTES") | peso proyecto (sin node_modules/target/.git): $(hr "$PESO_PROYECTO")"
 echo
 echo "## EXCLUIDOS (peso, sin contenido)"
-echo "target/ $(hr "$PESO_TARGET") · frontend/node_modules/ $(hr "$PESO_NODEMOD") · .git/ $(hr "$PESO_GIT") · .env/.env.* (secretos) · bun.lock / Cargo.lock / package-lock.json / .gitignore · $OUT"
+echo "target/ $(hr "$PESO_TARGET") · frontend/node_modules/ $(hr "$PESO_NODEMOD") · .git/ $(hr "$PESO_GIT") · .env/.env.local (secretos; .env.example SÍ incluido) · bun.lock / Cargo.lock / package-lock.json / .gitignore · $OUT"
 echo
 echo "## MÉTRICAS"
 echo "último build: $ULTIMO_BUILD | archivos dump: $TOTAL_FILES | target/: $(hr "$PESO_TARGET") | node_modules/: $(hr "$PESO_NODEMOD")"

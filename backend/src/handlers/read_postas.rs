@@ -12,7 +12,7 @@ use crate::db::pool;
 use crate::http::{Endpoint, Out, note, ok};
 use crate::repositories::{PostaOut, SELECT_ACTIVE, parse_uuid, read_posta};
 
-pub async fn list(Query(q): Query<Params>) -> Out<Vec<PostaOut>> {
+pub async fn listar(Query(q): Query<Params>) -> Out<Vec<PostaOut>> {
     note(
         ListPostas::METHOD,
         ListPostas::PATH,
@@ -47,7 +47,7 @@ pub async fn list(Query(q): Query<Params>) -> Out<Vec<PostaOut>> {
     ok(data)
 }
 
-pub async fn find(Path(id_raw): Path<String>) -> Out<PostaOut> {
+pub async fn buscar(Path(id_raw): Path<String>) -> Out<PostaOut> {
     note(FindPosta::METHOD, FindPosta::PATH, &id_raw);
     ok(read_posta(parse_uuid(&id_raw)?, SELECT_ACTIVE, "id").await?)
 }

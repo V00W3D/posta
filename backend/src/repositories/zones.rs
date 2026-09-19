@@ -5,12 +5,9 @@
 // DEFINES: Zone, point_in_polygon, load_zones, zone_for_point.
 
 use sqlx::{PgPool, Row};
-use uuid::Uuid;
 
 #[derive(Debug, Clone)]
 pub struct Zone {
-    #[allow(dead_code)]
-    pub id: Uuid,
     pub name: String,
     pub boundary: Vec<[f64; 2]>,
 }
@@ -30,15 +27,14 @@ pub fn point_in_polygon(lat: f64, lng: f64, ring: &[[f64; 2]]) -> bool {
 }
 
 pub async fn load_zones(pool: &PgPool) -> Result<Vec<Zone>, sqlx::Error> {
-    let rows = sqlx::query("SELECT id, name, boundary::text FROM zones ORDER BY name")
+    let rows = sqlx::query("SELECT name, boundary::text FROM zones ORDER BY name")
         .fetch_all(pool).await?;
     let mut zones = Vec::with_capacity(rows.len());
     for row in rows {
-        let id: Uuid = row.try_get("id")?;
         let name: String = row.try_get("name")?;
         let boundary_text: String = row.try_get("boundary")?;
         let boundary: Vec<[f64; 2]> = serde_json::from_str(&boundary_text).map_err(|e| sqlx::Error::Decode(Box::new(e)))?;
-        zones.push(Zone { id, name, boundary });
+        zones.push(Zone { name, boundary });
     }
     Ok(zones)
 }
