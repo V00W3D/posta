@@ -230,6 +230,14 @@ a {
 }
 
 /* ============================================================
+ * IMPRESIÓN — la ruta /carpeta se exporta a PDF desde el browser.
+ * ============================================================ */
+@page {
+	size: A4;
+	margin: 18mm 16mm;
+}
+
+/* ============================================================
  * CLASIFICADOS — layout multi-columna real, al estilo de la
  * sección de avisos clasificados de un diario. CSS columns en vez
  * de grid: permite alturas variables sin huecos, como en papel.
