@@ -1,0 +1,77 @@
+<script lang="ts">
+/**
+ * @component TechIcon
+ * @description Ícono oficial de una tecnología: SVG Simple Icons (CC0)
+ *              con su color oficial, o distintivo tipográfico neutro si no
+ *              existe (nunca se inventa un logo ni se usa el de otra marca).
+ *
+ *              Regla de visibilidad (documentada): los hex casi negros
+ *              (#000000: Rust, Bun, Tokio, X) usan tinta del tema para no
+ *              desaparecer en modo oscuro; los brillantes de bajo contraste
+ *              sobre blanco (Vitest, Hugging Face, Tauri, OSM) van sobre un
+ *              chip oscuro. Todo lo demás, color oficial siempre.
+ */
+
+import type { IconoMarca } from '$lib/features/carpeta/contenido/tipos';
+
+interface Props {
+	/** Ícono a renderizar. */
+	icono: IconoMarca;
+	/** Nombre para aria-label. */
+	nombre: string;
+	/** Tamaño en px. */
+	size?: number;
+}
+
+let { icono, nombre, size = 20 }: Props = $props();
+
+const TINTA = new Set(['#000000']);
+const CHIP_OSCURO = new Set(['#00FF74', '#FFD21E', '#24C8D8', '#7EBC6F']);
+
+const hex = $derived(icono.tipo === 'svg' ? icono.hex.toUpperCase() : '');
+const modo: 'tinta' | 'chip' | 'color' = $derived(
+	TINTA.has(hex) ? 'tinta' : CHIP_OSCURO.has(hex) ? 'chip' : 'color'
+);
+
+</script>
+
+{#if icono.tipo === 'svg'}
+	<span class:chip={modo === 'chip'}>
+		<svg
+			width={size}
+			height={size}
+			viewBox="0 0 24 24"
+			role="img"
+			aria-label={nombre}
+			fill={modo === 'tinta' ? 'currentColor' : `#${icono.hex}`}
+		>
+			<path d={icono.path} />
+		</svg>
+	</span>
+{:else}
+	<code class="distintivo" style="font-size: {Math.max(9, size * 0.45)}px">{icono.texto}</code>
+{/if}
+
+<style>
+	.distintivo {
+		font-family: ui-monospace, monospace;
+		border: 1px solid var(--color-ink-300);
+		border-radius: var(--radius-xs);
+		padding: 0.1em 0.35em;
+		color: var(--color-ink-700);
+		white-space: nowrap;
+	}
+	.chip {
+		display: inline-flex;
+		background: #17171a;
+		border-radius: var(--radius-xs);
+		padding: 3px;
+	}
+	@media print {
+		svg,
+		.distintivo,
+		.chip {
+			print-color-adjust: exact;
+		}
+	}
+</style>

@@ -88,9 +88,9 @@ La IA de visión identifica el objeto y busca postas relacionadas: locales de co
 | Backend API | Rust · Axum · SQLx |
 | Base de datos | PostgreSQL |
 | Autenticación | Token Bearer con tabla de sesiones (no JWT) |
-| IA — voz a texto | [Candle](https://github.com/huggingface/candle) (Rust ML) |
-| IA — visión | Candle (reconocimiento de imágenes) |
-| Frontend | SvelteKit 5 + Tauri (app desktop/mobile) |
+| IA — voz a texto | Previsto: framework Candle (Rust ML), modelo a definir |
+| IA — visión | Previsto: framework Candle, modelo a definir |
+| Frontend | SvelteKit 5 (web; empaquetado Tauri pendiente) |
 | Acceso a datos | Builders tipados `Db`/`Tx` (0 macros) |
 
 ---
@@ -116,8 +116,10 @@ frontend/src/
 ├── domain/              # Tipos, límites y reglas (posta.ts)
 ├── features/postas/     # UI de cartelera + api delgada
 ├── features/mapa/       # Leaflet (carga diferida)
+├── features/carpeta/    # Carpeta TFI web (ruta /carpeta, imprime a PDF)
 ├── design-system/       # Primitivas + Field + ConfirmHost
-└── stores/              # theme, toast, session, categorias
+├── stores/              # theme, toast, session, categorias
+└── routes/carpeta/      # Página de la carpeta
 ```
 
 ---
@@ -174,11 +176,14 @@ cd backend && cargo run
 | Módulo | Estado |
 |--------|--------|
 | Auth (register / login / logout) | ✅ Funcional |
+| ABM de usuarios / panel admin | 🔲 Pendiente (rol modelado, sin endpoints) |
 | Middleware de sesión (AuthUser) | ✅ Funcional |
 | Categorías | ✅ Funcional |
-| Postas / Cartelera | ✅ Funcional |
+| Postas / Cartelera | ✅ Funcional (sin edición de contenido) |
 | Zonas geográficas | ✅ Funcional |
 | IA — voz a texto (Candle) | 🔲 Pendiente |
 | IA — visión (Candle) | 🔲 Pendiente |
-| Frontend (SvelteKit + Tauri) | ✅ Funcional |
+| Frontend (SvelteKit web) | ✅ Funcional |
+| Empaquetado Tauri | 🔲 Pendiente |
+| Carpeta TFI web (`/carpeta`, imprime a PDF) | ✅ Funcional |
 | Privacidad de postas y vínculos | 🔲 En diseño |

@@ -1,0 +1,71 @@
+// Metodología — proceso real, verificación, tecnologías y pruebas.
+
+import type { Seccion } from './tipos';
+import { METRICAS } from './metricas';
+import { TECNOLOGIAS_EN_USO, TECNOLOGIAS_PREVISTAS } from './tecnologias';
+
+const filaTech = (t: (typeof TECNOLOGIAS_EN_USO)[number]) => [
+	{ texto: t.nombre, icono: t.icono },
+	t.version,
+	t.rol
+];
+
+export const SECCION_METODOLOGIA: Seccion = {
+	id: 'metodologia',
+	numero: '5',
+	titulo: 'Metodología',
+	bloques: [
+		{
+			tipo: 'parrafo',
+			texto: 'Se trabajó por iteraciones cortas entre el 16 y el 19/09/2026 (ver cronograma en la sección 7): cada unidad parte de una intención del dueño, se investiga en el código real, se implementa en cambios pequeños y se verifica antes de cerrar. Un cambio no se considera terminado porque compila, sino cuando su necesidad, alcance, evidencia y verificación son conocidos; la no-modificación también es un resultado válido y queda registrada.'
+		},
+		{
+			tipo: 'parrafo',
+			texto: 'El control de versiones con Git es la fuente de verdad del quién, cuándo y porqué: commits en español que explican qué y por qué, historial lineal por funcionalidad y auditorías externas registradas como unidades de trabajo. El seguimiento académico se realiza por los turnos de pps.tfi.tup@frt.utn.edu.ar (mínimo 3 instancias; fechas en la sección 7).'
+		}
+	],
+	subsecciones: [
+		{
+			id: 'tecnologias',
+			numero: '5.1',
+			titulo: 'Tecnologías y herramientas',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto: 'Cada elección se justifica frente a su alternativa en la tabla. Versiones tomadas de Cargo.toml y package.json; estado real verificado en disco (Tauri y Candle figuran como previstas porque no hay src-tauri/ ni dependencia en el repo).'
+				},
+				{
+					tipo: 'tabla',
+					cabeza: ['Tecnología', 'Versión', 'Rol en Posta'],
+					leyenda: 'Tabla 5 — Tecnologías en uso.',
+					filas: TECNOLOGIAS_EN_USO.filter((t) => t.id !== 'git' && t.id !== 'bun' && t.id !== 'prettier').map(filaTech)
+				},
+				{
+					tipo: 'parrafo',
+					texto: 'Síntesis: el stack combina correctitud (Rust, tipos, validación en ambos lados) con costo operativo nulo (todo abierto, PostgreSQL local, mapas OSM sin API keys). Frente a alternativas generalistas (ORM, JWT, frameworks con virtual DOM, mapas pagos), se eligió en cada caso la herramienta que deja el mecanismo visible y auditable.'
+				},
+				{
+					tipo: 'tabla',
+					cabeza: ['Tecnología', 'Versión', 'Rol previsto'],
+					leyenda: 'Tabla 6 — Tecnologías previstas (trabajo futuro).',
+					filas: TECNOLOGIAS_PREVISTAS.map(filaTech)
+				}
+			]
+		},
+		{
+			id: 'verificacion',
+			numero: '5.2',
+			titulo: 'Verificación y pruebas',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto: `La verificación corre en dos pipelines: backend (cargo build + clippy sin warnings + cargo test) y frontend (bun run verify = tests + check de tipos + lint + build). Al ${METRICAS.fechaMedicion}: ${METRICAS.testsFrontend} tests de frontend en ${METRICAS.testsFrontendArchivos} archivos (utilidades, dominio, cliente HTTP) y ${METRICAS.testsBackend} tests de backend (geometría punto-en-polígono), todos en verde.`
+				},
+				{
+					tipo: 'parrafo',
+					texto: 'Qué se prueba: reglas puras (validación, mapeo de payloads, geometría), contratos del cliente HTTP con fetch mockeado y datos de la carpeta (ids únicos, numeración, íconos válidos). Qué no: flujos con base real (requieren PostgreSQL en marcha) ni capturas de pantalla automatizadas (Anexo E).'
+				}
+			]
+		}
+	]
+};

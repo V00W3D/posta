@@ -4,7 +4,7 @@
 	 * @description Carátula de la carpeta TFI: proyecto, autor, carrera,
 	 *              institución, tutor y fecha, con la estética dossier.
 	 */
-	import type { Portada } from '$lib/features/carpeta/contenido';
+	import type { Portada } from '$lib/features/carpeta/contenido/tipos';
 import Membrete from '$lib/features/carpeta/Membrete.svelte';
 
 	interface Props {

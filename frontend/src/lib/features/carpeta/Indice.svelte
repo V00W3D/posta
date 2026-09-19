@@ -3,7 +3,7 @@
 	 * @component Indice
 	 * @description Índice de la carpeta con anclas a cada sección.
 	 */
-	import type { Seccion } from '$lib/features/carpeta/contenido';
+	import type { Seccion } from '$lib/features/carpeta/contenido/tipos';
 import Membrete from '$lib/features/carpeta/Membrete.svelte';
 
 	interface Props {
@@ -22,7 +22,20 @@ import Membrete from '$lib/features/carpeta/Membrete.svelte';
 			<li>
 				<a href="#{s.id}">
 					<span>{s.numero}. {s.titulo}</span>
+					<span class="num" data-indice-para={s.id}></span>
 				</a>
+				{#if s.subsecciones}
+					<ol class="sub">
+						{#each s.subsecciones as sub (sub.id)}
+							<li>
+								<a href="#{sub.id}">
+									<span>{sub.numero} {sub.titulo}</span>
+									<span class="num" data-indice-para={sub.id}></span>
+								</a>
+							</li>
+						{/each}
+					</ol>
+				{/if}
 			</li>
 		{/each}
 	</ol>
@@ -38,6 +51,17 @@ import Membrete from '$lib/features/carpeta/Membrete.svelte';
 	.hoja ol {
 		display: grid;
 		gap: 0.35rem;
+	}
+	.hoja ol.sub {
+		margin: 0.25rem 0 0.35rem 1.25rem;
+	}
+	.hoja a {
+		display: flex;
+		justify-content: space-between;
+		gap: 0.6rem;
+	}
+	.num:empty {
+		display: none;
 	}
 	.hoja a {
 		color: var(--color-ink-900);

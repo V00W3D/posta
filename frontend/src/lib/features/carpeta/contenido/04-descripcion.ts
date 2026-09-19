@@ -1,0 +1,158 @@
+// Descripción — requerimientos, actores, casos de uso, alcance,
+// limitaciones, cumplimiento, diseño y modelo (resumen).
+
+import type { Seccion } from './tipos';
+
+export const SECCION_DESCRIPCION: Seccion = {
+	id: 'descripcion',
+	numero: '4',
+	titulo: 'Descripción del Proyecto',
+	bloques: [],
+	subsecciones: [
+		{
+			id: 'requerimientos',
+			numero: '4.1',
+			titulo: 'Requerimientos funcionales y no funcionales',
+			bloques: [
+				{
+					tipo: 'tabla',
+					cabeza: ['ID', 'Requerimiento', 'Estado'],
+					leyenda: 'Tabla 2 — Requerimientos funcionales.',
+					filas: [
+						['RF-01', 'Registro de usuarios con validación', 'Cumple'],
+						['RF-02', 'Login con sesión por dispositivo', 'Cumple'],
+						['RF-03', 'Logout con revocación de sesión', 'Cumple'],
+						['RF-04', 'Alta de postas con categoría y ubicación', 'Cumple'],
+						['RF-05', 'Listado con búsqueda y filtros', 'Cumple'],
+						['RF-06', 'Detalle de posta', 'Cumple'],
+						['RF-07', 'Resolución de postas propias o por reclamo', 'Cumple'],
+						['RF-08', 'Baja lógica de postas propias', 'Cumple'],
+						['RF-09', 'Catálogo único de categorías', 'Cumple'],
+						['RF-10', 'Verificación de punto contra zonas', 'Cumple'],
+						['RF-11', 'Edición de contenido y ABM de usuarios', 'Pendiente']
+					]
+				},
+				{
+					tipo: 'tabla',
+					cabeza: ['ID', 'Requerimiento', 'Estado'],
+					leyenda: 'Tabla 3 — Requerimientos no funcionales.',
+					filas: [
+						['RNF-01', 'Mutaciones solo con sesión válida', 'Cumple'],
+						['RNF-02', 'Validación en cliente y servidor', 'Cumple'],
+						['RNF-03', 'Passwords con Argon2id, nunca en claro', 'Cumple'],
+						['RNF-04', 'Tokens opacos con hash SHA-256 en base', 'Cumple'],
+						['RNF-05', 'Errores con sobre {error:{code,message}}', 'Cumple'],
+						['RNF-06', 'Interfaz en español, modo claro/oscuro, responsive', 'Cumple'],
+						['RNF-07', 'Trazabilidad de desarrollo en Git', 'Cumple']
+					]
+				}
+			]
+		},
+		{
+			id: 'actores-casos',
+			numero: '4.2',
+			titulo: 'Actores y casos de uso',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto: 'Actores: visitante (solo lectura pública), vecino registrado (publica, resuelve y da de baja lo propio; resuelve por reclamo lo ajeno) y administrador (modelado en base y extractor, sin endpoints todavía: ver matriz de cumplimiento).'
+				},
+				{
+					tipo: 'lista',
+					items: [
+						'CU-01 Registrarse e iniciar sesión.',
+						'CU-02 Publicar una posta con categoría y ubicación verificada.',
+						'CU-03 Buscar y filtrar la cartelera.',
+						'CU-04 Resolver una posta (propia o por reclamo).',
+						'CU-05 Dar de baja una posta propia.',
+						'CU-06 Verificar si un punto está en zona publicada.'
+					]
+				},
+				{
+					tipo: 'figura',
+					svg: 'usecase',
+					leyenda: 'Figura 1 — Casos de uso por actor.',
+					fuente: 'Elaboración propia.'
+				}
+			]
+		},
+		{
+			id: 'alcance',
+			numero: '4.3',
+			titulo: 'Alcance y limitaciones',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto: 'Alcance: API REST completa para el ciclo de vida de la posta, cliente web instalable como SPA estática y verificación geográfica sobre el departamento Capital. Limitaciones explícitas: sin agente de IA, sin mensajería entre usuarios, sin edición de contenido publicado, sin ABM administrativo, sin verificación de email, listado limitado a 50 resultados sin paginación y piloto en una sola ciudad.'
+				}
+			]
+		},
+		{
+			id: 'cumplimiento',
+			numero: '4.4',
+			titulo: 'Matriz de cumplimiento de requisitos del TFI',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto: 'Se informa con precisión qué exige la normativa y en qué estado está, sin maquillaje: lo pendiente figura como pendiente.'
+				},
+				{
+					tipo: 'tabla',
+					cabeza: ['Requisito', 'Evidencia', 'Estado'],
+					leyenda: 'Tabla 4 — Matriz de cumplimiento.',
+					filas: [
+						['Sistema real y ejecutable', 'API + cliente + base en este repo', 'Cumple'],
+						['ABM de usuarios', 'Alta (register), sin edición ni baja; sin panel', 'Parcial'],
+						['Roles Admin/Usuario', 'Rol modelado + extractor AdminUser; ningún endpoint lo exige', 'Parcial'],
+						['CRUD de postas', 'Alta, lectura, resolución, baja; sin edición', 'Parcial'],
+						['Persistencia real', 'PostgreSQL con 15 tablas', 'Cumple'],
+						['95 hs reloj', 'Estimación declarada en sección 7', 'En curso'],
+						['3 seguimientos', 'Turnos por pps.tfi.tup@frt.utn.edu.ar', 'Pendiente']
+					]
+				}
+			]
+		},
+		{
+			id: 'diseno',
+			numero: '4.5',
+			titulo: 'Diseño y arquitectura',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto: 'El backend se organiza por capas con una sola dirección de dependencias: contratos (qué expone cada endpoint: I/O, método, ruta y acceso), handlers (el negocio, que hace las veces de services), repositorios (queries por dominio) y base de datos. La capa HTTP (montaje, traza, respuestas, validación) es común y los endpoints no contienen ceremonia.'
+				},
+				{
+					tipo: 'figura',
+					svg: 'capas',
+					leyenda: 'Figura 2 — Capas del backend y dirección de dependencias.',
+					fuente: 'Elaboración propia.'
+				},
+				{
+					tipo: 'parrafo',
+					texto: 'La autenticación es por sesiones opacas sin JWT: el cliente envía un token Bearer aleatorio, en base solo vive su hash SHA-256 y revocar es marcar una fila. Las contraseñas usan Argon2id en spawn_blocking y los logins de cuentas inexistentes se verifican contra un hash dummy para no filtrar existencia por tiempo.'
+				},
+				{
+					tipo: 'figura',
+					svg: 'flujo-auth',
+					leyenda: 'Figura 3 — Flujo de una petición autenticada.',
+					fuente: 'Elaboración propia.'
+				},
+				{
+					tipo: 'parrafo',
+					texto: 'Los errores salen con un único sobre {error:{code,message}} y la validación ocurre en ambos lados: el cliente anticipa con las mismas reglas y el servidor decide. El frontend usa design system propio con tokens claro/oscuro y tipografías Fraunces (display) y Figtree (texto).'
+				}
+			]
+		},
+		{
+			id: 'modelo-resumen',
+			numero: '4.6',
+			titulo: 'Modelo de datos (resumen)',
+			bloques: [
+				{
+					tipo: 'parrafo',
+					texto: 'Quince tablas en tres dominios: identidad (roles, genders, nationalities, device_types, users, user_names, devices, sessions, user_tokens), contenido (categorias, zones, postas, posta_items) y borradores del agente futuro (posta_borradores, posta_borrador_mensajes), más 4 vistas y 4 funciones con 7 triggers (updated_at, borrado lógico, rol por defecto, rotación de sesiones). Borrado lógico en lugar de físico y rotación de una sesión activa por dupla usuario-dispositivo. El diccionario completo y el DER están en el Anexo C.'
+				}
+			]
+		}
+	]
+};
