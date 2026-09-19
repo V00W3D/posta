@@ -17,7 +17,7 @@ pub struct Input {
     pub email: String,
     #[validate(length(min = 8))]
     pub password: String,
-    #[validate(length(min = 1))]
+    #[validate(length(min = 1, max = 100))]
     pub first_name: String,
     #[serde(default)]
     pub middle_names: Vec<String>,

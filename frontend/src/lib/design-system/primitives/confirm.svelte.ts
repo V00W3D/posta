@@ -1,0 +1,67 @@
+/**
+ * @module confirm
+ * @description Confirmaciones promise-based — un solo host en el layout
+ *              reemplaza el Modal embebido en cada tarjeta (N modales, 2N
+ *              listeners, N effects escribiendo body.overflow).
+ *
+ * @example
+ * ```ts
+ * import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
+ * if (await confirmDialog.request({ title: 'Borrar', message: '¿Seguro?' })) {
+ *   await borrar(id);
+ * }
+ * ```
+ */
+
+export interface ConfirmRequest {
+	title: string;
+	message: string;
+	/** Texto del botón de aceptar (default: 'Aceptar'). */
+	okLabel?: string;
+	/** Texto del botón de cancelar (default: 'Cancelar'). */
+	cancelLabel?: string;
+	/** Estilo peligro en el botón de aceptar (default: false). */
+	danger?: boolean;
+}
+
+interface Pending extends Required<Omit<ConfirmRequest, 'danger'>> {
+	danger: boolean;
+	resolve: (value: boolean) => void;
+}
+
+let current = $state<Pending | null>(null);
+
+/** Diálogo de confirmación global: request + estado + resolución. */
+export const confirmDialog = {
+	/** Request pendiente (`null` si no hay diálogo abierto). */
+	get current(): Pending | null {
+		return current;
+	},
+
+	/** Abre el diálogo y resuelve `true`/`false` según el botón. */
+	request(opts: ConfirmRequest): Promise<boolean> {
+		if (current) current.resolve(false);
+		return new Promise<boolean>((resolve) => {
+			current = {
+				title: opts.title,
+				message: opts.message,
+				okLabel: opts.okLabel ?? 'Aceptar',
+				cancelLabel: opts.cancelLabel ?? 'Cancelar',
+				danger: opts.danger ?? false,
+				resolve
+			};
+		});
+	},
+
+	/** Acepta el diálogo pendiente. */
+	accept(): void {
+		current?.resolve(true);
+		current = null;
+	},
+
+	/** Cancela el diálogo pendiente. */
+	cancel(): void {
+		current?.resolve(false);
+		current = null;
+	}
+};

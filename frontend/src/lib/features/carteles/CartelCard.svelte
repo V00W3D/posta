@@ -8,17 +8,22 @@
 	 *              deliberadamente distinto de la "card" con sombra flotante
 	 *              típica de cualquier app genérica.
 	 *
+	 *              Acciones con pending propio cada una (resolver y borrar
+	 *              nunca comparten spinner) y confirmación global.
+	 *
 	 * @prop {Cartel} cartel - Datos del cartel a renderizar.
 	 * @prop {() => void} [onchange] - Callback para recargar la lista tras una acción.
 	 */
 
-	import { DEV_USER_ID, borrarCartel, resolverCartel, type Cartel } from '$lib/features/carteles/api';
-	import { cargarCategorias, labelDe, accentDe } from '$lib/stores/categorias.svelte';
-	import { addToast } from '$lib/stores/toast.svelte';
+	import { cartelesApi } from '$lib/features/carteles/api';
+	import type { Cartel } from '$lib/domain/cartel';
+	import { categorias } from '$lib/stores/categorias.svelte';
+	import { session } from '$lib/stores/session.svelte';
+	import { createAction } from '$lib/core/async.svelte';
+	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { formatDate } from '$lib/utils/format';
 	import Badge from '$lib/design-system/primitives/Badge.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import { MapPin } from '@lucide/svelte';
 
 	interface Props {
@@ -30,46 +35,30 @@
 
 	let { cartel, onchange }: Props = $props();
 
-	/** Solo el autor (dev) ve acciones; la autorización real llega con auth. */
-	let esAutor = $derived(cartel.author_id === DEV_USER_ID);
-	let actuando = $state(false);
-	let showDeleteConfirm = $state(false);
+	/** Solo el autor ve acciones; la autorización real llega con auth. */
+	let esAutor = $derived(session.esAutor(cartel.author_id));
+	let accent = $derived(categorias.accentDe(cartel.categoria));
 
-	cargarCategorias();
+	const resolver = createAction(() => cartelesApi.resolver(cartel.id), {
+		ok: 'Cartel resuelto',
+		fallback: 'Error al resolver',
+		onDone: () => onchange?.()
+	});
 
-	let accent = $derived(accentDe(cartel.categoria));
-
-	async function handleResolve() {
-		if (actuando) return;
-		actuando = true;
-		try {
-			await resolverCartel(cartel.id);
-			addToast('success', 'Cartel resuelto');
-			onchange?.();
-		} catch (error) {
-			addToast('error', error instanceof Error ? error.message : 'Error al resolver');
-		} finally {
-			actuando = false;
-		}
-	}
-
-	function confirmDelete() {
-		showDeleteConfirm = true;
-	}
+	const borrador = createAction(() => cartelesApi.borrar(cartel.id), {
+		ok: 'Cartel borrado',
+		fallback: 'Error al borrar',
+		onDone: () => onchange?.()
+	});
 
 	async function handleDelete() {
-		showDeleteConfirm = false;
-		if (actuando) return;
-		actuando = true;
-		try {
-			await borrarCartel(cartel.id);
-			addToast('success', 'Cartel borrado');
-			onchange?.();
-		} catch (error) {
-			addToast('error', error instanceof Error ? error.message : 'Error al borrar');
-		} finally {
-			actuando = false;
-		}
+		const ok = await confirmDialog.request({
+			title: 'Borrar cartel',
+			message: `¿Borrar el cartel «${cartel.titulo}»? Esta acción no se puede deshacer.`,
+			okLabel: 'Borrar',
+			danger: true
+		});
+		if (ok) borrador.run();
 	}
 </script>
 
@@ -80,7 +69,7 @@
 	<!-- Header: kicker + mapa -->
 	<div class="mb-3 flex items-center justify-between gap-2">
 		<Badge color={accent}>
-			{labelDe(cartel.categoria)}
+			{categorias.labelDe(cartel.categoria)}
 		</Badge>
 		{#if cartel.lat !== null && cartel.lng !== null}
 			<a
@@ -114,27 +103,12 @@
 	<!-- Acciones del autor -->
 	{#if esAutor}
 		<div class="mt-3 flex justify-end gap-2">
-			<Button variant="secondary" size="sm" loading={actuando} onclick={handleResolve}>
+			<Button variant="secondary" size="sm" loading={resolver.pending} onclick={() => resolver.run()}>
 				Resolver
 			</Button>
-			<Button variant="danger" size="sm" loading={actuando} onclick={confirmDelete}>
+			<Button variant="danger" size="sm" loading={borrador.pending} onclick={handleDelete}>
 				Borrar
 			</Button>
 		</div>
 	{/if}
 </article>
-
-<!-- Modal de confirmación de borrado -->
-<Modal bind:open={showDeleteConfirm} title="Borrar cartel" onclose={() => (showDeleteConfirm = false)}>
-	<p class="mb-4 text-body text-ink-700">
-		¿Borrar el cartel «{cartel.titulo}»? Esta acción no se puede deshacer.
-	</p>
-	<div class="flex justify-end gap-2">
-		<Button variant="secondary" size="sm" onclick={() => (showDeleteConfirm = false)}>
-			Cancelar
-		</Button>
-		<Button variant="danger" size="sm" loading={actuando} onclick={handleDelete}>
-			Borrar
-		</Button>
-	</div>
-</Modal>

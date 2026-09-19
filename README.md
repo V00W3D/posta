@@ -11,8 +11,6 @@
 | Campo | Valor |
 |-------|-------|
 | Apellido y Nombre | Navarro, Victor Leandro |
-| Legajo | 61550 |
-| DNI | 47.356.699 |
 | Carrera | Tecnicatura Universitaria en Programación (TUP) |
 | Plan | 2024 |
 | Materia | Trabajo Final Integrador (TFI) |

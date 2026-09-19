@@ -1,13 +1,10 @@
 <script lang="ts">
 	/**
 	 * @component LocationPicker
-	 * @description Mapa interactivo para seleccionar ubicación de un cartel.
-	 *              El usuario hace click para marcar un punto, y el componente
-	 *              verifica en vivo contra GET /zona/verificar si el punto cae
-	 *              dentro del área verificada de Posta (San Miguel de Tucumán).
-	 *
-	 *              Reemplaza los inputs numéricos de lat/lng con una experiencia
-	 *              visual: click en el mapa → marker → feedback inmediato.
+	 * @description Mapa para seleccionar ubicación: click → marker → verificación
+	 *              en vivo contra GET /zona/verificar. Cancela verificaciones
+	 *              viejas (AbortController) y distingue error de red de
+	 *              "fuera del área".
 	 *
 	 * @prop {number | null} lat - Latitud seleccionada (bindeable).
 	 * @prop {number | null} lng - Longitud seleccionada (bindeable).
@@ -15,7 +12,16 @@
 
 	import { onMount, onDestroy, tick } from 'svelte';
 	import 'leaflet/dist/leaflet.css';
-	import { verificarZona } from '$lib/features/carteles/api';
+	import { zonaApi } from '$lib/features/carteles/api';
+	import { ApiError } from '$lib/core/http';
+	import {
+		createMap,
+		loadLeaflet,
+		markerIcon,
+		type LeafletMouseEvent,
+		type Map,
+		type Marker
+	} from '$lib/features/mapa/leaflet';
 
 	interface Props {
 		/** Latitud del punto seleccionado. */
@@ -26,121 +32,87 @@
 
 	let { lat = $bindable(null), lng = $bindable(null) }: Props = $props();
 
-	/** Centro del mapa: San Miguel de Tucumán. */
-	const CENTER: [number, number] = [-26.8308, -65.2053];
-	const DEFAULT_ZOOM = 13;
-
 	let mapEl = $state<HTMLDivElement | null>(null);
-	let map: unknown = $state(null);
-	let marker: unknown = $state(null);
-	let verificationStatus = $state<'idle' | 'loading' | 'inside' | 'outside'>('idle');
+	let map = $state<Map | null>(null);
+	let marker = $state<Marker | null>(null);
+	let verificationStatus = $state<'idle' | 'loading' | 'inside' | 'outside' | 'error'>('idle');
 	let zoneName = $state<string | null>(null);
+	let aborter: AbortController | null = null;
 
-	/**
-	 * Verifica el punto contra el backend y actualiza el estado visual.
-	 */
+	/** Verifica el punto; cancela el vuelo anterior para evitar races. */
 	async function verifyPoint(latVal: number, lngVal: number): Promise<void> {
+		aborter?.abort();
+		aborter = new AbortController();
+		const { signal } = aborter;
 		verificationStatus = 'loading';
 		try {
-			const result = await verificarZona(latVal, lngVal);
+			const result = await zonaApi.verificar(latVal, lngVal, signal);
+			if (signal.aborted) return;
 			verificationStatus = result.dentro ? 'inside' : 'outside';
 			zoneName = result.zona;
-		} catch {
-			verificationStatus = 'outside';
+		} catch (e) {
+			if (signal.aborted) return;
+			// Red ≠ fuera del área: se distingue el fallo técnico.
+			verificationStatus = e instanceof ApiError && e.status === 0 ? 'error' : 'outside';
 			zoneName = null;
 		}
 	}
 
-	/** Color del marker según verificación. */
-	const markerColors = {
-		idle: '#C1622B',
-		loading: '#55565C',
-		inside: '#5F7A52',
-		outside: '#B4432A'
-	};
+	/** Coloca (o mueve) el marker con el color del estado dado. */
+	async function placeMarker(
+		L: Awaited<ReturnType<typeof loadLeaflet>>,
+		m: Map,
+		latVal: number,
+		lngVal: number,
+		status: 'idle' | 'loading'
+	): Promise<void> {
+		if (marker) m.removeLayer(marker);
+		marker = L.marker([latVal, lngVal], { icon: markerIcon(L, status) }).addTo(m);
+	}
 
 	onMount(async () => {
-		const L = (await import('leaflet')).default;
-
-		// Esperar a que el DOM esté listo (tick nativo de Svelte, no reinventado).
+		const L = await loadLeaflet();
 		await tick();
-
 		if (!mapEl) return;
 
-		const mapInstance = L.map(mapEl, {
-			center: CENTER,
-			zoom: DEFAULT_ZOOM,
-			attributionControl: false
-		});
+		const mapInstance = createMap(L, mapEl);
 
-		// Tiles de OpenStreetMap
-		L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-			maxZoom: 19
-		}).addTo(mapInstance);
-
-		// Click en el mapa → colocar marker + verificar
-		mapInstance.on('click', async (e: { latlng: { lat: number; lng: number } }) => {
+		mapInstance.on('click', async (e: LeafletMouseEvent) => {
 			const clickedLat = e.latlng.lat;
 			const clickedLng = e.latlng.lng;
 
-			// Remover marker anterior
-			if (marker) {
-				mapInstance.removeLayer(marker as never);
-			}
+			await placeMarker(L, mapInstance, clickedLat, clickedLng, 'loading');
 
-			// Crear marker con color según verificación (empieza en loading)
-			const icon = L.divIcon({
-				className: 'location-picker-marker',
-				html: `<div style="width:16px;height:16px;border-radius:50%;background:${markerColors.loading};border:3px solid white;box-shadow:0 1px 4px rgba(0,0,0,0.3);"></div>`,
-				iconSize: [16, 16],
-				iconAnchor: [8, 8]
-			});
-
-			marker = L.marker([clickedLat, clickedLng], { icon }).addTo(mapInstance);
-
-			// Actualizar state
 			lat = clickedLat;
 			lng = clickedLng;
 
-			// Verificar contra backend
 			await verifyPoint(clickedLat, clickedLng);
 
-			// Actualizar color del marker
-			const verifiedIcon = L.divIcon({
-				className: 'location-picker-marker',
-				html: `<div style="width:16px;height:16px;border-radius:50%;background:${markerColors[verificationStatus]};border:3px solid white;box-shadow:0 1px 4px rgba(0,0,0,0.3);"></div>`,
-				iconSize: [16, 16],
-				iconAnchor: [8, 8]
-			});
-			(marker as { setIcon: (icon: unknown) => void }).setIcon(verifiedIcon);
+			const color = verificationStatus === 'inside' ? 'inside'
+				: verificationStatus === 'outside' ? 'outside'
+				: 'loading';
+			marker?.setIcon(markerIcon(L, color));
 		});
 
 		map = mapInstance;
 
-		// Si ya hay lat/lng, colocar marker existente
 		if (lat !== null && lng !== null) {
-			const icon = L.divIcon({
-				className: 'location-picker-marker',
-				html: `<div style="width:16px;height:16px;border-radius:50%;background:${markerColors.idle};border:3px solid white;box-shadow:0 1px 4px rgba(0,0,0,0.3);"></div>`,
-				iconSize: [16, 16],
-				iconAnchor: [8, 8]
-			});
-			marker = L.marker([lat, lng], { icon }).addTo(mapInstance);
+			await placeMarker(L, mapInstance, lat, lng, 'idle');
 			verifyPoint(lat, lng);
 		}
 	});
 
 	onDestroy(() => {
-		if (map) {
-			(map as { remove: () => void }).remove();
-			map = null;
-		}
+		aborter?.abort();
+		map?.remove();
+		map = null;
 	});
 
 	/** Limpia el marker y las coordenadas. */
 	function clearMarker() {
+		aborter?.abort();
 		if (map && marker) {
-			(map as { removeLayer: (layer: unknown) => void }).removeLayer(marker as never);
+			map.removeLayer(marker);
 			marker = null;
 		}
 		lat = null;
@@ -168,6 +140,11 @@
 						{#if zoneName}
 							<span class="text-ink-600">— {zoneName}</span>
 						{/if}
+					</span>
+				{:else if verificationStatus === 'error'}
+					<span class="flex items-center gap-1 text-caption font-medium text-warning">
+						<span class="text-body-lg">!</span>
+						No se pudo verificar — revisá tu conexión
 					</span>
 				{:else}
 					<span class="flex items-center gap-1 text-caption font-medium text-danger">

@@ -1,54 +1,51 @@
 /**
  * @module theme
- * @description Store de theming para Posta — gestiona light/dark mode
- *              con persistencia en localStorage y sincronización del
- *              atributo `data-theme` en `<html>`.
+ * @description Store de theming para Posta — light/dark con persistencia en
+ *              localStorage y sincronización de `data-theme` en `<html>`.
+ *              Se expone como objeto (`theme.current`) en vez de getters
+ *              sueltos.
  *
  * @example
  * ```svelte
  * <script>
- *   import { getTheme, toggleTheme } from '$lib/stores/theme.svelte';
+ *   import { theme } from '$lib/stores/theme.svelte';
  * </script>
- * <button onclick={toggleTheme}>
- *   {getTheme() === 'dark' ? '☀️' : '🌙'}
+ * <button onclick={theme.toggle}>
+ *   {theme.current === 'dark' ? '☀️' : '🌙'}
  * </button>
  * ```
  */
 
-/** Estado interno del tema (no exportado directamente). */
-let theme = $state<'light' | 'dark'>('light');
+let current = $state<'light' | 'dark'>('light');
 
-/** Retorna el tema actual (getter seguro para export). */
-export function getTheme(): 'light' | 'dark' {
-	return theme;
-}
-
-/** Aplica el tema al atributo data-theme de <html>. */
-function applyTheme(t: 'light' | 'dark'): void {
+/** Aplica el tema al atributo data-theme de `<html>`. */
+function apply(t: 'light' | 'dark'): void {
 	if (typeof document === 'undefined') return;
 	document.documentElement.setAttribute('data-theme', t);
 }
 
-/** Inicializa el tema desde localStorage al cargar (solo en browser). */
-function initTheme(): void {
-	if (typeof window === 'undefined') return;
-	const stored = localStorage.getItem('posta-theme');
-	if (stored === 'dark' || stored === 'light') {
-		theme = stored;
-	} else {
-		theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-	}
-	applyTheme(theme);
-}
+/** Tema actual + toggle, con persistencia. */
+export const theme = {
+	/** Tema activo (`'light'` en SSR). */
+	get current(): 'light' | 'dark' {
+		return current;
+	},
 
-/** Alterna entre light y dark, persistiendo en localStorage. */
-export function toggleTheme(): void {
-	theme = theme === 'light' ? 'dark' : 'light';
-	localStorage.setItem('posta-theme', theme);
-	applyTheme(theme);
-}
+	/** Alterna light/dark y persiste en localStorage. */
+	toggle(): void {
+		current = current === 'light' ? 'dark' : 'light';
+		localStorage.setItem('posta-theme', current);
+		apply(current);
+	}
+};
 
 // Inicializar al importar (funciona en SSR con default 'light')
 if (typeof window !== 'undefined') {
-	initTheme();
+	const stored = localStorage.getItem('posta-theme');
+	if (stored === 'dark' || stored === 'light') {
+		current = stored;
+	} else {
+		current = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+	}
+	apply(current);
 }

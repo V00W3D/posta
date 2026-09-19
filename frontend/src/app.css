@@ -222,6 +222,26 @@ a {
 	color: var(--color-ink-600);
 }
 
+/* Control de formulario único: borde recto, foco por color de borde
+ * (nunca ring difuso). Lo usan Input/Select/Textarea; un cambio acá
+ * llega a todos los forms. */
+@utility field-control {
+	width: 100%;
+	border-radius: var(--radius-xs);
+	border: 1px solid var(--color-ink-300);
+	background: var(--color-paper-raised);
+	padding: 0.5rem 0.75rem;
+	font-size: var(--text-body);
+	color: var(--color-ink-900);
+	transition:
+		color var(--transition-fast),
+		background-color var(--transition-fast),
+		border-color var(--transition-fast);
+}
+@utility field-control-error {
+	border-color: var(--color-danger);
+}
+
 /* ============================================================
  * MASTHEAD — regla doble bajo la cabecera (grosor + hairline),
  * como el nameplate de un diario / portada de dossier.

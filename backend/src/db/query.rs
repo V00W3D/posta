@@ -10,7 +10,7 @@ use sqlx::{
     query::{Query, QueryScalar},
 };
 
-use super::POOL;
+use super::pool;
 use crate::error::AppError;
 
 /// Punto de entrada. Siempre arranca con el SQL fijo (literal &'static):
@@ -56,7 +56,7 @@ impl<'q> Q<'q> {
     where
         O: for<'r> FromRow<'r, PgRow>,
     {
-        let rows = self.inner.fetch_all(&*POOL).await?;
+        let rows = self.inner.fetch_all(pool()).await?;
         Ok(rows
             .iter()
             .map(O::from_row)
@@ -70,7 +70,7 @@ impl<'q> Q<'q> {
     {
         let row = self
             .inner
-            .fetch_optional(&*POOL)
+            .fetch_optional(pool())
             .await?
             .ok_or(AppError::NotFound)?;
         Ok(O::from_row(&row)?)
@@ -78,7 +78,7 @@ impl<'q> Q<'q> {
 
     /// Escritura. Devuelve filas afectadas.
     pub async fn exec(self) -> Result<u64, AppError> {
-        Ok(self.inner.execute(&*POOL).await?.rows_affected())
+        Ok(self.inner.execute(pool()).await?.rows_affected())
     }
 }
 
@@ -102,7 +102,7 @@ impl<'q, O> V<'q, O> {
         O: for<'r> Decode<'r, Postgres> + Type<Postgres> + Send + Unpin,
     {
         self.inner
-            .fetch_optional(&*POOL)
+            .fetch_optional(pool())
             .await?
             .ok_or(AppError::NotFound)
     }
@@ -112,6 +112,6 @@ impl<'q, O> V<'q, O> {
     where
         O: for<'r> Decode<'r, Postgres> + Type<Postgres> + Send + Unpin,
     {
-        Ok(self.inner.fetch_optional(&*POOL).await?)
+        Ok(self.inner.fetch_optional(pool()).await?)
     }
 }

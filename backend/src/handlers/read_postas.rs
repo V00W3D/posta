@@ -8,7 +8,7 @@ use axum::extract::{Path, Query};
 use sqlx::QueryBuilder;
 
 use crate::contracts::read_postas::{FindPosta, ListPostas, Params};
-use crate::db::POOL;
+use crate::db::pool;
 use crate::http::{Endpoint, Out, note, ok};
 use crate::repositories::{PostaOut, SELECT_ACTIVE, parse_uuid, read_posta};
 
@@ -43,7 +43,7 @@ pub async fn list(Query(q): Query<Params>) -> Out<Vec<PostaOut>> {
 
     qb.push(" ORDER BY created_at DESC LIMIT 50");
     let data: Vec<PostaOut> =
-        qb.build_query_as::<PostaOut>().fetch_all(&*POOL).await?;
+        qb.build_query_as::<PostaOut>().fetch_all(pool()).await?;
     ok(data)
 }
 

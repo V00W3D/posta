@@ -52,8 +52,38 @@ pub(super) fn line(tone: Tone, msg: String) {
     println!("{tag} {msg}");
 }
 
+/// Claves que nunca se loguean en claro (ni input ni output).
+fn is_secret(key: &str) -> bool {
+    let k = key.to_ascii_lowercase();
+    k.contains("password") || k.contains("pass_hash") || k.contains("token") || k.contains("secret")
+}
+
+/// Reemplaza valores de claves secretas por "***", recursivo.
+fn redact(value: &mut serde_json::Value) {
+    match value {
+        serde_json::Value::Object(map) => {
+            for (k, v) in map.iter_mut() {
+                if is_secret(k) {
+                    *v = serde_json::Value::String("***".into());
+                } else {
+                    redact(v);
+                }
+            }
+        }
+        serde_json::Value::Array(items) => {
+            for item in items {
+                redact(item);
+            }
+        }
+        _ => {}
+    }
+}
+
 pub(super) fn j<T: Serialize>(v: &T) -> String {
-    serde_json::to_string(v).unwrap_or_else(|_| "<no serializable>".into())
+    let mut value =
+        serde_json::to_value(v).unwrap_or(serde_json::Value::String("<no serializable>".into()));
+    redact(&mut value);
+    serde_json::to_string(&value).unwrap_or_else(|_| "<no serializable>".into())
 }
 
 pub(super) fn ms(t0: std::time::Instant) -> String {
@@ -71,6 +101,8 @@ pub(super) fn tone_for(e: &AppError) -> Tone {
 
 /// Una línea azul con un dato local del handler (el input resumido).
 /// Es la única línea de logging que vive afuera: solo el handler tiene el dato.
+/// Nota: el resumen se formatea siempre (una línea barata); el volcado JSON
+/// completo y la medición solo ocurren en dev.
 pub fn note(method: &'static str, path: &'static str, input: &str) {
     if dev() {
         line(Tone::Neutral, format!("{method} {path} → input: {input}"));

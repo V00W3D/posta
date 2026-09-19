@@ -1,26 +1,28 @@
+<script lang="ts" module>
+	/** Variantes de color del botón. */
+	export type ButtonVariant = 'brand' | 'secondary' | 'ghost' | 'danger';
+	/** Tamaños del botón. */
+	export type ButtonSize = 'sm' | 'md' | 'lg';
+</script>
+
 <script lang="ts">
 	/**
 	 * @component Button
-	 * @description Botón reutilizable con variantes de color, tamaños y estado
-	 *              de carga. Radios sobrios y sin sombra propia: el peso visual
-	 *              lo da el color/borde, no un box-shadow flotante.
+	 * @description Botón con variantes, tamaños y loading. Acepta cualquier
+	 *              atributo HTML de button vía `...rest` (type, aria-*, ...).
 	 *
-	 * @prop {string} [variant='brand'] - `'brand'` | `'secondary'` | `'ghost'` | `'danger'`.
-	 * @prop {string} [size='md'] - `'sm'` | `'md'` | `'lg'`.
-	 * @prop {boolean} [loading=false] - Muestra spinner y deshabilita el botón.
-	 * @prop {boolean} [disabled=false] - Deshabilita el botón.
-	 * @prop {string} [type='button'] - Tipo HTML del botón.
+	 * @prop {ButtonVariant} [variant='brand'] - Variante de color.
+	 * @prop {ButtonSize} [size='md'] - Tamaño.
+	 * @prop {boolean} [loading=false] - Spinner + deshabilita.
 	 */
 
+	import type { HTMLButtonAttributes } from 'svelte/elements';
 	import type { Snippet } from 'svelte';
 
-	interface Props {
-		variant?: 'brand' | 'secondary' | 'ghost' | 'danger';
-		size?: 'sm' | 'md' | 'lg';
+	interface Props extends HTMLButtonAttributes {
+		variant?: ButtonVariant;
+		size?: ButtonSize;
 		loading?: boolean;
-		disabled?: boolean;
-		type?: 'button' | 'submit' | 'reset';
-		onclick?: () => void;
 		children: Snippet;
 	}
 
@@ -30,14 +32,14 @@
 		loading = false,
 		disabled = false,
 		type = 'button',
-		onclick,
-		children
+		children,
+		...rest
 	}: Props = $props();
 
 	const base =
 		'inline-flex items-center justify-center gap-2 font-medium transition-colors duration-[var(--transition-fast)] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap';
 
-	const variants: Record<string, string> = {
+	const variants: Record<ButtonVariant, string> = {
 		brand: 'bg-brand text-white hover:bg-brand-ink active:bg-brand-ink',
 		secondary:
 			'bg-transparent border border-ink-300 text-ink-700 hover:border-ink-900 hover:text-ink-900',
@@ -45,7 +47,7 @@
 		danger: 'bg-transparent border border-danger text-danger hover:bg-danger hover:text-white'
 	};
 
-	const sizes: Record<string, string> = {
+	const sizes: Record<ButtonSize, string> = {
 		sm: 'text-[13px] px-3 py-[0.4rem] rounded-[var(--radius-xs)]',
 		md: 'text-body px-4 py-2 rounded-[var(--radius-sm)]',
 		lg: 'text-body-lg px-6 py-3 rounded-[var(--radius-sm)] tracking-[-0.01em]'
@@ -56,7 +58,7 @@
 	{type}
 	class="{base} {variants[variant]} {sizes[size]}"
 	disabled={disabled || loading}
-	onclick={() => onclick?.()}
+	{...rest}
 >
 	{#if loading}
 		<span

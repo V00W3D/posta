@@ -2,18 +2,26 @@
 	/**
 	 * @component CartelForm
 	 * @description Formulario de alta — recolecta los campos de un cartel nuevo
-	 *              y lo publica. Organizado en secciones con kickers de
-	 *              versalitas (tratamiento de dossier/expediente), primitives
-	 *              del design system, LocationPicker interactivo y feedback
-	 *              vía Toast.
+	 *              y lo publica. Secciones con kickers (dossier), primitives
+	 *              del design system, LocationPicker y feedback vía Toast.
+	 *              El payload se arma con `toCartelInput` (puro y testeable).
 	 *
-	 * @prop {() => void} oncreated - Callback cuando se crea el cartel exitosamente.
-	 * @prop {() => void} oncancel - Callback para cerrar el formulario.
+	 * @prop {(cartel: Cartel) => void} oncreated - Callback al crear exitosamente.
+	 * @prop {() => void} oncancel - Callback para cancelar y cerrar.
 	 */
 
-	import { crearCartel, REGLAS_RESOLUCION, type Cartel, type CartelInput, type ReglaResolucion } from '$lib/features/carteles/api';
-	import { cargarCategorias, getCategorias } from '$lib/stores/categorias.svelte';
-	import { addToast } from '$lib/stores/toast.svelte';
+	import { createAction } from '$lib/core/async.svelte';
+	import { cartelesApi } from '$lib/features/carteles/api';
+	import {
+		CARTEL_LIMITS,
+		CATEGORIA_FALLBACK,
+		REGLAS,
+		toCartelInput,
+		type Cartel,
+		type CartelFormState,
+		type ReglaResolucion
+	} from '$lib/domain/cartel';
+	import { categorias } from '$lib/stores/categorias.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Select from '$lib/design-system/primitives/Select.svelte';
@@ -30,7 +38,7 @@
 
 	let { oncreated, oncancel }: Props = $props();
 
-	let category: string = $state('propuesta');
+	let category: string = $state(CATEGORIA_FALLBACK);
 	let title = $state('');
 	let body = $state('');
 	let tag = $state('');
@@ -38,51 +46,33 @@
 	let lat = $state<number | null>(null);
 	let lng = $state<number | null>(null);
 	let resolutionRule: ReglaResolucion = $state('expira');
-	let isPublishing = $state(false);
 	let showLocation = $state(false);
 
-	cargarCategorias();
+	categorias.load();
 
 	/** Opciones del select de categorías (desde el store). */
 	const categoryOptions = $derived(
-		getCategorias().map((c) => ({ value: c.slug, label: c.label_es }))
+		categorias.list.map((c) => ({ value: c.slug, label: c.label_es }))
 	);
 
-	/** Opciones del select de reglas de resolución. */
-	const resolutionOptions = [
-		{ value: 'consenso', label: 'Consenso — se resuelve entre las partes' },
-		{ value: 'claim', label: 'Reclamo — el primer interesado se lo lleva' },
-		{ value: 'expira', label: 'Expira — se cierra automáticamente' }
-	];
+	/** Opciones del select de reglas (valor + label + hint del dominio). */
+	const resolutionOptions = REGLAS.map((r) => ({
+		value: r.value,
+		label: `${r.label} — ${r.hint}`
+	}));
 
-	async function publish(event: SubmitEvent) {
+	const publicar = createAction(
+		async (state: CartelFormState) => cartelesApi.crear(toCartelInput(state)),
+		{
+			ok: '¡Cartel publicado!',
+			fallback: 'Error inesperado al publicar',
+			onDone: (cartel) => oncreated(cartel)
+		}
+	);
+
+	function publish(event: SubmitEvent) {
 		event.preventDefault();
-		if (isPublishing) return;
-
-		isPublishing = true;
-
-		const input: CartelInput = {
-			categoria: category,
-			titulo: title.trim(),
-			regla_resolucion: resolutionRule
-		};
-		if (body.trim()) input.cuerpo = body.trim();
-		if (tag.trim()) input.tag = tag.trim();
-		if (zone.trim()) input.zone = zone.trim();
-		if (lat !== null && lng !== null) {
-			input.lat = lat;
-			input.lng = lng;
-		}
-
-		try {
-			const cartel = await crearCartel(input);
-			addToast('success', '¡Cartel publicado!');
-			oncreated(cartel);
-		} catch (error) {
-			addToast('error', error instanceof Error ? error.message : 'Error inesperado al publicar');
-		} finally {
-			isPublishing = false;
-		}
+		publicar.run({ category, title, body, tag, zone, lat, lng, resolutionRule });
 	}
 </script>
 
@@ -97,15 +87,18 @@
 			label="Título"
 			bind:value={title}
 			placeholder="Ej.: Bicicleta perdida en la plaza"
-			minlength={3}
-			maxlength={120}
+			minlength={CARTEL_LIMITS.titulo.min}
+			maxlength={CARTEL_LIMITS.titulo.max}
 			required
 		/>
 
-		<label class="block">
-			<span class="type-kicker mb-1.5 block">Cuerpo (opcional)</span>
-			<Textarea bind:value={body} maxlength={2000} rows={4} placeholder="Contá los detalles…" />
-		</label>
+		<Textarea
+			label="Cuerpo (opcional)"
+			bind:value={body}
+			maxlength={CARTEL_LIMITS.cuerpo.max}
+			rows={4}
+			placeholder="Contá los detalles…"
+		/>
 
 		<div class="grid grid-cols-2 gap-3">
 			<Input label="Tag (opcional)" bind:value={tag} placeholder="Ej.: urgente" />
@@ -143,9 +136,9 @@
 
 	<!-- Acciones -->
 	<div class="mt-6 flex justify-end gap-2 border-t border-ink-200 pt-5">
-		<Button variant="secondary" onclick={oncancel} disabled={isPublishing}>Cancelar</Button>
-		<Button variant="brand" type="submit" loading={isPublishing}>
-			{isPublishing ? 'Publicando…' : 'Publicar'}
+		<Button variant="secondary" onclick={oncancel} disabled={publicar.pending}>Cancelar</Button>
+		<Button variant="brand" type="submit" loading={publicar.pending}>
+			{publicar.pending ? 'Publicando…' : 'Publicar'}
 		</Button>
 	</div>
 </form>

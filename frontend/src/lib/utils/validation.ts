@@ -1,9 +1,11 @@
 /**
  * @module validation
- * @description Reglas de validación compartidas entre frontend y backend.
- *              Cada función retorna `null` si es válido, o un string de error.
- *              Mantené sincronizado con las validaciones de `cartel.rs`.
+ * @description Reglas de validación del form. Los números salen de
+ *              `CARTEL_LIMITS` (dominio, única fuente del frontend).
+ *              Cada función retorna `null` si es válido, o string de error.
  */
+
+import { CARTEL_LIMITS } from '$lib/domain/cartel';
 
 /**
  * Valida que un título de cartel tenga la longitud requerida.
@@ -19,9 +21,10 @@
  */
 export function validateTitulo(titulo: string): string | null {
 	const trimmed = titulo.trim();
+	const { min, max } = CARTEL_LIMITS.titulo;
 	if (trimmed.length === 0) return 'El título es obligatorio';
-	if (trimmed.length < 3) return 'El título debe tener al menos 3 caracteres';
-	if (trimmed.length > 120) return 'El título no puede superar 120 caracteres';
+	if (trimmed.length < min) return `El título debe tener al menos ${min} caracteres`;
+	if (trimmed.length > max) return `El título no puede superar ${max} caracteres`;
 	return null;
 }
 
@@ -33,7 +36,8 @@ export function validateTitulo(titulo: string): string | null {
  */
 export function validateCuerpo(cuerpo: string | undefined): string | null {
 	if (!cuerpo) return null;
-	if (cuerpo.length > 2000) return 'El cuerpo no puede superar 2000 caracteres';
+	if (cuerpo.length > CARTEL_LIMITS.cuerpo.max)
+		return `El cuerpo no puede superar ${CARTEL_LIMITS.cuerpo.max} caracteres`;
 	return null;
 }
 
@@ -47,7 +51,9 @@ export function validateCuerpo(cuerpo: string | undefined): string | null {
 export function validateCoords(lat: number | null, lng: number | null): string | null {
 	if (lat === null && lng === null) return null;
 	if (lat === null || lng === null) return 'Latitud y longitud deben ir juntas';
-	if (lat < -90 || lat > 90) return 'Latitud fuera de rango (-90 a 90)';
-	if (lng < -180 || lng > 180) return 'Longitud fuera de rango (-180 a 180)';
+	const { min: latMin, max: latMax } = CARTEL_LIMITS.lat;
+	const { min: lngMin, max: lngMax } = CARTEL_LIMITS.lng;
+	if (lat < latMin || lat > latMax) return `Latitud fuera de rango (${latMin} a ${latMax})`;
+	if (lng < lngMin || lng > lngMax) return `Longitud fuera de rango (${lngMin} a ${lngMax})`;
 	return null;
 }

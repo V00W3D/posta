@@ -8,7 +8,7 @@
 use uuid::Uuid;
 
 use crate::contracts::write_postas::{CreatePosta, CreatePostaInput};
-use crate::db::{Db, POOL};
+use crate::db::{Db, pool};
 use crate::error::AppError;
 use crate::http::AuthContract;
 use crate::http::auth::AuthUser;
@@ -74,8 +74,9 @@ async fn fetch_categoria_id(slug: &str) -> Result<Uuid, AppError> {
         })
 }
 
-/// Zona efectiva: con punto la verifica contra el catálogo, sin punto
-/// respeta la manual, a medio punto rechaza.
+/// Zona efectiva: con punto manda la zona verificada del catálogo (el
+/// `zone` del cliente se ignora: sería spoofeable); sin punto respeta la
+/// manual; a medio punto rechaza.
 async fn resolve_zone(
     lat: Option<f64>,
     lng: Option<f64>,
@@ -85,13 +86,9 @@ async fn resolve_zone(
 
     match (lat, lng) {
         (Some(lat), Some(lng)) => {
-            let zones = load_zones(&POOL).await?;
+            let zones = load_zones(pool()).await?;
             match zone_for_point(&zones, lat, lng) {
-                Some(found) => Ok(zone
-                    .as_deref()
-                    .filter(|z| !z.trim().is_empty())
-                    .map(|z| z.to_string())
-                    .or(Some(found.name.clone()))),
+                Some(found) => Ok(Some(found.name.clone())),
                 None => Err(AppError::Validation(
                     "la ubicación está fuera del área verificada de Posta (San Miguel de Tucumán)".into(),
                 )),

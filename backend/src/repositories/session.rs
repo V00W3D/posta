@@ -5,7 +5,7 @@
 //                  y no es endpoint.
 // MAIN OPERATION: fetch_*(), upsert_device(), create_session().
 
-use crate::crypto::generate_token;
+use crate::crypto::{fingerprint, generate_token};
 use crate::db::Db;
 use crate::error::AppError;
 
@@ -21,9 +21,11 @@ pub async fn fetch_nationality_id(iso2: &str) -> Result<uuid::Uuid, AppError> {
     Db::col("SELECT id FROM nationalities WHERE iso2 = $1").bind(iso2).one().await
 }
 
-pub async fn upsert_device(fingerprint: &str, device_type: uuid::Uuid, user_agent: &Option<String>) -> Result<uuid::Uuid, AppError> {
+pub async fn upsert_device(raw: &str, device_type: uuid::Uuid, user_agent: &Option<String>) -> Result<uuid::Uuid, AppError> {
+    // El raw nunca se guarda: el CHECK exige SHA-256 hex (64).
+    let fp = fingerprint(raw);
     let existing: Option<uuid::Uuid> = Db::col("SELECT id FROM devices WHERE fingerprint_hash = $1")
-        .bind(fingerprint)
+        .bind(&fp)
         .maybe()
         .await?;
     match existing {
@@ -38,7 +40,7 @@ pub async fn upsert_device(fingerprint: &str, device_type: uuid::Uuid, user_agen
         None => {
             Db::col("INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent) VALUES ($1, $2, $3) RETURNING id")
                 .bind(device_type)
-                .bind(fingerprint)
+                .bind(&fp)
                 .bind(user_agent)
                 .one()
                 .await

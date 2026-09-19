@@ -1,26 +1,36 @@
 // TYPE: Functional
-// ROLE: Cripto de autenticación — passwords y tokens, sin DB.
-// RESPONSIBILITY: Hashear/verificar passwords (argon2) y generar/hashear
-//                  tokens de sesión (rand + sha256). Funciones puras.
-// MAIN OPERATION: hash_password(), verify_password(), generate_token().
+// ROLE: Cripto de autenticación — passwords, tokens y fingerprints, sin DB.
+// RESPONSIBILITY: Hashear/verificar passwords (argon2 en spawn_blocking para
+//                  no bloquear el runtime), hashear tokens y fabricar
+//                  fingerprints SHA-256 hex (64 chars, lo que exige el CHECK).
+//                  Los fallos internos van a Internal (nunca filtran detalle).
+// MAIN OPERATION: hash_password(), verify_password(), fingerprint().
 
 use crate::error::AppError;
 
-pub fn hash_password(plain: &str) -> Result<String, AppError> {
-    use argon2::PasswordHasher;
-    let hash = argon2::Argon2::default()
-        .hash_password(plain.as_bytes())
-        .map_err(|e| AppError::Validation(format!("no se pudo hashear la password: {e}")))?;
-    Ok(hash.to_string())
+pub async fn hash_password(plain: String) -> Result<String, AppError> {
+    tokio::task::spawn_blocking(move || {
+        use argon2::PasswordHasher;
+        argon2::Argon2::default()
+            .hash_password(plain.as_bytes())
+            .map(|h| h.to_string())
+            .map_err(|e| AppError::internal(format!("argon2 hash: {e}")))
+    })
+    .await
+    .map_err(|e| AppError::internal(format!("argon2 join: {e}")))?
 }
 
-pub fn verify_password(plain: &str, hash: &str) -> Result<(), AppError> {
-    use argon2::password_hash::phc::PasswordHash;
-    use argon2::PasswordVerifier;
-    let parsed = PasswordHash::new(hash).map_err(|_| AppError::Unauthorized)?;
-    argon2::Argon2::default()
-        .verify_password(plain.as_bytes(), &parsed)
-        .map_err(|_| AppError::Unauthorized)
+pub async fn verify_password(plain: String, hash: String) -> Result<(), AppError> {
+    tokio::task::spawn_blocking(move || {
+        use argon2::password_hash::phc::PasswordHash;
+        use argon2::PasswordVerifier;
+        let parsed = PasswordHash::new(&hash).map_err(|_| AppError::Unauthorized)?;
+        argon2::Argon2::default()
+            .verify_password(plain.as_bytes(), &parsed)
+            .map_err(|_| AppError::Unauthorized)
+    })
+    .await
+    .map_err(|_| AppError::Unauthorized)?
 }
 
 pub fn hash_token(token: &str) -> String {
@@ -36,4 +46,24 @@ pub fn generate_token() -> (String, String) {
     let raw = hex::encode(bytes);
     let hash = hash_token(&raw);
     (raw, hash)
+}
+
+/// Fabrica un fingerprint de dispositivo: SHA-256 hex (64 chars, lo que
+/// exige el CHECK de devices.fingerprint_hash). Nunca insertes el raw.
+pub fn fingerprint(raw: &str) -> String {
+    hash_token(raw)
+}
+
+/// Hash dummy para logins de emails inexistentes: se verifica contra él
+/// para que la ausencia de cuenta no se note por tiempo. Se computa una
+/// sola vez (argon2 real); si esto falla, el algoritmo está roto.
+pub fn dummy_hash() -> String {
+    static DUMMY: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+        use argon2::PasswordHasher;
+        argon2::Argon2::default()
+            .hash_password(b"posta-dummy-account")
+            .map(|h| h.to_string())
+            .expect("argon2 synchronous hash must work")
+    });
+    DUMMY.clone()
 }

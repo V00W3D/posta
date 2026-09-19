@@ -9,7 +9,7 @@ use serde::Serialize;
 use sqlx::{FromRow, QueryBuilder};
 use uuid::Uuid;
 
-use crate::db::POOL;
+use crate::db::pool;
 use crate::error::AppError;
 
 pub const SELECT_ACTIVE: &str = "id, author_id, author_username, categoria, titulo, cuerpo, tag, lat, lng, zone, regla_resolucion, resolved, created_at, expires_at FROM v_postas_activas";
@@ -43,7 +43,7 @@ pub async fn read_posta(id: Uuid, select: &str, pk: &str) -> Result<PostaOut, Ap
     let mut qb = QueryBuilder::<sqlx::Postgres>::new("SELECT ");
     qb.push(select).push(" WHERE ").push(pk).push(" = ").push_bind(id);
     qb.build_query_as::<PostaOut>()
-        .fetch_optional(&*POOL)
+        .fetch_optional(pool())
         .await?
         .ok_or(AppError::NotFound)
 }

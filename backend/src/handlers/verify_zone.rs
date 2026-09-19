@@ -7,7 +7,7 @@
 use axum::extract::{Query, rejection::QueryRejection};
 
 use crate::contracts::verify_zone::{Output, Params, VerifyZone};
-use crate::db::POOL;
+use crate::db::pool;
 use crate::error::AppError;
 use crate::http::{Endpoint, Out, note, ok};
 use crate::repositories::{load_zones, zone_for_point};
@@ -27,7 +27,7 @@ pub async fn handler(
     if !q.lng.is_finite() || !(-180.0..=180.0).contains(&q.lng) {
         return Err(AppError::Validation("lng debe estar entre -180 y 180".into()));
     }
-    let zones = load_zones(&POOL).await?;
+    let zones = load_zones(pool()).await?;
     let zone = zone_for_point(&zones, q.lat, q.lng);
     ok(Output {
         dentro: zone.is_some(),

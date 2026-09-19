@@ -8,6 +8,7 @@
 use axum::extract::FromRequestParts;
 use axum::http::request::Parts;
 
+use crate::config;
 use crate::crypto::hash_token;
 use crate::db::Db;
 use crate::error::AppError;
@@ -38,6 +39,43 @@ fn extract_bearer(parts: &mut Parts) -> Result<String, AppError> {
         .ok_or(AppError::Unauthorized)
 }
 
+#[derive(sqlx::FromRow)]
+struct DevRow {
+    user_id: uuid::Uuid,
+    username: String,
+    role: String,
+}
+
+/// Auth temporal SOLO dev: resuelve el UUID del header contra users.
+/// Sin sesión (nil): logout y last_seen no hacen nada. En prod, 401.
+async fn dev_user(parts: &Parts) -> Result<AuthUser, AppError> {
+    let raw = parts
+        .headers
+        .get("x-dev-user")
+        .and_then(|v| v.to_str().ok())
+        .ok_or(AppError::Unauthorized)?;
+    let user_id = uuid::Uuid::parse_str(raw).map_err(|_| AppError::Unauthorized)?;
+    let row: DevRow = Db::sql(
+        "SELECT u.id AS user_id, u.username, r.name AS role
+         FROM users u JOIN roles r ON r.id = u.role_id
+         WHERE u.id = $1 AND u.deleted = FALSE",
+    )
+    .bind(user_id)
+    .one()
+    .await
+    .map_err(|e| match e {
+        AppError::NotFound => AppError::Unauthorized,
+        other => other,
+    })?;
+    tracing::debug!("auth dev por X-Dev-User: {}", row.user_id);
+    Ok(AuthUser {
+        user_id: row.user_id,
+        username: row.username,
+        role: row.role,
+        session_id: uuid::Uuid::nil(),
+    })
+}
+
 impl<S> FromRequestParts<S> for AuthUser
 where
     S: Send + Sync,
@@ -45,7 +83,17 @@ where
     type Rejection = AppError;
 
     async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
-        let token = extract_bearer(parts)?;
+        let token = match extract_bearer(parts) {
+            Ok(token) => token,
+            // Sin Bearer en dev se acepta X-Dev-User (UUID directo). En prod
+            // este header no existe: Bearer o 401. Puerta explícita, no default.
+            Err(e) => {
+                if config::is_dev() {
+                    return dev_user(parts).await;
+                }
+                return Err(e);
+            }
+        };
         let hash = hash_token(&token);
 
         let row: SessionRow = Db::sql(
@@ -66,7 +114,7 @@ where
         let SessionRow { session_id, user_id, username, role } = row;
 
         tokio::spawn(async move {
-            let _ = Db::sql("UPDATE sessions SET last_seen_at = now() WHERE id = $1")
+            let _ = Db::sql("UPDATE sessions SET last_seen_at = now() WHERE id = $1 AND last_seen_at < now() - interval '5 minutes'")
                 .bind(session_id)
                 .exec()
                 .await;

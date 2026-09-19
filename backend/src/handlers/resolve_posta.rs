@@ -1,7 +1,8 @@
 // TYPE: Functional
 // ROLE: Handler "resolver posta" — la marca como resuelta.
-// RESPONSIBILITY: Idempotente (ya resuelta → 200), 404 si no existe o
-//                  inactiva. Cumple contracts/resolve_posta.rs.
+// RESPONSIBILITY: Solo autor o regla claim; resuelta ya → 200 sin pisar
+//                  resolved_by (COALESCE); resto → 404 sin oráculo.
+//                  Cumple contracts/resolve_posta.rs.
 // MAIN OPERATION: handler().
 
 use axum::extract::Path;
@@ -24,7 +25,7 @@ pub async fn handler(
     let id = parse_uuid(&id_raw)?;
 
     require_affected(
-        Db::sql("UPDATE postas SET resolved = TRUE, resolved_by = $2 WHERE id = $1 AND deleted = FALSE AND expires_at > now()")
+        Db::sql("UPDATE postas SET resolved = TRUE, resolved_by = COALESCE(resolved_by, $2) WHERE id = $1 AND deleted = FALSE AND expires_at > now() AND (author_id = $2 OR regla_resolucion = 'claim')")
             .bind(id)
             .bind(auth.user_id)
             .exec()

@@ -12,7 +12,7 @@
 	 * @prop {(slug: string) => void} onselect - Callback al seleccionar una categoría.
 	 */
 
-	import { getCategorias, accentDe } from '$lib/stores/categorias.svelte';
+	import { categorias } from '$lib/stores/categorias.svelte';
 
 	interface Props {
 		/** Slug de la categoría seleccionada, o 'Todas'. */
@@ -34,13 +34,13 @@
 	>
 		Todas
 	</button>
-	{#each getCategorias() as c (c.slug)}
+	{#each categorias.list as c (c.slug)}
 		<button
 			class="type-kicker shrink-0 cursor-pointer border-b-2 py-2 px-1 whitespace-nowrap transition-colors {selected ===
 			c.slug
 				? 'text-ink-900!'
 				: 'border-transparent text-ink-600 hover:text-ink-900!'}"
-			style={selected === c.slug ? `border-color: ${accentDe(c.slug)};` : ''}
+			style={selected === c.slug ? `border-color: ${categorias.accentDe(c.slug)};` : ''}
 			onclick={() => onselect(c.slug)}
 		>
 			{c.label_es}

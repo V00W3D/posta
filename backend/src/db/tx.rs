@@ -11,7 +11,7 @@ use sqlx::{
     query::{Query, QueryScalar},
 };
 
-use super::POOL;
+use super::pool;
 use crate::error::AppError;
 
 /// Transacción en curso.
@@ -22,7 +22,7 @@ pub struct Tx {
 impl Tx {
     pub async fn begin() -> Result<Self, AppError> {
         Ok(Self {
-            tx: POOL.begin().await?,
+            tx: pool().begin().await?,
         })
     }
 

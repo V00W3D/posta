@@ -1,49 +1,57 @@
 // TYPE: Functional
 // ROLE: Servidor HTTP — arma la app y la sirve.
 // RESPONSIBILITY: app() construye el Router (CORS + las 10 intenciones,
-//                  testeable sin puerto); serve() lo pone a escuchar.
+//                  testeable sin puerto); serve() conecta la DB y escucha.
 // MAIN OPERATION: app() y serve().
 
-use axum::{Json, Router};
+use axum::{Json, Router, http::StatusCode};
 use std::net::SocketAddr;
 use tower_http::cors::{Any, CorsLayer};
 use tracing::info;
 
-use crate::config;
+use crate::config::Config;
 use crate::contracts::{
     categories::ListCategories, delete_posta::DeletePosta, login::Login, logout::Logout,
     read_postas::{FindPosta, ListPostas},
     register::Register, resolve_posta::ResolvePosta, verify_zone::VerifyZone,
     write_postas::CreatePosta,
 };
-use crate::db::POOL;
+use crate::db::{self, pool};
 use crate::handlers::{
     categories, delete_posta, logout, read_postas, resolve_posta, verify_zone,
 };
 use crate::http::{Endpoint, Show, mount_auth_contract, mount_contract, mount_plain};
 
-async fn health() -> Json<serde_json::Value> {
+async fn health() -> (StatusCode, Json<serde_json::Value>) {
     let db_ok = sqlx::query_scalar::<_, i32>("SELECT 1")
-        .fetch_one(&*POOL)
+        .fetch_one(pool())
         .await
         .is_ok();
-    Json(serde_json::json!({
-        "status": if db_ok { "ok" } else { "degraded" },
-        "db": db_ok
-    }))
+    let code = if db_ok { StatusCode::OK } else { StatusCode::SERVICE_UNAVAILABLE };
+    (
+        code,
+        Json(serde_json::json!({
+            "status": if db_ok { "ok" } else { "degraded" },
+            "db": db_ok
+        })),
+    )
 }
 
 /// Arma la app completa sin escucharla (los tests la usan sin puerto).
-pub fn app() -> Router {
+pub fn app(config: &Config) -> Router {
+    let origins: Vec<axum::http::HeaderValue> = config
+        .cors_origins
+        .iter()
+        .filter_map(|o| o.parse().ok())
+        .collect();
     let cors = CorsLayer::new()
-        .allow_origin([
-            "http://localhost:1420".parse().unwrap(),
-            "http://127.0.0.1:1420".parse().unwrap(),
-        ])
+        .allow_origin(origins)
         .allow_methods(Any)
         .allow_headers([
             axum::http::header::CONTENT_TYPE,
             axum::http::header::AUTHORIZATION,
+            // Header del auth temporal en dev (X-Dev-User solo vale con CARGO_MODE=dev).
+            axum::http::HeaderName::from_static("x-dev-user"),
         ]);
 
     Router::new()
@@ -61,16 +69,16 @@ pub fn app() -> Router {
         .layer(cors)
 }
 
-/// Pone a escuchar lo que arma app().
+/// Carga config, conecta la DB y pone a escuchar lo que arma app().
 pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
-    let _ = &*POOL;
+    let config = Config::load();
+    db::init(&config).await?;
     info!("PostgreSQL connected");
 
-    let bind_addr = config::optional("BIND_ADDR", "127.0.0.1:8080");
-    let addr: SocketAddr = bind_addr.parse()?;
+    let addr: SocketAddr = config.bind_addr.parse()?;
     let listener = tokio::net::TcpListener::bind(addr).await?;
     info!("API listening on {addr}");
-    axum::serve(listener, app()).await?;
+    axum::serve(listener, app(&config)).await?;
 
     Ok(())
 }
