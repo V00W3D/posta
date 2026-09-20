@@ -16,8 +16,9 @@ export const SECCION_DESCRIPCION: Seccion = {
 			bloques: [
 				{
 					tipo: 'tabla',
+					id: 'req-funcionales',
 					cabeza: ['ID', 'Requerimiento', 'Estado'],
-					leyenda: 'Tabla 2 — Requerimientos funcionales.',
+					leyenda: 'Requerimientos funcionales.',
 					filas: [
 						['RF-01', 'Registro de usuarios con validación', 'Cumple'],
 						['RF-02', 'Login con sesión por dispositivo', 'Cumple'],
@@ -34,8 +35,9 @@ export const SECCION_DESCRIPCION: Seccion = {
 				},
 				{
 					tipo: 'tabla',
+					id: 'req-no-funcionales',
 					cabeza: ['ID', 'Requerimiento', 'Estado'],
-					leyenda: 'Tabla 3 — Requerimientos no funcionales.',
+					leyenda: 'Requerimientos no funcionales.',
 					filas: [
 						['RNF-01', 'Mutaciones solo con sesión válida', 'Cumple'],
 						['RNF-02', 'Validación en cliente y servidor', 'Cumple'],
@@ -70,8 +72,9 @@ export const SECCION_DESCRIPCION: Seccion = {
 				},
 				{
 					tipo: 'figura',
+					id: 'fig-casos-uso',
 					svg: 'usecase',
-					leyenda: 'Figura 1 — Casos de uso por actor.',
+					leyenda: 'Casos de uso por actor.',
 					fuente: 'Elaboración propia.'
 				}
 			]
@@ -83,7 +86,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 			bloques: [
 				{
 					tipo: 'parrafo',
-					texto: 'Alcance: API REST completa para el ciclo de vida de la posta, cliente web instalable como SPA estática y verificación geográfica sobre el departamento Capital. Limitaciones explícitas: sin agente de IA, sin mensajería entre usuarios, sin edición de contenido publicado, sin ABM administrativo, sin verificación de email, listado limitado a 50 resultados sin paginación y piloto en una sola ciudad.'
+					texto: 'Alcance: API REST completa para el ciclo de vida de la posta, cliente web como SPA estática preparada para empaquetado (Tauri previsto, sin src-tauri/ en el repo) y verificación geográfica sobre el departamento Capital. Limitaciones explícitas: sin agente de IA, sin mensajería entre usuarios, sin edición de contenido publicado, sin ABM administrativo, sin verificación de email, listado limitado a 50 resultados sin paginación y piloto en una sola ciudad.'
 				}
 			]
 		},
@@ -98,8 +101,9 @@ export const SECCION_DESCRIPCION: Seccion = {
 				},
 				{
 					tipo: 'tabla',
+					id: 'matriz-cumplimiento',
 					cabeza: ['Requisito', 'Evidencia', 'Estado'],
-					leyenda: 'Tabla 4 — Matriz de cumplimiento.',
+					leyenda: 'Matriz de cumplimiento.',
 					filas: [
 						['Sistema real y ejecutable', 'API + cliente + base en este repo', 'Cumple'],
 						['ABM de usuarios', 'Alta (register), sin edición ni baja; sin panel', 'Parcial'],
@@ -119,12 +123,13 @@ export const SECCION_DESCRIPCION: Seccion = {
 			bloques: [
 				{
 					tipo: 'parrafo',
-					texto: 'El backend se organiza por capas con una sola dirección de dependencias: contratos (qué expone cada endpoint: I/O, método, ruta y acceso), handlers (el negocio, que hace las veces de services), repositorios (queries por dominio) y base de datos. La capa HTTP (montaje, traza, respuestas, validación) es común y los endpoints no contienen ceremonia.'
+					texto: 'El backend se organiza por capas con una sola dirección de dependencias: contratos (qué expone cada endpoint: I/O, método, ruta y acceso), handlers (la lógica de cada operación), repositorios (queries por dominio) y base de datos. La capa HTTP (montaje, traza, respuestas, validación) es común y los endpoints no contienen ceremonia.'
 				},
 				{
 					tipo: 'figura',
+					id: 'fig-capas',
 					svg: 'capas',
-					leyenda: 'Figura 2 — Capas del backend y dirección de dependencias.',
+					leyenda: 'Capas del backend y dirección de dependencias.',
 					fuente: 'Elaboración propia.'
 				},
 				{
@@ -133,8 +138,9 @@ export const SECCION_DESCRIPCION: Seccion = {
 				},
 				{
 					tipo: 'figura',
-					svg: 'flujo-auth',
-					leyenda: 'Figura 3 — Flujo de una petición autenticada.',
+					id: 'fig-flujo-auth',
+					svg: 'auth',
+					leyenda: 'Flujo de una petición autenticada.',
 					fuente: 'Elaboración propia.'
 				},
 				{

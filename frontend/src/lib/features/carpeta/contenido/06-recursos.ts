@@ -11,14 +11,14 @@ export const SECCION_RECURSOS: Seccion = {
 		{
 			tipo: 'lista',
 			items: [
-				'Humanos: desarrollador único (diseño, backend, frontend, documentación y verificación).',
+				'Humanos: autor (diseño, backend, frontend, documentación y verificación) con revisiones registradas; [COMPLETAR: confirmar con el alumno qué corresponde declarar según la guía respecto a asistentes de IA].',
 				'Materiales: PC de desarrollo con Rust, Bun y PostgreSQL local.',
 				'Software: todo el stack es abierto y sin costo de licencias (Rust, PostgreSQL, SvelteKit, Tailwind, Leaflet, datos OSM). Costo declarado: cero, porque no se contrató ni licenció nada.'
 			]
 		},
 		{
 			tipo: 'parrafo',
-			texto: `Carga horaria: la normativa exige ${METRICAS.horasTfiExigidas} horas reloj. El desarrollo intensivo documentado en Git se concentró entre el 16 y el 19/09/2026; sumadas las fases de diseño, documentación y verificación, la estimación declarada alcanza la carga exigida (ver detalle por etapas en la sección 7).`
+			texto: `Carga horaria: la normativa exige ${METRICAS.horasTfiExigidas} horas reloj. El desarrollo intensivo documentado en Git se concentró entre el 16 y el 19/09/2026; el detalle por etapas está en la sección 7 como estimación del autor, pendiente de confirmar con bitácora real. [COMPLETAR: horas reales según bitácora del alumno].`
 		}
 	]
 };

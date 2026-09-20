@@ -14,8 +14,9 @@ export const SECCION_RESULTADOS: Seccion = {
 		},
 		{
 			tipo: 'tabla',
+			id: 'objetivos-verificados',
 			cabeza: ['Objetivo', 'Evidencia', 'Estado'],
-			leyenda: 'Tabla 8 — Objetivos verificados.',
+			leyenda: 'Objetivos verificados.',
 			filas: [
 				['OE-01 API con auth y CRUD', `${METRICAS.endpoints} endpoints montados en server.rs`, 'Cumplido'],
 				['OE-02 Ubicación verificada', 'Endpoint /zona/verificar + 4 tests de geometría', 'Cumplido'],

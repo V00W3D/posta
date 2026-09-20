@@ -229,30 +229,8 @@ a {
 	background: var(--color-ink-300);
 }
 
-/* ============================================================
- * IMPRESIÓN — las hojas paginadas (/carpeta) ya traen sus márgenes
- * adentro: en papel el margen es 0 para que cada hoja caiga en una
- * página física. Paged.js ignora este bloque en layout (usa el @page
- * explícito del preview), así que no afecta la composición.
- * ============================================================ */
-@media print {
-	@page {
-		size: A4;
-		margin: 0;
-	}
-	/* Las hojas Paged.js miden 297mm exactos: holgura cero y el
-	 * redondeo sub-píxel de Chrome abre una página extra cada tanda.
-	 * 0.5px de aire por hoja lo absorbe; el contenido no se mueve.
-	 * Además cada hoja trae break-after:page: en la última se anula
-	 * o el salto forzado final abre una página fantasma (N+1). */
-	.pagedjs_page,
-	.pagedjs_sheet {
-		height: 1122px;
-	}
-	.pagedjs_page:last-child {
-		break-after: auto;
-	}
-}
+/* La carpeta trae su propio @page y paginación en documento.css.
+ * No se impone @page global: imprimir desde otra ruta no debe forzar A4. */
 
 /* ============================================================
  * CLASIFICADOS — layout multi-columna real, al estilo de la

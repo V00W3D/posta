@@ -8,6 +8,8 @@ import { describe, expect, it } from 'vitest';
 import { SECCIONES } from '$lib/features/carpeta/contenido';
 import type { Bloque } from '$lib/features/carpeta/contenido/tipos';
 import { TECNOLOGIAS } from '$lib/features/carpeta/contenido/tecnologias';
+import { FIGURAS } from '$lib/features/carpeta/contenido/figuras';
+import { mapaNumeracion, destinosReferenciados } from '$lib/features/carpeta/contenido/numeracion';
 
 function todosLosBloques(): Bloque[] {
 	return SECCIONES.flatMap((s) => [
@@ -45,21 +47,21 @@ describe('secciones', () => {
 });
 
 describe('tablas y figuras', () => {
-	it('leyendas numeradas en secuencia (Tabla 1..N, Figura 1..N)', () => {
-		const tablas: string[] = [];
-		const figuras: string[] = [];
-		for (const b of todosLosBloques()) {
-			if (b.tipo === 'tabla' && b.leyenda) tablas.push(b.leyenda);
-			if (b.tipo === 'figura') figuras.push(b.leyenda);
-		}
+	it('ids únicos y leyendas sin prefijo manual (numeración automática)', () => {
+		const tablas = todosLosBloques().filter((b) => b.tipo === 'tabla') as Extract<Bloque, { tipo: 'tabla' }>[];
+		const figuras = todosLosBloques().filter((b) => b.tipo === 'figura') as Extract<Bloque, { tipo: 'figura' }>[];
 		expect(tablas.length).toBeGreaterThan(0);
 		expect(figuras.length).toBeGreaterThan(0);
-		tablas.forEach((leyenda, i) => {
-			expect(leyenda.startsWith(`Tabla ${i + 1} `)).toBe(true);
-		});
-		figuras.forEach((leyenda, i) => {
-			expect(leyenda.startsWith(`Figura ${i + 1} `)).toBe(true);
-		});
+		expect(new Set(tablas.map((b) => b.id)).size).toBe(tablas.length);
+		expect(new Set(figuras.map((b) => b.id)).size).toBe(figuras.length);
+		for (const b of [...tablas, ...figuras]) {
+			expect(b.leyenda.startsWith('Tabla ')).toBe(false);
+			expect(b.leyenda.startsWith('Figura ')).toBe(false);
+		}
+		for (const b of todosLosBloques()) {
+			if (b.tipo === 'figura') expect(b.id.length).toBeGreaterThan(0);
+			if (b.tipo === 'tabla') expect(b.id.length).toBeGreaterThan(0);
+		}
 	});
 
 	it('toda figura tiene leyenda y todo ícono de celda es válido', () => {
@@ -93,6 +95,66 @@ describe('tecnologias', () => {
 			expect(t.justificacion.length).toBeGreaterThan(0);
 			expect(['en-uso', 'prevista']).toContain(t.estado);
 		}
+	});
+});
+
+describe('veracidad y glosario', () => {
+	it('ningún párrafo contiene http ni "consulta:" (APA 7 solo en referencias)', () => {
+		for (const s of SECCIONES) {
+			if (s.id === 'referencias') continue;
+			for (const b of [...s.bloques, ...(s.subsecciones ?? []).flatMap((x) => x.bloques)]) {
+				const textos: string[] = [];
+				if (b.tipo === 'parrafo' || b.tipo === 'nota' || b.tipo === 'cita') textos.push(b.texto);
+				if (b.tipo === 'lista') textos.push(...b.items);
+				if (b.tipo === 'subtitulo') textos.push(b.texto);
+				for (const t of textos) {
+					expect(t.includes('http')).toBe(false);
+					expect(t.toLowerCase().includes('consulta:')).toBe(false);
+				}
+			}
+		}
+	});
+	it('sin jerga del glosario ("intención", "dueño", "hace las veces")', () => {
+		const prohibidas = [/intención del dueño/i, /hace las veces/i];
+		for (const b of todosLosBloques()) {
+			const textos: string[] = [];
+			if (b.tipo === 'parrafo' || b.tipo === 'nota' || b.tipo === 'cita') textos.push(b.texto);
+			if (b.tipo === 'lista') textos.push(...b.items);
+			for (const t of textos) for (const re of prohibidas) expect(re.test(t)).toBe(false);
+		}
+		for (const svg of Object.values(FIGURAS as Record<string, string>)) {
+			expect(svg.toLowerCase().includes('intención')).toBe(false);
+		}
+	});
+	it('referencias cruzadas válidas', () => {
+		const { tablas, figuras } = mapaNumeracion();
+		for (const id of destinosReferenciados()) {
+			expect(tablas.has(id) || figuras.has(id)).toBe(true);
+		}
+	});
+	it('contraste de paleta --doc-* ≥ 4.5:1', async () => {
+		// Cálculo WCAG de luminancia relativa
+		function lum(hex: string): number {
+			const c = hex.replace('#', '').match(/.{2}/g)!.map((x) => parseInt(x, 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+			return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+		}
+		function ratio(a: string, b: string): number {
+			const l1 = lum(a), l2 = lum(b);
+			return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+		}
+		const pares: [string, string][] = [
+			['#17171A', '#FFFFFF'],
+			['#3A3B40', '#FFFFFF'],
+			['#55565C', '#FFFFFF'],
+			['#17171A', '#F5F1EA'],
+			['#3A3B40', '#F5F1EA'],
+			['#9C4A24', '#FFFFFF']
+		];
+		for (const [fg, bg] of pares) expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+	});
+	it('sin párrafos duplicados idénticos', () => {
+		const textos = todosLosBloques().filter((b) => b.tipo === 'parrafo').map((b) => (b as Extract<Bloque, { tipo: 'parrafo' }>).texto.trim().toLowerCase());
+		expect(new Set(textos).size).toBe(textos.length);
 	});
 });
 

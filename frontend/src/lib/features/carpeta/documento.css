@@ -1,0 +1,194 @@
+/* TYPE: Declarative/Data
+ * ROLE: Estética del documento carpeta TFI — única fuente de verdad A4.
+ * RESPONSIBILITY: Paleta --doc-*, tipografía en pt, paginación y componentes doc-*.
+ * DEFINES: @page A4 (único), margin-boxes con logo y título corriente, clases .doc-*.
+ */
+
+/* Raíz del documento: paleta fija, independiente del tema de la app. */
+.doc-carpeta {
+	--doc-papel: #ffffff;
+	--doc-tinta: #17171a;
+	--doc-tinta-2: #3a3b40;
+	--doc-tenue: #55565c;
+	--doc-filete: #c9c4b8;
+	--doc-banda: #f5f1ea;
+	--doc-acento: #9c4a24;
+	color-scheme: light;
+	print-color-adjust: exact;
+	-webkit-print-color-adjust: exact;
+	background: var(--doc-papel);
+	color: var(--doc-tinta);
+	font-family: 'Figtree', system-ui, sans-serif;
+	max-width: 44rem;
+	margin: 0 auto;
+	padding: 2rem 1.25rem 4rem;
+	overflow-x: clip;
+}
+
+/* Logo que viaja al header vía running element. */
+.doc-logo-running { position: running(logo-utn); }
+.doc-logo-running img { height: 11pt; width: auto; display: block; }
+
+/* Único @page definitivo de carpeta — tamaño, márgenes y cajas de margen nativas.
+ * Paged.js lo recibe también como inline en +page.svelte (mismo texto) porque
+ * el escaneo automático cae a Letter en este build; la impresión directa usa este. */
+@page {
+	size: A4;
+	margin: 24mm 16mm 20mm 16mm;
+	@top-left {
+		content: 'UTN-FRT';
+		font-family: 'Figtree', system-ui, sans-serif;
+		font-size: 8.5pt;
+		color: #55565c;
+		vertical-align: middle;
+		border-bottom: 0.5pt solid #c9c4b8;
+		padding-bottom: 3pt;
+	}
+	@top-center {
+		content: '';
+		border-bottom: 0.5pt solid #c9c4b8;
+	}
+	@top-right {
+		content: string(titulo-corriente, first);
+		font-family: 'Figtree', system-ui, sans-serif;
+		font-size: 8.5pt;
+		color: #55565c;
+		text-align: right;
+		vertical-align: middle;
+		border-bottom: 0.5pt solid #c9c4b8;
+		padding-bottom: 3pt;
+	}
+	@bottom-left {
+		content: 'Posta — Trabajo Final Integrador';
+		font-family: 'Figtree', system-ui, sans-serif;
+		font-size: 8.5pt;
+		color: #55565c;
+		border-top: 0.5pt solid #c9c4b8;
+		padding-top: 3pt;
+	}
+	@bottom-right {
+		content: 'Página ' counter(page) ' de ' counter(pages);
+		font-family: 'Figtree', system-ui, sans-serif;
+		font-size: 8.5pt;
+		color: #55565c;
+		text-align: right;
+		border-top: 0.5pt solid #c9c4b8;
+		padding-top: 3pt;
+	}
+}
+@page portada {
+	margin: 20mm 16mm 20mm 16mm;
+	@top-left { content: none; border: none; }
+	@top-center { content: none; border: none; }
+	@top-right { content: none; border: none; }
+	@bottom-left { content: none; border: none; }
+	@bottom-right { content: none; border: none; }
+}
+
+/* Tipografía en pt + control de viudas/huérfanas. */
+.doc-carpeta .doc-portada-titulo { font-family: 'Fraunces', Georgia, serif; font-size: 36pt; line-height: 1.05; font-weight: 700; color: #17171a; margin: 0 0 8pt; }
+.doc-carpeta .doc-portada-sub { font-size: 11pt; color: #3a3b40; margin: 0 0 14pt; }
+.doc-carpeta h1 { font-family: 'Fraunces', Georgia, serif; font-size: 22pt; break-after: avoid; string-set: titulo-corriente content(); }
+.doc-carpeta h2 { font-family: 'Fraunces', Georgia, serif; font-size: 22pt; break-after: avoid; string-set: titulo-corriente content(); border-bottom: 1.5pt solid #17171a; padding-bottom: 4pt; margin: 0 0 10pt; }
+.doc-carpeta h2 .doc-num { color: #9c4a24; }
+.doc-carpeta h3 { font-family: 'Fraunces', Georgia, serif; font-size: 14pt; font-weight: 600; break-after: avoid; margin: 12pt 0 6pt; }
+.doc-carpeta h4 { font-family: 'Figtree', system-ui, sans-serif; font-size: 11.5pt; font-weight: 700; break-after: avoid; margin: 10pt 0 4pt; }
+.doc-carpeta p, .doc-carpeta li, .doc-carpeta dd, .doc-carpeta dt {
+	font-size: 11pt; line-height: 1.5; orphans: 3; widows: 3;
+}
+.doc-carpeta p { text-align: justify; hyphens: auto; margin: 0 0 6pt; }
+.doc-carpeta ul, .doc-carpeta ol { margin: 0 0 6pt 18pt; }
+.doc-carpeta li + li { margin-top: 2pt; }
+.doc-carpeta .doc-seccion { break-before: page; }
+.doc-carpeta .doc-portada { page: portada; break-after: page; min-height: 0; }
+.doc-carpeta .doc-indice { break-after: page; }
+
+/* Apertura de sección. */
+.doc-carpeta .doc-apertura { border-top: 2pt solid #17171a; padding-top: 8pt; margin-bottom: 10pt; }
+.doc-carpeta .doc-kicker { font-size: 9pt; letter-spacing: 0.09em; text-transform: uppercase; color: #55565c; }
+
+/* Tablas con bandas, sin mayúsculas ni tracking. */
+.doc-carpeta table { width: 100%; border-collapse: collapse; font-size: 9.5pt; line-height: 1.35; break-inside: auto; }
+.doc-carpeta caption { font-size: 9pt; text-align: left; color: #3a3b40; padding-bottom: 4pt; caption-side: top; }
+.doc-carpeta th, .doc-carpeta td { font-size: 9.5pt; text-align: left; padding: 4pt 6pt; border-bottom: 0.5pt solid #c9c4b8; vertical-align: top; }
+.doc-carpeta td:last-child, .doc-carpeta th:last-child { text-align: right; }
+.doc-carpeta thead th { background: #f5f1ea; font-weight: 700; font-size: 9pt; border-bottom: 1.5pt solid #17171a; }
+.doc-carpeta tbody tr:nth-child(even) td { background: #f5f1ea; }
+.doc-carpeta tr { break-inside: avoid; }
+.doc-carpeta thead { break-inside: avoid; }
+
+/* Figuras centradas. */
+.doc-carpeta figure { break-inside: avoid; text-align: center; margin: 10pt 0; max-width: 100%; }
+.doc-carpeta figure svg, .doc-carpeta figure img { max-width: 100%; height: auto; margin-inline: auto; display: block; }
+.doc-carpeta figcaption { font-size: 9pt; color: #55565c; margin-top: 4pt; text-align: center; }
+.doc-carpeta .doc-fuente { color: #55565c; }
+
+/* Notas con barra acento. */
+.doc-carpeta .doc-nota { border-left: 3pt solid #9c4a24; background: #f5f1ea; padding: 6pt 10pt; font-size: 11pt; break-inside: avoid; }
+.doc-carpeta blockquote { border-left: 2pt solid #c9c4b8; padding-left: 10pt; font-style: italic; break-inside: avoid; margin: 6pt 0; }
+.doc-carpeta blockquote cite { display: block; font-size: 9pt; color: #55565c; margin-top: 4pt; font-style: normal; }
+
+/* Código pre-wrap mono. */
+.doc-carpeta pre { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9pt; line-height: 1.4; background: #f5f1ea; border: 0.5pt solid #c9c4b8; padding: 8pt 10pt; break-inside: avoid; }
+.doc-carpeta code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9pt; }
+
+/* Chips con texto legible. */
+.doc-carpeta .doc-chip { display: inline-block; border: 0.5pt solid #c9c4b8; border-radius: 3pt; padding: 1pt 5pt; font-size: 9pt; color: #17171a; background: #ffffff; white-space: nowrap; }
+
+/* Fila de indicadores desde METRICAS. */
+.doc-carpeta .doc-metricas { display: flex; flex-wrap: wrap; gap: 8pt; margin: 8pt 0; }
+.doc-carpeta .doc-metrica { flex: 1 1 90pt; background: #f5f1ea; border: 0.5pt solid #c9c4b8; padding: 6pt 8pt; text-align: center; break-inside: avoid; }
+.doc-carpeta .doc-metrica b { display: block; font-family: 'Fraunces', Georgia, serif; font-size: 18pt; line-height: 1; color: #9c4a24; }
+.doc-carpeta .doc-metrica span { font-size: 9pt; color: #3a3b40; }
+
+/* Cuadrícula de tecnologías + portada. */
+.doc-carpeta .doc-tecgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140pt, 1fr)); gap: 8pt; margin: 8pt 0; }
+.doc-carpeta .doc-tec { border: 0.5pt solid #c9c4b8; padding: 6pt 8pt; font-size: 9pt; break-inside: avoid; display: flex; gap: 6pt; align-items: center; }
+.doc-carpeta .doc-logos { display: flex; flex-wrap: wrap; gap: 6pt; align-items: center; margin: 10pt 0; }
+.doc-carpeta .doc-logos img, .doc-carpeta .doc-portada-logo { height: 22pt; width: auto; }
+.doc-carpeta .doc-portada-ano { text-align: center; font-size: 9pt; color: #55565c; margin-top: 12pt; border-top: 0.5pt solid #c9c4b8; padding-top: 6pt; }
+
+/* Índice con puntos guía. */
+.doc-carpeta .doc-indice ol { list-style: none; padding: 0; margin: 0; }
+.doc-carpeta .doc-indice ol ol { margin-left: 12pt; margin-top: 2pt; }
+.doc-carpeta .doc-indice a { display: flex; align-items: baseline; gap: 6pt; color: #17171a; text-decoration: none; font-size: 11pt; }
+.doc-carpeta .doc-indice a::after { content: target-counter(attr(href), page); font-size: 11pt; color: #3a3b40; }
+.doc-carpeta .doc-indice .doc-puntos { flex: 1; border-bottom: 1pt dotted #c9c4b8; transform: translateY(-3pt); }
+.doc-carpeta .doc-indice-listas h3 { font-size: 11.5pt; margin: 10pt 0 4pt; }
+.doc-carpeta .doc-indice-listas li { font-size: 9pt; line-height: 1.4; margin-bottom: 2pt; }
+
+/* Barra no-print y aviso. */
+.doc-carpeta .doc-barra { display: flex; justify-content: space-between; align-items: center; gap: 8pt; padding: 10pt 0; border-bottom: 0.5pt solid #c9c4b8; margin-bottom: 12pt; }
+.doc-carpeta .doc-aviso { border: 1pt solid #9c4a24; background: #f5f1ea; padding: 8pt 10pt; font-size: 11pt; margin-bottom: 10pt; }
+.doc-carpeta .doc-nota-print { font-size: 9pt; color: #55565c; }
+
+/* Tabla de datos de portada. */
+.doc-carpeta .doc-datos { width: 100%; border-collapse: collapse; margin-top: 12pt; }
+.doc-carpeta .doc-datos th { width: 110pt; text-align: left; font-size: 9pt; color: #55565c; background: none; border: none; font-weight: 600; }
+.doc-carpeta .doc-datos td { font-size: 11pt; border: none; text-align: left; }
+
+/* Paged.js: hojas apiladas centradas en pantalla, con separación y sombra sutil. */
+.pagedjs_pages { display: flex; flex-direction: column; align-items: center; gap: 18pt; padding: 18pt 12pt 24pt; background: #e8e6e1; }
+.pagedjs_page { background: #ffffff; box-shadow: 0 1px 2px rgb(23 23 26 / 0.08), 0 8px 24px -12px rgb(23 23 26 / 0.22); }
+@media screen and (max-width: 860px) {
+	.pagedjs_pages { padding: 12pt 6pt; }
+	.pagedjs_page { transform: scale(0.92); transform-origin: top center; margin-bottom: -5%; }
+}
+@media screen and (max-width: 640px) {
+	.pagedjs_page { transform: scale(0.78); margin-bottom: -12%; }
+}
+
+@media print {
+	@page { size: A4; margin: 0; }
+	@page portada { margin: 0; }
+	.pagedjs_pages { display: block; gap: 0; padding: 0; background: none; }
+	.pagedjs_page { box-shadow: none; margin: 0; }
+	/* Paged.js mide 297mm=1122.52px pero Chrome redondea a 1122.5: sin aire,
+	 * cada tanda suma 0.02px y abre página fantasma (18 en vez de 17). */
+	.doc-carpeta .pagedjs_page,
+	.doc-carpeta .pagedjs_sheet { height: 1122px; }
+	.doc-carpeta .pagedjs_page:last-child { break-after: auto; }
+	.doc-barra, .no-print { display: none !important; }
+	.doc-carpeta { max-width: none; margin: 0; padding: 0; }
+	.doc-carpeta a { color: #17171a; text-decoration: none; }
+}

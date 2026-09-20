@@ -2,6 +2,7 @@
 
 import type { Seccion } from './tipos';
 import { METRICAS } from './metricas';
+import { TECNOLOGIAS_EN_USO } from './tecnologias';
 
 export const SECCION_RESUMEN: Seccion = {
 	id: 'resumen',
@@ -14,16 +15,20 @@ export const SECCION_RESUMEN: Seccion = {
 		},
 		{
 			tipo: 'parrafo',
-			texto: 'Se implementó una API REST en Rust con autenticación por sesiones opacas, y un cliente web multiplataforma con cartelera filtrable, publicación con mapa, categorías y verificación geográfica, sobre un modelo de datos PostgreSQL de 15 tablas con borrado lógico y rotación de sesiones.'
+			texto: 'Se implementó una API REST en Rust con autenticación por sesiones opacas, y un cliente web como SPA estática preparada para empaquetado con cartelera filtrable, publicación con mapa, categorías y verificación geográfica, sobre un modelo de datos PostgreSQL de 15 tablas con borrado lógico y rotación de sesiones.'
 		},
 		{
 			tipo: 'lista',
 			items: [
 				`Alcance real: ${METRICAS.endpoints} endpoints, catálogo de categorías, zonas verificadas y sesiones con roles.`,
 				`Medición al ${METRICAS.fechaMedicion}: ${METRICAS.testsFrontend} tests de frontend, ${METRICAS.testsBackend} de backend, pipeline de verificación en verde.`,
-				'Tecnologías: Rust (Axum, SQLx, Tokio), PostgreSQL, Svelte 5, TypeScript, Tailwind CSS, Leaflet con datos de OpenStreetMap.',
-				'Limitaciones: sin agente de IA, sin mensajería entre usuarios, sin ABM administrativo; piloto en una sola ciudad.'
+				`Tecnologías en uso: ${TECNOLOGIAS_EN_USO.length} (ver detalle en sección 5.1); piloto en una sola ciudad.`,
+				'Limitaciones: sin agente de IA, sin mensajería entre usuarios, sin ABM administrativo.'
 			]
+		},
+		{
+			tipo: 'parrafo',
+			texto: `Palabras clave: cartelera hiperlocal, verificación geográfica, sesiones opacas, Svelte 5, Rust. Medición al ${METRICAS.fechaMedicion}: ${METRICAS.testsFrontend} tests frontend / ${METRICAS.testsBackend} backend, ${METRICAS.endpoints} endpoints, ${METRICAS.tablas} tablas, ${METRICAS.vistas} vistas, ${METRICAS.funcionesDb} funciones, ${METRICAS.triggersDb} triggers — pipeline en verde.`
 		}
 	]
 };

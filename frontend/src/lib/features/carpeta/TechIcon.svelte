@@ -32,6 +32,9 @@ const hex = $derived(icono.tipo === 'svg' ? icono.hex.toUpperCase() : '');
 const modo: 'tinta' | 'chip' | 'color' = $derived(
 	TINTA.has(hex) ? 'tinta' : CHIP_OSCURO.has(hex) ? 'chip' : 'color'
 );
+const fill = $derived(
+	icono.tipo === 'svg' ? (modo === 'tinta' ? 'var(--doc-tinta, currentColor)' : `#${icono.hex}`) : ''
+);
 
 </script>
 
@@ -43,7 +46,7 @@ const modo: 'tinta' | 'chip' | 'color' = $derived(
 			viewBox="0 0 24 24"
 			role="img"
 			aria-label={nombre}
-			fill={modo === 'tinta' ? 'currentColor' : `#${icono.hex}`}
+			fill={fill}
 		>
 			<path d={icono.path} />
 		</svg>
@@ -55,10 +58,10 @@ const modo: 'tinta' | 'chip' | 'color' = $derived(
 <style>
 	.distintivo {
 		font-family: ui-monospace, monospace;
-		border: 1px solid var(--color-ink-300);
+		border: 1px solid var(--doc-filete, var(--color-ink-300));
 		border-radius: var(--radius-xs);
 		padding: 0.1em 0.35em;
-		color: var(--color-ink-700);
+		color: var(--doc-tinta-2, var(--color-ink-700));
 		white-space: nowrap;
 	}
 	.chip {
@@ -67,11 +70,12 @@ const modo: 'tinta' | 'chip' | 'color' = $derived(
 		border-radius: var(--radius-xs);
 		padding: 3px;
 	}
+	/* Dentro de .doc-carpeta los logos usan --doc-*; fuera conserva tema. */
+	:global(.doc-carpeta) .distintivo { border-color: var(--doc-filete); color: var(--doc-tinta-2); }
+	:global(.doc-carpeta) svg { print-color-adjust: exact; color: var(--doc-tinta); }
 	@media print {
 		svg,
 		.distintivo,
-		.chip {
-			print-color-adjust: exact;
-		}
+		.chip { print-color-adjust: exact; }
 	}
 </style>

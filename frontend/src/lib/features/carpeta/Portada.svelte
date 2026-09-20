@@ -1,79 +1,39 @@
+<!-- TYPE: Functional
+ROLE: Carátula TFI en una página con tabla de datos y logos en uso.
+RESPONSIBILITY: Renderizar portada con page:portada sin header ni pie, jerarquía editorial.
+MAIN OPERATION: Renderizar portada institucional (logo, título, subtítulo, tabla datos, logos).
+-->
 <script lang="ts">
-	/**
-	 * @component Portada
-	 * @description Carátula de la carpeta TFI: proyecto, autor, carrera,
-	 *              institución, tutor y fecha, con la estética dossier.
-	 */
 	import type { Portada } from '$lib/features/carpeta/contenido/tipos';
-import Membrete from '$lib/features/carpeta/Membrete.svelte';
-
-	interface Props {
-		/** Datos de portada. */
-		portada: Portada;
-	}
-
+	import { TECNOLOGIAS_EN_USO } from '$lib/features/carpeta/contenido/tecnologias';
+	import TechIcon from '$lib/features/carpeta/TechIcon.svelte';
+	import logoUtn from '$lib/assets/utn-tuc.png';
+	interface Props { portada: Portada; }
 	let { portada }: Props = $props();
-
-	const filas: [string, string][] = $derived([
-		['Autor', portada.autor],
-		['Carrera', portada.carrera],
-		['Institución', portada.institucion],
-		['Tutor/a', portada.tutor],
-		['Fecha', portada.fecha]
-	]);
+	// Propósito: carátula institucional en 1 página exacta; falla si faltan datos obligatorios.
 </script>
 
-<section class="hoja portada">
-	<Membrete />
-	<div class="cuerpo">
-		<p class="type-kicker">Trabajo Final Integrador · Carpeta de presentación</p>
-		<h1 class="font-display">{portada.proyecto}</h1>
-		<dl>
-			{#each filas as [k, v] (k)}
-				<div>
-					<dt>{k}</dt>
-					<dd>{v}</dd>
-				</div>
-			{/each}
-		</dl>
+<section class="doc-portada" aria-label="Portada">
+	<img class="doc-portada-logo" src={logoUtn} alt="UTN Facultad Regional Tucumán" width="220" height="80" decoding="async" />
+	<p class="doc-kicker">Trabajo Final Integrador · Carpeta de presentación</p>
+	<h1 class="doc-portada-titulo">{portada.proyecto}</h1>
+	<p class="doc-portada-sub">Cartelera hiperlocal verificada para comunidades barriales — API, cliente y base de datos propios.</p>
+	<table class="doc-datos">
+		<tbody>
+			<tr><th>Autor</th><td>{portada.autor}</td></tr>
+			<tr><th>Legajo</th><td>[COMPLETAR: legajo]</td></tr>
+			<tr><th>Carrera / Plan</th><td>{portada.carrera}</td></tr>
+			<tr><th>Materia</th><td>PPS-TFI</td></tr>
+			<tr><th>Institución</th><td>{portada.institucion}</td></tr>
+			<tr><th>Tutor/a</th><td>{portada.tutor}</td></tr>
+			<tr><th>Fecha</th><td>{portada.fecha}</td></tr>
+			<tr><th>Versión</th><td>[COMPLETAR: versión del documento]</td></tr>
+		</tbody>
+	</table>
+	<div class="doc-logos" aria-label="Tecnologías en uso">
+		{#each TECNOLOGIAS_EN_USO as t, i (i)}
+			<span class="doc-chip"><TechIcon icono={t.icono} nombre={t.nombre} size={14} /> {t.nombre} {t.version}</span>
+		{/each}
 	</div>
+	<p class="doc-portada-ano">Año lectivo 2026</p>
 </section>
-
-<style>
-	.portada {
-		min-height: 80vh;
-		display: flex;
-		flex-direction: column;
-	}
-	.portada .cuerpo {
-		flex: 1;
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		gap: 1.5rem;
-	}
-	.portada h1 {
-		font-size: 2.5rem;
-		line-height: 1.1;
-		letter-spacing: -0.015em;
-	}
-	.portada dl {
-		display: grid;
-		gap: 0.4rem;
-		border-top: 2px solid var(--color-ink-900);
-		padding-top: 1rem;
-		max-width: 36rem;
-	}
-	.portada dl > div {
-		display: grid;
-		grid-template-columns: 9rem 1fr;
-		gap: 1rem;
-	}
-	.portada dt {
-		font-size: var(--text-micro);
-		font-weight: 600;
-		letter-spacing: 0.09em;
-		text-transform: uppercase;
-		color: var(--color-ink-600);
-	}
-</style>

@@ -12,7 +12,9 @@
 		"test": "vitest run",
 		"check": "svelte-check-native --tsconfig ./tsconfig.json",
 		"lint": "oxlint src static",
-		"verify": "bun run test && bun run check && bun run lint && bun run build"
+		"verify": "bun run test && bun run check && bun run lint && bun run build",
+		"carpeta:pdf": "bun scripts/carpeta-pdf.ts",
+		"carpeta:verificar": "bun scripts/verificar-carpeta.ts"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-static": "^3.0.10",

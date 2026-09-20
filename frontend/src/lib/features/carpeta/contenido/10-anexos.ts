@@ -16,8 +16,9 @@ export const SECCION_ANEXOS: Seccion = {
 			bloques: [
 				{
 					tipo: 'tabla',
+					id: 'glosario-anexo',
 					cabeza: ['Término', 'Definición'],
-					leyenda: 'Tabla 9 — Glosario único del documento.',
+					leyenda: 'Glosario único del documento.',
 					filas: GLOSARIO.map((g) => [g.termino, g.definicion])
 				}
 			]
@@ -29,8 +30,9 @@ export const SECCION_ANEXOS: Seccion = {
 			bloques: [
 				{
 					tipo: 'tabla',
+					id: 'contrato-api',
 					cabeza: ['Método', 'Ruta', 'Acceso', 'Éxito', 'Errores'],
-					leyenda: 'Tabla 10 — Contrato vigente de la API.',
+					leyenda: 'Contrato vigente de la API.',
 					filas: [
 						['POST', '/register', 'Público', '200 + token', '400, 409'],
 						['POST', '/login', 'Público', '200 + token', '400, 401'],
@@ -58,8 +60,9 @@ export const SECCION_ANEXOS: Seccion = {
 			bloques: [
 				{
 					tipo: 'figura',
+					id: 'fig-der',
 					svg: 'der',
-					leyenda: 'Figura 5 — DER simplificado: entidades y claves.',
+					leyenda: 'DER simplificado: entidades y claves.',
 					fuente: 'Elaboración propia desde backend/sql/schema.sql.'
 				},
 				{
@@ -72,8 +75,9 @@ export const SECCION_ANEXOS: Seccion = {
 				},
 				{
 					tipo: 'figura',
+					id: 'fig-zona',
 					svg: 'zona',
-					leyenda: 'Figura 6 — Verificación de zona: del click al veredicto.',
+					leyenda: 'Verificación de zona: del click al veredicto.',
 					fuente: 'Elaboración propia.'
 				}
 			]
@@ -86,7 +90,7 @@ export const SECCION_ANEXOS: Seccion = {
 				{
 					tipo: 'codigo',
 					lenguaje: 'text',
-					texto: 'backend/src/\n  main.rs server.rs config.rs error.rs crypto.rs\n  db/          pool + builders sin macros\n  http/         contratos, montaje, traza, respuestas\n  contracts/    una intención = I/O + método + ruta + acceso\n  handlers/     negocio por intención\n  repositories/ queries por dominio\n  sql/          schema.sql + seed.sql\nfrontend/src/\n  core/         http + async (Resource/Action)\n  domain/       tipos, límites y reglas\n  features/     postas, mapa, carpeta\n  design-system/ primitivas + Field + ConfirmHost\n  stores/       theme, toast, session, categorias'
+					texto: 'backend/src/\n  main.rs server.rs config.rs error.rs crypto.rs\n  db/          pool + builders sin macros\n  http/         contratos, montaje, traza, respuestas\n  contracts/    un caso de uso = I/O + método + ruta + acceso\n  handlers/     lógica por caso de uso\n  repositories/ queries por dominio\n  sql/          schema.sql + seed.sql\nfrontend/src/\n  core/         http + async (Resource/Action)\n  domain/       tipos, límites y reglas\n  features/     postas, mapa, carpeta\n  design-system/ primitivas + Field + ConfirmHost\n  stores/       theme, toast, session, categorias'
 				}
 			]
 		},
