@@ -1,8 +1,6 @@
 // TYPE: Functional
-// ROLE: Índice de handlers — el negocio de cada intención.
-// RESPONSIBILITY: Declarar los módulos. Cada handler cumple el contrato
-//                  de contracts/* con el mismo nombre.
-// MAIN OPERATION: (módulo).
+// ROLE: Índice de handlers.
+// RESPONSIBILITY: Declarar módulos.
 
 pub mod categories;
 pub mod delete_posta;

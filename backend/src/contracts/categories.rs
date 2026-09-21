@@ -10,7 +10,7 @@ use uuid::Uuid;
 
 use crate::http::{Access, Endpoint};
 
-#[derive(Debug, Clone, Serialize, sqlx::FromRow)]
+#[derive(Debug, Clone, Serialize)]
 pub struct CategoryOut {
     pub id: Uuid,
     pub slug: String,
