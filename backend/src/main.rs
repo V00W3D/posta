@@ -15,13 +15,17 @@ pub mod server;
 pub mod utils;
 
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() {
     dotenvy::dotenv().ok();
+    // Filtro por defecto: info,actix_server=warn,actix_http=warn,tokio_postgres=warn (P5)
+    let filter = std::env::var("RUST_LOG").unwrap_or_else(|_| "info,actix_server=warn,actix_http=warn,tokio_postgres=warn".to_string());
     tracing_subscriber::fmt()
-        .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
-        )
+        .with_env_filter(tracing_subscriber::EnvFilter::new(filter))
+        .with_target(false)
         .init();
 
-    server::serve().await
+    if let Err(e) = server::serve().await {
+        // Ya se logueó con [TOKIO-PG] o [ACTIX] con causa completa, no repetir "Error: ..."
+        std::process::exit(1);
+    }
 }

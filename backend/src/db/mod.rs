@@ -5,7 +5,6 @@
 
 pub mod query;
 pub mod sql;
-pub mod tx;
 
 pub use query::{execute, query, query_one, query_opt};
 
@@ -19,11 +18,23 @@ use crate::error::AppError;
 
 static POOL: OnceLock<Pool> = OnceLock::new();
 
-pub async fn init(config: &Config) -> Result<(), AppError> {
+#[derive(Debug, thiserror::Error)]
+pub enum DbInitError {
+    #[error("parseo de DATABASE_URL falló")]
+    Parse(#[source] tokio_postgres::Error),
+    #[error("creación del pool falló")]
+    Pool(#[source] deadpool_postgres::CreatePoolError),
+    #[error("pool.get() falló, ¿Postgres está corriendo?")]
+    Get(#[source] deadpool_postgres::PoolError),
+    #[error("SELECT 1 falló")]
+    Select(#[source] tokio_postgres::Error),
+}
+
+pub async fn init(config: &Config) -> Result<(), DbInitError> {
     use deadpool_postgres::{PoolConfig, Timeouts};
     use std::time::Duration;
 
-    let pg_cfg: tokio_postgres::Config = config.database_url.parse().map_err(|e: tokio_postgres::Error| AppError::Internal(e.to_string()))?;
+    let pg_cfg: tokio_postgres::Config = config.database_url.parse().map_err(DbInitError::Parse)?;
     let mut dead = PgConfig::default();
     dead.host = pg_cfg.get_hosts().first().map(|h| match h { tokio_postgres::config::Host::Tcp(s) => s.clone(), _ => "localhost".to_string() });
     dead.port = pg_cfg.get_ports().first().copied();
@@ -39,10 +50,9 @@ pub async fn init(config: &Config) -> Result<(), AppError> {
         },
         ..Default::default()
     });
-    let pool = dead.create_pool(Some(Runtime::Tokio1), NoTls).map_err(|e| AppError::Internal(e.to_string()))?;
-    // Verificar conexión real, no solo crear pool perezoso
-    let client = pool.get().await.map_err(|e| AppError::Internal(format!("pool.get() falló, ¿Postgres está corriendo? {}", e)))?;
-    client.simple_query("SELECT 1").await.map_err(|e| AppError::Internal(format!("SELECT 1 falló: {}", e)))?;
+    let pool = dead.create_pool(Some(Runtime::Tokio1), NoTls).map_err(DbInitError::Pool)?;
+    let client = pool.get().await.map_err(DbInitError::Get)?;
+    client.simple_query("SELECT 1").await.map_err(DbInitError::Select)?;
     let _ = POOL.set(pool);
     Ok(())
 }

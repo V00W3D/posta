@@ -5,7 +5,9 @@
 
 pub mod config;
 pub mod db;
+pub mod logfmt;
 pub mod response;
+pub mod routes;
 pub mod server;
 
 pub use response::{send, status};

@@ -21,5 +21,6 @@ tokio = { version = "1.53.1", features = ["full"] }
 tokio-postgres = { version = "0.7.18", features = ["with-chrono-0_4", "with-uuid-1"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+unicode-width = "0.2.2"
 uuid = { version = "1.26.1", features = ["v4", "serde"] }
 validator = { version = "0.21.0", features = ["derive"] }
