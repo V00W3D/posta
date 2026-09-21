@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Sitemap de Posta (protocolo sitemaps.org).
+  Solo hay dos páginas públicas: la app y la carpeta TFI. Las postas no tienen
+  URL propia (la SPA no enruta por posta).
+  [COMPLETAR-DOMINIO]: reemplazar por el dominio real al desplegar.
+  lastmod: actualizar cuando cambie el contenido de la página.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://[COMPLETAR-DOMINIO]/</loc>
+    <lastmod>2026-09-20</lastmod>
+  </url>
+  <url>
+    <loc>https://[COMPLETAR-DOMINIO]/carpeta</loc>
+    <lastmod>2026-09-20</lastmod>
+  </url>
+</urlset>

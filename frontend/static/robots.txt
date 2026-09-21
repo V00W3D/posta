@@ -1,3 +1,22 @@
-# allow crawling everything by default
+# robots.txt de Posta (RFC 9309).
+# Los datos de las postas no están en el HTML: la SPA los pide por JavaScript a la
+# API. Lo rastreable es el cascarón de la app y la carpeta TFI (/carpeta).
+
 User-agent: *
-Disallow:
+Allow: /
+
+# Rastreadores cuyo fin declarado es entrenar modelos. Es una decisión de política
+# del proyecto (contenido comunitario y ubicaciones de vecinos): borrar este bloque
+# para permitirlos. No se bloquean los buscadores ni los agentes que actúan a pedido
+# de una persona.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: meta-externalagent
+Disallow: /
+
+# [COMPLETAR-DOMINIO]: reemplazar al desplegar (sin dominio, esta línea se ignora).
+Sitemap: https://[COMPLETAR-DOMINIO]/sitemap.xml

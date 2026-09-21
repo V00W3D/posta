@@ -1,0 +1,17 @@
+/* TEAM */
+Autor, diseño y desarrollo: Victor Leandro Navarro
+Institución: UTN, Facultad Regional Tucumán (FRT). Tecnicatura Universitaria en Programación (TUP), Plan 2024
+Tutor/a: [COMPLETAR: tutor/a académico/a]
+
+/* THANKS */
+Colaboradores de OpenStreetMap: límite de la zona piloto (licencia ODbL)
+Leaflet: mapa de la interfaz
+[COMPLETAR: agradecimientos personales (tutor/a, docentes) a criterio del autor]
+
+/* SITE */
+Proyecto: Posta, Trabajo Final Integrador
+Last update: 2026/09/20
+Language: Español (Argentina)
+Standards: HTML5, CSS3, REST sobre HTTP con JSON
+Components: Svelte 5, SvelteKit 2, Tailwind CSS 4, Vite 8, Leaflet, Axum 0.8, SQLx 0.9, PostgreSQL
+Software: Rust (edición 2024), TypeScript, Bun

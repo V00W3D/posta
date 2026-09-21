@@ -1,0 +1,25 @@
+# Posta
+
+> Cartelera comunitaria digital hiperlocal: los vecinos publican «postas» (algo que venden, buscan, encontraron o quieren avisar) con la ubicación verificada contra una zona geográfica publicada. Proyecto académico (Trabajo Final Integrador, UTN-FRT, Tecnicatura Universitaria en Programación, Plan 2024). No es una red social ni un e-commerce.
+
+Estado real, para no asumir de más:
+
+- Implementado: API REST (Rust, Axum, PostgreSQL) con registro, login y logout por sesiones opacas (token Bearer, no JWT); publicación, lectura, resolución y baja de postas; catálogo de categorías; verificación de zona. Cliente web como SPA estática (SvelteKit) con cartelera filtrable y formulario de publicación con mapa.
+- Previsto, sin implementar: pantalla de login en el cliente (hoy usa una identidad de desarrollo), agente por voz e imagen (Candle), empaquetado con Tauri, ABM y panel de administración, edición del contenido de una posta, privacidad por grupos.
+- Zona piloto: departamento Capital, San Miguel de Tucumán (límite de OpenStreetMap, licencia ODbL).
+- Los datos de las postas se cargan por JavaScript desde la API: no están en el HTML de la SPA.
+
+API (origen distinto del cliente; respuestas `{ "data": ... }` o `{ "error": { "code", "message" } }`):
+
+- Públicos: `POST /register`, `POST /login`, `GET /postas`, `GET /postas/{id}`, `GET /categorias`, `GET /zona/verificar`, `GET /health`.
+- Con sesión (`Authorization: Bearer <token>`): `POST /logout`, `POST /postas`, `PATCH /postas/{id}/resolver`, `DELETE /postas/{id}`.
+
+## Documentación
+
+- [Carpeta TFI (HTML)](https://[COMPLETAR-DOMINIO]/carpeta): documento académico completo con objetivos, estado del arte, arquitectura, modelo de datos, API, pruebas y resultados
+- [Carpeta TFI (PDF, A4)](https://[COMPLETAR-DOMINIO]/carpeta-tfi-posta.pdf): la misma carpeta lista para imprimir
+
+## Optional
+
+- [Política de divulgación de vulnerabilidades](https://[COMPLETAR-DOMINIO]/.well-known/security.txt): cómo reportar un problema de seguridad
+- [Personas y tecnologías](https://[COMPLETAR-DOMINIO]/humans.txt): autoría y componentes del sitio
