@@ -1,9 +1,12 @@
 // TYPE: Contract
-// ROLE: Error unificado — del fallo al HTTP en un solo lugar.
-// RESPONSIBILITY: Mapear tokio_postgres::Error a HTTP y serializar {error:{code,message}}.
+// ROLE: Error unificado — del fallo al HTTP con causa completa.
+// RESPONSIBILITY: Mapear tokio_postgres/deadpool a HTTP, loguear cadena completa.
 // DEFINES: AppError.
 
+use std::error::Error as StdError;
+
 use actix_web::{HttpResponse, ResponseError, http::StatusCode};
+use tokio_postgres::error::SqlState;
 
 #[derive(Debug, thiserror::Error)]
 pub enum AppError {
@@ -57,14 +60,52 @@ impl AppError {
     }
 }
 
+fn chain(e: &dyn StdError) -> String {
+    let mut out = e.to_string();
+    let mut cur = e.source();
+    while let Some(s) = cur {
+        out.push_str(" <- ");
+        out.push_str(&s.to_string());
+        cur = s.source();
+    }
+    out
+}
+
 impl From<tokio_postgres::Error> for AppError {
     fn from(e: tokio_postgres::Error) -> Self {
-        Self::Internal(e.to_string())
+        if let Some(db) = e.as_db_error() {
+            let code = db.code();
+            let constraint = db.constraint().unwrap_or("");
+            if *code == SqlState::UNIQUE_VIOLATION {
+                return Self::Conflict(match constraint {
+                    "users_username_key" => "El username ya existe".into(),
+                    "users_email_key" => "El email ya existe".into(),
+                    _ => "El recurso ya existe".into(),
+                });
+            }
+            if *code == SqlState::FOREIGN_KEY_VIOLATION
+                || *code == SqlState::CHECK_VIOLATION
+                || *code == SqlState::NOT_NULL_VIOLATION
+            {
+                return Self::Validation(format!("dato inválido ({constraint})"));
+            }
+            return Self::Internal(format!(
+                "db {}: {} | tabla={:?} columna={:?} constraint={:?} detalle={:?}",
+                code.code(),
+                db.message(),
+                db.table(),
+                db.column(),
+                db.constraint(),
+                db.detail()
+            ));
+        }
+        Self::Internal(chain(&e))
     }
 }
+
 impl From<deadpool_postgres::PoolError> for AppError {
     fn from(e: deadpool_postgres::PoolError) -> Self {
-        Self::Internal(e.to_string())
+        Self::Internal(chain(&e))
     }
 }
 
