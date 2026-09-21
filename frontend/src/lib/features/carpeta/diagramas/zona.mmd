@@ -1,0 +1,8 @@
+sequenceDiagram
+  participant U as Click mapa
+  participant Z as GET /zona/verificar
+  participant R as ray casting
+  participant O as dentro/fuera
+  U->>Z: lat + lng
+  Z->>R: polígono OSM
+  R-->>O: + nombre zona

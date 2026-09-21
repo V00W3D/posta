@@ -1,0 +1,5 @@
+graph LR
+    A[bun run test<br/>vitest] --> B[bun run check<br/>svelte-check]
+    B --> C[bun run lint<br/>oxlint]
+    C --> D[bun run build<br/>vite]
+    D --> E[PDF A4<br/>Playwright]

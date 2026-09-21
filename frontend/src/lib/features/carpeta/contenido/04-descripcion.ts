@@ -123,6 +123,24 @@ export const SECCION_DESCRIPCION: Seccion = {
 			bloques: [
 				{
 					tipo: 'parrafo',
+					texto: 'El sistema se compone de tres contenedores reales —SPA SvelteKit, API Axum y PostgreSQL— y dos previstos —Tauri y Candle— punteados en la figura. Cada contenedor responde la pregunta de dónde se ejecuta cada responsabilidad.'
+				},
+				{
+					tipo: 'figura',
+					id: 'fig-contexto',
+					svg: 'contexto',
+					leyenda: 'Contexto: actores y sistemas externos.',
+					fuente: 'Elaboración propia (C4 nivel 1).'
+				},
+				{
+					tipo: 'figura',
+					id: 'fig-contenedores',
+					svg: 'contenedores',
+					leyenda: 'Contenedores: SPA, API, base y sistemas externos.',
+					fuente: 'Elaboración propia (C4 nivel 2).'
+				},
+				{
+					tipo: 'parrafo',
 					texto: 'El backend se organiza por capas con una sola dirección de dependencias: contratos (qué expone cada endpoint: I/O, método, ruta y acceso), handlers (la lógica de cada operación), repositorios (queries por dominio) y base de datos. La capa HTTP (montaje, traza, respuestas, validación) es común y los endpoints no contienen ceremonia.'
 				},
 				{
@@ -134,13 +152,34 @@ export const SECCION_DESCRIPCION: Seccion = {
 				},
 				{
 					tipo: 'parrafo',
-					texto: 'La autenticación es por sesiones opacas sin JWT: el cliente envía un token Bearer aleatorio, en base solo vive su hash SHA-256 y revocar es marcar una fila. Las contraseñas usan Argon2id en spawn_blocking y los logins de cuentas inexistentes se verifican contra un hash dummy para no filtrar existencia por tiempo.'
+					texto: 'La autenticación es por sesiones opacas sin JWT: el cliente envía un token Bearer aleatorio, en base solo vive su hash SHA-256 y revocar es marcar una fila. Las contraseñas usan Argon2id en spawn_blocking y los logins de cuentas inexistentes se verifican contra un hash dummy para no filtrar existencia por tiempo. El flujo se detalla en la secuencia de registro y login.'
 				},
 				{
 					tipo: 'figura',
 					id: 'fig-flujo-auth',
 					svg: 'auth',
-					leyenda: 'Flujo de una petición autenticada.',
+					leyenda: 'Secuencia de registro y login con verificación Argon2id.',
+					fuente: 'Elaboración propia.'
+				},
+				{
+					tipo: 'figura',
+					id: 'fig-publicar',
+					svg: 'publicar',
+					leyenda: 'Secuencia de publicación con verificación de zona.',
+					fuente: 'Elaboración propia.'
+				},
+				{
+					tipo: 'figura',
+					id: 'fig-resolver',
+					svg: 'resolver',
+					leyenda: 'Secuencia de resolución con control de autoría.',
+					fuente: 'Elaboración propia.'
+				},
+				{
+					tipo: 'figura',
+					id: 'fig-ciclo',
+					svg: 'ciclo',
+					leyenda: 'Ciclo de vida de una posta.',
 					fuente: 'Elaboración propia.'
 				},
 				{

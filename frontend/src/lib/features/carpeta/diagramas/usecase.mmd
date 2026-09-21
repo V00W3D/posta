@@ -1,0 +1,17 @@
+graph LR
+    subgraph Sistema[Posta]
+        UC1[[CU-01<br/>Registrarse y login]]
+        UC2[[CU-02<br/>Publicar posta]]
+        UC3[[CU-03<br/>Buscar y filtrar]]
+        UC4[[CU-04<br/>Resolver posta]]
+        UC5[[CU-05<br/>Dar de baja]]
+        UC6[[CU-06<br/>Verificar zona]]
+    end
+    Visitante{{Visitante}} --- UC3
+    Visitante --- UC6
+    Vecino{{Vecino}} --- UC1
+    Vecino --- UC2
+    Vecino --- UC4
+    Vecino --- UC5
+    Vecino --- UC3
+    Vecino --- UC6

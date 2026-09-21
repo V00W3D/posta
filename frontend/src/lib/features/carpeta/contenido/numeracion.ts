@@ -21,7 +21,7 @@ export function mapaNumeracion(): { tablas: Map<string, number>; figuras: Map<st
 	const figuras = new Map<string, number>();
 	for (const b of enOrden()) {
 		if (b.tipo === 'tabla' && !tablas.has(b.id)) tablas.set(b.id, tablas.size + 1);
-		if (b.tipo === 'figura' && !figuras.has(b.id)) figuras.set(b.id, figuras.size + 1);
+		if ((b.tipo === 'figura' || b.tipo === 'captura') && !figuras.has(b.id)) figuras.set(b.id, figuras.size + 1);
 	}
 	return { tablas, figuras };
 }

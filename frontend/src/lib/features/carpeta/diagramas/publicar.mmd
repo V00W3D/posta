@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant C as Cliente
+    participant API as POST /postas
+    participant V as Verificación zona
+    participant DB as PostgreSQL
+    C->>API: POST /postas + Bearer
+    API->>V: punto en polígono?
+    V-->>API: dentro/fuera
+    alt fuera
+        API-->>C: 422 fuera de zona
+    else dentro
+        API->>DB: INSERT INTO postas
+        DB-->>API: id
+        API-->>C: 201 {posta}
+    end

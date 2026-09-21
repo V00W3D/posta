@@ -1,0 +1,22 @@
+erDiagram
+    users ||--o{ user_names : "tiene"
+    users ||--o{ devices : "usa"
+    users ||--o{ sessions : "inicia"
+    users ||--o{ user_tokens : "posee"
+    devices ||--o{ sessions : "vincula"
+    roles ||--o{ users : "asigna"
+    genders ||--o{ users : "define"
+    nationalities ||--o{ users : "define"
+
+    users {
+        uuid id PK
+        string username UK
+        string email UK
+        uuid role_id FK
+    }
+    sessions {
+        uuid id PK
+        uuid user_id FK
+        uuid device_id FK
+        string token_hash UK
+    }

@@ -63,6 +63,7 @@ INSERT INTO nationalities (iso2, name_spanish, lat, lng) VALUES
     ('JP', 'Japón',          36.2048, 138.2529),
     ('CN', 'China',          35.8617, 104.1954),
     ('IN', 'India',          20.5937,  78.9629)
+ON CONFLICT DO NOTHING;
 
 -- ============================================================
 -- ZONA — San Miguel de Tucumán (departamento Capital)

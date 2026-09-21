@@ -19,6 +19,7 @@ export type Bloque =
 	| { tipo: 'subtitulo'; texto: string }
 	| { tipo: 'tabla'; id: string; cabeza: string[]; filas: Celda[][]; leyenda: string }
 	| { tipo: 'figura'; id: string; svg: string; leyenda: string; fuente?: string }
+	| { tipo: 'captura'; id: string; src: string; leyenda: string; fuente?: string }
 	| { tipo: 'ref'; destino: string }
 	| { tipo: 'codigo'; lenguaje: string; texto: string }
 	| { tipo: 'nota'; texto: string }

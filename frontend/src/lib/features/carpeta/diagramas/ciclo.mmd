@@ -1,0 +1,6 @@
+stateDiagram-v2
+    [*] --> Activa
+    Activa --> Resuelta: resolver (autor/reclamo)
+    Activa --> Baja: DELETE (autor)
+    Resuelta --> Baja: DELETE (autor)
+    Baja --> [*]

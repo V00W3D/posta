@@ -59,15 +59,26 @@ export const SECCION_ANEXOS: Seccion = {
 			titulo: 'Modelo de datos',
 			bloques: [
 				{
+					tipo: 'parrafo',
+					texto: 'Convenciones de las figuras: trazo 1 pt, radio 3 px, texto Figtree ≥9 pt, punteado = previsto/no implementado. Toda figura usa paleta --doc-* y respeta rejilla de 8 pt.'
+				},
+				{
 					tipo: 'figura',
-					id: 'fig-der',
-					svg: 'der',
-					leyenda: 'DER simplificado: entidades y claves.',
+					id: 'fig-der-identidad',
+					svg: 'der-identidad',
+					leyenda: 'DER — dominio identidad (users, sessions, devices).',
+					fuente: 'Elaboración propia desde backend/sql/schema.sql.'
+				},
+				{
+					tipo: 'figura',
+					id: 'fig-der-contenido',
+					svg: 'der-contenido',
+					leyenda: 'DER — dominio contenido (postas, categorías, zonas) y borradores previstos punteados.',
 					fuente: 'Elaboración propia desde backend/sql/schema.sql.'
 				},
 				{
 					tipo: 'parrafo',
-					texto: 'Quince tablas en tres dominios. Identidad: roles, genders, nationalities, device_types, users (con borrado lógico), user_names (nombres por kind y posición), devices (fingerprint SHA-256 único), sessions (token hasheado, expiración, revocación) y user_tokens. Contenido: categorias (catálogo con slug único), zones (polígono GeoJSON), postas (autor, categoría, regla, resolved/resolved_by, borrado lógico) y posta_items. Futuro agente: posta_borradores y posta_borrador_mensajes, diseñadas y sin uso todavía.'
+					texto: 'Quince tablas en tres dominios. Identidad: roles, genders, nationalities, device_types, users (con borrado lógico), user_names (nombres por kind y posición), devices (fingerprint SHA-256 único), sessions (token hasheado, expiración, revocación) y user_tokens. Contenido: categorias (catálogo con slug único), zones (polígono GeoJSON), postas (autor, categoría, regla, resolved/resolved_by, borrado lógico) y posta_items. Futuro agente: posta_borradores y posta_borrador_mensajes, diseñadas y sin uso todavía. PK marcadas con * y FK con →, cardinalidad pata de gallo.'
 				},
 				{
 					tipo: 'parrafo',
@@ -75,9 +86,16 @@ export const SECCION_ANEXOS: Seccion = {
 				},
 				{
 					tipo: 'figura',
-					id: 'fig-zona',
-					svg: 'zona',
+					id: 'fig-verificacion',
+					svg: 'verificacion',
 					leyenda: 'Verificación de zona: del click al veredicto.',
+					fuente: 'Elaboración propia.'
+				},
+				{
+					tipo: 'figura',
+					id: 'fig-pipeline',
+					svg: 'pipeline',
+					leyenda: 'Pipeline de verificación: test → tipos → lint → build.',
 					fuente: 'Elaboración propia.'
 				}
 			]
@@ -117,7 +135,42 @@ export const SECCION_ANEXOS: Seccion = {
 			bloques: [
 				{
 					tipo: 'parrafo',
-					texto: '[COMPLETAR: capturas de cartelera, formulario con mapa, estado vacío y modo oscuro, tomadas con la app corriendo y el seed cargado. Procedimiento: bun run dev + backend con seed, capturar a 1440px en claro y oscuro.]'
+					texto: 'Capturas tomadas en entorno real con PostgreSQL + backend con seed (4 postas) y frontend en claro/oscuro a 1440 px, con datos no personales de prueba. Procedimiento: backend con seed, frontend con mock de API cuando el entorno no permite conexión directa, captura con Playwright.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-captura-cartelera-claro',
+					src: '/capturas/cartelera-claro.png',
+					leyenda: 'Cartelera con datos (claro) — 4 postas, filtros por categoría y mapa.',
+					fuente: 'Captura 1440 px, tema claro.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-captura-cartelera-oscuro',
+					src: '/capturas/cartelera-oscuro.png',
+					leyenda: 'Cartelera con datos (oscuro) — mismo contenido, tema oscuro.',
+					fuente: 'Captura 1440 px, tema oscuro.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-captura-formulario',
+					src: '/capturas/formulario-mapa.png',
+					leyenda: 'Formulario de publicación con selector de ubicación en mapa.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-captura-vacio',
+					src: '/capturas/estado-vacio.png',
+					leyenda: 'Estado vacío con filtro sin resultados.',
+					fuente: 'Captura 1440 px.'
+				},
+				{
+					tipo: 'captura',
+					id: 'fig-captura-detalle',
+					src: '/capturas/detalle-posta.png',
+					leyenda: 'Detalle de una posta con mapa y datos de autor.',
+					fuente: 'Captura 1440 px.'
 				}
 			]
 		},

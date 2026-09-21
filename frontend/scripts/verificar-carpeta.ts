@@ -81,7 +81,7 @@ async function main(): Promise<void> {
 		// fuente mínima: recorrer DOM paginado
 		const fuentes = await page.evaluate(() => {
 			const bad: string[] = [];
-			const esPie = (el: Element) => !!el.closest('.pagedjs_margin-bottom') || el.className.includes('pagedjs_margin');
+			const esPie = (el: Element) => !!el.closest('.pagedjs_margin-bottom') || (el.getAttribute('class')||'').includes('pagedjs_margin');
 			document.querySelectorAll('*').forEach(el=>{
 				const cs = getComputedStyle(el);
 				if (!cs || !cs.fontSize) return;

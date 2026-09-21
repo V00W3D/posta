@@ -13,6 +13,7 @@
 		"check": "svelte-check-native --tsconfig ./tsconfig.json",
 		"lint": "oxlint src static",
 		"verify": "bun run test && bun run check && bun run lint && bun run build",
+		"carpeta:diagramas": "bun scripts/carpeta-diagramas.ts",
 		"carpeta:pdf": "bun scripts/carpeta-pdf.ts",
 		"carpeta:verificar": "bun scripts/verificar-carpeta.ts"
 	},
@@ -23,6 +24,8 @@
 		"@tailwindcss/vite": "^4.3.3",
 		"@types/leaflet": "^1.9.22",
 		"@types/node": "^26.6.2",
+		"jsdom": "^30.1.0",
+		"mermaid": "12",
 		"oxlint": "^1.83.0",
 		"playwright-core": "^1.63.0",
 		"prettier": "^3.9.8",

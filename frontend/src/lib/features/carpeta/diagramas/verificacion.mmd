@@ -1,0 +1,5 @@
+graph TD
+    A{Click mapa} --> B[GET /zona/verificar<br/>lat + lng]
+    B --> C{ray casting<br/>polígono OSM}
+    C -->|dentro| D[Dentro<br/>nombre de zona]
+    C -->|fuera| E[Fuera<br/>422]

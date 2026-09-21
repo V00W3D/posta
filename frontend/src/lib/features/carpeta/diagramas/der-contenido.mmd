@@ -1,0 +1,18 @@
+erDiagram
+    categorias ||--o{ postas : "clasifica"
+    zones ||--o{ postas : "ubica"
+    users ||--o{ postas : "publica"
+    postas ||--o{ posta_items : "contiene"
+    postas ||--o{ posta_borradores : "previsto"
+    posta_borradores ||--o{ posta_borrador_mensajes : "previsto"
+
+    postas {
+        uuid id PK
+        uuid author_id FK
+        uuid categoria_id FK
+        string estado
+    }
+    categorias {
+        string slug PK
+        string icono
+    }

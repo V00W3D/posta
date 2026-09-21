@@ -1,0 +1,11 @@
+graph TD
+    A[contracts<br/>I/O + método + ruta + acceso]
+    B[handlers<br/>lógica por caso de uso]
+    C[repositories<br/>queries por dominio]
+    D[(PostgreSQL<br/>vistas y triggers)]
+    H[http<br/>montaje y traza]
+    DB[db<br/>pool]
+
+    A --> B --> C --> D
+    H -.-> A
+    DB -.-> C

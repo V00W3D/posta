@@ -1,0 +1,16 @@
+graph TB
+    SPA[SPA SvelteKit<br/>cartelera, mapa, carpeta]
+    API[API Axum<br/>11 endpoints]
+    DB[(PostgreSQL<br/>15 tablas)]
+    OSM[Patio OSM<br/>teselas Leaflet]
+    Tauri[[Tauri<br/>previsto]]
+    Candle[[Candle<br/>previsto]]
+    SPA --> API
+    API --> DB
+    SPA --> OSM
+    SPA -.-> Tauri
+    API -.-> Candle
+    classDef real fill:#ffffff,stroke:#17171a,stroke-width:1pt
+    classDef previsto fill:#ffffff,stroke:#55565c,stroke-width:1pt,stroke-dasharray:4
+    class SPA,API,DB,OSM real
+    class Tauri,Candle previsto

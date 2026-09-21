@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant C as Cliente
+    participant API as PATCH /postas/{id}/resolver
+    participant DB as PostgreSQL
+    C->>API: PATCH + Bearer
+    API->>DB: SELECT author_id FROM postas
+    DB-->>API: author_id
+    alt no es autor y no es reclamo
+        API-->>C: 403
+    else es autor o reclamo válido
+        API->>DB: UPDATE postas SET resolved=true
+        DB-->>API: ok
+        API-->>C: 200 {posta}
+    end

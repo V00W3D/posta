@@ -1,0 +1,10 @@
+erDiagram
+  users ||--o{ user_names : tiene
+  users ||--o{ devices : tiene
+  users ||--o{ sessions : tiene
+  users ||--o{ postas : author
+  postas ||--o{ posta_items : contiene
+  categorias ||--o{ postas : clasifica
+  zones ||--o{ postas : ubica
+  users { string id PK }
+  postas { string id PK }

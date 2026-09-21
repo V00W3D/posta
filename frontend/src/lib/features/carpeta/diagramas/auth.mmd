@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant C as Cliente
+    participant API as POST /login
+    participant DB as PostgreSQL
+    C->>API: POST /login {user, pass}
+    API->>DB: SELECT * FROM users WHERE username=?
+    DB-->>API: fila
+    API->>API: Argon2id verify (dummy si no existe)
+    API->>DB: INSERT INTO sessions (token_hash)
+    DB-->>API: ok
+    API-->>C: 200 {token} + Set-Cookie
