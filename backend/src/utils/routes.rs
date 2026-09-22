@@ -4,8 +4,12 @@
 // MAIN OPERATION: all_routes().
 
 use actix_web::{FromRequest, Handler, Responder, Route, web};
+use serde::{Deserialize, Serialize};
+use validator::Validate;
 
+use crate::utils::error::AppError;
 use crate::utils::logfmt::{Access, RouteSpec};
+use crate::utils::res;
 
 pub type Entry = (RouteSpec, Route);
 
@@ -92,6 +96,34 @@ pub fn mount(cfg: &mut web::ServiceConfig, entries: Vec<Entry>) {
     for (spec, route) in entries {
         cfg.route(spec.path, route);
     }
+}
+
+// Endpoint que crea: recibe el service pelado (validate + 201 van adentro).
+// La ruta queda: created("/register", Access::Public, "...", execute)
+pub fn created<I, O, F, Fut>(
+    path: &'static str,
+    access: Access,
+    about: &'static str,
+    service: F,
+) -> Entry
+where
+    I: Validate + for<'de> Deserialize<'de> + 'static,
+    O: Serialize + 'static,
+    F: Fn(I) -> Fut + Clone + Send + Sync + 'static,
+    Fut: std::future::Future<Output = Result<O, AppError>> + 'static,
+{
+    let h = move |b: web::Json<I>| {
+        let service = service.clone();
+        async move {
+            let input = b.into_inner();
+            input.validate()?;
+            Ok::<_, AppError>(res::status(201).json(service(input).await?))
+        }
+    };
+    (
+        RouteSpec { method: "POST", path, access, about },
+        web::post().to(h),
+    )
 }
 
 use crate::modules::{auth, health};

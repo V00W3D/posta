@@ -10,10 +10,8 @@ use validator::Validate;
 
 use crate::utils::deal;
 use crate::utils::{crypto::{fingerprint, generate_token, hash_password}, db, error::AppError};
-use crate::utils::handler;
 use crate::utils::logfmt::Access;
-use crate::utils::req;
-use crate::utils::routes::{Entry, post};
+use crate::utils::routes::{Entry, created};
 
 /// ===========================================================================
 /// Contrato: lo que entra y lo que sale.
@@ -131,11 +129,9 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
 }
 
 /// ===========================================================================
-/// Ruta: 1 línea funcional (valida, ejecuta, 201).
-/// ---------------------------------------------------------------------------
-/// La closure recibe el body tipado y delega en handler::created; los tipos
-/// Input/Output se infieren solos, por eso no se escriben acá.
+/// Ruta: el service pelado. created() valida, ejecuta y responde 201;
+/// los tipos Input/Output se infieren solos, por eso no se escriben acá.
 /// ===========================================================================
 pub fn route() -> Entry {
-    post("/register", Access::Public, "Registro de usuario", |b: req::Body<Input>| handler::created(b, execute))
+    created("/register", Access::Public, "Registro de usuario", execute)
 }

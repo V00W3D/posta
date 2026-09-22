@@ -8,7 +8,6 @@ pub mod crypto;
 pub mod db;
 pub mod deal;
 pub mod error;
-pub mod handler;
 pub mod logfmt;
 pub mod req;
 pub mod res;
