@@ -24,7 +24,7 @@ where
     Ok(response::status(201).json(out))
 }
 
-// Para GET sin body
+// Para GET sin body (sin macros)
 pub async fn handle_unit<F, Fut, O>(service: F) -> Result<HttpResponse, AppError>
 where
     F: FnOnce() -> Fut,
@@ -33,19 +33,4 @@ where
 {
     let out = service().await?;
     Ok(response::status(200).json(out))
-}
-
-// Helper para registrar rutas sin repetir: route::post("/register", handler(Register, service))
-pub fn route_for<C>(path: &'static str) -> (&'static str, &'static str)
-where
-    C: crate::contracts::HasContract,
-{
-    (C::METHOD, C::PATH)
-}
-
-pub trait HasContract {
-    const METHOD: &'static str;
-    const PATH: &'static str;
-    type Input: Validate + for<'de> Deserialize<'de>;
-    type Output: Serialize;
 }

@@ -24,7 +24,7 @@ async fn main() {
         .with_target(false)
         .init();
 
-    if let Err(e) = server::serve().await {
+    if let Err(_e) = server::serve().await {
         // Ya se logueó con [TOKIO-PG] o [ACTIX] con causa completa, no repetir "Error: ..."
         std::process::exit(1);
     }

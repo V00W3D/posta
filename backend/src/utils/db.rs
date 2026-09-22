@@ -14,8 +14,8 @@ pub async fn one<T>(sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<T, AppE
 where
     T: for<'a> FromSqlRow<'a>,
 {
-    let client = pool().get().await.map_err(|e| AppError::Internal(e.to_string()))?;
-    let row = client.query_one(sql, params).await.map_err(AppError::from)?;
+    let client = pool().get().await?;
+    let row = client.query_one(sql, params).await?;
     T::from_row(&row).map_err(|e| AppError::Internal(e.to_string()))
 }
 
@@ -23,8 +23,8 @@ pub async fn opt<T>(sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<Option<
 where
     T: for<'a> FromSqlRow<'a>,
 {
-    let client = pool().get().await.map_err(|e| AppError::Internal(e.to_string()))?;
-    let row = client.query_opt(sql, params).await.map_err(AppError::from)?;
+    let client = pool().get().await?;
+    let row = client.query_opt(sql, params).await?;
     match row {
         Some(r) => Ok(Some(T::from_row(&r).map_err(|e| AppError::Internal(e.to_string()))?)),
         None => Ok(None),
@@ -32,8 +32,8 @@ where
 }
 
 pub async fn exec(sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<u64, AppError> {
-    let client = pool().get().await.map_err(|e| AppError::Internal(e.to_string()))?;
-    client.execute(sql, params).await.map_err(AppError::from)
+    let client = pool().get().await?;
+    Ok(client.execute(sql, params).await?)
 }
 
 // --- Transacción vaga: with_tx(|tx| async move { ... }) ---
@@ -43,8 +43,8 @@ where
     Fut: std::future::Future<Output = Result<T, AppError>> + Send,
     T: Send,
 {
-    let mut client = pool().get().await.map_err(|e| AppError::Internal(e.to_string()))?;
-    let tx = client.transaction().await.map_err(|e| AppError::Internal(e.to_string()))?;
+    let mut client = pool().get().await?;
+    let tx = client.transaction().await?;
     let res = f(tx).await?;
     // El commit se hace dentro de f si es necesario, o acá si f devuelve tx
     // Para simplificar, f debe hacer tx.commit() antes de retornar

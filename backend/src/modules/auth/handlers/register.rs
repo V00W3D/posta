@@ -13,7 +13,7 @@ use crate::utils::response;
 
 pub async fn handle(body: web::Json<Input>) -> Result<HttpResponse, AppError> {
     let input = body.into_inner();
-    input.validate().map_err(|e| AppError::Validation(e.to_string()))?;
+    input.validate()?;
     let out = execute(input).await?;
     Ok(response::status(201).json(out))
 }

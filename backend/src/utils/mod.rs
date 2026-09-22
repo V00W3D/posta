@@ -5,6 +5,8 @@
 
 pub mod config;
 pub mod db;
+pub mod error_map;
+pub mod handler;
 pub mod logfmt;
 pub mod response;
 pub mod routes;

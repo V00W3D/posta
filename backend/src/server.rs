@@ -8,7 +8,6 @@ use std::sync::OnceLock;
 use std::time::Instant;
 
 use actix_web::web;
-use owo_colors::OwoColorize;
 use serde::Serialize;
 
 use crate::db;
@@ -108,7 +107,7 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     let json_cfg = web::JsonConfig::default().error_handler(|err, _| crate::error::AppError::Validation(err.to_string()).into());
 
     // Usar logfmt para tag_ok/tag_err también para ACTIX
-    let pg_url_ok = logfmt::mask_url(&pg_cfg);
+    let _pg_url_ok = logfmt::mask_url(&pg_cfg);
     // No imprimir ACTIX aún, esperar a que el bind tenga éxito
     let res = server::run(&bind, origins, move |cfg| {
         cfg.app_data(json_cfg.clone());

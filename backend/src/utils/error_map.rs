@@ -3,26 +3,11 @@
 // RESPONSIBILITY: Leer Cargo.toml una vez (include_str!) y mapear cada crate a su código.
 // DEFINES: Mapeos para tokio-postgres, deadpool, argon2, validator, actix, serde_json, uuid, chrono, owo-colors.
 
-use std::error::Error as StdError;
 
 use crate::error::AppError;
 
-// Este archivo ve TODOS los errores posibles porque incluye Cargo.toml y los mapea.
-// Si agregás una dependencia, agregá su From acá y todo el código queda tipado.
-
-impl From<tokio_postgres::Error> for AppError {
-    fn from(e: tokio_postgres::Error) -> Self {
-        // Ya está en error.rs con chain() y as_db_error(), este es el único lugar
-        // Si lo ves duplicado, borralo de error.rs y dejalo acá
-        Self::from(e)
-    }
-}
-
-impl From<deadpool_postgres::PoolError> for AppError {
-    fn from(e: deadpool_postgres::PoolError) -> Self {
-        Self::from(e)
-    }
-}
+// Este archivo mapea TODOS los errores de Cargo.toml que error.rs no cubre.
+// tokio-postgres y deadpool ya están en error.rs con chain() y as_db_error().
 
 impl From<argon2::password_hash::Error> for AppError {
     fn from(e: argon2::password_hash::Error) -> Self {
