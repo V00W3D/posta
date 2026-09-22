@@ -54,10 +54,10 @@ pub struct Output {
 /// ===========================================================================
 /// Service: crear la cuenta completa o no crear nada.
 /// ---------------------------------------------------------------------------
-/// Todo pasa por la única conexión (db::query la usa directo), así que el
-/// BEGIN de arriba y el COMMIT de abajo sí abrazan cada INSERT del medio.
-/// Si algo falla en el camino se vuelve con ROLLBACK y la base queda como
-/// si nadie hubiera llamado: o la cuenta existe entera, o no existe.
+/// Todo pasa por UNA conexión pedida una sola vez: el BEGIN de abajo y el
+/// COMMIT del final sí abrazan cada INSERT del medio. Si algo falla en el
+/// camino se vuelve con ROLLBACK y la base queda como si nadie hubiera
+/// llamado: o la cuenta existe entera, o no existe.
 ///
 /// El orden cuenta una historia: primero se resuelven los catálogos (rol,
 /// nacionalidad, tipo de dispositivo), después nace el usuario, después sus
@@ -72,16 +72,18 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
     let pass_hash = hash_password(&input.password).await?;
     let (token, token_hash) = generate_token();
 
-    db::execute("BEGIN", &[]).await?;
+    // Una sola conexión para todo: BEGIN/COMMIT solo valen sobre la misma.
+    let c = db::conn().await?;
+    c.execute("BEGIN", &[]).await?;
     let out: Result<Output, AppError> = async {
-        let role_row = db::query_opt("SELECT id FROM roles WHERE name = $1", &[&"user"]).await?;
+        let role_row = c.query_opt("SELECT id FROM roles WHERE name = $1", &[&"user"]).await?;
         let role_id: Uuid = role_row.ok_or_else(|| AppError::internal("seed incompleto: falta el rol 'user'"))?.get(0);
-        let nat_row = db::query_opt("SELECT id FROM nationalities WHERE iso2 = $1", &[&input.nationality_iso2]).await?;
+        let nat_row = c.query_opt("SELECT id FROM nationalities WHERE iso2 = $1", &[&input.nationality_iso2]).await?;
         let nationality_id: Uuid = nat_row.ok_or_else(|| AppError::Validation("nacionalidad inválida".into()))?.get(0);
-        let dev_row = db::query_opt("SELECT id FROM device_types WHERE name = $1", &[&"web"]).await?;
+        let dev_row = c.query_opt("SELECT id FROM device_types WHERE name = $1", &[&"web"]).await?;
         let device_type_id: Uuid = dev_row.ok_or_else(|| AppError::internal("seed incompleto: falta el device_type 'web'"))?.get(0);
 
-        let user_id: Uuid = db::query_one(
+        let user_id: Uuid = c.query_one(
             r#"INSERT INTO users (username, pass_hash, email, role_id, nationality_id)
                VALUES ($1, $2, $3, $4, $5) RETURNING id"#,
             &[&input.username, &pass_hash, &input.email, &role_id, &nationality_id],
@@ -99,7 +101,7 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
                 positions.push(i as i16 + 1);
             }
         }
-        db::execute(
+        c.execute(
             r#"INSERT INTO user_names (user_id, kind, name, position)
                SELECT $1::uuid, t.k, t.n, t.p
                FROM UNNEST($2::text[], $3::text[], $4::int2[]) AS t(k, n, p)"#,
@@ -108,7 +110,7 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
         .await?;
 
         let fp = fingerprint(&format!("register-{user_id}"));
-        let device_id: Uuid = db::query_one(
+        let device_id: Uuid = c.query_one(
             r#"INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent)
                VALUES ($1, $2, 'posta-register') RETURNING id"#,
             &[&device_type_id, &fp],
@@ -116,20 +118,20 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
         .await?
         .get(0);
 
-        db::execute(
+        c.execute(
             r#"INSERT INTO sessions (user_id, device_id, token_hash, expires_at)
                VALUES ($1, $2, $3, now() + interval '30 days')"#,
             &[&user_id, &device_id, &token_hash],
         )
         .await?;
 
-        db::execute("COMMIT", &[]).await?;
+        c.execute("COMMIT", &[]).await?;
         tracing::info!(%user_id, "usuario registrado");
         Ok(Output { token, user_id })
     }
     .await;
     if out.is_err() {
-        let _ = db::execute("ROLLBACK", &[]).await;
+        let _ = c.execute("ROLLBACK", &[]).await;
     }
     out
 }

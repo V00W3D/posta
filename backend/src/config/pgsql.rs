@@ -1,42 +1,57 @@
 // TYPE: Functional
-// ROLE: PostgreSQL con una sola conexión lista para consumir.
-// RESPONSIBILITY: Conectar una vez al arrancar y exponer client(). Sin pool,
-//                  sin checkout, sin let c: db::query lo usa directo y el
-//                  BEGIN/COMMIT en String vale porque todo pasa por acá.
-//                  Nota honesta: las escrituras se serializan en esta conexión;
-//                  para el tráfico de este TFI sobra, y se mide antes de cambiar.
-// MAIN OPERATION: init(), client().
+// ROLE: PostgreSQL con pool — una conexión por service, pedida una sola vez.
+// RESPONSIBILITY: Crear el pool al arrancar (con SELECT 1 de prueba) y exponer
+//                  pool(). Cada service que escribe pide UNA con db::conn().
+// MAIN OPERATION: init(), pool().
 
 use std::sync::OnceLock;
 
-use tokio_postgres::{Client, NoTls};
+use deadpool_postgres::{Config as PgConfig, Pool, Runtime};
+use tokio_postgres::NoTls;
 
-static CLIENT: OnceLock<Client> = OnceLock::new();
+use super::Config;
+
+static POOL: OnceLock<Pool> = OnceLock::new();
 
 #[derive(Debug, thiserror::Error)]
 pub enum DbInitError {
-    #[error("DATABASE_URL no se pudo leer")]
+    #[error("parseo de DATABASE_URL falló")]
     Parse(#[source] tokio_postgres::Error),
-    #[error("conexión a Postgres falló")]
-    Connect(#[source] tokio_postgres::Error),
+    #[error("creación del pool falló")]
+    Pool(#[source] deadpool_postgres::CreatePoolError),
+    #[error("pool.get() falló, ¿Postgres está corriendo?")]
+    Get(#[source] deadpool_postgres::PoolError),
     #[error("SELECT 1 falló")]
     Select(#[source] tokio_postgres::Error),
 }
 
-pub async fn init() -> Result<(), DbInitError> {
-    let url = &crate::utils::config::get().database_url;
-    url.parse::<tokio_postgres::Config>().map_err(DbInitError::Parse)?;
-    let (client, conn) = tokio_postgres::connect(url, NoTls).await.map_err(DbInitError::Connect)?;
-    tokio::spawn(async move {
-        if let Err(e) = conn.await {
-            eprintln!("conexión pg cortada: {e}");
-        }
+pub async fn init(config: &Config) -> Result<(), DbInitError> {
+    use deadpool_postgres::{PoolConfig, Timeouts};
+    use std::time::Duration;
+
+    let pg_cfg: tokio_postgres::Config = config.database_url.parse().map_err(DbInitError::Parse)?;
+    let mut dead = PgConfig::default();
+    dead.host = pg_cfg.get_hosts().first().map(|h| match h { tokio_postgres::config::Host::Tcp(s) => s.clone(), _ => "localhost".to_string() });
+    dead.port = pg_cfg.get_ports().first().copied();
+    dead.user = pg_cfg.get_user().map(|s| s.to_string());
+    dead.password = pg_cfg.get_password().map(|p| String::from_utf8_lossy(p).to_string());
+    dead.dbname = pg_cfg.get_dbname().map(|s| s.to_string());
+    dead.pool = Some(PoolConfig {
+        max_size: config.pool_max as usize,
+        timeouts: Timeouts {
+            wait: Some(Duration::from_secs(config.pool_timeout_secs)),
+            create: Some(Duration::from_secs(5)),
+            recycle: Some(Duration::from_secs(5)),
+        },
+        ..Default::default()
     });
+    let pool = dead.create_pool(Some(Runtime::Tokio1), NoTls).map_err(DbInitError::Pool)?;
+    let client = pool.get().await.map_err(DbInitError::Get)?;
     client.simple_query("SELECT 1").await.map_err(DbInitError::Select)?;
-    let _ = CLIENT.set(client);
+    let _ = POOL.set(pool);
     Ok(())
 }
 
-pub fn client() -> &'static Client {
-    CLIENT.get().expect("pgsql::init() antes de usar la base")
+pub fn pool() -> &'static Pool {
+    POOL.get().expect("pgsql::init() antes de usar la base")
 }

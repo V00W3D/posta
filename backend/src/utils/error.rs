@@ -103,6 +103,12 @@ impl From<tokio_postgres::Error> for AppError {
     }
 }
 
+impl From<deadpool_postgres::PoolError> for AppError {
+    fn from(e: deadpool_postgres::PoolError) -> Self {
+        Self::Internal(chain(&e))
+    }
+}
+
 impl ResponseError for AppError {
     fn error_response(&self) -> HttpResponse {
         match self {
