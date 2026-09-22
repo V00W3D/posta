@@ -1,14 +1,48 @@
 // TYPE: Functional
-// ROLE: Servicio Register — crea user, names, device y sesión con SQL nativo.
-// RESPONSIBILITY: Toda la lógica con db::query / db::execute y BEGIN/COMMIT en String.
-// MAIN OPERATION: execute().
+// ROLE: Endpoint Register — contrato, service y ruta en un solo archivo.
+// RESPONSIBILITY: I/O con validator, lógica con SQL a la vista, y su Entry
+//                  para el registro único. Se lee de arriba a abajo.
+// MAIN OPERATION: execute(), route().
 
+use serde::{Deserialize, Serialize};
 use uuid::Uuid;
+use validator::Validate;
 
 use crate::utils::crypto::{fingerprint, generate_token, hash_password};
 use crate::utils::db;
 use crate::utils::error::AppError;
-use crate::modules::auth::contracts::register::{Input, Output};
+use crate::utils::handler;
+use crate::utils::logfmt::Access;
+use crate::utils::req;
+use crate::utils::routes::{Entry, post};
+
+// --- Contrato: lo que entra y lo que sale ---
+
+#[derive(Deserialize, Serialize, Validate, Debug)]
+pub struct Input {
+    #[validate(length(min = 3, max = 30))]
+    pub username: String,
+    #[validate(email)]
+    pub email: String,
+    #[validate(length(min = 8))]
+    pub password: String,
+    #[validate(length(min = 1, max = 100))]
+    pub first_name: String,
+    #[serde(default)]
+    pub middle_names: Vec<String>,
+    #[validate(length(min = 1))]
+    pub last_names: Vec<String>,
+    #[validate(length(min = 2, max = 2))]
+    pub nationality_iso2: String,
+}
+
+#[derive(Serialize, Debug)]
+pub struct Output {
+    pub token: String,
+    pub user_id: Uuid,
+}
+
+// --- Service: toda la lógica, con SQL a la vista ---
 
 pub async fn execute(input: Input) -> Result<Output, AppError> {
     let first = input.first_name.trim();
@@ -83,4 +117,10 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
 
     tracing::info!(%user_id, "usuario registrado");
     Ok(Output { token, user_id })
+}
+
+// --- Ruta: 1 línea funcional (valida, ejecuta, 201) ---
+
+pub fn route() -> Entry {
+    post("/register", Access::Public, "Registro de usuario", |b: req::Body<Input>| handler::created(b, execute))
 }
