@@ -19,11 +19,6 @@ pub async fn query_opt(sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<Opti
     let client = pool().get().await?;
     Ok(client.query_opt(sql, params).await?)
 }
-// Lookup que falla con tu error (reemplaza query_opt + ok_or_else + get en 3 sitios).
-pub async fn one_or(sql: &str, params: &[&(dyn ToSql + Sync)], err: crate::utils::error::AppError) -> Result<tokio_postgres::Row, crate::utils::error::AppError> {
-    let client = pool().get().await?;
-    Ok(client.query_opt(sql, params).await?.ok_or(err)?)
-}
 pub async fn execute(sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<u64, crate::utils::error::AppError> {
     let client = pool().get().await?;
     Ok(client.execute(sql, params).await?)

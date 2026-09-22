@@ -8,11 +8,12 @@
 
 use crate::utils::error::AppError;
 
-pub async fn hash_password(plain: String) -> Result<String, AppError> {
+pub async fn hash_password(plain: &str) -> Result<String, AppError> {
+    let owned = plain.to_owned();
     tokio::task::spawn_blocking(move || {
         use argon2::PasswordHasher;
         argon2::Argon2::default()
-            .hash_password(plain.as_bytes())
+            .hash_password(owned.as_bytes())
             .map(|h| h.to_string())
             .map_err(|e| AppError::internal(format!("argon2 hash: {e}")))
     })
@@ -20,13 +21,15 @@ pub async fn hash_password(plain: String) -> Result<String, AppError> {
     .map_err(|e| AppError::internal(format!("argon2 join: {e}")))?
 }
 
-pub async fn verify_password(plain: String, hash: String) -> Result<(), AppError> {
+pub async fn verify_password(plain: &str, hash: &str) -> Result<(), AppError> {
+    let owned_plain = plain.to_owned();
+    let owned_hash = hash.to_owned();
     tokio::task::spawn_blocking(move || {
         use argon2::password_hash::phc::PasswordHash;
         use argon2::PasswordVerifier;
-        let parsed = PasswordHash::new(&hash).map_err(|_| AppError::Unauthorized)?;
+        let parsed = PasswordHash::new(&owned_hash).map_err(|_| AppError::Unauthorized)?;
         argon2::Argon2::default()
-            .verify_password(plain.as_bytes(), &parsed)
+            .verify_password(owned_plain.as_bytes(), &parsed)
             .map_err(|_| AppError::Unauthorized)
     })
     .await

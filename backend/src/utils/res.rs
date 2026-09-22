@@ -12,9 +12,6 @@ impl Res {
     pub fn status(code: u16) -> ResBuilder {
         ResBuilder { code }
     }
-    pub fn send(msg: impl Into<String>) -> HttpResponse {
-        HttpResponse::Ok().body(msg.into())
-    }
 }
 
 pub struct ResBuilder {
@@ -39,7 +36,4 @@ impl ResBuilder {
 
 pub fn status(code: u16) -> ResBuilder {
     Res::status(code)
-}
-pub fn send(msg: impl Into<String>) -> HttpResponse {
-    Res::send(msg)
 }

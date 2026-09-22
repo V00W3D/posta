@@ -16,4 +16,4 @@ pub mod routes;
 pub mod server;
 pub mod sql;
 
-pub use res::{send, status};
+pub use res::status;

@@ -51,7 +51,7 @@ pub struct Output {
 
 pub async fn execute(input: Input) -> Result<Output, AppError> {
     // Input llega normalizado y validado (deal + validator): directo al negocio.
-    let pass_hash = hash_password(input.password.clone()).await?;
+    let pass_hash = hash_password(&input.password).await?;
     let (token, token_hash) = generate_token();
 
     // Una sola conexión para todo: BEGIN/COMMIT solo valen sobre la misma.
