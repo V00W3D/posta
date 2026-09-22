@@ -1,7 +1,8 @@
 -- TYPE: Declarative/Data
 -- ROLE: Esquema de base de datos PostgreSQL para Posta (TFI - UTN-FRT).
--- RESPONSIBILITY: Declarar la estructura relacional (5FN), integridad referencial,
---                 triggers de automatización, índices de rendimiento y vistas de lectura.
+-- RESPONSIBILITY: Declarar la estructura relacional (BCNF: claves que determinan
+--                 todo, sin dependencias parciales ni transitivas), integridad
+--                 referencial, triggers de automatización, índices y vistas.
 -- NOTA: Archivo idempotente destructivo para desarrollo local (DROP ... CASCADE y recrea).
 --       En producción se aplica mediante herramientas de migración controladas.
 
@@ -87,21 +88,7 @@ CREATE TABLE genders (
 );
 
 -- ----------------------------------------------------------------------------
--- 3.3. Nacionalidades
--- Catálogo de países con código estándar ISO 3166-1 alfa-2.
--- lat/lng: Coordenadas geográficas del centroide del país para geolocalización inicial.
--- ----------------------------------------------------------------------------
-CREATE TABLE nationalities (
-    id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    iso2         CHAR(2) NOT NULL UNIQUE,
-    name_spanish TEXT NOT NULL UNIQUE,
-    lat          DOUBLE PRECISION,
-    lng          DOUBLE PRECISION,
-    created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
--- ----------------------------------------------------------------------------
--- 3.4. Tipos de Dispositivo
+-- 3.3. Tipos de Dispositivo
 -- Clasificación de las plataformas clientes que consumen la API ('desktop', 'web', 'mobile').
 -- ----------------------------------------------------------------------------
 CREATE TABLE device_types (
@@ -111,7 +98,7 @@ CREATE TABLE device_types (
 );
 
 -- ----------------------------------------------------------------------------
--- 3.5. Categorías de Postas
+-- 3.4. Categorías de Postas
 -- Catálogo único del dominio de publicación. 
 -- slug: Identificador canónico en snake_case para la API y frontend.
 -- accent_hex & icon: Metadatos estéticos de presentación para la UI (Lucide icon, color hex).
@@ -131,7 +118,7 @@ CREATE TABLE categorias (
 CREATE INDEX idx_categorias_active_sort ON categorias(active, sort_order);
 
 -- ----------------------------------------------------------------------------
--- 3.6. Zonas Geográficas Verificadas
+-- 3.5. Zonas Geográficas Verificadas
 -- Polígonos de delimitación urbana para validar publicaciones hiperlocales.
 -- boundary: Estructura GeoJSON/Array de coordenadas [[lat, lng], ...] evaluadas
 --           mediante el algoritmo point-in-polygon (sin dependencia obligada de PostGIS).
@@ -167,15 +154,15 @@ CREATE TABLE users (
     vphone            TEXT UNIQUE,
     role_id           UUID NOT NULL REFERENCES roles(id),
     gender_id         UUID REFERENCES genders(id),
-    nationality_id    UUID NOT NULL REFERENCES nationalities(id),
     deleted           BOOLEAN NOT NULL DEFAULT FALSE,
     deleted_at        TIMESTAMPTZ,
     created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+CREATE INDEX IF NOT EXISTS idx_users_role ON users(role_id);
 
 -- ----------------------------------------------------------------------------
--- 4.2. Nombres de Usuario (5FN - Normalización completa)
+-- 4.2. Nombres de Usuario (BCNF - clave completa determina todo)
 -- Unifica nombres y apellidos de una persona en una sola tabla ordenada:
 --   - 'first': Primer nombre (restringido a máximo 1 por usuario).
 --   - 'additional': Segundos nombres o nombres compuestos intermedios.
@@ -469,10 +456,6 @@ SELECT
     u.vphone,
     r.name AS role,
     g.name AS gender,
-    n.iso2 AS nationality_iso2,
-    n.name_spanish AS nationality,
-    n.lat AS nationality_lat,
-    n.lng AS nationality_lng,
     (SELECT name FROM user_names WHERE user_id = u.id AND kind = 'first' ORDER BY position LIMIT 1) AS first_name,
     (SELECT string_agg(name, ' ' ORDER BY position)
        FROM user_names WHERE user_id = u.id AND kind = 'additional') AS additional_names,
@@ -484,7 +467,6 @@ SELECT
 FROM users u
 JOIN roles r ON r.id = u.role_id
 LEFT JOIN genders g ON g.id = u.gender_id
-LEFT JOIN nationalities n ON n.id = u.nationality_id
 ORDER BY u.id;
 
 -- ----------------------------------------------------------------------------

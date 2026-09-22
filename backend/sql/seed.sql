@@ -3,7 +3,7 @@
 -- RESPONSIBILITY: Sembrar los datos iniciales obligatorios: roles, géneros, tipos
 --                 de dispositivo, catálogo de categorías, nacionalidades y la zona
 --                 piloto SMT. El schema (DDL puro) vive en schema.sql.
--- DEFINES: roles, genders, device_types, categorias, nationalities, zones.
+-- DEFINES: roles, genders, device_types, categorias, zones.
 -- NOTA: Idempotente (ON CONFLICT DO NOTHING). Este archivo NO tiene DDL.
 -- ============================================================
 -- ============================================================
@@ -30,40 +30,6 @@ INSERT INTO categorias (slug, label_es, label_en, accent_hex, icon, sort_order) 
     ('propuesta',        'Propuesta',       'Proposal',         '#7C5295', 'lightbulb',      5),
     ('servicio',         'Servicio',        'Service',          '#3F7068', 'wrench',         6)
 ON CONFLICT (slug) DO NOTHING;
-
-INSERT INTO nationalities (iso2, name_spanish, lat, lng) VALUES
-    ('AR', 'Argentina',      -38.4161, -63.6167),
-    ('BO', 'Bolivia',        -16.2902, -63.5887),
-    ('BR', 'Brasil',         -14.2350, -51.9253),
-    ('CL', 'Chile',          -35.6751, -71.5430),
-    ('CO', 'Colombia',        4.5709, -74.2973),
-    ('CR', 'Costa Rica',      9.7489, -83.7534),
-    ('CU', 'Cuba',           21.5218, -77.7812),
-    ('DO', 'República Dominicana', 18.7357, -70.1627),
-    ('EC', 'Ecuador',        -1.8312, -78.1834),
-    ('SV', 'El Salvador',    13.7942, -88.8965),
-    ('ES', 'España',         40.4637,  -3.7492),
-    ('US', 'Estados Unidos', 37.0902, -95.7129),
-    ('FR', 'Francia',        46.2276,   2.2137),
-    ('GT', 'Guatemala',      15.7835, -90.2308),
-    ('HN', 'Honduras',       15.2000, -86.2419),
-    ('IT', 'Italia',         41.8719,  12.5674),
-    ('MX', 'México',         23.6345, -102.5528),
-    ('NI', 'Nicaragua',      12.8654, -85.2072),
-    ('PA', 'Panamá',          8.5380, -80.7821),
-    ('PY', 'Paraguay',      -23.4425, -58.4438),
-    ('PE', 'Perú',           -9.1900, -75.0152),
-    ('PT', 'Portugal',       39.3999,  -8.2245),
-    ('GB', 'Reino Unido',    55.3781,  -3.4360),
-    ('UY', 'Uruguay',       -32.5228, -55.7658),
-    ('VE', 'Venezuela',       6.4238, -66.5897),
-    ('DE', 'Alemania',       51.1657,  10.4515),
-    ('CA', 'Canadá',         56.1304, -106.3468),
-    ('AU', 'Australia',     -25.2744, 133.7751),
-    ('JP', 'Japón',          36.2048, 138.2529),
-    ('CN', 'China',          35.8617, 104.1954),
-    ('IN', 'India',          20.5937,  78.9629)
-ON CONFLICT DO NOTHING;
 
 -- ============================================================
 -- ZONA — San Miguel de Tucumán (departamento Capital)

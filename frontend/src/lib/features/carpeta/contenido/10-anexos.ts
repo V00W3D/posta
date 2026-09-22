@@ -78,7 +78,7 @@ export const SECCION_ANEXOS: Seccion = {
 				},
 				{
 					tipo: 'parrafo',
-					texto: 'Quince tablas en tres dominios. Identidad: roles, genders, nationalities, device_types, users (con borrado lógico), user_names (nombres por kind y posición), devices (fingerprint SHA-256 único), sessions (token hasheado, expiración, revocación) y user_tokens. Contenido: categorias (catálogo con slug único), zones (polígono GeoJSON), postas (autor, categoría, regla, resolved/resolved_by, borrado lógico) y posta_items. Futuro agente: posta_borradores y posta_borrador_mensajes, diseñadas y sin uso todavía. PK marcadas con * y FK con →, cardinalidad pata de gallo.'
+					texto: 'Catorce tablas en tres dominios. Identidad: roles, genders, device_types, users (con borrado lógico), user_names (nombres por kind y posición), devices (fingerprint SHA-256 único), sessions (token hasheado, expiración, revocación) y user_tokens. Contenido: categorias (catálogo con slug único), zones (polígono GeoJSON), postas (autor, categoría, regla, resolved/resolved_by, borrado lógico) y posta_items. Futuro agente: posta_borradores y posta_borrador_mensajes, diseñadas y sin uso todavía. PK marcadas con * y FK con →, cardinalidad pata de gallo.'
 				},
 				{
 					tipo: 'parrafo',

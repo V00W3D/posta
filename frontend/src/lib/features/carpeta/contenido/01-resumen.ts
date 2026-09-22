@@ -15,7 +15,7 @@ export const SECCION_RESUMEN: Seccion = {
 		},
 		{
 			tipo: 'parrafo',
-			texto: 'Se implementó una API REST en Rust con autenticación por sesiones opacas, y un cliente web como SPA estática preparada para empaquetado con cartelera filtrable, publicación con mapa, categorías y verificación geográfica, sobre un modelo de datos PostgreSQL de 15 tablas con borrado lógico y rotación de sesiones.'
+			texto: 'Se implementó una API REST en Rust con autenticación por sesiones opacas, y un cliente web como SPA estática preparada para empaquetado con cartelera filtrable, publicación con mapa, categorías y verificación geográfica, sobre un modelo de datos PostgreSQL de 14 tablas con borrado lógico y rotación de sesiones.'
 		},
 		{
 			tipo: 'lista',

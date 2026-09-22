@@ -109,7 +109,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 						['ABM de usuarios', 'Alta (register), sin edición ni baja; sin panel', 'Parcial'],
 						['Roles Admin/Usuario', 'Rol modelado + extractor AdminUser; ningún endpoint lo exige', 'Parcial'],
 						['CRUD de postas', 'Alta, lectura, resolución, baja; sin edición', 'Parcial'],
-						['Persistencia real', 'PostgreSQL con 15 tablas', 'Cumple'],
+						['Persistencia real', 'PostgreSQL con 14 tablas', 'Cumple'],
 						['95 hs reloj', 'Estimación declarada en sección 7', 'En curso'],
 						['3 seguimientos', 'Turnos por pps.tfi.tup@frt.utn.edu.ar', 'Pendiente']
 					]
@@ -195,7 +195,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 			bloques: [
 				{
 					tipo: 'parrafo',
-					texto: 'Quince tablas en tres dominios: identidad (roles, genders, nationalities, device_types, users, user_names, devices, sessions, user_tokens), contenido (categorias, zones, postas, posta_items) y borradores del agente futuro (posta_borradores, posta_borrador_mensajes), más 4 vistas y 4 funciones con 7 triggers (updated_at, borrado lógico, rol por defecto, rotación de sesiones). Borrado lógico en lugar de físico y rotación de una sesión activa por dupla usuario-dispositivo. El diccionario completo y el DER están en el Anexo C.'
+					texto: 'Catorce tablas en tres dominios: identidad (roles, genders, device_types, users, user_names, devices, sessions, user_tokens), contenido (categorias, zones, postas, posta_items) y borradores del agente futuro (posta_borradores, posta_borrador_mensajes), más 4 vistas y 4 funciones con 7 triggers (updated_at, borrado lógico, rol por defecto, rotación de sesiones). Borrado lógico en lugar de físico y rotación de una sesión activa por dupla usuario-dispositivo. El diccionario completo y el DER están en el Anexo C.'
 				}
 			]
 		}

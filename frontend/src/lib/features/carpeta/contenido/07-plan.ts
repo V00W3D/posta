@@ -18,7 +18,7 @@ export const SECCION_PLAN: Seccion = {
 			cabeza: ['Etapa', 'Fechas (actividad en git)', 'Entregable', 'Horas (estimación pendiente)'],
 			leyenda: 'Cronograma real por etapas (estimación del autor, pendiente de confirmar).',
 			filas: [
-				['1. Modelo y base', '16–17/09/2026', 'Schema PostgreSQL: 15 tablas, vistas, triggers, seed', '20*'],
+				['1. Modelo y base', '16–17/09/2026', 'Schema PostgreSQL: 14 tablas, vistas, triggers, seed', '20*'],
 				['2. API backend', '17–18/09/2026', 'Auth + 11 endpoints + verificación + envelopes', '30*'],
 				['3. Cliente web', '16–18/09/2026', 'Cartelera, publicación, filtros, mapa, estados', '25*'],
 				['4. Calidad y auditoría', '18–19/09/2026', 'Tests, tipos, lint, revisiones registradas como auditorías', '12*'],

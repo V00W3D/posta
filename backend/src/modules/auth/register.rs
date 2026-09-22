@@ -40,9 +40,6 @@ pub struct Input {
     #[serde(deserialize_with = "deal::clean_list")]
     #[validate(length(min = 1, message = "se requiere al menos un apellido"))]
     pub last_names: Vec<String>,
-    #[serde(deserialize_with = "deal::upper")]
-    #[validate(length(equal = 2, message = "nacionalidad de 2 letras"))]
-    pub nationality_iso2: String,
 }
 
 #[derive(Serialize, Debug)]
@@ -59,9 +56,8 @@ pub struct Output {
 /// camino se vuelve con ROLLBACK y la base queda como si nadie hubiera
 /// llamado: o la cuenta existe entera, o no existe.
 ///
-/// El orden cuenta una historia: primero se resuelven los catálogos (rol,
-/// nacionalidad, tipo de dispositivo), después nace el usuario, después sus
-/// nombres, después su dispositivo y al final su sesión. Cada INSERT usa lo
+/// El orden cuenta una historia: primero se resuelven los catálogos (rol y
+/// tipo de dispositivo), después nace el usuario, después sus nombres, después su dispositivo y al final su sesión. Cada INSERT usa lo
 /// que devolvió el anterior, por eso van en secuencia y no en paralelo.
 ///
 /// Sobre los tokens: acá nace una sola sesión de 30 días, simple a propósito.
@@ -78,15 +74,13 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
     let out: Result<Output, AppError> = async {
         let role_row = c.query_opt("SELECT id FROM roles WHERE name = $1", &[&"user"]).await?;
         let role_id: Uuid = role_row.ok_or_else(|| AppError::internal("seed incompleto: falta el rol 'user'"))?.get(0);
-        let nat_row = c.query_opt("SELECT id FROM nationalities WHERE iso2 = $1", &[&input.nationality_iso2]).await?;
-        let nationality_id: Uuid = nat_row.ok_or_else(|| AppError::Validation("nacionalidad inválida".into()))?.get(0);
         let dev_row = c.query_opt("SELECT id FROM device_types WHERE name = $1", &[&"web"]).await?;
         let device_type_id: Uuid = dev_row.ok_or_else(|| AppError::internal("seed incompleto: falta el device_type 'web'"))?.get(0);
 
         let user_id: Uuid = c.query_one(
-            r#"INSERT INTO users (username, pass_hash, email, role_id, nationality_id)
-               VALUES ($1, $2, $3, $4, $5) RETURNING id"#,
-            &[&input.username, &pass_hash, &input.email, &role_id, &nationality_id],
+            r#"INSERT INTO users (username, pass_hash, email, role_id)
+               VALUES ($1, $2, $3, $4) RETURNING id"#,
+            &[&input.username, &pass_hash, &input.email, &role_id],
         )
         .await?
         .get(0);
