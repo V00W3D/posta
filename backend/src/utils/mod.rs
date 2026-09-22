@@ -6,6 +6,7 @@
 pub mod config;
 pub mod crypto;
 pub mod db;
+pub mod deal;
 pub mod error;
 pub mod handler;
 pub mod logfmt;

@@ -8,6 +8,8 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use validator::Validate;
 
+use crate::utils::deal;
+
 use crate::utils::{crypto::{fingerprint, generate_token, hash_password}, db, error::AppError};
 use crate::utils::handler;
 use crate::utils::logfmt::Access;
@@ -18,19 +20,24 @@ use crate::utils::routes::{Entry, post};
 
 #[derive(Deserialize, Serialize, Validate, Debug)]
 pub struct Input {
-    #[validate(length(min = 3, max = 30))]
+    #[serde(deserialize_with = "deal::trim")]
+    #[validate(length(min = 3, max = 30, message = "el usuario mide 3 a 30 caracteres"))]
     pub username: String,
-    #[validate(email)]
+    #[serde(deserialize_with = "deal::lower")]
+    #[validate(email(message = "dirección inválida"))]
     pub email: String,
-    #[validate(length(min = 8))]
+    #[validate(length(min = 8, message = "la clave mide 8 como mínimo"))]
     pub password: String,
-    #[validate(length(min = 1, max = 100))]
+    #[serde(deserialize_with = "deal::trim")]
+    #[validate(length(min = 1, max = 100, message = "el nombre mide 1 a 100 caracteres"))]
     pub first_name: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deal::clean_list")]
     pub middle_names: Vec<String>,
-    #[validate(length(min = 1))]
+    #[serde(deserialize_with = "deal::clean_list")]
+    #[validate(length(min = 1, message = "se requiere al menos un apellido"))]
     pub last_names: Vec<String>,
-    #[validate(length(min = 2, max = 2))]
+    #[serde(deserialize_with = "deal::upper")]
+    #[validate(length(equal = 2, message = "nacionalidad de 2 letras"))]
     pub nationality_iso2: String,
 }
 
@@ -43,18 +50,7 @@ pub struct Output {
 // --- Service: toda la lógica, con SQL a la vista ---
 
 pub async fn execute(input: Input) -> Result<Output, AppError> {
-    let first = input.first_name.trim();
-    let middle: Vec<&str> = input.middle_names.iter().map(|s| s.trim()).filter(|s| !s.is_empty()).collect();
-    let last: Vec<&str> = input.last_names.iter().map(|s| s.trim()).filter(|s| !s.is_empty()).collect();
-    if first.is_empty() || last.is_empty() {
-        return Err(AppError::Validation("se requiere nombre y al menos un apellido".into()));
-    }
-    if middle.iter().chain(last.iter()).any(|n| n.chars().count() > 100) {
-        return Err(AppError::Validation("cada nombre o apellido admite hasta 100 caracteres".into()));
-    }
-    let iso2 = input.nationality_iso2.trim().to_uppercase();
-    let email = input.email.trim().to_lowercase();
-
+    // Input llega normalizado y validado (deal + validator): directo al negocio.
     let pass_hash = hash_password(input.password.clone()).await?;
     let (token, token_hash) = generate_token();
 
@@ -64,28 +60,28 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
     let out: Result<Output, AppError> = async {
         let role_row = c.query_opt("SELECT id FROM roles WHERE name = $1", &[&"user"]).await?;
         let role_id: Uuid = role_row.ok_or_else(|| AppError::internal("seed incompleto: falta el rol 'user'"))?.get(0);
-        let nat_row = c.query_opt("SELECT id FROM nationalities WHERE iso2 = $1", &[&iso2]).await?;
+        let nat_row = c.query_opt("SELECT id FROM nationalities WHERE iso2 = $1", &[&input.nationality_iso2]).await?;
         let nationality_id: Uuid = nat_row.ok_or_else(|| AppError::Validation("nacionalidad inválida".into()))?.get(0);
         let dev_row = c.query_opt("SELECT id FROM device_types WHERE name = $1", &[&"web"]).await?;
         let device_type_id: Uuid = dev_row.ok_or_else(|| AppError::internal("seed incompleto: falta el device_type 'web'"))?.get(0);
 
-        let user_id: Uuid = c.query_one(
-            "INSERT INTO users (username, pass_hash, email, role_id, nationality_id) VALUES ($1, $2, $3, $4, $5) RETURNING id",
-            &[&input.username, &pass_hash, &email, &role_id, &nationality_id],
-        )
-        .await?
-        .get(0);
+    let user_id: Uuid = c.query_one(
+        "INSERT INTO users (username, pass_hash, email, role_id, nationality_id) VALUES ($1, $2, $3, $4, $5) RETURNING id",
+        &[&input.username, &pass_hash, &input.email, &role_id, &nationality_id],
+    )
+    .await?
+    .get(0);
 
-        let mut kinds: Vec<&str> = vec!["first"];
-        let mut names: Vec<&str> = vec![first];
-        let mut positions: Vec<i16> = vec![1];
-        for (kind, list) in [("additional", middle.as_slice()), ("last", last.as_slice())] {
-            for (i, n) in list.iter().enumerate() {
-                kinds.push(kind);
-                names.push(n);
-                positions.push(i as i16 + 1);
-            }
+    let mut kinds: Vec<&str> = vec!["first"];
+    let mut names: Vec<&str> = vec![&input.first_name];
+    let mut positions: Vec<i16> = vec![1];
+    for (kind, list) in [("additional", input.middle_names.as_slice()), ("last", input.last_names.as_slice())] {
+        for (i, n) in list.iter().enumerate() {
+            kinds.push(kind);
+            names.push(n);
+            positions.push(i as i16 + 1);
         }
+    }
         c.execute(
             "INSERT INTO user_names (user_id, kind, name, position) SELECT $1::uuid, t.k, t.n, t.p FROM UNNEST($2::text[], $3::text[], $4::int2[]) AS t(k, n, p)",
             &[&user_id, &kinds, &names, &positions],
