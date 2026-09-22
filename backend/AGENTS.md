@@ -11,7 +11,7 @@ config/mod.rs         Config (database_url, bind_addr, pool, cors_origins)
 config/pgsql.rs       POOL OnceLock + init() con SELECT 1 + pool() (consume utils::config)
 config/http.rs        serve(): banner [TOKIO-PG], tabla de rutas reales, run() (consume utils/*)
 utils/{db,error,crypto,sql}   query/query_one/query_opt/execute, AppError+Froms, Argon2/tokens, SQL consts
-utils/{response,routes,server,logfmt,handler,config}
+utils/{res,req,routes,server,logfmt,handler,config}
 ```
 
 - Cada módulo expone `pub fn routes() -> Vec<Entry>`; `utils::routes::all_routes()` concatena todos. La tabla del banner y el montaje salen del mismo registro: prohibido `cfg.route(...)` fuera de `utils/routes.rs`.
@@ -36,7 +36,9 @@ El argumento de la función es sitio de coerción: el compilador unifica solo. S
 
 ## Contrato de respuestas
 
-- Éxito: objeto Rust directo (`response::status(200).json(out)`). Sin `json!`.
+- Éxito: objeto Rust directo (`res::status(200).json(out)`). Sin `json!`.
+- Cada endpoint es 1 línea funcional en `mod.rs` del módulo: `post("/register", Access::Public, "...", |b: req::Body<Input>| handler::created(b, execute))`. Nada de `handlers/` por endpoint: valida, ejecuta, responde.
+- Request estilo Express: `req::Body<T>`, `req::Params<T>`, `req::Query<T>` (alias de actix).
 - Error: `{ "error": { "code", "message" } }`, siempre vía `AppError` (`error.rs`), que mapea `tokio_postgres::Error` una sola vez (unique → 409, check/FK → 400, resto → 500 con la causa completa en el log y mensaje genérico al cliente). Todo error viaja por `?` hasta ese `From` único: prohibido `.map_err(|e| AppError::Internal(e.to_string()))` sobre errores de Postgres. No armes respuestas de error a mano.
 - No reveles la existencia de recursos ajenos: 404 sin oráculo, como en `handlers/resolve_posta.rs`.
 

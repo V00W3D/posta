@@ -1,17 +1,18 @@
 // TYPE: Functional
-// ROLE: Handler vago sin macros — handler(Contrato, service) con tipos inferidos.
-// RESPONSIBILITY: Validar con validator, mapear errores vía error_map único, responder.
-// MAIN OPERATION: handle().
+// ROLE: Handler en 1 línea funcional — valida, ejecuta el service, responde.
+// RESPONSIBILITY: Nada de ceremonia por endpoint: el handler de cada caso es
+//                  una closure que delega acá. Sin macros.
+// MAIN OPERATION: created() (201), ok() (200).
 
 use actix_web::{HttpResponse, web};
 use serde::{Deserialize, Serialize};
 use validator::Validate;
 
 use crate::utils::error::AppError;
-use crate::utils::response;
+use crate::utils::res;
 
-// Sin macro: handler genérico que infiere Input/Output del contrato
-pub async fn handle<C, F, Fut, I, O>(body: web::Json<I>, service: F) -> Result<HttpResponse, AppError>
+// POST que crea: valida con validator (400 solo vía From), ejecuta, 201 con el Output.
+pub async fn created<F, Fut, I, O>(body: web::Json<I>, service: F) -> Result<HttpResponse, AppError>
 where
     I: Validate + for<'de> Deserialize<'de>,
     O: Serialize,
@@ -19,18 +20,19 @@ where
     Fut: std::future::Future<Output = Result<O, AppError>>,
 {
     let input = body.into_inner();
-    input.validate().map_err(|e| AppError::Validation(e.to_string()))?;
-    let out = service(input).await?;
-    Ok(response::status(201).json(out))
+    input.validate()?;
+    Ok(res::status(201).json(service(input).await?))
 }
 
-// Para GET sin body (sin macros)
-pub async fn handle_unit<F, Fut, O>(service: F) -> Result<HttpResponse, AppError>
+// Caso con respuesta 200 (GET con service o POST sin creación).
+pub async fn ok<F, Fut, I, O>(body: web::Json<I>, service: F) -> Result<HttpResponse, AppError>
 where
-    F: FnOnce() -> Fut,
-    Fut: std::future::Future<Output = Result<O, AppError>>,
+    I: Validate + for<'de> Deserialize<'de>,
     O: Serialize,
+    F: FnOnce(I) -> Fut,
+    Fut: std::future::Future<Output = Result<O, AppError>>,
 {
-    let out = service().await?;
-    Ok(response::status(200).json(out))
+    let input = body.into_inner();
+    input.validate()?;
+    Ok(res::status(200).json(service(input).await?))
 }

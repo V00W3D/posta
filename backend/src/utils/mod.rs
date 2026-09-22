@@ -9,9 +9,10 @@ pub mod db;
 pub mod error;
 pub mod handler;
 pub mod logfmt;
-pub mod response;
+pub mod req;
+pub mod res;
 pub mod routes;
 pub mod server;
 pub mod sql;
 
-pub use response::{send, status};
+pub use res::{send, status};

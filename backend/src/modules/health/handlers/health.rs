@@ -8,7 +8,7 @@ use std::time::Instant;
 
 use crate::modules::health::contracts::health::{DbHealth, Health};
 use crate::utils::db;
-use crate::utils::response;
+use crate::utils::res;
 
 static START: OnceLock<Instant> = OnceLock::new();
 
@@ -36,9 +36,9 @@ pub async fn handle() -> impl actix_web::Responder {
         db: db_status,
     };
     let mut res = if ok {
-        response::status(200).json(body)
+        res::status(200).json(body)
     } else {
-        response::status(503).json(body)
+        res::status(503).json(body)
     };
     res.headers_mut().insert(
         actix_web::http::header::CACHE_CONTROL,
