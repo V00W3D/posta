@@ -1,26 +1,35 @@
 # AGENTS.md — backend
 
-API REST de Posta: Rust (edición 2024), Axum 0.8, SQLx 0.9, PostgreSQL. Reglas generales en el `AGENTS.md` de la raíz; acá solo lo propio del backend.
+API REST de Posta: Rust (edición 2024), actix-web 4, tokio-postgres + deadpool-postgres, PostgreSQL. Reglas generales en el `AGENTS.md` de la raíz; acá solo lo propio del backend.
 
-## Arquitectura: un caso de uso = un contrato + un handler
+## Arquitectura: `modules/<dominio>/{contracts,handlers,services}`
 
 ```
-contracts/<caso>.rs   qué es el endpoint: METHOD, PATH, ACCESS (+ tipos de entrada/salida con validator)
-handlers/<caso>.rs    el negocio, sin HTTP; errores con AppError
-repositories/         consultas reutilizables por dominio (postas, zones, session)
-http/                 maquinaria: Endpoint/Contract/AuthContract, montaje de rutas, traza, extractores AuthUser/AdminUser
-server.rs             app() arma el Router y monta cada caso; serve() escucha
+modules/auth/{contracts,handlers,services}   register, login, logout
+modules/postas/{contracts,handlers,services} postas, categorias, zonas (cuando se migren)
+utils/{response,db,config,server,routes,logfmt,handler,error_map}
+server.rs             serve() con banner [TOKIO-PG]/[ACTIX] y tabla de rutas reales
 ```
 
-- Tres formas de montar un caso en `server.rs::app()`: `mount_contract::<X>()` (público con body JSON, trait `Contract`), `mount_auth_contract::<X>()` (con sesión y body, trait `AuthContract`) y `mount_plain(METHOD, PATH, Show, handler)` (sin body: Path o Query).
+- Cada módulo expone `pub fn routes() -> Vec<Entry>`; `server.rs` concatena todos vía `utils::routes`.
 - El `ACCESS` del contrato **tiene que coincidir** con el extractor del handler: `Session` con `AuthUser`, `Admin` con `AdminUser`, `Public` sin ninguno. Hoy no hay ningún endpoint `Admin`.
-- Rutas con parámetros: sintaxis de Axum 0.8, `/postas/{id}` (no `:id`).
-- Para agregar o cambiar un endpoint seguí la skill `nuevo-caso-de-uso-backend`.
+- Rutas con parámetros: sintaxis de actix-web 4, `/postas/{id}`.
+- Sin macros. Código en inglés, comentarios en español rioplatense.
+
+## Regla única de params (una sola manera)
+
+Los params siempre se pasan **directo, sin `let` intermedio y sin un solo `as`**:
+
+```rust
+db::query_one("SELECT ... WHERE x = $1", &[&a, &b]).await?
+```
+
+El argumento de la función es sitio de coerción: el compilador unifica solo. Si necesitás reusar el array, una sola anotación en el `let`, jamás casts por elemento. Prohibido `as &(dyn` en `src/` — se verifica con `grep -rn "as &(dyn" src`.
 
 ## Contrato de respuestas
 
-- Éxito: `{ "data": ... }` (`http::ok`, `Out<T>`).
-- Error: `{ "error": { "code", "message" } }`, siempre vía `AppError` (`error.rs`), que mapea `sqlx::Error` una sola vez (unique → 409, check o FK → 400, pool agotado → 503, resto → 500 con la causa completa en el log y mensaje genérico al cliente). No armes respuestas de error a mano.
+- Éxito: objeto Rust directo (`response::status(200).json(out)`). Sin `json!`.
+- Error: `{ "error": { "code", "message" } }`, siempre vía `AppError` (`error.rs`), que mapea `tokio_postgres::Error` una sola vez (unique → 409, check/FK → 400, resto → 500 con la causa completa en el log y mensaje genérico al cliente). Todo error viaja por `?` hasta ese `From` único: prohibido `.map_err(|e| AppError::Internal(e.to_string()))` sobre errores de Postgres. No armes respuestas de error a mano.
 - No reveles la existencia de recursos ajenos: 404 sin oráculo, como en `handlers/resolve_posta.rs`.
 
 ## Base de datos

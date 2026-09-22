@@ -10,7 +10,6 @@ pub mod error;
 pub mod handlers;
 pub mod http;
 pub mod modules;
-pub mod repositories;
 pub mod server;
 pub mod utils;
 

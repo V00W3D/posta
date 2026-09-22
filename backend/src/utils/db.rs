@@ -54,7 +54,7 @@ where
 // --- Lookup atómico con mensaje humano ---
 pub async fn lookup_id(table: &str, col: &str, val: &str) -> Result<Uuid, AppError> {
     let sql = format!("SELECT id FROM {} WHERE {} = $1", table, col);
-    let row = crate::db::query_one(&sql, &[&val as &(dyn tokio_postgres::types::ToSql + Sync)]).await.map_err(|_| AppError::Validation(format!("{} inválido", col)))?;
+    let row = crate::db::query_one(&sql, &[&val]).await.map_err(|_| AppError::Validation(format!("{} inválido", col)))?;
     Ok(row.get(0))
 }
 
@@ -84,7 +84,7 @@ pub async fn insert_user_names(
     last: &[&str],
 ) -> Result<(), AppError> {
     let (kinds, names, positions) = split_names(first, middle, last);
-    tx.execute(sql::INSERT_USER_NAMES, &[&user_id as &(dyn tokio_postgres::types::ToSql + Sync), &kinds as &(dyn tokio_postgres::types::ToSql + Sync), &names as &(dyn tokio_postgres::types::ToSql + Sync), &positions as &(dyn tokio_postgres::types::ToSql + Sync)])
+    tx.execute(sql::INSERT_USER_NAMES, &[&user_id, &kinds, &names, &positions])
         .await
         .map_err(AppError::from)?;
     Ok(())
