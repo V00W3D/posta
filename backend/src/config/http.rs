@@ -9,8 +9,8 @@ use actix_web::web;
 
 use super::pgsql::DbInitError;
 use crate::modules::health::handlers::health::mark_start;
-use crate::utils::{config, logfmt, routes, server};
 use crate::utils::error::AppError;
+use crate::utils::{config, logfmt, routes, server};
 
 pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     mark_start();
@@ -40,7 +40,8 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     // 3. Servidor al final, con URL clickeable solo cuando ya escucha
     let bind = cfg.bind_addr.clone();
     let origins = cfg.cors_origins.clone();
-    let json_cfg = web::JsonConfig::default().error_handler(|err, _| AppError::Validation(err.to_string()).into());
+    let json_cfg = web::JsonConfig::default()
+        .error_handler(|err, _| AppError::Validation(err.to_string()).into());
 
     let res = server::run(&bind, origins, move |cfg| {
         cfg.app_data(json_cfg.clone());
@@ -55,12 +56,21 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
         }
         Err(e) => {
             let report = logfmt::ErrorReport::from_err(&e);
-            println!("{}", logfmt::tag_err("ACTIX", &format!("no se pudo escuchar en {}: {}", bind, report.resumen)));
+            println!(
+                "{}",
+                logfmt::tag_err(
+                    "ACTIX",
+                    &format!("no se pudo escuchar en {}: {}", bind, report.resumen)
+                )
+            );
             for (k, v) in report.campos {
                 println!("{}", logfmt::detalle("[ACTIX] ".len() + 2, &k, &v));
             }
             for (i, c) in report.causas.iter().enumerate() {
-                println!("{}", logfmt::detalle("[ACTIX] ".len() + 2, "causa", &format!("{}  {}", i + 1, c)));
+                println!(
+                    "{}",
+                    logfmt::detalle("[ACTIX] ".len() + 2, "causa", &format!("{}  {}", i + 1, c))
+                );
             }
             if let Some(p) = report.pista {
                 println!("{}", logfmt::detalle("[ACTIX] ".len() + 2, "pista", &p));
@@ -71,20 +81,46 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn report_db_error(e: &DbInitError, pg_cfg: &tokio_postgres::Config) {
-    let secrets = [pg_cfg.get_password().map(|p| String::from_utf8_lossy(p).to_string()).unwrap_or_default()];
+    let secrets = [pg_cfg
+        .get_password()
+        .map(|p| String::from_utf8_lossy(p).to_string())
+        .unwrap_or_default()];
     let report = logfmt::ErrorReport::from_err(e as &dyn StdError);
-    let first = if report.causas.is_empty() { report.resumen.clone() } else { report.causas[0].clone() };
-    println!("{}", logfmt::tag_err("TOKIO-PG", &logfmt::redact(&first, &secrets)));
+    let first = if report.causas.is_empty() {
+        report.resumen.clone()
+    } else {
+        report.causas[0].clone()
+    };
+    println!(
+        "{}",
+        logfmt::tag_err("TOKIO-PG", &logfmt::redact(&first, &secrets))
+    );
     for (k, v) in &report.campos {
-        println!("{}", logfmt::detalle("[TOKIO-PG] ".len() + 2, k, &logfmt::redact(v, &secrets)));
+        println!(
+            "{}",
+            logfmt::detalle("[TOKIO-PG] ".len() + 2, k, &logfmt::redact(v, &secrets))
+        );
     }
     for (i, c) in report.causas.iter().enumerate() {
-        println!("{}", logfmt::detalle("[TOKIO-PG] ".len() + 2, "causa", &format!("{}  {}", i + 1, logfmt::redact(c, &secrets))));
+        println!(
+            "{}",
+            logfmt::detalle(
+                "[TOKIO-PG] ".len() + 2,
+                "causa",
+                &format!("{}  {}", i + 1, logfmt::redact(c, &secrets))
+            )
+        );
     }
     if let Some(p) = report.pista {
         println!("{}", logfmt::detalle("[TOKIO-PG] ".len() + 2, "pista", &p));
     }
-    if std::env::var("RUST_LOG").map(|v| v.contains("debug")).unwrap_or(false) {
-        println!("{}", logfmt::detalle("[TOKIO-PG] ".len() + 2, "debug", &format!("{:#?}", e)));
+    if std::env::var("RUST_LOG")
+        .map(|v| v.contains("debug"))
+        .unwrap_or(false)
+    {
+        println!(
+            "{}",
+            logfmt::detalle("[TOKIO-PG] ".len() + 2, "debug", &format!("{:#?}", e))
+        );
     }
 }

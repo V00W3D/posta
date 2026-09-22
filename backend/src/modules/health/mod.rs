@@ -14,7 +14,17 @@ use crate::utils::routes::{Entry, get, head};
 
 pub fn routes() -> Vec<Entry> {
     vec![
-        get("/", Access::Public, "Estado de salud del backend", handlers::health::handle),
-        head("/", Access::Public, "Estado de salud del backend", handlers::health::handle),
+        get(
+            "/",
+            Access::Public,
+            "Estado de salud del backend",
+            handlers::health::handle,
+        ),
+        head(
+            "/",
+            Access::Public,
+            "Estado de salud del backend",
+            handlers::health::handle,
+        ),
     ]
 }

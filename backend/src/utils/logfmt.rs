@@ -11,7 +11,11 @@ use tokio_postgres::error::DbError;
 use unicode_width::UnicodeWidthStr;
 
 #[derive(Clone, Copy)]
-pub enum Access { Public, Session, Admin }
+pub enum Access {
+    Public,
+    Session,
+    Admin,
+}
 
 #[derive(Clone)]
 pub struct RouteSpec {
@@ -23,31 +27,51 @@ pub struct RouteSpec {
 
 // Detección de color: terminal + NO_COLOR + TERM=dumb
 fn use_color() -> bool {
-    if std::env::var("NO_COLOR").is_ok() { return false; }
-    if std::env::var("TERM").map(|v| v == "dumb").unwrap_or(false) { return false; }
+    if std::env::var("NO_COLOR").is_ok() {
+        return false;
+    }
+    if std::env::var("TERM").map(|v| v == "dumb").unwrap_or(false) {
+        return false;
+    }
     std::io::stdout().is_terminal()
 }
 
 // Paleta: etiqueta éxito verde negrita, error rojo negrita, valor comillas tenue, etc.
 pub fn tag_ok(name: &str, value: &str) -> String {
-    if !use_color() { return format!("[{}] '{}'", name, value); }
-    format!("{} {}", format!("[{}]", name).green().bold(), format!("'{}'", value).dimmed())
+    if !use_color() {
+        return format!("[{}] '{}'", name, value);
+    }
+    format!(
+        "{} {}",
+        format!("[{}]", name).green().bold(),
+        format!("'{}'", value).dimmed()
+    )
 }
 
 pub fn tag_err(name: &str, value: &str) -> String {
-    if !use_color() { return format!("[{}] '{}'", name, value); }
-    format!("{} {}", format!("[{}]", name).red().bold(), format!("'{}'", value).red())
+    if !use_color() {
+        return format!("[{}] '{}'", name, value);
+    }
+    format!(
+        "{} {}",
+        format!("[{}]", name).red().bold(),
+        format!("'{}'", value).red()
+    )
 }
 
 pub fn detalle(indent: usize, clave: &str, valor: &str) -> String {
     let pad = " ".repeat(indent);
-    if !use_color() { return format!("{}{:12} {}", pad, clave, valor); }
+    if !use_color() {
+        return format!("{}{:12} {}", pad, clave, valor);
+    }
     format!("{}{:12} {}", pad, clave.dimmed(), valor)
 }
 
 // Tabla con anchos calculados sobre texto plano, coloreado después
 pub fn table(specs: &[RouteSpec]) -> String {
-    if specs.is_empty() { return String::new(); }
+    if specs.is_empty() {
+        return String::new();
+    }
     // Calcular anchos sobre texto plano
     let mut w_method = "MÉTODO".width();
     let mut w_path = "RUTA".width();
@@ -56,7 +80,11 @@ pub fn table(specs: &[RouteSpec]) -> String {
     for s in specs {
         w_method = w_method.max(s.method.width());
         w_path = w_path.max(s.path.width());
-        let acc = match s.access { Access::Public => "público", Access::Session => "sesión", Access::Admin => "admin" };
+        let acc = match s.access {
+            Access::Public => "público",
+            Access::Session => "sesión",
+            Access::Admin => "admin",
+        };
         w_access = w_access.max(acc.width());
         w_desc = w_desc.max(s.about.width());
     }
@@ -65,9 +93,16 @@ pub fn table(specs: &[RouteSpec]) -> String {
     let mut out = String::new();
     if use_color() {
         out.push_str(&format!("  {}\n", rule.dimmed()));
-        out.push_str(&format!("  {:<width$}   {:<width2$}   {:<width3$}   {}\n",
-            "MÉTODO".bold(), "RUTA".bold(), "ACCESO".bold(), "DESCRIPCIÓN".bold(),
-            width=w_method, width2=w_path, width3=w_access));
+        out.push_str(&format!(
+            "  {:<width$}   {:<width2$}   {:<width3$}   {}\n",
+            "MÉTODO".bold(),
+            "RUTA".bold(),
+            "ACCESO".bold(),
+            "DESCRIPCIÓN".bold(),
+            width = w_method,
+            width2 = w_path,
+            width3 = w_access
+        ));
         out.push_str(&format!("  {}\n", rule.dimmed()));
         for s in specs {
             let method_c = match s.method {
@@ -77,7 +112,11 @@ pub fn table(specs: &[RouteSpec]) -> String {
                 "DELETE" => format!("{}", s.method.red().bold()),
                 _ => format!("{}", s.method.white().bold()),
             };
-            let acc_str = match s.access { Access::Public => "público", Access::Session => "sesión", Access::Admin => "admin" };
+            let acc_str = match s.access {
+                Access::Public => "público",
+                Access::Session => "sesión",
+                Access::Admin => "admin",
+            };
             let acc_c = match s.access {
                 Access::Public => format!("{}", acc_str.dimmed()),
                 Access::Session => format!("{}", acc_str),
@@ -87,19 +126,45 @@ pub fn table(specs: &[RouteSpec]) -> String {
             let m_pad = " ".repeat(w_method - s.method.width());
             let p_pad = " ".repeat(w_path - s.path.width());
             let a_pad = " ".repeat(w_access - acc_str.width());
-            out.push_str(&format!("  {}{}   {}{}   {}{}   {}\n",
-                method_c, m_pad, s.path, p_pad, acc_c, a_pad, s.about.dimmed()));
+            out.push_str(&format!(
+                "  {}{}   {}{}   {}{}   {}\n",
+                method_c,
+                m_pad,
+                s.path,
+                p_pad,
+                acc_c,
+                a_pad,
+                s.about.dimmed()
+            ));
         }
         out.push_str(&format!("  {}\n", rule.dimmed()));
     } else {
-        out.push_str(&format!("  {:<width$}   {:<width2$}   {:<width3$}   {}\n",
-            "MÉTODO", "RUTA", "ACCESO", "DESCRIPCIÓN",
-            width=w_method, width2=w_path, width3=w_access));
+        out.push_str(&format!(
+            "  {:<width$}   {:<width2$}   {:<width3$}   {}\n",
+            "MÉTODO",
+            "RUTA",
+            "ACCESO",
+            "DESCRIPCIÓN",
+            width = w_method,
+            width2 = w_path,
+            width3 = w_access
+        ));
         for s in specs {
-            let acc_str = match s.access { Access::Public => "público", Access::Session => "sesión", Access::Admin => "admin" };
-            out.push_str(&format!("  {:<width$}   {:<width2$}   {:<width3$}   {}\n",
-                s.method, s.path, acc_str, s.about,
-                width=w_method, width2=w_path, width3=w_access));
+            let acc_str = match s.access {
+                Access::Public => "público",
+                Access::Session => "sesión",
+                Access::Admin => "admin",
+            };
+            out.push_str(&format!(
+                "  {:<width$}   {:<width2$}   {:<width3$}   {}\n",
+                s.method,
+                s.path,
+                acc_str,
+                s.about,
+                width = w_method,
+                width2 = w_path,
+                width3 = w_access
+            ));
         }
     }
     // Sin ANSI, sin regla ni tabla, ya está en out
@@ -109,14 +174,22 @@ pub fn table(specs: &[RouteSpec]) -> String {
 
 pub fn mask_url(cfg: &tokio_postgres::Config) -> String {
     let user = cfg.get_user().unwrap_or("unknown");
-    let hosts: Vec<String> = cfg.get_hosts().iter().map(|h| match h {
-        tokio_postgres::config::Host::Tcp(s) => s.clone(),
-        #[cfg(unix)]
-        tokio_postgres::config::Host::Unix(p) => p.display().to_string(),
-        #[cfg(not(unix))]
-        _ => "unix".to_string(),
-    }).collect();
-    let host_str = if hosts.is_empty() { "unknown".to_string() } else { hosts.join(",") };
+    let hosts: Vec<String> = cfg
+        .get_hosts()
+        .iter()
+        .map(|h| match h {
+            tokio_postgres::config::Host::Tcp(s) => s.clone(),
+            #[cfg(unix)]
+            tokio_postgres::config::Host::Unix(p) => p.display().to_string(),
+            #[cfg(not(unix))]
+            _ => "unix".to_string(),
+        })
+        .collect();
+    let host_str = if hosts.is_empty() {
+        "unknown".to_string()
+    } else {
+        hosts.join(",")
+    };
     let port = cfg.get_ports().first().copied().unwrap_or(5432);
     let db = cfg.get_dbname().unwrap_or("unknown");
     let has_pass = cfg.get_password().is_some();
@@ -183,23 +256,49 @@ impl ErrorReport {
             campos.push(("sqlstate".to_string(), db.code().code().to_string()));
             campos.push(("severidad".to_string(), db.severity().to_string()));
             campos.push(("mensaje".to_string(), db.message().to_string()));
-            if let Some(d) = db.detail() { campos.push(("detalle".to_string(), d.to_string())); }
-            if let Some(h) = db.hint() { campos.push(("sugerencia".to_string(), h.to_string())); }
-            if let Some(s) = db.schema() { campos.push(("esquema".to_string(), s.to_string())); }
-            if let Some(t) = db.table() { campos.push(("tabla".to_string(), t.to_string())); }
-            if let Some(c) = db.column() { campos.push(("columna".to_string(), c.to_string())); }
-            if let Some(c) = db.constraint() { campos.push(("constraint".to_string(), c.to_string())); }
-            if let Some(p) = db.position() { campos.push(("posición".to_string(), format!("{:?}", p))); }
-            if let Some(w) = db.where_() { campos.push(("donde".to_string(), w.to_string())); }
-            if let Some(f) = db.file() { campos.push(("archivo".to_string(), f.to_string())); }
-            if let Some(l) = db.line() { campos.push(("línea".to_string(), l.to_string())); }
-            if let Some(r) = db.routine() { campos.push(("rutina".to_string(), r.to_string())); }
+            if let Some(d) = db.detail() {
+                campos.push(("detalle".to_string(), d.to_string()));
+            }
+            if let Some(h) = db.hint() {
+                campos.push(("sugerencia".to_string(), h.to_string()));
+            }
+            if let Some(s) = db.schema() {
+                campos.push(("esquema".to_string(), s.to_string()));
+            }
+            if let Some(t) = db.table() {
+                campos.push(("tabla".to_string(), t.to_string()));
+            }
+            if let Some(c) = db.column() {
+                campos.push(("columna".to_string(), c.to_string()));
+            }
+            if let Some(c) = db.constraint() {
+                campos.push(("constraint".to_string(), c.to_string()));
+            }
+            if let Some(p) = db.position() {
+                campos.push(("posición".to_string(), format!("{:?}", p)));
+            }
+            if let Some(w) = db.where_() {
+                campos.push(("donde".to_string(), w.to_string()));
+            }
+            if let Some(f) = db.file() {
+                campos.push(("archivo".to_string(), f.to_string()));
+            }
+            if let Some(l) = db.line() {
+                campos.push(("línea".to_string(), l.to_string()));
+            }
+            if let Some(r) = db.routine() {
+                campos.push(("rutina".to_string(), r.to_string()));
+            }
             // Pista determinista
             let code = db.code().code();
             match code {
-                "28P01" | "28000" => pista = Some("credenciales rechazadas: revisá DATABASE_URL".to_string()),
+                "28P01" | "28000" => {
+                    pista = Some("credenciales rechazadas: revisá DATABASE_URL".to_string())
+                }
                 "3D000" => pista = Some("la base no existe: creala con createdb".to_string()),
-                "57P03" => pista = Some("Postgres arrancando, reintentá en unos segundos".to_string()),
+                "57P03" => {
+                    pista = Some("Postgres arrancando, reintentá en unos segundos".to_string())
+                }
                 _ => {}
             }
         }
@@ -209,7 +308,9 @@ impl ErrorReport {
                     // Intentar extraer host:puerto del resumen
                     pista = Some("no hay nada escuchando en el destino".to_string());
                 }
-                std::io::ErrorKind::TimedOut => pista = Some("timeout esperando al servidor".to_string()),
+                std::io::ErrorKind::TimedOut => {
+                    pista = Some("timeout esperando al servidor".to_string())
+                }
                 _ => {}
             }
         }
@@ -220,6 +321,11 @@ impl ErrorReport {
                 pista = Some("timeout esperando al servidor".to_string());
             }
         }
-        Self { resumen, causas, campos, pista }
+        Self {
+            resumen,
+            causas,
+            campos,
+            pista,
+        }
     }
 }

@@ -31,10 +31,15 @@ pub async fn init(config: &Config) -> Result<(), DbInitError> {
 
     let pg_cfg: tokio_postgres::Config = config.database_url.parse().map_err(DbInitError::Parse)?;
     let mut dead = PgConfig::default();
-    dead.host = pg_cfg.get_hosts().first().map(|h| match h { tokio_postgres::config::Host::Tcp(s) => s.clone(), _ => "localhost".to_string() });
+    dead.host = pg_cfg.get_hosts().first().map(|h| match h {
+        tokio_postgres::config::Host::Tcp(s) => s.clone(),
+        _ => "localhost".to_string(),
+    });
     dead.port = pg_cfg.get_ports().first().copied();
     dead.user = pg_cfg.get_user().map(|s| s.to_string());
-    dead.password = pg_cfg.get_password().map(|p| String::from_utf8_lossy(p).to_string());
+    dead.password = pg_cfg
+        .get_password()
+        .map(|p| String::from_utf8_lossy(p).to_string());
     dead.dbname = pg_cfg.get_dbname().map(|s| s.to_string());
     dead.pool = Some(PoolConfig {
         max_size: config.pool_max as usize,
@@ -45,9 +50,14 @@ pub async fn init(config: &Config) -> Result<(), DbInitError> {
         },
         ..Default::default()
     });
-    let pool = dead.create_pool(Some(Runtime::Tokio1), NoTls).map_err(DbInitError::Pool)?;
+    let pool = dead
+        .create_pool(Some(Runtime::Tokio1), NoTls)
+        .map_err(DbInitError::Pool)?;
     let client = pool.get().await.map_err(DbInitError::Get)?;
-    client.simple_query("SELECT 1").await.map_err(DbInitError::Select)?;
+    client
+        .simple_query("SELECT 1")
+        .await
+        .map_err(DbInitError::Select)?;
     let _ = POOL.set(pool);
     Ok(())
 }

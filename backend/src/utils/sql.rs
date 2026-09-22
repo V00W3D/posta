@@ -17,12 +17,27 @@ mod tests {
 
     #[tokio::test]
     async fn register_sql_types() {
-        let url = std::env::var("TEST_DATABASE_URL").unwrap_or_else(|_| std::env::var("DATABASE_URL").expect("TEST_DATABASE_URL o DATABASE_URL"));
+        let url = std::env::var("TEST_DATABASE_URL").unwrap_or_else(|_| {
+            std::env::var("DATABASE_URL").expect("TEST_DATABASE_URL o DATABASE_URL")
+        });
         let (client, conn) = tokio_postgres::connect(&url, NoTls).await.unwrap();
-        tokio::spawn(async move { let _ = conn.await; });
+        tokio::spawn(async move {
+            let _ = conn.await;
+        });
         let cases = [
-            (INSERT_USER, vec![Type::TEXT, Type::TEXT, Type::TEXT, Type::UUID, Type::UUID]),
-            (INSERT_USER_NAMES, vec![Type::UUID, Type::TEXT_ARRAY, Type::TEXT_ARRAY, Type::INT2_ARRAY]),
+            (
+                INSERT_USER,
+                vec![Type::TEXT, Type::TEXT, Type::TEXT, Type::UUID, Type::UUID],
+            ),
+            (
+                INSERT_USER_NAMES,
+                vec![
+                    Type::UUID,
+                    Type::TEXT_ARRAY,
+                    Type::TEXT_ARRAY,
+                    Type::INT2_ARRAY,
+                ],
+            ),
         ];
         for (sql, expected) in cases {
             let stmt = client.prepare(sql).await.unwrap();

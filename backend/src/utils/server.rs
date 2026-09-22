@@ -18,7 +18,10 @@ where
         }
         // Si no hay orígenes, permitir cualquiera en dev (fallback)
         let cors = if origins.is_empty() {
-            Cors::default().allow_any_origin().allow_any_method().allow_any_header()
+            Cors::default()
+                .allow_any_origin()
+                .allow_any_method()
+                .allow_any_header()
         } else {
             cors
         };

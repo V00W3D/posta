@@ -10,7 +10,9 @@ pub mod utils;
 async fn main() {
     dotenvy::dotenv().ok();
     // Filtro por defecto: info,actix_server=warn,actix_http=warn,tokio_postgres=warn (P5)
-    let filter = std::env::var("RUST_LOG").unwrap_or_else(|_| "info,actix_server=warn,actix_http=warn,tokio_postgres=warn".to_string());
+    let filter = std::env::var("RUST_LOG").unwrap_or_else(|_| {
+        "info,actix_server=warn,actix_http=warn,tokio_postgres=warn".to_string()
+    });
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::new(filter))
         .with_target(false)

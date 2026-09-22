@@ -9,7 +9,13 @@ use crate::utils::logfmt::{Access, RouteSpec};
 
 pub type Entry = (RouteSpec, Route);
 
-fn entry<F, A>(method: &'static str, path: &'static str, access: Access, about: &'static str, handler: F) -> Entry
+fn entry<F, A>(
+    method: &'static str,
+    path: &'static str,
+    access: Access,
+    about: &'static str,
+    handler: F,
+) -> Entry
 where
     F: Handler<A>,
     A: FromRequest + 'static,
@@ -22,7 +28,15 @@ where
         "DELETE" => web::delete().to(handler),
         _ => web::route().to(handler),
     };
-    (RouteSpec { method, path, access, about }, route)
+    (
+        RouteSpec {
+            method,
+            path,
+            access,
+            about,
+        },
+        route,
+    )
 }
 
 pub fn get<F, A>(path: &'static str, access: Access, about: &'static str, h: F) -> Entry
@@ -63,7 +77,15 @@ where
     A: FromRequest + 'static,
     F::Output: Responder + 'static,
 {
-    (RouteSpec { method: "HEAD", path, access, about }, web::head().to(h))
+    (
+        RouteSpec {
+            method: "HEAD",
+            path,
+            access,
+            about,
+        },
+        web::head().to(h),
+    )
 }
 
 pub fn mount(cfg: &mut web::ServiceConfig, entries: Vec<Entry>) {

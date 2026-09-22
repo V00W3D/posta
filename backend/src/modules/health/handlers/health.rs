@@ -18,13 +18,34 @@ pub fn mark_start() {
 
 pub async fn handle() -> impl actix_web::Responder {
     let start = Instant::now();
-    let db_status = match tokio::time::timeout(std::time::Duration::from_secs(2), db::query("SELECT 1", &[])).await {
-        Ok(Ok(_)) => DbHealth { status: "ok", latency_ms: Some(start.elapsed().as_millis() as u64), error: None },
+    let db_status = match tokio::time::timeout(
+        std::time::Duration::from_secs(2),
+        db::query("SELECT 1", &[]),
+    )
+    .await
+    {
+        Ok(Ok(_)) => DbHealth {
+            status: "ok",
+            latency_ms: Some(start.elapsed().as_millis() as u64),
+            error: None,
+        },
         Ok(Err(e)) => {
-            let cat = if e.to_string().contains("timeout") { "timeout" } else { "error" };
-            DbHealth { status: "error", latency_ms: None, error: Some(cat.to_string()) }
+            let cat = if e.to_string().contains("timeout") {
+                "timeout"
+            } else {
+                "error"
+            };
+            DbHealth {
+                status: "error",
+                latency_ms: None,
+                error: Some(cat.to_string()),
+            }
         }
-        Err(_) => DbHealth { status: "error", latency_ms: None, error: Some("timeout".to_string()) },
+        Err(_) => DbHealth {
+            status: "error",
+            latency_ms: None,
+            error: Some("timeout".to_string()),
+        },
     };
     let ok = db_status.status == "ok";
     let uptime = START.get().map(|s| s.elapsed().as_secs()).unwrap_or(0);

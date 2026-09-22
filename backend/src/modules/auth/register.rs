@@ -10,11 +10,15 @@ use validator::Validate;
 
 use crate::utils::deal;
 
-use crate::utils::{crypto::{fingerprint, generate_token, hash_password}, db, error::AppError};
 use crate::utils::handler;
 use crate::utils::logfmt::Access;
 use crate::utils::req;
 use crate::utils::routes::{Entry, post};
+use crate::utils::{
+    crypto::{fingerprint, generate_token, hash_password},
+    db,
+    error::AppError,
+};
 
 // --- Contrato: lo que entra y lo que sale ---
 
@@ -58,54 +62,80 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
     let c = db::conn().await?;
     c.execute("BEGIN", &[]).await?;
     let out: Result<Output, AppError> = async {
-        let role_row = c.query_opt("SELECT id FROM roles WHERE name = $1", &[&"user"]).await?;
-        let role_id: Uuid = role_row.ok_or_else(|| AppError::internal("seed incompleto: falta el rol 'user'"))?.get(0);
-        let nat_row = c.query_opt("SELECT id FROM nationalities WHERE iso2 = $1", &[&input.nationality_iso2]).await?;
-        let nationality_id: Uuid = nat_row.ok_or_else(|| AppError::Validation("nacionalidad inválida".into()))?.get(0);
-        let dev_row = c.query_opt("SELECT id FROM device_types WHERE name = $1", &[&"web"]).await?;
-        let device_type_id: Uuid = dev_row.ok_or_else(|| AppError::internal("seed incompleto: falta el device_type 'web'"))?.get(0);
+        let role_row = c
+            .query_opt("SELECT id FROM roles WHERE name = $1", &[&"user"])
+            .await?;
+        let role_id: Uuid = role_row
+            .ok_or_else(|| AppError::internal("seed incompleto: falta el rol 'user'"))?
+            .get(0);
+        let nat_row = c
+            .query_opt(
+                "SELECT id FROM nationalities WHERE iso2 = $1",
+                &[&input.nationality_iso2],
+            )
+            .await?;
+        let nationality_id: Uuid = nat_row
+            .ok_or_else(|| AppError::Validation("nacionalidad inválida".into()))?
+            .get(0);
+        let dev_row = c
+            .query_opt("SELECT id FROM device_types WHERE name = $1", &[&"web"])
+            .await?;
+        let device_type_id: Uuid = dev_row
+            .ok_or_else(|| AppError::internal("seed incompleto: falta el device_type 'web'"))?
+            .get(0);
 
-    let user_id: Uuid = c.query_one(
-        r#"INSERT INTO users (username, pass_hash, email, role_id, nationality_id)
+        let user_id: Uuid = c
+            .query_one(
+                r#"INSERT INTO users (username, pass_hash, email, role_id, nationality_id)
            VALUES ($1, $2, $3, $4, $5) RETURNING id"#,
-        &[&input.username, &pass_hash, &input.email, &role_id, &nationality_id],
-    )
-    .await?
-    .get(0);
+                &[
+                    &input.username,
+                    &pass_hash,
+                    &input.email,
+                    &role_id,
+                    &nationality_id,
+                ],
+            )
+            .await?
+            .get(0);
 
-    let mut kinds: Vec<&str> = vec!["first"];
-    let mut names: Vec<&str> = vec![&input.first_name];
-    let mut positions: Vec<i16> = vec![1];
-    for (kind, list) in [("additional", input.middle_names.as_slice()), ("last", input.last_names.as_slice())] {
-        for (i, n) in list.iter().enumerate() {
-            kinds.push(kind);
-            names.push(n);
-            positions.push(i as i16 + 1);
+        let mut kinds: Vec<&str> = vec!["first"];
+        let mut names: Vec<&str> = vec![&input.first_name];
+        let mut positions: Vec<i16> = vec![1];
+        for (kind, list) in [
+            ("additional", input.middle_names.as_slice()),
+            ("last", input.last_names.as_slice()),
+        ] {
+            for (i, n) in list.iter().enumerate() {
+                kinds.push(kind);
+                names.push(n);
+                positions.push(i as i16 + 1);
+            }
         }
-    }
-    c.execute(
-        r#"INSERT INTO user_names (user_id, kind, name, position)
+        c.execute(
+            r#"INSERT INTO user_names (user_id, kind, name, position)
            SELECT $1::uuid, t.k, t.n, t.p
            FROM UNNEST($2::text[], $3::text[], $4::int2[]) AS t(k, n, p)"#,
-        &[&user_id, &kinds, &names, &positions],
-    )
-    .await?;
+            &[&user_id, &kinds, &names, &positions],
+        )
+        .await?;
 
         let fp = fingerprint(&format!("register-{user_id}"));
-    let device_id: Uuid = c.query_one(
-        r#"INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent)
+        let device_id: Uuid = c
+            .query_one(
+                r#"INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent)
            VALUES ($1, $2, 'posta-register') RETURNING id"#,
-        &[&device_type_id, &fp],
-    )
-    .await?
-    .get(0);
+                &[&device_type_id, &fp],
+            )
+            .await?
+            .get(0);
 
-    c.execute(
-        r#"INSERT INTO sessions (user_id, device_id, token_hash, expires_at)
+        c.execute(
+            r#"INSERT INTO sessions (user_id, device_id, token_hash, expires_at)
            VALUES ($1, $2, $3, now() + interval '30 days')"#,
-        &[&user_id, &device_id, &token_hash],
-    )
-    .await?;
+            &[&user_id, &device_id, &token_hash],
+        )
+        .await?;
 
         c.execute("COMMIT", &[]).await?;
         tracing::info!(%user_id, "usuario registrado");
@@ -121,5 +151,10 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
 // --- Ruta: 1 línea funcional (valida, ejecuta, 201) ---
 
 pub fn route() -> Entry {
-    post("/register", Access::Public, "Registro de usuario", |b: req::Body<Input>| handler::created(b, execute))
+    post(
+        "/register",
+        Access::Public,
+        "Registro de usuario",
+        |b: req::Body<Input>| handler::created(b, execute),
+    )
 }

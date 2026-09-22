@@ -25,8 +25,8 @@ pub async fn verify_password(plain: &str, hash: &str) -> Result<(), AppError> {
     let owned_plain = plain.to_owned();
     let owned_hash = hash.to_owned();
     tokio::task::spawn_blocking(move || {
-        use argon2::password_hash::phc::PasswordHash;
         use argon2::PasswordVerifier;
+        use argon2::password_hash::phc::PasswordHash;
         let parsed = PasswordHash::new(&owned_hash).map_err(|_| AppError::Unauthorized)?;
         argon2::Argon2::default()
             .verify_password(owned_plain.as_bytes(), &parsed)
