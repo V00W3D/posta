@@ -11,4 +11,4 @@ dist/
 !.env.example
 
 # Artefacto de auditoría generado por dump.sh
-dump.md
+dump.md.obsidian/
