@@ -8,7 +8,6 @@ actix-cors = "0.7"
 actix-web = "4.15.0"
 argon2 = "0.6.0"
 chrono = { version = "0.4.45", features = ["serde", "clock"] }
-deadpool-postgres = "0.14.2"
 dotenvy = "0.15.7"
 hex = "0.4.3"
 owo-colors = "4.4.0"

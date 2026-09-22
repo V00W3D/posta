@@ -19,7 +19,7 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     let pg_cfg: tokio_postgres::Config = cfg.database_url.parse()?;
 
     // 1. DB primero, con reporte veraz
-    match super::pgsql::init(cfg).await {
+    match super::pgsql::init().await {
         Ok(()) => {
             println!("{}", logfmt::tag_ok("TOKIO-PG", &logfmt::mask_url(&pg_cfg)));
         }

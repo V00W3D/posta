@@ -1,6 +1,6 @@
 // TYPE: Contract
 // ROLE: Error unificado — del fallo al HTTP con causa completa.
-// RESPONSIBILITY: Mapear tokio_postgres/deadpool a HTTP, loguear cadena completa.
+// RESPONSIBILITY: Mapear tokio_postgres a HTTP, loguear cadena completa.
 // DEFINES: AppError.
 
 use std::error::Error as StdError;
@@ -103,12 +103,6 @@ impl From<tokio_postgres::Error> for AppError {
     }
 }
 
-impl From<deadpool_postgres::PoolError> for AppError {
-    fn from(e: deadpool_postgres::PoolError) -> Self {
-        Self::Internal(chain(&e))
-    }
-}
-
 impl ResponseError for AppError {
     fn error_response(&self) -> HttpResponse {
         match self {
@@ -123,8 +117,8 @@ impl ResponseError for AppError {
     }
 }
 
-// Este archivo mapea TODOS los errores de Cargo.toml que error.rs no cubre.
-// tokio-postgres y deadpool ya están en error.rs con chain() y as_db_error().
+// Este archivo mapea TODOS los errores de Cargo.toml.
+// tokio-postgres está arriba con chain() y as_db_error().
 
 impl From<argon2::password_hash::Error> for AppError {
     fn from(e: argon2::password_hash::Error) -> Self {

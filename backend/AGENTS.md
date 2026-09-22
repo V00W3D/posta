@@ -8,7 +8,7 @@ API REST de Posta: Rust (edición 2024), actix-web 4, tokio-postgres + deadpool-
 modules/auth/{contracts,handlers,services}   register (login, logout cuando se migren)
 modules/health/{contracts,handlers}          GET + HEAD / (salud, objeto plano)
 config/mod.rs         Config (database_url, bind_addr, pool, cors_origins)
-config/pgsql.rs       POOL OnceLock + init() con SELECT 1 + pool() (consume utils::config)
+config/pgsql.rs       CLIENT OnceLock + init() con SELECT 1 + client() (consume utils::config)
 config/http.rs        serve(): banner [TOKIO-PG], tabla de rutas reales, run() (consume utils/*)
 utils/{db,error,crypto,sql}   query/query_one/query_opt/execute, AppError+Froms, Argon2/tokens, SQL consts
 utils/{res,req,routes,server,logfmt,handler,config}
@@ -47,7 +47,7 @@ El argumento de la función es sitio de coerción: el compilador unifica solo. S
 - Sin migraciones. `backend/sql/schema.sql` **borra y recrea todo** (`DROP ... CASCADE`); `seed.sql` es idempotente (`ON CONFLICT DO NOTHING`) y no lleva DDL. Un cambio de estructura se hace en `schema.sql` y se documenta.
 - Consultas con `db::query/query_one/query_opt/execute` (`db::query_one("SELECT ...", &[&a, &b]).await?`). Sin builders ni macros.
 - Las postas se dan de baja de forma lógica (`deleted`) y vencen (`expires_at`): las consultas activas filtran `deleted = FALSE AND expires_at > now()`. La autoría se comprueba dentro del mismo `UPDATE`/`DELETE` (una sola sentencia atómica).
-- Transacciones en el mismo String con `BEGIN`/`COMMIT` vía `db::execute` (sin `Tx`). Todo lo que va entre ambos usa **una sola conexión** (`let c = db::conn().await?` + métodos nativos `c.query_*`): `BEGIN`/`COMMIT` en conexiones distintas del pool son decorativos y envenenan el pool.
+- Transacciones en el mismo String con `BEGIN`/`COMMIT` vía `db::execute` (sin `Tx`). Hay una sola conexión (`config::pgsql::client`, sin pool ni checkout): `BEGIN`/`COMMIT` valen porque todo pasa por ahí. Las escrituras se serializan en esa conexión.
 - Tablas, vistas y triggers están documentados en la carpeta TFI. Si cambian, corré la skill `sincronizar-docs-con-codigo`.
 
 ## Seguridad
