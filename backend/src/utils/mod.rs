@@ -9,7 +9,6 @@ pub mod db;
 pub mod deal;
 pub mod error;
 pub mod logfmt;
-pub mod req;
 pub mod res;
 pub mod routes;
 pub mod server;
