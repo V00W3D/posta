@@ -66,7 +66,8 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
         let device_type_id: Uuid = dev_row.ok_or_else(|| AppError::internal("seed incompleto: falta el device_type 'web'"))?.get(0);
 
     let user_id: Uuid = c.query_one(
-        "INSERT INTO users (username, pass_hash, email, role_id, nationality_id) VALUES ($1, $2, $3, $4, $5) RETURNING id",
+        r#"INSERT INTO users (username, pass_hash, email, role_id, nationality_id)
+           VALUES ($1, $2, $3, $4, $5) RETURNING id"#,
         &[&input.username, &pass_hash, &input.email, &role_id, &nationality_id],
     )
     .await?
@@ -82,25 +83,29 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
             positions.push(i as i16 + 1);
         }
     }
-        c.execute(
-            "INSERT INTO user_names (user_id, kind, name, position) SELECT $1::uuid, t.k, t.n, t.p FROM UNNEST($2::text[], $3::text[], $4::int2[]) AS t(k, n, p)",
-            &[&user_id, &kinds, &names, &positions],
-        )
-        .await?;
+    c.execute(
+        r#"INSERT INTO user_names (user_id, kind, name, position)
+           SELECT $1::uuid, t.k, t.n, t.p
+           FROM UNNEST($2::text[], $3::text[], $4::int2[]) AS t(k, n, p)"#,
+        &[&user_id, &kinds, &names, &positions],
+    )
+    .await?;
 
         let fp = fingerprint(&format!("register-{user_id}"));
-        let device_id: Uuid = c.query_one(
-            "INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent) VALUES ($1, $2, 'posta-register') RETURNING id",
-            &[&device_type_id, &fp],
-        )
-        .await?
-        .get(0);
+    let device_id: Uuid = c.query_one(
+        r#"INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent)
+           VALUES ($1, $2, 'posta-register') RETURNING id"#,
+        &[&device_type_id, &fp],
+    )
+    .await?
+    .get(0);
 
-        c.execute(
-            "INSERT INTO sessions (user_id, device_id, token_hash, expires_at) VALUES ($1, $2, $3, now() + interval '30 days')",
-            &[&user_id, &device_id, &token_hash],
-        )
-        .await?;
+    c.execute(
+        r#"INSERT INTO sessions (user_id, device_id, token_hash, expires_at)
+           VALUES ($1, $2, $3, now() + interval '30 days')"#,
+        &[&user_id, &device_id, &token_hash],
+    )
+    .await?;
 
         c.execute("COMMIT", &[]).await?;
         tracing::info!(%user_id, "usuario registrado");
