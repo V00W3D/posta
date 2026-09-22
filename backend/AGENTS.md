@@ -47,7 +47,7 @@ El argumento de la función es sitio de coerción: el compilador unifica solo. S
 - Sin migraciones. `backend/sql/schema.sql` **borra y recrea todo** (`DROP ... CASCADE`); `seed.sql` es idempotente (`ON CONFLICT DO NOTHING`) y no lleva DDL. Un cambio de estructura se hace en `schema.sql` y se documenta.
 - Consultas con `db::query/query_one/query_opt/execute` (`db::query_one("SELECT ...", &[&a, &b]).await?`). Sin builders ni macros.
 - Las postas se dan de baja de forma lógica (`deleted`) y vencen (`expires_at`): las consultas activas filtran `deleted = FALSE AND expires_at > now()`. La autoría se comprueba dentro del mismo `UPDATE`/`DELETE` (una sola sentencia atómica).
-- Transacciones en el mismo String con `BEGIN`/`COMMIT` vía `db::execute` (sin `Tx`).
+- Transacciones en el mismo String con `BEGIN`/`COMMIT` vía `db::execute` (sin `Tx`). Todo lo que va entre ambos usa **una sola conexión** (`let c = db::conn().await?` + métodos nativos `c.query_*`): `BEGIN`/`COMMIT` en conexiones distintas del pool son decorativos y envenenan el pool.
 - Tablas, vistas y triggers están documentados en la carpeta TFI. Si cambian, corré la skill `sincronizar-docs-con-codigo`.
 
 ## Seguridad
