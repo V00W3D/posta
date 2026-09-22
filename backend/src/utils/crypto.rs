@@ -6,7 +6,7 @@
 //                  Los fallos internos van a Internal (nunca filtran detalle).
 // MAIN OPERATION: hash_password(), verify_password(), fingerprint().
 
-use crate::error::AppError;
+use crate::utils::error::AppError;
 
 pub async fn hash_password(plain: String) -> Result<String, AppError> {
     tokio::task::spawn_blocking(move || {

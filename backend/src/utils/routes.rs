@@ -57,6 +57,14 @@ where
 {
     entry("DELETE", path, access, about, h)
 }
+pub fn head<F, A>(path: &'static str, access: Access, about: &'static str, h: F) -> Entry
+where
+    F: Handler<A>,
+    A: FromRequest + 'static,
+    F::Output: Responder + 'static,
+{
+    (RouteSpec { method: "HEAD", path, access, about }, web::head().to(h))
+}
 
 pub fn mount(cfg: &mut web::ServiceConfig, entries: Vec<Entry>) {
     for (spec, route) in entries {
@@ -64,13 +72,10 @@ pub fn mount(cfg: &mut web::ServiceConfig, entries: Vec<Entry>) {
     }
 }
 
-use crate::modules::auth::handlers::register::handle as register_handle;
-use crate::server::health;
+use crate::modules::{auth, health};
 
 pub fn all_routes() -> Vec<Entry> {
-    vec![
-        get("/", Access::Public, "Estado de salud del backend", health),
-        post("/register", Access::Public, "Registro de usuario", register_handle),
-        // TODO: migrar login, logout, postas, etc.
-    ]
+    let mut out = auth::routes();
+    out.extend(health::routes());
+    out
 }

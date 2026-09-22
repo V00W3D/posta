@@ -7,7 +7,7 @@ use actix_web::{HttpResponse, web};
 use serde::{Deserialize, Serialize};
 use validator::Validate;
 
-use crate::error::AppError;
+use crate::utils::error::AppError;
 use crate::utils::response;
 
 // Sin macro: handler genérico que infiere Input/Output del contrato

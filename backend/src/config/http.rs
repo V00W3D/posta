@@ -1,0 +1,90 @@
+// TYPE: Functional
+// ROLE: Arranque nativo actix+rutas que consume utils/*.
+// RESPONSIBILITY: Iniciar pgsql, listar rutas reales, servir. Sin ceremonia.
+// MAIN OPERATION: serve().
+
+use std::error::Error as StdError;
+
+use actix_web::web;
+
+use super::pgsql::DbInitError;
+use crate::modules::health::handlers::health::mark_start;
+use crate::utils::{config, logfmt, routes, server};
+use crate::utils::error::AppError;
+
+pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
+    mark_start();
+
+    let cfg = config::get();
+    let pg_cfg: tokio_postgres::Config = cfg.database_url.parse()?;
+
+    // 1. DB primero, con reporte veraz
+    match super::pgsql::init(cfg).await {
+        Ok(()) => {
+            println!("{}", logfmt::tag_ok("TOKIO-PG", &logfmt::mask_url(&pg_cfg)));
+        }
+        Err(e) => {
+            report_db_error(&e, &pg_cfg);
+            return Err(Box::new(e));
+        }
+    }
+
+    // 2. Rutas reales (registro único); HEAD no se lista, es alias de GET /
+    let specs: Vec<logfmt::RouteSpec> = routes::all_routes()
+        .iter()
+        .filter(|(s, _)| s.method != "HEAD")
+        .map(|(s, _)| s.clone())
+        .collect();
+    println!("\n{}", logfmt::table(&specs));
+
+    // 3. Servidor al final, con URL clickeable solo cuando ya escucha
+    let bind = cfg.bind_addr.clone();
+    let origins = cfg.cors_origins.clone();
+    let json_cfg = web::JsonConfig::default().error_handler(|err, _| AppError::Validation(err.to_string()).into());
+
+    let res = server::run(&bind, origins, move |cfg| {
+        cfg.app_data(json_cfg.clone());
+        routes::mount(cfg, routes::all_routes());
+    })
+    .await;
+
+    match res {
+        Ok(()) => {
+            println!("{}", logfmt::tag_ok("ACTIX", &format!("http://{}/", bind)));
+            Ok(())
+        }
+        Err(e) => {
+            let report = logfmt::ErrorReport::from_err(&e);
+            println!("{}", logfmt::tag_err("ACTIX", &format!("no se pudo escuchar en {}: {}", bind, report.resumen)));
+            for (k, v) in report.campos {
+                println!("{}", logfmt::detalle("[ACTIX] ".len() + 2, &k, &v));
+            }
+            for (i, c) in report.causas.iter().enumerate() {
+                println!("{}", logfmt::detalle("[ACTIX] ".len() + 2, "causa", &format!("{}  {}", i + 1, c)));
+            }
+            if let Some(p) = report.pista {
+                println!("{}", logfmt::detalle("[ACTIX] ".len() + 2, "pista", &p));
+            }
+            Err(Box::new(e))
+        }
+    }
+}
+
+fn report_db_error(e: &DbInitError, pg_cfg: &tokio_postgres::Config) {
+    let secrets = [pg_cfg.get_password().map(|p| String::from_utf8_lossy(p).to_string()).unwrap_or_default()];
+    let report = logfmt::ErrorReport::from_err(e as &dyn StdError);
+    let first = if report.causas.is_empty() { report.resumen.clone() } else { report.causas[0].clone() };
+    println!("{}", logfmt::tag_err("TOKIO-PG", &logfmt::redact(&first, &secrets)));
+    for (k, v) in &report.campos {
+        println!("{}", logfmt::detalle("[TOKIO-PG] ".len() + 2, k, &logfmt::redact(v, &secrets)));
+    }
+    for (i, c) in report.causas.iter().enumerate() {
+        println!("{}", logfmt::detalle("[TOKIO-PG] ".len() + 2, "causa", &format!("{}  {}", i + 1, logfmt::redact(c, &secrets))));
+    }
+    if let Some(p) = report.pista {
+        println!("{}", logfmt::detalle("[TOKIO-PG] ".len() + 2, "pista", &p));
+    }
+    if std::env::var("RUST_LOG").map(|v| v.contains("debug")).unwrap_or(false) {
+        println!("{}", logfmt::detalle("[TOKIO-PG] ".len() + 2, "debug", &format!("{:#?}", e)));
+    }
+}

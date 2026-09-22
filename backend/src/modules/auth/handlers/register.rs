@@ -6,7 +6,7 @@
 use actix_web::{HttpResponse, web};
 use validator::Validate;
 
-use crate::error::AppError;
+use crate::utils::error::AppError;
 use crate::modules::auth::contracts::register::Input;
 use crate::modules::auth::services::register::execute;
 use crate::utils::response;

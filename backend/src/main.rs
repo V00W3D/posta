@@ -1,16 +1,9 @@
 // TYPE: Functional
 // ROLE: Punto de entrada del backend.
-// RESPONSIBILITY: Declarar módulos, cargar .env, logging y delegar en server::serve().
+// RESPONSIBILITY: Declarar módulos, cargar .env, logging y delegar en config::http::serve().
 
 pub mod config;
-pub mod contracts;
-pub mod crypto;
-pub mod db;
-pub mod error;
-pub mod handlers;
-pub mod http;
 pub mod modules;
-pub mod server;
 pub mod utils;
 
 #[tokio::main]
@@ -23,7 +16,7 @@ async fn main() {
         .with_target(false)
         .init();
 
-    if let Err(_e) = server::serve().await {
+    if let Err(_e) = config::http::serve().await {
         // Ya se logueó con [TOKIO-PG] o [ACTIX] con causa completa, no repetir "Error: ..."
         std::process::exit(1);
     }

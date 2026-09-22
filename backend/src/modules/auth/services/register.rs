@@ -5,9 +5,9 @@
 
 use uuid::Uuid;
 
-use crate::crypto::{fingerprint, generate_token, hash_password};
-use crate::db;
-use crate::error::AppError;
+use crate::utils::crypto::{fingerprint, generate_token, hash_password};
+use crate::utils::db;
+use crate::utils::error::AppError;
 use crate::modules::auth::contracts::register::{Input, Output};
 
 pub async fn execute(input: Input) -> Result<Output, AppError> {

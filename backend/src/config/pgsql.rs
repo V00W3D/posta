@@ -1,20 +1,15 @@
 // TYPE: Functional
-// ROLE: Pool deadpool-postgres — sin let client.
-// RESPONSIBILITY: init() y pool() para db::query() directo.
+// ROLE: PostgreSQL nativo con tokio-postgres + deadpool.
+// RESPONSIBILITY: Conectar una vez, exponer POOL para db::query() directo,
+//                  y fallar al arrancar con la causa completa si no hay base.
 // MAIN OPERATION: init(), pool().
-
-pub mod query;
-pub mod sql;
-
-pub use query::{execute, query, query_one, query_opt};
 
 use std::sync::OnceLock;
 
 use deadpool_postgres::{Config as PgConfig, Pool, Runtime};
 use tokio_postgres::NoTls;
 
-use crate::config::Config;
-use crate::error::AppError;
+use super::Config;
 
 static POOL: OnceLock<Pool> = OnceLock::new();
 
@@ -58,10 +53,5 @@ pub async fn init(config: &Config) -> Result<(), DbInitError> {
 }
 
 pub fn pool() -> &'static Pool {
-    POOL.get().expect("db::init() antes de usar pool")
-}
-
-pub fn require_affected(n: u64) -> Result<(), AppError> {
-    if n == 0 { return Err(AppError::NotFound); }
-    Ok(())
+    POOL.get().expect("pgsql::init() antes de usar pool")
 }

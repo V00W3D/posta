@@ -1,8 +1,11 @@
 // TYPE: Functional
-// ROLE: Configuración tipada — se carga una vez al arrancar.
-// RESPONSIBILITY: Leer el entorno (.env) con defaults sensatos y exponerlo
-//                  como struct. Nada lee std::env fuera de acá.
-// DEFINES: Config::load(), is_dev().
+// ROLE: Configuración + arranque nativo (actix + postgres) que consume utils/*.
+// RESPONSIBILITY: Exponer Config/load y los inicializadores http.rs (actix+rutas)
+//                  y pgsql.rs (pool tokio-postgres). Nativo, sin ceremonia.
+// DEFINES: Config.
+
+pub mod http;
+pub mod pgsql;
 
 /// Lee una variable de entorno que DEBE existir. Si falta, paniquea con mensaje claro.
 ///
@@ -63,12 +66,4 @@ impl Config {
             cors_origins,
         }
     }
-}
-
-/// Trazabilidad y logs extra solo en dev (`CARGO_MODE=dev` en .env).
-/// Se lee una vez; fuera de dev todo el logging condicional es gratis.
-pub fn is_dev() -> bool {
-    static DEV: std::sync::LazyLock<bool> =
-        std::sync::LazyLock::new(|| std::env::var("CARGO_MODE").as_deref() == Ok("dev"));
-    *DEV
 }
