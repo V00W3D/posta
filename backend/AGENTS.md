@@ -6,7 +6,7 @@ API REST de Posta: Rust (edición 2024), actix-web 4, tokio-postgres, PostgreSQL
 
 ```
 modules/auth/register.rs      contrato+service+ruta en 1 archivo (molde a repetir)
-modules/health/{contracts,handlers}          GET + HEAD / (salud, objeto plano)
+modules/health.rs               contrato+service+ruta de GET+HEAD / (salud, objeto plano)
 config/mod.rs         Config (database_url, bind_addr, pool, cors_origins)
 config/pgsql.rs       POOL OnceLock + init() con SELECT 1 + pool() (consume utils::config)
 config/http.rs        serve(): banner [TOKIO-PG], tabla de rutas reales, run() (consume utils/*)
@@ -14,7 +14,7 @@ utils/{db,error,crypto,sql}   query/query_one/query_opt/execute, AppError+Froms,
 utils/{res,routes,server,logfmt,config}
 ```
 
-- Cada módulo expone `pub fn routes() -> Vec<Entry>`; `utils::routes::all_routes()` concatena todos. La tabla del banner y el montaje salen del mismo registro: prohibido `cfg.route(...)` fuera de `utils/routes.rs`.
+- Cada módulo expone `pub fn routes() -> Vec<Entry>` (health, con GET+HEAD, también: son dos Entry que documentan uno). Cada endpoint suelto expone `pub fn route() -> Entry`. `utils::routes::all_routes()` concatena todos. La tabla del banner y el montaje salen del mismo registro: prohibido `cfg.route(...)` fuera de `utils/routes.rs`.
 - Cada endpoint es 1 archivo (contrato+service+ruta) y la ruta es el service pelado: `created("/register", Access::Public, "...", Some("RegisterInput"), &[...], execute)`. Nada de `handlers/` por endpoint.
 - Cada Entry declara su doc OpenAPI (body + respuestas por código) en el mismo llamado: la spec de `utils/routes.rs::openapi()` sale del registro, no de anotaciones sueltas. `/openapi.json` y `/docs` se montan con `mount_docs` (infra, fuera del banner).
 - El `ACCESS` del contrato **tiene que coincidir** con el extractor del handler: `Session` con `AuthUser`, `Admin` con `AdminUser`, `Public` sin ninguno. Hoy no hay ningún endpoint `Admin`.

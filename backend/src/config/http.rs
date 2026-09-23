@@ -8,10 +8,18 @@ use std::error::Error as StdError;
 use actix_web::web;
 
 use super::pgsql::DbInitError;
-use crate::modules::health::handlers::health::mark_start;
+use crate::modules::health::mark_start;
 use crate::utils::error::AppError;
 use crate::utils::{config, logfmt, routes, server};
 
+/// Arranca el backend en orden: base primero, tabla de rutas, y la URL solo
+/// cuando el socket ya escucha. Si la base o el puerto fallan, imprime el
+/// reporte y sale con código 1 sin doble mensaje de error.
+///
+/// # Errors
+///
+/// Devuelve el error de arranque (`DbInitError`, URL malformada o bind
+/// ocupado) ya reportado por pantalla.
 pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     mark_start();
 

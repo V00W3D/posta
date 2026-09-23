@@ -219,7 +219,7 @@ use utoipa::openapi::schema::ComponentsBuilder;
 use utoipa::openapi::{Content, Info, OpenApi, Paths, Ref, Responses, Tag};
 
 use crate::modules::auth::register::{Input as RegisterInput, Output as RegisterOutput};
-use crate::modules::health::contracts::health::{DbHealth, Health};
+use crate::modules::health::{DbHealth, Health};
 use crate::utils::error::{ErrorDetail, ErrorEnvelope};
 
 /// Presentación de la API para la spec (markdown, la renderiza Scalar).
