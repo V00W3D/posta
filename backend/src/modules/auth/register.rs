@@ -15,29 +15,30 @@ use crate::utils::{crypto::{fingerprint, generate_token, hash_password}, db, err
 use crate::utils::logfmt::Access;
 use crate::utils::routes::{Entry, created};
 
-/// ===========================================================================
-/// Contrato: lo que entra y lo que sale.
-/// ---------------------------------------------------------------------------
-/// Cada campo se autoconstruye al parsear (deal) y se autovalida (validator
-/// con mensaje propio). El service recibe el Input ya masticado: nunca más
-/// trim(), filtros ni ifs de validación acá adentro.
-/// ===========================================================================
+// La validación vive en los atributos de cada campo; el service no valida.
+/// Datos para crear una cuenta. Todo es obligatorio salvo `middle_names`.
 #[derive(Deserialize, Serialize, Validate, Debug, ToSchema)]
 #[schema(as = RegisterInput)]
 pub struct Input {
+    /// Nombre de usuario único, de 3 a 30 caracteres.
     #[serde(deserialize_with = "deal::trim")]
     #[validate(length(min = 3, max = 30, message = "el usuario mide 3 a 30 caracteres"))]
     pub username: String,
+    /// Correo único; se guarda en minúsculas.
     #[serde(deserialize_with = "deal::lower")]
     #[validate(email(message = "dirección inválida"))]
     pub email: String,
+    /// Clave de 8 caracteres como mínimo; se guarda con hash, nunca en claro.
     #[validate(length(min = 8, message = "la clave mide 8 como mínimo"))]
     pub password: String,
+    /// Nombre de pila, de 1 a 100 caracteres.
     #[serde(deserialize_with = "deal::trim")]
     #[validate(length(min = 1, max = 100, message = "el nombre mide 1 a 100 caracteres"))]
     pub first_name: String,
+    /// Segundos nombres en orden. Puede venir vacío.
     #[serde(default, deserialize_with = "deal::clean_list")]
     pub middle_names: Vec<String>,
+    /// Apellidos en orden, al menos uno.
     #[serde(deserialize_with = "deal::clean_list")]
     #[validate(length(min = 1, message = "se requiere al menos un apellido"))]
     pub last_names: Vec<String>,
@@ -45,9 +46,11 @@ pub struct Input {
 
 #[derive(Serialize, Debug, ToSchema)]
 #[schema(as = RegisterOutput)]
+/// Cuenta recién creada, con su sesión inicial de 30 días.
 pub struct Output {
+    /// Token de la sesión. Se muestra una sola vez: guardado queda su hash.
     pub token: String,
-    /// Id asignado, en formato uuid.
+    /// Id del usuario creado, en formato uuid.
     #[schema(value_type = String)]
     pub user_id: Uuid,
 }
@@ -145,7 +148,7 @@ pub fn route() -> Entry {
     created(
         "/register",
         Access::Public,
-        "Registro de usuario",
+        "Crea una cuenta con su sesión inicial",
         Some("RegisterInput"),
         &[
             (201, "RegisterOutput"),

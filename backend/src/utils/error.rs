@@ -10,25 +10,34 @@ use serde::Serialize;
 use tokio_postgres::error::SqlState;
 use utoipa::ToSchema;
 
+/// Error único de todo el backend: del fallo al HTTP en un solo lugar.
 #[derive(Debug, thiserror::Error)]
 pub enum AppError {
+    /// El recurso no existe o no es visible. Responde 404.
     #[error("No encontrado")]
     NotFound,
+    /// La credencial es inválida o falta. Responde 401.
     #[error("Credenciales inválidas")]
     Unauthorized,
+    /// La identidad no alcanza para esta operación. Responde 403.
     #[error("Prohibido")]
     Forbidden,
+    /// Algo único ya existe; lleva el valor en conflicto. Responde 409.
     #[error("Conflicto: {0}")]
     Conflict(String),
+    /// El cliente mandó datos inválidos; lleva el motivo. Responde 400.
     #[error("Datos inválidos: {0}")]
     Validation(String),
+    /// La base no responde. Responde 503.
     #[error("Servicio no disponible")]
     Unavailable,
+    /// Fallo interno: se loguea completo, al cliente va mensaje genérico. Responde 500.
     #[error("Error interno")]
     Internal(String),
 }
 
 impl AppError {
+    /// Atajo para un interno con causa en texto (se loguea, no se expone).
     pub fn internal(msg: impl Into<String>) -> Self {
         Self::Internal(msg.into())
     }
@@ -125,19 +134,20 @@ impl ResponseError for AppError {
     }
 }
 
-/// Detalle de un error de la API: código máquina más mensaje para humanos.
-/// Solo vive para la spec OpenAPI; el cuerpo real se arma en `error_response`.
-#[derive(Serialize, ToSchema)]
-pub struct ErrorDetail {
-    pub code: String,
-    pub message: String,
-}
-
-/// Sobre de error `{ "error": { "code", "message" } }`.
-/// Solo vive para la spec OpenAPI; el cuerpo real se arma en `error_response`.
+/// Sobre de error de la API: código máquina más mensaje para humanos.
 #[derive(Serialize, ToSchema)]
 pub struct ErrorEnvelope {
+    /// Detalle del error.
     pub error: ErrorDetail,
+}
+
+/// Detalle de un error: qué pasó y cómo mostrarlo.
+#[derive(Serialize, ToSchema)]
+pub struct ErrorDetail {
+    /// Código máquina (`NOT_FOUND`, `CONFLICT`, `VALIDATION`, ...).
+    pub code: String,
+    /// Mensaje para mostrar al usuario.
+    pub message: String,
 }
 
 // Este archivo mapea TODOS los errores de Cargo.toml.
