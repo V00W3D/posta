@@ -26,7 +26,7 @@ Los archivos `AGENTS.md` anidados son más específicos: el más cercano al arch
 
 ## Estado real: no afirmes lo que no está
 
-Implementado (fuente de verdad: `backend/src/server.rs` y la tabla «Estado del proyecto» del `README.md`): registro, login y logout; publicar, listar, ver, resolver y dar de baja postas; catálogo de categorías; verificación de zona geográfica; cliente web con cartelera filtrable y formulario con mapa; carpeta TFI en `/carpeta`.
+Implementado (fuente de verdad: `backend/src/utils/routes.rs::all_routes()` = `POST /register` + `GET /` y `HEAD /` de salud): registro; salud en objeto plano; cliente web con cartelera filtrable y formulario con mapa; carpeta TFI en `/carpeta`.
 
 **No existe** (no lo describas como funcional en README, carpeta ni comentarios):
 
@@ -54,7 +54,7 @@ Si tu cambio altera algo de esta lista, actualizá `README.md`, la carpeta y est
 - Commitear `.env` (`.env.example` sí).
 - Correr `backend/sql/schema.sql` contra una base con datos que importen: hace `DROP ... CASCADE` de todo.
 - Activar `CARGO_MODE=dev` ni usar el header `X-Dev-User` fuera de desarrollo.
-- Guardar contraseñas o tokens en claro. Contraseñas con Argon2 y tokens de sesión con hash (`backend/src/crypto.rs`); no cambiar sin pedido.
+- Guardar contraseñas o tokens en claro. Contraseñas con Argon2 y tokens de sesión con hash (`backend/src/utils/crypto.rs`); no cambiar sin pedido.
 - Usar macros de consulta (`sqlx::query!` y similares). Las consultas van con `db::query/query_one/query_opt/execute` nativos (ver `backend/AGENTS.md`).
 - Escribir en `docs/tfi/*.pdf`: son material de la facultad.
 

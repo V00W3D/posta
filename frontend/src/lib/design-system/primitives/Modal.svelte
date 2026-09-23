@@ -24,6 +24,7 @@
 
 	let { open = $bindable(false), title, onclose, children }: Props = $props();
 	let panelEl = $state<HTMLElement | null>(null);
+	let disparador: HTMLElement | null = null;
 
 	function close() {
 		open = false;
@@ -65,9 +66,19 @@
 	$effect(() => {
 		if (typeof document === 'undefined') return;
 		if (open) {
+			disparador = document.activeElement as HTMLElement | null;
 			document.body.style.overflow = 'hidden';
+			// Autofocus mínimo: primer foco posible dentro del panel.
+			queueMicrotask(() => {
+				const primero = panelEl?.querySelector<HTMLElement>(
+					'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+				);
+				(primero ?? panelEl)?.focus();
+			});
 		} else {
 			document.body.style.overflow = '';
+			disparador?.focus();
+			disparador = null;
 		}
 		return () => {
 			document.body.style.overflow = '';
@@ -90,7 +101,8 @@
 			bind:this={panelEl}
 			role="dialog"
 			aria-modal="true"
-			aria-label={title ?? ''}
+			aria-label={title ?? 'Diálogo'}
+			tabindex="-1"
 			class="w-full max-w-lg border border-ink-300 bg-paper-raised shadow-md
 				max-h-[92vh] sm:max-h-[85vh]
 				rounded-t-lg sm:rounded-lg

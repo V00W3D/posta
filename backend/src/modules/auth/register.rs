@@ -1,9 +1,3 @@
-// TYPE: Functional
-// ROLE: Endpoint Register — contrato, service y ruta en un solo archivo.
-// RESPONSIBILITY: I/O con validator, lógica con SQL a la vista, y su Entry
-//                  para el registro único. Se lee de arriba a abajo.
-// MAIN OPERATION: execute(), route().
-
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use validator::Validate;
@@ -11,6 +5,7 @@ use validator::Validate;
 use utoipa::ToSchema;
 
 use crate::utils::deal;
+use crate::utils::sql::{INSERT_DEVICE, INSERT_SESSION, INSERT_USER, INSERT_USER_NAMES, SELECT_DEVICE_TYPE, SELECT_ROLE};
 use crate::utils::{crypto::{fingerprint, generate_token, hash_password}, db, error::AppError};
 use crate::utils::logfmt::{Access, DocResponse};
 use crate::utils::routes::{Entry, created};
@@ -71,6 +66,14 @@ pub struct Output {
 /// El par access (1 hora) + refresh (1 mes) con regeneración y logout forzado
 /// es trabajo del login, no de este archivo.
 /// ===========================================================================
+/// Crea la cuenta completa (usuario, nombres, dispositivo y sesión) o no crea nada.
+///
+/// # Errors
+///
+/// `AppError::Validation` si la nacionalidad no existe; `AppError::Conflict`
+/// si el username o email ya están tomados; `AppError::Internal` si falta el
+/// seed (`roles`, `device_types`) o falla la base a mitad de camino (con
+/// ROLLBACK, sin filas huérfanas).
 pub async fn execute(input: Input) -> Result<Output, AppError> {
     let pass_hash = hash_password(&input.password).await?;
     let (token, token_hash) = generate_token();
@@ -79,52 +82,21 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
     let c = db::conn().await?;
     c.execute("BEGIN", &[]).await?;
     let out: Result<Output, AppError> = async {
-        let role_row = c.query_opt("SELECT id FROM roles WHERE name = $1", &[&"user"]).await?;
+        let role_row = c.query_opt(SELECT_ROLE, &[&"user"]).await?;
         let role_id: Uuid = role_row.ok_or_else(|| AppError::internal("seed incompleto: falta el rol 'user'"))?.get(0);
-        let dev_row = c.query_opt("SELECT id FROM device_types WHERE name = $1", &[&"web"]).await?;
+        let dev_row = c.query_opt(SELECT_DEVICE_TYPE, &[&"web"]).await?;
         let device_type_id: Uuid = dev_row.ok_or_else(|| AppError::internal("seed incompleto: falta el device_type 'web'"))?.get(0);
 
-        let user_id: Uuid = c.query_one(
-            r#"INSERT INTO users (username, pass_hash, email, role_id)
-               VALUES ($1, $2, $3, $4) RETURNING id"#,
-            &[&input.username, &pass_hash, &input.email, &role_id],
-        )
-        .await?
-        .get(0);
+        let user_id: Uuid = c.query_one(INSERT_USER, &[&input.username, &pass_hash, &input.email, &role_id]).await?.get(0);
 
-        let mut kinds: Vec<&str> = vec!["first"];
-        let mut names: Vec<&str> = vec![&input.first_name];
-        let mut positions: Vec<i16> = vec![1];
-        for (kind, list) in [("additional", input.middle_names.as_slice()), ("last", input.last_names.as_slice())] {
-            for (i, n) in list.iter().enumerate() {
-                kinds.push(kind);
-                names.push(n);
-                positions.push(i as i16 + 1);
-            }
-        }
-        c.execute(
-            r#"INSERT INTO user_names (user_id, kind, name, position)
-               SELECT $1::uuid, t.k, t.n, t.p
-               FROM UNNEST($2::text[], $3::text[], $4::int2[]) AS t(k, n, p)"#,
-            &[&user_id, &kinds, &names, &positions],
-        )
-        .await?;
+        let (kinds, names, positions) =
+            super::utils::split_names(&input.first_name, &input.middle_names, &input.last_names);
+        c.execute(INSERT_USER_NAMES, &[&user_id, &kinds, &names, &positions]).await?;
 
         let fp = fingerprint(&format!("register-{user_id}"));
-        let device_id: Uuid = c.query_one(
-            r#"INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent)
-               VALUES ($1, $2, 'posta-register') RETURNING id"#,
-            &[&device_type_id, &fp],
-        )
-        .await?
-        .get(0);
+        let device_id: Uuid = c.query_one(INSERT_DEVICE, &[&device_type_id, &fp]).await?.get(0);
 
-        c.execute(
-            r#"INSERT INTO sessions (user_id, device_id, token_hash, expires_at)
-               VALUES ($1, $2, $3, now() + interval '30 days')"#,
-            &[&user_id, &device_id, &token_hash],
-        )
-        .await?;
+        c.execute(INSERT_SESSION, &[&user_id, &device_id, &token_hash]).await?;
 
         c.execute("COMMIT", &[]).await?;
         tracing::info!(%user_id, "usuario registrado");

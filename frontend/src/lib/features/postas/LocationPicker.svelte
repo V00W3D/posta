@@ -12,7 +12,6 @@
 
 	import { onMount, onDestroy, tick } from 'svelte';
 	import type { LeafletMouseEvent, Map as LeafletMap, Marker } from 'leaflet';
-	import 'leaflet/dist/leaflet.css';
 	import { zonaApi } from '$lib/features/postas/api';
 	import { ApiError } from '$lib/core/http';
 	import {
@@ -60,8 +59,8 @@
 			zonaNombre = result.zona;
 		} catch (e) {
 			if (signal.aborted) return;
-			// Red ≠ fuera del área: se distingue el fallo técnico.
-			estado = e instanceof ApiError && e.status === 0 ? 'error' : 'outside';
+			// Red ≠ fuera del área: cualquier ApiError (red o status>=400) es fallo técnico.
+			estado = e instanceof ApiError ? 'error' : 'outside';
 			zonaNombre = null;
 		}
 	}

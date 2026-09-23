@@ -1,7 +1,3 @@
-// TYPE: Declarative/Data
-// ROLE: SQL centralizado — única fuente para preparar y testear tipos.
-// RESPONSIBILITY: Constantes con cada sentencia usada en services.
-
 pub const INSERT_USER: &str = "INSERT INTO users (username, pass_hash, email, role_id) VALUES ($1, $2, $3, $4) RETURNING id";
 pub const INSERT_USER_NAMES: &str = "INSERT INTO user_names (user_id, kind, name, position) SELECT $1::uuid, t.k, t.n, t.p FROM UNNEST($2::text[], $3::text[], $4::int2[]) AS t(k, n, p)";
 pub const INSERT_DEVICE: &str = "INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent) VALUES ($1, $2, 'posta-register') RETURNING id";

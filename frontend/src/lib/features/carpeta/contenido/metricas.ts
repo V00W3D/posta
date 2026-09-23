@@ -8,7 +8,7 @@ export type Metrica = { valor: number; etiqueta: string; unidad?: string };
 export const METRICAS_SISTEMA: Record<string, Metrica> = {
 	testsFrontend: { valor: 29, etiqueta: 'Tests frontend', unidad: '' },
 	testsFrontendArchivos: { valor: 4, etiqueta: 'Archivos de test FE' },
-	endpoints: { valor: 11, etiqueta: 'Endpoints' },
+	endpoints: { valor: 3, etiqueta: 'Endpoints' },
 	tablas: { valor: 14, etiqueta: 'Tablas' },
 	vistas: { valor: 4, etiqueta: 'Vistas' },
 	funcionesDb: { valor: 4, etiqueta: 'Funciones DB' },
@@ -22,7 +22,7 @@ export const METRICAS = {
 	testsFrontend: 29,
 	testsFrontendArchivos: 4,
 	testsBackend: 4,
-	endpoints: 11,
+	endpoints: 3,
 	tablas: 14,
 	vistas: 4,
 	funcionesDb: 4,

@@ -108,7 +108,7 @@ export const SECCION_ANEXOS: Seccion = {
 				{
 					tipo: 'codigo',
 					lenguaje: 'text',
-					texto: 'backend/src/\n  main.rs server.rs config.rs error.rs crypto.rs\n  db/          pool + builders sin macros\n  http/         contratos, montaje, traza, respuestas\n  contracts/    un caso de uso = I/O + método + ruta + acceso\n  handlers/     lógica por caso de uso\n  repositories/ queries por dominio\n  sql/          schema.sql + seed.sql\nfrontend/src/\n  core/         http + async (Resource/Action)\n  domain/       tipos, límites y reglas\n  features/     postas, mapa, carpeta\n  design-system/ primitivas + Field + ConfirmHost\n  stores/       theme, toast, session, categorias'
+					texto: 'backend/src/\n  main.rs config/ modules/ utils/ sql/\n  config/http.rs  serve(): banner [TOKIO-PG], tabla de rutas, run()\n  config/mod.rs   Config tipado (database_url, bind, pool, cors)\n  config/pgsql.rs POOL OnceLock + init() + pool()\n  modules/auth/register.rs  POST /register (contrato+service+ruta)\n  modules/health.rs         GET+HEAD / (salud, objeto plano)\n  utils/routes.rs all_routes(): registro único (montaje+banner+OpenAPI)\n  utils/db.rs     query/query_one/query_opt/execute, sin builders ni macros\n  utils/crypto.rs Argon2 + tokens con hash\n  sql/          schema.sql + seed.sql\nfrontend/src/\n  lib/core/         http + async (Resource/Action)\n  lib/domain/       tipos, límites y reglas\n  lib/features/     postas, mapa, carpeta\n  lib/design-system/ primitivas + Field + ConfirmHost\n  lib/stores/       theme, toast, session, categorias'
 				}
 			]
 		},

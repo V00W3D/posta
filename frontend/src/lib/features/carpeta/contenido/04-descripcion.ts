@@ -123,7 +123,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 			bloques: [
 				{
 					tipo: 'parrafo',
-					texto: 'El sistema se compone de tres contenedores reales —SPA SvelteKit, API Axum y PostgreSQL— y dos previstos —Tauri y Candle— punteados en la figura. Cada contenedor responde la pregunta de dónde se ejecuta cada responsabilidad.'
+					texto: 'El sistema se compone de tres contenedores reales —SPA SvelteKit, API actix-web y PostgreSQL— y dos previstos —Tauri y Candle— punteados en la figura. Cada contenedor responde la pregunta de dónde se ejecuta cada responsabilidad.'
 				},
 				{
 					tipo: 'figura',

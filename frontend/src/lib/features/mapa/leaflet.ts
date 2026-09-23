@@ -23,8 +23,9 @@ const COLORES_MARCADOR: Record<EstadoMarcador, string> = {
 
 type LeafletNS = typeof import('leaflet');
 
-/** Carga Leaflet solo cuando se monta el mapa (code-splitting). */
+/** Carga Leaflet solo cuando se monta el mapa (code-splitting, CSS incluido). */
 export async function cargarLeaflet(): Promise<LeafletNS> {
+	await import('leaflet/dist/leaflet.css');
 	return await import('leaflet');
 }
 

@@ -76,7 +76,7 @@
 				class="flex items-center gap-1 text-caption text-ink-600 transition-colors hover:text-ink-900"
 				href="https://www.google.com/maps/search/?api=1&query={posta.lat},{posta.lng}"
 				target="_blank"
-				rel="noreferrer"
+				rel="noopener noreferrer"
 			>
 				<MapPin size={13} />
 				<span>ver en mapa</span>

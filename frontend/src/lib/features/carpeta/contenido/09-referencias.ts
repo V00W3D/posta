@@ -12,9 +12,9 @@ export const SECCION_REFERENCIAS: Seccion = {
 			tipo: 'lista',
 			items: [
 				`Agafonkin, V. (2026). Leaflet (v1.9.4). https://leafletjs.com. (Consulta: 19/09/2026).`,
-				`Axum Contributors. (2026). Axum web framework (v0.8.9). https://docs.rs/axum. (Consulta: 19/09/2026).`,
+				`Actix Contributors. (2026). Actix Web (v4.15.0). https://actix.rs. (Consulta: [COMPLETAR: fecha de consulta]).`,
 				`Biryukov, A., et al. (2021). RFC 9106: Argon2 memory-hard function. IRTF. https://datatracker.ietf.org/doc/html/rfc9106. (Consulta: 19/09/2026).`,
-				`Launchpad HQ. (2026). SQLx: async SQL toolkit for Rust (v0.9.0). https://github.com/launchbadge/sqlx. (Consulta: 19/09/2026).`,
+				`Tokio-Postgres Contributors. (2026). tokio-postgres (v0.7.18). https://docs.rs/tokio-postgres. (Consulta: [COMPLETAR: fecha de consulta]).`,
 				`Mercado Libre, Inc. (2026). About MELI: ecosistema de comercio en 18 países. https://investor.mercadolibre.com/about-meli. (Consulta: 19/09/2026).`,
 				`Meta. (2016). Introducing Marketplace: buy and sell with your local community (M. Ku). https://about.fb.com/news/2016/10/introducing-marketplace-buy-and-sell-with-your-local-community/. (Consulta: 19/09/2026).`,
 				`Nextdoor, Inc. (2026). About Nextdoor: red vecinal, 110M de vecinos. https://about.nextdoor.com. (Consulta: 19/09/2026).`,

@@ -2,7 +2,7 @@
 
 API REST de Posta: Rust (edición 2024), actix-web 4, tokio-postgres, PostgreSQL. Reglas generales en el `AGENTS.md` de la raíz; acá solo lo propio del backend.
 
-## Arquitectura: `modules/<dominio>/{contracts,handlers,services}` + `config/` + `utils/`
+## Arquitectura: `modules/<dominio>/<caso>.rs` (contrato+service+ruta en 1 archivo) + `config/` + `utils/`
 
 ```
 modules/auth/register.rs      contrato+service+ruta en 1 archivo (molde a repetir)

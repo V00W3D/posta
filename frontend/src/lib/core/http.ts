@@ -4,7 +4,7 @@
  *              unwrap de `{data}` y errores tipados. Toda feature habla con
  *              la API a través de este objeto; nada hace `fetch` directo.
  *
- *              La base sale de `PUBLIC_API_URL` (`.env`) con fallback local,
+ *              La base sale de `VITE_API_URL` (`.env`) con fallback local,
  *              así `vite dev --host` funciona desde cualquier dispositivo
  *              de la red. El auth sale de `session`: hoy `X-Dev-User`, mañana
  *              `Bearer` sin tocar ninguna feature.
@@ -85,10 +85,12 @@ async function toApiError(res: Response): Promise<ApiError> {
 
 async function request<T>(path: string, init: RequestOptions = {}, body?: unknown): Promise<T> {
 	let res: Response;
+	// `query` es propio del cliente: se serializa a la URL y no se pasa a fetch.
+	const { query, ...fetchInit } = init;
 	try {
-		res = await fetch(buildUrl(path, init.query), {
-			...init,
-			headers: { ...headers(body), ...init.headers },
+		res = await fetch(buildUrl(path, query), {
+			...fetchInit,
+			headers: { ...headers(body), ...fetchInit.headers },
 			body: body === undefined ? undefined : JSON.stringify(body)
 		});
 	} catch {

@@ -85,13 +85,13 @@ La IA de visión identifica el objeto y busca postas relacionadas: locales de co
 
 | Capa | Tecnología |
 |------|-----------|
-| Backend API | Rust · Axum · SQLx |
+| Backend API | Rust · actix-web 4 · tokio-postgres |
 | Base de datos | PostgreSQL |
 | Autenticación | Token Bearer con tabla de sesiones (no JWT) |
 | IA — voz a texto | Previsto: framework Candle (Rust ML), modelo a definir |
 | IA — visión | Previsto: framework Candle, modelo a definir |
 | Frontend | SvelteKit 5 (web; empaquetado Tauri pendiente) |
-| Acceso a datos | Builders tipados `Db`/`Tx` (0 macros) |
+| Acceso a datos | Funciones `db::query/query_one/query_opt/execute` (0 macros, sin builders) |
 
 ---
 
@@ -99,26 +99,25 @@ La IA de visión identifica el objeto y busca postas relacionadas: locales de co
 
 ```
 backend/src/
-├── main.rs              # Bootstrap: .env, logging, server::serve()
-├── server.rs            # app() (Router + CORS) y serve() (listen)
-├── config.rs            # Config tipado (DB, pool, CORS, bind, modo)
-├── error.rs             # AppError → {error:{code,message}} + HTTP codes
-├── db/                  # POOL (init async) + builders Db/Tx sin macros
-├── http/                # Endpoint/Contract + handlers + traza dev + AuthUser
-├── contracts/           # Una intención = un archivo (I/O + METHOD/PATH/ACCESS)
-├── handlers/            # Negocio por intención (services, sin HTTP)
-├── repositories/        # Queries por dominio (postas, zones, session)
-├── crypto.rs            # argon2 (spawn_blocking), tokens, fingerprints
+├── main.rs              # Bootstrap: .env, logging, config::http::serve()
+├── config/http.rs       # serve(): banner [TOKIO-PG], tabla de rutas reales, run()
+├── config/mod.rs        # Config tipado (DB, pool, CORS, bind, modo)
+├── config/pgsql.rs      # POOL OnceLock + init() con SELECT 1 + pool()
+├── modules/auth/register.rs  # POST /register: contrato+service+ruta en 1 archivo
+├── modules/health.rs    # GET+HEAD / (salud, objeto plano)
+├── utils/routes.rs      # all_routes(): registro único (montaje+banner+OpenAPI)
+├── utils/{db,error,crypto,sql}  # query/query_one/query_opt/execute, AppError, Argon2/tokens, SQL consts
+├── utils/{res,server,logfmt,config,deal}  # respuestas, montaje, traza, config, deals
 └── sql/                 # schema.sql + seed.sql (se aplican con psql)
 
 frontend/src/
-├── core/                # http (ApiError) + async (Resource/Action)
-├── domain/              # Tipos, límites y reglas (posta.ts)
-├── features/postas/     # UI de cartelera + api delgada
-├── features/mapa/       # Leaflet (carga diferida)
-├── features/carpeta/    # Carpeta TFI web (ruta /carpeta, imprime a PDF)
-├── design-system/       # Primitivas + Field + ConfirmHost
-├── stores/              # theme, toast, session, categorias
+├── lib/core/            # http (ApiError) + async (Resource/Action)
+├── lib/domain/          # Tipos, límites y reglas (posta.ts)
+├── lib/features/postas/ # UI de cartelera + api delgada
+├── lib/features/mapa/   # Leaflet (carga diferida)
+├── lib/features/carpeta/  # Carpeta TFI web (ruta /carpeta, imprime a PDF)
+├── lib/design-system/   # Primitivas + Field + ConfirmHost
+├── lib/stores/          # theme, toast, session, categorias
 └── routes/carpeta/      # Página de la carpeta
 ```
 
@@ -175,12 +174,13 @@ cd backend && cargo run
 
 | Módulo | Estado |
 |--------|--------|
-| Auth (register / login / logout) | ✅ Funcional |
+| Auth (register: `POST /register`) | ✅ Funcional |
+| Auth (login / logout) | 🔲 Pendiente (solo comentados en `modules/auth/mod.rs`, sin ruta en `all_routes()`) |
 | ABM de usuarios / panel admin | 🔲 Pendiente (rol modelado, sin endpoints) |
-| Middleware de sesión (AuthUser) | ✅ Funcional |
-| Categorías | ✅ Funcional |
-| Postas / Cartelera | ✅ Funcional (sin edición de contenido) |
-| Zonas geográficas | ✅ Funcional |
+| Middleware de sesión (AuthUser) | 🔲 Pendiente (sin endpoint `Session`/`Admin` en el registro) |
+| Categorías | 🔲 Pendiente (sin ruta en `all_routes()`) |
+| Postas / Cartelera | 🔲 Pendiente (sin ruta en `all_routes()`) |
+| Zonas geográficas | 🔲 Pendiente (sin ruta en `all_routes()`) |
 | IA — voz a texto (Candle) | 🔲 Pendiente |
 | IA — visión (Candle) | 🔲 Pendiente |
 | Frontend (SvelteKit web) | ✅ Funcional |

@@ -227,6 +227,12 @@ use crate::utils::error::{ErrorDetail, ErrorEnvelope};
 /// salud en objeto plano.
 const INFO_DESCRIPTION: &str = "API de **Posta**, la cartelera hiperlocal: los vecinos publican *postas* (lo que venden, buscan, encontraron o quieren avisar).\n\n* Los endpoints actuales son **públicos**: ninguno exige autenticación. `POST /register` emite un token de sesión, para cuando los endpoints la requieran.\n* Los errores responden `{ \"error\": { \"code\", \"message\" } }`: `code` es máquina (`VALIDATION`, `CONFLICT`, ...) y `message` es para mostrar.\n* La salud (`GET /`) es un objeto plano a propósito: los monitores no desenvuelven formatos.";
 
+/// Parsea un ejemplo JSON de la doc; si se pudrió, devuelve `None` en vez de
+/// voltear el arranque (el test `doc_completa` avisa en CI).
+fn json_example(ex: Option<&'static str>) -> Option<serde_json::Value> {
+    ex.and_then(|s| serde_json::from_str(s).ok())
+}
+
 /// Arma la spec OpenAPI desde el registro único: cada Entry no-HEAD aporta su
 /// operación con explicación larga, body con ejemplo y respuestas con
 /// explicación y ejemplo propios. Los schemas se registran una sola vez acá,
@@ -248,10 +254,7 @@ pub fn openapi() -> OpenApi {
         if let Some(req) = spec.request {
             let mut content =
                 Content::new(Some(Ref::from_schema_name(req)));
-            content.example = spec.request_example.map(|ex| {
-                serde_json::from_str(ex)
-                    .expect("ejemplo de request inválido en la doc del registro")
-            });
+            content.example = json_example(spec.request_example);
             let mut body = RequestBody::new();
             body.content.insert("application/json".to_string(), content.into());
             op.request_body = Some(body.into());
@@ -262,11 +265,7 @@ pub fn openapi() -> OpenApi {
             if !r.schema.is_empty() {
                 let mut content =
                     Content::new(Some(Ref::from_schema_name(r.schema)));
-                content.example = r.example.map(|ex| {
-                    serde_json::from_str(ex).expect(
-                        "ejemplo de respuesta inválido en la doc del registro",
-                    )
-                });
+                content.example = json_example(r.example);
                 resp.content.insert(
                     "application/json".to_string(),
                     content.into(),
@@ -370,6 +369,16 @@ mod tests {
                 "schema sin registrar: {name}"
             );
         }
+    }
+
+    // Un ejemplo podrido no voltea el arranque: sale sin ejemplo y el test
+    // doc_completa avisa en CI.
+    #[test]
+    fn ejemplo_podrido_no_panica() {
+        assert!(json_example(Some(r#"{"a":1}"#)).is_some());
+        assert!(json_example(Some("{podrido")).is_none());
+        assert!(json_example(None).is_none());
+        let _ = openapi();
     }
 
     // Cada explicación tiene texto y cada ejemplo es JSON válido: la doc no

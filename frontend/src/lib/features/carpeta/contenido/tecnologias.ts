@@ -54,14 +54,14 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		justificacion: 'El tipado estático elimina clases enteras de errores en tiempo de compilación; el modelo de ownership permite concurrencia segura para el servidor async.'
 	},
 	{
-		id: 'axum',
-		nombre: 'Axum',
-		version: '0.8.9',
+		id: 'actix-web',
+		nombre: 'actix-web',
+		version: '4.15.0',
 		estado: 'en-uso',
-		icono: texto('axum'),
-		url: 'https://docs.rs/axum',
+		icono: texto('actix-web'),
+		url: 'https://actix.rs',
 		rol: 'Framework web del backend: rutas, extractores tipados y respuestas.',
-		justificacion: 'Extractores que convierten HTTP en tipos (Json, Path, Query) y composición por capas; maintained por el equipo de Tokio, mismo runtime que el resto del backend.'
+		justificacion: 'Servidor HTTP async sobre Tokio con enrutado y extractores tipados; el registro único de rutas sale de sus handlers.'
 	},
 	{
 		id: 'tokio',
@@ -71,17 +71,17 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		icono: texto('tokio'),
 		url: 'https://tokio.rs',
 		rol: 'Runtime asíncrono: ejecuta el servidor y el pool de conexiones.',
-		justificacion: 'Estándar de facto del async en Rust; sqlx y axum están construidos sobre él.'
+		justificacion: 'Estándar de facto del async en Rust; actix-web y tokio-postgres trabajan sobre él.'
 	},
 	{
-		id: 'sqlx',
-		nombre: 'SQLx',
-		version: '0.9.0',
+		id: 'tokio-postgres',
+		nombre: 'tokio-postgres',
+		version: '0.7.18',
 		estado: 'en-uso',
-		icono: texto('sqlx'),
-		url: 'https://github.com/launchbadge/sqlx',
-		rol: 'Acceso a PostgreSQL sin ORM: queries con binds y mapeo a structs.',
-		justificacion: 'Frente a un ORM, SQLx deja el SQL visible y auditable, con chequeo de tipos en el mapeo; evita la capa de abstracción donde no aporta.'
+		icono: texto('tokio-postgres'),
+		url: 'https://docs.rs/tokio-postgres',
+		rol: 'Acceso a PostgreSQL sin ORM: queries con binds vía db::query/query_one/query_opt/execute.',
+		justificacion: 'Frente a un ORM, deja el SQL visible y auditable; evita la capa de abstracción donde no aporta.'
 	},
 	{
 		id: 'postgresql',

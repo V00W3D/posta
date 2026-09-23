@@ -10,7 +10,7 @@ export const SECCION_ESTADO: Seccion = {
 	bloques: [
 		{
 			tipo: 'parrafo',
-			texto: 'El problema —publicar, encontrar y resolver oferta y demanda hiperlocal— tiene soluciones parciales bien establecidas. Se analizan a continuación seis de ellas, cada una con su alcance documentado, para luego compararlas con criterios explícitos. La comparación tecnológica (por qué Axum, SQLx, sesiones opacas, Svelte) se desarrolla en la sección 5, junto a cada decisión.'
+			texto: 'El problema —publicar, encontrar y resolver oferta y demanda hiperlocal— tiene soluciones parciales bien establecidas. Se analizan a continuación seis de ellas, cada una con su alcance documentado, para luego compararlas con criterios explícitos. La comparación tecnológica (por qué actix-web, tokio-postgres, sesiones opacas, Svelte) se desarrolla en la sección 5, junto a cada decisión.'
 		},
 		{
 			tipo: 'subtitulo',
