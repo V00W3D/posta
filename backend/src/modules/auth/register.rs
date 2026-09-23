@@ -8,6 +8,8 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use validator::Validate;
 
+use utoipa::ToSchema;
+
 use crate::utils::deal;
 use crate::utils::{crypto::{fingerprint, generate_token, hash_password}, db, error::AppError};
 use crate::utils::logfmt::Access;
@@ -20,7 +22,8 @@ use crate::utils::routes::{Entry, created};
 /// con mensaje propio). El service recibe el Input ya masticado: nunca más
 /// trim(), filtros ni ifs de validación acá adentro.
 /// ===========================================================================
-#[derive(Deserialize, Serialize, Validate, Debug)]
+#[derive(Deserialize, Serialize, Validate, Debug, ToSchema)]
+#[schema(as = RegisterInput)]
 pub struct Input {
     #[serde(deserialize_with = "deal::trim")]
     #[validate(length(min = 3, max = 30, message = "el usuario mide 3 a 30 caracteres"))]
@@ -40,9 +43,12 @@ pub struct Input {
     pub last_names: Vec<String>,
 }
 
-#[derive(Serialize, Debug)]
+#[derive(Serialize, Debug, ToSchema)]
+#[schema(as = RegisterOutput)]
 pub struct Output {
     pub token: String,
+    /// Id asignado, en formato uuid.
+    #[schema(value_type = String)]
     pub user_id: Uuid,
 }
 
@@ -132,6 +138,21 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
 /// Ruta: el service pelado. created() valida, ejecuta y responde 201;
 /// los tipos Input/Output se infieren solos, por eso no se escriben acá.
 /// ===========================================================================
+/// Registra `POST /register` en el registro único. Los tipos se infieren del
+/// service, por eso la firma no los nombra; los nombres de la spec sí van
+/// explícitos porque la doc necesita el alias (`RegisterInput`, no `Input`).
 pub fn route() -> Entry {
-    created("/register", Access::Public, "Registro de usuario", execute)
+    created(
+        "/register",
+        Access::Public,
+        "Registro de usuario",
+        Some("RegisterInput"),
+        &[
+            (201, "RegisterOutput"),
+            (400, "ErrorEnvelope"),
+            (409, "ErrorEnvelope"),
+            (500, "ErrorEnvelope"),
+        ],
+        execute,
+    )
 }

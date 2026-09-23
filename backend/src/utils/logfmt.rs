@@ -17,12 +17,17 @@ pub enum Access {
     Admin,
 }
 
+/// Ficha de una ruta para el banner, la tabla y la spec OpenAPI.
+/// `request` nombra el schema del body (None si no hay); `responses` lista
+/// cada código con el schema que devuelve ("" si no hay cuerpo).
 #[derive(Clone)]
 pub struct RouteSpec {
     pub method: &'static str,
     pub path: &'static str,
     pub access: Access,
     pub about: &'static str,
+    pub request: Option<&'static str>,
+    pub responses: &'static [(u16, &'static str)],
 }
 
 // Detección de color: terminal + NO_COLOR + TERM=dumb
@@ -200,6 +205,7 @@ pub fn mask_url(cfg: &tokio_postgres::Config) -> String {
     }
 }
 
+/// Reemplaza cada secreto por `****` en un texto antes de imprimirlo.
 pub fn redact(text: &str, secrets: &[String]) -> String {
     let mut out = text.to_string();
     for s in secrets {
@@ -210,6 +216,8 @@ pub fn redact(text: &str, secrets: &[String]) -> String {
     out
 }
 
+/// Informe legible de un error de arranque: resumen, cadena de causas,
+/// campos del servidor si es un `DbError` y una pista solo cuando hay certeza.
 pub struct ErrorReport {
     pub resumen: String,
     pub causas: Vec<String>,
@@ -218,6 +226,9 @@ pub struct ErrorReport {
 }
 
 impl ErrorReport {
+    /// Arma el informe recorriendo `source()` y detectando `DbError` e
+    /// `io::Error` en la cadena. La contraseña nunca queda expuesta: el
+    /// llamador pasa el texto por `redact` antes de imprimir.
     pub fn from_err(e: &(dyn StdError + 'static)) -> Self {
         let resumen = e.to_string();
         let mut causas = Vec::new();

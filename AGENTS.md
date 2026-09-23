@@ -4,7 +4,7 @@ Cartelera comunitaria digital hiperlocal: los vecinos publican «postas» (lo qu
 
 ## Estructura
 
-- `backend/`: API REST en Rust (edición 2024), Axum 0.8, SQLx 0.9, PostgreSQL. Ver `backend/AGENTS.md`.
+- `backend/`: API REST en Rust (edición 2024), actix-web 4, tokio-postgres, PostgreSQL. Ver `backend/AGENTS.md`.
 - `frontend/`: SvelteKit 2, Svelte 5 (runes) y Tailwind 4, SPA estática. Ver `frontend/AGENTS.md`.
 - `docs/tfi/`: PDFs institucionales del TFI y `_extracto.md` (estructura de la carpeta según la guía).
 - `.agents/skills/`: procedimientos repetibles (lista al final).
@@ -43,7 +43,7 @@ Si tu cambio altera algo de esta lista, actualizá `README.md`, la carpeta y est
 
 1. **Veracidad académica.** Es un TFI que se defiende oralmente y el tribunal puede abrir el repo. Nada en README, carpeta o comentarios debe afirmar algo que el código no haga.
 2. **No inventes datos.** Nombres, fechas, horas, legajos, correos, dominios y cifras que no estén en el repo o en `docs/tfi/` se dejan como `[COMPLETAR: qué falta]`. Las cifras (tests, endpoints, tablas) se recalculan al momento; no se copian de memoria.
-3. **Cabecera de archivo** en todo archivo nuevo. Rust, SQL y TS de scripts: comentario con `TYPE` (`Functional`, `Contract` o `Declarative/Data`), `ROLE`, `RESPONSIBILITY` y `MAIN OPERATION` o `DEFINES`. Módulos y componentes del frontend: JSDoc con `@module` o `@component` y `@description`. Copiá el estilo del archivo vecino.
+3. **Cabecera de archivo** en todo archivo nuevo. SQL y TS de scripts: comentario con `TYPE` (`Functional`, `Contract` o `Declarative/Data`), `ROLE`, `RESPONSIBILITY` y `MAIN OPERATION` o `DEFINES`. El backend en Rust documenta con rustdoc según su `AGENTS.md` (sin cabeceras `TYPE/ROLE`). Módulos y componentes del frontend: JSDoc con `@module` o `@component` y `@description`. Copiá el estilo del archivo vecino.
 4. **Idioma:** español rioplatense en comentarios, interfaz, documentación y commits. Los identificadores mezclan español (`posta`, `categorias`) e inglés (`users`, `sessions`) por historia: seguí el patrón del archivo vecino y no renombres.
 5. **Cambios mínimos y commits con motivo.** Un propósito por commit, en español, explicando qué y por qué.
 6. **Dependencias:** no agregues ninguna sin justificarla en el commit y reflejarla en la sección de tecnologías de la carpeta. El TFI pide código propio.
@@ -55,7 +55,7 @@ Si tu cambio altera algo de esta lista, actualizá `README.md`, la carpeta y est
 - Correr `backend/sql/schema.sql` contra una base con datos que importen: hace `DROP ... CASCADE` de todo.
 - Activar `CARGO_MODE=dev` ni usar el header `X-Dev-User` fuera de desarrollo.
 - Guardar contraseñas o tokens en claro. Contraseñas con Argon2 y tokens de sesión con hash (`backend/src/crypto.rs`); no cambiar sin pedido.
-- Usar macros `sqlx::query!`. Las consultas van con los builders `Db`/`Tx`.
+- Usar macros de consulta (`sqlx::query!` y similares). Las consultas van con `db::query/query_one/query_opt/execute` nativos (ver `backend/AGENTS.md`).
 - Escribir en `docs/tfi/*.pdf`: son material de la facultad.
 
 ## Archivos para la web y para agentes

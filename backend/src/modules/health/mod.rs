@@ -18,12 +18,16 @@ pub fn routes() -> Vec<Entry> {
             "/",
             Access::Public,
             "Estado de salud del backend",
+            None,
+            &[(200, "Health"), (503, "Health")],
             handlers::health::handle,
         ),
         head(
             "/",
             Access::Public,
             "Estado de salud del backend",
+            None,
+            &[(200, "Health"), (503, "Health")],
             handlers::health::handle,
         ),
     ]

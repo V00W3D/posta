@@ -6,7 +6,9 @@
 use std::error::Error as StdError;
 
 use actix_web::{HttpResponse, ResponseError, http::StatusCode};
+use serde::Serialize;
 use tokio_postgres::error::SqlState;
+use utoipa::ToSchema;
 
 #[derive(Debug, thiserror::Error)]
 pub enum AppError {
@@ -121,6 +123,21 @@ impl ResponseError for AppError {
         });
         HttpResponse::build(self.status()).json(body)
     }
+}
+
+/// Detalle de un error de la API: código máquina más mensaje para humanos.
+/// Solo vive para la spec OpenAPI; el cuerpo real se arma en `error_response`.
+#[derive(Serialize, ToSchema)]
+pub struct ErrorDetail {
+    pub code: String,
+    pub message: String,
+}
+
+/// Sobre de error `{ "error": { "code", "message" } }`.
+/// Solo vive para la spec OpenAPI; el cuerpo real se arma en `error_response`.
+#[derive(Serialize, ToSchema)]
+pub struct ErrorEnvelope {
+    pub error: ErrorDetail,
 }
 
 // Este archivo mapea TODOS los errores de Cargo.toml.

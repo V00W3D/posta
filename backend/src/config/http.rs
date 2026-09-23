@@ -37,7 +37,12 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
         .collect();
     println!("\n{}", logfmt::table(&specs));
 
-    // 3. Servidor al final, con URL clickeable solo cuando ya escucha
+    // 3. Spec OpenAPI desde el mismo registro (pura, sin base ni red)
+    let spec = routes::openapi();
+    let spec_json = serde_json::to_string(&spec)?;
+    let docs_html = utoipa_scalar::Scalar::new(spec).to_html();
+
+    // 4. Servidor al final, con URL clickeable solo cuando ya escucha
     let bind = cfg.bind_addr.clone();
     let origins = cfg.cors_origins.clone();
     let json_cfg = web::JsonConfig::default()
@@ -46,6 +51,7 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     let res = server::run(&bind, origins, move |cfg| {
         cfg.app_data(json_cfg.clone());
         routes::mount(cfg, routes::all_routes());
+        routes::mount_docs(cfg, spec_json.clone(), docs_html.clone());
     })
     .await;
 

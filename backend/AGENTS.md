@@ -15,10 +15,12 @@ utils/{res,routes,server,logfmt,config}
 ```
 
 - Cada módulo expone `pub fn routes() -> Vec<Entry>`; `utils::routes::all_routes()` concatena todos. La tabla del banner y el montaje salen del mismo registro: prohibido `cfg.route(...)` fuera de `utils/routes.rs`.
-- Cada endpoint es 1 archivo (contrato+service+ruta) y la ruta es el service pelado: `created("/register", Access::Public, "...", execute)`. Nada de `handlers/` por endpoint.
+- Cada endpoint es 1 archivo (contrato+service+ruta) y la ruta es el service pelado: `created("/register", Access::Public, "...", Some("RegisterInput"), &[...], execute)`. Nada de `handlers/` por endpoint.
+- Cada Entry declara su doc OpenAPI (body + respuestas por código) en el mismo llamado: la spec de `utils/routes.rs::openapi()` sale del registro, no de anotaciones sueltas. `/openapi.json` y `/docs` se montan con `mount_docs` (infra, fuera del banner).
 - El `ACCESS` del contrato **tiene que coincidir** con el extractor del handler: `Session` con `AuthUser`, `Admin` con `AdminUser`, `Public` sin ninguno. Hoy no hay ningún endpoint `Admin`.
 - Rutas con parámetros: sintaxis de actix-web 4, `/postas/{id}`.
-- Sin macros. Código en inglés, comentarios en español rioplatense.
+- Sin macros. Código en inglés, comentarios en español rioplatense. Los contratos públicos llevan rustdoc de intención (`///`, veraz y corto): qué representa la entrada, qué decide el service y qué falla si. Sin cabeceras `TYPE/ROLE` en Rust: el módulo ya dice la responsabilidad.
+- Docs OpenAPI con `utoipa` + `utoipa-scalar` (excepción justificada a la regla 6 de la raíz: escribir la spec a mano duplicaría los contratos y se pudriría; los derives `ToSchema` + `schema_from` la generan de los tipos reales y los tests `spec_cubre_todo_el_registro` y `schemas_referenciados_existen` la verifican).
 
 ## Regla única de params (una sola manera)
 
@@ -33,7 +35,7 @@ El argumento de la función es sitio de coerción: el compilador unifica solo. S
 ## Contrato de respuestas
 
 - Éxito: objeto Rust directo (`res::status(200).json(out)`). Sin `json!`.
-- Cada endpoint es el service pelado en su `route()`: `created("/register", Access::Public, "...", execute)`. Nada de `handlers/` por endpoint: valida, ejecuta, responde 201.
+- Cada endpoint es el service pelado en su `route()`: `created("/register", Access::Public, "...", Some("RegisterInput"), &[...], execute)`. Nada de `handlers/` por endpoint: valida, ejecuta, responde 201.
 - Error: `{ "error": { "code", "message" } }`, siempre vía `AppError` (`utils/error.rs`), que mapea `tokio_postgres::Error` una sola vez (unique → 409, check/FK → 400, resto → 500 con la causa completa en el log y mensaje genérico al cliente). Todo error viaja por `?` hasta ese `From` único: prohibido `.map_err(|e| AppError::Internal(e.to_string()))` sobre errores de Postgres. No armes respuestas de error a mano.
 - No reveles la existencia de recursos ajenos: 404 sin oráculo.
 
