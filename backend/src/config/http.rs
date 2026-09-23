@@ -42,11 +42,14 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     let spec_json = serde_json::to_string(&spec)?;
     let docs_html = utoipa_scalar::Scalar::new(spec).to_html();
 
-    // 4. Servidor al final, con URL clickeable solo cuando ya escucha
+    // 4. URLs clickeables antes de bloquear en run(); si el bind falla, el
+    // reporte de abajo lo dice enseguida.
     let bind = cfg.bind_addr.clone();
     let origins = cfg.cors_origins.clone();
     let json_cfg = web::JsonConfig::default()
         .error_handler(|err, _| AppError::Validation(err.to_string()).into());
+    println!("{}", logfmt::tag_ok("ACTIX", &format!("http://{}/", bind)));
+    println!("{}", logfmt::tag_ok("DOCS", &format!("http://{}/docs", bind)));
 
     let res = server::run(&bind, origins, move |cfg| {
         cfg.app_data(json_cfg.clone());
@@ -56,10 +59,7 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     .await;
 
     match res {
-        Ok(()) => {
-            println!("{}", logfmt::tag_ok("ACTIX", &format!("http://{}/", bind)));
-            Ok(())
-        }
+        Ok(()) => Ok(()),
         Err(e) => {
             let report = logfmt::ErrorReport::from_err(&e);
             println!(
