@@ -1,25 +1,18 @@
-// TYPE: Functional
-// ROLE: Respuestas Express sin json! — solo objetos Rust.
-// RESPONSIBILITY: res::status(200).json(obj) donde obj es tu struct/contrato.
-// MAIN OPERATION: status().json() / send().
-
 use actix_web::HttpResponse;
 use serde::Serialize;
 
-pub struct Res;
-
-impl Res {
-    pub fn status(code: u16) -> ResBuilder {
-        ResBuilder { code }
-    }
-}
-
+/// Punto de entrada estilo Express: `res::status(200).json(obj)`.
 pub struct ResBuilder {
     code: u16,
 }
 
+/// Arma una respuesta con el código dado, estilo Express.
+pub fn status(code: u16) -> ResBuilder {
+    ResBuilder { code }
+}
+
 impl ResBuilder {
-    // obj es tu struct Rust (contrato Output), se serializa solo — sin json!
+    /// Serializa un struct del contrato como JSON con el código guardado.
     pub fn json<T: Serialize>(self, obj: T) -> HttpResponse {
         HttpResponse::build(
             actix_web::http::StatusCode::from_u16(self.code)
@@ -27,6 +20,7 @@ impl ResBuilder {
         )
         .json(obj)
     }
+    /// Responde texto plano con el código guardado.
     pub fn send(self, msg: impl Into<String>) -> HttpResponse {
         HttpResponse::build(
             actix_web::http::StatusCode::from_u16(self.code)
@@ -34,8 +28,4 @@ impl ResBuilder {
         )
         .body(msg.into())
     }
-}
-
-pub fn status(code: u16) -> ResBuilder {
-    Res::status(code)
 }

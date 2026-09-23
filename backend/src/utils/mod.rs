@@ -1,7 +1,8 @@
 pub mod config;
 pub mod crypto;
 pub mod db;
-pub mod deal;
+pub mod diag;
+pub mod normalize;
 pub mod error;
 pub mod logfmt;
 pub mod res;

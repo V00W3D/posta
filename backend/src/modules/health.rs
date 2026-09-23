@@ -6,9 +6,9 @@ use serde::Serialize;
 use utoipa::ToSchema;
 
 use crate::utils::db;
-use crate::utils::logfmt::{Access, DocResponse};
+use crate::utils::routes::{Access, DocResponse};
 use crate::utils::res;
-use crate::utils::routes::{Entry, get, head};
+use crate::utils::routes::{Entry, endpoint};
 
 /// Estado del servicio y la base. Objeto plano para monitores.
 #[derive(Serialize, ToSchema)]
@@ -123,8 +123,7 @@ const HEALTH_RESPONSES: &[DocResponse] = &[
 /// por eso este archivo expone `routes()` y no `route()`.
 pub fn routes() -> Vec<Entry> {
     vec![
-        get(
-            "/",
+        endpoint("GET", "/",
             Access::Public,
             "Salud del servicio y la base",
             "salud",
@@ -134,8 +133,7 @@ pub fn routes() -> Vec<Entry> {
             HEALTH_RESPONSES,
             handle,
         ),
-        head(
-            "/",
+        endpoint("HEAD", "/",
             Access::Public,
             "Salud del servicio y la base",
             "salud",

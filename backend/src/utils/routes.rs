@@ -3,8 +3,54 @@ use serde::{Deserialize, Serialize};
 use validator::Validate;
 
 use crate::utils::error::AppError;
-use crate::utils::logfmt::{Access, DocResponse, RouteSpec};
 use crate::utils::res;
+
+/// Quién puede llamar a la ruta. `Session` y `Admin` exigen extractor con ese
+/// nivel; hoy ningún endpoint pide `Admin`.
+#[derive(Clone, Copy)]
+pub enum Access {
+    Public,
+    Session,
+    Admin,
+}
+
+impl Access {
+    /// Etiqueta plana para la tabla del banner.
+    pub fn label(self) -> &'static str {
+        match self {
+            Access::Public => "público",
+            Access::Session => "sesión",
+            Access::Admin => "admin",
+        }
+    }
+}
+
+/// Ficha de una ruta para el banner, la tabla y la spec OpenAPI.
+/// `request` nombra el schema del body (None si no hay); `docs` es la
+/// explicación larga del endpoint (markdown); `responses` lista cada código
+/// con su explicación y un ejemplo JSON de muestra.
+#[derive(Clone)]
+pub struct RouteSpec {
+    pub method: &'static str,
+    pub path: &'static str,
+    pub access: Access,
+    pub about: &'static str,
+    pub tag: &'static str,
+    pub docs: Option<&'static str>,
+    pub request: Option<&'static str>,
+    pub request_example: Option<&'static str>,
+    pub responses: &'static [DocResponse],
+}
+
+/// Una respuesta documentada: código, schema, explicación del estado en este
+/// endpoint y un ejemplo JSON de muestra (se valida al armar la spec).
+#[derive(Clone, Copy)]
+pub struct DocResponse {
+    pub code: u16,
+    pub schema: &'static str,
+    pub about: &'static str,
+    pub example: Option<&'static str>,
+}
 
 /// Una ruta montada más su ficha para el banner y la spec OpenAPI.
 pub type Entry = (RouteSpec, Route);
@@ -31,6 +77,7 @@ where
         "POST" => web::post().to(handler),
         "PATCH" => web::patch().to(handler),
         "DELETE" => web::delete().to(handler),
+        "HEAD" => web::head().to(handler),
         _ => web::route().to(handler),
     };
     (
@@ -49,8 +96,10 @@ where
     )
 }
 
-/// Registra una ruta GET del registro único.
-pub fn get<F, A>(
+/// Registra una ruta del registro único con el método dado.
+/// `entry` sigue privada: esta es la única vía para declarar endpoints.
+pub fn endpoint<F, A>(
+    method: &'static str,
     path: &'static str,
     access: Access,
     about: &'static str,
@@ -66,97 +115,7 @@ where
     A: FromRequest + 'static,
     F::Output: Responder + 'static,
 {
-    entry("GET", path, access, about, tag, docs, request, request_example, responses, h)
-}
-/// Registra una ruta POST del registro único.
-pub fn post<F, A>(
-    path: &'static str,
-    access: Access,
-    about: &'static str,
-    tag: &'static str,
-    docs: Option<&'static str>,
-    request: Option<&'static str>,
-    request_example: Option<&'static str>,
-    responses: &'static [DocResponse],
-    h: F,
-) -> Entry
-where
-    F: Handler<A>,
-    A: FromRequest + 'static,
-    F::Output: Responder + 'static,
-{
-    entry("POST", path, access, about, tag, docs, request, request_example, responses, h)
-}
-/// Registra una ruta PATCH del registro único.
-pub fn patch<F, A>(
-    path: &'static str,
-    access: Access,
-    about: &'static str,
-    tag: &'static str,
-    docs: Option<&'static str>,
-    request: Option<&'static str>,
-    request_example: Option<&'static str>,
-    responses: &'static [DocResponse],
-    h: F,
-) -> Entry
-where
-    F: Handler<A>,
-    A: FromRequest + 'static,
-    F::Output: Responder + 'static,
-{
-    entry("PATCH", path, access, about, tag, docs, request, request_example, responses, h)
-}
-/// Registra una ruta DELETE del registro único.
-pub fn delete<F, A>(
-    path: &'static str,
-    access: Access,
-    about: &'static str,
-    tag: &'static str,
-    docs: Option<&'static str>,
-    request: Option<&'static str>,
-    request_example: Option<&'static str>,
-    responses: &'static [DocResponse],
-    h: F,
-) -> Entry
-where
-    F: Handler<A>,
-    A: FromRequest + 'static,
-    F::Output: Responder + 'static,
-{
-    entry("DELETE", path, access, about, tag, docs, request, request_example, responses, h)
-}
-/// Registra una ruta HEAD del registro único. Hoy solo es alias de `GET /`
-/// para monitores que sondean sin cuerpo.
-pub fn head<F, A>(
-    path: &'static str,
-    access: Access,
-    about: &'static str,
-    tag: &'static str,
-    docs: Option<&'static str>,
-    request: Option<&'static str>,
-    request_example: Option<&'static str>,
-    responses: &'static [DocResponse],
-    h: F,
-) -> Entry
-where
-    F: Handler<A>,
-    A: FromRequest + 'static,
-    F::Output: Responder + 'static,
-{
-    (
-        RouteSpec {
-            method: "HEAD",
-            path,
-            access,
-            about,
-            tag,
-            docs,
-            request,
-            request_example,
-            responses,
-        },
-        web::head().to(h),
-    )
+    entry(method, path, access, about, tag, docs, request, request_example, responses, h)
 }
 
 /// Monta entradas del registro en actix. Es la única vía permitida para

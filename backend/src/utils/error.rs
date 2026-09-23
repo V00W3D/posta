@@ -1,8 +1,3 @@
-// TYPE: Contract
-// ROLE: Error unificado — del fallo al HTTP con causa completa.
-// RESPONSIBILITY: Mapear tokio_postgres a HTTP, loguear cadena completa.
-// DEFINES: AppError.
-
 use std::error::Error as StdError;
 
 use actix_web::{HttpResponse, ResponseError, http::StatusCode};
@@ -72,14 +67,7 @@ impl AppError {
 }
 
 fn chain(e: &dyn StdError) -> String {
-    let mut out = e.to_string();
-    let mut cur = e.source();
-    while let Some(s) = cur {
-        out.push_str(" <- ");
-        out.push_str(&s.to_string());
-        cur = s.source();
-    }
-    out
+    crate::utils::diag::causas(e).join(" <- ")
 }
 
 impl From<tokio_postgres::Error> for AppError {

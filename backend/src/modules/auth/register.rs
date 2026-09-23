@@ -4,9 +4,9 @@ use validator::Validate;
 
 use utoipa::ToSchema;
 
-use crate::utils::deal;
-use crate::utils::{crypto::{fingerprint, generate_token, hash_password}, db, error::AppError};
-use crate::utils::logfmt::{Access, DocResponse};
+use crate::utils::normalize;
+use crate::utils::{crypto::{generate_token, hash_password, hash_token}, db, error::AppError};
+use crate::utils::routes::{Access, DocResponse};
 use crate::utils::routes::{Entry, created};
 
 // La validación vive en los atributos de cada campo; el service no valida.
@@ -15,25 +15,25 @@ use crate::utils::routes::{Entry, created};
 #[schema(as = RegisterInput)]
 pub struct Input {
     /// Nombre de usuario único, de 3 a 30 caracteres.
-    #[serde(deserialize_with = "deal::trim")]
+    #[serde(deserialize_with = "normalize::trim")]
     #[validate(length(min = 3, max = 30, message = "el usuario mide 3 a 30 caracteres"))]
     pub username: String,
     /// Correo único; se guarda en minúsculas.
-    #[serde(deserialize_with = "deal::lower")]
+    #[serde(deserialize_with = "normalize::lower")]
     #[validate(email(message = "dirección inválida"))]
     pub email: String,
     /// Clave de 8 caracteres como mínimo; se guarda con hash, nunca en claro.
     #[validate(length(min = 8, message = "la clave mide 8 como mínimo"))]
     pub password: String,
     /// Nombre de pila, de 1 a 100 caracteres.
-    #[serde(deserialize_with = "deal::trim")]
+    #[serde(deserialize_with = "normalize::trim")]
     #[validate(length(min = 1, max = 100, message = "el nombre mide 1 a 100 caracteres"))]
     pub first_name: String,
     /// Segundos nombres en orden. Puede venir vacío.
-    #[serde(default, deserialize_with = "deal::clean_list")]
+    #[serde(default, deserialize_with = "normalize::clean_list")]
     pub middle_names: Vec<String>,
     /// Apellidos en orden, al menos uno.
-    #[serde(deserialize_with = "deal::clean_list")]
+    #[serde(deserialize_with = "normalize::clean_list")]
     #[validate(length(min = 1, message = "se requiere al menos un apellido"))]
     pub last_names: Vec<String>,
 }
@@ -92,7 +92,7 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
             super::utils::split_names(&input.first_name, &input.middle_names, &input.last_names);
         c.execute("INSERT INTO user_names (user_id, kind, name, position) SELECT $1::uuid, t.k, t.n, t.p FROM UNNEST($2::text[], $3::text[], $4::int2[]) AS t(k, n, p)", &[&user_id, &kinds, &names, &positions]).await?;
 
-        let fp = fingerprint(&format!("register-{user_id}"));
+        let fp = hash_token(&format!("register-{user_id}"));
         let device_id: Uuid = c.query_one("INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent) VALUES ($1, $2, 'posta-register') RETURNING id", &[&device_type_id, &fp]).await?.get(0);
 
         c.execute("INSERT INTO sessions (user_id, device_id, token_hash, expires_at) VALUES ($1, $2, $3, now() + interval '30 days')", &[&user_id, &device_id, &token_hash]).await?;

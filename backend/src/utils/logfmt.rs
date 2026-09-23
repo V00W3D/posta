@@ -1,8 +1,3 @@
-// TYPE: Functional
-// ROLE: Formato único de logs — owo-colors, tabla, máscara, reporte de error.
-// RESPONSIBILITY: Paleta, detección de color, tag_ok/err, table, mask_url, ErrorReport.
-// MAIN OPERATION: tag_ok(), table(), mask_url(), ErrorReport::from().
-
 use std::error::Error as StdError;
 use std::io::IsTerminal;
 
@@ -10,39 +5,8 @@ use owo_colors::OwoColorize;
 use tokio_postgres::error::DbError;
 use unicode_width::UnicodeWidthStr;
 
-#[derive(Clone, Copy)]
-pub enum Access {
-    Public,
-    Session,
-    Admin,
-}
-
-/// Ficha de una ruta para el banner, la tabla y la spec OpenAPI.
-/// `request` nombra el schema del body (None si no hay); `docs` es la
-/// explicación larga del endpoint (markdown); `responses` lista cada código
-/// con su explicación y un ejemplo JSON de muestra.
-#[derive(Clone)]
-pub struct RouteSpec {
-    pub method: &'static str,
-    pub path: &'static str,
-    pub access: Access,
-    pub about: &'static str,
-    pub tag: &'static str,
-    pub docs: Option<&'static str>,
-    pub request: Option<&'static str>,
-    pub request_example: Option<&'static str>,
-    pub responses: &'static [DocResponse],
-}
-
-/// Una respuesta documentada: código, schema, explicación del estado en este
-/// endpoint y un ejemplo JSON de muestra (se valida al armar la spec).
-#[derive(Clone, Copy)]
-pub struct DocResponse {
-    pub code: u16,
-    pub schema: &'static str,
-    pub about: &'static str,
-    pub example: Option<&'static str>,
-}
+use crate::utils::diag;
+use crate::utils::routes::RouteSpec;
 
 // Detección de color: terminal + NO_COLOR + TERM=dumb
 fn use_color() -> bool {
@@ -55,29 +19,30 @@ fn use_color() -> bool {
     std::io::stdout().is_terminal()
 }
 
-// Paleta: etiqueta éxito verde negrita, error rojo negrita, valor comillas tenue, etc.
+// Etiqueta `[nombre] 'valor'`; el color lo decide el parámetro.
+fn tag(name: &str, value: &str, ok: bool) -> String {
+    if !use_color() {
+        return format!("[{}] '{}'", name, value);
+    }
+    let head = format!("[{}]", name);
+    if ok {
+        format!("{} {}", head.green().bold(), format!("'{}'", value).dimmed())
+    } else {
+        format!("{} {}", head.red().bold(), format!("'{}'", value).red())
+    }
+}
+
+/// Etiqueta de éxito (`[TOKIO-PG] '...'`) en verde, o plana sin terminal.
 pub fn tag_ok(name: &str, value: &str) -> String {
-    if !use_color() {
-        return format!("[{}] '{}'", name, value);
-    }
-    format!(
-        "{} {}",
-        format!("[{}]", name).green().bold(),
-        format!("'{}'", value).dimmed()
-    )
+    tag(name, value, true)
 }
 
+/// Etiqueta de error (`[TOKIO-PG] '...'`) en rojo, o plana sin terminal.
 pub fn tag_err(name: &str, value: &str) -> String {
-    if !use_color() {
-        return format!("[{}] '{}'", name, value);
-    }
-    format!(
-        "{} {}",
-        format!("[{}]", name).red().bold(),
-        format!("'{}'", value).red()
-    )
+    tag(name, value, false)
 }
 
+/// Línea de detalle `clave  valor` con sangría, para los bloques de error.
 pub fn detalle(indent: usize, clave: &str, valor: &str) -> String {
     let pad = " ".repeat(indent);
     if !use_color() {
@@ -86,28 +51,35 @@ pub fn detalle(indent: usize, clave: &str, valor: &str) -> String {
     format!("{}{:12} {}", pad, clave.dimmed(), valor)
 }
 
-// Tabla con anchos calculados sobre texto plano, coloreado después
+// Arma las filas planas una vez (método, ruta, acceso, descripción).
+fn filas(specs: &[RouteSpec]) -> Vec<[String; 4]> {
+    specs
+        .iter()
+        .map(|s| {
+            [
+                s.method.to_string(),
+                s.path.to_string(),
+                s.access.label().to_string(),
+                s.about.to_string(),
+            ]
+        })
+        .collect()
+}
+
+/// Dibuja la tabla de rutas del banner con anchos medidos sobre texto plano
+/// (los códigos ANSI se agregan después de rellenar, para no desalinear).
 pub fn table(specs: &[RouteSpec]) -> String {
     if specs.is_empty() {
         return String::new();
     }
-    // Calcular anchos sobre texto plano
-    let mut w_method = "MÉTODO".width();
-    let mut w_path = "RUTA".width();
-    let mut w_access = "ACCESO".width();
-    let mut w_desc = "DESCRIPCIÓN".width();
-    for s in specs {
-        w_method = w_method.max(s.method.width());
-        w_path = w_path.max(s.path.width());
-        let acc = match s.access {
-            Access::Public => "público",
-            Access::Session => "sesión",
-            Access::Admin => "admin",
-        };
-        w_access = w_access.max(acc.width());
-        w_desc = w_desc.max(s.about.width());
+    let rows = filas(specs);
+    let mut w = ["MÉTODO".width(), "RUTA".width(), "ACCESO".width(), "DESCRIPCIÓN".width()];
+    for r in &rows {
+        for (i, c) in r.iter().enumerate() {
+            w[i] = w[i].max(c.width());
+        }
     }
-    let total_w = w_method + 3 + w_path + 3 + w_access + 3 + w_desc;
+    let total_w = w[0] + 3 + w[1] + 3 + w[2] + 3 + w[3];
     let rule = "─".repeat(total_w);
     let mut out = String::new();
     if use_color() {
@@ -118,79 +90,55 @@ pub fn table(specs: &[RouteSpec]) -> String {
             "RUTA".bold(),
             "ACCESO".bold(),
             "DESCRIPCIÓN".bold(),
-            width = w_method,
-            width2 = w_path,
-            width3 = w_access
+            width = w[0],
+            width2 = w[1],
+            width3 = w[2]
         ));
         out.push_str(&format!("  {}\n", rule.dimmed()));
-        for s in specs {
-            let method_c = match s.method {
-                "GET" => format!("{}", s.method.green().bold()),
-                "POST" => format!("{}", s.method.cyan().bold()),
-                "PATCH" => format!("{}", s.method.magenta().bold()),
-                "DELETE" => format!("{}", s.method.red().bold()),
-                _ => format!("{}", s.method.white().bold()),
+        for r in &rows {
+            let method_c = match r[0].as_str() {
+                "GET" => format!("{}", r[0].green().bold()),
+                "POST" => format!("{}", r[0].cyan().bold()),
+                "PATCH" => format!("{}", r[0].magenta().bold()),
+                "DELETE" => format!("{}", r[0].red().bold()),
+                _ => format!("{}", r[0].white().bold()),
             };
-            let acc_str = match s.access {
-                Access::Public => "público",
-                Access::Session => "sesión",
-                Access::Admin => "admin",
+            let acc_c = match r[2].as_str() {
+                "público" => format!("{}", r[2].dimmed()),
+                "admin" => format!("{}", r[2].bold()),
+                _ => r[2].clone(),
             };
-            let acc_c = match s.access {
-                Access::Public => format!("{}", acc_str.dimmed()),
-                Access::Session => format!("{}", acc_str),
-                Access::Admin => format!("{}", acc_str.bold()),
-            };
-            // Colorear después de rellenar: calcular relleno con width plano, luego colorear
-            let m_pad = " ".repeat(w_method - s.method.width());
-            let p_pad = " ".repeat(w_path - s.path.width());
-            let a_pad = " ".repeat(w_access - acc_str.width());
+            let pads: Vec<String> =
+                r.iter().enumerate().map(|(i, c)| " ".repeat(w[i] - c.width())).collect();
             out.push_str(&format!(
                 "  {}{}   {}{}   {}{}   {}\n",
-                method_c,
-                m_pad,
-                s.path,
-                p_pad,
-                acc_c,
-                a_pad,
-                s.about.dimmed()
+                method_c, pads[0], r[1], pads[1], acc_c, pads[2], r[3].dimmed()
             ));
         }
         out.push_str(&format!("  {}\n", rule.dimmed()));
     } else {
         out.push_str(&format!(
             "  {:<width$}   {:<width2$}   {:<width3$}   {}\n",
-            "MÉTODO",
-            "RUTA",
-            "ACCESO",
-            "DESCRIPCIÓN",
-            width = w_method,
-            width2 = w_path,
-            width3 = w_access
+            "MÉTODO", "RUTA", "ACCESO", "DESCRIPCIÓN",
+            width = w[0],
+            width2 = w[1],
+            width3 = w[2]
         ));
-        for s in specs {
-            let acc_str = match s.access {
-                Access::Public => "público",
-                Access::Session => "sesión",
-                Access::Admin => "admin",
-            };
+        for r in &rows {
             out.push_str(&format!(
                 "  {:<width$}   {:<width2$}   {:<width3$}   {}\n",
-                s.method,
-                s.path,
-                acc_str,
-                s.about,
-                width = w_method,
-                width2 = w_path,
-                width3 = w_access
+                r[0], r[1], r[2], r[3],
+                width = w[0],
+                width2 = w[1],
+                width3 = w[2]
             ));
         }
     }
-    // Sin ANSI, sin regla ni tabla, ya está en out
-    // Para no-terminal, el caller usa modo plano
     out
 }
 
+/// Reconstruye la URL de Postgres con la contraseña tapada (`****`).
+/// La contraseña nunca aparece en un log, ni siquiera en el texto de un error.
 pub fn mask_url(cfg: &tokio_postgres::Config) -> String {
     let user = cfg.get_user().unwrap_or("unknown");
     let hosts: Vec<String> = cfg
@@ -244,40 +192,13 @@ impl ErrorReport {
     /// `io::Error` en la cadena. La contraseña nunca queda expuesta: el
     /// llamador pasa el texto por `redact` antes de imprimir.
     pub fn from_err(e: &(dyn StdError + 'static)) -> Self {
-        let resumen = e.to_string();
-        let mut causas = Vec::new();
-        let mut cur = e.source();
-        let mut idx = 1;
-        while let Some(c) = cur {
-            causas.push(format!("{}  {}", idx, c));
-            cur = c.source();
-            idx += 1;
-        }
-        // Detectar DbError
+        let todo = diag::causas(e);
+        let resumen = todo[0].clone();
+        let causas = todo.iter().skip(1).enumerate().map(|(i, c)| format!("{}  {}", i + 1, c)).collect();
         let mut campos = Vec::new();
         let mut pista = None;
-        // Buscar DbError en la cadena
-        let mut cur2: Option<&(dyn StdError + 'static)> = Some(e);
-        let mut db_err: Option<&DbError> = None;
-        let mut io_err: Option<&std::io::Error> = None;
-        while let Some(c) = cur2 {
-            if let Some(db) = c.downcast_ref::<DbError>() {
-                db_err = Some(db);
-                break;
-            }
-            if let Some(io) = c.downcast_ref::<std::io::Error>() {
-                io_err = Some(io);
-                break;
-            }
-            cur2 = c.source();
-        }
-        // También buscar directamente si e es DbError
-        if db_err.is_none() {
-            if let Some(db) = e.downcast_ref::<DbError>() {
-                db_err = Some(db);
-            }
-        }
-        if let Some(db) = db_err {
+        // Un solo recorrido: detecta DbError e io::Error a la vez.
+        if let Some(db) = diag::buscar::<DbError>(e) {
             campos.push(("sqlstate".to_string(), db.code().code().to_string()));
             campos.push(("severidad".to_string(), db.severity().to_string()));
             campos.push(("mensaje".to_string(), db.message().to_string()));
@@ -314,37 +235,29 @@ impl ErrorReport {
             if let Some(r) = db.routine() {
                 campos.push(("rutina".to_string(), r.to_string()));
             }
-            // Pista determinista
-            let code = db.code().code();
-            match code {
+            pista = match db.code().code() {
                 "28P01" | "28000" => {
-                    pista = Some("credenciales rechazadas: revisá DATABASE_URL".to_string())
+                    Some("credenciales rechazadas: revisá DATABASE_URL".to_string())
                 }
-                "3D000" => pista = Some("la base no existe: creala con createdb".to_string()),
+                "3D000" => Some("la base no existe: creala con createdb".to_string()),
                 "57P03" => {
-                    pista = Some("Postgres arrancando, reintentá en unos segundos".to_string())
+                    Some("Postgres arrancando, reintentá en unos segundos".to_string())
                 }
-                _ => {}
-            }
+                _ => None,
+            };
         }
-        if let Some(io) = io_err {
-            match io.kind() {
+        if pista.is_none()
+            && let Some(io) = diag::buscar::<std::io::Error>(e)
+        {
+            pista = match io.kind() {
                 std::io::ErrorKind::ConnectionRefused => {
-                    // Intentar extraer host:puerto del resumen
-                    pista = Some("no hay nada escuchando en el destino".to_string());
+                    Some("no hay nada escuchando en el destino".to_string())
                 }
                 std::io::ErrorKind::TimedOut => {
-                    pista = Some("timeout esperando al servidor".to_string())
+                    Some("timeout esperando al servidor".to_string())
                 }
-                _ => {}
-            }
-        }
-        if pista.is_none() {
-            if resumen.contains("Connection refused") {
-                pista = Some("no hay nada escuchando en el destino".to_string());
-            } else if resumen.contains("timeout") {
-                pista = Some("timeout esperando al servidor".to_string());
-            }
+                _ => None,
+            };
         }
         Self {
             resumen,
