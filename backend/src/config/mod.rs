@@ -22,10 +22,10 @@ fn optional(key: &str, default: &str) -> String {
 }
 
 fn optional_u32(key: &str, default: u32) -> u32 {
-    std::env::var(key)
-        .ok()
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(default)
+    match std::env::var(key) {
+        Ok(v) => v.parse().unwrap_or_else(|_| panic!("{key}={v} no es número")),
+        Err(_) => default,
+    }
 }
 
 /// Configuración completa del backend, cargada una vez en serve().

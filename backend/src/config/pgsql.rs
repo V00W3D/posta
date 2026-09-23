@@ -7,6 +7,10 @@ use super::Config;
 
 static POOL: OnceLock<Pool> = OnceLock::new();
 
+// Segundos de espera para crear y reciclar conexiones del pool.
+const CONN_CREATE_SECS: u64 = 5;
+const CONN_RECYCLE_SECS: u64 = 5;
+
 #[derive(Debug, thiserror::Error)]
 pub enum DbInitError {
     /// La URL no parsea como configuración de Postgres.
@@ -31,7 +35,11 @@ pub async fn init(config: &Config) -> Result<(), DbInitError> {
 
     let pg_cfg: tokio_postgres::Config = config.database_url.parse().map_err(DbInitError::Parse)?;
     let mut dead = PgConfig::default();
-    dead.host = pg_cfg.get_hosts().first().map(|h| match h { tokio_postgres::config::Host::Tcp(s) => s.clone(), _ => "localhost".to_string() });
+    dead.host = match pg_cfg.get_hosts().first() {
+        Some(tokio_postgres::config::Host::Tcp(s)) => Some(s.clone()),
+        Some(_) => panic!("socket Unix no soportado, usá host TCP"),
+        None => None,
+    };
     dead.port = pg_cfg.get_ports().first().copied();
     dead.user = pg_cfg.get_user().map(|s| s.to_string());
     dead.password = pg_cfg.get_password().map(|p| String::from_utf8_lossy(p).to_string());
@@ -40,8 +48,8 @@ pub async fn init(config: &Config) -> Result<(), DbInitError> {
         max_size: config.pool_max as usize,
         timeouts: Timeouts {
             wait: Some(Duration::from_secs(config.pool_timeout_secs)),
-            create: Some(Duration::from_secs(5)),
-            recycle: Some(Duration::from_secs(5)),
+            create: Some(Duration::from_secs(CONN_CREATE_SECS)),
+            recycle: Some(Duration::from_secs(CONN_RECYCLE_SECS)),
         },
         ..Default::default()
     });
@@ -53,7 +61,9 @@ pub async fn init(config: &Config) -> Result<(), DbInitError> {
         "#)
         .await
         .map_err(DbInitError::Select)?;
-    let _ = POOL.set(pool);
+    if POOL.set(pool).is_err() {
+        tracing::warn!("pool ya inicializado, se conserva el primero");
+    }
     Ok(())
 }
 

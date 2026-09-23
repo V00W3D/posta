@@ -86,7 +86,7 @@ pub async fn handle() -> impl actix_web::Responder {
         },
     };
     let ok = db_status.status == "ok";
-    let uptime = START.get().map(|s| s.elapsed().as_secs()).unwrap_or(0);
+    let uptime = START.get().expect("mark_start() antes de handle()").elapsed().as_secs();
     let body = Health {
         status: if ok { "ok" } else { "degraded" },
         service: "posta-backend",
@@ -94,11 +94,7 @@ pub async fn handle() -> impl actix_web::Responder {
         uptime_s: uptime,
         db: db_status,
     };
-    let mut res = if ok {
-        res::status(200).json(body)
-    } else {
-        res::status(503).json(body)
-    };
+    let mut res = res::status(if ok { 200 } else { 503 }).json(body);
     res.headers_mut().insert(
         actix_web::http::header::CACHE_CONTROL,
         actix_web::http::header::HeaderValue::from_static("no-store"),

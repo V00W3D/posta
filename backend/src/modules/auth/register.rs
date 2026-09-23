@@ -69,10 +69,10 @@ pub struct Output {
 ///
 /// # Errors
 ///
-/// `AppError::Validation` si la nacionalidad no existe; `AppError::Conflict`
-/// si el username o email ya están tomados; `AppError::Internal` si falta el
-/// seed (`roles`, `device_types`) o falla la base a mitad de camino (con
-/// ROLLBACK, sin filas huérfanas).
+/// `AppError::Conflict` si el username o email ya están tomados;
+/// `AppError::Validation` si los campos no pasan validación;
+/// `AppError::Internal` si falta el seed (`roles`, `device_types`) o falla
+/// la base a mitad de camino (con ROLLBACK, sin filas huérfanas).
 pub async fn execute(input: Input) -> Result<Output, AppError> {
     let pass_hash = hash_password(&input.password).await?;
     let (token, token_hash) = generate_token();
@@ -118,8 +118,10 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
         .await?
         .get(0);
 
-        let (kinds, names, positions) =
-            super::utils::split_names(&input.first_name, &input.middle_names, &input.last_names);
+        let parts = super::utils::split_names(&input.first_name, &input.middle_names, &input.last_names);
+        let kinds: Vec<&str> = parts.iter().map(|p| p.kind).collect();
+        let names: Vec<&str> = parts.iter().map(|p| p.name).collect();
+        let positions: Vec<i16> = parts.iter().map(|p| p.position).collect();
         c.execute(
             r#"
             INSERT INTO user_names (user_id, kind, name, position)

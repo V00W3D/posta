@@ -32,8 +32,9 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
-    // 2. Rutas reales (registro único); HEAD no se lista, es alias de GET /
-    let specs: Vec<routes::RouteSpec> = routes::all_routes()
+    // 2. Rutas reales una sola vez: banner, openapi y mount comparten el Vec.
+    let entries = routes::all_routes();
+    let specs: Vec<routes::RouteSpec> = entries
         .iter()
         .filter(|(s, _)| s.method != "HEAD")
         .map(|(s, _)| s.clone())
@@ -56,6 +57,8 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
 
     let res = server::run(&bind, origins, move |cfg| {
         cfg.app_data(json_cfg.clone());
+        // `Entry` (actix `Route`) no es `Clone`: el mount necesita su propio
+        // registro fresco por worker; el Vec de arriba alimenta banner/openapi.
         routes::mount(cfg, routes::all_routes());
         routes::mount_docs(cfg, spec_json.clone(), docs_html.clone());
     })
@@ -64,28 +67,26 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     match res {
         Ok(()) => Ok(()),
         Err(e) => {
-            let report = logfmt::ErrorReport::from_err(&e);
-            println!(
-                "{}",
-                logfmt::tag_err(
-                    "ACTIX",
-                    &format!("no se pudo escuchar en {}: {}", bind, report.resumen)
-                )
-            );
-            for (k, v) in report.campos {
-                println!("{}", logfmt::detalle("[ACTIX] ".len() + 2, &k, &v));
-            }
-            for (i, c) in report.causas.iter().enumerate() {
-                println!(
-                    "{}",
-                    logfmt::detalle("[ACTIX] ".len() + 2, "causa", &format!("{}  {}", i + 1, c))
-                );
-            }
-            if let Some(p) = report.pista {
-                println!("{}", logfmt::detalle("[ACTIX] ".len() + 2, "pista", &p));
-            }
+            report("ACTIX", &e, &[]);
             Err(Box::new(e))
         }
+    }
+}
+
+/// Imprime un `ErrorReport` con redactado de secretos: tag, campos, causas y pista.
+fn report<E: StdError + 'static>(tag: &str, e: &E, secrets: &[String]) {
+    let r = logfmt::ErrorReport::from_err(e);
+    let first = if r.causas.is_empty() { r.resumen.clone() } else { r.causas[0].clone() };
+    let pad = format!("[{tag}] ").len() + 2;
+    println!("{}", logfmt::tag_err(tag, &logfmt::redact(&first, secrets)));
+    for (k, v) in &r.campos {
+        println!("{}", logfmt::detalle(pad, k, &logfmt::redact(v, secrets)));
+    }
+    for (i, c) in r.causas.iter().enumerate() {
+        println!("{}", logfmt::detalle(pad, "causa", &format!("{}  {}", i + 1, logfmt::redact(c, secrets))));
+    }
+    if let Some(p) = r.pista {
+        println!("{}", logfmt::detalle(pad, "pista", &p));
     }
 }
 
@@ -94,35 +95,7 @@ fn report_db_error(e: &DbInitError, pg_cfg: &tokio_postgres::Config) {
         .get_password()
         .map(|p| String::from_utf8_lossy(p).to_string())
         .unwrap_or_default()];
-    let report = logfmt::ErrorReport::from_err(e as &dyn StdError);
-    let first = if report.causas.is_empty() {
-        report.resumen.clone()
-    } else {
-        report.causas[0].clone()
-    };
-    println!(
-        "{}",
-        logfmt::tag_err("TOKIO-PG", &logfmt::redact(&first, &secrets))
-    );
-    for (k, v) in &report.campos {
-        println!(
-            "{}",
-            logfmt::detalle("[TOKIO-PG] ".len() + 2, k, &logfmt::redact(v, &secrets))
-        );
-    }
-    for (i, c) in report.causas.iter().enumerate() {
-        println!(
-            "{}",
-            logfmt::detalle(
-                "[TOKIO-PG] ".len() + 2,
-                "causa",
-                &format!("{}  {}", i + 1, logfmt::redact(c, &secrets))
-            )
-        );
-    }
-    if let Some(p) = report.pista {
-        println!("{}", logfmt::detalle("[TOKIO-PG] ".len() + 2, "pista", &p));
-    }
+    report("TOKIO-PG", e, &secrets);
     if std::env::var("RUST_LOG")
         .map(|v| v.contains("debug"))
         .unwrap_or(false)
