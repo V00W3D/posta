@@ -1,8 +1,3 @@
-// TYPE: Functional
-// ROLE: Arranque nativo actix+rutas que consume utils/*.
-// RESPONSIBILITY: Iniciar pgsql, listar rutas reales, servir. Sin ceremonia.
-// MAIN OPERATION: serve().
-
 use std::error::Error as StdError;
 
 use actix_web::web;
@@ -38,7 +33,7 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     // 2. Rutas reales (registro único); HEAD no se lista, es alias de GET /
-    let specs: Vec<logfmt::RouteSpec> = routes::all_routes()
+    let specs: Vec<routes::RouteSpec> = routes::all_routes()
         .iter()
         .filter(|(s, _)| s.method != "HEAD")
         .map(|(s, _)| s.clone())

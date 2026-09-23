@@ -1,7 +1,3 @@
-// TYPE: Functional
-// ROLE: Punto de entrada del backend.
-// RESPONSIBILITY: Declarar módulos, cargar .env, logging y delegar en config::http::serve().
-
 pub mod config;
 pub mod modules;
 pub mod utils;

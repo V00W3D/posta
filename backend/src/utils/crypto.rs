@@ -1,5 +1,14 @@
 use crate::utils::error::AppError;
 
+// Corre un closure bloqueante en el pool aparte; el join roto viaja como interno.
+async fn blocking<T, F>(f: F, join_msg: &'static str) -> Result<T, AppError>
+where
+    F: FnOnce() -> Result<T, AppError> + Send + 'static,
+    T: Send + 'static,
+{
+    tokio::task::spawn_blocking(f).await.map_err(|e| AppError::internal(format!("{join_msg}: {e}")))?
+}
+
 // Constructor compartido de Argon2id con los parámetros por defecto.
 fn argon2() -> argon2::Argon2<'static> {
     argon2::Argon2::default()
@@ -12,15 +21,14 @@ fn argon2() -> argon2::Argon2<'static> {
 /// Devuelve `AppError::Internal` si Argon2 falla (el algoritmo está roto).
 pub async fn hash_password(plain: &str) -> Result<String, AppError> {
     let owned = plain.to_owned();
-    tokio::task::spawn_blocking(move || {
-        use argon2::PasswordHasher;
-        argon2()
-            .hash_password(owned.as_bytes())
-            .map(|h| h.to_string())
-            .map_err(|e| AppError::internal(format!("argon2 hash: {e}")))
-    })
+    blocking(
+        move || {
+            use argon2::PasswordHasher;
+            argon2().hash_password(owned.as_bytes()).map(|h| h.to_string()).map_err(|e| AppError::internal(format!("argon2 hash: {e}")))
+        },
+        "argon2 join",
+    )
     .await
-    .map_err(|e| AppError::internal(format!("argon2 join: {e}")))?
 }
 
 /// Verifica una clave contra su hash. Cualquier fallo (hash roto o clave
@@ -33,16 +41,17 @@ pub async fn hash_password(plain: &str) -> Result<String, AppError> {
 pub async fn verify_password(plain: &str, hash: &str) -> Result<(), AppError> {
     let owned_plain = plain.to_owned();
     let owned_hash = hash.to_owned();
-    tokio::task::spawn_blocking(move || {
-        use argon2::PasswordVerifier;
-        use argon2::password_hash::phc::PasswordHash;
-        let parsed = PasswordHash::new(&owned_hash).map_err(|_| AppError::Unauthorized)?;
-        argon2()
-            .verify_password(owned_plain.as_bytes(), &parsed)
-            .map_err(|_| AppError::Unauthorized)
-    })
+    blocking(
+        move || {
+            use argon2::PasswordVerifier;
+            use argon2::password_hash::phc::PasswordHash;
+            let parsed = PasswordHash::new(&owned_hash).map_err(|_| AppError::Unauthorized)?;
+            argon2().verify_password(owned_plain.as_bytes(), &parsed).map_err(|_| AppError::Unauthorized)
+        },
+        "argon2 join",
+    )
     .await
-    .map_err(|_| AppError::Unauthorized)?
+    .map_err(|_| AppError::Unauthorized)
 }
 
 /// SHA-256 en hex de un texto. Se usa para guardar huellas y tokens sin

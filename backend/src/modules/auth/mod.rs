@@ -1,8 +1,5 @@
-// TYPE: Functional
-// ROLE: Módulo auth — concatena las rutas de sus endpoints.
-// RESPONSIBILITY: Cada endpoint vive en su propio archivo (contrato+service+ruta).
-
 pub mod register;
+pub mod utils;
 
 use crate::utils::routes::Entry;
 

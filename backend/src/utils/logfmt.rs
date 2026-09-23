@@ -140,7 +140,7 @@ pub fn table(specs: &[RouteSpec]) -> String {
 /// Reconstruye la URL de Postgres con la contraseña tapada (`****`).
 /// La contraseña nunca aparece en un log, ni siquiera en el texto de un error.
 pub fn mask_url(cfg: &tokio_postgres::Config) -> String {
-    let user = cfg.get_user().unwrap_or("unknown");
+    let user = cfg.get_user().unwrap_or("missing-user");
     let hosts: Vec<String> = cfg
         .get_hosts()
         .iter()
@@ -153,12 +153,12 @@ pub fn mask_url(cfg: &tokio_postgres::Config) -> String {
         })
         .collect();
     let host_str = if hosts.is_empty() {
-        "unknown".to_string()
+        "missing-host".to_string()
     } else {
         hosts.join(",")
     };
     let port = cfg.get_ports().first().copied().unwrap_or(5432);
-    let db = cfg.get_dbname().unwrap_or("unknown");
+    let db = cfg.get_dbname().unwrap_or("missing-dbname");
     let has_pass = cfg.get_password().is_some();
     if has_pass {
         format!("postgres://{}:****@{}:{}/{}", user, host_str, port, db)

@@ -70,17 +70,22 @@ fn chain(e: &dyn StdError) -> String {
     crate::utils::diag::causas(e).join(" <- ")
 }
 
+/// Mensaje amable según la constraint única violada; genérico si es otra.
+fn friendly_constraint(constraint: &str) -> String {
+    match constraint {
+        "users_username_key" => "El username ya existe".into(),
+        "users_email_key" => "El email ya existe".into(),
+        _ => "El recurso ya existe".into(),
+    }
+}
+
 impl From<tokio_postgres::Error> for AppError {
     fn from(e: tokio_postgres::Error) -> Self {
         if let Some(db) = e.as_db_error() {
             let code = db.code();
             let constraint = db.constraint().unwrap_or("");
             if *code == SqlState::UNIQUE_VIOLATION {
-                return Self::Conflict(match constraint {
-                    "users_username_key" => "El username ya existe".into(),
-                    "users_email_key" => "El email ya existe".into(),
-                    _ => "El recurso ya existe".into(),
-                });
+                return Self::Conflict(friendly_constraint(constraint));
             }
             if *code == SqlState::FOREIGN_KEY_VIOLATION
                 || *code == SqlState::CHECK_VIOLATION
@@ -104,7 +109,22 @@ impl From<tokio_postgres::Error> for AppError {
 
 impl From<deadpool_postgres::PoolError> for AppError {
     fn from(e: deadpool_postgres::PoolError) -> Self {
-        Self::Internal(chain(&e))
+        // Timeouts/agotamiento/cierre → 503; el resto conserva la causa en 500.
+        match e {
+            deadpool_postgres::PoolError::Timeout(_)
+            | deadpool_postgres::PoolError::Closed
+            | deadpool_postgres::PoolError::NoRuntimeSpecified => Self::Unavailable,
+            ref other => {
+                // Sin mirar texto: solo un timeout de E/S real es 503, el resto es 500.
+                let es_timeout_io = crate::utils::diag::buscar::<std::io::Error>(other)
+                    .is_some_and(|io| io.kind() == std::io::ErrorKind::TimedOut);
+                if es_timeout_io {
+                    Self::Unavailable
+                } else {
+                    Self::Internal(chain(other))
+                }
+            }
+        }
     }
 }
 

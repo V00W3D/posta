@@ -1,11 +1,7 @@
-// TYPE: Functional
-// ROLE: Configuración + arranque nativo (actix + postgres) que consume utils/*.
-// RESPONSIBILITY: Exponer Config/load y los inicializadores http.rs (actix+rutas)
-//                  y pgsql.rs (pool tokio-postgres). Nativo, sin ceremonia.
-// DEFINES: Config.
-
 pub mod http;
 pub mod pgsql;
+
+/// Configuración completa del backend, cargada una vez en `serve()`.
 
 /// Lee una variable de entorno que DEBE existir. Si falta, paniquea con mensaje claro.
 ///
@@ -43,6 +39,10 @@ pub struct Config {
     pub cors_origins: Vec<String>,
 }
 
+/// Orígenes locales por defecto (frontend en 1420). Fuente única.
+pub const DEFAULT_ORIGINS: [&str; 2] =
+    ["http://localhost:1420", "http://127.0.0.1:1420"];
+
 impl Config {
     pub fn load() -> Self {
         let cors_origins = std::env::var("CORS_ORIGINS")
@@ -53,10 +53,7 @@ impl Config {
                     .collect()
             })
             .unwrap_or_else(|_| {
-                vec![
-                    "http://localhost:1420".to_string(),
-                    "http://127.0.0.1:1420".to_string(),
-                ]
+                DEFAULT_ORIGINS.iter().map(|s| s.to_string()).collect()
             });
         Self {
             database_url: required("DATABASE_URL"),

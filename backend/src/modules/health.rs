@@ -6,6 +6,7 @@ use serde::Serialize;
 use utoipa::ToSchema;
 
 use crate::utils::db;
+use crate::utils::error::AppError;
 use crate::utils::routes::{Access, DocResponse};
 use crate::utils::res;
 use crate::utils::routes::{Entry, endpoint};
@@ -63,10 +64,9 @@ pub async fn handle() -> impl actix_web::Responder {
             error: None,
         },
         Ok(Err(e)) => {
-            let cat = if e.to_string().contains("timeout") {
-                "timeout"
-            } else {
-                "error"
+            let cat = match e {
+                AppError::Unavailable => "timeout",
+                _ => "error",
             };
             DbHealth {
                 status: "error",

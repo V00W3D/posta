@@ -1,9 +1,3 @@
-// TYPE: Functional
-// ROLE: PostgreSQL con pool — una conexión por service, pedida una sola vez.
-// RESPONSIBILITY: Crear el pool al arrancar (con SELECT 1 de prueba) y exponer
-//                  pool(). Cada service que escribe pide UNA con db::conn().
-// MAIN OPERATION: init(), pool().
-
 use std::sync::OnceLock;
 
 use deadpool_postgres::{Config as PgConfig, Pool, Runtime};
@@ -15,16 +9,22 @@ static POOL: OnceLock<Pool> = OnceLock::new();
 
 #[derive(Debug, thiserror::Error)]
 pub enum DbInitError {
+    /// La URL no parsea como configuración de Postgres.
     #[error("parseo de DATABASE_URL falló")]
     Parse(#[source] tokio_postgres::Error),
+    /// Deadpool no pudo armar el pool con esa configuración.
     #[error("creación del pool falló")]
     Pool(#[source] deadpool_postgres::CreatePoolError),
+    /// No se pudo sacar una conexión (la base no responde o el pool se agotó).
     #[error("pool.get() falló, ¿Postgres está corriendo?")]
     Get(#[source] deadpool_postgres::PoolError),
+    /// La conexión abre pero no responde al `SELECT 1` de prueba.
     #[error("SELECT 1 falló")]
     Select(#[source] tokio_postgres::Error),
 }
 
+/// Crea el pool y lo prueba con un `SELECT 1` real: `create_pool` es
+/// perezoso y sin esa prueba un arranque diría éxito sin base.
 pub async fn init(config: &Config) -> Result<(), DbInitError> {
     use deadpool_postgres::{PoolConfig, Timeouts};
     use std::time::Duration;
@@ -52,6 +52,12 @@ pub async fn init(config: &Config) -> Result<(), DbInitError> {
     Ok(())
 }
 
+/// Devuelve el pool global. Panica si `init()` no corrió antes.
+///
+/// # Panics
+///
+/// Panica cuando se usa antes de `init()`: es un bug de arranque, nunca un
+/// error de runtime.
 pub fn pool() -> &'static Pool {
     POOL.get().expect("pgsql::init() antes de usar la base")
 }

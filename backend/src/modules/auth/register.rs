@@ -78,34 +78,25 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
     let (token, token_hash) = generate_token();
 
     // Una sola conexión para todo: BEGIN/COMMIT solo valen sobre la misma.
-    let c = db::conn().await?;
-    c.execute("BEGIN", &[]).await?;
-    let out: Result<Output, AppError> = async {
-        let role_row = c.query_opt("SELECT id FROM roles WHERE name = $1", &[&"user"]).await?;
-        let role_id: Uuid = role_row.ok_or_else(|| AppError::internal("seed incompleto: falta el rol 'user'"))?.get(0);
-        let dev_row = c.query_opt("SELECT id FROM device_types WHERE name = $1", &[&"web"]).await?;
-        let device_type_id: Uuid = dev_row.ok_or_else(|| AppError::internal("seed incompleto: falta el device_type 'web'"))?.get(0);
+    db::tx(|c| Box::pin(async move {
+        let role_id: Uuid = db::req(c.query_opt("SELECT id FROM roles WHERE name = $1", &[&"user"]).await?, || AppError::internal("seed incompleto: falta el rol 'user'"))?.get(0);
+        let device_type_id: Uuid = db::req(c.query_opt("SELECT id FROM device_types WHERE name = $1", &[&"web"]).await?, || AppError::internal("seed incompleto: falta el device_type 'web'"))?.get(0);
 
-        let user_id: Uuid = c.query_one("INSERT INTO users (username, pass_hash, email, role_id) VALUES ($1, $2, $3, $4) RETURNING id", &[&input.username, &pass_hash, &input.email, &role_id]).await?.get(0);
+        let user_id: Uuid = db::one(c, "INSERT INTO users (username, pass_hash, email, role_id) VALUES ($1, $2, $3, $4) RETURNING id", &[&input.username, &pass_hash, &input.email, &role_id]).await?.get(0);
 
         let (kinds, names, positions) =
             super::utils::split_names(&input.first_name, &input.middle_names, &input.last_names);
         c.execute("INSERT INTO user_names (user_id, kind, name, position) SELECT $1::uuid, t.k, t.n, t.p FROM UNNEST($2::text[], $3::text[], $4::int2[]) AS t(k, n, p)", &[&user_id, &kinds, &names, &positions]).await?;
 
         let fp = hash_token(&format!("register-{user_id}"));
-        let device_id: Uuid = c.query_one("INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent) VALUES ($1, $2, 'posta-register') RETURNING id", &[&device_type_id, &fp]).await?.get(0);
+        let device_id: Uuid = db::one(c, "INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent) VALUES ($1, $2, 'posta-register') RETURNING id", &[&device_type_id, &fp]).await?.get(0);
 
         c.execute("INSERT INTO sessions (user_id, device_id, token_hash, expires_at) VALUES ($1, $2, $3, now() + interval '30 days')", &[&user_id, &device_id, &token_hash]).await?;
 
-        c.execute("COMMIT", &[]).await?;
         tracing::info!(%user_id, "usuario registrado");
         Ok(Output { token, user_id })
-    }
-    .await;
-    if out.is_err() {
-        let _ = c.execute("ROLLBACK", &[]).await;
-    }
-    out
+    }))
+    .await
 }
 
 /// ===========================================================================

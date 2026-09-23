@@ -128,9 +128,10 @@ pub fn mount(cfg: &mut web::ServiceConfig, entries: Vec<Entry>) {
 
 // Endpoint que crea: recibe el service pelado (validate + 201 van adentro).
 // La ruta queda: created("/register", Access::Public, "...", execute)
-/// Registra un endpoint de creación: valida el body, ejecuta el service y
-/// responde 201 con el `Output`. El service se pasa por nombre, sin closure.
-pub fn created<I, O, F, Fut>(
+/// Registra un endpoint con el código dado: valida el body, ejecuta el
+/// service y responde con ese `status`. `created` es este mismo con 201.
+pub fn respond_with<I, O, F, Fut>(
+    status: u16,
     path: &'static str,
     access: Access,
     about: &'static str,
@@ -152,13 +153,35 @@ where
         async move {
             let input = b.into_inner();
             input.validate()?;
-            Ok::<_, AppError>(res::status(201).json(service(input).await?))
+            Ok::<_, AppError>(res::status(status).json(service(input).await?))
         }
     };
     (
         RouteSpec { method: "POST", path, access, about, tag, docs, request, request_example, responses },
         web::post().to(h),
     )
+}
+
+/// Registra un endpoint de creación: valida el body, ejecuta el service y
+/// responde 201 con el `Output`. El service se pasa por nombre, sin closure.
+pub fn created<I, O, F, Fut>(
+    path: &'static str,
+    access: Access,
+    about: &'static str,
+    tag: &'static str,
+    docs: Option<&'static str>,
+    request: Option<&'static str>,
+    request_example: Option<&'static str>,
+    responses: &'static [DocResponse],
+    service: F,
+) -> Entry
+where
+    I: Validate + for<'de> Deserialize<'de> + 'static,
+    O: Serialize + 'static,
+    F: Fn(I) -> Fut + Clone + Send + Sync + 'static,
+    Fut: std::future::Future<Output = Result<O, AppError>> + 'static,
+{
+    respond_with(201, path, access, about, tag, docs, request, request_example, responses, service)
 }
 
 use crate::modules::{auth, health};
