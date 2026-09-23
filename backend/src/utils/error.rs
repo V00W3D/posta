@@ -134,7 +134,7 @@ impl ResponseError for AppError {
     }
 }
 
-/// Sobre de error de la API: código máquina más mensaje para humanos.
+/// Error de la API: código máquina más mensaje para humanos.
 #[derive(Serialize, ToSchema)]
 pub struct ErrorEnvelope {
     /// Detalle del error.

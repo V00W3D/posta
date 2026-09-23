@@ -225,7 +225,7 @@ use crate::utils::error::{ErrorDetail, ErrorEnvelope};
 /// Presentación de la API para la spec (markdown, la renderiza Scalar).
 /// Solo afirma lo que el código hace: endpoints públicos, sobre de error y
 /// salud en objeto plano.
-const INFO_DESCRIPTION: &str = "API de **Posta**, la cartelera hiperlocal: los vecinos publican *postas* (lo que venden, buscan, encontraron o quieren avisar).\n\n* Los endpoints actuales son **públicos**: ninguno exige autenticación. `POST /register` devuelve un token de sesión para cuando haga falta.\n* Los errores usan el sobre `{ \"error\": { \"code\", \"message\" } }`: `code` es máquina (`VALIDATION`, `CONFLICT`, ...) y `message` es para mostrar.\n* La salud (`GET /`) es un objeto plano a propósito: los monitores no desempacan sobres.";
+const INFO_DESCRIPTION: &str = "API de **Posta**, la cartelera hiperlocal: los vecinos publican *postas* (lo que venden, buscan, encontraron o quieren avisar).\n\n* Los endpoints actuales son **públicos**: ninguno exige autenticación. `POST /register` emite un token de sesión, para cuando los endpoints la requieran.\n* Los errores responden `{ \"error\": { \"code\", \"message\" } }`: `code` es máquina (`VALIDATION`, `CONFLICT`, ...) y `message` es para mostrar.\n* La salud (`GET /`) es un objeto plano a propósito: los monitores no desenvuelven formatos.";
 
 /// Arma la spec OpenAPI desde el registro único: cada Entry no-HEAD aporta su
 /// operación con explicación larga, body con ejemplo y respuestas con
@@ -280,12 +280,12 @@ pub fn openapi() -> OpenApi {
     let mut info = Info::new("Posta", env!("CARGO_PKG_VERSION"));
     info.description = Some(INFO_DESCRIPTION.to_string());
     let mut api = OpenApi::new(info, paths);
-    let mut cuentas = Tag::new("cuentas");
-    cuentas.description = Some("Cuentas de usuario: registro y sesiones.".to_string());
+    let mut auth = Tag::new("Auth");
+    auth.description = Some("Autenticación: registro de cuentas y emisión de sesiones.".to_string());
     let mut salud = Tag::new("salud");
     salud.description =
         Some("Estado del servicio y la base, para monitores.".to_string());
-    api.tags = Some(vec![cuentas, salud]);
+    api.tags = Some(vec![auth, salud]);
     api.components = Some(
         ComponentsBuilder::new()
             .schema_from::<RegisterInput>()

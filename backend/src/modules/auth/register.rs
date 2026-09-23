@@ -46,9 +46,9 @@ pub struct Input {
 
 #[derive(Serialize, Debug, ToSchema)]
 #[schema(as = RegisterOutput)]
-/// Cuenta recién creada, con su sesión inicial de 30 días.
+/// Cuenta creada y sesión inicial emitida (30 días).
 pub struct Output {
-    /// Token de la sesión. Se muestra una sola vez: guardado queda su hash.
+    /// Token portador de la sesión. Se exhibe una sola vez: en la base solo persiste su hash.
     pub token: String,
     /// Id del usuario creado, en formato uuid.
     #[schema(value_type = String)]
@@ -148,10 +148,10 @@ pub fn route() -> Entry {
     created(
         "/register",
         Access::Public,
-        "Crea una cuenta con su sesión inicial",
-        "cuentas",
+        "Crea una cuenta y emite su sesión inicial",
+        "Auth",
         Some(
-            "Crea usuario, nombres, dispositivo y sesión (30 días) en una transacción: todo o nada.\n\n* `400`: algún campo no pasó validación o el JSON vino incompleto.\n* `409`: el username o el email ya están tomados.\n* El token se muestra una sola vez: guardado queda su hash.",
+            "Crea usuario, nombres, dispositivo y sesión (30 días) en una transacción: todo o nada.\n\n* `400`: el cuerpo no pasó validación o vino incompleto.\n* `409`: el username o el email ya pertenecen a otra cuenta.\n* El token es portador (`Authorization: Bearer`): se exhibe una sola vez.",
         ),
         Some("RegisterInput"),
         Some(r#"{"username":"juan_perez","email":"juan@example.com","password":"clave1234","first_name":"Juan","middle_names":[],"last_names":["Perez"]}"#),
@@ -159,19 +159,19 @@ pub fn route() -> Entry {
             DocResponse {
                 code: 201,
                 schema: "RegisterOutput",
-                about: "Cuenta creada con su sesión inicial de 30 días.",
+                about: "Cuenta creada; el token abre la sesión inicial (30 días).",
                 example: Some(r#"{"token":"ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12","user_id":"123e4567-e89b-12d3-a456-426614174000"}"#),
             },
             DocResponse {
                 code: 400,
                 schema: "ErrorEnvelope",
-                about: "Algún campo no pasó validación o el JSON vino incompleto.",
+                about: "El cuerpo no pasó validación o vino incompleto.",
                 example: Some(r#"{"error":{"code":"VALIDATION","message":"Datos inválidos: username: el usuario mide 3 a 30 caracteres"}}"#),
             },
             DocResponse {
                 code: 409,
                 schema: "ErrorEnvelope",
-                about: "El username o el email ya están tomados.",
+                about: "El username o el email ya pertenecen a otra cuenta.",
                 example: Some(r#"{"error":{"code":"CONFLICT","message":"Conflicto: El username ya existe"}}"#),
             },
             DocResponse {
