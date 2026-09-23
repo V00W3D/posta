@@ -9,7 +9,7 @@ pub mod handlers {
     pub mod health;
 }
 
-use crate::utils::logfmt::Access;
+use crate::utils::logfmt::{Access, DocResponse};
 use crate::utils::routes::{Entry, get, head};
 
 pub fn routes() -> Vec<Entry> {
@@ -18,16 +18,48 @@ pub fn routes() -> Vec<Entry> {
             "/",
             Access::Public,
             "Salud del servicio y la base",
+            "salud",
+            Some("`200` si la base responde, `503` si no. En ambos casos devuelve el mismo objeto para diagnosticar."),
             None,
-            &[(200, "Health"), (503, "Health")],
+            None,
+            &[
+                DocResponse {
+                    code: 200,
+                    schema: "Health",
+                    about: "Servicio y base operativos.",
+                    example: Some(r#"{"status":"ok","service":"posta-backend","version":"0.1.0","uptime_s":513,"db":{"status":"ok","latency_ms":1,"error":null}}"#),
+                },
+                DocResponse {
+                    code: 503,
+                    schema: "Health",
+                    about: "La base no responde; el servicio sigue vivo.",
+                    example: Some(r#"{"status":"degraded","service":"posta-backend","version":"0.1.0","uptime_s":513,"db":{"status":"error","latency_ms":null,"error":"timeout"}}"#),
+                },
+            ],
             handlers::health::handle,
         ),
         head(
             "/",
             Access::Public,
             "Salud del servicio y la base",
+            "salud",
+            Some("`200` si la base responde, `503` si no. En ambos casos devuelve el mismo objeto para diagnosticar."),
             None,
-            &[(200, "Health"), (503, "Health")],
+            None,
+            &[
+                DocResponse {
+                    code: 200,
+                    schema: "Health",
+                    about: "Servicio y base operativos.",
+                    example: Some(r#"{"status":"ok","service":"posta-backend","version":"0.1.0","uptime_s":513,"db":{"status":"ok","latency_ms":1,"error":null}}"#),
+                },
+                DocResponse {
+                    code: 503,
+                    schema: "Health",
+                    about: "La base no responde; el servicio sigue vivo.",
+                    example: Some(r#"{"status":"degraded","service":"posta-backend","version":"0.1.0","uptime_s":513,"db":{"status":"error","latency_ms":null,"error":"timeout"}}"#),
+                },
+            ],
             handlers::health::handle,
         ),
     ]

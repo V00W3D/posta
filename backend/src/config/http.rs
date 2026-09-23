@@ -40,7 +40,7 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     // 3. Spec OpenAPI desde el mismo registro (pura, sin base ni red)
     let spec = routes::openapi();
     let spec_json = serde_json::to_string(&spec)?;
-    let docs_html = utoipa_scalar::Scalar::new(spec).to_html();
+    let docs_html = utoipa_scalar::Scalar::new(spec).title("Posta — API").to_html();
 
     // 4. URLs clickeables antes de bloquear en run(); si el bind falla, el
     // reporte de abajo lo dice enseguida.

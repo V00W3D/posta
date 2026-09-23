@@ -12,7 +12,7 @@ use utoipa::ToSchema;
 
 use crate::utils::deal;
 use crate::utils::{crypto::{fingerprint, generate_token, hash_password}, db, error::AppError};
-use crate::utils::logfmt::Access;
+use crate::utils::logfmt::{Access, DocResponse};
 use crate::utils::routes::{Entry, created};
 
 // La validación vive en los atributos de cada campo; el service no valida.
@@ -149,12 +149,37 @@ pub fn route() -> Entry {
         "/register",
         Access::Public,
         "Crea una cuenta con su sesión inicial",
+        "cuentas",
+        Some(
+            "Crea usuario, nombres, dispositivo y sesión (30 días) en una transacción: todo o nada.\n\n* `400`: algún campo no pasó validación o el JSON vino incompleto.\n* `409`: el username o el email ya están tomados.\n* El token se muestra una sola vez: guardado queda su hash.",
+        ),
         Some("RegisterInput"),
+        Some(r#"{"username":"juan_perez","email":"juan@example.com","password":"clave1234","first_name":"Juan","middle_names":[],"last_names":["Perez"]}"#),
         &[
-            (201, "RegisterOutput"),
-            (400, "ErrorEnvelope"),
-            (409, "ErrorEnvelope"),
-            (500, "ErrorEnvelope"),
+            DocResponse {
+                code: 201,
+                schema: "RegisterOutput",
+                about: "Cuenta creada con su sesión inicial de 30 días.",
+                example: Some(r#"{"token":"ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12","user_id":"123e4567-e89b-12d3-a456-426614174000"}"#),
+            },
+            DocResponse {
+                code: 400,
+                schema: "ErrorEnvelope",
+                about: "Algún campo no pasó validación o el JSON vino incompleto.",
+                example: Some(r#"{"error":{"code":"VALIDATION","message":"Datos inválidos: username: el usuario mide 3 a 30 caracteres"}}"#),
+            },
+            DocResponse {
+                code: 409,
+                schema: "ErrorEnvelope",
+                about: "El username o el email ya están tomados.",
+                example: Some(r#"{"error":{"code":"CONFLICT","message":"Conflicto: El username ya existe"}}"#),
+            },
+            DocResponse {
+                code: 500,
+                schema: "ErrorEnvelope",
+                about: "Fallo interno: el detalle queda en el log, al cliente va mensaje genérico.",
+                example: Some(r#"{"error":{"code":"INTERNAL","message":"Error interno del servidor"}}"#),
+            },
         ],
         execute,
     )

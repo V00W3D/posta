@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use validator::Validate;
 
 use crate::utils::error::AppError;
-use crate::utils::logfmt::{Access, RouteSpec};
+use crate::utils::logfmt::{Access, DocResponse, RouteSpec};
 use crate::utils::res;
 
 /// Una ruta montada más su ficha para el banner y la spec OpenAPI.
@@ -14,8 +14,11 @@ fn entry<F, A>(
     path: &'static str,
     access: Access,
     about: &'static str,
+    tag: &'static str,
+    docs: Option<&'static str>,
     request: Option<&'static str>,
-    responses: &'static [(u16, &'static str)],
+    request_example: Option<&'static str>,
+    responses: &'static [DocResponse],
     handler: F,
 ) -> Entry
 where
@@ -36,7 +39,10 @@ where
             path,
             access,
             about,
+            tag,
+            docs,
             request,
+            request_example,
             responses,
         },
         route,
@@ -48,8 +54,11 @@ pub fn get<F, A>(
     path: &'static str,
     access: Access,
     about: &'static str,
+    tag: &'static str,
+    docs: Option<&'static str>,
     request: Option<&'static str>,
-    responses: &'static [(u16, &'static str)],
+    request_example: Option<&'static str>,
+    responses: &'static [DocResponse],
     h: F,
 ) -> Entry
 where
@@ -57,15 +66,18 @@ where
     A: FromRequest + 'static,
     F::Output: Responder + 'static,
 {
-    entry("GET", path, access, about, request, responses, h)
+    entry("GET", path, access, about, tag, docs, request, request_example, responses, h)
 }
 /// Registra una ruta POST del registro único.
 pub fn post<F, A>(
     path: &'static str,
     access: Access,
     about: &'static str,
+    tag: &'static str,
+    docs: Option<&'static str>,
     request: Option<&'static str>,
-    responses: &'static [(u16, &'static str)],
+    request_example: Option<&'static str>,
+    responses: &'static [DocResponse],
     h: F,
 ) -> Entry
 where
@@ -73,15 +85,18 @@ where
     A: FromRequest + 'static,
     F::Output: Responder + 'static,
 {
-    entry("POST", path, access, about, request, responses, h)
+    entry("POST", path, access, about, tag, docs, request, request_example, responses, h)
 }
 /// Registra una ruta PATCH del registro único.
 pub fn patch<F, A>(
     path: &'static str,
     access: Access,
     about: &'static str,
+    tag: &'static str,
+    docs: Option<&'static str>,
     request: Option<&'static str>,
-    responses: &'static [(u16, &'static str)],
+    request_example: Option<&'static str>,
+    responses: &'static [DocResponse],
     h: F,
 ) -> Entry
 where
@@ -89,15 +104,18 @@ where
     A: FromRequest + 'static,
     F::Output: Responder + 'static,
 {
-    entry("PATCH", path, access, about, request, responses, h)
+    entry("PATCH", path, access, about, tag, docs, request, request_example, responses, h)
 }
 /// Registra una ruta DELETE del registro único.
 pub fn delete<F, A>(
     path: &'static str,
     access: Access,
     about: &'static str,
+    tag: &'static str,
+    docs: Option<&'static str>,
     request: Option<&'static str>,
-    responses: &'static [(u16, &'static str)],
+    request_example: Option<&'static str>,
+    responses: &'static [DocResponse],
     h: F,
 ) -> Entry
 where
@@ -105,7 +123,7 @@ where
     A: FromRequest + 'static,
     F::Output: Responder + 'static,
 {
-    entry("DELETE", path, access, about, request, responses, h)
+    entry("DELETE", path, access, about, tag, docs, request, request_example, responses, h)
 }
 /// Registra una ruta HEAD del registro único. Hoy solo es alias de `GET /`
 /// para monitores que sondean sin cuerpo.
@@ -113,8 +131,11 @@ pub fn head<F, A>(
     path: &'static str,
     access: Access,
     about: &'static str,
+    tag: &'static str,
+    docs: Option<&'static str>,
     request: Option<&'static str>,
-    responses: &'static [(u16, &'static str)],
+    request_example: Option<&'static str>,
+    responses: &'static [DocResponse],
     h: F,
 ) -> Entry
 where
@@ -128,7 +149,10 @@ where
             path,
             access,
             about,
+            tag,
+            docs,
             request,
+            request_example,
             responses,
         },
         web::head().to(h),
@@ -151,8 +175,11 @@ pub fn created<I, O, F, Fut>(
     path: &'static str,
     access: Access,
     about: &'static str,
+    tag: &'static str,
+    docs: Option<&'static str>,
     request: Option<&'static str>,
-    responses: &'static [(u16, &'static str)],
+    request_example: Option<&'static str>,
+    responses: &'static [DocResponse],
     service: F,
 ) -> Entry
 where
@@ -170,7 +197,7 @@ where
         }
     };
     (
-        RouteSpec { method: "POST", path, access, about, request, responses },
+        RouteSpec { method: "POST", path, access, about, tag, docs, request, request_example, responses },
         web::post().to(h),
     )
 }
@@ -189,31 +216,21 @@ use utoipa::openapi::path::{HttpMethod, Operation};
 use utoipa::openapi::request_body::RequestBody;
 use utoipa::openapi::response::Response;
 use utoipa::openapi::schema::ComponentsBuilder;
-use utoipa::openapi::{Content, Info, OpenApi, Paths, Ref, Responses};
+use utoipa::openapi::{Content, Info, OpenApi, Paths, Ref, Responses, Tag};
 
 use crate::modules::auth::register::{Input as RegisterInput, Output as RegisterOutput};
 use crate::modules::health::contracts::health::{DbHealth, Health};
 use crate::utils::error::{ErrorDetail, ErrorEnvelope};
 
-/// Frase canónica por código de estado para la spec.
-fn describe(code: u16) -> &'static str {
-    match code {
-        200 => "OK",
-        201 => "Creado",
-        400 => "Datos inválidos",
-        401 => "Credenciales inválidas",
-        403 => "Prohibido",
-        404 => "No encontrado",
-        409 => "Conflicto",
-        500 => "Error interno",
-        503 => "Degradado",
-        _ => "",
-    }
-}
+/// Presentación de la API para la spec (markdown, la renderiza Scalar).
+/// Solo afirma lo que el código hace: endpoints públicos, sobre de error y
+/// salud en objeto plano.
+const INFO_DESCRIPTION: &str = "API de **Posta**, la cartelera hiperlocal: los vecinos publican *postas* (lo que venden, buscan, encontraron o quieren avisar).\n\n* Los endpoints actuales son **públicos**: ninguno exige autenticación. `POST /register` devuelve un token de sesión para cuando haga falta.\n* Los errores usan el sobre `{ \"error\": { \"code\", \"message\" } }`: `code` es máquina (`VALIDATION`, `CONFLICT`, ...) y `message` es para mostrar.\n* La salud (`GET /`) es un objeto plano a propósito: los monitores no desempacan sobres.";
 
 /// Arma la spec OpenAPI desde el registro único: cada Entry no-HEAD aporta su
-/// operación con el body y las respuestas que declara. Los schemas se
-/// registran una sola vez acá, por nombre.
+/// operación con explicación larga, body con ejemplo y respuestas con
+/// explicación y ejemplo propios. Los schemas se registran una sola vez acá,
+/// por nombre. Los ejemplos son literales JSON y se validan en tests.
 pub fn openapi() -> OpenApi {
     let mut paths = Paths::new();
     for (spec, _) in all_routes() {
@@ -226,29 +243,49 @@ pub fn openapi() -> OpenApi {
         };
         let mut op = Operation::new();
         op.summary = Some(spec.about.to_string());
+        op.description = spec.docs.map(|d| d.to_string());
+        op.tags = Some(vec![spec.tag.to_string()]);
         if let Some(req) = spec.request {
+            let mut content =
+                Content::new(Some(Ref::from_schema_name(req)));
+            content.example = spec.request_example.map(|ex| {
+                serde_json::from_str(ex)
+                    .expect("ejemplo de request inválido en la doc del registro")
+            });
             let mut body = RequestBody::new();
-            body.content.insert(
-                "application/json".to_string(),
-                Content::new(Some(Ref::from_schema_name(req))).into(),
-            );
+            body.content.insert("application/json".to_string(), content.into());
             op.request_body = Some(body.into());
         }
         let mut responses = Responses::new();
-        for (code, schema) in spec.responses {
-            let mut resp = Response::new(describe(*code));
-            if !schema.is_empty() {
+        for r in spec.responses {
+            let mut resp = Response::new(r.about);
+            if !r.schema.is_empty() {
+                let mut content =
+                    Content::new(Some(Ref::from_schema_name(r.schema)));
+                content.example = r.example.map(|ex| {
+                    serde_json::from_str(ex).expect(
+                        "ejemplo de respuesta inválido en la doc del registro",
+                    )
+                });
                 resp.content.insert(
                     "application/json".to_string(),
-                    Content::new(Some(Ref::from_schema_name(*schema))).into(),
+                    content.into(),
                 );
             }
-            responses.responses.insert(code.to_string(), resp.into());
+            responses.responses.insert(r.code.to_string(), resp.into());
         }
         op.responses = responses;
         paths.add_path_operation(spec.path, vec![method], op);
     }
-    let mut api = OpenApi::new(Info::new("Posta", env!("CARGO_PKG_VERSION")), paths);
+    let mut info = Info::new("Posta", env!("CARGO_PKG_VERSION"));
+    info.description = Some(INFO_DESCRIPTION.to_string());
+    let mut api = OpenApi::new(info, paths);
+    let mut cuentas = Tag::new("cuentas");
+    cuentas.description = Some("Cuentas de usuario: registro y sesiones.".to_string());
+    let mut salud = Tag::new("salud");
+    salud.description =
+        Some("Estado del servicio y la base, para monitores.".to_string());
+    api.tags = Some(vec![cuentas, salud]);
     api.components = Some(
         ComponentsBuilder::new()
             .schema_from::<RegisterInput>()
@@ -321,9 +358,9 @@ mod tests {
             if let Some(req) = spec.request {
                 names.push(req);
             }
-            for (_, schema) in spec.responses {
-                if !schema.is_empty() {
-                    names.push(schema);
+            for r in spec.responses {
+                if !r.schema.is_empty() {
+                    names.push(r.schema);
                 }
             }
         }
@@ -332,6 +369,31 @@ mod tests {
                 components.schemas.contains_key(name),
                 "schema sin registrar: {name}"
             );
+        }
+    }
+
+    // Cada explicación tiene texto y cada ejemplo es JSON válido: la doc no
+    // puede quedar vacía ni mentir con un ejemplo que no parsea.
+    #[test]
+    fn doc_completa_y_ejemplos_validos() {
+        for (spec, _) in all_routes() {
+            if let Some(ex) = spec.request_example {
+                serde_json::from_str::<serde_json::Value>(ex)
+                    .expect("ejemplo de request inválido");
+            }
+            for r in spec.responses {
+                assert!(
+                    !r.about.is_empty(),
+                    "respuesta sin explicar: {} {}",
+                    spec.method,
+                    r.code
+                );
+                if let Some(ex) = r.example {
+                    serde_json::from_str::<serde_json::Value>(ex).expect(
+                        "ejemplo de respuesta inválido",
+                    );
+                }
+            }
         }
     }
 }

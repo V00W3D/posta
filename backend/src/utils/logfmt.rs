@@ -18,16 +18,30 @@ pub enum Access {
 }
 
 /// Ficha de una ruta para el banner, la tabla y la spec OpenAPI.
-/// `request` nombra el schema del body (None si no hay); `responses` lista
-/// cada código con el schema que devuelve ("" si no hay cuerpo).
+/// `request` nombra el schema del body (None si no hay); `docs` es la
+/// explicación larga del endpoint (markdown); `responses` lista cada código
+/// con su explicación y un ejemplo JSON de muestra.
 #[derive(Clone)]
 pub struct RouteSpec {
     pub method: &'static str,
     pub path: &'static str,
     pub access: Access,
     pub about: &'static str,
+    pub tag: &'static str,
+    pub docs: Option<&'static str>,
     pub request: Option<&'static str>,
-    pub responses: &'static [(u16, &'static str)],
+    pub request_example: Option<&'static str>,
+    pub responses: &'static [DocResponse],
+}
+
+/// Una respuesta documentada: código, schema, explicación del estado en este
+/// endpoint y un ejemplo JSON de muestra (se valida al armar la spec).
+#[derive(Clone, Copy)]
+pub struct DocResponse {
+    pub code: u16,
+    pub schema: &'static str,
+    pub about: &'static str,
+    pub example: Option<&'static str>,
 }
 
 // Detección de color: terminal + NO_COLOR + TERM=dumb
