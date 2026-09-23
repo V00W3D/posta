@@ -59,4 +59,4 @@ El argumento de la función es sitio de coerción: el compilador unifica solo. S
 
 ## Pruebas
 
-Tests de tipos SQL en `src/utils/sql.rs` (`#[cfg(test)]`) y de integración en `tests/test_sql.rs` contra base real (`TEST_DATABASE_URL`). Comando: `cargo test`.
+Tests de integración en `tests/test_sql.rs` contra base real (`TEST_DATABASE_URL`). El SQL va inline en cada call-site, sin consts. Comando: `cargo test`.
