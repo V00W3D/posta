@@ -11,11 +11,19 @@ async fn register_sql_types() {
     });
     let cases = [
         (
-            "INSERT INTO users (username, pass_hash, email, role_id) VALUES ($1, $2, $3, $4) RETURNING id",
+            r#"
+            INSERT INTO users (username, pass_hash, email, role_id)
+            VALUES ($1, $2, $3, $4)
+            RETURNING id
+            "#,
             vec![Type::TEXT, Type::TEXT, Type::TEXT, Type::UUID],
         ),
         (
-            "INSERT INTO user_names (user_id, kind, name, position) SELECT $1::uuid, t.k, t.n, t.p FROM UNNEST($2::text[], $3::text[], $4::int2[]) AS t(k, n, p)",
+            r#"
+            INSERT INTO user_names (user_id, kind, name, position)
+            SELECT $1::UUID, t.k, t.n, t.p
+            FROM UNNEST($2::TEXT[], $3::TEXT[], $4::INT2[]) AS t (k, n, p)
+            "#,
             vec![
                 Type::UUID,
                 Type::TEXT_ARRAY,

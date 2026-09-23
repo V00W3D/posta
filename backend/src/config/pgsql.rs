@@ -47,7 +47,12 @@ pub async fn init(config: &Config) -> Result<(), DbInitError> {
     });
     let pool = dead.create_pool(Some(Runtime::Tokio1), NoTls).map_err(DbInitError::Pool)?;
     let client = pool.get().await.map_err(DbInitError::Get)?;
-    client.simple_query("SELECT 1").await.map_err(DbInitError::Select)?;
+    client
+        .simple_query(r#"
+        SELECT 1
+        "#)
+        .await
+        .map_err(DbInitError::Select)?;
     let _ = POOL.set(pool);
     Ok(())
 }

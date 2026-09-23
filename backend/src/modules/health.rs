@@ -54,7 +54,12 @@ pub async fn handle() -> impl actix_web::Responder {
     let start = Instant::now();
     let db_status = match tokio::time::timeout(
         std::time::Duration::from_secs(2),
-        db::query("SELECT 1", &[]),
+        db::query(
+            r#"
+            SELECT 1
+            "#,
+            &[],
+        ),
     )
     .await
     {
