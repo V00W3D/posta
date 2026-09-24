@@ -106,7 +106,7 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
         )?
         .get(0);
 
-        let user_id: Uuid = db::one(
+        let user_id: Uuid = db::one_en(
             c,
             r#"
             INSERT INTO users (username, pass_hash, email, role_id)
@@ -133,7 +133,7 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
         .await?;
 
         let fp = hash_token(&format!("register-{user_id}"));
-        let device_id: Uuid = db::one(
+        let device_id: Uuid = db::one_en(
             c,
             r#"
             INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent)

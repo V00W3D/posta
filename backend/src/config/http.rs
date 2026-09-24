@@ -19,7 +19,7 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     mark_start();
 
     let cfg = config::get();
-    let pg_cfg: tokio_postgres::Config = cfg.database_url.parse()?;
+    let pg_cfg: tokio_postgres::Config = super::pgsql::parse_database_url(&cfg.database_url)?;
 
     // 1. DB primero, con reporte veraz
     match super::pgsql::init(cfg).await {
@@ -36,13 +36,13 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     let entries = routes::all_routes();
     let specs: Vec<routes::RouteSpec> = entries
         .iter()
-        .filter(|(s, _)| s.method != "HEAD")
+        .filter(|(s, _)| s.method != routes::Method::Head)
         .map(|(s, _)| s.clone())
         .collect();
     println!("\n{}", logfmt::table(&specs));
 
     // 3. Spec OpenAPI desde el mismo registro (pura, sin base ni red)
-    let spec = routes::openapi();
+    let spec = routes::openapi_desde(&specs);
     let spec_json = serde_json::to_string(&spec)?;
     let docs_html = utoipa_scalar::Scalar::new(spec).title("Posta — API").to_html();
 

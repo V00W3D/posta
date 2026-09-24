@@ -29,9 +29,63 @@ impl Access {
 /// `request` nombra el schema del body (None si no hay); `docs` es la
 /// explicación larga del endpoint (markdown); `responses` lista cada código
 /// con su explicación y un ejemplo JSON de muestra.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Method {
+    Get,
+    Post,
+    Patch,
+    Delete,
+    Head,
+}
+
+impl Method {
+    /// Nombre plano para el banner y la tabla.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Method::Get => "GET",
+            Method::Post => "POST",
+            Method::Patch => "PATCH",
+            Method::Delete => "DELETE",
+            Method::Head => "HEAD",
+        }
+    }
+
+    /// Método OpenAPI correspondiente; `Head` no se documenta (se filtra antes).
+    fn http_method(self) -> Option<HttpMethod> {
+        match self {
+            Method::Get => Some(HttpMethod::Get),
+            Method::Post => Some(HttpMethod::Post),
+            Method::Patch => Some(HttpMethod::Patch),
+            Method::Delete => Some(HttpMethod::Delete),
+            Method::Head => None,
+        }
+    }
+
+    /// Ruta actix correspondiente, sin fallback silencioso.
+    fn route_to<F, A>(self, handler: F) -> Route
+    where
+        F: Handler<A>,
+        A: FromRequest + 'static,
+        F::Output: Responder + 'static,
+    {
+        match self {
+            Method::Get => web::get().to(handler),
+            Method::Post => web::post().to(handler),
+            Method::Patch => web::patch().to(handler),
+            Method::Delete => web::delete().to(handler),
+            Method::Head => web::head().to(handler),
+        }
+    }
+}
+
+impl std::fmt::Display for Method {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
 #[derive(Clone)]
 pub struct RouteSpec {
-    pub method: &'static str,
+    pub method: Method,
     pub path: &'static str,
     pub access: Access,
     pub about: &'static str,
@@ -55,8 +109,10 @@ pub struct DocResponse {
 /// Una ruta montada más su ficha para el banner y la spec OpenAPI.
 pub type Entry = (RouteSpec, Route);
 
-fn entry<F, A>(
-    method: &'static str,
+/// Registra una ruta del registro único con el método dado; arma la ficha y
+/// la ruta actix juntas, sin intermediarios.
+pub fn endpoint<F, A>(
+    method: Method,
     path: &'static str,
     access: Access,
     about: &'static str,
@@ -72,14 +128,7 @@ where
     A: FromRequest + 'static,
     F::Output: Responder + 'static,
 {
-    let route = match method {
-        "GET" => web::get().to(handler),
-        "POST" => web::post().to(handler),
-        "PATCH" => web::patch().to(handler),
-        "DELETE" => web::delete().to(handler),
-        "HEAD" => web::head().to(handler),
-        _ => web::route().to(handler),
-    };
+    let route = method.route_to(handler);
     (
         RouteSpec {
             method,
@@ -94,28 +143,6 @@ where
         },
         route,
     )
-}
-
-/// Registra una ruta del registro único con el método dado.
-/// `entry` sigue privada: esta es la única vía para declarar endpoints.
-pub fn endpoint<F, A>(
-    method: &'static str,
-    path: &'static str,
-    access: Access,
-    about: &'static str,
-    tag: &'static str,
-    docs: Option<&'static str>,
-    request: Option<&'static str>,
-    request_example: Option<&'static str>,
-    responses: &'static [DocResponse],
-    h: F,
-) -> Entry
-where
-    F: Handler<A>,
-    A: FromRequest + 'static,
-    F::Output: Responder + 'static,
-{
-    entry(method, path, access, about, tag, docs, request, request_example, responses, h)
 }
 
 /// Monta entradas del registro en actix. Es la única vía permitida para
@@ -157,7 +184,7 @@ where
         }
     };
     (
-        RouteSpec { method: "POST", path, access, about, tag, docs, request, request_example, responses },
+        RouteSpec { method: Method::Post, path, access, about, tag, docs, request, request_example, responses },
         web::post().to(h),
     )
 }
@@ -215,19 +242,15 @@ fn json_example(ex: Option<&'static str>) -> Option<serde_json::Value> {
     ex.and_then(|s| serde_json::from_str(s).ok())
 }
 
-/// Arma la spec OpenAPI desde el registro único: cada Entry no-HEAD aporta su
+/// Arma la spec OpenAPI desde las fichas dadas: cada spec no-HEAD aporta su
 /// operación con explicación larga, body con ejemplo y respuestas con
 /// explicación y ejemplo propios. Los schemas se registran una sola vez acá,
 /// por nombre. Los ejemplos son literales JSON y se validan en tests.
-pub fn openapi() -> OpenApi {
+pub fn openapi_desde(specs: &[RouteSpec]) -> OpenApi {
     let mut paths = Paths::new();
-    for (spec, _) in all_routes() {
-        let method = match spec.method {
-            "GET" => HttpMethod::Get,
-            "POST" => HttpMethod::Post,
-            "PATCH" => HttpMethod::Patch,
-            "DELETE" => HttpMethod::Delete,
-            _ => continue,
+    for spec in specs {
+        let Some(method) = spec.method.http_method() else {
+            continue;
         };
         let mut op = Operation::new();
         op.summary = Some(spec.about.to_string());
@@ -280,6 +303,12 @@ pub fn openapi() -> OpenApi {
     api
 }
 
+/// Arma la spec desde el registro único; alias para los tests y el arranque.
+pub fn openapi() -> OpenApi {
+    let specs: Vec<RouteSpec> = all_routes().into_iter().map(|(s, _)| s).collect();
+    openapi_desde(&specs)
+}
+
 use actix_web::HttpResponse;
 
 /// Monta `/openapi.json` y `/docs` fuera del registro: son infraestructura de
@@ -312,18 +341,18 @@ mod tests {
     fn spec_cubre_todo_el_registro() {
         let api = openapi();
         for (spec, _) in all_routes() {
-            if spec.method == "HEAD" {
+            if spec.method == Method::Head {
                 continue;
             }
             let item = api.paths.get_path_item(spec.path);
             assert!(item.is_some(), "sin spec: {} {}", spec.method, spec.path);
             let item = item.expect("revisado arriba");
             let op = match spec.method {
-                "GET" => &item.get,
-                "POST" => &item.post,
-                "PATCH" => &item.patch,
-                "DELETE" => &item.delete,
-                _ => unreachable!(),
+                Method::Get => &item.get,
+                Method::Post => &item.post,
+                Method::Patch => &item.patch,
+                Method::Delete => &item.delete,
+                Method::Head => unreachable!(),
             };
             assert!(op.is_some(), "sin método: {} {}", spec.method, spec.path);
         }

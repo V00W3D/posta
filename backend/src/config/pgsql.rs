@@ -27,13 +27,18 @@ pub enum DbInitError {
     Select(#[source] tokio_postgres::Error),
 }
 
+/// Parsea `DATABASE_URL` una sola vez: la usan `init` y el banner de arranque.
+pub fn parse_database_url(url: &str) -> Result<tokio_postgres::Config, tokio_postgres::Error> {
+    url.parse()
+}
+
 /// Crea el pool y lo prueba con un `SELECT 1` real: `create_pool` es
 /// perezoso y sin esa prueba un arranque diría éxito sin base.
 pub async fn init(config: &Config) -> Result<(), DbInitError> {
     use deadpool_postgres::{PoolConfig, Timeouts};
     use std::time::Duration;
 
-    let pg_cfg: tokio_postgres::Config = config.database_url.parse().map_err(DbInitError::Parse)?;
+    let pg_cfg: tokio_postgres::Config = parse_database_url(&config.database_url).map_err(DbInitError::Parse)?;
     let mut dead = PgConfig::default();
     dead.host = match pg_cfg.get_hosts().first() {
         Some(tokio_postgres::config::Host::Tcp(s)) => Some(s.clone()),

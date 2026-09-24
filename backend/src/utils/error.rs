@@ -133,7 +133,7 @@ impl ResponseError for AppError {
         match self {
             Self::Internal(e) => tracing::error!("app error 5xx: {e}"),
             Self::Unavailable => tracing::error!("app error 5xx: pool"),
-            _ => tracing::warn!("app error 4xx: {}", self.code()),
+            _ => tracing::warn!("app error 4xx: {} {}", self.code(), self.public_message()),
         }
         let body = serde_json::json!({
             "error": { "code": self.code(), "message": self.public_message() }

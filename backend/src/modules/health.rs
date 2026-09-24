@@ -7,7 +7,7 @@ use utoipa::ToSchema;
 
 use crate::utils::db;
 use crate::utils::error::AppError;
-use crate::utils::routes::{Access, DocResponse};
+use crate::utils::routes::{Access, DocResponse, Method};
 use crate::utils::res;
 use crate::utils::routes::{Entry, endpoint};
 
@@ -102,6 +102,33 @@ pub async fn handle() -> impl actix_web::Responder {
     res
 }
 
+/// Chequea la base igual que `handle` pero responde solo el estado, sin cuerpo
+/// JSON: es lo que monitorean los `HEAD /`.
+pub async fn handle_head() -> impl actix_web::Responder {
+    let db_ok = tokio::time::timeout(
+        std::time::Duration::from_secs(2),
+        db::query(
+            r#"
+            SELECT 1
+            "#,
+            &[],
+        ),
+    )
+    .await
+    .is_ok_and(|r| r.is_ok());
+    let mut res = actix_web::HttpResponse::build(if db_ok {
+        actix_web::http::StatusCode::OK
+    } else {
+        actix_web::http::StatusCode::SERVICE_UNAVAILABLE
+    })
+    .finish();
+    res.headers_mut().insert(
+        actix_web::http::header::CACHE_CONTROL,
+        actix_web::http::header::HeaderValue::from_static("no-store"),
+    );
+    res
+}
+
 // La doc de la spec vive una sola vez acá; GET y HEAD la comparten.
 const HEALTH_DOCS: &str = "`200` si la base responde, `503` si no. En ambos casos devuelve el mismo objeto para diagnosticar.";
 const HEALTH_RESPONSES: &[DocResponse] = &[
@@ -124,7 +151,7 @@ const HEALTH_RESPONSES: &[DocResponse] = &[
 /// por eso este archivo expone `routes()` y no `route()`.
 pub fn routes() -> Vec<Entry> {
     vec![
-        endpoint("GET", "/",
+        endpoint(Method::Get, "/",
             Access::Public,
             "Salud del servicio y la base",
             "salud",
@@ -134,7 +161,7 @@ pub fn routes() -> Vec<Entry> {
             HEALTH_RESPONSES,
             handle,
         ),
-        endpoint("HEAD", "/",
+        endpoint(Method::Head, "/",
             Access::Public,
             "Salud del servicio y la base",
             "salud",
@@ -142,7 +169,7 @@ pub fn routes() -> Vec<Entry> {
             None,
             None,
             HEALTH_RESPONSES,
-            handle,
+            handle_head,
         ),
     ]
 }
