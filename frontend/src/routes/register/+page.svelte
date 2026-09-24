@@ -143,6 +143,7 @@
 <svelte:head><title>Registrate — Posta</title></svelte:head>
 
 <main class="mx-auto w-full max-w-4xl px-4 py-8" use:swipeAuth={'/register'}>
+	<p class="mb-4"><a href="/" class="text-caption underline hover:text-brand">← Volver a la cartelera</a></p>
 	<header class="masthead-rule mb-8">
 		<p class="type-kicker mb-1.5">Posta — Tu cuenta</p>
 		<h1 class="flex items-center gap-3 font-display text-display-lg">
@@ -151,8 +152,6 @@
 		</h1>
 		<p class="mt-1 text-caption text-ink-600">Publicá como vecino, con tu nombre.</p>
 	</header>
-
-	<p class="mb-4"><a href="/" class="text-caption underline hover:text-brand">← Volver a la cartelera</a></p>
 
 	{#if exito}
 		<div role="status" class="flex flex-col items-center gap-2 py-8 text-center">
