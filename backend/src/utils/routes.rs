@@ -26,6 +26,18 @@ impl Access {
     }
 }
 
+/// Atajos plug&play para declarar endpoints sin ceremonia:
+/// `const ACCESS: Access = public;`. Van en minúscula a propósito (ver el
+/// allow): se leen como valores, no como tipos ni variantes.
+#[allow(non_upper_case_globals)]
+pub const public: Access = Access::Public;
+/// Ver `public`.
+#[allow(non_upper_case_globals)]
+pub const session: Access = Access::Session;
+/// Ver `public`.
+#[allow(non_upper_case_globals)]
+pub const admin: Access = Access::Admin;
+
 /// Ficha de una ruta para el banner, la tabla y la spec OpenAPI.
 /// `request` nombra el schema del body (None si no hay); `docs` es la
 /// explicación larga del endpoint (markdown); `responses` lista cada código
@@ -84,6 +96,23 @@ impl std::fmt::Display for Method {
         f.write_str(self.as_str())
     }
 }
+
+/// Atajos plug&play para declarar endpoints sin ceremonia:
+/// `const METHOD: Method = post;`. Minúscula a propósito (ver el allow).
+#[allow(non_upper_case_globals)]
+pub const get: Method = Method::Get;
+/// Ver `get`.
+#[allow(non_upper_case_globals)]
+pub const post: Method = Method::Post;
+/// Ver `get`.
+#[allow(non_upper_case_globals)]
+pub const patch: Method = Method::Patch;
+/// Ver `get`.
+#[allow(non_upper_case_globals)]
+pub const delete: Method = Method::Delete;
+/// Ver `get`.
+#[allow(non_upper_case_globals)]
+pub const head: Method = Method::Head;
 #[derive(Clone)]
 pub struct RouteSpec {
     pub method: Method,

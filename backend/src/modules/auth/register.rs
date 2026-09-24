@@ -5,7 +5,7 @@ use validator::Validate;
 use utoipa::ToSchema;
 
 use crate::modules::auth::users::{Devices, NameColumns, Sessions, Users};
-use crate::utils::routes::{Access, Endpoint, ErrorCase, Method};
+use crate::utils::routes::{Access, Endpoint, ErrorCase, Method, post, public};
 use crate::utils::{
     crypto::{generate_token, hash_password},
     db::{self, DbConn, DeviceTypeId, RoleId},
@@ -60,8 +60,8 @@ pub struct Register;
 impl Endpoint for Register {
     type Input = Input;
     type Output = Output;
-    const METHOD: Method = Method::Post;
-    const ACCESS: Access = Access::Public;
+    const METHOD: Method = post;
+    const ACCESS: Access = public;
     const ABOUT: &'static str = "Crea una cuenta y emite su sesión inicial";
     const TAG: &'static str = "Auth";
     const DOCS: Option<&'static str> = Some(
