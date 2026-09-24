@@ -120,6 +120,10 @@ impl<T: std::fmt::Debug> ToSql for Id<T> {
 }
 
 impl<T> Id<T> {
+    /// Arma un id tipado desde su `Uuid` (el gateway lo usa al mapear filas).
+    pub fn new(id: Uuid) -> Self {
+        Self(id, PhantomData)
+    }
     /// Devuelve el `Uuid` interno; el contrato de salida lo pide en ese formato.
     pub fn into_uuid(self) -> Uuid {
         self.0

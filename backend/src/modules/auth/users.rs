@@ -5,7 +5,7 @@
 //! ningún desempaquetado manual de filas sale de este módulo.
 
 use crate::utils::crypto::hash_token;
-use crate::utils::db::{Conn, DbConn, DeviceId, DeviceTypeId, RoleId, UserId};
+use crate::utils::db::{Conn, DbConn, DeviceId, DeviceTypeId, Id, RoleId, UserId};
 use crate::utils::error::AppError;
 
 /// Columnas de nombres listas para el insert con `UNNEST` en `user_names`.
@@ -64,6 +64,62 @@ impl Users {
         .await
     }
 
+    /// Busca un usuario no borrado por username o email (el login acepta ambos).
+    /// Devuelve su id y su hash; `None` si no existe (el service iguala tiempos
+    /// con el hash dummy antes de responder `Unauthorized`).
+    pub async fn find_by_identity(
+        identity: &str,
+    ) -> Result<Option<(UserId, String)>, AppError> {
+        let row = crate::utils::db::query_opt(
+            r#"
+            SELECT id, pass_hash FROM users
+            WHERE (username = $1 OR email = $1) AND deleted = FALSE
+            "#,
+            &[&identity],
+        )
+        .await?;
+        row.map(|r| {
+            let id: uuid::Uuid = r
+                .try_get("id")
+                .map_err(|e| AppError::internal(e.to_string()))?;
+            let pass_hash: String = r
+                .try_get("pass_hash")
+                .map_err(|e| AppError::internal(e.to_string()))?;
+            Ok((Id::new(id), pass_hash))
+        })
+        .transpose()
+    }
+
+    /// Busca un usuario no borrado por email exacto.
+    pub async fn find_by_email(email: &str) -> Result<Option<UserId>, AppError> {
+        let row = crate::utils::db::query_opt(
+            "SELECT id FROM users WHERE email = $1 AND deleted = FALSE",
+            &[&email],
+        )
+        .await?;
+        row.map(|r| {
+            r.try_get::<_, uuid::Uuid>("id")
+                .map(|id| Id::new(id))
+                .map_err(|e| AppError::internal(e.to_string()))
+        })
+        .transpose()
+    }
+
+    /// Busca un usuario no borrado por teléfono exacto.
+    pub async fn find_by_phone(phone: &str) -> Result<Option<UserId>, AppError> {
+        let row = crate::utils::db::query_opt(
+            "SELECT id FROM users WHERE phone = $1 AND deleted = FALSE",
+            &[&phone],
+        )
+        .await?;
+        row.map(|r| {
+            r.try_get::<_, uuid::Uuid>("id")
+                .map(|id| Id::new(id))
+                .map_err(|e| AppError::internal(e.to_string()))
+        })
+        .transpose()
+    }
+
     /// Inserta todas las filas de nombres de un usuario en un solo `UNNEST`.
     /// Falla si los vectores no tienen el mismo largo o viola el constraint.
     pub async fn save_names(
@@ -113,6 +169,49 @@ impl Devices {
         )
         .await
     }
+
+    /// Huella de un dispositivo web a partir del User-Agent visto (o "unknown").
+    /// Incluye el usuario para no chocar entre cuentas detrás del mismo agente.
+    pub fn fingerprint_for(user_id: &UserId, user_agent: &str) -> String {
+        hash_token(&format!("web-{}-{user_agent}", user_id.into_uuid()))
+    }
+
+    /// Busca el dispositivo web por huella o lo crea; devuelve su id.
+    /// Falla con interno si falta el seed `web`.
+    pub async fn find_or_create_web(
+        c: &Conn,
+        user_id: &UserId,
+        user_agent: &str,
+    ) -> Result<DeviceId, AppError> {
+        let fp = Self::fingerprint_for(user_id, user_agent);
+        if let Some(row) = c
+            .query_opt(
+                "SELECT id FROM devices WHERE fingerprint_hash = $1",
+                &[&fp],
+            )
+            .await?
+        {
+            let id: uuid::Uuid = row
+                .try_get("id")
+                .map_err(|e| AppError::internal(e.to_string()))?;
+            c.exec(
+                "UPDATE devices SET last_seen_at = now(), last_user_agent = $2 WHERE id = $1",
+                &[&id, &user_agent],
+            )
+            .await?;
+            return Ok(Id::new(id));
+        }
+        let device_type_id: DeviceTypeId = c.seed_id("device_types", "web").await?;
+        c.one_as(
+            r#"
+            INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent)
+            VALUES ($1, $2, $3)
+            RETURNING id
+            "#,
+            &[&device_type_id, &fp, &user_agent],
+        )
+        .await
+    }
 }
 
 /// Puerta de `sessions`: abre la sesión inicial del registro.
@@ -139,5 +238,16 @@ impl Sessions {
             &[&user_id, &device_id, &token_hash, &Self::DAYS],
         )
         .await
+    }
+
+    /// Revoca una sesión por id (logout): marca `revoked_at = now()`.
+    /// Es idempotente: revocar dos veces sigue siendo éxito.
+    pub async fn revoke(session_id: &uuid::Uuid) -> Result<(), AppError> {
+        crate::utils::db::execute(
+            "UPDATE sessions SET revoked_at = now() WHERE id = $1 AND revoked_at IS NULL",
+            &[&session_id],
+        )
+        .await?;
+        Ok(())
     }
 }

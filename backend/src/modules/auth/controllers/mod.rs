@@ -1,3 +1,9 @@
+pub mod login;
+pub mod logout;
 pub mod register;
+pub mod verify;
 
+pub use login::{Login, route as login_route};
+pub use logout::route as logout_route;
 pub use register::Register;
+pub use verify::routes as verify_routes;

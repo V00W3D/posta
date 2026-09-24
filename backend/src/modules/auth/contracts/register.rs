@@ -1,4 +1,4 @@
-//! Contrato de registro: entrada que crea la cuenta y salida con la sesión inicial.
+//! Contrato de registro: entrada que crea la cuenta y salida con su id.
 //! Normaliza al deserializar (recorta, minúsculas el email, limpia listas) y
 //! valida con el derive; el service recibe todo masticado.
 
@@ -62,12 +62,11 @@ pub struct Input {
     pub last_names: Vec<String>,
 }
 
-/// Cuenta creada y sesión inicial emitida (30 días).
+/// Cuenta creada. No emite sesión: el cliente hace `POST /login` después
+/// para obtener el token portador.
 #[derive(Serialize, Debug, ToSchema)]
 #[schema(as = RegisterOutput)]
 pub struct Output {
-    /// Token portador de la sesión. Se exhibe una sola vez: en la base solo persiste su hash.
-    pub token: String,
     /// Id del usuario creado, en formato uuid.
     #[schema(value_type = String)]
     pub user_id: uuid::Uuid,

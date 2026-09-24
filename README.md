@@ -103,11 +103,11 @@ backend/src/
 ├── config/http.rs       # serve(): banner [TOKIO-PG], tabla de rutas reales, run()
 ├── config/mod.rs        # Config tipado (DB, pool, CORS, bind, modo)
 ├── config/pgsql.rs      # POOL OnceLock + init() con SELECT 1 + pool()
-├── modules/auth/register.rs  # POST /register: contrato+service+ruta en 1 archivo
+├── modules/auth/        # register, login, logout, verify (contrato+service+controlador por endpoint)
 ├── modules/health.rs    # GET+HEAD / (salud, objeto plano)
 ├── utils/routes.rs      # all_routes(): registro único (montaje+banner+OpenAPI)
-├── utils/{db,error,crypto,sql}  # query/query_one/query_opt/execute, AppError, Argon2/tokens, SQL consts
-├── utils/{res,server,logfmt,config,deal}  # respuestas, montaje, traza, config, deals
+├── utils/{db,error,crypto}  # query/query_one/query_opt/execute, AppError, Argon2/tokens (SQL inline)
+├── utils/{auth,res,server,logfmt,config}  # extractor Bearer, respuestas, montaje, traza, config
 └── sql/                 # schema.sql + seed.sql (se aplican con psql)
 
 frontend/src/
@@ -174,10 +174,10 @@ cd backend && cargo run
 
 | Módulo | Estado |
 |--------|--------|
-| Auth (register: `POST /register`) | ✅ Funcional |
-| Auth (login / logout) | 🔲 Pendiente (solo comentados en `modules/auth/mod.rs`, sin ruta en `all_routes()`) |
+| Auth (register `POST /register`, sin token: solo `{user_id}`) | ✅ Funcional |
+| Auth (login `POST /login`, logout `POST /logout`) | ✅ Funcional (sesión de 30 días, Bearer + `AuthUser`) |
+| Auth (verify email/teléfono: 4× `POST /verify/...`) | ✅ Funcional (código de 6 dígitos, 15 min, canales de mentira al log: sin SMTP/SMS real) |
 | ABM de usuarios / panel admin | 🔲 Pendiente (rol modelado, sin endpoints) |
-| Middleware de sesión (AuthUser) | 🔲 Pendiente (sin endpoint `Session`/`Admin` en el registro) |
 | Categorías | 🔲 Pendiente (sin ruta en `all_routes()`) |
 | Postas / Cartelera | 🔲 Pendiente (sin ruta en `all_routes()`) |
 | Zonas geográficas | 🔲 Pendiente (sin ruta en `all_routes()`) |

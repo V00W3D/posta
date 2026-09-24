@@ -26,11 +26,11 @@ Los archivos `AGENTS.md` anidados son más específicos: el más cercano al arch
 
 ## Estado real: no afirmes lo que no está
 
-Implementado (fuente de verdad: `backend/src/utils/routes.rs::all_routes()` = `POST /register` + `GET /` y `HEAD /` de salud): registro; salud en objeto plano; cliente web con cartelera filtrable y formulario con mapa; carpeta TFI en `/carpeta`.
+Implementado (fuente de verdad: `backend/src/utils/routes.rs::all_routes()` = `POST /register`, `POST /login`, `POST /logout`, 4× `POST /verify/...` + `GET /` y `HEAD /` de salud): registro (sin token, solo `{user_id}`); login con username o email (sesión de 30 días, token portador); logout con revocación; verificación de email/teléfono con código de 6 dígitos (15 min, canales de mentira al log, sin SMTP/SMS real); salud en objeto plano; cliente web con cartelera filtrable y formulario con mapa; carpeta TFI en `/carpeta`.
 
 **No existe** (no lo describas como funcional en README, carpeta ni comentarios):
 
-- ABM de usuarios y panel de administración. El rol `admin` y el extractor `AdminUser` existen, pero ningún endpoint los exige.
+- ABM de usuarios y panel de administración. El rol `admin` existe, pero ningún endpoint lo exige.
 - Edición del contenido de una posta.
 - Agente de IA por voz o imagen (Candle). Solo hay tablas `posta_borradores*` reservadas.
 - Empaquetado con Tauri. No hay `frontend/src-tauri/`.

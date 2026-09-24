@@ -5,7 +5,11 @@ use utoipa::openapi::response::Response;
 use utoipa::openapi::schema::ComponentsBuilder;
 use utoipa::openapi::{Content, Info, OpenApi, Paths, Ref, Responses, Tag};
 
-use crate::modules::auth::contracts::{Input as RegisterInput, Output as RegisterOutput};
+use crate::modules::auth::contracts::{
+    ConfirmInput as VerifyConfirmInput, ConfirmOutput as VerifyConfirmOutput,
+    Input as RegisterInput, LoginInput, LoginOutput, LogoutOutput, Output as RegisterOutput,
+    RequestInput as VerifyRequestInput, RequestOutput as VerifyRequestOutput,
+};
 use crate::modules::health::{DbHealth, Health};
 use crate::utils::error::{ErrorDetail, ErrorEnvelope};
 use crate::utils::routes::{RouteSpec, all_routes};
@@ -13,7 +17,7 @@ use crate::utils::routes::{RouteSpec, all_routes};
 /// Presentación de la API para la spec (markdown, la renderiza Scalar).
 /// Solo afirma lo que el código hace: endpoints públicos, sobre de error y
 /// salud en objeto plano.
-const INFO_DESCRIPTION: &str = "API de **Posta**, la cartelera hiperlocal: los vecinos publican *postas* (lo que venden, buscan, encontraron o quieren avisar).\n\n* Los endpoints actuales son **públicos**: ninguno exige autenticación. `POST /register` emite un token de sesión, para cuando los endpoints la requieran.\n* Los errores responden `{ \"error\": { \"code\", \"message\" } }`: `code` es máquina (`VALIDATION`, `CONFLICT`, ...) y `message` es para mostrar.\n* La salud (`GET /`) es un objeto plano a propósito: los monitores no desenvuelven formatos.";
+const INFO_DESCRIPTION: &str = "API de **Posta**, la cartelera hiperlocal: los vecinos publican *postas* (lo que venden, buscan, encontraron o quieren avisar).\n\n* `POST /register` crea la cuenta sin sesión; `POST /login` abre una sesión de 30 días (username o email más clave); `POST /logout` la revoca; `POST /verify/...` verifica email y teléfono con un código de 6 dígitos (canales de mentira: van al log, no hay SMTP/SMS real).\n* Los errores responden `{ \"error\": { \"code\", \"message\" } }`: `code` es máquina (`VALIDATION`, `CONFLICT`, ...) y `message` es para mostrar.\n* La salud (`GET /`) es un objeto plano a propósito: los monitores no desenvuelven formatos.";
 
 /// Parsea un ejemplo JSON de la doc; si se pudrió, devuelve `None` en vez de
 /// voltear el arranque (el test `doc_completa` avisa en CI).
@@ -70,6 +74,13 @@ pub fn openapi_desde(specs: &[RouteSpec]) -> OpenApi {
         ComponentsBuilder::new()
             .schema_from::<RegisterInput>()
             .schema_from::<RegisterOutput>()
+            .schema_from::<LoginInput>()
+            .schema_from::<LoginOutput>()
+            .schema_from::<LogoutOutput>()
+            .schema_from::<VerifyRequestInput>()
+            .schema_from::<VerifyRequestOutput>()
+            .schema_from::<VerifyConfirmInput>()
+            .schema_from::<VerifyConfirmOutput>()
             .schema_from::<Health>()
             .schema_from::<DbHealth>()
             .schema_from::<ErrorDetail>()
