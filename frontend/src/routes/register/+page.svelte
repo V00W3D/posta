@@ -63,9 +63,9 @@
 
 	/** true si algún campo tiene error (tras validar todos). */
 	function hayErrores(): boolean {
-		(validarCampo('username'), validarCampo('email'), validarCampo('password'));
-		validarCampo('firstName');
-		validarCampo('lastNames');
+		for (const campo of ['username', 'email', 'password', 'firstName', 'lastNames'] as const) {
+			validarCampo(campo);
+		}
 		return Object.values(errores).some(Boolean);
 	}
 
