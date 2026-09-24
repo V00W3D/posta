@@ -3,6 +3,8 @@
  * @description Reglas de validación del form. Los números salen de
  *              `POSTA_LIMITS` (dominio, única fuente del frontend).
  *              Cada función retorna `null` si es válido, o string de error.
+ *              Incluye las reglas de cuenta (register) y `passwordChecks`,
+ *              la única fuente de la fortaleza 0–5 de la contraseña.
  */
 
 import { POSTA_LIMITS } from '$lib/domain/posta';
@@ -56,4 +58,118 @@ export function validateCoords(lat: number | null, lng: number | null): string |
 	if (lat < latMin || lat > latMax) return `Latitud fuera de rango (${latMin} a ${latMax})`;
 	if (lng < lngMin || lng > lngMax) return `Longitud fuera de rango (${lngMin} a ${lngMax})`;
 	return null;
+}
+
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const PHONE_RE = /^[+\d()\- ]+$/;
+
+/**
+ * Valida el nombre de usuario (register): 3 a 30 caracteres.
+ *
+ * @param username - Nombre de usuario ya recortado o sin recortar.
+ * @returns `null` si es válido, string de error si no lo es.
+ */
+export function validateUsername(username: string): string | null {
+	const v = username.trim();
+	if (!v) return 'El usuario es obligatorio.';
+	if (v.length < 3 || v.length > 30) return 'De 3 a 30 caracteres.';
+	return null;
+}
+
+/**
+ * Valida el email (register): obligatorio con formato básico.
+ *
+ * @param email - Email ya recortado o sin recortar.
+ * @returns `null` si es válido, string de error si no lo es.
+ */
+export function validateEmail(email: string): string | null {
+	const v = email.trim();
+	if (!v) return 'El email es obligatorio.';
+	if (!EMAIL_RE.test(v)) return 'Escribí un email válido.';
+	return null;
+}
+
+/**
+ * Valida la contraseña fuerte (register): 8+ con mayúscula,
+ * minúscula, dígito y especial.
+ *
+ * @param password - Contraseña sin recortar (los espacios valen).
+ * @returns `null` si es válida, string de error si no lo es.
+ */
+export function validatePassword(password: string): string | null {
+	if (!password) return 'La contraseña es obligatoria.';
+	if (
+		password.length < 8 ||
+		!/[A-Z]/.test(password) ||
+		!/[a-z]/.test(password) ||
+		!/\d/.test(password) ||
+		!/[^A-Za-z0-9]/.test(password)
+	)
+		return 'Pedí 8 con mayúscula, minúscula, dígito y especial.';
+	return null;
+}
+
+/**
+ * Valida el teléfono opcional (register): vacío vale; si hay algo,
+ * 7 a 20 caracteres de dígitos, +, espacios, guiones o paréntesis.
+ *
+ * @param phone - Teléfono ya recortado o sin recortar.
+ * @returns `null` si es válido, string de error si no lo es.
+ */
+export function validatePhone(phone: string): string | null {
+	const v = phone.trim();
+	if (!v) return null;
+	if (!(PHONE_RE.test(v) && v.length >= 7 && v.length <= 20))
+		return 'De 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.';
+	return null;
+}
+
+/** Resultado puro de `passwordChecks`: cada regla, puntaje y veredicto. */
+export interface FortalezaPassword {
+	len: boolean;
+	may: boolean;
+	min: boolean;
+	dig: boolean;
+	esp: boolean;
+	score: number;
+	etiqueta: string;
+	color: string;
+}
+
+/**
+ * Calcula la fortaleza 0–5 de una contraseña: cada regla cumplida
+ * suma un punto; sin 8 caracteres no hay veredicto (etiqueta vacía).
+ *
+ * @param password - Contraseña a medir.
+ * @returns Reglas individuales, puntaje, etiqueta y color de barra.
+ */
+export function passwordChecks(password: string): FortalezaPassword {
+	const len = password.length >= 8;
+	const may = /[A-Z]/.test(password);
+	const min = /[a-z]/.test(password);
+	const dig = /\d/.test(password);
+	const esp = /[^A-Za-z0-9]/.test(password);
+	const score = (len ? 1 : 0) + (may ? 1 : 0) + (min ? 1 : 0) + (dig ? 1 : 0) + (esp ? 1 : 0);
+	const etiqueta = !len
+		? ''
+		: score <= 1
+			? 'Muy débil'
+			: score === 2
+				? 'Débil'
+				: score === 3
+					? 'Decente'
+					: score === 4
+						? 'Fuerte'
+						: 'Muy fuerte';
+	const color =
+		score <= 1
+			? 'bg-danger'
+			: score === 2
+				? 'bg-warning'
+				: score === 3
+					? 'bg-caution'
+					: score === 4
+						? 'bg-success'
+						: 'bg-success-deep';
+	return { len, may, min, dig, esp, score, etiqueta, color };
 }

@@ -12,39 +12,25 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
-	import { activarAuthNav, swipeAuth } from '$lib/features/auth/auth-nav';
-	import { vigilarCaps } from '$lib/features/auth/auth-caps';
+	import { swipeAuth } from '$lib/features/auth/auth-nav';
+	import { AuthPage } from '$lib/features/auth/auth-page.svelte';
 	import { LogIn, TriangleAlert, ArrowBigUp } from '@lucide/svelte';
-	import { onMount } from 'svelte';
 
 	let identidad = $state('');
 	let password = $state('');
 	let recordar = $state(true);
 	let error = $state('');
 	let cargando = $state(false);
-	let capsLock = $state(false);
-	let sacudir = $state(false);
 
-	onMount(() => {
-		const limpiarNav = activarAuthNav('/login');
-		const limpiarCaps = vigilarCaps(
-			(v) => (capsLock = v),
-			() => capsLock
-		);
-		return () => {
-			limpiarNav();
-			limpiarCaps();
-		};
-	});
+	/** Navegación auth + Bloq Mayús + shake (banner y botón quedan acá). */
+	const auth = new AuthPage('/login');
 
 	/** El banner se va en cuanto volvés a tocar un campo. En login no hay
 	    hints de formato: ayudar a adivinar credenciales es regalarle el
 	    trabajo al atacante (los hints viven en /register). */
 	function limpiarError(): void {
-		error = '';
+		auth.limpiarError((v) => (error = v));
 	}
-
-	/** Detecta Bloq Mayús (el listener vive en onMount, a nivel ventana). */
 
 	// Propósito: valida, pide el token, lo persiste y vuelve a la cartelera.
 	// Falla con banner + shake y toast si el backend rechaza las credenciales.
@@ -64,8 +50,7 @@
 		} catch (e) {
 			error = e instanceof Error ? e.message : 'No pudiste entrar, probá de nuevo.';
 			toast.show('error', error);
-			sacudir = true;
-			setTimeout(() => (sacudir = false), 450);
+			auth.agitar();
 		} finally {
 			cargando = false;
 		}
@@ -106,7 +91,7 @@
 		<form
 			onsubmit={entrar}
 			class="w-full space-y-4 md:border-l md:border-ink-300 md:pl-8"
-			class:auth-shake={sacudir}
+			class:auth-shake={auth.sacudir}
 		>
 			<Input
 				label="Usuario o email"
@@ -118,7 +103,7 @@
 			/>
 			<PasswordField label="Contraseña" bind:value={password} required autocomplete="current-password" onfocus={limpiarError}>
 				{#snippet aviso()}
-					{#if capsLock}
+					{#if auth.capsLock}
 						<span role="status" title="Tenés Bloq Mayús activado" class="text-warning">
 							<ArrowBigUp size={15} />
 						</span>

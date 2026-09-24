@@ -32,16 +32,15 @@
 
 	/**
 	 * La cartelera: filtro en cliente sobre datos ya cargados (sin re-fetch).
-	 * El backend ya ordena `ORDER BY created_at DESC` (store.rs); se reordena
-	 * en cliente como defensa ante un backend que no garantice el orden.
+	 * El orden lo garantiza el backend (`ORDER BY created_at DESC` en
+	 * `store.rs`, verificado); acá solo se filtra.
 	 */
 	let cartelera = $derived(
 		!postas.data
 			? []
-			: (categoriaElegida === 'Todas'
-					? [...postas.data]
-					: postas.data.filter((p) => p.categoria === categoriaElegida)
-				).sort((a, b) => b.created_at.localeCompare(a.created_at))
+			: categoriaElegida === 'Todas'
+				? postas.data
+				: postas.data.filter((p) => p.categoria === categoriaElegida)
 	);
 
 	/** Etiqueta del filtro activo para el estado vacío. */

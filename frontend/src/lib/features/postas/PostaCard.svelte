@@ -21,7 +21,7 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { createAction } from '$lib/core/async.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
-	import { formatoFecha } from '$lib/utils/format';
+	import { formatoFechaSeguro } from '$lib/utils/format';
 	import Badge from '$lib/design-system/primitives/Badge.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import { MapPin } from '@lucide/svelte';
@@ -121,7 +121,7 @@
 		class="mt-4 flex items-center justify-between gap-2 border-t border-ink-200 pt-3 text-caption text-ink-600"
 	>
 		<span>{posta.author_username} · {posta.zone ?? 'Sin zona'}</span>
-		<time datetime={posta.created_at}>{formatoFecha(posta.created_at)}</time>
+		<time datetime={posta.created_at}>{formatoFechaSeguro(posta.created_at)}</time>
 	</footer>
 
 	<!-- Acciones del autor -->

@@ -15,12 +15,11 @@
 	import { postasApi } from '$lib/features/postas/api';
 	import { categorias } from '$lib/stores/categorias.svelte';
 	import { cargarLeaflet, iconoMarcador } from '$lib/features/mapa/leaflet';
-	import { formatoFecha } from '$lib/utils/format';
+	import { formatoFechaSeguro, fechaPortada } from '$lib/utils/format';
 	import Masthead from '$lib/features/postas/Masthead.svelte';
 	import Badge from '$lib/design-system/primitives/Badge.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
-	import { fechaPortada } from '$lib/utils/format';
 	import { MapPin } from '@lucide/svelte';
 
 	const postas = createResource(postasApi.listar);
@@ -99,7 +98,7 @@
 				<span>·</span>
 				<span>{posta.zone ?? 'Sin zona'}</span>
 				<span>·</span>
-				<time datetime={posta.created_at}>{formatoFecha(posta.created_at)}</time>
+				<time datetime={posta.created_at}>{formatoFechaSeguro(posta.created_at)}</time>
 			</footer>
 		</article>
 

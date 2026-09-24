@@ -11,7 +11,8 @@
  * @param iso - Fecha en formato ISO-8601 (tal como la devuelve el backend).
  * @param locale - Locale BCP-47 a usar; por defecto `es-AR`.
  * @returns La fecha formateada como string legible para humanos.
- * @throws {RangeError} Si `iso` no es una fecha válida.
+ * @throws {RangeError} Si `iso` no es una fecha válida. Para UI que no
+ *          puede romperse, usá `formatoFechaSeguro` (nunca lanza).
  *
  * @example
  * ```ts
@@ -23,6 +24,29 @@ export function formatoFecha(iso: string, locale: string = 'es-AR'): string {
 	const date = new Date(iso);
 	if (isNaN(date.getTime())) throw new RangeError(`Fecha ISO inválida: ${iso}`);
 	return date.toLocaleDateString(locale);
+}
+
+/**
+ * Formatea una fecha ISO sin romper la UI: ante dato inválido o
+ * ausente devuelve "fecha desconocida" en vez de lanzar.
+ *
+ * @param iso - Fecha ISO-8601 o valor ausente/inválido del backend.
+ * @param locale - Locale BCP-47 a usar; por defecto `es-AR`.
+ * @returns Fecha formateada o "fecha desconocida" como fallback.
+ *
+ * @example
+ * ```ts
+ * formatoFechaSeguro('2026-09-16T13:20:00Z'); // "16/9/2026"
+ * formatoFechaSeguro('basura'); // "fecha desconocida"
+ * ```
+ */
+export function formatoFechaSeguro(iso: string | null | undefined, locale: string = 'es-AR'): string {
+	if (!iso) return 'fecha desconocida';
+	try {
+		return formatoFecha(iso, locale);
+	} catch {
+		return 'fecha desconocida';
+	}
 }
 
 /**
