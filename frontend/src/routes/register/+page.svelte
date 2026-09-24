@@ -280,9 +280,9 @@
 			</div>
 
 			<form onsubmit={registrar} class="w-full space-y-4 md:border-l md:border-ink-300 md:pl-8" novalidate>
-				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-					<div class="min-w-0 space-y-4">
-						<p class="type-kicker">Cuenta</p>
+				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:divide-x sm:divide-ink-300">
+					<div class="min-w-0 space-y-4 sm:pr-6">
+						<p class="border-b-2 border-ink-900 pb-1 type-kicker">Cuenta</p>
 						<Input label="Usuario" bind:value={username} placeholder="Ej.: juanvecino" required autocomplete="username" error={errores.username} onfocus={() => (foco = 'username')} onblur={() => { validarCampo('username'); desenfocar(); }} />
 						<Input label="Email" bind:value={email} type="email" placeholder="Ej.: juan@barrio.com" required autocomplete="email" error={errores.email} onfocus={() => (foco = 'email')} onblur={() => { validarCampo('email'); desenfocar(); }} />
 						<Input label="Teléfono (opcional)" bind:value={phone} type="tel" placeholder="Ej.: +54 381 1234567" autocomplete="tel" error={errores.phone} onfocus={() => (foco = 'phone')} onblur={() => { validarCampo('phone'); desenfocar(); }} />
@@ -315,8 +315,8 @@
 							onblur={() => { validarCampo('confirm'); desenfocar(); }}
 						/>
 					</div>
-					<div class="min-w-0 space-y-4">
-						<p class="type-kicker">Persona</p>
+					<div class="min-w-0 space-y-4 border-t border-ink-300 pt-4 sm:border-t-0 sm:pt-0 sm:pl-6">
+						<p class="border-b-2 border-ink-900 pb-1 type-kicker">Persona</p>
 						<Input label="Nombre" bind:value={firstName} placeholder="Ej.: Juan" required autocomplete="given-name" error={errores.firstName} onfocus={() => (foco = 'firstName')} onblur={() => { validarCampo('firstName'); desenfocar(); }} />
 						<Input label="Segundos nombres (opcional)" bind:value={middleNames} placeholder="Ej.: Carlos, Andrés" autocomplete="additional-name" />
 						<Input label="Apellidos" bind:value={lastNames} placeholder="Ej.: Pérez, Gómez" required autocomplete="family-name" error={errores.lastNames} onfocus={() => (foco = 'lastNames')} onblur={() => { validarCampo('lastNames'); desenfocar(); }} />
