@@ -25,7 +25,7 @@ pub async fn execute(lat: f64, lng: f64) -> Result<VerificarZona, AppError> {
 
 /// Ray-casting sobre el anillo `[[lat, lng], ...]`; `x = lng`, `y = lat`.
 /// Un boundary malformado no voltea la verificación: esa zona no contiene.
-fn contiene(boundary: &serde_json::Value, lat: f64, lng: f64) -> bool {
+pub(crate) fn contiene(boundary: &serde_json::Value, lat: f64, lng: f64) -> bool {
     let anillo: Vec<(f64, f64)> = match boundary {
         serde_json::Value::Array(pts) => pts
             .iter()
@@ -55,6 +55,33 @@ fn contiene(boundary: &serde_json::Value, lat: f64, lng: f64) -> bool {
     dentro
 }
 
+/// Resuelve la zona de un punto contra boundaries ya cargados: la primera
+/// que lo contiene o `None` si cae fuera. Sin I/O, para reusar en el alta.
+pub fn zona_para_punto(boundaries: &[(String, serde_json::Value)], lat: f64, lng: f64) -> Option<String> {
+    boundaries
+        .iter()
+        .find(|(_, b)| contiene(b, lat, lng))
+        .map(|(n, _)| n.clone())
+}
+
+/// Decide la zona a guardar en el alta: si el vecino escribió una se
+/// respeta tal cual; si viene vacía y hay lat+lng se resuelve contra los
+/// boundaries (o NULL si cae fuera o no hay coords).
+pub fn decidir_zona(
+    declarada: &Option<String>,
+    lat: &Option<f64>,
+    lng: &Option<f64>,
+    boundaries: &[(String, serde_json::Value)],
+) -> Option<String> {
+    if let Some(z) = declarada.clone() {
+        return Some(z);
+    }
+    match (lat, lng) {
+        (Some(la), Some(ln)) => zona_para_punto(boundaries, *la, *ln),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -73,5 +100,24 @@ mod tests {
     fn malformado_no_contiene() {
         assert!(!contiene(&serde_json::json!({"a": 1}), 0.0, 0.0));
         assert!(!contiene(&serde_json::json!([[0.0, 0.0]]), 0.0, 0.0));
+    }
+
+    // Regla del alta: sin zona escrita y con coords se resuelve; escrita se respeta.
+    #[test]
+    fn decidir_zona_resuelve_y_respeta() {
+        let b = vec![(
+            "centro".to_string(),
+            serde_json::json!([[0.0, 0.0], [0.0, 10.0], [10.0, 10.0], [10.0, 0.0]]),
+        )];
+        assert_eq!(
+            decidir_zona(&None, &Some(5.0), &Some(5.0), &b),
+            Some("centro".to_string())
+        );
+        assert_eq!(decidir_zona(&None, &Some(20.0), &Some(20.0), &b), None);
+        assert_eq!(
+            decidir_zona(&Some("vecina".to_string()), &Some(5.0), &Some(5.0), &b),
+            Some("vecina".to_string())
+        );
+        assert_eq!(decidir_zona(&None, &None, &None, &b), None);
     }
 }

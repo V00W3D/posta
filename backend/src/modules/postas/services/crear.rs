@@ -5,13 +5,16 @@
 use uuid::Uuid;
 
 use crate::modules::postas::contracts::{CrearInput, Posta};
-use crate::modules::postas::store::Postas;
+use crate::modules::postas::services::zona;
+use crate::modules::postas::store::{Postas, Zonas};
 use crate::utils::db::{self, UserId};
 use crate::utils::error::AppError;
 
 /// Publica una posta del usuario y la devuelve en formato de feed.
 /// Falla con 400 si la categoría no existe, la regla es desconocida o
 /// lat/lng vienen a medias; con 404 si la fila no quedó activa.
+/// Zona: si el vecino escribió una se respeta; si viene vacía y hay
+/// lat+lng se resuelve contra `zones.boundary` (NULL si cae fuera).
 pub async fn execute(author: UserId, input: CrearInput) -> Result<Posta, AppError> {
     let regla = input.regla_resolucion.as_deref().unwrap_or("expira");
     if !matches!(regla, "consenso" | "claim" | "expira") {
@@ -29,13 +32,19 @@ pub async fn execute(author: UserId, input: CrearInput) -> Result<Posta, AppErro
         || AppError::Validation("categoría desconocida".to_string()),
     )?;
     let cuerpo = input.cuerpo.as_deref().unwrap_or("");
+    let zone = if input.zone.is_none() && input.lat.is_some() {
+        let boundaries = Zonas::boundaries().await?;
+        zona::decidir_zona(&input.zone, &input.lat, &input.lng, &boundaries)
+    } else {
+        input.zone.clone()
+    };
     let id: Uuid = Postas::insertar(
         &author,
         &categoria_id,
         &input.titulo,
         cuerpo,
         &input.tag,
-        &input.zone,
+        &zone,
         &input.lat,
         &input.lng,
         regla,
