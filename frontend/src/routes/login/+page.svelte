@@ -13,7 +13,7 @@
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
 	import { activarAuthNav, swipeAuth } from '$lib/features/auth/auth-nav';
-	import { LogIn, TriangleAlert, Keyboard } from '@lucide/svelte';
+	import { LogIn, TriangleAlert, Keyboard, CircleCheck, Circle } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 
 	let identidad = $state('');
@@ -24,7 +24,16 @@
 	let capsLock = $state(false);
 	let sacudir = $state(false);
 
+	/** Requisitos de formato (nunca de existencia: el 401 no dice cuál falló). */
+	let reqIdentidad = $derived(identidad.trim().length >= 3);
+	let reqPassword = $derived(password.length >= 8);
+
 	onMount(() => activarAuthNav('/login'));
+
+	/** El banner se va en cuanto volvés a tocar un campo. */
+	function limpiarError(): void {
+		error = '';
+	}
 
 	/** Detecta Bloq Mayús en el campo de contraseña (keyup + click inicial). */
 	function vigilarCaps(e: KeyboardEvent): void {
@@ -85,7 +94,17 @@
 			<p class="mt-2 max-w-sm text-body text-ink-600">
 				Vendé, buscá, avisá: tu cuenta guarda tus postas en un solo lugar.
 			</p>
-			<p class="mt-4 text-body">
+			<ul class="mt-6 space-y-2 text-body" aria-live="polite">
+				<li class="flex items-center gap-2 {reqIdentidad ? 'text-success' : 'text-ink-600'}">
+					{#if reqIdentidad}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+					Identidad de 3 letras como mínimo
+				</li>
+				<li class="flex items-center gap-2 {reqPassword ? 'text-success' : 'text-ink-600'}">
+					{#if reqPassword}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+					Contraseña de 8 caracteres como mínimo
+				</li>
+			</ul>
+			<p class="mt-6 text-body">
 				¿No tenés cuenta? <a href="/register" class="underline hover:text-brand">Registrate</a>
 			</p>
 		</div>
@@ -101,8 +120,9 @@
 				placeholder="Ej.: juanvecino"
 				required
 				autocomplete="username"
+				onfocus={limpiarError}
 			/>
-			<PasswordField label="Contraseña" bind:value={password} required autocomplete="current-password" onkeyup={vigilarCaps} onkeydown={vigilarCaps} />
+			<PasswordField label="Contraseña" bind:value={password} required autocomplete="current-password" onkeyup={vigilarCaps} onkeydown={vigilarCaps} onfocus={limpiarError} />
 			<p><a href="/account-recovery" class="text-caption underline hover:text-brand">¿Olvidaste tu contraseña?</a></p>
 			{#if capsLock}
 				<p role="status" class="flex items-center gap-1.5 text-caption text-warning">
