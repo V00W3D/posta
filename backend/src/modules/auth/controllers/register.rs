@@ -24,7 +24,7 @@ impl Endpoint for Register {
         r#"{
   "username": "juan_perez",
   "email": "juan@example.com",
-  "password": "clave1234",
+  "password": "Clave1234!",
   "first_name": "Juan",
   "middle_names": [],
   "last_names": ["Perez"]

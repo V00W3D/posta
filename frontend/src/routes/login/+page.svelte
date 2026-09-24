@@ -117,7 +117,7 @@
 
 		<form
 			onsubmit={entrar}
-			class="w-full max-w-xs space-y-4 md:border-l md:border-ink-300 md:pl-8"
+			class="w-full space-y-4 md:border-l md:border-ink-300 md:pl-8"
 			class:auth-shake={sacudir}
 		>
 			<Input

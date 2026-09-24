@@ -32,6 +32,24 @@ where
     })
 }
 
+/// Clave fuerte: 8+ caracteres con mayúscula, minúscula, dígito y especial.
+fn clave_fuerte(clave: &str) -> Result<(), validator::ValidationError> {
+    let bien = clave.len() >= 8
+        && clave.chars().any(|c| c.is_uppercase())
+        && clave.chars().any(|c| c.is_lowercase())
+        && clave.chars().any(|c| c.is_ascii_digit())
+        && clave.chars().any(|c| !c.is_alphanumeric());
+    if bien {
+        Ok(())
+    } else {
+        let mut e = validator::ValidationError::new("clave_debil");
+        e.message = Some(
+            "la clave pide 8 caracteres con mayúscula, minúscula, dígito y especial".into(),
+        );
+        Err(e)
+    }
+}
+
 /// Datos para crear una cuenta. Todo es obligatorio salvo `middle_names`.
 #[derive(Deserialize, Serialize, Debug, Validate, ToSchema)]
 #[schema(as = RegisterInput)]
@@ -44,9 +62,9 @@ pub struct Input {
     #[serde(deserialize_with = "email_chico")]
     #[validate(email(message = "dirección inválida"))]
     pub email: String,
-    /// Clave de 8 caracteres como mínimo; se guarda con hash, nunca en claro.
+    /// Clave fuerte; se guarda con hash, nunca en claro.
     #[serde(skip_serializing)]
-    #[validate(length(min = 8, message = "la clave mide 8 como mínimo"))]
+    #[validate(custom(function = "clave_fuerte"))]
     pub password: String,
     /// Nombre de pila, de 1 a 100 caracteres.
     #[serde(deserialize_with = "recorta")]
@@ -81,23 +99,27 @@ mod tests {
     fn rechaza_con_mensajes_historicos() {
         let casos = [
             (
-                r#"{"username":"ab","email":"j@example.com","password":"clave1234","first_name":"Juan","middle_names":[],"last_names":["Perez"]}"#,
+                r#"{"username":"ab","email":"j@example.com","password":"Clave1234!","first_name":"Juan","middle_names":[],"last_names":["Perez"]}"#,
                 "username: el usuario mide 3 a 30 caracteres",
             ),
             (
-                r#"{"username":"juan","email":"mal","password":"clave1234","first_name":"Juan","middle_names":[],"last_names":["Perez"]}"#,
+                r#"{"username":"juan","email":"mal","password":"Clave1234!","first_name":"Juan","middle_names":[],"last_names":["Perez"]}"#,
                 "email: dirección inválida",
             ),
             (
                 r#"{"username":"juan","email":"j@example.com","password":"corta","first_name":"Juan","middle_names":[],"last_names":["Perez"]}"#,
-                "password: la clave mide 8 como mínimo",
+                "password: la clave pide 8 caracteres con mayúscula, minúscula, dígito y especial",
             ),
             (
-                r#"{"username":"juan","email":"j@example.com","password":"clave1234","first_name":"","middle_names":[],"last_names":["Perez"]}"#,
+                r#"{"username":"juan","email":"j@example.com","password":"minusculas1","first_name":"Juan","middle_names":[],"last_names":["Perez"]}"#,
+                "password: la clave pide 8 caracteres con mayúscula, minúscula, dígito y especial",
+            ),
+            (
+                r#"{"username":"juan","email":"j@example.com","password":"Clave1234!","first_name":"","middle_names":[],"last_names":["Perez"]}"#,
                 "first_name: el nombre mide 1 a 100 caracteres",
             ),
             (
-                r#"{"username":"juan","email":"j@example.com","password":"clave1234","first_name":"Juan","middle_names":[],"last_names":[]}"#,
+                r#"{"username":"juan","email":"j@example.com","password":"Clave1234!","first_name":"Juan","middle_names":[],"last_names":[]}"#,
                 "last_names: de 1 a 10 apellidos",
             ),
         ];
@@ -107,7 +129,7 @@ mod tests {
             assert_eq!(e, esperado, "cuerpo: {cuerpo}");
         }
         let input: Input = serde_json::from_str(
-            r#"{"username":"  juan  ","email":"  Juan@Ejemplo.COM  ","password":"clave1234","first_name":"  Juan  ","middle_names":["  ","Sol"],"last_names":[" Perez "]}"#,
+            r#"{"username":"  juan  ","email":"  Juan@Ejemplo.COM  ","password":"Clave1234!","first_name":"  Juan  ","middle_names":["  ","Sol"],"last_names":[" Perez "]}"#,
         )
         .unwrap();
         assert!(input.validate().is_ok());
@@ -120,7 +142,7 @@ mod tests {
     #[test]
     fn middle_names_opcional() {
         let input: Input = serde_json::from_str(
-            r#"{"username":"juan_perez","email":"j@example.com","password":"clave1234","first_name":"Juan","last_names":["Perez"]}"#,
+            r#"{"username":"juan_perez","email":"j@example.com","password":"Clave1234!","first_name":"Juan","last_names":["Perez"]}"#,
         )
         .unwrap();
         assert!(input.validate().is_ok());

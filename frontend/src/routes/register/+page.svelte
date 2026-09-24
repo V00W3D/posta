@@ -38,7 +38,13 @@
 	/** Controles vivos por campo (formato, nunca existencia). */
 	let okUsername = $derived(username.trim().length >= 3 && username.trim().length <= 30);
 	let okEmail = $derived(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim()));
-	let okPassword = $derived(password.length >= 8);
+	let okPassword = $derived(
+		password.length >= 8 &&
+			/[A-Z]/.test(password) &&
+			/[a-z]/.test(password) &&
+			/\d/.test(password) &&
+			/[^A-Za-z0-9]/.test(password)
+	);
 	let okConfirm = $derived(!!confirm && confirm === password);
 	let okFirst = $derived(!!firstName.trim());
 	let okLast = $derived(comaALista(lastNames).length > 0);
@@ -85,10 +91,21 @@
 					!v ? 'El email es obligatorio.' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? 'Escribí un email válido.' : '';
 				break;
 			}
-			case 'password':
+			case 'password': {
+				const reglas =
+					password.length >= 8 &&
+					/[A-Z]/.test(password) &&
+					/[a-z]/.test(password) &&
+					/\d/.test(password) &&
+					/[^A-Za-z0-9]/.test(password);
 				errores.password =
-					!password ? 'La contraseña es obligatoria.' : password.length < 8 ? 'Mínimo 8 caracteres.' : '';
+					!password
+						? 'La contraseña es obligatoria.'
+						: !reglas
+							? 'Pedí 8 con mayúscula, minúscula, dígito y especial.'
+							: '';
 				break;
+			}
 			case 'confirm':
 				errores.confirm = confirm !== password ? 'No coincide con la contraseña.' : '';
 				break;
@@ -160,8 +177,8 @@
 			<p class="text-body text-ink-600">Ahora entrá con tu usuario y contraseña…</p>
 		</div>
 	{:else}
-		<div class="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-0">
-			<div class="md:pr-8">
+		<div class="grid grid-cols-1 gap-8 md:grid-cols-[2fr_3fr] md:gap-8">
+			<div>
 				<p class="font-display text-display">El barrio te espera.</p>
 				<p class="mt-2 max-w-sm text-body text-ink-600">
 					Una cuenta para publicar, resolver y seguir tus postas.
@@ -178,10 +195,14 @@
 							Un email válido: te escribimos acá si hace falta verificar tu cuenta.
 						</p>
 					{:else if foco === 'password'}
-						<p class="flex items-center gap-2 {okPassword ? 'text-success' : 'text-ink-600'}">
-							{#if okPassword}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
-							Mínimo 8 caracteres; sumá mayúsculas, dígitos y símbolos.
-						</p>
+						<ul class="space-y-1">
+							{#each [['8 caracteres como mínimo', password.length >= 8], ['1 mayúscula', /[A-Z]/.test(password)], ['1 minúscula', /[a-z]/.test(password)], ['1 número', /\d/.test(password)], ['1 caracter especial', /[^A-Za-z0-9]/.test(password)]] as [texto, ok]}
+								<li class="flex items-center gap-2 {ok ? 'text-success' : 'text-ink-600'}">
+									{#if ok}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+									{texto}
+								</li>
+							{/each}
+						</ul>
 					{:else if foco === 'confirm'}
 						<p class="flex items-center gap-2 {okConfirm ? 'text-success' : 'text-ink-600'}">
 							{#if okConfirm}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
@@ -201,7 +222,7 @@
 				</div>
 			</div>
 
-			<form onsubmit={registrar} class="w-full max-w-md space-y-4 md:border-l md:border-ink-300 md:pl-8" novalidate>
+			<form onsubmit={registrar} class="w-full space-y-4 md:border-l md:border-ink-300 md:pl-8" novalidate>
 				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 					<div class="min-w-0 space-y-4">
 						<p class="type-kicker">Cuenta</p>
