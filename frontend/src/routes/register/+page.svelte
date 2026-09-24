@@ -127,11 +127,11 @@
 			<p class="text-body text-ink-600">Ahora entrá con tu usuario y contraseña…</p>
 		</div>
 	{:else}
-		<form onsubmit={registrar} class="space-y-4" novalidate>
-			<fieldset class="space-y-4">
+		<form onsubmit={registrar} class="space-y-6" novalidate>
+			<fieldset class="space-y-6">
 				<legend class="type-kicker mb-1">Cuenta</legend>
 				<div>
-					<Input label="Usuario" bind:value={username} placeholder="Ej.: juanvecino" required autocomplete="username" autofocus error={errores.username} onblur={() => validarCampo('username')} />
+					<Input label="Usuario" bind:value={username} placeholder="Ej.: juanvecino" required autocomplete="username" error={errores.username} onblur={() => validarCampo('username')} />
 					{#if !errores.username}<p class="mt-1 text-caption text-ink-600">De 3 a 30 caracteres.</p>{/if}
 				</div>
 				<div>
@@ -149,7 +149,7 @@
 									required
 									autocomplete="new-password"
 									onblur={() => validarCampo('password')}
-									class="field-control pr-10 placeholder:text-ink-600/50 focus:border-brand focus:outline-none {errores.password
+									class="field-control pr-10 placeholder:text-ink-600/50 focus:border-b-brand focus:border-b-2 focus:outline-none {errores.password
 										? 'field-control-error'
 										: ''}"
 								/>
@@ -196,7 +196,7 @@
 
 			<hr />
 
-			<fieldset class="space-y-4">
+			<fieldset class="space-y-6">
 				<legend class="type-kicker mb-1">Persona</legend>
 				<div>
 					<Input label="Nombre" bind:value={firstName} placeholder="Ej.: Juan" required autocomplete="given-name" error={errores.firstName} onblur={() => validarCampo('firstName')} />
@@ -215,15 +215,15 @@
 				</p>
 			{/if}
 
-			<Button variant="brand" size="lg" type="submit" loading={cargando} disabled={cargando} class="w-full">
+			<Button variant="brand" size="lg" type="submit" loading={cargando} disabled={cargando} class="min-h-12 w-full">
 				{cargando ? 'Creando…' : 'Crear cuenta'}
 			</Button>
 		</form>
 	{/if}
 	{#snippet footer()}
 		{#if !exito}
-			<p>¿Ya tenés cuenta? <a href="/login" class="underline hover:text-brand">Iniciá sesión</a></p>
-			<p class="mt-2"><a href="/" class="underline hover:text-brand">← Volver a la cartelera</a></p>
+			<p class="text-center">¿Ya tenés cuenta? <a href="/login" class="underline hover:text-brand">Iniciá sesión</a></p>
+			<p class="mt-2 text-center"><a href="/" class="underline hover:text-brand">← Volver a la cartelera</a></p>
 		{/if}
 	{/snippet}
 </AuthCard>

@@ -66,14 +66,13 @@
 </style>
 
 <AuthCard titulo="Iniciá sesión" bajada="Entrá para publicar y gestionar tus postas." icono={LogIn}>
-	<form onsubmit={entrar} class="space-y-4" class:auth-shake={sacudir}>
+	<form onsubmit={entrar} class="space-y-6" class:auth-shake={sacudir}>
 		<Input
 			label="Usuario o email"
 			bind:value={identidad}
 			placeholder="Ej.: juanvecino"
 			required
 			autocomplete="username"
-			autofocus
 		/>
 		<Field label="Contraseña" required>
 			{#snippet children(id)}
@@ -86,7 +85,7 @@
 						autocomplete="current-password"
 						onkeyup={vigilarCaps}
 						onkeydown={vigilarCaps}
-						class="field-control pr-10 placeholder:text-ink-600/50 focus:border-brand focus:outline-none {error
+						class="field-control pr-10 placeholder:text-ink-600/50 focus:border-b-brand focus:border-b-2 focus:outline-none {error
 							? 'field-control-error'
 							: ''}"
 					/>
@@ -122,12 +121,12 @@
 			</p>
 		{/if}
 
-		<Button variant="brand" size="lg" type="submit" loading={cargando} disabled={cargando} class="w-full">
+		<Button variant="brand" size="lg" type="submit" loading={cargando} disabled={cargando} class="min-h-12 w-full">
 			{#if !cargando}<LogIn size={17} />{/if}
 			{cargando ? 'Entrando…' : 'Entrar'}
 		</Button>
 
-		<div class="flex items-center gap-3 text-caption text-ink-600" aria-hidden="true">
+		<div class="flex items-center justify-center gap-3 text-caption text-ink-600" aria-hidden="true">
 			<hr class="flex-1" /><span>o</span><hr class="flex-1" />
 		</div>
 		<p class="text-center text-body">
@@ -135,10 +134,10 @@
 		</p>
 	</form>
 	{#snippet footer()}
-		<p class="flex items-center gap-1.5">
+		<p class="flex items-center justify-center gap-1.5 text-center">
 			<CircleCheck size={15} class="text-success" />
 			¿Olvidaste tu contraseña? <a href="/account-recovery" class="underline hover:text-brand">Recuperala</a>
 		</p>
-		<p class="mt-2"><a href="/" class="underline hover:text-brand">← Volver a la cartelera</a></p>
+		<p class="mt-2 text-center"><a href="/" class="underline hover:text-brand">← Volver a la cartelera</a></p>
 	{/snippet}
 </AuthCard>

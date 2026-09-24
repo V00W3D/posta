@@ -191,23 +191,25 @@ a {
 	color: var(--color-ink-600);
 }
 
-/* Control de formulario único: borde recto, foco por color de borde
- * (nunca ring difuso). Lo usan Input/Select/Textarea; un cambio acá
- * llega a todos los forms. */
+/* Control de formulario único: línea inferior, sin caja ni radio
+ * (dirección minimalista del dueño). El foco engrosa la línea a brand,
+ * el error la tiñe de danger. Lo usan Input/Select/Textarea y los
+ * password con ojo de login/register; un cambio acá llega a todo. */
 @utility field-control {
 	width: 100%;
-	border-radius: var(--radius-xs);
-	border: 1px solid var(--color-ink-300);
-	background: var(--color-paper-raised);
-	padding: 0.5rem 0.75rem;
+	border: none;
+	border-bottom: 1px solid var(--color-ink-300);
+	border-radius: 0;
+	background: transparent;
+	padding: 0.5rem 0;
 	font-size: var(--text-body);
 	color: var(--color-ink-900);
-	transition-property: color, background-color, border-color;
+	transition-property: color, background-color, border-color, border-width;
 	transition-duration: var(--duration-fast);
 	transition-timing-function: var(--ease-out);
 }
 @utility field-control-error {
-	border-color: var(--color-danger);
+	border-bottom-color: var(--color-danger);
 }
 
 /* ============================================================

@@ -15,5 +15,5 @@
 	bajada="La recuperación por email verificado está en construcción: todavía no podemos enviarte un enlace ni un código. Volvé a intentarlo más adelante."
 	icono={KeyRound}
 >
-	<p class="text-body"><a href="/login" class="underline hover:text-brand">← Volver al login</a></p>
+	<p class="text-center text-body"><a href="/login" class="underline hover:text-brand">← Volver al login</a></p>
 </AuthCard>
