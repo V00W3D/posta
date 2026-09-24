@@ -8,10 +8,11 @@
 	import { authApi } from '$lib/features/auth/api';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
+	import AuthCard from '$lib/features/auth/AuthCard.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
-	import { Eye, EyeOff } from '@lucide/svelte';
+	import { Eye, EyeOff, LogIn, TriangleAlert, Keyboard, CircleCheck } from '@lucide/svelte';
 
 	let identidad = $state('');
 	let password = $state('');
@@ -19,6 +20,13 @@
 	let error = $state('');
 	let cargando = $state(false);
 	let mostrarPassword = $state(false);
+	let capsLock = $state(false);
+	let sacudir = $state(false);
+
+	/** Detecta Bloq Mayús en el campo de contraseña (keyup + click inicial). */
+	function vigilarCaps(e: KeyboardEvent): void {
+		if (e.getModifierState) capsLock = e.getModifierState('CapsLock');
+	}
 
 	// Propósito: valida, pide el token, lo persiste y vuelve a la cartelera.
 	async function entrar(event: SubmitEvent) {
@@ -37,6 +45,8 @@
 		} catch (e) {
 			error = e instanceof Error ? e.message : 'No pudiste entrar, probá de nuevo.';
 			toast.show('error', error);
+			sacudir = true;
+			setTimeout(() => (sacudir = false), 450);
 		} finally {
 			cargando = false;
 		}
@@ -45,13 +55,26 @@
 
 <svelte:head><title>Iniciá sesión — Posta</title></svelte:head>
 
-<main class="mx-auto max-w-md px-4 py-12">
-	<p class="type-kicker mb-2">Posta — Tu cuenta</p>
-	<h1 class="mb-2 font-display text-3xl">Iniciá sesión</h1>
-	<p class="mb-6 text-body text-ink-600">Entrá para publicar y gestionar tus postas.</p>
+<style>
+	@keyframes auth-shake {
+		0%, 100% { transform: translateX(0); }
+		25% { transform: translateX(-5px); }
+		50% { transform: translateX(5px); }
+		75% { transform: translateX(-3px); }
+	}
+	.auth-shake { animation: auth-shake 0.4s ease; }
+</style>
 
-	<form onsubmit={entrar} class="space-y-4">
-		<Input label="Usuario o email" bind:value={identidad} placeholder="Ej.: juanvecino" required autocomplete="username" />
+<AuthCard titulo="Iniciá sesión" bajada="Entrá para publicar y gestionar tus postas." icono={LogIn}>
+	<form onsubmit={entrar} class="space-y-4" class:auth-shake={sacudir}>
+		<Input
+			label="Usuario o email"
+			bind:value={identidad}
+			placeholder="Ej.: juanvecino"
+			required
+			autocomplete="username"
+			autofocus
+		/>
 		<Field label="Contraseña" required>
 			{#snippet children(id)}
 				<div class="relative">
@@ -61,7 +84,11 @@
 						bind:value={password}
 						required
 						autocomplete="current-password"
-						class="field-control pr-10 placeholder:text-ink-600/50 focus:border-brand focus:outline-none"
+						onkeyup={vigilarCaps}
+						onkeydown={vigilarCaps}
+						class="field-control pr-10 placeholder:text-ink-600/50 focus:border-brand focus:outline-none {error
+							? 'field-control-error'
+							: ''}"
 					/>
 					<button
 						type="button"
@@ -74,6 +101,11 @@
 				</div>
 			{/snippet}
 		</Field>
+		{#if capsLock}
+			<p role="status" class="flex items-center gap-1.5 text-caption text-warning">
+				<Keyboard size={14} /> Tenés Bloq Mayús activado.
+			</p>
+		{/if}
 
 		<Field label="Mantené mi sesión">
 			{#snippet children(id)}
@@ -85,19 +117,28 @@
 		</Field>
 
 		{#if error}
-			<p role="alert" class="text-caption text-danger">{error}</p>
+			<p role="alert" class="flex items-start gap-2 border border-danger px-3 py-2 text-caption text-danger">
+				<TriangleAlert size={15} class="mt-0.5 shrink-0" /> {error}
+			</p>
 		{/if}
 
-		<Button variant="brand" size="lg" type="submit" loading={cargando} disabled={cargando}>
+		<Button variant="brand" size="lg" type="submit" loading={cargando} disabled={cargando} class="w-full">
+			{#if !cargando}<LogIn size={17} />{/if}
 			{cargando ? 'Entrando…' : 'Entrar'}
 		</Button>
-	</form>
 
-	<p class="mt-6 text-body">
-		¿No tenés cuenta? <a href="/register" class="underline hover:text-brand">Registrate</a>
-	</p>
-	<p class="mt-1 text-body">
-		¿Olvidaste tu contraseña? <a href="/account-recovery" class="underline hover:text-brand">Recuperación próximamente</a>
-	</p>
-	<p class="mt-4 text-body"><a href="/" class="underline hover:text-brand">← Volver a la cartelera</a></p>
-</main>
+		<div class="flex items-center gap-3 text-caption text-ink-600" aria-hidden="true">
+			<hr class="flex-1" /><span>o</span><hr class="flex-1" />
+		</div>
+		<p class="text-center text-body">
+			¿No tenés cuenta? <a href="/register" class="underline hover:text-brand">Registrate</a>
+		</p>
+	</form>
+	{#snippet footer()}
+		<p class="flex items-center gap-1.5">
+			<CircleCheck size={15} class="text-success" />
+			¿Olvidaste tu contraseña? <a href="/account-recovery" class="underline hover:text-brand">Recuperala</a>
+		</p>
+		<p class="mt-2"><a href="/" class="underline hover:text-brand">← Volver a la cartelera</a></p>
+	{/snippet}
+</AuthCard>
