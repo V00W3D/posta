@@ -49,154 +49,29 @@ pub struct Output {
     pub user_id: Uuid,
 }
 
-/// Un nombre ya limpio con su kind de dominio y su posición 1-based.
-struct NamedPart<'a> {
-    /// Kind de dominio (`first`, `additional` o `last`).
-    kind: &'a str,
-    /// Texto del nombre.
-    name: &'a str,
-    /// Posición 1-based dentro de su kind (la columna es `SMALLINT`).
-    position: i16,
+/// Columnas ya listas para el `UNNEST` de `user_names`.
+struct Columnas<'a> {
+    kinds: Vec<&'a str>,
+    names: Vec<&'a str>,
+    positions: Vec<i16>,
 }
 
-/// Parte los nombres ya limpios en las partes que pide el `UNNEST` de
-/// `user_names`: kinds de dominio, textos y posiciones 1-based.
-///
-/// `position` es `i16` porque la columna es `SMALLINT`: un `i32` compila
-/// pero Postgres lo rechaza al serializar.
-fn split_names<'a>(
-    first: &'a str,
-    middle: &'a [String],
-    last: &'a [String],
-) -> Vec<NamedPart<'a>> {
-    let mut out = vec![NamedPart { kind: "first", name: first, position: 1 }];
-    for (kind, list) in [
-        ("additional", middle),
-        ("last", last),
-    ] {
+/// Parte los nombres ya limpios en las columnas que pide el `UNNEST` de
+/// `user_names` (`position` es `i16` porque la columna es `SMALLINT`).
+fn split_names<'a>(first: &'a str, middle: &'a [String], last: &'a [String]) -> Columnas<'a> {
+    let mut kinds = vec!["first"];
+    let mut names = vec![first];
+    let mut positions: Vec<i16> = vec![1];
+    for (kind, list) in [("additional", middle), ("last", last)] {
         for (i, n) in list.iter().enumerate() {
-            let position = i16::try_from(i + 1).expect("más nombres que un SMALLINT");
-            out.push(NamedPart { kind, name: n, position });
+            kinds.push(kind);
+            names.push(n);
+            positions.push(i16::try_from(i + 1).expect("más nombres que un SMALLINT"));
         }
     }
-    out
+    Columnas { kinds, names, positions }
 }
 
-/// ===========================================================================
-/// Service: crear la cuenta completa o no crear nada.
-/// ---------------------------------------------------------------------------
-/// Todo pasa por UNA conexión pedida una sola vez: el BEGIN de abajo y el
-/// COMMIT del final sí abrazan cada INSERT del medio. Si algo falla en el
-/// camino se vuelve con ROLLBACK y la base queda como si nadie hubiera
-/// llamado: o la cuenta existe entera, o no existe.
-///
-/// El orden cuenta una historia: primero se resuelven los catálogos (rol y
-/// tipo de dispositivo), después nace el usuario, después sus nombres, después su dispositivo y al final su sesión. Cada INSERT usa lo
-/// que devolvió el anterior, por eso van en secuencia y no en paralelo.
-///
-/// Sobre los tokens: acá nace una sola sesión de 30 días, simple a propósito.
-/// El par access (1 hora) + refresh (1 mes) con regeneración y logout forzado
-/// es trabajo del login, no de este archivo.
-/// ===========================================================================
-/// Crea la cuenta completa (usuario, nombres, dispositivo y sesión) o no crea nada.
-///
-/// # Errors
-///
-/// `AppError::Conflict` si el username o email ya están tomados;
-/// `AppError::Validation` si los campos no pasan validación;
-/// `AppError::Internal` si falta el seed (`roles`, `device_types`) o falla
-/// la base a mitad de camino (con ROLLBACK, sin filas huérfanas).
-pub async fn execute(input: Input) -> Result<Output, AppError> {
-    let pass_hash = hash_password(&input.password).await?;
-    let (token, token_hash) = generate_token();
-
-    // Una sola conexión para todo: BEGIN/COMMIT solo valen sobre la misma.
-    db::tx(|c| Box::pin(async move {
-        let role_id: Uuid = db::req(
-            c.query_opt(
-                r#"
-                SELECT id
-                FROM roles
-                WHERE name = $1
-                "#,
-                &[&"user"],
-            )
-            .await?,
-            || AppError::internal("seed incompleto: falta el rol 'user'"),
-        )?
-        .get(0);
-        let device_type_id: Uuid = db::req(
-            c.query_opt(
-                r#"
-                SELECT id
-                FROM device_types
-                WHERE name = $1
-                "#,
-                &[&"web"],
-            )
-            .await?,
-            || AppError::internal("seed incompleto: falta el device_type 'web'"),
-        )?
-        .get(0);
-
-        let user_id: Uuid = db::one_en(
-            c,
-            r#"
-            INSERT INTO users (username, pass_hash, email, role_id)
-            VALUES ($1, $2, $3, $4)
-            RETURNING id
-            "#,
-            &[&input.username, &pass_hash, &input.email, &role_id],
-        )
-        .await?
-        .get(0);
-
-        let parts = split_names(&input.first_name, &input.middle_names, &input.last_names);
-        let kinds: Vec<&str> = parts.iter().map(|p| p.kind).collect();
-        let names: Vec<&str> = parts.iter().map(|p| p.name).collect();
-        let positions: Vec<i16> = parts.iter().map(|p| p.position).collect();
-        c.execute(
-            r#"
-            INSERT INTO user_names (user_id, kind, name, position)
-            SELECT $1::UUID, t.k, t.n, t.p
-            FROM UNNEST($2::TEXT[], $3::TEXT[], $4::INT2[]) AS t (k, n, p)
-            "#,
-            &[&user_id, &kinds, &names, &positions],
-        )
-        .await?;
-
-        let fp = hash_token(&format!("register-{user_id}"));
-        let device_id: Uuid = db::one_en(
-            c,
-            r#"
-            INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent)
-            VALUES ($1, $2, 'posta-register')
-            RETURNING id
-            "#,
-            &[&device_type_id, &fp],
-        )
-        .await?
-        .get(0);
-
-        c.execute(
-            r#"
-            INSERT INTO sessions (user_id, device_id, token_hash, expires_at)
-            VALUES ($1, $2, $3, NOW() + INTERVAL '30 days')
-            "#,
-            &[&user_id, &device_id, &token_hash],
-        )
-        .await?;
-
-        tracing::info!(%user_id, "usuario registrado");
-        Ok(Output { token, user_id })
-    }))
-    .await
-}
-
-/// ===========================================================================
-/// Declaración: lo derivable (validar, código 201, 400/500 automáticos) sale
-/// de `endpoint_of`; acá solo van los textos y ejemplos propios.
-/// ===========================================================================
 /// Declara `POST /register` en el registro único.
 pub struct Register;
 
@@ -222,7 +97,63 @@ impl Endpoint for Register {
         example: Some(r#"{"error":{"code":"CONFLICT","message":"Conflicto: El username ya existe"}}"#),
     }];
     async fn execute(input: Input) -> Result<Output, AppError> {
-        execute(input).await
+        // Crea usuario, nombres, dispositivo y sesión en una transacción (todo o nada).
+        // Falla con Conflict si username/email están tomados, o Internal si falta el seed.
+        let pass_hash = hash_password(&input.password).await?;
+        let (token, token_hash) = generate_token();
+        db::tx(async |c| {
+            let role_id: Uuid = db::seed(c, "roles", "user").await?.get(0);
+            let device_type_id: Uuid = db::seed(c, "device_types", "web").await?.get(0);
+
+            let user_id: Uuid = db::one_en(
+                c,
+                r#"
+                INSERT INTO users (username, pass_hash, email, role_id)
+                VALUES ($1, $2, $3, $4)
+                RETURNING id
+                "#,
+                &[&input.username, &pass_hash, &input.email, &role_id],
+            )
+            .await?
+            .get(0);
+
+            let cols = split_names(&input.first_name, &input.middle_names, &input.last_names);
+            c.execute(
+                r#"
+                INSERT INTO user_names (user_id, kind, name, position)
+                SELECT $1::UUID, t.k, t.n, t.p
+                FROM UNNEST($2::TEXT[], $3::TEXT[], $4::INT2[]) AS t (k, n, p)
+                "#,
+                &[&user_id, &cols.kinds, &cols.names, &cols.positions],
+            )
+            .await?;
+
+            let fp = hash_token(&format!("register-{user_id}"));
+            let device_id: Uuid = db::one_en(
+                c,
+                r#"
+                INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent)
+                VALUES ($1, $2, 'posta-register')
+                RETURNING id
+                "#,
+                &[&device_type_id, &fp],
+            )
+            .await?
+            .get(0);
+
+            c.execute(
+                r#"
+                INSERT INTO sessions (user_id, device_id, token_hash, expires_at)
+                VALUES ($1, $2, $3, NOW() + INTERVAL '30 days')
+                "#,
+                &[&user_id, &device_id, &token_hash],
+            )
+            .await?;
+
+            tracing::info!(%user_id, "usuario registrado");
+            Ok(Output { token, user_id })
+        })
+        .await
     }
 }
 

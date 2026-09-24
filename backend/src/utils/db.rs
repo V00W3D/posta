@@ -42,13 +42,10 @@ pub async fn one_en(c: &deadpool_postgres::Client, sql: &str, params: &[&(dyn To
 pub async fn execute(sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<u64, crate::utils::error::AppError> {
     Ok(cliente().await?.execute(sql, params).await?)
 }
-/// Trabajo de una transacción sobre la conexión única: el futuro en caja que
-/// devuelve el service adentro de `tx`.
-pub type TxWork<'c, T> = std::pin::Pin<Box<dyn std::future::Future<Output = Result<T, crate::utils::error::AppError>> + 'c>>;
-/// Corre `f` en transacción sobre UNA conexión: BEGIN, COMMIT o ROLLBACK
-/// automático; si el ROLLBACK falla se loguea, no se traga en silencio.
+/// Trabajo en transacción: se pide con closure async directo porque el
+/// toolchain (Rust 1.85+, edición 2024) ya soporta `async |c| {...}`.
 pub async fn tx<T>(
-    f: impl for<'c> FnOnce(&'c deadpool_postgres::Client) -> TxWork<'c, T>,
+    f: impl for<'c> AsyncFnOnce(&'c deadpool_postgres::Client) -> Result<T, crate::utils::error::AppError>,
 ) -> Result<T, crate::utils::error::AppError> {
     let c = cliente().await?;
     c.execute("BEGIN", &[]).await?;
@@ -59,4 +56,22 @@ pub async fn tx<T>(
         tracing::error!("rollback falló: {rb}");
     }
     out
+}
+/// Lee el id de una fila de catálogo semilla por nombre; la tabla se valida
+/// contra lista blanca porque se interpola (no puede ser parámetro).
+pub async fn seed(
+    c: &deadpool_postgres::Client,
+    tabla: &str,
+    nombre: &str,
+) -> Result<tokio_postgres::Row, crate::utils::error::AppError> {
+    let que = match tabla {
+        "roles" => format!("el rol '{nombre}'"),
+        "device_types" => format!("el device_type '{nombre}'"),
+        _ => return Err(crate::utils::error::AppError::internal(format!("seed incompleto: tabla desconocida '{tabla}'"))),
+    };
+    let sql = format!("SELECT id FROM {tabla} WHERE name = $1");
+    req(
+        c.query_opt(&sql, &[&nombre]).await?,
+        || crate::utils::error::AppError::internal(format!("seed incompleto: falta {que}")),
+    )
 }
