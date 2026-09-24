@@ -1,9 +1,9 @@
 -- TYPE: Declarative/Data
 -- ROLE: Seed único — datos base obligatorios de Posta (1 solo archivo, sin migraciones).
--- RESPONSIBILITY: Sembrar los datos iniciales obligatorios: roles, géneros, tipos
+-- RESPONSIBILITY: Sembrar los datos iniciales obligatorios: roles, sexos, tipos
 --                 de dispositivo, catálogo de categorías, nacionalidades y la zona
 --                 piloto SMT. El schema (DDL puro) vive en schema.sql.
--- DEFINES: roles, genders, device_types, categorias, zones.
+-- DEFINES: roles, sexes, device_types, categorias, zones.
 -- NOTA: Idempotente (ON CONFLICT DO NOTHING). Este archivo NO tiene DDL.
 -- ============================================================
 -- ============================================================
@@ -13,8 +13,8 @@
 INSERT INTO roles (name) VALUES ('admin'), ('user')
 ON CONFLICT (name) DO NOTHING;
 
-INSERT INTO genders (name) VALUES
-    ('Femenino'), ('Masculino'), ('No binario'), ('Otro'), ('Prefiero no decir')
+INSERT INTO sexes (name) VALUES
+    ('masculino'), ('femenino'), ('otro')
 ON CONFLICT (name) DO NOTHING;
 
 INSERT INTO device_types (name) VALUES ('desktop'), ('web'), ('mobile')

@@ -12,11 +12,11 @@ async fn register_sql_types() {
     let cases = [
         (
             r#"
-            INSERT INTO users (username, pass_hash, email, role_id)
-            VALUES ($1, $2, $3, $4)
+            INSERT INTO users (username, pass_hash, email, role_id, phone, sex_id)
+            VALUES ($1, $2, $3, $4, $5, $6)
             RETURNING id
             "#,
-            vec![Type::TEXT, Type::TEXT, Type::TEXT, Type::UUID],
+            vec![Type::TEXT, Type::TEXT, Type::TEXT, Type::UUID, Type::TEXT, Type::UUID],
         ),
         (
             r#"

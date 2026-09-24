@@ -206,6 +206,7 @@ pub async fn seed(
 ) -> Result<tokio_postgres::Row, crate::utils::error::AppError> {
     let que = match tabla {
         "roles" => format!("el rol '{nombre}'"),
+        "sexes" => format!("el sexo '{nombre}'"),
         "device_types" => format!("el device_type '{nombre}'"),
         _ => {
             return Err(crate::utils::error::AppError::internal(format!(

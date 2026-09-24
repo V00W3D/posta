@@ -46,20 +46,23 @@ pub struct Users;
 impl Users {
     /// Inserta una fila de `users` y devuelve su id tipado.
     /// Falla con conflicto si username/email ya existen.
+    /// `phone` puede ser `None` (NULL) y `sex_id` `None` (sin sexo).
     pub async fn create(
         c: &Conn,
         username: &str,
         pass_hash: &str,
         email: &str,
         role_id: &RoleId,
+        phone: Option<&str>,
+        sex_id: Option<uuid::Uuid>,
     ) -> Result<UserId, AppError> {
         c.one_as(
             r#"
-            INSERT INTO users (username, pass_hash, email, role_id)
-            VALUES ($1, $2, $3, $4)
+            INSERT INTO users (username, pass_hash, email, role_id, phone, sex_id)
+            VALUES ($1, $2, $3, $4, $5, $6)
             RETURNING id
             "#,
-            &[&username, &pass_hash, &email, &role_id],
+            &[&username, &pass_hash, &email, &role_id, &phone, &sex_id],
         )
         .await
     }

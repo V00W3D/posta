@@ -43,7 +43,7 @@ DROP TABLE IF EXISTS zones CASCADE;
 DROP TABLE IF EXISTS categorias CASCADE;
 DROP TABLE IF EXISTS device_types CASCADE;
 DROP TABLE IF EXISTS nationalities CASCADE;
-DROP TABLE IF EXISTS genders CASCADE;
+DROP TABLE IF EXISTS sexes CASCADE;
 DROP TABLE IF EXISTS roles CASCADE;
 
 DROP FUNCTION IF EXISTS fn_set_updated_at CASCADE;
@@ -78,10 +78,10 @@ CREATE TABLE roles (
 );
 
 -- ----------------------------------------------------------------------------
--- 3.2. Géneros
--- Catálogo de identidad de género. Campo opcional en el perfil de usuario.
+-- 3.2. Sexos
+-- Catálogo de sexo. Campo opcional en el perfil de usuario.
 -- ----------------------------------------------------------------------------
-CREATE TABLE genders (
+CREATE TABLE sexes (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name       TEXT NOT NULL UNIQUE CHECK (char_length(name) BETWEEN 1 AND 50),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -153,7 +153,7 @@ CREATE TABLE users (
     phone             TEXT UNIQUE,
     vphone            TEXT UNIQUE,
     role_id           UUID NOT NULL REFERENCES roles(id),
-    gender_id         UUID REFERENCES genders(id),
+    sex_id            UUID REFERENCES sexes(id),
     deleted           BOOLEAN NOT NULL DEFAULT FALSE,
     deleted_at        TIMESTAMPTZ,
     created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -455,7 +455,7 @@ SELECT
     u.phone,
     u.vphone,
     r.name AS role,
-    g.name AS gender,
+    g.name AS sex,
     (SELECT name FROM user_names WHERE user_id = u.id AND kind = 'first' ORDER BY position LIMIT 1) AS first_name,
     (SELECT string_agg(name, ' ' ORDER BY position)
        FROM user_names WHERE user_id = u.id AND kind = 'additional') AS additional_names,
@@ -466,7 +466,7 @@ SELECT
     u.created_at
 FROM users u
 JOIN roles r ON r.id = u.role_id
-LEFT JOIN genders g ON g.id = u.gender_id
+LEFT JOIN sexes g ON g.id = u.sex_id
 ORDER BY u.id;
 
 -- ----------------------------------------------------------------------------

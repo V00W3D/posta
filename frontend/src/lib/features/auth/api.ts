@@ -14,6 +14,8 @@ export interface RegisterInput {
 	first_name: string;
 	middle_names: string[];
 	last_names: string[];
+	phone?: string;
+	sex?: string;
 }
 
 /** Respuesta de POST /register: solo el id, sin token (decisión del dueño). */

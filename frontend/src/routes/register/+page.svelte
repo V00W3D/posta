@@ -26,6 +26,8 @@
 	let firstName = $state('');
 	let middleNames = $state('');
 	let lastNames = $state('');
+	let phone = $state('');
+	let sex = $state('otro');
 	let error = $state('');
 	let cargando = $state(false);
 	let exito = $state(false);
@@ -44,7 +46,7 @@
 	});
 
 	/** Campo con foco: la ayuda bajo el header lo sigue. */
-	let foco: 'username' | 'email' | 'password' | 'confirm' | 'firstName' | 'lastNames' | null =
+	let foco: 'username' | 'email' | 'password' | 'confirm' | 'firstName' | 'lastNames' | 'phone' | 'sex' | null =
 		$state(null);
 
 	/** Controles vivos por campo (formato, nunca existencia). */
@@ -60,9 +62,10 @@
 	let okConfirm = $derived(!!confirm && confirm === password);
 	let okFirst = $derived(!!firstName.trim());
 	let okLast = $derived(comaALista(lastNames).length > 0);
+	let okPhone = $derived(!phone.trim() || (/^[+\d()\- ]+$/.test(phone.trim()) && phone.trim().length >= 7 && phone.trim().length <= 20));
 
 	/** Errores por campo (blur); el submit los completa todos. */
-	let errores = $state({ username: '', email: '', password: '', confirm: '', firstName: '', lastNames: '' });
+	let errores = $state({ username: '', email: '', password: '', confirm: '', firstName: '', lastNames: '', phone: '' });
 
 	/** Fortaleza 0–5: cada regla cumplida suma; sin 8 caracteres no hay veredicto. */
 	let fortaleza = $derived(
@@ -101,7 +104,7 @@
 	/** Al salir, solo limpia si el foco abandonó el formulario (evita parpadeo al tabular). */
 	function desenfocar(): void {
 		requestAnimationFrame(() => {
-			if (!(document.activeElement instanceof HTMLInputElement)) foco = null;
+			if (!(document.activeElement instanceof HTMLInputElement) && !(document.activeElement instanceof HTMLSelectElement)) foco = null;
 		});
 	}
 
@@ -150,12 +153,20 @@
 				errores.lastNames =
 					comaALista(lastNames).length === 0 ? 'Al menos un apellido.' : '';
 				break;
+			case 'phone': {
+				const v = phone.trim();
+				errores.phone =
+					v && !(/^[+\d()\- ]+$/.test(v) && v.length >= 7 && v.length <= 20)
+						? 'De 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.'
+						: '';
+				break;
+			}
 		}
 	}
 
 	/** true si algún campo tiene error (tras validar todos). */
 	function hayErrores(): boolean {
-		for (const campo of ['username', 'email', 'password', 'confirm', 'firstName', 'lastNames'] as const) {
+		for (const campo of ['username', 'email', 'password', 'confirm', 'firstName', 'lastNames', 'phone'] as const) {
 			validarCampo(campo);
 		}
 		return Object.values(errores).some(Boolean);
@@ -177,7 +188,9 @@
 				password,
 				first_name: firstName.trim(),
 				middle_names: comaALista(middleNames),
-				last_names: comaALista(lastNames)
+				last_names: comaALista(lastNames),
+				...(phone.trim() ? { phone: phone.trim() } : {}),
+				sex
 			});
 			exito = true;
 			toast.show('success', '¡Cuenta creada! Ahora iniciá sesión.');
@@ -252,6 +265,16 @@
 							{#if okLast}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
 							Al menos un apellido; coma-separados si son varios.
 						</p>
+					{:else if foco === 'phone'}
+						<p class="flex items-center gap-2 {okPhone ? 'text-success' : 'text-ink-600'}">
+							{#if okPhone}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+							Opcional: 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.
+						</p>
+					{:else if foco === 'sex'}
+						<p class="flex items-center gap-2 text-ink-600">
+							<Circle size={15} />
+							Elegí cómo registrar tu sexo; por defecto queda Otro.
+						</p>
 					{/if}
 				</div>
 			</div>
@@ -297,6 +320,21 @@
 						<Input label="Segundos nombres (opcional)" bind:value={middleNames} placeholder="Ej.: Carlos, Andrés" autocomplete="additional-name" />
 						<Input label="Apellidos" bind:value={lastNames} placeholder="Ej.: Pérez, Gómez" required autocomplete="family-name" error={errores.lastNames} onfocus={() => (foco = 'lastNames')} onblur={() => { validarCampo('lastNames'); desenfocar(); }} />
 						<p class="text-caption text-ink-600">Nombres y apellidos aceptan varios, coma-separados.</p>
+						<Input label="Teléfono (opcional)" bind:value={phone} type="tel" placeholder="Ej.: +54 381 1234567" autocomplete="tel" error={errores.phone} onfocus={() => (foco = 'phone')} onblur={() => { validarCampo('phone'); desenfocar(); }} />
+						<label class="block">
+							<span class="mb-1 block text-caption font-medium">Sexo</span>
+							<select
+								bind:value={sex}
+								aria-label="Sexo"
+								class="w-full border border-ink-300 bg-transparent px-3 py-2 text-body"
+								onfocus={() => (foco = 'sex')}
+								onblur={() => desenfocar()}
+							>
+								<option value="masculino">Masculino</option>
+								<option value="femenino">Femenino</option>
+								<option value="otro">Otro / prefiero no decirlo</option>
+							</select>
+						</label>
 					</div>
 				</div>
 

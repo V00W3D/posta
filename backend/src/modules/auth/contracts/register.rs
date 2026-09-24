@@ -50,6 +50,46 @@ fn clave_fuerte(clave: &str) -> Result<(), validator::ValidationError> {
     }
 }
 
+fn opt_recortado<'de, D>(d: D) -> Result<Option<String>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Option::<String>::deserialize(d).map(|o| {
+        o.map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+    })
+}
+
+/// Teléfono opcional: dígitos, +, espacios, guiones y paréntesis, 7 a 20 caracteres.
+fn telefono_opt(t: &str) -> Result<(), validator::ValidationError> {
+    let bien = t.len() >= 7
+        && t.len() <= 20
+        && t.chars().all(|c| c.is_ascii_digit() || "+- ()".contains(c));
+    if !bien {
+        let mut e = validator::ValidationError::new("telefono_invalido");
+        e.message = Some("el teléfono pide 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis".into());
+        return Err(e);
+    }
+    Ok(())
+}
+
+fn sexo_chico<'de, D>(d: D) -> Result<Option<String>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Option::<String>::deserialize(d).map(|o| o.map(|s| s.trim().to_lowercase()))
+}
+
+/// Sexo opcional: se normaliza a minúsculas; el service usa "otro" si falta.
+fn sexo_opt(s: &str) -> Result<(), validator::ValidationError> {
+    if !["masculino", "femenino", "otro"].contains(&s) {
+        let mut e = validator::ValidationError::new("sexo_invalido");
+        e.message = Some("el sexo vale masculino, femenino u otro".into());
+        return Err(e);
+    }
+    Ok(())
+}
+
 /// Datos para crear una cuenta. Todo es obligatorio salvo `middle_names`.
 #[derive(Deserialize, Serialize, Debug, Validate, ToSchema)]
 #[schema(as = RegisterInput)]
@@ -78,6 +118,14 @@ pub struct Input {
     #[serde(deserialize_with = "lista_limpia")]
     #[validate(length(min = 1, max = 10, message = "de 1 a 10 apellidos"))]
     pub last_names: Vec<String>,
+    /// Teléfono opcional; se guarda tal cual (puede ser NULL).
+    #[serde(default, deserialize_with = "opt_recortado")]
+    #[validate(custom(function = "telefono_opt"))]
+    pub phone: Option<String>,
+    /// Sexo opcional en minúsculas; si falta el service usa "otro".
+    #[serde(default, deserialize_with = "sexo_chico")]
+    #[validate(custom(function = "sexo_opt"))]
+    pub sex: Option<String>,
 }
 
 /// Cuenta creada. No emite sesión: el cliente hace `POST /login` después
@@ -147,5 +195,24 @@ mod tests {
         .unwrap();
         assert!(input.validate().is_ok());
         assert!(input.middle_names.is_empty());
+    }
+
+    // Teléfono y sexo opcionales: validan formato y lista blanca, sexo normaliza.
+    #[test]
+    fn phone_y_sex_opcionales() {
+        let input: Input = serde_json::from_str(
+            r#"{"username":"juan_perez","email":"j@example.com","password":"Clave1234!","first_name":"Juan","last_names":["Perez"],"phone":"+54 381 123-4567","sex":" Masculino "}"#,
+        )
+        .unwrap();
+        assert!(input.validate().is_ok());
+        assert_eq!(input.phone.as_deref(), Some("+54 381 123-4567"));
+        assert_eq!(input.sex.as_deref(), Some("masculino"));
+        let input: Input = serde_json::from_str(
+            r#"{"username":"juan_perez","email":"j@example.com","password":"Clave1234!","first_name":"Juan","last_names":["Perez"],"phone":"abc","sex":"invalido"}"#,
+        )
+        .unwrap();
+        let e = input.validate().unwrap_err().to_string();
+        assert!(e.contains("phone: el teléfono pide"), "error: {e}");
+        assert!(e.contains("sex: el sexo vale"), "error: {e}");
     }
 }

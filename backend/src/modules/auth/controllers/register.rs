@@ -27,7 +27,9 @@ impl Endpoint for Register {
   "password": "Clave1234!",
   "first_name": "Juan",
   "middle_names": [],
-  "last_names": ["Perez"]
+  "last_names": ["Perez"],
+  "phone": "+54 381 1234567",
+  "sex": "otro"
 }"#,
     );
     const SUCCESS_SCHEMA: &'static str = "RegisterOutput";
