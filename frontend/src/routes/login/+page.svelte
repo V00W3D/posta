@@ -13,7 +13,7 @@
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
 	import { activarAuthNav, swipeAuth } from '$lib/features/auth/auth-nav';
-	import { LogIn, TriangleAlert, Keyboard, CircleCheck, Circle } from '@lucide/svelte';
+	import { LogIn, TriangleAlert, ArrowBigUp, CircleCheck, Circle } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 
 	let identidad = $state('');
@@ -33,16 +33,26 @@
 
 	onMount(() => {
 		const limpiar = activarAuthNav('/login');
-		/** Bloq Mayús a nivel ventana: se entera aunque lo cambies fuera del input. */
-		const vigilar = (e: KeyboardEvent) => {
-			if (e.getModifierState) capsLock = e.getModifierState('CapsLock');
+		/* Bloq Mayús con toggle propio: getModifierState miente durante el
+		   propio evento en varios navegadores. Se lee el estado real al
+		   enfocar (fuera del evento es fiable) y se invierte en cada
+		   pulsación de la tecla. */
+		const alEnfocar = (e: FocusEvent) => {
+			/* Un evento sintético lee el estado real del teclado (truco
+			   estándar: fuera del evento físico no miente). */
+			if ((e.target as HTMLElement | null)?.tagName === 'INPUT') {
+				capsLock = new KeyboardEvent('keydown').getModifierState('CapsLock');
+			}
 		};
-		window.addEventListener('keydown', vigilar);
-		window.addEventListener('keyup', vigilar);
+		const tecla = (e: KeyboardEvent) => {
+			if (e.key === 'CapsLock') capsLock = !capsLock;
+		};
+		window.addEventListener('focusin', alEnfocar);
+		window.addEventListener('keydown', tecla);
 		return () => {
 			limpiar();
-			window.removeEventListener('keydown', vigilar);
-			window.removeEventListener('keyup', vigilar);
+			window.removeEventListener('focusin', alEnfocar);
+			window.removeEventListener('keydown', tecla);
 		};
 	});
 
@@ -153,7 +163,7 @@
 				{#snippet aviso()}
 					{#if capsLock}
 						<span role="status" title="Tenés Bloq Mayús activado" class="text-warning">
-							<Keyboard size={15} />
+							<ArrowBigUp size={15} />
 						</span>
 					{/if}
 				{/snippet}
