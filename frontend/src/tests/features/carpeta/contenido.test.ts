@@ -5,11 +5,21 @@
  */
 import { describe, expect, it } from 'vitest';
 
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { SECCIONES } from '$lib/features/carpeta/contenido';
 import type { Bloque } from '$lib/features/carpeta/contenido/tipos';
 import { TECNOLOGIAS } from '$lib/features/carpeta/contenido/tecnologias';
-import { FIGURAS } from '$lib/features/carpeta/contenido/figuras';
+import { FIGURAS, figuraSegura } from '$lib/features/carpeta/contenido/figuras';
+import { AT_PAGE_CARPETA } from '$lib/features/carpeta/paged';
 import { mapaNumeracion, destinosReferenciados } from '$lib/features/carpeta/contenido/numeracion';
+
+const documentoCss = readFileSync(
+	join(dirname(fileURLToPath(import.meta.url)), '../../../lib/features/carpeta/documento.css'),
+	'utf8'
+);
 
 function todosLosBloques(): Bloque[] {
 	return SECCIONES.flatMap((s) => [
@@ -158,8 +168,30 @@ describe('veracidad y glosario', () => {
 	});
 });
 
-describe('[COMPLETAR] pendientes', () => {
-	it('lista (no falla) cada marcador pendiente', () => {
+describe('figuras {@html}', () => {
+	it('lista cerrada sin <script ni handlers on*', () => {
+		for (const [nombre, svg] of Object.entries(FIGURAS as Record<string, string>)) {
+			expect(svg.toLowerCase().includes('<script')).toBe(false);
+			expect(figuraSegura(nombre)).toBe(true);
+		}
+		expect(figuraSegura('no-existe')).toBe(false);
+	});
+});
+
+describe('@page compartido', () => {
+	it('AT_PAGE_CARPETA coincide en size y márgenes con documento.css', () => {
+		const normalizar = (s: string): string => s.replace(/\s+/g, '').toLowerCase();
+		const css = normalizar(documentoCss);
+		expect(css).toContain('size:a4');
+		expect(css).toContain('margin:24mm16mm20mm16mm');
+		const inline = normalizar(AT_PAGE_CARPETA);
+		expect(inline).toContain('size:a4');
+		expect(inline).toContain('margin:24mm16mm20mm16mm');
+		expect(inline).toContain('margin:20mm16mm20mm16mm');
+	});
+});
+
+describe('[COMPLETAR] pendientes', () => {	it('lista (no falla) cada marcador pendiente', () => {
 		const pendientes: string[] = [];
 		const juntar = (texto: string, donde: string) => {
 			for (const m of texto.matchAll(/\[COMPLETAR:[^\]]+\]/g)) {

@@ -100,7 +100,7 @@
 		</div>
 	{:else if postas.error}
 		<div class="py-16 text-center">
-			<p class="mb-3 text-body text-danger">{postas.error}</p>
+			<p class="mb-3 text-body text-danger">{postas.error?.message}</p>
 			<Button variant="secondary" onclick={() => postas.reload()}>Reintentar</Button>
 		</div>
 	{:else if cartelera.length === 0}

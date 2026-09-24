@@ -33,5 +33,20 @@ export const FIGURAS: Record<string, string> = {
 	pipeline,
 	// Compatibilidad con contenido viejo que aún usa 'der' y 'zona'
 	der: derIdentidad,
-	zona: verificacion,
+	zona: verificacion
 };
+
+/**
+ * FIGURAS es una lista cerrada de SVGs estáticos generados por el pipeline
+ * `carpeta:diagramas` (Mermaid + D2, sin entrada externa ni de usuario):
+ * `{@html}` es seguro porque la fuente nunca es externa. Igual se verifica
+ * en tests que ningún valor traiga `<script` ni atributos `on*`.
+ */
+const PELIGRO_SVG = /<script[\s>]|\son\w+\s*=/i;
+
+/** true si el SVG de la lista cerrada no trae script ni handlers. */
+export function figuraSegura(nombre: string): boolean {
+	const svg = FIGURAS[nombre];
+	if (!svg) return false;
+	return !PELIGRO_SVG.test(svg);
+}

@@ -6,7 +6,8 @@
 		<meta name="text-scale" content="scale" />
 		<script>
 			// Tema antes del primer paint (evita flash claro en usuarios dark).
-			// Misma regla que stores/theme: localStorage > sistema > light.
+			// Única regla de tema (par con stores/theme.svelte.ts): misma
+			// precedencia localStorage > sistema > light en ambos lados.
 			try {
 				var t = localStorage.getItem('posta-theme');
 				if (t !== 'dark' && t !== 'light') {

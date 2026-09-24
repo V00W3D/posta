@@ -30,6 +30,7 @@
 		'Todas'
 			? 'border-ink-900 text-ink-900!'
 			: 'border-transparent text-ink-600 hover:text-ink-900!'}"
+		aria-current={elegida === 'Todas' ? 'page' : undefined}
 		onclick={() => onselect('Todas')}
 	>
 		Todas
@@ -40,6 +41,7 @@
 			c.slug
 				? 'text-ink-900!'
 				: 'border-transparent text-ink-600 hover:text-ink-900!'}"
+			aria-current={elegida === c.slug ? 'page' : undefined}
 			style={elegida === c.slug ? `border-color: ${categorias.acentoDe(c.slug)};` : ''}
 			onclick={() => onselect(c.slug)}
 		>

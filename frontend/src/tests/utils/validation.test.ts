@@ -35,6 +35,13 @@ describe('validateCuerpo', () => {
 	it('retorna error para cuerpo muy largo', () => {
 		expect(validateCuerpo('X'.repeat(2001))).toBe('El cuerpo no puede superar 2000 caracteres');
 	});
+
+	it('mide con trim: espacios solos no cuentan como contenido', () => {
+		expect(validateCuerpo(' '.repeat(2001))).toBeNull();
+		expect(validateCuerpo('  ' + 'X'.repeat(2001) + '  ')).toBe(
+			'El cuerpo no puede superar 2000 caracteres'
+		);
+	});
 });
 
 describe('validateCoords', () => {
@@ -121,6 +128,15 @@ describe('validatePhone', () => {
 			'De 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.'
 		);
 		expect(validatePhone('123456')).toBe(
+			'De 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.'
+		);
+	});
+
+	it('exige al menos 7 dígitos aunque el largo total alcance', () => {
+		expect(validatePhone('+++++++')).toBe(
+			'De 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.'
+		);
+		expect(validatePhone('(  ) --+')).toBe(
 			'De 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.'
 		);
 	});

@@ -120,7 +120,7 @@
 	<footer
 		class="mt-4 flex items-center justify-between gap-2 border-t border-ink-200 pt-3 text-caption text-ink-600"
 	>
-		<span>{posta.author_username} · {posta.zone ?? 'Sin zona'}</span>
+		<span>{posta.author_username || 'Vecino'} · {posta.zone ?? 'Sin zona'}</span>
 		<time datetime={posta.created_at}>{formatoFechaSeguro(posta.created_at)}</time>
 	</footer>
 

@@ -38,7 +38,9 @@ export function validateTitulo(titulo: string): string | null {
  */
 export function validateCuerpo(cuerpo: string | undefined): string | null {
 	if (!cuerpo) return null;
-	if (cuerpo.length > POSTA_LIMITS.cuerpo.max)
+	const v = cuerpo.trim();
+	if (!v) return null;
+	if (v.length > POSTA_LIMITS.cuerpo.max)
 		return `El cuerpo no puede superar ${POSTA_LIMITS.cuerpo.max} caracteres`;
 	return null;
 }
@@ -119,7 +121,12 @@ export function validatePassword(password: string): string | null {
 export function validatePhone(phone: string): string | null {
 	const v = phone.trim();
 	if (!v) return null;
-	if (!(PHONE_RE.test(v) && v.length >= 7 && v.length <= 20))
+	if (v.length < 7 || v.length > 20)
+		return 'De 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.';
+	if (!PHONE_RE.test(v))
+		return 'De 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.';
+	const digitos = v.replace(/\D/g, '').length;
+	if (digitos < 7)
 		return 'De 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.';
 	return null;
 }

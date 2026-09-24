@@ -17,6 +17,8 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 	function numTabla(id: string): number { return numeros.tablas.get(id) ?? 0; }
 	function numFigura(id: string): number { return numeros.figuras.get(id) ?? 0; }
 	// Propósito: compone cada bloque en clases doc-* con numeración automática; falla si tipo desconocido.
+	// Seguridad {@html}: FIGURAS es lista cerrada de SVGs del pipeline (ver figuras.ts);
+	// figuraSegura() + test fallan si entra <script u on*.
 </script>
 
 {#snippet bloques(bloques: Bloque[])}
@@ -32,7 +34,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 				<tbody>{#each bloque.filas as fila, fi (fi)}<tr>{#each fila as celda, ci2 (ci2)}<td data-align={typeof celda === 'string' && /^\d/.test(celda) ? 'num' : 'text'}>{#if typeof celda === 'string'}{celda}{:else}{#if celda.icono}<TechIcon icono={celda.icono} nombre={celda.texto} size={14} /> {/if}{celda.texto}{/if}</td>{/each}</tr>{/each}</tbody>
 			</table>
 		{:else if bloque.tipo === 'figura'}<figure aria-labelledby="cap-{bloque.id}">{@html FIGURAS[bloque.svg] ?? ''}<figcaption id="cap-{bloque.id}">Figura {numFigura(bloque.id)} — {bloque.leyenda}{#if bloque.fuente} <span class="doc-fuente">Fuente: {bloque.fuente}</span>{/if}</figcaption></figure>
-		{:else if bloque.tipo === 'captura'}<figure aria-labelledby="cap-{bloque.id}"><img src={bloque.src} alt={bloque.leyenda} style="width:100%;height:auto;border:1px solid var(--doc-filete);display:block" /><figcaption id="cap-{bloque.id}">Figura {numFigura(bloque.id)} — {bloque.leyenda}{#if bloque.fuente} <span class="doc-fuente">Fuente: {bloque.fuente}</span>{/if}</figcaption></figure>
+		{:else if bloque.tipo === 'captura'}<figure aria-labelledby="cap-{bloque.id}"><img src={bloque.src} alt={bloque.leyenda} width="1440" height="900" loading="lazy" decoding="async" style="width:100%;height:auto;border:1px solid var(--doc-filete);display:block" /><figcaption id="cap-{bloque.id}">Figura {numFigura(bloque.id)} — {bloque.leyenda}{#if bloque.fuente} <span class="doc-fuente">Fuente: {bloque.fuente}</span>{/if}</figcaption></figure>
 		{:else if bloque.tipo === 'ref'}
 			{@const isTabla = numeros.tablas.has(bloque.destino)}
 			{@const label = isTabla ? etiquetaTabla(bloque.destino) : etiquetaFigura(bloque.destino)}

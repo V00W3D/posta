@@ -84,12 +84,23 @@
 
 	function publish(event: SubmitEvent) {
 		event.preventDefault();
+		if (categorias.list.length === 0) {
+			toast.show('error', 'Todavía no hay categorías: reintentá en un momento');
+			return;
+		}
+		if (!categoria) {
+			toast.show('error', 'Elegí una categoría');
+			return;
+		}
 		const invalido =
 			validateTitulo(titulo) ?? validateCuerpo(cuerpo) ?? validateCoords(lat, lng);
 		if (invalido) {
 			toast.show('error', invalido);
 			return;
 		}
+		// Límites de tag/zona: no hay fuente backend/frontend que los fije
+		// (POSTA_LIMITS no los define), así que solo se exige trim/no-vacío
+		// implícito vía toPostaInput; no se inventan máximos nuevos.
 		publicar.run({ categoria, titulo, cuerpo, etiqueta, zona, lat, lng, regla });
 	}
 </script>

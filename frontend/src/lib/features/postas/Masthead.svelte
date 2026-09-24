@@ -31,8 +31,13 @@ async function salir() {
 	await goto('/');
 }
 
-// Inicial del avatar: primer carácter del id (lo único que guarda la sesión).
-let inicial = $derived(session.userId ? session.userId[0]?.toUpperCase() ?? 'V' : 'V');
+// El avatar no deriva inicial de un UUID (ilegible): muestra 'V' genérica.
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+let inicial = $derived(
+	session.userId && !UUID_RE.test(session.userId)
+		? (session.userId[0]?.toUpperCase() ?? 'V')
+		: 'V'
+);
 </script>
 
 <header class="border-b border-ink-300 bg-paper px-4 pt-5 pb-3">

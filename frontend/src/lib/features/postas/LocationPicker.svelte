@@ -36,6 +36,7 @@
 	let estado: 'idle' | 'loading' | 'inside' | 'outside' | 'error' = $state('idle');
 	let zonaNombre: string | null = $state(null);
 	let cancelador: AbortController | null = null;
+	let revalidar: ReturnType<typeof setTimeout> | null = null;
 
 	/** Feedback por estado: ícono lucide + clase + texto. */
 	const ESTADOS = {
@@ -84,7 +85,7 @@
 		const instancia = crearMapa(L, mapaEl);
 		// El form vive en un modal con fly 160ms: el mapa mide 0 durante
 		// la transición y deja tiles grises si no se revalida el tamaño.
-		setTimeout(() => instancia.invalidateSize(), 200);
+		revalidar = setTimeout(() => instancia.invalidateSize(), 200);
 
 		instancia.on('click', async (e: LeafletMouseEvent) => {
 			const clickLat = e.latlng.lat;
@@ -107,6 +108,7 @@
 	});
 
 	onDestroy(() => {
+		if (revalidar) clearTimeout(revalidar);
 		cancelador?.abort();
 		mapa?.remove();
 		mapa = null;

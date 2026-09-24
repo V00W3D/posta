@@ -21,15 +21,17 @@ const USER_KEY = 'posta.user_id';
 
 /**
  * Id de desarrollo: solo existe en `vite dev` (`import.meta.env.DEV`) y
- * sale de `VITE_DEV_USER_ID` (.env). En el bundle de producción esta rama
- * no existe: sin sesión no hay identidad.
+ * sale de `VITE_DEV_USER_ID` (.env). Sin esa variable no hay identidad:
+ * se exige configurarla en vez de publicar como otro usuario (el UUID
+ * hardcodeado anterior se eliminó por ese riesgo).
  */
 function devUserId(): string {
 	if (!import.meta.env.DEV) return '';
 	const v = import.meta.env.VITE_DEV_USER_ID;
 	if (typeof v === 'string' && v) return v;
-	// Fallback documentado para `bun run dev` sin .env.
-	return '85db5954-07eb-4049-9910-c1f5fab73771';
+	// Sin VITE_DEV_USER_ID no hay fallback: publicar como otro usuario
+	// sería peor que no publicar. En dev sin .env no hay identidad.
+	return '';
 }
 
 function readStorage(key: string): string | null {

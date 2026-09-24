@@ -8,7 +8,7 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 	import { browser } from '$app/environment';
 		import { SECCIONES } from '$lib/features/carpeta/contenido';
 	import { PORTADA } from '$lib/features/carpeta/contenido/portada';
-	import { loadPaged, esperarLista } from '$lib/features/carpeta/paged';
+	import { loadPaged, esperarLista, AT_PAGE_CARPETA } from '$lib/features/carpeta/paged';
 	import '$lib/features/carpeta/documento.css';
 	import Portada from '$lib/features/carpeta/Portada.svelte';
 	import Indice from '$lib/features/carpeta/Indice.svelte';
@@ -33,14 +33,10 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 			await esperarLista(origen);
 			const limpio = document.createElement('div');
 			limpio.append(...Array.from(origen.childNodes).map((n) => n.cloneNode(true)));
-			// Único @page definitivo vive en documento.css; paged.js no lo detecta
-			// por escaneo automático en este build (cae a Letter), así que se
-			// pasa explícito como inline idéntico al de documento.css para
-			// paginación. La impresión directa usa el de documento.css.
-			// Test en contenido.test.ts verifica que ambos no diverjan.
-			const atPage =
-				'@page{size:A4;margin:24mm 16mm 20mm 16mm;@top-left{content:"UTN-FRT";font-family:"Figtree",sans-serif;font-size:8.5pt;color:#55565c;border-bottom:0.5pt solid #c9c4b8;padding-bottom:3pt}@top-center{content:"";border-bottom:0.5pt solid #c9c4b8}@top-right{content:string(titulo-corriente,first);font-family:"Figtree",sans-serif;font-size:8.5pt;color:#55565c;text-align:right;border-bottom:0.5pt solid #c9c4b8;padding-bottom:3pt}@bottom-left{content:"Posta \\2014 Trabajo Final Integrador";font-family:"Figtree",sans-serif;font-size:8.5pt;color:#55565c;border-top:0.5pt solid #c9c4b8;padding-top:3pt}@bottom-right{content:"P\\00e1gina " counter(page) " de " counter(pages);font-family:"Figtree",sans-serif;font-size:8.5pt;color:#55565c;text-align:right;border-top:0.5pt solid #c9c4b8;padding-top:3pt}} @page portada{margin:20mm 16mm 20mm 16mm;@top-left{content:none;border:none}@top-center{content:none;border:none}@top-right{content:none;border:none}@bottom-left{content:none;border:none}@bottom-right{content:none;border:none}} .doc-portada{page:portada;break-after:page} .doc-seccion{break-before:page} .doc-indice{break-after:page} h2{string-set:titulo-corriente content()}';
-			await new Previewer().preview(limpio, [{ inline: atPage }], destino);
+			// Único @page: AT_PAGE_CARPETA (paged.ts) + documento.css; paged.js no lo detecta
+			// por escaneo automático (cae a Letter): el inline va a Paged.js, el CSS a impresión.
+			// Test en contenido.test.ts compara size + márgenes (no-frágil).
+			await new Previewer().preview(limpio, [{ inline: AT_PAGE_CARPETA }], destino);
 			paginado = true;
 			document.body.dataset.carpetaLista = 'true';
 		} catch (e) {

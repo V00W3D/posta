@@ -15,14 +15,21 @@
  */
 
 import { toast } from '$lib/stores/toast.svelte';
+import { ApiError } from '$lib/core/http';
+
+export interface ResourceError {
+	message: string;
+	status: number;
+	code?: string;
+}
 
 export interface Resource<T> {
 	/** Últimos datos cargados (`null` si todavía no). */
 	readonly data: T | null;
 	/** `true` mientras hay un fetch en vuelo. */
 	readonly loading: boolean;
-	/** Mensaje de error de la última carga, o `null`. */
-	readonly error: string | null;
+	/** Error de la última carga, o `null`. */
+	readonly error: ResourceError | null;
 	/** Carga una vez (salta si ya hay datos); concurrentes comparten el vuelo. */
 	load: () => Promise<T | null>;
 	/** Fuerza refetch aunque haya datos. */
@@ -37,7 +44,7 @@ export interface Resource<T> {
 export function createResource<T>(fetcher: () => Promise<T>): Resource<T> {
 	let data = $state<T | null>(null);
 	let loading = $state(false);
-	let error = $state<string | null>(null);
+	let error = $state<ResourceError | null>(null);
 	let inflight: Promise<T> | null = null;
 
 	async function fetchShared(): Promise<T | null> {
@@ -49,7 +56,8 @@ export function createResource<T>(fetcher: () => Promise<T>): Resource<T> {
 			data = await inflight;
 			return data;
 		} catch (e) {
-			error = e instanceof Error ? e.message : 'Error inesperado';
+			if (e instanceof ApiError) error = { message: e.message, status: e.status, code: e.code };
+			else error = { message: e instanceof Error ? e.message : 'Error inesperado', status: 0 };
 			return null;
 		} finally {
 			loading = false;

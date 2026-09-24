@@ -3,7 +3,9 @@
  * @description Store de theming para Posta — light/dark con persistencia en
  *              localStorage y sincronización de `data-theme` en `<html>`.
  *              Se expone como objeto (`theme.current`) en vez de getters
- *              sueltos.
+ *              sueltos. Única regla de tema: el par store + inline de
+ *              `app.html` (misma precedencia localStorage > sistema > light;
+ *              el inline evita el flash antes del primer paint).
  *
  * @example
  * ```svelte

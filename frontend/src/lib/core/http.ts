@@ -51,13 +51,14 @@ export interface RequestOptions extends RequestInit {
 }
 
 function buildUrl(path: string, query?: RequestOptions['query']): string {
-	if (!query) return `${BASE_URL}${path}`;
+	const p = path.startsWith('/') ? path : `/${path}`;
+	if (!query) return `${BASE_URL}${p}`;
 	const params = new URLSearchParams();
 	for (const [key, value] of Object.entries(query)) {
 		if (value !== null && value !== undefined) params.set(key, String(value));
 	}
 	const qs = params.toString();
-	return qs ? `${BASE_URL}${path}?${qs}` : `${BASE_URL}${path}`;
+	return qs ? `${BASE_URL}${p}?${qs}` : `${BASE_URL}${p}`;
 }
 
 function headers(body: unknown): HeadersInit {
