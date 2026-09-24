@@ -30,6 +30,7 @@
 		'Todas'
 			? 'border-ink-900 text-ink-900!'
 			: 'border-transparent text-ink-600 hover:text-ink-900!'}"
+		aria-pressed={elegida === 'Todas'}
 		aria-current={elegida === 'Todas' ? 'page' : undefined}
 		onclick={() => onselect('Todas')}
 	>
@@ -41,8 +42,9 @@
 			c.slug
 				? 'text-ink-900!'
 				: 'border-transparent text-ink-600 hover:text-ink-900!'}"
+			aria-pressed={elegida === c.slug}
 			aria-current={elegida === c.slug ? 'page' : undefined}
-			style={elegida === c.slug ? `border-color: ${categorias.acentoDe(c.slug)};` : ''}
+			style="border-color: {elegida === c.slug ? categorias.acentoDe(c.slug) : 'transparent'};"
 			onclick={() => onselect(c.slug)}
 		>
 			{c.label_es}

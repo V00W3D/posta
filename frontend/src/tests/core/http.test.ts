@@ -105,4 +105,40 @@ describe('ApiError', () => {
 		expect(err).toBeInstanceOf(ApiError);
 		expect((err as ApiError).status).toBe(0);
 	});
+
+	it('corta un fetch colgado con timeout de 30s (status 0)', async () => {
+		const timeoutReal = AbortSignal.timeout;
+		vi.spyOn(AbortSignal, 'timeout').mockImplementation(((ms: number) => {
+			expect(ms).toBe(30_000);
+			return timeoutReal.call(AbortSignal, 20);
+		}) as typeof AbortSignal.timeout);
+		// Fetch que nunca resuelve pero respeta la señal.
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(
+				(_url: unknown, init?: RequestInit) =>
+					new Promise<never>((_, rej) => {
+						init?.signal?.addEventListener('abort', () =>
+							rej(new DOMException('Timeout', 'TimeoutError'))
+						);
+					})
+			)
+		);
+		const err = await http.get('/x').catch((e: unknown) => e);
+		expect(err).toBeInstanceOf(ApiError);
+		expect((err as ApiError).status).toBe(0);
+		vi.restoreAllMocks();
+	});
+
+	it('la señal del llamador también aborta (se combina con el timeout)', async () => {
+		const ctrl = new AbortController();
+		const fetchMock = vi.fn(async (..._args: unknown[]) => jsonResponse({ data: null }));
+		vi.stubGlobal('fetch', fetchMock);
+		await http.get('/x', { signal: ctrl.signal });
+		const init = (fetchMock.mock.calls[0]?.[1] ?? {}) as RequestInit;
+		const combinada = init.signal as AbortSignal;
+		expect(combinada).toBeInstanceOf(AbortSignal);
+		ctrl.abort();
+		expect(combinada.aborted).toBe(true);
+	});
 });

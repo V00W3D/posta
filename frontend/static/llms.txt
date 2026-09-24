@@ -4,15 +4,16 @@
 
 Estado real, para no asumir de más:
 
-- Implementado: API REST (Rust, Axum, PostgreSQL) con registro, login y logout por sesiones opacas (token Bearer, no JWT); publicación, lectura, resolución y baja de postas; catálogo de categorías; verificación de zona. Cliente web como SPA estática (SvelteKit) con cartelera filtrable y formulario de publicación con mapa.
-- Previsto, sin implementar: pantalla de login en el cliente (hoy usa una identidad de desarrollo), agente por voz e imagen (Candle), empaquetado con Tauri, ABM y panel de administración, edición del contenido de una posta, privacidad por grupos.
+- Implementado: API REST (Rust, actix-web, PostgreSQL) con registro, login y logout por sesiones opacas (token Bearer, no JWT) más verificación de email/teléfono con código de 6 dígitos (canales de mentira al log, sin SMTP/SMS real); publicación, lectura, resolución y baja de postas; catálogo de categorías; verificación de zona; salud en objeto plano. Cliente web como SPA estática (SvelteKit) con cartelera filtrable, formulario de publicación con mapa, login, registro y carpeta TFI en `/carpeta`.
+- Previsto, sin implementar: ABM y panel de administración (el rol `admin` existe pero ningún endpoint lo exige), edición del contenido de una posta, agente por voz e imagen (Candle, solo tablas `posta_borradores*` reservadas), empaquetado con Tauri, privacidad por grupos. La pantalla de recupero (`/account-recovery`) es un placeholder honesto sin endpoint.
 - Zona piloto: departamento Capital, San Miguel de Tucumán (límite de OpenStreetMap, licencia ODbL).
 - Los datos de las postas se cargan por JavaScript desde la API: no están en el HTML de la SPA.
 
 API (origen distinto del cliente; respuestas `{ "data": ... }` o `{ "error": { "code", "message" } }`):
 
-- Públicos: `POST /register`, `POST /login`, `GET /postas`, `GET /postas/{id}`, `GET /categorias`, `GET /zona/verificar`, `GET /health`.
-- Con sesión (`Authorization: Bearer <token>`): `POST /logout`, `POST /postas`, `PATCH /postas/{id}/resolver`, `DELETE /postas/{id}`.
+- Públicos: `POST /register`, `POST /login`, `GET /postas`, `GET /categorias`, `GET /zona/verificar`, `GET /` y `HEAD /` (salud, objeto plano).
+- Con sesión (`Authorization: Bearer <token>`): `POST /logout`, `POST /postas`, `PATCH /postas/{id}/resolver`, `DELETE /postas/{id}`, `POST /verify/email/request`, `POST /verify/email/confirm`, `POST /verify/phone/request`, `POST /verify/phone/confirm`.
+- No existen: `GET /postas/{id}` ni `GET /health` (la salud es `GET /`). `/postas/[id]` es solo una ruta del cliente que filtra la lista ya cargada.
 
 ## Documentación
 

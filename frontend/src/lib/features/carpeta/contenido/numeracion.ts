@@ -5,25 +5,33 @@
 // MAIN OPERATION: Resolver referencias y validar destinos existentes.
 
 import { SECCIONES } from './index';
-import type { Bloque } from './tipos';
+import type { Bloque, Subseccion } from './tipos';
 
 // Propósito: una sola fuente para "Tabla N"/"Figura N"; falla si un ref
 // apunta a un id inexistente, para no publicar citas rotas.
+// Memoiza el mapa (SECCIONES es estático: se calcula una sola vez).
 function enOrden(): Bloque[] {
-	return SECCIONES.flatMap((s) => [
-		...s.bloques,
-		...(s.subsecciones ?? []).flatMap((sub) => sub.bloques)
-	]);
+	const out: Bloque[] = [];
+	const juntar = (bloques: Bloque[], subs?: Subseccion[]) => {
+		out.push(...bloques);
+		for (const sub of subs ?? []) juntar(sub.bloques);
+	};
+	for (const s of SECCIONES) juntar(s.bloques, s.subsecciones);
+	return out;
 }
 
+let memo: { tablas: Map<string, number>; figuras: Map<string, number> } | null = null;
+
 export function mapaNumeracion(): { tablas: Map<string, number>; figuras: Map<string, number> } {
+	if (memo) return memo;
 	const tablas = new Map<string, number>();
 	const figuras = new Map<string, number>();
 	for (const b of enOrden()) {
 		if (b.tipo === 'tabla' && !tablas.has(b.id)) tablas.set(b.id, tablas.size + 1);
 		if ((b.tipo === 'figura' || b.tipo === 'captura') && !figuras.has(b.id)) figuras.set(b.id, figuras.size + 1);
 	}
-	return { tablas, figuras };
+	memo = { tablas, figuras };
+	return memo;
 }
 
 export function etiquetaTabla(id: string): string {
@@ -54,12 +62,10 @@ export function destinosReferenciados(): string[] {
 	const juntar = (t: string) => {
 		for (const m of t.matchAll(re)) out.push(m[2]);
 	};
-	for (const s of SECCIONES) {
-		for (const b of [...s.bloques, ...(s.subsecciones ?? []).flatMap((x) => x.bloques)]) {
-			if (b.tipo === 'parrafo' || b.tipo === 'nota' || b.tipo === 'cita') juntar(b.texto);
-			if (b.tipo === 'lista') b.items.forEach(juntar);
-			if (b.tipo === 'ref') out.push(b.destino);
-		}
+	for (const b of enOrden()) {
+		if (b.tipo === 'parrafo' || b.tipo === 'nota' || b.tipo === 'cita') juntar(b.texto);
+		if (b.tipo === 'lista') b.items.forEach(juntar);
+		if (b.tipo === 'ref') out.push(b.destino);
 	}
 	return out;
 }

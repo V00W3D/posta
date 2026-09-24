@@ -60,12 +60,18 @@
 	});
 
 	async function handleDelete() {
-		const ok = await confirmDialog.request({
-			title: 'Borrar posta',
-			message: `¿Borrar el posta «${posta.titulo}»? Esta acción no se puede deshacer.`,
-			okLabel: 'Borrar',
-			danger: true
-		});
+		let ok = false;
+		try {
+			ok = await confirmDialog.request({
+				title: 'Borrar posta',
+				message: `¿Borrar el posta «${posta.titulo}»? Esta acción no se puede deshacer.`,
+				okLabel: 'Borrar',
+				danger: true
+			});
+		} catch {
+			// Ya hay una confirmación abierta: no se encola ni se borra nada.
+			return;
+		}
 		if (ok) borrador.run();
 	}
 </script>

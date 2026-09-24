@@ -32,8 +32,10 @@ export interface Resource<T> {
 	readonly error: ResourceError | null;
 	/** Carga una vez (salta si ya hay datos); concurrentes comparten el vuelo. */
 	load: () => Promise<T | null>;
-	/** Fuerza refetch aunque haya datos. */
+	/** Fuerza refetch aunque haya datos (cancela el vuelo anterior). */
 	reload: () => Promise<T | null>;
+	/** Invalida sin refetchear: la próxima carga sale de la red. */
+	invalidate: () => void;
 }
 
 /**
@@ -46,22 +48,31 @@ export function createResource<T>(fetcher: () => Promise<T>): Resource<T> {
 	let loading = $state(false);
 	let error = $state<ResourceError | null>(null);
 	let inflight: Promise<T> | null = null;
+	// Generación vigente: cada reload la incrementa; los resultados de
+	// generaciones viejas se descartan para que un refetch anterior lento
+	// no pise datos más nuevos.
+	let generacion = 0;
 
-	async function fetchShared(): Promise<T | null> {
+	async function fetchShared(miGeneracion: number): Promise<T | null> {
 		if (inflight) return inflight;
 		loading = true;
 		error = null;
 		inflight = fetcher();
 		try {
-			data = await inflight;
+			const value = await inflight;
+			if (miGeneracion !== generacion) return data;
+			data = value;
 			return data;
 		} catch (e) {
+			if (miGeneracion !== generacion) return data;
 			if (e instanceof ApiError) error = { message: e.message, status: e.status, code: e.code };
 			else error = { message: e instanceof Error ? e.message : 'Error inesperado', status: 0 };
 			return null;
 		} finally {
-			loading = false;
-			inflight = null;
+			if (miGeneracion === generacion) {
+				loading = false;
+				inflight = null;
+			}
 		}
 	}
 
@@ -75,10 +86,18 @@ export function createResource<T>(fetcher: () => Promise<T>): Resource<T> {
 		get error() {
 			return error;
 		},
-		load: () => (data !== null ? Promise.resolve(data) : fetchShared()),
+		load: () => (data !== null ? Promise.resolve(data) : fetchShared(generacion)),
 		reload: () => {
 			data = null;
-			return fetchShared();
+			generacion++;
+			inflight = null;
+			return fetchShared(generacion);
+		},
+		/** Invalida sin refetchear: la próxima carga sale de la red. */
+		invalidate: () => {
+			data = null;
+			generacion++;
+			inflight = null;
 		}
 	};
 }

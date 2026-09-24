@@ -108,13 +108,21 @@ function expulsarSesion(path: string): void {
 	);
 }
 
+/** Timeout por defecto de cada request (30s): corta fetches colgados. */
+const REQUEST_TIMEOUT_MS = 30_000;
+
 async function request<T>(path: string, init: RequestOptions = {}, body?: unknown): Promise<T> {
 	let res: Response;
 	// `query` es propio del cliente: se serializa a la URL y no se pasa a fetch.
-	const { query, ...fetchInit } = init;
+	const { query, signal, ...fetchInit } = init;
+	// Timeout propio + señal del llamador: si el llamador ya trae señal se
+	// combina (cualquiera de las dos aborta); si no, rige solo el timeout.
+	const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+	const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
 	try {
 		res = await fetch(buildUrl(path, query), {
 			...fetchInit,
+			signal: combined,
 			headers: { ...headers(body), ...fetchInit.headers },
 			body: body === undefined ? undefined : JSON.stringify(body)
 		});

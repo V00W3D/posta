@@ -5,7 +5,9 @@
 	 *              y la publica. Estado con nombres de la API, secciones con
 	 *              kickers (dossier), primitives del design system,
 	 *              LocationPicker y feedback vía Toast. El payload se arma con
-	 *              `toPostaInput` (puro y testeable).
+	 *              `toPostaInput` (puro y testeable). La ubicación es opcional:
+	 *              sin punto se publica igual; con punto solo se publica si
+	 *              está dentro del área (outside/error/loading lo bloquean).
 	 *
 	 * @prop {(posta: Posta) => void} oncreated - Callback al crear exitosamente.
 	 * @prop {() => void} oncancel - Callback para cancelar y cerrar.
@@ -51,6 +53,10 @@
 	let lng = $state<number | null>(null);
 	let regla: ReglaResolucion = $state(REGLA_DEFAULT);
 	let mostrarUbicacion = $state(false);
+	// Estado de verificación del punto (lo expone LocationPicker).
+	// Sin punto (lat/lng null) se puede publicar: la ubicación es opcional.
+	// Solo se bloquea un punto verificado como fuera del área o con error.
+	let zonaEstado: 'idle' | 'loading' | 'inside' | 'outside' | 'error' = $state('idle');
 
 	// Propósito: cargar el catálogo fuera de la fase de render.
 	onMount(() => categorias.load());
@@ -96,6 +102,16 @@
 			validateTitulo(titulo) ?? validateCuerpo(cuerpo) ?? validateCoords(lat, lng);
 		if (invalido) {
 			toast.show('error', invalido);
+			return;
+		}
+		// Se publica sin ubicación (la ubicación es opcional); solo un punto
+		// verificado como fuera del área o con error de red bloquea el submit.
+		if (lat !== null && lng !== null && zonaEstado === 'outside') {
+			toast.show('error', 'Ese punto está fuera del área verificada: elegí otro o limpiá la ubicación');
+			return;
+		}
+		if (lat !== null && lng !== null && (zonaEstado === 'error' || zonaEstado === 'loading')) {
+			toast.show('error', 'Todavía no se verificó la ubicación: esperá un momento o limpiá la ubicación');
 			return;
 		}
 		// Límites de tag/zona: no hay fuente backend/frontend que los fije
@@ -152,7 +168,7 @@
 
 		{#if mostrarUbicacion}
 			<div class="mt-3 border-l-2 border-ink-200 pl-4">
-				<LocationPicker bind:lat bind:lng />
+				<LocationPicker bind:lat bind:lng bind:estado={zonaEstado} />
 			</div>
 		{/if}
 	</div>

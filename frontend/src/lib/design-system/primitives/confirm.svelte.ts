@@ -38,9 +38,14 @@ export const confirmDialog = {
 		return current;
 	},
 
-	/** Abre el diálogo y resuelve `true`/`false` según el botón. */
+	/**
+	 * Abre el diálogo y resuelve `true`/`false` según el botón.
+	 *
+	 * Si ya hay uno abierto lo rechaza con error explícito (el llamador
+	 * decide: encolar o avisar); nunca se resuelve `false` silencioso.
+	 */
 	request(opts: ConfirmRequest): Promise<boolean> {
-		if (current) current.resolve(false);
+		if (current) return Promise.reject(new Error('Ya hay una confirmación abierta'));
 		return new Promise<boolean>((resolve) => {
 			current = {
 				title: opts.title,

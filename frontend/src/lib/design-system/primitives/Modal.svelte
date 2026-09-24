@@ -1,3 +1,12 @@
+<script module lang="ts">
+	// Contador de modales abiertos + un solo listener de Escape global:
+	// N modales ya no ponen N handlers ni se pisan el overflow del body.
+	// Solo el último abierto responde a Escape (los de abajo quedan quietos).
+	let abiertos = 0;
+	let escapeInstalado = false;
+	const pila: Array<() => void> = [];
+</script>
+
 <script lang="ts">
 	/**
 	 * @component Modal
@@ -26,16 +35,23 @@
 	let panelEl = $state<HTMLElement | null>(null);
 	let disparador: HTMLElement | null = null;
 
+	// Propósito: instalar una sola vez el Escape global compartido del
+	// módulo; falla silenciosa si no hay document (SSR), el modal igual abre.
+	function instalarEscape(): void {
+		if (escapeInstalado || typeof document === 'undefined') return;
+		escapeInstalado = true;
+		document.addEventListener('keydown', (e: KeyboardEvent) => {
+			if (e.key !== 'Escape') return;
+			const cerrarUltimo = pila[pila.length - 1];
+			if (!cerrarUltimo) return;
+			e.preventDefault();
+			cerrarUltimo();
+		});
+	}
+
 	function close() {
 		open = false;
 		onclose?.();
-	}
-
-	function handleKeydown(e: KeyboardEvent) {
-		if (e.key === 'Escape' && open) {
-			e.preventDefault();
-			close();
-		}
 	}
 
 	function handleBackdrop(e: MouseEvent) {
@@ -66,8 +82,11 @@
 	$effect(() => {
 		if (typeof document === 'undefined') return;
 		if (open) {
+			instalarEscape();
+			pila.push(close);
 			disparador = document.activeElement as HTMLElement | null;
-			document.body.style.overflow = 'hidden';
+			abiertos++;
+			if (abiertos === 1) document.body.style.overflow = 'hidden';
 			// Autofocus mínimo: primer foco posible dentro del panel.
 			queueMicrotask(() => {
 				const primero = panelEl?.querySelector<HTMLElement>(
@@ -76,17 +95,29 @@
 				(primero ?? panelEl)?.focus();
 			});
 		} else {
-			document.body.style.overflow = '';
+			const i = pila.lastIndexOf(close);
+			if (i >= 0) pila.splice(i, 1);
+			if (abiertos > 0) {
+				abiertos--;
+				if (abiertos === 0) document.body.style.overflow = '';
+			}
 			disparador?.focus();
 			disparador = null;
 		}
 		return () => {
-			document.body.style.overflow = '';
+			const i = pila.lastIndexOf(close);
+			if (i >= 0) {
+				pila.splice(i, 1);
+				if (abiertos > 0) {
+					abiertos--;
+					if (abiertos === 0 && typeof document !== 'undefined') {
+						document.body.style.overflow = '';
+					}
+				}
+			}
 		};
 	});
 </script>
-
-<svelte:window onkeydown={handleKeydown} />
 
 {#if open}
 	<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->

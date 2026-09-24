@@ -60,6 +60,7 @@ function init(): void {
 /**
  * Guarda la sesión: remember true → localStorage, false → sessionStorage.
  * Limpia el otro storage para no dejar tokens duplicados.
+ * Invalida el catálogo de categorías (puede variar por usuario).
  */
 function login(nextToken: string, userId: string, remember: boolean): void {
 	token = nextToken;
@@ -75,9 +76,10 @@ function login(nextToken: string, userId: string, remember: boolean): void {
 	} catch {
 		// Storage lleno o bloqueado: la sesión queda solo en memoria.
 	}
+	recargarRecursos();
 }
 
-/** Limpia la sesión en memoria y en ambos storages. */
+/** Limpia la sesión en memoria y en ambos storages (más catálogo). */
 function logout(): void {
 	token = null;
 	loggedUserId = null;
@@ -90,6 +92,15 @@ function logout(): void {
 	} catch {
 		// Sin storage no hay nada que limpiar.
 	}
+	recargarRecursos();
+}
+
+/**
+ * Recarga los recursos atados a la identidad (hoy: categorías).
+ * Import dinámico para no ciclar session ↔ categorias en el grafo estático.
+ */
+function recargarRecursos(): void {
+	void import('$lib/stores/categorias.svelte').then((m) => m.categorias.reload());
 }
 
 /** Id efectivo: logueado o desarrollo (vacío en prod sin login). */

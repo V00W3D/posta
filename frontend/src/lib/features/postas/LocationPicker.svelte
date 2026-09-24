@@ -26,14 +26,15 @@
 		lat: number | null;
 		/** Longitud del punto seleccionado. */
 		lng: number | null;
+		/** Estado de verificación (bindeable: el form lo lee para bloquear). */
+		estado?: 'idle' | 'loading' | 'inside' | 'outside' | 'error';
 	}
 
-	let { lat = $bindable(null), lng = $bindable(null) }: Props = $props();
+	let { lat = $bindable(null), lng = $bindable(null), estado = $bindable('idle') }: Props = $props();
 
 	let mapaEl: HTMLDivElement | null = null;
 	let mapa: LeafletMap | null = null;
 	let marcador: Marker | null = null;
-	let estado: 'idle' | 'loading' | 'inside' | 'outside' | 'error' = $state('idle');
 	let zonaNombre: string | null = $state(null);
 	let cancelador: AbortController | null = null;
 	let revalidar: ReturnType<typeof setTimeout> | null = null;
@@ -126,11 +127,44 @@
 		estado = 'idle';
 		zonaNombre = null;
 	}
+
+	/** Fija un punto desde coordenadas tipeadas (sin mapa): lo mismo que un click. */
+	async function fijarManual(latVal: number, lngVal: number): Promise<void> {
+		if (!mapa) return;
+		const L = await cargarLeaflet();
+		colocarMarcador(L, mapa, latVal, lngVal, 'loading');
+		mapa.setView([latVal, lngVal]);
+		lat = latVal;
+		lng = lngVal;
+		await verificarPunto(latVal, lngVal);
+		const color = estado === 'inside' ? 'inside' : estado === 'outside' ? 'outside' : 'loading';
+		marcador?.setIcon(iconoMarcador(L, color));
+	}
+
+	let latTexto = $state('');
+	let lngTexto = $state('');
+	let errorManual: string | null = $state(null);
+
+	/** Valida el par tipeado y lo fija en el mapa. */
+	function aplicarManual() {
+		const la = Number(latTexto.replace(',', '.'));
+		const ln = Number(lngTexto.replace(',', '.'));
+		if (!Number.isFinite(la) || la < -90 || la > 90) {
+			errorManual = 'Latitud inválida: un número entre -90 y 90';
+			return;
+		}
+		if (!Number.isFinite(ln) || ln < -180 || ln > 180) {
+			errorManual = 'Longitud inválida: un número entre -180 y 180';
+			return;
+		}
+		errorManual = null;
+		void fijarManual(la, ln);
+	}
 </script>
 
 <div class="location-picker">
 	<!-- Mapa -->
-	<div bind:this={mapaEl} class="map-container"></div>
+	<div bind:this={mapaEl} class="map-container" role="application" aria-label="Mapa para elegir la ubicación de la posta"></div>
 
 	<!-- Feedback de verificación -->
 	{#if lat !== null && lng !== null}
@@ -162,6 +196,42 @@
 		<p class="mt-2 text-caption text-ink-600">
 			Hacé click en el mapa para marcar la ubicación de la posta
 		</p>
+	{/if}
+
+	<!-- Carga manual (alternativa al mapa: teclado y lectores de pantalla) -->
+	<div class="mt-2 flex flex-wrap items-end gap-2">
+		<label class="flex flex-col gap-1 text-caption text-ink-600">
+			Latitud
+			<input
+				type="text"
+				inputmode="decimal"
+				class="w-28 border border-ink-300 bg-paper px-2 py-1 text-body text-ink-900"
+				placeholder="-26.830000"
+				bind:value={latTexto}
+				aria-label="Latitud en grados decimales"
+			/>
+		</label>
+		<label class="flex flex-col gap-1 text-caption text-ink-600">
+			Longitud
+			<input
+				type="text"
+				inputmode="decimal"
+				class="w-28 border border-ink-300 bg-paper px-2 py-1 text-body text-ink-900"
+				placeholder="-65.200000"
+				bind:value={lngTexto}
+				aria-label="Longitud en grados decimales"
+			/>
+		</label>
+		<button
+			type="button"
+			class="cursor-pointer border border-ink-300 px-2 py-1 text-caption text-ink-900 transition-colors hover:bg-ink-200"
+			onclick={aplicarManual}
+		>
+			Ubicar
+		</button>
+	</div>
+	{#if errorManual}
+		<p role="alert" class="mt-1 text-caption text-danger">{errorManual}</p>
 	{/if}
 </div>
 

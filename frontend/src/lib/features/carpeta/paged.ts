@@ -59,8 +59,8 @@ export async function esperarLista(
 				if (!img.complete)
 					await conLimite(
 						new Promise<void>((res, rej) => {
-							img.onload = () => res();
-							img.onerror = () => rej();
+							img.addEventListener('load', () => res(), { once: true });
+							img.addEventListener('error', () => rej(), { once: true });
 						}),
 						timeoutMs
 					);
@@ -70,4 +70,6 @@ export async function esperarLista(
 			}
 		})
 	);
+	// Bandera para tests/automatización: recursos listos.
+	origen.dataset.carpetaLista = 'true';
 }

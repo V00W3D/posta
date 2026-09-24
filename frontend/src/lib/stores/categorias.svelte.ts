@@ -29,6 +29,12 @@ export const categorias = {
 	/** Carga el catálogo (load-once + dedupe de concurrentes). */
 	load: (): Promise<Categoria[] | null> => resource.load(),
 
+	/** Fuerza refetch (tras login/logout cambia la identidad). */
+	reload: (): Promise<Categoria[] | null> => resource.reload(),
+
+	/** Invalida sin refetchear. */
+	invalidate: (): void => resource.invalidate(),
+
 	/** Etiqueta en español para un slug (fallback: el slug crudo). */
 	etiquetaDe(slug: string): string {
 		return porSlug.get(slug)?.label_es ?? slug;

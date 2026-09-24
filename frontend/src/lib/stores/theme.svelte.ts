@@ -36,18 +36,30 @@ export const theme = {
 	/** Alterna light/dark y persiste en localStorage. */
 	toggle(): void {
 		current = current === 'light' ? 'dark' : 'light';
-		localStorage.setItem('posta-theme', current);
+		try {
+			localStorage.setItem('posta-theme', current);
+		} catch {
+			// Storage bloqueado (privado): el tema queda solo en memoria.
+		}
 		apply(current);
 	}
 };
 
 // Inicializar al importar (funciona en SSR con default 'light')
 if (typeof window !== 'undefined') {
-	const stored = localStorage.getItem('posta-theme');
+	try {
+		var stored: string | null = localStorage.getItem('posta-theme');
+	} catch {
+		stored = null;
+	}
 	if (stored === 'dark' || stored === 'light') {
 		current = stored;
 	} else {
-		current = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+		try {
+			current = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+		} catch {
+			current = 'light';
+		}
 	}
 	apply(current);
 }

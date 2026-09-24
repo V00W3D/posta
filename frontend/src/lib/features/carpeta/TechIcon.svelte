@@ -25,15 +25,23 @@ interface Props {
 
 let { icono, nombre, size = 20 }: Props = $props();
 
-const TINTA = new Set(['#000000']);
-const CHIP_OSCURO = new Set(['#00FF74', '#FFD21E', '#24C8D8', '#7EBC6F']);
+const TINTA = new Set(['000000']);
+const CHIP_OSCURO = new Set(['00FF74', 'FFD21E', '24C8D8', '7EBC6F']);
 
-const hex = $derived(icono.tipo === 'svg' ? icono.hex.toUpperCase() : '');
+// Propósito: normalizar el hex una sola vez (sin # y en mayúsculas) para
+// comparar y pintar; falla el chip/tinta si el dato trae doble # o minúsculas.
+const normalizado = $derived(
+	icono.tipo === 'svg' ? icono.hex.replace(/^#+/, '').toUpperCase() : ''
+);
 const modo: 'tinta' | 'chip' | 'color' = $derived(
-	TINTA.has(hex) ? 'tinta' : CHIP_OSCURO.has(hex) ? 'chip' : 'color'
+	TINTA.has(normalizado) ? 'tinta' : CHIP_OSCURO.has(normalizado) ? 'chip' : 'color'
 );
 const fill = $derived(
-	icono.tipo === 'svg' ? (modo === 'tinta' ? 'var(--doc-tinta, currentColor)' : `#${icono.hex}`) : ''
+	icono.tipo === 'svg'
+		? modo === 'tinta'
+			? 'var(--doc-tinta, currentColor)'
+			: `#${normalizado}`
+		: ''
 );
 
 </script>
