@@ -33,6 +33,7 @@
 		disabled = false,
 		type = 'button',
 		children,
+		class: extra = '',
 		...rest
 	}: Props = $props();
 
@@ -56,7 +57,7 @@
 
 <button
 	{type}
-	class="{base} {variants[variant]} {sizes[size]}"
+	class="{base} {variants[variant]} {sizes[size]} {extra}"
 	disabled={disabled || loading}
 	{...rest}
 >
