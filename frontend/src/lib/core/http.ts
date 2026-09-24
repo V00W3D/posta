@@ -9,6 +9,14 @@
  *              de la red. El auth sale de `session`: hoy `X-Dev-User`, mañana
  *              `Bearer` sin tocar ninguna feature.
  *
+ *              Decisión 401: ante un 401 de cualquier endpoint salvo /login
+ *              y /register, la sesión se limpia (logout silencioso, sin
+ *              llamar al backend para no enroscarse) y se redirige a /login
+ *              una sola vez (guard contra ráfagas). Así un token vencido o
+ *              revocado no deja la app en estado fantasma. La forma de
+ *              ApiError no cambia: el error igual se lanza para que cada
+ *              feature muestre su banner.
+ *
  * @example
  * ```ts
  * import { http } from '$lib/core/http';
@@ -16,6 +24,7 @@
  * ```
  */
 
+import { browser } from '$app/environment';
 import { session } from '$lib/stores/session.svelte';
 
 /** Error HTTP tipado: mensaje + status (0 = red) + código del backend. */
@@ -83,6 +92,21 @@ async function toApiError(res: Response): Promise<ApiError> {
 	return new ApiError(message, res.status, code);
 }
 
+/** true mientras hay un redirect a /login en vuelo (evita ráfagas). */
+let redirigiendoLogin = false;
+
+/** Limpia la sesión y manda a /login una sola vez (solo en cliente). */
+function expulsarSesion(path: string): void {
+	if (!browser) return;
+	if (path === '/login' || path === '/register') return;
+	if (redirigiendoLogin) return;
+	redirigiendoLogin = true;
+	session.logout();
+	void import('$app/navigation').then(({ goto }) =>
+		goto('/login').finally(() => (redirigiendoLogin = false))
+	);
+}
+
 async function request<T>(path: string, init: RequestOptions = {}, body?: unknown): Promise<T> {
 	let res: Response;
 	// `query` es propio del cliente: se serializa a la URL y no se pasa a fetch.
@@ -96,7 +120,11 @@ async function request<T>(path: string, init: RequestOptions = {}, body?: unknow
 	} catch {
 		throw new ApiError('No se pudo conectar con el servidor', 0);
 	}
-	if (!res.ok) throw await toApiError(res);
+	if (!res.ok) {
+		const err = await toApiError(res);
+		if (err.status === 401) expulsarSesion(path);
+		throw err;
+	}
 	// 204 No Content (p. ej. DELETE) no tiene cuerpo que parsear.
 	if (res.status === 204) return undefined as T;
 	const payload = (await res.json()) as { data?: T } | T;

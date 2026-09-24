@@ -6,7 +6,7 @@
  *              página porque difieren lo suficiente.
  */
 
-import { onMount } from 'svelte';
+import { onDestroy, onMount } from 'svelte';
 import { activarAuthNav } from '$lib/features/auth/auth-nav';
 import { vigilarCaps } from '$lib/features/auth/auth-caps';
 
@@ -20,6 +20,8 @@ export class AuthPage {
 	capsLock = $state(false);
 	/** true durante 450ms tras un error (sacude el form). */
 	sacudir = $state(false);
+	/** Id del timeout del shake (se limpia en onDestroy). */
+	private shakeId: ReturnType<typeof setTimeout> | null = null;
 
 	/** @param ruta - Página actual, para la navegación vecino. */
 	constructor(private ruta: '/login' | '/register') {
@@ -34,6 +36,8 @@ export class AuthPage {
 				limpiarCaps();
 			};
 		});
+		// Limpia el shake pendiente si la página se desmonta (back/swipe/flechas).
+		onDestroy(() => this.destruir());
 	}
 
 	/**
@@ -48,6 +52,18 @@ export class AuthPage {
 	/** Agita el form 450ms (banner de error visible). */
 	agitar(): void {
 		this.sacudir = true;
-		setTimeout(() => (this.sacudir = false), 450);
+		if (this.shakeId !== null) clearTimeout(this.shakeId);
+		this.shakeId = setTimeout(() => {
+			this.sacudir = false;
+			this.shakeId = null;
+		}, 450);
+	}
+
+	/** Limpia el timeout del shake (se llama en onDestroy). */
+	destruir(): void {
+		if (this.shakeId !== null) {
+			clearTimeout(this.shakeId);
+			this.shakeId = null;
+		}
 	}
 }

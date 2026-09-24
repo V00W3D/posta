@@ -8,6 +8,7 @@
 	 *              Plana editorial: Cuenta | Persona con hairline vertical.
 	 */
 	import { goto } from '$app/navigation';
+	import { onDestroy } from 'svelte';
 	import { authApi } from '$lib/features/auth/api';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -33,6 +34,11 @@
 	let error = $state('');
 	let cargando = $state(false);
 	let exito = $state(false);
+	/** Id del goto diferido tras el éxito (se limpia en onDestroy). */
+	let gotoId: ReturnType<typeof setTimeout> | null = null;
+	onDestroy(() => {
+		if (gotoId !== null) clearTimeout(gotoId);
+	});
 
 	/** Navegación auth + Bloq Mayús + shake (el banner queda acá). */
 	const auth = new AuthPage('/register');
@@ -124,7 +130,8 @@
 			});
 			exito = true;
 			toast.show('success', '¡Cuenta creada! Ahora iniciá sesión.');
-			setTimeout(() => goto('/login'), 1200);
+			if (gotoId !== null) clearTimeout(gotoId);
+			gotoId = setTimeout(() => goto('/login'), 1200);
 		} catch (e) {
 			error = e instanceof Error ? e.message : 'No se pudo crear tu cuenta.';
 			toast.show('error', error);
