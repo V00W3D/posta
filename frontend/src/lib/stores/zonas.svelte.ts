@@ -32,6 +32,11 @@ export const zonas = {
 		return porCode.get(code)?.name ?? null;
 	},
 
+	/** País ISO-2 para un code (null si no está en el catálogo). */
+	paisDe(code: string): string | null {
+		return porCode.get(code)?.country ?? null;
+	},
+
 	/**
 	 * Code para un nombre del catálogo, o el valor si ya es un code.
 	 * Null si no figura (texto libre del vecino).

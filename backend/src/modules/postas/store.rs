@@ -189,13 +189,13 @@ pub struct Zonas;
 impl Zonas {
     /// Lista el catálogo de zonas (código y nombre) para la UI.
     pub async fn catalogo() -> Result<Vec<Zona>, AppError> {
-        let filas = crate::utils::db::query("SELECT code, name FROM zones ORDER BY code", &[]).await?;
+        let filas = crate::utils::db::query("SELECT code, name, country FROM zones ORDER BY code", &[]).await?;
         filas.iter().map(Zona::from_row).collect()
     }
 
     /// Lista nombre, código y boundary de todas las zonas (`[[lat, lng], ...]`).
-    pub async fn boundaries() -> Result<Vec<(String, String, serde_json::Value)>, AppError> {
-        let filas = crate::utils::db::query("SELECT code, name, boundary::TEXT AS boundary FROM zones", &[]).await?;
+    pub async fn boundaries() -> Result<Vec<(String, String, String, serde_json::Value)>, AppError> {
+        let filas = crate::utils::db::query("SELECT code, name, country, boundary::TEXT AS boundary FROM zones", &[]).await?;
         filas
             .iter()
             .map(|r| {
@@ -205,12 +205,15 @@ impl Zonas {
                 let code: String = r
                     .try_get("code")
                     .map_err(|e| AppError::internal(e.to_string()))?;
+                let country: String = r
+                    .try_get("country")
+                    .map_err(|e| AppError::internal(e.to_string()))?;
                 let boundary_raw: String = r
                     .try_get("boundary")
                     .map_err(|e| AppError::internal(e.to_string()))?;
                 let boundary: serde_json::Value = serde_json::from_str(&boundary_raw)
                     .map_err(|e| AppError::internal(format!("boundary roto: {e}")))?;
-                Ok((name, code, boundary))
+                Ok((name, code, country, boundary))
             })
             .collect()
     }

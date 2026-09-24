@@ -66,6 +66,8 @@ export interface Posta {
 export interface Zona {
 	code: string;
 	name: string;
+	/** País ISO-2 de la zona (ej. `AR`). */
+	country: string;
 }
 
 export interface PostaInput {
@@ -126,4 +128,8 @@ export interface VerificarZonaResult {
 	dentro: boolean;
 	/** Nombre de la zona que contiene el punto, o `null` si está fuera. */
 	zona: string | null;
+	/** Code corto de la zona, o `null` si está fuera. */
+	code?: string | null;
+	/** País ISO-2 de la zona, o `null` si está fuera. */
+	country?: string | null;
 }

@@ -29,6 +29,8 @@ pub struct VerificarZona {
     pub zona: Option<String>,
     /// Código corto de la zona (ej. `SMT`), o null si está fuera.
     pub code: Option<String>,
+    /// País ISO-2 de la zona (ej. `AR`), o null si está fuera.
+    pub country: Option<String>,
 }
 
 /// Zona del catálogo (`GET /zonas`).
@@ -39,6 +41,8 @@ pub struct Zona {
     pub code: String,
     /// Nombre de la zona.
     pub name: String,
+    /// País ISO-2 de la zona (ej. `AR`).
+    pub country: String,
 }
 
 impl crate::utils::db::FromRow for Zona {
@@ -47,6 +51,7 @@ impl crate::utils::db::FromRow for Zona {
         Ok(Self {
             code: row.try_get("code").map_err(|_| mala("code"))?,
             name: row.try_get("name").map_err(|_| mala("name"))?,
+            country: row.try_get("country").map_err(|_| mala("country"))?,
         })
     }
 }

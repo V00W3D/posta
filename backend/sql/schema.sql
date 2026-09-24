@@ -135,6 +135,7 @@ CREATE TABLE zones (
     code       TEXT NOT NULL UNIQUE CHECK (code ~ '^[A-Z0-9_]{2,12}$'),
     name       TEXT NOT NULL UNIQUE CHECK (char_length(name) BETWEEN 1 AND 120),
     kind       TEXT NOT NULL DEFAULT 'ciudad',
+    country    TEXT NOT NULL DEFAULT 'AR',
     boundary   JSONB NOT NULL,
     source     TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
