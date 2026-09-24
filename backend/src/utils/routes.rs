@@ -213,6 +213,96 @@ where
 
 use crate::modules::{auth, health};
 
+/// Un caso de error propio del endpoint (sin contar 400/500 automáticos).
+pub struct ErrorCase {
+    /// Código HTTP del error.
+    pub code: u16,
+    /// Qué significa ese código en este endpoint.
+    pub about: &'static str,
+    /// Ejemplo JSON de muestra.
+    pub example: Option<&'static str>,
+}
+
+/// About del 400 automático (validación).
+const AUTO_400_ABOUT: &str = "El cuerpo no pasó validación o vino incompleto.";
+/// Ejemplo del 400 automático.
+const AUTO_400_EXAMPLE: &str = r#"{"error":{"code":"VALIDATION","message":"Datos inválidos: username: el usuario mide 3 a 30 caracteres"}}"#;
+/// About del 500 automático (fallo interno).
+const AUTO_500_ABOUT: &str = "Fallo interno: el detalle queda en el log, al cliente va mensaje genérico.";
+/// Ejemplo del 500 automático.
+const AUTO_500_EXAMPLE: &str = r#"{"error":{"code":"INTERNAL","message":"Error interno del servidor"}}"#;
+
+/// Contrato de un endpoint: todo lo derivable de la declaración sale solo.
+/// `SUCCESS_SCHEMA` nombra el schema de salida (ej. `RegisterOutput`); el
+/// resto de la ficha y el handler se arman en `endpoint_of`.
+pub trait Endpoint {
+    type Input: Validate + for<'de> Deserialize<'de> + 'static;
+    type Output: Serialize + 'static;
+    const METHOD: Method;
+    const PATH: &'static str;
+    const ACCESS: Access;
+    const ABOUT: &'static str;
+    const TAG: &'static str;
+    const DOCS: Option<&'static str> = None;
+    const REQUEST: Option<&'static str> = None;
+    const REQUEST_EXAMPLE: Option<&'static str> = None;
+    const SUCCESS_SCHEMA: &'static str;
+    const SUCCESS_ABOUT: &'static str;
+    const SUCCESS_EXAMPLE: Option<&'static str> = None;
+    const ERRORS: &'static [ErrorCase] = &[];
+    fn execute(input: Self::Input) -> impl std::future::Future<Output = Result<Self::Output, AppError>>;
+}
+
+/// Arma la Entry desde la declaración: valida, ejecuta y responde el código
+/// de éxito por método (POST → 201, resto → 200). Las respuestas son el éxito
+/// más `ERRORS` más el 400 de validación y el 500 interno automáticos.
+pub fn endpoint_of<E: Endpoint + 'static>() -> Entry {
+    let status = match E::METHOD {
+        Method::Post => 201,
+        _ => 200,
+    };
+    let mut responses = Vec::with_capacity(E::ERRORS.len() + 3);
+    responses.push(DocResponse {
+        code: status,
+        schema: E::SUCCESS_SCHEMA,
+        about: E::SUCCESS_ABOUT,
+        example: E::SUCCESS_EXAMPLE,
+    });
+    for e in E::ERRORS {
+        responses.push(DocResponse {
+            code: e.code,
+            schema: "ErrorEnvelope",
+            about: e.about,
+            example: e.example,
+        });
+    }
+    responses.push(DocResponse {
+        code: 400,
+        schema: "ErrorEnvelope",
+        about: AUTO_400_ABOUT,
+        example: Some(AUTO_400_EXAMPLE),
+    });
+    responses.push(DocResponse {
+        code: 500,
+        schema: "ErrorEnvelope",
+        about: AUTO_500_ABOUT,
+        example: Some(AUTO_500_EXAMPLE),
+    });
+    let responses: &'static [DocResponse] = Box::leak(responses.into_boxed_slice());
+    respond_with::<E::Input, E::Output, _, _>(
+        status,
+        E::PATH,
+        E::ACCESS,
+        E::ABOUT,
+        E::TAG,
+        E::DOCS,
+        E::REQUEST,
+        E::REQUEST_EXAMPLE,
+        responses,
+        E::execute,
+    )
+}
+
 /// Junta las rutas de todos los módulos. De acá salen el montaje, la tabla
 /// del banner y la spec OpenAPI: las tres ven exactamente lo mismo.
 pub fn all_routes() -> Vec<Entry> {

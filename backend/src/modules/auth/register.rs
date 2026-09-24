@@ -6,8 +6,8 @@ use utoipa::ToSchema;
 
 use crate::utils::normalize;
 use crate::utils::{crypto::{generate_token, hash_password, hash_token}, db, error::AppError};
-use crate::utils::routes::{Access, DocResponse};
-use crate::utils::routes::{Entry, created};
+use crate::utils::routes::{Access, Endpoint, ErrorCase, Method};
+use crate::utils::routes::{Entry, endpoint_of};
 
 // La validación vive en los atributos de cada campo; el service no valida.
 /// Datos para crear una cuenta. Todo es obligatorio salvo `middle_names`.
@@ -47,6 +47,39 @@ pub struct Output {
     /// Id del usuario creado, en formato uuid.
     #[schema(value_type = String)]
     pub user_id: Uuid,
+}
+
+/// Un nombre ya limpio con su kind de dominio y su posición 1-based.
+struct NamedPart<'a> {
+    /// Kind de dominio (`first`, `additional` o `last`).
+    kind: &'a str,
+    /// Texto del nombre.
+    name: &'a str,
+    /// Posición 1-based dentro de su kind (la columna es `SMALLINT`).
+    position: i16,
+}
+
+/// Parte los nombres ya limpios en las partes que pide el `UNNEST` de
+/// `user_names`: kinds de dominio, textos y posiciones 1-based.
+///
+/// `position` es `i16` porque la columna es `SMALLINT`: un `i32` compila
+/// pero Postgres lo rechaza al serializar.
+fn split_names<'a>(
+    first: &'a str,
+    middle: &'a [String],
+    last: &'a [String],
+) -> Vec<NamedPart<'a>> {
+    let mut out = vec![NamedPart { kind: "first", name: first, position: 1 }];
+    for (kind, list) in [
+        ("additional", middle),
+        ("last", last),
+    ] {
+        for (i, n) in list.iter().enumerate() {
+            let position = i16::try_from(i + 1).expect("más nombres que un SMALLINT");
+            out.push(NamedPart { kind, name: n, position });
+        }
+    }
+    out
 }
 
 /// ===========================================================================
@@ -118,7 +151,7 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
         .await?
         .get(0);
 
-        let parts = super::utils::split_names(&input.first_name, &input.middle_names, &input.last_names);
+        let parts = split_names(&input.first_name, &input.middle_names, &input.last_names);
         let kinds: Vec<&str> = parts.iter().map(|p| p.kind).collect();
         let names: Vec<&str> = parts.iter().map(|p| p.name).collect();
         let positions: Vec<i16> = parts.iter().map(|p| p.position).collect();
@@ -161,49 +194,39 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
 }
 
 /// ===========================================================================
-/// Ruta: el service pelado. created() valida, ejecuta y responde 201;
-/// los tipos Input/Output se infieren solos, por eso no se escriben acá.
+/// Declaración: lo derivable (validar, código 201, 400/500 automáticos) sale
+/// de `endpoint_of`; acá solo van los textos y ejemplos propios.
 /// ===========================================================================
-/// Registra `POST /register` en el registro único. Los tipos se infieren del
-/// service, por eso la firma no los nombra; los nombres de la spec sí van
-/// explícitos porque la doc necesita el alias (`RegisterInput`, no `Input`).
+/// Declara `POST /register` en el registro único.
+pub struct Register;
+
+impl Endpoint for Register {
+    type Input = Input;
+    type Output = Output;
+    const METHOD: Method = Method::Post;
+    const PATH: &'static str = "/register";
+    const ACCESS: Access = Access::Public;
+    const ABOUT: &'static str = "Crea una cuenta y emite su sesión inicial";
+    const TAG: &'static str = "Auth";
+    const DOCS: Option<&'static str> = Some(
+        "Crea usuario, nombres, dispositivo y sesión (30 días) en una transacción: todo o nada.\n\n* `400`: el cuerpo no pasó validación o vino incompleto.\n* `409`: el username o el email ya pertenecen a otra cuenta.\n* El token es portador (`Authorization: Bearer`): se exhibe una sola vez.",
+    );
+    const REQUEST: Option<&'static str> = Some("RegisterInput");
+    const REQUEST_EXAMPLE: Option<&'static str> = Some(r#"{"username":"juan_perez","email":"juan@example.com","password":"clave1234","first_name":"Juan","middle_names":[],"last_names":["Perez"]}"#);
+    const SUCCESS_SCHEMA: &'static str = "RegisterOutput";
+    const SUCCESS_ABOUT: &'static str = "Cuenta creada; el token abre la sesión inicial (30 días).";
+    const SUCCESS_EXAMPLE: Option<&'static str> = Some(r#"{"token":"ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12","user_id":"123e4567-e89b-12d3-a456-426614174000"}"#);
+    const ERRORS: &'static [ErrorCase] = &[ErrorCase {
+        code: 409,
+        about: "El username o el email ya pertenecen a otra cuenta.",
+        example: Some(r#"{"error":{"code":"CONFLICT","message":"Conflicto: El username ya existe"}}"#),
+    }];
+    async fn execute(input: Input) -> Result<Output, AppError> {
+        execute(input).await
+    }
+}
+
+/// Registra `POST /register` en el registro único.
 pub fn route() -> Entry {
-    created(
-        "/register",
-        Access::Public,
-        "Crea una cuenta y emite su sesión inicial",
-        "Auth",
-        Some(
-            "Crea usuario, nombres, dispositivo y sesión (30 días) en una transacción: todo o nada.\n\n* `400`: el cuerpo no pasó validación o vino incompleto.\n* `409`: el username o el email ya pertenecen a otra cuenta.\n* El token es portador (`Authorization: Bearer`): se exhibe una sola vez.",
-        ),
-        Some("RegisterInput"),
-        Some(r#"{"username":"juan_perez","email":"juan@example.com","password":"clave1234","first_name":"Juan","middle_names":[],"last_names":["Perez"]}"#),
-        &[
-            DocResponse {
-                code: 201,
-                schema: "RegisterOutput",
-                about: "Cuenta creada; el token abre la sesión inicial (30 días).",
-                example: Some(r#"{"token":"ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12","user_id":"123e4567-e89b-12d3-a456-426614174000"}"#),
-            },
-            DocResponse {
-                code: 400,
-                schema: "ErrorEnvelope",
-                about: "El cuerpo no pasó validación o vino incompleto.",
-                example: Some(r#"{"error":{"code":"VALIDATION","message":"Datos inválidos: username: el usuario mide 3 a 30 caracteres"}}"#),
-            },
-            DocResponse {
-                code: 409,
-                schema: "ErrorEnvelope",
-                about: "El username o el email ya pertenecen a otra cuenta.",
-                example: Some(r#"{"error":{"code":"CONFLICT","message":"Conflicto: El username ya existe"}}"#),
-            },
-            DocResponse {
-                code: 500,
-                schema: "ErrorEnvelope",
-                about: "Fallo interno: el detalle queda en el log, al cliente va mensaje genérico.",
-                example: Some(r#"{"error":{"code":"INTERNAL","message":"Error interno del servidor"}}"#),
-            },
-        ],
-        execute,
-    )
+    endpoint_of::<Register>()
 }

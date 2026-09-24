@@ -1,5 +1,4 @@
 pub mod register;
-pub mod utils;
 
 use crate::utils::routes::Entry;
 
