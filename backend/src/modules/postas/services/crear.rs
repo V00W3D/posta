@@ -1,25 +1,27 @@
 //! Service de alta: valida la coherencia del input y publica la posta.
 //! Recibe el contrato ya validado por campo; acá decide la regla, la
-//! categoría y que lat/lng vayan juntos.
+//! categoría, que lat/lng vayan juntos y que los items cumplan la plantilla.
 
 use uuid::Uuid;
 
 use crate::modules::postas::contracts::{CrearInput, Posta};
 use crate::modules::postas::services::zona;
-use crate::modules::postas::store::{Postas, Zonas};
+use crate::modules::postas::store::{Plantillas, Postas, Zonas};
 use crate::utils::db::{self, UserId};
 use crate::utils::error::AppError;
 
 /// Publica una posta del usuario y la devuelve en formato de feed.
-/// Falla con 400 si la categoría no existe, la regla es desconocida o
-/// lat/lng vienen a medias; con 404 si la fila no quedó activa.
+/// Falla con 400 si la categoría no existe, la regla es desconocida,
+/// lat/lng vienen a medias o faltan kinds exigidos por la plantilla;
+/// con 404 si la fila no quedó activa.
 /// Zona: si el vecino escribió una se respeta; si viene vacía y hay
 /// lat+lng se resuelve contra `zones.boundary` (NULL si cae fuera).
+/// `fija` no expira (expires_at NULL); el resto vence en 30 días.
 pub async fn execute(author: UserId, input: CrearInput) -> Result<Posta, AppError> {
     let regla = input.regla_resolucion.as_deref().unwrap_or("expira");
-    if !matches!(regla, "consenso" | "claim" | "expira") {
+    if !matches!(regla, "consenso" | "claim" | "expira" | "fija") {
         return Err(AppError::Validation(
-            "regla_resolucion: vale consenso, claim o expira".to_string(),
+            "regla_resolucion: vale consenso, claim, expira o fija".to_string(),
         ));
     }
     if input.lat.is_some() != input.lng.is_some() {
@@ -31,6 +33,7 @@ pub async fn execute(author: UserId, input: CrearInput) -> Result<Posta, AppErro
         Postas::categoria_id_por_slug(&input.categoria).await?,
         || AppError::Validation("categoría desconocida".to_string()),
     )?;
+    validar_items(&input.categoria, &input).await?;
     let cuerpo = input.cuerpo.as_deref().unwrap_or("");
     let zone = if input.zone.is_none() && input.lat.is_some() {
         let boundaries = Zonas::boundaries().await?;
@@ -51,6 +54,65 @@ pub async fn execute(author: UserId, input: CrearInput) -> Result<Posta, AppErro
         regla,
     )
     .await?;
+    if let Some(items) = input.items.as_deref() {
+        Plantillas::insertar_items(&id, items).await?;
+    }
     tracing::info!(%id, "posta creada");
     db::req(Postas::activa_por_id(&id).await?, || AppError::NotFound)
+}
+
+/// Exige los kinds requeridos por la plantilla: cada renglón required pide
+/// un item del mismo kind en el payload, con data mínima según el kind
+/// (attribute trae key+value, location trae lat+lng, date trae start,
+/// url/image traen url). Sin plantilla o esquema vacío no exige nada.
+async fn validar_items(categoria: &str, input: &CrearInput) -> Result<(), AppError> {
+    let items = input.items.as_deref().unwrap_or(&[]);
+    for it in items {
+        if !matches!(
+            it.kind.as_str(),
+            "location" | "date" | "url" | "image" | "attribute"
+        ) {
+            return Err(AppError::Validation(format!(
+                "item kind desconocido: {}",
+                it.kind
+            )));
+        }
+        // Data mínima por kind: evita guardar payloads vacíos que la UI no puede mostrar.
+        let ok = match it.kind.as_str() {
+            "attribute" => it.data.get("key").and_then(|v| v.as_str()).is_some_and(|s| !s.is_empty())
+                && it.data.get("value").is_some(),
+            "location" => it.data.get("lat").and_then(|v| v.as_f64()).is_some()
+                && it.data.get("lng").and_then(|v| v.as_f64()).is_some(),
+            "date" => it.data.get("start").and_then(|v| v.as_str()).is_some_and(|s| !s.is_empty()),
+            "url" | "image" => it.data.get("url").and_then(|v| v.as_str()).is_some_and(|s| !s.is_empty()),
+            _ => false,
+        };
+        if !ok {
+            return Err(AppError::Validation(format!(
+                "item {} trae data incompleta",
+                it.kind
+            )));
+        }
+    }
+    // La plantilla exige kinds: cada renglón required pide un item igual.
+    if let Some(pl) = Plantillas::por_categoria(categoria).await? {
+        validar_requeridos(&pl.esquema, items)?;
+    }
+    Ok(())
+}
+
+/// Valida los kinds requeridos contra el esquema ya cargado.
+pub fn validar_requeridos(
+    esquema: &[crate::modules::postas::contracts::PlantillaItem],
+    items: &[crate::modules::postas::contracts::crear::PostaItemInput],
+) -> Result<(), AppError> {
+    for req in esquema.iter().filter(|r| r.required) {
+        if !items.iter().any(|it| it.kind == req.kind) {
+            return Err(AppError::Validation(format!(
+                "falta item {} ({})",
+                req.kind, req.key
+            )));
+        }
+    }
+    Ok(())
 }

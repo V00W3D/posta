@@ -10,7 +10,7 @@ use crate::utils::error::AppError;
 use crate::utils::res;
 use crate::utils::routes::{Access, DocResponse, Entry, Method, RouteSpec};
 
-/// Lee el detalle público de la posta y responde 200.
+/// Lee el detalle público de la posta con sus items y responde 200.
 async fn handler(id: web::Path<Uuid>) -> Result<actix_web::HttpResponse, AppError> {
     Ok(res::status(200).json(detalle::execute(id.into_inner()).await?))
 }
@@ -19,9 +19,9 @@ const RESPONSES: &[DocResponse] = &[
     DocResponse {
         code: 200,
         schema: "Posta",
-        about: "Detalle público (incluye resueltas, que el frontend muestra atenuadas).",
+        about: "Detalle público con items (incluye resueltas, que el frontend muestra atenuadas).",
         example: Some(
-            r#"{"id":"123e4567-e89b-12d3-a456-426614174000","author_id":"123e4567-e89b-12d3-a456-426614174001","author_username":"juan_perez","categoria":"venta_oferta","titulo":"Vendo bici","cuerpo":"Rodado 29","tag":null,"lat":-26.83,"lng":-65.2,"zone":null,"regla_resolucion":"claim","resolved":false,"created_at":"2026-09-24T12:00:00Z","expires_at":"2026-10-24T12:00:00Z"}"#,
+            r#"{"id":"123e4567-e89b-12d3-a456-426614174000","author_id":"123e4567-e89b-12d3-a456-426614174001","author_username":"juan_perez","categoria":"venta_oferta","titulo":"Vendo bici","cuerpo":"Rodado 29","tag":null,"lat":-26.83,"lng":-65.2,"zone":null,"regla_resolucion":"claim","resolved":false,"created_at":"2026-09-24T12:00:00Z","expires_at":"2026-10-24T12:00:00Z","items":[{"kind":"attribute","label":"Precio","data":{"key":"precio","value":"1500"},"position":1}]}"#,
         ),
     },
     DocResponse {
@@ -42,7 +42,7 @@ pub fn route() -> Entry {
             access: Access::Public,
             about: "Lee el detalle público de una posta",
             tag: "Postas",
-            docs: Some("No borrada y vigente; devuelve la fila aunque esté resuelta. Borrada o expirada es 404 sin oráculo."),
+            docs: Some("No borrada y vigente; devuelve la fila aunque esté resuelta. Incluye `items` ordenados por position (vacío si no tiene). Borrada o expirada es 404 sin oráculo."),
             request: None,
             request_example: None,
             responses: RESPONSES,

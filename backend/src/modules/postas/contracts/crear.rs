@@ -57,7 +57,26 @@ pub struct Input {
     /// Longitud (-180 a 180); solo vale junto a `lat`.
     #[validate(range(min = -180.0, max = 180.0, message = "lng fuera de rango"))]
     pub lng: Option<f64>,
-    /// Cómo se resuelve: `consenso`, `claim` o `expira` (default).
+    /// Cómo se resuelve: `consenso`, `claim`, `expira` (default) o `fija` (no expira).
     #[serde(default, deserialize_with = "recorta_opt")]
     pub regla_resolucion: Option<String>,
+    /// Items estructurados de la posta (se guardan en `posta_items`).
+    /// Cada uno trae kind (location|date|url|image|attribute), label y data
+    /// libre; la plantilla de la categoría exige los kinds requeridos.
+    #[serde(default)]
+    pub items: Option<Vec<PostaItemInput>>,
+}
+
+/// Un item estructurado del alta: kind más payload libre.
+#[derive(Deserialize, Debug, ToSchema)]
+#[schema(as = PostaItemInput)]
+pub struct PostaItemInput {
+    /// Kind del item: location, date, url, image o attribute.
+    pub kind: String,
+    /// Etiqueta visible del item.
+    #[serde(default)]
+    pub label: Option<String>,
+    /// Payload libre según el kind (ej. attribute: {key, value}).
+    #[serde(default)]
+    pub data: serde_json::Value,
 }

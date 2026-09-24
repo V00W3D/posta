@@ -30,6 +30,7 @@ DROP VIEW IF EXISTS v_user_devices CASCADE;
 DROP VIEW IF EXISTS v_users_full CASCADE;
 DROP VIEW IF EXISTS v_postas_activas CASCADE;
 
+DROP TABLE IF EXISTS plantillas CASCADE;
 DROP TABLE IF EXISTS posta_borrador_mensajes CASCADE;
 DROP TABLE IF EXISTS posta_borradores CASCADE;
 DROP TABLE IF EXISTS posta_items CASCADE;
@@ -274,6 +275,9 @@ CREATE UNIQUE INDEX uq_user_tokens_pending ON user_tokens(user_id, kind) WHERE u
 --   - 'expira': La posta vence automáticamente cumplido expires_at.
 --   - 'claim': El autor o un tercero marca la posta como resuelta (ej. objeto encontrado).
 --   - 'consenso': Requiere validación comunitaria.
+--   - 'fija': No expira (expires_at NULL); vive hasta que el autor la resuelva o borre.
+-- expires_at NULL = fija, sin vencimiento: las lecturas activas filtran
+-- `expires_at IS NULL OR expires_at > now()`.
 -- ----------------------------------------------------------------------------
 CREATE TABLE postas (
     id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -286,14 +290,14 @@ CREATE TABLE postas (
     lat              DOUBLE PRECISION CHECK (lat IS NULL OR (lat BETWEEN -90 AND 90)),
     lng              DOUBLE PRECISION CHECK (lng IS NULL OR (lng BETWEEN -180 AND 180)),
     zone             TEXT,
-    regla_resolucion TEXT NOT NULL DEFAULT 'expira' CHECK (regla_resolucion IN ('consenso','claim','expira')),
+    regla_resolucion TEXT NOT NULL DEFAULT 'expira' CHECK (regla_resolucion IN ('consenso','claim','expira','fija')),
     resolved         BOOLEAN NOT NULL DEFAULT FALSE,
     resolved_by      UUID REFERENCES users(id) ON DELETE SET NULL,
     deleted          BOOLEAN NOT NULL DEFAULT FALSE,
     deleted_at       TIMESTAMPTZ,
     created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
-    expires_at       TIMESTAMPTZ NOT NULL DEFAULT (now() + interval '30 days')
+    expires_at       TIMESTAMPTZ DEFAULT (now() + interval '30 days')
 );
 CREATE INDEX IF NOT EXISTS idx_postas_zone ON postas(zone);
 CREATE INDEX IF NOT EXISTS idx_postas_categoria_id ON postas(categoria_id);
@@ -321,6 +325,19 @@ CREATE TABLE posta_items (
     UNIQUE (posta_id, kind, position)
 );
 CREATE INDEX IF NOT EXISTS idx_posta_items_lookup ON posta_items(posta_id, kind);
+
+
+-- ----------------------------------------------------------------------------
+-- 7.3. Plantillas por categoría (esquema de items exigidos)
+-- Una fila por categoría: lista de items {kind, key, label_es, required, hint}.
+-- kind: location|date|url|image|attribute. Lista vacía = texto libre.
+-- ----------------------------------------------------------------------------
+CREATE TABLE plantillas (
+    id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    categoria_id UUID NOT NULL UNIQUE REFERENCES categorias(id) ON DELETE CASCADE,
+    esquema      JSONB NOT NULL,
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 
 
 -- ============================================================================
@@ -558,4 +575,4 @@ JOIN users u ON u.id = p.author_id
 JOIN categorias c ON c.id = p.categoria_id
 WHERE p.deleted = FALSE
   AND p.resolved = FALSE
-  AND p.expires_at > now();
+  AND (p.expires_at IS NULL OR p.expires_at > now());

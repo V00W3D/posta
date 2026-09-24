@@ -1,0 +1,81 @@
+<script lang="ts">
+	/**
+	 * @component PostaDetalles
+	 * @description Sección "Detalles" del detalle: un renglón por item según kind
+	 *              (attribute fila clave-valor, image foto, url enlace externo,
+	 *              date fecha, location coordenadas con ver en mapa). Estilo diario.
+	 */
+	import type { PostaItem } from '$lib/domain/posta';
+	import { formatoFechaSeguro } from '$lib/utils/format';
+	import { MapPin } from '@lucide/svelte';
+
+	interface Props {
+		items: PostaItem[];
+	}
+
+	let { items }: Props = $props();
+
+	function texto(v: unknown): string {
+		return typeof v === 'string' ? v : '';
+	}
+
+	function numero(v: unknown): number | null {
+		return typeof v === 'number' && Number.isFinite(v) ? v : null;
+	}
+</script>
+
+{#if items.length > 0}
+	<section aria-label="Detalles de la posta" class="mt-4 border border-ink-200 bg-paper-raised px-6 py-4" style="border-radius: var(--radius-xs);">
+		<h2 class="font-display text-lg font-semibold text-ink-900">Detalles</h2>
+		<dl class="mt-2 divide-y divide-ink-200">
+			{#each [...items].sort((a, b) => a.position - b.position) as item (item.position + item.kind + item.label)}
+				{#if item.kind === 'attribute'}
+					<div class="flex items-baseline justify-between gap-4 py-2">
+						<dt class="text-caption text-ink-600">{item.label}</dt>
+						<dd class="text-right text-body text-ink-900">{texto(item.data['value'])}</dd>
+					</div>
+				{:else if item.kind === 'image'}
+					<div class="py-2">
+						<dt class="text-caption text-ink-600">{item.label}</dt>
+						<dd class="mt-1">
+							<img src={texto(item.data['url'])} alt={item.label} loading="lazy" class="aspect-video w-full border border-ink-200 object-cover" />
+						</dd>
+					</div>
+				{:else if item.kind === 'url'}
+					<div class="flex items-baseline justify-between gap-4 py-2">
+						<dt class="text-caption text-ink-600">{item.label}</dt>
+						<dd class="text-right text-body">
+							<a href={texto(item.data['url'])} target="_blank" rel="noopener noreferrer" class="text-brand hover:underline">{texto(item.data['url'])}</a>
+						</dd>
+					</div>
+				{:else if item.kind === 'date'}
+					<div class="flex items-baseline justify-between gap-4 py-2">
+						<dt class="text-caption text-ink-600">{item.label}</dt>
+						<dd class="text-right text-body text-ink-900">{formatoFechaSeguro(texto(item.data['start']))}</dd>
+					</div>
+				{:else if item.kind === 'location'}
+					{@const lat = numero(item.data['lat'])}
+					{@const lng = numero(item.data['lng'])}
+					<div class="flex items-baseline justify-between gap-4 py-2">
+						<dt class="text-caption text-ink-600">{item.label}</dt>
+						<dd class="text-right text-body text-ink-900">
+							{#if lat !== null && lng !== null}
+								<span>{lat}, {lng}</span>
+								<a
+									class="ml-2 inline-flex items-center gap-1 text-caption text-ink-600 hover:text-ink-900"
+									href="https://www.google.com/maps/search/?api=1&query={lat},{lng}"
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									<MapPin size={13} /><span>ver en mapa</span>
+								</a>
+							{:else}
+								<span>—</span>
+							{/if}
+						</dd>
+					</div>
+				{/if}
+			{/each}
+		</dl>
+	</section>
+{/if}

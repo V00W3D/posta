@@ -34,17 +34,30 @@ export const SECCION_ANEXOS: Seccion = {
 					cabeza: ['Método', 'Ruta', 'Acceso', 'Éxito', 'Errores'],
 					leyenda: 'Contrato vigente de la API.',
 					filas: [
-						['POST', '/register', 'Público', '200 + token', '400, 409'],
-						['POST', '/login', 'Público', '200 + token', '400, 401'],
+						['POST', '/register', 'Público', '201 + {user_id}', '400, 409'],
+						['POST', '/login', 'Público', '201 + token', '400, 401'],
 						['POST', '/logout', 'Sesión', '200', '401, 404'],
+						['POST', '/verify/email/request', 'Sesión', '201', '400, 401'],
+						['POST', '/verify/email/confirm', 'Sesión', '200', '400, 401'],
+						['POST', '/verify/phone/request', 'Sesión', '201', '400, 401'],
+						['POST', '/verify/phone/confirm', 'Sesión', '200', '400, 401'],
+						['POST', '/recovery/request', 'Público', '201', '400'],
+						['POST', '/recovery/reset', 'Público', '200', '400'],
 						['GET', '/postas', 'Público', '200 + lista', '—'],
 						['POST', '/postas', 'Sesión', '201 + posta', '400, 401'],
 						['GET', '/postas/{id}', 'Público', '200 + posta', '400, 404'],
+						['PATCH', '/postas/{id}', 'Sesión', '200 + posta', '400, 401, 404'],
 						['PATCH', '/postas/{id}/resolver', 'Sesión', '200 + posta', '400, 401, 404'],
 						['DELETE', '/postas/{id}', 'Sesión', '204', '400, 401, 404'],
 						['GET', '/categorias', 'Público', '200 + lista', '—'],
+						['GET', '/plantillas/{categoria}', 'Público', '200 + plantilla', '404'],
 						['GET', '/zona/verificar', 'Público', '200 + veredicto', '400'],
-						['GET', '/health', 'Público', '200 / 503', '—']
+						['GET', '/zonas', 'Público', '200 + lista', '—'],
+						['GET', '/admin/users', 'Admin', '200 + lista', '401, 403'],
+						['PATCH', '/admin/users/{id}/rol', 'Admin', '200 + usuario', '400, 401, 403, 404'],
+						['DELETE', '/admin/users/{id}', 'Admin', '204', '401, 403, 404'],
+						['GET', '/', 'Público', '200 / 503', '—'],
+						['HEAD', '/', 'Público', '200 / 503 sin cuerpo', '—']
 					]
 				},
 				{
@@ -78,7 +91,7 @@ export const SECCION_ANEXOS: Seccion = {
 				},
 				{
 					tipo: 'parrafo',
-					texto: 'Catorce tablas en tres dominios. Identidad: roles, sexes, device_types, users (con borrado lógico), user_names (nombres por kind y posición), devices (fingerprint SHA-256 único), sessions (token hasheado, expiración, revocación) y user_tokens. Contenido: categorias (catálogo con slug único), zones (polígono GeoJSON), postas (autor, categoría, regla, resolved/resolved_by, borrado lógico) y posta_items. Futuro agente: posta_borradores y posta_borrador_mensajes, diseñadas y sin uso todavía. PK marcadas con * y FK con →, cardinalidad pata de gallo.'
+					texto: 'Quince tablas en tres dominios. Identidad: roles, sexes, device_types, users (con borrado lógico), user_names (nombres por kind y posición), devices (fingerprint SHA-256 único), sessions (token hasheado, expiración, revocación) y user_tokens. Contenido: categorias (catálogo con slug único), plantillas (esquema de items por categoría), zones (polígono GeoJSON), postas (autor, categoría, regla, resolved/resolved_by, borrado lógico) y posta_items. Futuro agente: posta_borradores y posta_borrador_mensajes, diseñadas y sin uso todavía. PK marcadas con * y FK con →, cardinalidad pata de gallo.'
 				},
 				{
 					tipo: 'parrafo',

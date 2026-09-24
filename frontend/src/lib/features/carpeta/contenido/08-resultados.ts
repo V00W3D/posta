@@ -19,8 +19,8 @@ export const SECCION_RESULTADOS: Seccion = {
 			leyenda: 'Objetivos verificados.',
 			filas: [
 				['OE-01 API con auth y CRUD', `${METRICAS.endpoints} endpoints montados en utils/routes.rs::all_routes()`, 'Cumplido'],
-				['OE-02 Ubicación verificada', '[COMPLETAR: endpoint /zona/verificar no está en all_routes(); verificar en código antes de afirmar]', 'Pendiente'],
-				['OE-03 Catálogo único', '[COMPLETAR: GET /categorias no está en all_routes(); verificar en código antes de afirmar]', 'Pendiente'],
+				['OE-02 Ubicación verificada', 'GET /zona/verificar y GET /zonas en all_routes(); punto contra polígono SMT y catálogo global', 'Cumplido'],
+				['OE-03 Catálogo único', 'GET /categorias y GET /plantillas/{categoria} en all_routes(); 7 categorías con plantillas de items', 'Cumplido'],
 				['OE-04 Cliente instalable', 'SPA estática lista para Tauri; empaquetado pendiente', 'Parcial'],
 				['OE-05 Verificación automatizada', `${METRICAS.testsFrontend} + ${METRICAS.testsBackend} tests y pipeline en verde al ${METRICAS.fechaMedicion}`, 'Cumplido']
 			]

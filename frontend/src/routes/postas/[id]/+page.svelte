@@ -20,6 +20,7 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
 	import ZonaBadge from '$lib/features/postas/ZonaBadge.svelte';
+	import PostaDetalles from '$lib/features/postas/PostaDetalles.svelte';
 	import { MapPin } from '@lucide/svelte';
 
 	/** Id de la URL; la posta sale de GET /postas/:id (404 = no existe). */
@@ -128,6 +129,8 @@
 				<time datetime={posta.created_at}>{formatoFechaSeguro(posta.created_at)}</time>
 			</footer>
 		</article>
+
+		<PostaDetalles items={posta.items ?? []} />
 
 		{#if posta.lat !== null && posta.lng !== null}
 			<section class="mt-4" aria-label="Ubicación de la posta">

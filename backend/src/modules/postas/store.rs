@@ -4,7 +4,7 @@
 
 use uuid::Uuid;
 
-use crate::modules::postas::contracts::{Categoria, Posta, Zona};
+use crate::modules::postas::contracts::{Categoria, Posta, PostaItem, Zona};
 use crate::utils::db::{FromRow, UserId};
 use crate::utils::error::AppError;
 
@@ -55,10 +55,19 @@ impl Postas {
     pub async fn detalle_por_id(id: &Uuid) -> Result<Option<Posta>, AppError> {
         let sql = "SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.foto, p.lat, p.lng, p.zone, p.regla_resolucion, p.resolved, p.created_at, p.expires_at
             FROM postas p JOIN users u ON u.id = p.author_id JOIN categorias c ON c.id = p.categoria_id
-            WHERE p.id = $1 AND p.deleted = FALSE AND p.expires_at > now()"
+            WHERE p.id = $1 AND p.deleted = FALSE AND (p.expires_at IS NULL OR p.expires_at > now())"
             .to_string();
         let fila = crate::utils::db::query_opt(&sql, &[&id]).await?;
         fila.map(|r| Posta::from_row(&r)).transpose()
+    }
+    /// Lee los items de una posta ordenados por `position` (vacío si no tiene).
+    pub async fn items_por_posta(id: &Uuid) -> Result<Vec<PostaItem>, AppError> {
+        let filas = crate::utils::db::query(
+            "SELECT kind, label, data::TEXT AS data, position FROM posta_items WHERE posta_id = $1 ORDER BY position",
+            &[&id],
+        )
+        .await?;
+        filas.iter().map(PostaItem::from_row).collect()
     }
     pub async fn categoria_id_por_slug(slug: &str) -> Result<Option<Uuid>, AppError> {
         let fila = crate::utils::db::query_opt(
@@ -74,7 +83,8 @@ impl Postas {
             .transpose()
     }
 
-    /// Inserta la posta y devuelve su id.
+    /// Inserta la posta y devuelve su id. `fija` guarda expires_at NULL
+    /// (sin vencimiento); el resto usa el default de 30 días.
     #[allow(clippy::too_many_arguments)]
     pub async fn insertar(
         author: &UserId,
@@ -90,8 +100,8 @@ impl Postas {
     ) -> Result<Uuid, AppError> {
         let fila = crate::utils::db::query_one(
             r#"
-            INSERT INTO postas (author_id, categoria_id, titulo, cuerpo, tag, foto, zone, lat, lng, regla_resolucion)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+            INSERT INTO postas (author_id, categoria_id, titulo, cuerpo, tag, foto, zone, lat, lng, regla_resolucion, expires_at)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, CASE WHEN $10 = 'fija' THEN NULL ELSE now() + interval '30 days' END)
             RETURNING id
             "#,
             &[&author, &categoria_id, &titulo, &cuerpo, &tag, &foto, &zone, &lat, &lng, &regla],
@@ -129,7 +139,7 @@ impl Postas {
     /// `UPDATE`: si no es del autor, no toca nada y el service da 404).
     pub async fn resolver(id: &Uuid, author: &UserId) -> Result<u64, AppError> {
         crate::utils::db::execute(
-            "UPDATE postas SET resolved = TRUE, resolved_by = $2 WHERE id = $1 AND author_id = $2 AND deleted = FALSE AND resolved = FALSE AND expires_at > now()",
+            "UPDATE postas SET resolved = TRUE, resolved_by = $2 WHERE id = $1 AND author_id = $2 AND deleted = FALSE AND resolved = FALSE AND (expires_at IS NULL OR expires_at > now())",
             &[&id, &author],
         )
         .await
@@ -180,6 +190,41 @@ impl Categorias {
         )
         .await?;
         filas.iter().map(Categoria::from_row).collect()
+    }
+}
+
+/// Puerta de `plantillas`: esquema de items por categoría.
+pub struct Plantillas;
+
+impl Plantillas {
+    /// Lee el esquema de una categoría por slug (`None` si no hay fila).
+    pub async fn por_categoria(slug: &str) -> Result<Option<crate::modules::postas::contracts::Plantilla>, AppError> {
+        use crate::utils::db::FromRow;
+        let fila = crate::utils::db::query_opt(
+            "SELECT c.slug AS categoria, pl.esquema::TEXT AS esquema FROM plantillas pl JOIN categorias c ON c.id = pl.categoria_id WHERE c.slug = $1",
+            &[&slug],
+        )
+        .await?;
+        fila.map(|r| crate::modules::postas::contracts::Plantilla::from_row(&r))
+            .transpose()
+    }
+
+    /// Guarda los items del alta en `posta_items` (positions 1..N).
+    pub async fn insertar_items(
+        posta_id: &uuid::Uuid,
+        items: &[crate::modules::postas::contracts::crear::PostaItemInput],
+    ) -> Result<(), AppError> {
+        for (pos, it) in items.iter().enumerate() {
+            let data = serde_json::to_string(&it.data)
+                .map_err(|e| AppError::internal(format!("item roto: {e}")))?;
+            let p = pos as i16 + 1;
+            crate::utils::db::execute(
+                "INSERT INTO posta_items (posta_id, kind, label, data, position) VALUES ($1, $2, $3, ($4::TEXT)::JSONB, $5)",
+                &[&posta_id, &it.kind, &it.label, &data, &p],
+            )
+            .await?;
+        }
+        Ok(())
     }
 }
 

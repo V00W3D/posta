@@ -5,7 +5,10 @@
 	 *              y la publica. Estado con nombres de la API, secciones con
 	 *              kickers (dossier), primitives del design system,
 	 *              LocationPicker y feedback vía Toast. El payload se arma con
-	 *              `toPostaInput` (puro y testeable). La ubicación es opcional:
+	 *              `toPostaInput` (puro y testeable) más la plantilla de la
+	 *              categoría (`GET /plantillas/:categoria`): los renglones
+	 *              attribute/image/url/date se editan como Inputs y location
+	 *              se autocompleta con el punto elegido. La ubicación es opcional:
 	 *              sin punto se publica igual; con punto solo se publica si
 	 *              está dentro del área (outside/error/loading lo bloquean).
 	 *
@@ -14,12 +17,14 @@
 	 */
 
 	import { createAction } from '$lib/core/async.svelte';
-	import { postasApi } from '$lib/features/postas/api';
+	import { postasApi, plantillasApi } from '$lib/features/postas/api';
 	import {
 		POSTA_LIMITS,
 		REGLA_DEFAULT,
 		REGLAS,
 		toPostaInput,
+		validarPlantilla,
+		type PlantillaItem,
 		type Posta,
 		type PostaFormState,
 		type ReglaResolucion
@@ -54,6 +59,9 @@
 	let lng = $state<number | null>(null);
 	let regla: ReglaResolucion = $state(REGLA_DEFAULT);
 	let mostrarUbicacion = $state(false);
+	// Plantilla de la categoría elegida (campos extra del alta).
+	let esquema: PlantillaItem[] = $state([]);
+	let extras: Record<string, string> = $state({});
 	// Estado de verificación del punto (lo expone LocationPicker).
 	// Sin punto (lat/lng null) se puede publicar: la ubicación es opcional.
 	// Solo se bloquea un punto verificado como fuera del área o con error.
@@ -61,6 +69,24 @@
 
 	// Propósito: cargar el catálogo fuera de la fase de render.
 	onMount(() => categorias.load());
+
+	// Propósito: al cambiar de categoría trae su plantilla (campos extra);
+	// sin plantilla (404) o esquema vacío el alta es texto libre.
+	$effect(() => {
+		const slug = categoria;
+		if (!slug) return;
+		esquema = [];
+		extras = {};
+		plantillasApi
+			.porCategoria(slug)
+			.then((pl) => {
+				if (categoria !== slug) return;
+				esquema = pl.esquema ?? [];
+			})
+			.catch(() => {
+				if (categoria === slug) esquema = [];
+			});
+	});
 
 	// Sin hardcodear slug: la categoría inicial es la primera del catálogo.
 	$effect(() => {
@@ -81,13 +107,20 @@
 	}));
 
 	const publicar = createAction(
-		async (state: PostaFormState) => postasApi.crear(toPostaInput(state)),
+		async (state: PostaFormState) => postasApi.crear(toPostaInput(state, esquema)),
 		{
 			ok: '¡Posta publicada!',
 			fallback: 'Error inesperado al publicar',
 			onDone: (posta) => oncreated(posta)
 		}
 	);
+
+	/** Tipo de input HTML según el kind de la plantilla. */
+	function tipoCampo(kind: string): string {
+		if (kind === 'date') return 'datetime-local';
+		if (kind === 'url' || kind === 'image') return 'url';
+		return 'text';
+	}
 
 	function publish(event: SubmitEvent) {
 		event.preventDefault();
@@ -105,6 +138,12 @@
 			toast.show('error', invalido);
 			return;
 		}
+		const estado: PostaFormState = { categoria, titulo, cuerpo, etiqueta, foto, zona, lat, lng, regla, extras };
+		const faltaPlantilla = validarPlantilla(estado, esquema);
+		if (faltaPlantilla) {
+			toast.show('error', faltaPlantilla);
+			return;
+		}
 		// Se publica sin ubicación (la ubicación es opcional); solo un punto
 		// verificado como fuera del área o con error de red bloquea el submit.
 		if (lat !== null && lng !== null && zonaEstado === 'outside') {
@@ -118,7 +157,7 @@
 		// Límites de tag/zona: no hay fuente backend/frontend que los fije
 		// (POSTA_LIMITS no los define), así que solo se exige trim/no-vacío
 		// implícito vía toPostaInput; no se inventan máximos nuevos.
-		publicar.run({ categoria, titulo, cuerpo, etiqueta, foto, zona, lat, lng, regla });
+		publicar.run(estado);
 	}
 </script>
 
@@ -158,6 +197,31 @@
 			inputmode="url"
 			placeholder="https://…"
 		/>
+
+		{#if esquema.length > 0}
+			<!-- Campos extra de la plantilla de la categoría -->
+			<div class="space-y-4 border-t border-ink-200 pt-4">
+				<p class="type-kicker">Datos de la categoría</p>
+				{#each esquema as renglon (renglon.key)}
+					{#if renglon.kind === 'location'}
+						<p class="text-sm text-ink-600">
+							{renglon.label_es}{renglon.required ? ' *' : ''} — se completa con el
+							punto elegido en Ubicación: abrí la sección 02 y marcá el punto.
+							{#if renglon.hint}<span class="block text-xs">{renglon.hint}</span>{/if}
+						</p>
+					{:else}
+						<Input
+							label="{renglon.label_es}{renglon.required ? ' *' : ''}"
+							bind:value={extras[renglon.key]}
+							type={tipoCampo(renglon.kind)}
+							inputmode={renglon.kind === 'url' || renglon.kind === 'image' ? 'url' : undefined}
+							placeholder={renglon.hint ?? ''}
+							required={renglon.required}
+						/>
+					{/if}
+				{/each}
+			</div>
+		{/if}
 	</div>
 
 	<!-- Sección: Ubicación (colapsable) -->

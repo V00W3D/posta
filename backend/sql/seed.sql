@@ -28,8 +28,34 @@ INSERT INTO categorias (slug, label_es, label_en, accent_hex, icon, sort_order) 
     ('alerta_reporte',   'Alerta/Reporte',  'Alert / Report',   '#B4432A', 'triangle-alert', 3),
     ('ayuda_mutua',      'Ayuda mutua',     'Mutual aid',       '#5F7A52', 'hand-heart',     4),
     ('propuesta',        'Propuesta',       'Proposal',         '#7C5295', 'lightbulb',      5),
-    ('servicio',         'Servicio',        'Service',          '#3F7068', 'wrench',         6)
+    ('servicio',         'Servicio',        'Service',          '#3F7068', 'wrench',         6),
+    ('lugares',          'Lugares',         'Places',           '#8A6D3B', 'map-pin',        7)
 ON CONFLICT (slug) DO NOTHING;
+
+-- Plantillas por categoría (una fila por slug): items {kind, key, label_es,
+-- required, hint}. Lista vacía = texto libre.
+INSERT INTO plantillas (categoria_id, esquema)
+SELECT id, '[{"kind":"attribute","key":"precio","label_es":"Precio","required":true,"hint":"Precio en pesos"}]'::jsonb FROM categorias WHERE slug = 'venta_oferta'
+ON CONFLICT DO NOTHING;
+-- foto opcional va por `foto` del alta, no por items: la plantilla solo exige lo estructurado.
+INSERT INTO plantillas (categoria_id, esquema)
+SELECT id, '[{"kind":"attribute","key":"contacto","label_es":"Contacto","required":true,"hint":"Cómo ubicarte"}]'::jsonb FROM categorias WHERE slug = 'objetos_perdidos'
+ON CONFLICT DO NOTHING;
+INSERT INTO plantillas (categoria_id, esquema)
+SELECT id, '[{"kind":"attribute","key":"rubro","label_es":"Rubro","required":true,"hint":"Qué servicio ofrecés"},{"kind":"attribute","key":"contacto","label_es":"Contacto","required":true,"hint":"Cómo contratarte"}]'::jsonb FROM categorias WHERE slug = 'servicio'
+ON CONFLICT DO NOTHING;
+INSERT INTO plantillas (categoria_id, esquema)
+SELECT id, '[{"kind":"attribute","key":"rubro","label_es":"Rubro","required":true,"hint":"Qué tipo de lugar es"},{"kind":"location","key":"direccion","label_es":"Dirección","required":true,"hint":"Dónde queda"},{"kind":"attribute","key":"contacto","label_es":"Contacto","required":true,"hint":"Teléfono o red del lugar"},{"kind":"attribute","key":"horario","label_es":"Horario","required":false,"hint":"Cuándo abre"}]'::jsonb FROM categorias WHERE slug = 'lugares'
+ON CONFLICT DO NOTHING;
+INSERT INTO plantillas (categoria_id, esquema)
+SELECT id, '[{"kind":"date","key":"fecha","label_es":"Fecha","required":false,"hint":"Cuándo se propone"}]'::jsonb FROM categorias WHERE slug = 'propuesta'
+ON CONFLICT DO NOTHING;
+INSERT INTO plantillas (categoria_id, esquema)
+SELECT id, '[]'::jsonb FROM categorias WHERE slug = 'alerta_reporte'
+ON CONFLICT DO NOTHING;
+INSERT INTO plantillas (categoria_id, esquema)
+SELECT id, '[]'::jsonb FROM categorias WHERE slug = 'ayuda_mutua'
+ON CONFLICT DO NOTHING;
 
 -- ============================================================
 -- ZONA — San Miguel de Tucumán (departamento Capital)

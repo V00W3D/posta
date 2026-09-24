@@ -24,7 +24,8 @@ export const POSTA_LIMITS = {
 export const REGLAS = [
 	{ value: 'consenso', label: 'Consenso', hint: 'se resuelve entre las partes' },
 	{ value: 'claim', label: 'Reclamo', hint: 'el primer interesado se lo lleva' },
-	{ value: 'expira', label: 'Expira', hint: 'se cierra automáticamente' }
+	{ value: 'expira', label: 'Expira', hint: 'se cierra automáticamente' },
+	{ value: 'fija', label: 'Fija', hint: 'no expira, solo el autor la baja' }
 ] as const;
 
 export type ReglaResolucion = (typeof REGLAS)[number]['value'];
@@ -40,6 +41,16 @@ export interface Categoria {
 	slug: string;
 	label_es: string;
 	accent_hex: string;
+}
+
+export type PostaItemKind = 'attribute' | 'url' | 'image' | 'date' | 'location';
+
+/** Un item estructurado del detalle (GET /postas/:id → `items`). */
+export interface PostaItem {
+	kind: PostaItemKind;
+	label: string;
+	data: Record<string, unknown>;
+	position: number;
 }
 
 export interface Posta {
@@ -59,7 +70,37 @@ export interface Posta {
 	regla_resolucion: ReglaResolucion;
 	resolved: boolean;
 	created_at: string;
-	expires_at: string;
+	/** Null cuando la regla es `fija` (no expira). */
+	expires_at: string | null;
+	/** Items estructurados del detalle; vacío si la posta es de texto libre. */
+	items: PostaItem[];
+}
+
+/** Un renglón de la plantilla de una categoría (GET /plantillas/:categoria). */
+export interface PlantillaItem {
+	/** Kind: location, date, url, image o attribute. */
+	kind: string;
+	/** Clave de negocio del renglón (ej. `precio`). */
+	key: string;
+	/** Etiqueta en español para la UI. */
+	label_es: string;
+	/** Si el alta debe traer un item de este kind. */
+	required: boolean;
+	/** Pista corta para el vecino, o null. */
+	hint: string | null;
+}
+
+/** Esquema de items de una categoría (`esquema` de GET /plantillas/:categoria). */
+export interface Plantilla {
+	categoria: string;
+	esquema: PlantillaItem[];
+}
+
+/** Un item estructurado del alta: kind más payload libre. */
+export interface PostaItemInput {
+	kind: string;
+	label?: string;
+	data: Record<string, unknown>;
 }
 
 /** Zona del catálogo de GET /zonas: `code` es la clave corta de negocio. */
@@ -82,6 +123,7 @@ export interface PostaInput {
 	lat?: number;
 	lng?: number;
 	regla_resolucion?: ReglaResolucion;
+	items?: PostaItemInput[];
 }
 
 /** Estado crudo del form, ya con nombres de la API. */
@@ -95,13 +137,18 @@ export interface PostaFormState {
 	lat: number | null;
 	lng: number | null;
 	regla: ReglaResolucion;
+	/** Valores de los campos extra de la plantilla, por `key` del renglón. */
+	extras: Record<string, string>;
 }
 
 /**
  * Mapea el estado del form al payload de API: trimmea y omite vacíos,
  * solo manda lat/lng si van juntos. Puro y testeable.
+ *
+ * @param s - Estado crudo del form.
+ * @param esquema - Renglones de la plantilla vigente (para armar `items`).
  */
-export function toPostaInput(s: PostaFormState): PostaInput {
+export function toPostaInput(s: PostaFormState, esquema: PlantillaItem[] = []): PostaInput {
 	const input: PostaInput = {
 		categoria: s.categoria,
 		titulo: s.titulo.trim(),
@@ -119,7 +166,55 @@ export function toPostaInput(s: PostaFormState): PostaInput {
 		input.lat = s.lat;
 		input.lng = s.lng;
 	}
+	const items = armarItems(s, esquema);
+	if (items.length > 0) input.items = items;
 	return input;
+}
+
+/**
+ * Arma los `items[]` del alta desde la plantilla y los extras del form:
+ * attribute → `{key, value}`, url/image → `{key, url}`, date → `{key, start}`,
+ * location → `{key, lat, lng}` del punto elegido en el mapa. Omite renglones
+ * vacíos (el `required` se valida en el form y en el backend).
+ */
+export function armarItems(s: PostaFormState, esquema: PlantillaItem[]): PostaItemInput[] {
+	const items: PostaItemInput[] = [];
+	for (const r of esquema) {
+		if (r.kind === 'location') {
+			if (s.lat !== null && s.lng !== null) {
+				items.push({ kind: 'location', label: r.label_es, data: { key: r.key, lat: s.lat, lng: s.lng } });
+			}
+			continue;
+		}
+		const valor = (s.extras[r.key] ?? '').trim();
+		if (!valor) continue;
+		if (r.kind === 'attribute') {
+			items.push({ kind: 'attribute', label: r.label_es, data: { key: r.key, value: valor } });
+		} else if (r.kind === 'url' || r.kind === 'image') {
+			items.push({ kind: r.kind, label: r.label_es, data: { key: r.key, url: valor } });
+		} else if (r.kind === 'date') {
+			items.push({ kind: 'date', label: r.label_es, data: { key: r.key, start: valor } });
+		}
+	}
+	return items;
+}
+
+/**
+ * Valida los renglones requeridos de la plantilla (mismo mensaje que el
+ * backend: `falta item {kind} ({key})`). Devuelve el mensaje o null.
+ */
+export function validarPlantilla(
+	s: PostaFormState,
+	esquema: PlantillaItem[]
+): string | null {
+	for (const r of esquema.filter((x) => x.required)) {
+		if (r.kind === 'location') {
+			if (s.lat === null || s.lng === null) return `falta item ${r.kind} (${r.key})`;
+			continue;
+		}
+		if (!(s.extras[r.key] ?? '').trim()) return `falta item ${r.kind} (${r.key})`;
+	}
+	return null;
 }
 
 /** Resultado de verificación de zona para un punto geográfico. */

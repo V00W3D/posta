@@ -9,6 +9,8 @@ use utoipa::ToSchema;
 use crate::utils::error::AppError;
 
 /// Posta activa tal como la consume el frontend (`domain/posta.ts`).
+/// El detalle (`GET /postas/{id}`) la devuelve con `items` cargados;
+/// el feed la lista con `items` vacío (el frontend ignora la clave extra).
 #[derive(Serialize, Debug, ToSchema)]
 #[schema(as = Posta)]
 pub struct Posta {
@@ -43,9 +45,48 @@ pub struct Posta {
     /// Cuándo se publicó.
     #[schema(value_type = String)]
     pub created_at: DateTime<Utc>,
-    /// Cuándo vence.
-    #[schema(value_type = String)]
-    pub expires_at: DateTime<Utc>,
+    /// Cuándo vence (null = fija, sin vencimiento).
+    #[schema(value_type = Option<String>)]
+    pub expires_at: Option<DateTime<Utc>>,
+    /// Items estructurados (`posta_items`, ordenados por `position`).
+    /// El feed los trae vacíos; el detalle los carga.
+    #[serde(default)]
+    pub items: Vec<PostaItem>,
+}
+
+/// Item estructurado de una posta: renglón de `posta_items` con payload
+/// libre según el kind (attribute: {key, value}; location: {lat, lng};
+/// date: {start, ...}; url/image: {url, ...}).
+#[derive(Serialize, Debug, Clone, PartialEq, ToSchema)]
+#[schema(as = PostaItem)]
+pub struct PostaItem {
+    /// Kind del item: location, date, url, image o attribute.
+    pub kind: String,
+    /// Etiqueta visible o null.
+    pub label: Option<String>,
+    /// Payload libre según el kind.
+    pub data: serde_json::Value,
+    /// Orden dentro de la posta (1..N).
+    #[schema(value_type = i16)]
+    pub position: i16,
+}
+
+impl crate::utils::db::FromRow for PostaItem {
+    fn from_row(row: &tokio_postgres::Row) -> Result<Self, AppError> {
+        let mala = |c: &str| AppError::internal(format!("item con columna rota: {c}"));
+        // Simétrico al alta (`insertar_items` guarda `($4::TEXT)::JSONB`):
+        // se lee como TEXT y se parsea, porque tokio-postgres no trae
+        // conversión nativa a serde_json::Value sin feature extra.
+        let crudo: String = row.try_get("data").map_err(|_| mala("data"))?;
+        let data: serde_json::Value =
+            serde_json::from_str(&crudo).map_err(|e| mala(&format!("data rota: {e}")))?;
+        Ok(Self {
+            kind: row.try_get("kind").map_err(|_| mala("kind"))?,
+            label: row.try_get("label").map_err(|_| mala("label"))?,
+            data,
+            position: row.try_get("position").map_err(|_| mala("position"))?,
+        })
+    }
 }
 
 impl crate::utils::db::FromRow for Posta {
@@ -71,6 +112,8 @@ impl crate::utils::db::FromRow for Posta {
             resolved: row.try_get("resolved").map_err(|_| mala("resolved"))?,
             created_at: row.try_get("created_at").map_err(|_| mala("created_at"))?,
             expires_at: row.try_get("expires_at").map_err(|_| mala("expires_at"))?,
+            // El feed no hace join a items: sale vacío y el detalle lo carga.
+            items: Vec::new(),
         })
     }
 }

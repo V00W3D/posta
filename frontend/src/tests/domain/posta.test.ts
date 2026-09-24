@@ -6,7 +6,9 @@ import { describe, expect, it } from 'vitest';
 import {
 	POSTA_LIMITS,
 	REGLAS,
+	armarItems,
 	toPostaInput,
+	validarPlantilla,
 	type PostaFormState
 } from '$lib/domain/posta';
 
@@ -18,7 +20,8 @@ const BASE: PostaFormState = {
 	zona: 'Centro',
 	lat: -26.8,
 	lng: -65.2,
-	regla: 'expira'
+	regla: 'expira',
+	extras: {}
 };
 
 describe('POSTA_LIMITS', () => {
@@ -28,7 +31,7 @@ describe('POSTA_LIMITS', () => {
 	});
 
 	it('REGLAS trae valor, label y hint juntos', () => {
-		expect(REGLAS.map((r) => r.value)).toEqual(['consenso', 'claim', 'expira']);
+		expect(REGLAS.map((r) => r.value)).toEqual(['consenso', 'claim', 'expira', 'fija']);
 		for (const r of REGLAS) {
 			expect(r.label.length).toBeGreaterThan(0);
 			expect(r.hint.length).toBeGreaterThan(0);
@@ -62,5 +65,37 @@ describe('toPostaInput', () => {
 		expect(toPostaInput({ ...BASE, lng: null }).lng).toBeUndefined();
 		expect(toPostaInput({ ...BASE, lat: null }).lat).toBeUndefined();
 		expect(toPostaInput({ ...BASE, lat: null, lng: null }).lat).toBeUndefined();
+	});
+
+	it('arma items[] desde la plantilla (lugar completo)', () => {
+		const esquema = [
+			{ kind: 'attribute', key: 'rubro', label_es: 'Rubro', required: true, hint: null },
+			{ kind: 'location', key: 'direccion', label_es: 'Dirección', required: true, hint: null },
+			{ kind: 'attribute', key: 'contacto', label_es: 'Contacto', required: true, hint: null },
+			{ kind: 'attribute', key: 'horario', label_es: 'Horario', required: false, hint: null }
+		];
+		const s: PostaFormState = {
+			...BASE,
+			categoria: 'lugares',
+			extras: { rubro: 'Bar', contacto: '3815555555', horario: '' }
+		};
+		expect(validarPlantilla(s, esquema)).toBeNull();
+		const out = toPostaInput(s, esquema);
+		expect(out.items).toHaveLength(3);
+		expect(out.items?.[0]).toEqual({
+			kind: 'attribute',
+			label: 'Rubro',
+			data: { key: 'rubro', value: 'Bar' }
+		});
+		expect(out.items?.[1].kind).toBe('location');
+	});
+
+	it('exige los requeridos con el mensaje del backend', () => {
+		const esquema = [
+			{ kind: 'attribute', key: 'precio', label_es: 'Precio', required: true, hint: null }
+		];
+		const s: PostaFormState = { ...BASE, categoria: 'venta_oferta', extras: {} };
+		expect(validarPlantilla(s, esquema)).toBe('falta item attribute (precio)');
+		expect(armarItems(s, esquema)).toEqual([]);
 	});
 });

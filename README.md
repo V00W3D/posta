@@ -179,9 +179,9 @@ cd backend && cargo run
 | Auth (verify email/teléfono: 4× `POST /verify/...`) | ✅ Funcional (código de 6 dígitos, 15 min, canales de mentira al log: sin SMTP/SMS real) |
 | Auth (recovery `POST /recovery/request`, `POST /recovery/reset`) | ✅ Funcional (token hasheado 60 min, sin oráculo, Argon2) |
 | ABM de usuarios / admin (`GET /admin/users`, `PATCH /admin/users/{id}/rol`, `DELETE /admin/users/{id}`) | ✅ Funcional (exige `AdminUser`; baja lógica) |
-| Categorías (`GET /categorias`) | ✅ Funcional |
-| Postas / Cartelera (`GET /postas`, `GET /postas/{id}`, `POST /postas`, `PATCH /postas/{id}`, resolver, borrar) | ✅ Funcional (detalle + edición incluidos) |
-| Zonas geográficas (`GET /zona/verificar`) | ✅ Funcional |
+| Postas / Cartelera (`GET /postas`, `GET /postas/{id}`, `POST /postas` con items en `posta_items`, `PATCH /postas/{id}`, `PATCH /postas/{id}/resolver`, `DELETE /postas/{id}`) | ✅ Funcional (detalle + edición incluidos; regla `fija` sin vencimiento) |
+| Zonas geográficas (`GET /zona/verificar`, `GET /zonas`) | ✅ Funcional (polígono SMT + catálogo global sin polígono) |
+| Categorías (`GET /categorias`) y plantillas (`GET /plantillas/{categoria}`) | ✅ Funcional (7 categorías; `lugares` con rubro, dirección, contacto y horario) |
 | IA — voz a texto (Candle) | 🔲 Pendiente |
 | IA — visión (Candle) | 🔲 Pendiente |
 | Frontend (SvelteKit web) | ✅ Funcional |

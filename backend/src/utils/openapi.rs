@@ -12,8 +12,9 @@ use crate::modules::auth::contracts::{
     RequestInput as VerifyRequestInput, RequestOutput as VerifyRequestOutput,
 };
 use crate::modules::health::{DbHealth, Health};
+use crate::modules::postas::contracts::crear::PostaItemInput;
 use crate::modules::admin::contracts::{CambiarRolInput, UserRow as AdminUserRow};
-use crate::modules::postas::contracts::{Categoria, CrearInput as PostaInput, EditarInput as EditarPostaInput, Posta, VerificarZona, Zona};
+use crate::modules::postas::contracts::{Categoria, CrearInput as PostaInput, EditarInput as EditarPostaInput, Plantilla, PlantillaItem, Posta, PostaItem, VerificarZona, Zona};
 use crate::utils::error::{ErrorDetail, ErrorEnvelope};
 use crate::utils::routes::{RouteSpec, all_routes};
 
@@ -97,8 +98,12 @@ pub fn openapi_desde(specs: &[RouteSpec]) -> OpenApi {
             .schema_from::<Health>()
             .schema_from::<DbHealth>()
             .schema_from::<PostaInput>()
+            .schema_from::<PostaItemInput>()
             .schema_from::<EditarPostaInput>()
             .schema_from::<Posta>()
+            .schema_from::<PostaItem>()
+            .schema_from::<Plantilla>()
+            .schema_from::<PlantillaItem>()
             .schema_from::<Categoria>()
             .schema_from::<VerificarZona>()
             .schema_from::<Zona>()
