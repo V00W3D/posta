@@ -201,56 +201,49 @@
 				</div>
 			</div>
 
-			<form onsubmit={registrar} class="w-full max-w-xs space-y-4 md:border-l md:border-ink-300 md:pl-8" novalidate>
-					<div>
+			<form onsubmit={registrar} class="w-full max-w-md space-y-4 md:border-l md:border-ink-300 md:pl-8" novalidate>
+				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+					<div class="min-w-0 space-y-4">
+						<p class="type-kicker">Cuenta</p>
 						<Input label="Usuario" bind:value={username} placeholder="Ej.: juanvecino" required autocomplete="username" error={errores.username} onfocus={() => (foco = 'username')} onblur={() => { validarCampo('username'); desenfocar(); }} />
-						{#if !errores.username}<p class="mt-1 text-caption text-ink-600">De 3 a 30 caracteres.</p>{/if}
-					</div>
-					<div>
 						<Input label="Email" bind:value={email} type="email" placeholder="Ej.: juan@barrio.com" required autocomplete="email" error={errores.email} onfocus={() => (foco = 'email')} onblur={() => { validarCampo('email'); desenfocar(); }} />
-						{#if !errores.email}<p class="mt-1 text-caption text-ink-600">Te escribimos acá si hace falta verificar tu cuenta.</p>{/if}
+						<div>
+							<PasswordField label="Contraseña" bind:value={password} required autocomplete="new-password" error={errores.password} onfocus={() => (foco = 'password')} onblur={() => { validarCampo('password'); desenfocar(); }} />
+							{#if password}
+								<div class="mt-1.5 flex items-center gap-1.5" aria-live="polite">
+									{#each [1, 2, 3, 4] as nivel}
+										<span
+											class="h-1 flex-1 {nivel <= fortaleza
+												? fortaleza <= 1
+													? 'bg-danger'
+													: fortaleza === 2
+														? 'bg-warning'
+														: 'bg-success'
+												: 'bg-ink-200'}"
+										></span>
+									{/each}
+									<span class="ml-1 text-caption text-ink-600">{etiquetaFuerza}</span>
+								</div>
+							{/if}
+						</div>
+						<PasswordField
+							label="Repetí la contraseña"
+							bind:value={confirm}
+							required
+							autocomplete="new-password"
+							error={!coinciden || errores.confirm ? 'No coincide con la contraseña.' : ''}
+							onfocus={() => (foco = 'confirm')}
+							onblur={() => { validarCampo('confirm'); desenfocar(); }}
+						/>
 					</div>
-					<div>
-						<PasswordField label="Contraseña" bind:value={password} required autocomplete="new-password" error={errores.password} onfocus={() => (foco = 'password')} onblur={() => { validarCampo('password'); desenfocar(); }} />
-						{#if password}
-							<div class="mt-1.5 flex items-center gap-1.5" aria-live="polite">
-								{#each [1, 2, 3, 4] as nivel}
-									<span
-										class="h-1 flex-1 {nivel <= fortaleza
-											? fortaleza <= 1
-												? 'bg-danger'
-												: fortaleza === 2
-													? 'bg-warning'
-													: 'bg-success'
-											: 'bg-ink-200'}"
-									></span>
-								{/each}
-								<span class="ml-1 text-caption text-ink-600">{etiquetaFuerza}</span>
-							</div>
-						{:else if !errores.password}
-							<p class="mt-1 text-caption text-ink-600">Mínimo 8 caracteres.</p>
-						{/if}
-					</div>
-					<Input
-						label="Repetí la contraseña"
-						type="password"
-						bind:value={confirm}
-						required
-						autocomplete="new-password"
-						error={!coinciden || errores.confirm ? 'No coincide con la contraseña.' : ''}
-						onfocus={() => (foco = 'confirm')}
-						onblur={() => { validarCampo('confirm'); desenfocar(); }}
-					/>
-					<p class="type-kicker mt-6 mb-1">Persona</p>
-					<div>
+					<div class="min-w-0 space-y-4">
+						<p class="type-kicker">Persona</p>
 						<Input label="Nombre" bind:value={firstName} placeholder="Ej.: Juan" required autocomplete="given-name" error={errores.firstName} onfocus={() => (foco = 'firstName')} onblur={() => { validarCampo('firstName'); desenfocar(); }} />
-						{#if !errores.firstName}<p class="mt-1 text-caption text-ink-600">Tu nombre de pila.</p>{/if}
+						<Input label="Segundos nombres (opcional)" bind:value={middleNames} placeholder="Ej.: Carlos, Andrés" autocomplete="additional-name" />
+						<Input label="Apellidos" bind:value={lastNames} placeholder="Ej.: Pérez, Gómez" required autocomplete="family-name" error={errores.lastNames} onfocus={() => (foco = 'lastNames')} onblur={() => { validarCampo('lastNames'); desenfocar(); }} />
+						<p class="text-caption text-ink-600">Nombres y apellidos aceptan varios, coma-separados.</p>
 					</div>
-					<Input label="Segundos nombres (opcional, coma-separados)" bind:value={middleNames} placeholder="Ej.: Carlos, Andrés" autocomplete="additional-name" />
-					<div>
-						<Input label="Apellidos (coma-separados)" bind:value={lastNames} placeholder="Ej.: Pérez, Gómez" required autocomplete="family-name" error={errores.lastNames} onfocus={() => (foco = 'lastNames')} onblur={() => { validarCampo('lastNames'); desenfocar(); }} />
-						{#if !errores.lastNames}<p class="mt-1 text-caption text-ink-600">Al menos uno, coma-separados si son varios.</p>{/if}
-					</div>
+				</div>
 
 					{#if error}
 						<p role="alert" class="flex items-start gap-2 border border-danger px-3 py-2 text-caption text-danger">
