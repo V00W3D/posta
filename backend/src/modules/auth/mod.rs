@@ -1,10 +1,11 @@
 pub mod register;
 
-use crate::utils::routes::Entry;
+use crate::modules::auth::register::Register;
+use crate::utils::routes::{Entry, endpoint_of};
 
 pub fn routes() -> Vec<Entry> {
     vec![
-        register::route(),
+        endpoint_of::<Register>(),
         // login::route(), logout::route() cuando se migren
     ]
 }

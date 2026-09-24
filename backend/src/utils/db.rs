@@ -3,6 +3,7 @@
 // `From` único de `AppError`; 0 filas es `NotFound` vía `query_opt` + `req`.
 
 use tokio_postgres::types::ToSql;
+use uuid::Uuid;
 
 use crate::config::pgsql::pool;
 
@@ -57,8 +58,24 @@ pub async fn tx<T>(
     }
     out
 }
-/// Lee el id de una fila de catálogo semilla por nombre; la tabla se valida
-/// contra lista blanca porque se interpola (no puede ser parámetro).
+/// Lee el id (`Uuid`) de una fila de catálogo semilla por nombre; la tabla se
+/// valida contra lista blanca porque se interpola (no puede ser parámetro).
+pub async fn seed_id(
+    c: &deadpool_postgres::Client,
+    tabla: &str,
+    nombre: &str,
+) -> Result<Uuid, crate::utils::error::AppError> {
+    Ok(seed(c, tabla, nombre).await?.get(0))
+}
+/// Inserta una fila con `RETURNING id` sobre una conexión ya pedida y devuelve
+/// el id (`Uuid`) generado.
+pub async fn insert_id(
+    c: &deadpool_postgres::Client,
+    sql: &str,
+    params: &[&(dyn ToSql + Sync)],
+) -> Result<Uuid, crate::utils::error::AppError> {
+    Ok(one_en(c, sql, params).await?.get(0))
+}
 pub async fn seed(
     c: &deadpool_postgres::Client,
     tabla: &str,

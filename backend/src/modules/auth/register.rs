@@ -7,7 +7,6 @@ use utoipa::ToSchema;
 use crate::utils::normalize;
 use crate::utils::{crypto::{generate_token, hash_password, hash_token}, db, error::AppError};
 use crate::utils::routes::{Access, Endpoint, ErrorCase, Method};
-use crate::utils::routes::{Entry, endpoint_of};
 
 // La validación vive en los atributos de cada campo; el service no valida.
 /// Datos para crear una cuenta. Todo es obligatorio salvo `middle_names`.
@@ -72,6 +71,11 @@ fn split_names<'a>(first: &'a str, middle: &'a [String], last: &'a [String]) -> 
     Columnas { kinds, names, positions }
 }
 
+/// Huella del dispositivo inicial de registro para un usuario dado.
+fn device_fp(user_id: &Uuid) -> String {
+    hash_token(&format!("register-{user_id}"))
+}
+
 /// Declara `POST /register` en el registro único.
 pub struct Register;
 
@@ -84,13 +88,27 @@ impl Endpoint for Register {
     const ABOUT: &'static str = "Crea una cuenta y emite su sesión inicial";
     const TAG: &'static str = "Auth";
     const DOCS: Option<&'static str> = Some(
-        "Crea usuario, nombres, dispositivo y sesión (30 días) en una transacción: todo o nada.\n\n* `400`: el cuerpo no pasó validación o vino incompleto.\n* `409`: el username o el email ya pertenecen a otra cuenta.\n* El token es portador (`Authorization: Bearer`): se exhibe una sola vez.",
+        "Crea usuario, nombres, dispositivo y sesión en una transacción: todo o nada. El token se exhibe una sola vez.",
     );
     const REQUEST: Option<&'static str> = Some("RegisterInput");
-    const REQUEST_EXAMPLE: Option<&'static str> = Some(r#"{"username":"juan_perez","email":"juan@example.com","password":"clave1234","first_name":"Juan","middle_names":[],"last_names":["Perez"]}"#);
+    const REQUEST_EXAMPLE: Option<&'static str> = Some(
+        r#"{
+  "username": "juan_perez",
+  "email": "juan@example.com",
+  "password": "clave1234",
+  "first_name": "Juan",
+  "middle_names": [],
+  "last_names": ["Perez"]
+}"#,
+    );
     const SUCCESS_SCHEMA: &'static str = "RegisterOutput";
     const SUCCESS_ABOUT: &'static str = "Cuenta creada; el token abre la sesión inicial (30 días).";
-    const SUCCESS_EXAMPLE: Option<&'static str> = Some(r#"{"token":"ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12","user_id":"123e4567-e89b-12d3-a456-426614174000"}"#);
+    const SUCCESS_EXAMPLE: Option<&'static str> = Some(
+        r#"{
+  "token": "ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12",
+  "user_id": "123e4567-e89b-12d3-a456-426614174000"
+}"#,
+    );
     const ERRORS: &'static [ErrorCase] = &[ErrorCase {
         code: 409,
         about: "El username o el email ya pertenecen a otra cuenta.",
@@ -102,10 +120,10 @@ impl Endpoint for Register {
         let pass_hash = hash_password(&input.password).await?;
         let (token, token_hash) = generate_token();
         db::tx(async |c| {
-            let role_id: Uuid = db::seed(c, "roles", "user").await?.get(0);
-            let device_type_id: Uuid = db::seed(c, "device_types", "web").await?.get(0);
+            let role_id = db::seed_id(c, "roles", "user").await?;
+            let device_type_id = db::seed_id(c, "device_types", "web").await?;
 
-            let user_id: Uuid = db::one_en(
+            let user_id = db::insert_id(
                 c,
                 r#"
                 INSERT INTO users (username, pass_hash, email, role_id)
@@ -114,8 +132,7 @@ impl Endpoint for Register {
                 "#,
                 &[&input.username, &pass_hash, &input.email, &role_id],
             )
-            .await?
-            .get(0);
+            .await?;
 
             let cols = split_names(&input.first_name, &input.middle_names, &input.last_names);
             c.execute(
@@ -128,18 +145,16 @@ impl Endpoint for Register {
             )
             .await?;
 
-            let fp = hash_token(&format!("register-{user_id}"));
-            let device_id: Uuid = db::one_en(
+            let device_id = db::insert_id(
                 c,
                 r#"
                 INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent)
                 VALUES ($1, $2, 'posta-register')
                 RETURNING id
                 "#,
-                &[&device_type_id, &fp],
+                &[&device_type_id, &device_fp(&user_id)],
             )
-            .await?
-            .get(0);
+            .await?;
 
             c.execute(
                 r#"
@@ -157,7 +172,3 @@ impl Endpoint for Register {
     }
 }
 
-/// Registra `POST /register` en el registro único.
-pub fn route() -> Entry {
-    endpoint_of::<Register>()
-}
