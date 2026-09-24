@@ -128,7 +128,8 @@
 		</div>
 	{:else}
 		<form onsubmit={registrar} class="space-y-4" novalidate>
-			<fieldset class="space-y-4">
+			<div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+			<fieldset class="space-y-4 min-w-0">
 				<legend class="type-kicker mb-1">Cuenta</legend>
 				<div>
 					<Input label="Usuario" bind:value={username} placeholder="Ej.: juanvecino" required autocomplete="username" error={errores.username} onblur={() => validarCampo('username')} />
@@ -194,9 +195,9 @@
 				/>
 			</fieldset>
 
-			<hr />
+			<hr class="md:hidden" />
 
-			<fieldset class="space-y-4">
+			<fieldset class="space-y-4 min-w-0">
 				<legend class="type-kicker mb-1">Persona</legend>
 				<div>
 					<Input label="Nombre" bind:value={firstName} placeholder="Ej.: Juan" required autocomplete="given-name" error={errores.firstName} onblur={() => validarCampo('firstName')} />
@@ -208,6 +209,7 @@
 					{#if !errores.lastNames}<p class="mt-1 text-caption text-ink-600">Al menos uno, coma-separados si son varios.</p>{/if}
 				</div>
 			</fieldset>
+			</div>
 
 			{#if error}
 				<p role="alert" class="flex items-start gap-2 border border-danger px-3 py-2 text-caption text-danger">

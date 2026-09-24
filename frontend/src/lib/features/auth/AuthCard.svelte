@@ -27,7 +27,7 @@ interface Props {
 let { kicker = 'Posta — Tu cuenta', titulo, bajada, icono: Icono, children, footer }: Props = $props();
 </script>
 
-<main class="mx-auto w-full max-w-xs px-4 py-8">
+<main class="mx-auto w-full max-w-2xl px-4 py-8">
 	<section
 		class="border border-ink-300 bg-paper-raised px-5 py-6 text-center"
 		aria-label={titulo}
