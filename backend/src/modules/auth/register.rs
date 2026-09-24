@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
-use validator::Validate;
+use validator::{Validate, ValidationErrors};
 
 use utoipa::ToSchema;
 
@@ -10,37 +10,62 @@ use crate::utils::{
     crypto::{generate_token, hash_password},
     db::{self, DbConn, DeviceTypeId, RoleId},
     error::AppError,
-    normalize,
 };
+use crate::utils::values::{Email, LastNames, MiddleNames, Password, PersonName, Username};
 
-// La validación vive en los atributos de cada campo; el service no valida.
+// La normalización vive en cada value object (utils::values) y la validación
+// en sus `check`, llamados desde los atributos; el service no valida.
 /// Datos para crear una cuenta. Todo es obligatorio salvo `middle_names`.
-#[derive(Deserialize, Serialize, Validate, Debug, ToSchema)]
+#[derive(Deserialize, Serialize, Debug, ToSchema)]
 #[schema(as = RegisterInput)]
 pub struct Input {
     /// Nombre de usuario único, de 3 a 30 caracteres.
-    #[serde(deserialize_with = "normalize::trim")]
-    #[validate(length(min = 3, max = 30, message = "el usuario mide 3 a 30 caracteres"))]
-    pub username: String,
+    #[schema(value_type = String)]
+    pub username: Username,
     /// Correo único; se guarda en minúsculas.
-    #[serde(deserialize_with = "normalize::lower")]
-    #[validate(email(message = "dirección inválida"))]
-    pub email: String,
+    #[schema(value_type = String)]
+    pub email: Email,
     /// Clave de 8 caracteres como mínimo; se guarda con hash, nunca en claro.
-    #[validate(length(min = 8, message = "la clave mide 8 como mínimo"))]
-    pub password: String,
+    #[serde(skip_serializing)]
+    pub password: Password,
     /// Nombre de pila, de 1 a 100 caracteres.
-    #[serde(deserialize_with = "normalize::trim")]
-    #[validate(length(min = 1, max = 100, message = "el nombre mide 1 a 100 caracteres"))]
-    pub first_name: String,
+    #[schema(value_type = String)]
+    pub first_name: PersonName,
     /// Segundos nombres en orden. Puede venir vacío.
-    #[serde(default, deserialize_with = "normalize::clean_list")]
-    #[validate(length(max = 10, message = "como mucho 10 segundos nombres"))]
-    pub middle_names: Vec<String>,
+    #[serde(default)]
+    #[schema(value_type = Vec<String>)]
+    pub middle_names: MiddleNames,
     /// Apellidos en orden, al menos uno.
-    #[serde(deserialize_with = "normalize::clean_list")]
-    #[validate(length(min = 1, max = 10, message = "de 1 a 10 apellidos"))]
-    pub last_names: Vec<String>,
+    #[schema(value_type = Vec<String>)]
+    pub last_names: LastNames,
+}
+
+// La validación es a mano para que el 400 diga exactamente lo mismo que antes:
+// `nested` o `custom` del derive cambian el formato (`campo.subcampo: …`) o
+// exigen `Serialize` en `Password`, que no se serializa a propósito.
+impl Validate for Input {
+    fn validate(&self) -> Result<(), ValidationErrors> {
+        let mut errores = ValidationErrors::new();
+        if let Err(e) = Username::check(&self.username) {
+            errores.add("username", e);
+        }
+        if let Err(e) = Email::check(&self.email) {
+            errores.add("email", e);
+        }
+        if let Err(e) = Password::check(&self.password) {
+            errores.add("password", e);
+        }
+        if let Err(e) = PersonName::check(&self.first_name) {
+            errores.add("first_name", e);
+        }
+        if let Err(e) = MiddleNames::check(&self.middle_names) {
+            errores.add("middle_names", e);
+        }
+        if let Err(e) = LastNames::check(&self.last_names) {
+            errores.add("last_names", e);
+        }
+        if errores.is_empty() { Ok(()) } else { Err(errores) }
+    }
 }
 
 #[derive(Serialize, Debug, ToSchema)]
@@ -96,19 +121,25 @@ impl Endpoint for Register {
     async fn execute(input: Input) -> Result<Output, AppError> {
         // Crea usuario, nombres, dispositivo y sesión en una transacción (todo o nada).
         // Falla con Conflict si username/email están tomados, o Internal si falta el seed.
-        let pass_hash = hash_password(&input.password).await?;
+        let pass_hash = hash_password(&input.password.into_inner()).await?;
         let (token, token_hash) = generate_token();
         db::tx(async |c| {
             let role_id: RoleId = c.seed_id("roles", "user").await?;
             let device_type_id: DeviceTypeId = c.seed_id("device_types", "web").await?;
 
-            let user_id =
-                Users::create(c, &input.username, &pass_hash, &input.email, &role_id).await?;
+            let user_id = Users::create(
+                c,
+                &input.username.0,
+                &pass_hash,
+                &input.email.0,
+                &role_id,
+            )
+            .await?;
 
             Users::save_names(
                 c,
                 &user_id,
-                &NameColumns::new(&input.first_name, &input.middle_names, &input.last_names),
+                &NameColumns::new(&input.first_name.0, &input.middle_names.0, &input.last_names.0),
             )
             .await?;
 
