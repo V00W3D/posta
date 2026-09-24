@@ -16,7 +16,7 @@
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
 	import { activarAuthNav, swipeAuth } from '$lib/features/auth/auth-nav';
 	import { vigilarCaps } from '$lib/features/auth/auth-caps';
-	import { TriangleAlert, CircleCheck, Circle, UserPlus, ArrowBigUp } from '@lucide/svelte';
+	import { TriangleAlert, CircleCheck, Circle, UserPlus, ArrowBigUp, Mars, Venus, VenusAndMars } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 
 	let username = $state('');
@@ -285,6 +285,7 @@
 						<p class="type-kicker">Cuenta</p>
 						<Input label="Usuario" bind:value={username} placeholder="Ej.: juanvecino" required autocomplete="username" error={errores.username} onfocus={() => (foco = 'username')} onblur={() => { validarCampo('username'); desenfocar(); }} />
 						<Input label="Email" bind:value={email} type="email" placeholder="Ej.: juan@barrio.com" required autocomplete="email" error={errores.email} onfocus={() => (foco = 'email')} onblur={() => { validarCampo('email'); desenfocar(); }} />
+						<Input label="Teléfono (opcional)" bind:value={phone} type="tel" placeholder="Ej.: +54 381 1234567" autocomplete="tel" error={errores.phone} onfocus={() => (foco = 'phone')} onblur={() => { validarCampo('phone'); desenfocar(); }} />
 						<div>
 							<PasswordField label="Contraseña" bind:value={password} required autocomplete="new-password" error={errores.password} onfocus={() => (foco = 'password')} onblur={() => { validarCampo('password'); desenfocar(); }}>
 							{#snippet aviso()}
@@ -320,21 +321,28 @@
 						<Input label="Segundos nombres (opcional)" bind:value={middleNames} placeholder="Ej.: Carlos, Andrés" autocomplete="additional-name" />
 						<Input label="Apellidos" bind:value={lastNames} placeholder="Ej.: Pérez, Gómez" required autocomplete="family-name" error={errores.lastNames} onfocus={() => (foco = 'lastNames')} onblur={() => { validarCampo('lastNames'); desenfocar(); }} />
 						<p class="text-caption text-ink-600">Nombres y apellidos aceptan varios, coma-separados.</p>
-						<Input label="Teléfono (opcional)" bind:value={phone} type="tel" placeholder="Ej.: +54 381 1234567" autocomplete="tel" error={errores.phone} onfocus={() => (foco = 'phone')} onblur={() => { validarCampo('phone'); desenfocar(); }} />
-						<label class="block">
-							<span class="mb-1 block text-caption font-medium">Sexo</span>
-							<select
-								bind:value={sex}
-								aria-label="Sexo"
-								class="w-full border border-ink-300 bg-transparent px-3 py-2 text-body"
-								onfocus={() => (foco = 'sex')}
-								onblur={() => desenfocar()}
-							>
-								<option value="masculino">Masculino</option>
-								<option value="femenino">Femenino</option>
-								<option value="otro">Otro / prefiero no decirlo</option>
-							</select>
-						</label>
+						<div role="radiogroup" aria-label="Sexo">
+							<p class="mb-1.5 text-caption font-medium">Sexo</p>
+							<div class="grid grid-cols-3 border border-ink-300" role="presentation">
+								{#each [{ v: 'masculino', etiqueta: 'Masc.', Icono: Mars }, { v: 'femenino', etiqueta: 'Fem.', Icono: Venus }, { v: 'otro', etiqueta: 'Otro', Icono: VenusAndMars }] as { v, etiqueta, Icono }}
+									<button
+										type="button"
+										role="radio"
+										aria-checked={sex === v}
+										onclick={() => {
+											sex = v;
+											foco = 'sex';
+										}}
+										class="flex cursor-pointer flex-col items-center gap-1 px-1 py-2.5 text-caption transition-colors {sex === v
+											? 'bg-brand text-on-brand'
+											: 'text-ink-600 hover:bg-ink-200 hover:text-ink-900'}"
+									>
+										<Icono size={18} />
+										{etiqueta}
+									</button>
+								{/each}
+							</div>
+						</div>
 					</div>
 				</div>
 
