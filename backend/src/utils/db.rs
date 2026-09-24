@@ -89,6 +89,13 @@ impl<T: std::fmt::Debug> ToSql for Id<T> {
     }
 }
 
+impl<T> Id<T> {
+    /// Devuelve el `Uuid` interno; el contrato de salida lo pide en ese formato.
+    pub fn into_uuid(self) -> Uuid {
+        self.0
+    }
+}
+
 impl<T> From<Uuid> for Id<T> {
     fn from(id: Uuid) -> Self {
         Self(id, PhantomData)

@@ -4,12 +4,11 @@
 //! El service pasa valores de dominio y recibe ids tipados;
 //! ningún desempaquetado manual de filas sale de este módulo.
 
-use crate::utils::db::{Conn, DbConn, DeviceTypeId, RoleId, UserId};
+use crate::utils::db::{Conn, DbConn, DeviceId, DeviceTypeId, RoleId, UserId};
 use crate::utils::error::AppError;
 
 /// Columnas de nombres listas para el insert con `UNNEST` en `user_names`.
-/// Representa los tres vectores paralelos que pide el `UNNEST`; decide el orden
-/// de inserción; falla en el service si los largos no coinciden.
+/// Los tres vectores siempre miden lo mismo: solo el constructor los arma.
 pub struct NameColumns<'a> {
     kinds: Vec<&'a str>,
     names: Vec<&'a str>,
@@ -93,18 +92,16 @@ impl Devices {
         c: &Conn,
         device_type_id: &DeviceTypeId,
         fingerprint_hash: &str,
-    ) -> Result<crate::utils::db::DeviceId, AppError> {
-        // El agente es valor fijo de dominio (const, no input), por eso se
-        // interpola como literal en vez de parámetro.
-        let sql = format!(
+    ) -> Result<DeviceId, AppError> {
+        c.una_como(
             r#"
             INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent)
-            VALUES ($1, $2, '{}')
+            VALUES ($1, $2, $3)
             RETURNING id
             "#,
-            Self::AGENT
-        );
-        c.una_como(&sql, &[&device_type_id, &fingerprint_hash]).await
+            &[&device_type_id, &fingerprint_hash, &Self::AGENT],
+        )
+        .await
     }
 }
 
@@ -121,18 +118,16 @@ impl Sessions {
     pub async fn open(
         c: &Conn,
         user_id: &UserId,
-        device_id: &crate::utils::db::DeviceId,
+        device_id: &DeviceId,
         token_hash: &str,
     ) -> Result<(), AppError> {
-        // El intervalo se interpola con el entero tipado de `DAYS` (no es input
-        // del cliente), porque el driver no acepta parámetros en el `INTERVAL`.
-        let sql = format!(
+        c.exec(
             r#"
             INSERT INTO sessions (user_id, device_id, token_hash, expires_at)
-            VALUES ($1, $2, $3, NOW() + INTERVAL '{} days')
+            VALUES ($1, $2, $3, NOW() + ($4 * INTERVAL '1 day'))
             "#,
-            Self::DAYS
-        );
-        c.exec(&sql, &[&user_id, &device_id, &token_hash]).await
+            &[&user_id, &device_id, &token_hash, &Self::DAYS],
+        )
+        .await
     }
 }
