@@ -77,14 +77,26 @@
 </script>
 
 <article
-	class="group flex flex-col border border-ink-200 bg-paper-raised px-5 pt-5 pb-4 transition-[border-color] duration-(--duration-base) hover:border-ink-300 {posta.resolved
+	class="group relative flex cursor-pointer flex-col border border-ink-200 bg-paper-raised px-5 pt-5 pb-4 transition-[border-color,transform] duration-(--duration-base) hover:-translate-y-0.5 hover:border-ink-300 {posta.resolved
 		? 'opacity-60'
 		: ''}"
 	style="border-top: 2px solid {accent}; border-radius: var(--radius-xs);"
 >
-	<!-- Header: kicker + mapa -->
+	<!-- Autor: avatar + nombre + fecha arriba-izquierda, categoría arriba-derecha -->
 	<div class="mb-3 flex items-center justify-between gap-2">
-		<div class="flex items-center gap-2">
+		<p class="flex min-w-0 flex-1 items-center gap-2">
+			<span
+				class="flex h-7 w-7 shrink-0 items-center justify-center text-[13px] font-semibold text-on-brand"
+				style="background: {accent}"
+				aria-hidden="true"
+			>
+				{(posta.author_username || 'V')[0]?.toUpperCase()}
+			</span>
+			<span class="min-w-0 flex-1 truncate text-caption text-ink-600">
+				{posta.author_username || 'Vecino'}
+			</span>
+		</p>
+		<div class="flex shrink-0 items-center gap-2">
 			<Badge color={accent}>
 				{categorias.etiquetaDe(posta.categoria)}
 			</Badge>
@@ -92,22 +104,11 @@
 				<Badge color="var(--color-success)">Resuelta</Badge>
 			{/if}
 		</div>
-		{#if posta.lat !== null && posta.lng !== null}
-			<a
-				class="flex items-center gap-1 text-caption text-ink-600 transition-colors hover:text-ink-900"
-				href="https://www.google.com/maps/search/?api=1&query={posta.lat},{posta.lng}"
-				target="_blank"
-				rel="noopener noreferrer"
-			>
-				<MapPin size={13} />
-				<span>ver en mapa</span>
-			</a>
-		{/if}
 	</div>
 
-	<!-- Título + cuerpo -->
+	<!-- Título + cuerpo (el link se estira a toda la card por CSS) -->
 	<h3 class="font-display text-body-lg leading-snug font-semibold text-ink-900">
-		<a href="/postas/{posta.id}" class="hover:text-brand">{posta.titulo}</a>
+		<a href="/postas/{posta.id}" class="stretched-link hover:text-brand">{posta.titulo}</a>
 	</h3>
 	{#if posta.cuerpo}
 		<p class="mt-2 text-body leading-relaxed text-ink-700">{cuerpoVisible}</p>
@@ -122,17 +123,27 @@
 		{/if}
 	{/if}
 
-	<!-- Footer: autor + fecha -->
+	<!-- Footer: zona + fecha + mapa (el autor vive arriba con su avatar) -->
 	<footer
 		class="mt-4 flex items-center justify-between gap-2 border-t border-ink-200 pt-3 text-caption text-ink-600"
 	>
-		<span>{posta.author_username || 'Vecino'} · {posta.zone ?? 'Sin zona'}</span>
-		<time datetime={posta.created_at}>{formatoFechaSeguro(posta.created_at)}</time>
+		<span class="min-w-0 flex-1 truncate">{posta.zone ?? 'Sin zona'} · {formatoFechaSeguro(posta.created_at)}</span>
+		{#if posta.lat !== null && posta.lng !== null}
+			<a
+				class="relative z-10 flex items-center gap-1 transition-colors hover:text-ink-900"
+				href="https://www.google.com/maps/search/?api=1&query={posta.lat},{posta.lng}"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				<MapPin size={13} />
+				<span>ver en mapa</span>
+			</a>
+		{/if}
 	</footer>
 
-	<!-- Acciones del autor -->
+	<!-- Acciones del autor (por encima del link estirado) -->
 	{#if esAutor}
-		<div class="mt-3 flex justify-end gap-2">
+		<div class="relative z-10 mt-3 flex justify-end gap-2">
 			{#if !posta.resolved}
 				<Button variant="secondary" size="sm" loading={resolver.pending} onclick={() => resolver.run()}>
 					Resolver

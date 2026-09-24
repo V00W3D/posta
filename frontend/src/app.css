@@ -221,6 +221,17 @@ a {
 	border-bottom-color: var(--color-danger);
 }
 
+/* Link estirado: el título de la card es el único link, pero su área
+ * cubre toda la card (los botones flotan con z-10 por encima). Misma
+ * navegación con mouse o teclado, sin HTML inválido. */
+@utility stretched-link {
+	&::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+}
+
 /* ============================================================
  * MASTHEAD — regla doble bajo la cabecera (grosor + hairline),
  * como el nameplate de un diario / portada de dossier.

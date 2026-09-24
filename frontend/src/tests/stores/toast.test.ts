@@ -11,7 +11,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-	for (const t of [...toast.list]) toast.dismiss(t.id);
+	for (const t of toast.list) toast.dismiss(t.id);
 	vi.useRealTimers();
 	vi.unstubAllGlobals();
 });
