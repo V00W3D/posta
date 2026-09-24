@@ -98,7 +98,7 @@
 			<p class="mt-2 max-w-sm text-body text-ink-600">
 				Vendé, buscá, avisá: tu cuenta guarda tus postas en un solo lugar.
 			</p>
-			<ul class="mt-6 space-y-2 text-body" aria-live="polite">
+			<ul class="mt-6 min-h-14 space-y-2 text-body" aria-live="polite">
 				{#if foco === 'password'}
 					<li class="flex items-center gap-2 {reqPassword ? 'text-success' : 'text-ink-600'}">
 						{#if reqPassword}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
@@ -108,7 +108,7 @@
 						{#if capsLock}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
 						Bloq Mayús desactivado
 					</li>
-				{:else}
+				{:else if foco === 'identidad'}
 					<li class="flex items-center gap-2 {reqIdentidad ? 'text-success' : 'text-ink-600'}">
 						{#if reqIdentidad}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
 						3 letras como mínimo
