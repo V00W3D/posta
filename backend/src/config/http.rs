@@ -5,7 +5,7 @@ use actix_web::web;
 use super::pgsql::DbInitError;
 use crate::modules::health::mark_start;
 use crate::utils::error::AppError;
-use crate::utils::{config, logfmt, routes, server};
+use crate::utils::{config, diag, logfmt, openapi, routes, server};
 
 /// Arranca el backend en orden: base primero, tabla de rutas, y la URL solo
 /// cuando el socket ya escucha. Si la base o el puerto fallan, imprime el
@@ -42,7 +42,7 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     println!("\n{}", logfmt::table(&specs));
 
     // 3. Spec OpenAPI desde el mismo registro (pura, sin base ni red)
-    let spec = routes::openapi_desde(&specs);
+    let spec = openapi::openapi_desde(&specs);
     let spec_json = serde_json::to_string(&spec)?;
     let docs_html = utoipa_scalar::Scalar::new(spec).title("Posta — API").to_html();
 
@@ -60,7 +60,7 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
         // `Entry` (actix `Route`) no es `Clone`: el mount necesita su propio
         // registro fresco por worker; el Vec de arriba alimenta banner/openapi.
         routes::mount(cfg, routes::all_routes());
-        routes::mount_docs(cfg, spec_json.clone(), docs_html.clone());
+        openapi::mount_docs(cfg, spec_json.clone(), docs_html.clone());
     })
     .await;
 
@@ -75,7 +75,7 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
 
 /// Imprime un `ErrorReport` con redactado de secretos: tag, campos, causas y pista.
 fn report<E: StdError + 'static>(tag: &str, e: &E, secrets: &[String]) {
-    let r = logfmt::ErrorReport::from_err(e);
+    let r = diag::ErrorReport::from_err(e);
     let first = if r.causas.is_empty() { r.resumen.clone() } else { r.causas[0].clone() };
     let pad = format!("[{tag}] ").len() + 2;
     println!("{}", logfmt::tag_err(tag, &logfmt::redact(&first, secrets)));
