@@ -152,39 +152,7 @@
 		<p class="mt-1 text-caption text-ink-600">Publicá como vecino, con tu nombre.</p>
 	</header>
 
-	<div class="mb-6 min-h-12 text-body" aria-live="polite">
-		{#if foco === 'username'}
-			<p class="flex items-center gap-2 {okUsername ? 'text-success' : 'text-ink-600'}">
-				{#if okUsername}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
-				De 3 a 30 caracteres, sin espacios.
-			</p>
-		{:else if foco === 'email'}
-			<p class="flex items-center gap-2 {okEmail ? 'text-success' : 'text-ink-600'}">
-				{#if okEmail}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
-				Un email válido: te escribimos acá si hace falta verificar tu cuenta.
-			</p>
-		{:else if foco === 'password'}
-			<p class="flex items-center gap-2 {okPassword ? 'text-success' : 'text-ink-600'}">
-				{#if okPassword}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
-				Mínimo 8 caracteres; sumá mayúsculas, dígitos y símbolos.
-			</p>
-		{:else if foco === 'confirm'}
-			<p class="flex items-center gap-2 {okConfirm ? 'text-success' : 'text-ink-600'}">
-				{#if okConfirm}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
-				Igualita a la contraseña de arriba.
-			</p>
-		{:else if foco === 'firstName'}
-			<p class="flex items-center gap-2 {okFirst ? 'text-success' : 'text-ink-600'}">
-				{#if okFirst}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
-				Tu nombre de pila, como querés que se vea.
-			</p>
-		{:else if foco === 'lastNames'}
-			<p class="flex items-center gap-2 {okLast ? 'text-success' : 'text-ink-600'}">
-				{#if okLast}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
-				Al menos un apellido; coma-separados si son varios.
-			</p>
-		{/if}
-	</div>
+	<p class="mb-4"><a href="/" class="text-caption underline hover:text-brand">← Volver a la cartelera</a></p>
 
 	{#if exito}
 		<div role="status" class="flex flex-col items-center gap-2 py-8 text-center">
@@ -193,10 +161,48 @@
 			<p class="text-body text-ink-600">Ahora entrá con tu usuario y contraseña…</p>
 		</div>
 	{:else}
-		<form onsubmit={registrar} class="space-y-6" novalidate>
-			<div class="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-0 md:divide-x md:divide-ink-300">
-				<fieldset class="min-w-0 space-y-4 md:pr-8">
-					<legend class="type-kicker mb-1">Cuenta</legend>
+		<div class="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-0">
+			<div class="md:pr-8">
+				<p class="font-display text-display">El barrio te espera.</p>
+				<p class="mt-2 max-w-sm text-body text-ink-600">
+					Una cuenta para publicar, resolver y seguir tus postas.
+				</p>
+				<div class="mt-6 min-h-12 text-body" aria-live="polite">
+					{#if foco === 'username'}
+						<p class="flex items-center gap-2 {okUsername ? 'text-success' : 'text-ink-600'}">
+							{#if okUsername}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+							De 3 a 30 caracteres, sin espacios.
+						</p>
+					{:else if foco === 'email'}
+						<p class="flex items-center gap-2 {okEmail ? 'text-success' : 'text-ink-600'}">
+							{#if okEmail}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+							Un email válido: te escribimos acá si hace falta verificar tu cuenta.
+						</p>
+					{:else if foco === 'password'}
+						<p class="flex items-center gap-2 {okPassword ? 'text-success' : 'text-ink-600'}">
+							{#if okPassword}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+							Mínimo 8 caracteres; sumá mayúsculas, dígitos y símbolos.
+						</p>
+					{:else if foco === 'confirm'}
+						<p class="flex items-center gap-2 {okConfirm ? 'text-success' : 'text-ink-600'}">
+							{#if okConfirm}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+							Igualita a la contraseña de arriba.
+						</p>
+					{:else if foco === 'firstName'}
+						<p class="flex items-center gap-2 {okFirst ? 'text-success' : 'text-ink-600'}">
+							{#if okFirst}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+							Tu nombre de pila, como querés que se vea.
+						</p>
+					{:else if foco === 'lastNames'}
+						<p class="flex items-center gap-2 {okLast ? 'text-success' : 'text-ink-600'}">
+							{#if okLast}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+							Al menos un apellido; coma-separados si son varios.
+						</p>
+					{/if}
+				</div>
+			</div>
+
+			<form onsubmit={registrar} class="w-full max-w-xs space-y-4 md:border-l md:border-ink-300 md:pl-8" novalidate>
 					<div>
 						<Input label="Usuario" bind:value={username} placeholder="Ej.: juanvecino" required autocomplete="username" error={errores.username} onfocus={() => (foco = 'username')} onblur={() => { validarCampo('username'); desenfocar(); }} />
 						{#if !errores.username}<p class="mt-1 text-caption text-ink-600">De 3 a 30 caracteres.</p>{/if}
@@ -236,10 +242,7 @@
 						onfocus={() => (foco = 'confirm')}
 						onblur={() => { validarCampo('confirm'); desenfocar(); }}
 					/>
-				</fieldset>
-
-				<fieldset class="min-w-0 space-y-4 border-t border-ink-300 pt-6 md:border-t-0 md:pt-0 md:pl-8">
-					<legend class="type-kicker mb-1">Persona</legend>
+					<p class="type-kicker mt-6 mb-1">Persona</p>
 					<div>
 						<Input label="Nombre" bind:value={firstName} placeholder="Ej.: Juan" required autocomplete="given-name" error={errores.firstName} onfocus={() => (foco = 'firstName')} onblur={() => { validarCampo('firstName'); desenfocar(); }} />
 						{#if !errores.firstName}<p class="mt-1 text-caption text-ink-600">Tu nombre de pila.</p>{/if}
@@ -249,29 +252,28 @@
 						<Input label="Apellidos (coma-separados)" bind:value={lastNames} placeholder="Ej.: Pérez, Gómez" required autocomplete="family-name" error={errores.lastNames} onfocus={() => (foco = 'lastNames')} onblur={() => { validarCampo('lastNames'); desenfocar(); }} />
 						{#if !errores.lastNames}<p class="mt-1 text-caption text-ink-600">Al menos uno, coma-separados si son varios.</p>{/if}
 					</div>
-				</fieldset>
-			</div>
 
-			{#if error}
-				<p role="alert" class="flex items-start gap-2 border border-danger px-3 py-2 text-caption text-danger">
-					<TriangleAlert size={15} class="mt-0.5 shrink-0" /> {error}
-				</p>
-			{/if}
+					{#if error}
+						<p role="alert" class="flex items-start gap-2 border border-danger px-3 py-2 text-caption text-danger">
+							<TriangleAlert size={15} class="mt-0.5 shrink-0" /> {error}
+						</p>
+					{/if}
 
-			<Button
-				variant="brand"
-				size="md"
-				type="submit"
-				loading={cargando}
-				disabled={cargando}
-				class="min-h-[44px] w-full md:mx-auto md:max-w-xs"
-			>
-				{cargando ? 'Creando…' : 'Crear cuenta'}
-			</Button>
-		</form>
-		<p class="mt-6 text-center text-body">
-			¿Ya tenés cuenta? <a href="/login" class="underline hover:text-brand">Iniciá sesión</a>
-		</p>
-		<p class="mt-2 text-center text-body"><a href="/" class="underline hover:text-brand">← Volver a la cartelera</a></p>
+					<Button
+						variant="brand"
+						size="md"
+						type="submit"
+						loading={cargando}
+						disabled={cargando}
+						class="min-h-[44px] w-full"
+					>
+						{cargando ? 'Creando…' : 'Crear cuenta'}
+					</Button>
+
+					<p class="text-center text-body">
+						¿Ya tenés cuenta? <a href="/login" class="underline hover:text-brand">Iniciá sesión</a>
+					</p>
+			</form>
+		</div>
 	{/if}
 </main>
