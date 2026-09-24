@@ -57,7 +57,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 			bloques: [
 				{
 					tipo: 'parrafo',
-					texto: 'Actores: visitante (solo lectura pública), vecino registrado (publica, resuelve y da de baja lo propio; resuelve por reclamo lo ajeno) y administrador (modelado en base y extractor, sin endpoints todavía: ver matriz de cumplimiento).'
+					texto: 'Actores: visitante (solo lectura pública), vecino registrado (publica, edita, resuelve y da de baja lo propio; resuelve por reclamo lo ajeno) y administrador (lista usuarios, cambia roles y da bajas lógicas vía /admin/users).'
 				},
 				{
 					tipo: 'lista',
@@ -86,7 +86,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 			bloques: [
 				{
 					tipo: 'parrafo',
-					texto: 'Alcance: API REST completa para el ciclo de vida de la posta, cliente web como SPA estática preparada para empaquetado (Tauri previsto, sin src-tauri/ en el repo) y verificación geográfica sobre el departamento Capital. Limitaciones explícitas: sin agente de IA, sin mensajería entre usuarios, sin edición de contenido publicado, sin ABM administrativo, sin verificación de email, listado limitado a 50 resultados sin paginación y piloto en una sola ciudad.'
+					texto: 'Alcance: API REST completa para el ciclo de vida de la posta (detalle, edición, resolución y baja), cliente web como SPA estática preparada para empaquetado (Tauri previsto, sin src-tauri/ en el repo), verificación geográfica sobre el departamento Capital, verificación de email/teléfono con código y recupero de clave con token. Limitaciones explícitas: sin agente de IA, sin mensajería entre usuarios, listado limitado a 50 resultados sin paginación y piloto en una sola ciudad.'
 				}
 			]
 		},
@@ -106,9 +106,9 @@ export const SECCION_DESCRIPCION: Seccion = {
 					leyenda: 'Matriz de cumplimiento.',
 					filas: [
 						['Sistema real y ejecutable', 'API + cliente + base en este repo', 'Cumple'],
-						['ABM de usuarios', 'Alta (register), sin edición ni baja; sin panel', 'Parcial'],
-						['Roles Admin/Usuario', 'Rol modelado + extractor AdminUser; ningún endpoint lo exige', 'Parcial'],
-						['CRUD de postas', 'Alta, lectura, resolución, baja; sin edición', 'Parcial'],
+						['ABM de usuarios', 'Alta (register), baja lógica y cambio de rol vía /admin/users', 'Cumple'],
+						['Roles Admin/Usuario', 'Rol modelado + extractor AdminUser exigido en /admin/*', 'Cumple'],
+						['CRUD de postas', 'Alta, lectura (lista + detalle), edición, resolución, baja', 'Cumple'],
 						['Persistencia real', 'PostgreSQL con 14 tablas', 'Cumple'],
 						['95 hs reloj', 'Estimación declarada en sección 7', 'En curso'],
 						['3 seguimientos', 'Turnos por pps.tfi.tup@frt.utn.edu.ar', 'Pendiente']

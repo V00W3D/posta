@@ -4,16 +4,18 @@
 
 Estado real, para no asumir de más:
 
-- Implementado: API REST (Rust, actix-web, PostgreSQL) con registro, login y logout por sesiones opacas (token Bearer, no JWT) más verificación de email/teléfono con código de 6 dígitos (canales de mentira al log, sin SMTP/SMS real); publicación, lectura, resolución y baja de postas; catálogo de categorías; verificación de zona; salud en objeto plano. Cliente web como SPA estática (SvelteKit) con cartelera filtrable, formulario de publicación con mapa, login, registro y carpeta TFI en `/carpeta`.
-- Previsto, sin implementar: ABM y panel de administración (el rol `admin` existe pero ningún endpoint lo exige), edición del contenido de una posta, agente por voz e imagen (Candle, solo tablas `posta_borradores*` reservadas), empaquetado con Tauri, privacidad por grupos. La pantalla de recupero (`/account-recovery`) es un placeholder honesto sin endpoint.
+- Implementado: API REST (Rust, actix-web, PostgreSQL) con registro, login (devuelve `username`) y logout por sesiones opacas (token Bearer, no JWT) más verificación de email/teléfono con código de 6 dígitos (canales de mentira al log, sin SMTP/SMS real) y recupero de clave (`POST /recovery/request`, `POST /recovery/reset`); publicación, lectura (lista + detalle `GET /postas/{id}`), edición (`PATCH /postas/{id}`), resolución y baja de postas; catálogo de categorías; verificación de zona; administración (`GET /admin/users`, `PATCH /admin/users/{id}/rol`, `DELETE /admin/users/{id}`); salud en objeto plano. Cliente web como SPA estática (SvelteKit) con cartelera filtrable, formulario de publicación con mapa, login, registro y carpeta TFI en `/carpeta`.
+- Previsto, sin implementar: agente por voz e imagen (Candle, solo tablas `posta_borradores*` reservadas), empaquetado con Tauri, privacidad por grupos. La pantalla de recupero (`/account-recovery`) es un placeholder honesto sin conexión al endpoint.
 - Zona piloto: departamento Capital, San Miguel de Tucumán (límite de OpenStreetMap, licencia ODbL).
 - Los datos de las postas se cargan por JavaScript desde la API: no están en el HTML de la SPA.
 
 API (origen distinto del cliente; respuestas `{ "data": ... }` o `{ "error": { "code", "message" } }`):
 
 - Públicos: `POST /register`, `POST /login`, `GET /postas`, `GET /categorias`, `GET /zona/verificar`, `GET /` y `HEAD /` (salud, objeto plano).
-- Con sesión (`Authorization: Bearer <token>`): `POST /logout`, `POST /postas`, `PATCH /postas/{id}/resolver`, `DELETE /postas/{id}`, `POST /verify/email/request`, `POST /verify/email/confirm`, `POST /verify/phone/request`, `POST /verify/phone/confirm`.
-- No existen: `GET /postas/{id}` ni `GET /health` (la salud es `GET /`). `/postas/[id]` es solo una ruta del cliente que filtra la lista ya cargada.
+- Con sesión (`Authorization: Bearer <token>`): `POST /logout`, `POST /postas`, `GET /postas/{id}`, `PATCH /postas/{id}`, `PATCH /postas/{id}/resolver`, `DELETE /postas/{id}`, `POST /verify/email/request`, `POST /verify/email/confirm`, `POST /verify/phone/request`, `POST /verify/phone/confirm`.
+- Públicos extra: `POST /recovery/request`, `POST /recovery/reset`.
+- Admin (`AdminUser`): `GET /admin/users`, `PATCH /admin/users/{id}/rol`, `DELETE /admin/users/{id}`.
+- No existe: `GET /health` (la salud es `GET /`).
 
 ## Documentación
 

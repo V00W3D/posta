@@ -31,12 +31,9 @@ async function salir() {
 	await goto('/');
 }
 
-// El avatar no deriva inicial de un UUID (ilegible): muestra 'V' genérica.
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// El avatar usa el username real (LoginOutput); sin login muestra 'V' genérica.
 let inicial = $derived(
-	session.userId && !UUID_RE.test(session.userId)
-		? (session.userId[0]?.toUpperCase() ?? 'V')
-		: 'V'
+	session.username ? (session.username[0]?.toUpperCase() ?? 'V') : 'V'
 );
 </script>
 
@@ -53,11 +50,17 @@ let inicial = $derived(
 			{#if session.autenticado}
 				<span
 					class="flex h-7 w-7 items-center justify-center bg-brand text-[13px] font-semibold text-on-brand"
-					title={session.userId}
-					aria-label="Sesión iniciada"
+					title={session.username || session.userId}
+					aria-label={session.username
+						? `Sesión de ${session.username}`
+						: 'Sesión iniciada'}
 				>
 					{inicial}
 				</span>
+				{#if session.username}
+					<span class="hidden text-caption text-ink-600 sm:inline">Hola, {session.username}</span>
+				{/if}
+				<a href="/verify" class="text-caption underline hover:text-brand">Verificar</a>
 				<Button variant="ghost" size="sm" onclick={salir} aria-label="Cerrar sesión">
 					<LogOut size={15} />
 					<span>Salir</span>

@@ -33,7 +33,8 @@ where
 }
 
 /// Clave fuerte: 8+ caracteres con mayúscula, minúscula, dígito y especial.
-fn clave_fuerte(clave: &str) -> Result<(), validator::ValidationError> {
+/// Compartida con recovery (misma política, una sola definición).
+pub(crate) fn clave_fuerte(clave: &str) -> Result<(), validator::ValidationError> {
     let bien = clave.len() >= 8
         && clave.chars().any(|c| c.is_uppercase())
         && clave.chars().any(|c| c.is_lowercase())

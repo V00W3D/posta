@@ -18,6 +18,7 @@ import { browser } from '$app/environment';
 
 const TOKEN_KEY = 'posta.token';
 const USER_KEY = 'posta.user_id';
+const NAME_KEY = 'posta.username';
 
 /**
  * Id de desarrollo: solo existe en `vite dev` (`import.meta.env.DEV`) y
@@ -49,12 +50,17 @@ let token = $state<string | null>(null);
 /** Id del usuario logueado (se setea en el login, se restaura con `init`). */
 let loggedUserId = $state<string | null>(null);
 
+/** Nombre del usuario logueado (viene en LoginOutput, para avatar y saludo). */
+let loggedUsername = $state<string | null>(null);
+
 /** Lee los storages una vez al arrancar el cliente. */
 function init(): void {
 	const t = readStorage(TOKEN_KEY);
 	const u = readStorage(USER_KEY);
+	const n = readStorage(NAME_KEY);
 	if (t) token = t;
 	if (u) loggedUserId = u;
+	if (n) loggedUsername = n;
 }
 
 /**
@@ -62,17 +68,20 @@ function init(): void {
  * Limpia el otro storage para no dejar tokens duplicados.
  * Invalida el catálogo de categorías (puede variar por usuario).
  */
-function login(nextToken: string, userId: string, remember: boolean): void {
+function login(nextToken: string, userId: string, username: string, remember: boolean): void {
 	token = nextToken;
 	loggedUserId = userId;
+	loggedUsername = username;
 	if (!browser) return;
 	const keep = remember ? localStorage : sessionStorage;
 	const drop = remember ? sessionStorage : localStorage;
 	try {
 		drop.removeItem(TOKEN_KEY);
 		drop.removeItem(USER_KEY);
+		drop.removeItem(NAME_KEY);
 		keep.setItem(TOKEN_KEY, nextToken);
 		keep.setItem(USER_KEY, userId);
+		keep.setItem(NAME_KEY, username);
 	} catch {
 		// Storage lleno o bloqueado: la sesión queda solo en memoria.
 	}
@@ -83,12 +92,15 @@ function login(nextToken: string, userId: string, remember: boolean): void {
 function logout(): void {
 	token = null;
 	loggedUserId = null;
+	loggedUsername = null;
 	if (!browser) return;
 	try {
 		localStorage.removeItem(TOKEN_KEY);
 		localStorage.removeItem(USER_KEY);
+		localStorage.removeItem(NAME_KEY);
 		sessionStorage.removeItem(TOKEN_KEY);
 		sessionStorage.removeItem(USER_KEY);
+		sessionStorage.removeItem(NAME_KEY);
 	} catch {
 		// Sin storage no hay nada que limpiar.
 	}
@@ -123,6 +135,11 @@ export const session = {
 	/** true si hay sesión real con token. */
 	get autenticado(): boolean {
 		return token !== null;
+	},
+
+	/** Nombre del usuario logueado (vacío sin login). */
+	get username(): string {
+		return loggedUsername ?? '';
 	},
 
 	init,

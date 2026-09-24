@@ -175,12 +175,13 @@ cd backend && cargo run
 | Módulo | Estado |
 |--------|--------|
 | Auth (register `POST /register`, sin token: solo `{user_id}`) | ✅ Funcional |
-| Auth (login `POST /login`, logout `POST /logout`) | ✅ Funcional (sesión de 30 días, Bearer + `AuthUser`) |
+| Auth (login `POST /login` devuelve `{token, user_id, username}`, logout `POST /logout`) | ✅ Funcional (sesión de 30 días, Bearer + `AuthUser`) |
 | Auth (verify email/teléfono: 4× `POST /verify/...`) | ✅ Funcional (código de 6 dígitos, 15 min, canales de mentira al log: sin SMTP/SMS real) |
-| ABM de usuarios / panel admin | 🔲 Pendiente (rol modelado, sin endpoints) |
-| Categorías | 🔲 Pendiente (sin ruta en `all_routes()`) |
-| Postas / Cartelera | 🔲 Pendiente (sin ruta en `all_routes()`) |
-| Zonas geográficas | 🔲 Pendiente (sin ruta en `all_routes()`) |
+| Auth (recovery `POST /recovery/request`, `POST /recovery/reset`) | ✅ Funcional (token hasheado 60 min, sin oráculo, Argon2) |
+| ABM de usuarios / admin (`GET /admin/users`, `PATCH /admin/users/{id}/rol`, `DELETE /admin/users/{id}`) | ✅ Funcional (exige `AdminUser`; baja lógica) |
+| Categorías (`GET /categorias`) | ✅ Funcional |
+| Postas / Cartelera (`GET /postas`, `GET /postas/{id}`, `POST /postas`, `PATCH /postas/{id}`, resolver, borrar) | ✅ Funcional (detalle + edición incluidos) |
+| Zonas geográficas (`GET /zona/verificar`) | ✅ Funcional |
 | IA — voz a texto (Candle) | 🔲 Pendiente |
 | IA — visión (Candle) | 🔲 Pendiente |
 | Frontend (SvelteKit web) | ✅ Funcional |

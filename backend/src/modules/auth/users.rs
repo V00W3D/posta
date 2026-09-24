@@ -68,14 +68,14 @@ impl Users {
     }
 
     /// Busca un usuario no borrado por username o email (el login acepta ambos).
-    /// Devuelve su id y su hash; `None` si no existe (el service iguala tiempos
+    /// Devuelve su id, su hash y su nombre; `None` si no existe (el service iguala tiempos
     /// con el hash dummy antes de responder `Unauthorized`).
     pub async fn find_by_identity(
         identity: &str,
-    ) -> Result<Option<(UserId, String)>, AppError> {
+    ) -> Result<Option<(UserId, String, String)>, AppError> {
         let row = crate::utils::db::query_opt(
             r#"
-            SELECT id, pass_hash FROM users
+            SELECT id, pass_hash, username FROM users
             WHERE (username = $1 OR email = $1) AND deleted = FALSE
             "#,
             &[&identity],
@@ -88,7 +88,10 @@ impl Users {
             let pass_hash: String = r
                 .try_get("pass_hash")
                 .map_err(|e| AppError::internal(e.to_string()))?;
-            Ok((Id::new(id), pass_hash))
+            let username: String = r
+                .try_get("username")
+                .map_err(|e| AppError::internal(e.to_string()))?;
+            Ok((Id::new(id), pass_hash, username))
         })
         .transpose()
     }

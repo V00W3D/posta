@@ -49,6 +49,17 @@ impl Postas {
         let fila = crate::utils::db::query_opt(&sql, &[&id]).await?;
         fila.map(|r| Posta::from_row(&r)).transpose()
     }
+    /// Lee el detalle público por id: no borrada y vigente (devuelve la
+    /// fila aunque esté resuelta, el frontend las muestra atenuadas).
+    /// `None` si no existe, está borrada o expiró (sin oráculo).
+    pub async fn detalle_por_id(id: &Uuid) -> Result<Option<Posta>, AppError> {
+        let sql = "SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.lat, p.lng, p.zone, p.regla_resolucion, p.resolved, p.created_at, p.expires_at
+            FROM postas p JOIN users u ON u.id = p.author_id JOIN categorias c ON c.id = p.categoria_id
+            WHERE p.id = $1 AND p.deleted = FALSE AND p.expires_at > now()"
+            .to_string();
+        let fila = crate::utils::db::query_opt(&sql, &[&id]).await?;
+        fila.map(|r| Posta::from_row(&r)).transpose()
+    }
     pub async fn categoria_id_por_slug(slug: &str) -> Result<Option<Uuid>, AppError> {
         let fila = crate::utils::db::query_opt(
             "SELECT id FROM categorias WHERE slug = $1 AND active = TRUE",
@@ -129,6 +140,27 @@ impl Postas {
         crate::utils::db::execute(
             "UPDATE postas SET deleted = TRUE, deleted_at = now() WHERE id = $1 AND author_id = $2 AND deleted = FALSE",
             &[&id, &author],
+        )
+        .await
+    }
+
+    /// Edita la posta propia con los campos presentes (autoría y `deleted`
+    /// en el mismo `UPDATE`: ajena o borrada no toca nada y el service da 404).
+    #[allow(clippy::too_many_arguments)]
+    pub async fn editar(
+        id: &Uuid,
+        author: &UserId,
+        categoria_id: &Option<Uuid>,
+        titulo: &Option<String>,
+        cuerpo: &Option<String>,
+        tag: &Option<String>,
+        zone: &Option<String>,
+        lat: &Option<f64>,
+        lng: &Option<f64>,
+    ) -> Result<u64, AppError> {
+        crate::utils::db::execute(
+            "UPDATE postas SET categoria_id = COALESCE($3, categoria_id), titulo = COALESCE($4, titulo), cuerpo = COALESCE($5, cuerpo), tag = COALESCE($6, tag), zone = COALESCE($7, zone), lat = COALESCE($8, lat), lng = COALESCE($9, lng) WHERE id = $1 AND author_id = $2 AND deleted = FALSE",
+            &[&id, &author, &categoria_id, &titulo, &cuerpo, &tag, &zone, &lat, &lng],
         )
         .await
     }

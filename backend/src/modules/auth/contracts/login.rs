@@ -34,6 +34,8 @@ pub struct Output {
     /// Id del usuario dueño de la sesión, en formato uuid.
     #[schema(value_type = String)]
     pub user_id: uuid::Uuid,
+    /// Nombre del usuario (para avatar y saludo en el frontend).
+    pub username: String,
 }
 
 #[cfg(test)]

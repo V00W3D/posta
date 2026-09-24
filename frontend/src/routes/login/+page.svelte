@@ -46,8 +46,8 @@
 		error = '';
 		try {
 			const r = await authApi.login(identidad.trim(), password);
-			session.login(r.token, r.user_id, recordar);
-			toast.show('success', `Hola, ${identidad.trim()}`);
+			session.login(r.token, r.user_id, r.username, recordar);
+			toast.show('success', `Hola, ${r.username}`);
 			await goto('/');
 		} catch (e) {
 			error = e instanceof Error ? e.message : 'No pudiste entrar, probá de nuevo.';

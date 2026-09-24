@@ -8,10 +8,12 @@ use utoipa::openapi::{Content, Info, OpenApi, Paths, Ref, Responses, Tag};
 use crate::modules::auth::contracts::{
     ConfirmInput as VerifyConfirmInput, ConfirmOutput as VerifyConfirmOutput,
     Input as RegisterInput, LoginInput, LoginOutput, LogoutOutput, Output as RegisterOutput,
+    RecoveryRequestInput, RecoveryRequestOutput, RecoveryResetInput, RecoveryResetOutput,
     RequestInput as VerifyRequestInput, RequestOutput as VerifyRequestOutput,
 };
 use crate::modules::health::{DbHealth, Health};
-use crate::modules::postas::contracts::{Categoria, CrearInput as PostaInput, Posta, VerificarZona};
+use crate::modules::admin::contracts::{CambiarRolInput, UserRow as AdminUserRow};
+use crate::modules::postas::contracts::{Categoria, CrearInput as PostaInput, EditarInput as EditarPostaInput, Posta, VerificarZona};
 use crate::utils::error::{ErrorDetail, ErrorEnvelope};
 use crate::utils::routes::{RouteSpec, all_routes};
 
@@ -72,8 +74,11 @@ pub fn openapi_desde(specs: &[RouteSpec]) -> OpenApi {
     salud.description = Some("Estado del servicio y la base, para monitores.".to_string());
     let mut postas = Tag::new("Postas");
     postas.description =
-        Some("Cartelera: publicación, listado, resolución, baja, catálogo y zonas.".to_string());
-    api.tags = Some(vec![auth, salud, postas]);
+        Some("Cartelera: publicación, edición, listado, resolución, baja, catálogo y zonas.".to_string());
+    let mut admin = Tag::new("Admin");
+    admin.description =
+        Some("Administración de usuarios: lista, cambio de rol y baja.".to_string());
+    api.tags = Some(vec![auth, salud, postas, admin]);
     api.components = Some(
         ComponentsBuilder::new()
             .schema_from::<RegisterInput>()
@@ -85,12 +90,19 @@ pub fn openapi_desde(specs: &[RouteSpec]) -> OpenApi {
             .schema_from::<VerifyRequestOutput>()
             .schema_from::<VerifyConfirmInput>()
             .schema_from::<VerifyConfirmOutput>()
+            .schema_from::<RecoveryRequestInput>()
+            .schema_from::<RecoveryRequestOutput>()
+            .schema_from::<RecoveryResetInput>()
+            .schema_from::<RecoveryResetOutput>()
             .schema_from::<Health>()
             .schema_from::<DbHealth>()
             .schema_from::<PostaInput>()
+            .schema_from::<EditarPostaInput>()
             .schema_from::<Posta>()
             .schema_from::<Categoria>()
             .schema_from::<VerificarZona>()
+            .schema_from::<AdminUserRow>()
+            .schema_from::<CambiarRolInput>()
             .schema_from::<ErrorDetail>()
             .schema_from::<ErrorEnvelope>()
             .build(),

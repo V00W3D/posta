@@ -34,7 +34,8 @@ const RESPONSES: &[DocResponse] = &[
         example: Some(
             r#"{
   "token": "ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12",
-  "user_id": "123e4567-e89b-12d3-a456-426614174000"
+  "user_id": "123e4567-e89b-12d3-a456-426614174000",
+  "username": "juan_perez"
 }"#,
         ),
     },

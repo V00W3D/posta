@@ -3,10 +3,9 @@
 	 * @component PostaDetailPage
 	 * @description Detalle de una posta: título, cuerpo completo, metadatos y
 	 *              mapa embebido (reutiliza leaflet.ts con carga diferida).
-	 *              No hay endpoint GET /postas/:id en el backend: se lista la
-	 *              cartelera y se busca por id en cliente. SPA estática con
-	 *              fallback a index.html: esta ruta dinámica se resuelve en el
-	 *              cliente, no se prerenderiza.
+	 *              Lee GET /postas/:id; 404 muestra no-existe (sin fallback).
+	 *              SPA estática con fallback a index.html: esta ruta dinámica
+	 *              se resuelve en el cliente, no se prerenderiza.
 	 */
 	import { onMount, onDestroy, tick } from 'svelte';
 	import { page } from '$app/state';
@@ -22,11 +21,11 @@
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
 	import { MapPin } from '@lucide/svelte';
 
-	const postas = createResource(postasApi.listar);
-
-	/** Id de la URL; la posta sale de la cartelera (sin endpoint propio). */
+	/** Id de la URL; la posta sale de GET /postas/:id (404 = no existe). */
 	let id = $derived(page.params.id ?? '');
-	let posta = $derived(postas.data?.find((p) => p.id === id));
+	const detalle = createResource(() => postasApi.detalle(id));
+
+	let posta = $derived(detalle.data);
 	let accent = $derived(posta ? categorias.acentoDe(posta.categoria) : 'var(--color-brand)');
 
 	let mapaEl: HTMLDivElement | null = $state(null);
@@ -36,7 +35,7 @@
 
 	onMount(() => {
 		categorias.load();
-		postas.load().then(() => void montarMapa());
+		void detalle.reload().then(() => void montarMapa());
 	});
 
 	// Propósito: si el id cambia sin remontar (navegación cliente), recarga
@@ -46,7 +45,7 @@
 		if (!actual) return;
 		mapa?.remove();
 		mapa = null;
-		void postas.load().then(() => void montarMapa());
+		void detalle.reload().then(() => void montarMapa());
 	});
 
 	onDestroy(() => mapa?.remove());
@@ -54,7 +53,7 @@
 	// Propósito: monta un mapa simple centrado en la posta (solo si tiene coords).
 	async function montarMapa() {
 		await tick();
-		const p = postas.data?.find((x) => x.id === id);
+		const p = detalle.data;
 		if (!p || p.lat === null || p.lng === null || !mapaEl) return;
 		const L = await cargarLeaflet();
 		const m = L.map(mapaEl, { center: [p.lat, p.lng], zoom: 15, scrollWheelZoom: false });
@@ -74,17 +73,25 @@
 <main class="mx-auto max-w-3xl px-4 py-8">
 	<Button variant="ghost" size="sm" onclick={() => goto('/')}>← Volver a la cartelera</Button>
 
-	{#if postas.loading}
+	{#if detalle.loading}
 		<div class="mt-6 flex flex-col gap-3">
 			<Skeleton variant="text" width="30%" />
 			<Skeleton variant="text" width="80%" height="1.5rem" />
 			<Skeleton variant="rect" height="6rem" />
 		</div>
-	{:else if postas.error}
-		<div class="py-16 text-center">
-			<p class="mb-3 text-body text-danger">{postas.error?.message}</p>
-			<Button variant="secondary" onclick={() => postas.reload()}>Reintentar</Button>
-		</div>
+	{:else if detalle.error}
+		{#if detalle.error.status === 404}
+			<div class="py-16 text-center">
+				<p class="mb-1 font-display text-display-sm text-ink-900">Esa posta no existe</p>
+				<p class="mb-4 text-body text-ink-600">Capaz se borró o el enlace está mal.</p>
+				<Button variant="secondary" onclick={() => goto('/')}>Volver a la cartelera</Button>
+			</div>
+		{:else}
+			<div class="py-16 text-center">
+				<p class="mb-3 text-body text-danger">{detalle.error?.message}</p>
+				<Button variant="secondary" onclick={() => detalle.reload()}>Reintentar</Button>
+			</div>
+		{/if}
 	{:else if !posta}
 		<div class="py-16 text-center">
 			<p class="mb-1 font-display text-display-sm text-ink-900">Esa posta no existe</p>

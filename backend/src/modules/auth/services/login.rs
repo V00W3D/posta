@@ -18,7 +18,7 @@ pub async fn execute(input: Input, user_agent: String) -> Result<Output, AppErro
         input.identity.trim().to_string()
     };
     let found = Users::find_by_identity(&lookup).await?;
-    let (user_id, pass_hash) = match found {
+    let (user_id, pass_hash, username) = match found {
         Some(v) => v,
         None => {
             // Sin cuenta: igualar tiempos contra el dummy y negar igual.
@@ -40,7 +40,7 @@ pub async fn execute(input: Input, user_agent: String) -> Result<Output, AppErro
         let device_id = Devices::find_or_create_web(c, &user_id, ua).await?;
         Sessions::open(c, &user_id, &device_id, &token_hash).await?;
         tracing::info!(%uid, "sesión abierta");
-        Ok(Output { token, user_id: uid })
+        Ok(Output { token, user_id: uid, username })
     })
     .await
 }

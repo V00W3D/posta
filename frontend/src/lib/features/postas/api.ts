@@ -14,6 +14,9 @@ export const postasApi = {
 	/** Lista la cartelera activa. */
 	listar: (): Promise<Posta[]> => http.get<Posta[]>('/postas'),
 
+	/** Lee el detalle público de una posta (404 si no existe, borrada o expiró). */
+	detalle: (id: string): Promise<Posta> => http.get<Posta>(`/postas/${id}`),
+
 	/** Crea un posta (requiere X-Dev-User en dev, lo pone http). */
 	crear: (input: PostaInput): Promise<Posta> => http.post<Posta>('/postas', input),
 
