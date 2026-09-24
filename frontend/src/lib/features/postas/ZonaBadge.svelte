@@ -22,14 +22,16 @@
 	// Propósito: cargar el catálogo fuera del render (load-once con dedupe).
 	onMount(() => zonas.load());
 
-	/** Nombre largo del catálogo, o null si es texto libre. */
-	let nombre = $derived(zone ? zonas.nombreDe(zone) : null);
+	/** Code de catálogo si `zone` es code o nombre conocido; null si es texto libre. */
+	let code = $derived(zone ? zonas.codigoDe(zone) : null);
+	/** Nombre largo del catálogo para el code. */
+	let nombre = $derived(code ? zonas.nombreDe(code) : null);
 </script>
 
 {#if !zone}
 	<span class="text-caption text-ink-600">Sin zona</span>
-{:else if nombre}
-	<span class="inline-flex items-center gap-1.5" title={nombre} aria-label={`Zona ${zone}, ${nombre}`}>
+{:else if code && nombre}
+	<span class="inline-flex items-center gap-1.5" title={nombre} aria-label={`Zona ${code}, ${nombre}`}>
 		<svg width="16" height="11" viewBox="0 0 16 11" aria-hidden="true" class="shrink-0 border border-ink-200">
 			<rect width="16" height="11" fill="#fff" />
 			<rect width="16" height="3.7" fill="#74acdf" />
@@ -40,7 +42,7 @@
 			<rect width="16" height="3.2" fill="#8fc3e8" />
 			<rect y="7.8" width="16" height="3.2" fill="#8fc3e8" />
 		</svg>
-		<span class="font-medium text-ink-900">{zone}</span>
+		<span class="font-medium text-ink-900">{code}</span>
 	</span>
 {:else}
 	<span class="truncate text-ink-600">{zone}</span>

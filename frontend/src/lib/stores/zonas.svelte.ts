@@ -10,8 +10,9 @@ import type { Zona } from '$lib/domain/posta';
 
 const resource = createResource<Zona[]>(zonasApi.listar);
 
-/** Mapa code → zona, derivado una sola vez (O(1) real por render). */
+/** Mapa code → zona y nombre → zona, derivados una sola vez (O(1) real por render). */
 const porCode = $derived(new Map((resource.data ?? []).map((z) => [z.code, z])));
+const porNombre = $derived(new Map((resource.data ?? []).map((z) => [z.name, z])));
 
 /** Catálogo de zonas: carga, lista y lookups. */
 export const zonas = {
@@ -29,5 +30,13 @@ export const zonas = {
 	/** Nombre largo para un code (null si el code no está en el catálogo). */
 	nombreDe(code: string): string | null {
 		return porCode.get(code)?.name ?? null;
+	},
+
+	/**
+	 * Code para un nombre del catálogo, o el valor si ya es un code.
+	 * Null si no figura (texto libre del vecino).
+	 */
+	codigoDe(zone: string): string | null {
+		return porNombre.get(zone)?.code ?? (porCode.has(zone) ? zone : null);
 	}
 };
