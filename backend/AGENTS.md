@@ -2,10 +2,13 @@
 
 API REST de Posta: Rust (edición 2024), actix-web 4, tokio-postgres, PostgreSQL. Reglas generales en el `AGENTS.md` de la raíz; acá solo lo propio del backend.
 
-## Arquitectura: `modules/<dominio>/<caso>.rs` (contrato+service+ruta en 1 archivo) + `config/` + `utils/`
+## Arquitectura: `modules/<dominio>/{contracts,services,controllers}.rs` (un rol por archivo) + `config/` + `utils/`
 
 ```
-modules/auth/register.rs      contrato+service+ruta en 1 archivo (molde a repetir)
+modules/auth/contracts.rs     Input+Output (+ ToSchema, validación)
+modules/auth/services.rs      execute + helpers del service
+modules/auth/controllers.rs   struct Register + impl Endpoint (declaración)
+modules/auth/users.rs         puerta de persistencia compartida del dominio
 modules/health.rs               contrato+service+ruta de GET+HEAD / (salud, objeto plano)
 config/mod.rs         Config (database_url, bind_addr, pool, cors_origins)
 config/pgsql.rs       POOL OnceLock + init() con SELECT 1 + pool() (consume utils::config)
@@ -14,8 +17,8 @@ utils/{db,error,crypto,sql}   query/query_one/query_opt/execute, AppError+Froms,
 utils/{res,routes,server,logfmt,config}
 ```
 
-- Cada módulo expone `pub fn routes() -> Vec<Entry>` (health, con GET+HEAD, también: son dos Entry que documentan uno). Cada caso suelto es solo su `struct` con `impl Endpoint`; el `routes()` del módulo lo registra con `endpoint_of::<...>()`. `utils::routes::all_routes()` concatena todos. La tabla del banner y el montaje salen del mismo registro: prohibido `cfg.route(...)` fuera de `utils/routes.rs`.
-- Cada endpoint es 1 archivo (contrato+service+ruta) y la ruta es el service pelado: `impl Endpoint` (automático: 400/500, código de éxito por método) registrado con `endpoint_of::<...>()` en el `routes()` del módulo. Nada de `handlers/` por endpoint.
+- Cada endpoint reparte su caso en tres archivos de un rol: `contracts.rs` (Input+Output, ToSchema y validación), `services.rs` (execute) y `controllers.rs` (struct + `impl Endpoint` que delega al service). El `routes()` del módulo lo registra con `endpoint_of::<...>()`. `utils::routes::all_routes()` concatena todos.
+- Cada endpoint es su trío contrato+service+controlador y la ruta es el service pelado: `impl Endpoint` (automático: 400/500, código de éxito por método) registrado con `endpoint_of::<...>()` en el `routes()` del módulo. Nada de `handlers/` por endpoint.
 - Cada Entry declara su doc OpenAPI (body + respuestas por código) en el mismo llamado: la spec de `utils/routes.rs::openapi()` sale del registro, no de anotaciones sueltas. `/openapi.json` y `/docs` se montan con `mount_docs` (infra, fuera del banner).
 - El `ACCESS` del contrato **tiene que coincidir** con el extractor del handler: `Session` con `AuthUser`, `Admin` con `AdminUser`, `Public` sin ninguno. Hoy no hay ningún endpoint `Admin`.
 - Rutas con parámetros: sintaxis de actix-web 4, `/postas/{id}`.

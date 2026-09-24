@@ -1,7 +1,9 @@
-pub mod register;
+pub mod contracts;
+pub mod controllers;
+pub mod services;
 pub mod users;
 
-use crate::modules::auth::register::Register;
+use crate::modules::auth::controllers::Register;
 use crate::utils::routes::{Entry, endpoint_of};
 
 /// Nombre del módulo para agrupar sus rutas en el banner.

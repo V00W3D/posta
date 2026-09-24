@@ -5,7 +5,7 @@ use utoipa::openapi::response::Response;
 use utoipa::openapi::schema::ComponentsBuilder;
 use utoipa::openapi::{Content, Info, OpenApi, Paths, Ref, Responses, Tag};
 
-use crate::modules::auth::register::{Input as RegisterInput, Output as RegisterOutput};
+use crate::modules::auth::contracts::{Input as RegisterInput, Output as RegisterOutput};
 use crate::modules::health::{DbHealth, Health};
 use crate::utils::error::{ErrorDetail, ErrorEnvelope};
 use crate::utils::routes::{RouteSpec, all_routes};

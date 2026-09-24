@@ -8,6 +8,5 @@ pub mod openapi;
 pub mod res;
 pub mod routes;
 pub mod server;
-pub mod values;
 
 pub use res::status;
