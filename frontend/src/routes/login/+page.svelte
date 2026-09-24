@@ -31,7 +31,20 @@
 	/** Campo con foco: la ayuda de la izquierda lo sigue. */
 	let foco: 'identidad' | 'password' | null = $state(null);
 
-	onMount(() => activarAuthNav('/login'));
+	onMount(() => {
+		const limpiar = activarAuthNav('/login');
+		/** Bloq Mayús a nivel ventana: se entera aunque lo cambies fuera del input. */
+		const vigilar = (e: KeyboardEvent) => {
+			if (e.getModifierState) capsLock = e.getModifierState('CapsLock');
+		};
+		window.addEventListener('keydown', vigilar);
+		window.addEventListener('keyup', vigilar);
+		return () => {
+			limpiar();
+			window.removeEventListener('keydown', vigilar);
+			window.removeEventListener('keyup', vigilar);
+		};
+	});
 
 	/** El banner se va en cuanto volvés a tocar un campo. */
 	function enfocar(campo: 'identidad' | 'password'): void {
@@ -46,10 +59,7 @@
 		});
 	}
 
-	/** Detecta Bloq Mayús en el campo de contraseña (keyup + click inicial). */
-	function vigilarCaps(e: KeyboardEvent): void {
-		if (e.getModifierState) capsLock = e.getModifierState('CapsLock');
-	}
+	/** Detecta Bloq Mayús (el listener vive en onMount, a nivel ventana). */
 
 	// Propósito: valida, pide el token, lo persiste y vuelve a la cartelera.
 	// Falla con banner + shake y toast si el backend rechaza las credenciales.
@@ -139,7 +149,7 @@
 				onfocus={() => enfocar('identidad')}
 				onblur={desenfocar}
 			/>
-			<PasswordField label="Contraseña" bind:value={password} required autocomplete="current-password" onkeyup={vigilarCaps} onkeydown={vigilarCaps} onfocus={() => enfocar('password')} onblur={desenfocar}>
+			<PasswordField label="Contraseña" bind:value={password} required autocomplete="current-password" onfocus={() => enfocar('password')} onblur={desenfocar}>
 				{#snippet aviso()}
 					{#if capsLock}
 						<span role="status" title="Tenés Bloq Mayús activado" class="text-warning">
@@ -149,11 +159,6 @@
 				{/snippet}
 			</PasswordField>
 			<p><a href="/account-recovery" class="text-caption underline hover:text-brand">¿Olvidaste tu contraseña?</a></p>
-			{#if capsLock}
-				<p role="status" class="flex items-center gap-1.5 text-caption text-warning">
-					<Keyboard size={14} /> Tenés Bloq Mayús activado.
-				</p>
-			{/if}
 
 			<label class="flex cursor-pointer items-center gap-1.5 text-caption text-ink-600">
 				<input type="checkbox" bind:checked={recordar} class="h-3.5 w-3.5 accent-(--color-brand)" />
