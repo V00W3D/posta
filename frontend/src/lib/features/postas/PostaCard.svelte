@@ -68,9 +68,14 @@
 >
 	<!-- Header: kicker + mapa -->
 	<div class="mb-3 flex items-center justify-between gap-2">
-		<Badge color={accent}>
-			{categorias.etiquetaDe(posta.categoria)}
-		</Badge>
+		<div class="flex items-center gap-2">
+			<Badge color={accent}>
+				{categorias.etiquetaDe(posta.categoria)}
+			</Badge>
+			{#if posta.resolved}
+				<Badge color="var(--color-success)">Resuelta</Badge>
+			{/if}
+		</div>
 		{#if posta.lat !== null && posta.lng !== null}
 			<a
 				class="flex items-center gap-1 text-caption text-ink-600 transition-colors hover:text-ink-900"
@@ -103,9 +108,11 @@
 	<!-- Acciones del autor -->
 	{#if esAutor}
 		<div class="mt-3 flex justify-end gap-2">
-			<Button variant="secondary" size="sm" loading={resolver.pending} onclick={() => resolver.run()}>
-				Resolver
-			</Button>
+			{#if !posta.resolved}
+				<Button variant="secondary" size="sm" loading={resolver.pending} onclick={() => resolver.run()}>
+					Resolver
+				</Button>
+			{/if}
 			<Button variant="danger" size="sm" loading={borrador.pending} onclick={handleDelete}>
 				Borrar
 			</Button>

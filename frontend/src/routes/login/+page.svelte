@@ -74,7 +74,7 @@
 		¿No tenés cuenta? <a href="/register" class="underline hover:text-brand">Registrate</a>
 	</p>
 	<p class="mt-1 text-body">
-		¿Olvidaste tu contraseña? <a href="/account-recovery" class="underline hover:text-brand">Recuperala</a>
+		¿Olvidaste tu contraseña? <a href="/account-recovery" class="underline hover:text-brand">Recuperación próximamente</a>
 	</p>
 	<p class="mt-4 text-body"><a href="/" class="underline hover:text-brand">← Volver a la cartelera</a></p>
 </main>

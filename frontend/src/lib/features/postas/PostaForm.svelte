@@ -31,6 +31,7 @@
 	import Textarea from '$lib/design-system/primitives/Textarea.svelte';
 	import LocationPicker from '$lib/features/postas/LocationPicker.svelte';
 	import { ChevronRight, ChevronDown } from '@lucide/svelte';
+	import { onMount } from 'svelte';
 
 	interface Props {
 		/** Callback al crear la posta exitosamente. */
@@ -51,7 +52,8 @@
 	let regla: ReglaResolucion = $state(REGLA_DEFAULT);
 	let mostrarUbicacion = $state(false);
 
-	categorias.load();
+	// Propósito: cargar el catálogo fuera de la fase de render.
+	onMount(() => categorias.load());
 
 	// Sin hardcodear slug: la categoría inicial es la primera del catálogo.
 	$effect(() => {

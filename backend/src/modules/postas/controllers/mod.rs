@@ -1,0 +1,13 @@
+pub mod borrar;
+pub mod categorias;
+pub mod crear;
+pub mod listar;
+pub mod resolver;
+pub mod zona;
+
+pub use borrar::route as borrar_route;
+pub use categorias::route as categorias_route;
+pub use crear::route as crear_route;
+pub use listar::route as listar_route;
+pub use resolver::route as resolver_route;
+pub use zona::route as zona_route;

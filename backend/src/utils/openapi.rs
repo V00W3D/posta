@@ -11,6 +11,7 @@ use crate::modules::auth::contracts::{
     RequestInput as VerifyRequestInput, RequestOutput as VerifyRequestOutput,
 };
 use crate::modules::health::{DbHealth, Health};
+use crate::modules::postas::contracts::{Categoria, CrearInput as PostaInput, Posta, VerificarZona};
 use crate::utils::error::{ErrorDetail, ErrorEnvelope};
 use crate::utils::routes::{RouteSpec, all_routes};
 
@@ -69,7 +70,10 @@ pub fn openapi_desde(specs: &[RouteSpec]) -> OpenApi {
         Some("Autenticación: registro de cuentas y emisión de sesiones.".to_string());
     let mut salud = Tag::new("salud");
     salud.description = Some("Estado del servicio y la base, para monitores.".to_string());
-    api.tags = Some(vec![auth, salud]);
+    let mut postas = Tag::new("Postas");
+    postas.description =
+        Some("Cartelera: publicación, listado, resolución, baja, catálogo y zonas.".to_string());
+    api.tags = Some(vec![auth, salud, postas]);
     api.components = Some(
         ComponentsBuilder::new()
             .schema_from::<RegisterInput>()
@@ -83,6 +87,10 @@ pub fn openapi_desde(specs: &[RouteSpec]) -> OpenApi {
             .schema_from::<VerifyConfirmOutput>()
             .schema_from::<Health>()
             .schema_from::<DbHealth>()
+            .schema_from::<PostaInput>()
+            .schema_from::<Posta>()
+            .schema_from::<Categoria>()
+            .schema_from::<VerificarZona>()
             .schema_from::<ErrorDetail>()
             .schema_from::<ErrorEnvelope>()
             .build(),

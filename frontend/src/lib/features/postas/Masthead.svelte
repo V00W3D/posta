@@ -8,6 +8,8 @@
  * @prop {string} fecha - Fecha editorial ("viernes 12 de septiembre...").
  */
 import ThemeToggle from '$lib/features/postas/ThemeToggle.svelte';
+import { goto } from '$app/navigation';
+import { session } from '$lib/stores/session.svelte';
 import type { Snippet } from 'svelte';
 
 interface Props {
@@ -18,6 +20,12 @@ interface Props {
 }
 
 let { fecha, navegacion }: Props = $props();
+
+// Propósito: cierra la sesión y vuelve a la cartelera sin sesión.
+async function salir() {
+	session.logout();
+	await goto('/');
+}
 </script>
 
 <header class="border-b border-ink-300 bg-paper px-4 pt-5 pb-3">
@@ -30,11 +38,19 @@ let { fecha, navegacion }: Props = $props();
 		</div>
 		<div class="flex items-center gap-2 pb-1">
 			<ThemeToggle />
-			<!-- Espacio reservado para perfil/sesión (auth futuro) -->
-			<div
-				class="h-8 w-8 rounded-sm border border-dashed border-ink-300 opacity-40"
-				title="Próximamente: sesión de usuario"
-			></div>
+			{#if session.autenticado}
+				<span class="max-w-32 truncate text-caption text-ink-600">{session.userId}</span>
+				<button
+					type="button"
+					class="cursor-pointer text-caption underline hover:text-brand"
+					onclick={salir}
+				>
+					Salir
+				</button>
+			{:else}
+				<a href="/login" class="text-caption underline hover:text-brand">Entrar</a>
+				<a href="/register" class="text-caption underline hover:text-brand">Registrarse</a>
+			{/if}
 		</div>
 	</div>
 

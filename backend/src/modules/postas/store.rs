@@ -1,0 +1,175 @@
+//! Puerta de persistencia de postas: todo SQL del dominio vive acá,
+//! inline en cada call-site. El service pasa dominio y recibe tipos;
+//! ningún desempaquetado manual de filas sale de este módulo.
+
+use uuid::Uuid;
+
+use crate::modules::postas::contracts::{Categoria, Posta};
+use crate::utils::db::{FromRow, UserId};
+use crate::utils::error::AppError;
+
+/// Marca filas de `postas`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct PostaRow;
+
+/// Id tipado de `postas`.
+pub type PostId = crate::utils::db::Id<PostaRow>;
+
+/// Columnas de `v_postas_activas` que lee el feed y el detalle de escritura.
+const COLUMNAS: &str = "id, author_id, author_username, categoria, titulo, cuerpo, tag, lat, lng, zone, regla_resolucion, resolved, created_at, expires_at";
+
+/// Puerta de `postas`: feed, alta, resolución y baja lógica.
+/// Decide nada de negocio, solo persiste; falla con `AppError`.
+pub struct Postas;
+
+impl Postas {
+    /// Lista la cartelera activa (no borradas, no resueltas, vigentes).
+    pub async fn listar() -> Result<Vec<Posta>, AppError> {
+        let sql = format!("SELECT {COLUMNAS} FROM v_postas_activas ORDER BY created_at DESC");
+        let filas = crate::utils::db::query(&sql, &[]).await?;
+        filas.iter().map(Posta::from_row).collect()
+    }
+
+    /// Lee una posta activa por id (la usa el alta y la resolución para
+    /// devolver la fila en formato de feed). `None` si no está activa.
+    pub async fn activa_por_id(id: &Uuid) -> Result<Option<Posta>, AppError> {
+        let sql = format!("SELECT {COLUMNAS} FROM v_postas_activas WHERE id = $1");
+        let fila = crate::utils::db::query_opt(&sql, &[&id]).await?;
+        fila.map(|r| Posta::from_row(&r)).transpose()
+    }
+
+    /// Lee una posta por id con autor y categoría, sin filtro de
+    /// actividad (la usa la resolución para devolver la fila recién marcada).
+    /// `None` si no existe o está borrada.
+    pub async fn por_id(id: &Uuid) -> Result<Option<Posta>, AppError> {
+        let sql = format!(
+            "SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.lat, p.lng, p.zone, p.regla_resolucion, p.resolved, p.created_at, p.expires_at
+            FROM postas p JOIN users u ON u.id = p.author_id JOIN categorias c ON c.id = p.categoria_id
+            WHERE p.id = $1 AND p.deleted = FALSE"
+        );
+        let fila = crate::utils::db::query_opt(&sql, &[&id]).await?;
+        fila.map(|r| Posta::from_row(&r)).transpose()
+    }
+    pub async fn categoria_id_por_slug(slug: &str) -> Result<Option<Uuid>, AppError> {
+        let fila = crate::utils::db::query_opt(
+            "SELECT id FROM categorias WHERE slug = $1 AND active = TRUE",
+            &[&slug],
+        )
+        .await?;
+        fila
+            .map(|r| {
+                r.try_get::<_, Uuid>("id")
+                    .map_err(|e| AppError::internal(e.to_string()))
+            })
+            .transpose()
+    }
+
+    /// Inserta la posta y devuelve su id.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn insertar(
+        author: &UserId,
+        categoria_id: &Uuid,
+        titulo: &str,
+        cuerpo: &str,
+        tag: &Option<String>,
+        zone: &Option<String>,
+        lat: &Option<f64>,
+        lng: &Option<f64>,
+        regla: &str,
+    ) -> Result<Uuid, AppError> {
+        let fila = crate::utils::db::query_one(
+            r#"
+            INSERT INTO postas (author_id, categoria_id, titulo, cuerpo, tag, zone, lat, lng, regla_resolucion)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+            RETURNING id
+            "#,
+            &[&author, &categoria_id, &titulo, &cuerpo, &tag, &zone, &lat, &lng, &regla],
+        )
+        .await?;
+        fila.try_get::<_, Uuid>("id")
+            .map_err(|e| AppError::internal(e.to_string()))
+    }
+
+    /// Lee el estado propio para resolver: regla y si ya está resuelta.
+    /// Solo ve filas del autor, no borradas (`None` en otro caso, sin oráculo).
+    pub async fn estado_propio(
+        id: &Uuid,
+        author: &UserId,
+    ) -> Result<Option<(String, bool)>, AppError> {
+        let fila = crate::utils::db::query_opt(
+            "SELECT regla_resolucion, resolved FROM postas WHERE id = $1 AND author_id = $2 AND deleted = FALSE",
+            &[&id, &author],
+        )
+        .await?;
+        fila
+            .map(|r| {
+                let regla: String = r
+                    .try_get("regla_resolucion")
+                    .map_err(|e| AppError::internal(e.to_string()))?;
+                let resolved: bool = r
+                    .try_get("resolved")
+                    .map_err(|e| AppError::internal(e.to_string()))?;
+                Ok((regla, resolved))
+            })
+            .transpose()
+    }
+
+    /// Marca la posta propia como resuelta (la autoría va en el mismo
+    /// `UPDATE`: si no es del autor, no toca nada y el service da 404).
+    pub async fn resolver(id: &Uuid, author: &UserId) -> Result<u64, AppError> {
+        crate::utils::db::execute(
+            "UPDATE postas SET resolved = TRUE, resolved_by = $2 WHERE id = $1 AND author_id = $2 AND deleted = FALSE AND resolved = FALSE AND expires_at > now()",
+            &[&id, &author],
+        )
+        .await
+    }
+
+    /// Da de baja lógica la posta propia (`deleted = TRUE` en el mismo
+    /// `UPDATE` con autoría: ajena no toca nada y el service da 404).
+    pub async fn borrar(id: &Uuid, author: &UserId) -> Result<u64, AppError> {
+        crate::utils::db::execute(
+            "UPDATE postas SET deleted = TRUE, deleted_at = now() WHERE id = $1 AND author_id = $2 AND deleted = FALSE",
+            &[&id, &author],
+        )
+        .await
+    }
+}
+
+/// Puerta de `categorias`: catálogo activo ordenado para la UI.
+pub struct Categorias;
+
+impl Categorias {
+    /// Lista el catálogo activo en orden de UI.
+    pub async fn listar() -> Result<Vec<Categoria>, AppError> {
+        let filas = crate::utils::db::query(
+            "SELECT slug, label_es, accent_hex FROM categorias WHERE active = TRUE ORDER BY sort_order, slug",
+            &[],
+        )
+        .await?;
+        filas.iter().map(Categoria::from_row).collect()
+    }
+}
+
+/// Puerta de `zones`: trae los polígonos para el point-in-polygon en Rust.
+pub struct Zonas;
+
+impl Zonas {
+    /// Lista nombre y boundary de todas las zonas (`[[lat, lng], ...]`).
+    pub async fn boundaries() -> Result<Vec<(String, serde_json::Value)>, AppError> {
+        let filas = crate::utils::db::query("SELECT name, boundary::TEXT AS boundary FROM zones", &[]).await?;
+        filas
+            .iter()
+            .map(|r| {
+                let name: String = r
+                    .try_get("name")
+                    .map_err(|e| AppError::internal(e.to_string()))?;
+                let boundary_raw: String = r
+                    .try_get("boundary")
+                    .map_err(|e| AppError::internal(e.to_string()))?;
+                let boundary: serde_json::Value = serde_json::from_str(&boundary_raw)
+                    .map_err(|e| AppError::internal(format!("boundary roto: {e}")))?;
+                Ok((name, boundary))
+            })
+            .collect()
+    }
+}

@@ -1,0 +1,33 @@
+//! Cartelera: publica, lista, resuelve y archiva postas, más el catálogo
+//! de categorías y la verificación de zona. Cada endpoint reparte su caso
+//! en `contracts` (Input+Output, ToSchema y validación), `services`
+//! (execute) y `controllers` (ruta del registro único); `store.rs` es la
+//! puerta de persistencia compartida del dominio.
+
+pub mod contracts;
+pub mod controllers;
+pub mod services;
+pub mod store;
+
+use crate::modules::postas::controllers::{
+    borrar_route, categorias_route, crear_route, listar_route, resolver_route, zona_route,
+};
+use crate::utils::routes::{Entry, group};
+
+/// Nombre del módulo para agrupar sus rutas en el banner.
+pub const MODULE: &str = "postas";
+
+/// Registra las seis rutas de la cartelera en el registro único.
+pub fn routes() -> Vec<Entry> {
+    group(
+        MODULE,
+        vec![
+            listar_route(),
+            crear_route(),
+            resolver_route(),
+            borrar_route(),
+            categorias_route(),
+            zona_route(),
+        ],
+    )
+}

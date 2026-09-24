@@ -13,7 +13,6 @@
 	import { onMount, onDestroy, tick } from 'svelte';
 	import type { LeafletMouseEvent, Map as LeafletMap, Marker } from 'leaflet';
 	import { zonaApi } from '$lib/features/postas/api';
-	import { ApiError } from '$lib/core/http';
 	import {
 		crearMapa,
 		cargarLeaflet,
@@ -57,10 +56,10 @@
 			if (signal.aborted) return;
 			estado = result.dentro ? 'inside' : 'outside';
 			zonaNombre = result.zona;
-		} catch (e) {
+		} catch {
 			if (signal.aborted) return;
-			// Red ≠ fuera del área: cualquier ApiError (red o status>=400) es fallo técnico.
-			estado = e instanceof ApiError ? 'error' : 'outside';
+			// Red ≠ fuera del área: cualquier fallo técnico es estado error.
+			estado = 'error';
 			zonaNombre = null;
 		}
 	}
@@ -83,6 +82,9 @@
 		if (!mapaEl) return;
 
 		const instancia = crearMapa(L, mapaEl);
+		// El form vive en un modal con fly 160ms: el mapa mide 0 durante
+		// la transición y deja tiles grises si no se revalida el tamaño.
+		setTimeout(() => instancia.invalidateSize(), 200);
 
 		instancia.on('click', async (e: LeafletMouseEvent) => {
 			const clickLat = e.latlng.lat;

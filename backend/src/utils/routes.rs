@@ -265,7 +265,7 @@ where
     )
 }
 
-use crate::modules::{auth, health};
+use crate::modules::{auth, health, postas};
 
 /// Un caso de error
 pub struct ErrorCase {
@@ -394,6 +394,7 @@ pub fn group(module: &'static str, entries: Vec<Entry>) -> Vec<Entry> {
 /// Van agrupadas por módulo; salud (`/`, sin módulo) va al final sin título.
 pub fn all_routes() -> Vec<Entry> {
     let mut out = group(auth::MODULE, auth::routes());
+    out.extend(group(postas::MODULE, postas::routes()));
     out.extend(health::routes());
     out
 }
