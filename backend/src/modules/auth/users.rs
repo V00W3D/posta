@@ -4,12 +4,8 @@
 //! El service pasa valores de dominio y recibe ids tipados;
 //! ningún desempaquetado manual de filas sale de este módulo.
 
-use crate::utils::db::{self, DeviceTypeId, RoleId};
+use crate::utils::db::{Conn, DbConn, DeviceTypeId, RoleId, UserId};
 use crate::utils::error::AppError;
-
-// Los ids tipados viven en `db` (genérico único); se reexportan para
-// conservar la ruta de importación que ya usa el service.
-pub use crate::utils::db::{Device, DeviceId, User, UserId};
 
 /// Columnas de nombres listas para el insert con `UNNEST` en `user_names`.
 /// Representa los tres vectores paralelos que pide el `UNNEST`; decide el orden
@@ -47,20 +43,19 @@ impl Users {
     /// Inserta una fila de `users` y devuelve su id tipado.
     /// Falla con conflicto si username/email ya existen.
     pub async fn create(
-        c: &deadpool_postgres::Client,
+        c: &Conn,
         username: &str,
         pass_hash: &str,
         email: &str,
         role_id: &RoleId,
     ) -> Result<UserId, AppError> {
-        db::one_en_as(
-            c,
+        c.una_como(
             r#"
             INSERT INTO users (username, pass_hash, email, role_id)
             VALUES ($1, $2, $3, $4)
             RETURNING id
             "#,
-            &[&username, &pass_hash, &email, &role_id.as_uuid()],
+            &[&username, &pass_hash, &email, &role_id],
         )
         .await
     }
@@ -68,20 +63,19 @@ impl Users {
     /// Inserta todas las filas de nombres de un usuario en un solo `UNNEST`.
     /// Falla si los vectores no tienen el mismo largo o viola el constraint.
     pub async fn save_names(
-        c: &deadpool_postgres::Client,
+        c: &Conn,
         user_id: &UserId,
         cols: &NameColumns<'_>,
     ) -> Result<(), AppError> {
-        c.execute(
+        c.exec(
             r#"
             INSERT INTO user_names (user_id, kind, name, position)
             SELECT $1::UUID, t.k, t.n, t.p
             FROM UNNEST($2::TEXT[], $3::TEXT[], $4::INT2[]) AS t (k, n, p)
             "#,
-            &[user_id.as_uuid(), &cols.kinds, &cols.names, &cols.positions],
+            &[&user_id, &cols.kinds, &cols.names, &cols.positions],
         )
-        .await?;
-        Ok(())
+        .await
     }
 }
 
@@ -90,23 +84,27 @@ impl Users {
 pub struct Devices;
 
 impl Devices {
+    /// Marca del agente que registra el dispositivo inicial (valor fijo de dominio, no input).
+    pub const AGENT: &str = "posta-register";
+
     /// Inserta el dispositivo inicial del registro y devuelve su id tipado.
     /// Falla si el tipo de dispositivo no existe.
     pub async fn create(
-        c: &deadpool_postgres::Client,
+        c: &Conn,
         device_type_id: &DeviceTypeId,
         fingerprint_hash: &str,
-    ) -> Result<DeviceId, AppError> {
-        db::one_en_as(
-            c,
+    ) -> Result<crate::utils::db::DeviceId, AppError> {
+        // El agente es valor fijo de dominio (const, no input), por eso se
+        // interpola como literal en vez de parámetro.
+        let sql = format!(
             r#"
             INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent)
-            VALUES ($1, $2, 'posta-register')
+            VALUES ($1, $2, '{}')
             RETURNING id
             "#,
-            &[&device_type_id.as_uuid(), &fingerprint_hash],
-        )
-        .await
+            Self::AGENT
+        );
+        c.una_como(&sql, &[&device_type_id, &fingerprint_hash]).await
     }
 }
 
@@ -115,22 +113,26 @@ impl Devices {
 pub struct Sessions;
 
 impl Sessions {
+    /// Duración de la sesión inicial en días (entero tipado, no input).
+    pub const DAYS: i64 = 30;
+
     /// Abre una sesión de 30 días para ese usuario y dispositivo.
     /// Falla si el usuario o el dispositivo no existen.
     pub async fn open(
-        c: &deadpool_postgres::Client,
+        c: &Conn,
         user_id: &UserId,
-        device_id: &DeviceId,
+        device_id: &crate::utils::db::DeviceId,
         token_hash: &str,
     ) -> Result<(), AppError> {
-        c.execute(
+        // El intervalo se interpola con el entero tipado de `DAYS` (no es input
+        // del cliente), porque el driver no acepta parámetros en el `INTERVAL`.
+        let sql = format!(
             r#"
             INSERT INTO sessions (user_id, device_id, token_hash, expires_at)
-            VALUES ($1, $2, $3, NOW() + INTERVAL '30 days')
+            VALUES ($1, $2, $3, NOW() + INTERVAL '{} days')
             "#,
-            &[user_id.as_uuid(), device_id.as_uuid(), &token_hash],
-        )
-        .await?;
-        Ok(())
+            Self::DAYS
+        );
+        c.exec(&sql, &[&user_id, &device_id, &token_hash]).await
     }
 }

@@ -4,13 +4,15 @@
 
 use std::marker::PhantomData;
 
-use tokio_postgres::types::ToSql;
+use tokio_postgres::types::{IsNull, ToSql, Type};
 use uuid::Uuid;
 
 use crate::config::pgsql::pool;
 
+pub type Conn = deadpool_postgres::Client;
+
 // Pide una conexión del pool; único punto de obtención.
-async fn cliente() -> Result<deadpool_postgres::Client, crate::utils::error::AppError> {
+async fn cliente() -> Result<Conn, crate::utils::error::AppError> {
     Ok(pool().get().await?)
 }
 
@@ -38,8 +40,13 @@ pub fn req<T>(opt: Option<T>, err: impl FnOnce() -> crate::utils::error::AppErro
     opt.ok_or_else(err)
 }
 /// Consulta sobre UNA conexión ya pedida que devuelve exactamente una fila (0 filas → NotFound).
-pub async fn one_en(c: &deadpool_postgres::Client, sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<tokio_postgres::Row, crate::utils::error::AppError> {
+pub async fn one_en(c: &Conn, sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<tokio_postgres::Row, crate::utils::error::AppError> {
     req(c.query_opt(sql, params).await?, || crate::utils::error::AppError::NotFound)
+}
+/// Escritura sobre una conexión ya pedida; descarta el conteo de filas.
+pub async fn exec(c: &Conn, sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<(), crate::utils::error::AppError> {
+    c.execute(sql, params).await?;
+    Ok(())
 }
 
 /// Id tipado sobre `Uuid`: el marcador distingue tablas sin duplicar impls.
@@ -69,10 +76,16 @@ pub type RoleId = Id<Role>;
 /// Id de `device_types`.
 pub type DeviceTypeId = Id<DeviceType>;
 
-impl<T> Id<T> {
-    /// Expone el `Uuid` interno para bindear parámetros.
-    pub fn as_uuid(&self) -> &Uuid {
-        &self.0
+/// Delega en el `Uuid` interno para bindear `Id` directo como parámetro.
+impl<T: std::fmt::Debug> ToSql for Id<T> {
+    fn to_sql(&self, ty: &Type, out: &mut bytes::BytesMut) -> Result<IsNull, Box<dyn std::error::Error + Sync + Send>> {
+        self.0.to_sql(ty, out)
+    }
+    fn accepts(ty: &Type) -> bool {
+        Uuid::accepts(ty)
+    }
+    fn to_sql_checked(&self, ty: &Type, out: &mut bytes::BytesMut) -> Result<IsNull, Box<dyn std::error::Error + Sync + Send>> {
+        self.0.to_sql_checked(ty, out)
     }
 }
 
@@ -103,7 +116,7 @@ pub trait FromRow: Sized {
 /// Corre la consulta sobre una conexión ya pedida y mapea la única
 /// fila que sale (cero filas se vuelve `NotFound`).
 pub async fn one_en_as<T: FromRow>(
-    c: &deadpool_postgres::Client,
+    c: &Conn,
     sql: &str,
     params: &[&(dyn ToSql + Sync)],
 ) -> Result<T, crate::utils::error::AppError> {
@@ -138,7 +151,7 @@ pub async fn execute(sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<u64, c
 /// Trabajo en transacción: se pide con closure async directo porque el
 /// toolchain (Rust 1.85+, edición 2024) ya soporta `async |c| {...}`.
 pub async fn tx<T>(
-    f: impl for<'c> AsyncFnOnce(&'c deadpool_postgres::Client) -> Result<T, crate::utils::error::AppError>,
+    f: impl for<'c> AsyncFnOnce(&'c Conn) -> Result<T, crate::utils::error::AppError>,
 ) -> Result<T, crate::utils::error::AppError> {
     let c = cliente().await?;
     c.execute("BEGIN", &[]).await?;
@@ -153,7 +166,7 @@ pub async fn tx<T>(
 /// Lee el id tipado de una fila de catálogo semilla por nombre; la tabla se
 /// valida contra lista blanca porque se interpola (no puede ser parámetro).
 pub async fn seed_id<T>(
-    c: &deadpool_postgres::Client,
+    c: &Conn,
     tabla: &str,
     nombre: &str,
 ) -> Result<Id<T>, crate::utils::error::AppError> {
@@ -163,14 +176,14 @@ pub async fn seed_id<T>(
 /// Inserta una fila con `RETURNING id` sobre una conexión ya pedida y devuelve
 /// el id (`Uuid`) generado.
 pub async fn insert_id(
-    c: &deadpool_postgres::Client,
+    c: &Conn,
     sql: &str,
     params: &[&(dyn ToSql + Sync)],
 ) -> Result<Uuid, crate::utils::error::AppError> {
     Ok(one_en(c, sql, params).await?.get(0))
 }
 pub async fn seed(
-    c: &deadpool_postgres::Client,
+    c: &Conn,
     tabla: &str,
     nombre: &str,
 ) -> Result<tokio_postgres::Row, crate::utils::error::AppError> {
@@ -184,4 +197,64 @@ pub async fn seed(
         c.query_opt(&sql, &[&nombre]).await?,
         || crate::utils::error::AppError::internal(format!("seed incompleto: falta {que}")),
     )
+}
+
+/// Sintaxis método sobre la conexión pedida; delega en las fns libres de
+/// arriba (única vía con conexión: el método es azúcar, no otra ruta).
+pub trait DbConn {
+    /// Equivale a `one_en_as` sobre esta conexión.
+    fn una_como<T: FromRow>(
+        &self,
+        sql: &str,
+        params: &[&(dyn ToSql + Sync)],
+    ) -> impl Future<Output = Result<T, crate::utils::error::AppError>>;
+    /// Equivale a `exec` sobre esta conexión.
+    fn exec(
+        &self,
+        sql: &str,
+        params: &[&(dyn ToSql + Sync)],
+    ) -> impl Future<Output = Result<(), crate::utils::error::AppError>>;
+    /// Equivale a `seed_id` sobre esta conexión.
+    fn semilla_id<T>(
+        &self,
+        tabla: &str,
+        nombre: &str,
+    ) -> impl Future<Output = Result<Id<T>, crate::utils::error::AppError>>;
+    /// Equivale a `insert_id` sobre esta conexión.
+    fn insert_id(
+        &self,
+        sql: &str,
+        params: &[&(dyn ToSql + Sync)],
+    ) -> impl Future<Output = Result<Uuid, crate::utils::error::AppError>>;
+}
+
+impl DbConn for Conn {
+    async fn una_como<T: FromRow>(
+        &self,
+        sql: &str,
+        params: &[&(dyn ToSql + Sync)],
+    ) -> Result<T, crate::utils::error::AppError> {
+        one_en_as(self, sql, params).await
+    }
+    async fn exec(
+        &self,
+        sql: &str,
+        params: &[&(dyn ToSql + Sync)],
+    ) -> Result<(), crate::utils::error::AppError> {
+        exec(self, sql, params).await
+    }
+    async fn semilla_id<T>(
+        &self,
+        tabla: &str,
+        nombre: &str,
+    ) -> Result<Id<T>, crate::utils::error::AppError> {
+        seed_id(self, tabla, nombre).await
+    }
+    async fn insert_id(
+        &self,
+        sql: &str,
+        params: &[&(dyn ToSql + Sync)],
+    ) -> Result<Uuid, crate::utils::error::AppError> {
+        insert_id(self, sql, params).await
+    }
 }

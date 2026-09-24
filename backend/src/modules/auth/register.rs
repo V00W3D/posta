@@ -4,8 +4,8 @@ use validator::Validate;
 
 use utoipa::ToSchema;
 
-use crate::modules::auth::users::{Devices, NameColumns, Sessions, UserId, Users};
-use crate::utils::db::{DeviceTypeId, RoleId};
+use crate::modules::auth::users::{Devices, NameColumns, Sessions, Users};
+use crate::utils::db::{Conn, DbConn, DeviceTypeId, RoleId, UserId};
 use crate::utils::normalize;
 use crate::utils::{crypto::{generate_token, hash_password, hash_token}, db, error::AppError};
 use crate::utils::routes::{Access, Endpoint, ErrorCase, Method};
@@ -98,9 +98,9 @@ impl Endpoint for Register {
         // Falla con Conflict si username/email están tomados, o Internal si falta el seed.
         let pass_hash = hash_password(&input.password).await?;
         let (token, token_hash) = generate_token();
-        db::tx(async |c| {
-            let role_id: RoleId = db::seed_id(c, "roles", "user").await?;
-            let device_type_id: DeviceTypeId = db::seed_id(c, "device_types", "web").await?;
+        db::tx(async |c: &Conn| {
+            let role_id: RoleId = c.semilla_id("roles", "user").await?;
+            let device_type_id: DeviceTypeId = c.semilla_id("device_types", "web").await?;
 
             let user_id = Users::create(c, &input.username, &pass_hash, &input.email, &role_id).await?;
 
