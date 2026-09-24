@@ -12,3 +12,6 @@ dist/
 
 # Artefacto de auditoría generado por dump.sh
 dump.md.obsidian/
+
+# Volcado de auditoría local (dump.sh lo regenera; no se versiona)
+dump.md
