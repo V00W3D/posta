@@ -83,6 +83,7 @@
 </style>
 
 <main class="mx-auto w-full max-w-4xl px-4 py-8" use:swipeAuth={'/login'}>
+	<p class="mb-4"><a href="/" class="text-caption underline hover:text-brand">← Volver a la cartelera</a></p>
 	<header class="masthead-rule mb-8">
 		<p class="type-kicker mb-1.5">Posta — Tu cuenta</p>
 		<h1 class="flex items-center gap-3 font-display text-display-lg">
@@ -168,7 +169,9 @@
 				{cargando ? 'Entrando…' : 'Entrar'}
 			</Button>
 
-			<p class="text-center"><a href="/" class="underline hover:text-brand">← Volver a la cartelera</a></p>
+			<p class="text-center text-body">
+				¿No tenés cuenta? <a href="/register" class="underline hover:text-brand">Registrate</a>
+			</p>
 		</form>
 	</div>
 </main>
