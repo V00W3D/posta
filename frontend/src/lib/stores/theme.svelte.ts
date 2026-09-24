@@ -35,31 +35,44 @@ export const theme = {
 
 	/** Alterna light/dark y persiste en localStorage. */
 	toggle(): void {
-		current = current === 'light' ? 'dark' : 'light';
+		set(current === 'light' ? 'dark' : 'light');
+	},
+
+	/** Lee storage/sistema una vez (idempotente). Llamar en cliente al arrancar. */
+	init(): void {
+		if (iniciado) return;
+		iniciado = true;
+		if (typeof window === 'undefined') return;
+		let stored: string | null = null;
 		try {
-			localStorage.setItem('posta-theme', current);
+			stored = localStorage.getItem('posta-theme');
 		} catch {
-			// Storage bloqueado (privado): el tema queda solo en memoria.
+			stored = null;
 		}
-		apply(current);
+		if (stored === 'dark' || stored === 'light') {
+			set(stored);
+		} else {
+			try {
+				set(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+			} catch {
+				set('light');
+			}
+		}
 	}
 };
 
-// Inicializar al importar (funciona en SSR con default 'light')
-if (typeof window !== 'undefined') {
+/** Asigna y aplica al DOM en un solo paso. */
+function set(t: 'light' | 'dark'): void {
+	current = t;
 	try {
-		var stored: string | null = localStorage.getItem('posta-theme');
+		localStorage.setItem('posta-theme', t);
 	} catch {
-		stored = null;
+		// Storage bloqueado (privado): el tema queda solo en memoria.
 	}
-	if (stored === 'dark' || stored === 'light') {
-		current = stored;
-	} else {
-		try {
-			current = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-		} catch {
-			current = 'light';
-		}
-	}
-	apply(current);
+	apply(t);
 }
+
+// Inicialización perezosa (el inline de app.html cubre el primer paint,
+// así no hay flash aunque el store arranque en 'light'). Llamar una vez
+// desde el layout en cliente.
+let iniciado = false;

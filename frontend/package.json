@@ -4,7 +4,7 @@
 	"version": "0.0.1",
 	"type": "module",
 	"scripts": {
-		"dev": "vite dev --host --port 1420",
+		"dev": "fuser -k 1420/tcp 2>/dev/null; vite dev --host --port 1420",
 		"build": "vite build",
 		"preview": "vite preview --port 1420",
 		"prepare": "svelte-kit sync || echo ''",
