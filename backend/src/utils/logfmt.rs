@@ -23,7 +23,11 @@ fn tag(name: &str, value: &str, ok: bool) -> String {
     }
     let head = format!("[{}]", name);
     if ok {
-        format!("{} {}", head.green().bold(), format!("'{}'", value).dimmed())
+        format!(
+            "{} {}",
+            head.green().bold(),
+            format!("'{}'", value).dimmed()
+        )
     } else {
         format!("{} {}", head.red().bold(), format!("'{}'", value).red())
     }
@@ -70,7 +74,12 @@ pub fn table(specs: &[RouteSpec]) -> String {
         return String::new();
     }
     let rows = filas(specs);
-    let mut w = ["MÉTODO".width(), "RUTA".width(), "ACCESO".width(), "DESCRIPCIÓN".width()];
+    let mut w = [
+        "MÉTODO".width(),
+        "RUTA".width(),
+        "ACCESO".width(),
+        "DESCRIPCIÓN".width(),
+    ];
     for r in &rows {
         for (i, c) in r.iter().enumerate() {
             w[i] = w[i].max(c.width());
@@ -105,18 +114,30 @@ pub fn table(specs: &[RouteSpec]) -> String {
                 "admin" => format!("{}", r[2].bold()),
                 _ => r[2].clone(),
             };
-            let pads: Vec<String> =
-                r.iter().enumerate().map(|(i, c)| " ".repeat(w[i] - c.width())).collect();
+            let pads: Vec<String> = r
+                .iter()
+                .enumerate()
+                .map(|(i, c)| " ".repeat(w[i] - c.width()))
+                .collect();
             out.push_str(&format!(
                 "  {}{}   {}{}   {}{}   {}\n",
-                method_c, pads[0], r[1], pads[1], acc_c, pads[2], r[3].dimmed()
+                method_c,
+                pads[0],
+                r[1],
+                pads[1],
+                acc_c,
+                pads[2],
+                r[3].dimmed()
             ));
         }
         out.push_str(&format!("  {}\n", rule.dimmed()));
     } else {
         out.push_str(&format!(
             "  {:<width$}   {:<width2$}   {:<width3$}   {}\n",
-            "MÉTODO", "RUTA", "ACCESO", "DESCRIPCIÓN",
+            "MÉTODO",
+            "RUTA",
+            "ACCESO",
+            "DESCRIPCIÓN",
             width = w[0],
             width2 = w[1],
             width3 = w[2]
@@ -124,7 +145,10 @@ pub fn table(specs: &[RouteSpec]) -> String {
         for r in &rows {
             out.push_str(&format!(
                 "  {:<width$}   {:<width2$}   {:<width3$}   {}\n",
-                r[0], r[1], r[2], r[3],
+                r[0],
+                r[1],
+                r[2],
+                r[3],
                 width = w[0],
                 width2 = w[1],
                 width3 = w[2]

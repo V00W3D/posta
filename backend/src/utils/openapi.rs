@@ -36,24 +36,21 @@ pub fn openapi_desde(specs: &[RouteSpec]) -> OpenApi {
         op.description = spec.docs.map(|d| d.to_string());
         op.tags = Some(vec![spec.tag.to_string()]);
         if let Some(req) = spec.request {
-            let mut content =
-                Content::new(Some(Ref::from_schema_name(req)));
+            let mut content = Content::new(Some(Ref::from_schema_name(req)));
             content.example = json_example(spec.request_example);
             let mut body = RequestBody::new();
-            body.content.insert("application/json".to_string(), content.into());
+            body.content
+                .insert("application/json".to_string(), content.into());
             op.request_body = Some(body.into());
         }
         let mut responses = Responses::new();
         for r in spec.responses {
             let mut resp = Response::new(r.about);
             if !r.schema.is_empty() {
-                let mut content =
-                    Content::new(Some(Ref::from_schema_name(r.schema)));
+                let mut content = Content::new(Some(Ref::from_schema_name(r.schema)));
                 content.example = json_example(r.example);
-                resp.content.insert(
-                    "application/json".to_string(),
-                    content.into(),
-                );
+                resp.content
+                    .insert("application/json".to_string(), content.into());
             }
             responses.responses.insert(r.code.to_string(), resp.into());
         }
@@ -64,10 +61,10 @@ pub fn openapi_desde(specs: &[RouteSpec]) -> OpenApi {
     info.description = Some(INFO_DESCRIPTION.to_string());
     let mut api = OpenApi::new(info, paths);
     let mut auth = Tag::new("Auth");
-    auth.description = Some("Autenticación: registro de cuentas y emisión de sesiones.".to_string());
+    auth.description =
+        Some("Autenticación: registro de cuentas y emisión de sesiones.".to_string());
     let mut salud = Tag::new("salud");
-    salud.description =
-        Some("Estado del servicio y la base, para monitores.".to_string());
+    salud.description = Some("Estado del servicio y la base, para monitores.".to_string());
     api.tags = Some(vec![auth, salud]);
     api.components = Some(
         ComponentsBuilder::new()
@@ -104,7 +101,11 @@ pub fn mount_docs(cfg: &mut web::ServiceConfig, spec_json: String, docs_html: St
         "/docs",
         web::get().to(move || {
             let h = h.clone();
-            async move { HttpResponse::Ok().content_type("text/html; charset=utf-8").body(h) }
+            async move {
+                HttpResponse::Ok()
+                    .content_type("text/html; charset=utf-8")
+                    .body(h)
+            }
         }),
     );
 }
@@ -176,8 +177,7 @@ mod tests {
     fn doc_completa_y_ejemplos_validos() {
         for (spec, _) in all_routes() {
             if let Some(ex) = spec.request_example {
-                serde_json::from_str::<serde_json::Value>(ex)
-                    .expect("ejemplo de request inválido");
+                serde_json::from_str::<serde_json::Value>(ex).expect("ejemplo de request inválido");
             }
             for r in spec.responses {
                 assert!(
@@ -187,9 +187,8 @@ mod tests {
                     r.code
                 );
                 if let Some(ex) = r.example {
-                    serde_json::from_str::<serde_json::Value>(ex).expect(
-                        "ejemplo de respuesta inválido",
-                    );
+                    serde_json::from_str::<serde_json::Value>(ex)
+                        .expect("ejemplo de respuesta inválido");
                 }
             }
         }

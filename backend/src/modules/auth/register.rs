@@ -5,8 +5,13 @@ use validator::Validate;
 use utoipa::ToSchema;
 
 use crate::modules::auth::users::{Devices, NameColumns, Sessions, Users};
-use crate::utils::{crypto::{generate_token, hash_password}, db::{self, DbConn, DeviceTypeId, RoleId}, error::AppError, normalize};
 use crate::utils::routes::{Access, Endpoint, ErrorCase, Method};
+use crate::utils::{
+    crypto::{generate_token, hash_password},
+    db::{self, DbConn, DeviceTypeId, RoleId},
+    error::AppError,
+    normalize,
+};
 
 // La validación vive en los atributos de cada campo; el service no valida.
 /// Datos para crear una cuenta. Todo es obligatorio salvo `middle_names`.
@@ -85,7 +90,9 @@ impl Endpoint for Register {
     const ERRORS: &'static [ErrorCase] = &[ErrorCase {
         code: 409,
         about: "El username o el email ya pertenecen a otra cuenta.",
-        example: Some(r#"{"error":{"code":"CONFLICT","message":"Conflicto: El username ya existe"}}"#),
+        example: Some(
+            r#"{"error":{"code":"CONFLICT","message":"Conflicto: El username ya existe"}}"#,
+        ),
     }];
     async fn execute(input: Input) -> Result<Output, AppError> {
         // Crea usuario, nombres, dispositivo y sesión en una transacción (todo o nada).
@@ -96,19 +103,28 @@ impl Endpoint for Register {
             let role_id: RoleId = c.seed_id("roles", "user").await?;
             let device_type_id: DeviceTypeId = c.seed_id("device_types", "web").await?;
 
-            let user_id = Users::create(c, &input.username, &pass_hash, &input.email, &role_id).await?;
+            let user_id =
+                Users::create(c, &input.username, &pass_hash, &input.email, &role_id).await?;
 
-            Users::save_names(c, &user_id, &NameColumns::new(&input.first_name, &input.middle_names, &input.last_names)).await?;
+            Users::save_names(
+                c,
+                &user_id,
+                &NameColumns::new(&input.first_name, &input.middle_names, &input.last_names),
+            )
+            .await?;
 
-            let device_id = Devices::create(c, &device_type_id, &Devices::fingerprint(&user_id)).await?;
+            let device_id =
+                Devices::create(c, &device_type_id, &Devices::fingerprint(&user_id)).await?;
 
             Sessions::open(c, &user_id, &device_id, &token_hash).await?;
 
             let uid = user_id.into_uuid();
             tracing::info!(%uid, "usuario registrado");
-            Ok(Output { token, user_id: uid })
+            Ok(Output {
+                token,
+                user_id: uid,
+            })
         })
         .await
     }
 }
-

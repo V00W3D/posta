@@ -17,7 +17,10 @@ async fn cliente() -> Result<Conn, crate::utils::error::AppError> {
 }
 
 /// Ejecuta una consulta que devuelve varias filas, con una conexión del pool.
-pub async fn query(sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<Vec<tokio_postgres::Row>, crate::utils::error::AppError> {
+pub async fn query(
+    sql: &str,
+    params: &[&(dyn ToSql + Sync)],
+) -> Result<Vec<tokio_postgres::Row>, crate::utils::error::AppError> {
     Ok(cliente().await?.query(sql, params).await?)
 }
 /// Ejecuta una consulta que devuelve exactamente una fila.
@@ -25,26 +28,45 @@ pub async fn query(sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<Vec<toki
 /// # Errors
 ///
 /// `AppError::NotFound` si no hay filas; el resto viaja por el `From` único.
-pub async fn query_one(sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<tokio_postgres::Row, crate::utils::error::AppError> {
+pub async fn query_one(
+    sql: &str,
+    params: &[&(dyn ToSql + Sync)],
+) -> Result<tokio_postgres::Row, crate::utils::error::AppError> {
     // Va por query_opt para que 0 filas sea NotFound (404) y no 500:
     // el error de fila de tokio-postgres no trae SqlState y caía en Internal.
     let c = cliente().await?;
     one(&c, sql, params).await
 }
 /// Ejecuta una consulta que devuelve cero o una fila.
-pub async fn query_opt(sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<Option<tokio_postgres::Row>, crate::utils::error::AppError> {
+pub async fn query_opt(
+    sql: &str,
+    params: &[&(dyn ToSql + Sync)],
+) -> Result<Option<tokio_postgres::Row>, crate::utils::error::AppError> {
     Ok(cliente().await?.query_opt(sql, params).await?)
 }
 /// Convierte un `Option` en error de API; evita los `ok_or` sueltos en cada service.
-pub fn req<T>(opt: Option<T>, err: impl FnOnce() -> crate::utils::error::AppError) -> Result<T, crate::utils::error::AppError> {
+pub fn req<T>(
+    opt: Option<T>,
+    err: impl FnOnce() -> crate::utils::error::AppError,
+) -> Result<T, crate::utils::error::AppError> {
     opt.ok_or_else(err)
 }
 /// Consulta sobre UNA conexión ya pedida que devuelve exactamente una fila (0 filas → NotFound).
-pub async fn one(c: &Conn, sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<tokio_postgres::Row, crate::utils::error::AppError> {
-    req(c.query_opt(sql, params).await?, || crate::utils::error::AppError::NotFound)
+pub async fn one(
+    c: &Conn,
+    sql: &str,
+    params: &[&(dyn ToSql + Sync)],
+) -> Result<tokio_postgres::Row, crate::utils::error::AppError> {
+    req(c.query_opt(sql, params).await?, || {
+        crate::utils::error::AppError::NotFound
+    })
 }
 /// Escritura sobre una conexión ya pedida; descarta el conteo de filas.
-pub async fn exec(c: &Conn, sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<(), crate::utils::error::AppError> {
+pub async fn exec(
+    c: &Conn,
+    sql: &str,
+    params: &[&(dyn ToSql + Sync)],
+) -> Result<(), crate::utils::error::AppError> {
     c.execute(sql, params).await?;
     Ok(())
 }
@@ -78,13 +100,21 @@ pub type DeviceTypeId = Id<DeviceType>;
 
 /// Delega en el `Uuid` interno para bindear `Id` directo como parámetro.
 impl<T: std::fmt::Debug> ToSql for Id<T> {
-    fn to_sql(&self, ty: &Type, out: &mut bytes::BytesMut) -> Result<IsNull, Box<dyn std::error::Error + Sync + Send>> {
+    fn to_sql(
+        &self,
+        ty: &Type,
+        out: &mut bytes::BytesMut,
+    ) -> Result<IsNull, Box<dyn std::error::Error + Sync + Send>> {
         self.0.to_sql(ty, out)
     }
     fn accepts(ty: &Type) -> bool {
         Uuid::accepts(ty)
     }
-    fn to_sql_checked(&self, ty: &Type, out: &mut bytes::BytesMut) -> Result<IsNull, Box<dyn std::error::Error + Sync + Send>> {
+    fn to_sql_checked(
+        &self,
+        ty: &Type,
+        out: &mut bytes::BytesMut,
+    ) -> Result<IsNull, Box<dyn std::error::Error + Sync + Send>> {
         self.0.to_sql_checked(ty, out)
     }
 }
@@ -125,7 +155,10 @@ pub async fn one_as<T: FromRow>(
 }
 
 /// Ejecuta una escritura y devuelve filas afectadas.
-pub async fn execute(sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<u64, crate::utils::error::AppError> {
+pub async fn execute(
+    sql: &str,
+    params: &[&(dyn ToSql + Sync)],
+) -> Result<u64, crate::utils::error::AppError> {
     Ok(cliente().await?.execute(sql, params).await?)
 }
 /// Trabajo en transacción: se pide con closure async directo porque el
@@ -170,13 +203,16 @@ pub async fn seed(
     let que = match tabla {
         "roles" => format!("el rol '{nombre}'"),
         "device_types" => format!("el device_type '{nombre}'"),
-        _ => return Err(crate::utils::error::AppError::internal(format!("seed incompleto: tabla desconocida '{tabla}'"))),
+        _ => {
+            return Err(crate::utils::error::AppError::internal(format!(
+                "seed incompleto: tabla desconocida '{tabla}'"
+            )));
+        }
     };
     let sql = format!("SELECT id FROM {tabla} WHERE name = $1");
-    req(
-        c.query_opt(&sql, &[&nombre]).await?,
-        || crate::utils::error::AppError::internal(format!("seed incompleto: falta {que}")),
-    )
+    req(c.query_opt(&sql, &[&nombre]).await?, || {
+        crate::utils::error::AppError::internal(format!("seed incompleto: falta {que}"))
+    })
 }
 
 /// Sintaxis método sobre la conexión pedida; delega en las fns libres de

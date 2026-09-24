@@ -7,8 +7,8 @@ use utoipa::ToSchema;
 
 use crate::utils::db;
 use crate::utils::error::AppError;
-use crate::utils::routes::{Access, DocResponse, Method};
 use crate::utils::res;
+use crate::utils::routes::{Access, DocResponse, Method};
 use crate::utils::routes::{Entry, endpoint};
 
 /// Estado del servicio y la base. Objeto plano para monitores.
@@ -86,7 +86,11 @@ pub async fn handle() -> impl actix_web::Responder {
         },
     };
     let ok = db_status.status == "ok";
-    let uptime = START.get().expect("mark_start() antes de handle()").elapsed().as_secs();
+    let uptime = START
+        .get()
+        .expect("mark_start() antes de handle()")
+        .elapsed()
+        .as_secs();
     let body = Health {
         status: if ok { "ok" } else { "degraded" },
         service: "posta-backend",
@@ -136,13 +140,17 @@ const HEALTH_RESPONSES: &[DocResponse] = &[
         code: 200,
         schema: "Health",
         about: "Servicio y base operativos.",
-        example: Some(r#"{"status":"ok","service":"posta-backend","version":"0.1.0","uptime_s":513,"db":{"status":"ok","latency_ms":1,"error":null}}"#),
+        example: Some(
+            r#"{"status":"ok","service":"posta-backend","version":"0.1.0","uptime_s":513,"db":{"status":"ok","latency_ms":1,"error":null}}"#,
+        ),
     },
     DocResponse {
         code: 503,
         schema: "Health",
         about: "La base no responde; el servicio sigue vivo.",
-        example: Some(r#"{"status":"degraded","service":"posta-backend","version":"0.1.0","uptime_s":513,"db":{"status":"error","latency_ms":null,"error":"timeout"}}"#),
+        example: Some(
+            r#"{"status":"degraded","service":"posta-backend","version":"0.1.0","uptime_s":513,"db":{"status":"error","latency_ms":null,"error":"timeout"}}"#,
+        ),
     },
 ];
 
@@ -151,7 +159,9 @@ const HEALTH_RESPONSES: &[DocResponse] = &[
 /// por eso este archivo expone `routes()` y no `route()`.
 pub fn routes() -> Vec<Entry> {
     vec![
-        endpoint(Method::Get, "/",
+        endpoint(
+            Method::Get,
+            "/",
             Access::Public,
             "Salud del servicio y la base",
             "salud",
@@ -161,7 +171,9 @@ pub fn routes() -> Vec<Entry> {
             HEALTH_RESPONSES,
             handle,
         ),
-        endpoint(Method::Head, "/",
+        endpoint(
+            Method::Head,
+            "/",
             Access::Public,
             "Salud del servicio y la base",
             "salud",

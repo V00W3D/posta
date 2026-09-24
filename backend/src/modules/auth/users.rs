@@ -30,7 +30,11 @@ impl<'a> NameColumns<'a> {
                 positions.push(i16::try_from(i + 1).expect("más nombres que un SMALLINT"));
             }
         }
-        Self { kinds, names, positions }
+        Self {
+            kinds,
+            names,
+            positions,
+        }
     }
 }
 

@@ -41,7 +41,12 @@ impl ErrorReport {
     pub fn from_err(e: &(dyn StdError + 'static)) -> Self {
         let todo = causas(e);
         let resumen = todo[0].clone();
-        let causas = todo.iter().skip(1).enumerate().map(|(i, c)| format!("{}  {}", i + 1, c)).collect();
+        let causas = todo
+            .iter()
+            .skip(1)
+            .enumerate()
+            .map(|(i, c)| format!("{}  {}", i + 1, c))
+            .collect();
         let mut campos = Vec::new();
         let mut pista = None;
         // Un solo recorrido: detecta DbError e io::Error a la vez.
@@ -87,9 +92,7 @@ impl ErrorReport {
                     Some("credenciales rechazadas: revisá DATABASE_URL".to_string())
                 }
                 "3D000" => Some("la base no existe: creala con createdb".to_string()),
-                "57P03" => {
-                    Some("Postgres arrancando, reintentá en unos segundos".to_string())
-                }
+                "57P03" => Some("Postgres arrancando, reintentá en unos segundos".to_string()),
                 _ => None,
             };
         }
@@ -100,9 +103,7 @@ impl ErrorReport {
                 std::io::ErrorKind::ConnectionRefused => {
                     Some("no hay nada escuchando en el destino".to_string())
                 }
-                std::io::ErrorKind::TimedOut => {
-                    Some("timeout esperando al servidor".to_string())
-                }
+                std::io::ErrorKind::TimedOut => Some("timeout esperando al servidor".to_string()),
                 _ => None,
             };
         }

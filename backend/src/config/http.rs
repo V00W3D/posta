@@ -44,7 +44,9 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     // 3. Spec OpenAPI desde el mismo registro (pura, sin base ni red)
     let spec = openapi::openapi_desde(&specs);
     let spec_json = serde_json::to_string(&spec)?;
-    let docs_html = utoipa_scalar::Scalar::new(spec).title("Posta — API").to_html();
+    let docs_html = utoipa_scalar::Scalar::new(spec)
+        .title("Posta — API")
+        .to_html();
 
     // 4. URLs clickeables antes de bloquear en run(); si el bind falla, el
     // reporte de abajo lo dice enseguida.
@@ -53,7 +55,10 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     let json_cfg = web::JsonConfig::default()
         .error_handler(|err, _| AppError::Validation(err.to_string()).into());
     println!("{}", logfmt::tag_ok("ACTIX", &format!("http://{}/", bind)));
-    println!("{}", logfmt::tag_ok("DOCS", &format!("http://{}/docs", bind)));
+    println!(
+        "{}",
+        logfmt::tag_ok("DOCS", &format!("http://{}/docs", bind))
+    );
 
     let res = server::run(&bind, origins, move |cfg| {
         cfg.app_data(json_cfg.clone());
@@ -76,14 +81,25 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
 /// Imprime un `ErrorReport` con redactado de secretos: tag, campos, causas y pista.
 fn report<E: StdError + 'static>(tag: &str, e: &E, secrets: &[String]) {
     let r = diag::ErrorReport::from_err(e);
-    let first = if r.causas.is_empty() { r.resumen.clone() } else { r.causas[0].clone() };
+    let first = if r.causas.is_empty() {
+        r.resumen.clone()
+    } else {
+        r.causas[0].clone()
+    };
     let pad = format!("[{tag}] ").len() + 2;
     println!("{}", logfmt::tag_err(tag, &logfmt::redact(&first, secrets)));
     for (k, v) in &r.campos {
         println!("{}", logfmt::detalle(pad, k, &logfmt::redact(v, secrets)));
     }
     for (i, c) in r.causas.iter().enumerate() {
-        println!("{}", logfmt::detalle(pad, "causa", &format!("{}  {}", i + 1, logfmt::redact(c, secrets))));
+        println!(
+            "{}",
+            logfmt::detalle(
+                pad,
+                "causa",
+                &format!("{}  {}", i + 1, logfmt::redact(c, secrets))
+            )
+        );
     }
     if let Some(p) = r.pista {
         println!("{}", logfmt::detalle(pad, "pista", &p));

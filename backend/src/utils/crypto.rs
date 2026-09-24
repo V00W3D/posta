@@ -6,7 +6,9 @@ where
     F: FnOnce() -> Result<T, AppError> + Send + 'static,
     T: Send + 'static,
 {
-    tokio::task::spawn_blocking(f).await.map_err(|e| AppError::internal(format!("{join_msg}: {e}")))?
+    tokio::task::spawn_blocking(f)
+        .await
+        .map_err(|e| AppError::internal(format!("{join_msg}: {e}")))?
 }
 
 // Constructor compartido de Argon2id con los parámetros por defecto.
@@ -24,7 +26,10 @@ pub async fn hash_password(plain: &str) -> Result<String, AppError> {
     blocking(
         move || {
             use argon2::PasswordHasher;
-            argon2().hash_password(owned.as_bytes()).map(|h| h.to_string()).map_err(|e| AppError::internal(format!("argon2 hash: {e}")))
+            argon2()
+                .hash_password(owned.as_bytes())
+                .map(|h| h.to_string())
+                .map_err(|e| AppError::internal(format!("argon2 hash: {e}")))
         },
         "argon2 join",
     )
@@ -46,7 +51,9 @@ pub async fn verify_password(plain: &str, hash: &str) -> Result<(), AppError> {
             use argon2::PasswordVerifier;
             use argon2::password_hash::phc::PasswordHash;
             let parsed = PasswordHash::new(&owned_hash).map_err(|_| AppError::Unauthorized)?;
-            argon2().verify_password(owned_plain.as_bytes(), &parsed).map_err(|_| AppError::Unauthorized)
+            argon2()
+                .verify_password(owned_plain.as_bytes(), &parsed)
+                .map_err(|_| AppError::Unauthorized)
         },
         "argon2 join",
     )

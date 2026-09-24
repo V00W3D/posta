@@ -23,7 +23,9 @@ fn optional(key: &str, default: &str) -> String {
 
 fn optional_u32(key: &str, default: u32) -> u32 {
     match std::env::var(key) {
-        Ok(v) => v.parse().unwrap_or_else(|_| panic!("{key}={v} no es número")),
+        Ok(v) => v
+            .parse()
+            .unwrap_or_else(|_| panic!("{key}={v} no es número")),
         Err(_) => default,
     }
 }
@@ -40,8 +42,7 @@ pub struct Config {
 }
 
 /// Orígenes locales por defecto (frontend en 1420). Fuente única.
-pub const DEFAULT_ORIGINS: [&str; 2] =
-    ["http://localhost:1420", "http://127.0.0.1:1420"];
+pub const DEFAULT_ORIGINS: [&str; 2] = ["http://localhost:1420", "http://127.0.0.1:1420"];
 
 impl Config {
     pub fn load() -> Self {
@@ -52,9 +53,7 @@ impl Config {
                     .filter(|s| !s.is_empty())
                     .collect()
             })
-            .unwrap_or_else(|_| {
-                DEFAULT_ORIGINS.iter().map(|s| s.to_string()).collect()
-            });
+            .unwrap_or_else(|_| DEFAULT_ORIGINS.iter().map(|s| s.to_string()).collect());
         Self {
             database_url: required("DATABASE_URL"),
             bind_addr: optional("BIND_ADDR", "127.0.0.1:8080"),

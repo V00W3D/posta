@@ -1,5 +1,6 @@
 use actix_web::{FromRequest, Handler, Responder, Route, web};
 use serde::{Deserialize, Serialize};
+use utoipa::openapi::path::HttpMethod;
 use validator::Validate;
 
 use crate::utils::error::AppError;
@@ -184,7 +185,17 @@ where
         }
     };
     (
-        RouteSpec { method: Method::Post, path, access, about, tag, docs, request, request_example, responses },
+        RouteSpec {
+            method: Method::Post,
+            path,
+            access,
+            about,
+            tag,
+            docs,
+            request,
+            request_example,
+            responses,
+        },
         web::post().to(h),
     )
 }
@@ -208,12 +219,23 @@ where
     F: Fn(I) -> Fut + Clone + Send + Sync + 'static,
     Fut: std::future::Future<Output = Result<O, AppError>> + 'static,
 {
-    respond_with(201, path, access, about, tag, docs, request, request_example, responses, service)
+    respond_with(
+        201,
+        path,
+        access,
+        about,
+        tag,
+        docs,
+        request,
+        request_example,
+        responses,
+        service,
+    )
 }
 
 use crate::modules::{auth, health};
 
-/// Un caso de error propio del endpoint (sin contar 400/500 automáticos).
+/// Un caso de error
 pub struct ErrorCase {
     /// Código HTTP del error.
     pub code: u16,
@@ -228,9 +250,11 @@ const AUTO_400_ABOUT: &str = "El cuerpo no pasó validación o vino incompleto."
 /// Ejemplo del 400 automático.
 const AUTO_400_EXAMPLE: &str = r#"{"error":{"code":"VALIDATION","message":"Datos inválidos: username: el usuario mide 3 a 30 caracteres"}}"#;
 /// About del 500 automático (fallo interno).
-const AUTO_500_ABOUT: &str = "Fallo interno: el detalle queda en el log, al cliente va mensaje genérico.";
+const AUTO_500_ABOUT: &str =
+    "Fallo interno: el detalle queda en el log, al cliente va mensaje genérico.";
 /// Ejemplo del 500 automático.
-const AUTO_500_EXAMPLE: &str = r#"{"error":{"code":"INTERNAL","message":"Error interno del servidor"}}"#;
+const AUTO_500_EXAMPLE: &str =
+    r#"{"error":{"code":"INTERNAL","message":"Error interno del servidor"}}"#;
 
 /// Contrato de un endpoint: todo lo derivable de la declaración sale solo.
 /// `SUCCESS_SCHEMA` nombra el schema de salida (ej. `RegisterOutput`); el
@@ -250,7 +274,9 @@ pub trait Endpoint {
     const SUCCESS_ABOUT: &'static str;
     const SUCCESS_EXAMPLE: Option<&'static str> = None;
     const ERRORS: &'static [ErrorCase] = &[];
-    fn execute(input: Self::Input) -> impl std::future::Future<Output = Result<Self::Output, AppError>>;
+    fn execute(
+        input: Self::Input,
+    ) -> impl std::future::Future<Output = Result<Self::Output, AppError>>;
 }
 
 /// Arma la Entry desde la declaración: valida, ejecuta y responde el código
@@ -310,6 +336,3 @@ pub fn all_routes() -> Vec<Entry> {
     out.extend(health::routes());
     out
 }
-
-use utoipa::openapi::path::HttpMethod;
-
