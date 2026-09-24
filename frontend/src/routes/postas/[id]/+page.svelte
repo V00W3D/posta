@@ -105,7 +105,7 @@
 
 		{#if posta.lat !== null && posta.lng !== null}
 			<section class="mt-4" aria-label="Ubicación de la posta">
-				<div bind:this={mapaEl} class="h-64 w-full rounded-[var(--radius-xs)] border border-ink-200"></div>
+				<div bind:this={mapaEl} class="h-64 w-full border border-ink-200"></div>
 				<a
 					class="mt-2 inline-flex items-center gap-1 text-caption text-ink-600 hover:text-ink-900"
 					href="https://www.google.com/maps/search/?api=1&query={posta.lat},{posta.lng}"

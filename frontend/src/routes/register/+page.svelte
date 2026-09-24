@@ -13,7 +13,8 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
-	import { Eye, EyeOff, TriangleAlert, CircleCheck } from '@lucide/svelte';
+	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
+	import { TriangleAlert, CircleCheck } from '@lucide/svelte';
 
 	let username = $state('');
 	let email = $state('');
@@ -25,7 +26,6 @@
 	let error = $state('');
 	let cargando = $state(false);
 	let exito = $state(false);
-	let mostrarPassword = $state(false);
 
 	/** Errores por campo (blur); el submit los completa todos. */
 	let errores = $state({ username: '', email: '', password: '', confirm: '', firstName: '', lastNames: '' });
@@ -146,31 +146,7 @@
 						{#if !errores.email}<p class="mt-1 text-caption text-ink-600">Te escribimos acá si hace falta verificar tu cuenta.</p>{/if}
 					</div>
 					<div>
-						<Field label="Contraseña" required error={errores.password}>
-							{#snippet children(id)}
-								<div class="relative">
-									<input
-										id={id}
-										type={mostrarPassword ? 'text' : 'password'}
-										bind:value={password}
-										required
-										autocomplete="new-password"
-										onblur={() => validarCampo('password')}
-										class="field-control pr-10 placeholder:text-ink-600/50 focus:border-b-2 focus:border-b-brand {errores.password
-											? 'field-control-error'
-											: ''}"
-									/>
-									<button
-										type="button"
-										class="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer text-ink-600 hover:text-ink-900"
-										onclick={() => (mostrarPassword = !mostrarPassword)}
-										aria-label={mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-									>
-										{#if mostrarPassword}<EyeOff size={17} />{:else}<Eye size={17} />{/if}
-									</button>
-								</div>
-							{/snippet}
-						</Field>
+						<PasswordField label="Contraseña" bind:value={password} required autocomplete="new-password" error={errores.password} onblur={() => validarCampo('password')} />
 						{#if password}
 							<div class="mt-1.5 flex items-center gap-1.5" aria-live="polite">
 								{#each [1, 2, 3, 4] as nivel}
@@ -192,7 +168,7 @@
 					</div>
 					<Input
 						label="Repetí la contraseña"
-						type={mostrarPassword ? 'text' : 'password'}
+						type="password"
 						bind:value={confirm}
 						required
 						autocomplete="new-password"
@@ -228,7 +204,6 @@
 				loading={cargando}
 				disabled={cargando}
 				class="min-h-[44px] w-full md:mx-auto md:max-w-xs"
-				style="border-radius:0"
 			>
 				{cargando ? 'Creando…' : 'Crear cuenta'}
 			</Button>

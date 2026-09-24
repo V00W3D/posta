@@ -124,7 +124,7 @@
 
 <!-- Botón de publicar: sello, no círculo flotante genérico -->
 <button
-	class="fixed right-6 bottom-6 z-20 flex cursor-pointer items-center gap-2 rounded-sm bg-brand px-4 py-2.5 text-sm font-medium text-on-brand shadow-sm transition-colors hover:bg-brand-ink"
+	class="fixed right-6 bottom-6 z-20 flex cursor-pointer items-center gap-2 bg-brand px-4 py-2.5 text-sm font-medium text-on-brand shadow-sm transition-colors hover:bg-brand-ink"
 	onclick={publicar}
 >
 	<PenLine size={16} />

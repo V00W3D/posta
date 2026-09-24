@@ -48,9 +48,9 @@
 	};
 
 	const sizes: Record<ButtonSize, string> = {
-		sm: 'text-[13px] px-3 py-[0.4rem] rounded-[var(--radius-xs)]',
-		md: 'text-body px-4 py-2 rounded-[var(--radius-sm)]',
-		lg: 'text-body-lg px-6 py-3 rounded-[var(--radius-sm)] tracking-[-0.01em]'
+		sm: 'text-[13px] px-3 py-[0.4rem]',
+		md: 'text-body px-4 py-2',
+		lg: 'text-body-lg px-6 py-3 tracking-[-0.01em]'
 	};
 </script>
 

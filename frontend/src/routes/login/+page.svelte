@@ -12,14 +12,14 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
-	import { Eye, EyeOff, LogIn, TriangleAlert, Keyboard } from '@lucide/svelte';
+	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
+	import { LogIn, TriangleAlert, Keyboard } from '@lucide/svelte';
 
 	let identidad = $state('');
 	let password = $state('');
 	let recordar = $state(true);
 	let error = $state('');
 	let cargando = $state(false);
-	let mostrarPassword = $state(false);
 	let capsLock = $state(false);
 	let sacudir = $state(false);
 
@@ -96,39 +96,15 @@
 				required
 				autocomplete="username"
 			/>
-			<Field label="Contraseña" required>
-				{#snippet children(id)}
-					<div class="relative">
-						<input
-							id={id}
-							type={mostrarPassword ? 'text' : 'password'}
-							bind:value={password}
-							required
-							autocomplete="current-password"
-							onkeyup={vigilarCaps}
-							onkeydown={vigilarCaps}
-							class="field-control pr-10 placeholder:text-ink-600/50 focus:border-b-2 focus:border-b-brand {error
-								? 'field-control-error'
-								: ''}"
-						/>
-						<button
-							type="button"
-							class="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer text-ink-600 hover:text-ink-900"
-							onclick={() => (mostrarPassword = !mostrarPassword)}
-							aria-label={mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-						>
-							{#if mostrarPassword}<EyeOff size={17} />{:else}<Eye size={17} />{/if}
-						</button>
-					</div>
-				{/snippet}
-			</Field>
+			<PasswordField label="Contraseña" bind:value={password} required autocomplete="current-password" onkeyup={vigilarCaps} onkeydown={vigilarCaps} />
+			<p class="text-right"><a href="/account-recovery" class="text-caption underline hover:text-brand">¿Olvidaste tu contraseña?</a></p>
 			{#if capsLock}
 				<p role="status" class="flex items-center gap-1.5 text-caption text-warning">
 					<Keyboard size={14} /> Tenés Bloq Mayús activado.
 				</p>
 			{/if}
 
-			<div class="flex flex-wrap items-center justify-between gap-2">
+			<div class="flex items-center">
 				<Field label="Mantené mi sesión">
 					{#snippet children(id)}
 						<label for={id} class="flex cursor-pointer items-center gap-2 text-body">
@@ -137,7 +113,6 @@
 						</label>
 					{/snippet}
 				</Field>
-				<a href="/account-recovery" class="text-body underline hover:text-brand">¿Olvidaste tu contraseña?</a>
 			</div>
 
 			{#if error}
@@ -153,7 +128,6 @@
 				loading={cargando}
 				disabled={cargando}
 				class="min-h-[44px] w-full"
-				style="border-radius:0"
 			>
 				{#if !cargando}<LogIn size={17} />{/if}
 				{cargando ? 'Entrando…' : 'Entrar'}

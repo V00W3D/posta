@@ -72,7 +72,7 @@
 
 /* ============================================================
  * MAPEO A TAILWIND 4 — @theme registra valores claros como utilidades
- * (bg-brand, text-body, rounded-xs...). El bloque dark de arriba los
+ * (bg-brand, text-body, ...). El bloque dark de arriba los
  * pisa por cascada en runtime: mismo utility, otro valor.
  * ============================================================ */
 @theme {
@@ -160,7 +160,12 @@ a {
 :focus-visible {
 	outline: 2px solid var(--color-brand);
 	outline-offset: 2px;
-	border-radius: var(--radius-xs);
+}
+.field-control:focus-visible {
+	outline: none;
+	outline-offset: 0;
+	background: transparent;
+	border-bottom: 2px solid var(--color-brand);
 }
 
 ::selection {

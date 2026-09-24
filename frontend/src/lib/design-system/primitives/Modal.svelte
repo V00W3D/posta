@@ -105,7 +105,6 @@
 			tabindex="-1"
 			class="w-full max-w-lg border border-ink-300 bg-paper-raised shadow-md
 				max-h-[92vh] sm:max-h-[85vh]
-				rounded-t-lg sm:rounded-lg
 				flex flex-col"
 			transition:fly={{ duration: 160, y: 12 }}
 		>
@@ -116,7 +115,7 @@
 					</h2>
 					<button
 						type="button"
-						class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm text-ink-600 transition-colors hover:bg-ink-200 hover:text-ink-900"
+						class="flex h-7 w-7 cursor-pointer items-center justify-center text-ink-600 transition-colors hover:bg-ink-200 hover:text-ink-900"
 						onclick={close}
 						aria-label="Cerrar"
 					>
