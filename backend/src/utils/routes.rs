@@ -88,6 +88,7 @@ impl std::fmt::Display for Method {
 pub struct RouteSpec {
     pub method: Method,
     pub path: &'static str,
+    pub module: Option<&'static str>,
     pub access: Access,
     pub about: &'static str,
     pub tag: &'static str,
@@ -134,6 +135,7 @@ where
         RouteSpec {
             method,
             path,
+            module: None,
             access,
             about,
             tag,
@@ -188,6 +190,7 @@ where
         RouteSpec {
             method: Method::Post,
             path,
+            module: None,
             access,
             about,
             tag,
@@ -259,11 +262,16 @@ const AUTO_500_EXAMPLE: &str =
 /// Contrato de un endpoint: todo lo derivable de la declaración sale solo.
 /// `SUCCESS_SCHEMA` nombra el schema de salida (ej. `RegisterOutput`); el
 /// resto de la ficha y el handler se arman en `endpoint_of`.
+///
+/// Convención de path: si `PATH` es `None` (el default), el path se deriva
+/// del nombre del tipo: último segmento de `type_name`, en minúsculas, con
+/// prefijo `/` (`Register` → `/register`). Los casos especiales lo
+/// sobreescriben con `Some(...)` (salud declara `Some("/")` si usara el trait).
 pub trait Endpoint {
     type Input: Validate + for<'de> Deserialize<'de> + 'static;
     type Output: Serialize + 'static;
     const METHOD: Method;
-    const PATH: &'static str;
+    const PATH: Option<&'static str> = None;
     const ACCESS: Access;
     const ABOUT: &'static str;
     const TAG: &'static str;
@@ -315,9 +323,19 @@ pub fn endpoint_of<E: Endpoint + 'static>() -> Entry {
         example: Some(AUTO_500_EXAMPLE),
     });
     let responses: &'static [DocResponse] = Box::leak(responses.into_boxed_slice());
+    let path: &'static str = match E::PATH {
+        Some(p) => p,
+        None => {
+            let full = std::any::type_name::<E>();
+            let last = full.rsplit("::").next().unwrap_or(full);
+            let lower = last.to_lowercase();
+            let leaked: &'static str = Box::leak(format!("/{lower}").into_boxed_str());
+            leaked
+        }
+    };
     respond_with::<E::Input, E::Output, _, _>(
         status,
-        E::PATH,
+        path,
         E::ACCESS,
         E::ABOUT,
         E::TAG,
@@ -329,10 +347,24 @@ pub fn endpoint_of<E: Endpoint + 'static>() -> Entry {
     )
 }
 
+/// Etiqueta un lote de entradas con su módulo. Lo usa cada `modules/<x>`
+/// para devolver sus rutas ya agrupadas; el que no tiene módulo (salud `/`)
+/// va sin título en el banner.
+pub fn group(module: &'static str, entries: Vec<Entry>) -> Vec<Entry> {
+    entries
+        .into_iter()
+        .map(|(mut spec, route)| {
+            spec.module = Some(module);
+            (spec, route)
+        })
+        .collect()
+}
+
 /// Junta las rutas de todos los módulos. De acá salen el montaje, la tabla
 /// del banner y la spec OpenAPI: las tres ven exactamente lo mismo.
+/// Van agrupadas por módulo; salud (`/`, sin módulo) va al final sin título.
 pub fn all_routes() -> Vec<Entry> {
-    let mut out = auth::routes();
+    let mut out = group(auth::MODULE, auth::routes());
     out.extend(health::routes());
     out
 }

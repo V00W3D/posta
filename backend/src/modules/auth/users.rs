@@ -121,7 +121,7 @@ pub struct Sessions;
 
 impl Sessions {
     /// Duración de la sesión inicial en días (entero tipado, no input).
-    pub const DAYS: i64 = 30;
+    pub const DAYS: i32 = 30;
 
     /// Abre una sesión de 30 días para ese usuario y dispositivo.
     /// Falla si el usuario o el dispositivo no existen.
@@ -134,7 +134,7 @@ impl Sessions {
         c.exec(
             r#"
             INSERT INTO sessions (user_id, device_id, token_hash, expires_at)
-            VALUES ($1, $2, $3, NOW() + ($4 * INTERVAL '1 day'))
+            VALUES ($1, $2, $3, NOW() + ($4::INTEGER * INTERVAL '1 day'))
             "#,
             &[&user_id, &device_id, &token_hash, &Self::DAYS],
         )

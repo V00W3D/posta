@@ -61,7 +61,6 @@ impl Endpoint for Register {
     type Input = Input;
     type Output = Output;
     const METHOD: Method = Method::Post;
-    const PATH: &'static str = "/register";
     const ACCESS: Access = Access::Public;
     const ABOUT: &'static str = "Crea una cuenta y emite su sesión inicial";
     const TAG: &'static str = "Auth";

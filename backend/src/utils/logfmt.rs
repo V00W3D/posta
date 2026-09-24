@@ -53,7 +53,7 @@ pub fn detalle(indent: usize, clave: &str, valor: &str) -> String {
 }
 
 // Arma las filas planas una vez (método, ruta, acceso, descripción).
-fn filas(specs: &[RouteSpec]) -> Vec<[String; 4]> {
+fn filas(specs: &[&RouteSpec]) -> Vec<[String; 4]> {
     specs
         .iter()
         .map(|s| {
@@ -67,9 +67,51 @@ fn filas(specs: &[RouteSpec]) -> Vec<[String; 4]> {
         .collect()
 }
 
-/// Dibuja la tabla de rutas del banner con anchos medidos sobre texto plano
-/// (los códigos ANSI se agregan después de rellenar, para no desalinear).
+/// Dibuja la tabla de rutas del banner agrupada por módulo: un título por
+/// módulo (nombre en mayúsculas, color fijo hasheado por nombre) y sus rutas
+/// debajo; las sin módulo (`/`) van sin título. Misma info que antes.
 pub fn table(specs: &[RouteSpec]) -> String {
+    if specs.is_empty() {
+        return String::new();
+    }
+    // Orden de grupos por primera aparición; `None` va sin título.
+    let mut order: Vec<Option<&str>> = Vec::new();
+    for s in specs {
+        if !order.contains(&s.module) {
+            order.push(s.module);
+        }
+    }
+    let mut out = String::new();
+    for m in order {
+        let subset: Vec<&RouteSpec> = specs.iter().filter(|s| s.module == m).collect();
+        if let Some(name) = m {
+            let title = name.to_uppercase();
+            if use_color() {
+                out.push_str(&format!("  {}\n", paint_module(name, &title)));
+            } else {
+                out.push_str(&format!("  [{}]\n", title));
+            }
+        }
+        out.push_str(&table_block(&subset));
+    }
+    out
+}
+
+// Color fijo por módulo: hash simple del nombre sobre paleta de 6.
+fn paint_module(name: &str, title: &str) -> String {
+    let h: usize = name.bytes().fold(0, |a, b| a.wrapping_mul(31).wrapping_add(b as usize));
+    match h % 6 {
+        0 => format!("{}", title.cyan().bold()),
+        1 => format!("{}", title.magenta().bold()),
+        2 => format!("{}", title.yellow().bold()),
+        3 => format!("{}", title.green().bold()),
+        4 => format!("{}", title.blue().bold()),
+        _ => format!("{}", title.red().bold()),
+    }
+}
+
+// Bloque de tabla para un grupo (misma info y formato que antes).
+fn table_block(specs: &[&RouteSpec]) -> String {
     if specs.is_empty() {
         return String::new();
     }
