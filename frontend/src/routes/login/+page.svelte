@@ -3,12 +3,12 @@
 	 * @component LoginPage
 	 * @description Inicia sesión con identidad + contraseña y guarda el token
 	 *              (localStorage con "recuérdame", sessionStorage sin él).
+	 *              Plana editorial sobre papel: regla masthead, split en desktop.
 	 */
 	import { goto } from '$app/navigation';
 	import { authApi } from '$lib/features/auth/api';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
-	import AuthCard from '$lib/features/auth/AuthCard.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
@@ -29,6 +29,7 @@
 	}
 
 	// Propósito: valida, pide el token, lo persiste y vuelve a la cartelera.
+	// Falla con banner + shake y toast si el backend rechaza las credenciales.
 	async function entrar(event: SubmitEvent) {
 		event.preventDefault();
 		if (!identidad.trim() || !password) {
@@ -65,9 +66,29 @@
 	.auth-shake { animation: auth-shake 0.4s ease; }
 </style>
 
-<AuthCard titulo="Iniciá sesión" bajada="Entrá para publicar y gestionar tus postas." icono={LogIn}>
-	<form onsubmit={entrar} class="space-y-4" class:auth-shake={sacudir}>
-		<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+<main class="mx-auto w-full max-w-4xl px-4 py-8">
+	<header class="masthead-rule mb-8">
+		<p class="type-kicker mb-1.5">Posta — Tu cuenta</p>
+		<h1 class="font-display text-display-lg">Iniciá sesión</h1>
+		<p class="mt-1 text-caption text-ink-600">Entrá para publicar y gestionar tus postas.</p>
+	</header>
+
+	<div class="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-0">
+		<div class="md:pr-8">
+			<p class="font-display text-display">El barrio se publica acá.</p>
+			<p class="mt-2 max-w-sm text-body text-ink-600">
+				Vendé, buscá, avisá: tu cuenta guarda tus postas en un solo lugar.
+			</p>
+			<p class="mt-4 text-body">
+				¿No tenés cuenta? <a href="/register" class="underline hover:text-brand">Registrate</a>
+			</p>
+		</div>
+
+		<form
+			onsubmit={entrar}
+			class="w-full max-w-xs space-y-4 md:border-l md:border-ink-300 md:pl-8"
+			class:auth-shake={sacudir}
+		>
 			<Input
 				label="Usuario o email"
 				bind:value={identidad}
@@ -86,7 +107,7 @@
 							autocomplete="current-password"
 							onkeyup={vigilarCaps}
 							onkeydown={vigilarCaps}
-							class="field-control pr-10 placeholder:text-ink-600/50 focus:border-b-brand focus:border-b-2 focus:outline-none {error
+							class="field-control pr-10 placeholder:text-ink-600/50 focus:border-b-2 focus:border-b-brand {error
 								? 'field-control-error'
 								: ''}"
 						/>
@@ -101,44 +122,44 @@
 					</div>
 				{/snippet}
 			</Field>
-		</div>
-		{#if capsLock}
-			<p role="status" class="flex items-center gap-1.5 text-caption text-warning">
-				<Keyboard size={14} /> Tenés Bloq Mayús activado.
-			</p>
-		{/if}
+			{#if capsLock}
+				<p role="status" class="flex items-center gap-1.5 text-caption text-warning">
+					<Keyboard size={14} /> Tenés Bloq Mayús activado.
+				</p>
+			{/if}
 
-		<div class="flex flex-wrap items-center justify-between gap-2">
-			<Field label="Mantené mi sesión">
-				{#snippet children(id)}
-					<label for={id} class="flex cursor-pointer items-center gap-2 text-body">
-						<input id={id} type="checkbox" bind:checked={recordar} class="h-4 w-4 accent-(--color-brand)" />
-						Recuérdame en este dispositivo
-					</label>
-				{/snippet}
-			</Field>
-			<a href="/account-recovery" class="text-body underline hover:text-brand">¿Olvidaste tu contraseña?</a>
-		</div>
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<Field label="Mantené mi sesión">
+					{#snippet children(id)}
+						<label for={id} class="flex cursor-pointer items-center gap-2 text-body">
+							<input id={id} type="checkbox" bind:checked={recordar} class="h-4 w-4 accent-(--color-brand)" />
+							Recuérdame en este dispositivo
+						</label>
+					{/snippet}
+				</Field>
+				<a href="/account-recovery" class="text-body underline hover:text-brand">¿Olvidaste tu contraseña?</a>
+			</div>
 
-		{#if error}
-			<p role="alert" class="flex items-start gap-2 border border-danger px-3 py-2 text-caption text-danger">
-				<TriangleAlert size={15} class="mt-0.5 shrink-0" /> {error}
-			</p>
-		{/if}
+			{#if error}
+				<p role="alert" class="flex items-start gap-2 border border-danger px-3 py-2 text-caption text-danger">
+					<TriangleAlert size={15} class="mt-0.5 shrink-0" /> {error}
+				</p>
+			{/if}
 
-		<Button variant="brand" size="md" type="submit" loading={cargando} disabled={cargando} class="w-full">
-			{#if !cargando}<LogIn size={17} />{/if}
-			{cargando ? 'Entrando…' : 'Entrar'}
-		</Button>
+			<Button
+				variant="brand"
+				size="md"
+				type="submit"
+				loading={cargando}
+				disabled={cargando}
+				class="min-h-[44px] w-full"
+				style="border-radius:0"
+			>
+				{#if !cargando}<LogIn size={17} />{/if}
+				{cargando ? 'Entrando…' : 'Entrar'}
+			</Button>
 
-		<div class="flex items-center justify-center gap-3 text-caption text-ink-600" aria-hidden="true">
-			<hr class="flex-1" /><span>o</span><hr class="flex-1" />
-		</div>
-		<p class="text-center text-body">
-			¿No tenés cuenta? <a href="/register" class="underline hover:text-brand">Registrate</a>
-		</p>
-	</form>
-	{#snippet footer()}
-		<p class="mt-2 text-center"><a href="/" class="underline hover:text-brand">← Volver a la cartelera</a></p>
-	{/snippet}
-</AuthCard>
+			<p class="text-center"><a href="/" class="underline hover:text-brand">← Volver a la cartelera</a></p>
+		</form>
+	</div>
+</main>
