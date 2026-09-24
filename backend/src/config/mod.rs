@@ -2,7 +2,6 @@ pub mod http;
 pub mod pgsql;
 
 /// Configuración completa del backend, cargada una vez en `serve()`.
-
 /// Lee una variable de entorno que DEBE existir. Si falta, paniquea con mensaje claro.
 ///
 /// ```ignore

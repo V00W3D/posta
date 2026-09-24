@@ -137,6 +137,18 @@ pub struct DocResponse {
     pub example: Option<&'static str>,
 }
 
+/// Ficha documental de una ruta (dueño único de los campos de doc/OpenAPI).
+/// Agrupa lo que antes viajaba como 6 args sueltos en `endpoint`/`respond_with`.
+#[derive(Clone, Copy)]
+pub struct DocMeta {
+    pub about: &'static str,
+    pub tag: &'static str,
+    pub docs: Option<&'static str>,
+    pub request: Option<&'static str>,
+    pub request_example: Option<&'static str>,
+    pub responses: &'static [DocResponse],
+}
+
 /// Una ruta montada más su ficha para el banner y la spec OpenAPI.
 pub type Entry = (RouteSpec, Route);
 
@@ -146,12 +158,7 @@ pub fn endpoint<F, A>(
     method: Method,
     path: &'static str,
     access: Access,
-    about: &'static str,
-    tag: &'static str,
-    docs: Option<&'static str>,
-    request: Option<&'static str>,
-    request_example: Option<&'static str>,
-    responses: &'static [DocResponse],
+    meta: DocMeta,
     handler: F,
 ) -> Entry
 where
@@ -166,12 +173,12 @@ where
             path,
             module: None,
             access,
-            about,
-            tag,
-            docs,
-            request,
-            request_example,
-            responses,
+            about: meta.about,
+            tag: meta.tag,
+            docs: meta.docs,
+            request: meta.request,
+            request_example: meta.request_example,
+            responses: meta.responses,
         },
         route,
     )
@@ -186,19 +193,13 @@ pub fn mount(cfg: &mut web::ServiceConfig, entries: Vec<Entry>) {
 }
 
 // Endpoint que crea: recibe el service pelado (validate + 201 van adentro).
-// La ruta queda: created("/register", Access::Public, "...", execute)
 /// Registra un endpoint con el código dado: valida el body, ejecuta el
 /// service y responde con ese `status`. `created` es este mismo con 201.
 pub fn respond_with<I, O, F, Fut>(
     status: u16,
     path: &'static str,
     access: Access,
-    about: &'static str,
-    tag: &'static str,
-    docs: Option<&'static str>,
-    request: Option<&'static str>,
-    request_example: Option<&'static str>,
-    responses: &'static [DocResponse],
+    meta: DocMeta,
     service: F,
 ) -> Entry
 where
@@ -221,12 +222,12 @@ where
             path,
             module: None,
             access,
-            about,
-            tag,
-            docs,
-            request,
-            request_example,
-            responses,
+            about: meta.about,
+            tag: meta.tag,
+            docs: meta.docs,
+            request: meta.request,
+            request_example: meta.request_example,
+            responses: meta.responses,
         },
         web::post().to(h),
     )
@@ -237,12 +238,7 @@ where
 pub fn created<I, O, F, Fut>(
     path: &'static str,
     access: Access,
-    about: &'static str,
-    tag: &'static str,
-    docs: Option<&'static str>,
-    request: Option<&'static str>,
-    request_example: Option<&'static str>,
-    responses: &'static [DocResponse],
+    meta: DocMeta,
     service: F,
 ) -> Entry
 where
@@ -251,18 +247,7 @@ where
     F: Fn(I) -> Fut + Clone + Send + Sync + 'static,
     Fut: std::future::Future<Output = Result<O, AppError>> + 'static,
 {
-    respond_with(
-        201,
-        path,
-        access,
-        about,
-        tag,
-        docs,
-        request,
-        request_example,
-        responses,
-        service,
-    )
+    respond_with(201, path, access, meta, service)
 }
 
 use crate::modules::{auth, health, postas};
@@ -366,12 +351,14 @@ pub fn endpoint_of<E: Endpoint + 'static>() -> Entry {
         status,
         path,
         E::ACCESS,
-        E::ABOUT,
-        E::TAG,
-        E::DOCS,
-        E::REQUEST,
-        E::REQUEST_EXAMPLE,
-        responses,
+        DocMeta {
+            about: E::ABOUT,
+            tag: E::TAG,
+            docs: E::DOCS,
+            request: E::REQUEST,
+            request_example: E::REQUEST_EXAMPLE,
+            responses,
+        },
         E::execute,
     )
 }

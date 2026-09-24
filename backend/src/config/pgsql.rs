@@ -40,27 +40,30 @@ pub async fn init(config: &Config) -> Result<(), DbInitError> {
 
     let pg_cfg: tokio_postgres::Config =
         parse_database_url(&config.database_url).map_err(DbInitError::Parse)?;
-    let mut dead = PgConfig::default();
-    dead.host = match pg_cfg.get_hosts().first() {
+    let host = match pg_cfg.get_hosts().first() {
         Some(tokio_postgres::config::Host::Tcp(s)) => Some(s.clone()),
         Some(_) => panic!("socket Unix no soportado, usá host TCP"),
         None => None,
     };
-    dead.port = pg_cfg.get_ports().first().copied();
-    dead.user = pg_cfg.get_user().map(|s| s.to_string());
-    dead.password = pg_cfg
-        .get_password()
-        .map(|p| String::from_utf8_lossy(p).to_string());
-    dead.dbname = pg_cfg.get_dbname().map(|s| s.to_string());
-    dead.pool = Some(PoolConfig {
-        max_size: config.pool_max as usize,
-        timeouts: Timeouts {
-            wait: Some(Duration::from_secs(config.pool_timeout_secs)),
-            create: Some(Duration::from_secs(CONN_CREATE_SECS)),
-            recycle: Some(Duration::from_secs(CONN_RECYCLE_SECS)),
-        },
+    let dead = PgConfig {
+        host,
+        port: pg_cfg.get_ports().first().copied(),
+        user: pg_cfg.get_user().map(|s| s.to_string()),
+        password: pg_cfg
+            .get_password()
+            .map(|p| String::from_utf8_lossy(p).to_string()),
+        dbname: pg_cfg.get_dbname().map(|s| s.to_string()),
+        pool: Some(PoolConfig {
+            max_size: config.pool_max as usize,
+            timeouts: Timeouts {
+                wait: Some(Duration::from_secs(config.pool_timeout_secs)),
+                create: Some(Duration::from_secs(CONN_CREATE_SECS)),
+                recycle: Some(Duration::from_secs(CONN_RECYCLE_SECS)),
+            },
+            ..Default::default()
+        }),
         ..Default::default()
-    });
+    };
     let pool = dead
         .create_pool(Some(Runtime::Tokio1), NoTls)
         .map_err(DbInitError::Pool)?;

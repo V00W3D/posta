@@ -102,7 +102,7 @@ impl Users {
         .await?;
         row.map(|r| {
             r.try_get::<_, uuid::Uuid>("id")
-                .map(|id| Id::new(id))
+                .map(Id::new)
                 .map_err(|e| AppError::internal(e.to_string()))
         })
         .transpose()
@@ -117,7 +117,7 @@ impl Users {
         .await?;
         row.map(|r| {
             r.try_get::<_, uuid::Uuid>("id")
-                .map(|id| Id::new(id))
+                .map(Id::new)
                 .map_err(|e| AppError::internal(e.to_string()))
         })
         .transpose()

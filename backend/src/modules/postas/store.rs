@@ -42,11 +42,10 @@ impl Postas {
     /// actividad (la usa la resolución para devolver la fila recién marcada).
     /// `None` si no existe o está borrada.
     pub async fn por_id(id: &Uuid) -> Result<Option<Posta>, AppError> {
-        let sql = format!(
-            "SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.lat, p.lng, p.zone, p.regla_resolucion, p.resolved, p.created_at, p.expires_at
+        let sql = "SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.lat, p.lng, p.zone, p.regla_resolucion, p.resolved, p.created_at, p.expires_at
             FROM postas p JOIN users u ON u.id = p.author_id JOIN categorias c ON c.id = p.categoria_id
             WHERE p.id = $1 AND p.deleted = FALSE"
-        );
+            .to_string();
         let fila = crate::utils::db::query_opt(&sql, &[&id]).await?;
         fila.map(|r| Posta::from_row(&r)).transpose()
     }

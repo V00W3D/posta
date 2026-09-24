@@ -8,7 +8,7 @@ use utoipa::ToSchema;
 use crate::utils::db;
 use crate::utils::error::AppError;
 use crate::utils::res;
-use crate::utils::routes::{Access, DocResponse, Method};
+use crate::utils::routes::{Access, DocMeta, DocResponse, Method};
 use crate::utils::routes::{Entry, endpoint};
 
 /// Estado del servicio y la base. Objeto plano para monitores.
@@ -158,30 +158,16 @@ const HEALTH_RESPONSES: &[DocResponse] = &[
 /// porque monitorean distinto (con cuerpo / sin cuerpo), pero documentan uno:
 /// por eso este archivo expone `routes()` y no `route()`.
 pub fn routes() -> Vec<Entry> {
+    let meta = || DocMeta {
+        about: "Salud del servicio y la base",
+        tag: "salud",
+        docs: Some(HEALTH_DOCS),
+        request: None,
+        request_example: None,
+        responses: HEALTH_RESPONSES,
+    };
     vec![
-        endpoint(
-            Method::Get,
-            "/",
-            Access::Public,
-            "Salud del servicio y la base",
-            "salud",
-            Some(HEALTH_DOCS),
-            None,
-            None,
-            HEALTH_RESPONSES,
-            handle,
-        ),
-        endpoint(
-            Method::Head,
-            "/",
-            Access::Public,
-            "Salud del servicio y la base",
-            "salud",
-            Some(HEALTH_DOCS),
-            None,
-            None,
-            HEALTH_RESPONSES,
-            handle_head,
-        ),
+        endpoint(Method::Get, "/", Access::Public, meta(), handle),
+        endpoint(Method::Head, "/", Access::Public, meta(), handle_head),
     ]
 }
