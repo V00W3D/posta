@@ -61,6 +61,7 @@ let inicial = $derived(
 					<span class="hidden text-caption text-ink-600 sm:inline">Hola, {session.username}</span>
 				{/if}
 				<a href="/verify" class="text-caption underline hover:text-brand">Verificar</a>
+				<a href="/admin" class="text-caption underline hover:text-brand">Admin</a>
 				<Button variant="ghost" size="sm" onclick={salir} aria-label="Cerrar sesión">
 					<LogOut size={15} />
 					<span>Salir</span>

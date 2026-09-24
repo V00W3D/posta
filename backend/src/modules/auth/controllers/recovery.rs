@@ -1,6 +1,7 @@
 //! Controladores de recovery: dos rutas públicas sin oráculo.
-//! `POST /recovery/request` siempre responde 200; `POST /recovery/reset`
-//! actualiza la clave con el token y responde 200.
+//! `POST /recovery/request` siempre responde 200 (429 si se excede el límite);
+//! `POST /recovery/reset` actualiza la clave con el token, revoca todas las
+//! sesiones del usuario y responde 200.
 
 use actix_web::web;
 
@@ -35,6 +36,12 @@ const REQUEST_RESPONSES: &[DocResponse] = &[
         about: "Siempre 200, exista o no la cuenta (sin oráculo); si existe, el token va al email registrado (log, sin SMTP real).",
         example: Some(r#"{"expires_in_secs": 3600}"#),
     },
+    DocResponse {
+        code: 429,
+        schema: "ErrorEnvelope",
+        about: "Más de 5 pedidos para el mismo email en 15 minutos; reintentar tras `Retry-After` (segundos).",
+        example: Some(r#"{"error":{"code":"TOO_MANY_REQUESTS","message":"Demasiados intentos"}}"#),
+    },
 ];
 
 const RESET_RESPONSES: &[DocResponse] = &[
@@ -63,7 +70,7 @@ pub fn routes() -> Vec<Entry> {
                 access: Access::Public,
                 about: "Pide un token de recovery para el email",
                 tag: "Auth",
-                docs: Some("Si la cuenta existe, guarda un token hasheado (60 min) y lo manda al email registrado de mentira (va al log, no hay SMTP real). Siempre 200 para no revelar si el email existe."),
+                docs: Some("Si la cuenta existe, guarda un token hasheado (60 min) y lo manda al email registrado de mentira (va al log, no hay SMTP real). Siempre 200 para no revelar si el email existe. Límite: 5 pedidos por email cada 15 minutos (429 con `Retry-After`)."),
                 request: Some("RecoveryRequestInput"),
                 request_example: Some(r#"{"email": "juan@example.com"}"#),
                 responses: REQUEST_RESPONSES,

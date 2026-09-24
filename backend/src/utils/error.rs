@@ -23,6 +23,9 @@ pub enum AppError {
     /// El cliente mandó datos inválidos; lleva el motivo. Responde 400.
     #[error("Datos inválidos: {0}")]
     Validation(String),
+    /// El cliente excedió un límite de intentos; lleva segundos de espera. Responde 429.
+    #[error("Demasiados intentos")]
+    RateLimited(u64),
     /// La base no responde. Responde 503.
     #[error("Servicio no disponible")]
     Unavailable,
@@ -43,6 +46,7 @@ impl AppError {
             Self::Forbidden => "FORBIDDEN",
             Self::Conflict(_) => "CONFLICT",
             Self::Validation(_) => "VALIDATION",
+            Self::RateLimited(_) => "TOO_MANY_REQUESTS",
             Self::Unavailable => "UNAVAILABLE",
             Self::Internal(_) => "INTERNAL",
         }
@@ -54,6 +58,7 @@ impl AppError {
             Self::Forbidden => StatusCode::FORBIDDEN,
             Self::Conflict(_) => StatusCode::CONFLICT,
             Self::Validation(_) => StatusCode::BAD_REQUEST,
+            Self::RateLimited(_) => StatusCode::TOO_MANY_REQUESTS,
             Self::Unavailable => StatusCode::SERVICE_UNAVAILABLE,
             Self::Internal(_) => StatusCode::INTERNAL_SERVER_ERROR,
         }
@@ -138,7 +143,11 @@ impl ResponseError for AppError {
         let body = serde_json::json!({
             "error": { "code": self.code(), "message": self.public_message() }
         });
-        HttpResponse::build(self.status()).json(body)
+        let mut builder = HttpResponse::build(self.status());
+        if let Self::RateLimited(secs) = self {
+            builder.insert_header(("Retry-After", secs.to_string()));
+        }
+        builder.json(body)
     }
 }
 

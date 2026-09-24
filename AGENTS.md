@@ -30,7 +30,7 @@ Implementado (fuente de verdad: `backend/src/utils/routes.rs::all_routes()` = 22
 
 **No existe** (no lo describas como funcional en README, carpeta ni comentarios):
 
-- Panel de administración en el frontend (los 3 endpoints `/admin/*` existen y exigen `AdminUser`, sin UI).
+- Panel de administración en el frontend (`/admin`: lista, cambio de rol y baja, exige rol admin).
 - Agente de IA por voz o imagen (Candle). Solo hay tablas `posta_borradores*` reservadas.
 - Empaquetado con Tauri. No hay `frontend/src-tauri/`.
 - Conexión de `/account-recovery` con el endpoint de recovery (placeholder honesto).
