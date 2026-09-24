@@ -14,7 +14,9 @@
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
-	import { TriangleAlert, CircleCheck } from '@lucide/svelte';
+	import { activarAuthNav, swipeAuth } from '$lib/features/auth/auth-nav';
+	import { TriangleAlert, CircleCheck, UserPlus } from '@lucide/svelte';
+	import { onMount } from 'svelte';
 
 	let username = $state('');
 	let email = $state('');
@@ -26,6 +28,8 @@
 	let error = $state('');
 	let cargando = $state(false);
 	let exito = $state(false);
+
+	onMount(() => activarAuthNav('/register'));
 
 	/** Errores por campo (blur); el submit los completa todos. */
 	let errores = $state({ username: '', email: '', password: '', confirm: '', firstName: '', lastNames: '' });
@@ -119,10 +123,13 @@
 
 <svelte:head><title>Registrate — Posta</title></svelte:head>
 
-<main class="mx-auto w-full max-w-4xl px-4 py-8">
+<main class="mx-auto w-full max-w-4xl px-4 py-8" use:swipeAuth={'/register'}>
 	<header class="masthead-rule mb-8">
 		<p class="type-kicker mb-1.5">Posta — Tu cuenta</p>
-		<h1 class="font-display text-display-lg">Creá tu cuenta</h1>
+		<h1 class="flex items-center gap-3 font-display text-display-lg">
+			<UserPlus size={30} class="shrink-0 text-brand" aria-hidden="true" />
+			Creá tu cuenta
+		</h1>
 		<p class="mt-1 text-caption text-ink-600">Publicá como vecino, con tu nombre.</p>
 	</header>
 

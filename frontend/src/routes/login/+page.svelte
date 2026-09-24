@@ -12,7 +12,9 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
+	import { activarAuthNav, swipeAuth } from '$lib/features/auth/auth-nav';
 	import { LogIn, TriangleAlert, Keyboard } from '@lucide/svelte';
+	import { onMount } from 'svelte';
 
 	let identidad = $state('');
 	let password = $state('');
@@ -21,6 +23,8 @@
 	let cargando = $state(false);
 	let capsLock = $state(false);
 	let sacudir = $state(false);
+
+	onMount(() => activarAuthNav('/login'));
 
 	/** Detecta Bloq Mayús en el campo de contraseña (keyup + click inicial). */
 	function vigilarCaps(e: KeyboardEvent): void {
@@ -65,10 +69,13 @@
 	.auth-shake { animation: auth-shake 0.4s ease; }
 </style>
 
-<main class="mx-auto w-full max-w-4xl px-4 py-8">
+<main class="mx-auto w-full max-w-4xl px-4 py-8" use:swipeAuth={'/login'}>
 	<header class="masthead-rule mb-8">
 		<p class="type-kicker mb-1.5">Posta — Tu cuenta</p>
-		<h1 class="font-display text-display-lg">Iniciá sesión</h1>
+		<h1 class="flex items-center gap-3 font-display text-display-lg">
+			<LogIn size={30} class="shrink-0 text-brand" aria-hidden="true" />
+			Iniciá sesión
+		</h1>
 		<p class="mt-1 text-caption text-ink-600">Entrá para publicar y gestionar tus postas.</p>
 	</header>
 
@@ -122,7 +129,6 @@
 				disabled={cargando}
 				class="min-h-[44px] w-full"
 			>
-				{#if !cargando}<LogIn size={17} />{/if}
 				{cargando ? 'Entrando…' : 'Entrar'}
 			</Button>
 
