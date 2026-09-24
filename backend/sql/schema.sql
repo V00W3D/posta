@@ -42,9 +42,16 @@ DROP TABLE IF EXISTS users CASCADE;
 DROP TABLE IF EXISTS zones CASCADE;
 DROP TABLE IF EXISTS categorias CASCADE;
 DROP TABLE IF EXISTS device_types CASCADE;
-DROP TABLE IF EXISTS nationalities CASCADE;
 DROP TABLE IF EXISTS sexes CASCADE;
 DROP TABLE IF EXISTS roles CASCADE;
+-- Legado de diseños anteriores (ya fuera del schema; se limpian en el reset):
+DROP TABLE IF EXISTS genders CASCADE;
+DROP TABLE IF EXISTS nationalities CASCADE;
+DROP TABLE IF EXISTS carteles CASCADE;
+DROP TABLE IF EXISTS email_verifications CASCADE;
+DROP TABLE IF EXISTS password_reset_tokens CASCADE;
+DROP TABLE IF EXISTS phone_verifications CASCADE;
+DROP TABLE IF EXISTS user_last_names CASCADE;
 
 DROP FUNCTION IF EXISTS fn_set_updated_at CASCADE;
 DROP FUNCTION IF EXISTS fn_sync_deleted CASCADE;
