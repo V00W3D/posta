@@ -15,7 +15,7 @@
 	import Field from '$lib/design-system/primitives/Field.svelte';
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
 	import { activarAuthNav, swipeAuth } from '$lib/features/auth/auth-nav';
-	import { TriangleAlert, CircleCheck, UserPlus } from '@lucide/svelte';
+	import { TriangleAlert, CircleCheck, Circle, UserPlus } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 
 	let username = $state('');
@@ -31,6 +31,18 @@
 
 	onMount(() => activarAuthNav('/register'));
 
+	/** Campo con foco: la ayuda bajo el header lo sigue. */
+	let foco: 'username' | 'email' | 'password' | 'confirm' | 'firstName' | 'lastNames' | null =
+		$state(null);
+
+	/** Controles vivos por campo (formato, nunca existencia). */
+	let okUsername = $derived(username.trim().length >= 3 && username.trim().length <= 30);
+	let okEmail = $derived(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim()));
+	let okPassword = $derived(password.length >= 8);
+	let okConfirm = $derived(!!confirm && confirm === password);
+	let okFirst = $derived(!!firstName.trim());
+	let okLast = $derived(comaALista(lastNames).length > 0);
+
 	/** Errores por campo (blur); el submit los completa todos. */
 	let errores = $state({ username: '', email: '', password: '', confirm: '', firstName: '', lastNames: '' });
 
@@ -45,6 +57,13 @@
 		!password ? '' : fortaleza <= 1 ? 'Débil' : fortaleza === 2 ? 'Aceptable' : fortaleza === 3 ? 'Buena' : 'Fuerte'
 	);
 	let coinciden = $derived(!confirm || password === confirm);
+
+	/** Al salir, solo limpia si el foco abandonó el formulario (evita parpadeo al tabular). */
+	function desenfocar(): void {
+		requestAnimationFrame(() => {
+			if (!(document.activeElement instanceof HTMLInputElement)) foco = null;
+		});
+	}
 
 	/** "a, b" → ["a", "b"] (el backend pide arreglos de nombres). */
 	function comaALista(v: string): string[] {
@@ -133,6 +152,40 @@
 		<p class="mt-1 text-caption text-ink-600">Publicá como vecino, con tu nombre.</p>
 	</header>
 
+	<div class="mb-6 min-h-12 text-body" aria-live="polite">
+		{#if foco === 'username'}
+			<p class="flex items-center gap-2 {okUsername ? 'text-success' : 'text-ink-600'}">
+				{#if okUsername}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+				De 3 a 30 caracteres, sin espacios.
+			</p>
+		{:else if foco === 'email'}
+			<p class="flex items-center gap-2 {okEmail ? 'text-success' : 'text-ink-600'}">
+				{#if okEmail}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+				Un email válido: te escribimos acá si hace falta verificar tu cuenta.
+			</p>
+		{:else if foco === 'password'}
+			<p class="flex items-center gap-2 {okPassword ? 'text-success' : 'text-ink-600'}">
+				{#if okPassword}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+				Mínimo 8 caracteres; sumá mayúsculas, dígitos y símbolos.
+			</p>
+		{:else if foco === 'confirm'}
+			<p class="flex items-center gap-2 {okConfirm ? 'text-success' : 'text-ink-600'}">
+				{#if okConfirm}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+				Igualita a la contraseña de arriba.
+			</p>
+		{:else if foco === 'firstName'}
+			<p class="flex items-center gap-2 {okFirst ? 'text-success' : 'text-ink-600'}">
+				{#if okFirst}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+				Tu nombre de pila, como querés que se vea.
+			</p>
+		{:else if foco === 'lastNames'}
+			<p class="flex items-center gap-2 {okLast ? 'text-success' : 'text-ink-600'}">
+				{#if okLast}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+				Al menos un apellido; coma-separados si son varios.
+			</p>
+		{/if}
+	</div>
+
 	{#if exito}
 		<div role="status" class="flex flex-col items-center gap-2 py-8 text-center">
 			<CircleCheck size={40} class="text-success" />
@@ -145,15 +198,15 @@
 				<fieldset class="min-w-0 space-y-4 md:pr-8">
 					<legend class="type-kicker mb-1">Cuenta</legend>
 					<div>
-						<Input label="Usuario" bind:value={username} placeholder="Ej.: juanvecino" required autocomplete="username" error={errores.username} onblur={() => validarCampo('username')} />
+						<Input label="Usuario" bind:value={username} placeholder="Ej.: juanvecino" required autocomplete="username" error={errores.username} onfocus={() => (foco = 'username')} onblur={() => { validarCampo('username'); desenfocar(); }} />
 						{#if !errores.username}<p class="mt-1 text-caption text-ink-600">De 3 a 30 caracteres.</p>{/if}
 					</div>
 					<div>
-						<Input label="Email" bind:value={email} type="email" placeholder="Ej.: juan@barrio.com" required autocomplete="email" error={errores.email} onblur={() => validarCampo('email')} />
+						<Input label="Email" bind:value={email} type="email" placeholder="Ej.: juan@barrio.com" required autocomplete="email" error={errores.email} onfocus={() => (foco = 'email')} onblur={() => { validarCampo('email'); desenfocar(); }} />
 						{#if !errores.email}<p class="mt-1 text-caption text-ink-600">Te escribimos acá si hace falta verificar tu cuenta.</p>{/if}
 					</div>
 					<div>
-						<PasswordField label="Contraseña" bind:value={password} required autocomplete="new-password" error={errores.password} onblur={() => validarCampo('password')} />
+						<PasswordField label="Contraseña" bind:value={password} required autocomplete="new-password" error={errores.password} onfocus={() => (foco = 'password')} onblur={() => { validarCampo('password'); desenfocar(); }} />
 						{#if password}
 							<div class="mt-1.5 flex items-center gap-1.5" aria-live="polite">
 								{#each [1, 2, 3, 4] as nivel}
@@ -180,19 +233,20 @@
 						required
 						autocomplete="new-password"
 						error={!coinciden || errores.confirm ? 'No coincide con la contraseña.' : ''}
-						onblur={() => validarCampo('confirm')}
+						onfocus={() => (foco = 'confirm')}
+						onblur={() => { validarCampo('confirm'); desenfocar(); }}
 					/>
 				</fieldset>
 
 				<fieldset class="min-w-0 space-y-4 border-t border-ink-300 pt-6 md:border-t-0 md:pt-0 md:pl-8">
 					<legend class="type-kicker mb-1">Persona</legend>
 					<div>
-						<Input label="Nombre" bind:value={firstName} placeholder="Ej.: Juan" required autocomplete="given-name" error={errores.firstName} onblur={() => validarCampo('firstName')} />
+						<Input label="Nombre" bind:value={firstName} placeholder="Ej.: Juan" required autocomplete="given-name" error={errores.firstName} onfocus={() => (foco = 'firstName')} onblur={() => { validarCampo('firstName'); desenfocar(); }} />
 						{#if !errores.firstName}<p class="mt-1 text-caption text-ink-600">Tu nombre de pila.</p>{/if}
 					</div>
 					<Input label="Segundos nombres (opcional, coma-separados)" bind:value={middleNames} placeholder="Ej.: Carlos, Andrés" autocomplete="additional-name" />
 					<div>
-						<Input label="Apellidos (coma-separados)" bind:value={lastNames} placeholder="Ej.: Pérez, Gómez" required autocomplete="family-name" error={errores.lastNames} onblur={() => validarCampo('lastNames')} />
+						<Input label="Apellidos (coma-separados)" bind:value={lastNames} placeholder="Ej.: Pérez, Gómez" required autocomplete="family-name" error={errores.lastNames} onfocus={() => (foco = 'lastNames')} onblur={() => { validarCampo('lastNames'); desenfocar(); }} />
 						{#if !errores.lastNames}<p class="mt-1 text-caption text-ink-600">Al menos uno, coma-separados si son varios.</p>{/if}
 					</div>
 				</fieldset>
