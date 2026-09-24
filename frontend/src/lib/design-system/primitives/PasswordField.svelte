@@ -11,6 +11,7 @@
 	 * @prop {string} [autocomplete] - Hint de autocompletado.
 	 */
 	import type { HTMLInputAttributes } from 'svelte/elements';
+	import type { Snippet } from 'svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
 	import { Eye, EyeOff } from '@lucide/svelte';
 
@@ -18,6 +19,8 @@
 		value: string;
 		label?: string;
 		error?: string;
+		/** Aviso inline junto al ojo (ej.: Bloq Mayús). */
+		aviso?: Snippet;
 	}
 
 	let {
@@ -26,6 +29,7 @@
 		error,
 		required = false,
 		autocomplete = 'current-password',
+		aviso,
 		...rest
 	}: Props = $props();
 
@@ -46,19 +50,24 @@
 				class="field-control pr-10 placeholder:text-ink-600/50 {error ? 'field-control-error' : ''}"
 				{...rest}
 			/>
-			<button
-				type="button"
-				class="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer text-ink-600 hover:text-ink-900"
-				onclick={() => (mostrar = !mostrar)}
-				aria-label={mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-				aria-pressed={mostrar}
-			>
-				{#if mostrar}
-					<EyeOff size={17} />
-				{:else}
-					<Eye size={17} />
+			<div class="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-1.5">
+				{#if aviso}
+					{@render aviso()}
 				{/if}
-			</button>
+				<button
+					type="button"
+					class="cursor-pointer text-ink-600 hover:text-ink-900"
+					onclick={() => (mostrar = !mostrar)}
+					aria-label={mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+					aria-pressed={mostrar}
+				>
+					{#if mostrar}
+						<EyeOff size={17} />
+					{:else}
+						<Eye size={17} />
+					{/if}
+				</button>
+			</div>
 		</div>
 	{/snippet}
 </Field>

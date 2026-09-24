@@ -39,6 +39,13 @@
 		foco = campo;
 	}
 
+	/** Al salir, solo limpia si el foco abandonó el formulario (evita parpadeo al tabular). */
+	function desenfocar(): void {
+		requestAnimationFrame(() => {
+			if (!(document.activeElement instanceof HTMLInputElement)) foco = null;
+		});
+	}
+
 	/** Detecta Bloq Mayús en el campo de contraseña (keyup + click inicial). */
 	function vigilarCaps(e: KeyboardEvent): void {
 		if (e.getModifierState) capsLock = e.getModifierState('CapsLock');
@@ -105,10 +112,6 @@
 						{#if reqPassword}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
 						8 caracteres como mínimo
 					</li>
-					<li class="flex items-center gap-2 {capsLock ? 'text-warning' : 'text-ink-600'}">
-						{#if capsLock}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
-						Bloq Mayús desactivado
-					</li>
 				{:else if foco === 'identidad'}
 					<li class="flex items-center gap-2 {reqIdentidad ? 'text-success' : 'text-ink-600'}">
 						{#if reqIdentidad}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
@@ -134,9 +137,17 @@
 				required
 				autocomplete="username"
 				onfocus={() => enfocar('identidad')}
-				onblur={() => (foco = null)}
+				onblur={desenfocar}
 			/>
-			<PasswordField label="Contraseña" bind:value={password} required autocomplete="current-password" onkeyup={vigilarCaps} onkeydown={vigilarCaps} onfocus={() => enfocar('password')} onblur={() => (foco = null)} />
+			<PasswordField label="Contraseña" bind:value={password} required autocomplete="current-password" onkeyup={vigilarCaps} onkeydown={vigilarCaps} onfocus={() => enfocar('password')} onblur={desenfocar}>
+				{#snippet aviso()}
+					{#if capsLock}
+						<span role="status" title="Tenés Bloq Mayús activado" class="text-warning">
+							<Keyboard size={15} />
+						</span>
+					{/if}
+				{/snippet}
+			</PasswordField>
 			<p><a href="/account-recovery" class="text-caption underline hover:text-brand">¿Olvidaste tu contraseña?</a></p>
 			{#if capsLock}
 				<p role="status" class="flex items-center gap-1.5 text-caption text-warning">
