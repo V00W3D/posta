@@ -39,6 +39,14 @@
 	let esAutor = $derived(session.esAutor(posta.author_id));
 	let accent = $derived(categorias.acentoDe(posta.categoria));
 
+	/** Cuerpos largos se colapsan; el umbral vive acá (presentación, no dominio). */
+	const UMBRAL_CUERPO = 220;
+	let cuerpoLargo = $derived((posta.cuerpo?.length ?? 0) > UMBRAL_CUERPO);
+	let expandido = $state(false);
+	let cuerpoVisible = $derived(
+		!cuerpoLargo || expandido ? (posta.cuerpo ?? '') : (posta.cuerpo ?? '').slice(0, UMBRAL_CUERPO) + '…'
+	);
+
 	const resolver = createAction(() => postasApi.resolver(posta.id), {
 		ok: 'Posta resuelto',
 		fallback: 'Error al resolver',
@@ -63,7 +71,9 @@
 </script>
 
 <article
-	class="group flex flex-col border border-ink-200 bg-paper-raised px-5 pt-5 pb-4 transition-[border-color] duration-(--duration-base) hover:border-ink-300"
+	class="group flex flex-col border border-ink-200 bg-paper-raised px-5 pt-5 pb-4 transition-[border-color] duration-(--duration-base) hover:border-ink-300 {posta.resolved
+		? 'opacity-60'
+		: ''}"
 	style="border-top: 2px solid {accent}; border-radius: var(--radius-xs);"
 >
 	<!-- Header: kicker + mapa -->
@@ -91,10 +101,19 @@
 
 	<!-- Título + cuerpo -->
 	<h3 class="font-display text-body-lg leading-snug font-semibold text-ink-900">
-		{posta.titulo}
+		<a href="/postas/{posta.id}" class="hover:text-brand">{posta.titulo}</a>
 	</h3>
 	{#if posta.cuerpo}
-		<p class="mt-2 line-clamp-3 text-body leading-relaxed text-ink-700">{posta.cuerpo}</p>
+		<p class="mt-2 text-body leading-relaxed text-ink-700">{cuerpoVisible}</p>
+		{#if cuerpoLargo}
+			<button
+				type="button"
+				class="mt-1 cursor-pointer self-start text-caption underline hover:text-brand"
+				onclick={() => (expandido = !expandido)}
+			>
+				{expandido ? 'ver menos' : 'ver más'}
+			</button>
+		{/if}
 	{/if}
 
 	<!-- Footer: autor + fecha -->

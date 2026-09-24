@@ -8,9 +8,12 @@
 	 */
 
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { createResource } from '$lib/core/async.svelte';
 	import { postasApi } from '$lib/features/postas/api';
 	import { categorias } from '$lib/stores/categorias.svelte';
+	import { session } from '$lib/stores/session.svelte';
+	import { toast } from '$lib/stores/toast.svelte';
 	import { fechaPortada } from '$lib/utils/format';
 	import PostaCard from '$lib/features/postas/PostaCard.svelte';
 	import PostaForm from '$lib/features/postas/PostaForm.svelte';
@@ -27,13 +30,23 @@
 	let categoriaElegida: string = $state('Todas');
 	let formAbierto = $state(false);
 
-	/** La cartelera: filtro en cliente sobre datos ya cargados (sin re-fetch). */
+	/**
+	 * La cartelera: filtro en cliente sobre datos ya cargados (sin re-fetch).
+	 * El backend ya ordena `ORDER BY created_at DESC` (store.rs); se reordena
+	 * en cliente como defensa ante un backend que no garantice el orden.
+	 */
 	let cartelera = $derived(
 		!postas.data
 			? []
-			: categoriaElegida === 'Todas'
-				? postas.data
-				: postas.data.filter((p) => p.categoria === categoriaElegida)
+			: (categoriaElegida === 'Todas'
+					? [...postas.data]
+					: postas.data.filter((p) => p.categoria === categoriaElegida)
+				).sort((a, b) => b.created_at.localeCompare(a.created_at))
+	);
+
+	/** Etiqueta del filtro activo para el estado vacío. */
+	let etiquetaFiltro = $derived(
+		categoriaElegida === 'Todas' ? '' : categorias.etiquetaDe(categoriaElegida)
 	);
 
 	/** Fecha del masthead — una sola vez al montar. */
@@ -48,6 +61,16 @@
 		formAbierto = false;
 		postas.reload();
 	}
+
+	// Propósito: anónimos van a /login con aviso; logueados abren el modal.
+	async function publicar() {
+		if (!session.autenticado) {
+			toast.show('info', 'Entrá para publicar');
+			await goto('/login');
+			return;
+		}
+		formAbierto = true;
+	}
 </script>
 
 <Masthead {fecha}>
@@ -58,6 +81,12 @@
 
 <!-- Contenido: columnas tipo clasificados -->
 <main class="mx-auto max-w-5xl px-4 py-8">
+	{#if !postas.loading && !postas.error && postas.data}
+		<p class="mb-4 text-caption text-ink-600" role="status">
+			{cartelera.length}
+			{cartelera.length === 1 ? 'posta' : 'postas'} · de más nuevo a más viejo
+		</p>
+	{/if}
 	{#if postas.loading}
 		<!-- Skeleton loading: cards fantasma en columnas -->
 		<div class="classifieds">
@@ -76,7 +105,14 @@
 			<Button variant="secondary" onclick={() => postas.reload()}>Reintentar</Button>
 		</div>
 	{:else if cartelera.length === 0}
-		<EmptyState />
+		{#if categoriaElegida === 'Todas'}
+			<EmptyState />
+		{:else}
+			<EmptyState
+				title="Nada en {etiquetaFiltro}"
+				subtitle="Todavía no hay postas en esta sección. Probá con otra o publicá la primera."
+			/>
+		{/if}
 	{:else}
 		<div class="classifieds">
 			{#each cartelera as posta (posta.id)}
@@ -89,7 +125,7 @@
 <!-- Botón de publicar: sello, no círculo flotante genérico -->
 <button
 	class="fixed right-6 bottom-6 z-20 flex cursor-pointer items-center gap-2 rounded-sm bg-brand px-4 py-2.5 text-sm font-medium text-on-brand shadow-sm transition-colors hover:bg-brand-ink"
-	onclick={() => (formAbierto = true)}
+	onclick={publicar}
 >
 	<PenLine size={16} />
 	<span>Publicar</span>

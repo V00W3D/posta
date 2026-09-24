@@ -11,12 +11,14 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
+	import { Eye, EyeOff } from '@lucide/svelte';
 
 	let identidad = $state('');
 	let password = $state('');
 	let recordar = $state(true);
 	let error = $state('');
 	let cargando = $state(false);
+	let mostrarPassword = $state(false);
 
 	// Propósito: valida, pide el token, lo persiste y vuelve a la cartelera.
 	async function entrar(event: SubmitEvent) {
@@ -30,7 +32,7 @@
 		try {
 			const r = await authApi.login(identidad.trim(), password);
 			session.login(r.token, r.user_id, recordar);
-			toast.show('success', '¡Sesión iniciada!');
+			toast.show('success', `Hola, ${identidad.trim()}`);
 			await goto('/');
 		} catch (e) {
 			error = e instanceof Error ? e.message : 'No pudiste entrar, probá de nuevo.';
@@ -50,7 +52,28 @@
 
 	<form onsubmit={entrar} class="space-y-4">
 		<Input label="Usuario o email" bind:value={identidad} placeholder="Ej.: juanvecino" required autocomplete="username" />
-		<Input label="Contraseña" bind:value={password} type="password" required autocomplete="current-password" />
+		<Field label="Contraseña" required>
+			{#snippet children(id)}
+				<div class="relative">
+					<input
+						id={id}
+						type={mostrarPassword ? 'text' : 'password'}
+						bind:value={password}
+						required
+						autocomplete="current-password"
+						class="field-control pr-10 placeholder:text-ink-600/50 focus:border-brand focus:outline-none"
+					/>
+					<button
+						type="button"
+						class="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer text-ink-600 hover:text-ink-900"
+						onclick={() => (mostrarPassword = !mostrarPassword)}
+						aria-label={mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+					>
+						{#if mostrarPassword}<EyeOff size={17} />{:else}<Eye size={17} />{/if}
+					</button>
+				</div>
+			{/snippet}
+		</Field>
 
 		<Field label="Mantené mi sesión">
 			{#snippet children(id)}

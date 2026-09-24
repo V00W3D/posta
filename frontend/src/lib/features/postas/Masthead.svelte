@@ -8,8 +8,11 @@
  * @prop {string} fecha - Fecha editorial ("viernes 12 de septiembre...").
  */
 import ThemeToggle from '$lib/features/postas/ThemeToggle.svelte';
+import Button from '$lib/design-system/primitives/Button.svelte';
 import { goto } from '$app/navigation';
 import { session } from '$lib/stores/session.svelte';
+import { toast } from '$lib/stores/toast.svelte';
+import { LogOut } from '@lucide/svelte';
 import type { Snippet } from 'svelte';
 
 interface Props {
@@ -21,11 +24,15 @@ interface Props {
 
 let { fecha, navegacion }: Props = $props();
 
-// Propósito: cierra la sesión y vuelve a la cartelera sin sesión.
+// Propósito: cierra la sesión, avisa y vuelve a la cartelera sin sesión.
 async function salir() {
 	session.logout();
+	toast.show('info', 'Sesión cerrada');
 	await goto('/');
 }
+
+// Inicial del avatar: primer carácter del id (lo único que guarda la sesión).
+let inicial = $derived(session.userId ? session.userId[0]?.toUpperCase() ?? 'V' : 'V');
 </script>
 
 <header class="border-b border-ink-300 bg-paper px-4 pt-5 pb-3">
@@ -39,17 +46,22 @@ async function salir() {
 		<div class="flex items-center gap-2 pb-1">
 			<ThemeToggle />
 			{#if session.autenticado}
-				<span class="max-w-32 truncate text-caption text-ink-600">{session.userId}</span>
-				<button
-					type="button"
-					class="cursor-pointer text-caption underline hover:text-brand"
-					onclick={salir}
+				<span
+					class="flex h-7 w-7 items-center justify-center rounded-full bg-brand text-[13px] font-semibold text-on-brand"
+					title={session.userId}
+					aria-label="Sesión iniciada"
 				>
-					Salir
-				</button>
+					{inicial}
+				</span>
+				<Button variant="ghost" size="sm" onclick={salir} aria-label="Cerrar sesión">
+					<LogOut size={15} />
+					<span>Salir</span>
+				</Button>
 			{:else}
-				<a href="/login" class="text-caption underline hover:text-brand">Entrar</a>
-				<a href="/register" class="text-caption underline hover:text-brand">Registrarse</a>
+				<Button variant="secondary" size="sm" onclick={() => goto('/register')}>
+					Registrarse
+				</Button>
+				<Button variant="brand" size="sm" onclick={() => goto('/login')}>Entrar</Button>
 			{/if}
 		</div>
 	</div>
