@@ -2,6 +2,8 @@
 // una sola conexión (BEGIN/COMMIT solo valen ahí). Los errores viajan por el
 // `From` único de `AppError`; 0 filas es `NotFound` vía `query_opt` + `req`.
 
+use std::marker::PhantomData;
+
 use tokio_postgres::types::ToSql;
 use uuid::Uuid;
 
@@ -38,6 +40,55 @@ pub fn req<T>(opt: Option<T>, err: impl FnOnce() -> crate::utils::error::AppErro
 /// Consulta sobre UNA conexión ya pedida que devuelve exactamente una fila (0 filas → NotFound).
 pub async fn one_en(c: &deadpool_postgres::Client, sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<tokio_postgres::Row, crate::utils::error::AppError> {
     req(c.query_opt(sql, params).await?, || crate::utils::error::AppError::NotFound)
+}
+
+/// Id tipado sobre `Uuid`: el marcador distingue tablas sin duplicar impls.
+/// Los servicios reciben estos tipos y ningún id crudo sale del gateway.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct Id<T>(pub Uuid, PhantomData<T>);
+
+/// Marca filas de `users`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct User;
+/// Marca filas de `devices`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct Device;
+/// Marca filas de `roles` (catálogo semilla).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct Role;
+/// Marca filas de `device_types` (catálogo semilla).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct DeviceType;
+
+/// Id de `users`.
+pub type UserId = Id<User>;
+/// Id de `devices`.
+pub type DeviceId = Id<Device>;
+/// Id de `roles`.
+pub type RoleId = Id<Role>;
+/// Id de `device_types`.
+pub type DeviceTypeId = Id<DeviceType>;
+
+impl<T> Id<T> {
+    /// Expone el `Uuid` interno para bindear parámetros.
+    pub fn as_uuid(&self) -> &Uuid {
+        &self.0
+    }
+}
+
+impl<T> From<Uuid> for Id<T> {
+    fn from(id: Uuid) -> Self {
+        Self(id, PhantomData)
+    }
+}
+
+impl<T> FromRow for Id<T> {
+    fn from_row(row: &tokio_postgres::Row) -> Result<Self, crate::utils::error::AppError> {
+        let id: Uuid = row
+            .try_get("id")
+            .map_err(|e| crate::utils::error::AppError::internal(e.to_string()))?;
+        Ok(Self(id, PhantomData))
+    }
 }
 
 /// Mapea una fila de la base a un valor tipado por nombre de columna.
@@ -99,14 +150,15 @@ pub async fn tx<T>(
     }
     out
 }
-/// Lee el id (`Uuid`) de una fila de catálogo semilla por nombre; la tabla se
+/// Lee el id tipado de una fila de catálogo semilla por nombre; la tabla se
 /// valida contra lista blanca porque se interpola (no puede ser parámetro).
-pub async fn seed_id(
+pub async fn seed_id<T>(
     c: &deadpool_postgres::Client,
     tabla: &str,
     nombre: &str,
-) -> Result<Uuid, crate::utils::error::AppError> {
-    Ok(seed(c, tabla, nombre).await?.get(0))
+) -> Result<Id<T>, crate::utils::error::AppError> {
+    let id: Uuid = seed(c, tabla, nombre).await?.get(0);
+    Ok(Id(id, PhantomData))
 }
 /// Inserta una fila con `RETURNING id` sobre una conexión ya pedida y devuelve
 /// el id (`Uuid`) generado.

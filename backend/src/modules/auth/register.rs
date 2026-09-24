@@ -4,7 +4,8 @@ use validator::Validate;
 
 use utoipa::ToSchema;
 
-use crate::modules::auth::users::{NameColumns, UserId, Users};
+use crate::modules::auth::users::{Devices, NameColumns, Sessions, UserId, Users};
+use crate::utils::db::{DeviceTypeId, RoleId};
 use crate::utils::normalize;
 use crate::utils::{crypto::{generate_token, hash_password, hash_token}, db, error::AppError};
 use crate::utils::routes::{Access, Endpoint, ErrorCase, Method};
@@ -47,22 +48,6 @@ pub struct Output {
     /// Id del usuario creado, en formato uuid.
     #[schema(value_type = String)]
     pub user_id: Uuid,
-}
-
-/// Parte los nombres ya limpios en las columnas que pide el `UNNEST` de `user_names`
-/// (`position` es `i16` porque la columna es `SMALLINT`).
-fn split_names<'a>(first: &'a str, middle: &'a [String], last: &'a [String]) -> NameColumns<'a> {
-    let mut kinds = vec!["first"];
-    let mut names = vec![first];
-    let mut positions: Vec<i16> = vec![1];
-    for (kind, list) in [("additional", middle), ("last", last)] {
-        for (i, n) in list.iter().enumerate() {
-            kinds.push(kind);
-            names.push(n);
-            positions.push(i16::try_from(i + 1).expect("más nombres que un SMALLINT"));
-        }
-    }
-    NameColumns { kinds, names, positions }
 }
 
 /// Arma la huella del dispositivo inicial de registro para un usuario.
@@ -114,17 +99,17 @@ impl Endpoint for Register {
         let pass_hash = hash_password(&input.password).await?;
         let (token, token_hash) = generate_token();
         db::tx(async |c| {
-            let role_id = Users::seed_id(c, "roles", "user").await?;
-            let device_type_id = Users::seed_id(c, "device_types", "web").await?;
+            let role_id: RoleId = db::seed_id(c, "roles", "user").await?;
+            let device_type_id: DeviceTypeId = db::seed_id(c, "device_types", "web").await?;
 
             let user_id = Users::create(c, &input.username, &pass_hash, &input.email, &role_id).await?;
 
-            let cols = split_names(&input.first_name, &input.middle_names, &input.last_names);
+            let cols = NameColumns::new(&input.first_name, &input.middle_names, &input.last_names);
             Users::save_names(c, &user_id, &cols).await?;
 
-            let device_id = Users::create_device(c, &device_type_id, &device_fp(&user_id)).await?;
+            let device_id = Devices::create(c, &device_type_id, &device_fp(&user_id)).await?;
 
-            Users::create_session(c, &user_id, &device_id, &token_hash).await?;
+            Sessions::open(c, &user_id, &device_id, &token_hash).await?;
 
             let uid = user_id.0;
             tracing::info!(%uid, "usuario registrado");
