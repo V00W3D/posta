@@ -120,9 +120,6 @@
 					</li>
 				{/if}
 			</ul>
-			<p class="mt-6 text-body">
-				¿No tenés cuenta? <a href="/register" class="underline hover:text-brand">Registrate</a>
-			</p>
 		</div>
 
 		<form
