@@ -44,6 +44,21 @@ ON CONFLICT (slug) DO NOTHING;
 --         El anillo se armó encadenando los 49 ways outer (766 puntos).
 -- Si la fuente se reemplaza por el límite oficial de IGN, este archivo se regenera.
 
+-- Zonas nombradas globales sin polígono (boundary NULL): existen en catálogo
+-- y banderas, pero no verifican ni auto-resuelven. Nombres EXACTOS así porque
+-- las postas demo los usan tal cual. Fuente country: ISO-2 real.
+INSERT INTO zones (code, name, kind, country, boundary, source) VALUES
+    ('MAD',  'Madrid',            'ciudad', 'ES', NULL, 'Catálogo global sin polígono — verificar por nombre no aplica'),
+    ('CDMX', 'Ciudad de México',  'ciudad', 'MX', NULL, 'Catálogo global sin polígono — verificar por nombre no aplica'),
+    ('LIM',  'Lima',              'ciudad', 'PE', NULL, 'Catálogo global sin polígono — verificar por nombre no aplica'),
+    ('BCN',  'Barcelona',         'ciudad', 'ES', NULL, 'Catálogo global sin polígono — verificar por nombre no aplica'),
+    ('BUE',  'Buenos Aires',      'ciudad', 'AR', NULL, 'Catálogo global sin polígono — verificar por nombre no aplica'),
+    ('BOG',  'Bogotá',            'ciudad', 'CO', NULL, 'Catálogo global sin polígono — verificar por nombre no aplica'),
+    ('MVD',  'Montevideo',        'ciudad', 'UY', NULL, 'Catálogo global sin polígono — verificar por nombre no aplica'),
+    ('ROM',  'Roma',              'ciudad', 'IT', NULL, 'Catálogo global sin polígono — verificar por nombre no aplica'),
+    ('STG',  'Santiago',          'ciudad', 'CL', NULL, 'Catálogo global sin polígono — verificar por nombre no aplica')
+ON CONFLICT (code) DO NOTHING;
+
 INSERT INTO zones (code, name, kind, country, boundary, source) VALUES (
     'SMT',
     'San Miguel de Tucumán',

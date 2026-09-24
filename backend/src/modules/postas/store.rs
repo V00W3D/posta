@@ -193,9 +193,12 @@ impl Zonas {
         filas.iter().map(Zona::from_row).collect()
     }
 
-    /// Lista nombre, código y boundary de todas las zonas (`[[lat, lng], ...]`).
+    /// Lista nombre, código y boundary de las zonas con polígono
+    /// (`[[lat, lng], ...]`). Las zonas nombradas sin polígono (boundary NULL:
+    /// existen en catálogo y banderas pero no verifican) se saltean acá, por
+    /// eso verificar/autoresolve dan fuera/NULL aunque la ciudad exista por nombre.
     pub async fn boundaries() -> Result<Vec<(String, String, String, serde_json::Value)>, AppError> {
-        let filas = crate::utils::db::query("SELECT code, name, country, boundary::TEXT AS boundary FROM zones", &[]).await?;
+        let filas = crate::utils::db::query("SELECT code, name, country, boundary::TEXT AS boundary FROM zones WHERE boundary IS NOT NULL", &[]).await?;
         filas
             .iter()
             .map(|r| {

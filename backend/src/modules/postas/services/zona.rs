@@ -6,8 +6,10 @@ use crate::modules::postas::contracts::zona::VerificarZona;
 use crate::modules::postas::store::Zonas;
 use crate::utils::error::AppError;
 
-/// Verifica si el punto cae dentro de alguna zona; devuelve la primera que
-/// lo contiene (o fuera con null).
+/// Verifica si el punto cae dentro de alguna zona con polígono; devuelve la
+/// primera que lo contiene (o fuera con null). Sin cambios de contrato: fuera
+/// es fuera aunque la ciudad exista por nombre (zona nombrada sin polígono no
+/// verifica; el vecino igual puede escribirla a mano al crear la posta).
 pub async fn execute(lat: f64, lng: f64) -> Result<VerificarZona, AppError> {
     for (name, code, country, boundary) in Zonas::boundaries().await? {
         if contiene(&boundary, lat, lng) {

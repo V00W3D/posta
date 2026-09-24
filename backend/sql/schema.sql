@@ -129,6 +129,10 @@ CREATE INDEX idx_categorias_active_sort ON categorias(active, sort_order);
 -- Polígonos de delimitación urbana para validar publicaciones hiperlocales.
 -- boundary: Estructura GeoJSON/Array de coordenadas [[lat, lng], ...] evaluadas
 --           mediante el algoritmo point-in-polygon (sin dependencia obligada de PostGIS).
+--           NULL = zona nombrada sin polígono: existe en catálogo y banderas,
+--           pero no verifica ni auto-resuelve (verificar/autoresolve solo miran
+--           filas con boundary NOT NULL; fuera = fuera aunque la ciudad exista
+--           por nombre, el vecino igual puede escribirla a mano).
 -- ----------------------------------------------------------------------------
 CREATE TABLE zones (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -136,7 +140,7 @@ CREATE TABLE zones (
     name       TEXT NOT NULL UNIQUE CHECK (char_length(name) BETWEEN 1 AND 120),
     kind       TEXT NOT NULL DEFAULT 'ciudad',
     country    TEXT NOT NULL DEFAULT 'AR',
-    boundary   JSONB NOT NULL,
+    boundary   JSONB,
     source     TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
