@@ -1,4 +1,5 @@
 pub mod register;
+pub mod users;
 
 use crate::modules::auth::register::Register;
 use crate::utils::routes::{Entry, endpoint_of};

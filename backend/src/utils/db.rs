@@ -39,6 +39,44 @@ pub fn req<T>(opt: Option<T>, err: impl FnOnce() -> crate::utils::error::AppErro
 pub async fn one_en(c: &deadpool_postgres::Client, sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<tokio_postgres::Row, crate::utils::error::AppError> {
     req(c.query_opt(sql, params).await?, || crate::utils::error::AppError::NotFound)
 }
+
+/// Maps a single database row into a typed value by column name.
+/// Implementations must use `try_get("column")`, never positional indexes,
+/// so a column reorder cannot silently shift values.
+pub trait FromRow: Sized {
+    /// Builds one value from the given row; fails with a typed error on bad shape.
+    fn from_row(row: &tokio_postgres::Row) -> Result<Self, crate::utils::error::AppError>;
+}
+
+/// Runs a query on an already held connection and maps the single
+/// resulting row (zero rows become `NotFound`).
+pub async fn one_en_as<T: FromRow>(
+    c: &deadpool_postgres::Client,
+    sql: &str,
+    params: &[&(dyn ToSql + Sync)],
+) -> Result<T, crate::utils::error::AppError> {
+    T::from_row(&one_en(c, sql, params).await?)
+}
+
+/// Runs a query with a pooled connection and maps the single resulting row.
+pub async fn query_one_as<T: FromRow>(
+    sql: &str,
+    params: &[&(dyn ToSql + Sync)],
+) -> Result<T, crate::utils::error::AppError> {
+    one_en_as(&cliente().await?, sql, params).await
+}
+
+/// Runs a query with a pooled connection and maps every resulting row.
+pub async fn query_many_as<T: FromRow>(
+    sql: &str,
+    params: &[&(dyn ToSql + Sync)],
+) -> Result<Vec<T>, crate::utils::error::AppError> {
+    query(sql, params)
+        .await?
+        .iter()
+        .map(T::from_row)
+        .collect()
+}
 /// Ejecuta una escritura y devuelve filas afectadas.
 pub async fn execute(sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<u64, crate::utils::error::AppError> {
     Ok(cliente().await?.execute(sql, params).await?)

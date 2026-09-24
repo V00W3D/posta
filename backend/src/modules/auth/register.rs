@@ -4,6 +4,7 @@ use validator::Validate;
 
 use utoipa::ToSchema;
 
+use crate::modules::auth::users::{NameColumns, UserId, Users};
 use crate::utils::normalize;
 use crate::utils::{crypto::{generate_token, hash_password, hash_token}, db, error::AppError};
 use crate::utils::routes::{Access, Endpoint, ErrorCase, Method};
@@ -48,16 +49,9 @@ pub struct Output {
     pub user_id: Uuid,
 }
 
-/// Columnas ya listas para el `UNNEST` de `user_names`.
-struct Columnas<'a> {
-    kinds: Vec<&'a str>,
-    names: Vec<&'a str>,
-    positions: Vec<i16>,
-}
-
-/// Parte los nombres ya limpios en las columnas que pide el `UNNEST` de
-/// `user_names` (`position` es `i16` porque la columna es `SMALLINT`).
-fn split_names<'a>(first: &'a str, middle: &'a [String], last: &'a [String]) -> Columnas<'a> {
+/// Splits the cleaned names into the columns the `user_names` `UNNEST` needs
+/// (`position` is `i16` because the column is `SMALLINT`).
+fn split_names<'a>(first: &'a str, middle: &'a [String], last: &'a [String]) -> NameColumns<'a> {
     let mut kinds = vec!["first"];
     let mut names = vec![first];
     let mut positions: Vec<i16> = vec![1];
@@ -68,12 +62,12 @@ fn split_names<'a>(first: &'a str, middle: &'a [String], last: &'a [String]) -> 
             positions.push(i16::try_from(i + 1).expect("más nombres que un SMALLINT"));
         }
     }
-    Columnas { kinds, names, positions }
+    NameColumns { kinds, names, positions }
 }
 
-/// Huella del dispositivo inicial de registro para un usuario dado.
-fn device_fp(user_id: &Uuid) -> String {
-    hash_token(&format!("register-{user_id}"))
+/// Builds the initial registration device fingerprint for a user.
+fn device_fp(user_id: &UserId) -> String {
+    hash_token(&format!("register-{}", user_id.0))
 }
 
 /// Declara `POST /register` en el registro único.
@@ -120,53 +114,21 @@ impl Endpoint for Register {
         let pass_hash = hash_password(&input.password).await?;
         let (token, token_hash) = generate_token();
         db::tx(async |c| {
-            let role_id = db::seed_id(c, "roles", "user").await?;
-            let device_type_id = db::seed_id(c, "device_types", "web").await?;
+            let role_id = Users::seed_id(c, "roles", "user").await?;
+            let device_type_id = Users::seed_id(c, "device_types", "web").await?;
 
-            let user_id = db::insert_id(
-                c,
-                r#"
-                INSERT INTO users (username, pass_hash, email, role_id)
-                VALUES ($1, $2, $3, $4)
-                RETURNING id
-                "#,
-                &[&input.username, &pass_hash, &input.email, &role_id],
-            )
-            .await?;
+            let user_id = Users::create(c, &input.username, &pass_hash, &input.email, &role_id).await?;
 
             let cols = split_names(&input.first_name, &input.middle_names, &input.last_names);
-            c.execute(
-                r#"
-                INSERT INTO user_names (user_id, kind, name, position)
-                SELECT $1::UUID, t.k, t.n, t.p
-                FROM UNNEST($2::TEXT[], $3::TEXT[], $4::INT2[]) AS t (k, n, p)
-                "#,
-                &[&user_id, &cols.kinds, &cols.names, &cols.positions],
-            )
-            .await?;
+            Users::save_names(c, &user_id, &cols).await?;
 
-            let device_id = db::insert_id(
-                c,
-                r#"
-                INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent)
-                VALUES ($1, $2, 'posta-register')
-                RETURNING id
-                "#,
-                &[&device_type_id, &device_fp(&user_id)],
-            )
-            .await?;
+            let device_id = Users::create_device(c, &device_type_id, &device_fp(&user_id)).await?;
 
-            c.execute(
-                r#"
-                INSERT INTO sessions (user_id, device_id, token_hash, expires_at)
-                VALUES ($1, $2, $3, NOW() + INTERVAL '30 days')
-                "#,
-                &[&user_id, &device_id, &token_hash],
-            )
-            .await?;
+            Users::create_session(c, &user_id, &device_id, &token_hash).await?;
 
-            tracing::info!(%user_id, "usuario registrado");
-            Ok(Output { token, user_id })
+            let uid = user_id.0;
+            tracing::info!(%uid, "usuario registrado");
+            Ok(Output { token, user_id: user_id.0 })
         })
         .await
     }
