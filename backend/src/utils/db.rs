@@ -29,7 +29,7 @@ pub async fn query_one(sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<toki
     // Va por query_opt para que 0 filas sea NotFound (404) y no 500:
     // el error de fila de tokio-postgres no trae SqlState y caía en Internal.
     let c = cliente().await?;
-    one_en(&c, sql, params).await
+    one(&c, sql, params).await
 }
 /// Ejecuta una consulta que devuelve cero o una fila.
 pub async fn query_opt(sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<Option<tokio_postgres::Row>, crate::utils::error::AppError> {
@@ -40,7 +40,7 @@ pub fn req<T>(opt: Option<T>, err: impl FnOnce() -> crate::utils::error::AppErro
     opt.ok_or_else(err)
 }
 /// Consulta sobre UNA conexión ya pedida que devuelve exactamente una fila (0 filas → NotFound).
-pub async fn one_en(c: &Conn, sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<tokio_postgres::Row, crate::utils::error::AppError> {
+pub async fn one(c: &Conn, sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<tokio_postgres::Row, crate::utils::error::AppError> {
     req(c.query_opt(sql, params).await?, || crate::utils::error::AppError::NotFound)
 }
 /// Escritura sobre una conexión ya pedida; descarta el conteo de filas.
@@ -96,12 +96,6 @@ impl<T> Id<T> {
     }
 }
 
-impl<T> From<Uuid> for Id<T> {
-    fn from(id: Uuid) -> Self {
-        Self(id, PhantomData)
-    }
-}
-
 impl<T> FromRow for Id<T> {
     fn from_row(row: &tokio_postgres::Row) -> Result<Self, crate::utils::error::AppError> {
         let id: Uuid = row
@@ -122,35 +116,14 @@ pub trait FromRow: Sized {
 
 /// Corre la consulta sobre una conexión ya pedida y mapea la única
 /// fila que sale (cero filas se vuelve `NotFound`).
-pub async fn one_en_as<T: FromRow>(
+pub async fn one_as<T: FromRow>(
     c: &Conn,
     sql: &str,
     params: &[&(dyn ToSql + Sync)],
 ) -> Result<T, crate::utils::error::AppError> {
-    T::from_row(&one_en(c, sql, params).await?)
+    T::from_row(&one(c, sql, params).await?)
 }
 
-/// Corre la consulta con una conexión del pool y mapea la única fila que sale.
-/// Cero filas se vuelve `NotFound`; el resto viaja por el `From` único.
-pub async fn query_one_as<T: FromRow>(
-    sql: &str,
-    params: &[&(dyn ToSql + Sync)],
-) -> Result<T, crate::utils::error::AppError> {
-    one_en_as(&cliente().await?, sql, params).await
-}
-
-/// Corre la consulta con una conexión del pool y mapea cada fila que sale.
-/// Devuelve el vector vacío si no hay filas; falla si alguna fila no cuadra.
-pub async fn query_many_as<T: FromRow>(
-    sql: &str,
-    params: &[&(dyn ToSql + Sync)],
-) -> Result<Vec<T>, crate::utils::error::AppError> {
-    query(sql, params)
-        .await?
-        .iter()
-        .map(T::from_row)
-        .collect()
-}
 /// Ejecuta una escritura y devuelve filas afectadas.
 pub async fn execute(sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<u64, crate::utils::error::AppError> {
     Ok(cliente().await?.execute(sql, params).await?)
@@ -187,7 +160,7 @@ pub async fn insert_id(
     sql: &str,
     params: &[&(dyn ToSql + Sync)],
 ) -> Result<Uuid, crate::utils::error::AppError> {
-    Ok(one_en(c, sql, params).await?.get(0))
+    Ok(one(c, sql, params).await?.get(0))
 }
 pub async fn seed(
     c: &Conn,
@@ -208,9 +181,11 @@ pub async fn seed(
 
 /// Sintaxis método sobre la conexión pedida; delega en las fns libres de
 /// arriba (única vía con conexión: el método es azúcar, no otra ruta).
+/// El método `one_as` convive con la fn libre `one_as`: el método se llama
+/// como `c.one_as(..)` y la fn como `one_as(c, ..); son la misma vía.
 pub trait DbConn {
-    /// Equivale a `one_en_as` sobre esta conexión.
-    fn una_como<T: FromRow>(
+    /// Equivale a `one_as` sobre esta conexión.
+    fn one_as<T: FromRow>(
         &self,
         sql: &str,
         params: &[&(dyn ToSql + Sync)],
@@ -222,7 +197,7 @@ pub trait DbConn {
         params: &[&(dyn ToSql + Sync)],
     ) -> impl Future<Output = Result<(), crate::utils::error::AppError>>;
     /// Equivale a `seed_id` sobre esta conexión.
-    fn semilla_id<T>(
+    fn seed_id<T>(
         &self,
         tabla: &str,
         nombre: &str,
@@ -236,12 +211,12 @@ pub trait DbConn {
 }
 
 impl DbConn for Conn {
-    async fn una_como<T: FromRow>(
+    async fn one_as<T: FromRow>(
         &self,
         sql: &str,
         params: &[&(dyn ToSql + Sync)],
     ) -> Result<T, crate::utils::error::AppError> {
-        one_en_as(self, sql, params).await
+        one_as(self, sql, params).await
     }
     async fn exec(
         &self,
@@ -250,7 +225,7 @@ impl DbConn for Conn {
     ) -> Result<(), crate::utils::error::AppError> {
         exec(self, sql, params).await
     }
-    async fn semilla_id<T>(
+    async fn seed_id<T>(
         &self,
         tabla: &str,
         nombre: &str,

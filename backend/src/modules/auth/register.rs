@@ -5,9 +5,7 @@ use validator::Validate;
 use utoipa::ToSchema;
 
 use crate::modules::auth::users::{Devices, NameColumns, Sessions, Users};
-use crate::utils::db::{DbConn, DeviceTypeId, RoleId, UserId};
-use crate::utils::normalize;
-use crate::utils::{crypto::{generate_token, hash_password, hash_token}, db, error::AppError};
+use crate::utils::{crypto::{generate_token, hash_password}, db::{self, DbConn, DeviceTypeId, RoleId}, error::AppError, normalize};
 use crate::utils::routes::{Access, Endpoint, ErrorCase, Method};
 
 // La validación vive en los atributos de cada campo; el service no valida.
@@ -49,11 +47,6 @@ pub struct Output {
     /// Id del usuario creado, en formato uuid.
     #[schema(value_type = String)]
     pub user_id: Uuid,
-}
-
-/// Arma la huella del dispositivo inicial de registro para un usuario.
-fn device_fp(user_id: &UserId) -> String {
-    hash_token(&format!("register-{}", user_id.into_uuid()))
 }
 
 /// Declara `POST /register` en el registro único.
@@ -100,14 +93,14 @@ impl Endpoint for Register {
         let pass_hash = hash_password(&input.password).await?;
         let (token, token_hash) = generate_token();
         db::tx(async |c| {
-            let role_id: RoleId = c.semilla_id("roles", "user").await?;
-            let device_type_id: DeviceTypeId = c.semilla_id("device_types", "web").await?;
+            let role_id: RoleId = c.seed_id("roles", "user").await?;
+            let device_type_id: DeviceTypeId = c.seed_id("device_types", "web").await?;
 
             let user_id = Users::create(c, &input.username, &pass_hash, &input.email, &role_id).await?;
 
             Users::save_names(c, &user_id, &NameColumns::new(&input.first_name, &input.middle_names, &input.last_names)).await?;
 
-            let device_id = Devices::create(c, &device_type_id, &device_fp(&user_id)).await?;
+            let device_id = Devices::create(c, &device_type_id, &Devices::fingerprint(&user_id)).await?;
 
             Sessions::open(c, &user_id, &device_id, &token_hash).await?;
 

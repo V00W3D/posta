@@ -4,6 +4,7 @@
 //! El service pasa valores de dominio y recibe ids tipados;
 //! ningún desempaquetado manual de filas sale de este módulo.
 
+use crate::utils::crypto::hash_token;
 use crate::utils::db::{Conn, DbConn, DeviceId, DeviceTypeId, RoleId, UserId};
 use crate::utils::error::AppError;
 
@@ -48,7 +49,7 @@ impl Users {
         email: &str,
         role_id: &RoleId,
     ) -> Result<UserId, AppError> {
-        c.una_como(
+        c.one_as(
             r#"
             INSERT INTO users (username, pass_hash, email, role_id)
             VALUES ($1, $2, $3, $4)
@@ -86,6 +87,11 @@ impl Devices {
     /// Marca del agente que registra el dispositivo inicial (valor fijo de dominio, no input).
     pub const AGENT: &str = "posta-register";
 
+    /// Arma la huella del dispositivo inicial de registro para un usuario.
+    pub fn fingerprint(user_id: &UserId) -> String {
+        hash_token(&format!("register-{}", user_id.into_uuid()))
+    }
+
     /// Inserta el dispositivo inicial del registro y devuelve su id tipado.
     /// Falla si el tipo de dispositivo no existe.
     pub async fn create(
@@ -93,7 +99,7 @@ impl Devices {
         device_type_id: &DeviceTypeId,
         fingerprint_hash: &str,
     ) -> Result<DeviceId, AppError> {
-        c.una_como(
+        c.one_as(
             r#"
             INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent)
             VALUES ($1, $2, $3)
