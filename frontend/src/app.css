@@ -240,6 +240,16 @@ a {
 	background: var(--color-ink-300);
 }
 
+/* Sacudida de formularios auth ante un error (antes vivía solo en
+ * login: register la necesitaba pero no la tenía). */
+@keyframes auth-shake {
+	0%, 100% { transform: translateX(0); }
+	25% { transform: translateX(-5px); }
+	50% { transform: translateX(5px); }
+	75% { transform: translateX(-3px); }
+}
+.animate-shake { animation: auth-shake 0.4s ease; }
+
 /* La carpeta trae su propio @page y paginación en documento.css.
  * No se impone @page global: imprimir desde otra ruta no debe forzar A4. */
 

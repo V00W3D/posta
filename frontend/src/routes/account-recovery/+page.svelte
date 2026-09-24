@@ -5,15 +5,13 @@
 	 *              está en construcción y todavía no hay endpoint en el backend.
 	 *              Plana editorial sobre papel, sin tarjeta flotante.
 	 */
+	import AuthHeader from '$lib/features/auth/AuthHeader.svelte';
 </script>
 
 <svelte:head><title>Recuperar contraseña — Posta</title></svelte:head>
 
 <main class="mx-auto w-full max-w-2xl px-4 py-8">
-	<header class="masthead-rule mb-6">
-		<p class="type-kicker mb-1.5">Posta — Tu cuenta</p>
-		<h1 class="font-display text-display-lg">Recuperar contraseña</h1>
-	</header>
+	<AuthHeader titulo="Recuperar contraseña" margen="mb-6" />
 	<p class="max-w-prose text-body text-ink-700">
 		La recuperación por email verificado está en construcción: todavía no podemos
 		enviarte un enlace ni un código. Volvé a intentarlo más adelante.

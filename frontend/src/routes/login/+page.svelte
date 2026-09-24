@@ -14,7 +14,9 @@
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
 	import { swipeAuth } from '$lib/features/auth/auth-nav';
 	import { AuthPage } from '$lib/features/auth/auth-page.svelte';
-	import { LogIn, TriangleAlert, ArrowBigUp } from '@lucide/svelte';
+	import { LogIn, ArrowBigUp } from '@lucide/svelte';
+	import AuthHeader from '$lib/features/auth/AuthHeader.svelte';
+	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
 
 	let identidad = $state('');
 	let password = $state('');
@@ -59,26 +61,17 @@
 
 <svelte:head><title>Iniciá sesión — Posta</title></svelte:head>
 
-<style>
-	@keyframes auth-shake {
-		0%, 100% { transform: translateX(0); }
-		25% { transform: translateX(-5px); }
-		50% { transform: translateX(5px); }
-		75% { transform: translateX(-3px); }
-	}
-	.auth-shake { animation: auth-shake 0.4s ease; }
-</style>
-
 <main class="mx-auto w-full max-w-4xl px-4 py-8" use:swipeAuth={'/login'}>
-	<p class="mb-4"><a href="/" class="text-caption underline hover:text-brand">← Volver a la cartelera</a></p>
-	<header class="masthead-rule mb-8">
-		<p class="type-kicker mb-1.5">Posta — Tu cuenta</p>
-		<h1 class="flex items-center gap-3 font-display text-display-lg">
+	<AuthHeader
+		titulo="Iniciá sesión"
+		bajada="Entrá para publicar y gestionar tus postas."
+		volverHref="/"
+		volverTexto="← Volver a la cartelera"
+	>
+		{#snippet icono()}
 			<LogIn size={30} class="shrink-0 text-brand" aria-hidden="true" />
-			Iniciá sesión
-		</h1>
-		<p class="mt-1 text-caption text-ink-600">Entrá para publicar y gestionar tus postas.</p>
-	</header>
+		{/snippet}
+	</AuthHeader>
 
 	<div class="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-0">
 		<div class="md:pr-8">
@@ -91,7 +84,7 @@
 		<form
 			onsubmit={entrar}
 			class="w-full space-y-4 md:border-l md:border-ink-300 md:pl-8"
-			class:auth-shake={auth.sacudir}
+			class:animate-shake={auth.sacudir}
 		>
 			<Input
 				label="Usuario o email"
@@ -118,9 +111,7 @@
 			</label>
 
 			{#if error}
-				<p role="alert" class="flex items-start gap-2 border border-danger px-3 py-2 text-caption text-danger">
-					<TriangleAlert size={15} class="mt-0.5 shrink-0" /> {error}
-				</p>
+				<ErrorBanner message={error} />
 			{/if}
 
 			<Button
