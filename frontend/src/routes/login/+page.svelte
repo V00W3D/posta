@@ -66,7 +66,7 @@
 </style>
 
 <AuthCard titulo="Iniciá sesión" bajada="Entrá para publicar y gestionar tus postas." icono={LogIn}>
-	<form onsubmit={entrar} class="space-y-6" class:auth-shake={sacudir}>
+	<form onsubmit={entrar} class="space-y-4" class:auth-shake={sacudir}>
 		<Input
 			label="Usuario o email"
 			bind:value={identidad}
@@ -121,7 +121,7 @@
 			</p>
 		{/if}
 
-		<Button variant="brand" size="lg" type="submit" loading={cargando} disabled={cargando} class="min-h-12 w-full">
+		<Button variant="brand" size="md" type="submit" loading={cargando} disabled={cargando} class="w-full">
 			{#if !cargando}<LogIn size={17} />{/if}
 			{cargando ? 'Entrando…' : 'Entrar'}
 		</Button>

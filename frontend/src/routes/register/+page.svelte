@@ -127,8 +127,8 @@
 			<p class="text-body text-ink-600">Ahora entrá con tu usuario y contraseña…</p>
 		</div>
 	{:else}
-		<form onsubmit={registrar} class="space-y-6" novalidate>
-			<fieldset class="space-y-6">
+		<form onsubmit={registrar} class="space-y-4" novalidate>
+			<fieldset class="space-y-4">
 				<legend class="type-kicker mb-1">Cuenta</legend>
 				<div>
 					<Input label="Usuario" bind:value={username} placeholder="Ej.: juanvecino" required autocomplete="username" error={errores.username} onblur={() => validarCampo('username')} />
@@ -196,7 +196,7 @@
 
 			<hr />
 
-			<fieldset class="space-y-6">
+			<fieldset class="space-y-4">
 				<legend class="type-kicker mb-1">Persona</legend>
 				<div>
 					<Input label="Nombre" bind:value={firstName} placeholder="Ej.: Juan" required autocomplete="given-name" error={errores.firstName} onblur={() => validarCampo('firstName')} />
@@ -215,7 +215,7 @@
 				</p>
 			{/if}
 
-			<Button variant="brand" size="lg" type="submit" loading={cargando} disabled={cargando} class="min-h-12 w-full">
+			<Button variant="brand" size="md" type="submit" loading={cargando} disabled={cargando} class="w-full">
 				{cargando ? 'Creando…' : 'Crear cuenta'}
 			</Button>
 		</form>
