@@ -15,7 +15,8 @@
 	import Field from '$lib/design-system/primitives/Field.svelte';
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
 	import { activarAuthNav, swipeAuth } from '$lib/features/auth/auth-nav';
-	import { TriangleAlert, CircleCheck, Circle, UserPlus } from '@lucide/svelte';
+	import { vigilarCaps } from '$lib/features/auth/auth-caps';
+	import { TriangleAlert, CircleCheck, Circle, UserPlus, ArrowBigUp } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 
 	let username = $state('');
@@ -28,8 +29,19 @@
 	let error = $state('');
 	let cargando = $state(false);
 	let exito = $state(false);
+	let capsLock = $state(false);
 
-	onMount(() => activarAuthNav('/register'));
+	onMount(() => {
+		const limpiarNav = activarAuthNav('/register');
+		const limpiarCaps = vigilarCaps(
+			(v) => (capsLock = v),
+			() => capsLock
+		);
+		return () => {
+			limpiarNav();
+			limpiarCaps();
+		};
+	});
 
 	/** Campo con foco: la ayuda bajo el header lo sigue. */
 	let foco: 'username' | 'email' | 'password' | 'confirm' | 'firstName' | 'lastNames' | null =
@@ -52,15 +64,37 @@
 	/** Errores por campo (blur); el submit los completa todos. */
 	let errores = $state({ username: '', email: '', password: '', confirm: '', firstName: '', lastNames: '' });
 
-	/** Fortaleza 0–4: largo, mayús+minús, dígito, símbolo. */
+	/** Fortaleza 0–5: cada regla cumplida suma; sin 8 caracteres no hay veredicto. */
 	let fortaleza = $derived(
 		(password.length >= 8 ? 1 : 0) +
-			(/[a-z]/.test(password) && /[A-Z]/.test(password) ? 1 : 0) +
+			(/[A-Z]/.test(password) ? 1 : 0) +
+			(/[a-z]/.test(password) ? 1 : 0) +
 			(/\d/.test(password) ? 1 : 0) +
 			(/[^A-Za-z0-9]/.test(password) ? 1 : 0)
 	);
 	let etiquetaFuerza = $derived(
-		!password ? '' : fortaleza <= 1 ? 'Débil' : fortaleza === 2 ? 'Aceptable' : fortaleza === 3 ? 'Buena' : 'Fuerte'
+		password.length < 8
+			? ''
+			: fortaleza <= 1
+				? 'Muy débil'
+				: fortaleza === 2
+					? 'Débil'
+					: fortaleza === 3
+						? 'Decente'
+						: fortaleza === 4
+							? 'Fuerte'
+							: 'Muy fuerte'
+	);
+	let colorFuerza = $derived(
+		fortaleza <= 1
+			? 'bg-danger'
+			: fortaleza === 2
+				? 'bg-warning'
+				: fortaleza === 3
+					? 'bg-caution'
+					: fortaleza === 4
+						? 'bg-success'
+						: 'bg-success-deep'
 	);
 	let coinciden = $derived(!confirm || password === confirm);
 
@@ -229,19 +263,19 @@
 						<Input label="Usuario" bind:value={username} placeholder="Ej.: juanvecino" required autocomplete="username" error={errores.username} onfocus={() => (foco = 'username')} onblur={() => { validarCampo('username'); desenfocar(); }} />
 						<Input label="Email" bind:value={email} type="email" placeholder="Ej.: juan@barrio.com" required autocomplete="email" error={errores.email} onfocus={() => (foco = 'email')} onblur={() => { validarCampo('email'); desenfocar(); }} />
 						<div>
-							<PasswordField label="Contraseña" bind:value={password} required autocomplete="new-password" error={errores.password} onfocus={() => (foco = 'password')} onblur={() => { validarCampo('password'); desenfocar(); }} />
-							{#if password}
+							<PasswordField label="Contraseña" bind:value={password} required autocomplete="new-password" error={errores.password} onfocus={() => (foco = 'password')} onblur={() => { validarCampo('password'); desenfocar(); }}>
+							{#snippet aviso()}
+								{#if capsLock}
+									<span role="status" title="Tenés Bloq Mayús activado" class="text-warning">
+										<ArrowBigUp size={15} />
+									</span>
+								{/if}
+							{/snippet}
+						</PasswordField>
+							{#if password.length >= 8}
 								<div class="mt-1.5 flex items-center gap-1.5" aria-live="polite">
-									{#each [1, 2, 3, 4] as nivel}
-										<span
-											class="h-1 flex-1 {nivel <= fortaleza
-												? fortaleza <= 1
-													? 'bg-danger'
-													: fortaleza === 2
-														? 'bg-warning'
-														: 'bg-success'
-												: 'bg-ink-200'}"
-										></span>
+									{#each [1, 2, 3, 4, 5] as nivel}
+										<span class="h-1 flex-1 {nivel <= fortaleza ? colorFuerza : 'bg-ink-200'}"></span>
 									{/each}
 									<span class="ml-1 text-caption text-ink-600">{etiquetaFuerza}</span>
 								</div>

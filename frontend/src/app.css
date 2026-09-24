@@ -61,6 +61,8 @@
 	--color-ink-200:      #232326;
 
 	--color-success:      #8CA57C;
+	--color-success-deep: #5E7F52;
+	--color-caution:      #C9A227;
 	--color-warning:      #CB9C4E;
 	--color-danger:       #C97A61;
 
@@ -93,6 +95,8 @@
 
 	/* Semánticos apagados, no "banderas de color" */
 	--color-success:      #4E6B43;
+	--color-success-deep: #31492B;
+	--color-caution:      #7A5F12;
 	--color-warning:      #96631A;
 	--color-danger:       #9A3A26;
 

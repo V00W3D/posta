@@ -13,6 +13,7 @@
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
 	import { activarAuthNav, swipeAuth } from '$lib/features/auth/auth-nav';
+	import { vigilarCaps } from '$lib/features/auth/auth-caps';
 	import { LogIn, TriangleAlert, ArrowBigUp } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 
@@ -25,27 +26,14 @@
 	let sacudir = $state(false);
 
 	onMount(() => {
-		const limpiar = activarAuthNav('/login');
-		/* Bloq Mayús con toggle propio: getModifierState miente durante el
-		   propio evento en varios navegadores. Se lee el estado real al
-		   enfocar (fuera del evento es fiable) y se invierte en cada
-		   pulsación de la tecla. */
-		const alEnfocar = (e: FocusEvent) => {
-			/* Un evento sintético lee el estado real del teclado (truco
-			   estándar: fuera del evento físico no miente). */
-			if ((e.target as HTMLElement | null)?.tagName === 'INPUT') {
-				capsLock = new KeyboardEvent('keydown').getModifierState('CapsLock');
-			}
-		};
-		const tecla = (e: KeyboardEvent) => {
-			if (e.key === 'CapsLock') capsLock = !capsLock;
-		};
-		window.addEventListener('focusin', alEnfocar);
-		window.addEventListener('keydown', tecla);
+		const limpiarNav = activarAuthNav('/login');
+		const limpiarCaps = vigilarCaps(
+			(v) => (capsLock = v),
+			() => capsLock
+		);
 		return () => {
-			limpiar();
-			window.removeEventListener('focusin', alEnfocar);
-			window.removeEventListener('keydown', tecla);
+			limpiarNav();
+			limpiarCaps();
 		};
 	});
 
