@@ -26,7 +26,7 @@
 	} from '$lib/domain/posta';
 	import { categorias } from '$lib/stores/categorias.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
-	import { validateTitulo, validateCuerpo, validateCoords } from '$lib/utils/validation';
+	import { validateTitulo, validateCuerpo, validateCoords, validateFoto } from '$lib/utils/validation';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Select from '$lib/design-system/primitives/Select.svelte';
@@ -48,6 +48,7 @@
 	let titulo = $state('');
 	let cuerpo = $state('');
 	let etiqueta = $state('');
+	let foto = $state('');
 	let zona = $state('');
 	let lat = $state<number | null>(null);
 	let lng = $state<number | null>(null);
@@ -99,7 +100,7 @@
 			return;
 		}
 		const invalido =
-			validateTitulo(titulo) ?? validateCuerpo(cuerpo) ?? validateCoords(lat, lng);
+			validateTitulo(titulo) ?? validateCuerpo(cuerpo) ?? validateFoto(foto) ?? validateCoords(lat, lng);
 		if (invalido) {
 			toast.show('error', invalido);
 			return;
@@ -117,7 +118,7 @@
 		// Límites de tag/zona: no hay fuente backend/frontend que los fije
 		// (POSTA_LIMITS no los define), así que solo se exige trim/no-vacío
 		// implícito vía toPostaInput; no se inventan máximos nuevos.
-		publicar.run({ categoria, titulo, cuerpo, etiqueta, zona, lat, lng, regla });
+		publicar.run({ categoria, titulo, cuerpo, etiqueta, foto, zona, lat, lng, regla });
 	}
 </script>
 
@@ -149,6 +150,14 @@
 			<Input label="Tag (opcional)" bind:value={etiqueta} placeholder="Ej.: urgente" />
 			<Input label="Zona" bind:value={zona} placeholder="Ej.: Barrio Sur" />
 		</div>
+
+		<Input
+			label="Foto URL (opcional)"
+			bind:value={foto}
+			type="url"
+			inputmode="url"
+			placeholder="https://…"
+		/>
 	</div>
 
 	<!-- Sección: Ubicación (colapsable) -->

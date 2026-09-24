@@ -51,6 +51,8 @@ export interface Posta {
 	titulo: string;
 	cuerpo: string;
 	tag: string | null;
+	/** URL de foto (http/https) o null si la posta no trae imagen. */
+	foto: string | null;
 	lat: number | null;
 	lng: number | null;
 	zone: string | null;
@@ -60,12 +62,20 @@ export interface Posta {
 	expires_at: string;
 }
 
+/** Zona del catálogo de GET /zonas: `code` es la clave corta de negocio. */
+export interface Zona {
+	code: string;
+	name: string;
+}
+
 export interface PostaInput {
 	/** Slug de categoría del catálogo de /categorias. */
 	categoria: string;
 	titulo: string;
 	cuerpo?: string;
 	tag?: string;
+	/** URL de foto (http/https); el backend valida con validator::url. */
+	foto?: string;
 	zone?: string;
 	lat?: number;
 	lng?: number;
@@ -78,6 +88,7 @@ export interface PostaFormState {
 	titulo: string;
 	cuerpo: string;
 	etiqueta: string;
+	foto?: string;
 	zona: string;
 	lat: number | null;
 	lng: number | null;
@@ -98,6 +109,8 @@ export function toPostaInput(s: PostaFormState): PostaInput {
 	if (cuerpo) input.cuerpo = cuerpo;
 	const etiqueta = s.etiqueta.trim();
 	if (etiqueta) input.tag = etiqueta;
+	const foto = (s.foto ?? '').trim();
+	if (foto) input.foto = foto;
 	const zona = s.zona.trim();
 	if (zona) input.zone = zona;
 	if (s.lat !== null && s.lng !== null) {

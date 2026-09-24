@@ -132,6 +132,7 @@ CREATE INDEX idx_categorias_active_sort ON categorias(active, sort_order);
 -- ----------------------------------------------------------------------------
 CREATE TABLE zones (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    code       TEXT NOT NULL UNIQUE CHECK (code ~ '^[A-Z0-9_]{2,12}$'),
     name       TEXT NOT NULL UNIQUE CHECK (char_length(name) BETWEEN 1 AND 120),
     kind       TEXT NOT NULL DEFAULT 'ciudad',
     boundary   JSONB NOT NULL,
@@ -539,6 +540,7 @@ SELECT
     p.titulo,
     p.cuerpo,
     p.tag,
+    p.foto,
     p.lat,
     p.lng,
     p.zone,

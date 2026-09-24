@@ -4,7 +4,7 @@
 
 use uuid::Uuid;
 
-use crate::modules::postas::contracts::{Categoria, Posta};
+use crate::modules::postas::contracts::{Categoria, Posta, Zona};
 use crate::utils::db::{FromRow, UserId};
 use crate::utils::error::AppError;
 
@@ -16,7 +16,7 @@ pub struct PostaRow;
 pub type PostId = crate::utils::db::Id<PostaRow>;
 
 /// Columnas de `v_postas_activas` que lee el feed y el detalle de escritura.
-const COLUMNAS: &str = "id, author_id, author_username, categoria, titulo, cuerpo, tag, lat, lng, zone, regla_resolucion, resolved, created_at, expires_at";
+const COLUMNAS: &str = "id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, regla_resolucion, resolved, created_at, expires_at";
 
 /// Puerta de `postas`: feed, alta, resolución y baja lógica.
 /// Decide nada de negocio, solo persiste; falla con `AppError`.
@@ -42,7 +42,7 @@ impl Postas {
     /// actividad (la usa la resolución para devolver la fila recién marcada).
     /// `None` si no existe o está borrada.
     pub async fn por_id(id: &Uuid) -> Result<Option<Posta>, AppError> {
-        let sql = "SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.lat, p.lng, p.zone, p.regla_resolucion, p.resolved, p.created_at, p.expires_at
+        let sql = "SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.foto, p.lat, p.lng, p.zone, p.regla_resolucion, p.resolved, p.created_at, p.expires_at
             FROM postas p JOIN users u ON u.id = p.author_id JOIN categorias c ON c.id = p.categoria_id
             WHERE p.id = $1 AND p.deleted = FALSE"
             .to_string();
@@ -53,7 +53,7 @@ impl Postas {
     /// fila aunque esté resuelta, el frontend las muestra atenuadas).
     /// `None` si no existe, está borrada o expiró (sin oráculo).
     pub async fn detalle_por_id(id: &Uuid) -> Result<Option<Posta>, AppError> {
-        let sql = "SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.lat, p.lng, p.zone, p.regla_resolucion, p.resolved, p.created_at, p.expires_at
+        let sql = "SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.foto, p.lat, p.lng, p.zone, p.regla_resolucion, p.resolved, p.created_at, p.expires_at
             FROM postas p JOIN users u ON u.id = p.author_id JOIN categorias c ON c.id = p.categoria_id
             WHERE p.id = $1 AND p.deleted = FALSE AND p.expires_at > now()"
             .to_string();
@@ -82,6 +82,7 @@ impl Postas {
         titulo: &str,
         cuerpo: &str,
         tag: &Option<String>,
+        foto: &Option<String>,
         zone: &Option<String>,
         lat: &Option<f64>,
         lng: &Option<f64>,
@@ -89,11 +90,11 @@ impl Postas {
     ) -> Result<Uuid, AppError> {
         let fila = crate::utils::db::query_one(
             r#"
-            INSERT INTO postas (author_id, categoria_id, titulo, cuerpo, tag, zone, lat, lng, regla_resolucion)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+            INSERT INTO postas (author_id, categoria_id, titulo, cuerpo, tag, foto, zone, lat, lng, regla_resolucion)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
             RETURNING id
             "#,
-            &[&author, &categoria_id, &titulo, &cuerpo, &tag, &zone, &lat, &lng, &regla],
+            &[&author, &categoria_id, &titulo, &cuerpo, &tag, &foto, &zone, &lat, &lng, &regla],
         )
         .await?;
         fila.try_get::<_, Uuid>("id")
@@ -154,13 +155,14 @@ impl Postas {
         titulo: &Option<String>,
         cuerpo: &Option<String>,
         tag: &Option<String>,
+        foto: &Option<String>,
         zone: &Option<String>,
         lat: &Option<f64>,
         lng: &Option<f64>,
     ) -> Result<u64, AppError> {
         crate::utils::db::execute(
-            "UPDATE postas SET categoria_id = COALESCE($3, categoria_id), titulo = COALESCE($4, titulo), cuerpo = COALESCE($5, cuerpo), tag = COALESCE($6, tag), zone = COALESCE($7, zone), lat = COALESCE($8, lat), lng = COALESCE($9, lng) WHERE id = $1 AND author_id = $2 AND deleted = FALSE",
-            &[&id, &author, &categoria_id, &titulo, &cuerpo, &tag, &zone, &lat, &lng],
+            "UPDATE postas SET categoria_id = COALESCE($3, categoria_id), titulo = COALESCE($4, titulo), cuerpo = COALESCE($5, cuerpo), tag = COALESCE($6, tag), foto = COALESCE($7, foto), zone = COALESCE($8, zone), lat = COALESCE($9, lat), lng = COALESCE($10, lng) WHERE id = $1 AND author_id = $2 AND deleted = FALSE",
+            &[&id, &author, &categoria_id, &titulo, &cuerpo, &tag, &foto, &zone, &lat, &lng],
         )
         .await
     }
@@ -185,21 +187,30 @@ impl Categorias {
 pub struct Zonas;
 
 impl Zonas {
-    /// Lista nombre y boundary de todas las zonas (`[[lat, lng], ...]`).
-    pub async fn boundaries() -> Result<Vec<(String, serde_json::Value)>, AppError> {
-        let filas = crate::utils::db::query("SELECT name, boundary::TEXT AS boundary FROM zones", &[]).await?;
+    /// Lista el catálogo de zonas (código y nombre) para la UI.
+    pub async fn catalogo() -> Result<Vec<Zona>, AppError> {
+        let filas = crate::utils::db::query("SELECT code, name FROM zones ORDER BY code", &[]).await?;
+        filas.iter().map(Zona::from_row).collect()
+    }
+
+    /// Lista nombre, código y boundary de todas las zonas (`[[lat, lng], ...]`).
+    pub async fn boundaries() -> Result<Vec<(String, String, serde_json::Value)>, AppError> {
+        let filas = crate::utils::db::query("SELECT code, name, boundary::TEXT AS boundary FROM zones", &[]).await?;
         filas
             .iter()
             .map(|r| {
                 let name: String = r
                     .try_get("name")
                     .map_err(|e| AppError::internal(e.to_string()))?;
+                let code: String = r
+                    .try_get("code")
+                    .map_err(|e| AppError::internal(e.to_string()))?;
                 let boundary_raw: String = r
                     .try_get("boundary")
                     .map_err(|e| AppError::internal(e.to_string()))?;
                 let boundary: serde_json::Value = serde_json::from_str(&boundary_raw)
                     .map_err(|e| AppError::internal(format!("boundary roto: {e}")))?;
-                Ok((name, boundary))
+                Ok((name, code, boundary))
             })
             .collect()
     }

@@ -131,6 +131,26 @@ export function validatePhone(phone: string): string | null {
 	return null;
 }
 
+/**
+ * Valida la foto opcional (misma regla que el backend validator::url):
+ * vacía vale; si hay algo tiene que parsear como URL http/https.
+ *
+ * @param foto - URL ya recortada o sin recortar.
+ * @returns `null` si es válida, string de error si no lo es.
+ */
+export function validateFoto(foto: string | undefined): string | null {
+	if (!foto) return null;
+	const v = foto.trim();
+	if (!v) return null;
+	try {
+		const u = new URL(v);
+		if (u.protocol !== 'http:' && u.protocol !== 'https:') return 'La foto tiene que ser una URL válida';
+		return null;
+	} catch {
+		return 'La foto tiene que ser una URL válida';
+	}
+}
+
 /** Resultado puro de `passwordChecks`: cada regla, puntaje y veredicto. */
 export interface FortalezaPassword {
 	len: boolean;

@@ -6,6 +6,7 @@ pub mod editar;
 pub mod listar;
 pub mod resolver;
 pub mod zona;
+pub mod zonas;
 
 pub use borrar::route as borrar_route;
 pub use categorias::route as categorias_route;
@@ -15,3 +16,4 @@ pub use editar::route as editar_route;
 pub use listar::route as listar_route;
 pub use resolver::route as resolver_route;
 pub use zona::route as zona_route;
+pub use zonas::route as zonas_route;

@@ -44,6 +44,7 @@ pub async fn execute(author: UserId, input: CrearInput) -> Result<Posta, AppErro
         &input.titulo,
         cuerpo,
         &input.tag,
+        &input.foto,
         &zone,
         &input.lat,
         &input.lng,

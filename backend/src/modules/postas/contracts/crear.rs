@@ -44,6 +44,10 @@ pub struct Input {
     /// Etiqueta libre del vecino.
     #[serde(default, deserialize_with = "recorta_opt")]
     pub tag: Option<String>,
+    /// Foto opcional (URL http/https).
+    #[serde(default, deserialize_with = "recorta_opt")]
+    #[validate(url(message = "la foto tiene que ser una URL válida"))]
+    pub foto: Option<String>,
     /// Zona declarada por el vecino (texto libre).
     #[serde(default, deserialize_with = "recorta_opt")]
     pub zone: Option<String>,

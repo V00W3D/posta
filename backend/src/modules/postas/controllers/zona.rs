@@ -21,7 +21,7 @@ const RESPONSES: &[DocResponse] = &[
         code: 200,
         schema: "VerificarZona",
         about: "Si el punto cae dentro de una zona publicada y cuál.",
-        example: Some(r#"{"dentro":true,"zona":"San Miguel de Tucumán"}"#),
+        example: Some(r#"{"dentro":true,"zona":"San Miguel de Tucumán","code":"SMT"}"#),
     },
 ];
 

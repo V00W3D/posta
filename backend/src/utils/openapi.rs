@@ -13,7 +13,7 @@ use crate::modules::auth::contracts::{
 };
 use crate::modules::health::{DbHealth, Health};
 use crate::modules::admin::contracts::{CambiarRolInput, UserRow as AdminUserRow};
-use crate::modules::postas::contracts::{Categoria, CrearInput as PostaInput, EditarInput as EditarPostaInput, Posta, VerificarZona};
+use crate::modules::postas::contracts::{Categoria, CrearInput as PostaInput, EditarInput as EditarPostaInput, Posta, VerificarZona, Zona};
 use crate::utils::error::{ErrorDetail, ErrorEnvelope};
 use crate::utils::routes::{RouteSpec, all_routes};
 
@@ -101,6 +101,7 @@ pub fn openapi_desde(specs: &[RouteSpec]) -> OpenApi {
             .schema_from::<Posta>()
             .schema_from::<Categoria>()
             .schema_from::<VerificarZona>()
+            .schema_from::<Zona>()
             .schema_from::<AdminUserRow>()
             .schema_from::<CambiarRolInput>()
             .schema_from::<ErrorDetail>()

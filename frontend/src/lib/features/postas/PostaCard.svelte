@@ -24,6 +24,7 @@
 	import { formatoFechaSeguro } from '$lib/utils/format';
 	import Badge from '$lib/design-system/primitives/Badge.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import ZonaBadge from '$lib/features/postas/ZonaBadge.svelte';
 	import { MapPin } from '@lucide/svelte';
 
 	interface Props {
@@ -106,28 +107,45 @@
 		</div>
 	</div>
 
-	<!-- Título + cuerpo (el link se estira a toda la card por CSS) -->
-	<h3 class="font-display text-body-lg leading-snug font-semibold text-ink-900">
-		<a href="/postas/{posta.id}" class="stretched-link hover:text-brand">{posta.titulo}</a>
-	</h3>
-	{#if posta.cuerpo}
-		<p class="mt-2 text-body leading-relaxed text-ink-700">{cuerpoVisible}</p>
-		{#if cuerpoLargo}
-			<button
-				type="button"
-				class="mt-1 cursor-pointer self-start text-caption underline hover:text-brand"
-				onclick={() => (expandido = !expandido)}
-			>
-				{expandido ? 'ver menos' : 'ver más'}
-			</button>
+	<!-- Título + cuerpo + foto (el link se estira a toda la card por CSS) -->
+	<div class="flex items-start gap-3">
+		<div class="min-w-0 flex-1">
+			<h3 class="font-display text-body-lg leading-snug font-semibold text-ink-900">
+				<a href="/postas/{posta.id}" class="stretched-link hover:text-brand">{posta.titulo}</a>
+			</h3>
+			{#if posta.cuerpo}
+				<p class="mt-2 text-body leading-relaxed text-ink-700">{cuerpoVisible}</p>
+				{#if cuerpoLargo}
+					<button
+						type="button"
+						class="relative z-10 mt-1 cursor-pointer self-start text-caption underline hover:text-brand"
+						onclick={() => (expandido = !expandido)}
+					>
+						{expandido ? 'ver menos' : 'ver más'}
+					</button>
+				{/if}
+			{/if}
+		</div>
+		{#if posta.foto}
+			<img
+				src={posta.foto}
+				alt={posta.titulo}
+				loading="lazy"
+				width="64"
+				height="64"
+				class="relative z-10 h-16 w-16 shrink-0 border border-ink-200 object-cover"
+			/>
 		{/if}
-	{/if}
+	</div>
 
 	<!-- Footer: zona + fecha + mapa (el autor vive arriba con su avatar) -->
 	<footer
 		class="mt-4 flex items-center justify-between gap-2 border-t border-ink-200 pt-3 text-caption text-ink-600"
 	>
-		<span class="min-w-0 flex-1 truncate">{posta.zone ?? 'Sin zona'} · {formatoFechaSeguro(posta.created_at)}</span>
+		<span class="flex min-w-0 flex-1 items-center gap-1 truncate">
+			<ZonaBadge zone={posta.zone} />
+			<span class="shrink-0">· {formatoFechaSeguro(posta.created_at)}</span>
+		</span>
 		{#if posta.lat !== null && posta.lng !== null}
 			<a
 				class="relative z-10 flex items-center gap-1 transition-colors hover:text-ink-900"

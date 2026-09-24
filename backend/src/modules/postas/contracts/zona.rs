@@ -5,6 +5,8 @@ use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use validator::Validate;
 
+use crate::utils::error::AppError;
+
 /// Punto a verificar (`GET /zona/verificar?lat&lng`).
 #[derive(Deserialize, Debug, Validate, ToSchema, IntoParams)]
 #[schema(as = ZonaQuery)]
@@ -25,4 +27,26 @@ pub struct VerificarZona {
     pub dentro: bool,
     /// Nombre de la zona que contiene el punto, o null si está fuera.
     pub zona: Option<String>,
+    /// Código corto de la zona (ej. `SMT`), o null si está fuera.
+    pub code: Option<String>,
+}
+
+/// Zona del catálogo (`GET /zonas`).
+#[derive(Serialize, Debug, ToSchema)]
+#[schema(as = Zona)]
+pub struct Zona {
+    /// Código corto estable (viaja en `VerificarZona.code`).
+    pub code: String,
+    /// Nombre de la zona.
+    pub name: String,
+}
+
+impl crate::utils::db::FromRow for Zona {
+    fn from_row(row: &tokio_postgres::Row) -> Result<Self, AppError> {
+        let mala = |c: &str| AppError::internal(format!("zona con columna rota: {c}"));
+        Ok(Self {
+            code: row.try_get("code").map_err(|_| mala("code"))?,
+            name: row.try_get("name").map_err(|_| mala("name"))?,
+        })
+    }
 }

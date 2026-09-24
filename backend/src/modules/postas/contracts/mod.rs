@@ -8,4 +8,4 @@ pub use categoria::Categoria;
 pub use crear::Input as CrearInput;
 pub use editar::Input as EditarInput;
 pub use posta::Posta;
-pub use zona::{Query as ZonaQuery, VerificarZona};
+pub use zona::{Query as ZonaQuery, VerificarZona, Zona};

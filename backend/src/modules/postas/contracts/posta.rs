@@ -28,6 +28,8 @@ pub struct Posta {
     pub cuerpo: String,
     /// Etiqueta libre o null.
     pub tag: Option<String>,
+    /// Foto (URL) o null.
+    pub foto: Option<String>,
     /// Latitud o null.
     pub lat: Option<f64>,
     /// Longitud o null.
@@ -59,6 +61,7 @@ impl crate::utils::db::FromRow for Posta {
             titulo: row.try_get("titulo").map_err(|_| mala("titulo"))?,
             cuerpo: row.try_get("cuerpo").map_err(|_| mala("cuerpo"))?,
             tag: row.try_get("tag").map_err(|_| mala("tag"))?,
+            foto: row.try_get("foto").map_err(|_| mala("foto"))?,
             lat: row.try_get("lat").map_err(|_| mala("lat"))?,
             lng: row.try_get("lng").map_err(|_| mala("lng"))?,
             zone: row.try_get("zone").map_err(|_| mala("zone"))?,

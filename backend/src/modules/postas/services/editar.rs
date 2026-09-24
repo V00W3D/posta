@@ -34,6 +34,7 @@ pub async fn execute(id: Uuid, author: UserId, input: EditarInput) -> Result<Pos
         &input.titulo,
         &input.cuerpo,
         &input.tag,
+        &input.foto,
         &input.zone,
         &input.lat,
         &input.lng,

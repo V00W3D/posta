@@ -6,7 +6,7 @@
 // MAIN OPERATION: postasApi, categoriasApi, zonaApi.
 
 import { http } from '$lib/core/http';
-import type { Posta, PostaInput, Categoria, VerificarZonaResult } from '$lib/domain/posta';
+import type { Posta, PostaInput, Categoria, VerificarZonaResult, Zona } from '$lib/domain/posta';
 
 /** CRUD de postas sobre core/http (la entidad es posta; `postasApi`
  *  conserva el nombre histórico del módulo en el frontend). */
@@ -31,6 +31,11 @@ export const postasApi = {
 /** Catálogo de categorías (fuente de verdad del backend). */
 export const categoriasApi = {
 	listar: (): Promise<Categoria[]> => http.get<Categoria[]>('/categorias')
+};
+
+/** Catálogo de zonas: `code` es la clave corta que viaja en Posta.zone. */
+export const zonasApi = {
+	listar: (): Promise<Zona[]> => http.get<Zona[]>('/zonas')
 };
 
 /**

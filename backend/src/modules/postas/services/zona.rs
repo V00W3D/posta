@@ -9,17 +9,19 @@ use crate::utils::error::AppError;
 /// Verifica si el punto cae dentro de alguna zona; devuelve la primera que
 /// lo contiene (o fuera con null).
 pub async fn execute(lat: f64, lng: f64) -> Result<VerificarZona, AppError> {
-    for (name, boundary) in Zonas::boundaries().await? {
+    for (name, code, boundary) in Zonas::boundaries().await? {
         if contiene(&boundary, lat, lng) {
             return Ok(VerificarZona {
                 dentro: true,
                 zona: Some(name),
+                code: Some(code),
             });
         }
     }
     Ok(VerificarZona {
         dentro: false,
         zona: None,
+        code: None,
     })
 }
 
@@ -57,11 +59,11 @@ pub(crate) fn contiene(boundary: &serde_json::Value, lat: f64, lng: f64) -> bool
 
 /// Resuelve la zona de un punto contra boundaries ya cargados: la primera
 /// que lo contiene o `None` si cae fuera. Sin I/O, para reusar en el alta.
-pub fn zona_para_punto(boundaries: &[(String, serde_json::Value)], lat: f64, lng: f64) -> Option<String> {
+pub fn zona_para_punto(boundaries: &[(String, String, serde_json::Value)], lat: f64, lng: f64) -> Option<String> {
     boundaries
         .iter()
-        .find(|(_, b)| contiene(b, lat, lng))
-        .map(|(n, _)| n.clone())
+        .find(|(_, _, b)| contiene(b, lat, lng))
+        .map(|(n, _, _)| n.clone())
 }
 
 /// Decide la zona a guardar en el alta: si el vecino escribió una se
@@ -71,7 +73,7 @@ pub fn decidir_zona(
     declarada: &Option<String>,
     lat: &Option<f64>,
     lng: &Option<f64>,
-    boundaries: &[(String, serde_json::Value)],
+    boundaries: &[(String, String, serde_json::Value)],
 ) -> Option<String> {
     if let Some(z) = declarada.clone() {
         return Some(z);
@@ -107,6 +109,7 @@ mod tests {
     fn decidir_zona_resuelve_y_respeta() {
         let b = vec![(
             "centro".to_string(),
+            "CEN".to_string(),
             serde_json::json!([[0.0, 0.0], [0.0, 10.0], [10.0, 10.0], [10.0, 0.0]]),
         )];
         assert_eq!(

@@ -19,6 +19,7 @@
 	import Badge from '$lib/design-system/primitives/Badge.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
+	import ZonaBadge from '$lib/features/postas/ZonaBadge.svelte';
 	import { MapPin } from '@lucide/svelte';
 
 	/** Id de la URL; la posta sale de GET /postas/:id (404 = no existe). */
@@ -107,13 +108,22 @@
 				{/if}
 			</div>
 			<h1 class="font-display text-3xl font-semibold text-ink-900">{posta.titulo}</h1>
+			{#if posta.foto}
+				<img
+					src={posta.foto}
+					alt={posta.titulo}
+					width="768"
+					height="432"
+					class="mt-4 aspect-video w-full border border-ink-200 object-cover"
+				/>
+			{/if}
 			{#if posta.cuerpo}
 				<p class="mt-3 text-body leading-relaxed whitespace-pre-wrap text-ink-700">{posta.cuerpo}</p>
 			{/if}
 			<footer class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-ink-200 pt-3 text-caption text-ink-600">
 				<span>{posta.author_username}</span>
 				<span>·</span>
-				<span>{posta.zone ?? 'Sin zona'}</span>
+				<ZonaBadge zone={posta.zone} />
 				<span>·</span>
 				<time datetime={posta.created_at}>{formatoFechaSeguro(posta.created_at)}</time>
 			</footer>
