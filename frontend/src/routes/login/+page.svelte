@@ -11,7 +11,6 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
-	import Field from '$lib/design-system/primitives/Field.svelte';
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
 	import { LogIn, TriangleAlert, Keyboard } from '@lucide/svelte';
 
@@ -97,23 +96,17 @@
 				autocomplete="username"
 			/>
 			<PasswordField label="Contraseña" bind:value={password} required autocomplete="current-password" onkeyup={vigilarCaps} onkeydown={vigilarCaps} />
-			<p class="text-right"><a href="/account-recovery" class="text-caption underline hover:text-brand">¿Olvidaste tu contraseña?</a></p>
+			<p><a href="/account-recovery" class="text-caption underline hover:text-brand">¿Olvidaste tu contraseña?</a></p>
 			{#if capsLock}
 				<p role="status" class="flex items-center gap-1.5 text-caption text-warning">
 					<Keyboard size={14} /> Tenés Bloq Mayús activado.
 				</p>
 			{/if}
 
-			<div class="flex items-center">
-				<Field label="Mantené mi sesión">
-					{#snippet children(id)}
-						<label for={id} class="flex cursor-pointer items-center gap-2 text-body">
-							<input id={id} type="checkbox" bind:checked={recordar} class="h-4 w-4 accent-(--color-brand)" />
-							Recuérdame en este dispositivo
-						</label>
-					{/snippet}
-				</Field>
-			</div>
+			<label class="flex cursor-pointer items-center gap-1.5 text-caption text-ink-600">
+				<input type="checkbox" bind:checked={recordar} class="h-3.5 w-3.5 accent-(--color-brand)" />
+				Recuérdame
+			</label>
 
 			{#if error}
 				<p role="alert" class="flex items-start gap-2 border border-danger px-3 py-2 text-caption text-danger">
