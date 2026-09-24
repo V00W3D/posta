@@ -28,11 +28,15 @@
 	let reqIdentidad = $derived(identidad.trim().length >= 3);
 	let reqPassword = $derived(password.length >= 8);
 
+	/** Campo con foco: la ayuda de la izquierda lo sigue. */
+	let foco: 'identidad' | 'password' | null = $state(null);
+
 	onMount(() => activarAuthNav('/login'));
 
 	/** El banner se va en cuanto volvés a tocar un campo. */
-	function limpiarError(): void {
+	function enfocar(campo: 'identidad' | 'password'): void {
 		error = '';
+		foco = campo;
 	}
 
 	/** Detecta Bloq Mayús en el campo de contraseña (keyup + click inicial). */
@@ -95,14 +99,25 @@
 				Vendé, buscá, avisá: tu cuenta guarda tus postas en un solo lugar.
 			</p>
 			<ul class="mt-6 space-y-2 text-body" aria-live="polite">
-				<li class="flex items-center gap-2 {reqIdentidad ? 'text-success' : 'text-ink-600'}">
-					{#if reqIdentidad}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
-					Identidad de 3 letras como mínimo
-				</li>
-				<li class="flex items-center gap-2 {reqPassword ? 'text-success' : 'text-ink-600'}">
-					{#if reqPassword}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
-					Contraseña de 8 caracteres como mínimo
-				</li>
+				{#if foco === 'password'}
+					<li class="flex items-center gap-2 {reqPassword ? 'text-success' : 'text-ink-600'}">
+						{#if reqPassword}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+						8 caracteres como mínimo
+					</li>
+					<li class="flex items-center gap-2 {capsLock ? 'text-warning' : 'text-ink-600'}">
+						{#if capsLock}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+						Bloq Mayús desactivado
+					</li>
+				{:else}
+					<li class="flex items-center gap-2 {reqIdentidad ? 'text-success' : 'text-ink-600'}">
+						{#if reqIdentidad}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+						3 letras como mínimo
+					</li>
+					<li class="flex items-center gap-2 {reqIdentidad ? 'text-success' : 'text-ink-600'}">
+						{#if reqIdentidad}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+						Tu usuario o tu email, como lo registraste
+					</li>
+				{/if}
 			</ul>
 			<p class="mt-6 text-body">
 				¿No tenés cuenta? <a href="/register" class="underline hover:text-brand">Registrate</a>
@@ -120,9 +135,10 @@
 				placeholder="Ej.: juanvecino"
 				required
 				autocomplete="username"
-				onfocus={limpiarError}
+				onfocus={() => enfocar('identidad')}
+				onblur={() => (foco = null)}
 			/>
-			<PasswordField label="Contraseña" bind:value={password} required autocomplete="current-password" onkeyup={vigilarCaps} onkeydown={vigilarCaps} onfocus={limpiarError} />
+			<PasswordField label="Contraseña" bind:value={password} required autocomplete="current-password" onkeyup={vigilarCaps} onkeydown={vigilarCaps} onfocus={() => enfocar('password')} onblur={() => (foco = null)} />
 			<p><a href="/account-recovery" class="text-caption underline hover:text-brand">¿Olvidaste tu contraseña?</a></p>
 			{#if capsLock}
 				<p role="status" class="flex items-center gap-1.5 text-caption text-warning">
