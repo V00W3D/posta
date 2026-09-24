@@ -49,8 +49,8 @@ pub struct Output {
     pub user_id: Uuid,
 }
 
-/// Splits the cleaned names into the columns the `user_names` `UNNEST` needs
-/// (`position` is `i16` because the column is `SMALLINT`).
+/// Parte los nombres ya limpios en las columnas que pide el `UNNEST` de `user_names`
+/// (`position` es `i16` porque la columna es `SMALLINT`).
 fn split_names<'a>(first: &'a str, middle: &'a [String], last: &'a [String]) -> NameColumns<'a> {
     let mut kinds = vec!["first"];
     let mut names = vec![first];
@@ -65,7 +65,7 @@ fn split_names<'a>(first: &'a str, middle: &'a [String], last: &'a [String]) -> 
     NameColumns { kinds, names, positions }
 }
 
-/// Builds the initial registration device fingerprint for a user.
+/// Arma la huella del dispositivo inicial de registro para un usuario.
 fn device_fp(user_id: &UserId) -> String {
     hash_token(&format!("register-{}", user_id.0))
 }

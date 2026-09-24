@@ -1,18 +1,18 @@
-//! Auth persistence gateway: every `users`/`devices`/`sessions` write
-//! the registration flow needs, with SQL inline at each call site.
+//! Puerta de persistencia de auth: cada escritura de `users`/`devices`/`sessions`
+//! que pide el flujo de registro, con el SQL inline en cada call-site.
 //!
-//! The service layer passes domain values in and gets typed ids back;
-//! no manual row unpacking leaks outside this module.
+//! El service pasa valores de dominio y recibe ids tipados;
+//! ningún desempaquetado manual de filas sale de este módulo.
 
 use uuid::Uuid;
 
 use crate::utils::{db::FromRow, error::AppError};
 
-/// Strongly typed id of a `users` row.
+/// Id tipado de una fila de `users`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct UserId(pub Uuid);
 
-/// Strongly typed id of a `devices` row.
+/// Id tipado de una fila de `devices`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct DeviceId(pub Uuid);
 
@@ -29,14 +29,14 @@ impl From<Uuid> for DeviceId {
 }
 
 impl UserId {
-    /// Exposes the inner `Uuid` for parameter binding.
+    /// Expone el `Uuid` interno para bindear parámetros.
     pub fn as_uuid(&self) -> &Uuid {
         &self.0
     }
 }
 
 impl DeviceId {
-    /// Exposes the inner `Uuid` for parameter binding.
+    /// Expone el `Uuid` interno para bindear parámetros.
     pub fn as_uuid(&self) -> &Uuid {
         &self.0
     }
@@ -54,27 +54,33 @@ impl FromRow for DeviceId {
     }
 }
 
-/// Name columns ready for the `UNNEST` insert into `user_names`.
+/// Columnas de nombres listas para el insert con `UNNEST` en `user_names`.
+/// Representa los tres vectores paralelos que pide el `UNNEST`; decide el orden
+/// de inserción; falla en el service si los largos no coinciden.
 pub struct NameColumns<'a> {
-    /// Name kinds (`first`, `additional`, `last`).
+    /// Clases de nombre (`first`, `additional`, `last`).
     pub kinds: Vec<&'a str>,
-    /// Name values in order.
+    /// Valores en orden.
     pub names: Vec<&'a str>,
-    /// One-based position inside each kind (`SMALLINT` column).
+    /// Posición base uno dentro de cada clase (columna `SMALLINT`).
     pub positions: Vec<i16>,
 }
 
-/// Database gateway for the auth domain.
+/// Puerta de base del dominio de auth.
+/// Centraliza el SQL de registro; decide nada de negocio, solo persiste;
+/// falla con `AppError` (conflicto de únicos o seed faltante).
 pub struct Users;
 
 impl Users {
-    /// Reads the `id` of a seed catalog row by name.
+    /// Lee el `id` de una fila de catálogo semilla por nombre.
+    /// Decide el texto del error según la tabla; falla con Internal si la tabla
+    /// no está en la lista blanca o si falta la fila semilla.
     pub async fn seed_id(
         c: &deadpool_postgres::Client,
         table: &str,
         name: &str,
     ) -> Result<Uuid, AppError> {
-        // Table name is interpolated, so it goes through an allow-list first.
+        // El nombre de tabla se interpola, así que pasa por lista blanca primero.
         let what = match table {
             "roles" => format!("role '{name}'"),
             "device_types" => format!("device_type '{name}'"),
@@ -88,7 +94,8 @@ impl Users {
         row.try_get("id").map_err(|e| AppError::internal(e.to_string()))
     }
 
-    /// Inserts a `users` row and returns its typed id.
+    /// Inserta una fila de `users` y devuelve su id tipado.
+    /// Falla con conflicto si username/email ya existen.
     pub async fn create(
         c: &deadpool_postgres::Client,
         username: &str,
@@ -108,7 +115,8 @@ impl Users {
         .await
     }
 
-    /// Inserts every name row for a user in a single `UNNEST` statement.
+    /// Inserta todas las filas de nombres de un usuario en un solo `UNNEST`.
+    /// Falla si los vectores no tienen el mismo largo o viola el constraint.
     pub async fn save_names(
         c: &deadpool_postgres::Client,
         user_id: &UserId,
@@ -126,7 +134,8 @@ impl Users {
         Ok(())
     }
 
-    /// Inserts the initial registration device and returns its typed id.
+    /// Inserta el dispositivo inicial del registro y devuelve su id tipado.
+    /// Falla si el tipo de dispositivo no existe.
     pub async fn create_device(
         c: &deadpool_postgres::Client,
         device_type_id: &Uuid,
@@ -144,7 +153,8 @@ impl Users {
         .await
     }
 
-    /// Opens a 30-day session for the given user and device.
+    /// Abre una sesión de 30 días para ese usuario y dispositivo.
+    /// Falla si el usuario o el dispositivo no existen.
     pub async fn create_session(
         c: &deadpool_postgres::Client,
         user_id: &UserId,

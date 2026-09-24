@@ -40,16 +40,17 @@ pub async fn one_en(c: &deadpool_postgres::Client, sql: &str, params: &[&(dyn To
     req(c.query_opt(sql, params).await?, || crate::utils::error::AppError::NotFound)
 }
 
-/// Maps a single database row into a typed value by column name.
-/// Implementations must use `try_get("column")`, never positional indexes,
-/// so a column reorder cannot silently shift values.
+/// Mapea una fila de la base a un valor tipado por nombre de columna.
+/// Cada impl usa `try_get("columna")`, nunca índices posicionales,
+/// así un reorden de columnas no corre los valores en silencio.
+/// Falla con `AppError` tipado si la forma de la fila no cuadra.
 pub trait FromRow: Sized {
-    /// Builds one value from the given row; fails with a typed error on bad shape.
+    /// Arma un valor desde la fila dada; falla con error tipado si la forma no cuadra.
     fn from_row(row: &tokio_postgres::Row) -> Result<Self, crate::utils::error::AppError>;
 }
 
-/// Runs a query on an already held connection and maps the single
-/// resulting row (zero rows become `NotFound`).
+/// Corre la consulta sobre una conexión ya pedida y mapea la única
+/// fila que sale (cero filas se vuelve `NotFound`).
 pub async fn one_en_as<T: FromRow>(
     c: &deadpool_postgres::Client,
     sql: &str,
@@ -58,7 +59,8 @@ pub async fn one_en_as<T: FromRow>(
     T::from_row(&one_en(c, sql, params).await?)
 }
 
-/// Runs a query with a pooled connection and maps the single resulting row.
+/// Corre la consulta con una conexión del pool y mapea la única fila que sale.
+/// Cero filas se vuelve `NotFound`; el resto viaja por el `From` único.
 pub async fn query_one_as<T: FromRow>(
     sql: &str,
     params: &[&(dyn ToSql + Sync)],
@@ -66,7 +68,8 @@ pub async fn query_one_as<T: FromRow>(
     one_en_as(&cliente().await?, sql, params).await
 }
 
-/// Runs a query with a pooled connection and maps every resulting row.
+/// Corre la consulta con una conexión del pool y mapea cada fila que sale.
+/// Devuelve el vector vacío si no hay filas; falla si alguna fila no cuadra.
 pub async fn query_many_as<T: FromRow>(
     sql: &str,
     params: &[&(dyn ToSql + Sync)],
