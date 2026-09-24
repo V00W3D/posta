@@ -1,9 +1,9 @@
 /**
  * @module session
- * @description Sesión del usuario en el cliente — identidad para el backend
- *              y ownership (`esAutor`). Hoy usa el id de desarrollo; cuando
- *              exista auth real guardará token + usuario y `http` mandará
- *              `Bearer` sin que ninguna feature cambie.
+ * @description Sesión del usuario en el cliente — token Bearer + user id con
+ *              persistencia (localStorage si "recuérdame", sessionStorage si
+ *              no) e identidad de desarrollo como fallback. `http` manda
+ *              `Bearer` cuando hay token sin que ninguna feature cambie.
  *
  * @example
  * ```svelte
@@ -13,6 +13,11 @@
  * {#if session.esAutor(posta.author_id)}…{/if}
  * ```
  */
+
+import { browser } from '$app/environment';
+
+const TOKEN_KEY = 'posta.token';
+const USER_KEY = 'posta.user_id';
 
 /**
  * Id de desarrollo: solo existe en `vite dev` (`import.meta.env.DEV`) y
@@ -27,24 +32,99 @@ function devUserId(): string {
 	return '85db5954-07eb-4049-9910-c1f5fab73771';
 }
 
-/** Token Bearer futuro (nadie lo setea hasta la pantalla de login). */
+function readStorage(key: string): string | null {
+	if (!browser) return null;
+	try {
+		return localStorage.getItem(key) ?? sessionStorage.getItem(key);
+	} catch {
+		return null;
+	}
+}
+
+/** Token Bearer (se setea en el login, se restaura con `init`). */
 let token = $state<string | null>(null);
+
+/** Id del usuario logueado (se setea en el login, se restaura con `init`). */
+let loggedUserId = $state<string | null>(null);
+
+/** Lee los storages una vez al arrancar el cliente. */
+function init(): void {
+	const t = readStorage(TOKEN_KEY);
+	const u = readStorage(USER_KEY);
+	if (t) token = t;
+	if (u) loggedUserId = u;
+}
+
+/**
+ * Guarda la sesión: remember true → localStorage, false → sessionStorage.
+ * Limpia el otro storage para no dejar tokens duplicados.
+ */
+function login(nextToken: string, userId: string, remember: boolean): void {
+	token = nextToken;
+	loggedUserId = userId;
+	if (!browser) return;
+	const keep = remember ? localStorage : sessionStorage;
+	const drop = remember ? sessionStorage : localStorage;
+	try {
+		drop.removeItem(TOKEN_KEY);
+		drop.removeItem(USER_KEY);
+		keep.setItem(TOKEN_KEY, nextToken);
+		keep.setItem(USER_KEY, userId);
+	} catch {
+		// Storage lleno o bloqueado: la sesión queda solo en memoria.
+	}
+}
+
+/** Limpia la sesión en memoria y en ambos storages. */
+function logout(): void {
+	token = null;
+	loggedUserId = null;
+	if (!browser) return;
+	try {
+		localStorage.removeItem(TOKEN_KEY);
+		localStorage.removeItem(USER_KEY);
+		sessionStorage.removeItem(TOKEN_KEY);
+		sessionStorage.removeItem(USER_KEY);
+	} catch {
+		// Sin storage no hay nada que limpiar.
+	}
+}
+
+/** Id efectivo: logueado o desarrollo (vacío en prod sin login). */
+function effectiveUserId(): string {
+	return loggedUserId ?? devUserId();
+}
 
 /** Sesión actual: identidad, auth para `http` y ownership. */
 export const session = {
-	/** Id de usuario efectivo (desarrollo). Vacío en prod sin login. */
+	/** Id de usuario efectivo (logueado o desarrollo). Vacío en prod sin login. */
 	get userId(): string {
-		return devUserId();
+		return effectiveUserId();
 	},
+
+	/** Token Bearer actual (null sin login). */
+	get token(): string | null {
+		return token;
+	},
+
+	/** true si hay sesión real con token. */
+	get autenticado(): boolean {
+		return token !== null;
+	},
+
+	init,
+	login,
+	logout,
 
 	/** Headers de auth para `http`: Bearer si hay token, X-Dev-User si no. */
 	authHeaders(): { token: string | null; devUserId: string | null } {
 		if (token) return { token, devUserId: null };
-		return { token: null, devUserId: this.userId };
+		return { token: null, devUserId: effectiveUserId() };
 	},
 
 	/** ¿Este author_id es el usuario actual? (la autorización real es del backend). */
 	esAutor(authorId: string): boolean {
-		return authorId === this.userId;
+		const id = effectiveUserId();
+		return id !== '' && authorId === id;
 	}
 };
