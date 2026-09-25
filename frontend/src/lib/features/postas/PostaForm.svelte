@@ -100,7 +100,9 @@
 			const items = pl.esquema ?? [];
 			plantillas[slug] = items;
 			esquema = items;
-		} catch {
+			console.log('[tpl] ok', slug, esquema.length);
+		} catch (e) {
+			console.log('[tpl] CATCH', slug, String(e));
 			if (categoria === slug) esquema = [];
 		}
 	}
