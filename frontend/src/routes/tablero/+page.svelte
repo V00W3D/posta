@@ -38,6 +38,20 @@
 		pos = m;
 	}
 
+	/** Rueda vertical → scroll lateral (con Shift ya lo hace el navegador). */
+	function ruedaHorizontal(nodo: HTMLElement): { destroy(): void } {
+		const girar = (e: WheelEvent) => {
+			if (e.shiftKey || e.deltaY === 0) return;
+			const max = nodo.scrollWidth - nodo.clientWidth;
+			if (max <= 0) return;
+			const antes = nodo.scrollLeft;
+			nodo.scrollLeft += e.deltaY;
+			if (nodo.scrollLeft !== antes) e.preventDefault();
+		};
+		nodo.addEventListener('wheel', girar, { passive: false });
+		return { destroy: () => nodo.removeEventListener('wheel', girar) };
+	}
+
 	/** Persiste al soltar, con throttle de 500 ms y cola del último. */
 	async function mover(id: string, x: number, y: number) {
 		pos = new Map(pos).set(id, { x, y });
@@ -79,6 +93,7 @@
 			class="relative overflow-x-auto border border-ink-200"
 			style="min-height: 780px"
 			aria-label="Tablero de papelitos arrastrables"
+			use:ruedaHorizontal
 		>
 			<div class="relative" style="min-height: 780px; min-width: {ancho}px">
 				{#each postas.data ?? [] as p, i (p.id)}
