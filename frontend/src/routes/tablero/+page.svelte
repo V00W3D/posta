@@ -10,7 +10,7 @@
 	import { onMount } from 'svelte';
 	import { createResource } from '$lib/core/async.svelte';
 	import { postasApi } from '$lib/features/postas/api';
-	import { posicionInicial } from '$lib/features/postas/tablero';
+	import { anchoPano, posicionInicial } from '$lib/features/postas/tablero';
 	import { categorias } from '$lib/stores/categorias.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import PostaFlip from '$lib/features/postas/PostaFlip.svelte';
@@ -20,6 +20,7 @@
 	let pos = $state(new Map<string, { x: number; y: number }>());
 	let ultimoEnvio = 0;
 	let pendientes = new Map<string, { x: number; y: number }>();
+	let ancho = $derived(anchoPano((postas.data ?? []).length));
 
 	onMount(() => {
 		categorias.load();
@@ -79,7 +80,7 @@
 			style="min-height: 70vh"
 			aria-label="Tablero de papelitos arrastrables"
 		>
-			<div class="relative" style="min-height: 70vh; min-width: 1200px">
+			<div class="relative" style="min-height: 70vh; min-width: {ancho}px">
 				{#each postas.data ?? [] as p, i (p.id)}
 					<PostaFlip
 						posta={p}

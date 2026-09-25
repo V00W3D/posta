@@ -3,8 +3,8 @@
 // RESPONSIBILITY: Solo calcular x/y iniciales y acotar al paño.
 // MAIN OPERATION: posicionInicial.
 
-/** Ancho/alto del papelito y paso del abanico (px). */
-export const TABLERO = { w: 280, gapX: 300, gapY: 320, cols: 4 } as const;
+/** Ancho/alto del papelito y paso de la tira horizontal (px). */
+export const TABLERO = { w: 280, gapX: 320, gapY: 360, filas: 2 } as const;
 
 /** Límite del backend (CHECK 0–5000). */
 export const POS_MAX = 5000;
@@ -14,7 +14,15 @@ export function acotar(v: number): number {
 	return Math.min(POS_MAX, Math.max(0, Math.round(v)));
 }
 
-/** Posición en abanico para las postas sin pos_x/pos_y (índice en la lista). */
+/** Posición en tira horizontal para las postas sin pos_x/pos_y (índice en la lista). */
 export function posicionInicial(i: number): { x: number; y: number } {
-	return { x: 24 + (i % TABLERO.cols) * TABLERO.gapX, y: 24 + Math.floor(i / TABLERO.cols) * TABLERO.gapY };
+	return {
+		x: 24 + Math.floor(i / TABLERO.filas) * TABLERO.gapX,
+		y: 24 + (i % TABLERO.filas) * TABLERO.gapY
+	};
+}
+
+/** Ancho del paño según cantidad (para el scroll horizontal). */
+export function anchoPano(n: number): number {
+	return 48 + Math.ceil(n / TABLERO.filas) * TABLERO.gapX;
 }
