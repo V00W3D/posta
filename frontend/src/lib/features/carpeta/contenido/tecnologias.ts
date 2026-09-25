@@ -226,12 +226,32 @@ export const TECNOLOGIAS: Tecnologia[] = [
 	{
 		id: 'candle',
 		nombre: 'Candle',
-		version: 'prevista (sin dependencia)',
-		estado: 'prevista',
+		version: '0.11.0 (candle-core/candle-nn/candle-transformers)',
+		estado: 'en-uso',
 		icono: texto('candle'),
 		url: 'https://github.com/huggingface/candle',
-		rol: 'Framework de ML embebido en Rust para el agente futuro (voz y visión).',
-		justificacion: 'ML sin salir de Rust ni pagar un servicio externo; las tablas posta_borradores* ya reservan su lugar. Framework, no modelo: los modelos se elegirán al implementar.'
+		rol: 'Transcripción local de voz: Whisper tiny en español sobre CPU (POST /voz/transcribir, WAV crudo, tope 10 MB y 120 s).',
+		justificacion: 'Whisper local sin red ni servicio externo: el audio nunca sale del servidor (privacidad) y no hay costo por uso. candle-transformers aporta el modelo, tokenizers el vocabulario y hound (puro Rust, sin codecs nativos) decodifica el WAV.'
+	},
+	{
+		id: 'hound',
+		nombre: 'hound',
+		version: '3.5.1',
+		estado: 'en-uso',
+		icono: texto('hound'),
+		url: 'https://crates.io/crates/hound',
+		rol: 'Decodificación del WAV crudo del endpoint de voz (16 kHz, mono).',
+		justificacion: 'Puro Rust sin dependencias nativas: evita codecs del sistema y mantiene el build reproducible; solo lee el contenedor WAV, el audio lo procesa Candle.'
+	},
+	{
+		id: 'tokenizers',
+		nombre: 'tokenizers',
+		version: '0.23.2',
+		estado: 'en-uso',
+		icono: texto('tokenizers'),
+		url: 'https://github.com/huggingface/tokenizers',
+		rol: 'Vocabulario del modelo Whisper para la transcripción.',
+		justificacion: 'Es el tokenizador oficial que acompaña a los pesos de Whisper; usar otro rompería la correspondencia token↔texto del modelo.'
 	}
 ];
 

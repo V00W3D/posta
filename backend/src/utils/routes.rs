@@ -250,7 +250,7 @@ where
     respond_with(201, path, access, meta, service)
 }
 
-use crate::modules::{admin, auth, health, postas};
+use crate::modules::{admin, auth, health, postas, voz};
 
 /// Un caso de error
 pub struct ErrorCase {
@@ -382,6 +382,7 @@ pub fn group(module: &'static str, entries: Vec<Entry>) -> Vec<Entry> {
 pub fn all_routes() -> Vec<Entry> {
     let mut out = group(auth::MODULE, auth::routes());
     out.extend(group(postas::MODULE, postas::routes()));
+    out.extend(group(voz::MODULE, voz::routes()));
     out.extend(group(admin::MODULE, admin::routes()));
     out.extend(health::routes());
     out

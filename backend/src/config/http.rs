@@ -62,6 +62,9 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
 
     let res = server::run(&bind, origins, move |cfg| {
         cfg.app_data(json_cfg.clone());
+        // Tope del WAV de voz (10 MB + 1 para que el service devuelva el 413
+        // con sobre propio en vez del corte seco de actix).
+        cfg.app_data(web::PayloadConfig::new(10 * 1024 * 1024 + 1));
         // `Entry` (actix `Route`) no es `Clone`: el mount necesita su propio
         // registro fresco por worker; el Vec de arriba alimenta banner/openapi.
         routes::mount(cfg, routes::all_routes());

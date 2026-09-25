@@ -54,6 +54,7 @@ export const SECCION_ANEXOS: Seccion = {
 						['GET', '/plantillas/{categoria}', 'Público', '200 + plantilla', '404'],
 						['GET', '/zona/verificar', 'Público', '200 + veredicto', '400'],
 						['GET', '/zonas', 'Público', '200 + lista', '—'],
+						['POST', '/voz/transcribir', 'Sesión', '200 + texto', '400, 401, 413, 503'],
 						['GET', '/admin/users', 'Admin', '200 + lista', '401, 403'],
 						['PATCH', '/admin/users/{id}/rol', 'Admin', '200 + usuario', '400, 401, 403, 404'],
 						['DELETE', '/admin/users/{id}', 'Admin', '204', '401, 403, 404'],
@@ -63,7 +64,7 @@ export const SECCION_ANEXOS: Seccion = {
 				},
 				{
 					tipo: 'parrafo',
-					texto: 'Todos los errores usan el sobre {error:{code,message}} con códigos NOT_FOUND, UNAUTHORIZED, FORBIDDEN, CONFLICT, VALIDATION, UNAVAILABLE e INTERNAL.'
+					texto: 'Todos los errores usan el sobre {error:{code,message}} con códigos NOT_FOUND, UNAUTHORIZED, FORBIDDEN, CONFLICT, VALIDATION, PAYLOAD_TOO_LARGE, UNAVAILABLE e INTERNAL. Voz: cuerpo en bytes WAV crudos (Content-Type audio/wav, tope 10 MB y 120 s), transcribe con Whisper tiny local en español y sin modelo configurado (VOZ_MODEL) responde 503.'
 				}
 			]
 		},

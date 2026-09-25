@@ -88,7 +88,7 @@ La IA de visión identifica el objeto y busca postas relacionadas: locales de co
 | Backend API | Rust · actix-web 4 · tokio-postgres |
 | Base de datos | PostgreSQL |
 | Autenticación | Token Bearer con tabla de sesiones (no JWT) |
-| IA — voz a texto | Previsto: framework Candle (Rust ML), modelo a definir |
+| IA — voz a texto | Funcional: `POST /voz/transcribir` (sesión, WAV crudo, tope 10 MB y 120 s, Whisper tiny local en español; 503 sin `VOZ_MODEL`) · Candle 0.11 + hound + tokenizers |
 | IA — visión | Previsto: framework Candle, modelo a definir |
 | Frontend | SvelteKit 5 (web; empaquetado Tauri pendiente) |
 | Acceso a datos | Funciones `db::query/query_one/query_opt/execute` (0 macros, sin builders) |
@@ -182,7 +182,7 @@ cd backend && cargo run
 | Postas / Cartelera (`GET /postas`, `GET /postas/{id}`, `POST /postas` con items en `posta_items`, `PATCH /postas/{id}`, `PATCH /postas/{id}/resolver`, `DELETE /postas/{id}`) | ✅ Funcional (detalle + edición incluidos; regla `fija` sin vencimiento) |
 | Zonas geográficas (`GET /zona/verificar`, `GET /zonas`) | ✅ Funcional (polígono SMT + catálogo global sin polígono) |
 | Categorías (`GET /categorias`) y plantillas (`GET /plantillas/{categoria}`) | ✅ Funcional (7 categorías; `lugares` con rubro, dirección, contacto y horario) |
-| IA — voz a texto (Candle) | 🔲 Pendiente |
+| IA — voz a texto (`POST /voz/transcribir`, sesión, 200 + texto; 413 >10 MB, 503 sin modelo) | ✅ Funcional (Whisper tiny local, WAV crudo, 120 s) |
 | IA — visión (Candle) | 🔲 Pendiente |
 | Frontend (SvelteKit web) | ✅ Funcional |
 | Empaquetado Tauri | 🔲 Pendiente |

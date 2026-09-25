@@ -29,6 +29,13 @@ pub enum AppError {
     /// La base no responde. Responde 503.
     #[error("Servicio no disponible")]
     Unavailable,
+    /// Capacidad apagada por configuración (ej. modelo de voz ausente).
+    /// Responde 503 con el mensaje propio, no el genérico.
+    #[error("{0}")]
+    NoDisponible(String),
+    /// El cuerpo supera el límite del endpoint. Responde 413.
+    #[error("Cuerpo demasiado grande")]
+    CuerpoMuyGrande,
     /// Fallo interno: se loguea completo, al cliente va mensaje genérico. Responde 500.
     #[error("Error interno")]
     Internal(String),
@@ -48,6 +55,8 @@ impl AppError {
             Self::Validation(_) => "VALIDATION",
             Self::RateLimited(_) => "TOO_MANY_REQUESTS",
             Self::Unavailable => "UNAVAILABLE",
+            Self::NoDisponible(_) => "UNAVAILABLE",
+            Self::CuerpoMuyGrande => "PAYLOAD_TOO_LARGE",
             Self::Internal(_) => "INTERNAL",
         }
     }
@@ -60,12 +69,15 @@ impl AppError {
             Self::Validation(_) => StatusCode::BAD_REQUEST,
             Self::RateLimited(_) => StatusCode::TOO_MANY_REQUESTS,
             Self::Unavailable => StatusCode::SERVICE_UNAVAILABLE,
+            Self::NoDisponible(_) => StatusCode::SERVICE_UNAVAILABLE,
+            Self::CuerpoMuyGrande => StatusCode::PAYLOAD_TOO_LARGE,
             Self::Internal(_) => StatusCode::INTERNAL_SERVER_ERROR,
         }
     }
     fn public_message(&self) -> String {
         match self {
             Self::Internal(_) | Self::Unavailable => "Error interno del servidor".to_string(),
+            Self::NoDisponible(msg) => msg.clone(),
             _ => self.to_string(),
         }
     }

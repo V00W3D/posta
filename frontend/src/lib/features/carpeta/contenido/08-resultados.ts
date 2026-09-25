@@ -35,7 +35,7 @@ export const SECCION_RESULTADOS: Seccion = {
 				{
 					tipo: 'lista',
 					items: [
-						'Agente IA (voz y visión con Candle): tablas posta_borradores ya reservadas; modelos a definir.',
+						'Agente IA (voz y visión): transcripción local con Candle/Whisper tiny (POST /voz/transcribir) ya funcional; agente y visión pendientes, tablas posta_borradores reservadas.',
 						'ABM administrativo y edición de postas (ver matriz de cumplimiento en 4.4).',
 						'Empaquetado Tauri desktop/móvil y publicación.',
 						'Mensajería entre vecinos y verificación de email.',

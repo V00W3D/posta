@@ -26,12 +26,12 @@ Los archivos `AGENTS.md` anidados son más específicos: el más cercano al arch
 
 ## Estado real: no afirmes lo que no está
 
-Implementado (fuente de verdad: `backend/src/utils/routes.rs::all_routes()` = 24 entradas: 9 de auth —`POST /register` (201 solo `{user_id}`), `POST /login` (devuelve `{token, user_id, username}`), `POST /logout`, 4× `POST /verify/...`, 2× `POST /recovery/...`— + 10 de postas —`GET /postas`, `GET /postas/{id}`, `POST /postas`, `PATCH /postas/{id}`, `PATCH /postas/{id}/resolver`, `DELETE /postas/{id}`, `GET /categorias`, `GET /plantillas/{categoria}`, `GET /zona/verificar`, `GET /zonas`— + 3 de admin —`GET /admin/users`, `PATCH /admin/users/{id}/rol`, `DELETE /admin/users/{id}`— + `GET /` y `HEAD /` de salud): registro (sin token, solo `{user_id}`); login con username o email (sesión de 30 días, token portador); logout con revocación; verificación de email/teléfono con código de 6 dígitos (15 min, canales de mentira al log, sin SMTP/SMS real); salud en objeto plano; cliente web con cartelera filtrable y formulario con mapa; carpeta TFI en `/carpeta`.
+Implementado (fuente de verdad: `backend/src/utils/routes.rs::all_routes()` = 26 entradas: 9 de auth —`POST /register` (201 solo `{user_id}`), `POST /login` (devuelve `{token, user_id, username}`), `POST /logout`, 4× `POST /verify/...`, 2× `POST /recovery/...`— + 11 de postas —`GET /postas`, `GET /postas/{id}`, `POST /postas`, `PATCH /postas/{id}`, `PATCH /postas/{id}/resolver`, `PATCH /postas/{id}/reservar`, `DELETE /postas/{id}`, `GET /categorias`, `GET /plantillas/{categoria}`, `GET /zona/verificar`, `GET /zonas`— + 1 de voz —`POST /voz/transcribir` (sesión, WAV crudo → texto Whisper tiny local, 200; 413 >10 MB, 503 sin `VOZ_MODEL`)— + 3 de admin —`GET /admin/users`, `PATCH /admin/users/{id}/rol`, `DELETE /admin/users/{id}`— + `GET /` y `HEAD /` de salud): registro (sin token, solo `{user_id}`); login con username o email (sesión de 30 días, token portador); logout con revocación; verificación de email/teléfono con código de 6 dígitos (15 min, canales de mentira al log, sin SMTP/SMS real); salud en objeto plano; cliente web con cartelera filtrable y formulario con mapa; carpeta TFI en `/carpeta`.
 
 **No existe** (no lo describas como funcional en README, carpeta ni comentarios):
 
 - Panel de administración en el frontend (`/admin`: lista, cambio de rol y baja, exige rol admin).
-- Agente de IA por voz o imagen (Candle). Solo hay tablas `posta_borradores*` reservadas.
+- Agente de IA por voz o imagen (hay transcripción Whisper tiny local, pero sin agente ni visión). Solo hay tablas `posta_borradores*` reservadas.
 - Empaquetado con Tauri. No hay `frontend/src-tauri/`.
 - Conexión de `/account-recovery` con el endpoint de recovery (placeholder honesto).
 - Privacidad por grupos y vínculos entre usuarios (en diseño).

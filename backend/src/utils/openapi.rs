@@ -15,6 +15,7 @@ use crate::modules::health::{DbHealth, Health};
 use crate::modules::postas::contracts::crear::PostaItemInput;
 use crate::modules::admin::contracts::{CambiarRolInput, UserRow as AdminUserRow};
 use crate::modules::postas::contracts::{Categoria, CrearInput as PostaInput, EditarInput as EditarPostaInput, Plantilla, PlantillaItem, Posta, PostaItem, VerificarZona, Zona};
+use crate::modules::voz::contracts::TranscribirOutput;
 use crate::utils::error::{ErrorDetail, ErrorEnvelope};
 use crate::utils::routes::{RouteSpec, all_routes};
 
@@ -76,10 +77,13 @@ pub fn openapi_desde(specs: &[RouteSpec]) -> OpenApi {
     let mut postas = Tag::new("Postas");
     postas.description =
         Some("Cartelera: publicación, edición, listado, resolución, baja, catálogo y zonas.".to_string());
+    let mut voz = Tag::new("Voz");
+    voz.description =
+        Some("Voz a texto: transcribe un WAV con Whisper local (exige sesión).".to_string());
     let mut admin = Tag::new("Admin");
     admin.description =
         Some("Administración de usuarios: lista, cambio de rol y baja.".to_string());
-    api.tags = Some(vec![auth, salud, postas, admin]);
+    api.tags = Some(vec![auth, salud, postas, voz, admin]);
     api.components = Some(
         ComponentsBuilder::new()
             .schema_from::<RegisterInput>()
@@ -105,6 +109,7 @@ pub fn openapi_desde(specs: &[RouteSpec]) -> OpenApi {
             .schema_from::<Plantilla>()
             .schema_from::<PlantillaItem>()
             .schema_from::<Categoria>()
+            .schema_from::<TranscribirOutput>()
             .schema_from::<VerificarZona>()
             .schema_from::<Zona>()
             .schema_from::<AdminUserRow>()
