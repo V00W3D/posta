@@ -16,7 +16,7 @@ pub struct PostaRow;
 pub type PostId = crate::utils::db::Id<PostaRow>;
 
 /// Columnas de `v_postas_activas` que lee el feed y el detalle de escritura.
-const COLUMNAS: &str = "id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, regla_resolucion, resolved, reservada, estilo, created_at, expires_at";
+const COLUMNAS: &str = "id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, pos_x, pos_y, regla_resolucion, resolved, reservada, estilo, created_at, expires_at";
 
 /// Puerta de `postas`: feed, alta, resolución y baja lógica.
 /// Decide nada de negocio, solo persiste; falla con `AppError`.
@@ -42,7 +42,7 @@ impl Postas {
     /// actividad (la usa la resolución para devolver la fila recién marcada).
     /// `None` si no existe o está borrada.
     pub async fn por_id(id: &Uuid) -> Result<Option<Posta>, AppError> {
-        let sql = "SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.foto, p.lat, p.lng, p.zone, p.regla_resolucion, p.resolved, (p.reservada_por IS NOT NULL AND p.reservada_at > now() - interval '24 hours') AS reservada, p.estilo::TEXT AS estilo, p.created_at, p.expires_at
+        let sql = "SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.foto, p.lat, p.lng, p.zone, p.pos_x, p.pos_y, p.regla_resolucion, p.resolved, (p.reservada_por IS NOT NULL AND p.reservada_at > now() - interval '24 hours') AS reservada, p.estilo::TEXT AS estilo, p.created_at, p.expires_at
             FROM postas p JOIN users u ON u.id = p.author_id JOIN categorias c ON c.id = p.categoria_id
             WHERE p.id = $1 AND p.deleted = FALSE"
             .to_string();
@@ -53,7 +53,7 @@ impl Postas {
     /// fila aunque esté resuelta, el frontend las muestra atenuadas).
     /// `None` si no existe, está borrada o expiró (sin oráculo).
     pub async fn detalle_por_id(id: &Uuid) -> Result<Option<Posta>, AppError> {
-        let sql = "SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.foto, p.lat, p.lng, p.zone, p.regla_resolucion, p.resolved, (p.reservada_por IS NOT NULL AND p.reservada_at > now() - interval '24 hours') AS reservada, p.estilo::TEXT AS estilo, p.created_at, p.expires_at
+        let sql = "SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.foto, p.lat, p.lng, p.zone, p.pos_x, p.pos_y, p.regla_resolucion, p.resolved, (p.reservada_por IS NOT NULL AND p.reservada_at > now() - interval '24 hours') AS reservada, p.estilo::TEXT AS estilo, p.created_at, p.expires_at
             FROM postas p JOIN users u ON u.id = p.author_id JOIN categorias c ON c.id = p.categoria_id
             WHERE p.id = $1 AND p.deleted = FALSE AND (p.expires_at IS NULL OR p.expires_at > now())"
             .to_string();
@@ -188,6 +188,15 @@ impl Postas {
         .await
     }
 
+    /// Mueve el papelito en el tablero común: cualquiera logueado puede
+    /// mover cualquiera (el tablero es común); `UPDATE` atómico sobre fila visible.
+    pub async fn mover(id: &Uuid, x: f64, y: f64) -> Result<u64, AppError> {
+        crate::utils::db::execute(
+            "UPDATE postas SET pos_x = $2, pos_y = $3 WHERE id = $1 AND deleted = FALSE AND (expires_at IS NULL OR expires_at > now())",
+            &[&id, &x, &y],
+        )
+        .await
+    }
     /// Da de baja lógica la posta propia (`deleted = TRUE` en el mismo
     /// `UPDATE` con autoría: ajena no toca nada y el service da 404).
     pub async fn borrar(id: &Uuid, author: &UserId) -> Result<u64, AppError> {

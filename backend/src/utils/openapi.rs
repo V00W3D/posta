@@ -15,7 +15,7 @@ use crate::modules::health::{DbHealth, Health};
 use crate::modules::borradores::contracts::{BorradorOutput, DescarteOutput, TurnoInput as BorradorTurnoInput, VistaPrevia as BorradorVistaPrevia};
 use crate::modules::postas::contracts::crear::PostaItemInput;
 use crate::modules::admin::contracts::{CambiarRolInput, UserRow as AdminUserRow};
-use crate::modules::postas::contracts::{Categoria, CrearInput as PostaInput, CrearMensajeInput, CrearMensajeOutput, Deteccion, EditarInput as EditarPostaInput, EncuentroInput, Plantilla, PlantillaItem, Posta, PostaItem, PostaMensaje, VerificarZona, Zona};
+use crate::modules::postas::contracts::{Categoria, CrearInput as PostaInput, CrearMensajeInput, CrearMensajeOutput, Deteccion, EditarInput as EditarPostaInput, EncuentroInput, Plantilla, PlantillaItem, PosicionInput, Posta, PostaItem, PostaMensaje, VerificarZona, Zona};
 use crate::modules::voz::contracts::TranscribirOutput;
 use crate::utils::error::{ErrorDetail, ErrorEnvelope};
 use crate::utils::routes::{RouteSpec, all_routes};
@@ -105,6 +105,7 @@ pub fn openapi_desde(specs: &[RouteSpec]) -> OpenApi {
             .schema_from::<PostaInput>()
             .schema_from::<PostaItemInput>()
             .schema_from::<EditarPostaInput>()
+            .schema_from::<PosicionInput>()
             .schema_from::<Posta>()
             .schema_from::<PostaItem>()
             .schema_from::<Plantilla>()

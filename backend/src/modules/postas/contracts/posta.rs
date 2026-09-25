@@ -38,6 +38,10 @@ pub struct Posta {
     pub lng: Option<f64>,
     /// Zona declarada o null.
     pub zone: Option<String>,
+    /// Posición X en el tablero libre (px, null = abanico inicial).
+    pub pos_x: Option<f64>,
+    /// Posición Y en el tablero libre (px, null = abanico inicial).
+    pub pos_y: Option<f64>,
     /// Cómo se resuelve: `consenso`, `claim` o `expira`.
     pub regla_resolucion: String,
     /// Si ya se resolvió.
@@ -110,6 +114,8 @@ impl crate::utils::db::FromRow for Posta {
             lat: row.try_get("lat").map_err(|_| mala("lat"))?,
             lng: row.try_get("lng").map_err(|_| mala("lng"))?,
             zone: row.try_get("zone").map_err(|_| mala("zone"))?,
+            pos_x: row.try_get("pos_x").map_err(|_| mala("pos_x"))?,
+            pos_y: row.try_get("pos_y").map_err(|_| mala("pos_y"))?,
             regla_resolucion: row
                 .try_get("regla_resolucion")
                 .map_err(|_| mala("regla_resolucion"))?,

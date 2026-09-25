@@ -7,6 +7,7 @@ pub mod lector;
 pub mod listar;
 pub mod mensajes;
 pub mod plantilla;
+pub mod posicion;
 pub mod reservar;
 pub mod resolver;
 pub mod zona;
