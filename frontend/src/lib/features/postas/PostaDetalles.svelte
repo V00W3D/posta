@@ -6,6 +6,7 @@
 	 *              date fecha, location coordenadas con ver en mapa). Estilo diario.
 	 */
 	import type { PostaItem } from '$lib/domain/posta';
+	import { precioMoneda, formatearPrecio } from '$lib/domain/posta';
 	import { formatoFechaSeguro } from '$lib/utils/format';
 	import { MapPin } from '@lucide/svelte';
 
@@ -29,10 +30,14 @@
 		<h2 class="font-display text-lg font-semibold text-ink-900">Detalles</h2>
 		<dl class="mt-2 divide-y divide-ink-200">
 			{#each [...items].sort((a, b) => a.position - b.position) as item (item.position + item.kind + item.label)}
-				{#if item.kind === 'attribute'}
+				{#if item.kind === 'attribute' && (item.data['key'] === 'moneda')}
+					<!-- La moneda se muestra junto al precio, no como renglón propio. -->
+				{:else if item.kind === 'attribute'}
+					{@const esPrecio = item.data['key'] === 'precio'}
+					{@const pm = esPrecio ? precioMoneda(items) : null}
 					<div class="flex items-baseline justify-between gap-4 py-2">
 						<dt class="text-caption text-ink-600">{item.label}</dt>
-						<dd class="text-right text-body text-ink-900">{texto(item.data['value'])}</dd>
+						<dd class="text-right text-body text-ink-900">{pm ? formatearPrecio(pm.precio, pm.moneda) : texto(item.data['value'])}</dd>
 					</div>
 				{:else if item.kind === 'image'}
 					<div class="py-2">

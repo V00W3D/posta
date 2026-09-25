@@ -35,7 +35,7 @@ ON CONFLICT (slug) DO NOTHING;
 -- Plantillas por categoría (una fila por slug): items {kind, key, label_es,
 -- required, hint}. Lista vacía = texto libre.
 INSERT INTO plantillas (categoria_id, esquema)
-SELECT id, '[{"kind":"attribute","key":"precio","label_es":"Precio","required":true,"hint":"Precio en pesos"},{"kind":"image","key":"foto","label_es":"Foto","required":true,"hint":"Foto de lo que vendés"}]'::jsonb FROM categorias WHERE slug = 'venta_oferta'
+SELECT id, '[{"kind":"attribute","key":"precio","label_es":"Precio","required":true,"hint":"Precio en pesos"},{"kind":"attribute","key":"moneda","label_es":"Moneda","required":true,"hint":"ARS USD UYU CLP PEN MXN BRL EUR"},{"kind":"image","key":"foto","label_es":"Foto","required":true,"hint":"Foto de lo que vendés"}]'::jsonb FROM categorias WHERE slug = 'venta_oferta'
 ON CONFLICT DO NOTHING;
 -- foto además va por `foto` del alta (columna obligatoria en venta_oferta): la plantilla exige el renglón imagen y el service la columna.
 INSERT INTO plantillas (categoria_id, esquema)

@@ -20,6 +20,7 @@
 	import { postasApi, plantillasApi } from '$lib/features/postas/api';
 	import {
 		POSTA_LIMITS,
+		MONEDAS,
 		REGLA_DEFAULT,
 		REGLAS,
 		toPostaInput,
@@ -209,7 +210,15 @@
 			<div class="space-y-4 border-t border-ink-200 pt-4">
 				<p class="type-kicker">Datos de la categoría</p>
 				{#each esquema as renglon (renglon.key)}
-					{#if renglon.kind === 'location'}
+					{#if renglon.key === 'moneda'}
+						<Select
+							label="{renglon.label_es}{renglon.required ? ' *' : ''}"
+							bind:value={extras[renglon.key]}
+							options={MONEDAS.map((m) => ({ value: m, label: m }))}
+							placeholder={renglon.hint ?? ''}
+							required={renglon.required}
+						/>
+					{:else if renglon.kind === 'location'}
 						<p class="text-sm text-ink-600">
 							{renglon.label_es}{renglon.required ? ' *' : ''} — se completa con el
 							punto elegido en Ubicación: abrí la sección 02 y marcá el punto.

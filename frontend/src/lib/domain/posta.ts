@@ -35,6 +35,37 @@ export const REGLA_DEFAULT: ReglaResolucion = 'expira';
 /** Slug de la categoría de venta (única con foto+zona+reserva obligatorias). */
 export const VENTA_SLUG = 'venta_oferta';
 
+/** Monedas aceptadas para la venta (renglón `moneda` de la plantilla). */
+export const MONEDAS = ['ARS', 'USD', 'UYU', 'CLP', 'PEN', 'MXN', 'BRL', 'EUR'] as const;
+
+export type Moneda = (typeof MONEDAS)[number];
+
+/**
+ * Extrae precio+moneda de los items del detalle: busca attribute con
+ * `data.key === 'precio'` y `data.key === 'moneda'`. Tolerante: sin
+ * moneda (ventas viejas) devuelve solo precio; sin precio devuelve null.
+ */
+export function precioMoneda(items: PostaItem[]): { precio: string; moneda: string | null } | null {
+	const valor = (key: string): string | null => {
+		for (const it of items) {
+			if (it.kind !== 'attribute') continue;
+			const d = it.data as Record<string, unknown>;
+			if (d['key'] === key && typeof d['value'] === 'string' && d['value'].trim()) {
+				return d['value'].trim();
+			}
+		}
+		return null;
+	};
+	const precio = valor('precio');
+	if (!precio) return null;
+	return { precio, moneda: valor('moneda') };
+}
+
+/** Formatea "ARS 15.000": sin moneda (ventas viejas) devuelve solo el precio. */
+export function formatearPrecio(precio: string, moneda: string | null): string {
+	return moneda ? `${moneda} ${precio}` : precio;
+}
+
 /** true si la categoría es la de venta. */
 export function esVenta(categoria: string): boolean {
 	return categoria === VENTA_SLUG;

@@ -17,6 +17,7 @@
 
 	import { postasApi } from '$lib/features/postas/api';
 	import type { Posta } from '$lib/domain/posta';
+	import { precioMoneda, formatearPrecio } from '$lib/domain/posta';
 	import { categorias } from '$lib/stores/categorias.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { createAction } from '$lib/core/async.svelte';
@@ -39,6 +40,7 @@
 	/** Solo el autor ve acciones; la autorización real llega con auth. */
 	let esAutor = $derived(session.esAutor(posta.author_id));
 	let accent = $derived(categorias.acentoDe(posta.categoria));
+	let pm = $derived(precioMoneda(posta.items ?? []));
 
 	/** Cuerpos largos se colapsan; el umbral vive acá (presentación, no dominio). */
 	const UMBRAL_CUERPO = 220;
@@ -122,6 +124,9 @@
 			<h3 class="font-display text-body-lg leading-snug font-semibold text-ink-900">
 				<a href="/postas/{posta.id}" class="stretched-link hover:text-brand">{posta.titulo}</a>
 			</h3>
+			{#if pm}
+				<p class="mt-1 text-body font-semibold text-ink-900">{formatearPrecio(pm.precio, pm.moneda)}</p>
+			{/if}
 			{#if posta.cuerpo}
 				<p class="mt-2 text-body leading-relaxed text-ink-700">{cuerpoVisible}</p>
 				{#if cuerpoLargo}
