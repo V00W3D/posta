@@ -21,6 +21,7 @@
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
 	import ZonaBadge from '$lib/features/postas/ZonaBadge.svelte';
 	import PostaDetalles from '$lib/features/postas/PostaDetalles.svelte';
+	import PostaCharla from '$lib/features/postas/PostaCharla.svelte';
 	import { MapPin } from '@lucide/svelte';
 
 	/** Id de la URL; la posta sale de GET /postas/:id (404 = no existe). */
@@ -134,6 +135,8 @@
 		</article>
 
 		<PostaDetalles items={posta.items ?? []} />
+
+		<PostaCharla {posta} onchange={() => detalle.reload()} />
 
 		{#if posta.lat !== null && posta.lng !== null}
 			<section class="mt-4" aria-label="Ubicación de la posta">

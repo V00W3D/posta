@@ -220,6 +220,77 @@ impl Postas {
     }
 }
 
+/// Puerta de `posta_mensajes`: chat por posta en orden cronológico.
+pub struct Mensajes;
+
+impl Mensajes {
+    /// ¿La posta está visible para chatear? No borrada y vigente.
+    pub async fn posta_visible(id: &Uuid) -> Result<bool, AppError> {
+        let fila = crate::utils::db::query_opt(
+            "SELECT id FROM postas WHERE id = $1 AND deleted = FALSE AND (expires_at IS NULL OR expires_at > now())",
+            &[&id],
+        )
+        .await?;
+        Ok(fila.is_some())
+    }
+
+    /// Lista los mensajes en orden cronológico.
+    pub async fn listar(
+        id: &Uuid,
+    ) -> Result<Vec<crate::modules::postas::contracts::mensajes::PostaMensaje>, AppError> {
+        use crate::utils::db::FromRow;
+        let filas = crate::utils::db::query(
+            "SELECT id, author_id, cuerpo, created_at FROM posta_mensajes WHERE posta_id = $1 ORDER BY created_at ASC, id ASC",
+            &[&id],
+        )
+        .await?;
+        filas
+            .iter()
+            .map(crate::modules::postas::contracts::mensajes::PostaMensaje::from_row)
+            .collect()
+    }
+
+    /// Guarda el mensaje y lo devuelve.
+    pub async fn insertar(
+        id: &Uuid,
+        author: &UserId,
+        cuerpo: &str,
+    ) -> Result<crate::modules::postas::contracts::mensajes::PostaMensaje, AppError> {
+        use crate::utils::db::FromRow;
+        let fila = crate::utils::db::query_one(
+            "INSERT INTO posta_mensajes (posta_id, author_id, cuerpo) VALUES ($1, $2, $3) RETURNING id, author_id, cuerpo, created_at",
+            &[&id, &author, &cuerpo],
+        )
+        .await?;
+        crate::modules::postas::contracts::mensajes::PostaMensaje::from_row(&fila)
+    }
+
+    /// Autor de la posta (`None` si no existe o está borrada).
+    pub async fn autor_posta(id: &Uuid) -> Result<Option<Uuid>, AppError> {
+        let fila = crate::utils::db::query_opt(
+            "SELECT author_id FROM postas WHERE id = $1 AND deleted = FALSE",
+            &[&id],
+        )
+        .await?;
+        fila
+            .map(|r| {
+                r.try_get::<_, Uuid>("author_id")
+                    .map_err(|e| AppError::internal(e.to_string()))
+            })
+            .transpose()
+    }
+
+    /// ¿Este usuario ya escribió en el chat de la posta?
+    pub async fn participo(id: &Uuid, quien: &UserId) -> Result<bool, AppError> {
+        let fila = crate::utils::db::query_opt(
+            "SELECT id FROM posta_mensajes WHERE posta_id = $1 AND author_id = $2 LIMIT 1",
+            &[&id, &quien],
+        )
+        .await?;
+        Ok(fila.is_some())
+    }
+}
+
 /// Puerta de `categorias`: catálogo activo ordenado para la UI.
 pub struct Categorias;
 

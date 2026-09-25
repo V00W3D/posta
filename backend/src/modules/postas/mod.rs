@@ -10,8 +10,9 @@ pub mod services;
 pub mod store;
 
 use crate::modules::postas::controllers::{
-    borrar_route, categorias_route, crear_route, detalle_route, editar_route, listar_route,
-    plantilla_route, reservar_route, resolver_route, zona_route, zonas_route,
+    borrar_route, categorias_route, crear_route, detalle_route, editar_route, encuentro_route,
+    listar_route, mensaje_crear_route, mensaje_listar_route, plantilla_route, reservar_route,
+    resolver_route, zona_route, zonas_route,
 };
 use crate::utils::routes::{Entry, group};
 
@@ -30,6 +31,9 @@ pub fn routes() -> Vec<Entry> {
             reservar_route(),
             resolver_route(),
             borrar_route(),
+            mensaje_listar_route(),
+            mensaje_crear_route(),
+            encuentro_route(),
             categorias_route(),
             plantilla_route(),
             zona_route(),

@@ -281,3 +281,30 @@ export interface VerificarZonaResult {
 	/** País ISO-2 de la zona, o `null` si está fuera. */
 	country?: string | null;
 }
+
+/** Mensaje del chat tal como lo devuelve GET /postas/:id/mensajes. */
+export interface PostaMensaje {
+	id: string;
+	author_id: string;
+	cuerpo: string;
+	created_at: string;
+}
+
+/** Propuesta del lector: qué vio, resumen y acción sugerida (no ejecuta nada). */
+export interface Deteccion {
+	tipo: string;
+	resumen: string;
+	accion: string;
+}
+
+/** Respuesta de POST /postas/:id/mensajes: mensaje guardado + detecciones. */
+export interface CrearMensajeOutput {
+	mensaje: PostaMensaje;
+	detecciones: Deteccion[];
+}
+
+/** Límites del chat (backend: 1–1000 cuerpo; encuentro 1–200 cada campo). */
+export const MENSAJE_LIMITS = {
+	cuerpo: { min: 1, max: 1000 },
+	encuentro: { min: 1, max: 200 }
+} as const;

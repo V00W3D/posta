@@ -6,7 +6,7 @@
 // MAIN OPERATION: postasApi, categoriasApi, zonaApi.
 
 import { http } from '$lib/core/http';
-import type { Posta, PostaInput, Categoria, Plantilla, VerificarZonaResult, Zona } from '$lib/domain/posta';
+import type { Posta, PostaInput, Categoria, Plantilla, VerificarZonaResult, Zona, PostaMensaje, CrearMensajeOutput } from '$lib/domain/posta';
 
 /** CRUD de postas sobre core/http (la entidad es posta; `postasApi`
  *  conserva el nombre histórico del módulo en el frontend). */
@@ -29,6 +29,20 @@ export const postasApi = {
 
 	//** Reserva una posta de venta (vecino logueado no-autor; 409 si ya reservada). */
 	reservar: (id: string): Promise<Posta> => http.patch<Posta>(`/postas/${id}/reservar`)
+};
+
+/** Chat por posta: feed cronológico, alta con detecciones y encuentro. */
+export const mensajesApi = {
+	/** Lista los mensajes en orden cronológico (requiere sesión). */
+	listar: (id: string): Promise<PostaMensaje[]> => http.get<PostaMensaje[]>(`/postas/${id}/mensajes`),
+
+	/** Guarda un mensaje; responde el mensaje más las detecciones del lector. */
+	crear: (id: string, cuerpo: string): Promise<CrearMensajeOutput> =>
+		http.post<CrearMensajeOutput>(`/postas/${id}/mensajes`, { cuerpo }),
+
+	/** Fija el encuentro (lugar + cuándo); responde el mensaje de constancia. */
+	encuentro: (id: string, lugar: string, cuando: string): Promise<PostaMensaje> =>
+		http.post<PostaMensaje>(`/postas/${id}/encuentro`, { lugar, cuando })
 };
 
 /** Catálogo de categorías (fuente de verdad del backend). */

@@ -30,6 +30,7 @@ DROP VIEW IF EXISTS v_user_devices CASCADE;
 DROP VIEW IF EXISTS v_users_full CASCADE;
 DROP VIEW IF EXISTS v_postas_activas CASCADE;
 
+DROP TABLE IF EXISTS posta_mensajes CASCADE;
 DROP TABLE IF EXISTS plantillas CASCADE;
 DROP TABLE IF EXISTS posta_borrador_mensajes CASCADE;
 DROP TABLE IF EXISTS posta_borradores CASCADE;
@@ -330,7 +331,21 @@ CREATE INDEX IF NOT EXISTS idx_posta_items_lookup ON posta_items(posta_id, kind)
 
 
 -- ----------------------------------------------------------------------------
--- 7.3. Plantillas por categoría (esquema de items exigidos)
+-- 7.3. Mensajes del chat por posta (todas las categorías)
+-- Charla entre vecinos sobre una posta activa: cualquier logueado puede
+-- escribir (no solo el autor); el lector IA solo propone, nunca ejecuta.
+-- ----------------------------------------------------------------------------
+CREATE TABLE posta_mensajes (
+    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    posta_id   UUID NOT NULL REFERENCES postas(id) ON DELETE CASCADE,
+    author_id  UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    cuerpo     TEXT NOT NULL CHECK (char_length(cuerpo) BETWEEN 1 AND 1000),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_posta_mensajes_posta ON posta_mensajes(posta_id, created_at);
+
+-- ----------------------------------------------------------------------------
+-- 7.4. Plantillas por categoría (esquema de items exigidos)
 -- Una fila por categoría: lista de items {kind, key, label_es, required, hint}.
 -- kind: location|date|url|image|attribute. Lista vacía = texto libre.
 -- ----------------------------------------------------------------------------
