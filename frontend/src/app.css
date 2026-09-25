@@ -1,7 +1,7 @@
 /* TYPE: Declarative/Data
  * ROLE: Design system tokens — fuente única de verdad para colores, tipografía,
  *       espaciado y radios de Posta. Mapeados a Tailwind 4 vía @theme.
- * RESPONSIBILITY: Definir tokens CSS custom properties (light/dark) y exponerlos
+ * RESPONSIBILITY: Definir tokens CSS custom properties (tema claro único) y exponerlos
  *                 como utilidades de Tailwind (bg-paper, text-ink-900, etc.).
  * DEFINES: Paleta de color, escala tipográfica, radios, sombras, espaciado base,
  *          layout de "clasificados" (columnas tipo diario) y regla de masthead.
@@ -18,7 +18,7 @@
 
 /* ============================================================
  * TOKENS BASE (sin color): espaciado, layout y movimiento.
- * Los colores viven en @theme (claro) + [data-theme='dark'] (overrides).
+ * Los colores viven en @theme (tema claro único).
  * ============================================================ */
 :root {
 	/* --- Espaciado base (lo usa el CSS plano; Tailwind trae su propia escala) --- */
@@ -43,42 +43,11 @@
 }
 
 /* ============================================================
- * TOKENS — Modo oscuro (solo overrides de color/sombra)
- * ============================================================ */
-:root[data-theme='dark'] {
-	--color-brand:        #D08355;
-	--color-brand-ink:    #E8A87C;
-	--color-brand-soft:   #33241A;
-	--color-on-brand:     #211711;
-
-	--color-paper:        #121214;
-	--color-paper-raised: #19191C;
-
-	--color-ink-900:      #F0EEE9;
-	--color-ink-700:      #C7C5BE;
-	--color-ink-600:      #96958F;
-	--color-ink-300:      #303034;
-	--color-ink-200:      #232326;
-
-	--color-success:      #8CA57C;
-	--color-success-deep: #5E7F52;
-	--color-caution:      #C9A227;
-	--color-warning:      #CB9C4E;
-	--color-danger:       #C97A61;
-
-	--color-scrim:        rgb(0 0 0 / 0.6);
-
-	--shadow-sm: 0 1px 1px rgb(0 0 0 / 0.30);
-	--shadow-md: 0 10px 28px -10px rgb(0 0 0 / 0.55);
-}
-
-/* ============================================================
- * MAPEO A TAILWIND 4 — @theme registra valores claros como utilidades
- * (bg-brand, text-body, ...). El bloque dark de arriba los
- * pisa por cascada en runtime: mismo utility, otro valor.
+ * MAPEO A TAILWIND 4 — @theme registra los valores de la app
+ * (bg-brand, text-body, ...).
  * ============================================================ */
 @theme {
-	/* Terracota quemada; --color-on-brand es su texto AA en ambos temas */
+	/* Terracota quemada; --color-on-brand es su texto AA */
 	--color-brand:        #9C4A24;
 	--color-brand-ink:    #6B3015;
 	--color-brand-soft:   #EFE0D3;
@@ -281,7 +250,7 @@ a {
 
 /* ============================================================
  * PAPELITOS — texturas de papel + fondo cartelera corcho.
- * Sobrio en ambos temas: gradientes + ruido SVG inline (sin assets).
+ * Solo tema claro: gradientes + ruido SVG inline (sin assets).
  * ============================================================ */
 
 /* Ambiente escritorio/corcho sutil detrás de la cartelera. */
@@ -294,15 +263,6 @@ body {
 		22px 22px,
 		cover;
 }
-:root[data-theme='dark'] body {
-	background-image:
-		radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
-		linear-gradient(160deg, rgb(255 255 255 / 0.03), transparent 45%, rgb(0 0 0 / 0.25));
-	background-size:
-		22px 22px,
-		cover;
-}
-
 /* Textura papel: grano fino sobre el fondo elevado. */
 .textura-papel {
 	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -313,9 +273,6 @@ body {
 	background-image:
 		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E"),
 		repeating-linear-gradient(0deg, transparent 0 3px, rgb(120 85 40 / 0.05) 3px 4px);
-}
-:root[data-theme='dark'] .textura-kraft {
-	background-color: #4a3a26;
 }
 /* Textura cuadriculado: grilla de cuaderno sobre el fondo elevado. */
 .textura-cuadriculado {

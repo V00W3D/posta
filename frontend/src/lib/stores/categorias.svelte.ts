@@ -14,8 +14,8 @@ const resource = createResource<Categoria[]>(categoriasApi.listar);
 const porSlug = $derived(new Map((resource.data ?? []).map((c) => [c.slug, c])));
 
 /**
- * Color de acento con fallback neutro que respeta el tema activo
- * (claro/oscuro) — NUNCA un color hardcodeado ni verde Tailwind.
+ * Color de acento con fallback neutro del tema claro único
+ * — NUNCA un color hardcodeado ni verde Tailwind.
  */
 const ACCENT_FALLBACK = 'var(--color-ink-600)';
 
@@ -40,7 +40,7 @@ export const categorias = {
 		return porSlug.get(slug)?.label_es ?? slug;
 	},
 
-	/** Color de acento para un slug (fallback neutro por tema). */
+	/** Color de acento para un slug (fallback neutro del tema claro). */
 	acentoDe(slug: string): string {
 		return porSlug.get(slug)?.accent_hex ?? ACCENT_FALLBACK;
 	}

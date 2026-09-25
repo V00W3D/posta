@@ -2,12 +2,11 @@
 /**
  * @component Masthead
  * @description Cabecera editorial del diario: nombre, dateline y acciones
- *              (tema + espacio de sesión). La navegación de secciones va
+ *              (espacio de sesión). La navegación de secciones va
  *              por slot para no acoplar el filtro.
  *
  * @prop {string} fecha - Fecha editorial ("viernes 12 de septiembre...").
  */
-import ThemeToggle from '$lib/features/postas/ThemeToggle.svelte';
 import Button from '$lib/design-system/primitives/Button.svelte';
 import { goto } from '$app/navigation';
 import { session } from '$lib/stores/session.svelte';
@@ -46,7 +45,6 @@ let inicial = $derived(
 			</p>
 		</div>
 		<div class="flex items-center gap-2 pb-1">
-			<ThemeToggle />
 			{#if session.autenticado}
 				<span
 					class="flex h-7 w-7 items-center justify-center bg-brand text-[13px] font-semibold text-on-brand"

@@ -44,7 +44,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 						['RNF-03', 'Passwords con Argon2id, nunca en claro', 'Cumple'],
 						['RNF-04', 'Tokens opacos con hash SHA-256 en base', 'Cumple'],
 						['RNF-05', 'Errores con sobre {error:{code,message}}', 'Cumple'],
-						['RNF-06', 'Interfaz en español, modo claro/oscuro, responsive', 'Cumple'],
+						['RNF-06', 'Interfaz en español, tema claro, responsive', 'Cumple'],
 						['RNF-07', 'Trazabilidad de desarrollo en Git', 'Cumple']
 					]
 				}
@@ -184,7 +184,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				},
 				{
 					tipo: 'parrafo',
-					texto: 'Los errores salen con un único sobre {error:{code,message}} y la validación ocurre en ambos lados: el cliente anticipa con las mismas reglas y el servidor decide. El frontend usa design system propio con tokens claro/oscuro y tipografías Fraunces (display) y Figtree (texto).'
+					texto: 'Los errores salen con un único sobre {error:{code,message}} y la validación ocurre en ambos lados: el cliente anticipa con las mismas reglas y el servidor decide. El frontend usa design system propio con tokens claros y tipografías Fraunces (display) y Figtree (texto).'
 				}
 			]
 		},

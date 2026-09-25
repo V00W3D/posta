@@ -150,7 +150,7 @@ export const SECCION_ANEXOS: Seccion = {
 			bloques: [
 				{
 					tipo: 'parrafo',
-					texto: 'Capturas tomadas en entorno real con PostgreSQL + backend con seed (4 postas) y frontend en claro/oscuro a 1440 px, con datos no personales de prueba. Procedimiento: backend con seed, frontend con mock de API cuando el entorno no permite conexión directa, captura con Playwright.'
+					texto: 'Capturas tomadas en entorno real con PostgreSQL + backend con seed (4 postas) y frontend en tema claro a 1440 px, con datos no personales de prueba. Procedimiento: backend con seed, frontend con mock de API cuando el entorno no permite conexión directa, captura con Playwright.'
 				},
 				{
 					tipo: 'captura',
@@ -158,13 +158,6 @@ export const SECCION_ANEXOS: Seccion = {
 					src: '/capturas/cartelera-claro.png',
 					leyenda: 'Cartelera con datos (claro) — 4 postas, filtros por categoría y mapa.',
 					fuente: 'Captura 1440 px, tema claro.'
-				},
-				{
-					tipo: 'captura',
-					id: 'fig-captura-cartelera-oscuro',
-					src: '/capturas/cartelera-oscuro.png',
-					leyenda: 'Cartelera con datos (oscuro) — mismo contenido, tema oscuro.',
-					fuente: 'Captura 1440 px, tema oscuro.'
 				},
 				{
 					tipo: 'captura',

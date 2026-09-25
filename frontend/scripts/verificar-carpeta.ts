@@ -199,11 +199,10 @@ async function main(): Promise<void> {
 		if (ppmCode!==0) avisos.push('pdftoppm no disponible — salta rasterización tema');
 	}
 
-	// 8. Tema claro/oscuro: generar dos PDFs con ?theme o data-theme
-	// Para verificar, lanzamos preview de nuevo y seteamos localStorage theme antes de paginar
+	// 8. Tema claro único: no hay variantes por tema; se deja constancia.
 	if (sizeOk) {
 		// solo avisa si no pudo comparar
-		avisos.push('comparación claro/oscuro: no automatizada en este entorno (requiere storage) — verificar manual con capturas');
+		avisos.push('tema claro único: sin comparación por variantes (la hoja siempre es blanca)');
 	}
 
 	// 9. Contraste

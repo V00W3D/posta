@@ -140,8 +140,8 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		estado: 'en-uso',
 		icono: svg(siTailwindcss),
 		url: 'https://tailwindcss.com',
-		rol: 'Estilos por utilidades + design system con tokens claro/oscuro.',
-		justificacion: 'Los tokens viven en @theme y el modo oscuro conmuta por atributo, sin duplicar hojas de estilo.'
+		rol: 'Estilos por utilidades + design system con tokens del tema claro único.',
+		justificacion: 'Los tokens viven en @theme en una sola hoja de estilo, sin variantes por tema.'
 	},
 	{
 		id: 'vitest',
