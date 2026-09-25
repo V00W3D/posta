@@ -300,7 +300,8 @@ CREATE TABLE postas (
     deleted_at       TIMESTAMPTZ,
     created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
-    expires_at       TIMESTAMPTZ DEFAULT (now() + interval '30 days')
+    expires_at       TIMESTAMPTZ DEFAULT (now() + interval '30 days'),
+    estilo           JSONB NOT NULL DEFAULT '{}'::jsonb
 );
 CREATE INDEX IF NOT EXISTS idx_postas_zone ON postas(zone);
 CREATE INDEX IF NOT EXISTS idx_postas_categoria_id ON postas(categoria_id);
@@ -586,6 +587,7 @@ SELECT
     p.regla_resolucion,
     p.resolved,
     (p.reservada_por IS NOT NULL AND p.reservada_at > now() - interval '24 hours') AS reservada,
+    p.estilo::TEXT AS estilo,
     p.created_at,
     p.expires_at
 FROM postas p

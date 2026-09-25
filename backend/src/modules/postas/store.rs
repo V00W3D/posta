@@ -16,7 +16,7 @@ pub struct PostaRow;
 pub type PostId = crate::utils::db::Id<PostaRow>;
 
 /// Columnas de `v_postas_activas` que lee el feed y el detalle de escritura.
-const COLUMNAS: &str = "id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, regla_resolucion, resolved, reservada, created_at, expires_at";
+const COLUMNAS: &str = "id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, regla_resolucion, resolved, reservada, estilo, created_at, expires_at";
 
 /// Puerta de `postas`: feed, alta, resolución y baja lógica.
 /// Decide nada de negocio, solo persiste; falla con `AppError`.
@@ -42,7 +42,7 @@ impl Postas {
     /// actividad (la usa la resolución para devolver la fila recién marcada).
     /// `None` si no existe o está borrada.
     pub async fn por_id(id: &Uuid) -> Result<Option<Posta>, AppError> {
-        let sql = "SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.foto, p.lat, p.lng, p.zone, p.regla_resolucion, p.resolved, (p.reservada_por IS NOT NULL AND p.reservada_at > now() - interval '24 hours') AS reservada, p.created_at, p.expires_at
+        let sql = "SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.foto, p.lat, p.lng, p.zone, p.regla_resolucion, p.resolved, (p.reservada_por IS NOT NULL AND p.reservada_at > now() - interval '24 hours') AS reservada, p.estilo::TEXT AS estilo, p.created_at, p.expires_at
             FROM postas p JOIN users u ON u.id = p.author_id JOIN categorias c ON c.id = p.categoria_id
             WHERE p.id = $1 AND p.deleted = FALSE"
             .to_string();
@@ -53,7 +53,7 @@ impl Postas {
     /// fila aunque esté resuelta, el frontend las muestra atenuadas).
     /// `None` si no existe, está borrada o expiró (sin oráculo).
     pub async fn detalle_por_id(id: &Uuid) -> Result<Option<Posta>, AppError> {
-        let sql = "SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.foto, p.lat, p.lng, p.zone, p.regla_resolucion, p.resolved, (p.reservada_por IS NOT NULL AND p.reservada_at > now() - interval '24 hours') AS reservada, p.created_at, p.expires_at
+        let sql = "SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.foto, p.lat, p.lng, p.zone, p.regla_resolucion, p.resolved, (p.reservada_por IS NOT NULL AND p.reservada_at > now() - interval '24 hours') AS reservada, p.estilo::TEXT AS estilo, p.created_at, p.expires_at
             FROM postas p JOIN users u ON u.id = p.author_id JOIN categorias c ON c.id = p.categoria_id
             WHERE p.id = $1 AND p.deleted = FALSE AND (p.expires_at IS NULL OR p.expires_at > now())"
             .to_string();
@@ -97,14 +97,15 @@ impl Postas {
         lat: &Option<f64>,
         lng: &Option<f64>,
         regla: &str,
+        estilo: &str,
     ) -> Result<Uuid, AppError> {
         let fila = crate::utils::db::query_one(
             r#"
-            INSERT INTO postas (author_id, categoria_id, titulo, cuerpo, tag, foto, zone, lat, lng, regla_resolucion, expires_at)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, CASE WHEN $10 = 'fija' THEN NULL ELSE now() + interval '30 days' END)
+            INSERT INTO postas (author_id, categoria_id, titulo, cuerpo, tag, foto, zone, lat, lng, regla_resolucion, expires_at, estilo)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, CASE WHEN $10 = 'fija' THEN NULL ELSE now() + interval '30 days' END, ($11::TEXT)::JSONB)
             RETURNING id
             "#,
-            &[&author, &categoria_id, &titulo, &cuerpo, &tag, &foto, &zone, &lat, &lng, &regla],
+            &[&author, &categoria_id, &titulo, &cuerpo, &tag, &foto, &zone, &lat, &lng, &regla, &estilo],
         )
         .await?;
         fila.try_get::<_, Uuid>("id")
@@ -211,10 +212,11 @@ impl Postas {
         zone: &Option<String>,
         lat: &Option<f64>,
         lng: &Option<f64>,
+        estilo: &Option<String>,
     ) -> Result<u64, AppError> {
         crate::utils::db::execute(
-            "UPDATE postas SET categoria_id = COALESCE($3, categoria_id), titulo = COALESCE($4, titulo), cuerpo = COALESCE($5, cuerpo), tag = COALESCE($6, tag), foto = COALESCE($7, foto), zone = COALESCE($8, zone), lat = COALESCE($9, lat), lng = COALESCE($10, lng) WHERE id = $1 AND author_id = $2 AND deleted = FALSE",
-            &[&id, &author, &categoria_id, &titulo, &cuerpo, &tag, &foto, &zone, &lat, &lng],
+            "UPDATE postas SET categoria_id = COALESCE($3, categoria_id), titulo = COALESCE($4, titulo), cuerpo = COALESCE($5, cuerpo), tag = COALESCE($6, tag), foto = COALESCE($7, foto), zone = COALESCE($8, zone), lat = COALESCE($9, lat), lng = COALESCE($10, lng), estilo = COALESCE(($11::TEXT)::JSONB, estilo) WHERE id = $1 AND author_id = $2 AND deleted = FALSE",
+            &[&id, &author, &categoria_id, &titulo, &cuerpo, &tag, &foto, &zone, &lat, &lng, &estilo],
         )
         .await
     }

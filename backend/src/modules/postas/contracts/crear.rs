@@ -65,6 +65,10 @@ pub struct Input {
     /// libre; la plantilla de la categoría exige los kinds requeridos.
     #[serde(default)]
     pub items: Option<Vec<PostaItemInput>>,
+    /// Estilo visual del papelito (borde/intensidad/textura/fuente);
+    /// ausente = defaults. Valores fuera de lista son 400.
+    #[serde(default)]
+    pub estilo: Option<serde_json::Value>,
 }
 
 /// Un item estructurado del alta: kind más payload libre.

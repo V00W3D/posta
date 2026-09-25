@@ -313,6 +313,7 @@ fn armar_alta(
         lng: None,
         regla_resolucion: None,
         items: Some(items),
+        estilo: None,
     })
 }
 

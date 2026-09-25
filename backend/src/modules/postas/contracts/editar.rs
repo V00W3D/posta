@@ -48,6 +48,9 @@ pub struct Input {
     /// Longitud (-180 a 180); solo vale junto a `lat`.
     #[validate(range(min = -180.0, max = 180.0, message = "lng fuera de rango"))]
     pub lng: Option<f64>,
+    /// Estilo visual del papelito; ausente = se conserva. Fuera de lista es 400.
+    #[serde(default)]
+    pub estilo: Option<serde_json::Value>,
 }
 
 impl Input {
@@ -61,6 +64,7 @@ impl Input {
             && self.zone.is_none()
             && self.lat.is_none()
             && self.lng.is_none()
+            && self.estilo.is_none()
     }
 }
 

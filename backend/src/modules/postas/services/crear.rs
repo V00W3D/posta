@@ -35,6 +35,10 @@ pub async fn execute(author: UserId, input: CrearInput) -> Result<Posta, AppErro
     )?;
     validar_items(&input.categoria, &input).await?;
     let cuerpo = input.cuerpo.as_deref().unwrap_or("");
+    let estilo = crate::modules::postas::contracts::estilo::normalizar(
+        input.estilo.as_ref(),
+    )?;
+    let estilo_txt = estilo.to_string();
     let zone = if input.zone.is_none() && input.lat.is_some() {
         let boundaries = Zonas::boundaries().await?;
         zona::decidir_zona(&input.zone, &input.lat, &input.lng, &boundaries)
@@ -66,6 +70,7 @@ pub async fn execute(author: UserId, input: CrearInput) -> Result<Posta, AppErro
         &input.lat,
         &input.lng,
         regla,
+        &estilo_txt,
     )
     .await?;
     if let Some(items) = input.items.as_deref() {

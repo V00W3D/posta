@@ -9,6 +9,7 @@ import {
 	armarItems,
 	toPostaInput,
 	validarPlantilla,
+	ESTILO_DEFAULT,
 	type PostaFormState
 } from '$lib/domain/posta';
 
@@ -21,7 +22,8 @@ const BASE: PostaFormState = {
 	lat: -26.8,
 	lng: -65.2,
 	regla: 'expira',
-	extras: {}
+	extras: {},
+	estilo: { ...ESTILO_DEFAULT }
 };
 
 describe('POSTA_LIMITS', () => {
@@ -49,7 +51,8 @@ describe('toPostaInput', () => {
 			tag: 'urgente',
 			zone: 'Centro',
 			lat: -26.8,
-			lng: -65.2
+			lng: -65.2,
+			estilo: { ...ESTILO_DEFAULT }
 		});
 	});
 

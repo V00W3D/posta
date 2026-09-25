@@ -1,6 +1,7 @@
 pub mod categoria;
 pub mod crear;
 pub mod editar;
+pub mod estilo;
 pub mod mensajes;
 pub mod plantilla;
 pub mod posta;

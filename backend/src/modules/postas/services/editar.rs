@@ -27,6 +27,12 @@ pub async fn execute(id: Uuid, author: UserId, input: EditarInput) -> Result<Pos
             || AppError::Validation("categoría desconocida".to_string()),
         )?),
     };
+    let estilo_txt = match input.estilo.as_ref() {
+        None => None,
+        Some(v) => Some(
+            crate::modules::postas::contracts::estilo::normalizar(Some(v))?.to_string(),
+        ),
+    };
     let tocadas = Postas::editar(
         &id,
         &author,
@@ -38,6 +44,7 @@ pub async fn execute(id: Uuid, author: UserId, input: EditarInput) -> Result<Pos
         &input.zone,
         &input.lat,
         &input.lng,
+        &estilo_txt,
     )
     .await?;
     if tocadas == 0 {

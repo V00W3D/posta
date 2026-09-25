@@ -54,6 +54,8 @@ pub struct Posta {
     /// El feed los trae vacíos; el detalle los carga.
     #[serde(default)]
     pub items: Vec<PostaItem>,
+    /// Estilo visual del papelito (borde/intensidad/textura/fuente).
+    pub estilo: serde_json::Value,
 }
 
 /// Item estructurado de una posta: renglón de `posta_items` con payload
@@ -115,6 +117,10 @@ impl crate::utils::db::FromRow for Posta {
             reservada: row.try_get("reservada").map_err(|_| mala("reservada"))?,
             created_at: row.try_get("created_at").map_err(|_| mala("created_at"))?,
             expires_at: row.try_get("expires_at").map_err(|_| mala("expires_at"))?,
+            estilo: {
+                let crudo: String = row.try_get("estilo").map_err(|_| mala("estilo"))?;
+                serde_json::from_str(&crudo).map_err(|e| mala(&format!("estilo roto: {e}")))?
+            },
             // El feed no hace join a items: sale vacío y el detalle lo carga.
             items: Vec::new(),
         })

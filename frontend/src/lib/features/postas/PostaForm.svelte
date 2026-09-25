@@ -23,12 +23,19 @@
 		MONEDAS,
 		REGLA_DEFAULT,
 		REGLAS,
+		BORDES,
+		TEXTURAS,
+		FUENTES_ESTILO,
+		ESTILO_DEFAULT,
 		toPostaInput,
 		validarVenta,
 		validarPlantilla,
 		type PlantillaItem,
 		type Posta,
 		type PostaFormState,
+		type PostaBorde,
+		type PostaTextura,
+		type PostaFuente,
 		type ReglaResolucion
 	} from '$lib/domain/posta';
 	import { categorias } from '$lib/stores/categorias.svelte';
@@ -39,6 +46,7 @@
 	import Select from '$lib/design-system/primitives/Select.svelte';
 	import Textarea from '$lib/design-system/primitives/Textarea.svelte';
 	import LocationPicker from '$lib/features/postas/LocationPicker.svelte';
+	import PostaPapelPreview from '$lib/features/postas/PostaPapelPreview.svelte';
 	import { ChevronRight, ChevronDown } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 
@@ -60,6 +68,10 @@
 	let lat = $state<number | null>(null);
 	let lng = $state<number | null>(null);
 	let regla: ReglaResolucion = $state(REGLA_DEFAULT);
+	let borde: PostaBorde = $state(ESTILO_DEFAULT.borde);
+	let intensidad: 1 | 2 | 3 = $state(ESTILO_DEFAULT.intensidad);
+	let textura: PostaTextura = $state(ESTILO_DEFAULT.textura);
+	let fuente: PostaFuente = $state(ESTILO_DEFAULT.fuente);
 	let mostrarUbicacion = $state(false);
 	// Plantilla de la categoría elegida (campos extra del alta).
 	let esquema: PlantillaItem[] = $state([]);
@@ -160,7 +172,7 @@
 			toast.show('error', invalido);
 			return;
 		}
-		const estado: PostaFormState = { categoria, titulo, cuerpo, etiqueta, foto, zona, lat, lng, regla, extras };
+		const estado: PostaFormState = { categoria, titulo, cuerpo, etiqueta, foto, zona, lat, lng, regla, extras, estilo: { borde, intensidad, textura, fuente } };
 		const faltaPlantilla = validarPlantilla(estado, esquema);
 		if (faltaPlantilla) {
 			toast.show('error', faltaPlantilla);
@@ -306,6 +318,43 @@
 	<div class="mt-6 border-t border-ink-200 pt-4">
 		<p class="type-kicker mb-3">03 — Resolución</p>
 		<Select label="Cómo se resuelve" bind:value={regla} options={opcionesRegla} />
+	</div>
+
+	<!-- Sección: Estilo del papelito -->
+	<div class="mt-6 border-t border-ink-200 pt-4">
+		<p class="type-kicker mb-3">04 — Estilo del papelito</p>
+		<div class="grid grid-cols-2 gap-3">
+			<Select
+				label="Borde"
+				bind:value={borde}
+				options={BORDES.map((b) => ({ value: b.value, label: b.label }))}
+			/>
+			<Select
+				label="Textura"
+				bind:value={textura}
+				options={TEXTURAS.map((t) => ({ value: t.value, label: t.label }))}
+			/>
+		</div>
+		<div class="mt-3 grid grid-cols-2 gap-3">
+			<Select
+				label="Letra"
+				bind:value={fuente}
+				options={FUENTES_ESTILO.map((f) => ({ value: f.value, label: f.label }))}
+			/>
+			<label class="block">
+				<span class="type-kicker">Intensidad — {intensidad}</span>
+				<input
+					type="range"
+					min="1"
+					max="3"
+					step="1"
+					bind:value={intensidad}
+					class="mt-2 w-full cursor-pointer"
+					aria-label="Intensidad del borde"
+				/>
+			</label>
+		</div>
+		<PostaPapelPreview {borde} {intensidad} {textura} {fuente} titulo={titulo} />
 	</div>
 
 	<!-- Acciones -->

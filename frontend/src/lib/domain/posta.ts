@@ -105,6 +105,65 @@ export interface PostaItem {
 	position: number;
 }
 
+/** Estilo visual del papelito (columna `estilo` del backend, JSONB con defaults). */
+export type PostaBorde = 'recto' | 'spikes' | 'waves' | 'torn';
+export type PostaTextura = 'papel' | 'kraft' | 'cuadriculado';
+export type PostaFuente = 'display' | 'texto' | 'mono';
+
+export interface PostaEstilo {
+	borde: PostaBorde;
+	intensidad: 1 | 2 | 3;
+	textura: PostaTextura;
+	fuente: PostaFuente;
+}
+
+/** Defaults del estilo: los mismos que normaliza el backend. */
+export const ESTILO_DEFAULT: PostaEstilo = {
+	borde: 'recto',
+	intensidad: 1,
+	textura: 'papel',
+	fuente: 'texto'
+};
+
+export const BORDES: { value: PostaBorde; label: string }[] = [
+	{ value: 'recto', label: 'Recto' },
+	{ value: 'spikes', label: 'Picos' },
+	{ value: 'waves', label: 'Ondas' },
+	{ value: 'torn', label: 'Rasgado' }
+];
+
+export const TEXTURAS: { value: PostaTextura; label: string }[] = [
+	{ value: 'papel', label: 'Papel' },
+	{ value: 'kraft', label: 'Kraft' },
+	{ value: 'cuadriculado', label: 'Cuadriculado' }
+];
+
+export const FUENTES_ESTILO: { value: PostaFuente; label: string }[] = [
+	{ value: 'display', label: 'Titular' },
+	{ value: 'texto', label: 'Texto' },
+	{ value: 'mono', label: 'Mono' }
+];
+
+/**
+ * Normaliza el estilo que llega de la API (tolerante: postas viejas traen
+ * `{}` o claves rotas). Nunca tira: lo desconocido cae al default.
+ */
+export function normalizarEstilo(raw: unknown): PostaEstilo {
+	const o = (raw ?? {}) as Record<string, unknown>;
+	const borde: PostaBorde = ['recto', 'spikes', 'waves', 'torn'].includes(o['borde'] as string)
+		? (o['borde'] as PostaBorde)
+		: ESTILO_DEFAULT.borde;
+	const intensidad: 1 | 2 | 3 =
+		o['intensidad'] === 2 || o['intensidad'] === 3 ? (o['intensidad'] as 1 | 2 | 3) : 1;
+	const textura: PostaTextura = ['papel', 'kraft', 'cuadriculado'].includes(o['textura'] as string)
+		? (o['textura'] as PostaTextura)
+		: ESTILO_DEFAULT.textura;
+	const fuente: PostaFuente = ['display', 'texto', 'mono'].includes(o['fuente'] as string)
+		? (o['fuente'] as PostaFuente)
+		: ESTILO_DEFAULT.fuente;
+	return { borde, intensidad, textura, fuente };
+}
+
 export interface Posta {
 	id: string;
 	author_id: string;
@@ -127,6 +186,8 @@ export interface Posta {
 	expires_at: string | null;
 	/** Items estructurados del detalle; vacío si la posta es de texto libre. */
 	items: PostaItem[];
+	/** Estilo visual del papelito (backend lo normaliza con defaults). */
+	estilo: PostaEstilo;
 }
 
 /** Un renglón de la plantilla de una categoría (GET /plantillas/:categoria). */
@@ -177,6 +238,8 @@ export interface PostaInput {
 	lng?: number;
 	regla_resolucion?: ReglaResolucion;
 	items?: PostaItemInput[];
+	/** Estilo visual del papelito (borde/intensidad/textura/fuente). */
+	estilo?: PostaEstilo;
 }
 
 /** Estado crudo del form, ya con nombres de la API. */
@@ -192,6 +255,8 @@ export interface PostaFormState {
 	regla: ReglaResolucion;
 	/** Valores de los campos extra de la plantilla, por `key` del renglón. */
 	extras: Record<string, string>;
+	/** Estilo visual elegido en la sección Estilo. */
+	estilo: PostaEstilo;
 }
 
 /**
@@ -221,6 +286,7 @@ export function toPostaInput(s: PostaFormState, esquema: PlantillaItem[] = []): 
 	}
 	const items = armarItems(s, esquema);
 	if (items.length > 0) input.items = items;
+	input.estilo = s.estilo ?? { ...ESTILO_DEFAULT };
 	return input;
 }
 

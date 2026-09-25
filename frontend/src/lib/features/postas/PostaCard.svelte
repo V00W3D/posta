@@ -26,6 +26,7 @@
 	import Badge from '$lib/design-system/primitives/Badge.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import ZonaBadge from '$lib/features/postas/ZonaBadge.svelte';
+	import PostaPapel from '$lib/features/postas/PostaPapel.svelte';
 	import { MapPin } from '@lucide/svelte';
 
 	interface Props {
@@ -85,8 +86,9 @@
 	}
 </script>
 
+<PostaPapel id={posta.id} estilo={posta.estilo}>
 <article
-	class="group relative flex cursor-pointer flex-col border border-ink-200 bg-paper-raised px-5 pt-5 pb-4 transition-[border-color,transform] duration-(--duration-base) hover:-translate-y-0.5 hover:border-ink-300 {posta.resolved
+	class="group relative flex cursor-pointer flex-col border border-ink-200 px-5 pt-5 pb-4 transition-[border-color,transform] duration-(--duration-base) hover:-translate-y-0.5 hover:border-ink-300 {posta.resolved
 		? 'opacity-60'
 		: ''}"
 	style="border-top: 2px solid {accent}; border-radius: var(--radius-xs);"
@@ -195,3 +197,4 @@
 		</div>
 	{/if}
 </article>
+</PostaPapel>
