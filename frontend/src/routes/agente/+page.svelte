@@ -168,6 +168,8 @@
 	}
 </script>
 
+<svelte:head><title>Agente — Posta</title></svelte:head>
+
 <Masthead {fecha} />
 
 <main class="mx-auto max-w-6xl px-4 py-8">

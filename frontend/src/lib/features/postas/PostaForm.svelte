@@ -74,16 +74,27 @@
 
 	// Propósito: al cambiar de categoría trae su plantilla (campos extra);
 	// sin plantilla (404) o esquema vacío el alta es texto libre.
+	// Caché por slug: la categoría inicial también dispara este efecto
+	// (vía el efecto que fija la primera del catálogo), y no se re-pide
+	// un slug ya traído.
+	let plantillas: Record<string, PlantillaItem[]> = $state({});
 	$effect(() => {
 		const slug = categoria;
 		if (!slug) return;
+		if (plantillas[slug]) {
+			esquema = plantillas[slug];
+			extras = {};
+			return;
+		}
 		esquema = [];
 		extras = {};
 		plantillasApi
 			.porCategoria(slug)
 			.then((pl) => {
 				if (categoria !== slug) return;
-				esquema = pl.esquema ?? [];
+				const items = pl.esquema ?? [];
+				plantillas[slug] = items;
+				esquema = items;
 			})
 			.catch(() => {
 				if (categoria === slug) esquema = [];

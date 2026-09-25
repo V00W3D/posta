@@ -35,8 +35,9 @@
 				{:else if item.kind === 'attribute'}
 					{@const esPrecio = item.data['key'] === 'precio'}
 					{@const pm = esPrecio ? precioMoneda(items) : null}
+					{@const clave = texto(item.data['key'])}
 					<div class="flex items-baseline justify-between gap-4 py-2">
-						<dt class="text-caption text-ink-600">{item.label}</dt>
+						<dt class="text-caption text-ink-600">{item.label || clave}</dt>
 						<dd class="text-right text-body text-ink-900">{pm ? formatearPrecio(pm.precio, pm.moneda) : texto(item.data['value'])}</dd>
 					</div>
 				{:else if item.kind === 'image'}

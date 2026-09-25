@@ -68,7 +68,7 @@
 	}
 </script>
 
-<svelte:head><title>{posta ? `${posta.titulo} — Posta` : 'Posta — Posta'}</title></svelte:head>
+<svelte:head><title>{posta ? `${posta.titulo} — Posta` : 'Esa posta no existe — Posta'}</title></svelte:head>
 
 <Masthead {fecha} />
 

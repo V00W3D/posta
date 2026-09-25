@@ -72,6 +72,8 @@
 	}
 </script>
 
+<svelte:head><title>Posta — Cartelera hiperlocal</title></svelte:head>
+
 <Masthead {fecha}>
 	{#snippet navegacion()}
 		<CategoryFilter elegida={categoriaElegida} onselect={(s) => (categoriaElegida = s)} />
