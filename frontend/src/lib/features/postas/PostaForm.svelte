@@ -69,44 +69,41 @@
 	// Solo se bloquea un punto verificado como fuera del área o con error.
 	let zonaEstado: 'idle' | 'loading' | 'inside' | 'outside' | 'error' = $state('idle');
 
-	// Propósito: cargar el catálogo fuera de la fase de render.
-	onMount(() => categorias.load());
+	// Propósito: cargar el catálogo fuera de la fase de render; al llegar,
+	// fijar la categoría inicial y traer su plantilla. Todo explícito
+	// (onMount + onchange del select): este formulario no usa $effect
+	// para cargar datos.
+	onMount(() => {
+		void categorias.load().then(() => {
+			if (!categoria && categorias.list.length > 0) {
+				categoria = categorias.list[0].slug;
+				void cargarPlantilla(categoria);
+			}
+		});
+	});
 
-	// Propósito: al cambiar de categoría trae su plantilla (campos extra);
-	// sin plantilla (404) o esquema vacío el alta es texto libre.
-	// Caché por slug: la categoría inicial también dispara este efecto
-	// (vía el efecto que fija la primera del catálogo), y no se re-pide
-	// un slug ya traído.
-	let plantillas: Record<string, PlantillaItem[]> = $state({});
-	$effect(() => {
-		const slug = categoria;
-		if (!slug) return;
-		if (plantillas[slug]) {
-			esquema = plantillas[slug];
+	// Propósito: trae la plantilla al elegir categoría. La caché es un
+	// objeto plano (no necesita reactividad: solo `esquema` se muestra).
+	const plantillas: Record<string, PlantillaItem[]> = {};
+	async function cargarPlantilla(slug: string): Promise<void> {
+		const hit = plantillas[slug];
+		if (hit) {
+			esquema = hit;
 			extras = {};
 			return;
 		}
 		esquema = [];
 		extras = {};
-		plantillasApi
-			.porCategoria(slug)
-			.then((pl) => {
-				if (categoria !== slug) return;
-				const items = pl.esquema ?? [];
-				plantillas[slug] = items;
-				esquema = items;
-			})
-			.catch(() => {
-				if (categoria === slug) esquema = [];
-			});
-	});
-
-	// Sin hardcodear slug: la categoría inicial es la primera del catálogo.
-	$effect(() => {
-		if (!categoria && categorias.list.length > 0) {
-			categoria = categorias.list[0].slug;
+		try {
+			const pl = await plantillasApi.porCategoria(slug);
+			if (categoria !== slug) return;
+			const items = pl.esquema ?? [];
+			plantillas[slug] = items;
+			esquema = items;
+		} catch {
+			if (categoria === slug) esquema = [];
 		}
-	});
+	}
 
 	/** Opciones del select de categorías (desde el store). */
 	const opcionesCategoria = $derived(
@@ -184,7 +181,19 @@
 	<p class="type-kicker mb-3">01 — Contenido</p>
 
 	<div class="space-y-4">
-		<Select label="Categoría" bind:value={categoria} options={opcionesCategoria} required />
+		<Select
+			label="Categoría"
+			bind:value={categoria}
+			options={opcionesCategoria}
+			required
+			onchange={(e) => {
+				const v = (e.currentTarget as HTMLSelectElement | null)?.value ?? '';
+				if (v) {
+					categoria = v;
+					void cargarPlantilla(v);
+				}
+			}}
+		/>
 
 		<Input
 			label="Título"
@@ -216,7 +225,7 @@
 			placeholder="https://…"
 		/>
 
-		{#if esquema.length > 0}
+	{#if esquema.length > 0}
 			<!-- Campos extra de la plantilla de la categoría -->
 			<div class="space-y-4 border-t border-ink-200 pt-4">
 				<p class="type-kicker">Datos de la categoría</p>
