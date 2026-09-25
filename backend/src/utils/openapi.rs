@@ -12,6 +12,7 @@ use crate::modules::auth::contracts::{
     RequestInput as VerifyRequestInput, RequestOutput as VerifyRequestOutput,
 };
 use crate::modules::health::{DbHealth, Health};
+use crate::modules::borradores::contracts::{BorradorOutput, DescarteOutput, TurnoInput as BorradorTurnoInput, VistaPrevia as BorradorVistaPrevia};
 use crate::modules::postas::contracts::crear::PostaItemInput;
 use crate::modules::admin::contracts::{CambiarRolInput, UserRow as AdminUserRow};
 use crate::modules::postas::contracts::{Categoria, CrearInput as PostaInput, EditarInput as EditarPostaInput, Plantilla, PlantillaItem, Posta, PostaItem, VerificarZona, Zona};
@@ -112,6 +113,10 @@ pub fn openapi_desde(specs: &[RouteSpec]) -> OpenApi {
             .schema_from::<TranscribirOutput>()
             .schema_from::<VerificarZona>()
             .schema_from::<Zona>()
+            .schema_from::<BorradorTurnoInput>()
+            .schema_from::<BorradorOutput>()
+            .schema_from::<BorradorVistaPrevia>()
+            .schema_from::<DescarteOutput>()
             .schema_from::<AdminUserRow>()
             .schema_from::<CambiarRolInput>()
             .schema_from::<ErrorDetail>()
