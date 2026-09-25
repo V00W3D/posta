@@ -29,7 +29,7 @@
 	<section aria-label="Detalles de la posta" class="mt-4 border border-ink-200 bg-paper-raised px-6 py-4" style="border-radius: var(--radius-xs);">
 		<h2 class="font-display text-lg font-semibold text-ink-900">Detalles</h2>
 		<dl class="mt-2 divide-y divide-ink-200">
-			{#each [...items].sort((a, b) => a.position - b.position) as item (item.position + item.kind + item.label)}
+			{#each [...items].sort((a, b) => a.position - b.position) as item}
 				{#if item.kind === 'attribute' && (item.data['key'] === 'moneda')}
 					<!-- La moneda se muestra junto al precio, no como renglón propio. -->
 				{:else if item.kind === 'attribute'}

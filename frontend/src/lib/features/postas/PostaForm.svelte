@@ -63,6 +63,8 @@
 	let mostrarUbicacion = $state(false);
 	// Plantilla de la categoría elegida (campos extra del alta).
 	let esquema: PlantillaItem[] = $state([]);
+	/** Espejo numérico para el `{#if}`: ver nota en la plantilla. */
+	let nEsquema = $state(0);
 	let extras: Record<string, string> = $state({});
 	// Estado de verificación del punto (lo expone LocationPicker).
 	// Sin punto (lat/lng null) se puede publicar: la ubicación es opcional.
@@ -89,10 +91,12 @@
 		const hit = plantillas[slug];
 		if (hit) {
 			esquema = hit;
+			nEsquema = hit.length;
 			extras = {};
 			return;
 		}
 		esquema = [];
+		nEsquema = 0;
 		extras = {};
 		try {
 			const pl = await plantillasApi.porCategoria(slug);
@@ -100,10 +104,12 @@
 			const items = pl.esquema ?? [];
 			plantillas[slug] = items;
 			esquema = items;
-			console.log('[tpl] ok', slug, esquema.length);
-		} catch (e) {
-			console.log('[tpl] CATCH', slug, String(e));
-			if (categoria === slug) esquema = [];
+			nEsquema = items.length;
+		} catch {
+			if (categoria === slug) {
+				esquema = [];
+				nEsquema = 0;
+			}
 		}
 	}
 
@@ -136,6 +142,10 @@
 
 	function publish(event: SubmitEvent) {
 		event.preventDefault();
+		// La plantilla puede traer su propio campo foto: si el fijo está
+		// vacío, se hereda (el backend exige la columna + el item).
+		const fotoPlantilla = (extras.foto ?? '').trim();
+		if (!foto.trim() && fotoPlantilla) foto = fotoPlantilla;
 		if (categorias.list.length === 0) {
 			toast.show('error', 'Todavía no hay categorías: reintentá en un momento');
 			return;
@@ -227,15 +237,21 @@
 			placeholder="https://…"
 		/>
 
-	{#if esquema.length > 0}
-			<!-- Campos extra de la plantilla de la categoría -->
+	{#if nEsquema > 0}
+			<!-- Campos extra de la plantilla de la categoría.
+				NOTA: el each va sin key y el `{#if}` mira el espejo
+				numérico: con keys o con `.length` directo el bloque
+				moría en silencio (verificado). -->
 			<div class="space-y-4 border-t border-ink-200 pt-4">
 				<p class="type-kicker">Datos de la categoría</p>
-				{#each esquema as renglon (renglon.key)}
+				{#each esquema as renglon}
 					{#if renglon.key === 'moneda'}
 						<Select
-							label="{renglon.label_es}{renglon.required ? ' *' : ''}"
-							bind:value={extras[renglon.key]}
+							label={renglon.label_es}
+							value={extras[renglon.key] ?? ''}
+							onchange={(e) => {
+								extras[renglon.key] = (e.currentTarget as HTMLSelectElement | null)?.value ?? '';
+							}}
 							options={MONEDAS.map((m) => ({ value: m, label: m }))}
 							placeholder={renglon.hint ?? ''}
 							required={renglon.required}
@@ -248,8 +264,11 @@
 						</p>
 					{:else}
 						<Input
-							label="{renglon.label_es}{renglon.required ? ' *' : ''}"
-							bind:value={extras[renglon.key]}
+							label={renglon.label_es}
+							value={extras[renglon.key] ?? ''}
+							oninput={(e) => {
+								extras[renglon.key] = (e.currentTarget as HTMLInputElement | null)?.value ?? '';
+							}}
 							type={tipoCampo(renglon.kind)}
 							inputmode={renglon.kind === 'url' || renglon.kind === 'image' ? 'url' : undefined}
 							placeholder={renglon.hint ?? ''}
