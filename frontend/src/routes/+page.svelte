@@ -15,11 +15,11 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { fechaPortada } from '$lib/utils/format';
-	import PostaCard from '$lib/features/postas/PostaCard.svelte';
 	import PostaForm from '$lib/features/postas/PostaForm.svelte';
 	import CategoryFilter from '$lib/features/postas/CategoryFilter.svelte';
 	import Masthead from '$lib/features/postas/Masthead.svelte';
 	import EmptyState from '$lib/features/postas/EmptyState.svelte';
+	import TableroPapelitos from '$lib/features/postas/TableroPapelitos.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
@@ -115,11 +115,7 @@
 			/>
 		{/if}
 	{:else}
-		<div class="classifieds">
-			{#each cartelera as posta (posta.id)}
-				<PostaCard {posta} onchange={() => postas.reload()} />
-			{/each}
-		</div>
+		<TableroPapelitos postas={cartelera} onchange={() => postas.reload()} />
 	{/if}
 </main>
 
