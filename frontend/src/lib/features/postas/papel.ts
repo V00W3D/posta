@@ -92,6 +92,41 @@ export const TINTA_BASE: Record<string, string> = {
 	lila: '#e9e6f5'
 };
 
+/**
+ * Contraste WCAG sobre el pastel: el fondo pastel es fijo en ambos temas
+ * (va inline) pero el texto `text-ink-*` muta con el tema — en oscuro el
+ * texto claro sobre pastel pierde contraste (~1.2:1). Se calcula la
+ * luminancia del fondo y se elige tinta oscura/clara con AA (≥4.5).
+ */
+
+/** Tintas candidatas: oscura (texto global claro) y clara (fondo app oscuro). */
+export const PAPEL_INK_OSCURO = '#1d1d21';
+export const PAPEL_INK_CLARO = '#f0eee9';
+
+/** Luminancia relativa WCAG 2.x de un hex `#rrggbb` (0–1). */
+export function luminancia(hex: string): number {
+	const c = [1, 3, 5].map((i) => {
+		const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+		return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+	});
+	return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+}
+
+/** Ratio de contraste WCAG entre dos hex (1–21). */
+export function contraste(a: string, b: string): number {
+	const [hi, lo] = [luminancia(a), luminancia(b)].sort((x, y) => y - x);
+	return (hi + 0.05) / (lo + 0.05);
+}
+
+/**
+ * Tinta de texto AA (≥4.5) sobre un fondo pastel dado. Los 6 pasteles son
+ * claros (L≈0.8–0.9) así que siempre gana la tinta oscura — vale en ambos
+ * temas porque el fondo no muta con el tema. Si un pastel futuro oscurece,
+ * la rama clara lo cubre sin cambiar el contrato.
+ */
+export function tintaTextoFondo(fondo: string): string {
+	return contraste(fondo, PAPEL_INK_OSCURO) >= 4.5 ? PAPEL_INK_OSCURO : PAPEL_INK_CLARO;
+}
 /** Tinta por defecto según textura (auto). */
 export function tintaAuto(textura: string): string {
 	if (textura === 'kraft') return 'arena';
