@@ -1,6 +1,6 @@
 //! Estilo visual de la posta (papelito): valida y normaliza el JSONB `estilo`.
-//! Lo comparten crear y editar: `{borde, intensidad, textura, fuente}` con
-//! defaults recto/1/papel/texto. Valor fuera de lista es 400.
+//! Lo comparten crear y editar: `{borde, intensidad, textura, fuente, tinta}` con
+//! defaults recto/1/papel/texto/auto. Valor fuera de lista es 400.
 
 use crate::utils::error::AppError;
 
@@ -28,11 +28,16 @@ pub fn normalizar(estilo: Option<&serde_json::Value>) -> Result<serde_json::Valu
     if !matches!(fuente, "display" | "texto" | "mono") {
         return Err(mala("fuente: vale display, texto o mono"));
     }
+    let tinta = get("tinta").unwrap_or("auto");
+    if !matches!(tinta, "auto" | "marfil" | "arena" | "celeste" | "menta" | "rosa" | "lila") {
+        return Err(mala("tinta: vale auto, marfil, arena, celeste, menta, rosa o lila"));
+    }
     Ok(serde_json::json!({
         "borde": borde,
         "intensidad": intensidad,
         "textura": textura,
         "fuente": fuente,
+        "tinta": tinta,
     }))
 }
 
@@ -47,6 +52,7 @@ mod tests {
         assert_eq!(v["intensidad"], 1);
         assert_eq!(v["textura"], "papel");
         assert_eq!(v["fuente"], "texto");
+        assert_eq!(v["tinta"], "auto");
     }
 
     #[test]
@@ -56,6 +62,7 @@ mod tests {
             serde_json::json!({"intensidad": 9}),
             serde_json::json!({"textura": "marmol"}),
             serde_json::json!({"fuente": "comic"}),
+            serde_json::json!({"tinta": "neon"}),
         ] {
             assert!(normalizar(Some(&e)).is_err());
         }

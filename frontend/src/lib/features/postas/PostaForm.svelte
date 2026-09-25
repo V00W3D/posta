@@ -26,6 +26,7 @@
 		BORDES,
 		TEXTURAS,
 		FUENTES_ESTILO,
+		TINTAS,
 		ESTILO_DEFAULT,
 		toPostaInput,
 		validarVenta,
@@ -36,6 +37,7 @@
 		type PostaBorde,
 		type PostaTextura,
 		type PostaFuente,
+		type PostaTinta,
 		type ReglaResolucion
 	} from '$lib/domain/posta';
 	import { categorias } from '$lib/stores/categorias.svelte';
@@ -72,6 +74,7 @@
 	let intensidad: 1 | 2 | 3 = $state(ESTILO_DEFAULT.intensidad);
 	let textura: PostaTextura = $state(ESTILO_DEFAULT.textura);
 	let fuente: PostaFuente = $state(ESTILO_DEFAULT.fuente);
+	let tinta: PostaTinta = $state(ESTILO_DEFAULT.tinta);
 	let mostrarUbicacion = $state(false);
 	// Plantilla de la categoría elegida (campos extra del alta).
 	let esquema: PlantillaItem[] = $state([]);
@@ -172,7 +175,7 @@
 			toast.show('error', invalido);
 			return;
 		}
-		const estado: PostaFormState = { categoria, titulo, cuerpo, etiqueta, foto, zona, lat, lng, regla, extras, estilo: { borde, intensidad, textura, fuente } };
+		const estado: PostaFormState = { categoria, titulo, cuerpo, etiqueta, foto, zona, lat, lng, regla, extras, estilo: { borde, intensidad, textura, fuente, tinta } };
 		const faltaPlantilla = validarPlantilla(estado, esquema);
 		if (faltaPlantilla) {
 			toast.show('error', faltaPlantilla);
@@ -341,6 +344,13 @@
 				bind:value={fuente}
 				options={FUENTES_ESTILO.map((f) => ({ value: f.value, label: f.label }))}
 			/>
+			<Select
+				label="Tinta"
+				bind:value={tinta}
+				options={TINTAS.map((t) => ({ value: t.value, label: t.label }))}
+			/>
+		</div>
+		<div class="mt-3">
 			<label class="block">
 				<span class="type-kicker">Intensidad — {intensidad}</span>
 				<input
@@ -354,7 +364,7 @@
 				/>
 			</label>
 		</div>
-		<PostaPapelPreview {borde} {intensidad} {textura} {fuente} titulo={titulo} />
+		<PostaPapelPreview {borde} {intensidad} {textura} {fuente} {tinta} titulo={titulo} />
 	</div>
 
 	<!-- Acciones -->

@@ -109,12 +109,14 @@ export interface PostaItem {
 export type PostaBorde = 'recto' | 'spikes' | 'waves' | 'torn';
 export type PostaTextura = 'papel' | 'kraft' | 'cuadriculado';
 export type PostaFuente = 'display' | 'texto' | 'mono';
+export type PostaTinta = 'auto' | 'marfil' | 'arena' | 'celeste' | 'menta' | 'rosa' | 'lila';
 
 export interface PostaEstilo {
 	borde: PostaBorde;
 	intensidad: 1 | 2 | 3;
 	textura: PostaTextura;
 	fuente: PostaFuente;
+	tinta: PostaTinta;
 }
 
 /** Defaults del estilo: los mismos que normaliza el backend. */
@@ -122,7 +124,8 @@ export const ESTILO_DEFAULT: PostaEstilo = {
 	borde: 'recto',
 	intensidad: 1,
 	textura: 'papel',
-	fuente: 'texto'
+	fuente: 'texto',
+	tinta: 'auto'
 };
 
 export const BORDES: { value: PostaBorde; label: string }[] = [
@@ -144,6 +147,16 @@ export const FUENTES_ESTILO: { value: PostaFuente; label: string }[] = [
 	{ value: 'mono', label: 'Mono' }
 ];
 
+export const TINTAS: { value: PostaTinta; label: string }[] = [
+	{ value: 'auto', label: 'Auto' },
+	{ value: 'marfil', label: 'Marfil' },
+	{ value: 'arena', label: 'Arena' },
+	{ value: 'celeste', label: 'Celeste' },
+	{ value: 'menta', label: 'Menta' },
+	{ value: 'rosa', label: 'Rosa' },
+	{ value: 'lila', label: 'Lila' }
+];
+
 /**
  * Normaliza el estilo que llega de la API (tolerante: postas viejas traen
  * `{}` o claves rotas). Nunca tira: lo desconocido cae al default.
@@ -161,7 +174,12 @@ export function normalizarEstilo(raw: unknown): PostaEstilo {
 	const fuente: PostaFuente = ['display', 'texto', 'mono'].includes(o['fuente'] as string)
 		? (o['fuente'] as PostaFuente)
 		: ESTILO_DEFAULT.fuente;
-	return { borde, intensidad, textura, fuente };
+	const tinta: PostaTinta = ['auto', 'marfil', 'arena', 'celeste', 'menta', 'rosa', 'lila'].includes(
+		o['tinta'] as string
+	)
+		? (o['tinta'] as PostaTinta)
+		: ESTILO_DEFAULT.tinta;
+	return { borde, intensidad, textura, fuente, tinta };
 }
 
 export interface Posta {

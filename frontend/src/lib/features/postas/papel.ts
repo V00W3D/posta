@@ -1,8 +1,8 @@
 /**
  * @module papel
- * @description Geometría determinista de los papelitos: hash del id como
- *              seed y clip-path poligonal por borde (spikes/waves/torn).
- *              Puro y testeable; el mismo id siempre da el mismo recorte.
+ * @description Geometría y tinta deterministas de los papelitos: clip-path
+ *              poligonal por borde (spikes/waves/torn) y fondo pastel con
+ *              variación de tono por id. Puro y testeable.
  */
 
 /** Hash FNV-1a de 32 bits: seed estable por id de posta. */
@@ -40,7 +40,7 @@ export function clipPapel(
 ): string | null {
 	if (borde === 'recto') return null;
 	const n = 6 + intensidad * 4;
-	const amp = intensidad * 1.1;
+	const amp = intensidad * 2.2;
 	const rnd = aleatorio(seedDeId(id));
 	const pts: string[] = [];
 	const f = (v: number): string => v.toFixed(2);
@@ -76,6 +76,71 @@ function profundidad(
 	rnd: () => number
 ): number {
 	if (borde === 'spikes') return i % 2 === 0 ? 0 : amp;
-	if (borde === 'waves') return amp / 2 + (amp / 2) * Math.sin((i / n) * Math.PI * 4);
-	return rnd() * amp; // torn: jitter único por posta
+	if (borde === 'waves') return amp / 2 + (amp / 2) * Math.sin((i / n) * Math.PI * 5);
+	// torn: muescas irregulares reales — base + desgarro profundo ocasional.
+	const base = rnd() * amp;
+	return rnd() < 0.25 ? base + amp * 0.8 : base;
+}
+
+/** Pasteles cerrados de tinta (claves válidas del estilo, más 'auto'). */
+export const TINTA_BASE: Record<string, string> = {
+	marfil: '#faf6ec',
+	arena: '#f0e2c8',
+	celeste: '#e3eef7',
+	menta: '#e2f1e6',
+	rosa: '#f7e6e4',
+	lila: '#e9e6f5'
+};
+
+/** Tinta por defecto según textura (auto). */
+export function tintaAuto(textura: string): string {
+	if (textura === 'kraft') return 'arena';
+	if (textura === 'cuadriculado') return 'celeste';
+	return 'marfil';
+}
+
+/**
+ * Fondo pastel de la posta: resuelve la tinta (auto → default por textura)
+ * y rota el tono ±8% de forma determinista por id. Siempre devuelve hex.
+ */
+export function tintaFondo(id: string, textura: string, tinta: string): string {
+	const clave = tinta === 'auto' ? tintaAuto(textura) : tinta;
+	const base = TINTA_BASE[clave] ?? TINTA_BASE['marfil']!;
+	const rnd = aleatorio(seedDeId(`tinta:${id}`));
+	const delta = (rnd() * 2 - 1) * 8; // ±8% de tono
+	return rotarTono(base, delta);
+}
+
+/** Rota el tono de un hex en grados (hsl, preserva s/l). */
+function rotarTono(hex: string, grados: number): string {
+	const r = parseInt(hex.slice(1, 3), 16) / 255;
+	const g = parseInt(hex.slice(3, 5), 16) / 255;
+	const b = parseInt(hex.slice(5, 7), 16) / 255;
+	const max = Math.max(r, g, b);
+	const min = Math.min(r, g, b);
+	let h = 0;
+	const l = (max + min) / 2;
+	const d = max - min;
+	let s = 0;
+	if (d !== 0) {
+		s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+		if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+		else if (max === g) h = ((b - r) / d + 2) * 60;
+		else h = ((r - g) / d + 4) * 60;
+	}
+	h = (h + grados + 360) % 360;
+	const c = (1 - Math.abs(2 * l - 1)) * s;
+	const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+	const m = l - c / 2;
+	let rr = 0;
+	let gg = 0;
+	let bb = 0;
+	if (h < 60) [rr, gg, bb] = [c, x, 0];
+	else if (h < 120) [rr, gg, bb] = [x, c, 0];
+	else if (h < 180) [rr, gg, bb] = [0, c, x];
+	else if (h < 240) [rr, gg, bb] = [0, x, c];
+	else if (h < 300) [rr, gg, bb] = [x, 0, c];
+	else [rr, gg, bb] = [c, 0, x];
+	const to = (v: number): string => Math.round((v + m) * 255).toString(16).padStart(2, '0');
+	return `#${to(rr)}${to(gg)}${to(bb)}`;
 }
