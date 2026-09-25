@@ -5,7 +5,7 @@
 //                  Endpoints = entradas del registro único
 //                  (backend/src/utils/routes.rs::all_routes): 9 de auth
 //                  (register, login, logout, 4 verify, 2 recovery) + 10 de postas
-//                  (listar, detalle, crear, editar, resolver, borrar, categorías,
+//                  (listar, detalle, crear, editar, resolver, reservar, borrar, categorías,
 //                  plantilla, zona/verificar, zonas) +
 //                  3 de admin (listar, rol, baja) + GET/HEAD / de salud = 24.
 // DEFINES: METRICAS (medido el 24/09/2026).
@@ -14,7 +14,7 @@ export type Metrica = { valor: number; etiqueta: string; unidad?: string };
 export const METRICAS_SISTEMA: Record<string, Metrica> = {
 	testsFrontend: { valor: 79, etiqueta: 'Tests frontend', unidad: '' },
 	testsFrontendArchivos: { valor: 9, etiqueta: 'Archivos de test FE' },
-	endpoints: { valor: 24, etiqueta: 'Endpoints' },
+	endpoints: { valor: 25, etiqueta: 'Endpoints' },
 	tablas: { valor: 15, etiqueta: 'Tablas' },
 	vistas: { valor: 4, etiqueta: 'Vistas' },
 	funcionesDb: { valor: 4, etiqueta: 'Funciones DB' },
@@ -28,7 +28,7 @@ export const METRICAS = {
 	testsFrontend: 79,
 	testsFrontendArchivos: 9,
 	testsBackend: 12,
-	endpoints: 24,
+	endpoints: 25,
 	tablas: 15,
 	vistas: 4,
 	funcionesDb: 4,

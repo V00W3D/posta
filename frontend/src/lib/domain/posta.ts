@@ -32,6 +32,27 @@ export type ReglaResolucion = (typeof REGLAS)[number]['value'];
 
 /** Regla por defecto al abrir el form. */
 export const REGLA_DEFAULT: ReglaResolucion = 'expira';
+/** Slug de la categoría de venta (única con foto+zona+reserva obligatorias). */
+export const VENTA_SLUG = 'venta_oferta';
+
+/** true si la categoría es la de venta. */
+export function esVenta(categoria: string): boolean {
+	return categoria === VENTA_SLUG;
+}
+
+/**
+ * Valida el endurecido de venta (espejo del 400 del backend): foto
+ * obligatoria y zona escrita o punto con coords. Mensaje o null.
+ */
+export function validarVenta(s: PostaFormState): string | null {
+	if (!esVenta(s.categoria)) return null;
+	if (!(s.foto ?? '').trim()) return 'La venta pide foto: pegá la URL de la imagen';
+	const zona = s.zona.trim();
+	const conPunto = s.lat !== null && s.lng !== null;
+	if (!zona && !conPunto) return 'La venta pide zona escrita o punto en el mapa';
+	return null;
+}
+
 
 // Catálogo de categorías — fuente de verdad en el backend (GET /categorias).
 // El frontend NO hardcodea la lista: se carga una vez y se guarda en
@@ -69,6 +90,7 @@ export interface Posta {
 	zone: string | null;
 	regla_resolucion: ReglaResolucion;
 	resolved: boolean;
+	reservada: boolean;
 	created_at: string;
 	/** Null cuando la regla es `fija` (no expira). */
 	expires_at: string | null;

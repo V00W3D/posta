@@ -41,6 +41,20 @@ pub async fn execute(author: UserId, input: CrearInput) -> Result<Posta, AppErro
     } else {
         input.zone.clone()
     };
+    // La venta pide zona verificada o escrita: si el auto-resolve no cayó
+    // dentro de ningún polígono y el vecino no la escribió, se rechaza.
+    if input.categoria == "venta_oferta" {
+        if input.foto.is_none() {
+            return Err(AppError::Validation(
+                "la venta pide foto".to_string(),
+            ));
+        }
+        if zone.is_none() {
+            return Err(AppError::Validation(
+                "la venta pide zona verificada o escrita".to_string(),
+            ));
+        }
+    }
     let id: Uuid = Postas::insertar(
         &author,
         &categoria_id,

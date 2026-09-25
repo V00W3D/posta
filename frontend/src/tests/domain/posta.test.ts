@@ -99,3 +99,32 @@ describe('toPostaInput', () => {
 		expect(armarItems(s, esquema)).toEqual([]);
 	});
 });
+
+describe('validarVenta', () => {
+	it('no pide nada fuera de venta', async () => {
+		const { validarVenta } = await import('$lib/domain/posta');
+		expect(validarVenta({ ...BASE, categoria: 'propuesta' })).toBeNull();
+	});
+
+	it('venta exige foto y zona o punto', async () => {
+		const { validarVenta } = await import('$lib/domain/posta');
+		const v: PostaFormState = {
+			...BASE,
+			categoria: 'venta_oferta',
+			foto: '',
+			zona: '',
+			lat: null,
+			lng: null
+		};
+		expect(validarVenta(v)).toBe('La venta pide foto: pegá la URL de la imagen');
+		expect(
+			validarVenta({ ...v, foto: 'https://ejemplo.com/foto.jpg', zona: 'Centro' })
+		).toBeNull();
+		expect(
+			validarVenta({ ...v, foto: 'https://ejemplo.com/foto.jpg', lat: -26.8, lng: -65.2 })
+		).toBeNull();
+		expect(
+			validarVenta({ ...v, foto: 'https://ejemplo.com/foto.jpg' })
+		).toBe('La venta pide zona escrita o punto en el mapa');
+	});
+});

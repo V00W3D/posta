@@ -5,5 +5,6 @@ pub mod detalle;
 pub mod editar;
 pub mod listar;
 pub mod plantilla;
+pub mod reservar;
 pub mod resolver;
 pub mod zona;

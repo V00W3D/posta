@@ -21,7 +21,7 @@ const RESPONSES: &[DocResponse] = &[
         schema: "Posta",
         about: "Detalle público con items (incluye resueltas, que el frontend muestra atenuadas).",
         example: Some(
-            r#"{"id":"123e4567-e89b-12d3-a456-426614174000","author_id":"123e4567-e89b-12d3-a456-426614174001","author_username":"juan_perez","categoria":"venta_oferta","titulo":"Vendo bici","cuerpo":"Rodado 29","tag":null,"lat":-26.83,"lng":-65.2,"zone":null,"regla_resolucion":"claim","resolved":false,"created_at":"2026-09-24T12:00:00Z","expires_at":"2026-10-24T12:00:00Z","items":[{"kind":"attribute","label":"Precio","data":{"key":"precio","value":"1500"},"position":1}]}"#,
+            r#"{"id":"123e4567-e89b-12d3-a456-426614174000","author_id":"123e4567-e89b-12d3-a456-426614174001","author_username":"juan_perez","categoria":"venta_oferta","titulo":"Vendo bici","cuerpo":"Rodado 29","tag":null,"lat":-26.83,"lng":-65.2,"zone":null,"regla_resolucion":"claim","resolved":false,"reservada":false,"created_at":"2026-09-24T12:00:00Z","expires_at":"2026-10-24T12:00:00Z","items":[{"kind":"attribute","label":"Precio","data":{"key":"precio","value":"1500"},"position":1}]}"#,
         ),
     },
     DocResponse {

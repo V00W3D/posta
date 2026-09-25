@@ -16,7 +16,7 @@ pub struct PostaRow;
 pub type PostId = crate::utils::db::Id<PostaRow>;
 
 /// Columnas de `v_postas_activas` que lee el feed y el detalle de escritura.
-const COLUMNAS: &str = "id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, regla_resolucion, resolved, created_at, expires_at";
+const COLUMNAS: &str = "id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, regla_resolucion, resolved, reservada, created_at, expires_at";
 
 /// Puerta de `postas`: feed, alta, resolución y baja lógica.
 /// Decide nada de negocio, solo persiste; falla con `AppError`.
@@ -42,7 +42,7 @@ impl Postas {
     /// actividad (la usa la resolución para devolver la fila recién marcada).
     /// `None` si no existe o está borrada.
     pub async fn por_id(id: &Uuid) -> Result<Option<Posta>, AppError> {
-        let sql = "SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.foto, p.lat, p.lng, p.zone, p.regla_resolucion, p.resolved, p.created_at, p.expires_at
+        let sql = "SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.foto, p.lat, p.lng, p.zone, p.regla_resolucion, p.resolved, (p.reservada_por IS NOT NULL AND p.reservada_at > now() - interval '24 hours') AS reservada, p.created_at, p.expires_at
             FROM postas p JOIN users u ON u.id = p.author_id JOIN categorias c ON c.id = p.categoria_id
             WHERE p.id = $1 AND p.deleted = FALSE"
             .to_string();
@@ -53,7 +53,7 @@ impl Postas {
     /// fila aunque esté resuelta, el frontend las muestra atenuadas).
     /// `None` si no existe, está borrada o expiró (sin oráculo).
     pub async fn detalle_por_id(id: &Uuid) -> Result<Option<Posta>, AppError> {
-        let sql = "SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.foto, p.lat, p.lng, p.zone, p.regla_resolucion, p.resolved, p.created_at, p.expires_at
+        let sql = "SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.foto, p.lat, p.lng, p.zone, p.regla_resolucion, p.resolved, (p.reservada_por IS NOT NULL AND p.reservada_at > now() - interval '24 hours') AS reservada, p.created_at, p.expires_at
             FROM postas p JOIN users u ON u.id = p.author_id JOIN categorias c ON c.id = p.categoria_id
             WHERE p.id = $1 AND p.deleted = FALSE AND (p.expires_at IS NULL OR p.expires_at > now())"
             .to_string();
@@ -141,6 +141,48 @@ impl Postas {
         crate::utils::db::execute(
             "UPDATE postas SET resolved = TRUE, resolved_by = $2 WHERE id = $1 AND author_id = $2 AND deleted = FALSE AND resolved = FALSE AND (expires_at IS NULL OR expires_at > now())",
             &[&id, &author],
+        )
+        .await
+    }
+
+    /// Lee el estado de reserva: autor, quién reservó, cuándo y si está
+    /// resuelta. Solo filas visibles (no borrada, vigente); `None` si no existe.
+    pub async fn estado_reserva(
+        id: &Uuid,
+    ) -> Result<Option<(Uuid, Option<Uuid>, Option<chrono::DateTime<chrono::Utc>>, bool, String)>, AppError> {
+        let fila = crate::utils::db::query_opt(
+            "SELECT author_id, reservada_por, reservada_at, resolved, regla_resolucion FROM postas WHERE id = $1 AND deleted = FALSE AND (expires_at IS NULL OR expires_at > now())",
+            &[&id],
+        )
+        .await?;
+        fila
+            .map(|r| {
+                let author: Uuid = r
+                    .try_get("author_id")
+                    .map_err(|e| AppError::internal(e.to_string()))?;
+                let por: Option<Uuid> = r
+                    .try_get("reservada_por")
+                    .map_err(|e| AppError::internal(e.to_string()))?;
+                let cuando: Option<chrono::DateTime<chrono::Utc>> = r
+                    .try_get("reservada_at")
+                    .map_err(|e| AppError::internal(e.to_string()))?;
+                let resolved: bool = r
+                    .try_get("resolved")
+                    .map_err(|e| AppError::internal(e.to_string()))?;
+                let regla: String = r
+                    .try_get("regla_resolucion")
+                    .map_err(|e| AppError::internal(e.to_string()))?;
+                Ok((author, por, cuando, resolved, regla))
+            })
+            .transpose()
+    }
+
+    /// Reclama la reserva si está libre o vencida (una sola sentencia
+    /// atómica: toca 1 fila si pudo, 0 si otro la tiene vigente).
+    pub async fn reservar(id: &Uuid, quien: &UserId) -> Result<u64, AppError> {
+        crate::utils::db::execute(
+            "UPDATE postas SET reservada_por = $2, reservada_at = now() WHERE id = $1 AND deleted = FALSE AND resolved = FALSE AND (expires_at IS NULL OR expires_at > now()) AND (reservada_por IS NULL OR reservada_at <= now() - interval '24 hours')",
+            &[&id, &quien],
         )
         .await
     }

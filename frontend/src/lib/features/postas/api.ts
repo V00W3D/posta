@@ -25,7 +25,10 @@ export const postasApi = {
 		http.patch<Posta>(`/postas/${id}/resolver`),
 
 	/** Baja blanda — 204 sin cuerpo. */
-	borrar: (id: string): Promise<void> => http.del<void>(`/postas/${id}`)
+	borrar: (id: string): Promise<void> => http.del<void>(`/postas/${id}`),
+
+	//** Reserva una posta de venta (vecino logueado no-autor; 409 si ya reservada). */
+	reservar: (id: string): Promise<Posta> => http.patch<Posta>(`/postas/${id}/reservar`)
 };
 
 /** Catálogo de categorías (fuente de verdad del backend). */

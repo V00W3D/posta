@@ -6,7 +6,7 @@
 	 *              kickers (dossier), primitives del design system,
 	 *              LocationPicker y feedback vía Toast. El payload se arma con
 	 *              `toPostaInput` (puro y testeable) más la plantilla de la
-	 *              categoría (`GET /plantillas/:categoria`): los renglones
+	 *              categoría (`GET /plantillas/:categoria`): la venta (`venta_oferta`) exige foto y zona escrita o punto (espejo del 400); los renglones
 	 *              attribute/image/url/date se editan como Inputs y location
 	 *              se autocompleta con el punto elegido. La ubicación es opcional:
 	 *              sin punto se publica igual; con punto solo se publica si
@@ -23,6 +23,7 @@
 		REGLA_DEFAULT,
 		REGLAS,
 		toPostaInput,
+		validarVenta,
 		validarPlantilla,
 		type PlantillaItem,
 		type Posta,
@@ -142,6 +143,11 @@
 		const faltaPlantilla = validarPlantilla(estado, esquema);
 		if (faltaPlantilla) {
 			toast.show('error', faltaPlantilla);
+			return;
+		}
+		const faltaVenta = validarVenta(estado);
+		if (faltaVenta) {
+			toast.show('error', faltaVenta);
 			return;
 		}
 		// Se publica sin ubicación (la ubicación es opcional); solo un punto

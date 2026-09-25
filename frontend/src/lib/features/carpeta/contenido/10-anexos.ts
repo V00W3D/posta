@@ -48,6 +48,7 @@ export const SECCION_ANEXOS: Seccion = {
 						['GET', '/postas/{id}', 'Público', '200 + posta', '400, 404'],
 						['PATCH', '/postas/{id}', 'Sesión', '200 + posta', '400, 401, 404'],
 						['PATCH', '/postas/{id}/resolver', 'Sesión', '200 + posta', '400, 401, 404'],
+						['PATCH', '/postas/{id}/reservar', 'Sesión', '200 + posta', '400, 401, 404, 409'],
 						['DELETE', '/postas/{id}', 'Sesión', '204', '400, 401, 404'],
 						['GET', '/categorias', 'Público', '200 + lista', '—'],
 						['GET', '/plantillas/{categoria}', 'Público', '200 + plantilla', '404'],
