@@ -4,7 +4,7 @@
  *              por textura) eligen tinta de texto con contraste ≥4.5.
  */
 import { describe, expect, it } from 'vitest';
-import { TINTA_BASE, contraste, tintaAuto, tintaTextoFondo } from '$lib/features/postas/papel';
+import { TINTA_BASE, contraste, rotacionPapel, tintaAuto, tintaTextoFondo } from '$lib/features/postas/papel';
 
 describe('tinta de texto sobre pastel', () => {
 	for (const [clave, base] of Object.entries(TINTA_BASE)) {
@@ -22,5 +22,20 @@ describe('tinta de texto sobre pastel', () => {
 	it('un fondo oscuro futuro cae a la tinta clara con AA', () => {
 		const ink = tintaTextoFondo('#2a2118');
 		expect(contraste('#2a2118', ink)).toBeGreaterThanOrEqual(4.5);
+	});
+});
+
+describe('rotación del papelito', () => {
+	it('está acotada a ±2° y es determinista por id', () => {
+		for (const id of ['a', 'posta-1', 'xyz-999']) {
+			const r = rotacionPapel(id);
+			expect(r).toBeGreaterThanOrEqual(-2);
+			expect(r).toBeLessThanOrEqual(2);
+			expect(rotacionPapel(id)).toBe(r);
+		}
+	});
+	it('varía entre ids distintos', () => {
+		const giros = new Set(['1', '2', '3', '4', '5', '6', '7', '8'].map(rotacionPapel));
+		expect(giros.size).toBeGreaterThan(1);
 	});
 });

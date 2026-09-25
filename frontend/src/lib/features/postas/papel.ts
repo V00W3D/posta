@@ -125,6 +125,13 @@ export function contraste(a: string, b: string): number {
 export function tintaTextoFondo(fondo: string): string {
 	return contraste(fondo, PAPEL_INK_OSCURO) >= 4.5 ? PAPEL_INK_OSCURO : PAPEL_INK_CLARO;
 }
+/** Rotación del papelito en grados (±2°), determinista por id.
+ *  El jitter sale del seed FNV del id; respeta reduced-motion en CSS
+ *  (PostaPapel anula la transform con la media query). */
+export function rotacionPapel(id: string): number {
+	const r = aleatorio(seedDeId(`giro:${id}`))();
+	return Math.round((r * 4 - 2) * 10) / 10;
+}
 /** Tinta por defecto según textura (auto). */
 export function tintaAuto(textura: string): string {
 	if (textura === 'kraft') return 'arena';

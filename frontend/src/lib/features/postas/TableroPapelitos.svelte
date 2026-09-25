@@ -78,12 +78,12 @@
 </script>
 
 <div
-	class="relative overflow-x-auto border border-ink-200"
+	class="marco-madera relative overflow-x-auto"
 	style="min-height: 780px"
 	aria-label="Tablero de papelitos arrastrables"
 	use:ruedaHorizontal
 >
-	<div class="relative" style="min-height: 780px; min-width: {ancho}px">
+	<div class="pano-corcho textura-kraft relative" style="min-height: 780px; min-width: {ancho}px">
 		{#each postas as p, i (p.id)}
 			<PostaFlip
 				posta={p}
@@ -95,6 +95,26 @@
 		{/each}
 	</div>
 </div>
+<style>
+	/* Marco de madera sobrio: borde grueso en gradiente marrón. */
+	.marco-madera {
+		border: 14px solid #5d4126;
+		border-image: linear-gradient(135deg, #7a5a36 0%, #4e3520 50%, #6d4f30 100%) 1;
+		box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.35);
+	}
+	/* Paño de corcho más visible: kraft de base + punteado de corcho. */
+	.pano-corcho {
+		background-color: #cfa96f;
+		background-image:
+			radial-gradient(rgb(90 60 25 / 0.22) 1px, transparent 1.4px),
+			radial-gradient(rgb(255 240 210 / 0.25) 1px, transparent 1.4px),
+			repeating-linear-gradient(0deg, transparent 0 3px, rgb(120 85 40 / 0.06) 3px 4px);
+		background-size:
+			14px 14px,
+			18px 18px,
+			auto;
+	}
+</style>
 <!-- Alternativa lista accesible -->
 <section aria-label="Alternativa en lista" class="mt-6">
 	<h2 class="text-body font-semibold">Todas en lista</h2>

@@ -4,7 +4,7 @@
 // MAIN OPERATION: posicionInicial.
 
 /** Ancho/alto del papelito y paso de la tira horizontal (px). */
-export const TABLERO = { w: 280, gapX: 320, gapY: 360, filas: 1 } as const;
+export const TABLERO = { w: 320, gapX: 368, gapY: 420, filas: 1 } as const;
 
 /** Límite del backend (CHECK 0–5000). */
 export const POS_MAX = 5000;

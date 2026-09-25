@@ -114,7 +114,7 @@
 
 <div
 	bind:this={nodo}
-	class="absolute w-60 touch-none"
+	class="absolute w-80 touch-none"
 	style="left: {px}px; top: {py}px;"
 	role="group"
 	aria-label="Papelito {posta.titulo}"
@@ -123,7 +123,7 @@
 	onpointerup={onpointerup}
 	onkeydown={ontecla}
 >
-	<PostaPapel id={posta.id} estilo={posta.estilo}>
+	<PostaPapel id={posta.id} estilo={posta.estilo} pin={accent}>
 		<div class="flip" class:girada>
 			<!-- Frente: título + autor + foto mini -->
 			<div class="cara frente border border-ink-200 p-4" style="border-top: 2px solid {accent};">
@@ -138,6 +138,12 @@
 				<h3 class="font-display mt-2 text-body-lg leading-snug font-semibold text-ink-900">
 					{posta.titulo}
 				</h3>
+				{#if pm}
+					<p class="mt-1 text-body font-semibold text-ink-900">{formatearPrecio(pm.precio, pm.moneda)}</p>
+				{/if}
+				<p class="mt-1 flex items-center gap-1 text-caption text-ink-600">
+					<ZonaBadge zone={posta.zone} />
+				</p>
 				{#if posta.foto}
 					<img
 						src={posta.foto}
