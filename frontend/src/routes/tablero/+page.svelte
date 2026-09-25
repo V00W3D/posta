@@ -77,10 +77,10 @@
 	{:else}
 		<div
 			class="relative overflow-x-auto border border-ink-200"
-			style="min-height: 70vh"
+			style="min-height: 780px"
 			aria-label="Tablero de papelitos arrastrables"
 		>
-			<div class="relative" style="min-height: 70vh; min-width: {ancho}px">
+			<div class="relative" style="min-height: 780px; min-width: {ancho}px">
 				{#each postas.data ?? [] as p, i (p.id)}
 					<PostaFlip
 						posta={p}
