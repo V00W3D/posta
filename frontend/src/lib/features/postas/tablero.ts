@@ -4,7 +4,7 @@
 // MAIN OPERATION: posicionInicial.
 
 /** Ancho/alto del papelito y paso del abanico (px). */
-export const TABLERO = { w: 240, gapX: 260, gapY: 200, cols: 4 } as const;
+export const TABLERO = { w: 280, gapX: 300, gapY: 320, cols: 4 } as const;
 
 /** Límite del backend (CHECK 0–5000). */
 export const POS_MAX = 5000;
