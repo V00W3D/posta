@@ -7,7 +7,7 @@
 
 use std::sync::OnceLock;
 
-use actix_web::{App, test, web};
+use actix_web::{App, test};
 use serde_json::json;
 
 static INIT: OnceLock<bool> = OnceLock::new();
@@ -158,7 +158,7 @@ async fn loguear(
     let cookie = resp
         .headers()
         .get_all("set-cookie")
-        .into_iter()
+        .iter()
         .filter_map(|v| v.to_str().ok().map(|s| s.to_string()))
         .find(|s| s.starts_with("posta_rt="))
         .expect("login fija cookie posta_rt");
