@@ -8,7 +8,7 @@
 	 * @prop {() => void} [onchange] - Tras resolver/borrar/reservar (recarga el dueño).
 	 */
 
-	import { onMount, onDestroy } from 'svelte';
+	import { onDestroy, onMount, untrack } from 'svelte';
 	import type { Posta } from '$lib/domain/posta';
 	import { anchoPano, posicionGrilla, posicionInicial, seSolapan } from '$lib/features/postas/tablero';
 	import { postasApi } from '$lib/features/postas/api';
@@ -78,19 +78,26 @@
 		}
 	}
 
+	// Depende solo de la identidad de la lista: el cuerpo corre sin
+	// rastrear, porque `sembrar` lee `pos` y lo escribe (rastrearlo = loop).
 	$effect(() => {
-		sembrar();
+		const lista = postas;
+		untrack(() => sembrarCon(lista));
 	});
 
 	/** Siembra posiciones en abanico para las que llegan con NULL. */
 	function sembrar() {
+		sembrarCon(postas);
+	}
+
+	function sembrarCon(lista: Posta[]) {
 		const m = new Map(pos);
-		postas.forEach((p, i) => {
+		lista.forEach((p, i) => {
 			if (!m.has(p.id)) {
 				m.set(p.id, p.pos_x != null && p.pos_y != null ? { x: p.pos_x, y: p.pos_y } : posicionInicial(i));
 			}
 		});
-		pos = m;
+		if (m.size !== pos.size) pos = m;
 	}
 
 	/** Rueda vertical → scroll lateral (con Shift ya lo hace el navegador). */
