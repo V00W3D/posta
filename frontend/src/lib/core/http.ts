@@ -210,6 +210,37 @@ async function rotarRefresh(): Promise<boolean> {
 /** Timeout por defecto de cada request (30s): corta fetches colgados. */
 const REQUEST_TIMEOUT_MS = 30_000;
 
+/** Espera del reintento transitorio GET (R15/R16): 300ms. */
+const REINTENTO_TRANSITORIO_MS = 300;
+
+/**
+ * Decide si un fallo transitorio admite UN reintento (R15/R16): solo GET
+ * idempotente, ante fallo de red (`status` 0/null) o 503. 429 va por
+ * `retardoReintento429` (solo si el servidor manda `Retry-After`); el resto
+ * de 4xx y los métodos no idempotentes nunca se reintentan.
+ */
+export function esReintentableTransitorio(metodo: string, status: number | null): boolean {
+	if (metodo.toUpperCase() !== 'GET') return false;
+	return status === null || status === 0 || status === 503;
+}
+
+/**
+ * Retardo en ms para reintentar un 429 solo si trae `Retry-After`
+ * (segundos o fecha HTTP); sin header válido devuelve null = no reintentar.
+ */
+export function retardoReintento429(retryAfter: string | null): number | null {
+	if (retryAfter === null || retryAfter.trim() === '') return null;
+	const segundos = Number(retryAfter);
+	if (Number.isFinite(segundos) && segundos >= 0) return segundos * 1000;
+	const fecha = Date.parse(retryAfter);
+	if (!Number.isNaN(fecha)) return Math.max(0, fecha - Date.now());
+	return null;
+}
+
+function esperar(ms: number): Promise<void> {
+	return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function doFetch(path: string, init: RequestOptions, body?: unknown): Promise<Response> {
 	// `query` es propio del cliente: se serializa a la URL y no se pasa a fetch.
 	const { query, signal, ...fetchInit } = init;
@@ -231,7 +262,35 @@ async function request<T>(path: string, init: RequestOptions = {}, body?: unknow
 	try {
 		res = await doFetch(path, init, body);
 	} catch {
-		throw new ApiError('No se pudo conectar con el servidor', 0);
+		if (esReintentableTransitorio(init.method ?? 'GET', 0)) {
+			await esperar(REINTENTO_TRANSITORIO_MS);
+			try {
+				res = await doFetch(path, init, body);
+			} catch {
+				throw new ApiError('No se pudo conectar con el servidor', 0);
+			}
+		} else {
+			throw new ApiError('No se pudo conectar con el servidor', 0);
+		}
+	}
+	// Reintento transitorio GET (R15/R16): 503 con 300ms; 429 solo con Retry-After.
+	if (esReintentableTransitorio(init.method ?? 'GET', res.status) && res.status === 503) {
+		await esperar(REINTENTO_TRANSITORIO_MS);
+		try {
+			res = await doFetch(path, init, body);
+		} catch {
+			throw new ApiError('No se pudo conectar con el servidor', 0);
+		}
+	} else if ((init.method ?? 'GET').toUpperCase() === 'GET' && res.status === 429) {
+		const retardo = retardoReintento429(res.headers.get('Retry-After'));
+		if (retardo !== null) {
+			await esperar(retardo);
+			try {
+				res = await doFetch(path, init, body);
+			} catch {
+				throw new ApiError('No se pudo conectar con el servidor', 0);
+			}
+		}
 	}
 	if (res.status === 401 && shouldAttemptRefresh(path, false)) {
 		const ok = await rotarRefresh();

@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiError, http } from '$lib/core/http';
+import { ApiError, esReintentableTransitorio, http, retardoReintento429 } from '$lib/core/http';
 
 function jsonResponse(body: unknown, status = 200): Response {
 	return new Response(JSON.stringify(body), {
@@ -71,6 +71,112 @@ describe('http.get', () => {
 		await http.get('postas');
 		const url = String(fetchMock.mock.calls[0]?.[0] ?? '');
 		expect(url.endsWith('/postas')).toBe(true);
+	});
+});
+
+describe('reintento transitorio GET (R15/R16)', () => {
+	it('esReintentableTransitorio: solo GET ante red o 503', () => {
+		expect(esReintentableTransitorio('GET', 0)).toBe(true);
+		expect(esReintentableTransitorio('GET', null)).toBe(true);
+		expect(esReintentableTransitorio('GET', 503)).toBe(true);
+		expect(esReintentableTransitorio('GET', 429)).toBe(false);
+		expect(esReintentableTransitorio('GET', 400)).toBe(false);
+		expect(esReintentableTransitorio('GET', 500)).toBe(false);
+		expect(esReintentableTransitorio('POST', 503)).toBe(false);
+		expect(esReintentableTransitorio('POST', 0)).toBe(false);
+		expect(esReintentableTransitorio('PATCH', 503)).toBe(false);
+		expect(esReintentableTransitorio('DELETE', 0)).toBe(false);
+	});
+
+	it('retardoReintento429: respeta Retry-After en segundos', () => {
+		expect(retardoReintento429('2')).toBe(2000);
+		expect(retardoReintento429('0')).toBe(0);
+	});
+
+	it('retardoReintento429: sin header no hay reintento', () => {
+		expect(retardoReintento429(null)).toBeNull();
+		expect(retardoReintento429('')).toBeNull();
+		expect(retardoReintento429('no-es-tiempo')).toBeNull();
+	});
+
+	it('GET reintenta UNA vez ante fallo de red y resuelve', async () => {
+		let llamadas = 0;
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => {
+				llamadas += 1;
+				if (llamadas === 1) throw new TypeError('fetch failed');
+				return jsonResponse({ data: 'ok' });
+			})
+		);
+		expect(await http.get<string>('/x')).toBe('ok');
+		expect(llamadas).toBe(2);
+	});
+
+	it('GET reintenta UNA vez ante 503', async () => {
+		let llamadas = 0;
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => {
+				llamadas += 1;
+				if (llamadas === 1) return jsonResponse({ error: 'Lleno' }, 503);
+				return jsonResponse({ data: 'ok' });
+			})
+		);
+		expect(await http.get<string>('/x')).toBe('ok');
+		expect(llamadas).toBe(2);
+	});
+
+	it('GET ante 429 con Retry-After: 0 reintenta una vez', async () => {
+		let llamadas = 0;
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => {
+				llamadas += 1;
+				if (llamadas === 1)
+					return new Response(JSON.stringify({ error: 'Lento' }), {
+						status: 429,
+						headers: { 'Content-Type': 'application/json', 'Retry-After': '0' }
+					});
+				return jsonResponse({ data: 'ok' });
+			})
+		);
+		expect(await http.get<string>('/x')).toBe('ok');
+		expect(llamadas).toBe(2);
+	});
+
+	it('GET ante 429 sin Retry-After no reintenta', async () => {
+		const fetchMock = vi.fn(async () => jsonResponse({ error: 'Lento' }, 429));
+		vi.stubGlobal('fetch', fetchMock);
+		const err = await http.get('/x').catch((e: unknown) => e);
+		expect((err as ApiError).status).toBe(429);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	it('POST ante fallo de red no reintenta', async () => {
+		const fetchMock = vi.fn(async () => {
+			throw new TypeError('fetch failed');
+		});
+		vi.stubGlobal('fetch', fetchMock);
+		const err = await http.post('/x', {}).catch((e: unknown) => e);
+		expect((err as ApiError).status).toBe(0);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	it('POST ante 503 no reintenta', async () => {
+		const fetchMock = vi.fn(async () => jsonResponse({ error: 'Lleno' }, 503));
+		vi.stubGlobal('fetch', fetchMock);
+		const err = await http.post('/x', {}).catch((e: unknown) => e);
+		expect((err as ApiError).status).toBe(503);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	it('GET ante 400 no reintenta', async () => {
+		const fetchMock = vi.fn(async () => jsonResponse({ error: 'Mal' }, 400));
+		vi.stubGlobal('fetch', fetchMock);
+		const err = await http.get('/x').catch((e: unknown) => e);
+		expect((err as ApiError).status).toBe(400);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
 });
 
