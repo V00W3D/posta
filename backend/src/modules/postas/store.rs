@@ -31,6 +31,12 @@ impl Postas {
         filas.iter().map(Posta::from_row).collect()
     }
 
+    pub async fn contar() -> Result<i64, AppError> {
+        let fila = crate::utils::db::query_one("SELECT COUNT(*) AS total FROM v_postas_activas", &[]).await?;
+        fila.try_get::<_, i64>("total")
+            .map_err(|e| AppError::internal(e.to_string()))
+    }
+
     /// Lee una posta activa por id (la usa el alta y la resolución para
     /// devolver la fila en formato de feed). `None` si no está activa.
     pub async fn activa_por_id(id: &Uuid) -> Result<Option<Posta>, AppError> {

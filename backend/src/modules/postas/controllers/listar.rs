@@ -6,7 +6,6 @@ use serde::Deserialize;
 use crate::modules::postas::contracts::Posta;
 use crate::modules::postas::services::listar;
 use crate::utils::error::AppError;
-use crate::utils::res;
 use crate::utils::routes::{Access, DocResponse, Entry, Method, RouteSpec};
 
 /// Paginado de la cartelera: `?limit` (default 100, máx 200) y `?offset`
@@ -20,8 +19,13 @@ struct Paginado {
 
 /// Lista la cartelera activa paginada y responde 200.
 async fn handler(q: actix_web::web::Query<Paginado>) -> Result<actix_web::HttpResponse, AppError> {
-    let out: Vec<Posta> = listar::execute(q.limit, q.offset).await?;
-    Ok(res::status(200).json(out))
+    let (out, total, limit, offset): (Vec<Posta>, i64, i64, i64) =
+        listar::execute_con_total(q.limit, q.offset).await?;
+    let has_more = listar::tiene_mas(total, offset, limit);
+    Ok(actix_web::HttpResponse::Ok()
+        .insert_header(("X-Total-Count", total.to_string()))
+        .insert_header(("X-Has-More", has_more.to_string()))
+        .json(out))
 }
 
 const RESPONSES: &[DocResponse] = &[
