@@ -18,6 +18,7 @@
 	import { categorias } from '$lib/stores/categorias.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { agenteApi, vozApi, type BorradorVistaPrevia } from '$lib/features/agente/api';
+	import { nuevaClave } from '$lib/features/postas/idempotencia';
 	import { ApiError } from '$lib/core/http';
 	import { mediaBlobAWav16k } from '$lib/features/agente/audio';
 	import Masthead from '$lib/features/postas/Masthead.svelte';
@@ -46,6 +47,7 @@
 	let transcribiendo = $state(false);
 	let error = $state<string | null>(null);
 	let chatRef = $state<HTMLElement | null>(null);
+	let clavePublicar: string | null = $state(null);
 
 	let puedeEnviar = $derived(texto.trim().length > 0 && !enviando && !grabando);
 	let acento = $derived(
@@ -164,7 +166,8 @@
 		publicando = true;
 		error = null;
 		try {
-			const posta = await agenteApi.publicar(borradorId);
+			const posta = await agenteApi.publicar(borradorId, (clavePublicar ??= nuevaClave()));
+			clavePublicar = null;
 			toast.show('success', '¡Posta publicada!');
 			await goto(`/postas/${posta.id}`);
 		} catch (e) {

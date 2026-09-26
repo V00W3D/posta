@@ -6,6 +6,7 @@
 // MAIN OPERATION: postasApi, categoriasApi, zonaApi.
 
 import { http } from '$lib/core/http';
+import { cabezaIdempotencia } from '$lib/features/postas/idempotencia';
 import type { Posta, PostaInput, Categoria, Plantilla, VerificarZonaResult, Zona, PostaMensaje, CrearMensajeOutput } from '$lib/domain/posta';
 
 /** CRUD de postas sobre core/http (la entidad es posta; `postasApi`
@@ -17,8 +18,9 @@ export const postasApi = {
 	/** Lee el detalle público de una posta (404 si no existe, borrada o expiró). */
 	detalle: (id: string): Promise<Posta> => http.get<Posta>(`/postas/${id}`),
 
-	/** Crea un posta (requiere login con Bearer). */
-	crear: (input: PostaInput): Promise<Posta> => http.post<Posta>('/postas', input),
+	/** Crea un posta (requiere login con Bearer; clave = Idempotency-Key por intento). */
+	crear: (input: PostaInput, clave?: string): Promise<Posta> =>
+		http.post<Posta>('/postas', input, { headers: cabezaIdempotencia(clave) }),
 
 	/** Resuelve un posta — idempotente en el backend. */
 	resolver: (id: string): Promise<Posta> =>

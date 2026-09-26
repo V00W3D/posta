@@ -18,6 +18,7 @@
 
 	import { createAction } from '$lib/core/async.svelte';
 	import { postasApi, plantillasApi } from '$lib/features/postas/api';
+	import { nuevaClave } from '$lib/features/postas/idempotencia';
 	import {
 		POSTA_LIMITS,
 		MONEDAS,
@@ -140,13 +141,19 @@
 	}));
 
 	const publicar = createAction(
-		async (state: PostaFormState) => postasApi.crear(toPostaInput(state, esquema)),
+		async (state: PostaFormState, clave: string) => postasApi.crear(toPostaInput(state, esquema), clave),
 		{
 			ok: '¡Posta publicada!',
 			fallback: 'Error inesperado al publicar',
-			onDone: (posta) => oncreated(posta)
+			onDone: (posta) => {
+				claveIntento = null;
+				oncreated(posta);
+			}
 		}
 	);
+	// Clave del intento vigente: se genera al primer submit válido, se
+	// conserva en reintentos del mismo intento y se renueva tras el éxito.
+	let claveIntento: string | null = $state(null);
 
 	/** Tipo de input HTML según el kind de la plantilla. */
 	function tipoCampo(kind: string): string {
@@ -199,7 +206,7 @@
 		// Límites de tag/zona: no hay fuente backend/frontend que los fije
 		// (POSTA_LIMITS no los define), así que solo se exige trim/no-vacío
 		// implícito vía toPostaInput; no se inventan máximos nuevos.
-		publicar.run(estado);
+		publicar.run(estado, (claveIntento ??= nuevaClave()));
 	}
 </script>
 

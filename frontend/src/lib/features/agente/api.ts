@@ -6,6 +6,7 @@
 // MAIN OPERATION: agenteApi, vozApi.
 
 import { http } from '$lib/core/http';
+import { cabezaIdempotencia } from '$lib/features/postas/idempotencia';
 import type { Posta } from '$lib/domain/posta';
 
 /** Vista previa del borrador: lo que se publicaría si está completo. */
@@ -41,9 +42,9 @@ export const agenteApi = {
 	turno: (id: string, texto: string): Promise<BorradorOutput> =>
 		http.post<BorradorOutput>(`/borradores/${id}/turno`, { texto }),
 
-	/** Publica el borrador como posta (201; 400 si todavía falta algo). */
-	publicar: (id: string): Promise<Posta> =>
-		http.post<Posta>(`/borradores/${id}/publicar`),
+	/** Publica el borrador como posta (201; 400 si todavía falta algo; clave = Idempotency-Key). */
+	publicar: (id: string, clave?: string): Promise<Posta> =>
+		http.post<Posta>(`/borradores/${id}/publicar`, undefined, { headers: cabezaIdempotencia(clave) }),
 
 	/** Descarta el borrador (200). */
 	descartar: (id: string): Promise<DescarteOutput> =>
