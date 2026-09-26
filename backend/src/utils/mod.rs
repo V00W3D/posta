@@ -10,6 +10,7 @@ pub mod migraciones;
 pub mod openapi;
 pub mod request_id;
 pub mod limites;
+pub mod idempotencia;
 pub mod res;
 pub mod routes;
 pub mod server;

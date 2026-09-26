@@ -24,7 +24,10 @@ where
         cors_origins.clone()
     };
     HttpServer::new(move || {
-        let mut cors = Cors::default().allow_any_method().allow_any_header();
+        let mut cors = Cors::default()
+            .allow_any_method()
+            .allow_any_header()
+            .supports_credentials();
         for o in &origins {
             cors = cors.allowed_origin(o);
         }
