@@ -29,17 +29,18 @@ export const ALTO_MAX = 1100;
 /** Paño de siembra desordenada (px): los papelitos caen como en un tablón real. */
 export const SIEMBRA = { x0: 24, x1: 3200, y0: 24, y1: ALTO_MAX - 400, intentos: 12 } as const;
 
-/** Límite del backend (CHECK 0–5000). */
-export const POS_MAX = 5000;
+/** Límite del backend (CHECK -100000–100000, mundo infinito). */
+export const POS_MIN = -100000;
+export const POS_MAX = 100000;
 
-/** Acota una coordenada al paño 0–5000. */
+/** Acota una coordenada al mundo -100000–100000. */
 export function acotar(v: number): number {
-	return Math.min(POS_MAX, Math.max(0, Math.round(v)));
+	return Math.min(POS_MAX, Math.max(POS_MIN, Math.round(v)));
 }
 
-/** Acota una coordenada Y al alto útil del paño (0–ALTO_MAX). */
+/** Acota una coordenada Y al mundo infinito (igual que acotar, alias histórico). */
 export function acotarY(v: number): number {
-	return Math.min(ALTO_MAX, Math.max(0, Math.round(v)));
+	return acotar(v);
 }
 
 /** Redondea a entero y acota al paño (snap de 1px, sin grilla visible). */

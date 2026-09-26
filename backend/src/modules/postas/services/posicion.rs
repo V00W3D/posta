@@ -13,6 +13,9 @@ use crate::utils::error::AppError;
 
 /// Mueve la posta propia a (x, y). Falla 404 si no existe o no está
 /// visible, 403 si existe pero no es del autor (sin excepción de admin).
+/// Rango de mundo infinito [-100000, 100000] (validado en el contrato y
+/// con CHECK en schema.sql; ALTER aditivo:
+/// DROP CONSTRAINT + ADD CHECK preserva filas viejas del cuadrante positivo).
 pub async fn execute(id: Uuid, me: UserId, input: Input) -> Result<Posta, AppError> {
     let posta = db::req(Postas::por_id(&id).await?, || AppError::NotFound)?;
     if posta.author_id != me.into_uuid() {

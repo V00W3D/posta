@@ -80,6 +80,9 @@
 	let esCompleta = $state(false);
 	// Zoom de cámara del paño (0.5–1.5) con origen en el cursor aprox.
 	let zoom = $state(1);
+	// Cámara del mundo infinito (coords de mundo en el centro del viewport).
+	let camX = $state(1600);
+	let camY = $state(550);
 	let origenX = $state(50);
 	let origenY = $state(50);
 	// Modo noche del tablón: corcho nocturno con luz cálida (localStorage).
@@ -241,9 +244,17 @@
 	let indiceBusqueda = $state(0);
 	let contenedor: HTMLElement | null = $state(null);
 	let pano: HTMLElement | null = $state(null);
-	// Viewport en coordenadas de paño (sin zoom) para virtualizar el
-	// montado: solo se montan los papeles dentro de la vista + 1 de margen.
-	let vista = $state({ l: 0, t: 0, w: 4000, h: 800 });
+	// Viewport en coordenadas de mundo (desde la cámara, sin scroll
+	// nativo): solo se montan los papeles dentro de la vista + 1 de margen.
+	let vista = $state({ l: -400, t: -400, w: 4000, h: 800 });
+
+	/** Recalcula la vista desde la cámara (mundo infinito, admite negativos). */
+	function vistaDeCamara(): { l: number; t: number; w: number; h: number } {
+		if (!contenedor || zoom <= 0) return vista;
+		const w = contenedor.clientWidth / zoom;
+		const h = contenedor.clientHeight / zoom;
+		return { l: camX - w / 2, t: camY - h / 2, w, h };
+	}
 
 	/** Papeles dentro de la vista: los únicos montados en el DOM. */
 	let visibles = $derived(
@@ -253,16 +264,9 @@
 		})
 	);
 
-	// Rastrea el scroll para persistir la cámara (el zoom se guarda en su
-	// effect propio con throttle separado).
+	// Rastrea la cámara (el mundo se mueve por transform, sin scroll nativo).
 	function actualizarVista() {
-		if (!contenedor || zoom <= 0) return;
-		vista = {
-			l: contenedor.scrollLeft / zoom,
-			t: contenedor.scrollTop / zoom,
-			w: contenedor.clientWidth / zoom,
-			h: contenedor.clientHeight / zoom
-		};
+		vista = vistaDeCamara();
 		guardarScroll();
 	}
 
@@ -291,42 +295,34 @@
 		try {
 			sessionStorage.setItem(
 				CAMARA_KEY,
-				JSON.stringify({ scrollLeft: contenedor.scrollLeft, scrollTop: contenedor.scrollTop, zoom: zoomActual })
+				JSON.stringify({ camX, camY, zoom: zoomActual })
 			);
 		} catch {
 			// Sin storage la cámara igual funciona en la sesión.
 		}
 	}
 
-	// Propósito: restaura la cámara guardada en la sesión; el zoom se aplica
-	// primero y el scroll en el frame siguiente para que el layout con el
-	// zoom nuevo no clamptee el scroll restaurado.
+	// Propósito: restaura la cámara guardada (camX/camY/zoom); admite
+	// negativos (mundo infinito). Acepta el formato viejo (scrollLeft/Top)
+	// y lo convierte a cámara para no perder la vista.
 	function restaurarCamara() {
 		const nodo: HTMLElement | null = contenedor;
 		if (!nodo) return;
-		let scrollLeft = 0;
-		let scrollTop = 0;
-		let zoomGuardado = 1;
 		try {
 			const crudo = sessionStorage.getItem(CAMARA_KEY);
 			if (!crudo) return;
-			const dato = JSON.parse(crudo) as { scrollLeft?: unknown; scrollTop?: unknown; zoom?: unknown };
-			if (typeof dato.scrollLeft !== 'number' || !Number.isFinite(dato.scrollLeft) || dato.scrollLeft < 0) return;
-			if (typeof dato.scrollTop !== 'number' || !Number.isFinite(dato.scrollTop) || dato.scrollTop < 0) return;
+			const dato = JSON.parse(crudo) as { camX?: unknown; camY?: unknown; scrollLeft?: unknown; scrollTop?: unknown; zoom?: unknown };
 			if (typeof dato.zoom !== 'number' || !Number.isFinite(dato.zoom) || dato.zoom < ZOOM.min || dato.zoom > ZOOM.max) return;
-			scrollLeft = dato.scrollLeft;
-			scrollTop = dato.scrollTop;
-			zoomGuardado = dato.zoom;
+			zoom = acotarZoom(dato.zoom);
+			if (typeof dato.camX === 'number' && Number.isFinite(dato.camX)) camX = acotar(dato.camX);
+			else if (typeof dato.scrollLeft === 'number' && Number.isFinite(dato.scrollLeft)) camX = acotar(dato.scrollLeft);
+			if (typeof dato.camY === 'number' && Number.isFinite(dato.camY)) camY = acotar(dato.camY);
+			else if (typeof dato.scrollTop === 'number' && Number.isFinite(dato.scrollTop)) camY = acotar(dato.scrollTop);
 		} catch {
 			// Sin storage o dato roto se arranca con la cámara por defecto.
 			return;
 		}
-		zoom = acotarZoom(zoomGuardado);
-		requestAnimationFrame(() => {
-			nodo.scrollLeft = Math.max(0, scrollLeft);
-			nodo.scrollTop = Math.max(0, scrollTop);
-			actualizarVista();
-		});
+		actualizarVista();
 	}
 
 	/** ¿La posta coincide con la búsqueda? Case-insensitive, título/cuerpo/autor. */
@@ -383,10 +379,10 @@
 		const t = e.target as HTMLElement;
 		if (t.closest('.papel-drag')) return;
 		e.preventDefault();
-		if (!pano || !onfondo) return;
-		const r = pano.getBoundingClientRect();
-		const px = encajarGrid((e.clientX - r.left) / zoom);
-		const py = encajarGrid((e.clientY - r.top) / zoom);
+		if (!pano || !onfondo || !contenedor) return;
+		const r = contenedor.getBoundingClientRect();
+		const px = encajarGrid(camX + (e.clientX - r.left - r.width / 2) / zoom);
+		const py = encajarGrid(camY + (e.clientY - r.top - r.height / 2) / zoom);
 		onfondo(px, py);
 	}
 
@@ -663,30 +659,24 @@
 		else if (e.key === 'Escape' && selectorPilas) selectorPilas = false;
 	}
 
-	// Propósito: centra la cámara en coordenadas del paño, esperando al
-	// montado (doble rAF + hasta 3 reintentos de 120 ms) antes de scrollear.
+	// Propósito: centra la cámara en coordenadas de mundo (sin scroll
+	// nativo); con reduced-motion el salto es instantáneo.
 	function centrarEnXY(x: number, y: number, suave = true) {
 		if (!contenedor) return;
 		desplazarA(x, y, suave, 0);
 	}
 
-	// Hace el scroll real; si el paño aún no tiene layout (clientWidth 0),
-	// reintenta acotado en vez de scrollear en vacío.
-	function desplazarA(x: number, y: number, suave: boolean, intento: number) {
+	// Mueve la cámara (mundo infinito, sin límites ni reintentos de layout).
+	function desplazarA(x: number, y: number, suave: boolean, _intento: number) {
 		const nodo = contenedor;
 		if (!nodo) return;
-		if ((nodo.clientWidth === 0 || nodo.clientHeight === 0) && intento < 3) {
-			window.setTimeout(() => desplazarA(x, y, suave, intento + 1), 120);
-			return;
+		const calma = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		camX = acotar(x);
+		camY = acotar(y);
+		if (suave && !calma) {
+			nodo.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 200 });
 		}
-		const hacer = () => {
-			nodo.scrollTo({
-				left: Math.max(0, x * zoom + 160 * zoom - nodo.clientWidth / 2),
-				top: Math.max(0, y * zoom + 150 * zoom - nodo.clientHeight / 2),
-				behavior: suave ? 'smooth' : 'auto'
-			});
-		};
-		requestAnimationFrame(() => requestAnimationFrame(hacer));
+		actualizarVista();
 	}
 
 	// Propósito: aplica el deep-link (?posta=ID o ?x=&y=) una vez que hay
@@ -745,20 +735,15 @@
 		}
 	}
 
-	// Propósito: click en el minimapa salta la cámara a ese punto del paño
-	// (fracción del ancho real del paño, no de un fijo).
+	// Propósito: click en el minimapa salta la cámara a ese punto del
+	// mundo (vista de -100000–100000 en ambos ejes).
 	function saltarMinimap(e: MouseEvent) {
 		const t = e.currentTarget as HTMLElement;
 		const r = t.getBoundingClientRect();
 		if (r.width <= 0 || r.height <= 0) return;
 		const fx = (e.clientX - r.left) / r.width;
 		const fy = (e.clientY - r.top) / r.height;
-		centrarEnXY(acotar(fx * ancho), acortarY(fy));
-	}
-
-	/** El paño mide 5000 de ancho y ALTO_MAX de alto útil: mapea fy a y. */
-	function acortarY(fy: number): number {
-		return acotarY(Math.round(fy * ALTO_MAX));
+		centrarEnXY(fx * 200000 - 100000, fy * 200000 - 100000, true);
 	}
 
 	// Rastrea el zoom para persistir la cámara (el scroll se guarda en
@@ -823,7 +808,7 @@
 
 	// Propósito: deriva con inercia para el arrastre del fondo.
 	// Devuelve el loop de drift: empujar acumula velocidad, frena solo (~0.94).
-	function crearDeriva(nodo: HTMLElement, calma: boolean): {
+	function crearDeriva(_nodo: HTMLElement, calma: boolean): {
 		empujar(vx: number, vy: number): void;
 		destroy(): void;
 	} {
@@ -835,8 +820,9 @@
 				raf = 0;
 				return;
 			}
-			nodo.scrollLeft += vx;
-			nodo.scrollTop += vy;
+			camX = acotar(camX + vx / zoom);
+			camY = acotar(camY + vy / zoom);
+			actualizarVista();
 			vx *= 0.94;
 			vy *= 0.94;
 			raf = requestAnimationFrame(deriva);
@@ -844,8 +830,9 @@
 		return {
 			empujar(dx: number, dy: number) {
 				if (calma) {
-					nodo.scrollLeft += dx;
-					nodo.scrollTop += dy;
+					camX = acotar(camX + dx / zoom);
+					camY = acotar(camY + dy / zoom);
+					actualizarVista();
 					return;
 				}
 				vx = Math.max(-90, Math.min(90, vx + dx));
@@ -864,13 +851,18 @@
 	 *  sin zoom que hacer, no se previene el default. Con Shift, nativo. */
 	function ruedaHorizontal(nodo: HTMLElement): { destroy(): void } {
 		const girar = (e: WheelEvent) => {
-			// Ctrl+rueda = zoom de cámara (0.5–1.5), origen en el cursor aprox.
+			// Ctrl+rueda = zoom centrado en el cursor (Excalidraw): se
+			// ajusta la cámara para que el punto bajo el cursor quede fijo.
 			if (e.ctrlKey || e.metaKey) {
 				e.preventDefault();
 				const r = nodo.getBoundingClientRect();
-				origenX = Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100));
-				origenY = Math.min(100, Math.max(0, ((e.clientY - r.top) / r.height) * 100));
-				zoom = acotarZoom(zoom + (e.deltaY < 0 ? ZOOM.paso : -ZOOM.paso));
+				const mx = (e.clientX - r.left - r.width / 2) / zoom + camX;
+				const my = (e.clientY - r.top - r.height / 2) / zoom + camY;
+				const zNuevo = acotarZoom(zoom + (e.deltaY < 0 ? ZOOM.paso : -ZOOM.paso));
+				camX = acotar(mx - (e.clientX - r.left - r.width / 2) / zNuevo);
+				camY = acotar(my - (e.clientY - r.top - r.height / 2) / zNuevo);
+				zoom = zNuevo;
+				actualizarVista();
 				return;
 			}
 			// Rueda sin Ctrl: no hace nada (el paneo es por arrastre del
@@ -945,8 +937,8 @@
 		let movido = false;
 		let inicioX = 0;
 		let inicioY = 0;
-		let scrollX0 = 0;
-		let scrollY0 = 0;
+		let camX0 = 0;
+		let camY0 = 0;
 		let ultimaX = 0;
 		let ultimaY = 0;
 		let velX = 0;
@@ -967,8 +959,8 @@
 			movido = false;
 			inicioX = ultimaX = e.clientX;
 			inicioY = ultimaY = e.clientY;
-			scrollX0 = nodo.scrollLeft;
-			scrollY0 = nodo.scrollTop;
+			camX0 = camX;
+			camY0 = camY;
 			velX = velY = 0;
 			nodo.setPointerCapture?.(e.pointerId);
 		};
@@ -982,8 +974,9 @@
 				nodo.style.cursor = 'grabbing';
 			}
 			e.preventDefault();
-			nodo.scrollLeft = scrollX0 - dx;
-			nodo.scrollTop = scrollY0 - dy;
+			camX = acotar(camX0 - dx / zoom);
+			camY = acotar(camY0 - dy / zoom);
+			actualizarVista();
 			// Velocidad del último tramo (invertida: el paño sigue la mano).
 			velX = -(e.clientX - ultimaX);
 			velY = -(e.clientY - ultimaY);
@@ -1206,21 +1199,26 @@
 </div>
 <div
 	bind:this={contenedor}
-	class="marco-madera relative min-h-0 flex-1 cursor-grab overflow-auto"
+	class="marco-madera relative min-h-0 flex-1 cursor-grab overflow-hidden"
 	class:noche
 	class:completa={esCompleta}
 	aria-label="Tablero de papelitos arrastrables. Solo el arrastre del fondo o el teclado mueven la cámara: Ctrl más rueda o teclas más, menos y cero para el zoom. La rueda sola no mueve la cámara. En táctil: un dedo en el fondo panea, pellizco acerca o aleja, un dedo sobre el papel lo arrastra"
 	title="Solo el arrastre del fondo o el teclado mueven la cámara; la rueda sola no hace nada"
 	use:ruedaHorizontal
 	use:paneoFondo
-	onscroll={actualizarVista}
 >
+	<!-- Grilla infinita: sigue a la cámara vía background-position (mundo sin límites). -->
+	<div
+		class="grilla-infinita absolute inset-0"
+		aria-hidden="true"
+		style="background-position: {(-camX * zoom) % 40}px {(-camY * zoom) % 40}px; background-size: {40 * zoom}px {40 * zoom}px;"
+	></div>
 	<div
 		bind:this={pano}
-		class="pano-corcho textura-kraft relative zoom-pano"
+		class="pano-corcho textura-kraft absolute left-1/2 top-1/2 zoom-pano"
 		role="group"
 		aria-label="Paño del tablón: click derecho para publicar acá"
-		style="min-height: 100%; min-width: {ancho}px; transform: scale({zoom}); transform-origin: {origenX}% {origenY}%;"
+		style="width: 0; height: 0; overflow: visible; transform: translate({-camX * zoom}px, {-camY * zoom}px) scale({zoom}); transform-origin: 0 0;"
 		oncontextmenu={contextoFondo}
 	>
 		{#each visibles as p (p.id)}
@@ -1324,11 +1322,11 @@
 			onciclar={() => ciclarPila([...pilaAbierta])}
 		/>
 	{/if}
-	<!-- Minimapa cenital: puntitos por % + viewport, click salta la cámara -->
+	<!-- Minimapa cenital fijo: mundo -100000–100000 + viewport de cámara -->
 	{#if !limpio}
 		<button
 			type="button"
-			class="minimapa-flotante absolute bottom-3 left-3 z-30 h-20 w-32 cursor-pointer border-2 border-ink-900 bg-paper/90 shadow-md"
+			class="minimapa-flotante fixed bottom-3 left-3 z-30 h-20 w-32 cursor-pointer border-2 border-ink-900 bg-paper/90 shadow-md"
 			aria-label="Minimapa del tablón: tocá para saltar la cámara ahí"
 			title="Minimapa: tocá para saltar"
 			onclick={saltarMinimap}
@@ -1338,18 +1336,18 @@
 					<span
 						class="absolute h-1.5 w-1.5 rounded-full bg-brand"
 						aria-hidden="true"
-						style="left: {(q.x / ancho) * 100}%; top: {(Math.min(ALTO_MAX, q.y) / ALTO_MAX) * 100}%;"
+						style="left: {((q.x + 100000) / 200000) * 100}%; top: {((q.y + 100000) / 200000) * 100}%;"
 					></span>
 				{/each}
 				<span
 					class="absolute border border-danger"
 					aria-hidden="true"
-					style="left: {(vista.l / ancho) * 100}%; top: {(Math.min(ALTO_MAX, vista.t) / ALTO_MAX) * 100}%; width: {Math.min(100, (vista.w / ancho) * 100)}%; height: {Math.min(100, (vista.h / ALTO_MAX) * 100)}%;"
+					style="left: {((vista.l + 100000) / 200000) * 100}%; top: {((vista.t + 100000) / 200000) * 100}%; width: {Math.min(100, (vista.w / 200000) * 100)}%; height: {Math.min(100, (vista.h / 200000) * 100)}%;"
 				></span>
 		</button>
 	{/if}
-	<!-- Lista accesible flotante: overlay dentro del paño, no ocupa página -->
-	<details class="absolute right-3 bottom-3 z-30 max-w-xs border-2 border-ink-900 bg-paper/95 shadow-md">
+	<!-- Lista accesible: panel fijo colapsable abajo-derecha, no se mueve con la cámara -->
+	<details class="fixed right-3 bottom-3 z-30 max-w-xs border-2 border-ink-900 bg-paper/95 shadow-md">
 		<summary class="cursor-pointer px-3 py-1.5 text-body font-semibold underline hover:text-brand">
 			Ver como lista
 		</summary>
@@ -1465,6 +1463,14 @@
 			18px 18px,
 			auto,
 			auto;
+	}
+	/* Grilla infinita del mundo: líneas que siguen a la cámara (el
+	   offset viaja por background-position inline, el tamaño por zoom). */
+	.grilla-infinita {
+		background-image:
+			linear-gradient(rgb(120 85 40 / 0.14) 1px, transparent 1px),
+			linear-gradient(90deg, rgb(120 85 40 / 0.14) 1px, transparent 1px);
+		pointer-events: none;
 	}
 	/* Zoom de cámara: transición suave, instantáneo con reduced-motion. */
 	.zoom-pano {

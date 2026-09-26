@@ -40,17 +40,19 @@ describe('tablero', () => {
 	it('ancho del paño según cantidad', () => {
 		expect(anchoPano(4)).toBe(48 + 4 * 420);
 	});
-	it('acota al paño 0–5000', () => {
-		expect(acotar(-5)).toBe(0);
-		expect(acotar(6000)).toBe(5000);
+	it('acota al mundo -100000–100000', () => {
+		expect(acotar(-200000)).toBe(-100000);
+		expect(acotar(200000)).toBe(100000);
+		expect(acotar(-500)).toBe(-500);
 		expect(acotar(120.4)).toBe(120);
 	});
 	it('snap de 1px (continuo) con encaje acotado', () => {
 		expect(encajarGrid(10.4)).toBe(10);
 		expect(encajarGrid(13.6)).toBe(14);
 		expect(encajarGrid(444.2)).toBe(444);
-		expect(encajarGrid(-5)).toBe(0);
-		expect(encajarGrid(6000)).toBe(5000);
+		expect(encajarGrid(-500)).toBe(-500);
+		expect(encajarGrid(-200000)).toBe(-100000);
+		expect(encajarGrid(200000)).toBe(100000);
 	});
 	it('siembra sale encajada', () => {
 		for (const i of [0, 1, 2, 3, 4, 5, 9]) {
