@@ -1,9 +1,9 @@
-//! Service de login: verifica credenciales y abre una sesión de 30 días.
+//! Service de login: verifica credenciales y abre access de 15 min + refresh de 30d.
 //! Si la identidad no existe, verifica contra el hash dummy para igualar
 //! tiempos y responde `Unauthorized` igual (no revela qué falló).
 
 use crate::modules::auth::contracts::login::{Input, Output};
-use crate::modules::auth::users::{Devices, Sessions, Users};
+use crate::modules::auth::users::{Devices, RefreshTokens, Sessions, Users};
 use crate::utils::crypto::{dummy_hash, generate_token, verify_password};
 use crate::utils::db;
 use crate::utils::error::AppError;
@@ -55,7 +55,8 @@ fn limpia_cupo(identidad: &str) {
 /// Falla con `Unauthorized` si la identidad no existe o la clave no coincide;
 /// con 429 si se agotaron los 5 fallos de la ventana (15 min). Solo cuentan
 /// los fallos: el acierto limpia el cupo.
-pub async fn execute(input: Input, user_agent: String) -> Result<Output, AppError> {
+/// Devuelve el access (15 min), el refresh crudo (30d, familia nueva) y su familia.
+pub async fn execute(input: Input, user_agent: String) -> Result<(Output, String, uuid::Uuid), AppError> {
     // El email se guarda en minúsculas; si parece email, se busca así.
     let lookup = if input.identity.contains('@') {
         input.identity.trim().to_lowercase()
@@ -84,6 +85,7 @@ pub async fn execute(input: Input, user_agent: String) -> Result<Output, AppErro
     limpia_cupo(&lookup);
 
     let (token, token_hash) = generate_token();
+    let (refresh_raw, refresh_hash) = generate_token();
     let uid = user_id.into_uuid();
     db::tx(async |c| {
         let ua = if user_agent.trim().is_empty() {
@@ -93,8 +95,9 @@ pub async fn execute(input: Input, user_agent: String) -> Result<Output, AppErro
         };
         let device_id = Devices::find_or_create_web(c, &user_id, ua).await?;
         Sessions::open(c, &user_id, &device_id, &token_hash).await?;
+        let fam = RefreshTokens::emitir(c, &uid, None, &refresh_hash).await?;
         tracing::info!(%uid, "sesión abierta");
-        Ok(Output { token, user_id: uid, username })
+        Ok((Output { token, user_id: uid, username }, refresh_raw, fam))
     })
     .await
 }

@@ -52,13 +52,13 @@ El argumento de la función es sitio de coerción: el compilador unifica solo. S
 
 ## Seguridad
 
-- `crypto.rs`: Argon2 (en `spawn_blocking`), tokens de sesión y huellas de dispositivo. Los tokens se guardan con hash; el cliente manda `Authorization: Bearer <token>`.
+- `crypto.rs`: Argon2 (en `spawn_blocking`), tokens de sesión y huellas de dispositivo. Los tokens se guardan con hash; el cliente manda `Authorization: Bearer <token>` (access de 15 min). El refresh vive en cookie httpOnly `posta_rt` (30d, familia con rotación; ver `users.rs::RefreshTokens` y ADR-0002/0003).
 - El header `X-Dev-User` solo vale con `CARGO_MODE=dev`. Nunca lo habilites en un entorno real.
 - Validación de entrada con `validator` en el contrato; los límites del frontend (`frontend/src/lib/domain/posta.ts`) deben coincidir.
 
 ## Configuración (`backend/.env`)
 
-`DATABASE_URL` (obligatoria), `BIND_ADDR` (default `127.0.0.1:8080`), `POOL_MAX`, `POOL_TIMEOUT_SECS`, `CORS_ORIGINS` (default los orígenes locales del puerto 1420), `CARGO_MODE` (`dev` activa la traza por request). Detalle y defaults en `.env.example` y `src/config/mod.rs`.
+`DATABASE_URL` (obligatoria), `BIND_ADDR` (default `127.0.0.1:8080`), `POOL_MAX`, `POOL_TIMEOUT_SECS`, `CORS_ORIGINS` (default los orígenes locales del puerto 1420), `COOKIE_SECURE` (default false en dev: `Secure` solo con origen https), `CARGO_MODE` (`dev` activa la traza por request). Detalle y defaults en `.env.example` y `src/config/mod.rs`.
 
 ## Pruebas
 

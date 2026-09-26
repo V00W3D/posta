@@ -38,6 +38,8 @@ pub struct Config {
     pub pool_timeout_secs: u64,
     /// Orígenes CORS permitidos (coma-separados en CORS_ORIGINS).
     pub cors_origins: Vec<String>,
+    /// `Secure` en la cookie de refresh (default false en dev http).
+    pub cookie_secure: bool,
 }
 
 /// Orígenes locales por defecto (frontend en 1420). Fuente única.
@@ -59,6 +61,9 @@ impl Config {
             pool_max: optional_u32("POOL_MAX", 5),
             pool_timeout_secs: u64::from(optional_u32("POOL_TIMEOUT_SECS", 5)),
             cors_origins,
+            cookie_secure: std::env::var("COOKIE_SECURE")
+                .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+                .unwrap_or(false),
         }
     }
 }

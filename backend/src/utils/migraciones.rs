@@ -14,12 +14,20 @@ struct Migracion {
 }
 
 // El orden del array ES el orden de aplicación: mantener numerado.
-const MIGRACIONES: &[Migracion] = &[Migracion {
-    version: 1,
-    nombre: "base",
-    up: include_str!("../../sql/migraciones/0001_base.up.sql"),
-    down: include_str!("../../sql/migraciones/0001_base.down.sql"),
-}];
+const MIGRACIONES: &[Migracion] = &[
+    Migracion {
+        version: 1,
+        nombre: "base",
+        up: include_str!("../../sql/migraciones/0001_base.up.sql"),
+        down: include_str!("../../sql/migraciones/0001_base.down.sql"),
+    },
+    Migracion {
+        version: 2,
+        nombre: "sesiones",
+        up: include_str!("../../sql/migraciones/0002_sesiones.up.sql"),
+        down: include_str!("../../sql/migraciones/0002_sesiones.down.sql"),
+    },
+];
 
 /// Error de migración con mensaje apto para abortar el arranque.
 #[derive(Debug, thiserror::Error)]

@@ -1,20 +1,27 @@
-# ADR 0002 — Sesiones opacas revocables de 30 días
+# ADR 0002 — Access corto (15 min) + refresh rotativo (30d)
 
 ## Contexto
 
-`POST /login` abre sesión de 30 días (`services/login.rs`, `openapi.rs`); el token se guarda
-con hash (`users.rs`: `sessions.token_hash`) y `POST /logout` la revoca. No hay access-corto/refresh.
+`POST /login` abría sesión opaca de 30 días. Lo diferido se implementó:
+tabla `refresh_tokens` (migración `0002_sesiones`), access de 15 min
+(`Sessions::MINUTOS`), `POST /auth/refresh` con rotación por familia.
 
 ## Decisión
 
-Sesión opaca única de 30 días, revocable en base. No se implementa par access/refresh.
+Access Bearer de 15 min + refresh en cookie `posta_rt`
+(`HttpOnly; SameSite=Lax; Path=/; Max-Age=30d`; `Secure` solo con
+`COOKIE_SECURE=1`). Rotación: marca `usado_at` y emite par nuevo en la misma
+familia. Reuso de cookie ya usada = revoca TODA la familia + 401 (detección
+de robo). `POST /logout` revoca access + familia y limpia la cookie.
 
 ## Alternativas
 
-- Access corto + refresh rotativo: menor ventana ante robo, pero más superficie (rotación, revocación doble).
-- Diferida al dueño: el costo no se justifica para un TFI con un solo cliente web.
+- Seguir con 30 días: ventana de robo muy larga; descartado por el dueño.
+- CSRF token dedicado: NO; SameSite=Lax + `Origin` de la allowlist CORS
+alcanza (`POST /auth/refresh` y `POST /logout` exigen `Origin` permitido,
+otro origen es 403).
 
 ## Consecuencias
 
-- Estado actual: robo de token = 30 días de uso hasta logout o expiración.
-- Cambiar implicaría: tabla/flujo de refresh, rotación y revocación, más tests y docs.
+- Robo de access = 15 min de uso; robo de refresh se detecta al primer reuso.
+- Las sesiones viejas de 30d expiran solas (sin migración de datos).

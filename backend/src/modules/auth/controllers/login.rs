@@ -7,8 +7,9 @@ use actix_web::{HttpRequest, web};
 
 use crate::modules::auth::contracts::login::Input;
 use crate::modules::auth::services::login;
+use crate::modules::auth::users::RefreshTokens;
 use crate::utils::error::AppError;
-use crate::utils::res;
+use crate::utils::config;
 use crate::utils::routes::{DocResponse, Entry, Method};
 
 /// Declara `POST /login` en el registro único.
@@ -23,14 +24,18 @@ async fn handler(req: HttpRequest, b: web::Json<Input>) -> Result<actix_web::Htt
         .and_then(|v| v.to_str().ok())
         .unwrap_or("unknown")
         .to_string();
-    Ok(res::status(201).json(login::execute(input, ua).await?))
+    let (out, refresh_raw, _) = login::execute(input, ua).await?;
+    let cfg = config::get();
+    Ok(actix_web::HttpResponse::Created()
+        .insert_header(("set-cookie", RefreshTokens::set_cookie(&refresh_raw, cfg.cookie_secure)))
+        .json(out))
 }
 
 const RESPONSES: &[DocResponse] = &[
     DocResponse {
         code: 201,
         schema: "LoginOutput",
-        about: "Sesión abierta; el token dura 30 días.",
+        about: "Sesión abierta; access de 15 min + `Set-Cookie` con refresh de 30 días.",
         example: Some(
             r#"{
   "token": "ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12",
@@ -62,10 +67,10 @@ pub fn route() -> Entry {
             path: "/login",
             module: None,
             access: crate::utils::routes::Access::Public,
-            about: "Abre una sesión de 30 días con username o email más clave",
+            about: "Abre una sesión de 15 min con username o email más clave",
             tag: "Auth",
             docs: Some(
-                "Busca la cuenta por username o email, verifica la clave con Argon2 y abre una sesión web de 30 días (el trigger rota la anterior del mismo dispositivo). Si la cuenta no existe, iguala tiempos contra un hash dummy y responde 401 igual.",
+                "Busca la cuenta por username o email, verifica la clave con Argon2 y abre una sesión web de 15 minutos (el trigger rota la anterior del mismo dispositivo) más un refresh de 30 días en cookie `posta_rt` (familia nueva). Si la cuenta no existe, iguala tiempos contra un hash dummy y responde 401 igual.",
             ),
             request: Some("LoginInput"),
             request_example: Some(

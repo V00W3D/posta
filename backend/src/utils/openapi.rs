@@ -11,6 +11,7 @@ use crate::modules::auth::contracts::{
     RecoveryRequestInput, RecoveryRequestOutput, RecoveryResetInput, RecoveryResetOutput,
     RequestInput as VerifyRequestInput, RequestOutput as VerifyRequestOutput,
 };
+use crate::modules::auth::contracts::refresh::Output as RefreshOutput;
 use crate::modules::health::{DbHealth, Health};
 use crate::modules::borradores::contracts::{BorradorOutput, DescarteOutput, TurnoInput as BorradorTurnoInput, VistaPrevia as BorradorVistaPrevia};
 use crate::modules::postas::contracts::crear::PostaItemInput;
@@ -23,7 +24,7 @@ use crate::utils::routes::{RouteSpec, all_routes};
 /// Presentación de la API para la spec (markdown, la renderiza Scalar).
 /// Solo afirma lo que el código hace: endpoints públicos, sobre de error y
 /// salud en objeto plano.
-const INFO_DESCRIPTION: &str = "API de **Posta**, la cartelera hiperlocal: los vecinos publican *postas* (lo que venden, buscan, encontraron o quieren avisar).\n\n* `POST /register` crea la cuenta sin sesión; `POST /login` abre una sesión de 30 días (username o email más clave); `POST /logout` la revoca; `POST /verify/...` verifica email y teléfono con un código de 6 dígitos (canales de mentira: van al log, no hay SMTP/SMS real).\n* Los errores responden `{ \"error\": { \"code\", \"message\" } }`: `code` es máquina (`VALIDATION`, `CONFLICT`, ...) y `message` es para mostrar.\n* La salud (`GET /`) es un objeto plano a propósito: los monitores no desenvuelven formatos.";
+const INFO_DESCRIPTION: &str = "API de **Posta**, la cartelera hiperlocal: los vecinos publican *postas* (lo que venden, buscan, encontraron o quieren avisar).\n\n* `POST /register` crea la cuenta sin sesión; `POST /login` abre access de 15 min + refresh en cookie (username o email más clave); `POST /auth/refresh` rota el par; `POST /logout` revoca y limpia la cookie; `POST /verify/...` verifica email y teléfono con un código de 6 dígitos (canales de mentira: van al log, no hay SMTP/SMS real).\n* Los errores responden `{ \"error\": { \"code\", \"message\" } }`: `code` es máquina (`VALIDATION`, `CONFLICT`, ...) y `message` es para mostrar.\n* La salud (`GET /`) es un objeto plano a propósito: los monitores no desenvuelven formatos.";
 
 /// Parsea un ejemplo JSON de la doc; si se pudrió, devuelve `None` en vez de
 /// voltear el arranque (el test `doc_completa` avisa en CI).
@@ -92,6 +93,7 @@ pub fn openapi_desde(specs: &[RouteSpec]) -> OpenApi {
             .schema_from::<LoginInput>()
             .schema_from::<LoginOutput>()
             .schema_from::<LogoutOutput>()
+            .schema_from::<RefreshOutput>()
             .schema_from::<VerifyRequestInput>()
             .schema_from::<VerifyRequestOutput>()
             .schema_from::<VerifyConfirmInput>()

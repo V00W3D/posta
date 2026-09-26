@@ -7,15 +7,19 @@
  *              La base sale de `VITE_API_URL` (`.env`) con fallback local,
  *              así `vite dev --host` funciona desde cualquier dispositivo
  *              de la red. El auth sale de `session` con `Bearer`
- *              (fallback `X-Dev-User` solo en `vite dev`).
+ *              (fallback `X-Dev-User` solo en `vite dev`). Todo viaja con
+ *              `credentials: 'include'` para que la cookie `posta_rt`
+ *              (refresh HttpOnly del backend) vaya sola.
  *
- *              Decisión 401: ante un 401 de cualquier endpoint salvo /login
- *              y /register, la sesión se limpia (logout silencioso, sin
- *              llamar al backend para no enroscarse) y se redirige a /login
- *              una sola vez (guard contra ráfagas). Así un token vencido o
- *              revocado no deja la app en estado fantasma. La forma de
- *              ApiError no cambia: el error igual se lanza para que cada
- *              feature muestre su banner.
+ *              Decisión 401: ante un 401 de cualquier endpoint salvo /login,
+ *              /register y /auth/refresh, se intenta UNA vez
+ *              `POST /auth/refresh` (rotación con la cookie) y se reintenta
+ *              la llamada original; si falla, expulsión (logout local con
+ *              aviso entre pestañas + ir a /login, más `POST /logout`
+ *              best-effort para revocar y limpiar la cookie). Single-flight
+ *              entre pestañas con lock en localStorage (`posta-refresh-lock`,
+ *              10s): dos pestañas refrescando a la vez serían vistas como
+ *              REUSO por el backend y revocarían toda la familia.
  *
  * @example
  * ```ts
@@ -26,6 +30,13 @@
 
 import { browser } from '$app/environment';
 import { session } from '$lib/stores/session.svelte';
+import {
+	REFRESH_LOCK_KEY,
+	REFRESH_LOCK_TTL_MS,
+	releaseRefreshLock,
+	shouldAttemptRefresh,
+	tryAcquireRefreshLock
+} from '$lib/core/refresh-coord';
 
 /** Error HTTP tipado: mensaje + status (0 = red) + código del backend. */
 export class ApiError extends Error {
@@ -96,49 +107,154 @@ async function toApiError(res: Response): Promise<ApiError> {
 /** true mientras hay un redirect a /login en vuelo (evita ráfagas). */
 let redirigiendoLogin = false;
 
-/** Limpia la sesión y manda a /login una sola vez (solo en cliente).
- *  Auditoría mínima vigente: ante 401 intenta POST /logout best-effort
- *  (sin bloquear ni enroscarse: .catch vacío) y luego logout local. */
+/** Refresh en vuelo dentro de esta pestaña (single-flight local). */
+let refreshEnVuelo: Promise<boolean> | null = null;
+
+/**
+ * Limpia la sesión y manda a /login una sola vez (solo en cliente).
+ * Intenta `POST /logout` best-effort (revoca + limpia la cookie) y luego
+ * logout local (que avisa a las otras pestañas con `posta-logout`).
+ */
 function expulsarSesion(path: string): void {
 	if (!browser) return;
-	if (path === '/login' || path === '/register') return;
+	if (path === '/login' || path === '/register' || path === '/auth/refresh') return;
 	if (redirigiendoLogin) return;
 	redirigiendoLogin = true;
 	const auth = session.authHeaders();
-	if (auth.token) {
-		fetch(`${BASE_URL}/logout`, {
-			method: 'POST',
-			headers: { Authorization: `Bearer ${auth.token}` }
-		}).catch(() => {});
-	}
+	const h: Record<string, string> = {};
+	if (auth.token) h['Authorization'] = `Bearer ${auth.token}`;
+	else if (auth.devUserId) h['X-Dev-User'] = auth.devUserId;
+	fetch(`${BASE_URL}/logout`, { method: 'POST', headers: h, credentials: 'include' }).catch(
+		() => {}
+	);
 	session.logout();
 	void import('$app/navigation').then(({ goto }) =>
 		goto('/login').finally(() => (redirigiendoLogin = false))
 	);
 }
 
+function lockStore(): { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void } | null {
+	if (!browser) return null;
+	try {
+		return localStorage;
+	} catch {
+		return null;
+	}
+}
+
+/** Espera que otra pestaña suelte el lock (poll cada 200ms, hasta 5s). */
+function esperarLockSuelto(store: { getItem(k: string): string | null }, timeoutMs = 5000): Promise<void> {
+	const inicio = Date.now();
+	return new Promise((resolve) => {
+		function turno(): void {
+			let raw: string | null = null;
+			try {
+				raw = store.getItem(REFRESH_LOCK_KEY);
+			} catch {
+				resolve();
+				return;
+			}
+			const taken = raw === null ? NaN : Number(raw);
+			if (raw === null || !Number.isFinite(taken) || Date.now() - taken >= REFRESH_LOCK_TTL_MS) {
+				resolve();
+				return;
+			}
+			if (Date.now() - inicio >= timeoutMs) {
+				resolve();
+				return;
+			}
+			setTimeout(turno, 200);
+		}
+		turno();
+	});
+}
+
+// Propósito: rota el par con la cookie y guarda el access nuevo en memoria.
+// Decide quién refresca con el lock entre pestañas; ante fallo devuelve
+// false para que el llamador expulse. Nunca lanza.
+async function rotarRefresh(): Promise<boolean> {
+	if (refreshEnVuelo) return refreshEnVuelo;
+	refreshEnVuelo = (async () => {
+		const store = lockStore();
+		if (store && !tryAcquireRefreshLock(store, Date.now())) {
+			// Otra pestaña está refrescando: se la espera y se usa lo que dejó.
+			await esperarLockSuelto(store);
+			return session.token !== null;
+		}
+		try {
+			let res: Response;
+			try {
+				res = await fetch(`${BASE_URL}/auth/refresh`, {
+					method: 'POST',
+					credentials: 'include'
+				});
+			} catch {
+				return false;
+			}
+			if (!res.ok) return false;
+			const payload = (await res.json().catch(() => null)) as
+				| { data?: { token?: string }; token?: string }
+				| null;
+			const token =
+				(payload !== null && typeof payload === 'object' && 'data' in payload
+					? (payload as { data?: { token?: string } }).data?.token
+					: (payload as { token?: string } | null)?.token) ?? null;
+			if (!token) return false;
+			session.setAccess(token);
+			return true;
+		} finally {
+			if (store) releaseRefreshLock(store);
+			refreshEnVuelo = null;
+		}
+	})();
+	return refreshEnVuelo;
+}
+
 /** Timeout por defecto de cada request (30s): corta fetches colgados. */
 const REQUEST_TIMEOUT_MS = 30_000;
 
-async function request<T>(path: string, init: RequestOptions = {}, body?: unknown): Promise<T> {
-	let res: Response;
+async function doFetch(path: string, init: RequestOptions, body?: unknown): Promise<Response> {
 	// `query` es propio del cliente: se serializa a la URL y no se pasa a fetch.
 	const { query, signal, ...fetchInit } = init;
 	// Timeout propio + señal del llamador: si el llamador ya trae señal se
 	// combina (cualquiera de las dos aborta); si no, rige solo el timeout.
 	const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
 	const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
+	return fetch(buildUrl(path, query), {
+		...fetchInit,
+		signal: combined,
+		credentials: 'include',
+		headers: { ...headers(body), ...fetchInit.headers },
+		body: body === undefined ? undefined : JSON.stringify(body)
+	});
+}
+
+async function request<T>(path: string, init: RequestOptions = {}, body?: unknown): Promise<T> {
+	let res: Response;
 	try {
-		res = await fetch(buildUrl(path, query), {
-			...fetchInit,
-			signal: combined,
-			headers: { ...headers(body), ...fetchInit.headers },
-			body: body === undefined ? undefined : JSON.stringify(body)
-		});
+		res = await doFetch(path, init, body);
 	} catch {
 		throw new ApiError('No se pudo conectar con el servidor', 0);
 	}
-	if (!res.ok) {
+	if (res.status === 401 && shouldAttemptRefresh(path, false)) {
+		const ok = await rotarRefresh();
+		if (ok) {
+			try {
+				res = await doFetch(path, init, body);
+			} catch {
+				throw new ApiError('No se pudo conectar con el servidor', 0);
+			}
+			if (!res.ok) {
+				const err = await toApiError(res);
+				if (err.status === 401) expulsarSesion(path);
+				throw err;
+			}
+		} else {
+			const err = await toApiError(res);
+			expulsarSesion(path);
+			throw err;
+		}
+	} else if (!res.ok) {
 		const err = await toApiError(res);
 		if (err.status === 401) expulsarSesion(path);
 		throw err;
@@ -162,7 +278,7 @@ export const http = {
 		request<T>(path, { ...opts, method: 'PATCH' }, body),
 	del: <T>(path: string, opts?: RequestOptions): Promise<T> =>
 		request<T>(path, { ...opts, method: 'DELETE' }),
-	/** POST binario (p. ej. WAV `audio/wav`): misma base, auth y 401 que el resto. */
+	/** POST binario (p. ej. WAV `audio/wav`): misma base, auth, cookie y 401 que el resto. */
 	postRaw: async <T>(path: string, body: BodyInit, contentType: string): Promise<T> => {
 		const auth = session.authHeaders();
 		const h: Record<string, string> = { 'Content-Type': contentType };
@@ -170,9 +286,39 @@ export const http = {
 		else if (auth.devUserId) h['X-Dev-User'] = auth.devUserId;
 		let res: Response;
 		try {
-			res = await fetch(buildUrl(path), { method: 'POST', headers: h, body });
+			res = await fetch(buildUrl(path), {
+				method: 'POST',
+				headers: h,
+				body,
+				credentials: 'include'
+			});
 		} catch {
 			throw new ApiError('No se pudo conectar con el servidor', 0);
+		}
+		if (res.status === 401 && shouldAttemptRefresh(path, false)) {
+			const ok = await rotarRefresh();
+			if (ok) {
+				const auth2 = session.authHeaders();
+				const h2: Record<string, string> = { 'Content-Type': contentType };
+				if (auth2.token) h2['Authorization'] = `Bearer ${auth2.token}`;
+				else if (auth2.devUserId) h2['X-Dev-User'] = auth2.devUserId;
+				try {
+					res = await fetch(buildUrl(path), {
+						method: 'POST',
+						headers: h2,
+						body,
+						credentials: 'include'
+					});
+				} catch {
+					throw new ApiError('No se pudo conectar con el servidor', 0);
+				}
+			}
+			if (!res.ok) {
+				const err = await toApiError(res);
+				if (err.status === 401) expulsarSesion(path);
+				throw err;
+			}
+			return (await res.json()) as T;
 		}
 		if (!res.ok) {
 			const err = await toApiError(res);
@@ -180,5 +326,17 @@ export const http = {
 			throw err;
 		}
 		return (await res.json()) as T;
+	},
+	/**
+	 * Refresh silencioso del arranque (solo si "recuérdame"): rota con la
+	 * cookie y guarda el access en memoria. Nunca lanza (false = pedir login).
+	 */
+	intentarRefreshSilencioso: async (): Promise<boolean> => {
+		if (!browser || session.token !== null) return session.token !== null;
+		try {
+			return await rotarRefresh();
+		} catch {
+			return false;
+		}
 	}
 };

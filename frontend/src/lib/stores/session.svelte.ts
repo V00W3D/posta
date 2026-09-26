@@ -1,9 +1,12 @@
 /**
  * @module session
- * @description Sesión del usuario en el cliente — token Bearer + user id con
- *              persistencia (localStorage si "recuérdame", sessionStorage si
- *              no) e identidad de desarrollo como fallback. `http` manda
- *              `Bearer` cuando hay token sin que ninguna feature cambie.
+ * @description Sesión del usuario en el cliente — access de 15 min SOLO en
+ *              memoria (variable de módulo, jamás en storage) + refresh en
+ *              cookie `posta_rt` HttpOnly que maneja el backend. En storage
+ *              solo viven identidad no sensible (user id, username) y la
+ *              preferencia "recuérdame": con ella en true se intenta un
+ *              refresh silencioso al arrancar; en false se pide login.
+ *              El logout se propaga entre pestañas con `posta-logout`.
  *
  * @example
  * ```svelte
@@ -15,10 +18,11 @@
  */
 
 import { browser } from '$app/environment';
+import { LOGOUT_EVENT_KEY } from '$lib/core/refresh-coord';
 
-const TOKEN_KEY = 'posta.token';
 const USER_KEY = 'posta.user_id';
 const NAME_KEY = 'posta.username';
+const REMEMBER_KEY = 'posta.remember';
 
 /**
  * Id de desarrollo: solo existe en `vite dev` (`import.meta.env.DEV`) y
@@ -35,58 +39,56 @@ function devUserId(): string {
 	return '';
 }
 
-function readStorage(key: string): string | null {
+function readLocal(key: string): string | null {
 	if (!browser) return null;
 	try {
-		return localStorage.getItem(key) ?? sessionStorage.getItem(key);
+		return localStorage.getItem(key);
 	} catch {
 		return null;
 	}
 }
 
-/** Token Bearer (se setea en el login, se restaura con `init`). */
+/** Access Bearer en memoria: nunca se persiste (vive lo que la pestaña). */
 let token = $state<string | null>(null);
 
-/** Id del usuario logueado (se setea en el login, se restaura con `init`). */
+/** Id del usuario logueado (identidad no sensible, sí persistida). */
 let loggedUserId = $state<string | null>(null);
 
 /** Nombre del usuario logueado (viene en LoginOutput, para avatar y saludo). */
 let loggedUsername = $state<string | null>(null);
 
-/** Lee los storages una vez al arrancar el cliente. */
-function init(): void {
-	const t = readStorage(TOKEN_KEY);
-	const u = readStorage(USER_KEY);
-	const n = readStorage(NAME_KEY);
-	if (t) token = t;
+/**
+ * Lee identidad + preferencia una vez al arrancar. Devuelve true si hay
+ * que intentar el refresh silencioso (recuérdame + identidad guardada);
+ * el refresh real lo hace `http` para no ciclar session ↔ http.
+ */
+function init(): boolean {
+	const u = readLocal(USER_KEY);
+	const n = readLocal(NAME_KEY);
 	if (u) loggedUserId = u;
 	if (n) loggedUsername = n;
-	if (!browser || typeof window === 'undefined') return;
-	// Propósito: sincronizar login/logout entre pestañas sin cambiar el
-	// modelo de storage; ante cambio de token se relee o se limpia.
+	if (!browser || typeof window === 'undefined') return false;
+	// Propósito: sincronizar login/logout entre pestañas sin token en
+	// storage; el evento dedicado `posta-logout` expulsa a las demás.
 	window.addEventListener('storage', (ev) => {
-		if (ev.key !== null && ev.key !== TOKEN_KEY && ev.key !== USER_KEY && ev.key !== NAME_KEY)
-			return;
-		const nt = readStorage(TOKEN_KEY);
-		if (!nt && token !== null) {
-			token = null;
-			loggedUserId = null;
-			loggedUsername = null;
+		if (ev.key === LOGOUT_EVENT_KEY && ev.newValue) {
+			limpiarLocal();
 			recargarRecursos();
 			return;
 		}
-		if (nt && nt !== token) {
-			token = nt;
-			loggedUserId = readStorage(USER_KEY);
-			loggedUsername = readStorage(NAME_KEY);
+		if (ev.key === USER_KEY || ev.key === NAME_KEY) {
+			loggedUserId = readLocal(USER_KEY);
+			loggedUsername = readLocal(NAME_KEY);
 			recargarRecursos();
 		}
 	});
+	return readLocal(REMEMBER_KEY) === '1' && loggedUserId !== null && token === null;
 }
 
 /**
- * Guarda la sesión: remember true → localStorage, false → sessionStorage.
- * Limpia el otro storage para no dejar tokens duplicados.
+ * Guarda la sesión: el access queda solo en memoria; identidad y
+ * preferencia en localStorage (o se borran si no recuerda). El refresh
+ * lo pone el backend en cookie HttpOnly, acá no se toca.
  * Invalida el catálogo de categorías (puede variar por usuario).
  */
 function login(nextToken: string, userId: string, username: string, remember: boolean): void {
@@ -94,36 +96,70 @@ function login(nextToken: string, userId: string, username: string, remember: bo
 	loggedUserId = userId;
 	loggedUsername = username;
 	if (!browser) return;
-	const keep = remember ? localStorage : sessionStorage;
-	const drop = remember ? sessionStorage : localStorage;
 	try {
-		drop.removeItem(TOKEN_KEY);
-		drop.removeItem(USER_KEY);
-		drop.removeItem(NAME_KEY);
-		keep.setItem(TOKEN_KEY, nextToken);
-		keep.setItem(USER_KEY, userId);
-		keep.setItem(NAME_KEY, username);
+		if (remember) {
+			localStorage.setItem(USER_KEY, userId);
+			localStorage.setItem(NAME_KEY, username);
+			localStorage.setItem(REMEMBER_KEY, '1');
+		} else {
+			localStorage.setItem(USER_KEY, userId);
+			localStorage.setItem(NAME_KEY, username);
+			localStorage.removeItem(REMEMBER_KEY);
+		}
 	} catch {
 		// Storage lleno o bloqueado: la sesión queda solo en memoria.
 	}
 	recargarRecursos();
 }
 
-/** Limpia la sesión en memoria y en ambos storages (más catálogo). */
-function logout(): void {
+/** Access nuevo tras un refresh (memoria + identidad si vino). */
+function setAccess(nextToken: string, userId?: string, username?: string): void {
+	token = nextToken;
+	if (userId !== undefined) {
+		loggedUserId = userId;
+		if (browser) {
+			try {
+				localStorage.setItem(USER_KEY, userId);
+			} catch {
+				// Solo memoria.
+			}
+		}
+	}
+	if (username !== undefined) {
+		loggedUsername = username;
+		if (browser) {
+			try {
+				localStorage.setItem(NAME_KEY, username);
+			} catch {
+				// Solo memoria.
+			}
+		}
+	}
+}
+
+function limpiarLocal(): void {
 	token = null;
 	loggedUserId = null;
 	loggedUsername = null;
 	if (!browser) return;
 	try {
-		localStorage.removeItem(TOKEN_KEY);
 		localStorage.removeItem(USER_KEY);
 		localStorage.removeItem(NAME_KEY);
-		sessionStorage.removeItem(TOKEN_KEY);
-		sessionStorage.removeItem(USER_KEY);
-		sessionStorage.removeItem(NAME_KEY);
+		localStorage.removeItem(REMEMBER_KEY);
 	} catch {
 		// Sin storage no hay nada que limpiar.
+	}
+}
+
+/** Limpia la sesión en memoria y avisa a las otras pestañas (más catálogo). */
+function logout(): void {
+	limpiarLocal();
+	if (browser) {
+		try {
+			localStorage.setItem(LOGOUT_EVENT_KEY, String(Date.now()));
+		} catch {
+			// Sin storage no hay a quién avisar.
+		}
 	}
 	recargarRecursos();
 }
@@ -148,12 +184,12 @@ export const session = {
 		return effectiveUserId();
 	},
 
-	/** Token Bearer actual (null sin login). */
+	/** Access Bearer actual en memoria (null sin login o al recargar). */
 	get token(): string | null {
 		return token;
 	},
 
-	/** true si hay sesión real con token. */
+	/** true si hay access en memoria (el refresh silencioso puede completarlo). */
 	get autenticado(): boolean {
 		return token !== null;
 	},
@@ -166,6 +202,7 @@ export const session = {
 	init,
 	login,
 	logout,
+	setAccess,
 
 	/** Headers de auth para `http`: Bearer si hay token, X-Dev-User si no. */
 	authHeaders(): { token: string | null; devUserId: string | null } {

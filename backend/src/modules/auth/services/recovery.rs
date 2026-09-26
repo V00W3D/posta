@@ -35,6 +35,24 @@ const WINDOW: Duration = Duration::from_secs(15 * 60);
 /// Máximo de pedidos por email normalizado dentro de la ventana.
 const MAX_ATTEMPTS: u32 = 5;
 
+/// Huella corta del token para depurar sin exponer el secreto (8 hex del SHA-256).
+fn hash_corto(token: &str) -> String {
+    hash_token(token).chars().take(8).collect()
+}
+
+/// Enmascara el destino igual que verify (`j***@example.com`; lo muy corto tapado).
+fn enmascarar(dest: &str) -> String {
+    if let Some((local, dom)) = dest.split_once('@') {
+        let visible: String = local.chars().take(1).collect();
+        return format!("{visible}***@{dom}");
+    }
+    if dest.chars().count() <= 4 {
+        return "***".to_string();
+    }
+    let ultimos: String = dest.chars().rev().take(4).collect::<Vec<_>>().into_iter().rev().collect();
+    format!("***{ultimos}")
+}
+
 /// Contador en memoria por email: (intentos en la ventana, inicio de ventana).
 static ATTEMPTS: Mutex<Option<HashMap<String, (u32, Instant)>>> = Mutex::new(None);
 
@@ -88,7 +106,9 @@ pub async fn request(input: RequestInput) -> Result<RequestOutput, AppError> {
             &[&uid, &KIND, &token_hash, &input.email, &EXPIRY_MINUTES],
         )
         .await?;
-        tracing::info!(canal = "email", destino = %input.email, token = %token, "token de recovery (sin SMTP real)");
+        // Canal de mentira: el código viaja al log para la demo, pero el LOG
+        // va enmascarado (hash-8 + destino parcial, como verify), nunca en claro.
+        tracing::info!(canal = "email", destino = %enmascarar(&input.email), token_hash = %hash_corto(&token), "token de recovery (sin SMTP real)");
     }
     Ok(RequestOutput {
         expires_in_secs: EXPIRY_SECS,

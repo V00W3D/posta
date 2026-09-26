@@ -1,20 +1,22 @@
-# ADR 0003 — Bearer en storage del navegador
+# ADR 0003 — Access en storage + refresh en cookie httpOnly
 
 ## Contexto
 
-El cliente manda `Authorization: Bearer <token>` (`crypto.rs`, `session.svelte.ts`) guardado en
-`localStorage`/`sessionStorage` del navegador. No hay cookie httpOnly.
+El access sigue en storage del navegador como Bearer; el refresh viaja en
+cookie httpOnly `posta_rt` (el navegador la manda sola: ahí sí hay CSRF).
 
 ## Decisión
 
-Token en storage web, enviado como Bearer. No se usan cookies httpOnly.
+Modelo mixto: access en storage (Bearer) + refresh en cookie httpOnly con
+`SameSite=Lax` y chequeo de `Origin` contra la allowlist de CORS. CSRF token
+dedicado NO: SameSite=Lax + Origin alcanza; documentado acá a propósito.
 
 ## Alternativas
 
-- Cookie httpOnly + CSRF: blinda contra XSS pero exige tokens anti-CSRF y cambios de CORS.
-- Diferido al dueño: CSRF hoy es n/a (no hay cookies que el navegador mande solas).
+- Todo en cookies httpOnly: exigiría CSRF tokens y reescribir el cliente.
+- Token en storage sin refresh: ventana de 30 días ante robo; descartado.
 
 ## Consecuencias
 
-- Riesgo aceptado: un XSS con exfiltración lee el token; se mitiga con CSP y sin `innerHTML` crudo.
-- Cambiar implicaría: set-cookie, SameSite, endpoint CSRF y ajuste del cliente.
+- Un XSS con exfiltración lee el access (15 min de ventana); el refresh no
+sale por JS. Se mitiga con CSP y sin `innerHTML` crudo.

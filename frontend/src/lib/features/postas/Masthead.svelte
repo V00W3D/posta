@@ -10,6 +10,7 @@
 import Button from '$lib/design-system/primitives/Button.svelte';
 import { goto } from '$app/navigation';
 import { session } from '$lib/stores/session.svelte';
+import { authApi } from '$lib/features/auth/api';
 import { toast } from '$lib/stores/toast.svelte';
 import { LogOut } from '@lucide/svelte';
 import type { Snippet } from 'svelte';
@@ -23,8 +24,13 @@ interface Props {
 
 let { fecha, navegacion }: Props = $props();
 
-// Propósito: cierra la sesión, avisa y vuelve a la cartelera sin sesión.
+// Propósito: revoca en el backend (limpia la cookie), cierra local y avisa.
 async function salir() {
+	try {
+		await authApi.logout();
+	} catch {
+		// Sin red igual se sale: el access muere en 15 min y no hay refresh.
+	}
 	session.logout();
 	toast.show('info', 'Sesión cerrada');
 	await goto('/tablero');

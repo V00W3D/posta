@@ -30,7 +30,7 @@ export interface LoginResult {
 	username: string;
 }
 
-/** Registro y login contra la API real. */
+/** Registro, login y logout contra la API real. */
 export const authApi = {
 	/** Crea la cuenta; el backend responde 201 con `{user_id}` (no loguea). */
 	register: (input: RegisterInput): Promise<RegisterResult> =>
@@ -38,7 +38,10 @@ export const authApi = {
 
 	/** Inicia sesión con username o email; el backend responde 201 con token. */
 	login: (identity: string, password: string): Promise<LoginResult> =>
-		http.post<LoginResult>('/login', { identity, password })
+		http.post<LoginResult>('/login', { identity, password }),
+
+	/** Cierra la sesión: revoca y limpia la cookie en el backend. */
+	logout: (): Promise<{ ok: boolean }> => http.post<{ ok: boolean }>('/logout', {})
 };
 
 /** Salida del pedido de código: segundos hasta que vence (15 min = 900). */

@@ -13,6 +13,7 @@
 	import { postasApi } from '$lib/features/postas/api';
 	import { categorias } from '$lib/stores/categorias.svelte';
 	import { session } from '$lib/stores/session.svelte';
+	import { authApi } from '$lib/features/auth/api';
 	import { toast } from '$lib/stores/toast.svelte';
 	import PostaForm from '$lib/features/postas/PostaForm.svelte';
 	import CategoryFilter from '$lib/features/postas/CategoryFilter.svelte';
@@ -98,6 +99,11 @@
 		formAbierto = true;
 	}
 	async function salir() {
+		try {
+			await authApi.logout();
+		} catch {
+			// Sin red igual se sale local.
+		}
 		session.logout();
 		toast.show('info', 'Sesión cerrada');
 		await goto('/tablero');

@@ -1,28 +1,39 @@
 //! Controlador de logout: declara `POST /logout` en el registro único.
-//! Solo declara; revoca la sesión del portador y responde 200.
-//! El token viaja como header (no es parte del contrato): el extractor
-//! `AuthUser` lo valida, por eso no usa `endpoint_of`.
+//! Solo declara; revoca la sesión del portador y la familia del refresh,
+//! exige `Origin` de la allowlist CORS y limpia la cookie. Responde 200.
 
-use actix_web::web;
+use actix_web::{HttpRequest, web};
 
 use crate::modules::auth::contracts::logout::Output;
 use crate::modules::auth::services::logout;
+use crate::modules::auth::users::RefreshTokens;
 use crate::utils::auth::AuthUser;
+use crate::utils::config;
 use crate::utils::error::AppError;
-use crate::utils::res;
 use crate::utils::routes::{Access, DocResponse, Entry, Method, RouteSpec};
 
-/// Revoca la sesión del portador (idempotente) y responde 200.
-async fn handler(me: AuthUser) -> Result<actix_web::HttpResponse, AppError> {
-    let out: Output = logout::execute(me.session_id).await?;
-    Ok(res::status(200).json(out))
+/// Revoca access + familia del refresh (si hay cookie) y limpia la cookie.
+async fn handler(req: HttpRequest, me: AuthUser) -> Result<actix_web::HttpResponse, AppError> {
+    let cfg = config::get();
+    let origin = req.headers().get("origin").and_then(|v| v.to_str().ok());
+    RefreshTokens::exigir_origen(origin, &cfg.cors_origins)?;
+    let crudo: Option<String> = req.headers().get("cookie").and_then(|v| v.to_str().ok()).and_then(|c| {
+        c.split(';').find_map(|p| {
+            let (k, v) = p.trim().split_once('=')?;
+            (k.trim() == RefreshTokens::COOKIE).then(|| v.trim().to_string())
+        })
+    });
+    let out: Output = logout::execute(me.session_id, crudo.as_deref()).await?;
+    Ok(actix_web::HttpResponse::Ok()
+        .insert_header(("set-cookie", RefreshTokens::clear_cookie()))
+        .json(out))
 }
 
 const RESPONSES: &[DocResponse] = &[
     DocResponse {
         code: 200,
         schema: "LogoutOutput",
-        about: "Sesión revocada; el token ya no sirve.",
+        about: "Sesión y familia revocadas; la cookie queda limpia.",
         example: Some(r#"{"revoked": true}"#),
     },
     DocResponse {
@@ -30,6 +41,12 @@ const RESPONSES: &[DocResponse] = &[
         schema: "ErrorEnvelope",
         about: "Falta el header `Authorization: Bearer <token>` o la sesión ya no está activa.",
         example: Some(r#"{"error":{"code":"UNAUTHORIZED","message":"Credenciales inválidas"}}"#),
+    },
+    DocResponse {
+        code: 403,
+        schema: "ErrorEnvelope",
+        about: "`Origin` fuera de la allowlist de CORS.",
+        example: Some(r#"{"error":{"code":"FORBIDDEN","message":"Prohibido"}}"#),
     },
 ];
 
@@ -41,9 +58,9 @@ pub fn route() -> Entry {
             path: "/logout",
             module: None,
             access: Access::Session,
-            about: "Cierra la sesión del portador",
+            about: "Cierra la sesión del portador y limpia el refresh",
             tag: "Auth",
-            docs: Some("Revoca la sesión del token portador (`revoked_at = now()`). Idempotente: el token queda inútil aunque se llame dos veces."),
+            docs: Some("Revoca la sesión del token portador (`revoked_at = now()`), revoca la familia del refresh de la cookie (si hay) y limpia la cookie con `Set-Cookie` vacía. Exige `Origin` de la allowlist de CORS. Idempotente."),
             request: None,
             request_example: None,
             responses: RESPONSES,

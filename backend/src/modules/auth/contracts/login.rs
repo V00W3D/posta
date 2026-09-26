@@ -25,7 +25,7 @@ where
     String::deserialize(d).map(|s| s.trim().to_string())
 }
 
-/// Sesión abierta (30 días): token portador más su dueño.
+/// Sesión abierta (access 15 min): token portador más su dueño.
 #[derive(Serialize, Debug, ToSchema)]
 #[schema(as = LoginOutput)]
 pub struct Output {

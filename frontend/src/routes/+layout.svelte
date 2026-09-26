@@ -8,9 +8,13 @@
 
 	let { children } = $props();
 
-	// Propósito: restaurar token + user id persistidos antes del primer fetch.
+	// Propósito: restaurar identidad y, si hay "recuérdame", completar el
+	// access en memoria con un refresh silencioso antes del primer fetch.
 	if (browser) {
-		session.init();
+		const pedirRefresh = session.init();
+		if (pedirRefresh) {
+			void import('$lib/core/http').then((m) => m.http.intentarRefreshSilencioso());
+		}
 	}
 </script>
 

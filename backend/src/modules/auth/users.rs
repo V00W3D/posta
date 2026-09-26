@@ -225,10 +225,10 @@ impl Devices {
 pub struct Sessions;
 
 impl Sessions {
-    /// Duración de la sesión inicial en días (entero tipado, no input).
-    pub const DAYS: i32 = 30;
+    /// Minutos de vigencia del access (15; las sesiones viejas de 30d expiran solas).
+    pub const MINUTOS: i32 = 15;
 
-    /// Abre una sesión de 30 días para ese usuario y dispositivo.
+    /// Abre una sesión de 15 minutos para ese usuario y dispositivo.
     /// Falla si el usuario o el dispositivo no existen.
     pub async fn open(
         c: &Conn,
@@ -239,9 +239,9 @@ impl Sessions {
         c.exec(
             r#"
             INSERT INTO sessions (user_id, device_id, token_hash, expires_at)
-            VALUES ($1, $2, $3, NOW() + ($4::INTEGER * INTERVAL '1 day'))
+            VALUES ($1, $2, $3, NOW() + ($4::INTEGER * INTERVAL '1 minute'))
             "#,
-            &[&user_id, &device_id, &token_hash, &Self::DAYS],
+            &[&user_id, &device_id, &token_hash, &Self::MINUTOS],
         )
         .await
     }
@@ -255,5 +255,132 @@ impl Sessions {
         )
         .await?;
         Ok(())
+    }
+}
+
+/// Fila vigente de `refresh_tokens` para decidir la rotación.
+pub struct RefreshRow {
+    /// Id del token presentado.
+    pub id: uuid::Uuid,
+    /// Dueño del token.
+    pub user_id: uuid::Uuid,
+    /// Familia de rotación (se revoca entera ante reuso).
+    pub familia: uuid::Uuid,
+    /// Si ya se usó (rotó), es reuso: posible robo.
+    pub usado: bool,
+}
+
+/// Puerta de `refresh_tokens`: emite, rota y revoca por familia.
+/// Decide nada de negocio, solo persiste; falla con `AppError`.
+pub struct RefreshTokens;
+
+impl RefreshTokens {
+    /// Nombre de la cookie de refresh.
+    pub const COOKIE: &str = "posta_rt";
+    /// Días de vigencia del refresh (30).
+    pub const DIAS: i32 = 30;
+    /// Segundos de `Max-Age` (30d).
+    pub const MAX_AGE: i64 = 30 * 24 * 60 * 60;
+
+    /// Emite un refresh nuevo en la familia dada (o familia nueva si es `None`).
+    pub async fn emitir(
+        c: &Conn,
+        user_id: &uuid::Uuid,
+        familia: Option<uuid::Uuid>,
+        token_hash: &str,
+    ) -> Result<uuid::Uuid, AppError> {
+        let fam = familia.unwrap_or_else(uuid::Uuid::new_v4);
+        c.exec(
+            "INSERT INTO refresh_tokens (user_id, token_hash, familia, expira_at) VALUES ($1, $2, $3, NOW() + ($4::INTEGER * INTERVAL '1 day'))",
+            &[&user_id, &token_hash, &fam, &Self::DIAS],
+        )
+        .await?;
+        Ok(fam)
+    }
+
+    /// Busca un refresh vigente por hash (no revocado, no vencido); `usado` indica reuso.
+    pub async fn vigente_por_hash(hash: &str) -> Result<Option<RefreshRow>, AppError> {
+        let row = crate::utils::db::query_opt(
+            "SELECT id, user_id, familia, usado_at FROM refresh_tokens WHERE token_hash = $1 AND revocado_at IS NULL AND expira_at > now()",
+            &[&hash],
+        )
+        .await?;
+        row.map(|r| {
+            let id: uuid::Uuid = r
+                .try_get("id")
+                .map_err(|e| AppError::internal(e.to_string()))?;
+            let user_id: uuid::Uuid = r
+                .try_get("user_id")
+                .map_err(|e| AppError::internal(e.to_string()))?;
+            let familia: uuid::Uuid = r
+                .try_get("familia")
+                .map_err(|e| AppError::internal(e.to_string()))?;
+            let usado: Option<chrono::DateTime<chrono::Utc>> = r
+                .try_get("usado_at")
+                .map_err(|e| AppError::internal(e.to_string()))?;
+            Ok(RefreshRow {
+                id,
+                user_id,
+                familia,
+                usado: usado.is_some(),
+            })
+        })
+        .transpose()
+    }
+
+    /// Marca el token como usado (rotación) en la misma conexión del par nuevo.
+    pub async fn marcar_usado(c: &Conn, id: &uuid::Uuid) -> Result<(), AppError> {
+        c.exec("UPDATE refresh_tokens SET usado_at = now() WHERE id = $1", &[&id])
+            .await
+    }
+
+    /// Revoca toda la familia (ante reuso: posible robo).
+    pub async fn revocar_familia(familia: &uuid::Uuid) -> Result<(), AppError> {
+        crate::utils::db::execute(
+            "UPDATE refresh_tokens SET revocado_at = now() WHERE familia = $1 AND revocado_at IS NULL",
+            &[&familia],
+        )
+        .await?;
+        Ok(())
+    }
+
+    /// Revoca la familia de un hash dado (logout con cookie): resuelve la
+    /// familia por hash sin exigir vigencia (vencida igual se limpia).
+    pub async fn revocar_familia_por_hash(hash: &str) -> Result<(), AppError> {
+        crate::utils::db::execute(
+            "UPDATE refresh_tokens SET revocado_at = now() WHERE familia IN (SELECT familia FROM refresh_tokens WHERE token_hash = $1) AND revocado_at IS NULL",
+            &[&hash],
+        )
+        .await?;
+        Ok(())
+    }
+
+    /// Arma el `Set-Cookie` del refresh (HttpOnly, SameSite=Lax, Path=/).
+    /// `Secure` solo si `COOKIE_SECURE=1` (en local http sin Secure o no viaja).
+    pub fn set_cookie(valor: &str, secure: bool) -> String {
+        let mut c = format!(
+            "{}={valor}; HttpOnly; SameSite=Lax; Path=/; Max-Age={}",
+            Self::COOKIE,
+            Self::MAX_AGE
+        );
+        if secure {
+            c.push_str("; Secure");
+        }
+        c
+    }
+
+    /// `Set-Cookie` vacía y expirada para limpiar el refresh (logout).
+    pub fn clear_cookie() -> String {
+        format!("{}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0", Self::COOKIE)
+    }
+
+    /// Exige `Origin` dentro de la allowlist de CORS; otro origen es 403.
+    /// Sin `Origin` (curl/navegación misma) pasa: el riesgo CSRF es del cross-site.
+    pub fn exigir_origen(origin: Option<&str>, permitidos: &[String]) -> Result<(), AppError> {
+        match origin {
+            None => Ok(()),
+            Some(o) if permitidos.iter().any(|p| p == o) => Ok(()),
+            _ => Err(AppError::Forbidden),
+        }
     }
 }

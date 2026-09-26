@@ -1,9 +1,10 @@
 <script lang="ts">
 	/**
 	 * @component LoginPage
-	 * @description Inicia sesión con identidad + contraseña y guarda el token
-	 *              (localStorage con "recuérdame", sessionStorage sin él).
-	 *              Plana editorial sobre papel: regla masthead, split en desktop.
+	 * @description Inicia sesión con identidad + contraseña y guarda el access
+	 *              solo en memoria (el refresh queda en cookie HttpOnly).
+	 *              "Recuérdame" decide si al arrancar se intenta el refresh
+	 *              silencioso o se pide login. Plana editorial sobre papel.
 	 */
 	import { goto } from '$app/navigation';
 	import { authApi } from '$lib/features/auth/api';
