@@ -23,6 +23,7 @@ where
         App::new()
             .wrap(cors)
             .wrap(crate::utils::request_id::RequestId)
+            .wrap(crate::utils::limites::Timeouts)
             .configure(configure.clone())
     })
     .bind(bind_addr)?

@@ -17,8 +17,21 @@ async fn handler(
     req: HttpRequest,
     cuerpo: web::Payload,
 ) -> Result<HttpResponse, AppError> {
-    let (resp, mut sesion, mut entrada) =
-        actix_ws::handle(&req, cuerpo).map_err(|_| AppError::Validation("no fue un handshake websocket válido".to_string()))?;
+    let ip = req
+        .connection_info()
+        .realip_remote_addr()
+        .unwrap_or("desconocida")
+        .to_string();
+    if !crate::utils::limites::intentar_ws(&ip) {
+        return Err(AppError::Unavailable);
+    }
+    let (resp, mut sesion, mut entrada) = match actix_ws::handle(&req, cuerpo) {
+        Ok(t) => t,
+        Err(_) => {
+            crate::utils::limites::liberar_ws(&ip);
+            return Err(AppError::Validation("no fue un handshake websocket válido".to_string()));
+        }
+    };
     let mut rx = vivo::suscribir();
     // Presencia: el conteo lo da el hub (receiver_count + este lector).
     let n = vivo::suscriptos() + 1;
@@ -79,6 +92,7 @@ async fn handler(
             }
         }
         let _ = sesion.close(None).await;
+    crate::utils::limites::liberar_ws(&ip);
     vivo::presencia(vivo::suscriptos());
     });
     Ok(resp)
@@ -96,6 +110,12 @@ const RESPONSES: &[DocResponse] = &[
         schema: "ErrorEnvelope",
         about: "No fue un handshake websocket válido.",
         example: Some(r#"{"error":{"code":"VALIDATION","message":"Datos inválidos"}}"#),
+    },
+    DocResponse {
+        code: 503,
+        schema: "ErrorEnvelope",
+        about: "Cupo WS lleno (500 global o 50 por IP): reintentar más tarde, los conectados siguen.",
+        example: Some(r#"{"error":{"code":"UNAVAILABLE","message":"Error interno del servidor"}}"#),
     },
 ];
 
