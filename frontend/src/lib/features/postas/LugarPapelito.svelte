@@ -20,24 +20,33 @@
 		lng: number | null;
 		/** Título de la posta (accesibilidad del iframe). */
 		titulo: string;
+		/** Versión mini para el frente (default: false). */
+		mini?: boolean;
 	}
 
-	let { lat, lng, titulo }: Props = $props();
+	let { lat, lng, titulo, mini = false }: Props = $props();
 
 	let embed = $derived(lat !== null && lng !== null ? urlMapaEmbed(lat, lng) : null);
 	let externa = $derived(lat !== null && lng !== null ? urlGoogleMaps(lat, lng) : null);
 </script>
 
 {#if embed && externa}
-	<figure class="lugar" aria-label="Ubicación de {titulo}">
+	<figure
+		class="lugar"
+		class:mini
+		aria-label="Ubicación de {titulo}"
+		onclick={mini ? () => window.open(externa, '_blank', 'noopener') : undefined}
+	>
 		<span class="cinta" aria-hidden="true"></span>
 		<iframe
 			src={embed}
 			title="Mini-mapa de {titulo}"
 			loading="lazy"
 			width="100%"
-			height="140"
+			height={mini ? 90 : 140}
 			referrerpolicy="no-referrer"
+			tabindex="-1"
+			aria-hidden={mini ? 'true' : undefined}
 		></iframe>
 		<figcaption>
 			<a
@@ -78,6 +87,12 @@
 	.lugar iframe {
 		display: block;
 		border: 0;
+	}
+	.lugar.mini {
+		cursor: pointer;
+	}
+	.lugar.mini iframe {
+		pointer-events: none;
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.lugar {

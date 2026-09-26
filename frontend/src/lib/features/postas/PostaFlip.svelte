@@ -165,14 +165,7 @@
 					/>
 				{/if}
 				{#if conLugar}
-					<button
-						type="button"
-						class="sello-zona mt-2 inline-block cursor-pointer"
-						aria-label="Ver ubicación de {posta.titulo} en el dorso"
-						onclick={() => (girada = true)}
-					>
-						📍 zona
-					</button>
+					<LugarPapelito mini lat={posta.lat} lng={posta.lng} titulo={posta.titulo} />
 				{/if}
 				<button
 					type="button"
