@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acotar, anchoPano, posicionInicial } from '$lib/features/postas/tablero';
+import { acotar, anchoPano, posicionGrilla, posicionInicial } from '$lib/features/postas/tablero';
 
 describe('tablero', () => {
 	it('tira horizontal: 1 fila', () => {
@@ -14,5 +14,10 @@ describe('tablero', () => {
 		expect(acotar(-5)).toBe(0);
 		expect(acotar(6000)).toBe(5000);
 		expect(acotar(120.4)).toBe(120);
+	});
+	it('grilla prolija: 4 columnas', () => {
+		expect(posicionGrilla(0)).toEqual({ x: 24, y: 24 });
+		expect(posicionGrilla(4)).toEqual({ x: 24, y: 24 + 420 });
+		expect(posicionGrilla(5)).toEqual({ x: 24 + 420, y: 24 + 420 });
 	});
 });

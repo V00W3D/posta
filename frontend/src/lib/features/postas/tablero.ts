@@ -22,6 +22,14 @@ export function posicionInicial(i: number): { x: number; y: number } {
 	};
 }
 
+/** Grilla prolija para el botón "Ordenar": columnas fijas de papelitos
+ *  alineados (índice en la lista ya ordenada). */
+export function posicionGrilla(i: number, columnas = 4): { x: number; y: number } {
+	const col = i % columnas;
+	const fila = Math.floor(i / columnas);
+	return { x: 24 + col * TABLERO.gapX, y: 24 + fila * TABLERO.gapY };
+}
+
 /** Ancho del paño según cantidad (para el scroll horizontal). */
 export function anchoPano(n: number): number {
 	return 48 + Math.ceil(n / TABLERO.filas) * TABLERO.gapX;

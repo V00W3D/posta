@@ -29,18 +29,27 @@
 
 	let categoriaElegida: string = $state('Todas');
 	let formAbierto = $state(false);
+	let orden: 'nuevas' | 'viejas' = $state('nuevas');
 
 	/**
 	 * La cartelera: filtro en cliente sobre datos ya cargados (sin re-fetch).
-	 * El orden lo garantiza el backend (`ORDER BY created_at DESC` en
-	 * `store.rs`, verificado); acá solo se filtra.
+	 * El orden por fecha se aplica acá ANTES de sembrar posiciones en el
+	 * tablero (las posiciones persistidas mandan igual al sembrar).
 	 */
 	let cartelera = $derived(
-		!postas.data
-			? []
-			: categoriaElegida === 'Todas'
-				? postas.data
-				: postas.data.filter((p) => p.categoria === categoriaElegida)
+		(() => {
+			const base = !postas.data
+				? []
+				: categoriaElegida === 'Todas'
+					? [...postas.data]
+					: postas.data.filter((p) => p.categoria === categoriaElegida);
+			base.sort((a, b) =>
+				orden === 'nuevas'
+					? b.created_at.localeCompare(a.created_at)
+					: a.created_at.localeCompare(b.created_at)
+			);
+			return base;
+		})()
 	);
 
 	/** Etiqueta del filtro activo para el estado vacío. */
@@ -80,13 +89,39 @@
 	{/snippet}
 </Masthead>
 
-<!-- Contenido: columnas tipo clasificados -->
-<main class="mx-auto max-w-5xl px-4 py-8">
+<!-- Contenido: el tablero ES la página, a sangre completa -->
+<main class="px-2 py-8 sm:px-3">
 	{#if !postas.loading && !postas.error && postas.data}
-		<p class="mb-4 text-caption text-ink-600" role="status">
-			{cartelera.length}
-			{cartelera.length === 1 ? 'posta' : 'postas'} · de más nuevo a más viejo
-		</p>
+		<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+			<p class="text-caption text-ink-600" role="status">
+				{cartelera.length}
+				{cartelera.length === 1 ? 'posta' : 'postas'} · {orden === 'nuevas'
+					? 'de más nuevo a más viejo'
+					: 'de más viejo a más nuevo'}
+			</p>
+			<div class="flex gap-1" role="group" aria-label="Orden de las postas">
+				<button
+					class="cursor-pointer border-2 border-ink-900 px-3 py-1 text-micro font-bold tracking-widest uppercase {orden ===
+					'nuevas'
+						? 'bg-ink-900 text-paper'
+						: ''}"
+					aria-pressed={orden === 'nuevas'}
+					onclick={() => (orden = 'nuevas')}
+				>
+					Nuevas primero
+				</button>
+				<button
+					class="cursor-pointer border-2 border-ink-900 px-3 py-1 text-micro font-bold tracking-widest uppercase {orden ===
+					'viejas'
+						? 'bg-ink-900 text-paper'
+						: ''}"
+					aria-pressed={orden === 'viejas'}
+					onclick={() => (orden = 'viejas')}
+				>
+					Viejas primero
+				</button>
+			</div>
+		</div>
 	{/if}
 	{#if postas.loading}
 		<!-- Skeleton loading: cards fantasma en columnas -->

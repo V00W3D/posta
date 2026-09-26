@@ -10,7 +10,7 @@
 
 	import { onMount } from 'svelte';
 	import type { Posta } from '$lib/domain/posta';
-	import { anchoPano, posicionInicial } from '$lib/features/postas/tablero';
+	import { anchoPano, posicionGrilla, posicionInicial } from '$lib/features/postas/tablero';
 	import { postasApi } from '$lib/features/postas/api';
 	import { toast } from '$lib/stores/toast.svelte';
 	import PostaFlip from '$lib/features/postas/PostaFlip.svelte';
@@ -58,6 +58,22 @@
 		return { destroy: () => nodo.removeEventListener('wheel', girar) };
 	}
 
+	// Propósito: reacomoda todo en grilla prolija y persiste cada posición.
+	// Es reversible arrastrando, por eso va directo sin confirmación.
+	async function ordenar() {
+		const m = new Map(pos);
+		postas.forEach((p, i) => m.set(p.id, posicionGrilla(i)));
+		pos = m;
+		for (const p of postas) {
+			const q = pos.get(p.id)!;
+			try {
+				await postasApi.mover(p.id, q.x, q.y);
+			} catch {
+				toast.show('error', 'No se pudo guardar la posición');
+			}
+		}
+	}
+
 	// Propósito: actualiza optimista y persiste al soltar con throttle de 500 ms.
 	async function mover(id: string, x: number, y: number) {
 		pos = new Map(pos).set(id, { x, y });
@@ -77,6 +93,14 @@
 	}
 </script>
 
+<div class="mb-3 flex justify-end">
+	<button
+		class="cursor-pointer border-2 border-ink-900 px-3 py-1 text-micro font-bold tracking-widest uppercase hover:-translate-y-px"
+		onclick={ordenar}
+	>
+		Ordenar
+	</button>
+</div>
 <div
 	class="marco-madera relative overflow-x-auto"
 	style="min-height: 780px"
@@ -117,12 +141,17 @@
 			auto;
 	}
 </style>
-<!-- Alternativa lista accesible -->
-<section aria-label="Alternativa en lista" class="mt-6">
-	<h2 class="text-body font-semibold">Todas en lista</h2>
-	<ul class="mt-2 list-disc pl-5">
-		{#each postas as p (p.id)}
-			<li><a href="/postas/{p.id}" class="underline hover:text-brand">{p.titulo}</a></li>
-		{/each}
-	</ul>
-</section>
+<!-- Alternativa lista accesible, colapsada por defecto -->
+<details class="mt-6">
+	<summary class="cursor-pointer text-body font-semibold underline hover:text-brand">
+		Ver como lista
+	</summary>
+	<section aria-label="Alternativa en lista">
+		<h2 class="sr-only">Todas en lista</h2>
+		<ul class="mt-2 list-disc pl-5">
+			{#each postas as p (p.id)}
+				<li><a href="/postas/{p.id}" class="underline hover:text-brand">{p.titulo}</a></li>
+			{/each}
+		</ul>
+	</section>
+</details>
