@@ -51,7 +51,7 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 
 <div class="doc-carpeta">
 	<div class="doc-barra no-print">
-		<a href="/">← Volver a la cartelera</a>
+		<a href="/tablero">← Volver a la cartelera</a>
 		<span>
 			<a class="doc-boton" href="/carpeta-tfi-posta.pdf" download aria-label="Descargar PDF">Descargar PDF</a>
 			<button type="button" onclick={imprimir} disabled={impresionBloqueada}>Imprimir</button>

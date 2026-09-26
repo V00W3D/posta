@@ -74,7 +74,7 @@
 <Masthead {fecha} />
 
 <main class="mx-auto max-w-3xl px-4 py-8">
-	<Button variant="ghost" size="sm" onclick={() => goto('/')}>← Volver a la cartelera</Button>
+	<Button variant="ghost" size="sm" onclick={() => goto('/tablero')}>← Volver a la cartelera</Button>
 
 	{#if detalle.loading}
 		<div class="mt-6 flex flex-col gap-3">
@@ -87,7 +87,7 @@
 			<div class="py-16 text-center">
 				<p class="mb-1 font-display text-display-sm text-ink-900">Esa posta no existe</p>
 				<p class="mb-4 text-body text-ink-600">Capaz se borró o el enlace está mal.</p>
-				<Button variant="secondary" onclick={() => goto('/')}>Volver a la cartelera</Button>
+				<Button variant="secondary" onclick={() => goto('/tablero')}>Volver a la cartelera</Button>
 			</div>
 		{:else}
 			<div class="py-16 text-center">
@@ -99,7 +99,7 @@
 		<div class="py-16 text-center">
 			<p class="mb-1 font-display text-display-sm text-ink-900">Esa posta no existe</p>
 			<p class="mb-4 text-body text-ink-600">Capaz se borró o el enlace está mal.</p>
-			<Button variant="secondary" onclick={() => goto('/')}>Volver a la cartelera</Button>
+			<Button variant="secondary" onclick={() => goto('/tablero')}>Volver a la cartelera</Button>
 		</div>
 	{:else}
 		<article class="mt-6 border border-ink-200 bg-paper-raised px-6 pt-6 pb-5" style="border-top: 2px solid {accent}; border-radius: var(--radius-xs);">

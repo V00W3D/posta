@@ -27,7 +27,7 @@ let { fecha, navegacion }: Props = $props();
 async function salir() {
 	session.logout();
 	toast.show('info', 'Sesión cerrada');
-	await goto('/');
+	await goto('/tablero');
 }
 
 // El avatar usa el username real (LoginOutput); sin login muestra 'V' genérica.

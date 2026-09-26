@@ -14,7 +14,7 @@
 
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import type { Posta } from '$lib/domain/posta';
-	import { anchoPano, encajarGrid, acotar, posicionGrilla, posicionInicial, seSolapan, acotarZoom, ZOOM, CAMARA_KEY, cajaEnVista } from '$lib/features/postas/tablero';
+	import { anchoPano, encajarGrid, acotar, posicionInicial, seSolapan, acotarZoom, ZOOM, CAMARA_KEY, cajaEnVista } from '$lib/features/postas/tablero';
 	import type { Caja } from '$lib/features/postas/tablero';
 	import { postasApi } from '$lib/features/postas/api';
 	import { suscribirTablero, textoActividad, textoPresencia, type EstadoVivo, type EventoVivo } from '$lib/features/postas/vivo';
@@ -524,22 +524,6 @@
 		};
 	}
 
-	// Propósito: reacomoda todo en grilla prolija y persiste cada posición.
-	// Es reversible arrastrando, por eso va directo sin confirmación.
-	async function ordenar() {
-		const m = new Map(pos);
-		postas.forEach((p, i) => m.set(p.id, posicionGrilla(i)));
-		pos = m;
-		for (const p of postas) {
-			const q = pos.get(p.id)!;
-			try {
-				await postasApi.mover(p.id, q.x, q.y);
-			} catch {
-				toast.show('error', 'No se pudo guardar la posición');
-			}
-		}
-	}
-
 	// Propósito: actualiza optimista y persiste al soltar con throttle de 500 ms.
 	// Guarda siempre encajado a la celda (el papel ya suelta encajado; acá se refuerza).
 	async function mover(id: string, x: number, y: number) {
@@ -654,16 +638,10 @@
 			{noche ? '☀️' : '🌙'}
 		</button>
 	</div>
-	<button
-		class="cursor-pointer border-2 border-ink-900 px-3 py-1 text-micro font-bold tracking-widest uppercase hover:-translate-y-px"
-		onclick={ordenar}
-	>
-		Ordenar
-	</button>
 </div>
 <div
 	bind:this={contenedor}
-	class="marco-madera relative cursor-grab overflow-x-auto"
+	class="marco-madera relative cursor-grab overflow-hidden"
 	class:noche
 	style="min-height: 780px"
 	aria-label="Tablero de papelitos arrastrables. Ctrl más rueda o teclas más, menos y cero para el zoom. En táctil: un dedo en el fondo panea, pellizco acerca o aleja, un dedo sobre el papel lo arrastra"
@@ -716,6 +694,20 @@
 			{/if}
 		{/each}
 	</div>
+	<!-- Lista accesible flotante: overlay dentro del paño, no ocupa página -->
+	<details class="absolute right-3 bottom-3 z-30 max-w-xs border-2 border-ink-900 bg-paper/95 shadow-md">
+		<summary class="cursor-pointer px-3 py-1.5 text-body font-semibold underline hover:text-brand">
+			Ver como lista
+		</summary>
+		<section aria-label="Alternativa en lista">
+			<h2 class="sr-only">Todas en lista</h2>
+			<ul class="max-h-64 list-disc overflow-auto py-2 pr-3 pl-7">
+				{#each postas as p (p.id)}
+					<li><a href="/postas/{p.id}" class="underline hover:text-brand">{p.titulo}</a></li>
+				{/each}
+			</ul>
+		</section>
+	</details>
 </div>
 <style>
 	/* Marco de madera sobrio: borde grueso en gradiente marrón.
@@ -730,6 +722,11 @@
 		border-image: linear-gradient(135deg, #7a5a36 0%, #4e3520 50%, #6d4f30 100%) 1;
 		box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.35);
 		touch-action: none;
+		/* Sin barra visible: el paneo va por arrastre y rueda con drift. */
+		scrollbar-width: none;
+	}
+	.marco-madera::-webkit-scrollbar {
+		display: none;
 	}
 	/* Paño de corcho más visible: kraft de base + punteado de corcho + vetas de madera. */
 	.pano-corcho {
@@ -783,18 +780,5 @@
 				{/each}
 			</ul>
 		{/if}
-	</section>
-</details>
-<details class="mt-6">
-	<summary class="cursor-pointer text-body font-semibold underline hover:text-brand">
-		Ver como lista
-	</summary>
-	<section aria-label="Alternativa en lista">
-		<h2 class="sr-only">Todas en lista</h2>
-		<ul class="mt-2 list-disc pl-5">
-			{#each postas as p (p.id)}
-				<li><a href="/postas/{p.id}" class="underline hover:text-brand">{p.titulo}</a></li>
-			{/each}
-		</ul>
 	</section>
 </details>

@@ -1,184 +1,99 @@
 <script lang="ts">
 	/**
 	 * @component Page
-	 * @description Página principal — orquestación delgada: masthead,
-	 *              filtro, columnas y modal de publicación. Los datos los
-	 *              maneja `postas` (createResource) y la lista visible es
-	 *              la cartelera. Las secciones viven en sus componentes.
+	 * @description Landing de la cartelera: propuesta, cómo funciona y
+	 *              accesos al tablero y al registro. Sin datos vivos.
 	 */
-
-	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { createResource } from '$lib/core/async.svelte';
-	import { postasApi } from '$lib/features/postas/api';
-	import { categorias } from '$lib/stores/categorias.svelte';
-	import { session } from '$lib/stores/session.svelte';
-	import { toast } from '$lib/stores/toast.svelte';
-	import { fechaPortada } from '$lib/utils/format';
-	import PostaForm from '$lib/features/postas/PostaForm.svelte';
-	import CategoryFilter from '$lib/features/postas/CategoryFilter.svelte';
-	import Masthead from '$lib/features/postas/Masthead.svelte';
-	import EmptyState from '$lib/features/postas/EmptyState.svelte';
-	import TableroPapelitos from '$lib/features/postas/TableroPapelitos.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import Modal from '$lib/design-system/primitives/Modal.svelte';
-	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
-	import { PenLine } from '@lucide/svelte';
-
-	const postas = createResource(postasApi.listar);
-
-	let categoriaElegida: string = $state('Todas');
-	let formAbierto = $state(false);
-	let orden: 'nuevas' | 'viejas' = $state('nuevas');
-	// Posición clickeada con botón derecho en el fondo: al crear se le asigna vía PATCH.
-	let posicionPendiente: { x: number; y: number } | null = $state(null);
-
-	/**
-	 * La cartelera: orden por fecha en cliente (sin re-fetch). El filtro por
-	 * categoría NO recorta la lista: el tablero atenúa (fantasma) las de
-	 * otras categorías en vez de esconderlas.
-	 */
-	let cartelera = $derived(
-		(() => {
-			const base = postas.data ? [...postas.data] : [];
-			base.sort((a, b) =>
-				orden === 'nuevas'
-					? b.created_at.localeCompare(a.created_at)
-					: a.created_at.localeCompare(b.created_at)
-			);
-			return base;
-		})()
-	);
-
-	/** Etiqueta del filtro activo para el estado vacío. */
-	let etiquetaFiltro = $derived(
-		categoriaElegida === 'Todas' ? '' : categorias.etiquetaDe(categoriaElegida)
-	);
-
-	/** Fecha del masthead — una sola vez al montar. */
-	const fecha = fechaPortada();
-
-	onMount(() => {
-		categorias.load();
-		postas.load();
-	});
-
-	function trasCrear(posta: { id: string }) {
-		formAbierto = false;
-		// Si se publicó desde un click derecho en el fondo, se le asigna esa
-		// posición (somos el autor recién creado; si el PATCH falla, queda en siembra).
-		const destino = posicionPendiente;
-		posicionPendiente = null;
-		if (destino) {
-			postasApi.mover(posta.id, destino.x, destino.y).catch(() => {
-				toast.show('info', 'La posta quedó en siembra: arrastrala donde quieras');
-			});
-		}
-		postas.reload();
-	}
-
-	// Propósito: click derecho en el fondo del paño: logueados abren el
-	// modal con esa posición preseleccionada; anónimos van a /login.
-	async function publicarEn(x: number, y: number) {
-		if (!session.autenticado) {
-			toast.show('info', 'Entrá para publicar');
-			await goto('/login');
-			return;
-		}
-		posicionPendiente = { x, y };
-		formAbierto = true;
-	}
-	async function publicar() {
-		if (!session.autenticado) {
-			toast.show('info', 'Entrá para publicar');
-			await goto('/login');
-			return;
-		}
-		formAbierto = true;
-	}
 </script>
 
-<svelte:head><title>Posta — Cartelera hiperlocal</title></svelte:head>
+<svelte:head>
+	<title>Posta — La cartelera hiperlocal del barrio</title>
+	<meta
+		name="description"
+		content="Posta es la cartelera hiperlocal del barrio: publicá, pegá y mové tu aviso en vivo en el tablón del barrio."
+	/>
+</svelte:head>
 
-<Masthead {fecha}>
-	{#snippet navegacion()}
-		<CategoryFilter elegida={categoriaElegida} onselect={(s) => (categoriaElegida = s)} />
-	{/snippet}
-</Masthead>
+<header class="border-b border-ink-300 bg-paper px-4 py-3">
+	<div class="mx-auto flex max-w-5xl items-center justify-between">
+		<p class="font-display text-2xl font-black tracking-tight text-ink-900">Posta</p>
+		<div class="flex gap-2">
+			<Button variant="secondary" size="sm" onclick={() => goto('/register')}>Registrarse</Button>
+			<Button variant="brand" size="sm" onclick={() => goto('/login')}>Entrar</Button>
+		</div>
+	</div>
+</header>
 
-<!-- Contenido: el tablero ES la página, a sangre completa -->
-<main class="px-2 py-8 sm:px-3">
-	{#if !postas.loading && !postas.error && postas.data}
-		<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-			<p class="text-caption text-ink-600" role="status">
-				{cartelera.length}
-				{cartelera.length === 1 ? 'posta' : 'postas'} · {orden === 'nuevas'
-					? 'de más nuevo a más viejo'
-					: 'de más viejo a más nuevo'}
+<main class="mx-auto max-w-5xl px-4">
+	<!-- Hero -->
+	<section class="py-14 text-center sm:py-20" aria-labelledby="hero">
+		<h1 id="hero" class="font-display text-4xl font-black tracking-tight text-ink-900 sm:text-6xl">
+			La cartelera hiperlocal del barrio
+		</h1>
+		<p class="mx-auto mt-4 max-w-2xl text-body text-ink-600">
+			Lo que vendés, buscás, encontraste o querés avisar, pegado en el tablón que miran tus
+			vecinos. Con ubicación verificada del barrio, sin algoritmos en el medio.
+		</p>
+		<div class="mt-6 flex flex-wrap justify-center gap-3">
+			<Button variant="brand" onclick={() => goto('/tablero')}>Abrir el tablero</Button>
+			<Button variant="secondary" onclick={() => goto('/register')}>Crear mi cuenta</Button>
+		</div>
+	</section>
+
+	<!-- Cómo funciona -->
+	<section class="grid gap-4 pb-14 sm:grid-cols-3" aria-label="Cómo funciona">
+		<article class="border-2 border-ink-900 bg-paper p-5" style="rotate: -0.6deg;">
+			<p class="text-micro font-bold tracking-widest text-brand uppercase">1 · Publicá</p>
+			<h2 class="mt-1 font-display text-xl font-bold">Contá qué necesitás</h2>
+			<p class="mt-2 text-caption text-ink-600">
+				Escribí tu aviso con foto si vendés algo y confirmá que estás en la zona del barrio.
 			</p>
-			<div class="flex gap-1" role="group" aria-label="Orden de las postas">
-				<button
-					class="cursor-pointer border-2 border-ink-900 px-3 py-1 text-micro font-bold tracking-widest uppercase {orden ===
-					'nuevas'
-						? 'bg-ink-900 text-paper'
-						: ''}"
-					aria-pressed={orden === 'nuevas'}
-					onclick={() => (orden = 'nuevas')}
-				>
-					Nuevas primero
-				</button>
-				<button
-					class="cursor-pointer border-2 border-ink-900 px-3 py-1 text-micro font-bold tracking-widest uppercase {orden ===
-					'viejas'
-						? 'bg-ink-900 text-paper'
-						: ''}"
-					aria-pressed={orden === 'viejas'}
-					onclick={() => (orden = 'viejas')}
-				>
-					Viejas primero
-				</button>
+		</article>
+		<article class="border-2 border-ink-900 bg-paper p-5" style="rotate: 0.5deg;">
+			<p class="text-micro font-bold tracking-widest text-brand uppercase">2 · Pegá</p>
+			<h2 class="mt-1 font-display text-xl font-bold">Tu papelito queda en el tablón</h2>
+			<p class="mt-2 text-caption text-ink-600">
+				Cae en el paño de corcho junto a los avisos de tus vecinos, a la vista de todos.
+			</p>
+		</article>
+		<article class="border-2 border-ink-900 bg-paper p-5" style="rotate: -0.4deg;">
+			<p class="text-micro font-bold tracking-widest text-brand uppercase">3 · Movelo en vivo</p>
+			<h2 class="mt-1 font-display text-xl font-bold">Arrastrá y se ve al instante</h2>
+			<p class="mt-2 text-caption text-ink-600">
+				Arrastrá tu papelito donde quieras: los vecinos lo ven moverse en el momento.
+			</p>
+		</article>
+	</section>
+
+	<!-- Muestra honesta: papelitos de ejemplo, no datos reales -->
+	<section class="pb-16" aria-label="Cómo se ve el tablero">
+		<h2 class="text-center font-display text-2xl font-bold">Así se ve el tablón</h2>
+		<p class="mt-1 text-center text-caption text-ink-600">
+			Ejemplos ilustrativos — los avisos reales están en el tablero.
+		</p>
+		<div class="mt-5 grid gap-4 sm:grid-cols-3" aria-hidden="true">
+			<div class="border border-ink-300 bg-caution/20 p-4" style="rotate: -1deg;">
+				<p class="text-micro font-bold tracking-widest uppercase">Vendo</p>
+				<p class="mt-1 font-bold">Bici playera rodado 28</p>
+				<p class="mt-1 text-caption text-ink-600">Ejemplo ilustrativo</p>
+			</div>
+			<div class="border border-ink-300 bg-success/15 p-4" style="rotate: 1deg;">
+				<p class="text-micro font-bold tracking-widest uppercase">Encontrado</p>
+				<p class="mt-1 font-bold">Llaves con llavero azul</p>
+				<p class="mt-1 text-caption text-ink-600">Ejemplo ilustrativo</p>
+			</div>
+			<div class="border border-ink-300 bg-paper p-4 shadow-md" style="rotate: -0.5deg;">
+				<p class="text-micro font-bold tracking-widest uppercase">Aviso</p>
+				<p class="mt-1 font-bold">Corte de agua el jueves</p>
+				<p class="mt-1 text-caption text-ink-600">Ejemplo ilustrativo</p>
 			</div>
 		</div>
-	{/if}
-	{#if postas.loading}
-		<!-- Skeleton loading: cards fantasma en columnas -->
-		<div class="classifieds">
-			{#each Array(6) as _}
-				<div class="flex flex-col gap-3 border-t-2 border-ink-300 px-4 pt-3 pb-4">
-					<Skeleton variant="text" width="30%" />
-					<Skeleton variant="text" width="80%" height="1.2rem" />
-					<Skeleton variant="rect" height="3rem" />
-					<Skeleton variant="text" width="50%" />
-				</div>
-			{/each}
-		</div>
-	{:else if postas.error}
-		<div class="py-16 text-center">
-			<p class="mb-3 text-body text-danger">{postas.error?.message}</p>
-			<Button variant="secondary" onclick={() => postas.reload()}>Reintentar</Button>
-		</div>
-	{:else if cartelera.length === 0}
-		<EmptyState />
-	{:else if categoriaElegida !== 'Todas' && !cartelera.some((p) => p.categoria === categoriaElegida)}
-		<EmptyState
-			title="Nada en {etiquetaFiltro}"
-			subtitle="Todavía no hay postas en esta sección. Probá con otra o publicá la primera."
-		/>
-	{:else}
-		<TableroPapelitos postas={cartelera} categoria={categoriaElegida} onchange={() => postas.reload()} onfondo={publicarEn} />
-	{/if}
+		<p class="mt-6 text-center">
+			<a href="/tablero" class="text-body font-semibold underline hover:text-brand">
+				Ver el tablero en vivo →
+			</a>
+		</p>
+	</section>
 </main>
-
-<!-- Botón de publicar: sello, no círculo flotante genérico -->
-<button
-	class="fixed right-6 bottom-6 z-20 flex cursor-pointer items-center gap-2 bg-brand px-4 py-2.5 text-sm font-medium text-on-brand shadow-sm transition-colors hover:bg-brand-ink"
-	onclick={publicar}
->
-	<PenLine size={16} />
-	<span>Publicar</span>
-</button>
-
-<!-- Modal de publicación -->
-<Modal bind:open={formAbierto} title="Nueva posta" onclose={() => (formAbierto = false)}>
-	<PostaForm oncreated={trasCrear} oncancel={() => (formAbierto = false)} />
-</Modal>
