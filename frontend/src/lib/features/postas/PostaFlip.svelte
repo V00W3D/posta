@@ -24,7 +24,7 @@
 	import { createAction } from '$lib/core/async.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { formatoFechaSeguro, haceRelativo } from '$lib/utils/format';
-	import { acotar, acotarAntiTapa } from '$lib/features/postas/tablero';
+	import { acotar, acotarAntiTapa, encajarGrid } from '$lib/features/postas/tablero';
 	import { avatarColor } from '$lib/features/postas/papel';
 	import Badge from '$lib/design-system/primitives/Badge.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -119,6 +119,9 @@
 		const dist = Math.hypot(e.clientX - inicioX, e.clientY - inicioY);
 		if (arrastrando) {
 			arrastrando = false;
+			// Se mueve libre pero al soltar encaja a la celda (snap visible + persiste encajado).
+			px = encajarGrid(acotar(px));
+			py = encajarGrid(acotar(py));
 			onmover(posta.id, px, py);
 			return;
 		}

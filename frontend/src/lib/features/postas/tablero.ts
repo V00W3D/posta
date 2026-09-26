@@ -2,6 +2,13 @@
 // ROLE: Posiciones del tablero libre — abanico inicial y límites.
 // RESPONSIBILITY: Solo calcular x/y iniciales y acotar al paño.
 // MAIN OPERATION: posicionInicial.
+// NOTA: z es orden local por último tocado (frente en TableroPapelitos),
+// sin persistir; acá no hay zDePila a propósito.
+
+/** Ancho/alto del papelito y paso de la tira horizontal (px). */
+/** Celda de la grilla de posiciones (px). La posición persistida de cada
+ *  posta es su celda (x,y múltiplos de GRID); z sigue local, sin persistir. */
+export const GRID = 24;
 
 /** Ancho/alto del papelito y paso de la tira horizontal (px). */
 export const TABLERO = { w: 320, gapX: 420, gapY: 420, filas: 1 } as const;
@@ -14,11 +21,30 @@ export function acotar(v: number): number {
 	return Math.min(POS_MAX, Math.max(0, Math.round(v)));
 }
 
+/** Redondea una coordenada a la celda (múltiplo de GRID), acotada al paño. */
+export function encajarGrid(v: number): number {
+	return acotar(Math.round(v / GRID) * GRID);
+}
+
+/** Celdas que ocupa un papel de 320×~300 con su esquina en (x, y).
+ *  Devuelve las esquinas de celda que pisa (esquina encajada + ancho/alto
+ *  en celdas). Puro y testeable. */
+export function celdaDe(x: number, y: number, w = TABLERO.w, h = 300): { col: number; fila: number; cols: number; filas: number } {
+	const cx = encajarGrid(x);
+	const cy = encajarGrid(y);
+	return {
+		col: cx / GRID,
+		fila: cy / GRID,
+		cols: Math.max(1, Math.ceil(w / GRID)),
+		filas: Math.max(1, Math.ceil(h / GRID))
+	};
+}
+
 /** Posición en tira horizontal para las postas sin pos_x/pos_y (índice en la lista). */
 export function posicionInicial(i: number): { x: number; y: number } {
 	return {
-		x: 24 + Math.floor(i / TABLERO.filas) * TABLERO.gapX,
-		y: 24 + (i % TABLERO.filas) * TABLERO.gapY
+		x: encajarGrid(24 + Math.floor(i / TABLERO.filas) * TABLERO.gapX),
+		y: encajarGrid(24 + (i % TABLERO.filas) * TABLERO.gapY)
 	};
 }
 
@@ -27,7 +53,7 @@ export function posicionInicial(i: number): { x: number; y: number } {
 export function posicionGrilla(i: number, columnas = 4): { x: number; y: number } {
 	const col = i % columnas;
 	const fila = Math.floor(i / columnas);
-	return { x: 24 + col * TABLERO.gapX, y: 24 + fila * TABLERO.gapY };
+	return { x: encajarGrid(24 + col * TABLERO.gapX), y: encajarGrid(24 + fila * TABLERO.gapY) };
 }
 
 /** Ancho del paño según cantidad (para el scroll horizontal). */
@@ -55,11 +81,14 @@ export function seSolapan(a: Caja, b: Caja): boolean {
 /**
  * Acota un papel para nunca tapar del todo a un hermano: cada hermano
  * conserva una franja visible mínima (ver franjaMinima). Puro y testeable.
+ * La regla se evalúa sobre celdas: candidato y hermanos se encajan a la
+ * grilla antes de comparar y el resultado sale encajado.
  */
 export function acotarAntiTapa(nx: number, ny: number, w: number, h: number, hermanos: Caja[]): { x: number; y: number } {
-	let cx = nx;
-	let cy = ny;
-	for (const r of hermanos) {
+	let cx = encajarGrid(nx);
+	let cy = encajarGrid(ny);
+	const fijos = hermanos.map((r) => ({ ...r, x: encajarGrid(r.x), y: encajarGrid(r.y) }));
+	for (const r of fijos) {
 		const yo = { x: cx, y: cy, w, h };
 		if (!seSolapan(yo, r)) continue;
 		const visX = Math.min(yo.x + w, r.x + r.w) - Math.max(yo.x, r.x);
@@ -73,17 +102,27 @@ export function acotarAntiTapa(nx: number, ny: number, w: number, h: number, her
 		void ocultaX;
 		if (quedaW >= fx || quedaH >= fy) continue;
 		// Lo tapa del todo: se corre por el eje de menor desplazamiento.
+		// Las opciones se encajan a la celda y se elige la más cercana que
+		// deje la franja (el encaje puede achicar el margen exacto).
 		const opIzq = r.x - w + fx;
 		const opDer = r.x + r.w - fx;
 		const opArr = r.y - h + fy;
 		const opAba = r.y + r.h - fy;
 		const opts = [
-			{ v: opIzq, c: Math.abs(cx - opIzq) },
-			{ v: opDer, c: Math.abs(cx - opDer) },
-			{ v: opArr, c: Math.abs(cy - opArr), ejeY: true },
-			{ v: opAba, c: Math.abs(cy - opAba), ejeY: true }
+			{ v: encajarGrid(opIzq), c: Math.abs(cx - encajarGrid(opIzq)) },
+			{ v: encajarGrid(opDer), c: Math.abs(cx - encajarGrid(opDer)) },
+			{ v: encajarGrid(opArr), c: Math.abs(cy - encajarGrid(opArr)), ejeY: true },
+			{ v: encajarGrid(opAba), c: Math.abs(cy - encajarGrid(opAba)), ejeY: true }
 		].sort((a, b) => a.c - b.c);
-		const mejor = opts[0];
+		const deja = (o: { v: number; ejeY?: boolean }): boolean => {
+			const px = o.ejeY ? cx : o.v;
+			const py = o.ejeY ? o.v : cy;
+			if (!seSolapan({ x: px, y: py, w, h }, r)) return true;
+			const qw = r.w - (Math.min(px + w, r.x + r.w) - Math.max(px, r.x));
+			const qh = r.h - (Math.min(py + h, r.y + r.h) - Math.max(py, r.y));
+			return qw >= fx || qh >= fy;
+		};
+		const mejor = opts.find(deja) ?? opts[0];
 		if ((mejor as { ejeY?: boolean }).ejeY) cy = (mejor as { v: number }).v;
 		else cx = (mejor as { v: number }).v;
 	}

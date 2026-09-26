@@ -10,7 +10,7 @@
 
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import type { Posta } from '$lib/domain/posta';
-	import { anchoPano, posicionGrilla, posicionInicial, seSolapan } from '$lib/features/postas/tablero';
+	import { anchoPano, encajarGrid, posicionGrilla, posicionInicial, seSolapan } from '$lib/features/postas/tablero';
 	import { postasApi } from '$lib/features/postas/api';
 	import { suscribirTablero, type EstadoVivo } from '$lib/features/postas/vivo';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -67,7 +67,7 @@
 		if (ev.tipo === 'movida' && typeof ev.x === 'number' && typeof ev.y === 'number') {
 			const hace = Date.now() - (movidoLocal.get(ev.id) ?? 0);
 			if (hace < 2000) return;
-			pos = new Map(pos).set(ev.id, { x: ev.x, y: ev.y });
+			pos = new Map(pos).set(ev.id, { x: encajarGrid(ev.x), y: encajarGrid(ev.y) });
 			return;
 		}
 		if (ev.tipo === 'creada' || ev.tipo === 'resuelta' || ev.tipo === 'borrada') {
@@ -94,7 +94,7 @@
 		const m = new Map(pos);
 		lista.forEach((p, i) => {
 			if (!m.has(p.id)) {
-				m.set(p.id, p.pos_x != null && p.pos_y != null ? { x: p.pos_x, y: p.pos_y } : posicionInicial(i));
+				m.set(p.id, p.pos_x != null && p.pos_y != null ? { x: encajarGrid(p.pos_x), y: encajarGrid(p.pos_y) } : posicionInicial(i));
 			}
 		});
 		if (m.size !== pos.size) pos = m;
@@ -153,10 +153,12 @@
 	}
 
 	// Propósito: actualiza optimista y persiste al soltar con throttle de 500 ms.
+	// Guarda siempre encajado a la celda (el papel ya suelta encajado; acá se refuerza).
 	async function mover(id: string, x: number, y: number) {
-		pos = new Map(pos).set(id, { x, y });
+		const q = { x: encajarGrid(x), y: encajarGrid(y) };
+		pos = new Map(pos).set(id, q);
 		movidoLocal.set(id, Date.now());
-		pendientes.set(id, { x, y });
+		pendientes.set(id, q);
 		const ahora = Date.now();
 		if (ahora - ultimoEnvio < 500) return;
 		ultimoEnvio = ahora;

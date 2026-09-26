@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { acotar, anchoPano, acotarAntiTapa, deslizarSinSolape, franjaMinima, posicionGrilla, posicionInicial, seSolapan } from '$lib/features/postas/tablero';
+import { acotar, anchoPano, acotarAntiTapa, celdaDe, deslizarSinSolape, encajarGrid, franjaMinima, GRID, posicionGrilla, posicionInicial, seSolapan } from '$lib/features/postas/tablero';
 
 describe('tablero', () => {
 	it('tira horizontal: 1 fila', () => {
 		expect(posicionInicial(0)).toEqual({ x: 24, y: 24 });
-		expect(posicionInicial(1)).toEqual({ x: 24 + 420, y: 24 });
+		expect(posicionInicial(1)).toEqual({ x: 24 + 432, y: 24 });
 		expect(posicionInicial(2)).toEqual({ x: 24 + 840, y: 24 });
 	});
 	it('ancho del paño según cantidad', () => {
@@ -17,8 +17,35 @@ describe('tablero', () => {
 	});
 	it('grilla prolija: 4 columnas', () => {
 		expect(posicionGrilla(0)).toEqual({ x: 24, y: 24 });
-		expect(posicionGrilla(4)).toEqual({ x: 24, y: 24 + 420 });
-		expect(posicionGrilla(5)).toEqual({ x: 24 + 420, y: 24 + 420 });
+		expect(posicionGrilla(4)).toEqual({ x: 24, y: 24 + 432 });
+		expect(posicionGrilla(5)).toEqual({ x: 24 + 432, y: 24 + 432 });
+	});
+	it('grilla: GRID 24, encaje y celdas', () => {
+		expect(GRID).toBe(24);
+		expect(encajarGrid(10)).toBe(0);
+		expect(encajarGrid(13)).toBe(24);
+		expect(encajarGrid(444)).toBe(456);
+		expect(encajarGrid(-5)).toBe(0);
+		expect(encajarGrid(6000)).toBe(5000);
+		// Un papel de 320×300 ocupa 14×13 celdas desde su esquina encajada.
+		expect(celdaDe(10, 13)).toEqual({ col: 0, fila: 1, cols: 14, filas: 13 });
+		expect(celdaDe(444, 24)).toEqual({ col: 19, fila: 1, cols: 14, filas: 13 });
+	});
+	it('siembra y ordenar salen encajados', () => {
+		for (const i of [0, 1, 2, 3, 4, 5, 9]) {
+			const a = posicionInicial(i);
+			const b = posicionGrilla(i);
+			expect(a.x % GRID).toBe(0);
+			expect(a.y % GRID).toBe(0);
+			expect(b.x % GRID).toBe(0);
+			expect(b.y % GRID).toBe(0);
+		}
+	});
+	it('anti-tapa evalúa sobre celdas y devuelve encajado', () => {
+		const hermano = { x: 410, y: 30, w: 320, h: 300 };
+		const r = acotarAntiTapa(400, 24, 320, 300, [hermano]);
+		expect(r.x % GRID).toBe(0);
+		expect(r.y % GRID).toBe(0);
 	});
 	it('desliza sin solapar por el eje de menor penetración', () => {
 		const hermano = { x: 400, y: 24, w: 320, h: 300 };
@@ -36,8 +63,8 @@ describe('tablero', () => {
 	});
 	it('anti-tapa: solape parcial se permite, tapa total se corre', () => {
 		const hermano = { x: 400, y: 24, w: 320, h: 300 };
-		// Parcial (le queda franja): no se toca.
-		expect(acotarAntiTapa(300, 24, 320, 300, [hermano])).toEqual({ x: 300, y: 24 });
+		// Parcial (le queda franja): no se toca, salvo el encaje a la celda.
+		expect(acotarAntiTapa(300, 24, 320, 300, [hermano])).toEqual({ x: 312, y: 24 });
 		// Tapa total: se corre dejando franja de 80px.
 		const r = acotarAntiTapa(400, 24, 320, 300, [hermano]);
 		const quedaW = hermano.w - (Math.min(r.x + 320, hermano.x + hermano.w) - Math.max(r.x, hermano.x));
