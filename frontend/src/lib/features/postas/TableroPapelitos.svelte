@@ -24,6 +24,7 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import PostaFlip from '$lib/features/postas/PostaFlip.svelte';
 	import PilaExplorador from '$lib/features/postas/PilaExplorador.svelte';
+	import { Bell, ChevronLeft, ChevronRight, Layers, Link2, Maximize, Minimize, Moon, Shuffle, Sun, X } from '@lucide/svelte';
 
 	interface Props {
 		postas: Posta[];
@@ -630,7 +631,7 @@
 			movidoLocal.delete(ev.id);
 			// Limpieza: las entradas viejas de otros papeles no se acumulan.
 			for (const [k, t] of movidoLocal) if (Date.now() - t >= 2000) movidoLocal.delete(k);
-			// La transición CSS de .papel-drag (left/top 220ms) anima el viaje;
+			// La transición CSS de .papel-drag (left/top con token slow) anima el viaje;
 			// el halo marca las manos ajenas mientras se percibe el movimiento.
 			pos = new Map(pos).set(ev.id, { x: encajarGrid(ev.x), y: encajarGrid(ev.y) });
 			const v = new Set(viajando);
@@ -725,7 +726,7 @@
 		camX = acotar(x);
 		camY = acotar(y);
 		if (suave && !calma) {
-			nodo.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 200 });
+			nodo.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 180 });
 		}
 		actualizarVista();
 	}
@@ -1087,7 +1088,7 @@
 
 <div class="pointer-events-none fixed inset-x-0 top-12 z-40 flex shrink-0 flex-wrap items-center justify-between gap-2 px-2" class:noche-panel={noche}>
 	<p
-		class="pointer-events-auto bg-paper/90 px-1 text-caption text-ink-600"
+		class="pointer-events-auto bg-paper px-1 text-caption text-ink-600"
 		role="status"
 		aria-label={estadoVivo === 'en-vivo' ? 'Tablero en vivo' : 'Tablero reconectando'}
 	>
@@ -1097,11 +1098,11 @@
 			class:bg-caution={estadoVivo !== 'en-vivo'}
 			aria-hidden="true"
 		></span>{estadoVivo === 'en-vivo' ? 'en vivo' : 'reconectando…'}{#if estadoVivo === 'en-vivo' && !limpio} · {textoPresencia(presencia)}{/if}</p>
-	<div class="toolbar-feria pointer-events-auto flex max-w-full flex-wrap items-center gap-1 overflow-x-auto border border-ink-900 bg-paper/95 px-1 py-1 shadow-sm" role="toolbar" aria-label="Vista del tablón">
+	<div class="toolbar-feria pointer-events-auto flex max-w-full flex-wrap items-center gap-1 overflow-x-auto border border-ink-900 bg-paper px-1 py-1 shadow-sm" role="toolbar" aria-label="Vista del tablón">
 		<div class="relative shrink-0">
 			<button
 				type="button"
-				class="cursor-pointer border border-ink-900 bg-paper px-2 py-1 text-micro font-bold shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+				class="flex min-h-[44px] cursor-pointer items-center gap-1 border border-ink-900 bg-paper px-2 py-1 text-micro font-bold shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
 				aria-label={pilas.length > 0 ? `Pilas, ${pilas.length} para explorar` : 'Pilas: todavía no hay pilas'}
 				title={pilas.length > 0 ? 'Elegí una pila para explorar' : 'Todavía no hay pilas: se arman cuando dos papelitos se solapan'}
 				aria-expanded={selectorPilas}
@@ -1109,7 +1110,7 @@
 				disabled={pilas.length === 0}
 				onclick={() => (selectorPilas = !selectorPilas)}
 			>
-				🗂️ Pilas{#if pilas.length > 0} ({pilas.length}){/if}
+				<Layers size={14} aria-hidden="true" /> Pilas{#if pilas.length > 0} ({pilas.length}){/if}
 			</button>
 			{#if selectorPilas && pilas.length > 0}
 				<ul
@@ -1138,17 +1139,17 @@
 		</div>
 		<button
 			type="button"
-			class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+			class="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border border-ink-900 px-2 py-1 text-micro font-bold"
 			aria-label="Copiar link de esta vista"
 			title="Copiar link de esta vista"
 			onclick={compartirVista}
 		>
-			🔗
+			<Link2 size={15} aria-hidden="true" />
 		</button>
 		{#if !limpio}
 			<button
 				type="button"
-				class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+				class="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1 border border-ink-900 px-2 py-1 text-micro font-bold"
 				aria-label={noVistos > 0 ? `Actividad, ${noVistos} avisos sin ver` : 'Actividad'}
 				title="Actividad"
 				onclick={() => {
@@ -1156,7 +1157,7 @@
 					if (actividadAbierta) noVistos = 0;
 				}}
 			>
-				🔔{#if noVistos > 0} {noVistos}{/if}
+				<Bell size={15} aria-hidden="true" />{#if noVistos > 0} {noVistos}{/if}
 			</button>
 		{/if}
 		<label class="sr-only" for="buscar-tablero">Buscar en el tablero</label>
@@ -1175,44 +1176,44 @@
 			</span>
 			<button
 				type="button"
-				class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+				class="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border border-ink-900 px-2 py-1 text-micro font-bold"
 				aria-label="Coincidencia anterior (Shift+Enter)"
 				title="Anterior (Shift+Enter)"
 				onclick={() => irBusqueda(-1)}
 			>
-				←
+				<ChevronLeft size={15} aria-hidden="true" />
 			</button>
 			<button
 				type="button"
-				class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+				class="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border border-ink-900 px-2 py-1 text-micro font-bold"
 				aria-label="Coincidencia siguiente (Enter)"
 				title="Siguiente (Enter)"
 				onclick={() => irBusqueda(1)}
 			>
-				→
+				<ChevronRight size={15} aria-hidden="true" />
 			</button>
 			<button
 				type="button"
-				class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+				class="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border border-ink-900 px-2 py-1 text-micro font-bold"
 				aria-label="Limpiar la búsqueda"
 				onclick={limpiarBusqueda}
 			>
-				✕
+				<X size={15} aria-hidden="true" />
 			</button>
 		{/if}
 		<details class="shrink-0 sm:hidden">
 			<summary class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold">Vista</summary>
 			<div class="fixed top-28 right-2 z-50 flex flex-col gap-1 border-2 border-ink-900 bg-paper p-2 shadow-md">
-				<button type="button" class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold" aria-label="Achicar el tablón" onclick={() => (zoom = acotarZoom(zoom - ZOOM.paso))}>− Achicar</button>
-				<button type="button" class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold" aria-label="Agrandar el tablón" onclick={() => (zoom = acotarZoom(zoom + ZOOM.paso))}>+ Agrandar</button>
-				<button type="button" class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold" aria-label={noche ? 'Pasar el tablón a modo día' : 'Pasar el tablón a modo noche'} aria-pressed={noche} onclick={alternarNoche}>{noche ? '☀️ Día' : '🌙 Noche'}</button>
-				<button type="button" class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold" aria-label={esCompleta ? 'Salir de la pantalla completa' : 'Ver el tablón en pantalla completa'} aria-pressed={esCompleta} onclick={alternarCompleta}>{esCompleta ? '🗗 Salir' : '⛶ Completa'}</button>
+				<button type="button" class="flex min-h-[44px] cursor-pointer items-center border border-ink-900 px-2 py-1 text-micro font-bold" aria-label="Achicar el tablón" onclick={() => (zoom = acotarZoom(zoom - ZOOM.paso))}>− Achicar</button>
+				<button type="button" class="flex min-h-[44px] cursor-pointer items-center border border-ink-900 px-2 py-1 text-micro font-bold" aria-label="Agrandar el tablón" onclick={() => (zoom = acotarZoom(zoom + ZOOM.paso))}>+ Agrandar</button>
+				<button type="button" class="flex min-h-[44px] cursor-pointer items-center gap-1 border border-ink-900 px-2 py-1 text-micro font-bold" aria-label={noche ? 'Pasar el tablón a modo día' : 'Pasar el tablón a modo noche'} aria-pressed={noche} onclick={alternarNoche}>{#if noche}<Sun size={14} aria-hidden="true" /> Día{:else}<Moon size={14} aria-hidden="true" /> Noche{/if}</button>
+				<button type="button" class="flex min-h-[44px] cursor-pointer items-center gap-1 border border-ink-900 px-2 py-1 text-micro font-bold" aria-label={esCompleta ? 'Salir de la pantalla completa' : 'Ver el tablón en pantalla completa'} aria-pressed={esCompleta} onclick={alternarCompleta}>{#if esCompleta}<Minimize size={14} aria-hidden="true" /> Salir{:else}<Maximize size={14} aria-hidden="true" /> Completa{/if}</button>
 			</div>
 		</details>
 		{#if !limpio}
 			<button
 				type="button"
-				class="hidden cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold sm:block"
+				class="hidden min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border border-ink-900 px-2 py-1 text-micro font-bold sm:flex"
 				aria-label="Achicar el tablón"
 				onclick={() => (zoom = acotarZoom(zoom - ZOOM.paso))}
 			>
@@ -1220,7 +1221,7 @@
 			</button>
 			<button
 				type="button"
-				class="hidden cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold sm:block"
+				class="hidden min-h-[44px] cursor-pointer items-center border border-ink-900 px-2 py-1 text-micro font-bold sm:flex"
 				aria-label="Restablecer el zoom al 100%"
 				title="Restablecer el zoom"
 				onclick={() => (zoom = 1)}
@@ -1229,7 +1230,7 @@
 			</button>
 			<button
 				type="button"
-				class="hidden cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold sm:block"
+				class="hidden min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border border-ink-900 px-2 py-1 text-micro font-bold sm:flex"
 				aria-label="Agrandar el tablón"
 				onclick={() => (zoom = acotarZoom(zoom + ZOOM.paso))}
 			>
@@ -1237,24 +1238,24 @@
 			</button>
 			<button
 				type="button"
-				class="hidden cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold sm:block"
+				class="hidden min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border border-ink-900 px-2 py-1 text-micro font-bold sm:flex"
 				aria-label={noche ? 'Pasar el tablón a modo día' : 'Pasar el tablón a modo noche'}
 				aria-pressed={noche}
 				title="Modo noche del tablón"
 				onclick={alternarNoche}
 			>
-				{noche ? '☀️' : '🌙'}
+				{#if noche}<Sun size={15} aria-hidden="true" />{:else}<Moon size={15} aria-hidden="true" />{/if}
 			</button>
 		{/if}
 		<button
 			type="button"
-			class="hidden cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold sm:block"
+			class="hidden min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border border-ink-900 px-2 py-1 text-micro font-bold sm:flex"
 			aria-label={esCompleta ? 'Salir de la pantalla completa' : 'Ver el tablón en pantalla completa'}
 			aria-pressed={esCompleta}
 			title="Pantalla completa del paño (Esc para salir)"
 			onclick={alternarCompleta}
 		>
-			{esCompleta ? '🗗' : '⛶'}
+			{#if esCompleta}<Minimize size={15} aria-hidden="true" />{:else}<Maximize size={15} aria-hidden="true" />{/if}
 		</button>
 	</div>
 </div>
@@ -1324,7 +1325,7 @@
 				>
 					<button
 						type="button"
-						class="cursor-pointer border-2 border-ink-900 bg-caution px-3 py-1 text-body font-black shadow-md"
+						class="flex min-h-[44px] cursor-pointer items-center border-2 border-ink-900 bg-caution px-3 py-1 text-body font-black shadow-md"
 						aria-label="+{debajo} debajo de {p.titulo}. Tocá para abrir el explorador de la pila; mantené pulsado para espiar la de arriba"
 						title="+{debajo} debajo — tocá para abrir el explorador, mantené para espiar"
 						onclick={() => {
@@ -1344,12 +1345,12 @@
 					{#if gorda}
 						<button
 							type="button"
-							class="cursor-pointer border border-ink-900 bg-paper px-2 py-0.5 text-caption font-bold"
+							class="flex min-h-[44px] cursor-pointer items-center gap-1 border border-ink-900 bg-paper px-2 py-0.5 text-caption font-bold"
 							aria-label="Desparramar la pila de {pila.length} en abanico"
 							title="Desparrama en abanico. Solo tus papelitos se guardan; los ajenos se mueven solo en tu vista y vuelven al recargar"
 							onclick={() => desparramar(pila)}
 						>
-							Desparramar 🃏
+							<Shuffle size={13} aria-hidden="true" /> Desparramar
 						</button>
 					{/if}
 				</div>
@@ -1362,7 +1363,7 @@
 				{@const cat = catBurbuja(g)}
 				<button
 					type="button"
-					class="absolute flex h-16 w-16 cursor-pointer items-center justify-center rounded-full border-4 bg-paper text-body font-black shadow-md"
+					class="absolute flex h-16 w-16 cursor-pointer items-center justify-center rounded-full border-4 border-ink-900 bg-paper text-body font-black shadow-md"
 					style="left: {c.x}px; top: {c.y}px; {cat ? `border-color: ${categorias.acentoDe(cat)};` : ''}"
 					aria-label="{g.length} postas acá, acercar"
 					title="{g.length} postas acá — tocá para acercar"
@@ -1441,7 +1442,7 @@
 			{#if tour > 0}
 				<button
 					type="button"
-					class="cursor-pointer border border-ink-900 px-2 py-1 text-caption font-bold"
+					class="flex min-h-[44px] cursor-pointer items-center border border-ink-900 bg-paper px-2 py-1 text-caption font-bold"
 					onclick={() => (tour -= 1)}
 				>
 					Atrás
@@ -1450,7 +1451,7 @@
 			{#if tour < 2}
 				<button
 					type="button"
-					class="cursor-pointer border border-ink-900 bg-brand px-2 py-1 text-caption font-bold text-paper"
+					class="flex min-h-[44px] cursor-pointer items-center border border-ink-900 bg-brand px-2 py-1 text-caption font-bold text-paper"
 					onclick={() => (tour += 1)}
 				>
 					Siguiente
@@ -1458,7 +1459,7 @@
 			{:else}
 				<button
 					type="button"
-					class="cursor-pointer border border-ink-900 bg-brand px-2 py-1 text-caption font-bold text-paper"
+					class="flex min-h-[44px] cursor-pointer items-center border border-ink-900 bg-brand px-2 py-1 text-caption font-bold text-paper"
 					onclick={cerrarTour}
 				>
 					¡A pegar!
@@ -1466,7 +1467,7 @@
 			{/if}
 			<button
 				type="button"
-				class="cursor-pointer px-2 py-1 text-caption underline"
+				class="flex min-h-[44px] cursor-pointer items-center px-2 py-1 text-caption underline"
 				onclick={cerrarTour}
 			>
 				Omitir
@@ -1476,7 +1477,7 @@
 {/if}
 <style>
 	.tour-paso {
-		animation: tour-entrar 220ms var(--ease-out);
+		animation: tour-entrar var(--duration-slow) var(--ease-out);
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.tour-paso {
@@ -1572,9 +1573,9 @@
 	.minimapa-noche {
 		background-color: var(--color-noche-panel);
 	}
-	/* Zoom de cámara: transición suave, instantáneo con reduced-motion. */
+	/* Zoom de cámara: transición suave con token base, instantáneo con reduced-motion. */
 	.zoom-pano {
-		transition: transform 180ms var(--ease-out);
+		transition: transform var(--duration-base) var(--ease-out);
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.zoom-pano {
@@ -1610,10 +1611,11 @@
 	}
 	.toolbar-feria > button, .toolbar-feria > div > button { flex-shrink: 0; }
 	.toolbar-feria input[type='search'] { min-width: 8rem; }
-	/* Paneles sobre el paño: estética feria coherente (borde, sombra, aire). */
+	/* Paneles sobre el paño: superficie sólida (sin translucidez) para
+	 * legibilidad sobre los papelitos (R44); estética feria coherente. */
 	.panel-feria {
 		border: 2px solid var(--color-ink-900);
-		background: color-mix(in srgb, var(--color-paper) 96%, transparent);
+		background: var(--color-paper);
 		box-shadow: var(--shadow-md);
 	}
 	.marco-madera.noche ~ .panel-actividad,

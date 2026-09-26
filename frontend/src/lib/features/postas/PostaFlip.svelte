@@ -36,6 +36,7 @@
 	import PostaDetalles from '$lib/features/postas/PostaDetalles.svelte';
 	import { urlMapaEmbed } from '$lib/features/postas/mapa';
 	import PostaPapel from '$lib/features/postas/PostaPapel.svelte';
+	import { Pin } from '@lucide/svelte';
 
 	interface Props {
 		posta: Posta;
@@ -245,7 +246,7 @@
 >
 	<PostaPapel id={posta.id} estilo={posta.estilo} pin={accent} categoria={posta.categoria}>
 		{#if alfiler}
-			<span class="alfiler" aria-hidden="true">📌</span>
+			<span class="alfiler" aria-hidden="true"><Pin size={22} /></span>
 		{/if}
 		<div class="flip" class:girada>
 			<!-- Frente: título + autor + foto mini -->
@@ -350,7 +351,7 @@
 	.flip {
 		position: relative;
 		transform-style: preserve-3d;
-		transition: transform 600ms ease;
+		transition: transform calc(var(--duration-slow) * 2) ease;
 	}
 	.flip.girada {
 		transform: rotateY(180deg);
@@ -375,8 +376,8 @@
 	}
 	.papel-drag {
 		transition:
-			left 220ms var(--ease-out),
-			top 220ms var(--ease-out),
+			left var(--duration-slow) var(--ease-out),
+			top var(--duration-slow) var(--ease-out),
 			filter var(--duration-base) var(--ease-out),
 			transform var(--duration-base) var(--ease-out);
 	}
@@ -411,7 +412,7 @@
 		outline: 3px solid var(--color-brand);
 		outline-offset: 3px;
 	}
-	/* Alfiler de la de arriba de la pila: clavado de 300ms, quieto con reduced-motion. */
+	/* Alfiler de la de arriba de la pila: clavado con token slow, quieto con reduced-motion. */
 	.alfiler {
 		position: absolute;
 		top: -14px;
@@ -419,7 +420,7 @@
 		z-index: 5;
 		font-size: 1.6rem;
 		transform: translateX(-50%);
-		animation: clavar 300ms var(--ease-out);
+		animation: clavar var(--duration-slow) var(--ease-out);
 		pointer-events: none;
 	}
 	@keyframes clavar {

@@ -11,6 +11,7 @@ import { papelDeCategoria } from '$lib/features/postas/papel';
 import { categorias } from '$lib/stores/categorias.svelte';
 import { haceRelativo } from '$lib/utils/format';
 import Modal from '$lib/design-system/primitives/Modal.svelte';
+import { Pin, RotateCw, X } from '@lucide/svelte';
 import PostaDetalles from '$lib/features/postas/PostaDetalles.svelte';
 import ZonaBadge from '$lib/features/postas/ZonaBadge.svelte';
 
@@ -92,29 +93,29 @@ $effect(() => {
 	bind:this={panelRef}
 	aria-label="Explorador de la pila, {postas.length} postas"
 	tabindex="-1"
-	class="explorador panel-feria absolute top-0 right-0 bottom-0 z-40 flex w-72 max-w-full flex-col border-l-2 border-ink-900 bg-paper/98 shadow-lg"
+	class="explorador panel-feria absolute top-0 right-0 bottom-0 z-40 flex w-72 max-w-full flex-col border-l-2 border-ink-900 bg-paper shadow-lg"
 >
 	<header class="flex items-center justify-between gap-2 border-b border-ink-300 px-3 py-2">
-		<h2 class="text-body font-black text-ink-900">📌 {postas.length} postas</h2>
+		<h2 class="text-body font-black text-ink-900"><Pin size={15} class="mr-1 inline-block align-middle" aria-hidden="true" /> {postas.length} postas</h2>
 		<div class="flex gap-1">
 			{#if onciclar}
 				<button
 					type="button"
-					class="cursor-pointer border border-ink-900 px-2 py-0.5 text-caption font-bold"
+					class="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border border-ink-900 px-2 py-0.5 text-caption font-bold"
 					aria-label="Traer la siguiente de la pila al frente"
 					title="Rota la pila: la siguiente pasa arriba"
 					onclick={onciclar}
 				>
-					🔄
+					<RotateCw size={15} aria-hidden="true" />
 				</button>
 			{/if}
 			<button
 				type="button"
-				class="cursor-pointer border border-ink-900 px-2 py-0.5 text-caption font-bold"
+				class="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border border-ink-900 px-2 py-0.5 text-caption font-bold"
 				aria-label="Cerrar el explorador de la pila"
 				onclick={onclose}
 			>
-				✕
+				<X size={15} aria-hidden="true" />
 			</button>
 		</div>
 	</header>
@@ -188,11 +189,11 @@ $effect(() => {
 <style>
 	.panel-feria {
 		border: 2px solid var(--color-ink-900);
-		background: color-mix(in srgb, var(--color-paper) 98%, transparent);
+		background: var(--color-paper);
 		box-shadow: var(--shadow-md);
 	}
 	.explorador {
-		animation: entrar 180ms var(--ease-out);
+		animation: entrar var(--duration-base) var(--ease-out);
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.explorador {

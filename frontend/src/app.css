@@ -35,6 +35,7 @@
 	 * "110ms cubic-bezier(...)" es un transition-duration inválido) --- */
 	--duration-fast: 110ms;
 	--duration-base: 180ms;
+	--duration-slow: 300ms;
 	--ease-out: cubic-bezier(0.4, 0, 0.2, 1);
 
 	/* --- Layout --- */
