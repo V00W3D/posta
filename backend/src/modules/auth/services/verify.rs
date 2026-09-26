@@ -37,7 +37,10 @@ fn clave(user_id: &Uuid, kind: &str) -> String {
 /// Anota un fallo; al agotar el cupo devuelve los segundos de espera.
 /// Las entradas vencidas se purgan en cada pasada para acotar el mapa.
 fn anota_fallo(user_id: &Uuid, kind: &str, ahora: std::time::Instant) -> Result<(), u64> {
-    let mut guard = FALLOS.lock().expect("lock de rate-limit envenenado");
+    // Lock envenenado: fail-open (permite el intento) en vez de panicar el worker.
+    let Ok(mut guard) = FALLOS.lock() else {
+        return Ok(());
+    };
     let mapa = guard.get_or_insert_with(std::collections::HashMap::new);
     mapa.retain(|_, (_, inicio)| ahora.duration_since(*inicio).as_secs() < VENTANA_SEGS);
     let k = clave(user_id, kind);
@@ -91,7 +94,7 @@ impl Sender for EmailChannel {
         "vemail"
     }
     fn send(dest: &str, code: &str) {
-        tracing::info!(canal = "email", destino = %dest, codigo = %code, "código de verificación (sin SMTP real)");
+        tracing::info!(canal = "email", destino = %enmascarar(dest), codigo_hash = %hash_corto(code), "código de verificación enviado (sin SMTP real)");
     }
 }
 
@@ -103,8 +106,29 @@ impl Sender for SmsChannel {
         "vphone"
     }
     fn send(dest: &str, code: &str) {
-        tracing::info!(canal = "sms", destino = %dest, codigo = %code, "código de verificación (sin SMS real)");
+        tracing::info!(canal = "sms", destino = %enmascarar(dest), codigo_hash = %hash_corto(code), "código de verificación enviado (sin SMS real)");
     }
+}
+
+/// Huella corta del código para depurar sin exponer el secreto (8 hex del SHA-256).
+fn hash_corto(code: &str) -> String {
+    hash_token(code).chars().take(8).collect()
+}
+
+/// Enmascara el destino: muestra parcial para depurar sin exponerlo entero
+/// (`j***@example.com`, `+549***4567`; lo muy corto va casi todo tapado).
+fn enmascarar(dest: &str) -> String {
+    if let Some((local, dom)) = dest.split_once('@') {
+        let l: Vec<char> = local.chars().collect();
+        let visible: String = l.iter().take(1).collect();
+        return format!("{visible}***@{dom}");
+    }
+    let d: Vec<char> = dest.chars().collect();
+    if d.len() <= 4 {
+        return "***".to_string();
+    }
+    let ultimos: String = d[d.len() - 4..].iter().collect();
+    format!("***{ultimos}")
 }
 
 /// Genera un código de 6 dígitos (100000 a 999999, nunca con cero inicial).
@@ -254,5 +278,17 @@ mod tests {
         assert!(anota_fallo(&uid, "email_verification", inicio).is_err());
         let despues = inicio + std::time::Duration::from_secs(VENTANA_SEGS + 1);
         assert!(anota_fallo(&uid, "email_verification", despues).is_ok());
+    }
+
+    #[test]
+    fn enmascara_sin_exponer_secreto() {
+        let m = enmascarar("juan@example.com");
+        assert!(m.contains("@example.com"));
+        assert!(!m.contains("juan"));
+        let t = enmascarar("+5493811234567");
+        assert!(t.ends_with("4567"));
+        assert!(!t.contains("381123"));
+        assert_eq!(hash_corto("123456").len(), 8);
+        assert_ne!(hash_corto("123456"), hash_corto("123457"));
     }
 }

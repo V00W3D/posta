@@ -11,7 +11,7 @@
 //                  (crear, turno, publicar, descartar) + 1 de voz
 //                  (POST /voz/transcribir, WAV→texto whisper-tiny local) +
 //                  3 de admin (listar, rol, baja) + GET/HEAD / de salud = 35.
-// DEFINES: METRICAS (medido el 26/09/2026).
+// DEFINES: METRICAS y METRICAS_SISTEMA (medido el 26/09/2026).
 
 export type Metrica = { valor: number; etiqueta: string; unidad?: string };
 export const METRICAS_SISTEMA: Record<string, Metrica> = {
@@ -23,19 +23,19 @@ export const METRICAS_SISTEMA: Record<string, Metrica> = {
 	funcionesDb: { valor: 4, etiqueta: 'Funciones DB' },
 	triggersDb: { valor: 7, etiqueta: 'Triggers' },
 	testsBackend: { valor: 47, etiqueta: 'Tests backend' }
-} as const;
+};
 
 /** Cifras verificadas en el repo el 26/09/2026. Si cambian, se cambian acá. */
 export const METRICAS = {
 	fechaMedicion: '26/09/2026',
-	testsFrontend: 122,
-	testsFrontendArchivos: 13,
-	testsBackend: 47,
-	endpoints: 35,
-	tablas: 16,
-	vistas: 4,
-	funcionesDb: 4,
-	triggersDb: 7,
+	testsFrontend: METRICAS_SISTEMA.testsFrontend.valor,
+	testsFrontendArchivos: METRICAS_SISTEMA.testsFrontendArchivos.valor,
+	testsBackend: METRICAS_SISTEMA.testsBackend.valor,
+	endpoints: METRICAS_SISTEMA.endpoints.valor,
+	tablas: METRICAS_SISTEMA.tablas.valor,
+	vistas: METRICAS_SISTEMA.vistas.valor,
+	funcionesDb: METRICAS_SISTEMA.funcionesDb.valor,
+	triggersDb: METRICAS_SISTEMA.triggersDb.valor,
 	horasTfiExigidas: 95,
 	seguimientosMinimos: 3
 } as const;

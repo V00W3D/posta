@@ -13,14 +13,22 @@ use crate::utils::error::AppError;
 use crate::utils::res;
 use crate::utils::routes::{Access, DocResponse, Entry, Method, RouteSpec};
 
-/// Abre un borrador con el primer texto y responde 201.
+/// Abre un borrador con el primer texto y responde 201 con `Location: /borradores/{id}`.
+/// El cuerpo no cambia: el header es aditivo.
 async fn crear_handler(
     me: AuthUser,
     b: web::Json<TurnoInput>,
 ) -> Result<actix_web::HttpResponse, AppError> {
     let input = b.into_inner();
     <TurnoInput as validator::Validate>::validate(&input)?;
-    Ok(res::status(201).json(services::crear(Id::new(me.user_id), input.texto).await?))
+    let out = services::crear(Id::new(me.user_id), input.texto).await?;
+    let location = format!("/borradores/{}", out.borrador_id);
+    let mut res = res::status(201).json(out);
+    res.headers_mut().insert(
+        actix_web::http::header::LOCATION,
+        location.parse().map_err(|e| AppError::internal(format!("location: {e}")))?,
+    );
+    Ok(res)
 }
 
 /// Suma un turno al borrador y responde 200 con la previa actualizada.
@@ -34,12 +42,20 @@ async fn turno_handler(
     Ok(res::status(200).json(services::turno(Id::new(me.user_id), id.into_inner(), input.texto).await?))
 }
 
-/// Publica el borrador como posta y responde 201.
+/// Publica el borrador como posta y responde 201 con `Location: /postas/{id}`.
+/// El cuerpo no cambia: el header es aditivo.
 async fn publicar_handler(
     me: AuthUser,
     id: web::Path<Uuid>,
 ) -> Result<actix_web::HttpResponse, AppError> {
-    Ok(res::status(201).json(services::publicar(Id::new(me.user_id), id.into_inner()).await?))
+    let out = services::publicar(Id::new(me.user_id), id.into_inner()).await?;
+    let location = format!("/postas/{}", out.id);
+    let mut res = res::status(201).json(out);
+    res.headers_mut().insert(
+        actix_web::http::header::LOCATION,
+        location.parse().map_err(|e| AppError::internal(format!("location: {e}")))?,
+    );
+    Ok(res)
 }
 
 /// Descarta el borrador y responde 200.

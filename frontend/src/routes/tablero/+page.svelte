@@ -52,6 +52,18 @@
 	onMount(() => {
 		categorias.load();
 		postas.load();
+		const cat = $page.url.searchParams.get('cat');
+		if (cat && cat.trim() !== '') categoriaElegida = cat;
+	});
+
+	// Filtro compartible: ?cat= refleja la categoría ('Todas' lo quita).
+	$effect(() => {
+		const url = new URL($page.url);
+		if (categoriaElegida === 'Todas') url.searchParams.delete('cat');
+		else url.searchParams.set('cat', categoriaElegida);
+		const actual = $page.url.search + $page.url.hash;
+		const proximo = url.search + url.hash;
+		if (actual !== proximo) goto(proximo || '/tablero', { replaceState: true, noScroll: true });
 	});
 
 	function trasCrear(posta: { id: string }) {

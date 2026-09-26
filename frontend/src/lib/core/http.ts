@@ -96,7 +96,9 @@ async function toApiError(res: Response): Promise<ApiError> {
 /** true mientras hay un redirect a /login en vuelo (evita ráfagas). */
 let redirigiendoLogin = false;
 
-/** Limpia la sesión y manda a /login una sola vez (solo en cliente). */
+/** Limpia la sesión y manda a /login una sola vez (solo en cliente).
+ *  Auditoría mínima vigente: ante 401 intenta POST /logout best-effort
+ *  (sin bloquear ni enroscarse: .catch vacío) y luego logout local. */
 function expulsarSesion(path: string): void {
 	if (!browser) return;
 	if (path === '/login' || path === '/register') return;

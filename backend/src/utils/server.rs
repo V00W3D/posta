@@ -20,7 +20,10 @@ where
         for o in &origins {
             cors = cors.allowed_origin(o);
         }
-        App::new().wrap(cors).configure(configure.clone())
+        App::new()
+            .wrap(cors)
+            .wrap(crate::utils::request_id::RequestId)
+            .configure(configure.clone())
     })
     .bind(bind_addr)?
     .run()

@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { SECCIONES } from '$lib/features/carpeta/contenido';
 import type { Bloque } from '$lib/features/carpeta/contenido/tipos';
 import { TECNOLOGIAS } from '$lib/features/carpeta/contenido/tecnologias';
+import { METRICAS, METRICAS_SISTEMA } from '$lib/features/carpeta/contenido/metricas';
 import { FIGURAS, figuraSegura } from '$lib/features/carpeta/contenido/figuras';
 import { AT_PAGE_CARPETA } from '$lib/features/carpeta/paged';
 import { mapaNumeracion, destinosReferenciados } from '$lib/features/carpeta/contenido/numeracion';
@@ -188,6 +189,16 @@ describe('@page compartido', () => {
 		expect(inline).toContain('size:a4');
 		expect(inline).toContain('margin:24mm16mm20mm16mm');
 		expect(inline).toContain('margin:20mm16mm20mm16mm');
+	});
+});
+
+describe('metricas fuente única', () => {
+	it('METRICAS deriva de METRICAS_SISTEMA y endpoints=35 (AGENTS raíz)', () => {
+		expect(METRICAS.endpoints).toBe(35);
+		expect(METRICAS_SISTEMA.endpoints.valor).toBe(35);
+		expect(METRICAS.endpoints).toBe(METRICAS_SISTEMA.endpoints.valor);
+		expect(METRICAS.testsFrontend).toBe(METRICAS_SISTEMA.testsFrontend.valor);
+		expect(METRICAS.testsBackend).toBe(METRICAS_SISTEMA.testsBackend.valor);
 	});
 });
 

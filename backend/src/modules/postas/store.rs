@@ -23,10 +23,11 @@ const COLUMNAS: &str = "id, author_id, author_username, categoria, titulo, cuerp
 pub struct Postas;
 
 impl Postas {
-    /// Lista la cartelera activa (no borradas, no resueltas, vigentes).
-    pub async fn listar() -> Result<Vec<Posta>, AppError> {
-        let sql = format!("SELECT {COLUMNAS} FROM v_postas_activas ORDER BY created_at DESC");
-        let filas = crate::utils::db::query(&sql, &[]).await?;
+    /// Lista la cartelera activa (no borradas, no resueltas, vigentes), de
+    /// nuevas a viejas, con tope y salto (`limit` máx 200, `offset` desde 0).
+    pub async fn listar(limit: i64, offset: i64) -> Result<Vec<Posta>, AppError> {
+        let sql = format!("SELECT {COLUMNAS} FROM v_postas_activas ORDER BY created_at DESC LIMIT $1 OFFSET $2");
+        let filas = crate::utils::db::query(&sql, &[&limit, &offset]).await?;
         filas.iter().map(Posta::from_row).collect()
     }
 

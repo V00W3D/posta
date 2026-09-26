@@ -42,7 +42,10 @@ static ATTEMPTS: Mutex<Option<HashMap<String, (u32, Instant)>>> = Mutex::new(Non
 /// de espera hasta que se renueva la ventana. Purga entradas vencidas en cada
 /// pasada para que el mapa no crezca sin cota.
 fn check_limit(email: &str, now: Instant) -> Result<(), u64> {
-    let mut guard = ATTEMPTS.lock().expect("lock de rate-limit envenenado");
+    // Lock envenenado: fail-open (permite el intento) en vez de panicar el worker.
+    let Ok(mut guard) = ATTEMPTS.lock() else {
+        return Ok(());
+    };
     let map = guard.get_or_insert_with(HashMap::new);
     map.retain(|_, (_, start)| now.duration_since(*start) < WINDOW);
     match map.get_mut(email) {

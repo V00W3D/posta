@@ -95,14 +95,17 @@ pub fn generate_token() -> (String, String) {
 
 /// Hash dummy para logins de emails inexistentes: se verifica contra él
 /// para que la ausencia de cuenta no se note por tiempo. Se computa una
-/// sola vez (argon2 real); si esto falla, el algoritmo está roto.
+/// sola vez (argon2 real); si Argon2 falla se usa un hash constante válido
+/// en vez de panicar el worker (el timing se iguala igual).
 pub fn dummy_hash() -> String {
     static DUMMY: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
         use argon2::PasswordHasher;
         argon2()
             .hash_password(b"posta-dummy-account")
             .map(|h| h.to_string())
-            .expect("argon2 synchronous hash must work")
+            .unwrap_or_else(|_| {
+                "$argon2id$v=19$m=19456,t=2,p=1$cG9zdGEtZHVtbXktc2FsdA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA".to_string()
+            })
     });
     DUMMY.clone()
 }

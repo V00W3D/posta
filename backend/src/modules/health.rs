@@ -86,11 +86,9 @@ pub async fn handle() -> impl actix_web::Responder {
         },
     };
     let ok = db_status.status == "ok";
-    let uptime = START
-        .get()
-        .expect("mark_start() antes de handle()")
-        .elapsed()
-        .as_secs();
+    // Sin `mark_start()` previo (bug de arranque) el uptime va en 0 en vez
+    // de panicar el worker: la salud nunca tira el servidor.
+    let uptime = START.get().map(|s| s.elapsed().as_secs()).unwrap_or(0);
     let body = Health {
         status: if ok { "ok" } else { "degraded" },
         service: "posta-backend",

@@ -6,6 +6,7 @@ pub mod diag;
 pub mod error;
 pub mod logfmt;
 pub mod openapi;
+pub mod request_id;
 pub mod res;
 pub mod routes;
 pub mod server;

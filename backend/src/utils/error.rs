@@ -145,8 +145,10 @@ impl From<deadpool_postgres::PoolError> for AppError {
     }
 }
 
-impl ResponseError for AppError {
+    impl ResponseError for AppError {
     fn error_response(&self) -> HttpResponse {
+        // El request-id viaja en el span del middleware: el log central lo
+        // incluye sin tocar el envelope `{error:{code,message}}`.
         match self {
             Self::Internal(e) => tracing::error!("app error 5xx: {e}"),
             Self::Unavailable => tracing::error!("app error 5xx: pool"),

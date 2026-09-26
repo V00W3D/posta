@@ -135,10 +135,11 @@ a {
 	outline-offset: 2px;
 }
 .field-control:focus-visible {
-	outline: none;
-	outline-offset: 0;
+	outline: 2px solid var(--color-brand-ink);
+	outline-offset: 2px;
 	background: transparent;
 	border-bottom: 2px solid var(--color-brand);
+	box-shadow: 0 2px 0 var(--color-brand);
 }
 
 ::selection {
@@ -232,6 +233,23 @@ a {
 
 /* La carpeta trae su propio @page y paginación en documento.css.
  * No se impone @page global: imprimir desde otra ruta no debe forzar A4. */
+
+/* Movimiento reducido global: con prefers-reduced-motion se anulan las
+ * transiciones y animaciones no esenciales (conserva las locales como
+ * .sello). El cambio de tema y el shake de auth quedan instantáneos. */
+@media (prefers-reduced-motion: reduce) {
+	html {
+		transition: none;
+	}
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
 
 /* ============================================================
  * CLASIFICADOS — layout multi-columna real, al estilo de la

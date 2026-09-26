@@ -23,8 +23,7 @@ async fn handler(
     // Presencia: el conteo lo da el hub (receiver_count + este lector).
     let n = vivo::suscriptos() + 1;
     vivo::presencia(n);
-    let saludo = serde_json::to_string(&vivo::EventoTablero::Presencia { n })
-        .unwrap_or_else(|_| format!(r#"{{"tipo":"presencia","n":{n}}}"#));
+    let saludo = vivo::texto(&vivo::EventoTablero::Presencia { n });
     actix_web::rt::spawn(async move {
         // Unicast inicial: el recién conectado suele perderse el broadcast
         // (se suscribe después del envío), así arranca con conteo igual.
@@ -37,7 +36,7 @@ async fn handler(
         loop {
             tokio::select! {
                 Ok(ev) = rx.recv() => {
-                    let Ok(txt) = serde_json::to_string(&ev) else { continue };
+                    let txt = vivo::texto(&ev);
                     if sesion.text(txt).await.is_err() {
                         break;
                     }
@@ -76,7 +75,7 @@ const RESPONSES: &[DocResponse] = &[
     DocResponse {
         code: 101,
         schema: "",
-        about: "Upgrade a websocket: a partir de ahí emite eventos `{tipo, id?, actor?, x?, y?, n?}`.",
+        about: "Upgrade a websocket: a partir de ahí emite eventos `{v: 1, ts, tipo, id?, actor?, x?, y?, n?}` (`v` versión del envelope, `ts` unix ms; aditivos, el parser ignora desconocidos).",
         example: None,
     },
     DocResponse {
@@ -97,7 +96,7 @@ pub fn route() -> Entry {
             access: Access::Public,
             about: "Tablero en vivo: websocket de eventos del tablero común",
             tag: "Postas",
-            docs: Some("Suscripción pública de solo lectura: emite `{tipo: movida|creada|resuelta|borrada, id, actor?, x?, y?}` cuando una posta se mueve, crea, resuelve o borra (`actor` es el username o null → el frente muestra «Alguien»), más `{tipo: presencia, n}` con cuántos vecinos miran (throttle 1/s). No acepta órdenes."),
+            docs: Some("Suscripción pública de solo lectura: emite `{v: 1, ts, tipo: movida|creada|resuelta|borrada, id, actor?, x?, y?}` cuando una posta se mueve, crea, resuelve o borra (`actor` es el username o null → el frente muestra «Alguien»), más `{v: 1, ts, tipo: presencia, n}` con cuántos vecinos miran (throttle 1/s). `v` es la versión del envelope y `ts` el unix en ms (aditivos). No acepta órdenes."),
             request: None,
             request_example: None,
             responses: RESPONSES,

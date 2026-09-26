@@ -45,6 +45,12 @@ const RESPONSES: &[DocResponse] = &[
         about: "Identidad inexistente o clave incorrecta (el mensaje no dice cuál).",
         example: Some(r#"{"error":{"code":"UNAUTHORIZED","message":"Credenciales inválidas"}}"#),
     },
+    DocResponse {
+        code: 429,
+        schema: "ErrorEnvelope",
+        about: "Más de 5 fallos para la misma identidad en 15 minutos; reintentar tras `Retry-After` (segundos). Solo cuentan los fallos: el acierto limpia el cupo.",
+        example: Some(r#"{"error":{"code":"TOO_MANY_REQUESTS","message":"Demasiados intentos"}}"#),
+    },
 ];
 
 /// Arma la entrada de `POST /login`: valida, ejecuta y responde 201.

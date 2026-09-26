@@ -41,6 +41,34 @@ pub enum EventoTablero {
     Presencia { n: usize },
 }
 
+/// Versión del envelope de eventos del WS (aditivo: el parser ignora desconocidos).
+pub const ENVELOPE_V: u8 = 1;
+
+/// Milisegundos unix ahora (campo `ts` del envelope).
+fn ahora_ms() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0)
+}
+
+/// Envuelve un evento en el envelope versionado `{v: 1, ts, ...evento}`:
+/// suma versión y timestamp sin tocar los campos del evento (aditivo; el
+/// parser del frontend ignora desconocidos).
+pub fn envolver(ev: &EventoTablero) -> serde_json::Value {
+    let mut v = serde_json::to_value(ev).unwrap_or(serde_json::Value::Null);
+    if let serde_json::Value::Object(ref mut mapa) = v {
+        mapa.insert("v".to_string(), serde_json::json!(ENVELOPE_V));
+        mapa.insert("ts".to_string(), serde_json::json!(ahora_ms()));
+    }
+    v
+}
+
+/// Serializa un evento ya envuelto a texto para el socket.
+pub fn texto(ev: &EventoTablero) -> String {
+    serde_json::to_string(&envolver(ev)).unwrap_or_else(|_| "{\"tipo\":\"presencia\",\"n\":0}".to_string())
+}
+
 /// Publica un movimiento ya persistido por el service de posición.
 pub fn movida(id: &uuid::Uuid, x: f64, y: f64, actor: Option<String>) {
     let _ = hub().send(EventoTablero::Movida {
@@ -198,5 +226,23 @@ mod tests {
         assert_eq!(v, serde_json::json!({"tipo":"presencia","n":3}));
         let de_vuelta: EventoTablero = serde_json::from_value(v).unwrap();
         assert_eq!(de_vuelta, EventoTablero::Presencia { n: 3 });
+    }
+
+    // El envelope suma `v: 1` y `ts` sin tocar los campos del evento.
+    #[test]
+    fn envelope_versionado_aditivo() {
+        let ev = EventoTablero::Creada {
+            id: "a".into(),
+            actor: None,
+        };
+        let v = envolver(&ev);
+        assert_eq!(v.get("v").and_then(|x| x.as_u64()), Some(1));
+        assert!(v.get("ts").and_then(|x| x.as_u64()).is_some());
+        assert_eq!(v.get("tipo").and_then(|t| t.as_str()), Some("creada"));
+        assert_eq!(v.get("id").and_then(|t| t.as_str()), Some("a"));
+        // El evento pelado sigue parseando (compat: el parser ignora `v`/`ts`).
+        let pelado = serde_json::to_value(&ev).unwrap();
+        let de_vuelta: EventoTablero = serde_json::from_value(pelado).unwrap();
+        assert_eq!(de_vuelta, ev);
     }
 }

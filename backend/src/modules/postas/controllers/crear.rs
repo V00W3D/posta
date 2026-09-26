@@ -12,11 +12,19 @@ use crate::utils::error::AppError;
 use crate::utils::res;
 use crate::utils::routes::{Access, DocResponse, Entry, Method, RouteSpec};
 
-/// Publica una posta del portador y responde 201.
+/// Publica una posta del portador y responde 201 con `Location: /postas/{id}`.
+/// El cuerpo no cambia: el header es aditivo.
 async fn handler(me: AuthUser, b: web::Json<CrearInput>) -> Result<actix_web::HttpResponse, AppError> {
     let input = b.into_inner();
     <CrearInput as validator::Validate>::validate(&input)?;
-    Ok(res::status(201).json(crear::execute(Id::new(me.user_id), input).await?))
+    let out = crear::execute(Id::new(me.user_id), input).await?;
+    let location = format!("/postas/{}", out.id);
+    let mut res = res::status(201).json(out);
+    res.headers_mut().insert(
+        actix_web::http::header::LOCATION,
+        location.parse().map_err(|e| AppError::internal(format!("location: {e}")))?,
+    );
+    Ok(res)
 }
 
 const RESPONSES: &[DocResponse] = &[

@@ -82,12 +82,17 @@ pub async fn init(config: &Config) -> Result<(), DbInitError> {
     Ok(())
 }
 
+/// Devuelve el pool global si `init()` ya corrió (`None` si no: bug de arranque).
+pub fn try_pool() -> Option<&'static Pool> {
+    POOL.get()
+}
+
 /// Devuelve el pool global. Panica si `init()` no corrió antes.
 ///
 /// # Panics
 ///
 /// Panica cuando se usa antes de `init()`: es un bug de arranque, nunca un
-/// error de runtime.
+/// error de runtime. Los handlers van por `db::cliente`, que devuelve 503.
 pub fn pool() -> &'static Pool {
-    POOL.get().expect("pgsql::init() antes de usar la base")
+    try_pool().expect("pgsql::init() antes de usar la base")
 }

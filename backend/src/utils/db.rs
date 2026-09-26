@@ -7,13 +7,13 @@ use std::marker::PhantomData;
 use tokio_postgres::types::{IsNull, ToSql, Type};
 use uuid::Uuid;
 
-use crate::config::pgsql::pool;
-
 pub type Conn = deadpool_postgres::Client;
 
 // Pide una conexión del pool; único punto de obtención.
+// Sin `init()` previo devuelve 503 en vez de panicar el worker.
 async fn cliente() -> Result<Conn, crate::utils::error::AppError> {
-    Ok(pool().get().await?)
+    let pool = crate::config::pgsql::try_pool().ok_or(crate::utils::error::AppError::Unavailable)?;
+    Ok(pool.get().await?)
 }
 
 /// Ejecuta una consulta que devuelve varias filas, con una conexión del pool.
