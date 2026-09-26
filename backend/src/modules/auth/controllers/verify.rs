@@ -82,6 +82,12 @@ const CONFIRM_RESPONSES: &[DocResponse] = &[
         about: "El código no coincide, venció o la sesión no está activa (no se dice cuál).",
         example: Some(r#"{"error":{"code":"UNAUTHORIZED","message":"Credenciales inválidas"}}"#),
     },
+    DocResponse {
+        code: 429,
+        schema: "ErrorEnvelope",
+        about: "Se agotaron los 5 intentos de la ventana (15 min): el código se invalida y hay que pedir otro.",
+        example: Some(r#"{"error":{"code":"TOO_MANY_REQUESTS","message":"Demasiados intentos"}}"#),
+    },
 ];
 
 /// Arma las cuatro entradas de verificación del registro único.

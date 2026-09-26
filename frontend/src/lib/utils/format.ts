@@ -40,12 +40,72 @@ export function formatoFecha(iso: string, locale: string = 'es-AR'): string {
  * formatoFechaSeguro('basura'); // "fecha desconocida"
  * ```
  */
-export function formatoFechaSeguro(iso: string | null | undefined, locale: string = 'es-AR'): string {
-	if (!iso) return 'fecha desconocida';
+export function formatoFechaSeguro(
+	iso: string | null | undefined,
+	locale: string = 'es-AR',
+	fallback: string = 'fecha desconocida'
+): string {
+	if (!iso) return fallback;
 	try {
 		return formatoFecha(iso, locale);
 	} catch {
-		return 'fecha desconocida';
+		return fallback;
+	}
+}
+
+/**
+ * ¿El texto libre trae fecha/hora mínima (día + hora)?
+ * Puro y testeable: evita guardar encuentros como "cuando sea" sin dato.
+ *
+ * @param texto - Texto libre del campo "cuándo" (ej. "Mañana 18 h").
+ * @returns true si hay referencia de día y algún número de hora.
+ */
+export function tieneFechaHoraMinima(texto: string): boolean {
+	const v = texto.toLowerCase().trim();
+	if (!v) return false;
+	const dia =
+		/hoy|mañana|pasado|lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado|domingo|\d{1,2}\/\d{1,2}|\d{1,2}-\d{1,2}|\d{4}-\d{2}-\d{2}/.test(
+			v
+		);
+	const hora = /\d{1,2}(:\d{2})?\s*(h|hs|am|pm)?/.test(v);
+	// Sin dígito no hay hora concreta ("a la tarde" solo no alcanza).
+	const digito = /\d/.test(v);
+	return dia && hora && digito;
+}
+
+/**
+ * URL segura para renderizar (foto/enlace): `http(s)` absoluta o
+ * relativa; rechaza `javascript:`, `data:` y `vbscript:`.
+ * Pura y testeable.
+ *
+ * @param url - URL cruda del item.
+ * @returns La URL recortada si es segura, `null` si hay que omitirla.
+ */
+export function urlSegura(url: unknown): string | null {
+	if (typeof url !== 'string') return null;
+	const v = url.trim();
+	if (!v) return null;
+	const baja = v.toLowerCase();
+	if (
+		baja.startsWith('javascript:') ||
+		baja.startsWith('data:') ||
+		baja.startsWith('vbscript:')
+	)
+		return null;
+	if (v.startsWith('/')) {
+		// Relativa a la raíz: sin esquema, no hay protocolo que inyectar.
+		// `//evil` se lee como protocolo relativo → se rechaza.
+		if (v.startsWith('//')) return null;
+		return v;
+	}
+	try {
+		const u = new URL(v);
+		if (u.protocol === 'http:' || u.protocol === 'https:') return v;
+		return null;
+	} catch {
+		// Relativa sin barra (ej. "fotos/a.jpg"): sin `:` es segura.
+		if (/^[^\s:]+(\/[^\s:]*)?$/.test(v) || /^[^\s:]+\.[^\s:]+(\/\S*)?$/.test(v)) return v;
+		return null;
 	}
 }
 

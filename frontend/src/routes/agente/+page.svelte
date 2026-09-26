@@ -18,6 +18,7 @@
 	import { categorias } from '$lib/stores/categorias.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { agenteApi, vozApi, type BorradorVistaPrevia } from '$lib/features/agente/api';
+	import { ApiError } from '$lib/core/http';
 	import { mediaBlobAWav16k } from '$lib/features/agente/audio';
 	import Masthead from '$lib/features/postas/Masthead.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -83,13 +84,20 @@
 	}
 
 	/** Graba con el micrófono, transcribe a WAV 16 kHz y manda el texto. */
+	let detener = $state<(() => void) | null>(null);
 	async function grabarYTranscribir(): Promise<void> {
 		if (grabando) return;
 		let stream: MediaStream | null = null;
 		try {
 			stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-		} catch {
-			toast.show('error', 'No se pudo abrir el micrófono');
+		} catch (e) {
+			if (e instanceof DOMException && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) {
+				error = 'El micrófono está bloqueado: permitilo en el candado del navegador y probá de nuevo';
+			} else if (e instanceof DOMException && e.name === 'NotFoundError') {
+				error = 'No se encontró micrófono en este dispositivo';
+			} else {
+				error = 'No se pudo abrir el micrófono';
+			}
 			return;
 		}
 		const grabador = new MediaRecorder(stream);
@@ -103,10 +111,28 @@
 		});
 		grabador.start();
 		grabando = true;
-		// Propósito: una sola pulsación graba ~8 s y corta sola; sin botón
-		// de parar que deje la grabación colgada si el vecino se olvida.
-		await new Promise((r) => setTimeout(r, 8000));
-		grabador.stop();
+		// Propósito: graba hasta 8 s pero se puede detener antes; sin botón
+		// la grabación quedaba fija aunque el vecino terminara de hablar.
+		await new Promise<void>((r) => {
+			const to = setTimeout(() => {
+				detener = null;
+				r();
+			}, 8000);
+			detener = () => {
+				clearTimeout(to);
+				detener = null;
+				r();
+			};
+		});
+		detener = null;
+		try {
+			grabador.stop();
+		} catch {
+			error = 'No se pudo convertir el audio, probá grabar de nuevo';
+			stream.getTracks().forEach((t) => t.stop());
+			grabando = false;
+			return;
+		}
 		const crudo = await terminado;
 		stream.getTracks().forEach((t) => t.stop());
 		grabando = false;
@@ -118,7 +144,15 @@
 			if (dicho.trim()) await enviarTurno(dicho);
 			else toast.show('warning', 'No se entendió nada, probá de nuevo');
 		} catch (e) {
-			error = e instanceof Error ? e.message : 'No se pudo transcribir el audio';
+			if (e instanceof ApiError && e.status === 413) {
+				error = 'El audio es muy largo, probá con uno más corto';
+			} else if (e instanceof ApiError && e.status === 503) {
+				error = 'La transcripción no está disponible ahora, escribí el mensaje';
+			} else if (e instanceof Error && /decode|convert|audio/i.test(e.message)) {
+				error = 'No se pudo convertir el audio, probá grabar de nuevo';
+			} else {
+				error = e instanceof Error ? e.message : 'No se pudo transcribir el audio';
+			}
 		} finally {
 			transcribiendo = false;
 		}
@@ -242,6 +276,11 @@
 						<Mic size={15} />
 						{grabando ? 'Grabando…' : 'Hablar'}
 					</Button>
+					{#if grabando}
+						<Button variant="ghost" size="sm" onclick={() => detener?.()} aria-label="Detener grabación">
+							Detener
+						</Button>
+					{/if}
 					<Button variant="brand" size="sm" type="submit" loading={enviando} disabled={!puedeEnviar}>
 						<SendHorizontal size={15} />
 						Enviar

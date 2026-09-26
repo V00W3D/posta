@@ -68,6 +68,21 @@ pub fn hash_token(token: &str) -> String {
     hex::encode(Sha256::digest(token.as_bytes()))
 }
 
+/// Compara dos huellas en tiempo constante: recorre todos los bytes y
+/// acumula diferencias sin cortocircuito, para no filtrar por tiempo
+/// cuántos caracteres coinciden. Distinta longitud también es `false`.
+pub fn ct_eq(a: &str, b: &str) -> bool {
+    let (x, y) = (a.as_bytes(), b.as_bytes());
+    if x.len() != y.len() {
+        return false;
+    }
+    let mut diff: u8 = 0;
+    for i in 0..x.len() {
+        diff |= x[i] ^ y[i];
+    }
+    diff == 0
+}
+
 /// Genera un token y su hash: el crudo viaja al cliente, el hash se guarda.
 pub fn generate_token() -> (String, String) {
     use rand::RngExt;
@@ -90,4 +105,17 @@ pub fn dummy_hash() -> String {
             .expect("argon2 synchronous hash must work")
     });
     DUMMY.clone()
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+
+    #[test]
+    fn compara_huellas_sin_cortocircuito() {
+        let h = hash_token("123456");
+        assert!(ct_eq(&h, &hash_token("123456")));
+        assert!(!ct_eq(&h, &hash_token("123457")));
+        assert!(!ct_eq(&h, "corto"));
+    }
 }

@@ -11,7 +11,7 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { MENSAJE_LIMITS, type Deteccion, type Posta, type PostaMensaje } from '$lib/domain/posta';
-	import { formatoFechaSeguro } from '$lib/utils/format';
+	import { formatoFechaSeguro, tieneFechaHoraMinima } from '$lib/utils/format';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
 
@@ -81,6 +81,10 @@
 	// Propósito: fija el encuentro (lugar + cuándo editables) con constancia en el feed.
 	async function fijarEncuentro() {
 		if (!lugar.trim() || !cuando.trim() || fijando) return;
+		if (!tieneFechaHoraMinima(cuando)) {
+			errorEncuentro = 'Precisá día y hora (ej. «Mañana 18 h») para fijar el encuentro';
+			return;
+		}
 		fijando = true;
 		errorEncuentro = '';
 		try {

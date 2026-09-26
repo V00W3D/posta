@@ -61,6 +61,27 @@ function init(): void {
 	if (t) token = t;
 	if (u) loggedUserId = u;
 	if (n) loggedUsername = n;
+	if (!browser || typeof window === 'undefined') return;
+	// Propósito: sincronizar login/logout entre pestañas sin cambiar el
+	// modelo de storage; ante cambio de token se relee o se limpia.
+	window.addEventListener('storage', (ev) => {
+		if (ev.key !== null && ev.key !== TOKEN_KEY && ev.key !== USER_KEY && ev.key !== NAME_KEY)
+			return;
+		const nt = readStorage(TOKEN_KEY);
+		if (!nt && token !== null) {
+			token = null;
+			loggedUserId = null;
+			loggedUsername = null;
+			recargarRecursos();
+			return;
+		}
+		if (nt && nt !== token) {
+			token = nt;
+			loggedUserId = readStorage(USER_KEY);
+			loggedUsername = readStorage(NAME_KEY);
+			recargarRecursos();
+		}
+	});
 }
 
 /**

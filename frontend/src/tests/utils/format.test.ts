@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatoFecha, formatoFechaSeguro, haceRelativo } from '$lib/utils/format';
+import { formatoFecha, formatoFechaSeguro, haceRelativo, tieneFechaHoraMinima, urlSegura } from '$lib/utils/format';
 
 describe('formatoFecha', () => {
 	it('formatea una fecha ISO válida', () => {
@@ -29,6 +29,34 @@ describe('formatoFechaSeguro', () => {
 	it('devuelve fallback ante ausente', () => {
 		expect(formatoFechaSeguro(null)).toBe('fecha desconocida');
 		expect(formatoFechaSeguro(undefined)).toBe('fecha desconocida');
+	});
+
+	it('acepta fallback propio (encuentro → "a convenir")', () => {
+		expect(formatoFechaSeguro('basura', 'es-AR', 'a convenir')).toBe('a convenir');
+	});
+});
+
+describe('tieneFechaHoraMinima', () => {
+	it('acepta día + hora', () => {
+		expect(tieneFechaHoraMinima('Mañana 18 h')).toBe(true);
+		expect(tieneFechaHoraMinima('lunes 10:30')).toBe(true);
+	});
+	it('rechaza sin día o sin hora', () => {
+		expect(tieneFechaHoraMinima('cuando sea')).toBe(false);
+		expect(tieneFechaHoraMinima('mañana')).toBe(false);
+		expect(tieneFechaHoraMinima('a la tarde')).toBe(false);
+	});
+});
+
+describe('urlSegura', () => {
+	it('acepta http(s) y relativa', () => {
+		expect(urlSegura('https://x.com/f.jpg')).toBe('https://x.com/f.jpg');
+		expect(urlSegura('/fotos/a.jpg')).toBe('/fotos/a.jpg');
+	});
+	it('rechaza javascript: y data:', () => {
+		expect(urlSegura('javascript:alert(1)')).toBeNull();
+		expect(urlSegura('data:text/html,hola')).toBeNull();
+		expect(urlSegura('//evil.com/x')).toBeNull();
 	});
 });
 

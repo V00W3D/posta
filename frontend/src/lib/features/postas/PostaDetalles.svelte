@@ -7,7 +7,7 @@
 	 */
 	import type { PostaItem } from '$lib/domain/posta';
 	import { precioMoneda, formatearPrecio } from '$lib/domain/posta';
-	import { formatoFechaSeguro } from '$lib/utils/format';
+	import { formatoFechaSeguro, urlSegura } from '$lib/utils/format';
 	import { MapPin } from '@lucide/svelte';
 
 	interface Props {
@@ -41,23 +41,29 @@
 						<dd class="text-right text-body text-ink-900">{pm ? formatearPrecio(pm.precio, pm.moneda) : texto(item.data['value'])}</dd>
 					</div>
 				{:else if item.kind === 'image'}
+					{@const src = urlSegura(item.data['url'])}
+					{#if src}
 					<div class="py-2">
 						<dt class="text-caption text-ink-600">{item.label}</dt>
 						<dd class="mt-1">
-							<img src={texto(item.data['url'])} alt={item.label} loading="lazy" class="aspect-video w-full border border-ink-200 object-cover" />
+							<img src={src} alt={item.label} loading="lazy" class="aspect-video w-full border border-ink-200 object-cover" />
 						</dd>
 					</div>
+					{/if}
 				{:else if item.kind === 'url'}
+					{@const href = urlSegura(item.data['url'])}
+					{#if href}
 					<div class="flex items-baseline justify-between gap-4 py-2">
 						<dt class="text-caption text-ink-600">{item.label}</dt>
 						<dd class="text-right text-body">
-							<a href={texto(item.data['url'])} target="_blank" rel="noopener noreferrer" class="text-brand hover:underline">{texto(item.data['url'])}</a>
+							<a href={href} target="_blank" rel="noopener noreferrer" class="text-brand hover:underline">{href}</a>
 						</dd>
 					</div>
+					{/if}
 				{:else if item.kind === 'date'}
 					<div class="flex items-baseline justify-between gap-4 py-2">
 						<dt class="text-caption text-ink-600">{item.label}</dt>
-						<dd class="text-right text-body text-ink-900">{formatoFechaSeguro(texto(item.data['start']))}</dd>
+						<dd class="text-right text-body text-ink-900">{formatoFechaSeguro(texto(item.data['start']), 'es-AR', 'a convenir')}</dd>
 					</div>
 				{:else if item.kind === 'location'}
 					{@const lat = numero(item.data['lat'])}

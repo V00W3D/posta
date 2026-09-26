@@ -74,6 +74,13 @@ const RESP_LISTAR: &[DocResponse] = &[
     RESP_403,
 ];
 
+const RESP_409_ULTIMO: DocResponse = DocResponse {
+    code: 409,
+    schema: "ErrorEnvelope",
+    about: "La operación dejaría al sistema sin ningún admin.",
+    example: Some(r#"{"error":{"code":"CONFLICT","message":"no podés sacarle el rol al último admin, pasale primero el rol a otro"}}"#),
+};
+
 const RESP_ROL: &[DocResponse] = &[
     DocResponse {
         code: 200,
@@ -86,6 +93,7 @@ const RESP_ROL: &[DocResponse] = &[
     RESP_401,
     RESP_403,
     RESP_404,
+    RESP_409_ULTIMO,
 ];
 
 const RESP_BORRAR: &[DocResponse] = &[
@@ -98,6 +106,7 @@ const RESP_BORRAR: &[DocResponse] = &[
     RESP_401,
     RESP_403,
     RESP_404,
+    RESP_409_ULTIMO,
 ];
 
 /// Arma las tres entradas de `/admin/users`: lista, cambio de rol y baja.

@@ -7,7 +7,7 @@
 use rand::RngExt;
 use uuid::Uuid;
 
-use crate::utils::crypto::hash_token;
+use crate::utils::crypto::{ct_eq, hash_token};
 use crate::utils::db;
 use crate::utils::error::AppError;
 
@@ -19,6 +19,52 @@ use crate::modules::auth::contracts::verify::{
 pub const EXPIRY_MINUTES: i32 = 15;
 /// Segundos de vigencia, para la salida (`15 * 60`).
 pub const EXPIRY_SECS: i64 = 900;
+
+/// Ventana del límite de intentos de `confirm` (15 minutos, como recovery).
+const VENTANA_SEGS: u64 = 15 * 60;
+/// Máximo de intentos fallidos por usuario y canal dentro de la ventana.
+const MAX_FALLOS: u32 = 5;
+
+/// Fallos de `confirm` por usuario+canal: (fallos en la ventana, inicio).
+static FALLOS: std::sync::Mutex<Option<std::collections::HashMap<String, (u32, std::time::Instant)>>> =
+    std::sync::Mutex::new(None);
+
+/// Clave del contador: usuario más canal (cada canal tiene su cupo).
+fn clave(user_id: &Uuid, kind: &str) -> String {
+    format!("{user_id}:{kind}")
+}
+
+/// Anota un fallo; al agotar el cupo devuelve los segundos de espera.
+/// Las entradas vencidas se purgan en cada pasada para acotar el mapa.
+fn anota_fallo(user_id: &Uuid, kind: &str, ahora: std::time::Instant) -> Result<(), u64> {
+    let mut guard = FALLOS.lock().expect("lock de rate-limit envenenado");
+    let mapa = guard.get_or_insert_with(std::collections::HashMap::new);
+    mapa.retain(|_, (_, inicio)| ahora.duration_since(*inicio).as_secs() < VENTANA_SEGS);
+    let k = clave(user_id, kind);
+    match mapa.get_mut(&k) {
+        Some((n, inicio)) => {
+            *n += 1;
+            if *n >= MAX_FALLOS {
+                let espera = VENTANA_SEGS.saturating_sub(ahora.duration_since(*inicio).as_secs()).max(1);
+                return Err(espera);
+            }
+            Ok(())
+        }
+        None => {
+            mapa.insert(k, (1, ahora));
+            Ok(())
+        }
+    }
+}
+
+/// Limpia el cupo del usuario+canal (lo llamó bien antes de agotar).
+fn limpia_cupo(user_id: &Uuid, kind: &str) {
+    if let Ok(mut guard) = FALLOS.lock()
+        && let Some(mapa) = guard.as_mut()
+    {
+        mapa.remove(&clave(user_id, kind));
+    }
+}
 
 /// Canal de envío del código: cada uno sabe su `kind` en `user_tokens` y cómo
 /// entregar. Los de mentira loguean el código (sin SMTP/SMS real en el TFI).
@@ -100,8 +146,10 @@ pub async fn request<C: Sender>(user_id: Uuid, input: RequestInput) -> Result<Re
     })
 }
 
-/// Confirma el código: lo compara por hash, marca el token usado y el destino
-/// como verificado en `users`. Falla con 401 si el código no coincide o venció.
+/// Confirma el código: lo compara por hash en tiempo constante, marca el
+/// token usado y el destino como verificado en `users`. Falla con 401 si el
+/// código no coincide o venció; con 429 si se agotaron los 5 intentos de la
+/// ventana (15 min), caso en que el código se invalida y hay que pedir otro.
 pub async fn confirm<C: Sender>(user_id: Uuid, input: ConfirmInput) -> Result<ConfirmOutput, AppError> {
     let hash = hash_token(input.code.trim());
     let row = db::query_opt(
@@ -113,10 +161,18 @@ pub async fn confirm<C: Sender>(user_id: Uuid, input: ConfirmInput) -> Result<Co
     let pending_hash: String = row
         .try_get("token_hash")
         .map_err(|e| AppError::internal(e.to_string()))?;
-    // Comparación directa de hashes: si no coincide, no se dice si venció o erró.
-    if pending_hash != hash {
+    // Comparación en tiempo constante: no filtra por tiempo el acierto parcial.
+    if !ct_eq(&pending_hash, &hash) {
+        if let Err(espera) = anota_fallo(&user_id, C::kind(), std::time::Instant::now()) {
+            let token_id: Uuid = row
+                .try_get("id")
+                .map_err(|e| AppError::internal(e.to_string()))?;
+            db::execute("UPDATE user_tokens SET used_at = now() WHERE id = $1", &[&token_id]).await?;
+            return Err(AppError::RateLimited(espera));
+        }
         return Err(AppError::Unauthorized);
     }
+    limpia_cupo(&user_id, C::kind());
     let token_id: Uuid = row
         .try_get("id")
         .map_err(|e| AppError::internal(e.to_string()))?;
@@ -146,5 +202,57 @@ mod tests {
             assert!(c.parse::<u32>().is_ok());
             assert_ne!(c.as_bytes()[0], b'0');
         }
+    }
+
+    /// Aísla el contador global entre tests (corre en paralelo por defecto).
+    fn aislado() -> (Uuid, std::sync::MutexGuard<'static, ()>) {
+        static CANDADO: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        let candado = CANDADO.lock().expect("lock");
+        FALLOS.lock().expect("lock").take();
+        (Uuid::new_v4(), candado)
+    }
+
+    #[test]
+    fn cuatro_fallos_pasan_y_el_quinto_es_429() {
+        let (uid, _candado) = aislado();
+        let ahora = std::time::Instant::now();
+        for _ in 0..MAX_FALLOS - 1 {
+            assert!(anota_fallo(&uid, "email_verification", ahora).is_ok());
+        }
+        let espera = anota_fallo(&uid, "email_verification", ahora).expect_err("el 5to vuela");
+        assert!(espera > 0 && espera <= VENTANA_SEGS);
+    }
+
+    #[test]
+    fn el_valido_en_el_medio_limpia_el_cupo() {
+        let (uid, _candado) = aislado();
+        let ahora = std::time::Instant::now();
+        for _ in 0..MAX_FALLOS - 1 {
+            assert!(anota_fallo(&uid, "email_verification", ahora).is_ok());
+        }
+        limpia_cupo(&uid, "email_verification");
+        assert!(anota_fallo(&uid, "email_verification", ahora).is_ok());
+    }
+
+    #[test]
+    fn canales_distintos_no_comparten_cupo() {
+        let (uid, _candado) = aislado();
+        let ahora = std::time::Instant::now();
+        for _ in 0..MAX_FALLOS - 1 {
+            assert!(anota_fallo(&uid, "email_verification", ahora).is_ok());
+        }
+        assert!(anota_fallo(&uid, "phone_verification", ahora).is_ok());
+    }
+
+    #[test]
+    fn ventana_vencida_renueva_el_cupo() {
+        let (uid, _candado) = aislado();
+        let inicio = std::time::Instant::now();
+        for _ in 0..MAX_FALLOS - 1 {
+            assert!(anota_fallo(&uid, "email_verification", inicio).is_ok());
+        }
+        assert!(anota_fallo(&uid, "email_verification", inicio).is_err());
+        let despues = inicio + std::time::Duration::from_secs(VENTANA_SEGS + 1);
+        assert!(anota_fallo(&uid, "email_verification", despues).is_ok());
     }
 }

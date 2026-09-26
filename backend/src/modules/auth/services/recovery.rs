@@ -19,7 +19,7 @@ use crate::modules::auth::contracts::recovery::{
     RequestInput, RequestOutput, ResetInput, ResetOutput,
 };
 use crate::modules::auth::users::Users;
-use crate::utils::crypto::{generate_token, hash_password, hash_token};
+use crate::utils::crypto::{ct_eq, generate_token, hash_password, hash_token};
 use crate::utils::db;
 use crate::utils::error::AppError;
 
@@ -99,10 +99,20 @@ pub async fn request(input: RequestInput) -> Result<RequestOutput, AppError> {
 pub async fn reset(input: ResetInput) -> Result<ResetOutput, AppError> {
     let hash = hash_token(input.token.trim());
     let row = db::query_opt(
-        "SELECT id, user_id FROM user_tokens WHERE kind = $1 AND token_hash = $2 AND used_at IS NULL AND expires_at > now()",
+        "SELECT id, user_id, token_hash FROM user_tokens WHERE kind = $1 AND token_hash = $2 AND used_at IS NULL AND expires_at > now()",
         &[&KIND, &hash],
     )
     .await?;
+    // Recomparación en tiempo constante en código: el `WHERE` ubica por
+    // índice, pero la decisión final no cortocircuita por byte.
+    if let Some(ref r) = row {
+        let guardado: String = r
+            .try_get("token_hash")
+            .map_err(|e| AppError::internal(e.to_string()))?;
+        if !ct_eq(&guardado, &hash) {
+            return Err(AppError::Unauthorized);
+        }
+    }
     let row = db::req(row, || AppError::Unauthorized)?;
     let token_id: Uuid = row
         .try_get("id")

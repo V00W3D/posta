@@ -78,12 +78,17 @@ pub async fn turno(author: UserId, id: Uuid, texto: String) -> Result<BorradorOu
 /// Publica el borrador: arma el alta con lo juntado (título/cuerpo verbatim,
 /// items desde los slots según la plantilla) reutilizando la lógica de crear
 /// posta, y marca el borrador como aprobado.
+/// Idempotente: si el borrador ya está aprobado devuelve la posta existente
+/// sin crear otra (el segundo llamado, concurrente o no, ve la misma posta).
 /// Falla con 400 si falta algo (la previa lo avisa con `faltante`), con 404
 /// si el borrador no es del autor o ya no está pendiente.
 pub async fn publicar(
     author: UserId,
     id: Uuid,
 ) -> Result<crate::modules::postas::contracts::Posta, AppError> {
+    if let Some(posta) = posta_ya_publicada(&author, &id).await? {
+        return Ok(posta);
+    }
     let estado = leer_estado(&author, &id).await?;
     let esquema = esquema_de(&estado.categoria).await?;
     let faltante = faltante(&estado, &esquema);
@@ -96,11 +101,20 @@ pub async fn publicar(
     let input = armar_alta(&estado, &esquema)?;
     let posta = crate::modules::postas::services::crear::execute(author, input).await?;
     let pid = posta.id;
-    db::execute(
-        "UPDATE posta_borradores SET estado = 'aprobado', posta_resultante_id = $2 WHERE id = $1",
-        &[&id, &pid],
+    // El `AND estado = 'pendiente'` hace atómico el marcado: si otro llamado
+    // publicó en el medio, este UPDATE toca 0 filas y se devuelve la posta
+    // existente en vez de dejar dos postas del mismo borrador.
+    let n = db::execute(
+        "UPDATE posta_borradores SET estado = 'aprobado', posta_resultante_id = $2 WHERE id = $1 AND autor_id = $3 AND estado = 'pendiente'",
+        &[&id, &pid, &author],
     )
     .await?;
+    if n == 0 {
+        if let Some(posta) = posta_ya_publicada(&author, &id).await? {
+            return Ok(posta);
+        }
+        return Err(AppError::NotFound);
+    }
     Ok(posta)
 }
 
@@ -503,6 +517,28 @@ async fn guardar_nuevo(author: &UserId, estado: &Estado) -> Result<Uuid, AppErro
     .await?;
     fila.try_get::<_, Uuid>("id")
         .map_err(|e| AppError::internal(e.to_string()))
+}
+
+/// Si el borrador ya quedó aprobado, trae la posta resultante (viva).
+/// `None` si todavía está pendiente, descartado o no es del autor.
+async fn posta_ya_publicada(
+    author: &UserId,
+    id: &Uuid,
+) -> Result<Option<crate::modules::postas::contracts::Posta>, AppError> {
+    let fila = db::query_opt(
+        "SELECT posta_resultante_id FROM posta_borradores WHERE id = $1 AND autor_id = $2 AND estado = 'aprobado'",
+        &[&id, &author],
+    )
+    .await?;
+    let Some(fila) = fila else { return Ok(None) };
+    let pid: Option<Uuid> = fila
+        .try_get("posta_resultante_id")
+        .map_err(|e| AppError::internal(e.to_string()))?;
+    let Some(pid) = pid else { return Ok(None) };
+    Ok(Some(db::req(
+        crate::modules::postas::store::Postas::activa_por_id(&pid).await?,
+        || AppError::NotFound,
+    )?))
 }
 
 /// Lee el estado del borrador pendiente del autor. 404 sin oráculo.

@@ -89,7 +89,7 @@ const PUBLICAR_RESPONSES: &[DocResponse] = &[
     DocResponse {
         code: 201,
         schema: "Posta",
-        about: "Posta publicada desde el borrador (queda marcado aprobado).",
+        about: "Posta publicada desde el borrador (queda marcado aprobado). Idempotente: si ya estaba publicado devuelve la misma posta sin crear otra.",
         example: None,
     },
     SESION_401,
@@ -155,7 +155,7 @@ pub fn publicar_route() -> Entry {
             access: Access::Session,
             about: "Publica el borrador como posta",
             tag: "Borradores",
-            docs: Some("Reutiliza la lógica del alta de postas y marca el borrador aprobado. Falla con 400 si todavía falta algo (ver `faltante`)."),
+            docs: Some("Reutiliza la lógica del alta de postas y marca el borrador aprobado. Falla con 400 si todavía falta algo (ver `faltante`). Idempotente: repetirlo devuelve la posta ya creada."),
             request: None,
             request_example: None,
             responses: PUBLICAR_RESPONSES,
