@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acotar, anchoPano, acotarAntiTapa, celdaDe, deslizarSinSolape, encajarGrid, franjaMinima, GRID, posicionGrilla, posicionInicial, seSolapan, SIEMBRA, tapaEntera } from '$lib/features/postas/tablero';
+import { acotar, anchoPano, acotarAntiTapa, celdaDe, deslizarSinSolape, encajarGrid, franjaMinima, GRID, posicionGrilla, posicionInicial, seSolapan, SIEMBRA, tapaEntera, acotarZoom } from '$lib/features/postas/tablero';
 
 describe('tablero', () => {
 	it('siembra desordenada: determinista por índice/id', () => {
@@ -23,6 +23,12 @@ describe('tablero', () => {
 		const a = posicionInicial(0, 'a');
 		const b = posicionInicial(1, 'b', [{ ...a, w: 320, h: 300 }]);
 		expect(tapaEntera({ ...b, w: 320, h: 300 }, [{ ...a, w: 320, h: 300 }])).toBe(false);
+	});
+	it('zoom de cámara: acotado 0.5–1.5', () => {
+		expect(acotarZoom(1)).toBeCloseTo(1, 5);
+		expect(acotarZoom(99)).toBeCloseTo(1.5, 5);
+		expect(acotarZoom(-2)).toBeCloseTo(0.5, 5);
+		expect(acotarZoom(0)).toBeCloseTo(0.5, 5);
 	});
 	it('ancho del paño según cantidad', () => {
 		expect(anchoPano(4)).toBe(48 + 4 * 420);

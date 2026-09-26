@@ -147,6 +147,15 @@ export function seSolapan(a: Caja, b: Caja): boolean {
 	return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }
 
+/** Zoom de cámara del tablero: escala 0.5–1.5 en pasos de 0.1. Puro y testeable. */
+export const ZOOM = { min: 0.5, max: 1.5, paso: 0.1 } as const;
+
+/** Acota el zoom al rango permitido, redondeado al paso. */
+export function acotarZoom(v: number): number {
+	const c = Math.min(ZOOM.max, Math.max(ZOOM.min, v));
+	return Math.round(c / ZOOM.paso) * ZOOM.paso;
+}
+
 /**
  * Acota un papel para nunca tapar del todo a un hermano: cada hermano
  * conserva una franja visible mínima (ver franjaMinima). Puro y testeable.

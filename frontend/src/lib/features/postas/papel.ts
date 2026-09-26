@@ -164,6 +164,18 @@ export function conCinta(id: string): boolean {
 	return aleatorio(seedDeId(`cinta:${id}`))() < 0.34;
 }
 
+/** Adorno extra del papelito (además de pin/cinta), determinista por id.
+ *  `clip` = clip metálico arriba, `doble` = cinta en esquinas,
+ *  `cafe` = mancha de café sutil, `nada` = sin adorno. Puro y testeable. */
+export type AdornoPapel = 'clip' | 'doble' | 'cafe' | 'nada';
+export function adornoPapel(id: string): AdornoPapel {
+	const r = aleatorio(seedDeId(`adorno:${id}`))();
+	if (r < 0.22) return 'clip';
+	if (r < 0.44) return 'doble';
+	if (r < 0.62) return 'cafe';
+	return 'nada';
+}
+
 /** Color de avatar por usuario: paleta sobria, hash determinista. */
 const AVATAR_COLORES = ['#9c4a24', '#4e6b43', '#2f6f9e', '#5b4b9e', '#7a5f12', '#96631a'];
 export function avatarColor(username: string): string {

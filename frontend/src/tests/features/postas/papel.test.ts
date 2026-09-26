@@ -4,7 +4,7 @@
  *              por textura) eligen tinta de texto con contraste ≥4.5.
  */
 import { describe, expect, it } from 'vitest';
-import { TINTA_BASE, contraste, rotacionPapel, tintaAuto, tintaTextoFondo, papelDeCategoria, conCinta, avatarColor } from '$lib/features/postas/papel';
+import { TINTA_BASE, contraste, rotacionPapel, tintaAuto, tintaTextoFondo, papelDeCategoria, conCinta, avatarColor, adornoPapel } from '$lib/features/postas/papel';
 
 describe('tinta de texto sobre pastel', () => {
 	for (const [clave, base] of Object.entries(TINTA_BASE)) {
@@ -55,5 +55,11 @@ describe('papel por categoría', () => {
 		expect(conCinta('a')).toBe(conCinta('a'));
 		expect(avatarColor('Vero')).toBe(avatarColor('vero'));
 		expect(avatarColor('')).toMatch(/^#/);
+	});
+	it('adorno determinista por id y con las 4 variantes en varios ids', () => {
+		expect(adornoPapel('a')).toBe(adornoPapel('a'));
+		const vistos = new Set(Array.from({ length: 40 }, (_, i) => adornoPapel(`posta-${i}`)));
+		expect(vistos.size).toBeGreaterThan(1);
+		for (const v of vistos) expect(['clip', 'doble', 'cafe', 'nada']).toContain(v);
 	});
 });

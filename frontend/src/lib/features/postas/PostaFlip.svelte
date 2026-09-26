@@ -40,13 +40,15 @@
 		x: number;
 		y: number;
 		z?: number;
+		/** Hay 2+ papeles encima: se dibuja fajo (bordes múltiples). */
+		fajo?: boolean;
 		onmover: (id: string, x: number, y: number) => void;
 		onfrente?: (id: string) => void;
 		onchange?: () => void;
 		hermanos?: { x: number; y: number; w: number; h: number }[];
 	}
 
-	let { posta, x, y, z = 0, onmover, onfrente, onchange, hermanos = [] }: Props = $props();
+	let { posta, x, y, z = 0, fajo = false, onmover, onfrente, onchange, hermanos = [] }: Props = $props();
 
 	/** Cara visible: false = frente, true = dorso. */
 	let girada = $state(false);
@@ -201,10 +203,11 @@
 	class="absolute w-80 touch-none papel-drag"
 	class:arrastrando
 	class:girada
+	class:fajo
 	style="left: {px}px; top: {py}px; z-index: {arrastrando ? 50 : z}; {movible ? 'cursor: grab;' : 'cursor: pointer;'}"
 	role="button"
 	tabindex="0"
-	aria-label="Papelito {posta.titulo}. Tocá para ver el detalle, click derecho o tecla V para voltearlo{movible ? ', mantené para moverlo' : ''}"
+	aria-label="Papelito {posta.titulo}{fajo ? ' (hay más papeles encima)' : ''}. Tocá para ver el detalle, click derecho o tecla V para voltearlo{movible ? ', mantené para moverlo' : ''}"
 	title="Tocá para ver el detalle · click derecho o tecla V para voltear{movible ? ' · mantené para mover' : ''}"
 	onpointerdown={onpointerdown}
 	onpointermove={onpointermove}
@@ -355,6 +358,14 @@
 	}
 	.papel-drag.girada {
 		filter: drop-shadow(0 12px 20px rgb(23 23 26 / 0.3));
+	}
+	/* Fajo: el de abajo muestra bordes múltiples (2-3 hojas debajo). */
+	.papel-drag.fajo .flip {
+		box-shadow:
+			3px 3px 0 0 #f4efe2,
+			3px 3px 0 1px rgb(23 23 26 / 0.35),
+			6px 6px 0 0 #ece5d3,
+			6px 6px 0 1px rgb(23 23 26 / 0.3);
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.flip {

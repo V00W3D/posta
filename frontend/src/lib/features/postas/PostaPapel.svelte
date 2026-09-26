@@ -14,7 +14,7 @@
 	 * @prop {string} [pin] - Color del pin (acento de la categoría).
 	 */
 
-	import { clipPapel, rotacionPapel, tintaFondo, tintaTextoFondo, papelDeCategoria, conCinta } from '$lib/features/postas/papel';
+	import { clipPapel, rotacionPapel, tintaFondo, tintaTextoFondo, papelDeCategoria, conCinta, adornoPapel } from '$lib/features/postas/papel';
 	import { normalizarEstilo, type PostaEstilo } from '$lib/domain/posta';
 	import type { Snippet } from 'svelte';
 
@@ -45,6 +45,8 @@
 	// Algunos papeles van con cinta (determinista por id) en vez de pin.
 	let cinta = $derived(conCinta(id));
 	let colorSujeta = $derived(papelCat?.cinta ?? pin);
+	// Adorno extra determinista por id (además del pin/cinta).
+	let adorno = $derived(adornoPapel(id));
 
 </script>
 
@@ -60,6 +62,14 @@
 			<span class="pin" style="background: {colorSujeta};" aria-hidden="true"></span>
 		{:else if pin}
 			<span class="pin" style="background: {pin};" aria-hidden="true"></span>
+		{/if}
+		{#if adorno === 'clip'}
+			<span class="clip" aria-hidden="true"></span>
+		{:else if adorno === 'doble'}
+			<span class="cinta-esq izq" aria-hidden="true"></span>
+			<span class="cinta-esq der" aria-hidden="true"></span>
+		{:else if adorno === 'cafe'}
+			<span class="cafe" aria-hidden="true"></span>
 		{/if}
 		{@render children()}
 	</div>
@@ -112,6 +122,56 @@
 		box-shadow:
 			0 1px 2px rgb(23 23 26 / 0.5),
 			inset 0 -1px 2px rgb(0 0 0 / 0.3);
+	}
+	/* Clip metálico arriba: rectángulo plateado con ranura. */
+	.clip {
+		position: absolute;
+		top: -10px;
+		left: 50%;
+		width: 46px;
+		height: 20px;
+		transform: translateX(-50%);
+		border-radius: 3px;
+		background: linear-gradient(180deg, #d7dce2 0%, #9aa3ad 55%, #c3cad2 100%);
+		box-shadow:
+			0 1px 3px rgb(23 23 26 / 0.4),
+			inset 0 1px 1px rgb(255 255 255 / 0.7);
+	}
+	.clip::after {
+		content: '';
+		position: absolute;
+		inset: 7px 6px;
+		border: 1px solid rgb(60 65 72 / 0.6);
+		border-radius: 2px;
+	}
+	/* Cinta doble en esquinas superiores: dos tiritas traslúcidas. */
+	.cinta-esq {
+		position: absolute;
+		top: -8px;
+		width: 44px;
+		height: 18px;
+		background: rgb(240 235 210 / 0.75);
+		box-shadow: 0 1px 2px rgb(23 23 26 / 0.25);
+	}
+	.cinta-esq.izq {
+		left: 6px;
+		transform: rotate(-38deg);
+	}
+	.cinta-esq.der {
+		right: 6px;
+		transform: rotate(38deg);
+	}
+	/* Mancha de café sutil: anillo traslúcido abajo a la derecha. */
+	.cafe {
+		position: absolute;
+		right: 14px;
+		bottom: 18px;
+		width: 52px;
+		height: 52px;
+		border-radius: 9999px;
+		border: 5px solid rgb(122 84 40 / 0.16);
+		filter: blur(0.4px);
+		pointer-events: none;
 	}
 	/* Título/cuerpo/meta usan text-ink-* del tema: se remapean a la tinta
 	 * del pastel (el fondo no muta con el tema). Sin capa: le gana al

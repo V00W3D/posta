@@ -10,7 +10,7 @@
 
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import type { Posta } from '$lib/domain/posta';
-	import { anchoPano, encajarGrid, posicionGrilla, posicionInicial, seSolapan } from '$lib/features/postas/tablero';
+	import { anchoPano, encajarGrid, posicionGrilla, posicionInicial, seSolapan, acotarZoom, ZOOM } from '$lib/features/postas/tablero';
 	import type { Caja } from '$lib/features/postas/tablero';
 	import { postasApi } from '$lib/features/postas/api';
 	import { suscribirTablero, type EstadoVivo } from '$lib/features/postas/vivo';
@@ -36,6 +36,12 @@
 	let cortarVivo: (() => void) | null = null;
 	// Orden local: el último tocado queda arriba (z local, sin persistir).
 	let frente = $state<string[]>([]);
+	// Zoom de cámara del paño (0.5–1.5) con origen en el cursor aprox.
+	let zoom = $state(1);
+	let origenX = $state(50);
+	let origenY = $state(50);
+	// Modo noche del tablón: corcho nocturno con luz cálida (localStorage).
+	let noche = $state(false);
 
 	/** Cajas actuales para detectar solapes (insignia de pila). */
 	function cajaDe(id: string, i: number): { x: number; y: number; w: number; h: number } {
@@ -55,6 +61,11 @@
 
 	onMount(() => {
 		sembrar();
+		try {
+			noche = localStorage.getItem('posta-tablero-noche') === '1';
+		} catch {
+			// Sin storage el tablón arranca de día.
+		}
 		try {
 			cortarVivo = suscribirTablero(alRecibirEvento, (e) => (estadoVivo = e));
 		} catch {
@@ -149,19 +160,77 @@
 		const calma = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const deriva = crearDeriva(nodo, calma);
 		const girar = (e: WheelEvent) => {
+			// Ctrl+rueda = zoom de cámara (0.5–1.5), origen en el cursor aprox.
+			if (e.ctrlKey || e.metaKey) {
+				e.preventDefault();
+				const r = nodo.getBoundingClientRect();
+				origenX = Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100));
+				origenY = Math.min(100, Math.max(0, ((e.clientY - r.top) / r.height) * 100));
+				zoom = acotarZoom(zoom + (e.deltaY < 0 ? ZOOM.paso : -ZOOM.paso));
+				return;
+			}
 			if (e.shiftKey || (e.deltaY === 0 && e.deltaX === 0)) return;
 			const max = nodo.scrollWidth - nodo.clientWidth;
 			if (max <= 0) return;
 			e.preventDefault();
 			deriva.empujar(e.deltaX + e.deltaY, 0);
 		};
+		// Pellizco con dos punteros: si la distancia crece, acerca.
+		let pinza = new Map<number, { x: number; y: number }>();
+		let dist0 = 0;
+		const bajarPinza = (e: PointerEvent) => {
+			pinza.set(e.pointerId, { x: e.clientX, y: e.clientY });
+			if (pinza.size === 2) {
+				const [a, b] = [...pinza.values()];
+				dist0 = Math.hypot(a!.x - b!.x, a!.y - b!.y);
+			}
+		};
+		const moverPinza = (e: PointerEvent) => {
+			if (!pinza.has(e.pointerId) || pinza.size !== 2) return;
+			pinza.set(e.pointerId, { x: e.clientX, y: e.clientY });
+			const [a, b] = [...pinza.values()];
+			const d = Math.hypot(a!.x - b!.x, a!.y - b!.y);
+			if (Math.abs(d - dist0) > 24) {
+				zoom = acotarZoom(zoom + (d > dist0 ? ZOOM.paso : -ZOOM.paso));
+				dist0 = d;
+			}
+		};
+		const soltarPinza = (e: PointerEvent) => pinza.delete(e.pointerId);
 		nodo.addEventListener('wheel', girar, { passive: false });
+		nodo.addEventListener('pointerdown', bajarPinza);
+		nodo.addEventListener('pointermove', moverPinza);
+		nodo.addEventListener('pointerup', soltarPinza);
+		nodo.addEventListener('pointercancel', soltarPinza);
 		return {
 			destroy: () => {
 				nodo.removeEventListener('wheel', girar);
+				nodo.removeEventListener('pointerdown', bajarPinza);
+				nodo.removeEventListener('pointermove', moverPinza);
+				nodo.removeEventListener('pointerup', soltarPinza);
+				nodo.removeEventListener('pointercancel', soltarPinza);
 				deriva.destroy();
 			}
 		};
+	}
+
+	// Propósito: zoom por teclado (+/-/0) sin pelear con inputs del papel.
+	function teclaZoom(e: KeyboardEvent) {
+		const t = e.target as HTMLElement;
+		if (t.closest('input, textarea, select')) return;
+		if (e.key === '+' || e.key === '=') zoom = acotarZoom(zoom + ZOOM.paso);
+		else if (e.key === '-' || e.key === '_') zoom = acotarZoom(zoom - ZOOM.paso);
+		else if (e.key === '0') zoom = 1;
+		else return;
+	}
+
+	// Propósito: alterna el modo noche del tablón y lo persiste.
+	function alternarNoche() {
+		noche = !noche;
+		try {
+			localStorage.setItem('posta-tablero-noche', noche ? '1' : '0');
+		} catch {
+			// Sin storage el modo igual aplica en la sesión.
+		}
 	}
 
 	// Propósito: paneo por arrastre del fondo (mover hace scroll X/Y del
@@ -297,6 +366,43 @@
 			class:bg-caution={estadoVivo !== 'en-vivo'}
 			aria-hidden="true"
 		></span>{estadoVivo === 'en-vivo' ? 'en vivo' : 'reconectando…'}</p>
+	<div class="flex items-center gap-1" role="toolbar" aria-label="Vista del tablón">
+		<button
+			type="button"
+			class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+			aria-label="Achicar el tablón"
+			onclick={() => (zoom = acotarZoom(zoom - ZOOM.paso))}
+		>
+			−
+		</button>
+		<button
+			type="button"
+			class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+			aria-label="Restablecer el zoom al 100%"
+			title="Restablecer el zoom"
+			onclick={() => (zoom = 1)}
+		>
+			{Math.round(zoom * 100)}%
+		</button>
+		<button
+			type="button"
+			class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+			aria-label="Agrandar el tablón"
+			onclick={() => (zoom = acotarZoom(zoom + ZOOM.paso))}
+		>
+			+
+		</button>
+		<button
+			type="button"
+			class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+			aria-label={noche ? 'Pasar el tablón a modo día' : 'Pasar el tablón a modo noche'}
+			aria-pressed={noche}
+			title="Modo noche del tablón"
+			onclick={alternarNoche}
+		>
+			{noche ? '☀️' : '🌙'}
+		</button>
+	</div>
 	<button
 		class="cursor-pointer border-2 border-ink-900 px-3 py-1 text-micro font-bold tracking-widest uppercase hover:-translate-y-px"
 		onclick={ordenar}
@@ -306,12 +412,17 @@
 </div>
 <div
 	class="marco-madera relative cursor-grab overflow-x-auto"
+	class:noche
 	style="min-height: 780px"
-	aria-label="Tablero de papelitos arrastrables"
+	aria-label="Tablero de papelitos arrastrables. Ctrl más rueda o teclas más, menos y cero para el zoom"
 	use:ruedaHorizontal
 	use:paneoFondo
+	onkeydown={teclaZoom}
 >
-	<div class="pano-corcho textura-kraft relative" style="min-height: 780px; min-width: {ancho}px">
+	<div
+		class="pano-corcho textura-kraft relative zoom-pano"
+		style="min-height: 780px; min-width: {ancho}px; transform: scale({zoom}); transform-origin: {origenX}% {origenY}%;"
+	>
 		{#each postas as p, i (p.id)}
 			{@const tapados = postas.filter((q, j) => q.id !== p.id && seSolapan(cajaDe(p.id, i), cajaDe(q.id, j)) && zDe(q.id) > zDe(p.id))}
 			<PostaFlip
@@ -319,6 +430,7 @@
 				x={pos.get(p.id)?.x ?? posicionInicial(i).x}
 				y={pos.get(p.id)?.y ?? posicionInicial(i).y}
 				z={zDe(p.id)}
+				fajo={tapados.length >= 2}
 				onfrente={alFrente}
 				hermanos={postas
 					.filter((q) => q.id !== p.id)
@@ -365,6 +477,28 @@
 			18px 18px,
 			auto,
 			auto;
+	}
+	/* Zoom de cámara: transición suave, instantáneo con reduced-motion. */
+	.zoom-pano {
+		transition: transform 180ms var(--ease-out);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.zoom-pano {
+			transition: none;
+		}
+	}
+	/* Modo noche del tablón: corcho nocturno con luz cálida (tokens locales). */
+	.marco-madera.noche {
+		--noche-pano: #4a3a26;
+		--noche-luz: rgb(255 200 120 / 0.12);
+		border-image: linear-gradient(135deg, #2e2318 0%, #191209 50%, #2a1f14 100%) 1;
+	}
+	.marco-madera.noche .pano-corcho {
+		background-color: var(--noche-pano);
+		background-image:
+			radial-gradient(var(--noche-luz) 1px, transparent 1.6px),
+			radial-gradient(rgb(0 0 0 / 0.35) 1px, transparent 1.4px),
+			repeating-linear-gradient(93deg, transparent 0 46px, rgb(0 0 0 / 0.2) 46px 48px, transparent 48px 96px);
 	}
 </style>
 <!-- Alternativa lista accesible, colapsada por defecto -->
