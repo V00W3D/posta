@@ -226,7 +226,9 @@ mod tests {
         assert!(json_example(Some(r#"{"a":1}"#)).is_some());
         assert!(json_example(Some("{podrido")).is_none());
         assert!(json_example(None).is_none());
-        let _ = openapi();
+        // Si panica, falla el test: la construcción no debe voltear nunca.
+        let spec = openapi();
+        assert!(!spec.paths.paths.is_empty());
     }
 
     // Una ficha incompleta (ejemplo podrido, schema vacío) no voltea la

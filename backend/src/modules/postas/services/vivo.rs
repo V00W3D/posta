@@ -77,6 +77,8 @@ pub fn texto(ev: &EventoTablero) -> String {
 }
 
 /// Publica un movimiento ya persistido por el service de posición.
+/// Sin suscriptores el broadcast falla: se ignora a propósito (no hay a
+/// quién avisar y el dato ya está persistido, no se pierde nada).
 pub fn movida(id: &uuid::Uuid, x: f64, y: f64, actor: Option<String>) {
     let _ = hub().send(EventoTablero::Movida {
         id: id.to_string(),

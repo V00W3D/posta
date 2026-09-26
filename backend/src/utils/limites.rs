@@ -60,7 +60,9 @@ pub fn liberar_ws(ip: &str) {
                 mapa.insert(ip.to_string(), n - 1);
             }
         }
-    WS_ACTIVOS.fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| n.checked_sub(1)).ok();
+    // Saturante a propósito: liberar de más (doble close) no resta bajo cero;
+    // el desbalance se nota en presencia, no con un panic en el hot path.
+    WS_ACTIVOS.fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| Some(n.saturating_sub(1))).ok();
 }
 
 /// Cuántos WS hay activos ahora (para tests y presencia).
