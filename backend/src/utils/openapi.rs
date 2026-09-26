@@ -178,7 +178,7 @@ mod tests {
             }
             let item = api.paths.get_path_item(spec.path);
             assert!(item.is_some(), "sin spec: {} {}", spec.method, spec.path);
-            let item = item.expect("revisado arriba");
+            let Some(item) = item else { continue };
             let op = match spec.method {
                 Method::Get => &item.get,
                 Method::Post => &item.post,
@@ -194,7 +194,10 @@ mod tests {
     #[test]
     fn schemas_referenciados_existen() {
         let api = openapi();
-        let components = api.components.as_ref().expect("components");
+        let Some(components) = api.components.as_ref() else {
+            assert!(api.components.is_some(), "components");
+            return;
+        };
         let mut names: Vec<&str> = Vec::new();
         for (spec, _) in all_routes() {
             if let Some(req) = spec.request {
@@ -224,13 +227,43 @@ mod tests {
         let _ = openapi();
     }
 
+    // Una ficha incompleta (ejemplo podrido, schema vacío) no voltea la
+    // construcción de la spec servida en /openapi.json y /docs.
+    #[test]
+    fn ficha_incompleta_no_panica() {
+        use crate::utils::routes::{Access, DocResponse};
+        const RESP: &[DocResponse] = &[DocResponse {
+            code: 200,
+            schema: "",
+            about: "salud",
+            example: Some("{podrido"),
+        }];
+        let rota = RouteSpec {
+            method: Method::Get,
+            path: "/rota",
+            module: None,
+            access: Access::Public,
+            about: "rota",
+            tag: "salud",
+            docs: None,
+            request: None,
+            request_example: Some("{podrido"),
+            responses: RESP,
+        };
+        let api = openapi_desde(&[rota]);
+        assert!(api.paths.get_path_item("/rota").is_some());
+    }
+
     // Cada explicación tiene texto y cada ejemplo es JSON válido: la doc no
     // puede quedar vacía ni mentir con un ejemplo que no parsea.
     #[test]
     fn doc_completa_y_ejemplos_validos() {
         for (spec, _) in all_routes() {
             if let Some(ex) = spec.request_example {
-                serde_json::from_str::<serde_json::Value>(ex).expect("ejemplo de request inválido");
+                assert!(
+                    serde_json::from_str::<serde_json::Value>(ex).is_ok(),
+                    "ejemplo de request inválido"
+                );
             }
             for r in spec.responses {
                 assert!(
@@ -240,8 +273,10 @@ mod tests {
                     r.code
                 );
                 if let Some(ex) = r.example {
-                    serde_json::from_str::<serde_json::Value>(ex)
-                        .expect("ejemplo de respuesta inválido");
+                    assert!(
+                        serde_json::from_str::<serde_json::Value>(ex).is_ok(),
+                        "ejemplo de respuesta inválido"
+                    );
                 }
             }
         }

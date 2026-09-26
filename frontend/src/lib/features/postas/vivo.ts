@@ -83,6 +83,17 @@ export function textoPresencia(n: number): string {
 	return `${n} vecinos mirando`;
 }
 
+/** Tope visible de la espera de reconexión (evita thundering herd eterno). */
+export const TOPE_REINTENTO_MS = 30_000;
+
+/** Espera de reconexión con jitter ±30%: base exponencial con tope 30s.
+// `azar` es Math.random inyectable para tests; devuelve ms enteros. */
+export function esperaReintento(intento: number, azar: () => number = Math.random): number {
+	const base = Math.min(1000 * 2 ** Math.min(Math.max(intento, 1), 5), TOPE_REINTENTO_MS);
+	const factor = 0.7 + 0.6 * Math.min(Math.max(azar(), 0), 1);
+	return Math.round(base * factor);
+}
+
 function urlVivo(): string {
 	const base = BASE_URL.replace(/^http/, 'ws');
 	return `${base}/tablero/vivo`;
@@ -163,7 +174,7 @@ export function suscribirTablero(
 		if (cortado) return;
 		avisar('reconectando');
 		intentos += 1;
-		const espera = Math.min(1000 * 2 ** Math.min(intentos, 5), 30_000);
+		const espera = esperaReintento(intentos);
 		if (reintento) clearTimeout(reintento);
 		reintento = setTimeout(conectar, espera);
 	}

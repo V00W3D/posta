@@ -3,6 +3,8 @@
  * @description URLs de mapa sin API key: embed e enlace externo.
  */
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { urlMapaEmbed, urlGoogleMaps, coordsValidas } from '$lib/features/postas/mapa';
 
 describe('mapa', () => {
@@ -27,5 +29,13 @@ describe('mapa', () => {
 	it('acepta los bordes del rango', () => {
 		expect(coordsValidas(-90, -180)).toBe(true);
 		expect(coordsValidas(90, 180)).toBe(true);
+	});
+	it('el iframe del papelito va con sandbox sin top-navigation (el link externo ya existe aparte)', () => {
+		const ruta = fileURLToPath(
+			new URL('../../lib/features/postas/LugarPapelito.svelte', import.meta.url)
+		);
+		const fuente = readFileSync(ruta, 'utf8');
+		expect(fuente).toContain('sandbox="allow-scripts allow-same-origin"');
+		expect(fuente).not.toContain('allow-top-navigation');
 	});
 });

@@ -40,6 +40,7 @@
 			width="100%"
 			height={mini ? 90 : 140}
 			referrerpolicy="no-referrer"
+			sandbox="allow-scripts allow-same-origin"
 			tabindex="-1"
 			aria-hidden={mini ? 'true' : undefined}
 		></iframe>
