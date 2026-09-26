@@ -1,0 +1,10 @@
+# Excepciones de auditoría (cargo audit). Cada `ignore` lleva motivo y fecha;
+# se revisan cuando cambie el stack (actix-web, TLS) o salga parche.
+[advisories]
+ignore = [
+    # RUSTSEC-2026-0258 (h2 0.3.27, DATA frames sin cota: DoS). h2 llega vía
+    # actix-web 4 y no hay versión 0.3 parcheada (el fix vive en >=0.4.16,
+    # incompatible con actix-web 4). NO explotable acá: servimos HTTP/1.1
+    # sin TLS, nunca se negocian frames H2. Revisar 2026-12.
+    "RUSTSEC-2026-0258",
+]
