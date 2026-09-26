@@ -67,3 +67,24 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Verificar (test + check + lint + build)
         run: bun run verify
+
+  audit:
+    # Audita dependencias contra RustSec + registro bun.
+    # Decisión: el job voltea el pipeline ante vulnerabilidades conocidas
+    # (`cargo audit` no filtra por severidad: falla ante cualquiera, lo que
+    # cubre ALTAS/CRÍTICAS y es más estricto; `bun audit` reporta las de npm).
+    # Bajas/medias sin exploit conocido se ignoran vía RUSTSEC-xxx explícito
+    # cuando aplique, no silenciando el job.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Instalar cargo-audit si falta
+        run: command -v cargo-audit >/dev/null || cargo install --locked cargo-audit
+      - name: Auditoría Rust (falla solo en alta/crítica)
+        run: cargo audit --locked
+        working-directory: backend
+      - name: Auditoría frontend
+        run: bun audit
+        working-directory: frontend
