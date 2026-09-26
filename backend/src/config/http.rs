@@ -19,6 +19,28 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     mark_start();
 
     let cfg = config::get();
+    // Banner de modo: en dev grita DEV para que nadie lo confunda con prod.
+    // `X-Dev-User` (si algún día existe) solo vale con este modo explícito.
+    if cfg.is_dev {
+        println!("!!! MODO DEV (CARGO_MODE=dev): jamás exponer este proceso !!!");
+    }
+    // Chequeos de arranque: CORS abierto y cookie sin Secure en bind remoto
+    // se advierten fuerte; en prod hay que cerrarlos antes de servir.
+    if cfg.cors_abierto() {
+        println!(
+            "{}",
+            logfmt::tag_err("CORS", "CORS_ORIGINS permite todo (*): solo aceptable en dev")
+        );
+    }
+    if !cfg.cookie_secure && cfg.bind_no_local() {
+        println!(
+            "{}",
+            logfmt::tag_err(
+                "COOKIE",
+                "COOKIE_SECURE=0 con BIND no-local: la cookie de refresh viajaría sin Secure",
+            )
+        );
+    }
     let pg_cfg: tokio_postgres::Config = super::pgsql::parse_database_url(&cfg.database_url)?;
 
     // 1. DB primero, con reporte veraz
