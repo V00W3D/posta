@@ -124,6 +124,7 @@
 	bind:this={nodo}
 	class="absolute w-80 touch-none papel-drag"
 	class:arrastrando
+	class:girada
 	style="left: {px}px; top: {py}px;"
 	role="group"
 	aria-label="Papelito {posta.titulo}"
@@ -278,9 +279,9 @@
 		z-index: 20;
 		filter: drop-shadow(0 22px 28px rgb(23 23 26 / 0.4));
 	}
-	/* Sombra durante el giro del flip. */
-	.flip.girada {
-		transform: rotateY(180deg);
+	/* Sombra durante el giro: en el wrapper externo (un filter sobre
+	   .flip aplanaría el preserve-3d y rompería el backface-visibility). */
+	.papel-drag.girada {
 		filter: drop-shadow(0 12px 20px rgb(23 23 26 / 0.3));
 	}
 	@media (prefers-reduced-motion: reduce) {
