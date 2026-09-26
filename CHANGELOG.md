@@ -1,0 +1,77 @@
+# Posta — Registro de cambios
+
+Versionado por fecha (CalVer simple): cada versión se nombra `AAAA.MM.DD`
+según el día de sus commits más nuevos, de más nueva a más vieja. No hay
+versiones semánticas separadas: el proyecto aún no tiene releases públicos
+y la fecha alcanza para ordenar qué cambió y cuándo. Cada entrada cura los
+commits del día en temas (nuevo / incompatible / correcciones), no es un
+volcado del `git log`.
+
+## 2026.09.26 — Endurecimiento de producción y CI
+
+- **Nuevo:** alta con `Idempotency-Key`; CORS con credenciales; smoke E2E en CI.
+- **Nuevo:** pipeline CI (backend + frontend), job de auditoría de
+  dependencias y lints de Rust 1.98 en cero.
+- **Incompatible:** producción fail-closed; configuración única sin
+  `X-Dev-User` fantasma; sesiones cortas (access 15 min + refresh HttpOnly
+  con reuso que revoca la familia); recovery invalida el refresh; `no-store`
+  global; rate-limit por IP; timeouts y cupo de websocket.
+- **Correcciones:** websocket con `seq` + resync y autoría atómica;
+  migraciones reversibles con baseline; ADRs 0001–0012 y reglas de índices,
+  RED, rollback y límites.
+
+## 2026.09.25 — Tablero vivo en tiempo real
+
+- **Nuevo:** tablón libre en `/tablero` (drag con persistencia, pilas, zoom,
+  minimapa, tour, compartir, modo limpio) y canal `GET /tablero/vivo` por
+  websocket (movida/creada/resuelta/borrada).
+- **Nuevo:** mover solo el autor (403 ajeno), mini-mapa de Google en el
+  dorso, papelitos con Pin y tinta AA según fondo.
+- **Correcciones:** carreras de presencia, skips de tests, links y
+  virtualización del tablero; docs sinceradas a 35 rutas.
+
+## 2026.09.24 — Voz, agente conversacional y cuentas completas
+
+- **Nuevo:** `POST /voz/transcribir` (Whisper tiny local) y página `/agente`;
+  motor conversacional de borradores con chat, voz y vista previa; chat por
+  posta con IA lectora que propone sin ejecutar.
+- **Nuevo:** registro con sexo y teléfono opcional; clave fuerte de 5 reglas
+  verificada en backend y frontend; panel admin y recuperación de cuenta de
+  punta a punta.
+- **Correcciones:** venta endurecida (foto + zona obligatorias, reserva con
+  expiración); zonas globales por catálogo; `dump.md` fuera del repo.
+
+## 2026.09.23 — Backend legible y OpenAPI veraz
+
+- **Nuevo:** especificación OpenAPI generada del registro único de rutas +
+  Scalar en `/docs`; errores que viajan por `?` hasta un `From` único.
+- **Correcciones:** pasada de legibilidad completa (auth en
+  contracts/services/controllers, micro-ORM sin duplicación, SQL con
+  parámetros, inglés uniforme, cero duplicaciones en utils); salud
+  colapsada a un módulo; docs sincronizadas con el código.
+
+## 2026.09.20 — Rework a actix + tokio-postgres
+
+- **Incompatible:** backend reescrito a actix-web 4 con tokio-postgres
+  nativo; consultas sin macros (`db::query/query_one/query_opt/execute`).
+- **Correcciones:** `POST /register` funcionando, cero warnings, logs con
+  colores y lista de endpoints al arranque.
+
+## 2026.09.19 — Carpeta TFI en la web
+
+- **Nuevo:** ruta `/carpeta` con contenido tipado por sección, paginación A4
+  real con Paged.js, membrete UTN y PDF descargable; auditoría con
+  diagramas y capturas reales.
+- **Correcciones:** bug de keys en listas y estado del arte documentado.
+
+## 2026.09.18 — Auditorías externas de seguridad
+
+- **Correcciones:** bloqueantes de backend (tokens, nombres `posta*`,
+  limpieza) y raíces de frontend según dos auditorías externas; arquitectura
+  por capas sin macros ni boilerplate.
+
+## 2026.09.16 — Esqueleto del MVP
+
+- **Nuevo:** servidor inicial, CRUD de carteles, cartelera conectada a la
+  API real, zona verificada con mapa, categorías desde catálogo, diseño base
+  con sistema de diseño modular y suite de tests con `bun run verify`.

@@ -1,6 +1,6 @@
 <!-- TYPE: Functional
 ROLE: Página /carpeta que compone el documento A4 con Paged.js y CSS nativo.
-RESPONSIBILITY: Orquestar portada, índice y secciones con paginación y aviso de fallo.
+RESPONSIBILITY: Orquestar portada, índice, secciones y búsqueda local con paginación y aviso de fallo.
 MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga PDF.
 -->
 <script lang="ts">
@@ -17,6 +17,18 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 	let paginado = $state(false);
 	let fallo = $state(false);
 	let impresionBloqueada = $derived(fallo && !paginado);
+	let busqueda = $state('');
+	// Índice local barato (R21): se deriva del mismo contenido fuente en build,
+	// sin servicio externo; solo enlaza a las anclas de sección, no filtra el documento.
+	let resultados = $derived.by(() => {
+		const q = busqueda.trim().toLowerCase();
+		if (q.length < 2) return [];
+		return SECCIONES.filter((s) => JSON.stringify(s).toLowerCase().includes(q)).map((s) => ({
+			id: s.id,
+			numero: s.numero,
+			titulo: s.titulo
+		}));
+	});
 
 	function imprimir() {
 		if (impresionBloqueada) return;
@@ -52,11 +64,28 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 <div class="doc-carpeta">
 	<div class="doc-barra no-print">
 		<a href="/tablero">← Volver a la cartelera</a>
+		<label class="doc-buscar">Buscar en la carpeta
+			<input type="search" bind:value={busqueda} placeholder="Ej. metodología, actix, presupuesto" aria-label="Buscar en la carpeta" />
+		</label>
 		<span>
 			<a class="doc-boton" href="/carpeta-tfi-posta.pdf" download aria-label="Descargar PDF">Descargar PDF</a>
 			<button type="button" onclick={imprimir} disabled={impresionBloqueada}>Imprimir</button>
 		</span>
 	</div>
+	{#if busqueda.trim().length >= 2}
+		<div class="doc-resultados no-print" role="status">
+			{#if resultados.length === 0}
+				<p>Sin coincidencias para «{busqueda.trim()}».</p>
+			{:else}
+				<p>{resultados.length} {resultados.length === 1 ? 'sección' : 'secciones'} con «{busqueda.trim()}»:</p>
+				<ul>
+					{#each resultados as r (r.id)}
+						<li><a href="#{r.id}">{r.numero} — {r.titulo}</a></li>
+					{/each}
+				</ul>
+			{/if}
+		</div>
+	{/if}
 	<p class="doc-nota-print no-print">Tamaño A4 · Márgenes: Ninguno · Escala 100 % · desactivar encabezados y pies del navegador</p>
 	{#if fallo}
 		<p role="alert" class="doc-aviso">No se pudo paginar el documento: la impresión está deshabilitada. Reintentá cargar /carpeta.</p>
@@ -73,6 +102,10 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 
 <style>
 	.doc-barra span { display: flex; gap: 0.5rem; align-items: center; }
+	.doc-buscar { display: flex; gap: 0.5rem; align-items: center; font-size: 9pt; font-weight: 600; }
+	.doc-buscar input { font: inherit; font-weight: 400; padding: 0.35rem 0.6rem; border: 1px solid var(--doc-filete, #c9c4b8); border-radius: 2px; min-width: 16rem; }
+	.doc-resultados { font-size: 9.5pt; padding: 0.5rem 0; }
+	.doc-resultados ul { margin: 0.25rem 0 0; padding-left: 1.25rem; }
 	.doc-boton { display: inline-block; background: var(--doc-acento, #9c4a24); color: #fff; padding: 0.5rem 1rem; border-radius: 2px; text-decoration: none; font-size: 9pt; font-weight: 600; }
 	.doc-barra button { cursor: pointer; background: #fff; color: var(--doc-tinta, #17171a); border: 1px solid var(--doc-filete, #c9c4b8); padding: 0.5rem 1rem; border-radius: 2px; font-size: 9pt; font-weight: 600; }
 	.doc-barra button:disabled { opacity: 0.5; cursor: not-allowed; }
