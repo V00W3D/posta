@@ -22,6 +22,15 @@ async fn handler(
         .realip_remote_addr()
         .unwrap_or("desconocida")
         .to_string();
+    // Origen del handshake (R25 WS): sin Origin (no-navegador) pasa; con
+    // Origin ajeno a la allowlist se rechaza antes de aceptar el socket.
+    let origin = req
+        .headers()
+        .get(actix_web::http::header::ORIGIN)
+        .and_then(|v| v.to_str().ok());
+    if !crate::utils::config::get().origen_permitido(origin) {
+        return Err(AppError::Forbidden);
+    }
     if !crate::utils::limites::intentar_ws(&ip) {
         return Err(AppError::Unavailable("cupo de tablero en vivo agotado".to_string()));
     }

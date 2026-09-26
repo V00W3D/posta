@@ -120,6 +120,16 @@ impl Config {
         self.cors_origins.iter().any(|o| o == "*")
     }
 
+    /// Origen permitido para handshakes que el CORS no cubre (websocket):
+    /// sin Origin (no-navegador) pasa; con Origin debe estar en la allowlist
+    /// salvo modo abierto. Misma lista que el CORS, una sola fuente.
+    pub fn origen_permitido(&self, origin: Option<&str>) -> bool {
+        match origin {
+            None => true,
+            Some(o) => self.cors_abierto() || self.cors_origins.iter().any(|l| l == o),
+        }
+    }
+
     /// El bind escucha fuera de loopback (expuesto a la red, no solo local).
     pub fn bind_no_local(&self) -> bool {
         let host = self
