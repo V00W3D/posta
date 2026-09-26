@@ -110,15 +110,18 @@ jobs:
       - name: Instalar Chromium de Playwright
         run: bunx playwright-core install --with-deps chromium
         working-directory: frontend
+      - name: Compilar backend (calienta el arranque en frío)
+        run: cargo build --offline --bin posta-backend
+        working-directory: backend
       - name: Levantar backend (fondo)
-        run: cargo run --bin posta-backend > /tmp/opencode-posta-backend.log 2>&1 &
+        run: ./target/debug/posta-backend > /tmp/opencode-posta-backend.log 2>&1 &
         working-directory: backend
       - name: Levantar frontend (fondo)
         run: bun run dev > /tmp/opencode-posta-frontend.log 2>&1 &
         working-directory: frontend
       - name: Esperar ambos servidores
         run: |
-          for i in $(seq 1 60); do
+          for i in $(seq 1 150); do
             curl -sf "$API_URL/" >/dev/null && curl -sf "$BASE_URL/" >/dev/null && break
             sleep 2
           done
