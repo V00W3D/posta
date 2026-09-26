@@ -4,7 +4,7 @@
  *              por textura) eligen tinta de texto con contraste ≥4.5.
  */
 import { describe, expect, it } from 'vitest';
-import { TINTA_BASE, contraste, rotacionPapel, tintaAuto, tintaTextoFondo } from '$lib/features/postas/papel';
+import { TINTA_BASE, contraste, rotacionPapel, tintaAuto, tintaTextoFondo, papelDeCategoria, conCinta, avatarColor } from '$lib/features/postas/papel';
 
 describe('tinta de texto sobre pastel', () => {
 	for (const [clave, base] of Object.entries(TINTA_BASE)) {
@@ -37,5 +37,23 @@ describe('rotación del papelito', () => {
 	it('varía entre ids distintos', () => {
 		const giros = new Set(['1', '2', '3', '4', '5', '6', '7', '8'].map(rotacionPapel));
 		expect(giros.size).toBeGreaterThan(1);
+	});
+});
+
+describe('papel por categoría', () => {
+	it('ventas amarillo, perdidos celeste, alerta rojo suave', () => {
+		expect(papelDeCategoria('venta_oferta').tinta).toBe('#f7e8a8');
+		expect(papelDeCategoria('perdidos').tinta).toBe('#d8ecfa');
+		expect(papelDeCategoria('alerta').tinta).toBe('#f3d3cb');
+	});
+	it('desconocida cae a marfil y el papel alcanza AA', () => {
+		const p = papelDeCategoria('invento');
+		expect(p.tinta).toBe(TINTA_BASE['marfil']);
+		expect(contraste(p.tinta, tintaTextoFondo(p.tinta))).toBeGreaterThanOrEqual(4.5);
+	});
+	it('cinta determinista por id y avatar determinista por usuario', () => {
+		expect(conCinta('a')).toBe(conCinta('a'));
+		expect(avatarColor('Vero')).toBe(avatarColor('vero'));
+		expect(avatarColor('')).toMatch(/^#/);
 	});
 });

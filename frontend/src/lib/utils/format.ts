@@ -71,5 +71,24 @@ export function fechaPortada(date: Date = new Date(), locale: string = 'es-AR'):
 		day: 'numeric',
 		month: 'long',
 		year: 'numeric'
-  });
+	});
+}
+
+/**
+ * Tiempo relativo rioplatense ("hace 3 horas", "hace 2 días").
+ * Puro y testeable: recibe `ahora` para no depender del reloj.
+ */
+export function haceRelativo(iso: string | null | undefined, ahora: number = Date.now()): string {
+	if (!iso) return 'fecha desconocida';
+	const t = new Date(iso).getTime();
+	if (isNaN(t)) return 'fecha desconocida';
+	const diff = Math.max(0, ahora - t);
+	const min = Math.floor(diff / 60000);
+	if (min < 1) return 'recién';
+	if (min < 60) return `hace ${min} min`;
+	const hs = Math.floor(min / 60);
+	if (hs < 24) return hs === 1 ? 'hace 1 hora' : `hace ${hs} horas`;
+	const dias = Math.floor(hs / 24);
+	if (dias < 30) return dias === 1 ? 'hace 1 día' : `hace ${dias} días`;
+	return formatoFechaSeguro(iso);
 }

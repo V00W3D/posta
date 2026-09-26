@@ -36,12 +36,14 @@ let inicial = $derived(
 );
 </script>
 
-<header class="border-b border-ink-300 bg-paper px-4 pt-5 pb-3">
+<header class="masthead-diario border-b border-ink-300 bg-paper px-4 pt-6 pb-3">
 	<div class="masthead-rule mx-auto flex max-w-5xl items-end justify-between">
 		<div>
-			<h1 class="font-display text-4xl font-semibold tracking-tight text-ink-900">Posta</h1>
-			<p class="mt-1 text-caption tracking-wide text-ink-600 capitalize">
-				{fecha} · Cartelera hiperlocal verificada
+			<h1 class="font-display text-5xl font-black tracking-tight text-ink-900 sm:text-6xl">Posta</h1>
+			<p class="mt-2 flex items-center gap-2 text-caption tracking-wide text-ink-600">
+				<time class="bg-ink-900 px-2 py-0.5 font-semibold text-paper capitalize">{fecha}</time>
+				<span aria-hidden="true">✂ - - - - - - - - - - - - - - - -</span>
+				<span>Cartelera hiperlocal verificada</span>
 			</p>
 		</div>
 		<div class="flex items-center gap-2 pb-1">
@@ -79,3 +81,12 @@ let inicial = $derived(
 		</div>
 	{/if}
 </header>
+
+<style>
+	/* Textura de diario: grano fino + líneas de columna apenas visibles. */
+	.masthead-diario {
+		background-image:
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E"),
+			repeating-linear-gradient(90deg, transparent 0 72px, rgb(23 23 26 / 0.04) 72px 73px);
+	}
+</style>

@@ -14,7 +14,7 @@
 	 * @prop {string} [pin] - Color del pin (acento de la categoría).
 	 */
 
-	import { clipPapel, rotacionPapel, tintaFondo, tintaTextoFondo } from '$lib/features/postas/papel';
+	import { clipPapel, rotacionPapel, tintaFondo, tintaTextoFondo, papelDeCategoria, conCinta } from '$lib/features/postas/papel';
 	import { normalizarEstilo, type PostaEstilo } from '$lib/domain/posta';
 	import type { Snippet } from 'svelte';
 
@@ -25,19 +25,27 @@
 		estilo: PostaEstilo | unknown;
 		/** Color del pin (acento de la categoría); sin pin si es null. */
 		pin?: string | null;
+		/** Categoría: define el color de papel y cinta/pin. */
+		categoria?: string;
 		/** Contenido de la card (se conserva tal cual). */
 		children: Snippet;
 	}
 
-	let { id, estilo, pin = null, children }: Props = $props();
+	let { id, estilo, pin = null, categoria = '', children }: Props = $props();
 
 	let e: PostaEstilo = $derived(normalizarEstilo(estilo));
+	let papelCat = $derived(categoria ? papelDeCategoria(categoria) : null);
 	let clip: string | null = $derived(clipPapel(e.borde, e.intensidad, id));
-	let fondo: string = $derived(tintaFondo(id, e.textura, e.tinta));
+	// Si hay categoría conocida, manda su papel de feria; si no, la tinta del estilo.
+	let fondo: string = $derived(papelCat && categoria ? papelCat.tinta : tintaFondo(id, e.textura, e.tinta));
 	// Tinta de texto a juego con el pastel: vale en ambos temas porque el fondo no muta.
 	let ink: string = $derived(tintaTextoFondo(fondo));
 	// Giro leve determinista por id; reduced-motion lo anula en CSS.
 	let giro: number = $derived(rotacionPapel(id));
+	// Algunos papeles van con cinta (determinista por id) en vez de pin.
+	let cinta = $derived(conCinta(id));
+	let colorSujeta = $derived(papelCat?.cinta ?? pin);
+
 </script>
 
 <div class="giro" style="transform: rotate({giro}deg);">
@@ -46,7 +54,11 @@
 		class:papel-recortado={clip !== null}
 		style="{clip ? `clip-path: ${clip};` : ''} background-color: {fondo}; --papel-ink: {ink};"
 	>
-		{#if pin}
+		{#if cinta}
+			<span class="cinta" style="background: {colorSujeta};" aria-hidden="true"></span>
+		{:else if colorSujeta}
+			<span class="pin" style="background: {colorSujeta};" aria-hidden="true"></span>
+		{:else if pin}
 			<span class="pin" style="background: {pin};" aria-hidden="true"></span>
 		{/if}
 		{@render children()}
@@ -66,6 +78,26 @@
 		padding-top: 0.75rem;
 		/* Sombra que acompaña el recorte: el clip mata el box-shadow. */
 		filter: drop-shadow(0 6px 14px rgb(23 23 26 / 0.22));
+		/* Hover: el papel se levanta (translateY + sombra más honda). */
+		transition:
+			translate var(--duration-base) var(--ease-out),
+			filter var(--duration-base) var(--ease-out);
+	}
+	.giro:hover .papelito {
+		translate: 0 -4px;
+		filter: drop-shadow(0 14px 22px rgb(23 23 26 / 0.32));
+	}
+	/* Tira de cinta adhesiva arriba, levemente rotada y traslúcida. */
+	.cinta {
+		position: absolute;
+		top: -9px;
+		left: 50%;
+		width: 84px;
+		height: 22px;
+		transform: translateX(-50%) rotate(-3deg);
+		opacity: 0.82;
+		box-shadow: 0 1px 3px rgb(23 23 26 / 0.3);
+		clip-path: polygon(2% 0, 98% 4%, 100% 96%, 0 100%);
 	}
 	/* Chincheta arriba, centrada, con brillo y sombra sobrios. */
 	.pin {
@@ -110,6 +142,12 @@
 	@media (prefers-reduced-motion: reduce) {
 		.giro {
 			transform: none;
+		}
+		.giro:hover .papelito {
+			translate: none;
+		}
+		.papelito {
+			transition: none;
 		}
 	}
 </style>

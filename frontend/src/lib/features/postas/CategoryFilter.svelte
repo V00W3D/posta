@@ -24,30 +24,56 @@
 	let { elegida, onselect }: Props = $props();
 </script>
 
-<nav class="flex items-center gap-1 overflow-x-auto" aria-label="Filtrar por categoría">
+<nav class="flex flex-wrap items-center gap-2" aria-label="Filtrar por categoría">
 	<button
-		class="type-kicker shrink-0 cursor-pointer border-b-2 py-2 px-1 whitespace-nowrap transition-colors {elegida ===
+		class="sello shrink-0 cursor-pointer px-3 py-1 text-micro font-bold tracking-widest uppercase transition-transform {elegida ===
 		'Todas'
-			? 'border-ink-900 text-ink-900!'
-			: 'border-transparent text-ink-600 hover:text-ink-900!'}"
+			? 'sello-activo'
+			: ''}"
 		aria-pressed={elegida === 'Todas'}
 		aria-current={elegida === 'Todas' ? 'page' : undefined}
 		onclick={() => onselect('Todas')}
 	>
 		Todas
 	</button>
-	{#each categorias.list as c (c.slug)}
+	{#each categorias.list as c, idx (c.slug)}
 		<button
-			class="type-kicker shrink-0 cursor-pointer border-b-2 py-2 px-1 whitespace-nowrap transition-colors {elegida ===
+			class="sello shrink-0 cursor-pointer px-3 py-1 text-micro font-bold tracking-widest uppercase transition-transform {elegida ===
 			c.slug
-				? 'text-ink-900!'
-				: 'border-transparent text-ink-600 hover:text-ink-900!'}"
+				? 'sello-activo'
+				: ''}"
 			aria-pressed={elegida === c.slug}
 			aria-current={elegida === c.slug ? 'page' : undefined}
-			style="border-color: {elegida === c.slug ? categorias.acentoDe(c.slug) : 'transparent'};"
+			style="--sello-color: {categorias.acentoDe(c.slug)}; rotate: {(idx % 2 === 0 ? -1 : 1) * 1.2}deg;"
 			onclick={() => onselect(c.slug)}
 		>
 			{c.label_es}
 		</button>
 	{/each}
 </nav>
+
+<style>
+	/* Sello de goma: borde grueso del color de la categoría, leve rotación,
+	 * tinta del mismo color; activo = relleno suave + sombra de sello. */
+	.sello {
+		border: 2px solid var(--sello-color, var(--color-ink-900));
+		border-radius: 4px;
+		color: var(--sello-color, var(--color-ink-900));
+		background: transparent;
+	}
+	.sello:hover {
+		transform: translateY(-1px);
+	}
+	.sello-activo {
+		background: color-mix(in srgb, var(--sello-color, var(--color-ink-900)) 14%, transparent);
+		box-shadow: inset 0 0 0 1px var(--sello-color, var(--color-ink-900));
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.sello {
+			transition: none;
+		}
+		.sello:hover {
+			transform: none;
+		}
+	}
+</style>

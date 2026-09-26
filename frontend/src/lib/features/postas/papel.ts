@@ -139,6 +139,38 @@ export function tintaAuto(textura: string): string {
 	return 'marfil';
 }
 
+/** Papel por categoría: color de papel + sujetador (pin o cinta).
+ *  Coherente con la feria: ventas amarillo de remate, perdidos celeste,
+ *  alerta rojo suave, resto pasteles sobrios. Clave desconocida → marfil. */
+export const PAPEL_POR_CATEGORIA: Record<string, { tinta: string; cinta: string }> = {
+	venta_oferta: { tinta: '#f7e8a8', cinta: '#b3541e' },
+	ventas: { tinta: '#f7e8a8', cinta: '#b3541e' },
+	perdidos: { tinta: '#d8ecfa', cinta: '#2f6f9e' },
+	perdido: { tinta: '#d8ecfa', cinta: '#2f6f9e' },
+	alerta: { tinta: '#f3d3cb', cinta: '#9a3a26' },
+	alertas: { tinta: '#f3d3cb', cinta: '#9a3a26' },
+	servicios: { tinta: '#e2f1e6', cinta: '#4e6b43' },
+	eventos: { tinta: '#e9e6f5', cinta: '#5b4b9e' },
+	busquedas: { tinta: '#f0e2c8', cinta: '#7a5f12' }
+};
+
+/** Resuelve el papel de una categoría (tinta + color de cinta/pin). */
+export function papelDeCategoria(categoria: string): { tinta: string; cinta: string } {
+	return PAPEL_POR_CATEGORIA[categoria] ?? { tinta: TINTA_BASE['marfil']!, cinta: '#6b3015' };
+}
+
+/** ¿Este papelito va con cinta en vez de pin? Determinista por id (~1 de cada 3). */
+export function conCinta(id: string): boolean {
+	return aleatorio(seedDeId(`cinta:${id}`))() < 0.34;
+}
+
+/** Color de avatar por usuario: paleta sobria, hash determinista. */
+const AVATAR_COLORES = ['#9c4a24', '#4e6b43', '#2f6f9e', '#5b4b9e', '#7a5f12', '#96631a'];
+export function avatarColor(username: string): string {
+	const u = (username || 'V').toLowerCase();
+	return AVATAR_COLORES[seedDeId(`avatar:${u}`) % AVATAR_COLORES.length]!;
+}
+
 /**
  * Fondo pastel de la posta: resuelve la tinta (auto → default por textura)
  * y rota el tono ±8% de forma determinista por id. Siempre devuelve hex.

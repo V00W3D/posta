@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatoFecha, formatoFechaSeguro } from '$lib/utils/format';
+import { formatoFecha, formatoFechaSeguro, haceRelativo } from '$lib/utils/format';
 
 describe('formatoFecha', () => {
 	it('formatea una fecha ISO válida', () => {
@@ -29,5 +29,23 @@ describe('formatoFechaSeguro', () => {
 	it('devuelve fallback ante ausente', () => {
 		expect(formatoFechaSeguro(null)).toBe('fecha desconocida');
 		expect(formatoFechaSeguro(undefined)).toBe('fecha desconocida');
+	});
+});
+
+describe('haceRelativo', () => {
+	const ahora = new Date('2026-09-26T12:00:00Z').getTime();
+	it('recién para menos de un minuto', () => {
+		expect(haceRelativo('2026-09-26T11:59:30Z', ahora)).toBe('recién');
+	});
+	it('minutos y horas en rioplatense', () => {
+		expect(haceRelativo('2026-09-26T11:30:00Z', ahora)).toBe('hace 30 min');
+		expect(haceRelativo('2026-09-26T09:00:00Z', ahora)).toBe('hace 3 horas');
+		expect(haceRelativo('2026-09-26T11:00:00Z', ahora)).toBe('hace 1 hora');
+	});
+	it('días y fallback a fecha', () => {
+		expect(haceRelativo('2026-09-24T12:00:00Z', ahora)).toBe('hace 2 días');
+		expect(haceRelativo('2026-09-25T12:00:00Z', ahora)).toBe('hace 1 día');
+		expect(haceRelativo('2026-01-01T12:00:00Z', ahora)).toMatch(/2026/);
+		expect(haceRelativo('basura', ahora)).toBe('fecha desconocida');
 	});
 });
