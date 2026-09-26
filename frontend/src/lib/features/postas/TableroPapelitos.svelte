@@ -574,7 +574,11 @@
 		document.addEventListener('fullscreenchange', alCambiarCompleta);
 		window.addEventListener('keydown', teclaTourGlobal);
 		try {
-			cortarVivo = suscribirTablero(alRecibirEvento, (e) => (estadoVivo = e));
+			cortarVivo = suscribirTablero(
+				alRecibirEvento,
+				(e) => (estadoVivo = e),
+				() => pedirRecarga()
+			);
 		} catch {
 			// Sin WS el tablero sigue como hoy (fallback silencioso).
 		}
@@ -595,6 +599,10 @@
 	function alRecibirEvento(ev: EventoVivo) {
 		if (ev.tipo === 'presencia') {
 			presencia = ev.n;
+			return;
+		}
+		if (ev.tipo === 'resync') {
+			pedirRecarga();
 			return;
 		}
 		if (ev.tipo === 'movida' && typeof ev.x === 'number' && typeof ev.y === 'number') {
@@ -625,23 +633,26 @@
 		if (ev.tipo === 'creada' || ev.tipo === 'resuelta' || ev.tipo === 'borrada') {
 			const titulo = postas.find((p) => p.id === ev.id)?.titulo;
 			empujarActividad(textoActividad(ev, titulo));
-			// Varias en la ventana → una sola recarga final al cerrarse.
-			if (recargaPendiente) return;
-			const ahora = Date.now();
-			if (ahora - ultimaRecarga < 1000) {
-				recargaPendiente = true;
-				if (recargaTimer) clearTimeout(recargaTimer);
-				recargaTimer = setTimeout(() => {
-					recargaTimer = null;
-					recargaPendiente = false;
-					ultimaRecarga = Date.now();
-					onchange?.();
-				}, 1000 - (ahora - ultimaRecarga));
-				return;
-			}
-			ultimaRecarga = ahora;
-			onchange?.();
+			pedirRecarga();
 		}
+	}
+
+	// Recarga coalescada con throttle de 1s: varias en la ventana → una sola.
+	function pedirRecarga() {
+		const ahora = Date.now();
+		if (ahora - ultimaRecarga < 1000) {
+			recargaPendiente = true;
+			if (recargaTimer) clearTimeout(recargaTimer);
+			recargaTimer = setTimeout(() => {
+				recargaTimer = null;
+				recargaPendiente = false;
+				ultimaRecarga = Date.now();
+				onchange?.();
+			}, 1000 - (ahora - ultimaRecarga));
+			return;
+		}
+		ultimaRecarga = ahora;
+		onchange?.();
 	}
 
 	/** Guarda una línea de actividad (máx 10, la más nueva arriba). */

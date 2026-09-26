@@ -70,7 +70,7 @@ pub async fn turno(author: UserId, id: Uuid, texto: String) -> Result<BorradorOu
     juntar_slots(&mut estado, &texto);
     let esquema = esquema_de(&estado.categoria).await?;
     let respuesta = responder(&estado, &texto, &esquema);
-    guardar_estado(&id, &estado).await?;
+    guardar_estado(&author, &id, &estado).await?;
     guardar_mensajes(&id, &[(texto.as_str(), "usuario"), (respuesta.as_str(), "agente")]).await?;
     Ok(salida(id, respuesta, &estado, &esquema))
 }
@@ -555,13 +555,15 @@ async fn leer_estado(author: &UserId, id: &Uuid) -> Result<Estado, AppError> {
     serde_json::from_str(&crudo).map_err(|e| AppError::internal(format!("borrador roto: {e}")))
 }
 
-/// Guarda el estado actualizado del borrador.
-async fn guardar_estado(id: &Uuid, estado: &Estado) -> Result<(), AppError> {
+/// Guarda el estado actualizado del borrador propio: el `AND autor_id` hace
+/// atómico el chequeo (defensa en profundidad junto a `leer_estado`; ajeno
+/// toca 0 filas y el turno siguiente da 404 como siempre).
+async fn guardar_estado(author: &UserId, id: &Uuid, estado: &Estado) -> Result<(), AppError> {
     let contenido = serde_json::to_string(estado)
         .map_err(|e| AppError::internal(format!("borrador roto: {e}")))?;
     db::execute(
-        "UPDATE posta_borradores SET contenido = ($2::TEXT)::JSONB WHERE id = $1",
-        &[&id, &contenido],
+        "UPDATE posta_borradores SET contenido = ($3::TEXT)::JSONB WHERE id = $1 AND autor_id = $2",
+        &[&id, &author, &contenido],
     )
     .await?;
     Ok(())

@@ -21,7 +21,7 @@ pub async fn execute(id: Uuid, me: UserId, input: Input) -> Result<Posta, AppErr
     if posta.author_id != me.into_uuid() {
         return Err(AppError::Forbidden);
     }
-    let tocadas = Postas::mover(&id, input.x, input.y).await?;
+    let tocadas = Postas::mover(&id, &me, input.x, input.y).await?;
     if tocadas == 0 {
         return Err(AppError::NotFound);
     }

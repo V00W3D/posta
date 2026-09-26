@@ -189,12 +189,13 @@ impl Postas {
         .await
     }
 
-    /// Mueve el papelito propio en el tablero común: el service ya
-    /// verificó la autoría (403 si no es del autor); `UPDATE` atómico sobre fila visible.
-    pub async fn mover(id: &Uuid, x: f64, y: f64) -> Result<u64, AppError> {
+    /// Mueve el papelito propio en el tablero común: la autoría va en el
+    /// mismo `UPDATE` (defensa en profundidad junto al chequeo del service:
+    /// si no es del autor toca 0 filas y el service da 404/403 de siempre).
+    pub async fn mover(id: &Uuid, author: &UserId, x: f64, y: f64) -> Result<u64, AppError> {
         crate::utils::db::execute(
-            "UPDATE postas SET pos_x = $2, pos_y = $3 WHERE id = $1 AND deleted = FALSE AND (expires_at IS NULL OR expires_at > now())",
-            &[&id, &x, &y],
+            "UPDATE postas SET pos_x = $2, pos_y = $3 WHERE id = $1 AND author_id = $4 AND deleted = FALSE AND (expires_at IS NULL OR expires_at > now())",
+            &[&id, &x, &y, &author],
         )
         .await
     }

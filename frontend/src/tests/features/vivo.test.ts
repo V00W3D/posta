@@ -22,7 +22,12 @@ describe('vivo: eventos del tablero', () => {
 		}
 	});
 
-	it('rechaza ruido sin romper: JSON podrido, tipo raro, movida sin coords', () => {
+	it('acepta resync sin id y sigue ignorando tipos raros', () => {
+		expect(parsearEventoTablero('{"tipo":"resync"}')).toEqual({ tipo: 'resync' });
+		expect(parsearEventoTablero('{"tipo":"bailar","id":"a"}')).toBeNull();
+	});
+
+	it('rechaza ruido sin romper: JSON podrido, movida sin coords', () => {
 		expect(parsearEventoTablero('{podrido')).toBeNull();
 		expect(parsearEventoTablero('{"tipo":"bailar","id":"a"}')).toBeNull();
 		expect(parsearEventoTablero('{"tipo":"movida","id":"a","x":1}')).toBeNull();

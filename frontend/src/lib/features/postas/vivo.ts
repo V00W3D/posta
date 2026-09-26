@@ -21,7 +21,12 @@ export interface EventoPresencia {
 	n: number;
 }
 
-export type EventoVivo = EventoTablero | EventoPresencia;
+/** El backend pide recarga fresca (ventana muerta u orden explícito). */
+export interface EventoResync {
+	tipo: 'resync';
+}
+
+export type EventoVivo = EventoTablero | EventoPresencia | EventoResync;
 
 /** Estado de la conexión, para el indicador sutil. */
 export type EstadoVivo = 'en-vivo' | 'reconectando' | 'apagado';
@@ -44,11 +49,18 @@ export function esEventoPresencia(v: unknown): v is EventoPresencia {
 	return o['tipo'] === 'presencia' && typeof o['n'] === 'number' && o['n'] >= 0;
 }
 
+/** Valida el pedido de resync del backend (sin id ni coords). */
+export function esEventoResync(v: unknown): v is EventoResync {
+	if (typeof v !== 'object' || v === null) return false;
+	return (v as Record<string, unknown>)['tipo'] === 'resync';
+}
+
 /** Parsea un mensaje del WS; devuelve null si no es un evento válido. */
 export function parsearEventoTablero(raw: string): EventoVivo | null {
 	try {
 		const v: unknown = JSON.parse(raw);
 		if (esEventoPresencia(v)) return v;
+		if (esEventoResync(v)) return v;
 		return esEventoTablero(v) ? v : null;
 	} catch {
 		return null;
@@ -99,17 +111,21 @@ function urlVivo(): string {
 	return `${base}/tablero/vivo`;
 }
 
-// Propósito: abre el WS con reconexión exponencial (hasta 30s) y heartbeat
-// de 25s; si el WS falla, el llamador sigue con polling/manual (fallback
-// silencioso). Devuelve función para cortar la conexión.
+// Propósito: abre el WS con reconexión exponencial (hasta 30s); ante
+// reconexión o pedido `resync` del backend avisa por onResync para que el
+// llamador recargue la lista (recupera lo perdido en la ventana muerta).
+// Sin heartbeat de cliente: el WS no espera respuesta (los pings de
+// protocolo los responde solo el navegador) y el servidor ignoraba el
+// `ping` JSON. Si el WS falla, el llamador sigue con polling/manual
+// (fallback silencioso). Devuelve función para cortar la conexión.
 export function suscribirTablero(
 	onEvento: (ev: EventoVivo) => void,
-	onEstado?: (e: EstadoVivo) => void
+	onEstado?: (e: EstadoVivo) => void,
+	onResync?: () => void
 ): () => void {
 	let ws: WebSocket | null = null;
 	let cortado = false;
 	let intentos = 0;
-	let latido: ReturnType<typeof setInterval> | null = null;
 	let reintento: ReturnType<typeof setTimeout> | null = null;
 
 	function avisar(e: EstadoVivo): void {
@@ -117,6 +133,14 @@ export function suscribirTablero(
 			onEstado?.(e);
 		} catch {
 			// El indicador nunca rompe el tablero.
+		}
+	}
+
+	function pedirResync(): void {
+		try {
+			onResync?.();
+		} catch {
+			// La recarga fallida no voltea la suscripción.
 		}
 	}
 
@@ -132,22 +156,18 @@ export function suscribirTablero(
 		}
 		ws = sock;
 		sock.onopen = () => {
+			const reconecto = intentos > 0;
 			intentos = 0;
 			avisar('en-vivo');
-			if (latido) clearInterval(latido);
-			latido = setInterval(() => {
-				if (sock.readyState === WebSocket.OPEN) {
-					try {
-						sock.send(JSON.stringify({ tipo: 'ping' }));
-					} catch {
-						// El próximo ciclo de reconexión lo levanta.
-					}
-				}
-			}, 25_000);
+			if (reconecto) pedirResync();
 		};
 		sock.onmessage = (e: MessageEvent) => {
 			const ev = typeof e.data === 'string' ? parsearEventoTablero(e.data) : null;
 			if (!ev) return;
+			if (ev.tipo === 'resync') {
+				pedirResync();
+				return;
+			}
 			try {
 				onEvento(ev);
 			} catch {
@@ -155,10 +175,6 @@ export function suscribirTablero(
 			}
 		};
 		sock.onclose = () => {
-			if (latido) {
-				clearInterval(latido);
-				latido = null;
-			}
 			agendarReintento();
 		};
 		sock.onerror = () => {
@@ -183,7 +199,6 @@ export function suscribirTablero(
 	return () => {
 		cortado = true;
 		if (reintento) clearTimeout(reintento);
-		if (latido) clearInterval(latido);
 		try {
 			ws?.close();
 		} catch {

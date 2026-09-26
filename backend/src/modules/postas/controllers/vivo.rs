@@ -35,10 +35,23 @@ async fn handler(
         let mut ultimo_pong = tokio::time::Instant::now();
         loop {
             tokio::select! {
-                Ok(ev) = rx.recv() => {
-                    let txt = vivo::texto(&ev);
-                    if sesion.text(txt).await.is_err() {
-                        break;
+                res = rx.recv() => {
+                    match res {
+                        Ok(ev) => {
+                            let txt = vivo::texto(&ev);
+                            if sesion.text(txt).await.is_err() {
+                                break;
+                            }
+                        }
+                        Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {
+                            // El lector perdió eventos (cap 64): se le pide recarga
+                            // explícita en vez de dejarlo a medio morir.
+                            let txt = vivo::texto(&vivo::EventoTablero::Resync);
+                            if sesion.text(txt).await.is_err() {
+                                break;
+                            }
+                        }
+                        Err(tokio::sync::broadcast::error::RecvError::Closed) => break,
                     }
                 }
                 _ = latido.tick() => {
@@ -75,7 +88,7 @@ const RESPONSES: &[DocResponse] = &[
     DocResponse {
         code: 101,
         schema: "",
-        about: "Upgrade a websocket: a partir de ahí emite eventos `{v: 1, ts, tipo, id?, actor?, x?, y?, n?}` (`v` versión del envelope, `ts` unix ms; aditivos, el parser ignora desconocidos).",
+        about: "Upgrade a websocket: a partir de ahí emite eventos `{v: 1, ts, seq, tipo, id?, actor?, x?, y?, n?}` (`v` versión del envelope, `ts` unix ms, `seq` secuencia monótona aditiva; el parser ignora desconocidos). Si el lector se atrasa (cap 64) recibe `{v, ts, seq, tipo: resync}` y recarga la lista.",
         example: None,
     },
     DocResponse {
@@ -96,7 +109,7 @@ pub fn route() -> Entry {
             access: Access::Public,
             about: "Tablero en vivo: websocket de eventos del tablero común",
             tag: "Postas",
-            docs: Some("Suscripción pública de solo lectura: emite `{v: 1, ts, tipo: movida|creada|resuelta|borrada, id, actor?, x?, y?}` cuando una posta se mueve, crea, resuelve o borra (`actor` es el username o null → el frente muestra «Alguien»), más `{v: 1, ts, tipo: presencia, n}` con cuántos vecinos miran (throttle 1/s). `v` es la versión del envelope y `ts` el unix en ms (aditivos). No acepta órdenes."),
+            docs: Some("Suscripción pública de solo lectura: emite `{v: 1, ts, seq, tipo: movida|creada|resuelta|borrada, id, actor?, x?, y?}` cuando una posta se mueve, crea, resuelve o borra (`actor` es el username o null → el frente muestra «Alguien»), más `{v: 1, ts, seq, tipo: presencia, n}` con cuántos vecinos miran (throttle 1/s). `v` es la versión del envelope, `ts` el unix en ms e `seq` la secuencia monótona (aditivos). Si el lector se atrasa (cap 64, Lagged) recibe `{v, ts, seq, tipo: resync}` y recarga la lista (los frentes viejos lo ignoran sin romperse). No acepta órdenes."),
             request: None,
             request_example: None,
             responses: RESPONSES,
