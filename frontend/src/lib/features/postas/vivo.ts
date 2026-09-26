@@ -11,7 +11,17 @@ export interface EventoTablero {
 	id: string;
 	x?: number;
 	y?: number;
+	/** Username de quien actuó; null/ausente → el frente muestra «Alguien». */
+	actor?: string | null;
 }
+
+/** Presencia: cuántos vecinos miran el tablero (sin identidad). */
+export interface EventoPresencia {
+	tipo: 'presencia';
+	n: number;
+}
+
+export type EventoVivo = EventoTablero | EventoPresencia;
 
 /** Estado de la conexión, para el indicador sutil. */
 export type EstadoVivo = 'en-vivo' | 'reconectando' | 'apagado';
@@ -21,18 +31,56 @@ export function esEventoTablero(v: unknown): v is EventoTablero {
 	if (typeof v !== 'object' || v === null) return false;
 	const o = v as Record<string, unknown>;
 	if (typeof o['id'] !== 'string' || o['id'].length === 0) return false;
+	if ('actor' in o && o['actor'] !== null && o['actor'] !== undefined && typeof o['actor'] !== 'string')
+		return false;
 	if (o['tipo'] === 'movida') return typeof o['x'] === 'number' && typeof o['y'] === 'number';
 	return o['tipo'] === 'creada' || o['tipo'] === 'resuelta' || o['tipo'] === 'borrada';
 }
 
+/** Valida el mensaje de presencia (conteo sin identidad). */
+export function esEventoPresencia(v: unknown): v is EventoPresencia {
+	if (typeof v !== 'object' || v === null) return false;
+	const o = v as Record<string, unknown>;
+	return o['tipo'] === 'presencia' && typeof o['n'] === 'number' && o['n'] >= 0;
+}
+
 /** Parsea un mensaje del WS; devuelve null si no es un evento válido. */
-export function parsearEventoTablero(raw: string): EventoTablero | null {
+export function parsearEventoTablero(raw: string): EventoVivo | null {
 	try {
 		const v: unknown = JSON.parse(raw);
+		if (esEventoPresencia(v)) return v;
 		return esEventoTablero(v) ? v : null;
 	} catch {
 		return null;
 	}
+}
+
+/** Quién actuó, en rioplatense: username o «Alguien». */
+export function nombreActor(actor: string | null | undefined): string {
+	const a = (actor ?? '').trim();
+	return a.length > 0 ? a : 'Alguien';
+}
+
+/** Frase rioplatense para la tira de actividad («Beto movió …»). */
+export function textoActividad(ev: EventoTablero, titulo?: string): string {
+	const quien = nombreActor(ev.actor);
+	const que = titulo ? `«${titulo}»` : 'una posta';
+	switch (ev.tipo) {
+		case 'movida':
+			return `${quien} movió ${que}`;
+		case 'creada':
+			return `${quien} publicó ${que}`;
+		case 'resuelta':
+			return `${quien} resolvió ${que}`;
+		case 'borrada':
+			return `${quien} borró ${que}`;
+	}
+}
+
+/** Texto de presencia («3 vecinos mirando» / «solo vos»). */
+export function textoPresencia(n: number): string {
+	if (n <= 1) return 'solo vos';
+	return `${n} vecinos mirando`;
 }
 
 function urlVivo(): string {
@@ -44,7 +92,7 @@ function urlVivo(): string {
 // de 25s; si el WS falla, el llamador sigue con polling/manual (fallback
 // silencioso). Devuelve función para cortar la conexión.
 export function suscribirTablero(
-	onEvento: (ev: EventoTablero) => void,
+	onEvento: (ev: EventoVivo) => void,
 	onEstado?: (e: EstadoVivo) => void
 ): () => void {
 	let ws: WebSocket | null = null;

@@ -42,13 +42,15 @@
 		z?: number;
 		/** Hay 2+ papeles encima: se dibuja fajo (bordes múltiples). */
 		fajo?: boolean;
+		/** Lo mueve un vecino por el WS: halo sutil de manos ajenas. */
+		ajena?: boolean;
 		onmover: (id: string, x: number, y: number) => void;
 		onfrente?: (id: string) => void;
 		onchange?: () => void;
 		hermanos?: { x: number; y: number; w: number; h: number }[];
 	}
 
-	let { posta, x, y, z = 0, fajo = false, onmover, onfrente, onchange, hermanos = [] }: Props = $props();
+	let { posta, x, y, z = 0, fajo = false, ajena = false, onmover, onfrente, onchange, hermanos = [] }: Props = $props();
 
 	/** Cara visible: false = frente, true = dorso. */
 	let girada = $state(false);
@@ -204,6 +206,7 @@
 	class:arrastrando
 	class:girada
 	class:fajo
+	class:ajena
 	style="left: {px}px; top: {py}px; z-index: {arrastrando ? 50 : z}; {movible ? 'cursor: grab;' : 'cursor: pointer;'}"
 	role="button"
 	tabindex="0"
@@ -366,6 +369,10 @@
 			3px 3px 0 1px rgb(23 23 26 / 0.35),
 			6px 6px 0 0 #ece5d3,
 			6px 6px 0 1px rgb(23 23 26 / 0.3);
+	}
+	/* Manos ajenas: halo sutil mientras un vecino lo mueve por el WS. */
+	.papel-drag.ajena {
+		filter: drop-shadow(0 0 14px rgb(64 120 200 / 0.55));
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.flip {

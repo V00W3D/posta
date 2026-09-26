@@ -26,6 +26,7 @@ pub async fn execute(id: Uuid, author: UserId) -> Result<Posta, AppError> {
         ));
     }
     Postas::resolver(&id, &author).await?;
-    vivo::resuelta(&id);
+    let actor = vivo::actor_de(&author.into_uuid()).await;
+    vivo::resuelta(&id, actor);
     db::req(Postas::por_id(&id).await?, || AppError::NotFound)
 }

@@ -15,6 +15,7 @@ pub async fn execute(id: Uuid, author: UserId) -> Result<(), AppError> {
         return Err(AppError::NotFound);
     }
     tracing::info!(%id, "posta borrada");
-    vivo::borrada(&id);
+    let actor = vivo::actor_de(&author.into_uuid()).await;
+    vivo::borrada(&id, actor);
     Ok(())
 }

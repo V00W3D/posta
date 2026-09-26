@@ -78,7 +78,8 @@ pub async fn execute(author: UserId, input: CrearInput) -> Result<Posta, AppErro
         Plantillas::insertar_items(&id, items).await?;
     }
     tracing::info!(%id, "posta creada");
-    vivo::creada(&id);
+    let actor = vivo::actor_de(&author.into_uuid()).await;
+    vivo::creada(&id, actor);
     db::req(Postas::activa_por_id(&id).await?, || AppError::NotFound)
 }
 

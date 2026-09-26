@@ -19,6 +19,8 @@ async fn handler(
     let (resp, mut sesion, mut entrada) =
         actix_ws::handle(&req, cuerpo).map_err(|_| AppError::Validation("no fue un handshake websocket válido".to_string()))?;
     let mut rx = vivo::suscribir();
+    // Presencia: el conteo lo da el hub (receiver_count + este lector).
+    vivo::presencia(vivo::suscriptos() + 1);
     actix_web::rt::spawn(async move {
         loop {
             tokio::select! {
@@ -42,6 +44,7 @@ async fn handler(
             }
         }
         let _ = sesion.close(None).await;
+    vivo::presencia(vivo::suscriptos());
     });
     Ok(resp)
 }
@@ -50,7 +53,7 @@ const RESPONSES: &[DocResponse] = &[
     DocResponse {
         code: 101,
         schema: "",
-        about: "Upgrade a websocket: a partir de ahí emite eventos `{tipo, id, x?, y?}`.",
+        about: "Upgrade a websocket: a partir de ahí emite eventos `{tipo, id?, actor?, x?, y?, n?}`.",
         example: None,
     },
     DocResponse {
@@ -71,7 +74,7 @@ pub fn route() -> Entry {
             access: Access::Public,
             about: "Tablero en vivo: websocket de eventos del tablero común",
             tag: "Postas",
-            docs: Some("Suscripción pública de solo lectura: emite `{tipo: movida|creada|resuelta|borrada, id, x?, y?}` cuando una posta se mueve, crea, resuelve o borra. No acepta órdenes."),
+            docs: Some("Suscripción pública de solo lectura: emite `{tipo: movida|creada|resuelta|borrada, id, actor?, x?, y?}` cuando una posta se mueve, crea, resuelve o borra (`actor` es el username o null → el frente muestra «Alguien»), más `{tipo: presencia, n}` con cuántos vecinos miran (throttle 1/s). No acepta órdenes."),
             request: None,
             request_example: None,
             responses: RESPONSES,

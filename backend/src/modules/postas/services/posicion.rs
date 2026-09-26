@@ -23,6 +23,6 @@ pub async fn execute(id: Uuid, me: UserId, input: Input) -> Result<Posta, AppErr
         return Err(AppError::NotFound);
     }
     tracing::info!(%id, x = input.x, y = input.y, "papelito movido");
-    vivo::movida(&id, input.x, input.y);
+    vivo::movida(&id, input.x, input.y, Some(posta.author_username.clone()));
     db::req(Postas::por_id(&id).await?, || AppError::NotFound)
 }

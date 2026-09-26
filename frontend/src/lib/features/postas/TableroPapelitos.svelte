@@ -13,7 +13,8 @@
 	import { anchoPano, encajarGrid, posicionGrilla, posicionInicial, seSolapan, acotarZoom, ZOOM } from '$lib/features/postas/tablero';
 	import type { Caja } from '$lib/features/postas/tablero';
 	import { postasApi } from '$lib/features/postas/api';
-	import { suscribirTablero, type EstadoVivo } from '$lib/features/postas/vivo';
+	import { suscribirTablero, textoActividad, textoPresencia, type EstadoVivo, type EventoVivo } from '$lib/features/postas/vivo';
+	import { haceRelativo } from '$lib/utils/format';
 	import { toast } from '$lib/stores/toast.svelte';
 	import PostaFlip from '$lib/features/postas/PostaFlip.svelte';
 
@@ -34,6 +35,12 @@
 	let estadoVivo = $state<EstadoVivo>('reconectando');
 	let ultimaRecarga = 0;
 	let cortarVivo: (() => void) | null = null;
+	// Papeles viajando por movida remota: halo "manos ajenas" mientras viajan.
+	let viajando = $state(new Set<string>());
+	// Actividad reciente: últimos 10 eventos del WS en rioplatense.
+	let actividad = $state<{ texto: string; cuando: number }[]>([]);
+	// Presencia: cuántos vecinos miran (sin identidad).
+	let presencia = $state(1);
 	// Orden local: el último tocado queda arriba (z local, sin persistir).
 	let frente = $state<string[]>([]);
 	// Zoom de cámara del paño (0.5–1.5) con origen en el cursor aprox.
@@ -74,20 +81,44 @@
 	});
 	onDestroy(() => cortarVivo?.());
 
-	/** Aplica un evento remoto: movida ajusta pos, el resto recarga (throttle 1s). */
-	function alRecibirEvento(ev: { tipo: string; id: string; x?: number; y?: number }) {
+	/** Aplica un evento remoto: movida anima pos, el resto recarga (throttle 1s). */
+	function alRecibirEvento(ev: EventoVivo) {
+		if (ev.tipo === 'presencia') {
+			presencia = ev.n;
+			return;
+		}
 		if (ev.tipo === 'movida' && typeof ev.x === 'number' && typeof ev.y === 'number') {
+			const titulo = postas.find((p) => p.id === ev.id)?.titulo;
+			empujarActividad(textoActividad(ev, titulo));
 			const hace = Date.now() - (movidoLocal.get(ev.id) ?? 0);
 			if (hace < 2000) return;
+			// La transición CSS de .papel-drag (left/top 220ms) anima el viaje;
+			// el halo marca las manos ajenas mientras se percibe el movimiento.
 			pos = new Map(pos).set(ev.id, { x: encajarGrid(ev.x), y: encajarGrid(ev.y) });
+			const v = new Set(viajando);
+			v.add(ev.id);
+			viajando = v;
+			const id = ev.id;
+			setTimeout(() => {
+				const s = new Set(viajando);
+				s.delete(id);
+				viajando = s;
+			}, 900);
 			return;
 		}
 		if (ev.tipo === 'creada' || ev.tipo === 'resuelta' || ev.tipo === 'borrada') {
+			const titulo = postas.find((p) => p.id === ev.id)?.titulo;
+			empujarActividad(textoActividad(ev, titulo));
 			const ahora = Date.now();
 			if (ahora - ultimaRecarga < 1000) return;
 			ultimaRecarga = ahora;
 			onchange?.();
 		}
+	}
+
+	/** Guarda una línea de actividad (máx 10, la más nueva arriba). */
+	function empujarActividad(texto: string) {
+		actividad = [{ texto, cuando: Date.now() }, ...actividad].slice(0, 10);
 	}
 
 	// Depende solo de la identidad de la lista: el cuerpo corre sin
@@ -365,7 +396,7 @@
 			class:bg-success={estadoVivo === 'en-vivo'}
 			class:bg-caution={estadoVivo !== 'en-vivo'}
 			aria-hidden="true"
-		></span>{estadoVivo === 'en-vivo' ? 'en vivo' : 'reconectando…'}</p>
+		></span>{estadoVivo === 'en-vivo' ? 'en vivo' : 'reconectando…'}{#if estadoVivo === 'en-vivo'} · {textoPresencia(presencia)}{/if}</p>
 	<div class="flex items-center gap-1" role="toolbar" aria-label="Vista del tablón">
 		<button
 			type="button"
@@ -431,6 +462,7 @@
 				y={pos.get(p.id)?.y ?? posicionInicial(i).y}
 				z={zDe(p.id)}
 				fajo={tapados.length >= 2}
+				ajena={viajando.has(p.id)}
 				onfrente={alFrente}
 				hermanos={postas
 					.filter((q) => q.id !== p.id)
@@ -502,6 +534,22 @@
 	}
 </style>
 <!-- Alternativa lista accesible, colapsada por defecto -->
+<details class="mt-6">
+	<summary class="cursor-pointer text-body font-semibold underline hover:text-brand">
+		Actividad ({actividad.length})
+	</summary>
+	<section aria-label="Actividad reciente del tablero">
+		{#if actividad.length === 0}
+			<p class="mt-2 text-caption text-ink-600">Todavía no hubo movimientos en vivo.</p>
+		{:else}
+			<ul class="mt-2 list-disc pl-5">
+				{#each actividad as a (a.cuando + a.texto)}
+					<li>{a.texto} · {haceRelativo(new Date(a.cuando).toISOString())}</li>
+				{/each}
+			</ul>
+		{/if}
+	</section>
+</details>
 <details class="mt-6">
 	<summary class="cursor-pointer text-body font-semibold underline hover:text-brand">
 		Ver como lista
