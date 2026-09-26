@@ -5,6 +5,7 @@ use uuid::Uuid;
 
 use crate::modules::postas::contracts::Posta;
 use crate::modules::postas::contracts::posicion::Input;
+use crate::modules::postas::services::vivo;
 use crate::modules::postas::store::Postas;
 use crate::utils::db;
 use crate::utils::db::UserId;
@@ -22,5 +23,6 @@ pub async fn execute(id: Uuid, me: UserId, input: Input) -> Result<Posta, AppErr
         return Err(AppError::NotFound);
     }
     tracing::info!(%id, x = input.x, y = input.y, "papelito movido");
+    vivo::movida(&id, input.x, input.y);
     db::req(Postas::por_id(&id).await?, || AppError::NotFound)
 }

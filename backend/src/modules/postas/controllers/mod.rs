@@ -10,6 +10,7 @@ pub mod plantilla;
 pub mod posicion;
 pub mod reservar;
 pub mod resolver;
+pub mod vivo;
 pub mod zona;
 pub mod zonas;
 
@@ -25,5 +26,6 @@ pub use plantilla::route as plantilla_route;
 pub use posicion::route as posicion_route;
 pub use reservar::route as reservar_route;
 pub use resolver::route as resolver_route;
+pub use vivo::route as vivo_route;
 pub use zona::route as zona_route;
 pub use zonas::route as zonas_route;

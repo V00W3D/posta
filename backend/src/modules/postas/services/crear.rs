@@ -5,6 +5,7 @@
 use uuid::Uuid;
 
 use crate::modules::postas::contracts::{CrearInput, Posta};
+use crate::modules::postas::services::vivo;
 use crate::modules::postas::services::zona;
 use crate::modules::postas::store::{Plantillas, Postas, Zonas};
 use crate::utils::db::{self, UserId};
@@ -77,6 +78,7 @@ pub async fn execute(author: UserId, input: CrearInput) -> Result<Posta, AppErro
         Plantillas::insertar_items(&id, items).await?;
     }
     tracing::info!(%id, "posta creada");
+    vivo::creada(&id);
     db::req(Postas::activa_por_id(&id).await?, || AppError::NotFound)
 }
 

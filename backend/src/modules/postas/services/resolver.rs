@@ -5,6 +5,7 @@
 use uuid::Uuid;
 
 use crate::modules::postas::contracts::Posta;
+use crate::modules::postas::services::vivo;
 use crate::modules::postas::store::Postas;
 use crate::utils::db::{self, UserId};
 use crate::utils::error::AppError;
@@ -25,5 +26,6 @@ pub async fn execute(id: Uuid, author: UserId) -> Result<Posta, AppError> {
         ));
     }
     Postas::resolver(&id, &author).await?;
+    vivo::resuelta(&id);
     db::req(Postas::por_id(&id).await?, || AppError::NotFound)
 }

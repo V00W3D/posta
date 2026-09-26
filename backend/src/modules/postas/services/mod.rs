@@ -10,4 +10,5 @@ pub mod plantilla;
 pub mod posicion;
 pub mod reservar;
 pub mod resolver;
+pub mod vivo;
 pub mod zona;

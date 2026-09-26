@@ -3,6 +3,7 @@
 
 use uuid::Uuid;
 
+use crate::modules::postas::services::vivo;
 use crate::modules::postas::store::Postas;
 use crate::utils::db::UserId;
 use crate::utils::error::AppError;
@@ -14,5 +15,6 @@ pub async fn execute(id: Uuid, author: UserId) -> Result<(), AppError> {
         return Err(AppError::NotFound);
     }
     tracing::info!(%id, "posta borrada");
+    vivo::borrada(&id);
     Ok(())
 }

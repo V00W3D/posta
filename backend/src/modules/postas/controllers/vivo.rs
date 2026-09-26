@@ -1,0 +1,81 @@
+//! Controlador del tablero en vivo: declara `GET /tablero/vivo` (websocket).
+//! Suscripción pública de solo lectura: no acepta órdenes, solo emite los
+//! eventos del hub en memoria (las posiciones ya son públicas vía GET /postas).
+
+use actix_web::{HttpRequest, HttpResponse, web};
+use actix_ws::Message;
+use futures_util::StreamExt as _;
+
+use crate::modules::postas::services::vivo;
+use crate::utils::error::AppError;
+use crate::utils::routes::{Access, DocResponse, Entry, Method, RouteSpec};
+
+/// Suscribe al WS del tablero y reemite cada evento del hub hasta el corte.
+/// Solo lectura: los mensajes del cliente se ignoran (ping/pong los maneja actix-ws).
+async fn handler(
+    req: HttpRequest,
+    cuerpo: web::Payload,
+) -> Result<HttpResponse, AppError> {
+    let (resp, mut sesion, mut entrada) =
+        actix_ws::handle(&req, cuerpo).map_err(|_| AppError::Validation("no fue un handshake websocket válido".to_string()))?;
+    let mut rx = vivo::suscribir();
+    actix_web::rt::spawn(async move {
+        loop {
+            tokio::select! {
+                Ok(ev) = rx.recv() => {
+                    let Ok(txt) = serde_json::to_string(&ev) else { continue };
+                    if sesion.text(txt).await.is_err() {
+                        break;
+                    }
+                }
+                msg = entrada.next() => {
+                    match msg {
+                        Some(Ok(Message::Ping(b))) => {
+                            if sesion.pong(&b).await.is_err() {
+                                break;
+                            }
+                        }
+                        Some(Ok(Message::Close(_))) | None => break,
+                        _ => {}
+                    }
+                }
+            }
+        }
+        let _ = sesion.close(None).await;
+    });
+    Ok(resp)
+}
+
+const RESPONSES: &[DocResponse] = &[
+    DocResponse {
+        code: 101,
+        schema: "",
+        about: "Upgrade a websocket: a partir de ahí emite eventos `{tipo, id, x?, y?}`.",
+        example: None,
+    },
+    DocResponse {
+        code: 400,
+        schema: "ErrorEnvelope",
+        about: "No fue un handshake websocket válido.",
+        example: Some(r#"{"error":{"code":"VALIDATION","message":"Datos inválidos"}}"#),
+    },
+];
+
+/// Arma la entrada de `GET /tablero/vivo`: pública, solo lectura.
+pub fn route() -> Entry {
+    (
+        RouteSpec {
+            method: Method::Get,
+            path: "/tablero/vivo",
+            module: None,
+            access: Access::Public,
+            about: "Tablero en vivo: websocket de eventos del tablero común",
+            tag: "Postas",
+            docs: Some("Suscripción pública de solo lectura: emite `{tipo: movida|creada|resuelta|borrada, id, x?, y?}` cuando una posta se mueve, crea, resuelve o borra. No acepta órdenes."),
+            request: None,
+            request_example: None,
+            responses: RESPONSES,
+        },
+        web::get().to(handler),
+    )
+}

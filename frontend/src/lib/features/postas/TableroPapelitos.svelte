@@ -8,10 +8,11 @@
 	 * @prop {() => void} [onchange] - Tras resolver/borrar/reservar (recarga el dueño).
 	 */
 
-	import { onMount } from 'svelte';
+	import { onMount, onDestroy } from 'svelte';
 	import type { Posta } from '$lib/domain/posta';
 	import { anchoPano, posicionGrilla, posicionInicial } from '$lib/features/postas/tablero';
 	import { postasApi } from '$lib/features/postas/api';
+	import { suscribirTablero, type EstadoVivo } from '$lib/features/postas/vivo';
 	import { toast } from '$lib/stores/toast.svelte';
 	import PostaFlip from '$lib/features/postas/PostaFlip.svelte';
 
@@ -26,8 +27,38 @@
 	let ultimoEnvio = 0;
 	let pendientes = new Map<string, { x: number; y: number }>();
 	let ancho = $derived(anchoPano(postas.length));
+	// Último movimiento local por papel: si un evento remoto llega dentro de
+	// la ventana, el vecino lo está arrastrando acá y no se pisa.
+	let movidoLocal = new Map<string, number>();
+	let estadoVivo = $state<EstadoVivo>('reconectando');
+	let ultimaRecarga = 0;
+	let cortarVivo: (() => void) | null = null;
 
-	onMount(() => sembrar());
+	onMount(() => {
+		sembrar();
+		try {
+			cortarVivo = suscribirTablero(alRecibirEvento, (e) => (estadoVivo = e));
+		} catch {
+			// Sin WS el tablero sigue como hoy (fallback silencioso).
+		}
+	});
+	onDestroy(() => cortarVivo?.());
+
+	/** Aplica un evento remoto: movida ajusta pos, el resto recarga (throttle 1s). */
+	function alRecibirEvento(ev: { tipo: string; id: string; x?: number; y?: number }) {
+		if (ev.tipo === 'movida' && typeof ev.x === 'number' && typeof ev.y === 'number') {
+			const hace = Date.now() - (movidoLocal.get(ev.id) ?? 0);
+			if (hace < 2000) return;
+			pos = new Map(pos).set(ev.id, { x: ev.x, y: ev.y });
+			return;
+		}
+		if (ev.tipo === 'creada' || ev.tipo === 'resuelta' || ev.tipo === 'borrada') {
+			const ahora = Date.now();
+			if (ahora - ultimaRecarga < 1000) return;
+			ultimaRecarga = ahora;
+			onchange?.();
+		}
+	}
 
 	$effect(() => {
 		sembrar();
@@ -77,6 +108,7 @@
 	// Propósito: actualiza optimista y persiste al soltar con throttle de 500 ms.
 	async function mover(id: string, x: number, y: number) {
 		pos = new Map(pos).set(id, { x, y });
+		movidoLocal.set(id, Date.now());
 		pendientes.set(id, { x, y });
 		const ahora = Date.now();
 		if (ahora - ultimoEnvio < 500) return;
@@ -93,7 +125,18 @@
 	}
 </script>
 
-<div class="mb-3 flex justify-end">
+<div class="mb-3 flex items-center justify-between gap-2">
+	<p
+		class="text-caption text-ink-600"
+		role="status"
+		aria-label={estadoVivo === 'en-vivo' ? 'Tablero en vivo' : 'Tablero reconectando'}
+	>
+		<span
+			class="mr-1 inline-block h-2 w-2 rounded-full align-middle"
+			class:bg-success={estadoVivo === 'en-vivo'}
+			class:bg-caution={estadoVivo !== 'en-vivo'}
+			aria-hidden="true"
+		></span>{estadoVivo === 'en-vivo' ? 'en vivo' : 'reconectando…'}</p>
 	<button
 		class="cursor-pointer border-2 border-ink-900 px-3 py-1 text-micro font-bold tracking-widest uppercase hover:-translate-y-px"
 		onclick={ordenar}
