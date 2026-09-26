@@ -12,6 +12,8 @@
 	 * @prop {number} y - Posición Y en px.
 	 * @prop {number} [z] - Orden local (último tocado arriba, sin persistir).
 	 * @prop {(id: string, x: number, y: number) => void} onmover - Al soltar el arrastre.
+	 * @prop {boolean} [fantasma] - Atenuado por filtro/búsqueda (sigue interactivo).
+	 * @prop {boolean} [resalta] - Coincide con la búsqueda (halo de resaltado).
 	 * @prop {(id: string) => void} [onfrente] - Traer al frente (z local).
 	 * @prop {() => void} [onchange] - Tras resolver/borrar/reservar.
 	 */
@@ -44,13 +46,17 @@
 		fajo?: boolean;
 		/** Lo mueve un vecino por el WS: halo sutil de manos ajenas. */
 		ajena?: boolean;
+		/** Atenuado por filtro/búsqueda: solo visual, sigue interactivo. */
+		fantasma?: boolean;
+		/** Coincide con la búsqueda: halo de resaltado. */
+		resalta?: boolean;
 		onmover: (id: string, x: number, y: number) => void;
 		onfrente?: (id: string) => void;
 		onchange?: () => void;
 		hermanos?: { x: number; y: number; w: number; h: number }[];
 	}
 
-	let { posta, x, y, z = 0, fajo = false, ajena = false, onmover, onfrente, onchange, hermanos = [] }: Props = $props();
+	let { posta, x, y, z = 0, fajo = false, ajena = false, fantasma = false, resalta = false, onmover, onfrente, onchange, hermanos = [] }: Props = $props();
 
 	/** Cara visible: false = frente, true = dorso. */
 	let girada = $state(false);
@@ -207,6 +213,8 @@
 	class:girada
 	class:fajo
 	class:ajena
+	class:fantasma
+	class:resalta
 	style="left: {px}px; top: {py}px; z-index: {arrastrando ? 50 : z}; {movible ? 'cursor: grab;' : 'cursor: pointer;'}"
 	role="button"
 	tabindex="0"
@@ -373,6 +381,15 @@
 	/* Manos ajenas: halo sutil mientras un vecino lo mueve por el WS. */
 	.papel-drag.ajena {
 		filter: drop-shadow(0 0 14px rgb(64 120 200 / 0.55));
+	}
+	/* Fantasma: atenuado por filtro/búsqueda, sigue interactivo. */
+	.papel-drag.fantasma {
+		opacity: 0.35;
+	}
+	/* Resalta: coincide con la búsqueda del tablero. */
+	.papel-drag.resalta {
+		outline: 3px solid var(--color-brand);
+		outline-offset: 3px;
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.flip {

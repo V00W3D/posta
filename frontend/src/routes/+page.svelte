@@ -30,19 +30,17 @@
 	let categoriaElegida: string = $state('Todas');
 	let formAbierto = $state(false);
 	let orden: 'nuevas' | 'viejas' = $state('nuevas');
+	// Posición clickeada con botón derecho en el fondo: al crear se le asigna vía PATCH.
+	let posicionPendiente: { x: number; y: number } | null = $state(null);
 
 	/**
-	 * La cartelera: filtro en cliente sobre datos ya cargados (sin re-fetch).
-	 * El orden por fecha se aplica acá ANTES de sembrar posiciones en el
-	 * tablero (las posiciones persistidas mandan igual al sembrar).
+	 * La cartelera: orden por fecha en cliente (sin re-fetch). El filtro por
+	 * categoría NO recorta la lista: el tablero atenúa (fantasma) las de
+	 * otras categorías en vez de esconderlas.
 	 */
 	let cartelera = $derived(
 		(() => {
-			const base = !postas.data
-				? []
-				: categoriaElegida === 'Todas'
-					? [...postas.data]
-					: postas.data.filter((p) => p.categoria === categoriaElegida);
+			const base = postas.data ? [...postas.data] : [];
 			base.sort((a, b) =>
 				orden === 'nuevas'
 					? b.created_at.localeCompare(a.created_at)
@@ -65,12 +63,31 @@
 		postas.load();
 	});
 
-	function trasCrear() {
+	function trasCrear(posta: { id: string }) {
 		formAbierto = false;
+		// Si se publicó desde un click derecho en el fondo, se le asigna esa
+		// posición (somos el autor recién creado; si el PATCH falla, queda en siembra).
+		const destino = posicionPendiente;
+		posicionPendiente = null;
+		if (destino) {
+			postasApi.mover(posta.id, destino.x, destino.y).catch(() => {
+				toast.show('info', 'La posta quedó en siembra: arrastrala donde quieras');
+			});
+		}
 		postas.reload();
 	}
 
-	// Propósito: anónimos van a /login con aviso; logueados abren el modal.
+	// Propósito: click derecho en el fondo del paño: logueados abren el
+	// modal con esa posición preseleccionada; anónimos van a /login.
+	async function publicarEn(x: number, y: number) {
+		if (!session.autenticado) {
+			toast.show('info', 'Entrá para publicar');
+			await goto('/login');
+			return;
+		}
+		posicionPendiente = { x, y };
+		formAbierto = true;
+	}
 	async function publicar() {
 		if (!session.autenticado) {
 			toast.show('info', 'Entrá para publicar');
@@ -141,16 +158,14 @@
 			<Button variant="secondary" onclick={() => postas.reload()}>Reintentar</Button>
 		</div>
 	{:else if cartelera.length === 0}
-		{#if categoriaElegida === 'Todas'}
-			<EmptyState />
-		{:else}
-			<EmptyState
-				title="Nada en {etiquetaFiltro}"
-				subtitle="Todavía no hay postas en esta sección. Probá con otra o publicá la primera."
-			/>
-		{/if}
+		<EmptyState />
+	{:else if categoriaElegida !== 'Todas' && !cartelera.some((p) => p.categoria === categoriaElegida)}
+		<EmptyState
+			title="Nada en {etiquetaFiltro}"
+			subtitle="Todavía no hay postas en esta sección. Probá con otra o publicá la primera."
+		/>
 	{:else}
-		<TableroPapelitos postas={cartelera} onchange={() => postas.reload()} />
+		<TableroPapelitos postas={cartelera} categoria={categoriaElegida} onchange={() => postas.reload()} onfondo={publicarEn} />
 	{/if}
 </main>
 

@@ -10,7 +10,7 @@
 
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import type { Posta } from '$lib/domain/posta';
-	import { anchoPano, encajarGrid, posicionGrilla, posicionInicial, seSolapan, acotarZoom, ZOOM } from '$lib/features/postas/tablero';
+	import { anchoPano, encajarGrid, acotar, posicionGrilla, posicionInicial, seSolapan, acotarZoom, ZOOM } from '$lib/features/postas/tablero';
 	import type { Caja } from '$lib/features/postas/tablero';
 	import { postasApi } from '$lib/features/postas/api';
 	import { suscribirTablero, textoActividad, textoPresencia, type EstadoVivo, type EventoVivo } from '$lib/features/postas/vivo';
@@ -21,9 +21,13 @@
 	interface Props {
 		postas: Posta[];
 		onchange?: () => void;
+		/** Slug de categoría para atenuar (fantasma) en vez de ocultar. */
+		categoria?: string;
+		/** Click derecho en el fondo del paño: publicar ahí (x, y del paño). */
+		onfondo?: (x: number, y: number) => void;
 	}
 
-	let { postas, onchange }: Props = $props();
+	let { postas, onchange, categoria = 'Todas', onfondo }: Props = $props();
 
 	let pos = $state(new Map<string, { x: number; y: number }>());
 	let ultimoEnvio = 0;
@@ -58,7 +62,88 @@
 
 	function zDe(id: string): number {
 		const i = frente.indexOf(id);
-		return i < 0 ? 0 : i + 1;
+		const base = i < 0 ? 0 : i + 1;
+		// Los fantasmas quedan debajo en z local (mínimo local, sin persistir).
+		return esFantasma(id) ? base - 1000 : base;
+	}
+
+	/** ¿El papel va atenuado? Por categoría distinta o por no coincidir con la búsqueda. */
+	function esFantasma(id: string): boolean {
+		const p = postas.find((q) => q.id === id);
+		if (!p) return false;
+		if (categoria !== 'Todas' && p.categoria !== categoria) return true;
+		if (busqueda.trim() && !coincide(p, busqueda)) return true;
+		return false;
+	}
+
+	// Búsqueda del tablero: ilumina coincidencias (título/cuerpo/autor).
+	let busqueda = $state('');
+	let indiceBusqueda = $state(0);
+	let contenedor: HTMLElement | null = $state(null);
+	let pano: HTMLElement | null = $state(null);
+
+	/** ¿La posta coincide con la búsqueda? Case-insensitive, título/cuerpo/autor. */
+	function coincide(p: Posta, q: string): boolean {
+		const aguja = q.trim().toLowerCase();
+		if (!aguja) return false;
+		return [p.titulo, p.cuerpo ?? '', p.author_username ?? '']
+			.some((t) => t.toLowerCase().includes(aguja));
+	}
+
+	/** Coincidencias actuales, en orden del paño (por x). */
+	let halladas = $derived(
+		!busqueda.trim()
+			? []
+			: [...postas].filter((p) => coincide(p, busqueda)).sort((a, b) => {
+					const ax = pos.get(a.id)?.x ?? 0;
+					const bx = pos.get(b.id)?.x ?? 0;
+					return ax - bx;
+				})
+	);
+
+	// Propósito: centra la cámara en una coincidencia (scroll del contenedor).
+	function centrarEn(p: Posta) {
+		const q = pos.get(p.id);
+		if (!q || !contenedor) return;
+		contenedor.scrollTo({
+			left: Math.max(0, q.x * zoom + 160 * zoom - contenedor.clientWidth / 2),
+			top: Math.max(0, q.y * zoom + 150 * zoom - contenedor.clientHeight / 2),
+			behavior: 'smooth'
+		});
+	}
+
+	// Propósito: mueve el índice de la búsqueda y centra; avisa con toast suave si no hay.
+	function irBusqueda(dir: 1 | -1) {
+		if (halladas.length === 0) return;
+		indiceBusqueda = (indiceBusqueda + dir + halladas.length) % halladas.length;
+		const p = halladas[indiceBusqueda];
+		if (p) centrarEn(p);
+	}
+
+	function teclaBusqueda(e: KeyboardEvent) {
+		if (e.key === 'Enter') {
+			e.preventDefault();
+			irBusqueda(e.shiftKey ? -1 : 1);
+		}
+	}
+
+	function limpiarBusqueda() {
+		busqueda = '';
+		indiceBusqueda = 0;
+	}
+
+	// Propósito: click derecho en el FONDO del paño (no en un papel) abre el
+	// modal de publicar con esa posición preseleccionada. El contextmenu de
+	// cada papel lo frena el propio PostaFlip (voltear), acá solo llega el fondo.
+	function contextoFondo(e: MouseEvent) {
+		const t = e.target as HTMLElement;
+		if (t.closest('.papel-drag')) return;
+		e.preventDefault();
+		if (!pano || !onfondo) return;
+		const r = pano.getBoundingClientRect();
+		const px = encajarGrid(acotar((e.clientX - r.left) / zoom));
+		const py = encajarGrid(acotar((e.clientY - r.top) / zoom));
+		onfondo(px, py);
 	}
 
 	// Propósito: trae el papel al frente rotando el z local (sin persistir).
@@ -398,6 +483,47 @@
 			aria-hidden="true"
 		></span>{estadoVivo === 'en-vivo' ? 'en vivo' : 'reconectando…'}{#if estadoVivo === 'en-vivo'} · {textoPresencia(presencia)}{/if}</p>
 	<div class="flex items-center gap-1" role="toolbar" aria-label="Vista del tablón">
+		<label class="sr-only" for="buscar-tablero">Buscar en el tablero</label>
+		<input
+			id="buscar-tablero"
+			type="search"
+			bind:value={busqueda}
+			onkeydown={teclaBusqueda}
+			placeholder="Buscar en el tablero…"
+			aria-label="Buscar en el tablero por título, cuerpo o autor"
+			class="w-40 border border-ink-900 bg-paper px-2 py-1 text-caption text-ink-900 placeholder:text-ink-600"
+		/>
+		{#if busqueda.trim()}
+			<span class="px-1 text-caption text-ink-900" role="status" aria-live="polite">
+				{halladas.length === 0 ? 'sin coincidencias' : `${indiceBusqueda + 1} de ${halladas.length}`}
+			</span>
+			<button
+				type="button"
+				class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+				aria-label="Coincidencia anterior (Shift+Enter)"
+				title="Anterior (Shift+Enter)"
+				onclick={() => irBusqueda(-1)}
+			>
+				←
+			</button>
+			<button
+				type="button"
+				class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+				aria-label="Coincidencia siguiente (Enter)"
+				title="Siguiente (Enter)"
+				onclick={() => irBusqueda(1)}
+			>
+				→
+			</button>
+			<button
+				type="button"
+				class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+				aria-label="Limpiar la búsqueda"
+				onclick={limpiarBusqueda}
+			>
+				✕
+			</button>
+		{/if}
 		<button
 			type="button"
 			class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
@@ -442,6 +568,7 @@
 	</button>
 </div>
 <div
+	bind:this={contenedor}
 	class="marco-madera relative cursor-grab overflow-x-auto"
 	class:noche
 	style="min-height: 780px"
@@ -451,8 +578,10 @@
 	onkeydown={teclaZoom}
 >
 	<div
+		bind:this={pano}
 		class="pano-corcho textura-kraft relative zoom-pano"
 		style="min-height: 780px; min-width: {ancho}px; transform: scale({zoom}); transform-origin: {origenX}% {origenY}%;"
+		oncontextmenu={contextoFondo}
 	>
 		{#each postas as p, i (p.id)}
 			{@const tapados = postas.filter((q, j) => q.id !== p.id && seSolapan(cajaDe(p.id, i), cajaDe(q.id, j)) && zDe(q.id) > zDe(p.id))}
@@ -463,6 +592,8 @@
 				z={zDe(p.id)}
 				fajo={tapados.length >= 2}
 				ajena={viajando.has(p.id)}
+				fantasma={esFantasma(p.id)}
+				resalta={busqueda.trim() ? coincide(p, busqueda) : false}
 				onfrente={alFrente}
 				hermanos={postas
 					.filter((q) => q.id !== p.id)
