@@ -86,6 +86,16 @@ jobs:
       - name: Auditoría Rust (falla solo en alta/crítica)
         working-directory: backend
         run: cargo audit
+      # Excepciones documentadas (revisar si cambia el uso):
+      # - GHSA-pxg6-pf52-xh8x (cookie low vía kit: solo servidor, el deploy es
+      #   estático sin node).
+      # - GHSA-r5fr-rjxr-66jc + GHSA-f23m-r3pf-42rh (lodash-es high/moderate vía
+      #   mermaid→dagre: solo script de diagramas build-time, nunca llega al
+      #   navegador ni toca input de usuarios).
       - name: Auditoría frontend
-        run: bun audit
+        run: >-
+          bun audit
+          --ignore GHSA-pxg6-pf52-xh8x
+          --ignore GHSA-r5fr-rjxr-66jc
+          --ignore GHSA-f23m-r3pf-42rh
         working-directory: frontend
