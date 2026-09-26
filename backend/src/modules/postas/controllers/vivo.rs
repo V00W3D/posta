@@ -25,13 +25,17 @@ async fn handler(
     if !crate::utils::limites::intentar_ws(&ip) {
         return Err(AppError::Unavailable("cupo de tablero en vivo agotado".to_string()));
     }
-    let (resp, mut sesion, mut entrada) = match actix_ws::handle(&req, cuerpo) {
+    let (resp, mut sesion, entrada) = match actix_ws::handle(&req, cuerpo) {
         Ok(t) => t,
         Err(_) => {
             crate::utils::limites::liberar_ws(&ip);
             return Err(AppError::Validation("no fue un handshake websocket válido".to_string()));
         }
     };
+    // Tope de frame: el servidor ignora los mensajes del cliente, pero un
+    // frame gigante igual cuesta memoria/CPU al agregarlo; 64 KiB sobra
+    // para ping/pong/close y corta el abuso en el handshake del stream.
+    let mut entrada = entrada.max_frame_size(64 * 1024);
     let mut rx = vivo::suscribir();
     // Presencia: el conteo lo da el hub (receiver_count + este lector).
     let n = vivo::suscriptos() + 1;
