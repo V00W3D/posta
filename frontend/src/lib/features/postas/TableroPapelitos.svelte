@@ -277,12 +277,18 @@
 
 	// Rastrea el zoom para persistir la cámara (el scroll se guarda en
 	// actualizarVista vía onscroll; el zoom no hace scroll por sí solo).
+	// El zoom viaja como argumento (usado, no expresión suelta) para que
+	// el linter no lo marque y el effect lo rastree igual.
 	$effect(() => {
-		zoom;
+		guardarZoom(zoom);
+	});
+
+	function guardarZoom(z: number) {
+		void z;
 		untrack(() => {
 			actualizarVista();
 		});
-	});
+	}
 
 	// Depende solo de la identidad de la lista: el cuerpo corre sin
 	// rastrear, porque `sembrar` lee `pos` y lo escribe (rastrearlo = loop).
