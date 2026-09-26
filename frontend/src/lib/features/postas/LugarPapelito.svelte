@@ -31,12 +31,7 @@
 </script>
 
 {#if embed && externa}
-	<figure
-		class="lugar"
-		class:mini
-		aria-label="Ubicación de {titulo}"
-		onclick={mini ? () => window.open(externa, '_blank', 'noopener') : undefined}
-	>
+	<figure class="lugar" class:mini aria-label="Ubicación de {titulo}">
 		<span class="cinta" aria-hidden="true"></span>
 		<iframe
 			src={embed}
@@ -48,17 +43,27 @@
 			tabindex="-1"
 			aria-hidden={mini ? 'true' : undefined}
 		></iframe>
-		<figcaption>
+		{#if mini}
 			<a
 				href={externa}
 				target="_blank"
 				rel="noopener"
-				class="cursor-pointer text-caption underline hover:text-brand focus-visible:outline-2 focus-visible:outline-brand"
+				class="tapa"
 				aria-label="Abrir ubicación de {titulo} en Google Maps (nueva pestaña)"
-			>
-				Abrir en Google Maps
-			</a>
-		</figcaption>
+			></a>
+		{:else}
+			<figcaption>
+				<a
+					href={externa}
+					target="_blank"
+					rel="noopener"
+					class="cursor-pointer text-caption underline hover:text-brand focus-visible:outline-2 focus-visible:outline-brand"
+					aria-label="Abrir ubicación de {titulo} en Google Maps (nueva pestaña)"
+				>
+					Abrir en Google Maps
+				</a>
+			</figcaption>
+		{/if}
 	</figure>
 {/if}
 
@@ -93,6 +98,15 @@
 	}
 	.lugar.mini iframe {
 		pointer-events: none;
+	}
+	/* Link estirado sobre el mini-mapa: todo click abre Google Maps. */
+	.lugar .tapa {
+		position: absolute;
+		inset: 0;
+	}
+	.lugar .tapa:focus-visible {
+		outline: 2px solid var(--color-brand);
+		outline-offset: 2px;
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.lugar {
