@@ -11,6 +11,7 @@
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import type { Posta } from '$lib/domain/posta';
 	import { anchoPano, encajarGrid, posicionGrilla, posicionInicial, seSolapan } from '$lib/features/postas/tablero';
+	import type { Caja } from '$lib/features/postas/tablero';
 	import { postasApi } from '$lib/features/postas/api';
 	import { suscribirTablero, type EstadoVivo } from '$lib/features/postas/vivo';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -92,46 +93,156 @@
 
 	function sembrarCon(lista: Posta[]) {
 		const m = new Map(pos);
+		const sembradas: Caja[] = [...m.values()].map((q) => ({ ...q, w: 320, h: 300 }));
 		lista.forEach((p, i) => {
 			if (!m.has(p.id)) {
-				m.set(p.id, p.pos_x != null && p.pos_y != null ? { x: encajarGrid(p.pos_x), y: encajarGrid(p.pos_y) } : posicionInicial(i));
+				const q =
+					p.pos_x != null && p.pos_y != null
+						? { x: encajarGrid(p.pos_x), y: encajarGrid(p.pos_y) }
+						: posicionInicial(i, p.id, sembradas);
+				m.set(p.id, q);
+				sembradas.push({ ...q, w: 320, h: 300 });
 			}
 		});
 		if (m.size !== pos.size) pos = m;
 	}
 
-	/** Rueda = cámara del tablero con drift (inercia); con Shift, nativo. */
-	function ruedaHorizontal(nodo: HTMLElement): { destroy(): void } {
-		const calma = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	// Propósito: deriva con inercia compartida por rueda y arrastre del fondo.
+	// Devuelve el loop de drift: empujar acumula velocidad, frena solo (~0.94).
+	function crearDeriva(nodo: HTMLElement, calma: boolean): {
+		empujar(vx: number, vy: number): void;
+		destroy(): void;
+	} {
 		let vx = 0;
+		let vy = 0;
 		let raf = 0;
 		function deriva() {
-			if (Math.abs(vx) < 0.5) {
+			if (Math.abs(vx) < 0.5 && Math.abs(vy) < 0.5) {
 				raf = 0;
 				return;
 			}
 			nodo.scrollLeft += vx;
+			nodo.scrollTop += vy;
 			vx *= 0.94;
+			vy *= 0.94;
 			raf = requestAnimationFrame(deriva);
 		}
+		return {
+			empujar(dx: number, dy: number) {
+				if (calma) {
+					nodo.scrollLeft += dx;
+					nodo.scrollTop += dy;
+					return;
+				}
+				vx = Math.max(-90, Math.min(90, vx + dx));
+				vy = Math.max(-90, Math.min(90, vy + dy));
+				if (!raf) raf = requestAnimationFrame(deriva);
+			},
+			destroy() {
+				if (raf) cancelAnimationFrame(raf);
+			}
+		};
+	}
+
+	/** Rueda = cámara del tablero con drift (inercia); con Shift, nativo. */
+	function ruedaHorizontal(nodo: HTMLElement): { destroy(): void } {
+		const calma = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const deriva = crearDeriva(nodo, calma);
 		const girar = (e: WheelEvent) => {
 			if (e.shiftKey || (e.deltaY === 0 && e.deltaX === 0)) return;
 			const max = nodo.scrollWidth - nodo.clientWidth;
 			if (max <= 0) return;
 			e.preventDefault();
-			const paso = e.deltaX + e.deltaY;
-			if (calma) {
-				nodo.scrollLeft += paso;
-				return;
-			}
-			vx = Math.max(-90, Math.min(90, vx + paso));
-			if (!raf) raf = requestAnimationFrame(deriva);
+			deriva.empujar(e.deltaX + e.deltaY, 0);
 		};
 		nodo.addEventListener('wheel', girar, { passive: false });
 		return {
 			destroy: () => {
 				nodo.removeEventListener('wheel', girar);
-				if (raf) cancelAnimationFrame(raf);
+				deriva.destroy();
+			}
+		};
+	}
+
+	// Propósito: paneo por arrastre del fondo (mover hace scroll X/Y del
+	// contenedor); al soltar deriva con la misma inercia de la rueda.
+	// No pelea con el drag de papeles (.papel-drag) ni con links/botones,
+	// y sin movimiento no hace nada (el click pasa intacto).
+	function paneoFondo(nodo: HTMLElement): { destroy(): void } {
+		const calma = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const deriva = crearDeriva(nodo, calma);
+		let activo = false;
+		let movido = false;
+		let inicioX = 0;
+		let inicioY = 0;
+		let scrollX0 = 0;
+		let scrollY0 = 0;
+		let ultimaX = 0;
+		let ultimaY = 0;
+		let velX = 0;
+		let velY = 0;
+		const bajar = (e: PointerEvent) => {
+			if (e.button !== 0) return;
+			const t = e.target as HTMLElement;
+			if (t.closest('.papel-drag, a, button, summary, input, textarea, select')) return;
+			activo = true;
+			movido = false;
+			inicioX = ultimaX = e.clientX;
+			inicioY = ultimaY = e.clientY;
+			scrollX0 = nodo.scrollLeft;
+			scrollY0 = nodo.scrollTop;
+			velX = velY = 0;
+			nodo.setPointerCapture?.(e.pointerId);
+		};
+		const moverPano = (e: PointerEvent) => {
+			if (!activo) return;
+			const dx = e.clientX - inicioX;
+			const dy = e.clientY - inicioY;
+			if (!movido && Math.hypot(dx, dy) < 4) return;
+			if (!movido) {
+				movido = true;
+				nodo.style.cursor = 'grabbing';
+			}
+			e.preventDefault();
+			nodo.scrollLeft = scrollX0 - dx;
+			nodo.scrollTop = scrollY0 - dy;
+			// Velocidad del último tramo (invertida: el paño sigue la mano).
+			velX = -(e.clientX - ultimaX);
+			velY = -(e.clientY - ultimaY);
+			ultimaX = e.clientX;
+			ultimaY = e.clientY;
+		};
+		const soltar = (e: PointerEvent) => {
+			if (!activo) return;
+			activo = false;
+			nodo.style.cursor = '';
+			if (!movido) return;
+			try {
+				nodo.releasePointerCapture?.(e.pointerId);
+			} catch {
+				// Sin captura activa no hay nada que soltar.
+			}
+			deriva.empujar(calma ? 0 : velX * 8, calma ? 0 : velY * 8);
+		};
+		const tragarClick = (e: MouseEvent) => {
+			if (!movido) return;
+			movido = false;
+			e.preventDefault();
+			e.stopPropagation();
+		};
+		nodo.addEventListener('pointerdown', bajar);
+		nodo.addEventListener('pointermove', moverPano);
+		nodo.addEventListener('pointerup', soltar);
+		nodo.addEventListener('pointercancel', soltar);
+		nodo.addEventListener('click', tragarClick, true);
+		return {
+			destroy: () => {
+				nodo.removeEventListener('pointerdown', bajar);
+				nodo.removeEventListener('pointermove', moverPano);
+				nodo.removeEventListener('pointerup', soltar);
+				nodo.removeEventListener('pointercancel', soltar);
+				nodo.removeEventListener('click', tragarClick, true);
+				deriva.destroy();
 			}
 		};
 	}
@@ -194,10 +305,11 @@
 	</button>
 </div>
 <div
-	class="marco-madera relative overflow-x-auto"
+	class="marco-madera relative cursor-grab overflow-x-auto"
 	style="min-height: 780px"
 	aria-label="Tablero de papelitos arrastrables"
 	use:ruedaHorizontal
+	use:paneoFondo
 >
 	<div class="pano-corcho textura-kraft relative" style="min-height: 780px; min-width: {ancho}px">
 		{#each postas as p, i (p.id)}

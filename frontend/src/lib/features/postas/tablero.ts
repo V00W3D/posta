@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Posiciones del tablero libre — abanico inicial y límites.
+// ROLE: Posiciones del tablero libre — siembra desordenada y límites.
 // RESPONSIBILITY: Solo calcular x/y iniciales y acotar al paño.
 // MAIN OPERATION: posicionInicial.
 // NOTA: z es orden local por último tocado (frente en TableroPapelitos),
@@ -12,6 +12,9 @@ export const GRID = 24;
 
 /** Ancho/alto del papelito y paso de la tira horizontal (px). */
 export const TABLERO = { w: 320, gapX: 420, gapY: 420, filas: 1 } as const;
+
+/** Paño de siembra desordenada (px): los papelitos caen como en un tablón real. */
+export const SIEMBRA = { x0: 24, x1: 3200, y0: 24, y1: 700, intentos: 12 } as const;
 
 /** Límite del backend (CHECK 0–5000). */
 export const POS_MAX = 5000;
@@ -40,12 +43,78 @@ export function celdaDe(x: number, y: number, w = TABLERO.w, h = 300): { col: nu
 	};
 }
 
-/** Posición en tira horizontal para las postas sin pos_x/pos_y (índice en la lista). */
-export function posicionInicial(i: number): { x: number; y: number } {
-	return {
-		x: encajarGrid(24 + Math.floor(i / TABLERO.filas) * TABLERO.gapX),
-		y: encajarGrid(24 + (i % TABLERO.filas) * TABLERO.gapY)
+/** Hash FNV-1a de 32 bits: seed estable por índice/id (como seedDeId en papel.ts). */
+export function seedSiembra(clave: string): number {
+	let h = 0x811c9dc5;
+	for (let i = 0; i < clave.length; i++) {
+		h ^= clave.charCodeAt(i);
+		h = Math.imul(h, 0x01000193);
+	}
+	return h >>> 0;
+}
+
+/** PRNG mulberry32: secuencia reproducible desde el seed. */
+function mulberry(seed: number): () => number {
+	let a = seed >>> 0;
+	return () => {
+		a |= 0;
+		a = (a + 0x6d2b79f5) | 0;
+		let t = Math.imul(a ^ (a >>> 15), 1 | a);
+		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 	};
+}
+
+/** ¿El candidato tapa del todo a alguna caja ya sembrada? (reusa franja anti-tapa). */
+export function tapaEntera(cand: Caja, sembradas: Caja[]): boolean {
+	for (const r of sembradas) {
+		if (!seSolapan(cand, r)) continue;
+		const quedaW = r.w - (Math.min(cand.x + cand.w, r.x + r.w) - Math.max(cand.x, r.x));
+		const quedaH = r.h - (Math.min(cand.y + cand.h, r.y + r.h) - Math.max(cand.y, r.y));
+		if (quedaW < franjaMinima(r.w) && quedaH < franjaMinima(r.h)) return true;
+	}
+	return false;
+}
+
+/** Margen mínimo de franja que deja el candidato (0 = tapa total, ≥1 = libre o con franja). */
+function puntajeSiembra(cand: Caja, sembradas: Caja[]): number {
+	let peor = Infinity;
+	for (const r of sembradas) {
+		if (!seSolapan(cand, r)) continue;
+		const quedaW = r.w - (Math.min(cand.x + cand.w, r.x + r.w) - Math.max(cand.x, r.x));
+		const quedaH = r.h - (Math.min(cand.y + cand.h, r.y + r.h) - Math.max(cand.y, r.y));
+		peor = Math.min(peor, Math.max(quedaW / franjaMinima(r.w), quedaH / franjaMinima(r.h)));
+	}
+	return peor === Infinity ? 2 : peor;
+}
+
+/** Candidata desordenada n-ésima para (índice/id): determinista, encajada a GRID. */
+function candidataSiembra(i: number, id: string, n: number): { x: number; y: number } {
+	const rnd = mulberry(seedSiembra(`${id}#${i}:${n}`));
+	return {
+		x: encajarGrid(SIEMBRA.x0 + rnd() * (SIEMBRA.x1 - SIEMBRA.x0)),
+		y: encajarGrid(SIEMBRA.y0 + rnd() * (SIEMBRA.y1 - SIEMBRA.y0))
+	};
+}
+
+/** Posición desordenada tipo tablón para las postas sin pos_x/pos_y.
+ *  Determinista por índice/id (estable entre recargas); prueba hasta 12
+ *  candidatas y se queda con la primera que no tape entera a las ya
+ *  sembradas, o con la menos peor si todas tapan. Puro y testeable. */
+export function posicionInicial(i: number, id = '', sembradas: Caja[] = []): { x: number; y: number } {
+	let peor = candidataSiembra(i, id, 0);
+	let peorPuntaje = puntajeSiembra({ ...peor, w: TABLERO.w, h: 300 }, sembradas);
+	for (let n = 0; n < SIEMBRA.intentos; n++) {
+		const c = candidataSiembra(i, id, n);
+		const caja = { ...c, w: TABLERO.w, h: 300 };
+		if (!tapaEntera(caja, sembradas)) return c;
+		const p = puntajeSiembra(caja, sembradas);
+		if (p > peorPuntaje) {
+			peor = c;
+			peorPuntaje = p;
+		}
+	}
+	return peor;
 }
 
 /** Grilla prolija para el botón "Ordenar": columnas fijas de papelitos

@@ -1,11 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { acotar, anchoPano, acotarAntiTapa, celdaDe, deslizarSinSolape, encajarGrid, franjaMinima, GRID, posicionGrilla, posicionInicial, seSolapan } from '$lib/features/postas/tablero';
+import { acotar, anchoPano, acotarAntiTapa, celdaDe, deslizarSinSolape, encajarGrid, franjaMinima, GRID, posicionGrilla, posicionInicial, seSolapan, SIEMBRA, tapaEntera } from '$lib/features/postas/tablero';
 
 describe('tablero', () => {
-	it('tira horizontal: 1 fila', () => {
-		expect(posicionInicial(0)).toEqual({ x: 24, y: 24 });
-		expect(posicionInicial(1)).toEqual({ x: 24 + 432, y: 24 });
-		expect(posicionInicial(2)).toEqual({ x: 24 + 840, y: 24 });
+	it('siembra desordenada: determinista por índice/id', () => {
+		expect(posicionInicial(3, 'abc')).toEqual(posicionInicial(3, 'abc'));
+		expect(posicionInicial(3, 'abc')).not.toEqual(posicionInicial(4, 'abc'));
+	});
+	it('siembra desordenada: en rango, encajada y sin tapa total', () => {
+		const sembradas: { x: number; y: number; w: number; h: number }[] = [];
+		for (let i = 0; i < 12; i++) {
+			const p = posicionInicial(i, `posta-${i}`, sembradas);
+			expect(p.x % GRID).toBe(0);
+			expect(p.y % GRID).toBe(0);
+			expect(p.x).toBeGreaterThanOrEqual(0);
+			expect(p.x).toBeLessThanOrEqual(SIEMBRA.x1);
+			expect(p.y).toBeGreaterThanOrEqual(0);
+			expect(p.y).toBeLessThanOrEqual(SIEMBRA.y1);
+			expect(tapaEntera({ ...p, w: 320, h: 300 }, sembradas)).toBe(false);
+			sembradas.push({ ...p, w: 320, h: 300 });
+		}
+		// Dos índices distintos no se tapan del todo.
+		const a = posicionInicial(0, 'a');
+		const b = posicionInicial(1, 'b', [{ ...a, w: 320, h: 300 }]);
+		expect(tapaEntera({ ...b, w: 320, h: 300 }, [{ ...a, w: 320, h: 300 }])).toBe(false);
 	});
 	it('ancho del paño según cantidad', () => {
 		expect(anchoPano(4)).toBe(48 + 4 * 420);
