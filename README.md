@@ -165,6 +165,18 @@ psql "$DATABASE_URL" -f backend/sql/seed.sql
 cd backend && cargo run
 ```
 
+## Smoke E2E (tablero contra API real)
+
+```bash
+# 1. Backend con DB de test migrada (ver sección anterior con la DB de test)
+cd backend && DATABASE_URL=postgres://USER:PASS@localhost:5432/posta_test cargo run --bin posta-backend &
+# 2. Frontend
+cd frontend && VITE_API_URL=http://127.0.0.1:8080 bun run dev &
+# 3. Smoke (3 aserciones: landing, tablero+GET /postas 200, salud de la API)
+cd frontend && bun run e2e:smoke
+# Con otras URLs: BASE_URL=http://127.0.0.1:1420 API_URL=http://127.0.0.1:8080 bun run e2e:smoke
+```
+
 ---
 
 ## Estado del proyecto
