@@ -1033,9 +1033,9 @@
 
 <svelte:window onkeydown={teclaZoom} />
 
-<div class="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2">
+<div class="pointer-events-none fixed inset-x-0 top-12 z-30 flex shrink-0 flex-wrap items-center justify-between gap-2 px-2">
 	<p
-		class="text-caption text-ink-600"
+		class="pointer-events-auto bg-paper/90 px-1 text-caption text-ink-600"
 		role="status"
 		aria-label={estadoVivo === 'en-vivo' ? 'Tablero en vivo' : 'Tablero reconectando'}
 	>
@@ -1045,7 +1045,7 @@
 			class:bg-caution={estadoVivo !== 'en-vivo'}
 			aria-hidden="true"
 		></span>{estadoVivo === 'en-vivo' ? 'en vivo' : 'reconectando…'}{#if estadoVivo === 'en-vivo' && !limpio} · {textoPresencia(presencia)}{/if}</p>
-	<div class="toolbar-feria flex max-w-full flex-wrap items-center gap-1 overflow-x-auto" role="toolbar" aria-label="Vista del tablón">
+	<div class="toolbar-feria pointer-events-auto flex max-w-full flex-wrap items-center gap-1 overflow-x-auto border border-ink-900 bg-paper/95 px-1 py-1 shadow-sm" role="toolbar" aria-label="Vista del tablón">
 		<div class="relative shrink-0">
 			<button
 				type="button"
@@ -1148,10 +1148,19 @@
 				✕
 			</button>
 		{/if}
+		<details class="shrink-0 sm:hidden">
+			<summary class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold">Vista</summary>
+			<div class="fixed top-28 right-2 z-50 flex flex-col gap-1 border-2 border-ink-900 bg-paper p-2 shadow-md">
+				<button type="button" class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold" aria-label="Achicar el tablón" onclick={() => (zoom = acotarZoom(zoom - ZOOM.paso))}>− Achicar</button>
+				<button type="button" class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold" aria-label="Agrandar el tablón" onclick={() => (zoom = acotarZoom(zoom + ZOOM.paso))}>+ Agrandar</button>
+				<button type="button" class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold" aria-label={noche ? 'Pasar el tablón a modo día' : 'Pasar el tablón a modo noche'} aria-pressed={noche} onclick={alternarNoche}>{noche ? '☀️ Día' : '🌙 Noche'}</button>
+				<button type="button" class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold" aria-label={esCompleta ? 'Salir de la pantalla completa' : 'Ver el tablón en pantalla completa'} aria-pressed={esCompleta} onclick={alternarCompleta}>{esCompleta ? '🗗 Salir' : '⛶ Completa'}</button>
+			</div>
+		</details>
 		{#if !limpio}
 			<button
 				type="button"
-				class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+				class="hidden cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold sm:block"
 				aria-label="Achicar el tablón"
 				onclick={() => (zoom = acotarZoom(zoom - ZOOM.paso))}
 			>
@@ -1159,7 +1168,7 @@
 			</button>
 			<button
 				type="button"
-				class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+				class="hidden cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold sm:block"
 				aria-label="Restablecer el zoom al 100%"
 				title="Restablecer el zoom"
 				onclick={() => (zoom = 1)}
@@ -1168,7 +1177,7 @@
 			</button>
 			<button
 				type="button"
-				class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+				class="hidden cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold sm:block"
 				aria-label="Agrandar el tablón"
 				onclick={() => (zoom = acotarZoom(zoom + ZOOM.paso))}
 			>
@@ -1176,7 +1185,7 @@
 			</button>
 			<button
 				type="button"
-				class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+				class="hidden cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold sm:block"
 				aria-label={noche ? 'Pasar el tablón a modo día' : 'Pasar el tablón a modo noche'}
 				aria-pressed={noche}
 				title="Modo noche del tablón"
@@ -1187,7 +1196,7 @@
 		{/if}
 		<button
 			type="button"
-			class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+			class="hidden cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold sm:block"
 			aria-label={esCompleta ? 'Salir de la pantalla completa' : 'Ver el tablón en pantalla completa'}
 			aria-pressed={esCompleta}
 			title="Pantalla completa del paño (Esc para salir)"
@@ -1517,9 +1526,9 @@
 		.minimapa-flotante { display: none; }
 	}
 </style>
-<!-- Actividad reciente: superficie única (la campanita la abre y resetea avisos) -->
+<!-- Actividad reciente: panel fijo colapsable a la derecha (la campanita lo abre y resetea avisos) -->
 {#if actividadAbierta && !limpio}
-	<section aria-label="Actividad reciente del tablero" class="panel-actividad panel-feria mt-3 shrink-0 border border-ink-300 bg-paper px-3 py-2">
+	<section aria-label="Actividad reciente del tablero" class="panel-actividad panel-feria fixed top-28 right-3 z-30 max-h-72 w-72 overflow-auto border border-ink-300 bg-paper px-3 py-2">
 		<h2 class="text-body font-bold">Actividad</h2>
 		{#if actividad.length === 0}
 			<p class="mt-1 text-caption text-ink-600">Todavía no hubo movimientos en vivo.</p>

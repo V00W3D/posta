@@ -97,12 +97,18 @@
 <!-- Columna flex a viewport: header fijo arriba, paño flex-1 sin scroll de página -->
 <div class="flex h-dvh flex-col overflow-hidden">
 <header
-	class="flex shrink-0 flex-wrap items-center gap-2 border-b border-ink-300 bg-paper/95 px-3 py-2 backdrop-blur"
+	class="fixed inset-x-0 top-0 z-40 flex shrink-0 flex-wrap items-center gap-2 border-b border-ink-300 bg-paper/95 px-3 py-2 backdrop-blur"
 >
 	<a href="/" class="shrink-0 font-display text-xl font-black tracking-tight text-ink-900">Posta</a>
-	<div class="min-w-0 flex-1 overflow-x-auto">
+	<div class="hidden min-w-0 flex-1 overflow-x-auto sm:block">
 		<CategoryFilter elegida={categoriaElegida} onselect={(s) => (categoriaElegida = s)} />
 	</div>
+	<details class="min-w-0 flex-1 sm:hidden">
+		<summary class="cursor-pointer text-body underline">Secciones</summary>
+		<div class="overflow-x-auto py-1">
+			<CategoryFilter elegida={categoriaElegida} onselect={(s) => (categoriaElegida = s)} />
+		</div>
+	</details>
 	<div class="flex shrink-0 items-center gap-2">
 		{#if session.autenticado}
 			<Button variant="brand" size="sm" onclick={publicar}>
@@ -120,8 +126,9 @@
 	</div>
 </header>
 
-<!-- Paño a pantalla completa: flex-1 min-h-0 para llenar sin scroll de página -->
-<main class="flex min-h-0 flex-1 flex-col px-2 py-3 sm:px-3">
+<!-- Paño a pantalla completa: flex-1 min-h-0 para llenar sin scroll de página;
+     pt reserva aire bajo la toolbar fija (el paño sigue full, la toolbar flota) -->
+<main class="flex min-h-0 flex-1 flex-col px-2 pt-16 pb-3 sm:px-3">
 	{#if postas.loading}
 		<div class="flex flex-col gap-3" aria-busy="true">
 			<Skeleton variant="rect" height="70dvh" />
@@ -156,4 +163,16 @@
 <Modal bind:open={formAbierto} title="Nueva posta" onclose={() => (formAbierto = false)}>
 	<PostaForm oncreated={trasCrear} oncancel={() => (formAbierto = false)} />
 </Modal>
+<!-- Botón Publicar flotante: abre el mismo modal, no tapa la lista (va arriba) -->
+{#if session.autenticado}
+	<button
+		type="button"
+		class="fixed right-3 bottom-24 z-40 flex cursor-pointer items-center gap-1 rounded-full border-2 border-ink-900 bg-brand px-4 py-2 text-body font-black text-paper shadow-md"
+		aria-label="Publicar una posta"
+		onclick={publicar}
+	>
+		<PenLine size={16} aria-hidden="true" />
+		<span>Publicar</span>
+	</button>
+{/if}
 </div>
