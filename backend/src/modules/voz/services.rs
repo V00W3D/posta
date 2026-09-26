@@ -105,7 +105,7 @@ fn transcribir(pcm: Vec<f32>) -> Result<String, AppError> {
         return Err(AppError::NoDisponible("voz no configurada".to_string()));
     };
     let mut filtros = vec![0f32; MEL_80.len() / 4];
-    for (i, c) in MEL_80.chunks_exact(4).enumerate() {
+    for (i, c) in MEL_80.as_chunks::<4>().0.iter().enumerate() {
         filtros[i] = f32::from_le_bytes([c[0], c[1], c[2], c[3]]);
     }
     let dev = Device::Cpu;

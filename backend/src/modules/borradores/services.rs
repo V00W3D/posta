@@ -444,7 +444,7 @@ fn extraer_zona(original: &str) -> Option<String> {
         if let Some(pos) = t.find(marcador) {
             let desde = pos + marcador.len();
             let resto = original.get(desde..).unwrap_or("").trim();
-            let fin = resto.find([',', '.', ';', '\n']).map_or(resto.len(), |i| i);
+            let fin = resto.find([',', '.', ';', '\n']).unwrap_or(resto.len());
             let zona: String = resto.get(..fin).unwrap_or("").trim().to_string();
             if zona.chars().count() >= 2 && mejor.as_ref().is_none_or(|m: &String| zona.chars().count() > m.chars().count()) {
                 mejor = Some(zona);
@@ -470,7 +470,7 @@ fn extraer_rubro(t: &str, estado: &Estado) -> Option<String> {
     for marcador in ["hago ", "arreglo ", "arreglos ", "clases de ", "servicio de "] {
         if let Some(pos) = t.find(marcador) {
             let resto = t[pos + marcador.len()..].trim();
-            let fin = resto.find([',', '.', ';', '\n']).map_or(resto.len(), |i| i);
+            let fin = resto.find([',', '.', ';', '\n']).unwrap_or(resto.len());
             let rubro = resto.get(..fin).unwrap_or("").trim().to_string();
             if rubro.chars().count() >= 2 {
                 return Some(rubro);
@@ -485,7 +485,7 @@ fn extraer_fecha(t: &str) -> Option<String> {
     for marcador in ["para el ", "el "] {
         if let Some(pos) = t.find(marcador) {
             let resto = t[pos + marcador.len()..].trim();
-            let fin = resto.find([',', '.', ';', '\n']).map_or(resto.len(), |i| i);
+            let fin = resto.find([',', '.', ';', '\n']).unwrap_or(resto.len());
             let f = resto.get(..fin).unwrap_or("").trim().to_string();
             if f.chars().count() >= 2 {
                 return Some(f);
