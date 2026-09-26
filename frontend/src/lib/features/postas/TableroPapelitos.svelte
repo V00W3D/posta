@@ -3,14 +3,18 @@
 	 * @component TableroPapelitos
 	 * @description Paño horizontal de papelitos arrastrables (PostaFlip) con
 	 *              siembra en abanico, persistencia con throttle y rueda
-	 *              vertical→lateral. Más lista accesible con links a /postas.
+	 *              vertical→lateral. Virtualiza el montado (solo la vista +
+	 *              un papel de margen; solapes e insignias se calculan sobre
+	 *              datos, no sobre el DOM) y persiste la cámara en
+	 *              sessionStorage (`posta-tablero-camara`). Más lista
+	 *              accesible con links a /postas.
 	 * @prop {Posta[]} postas - Lista ya filtrada/ordenada a mostrar.
 	 * @prop {() => void} [onchange] - Tras resolver/borrar/reservar (recarga el dueño).
 	 */
 
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import type { Posta } from '$lib/domain/posta';
-	import { anchoPano, encajarGrid, acotar, posicionGrilla, posicionInicial, seSolapan, acotarZoom, ZOOM } from '$lib/features/postas/tablero';
+	import { anchoPano, encajarGrid, acotar, posicionGrilla, posicionInicial, seSolapan, acotarZoom, ZOOM, CAMARA_KEY, cajaEnVista } from '$lib/features/postas/tablero';
 	import type { Caja } from '$lib/features/postas/tablero';
 	import { postasApi } from '$lib/features/postas/api';
 	import { suscribirTablero, textoActividad, textoPresencia, type EstadoVivo, type EventoVivo } from '$lib/features/postas/vivo';
@@ -81,6 +85,69 @@
 	let indiceBusqueda = $state(0);
 	let contenedor: HTMLElement | null = $state(null);
 	let pano: HTMLElement | null = $state(null);
+	// Viewport en coordenadas de paño (sin zoom) para virtualizar el
+	// montado: solo se montan los papeles dentro de la vista + 1 de margen.
+	let vista = $state({ l: 0, t: 0, w: 4000, h: 800 });
+
+	/** Papeles dentro de la vista: los únicos montados en el DOM. */
+	let visibles = $derived(
+		postas.filter((p, i) => {
+			const q = pos.get(p.id) ?? posicionInicial(i);
+			return cajaEnVista({ x: q.x, y: q.y, w: 320, h: 300 }, vista);
+		})
+	);
+
+	// Propósito: recalcula la vista desde el scroll/zoom del contenedor.
+	function actualizarVista() {
+		if (!contenedor || zoom <= 0) return;
+		vista = {
+			l: contenedor.scrollLeft / zoom,
+			t: contenedor.scrollTop / zoom,
+			w: contenedor.clientWidth / zoom,
+			h: contenedor.clientHeight / zoom
+		};
+		guardarCamara();
+	}
+
+	// Propósito: persiste scroll + zoom en sessionStorage con throttle de
+	// 500 ms; al cerrar la pestaña se olvida (no es localStorage a propósito).
+	let ultimoGuardadoCamara = 0;
+	function guardarCamara() {
+		const ahora = Date.now();
+		if (ahora - ultimoGuardadoCamara < 500 || !contenedor) return;
+		ultimoGuardadoCamara = ahora;
+		try {
+			sessionStorage.setItem(
+				CAMARA_KEY,
+				JSON.stringify({ scrollLeft: contenedor.scrollLeft, scrollTop: contenedor.scrollTop, zoom })
+			);
+		} catch {
+			// Sin storage la cámara igual funciona en la sesión.
+		}
+	}
+
+	// Propósito: restaura la cámara guardada en la sesión (scroll + zoom).
+	function restaurarCamara() {
+		const nodo: HTMLElement | null = contenedor;
+		if (!nodo) return;
+		let scrollLeft = 0;
+		let scrollTop = 0;
+		let zoomGuardado = 1;
+		try {
+			const crudo = sessionStorage.getItem(CAMARA_KEY);
+			if (!crudo) return;
+			const dato = JSON.parse(crudo) as { scrollLeft?: unknown; scrollTop?: unknown; zoom?: unknown };
+			if (typeof dato.scrollLeft === 'number') scrollLeft = dato.scrollLeft;
+			if (typeof dato.scrollTop === 'number') scrollTop = dato.scrollTop;
+			if (typeof dato.zoom === 'number') zoomGuardado = dato.zoom;
+		} catch {
+			// Sin storage o dato roto se arranca con la cámara por defecto.
+			return;
+		}
+		zoom = acotarZoom(zoomGuardado);
+		nodo.scrollLeft = Math.max(0, scrollLeft);
+		nodo.scrollTop = Math.max(0, scrollTop);
+	}
 
 	/** ¿La posta coincide con la búsqueda? Case-insensitive, título/cuerpo/autor. */
 	function coincide(p: Posta, q: string): boolean {
@@ -158,6 +225,8 @@
 		} catch {
 			// Sin storage el tablón arranca de día.
 		}
+		restaurarCamara();
+		actualizarVista();
 		try {
 			cortarVivo = suscribirTablero(alRecibirEvento, (e) => (estadoVivo = e));
 		} catch {
@@ -205,6 +274,15 @@
 	function empujarActividad(texto: string) {
 		actividad = [{ texto, cuando: Date.now() }, ...actividad].slice(0, 10);
 	}
+
+	// Rastrea el zoom para persistir la cámara (el scroll se guarda en
+	// actualizarVista vía onscroll; el zoom no hace scroll por sí solo).
+	$effect(() => {
+		zoom;
+		untrack(() => {
+			actualizarVista();
+		});
+	});
 
 	// Depende solo de la identidad de la lista: el cuerpo corre sin
 	// rastrear, porque `sembrar` lee `pos` y lo escribe (rastrearlo = loop).
@@ -367,7 +445,15 @@
 		let velX = 0;
 		let velY = 0;
 		const bajar = (e: PointerEvent) => {
-			if (e.button !== 0) return;
+			// En táctil el botón no distingue: solo el mouse filtra por botón.
+			if (e.pointerType === 'mouse' && e.button !== 0) return;
+			// El segundo dedo es de la pinza de zoom (ruedaHorizontal):
+			// el paneo suelta para no pelear con el zoom.
+			if (e.isPrimary === false) {
+				activo = false;
+				nodo.style.cursor = '';
+				return;
+			}
 			const t = e.target as HTMLElement;
 			if (t.closest('.papel-drag, a, button, summary, input, textarea, select')) return;
 			activo = true;
@@ -469,6 +555,8 @@
 		}
 	}
 </script>
+
+<svelte:window onkeydown={teclaZoom} />
 
 <div class="mb-3 flex items-center justify-between gap-2">
 	<p
@@ -572,18 +660,21 @@
 	class="marco-madera relative cursor-grab overflow-x-auto"
 	class:noche
 	style="min-height: 780px"
-	aria-label="Tablero de papelitos arrastrables. Ctrl más rueda o teclas más, menos y cero para el zoom"
+	aria-label="Tablero de papelitos arrastrables. Ctrl más rueda o teclas más, menos y cero para el zoom. En táctil: un dedo en el fondo panea, pellizco acerca o aleja, un dedo sobre el papel lo arrastra"
 	use:ruedaHorizontal
 	use:paneoFondo
-	onkeydown={teclaZoom}
+	onscroll={actualizarVista}
 >
 	<div
 		bind:this={pano}
 		class="pano-corcho textura-kraft relative zoom-pano"
+		role="group"
+		aria-label="Paño del tablón: click derecho para publicar acá"
 		style="min-height: 780px; min-width: {ancho}px; transform: scale({zoom}); transform-origin: {origenX}% {origenY}%;"
 		oncontextmenu={contextoFondo}
 	>
-		{#each postas as p, i (p.id)}
+		{#each visibles as p (p.id)}
+			{@const i = postas.findIndex((q) => q.id === p.id)}
 			{@const tapados = postas.filter((q, j) => q.id !== p.id && seSolapan(cajaDe(p.id, i), cajaDe(q.id, j)) && zDe(q.id) > zDe(p.id))}
 			<PostaFlip
 				posta={p}
@@ -621,11 +712,18 @@
 	</div>
 </div>
 <style>
-	/* Marco de madera sobrio: borde grueso en gradiente marrón. */
+	/* Marco de madera sobrio: borde grueso en gradiente marrón.
+	 * Gestos táctiles (sin librerías, no probados en hardware real):
+	 * un dedo en el FONDO panea (paneoFondo por pointer events), pellizco
+	 * con dos dedos hace zoom (pinza en ruedaHorizontal), un dedo sobre el
+	 * papel lo arrastra (PostaFlip, .papel-drag ya es touch-none).
+	 * `touch-action: none` acá es a propósito: el contenedor consume los
+	 * gestos para el paño; la página se scrollea desde fuera del tablón. */
 	.marco-madera {
 		border: 14px solid #5d4126;
 		border-image: linear-gradient(135deg, #7a5a36 0%, #4e3520 50%, #6d4f30 100%) 1;
 		box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.35);
+		touch-action: none;
 	}
 	/* Paño de corcho más visible: kraft de base + punteado de corcho + vetas de madera. */
 	.pano-corcho {

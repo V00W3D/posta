@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acotar, anchoPano, acotarAntiTapa, celdaDe, deslizarSinSolape, encajarGrid, franjaMinima, GRID, posicionGrilla, posicionInicial, seSolapan, SIEMBRA, tapaEntera, acotarZoom } from '$lib/features/postas/tablero';
+import { acotar, anchoPano, acotarAntiTapa, cajaEnVista, celdaDe, deslizarSinSolape, encajarGrid, franjaMinima, GRID, posicionGrilla, posicionInicial, seSolapan, SIEMBRA, tapaEntera, acotarZoom } from '$lib/features/postas/tablero';
 
 describe('tablero', () => {
 	it('siembra desordenada: determinista por índice/id', () => {
@@ -24,11 +24,18 @@ describe('tablero', () => {
 		const b = posicionInicial(1, 'b', [{ ...a, w: 320, h: 300 }]);
 		expect(tapaEntera({ ...b, w: 320, h: 300 }, [{ ...a, w: 320, h: 300 }])).toBe(false);
 	});
-	it('zoom de cámara: acotado 0.5–1.5', () => {
-		expect(acotarZoom(1)).toBeCloseTo(1, 5);
+	it('zoom de cámara: acotado 0.5–1.5', () => {		expect(acotarZoom(1)).toBeCloseTo(1, 5);
 		expect(acotarZoom(99)).toBeCloseTo(1.5, 5);
 		expect(acotarZoom(-2)).toBeCloseTo(0.5, 5);
 		expect(acotarZoom(0)).toBeCloseTo(0.5, 5);
+	});
+	it('virtualización: la caja en vista y con margen se monta, la lejana no', () => {
+		const vista = { l: 0, t: 0, w: 1000, h: 800 };
+		expect(cajaEnVista({ x: 100, y: 100, w: 320, h: 300 }, vista)).toBe(true);
+		expect(cajaEnVista({ x: 5000, y: 100, w: 320, h: 300 }, vista)).toBe(false);
+		// Un papel de margen: justo al borde todavía se monta.
+		expect(cajaEnVista({ x: 1000 + 419, y: 100, w: 320, h: 300 }, vista)).toBe(true);
+		expect(cajaEnVista({ x: 1000 + 421 + 320, y: 100, w: 320, h: 300 }, vista)).toBe(false);
 	});
 	it('ancho del paño según cantidad', () => {
 		expect(anchoPano(4)).toBe(48 + 4 * 420);

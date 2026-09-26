@@ -92,7 +92,8 @@
 	// Propósito: distingue click (<6px y <400ms) de arrastre con espera de
 	// 350 ms para "levantar" el papel; si falla, el papel no se mueve.
 	function onpointerdown(e: PointerEvent) {
-		if (e.button !== 0) return;
+		// En táctil el botón no distingue: solo el mouse filtra por botón.
+		if (e.pointerType === 'mouse' && e.button !== 0) return;
 		if ((e.target as HTMLElement).closest('button, a')) return;
 		onfrente?.(posta.id);
 		inicioX = e.clientX;
@@ -122,7 +123,7 @@
 	}
 
 	function onpointerup(e: PointerEvent) {
-		if (e.button !== 0) return;
+		if (e.pointerType === 'mouse' && e.button !== 0) return;
 		if (timer) clearTimeout(timer);
 		timer = null;
 		const dt = Date.now() - inicioT;

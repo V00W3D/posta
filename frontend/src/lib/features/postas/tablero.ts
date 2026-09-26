@@ -224,3 +224,26 @@ export function deslizarSinSolape(nx: number, ny: number, w: number, h: number, 
 	}
 	return { x: cx, y: cy };
 }
+
+/** Clave de sessionStorage para la cámara del tablero (solo sesión). */
+export const CAMARA_KEY = 'posta-tablero-camara';
+
+/** Margen de virtualización: un papel de reserva alrededor del viewport. */
+export const MARGEN_VIRTUAL = 420;
+
+/**
+ * ¿La caja se ve en el viewport del paño (coordenadas de paño, sin zoom)?
+ * Incluye un margen de un papel para no recortar al borde. Puro y testeable.
+ */
+export function cajaEnVista(
+	c: Caja,
+	vista: { l: number; t: number; w: number; h: number },
+	margen = MARGEN_VIRTUAL
+): boolean {
+	return (
+		c.x + c.w + margen > vista.l &&
+		c.x - margen < vista.l + vista.w &&
+		c.y + c.h + margen > vista.t &&
+		c.y - margen < vista.t + vista.h
+	);
+}
