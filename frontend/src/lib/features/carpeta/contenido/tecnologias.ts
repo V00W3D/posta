@@ -90,7 +90,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		estado: 'en-uso',
 		icono: svg(siPostgresql),
 		url: 'https://www.postgresql.org/docs/',
-		rol: 'Base de datos relacional: 14 tablas, 4 vistas, 4 funciones y 7 triggers.',
+		rol: 'Base de datos relacional: 16 tablas, 4 vistas, 4 funciones y 7 triggers.',
 		justificacion: 'Integridad referencial, CHECKs como red de seguridad y tipos (UUID, JSONB, PostGIS a futuro) que el dominio necesita.'
 	},
 	{

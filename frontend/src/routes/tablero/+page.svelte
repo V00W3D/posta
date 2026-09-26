@@ -36,11 +36,15 @@
 	// Deep-link de vista compartida (?posta=ID o ?x=&y=) + modo presentación (?limpio=1).
 	let postaInicial = $derived($page.url.searchParams.get('posta'));
 	let xInicial = $derived.by(() => {
-		const v = Number($page.url.searchParams.get('x'));
+		const raw = $page.url.searchParams.get('x');
+		if (raw == null || raw.trim() === '') return null;
+		const v = Number(raw);
 		return Number.isFinite(v) ? v : null;
 	});
 	let yInicial = $derived.by(() => {
-		const v = Number($page.url.searchParams.get('y'));
+		const raw = $page.url.searchParams.get('y');
+		if (raw == null || raw.trim() === '') return null;
+		const v = Number(raw);
 		return Number.isFinite(v) ? v : null;
 	});
 	let limpio = $derived($page.url.searchParams.get('limpio') === '1');

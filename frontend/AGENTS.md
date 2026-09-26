@@ -5,7 +5,7 @@ SvelteKit 2 con Svelte 5, Tailwind 4 y Vite, compilado como **SPA estática** (`
 ## Modo de trabajo
 
 - **Runes obligatorias** en todo el proyecto (`$state`, `$derived`, `$props()`), excepto en `node_modules`. No uses la sintaxis legacy.
-- **No hay servidor de SvelteKit**: nada de `+page.server.ts`, `load` de servidor ni endpoints en `routes/`. Todo dato viene de la API por HTTP. Rutas actuales: `/` (cartelera), `/login`, `/register`, `/account-recovery` (placeholder honesto, sin endpoint de recupero) y `/carpeta` (carpeta TFI).
+- **No hay servidor de SvelteKit**: nada de `+page.server.ts`, `load` de servidor ni endpoints en `routes/`. Todo dato viene de la API por HTTP. Rutas actuales: `/` (landing), `/tablero` (tablón full-screen), `/postas/[id]` (detalle), `/login`, `/register`, `/verify`, `/account-recovery` (placeholder honesto, sin endpoint de recupero), `/agente`, `/admin` y `/carpeta` (carpeta TFI).
 - **Toda llamada a la API pasa por `$lib/core/http`** (no hagas `fetch` directo). Los estados de carga, error y vacío usan `createResource` de `$lib/core/async.svelte`.
 - **Autenticación:** `session` persiste token Bearer + user id (localStorage con «recuérdame», sessionStorage sin él), restaura con `session.init()` a top-level del layout y manda `Authorization: Bearer`; `X-Dev-User` solo existe con `vite dev` como fallback. El masthead muestra Entrar/Registrarse sin sesión y Salir con sesión.
 - API base: `VITE_API_URL` (por defecto `http://127.0.0.1:8080`).

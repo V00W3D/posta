@@ -26,7 +26,7 @@
 	import { createAction } from '$lib/core/async.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { formatoFechaSeguro, haceRelativo } from '$lib/utils/format';
-	import { acotar, encajarGrid } from '$lib/features/postas/tablero';
+	import { encajarGrid } from '$lib/features/postas/tablero';
 	import { avatarColor } from '$lib/features/postas/papel';
 	import Badge from '$lib/design-system/primitives/Badge.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -123,7 +123,7 @@
 	function sinTapa(nx: number, ny: number): { x: number; y: number } {
 		// Las pilas se permiten: el papel cae libre donde se suelta (snap 1px).
 		void hermanos;
-		return { x: encajarGrid(acotar(nx)), y: encajarGrid(acotar(ny)) };
+		return { x: encajarGrid(nx), y: encajarGrid(ny) };
 	}
 
 	function onpointermove(e: PointerEvent) {
@@ -145,8 +145,8 @@
 		if (arrastrando) {
 			arrastrando = false;
 			// Suelta libre: snap de 1px (posiciones continuas, pilas permitidas).
-			px = encajarGrid(acotar(px));
-			py = encajarGrid(acotar(py));
+			px = encajarGrid(px);
+			py = encajarGrid(py);
 			onarrastre?.(posta.id, false, nodo?.offsetHeight || 300);
 			onmover(posta.id, px, py);
 			return;

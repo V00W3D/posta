@@ -2,8 +2,8 @@
 // ROLE: Posiciones del tablero libre — siembra desordenada y límites.
 // RESPONSIBILITY: Solo calcular x/y iniciales y acotar al paño.
 // MAIN OPERATION: posicionInicial.
-// NOTA: z es orden local por último tocado (frente en TableroPapelitos),
-// sin persistir; acá no hay zDePila a propósito.
+// NOTA: z es orden local por último tocado (frente en TableroPapelitos
+// manda sobre la pila); la pila solo ordena al resto por antigüedad.
 
 /** Tope blando de pila: más de esto colapsa a "fajo gordo". */
 export const TOPE_PILA = 12;
@@ -11,10 +11,6 @@ export const TOPE_PILA = 12;
 /** Ancho fijo del papelito (px); el alto real lo mide el nodo (fallback 300). */
 export const PAPEL_W = 320;
 export const PAPEL_H_FALLBACK = 300;
-
-/** Celda de la grilla de posiciones (px). Posiciones continuas: el snap
- *  es de 1px (redondeo a entero). */
-export const GRID = 1;
 
 /** Ancho/alto del papelito y paso de la tira horizontal (px). */
 export const TABLERO = { w: 320, gapX: 420, gapY: 420, filas: 1 } as const;
@@ -39,23 +35,9 @@ export function acotarY(v: number): number {
 	return Math.min(ALTO_MAX, Math.max(0, Math.round(v)));
 }
 
-/** Redondea una coordenada a 1px (entero), acotada al paño. */
+/** Redondea a entero y acota al paño (snap de 1px, sin grilla visible). */
 export function encajarGrid(v: number): number {
 	return acotar(Math.round(v));
-}
-
-/** Celdas que ocupa un papel de 320×~300 con su esquina en (x, y).
- *  Devuelve las esquinas de celda que pisa (esquina encajada + ancho/alto
- *  en celdas). Puro y testeable. */
-export function celdaDe(x: number, y: number, w = TABLERO.w, h = 300): { col: number; fila: number; cols: number; filas: number } {
-	const cx = encajarGrid(x);
-	const cy = encajarGrid(y);
-	return {
-		col: cx / GRID,
-		fila: cy / GRID,
-		cols: Math.max(1, Math.ceil(w / GRID)),
-		filas: Math.max(1, Math.ceil(h / GRID))
-	};
 }
 
 /** Hash FNV-1a de 32 bits: seed estable por índice/id (como seedDeId en papel.ts). */
@@ -103,7 +85,7 @@ function puntajeSiembra(cand: Caja, sembradas: Caja[]): number {
 	return peor === Infinity ? 2 : peor;
 }
 
-/** Candidata desordenada n-ésima para (índice/id): determinista, encajada a GRID. */
+/** Candidata desordenada n-ésima para (índice/id): determinista, encajada a 1px. */
 function candidataSiembra(i: number, id: string, n: number): { x: number; y: number } {
 	const rnd = mulberry(seedSiembra(`${id}#${i}:${n}`));
 	return {
@@ -130,14 +112,6 @@ export function posicionInicial(i: number, id = '', sembradas: Caja[] = []): { x
 		}
 	}
 	return peor;
-}
-
-/** Grilla prolija para el botón "Ordenar": columnas fijas de papelitos
- *  alineados (índice en la lista ya ordenada). */
-export function posicionGrilla(i: number, columnas = 4): { x: number; y: number } {
-	const col = i % columnas;
-	const fila = Math.floor(i / columnas);
-	return { x: encajarGrid(24 + col * TABLERO.gapX), y: encajarGrid(24 + fila * TABLERO.gapY) };
 }
 
 /** Ancho del paño según cantidad (para el scroll horizontal). */
@@ -172,75 +146,6 @@ export function acotarZoom(v: number): number {
 }
 
 /**
- * Acota un papel para nunca tapar del todo a un hermano: cada hermano
- * conserva una franja visible mínima (ver franjaMinima). Puro y testeable.
- * La regla se evalúa sobre celdas: candidato y hermanos se encajan a la
- * grilla antes de comparar y el resultado sale encajado.
- */
-export function acotarAntiTapa(nx: number, ny: number, w: number, h: number, hermanos: Caja[]): { x: number; y: number } {
-	let cx = encajarGrid(nx);
-	let cy = encajarGrid(ny);
-	const fijos = hermanos.map((r) => ({ ...r, x: encajarGrid(r.x), y: encajarGrid(r.y) }));
-	for (const r of fijos) {
-		const yo = { x: cx, y: cy, w, h };
-		if (!seSolapan(yo, r)) continue;
-		const visX = Math.min(yo.x + w, r.x + r.w) - Math.max(yo.x, r.x);
-				const ocultaX = r.w - (Math.min(yo.x + w, r.x + r.w) - Math.max(yo.x, r.x));
-		// Ancho/alto visible que le queda al hermano bajo el papel.
-		const quedaW = r.w - (Math.min(cx + w, r.x + r.w) - Math.max(cx, r.x));
-		const quedaH = r.h - (Math.min(cy + h, r.y + r.h) - Math.max(cy, r.y));
-		const fx = franjaMinima(r.w);
-		const fy = franjaMinima(r.h);
-		void visX;
-		void ocultaX;
-		if (quedaW >= fx || quedaH >= fy) continue;
-		// Lo tapa del todo: se corre por el eje de menor desplazamiento.
-		// Las opciones se encajan a la celda y se elige la más cercana que
-		// deje la franja (el encaje puede achicar el margen exacto).
-		const opIzq = r.x - w + fx;
-		const opDer = r.x + r.w - fx;
-		const opArr = r.y - h + fy;
-		const opAba = r.y + r.h - fy;
-		const opts = [
-			{ v: encajarGrid(opIzq), c: Math.abs(cx - encajarGrid(opIzq)) },
-			{ v: encajarGrid(opDer), c: Math.abs(cx - encajarGrid(opDer)) },
-			{ v: encajarGrid(opArr), c: Math.abs(cy - encajarGrid(opArr)), ejeY: true },
-			{ v: encajarGrid(opAba), c: Math.abs(cy - encajarGrid(opAba)), ejeY: true }
-		].sort((a, b) => a.c - b.c);
-		const deja = (o: { v: number; ejeY?: boolean }): boolean => {
-			const px = o.ejeY ? cx : o.v;
-			const py = o.ejeY ? o.v : cy;
-			if (!seSolapan({ x: px, y: py, w, h }, r)) return true;
-			const qw = r.w - (Math.min(px + w, r.x + r.w) - Math.max(px, r.x));
-			const qh = r.h - (Math.min(py + h, r.y + r.h) - Math.max(py, r.y));
-			return qw >= fx || qh >= fy;
-		};
-		const mejor = opts.find(deja) ?? opts[0];
-		if ((mejor as { ejeY?: boolean }).ejeY) cy = (mejor as { v: number }).v;
-		else cx = (mejor as { v: number }).v;
-	}
-	return { x: cx, y: cy };
-}
-
-/**
- * Desliza un papel sin solapar hermanos: colisión AABB, corrige por el
- * eje de menor penetración. Puro y testeable.
- */
-export function deslizarSinSolape(nx: number, ny: number, w: number, h: number, hermanos: Caja[]): { x: number; y: number } {
-	let cx = nx;
-	let cy = ny;
-	for (const r of hermanos) {
-		const ox = Math.min(cx + w, r.x + r.w) - Math.max(cx, r.x);
-		const oy = Math.min(cy + h, r.y + r.h) - Math.max(cy, r.y);
-		if (ox > 0 && oy > 0) {
-			if (ox < oy) cx = cx + w / 2 < r.x + r.w / 2 ? r.x - w : r.x + r.w;
-			else cy = cy + h / 2 < r.y + r.h / 2 ? r.y - h : r.y + r.h;
-		}
-	}
-	return { x: cx, y: cy };
-}
-
-/**
  * Ordena una pila por antigüedad: la más VIEJA primero (= arriba).
  * Puro y testeable. `creadas` mapea id → ISO de created_at.
  */
@@ -251,6 +156,25 @@ export function ordenarPila(ids: string[], creadas: Map<string, string>): string
 		if (ca !== cb) return ca < cb ? -1 : 1;
 		return a < b ? -1 : 1;
 	});
+}
+
+/** Clave estable de pila: su miembro más viejo (índice 0 tras ordenarPila). */
+export function clavePila(pila: string[]): string {
+	return pila[0] ?? '';
+}
+
+/** Orden visible de una pila aplicando la rotación del ciclo (k vueltas). */
+export function rotarPila(pila: string[], rot: number): string[] {
+	if (rot === 0 || pila.length === 0) return pila;
+	const k = ((rot % pila.length) + pila.length) % pila.length;
+	return [...pila.slice(k), ...pila.slice(0, k)];
+}
+
+/** Parsea un param de query a número finito, o null si ausente/vacío/no numérico. */
+export function parsearCoord(raw: string | null): number | null {
+	if (raw == null || raw.trim() === '') return null;
+	const v = Number(raw);
+	return Number.isFinite(v) ? v : null;
 }
 
 /**
@@ -296,7 +220,7 @@ export function abanico(cx: number, cy: number, n: number): { x: number; y: numb
 	for (let i = 0; i < n; i++) {
 		const a = i * 2.39996;
 		const r = 260 * Math.sqrt((i + 1) / n);
-		pts.push({ x: encajarGrid(acotar(cx + Math.cos(a) * r)), y: encajarGrid(acotar(cy + Math.sin(a) * r)) });
+		pts.push({ x: encajarGrid(cx + Math.cos(a) * r), y: encajarGrid(cy + Math.sin(a) * r) });
 	}
 	return pts;
 }

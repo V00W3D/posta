@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acotar, anchoPano, acotarAntiTapa, cajaEnVista, celdaDe, deslizarSinSolape, encajarGrid, franjaMinima, GRID, posicionGrilla, posicionInicial, seSolapan, SIEMBRA, tapaEntera, acotarZoom, ordenarPila, gruposSolape, abanico, TOPE_PILA } from '$lib/features/postas/tablero';
+import { acotar, anchoPano, cajaEnVista, encajarGrid, franjaMinima, posicionInicial, seSolapan, SIEMBRA, tapaEntera, acotarZoom, ordenarPila, gruposSolape, abanico, TOPE_PILA, clavePila, rotarPila, parsearCoord } from '$lib/features/postas/tablero';
 
 describe('tablero', () => {
 	it('siembra desordenada: determinista por índice/id', () => {
@@ -10,8 +10,8 @@ describe('tablero', () => {
 		const sembradas: { x: number; y: number; w: number; h: number }[] = [];
 		for (let i = 0; i < 12; i++) {
 			const p = posicionInicial(i, `posta-${i}`, sembradas);
-			expect(p.x % GRID).toBe(0);
-			expect(p.y % GRID).toBe(0);
+			expect(Number.isInteger(p.x)).toBe(true);
+			expect(Number.isInteger(p.y)).toBe(true);
 			expect(p.x).toBeGreaterThanOrEqual(0);
 			expect(p.x).toBeLessThanOrEqual(SIEMBRA.x1);
 			expect(p.y).toBeGreaterThanOrEqual(0);
@@ -45,43 +45,19 @@ describe('tablero', () => {
 		expect(acotar(6000)).toBe(5000);
 		expect(acotar(120.4)).toBe(120);
 	});
-	it('grilla prolija: 4 columnas', () => {
-		expect(posicionGrilla(0)).toEqual({ x: 24, y: 24 });
-		expect(posicionGrilla(4)).toEqual({ x: 24, y: 24 + 420 });
-		expect(posicionGrilla(5)).toEqual({ x: 24 + 420, y: 24 + 420 });
-	});
-	it('grilla: snap de 1px (continuo), encaje y celdas', () => {
-		expect(GRID).toBe(1);
+	it('snap de 1px (continuo) con encaje acotado', () => {
 		expect(encajarGrid(10.4)).toBe(10);
 		expect(encajarGrid(13.6)).toBe(14);
 		expect(encajarGrid(444.2)).toBe(444);
 		expect(encajarGrid(-5)).toBe(0);
 		expect(encajarGrid(6000)).toBe(5000);
-		// Un papel de 320×300 ocupa 320×300 celdas de 1px desde su esquina.
-		expect(celdaDe(10, 13)).toEqual({ col: 10, fila: 13, cols: 320, filas: 300 });
-		expect(celdaDe(444, 24)).toEqual({ col: 444, fila: 24, cols: 320, filas: 300 });
 	});
-	it('siembra y ordenar salen encajados', () => {
+	it('siembra sale encajada', () => {
 		for (const i of [0, 1, 2, 3, 4, 5, 9]) {
 			const a = posicionInicial(i);
-			const b = posicionGrilla(i);
-			expect(a.x % GRID).toBe(0);
-			expect(a.y % GRID).toBe(0);
-			expect(b.x % GRID).toBe(0);
-			expect(b.y % GRID).toBe(0);
+			expect(Number.isInteger(a.x)).toBe(true);
+			expect(Number.isInteger(a.y)).toBe(true);
 		}
-	});
-	it('anti-tapa evalúa sobre celdas y devuelve encajado', () => {
-		const hermano = { x: 410, y: 30, w: 320, h: 300 };
-		const r = acotarAntiTapa(400, 24, 320, 300, [hermano]);
-		expect(r.x % GRID).toBe(0);
-		expect(r.y % GRID).toBe(0);
-	});
-	it('desliza sin solapar por el eje de menor penetración', () => {
-		const hermano = { x: 400, y: 24, w: 320, h: 300 };
-		expect(deslizarSinSolape(300, 24, 320, 300, [hermano])).toEqual({ x: 80, y: 24 });
-		expect(deslizarSinSolape(0, 400, 320, 300, [hermano])).toEqual({ x: 0, y: 400 });
-		expect(deslizarSinSolape(100, 100, 320, 300, [])).toEqual({ x: 100, y: 100 });
 	});
 	it('franja mínima: 25% o 120px', () => {
 		expect(franjaMinima(320)).toBe(80);
@@ -91,16 +67,22 @@ describe('tablero', () => {
 		expect(seSolapan({ x: 0, y: 0, w: 320, h: 300 }, { x: 100, y: 100, w: 320, h: 300 })).toBe(true);
 		expect(seSolapan({ x: 0, y: 0, w: 320, h: 300 }, { x: 500, y: 500, w: 320, h: 300 })).toBe(false);
 	});
-	it('anti-tapa: solape parcial se permite, tapa total se corre', () => {
-		const hermano = { x: 400, y: 24, w: 320, h: 300 };
-		// Parcial (le queda franja): no se toca, salvo el encaje a 1px.
-		expect(acotarAntiTapa(300, 24, 320, 300, [hermano])).toEqual({ x: 300, y: 24 });
-		// Tapa total: se corre dejando franja de 80px.
-		const r = acotarAntiTapa(400, 24, 320, 300, [hermano]);
-		const quedaW = hermano.w - (Math.min(r.x + 320, hermano.x + hermano.w) - Math.max(r.x, hermano.x));
-		const quedaH = hermano.h - (Math.min(r.y + 300, hermano.y + hermano.h) - Math.max(r.y, hermano.y));
-		const tapado = seSolapan({ ...r, w: 320, h: 300 }, hermano);
-		expect(!tapado || quedaW >= 80 || quedaH >= 75).toBe(true);
+	it('pilas: clave estable y ciclo de rotación', () => {
+		const pila = ['c', 'a', 'b'];
+		expect(clavePila(pila)).toBe('c');
+		expect(clavePila([])).toBe('');
+		expect(rotarPila(pila, 0)).toEqual(['c', 'a', 'b']);
+		expect(rotarPila(pila, 1)).toEqual(['a', 'b', 'c']);
+		expect(rotarPila(pila, 3)).toEqual(['c', 'a', 'b']);
+		expect(rotarPila([], 2)).toEqual([]);
+	});
+	it('parsearCoord: solo params presentes y finitos', () => {
+		expect(parsearCoord(null)).toBe(null);
+		expect(parsearCoord('')).toBe(null);
+		expect(parsearCoord('  ')).toBe(null);
+		expect(parsearCoord('abc')).toBe(null);
+		expect(parsearCoord('12.5')).toBe(12.5);
+		expect(parsearCoord('0')).toBe(0);
 	});
 	it('pilas: orden por antigüedad (vieja arriba), grupos y abanico', () => {
 		const creadas = new Map([

@@ -14,7 +14,7 @@
 
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import type { Posta } from '$lib/domain/posta';
-	import { anchoPano, encajarGrid, acotar, acotarY, ALTO_MAX, posicionInicial, acotarZoom, ZOOM, CAMARA_KEY, cajaEnVista, gruposSolape, ordenarPila, abanico, TOPE_PILA, PAPEL_W, PAPEL_H_FALLBACK } from '$lib/features/postas/tablero';
+	import { anchoPano, encajarGrid, acotar, acotarY, ALTO_MAX, posicionInicial, acotarZoom, ZOOM, CAMARA_KEY, cajaEnVista, gruposSolape, ordenarPila, abanico, TOPE_PILA, PAPEL_W, PAPEL_H_FALLBACK, clavePila, rotarPila } from '$lib/features/postas/tablero';
 	import type { Caja } from '$lib/features/postas/tablero';
 	import { postasApi } from '$lib/features/postas/api';
 	import { session } from '$lib/stores/session.svelte';
@@ -52,6 +52,9 @@
 	let movidoLocal = new Map<string, number>();
 	let estadoVivo = $state<EstadoVivo>('reconectando');
 	let ultimaRecarga = 0;
+	let recargaPendiente = false;
+	let recargaTimer: ReturnType<typeof setTimeout> | null = null;
+	let viajandoTimers = new Set<ReturnType<typeof setTimeout>>();
 	let cortarVivo: (() => void) | null = null;
 	// Papeles viajando por movida remota: halo "manos ajenas" mientras viajan.
 	let viajando = $state(new Set<string>());
@@ -85,6 +88,9 @@
 	];
 	let tour = $state(-1);
 	let tourRef: HTMLElement | null = $state(null);
+	let tourOrigen: HTMLElement | null = null;
+	// Memoria de sesión: si localStorage falla, el tour no reaparece.
+	let tourVistoSesion = false;
 	// Avisos: eventos del WS llegados con el panel Actividad cerrado.
 	let actividadAbierta = $state(false);
 	let noVistos = $state(0);
@@ -112,17 +118,9 @@
 		return gruposSolape(ids, todasLasCajas()).map((g) => ordenarPila(g, creadas));
 	});
 
-	/** Clave estable de pila: su miembro más viejo. */
-	function clavePila(pila: string[]): string {
-		return pila[0] ?? '';
-	}
-
 	/** Orden visible de una pila aplicando la rotación del ciclo. */
 	function ordenVisible(pila: string[]): string[] {
-		const rot = rotadas.get(clavePila(pila)) ?? 0;
-		if (rot === 0 || pila.length === 0) return pila;
-		const k = rot % pila.length;
-		return [...pila.slice(k), ...pila.slice(0, k)];
+		return rotarPila(pila, rotadas.get(clavePila(pila)) ?? 0);
 	}
 
 	/** ¿Es la de arriba visible de su pila? (lleva alfiler + insignia). */
@@ -142,6 +140,13 @@
 	function zDe(id: string): number {
 		if (arrastrado === id) return 10000;
 		if (peek === id) return 9999;
+		// El toque manual manda: lo último tocado queda arriba de todo,
+		// incluso sobre su pila. La pila solo ordena al resto por antigüedad.
+		const i = frente.indexOf(id);
+		if (i >= 0) {
+			const base = 1000 + i + 1;
+			return esFantasma(id) ? base - 1000 : base;
+		}
 		for (const pila of pilas) {
 			const vis = ordenVisible(pila);
 			const k = vis.indexOf(id);
@@ -152,9 +157,7 @@
 				return esFantasma(id) ? base - 1000 : base;
 			}
 		}
-		const i = frente.indexOf(id);
-		const base = i < 0 ? 0 : i + 1;
-		return esFantasma(id) ? base - 1000 : base;
+		return esFantasma(id) ? -1000 : 0;
 	}
 
 	/** ¿El papel va atenuado? Por categoría distinta o por no coincidir con la búsqueda. */
@@ -183,7 +186,8 @@
 		})
 	);
 
-	// Propósito: recalcula la vista desde el scroll/zoom del contenedor.
+	// Rastrea el scroll para persistir la cámara (el zoom se guarda en su
+	// effect propio con throttle separado).
 	function actualizarVista() {
 		if (!contenedor || zoom <= 0) return;
 		vista = {
@@ -192,16 +196,31 @@
 			w: contenedor.clientWidth / zoom,
 			h: contenedor.clientHeight / zoom
 		};
-		guardarCamara();
+		guardarScroll();
 	}
 
-	// Propósito: persiste scroll + zoom en sessionStorage con throttle de
-	// 500 ms; al cerrar la pestaña se olvida (no es localStorage a propósito).
-	let ultimoGuardadoCamara = 0;
+	// Propósito: persiste scroll + zoom en sessionStorage con throttles
+	// separados (scroll 500 ms, zoom 800 ms); al cerrar la pestaña se olvida.
+	let ultimoGuardadoScroll = 0;
+	let ultimoGuardadoZoom = 0;
 	function guardarCamara(zoomActual = zoom) {
+		guardarScroll();
+		guardarZoomSolo(zoomActual);
+	}
+	function guardarScroll() {
 		const ahora = Date.now();
-		if (ahora - ultimoGuardadoCamara < 500 || !contenedor) return;
-		ultimoGuardadoCamara = ahora;
+		if (ahora - ultimoGuardadoScroll < 500 || !contenedor) return;
+		ultimoGuardadoScroll = ahora;
+		guardarCamaraDato();
+	}
+	function guardarZoomSolo(zoomActual: number) {
+		const ahora = Date.now();
+		if (ahora - ultimoGuardadoZoom < 800 || !contenedor) return;
+		ultimoGuardadoZoom = ahora;
+		guardarCamaraDato(zoomActual);
+	}
+	function guardarCamaraDato(zoomActual = zoom) {
+		if (!contenedor) return;
 		try {
 			sessionStorage.setItem(
 				CAMARA_KEY,
@@ -212,8 +231,9 @@
 		}
 	}
 
-	// Propósito: restaura la cámara guardada en la sesión (scroll + zoom);
-	// descarta el dato si trae rangos corruptos (no finitos, scroll<0 o zoom fuera de rango).
+	// Propósito: restaura la cámara guardada en la sesión; el zoom se aplica
+	// primero y el scroll en el frame siguiente para que el layout con el
+	// zoom nuevo no clamptee el scroll restaurado.
 	function restaurarCamara() {
 		const nodo: HTMLElement | null = contenedor;
 		if (!nodo) return;
@@ -235,8 +255,11 @@
 			return;
 		}
 		zoom = acotarZoom(zoomGuardado);
-		nodo.scrollLeft = Math.max(0, scrollLeft);
-		nodo.scrollTop = Math.max(0, scrollTop);
+		requestAnimationFrame(() => {
+			nodo.scrollLeft = Math.max(0, scrollLeft);
+			nodo.scrollTop = Math.max(0, scrollTop);
+			actualizarVista();
+		});
 	}
 
 	/** ¿La posta coincide con la búsqueda? Case-insensitive, título/cuerpo/autor. */
@@ -258,15 +281,12 @@
 				})
 	);
 
-	// Propósito: centra la cámara en una coincidencia (scroll del contenedor).
+	// Propósito: centra la cámara en una coincidencia (scroll del contenedor),
+	// esperando al montado (doble rAF + 3 reintentos) para no scrollear en vacío.
 	function centrarEn(p: Posta) {
 		const q = pos.get(p.id);
 		if (!q || !contenedor) return;
-		contenedor.scrollTo({
-			left: Math.max(0, q.x * zoom + 160 * zoom - contenedor.clientWidth / 2),
-			top: Math.max(0, q.y * zoom + 150 * zoom - contenedor.clientHeight / 2),
-			behavior: 'smooth'
-		});
+		desplazarA(q.x, q.y, true, 0);
 	}
 
 	// Propósito: mueve el índice de la búsqueda y centra; avisa con toast suave si no hay.
@@ -298,8 +318,8 @@
 		e.preventDefault();
 		if (!pano || !onfondo) return;
 		const r = pano.getBoundingClientRect();
-		const px = encajarGrid(acotar((e.clientX - r.left) / zoom));
-		const py = encajarGrid(acotar((e.clientY - r.top) / zoom));
+		const px = encajarGrid((e.clientX - r.left) / zoom);
+		const py = encajarGrid((e.clientY - r.top) / zoom);
 		onfondo(px, py);
 	}
 
@@ -324,16 +344,23 @@
 
 	// Propósito: PEEK — mantener pulsada la insignia levanta la de arriba
 	// a un costado (z + offset visual por traslación); al soltar vuelve.
+	// El timeout de seguridad suelta aunque no llegue el pointerup.
 	let peekTimer: ReturnType<typeof setTimeout> | null = null;
+	let peekSeguro: ReturnType<typeof setTimeout> | null = null;
 	function empezarPeek(id: string) {
 		if (peekTimer) clearTimeout(peekTimer);
+		if (peekSeguro) clearTimeout(peekSeguro);
 		peekTimer = setTimeout(() => {
 			peek = id;
+			peekTimer = null;
+			peekSeguro = setTimeout(soltarPeek, 5000);
 		}, 350);
 	}
 	function soltarPeek() {
 		if (peekTimer) clearTimeout(peekTimer);
+		if (peekSeguro) clearTimeout(peekSeguro);
 		peekTimer = null;
+		peekSeguro = null;
 		peek = null;
 	}
 
@@ -412,15 +439,20 @@
 
 	onMount(() => {
 		sembrar();
+		let tourVisto: string | null = null;
 		try {
 			noche = localStorage.getItem('posta-tablero-noche') === '1';
-			if (!localStorage.getItem('posta-tour-visto')) tour = 0;
+			tourVisto = localStorage.getItem('posta-tour-visto');
 		} catch {
 			// Sin storage el tablón arranca de día y sin tour persistido.
 		}
+		// En modo presentación no hay tour; si el storage falla, la memoria
+		// de sesión evita que reaparezca en cada montado.
+		if (!limpio && !tourVisto && !tourVistoSesion) tour = 0;
 		restaurarCamara();
 		actualizarVista();
 		document.addEventListener('fullscreenchange', alCambiarCompleta);
+		window.addEventListener('keydown', teclaTourGlobal);
 		try {
 			cortarVivo = suscribirTablero(alRecibirEvento, (e) => (estadoVivo = e));
 		} catch {
@@ -430,9 +462,16 @@
 	onDestroy(() => {
 		cortarVivo?.();
 		document.removeEventListener('fullscreenchange', alCambiarCompleta);
+		window.removeEventListener('keydown', teclaTourGlobal);
+		for (const t of viajandoTimers) clearTimeout(t);
+		viajandoTimers.clear();
+		if (recargaTimer) clearTimeout(recargaTimer);
+		recargaTimer = null;
+		if (peekTimer) clearTimeout(peekTimer);
+		if (peekSeguro) clearTimeout(peekSeguro);
 	});
 
-	/** Aplica un evento remoto: movida anima pos, el resto recarga (throttle 1s). */
+	/** Aplica un evento remoto: movida anima pos, el resto recarga (coalescada). */
 	function alRecibirEvento(ev: EventoVivo) {
 		if (ev.tipo === 'presencia') {
 			presencia = ev.n;
@@ -442,7 +481,11 @@
 			const titulo = postas.find((p) => p.id === ev.id)?.titulo;
 			empujarActividad(textoActividad(ev, titulo));
 			const hace = Date.now() - (movidoLocal.get(ev.id) ?? 0);
+			// Ventana por evento: solo bloquea a ese papel, y caduca sola.
 			if (hace < 2000) return;
+			movidoLocal.delete(ev.id);
+			// Limpieza: las entradas viejas de otros papeles no se acumulan.
+			for (const [k, t] of movidoLocal) if (Date.now() - t >= 2000) movidoLocal.delete(k);
 			// La transición CSS de .papel-drag (left/top 220ms) anima el viaje;
 			// el halo marca las manos ajenas mientras se percibe el movimiento.
 			pos = new Map(pos).set(ev.id, { x: encajarGrid(ev.x), y: encajarGrid(ev.y) });
@@ -450,18 +493,32 @@
 			v.add(ev.id);
 			viajando = v;
 			const id = ev.id;
-			setTimeout(() => {
+			const t = setTimeout(() => {
+				viajandoTimers.delete(t);
 				const s = new Set(viajando);
 				s.delete(id);
 				viajando = s;
 			}, 900);
+			viajandoTimers.add(t);
 			return;
 		}
 		if (ev.tipo === 'creada' || ev.tipo === 'resuelta' || ev.tipo === 'borrada') {
 			const titulo = postas.find((p) => p.id === ev.id)?.titulo;
 			empujarActividad(textoActividad(ev, titulo));
+			// Varias en la ventana → una sola recarga final al cerrarse.
+			if (recargaPendiente) return;
 			const ahora = Date.now();
-			if (ahora - ultimaRecarga < 1000) return;
+			if (ahora - ultimaRecarga < 1000) {
+				recargaPendiente = true;
+				if (recargaTimer) clearTimeout(recargaTimer);
+				recargaTimer = setTimeout(() => {
+					recargaTimer = null;
+					recargaPendiente = false;
+					ultimaRecarga = Date.now();
+					onchange?.();
+				}, 1000 - (ahora - ultimaRecarga));
+				return;
+			}
 			ultimaRecarga = ahora;
 			onchange?.();
 		}
@@ -470,35 +527,65 @@
 	/** Guarda una línea de actividad (máx 10, la más nueva arriba). */
 	function empujarActividad(texto: string) {
 		actividad = [{ texto, cuando: Date.now() }, ...actividad].slice(0, 10);
-		if (!actividadAbierta) noVistos += 1;
+		// En modo presentación no hay campanita: no se suma nada.
+		if (!limpio && !actividadAbierta) noVistos += 1;
 	}
 
-	// Propósito: tour — avanza, retrocede o cierra marcando la visita.
+	// Propósito: tour — avanza, retrocede o cierra marcando la visita;
+	// al cerrar devuelve el foco al elemento que lo abrió (o al paño).
 	function cerrarTour() {
 		tour = -1;
+		tourVistoSesion = true;
 		try {
 			localStorage.setItem('posta-tour-visto', '1');
 		} catch {
-			// Sin storage el tour se cierra igual en la sesión.
+			// Sin storage la memoria de sesión evita que reaparezca.
 		}
+		(tourOrigen ?? pano ?? contenedor)?.focus?.();
+		tourOrigen = null;
 	}
 
 	// Propósito: foco al diálogo del tour y Escape para cerrarlo.
 	$effect(() => {
-		if (tour >= 0) untrack(() => tourRef?.focus?.());
+		if (tour >= 0) {
+			untrack(() => {
+				if (!tourOrigen) tourOrigen = document.activeElement as HTMLElement | null;
+				tourRef?.focus?.();
+			});
+		}
 	});
 	function teclaTour(e: KeyboardEvent) {
 		if (e.key === 'Escape') cerrarTour();
 	}
+	// Escape global: cierra el tour aunque el foco esté fuera del diálogo.
+	function teclaTourGlobal(e: KeyboardEvent) {
+		if (e.key === 'Escape' && tour >= 0) cerrarTour();
+	}
 
-	// Propósito: centra la cámara en coordenadas del paño.
+	// Propósito: centra la cámara en coordenadas del paño, esperando al
+	// montado (doble rAF + hasta 3 reintentos de 120 ms) antes de scrollear.
 	function centrarEnXY(x: number, y: number, suave = true) {
 		if (!contenedor) return;
-		contenedor.scrollTo({
-			left: Math.max(0, x * zoom + 160 * zoom - contenedor.clientWidth / 2),
-			top: Math.max(0, y * zoom + 150 * zoom - contenedor.clientHeight / 2),
-			behavior: suave ? 'smooth' : 'auto'
-		});
+		desplazarA(x, y, suave, 0);
+	}
+
+	// Hace el scroll real; si el paño aún no tiene layout (clientWidth 0),
+	// reintenta acotado en vez de scrollear en vacío.
+	function desplazarA(x: number, y: number, suave: boolean, intento: number) {
+		const nodo = contenedor;
+		if (!nodo) return;
+		if ((nodo.clientWidth === 0 || nodo.clientHeight === 0) && intento < 3) {
+			window.setTimeout(() => desplazarA(x, y, suave, intento + 1), 120);
+			return;
+		}
+		const hacer = () => {
+			nodo.scrollTo({
+				left: Math.max(0, x * zoom + 160 * zoom - nodo.clientWidth / 2),
+				top: Math.max(0, y * zoom + 150 * zoom - nodo.clientHeight / 2),
+				behavior: suave ? 'smooth' : 'auto'
+			});
+		};
+		requestAnimationFrame(() => requestAnimationFrame(hacer));
 	}
 
 	// Propósito: aplica el deep-link (?posta=ID o ?x=&y=) una vez que hay
@@ -507,7 +594,11 @@
 		if (vistaEnlaceAplicada || !contenedor) return;
 		if (postaInicial) {
 			const i = postas.findIndex((p) => p.id === postaInicial);
-			if (i < 0) return;
+			// Inexistente: se marca aplicado para no reintentar en cada effect.
+			if (i < 0) {
+				vistaEnlaceAplicada = true;
+				return;
+			}
 			const q = pos.get(postaInicial) ?? posicionInicial(i);
 			vistaEnlaceAplicada = true;
 			centrarEnXY(q.x, q.y, false);
@@ -523,15 +614,28 @@
 		}
 	}
 
-	// Propósito: copia el link de la vista actual (primera visible→ID, si no centro x/y).
+	// Propósito: copia el link de la vista actual (posta más cercana al
+	// centro del viewport; si no hay, centro x/y). URL relativa, propaga ?limpio.
 	async function compartirVista() {
-		const primera = visibles[0] ?? postas[0];
+		const cx = vista.l + vista.w / 2;
+		const cy = vista.t + vista.h / 2;
+		let mejor: Posta | null = null;
+		let mejorD = Infinity;
+		for (const p of postas) {
+			const q = pos.get(p.id);
+			if (!q) continue;
+			const d = Math.hypot(q.x + PAPEL_W / 2 - cx, q.y + 150 - cy);
+			if (d < mejorD) {
+				mejorD = d;
+				mejor = p;
+			}
+		}
+		const limpioQ = limpio ? '&limpio=1' : '';
 		let url: string;
-		if (primera)
-			url = `${location.origin}/tablero?posta=${encodeURIComponent(primera.id)}`;
+		if (mejor) url = `/tablero?posta=${encodeURIComponent(mejor.id)}${limpioQ}`;
 		else if (contenedor)
-			url = `${location.origin}/tablero?x=${Math.round(vista.l + vista.w / 2)}&y=${Math.round(vista.t + vista.h / 2)}`;
-		else url = `${location.origin}/tablero`;
+			url = `/tablero?x=${Math.round(cx)}&y=${Math.round(cy)}${limpioQ}`;
+		else url = '/tablero';
 		try {
 			await navigator.clipboard.writeText(url);
 			toast.show('info', 'Link copiado, compartilo donde quieras');
@@ -540,14 +644,15 @@
 		}
 	}
 
-	// Propósito: click en el minimapa salta la cámara a ese punto del paño.
+	// Propósito: click en el minimapa salta la cámara a ese punto del paño
+	// (fracción del ancho real del paño, no de un fijo).
 	function saltarMinimap(e: MouseEvent) {
 		const t = e.currentTarget as HTMLElement;
 		const r = t.getBoundingClientRect();
 		if (r.width <= 0 || r.height <= 0) return;
 		const fx = (e.clientX - r.left) / r.width;
 		const fy = (e.clientY - r.top) / r.height;
-		centrarEnXY(acotar(fx * 5000), acortarY(fy));
+		centrarEnXY(acotar(fx * ancho), acortarY(fy));
 	}
 
 	/** El paño mide 5000 de ancho y ALTO_MAX de alto útil: mapea fy a y. */
@@ -565,7 +670,7 @@
 
 	function guardarZoom(z: number) {
 		untrack(() => {
-			guardarCamara(z);
+			guardarZoomSolo(z);
 			actualizarVista();
 		});
 	}
@@ -576,9 +681,22 @@
 		const lista = postas;
 		untrack(() => {
 			sembrarCon(lista);
+			podarRotadas();
 			aplicarVistaEnlace();
 		});
 	});
+
+	// Limpieza: las claves de rotadas de pilas ya disueltas no se acumulan.
+	function podarRotadas() {
+		const vivas = new Set(pilas.map((p) => clavePila(p)));
+		let cambio = false;
+		const m = new Map(rotadas);
+		for (const k of m.keys()) if (!vivas.has(k)) {
+			m.delete(k);
+			cambio = true;
+		}
+		if (cambio) rotadas = m;
+	}
 
 	/** Siembra posiciones en abanico para las que llegan con NULL. */
 	function sembrar() {
@@ -601,7 +719,7 @@
 		if (m.size !== pos.size) pos = m;
 	}
 
-	// Propósito: deriva con inercia compartida por rueda y arrastre del fondo.
+	// Propósito: deriva con inercia para el arrastre del fondo.
 	// Devuelve el loop de drift: empujar acumula velocidad, frena solo (~0.94).
 	function crearDeriva(nodo: HTMLElement, calma: boolean): {
 		empujar(vx: number, vy: number): void;
@@ -638,12 +756,11 @@
 		};
 	}
 
-	/** Rueda: SOLO Ctrl/Cmd+rueda hace zoom. La rueda sin Ctrl no mueve
-	 *  la cámara (lo pidió el dueño: solo el arrastre del fondo panea);
+	/** Rueda: SOLO Ctrl/Cmd+rueda hace zoom (origen en el cursor) y la pinza
+	 *  de dos dedos acerca/aleja. La rueda sin Ctrl no mueve la cámara: solo
+	 *  el arrastre del fondo o el teclado la mueven (ver title/aria del paño);
 	 *  sin zoom que hacer, no se previene el default. Con Shift, nativo. */
 	function ruedaHorizontal(nodo: HTMLElement): { destroy(): void } {
-		const calma = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		const deriva = crearDeriva(nodo, calma);
 		const girar = (e: WheelEvent) => {
 			// Ctrl+rueda = zoom de cámara (0.5–1.5), origen en el cursor aprox.
 			if (e.ctrlKey || e.metaKey) {
@@ -691,7 +808,6 @@
 				nodo.removeEventListener('pointermove', moverPinza);
 				nodo.removeEventListener('pointerup', soltarPinza);
 				nodo.removeEventListener('pointercancel', soltarPinza);
-				deriva.destroy();
 			}
 		};
 	}
@@ -953,7 +1069,8 @@
 	class="marco-madera relative min-h-0 flex-1 cursor-grab overflow-auto"
 	class:noche
 	class:completa={esCompleta}
-	aria-label="Tablero de papelitos arrastrables. Ctrl más rueda o teclas más, menos y cero para el zoom. La rueda sola no mueve la cámara. En táctil: un dedo en el fondo panea, pellizco acerca o aleja, un dedo sobre el papel lo arrastra"
+	aria-label="Tablero de papelitos arrastrables. Solo el arrastre del fondo o el teclado mueven la cámara: Ctrl más rueda o teclas más, menos y cero para el zoom. La rueda sola no mueve la cámara. En táctil: un dedo en el fondo panea, pellizco acerca o aleja, un dedo sobre el papel lo arrastra"
+	title="Solo el arrastre del fondo o el teclado mueven la cámara; la rueda sola no hace nada"
 	use:ruedaHorizontal
 	use:paneoFondo
 	onscroll={actualizarVista}
@@ -986,9 +1103,11 @@
 				onarrastre={avisoArrastre}
 				hermanos={postas
 					.filter((q) => q.id !== p.id)
-					.map((q, j) => {
-						const qp = pos.get(q.id) ?? posicionInicial(j);
-						return { x: qp.x, y: qp.y, w: 320, h: 300 };
+					.map((q) => {
+						// Cajas reales: posición actual + alto medido (fallback
+						// honesto 300 si aún no se midió el nodo).
+						const qp = pos.get(q.id) ?? posicionInicial(postas.findIndex((r) => r.id === q.id), q.id);
+						return { x: qp.x, y: qp.y, w: PAPEL_W, h: altos.get(q.id) ?? PAPEL_H_FALLBACK };
 					})}
 				onmover={mover}
 				{onchange}
@@ -1038,19 +1157,19 @@
 			title="Minimapa: tocá para saltar"
 			onclick={saltarMinimap}
 		>
-			{#each postas as p, i (p.id)}
-				{@const q = pos.get(p.id) ?? posicionInicial(i)}
+				{#each postas as p, i (p.id)}
+					{@const q = pos.get(p.id) ?? posicionInicial(i)}
+					<span
+						class="absolute h-1.5 w-1.5 rounded-full bg-brand"
+						aria-hidden="true"
+						style="left: {(q.x / ancho) * 100}%; top: {(Math.min(ALTO_MAX, q.y) / ALTO_MAX) * 100}%;"
+					></span>
+				{/each}
 				<span
-					class="absolute h-1.5 w-1.5 rounded-full bg-brand"
+					class="absolute border border-danger"
 					aria-hidden="true"
-					style="left: {(q.x / 5000) * 100}%; top: {(Math.min(ALTO_MAX, q.y) / ALTO_MAX) * 100}%;"
+					style="left: {(vista.l / ancho) * 100}%; top: {(Math.min(ALTO_MAX, vista.t) / ALTO_MAX) * 100}%; width: {Math.min(100, (vista.w / ancho) * 100)}%; height: {Math.min(100, (vista.h / ALTO_MAX) * 100)}%;"
 				></span>
-			{/each}
-			<span
-				class="absolute border border-danger"
-				aria-hidden="true"
-				style="left: {(vista.l / 5000) * 100}%; top: {(Math.min(ALTO_MAX, vista.t) / ALTO_MAX) * 100}%; width: {Math.min(100, (vista.w / 5000) * 100)}%; height: {Math.min(100, (vista.h / ALTO_MAX) * 100)}%;"
-			></span>
 		</button>
 	{/if}
 	<!-- Lista accesible flotante: overlay dentro del paño, no ocupa página -->
@@ -1194,7 +1313,7 @@
 			repeating-linear-gradient(93deg, transparent 0 46px, rgb(0 0 0 / 0.2) 46px 48px, transparent 48px 96px);
 	}
 </style>
-<!-- Actividad reciente: panel propio (campanita lo abre y resetea avisos) -->
+<!-- Actividad reciente: superficie única (la campanita la abre y resetea avisos) -->
 {#if actividadAbierta && !limpio}
 	<section aria-label="Actividad reciente del tablero" class="mt-3 shrink-0 border border-ink-300 bg-paper px-3 py-2">
 		<h2 class="text-body font-bold">Actividad</h2>
@@ -1209,20 +1328,3 @@
 		{/if}
 	</section>
 {/if}
-<!-- Alternativa lista accesible, colapsada por defecto -->
-<details class="mt-6 shrink-0">
-	<summary class="cursor-pointer text-body font-semibold underline hover:text-brand">
-		Actividad ({actividad.length})
-	</summary>
-	<section aria-label="Actividad reciente del tablero">
-		{#if actividad.length === 0}
-			<p class="mt-2 text-caption text-ink-600">Todavía no hubo movimientos en vivo.</p>
-		{:else}
-			<ul class="mt-2 list-disc pl-5">
-				{#each actividad as a (a.cuando + a.texto)}
-					<li>{a.texto} · {haceRelativo(new Date(a.cuando).toISOString())}</li>
-				{/each}
-			</ul>
-		{/if}
-	</section>
-</details>

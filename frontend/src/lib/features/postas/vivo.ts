@@ -111,7 +111,7 @@ export function suscribirTablero(
 
 	function conectar(): void {
 		if (cortado) return;
-		avisar(intentos === 0 ? 'en-vivo' : 'reconectando');
+		if (intentos > 0) avisar('reconectando');
 		let sock: WebSocket;
 		try {
 			sock = new WebSocket(urlVivo());
