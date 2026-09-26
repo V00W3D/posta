@@ -33,7 +33,19 @@
 
 	let { open = $bindable(false), title, onclose, children }: Props = $props();
 	let panelEl = $state<HTMLElement | null>(null);
+	let telon: HTMLElement | null = $state(null);
 	let disparador: HTMLElement | null = null;
+
+	// Propósito: el telón vive en body (portal manual), no donde se usa el
+	// Modal — así ningún ancestro con `transform` rompe el `fixed`.
+	$effect(() => {
+		if (open && telon && typeof document !== 'undefined') {
+			document.body.appendChild(telon);
+			return () => {
+				telon?.remove();
+			};
+		}
+	});
 
 	// Propósito: instalar una sola vez el Escape global compartido del
 	// módulo; falla silenciosa si no hay document (SSR), el modal igual abre.
@@ -122,6 +134,7 @@
 {#if open}
 	<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
 	<div
+		bind:this={telon}
 		role="presentation"
 		class="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
 		style="background-color: var(--color-scrim); backdrop-filter: blur(2px);"

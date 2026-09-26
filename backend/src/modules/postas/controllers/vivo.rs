@@ -11,7 +11,8 @@ use crate::utils::error::AppError;
 use crate::utils::routes::{Access, DocResponse, Entry, Method, RouteSpec};
 
 /// Suscribe al WS del tablero y reemite cada evento del hub hasta el corte.
-/// Solo lectura: los mensajes del cliente se ignoran (ping/pong los maneja actix-ws).
+/// Solo lectura: los mensajes del cliente se ignoran (ping lo manda el server
+/// cada 5s y si no hay pong en 10s se poda la conexión muerta).
 async fn handler(
     req: HttpRequest,
     cuerpo: web::Payload,
@@ -28,11 +29,24 @@ async fn handler(
         // Unicast inicial: el recién conectado suele perderse el broadcast
         // (se suscribe después del envío), así arranca con conteo igual.
         let _ = sesion.text(saludo).await;
+        // Heartbeat: si el cliente no responde pong en 10s se lo poda,
+        // así el conteo de presencia no miente con conexiones muertas.
+        let mut latido = tokio::time::interval(std::time::Duration::from_secs(5));
+        latido.tick().await;
+        let mut ultimo_pong = tokio::time::Instant::now();
         loop {
             tokio::select! {
                 Ok(ev) = rx.recv() => {
                     let Ok(txt) = serde_json::to_string(&ev) else { continue };
                     if sesion.text(txt).await.is_err() {
+                        break;
+                    }
+                }
+                _ = latido.tick() => {
+                    if ultimo_pong.elapsed() > std::time::Duration::from_secs(10) {
+                        break;
+                    }
+                    if sesion.ping(b"posta").await.is_err() {
                         break;
                     }
                 }
@@ -42,6 +56,9 @@ async fn handler(
                             if sesion.pong(&b).await.is_err() {
                                 break;
                             }
+                        }
+                        Some(Ok(Message::Pong(_))) => {
+                            ultimo_pong = tokio::time::Instant::now();
                         }
                         Some(Ok(Message::Close(_))) | None => break,
                         _ => {}

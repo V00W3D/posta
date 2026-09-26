@@ -253,7 +253,9 @@
 		if (!contenedor || zoom <= 0) return vista;
 		const w = contenedor.clientWidth / zoom;
 		const h = contenedor.clientHeight / zoom;
-		return { l: camX - w / 2, t: camY - h / 2, w, h };
+		// Margen extra de un papel + aire en bordes para no cortar a medias.
+		const M = 420;
+		return { l: camX - w / 2 - M, t: camY - h / 2 - M, w: w + M * 2, h: h + M * 2 };
 	}
 
 	/** Papeles dentro de la vista: los únicos montados en el DOM. */
@@ -310,7 +312,10 @@
 		if (!nodo) return;
 		try {
 			const crudo = sessionStorage.getItem(CAMARA_KEY);
-			if (!crudo) return;
+			if (!crudo) {
+				encuadrarContenido();
+				return;
+			}
 			const dato = JSON.parse(crudo) as { camX?: unknown; camY?: unknown; scrollLeft?: unknown; scrollTop?: unknown; zoom?: unknown };
 			if (typeof dato.zoom !== 'number' || !Number.isFinite(dato.zoom) || dato.zoom < ZOOM.min || dato.zoom > ZOOM.max) return;
 			zoom = acotarZoom(dato.zoom);
@@ -322,6 +327,25 @@
 			// Sin storage o dato roto se arranca con la cámara por defecto.
 			return;
 		}
+		actualizarVista();
+	}
+
+	// Propósito: sin cámara guardada ni deep-link, centra en el centroide
+	// del contenido (zona linda, no el origen vacío ni la pila más gorda).
+	function encuadrarContenido() {
+		if (postaInicial || (typeof xInicial === 'number' && typeof yInicial === 'number')) return;
+		if (pos.size === 0) return;
+		let sx = 0;
+		let sy = 0;
+		let n = 0;
+		for (const q of pos.values()) {
+			sx += q.x;
+			sy += q.y;
+			n += 1;
+		}
+		if (n === 0) return;
+		camX = acotar(Math.round(sx / n));
+		camY = acotar(Math.round(sy / n));
 		actualizarVista();
 	}
 
@@ -1033,7 +1057,7 @@
 
 <svelte:window onkeydown={teclaZoom} />
 
-<div class="pointer-events-none fixed inset-x-0 top-12 z-30 flex shrink-0 flex-wrap items-center justify-between gap-2 px-2">
+<div class="pointer-events-none fixed inset-x-0 top-12 z-40 flex shrink-0 flex-wrap items-center justify-between gap-2 px-2" class:noche-panel={noche}>
 	<p
 		class="pointer-events-auto bg-paper/90 px-1 text-caption text-ink-600"
 		role="status"
@@ -1063,7 +1087,7 @@
 				<ul
 					role="listbox"
 					aria-label="Pilas del tablón"
-					class="absolute top-full left-0 z-50 mt-1 max-h-64 w-64 overflow-auto border-2 border-ink-900 bg-paper shadow-md"
+					class="absolute top-full left-0 z-[70] mt-1 max-h-64 w-64 overflow-auto border-2 border-ink-900 bg-paper shadow-md"
 				>
 					{#each pilas as pila, k (clavePila(pila))}
 						{@const arriba = postas.find((p) => p.id === ordenVisible(pila)[ordenVisible(pila).length - 1])}
@@ -1335,7 +1359,8 @@
 	{#if !limpio}
 		<button
 			type="button"
-			class="minimapa-flotante fixed bottom-3 left-3 z-30 h-20 w-32 cursor-pointer border-2 border-ink-900 bg-paper/90 shadow-md"
+			class="minimapa-flotante fixed bottom-3 left-3 z-40 h-20 w-32 cursor-pointer border-2 border-ink-900 bg-paper shadow-md"
+			class:minimapa-noche={noche}
 			aria-label="Minimapa del tablón: tocá para saltar la cámara ahí"
 			title="Minimapa: tocá para saltar"
 			onclick={saltarMinimap}
@@ -1356,7 +1381,7 @@
 		</button>
 	{/if}
 	<!-- Lista accesible: panel fijo colapsable abajo-derecha, no se mueve con la cámara -->
-	<details class="fixed right-3 bottom-3 z-30 max-w-xs border-2 border-ink-900 bg-paper/95 shadow-md">
+	<details class="fixed right-3 bottom-3 z-40 max-w-xs border-2 border-ink-900 bg-paper shadow-md" class:noche-panel={noche}>
 		<summary class="cursor-pointer px-3 py-1.5 text-body font-semibold underline hover:text-brand">
 			Ver como lista
 		</summary>
@@ -1379,7 +1404,8 @@
 		aria-label="Bienvenida al tablón, paso {tour + 1} de 3"
 		tabindex="-1"
 		onkeydown={teclaTour}
-		class="tour-paso absolute top-3 left-1/2 z-40 w-max max-w-[90%] -translate-x-1/2 border-2 border-ink-900 bg-paper px-4 py-3 shadow-md"
+		class="tour-paso absolute top-16 left-1/2 z-[70] w-max max-w-[90%] -translate-x-1/2 border-2 border-ink-900 bg-paper px-4 py-3 shadow-md"
+		class:noche-panel={noche}
 	>
 		<p class="text-body font-bold">{PASOS_TOUR[tour]}</p>
 		<p class="mt-1 text-caption text-ink-600">Paso {tour + 1} de 3</p>
@@ -1473,13 +1499,50 @@
 			auto,
 			auto;
 	}
-	/* Grilla infinita del mundo: líneas que siguen a la cámara (el
-	   offset viaja por background-position inline, el tamaño por zoom). */
+	/* Grilla infinita del mundo: corcho feria (kraft + vetas + viñeta
+	   cálida) que sigue a la cámara — el offset viaja por
+	   background-position inline y el tamaño por zoom. */
 	.grilla-infinita {
+		background-color: #cfa96f;
 		background-image:
+			radial-gradient(rgb(90 60 25 / 0.22) 1px, transparent 1.4px),
+			radial-gradient(rgb(255 240 210 / 0.25) 1px, transparent 1.4px),
+			repeating-linear-gradient(93deg, transparent 0 46px, rgb(110 75 35 / 0.08) 46px 48px, transparent 48px 96px),
 			linear-gradient(rgb(120 85 40 / 0.14) 1px, transparent 1px),
-			linear-gradient(90deg, rgb(120 85 40 / 0.14) 1px, transparent 1px);
+			linear-gradient(90deg, rgb(120 85 40 / 0.14) 1px, transparent 1px),
+			radial-gradient(ellipse at center, transparent 55%, rgb(93 65 38 / 0.35) 100%);
 		pointer-events: none;
+	}
+	/* Noche: el fondo infinito, la grilla y los papeles se apagan con luz cálida. */
+	.marco-madera.noche .grilla-infinita {
+		background-color: #3a2d1d;
+		background-image:
+			radial-gradient(rgb(255 200 120 / 0.12) 1px, transparent 1.6px),
+			radial-gradient(rgb(0 0 0 / 0.35) 1px, transparent 1.4px),
+			repeating-linear-gradient(93deg, transparent 0 46px, rgb(0 0 0 / 0.2) 46px 48px, transparent 48px 96px),
+			linear-gradient(rgb(255 200 120 / 0.1) 1px, transparent 1px),
+			linear-gradient(90deg, rgb(255 200 120 / 0.1) 1px, transparent 1px),
+			radial-gradient(ellipse at center, transparent 50%, rgb(0 0 0 / 0.5) 100%);
+	}
+	/* Noche en los paneles del HUD (viven fuera del marco, llevan la marca). */
+	.noche-panel {
+		background-color: #2e2417;
+		color: #f4e8d0;
+		border-color: #171008;
+	}
+	.noche-panel input[type='search'] {
+		background-color: #241b10;
+		color: #f4e8d0;
+		border-color: #171008;
+	}
+	.noche-panel button {
+		border-color: #171008;
+	}
+	.minimapa-flotante {
+		background-color: var(--color-paper);
+	}
+	.minimapa-noche {
+		background-color: #2e2417;
 	}
 	/* Zoom de cámara: transición suave, instantáneo con reduced-motion. */
 	.zoom-pano {
@@ -1503,7 +1566,16 @@
 			radial-gradient(rgb(0 0 0 / 0.35) 1px, transparent 1.4px),
 			repeating-linear-gradient(93deg, transparent 0 46px, rgb(0 0 0 / 0.2) 46px 48px, transparent 48px 96px);
 	}
-	/* Toolbar feria: aire propio, scroll horizontal en móvil, botones que no se aplastan. */
+	.marco-madera.noche .explorador {
+		background-color: #2e2417;
+		color: #f4e8d0;
+		border-color: #171008;
+	}
+	.marco-madera.noche .explorador input[type='search'] {
+		background-color: #241b10;
+		color: #f4e8d0;
+	}
+	/* Toolbar feria: aire propio, scroll horizontal en móvil. */
 	.toolbar-feria {
 		scrollbar-width: thin;
 		-webkit-overflow-scrolling: touch;
@@ -1528,7 +1600,7 @@
 </style>
 <!-- Actividad reciente: panel fijo colapsable a la derecha (la campanita lo abre y resetea avisos) -->
 {#if actividadAbierta && !limpio}
-	<section aria-label="Actividad reciente del tablero" class="panel-actividad panel-feria fixed top-28 right-3 z-30 max-h-72 w-72 overflow-auto border border-ink-300 bg-paper px-3 py-2">
+	<section aria-label="Actividad reciente del tablero" class="panel-actividad panel-feria fixed top-28 right-3 z-40 max-h-72 w-72 overflow-auto border border-ink-300 bg-paper px-3 py-2" class:noche-panel={noche}>
 		<h2 class="text-body font-bold">Actividad</h2>
 		{#if actividad.length === 0}
 			<p class="mt-1 text-caption text-ink-600">Todavía no hubo movimientos en vivo.</p>
