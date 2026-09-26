@@ -66,6 +66,9 @@
 	overflow-wrap: anywhere;
 }
 .doc-carpeta p { text-align: justify; hyphens: auto; margin: 0 0 8pt; }
+/* Longitud de línea 45–75 caracteres: el contenedor A4 útil es 672px, así que
+ * la columna de texto se acota a 68ch en p/li aunque el contenedor sea ancho. */
+.doc-carpeta p, .doc-carpeta li { max-width: 68ch; }
 .doc-carpeta ul, .doc-carpeta ol { margin: 0 0 8pt 16pt; }
 .doc-carpeta li + li { margin-top: 4pt; }
 .doc-carpeta .doc-seccion { break-before: page; }

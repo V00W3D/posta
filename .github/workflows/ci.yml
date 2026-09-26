@@ -68,6 +68,74 @@ jobs:
       - name: Verificar (test + check + lint + build)
         run: bun run verify
 
+  e2e:
+    # Smoke punta a punta: backend + frontend reales contra Postgres de test.
+    # El spec (frontend/e2e/tablero.smoke.ts) usa playwright-core ya en devDeps.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: posta
+          POSTGRES_PASSWORD: posta
+          POSTGRES_DB: posta_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgres://posta:posta@localhost:5432/posta_test
+      BASE_URL: http://127.0.0.1:1420
+      API_URL: http://127.0.0.1:8080
+      VITE_API_URL: http://127.0.0.1:8080
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Migraciones a la DB de test
+        run: |
+          for f in backend/sql/migraciones/*.up.sql; do
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"
+          done
+      - name: Instalar dependencias frontend
+        run: bun install --frozen-lockfile
+        working-directory: frontend
+      - name: Instalar Chromium de Playwright
+        run: bunx playwright-core install --with-deps chromium
+        working-directory: frontend
+      - name: Levantar backend (fondo)
+        run: cargo run --bin posta-backend > /tmp/opencode-posta-backend.log 2>&1 &
+        working-directory: backend
+      - name: Levantar frontend (fondo)
+        run: bun run dev > /tmp/opencode-posta-frontend.log 2>&1 &
+        working-directory: frontend
+      - name: Esperar ambos servidores
+        run: |
+          for i in $(seq 1 60); do
+            curl -sf "$API_URL/" >/dev/null && curl -sf "$BASE_URL/" >/dev/null && break
+            sleep 2
+          done
+          curl -sf "$API_URL/" >/dev/null && curl -sf "$BASE_URL/" >/dev/null
+      - name: Smoke E2E
+        run: bun run e2e:smoke
+        working-directory: frontend
+      # Verificación del PDF de la carpeta en este job (no en uno nuevo):
+      # reutiliza Chromium de Playwright y los servidores ya levantados;
+      # un job separado duplicaría build+preview+migraciones. Solo suma
+      # poppler (pdfinfo, pdftotext, pdftoppm) que exige verificar-carpeta.
+      - name: Instalar poppler (auditoría PDF carpeta)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - name: Verificar carpeta PDF
+        run: bun run carpeta:verificar
+        working-directory: frontend
+
   audit:
     # Audita dependencias contra RustSec + registro bun.
     # Decisión: el job voltea el pipeline ante vulnerabilidades conocidas
