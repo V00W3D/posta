@@ -113,6 +113,12 @@
 				posta={p}
 				x={pos.get(p.id)?.x ?? posicionInicial(i).x}
 				y={pos.get(p.id)?.y ?? posicionInicial(i).y}
+				hermanos={postas
+					.filter((q) => q.id !== p.id)
+					.map((q, j) => {
+						const qp = pos.get(q.id) ?? posicionInicial(j);
+						return { x: qp.x, y: qp.y, w: 320, h: 300 };
+					})}
 				onmover={mover}
 				{onchange}
 			/>

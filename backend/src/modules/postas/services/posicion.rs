@@ -1,5 +1,5 @@
-//! Service de posición: mueve el papelito en el tablero común.
-//! Decide que cualquiera logueado mueve cualquiera; falla 404 si no visible.
+//! Service de posición: mueve el papelito propio en el tablero común.
+//! Solo el autor mueve la suya; ajena visible es 403 y sin fila es 404.
 
 use uuid::Uuid;
 
@@ -7,10 +7,16 @@ use crate::modules::postas::contracts::Posta;
 use crate::modules::postas::contracts::posicion::Input;
 use crate::modules::postas::store::Postas;
 use crate::utils::db;
+use crate::utils::db::UserId;
 use crate::utils::error::AppError;
 
-/// Mueve el papelito a (x, y). Falla 404 si no existe o no está visible.
-pub async fn execute(id: Uuid, input: Input) -> Result<Posta, AppError> {
+/// Mueve la posta propia a (x, y). Falla 404 si no existe o no está
+/// visible, 403 si existe pero no es del autor (sin excepción de admin).
+pub async fn execute(id: Uuid, me: UserId, input: Input) -> Result<Posta, AppError> {
+    let posta = db::req(Postas::por_id(&id).await?, || AppError::NotFound)?;
+    if posta.author_id != me.into_uuid() {
+        return Err(AppError::Forbidden);
+    }
     let tocadas = Postas::mover(&id, input.x, input.y).await?;
     if tocadas == 0 {
         return Err(AppError::NotFound);

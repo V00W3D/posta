@@ -1,5 +1,5 @@
 //! Posición en el tablero: coordenadas del papelito en píxeles.
-//! El tablero es común: cualquiera logueado mueve cualquiera.
+//! El tablero es común pero cada papelito lo mueve solo su autor.
 
 use serde::Deserialize;
 use utoipa::ToSchema;

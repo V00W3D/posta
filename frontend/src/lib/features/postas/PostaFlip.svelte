@@ -22,6 +22,7 @@
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { formatoFechaSeguro, haceRelativo } from '$lib/utils/format';
 	import { acotar } from '$lib/features/postas/tablero';
+	import { deslizarSinSolape } from '$lib/features/postas/tablero';
 	import { avatarColor } from '$lib/features/postas/papel';
 	import Badge from '$lib/design-system/primitives/Badge.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -36,13 +37,17 @@
 		y: number;
 		onmover: (id: string, x: number, y: number) => void;
 		onchange?: () => void;
+		/** Rects de los papeles hermanos para deslizar sin solapar (AABB). */
+		hermanos?: { x: number; y: number; w: number; h: number }[];
 	}
 
-	let { posta, x, y, onmover, onchange }: Props = $props();
+	let { posta, x, y, onmover, onchange, hermanos = [] }: Props = $props();
 
 	/** Cara visible: false = frente, true = dorso. */
 	let girada = $state(false);
 	let esAutor = $derived(session.esAutor(posta.author_id));
+	// Solo el autor mueve la suya (el backend da 403 al resto).
+	let movible = $derived(session.autenticado && session.esAutor(posta.author_id));
 	let accent = $derived(categorias.acentoDe(posta.categoria));
 	let pm = $derived(precioMoneda(posta.items ?? []));
 	let avatarBg = $derived(avatarColor(posta.author_username || 'V'));
@@ -65,6 +70,7 @@
 	});
 
 	function onpointerdown(e: PointerEvent) {
+		if (!movible) return;
 		if ((e.target as HTMLElement).closest('button, a')) return;
 		arrastrando = true;
 		dx = e.clientX - px;
@@ -72,10 +78,16 @@
 		nodo?.setPointerCapture(e.pointerId);
 	}
 
+	// Desliza sin solapar: colisión AABB contra hermanos (alto medido o 300).
+	function sinSolape(nx: number, ny: number): { x: number; y: number } {
+		return deslizarSinSolape(nx, ny, 320, nodo?.offsetHeight || 300, hermanos);
+	}
+
 	function onpointermove(e: PointerEvent) {
-		if (!arrastrando) return;
-		px = acotar(e.clientX - dx);
-		py = acotar(e.clientY - dy);
+		if (!arrastrando || !movible) return;
+		const p = sinSolape(e.clientX - dx, e.clientY - dy);
+		px = acotar(p.x);
+		py = acotar(p.y);
 	}
 
 	function onpointerup() {
@@ -125,12 +137,13 @@
 	class="absolute w-80 touch-none papel-drag"
 	class:arrastrando
 	class:girada
-	style="left: {px}px; top: {py}px;"
+	style="left: {px}px; top: {py}px; {movible ? 'cursor: grab;' : 'cursor: default;'}"
 	role="group"
 	aria-label="Papelito {posta.titulo}"
-	onpointerdown={onpointerdown}
-	onpointermove={onpointermove}
-	onpointerup={onpointerup}
+	title={movible ? undefined : 'Solo su autor puede moverla'}
+	onpointerdown={movible ? onpointerdown : undefined}
+	onpointermove={movible ? onpointermove : undefined}
+	onpointerup={movible ? onpointerup : undefined}
 	onkeydown={ontecla}
 >
 	<PostaPapel id={posta.id} estilo={posta.estilo} pin={accent} categoria={posta.categoria}>
@@ -264,12 +277,20 @@
 		transform: rotate(2deg);
 		font-size: 0.8rem;
 	}
-	/* Drag: papel levantado con sombra honda. */
+	/* Drag: papel levantado con sombra honda + leve escala. */
 	.papel-drag {
-		transition: filter var(--duration-base) var(--ease-out);
+		transition:
+			left 220ms var(--ease-out),
+			top 220ms var(--ease-out),
+			filter var(--duration-base) var(--ease-out),
+			transform var(--duration-base) var(--ease-out);
 	}
 	.papel-drag.arrastrando {
 		z-index: 20;
+		transform: scale(1.03);
+		transition:
+			filter var(--duration-base) var(--ease-out),
+			transform var(--duration-base) var(--ease-out);
 		filter: drop-shadow(0 22px 28px rgb(23 23 26 / 0.4));
 	}
 	/* Sombra durante el giro: en el wrapper externo (un filter sobre
@@ -283,6 +304,9 @@
 		}
 		.papel-drag {
 			transition: none;
+		}
+		.papel-drag.arrastrando {
+			transform: none;
 		}
 	}
 </style>
