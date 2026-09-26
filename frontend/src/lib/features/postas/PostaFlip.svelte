@@ -142,6 +142,11 @@
 		}
 		if ((e.key === 'v' || e.key === 'V') && !(e.target as HTMLElement).closest('input, textarea')) {
 			voltear();
+			return;
+		}
+		if ((e.key === 'Enter' || e.key === ' ') && !(e.target as HTMLElement).closest('button, a, input, textarea')) {
+			e.preventDefault();
+			detalleAbierto = true;
 		}
 	}
 
@@ -192,7 +197,7 @@
 	class:arrastrando
 	class:girada
 	style="left: {px}px; top: {py}px; z-index: {arrastrando ? 50 : z}; {movible ? 'cursor: grab;' : 'cursor: pointer;'}"
-	role="group"
+	role="button"
 	tabindex="0"
 	aria-label="Papelito {posta.titulo}. Tocá para ver el detalle, click derecho o tecla V para voltearlo{movible ? ', mantené para moverlo' : ''}"
 	title="Tocá para ver el detalle · click derecho o tecla V para voltear{movible ? ' · mantené para mover' : ''}"
