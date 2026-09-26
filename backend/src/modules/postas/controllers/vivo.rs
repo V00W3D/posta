@@ -32,6 +32,7 @@ async fn handler(
         return Err(AppError::Forbidden);
     }
     if !crate::utils::limites::intentar_ws(&ip) {
+        tracing::info!(ip = %ip, motivo = "cupo_lleno", "ws rechazado");
         return Err(AppError::Unavailable("cupo de tablero en vivo agotado".to_string()));
     }
     let (resp, mut sesion, entrada) = match actix_ws::handle(&req, cuerpo) {
@@ -41,13 +42,19 @@ async fn handler(
             return Err(AppError::Validation("no fue un handshake websocket válido".to_string()));
         }
     };
+    // R26: connection_id corto por conexión, solo para logs (no viaja al
+    // cliente: el contrato de mensajes no cambia, R4/R16 sin códigos propios).
+    let connection_id = uuid::Uuid::new_v4().simple().to_string()[..8].to_owned();
+    tracing::info!(connection_id = %connection_id, ip = %ip, "ws conectado");
     // Tope de frame: el servidor ignora los mensajes del cliente, pero un
     // frame gigante igual cuesta memoria/CPU al agregarlo; 64 KiB sobra
     // para ping/pong/close y corta el abuso en el handshake del stream.
     let mut entrada = entrada.max_frame_size(64 * 1024);
     let mut rx = vivo::suscribir();
-    // Presencia: el conteo lo da el hub (receiver_count + este lector).
-    let n = vivo::suscriptos() + 1;
+    // Fuente única de presencia: el contador de cupo (limites::ws_activos),
+    // que ya contó este handshake vía intentar_ws. El receiver_count del hub
+    // no se usa: diverge si el handshake falla o el spawn se retrasa.
+    let n = crate::utils::limites::ws_activos();
     vivo::presencia(n);
     let saludo = vivo::texto(&vivo::EventoTablero::Presencia { n });
     actix_web::rt::spawn(async move {
@@ -59,14 +66,16 @@ async fn handler(
         let mut latido = tokio::time::interval(std::time::Duration::from_secs(5));
         latido.tick().await;
         let mut ultimo_pong = tokio::time::Instant::now();
-        loop {
+        // R26: el motivo viaja solo a logs (nunca al cliente: R16 sin
+        // códigos propios, el close va con None).
+        let motivo = loop {
             tokio::select! {
                 res = rx.recv() => {
                     match res {
                         Ok(ev) => {
                             let txt = vivo::texto(&ev);
                             if sesion.text(txt).await.is_err() {
-                                break;
+                                break "envio_fallido";
                             }
                         }
                         Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {
@@ -74,39 +83,43 @@ async fn handler(
                             // explícita en vez de dejarlo a medio morir.
                             let txt = vivo::texto(&vivo::EventoTablero::Resync);
                             if sesion.text(txt).await.is_err() {
-                                break;
+                                break "envio_fallido";
                             }
                         }
-                        Err(tokio::sync::broadcast::error::RecvError::Closed) => break,
+                        Err(tokio::sync::broadcast::error::RecvError::Closed) => break "hub_cerrado",
                     }
                 }
                 _ = latido.tick() => {
                     if ultimo_pong.elapsed() > std::time::Duration::from_secs(10) {
-                        break;
+                        break "timeout_pong";
                     }
                     if sesion.ping(b"posta").await.is_err() {
-                        break;
+                        break "ping_fallido";
                     }
                 }
                 msg = entrada.next() => {
                     match msg {
                         Some(Ok(Message::Ping(b))) => {
                             if sesion.pong(&b).await.is_err() {
-                                break;
+                                break "envio_fallido";
                             }
                         }
                         Some(Ok(Message::Pong(_))) => {
                             ultimo_pong = tokio::time::Instant::now();
                         }
-                        Some(Ok(Message::Close(_))) | None => break,
-                        _ => {}
+                        Some(Ok(Message::Close(_))) => break "close_cliente",
+                        None => break "conexion_cortada",
+                        Some(Ok(_)) => {}
+                        Some(Err(_)) => break "marco_grande",
                     }
                 }
             }
-        }
+        };
         let _ = sesion.close(None).await;
     crate::utils::limites::liberar_ws(&ip);
-    vivo::presencia(vivo::suscriptos());
+    let n = crate::utils::limites::ws_activos();
+    vivo::presencia(n);
+    tracing::info!(connection_id = %connection_id, motivo, activos = n, "ws desconectado");
     });
     Ok(resp)
 }

@@ -33,3 +33,28 @@ Canal público, solo-lectura, sin autenticación; presencia sin identidad (sin q
 - TOCTOU: `mover` y `guardar_estado` llevan la autoría en el mismo `UPDATE`
   (`AND author_id/autor_id`), además del chequeo previo del service; 0 filas
   mapea a los 404/403 de siempre sin cambiar códigos.
+
+## Ciclo de vida efectivo (R4) y observabilidad (R26)
+
+- `connect` (handshake) → saludo unicast `presencia` (≈ `ready`: el cliente
+  ya puede pintar el conteo) → eventos `movida|creada|resuelta|borrada`
+  + `presencia` throttled 1/s → `close`/timeout. Los mensajes del cliente se
+  ignoran (solo ping/pong/close); el ping lo manda el server cada 5s.
+- `connection_id` (8 hex del uuid, solo logs vía `tracing`, nunca al
+  cliente): `ws conectado` al aceptar, `ws desconectado` con `motivo`
+  (`close_cliente|conexion_cortada|timeout_pong|marco_grande|ping_fallido|
+  envio_fallido|hub_cerrado`) y `ws rechazado` con `motivo=cupo_lleno`.
+- Métrica única: `limites::ws_activos()` (cupo global 500 / 50 por IP, ADR
+  0009). La presencia `n` sale de ese contador; el `receiver_count` del hub
+  no se usa como fuente (diverge si el handshake falla o el spawn se
+  retrasa).
+- Cierre sin códigos propios (desvío R16 justificado): canal anónimo de solo
+  lectura; el close va con `None` y el motivo queda en el log. El cliente
+  distingue reconectar-recargar (siempre full resync vía HTTP) sin códigos.
+- Multi-instancia (límite R20 explícito): hub `broadcast` en memoria por
+  proceso; dos réplicas no comparten eventos ni presencia. Con más de una
+  réplica detrás de un balanceador, cada cliente ve solo su instancia.
+- Inactividad válida vs muerta (R27): pestaña en background sin pong pero con
+  TCP vivo se queda (el pong del navegador llega igual); solo se poda por
+  falta de pong >10s. No hay timeout de inactividad de negocio: el canal es
+  push puro y el silencio es normal.
