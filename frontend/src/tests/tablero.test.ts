@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acotar, anchoPano, acotarAntiTapa, cajaEnVista, celdaDe, deslizarSinSolape, encajarGrid, franjaMinima, GRID, posicionGrilla, posicionInicial, seSolapan, SIEMBRA, tapaEntera, acotarZoom } from '$lib/features/postas/tablero';
+import { acotar, anchoPano, acotarAntiTapa, cajaEnVista, celdaDe, deslizarSinSolape, encajarGrid, franjaMinima, GRID, posicionGrilla, posicionInicial, seSolapan, SIEMBRA, tapaEntera, acotarZoom, ordenarPila, gruposSolape, abanico, TOPE_PILA } from '$lib/features/postas/tablero';
 
 describe('tablero', () => {
 	it('siembra desordenada: determinista por índice/id', () => {
@@ -47,19 +47,19 @@ describe('tablero', () => {
 	});
 	it('grilla prolija: 4 columnas', () => {
 		expect(posicionGrilla(0)).toEqual({ x: 24, y: 24 });
-		expect(posicionGrilla(4)).toEqual({ x: 24, y: 24 + 432 });
-		expect(posicionGrilla(5)).toEqual({ x: 24 + 432, y: 24 + 432 });
+		expect(posicionGrilla(4)).toEqual({ x: 24, y: 24 + 420 });
+		expect(posicionGrilla(5)).toEqual({ x: 24 + 420, y: 24 + 420 });
 	});
-	it('grilla: GRID 24, encaje y celdas', () => {
-		expect(GRID).toBe(24);
-		expect(encajarGrid(10)).toBe(0);
-		expect(encajarGrid(13)).toBe(24);
-		expect(encajarGrid(444)).toBe(456);
+	it('grilla: snap de 1px (continuo), encaje y celdas', () => {
+		expect(GRID).toBe(1);
+		expect(encajarGrid(10.4)).toBe(10);
+		expect(encajarGrid(13.6)).toBe(14);
+		expect(encajarGrid(444.2)).toBe(444);
 		expect(encajarGrid(-5)).toBe(0);
 		expect(encajarGrid(6000)).toBe(5000);
-		// Un papel de 320×300 ocupa 14×13 celdas desde su esquina encajada.
-		expect(celdaDe(10, 13)).toEqual({ col: 0, fila: 1, cols: 14, filas: 13 });
-		expect(celdaDe(444, 24)).toEqual({ col: 19, fila: 1, cols: 14, filas: 13 });
+		// Un papel de 320×300 ocupa 320×300 celdas de 1px desde su esquina.
+		expect(celdaDe(10, 13)).toEqual({ col: 10, fila: 13, cols: 320, filas: 300 });
+		expect(celdaDe(444, 24)).toEqual({ col: 444, fila: 24, cols: 320, filas: 300 });
 	});
 	it('siembra y ordenar salen encajados', () => {
 		for (const i of [0, 1, 2, 3, 4, 5, 9]) {
@@ -93,13 +93,34 @@ describe('tablero', () => {
 	});
 	it('anti-tapa: solape parcial se permite, tapa total se corre', () => {
 		const hermano = { x: 400, y: 24, w: 320, h: 300 };
-		// Parcial (le queda franja): no se toca, salvo el encaje a la celda.
-		expect(acotarAntiTapa(300, 24, 320, 300, [hermano])).toEqual({ x: 312, y: 24 });
+		// Parcial (le queda franja): no se toca, salvo el encaje a 1px.
+		expect(acotarAntiTapa(300, 24, 320, 300, [hermano])).toEqual({ x: 300, y: 24 });
 		// Tapa total: se corre dejando franja de 80px.
 		const r = acotarAntiTapa(400, 24, 320, 300, [hermano]);
 		const quedaW = hermano.w - (Math.min(r.x + 320, hermano.x + hermano.w) - Math.max(r.x, hermano.x));
 		const quedaH = hermano.h - (Math.min(r.y + 300, hermano.y + hermano.h) - Math.max(r.y, hermano.y));
 		const tapado = seSolapan({ ...r, w: 320, h: 300 }, hermano);
 		expect(!tapado || quedaW >= 80 || quedaH >= 75).toBe(true);
+	});
+	it('pilas: orden por antigüedad (vieja arriba), grupos y abanico', () => {
+		const creadas = new Map([
+			['a', '2024-01-01T00:00:00Z'],
+			['b', '2024-06-01T00:00:00Z'],
+			['c', '2023-01-01T00:00:00Z']
+		]);
+		expect(ordenarPila(['a', 'b', 'c'], creadas)).toEqual(['c', 'a', 'b']);
+		const cajas = new Map([
+			['a', { x: 0, y: 0, w: 320, h: 300 }],
+			['b', { x: 50, y: 50, w: 320, h: 300 }],
+			['c', { x: 2000, y: 0, w: 320, h: 300 }]
+		]);
+		expect(gruposSolape(['a', 'b', 'c'], cajas)).toEqual([['a', 'b']]);
+		expect(TOPE_PILA).toBe(12);
+		const pts = abanico(1000, 500, 3);
+		expect(pts.length).toBe(3);
+		for (const p of pts) {
+			expect(Number.isInteger(p.x)).toBe(true);
+			expect(Number.isInteger(p.y)).toBe(true);
+		}
 	});
 });

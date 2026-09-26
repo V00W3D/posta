@@ -26,7 +26,7 @@
 	import { createAction } from '$lib/core/async.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { formatoFechaSeguro, haceRelativo } from '$lib/utils/format';
-	import { acotar, acotarAntiTapa, encajarGrid } from '$lib/features/postas/tablero';
+	import { acotar, encajarGrid } from '$lib/features/postas/tablero';
 	import { avatarColor } from '$lib/features/postas/papel';
 	import Badge from '$lib/design-system/primitives/Badge.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -54,9 +54,13 @@
 		onfrente?: (id: string) => void;
 		onchange?: () => void;
 		hermanos?: { x: number; y: number; w: number; h: number }[];
+		/** Avisa arrastre activo para que la pila lo ponga arriba temporal. */
+		onarrastre?: (id: string, activo: boolean, h: number) => void;
+		/** Es la de arriba de una pila: lleva alfiler clavado. */
+		alfiler?: boolean;
 	}
 
-	let { posta, x, y, z = 0, fajo = false, ajena = false, fantasma = false, resalta = false, onmover, onfrente, onchange, hermanos = [] }: Props = $props();
+	let { posta, x, y, z = 0, fajo = false, ajena = false, fantasma = false, resalta = false, onmover, onfrente, onchange, hermanos = [], onarrastre, alfiler = false }: Props = $props();
 
 	/** Cara visible: false = frente, true = dorso. */
 	let girada = $state(false);
@@ -105,12 +109,17 @@
 		dy = e.clientY - py;
 		nodo?.setPointerCapture(e.pointerId);
 		timer = setTimeout(() => {
-			if (!movio) arrastrando = true;
+			if (!movio) {
+				arrastrando = true;
+				onarrastre?.(posta.id, true, nodo?.offsetHeight || 300);
+			}
 		}, 350);
 	}
 
 	function sinTapa(nx: number, ny: number): { x: number; y: number } {
-		return acotarAntiTapa(nx, ny, 320, nodo?.offsetHeight || 300, hermanos);
+		// Las pilas se permiten: el papel cae libre donde se suelta (snap 1px).
+		void hermanos;
+		return { x: encajarGrid(acotar(nx)), y: encajarGrid(acotar(ny)) };
 	}
 
 	function onpointermove(e: PointerEvent) {
@@ -118,8 +127,9 @@
 		if (dist > 6) movio = true;
 		if (!arrastrando || !movible) return;
 		const p = sinTapa(e.clientX - dx, e.clientY - dy);
-		px = acotar(p.x);
-		py = acotar(p.y);
+		px = p.x;
+		py = p.y;
+		onarrastre?.(posta.id, true, nodo?.offsetHeight || 300);
 	}
 
 	function onpointerup(e: PointerEvent) {
@@ -130,9 +140,10 @@
 		const dist = Math.hypot(e.clientX - inicioX, e.clientY - inicioY);
 		if (arrastrando) {
 			arrastrando = false;
-			// Se mueve libre pero al soltar encaja a la celda (snap visible + persiste encajado).
+			// Suelta libre: snap de 1px (posiciones continuas, pilas permitidas).
 			px = encajarGrid(acotar(px));
 			py = encajarGrid(acotar(py));
+			onarrastre?.(posta.id, false, nodo?.offsetHeight || 300);
 			onmover(posta.id, px, py);
 			return;
 		}
@@ -228,6 +239,9 @@
 	onkeydown={ontecla}
 >
 	<PostaPapel id={posta.id} estilo={posta.estilo} pin={accent} categoria={posta.categoria}>
+		{#if alfiler}
+			<span class="alfiler" aria-hidden="true">📌</span>
+		{/if}
 		<div class="flip" class:girada>
 			<!-- Frente: título + autor + foto mini -->
 			<div class="cara frente border border-ink-200 p-4" style="border-top: 2px solid {accent};">
@@ -392,7 +406,26 @@
 		outline: 3px solid var(--color-brand);
 		outline-offset: 3px;
 	}
+	/* Alfiler de la de arriba de la pila: clavado de 300ms, quieto con reduced-motion. */
+	.alfiler {
+		position: absolute;
+		top: -14px;
+		left: 50%;
+		z-index: 5;
+		font-size: 1.6rem;
+		transform: translateX(-50%);
+		animation: clavar 300ms var(--ease-out);
+		pointer-events: none;
+	}
+	@keyframes clavar {
+		0% { transform: translateX(-50%) translateY(-26px) scale(1.4); opacity: 0; }
+		60% { transform: translateX(-50%) translateY(2px) scale(1); opacity: 1; }
+		100% { transform: translateX(-50%) translateY(0); opacity: 1; }
+	}
 	@media (prefers-reduced-motion: reduce) {
+		.alfiler {
+			animation: none;
+		}
 		.flip {
 			transition: none;
 		}

@@ -77,9 +77,10 @@
 
 <svelte:head><title>Tablero — Posta</title></svelte:head>
 
-<!-- Header mínimo flotante sobre el paño -->
+<!-- Columna flex a viewport: header fijo arriba, paño flex-1 sin scroll de página -->
+<div class="flex h-dvh flex-col overflow-hidden">
 <header
-	class="sticky top-0 z-40 flex flex-wrap items-center gap-2 border-b border-ink-300 bg-paper/95 px-3 py-2 backdrop-blur"
+	class="flex shrink-0 flex-wrap items-center gap-2 border-b border-ink-300 bg-paper/95 px-3 py-2 backdrop-blur"
 >
 	<a href="/" class="font-display text-xl font-black tracking-tight text-ink-900">Posta</a>
 	<div class="min-w-0 flex-1">
@@ -102,8 +103,8 @@
 	</div>
 </header>
 
-<!-- Paño a pantalla completa -->
-<main class="h-[calc(100dvh-57px)] px-2 py-3 sm:px-3">
+<!-- Paño a pantalla completa: flex-1 min-h-0 para llenar sin scroll de página -->
+<main class="flex min-h-0 flex-1 flex-col px-2 py-3 sm:px-3">
 	{#if postas.loading}
 		<div class="flex flex-col gap-3" aria-busy="true">
 			<Skeleton variant="rect" height="70dvh" />
@@ -134,3 +135,4 @@
 <Modal bind:open={formAbierto} title="Nueva posta" onclose={() => (formAbierto = false)}>
 	<PostaForm oncreated={trasCrear} oncancel={() => (formAbierto = false)} />
 </Modal>
+</div>

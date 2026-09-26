@@ -5,10 +5,16 @@
 // NOTA: z es orden local por último tocado (frente en TableroPapelitos),
 // sin persistir; acá no hay zDePila a propósito.
 
-/** Ancho/alto del papelito y paso de la tira horizontal (px). */
-/** Celda de la grilla de posiciones (px). La posición persistida de cada
- *  posta es su celda (x,y múltiplos de GRID); z sigue local, sin persistir. */
-export const GRID = 24;
+/** Tope blando de pila: más de esto colapsa a "fajo gordo". */
+export const TOPE_PILA = 12;
+
+/** Ancho fijo del papelito (px); el alto real lo mide el nodo (fallback 300). */
+export const PAPEL_W = 320;
+export const PAPEL_H_FALLBACK = 300;
+
+/** Celda de la grilla de posiciones (px). Posiciones continuas: el snap
+ *  es de 1px (redondeo a entero). */
+export const GRID = 1;
 
 /** Ancho/alto del papelito y paso de la tira horizontal (px). */
 export const TABLERO = { w: 320, gapX: 420, gapY: 420, filas: 1 } as const;
@@ -24,9 +30,9 @@ export function acotar(v: number): number {
 	return Math.min(POS_MAX, Math.max(0, Math.round(v)));
 }
 
-/** Redondea una coordenada a la celda (múltiplo de GRID), acotada al paño. */
+/** Redondea una coordenada a 1px (entero), acotada al paño. */
 export function encajarGrid(v: number): number {
-	return acotar(Math.round(v / GRID) * GRID);
+	return acotar(Math.round(v));
 }
 
 /** Celdas que ocupa un papel de 320×~300 con su esquina en (x, y).
@@ -225,7 +231,66 @@ export function deslizarSinSolape(nx: number, ny: number, w: number, h: number, 
 	return { x: cx, y: cy };
 }
 
-/** Clave de sessionStorage para la cámara del tablero (solo sesión). */
+/**
+ * Ordena una pila por antigüedad: la más VIEJA primero (= arriba).
+ * Puro y testeable. `creadas` mapea id → ISO de created_at.
+ */
+export function ordenarPila(ids: string[], creadas: Map<string, string>): string[] {
+	return [...ids].sort((a, b) => {
+		const ca = creadas.get(a) ?? '';
+		const cb = creadas.get(b) ?? '';
+		if (ca !== cb) return ca < cb ? -1 : 1;
+		return a < b ? -1 : 1;
+	});
+}
+
+/**
+ * Grupos de solape (pilas) por conexión transitiva sobre cajas AABB.
+ * Devuelve solo grupos de 2+. Puro y testeable.
+ */
+export function gruposSolape(ids: string[], cajas: Map<string, Caja>): string[][] {
+	const grupos: string[][] = [];
+	const visto = new Set<string>();
+	for (const id of ids) {
+		if (visto.has(id)) continue;
+		const grupo = [id];
+		visto.add(id);
+		let cambio = true;
+		while (cambio) {
+			cambio = false;
+			for (const otro of ids) {
+				if (visto.has(otro)) continue;
+				const co = cajas.get(otro);
+				if (!co) continue;
+				const toca = grupo.some((g) => {
+					const cg = cajas.get(g);
+					return cg ? seSolapan(cg, co) : false;
+				});
+				if (toca) {
+					grupo.push(otro);
+					visto.add(otro);
+					cambio = true;
+				}
+			}
+		}
+		if (grupo.length >= 2) grupos.push(grupo);
+	}
+	return grupos;
+}
+
+/**
+ * Posiciones en abanico alrededor de (cx, cy) para desparramar una pila.
+ * Puro y testeable: radio 260px, paso angular dorado.
+ */
+export function abanico(cx: number, cy: number, n: number): { x: number; y: number }[] {
+	const pts: { x: number; y: number }[] = [];
+	for (let i = 0; i < n; i++) {
+		const a = i * 2.39996;
+		const r = 260 * Math.sqrt((i + 1) / n);
+		pts.push({ x: encajarGrid(acotar(cx + Math.cos(a) * r)), y: encajarGrid(acotar(cy + Math.sin(a) * r)) });
+	}
+	return pts;
+}
 export const CAMARA_KEY = 'posta-tablero-camara';
 
 /** Margen de virtualización: un papel de reserva alrededor del viewport. */

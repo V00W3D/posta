@@ -14,9 +14,10 @@
 
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import type { Posta } from '$lib/domain/posta';
-	import { anchoPano, encajarGrid, acotar, posicionInicial, seSolapan, acotarZoom, ZOOM, CAMARA_KEY, cajaEnVista } from '$lib/features/postas/tablero';
+	import { anchoPano, encajarGrid, acotar, posicionInicial, acotarZoom, ZOOM, CAMARA_KEY, cajaEnVista, gruposSolape, ordenarPila, abanico, TOPE_PILA, PAPEL_W, PAPEL_H_FALLBACK } from '$lib/features/postas/tablero';
 	import type { Caja } from '$lib/features/postas/tablero';
 	import { postasApi } from '$lib/features/postas/api';
+	import { session } from '$lib/stores/session.svelte';
 	import { suscribirTablero, textoActividad, textoPresencia, type EstadoVivo, type EventoVivo } from '$lib/features/postas/vivo';
 	import { haceRelativo } from '$lib/utils/format';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -51,6 +52,16 @@
 	let presencia = $state(1);
 	// Orden local: el último tocado queda arriba (z local, sin persistir).
 	let frente = $state<string[]>([]);
+	// Alto real medido por papel (hitbox); fallback 300 hasta que arrastre/medición avise.
+	let altos = $state(new Map<string, number>());
+	// Papel en arrastre ahora: va arriba temporal (z boost) hasta soltar.
+	let arrastrado = $state<string | null>(null);
+	// Rotación por pila (clave = id más vieja del grupo): cuántas veces se cicló.
+	let rotadas = $state(new Map<string, number>());
+	// Peek: id de arriba levantada al costado mientras se mantiene la insignia.
+	let peek = $state<string | null>(null);
+	// Paño en pantalla completa (requestFullscreen con fallback).
+	let esCompleta = $state(false);
 	// Zoom de cámara del paño (0.5–1.5) con origen en el cursor aprox.
 	let zoom = $state(1);
 	let origenX = $state(50);
@@ -58,16 +69,68 @@
 	// Modo noche del tablón: corcho nocturno con luz cálida (localStorage).
 	let noche = $state(false);
 
-	/** Cajas actuales para detectar solapes (insignia de pila). */
+	/** Cajas actuales con tamaño real (w fija 320, h medido o 300). */
 	function cajaDe(id: string, i: number): { x: number; y: number; w: number; h: number } {
 		const q = pos.get(id) ?? posicionInicial(i);
-		return { x: q.x, y: q.y, w: 320, h: 300 };
+		return { x: q.x, y: q.y, w: PAPEL_W, h: altos.get(id) ?? PAPEL_H_FALLBACK };
+	}
+
+	/** Todas las cajas actuales (para pilas). */
+	function todasLasCajas(): Map<string, Caja> {
+		const m = new Map<string, Caja>();
+		postas.forEach((p, i) => m.set(p.id, cajaDe(p.id, i)));
+		return m;
+	}
+
+	/** Grupos de solape ordenados por antigüedad (vieja primero = arriba). */
+	let pilas = $derived.by(() => {
+		const ids = postas.map((p) => p.id);
+		const creadas = new Map(postas.map((p) => [p.id, p.created_at]));
+		return gruposSolape(ids, todasLasCajas()).map((g) => ordenarPila(g, creadas));
+	});
+
+	/** Clave estable de pila: su miembro más viejo. */
+	function clavePila(pila: string[]): string {
+		return pila[0] ?? '';
+	}
+
+	/** Orden visible de una pila aplicando la rotación del ciclo. */
+	function ordenVisible(pila: string[]): string[] {
+		const rot = rotadas.get(clavePila(pila)) ?? 0;
+		if (rot === 0 || pila.length === 0) return pila;
+		const k = rot % pila.length;
+		return [...pila.slice(k), ...pila.slice(0, k)];
+	}
+
+	/** ¿Es la de arriba visible de su pila? (lleva alfiler + insignia). */
+	function esTope(id: string): boolean {
+		for (const pila of pilas) {
+			const vis = ordenVisible(pila);
+			if (vis.includes(id)) return vis[vis.length - 1] === id;
+		}
+		return false;
+	}
+
+	function pilaDe(id: string): string[] {
+		for (const pila of pilas) if (pila.includes(id)) return ordenVisible(pila);
+		return [];
 	}
 
 	function zDe(id: string): number {
+		if (arrastrado === id) return 10000;
+		if (peek === id) return 9999;
+		for (const pila of pilas) {
+			const vis = ordenVisible(pila);
+			const k = vis.indexOf(id);
+			if (k >= 0) {
+				// La más vieja (última en vis) queda arriba; base alta para
+				// que la pila entera supere a los sueltos.
+				const base = 100 + k * 10;
+				return esFantasma(id) ? base - 1000 : base;
+			}
+		}
 		const i = frente.indexOf(id);
 		const base = i < 0 ? 0 : i + 1;
-		// Los fantasmas quedan debajo en z local (mínimo local, sin persistir).
 		return esFantasma(id) ? base - 1000 : base;
 	}
 
@@ -93,7 +156,7 @@
 	let visibles = $derived(
 		postas.filter((p, i) => {
 			const q = pos.get(p.id) ?? posicionInicial(i);
-			return cajaEnVista({ x: q.x, y: q.y, w: 320, h: 300 }, vista);
+			return cajaEnVista({ x: q.x, y: q.y, w: PAPEL_W, h: altos.get(p.id) ?? PAPEL_H_FALLBACK }, vista);
 		})
 	);
 
@@ -218,6 +281,93 @@
 		frente = [...frente.filter((f) => f !== id), id];
 	}
 
+	// Propósito: el PostaFlip avisa arrastre + alto medido; el arrastrado
+	// va arriba temporal y su hitbox se registra para la pila.
+	function avisoArrastre(id: string, activo: boolean, h: number) {
+		arrastrado = activo ? id : null;
+		if (h > 0) altos = new Map(altos).set(id, Math.round(h));
+	}
+
+	// Propósito: click en la insignia CICLA la pila (la siguiente por
+	// antigüedad pasa arriba); es solo z local, no persiste.
+	function ciclarPila(pila: string[]) {
+		const clave = clavePila(pila);
+		rotadas = new Map(rotadas).set(clave, ((rotadas.get(clave) ?? 0) + 1) % pila.length);
+	}
+
+	// Propósito: PEEK — mantener pulsada la insignia levanta la de arriba
+	// a un costado (z + offset visual por traslación); al soltar vuelve.
+	let peekTimer: ReturnType<typeof setTimeout> | null = null;
+	function empezarPeek(id: string) {
+		if (peekTimer) clearTimeout(peekTimer);
+		peekTimer = setTimeout(() => {
+			peek = id;
+		}, 350);
+	}
+	function soltarPeek() {
+		if (peekTimer) clearTimeout(peekTimer);
+		peekTimer = null;
+		peek = null;
+	}
+
+	// Propósito: "desparramar" la pila gorda en abanico alrededor de su
+	// centro. Solo las propias se persisten (mover del backend con
+	// throttle); las ajenas se mueven solo en lo visual y vuelven al
+	// recargar (ver title del botón).
+	function desparramar(pila: string[]) {
+		const cx = pila.reduce((s, id, k) => s + (pos.get(id)?.x ?? posicionInicial(k).x), 0) / pila.length;
+		const cy = pila.reduce((s, id, k) => s + (pos.get(id)?.y ?? posicionInicial(k).y), 0) / pila.length;
+		const pts = abanico(cx, cy, pila.length);
+		const m = new Map(pos);
+		pila.forEach((id, k) => {
+			const pt = pts[k];
+			if (!pt) return;
+			m.set(id, pt);
+			const p = postas.find((q) => q.id === id);
+			if (p && session.esAutor(p.author_id)) {
+				pendientes.set(id, pt);
+				movidoLocal.set(id, Date.now());
+			}
+		});
+		pos = m;
+		rotadas = new Map(rotadas).set(clavePila(pila), 0);
+		void volcarPendientes();
+	}
+
+	async function volcarPendientes() {
+		const lote = new Map(pendientes);
+		pendientes.clear();
+		ultimoEnvio = Date.now();
+		for (const [pid, p] of lote) {
+			try {
+				await postasApi.mover(pid, p.x, p.y);
+			} catch {
+				toast.show('error', 'No se pudo guardar la posición');
+			}
+		}
+	}
+
+	// Propósito: pantalla completa del paño (requestFullscreen con
+	// fallback por toast si no está disponible); Esc sale nativo.
+	async function alternarCompleta() {
+		const el = contenedor;
+		if (!el) return;
+		try {
+			if (document.fullscreenElement) {
+				await document.exitFullscreen();
+			} else if (el.requestFullscreen) {
+				await el.requestFullscreen();
+			} else {
+				toast.show('info', 'Tu navegador no soporta pantalla completa');
+			}
+		} catch {
+			toast.show('error', 'No se pudo abrir la pantalla completa');
+		}
+	}
+	function alCambiarCompleta() {
+		esCompleta = document.fullscreenElement != null;
+	}
+
 	onMount(() => {
 		sembrar();
 		try {
@@ -227,13 +377,17 @@
 		}
 		restaurarCamara();
 		actualizarVista();
+		document.addEventListener('fullscreenchange', alCambiarCompleta);
 		try {
 			cortarVivo = suscribirTablero(alRecibirEvento, (e) => (estadoVivo = e));
 		} catch {
 			// Sin WS el tablero sigue como hoy (fallback silencioso).
 		}
 	});
-	onDestroy(() => cortarVivo?.());
+	onDestroy(() => {
+		cortarVivo?.();
+		document.removeEventListener('fullscreenchange', alCambiarCompleta);
+	});
 
 	/** Aplica un evento remoto: movida anima pos, el resto recarga (throttle 1s). */
 	function alRecibirEvento(ev: EventoVivo) {
@@ -355,7 +509,9 @@
 		};
 	}
 
-	/** Rueda = cámara del tablero con drift (inercia); con Shift, nativo. */
+	/** Rueda: SOLO Ctrl/Cmd+rueda hace zoom. La rueda sin Ctrl no mueve
+	 *  la cámara (lo pidió el dueño: solo el arrastre del fondo panea);
+	 *  sin zoom que hacer, no se previene el default. Con Shift, nativo. */
 	function ruedaHorizontal(nodo: HTMLElement): { destroy(): void } {
 		const calma = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const deriva = crearDeriva(nodo, calma);
@@ -369,11 +525,9 @@
 				zoom = acotarZoom(zoom + (e.deltaY < 0 ? ZOOM.paso : -ZOOM.paso));
 				return;
 			}
-			if (e.shiftKey || (e.deltaY === 0 && e.deltaX === 0)) return;
-			const max = nodo.scrollWidth - nodo.clientWidth;
-			if (max <= 0) return;
-			e.preventDefault();
-			deriva.empujar(e.deltaX + e.deltaY, 0);
+			// Rueda sin Ctrl: no hace nada (el paneo es por arrastre del
+			// fondo). No se llama preventDefault para no tragar el gesto.
+			return;
 		};
 		// Pellizco con dos punteros: si la distancia crece, acerca.
 		let pinza = new Map<number, { x: number; y: number }>();
@@ -548,7 +702,7 @@
 
 <svelte:window onkeydown={teclaZoom} />
 
-<div class="mb-3 flex items-center justify-between gap-2">
+<div class="mb-3 flex shrink-0 items-center justify-between gap-2">
 	<p
 		class="text-caption text-ink-600"
 		role="status"
@@ -637,14 +791,24 @@
 		>
 			{noche ? '☀️' : '🌙'}
 		</button>
+		<button
+			type="button"
+			class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+			aria-label={esCompleta ? 'Salir de la pantalla completa' : 'Ver el tablón en pantalla completa'}
+			aria-pressed={esCompleta}
+			title="Pantalla completa del paño (Esc para salir)"
+			onclick={alternarCompleta}
+		>
+			{esCompleta ? '🗗' : '⛶'}
+		</button>
 	</div>
 </div>
 <div
 	bind:this={contenedor}
-	class="marco-madera relative cursor-grab overflow-hidden"
+	class="marco-madera relative min-h-0 flex-1 cursor-grab overflow-auto"
 	class:noche
-	style="min-height: 780px"
-	aria-label="Tablero de papelitos arrastrables. Ctrl más rueda o teclas más, menos y cero para el zoom. En táctil: un dedo en el fondo panea, pellizco acerca o aleja, un dedo sobre el papel lo arrastra"
+	class:completa={esCompleta}
+	aria-label="Tablero de papelitos arrastrables. Ctrl más rueda o teclas más, menos y cero para el zoom. La rueda sola no mueve la cámara. En táctil: un dedo en el fondo panea, pellizco acerca o aleja, un dedo sobre el papel lo arrastra"
 	use:ruedaHorizontal
 	use:paneoFondo
 	onscroll={actualizarVista}
@@ -654,22 +818,27 @@
 		class="pano-corcho textura-kraft relative zoom-pano"
 		role="group"
 		aria-label="Paño del tablón: click derecho para publicar acá"
-		style="min-height: 780px; min-width: {ancho}px; transform: scale({zoom}); transform-origin: {origenX}% {origenY}%;"
+		style="min-height: 100%; min-width: {ancho}px; transform: scale({zoom}); transform-origin: {origenX}% {origenY}%;"
 		oncontextmenu={contextoFondo}
 	>
 		{#each visibles as p (p.id)}
 			{@const i = postas.findIndex((q) => q.id === p.id)}
-			{@const tapados = postas.filter((q, j) => q.id !== p.id && seSolapan(cajaDe(p.id, i), cajaDe(q.id, j)) && zDe(q.id) > zDe(p.id))}
+			{@const pila = pilaDe(p.id)}
+			{@const tope = pila.length >= 2 && esTope(p.id)}
+			{@const debajo = tope ? pila.length - 1 : 0}
+			{@const gorda = pila.length > TOPE_PILA}
 			<PostaFlip
 				posta={p}
-				x={pos.get(p.id)?.x ?? posicionInicial(i).x}
+				x={(pos.get(p.id)?.x ?? posicionInicial(i).x) + (peek === p.id ? PAPEL_W + 40 : 0)}
 				y={pos.get(p.id)?.y ?? posicionInicial(i).y}
 				z={zDe(p.id)}
-				fajo={tapados.length >= 2}
+				fajo={gorda || debajo >= 2}
 				ajena={viajando.has(p.id)}
 				fantasma={esFantasma(p.id)}
 				resalta={busqueda.trim() ? coincide(p, busqueda) : false}
+				alfiler={tope}
 				onfrente={alFrente}
+				onarrastre={avisoArrastre}
 				hermanos={postas
 					.filter((q) => q.id !== p.id)
 					.map((q, j) => {
@@ -679,18 +848,39 @@
 				onmover={mover}
 				{onchange}
 			/>
-			{#if tapados.length > 0}
+			{#if tope}
 				{@const qp = pos.get(p.id) ?? posicionInicial(i)}
-				<button
-					type="button"
-					class="absolute cursor-pointer border border-ink-900 bg-caution px-2 py-0.5 text-micro font-bold"
+				<div
+					class="absolute flex flex-col items-start gap-1"
 					style="left: {qp.x + 8}px; top: {qp.y + 8}px; z-index: {zDe(p.id) + 40};"
-					aria-label="Hay otra posta debajo de {p.titulo}. Tocá para traerla al frente"
-					title="Hay otra debajo — tocá para traerla al frente"
-					onclick={() => alFrente(p.id)}
+					role="group"
+					aria-label="Pila de {pila.length} papelitos, arriba {p.titulo}"
 				>
-					+{tapados.length} acá
-				</button>
+					<button
+						type="button"
+						class="cursor-pointer border-2 border-ink-900 bg-caution px-3 py-1 text-body font-black shadow-md"
+						aria-label="+{debajo} debajo de {p.titulo}. Tocá para traer la siguiente al frente; mantené pulsado para espiar la de arriba"
+						title="+{debajo} debajo — tocá para ciclar la pila, mantené para espiar"
+						onclick={() => ciclarPila(pila)}
+						onpointerdown={() => empezarPeek(p.id)}
+						onpointerup={soltarPeek}
+						onpointerleave={soltarPeek}
+						onpointercancel={soltarPeek}
+					>
+						+{debajo} debajo
+					</button>
+					{#if gorda}
+						<button
+							type="button"
+							class="cursor-pointer border border-ink-900 bg-paper px-2 py-0.5 text-caption font-bold"
+							aria-label="Desparramar la pila de {pila.length} en abanico"
+							title="Desparrama en abanico. Solo tus papelitos se guardan; los ajenos se mueven solo en tu vista y vuelven al recargar"
+							onclick={() => desparramar(pila)}
+						>
+							Desparramar 🃏
+						</button>
+					{/if}
+				</div>
 			{/if}
 		{/each}
 	</div>
@@ -727,6 +917,10 @@
 	}
 	.marco-madera::-webkit-scrollbar {
 		display: none;
+	}
+	/* En pantalla completa el marco llena la pantalla. */
+	.marco-madera.completa {
+		border-width: 8px;
 	}
 	/* Paño de corcho más visible: kraft de base + punteado de corcho + vetas de madera. */
 	.pano-corcho {
@@ -766,7 +960,7 @@
 	}
 </style>
 <!-- Alternativa lista accesible, colapsada por defecto -->
-<details class="mt-6">
+<details class="mt-6 shrink-0">
 	<summary class="cursor-pointer text-body font-semibold underline hover:text-brand">
 		Actividad ({actividad.length})
 	</summary>
