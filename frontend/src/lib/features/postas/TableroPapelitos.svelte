@@ -1225,24 +1225,15 @@
 					<button
 						type="button"
 						class="cursor-pointer border-2 border-ink-900 bg-caution px-3 py-1 text-body font-black shadow-md"
-						aria-label="+{debajo} debajo de {p.titulo}. Tocá para traer la siguiente al frente; mantené pulsado para espiar la de arriba"
-						title="+{debajo} debajo — tocá para ciclar la pila, mantené para espiar"
-						onclick={() => ciclarPila(pila)}
+						aria-label="+{debajo} debajo de {p.titulo}. Tocá para abrir el explorador de la pila; mantené pulsado para espiar la de arriba"
+						title="+{debajo} debajo — tocá para abrir el explorador, mantené para espiar"
+						onclick={() => abrirExplorador(pila)}
 						onpointerdown={() => empezarPeek(p.id)}
 						onpointerup={soltarPeek}
 						onpointerleave={soltarPeek}
 						onpointercancel={soltarPeek}
 					>
 						+{debajo} debajo
-					</button>
-					<button
-						type="button"
-						class="cursor-pointer border border-ink-900 bg-paper px-2 py-0.5 text-caption font-bold"
-						aria-label="Abrir el explorador de la pila de {pila.length}"
-						title="Abrir el explorador de la pila"
-						onclick={() => abrirExplorador(pila)}
-					>
-						Ver pila 🔍
 					</button>
 					{#if gorda}
 						<button
@@ -1278,10 +1269,12 @@
 	</div>
 	<!-- Explorador de pila: panel lateral fijo sobre el mapa, sin salir de /tablero -->
 	{#if explorador}
+		{@const pilaAbierta = explorador}
 		<PilaExplorador
-			postas={explorador.map((id) => postas.find((p) => p.id === id)).filter((p) => p != null)}
+			postas={pilaAbierta.map((id) => postas.find((p) => p.id === id)).filter((p) => p != null)}
 			onclose={cerrarExplorador}
 			onchange={onchange}
+			onciclar={() => ciclarPila([...pilaAbierta])}
 		/>
 	{/if}
 	<!-- Minimapa cenital: puntitos por % + viewport, click salta la cámara -->

@@ -18,9 +18,10 @@ interface Props {
 	postas: Posta[];
 	onclose: () => void;
 	onchange?: () => void;
+	onciclar?: () => void;
 }
 
-let { postas, onclose, onchange }: Props = $props();
+let { postas, onclose, onchange, onciclar }: Props = $props();
 
 let busqueda = $state('');
 let orden: OrdenPila = $state('recientes');
@@ -95,14 +96,27 @@ $effect(() => {
 >
 	<header class="flex items-center justify-between gap-2 border-b border-ink-300 px-3 py-2">
 		<h2 class="text-body font-black text-ink-900">📌 {postas.length} postas</h2>
-		<button
-			type="button"
-			class="cursor-pointer border border-ink-900 px-2 py-0.5 text-caption font-bold"
-			aria-label="Cerrar el explorador de la pila"
-			onclick={onclose}
-		>
-			✕
-		</button>
+		<div class="flex gap-1">
+			{#if onciclar}
+				<button
+					type="button"
+					class="cursor-pointer border border-ink-900 px-2 py-0.5 text-caption font-bold"
+					aria-label="Traer la siguiente de la pila al frente"
+					title="Rota la pila: la siguiente pasa arriba"
+					onclick={onciclar}
+				>
+					🔄
+				</button>
+			{/if}
+			<button
+				type="button"
+				class="cursor-pointer border border-ink-900 px-2 py-0.5 text-caption font-bold"
+				aria-label="Cerrar el explorador de la pila"
+				onclick={onclose}
+			>
+				✕
+			</button>
+		</div>
 	</header>
 	<div class="border-b border-ink-300 px-3 py-2">
 		<label class="sr-only" for="buscar-pila">Buscar en la pila</label>
