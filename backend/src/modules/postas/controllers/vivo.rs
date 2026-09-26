@@ -20,8 +20,14 @@ async fn handler(
         actix_ws::handle(&req, cuerpo).map_err(|_| AppError::Validation("no fue un handshake websocket válido".to_string()))?;
     let mut rx = vivo::suscribir();
     // Presencia: el conteo lo da el hub (receiver_count + este lector).
-    vivo::presencia(vivo::suscriptos() + 1);
+    let n = vivo::suscriptos() + 1;
+    vivo::presencia(n);
+    let saludo = serde_json::to_string(&vivo::EventoTablero::Presencia { n })
+        .unwrap_or_else(|_| format!(r#"{{"tipo":"presencia","n":{n}}}"#));
     actix_web::rt::spawn(async move {
+        // Unicast inicial: el recién conectado suele perderse el broadcast
+        // (se suscribe después del envío), así arranca con conteo igual.
+        let _ = sesion.text(saludo).await;
         loop {
             tokio::select! {
                 Ok(ev) = rx.recv() => {
