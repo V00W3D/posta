@@ -19,8 +19,12 @@ export const GRID = 1;
 /** Ancho/alto del papelito y paso de la tira horizontal (px). */
 export const TABLERO = { w: 320, gapX: 420, gapY: 420, filas: 1 } as const;
 
+/** Alto útil del paño visible (px): el backend acepta y hasta 5000 pero
+ *  el tablón muestra esta franja; siembra, minimapa y cámara lo usan. */
+export const ALTO_MAX = 1100;
+
 /** Paño de siembra desordenada (px): los papelitos caen como en un tablón real. */
-export const SIEMBRA = { x0: 24, x1: 3200, y0: 24, y1: 700, intentos: 12 } as const;
+export const SIEMBRA = { x0: 24, x1: 3200, y0: 24, y1: ALTO_MAX - 400, intentos: 12 } as const;
 
 /** Límite del backend (CHECK 0–5000). */
 export const POS_MAX = 5000;
@@ -28,6 +32,11 @@ export const POS_MAX = 5000;
 /** Acota una coordenada al paño 0–5000. */
 export function acotar(v: number): number {
 	return Math.min(POS_MAX, Math.max(0, Math.round(v)));
+}
+
+/** Acota una coordenada Y al alto útil del paño (0–ALTO_MAX). */
+export function acotarY(v: number): number {
+	return Math.min(ALTO_MAX, Math.max(0, Math.round(v)));
 }
 
 /** Redondea una coordenada a 1px (entero), acotada al paño. */

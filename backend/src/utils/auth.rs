@@ -35,6 +35,8 @@ impl FromRequest for AuthUser {
 }
 
 /// Resuelve el portador a su usuario y sesión; falla con 401 sin token válido.
+/// Un token vencido o revocado ya es inútil (la vista solo trae activas):
+/// no hay nada que revocar, el cliente limpia local sin llamar a /logout.
 async fn por_token(header: Option<&str>) -> Result<AuthUser, AppError> {
     // Formato exigido: `Bearer <token>`; cualquier otra cosa es 401.
     let raw = header

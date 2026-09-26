@@ -14,7 +14,7 @@
 
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import type { Posta } from '$lib/domain/posta';
-	import { anchoPano, encajarGrid, acotar, posicionInicial, acotarZoom, ZOOM, CAMARA_KEY, cajaEnVista, gruposSolape, ordenarPila, abanico, TOPE_PILA, PAPEL_W, PAPEL_H_FALLBACK } from '$lib/features/postas/tablero';
+	import { anchoPano, encajarGrid, acotar, acotarY, ALTO_MAX, posicionInicial, acotarZoom, ZOOM, CAMARA_KEY, cajaEnVista, gruposSolape, ordenarPila, abanico, TOPE_PILA, PAPEL_W, PAPEL_H_FALLBACK } from '$lib/features/postas/tablero';
 	import type { Caja } from '$lib/features/postas/tablero';
 	import { postasApi } from '$lib/features/postas/api';
 	import { session } from '$lib/stores/session.svelte';
@@ -44,6 +44,8 @@
 	let pos = $state(new Map<string, { x: number; y: number }>());
 	let ultimoEnvio = 0;
 	let pendientes = new Map<string, { x: number; y: number }>();
+	// Cola FIFO de lotes: un POST a la vez, en orden, sin pisarse.
+	let colaEnvios: Promise<void> = Promise.resolve();
 	let ancho = $derived(anchoPano(postas.length));
 	// Último movimiento local por papel: si un evento remoto llega dentro de
 	// la ventana, el vecino lo está arrastrando acá y no se pisa.
@@ -196,21 +198,22 @@
 	// Propósito: persiste scroll + zoom en sessionStorage con throttle de
 	// 500 ms; al cerrar la pestaña se olvida (no es localStorage a propósito).
 	let ultimoGuardadoCamara = 0;
-	function guardarCamara() {
+	function guardarCamara(zoomActual = zoom) {
 		const ahora = Date.now();
 		if (ahora - ultimoGuardadoCamara < 500 || !contenedor) return;
 		ultimoGuardadoCamara = ahora;
 		try {
 			sessionStorage.setItem(
 				CAMARA_KEY,
-				JSON.stringify({ scrollLeft: contenedor.scrollLeft, scrollTop: contenedor.scrollTop, zoom })
+				JSON.stringify({ scrollLeft: contenedor.scrollLeft, scrollTop: contenedor.scrollTop, zoom: zoomActual })
 			);
 		} catch {
 			// Sin storage la cámara igual funciona en la sesión.
 		}
 	}
 
-	// Propósito: restaura la cámara guardada en la sesión (scroll + zoom).
+	// Propósito: restaura la cámara guardada en la sesión (scroll + zoom);
+	// descarta el dato si trae rangos corruptos (no finitos, scroll<0 o zoom fuera de rango).
 	function restaurarCamara() {
 		const nodo: HTMLElement | null = contenedor;
 		if (!nodo) return;
@@ -221,9 +224,12 @@
 			const crudo = sessionStorage.getItem(CAMARA_KEY);
 			if (!crudo) return;
 			const dato = JSON.parse(crudo) as { scrollLeft?: unknown; scrollTop?: unknown; zoom?: unknown };
-			if (typeof dato.scrollLeft === 'number') scrollLeft = dato.scrollLeft;
-			if (typeof dato.scrollTop === 'number') scrollTop = dato.scrollTop;
-			if (typeof dato.zoom === 'number') zoomGuardado = dato.zoom;
+			if (typeof dato.scrollLeft !== 'number' || !Number.isFinite(dato.scrollLeft) || dato.scrollLeft < 0) return;
+			if (typeof dato.scrollTop !== 'number' || !Number.isFinite(dato.scrollTop) || dato.scrollTop < 0) return;
+			if (typeof dato.zoom !== 'number' || !Number.isFinite(dato.zoom) || dato.zoom < ZOOM.min || dato.zoom > ZOOM.max) return;
+			scrollLeft = dato.scrollLeft;
+			scrollTop = dato.scrollTop;
+			zoomGuardado = dato.zoom;
 		} catch {
 			// Sin storage o dato roto se arranca con la cámara por defecto.
 			return;
@@ -355,17 +361,32 @@
 		void volcarPendientes();
 	}
 
-	async function volcarPendientes() {
-		const lote = new Map(pendientes);
-		pendientes.clear();
-		ultimoEnvio = Date.now();
+	// Propósito: encola un lote (un envío a la vez, orden FIFO); cada
+	// papel se reintenta 1 vez antes del toast de error.
+	function encolarLote(lote: Map<string, { x: number; y: number }>): void {
+		colaEnvios = colaEnvios.then(() => enviarLote(lote));
+	}
+
+	async function enviarLote(lote: Map<string, { x: number; y: number }>): Promise<void> {
 		for (const [pid, p] of lote) {
 			try {
 				await postasApi.mover(pid, p.x, p.y);
 			} catch {
-				toast.show('error', 'No se pudo guardar la posición');
+				try {
+					await postasApi.mover(pid, p.x, p.y);
+				} catch {
+					toast.show('error', 'No se pudo guardar la posición');
+				}
 			}
 		}
+	}
+
+	async function volcarPendientes() {
+		const lote = new Map(pendientes);
+		pendientes.clear();
+		ultimoEnvio = Date.now();
+		if (lote.size === 0) return;
+		encolarLote(lote);
 	}
 
 	// Propósito: pantalla completa del paño (requestFullscreen con
@@ -529,22 +550,22 @@
 		centrarEnXY(acotar(fx * 5000), acortarY(fy));
 	}
 
-	/** El paño mide 5000 de ancho y ~1100 de alto útil: mapea fy a y. */
+	/** El paño mide 5000 de ancho y ALTO_MAX de alto útil: mapea fy a y. */
 	function acortarY(fy: number): number {
-		return acotar(Math.round(fy * 1100));
+		return acotarY(Math.round(fy * ALTO_MAX));
 	}
 
 	// Rastrea el zoom para persistir la cámara (el scroll se guarda en
 	// actualizarVista vía onscroll; el zoom no hace scroll por sí solo).
-	// El zoom viaja como argumento (usado, no expresión suelta) para que
-	// el linter no lo marque y el effect lo rastree igual.
+	// El zoom viaja como argumento real de guardado para que el linter
+	// lo vea usado y el effect lo rastree igual.
 	$effect(() => {
 		guardarZoom(zoom);
 	});
 
 	function guardarZoom(z: number) {
-		void z;
 		untrack(() => {
+			guardarCamara(z);
 			actualizarVista();
 		});
 	}
@@ -795,16 +816,7 @@
 		pendientes.set(id, q);
 		const ahora = Date.now();
 		if (ahora - ultimoEnvio < 500) return;
-		ultimoEnvio = ahora;
-		const lote = new Map(pendientes);
-		pendientes.clear();
-		for (const [pid, p] of lote) {
-			try {
-				await postasApi.mover(pid, p.x, p.y);
-			} catch {
-				toast.show('error', 'No se pudo guardar la posición');
-			}
-		}
+		void volcarPendientes();
 	}
 </script>
 
@@ -1031,13 +1043,13 @@
 				<span
 					class="absolute h-1.5 w-1.5 rounded-full bg-brand"
 					aria-hidden="true"
-					style="left: {(q.x / 5000) * 100}%; top: {(Math.min(1100, q.y) / 1100) * 100}%;"
+					style="left: {(q.x / 5000) * 100}%; top: {(Math.min(ALTO_MAX, q.y) / ALTO_MAX) * 100}%;"
 				></span>
 			{/each}
 			<span
 				class="absolute border border-danger"
 				aria-hidden="true"
-				style="left: {(vista.l / 5000) * 100}%; top: {(Math.min(1100, vista.t) / 1100) * 100}%; width: {Math.min(100, (vista.w / 5000) * 100)}%; height: {Math.min(100, (vista.h / 1100) * 100)}%;"
+				style="left: {(vista.l / 5000) * 100}%; top: {(Math.min(ALTO_MAX, vista.t) / ALTO_MAX) * 100}%; width: {Math.min(100, (vista.w / 5000) * 100)}%; height: {Math.min(100, (vista.h / ALTO_MAX) * 100)}%;"
 			></span>
 		</button>
 	{/if}

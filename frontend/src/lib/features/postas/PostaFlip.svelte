@@ -76,8 +76,8 @@
 		posta.lat !== null && posta.lng !== null && urlMapaEmbed(posta.lat, posta.lng) !== null
 	);
 
-	let px = $state(x);
-	let py = $state(y);
+	let px = $state(0);
+	let py = $state(0);
 	let arrastrando = $state(false);
 	let dx = 0;
 	let dy = 0;
@@ -89,8 +89,12 @@
 	let movio = false;
 
 	$effect(() => {
-		px = x;
-		py = y;
+		const nx = x;
+		const ny = y;
+		if (!arrastrando) {
+			px = nx;
+			py = ny;
+		}
 	});
 
 	// Propósito: distingue click (<6px y <400ms) de arrastre con espera de

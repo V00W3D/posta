@@ -21,14 +21,12 @@ stores/          theme, toast, session, categorias
 utils/           format, validation
 ```
 
-El `README.md` todavía muestra `frontend/src/core/...`: la ruta real es `frontend/src/lib/core/...`. Corregilo si tocás esa sección.
-
 ## Diseño y estilo
 
 - Tokens de color, tipografía y espaciado en `src/app.css`; tema claro. Usá los tokens y las primitivas de `design-system/`; no pongas colores sueltos.
 - Íconos de interfaz: `@lucide/svelte`. **Lucide no tiene logos de marcas**: para tecnologías usá `simple-icons`.
 - Textos de la interfaz en español rioplatense (voseo: «Reintentá»).
-- Prettier: tabs, comillas simples, sin comas finales, ancho 100. ⚠ `prettier.config.js` apunta a `./src/routes/layout.css`, que no existe en el repo (el CSS global es `src/app.css`): revisalo antes de formatear con el plugin de Tailwind.
+- Prettier: tabs, comillas simples, sin comas finales, ancho 100 (`tailwindStylesheet: './src/app.css'`).
 
 ## Pruebas
 

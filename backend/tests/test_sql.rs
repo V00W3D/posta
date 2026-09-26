@@ -2,9 +2,12 @@ use tokio_postgres::{NoTls, types::Type};
 
 #[tokio::test]
 async fn register_sql_types() {
-    let url = std::env::var("TEST_DATABASE_URL").unwrap_or_else(|_| {
-        std::env::var("DATABASE_URL").expect("TEST_DATABASE_URL o DATABASE_URL")
-    });
+    let Ok(url) = std::env::var("TEST_DATABASE_URL")
+        .or_else(|_| std::env::var("DATABASE_URL"))
+    else {
+        eprintln!("sin TEST_DATABASE_URL ni DATABASE_URL: salto register_sql_types");
+        return;
+    };
     let (client, conn) = tokio_postgres::connect(&url, NoTls).await.unwrap();
     tokio::spawn(async move {
         let _ = conn.await;

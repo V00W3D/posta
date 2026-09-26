@@ -5,8 +5,7 @@
 //                  Los tipos espejan el contrato del backend (borradores/contracts.rs).
 // MAIN OPERATION: agenteApi, vozApi.
 
-import { http, BASE_URL } from '$lib/core/http';
-import { session } from '$lib/stores/session.svelte';
+import { http } from '$lib/core/http';
 import type { Posta } from '$lib/domain/posta';
 
 /** Vista previa del borrador: lo que se publicaría si está completo. */
@@ -58,35 +57,11 @@ export interface TranscribirOutput {
 }
 
 /**
- * Voz sobre fetch crudo (el WAV viaja como bytes `audio/wav`, no JSON,
- * por eso no pasa por `http.post`; la base y el Bearer salen de los
- * mismos lugares que usa `http`).
+ * Voz sobre core/http (`postRaw`: el WAV viaja como bytes `audio/wav`,
+ * no JSON; base, auth y 401 centralizados en `http`).
  */
 export const vozApi = {
 	/** Transcribe un audio WAV a texto (200; 413 si pasa los 10 MB). */
-	transcribir: async (wav: Blob): Promise<TranscribirOutput> => {
-		const auth = session.authHeaders();
-		const headers: Record<string, string> = { 'Content-Type': 'audio/wav' };
-		if (auth.token) headers['Authorization'] = `Bearer ${auth.token}`;
-		else if (auth.devUserId) headers['X-Dev-User'] = auth.devUserId;
-		const res = await fetch(`${BASE_URL}/voz/transcribir`, {
-			method: 'POST',
-			headers,
-			body: wav
-		});
-		if (!res.ok) {
-			let message = `Error del servidor (${res.status})`;
-			try {
-				const body = (await res.json()) as { error?: { message?: string } | string };
-				const err = body?.error;
-				if (typeof err === 'string') message = err;
-				else if (err?.message) message = err.message;
-			} catch {
-				// Sin JSON: queda el mensaje genérico.
-			}
-			const { ApiError } = await import('$lib/core/http');
-			throw new ApiError(message, res.status);
-		}
-		return (await res.json()) as TranscribirOutput;
-	}
+	transcribir: (wav: Blob): Promise<TranscribirOutput> =>
+		http.postRaw<TranscribirOutput>('/voz/transcribir', wav, 'audio/wav')
 };

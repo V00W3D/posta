@@ -6,8 +6,8 @@
  *
  *              La base sale de `VITE_API_URL` (`.env`) con fallback local,
  *              así `vite dev --host` funciona desde cualquier dispositivo
- *              de la red. El auth sale de `session`: hoy `X-Dev-User`, mañana
- *              `Bearer` sin tocar ninguna feature.
+ *              de la red. El auth sale de `session` con `Bearer`
+ *              (fallback `X-Dev-User` solo en `vite dev`).
  *
  *              Decisión 401: ante un 401 de cualquier endpoint salvo /login
  *              y /register, la sesión se limpia (logout silencioso, sin
@@ -102,6 +102,13 @@ function expulsarSesion(path: string): void {
 	if (path === '/login' || path === '/register') return;
 	if (redirigiendoLogin) return;
 	redirigiendoLogin = true;
+	const auth = session.authHeaders();
+	if (auth.token) {
+		fetch(`${BASE_URL}/logout`, {
+			method: 'POST',
+			headers: { Authorization: `Bearer ${auth.token}` }
+		}).catch(() => {});
+	}
 	session.logout();
 	void import('$app/navigation').then(({ goto }) =>
 		goto('/login').finally(() => (redirigiendoLogin = false))
@@ -152,5 +159,24 @@ export const http = {
 	patch: <T>(path: string, body?: unknown, opts?: RequestOptions): Promise<T> =>
 		request<T>(path, { ...opts, method: 'PATCH' }, body),
 	del: <T>(path: string, opts?: RequestOptions): Promise<T> =>
-		request<T>(path, { ...opts, method: 'DELETE' })
+		request<T>(path, { ...opts, method: 'DELETE' }),
+	/** POST binario (p. ej. WAV `audio/wav`): misma base, auth y 401 que el resto. */
+	postRaw: async <T>(path: string, body: BodyInit, contentType: string): Promise<T> => {
+		const auth = session.authHeaders();
+		const h: Record<string, string> = { 'Content-Type': contentType };
+		if (auth.token) h['Authorization'] = `Bearer ${auth.token}`;
+		else if (auth.devUserId) h['X-Dev-User'] = auth.devUserId;
+		let res: Response;
+		try {
+			res = await fetch(buildUrl(path), { method: 'POST', headers: h, body });
+		} catch {
+			throw new ApiError('No se pudo conectar con el servidor', 0);
+		}
+		if (!res.ok) {
+			const err = await toApiError(res);
+			if (err.status === 401) expulsarSesion(path);
+			throw err;
+		}
+		return (await res.json()) as T;
+	}
 };

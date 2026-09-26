@@ -205,7 +205,6 @@ describe('[COMPLETAR] pendientes', () => {	it('lista (no falla) cada marcador pe
 				if (b.tipo === 'cita') juntar(b.texto, s.id);
 			}
 		}
-		console.log(`[COMPLETAR] pendientes (${pendientes.length}):\n- ${pendientes.join('\n- ')}`);
 		expect(pendientes.length).toBeGreaterThan(0);
 	});
 });
