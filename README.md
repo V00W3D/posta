@@ -41,30 +41,25 @@ Ese es el efecto buscado: información viva, circulante, real — que la gente y
 
 ## Casos de uso principales
 
-### 1. Búsqueda agéntica por voz
+> Estado real: la cartelera, el registro/login y la transcripción de voz
+> funcionan hoy. La búsqueda y la creación "agénticas" y el reconocimiento
+> de imágenes son el objetivo del proyecto, no una capacidad actual: hoy hay
+> transcripción Whisper tiny local (`POST /voz/transcribir`) sin agente ni
+> visión, y tablas `posta_borradores*` reservadas.
+
+### 1. Búsqueda por voz (objetivo; hoy solo transcripción)
 
 Un usuario dice: *"necesito comprar una torta para un cumpleaños"*.
 
-La IA (modelo de Candle, librería de ML en Rust) transcribe la voz a texto y actúa como agente: no solo busca pastelerías, sino también locales de cumpleaños, artículos de decoración, indumentaria, lluvias de papel, velas — todo lo que tenga sentido en ese contexto.
+El objetivo es que la IA transcriba la voz y actúe como agente: no solo buscar pastelerías, sino también locales de cumpleaños, decoración, etc. Hoy la transcripción funciona; el agente conversacional con contexto de sesión está pendiente.
 
-El diálogo es continuo:
-- *"No, pero para 8 años"* → la búsqueda se redirige hacia productos y estética de esa edad.
-- *"No, para 16"* → cambia el tono completamente.
+### 2. Creación de postas (manual hoy, borrador conversacional pendiente)
 
-El agente mantiene contexto conversacional a lo largo de la sesión.
+Un usuario publica una posta desde el formulario con mapa. El objetivo es iniciar el borrador por voz (*"encontré este teléfono en X lugar..."*) y corregirlo conversacionalmente; hoy el borrador se crea y edita a mano.
 
-### 2. Creación agéntica de postas
+### 3. Reconocimiento de imágenes (pendiente)
 
-Un usuario dice: *"encontré este teléfono en X lugar, quiero encontrar a su dueño"*.
-
-Candle inicia automáticamente un borrador de posta en la sección de objetos perdidos. El usuario puede seguir corrigiendo en voz:
-- *"Pero no es Rosario de Córdoba, sino Rosario de Buenos Aires"* → la IA edita el borrador en tiempo real.
-- O el usuario edita el borrador manualmente antes de publicar.
-
-### 3. Reconocimiento de imágenes
-
-El usuario saca una foto (hamburguesa, figura de colección, libro, etc.).  
-La IA de visión identifica el objeto y busca postas relacionadas: locales de comida, tiendas de coleccionistas, librerías — todo lo pertinente al objeto fotografiado.
+El objetivo es que el usuario saque una foto y la IA de visión identifique el objeto y busque postas relacionadas. Hoy no hay visión: sin modelo ni endpoint.
 
 ---
 
@@ -90,7 +85,7 @@ La IA de visión identifica el objeto y busca postas relacionadas: locales de co
 | Autenticación | Token Bearer con tabla de sesiones (no JWT) |
 | IA — voz a texto | Funcional: `POST /voz/transcribir` (sesión, WAV crudo, tope 10 MB y 120 s, Whisper tiny local en español; 503 sin `VOZ_MODEL`) · Candle 0.11 + hound + tokenizers |
 | IA — visión | Previsto: framework Candle, modelo a definir |
-| Frontend | SvelteKit 5 (web; empaquetado Tauri pendiente) |
+| Frontend | SvelteKit 2, Svelte 5 (runes), Tailwind 4 (web; sin empaquetado Tauri) |
 | Acceso a datos | Funciones `db::query/query_one/query_opt/execute` (0 macros, sin builders) |
 
 ---
@@ -160,8 +155,10 @@ Los documentos de referencia del TFI están en [`docs/tfi/`](docs/tfi/):
 cp backend/.env.example backend/.env
 # Editar DATABASE_URL
 
-# 2. Schema (sin migraciones: se aplica directo con psql)
-psql "$DATABASE_URL" -f backend/sql/schema.sql
+# 2. Migraciones versionadas (se aplican con psql)
+for f in backend/sql/migraciones/*.up.sql; do
+  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"
+done
 psql "$DATABASE_URL" -f backend/sql/seed.sql
 
 # 3. Compilar y correr

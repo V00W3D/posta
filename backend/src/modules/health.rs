@@ -70,7 +70,7 @@ pub async fn handle() -> impl actix_web::Responder {
         },
         Ok(Err(e)) => {
             let cat = match e {
-                AppError::Unavailable => "timeout",
+                AppError::Unavailable(_) => "timeout",
                 _ => "error",
             };
             DbHealth {

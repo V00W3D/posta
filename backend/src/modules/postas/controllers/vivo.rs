@@ -23,7 +23,7 @@ async fn handler(
         .unwrap_or("desconocida")
         .to_string();
     if !crate::utils::limites::intentar_ws(&ip) {
-        return Err(AppError::Unavailable);
+        return Err(AppError::Unavailable("cupo de tablero en vivo agotado".to_string()));
     }
     let (resp, mut sesion, mut entrada) = match actix_ws::handle(&req, cuerpo) {
         Ok(t) => t,

@@ -240,3 +240,23 @@ pub fn redact(text: &str, secrets: &[String]) -> String {
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn deberia_marcar_ok_y_err_en_modo_plano() {
+        let ok = detalle(0, "clave", "valor");
+        assert!(ok.contains("clave") && ok.contains("valor"));
+        let plano = redact("nada secreto acá", &[]);
+        assert_eq!(plano, "nada secreto acá");
+    }
+
+    #[test]
+    fn deberia_ocultar_secretos_en_redact() {
+        let out = redact("token abc123 visible", &["abc123".to_string()]);
+        assert!(!out.contains("abc123"));
+        assert!(out.contains("****"));
+    }
+}

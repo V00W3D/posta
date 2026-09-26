@@ -5,6 +5,7 @@ pub mod db;
 pub mod diag;
 pub mod error;
 pub mod logfmt;
+pub mod metricas;
 pub mod migraciones;
 pub mod openapi;
 pub mod request_id;

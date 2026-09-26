@@ -12,7 +12,7 @@ pub type Conn = deadpool_postgres::Client;
 // Pide una conexión del pool; único punto de obtención.
 // Sin `init()` previo devuelve 503 en vez de panicar el worker.
 async fn cliente() -> Result<Conn, crate::utils::error::AppError> {
-    let pool = crate::config::pgsql::try_pool().ok_or(crate::utils::error::AppError::Unavailable)?;
+    let pool = crate::config::pgsql::try_pool().ok_or(crate::utils::error::AppError::Unavailable("pool no inicializado".to_string()))?;
     Ok(pool.get().await?)
 }
 

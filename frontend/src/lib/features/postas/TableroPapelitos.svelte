@@ -46,6 +46,8 @@
 	let pos = $state(new Map<string, { x: number; y: number }>());
 	let ultimoEnvio = 0;
 	let pendientes = new Map<string, { x: number; y: number }>();
+	// Posición previa confirmada por papel pendiente: rollback optimista.
+	let pendientesPrevias = new Map<string, { x: number; y: number } | null>();
 	// Cola FIFO de lotes: un POST a la vez, en orden, sin pisarse.
 	let colaEnvios: Promise<void> = Promise.resolve();
 	let ancho = $derived(anchoPano(postas.length));
@@ -499,6 +501,7 @@
 			m.set(id, pt);
 			const p = postas.find((q) => q.id === id);
 			if (p && session.esAutor(p.author_id)) {
+				if (!pendientes.has(id)) pendientesPrevias.set(id, pos.get(id) ?? null);
 				pendientes.set(id, pt);
 				movidoLocal.set(id, Date.now());
 			}
@@ -509,12 +512,19 @@
 	}
 
 	// Propósito: encola un lote (un envío a la vez, orden FIFO); cada
-	// papel se reintenta 1 vez antes del toast de error.
-	function encolarLote(lote: Map<string, { x: number; y: number }>): void {
-		colaEnvios = colaEnvios.then(() => enviarLote(lote));
+	// papel se reintenta 1 vez; si falla igual, revierte a la posición
+	// previa confirmada para no dejar la UI en un estado nunca guardado.
+	function encolarLote(
+		lote: Map<string, { x: number; y: number }>,
+		previas: Map<string, { x: number; y: number } | null>
+	): void {
+		colaEnvios = colaEnvios.then(() => enviarLote(lote, previas));
 	}
 
-	async function enviarLote(lote: Map<string, { x: number; y: number }>): Promise<void> {
+	async function enviarLote(
+		lote: Map<string, { x: number; y: number }>,
+		previas: Map<string, { x: number; y: number } | null>
+	): Promise<void> {
 		for (const [pid, p] of lote) {
 			try {
 				await postasApi.mover(pid, p.x, p.y);
@@ -522,7 +532,11 @@
 				try {
 					await postasApi.mover(pid, p.x, p.y);
 				} catch {
-					toast.show('error', 'No se pudo guardar la posición');
+					const previa = previas.get(pid);
+					const m = new Map(pos);
+					if (previa) m.set(pid, previa);
+					pos = m;
+					toast.show('error', 'No se pudo guardar la posición, se restauró la anterior');
 				}
 			}
 		}
@@ -530,10 +544,12 @@
 
 	async function volcarPendientes() {
 		const lote = new Map(pendientes);
+		const previas = new Map(pendientesPrevias);
 		pendientes.clear();
+		pendientesPrevias.clear();
 		ultimoEnvio = Date.now();
 		if (lote.size === 0) return;
-		encolarLote(lote);
+		encolarLote(lote, previas);
 	}
 
 	// Propósito: pantalla completa del paño (requestFullscreen con
@@ -1057,6 +1073,7 @@
 	// Guarda siempre encajado a la celda (el papel ya suelta encajado; acá se refuerza).
 	async function mover(id: string, x: number, y: number) {
 		const q = { x: encajarGrid(x), y: encajarGrid(y) };
+		if (!pendientes.has(id)) pendientesPrevias.set(id, pos.get(id) ?? null);
 		pos = new Map(pos).set(id, q);
 		movidoLocal.set(id, Date.now());
 		pendientes.set(id, q);

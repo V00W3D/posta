@@ -26,9 +26,10 @@ pub enum AppError {
     /// El cliente excedió un límite de intentos; lleva segundos de espera. Responde 429.
     #[error("Demasiados intentos")]
     RateLimited(u64),
-    /// La base no responde. Responde 503.
+    /// La base o un recurso limitado no responde. Lleva el detalle interno
+    /// (se loguea, al cliente va mensaje genérico). Responde 503.
     #[error("Servicio no disponible")]
-    Unavailable,
+    Unavailable(String),
     /// Capacidad apagada por configuración (ej. modelo de voz ausente).
     /// Responde 503 con el mensaje propio, no el genérico.
     #[error("{0}")]
@@ -54,7 +55,7 @@ impl AppError {
             Self::Conflict(_) => "CONFLICT",
             Self::Validation(_) => "VALIDATION",
             Self::RateLimited(_) => "TOO_MANY_REQUESTS",
-            Self::Unavailable => "UNAVAILABLE",
+            Self::Unavailable(_) => "UNAVAILABLE",
             Self::NoDisponible(_) => "UNAVAILABLE",
             Self::CuerpoMuyGrande => "PAYLOAD_TOO_LARGE",
             Self::Internal(_) => "INTERNAL",
@@ -68,7 +69,7 @@ impl AppError {
             Self::Conflict(_) => StatusCode::CONFLICT,
             Self::Validation(_) => StatusCode::BAD_REQUEST,
             Self::RateLimited(_) => StatusCode::TOO_MANY_REQUESTS,
-            Self::Unavailable => StatusCode::SERVICE_UNAVAILABLE,
+            Self::Unavailable(_) => StatusCode::SERVICE_UNAVAILABLE,
             Self::NoDisponible(_) => StatusCode::SERVICE_UNAVAILABLE,
             Self::CuerpoMuyGrande => StatusCode::PAYLOAD_TOO_LARGE,
             Self::Internal(_) => StatusCode::INTERNAL_SERVER_ERROR,
@@ -76,7 +77,7 @@ impl AppError {
     }
     fn public_message(&self) -> String {
         match self {
-            Self::Internal(_) | Self::Unavailable => "Error interno del servidor".to_string(),
+            Self::Internal(_) | Self::Unavailable(_) => "Error interno del servidor".to_string(),
             Self::NoDisponible(msg) => msg.clone(),
             _ => self.to_string(),
         }
@@ -126,19 +127,26 @@ impl From<tokio_postgres::Error> for AppError {
 
 impl From<deadpool_postgres::PoolError> for AppError {
     fn from(e: deadpool_postgres::PoolError) -> Self {
-        // Timeouts/agotamiento/cierre → 503; el resto conserva la causa en 500.
-        match e {
-            deadpool_postgres::PoolError::Timeout(_)
-            | deadpool_postgres::PoolError::Closed
-            | deadpool_postgres::PoolError::NoRuntimeSpecified => Self::Unavailable,
-            ref other => {
+        // Timeouts/agotamiento/cierre → 503 con la causa adentro (se loguea,
+        // al cliente va genérico); el resto conserva la causa en 500.
+        match &e {
+            deadpool_postgres::PoolError::Timeout(_) => {
+                Self::Unavailable(format!("pool timeout: {}", chain(&e)))
+            }
+            deadpool_postgres::PoolError::Closed => {
+                Self::Unavailable(format!("pool cerrado: {}", chain(&e)))
+            }
+            deadpool_postgres::PoolError::NoRuntimeSpecified => {
+                Self::Unavailable(format!("pool sin runtime: {}", chain(&e)))
+            }
+            other => {
                 // Sin mirar texto: solo un timeout de E/S real es 503, el resto es 500.
                 let es_timeout_io = crate::utils::diag::buscar::<std::io::Error>(other)
                     .is_some_and(|io| io.kind() == std::io::ErrorKind::TimedOut);
                 if es_timeout_io {
-                    Self::Unavailable
+                    Self::Unavailable(format!("io timeout: {}", chain(&e)))
                 } else {
-                    Self::Internal(chain(other))
+                    Self::Internal(chain(&e))
                 }
             }
         }
@@ -149,10 +157,19 @@ impl From<deadpool_postgres::PoolError> for AppError {
     fn error_response(&self) -> HttpResponse {
         // El request-id viaja en el span del middleware: el log central lo
         // incluye sin tocar el envelope `{error:{code,message}}`.
+        // Una sola vez, en el borde: el nivel refleja la naturaleza del error
+        // (errores-21, logging-4). Tráfico esperado (4xx de negocio) en info,
+        // rate-limit en warn (síntoma visible), fallos reales (5xx) en error.
+        // Campos estructurados + request_id del span: sin PII ni secretos.
         match self {
-            Self::Internal(e) => tracing::error!("app error 5xx: {e}"),
-            Self::Unavailable => tracing::error!("app error 5xx: pool"),
-            _ => tracing::warn!("app error 4xx: {} {}", self.code(), self.public_message()),
+            Self::Internal(e) => tracing::error!(code = self.code(), causa = %e, "app error 5xx"),
+            Self::Unavailable(detalle) => {
+                tracing::error!(code = self.code(), causa = %detalle, "app error 5xx")
+            }
+            Self::RateLimited(_) => {
+                tracing::warn!(code = self.code(), "app error 429")
+            }
+            _ => tracing::info!(code = self.code(), mensaje = %self.public_message(), "app error 4xx"),
         }
         let body = serde_json::json!({
             "error": { "code": self.code(), "message": self.public_message() }
@@ -211,8 +228,12 @@ impl From<uuid::Error> for AppError {
 impl From<std::io::Error> for AppError {
     fn from(e: std::io::Error) -> Self {
         match e.kind() {
-            std::io::ErrorKind::ConnectionRefused => AppError::Unavailable,
-            std::io::ErrorKind::TimedOut => AppError::Unavailable,
+            std::io::ErrorKind::ConnectionRefused => {
+                AppError::Unavailable(format!("conexión rehusada: {}", chain(&e)))
+            }
+            std::io::ErrorKind::TimedOut => {
+                AppError::Unavailable(format!("timeout io: {}", chain(&e)))
+            }
             _ => AppError::Internal(e.to_string()),
         }
     }

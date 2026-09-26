@@ -138,3 +138,48 @@ pub fn validar_requeridos(
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::modules::postas::contracts::crear::PostaItemInput;
+    use crate::modules::postas::contracts::PlantillaItem;
+
+    fn renglon(kind: &str, required: bool) -> PlantillaItem {
+        PlantillaItem {
+            kind: kind.to_string(),
+            key: format!("{kind}_k"),
+            label_es: kind.to_string(),
+            required,
+            hint: None,
+        }
+    }
+
+    fn item(kind: &str) -> PostaItemInput {
+        PostaItemInput {
+            kind: kind.to_string(),
+            label: None,
+            data: serde_json::Value::Null,
+        }
+    }
+
+    #[test]
+    fn deberia_aceptar_cuando_estan_todos_los_requeridos() {
+        let esquema = vec![renglon("image", true), renglon("attribute", true)];
+        let items = vec![item("image"), item("attribute")];
+        assert!(validar_requeridos(&esquema, &items).is_ok());
+    }
+
+    #[test]
+    fn deberia_rechazar_cuando_falta_un_requerido() {
+        let esquema = vec![renglon("image", true), renglon("attribute", false)];
+        let items = vec![item("attribute")];
+        let err = validar_requeridos(&esquema, &items).unwrap_err();
+        assert!(matches!(err, AppError::Validation(_)));
+    }
+
+    #[test]
+    fn deberia_aceptar_esquema_vacio_sin_items() {
+        assert!(validar_requeridos(&[], &[]).is_ok());
+    }
+}

@@ -56,12 +56,22 @@ where
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty() && s.len() <= 128)
             .unwrap_or_else(|| uuid::Uuid::new_v4().to_string());
+        // Método y path se copian antes de mover el request al servicio.
+        let metodo = req.method().to_string();
+        let ruta = req.path().to_string();
         req.extensions_mut().insert(RequestIdValue(id.clone()));
         let span = tracing::info_span!("request", request_id = %id);
         let fut = self.service.call(req);
         Box::pin(async move {
             let _guard = span.entered();
+            let inicio = std::time::Instant::now();
             let mut res = fut.await?;
+            let latencia_ms = inicio.elapsed().as_millis() as u64;
+            let estado = res.status().as_u16();
+            // RED mínimo vía logs estructurados: rate + errors + duration por
+            // request, correlacionado por request_id del span. Sin PII.
+            crate::utils::metricas::observar(estado, latencia_ms);
+            tracing::info!(metodo = %metodo, ruta = %ruta, estado, latencia_ms, "request completado");
             res.response_mut().headers_mut().insert(
                 actix_web::http::header::HeaderName::from_static("x-request-id"),
                 actix_web::http::header::HeaderValue::from_str(&id)

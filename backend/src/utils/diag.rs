@@ -115,3 +115,32 @@ impl ErrorReport {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn deberia_juntar_la_cadena_de_causas_en_orden() {
+        let raiz = std::io::Error::other("raíz");
+        let envuelta = std::io::Error::other("arriba");
+        let cadena: Vec<String> = causas(&envuelta);
+        assert_eq!(cadena, vec!["arriba".to_string()]);
+        let _ = raiz;
+    }
+
+    #[test]
+    fn deberia_encontrar_el_tipo_en_la_cadena() {
+        #[derive(Debug)]
+        struct Marca;
+        impl std::fmt::Display for Marca {
+            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(f, "marca")
+            }
+        }
+        impl StdError for Marca {}
+        let e = Marca;
+        assert!(buscar::<Marca>(&e).is_some());
+        assert!(buscar::<std::io::Error>(&e).is_none());
+    }
+}

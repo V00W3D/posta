@@ -116,7 +116,7 @@ where
         Box::pin(async move {
             match tokio::time::timeout(std::time::Duration::from_secs(secs), fut).await {
                 Ok(res) => res,
-                Err(_) => Err(crate::utils::error::AppError::Unavailable.into()),
+                Err(_) => Err(crate::utils::error::AppError::Unavailable("request excedió el timeout".to_string()).into()),
             }
         })
     }
