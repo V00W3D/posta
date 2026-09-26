@@ -9,10 +9,11 @@ export interface PagedPreviewer {
 
 /** Regla @page única de la carpeta (misma que documento.css): se pasa como
  *  inline a Paged.js porque el escaneo automático cae a Letter en este build.
- *  El test compara size + márgenes contra documento.css (no-frágil: solo
- *  tokens clave, no el texto entero). */
+ *  Las cajas de margen nativas van anuladas (Chromium las ubica fuera del
+ *  área de texto y su contenido no es extraíble); el encabezado/pie real es
+ *  DOM inyectado por hoja. El test compara size + márgenes (no-frágil). */
 export const AT_PAGE_CARPETA =
-	'@page{size:A4;margin:24mm 16mm 20mm 16mm;@top-left{content:"UTN-FRT";font-family:"Figtree",sans-serif;font-size:8.5pt;color:#55565c;border-bottom:0.5pt solid #c9c4b8;padding-bottom:3pt}@top-center{content:"";border-bottom:0.5pt solid #c9c4b8}@top-right{content:string(titulo-corriente,first);font-family:"Figtree",sans-serif;font-size:8.5pt;color:#55565c;text-align:right;border-bottom:0.5pt solid #c9c4b8;padding-bottom:3pt}@bottom-left{content:"Posta \\2014 Trabajo Final Integrador";font-family:"Figtree",sans-serif;font-size:8.5pt;color:#55565c;border-top:0.5pt solid #c9c4b8;padding-top:3pt}@bottom-right{content:"P\\00e1gina " counter(page) " de " counter(pages);font-family:"Figtree",sans-serif;font-size:8.5pt;color:#55565c;text-align:right;border-top:0.5pt solid #c9c4b8;padding-top:3pt}} @page portada{margin:20mm 16mm 20mm 16mm;@top-left{content:none;border:none}@top-center{content:none;border:none}@top-right{content:none;border:none}@bottom-left{content:none;border:none}@bottom-right{content:none;border:none}} .doc-portada{page:portada;break-after:page} .doc-seccion{break-before:page} .doc-indice{break-after:page} h2{string-set:titulo-corriente content()}';
+	'@page{size:A4;margin:24mm 16mm 20mm 16mm;@top-left{content:none;border:none}@top-center{content:none;border:none}@top-right{content:none;border:none}@bottom-left{content:none;border:none}@bottom-right{content:none;border:none}} @page portada{margin:20mm 16mm 20mm 16mm;@top-left{content:none;border:none}@top-center{content:none;border:none}@top-right{content:none;border:none}@bottom-left{content:none;border:none}@bottom-right{content:none;border:none}} .doc-portada{page:portada;break-after:page} .doc-seccion{break-before:page} .doc-indice{break-after:page} h2{string-set:titulo-corriente content()}';
 
 /** Importa Paged.js diferido (solo se usa en /carpeta). */
 // Propósito: aislar import sin tipos; falla si pagedjs no está instalado.

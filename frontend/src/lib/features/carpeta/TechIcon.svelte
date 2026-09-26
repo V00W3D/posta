@@ -60,7 +60,7 @@ const fill = $derived(
 		</svg>
 	</span>
 {:else}
-	<code class="distintivo" style="font-size: {Math.max(9, size * 0.45)}px">{icono.texto}</code>
+	<code class="distintivo" style="font-size: {Math.max(12, size * 0.6)}px">{icono.texto}</code>
 {/if}
 
 <style>

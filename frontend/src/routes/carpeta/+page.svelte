@@ -34,6 +34,39 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 		if (impresionBloqueada) return;
 		window.print();
 	}
+	// Propósito: encabezado/pie como texto DOM real por hoja (extraíble por
+	// pdftotext); las cajas @page nativas no sirven: Chromium las ubica fuera
+	// del área de texto y su `content:` no se extrae. La portada (hoja 1) queda limpia.
+	function inyectarEncabezadoPie(destino: Element): void {
+		const hojas = Array.from(destino.querySelectorAll('.pagedjs_page'));
+		const total = hojas.length;
+		let corrido = '';
+		hojas.forEach((hoja, i) => {
+			const area = hoja.querySelector('.pagedjs_area');
+			const h2 = area?.querySelector('h2');
+			if (h2?.textContent?.trim()) corrido = h2.textContent.trim().replace(/\s+/g, ' ');
+			if (i === 0) return;
+			const cab = document.createElement('div');
+			cab.className = 'doc-pagina-cabecera';
+			cab.setAttribute('aria-hidden', 'true');
+			const izq = document.createElement('span');
+			izq.textContent = 'UTN-FRT';
+			const der = document.createElement('span');
+			der.className = 'doc-titulo-corrido';
+			der.textContent = corrido;
+			cab.append(izq, der);
+			const pie = document.createElement('div');
+			pie.className = 'doc-pagina-pie';
+			pie.setAttribute('aria-hidden', 'true');
+			const pieIzq = document.createElement('span');
+			pieIzq.textContent = 'Posta — Trabajo Final Integrador';
+			const pieDer = document.createElement('span');
+			pieDer.className = 'doc-num-pag';
+			pieDer.textContent = `Página ${i + 1} de ${total}`;
+			pie.append(pieIzq, pieDer);
+			hoja.append(cab, pie);
+		});
+	}
 	// Propósito: componer hojas A4; avisa y bloquea impresión si Paged.js falla.
 	onMount(async () => {
 		if (!browser) return;
@@ -49,6 +82,7 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 			// por escaneo automático (cae a Letter): el inline va a Paged.js, el CSS a impresión.
 			// Test en contenido.test.ts compara size + márgenes (no-frágil).
 			await new Previewer().preview(limpio, [{ inline: AT_PAGE_CARPETA }], destino);
+			inyectarEncabezadoPie(destino);
 			paginado = true;
 			document.body.dataset.carpetaLista = 'true';
 		} catch (e) {
