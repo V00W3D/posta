@@ -98,6 +98,8 @@
 	// Avisos: eventos del WS llegados con el panel Actividad cerrado.
 	let actividadAbierta = $state(false);
 	let noVistos = $state(0);
+	// Selector de pilas: abre la lista de pilas para elegir el explorador.
+	let selectorPilas = $state(false);
 	// Deep-link: posta resaltada al llegar con ?posta=ID.
 	let resaltada = $state<string | null>(null);
 	let vistaEnlaceAplicada = $state(false);
@@ -658,6 +660,7 @@
 	// Escape global: cierra el tour aunque el foco esté fuera del diálogo.
 	function teclaTourGlobal(e: KeyboardEvent) {
 		if (e.key === 'Escape' && tour >= 0) cerrarTour();
+		else if (e.key === 'Escape' && selectorPilas) selectorPilas = false;
 	}
 
 	// Propósito: centra la cámara en coordenadas del paño, esperando al
@@ -1037,7 +1040,7 @@
 
 <svelte:window onkeydown={teclaZoom} />
 
-<div class="mb-3 flex shrink-0 items-center justify-between gap-2">
+<div class="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2">
 	<p
 		class="text-caption text-ink-600"
 		role="status"
@@ -1049,7 +1052,45 @@
 			class:bg-caution={estadoVivo !== 'en-vivo'}
 			aria-hidden="true"
 		></span>{estadoVivo === 'en-vivo' ? 'en vivo' : 'reconectando…'}{#if estadoVivo === 'en-vivo' && !limpio} · {textoPresencia(presencia)}{/if}</p>
-	<div class="flex items-center gap-1" role="toolbar" aria-label="Vista del tablón">
+	<div class="toolbar-feria flex max-w-full flex-wrap items-center gap-1 overflow-x-auto" role="toolbar" aria-label="Vista del tablón">
+		<div class="relative shrink-0">
+			<button
+				type="button"
+				class="cursor-pointer border border-ink-900 bg-paper px-2 py-1 text-micro font-bold shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+				aria-label={pilas.length > 0 ? `Pilas, ${pilas.length} para explorar` : 'Pilas: todavía no hay pilas'}
+				title={pilas.length > 0 ? 'Elegí una pila para explorar' : 'Todavía no hay pilas: se arman cuando dos papelitos se solapan'}
+				aria-expanded={selectorPilas}
+				aria-haspopup="listbox"
+				disabled={pilas.length === 0}
+				onclick={() => (selectorPilas = !selectorPilas)}
+			>
+				🗂️ Pilas{#if pilas.length > 0} ({pilas.length}){/if}
+			</button>
+			{#if selectorPilas && pilas.length > 0}
+				<ul
+					role="listbox"
+					aria-label="Pilas del tablón"
+					class="absolute top-full left-0 z-50 mt-1 max-h-64 w-64 overflow-auto border-2 border-ink-900 bg-paper shadow-md"
+				>
+					{#each pilas as pila, k (clavePila(pila))}
+						{@const arriba = postas.find((p) => p.id === ordenVisible(pila)[ordenVisible(pila).length - 1])}
+						<li role="option" aria-selected={false}>
+							<button
+								type="button"
+								class="block w-full cursor-pointer px-3 py-2 text-left hover:bg-ink-200"
+								onclick={() => {
+									selectorPilas = false;
+									abrirExplorador(pila);
+								}}
+							>
+								<span class="block truncate text-body font-bold text-ink-900">{pila.length} acá: {arriba?.titulo ?? `pila ${k + 1}`}</span>
+								<span class="block text-caption text-ink-600">{categorias.etiquetaDe(arriba?.categoria ?? '')}</span>
+							</button>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</div>
 		<button
 			type="button"
 			class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
@@ -1227,7 +1268,13 @@
 						class="cursor-pointer border-2 border-ink-900 bg-caution px-3 py-1 text-body font-black shadow-md"
 						aria-label="+{debajo} debajo de {p.titulo}. Tocá para abrir el explorador de la pila; mantené pulsado para espiar la de arriba"
 						title="+{debajo} debajo — tocá para abrir el explorador, mantené para espiar"
-						onclick={() => abrirExplorador(pila)}
+						onclick={() => {
+							if (peek !== null) {
+								soltarPeek();
+								return;
+							}
+							abrirExplorador(pila);
+						}}
 						onpointerdown={() => empezarPeek(p.id)}
 						onpointerup={soltarPeek}
 						onpointerleave={soltarPeek}
@@ -1281,7 +1328,7 @@
 	{#if !limpio}
 		<button
 			type="button"
-			class="absolute bottom-3 left-3 z-30 h-20 w-32 cursor-pointer border-2 border-ink-900 bg-paper/90"
+			class="minimapa-flotante absolute bottom-3 left-3 z-30 h-20 w-32 cursor-pointer border-2 border-ink-900 bg-paper/90 shadow-md"
 			aria-label="Minimapa del tablón: tocá para saltar la cámara ahí"
 			title="Minimapa: tocá para saltar"
 			onclick={saltarMinimap}
@@ -1441,10 +1488,32 @@
 			radial-gradient(rgb(0 0 0 / 0.35) 1px, transparent 1.4px),
 			repeating-linear-gradient(93deg, transparent 0 46px, rgb(0 0 0 / 0.2) 46px 48px, transparent 48px 96px);
 	}
+	/* Toolbar feria: aire propio, scroll horizontal en móvil, botones que no se aplastan. */
+	.toolbar-feria {
+		scrollbar-width: thin;
+		-webkit-overflow-scrolling: touch;
+	}
+	.toolbar-feria > button, .toolbar-feria > div > button { flex-shrink: 0; }
+	.toolbar-feria input[type='search'] { min-width: 8rem; }
+	/* Paneles sobre el paño: estética feria coherente (borde, sombra, aire). */
+	.panel-feria {
+		border: 2px solid var(--color-ink-900);
+		background: color-mix(in srgb, var(--color-paper) 96%, transparent);
+		box-shadow: var(--shadow-md);
+	}
+	.marco-madera.noche ~ .panel-actividad,
+	.marco-madera.noche .panel-flotante {
+		color-scheme: light;
+	}
+	@media (max-width: 480px) {
+		.toolbar-feria { max-width: 100%; padding-bottom: 2px; }
+		/* Explorador y minimapa a ancho completo usable en 390px. */
+		.minimapa-flotante { display: none; }
+	}
 </style>
 <!-- Actividad reciente: superficie única (la campanita la abre y resetea avisos) -->
 {#if actividadAbierta && !limpio}
-	<section aria-label="Actividad reciente del tablero" class="mt-3 shrink-0 border border-ink-300 bg-paper px-3 py-2">
+	<section aria-label="Actividad reciente del tablero" class="panel-actividad panel-feria mt-3 shrink-0 border border-ink-300 bg-paper px-3 py-2">
 		<h2 class="text-body font-bold">Actividad</h2>
 		{#if actividad.length === 0}
 			<p class="mt-1 text-caption text-ink-600">Todavía no hubo movimientos en vivo.</p>

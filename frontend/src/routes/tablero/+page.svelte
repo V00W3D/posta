@@ -99,11 +99,11 @@
 <header
 	class="flex shrink-0 flex-wrap items-center gap-2 border-b border-ink-300 bg-paper/95 px-3 py-2 backdrop-blur"
 >
-	<a href="/" class="font-display text-xl font-black tracking-tight text-ink-900">Posta</a>
-	<div class="min-w-0 flex-1">
+	<a href="/" class="shrink-0 font-display text-xl font-black tracking-tight text-ink-900">Posta</a>
+	<div class="min-w-0 flex-1 overflow-x-auto">
 		<CategoryFilter elegida={categoriaElegida} onselect={(s) => (categoriaElegida = s)} />
 	</div>
-	<div class="flex items-center gap-2">
+	<div class="flex shrink-0 items-center gap-2">
 		{#if session.autenticado}
 			<Button variant="brand" size="sm" onclick={publicar}>
 				<PenLine size={14} />

@@ -192,6 +192,16 @@
 	.fuente-display :global(h3) {
 		font-family: var(--font-display);
 	}
+	/* Tipografía del papelito: título con aire, cuerpo legible, meta compacta. */
+	.papelito :global(h3) {
+		line-height: 1.25;
+		letter-spacing: -0.01em;
+		margin-bottom: 0.25rem;
+		text-wrap: balance;
+	}
+	.papelito :global(p) {
+		line-height: 1.45;
+	}
 	.fuente-texto :global(h3) {
 		font-family: var(--font-body);
 	}

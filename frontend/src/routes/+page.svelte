@@ -17,33 +17,33 @@
 </svelte:head>
 
 <header class="border-b border-ink-300 bg-paper px-4 py-3">
-	<div class="mx-auto flex max-w-5xl items-center justify-between">
+	<div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
 		<p class="font-display text-2xl font-black tracking-tight text-ink-900">Posta</p>
-		<div class="flex gap-2">
+		<div class="flex shrink-0 gap-2">
 			<Button variant="secondary" size="sm" onclick={() => goto('/register')}>Registrarse</Button>
 			<Button variant="brand" size="sm" onclick={() => goto('/login')}>Entrar</Button>
 		</div>
 	</div>
 </header>
 
-<main class="mx-auto max-w-5xl px-4">
+<main class="mx-auto max-w-5xl px-4 sm:px-6">
 	<!-- Hero -->
-	<section class="py-14 text-center sm:py-20" aria-labelledby="hero">
-		<h1 id="hero" class="font-display text-4xl font-black tracking-tight text-ink-900 sm:text-6xl">
+	<section class="py-10 text-center sm:py-20" aria-labelledby="hero">
+		<h1 id="hero" class="font-display text-3xl font-black tracking-tight text-balance text-ink-900 sm:text-6xl">
 			La cartelera hiperlocal del barrio
 		</h1>
-		<p class="mx-auto mt-4 max-w-2xl text-body text-ink-600">
+		<p class="mx-auto mt-4 max-w-2xl text-body text-ink-600 sm:text-body-lg">
 			Lo que vendés, buscás, encontraste o querés avisar, pegado en el tablón que miran tus
 			vecinos. Con ubicación verificada del barrio, sin algoritmos en el medio.
 		</p>
-		<div class="mt-6 flex flex-wrap justify-center gap-3">
+		<div class="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
 			<Button variant="brand" onclick={() => goto('/tablero')}>Abrir el tablero</Button>
 			<Button variant="secondary" onclick={() => goto('/register')}>Crear mi cuenta</Button>
 		</div>
 	</section>
 
 	<!-- Cómo funciona -->
-	<section class="grid gap-4 pb-14 sm:grid-cols-3" aria-label="Cómo funciona">
+	<section class="grid gap-4 pb-12 sm:grid-cols-3 sm:pb-14" aria-label="Cómo funciona">
 		<article class="border-2 border-ink-900 bg-paper p-5" style="rotate: -0.6deg;">
 			<p class="text-micro font-bold tracking-widest text-brand uppercase">1 · Publicá</p>
 			<h2 class="mt-1 font-display text-xl font-bold">Contá qué necesitás</h2>
@@ -97,3 +97,15 @@
 		</p>
 	</section>
 </main>
+
+<footer class="border-t border-ink-300 px-4 py-6">
+	<div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
+		<p class="font-display text-lg font-black text-ink-900">Posta</p>
+		<p class="text-caption text-ink-600">La cartelera hiperlocal del barrio · hecha por vecinos</p>
+		<nav aria-label="Enlaces del sitio" class="flex gap-4">
+			<a href="/tablero" class="text-caption font-semibold underline hover:text-brand">Tablero</a>
+			<a href="/register" class="text-caption font-semibold underline hover:text-brand">Crear cuenta</a>
+			<a href="/login" class="text-caption font-semibold underline hover:text-brand">Entrar</a>
+		</nav>
+	</div>
+</footer>

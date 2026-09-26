@@ -92,7 +92,7 @@ $effect(() => {
 	bind:this={panelRef}
 	aria-label="Explorador de la pila, {postas.length} postas"
 	tabindex="-1"
-	class="explorador absolute top-0 right-0 bottom-0 z-40 flex w-72 flex-col border-l-2 border-ink-900 bg-paper/98 shadow-lg"
+	class="explorador panel-feria absolute top-0 right-0 bottom-0 z-40 flex w-72 max-w-full flex-col border-l-2 border-ink-900 bg-paper/98 shadow-lg"
 >
 	<header class="flex items-center justify-between gap-2 border-b border-ink-300 px-3 py-2">
 		<h2 class="text-body font-black text-ink-900">📌 {postas.length} postas</h2>
@@ -186,6 +186,11 @@ $effect(() => {
 {/if}
 
 <style>
+	.panel-feria {
+		border: 2px solid var(--color-ink-900);
+		background: color-mix(in srgb, var(--color-paper) 98%, transparent);
+		box-shadow: var(--shadow-md);
+	}
 	.explorador {
 		animation: entrar 180ms var(--ease-out);
 	}
