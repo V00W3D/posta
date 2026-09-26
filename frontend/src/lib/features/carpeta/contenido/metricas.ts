@@ -10,14 +10,15 @@
 //                  plantilla, zona/verificar, zonas) + 4 de borradores
 //                  (crear, turno, publicar, descartar) + 1 de voz
 //                  (POST /voz/transcribir, WAV→texto whisper-tiny local) +
-//                  3 de admin (listar, rol, baja) + GET/HEAD / de salud = 35.
+//                  3 de admin (listar, rol, baja) + GET/HEAD / de salud
+//                  (liveness) + GET /lista (readiness) = 36.
 // DEFINES: METRICAS y METRICAS_SISTEMA (medido el 26/09/2026).
 
 export type Metrica = { valor: number; etiqueta: string; unidad?: string };
 export const METRICAS_SISTEMA: Record<string, Metrica> = {
 	testsFrontend: { valor: 122, etiqueta: 'Tests frontend', unidad: '' },
 	testsFrontendArchivos: { valor: 13, etiqueta: 'Archivos de test FE' },
-	endpoints: { valor: 35, etiqueta: 'Endpoints' },
+	endpoints: { valor: 36, etiqueta: 'Endpoints' },
 	tablas: { valor: 16, etiqueta: 'Tablas' },
 	vistas: { valor: 4, etiqueta: 'Vistas' },
 	funcionesDb: { valor: 4, etiqueta: 'Funciones DB' },

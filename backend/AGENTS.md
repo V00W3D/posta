@@ -9,7 +9,7 @@ modules/auth/contracts.rs     Input+Output (+ ToSchema, validación)
 modules/auth/services.rs      execute + helpers del service
 modules/auth/controllers.rs   struct Register + impl Endpoint (declaración)
 modules/auth/users.rs         puerta de persistencia compartida del dominio
-modules/health.rs               contrato+service+ruta de GET+HEAD / (salud, objeto plano)
+modules/health.rs               contrato+service+ruta de GET / (liveness, objeto plano), HEAD / y GET /lista (readiness con base)
 config/mod.rs         Config (database_url, bind_addr, pool, cors_origins)
 config/pgsql.rs       POOL OnceLock + init() con SELECT 1 + pool() (consume utils::config)
 config/http.rs        serve(): banner [TOKIO-PG], tabla de rutas reales, run() (consume utils/*)

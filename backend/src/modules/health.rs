@@ -11,7 +11,23 @@ use crate::utils::res;
 use crate::utils::routes::{Access, DocMeta, DocResponse, Method};
 use crate::utils::routes::{Entry, endpoint};
 
-/// Estado del servicio y la base. Objeto plano para monitores.
+/// Estado vivo del proceso, sin dependencias. Objeto plano para liveness.
+#[derive(Serialize, ToSchema)]
+pub struct Live {
+    /// Estado general: siempre `ok` si el proceso responde.
+    #[schema(value_type = String)]
+    pub status: &'static str,
+    /// Nombre del servicio (`posta-backend`).
+    #[schema(value_type = String)]
+    pub service: &'static str,
+    /// Versión del binario.
+    #[schema(value_type = String)]
+    pub version: &'static str,
+    /// Segundos desde el arranque.
+    pub uptime_s: u64,
+}
+
+/// Estado del servicio y la base. Objeto plano para readiness.
 #[derive(Serialize, ToSchema)]
 pub struct Health {
     /// Estado general: `ok`, o `degraded` si la base falla.
@@ -48,9 +64,30 @@ pub fn mark_start() {
     START.set(Instant::now()).ok();
 }
 
-/// Responde el estado con 200 (`ok`) o 503 (`degraded`), con
-/// `Cache-Control: no-store` para que los monitores vean siempre el actual.
+/// Liveness puro: proceso vivo, siempre 200 sin tocar la base ni ninguna
+/// dependencia. Falla solo si el worker no responde.
 pub async fn handle() -> impl actix_web::Responder {
+    // Sin `mark_start()` previo (bug de arranque) el uptime va en 0 en vez
+    // de panicar el worker: la salud nunca tira el servidor.
+    let uptime = START.get().map(|s| s.elapsed().as_secs()).unwrap_or(0);
+    let body = Live {
+        status: "ok",
+        service: "posta-backend",
+        version: env!("CARGO_PKG_VERSION"),
+        uptime_s: uptime,
+    };
+    let mut res = res::status(200).json(body);
+    res.headers_mut().insert(
+        actix_web::http::header::CACHE_CONTROL,
+        actix_web::http::header::HeaderValue::from_static("no-store"),
+    );
+    res
+}
+
+/// Readiness: chequea la base (`SELECT 1` con 2 segundos de espera).
+/// Responde 200 (`ok`) o 503 (`degraded`), con `Cache-Control: no-store`
+/// para que los orquestadores vean siempre el estado actual.
+pub async fn handle_ready() -> impl actix_web::Responder {
     let start = Instant::now();
     let db_status = match tokio::time::timeout(
         std::time::Duration::from_secs(2),
@@ -104,26 +141,10 @@ pub async fn handle() -> impl actix_web::Responder {
     res
 }
 
-/// Chequea la base igual que `handle` pero responde solo el estado, sin cuerpo
-/// JSON: es lo que monitorean los `HEAD /`.
+/// Liveness sin cuerpo: `HEAD /` responde 200 sin tocar la base, igual que
+/// `GET /` pero sin JSON.
 pub async fn handle_head() -> impl actix_web::Responder {
-    let db_ok = tokio::time::timeout(
-        std::time::Duration::from_secs(2),
-        db::query(
-            r#"
-            SELECT 1
-            "#,
-            &[],
-        ),
-    )
-    .await
-    .is_ok_and(|r| r.is_ok());
-    let mut res = actix_web::HttpResponse::build(if db_ok {
-        actix_web::http::StatusCode::OK
-    } else {
-        actix_web::http::StatusCode::SERVICE_UNAVAILABLE
-    })
-    .finish();
+    let mut res = actix_web::HttpResponse::Ok().finish();
     res.headers_mut().insert(
         actix_web::http::header::CACHE_CONTROL,
         actix_web::http::header::HeaderValue::from_static("no-store"),
@@ -131,9 +152,18 @@ pub async fn handle_head() -> impl actix_web::Responder {
     res
 }
 
-// La doc de la spec vive una sola vez acá; GET y HEAD la comparten.
-const HEALTH_DOCS: &str = "`200` si la base responde, `503` si no. En ambos casos devuelve el mismo objeto para diagnosticar.";
-const HEALTH_RESPONSES: &[DocResponse] = &[
+// La doc de cada sonda vive una sola vez acá.
+const LIVE_DOCS: &str = "Liveness: `200` siempre que el proceso responda. No toca la base ni dependencias: para saber si el proceso está vivo.";
+const LIVE_RESPONSES: &[DocResponse] = &[DocResponse {
+    code: 200,
+    schema: "Live",
+    about: "Proceso vivo.",
+    example: Some(
+        r#"{"status":"ok","service":"posta-backend","version":"0.1.0","uptime_s":513}"#,
+    ),
+}];
+const READY_DOCS: &str = "Readiness: `200` si la base responde, `503` si no. En ambos casos devuelve el mismo objeto para diagnosticar. Para saber si atiende tráfico.";
+const READY_RESPONSES: &[DocResponse] = &[
     DocResponse {
         code: 200,
         schema: "Health",
@@ -152,20 +182,90 @@ const HEALTH_RESPONSES: &[DocResponse] = &[
     },
 ];
 
-/// Registra `GET /` y su alias `HEAD /` en el registro único. Son dos Entry
-/// porque monitorean distinto (con cuerpo / sin cuerpo), pero documentan uno:
-/// por eso este archivo expone `routes()` y no `route()`.
+/// Registra `GET /` (liveness), su alias `HEAD /` (liveness sin cuerpo) y
+/// `GET /lista` (readiness con chequeo de base) en el registro único.
 pub fn routes() -> Vec<Entry> {
-    let meta = || DocMeta {
-        about: "Salud del servicio y la base",
-        tag: "salud",
-        docs: Some(HEALTH_DOCS),
-        request: None,
-        request_example: None,
-        responses: HEALTH_RESPONSES,
-    };
     vec![
-        endpoint(Method::Get, "/", Access::Public, meta(), handle),
-        endpoint(Method::Head, "/", Access::Public, meta(), handle_head),
+        endpoint(
+            Method::Get,
+            "/",
+            Access::Public,
+            DocMeta {
+                about: "Liveness: proceso vivo",
+                tag: "salud",
+                docs: Some(LIVE_DOCS),
+                request: None,
+                request_example: None,
+                responses: LIVE_RESPONSES,
+            },
+            handle,
+        ),
+        endpoint(
+            Method::Head,
+            "/",
+            Access::Public,
+            DocMeta {
+                about: "Liveness sin cuerpo",
+                tag: "salud",
+                docs: Some(LIVE_DOCS),
+                request: None,
+                request_example: None,
+                responses: LIVE_RESPONSES,
+            },
+            handle_head,
+        ),
+        endpoint(
+            Method::Get,
+            "/lista",
+            Access::Public,
+            DocMeta {
+                about: "Readiness: servicio y base",
+                tag: "salud",
+                docs: Some(READY_DOCS),
+                request: None,
+                request_example: None,
+                responses: READY_RESPONSES,
+            },
+            handle_ready,
+        ),
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use actix_web::test;
+
+    // Liveness no toca la base: responde 200 aun sin pool inicializado.
+    #[actix_web::test]
+    async fn liveness_sin_db() {
+        let app = test::init_service(actix_web::App::new().route("/", actix_web::web::get().to(handle))).await;
+        let req = test::TestRequest::get().uri("/").to_request();
+        let resp = test::call_service(&app, req).await;
+        assert_eq!(resp.status(), actix_web::http::StatusCode::OK);
+        let body = test::read_body(resp).await;
+        let v: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(v["status"], "ok");
+        assert_eq!(v["service"], "posta-backend");
+        assert!(v.get("db").is_none());
+    }
+
+    // Readiness sin base: 503 con el objeto de diagnóstico.
+    #[actix_web::test]
+    async fn readiness_sin_db_503() {
+        let app = test::init_service(
+            actix_web::App::new().route("/lista", actix_web::web::get().to(handle_ready)),
+        )
+        .await;
+        let req = test::TestRequest::get().uri("/lista").to_request();
+        let resp = test::call_service(&app, req).await;
+        assert_eq!(
+            resp.status(),
+            actix_web::http::StatusCode::SERVICE_UNAVAILABLE
+        );
+        let body = test::read_body(resp).await;
+        let v: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(v["status"], "degraded");
+        assert_eq!(v["db"]["status"], "error");
+    }
 }
