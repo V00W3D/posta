@@ -202,7 +202,7 @@ fn a_mono(xs: &[f32], canales: u16) -> Vec<f32> {
     if canales == 1 {
         return xs.to_vec();
     }
-    xs.chunks_exact(2).map(|p| (p[0] + p[1]) / 2.0).collect()
+    xs.as_chunks::<2>().0.iter().map(|p| (p[0] + p[1]) / 2.0).collect()
 }
 
 /// Remuestreo lineal hasta la frecuencia destino (solo achica o agranda en
