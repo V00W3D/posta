@@ -1,7 +1,7 @@
 //! Service de recovery: emite un token de 60 minutos al email registrado
 //! (siempre 200, sin oráculo) y resetea la clave con Argon2 marcando el
-//! token como usado y revocando todas las sesiones del usuario en la misma
-//! transacción (clave nueva = sesiones viejas mueren). El canal es de mentira
+//! token como usado y revocando todas las sesiones y refresh del usuario en
+//! la misma transacción (clave nueva = sesiones y refresh viejos mueren). El canal es de mentira
 //! al log, como verify.
 //!
 //! Anti-spam: `POST /recovery/request` se limita a 5 intentos por email
@@ -118,9 +118,10 @@ pub async fn request(input: RequestInput, ip: &str) -> Result<RequestOutput, App
 }
 
 /// Resetea la clave con el token: lo compara por hash, marca el token usado,
-/// actualiza el hash Argon2 y revoca TODAS las sesiones del usuario en la
-/// misma transacción (clave nueva = sesiones viejas mueren, incluso las de
-/// otros dispositivos). Falla con 401 si el token no coincide o venció.
+/// actualiza el hash Argon2 y revoca TODAS las sesiones y familias de refresh
+/// del usuario en la misma transacción (clave nueva = sesiones y refresh
+/// viejos mueren, incluso los de otros dispositivos). Falla con 401 si el
+/// token no coincide o venció.
 pub async fn reset(input: ResetInput) -> Result<ResetOutput, AppError> {
     let hash = hash_token(input.token.trim());
     let row = db::query_opt(
@@ -157,6 +158,11 @@ pub async fn reset(input: ResetInput) -> Result<ResetOutput, AppError> {
         .await?;
         c.exec(
             "UPDATE sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL",
+            &[&user_id],
+        )
+        .await?;
+        c.exec(
+            "UPDATE refresh_tokens SET revocado_at = now() WHERE user_id = $1 AND revocado_at IS NULL",
             &[&user_id],
         )
         .await?;

@@ -34,6 +34,12 @@ async fn register_sql_types() {
                 Type::INT2_ARRAY,
             ],
         ),
+        (
+            r#"
+            UPDATE refresh_tokens SET revocado_at = now() WHERE user_id = $1 AND revocado_at IS NULL
+            "#,
+            vec![Type::UUID],
+        ),
     ];
     for (sql, expected) in cases {
         let stmt = client.prepare(sql).await.unwrap();
