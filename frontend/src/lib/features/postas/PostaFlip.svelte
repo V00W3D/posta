@@ -26,6 +26,8 @@
 	import Badge from '$lib/design-system/primitives/Badge.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import ZonaBadge from '$lib/features/postas/ZonaBadge.svelte';
+	import LugarPapelito from '$lib/features/postas/LugarPapelito.svelte';
+	import { urlMapaEmbed } from '$lib/features/postas/mapa';
 	import PostaPapel from '$lib/features/postas/PostaPapel.svelte';
 
 	interface Props {
@@ -45,6 +47,9 @@
 	let pm = $derived(precioMoneda(posta.items ?? []));
 	let avatarBg = $derived(avatarColor(posta.author_username || 'V'));
 	let relativo = $derived(haceRelativo(posta.created_at));
+	let conLugar = $derived(
+		posta.lat !== null && posta.lng !== null && urlMapaEmbed(posta.lat, posta.lng) !== null
+	);
 
 	// Arrastre con pointer events (sin dependencias).
 	let px = $state(x);
@@ -158,6 +163,16 @@
 						class="mt-2 h-12 w-12 border border-ink-200 object-cover"
 					/>
 				{/if}
+				{#if conLugar}
+					<button
+						type="button"
+						class="sello-zona mt-2 inline-block cursor-pointer"
+						aria-label="Ver ubicación de {posta.titulo} en el dorso"
+						onclick={() => (girada = true)}
+					>
+						📍 zona
+					</button>
+				{/if}
 				<button
 					type="button"
 					class="mt-3 cursor-pointer text-caption underline hover:text-brand focus-visible:outline-2 focus-visible:outline-brand"
@@ -185,6 +200,9 @@
 					{#if posta.resolved}<Badge color="var(--color-success)">Resuelta</Badge>{/if}
 					{#if posta.reservada}<Badge color="var(--color-caution)">Reservada</Badge>{/if}
 				</div>
+				{#if girada && conLugar}
+					<LugarPapelito lat={posta.lat} lng={posta.lng} titulo={posta.titulo} />
+				{/if}
 				<div class="mt-3 flex flex-wrap gap-2">
 					<button
 						type="button"
@@ -237,13 +255,20 @@
 		transform: rotateY(180deg);
 		overflow: auto;
 	}
-	/* Etiqueta de remate: precio grande con borde grueso y leve giro. */
-	.etiqueta-precio {
+	/* Etiqueta de remate: precio grande con borde grueso y leve giro. */	.etiqueta-precio {
 		border: 2px solid currentColor;
 		border-radius: 3px;
 		padding: 0.1rem 0.5rem;
 		transform: rotate(-1.5deg);
 		font-size: 1.15rem;
+	}
+	/* Sello chico "zona" estilo estampilla: borde punteado y leve giro. */
+	.sello-zona {
+		border: 1.5px dashed currentColor;
+		border-radius: 3px;
+		padding: 0.05rem 0.45rem;
+		transform: rotate(2deg);
+		font-size: 0.8rem;
 	}
 	/* Drag: papel levantado con sombra honda. */
 	.papel-drag {
