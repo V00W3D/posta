@@ -10,10 +10,12 @@ use crate::utils::error::AppError;
 
 /// Revoca la sesión dada (el extractor ya validó que está activa) y la
 /// familia del refresh crudo si hay cookie. Nunca falla por sesión inexistente.
-pub async fn execute(session_id: Uuid, refresh_crudo: Option<&str>) -> Result<Output, AppError> {
+/// La auditoría va al log estructurado (`auth.logout`, sin secretos).
+pub async fn execute(session_id: Uuid, refresh_crudo: Option<&str>, user_id: Uuid, ip: &str) -> Result<Output, AppError> {
     Sessions::revoke(&session_id).await?;
     if let Some(raw) = refresh_crudo.filter(|v| !v.trim().is_empty()) {
         RefreshTokens::revocar_familia_por_hash(&hash_token(raw.trim())).await?;
     }
+    tracing::info!(evento = "auth.logout", user_id = %user_id, ip = %ip, "sesión cerrada");
     Ok(Output { revoked: true })
 }

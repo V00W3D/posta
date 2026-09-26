@@ -89,7 +89,8 @@ fn check_limit(email: &str, now: Instant) -> Result<(), u64> {
 /// manda al email registrado (log, sin SMTP real). Siempre éxito, exista o
 /// no (no revela si el email está registrado). Limitado a 5 intentos por
 /// email cada 15 minutos (429 con `Retry-After` al exceder).
-pub async fn request(input: RequestInput) -> Result<RequestOutput, AppError> {
+/// La auditoría va al log estructurado (`auth.recovery_request`, sin secretos).
+pub async fn request(input: RequestInput, ip: &str) -> Result<RequestOutput, AppError> {
     if let Err(wait) = check_limit(&input.email, Instant::now()) {
         return Err(AppError::RateLimited(wait));
     }
@@ -110,6 +111,7 @@ pub async fn request(input: RequestInput) -> Result<RequestOutput, AppError> {
         // va enmascarado (hash-8 + destino parcial, como verify), nunca en claro.
         tracing::info!(canal = "email", destino = %enmascarar(&input.email), token_hash = %hash_corto(&token), "token de recovery (sin SMTP real)");
     }
+    tracing::info!(evento = "auth.recovery_request", ip = %ip, "pedido de recovery");
     Ok(RequestOutput {
         expires_in_secs: EXPIRY_SECS,
     })

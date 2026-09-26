@@ -1,7 +1,7 @@
 //! Controladores de administración: declaran las tres rutas bajo `/admin`.
 //! Solo declaran; exigen `AdminUser` (sin token 401, sin rol 403).
 
-use actix_web::web;
+use actix_web::{HttpRequest, web};
 use uuid::Uuid;
 
 use crate::modules::admin::{contracts, services};
@@ -24,21 +24,25 @@ async fn listar(
 
 /// Cambia el rol de un usuario y lo devuelve con su rol nuevo.
 async fn cambiar_rol(
-    _admin: AdminUser,
+    req: HttpRequest,
+    admin: AdminUser,
     id: web::Path<Uuid>,
     b: web::Json<contracts::CambiarRolInput>,
 ) -> Result<actix_web::HttpResponse, AppError> {
     let input = b.into_inner();
     <contracts::CambiarRolInput as validator::Validate>::validate(&input)?;
-    Ok(res::status(200).json(services::cambiar_rol(id.into_inner(), input.role.trim()).await?))
+    let ip = crate::modules::auth::services::login::ip_de(&req);
+    Ok(res::status(200).json(services::cambiar_rol(id.into_inner(), input.role.trim(), admin.user_id, &ip).await?))
 }
 
 /// Da de baja lógica un usuario y responde 204 sin cuerpo.
 async fn borrar(
-    _admin: AdminUser,
+    req: HttpRequest,
+    admin: AdminUser,
     id: web::Path<Uuid>,
 ) -> Result<actix_web::HttpResponse, AppError> {
-    services::borrar(id.into_inner()).await?;
+    let ip = crate::modules::auth::services::login::ip_de(&req);
+    services::borrar(id.into_inner(), admin.user_id, &ip).await?;
     Ok(actix_web::HttpResponse::NoContent().finish())
 }
 

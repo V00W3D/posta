@@ -41,7 +41,8 @@ pub async fn listar(limit: i64, offset: i64) -> Result<Vec<UserRow>, AppError> {
 /// Cambia el rol de un usuario no borrado. Falla con 400 si el rol no es
 /// `admin` ni `user`; con 404 si no existe o está borrado; con 409 si
 /// degradar al usuario dejaría al sistema sin ningún admin.
-pub async fn cambiar_rol(id: Uuid, role: &str) -> Result<UserRow, AppError> {
+/// La auditoría va al log estructurado (`auth.role_changed`, sin secretos).
+pub async fn cambiar_rol(id: Uuid, role: &str, actor: Uuid, ip: &str) -> Result<UserRow, AppError> {
     if role != "admin" && role != "user" {
         return Err(AppError::Validation("role vale admin o user".to_string()));
     }
@@ -58,7 +59,7 @@ pub async fn cambiar_rol(id: Uuid, role: &str) -> Result<UserRow, AppError> {
     if tocadas == 0 {
         return Err(AppError::NotFound);
     }
-    tracing::info!(%id, "rol cambiado a {role}");
+    tracing::info!(evento = "auth.role_changed", user_id = %id, actor = %actor, ip = %ip, "rol cambiado a {role}");
     let fila = db::req(
         db::query_opt(
             &format!("SELECT {COLUMNAS} FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = $1"),
@@ -72,7 +73,8 @@ pub async fn cambiar_rol(id: Uuid, role: &str) -> Result<UserRow, AppError> {
 
 /// Da de baja lógica un usuario. Falla con 404 si no existe o ya está
 /// borrado; con 409 si borrarlo dejaría al sistema sin ningún admin.
-pub async fn borrar(id: Uuid) -> Result<(), AppError> {
+/// La auditoría va al log estructurado (`auth.user_baja`, sin secretos).
+pub async fn borrar(id: Uuid, actor: Uuid, ip: &str) -> Result<(), AppError> {
     if es_ultimo_admin(&id).await? {
         return Err(AppError::Conflict(
             "no podés borrar al último admin, pasale primero el rol a otro".to_string(),
@@ -85,7 +87,7 @@ pub async fn borrar(id: Uuid) -> Result<(), AppError> {
     if tocadas == 0 {
         return Err(AppError::NotFound);
     }
-    tracing::info!(%id, "usuario dado de baja");
+    tracing::info!(evento = "auth.user_baja", user_id = %id, actor = %actor, ip = %ip, "usuario dado de baja");
     Ok(())
 }
 

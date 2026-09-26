@@ -23,7 +23,7 @@ async fn handler(req: HttpRequest, me: AuthUser) -> Result<actix_web::HttpRespon
             (k.trim() == RefreshTokens::COOKIE).then(|| v.trim().to_string())
         })
     });
-    let out: Output = logout::execute(me.session_id, crudo.as_deref()).await?;
+    let out: Output = logout::execute(me.session_id, crudo.as_deref(), me.user_id, &crate::modules::auth::services::login::ip_de(&req)).await?;
     Ok(actix_web::HttpResponse::Ok()
         .insert_header(("set-cookie", RefreshTokens::clear_cookie()))
         .json(out))

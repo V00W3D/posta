@@ -24,7 +24,7 @@ async fn handler(req: HttpRequest, b: web::Json<Input>) -> Result<actix_web::Htt
         .and_then(|v| v.to_str().ok())
         .unwrap_or("unknown")
         .to_string();
-    let (out, refresh_raw, _) = login::execute(input, ua).await?;
+    let (out, refresh_raw, _) = login::execute(input, ua, &login::ip_de(&req)).await?;
     let cfg = config::get();
     Ok(actix_web::HttpResponse::Created()
         .insert_header(("set-cookie", RefreshTokens::set_cookie(&refresh_raw, cfg.cookie_secure)))
@@ -53,7 +53,7 @@ const RESPONSES: &[DocResponse] = &[
     DocResponse {
         code: 429,
         schema: "ErrorEnvelope",
-        about: "Más de 5 fallos para la misma identidad en 15 minutos; reintentar tras `Retry-After` (segundos). Solo cuentan los fallos: el acierto limpia el cupo.",
+        about: "Más de 5 fallos para la misma identidad o IP en 15 minutos; reintentar tras `Retry-After` (segundos). Solo cuentan los fallos: el acierto limpia ambos cupos.",
         example: Some(r#"{"error":{"code":"TOO_MANY_REQUESTS","message":"Demasiados intentos"}}"#),
     },
 ];

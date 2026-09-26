@@ -3,7 +3,7 @@
 //! `POST /recovery/reset` actualiza la clave con el token, revoca todas las
 //! sesiones del usuario y responde 200.
 
-use actix_web::web;
+use actix_web::{HttpRequest, web};
 
 use crate::modules::auth::contracts::recovery::{
     RequestInput, RequestOutput, ResetInput, ResetOutput,
@@ -14,11 +14,12 @@ use crate::utils::res;
 use crate::utils::routes::{Access, DocResponse, Entry, Method, RouteSpec};
 
 async fn request(
+    req: HttpRequest,
     b: web::Json<RequestInput>,
 ) -> Result<actix_web::HttpResponse, AppError> {
     let input = b.into_inner();
     <RequestInput as validator::Validate>::validate(&input)?;
-    let out: RequestOutput = recovery::request(input).await?;
+    let out: RequestOutput = recovery::request(input, &crate::modules::auth::services::login::ip_de(&req)).await?;
     Ok(res::status(200).json(out))
 }
 
