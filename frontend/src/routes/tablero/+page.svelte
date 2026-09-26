@@ -8,6 +8,7 @@
 
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/stores';
 	import { createResource } from '$lib/core/async.svelte';
 	import { postasApi } from '$lib/features/postas/api';
 	import { categorias } from '$lib/stores/categorias.svelte';
@@ -31,6 +32,18 @@
 	let etiquetaFiltro = $derived(
 		categoriaElegida === 'Todas' ? '' : categorias.etiquetaDe(categoriaElegida)
 	);
+
+	// Deep-link de vista compartida (?posta=ID o ?x=&y=) + modo presentación (?limpio=1).
+	let postaInicial = $derived($page.url.searchParams.get('posta'));
+	let xInicial = $derived.by(() => {
+		const v = Number($page.url.searchParams.get('x'));
+		return Number.isFinite(v) ? v : null;
+	});
+	let yInicial = $derived.by(() => {
+		const v = Number($page.url.searchParams.get('y'));
+		return Number.isFinite(v) ? v : null;
+	});
+	let limpio = $derived($page.url.searchParams.get('limpio') === '1');
 
 	onMount(() => {
 		categorias.load();
@@ -126,6 +139,10 @@
 		<TableroPapelitos
 			postas={postas.data}
 			categoria={categoriaElegida}
+			postaInicial={postaInicial}
+			xInicial={xInicial}
+			yInicial={yInicial}
+			limpio={limpio}
 			onchange={() => postas.reload()}
 			onfondo={publicarEn}
 		/>

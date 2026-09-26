@@ -30,9 +30,16 @@
 		categoria?: string;
 		/** Click derecho en el fondo del paño: publicar ahí (x, y del paño). */
 		onfondo?: (x: number, y: number) => void;
+		/** Deep-link: id de posta a centrar y resaltar. */
+		postaInicial?: string | null;
+		/** Deep-link: coordenadas de paño a centrar. */
+		xInicial?: number | null;
+		yInicial?: number | null;
+		/** Modo presentación: esconde presencia, actividad, avisos y toolbar de zoom/noche. */
+		limpio?: boolean;
 	}
 
-	let { postas, onchange, categoria = 'Todas', onfondo }: Props = $props();
+	let { postas, onchange, categoria = 'Todas', onfondo, postaInicial = null, xInicial = null, yInicial = null, limpio = false }: Props = $props();
 
 	let pos = $state(new Map<string, { x: number; y: number }>());
 	let ultimoEnvio = 0;
@@ -68,6 +75,20 @@
 	let origenY = $state(50);
 	// Modo noche del tablón: corcho nocturno con luz cálida (localStorage).
 	let noche = $state(false);
+	// Tour de bienvenida: 3 pasos, solo primera visita (localStorage posta-tour-visto).
+	const PASOS_TOUR = [
+		'Arrastrá el fondo para mirar el tablón',
+		'Click abre la posta, click derecho la voltea',
+		'Mantené tu papel para moverlo donde quieras'
+	];
+	let tour = $state(-1);
+	let tourRef: HTMLElement | null = $state(null);
+	// Avisos: eventos del WS llegados con el panel Actividad cerrado.
+	let actividadAbierta = $state(false);
+	let noVistos = $state(0);
+	// Deep-link: posta resaltada al llegar con ?posta=ID.
+	let resaltada = $state<string | null>(null);
+	let vistaEnlaceAplicada = $state(false);
 
 	/** Cajas actuales con tamaño real (w fija 320, h medido o 300). */
 	function cajaDe(id: string, i: number): { x: number; y: number; w: number; h: number } {
@@ -372,8 +393,9 @@
 		sembrar();
 		try {
 			noche = localStorage.getItem('posta-tablero-noche') === '1';
+			if (!localStorage.getItem('posta-tour-visto')) tour = 0;
 		} catch {
-			// Sin storage el tablón arranca de día.
+			// Sin storage el tablón arranca de día y sin tour persistido.
 		}
 		restaurarCamara();
 		actualizarVista();
@@ -427,6 +449,89 @@
 	/** Guarda una línea de actividad (máx 10, la más nueva arriba). */
 	function empujarActividad(texto: string) {
 		actividad = [{ texto, cuando: Date.now() }, ...actividad].slice(0, 10);
+		if (!actividadAbierta) noVistos += 1;
+	}
+
+	// Propósito: tour — avanza, retrocede o cierra marcando la visita.
+	function cerrarTour() {
+		tour = -1;
+		try {
+			localStorage.setItem('posta-tour-visto', '1');
+		} catch {
+			// Sin storage el tour se cierra igual en la sesión.
+		}
+	}
+
+	// Propósito: foco al diálogo del tour y Escape para cerrarlo.
+	$effect(() => {
+		if (tour >= 0) untrack(() => tourRef?.focus?.());
+	});
+	function teclaTour(e: KeyboardEvent) {
+		if (e.key === 'Escape') cerrarTour();
+	}
+
+	// Propósito: centra la cámara en coordenadas del paño.
+	function centrarEnXY(x: number, y: number, suave = true) {
+		if (!contenedor) return;
+		contenedor.scrollTo({
+			left: Math.max(0, x * zoom + 160 * zoom - contenedor.clientWidth / 2),
+			top: Math.max(0, y * zoom + 150 * zoom - contenedor.clientHeight / 2),
+			behavior: suave ? 'smooth' : 'auto'
+		});
+	}
+
+	// Propósito: aplica el deep-link (?posta=ID o ?x=&y=) una vez que hay
+	// posiciones sembradas; la posta se centra y resalta 3s.
+	function aplicarVistaEnlace() {
+		if (vistaEnlaceAplicada || !contenedor) return;
+		if (postaInicial) {
+			const i = postas.findIndex((p) => p.id === postaInicial);
+			if (i < 0) return;
+			const q = pos.get(postaInicial) ?? posicionInicial(i);
+			vistaEnlaceAplicada = true;
+			centrarEnXY(q.x, q.y, false);
+			resaltada = postaInicial;
+			setTimeout(() => {
+				if (resaltada === postaInicial) resaltada = null;
+			}, 3000);
+			return;
+		}
+		if (typeof xInicial === 'number' && typeof yInicial === 'number') {
+			vistaEnlaceAplicada = true;
+			centrarEnXY(acotar(xInicial), acotar(yInicial), false);
+		}
+	}
+
+	// Propósito: copia el link de la vista actual (primera visible→ID, si no centro x/y).
+	async function compartirVista() {
+		const primera = visibles[0] ?? postas[0];
+		let url: string;
+		if (primera)
+			url = `${location.origin}/tablero?posta=${encodeURIComponent(primera.id)}`;
+		else if (contenedor)
+			url = `${location.origin}/tablero?x=${Math.round(vista.l + vista.w / 2)}&y=${Math.round(vista.t + vista.h / 2)}`;
+		else url = `${location.origin}/tablero`;
+		try {
+			await navigator.clipboard.writeText(url);
+			toast.show('info', 'Link copiado, compartilo donde quieras');
+		} catch {
+			toast.show('error', 'No se pudo copiar el link');
+		}
+	}
+
+	// Propósito: click en el minimapa salta la cámara a ese punto del paño.
+	function saltarMinimap(e: MouseEvent) {
+		const t = e.currentTarget as HTMLElement;
+		const r = t.getBoundingClientRect();
+		if (r.width <= 0 || r.height <= 0) return;
+		const fx = (e.clientX - r.left) / r.width;
+		const fy = (e.clientY - r.top) / r.height;
+		centrarEnXY(acotar(fx * 5000), acortarY(fy));
+	}
+
+	/** El paño mide 5000 de ancho y ~1100 de alto útil: mapea fy a y. */
+	function acortarY(fy: number): number {
+		return acotar(Math.round(fy * 1100));
 	}
 
 	// Rastrea el zoom para persistir la cámara (el scroll se guarda en
@@ -448,7 +553,10 @@
 	// rastrear, porque `sembrar` lee `pos` y lo escribe (rastrearlo = loop).
 	$effect(() => {
 		const lista = postas;
-		untrack(() => sembrarCon(lista));
+		untrack(() => {
+			sembrarCon(lista);
+			aplicarVistaEnlace();
+		});
 	});
 
 	/** Siembra posiciones en abanico para las que llegan con NULL. */
@@ -713,8 +821,31 @@
 			class:bg-success={estadoVivo === 'en-vivo'}
 			class:bg-caution={estadoVivo !== 'en-vivo'}
 			aria-hidden="true"
-		></span>{estadoVivo === 'en-vivo' ? 'en vivo' : 'reconectando…'}{#if estadoVivo === 'en-vivo'} · {textoPresencia(presencia)}{/if}</p>
+		></span>{estadoVivo === 'en-vivo' ? 'en vivo' : 'reconectando…'}{#if estadoVivo === 'en-vivo' && !limpio} · {textoPresencia(presencia)}{/if}</p>
 	<div class="flex items-center gap-1" role="toolbar" aria-label="Vista del tablón">
+		<button
+			type="button"
+			class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+			aria-label="Copiar link de esta vista"
+			title="Copiar link de esta vista"
+			onclick={compartirVista}
+		>
+			🔗
+		</button>
+		{#if !limpio}
+			<button
+				type="button"
+				class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+				aria-label={noVistos > 0 ? `Actividad, ${noVistos} avisos sin ver` : 'Actividad'}
+				title="Actividad"
+				onclick={() => {
+					actividadAbierta = !actividadAbierta;
+					if (actividadAbierta) noVistos = 0;
+				}}
+			>
+				🔔{#if noVistos > 0} {noVistos}{/if}
+			</button>
+		{/if}
 		<label class="sr-only" for="buscar-tablero">Buscar en el tablero</label>
 		<input
 			id="buscar-tablero"
@@ -756,41 +887,43 @@
 				✕
 			</button>
 		{/if}
-		<button
-			type="button"
-			class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
-			aria-label="Achicar el tablón"
-			onclick={() => (zoom = acotarZoom(zoom - ZOOM.paso))}
-		>
-			−
-		</button>
-		<button
-			type="button"
-			class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
-			aria-label="Restablecer el zoom al 100%"
-			title="Restablecer el zoom"
-			onclick={() => (zoom = 1)}
-		>
-			{Math.round(zoom * 100)}%
-		</button>
-		<button
-			type="button"
-			class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
-			aria-label="Agrandar el tablón"
-			onclick={() => (zoom = acotarZoom(zoom + ZOOM.paso))}
-		>
-			+
-		</button>
-		<button
-			type="button"
-			class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
-			aria-label={noche ? 'Pasar el tablón a modo día' : 'Pasar el tablón a modo noche'}
-			aria-pressed={noche}
-			title="Modo noche del tablón"
-			onclick={alternarNoche}
-		>
-			{noche ? '☀️' : '🌙'}
-		</button>
+		{#if !limpio}
+			<button
+				type="button"
+				class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+				aria-label="Achicar el tablón"
+				onclick={() => (zoom = acotarZoom(zoom - ZOOM.paso))}
+			>
+				−
+			</button>
+			<button
+				type="button"
+				class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+				aria-label="Restablecer el zoom al 100%"
+				title="Restablecer el zoom"
+				onclick={() => (zoom = 1)}
+			>
+				{Math.round(zoom * 100)}%
+			</button>
+			<button
+				type="button"
+				class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+				aria-label="Agrandar el tablón"
+				onclick={() => (zoom = acotarZoom(zoom + ZOOM.paso))}
+			>
+				+
+			</button>
+			<button
+				type="button"
+				class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+				aria-label={noche ? 'Pasar el tablón a modo día' : 'Pasar el tablón a modo noche'}
+				aria-pressed={noche}
+				title="Modo noche del tablón"
+				onclick={alternarNoche}
+			>
+				{noche ? '☀️' : '🌙'}
+			</button>
+		{/if}
 		<button
 			type="button"
 			class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
@@ -835,7 +968,7 @@
 				fajo={gorda || debajo >= 2}
 				ajena={viajando.has(p.id)}
 				fantasma={esFantasma(p.id)}
-				resalta={busqueda.trim() ? coincide(p, busqueda) : false}
+				resalta={resaltada === p.id || (busqueda.trim() ? coincide(p, busqueda) : false)}
 				alfiler={tope}
 				onfrente={alFrente}
 				onarrastre={avisoArrastre}
@@ -884,6 +1017,30 @@
 			{/if}
 		{/each}
 	</div>
+	<!-- Minimapa cenital: puntitos por % + viewport, click salta la cámara -->
+	{#if !limpio}
+		<button
+			type="button"
+			class="absolute bottom-3 left-3 z-30 h-20 w-32 cursor-pointer border-2 border-ink-900 bg-paper/90"
+			aria-label="Minimapa del tablón: tocá para saltar la cámara ahí"
+			title="Minimapa: tocá para saltar"
+			onclick={saltarMinimap}
+		>
+			{#each postas as p, i (p.id)}
+				{@const q = pos.get(p.id) ?? posicionInicial(i)}
+				<span
+					class="absolute h-1.5 w-1.5 rounded-full bg-brand"
+					aria-hidden="true"
+					style="left: {(q.x / 5000) * 100}%; top: {(Math.min(1100, q.y) / 1100) * 100}%;"
+				></span>
+			{/each}
+			<span
+				class="absolute border border-danger"
+				aria-hidden="true"
+				style="left: {(vista.l / 5000) * 100}%; top: {(Math.min(1100, vista.t) / 1100) * 100}%; width: {Math.min(100, (vista.w / 5000) * 100)}%; height: {Math.min(100, (vista.h / 1100) * 100)}%;"
+			></span>
+		</button>
+	{/if}
 	<!-- Lista accesible flotante: overlay dentro del paño, no ocupa página -->
 	<details class="absolute right-3 bottom-3 z-30 max-w-xs border-2 border-ink-900 bg-paper/95 shadow-md">
 		<summary class="cursor-pointer px-3 py-1.5 text-body font-semibold underline hover:text-brand">
@@ -899,7 +1056,73 @@
 		</section>
 	</details>
 </div>
+<!-- Tour de bienvenida: overlay de 3 pasos, primera visita, Escape cierra -->
+{#if tour >= 0}
+	<div
+		bind:this={tourRef}
+		role="dialog"
+		aria-modal="true"
+		aria-label="Bienvenida al tablón, paso {tour + 1} de 3"
+		tabindex="-1"
+		onkeydown={teclaTour}
+		class="tour-paso absolute top-3 left-1/2 z-40 w-max max-w-[90%] -translate-x-1/2 border-2 border-ink-900 bg-paper px-4 py-3 shadow-md"
+	>
+		<p class="text-body font-bold">{PASOS_TOUR[tour]}</p>
+		<p class="mt-1 text-caption text-ink-600">Paso {tour + 1} de 3</p>
+		<div class="mt-2 flex gap-2">
+			{#if tour > 0}
+				<button
+					type="button"
+					class="cursor-pointer border border-ink-900 px-2 py-1 text-caption font-bold"
+					onclick={() => (tour -= 1)}
+				>
+					Atrás
+				</button>
+			{/if}
+			{#if tour < 2}
+				<button
+					type="button"
+					class="cursor-pointer border border-ink-900 bg-brand px-2 py-1 text-caption font-bold text-paper"
+					onclick={() => (tour += 1)}
+				>
+					Siguiente
+				</button>
+			{:else}
+				<button
+					type="button"
+					class="cursor-pointer border border-ink-900 bg-brand px-2 py-1 text-caption font-bold text-paper"
+					onclick={cerrarTour}
+				>
+					¡A pegar!
+				</button>
+			{/if}
+			<button
+				type="button"
+				class="cursor-pointer px-2 py-1 text-caption underline"
+				onclick={cerrarTour}
+			>
+				Omitir
+			</button>
+		</div>
+	</div>
+{/if}
 <style>
+	.tour-paso {
+		animation: tour-entrar 220ms var(--ease-out);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.tour-paso {
+			animation: none;
+		}
+	}
+	@keyframes tour-entrar {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
 	/* Marco de madera sobrio: borde grueso en gradiente marrón.
 	 * Gestos táctiles (sin librerías, no probados en hardware real):
 	 * un dedo en el FONDO panea (paneoFondo por pointer events), pellizco
@@ -959,6 +1182,21 @@
 			repeating-linear-gradient(93deg, transparent 0 46px, rgb(0 0 0 / 0.2) 46px 48px, transparent 48px 96px);
 	}
 </style>
+<!-- Actividad reciente: panel propio (campanita lo abre y resetea avisos) -->
+{#if actividadAbierta && !limpio}
+	<section aria-label="Actividad reciente del tablero" class="mt-3 shrink-0 border border-ink-300 bg-paper px-3 py-2">
+		<h2 class="text-body font-bold">Actividad</h2>
+		{#if actividad.length === 0}
+			<p class="mt-1 text-caption text-ink-600">Todavía no hubo movimientos en vivo.</p>
+		{:else}
+			<ul class="mt-1 list-disc pl-5">
+				{#each actividad as a (a.cuando + a.texto)}
+					<li>{a.texto} · {haceRelativo(new Date(a.cuando).toISOString())}</li>
+				{/each}
+			</ul>
+		{/if}
+	</section>
+{/if}
 <!-- Alternativa lista accesible, colapsada por defecto -->
 <details class="mt-6 shrink-0">
 	<summary class="cursor-pointer text-body font-semibold underline hover:text-brand">
