@@ -200,6 +200,21 @@ describe('ApiError', () => {
 		expect((err as ApiError).status).toBe(500);
 	});
 
+	it('captura `x-request-id` en el error', async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(
+				async () =>
+					new Response(JSON.stringify({ error: { message: 'Mal', code: 'VALIDATION' } }), {
+						status: 400,
+						headers: { 'Content-Type': 'application/json', 'x-request-id': 'abc-123' }
+					})
+			)
+		);
+		const err = await http.get('/x').catch((e: unknown) => e);
+		expect((err as ApiError).requestId).toBe('abc-123');
+	});
+
 	it('falla de red → status 0', async () => {
 		vi.stubGlobal(
 			'fetch',

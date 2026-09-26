@@ -38,16 +38,18 @@ import {
 	tryAcquireRefreshLock
 } from '$lib/core/refresh-coord';
 
-/** Error HTTP tipado: mensaje + status (0 = red) + código del backend. */
+/** Error HTTP tipado: mensaje + status (0 = red) + código y request-id del backend. */
 export class ApiError extends Error {
 	status: number;
 	code?: string;
+	requestId?: string;
 
-	constructor(message: string, status: number, code?: string) {
+	constructor(message: string, status: number, code?: string, requestId?: string) {
 		super(message);
 		this.name = 'ApiError';
 		this.status = status;
 		if (code !== undefined) this.code = code;
+		if (requestId !== undefined) this.requestId = requestId;
 	}
 }
 
@@ -99,7 +101,10 @@ async function toApiError(res: Response): Promise<ApiError> {
 	} catch {
 		// Sin JSON: queda el mensaje genérico.
 	}
-	return new ApiError(message, res.status, code);
+	// Request-id para correlacionar con los logs (reglas R6): el backend lo
+	// manda en header en cada respuesta, incluso en errores.
+	const requestId = res.headers.get('x-request-id') ?? undefined;
+	return new ApiError(message, res.status, code, requestId);
 }
 
 /** true mientras hay un redirect a /login en vuelo (evita ráfagas). */
