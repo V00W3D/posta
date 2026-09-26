@@ -100,18 +100,40 @@
 		if (m.size !== pos.size) pos = m;
 	}
 
-	/** Rueda vertical → scroll lateral (con Shift ya lo hace el navegador). */
+	/** Rueda = cámara del tablero con drift (inercia); con Shift, nativo. */
 	function ruedaHorizontal(nodo: HTMLElement): { destroy(): void } {
+		const calma = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		let vx = 0;
+		let raf = 0;
+		function deriva() {
+			if (Math.abs(vx) < 0.5) {
+				raf = 0;
+				return;
+			}
+			nodo.scrollLeft += vx;
+			vx *= 0.94;
+			raf = requestAnimationFrame(deriva);
+		}
 		const girar = (e: WheelEvent) => {
-			if (e.shiftKey || e.deltaY === 0) return;
+			if (e.shiftKey || (e.deltaY === 0 && e.deltaX === 0)) return;
 			const max = nodo.scrollWidth - nodo.clientWidth;
 			if (max <= 0) return;
-			const antes = nodo.scrollLeft;
-			nodo.scrollLeft += e.deltaY;
-			if (nodo.scrollLeft !== antes) e.preventDefault();
+			e.preventDefault();
+			const paso = e.deltaX + e.deltaY;
+			if (calma) {
+				nodo.scrollLeft += paso;
+				return;
+			}
+			vx = Math.max(-90, Math.min(90, vx + paso));
+			if (!raf) raf = requestAnimationFrame(deriva);
 		};
 		nodo.addEventListener('wheel', girar, { passive: false });
-		return { destroy: () => nodo.removeEventListener('wheel', girar) };
+		return {
+			destroy: () => {
+				nodo.removeEventListener('wheel', girar);
+				if (raf) cancelAnimationFrame(raf);
+			}
+		};
 	}
 
 	// Propósito: reacomoda todo en grilla prolija y persiste cada posición.
