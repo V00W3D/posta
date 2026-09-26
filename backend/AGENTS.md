@@ -44,7 +44,7 @@ El argumento de la función es sitio de coerción: el compilador unifica solo. S
 
 ## Base de datos
 
-- Sin migraciones. `backend/sql/schema.sql` **borra y recrea todo** (`DROP ... CASCADE`); `seed.sql` es idempotente (`ON CONFLICT DO NOTHING`) y no lleva DDL. Un cambio de estructura se hace en `schema.sql` y se documenta.
+- Migraciones versionadas reversibles en `sql/migraciones/` (`NNNN_nombre.up.sql` + `.down.sql`; baseline `0001_base`). `schema.sql` es solo referencia (destructivo, prohibido para crear). Al arrancar, `serve()` aplica lo pendiente en orden (una transacción por archivo) y aborta si falla; `down` solo manual (`cargo run --bin migrar -- down N`). `seed.sql` es idempotente (`ON CONFLICT DO NOTHING`), sin DDL, y corre después de migrar solo con `POSTA_SEED=1`. Un cambio de estructura es una migración nueva + registro en `utils/migraciones.rs`, y se documenta.
 - Consultas con `db::query/query_one/query_opt/execute` (`db::query_one("SELECT ...", &[&a, &b]).await?`). Sin builders ni macros.
 - Las postas se dan de baja de forma lógica (`deleted`) y vencen (`expires_at`): las consultas activas filtran `deleted = FALSE AND expires_at > now()`. La autoría se comprueba dentro del mismo `UPDATE`/`DELETE` (una sola sentencia atómica).
 - Transacciones en el mismo String con `BEGIN`/`COMMIT` vía `db::execute` (sin `Tx`). Todo lo que va entre ambos usa **una sola conexión** (`let c = db::conn().await?` + métodos nativos `c.query_*`): `BEGIN`/`COMMIT` en conexiones distintas del pool son decorativos y envenenan el pool.

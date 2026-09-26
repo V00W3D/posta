@@ -3,8 +3,8 @@
 -- RESPONSIBILITY: Declarar la estructura relacional (BCNF: claves que determinan
 --                 todo, sin dependencias parciales ni transitivas), integridad
 --                 referencial, triggers de automatización, índices y vistas.
--- NOTA: Archivo idempotente destructivo para desarrollo local (DROP ... CASCADE y recrea).
---       En producción se aplica mediante herramientas de migración controladas.
+-- La fuente de verdad es sql/migraciones/ (baseline 0001_base + siguientes).
+-- REFERENCIA: este archivo ya no se usa para crear bases (es destructivo: DROP ... CASCADE).
 
 -- ============================================================================
 -- ÍNDICE DE SECCIONES DEL ESQUEMA

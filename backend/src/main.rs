@@ -1,6 +1,4 @@
-pub mod config;
-pub mod modules;
-pub mod utils;
+use posta_backend::config;
 
 #[tokio::main]
 async fn main() {

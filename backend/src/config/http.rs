@@ -32,6 +32,25 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
+    // 1b. Migraciones versionadas: pendientes en orden, una transacción por
+    // archivo. Si algo falla, se aborta el arranque con mensaje claro.
+    match crate::utils::migraciones::migrar(super::pgsql::pool()).await {
+        Ok(hechas) => {
+            for v in hechas {
+                println!("{}", logfmt::tag_ok("MIGRAR", &format!("aplicada {v:04}")));
+            }
+        }
+        Err(e) => {
+            report("MIGRAR", &e, &[]);
+            return Err(Box::new(e));
+        }
+    }
+    // 1c. Seed idempotente solo si POSTA_SEED=1 (dev local o base nueva).
+    if let Err(e) = crate::utils::migraciones::sembrar_si_pide(super::pgsql::pool()).await {
+        report("SEED", &e, &[]);
+        return Err(Box::new(e));
+    }
+
     // 2. Rutas reales una sola vez: banner, openapi y mount comparten el Vec.
     let entries = routes::all_routes();
     let specs: Vec<routes::RouteSpec> = entries

@@ -1,8 +1,8 @@
 -- TYPE: Declarative/Data
 -- ROLE: Seed único — datos base obligatorios de Posta (1 solo archivo, sin migraciones).
 -- RESPONSIBILITY: Sembrar los datos iniciales obligatorios: roles, sexos, tipos
---                 de dispositivo, catálogo de categorías, nacionalidades y la zona
---                 piloto SMT. El schema (DDL puro) vive en schema.sql.
+--                 de dispositivo, catálogo de categorías y la zona
+--                 piloto SMT. Corre DESPUÉS de migrar y solo con POSTA_SEED=1.
 -- DEFINES: roles, sexes, device_types, categorias, zones.
 -- NOTA: Idempotente (ON CONFLICT DO NOTHING). Este archivo NO tiene DDL.
 -- ============================================================
