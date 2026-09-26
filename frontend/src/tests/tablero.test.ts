@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acotar, anchoPano, cajaEnVista, encajarGrid, franjaMinima, posicionInicial, seSolapan, SIEMBRA, tapaEntera, acotarZoom, ordenarPila, gruposSolape, abanico, TOPE_PILA, clavePila, rotarPila, parsearCoord } from '$lib/features/postas/tablero';
+import { acotar, anchoPano, cajaEnVista, encajarGrid, franjaMinima, posicionInicial, seSolapan, SIEMBRA, tapaEntera, acotarZoom, ordenarPila, gruposSolape, abanico, TOPE_PILA, clavePila, rotarPila, parsearCoord, nivelZoom, agruparCercanas, centroide, categoriaMayoritaria, offsetCascada, PASO_CASCADA, RADIO_AGRUPAR } from '$lib/features/postas/tablero';
 
 describe('tablero', () => {
 	it('siembra desordenada: determinista por índice/id', () => {
@@ -104,5 +104,63 @@ describe('tablero', () => {
 			expect(Number.isInteger(p.x)).toBe(true);
 			expect(Number.isInteger(p.y)).toBe(true);
 		}
+	});
+	it('nivelZoom: burbuja <0.6, cascada 0.6–0.9, individual >0.9', () => {
+		expect(nivelZoom(0.5)).toBe('burbuja');
+		expect(nivelZoom(0.59)).toBe('burbuja');
+		expect(nivelZoom(0.6)).toBe('cascada');
+		expect(nivelZoom(0.9)).toBe('cascada');
+		expect(nivelZoom(1)).toBe('individual');
+		expect(nivelZoom(1.5)).toBe('individual');
+	});
+	it('cascada: +18px por nivel, base en 0', () => {
+		expect(PASO_CASCADA).toBe(18);
+		expect(offsetCascada(0)).toEqual({ dx: 0, dy: 0 });
+		expect(offsetCascada(2)).toEqual({ dx: 36, dy: 36 });
+	});
+	it('agruparCercanas: junta por radio, transitiva, determinista', () => {
+		expect(RADIO_AGRUPAR).toBe(200);
+		const pts = [
+			{ id: 'b', x: 10, y: 10 },
+			{ id: 'a', x: 0, y: 0 },
+			{ id: 'c', x: 2000, y: 0 }
+		];
+		expect(agruparCercanas(pts, 200)).toEqual([['a', 'b']]);
+		// Transitiva: a—b—c aunque a y c estén lejos.
+		const cadena = [
+			{ id: 'a', x: 0, y: 0 },
+			{ id: 'b', x: 150, y: 0 },
+			{ id: 'c', x: 300, y: 0 }
+		];
+		expect(agruparCercanas(cadena, 200)).toEqual([['a', 'b', 'c']]);
+		expect(agruparCercanas([], 200)).toEqual([]);
+		expect(centroide([{ id: 'a', x: 0, y: 0 }, { id: 'b', x: 10, y: 20 }])).toEqual({ x: 5, y: 10 });
+	});
+	it('categoriaMayoritaria: gana la más repetida, empate alfabético', () => {
+		expect(categoriaMayoritaria([])).toBe(null);
+		expect(categoriaMayoritaria(['b', 'a', 'b'])).toBe('b');
+		expect(categoriaMayoritaria(['b', 'a'])).toBe('a');
+	});
+});
+
+describe('explorador de pila', () => {
+	it('ordena recientes/antiguas/categoría/A-Z', async () => {
+		const { ordenarExplorador } = await import('$lib/features/postas/tablero');
+		const fichas = [
+			{ id: 'b', titulo: 'Zanahoria', autor: 'Vero', creada: '2024-06-01T00:00:00Z', categoria: 'ventas' },
+			{ id: 'a', titulo: 'Acelga', autor: 'Ana', creada: '2023-01-01T00:00:00Z', categoria: 'alerta' },
+			{ id: 'c', titulo: 'Mandioca', autor: 'Leo', creada: '2024-01-01T00:00:00Z', categoria: 'alerta' }
+		];
+		expect(ordenarExplorador(fichas, 'recientes').map((f) => f.id)).toEqual(['b', 'c', 'a']);
+		expect(ordenarExplorador(fichas, 'antiguas').map((f) => f.id)).toEqual(['a', 'c', 'b']);
+		expect(ordenarExplorador(fichas, 'az').map((f) => f.id)).toEqual(['a', 'c', 'b']);
+		expect(ordenarExplorador(fichas, 'categoria').map((f) => f.id)).toEqual(['a', 'c', 'b']);
+		expect(ordenarExplorador([], 'az')).toEqual([]);
+	});
+	it('anchoPapel delega al canon de papel', async () => {
+		const { anchoPapel } = await import('$lib/features/postas/tablero');
+		expect(anchoPapel('alerta')).toBe(360);
+		expect(anchoPapel('servicios')).toBe(280);
+		expect(anchoPapel('ventas')).toBe(320);
 	});
 });

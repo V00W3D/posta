@@ -159,6 +159,21 @@ export function papelDeCategoria(categoria: string): { tinta: string; cinta: str
 	return PAPEL_POR_CATEGORIA[categoria] ?? { tinta: TINTA_BASE['marfil']!, cinta: '#6b3015' };
 }
 
+/** Tamaño del papelito por categoría (px de ancho).
+ *  Grandes alerta/perdidos (+40), chicos servicios/avisos (-40), resto 320. */
+export const TAMANO_POR_CATEGORIA = { base: 320, grande: 360, chico: 280 } as const;
+
+/** Familias de tamaño por categoría (claves del backend). */
+const CATEGORIAS_GRANDES = new Set(['alerta', 'alertas', 'perdidos', 'perdido', 'perdida', 'perdidas']);
+const CATEGORIAS_CHICAS = new Set(['servicios', 'servicio', 'avisos', 'aviso', 'evento', 'eventos']);
+
+/** Ancho del papelito según su categoría. Puro y testeable. */
+export function anchoPapelDe(categoria: string): number {
+	if (CATEGORIAS_GRANDES.has(categoria)) return TAMANO_POR_CATEGORIA.grande;
+	if (CATEGORIAS_CHICAS.has(categoria)) return TAMANO_POR_CATEGORIA.chico;
+	return TAMANO_POR_CATEGORIA.base;
+}
+
 /** ¿Este papelito va con cinta en vez de pin? Determinista por id (~1 de cada 3). */
 export function conCinta(id: string): boolean {
 	return aleatorio(seedDeId(`cinta:${id}`))() < 0.34;

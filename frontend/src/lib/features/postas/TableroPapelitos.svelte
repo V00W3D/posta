@@ -14,7 +14,8 @@
 
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import type { Posta } from '$lib/domain/posta';
-	import { anchoPano, encajarGrid, acotar, acotarY, ALTO_MAX, posicionInicial, acotarZoom, ZOOM, CAMARA_KEY, cajaEnVista, gruposSolape, ordenarPila, abanico, TOPE_PILA, PAPEL_W, PAPEL_H_FALLBACK, clavePila, rotarPila } from '$lib/features/postas/tablero';
+	import { anchoPano, encajarGrid, acotar, acotarY, ALTO_MAX, posicionInicial, acotarZoom, ZOOM, CAMARA_KEY, cajaEnVista, gruposSolape, ordenarPila, abanico, TOPE_PILA, PAPEL_H_FALLBACK, clavePila, rotarPila, nivelZoom, agruparCercanas, centroide, categoriaMayoritaria, offsetCascada, RADIO_AGRUPAR, anchoPapel } from '$lib/features/postas/tablero';
+	import { categorias } from '$lib/stores/categorias.svelte';
 	import type { Caja } from '$lib/features/postas/tablero';
 	import { postasApi } from '$lib/features/postas/api';
 	import { session } from '$lib/stores/session.svelte';
@@ -22,6 +23,7 @@
 	import { haceRelativo } from '$lib/utils/format';
 	import { toast } from '$lib/stores/toast.svelte';
 	import PostaFlip from '$lib/features/postas/PostaFlip.svelte';
+	import PilaExplorador from '$lib/features/postas/PilaExplorador.svelte';
 
 	interface Props {
 		postas: Posta[];
@@ -72,6 +74,8 @@
 	let rotadas = $state(new Map<string, number>());
 	// Peek: id de arriba levantada al costado mientras se mantiene la insignia.
 	let peek = $state<string | null>(null);
+	// Explorador de pila: ids de la pila abierta en el panel lateral (fan-out visual no persistente).
+	let explorador = $state<string[] | null>(null);
 	// Paño en pantalla completa (requestFullscreen con fallback).
 	let esCompleta = $state(false);
 	// Zoom de cámara del paño (0.5–1.5) con origen en el cursor aprox.
@@ -98,10 +102,11 @@
 	let resaltada = $state<string | null>(null);
 	let vistaEnlaceAplicada = $state(false);
 
-	/** Cajas actuales con tamaño real (w fija 320, h medido o 300). */
+	/** Cajas actuales con tamaño real (w por categoría, h medido o 300). */
 	function cajaDe(id: string, i: number): { x: number; y: number; w: number; h: number } {
 		const q = pos.get(id) ?? posicionInicial(i);
-		return { x: q.x, y: q.y, w: PAPEL_W, h: altos.get(id) ?? PAPEL_H_FALLBACK };
+		const cat = postas.find((p) => p.id === id)?.categoria ?? '';
+		return { x: q.x, y: q.y, w: anchoPapel(cat), h: altos.get(id) ?? PAPEL_H_FALLBACK };
 	}
 
 	/** Todas las cajas actuales (para pilas). */
@@ -121,6 +126,66 @@
 	/** Orden visible de una pila aplicando la rotación del ciclo. */
 	function ordenVisible(pila: string[]): string[] {
 		return rotarPila(pila, rotadas.get(clavePila(pila)) ?? 0);
+	}
+
+	// Propósito: la posición guardada es la real (semántica); el CLIENTE
+	// decide la representación. En zoom alto cada papel de una pila se
+	// muestra en CASCADA (+18px por nivel, vieja arriba); en zoom medio se
+	// mantiene el apilado actual; en zoom bajo colapsa a burbuja.
+	let nivel = $derived(nivelZoom(zoom));
+
+	/** Nivel de cascada de un papel dentro de su pila (0 = base). */
+	function nivelCascada(id: string): number {
+		if (nivel !== 'individual') return 0;
+		for (const pila of pilas) {
+			const vis = ordenVisible(pila);
+			const k = vis.indexOf(id);
+			if (k >= 0) return k;
+		}
+		return 0;
+	}
+
+	/** Offset visual de cascada (no toca pos: solo representación). */
+	function desfase(id: string): { dx: number; dy: number } {
+		return offsetCascada(nivelCascada(id));
+	}
+
+	// Propósito: grupos cercanos que colapsan a burbuja con zoom bajo.
+	// Solo ids con posición real; determinista por agruparCercanas.
+	let burbujas = $derived.by(() => {
+		if (nivel !== 'burbuja') return [] as string[][];
+		const pts = postas
+			.filter((p) => pos.has(p.id))
+			.map((p) => ({ id: p.id, x: pos.get(p.id)!.x, y: pos.get(p.id)!.y }));
+		return agruparCercanas(pts, RADIO_AGRUPAR);
+	});
+
+	/** ¿El papel está colapsado dentro de una burbuja? (no se monta). */
+	function enBurbuja(id: string): boolean {
+		if (nivel !== 'burbuja') return false;
+		return burbujas.some((g) => g.includes(id));
+	}
+
+	/** Centroide de una burbuja (coordenadas de paño). */
+	function centroBurbuja(g: string[]): { x: number; y: number } {
+		return centroide(g.map((id) => ({ id, x: pos.get(id)?.x ?? 0, y: pos.get(id)?.y ?? 0 })));
+	}
+
+	/** Categoría mayoritaria de una burbuja (para el color del borde). */
+	function catBurbuja(g: string[]): string | null {
+		return categoriaMayoritaria(
+			g.map((id) => postas.find((p) => p.id === id)?.categoria ?? '').filter(Boolean)
+		);
+	}
+
+	// Propósito: click en la burbuja hace zoom-in centrado ahí, sin abrir
+	// nada más. Con reduced-motion el salto es instantáneo.
+	function acercarBurbuja(g: string[]) {
+		const c = centroBurbuja(g);
+		const calma = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		zoom = 1;
+		desplazarA(c.x, c.y, !calma, 0);
+		abrirExplorador(g);
 	}
 
 	/** ¿Es la de arriba visible de su pila? (lleva alfiler + insignia). */
@@ -182,7 +247,7 @@
 	let visibles = $derived(
 		postas.filter((p, i) => {
 			const q = pos.get(p.id) ?? posicionInicial(i);
-			return cajaEnVista({ x: q.x, y: q.y, w: PAPEL_W, h: altos.get(p.id) ?? PAPEL_H_FALLBACK }, vista);
+			return cajaEnVista({ x: q.x, y: q.y, w: anchoPapel(p.categoria), h: altos.get(p.id) ?? PAPEL_H_FALLBACK }, vista);
 		})
 	);
 
@@ -368,6 +433,39 @@
 	// centro. Solo las propias se persisten (mover del backend con
 	// throttle); las ajenas se mueven solo en lo visual y vuelven al
 	// recargar (ver title del botón).
+	// Propósito: abrir el explorador lateral de una pila con fan-out
+	// visual (abanico no persistente: vuelve a cascada al cerrar).
+	// No rompe ciclar/peek/desparramar: solo representación.
+	function abrirExplorador(pila: string[]) {
+		const cx = pila.reduce((s, id) => s + (pos.get(id)?.x ?? 0), 0) / pila.length;
+		const cy = pila.reduce((s, id) => s + (pos.get(id)?.y ?? 0), 0) / pila.length;
+		const pts = abanico(cx, cy, pila.length);
+		const previas = new Map<string, { x: number; y: number }>();
+		const m = new Map(pos);
+		pila.forEach((id, k) => {
+			const actual = pos.get(id);
+			if (actual) previas.set(id, actual);
+			const pt = pts[k];
+			if (pt) m.set(id, { x: pt.x, y: pt.y });
+		});
+		fanFuera = previas;
+		pos = m;
+		explorador = [...pila];
+	}
+	function cerrarExplorador() {
+		if (!explorador) return;
+		// Vuelve a cascada: restaura posiciones previas al fan-out.
+		const m = new Map(pos);
+		for (const id of explorador) {
+			const prev = fanFuera.get(id);
+			if (prev) m.set(id, prev);
+			else m.delete(id);
+		}
+		pos = m;
+		fanFuera = new Map();
+		explorador = null;
+	}
+	let fanFuera = $state(new Map<string, { x: number; y: number }>());
 	function desparramar(pila: string[]) {
 		const cx = pila.reduce((s, id, k) => s + (pos.get(id)?.x ?? posicionInicial(k).x), 0) / pila.length;
 		const cy = pila.reduce((s, id, k) => s + (pos.get(id)?.y ?? posicionInicial(k).y), 0) / pila.length;
@@ -624,7 +722,7 @@
 		for (const p of postas) {
 			const q = pos.get(p.id);
 			if (!q) continue;
-			const d = Math.hypot(q.x + PAPEL_W / 2 - cx, q.y + 150 - cy);
+			const d = Math.hypot(q.x + anchoPapel(p.categoria) / 2 - cx, q.y + 150 - cy);
 			if (d < mejorD) {
 				mejorD = d;
 				mejor = p;
@@ -708,12 +806,13 @@
 		const sembradas: Caja[] = [...m.values()].map((q) => ({ ...q, w: 320, h: 300 }));
 		lista.forEach((p, i) => {
 			if (!m.has(p.id)) {
+				const w = anchoPapel(p.categoria);
 				const q =
 					p.pos_x != null && p.pos_y != null
 						? { x: encajarGrid(p.pos_x), y: encajarGrid(p.pos_y) }
-						: posicionInicial(i, p.id, sembradas);
+						: posicionInicial(i, p.id, sembradas, w);
 				m.set(p.id, q);
-				sembradas.push({ ...q, w: 320, h: 300 });
+				sembradas.push({ ...q, w, h: 300 });
 			}
 		});
 		if (m.size !== pos.size) pos = m;
@@ -1089,10 +1188,13 @@
 			{@const tope = pila.length >= 2 && esTope(p.id)}
 			{@const debajo = tope ? pila.length - 1 : 0}
 			{@const gorda = pila.length > TOPE_PILA}
+			{@const off = desfase(p.id)}
+			{#if !enBurbuja(p.id)}
 			<PostaFlip
 				posta={p}
-				x={(pos.get(p.id)?.x ?? posicionInicial(i).x) + (peek === p.id ? PAPEL_W + 40 : 0)}
-				y={pos.get(p.id)?.y ?? posicionInicial(i).y}
+				ancho={anchoPapel(p.categoria)}
+				x={(pos.get(p.id)?.x ?? posicionInicial(i).x) + off.dx + (peek === p.id ? anchoPapel(p.categoria) + 40 : 0)}
+				y={(pos.get(p.id)?.y ?? posicionInicial(i).y) + off.dy}
 				z={zDe(p.id)}
 				fajo={gorda || debajo >= 2}
 				ajena={viajando.has(p.id)}
@@ -1107,12 +1209,12 @@
 						// Cajas reales: posición actual + alto medido (fallback
 						// honesto 300 si aún no se midió el nodo).
 						const qp = pos.get(q.id) ?? posicionInicial(postas.findIndex((r) => r.id === q.id), q.id);
-						return { x: qp.x, y: qp.y, w: PAPEL_W, h: altos.get(q.id) ?? PAPEL_H_FALLBACK };
+						return { x: qp.x, y: qp.y, w: anchoPapel(q.categoria), h: altos.get(q.id) ?? PAPEL_H_FALLBACK };
 					})}
 				onmover={mover}
 				{onchange}
 			/>
-			{#if tope}
+			{#if tope && nivel !== 'burbuja'}
 				{@const qp = pos.get(p.id) ?? posicionInicial(i)}
 				<div
 					class="absolute flex flex-col items-start gap-1"
@@ -1133,6 +1235,15 @@
 					>
 						+{debajo} debajo
 					</button>
+					<button
+						type="button"
+						class="cursor-pointer border border-ink-900 bg-paper px-2 py-0.5 text-caption font-bold"
+						aria-label="Abrir el explorador de la pila de {pila.length}"
+						title="Abrir el explorador de la pila"
+						onclick={() => abrirExplorador(pila)}
+					>
+						Ver pila 🔍
+					</button>
 					{#if gorda}
 						<button
 							type="button"
@@ -1146,8 +1257,33 @@
 					{/if}
 				</div>
 			{/if}
+			{/if}
 		{/each}
+		{#if nivel === 'burbuja'}
+			{#each burbujas as g (g.join('|'))}
+				{@const c = centroBurbuja(g)}
+				{@const cat = catBurbuja(g)}
+				<button
+					type="button"
+					class="absolute flex h-16 w-16 cursor-pointer items-center justify-center rounded-full border-4 bg-paper text-body font-black shadow-md"
+					style="left: {c.x}px; top: {c.y}px; {cat ? `border-color: ${categorias.acentoDe(cat)};` : ''}"
+					aria-label="{g.length} postas acá, acercar"
+					title="{g.length} postas acá — tocá para acercar"
+					onclick={() => acercarBurbuja(g)}
+				>
+					● {g.length}
+				</button>
+			{/each}
+		{/if}
 	</div>
+	<!-- Explorador de pila: panel lateral fijo sobre el mapa, sin salir de /tablero -->
+	{#if explorador}
+		<PilaExplorador
+			postas={explorador.map((id) => postas.find((p) => p.id === id)).filter((p) => p != null)}
+			onclose={cerrarExplorador}
+			onchange={onchange}
+		/>
+	{/if}
 	<!-- Minimapa cenital: puntitos por % + viewport, click salta la cámara -->
 	{#if !limpio}
 		<button

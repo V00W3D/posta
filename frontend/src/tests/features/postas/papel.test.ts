@@ -4,7 +4,7 @@
  *              por textura) eligen tinta de texto con contraste ≥4.5.
  */
 import { describe, expect, it } from 'vitest';
-import { TINTA_BASE, contraste, rotacionPapel, tintaAuto, tintaTextoFondo, papelDeCategoria, conCinta, avatarColor, adornoPapel } from '$lib/features/postas/papel';
+import { TINTA_BASE, contraste, rotacionPapel, tintaAuto, tintaTextoFondo, papelDeCategoria, conCinta, avatarColor, adornoPapel, anchoPapelDe, TAMANO_POR_CATEGORIA } from '$lib/features/postas/papel';
 
 describe('tinta de texto sobre pastel', () => {
 	for (const [clave, base] of Object.entries(TINTA_BASE)) {
@@ -61,5 +61,17 @@ describe('papel por categoría', () => {
 		const vistos = new Set(Array.from({ length: 40 }, (_, i) => adornoPapel(`posta-${i}`)));
 		expect(vistos.size).toBeGreaterThan(1);
 		for (const v of vistos) expect(['clip', 'doble', 'cafe', 'nada']).toContain(v);
+	});
+});
+
+describe('ancho por categoría', () => {
+	it('alerta/perdidos grandes (+40), servicios/avisos chicos (-40), resto 320', () => {
+		expect(TAMANO_POR_CATEGORIA.base).toBe(320);
+		expect(anchoPapelDe('alerta')).toBe(360);
+		expect(anchoPapelDe('perdidos')).toBe(360);
+		expect(anchoPapelDe('servicios')).toBe(280);
+		expect(anchoPapelDe('avisos')).toBe(280);
+		expect(anchoPapelDe('ventas')).toBe(320);
+		expect(anchoPapelDe('invento')).toBe(320);
 	});
 });

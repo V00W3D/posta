@@ -4,6 +4,13 @@
 // MAIN OPERATION: posicionInicial.
 // NOTA: z es orden local por último tocado (frente en TableroPapelitos
 // manda sobre la pila); la pila solo ordena al resto por antigüedad.
+import { anchoPapelDe, TAMANO_POR_CATEGORIA } from '$lib/features/postas/papel';
+export { TAMANO_POR_CATEGORIA };
+
+/** Ancho del papelito según su categoría (reexport testeable del canon de papel). */
+export function anchoPapel(categoria: string): number {
+	return anchoPapelDe(categoria);
+}
 
 /** Tope blando de pila: más de esto colapsa a "fajo gordo". */
 export const TOPE_PILA = 12;
@@ -94,16 +101,35 @@ function candidataSiembra(i: number, id: string, n: number): { x: number; y: num
 	};
 }
 
+/** Orden del explorador de pila (segmentado, rioplatense). Puro y testeable. */
+export type OrdenPila = 'recientes' | 'antiguas' | 'categoria' | 'az';
+export interface FichaPila {
+	id: string;
+	titulo: string;
+	autor: string;
+	creada: string;
+	categoria: string;
+}
+/** Ordena fichas para el explorador: recientes/antiguas por fecha, categoría o A-Z. */
+export function ordenarExplorador(fichas: FichaPila[], orden: OrdenPila): FichaPila[] {
+	const arr = [...fichas];
+	if (orden === 'recientes') arr.sort((a, b) => (b.creada < a.creada ? -1 : b.creada > a.creada ? 1 : a.id < b.id ? -1 : 1));
+	else if (orden === 'antiguas') arr.sort((a, b) => (a.creada < b.creada ? -1 : a.creada > b.creada ? 1 : a.id < b.id ? -1 : 1));
+	else if (orden === 'categoria') arr.sort((a, b) => (a.categoria < b.categoria ? -1 : a.categoria > b.categoria ? 1 : a.titulo.localeCompare(b.titulo, 'es')));
+	else arr.sort((a, b) => a.titulo.localeCompare(b.titulo, 'es'));
+	return arr;
+}
+
 /** Posición desordenada tipo tablón para las postas sin pos_x/pos_y.
  *  Determinista por índice/id (estable entre recargas); prueba hasta 12
  *  candidatas y se queda con la primera que no tape entera a las ya
  *  sembradas, o con la menos peor si todas tapan. Puro y testeable. */
-export function posicionInicial(i: number, id = '', sembradas: Caja[] = []): { x: number; y: number } {
+export function posicionInicial(i: number, id = '', sembradas: Caja[] = [], w: number = TABLERO.w): { x: number; y: number } {
 	let peor = candidataSiembra(i, id, 0);
-	let peorPuntaje = puntajeSiembra({ ...peor, w: TABLERO.w, h: 300 }, sembradas);
+	let peorPuntaje = puntajeSiembra({ ...peor, w, h: 300 }, sembradas);
 	for (let n = 0; n < SIEMBRA.intentos; n++) {
 		const c = candidataSiembra(i, id, n);
-		const caja = { ...c, w: TABLERO.w, h: 300 };
+		const caja = { ...c, w, h: 300 };
 		if (!tapaEntera(caja, sembradas)) return c;
 		const p = puntajeSiembra(caja, sembradas);
 		if (p > peorPuntaje) {
@@ -224,7 +250,90 @@ export function abanico(cx: number, cy: number, n: number): { x: number; y: numb
 	}
 	return pts;
 }
+/** Paso de la cascada semántica (px por nivel, en coordenadas de paño). */
+export const PASO_CASCADA = 18;
+
+/** Radio de cercanía para colapsar a burbuja (px de paño). */
+export const RADIO_AGRUPAR = 200;
+
+/** Nivel de representación según el zoom de cámara. Puro y testeable. */
+export type NivelZoom = 'burbuja' | 'cascada' | 'individual';
+export function nivelZoom(z: number): NivelZoom {
+	if (z < 0.6) return 'burbuja';
+	if (z <= 0.9) return 'cascada';
+	return 'individual';
+}
+
+/** Offset visual de cascada por nivel (0 = base, sin tocar pos_x/pos_y). */
+export function offsetCascada(nivel: number): { dx: number; dy: number } {
+	return { dx: nivel * PASO_CASCADA, dy: nivel * PASO_CASCADA };
+}
+
+export interface Punto {
+	id: string;
+	x: number;
+	y: number;
+}
+
+/** Centroide (promedio) de un grupo de puntos. Puro y testeable. */
+export function centroide(pts: Punto[]): { x: number; y: number } {
+	if (pts.length === 0) return { x: 0, y: 0 };
+	const sx = pts.reduce((s, p) => s + p.x, 0);
+	const sy = pts.reduce((s, p) => s + p.y, 0);
+	return { x: Math.round(sx / pts.length), y: Math.round(sy / pts.length) };
+}
+
+/**
+ * Agrupa papeles cercanos por distancia euclídea (transitiva).
+ * Devuelve solo grupos de 2+, ordenados por id para ser determinista.
+ * Puro y testeable. `radio` en px de paño.
+ */
+export function agruparCercanas(papeles: Punto[], radio = RADIO_AGRUPAR): string[][] {
+	const grupos: string[][] = [];
+	const visto = new Set<string>();
+	const cerca = (a: Punto, b: Punto) => Math.hypot(a.x - b.x, a.y - b.y) <= radio;
+	for (const p of papeles) {
+		if (visto.has(p.id)) continue;
+		const grupo = [p.id];
+		visto.add(p.id);
+		let cambio = true;
+		while (cambio) {
+			cambio = false;
+			for (const otro of papeles) {
+				if (visto.has(otro.id)) continue;
+				const toca = grupo.some((g) => {
+					const pg = papeles.find((q) => q.id === g);
+					return pg ? cerca(pg, otro) : false;
+				});
+				if (toca) {
+					grupo.push(otro.id);
+					visto.add(otro.id);
+					cambio = true;
+				}
+			}
+		}
+		if (grupo.length >= 2) grupos.push([...grupo].sort());
+	}
+	return grupos;
+}
+
 export const CAMARA_KEY = 'posta-tablero-camara';
+
+/** Categoría mayoritaria de un grupo (empate: primera alfabética). Null si vacío. */
+export function categoriaMayoritaria(cats: string[]): string | null {
+	if (cats.length === 0) return null;
+	const conteo = new Map<string, number>();
+	for (const c of cats) conteo.set(c, (conteo.get(c) ?? 0) + 1);
+	let mejor: string | null = null;
+	let mejorN = -1;
+	for (const [c, n] of conteo) {
+		if (n > mejorN || (n === mejorN && (mejor == null || c < mejor))) {
+			mejor = c;
+			mejorN = n;
+		}
+	}
+	return mejor;
+}
 
 /** Margen de virtualización: un papel de reserva alrededor del viewport. */
 export const MARGEN_VIRTUAL = 420;

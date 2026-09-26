@@ -58,9 +58,10 @@
 		onarrastre?: (id: string, activo: boolean, h: number) => void;
 		/** Es la de arriba de una pila: lleva alfiler clavado. */
 		alfiler?: boolean;
+		ancho?: number;
 	}
 
-	let { posta, x, y, z = 0, fajo = false, ajena = false, fantasma = false, resalta = false, onmover, onfrente, onchange, hermanos = [], onarrastre, alfiler = false }: Props = $props();
+	let { posta, x, y, z = 0, fajo = false, ajena = false, fantasma = false, resalta = false, onmover, onfrente, onchange, hermanos = [], onarrastre, alfiler = false, ancho = 320 }: Props = $props();
 
 	/** Cara visible: false = frente, true = dorso. */
 	let girada = $state(false);
@@ -224,14 +225,14 @@
 
 <div
 	bind:this={nodo}
-	class="absolute w-80 touch-none papel-drag"
+	class="absolute touch-none papel-drag"
 	class:arrastrando
 	class:girada
 	class:fajo
 	class:ajena
 	class:fantasma
 	class:resalta
-	style="left: {px}px; top: {py}px; z-index: {arrastrando ? 50 : z}; {movible ? 'cursor: grab;' : 'cursor: pointer;'}"
+	style="left: {px}px; top: {py}px; z-index: {arrastrando ? 50 : z}; width: {ancho}px; {movible ? 'cursor: grab;' : 'cursor: pointer;'}"
 	role="button"
 	tabindex="0"
 	aria-label="Papelito {posta.titulo}{fajo ? ' (hay más papeles encima)' : ''}. Tocá para ver el detalle, click derecho o tecla V para voltearlo{movible ? ', mantené para moverlo' : ''}"
