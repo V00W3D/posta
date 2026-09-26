@@ -80,6 +80,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - uses: oven-sh/setup-bun@v2
       - name: Instalar cargo-audit si falta
         run: command -v cargo-audit >/dev/null || cargo install --locked cargo-audit
       - name: Auditoría Rust (falla solo en alta/crítica)
