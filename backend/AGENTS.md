@@ -53,7 +53,7 @@ El argumento de la función es sitio de coerción: el compilador unifica solo. S
 ## Seguridad
 
 - `crypto.rs`: Argon2 (en `spawn_blocking`), tokens de sesión y huellas de dispositivo. Los tokens se guardan con hash; el cliente manda `Authorization: Bearer <token>` (access de 15 min). El refresh vive en cookie httpOnly `posta_rt` (30d, familia con rotación; ver `users.rs::RefreshTokens` y ADR-0002/0003).
-- El header `X-Dev-User` solo vale con `CARGO_MODE=dev`. Nunca lo habilites en un entorno real.
+- El header `X-Dev-User` no existe: el backend lo ignora y el frontend no lo manda. Nunca lo habilites en un entorno real.
 - Validación de entrada con `validator` en el contrato; los límites del frontend (`frontend/src/lib/domain/posta.ts`) deben coincidir.
 
 ## Configuración (`backend/.env`)

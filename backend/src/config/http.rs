@@ -20,7 +20,7 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
 
     let cfg = config::get();
     // Banner de modo: en dev grita DEV para que nadie lo confunda con prod.
-    // `X-Dev-User` (si algún día existe) solo vale con este modo explícito.
+    // Sin bypass de auth por header: el backend solo acepta Bearer/cookie.
     if cfg.is_dev {
         println!("!!! MODO DEV (CARGO_MODE=dev): jamás exponer este proceso !!!");
     }
@@ -156,10 +156,7 @@ fn report_db_error(e: &DbInitError, pg_cfg: &tokio_postgres::Config) {
         .map(|p| String::from_utf8_lossy(p).to_string())
         .unwrap_or_default()];
     report("TOKIO-PG", e, &secrets);
-    if std::env::var("RUST_LOG")
-        .map(|v| v.contains("debug"))
-        .unwrap_or(false)
-    {
+    if crate::config::Config::log_quiere_debug() {
         println!(
             "{}",
             logfmt::detalle("[TOKIO-PG] ".len() + 2, "debug", &format!("{:#?}", e))

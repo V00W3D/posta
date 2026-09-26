@@ -59,7 +59,13 @@ pub struct Config {
     pub voz_model: Option<String>,
     /// Corre `seed.sql` tras migrar solo con `POSTA_SEED=1`.
     pub seed: bool,
+    /// Filtro de logs (`RUST_LOG`); default P5 sin redeploy.
+    pub log_filter: String,
 }
+
+/// Default del filtro de logs (P5): info general, warn en actix/pg.
+pub const DEFAULT_LOG_FILTER: &str =
+    "info,actix_server=warn,actix_http=warn,tokio_postgres=warn";
 
 /// Orígenes locales por defecto (frontend en 1420). Fuente única.
 pub const DEFAULT_ORIGINS: [&str; 2] = ["http://localhost:1420", "http://127.0.0.1:1420"];
@@ -86,7 +92,27 @@ impl Config {
             is_dev: dev_mode(),
             voz_model: std::env::var("VOZ_MODEL").ok().filter(|v| !v.is_empty()),
             seed: std::env::var("POSTA_SEED").as_deref() == Ok("1"),
+            log_filter: optional("RUST_LOG", DEFAULT_LOG_FILTER),
         }
+    }
+
+    /// Filtro de logs sin cargar toda la `Config` (para `main`, antes del
+    /// banner: evita exigir `DATABASE_URL` solo para loguear).
+    pub fn log_filter() -> String {
+        optional("RUST_LOG", DEFAULT_LOG_FILTER)
+    }
+
+    /// Modo dev sin cargar toda la `Config` (para `main`: JSON en prod,
+    /// legible en dev). Misma regla fail closed que `dev_mode`.
+    pub fn dev_mode_now() -> bool {
+        dev_mode()
+    }
+
+    /// Detalle `debug` pedido en `RUST_LOG` (para el reporte de arranque).
+    pub fn log_quiere_debug() -> bool {
+        std::env::var("RUST_LOG")
+            .map(|v| v.contains("debug"))
+            .unwrap_or(false)
     }
 
     /// CORS abierto a todo (`*` entre los orígenes): solo aceptable en dev.

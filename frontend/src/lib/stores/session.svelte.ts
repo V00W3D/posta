@@ -26,9 +26,8 @@ const REMEMBER_KEY = 'posta.remember';
 
 /**
  * Id de desarrollo: solo existe en `vite dev` (`import.meta.env.DEV`) y
- * sale de `VITE_DEV_USER_ID` (.env). Sin esa variable no hay identidad:
- * se exige configurarla en vez de publicar como otro usuario (el UUID
- * hardcodeado anterior se eliminó por ese riesgo).
+ * sale de `VITE_DEV_USER_ID` (.env). Es solo identidad local para la UI
+ * (p. ej. `esAutor`); jamás se manda al backend (sin header bypass).
  */
 function devUserId(): string {
 	if (!import.meta.env.DEV) return '';
@@ -204,10 +203,9 @@ export const session = {
 	logout,
 	setAccess,
 
-	/** Headers de auth para `http`: Bearer si hay token, X-Dev-User si no. */
-	authHeaders(): { token: string | null; devUserId: string | null } {
-		if (token) return { token, devUserId: null };
-		return { token: null, devUserId: effectiveUserId() };
+	/** Headers de auth para `http`: solo Bearer (sin bypass por header). */
+	authHeaders(): { token: string | null } {
+		return { token };
 	},
 
 	/** ¿Este author_id es el usuario actual? (la autorización real es del backend). */

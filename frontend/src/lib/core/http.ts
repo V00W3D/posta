@@ -7,7 +7,7 @@
  *              La base sale de `VITE_API_URL` (`.env`) con fallback local,
  *              así `vite dev --host` funciona desde cualquier dispositivo
  *              de la red. El auth sale de `session` con `Bearer`
- *              (fallback `X-Dev-User` solo en `vite dev`). Todo viaja con
+ *              (sin bypass por header). Todo viaja con
  *              `credentials: 'include'` para que la cookie `posta_rt`
  *              (refresh HttpOnly del backend) vaya sola.
  *
@@ -78,8 +78,6 @@ function headers(body: unknown): HeadersInit {
 	const auth = session.authHeaders();
 	if (auth.token) {
 		out['Authorization'] = `Bearer ${auth.token}`;
-	} else if (auth.devUserId) {
-		out['X-Dev-User'] = auth.devUserId;
 	}
 	return out;
 }
@@ -123,7 +121,6 @@ function expulsarSesion(path: string): void {
 	const auth = session.authHeaders();
 	const h: Record<string, string> = {};
 	if (auth.token) h['Authorization'] = `Bearer ${auth.token}`;
-	else if (auth.devUserId) h['X-Dev-User'] = auth.devUserId;
 	fetch(`${BASE_URL}/logout`, { method: 'POST', headers: h, credentials: 'include' }).catch(
 		() => {}
 	);
@@ -283,7 +280,6 @@ export const http = {
 		const auth = session.authHeaders();
 		const h: Record<string, string> = { 'Content-Type': contentType };
 		if (auth.token) h['Authorization'] = `Bearer ${auth.token}`;
-		else if (auth.devUserId) h['X-Dev-User'] = auth.devUserId;
 		let res: Response;
 		try {
 			res = await fetch(buildUrl(path), {
@@ -301,7 +297,6 @@ export const http = {
 				const auth2 = session.authHeaders();
 				const h2: Record<string, string> = { 'Content-Type': contentType };
 				if (auth2.token) h2['Authorization'] = `Bearer ${auth2.token}`;
-				else if (auth2.devUserId) h2['X-Dev-User'] = auth2.devUserId;
 				try {
 					res = await fetch(buildUrl(path), {
 						method: 'POST',

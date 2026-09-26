@@ -4,13 +4,11 @@ use posta_backend::config;
 async fn main() {
     dotenvy::dotenv().ok();
     // Filtro por defecto: info,actix_server=warn,actix_http=warn,tokio_postgres=warn (P5)
-    let filter = std::env::var("RUST_LOG").unwrap_or_else(|_| {
-        "info,actix_server=warn,actix_http=warn,tokio_postgres=warn".to_string()
-    });
+    let filter = posta_backend::config::Config::log_filter();
     // Logs estructurados (logging-3): JSON en producción para filtrar y
     // correlacionar por request_id; legible en dev (`CARGO_MODE=dev`).
     // El nivel se ajusta sin redeploy vía `RUST_LOG` (logging-23).
-    let json = std::env::var("CARGO_MODE").map(|v| v != "dev").unwrap_or(true);
+    let json = !posta_backend::config::Config::dev_mode_now();
     if json {
         tracing_subscriber::fmt()
             .json()

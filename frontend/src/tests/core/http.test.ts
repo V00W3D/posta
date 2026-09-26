@@ -42,7 +42,7 @@ describe('http.get', () => {
 		expect(url).toContain('lng=-65.2');
 	});
 
-	it('manda X-Dev-User cuando no hay token (con VITE_DEV_USER_ID)', async () => {
+	it('no manda bypass por header sin token (solo Bearer)', async () => {
 		vi.stubEnv('VITE_DEV_USER_ID', 'usuario-dev-test');
 		const fetchMock = vi.fn(async (..._args: unknown[]) => jsonResponse({ data: null }));
 		vi.stubGlobal('fetch', fetchMock);
@@ -50,12 +50,12 @@ describe('http.get', () => {
 		const init = (fetchMock.mock.calls[0]?.[1] ?? {}) as RequestInit;
 		const headers = init.headers as Record<string, string>;
 		expect(headers['Content-Type']).toBe('application/json');
-		expect(headers['X-Dev-User']).toBe('usuario-dev-test');
+		expect(headers['X-Dev-User']).toBeUndefined();
 		expect(headers['Authorization']).toBeUndefined();
 		vi.unstubAllEnvs();
 	});
 
-	it('sin VITE_DEV_USER_ID no manda identidad dev (no publica como otro)', async () => {
+	it('sin login no manda identidad dev (no publica como otro)', async () => {
 		vi.stubEnv('VITE_DEV_USER_ID', '');
 		const fetchMock = vi.fn(async (..._args: unknown[]) => jsonResponse({ data: null }));
 		vi.stubGlobal('fetch', fetchMock);

@@ -17,7 +17,7 @@ export const postasApi = {
 	/** Lee el detalle público de una posta (404 si no existe, borrada o expiró). */
 	detalle: (id: string): Promise<Posta> => http.get<Posta>(`/postas/${id}`),
 
-	/** Crea un posta (requiere X-Dev-User en dev, lo pone http). */
+	/** Crea un posta (requiere login con Bearer). */
 	crear: (input: PostaInput): Promise<Posta> => http.post<Posta>('/postas', input),
 
 	/** Resuelve un posta — idempotente en el backend. */

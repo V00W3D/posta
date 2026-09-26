@@ -56,6 +56,9 @@ fn usar_modelo() -> Result<(), AppError> {
 }
 
 /// Carga los tres archivos del modelo desde el dir de `VOZ_MODEL`.
+/// Lee el env directo (no `Config::get`): el modelo es un recurso perezoso
+/// global y sus tests unitarios no deben exigir `DATABASE_URL`; el valor
+/// visible al arranque vive igual en `Config::voz_model`.
 fn cargar() -> Result<Modelo, String> {
     let dir = std::env::var("VOZ_MODEL").map_err(|_| "voz no configurada".to_string())?;
     let base = std::path::Path::new(&dir);

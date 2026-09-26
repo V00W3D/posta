@@ -201,7 +201,7 @@ pub async fn pendientes(pool: &deadpool_postgres::Pool) -> Result<Vec<i32>, Migr
 /// Corre `seed.sql` (idempotente) DESPUÉS de migrar, solo si `POSTA_SEED=1`.
 /// En dev local se usa para el catálogo base; en prod con datos, no.
 pub async fn sembrar_si_pide(pool: &deadpool_postgres::Pool) -> Result<bool, MigrarError> {
-    if std::env::var("POSTA_SEED").as_deref() != Ok("1") {
+    if !crate::utils::config::get().seed {
         return Ok(false);
     }
     let c = pool.get().await.map_err(MigrarError::Pool)?;
