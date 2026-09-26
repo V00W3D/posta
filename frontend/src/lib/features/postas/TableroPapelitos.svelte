@@ -1499,7 +1499,7 @@
 	 * `touch-action: none` acá es a propósito: el contenedor consume los
 	 * gestos para el paño; la página se scrollea desde fuera del tablón. */
 	.marco-madera {
-		border: 14px solid #5d4126;
+		border: 14px solid var(--color-marco);
 		border-image: linear-gradient(135deg, #7a5a36 0%, #4e3520 50%, #6d4f30 100%) 1;
 		box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.35);
 		touch-action: none;
@@ -1515,7 +1515,7 @@
 	}
 	/* Paño de corcho más visible: kraft de base + punteado de corcho + vetas de madera. */
 	.pano-corcho {
-		background-color: #cfa96f;
+		background-color: var(--color-corcho);
 		background-image:
 			radial-gradient(rgb(90 60 25 / 0.22) 1px, transparent 1.4px),
 			radial-gradient(rgb(255 240 210 / 0.25) 1px, transparent 1.4px),
@@ -1531,7 +1531,7 @@
 	   cálida) que sigue a la cámara — el offset viaja por
 	   background-position inline y el tamaño por zoom. */
 	.grilla-infinita {
-		background-color: #cfa96f;
+		background-color: var(--color-corcho);
 		background-image:
 			radial-gradient(rgb(90 60 25 / 0.22) 1px, transparent 1.4px),
 			radial-gradient(rgb(255 240 210 / 0.25) 1px, transparent 1.4px),
@@ -1554,23 +1554,23 @@
 	}
 	/* Noche en los paneles del HUD (viven fuera del marco, llevan la marca). */
 	.noche-panel {
-		background-color: #2e2417;
-		color: #f4e8d0;
-		border-color: #171008;
+		background-color: var(--color-noche-panel);
+		color: var(--color-noche-texto);
+		border-color: var(--color-noche-borde);
 	}
 	.noche-panel input[type='search'] {
-		background-color: #241b10;
-		color: #f4e8d0;
-		border-color: #171008;
+		background-color: var(--color-noche-input);
+		color: var(--color-noche-texto);
+		border-color: var(--color-noche-borde);
 	}
 	.noche-panel button {
-		border-color: #171008;
+		border-color: var(--color-noche-borde);
 	}
 	.minimapa-flotante {
 		background-color: var(--color-paper);
 	}
 	.minimapa-noche {
-		background-color: #2e2417;
+		background-color: var(--color-noche-panel);
 	}
 	/* Zoom de cámara: transición suave, instantáneo con reduced-motion. */
 	.zoom-pano {
@@ -1595,13 +1595,13 @@
 			repeating-linear-gradient(93deg, transparent 0 46px, rgb(0 0 0 / 0.2) 46px 48px, transparent 48px 96px);
 	}
 	.marco-madera.noche .explorador {
-		background-color: #2e2417;
-		color: #f4e8d0;
-		border-color: #171008;
+		background-color: var(--color-noche-panel);
+		color: var(--color-noche-texto);
+		border-color: var(--color-noche-borde);
 	}
 	.marco-madera.noche .explorador input[type='search'] {
-		background-color: #241b10;
-		color: #f4e8d0;
+		background-color: var(--color-noche-input);
+		color: var(--color-noche-texto);
 	}
 	/* Toolbar feria: aire propio, scroll horizontal en móvil. */
 	.toolbar-feria {

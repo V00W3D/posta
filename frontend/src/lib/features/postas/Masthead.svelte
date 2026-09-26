@@ -55,7 +55,7 @@ let inicial = $derived(
 		<div class="flex items-center gap-2 pb-1">
 			{#if session.autenticado}
 				<span
-					class="flex h-7 w-7 items-center justify-center bg-brand text-[13px] font-semibold text-on-brand"
+					class="flex h-7 w-7 items-center justify-center bg-brand text-button-sm font-semibold text-on-brand"
 					title={session.username || session.userId}
 					aria-label={session.username
 						? `Sesión de ${session.username}`

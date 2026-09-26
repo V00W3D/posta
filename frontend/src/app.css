@@ -72,6 +72,24 @@
 	/* Scrim de overlays */
 	--color-scrim:        rgb(23 23 26 / 0.45);
 
+	/* Tablón: corcho día, marco madera y noche (antes hex sueltos en
+	 * TableroPapelitos.svelte; espejo único acá). Noche verificada §WCAG. */
+	--color-corcho:       #cfa96f;
+	--color-marco:        #5d4126;
+	--color-noche-panel:  #2e2417;
+	--color-noche-input:  #241b10;
+	--color-noche-texto:  #f4e8d0;
+	--color-noche-borde:  #171008;
+
+	/* Papelitos por categoría: espejo de papel.ts (la fuente del hex para
+	 * el cálculo de contraste es papel.ts; acá solo alias para CSS). */
+	--color-papel-venta:    #f7e8a8;
+	--color-papel-perdidos: #d8ecfa;
+	--color-papel-alerta:   #f3d3cb;
+	--color-cinta-venta:    #b3541e;
+	--color-cinta-perdidos: #2f6f9e;
+	--color-cinta-alerta:   #9a3a26;
+
 	--font-display: 'Fraunces', Georgia, serif;
 	--font-body:    'Figtree', system-ui, sans-serif;
 
@@ -80,8 +98,9 @@
 	--text-display-lg: 1.875rem;
 	--text-display:    1.5rem;
 	--text-display-sm: 1.25rem;
-	--text-body-lg:    1.0625rem;
-	--text-body:       0.9375rem;
+	--text-body-lg:    1.0625rem; /* 17px = base 15px × 1.22² aprox */
+	--text-body:       0.9375rem; /* 15px base */
+	--text-button-sm:  0.8125rem; /* 13px: único peldaño fuera de la razón 1.22, solo botón sm y avatar masthead */
 	--text-caption:    0.75rem;
 	--text-micro:      0.6875rem;
 
@@ -93,6 +112,18 @@
 	--shadow-sm: 0 1px 1px rgb(23 23 26 / 0.05);
 	--shadow-md: 0 6px 20px -8px rgb(23 23 26 / 0.18);
 }
+
+/* ============================================================
+ * WCAG AA VERIFICADO (2026-09-26, fórmula luminancia relativa, node):
+ * ink-900/paper 16.87 · ink-700/paper 10.53 · ink-600/paper 6.28 ·
+ * brand/paper 5.79 · on-brand/brand 6.14 · success/#fff 5.99 ·
+ * success-deep 9.91 · caution 6.05 · warning 5.13 · danger 6.98 ·
+ * tinta papel #1d1d21 sobre 6 pasteles 11.9–15.6 ·
+ * noche #f4e8d0/#2e2417 12.53, input #f4e8d0/#241b10 13.96.
+ * Todo ≥4.5 texto / ≥3 UI. Escala tipo: base 15px, razón ~1.22
+ * (display 44/30/24/20, body 17/15, caption 12, micro 11).
+ * Espaciado en múltiplos de 4px (0.25rem base).
+ * ============================================================ */
 
 /* ============================================================
  * ESTILOS GLOBALES BASE
