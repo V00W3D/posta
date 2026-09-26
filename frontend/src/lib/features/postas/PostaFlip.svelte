@@ -2,14 +2,17 @@
 	/**
 	 * @component PostaFlip
 	 * @description Papelito del tablero con giro 3D: frente (título+autor+foto
-	 *              mini) y dorso (cuerpo, zona, acciones). El giro lo dispara el
-	 *              botón "girar" (teclado + aria-pressed); Esc lo vuelve al frente.
-	 *              Arrastre por pointer events con throttle al persistir.
+	 *              mini) y dorso (cuerpo, zona). Click simple abre el detalle
+	 *              en modal grande; click derecho o tecla "v" voltea el papel;
+	 *              mantener 350 ms lo levanta para arrastrar (solo autor).
+	 *              Al soltar persiste con regla anti-tapar (franja visible).
 	 *
 	 * @prop {Posta} posta - Datos de la posta.
 	 * @prop {number} x - Posición X en px.
 	 * @prop {number} y - Posición Y en px.
+	 * @prop {number} [z] - Orden local (último tocado arriba, sin persistir).
 	 * @prop {(id: string, x: number, y: number) => void} onmover - Al soltar el arrastre.
+	 * @prop {(id: string) => void} [onfrente] - Traer al frente (z local).
 	 * @prop {() => void} [onchange] - Tras resolver/borrar/reservar.
 	 */
 
@@ -21,13 +24,14 @@
 	import { createAction } from '$lib/core/async.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { formatoFechaSeguro, haceRelativo } from '$lib/utils/format';
-	import { acotar } from '$lib/features/postas/tablero';
-	import { deslizarSinSolape } from '$lib/features/postas/tablero';
+	import { acotar, acotarAntiTapa } from '$lib/features/postas/tablero';
 	import { avatarColor } from '$lib/features/postas/papel';
 	import Badge from '$lib/design-system/primitives/Badge.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import ZonaBadge from '$lib/features/postas/ZonaBadge.svelte';
 	import LugarPapelito from '$lib/features/postas/LugarPapelito.svelte';
+	import PostaDetalles from '$lib/features/postas/PostaDetalles.svelte';
 	import { urlMapaEmbed } from '$lib/features/postas/mapa';
 	import PostaPapel from '$lib/features/postas/PostaPapel.svelte';
 
@@ -35,18 +39,20 @@
 		posta: Posta;
 		x: number;
 		y: number;
+		z?: number;
 		onmover: (id: string, x: number, y: number) => void;
+		onfrente?: (id: string) => void;
 		onchange?: () => void;
-		/** Rects de los papeles hermanos para deslizar sin solapar (AABB). */
 		hermanos?: { x: number; y: number; w: number; h: number }[];
 	}
 
-	let { posta, x, y, onmover, onchange, hermanos = [] }: Props = $props();
+	let { posta, x, y, z = 0, onmover, onfrente, onchange, hermanos = [] }: Props = $props();
 
 	/** Cara visible: false = frente, true = dorso. */
 	let girada = $state(false);
+	/** Modal grande con el detalle. */
+	let detalleAbierto = $state(false);
 	let esAutor = $derived(session.esAutor(posta.author_id));
-	// Solo el autor mueve la suya (el backend da 403 al resto).
 	let movible = $derived(session.autenticado && session.esAutor(posta.author_id));
 	let accent = $derived(categorias.acentoDe(posta.categoria));
 	let pm = $derived(precioMoneda(posta.items ?? []));
@@ -56,64 +62,112 @@
 		posta.lat !== null && posta.lng !== null && urlMapaEmbed(posta.lat, posta.lng) !== null
 	);
 
-	// Arrastre con pointer events (sin dependencias).
 	let px = $state(x);
 	let py = $state(y);
 	let arrastrando = $state(false);
 	let dx = 0;
 	let dy = 0;
 	let nodo: HTMLDivElement | null = null;
+	let timer: ReturnType<typeof setTimeout> | null = null;
+	let inicioX = 0;
+	let inicioY = 0;
+	let inicioT = 0;
+	let movio = false;
 
 	$effect(() => {
 		px = x;
 		py = y;
 	});
 
+	// Propósito: distingue click (<6px y <400ms) de arrastre con espera de
+	// 350 ms para "levantar" el papel; si falla, el papel no se mueve.
 	function onpointerdown(e: PointerEvent) {
-		if (!movible) return;
 		if ((e.target as HTMLElement).closest('button, a')) return;
-		arrastrando = true;
+		onfrente?.(posta.id);
+		inicioX = e.clientX;
+		inicioY = e.clientY;
+		inicioT = Date.now();
+		movio = false;
+		if (!movible) return;
 		dx = e.clientX - px;
 		dy = e.clientY - py;
 		nodo?.setPointerCapture(e.pointerId);
+		timer = setTimeout(() => {
+			if (!movio) arrastrando = true;
+		}, 350);
 	}
 
-	// Desliza sin solapar: colisión AABB contra hermanos (alto medido o 300).
-	function sinSolape(nx: number, ny: number): { x: number; y: number } {
-		return deslizarSinSolape(nx, ny, 320, nodo?.offsetHeight || 300, hermanos);
+	function sinTapa(nx: number, ny: number): { x: number; y: number } {
+		return acotarAntiTapa(nx, ny, 320, nodo?.offsetHeight || 300, hermanos);
 	}
 
 	function onpointermove(e: PointerEvent) {
+		const dist = Math.hypot(e.clientX - inicioX, e.clientY - inicioY);
+		if (dist > 6) movio = true;
 		if (!arrastrando || !movible) return;
-		const p = sinSolape(e.clientX - dx, e.clientY - dy);
+		const p = sinTapa(e.clientX - dx, e.clientY - dy);
 		px = acotar(p.x);
 		py = acotar(p.y);
 	}
 
-	function onpointerup() {
-		if (!arrastrando) return;
-		arrastrando = false;
-		onmover(posta.id, px, py);
+	function onpointerup(e: PointerEvent) {
+		if (timer) clearTimeout(timer);
+		timer = null;
+		const dt = Date.now() - inicioT;
+		const dist = Math.hypot(e.clientX - inicioX, e.clientY - inicioY);
+		if (arrastrando) {
+			arrastrando = false;
+			onmover(posta.id, px, py);
+			return;
+		}
+		if (dist < 6 && dt < 400 && !(e.target as HTMLElement).closest('button, a')) {
+			detalleAbierto = true;
+		}
+	}
+
+	function voltear() {
+		girada = !girada;
+	}
+
+	function oncontexto(e: MouseEvent) {
+		e.preventDefault();
+		voltear();
 	}
 
 	function ontecla(e: KeyboardEvent) {
-		if (e.key === 'Escape' && girada) girada = false;
+		if (e.key === 'Escape') {
+			if (detalleAbierto) detalleAbierto = false;
+			else if (girada) girada = false;
+			return;
+		}
+		if ((e.key === 'v' || e.key === 'V') && !(e.target as HTMLElement).closest('input, textarea')) {
+			voltear();
+		}
 	}
 
 	const resolver = createAction(() => postasApi.resolver(posta.id), {
 		ok: 'Posta resuelto',
 		fallback: 'Error al resolver',
-		onDone: () => onchange?.()
+		onDone: () => {
+			detalleAbierto = false;
+			onchange?.();
+		}
 	});
 	const borrador = createAction(() => postasApi.borrar(posta.id), {
 		ok: 'Posta borrado',
 		fallback: 'Error al borrar',
-		onDone: () => onchange?.()
+		onDone: () => {
+			detalleAbierto = false;
+			onchange?.();
+		}
 	});
 	const reservar = createAction(() => postasApi.reservar(posta.id), {
 		ok: 'Posta reservada por 24 h',
 		fallback: 'No se pudo reservar',
-		onDone: () => onchange?.()
+		onDone: () => {
+			detalleAbierto = false;
+			onchange?.();
+		}
 	});
 
 	async function handleDelete() {
@@ -137,13 +191,15 @@
 	class="absolute w-80 touch-none papel-drag"
 	class:arrastrando
 	class:girada
-	style="left: {px}px; top: {py}px; {movible ? 'cursor: grab;' : 'cursor: default;'}"
+	style="left: {px}px; top: {py}px; z-index: {arrastrando ? 50 : z}; {movible ? 'cursor: grab;' : 'cursor: pointer;'}"
 	role="group"
-	aria-label="Papelito {posta.titulo}"
-	title={movible ? undefined : 'Solo su autor puede moverla'}
-	onpointerdown={movible ? onpointerdown : undefined}
-	onpointermove={movible ? onpointermove : undefined}
-	onpointerup={movible ? onpointerup : undefined}
+	tabindex="0"
+	aria-label="Papelito {posta.titulo}. Tocá para ver el detalle, click derecho o tecla V para voltearlo{movible ? ', mantené para moverlo' : ''}"
+	title="Tocá para ver el detalle · click derecho o tecla V para voltear{movible ? ' · mantené para mover' : ''}"
+	onpointerdown={onpointerdown}
+	onpointermove={onpointermove}
+	onpointerup={onpointerup}
+	oncontextmenu={oncontexto}
 	onkeydown={ontecla}
 >
 	<PostaPapel id={posta.id} estilo={posta.estilo} pin={accent} categoria={posta.categoria}>
@@ -180,17 +236,8 @@
 				{#if conLugar}
 					<LugarPapelito mini lat={posta.lat} lng={posta.lng} titulo={posta.titulo} />
 				{/if}
-				<button
-					type="button"
-					class="mt-3 cursor-pointer text-caption underline hover:text-brand focus-visible:outline-2 focus-visible:outline-brand"
-					aria-pressed={girada}
-					aria-label="Girar papelito {posta.titulo}"
-					onclick={() => (girada = !girada)}
-				>
-					girar
-				</button>
 			</div>
-			<!-- Dorso: cuerpo, detalles, zona, acciones -->
+			<!-- Dorso: cuerpo, detalles, zona -->
 			<div class="cara dorso border border-ink-200 p-4" style="border-top: 2px solid {accent};">
 				{#if pm}
 					<p class="text-body font-semibold text-ink-900">{formatearPrecio(pm.precio, pm.moneda)}</p>
@@ -210,37 +257,50 @@
 				{#if girada && conLugar}
 					<LugarPapelito lat={posta.lat} lng={posta.lng} titulo={posta.titulo} />
 				{/if}
-				<div class="mt-3 flex flex-wrap gap-2">
-					<button
-						type="button"
-						class="cursor-pointer text-caption underline hover:text-brand focus-visible:outline-2 focus-visible:outline-brand"
-						aria-pressed={girada}
-						aria-label="Volver al frente de {posta.titulo}"
-						onclick={() => (girada = false)}
-					>
-						volver
-					</button>
-					{#if esAutor && !posta.resolved}
-						<Button variant="secondary" size="sm" loading={resolver.pending} onclick={() => resolver.run()}>
-							Resolver
-						</Button>
-						<Button variant="danger" size="sm" loading={borrador.pending} onclick={handleDelete}>
-							Borrar
-						</Button>
-					{/if}
-					{#if session.autenticado && !esAutor && posta.categoria === 'venta_oferta' && !posta.resolved && !posta.reservada}
-						<Button variant="brand" size="sm" loading={reservar.pending} onclick={() => reservar.run()}>
-							Reservar
-						</Button>
-					{/if}
-				</div>
-				<a href="/postas/{posta.id}" class="mt-2 inline-block text-caption underline hover:text-brand">
-					ver detalle
-				</a>
 			</div>
 		</div>
 	</PostaPapel>
 </div>
+
+<Modal bind:open={detalleAbierto} title={posta.titulo}>
+	{#if pm}
+		<p class="text-body font-semibold text-ink-900">{formatearPrecio(pm.precio, pm.moneda)}</p>
+	{/if}
+	{#if posta.cuerpo}
+		<p class="mt-2 text-body leading-relaxed whitespace-pre-wrap text-ink-700">{posta.cuerpo}</p>
+	{/if}
+	<p class="mt-2 flex items-center gap-1 text-caption text-ink-600">
+		<ZonaBadge zone={posta.zone} />
+		<span>· {posta.author_username || 'Vecino'} · {relativo}</span>
+	</p>
+	<div class="mt-2 flex flex-wrap gap-1">
+		<Badge color={accent}>{categorias.etiquetaDe(posta.categoria)}</Badge>
+		{#if posta.resolved}<Badge color="var(--color-success)">Resuelta</Badge>{/if}
+		{#if posta.reservada}<Badge color="var(--color-caution)">Reservada</Badge>{/if}
+	</div>
+	<PostaDetalles items={posta.items ?? []} />
+	{#if conLugar}
+		<LugarPapelito lat={posta.lat} lng={posta.lng} titulo={posta.titulo} />
+	{/if}
+	<div class="mt-4 flex flex-wrap gap-2">
+		{#if esAutor && !posta.resolved}
+			<Button variant="secondary" size="sm" loading={resolver.pending} onclick={() => resolver.run()}>
+				Resolver
+			</Button>
+			<Button variant="danger" size="sm" loading={borrador.pending} onclick={handleDelete}>
+				Borrar
+			</Button>
+		{/if}
+		{#if session.autenticado && !esAutor && posta.categoria === 'venta_oferta' && !posta.resolved && !posta.reservada}
+			<Button variant="brand" size="sm" loading={reservar.pending} onclick={() => reservar.run()}>
+				Reservar
+			</Button>
+		{/if}
+		<a href="/postas/{posta.id}" class="inline-block text-caption underline hover:text-brand">
+			ver detalle
+		</a>
+	</div>
+</Modal>
 
 <style>
 	.flip {
@@ -262,22 +322,13 @@
 		transform: rotateY(180deg);
 		overflow: auto;
 	}
-	/* Etiqueta de remate: precio grande con borde grueso y leve giro. */	.etiqueta-precio {
+	.etiqueta-precio {
 		border: 2px solid currentColor;
 		border-radius: 3px;
 		padding: 0.1rem 0.5rem;
 		transform: rotate(-1.5deg);
 		font-size: 1.15rem;
 	}
-	/* Sello chico "zona" estilo estampilla: borde punteado y leve giro. */
-	.sello-zona {
-		border: 1.5px dashed currentColor;
-		border-radius: 3px;
-		padding: 0.05rem 0.45rem;
-		transform: rotate(2deg);
-		font-size: 0.8rem;
-	}
-	/* Drag: papel levantado con sombra honda + leve escala. */
 	.papel-drag {
 		transition:
 			left 220ms var(--ease-out),
@@ -286,15 +337,12 @@
 			transform var(--duration-base) var(--ease-out);
 	}
 	.papel-drag.arrastrando {
-		z-index: 20;
 		transform: scale(1.03);
 		transition:
 			filter var(--duration-base) var(--ease-out),
 			transform var(--duration-base) var(--ease-out);
 		filter: drop-shadow(0 22px 28px rgb(23 23 26 / 0.4));
 	}
-	/* Sombra durante el giro: en el wrapper externo (un filter sobre
-	   .flip aplanaría el preserve-3d y rompería el backface-visibility). */
 	.papel-drag.girada {
 		filter: drop-shadow(0 12px 20px rgb(23 23 26 / 0.3));
 	}

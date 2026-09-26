@@ -42,6 +42,54 @@ export interface Caja {
 	h: number;
 }
 
+/** Franja visible mínima al solapar: 25% del papel o 120px (lo menor). */
+export function franjaMinima(w: number): number {
+	return Math.min(w * 0.25, 120);
+}
+
+/** ¿Dos cajas AABB se solapan? Puro y testeable. */
+export function seSolapan(a: Caja, b: Caja): boolean {
+	return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+}
+
+/**
+ * Acota un papel para nunca tapar del todo a un hermano: cada hermano
+ * conserva una franja visible mínima (ver franjaMinima). Puro y testeable.
+ */
+export function acotarAntiTapa(nx: number, ny: number, w: number, h: number, hermanos: Caja[]): { x: number; y: number } {
+	let cx = nx;
+	let cy = ny;
+	for (const r of hermanos) {
+		const yo = { x: cx, y: cy, w, h };
+		if (!seSolapan(yo, r)) continue;
+		const visX = Math.min(yo.x + w, r.x + r.w) - Math.max(yo.x, r.x);
+				const ocultaX = r.w - (Math.min(yo.x + w, r.x + r.w) - Math.max(yo.x, r.x));
+		// Ancho/alto visible que le queda al hermano bajo el papel.
+		const quedaW = r.w - (Math.min(cx + w, r.x + r.w) - Math.max(cx, r.x));
+		const quedaH = r.h - (Math.min(cy + h, r.y + r.h) - Math.max(cy, r.y));
+		const fx = franjaMinima(r.w);
+		const fy = franjaMinima(r.h);
+		void visX;
+		void ocultaX;
+		if (quedaW >= fx || quedaH >= fy) continue;
+		// Lo tapa del todo: se corre por el eje de menor desplazamiento.
+		const opIzq = r.x - w + fx;
+		const opDer = r.x + r.w - fx;
+		const opArr = r.y - h + fy;
+		const opAba = r.y + r.h - fy;
+		const opts = [
+			{ v: opIzq, c: Math.abs(cx - opIzq) },
+			{ v: opDer, c: Math.abs(cx - opDer) },
+			{ v: opArr, c: Math.abs(cy - opArr), ejeY: true },
+			{ v: opAba, c: Math.abs(cy - opAba), ejeY: true }
+		].sort((a, b) => a.c - b.c);
+		const mejor = opts[0];
+		if ((mejor as { ejeY?: boolean }).ejeY) cy = (mejor as { v: number }).v;
+		else cx = (mejor as { v: number }).v;
+	}
+	return { x: cx, y: cy };
+}
+
 /**
  * Desliza un papel sin solapar hermanos: colisión AABB, corrige por el
  * eje de menor penetración. Puro y testeable.

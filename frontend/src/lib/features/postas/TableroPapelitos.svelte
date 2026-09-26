@@ -10,7 +10,7 @@
 
 	import { onMount, onDestroy } from 'svelte';
 	import type { Posta } from '$lib/domain/posta';
-	import { anchoPano, posicionGrilla, posicionInicial } from '$lib/features/postas/tablero';
+	import { anchoPano, posicionGrilla, posicionInicial, seSolapan } from '$lib/features/postas/tablero';
 	import { postasApi } from '$lib/features/postas/api';
 	import { suscribirTablero, type EstadoVivo } from '$lib/features/postas/vivo';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -33,6 +33,24 @@
 	let estadoVivo = $state<EstadoVivo>('reconectando');
 	let ultimaRecarga = 0;
 	let cortarVivo: (() => void) | null = null;
+	// Orden local: el último tocado queda arriba (z local, sin persistir).
+	let frente = $state<string[]>([]);
+
+	/** Cajas actuales para detectar solapes (insignia de pila). */
+	function cajaDe(id: string, i: number): { x: number; y: number; w: number; h: number } {
+		const q = pos.get(id) ?? posicionInicial(i);
+		return { x: q.x, y: q.y, w: 320, h: 300 };
+	}
+
+	function zDe(id: string): number {
+		const i = frente.indexOf(id);
+		return i < 0 ? 0 : i + 1;
+	}
+
+	// Propósito: trae el papel al frente rotando el z local (sin persistir).
+	function alFrente(id: string) {
+		frente = [...frente.filter((f) => f !== id), id];
+	}
 
 	onMount(() => {
 		sembrar();
@@ -152,10 +170,13 @@
 >
 	<div class="pano-corcho textura-kraft relative" style="min-height: 780px; min-width: {ancho}px">
 		{#each postas as p, i (p.id)}
+			{@const tapados = postas.filter((q, j) => q.id !== p.id && seSolapan(cajaDe(p.id, i), cajaDe(q.id, j)) && zDe(q.id) > zDe(p.id))}
 			<PostaFlip
 				posta={p}
 				x={pos.get(p.id)?.x ?? posicionInicial(i).x}
 				y={pos.get(p.id)?.y ?? posicionInicial(i).y}
+				z={zDe(p.id)}
+				onfrente={alFrente}
 				hermanos={postas
 					.filter((q) => q.id !== p.id)
 					.map((q, j) => {
@@ -165,6 +186,19 @@
 				onmover={mover}
 				{onchange}
 			/>
+			{#if tapados.length > 0}
+				{@const qp = pos.get(p.id) ?? posicionInicial(i)}
+				<button
+					type="button"
+					class="absolute cursor-pointer border border-ink-900 bg-caution px-2 py-0.5 text-micro font-bold"
+					style="left: {qp.x + 8}px; top: {qp.y + 8}px; z-index: {zDe(p.id) + 40};"
+					aria-label="Hay otra posta debajo de {p.titulo}. Tocá para traerla al frente"
+					title="Hay otra debajo — tocá para traerla al frente"
+					onclick={() => alFrente(p.id)}
+				>
+					+{tapados.length} acá
+				</button>
+			{/if}
 		{/each}
 	</div>
 </div>
