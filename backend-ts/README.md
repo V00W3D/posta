@@ -22,9 +22,16 @@ src/config/                  env con defaults espejo del Rust
 src/utils/error.ts           AppError + envelope {error:{code,message}}
 src/utils/db.ts              pool postgres (porsager) + query helpers + log JSON
 src/modules/health.ts        GET / (liveness) + HEAD / + GET /lista (readiness)
-src/modules/auth/contracts.ts zod espejo de validación (mensajes rioplatenses)
-src/modules/{postas,admin,voz,borradores}/  placeholder: stub 501 hasta migrar
-tests/health.test.ts         salud + contrato de error
+src/modules/auth/contracts.ts valibot espejo de validación (mensajes rioplatenses)
+src/modules/auth/routes.ts   9 rutas de auth (register/login/logout/refresh/verify×4/recovery×2)
+src/modules/postas/          15 rutas (routes.ts + store.ts SQL + dominio.ts lector/zona/estilo/idempotencia)
+src/modules/admin.ts         3 rutas de admin (último resguardo con 409)
+src/modules/borradores.ts    4 rutas del motor conversacional determinista
+src/modules/voz.ts           POST /voz/transcribir (413/400/503, parser WAV propio)
+src/schema.ts                Drizzle espejo de migraciones 0001–0003 (sin DDL ni db:push)
+tests/auth.test.ts           rate-limit, cookies, CSRF (sin DB)
+tests/dominio.test.ts        lector, zona, estilo, idempotencia, borradores, wav (sin DB)
+tests/contrato-db.test.ts    harness contra DB real (TEST_DATABASE_URL; skip si ausente)
 ```
 
 ## Equivalencias con el Rust
@@ -42,4 +49,6 @@ Middlewares: `X-Request-Id` (propaga/genera/devuelve), CORS configurable + crede
 
 ## Pendiente
 
-Migrar auth, postas, admin, voz y borradores (hoy 501 honesto). Ver `src/modules/stubs.ts`.
+- `src/salud.ts`, `src/db.ts` y `src/logs.ts` viejos (el entry y la app ya usan `modules/health`, `utils/db` y `logs` nuevos): unificar o borrar en una pasada de Reformador.
+- Voz con modelo real: el TS valida el WAV y responde 503 honesto (sin motor Whisper; el Rust usa Candle local).
+- `POST /voz/transcribir` con `VOZ_MODEL` configurado responde 503 (sin motor en TS): documentado en el código.

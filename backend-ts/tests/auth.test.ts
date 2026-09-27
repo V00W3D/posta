@@ -1,0 +1,59 @@
+// Contratos puros de auth: rate-limit, cookies y CSRF (sin DB).
+// TYPE: Functional — tests de contrato sin base (rate-limit, cookies, CSRF).
+import { describe, test, expect } from "bun:test";
+import { anotar, limpiar, _resetRateLimits, VENTANA_SEGS, MAX_INTENTOS } from "../src/utils/ratelimit.ts";
+import { setRefreshCookie, clearRefreshCookie, refreshDeCookie } from "../src/utils/auth.ts";
+import { origenPermitido, DEFAULT_ORIGINS } from "../src/config/index.ts";
+
+describe("rate-limit", () => {
+  test("cuatro fallos pasan y el quinto es 429 con espera", () => {
+    _resetRateLimits();
+    for (let i = 0; i < MAX_INTENTOS - 1; i++) {
+      expect(anotar("t", "juan")).toBeNull();
+    }
+    const espera = anotar("t", "juan");
+    expect(espera).not.toBeNull();
+    expect(espera!).toBeGreaterThan(0);
+    expect(espera!).toBeLessThanOrEqual(VENTANA_SEGS);
+  });
+  test("el acierto limpia el cupo", () => {
+    _resetRateLimits();
+    for (let i = 0; i < MAX_INTENTOS - 1; i++) anotar("t2", "ana");
+    limpiar("t2", "ana");
+    expect(anotar("t2", "ana")).toBeNull();
+  });
+  test("claves distintas no comparten cupo", () => {
+    _resetRateLimits();
+    for (let i = 0; i < MAX_INTENTOS; i++) anotar("t3", "uno");
+    expect(anotar("t3", "uno")).not.toBeNull();
+    expect(anotar("t3", "otro")).toBeNull();
+  });
+});
+
+describe("cookies refresh", () => {
+  test("set lleva flags y sin Secure en dev", () => {
+    const c = setRefreshCookie("abc");
+    expect(c.startsWith("posta_rt=abc")).toBe(true);
+    expect(c).toContain("HttpOnly");
+    expect(c).toContain("SameSite=Lax");
+    expect(c).toContain("Path=/");
+    expect(c).not.toContain("Secure");
+  });
+  test("clear expira la cookie", () => {
+    expect(clearRefreshCookie()).toContain("Max-Age=0");
+  });
+  test("lee posta_rt del header Cookie", () => {
+    const c = { req: { header: () => "otra=1; posta_rt=tok123; x=2" } };
+    expect(refreshDeCookie(c as never)).toBe("tok123");
+    const vacia = { req: { header: () => "" } };
+    expect(refreshDeCookie(vacia as never)).toBeNull();
+  });
+});
+
+describe("csrf por origen", () => {
+  test("sin origin pasa y ajeno no", () => {
+    expect(origenPermitido(DEFAULT_ORIGINS, null)).toBe(true);
+    expect(origenPermitido(DEFAULT_ORIGINS, "http://localhost:1420")).toBe(true);
+    expect(origenPermitido(DEFAULT_ORIGINS, "https://evil.com")).toBe(false);
+  });
+});

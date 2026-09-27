@@ -31,9 +31,11 @@ describe("salud", () => {
     expect(body.error.code).toBe("NOT_FOUND");
   });
 
-  test("stub no migrado: 501 honesto", async () => {
+  test("ruta migrada: register ya no es 501", async () => {
     const res = await app.request("/register", { method: "POST", body: JSON.stringify({}), headers: { "content-type": "application/json" } });
-    expect(res.status).toBe(501);
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error.code).toBe("VALIDATION");
   });
 });
 

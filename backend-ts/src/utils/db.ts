@@ -68,3 +68,50 @@ export async function execute(q: string, params: unknown[] = []): Promise<number
     throw fromDbError(e);
   }
 }
+
+/** Cliente transaccional: los helpers atan a la misma conexión (BEGIN/COMMIT reales). */
+export interface TxClient {
+  query<T = Record<string, unknown>>(q: string, params?: unknown[]): Promise<T[]>;
+  queryOne<T = Record<string, unknown>>(q: string, params?: unknown[]): Promise<T>;
+  queryOpt<T = Record<string, unknown>>(q: string, params?: unknown[]): Promise<T | null>;
+  execute(q: string, params?: unknown[]): Promise<number>;
+}
+
+/** Corre el callback en una transacción (todo o nada, una sola conexión). */
+export async function tx<T>(fn: (t: TxClient) => Promise<T>): Promise<T> {
+  const { AppError } = await import("./error.ts");
+  try {
+    const out = (await db().begin(async (tb): Promise<unknown> => {
+      const run = async <R>(q: string, params: unknown[]): Promise<R[]> => {
+        try {
+          const rows = (await tb.unsafe(q, params as never[])) as unknown as R[];
+          return rows;
+        } catch (e) {
+          throw fromDbError(e);
+        }
+      };
+      const t: TxClient = {
+        query: (q, p = []) => run(q, p),
+        queryOne: async (q, p = []) => {
+          const rows = await run<Record<string, unknown>>(q, p);
+          if (!rows[0]) throw AppError.notFound();
+          return rows[0] as never;
+        },
+        queryOpt: async (q, p = []) => ((await run(q, p))[0] as never) ?? null,
+        execute: async (q, p = []) => {
+          try {
+            const res = (await tb.unsafe(q, p as never[])) as unknown as { count?: number };
+            return res.count ?? 0;
+          } catch (e) {
+            throw fromDbError(e);
+          }
+        },
+      };
+      return fn(t);
+    })) as T;
+    return out;
+  } catch (e) {
+    if (e instanceof AppError) throw e;
+    throw fromDbError(e);
+  }
+}

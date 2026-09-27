@@ -10,14 +10,19 @@ import { AppError, errorEnvelope } from "./utils/error.ts";
 import { log } from "./utils/db.ts";
 import { loadConfig, isCorsOpen } from "./config/index.ts";
 import { healthRoutes } from "./modules/health.ts";
-import { stubRoutes, openApiDoc } from "./modules/stubs.ts";
+import { openApiDoc } from "./modules/stubs.ts";
+import { authRoutes } from "./modules/auth/routes.ts";
+import { postasRoutes } from "./modules/postas/routes.ts";
+import { adminRoutes } from "./modules/admin.ts";
+import { borradoresRoutes } from "./modules/borradores.ts";
+import { vozRoutes } from "./modules/voz.ts";
 import { tableroVivo, websocket } from "./tablero.ts";
 
 export { websocket };
 
-export function createApp(): Hono {
+export function createApp(): Hono<{ Variables: { requestId: string } }> {
   const cfg = loadConfig();
-  const app = new Hono();
+  const app = new Hono<{ Variables: { requestId: string } }>();
 
   // X-Request-Id: propaga el entrante o genera uno; siempre se devuelve.
   app.use("*", async (c, next) => {
@@ -47,9 +52,18 @@ export function createApp(): Hono {
     });
   });
 
+  app.use("*", async (c, next) => {
+    await next();
+    c.header("Cache-Control", "no-store");
+  });
+
   app.route("/", healthRoutes());
   app.route("/", tableroVivo());
-  app.route("/", stubRoutes());
+  app.route("/", authRoutes());
+  app.route("/", postasRoutes());
+  app.route("/", adminRoutes());
+  app.route("/", borradoresRoutes());
+  app.route("/", vozRoutes());
   app.get("/openapi.json", (c) => {
     c.header("Cache-Control", "no-store");
     return c.json(openApiDoc());
@@ -64,9 +78,8 @@ export function createApp(): Hono {
       if (e.status >= 500) log("error", "app error 5xx", { code: e.code, requestId: rid });
       else if (e.status === 429) log("warn", "app error 429", { code: e.code, requestId: rid });
       else log("info", "app error 4xx", { code: e.code, requestId: rid });
-      const res = c.json(errorEnvelope(e), e.status as 400);
       if (e.retryAfterSecs != null) c.header("Retry-After", String(e.retryAfterSecs));
-      return res;
+      return c.json(errorEnvelope(e), e.status as 400);
     }
     log("error", "app error 5xx", { code: "INTERNAL", causa: String((e as Error)?.message ?? e), requestId: rid });
     return c.json({ error: { code: "INTERNAL", message: "Error interno del servidor" } }, 500);

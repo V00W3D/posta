@@ -10,14 +10,14 @@ import { logInfo } from "./logs.ts";
 const { upgradeWebSocket, websocket } = createBunWebSocket();
 export { websocket };
 
-type Evento = { v: 1; ts: string; seq: number; tipo: string; [k: string]: unknown };
+type Evento = { v: 1; ts: number; seq: number; tipo: string; [k: string]: unknown };
 
 let seq = 0;
 const sockets = new Set<{ send: (d: string) => void; close?: () => void }>();
 
-/** Hub listo; ningún endpoint lo llama todavía (no hay eventos reales). */
+/** Hub listo; los endpoints publican eventos reales (creada/movida/resuelta/borrada). */
 export function difundir(tipo: string, datos: Record<string, unknown> = {}): void {
-  const evento: Evento = { v: 1, ts: new Date().toISOString(), seq: ++seq, tipo, ...datos };
+  const evento: Evento = { v: 1, ts: Date.now(), seq: ++seq, tipo, ...datos };
   const linea = JSON.stringify(evento);
   for (const s of sockets) {
     try {
