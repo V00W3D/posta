@@ -4,7 +4,7 @@
 // DEFINED: Posta, PostaInput, PostaItem, ReglaResolucion, REGLAS, Categoria, Plantilla, Zona, PostaMensaje.
 
 // Parte pura de lo hoy duplicado entre frontend/src/lib/domain/posta.ts y los
-// contratos del backend-ts. Sin valibot a propósito: el frontend valida a
+// contratos del backend. Sin valibot a propósito: el frontend valida a
 // mano y no debe heredar la dependencia; los esquemas viven en esquemas.ts.
 
 /** Reglas de resolución: valor de API + label + hint juntos (no en 3 lugares). */

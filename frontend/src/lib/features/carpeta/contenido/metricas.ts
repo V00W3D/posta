@@ -2,7 +2,7 @@
 // ROLE: Cifras medidas del repo — única fuente para números en la carpeta.
 // RESPONSIBILITY: Centralizar cada cifra con su fecha de medición. Nada de
 //                  números hardcodeados repetidos en las secciones.
-//                  Endpoints = rutas reales del backend-ts (Hono):
+//                  Endpoints = rutas reales del backend (Hono):
 //                  10 de auth (register, login, logout, refresh,
 //                  4 verify, 2 recovery) + 14 de postas (listar,
 //                  detalle, crear, editar, posicion, resolver, borrar,

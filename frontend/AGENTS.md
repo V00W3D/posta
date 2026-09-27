@@ -8,7 +8,7 @@ SvelteKit 2 con Svelte 5, Tailwind 4 y Vite, compilado como **SPA estática** (`
 - **No hay servidor de SvelteKit**: nada de `+page.server.ts`, `load` de servidor ni endpoints en `routes/`. Todo dato viene de la API por HTTP. Rutas actuales: `/` (landing), `/tablero` (tablón full-screen), `/postas/[id]` (detalle), `/login`, `/register`, `/verify`, `/account-recovery` (placeholder honesto, sin endpoint de recupero), `/admin` y `/carpeta` (carpeta TFI).
 - **Toda llamada a la API pasa por `$lib/core/http`** (no hagas `fetch` directo). Los estados de carga, error y vacío usan `createResource` de `$lib/core/async.svelte`.
 - **Autenticación:** access de 15 min solo en memoria + refresh rotativo en cookie `posta_rt` HttpOnly (rotación con detección de reuso que revoca la familia); `session` guarda identidad y `posta.remember` (nunca el token), intenta refresh silencioso al arrancar si hay recuerdo, reintenta una vez ante 401 y manda `Authorization: Bearer`; sin bypass por header (`X-Dev-User` no existe: el backend lo ignora). El masthead muestra Entrar/Registrarse sin sesión y Salir con sesión.
-- API base: `VITE_API_URL` (por defecto `http://127.0.0.1:8081`, el backend-ts).
+- API base: `VITE_API_URL` (por defecto `http://127.0.0.1:8081`, el backend).
 
 ## Estructura (`src/lib/`)
 

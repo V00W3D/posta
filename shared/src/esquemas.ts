@@ -1,12 +1,12 @@
 // TYPE: Contract
-// ROLE: Esquemas valibot del dominio compartidos por backend-ts (y quien los pida).
+// ROLE: Esquemas valibot del dominio compartidos por backend (y quien los pida).
 // RESPONSIBILITY: Declarar los esquemas de alta, edición, mensaje y encuentro.
 // DEFINED: CrearPostaInput, EditarPostaInput, CrearMensajeInput, EncuentroInput.
 
 // Fuente única de los esquemas hoy copiados en
-// backend-ts/src/modules/postas/contracts/{crear,editar,mensajes}.ts con los
+// backend/src/modules/postas/contracts/{crear,editar,mensajes}.ts con los
 // mismos rangos que POSTA_LIMITS/MENSAJE_LIMITS. Mensajes rioplatenses
-// intactos; el backend-ts los re-exporta para no romper imports.
+// intactos; el backend los re-exporta para no romper imports.
 
 import * as v from 'valibot';
 import { POSTA_LIMITS, MENSAJE_LIMITS } from './limites.ts';

@@ -3,11 +3,11 @@
 // RESPONSIBILITY: Declarar el código y la forma del envelope de error.
 // DEFINED: ErrorCode, ErrorEnvelope, CODIGOS_ERROR.
 
-// Fuente única: el backend-ts lo construía en src/config/http.ts (codigoDe +
+// Fuente única: el backend lo construye en src/config/http.ts (codigoDe +
 // notFound/onError) y el frontend lo parseaba en $lib/core/http.ts
 // (toApiError). Mismos códigos, sin cambiar el cable.
 
-/** Códigos del envelope, espejo de `codigoDe` del backend-ts. */
+/** Códigos del envelope, espejo de `codigoDe` del backend. */
 export const CODIGOS_ERROR = [
 	'VALIDATION',
 	'UNAUTHORIZED',

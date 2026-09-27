@@ -1,11 +1,11 @@
 // TYPE: Contract
-// ROLE: Límites numéricos del dominio compartidos por backend-ts y frontend.
+// ROLE: Límites numéricos del dominio compartidos por backend y frontend.
 // RESPONSIBILITY: Declarar POSTA_LIMITS y MENSAJE_LIMITS como fuente única.
 // DEFINED: POSTA_LIMITS, MENSAJE_LIMITS.
 
 // Fuente única: antes vivían duplicados en frontend/src/lib/domain/posta.ts
 // (POSTA_LIMITS, MENSAJE_LIMITS) y hardcodeados en los esquemas valibot del
-// backend-ts. Los valores son los ya vigentes en ambos lados; cambiarlos es
+// backend. Los valores son los ya vigentes en ambos lados; cambiarlos es
 // cambio de contrato y va por unidad propia.
 
 /** Límites del dominio (backend: CHECK + valibot; frontend: atributos HTML). */
