@@ -14,9 +14,6 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { haceRelativo } from '$lib/utils/format';
-	import Button from '$lib/design-system/primitives/Button.svelte';
-	import ZonaBadge from '$lib/features/postas/ZonaBadge.svelte';
-	import { Check, MessageCircle } from '@lucide/svelte';
 	import type { Posta } from '$lib/domain/posta';
 
 	interface Props {
@@ -39,64 +36,62 @@
 		}
 	}
 
-	let inicial = $derived(
-		posta.author_username ? (posta.author_username[0]?.toUpperCase() ?? 'V') : 'V'
-	);
 	let esMia = $derived(session.esAutor(posta.author_id));
 </script>
 
 <article
 	aria-label={`Posta de ${posta.author_username}: ${posta.titulo}`}
-	class="rounded-xl border border-ink-300 bg-paper p-4 shadow-sm {posta.resolved
+	class="rounded-md border border-ink-300 bg-paper-raised p-6 {posta.resolved
 		? 'opacity-60'
 		: ''}"
 >
-	<div class="flex items-center gap-2.5">
-		<span
-			class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-button-sm font-bold text-on-brand"
-			aria-hidden="true">{inicial}</span
-		>
-		<div class="min-w-0 flex-1">
-			<p class="truncate text-body font-bold text-ink-900">
-				{posta.author_username}
-				{#if terreno}
-					<span class="font-normal text-caption text-ink-600">· {terreno}</span>
-				{/if}
-			</p>
-			<p class="text-caption text-ink-600">{haceRelativo(posta.created_at)}</p>
-		</div>
-		{#if posta.resolved}
-			<span class="rounded-full bg-ink-200 px-2 py-0.5 text-micro font-bold text-ink-600"
-				>Resuelta</span
-			>
+	<p class="text-caption font-normal text-ink-600">
+		{posta.author_username}
+		{#if terreno}
+			<span> · {terreno}</span>
 		{/if}
-	</div>
+		<span> · {haceRelativo(posta.created_at)}</span>
+		{#if posta.resolved}
+			<span> · Resuelta</span>
+		{/if}
+	</p>
 
-	<h2 class="mt-2.5 font-display text-lg leading-snug font-bold text-ink-900">{posta.titulo}</h2>
+	<h2 class="mt-2 font-display text-display font-bold text-ink-900">{posta.titulo}</h2>
 	{#if posta.cuerpo?.trim()}
-		<p class="mt-1 line-clamp-4 text-body leading-relaxed text-ink-700">{posta.cuerpo}</p>
+		<p class="mt-2 line-clamp-4 max-w-prose text-body leading-relaxed text-ink-700">{posta.cuerpo}</p>
 	{/if}
 
-	<div class="mt-2 flex flex-wrap items-center gap-2">
-		{#if posta.zone}
-			<ZonaBadge zone={posta.zone} />
-		{/if}
-		{#if posta.tag}
-			<span class="text-caption text-ink-600">#{posta.tag}</span>
-		{/if}
-	</div>
+	{#if posta.zone || posta.tag}
+		<p class="mt-2 text-caption text-ink-600">
+			{#if posta.zone}{posta.zone}{/if}
+			{#if posta.zone && posta.tag} · {/if}
+			{#if posta.tag}#{posta.tag}{/if}
+		</p>
+	{/if}
 
-	<div class="mt-3 flex flex-wrap items-center gap-2 border-t border-ink-200 pt-3">
-		<Button variant="secondary" size="sm" onclick={() => goto(`/postas/${posta.id}`)}>
-			<MessageCircle size={14} aria-hidden="true" />
-			<span>Chat</span>
-		</Button>
+	<div class="mt-4 flex flex-wrap items-center gap-4 border-t border-ink-200 pt-3">
+		<button
+			type="button"
+			class="min-h-[44px] cursor-pointer text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand"
+			onclick={() => goto(`/postas/${posta.id}`)}
+		>
+			Ver
+		</button>
+		<button
+			type="button"
+			class="min-h-[44px] cursor-pointer text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand"
+			onclick={() => goto(`/postas/${posta.id}`)}
+		>
+			Chat
+		</button>
 		{#if esMia && !posta.resolved}
-			<Button variant="ghost" size="sm" onclick={resolver}>
-				<Check size={14} aria-hidden="true" />
-				<span>Resolver</span>
-			</Button>
+			<button
+				type="button"
+				class="min-h-[44px] cursor-pointer text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand"
+				onclick={resolver}
+			>
+				Resolver
+			</button>
 		{/if}
-		<Button variant="ghost" size="sm" onclick={() => goto(`/postas/${posta.id}`)}>Ver</Button>
 	</div>
 </article>

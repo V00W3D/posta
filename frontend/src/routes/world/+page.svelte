@@ -159,12 +159,12 @@
 
 	<main
 		class="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-3 py-4 {explorando
-			? 'pointer-events-none absolute inset-y-0 right-0 z-10 w-full max-w-md items-stretch bg-paper/92 shadow-lg'
+			? 'pointer-events-none absolute inset-y-0 right-0 z-10 w-full max-w-md items-stretch border-l border-ink-300 bg-paper-raised'
 			: 'relative z-10'}"
 	>
 		<div class="w-full {explorando ? 'pointer-events-auto max-w-md' : 'max-w-xl'}">
 			<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-				<h1 class="font-display text-2xl font-black text-ink-900 drop-shadow-sm">World</h1>
+				<h1 class="font-display text-2xl font-black text-ink-900">World</h1>
 				<div class="flex items-center gap-3">
 					{#if session.autenticado}
 						<span class="text-caption text-ink-700">Hola, <strong>{session.username}</strong></span>
@@ -186,7 +186,7 @@
 			</div>
 
 			{#if filtroAutor}
-				<div class="mb-3 flex items-center justify-between gap-2 rounded-xl border border-brand bg-paper px-3 py-2 shadow-sm">
+				<div class="mb-3 flex items-center justify-between gap-2 rounded-md border border-ink-300 bg-paper-raised px-3 py-2">
 					<p class="text-body text-ink-900">
 						Mirando el terreno de <strong>{filtroAutor}</strong>
 					</p>
@@ -201,7 +201,7 @@
 			{/if}
 
 			{#if explorando}
-				<p class="rounded-xl border border-ink-300 bg-paper/95 p-4 text-body shadow-sm text-ink-700">
+				<p class="rounded-md border border-ink-300 bg-paper-raised p-4 text-body text-ink-700">
 					Estás recorriendo la ciudad. Tocá un terreno para ver sus postas en el feed.
 				</p>
 				{#if filtroAutor}
@@ -218,7 +218,7 @@
 					</div>
 				{/if}
 			{:else}
-				<div class="mb-3 rounded-xl border border-ink-300 bg-paper/95 p-3 shadow-sm">
+				<div class="mb-3 rounded-md border border-ink-300 bg-paper-raised p-4">
 					{#if session.autenticado}
 						<p class="text-body text-ink-700">
 							Publicás en <strong>{miTerreno ?? 'tu terreno'}</strong> como {session.username}.
@@ -249,12 +249,12 @@
 						<Skeleton variant="text" width="30%" />
 					</div>
 				{:else if errorFeed}
-					<div class="rounded-xl bg-paper/95 py-10 text-center shadow-sm">
+					<div class="rounded-md border border-ink-300 bg-paper-raised py-10 text-center">
 						<p class="mb-3 text-body text-danger">{errorFeed}</p>
 						<Button variant="secondary" onclick={() => cargarFeed(true)}>Reintentar</Button>
 					</div>
 				{:else if visibles.length === 0}
-					<div class="rounded-xl border border-dashed border-ink-300 bg-paper/95 p-8 text-center shadow-sm">
+					<div class="rounded-md border border-dashed border-ink-300 bg-paper-raised p-8 text-center">
 						<MapPin size={28} aria-hidden="true" class="mx-auto mb-2 text-brand" />
 						<p class="font-display text-lg font-bold text-ink-900">El barrio está tranqui… por ahora</p>
 						<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">
@@ -274,9 +274,16 @@
 							<FeedCard posta={p} terreno={terrenoDe.get(p.author_username) ?? null} onresolver={() => cargarFeed(true)} />
 						{/each}
 						{#if hayMas && !filtroAutor}
-							<Button variant="secondary" loading={trayendoMas} onclick={() => cargarFeed(false)}>
-								{trayendoMas ? 'Trayendo…' : 'Ver más'}
-							</Button>
+							<div class="pt-2 text-center">
+								<button
+									type="button"
+									class="min-h-[44px] cursor-pointer px-4 py-3 text-body font-semibold text-ink-600 underline underline-offset-4 hover:text-brand"
+									onclick={() => cargarFeed(false)}
+									disabled={trayendoMas}
+								>
+									{trayendoMas ? 'Trayendo…' : 'Ver más'}
+								</button>
+							</div>
 						{/if}
 					</div>
 				{/if}

@@ -12,7 +12,7 @@
 	<title>Posta — La cartelera hiperlocal del barrio</title>
 	<meta
 		name="description"
-		content="Posta es la cartelera hiperlocal del barrio: publicá, pegá y mové tu aviso en vivo en el tablón del barrio."
+		content="Posta, tu terreno en la ciudad: publicá en tu lugar y recorré el barrio."
 	/>
 </svelte:head>
 
@@ -50,21 +50,21 @@
 	<!-- Cómo funciona -->
 	<section class="grid gap-4 py-4 pb-12 sm:grid-cols-3 sm:gap-6 sm:pb-16" aria-label="Cómo funciona">
 		<article class="rounded-md border border-ink-300 bg-paper-raised p-5 shadow-sm">
-			<p class="text-micro font-bold tracking-widest text-brand uppercase">1 · Publicá</p>
+			<p class="text-micro font-bold tracking-widest text-ink-600 uppercase">1 · Publicá</p>
 			<h2 class="mt-2 font-display text-xl font-bold">Contá qué necesitás</h2>
 			<p class="mt-2 text-caption leading-relaxed text-ink-600">
 				Escribí tu aviso con foto si vendés algo y confirmá que estás en la zona del barrio.
 			</p>
 		</article>
 		<article class="rounded-md border border-ink-300 bg-paper-raised p-5 shadow-sm">
-			<p class="text-micro font-bold tracking-widest text-brand uppercase">2 · Pegá</p>
+			<p class="text-micro font-bold tracking-widest text-ink-600 uppercase">2 · Pegá</p>
 			<h2 class="mt-1 font-display text-xl font-bold">Tu papelito queda en el tablón</h2>
 			<p class="mt-2 text-caption text-ink-600">
 				Cae en el paño de corcho junto a los avisos de tus vecinos, a la vista de todos.
 			</p>
 		</article>
 		<article class="rounded-md border border-ink-300 bg-paper-raised p-5 shadow-sm">
-			<p class="text-micro font-bold tracking-widest text-brand uppercase">3 · Ordenalo vos</p>
+			<p class="text-micro font-bold tracking-widest text-ink-600 uppercase">3 · Ordenalo vos</p>
 			<h2 class="mt-1 font-display text-xl font-bold">Movelo a tu gusto</h2>
 			<p class="mt-2 text-caption text-ink-600">
 				Arrastrá tu papelito donde quieras: queda guardado en tu lugar para la próxima visita.
@@ -79,18 +79,18 @@
 			Ejemplos ilustrativos — los avisos reales están en el tablero.
 		</p>
 		<div class="mt-5 grid gap-4 sm:grid-cols-3" aria-hidden="true">
-			<div class="border border-ink-300 bg-caution/20 p-4" style="rotate: -1deg;">
-				<p class="text-micro font-bold tracking-widest uppercase">Vendo</p>
+			<div class="rounded-md border border-ink-300 bg-paper-raised p-4">
+				<p class="text-micro font-bold tracking-widest text-ink-600 uppercase">Vendo</p>
 				<p class="mt-1 font-bold">Bici playera rodado 28</p>
 				<p class="mt-1 text-caption text-ink-600">Ejemplo ilustrativo</p>
 			</div>
-			<div class="border border-ink-300 bg-success/15 p-4" style="rotate: 1deg;">
-				<p class="text-micro font-bold tracking-widest uppercase">Encontrado</p>
+			<div class="rounded-md border border-ink-300 bg-paper-raised p-4">
+				<p class="text-micro font-bold tracking-widest text-ink-600 uppercase">Encontrado</p>
 				<p class="mt-1 font-bold">Llaves con llavero azul</p>
 				<p class="mt-1 text-caption text-ink-600">Ejemplo ilustrativo</p>
 			</div>
-			<div class="border border-ink-300 bg-paper p-4 shadow-md" style="rotate: -0.5deg;">
-				<p class="text-micro font-bold tracking-widest uppercase">Aviso</p>
+			<div class="rounded-md border border-ink-300 bg-paper-raised p-4">
+				<p class="text-micro font-bold tracking-widest text-ink-600 uppercase">Aviso</p>
 				<p class="mt-1 font-bold">Corte de agua el jueves</p>
 				<p class="mt-1 text-caption text-ink-600">Ejemplo ilustrativo</p>
 			</div>
