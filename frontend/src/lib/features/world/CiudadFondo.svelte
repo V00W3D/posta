@@ -2,12 +2,10 @@
 	/**
 	 * @component CiudadFondo
 	 * @description Ciudad isométrica en canvas 2D con proyección 2:1 hecha a
-	 *              mano: manzanas como prismas de 3 caras, calles neutras a
-	 *              nivel 0, avenidas nombradas por categoría del catálogo y
-	 *              lotes como contorno delineado con nombre. Un redraw por cambio.
+	 *              mano: manzanas como prismas de 3 caras y lotes ocupados
+	 *              delineados. Un redraw por cambio.
 	 *
 	 * @prop {Parcela[]} parcelas - Terrenos de GET /world/plots.
-	 * @prop {string[]} avenidas - Etiquetas de GET /categorias para nombrar avenidas.
 	 * @prop {boolean} explorable - Sin blur e interactiva (click por hit-test).
 	 * @prop {string|null} seleccion - Username filtrado, para resaltar.
 	 * @prop {{clave:string,valor:string}|null} resalto - Filtro del mapa: los
@@ -19,8 +17,6 @@
 		ISO_TW,
 		MANZANA,
 		PALETA,
-		esAvenida,
-		etiquetaAvenida,
 		isoInversa,
 		isoProyecta,
 		manzanaCaja
@@ -38,7 +34,7 @@
 		onterreno?: (username: string) => void;
 	}
 
-	let { parcelas, avenidas = [], explorable = false, seleccion = null, resalto = null, onterreno }: Props = $props();
+	let { parcelas, explorable = false, seleccion = null, resalto = null, onterreno }: Props = $props();
 
 	let lienzo: HTMLCanvasElement | undefined = $state();
 	// Propósito: cámara en px de mundo iso; decide la ventana visible.
@@ -106,21 +102,6 @@
 		rombo(ctx, cx, yt, hw, hd, luz);
 	}
 
-	// Propósito: cartel legible con fondo tinta y texto papel; si el texto
-	// excede el ancho se recorta en canvas. Falla si: queda ilegible.
-	function cartel(ctx: CanvasRenderingContext2D, x: number, y: number, texto: string) {
-		ctx.font = '700 11px system-ui, sans-serif';
-		const w = Math.min(190, ctx.measureText(texto).width + 16);
-		ctx.fillStyle = PALETA.tinta;
-		ctx.beginPath();
-		ctx.roundRect(x - w / 2, y - 11, w, 20, 4);
-		ctx.fill();
-		ctx.fillStyle = '#faf5e9';
-		ctx.textAlign = 'center';
-		ctx.fillText(texto.slice(0, 28), x, y + 3, w - 8);
-		ctx.textAlign = 'left';
-	}
-
 	// Propósito: con filtro del mapa, los que coinciden se dibujan plenos y
 	// al frente (reagrupo visual cliente); el resto atenuado. Sin filtro
 	// todo pleno. Efecto: el continente de coincidencias se lee junto.
@@ -129,24 +110,6 @@
 		return (pl.atributos ?? []).some((a) => a.clave === resalto.clave && a.valor === resalto.valor);
 	}
 
-	// Propósito: un cartel por avenida vertical visible; la etiqueta sale del
-	// catálogo (una avenida por categoría, cíclica). Efecto: la calle nombra
-	// la temática de los terrenos que atraviesa.
-	function cartelesAvenida(
-		ctx: CanvasRenderingContext2D,
-		proy: (wx: number, wy: number, wz?: number) => { x: number; y: number },
-		W: number,
-		H: number
-	) {
-		const vistos = new Set<number>();
-		for (let mx = Math.floor(cam.x) - 8; mx <= Math.ceil(cam.x) + 8; mx++) {
-			if (!esAvenida(mx) || vistos.has(mx)) continue;
-			vistos.add(mx);
-			const p = proy(mx + 0.5, cam.y - 1.5);
-			if (p.x < -120 || p.x > W + 120 || p.y < -40 || p.y > H + 40) continue;
-			cartel(ctx, p.x, p.y, etiquetaAvenida(mx, avenidas));
-		}
-	}
 	function dibujar() {
 		const cv = lienzo;
 		if (!cv) return;
@@ -216,9 +179,6 @@
 			ctx.stroke();
 		}
 
-		// Carteles de avenida: una por categoría del catálogo, sobre el eje.
-		cartelesAvenida(ctx, proy, W, H);
-
 		// Lotes de usuarios: contorno delineado con nombre del dueño (sin casita).
 		// Re-layout cliente: sin mover nada en DB, los que coinciden con el
 		// filtro se dibujan al final (encima) y plenos; el resto atenuado.
@@ -253,7 +213,6 @@
 	$effect(() => {
 		// Suscribe runes para un solo redraw por cambio.
 		void parcelas;
-		void avenidas;
 		void seleccion;
 		void resalto;
 		void cam.x;

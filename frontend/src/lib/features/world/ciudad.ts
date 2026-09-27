@@ -5,9 +5,6 @@
 
 /** Grilla base de manzana en px de mundo. */
 export const MANZANA = 220;
-export const CALLE = 18;
-export const AVENIDA_CADA = 4;
-export const AVENIDA_ANCHO = 34;
 
 /** Hash determinista por coordenada entera → [0,1). */
 export function hash2(x: number, y: number): number {
@@ -23,23 +20,6 @@ export function manzanaCaja(mx: number, my: number): { w: number; h: number; dx:
 	const w = 130 + Math.floor(h1 * 50); // 130–180
 	const h = 110 + Math.floor(h2 * 60); // 110–170
 	return { w, h, dx: (MANZANA - w) / 2, dy: (MANZANA - h) / 2 };
-}
-
-/** True si la calle en ese índice es avenida ancha. */
-export function esAvenida(i: number): boolean {
-	return ((i % AVENIDA_CADA) + AVENIDA_CADA) % AVENIDA_CADA === 0;
-}
-
-/** Qué número de avenida es este índice (0, 1, 2…), para repartir nombres. */
-export function ordenAvenida(i: number): number {
-	return Math.round(i / AVENIDA_CADA);
-}
-
-/** Nombre de la avenida: reparte las etiquetas del catálogo (GET /categorias)
- *  en forma cíclica y determinista; sin catálogo, rótulo genérico honesto. */
-export function etiquetaAvenida(i: number, etiquetas: string[]): string {
-	if (etiquetas.length === 0) return `Avenida ${i}`;
-	return `Av. ${etiquetas[((ordenAvenida(i) % etiquetas.length) + etiquetas.length) % etiquetas.length]}`;
 }
 
 /** Proyección isométrica 2:1 hecha a mano (sin librerías).

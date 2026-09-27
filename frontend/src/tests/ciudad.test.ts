@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { esAvenida, hash2, manzanaCaja } from '$lib/features/world/ciudad';
+import { hash2, manzanaCaja } from '$lib/features/world/ciudad';
 
 describe('ciudad procedural', () => {
 	it('hash determinista', () => {
@@ -11,10 +11,5 @@ describe('ciudad procedural', () => {
 		expect(a.w).toBeGreaterThanOrEqual(130);
 		expect(a.w).toBeLessThanOrEqual(180);
 		expect(a.w !== b.w || a.h !== b.h).toBe(true);
-	});
-	it('avenida cada 4', () => {
-		expect(esAvenida(0)).toBe(true);
-		expect(esAvenida(4)).toBe(true);
-		expect(esAvenida(1)).toBe(false);
 	});
 });
