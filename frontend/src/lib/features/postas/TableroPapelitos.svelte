@@ -3,7 +3,7 @@
 	 * @component TableroPapelitos
 	 * @description Paño horizontal de papelitos arrastrables (PostaFlip) con
 	 *              siembra en abanico, persistencia con throttle y rueda
-	 *              vertical→lateral. Virtualiza el montado (solo la vista +
+	 *              que hace zoom centrado en el cursor. Virtualiza el montado (solo la vista +
 	 *              un papel de margen; solapes e insignias se calculan sobre
 	 *              datos, no sobre el DOM) y persiste la cámara en
 	 *              sessionStorage (`posta-tablero-camara`). Más lista
@@ -54,9 +54,7 @@
 		Link2,
 		Maximize,
 		Minimize,
-		Moon,
 		Shuffle,
-		Sun,
 		X
 	} from '@lucide/svelte';
 
@@ -72,7 +70,7 @@
 		/** Deep-link: coordenadas de paño a centrar. */
 		xInicial?: number | null;
 		yInicial?: number | null;
-		/** Modo presentación: esconde minimapa y toolbar de zoom/noche (sin tour). */
+		/** Modo presentación: esconde minimapa y toolbar de zoom (sin tour). */
 		limpio?: boolean;
 	}
 
@@ -116,8 +114,7 @@
 	let camY = $state(550);
 	let origenX = $state(50);
 	let origenY = $state(50);
-	// Modo noche del tablón: corcho nocturno con luz cálida (localStorage).
-	let noche = $state(false);
+	// Tema claro único en todo el tablón.
 	// Tour de bienvenida: 3 pasos, solo primera visita (localStorage posta-tour-visto).
 	const PASOS_TOUR = [
 		'Arrastrá el fondo para mirar el tablón',
@@ -621,7 +618,6 @@
 		sembrar();
 		let tourVisto: string | null = null;
 		try {
-			noche = localStorage.getItem('posta-tablero-noche') === '1';
 			tourVisto = localStorage.getItem('posta-tour-visto');
 		} catch {
 			// Sin storage el tablón arranca de día y sin tour persistido.
@@ -862,29 +858,21 @@
 		};
 	}
 
-	/** Rueda: SOLO Ctrl/Cmd+rueda hace zoom (origen en el cursor) y la pinza
-	 *  de dos dedos acerca/aleja. La rueda sin Ctrl no mueve la cámara: solo
-	 *  el arrastre del fondo o el teclado la mueven (ver title/aria del paño);
-	 *  sin zoom que hacer, no se previene el default. Con Shift, nativo. */
+	/** Rueda: siempre zoom centrado en el cursor (con o sin Ctrl).
+	 *  Pasos suaves del token ZOOM (0.5–1.5). El paneo queda solo por
+	 *  arrastre del fondo o teclado. Con Shift, nativo. */
 	function ruedaHorizontal(nodo: HTMLElement): { destroy(): void } {
 		const girar = (e: WheelEvent) => {
-			// Ctrl+rueda = zoom centrado en el cursor (Excalidraw): se
-			// ajusta la cámara para que el punto bajo el cursor quede fijo.
-			if (e.ctrlKey || e.metaKey) {
-				e.preventDefault();
-				const r = nodo.getBoundingClientRect();
-				const mx = (e.clientX - r.left - r.width / 2) / zoom + camX;
-				const my = (e.clientY - r.top - r.height / 2) / zoom + camY;
-				const zNuevo = acotarZoom(zoom + (e.deltaY < 0 ? ZOOM.paso : -ZOOM.paso));
-				camX = acotar(mx - (e.clientX - r.left - r.width / 2) / zNuevo);
-				camY = acotar(my - (e.clientY - r.top - r.height / 2) / zNuevo);
-				zoom = zNuevo;
-				actualizarVista();
-				return;
-			}
-			// Rueda sin Ctrl: no hace nada (el paneo es por arrastre del
-			// fondo). No se llama preventDefault para no tragar el gesto.
-			return;
+			if (e.shiftKey) return;
+			e.preventDefault();
+			const r = nodo.getBoundingClientRect();
+			const mx = (e.clientX - r.left - r.width / 2) / zoom + camX;
+			const my = (e.clientY - r.top - r.height / 2) / zoom + camY;
+			const zNuevo = acotarZoom(zoom + (e.deltaY < 0 ? ZOOM.paso : -ZOOM.paso));
+			camX = acotar(mx - (e.clientX - r.left - r.width / 2) / zNuevo);
+			camY = acotar(my - (e.clientY - r.top - r.height / 2) / zNuevo);
+			zoom = zNuevo;
+			actualizarVista();
 		};
 		// Pellizco con dos punteros: si la distancia crece, acerca.
 		let pinza = new Map<number, { x: number; y: number }>();
@@ -901,7 +889,7 @@
 			pinza.set(e.pointerId, { x: e.clientX, y: e.clientY });
 			const [a, b] = [...pinza.values()];
 			const d = Math.hypot(a!.x - b!.x, a!.y - b!.y);
-			if (Math.abs(d - dist0) > 24) {
+			if (Math.abs(d - dist0) > 10) {
 				zoom = acotarZoom(zoom + (d > dist0 ? ZOOM.paso : -ZOOM.paso));
 				dist0 = d;
 			}
@@ -936,17 +924,7 @@
 		else return;
 	}
 
-	// Propósito: alterna el modo noche del tablón y lo persiste.
-	function alternarNoche() {
-		noche = !noche;
-		try {
-			localStorage.setItem('posta-tablero-noche', noche ? '1' : '0');
-		} catch {
-			// Sin storage el modo igual aplica en la sesión.
-		}
-	}
-
-	// Propósito: paneo por arrastre del fondo (mover hace scroll X/Y del
+	// Paneo por arrastre del fondo (mover hace scroll X/Y del
 	// contenedor); al soltar deriva con la misma inercia de la rueda.
 	// No pelea con el drag de papeles (.papel-drag) ni con links/botones,
 	// y sin movimiento no hace nada (el click pasa intacto).
@@ -1066,7 +1044,6 @@
 
 <div
 	class="pointer-events-none fixed inset-x-0 top-12 z-40 flex shrink-0 flex-wrap items-center justify-between gap-2 px-2"
-	class:noche-panel={noche}
 >
 	<div
 		class="toolbar-feria pointer-events-auto flex max-w-full flex-wrap items-center gap-1 overflow-x-auto border border-ink-900 bg-paper px-1 py-1 shadow-sm"
@@ -1141,7 +1118,7 @@
 			placeholder="Buscar en el tablero…"
 			aria-label="Buscar en el tablero por título, cuerpo o autor"
 			title="Buscar en el tablero (atajo: /)"
-			class="min-h-[44px] w-40 border border-ink-900 bg-paper px-2 py-1 text-caption text-ink-900 placeholder:text-ink-600"
+			class="min-h-[44px] w-40 border border-ink-900 bg-paper px-2 py-1 text-body text-ink-900 placeholder:text-ink-600"
 		/>
 		{#if busqueda.trim()}
 			<span class="px-1 text-caption text-ink-900" role="status" aria-live="polite">
@@ -1198,17 +1175,6 @@
 				<button
 					type="button"
 					class="flex min-h-[44px] cursor-pointer items-center gap-1 border border-ink-900 px-2 py-1 text-micro font-bold"
-					aria-label={noche ? 'Pasar el tablón a modo día' : 'Pasar el tablón a modo noche'}
-					aria-pressed={noche}
-					onclick={alternarNoche}
-					>{#if noche}<Sun size={14} aria-hidden="true" /> Día{:else}<Moon
-							size={14}
-							aria-hidden="true"
-						/> Noche{/if}</button
-				>
-				<button
-					type="button"
-					class="flex min-h-[44px] cursor-pointer items-center gap-1 border border-ink-900 px-2 py-1 text-micro font-bold"
 					aria-label={esCompleta
 						? 'Salir de la pantalla completa'
 						: 'Ver el tablón en pantalla completa'}
@@ -1248,19 +1214,6 @@
 			>
 				+
 			</button>
-			<button
-				type="button"
-				class="hidden min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border border-ink-900 px-2 py-1 text-micro font-bold sm:flex"
-				aria-label={noche ? 'Pasar el tablón a modo día' : 'Pasar el tablón a modo noche'}
-				aria-pressed={noche}
-				title="Modo noche del tablón"
-				onclick={alternarNoche}
-			>
-				{#if noche}<Sun size={15} aria-hidden="true" />{:else}<Moon
-						size={15}
-						aria-hidden="true"
-					/>{/if}
-			</button>
 		{/if}
 		<button
 			type="button"
@@ -1294,10 +1247,9 @@
 <div
 	bind:this={contenedor}
 	class="marco-madera relative min-h-0 flex-1 cursor-grab overflow-hidden"
-	class:noche
 	class:completa={esCompleta}
-	aria-label="Tablero de papelitos arrastrables. Solo el arrastre del fondo o el teclado mueven la cámara: Ctrl más rueda o teclas más, menos y cero para el zoom. La rueda sola no mueve la cámara. En táctil: un dedo en el fondo panea, pellizco acerca o aleja, un dedo sobre el papel lo arrastra"
-	title="Solo el arrastre del fondo o el teclado mueven la cámara; la rueda sola no hace nada"
+	aria-label="Tablero de papelitos arrastrables. La rueda hace zoom centrado en el cursor; el arrastre del fondo o el teclado mueven la cámara; teclas más, menos y cero para el zoom. En táctil: un dedo en el fondo panea, pellizco acerca o aleja, un dedo sobre el papel lo arrastra"
+	title="La rueda hace zoom; el arrastre del fondo o el teclado mueven la cámara"
 	use:ruedaHorizontal
 	use:paneoFondo
 >
@@ -1436,7 +1388,6 @@
 		<button
 			type="button"
 			class="minimapa-flotante fixed bottom-3 left-3 z-40 h-20 w-32 cursor-pointer border-2 border-ink-900 bg-paper shadow-md"
-			class:minimapa-noche={noche}
 			aria-label="Minimapa del tablón: tocá para saltar la cámara ahí"
 			title="Minimapa: tocá para saltar"
 			onclick={saltarMinimap}
@@ -1463,7 +1414,6 @@
 	<!-- Lista accesible: panel fijo colapsable abajo-derecha, no se mueve con la cámara -->
 	<details
 		class="fixed right-3 bottom-3 z-40 max-w-xs border-2 border-ink-900 bg-paper shadow-md"
-		class:noche-panel={noche}
 	>
 		<summary class="cursor-pointer px-3 py-1.5 text-body font-semibold underline hover:text-brand">
 			Ver como lista
@@ -1488,7 +1438,6 @@
 		tabindex="-1"
 		onkeydown={teclaTour}
 		class="tour-paso absolute top-16 left-1/2 z-[70] w-max max-w-[90%] -translate-x-1/2 border-2 border-ink-900 bg-paper px-4 py-3 shadow-md"
-		class:noche-panel={noche}
 	>
 		<p class="text-body font-bold">{PASOS_TOUR[tour]}</p>
 		<p class="mt-1 text-caption text-ink-600">Paso {tour + 1} de 3</p>
@@ -1594,41 +1543,9 @@
 			linear-gradient(90deg, rgb(23 23 26 / 0.06) 1px, transparent 1px);
 		pointer-events: none;
 	}
-	/* Noche: el fondo infinito, la grilla y los papeles se apagan con luz cálida. */
-	.marco-madera.noche .grilla-infinita {
-		background-color: #3a2d1d;
-		background-image:
-			radial-gradient(rgb(255 200 120 / 0.12) 1px, transparent 1.6px),
-			radial-gradient(rgb(0 0 0 / 0.35) 1px, transparent 1.4px),
-			repeating-linear-gradient(
-				93deg,
-				transparent 0 46px,
-				rgb(0 0 0 / 0.2) 46px 48px,
-				transparent 48px 96px
-			),
-			linear-gradient(rgb(255 200 120 / 0.1) 1px, transparent 1px),
-			linear-gradient(90deg, rgb(255 200 120 / 0.1) 1px, transparent 1px),
-			radial-gradient(ellipse at center, transparent 50%, rgb(0 0 0 / 0.5) 100%);
-	}
-	/* Noche en los paneles del HUD (viven fuera del marco, llevan la marca). */
-	.noche-panel {
-		background-color: var(--color-noche-panel);
-		color: var(--color-noche-texto);
-		border-color: var(--color-noche-borde);
-	}
-	.noche-panel input[type='search'] {
-		background-color: var(--color-noche-input);
-		color: var(--color-noche-texto);
-		border-color: var(--color-noche-borde);
-	}
-	.noche-panel button {
-		border-color: var(--color-noche-borde);
-	}
 	.minimapa-flotante {
 		background-color: var(--color-paper);
-	}
-	.minimapa-noche {
-		background-color: var(--color-noche-panel);
+		border: 2px solid var(--color-ink-900);
 	}
 	/* Zoom de cámara: transición suave con token base, instantáneo con reduced-motion. */
 	.zoom-pano {
@@ -1638,33 +1555,6 @@
 		.zoom-pano {
 			transition: none;
 		}
-	}
-	/* Modo noche del tablón: corcho nocturno con luz cálida (tokens locales). */
-	.marco-madera.noche {
-		--noche-pano: #4a3a26;
-		--noche-luz: rgb(255 200 120 / 0.12);
-		border-image: linear-gradient(135deg, #2e2318 0%, #191209 50%, #2a1f14 100%) 1;
-	}
-	.marco-madera.noche .pano-corcho {
-		background-color: var(--noche-pano);
-		background-image:
-			radial-gradient(var(--noche-luz) 1px, transparent 1.6px),
-			radial-gradient(rgb(0 0 0 / 0.35) 1px, transparent 1.4px),
-			repeating-linear-gradient(
-				93deg,
-				transparent 0 46px,
-				rgb(0 0 0 / 0.2) 46px 48px,
-				transparent 48px 96px
-			);
-	}
-	.marco-madera.noche .explorador {
-		background-color: var(--color-noche-panel);
-		color: var(--color-noche-texto);
-		border-color: var(--color-noche-borde);
-	}
-	.marco-madera.noche .explorador input[type='search'] {
-		background-color: var(--color-noche-input);
-		color: var(--color-noche-texto);
 	}
 	/* Toolbar feria: aire propio, scroll horizontal en móvil. */
 	.toolbar-feria {
@@ -1684,10 +1574,6 @@
 		border: 2px solid var(--color-ink-900);
 		background: var(--color-paper);
 		box-shadow: var(--shadow-md);
-	}
-	.marco-madera.noche ~ .panel-actividad,
-	.marco-madera.noche .panel-flotante {
-		color-scheme: light;
 	}
 	@media (max-width: 480px) {
 		.toolbar-feria {

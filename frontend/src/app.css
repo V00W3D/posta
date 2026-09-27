@@ -73,14 +73,10 @@
 	/* Scrim de overlays */
 	--color-scrim: rgb(23 23 26 / 0.45);
 
-	/* Tablón: corcho día, marco madera y noche (antes hex sueltos en
-	 * TableroPapelitos.svelte; espejo único acá). Noche verificada §WCAG. */
+	/* Tablón: marco y paño en tema claro único (antes hex sueltos en
+	 * TableroPapelitos.svelte; espejo único acá). */
 	--color-corcho: #cfa96f;
 	--color-marco: #5d4126;
-	--color-noche-panel: #2e2417;
-	--color-noche-input: #241b10;
-	--color-noche-texto: #f4e8d0;
-	--color-noche-borde: #171008;
 
 	/* Papelitos por categoría: espejo de papel.ts (la fuente del hex para
 	 * el cálculo de contraste es papel.ts; acá solo alias para CSS). */
@@ -119,8 +115,7 @@
  * ink-900/paper 16.87 · ink-700/paper 10.53 · ink-600/paper 6.28 ·
  * brand/paper 5.79 · on-brand/brand 6.14 · success/#fff 5.99 ·
  * success-deep 9.91 · caution 6.05 · warning 5.13 · danger 6.98 ·
- * tinta papel #1d1d21 sobre 6 pasteles 11.9–15.6 ·
- * noche #f4e8d0/#2e2417 12.53, input #f4e8d0/#241b10 13.96.
+ * tinta papel #1d1d21 sobre 6 pasteles 11.9–15.6.
  * Todo ≥4.5 texto / ≥3 UI. Escala tipo: base 15px, razón ~1.22
  * (display 44/30/24/20, body 17/15, caption 12, micro 11).
  * Espaciado en múltiplos de 4px (0.25rem base).

@@ -2,7 +2,7 @@
 	/**
 	 * @component Page
 	 * @description Tablero a pantalla completa: header mínimo flotante,
-	 *              sellos de filtro y el paño (buscar, zoom, noche,
+	 *              sellos de filtro y el paño (buscar, zoom,
 	 *              actividad, presencia, lista flotante). Sin masthead.
 	 */
 
