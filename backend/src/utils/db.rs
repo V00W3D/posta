@@ -16,12 +16,29 @@ async fn cliente() -> Result<Conn, crate::utils::error::AppError> {
     Ok(pool.get().await?)
 }
 
+/// Umbral de query lenta (reglas-bases R30): a partir de acá se loguea.
+const LENTA_MS: u128 = 200;
+
+/// Loguea queries lentas con SQL (aplanado, truncado) y latencia. Sin
+/// params: pueden traer PII y el SQL ya identifica el patrón de acceso.
+fn lenta(sql: &str, inicio: std::time::Instant) {
+    let ms = inicio.elapsed().as_millis();
+    if ms >= LENTA_MS {
+        let plano: String = sql.split_whitespace().collect::<Vec<_>>().join(" ");
+        let corto = plano.get(..120.min(plano.len())).unwrap_or(&plano);
+        tracing::warn!(sql = corto, latencia_ms = ms, "query lenta");
+    }
+}
+
 /// Ejecuta una consulta que devuelve varias filas, con una conexión del pool.
 pub async fn query(
     sql: &str,
     params: &[&(dyn ToSql + Sync)],
 ) -> Result<Vec<tokio_postgres::Row>, crate::utils::error::AppError> {
-    Ok(cliente().await?.query(sql, params).await?)
+    let inicio = std::time::Instant::now();
+    let out = cliente().await?.query(sql, params).await?;
+    lenta(sql, inicio);
+    Ok(out)
 }
 /// Ejecuta una consulta que devuelve exactamente una fila.
 ///
@@ -42,7 +59,10 @@ pub async fn query_opt(
     sql: &str,
     params: &[&(dyn ToSql + Sync)],
 ) -> Result<Option<tokio_postgres::Row>, crate::utils::error::AppError> {
-    Ok(cliente().await?.query_opt(sql, params).await?)
+    let inicio = std::time::Instant::now();
+    let out = cliente().await?.query_opt(sql, params).await?;
+    lenta(sql, inicio);
+    Ok(out)
 }
 /// Convierte un `Option` en error de API; evita los `ok_or` sueltos en cada service.
 pub fn req<T>(
@@ -57,9 +77,12 @@ pub async fn one(
     sql: &str,
     params: &[&(dyn ToSql + Sync)],
 ) -> Result<tokio_postgres::Row, crate::utils::error::AppError> {
-    req(c.query_opt(sql, params).await?, || {
+    let inicio = std::time::Instant::now();
+    let out = req(c.query_opt(sql, params).await?, || {
         crate::utils::error::AppError::NotFound
-    })
+    });
+    lenta(sql, inicio);
+    out
 }
 /// Escritura sobre una conexión ya pedida; descarta el conteo de filas.
 pub async fn exec(
@@ -67,7 +90,9 @@ pub async fn exec(
     sql: &str,
     params: &[&(dyn ToSql + Sync)],
 ) -> Result<(), crate::utils::error::AppError> {
+    let inicio = std::time::Instant::now();
     c.execute(sql, params).await?;
+    lenta(sql, inicio);
     Ok(())
 }
 
@@ -163,7 +188,10 @@ pub async fn execute(
     sql: &str,
     params: &[&(dyn ToSql + Sync)],
 ) -> Result<u64, crate::utils::error::AppError> {
-    Ok(cliente().await?.execute(sql, params).await?)
+    let inicio = std::time::Instant::now();
+    let out = cliente().await?.execute(sql, params).await?;
+    lenta(sql, inicio);
+    Ok(out)
 }
 /// Trabajo en transacción: se pide con closure async directo porque el
 /// toolchain (Rust 1.85+, edición 2024) ya soporta `async |c| {...}`.
