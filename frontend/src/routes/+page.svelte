@@ -49,21 +49,21 @@
 
 	<!-- Cómo funciona -->
 	<section class="grid gap-4 py-4 pb-12 sm:grid-cols-3 sm:gap-6 sm:pb-16" aria-label="Cómo funciona">
-		<article class="border-2 border-ink-900 bg-paper p-5" style="rotate: -0.6deg;">
+		<article class="rounded-md border border-ink-300 bg-paper-raised p-5 shadow-sm">
 			<p class="text-micro font-bold tracking-widest text-brand uppercase">1 · Publicá</p>
 			<h2 class="mt-2 font-display text-xl font-bold">Contá qué necesitás</h2>
 			<p class="mt-2 text-caption leading-relaxed text-ink-600">
 				Escribí tu aviso con foto si vendés algo y confirmá que estás en la zona del barrio.
 			</p>
 		</article>
-		<article class="border-2 border-ink-900 bg-paper p-5" style="rotate: 0.5deg;">
+		<article class="rounded-md border border-ink-300 bg-paper-raised p-5 shadow-sm">
 			<p class="text-micro font-bold tracking-widest text-brand uppercase">2 · Pegá</p>
 			<h2 class="mt-1 font-display text-xl font-bold">Tu papelito queda en el tablón</h2>
 			<p class="mt-2 text-caption text-ink-600">
 				Cae en el paño de corcho junto a los avisos de tus vecinos, a la vista de todos.
 			</p>
 		</article>
-		<article class="border-2 border-ink-900 bg-paper p-5" style="rotate: -0.4deg;">
+		<article class="rounded-md border border-ink-300 bg-paper-raised p-5 shadow-sm">
 			<p class="text-micro font-bold tracking-widest text-brand uppercase">3 · Ordenalo vos</p>
 			<h2 class="mt-1 font-display text-xl font-bold">Movelo a tu gusto</h2>
 			<p class="mt-2 text-caption text-ink-600">

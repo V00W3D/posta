@@ -994,6 +994,7 @@
 			if (!movido) {
 				movido = true;
 				nodo.style.cursor = 'grabbing';
+				nodo.classList.add('paneando');
 				// Captura recién al mover: un click simple no toca nada y el
 				// modal/detalle del papelito sigue abriendo normal.
 				try {
@@ -1016,6 +1017,7 @@
 			if (!activo) return;
 			activo = false;
 			nodo.style.cursor = '';
+			nodo.classList.remove('paneando');
 			if (!movido) return;
 			try {
 				nodo.releasePointerCapture?.(e.pointerId);
@@ -1553,9 +1555,10 @@
 	 * `touch-action: none` acá es a propósito: el contenedor consume los
 	 * gestos para el paño; la página se scrollea desde fuera del tablón. */
 	.marco-madera {
-		border: 14px solid var(--color-marco);
-		border-image: linear-gradient(135deg, #7a5a36 0%, #4e3520 50%, #6d4f30 100%) 1;
-		box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.35);
+		border: 1px solid var(--color-ink-300);
+		border-radius: var(--radius-md);
+		background: var(--color-paper);
+		box-shadow: var(--shadow-sm);
 		touch-action: none;
 		/* Sin barra visible: el paneo va por arrastre y rueda con drift. */
 		scrollbar-width: none;
@@ -1563,46 +1566,32 @@
 	.marco-madera::-webkit-scrollbar {
 		display: none;
 	}
+	/* Sin dolor al panear: nada seleccionable mientras se arrastra. */
+	.marco-madera.paneando,
+	.marco-madera.paneando * {
+		user-select: none;
+		-webkit-user-select: none;
+		cursor: grabbing !important;
+	}
+	.marco-madera {
+		cursor: grab;
+	}
 	/* En pantalla completa el marco llena la pantalla. */
 	.marco-madera.completa {
 		border-width: 8px;
 	}
-	/* Paño de corcho más visible: kraft de base + punteado de corcho + vetas de madera. */
+	/* Paño neutro: hereda la grilla del fondo, sin corcho. */
 	.pano-corcho {
-		background-color: var(--color-corcho);
-		background-image:
-			radial-gradient(rgb(90 60 25 / 0.22) 1px, transparent 1.4px),
-			radial-gradient(rgb(255 240 210 / 0.25) 1px, transparent 1.4px),
-			repeating-linear-gradient(
-				93deg,
-				transparent 0 46px,
-				rgb(110 75 35 / 0.08) 46px 48px,
-				transparent 48px 96px
-			),
-			repeating-linear-gradient(0deg, transparent 0 3px, rgb(120 85 40 / 0.06) 3px 4px);
-		background-size:
-			14px 14px,
-			18px 18px,
-			auto,
-			auto;
+		background: transparent;
 	}
-	/* Grilla infinita del mundo: corcho feria (kraft + vetas + viñeta
-	   cálida) que sigue a la cámara — el offset viaja por
-	   background-position inline y el tamaño por zoom. */
+	/* Lienzo limpio moderno: superficie neutra + grilla sutil de 40px.
+	 * El offset sigue a la cámara por background-position inline;
+	 * sin cortes: solo líneas de 1px sobre fondo sólido, sin viñetas. */
 	.grilla-infinita {
-		background-color: var(--color-corcho);
+		background-color: var(--color-paper);
 		background-image:
-			radial-gradient(rgb(90 60 25 / 0.22) 1px, transparent 1.4px),
-			radial-gradient(rgb(255 240 210 / 0.25) 1px, transparent 1.4px),
-			repeating-linear-gradient(
-				93deg,
-				transparent 0 46px,
-				rgb(110 75 35 / 0.08) 46px 48px,
-				transparent 48px 96px
-			),
-			linear-gradient(rgb(120 85 40 / 0.14) 1px, transparent 1px),
-			linear-gradient(90deg, rgb(120 85 40 / 0.14) 1px, transparent 1px),
-			radial-gradient(ellipse at center, transparent 55%, rgb(93 65 38 / 0.35) 100%);
+			linear-gradient(rgb(23 23 26 / 0.06) 1px, transparent 1px),
+			linear-gradient(90deg, rgb(23 23 26 / 0.06) 1px, transparent 1px);
 		pointer-events: none;
 	}
 	/* Noche: el fondo infinito, la grilla y los papeles se apagan con luz cálida. */

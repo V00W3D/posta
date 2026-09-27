@@ -316,15 +316,12 @@ a {
  * Solo tema claro: gradientes + ruido SVG inline (sin assets).
  * ============================================================ */
 
-/* Ambiente escritorio/corcho sutil detrás de la cartelera. */
+/* Paño moderno: lienzo claro neutro con grilla sutil (múltiplos de 4).
+ * Sin kraft/corcho/madera/bordes rasgados. Radio consistente pequeño,
+ * superficies paper/paper-raised, sombra sobria por elevación. */
 body {
 	background-color: var(--color-paper);
-	background-image:
-		radial-gradient(rgb(128 120 100 / 0.1) 1px, transparent 1px),
-		linear-gradient(160deg, rgb(150 130 90 / 0.07), transparent 45%, rgb(60 50 40 / 0.06));
-	background-size:
-		22px 22px,
-		cover;
+	background-image: none;
 }
 /* Textura papel: grano fino sobre el fondo elevado. */
 .textura-papel {

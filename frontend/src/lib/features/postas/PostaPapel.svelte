@@ -59,11 +59,10 @@
 	let adorno = $derived(adornoPapel(id));
 </script>
 
-<div class="giro" style="transform: rotate({giro}deg);">
+<div class="giro">
 	<div
-		class="papelito textura-{e.textura} fuente-{e.fuente}"
-		class:papel-recortado={clip !== null}
-		style="{clip ? `clip-path: ${clip};` : ''} background-color: {fondo}; --papel-ink: {ink};"
+		class="papelito"
+		style="background-color: var(--color-paper-raised); --papel-ink: var(--color-ink-900); border-top: 3px solid {colorSujeta ?? 'var(--color-ink-300)'};"
 	>
 		{#if cinta}
 			<span class="cinta" style="background: {colorSujeta};" aria-hidden="true"></span>
@@ -86,17 +85,16 @@
 
 <style>
 	.giro {
-		transform-origin: 50% 0;
+		transform: none;
 	}
 	.papelito {
 		position: relative;
-		/* El texto hereda la tinta calculada (vale en ambos temas); los
-		 * acentos/badges traen color propio y no se tocan. */
 		color: var(--papel-ink);
-		/* Lugar para el pin arriba del papelito. */
 		padding-top: 0.75rem;
-		/* Sombra que acompaña el recorte: el clip mata el box-shadow. */
-		filter: drop-shadow(0 6px 14px rgb(23 23 26 / 0.22));
+		background: var(--color-paper-raised);
+		border: 1px solid var(--color-ink-300);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-sm);
 		/* Hover: el papel se levanta (translateY + sombra más honda). */
 		transition:
 			translate var(--duration-base) var(--ease-out),
