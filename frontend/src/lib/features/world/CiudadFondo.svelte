@@ -2,11 +2,9 @@
 	/**
 	 * @component CiudadFondo
 	 * @description Ciudad isométrica en canvas 2D con proyección 2:1 hecha a
-	 *              mano: manzanas como prismas de 3 caras, calles a nivel 0,
-	 *              avenida + diagonal + rotonda, plaza del encuentro con
-	 *              cartel (sin pineos: no hay endpoint público de encuentros),
-	 *              avenidas nombradas por categoría del catálogo, río en
-	 *              banda y lotes con casita 3D y nombre. Un redraw por cambio.
+	 *              mano: manzanas como prismas de 3 caras, calles neutras a
+	 *              nivel 0, avenidas nombradas por categoría del catálogo y
+	 *              lotes como contorno delineado con nombre. Un redraw por cambio.
 	 *
 	 * @prop {Parcela[]} parcelas - Terrenos de GET /world/plots.
 	 * @prop {string[]} avenidas - Etiquetas de GET /categorias para nombrar avenidas.
@@ -21,12 +19,7 @@
 		ISO_TW,
 		MANZANA,
 		PALETA,
-		PLAZA_NOMBRE,
-		enDiagonal,
 		esAvenida,
-		esPlaza,
-		esRio,
-		esRotonda,
 		etiquetaAvenida,
 		hash2,
 		isoInversa,
@@ -209,22 +202,6 @@
 			return { x: p.x + W / 2, y: p.y + H / 2 + 60 };
 		};
 
-		// Río en banda (columna mx === -3) a nivel 0.
-		for (let my = my0; my <= my1; my++) {
-			const a = proy(-3.55, my);
-			const b = proy(-2.45, my);
-			const c = proy(-2.45, my + 1);
-			const d = proy(-3.55, my + 1);
-			ctx.fillStyle = PALETA.rio;
-			ctx.beginPath();
-			ctx.moveTo(a.x, a.y);
-			ctx.lineTo(b.x, b.y);
-			ctx.lineTo(c.x, c.y);
-			ctx.lineTo(d.x, d.y);
-			ctx.closePath();
-			ctx.fill();
-		}
-
 		// Manzanas ordenadas de atrás hacia adelante (pintor).
 		const celdas: { mx: number; my: number }[] = [];
 		for (let mx = mx0; mx <= mx1; mx++)
@@ -232,7 +209,6 @@
 		celdas.sort((a, b) => a.mx + a.my - (b.mx + b.my));
 
 		for (const { mx, my } of celdas) {
-			if (esRio(mx)) continue;
 			const c = manzanaCaja(mx, my);
 			const fw = c.w / MANZANA;
 			const fd = c.h / MANZANA;
@@ -242,30 +218,8 @@
 			const hw = ((fw + fd) / 2) * (ISO_TW / 2);
 			const hd = ((fw + fd) / 2) * (ISO_TH / 2);
 			if (p.x < -160 || p.x > W + 160 || p.y < -160 || p.y > H + 160) continue;
-			const zh = (esAvenida(mx) || esAvenida(my) ? 0.3 : ALTURA_MANZANA) * 12;
-			const esP = esPlaza(mx, my);
-			if (enDiagonal(mx, my)) {
-				// Diagonal como cinta señal a nivel 0 antes del prisma.
-				const a = proy(mx - 0.4, my + 1.4);
-				const b = proy(mx + 1.4, my - 0.4);
-				ctx.strokeStyle = PALETA.diagonal;
-				ctx.lineWidth = 12;
-				ctx.beginPath();
-				ctx.moveTo(a.x, a.y);
-				ctx.lineTo(b.x, b.y);
-				ctx.stroke();
-			}
-			prisma(
-				ctx,
-				p.x,
-				p.y,
-				hw,
-				hd,
-				zh,
-				esP ? PALETA.plazaLuz : PALETA.manzanaLuz,
-				esP ? PALETA.plaza : PALETA.manzanaMedia,
-				esP ? PALETA.plazaSombra : PALETA.manzanaSombra
-			);
+			const zh = ALTURA_MANZANA * 12;
+			prisma(ctx, p.x, p.y, hw, hd, zh, PALETA.manzanaLuz, PALETA.manzanaMedia, PALETA.manzanaSombra);
 			ctx.strokeStyle = PALETA.bordeManzana;
 			ctx.lineWidth = 1.5;
 			ctx.beginPath();
@@ -275,22 +229,12 @@
 			ctx.lineTo(p.x - hw, p.y - zh);
 			ctx.closePath();
 			ctx.stroke();
-			if (esRotonda(mx, my)) {
-				rombo(ctx, p.x, p.y - zh - 4, 26, 13, PALETA.diagonal);
-				rombo(ctx, p.x, p.y - zh - 6, 13, 6.5, PALETA.plaza);
-			}
-			// Sin árboles: la ciudad se lee por manzanas, avenidas y plaza.
-			if (esP) {
-				// Propósito: la plaza es el lugar de encuentros; sin endpoint
-				// público que liste encuentros, el cartel queda fijo y honesto.
-				cartel(ctx, p.x, p.y - zh - hd - 14, PLAZA_NOMBRE);
-			}
 		}
 
 		// Carteles de avenida: una por categoría del catálogo, sobre el eje.
 		cartelesAvenida(ctx, proy, W, H);
 
-		// Lotes de usuarios: casita 3D (prisma + techo a dos aguas) y nombre.
+		// Lotes de usuarios: contorno delineado con nombre del dueño (sin casita).
 		// Re-layout cliente: sin mover nada en DB, los que coinciden con el
 		// filtro se dibujan al final (encima) y plenos; el resto atenuado.
 		const orden = [...parcelas].slice(0, 400).sort((a, b) => {
@@ -308,28 +252,8 @@
 			const hw = LOTE_W * (ISO_TW / 2);
 			const hd = LOTE_D * (ISO_TH / 2);
 			cajas.push({ x: p.x - hw - 24, y: p.y - 44, w: hw * 2 + 48, h: 62, username: pl.username });
-			// Base del lote.
-			rombo(ctx, p.x, p.y, hw + 7, hd + 3.5, sel || (resalto && ok) ? PALETA.diagonal : PALETA.loteFondo);
-			// Cuerpo de la casita.
-			prisma(ctx, p.x, p.y - 2, hw, hd, 14, PALETA.pared, PALETA.paredSombra, PALETA.bordeManzana);
-			// Techo a dos aguas terracota suave: dos faldones.
-			const yt = p.y - 2 - 14;
-			ctx.fillStyle = PALETA.techo;
-			ctx.beginPath();
-			ctx.moveTo(p.x - hw, yt);
-			ctx.lineTo(p.x, yt - 12);
-			ctx.lineTo(p.x, yt + hd);
-			ctx.lineTo(p.x - hw, yt + hd);
-			ctx.closePath();
-			ctx.fill();
-			ctx.fillStyle = PALETA.techoSombra;
-			ctx.beginPath();
-			ctx.moveTo(p.x + hw, yt);
-			ctx.lineTo(p.x, yt - 12);
-			ctx.lineTo(p.x, yt + hd);
-			ctx.lineTo(p.x + hw, yt + hd);
-			ctx.closePath();
-			ctx.fill();
+			// Lote delineado: rombo de fondo tenue + borde de marca.
+			rombo(ctx, p.x, p.y, hw + 7, hd + 3.5, PALETA.loteFondo, sel || (resalto && ok) ? PALETA.bordePlot : PALETA.bordeManzana);
 			ctx.fillStyle = PALETA.tinta;
 		ctx.strokeStyle = 'rgba(250,245,233,0.9)';
 		ctx.lineWidth = 3;
