@@ -61,7 +61,7 @@
 		/** Deep-link: coordenadas de paño a centrar. */
 		xInicial?: number | null;
 		yInicial?: number | null;
-		/** Modo presentación: esconde minimapa y toolbar de zoom (sin tour). */
+		/** Modo presentación: sin tour de bienvenida. */
 		limpio?: boolean;
 	}
 
@@ -623,17 +623,6 @@
 		}
 	}
 
-	// Propósito: click en el minimapa salta la cámara a ese punto del
-	// mundo (vista de -100000–100000 en ambos ejes).
-	function saltarMinimap(e: MouseEvent) {
-		const t = e.currentTarget as HTMLElement;
-		const r = t.getBoundingClientRect();
-		if (r.width <= 0 || r.height <= 0) return;
-		const fx = (e.clientX - r.left) / r.width;
-		const fy = (e.clientY - r.top) / r.height;
-		centrarEnXY(fx * 200000 - 100000, fy * 200000 - 100000, true);
-	}
-
 	// Rastrea el zoom para persistir la cámara (el scroll se guarda en
 	// actualizarVista vía onscroll; el zoom no hace scroll por sí solo).
 	// El zoom viaja como argumento real de guardado para que el linter
@@ -1056,50 +1045,6 @@
 			onciclar={() => ciclarPila([...pilaAbierta])}
 		/>
 	{/if}
-	<!-- Minimapa cenital fijo: mundo -100000–100000 + viewport de cámara -->
-	{#if !limpio}
-		<button
-			type="button"
-			class="minimapa-flotante fixed bottom-3 left-3 z-40 h-20 w-32 cursor-pointer border-2 border-ink-900 bg-paper shadow-md"
-			aria-label="Minimapa del tablón: tocá para saltar la cámara ahí"
-			title="Minimapa: tocá para saltar"
-			onclick={saltarMinimap}
-		>
-			{#each postas as p, i (p.id)}
-				{@const q = pos.get(p.id) ?? posicionInicial(i)}
-				<span
-					class="absolute h-1.5 w-1.5 rounded-full bg-brand"
-					aria-hidden="true"
-					style="left: {((q.x + 100000) / 200000) * 100}%; top: {((q.y + 100000) / 200000) * 100}%;"
-				></span>
-			{/each}
-			<span
-				class="absolute border border-danger"
-				aria-hidden="true"
-				style="left: {((vista.l + 100000) / 200000) * 100}%; top: {((vista.t + 100000) / 200000) *
-					100}%; width: {Math.min(100, (vista.w / 200000) * 100)}%; height: {Math.min(
-					100,
-					(vista.h / 200000) * 100
-				)}%;"
-			></span>
-		</button>
-	{/if}
-	<!-- Lista accesible: panel fijo colapsable abajo-derecha, no se mueve con la cámara -->
-	<details
-		class="fixed right-3 bottom-3 z-40 max-w-xs border-2 border-ink-900 bg-paper shadow-md"
-	>
-		<summary class="cursor-pointer px-3 py-1.5 text-body font-semibold underline hover:text-brand">
-			Ver como lista
-		</summary>
-		<section aria-label="Alternativa en lista">
-			<h2 class="sr-only">Todas en lista</h2>
-			<ul class="max-h-64 list-disc overflow-auto py-2 pr-3 pl-7">
-				{#each postas as p (p.id)}
-					<li><a href="/postas/{p.id}" class="underline hover:text-brand">{p.titulo}</a></li>
-				{/each}
-			</ul>
-		</section>
-	</details>
 </div>
 <!-- Tour de bienvenida: overlay de 3 pasos, primera visita, Escape cierra -->
 {#if tour >= 0}
@@ -1212,10 +1157,6 @@
 			linear-gradient(90deg, rgb(23 23 26 / 0.06) 1px, transparent 1px);
 		pointer-events: none;
 	}
-	.minimapa-flotante {
-		background-color: var(--color-paper);
-		border: 2px solid var(--color-ink-900);
-	}
 	/* Zoom de cámara: transición suave con token base, instantáneo con reduced-motion. */
 	.zoom-pano {
 		transition: transform var(--duration-base) var(--ease-out);
@@ -1233,9 +1174,6 @@
 		box-shadow: var(--shadow-md);
 	}
 	@media (max-width: 480px) {
-		/* Explorador y minimapa a ancho completo usable en 390px. */
-		.minimapa-flotante {
-			display: none;
-		}
+		/* Explorador a ancho completo usable en 390px. */
 	}
 </style>
