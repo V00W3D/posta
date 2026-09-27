@@ -1,14 +1,15 @@
 <script lang="ts">
 	/**
 	 * @component Page
-	 * @description World: ciudad de terrenos difuminada de fondo + feed clásico
+	 * @description World: ciudad de terrenos visible de fondo + feed clásico
 	 *              encima. "Explorar mapa" quita el blur y deja navegar la
 	 *              ciudad (solo lectura; click en terreno filtra el feed por
 	 *              autor). Publicar vive en el feed y la posta cae en el
-	 *              terreno propio. El menú de sesión permite renombrar el
-	 *              terreno (PATCH /cuenta/terreno, 3–30).
+	 *              terreno propio. La sesión es un link de texto arriba a la
+	 *              derecha; renombrar el terreno (PATCH /cuenta/terreno,
+	 *              3–30) vive junto al aviso de publicación.
 	 */
-	import { onMount, tick } from 'svelte';
+	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { createResource, createAction } from '$lib/core/async.svelte';
 	import { worldApi, type Parcela } from '$lib/features/world/api';
@@ -22,7 +23,7 @@
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
-	import { Compass, LogOut, Menu, PenLine, X } from '@lucide/svelte';
+	import { Compass, MapPin, PenLine } from '@lucide/svelte';
 	import type { Posta } from '$lib/domain/posta';
 
 	const LIMITE = 20;
@@ -36,11 +37,8 @@
 	let explorando = $state(false);
 	let filtroAutor: string | null = $state(null);
 	let formAbierto = $state(false);
-	let menuAbierto = $state(false);
 	let terrenoAbierto = $state(false);
 	let terrenoNombre = $state('');
-	let botonMenu: HTMLButtonElement | null = $state(null);
-	let primerItem: HTMLElement | null = $state(null);
 
 	// Propósito: trae un lote del feed global y lo acumula; hay más mientras
 	// el lote venga lleno (el backend no devuelve total en el body).
@@ -109,7 +107,6 @@
 			return;
 		}
 		terrenoNombre = miTerreno ?? '';
-		cerrarMenu();
 		terrenoAbierto = true;
 	}
 
@@ -129,7 +126,6 @@
 			await goto('/login');
 			return;
 		}
-		cerrarMenu();
 		formAbierto = true;
 	}
 
@@ -140,26 +136,7 @@
 			// Sin red igual se sale local.
 		}
 		session.logout();
-		cerrarMenu();
 		toast.show('info', 'Sesión cerrada');
-	}
-
-	// Propósito: el menú flotante concentra publicar, terreno y sesión; el
-	// foco va al primer ítem al abrir y vuelve al botón al cerrar.
-	async function alternarMenu() {
-		menuAbierto = !menuAbierto;
-		if (menuAbierto) {
-			await tick();
-			primerItem?.focus();
-		}
-	}
-	function cerrarMenu() {
-		if (!menuAbierto) return;
-		menuAbierto = false;
-		botonMenu?.focus();
-	}
-	function alTeclado(e: KeyboardEvent) {
-		if (e.key === 'Escape' && menuAbierto && !formAbierto && !terrenoAbierto) cerrarMenu();
 	}
 
 	let tituloFiltro = $derived(
@@ -168,37 +145,48 @@
 </script>
 
 <svelte:head><title>World — Posta</title></svelte:head>
-<svelte:window onkeydown={alTeclado} />
 
 <div class="relative flex h-dvh flex-col overflow-hidden">
-	<!-- Ciudad de fondo: difuminada bajo el feed, explorable sin blur -->
+	<!-- Ciudad de fondo: visible a través del blur leve, explorable sin blur -->
 	<div class="absolute inset-0" aria-hidden={explorando ? undefined : 'true'}>
-		{#if ciudad.data}
-			<CiudadFondo
-				parcelas={ciudad.data as Parcela[]}
+		<CiudadFondo
+				parcelas={(ciudad.data ?? []) as Parcela[]}
 				explorable={explorando}
 				seleccion={filtroAutor}
 				onterreno={elegirTerreno}
 			/>
-		{/if}
 	</div>
 
 	<main
 		class="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-3 py-4 {explorando
-			? 'pointer-events-none absolute inset-y-0 right-0 z-10 w-full max-w-md items-stretch bg-paper/90 shadow-lg'
+			? 'pointer-events-none absolute inset-y-0 right-0 z-10 w-full max-w-md items-stretch bg-paper/92 shadow-lg'
 			: 'relative z-10'}"
 	>
 		<div class="w-full {explorando ? 'pointer-events-auto max-w-md' : 'max-w-xl'}">
-			<div class="mb-3 flex items-center justify-between gap-2">
-				<h1 class="font-display text-2xl font-black text-ink-900">World</h1>
-				<Button variant={explorando ? 'brand' : 'secondary'} size="sm" onclick={() => (explorando = !explorando)}>
-					<Compass size={15} aria-hidden="true" />
-					<span>{explorando ? 'Volver al feed' : 'Explorar mapa'}</span>
-				</Button>
+			<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+				<h1 class="font-display text-2xl font-black text-ink-900 drop-shadow-sm">World</h1>
+				<div class="flex items-center gap-3">
+					{#if session.autenticado}
+						<span class="text-caption text-ink-700">Hola, <strong>{session.username}</strong></span>
+						<button
+							type="button"
+							class="cursor-pointer text-caption underline hover:text-brand"
+							onclick={salir}
+						>
+							Salir
+						</button>
+					{:else}
+						<a href="/login" class="text-caption font-bold underline hover:text-brand">Entrar</a>
+					{/if}
+					<Button variant={explorando ? 'brand' : 'secondary'} size="sm" onclick={() => (explorando = !explorando)}>
+						<Compass size={15} aria-hidden="true" />
+						<span>{explorando ? 'Volver al feed' : 'Explorar mapa'}</span>
+					</Button>
+				</div>
 			</div>
 
 			{#if filtroAutor}
-				<div class="mb-3 flex items-center justify-between rounded-xl border border-brand bg-paper px-3 py-2">
+				<div class="mb-3 flex items-center justify-between gap-2 rounded-xl border border-brand bg-paper px-3 py-2 shadow-sm">
 					<p class="text-body text-ink-900">
 						Mirando el terreno de <strong>{filtroAutor}</strong>
 					</p>
@@ -213,7 +201,7 @@
 			{/if}
 
 			{#if explorando}
-				<p class="rounded-xl border border-ink-300 bg-paper/95 p-4 text-body text-ink-700">
+				<p class="rounded-xl border border-ink-300 bg-paper/95 p-4 text-body shadow-sm text-ink-700">
 					Estás recorriendo la ciudad. Tocá un terreno para ver sus postas en el feed.
 				</p>
 				{#if filtroAutor}
@@ -230,10 +218,17 @@
 					</div>
 				{/if}
 			{:else}
-				<div class="mb-3 rounded-xl border border-ink-300 bg-paper/95 p-3">
+				<div class="mb-3 rounded-xl border border-ink-300 bg-paper/95 p-3 shadow-sm">
 					{#if session.autenticado}
 						<p class="text-body text-ink-700">
 							Publicás en <strong>{miTerreno ?? 'tu terreno'}</strong> como {session.username}.
+							<button
+								type="button"
+								class="cursor-pointer text-caption underline hover:text-brand"
+								onclick={abrirTerreno}
+							>
+								Renombrar terreno
+							</button>
 						</p>
 					{:else}
 						<p class="text-body text-ink-700">Entrá para publicar en tu terreno.</p>
@@ -254,14 +249,25 @@
 						<Skeleton variant="text" width="30%" />
 					</div>
 				{:else if errorFeed}
-					<div class="rounded-xl bg-paper/95 py-10 text-center">
+					<div class="rounded-xl bg-paper/95 py-10 text-center shadow-sm">
 						<p class="mb-3 text-body text-danger">{errorFeed}</p>
 						<Button variant="secondary" onclick={() => cargarFeed(true)}>Reintentar</Button>
 					</div>
 				{:else if visibles.length === 0}
-					<p class="rounded-xl bg-paper/95 p-6 text-center text-body text-ink-600">
-						Todavía no hay postas por acá. ¡Publicá la primera!
-					</p>
+					<div class="rounded-xl border border-dashed border-ink-300 bg-paper/95 p-8 text-center shadow-sm">
+						<MapPin size={28} aria-hidden="true" class="mx-auto mb-2 text-brand" />
+						<p class="font-display text-lg font-bold text-ink-900">El barrio está tranqui… por ahora</p>
+						<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">
+							Todavía no hay postas por acá. Contá qué vendés, qué buscás o qué querés avisar y
+							estrená el tablón del barrio.
+						</p>
+						<div class="mt-4 flex justify-center">
+							<Button variant="brand" onclick={publicar}>
+								<PenLine size={15} aria-hidden="true" />
+								<span>Publicar la primera posta</span>
+							</Button>
+						</div>
+					</div>
 				{:else}
 					<div class="flex flex-col gap-3">
 						{#each visibles as p (p.id)}
@@ -302,89 +308,4 @@
 			</div>
 		</form>
 	</Modal>
-
-	{#if menuAbierto}
-		<button
-			type="button"
-			class="fixed inset-0 z-40 cursor-default bg-transparent"
-			aria-hidden="true"
-			tabindex="-1"
-			onclick={() => cerrarMenu()}
-		></button>
-	{/if}
-	<div class="fixed right-3 bottom-3 z-50 flex flex-col items-end gap-2">
-		{#if menuAbierto}
-			<div
-				role="menu"
-				aria-label="Opciones del world"
-				class="w-64 rounded-xl border border-ink-300 bg-paper p-2 shadow-lg"
-			>
-				<button
-					type="button"
-					bind:this={primerItem}
-					role="menuitem"
-					class="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-body font-bold text-ink-900 hover:bg-ink-100"
-					onclick={publicar}
-				>
-					<PenLine size={16} aria-hidden="true" />
-					<span>Publicar</span>
-				</button>
-				<button
-					type="button"
-					role="menuitem"
-					class="block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-body text-ink-900 hover:bg-ink-100"
-					onclick={abrirTerreno}
-				>
-					Nombrar mi terreno
-				</button>
-				<p class="px-3 pt-2 pb-1 text-micro font-bold tracking-widest text-ink-600 uppercase">
-					Sesión
-				</p>
-				{#if session.autenticado}
-					<p class="px-3 pb-1 text-body text-ink-600">Hola, {session.username || 'vecino'}</p>
-					<button
-						type="button"
-						role="menuitem"
-						class="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-body text-ink-900 hover:bg-ink-100"
-						onclick={salir}
-					>
-						<LogOut size={16} aria-hidden="true" />
-						<span>Salir</span>
-					</button>
-				{:else}
-					<button
-						type="button"
-						role="menuitem"
-						class="block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-body font-bold text-ink-900 hover:bg-ink-100"
-						onclick={() => goto('/login')}
-					>
-						Entrar
-					</button>
-					<button
-						type="button"
-						role="menuitem"
-						class="block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-body text-ink-900 hover:bg-ink-100"
-						onclick={() => goto('/register')}
-					>
-						Registrarse
-					</button>
-				{/if}
-			</div>
-		{/if}
-		<button
-			type="button"
-			bind:this={botonMenu}
-			class="flex h-14 w-14 cursor-pointer items-center justify-center rounded-full border-2 border-ink-900 bg-brand text-paper shadow-md"
-			aria-label={menuAbierto ? 'Cerrar opciones' : 'Abrir opciones'}
-			aria-haspopup="menu"
-			aria-expanded={menuAbierto}
-			onclick={alternarMenu}
-		>
-			{#if menuAbierto}
-				<X size={24} aria-hidden="true" />
-			{:else}
-				<Menu size={24} aria-hidden="true" />
-			{/if}
-		</button>
-	</div>
 </div>
