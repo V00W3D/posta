@@ -6,39 +6,26 @@
 // conservados como compat para flujos con SQL no expresable en Drizzle (documentados por uso); el resto migra a orm().
 // Vive arriba (src/) y no en un módulo porque todos los módulos lo usan: es la única excepción al "nada compartido" (múltiples pools serían un bug).
 
-import postgres, { type Sql } from 'postgres';
-import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+import type { Sql } from 'postgres';
+import { type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import { HTTPException } from 'hono/http-exception';
 import { logError, logInfo, logWarn } from './logs.ts';
 import * as schema from './schema.ts';
+import { pool, orm as ormPool, closePool } from './config/pgsql.ts';
 
-let sql: Sql | undefined;
-let ormDb: PostgresJsDatabase<typeof schema> | undefined;
-
-/** Pool perezoso contra la misma DB (DATABASE_URL). Se crea al primer uso. */
+/** Compat: delega al pool único de config/pgsql.ts. */
 export function db(): Sql {
-	if (!sql) {
-		const url = process.env.DATABASE_URL;
-		if (!url) throw new Error('DATABASE_URL debe estar definida en el entorno');
-		const max = Number(process.env.POOL_MAX ?? 5);
-		sql = postgres(url, { max: Number.isFinite(max) ? max : 5 });
-	}
-	return sql;
+	return pool();
 }
 
-/** Cierra el pool (tests). */
+/** Cierra el pool (tests). Compat: delega a config/pgsql.ts. */
 export async function closeDb(): Promise<void> {
-	if (sql) {
-		await sql.end();
-		sql = undefined;
-		ormDb = undefined;
-	}
+	await closePool();
 }
 
 /** Drizzle relacional sobre el mismo pool (única vía de queries salvo salud SELECT 1). */
 export function orm(): PostgresJsDatabase<typeof schema> {
-	if (!ormDb) ormDb = drizzle(db(), { schema });
-	return ormDb;
+	return ormPool();
 }
 
 /** Compat: misma firma de siempre, pero emite vía logs.ts (único emisor JSON). Sin PII. */

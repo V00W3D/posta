@@ -19,31 +19,29 @@ export interface Config {
 
 export const DEFAULT_ORIGINS = ['http://localhost:1420', 'http://127.0.0.1:1420'];
 
-function required(key: string): string {
-	const v = process.env[key];
-	if (!v) throw new Error(`${key} debe estar definida en el entorno`);
+// Bun ya carga .env a process.env/Bun.env solo: dotenv no aporta nada y no se agrega.
+// Un único helper tipado env() reemplaza el required/optional a mano.
+function env(key: string, def?: string): string {
+	const v = process.env[key] ?? def;
+	if (v === undefined) throw new Error(`${key} debe estar definida en el entorno`);
 	return v;
 }
 
-function optional(key: string, def: string): string {
-	return process.env[key] ?? def;
-}
-
 export function loadConfig(): Config {
-	const cors = optional('CORS_ORIGINS', DEFAULT_ORIGINS.join(','))
+	const cors = env('CORS_ORIGINS', DEFAULT_ORIGINS.join(','))
 		.split(',')
 		.map((s) => s.trim())
 		.filter(Boolean);
-	const bindAddr = optional('BIND_ADDR', '127.0.0.1:8081');
+	const bindAddr = env('BIND_ADDR', '127.0.0.1:8081');
 	const port = Number(bindAddr.split(':').pop() ?? 8081);
 	return {
-		databaseUrl: required('DATABASE_URL'),
+		databaseUrl: env('DATABASE_URL'),
 		bindAddr,
 		port: Number.isFinite(port) ? port : 8081,
-		poolMax: Number(optional('POOL_MAX', '5')),
+		poolMax: Number(env('POOL_MAX', '5')),
 		corsOrigins: cors,
 		vozModel: process.env.VOZ_MODEL || undefined,
-		logLevel: optional('LOG_LEVEL', 'info')
+		logLevel: env('LOG_LEVEL', 'info')
 	};
 }
 
