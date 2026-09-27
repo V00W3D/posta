@@ -207,7 +207,7 @@
 			onchange?.();
 		}
 	});
-	const borrador = createAction(() => postasApi.borrar(posta.id), {
+	const borrado = createAction(() => postasApi.borrar(posta.id), {
 		ok: 'Posta borrado',
 		fallback: 'Error al borrar',
 		onDone: () => {
@@ -227,7 +227,7 @@
 		} catch {
 			return;
 		}
-		if (ok) borrador.run();
+		if (ok) borrado.run();
 	}
 </script>
 
@@ -358,7 +358,7 @@
 			>
 				Resolver
 			</Button>
-			<Button variant="danger" size="sm" loading={borrador.pending} onclick={handleDelete}>
+			<Button variant="danger" size="sm" loading={borrado.pending} onclick={handleDelete}>
 				Borrar
 			</Button>
 		{/if}
