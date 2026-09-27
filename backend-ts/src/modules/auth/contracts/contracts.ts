@@ -4,7 +4,7 @@
 // DEFINED: schemas de register/login/verify/recovery/posta/mensaje/encuentro/admin/borrador y parseBody (400 VALIDATION).
 
 import * as v from "valibot";
-import { AppError } from "../../utils/error.ts";
+import { AppError } from "../../../utils/error.ts";
 
 const FUERTE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 const str = (min: number, max: number, msg: string) =>
@@ -48,70 +48,16 @@ export const RecoveryResetInput = v.object({
   new_password: v.pipe(v.string(), v.regex(FUERTE, "la clave pide 8 caracteres con mayúscula, minúscula, dígito y especial")),
 });
 
-const PostaItemInput = v.object({
-  kind: v.string(),
-  label: v.optional(v.string()),
-  data: v.optional(v.unknown(), {}),
-});
-
-const rango = (min: number, max: number, msg: string) =>
-  v.pipe(v.number(), v.minValue(min, msg), v.maxValue(max, msg));
-
-export const CrearPostaInput = v.object({
-  categoria: v.pipe(v.string(), v.minLength(1, "la categoría es obligatoria")),
-  titulo: str(3, 120, "el título mide 3 a 120 caracteres"),
-  cuerpo: v.optional(v.pipe(v.string(), v.maxLength(2000, "el cuerpo mide 2000 como máximo"))),
-  tag: v.optional(v.string()),
-  foto: v.optional(v.pipe(v.string(), v.url("la foto tiene que ser una URL válida"))),
-  zone: v.optional(v.string()),
-  lat: v.optional(rango(-90, 90, "lat fuera de rango")),
-  lng: v.optional(rango(-180, 180, "lng fuera de rango")),
-  regla_resolucion: v.optional(v.string()),
-  items: v.optional(v.array(PostaItemInput)),
-  estilo: v.optional(v.unknown()),
-});
-
-export const EditarPostaInput = v.object({
-  categoria: v.optional(v.pipe(v.string(), v.minLength(1, "la categoría es obligatoria"))),
-  titulo: v.optional(str(3, 120, "el título mide 3 a 120 caracteres")),
-  cuerpo: v.optional(v.pipe(v.string(), v.maxLength(2000, "el cuerpo mide 2000 como máximo"))),
-  tag: v.optional(v.string()),
-  foto: v.optional(v.pipe(v.string(), v.url("la foto tiene que ser una URL válida"))),
-  zone: v.optional(v.string()),
-  lat: v.optional(rango(-90, 90, "lat fuera de rango")),
-  lng: v.optional(rango(-180, 180, "lng fuera de rango")),
-  estilo: v.optional(v.unknown()),
-});
-
-export const PosicionInput = v.object({
-  x: v.pipe(v.number(), v.minValue(-100000), v.maxValue(100000)),
-  y: v.pipe(v.number(), v.minValue(-100000), v.maxValue(100000)),
-});
-
-export const CrearMensajeInput = v.object({
-  cuerpo: str(1, 1000, "el cuerpo mide 1 a 1000 caracteres"),
-});
-
-export const EncuentroInput = v.object({
-  lugar: str(1, 200, "lugar y cuándo miden 1 a 200 caracteres"),
-  cuando: str(1, 200, "lugar y cuándo miden 1 a 200 caracteres"),
-});
-
-export const ZonaQuery = v.object({
-  lat: rango(-90, 90, "lat fuera de rango"),
-  lng: rango(-180, 180, "lng fuera de rango"),
-});
-
-export const CambiarRolInput = v.object({
-  role: v.pipe(v.string(), v.minLength(1, "el rol es obligatorio")),
-});
-
-export const BorradorTurnoInput = v.object({
-  texto: str(1, 2000, "el texto mide 1 a 2000 caracteres"),
-});
-
 export type RegisterInput = v.InferInput<typeof RegisterInput>;
 export type LoginInput = v.InferInput<typeof LoginInput>;
+
+// Re-exports de compatibilidad: la fuente de verdad vive en cada módulo.
+export {
+  CrearPostaInput, EditarPostaInput, PosicionInput, CrearMensajeInput,
+  EncuentroInput, ZonaQuery,
+} from "../../postas/contracts/postas.ts";
+export { CambiarRolInput } from "../../admin/contracts/admin.ts";
+export { BorradorTurnoInput } from "../../borradores/contracts/borradores.ts";
 
 // Parsea el body y convierte el fallo en 400 VALIDATION (espejo del 400 automático).
 export async function parseBody<S extends v.GenericSchema>(

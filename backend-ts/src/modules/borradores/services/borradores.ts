@@ -1,23 +1,20 @@
 // TYPE: Functional
 // ROLE: Motor conversacional de borradores (sin LLM: reglas deterministas verbatim).
-// RESPONSIBILITY: Detectar categoría/slots, preguntar lo que falta y publicar al completar.
-// MAIN OPERATION: borradoresRoutes monta crear/turno/publicar/descartar con Location e idempotencia de publicar.
+// RESPONSIBILITY: Detectar categoría/slots, preguntar lo que falta y publicar al completar, sin nada de HTTP.
+// MAIN OPERATION: abrirBorrador, sumarTurno, publicarBorrador (idempotente) y descartarBorrador.
 
-import { Hono } from "hono";
-import { query, queryOpt, queryOne, execute, log } from "../utils/db.ts";
-import { AppError } from "../utils/error.ts";
-import { authUser } from "../utils/auth.ts";
-import { BorradorTurnoInput, parseBody } from "./auth/contracts.ts";
-import { esquemaDe, crearPosta, type PostaRow, COLUMNAS, postaJson } from "./postas/store.ts";
+import { query, queryOpt, queryOne, execute, log } from "../../../utils/db.ts";
+import { AppError } from "../../../utils/error.ts";
+import { esquemaDe, crearPosta, type PostaRow, COLUMNAS, postaJson } from "../../postas/services/store.ts";
 
-interface Estado {
+export interface Estado {
   categoria: string;
   titulo: string;
   cuerpo: string;
   slots: Record<string, string>;
 }
 
-interface Renglon {
+export interface Renglon {
   kind: string;
   key: string;
   label_es: string;
@@ -244,115 +241,97 @@ async function guardarMensajes(id: string, mensajes: Array<[string, string]>): P
   }
 }
 
-export function borradoresRoutes(): Hono {
-  const app = new Hono();
+// Abre un borrador con el primer texto; devuelve id y salida (201 + Location afuera).
+export async function abrirBorrador(userId: string, textoRaw: string): Promise<{ id: string; cuerpo: Record<string, unknown> }> {
+  const texto = textoRaw.trim();
+  if (!texto) throw AppError.validation("el texto no puede estar vacío");
+  const estado: Estado = {
+    categoria: detectarCategoria(texto),
+    titulo: [...texto].slice(0, 120).join("").trim(),
+    cuerpo: texto, slots: {},
+  };
+  juntarSlots(estado, texto);
+  const esquema = (await esquemaDe(estado.categoria)) as Renglon[];
+  const respuesta = responder(estado, texto, esquema);
+  const fila = await queryOne<{ id: string }>(
+    `INSERT INTO posta_borradores (autor_id, contenido) VALUES ($1, ($2::TEXT)::JSONB) RETURNING id`,
+    [userId, JSON.stringify(estado)],
+  );
+  await guardarMensajes(fila.id, [[texto, "usuario"], [respuesta, "agente"]]);
+  return { id: fila.id, cuerpo: salida(fila.id, respuesta, estado, esquema) };
+}
 
-  // Abre un borrador con el primer texto; 201 + Location.
-  app.post("/borradores", async (c) => {
-    const me = await authUser(c);
-    const input = await parseBody(BorradorTurnoInput, c);
-    const texto = input.texto.trim();
-    if (!texto) throw AppError.validation("el texto no puede estar vacío");
-    const estado: Estado = {
-      categoria: detectarCategoria(texto),
-      titulo: [...texto].slice(0, 120).join("").trim(),
-      cuerpo: texto, slots: {},
-    };
-    juntarSlots(estado, texto);
-    const esquema = (await esquemaDe(estado.categoria)) as Renglon[];
-    const respuesta = responder(estado, texto, esquema);
-    const fila = await queryOne<{ id: string }>(
-      `INSERT INTO posta_borradores (autor_id, contenido) VALUES ($1, ($2::TEXT)::JSONB) RETURNING id`,
-      [me.userId, JSON.stringify(estado)],
-    );
-    await guardarMensajes(fila.id, [[texto, "usuario"], [respuesta, "agente"]]);
-    c.header("Location", `/borradores/${fila.id}`);
-    return c.json(salida(fila.id, respuesta, estado, esquema), 201);
+// Suma un turno; devuelve la salida actualizada.
+export async function sumarTurno(userId: string, id: string, textoRaw: string): Promise<Record<string, unknown>> {
+  const texto = textoRaw.trim();
+  if (!texto) throw AppError.validation("el texto no puede estar vacío");
+  const estado = await leerEstado(userId, id);
+  estado.cuerpo = estado.cuerpo ? `${estado.cuerpo}\n${texto}` : texto;
+  juntarSlots(estado, texto);
+  const esquema = (await esquemaDe(estado.categoria)) as Renglon[];
+  const respuesta = responder(estado, texto, esquema);
+  await execute(`UPDATE posta_borradores SET contenido = ($3::TEXT)::JSONB WHERE id = $1 AND autor_id = $2`,
+    [id, userId, JSON.stringify(estado)]);
+  await guardarMensajes(id, [[texto, "usuario"], [respuesta, "agente"]]);
+  return salida(id, respuesta, estado, esquema);
+}
+
+// Publica el borrador completo; idempotente (republicar devuelve la misma posta).
+export async function publicarBorrador(userId: string, id: string): Promise<{ posta: Record<string, unknown>; location: string }> {
+  const ya = await queryOpt<{ posta_resultante_id: string | null }>(
+    `SELECT posta_resultante_id FROM posta_borradores WHERE id = $1 AND autor_id = $2 AND estado = 'aprobado'`, [id, userId],
+  );
+  if (ya?.posta_resultante_id) {
+    const p = await queryOpt<PostaRow>(`SELECT ${COLUMNAS} FROM v_postas_activas WHERE id = $1`, [ya.posta_resultante_id]);
+    if (!p) throw AppError.notFound();
+    return { posta: postaJson(p), location: `/postas/${p.id}` };
+  }
+  const estado = await leerEstado(userId, id);
+  const esquema = (await esquemaDe(estado.categoria)) as Renglon[];
+  const f = faltante(estado, esquema);
+  if (f.length > 0) throw AppError.validation(`al borrador le falta: ${f.join(", ")}`);
+  const items = esquema.flatMap((r) => {
+    const val = estado.slots[r.key];
+    if (!val) return [];
+    const data = r.kind === "image" ? { url: val }
+      : r.kind === "date" ? { start: val }
+      : r.kind === "location" ? { zone: val }
+      : { key: r.key, value: val };
+    return [{ kind: r.kind, label: r.label_es, data }];
   });
-
-  // Suma un turno; 200 con previa actualizada.
-  app.post("/borradores/:id/turno", async (c) => {
-    const me = await authUser(c);
-    const input = await parseBody(BorradorTurnoInput, c);
-    const texto = input.texto.trim();
-    if (!texto) throw AppError.validation("el texto no puede estar vacío");
-    const estado = await leerEstado(me.userId, c.req.param("id"));
-    estado.cuerpo = estado.cuerpo ? `${estado.cuerpo}\n${texto}` : texto;
-    juntarSlots(estado, texto);
-    const esquema = (await esquemaDe(estado.categoria)) as Renglon[];
-    const respuesta = responder(estado, texto, esquema);
-    await execute(`UPDATE posta_borradores SET contenido = ($3::TEXT)::JSONB WHERE id = $1 AND autor_id = $2`,
-      [c.req.param("id"), me.userId, JSON.stringify(estado)]);
-    await guardarMensajes(c.req.param("id"), [[texto, "usuario"], [respuesta, "agente"]]);
-    return c.json(salida(c.req.param("id"), respuesta, estado, esquema), 200);
+  if (estado.slots["estado"]) {
+    items.push({ kind: "attribute", label: "Estado", data: { key: "estado", value: estado.slots["estado"] } });
+  }
+  const posta = await crearPosta(userId, {
+    categoria: estado.categoria, titulo: estado.titulo, cuerpo: estado.cuerpo,
+    foto: estado.slots["foto"], zone: estado.slots["zona"] ?? estado.slots["direccion"],
+    items,
   });
-
-  // Publica el borrador completo; idempotente (republicar devuelve la misma posta); 201 + Location.
-  app.post("/borradores/:id/publicar", async (c) => {
-    const me = await authUser(c);
-    const id = c.req.param("id");
-    const ya = await queryOpt<{ posta_resultante_id: string | null }>(
-      `SELECT posta_resultante_id FROM posta_borradores WHERE id = $1 AND autor_id = $2 AND estado = 'aprobado'`, [id, me.userId],
+  const pid = posta["id"] as string;
+  const n = await execute(
+    `UPDATE posta_borradores SET estado = 'aprobado', posta_resultante_id = $2 WHERE id = $1 AND autor_id = $3 AND estado = 'pendiente'`,
+    [id, pid, userId],
+  );
+  if (n === 0) {
+    const otra = await queryOpt<{ posta_resultante_id: string | null }>(
+      `SELECT posta_resultante_id FROM posta_borradores WHERE id = $1 AND autor_id = $2 AND estado = 'aprobado'`, [id, userId],
     );
-    if (ya?.posta_resultante_id) {
-      const p = await queryOpt<PostaRow>(`SELECT ${COLUMNAS} FROM v_postas_activas WHERE id = $1`, [ya.posta_resultante_id]);
+    if (otra?.posta_resultante_id) {
+      const p = await queryOpt<PostaRow>(`SELECT ${COLUMNAS} FROM v_postas_activas WHERE id = $1`, [otra.posta_resultante_id]);
       if (!p) throw AppError.notFound();
-      c.header("Location", `/postas/${p.id}`);
-      return c.json(postaJson(p), 201);
+      return { posta: postaJson(p), location: `/postas/${p.id}` };
     }
-    const estado = await leerEstado(me.userId, id);
-    const esquema = (await esquemaDe(estado.categoria)) as Renglon[];
-    const f = faltante(estado, esquema);
-    if (f.length > 0) throw AppError.validation(`al borrador le falta: ${f.join(", ")}`);
-    const items = esquema.flatMap((r) => {
-      const val = estado.slots[r.key];
-      if (!val) return [];
-      const data = r.kind === "image" ? { url: val }
-        : r.kind === "date" ? { start: val }
-        : r.kind === "location" ? { zone: val }
-        : { key: r.key, value: val };
-      return [{ kind: r.kind, label: r.label_es, data }];
-    });
-    if (estado.slots["estado"]) {
-      items.push({ kind: "attribute", label: "Estado", data: { key: "estado", value: estado.slots["estado"] } });
-    }
-    const posta = await crearPosta(me.userId, {
-      categoria: estado.categoria, titulo: estado.titulo, cuerpo: estado.cuerpo,
-      foto: estado.slots["foto"], zone: estado.slots["zona"] ?? estado.slots["direccion"],
-      items,
-    });
-    const pid = posta["id"] as string;
-    const n = await execute(
-      `UPDATE posta_borradores SET estado = 'aprobado', posta_resultante_id = $2 WHERE id = $1 AND autor_id = $3 AND estado = 'pendiente'`,
-      [id, pid, me.userId],
-    );
-    if (n === 0) {
-      const otra = await queryOpt<{ posta_resultante_id: string | null }>(
-        `SELECT posta_resultante_id FROM posta_borradores WHERE id = $1 AND autor_id = $2 AND estado = 'aprobado'`, [id, me.userId],
-      );
-      if (otra?.posta_resultante_id) {
-        const p = await queryOpt<PostaRow>(`SELECT ${COLUMNAS} FROM v_postas_activas WHERE id = $1`, [otra.posta_resultante_id]);
-        if (!p) throw AppError.notFound();
-        c.header("Location", `/postas/${p.id}`);
-        return c.json(postaJson(p), 201);
-      }
-      throw AppError.notFound();
-    }
-    log("info", "borrador publicado", { borradorId: id, postaId: pid });
-    c.header("Location", `/postas/${pid}`);
-    return c.json(posta, 201);
-  });
+    throw AppError.notFound();
+  }
+  log("info", "borrador publicado", { borradorId: id, postaId: pid });
+  return { posta, location: `/postas/${pid}` };
+}
 
-  // Descarta el borrador pendiente; 200 {borrador_id, estado}.
-  app.delete("/borradores/:id", async (c) => {
-    const me = await authUser(c);
-    const id = c.req.param("id");
-    const n = await execute(
-      `UPDATE posta_borradores SET estado = 'descartado' WHERE id = $1 AND autor_id = $2 AND estado = 'pendiente'`, [id, me.userId],
-    );
-    if (n === 0) throw AppError.notFound();
-    return c.json({ borrador_id: id, estado: "descartado" }, 200);
-  });
-
-  return app;
+// Descarta el borrador pendiente.
+export async function descartarBorrador(userId: string, id: string): Promise<{ borrador_id: string; estado: string }> {
+  const n = await execute(
+    `UPDATE posta_borradores SET estado = 'descartado' WHERE id = $1 AND autor_id = $2 AND estado = 'pendiente'`, [id, userId],
+  );
+  if (n === 0) throw AppError.notFound();
+  return { borrador_id: id, estado: "descartado" };
 }

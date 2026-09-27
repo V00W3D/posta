@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Exponer funciones deterministas sin DB (testeables sin base).
 // MAIN OPERATION: leer/extraer (lector), contiene/decidirZona, normalizarEstilo, claveIdempotente.
 
-import { AppError } from "../../utils/error.ts";
+import { AppError } from "../../../utils/error.ts";
 
 // --- Lector: detecta acuerdo/entrega/cancelación en el chat (solo propone, nunca ejecuta) ---
 export interface Deteccion {

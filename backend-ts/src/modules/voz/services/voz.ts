@@ -1,26 +1,23 @@
 // TYPE: Functional
-// ROLE: Endpoints de voz espejo del Rust: transcribe WAV crudo (mismo 413/400/503).
-// RESPONSIBILITY: Validar WAV (canales, formato, duración) y responder 503 honesto sin motor.
-// MAIN OPERATION: vozRoutes monta POST /voz/transcribir (200 {texto,duracion_secs}).
+// ROLE: Lógica de voz espejo del Rust: valida WAV crudo y responde 503 honesto sin motor.
+// RESPONSIBILITY: Validar content-type y WAV (canales, formato, duración) sin nada de HTTP.
+// MAIN OPERATION: transcribir valida todo y falla 503; parsearWav mide duración.
 
-import { Hono } from "hono";
-import { AppError } from "../utils/error.ts";
-import { authUser } from "../utils/auth.ts";
-import { loadConfig } from "../config/index.ts";
+import { AppError } from "../../../utils/error.ts";
+import { loadConfig } from "../../../config/index.ts";
+import { MAX_BYTES, MAX_SECS, SAMPLE_RATE, WAV_CT } from "../contracts/voz.ts";
 
-export const MAX_BYTES = 10 * 1024 * 1024;
-const SAMPLE_RATE = 16000;
-const MAX_SECS = 120;
-const WAV_CT = ["audio/wav", "audio/wave", "audio/x-wav"];
+export { SAMPLE_RATE };
 
-function chequearCt(c: { req: { header: (k: string) => string | undefined } }): void {
-  const ct = (c.req.header("content-type") ?? "").split(";")[0]?.trim().toLowerCase() ?? "";
+/** El cuerpo va como audio/wav (400 si no). */
+export function chequearContentType(contentType: string): void {
+  const ct = (contentType ?? "").split(";")[0]?.trim().toLowerCase() ?? "";
   if (!WAV_CT.includes(ct)) throw AppError.validation("el cuerpo va como audio/wav");
 }
 
 // Parsea WAV (PCM 16 bits o flotante 32, 1-2 canales) y mide duración.
 // Sin motor Whisper en TS: valida el audio y responde 503 honesto con modelo configurado ausente.
-function parsearWav(cuerpo: Uint8Array): number {
+export function parsearWav(cuerpo: Uint8Array): number {
   const invalido = (m: string): AppError => AppError.validation(m);
   if (cuerpo.length < 44) throw invalido("wav inválido");
   const dv = new DataView(cuerpo.buffer, cuerpo.byteOffset, cuerpo.length);
@@ -51,24 +48,16 @@ function parsearWav(cuerpo: Uint8Array): number {
   return dur;
 }
 
-export function vozRoutes(): Hono {
-  const app = new Hono();
-
-  // Sesión exigida (la inferencia consume CPU). Tope 10 MB → 413; WAV roto → 400; sin VOZ_MODEL → 503.
-  app.post("/voz/transcribir", async (c) => {
-    await authUser(c);
-    chequearCt(c);
-    const buf = await c.req.arrayBuffer();
-    if (buf.byteLength > MAX_BYTES) throw AppError.tooLarge();
-    if (buf.byteLength === 0) throw AppError.validation("wav inválido");
-    const duracion = parsearWav(new Uint8Array(buf));
-    const cfg = loadConfig();
-    if (!cfg.vozModel) throw AppError.unavailable("voz no configurada");
-    // Divergencia honesta: el TS no trae motor Whisper (el Rust usa Candle local).
-    throw AppError.unavailable("voz no configurada: sin motor en backend-ts");
-  });
-
-  return app;
+// Sesión ya exigida por el controller. Tope 10 MB → 413; WAV roto → 400; sin motor → 503.
+export function transcribir(contentType: string, buf: ArrayBuffer): { texto: string; duracion_secs: number } {
+  chequearContentType(contentType);
+  if (buf.byteLength > MAX_BYTES) throw AppError.tooLarge();
+  if (buf.byteLength === 0) throw AppError.validation("wav inválido");
+  const duracion = parsearWav(new Uint8Array(buf));
+  const cfg = loadConfig();
+  if (!cfg.vozModel) throw AppError.unavailable("voz no configurada");
+  // Divergencia honesta: el TS no trae motor Whisper (el Rust usa Candle local).
+  throw AppError.unavailable("voz no configurada: sin motor en backend-ts");
 }
 
 /** Solo para tests: expone el parser sin HTTP. */

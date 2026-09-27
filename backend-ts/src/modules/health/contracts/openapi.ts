@@ -1,7 +1,7 @@
-// TYPE: Functional
+// TYPE: Contract
 // ROLE: Spec OpenAPI mínima del backend-ts: lista solo lo implementado.
 // RESPONSIBILITY: Exponer el documento de /openapi.json sin pudrirse.
-// MAIN OPERATION: openApiDoc arma paths con método+resumen por ruta migrada.
+// DEFINED: RUTAS y openApiDoc con método+resumen por ruta migrada.
 
 const RUTAS: Array<[string, string, string]> = [
   ["post", "/register", "Crea una cuenta (sin sesión)"],
