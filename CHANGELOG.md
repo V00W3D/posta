@@ -7,6 +7,24 @@ y la fecha alcanza para ordenar qué cambió y cuándo. Cada entrada cura los
 commits del día en temas (nuevo / incompatible / correcciones), no es un
 volcado del `git log`.
 
+## 2026.09.27 — Baja del tablero en vivo y de `crypto.ts` (backend-ts + frontend)
+
+- **Incompatible:** eliminado `GET /tablero/vivo` de backend-ts (ruta,
+  controlador, hub `tablero.ts` y `difundir` en 4 servicios, que ya no
+  emiten eventos); el frontend ya no abre websocket (fuera cliente `vivo.ts`,
+  presencia, actividad, halo de manos ajenas, reconexión, indicador "en vivo"
+  y campanita). El tablón sigue con drag, pilas, zoom, minimapa y lista.
+- **Incompatible:** borrado `backend-ts/src/crypto.ts`; cada servicio de auth
+  usa `Bun.password` (Argon2) y `node:crypto` (SHA-256/UUID) directo, sin
+  capa intermedia. Comportamiento idéntico (mismos hashes y tokens).
+- **Pendiente:** `metricas.ts`, la carpeta y el AGENTS raíz ya cuentan 35 rutas.
+- **Baja en Rust:** eliminado `GET /tablero/vivo` de backend/ (ruta,
+  controlador `vivo.rs`, hub `services/vivo.rs` y emisiones en crear,
+  posicion, resolver y borrar, que ya no publican eventos); fuera `actix-ws`
+  de Cargo.toml (`futures-util` sigue: la usan los middlewares de timeouts
+  y request-id), el cupo WS de `limites.rs` y `origen_permitido` del config.
+  35 rutas; sin migración (el hub era broadcast en memoria).
+
 ## 2026.09.27 — Baja de la reserva de postas
 
 - **Incompatible:** eliminado `PATCH /postas/{id}/reservar` (el modelo es

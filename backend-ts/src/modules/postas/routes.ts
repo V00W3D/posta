@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Mapa de rutas de postas: método+path → middlewares+handler, sin lógica propia.
-// RESPONSIBILITY: Declarar las 15 rutas de postas (incluye el vivo).
-// MAIN OPERATION: postasRoutes monta listar/ver/crear/editar/posicion/resolver/borrar/mensajes×2/encuentro/catálogos×4/vivo.
+// RESPONSIBILITY: Declarar las 14 rutas de postas.
+// MAIN OPERATION: postasRoutes monta listar/ver/crear/editar/posicion/resolver/borrar/mensajes×2/encuentro/catálogos×4.
 
 import { Hono } from 'hono';
 import { vValidator } from '@hono/valibot-validator';
@@ -20,7 +20,7 @@ import { categoriasHandler } from './controllers/categorias.ts';
 import { plantillaHandler } from './controllers/plantilla.ts';
 import { zonasHandler } from './controllers/zonas.ts';
 import { zonaVerificarHandler } from './controllers/zona-verificar.ts';
-import { manejarVivo } from './controllers/vivo.ts';
+
 import { requerirSesion } from '../auth/guard.ts';
 import { CrearPostaInput } from './contracts/crear.ts';
 import { EditarPostaInput } from './contracts/editar.ts';
@@ -83,6 +83,5 @@ export function postasRoutes(): Hono {
 	app.get('/plantillas/:categoria', plantillaHandler);
 	app.get('/zonas', zonasHandler);
 	app.get('/zona/verificar', zonaVerificarHandler);
-	app.get('/tablero/vivo', manejarVivo());
 	return app;
 }

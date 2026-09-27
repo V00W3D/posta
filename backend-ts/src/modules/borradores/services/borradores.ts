@@ -4,7 +4,7 @@
 // MAIN OPERATION: abrirBorrador, sumarTurno, publicarBorrador (idempotente) y descartarBorrador.
 
 import { and, eq, sql } from 'drizzle-orm';
-import { orm, log } from '../../../db.ts';
+import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
 import {
 	esquemaDe,
@@ -505,7 +505,7 @@ export async function publicarBorrador(
 		}
 		throw new HTTPException(404, { message: 'No encontrado' });
 	}
-	log('info', 'borrador publicado', { borradorId: id, postaId: pid });
+	console.info(JSON.stringify({ evento: 'borrador publicado', ...{ borradorId: id, postaId: pid } }));
 	return { posta, location: `/postas/${pid}` };
 }
 

@@ -5,11 +5,22 @@
 
 import { and, eq, gt, isNull } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
-import { generateToken, hashToken } from '../../../crypto.ts';
-import { orm } from '../../../db.ts';
+import { createHash, randomUUID } from 'node:crypto';
+import { orm } from '../../../config/pgsql.ts';
 import { devices, deviceTypes, refreshTokens, sessions } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
 import { ACCESS_MINUTOS, REFRESH_DIAS } from './sesion.ts';
+
+// Huella SHA-256 para guardar tokens sin guardar el crudo.
+function hashToken(token: string): string {
+	return createHash('sha256').update(token, 'utf8').digest('hex');
+}
+
+// Token opaco (UUID crudo) + su huella para persistir.
+function generateToken(): { token: string; tokenHash: string } {
+	const token = randomUUID().replaceAll('-', '') + randomUUID().replaceAll('-', '');
+	return { token, tokenHash: hashToken(token) };
+}
 
 // Rota el refresh: access nuevo + refresh nuevo; el reuso revoca la familia (401).
 export async function rotarRefresh(

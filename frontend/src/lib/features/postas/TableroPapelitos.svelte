@@ -44,19 +44,10 @@
 	import type { Caja } from '$lib/features/postas/tablero';
 	import { postasApi } from '$lib/features/postas/api';
 	import { session } from '$lib/stores/session.svelte';
-	import {
-		suscribirTablero,
-		textoActividad,
-		textoPresencia,
-		type EstadoVivo,
-		type EventoVivo
-	} from '$lib/features/postas/vivo';
-	import { haceRelativo } from '$lib/utils/format';
 	import { toast } from '$lib/stores/toast.svelte';
 	import PostaFlip from '$lib/features/postas/PostaFlip.svelte';
 	import PilaExplorador from '$lib/features/postas/PilaExplorador.svelte';
 	import {
-		Bell,
 		ChevronLeft,
 		ChevronRight,
 		Layers,
@@ -81,7 +72,7 @@
 		/** Deep-link: coordenadas de paño a centrar. */
 		xInicial?: number | null;
 		yInicial?: number | null;
-		/** Modo presentación: esconde presencia, actividad, avisos y toolbar de zoom/noche. */
+		/** Modo presentación: esconde minimapa y toolbar de zoom/noche (sin tour). */
 		limpio?: boolean;
 	}
 
@@ -104,21 +95,6 @@
 	// Cola FIFO de lotes: un POST a la vez, en orden, sin pisarse.
 	let colaEnvios: Promise<void> = Promise.resolve();
 	let ancho = $derived(anchoPano(postas.length));
-	// Último movimiento local por papel: si un evento remoto llega dentro de
-	// la ventana, el vecino lo está arrastrando acá y no se pisa.
-	let movidoLocal = new Map<string, number>();
-	let estadoVivo = $state<EstadoVivo>('reconectando');
-	let ultimaRecarga = 0;
-	let recargaPendiente = false;
-	let recargaTimer: ReturnType<typeof setTimeout> | null = null;
-	let viajandoTimers = new Set<ReturnType<typeof setTimeout>>();
-	let cortarVivo: (() => void) | null = null;
-	// Papeles viajando por movida remota: halo "manos ajenas" mientras viajan.
-	let viajando = $state(new Set<string>());
-	// Actividad reciente: últimos 10 eventos del WS en rioplatense.
-	let actividad = $state<{ texto: string; cuando: number }[]>([]);
-	// Presencia: cuántos vecinos miran (sin identidad).
-	let presencia = $state(1);
 	// Orden local: el último tocado queda arriba (z local, sin persistir).
 	let frente = $state<string[]>([]);
 	// Alto real medido por papel (hitbox); fallback 300 hasta que arrastre/medición avise.
@@ -153,9 +129,6 @@
 	let tourOrigen: HTMLElement | null = null;
 	// Memoria de sesión: si localStorage falla, el tour no reaparece.
 	let tourVistoSesion = false;
-	// Avisos: eventos del WS llegados con el panel Actividad cerrado.
-	let actividadAbierta = $state(false);
-	let noVistos = $state(0);
 	// Selector de pilas: abre la lista de pilas para elegir el explorador.
 	let selectorPilas = $state(false);
 	// Deep-link: posta resaltada al llegar con ?posta=ID.
@@ -575,7 +548,6 @@
 			if (p && session.esAutor(p.author_id)) {
 				if (!pendientes.has(id)) pendientesPrevias.set(id, pos.get(id) ?? null);
 				pendientes.set(id, pt);
-				movidoLocal.set(id, Date.now());
 			}
 		});
 		pos = m;
@@ -661,97 +633,13 @@
 		actualizarVista();
 		document.addEventListener('fullscreenchange', alCambiarCompleta);
 		window.addEventListener('keydown', teclaTourGlobal);
-		try {
-			cortarVivo = suscribirTablero(
-				alRecibirEvento,
-				(e) => (estadoVivo = e),
-				() => pedirRecarga()
-			);
-		} catch {
-			// Sin WS el tablero sigue como hoy (fallback silencioso).
-		}
 	});
 	onDestroy(() => {
-		cortarVivo?.();
 		document.removeEventListener('fullscreenchange', alCambiarCompleta);
 		window.removeEventListener('keydown', teclaTourGlobal);
-		for (const t of viajandoTimers) clearTimeout(t);
-		viajandoTimers.clear();
-		if (recargaTimer) clearTimeout(recargaTimer);
-		recargaTimer = null;
 		if (peekTimer) clearTimeout(peekTimer);
 		if (peekSeguro) clearTimeout(peekSeguro);
 	});
-
-	/** Aplica un evento remoto: movida anima pos, el resto recarga (coalescada). */
-	function alRecibirEvento(ev: EventoVivo) {
-		if (ev.tipo === 'presencia') {
-			presencia = ev.n;
-			return;
-		}
-		if (ev.tipo === 'resync') {
-			pedirRecarga();
-			return;
-		}
-		if (ev.tipo === 'movida' && typeof ev.x === 'number' && typeof ev.y === 'number') {
-			const titulo = postas.find((p) => p.id === ev.id)?.titulo;
-			empujarActividad(textoActividad(ev, titulo));
-			const hace = Date.now() - (movidoLocal.get(ev.id) ?? 0);
-			// Ventana por evento: solo bloquea a ese papel, y caduca sola.
-			if (hace < 2000) return;
-			movidoLocal.delete(ev.id);
-			// Limpieza: las entradas viejas de otros papeles no se acumulan.
-			for (const [k, t] of movidoLocal) if (Date.now() - t >= 2000) movidoLocal.delete(k);
-			// La transición CSS de .papel-drag (left/top con token slow) anima el viaje;
-			// el halo marca las manos ajenas mientras se percibe el movimiento.
-			pos = new Map(pos).set(ev.id, { x: encajarGrid(ev.x), y: encajarGrid(ev.y) });
-			const v = new Set(viajando);
-			v.add(ev.id);
-			viajando = v;
-			const id = ev.id;
-			const t = setTimeout(() => {
-				viajandoTimers.delete(t);
-				const s = new Set(viajando);
-				s.delete(id);
-				viajando = s;
-			}, 900);
-			viajandoTimers.add(t);
-			return;
-		}
-		if (ev.tipo === 'creada' || ev.tipo === 'resuelta' || ev.tipo === 'borrada') {
-			const titulo = postas.find((p) => p.id === ev.id)?.titulo;
-			empujarActividad(textoActividad(ev, titulo));
-			pedirRecarga();
-		}
-	}
-
-	// Recarga coalescada con throttle de 1s: varias en la ventana → una sola.
-	function pedirRecarga() {
-		const ahora = Date.now();
-		if (ahora - ultimaRecarga < 1000) {
-			recargaPendiente = true;
-			if (recargaTimer) clearTimeout(recargaTimer);
-			recargaTimer = setTimeout(
-				() => {
-					recargaTimer = null;
-					recargaPendiente = false;
-					ultimaRecarga = Date.now();
-					onchange?.();
-				},
-				1000 - (ahora - ultimaRecarga)
-			);
-			return;
-		}
-		ultimaRecarga = ahora;
-		onchange?.();
-	}
-
-	/** Guarda una línea de actividad (máx 10, la más nueva arriba). */
-	function empujarActividad(texto: string) {
-		actividad = [{ texto, cuando: Date.now() }, ...actividad].slice(0, 10);
-		// En modo presentación no hay campanita: no se suma nada.
-		if (!limpio && !actividadAbierta) noVistos += 1;
-	}
 
 	// Propósito: tour — avanza, retrocede o cierra marcando la visita;
 	// al cerrar devuelve el foco al elemento que lo abrió (o al paño).
@@ -1153,7 +1041,6 @@
 		const q = { x: encajarGrid(x), y: encajarGrid(y) };
 		if (!pendientes.has(id)) pendientesPrevias.set(id, pos.get(id) ?? null);
 		pos = new Map(pos).set(id, q);
-		movidoLocal.set(id, Date.now());
 		pendientes.set(id, q);
 		const ahora = Date.now();
 		if (ahora - ultimoEnvio < 500) return;
@@ -1167,21 +1054,6 @@
 	class="pointer-events-none fixed inset-x-0 top-12 z-40 flex shrink-0 flex-wrap items-center justify-between gap-2 px-2"
 	class:noche-panel={noche}
 >
-	<p
-		class="pointer-events-auto bg-paper px-1 text-caption text-ink-600"
-		role="status"
-		aria-label={estadoVivo === 'en-vivo' ? 'Tablero en vivo' : 'Tablero reconectando'}
-	>
-		<span
-			class="mr-1 inline-block h-2 w-2 rounded-full align-middle"
-			class:bg-success={estadoVivo === 'en-vivo'}
-			class:bg-caution={estadoVivo !== 'en-vivo'}
-			aria-hidden="true"
-		></span>{estadoVivo === 'en-vivo'
-			? 'en vivo'
-			: 'reconectando…'}{#if estadoVivo === 'en-vivo' && !limpio}
-			· {textoPresencia(presencia)}{/if}
-	</p>
 	<div
 		class="toolbar-feria pointer-events-auto flex max-w-full flex-wrap items-center gap-1 overflow-x-auto border border-ink-900 bg-paper px-1 py-1 shadow-sm"
 		role="toolbar"
@@ -1245,21 +1117,6 @@
 		>
 			<Link2 size={15} aria-hidden="true" />
 		</button>
-		{#if !limpio}
-			<button
-				type="button"
-				class="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1 border border-ink-900 px-2 py-1 text-micro font-bold"
-				aria-label={noVistos > 0 ? `Actividad, ${noVistos} avisos sin ver` : 'Actividad'}
-				title="Actividad"
-				onclick={() => {
-					actividadAbierta = !actividadAbierta;
-					if (actividadAbierta) noVistos = 0;
-				}}
-			>
-				<Bell size={15} aria-hidden="true" />{#if noVistos > 0}
-					{noVistos}{/if}
-			</button>
-		{/if}
 		<label class="sr-only" for="buscar-tablero">Buscar en el tablero</label>
 		<input
 			id="buscar-tablero"
@@ -1448,7 +1305,6 @@
 					y={(pos.get(p.id)?.y ?? posicionInicial(i).y) + off.dy}
 					z={zDe(p.id)}
 					fajo={gorda || debajo >= 2}
-					ajena={viajando.has(p.id)}
 					fantasma={esFantasma(p.id)}
 					resalta={resaltada === p.id || (busqueda.trim() ? coincide(p, busqueda) : false)}
 					alfiler={tope}
@@ -1643,25 +1499,6 @@
 			</button>
 		</div>
 	</div>
-{/if}
-<!-- Actividad reciente: panel fijo colapsable a la derecha (la campanita lo abre y resetea avisos) -->
-{#if actividadAbierta && !limpio}
-	<section
-		aria-label="Actividad reciente del tablero"
-		class="panel-actividad panel-feria fixed top-28 right-3 z-40 max-h-72 w-72 overflow-auto border border-ink-300 bg-paper px-3 py-2"
-		class:noche-panel={noche}
-	>
-		<h2 class="text-body font-bold">Actividad</h2>
-		{#if actividad.length === 0}
-			<p class="mt-1 text-caption text-ink-600">Todavía no hubo movimientos en vivo.</p>
-		{:else}
-			<ul class="mt-1 list-disc pl-5">
-				{#each actividad as a (a.cuando + a.texto)}
-					<li>{a.texto} · {haceRelativo(new Date(a.cuando).toISOString())}</li>
-				{/each}
-			</ul>
-		{/if}
-	</section>
 {/if}
 
 <style>

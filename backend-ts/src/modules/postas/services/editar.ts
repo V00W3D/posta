@@ -5,7 +5,7 @@
 
 import { and, eq } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
-import { orm, log } from '../../../db.ts';
+import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
 import { normalizarEstilo } from './estilo.ts';
 import { categorias, postas } from '../../../schema.ts';
@@ -74,7 +74,7 @@ export async function editarPosta(
 		.where(and(eq(postas.id, id), eq(postas.authorId, userId), eq(postas.deleted, false)))
 		.returning({ id: postas.id });
 	if (devueltas.length === 0) throw new HTTPException(404, { message: 'No encontrado' });
-	log('info', 'posta editada', { postaId: id });
+	console.info(JSON.stringify({ evento: 'posta editada', ...{ postaId: id } }));
 	const r = await postaDetallePorId(id);
 	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
 	return postaJson(r);

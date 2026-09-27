@@ -4,7 +4,7 @@
 // MAIN OPERATION: listarCategorias — catálogo público.
 
 import { asc, eq } from 'drizzle-orm';
-import { orm } from '../../../db.ts';
+import { orm } from '../../../config/pgsql.ts';
 import { categorias } from '../../../schema.ts';
 
 // Catálogos públicos.

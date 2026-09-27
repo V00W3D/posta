@@ -4,7 +4,7 @@
 // MAIN OPERATION: listarZonas y verificarZona — catálogo y dentro/fuera con zona (contiene/decidirZona puras).
 
 import { asc, isNotNull, sql } from 'drizzle-orm';
-import { orm } from '../../../db.ts';
+import { orm } from '../../../config/pgsql.ts';
 import { zones } from '../../../schema.ts';
 
 export type Boundary = Array<[number, number]>;

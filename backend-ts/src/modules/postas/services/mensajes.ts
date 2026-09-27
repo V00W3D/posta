@@ -4,7 +4,7 @@
 // MAIN OPERATION: listar/crearMensaje y fijarEncuentro (solo participantes); falla si (404, 400 cuerpo).
 
 import { and, asc, eq, gt, isNull, or, sql } from 'drizzle-orm';
-import { orm } from '../../../db.ts';
+import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
 import { leerMensaje } from './lector.ts';
 import { postaItems, postaMensajes, postas } from '../../../schema.ts';

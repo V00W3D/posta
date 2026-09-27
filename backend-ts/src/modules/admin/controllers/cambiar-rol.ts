@@ -5,7 +5,6 @@
 
 import type { Context } from 'hono';
 import * as v from 'valibot';
-import { log } from '../../../db.ts';
 import { usuarioDe, ipDe } from '../../auth/guard.ts';
 import { CambiarRolInput } from '../contracts/admin.ts';
 import { cambiarRol } from '../services/admin.ts';
@@ -15,6 +14,6 @@ export async function cambiarRolHandler(c: Context): Promise<Response> {
 	const id = c.req.param('id') as string;
 	const input = c.req.valid('json' as never) as v.InferOutput<typeof CambiarRolInput>;
 	const fila = await cambiarRol(id, input.role);
-	log('info', 'rol cambiado', { userId: id, actor: admin.userId, ip: ipDe(c) });
+	console.info(JSON.stringify({ evento: 'rol cambiado', ...{ userId: id, actor: admin.userId, ip: ipDe(c) } }));
 	return c.json(fila, 200);
 }

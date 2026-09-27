@@ -5,12 +5,36 @@
 
 import { and, eq, gt, isNull } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
-import { hashPassword, generateToken, hashToken, ctEq } from '../../../crypto.ts';
-import { orm, log } from '../../../db.ts';
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
+import { orm } from '../../../config/pgsql.ts';
 import { refreshTokens, sessions, userTokens, users } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
 import { anotar } from './limites.ts';
 import { enmascarar } from './codigos.ts';
+
+// Hashea una clave con Argon2id (Bun nativo).
+async function hashPassword(plain: string): Promise<string> {
+	return Bun.password.hash(plain, { algorithm: 'argon2id' });
+}
+
+// Huella SHA-256 para guardar tokens sin guardar el crudo.
+function hashToken(token: string): string {
+	return createHash('sha256').update(token, 'utf8').digest('hex');
+}
+
+// Compara huellas en tiempo constante, sin cortocircuito.
+function ctEq(a: string, b: string): boolean {
+	const x = Buffer.from(a, 'utf8');
+	const y = Buffer.from(b, 'utf8');
+	if (x.length !== y.length) return false;
+	return timingSafeEqual(x, y);
+}
+
+// Token opaco (UUID crudo) + su huella para persistir.
+function generateToken(): { token: string; tokenHash: string } {
+	const token = randomUUID().replaceAll('-', '') + randomUUID().replaceAll('-', '');
+	return { token, tokenHash: hashToken(token) };
+}
 
 const RECOVERY_SECS = 3600;
 
@@ -47,9 +71,9 @@ export async function pedirRecovery(email: string, ip: string): Promise<number> 
 			payload: mail,
 			expiresAt: sql`NOW() + (60 * INTERVAL '1 minute')`
 		} as never);
-		log('info', 'token de recovery (sin SMTP real)', { destino: enmascarar(mail) });
+		console.info(JSON.stringify({ evento: 'token de recovery (sin SMTP real)', ...{ destino: enmascarar(mail) } }));
 	}
-	log('info', 'pedido de recovery', { ip });
+	console.info(JSON.stringify({ evento: 'pedido de recovery', ...{ ip } }));
 	return RECOVERY_SECS;
 }
 
@@ -84,5 +108,5 @@ export async function resetearRecovery(token: string, newPassword: string): Prom
 			.set({ revocadoAt: sql`now()` })
 			.where(and(eq(refreshTokens.userId, row.userId), isNull(refreshTokens.revocadoAt)));
 	});
-	log('info', 'clave reseteada por recovery', { userId: row.userId });
+	console.info(JSON.stringify({ evento: 'clave reseteada por recovery', ...{ userId: row.userId } }));
 }

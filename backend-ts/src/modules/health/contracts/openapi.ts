@@ -28,7 +28,6 @@ const RUTAS: Array<[string, string, string]> = [
 	['get', '/plantillas/{categoria}', 'Esquema de items de la categoría'],
 	['get', '/zonas', 'Catálogo de zonas'],
 	['get', '/zona/verificar', 'Verifica un punto contra los polígonos'],
-	['get', '/tablero/vivo', 'Tablero en vivo (websocket de solo lectura)'],
 	['post', '/borradores', 'Abre un borrador con el primer texto'],
 	['post', '/borradores/{id}/turno', 'Suma un turno al borrador'],
 	['post', '/borradores/{id}/publicar', 'Publica el borrador completo'],

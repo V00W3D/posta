@@ -4,7 +4,7 @@
 // MAIN OPERATION: verPlantilla — esquema; falla si (404 slug desconocido).
 
 import { eq, sql } from 'drizzle-orm';
-import { orm } from '../../../db.ts';
+import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
 import { categorias, plantillas } from '../../../schema.ts';
 

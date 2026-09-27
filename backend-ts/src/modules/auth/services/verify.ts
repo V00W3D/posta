@@ -5,12 +5,25 @@
 
 import { and, eq, gt, isNull } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
-import { hashToken, ctEq } from '../../../crypto.ts';
-import { orm, log } from '../../../db.ts';
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { orm } from '../../../config/pgsql.ts';
 import { userTokens, users } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
 import { anotar, limpiar } from './limites.ts';
 import { codigo6, enmascarar } from './codigos.ts';
+
+// Huella SHA-256 para guardar tokens sin guardar el crudo.
+function hashToken(token: string): string {
+	return createHash('sha256').update(token, 'utf8').digest('hex');
+}
+
+// Compara huellas en tiempo constante, sin cortocircuito.
+function ctEq(a: string, b: string): boolean {
+	const x = Buffer.from(a, 'utf8');
+	const y = Buffer.from(b, 'utf8');
+	if (x.length !== y.length) return false;
+	return timingSafeEqual(x, y);
+}
 
 const VERIFY_SECS = 900;
 
@@ -42,7 +55,7 @@ export async function pedirVerificacion(
 		payload: dest,
 		expiresAt: sql`NOW() + (15 * INTERVAL '1 minute')`
 	} as never);
-	log('info', 'código de verificación enviado (sin SMTP/SMS real)', { destino: enmascarar(dest) });
+	console.info(JSON.stringify({ evento: 'código de verificación enviado (sin SMTP/SMS real)', ...{ destino: enmascarar(dest) } }));
 	return VERIFY_SECS;
 }
 

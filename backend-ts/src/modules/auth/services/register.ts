@@ -5,8 +5,7 @@
 
 import { eq } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
-import { hashPassword } from '../../../crypto.ts';
-import { orm, log } from '../../../db.ts';
+import { orm } from '../../../config/pgsql.ts';
 import { roles, sexes, userNames, users } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
 import { normalizarRegister, type RegisterInput } from '../contracts/register.ts';
@@ -18,7 +17,7 @@ export async function registrar(input: RegisterInput): Promise<string> {
 		throw new HTTPException(400, {
 			message: 'Datos inválidos: ' + 'last_names: de 1 a 10 apellidos'
 		});
-	const passHash = await hashPassword(norm.password);
+	const passHash = await Bun.password.hash(norm.password, { algorithm: 'argon2id' });
 	const userId = await orm().transaction(async (t) => {
 		const rolFilas = await t
 			.select({ id: roles.id })
@@ -69,6 +68,6 @@ export async function registrar(input: RegisterInput): Promise<string> {
 		}
 		return u.id as string;
 	});
-	log('info', 'usuario registrado', { userId });
+	console.info(JSON.stringify({ evento: 'usuario registrado', ...{ userId } }));
 	return userId;
 }

@@ -1,6 +1,6 @@
 // Harness contra DB real: usa TEST_DATABASE_URL; skip si ausente.
 import { describe, test, expect } from 'bun:test';
-import { createApp } from '../src/app.ts';
+import { createApp } from '../src/config/http.ts';
 
 process.env.DATABASE_URL ??=
 	process.env.TEST_DATABASE_URL ?? 'postgres://posta:posta_dev_2026@localhost:5432/posta';

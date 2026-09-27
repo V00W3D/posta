@@ -45,8 +45,6 @@
 		z?: number;
 		/** Hay 2+ papeles encima: se dibuja fajo (bordes múltiples). */
 		fajo?: boolean;
-		/** Lo mueve un vecino por el WS: halo sutil de manos ajenas. */
-		ajena?: boolean;
 		/** Atenuado por filtro/búsqueda: solo visual, sigue interactivo. */
 		fantasma?: boolean;
 		/** Coincide con la búsqueda: halo de resaltado. */
@@ -68,7 +66,6 @@
 		y,
 		z = 0,
 		fajo = false,
-		ajena = false,
 		fantasma = false,
 		resalta = false,
 		onmover,
@@ -240,7 +237,6 @@
 	class:arrastrando
 	class:girada
 	class:fajo
-	class:ajena
 	class:fantasma
 	class:resalta
 	style="left: {px}px; top: {py}px; z-index: {arrastrando ? 50 : z}; width: {ancho}px; {movible
@@ -423,10 +419,6 @@
 			3px 3px 0 1px rgb(23 23 26 / 0.35),
 			6px 6px 0 0 #ece5d3,
 			6px 6px 0 1px rgb(23 23 26 / 0.3);
-	}
-	/* Manos ajenas: halo sutil mientras un vecino lo mueve por el WS. */
-	.papel-drag.ajena {
-		filter: drop-shadow(0 0 14px rgb(64 120 200 / 0.55));
 	}
 	/* Fantasma: atenuado por filtro/búsqueda, sigue interactivo. */
 	.papel-drag.fantasma {

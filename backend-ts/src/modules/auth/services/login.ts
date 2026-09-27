@@ -5,12 +5,42 @@
 
 import { and, eq, or } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
-import { verifyPassword, verifyDummy, generateToken, hashToken } from '../../../crypto.ts';
-import { orm, log } from '../../../db.ts';
+import { createHash, randomUUID } from 'node:crypto';
+import { orm } from '../../../config/pgsql.ts';
 import { devices, deviceTypes, refreshTokens, sessions, users } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
 import { anotar, limpiar } from './limites.ts';
 import { ACCESS_MINUTOS, REFRESH_DIAS } from './sesion.ts';
+
+// Hash dummy precomputado (Argon2id válido) para logins de cuentas
+// inexistentes: iguala el timing sin tocar la DB.
+const DUMMY_HASH =
+	'$argon2id$v=19$m=19456,t=2,p=1$cG9zdGEtZHVtbXktc2FsdA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+
+// Verifica clave contra hash; cualquier fallo responde false.
+async function verifyPassword(plain: string, hash: string): Promise<boolean> {
+	try {
+		return await Bun.password.verify(plain, hash);
+	} catch {
+		return false;
+	}
+}
+
+// Verifica contra el dummy cuando la cuenta no existe (anti-enumeración).
+async function verifyDummy(plain: string): Promise<boolean> {
+	return verifyPassword(plain, DUMMY_HASH);
+}
+
+// Huella SHA-256 para guardar tokens sin guardar el crudo.
+function hashToken(token: string): string {
+	return createHash('sha256').update(token, 'utf8').digest('hex');
+}
+
+// Token opaco (UUID crudo) + su huella para persistir.
+function generateToken(): { token: string; tokenHash: string } {
+	const token = randomUUID().replaceAll('-', '') + randomUUID().replaceAll('-', '');
+	return { token, tokenHash: hashToken(token) };
+}
 
 // Abre sesión access 15 min + refresh 30d; devuelve access, refresh crudo y datos del usuario.
 export async function abrirSesion(
@@ -37,7 +67,7 @@ export async function abrirSesion(
 				message: 'Demasiados intentos',
 				cause: { retryAfterSecs: espera }
 			});
-		log('info', 'login fallido', { ip });
+		console.info(JSON.stringify({ evento: 'login fallido', ...{ ip } }));
 		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	}
 	if (!(await verifyPassword(password, found.passHash))) {
@@ -47,7 +77,7 @@ export async function abrirSesion(
 				message: 'Demasiados intentos',
 				cause: { retryAfterSecs: espera }
 			});
-		log('info', 'login fallido', { userId: found.id, ip });
+		console.info(JSON.stringify({ evento: 'login fallido', ...{ userId: found.id, ip } }));
 		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	}
 	limpiar('login:id', lookup);
@@ -95,6 +125,6 @@ export async function abrirSesion(
 			expiraAt: sql`NOW() + (${REFRESH_DIAS} * INTERVAL '1 day')`
 		} as never);
 	});
-	log('info', 'sesión abierta', { userId: found.id, ip });
+	console.info(JSON.stringify({ evento: 'sesión abierta', ...{ userId: found.id, ip } }));
 	return { token, refreshRaw, userId: found.id, username: found.username };
 }

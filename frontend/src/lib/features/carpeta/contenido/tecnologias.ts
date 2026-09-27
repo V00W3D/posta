@@ -267,17 +267,6 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		rol: 'Vocabulario del modelo Whisper para la transcripción.',
 		justificacion:
 			'Es el tokenizador oficial que acompaña a los pesos de Whisper; usar otro rompería la correspondencia token↔texto del modelo.'
-	},
-	{
-		id: 'actix-ws',
-		nombre: 'actix-ws',
-		version: '0.3',
-		estado: 'en-uso',
-		icono: texto('actix-ws'),
-		url: 'https://crates.io/crates/actix-ws',
-		rol: 'Websocket del tablero en vivo (GET /tablero/vivo): handshake y sesión por conexión sobre actix-web.',
-		justificacion:
-			'Es el compañero oficial de actix-web para WS sin actores; evita traer un servidor WS aparte solo para reemitir el hub en memoria.'
 	}
 ];
 

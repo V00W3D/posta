@@ -5,11 +5,10 @@
 
 import { and, eq, gt, isNull, or } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
-import { orm, log } from '../../../db.ts';
+import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
-import { difundir } from '../../../tablero.ts';
 import { postas } from '../../../schema.ts';
-import { postaDetallePorId, postaJson, esUuid, usernameDe } from './store.ts';
+import { postaDetallePorId, postaJson, esUuid } from './store.ts';
 
 // Marca la posta propia como resuelta (expira se cierra sola: 400).
 export async function resolverPosta(userId: string, id: string): Promise<Record<string, unknown>> {
@@ -42,7 +41,6 @@ export async function resolverPosta(userId: string, id: string): Promise<Record<
 				or(isNull(postas.expiresAt), gt(postas.expiresAt, sql`now()`))
 			)
 		);
-	difundir('resuelta', { id, actor: await usernameDe(userId) });
 	const r = await postaDetallePorId(id);
 	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
 	return postaJson(r);

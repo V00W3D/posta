@@ -1,7 +1,7 @@
 // Contratos contra DB real: mismo status+cuerpo+auth que el Rust. Skip sin TEST_DATABASE_URL.
 // TYPE: Functional — harness de contrato HTTP contra la misma DB del Rust.
 import { describe, test, expect, beforeAll } from 'bun:test';
-import { createApp } from '../src/app.ts';
+import { createApp } from '../src/config/http.ts';
 
 const HAS_DB = Boolean(process.env.TEST_DATABASE_URL);
 if (HAS_DB) process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;

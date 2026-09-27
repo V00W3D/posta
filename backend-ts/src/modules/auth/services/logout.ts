@@ -5,9 +5,14 @@
 
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
-import { hashToken } from '../../../crypto.ts';
-import { orm, log } from '../../../db.ts';
+import { createHash } from 'node:crypto';
+import { orm } from '../../../config/pgsql.ts';
 import { refreshTokens, sessions } from '../../../schema.ts';
+
+// Huella SHA-256 para guardar tokens sin guardar el crudo.
+function hashToken(token: string): string {
+	return createHash('sha256').update(token, 'utf8').digest('hex');
+}
 
 // Cierra la sesión del portador + familia del refresh.
 export async function cerrarSesion(
@@ -33,5 +38,5 @@ export async function cerrarSesion(
 				.where(and(inArray(refreshTokens.familia, lista), isNull(refreshTokens.revocadoAt)));
 		}
 	}
-	log('info', 'sesión cerrada', { userId, ip });
+	console.info(JSON.stringify({ evento: 'sesión cerrada', ...{ userId, ip } }));
 }

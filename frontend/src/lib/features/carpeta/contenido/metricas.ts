@@ -4,21 +4,21 @@
 //                  números hardcodeados repetidos en las secciones.
 //                  Endpoints = entradas del registro único
 //                  (backend/src/utils/routes.rs::all_routes): 9 de auth
-//                  (register, login, logout, 4 verify, 2 recovery) + 15 de postas
+//                  (register, login, logout, 4 verify, 2 recovery) + 14 de postas
 //                  (listar, detalle, crear, editar, posicion, resolver,
-//                  vivo, borrar, 2 mensajes, encuentro, categorías,
+//                  borrar, 2 mensajes, encuentro, categorías,
 //                  plantilla, zona/verificar, zonas) + 4 de borradores
 //                  (crear, turno, publicar, descartar) + 1 de voz
 //                  (POST /voz/transcribir, WAV→texto whisper-tiny local) +
 //                  3 de admin (listar, rol, baja) + GET/HEAD / de salud
-//                  (liveness) + GET /lista (readiness) = 36.
+//                  (liveness) + GET /lista (readiness) = 35.
 // DEFINES: METRICAS y METRICAS_SISTEMA (medido el 27/09/2026).
 
 export type Metrica = { valor: number; etiqueta: string; unidad?: string };
 export const METRICAS_SISTEMA: Record<string, Metrica> = {
 	testsFrontend: { valor: 122, etiqueta: 'Tests frontend', unidad: '' },
 	testsFrontendArchivos: { valor: 13, etiqueta: 'Archivos de test FE' },
-	endpoints: { valor: 36, etiqueta: 'Endpoints' },
+	endpoints: { valor: 35, etiqueta: 'Endpoints' },
 	tablas: { valor: 16, etiqueta: 'Tablas' },
 	vistas: { valor: 4, etiqueta: 'Vistas' },
 	funcionesDb: { valor: 4, etiqueta: 'Funciones DB' },

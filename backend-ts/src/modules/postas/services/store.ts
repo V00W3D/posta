@@ -4,9 +4,8 @@
 // MAIN OPERATION: crearPosta valida e inserta (la usan POST /postas y borradores/publicar).
 
 import { and, asc, eq, isNotNull, isNull, or, gt, sql } from 'drizzle-orm';
-import { orm, log } from '../../../db.ts';
+import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
-import { difundir } from '../../../tablero.ts';
 import { decidirZona } from './zona.ts';
 import { normalizarEstilo } from './estilo.ts';
 import { categorias, plantillas, postaItems, postas, users, zones } from '../../../schema.ts';
@@ -146,15 +145,6 @@ export function postaJson(r: PostaRow, items: unknown[] = []): Record<string, un
 		expires_at: r.expires_at,
 		items
 	};
-}
-
-export async function usernameDe(userId: string): Promise<string | undefined> {
-	const filas = await orm()
-		.select({ username: users.username })
-		.from(users)
-		.where(and(eq(users.id, userId), eq(users.deleted, false)))
-		.limit(1);
-	return filas[0]?.username;
 }
 
 const ITEM_KINDS = ['location', 'date', 'url', 'image', 'attribute'];
@@ -320,8 +310,7 @@ export async function crearPosta(
 			position: i + 1
 		} as never);
 	}
-	log('info', 'posta creada', { postaId: fila.id });
-	difundir('creada', { id: fila.id, actor: await usernameDe(userId) });
+	console.info(JSON.stringify({ evento: 'posta creada', ...{ postaId: fila.id } }));
 	const activa = await postaActivaPorId(fila.id);
 	if (!activa) throw new HTTPException(404, { message: 'No encontrado' });
 	return postaJson(activa);

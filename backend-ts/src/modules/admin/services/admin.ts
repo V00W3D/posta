@@ -4,7 +4,7 @@
 // MAIN OPERATION: listarUsuarios, cambiarRol y darDeBaja (el controller exige AdminUser y loguea).
 
 import { and, desc, eq, sql } from 'drizzle-orm';
-import { orm } from '../../../db.ts';
+import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
 import { roles, users } from '../../../schema.ts';
 

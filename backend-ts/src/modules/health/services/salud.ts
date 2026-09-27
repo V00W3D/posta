@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Calcular el estado de las sondas sin nada de HTTP.
 // MAIN OPERATION: estadoLiveness y estadoReadiness devuelven el cuerpo y el status de cada sonda.
 
-import { query } from '../../../db.ts';
+import { pool } from '../../../config/pgsql.ts';
 
 export const SERVICE = 'posta-backend-ts';
 export const VERSION = '0.1.0';
@@ -30,7 +30,7 @@ export async function estadoReadiness(): Promise<{
 	let dbStatus: { status: string; latency_ms: number | null; error: string | null };
 	try {
 		const res = await Promise.race([
-			query('SELECT 1', []),
+			pool().unsafe('SELECT 1', []),
 			new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 2000))
 		]);
 		void res;

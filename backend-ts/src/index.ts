@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Exponer fetch+websocket de Bun sin lógica de negocio.
 // MAIN OPERATION: Bun.serve sirve createApp() en BIND_ADDR.
 
-import { createApp, websocket } from './app.ts';
+import { createApp } from './config/http.ts';
 import { loadConfig } from './config/index.ts';
 
 const cfg = loadConfig();
@@ -11,5 +11,4 @@ const cfg = loadConfig();
 export default {
 	port: cfg.port,
 	fetch: createApp().fetch,
-	websocket
 };

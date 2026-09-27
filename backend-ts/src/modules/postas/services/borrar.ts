@@ -5,11 +5,10 @@
 
 import { and, eq } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
-import { orm, log } from '../../../db.ts';
+import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
-import { difundir } from '../../../tablero.ts';
 import { postas } from '../../../schema.ts';
-import { esUuid, usernameDe } from './store.ts';
+import { esUuid } from './store.ts';
 
 // Archiva la posta propia (baja lógica).
 export async function borrarPosta(userId: string, id: string): Promise<void> {
@@ -20,6 +19,5 @@ export async function borrarPosta(userId: string, id: string): Promise<void> {
 		.where(and(eq(postas.id, id), eq(postas.authorId, userId), eq(postas.deleted, false)))
 		.returning({ id: postas.id });
 	if (devueltas.length === 0) throw new HTTPException(404, { message: 'No encontrado' });
-	log('info', 'posta borrada', { postaId: id });
-	difundir('borrada', { id, actor: await usernameDe(userId) });
+	console.info(JSON.stringify({ evento: 'posta borrada', ...{ postaId: id } }));
 }

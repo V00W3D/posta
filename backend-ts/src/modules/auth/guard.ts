@@ -7,14 +7,19 @@ import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { and, eq, gt, isNull } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
-import { orm } from '../../db.ts';
+import { createHash } from 'node:crypto';
+import { orm } from '../../config/pgsql.ts';
 import { roles, sessions, users } from '../../schema.ts';
-import { hashToken } from '../../crypto.ts';
 import { loadConfig, origenPermitido } from '../../config/index.ts';
 
 export interface AuthUser {
 	userId: string;
 	sessionId: string;
+}
+
+// Huella SHA-256 para guardar tokens sin guardar el crudo.
+function hashToken(token: string): string {
+	return createHash('sha256').update(token, 'utf8').digest('hex');
 }
 
 function bearerToken(c: Context): string {

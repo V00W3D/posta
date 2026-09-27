@@ -5,9 +5,8 @@
 
 import { and, eq, gt, isNull, or } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
-import { orm, log } from '../../../db.ts';
+import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
-import { difundir } from '../../../tablero.ts';
 import { postas, users } from '../../../schema.ts';
 import { postaDetallePorId, postaJson, esUuid } from './store.ts';
 
@@ -41,8 +40,7 @@ export async function moverPosta(
 		)
 		.returning({ id: postas.id });
 	if (devueltas.length === 0) throw new HTTPException(404, { message: 'No encontrado' });
-	log('info', 'papelito movido', { postaId: id });
-	difundir('movida', { id, x, y, actor: r.authorUsername });
+	console.info(JSON.stringify({ evento: 'papelito movido', ...{ postaId: id } }));
 	const out = await postaDetallePorId(id);
 	if (!out) throw new HTTPException(404, { message: 'No encontrado' });
 	return postaJson(out);
