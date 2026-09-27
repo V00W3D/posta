@@ -222,7 +222,7 @@
 			}
 			cajas.push({ x: p.x - hw - 8, y: p.y - zh - hd - 8 - extra, w: hw * 2 + 16, h: hd * 2 + 16 + extra, username: pl.username });
 			// Tapa ocupada: rombo exacto de la tapa del cubo, sin achicar.
-			rombo(ctx, p.x, p.y - zh - extra, hw, hd, PALETA.loteFondo, sel || (resalto && ok) || hover === pl.username ? PALETA.bordePlot : PALETA.bordeManzana);
+			if (extra > 0) { prisma(ctx, p.x, p.y - extra, hw, hd, zh, PALETA.loteFondo, PALETA.manzanaMedia, PALETA.manzanaSombra); rombo(ctx, p.x, p.y - zh - extra, hw, hd, 'rgba(0,0,0,0)', PALETA.bordePlot); } else { rombo(ctx, p.x, p.y - zh, hw, hd, PALETA.loteFondo, sel || (resalto && ok) ? PALETA.bordePlot : PALETA.bordeManzana); }
 			ctx.restore();
 		}
 	}
@@ -250,17 +250,14 @@
 			elev = hayHover ? ELEV_MAX : 0;
 			return;
 		}
-		const paso = () => {
-			const meta = hayHover ? ELEV_MAX : 0;
-			const diff = meta - elev;
-			if (Math.abs(diff) < 0.5) {
-				elev = meta;
-				return;
-			}
-			elev = elev + diff / 4;
-			animId = requestAnimationFrame(paso);
+		const paso = (t0: number, desde: number, meta: number) => (ahora: number) => {
+			const t = Math.min(1, (ahora - t0) / 200);
+			const ease = 1 - Math.pow(1 - t, 3);
+			elev = desde + (meta - desde) * ease;
+			if (t < 1) animId = requestAnimationFrame(paso(t0, desde, meta));
+			else elev = meta;
 		};
-		animId = requestAnimationFrame(paso);
+		animId = requestAnimationFrame((ahora) => paso(ahora, elev, hayHover ? ELEV_MAX : 0)(ahora));
 	}
 
 	function hit(px: number, py: number): string | null {
