@@ -9,6 +9,6 @@ import { requerirSesion } from '../auth/guard.ts';
 
 export function vozRoutes(): Hono {
 	const app = new Hono();
-	app.post('/voz/transcribir', requerirSesion, transcribirHandler);
+	app.post('/voz/transcribir', requerirSesion, ...transcribirHandler);
 	return app;
 }

@@ -3,17 +3,18 @@
 // RESPONSIBILITY: Abrir borrador (201 + Location) con sesión exigida.
 // MAIN OPERATION: crearHandler abre el borrador (la ruta la pone routes.ts).
 
-import type { Context } from 'hono';
-import * as v from 'valibot';
 import { usuarioDe } from '../../auth/guard.ts';
 import { BorradorTurnoInput } from '../contracts/borradores.ts';
 import { abrirBorrador } from '../services/borradores.ts';
+import { crearHandler as definirHandler } from '../../../utils/handlers.ts';
 
 // Abre un borrador con el primer texto; 201 + Location.
-export async function crearHandler(c: Context): Promise<Response> {
-	const me = usuarioDe(c);
-	const input = c.req.valid('json' as never) as v.InferOutput<typeof BorradorTurnoInput>;
-	const { id, cuerpo } = await abrirBorrador(me.userId, input.texto);
-	c.header('Location', `/borradores/${id}`);
-	return c.json(cuerpo, 201);
-}
+export const crearHandler = definirHandler({
+	body: BorradorTurnoInput,
+	handler: async (c, { body }) => {
+		const me = usuarioDe(c);
+		const { id, cuerpo } = await abrirBorrador(me.userId, body.texto);
+		c.header('Location', `/borradores/${id}`);
+		return c.json(cuerpo, 201);
+	},
+});

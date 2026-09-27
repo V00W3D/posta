@@ -3,9 +3,11 @@
 // RESPONSIBILITY: Listar zonas en 200.
 // MAIN OPERATION: zonasHandler lista zonas (la ruta la pone routes.ts).
 
-import type { Context } from 'hono';
 import { listarZonas } from '../services/zona.ts';
+import { crearHandler } from '../../../utils/handlers.ts';
 
-export async function zonasHandler(c: Context): Promise<Response> {
-	return c.json(await listarZonas(), 200);
-}
+export const zonasHandler = crearHandler({
+	handler: async (c) => {
+		return c.json(await listarZonas(), 200);
+	},
+});

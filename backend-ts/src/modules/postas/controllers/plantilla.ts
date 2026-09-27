@@ -3,9 +3,11 @@
 // RESPONSIBILITY: Devolver la plantilla de la categoría en 200.
 // MAIN OPERATION: plantillaHandler devuelve la plantilla (la ruta la pone routes.ts).
 
-import type { Context } from 'hono';
 import { verPlantilla } from '../services/plantilla.ts';
+import { crearHandler } from '../../../utils/handlers.ts';
 
-export async function plantillaHandler(c: Context): Promise<Response> {
-	return c.json(await verPlantilla(c.req.param('categoria') as string), 200);
-}
+export const plantillaHandler = crearHandler({
+	handler: async (c) => {
+		return c.json(await verPlantilla(c.req.param('categoria') as string), 200);
+	},
+});

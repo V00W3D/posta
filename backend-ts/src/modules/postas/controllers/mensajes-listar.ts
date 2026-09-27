@@ -3,9 +3,12 @@
 // RESPONSIBILITY: Listar mensajes del chat en 200.
 // MAIN OPERATION: mensajesListarHandler lista el chat (la ruta la pone routes.ts).
 
-import type { Context } from 'hono';
 import { listarMensajes } from '../services/mensajes.ts';
+import { crearHandler, UuidParam } from '../../../utils/handlers.ts';
 
-export async function mensajesListarHandler(c: Context): Promise<Response> {
-	return c.json(await listarMensajes(c.req.param('id') as string), 200);
-}
+export const mensajesListarHandler = crearHandler({
+	params: UuidParam,
+	handler: async (c, { params }) => {
+		return c.json(await listarMensajes(params.id), 200);
+	},
+});

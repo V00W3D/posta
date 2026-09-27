@@ -3,18 +3,17 @@
 // RESPONSIBILITY: Fijar con items date+attribute y constancia en el chat (201).
 // MAIN OPERATION: encuentroHandler fija el encuentro (la ruta la pone routes.ts).
 
-import type { Context } from 'hono';
-import * as v from 'valibot';
 import { usuarioDe } from '../../auth/guard.ts';
 import { EncuentroInput } from '../contracts/mensajes.ts';
 import { fijarEncuentro } from '../services/mensajes.ts';
+import { crearHandler, UuidParam } from '../../../utils/handlers.ts';
 
 // Fija el encuentro (solo participantes): items date+attribute y constancia en el chat; 201.
-export async function encuentroHandler(c: Context): Promise<Response> {
-	const me = usuarioDe(c);
-	const input = c.req.valid('json' as never) as v.InferOutput<typeof EncuentroInput>;
-	return c.json(
-		await fijarEncuentro(me.userId, c.req.param('id') as string, input.lugar, input.cuando),
-		201
-	);
-}
+export const encuentroHandler = crearHandler({
+	params: UuidParam,
+	body: EncuentroInput,
+	handler: async (c, { params, body }) => {
+		const me = usuarioDe(c);
+		return c.json(await fijarEncuentro(me.userId, params.id, body.lugar, body.cuando), 201);
+	},
+});

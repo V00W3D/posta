@@ -10,8 +10,8 @@ import { listaHandler } from './controllers/lista.ts';
 
 export function healthRoutes(): Hono {
 	const app = new Hono();
-	app.get('/', raizHandler);
-	app.on('HEAD', ['/'], raizHeadHandler);
-	app.get('/lista', listaHandler);
+	app.get('/', ...raizHandler);
+	app.on('HEAD', ['/'], ...raizHeadHandler);
+	app.get('/lista', ...listaHandler);
 	return app;
 }

@@ -3,11 +3,13 @@
 // RESPONSIBILITY: Exponer liveness delegando a services con Cache-Control: no-store.
 // MAIN OPERATION: raizHandler responde liveness (la ruta la pone routes.ts).
 
-import type { Context } from 'hono';
 import { estadoLiveness } from '../services/salud.ts';
+import { crearHandler } from '../../../utils/handlers.ts';
 
-export function raizHandler(c: Context): Response {
-	c.header('Cache-Control', 'no-store');
-	const { status, cuerpo } = estadoLiveness();
-	return c.json(cuerpo, status as 200);
-}
+export const raizHandler = crearHandler({
+	handler: (c) => {
+		c.header('Cache-Control', 'no-store');
+		const { status, cuerpo } = estadoLiveness();
+		return c.json(cuerpo, status as 200);
+	},
+});

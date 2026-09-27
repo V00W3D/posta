@@ -3,10 +3,13 @@
 // RESPONSIBILITY: Devolver el detalle vigente aunque resuelta.
 // MAIN OPERATION: verHandler devuelve el detalle (la ruta la pone routes.ts).
 
-import type { Context } from 'hono';
 import { verPosta } from '../services/detalle.ts';
+import { crearHandler, UuidParam } from '../../../utils/handlers.ts';
 
 // Detalle público (vigente aunque resuelta); 404 sin oráculo.
-export async function verHandler(c: Context): Promise<Response> {
-	return c.json(await verPosta(c.req.param('id') as string), 200);
-}
+export const verHandler = crearHandler({
+	params: UuidParam,
+	handler: async (c, { params }) => {
+		return c.json(await verPosta(params.id), 200);
+	},
+});
