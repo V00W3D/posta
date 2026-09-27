@@ -8,6 +8,7 @@
  */
 
 import { POSTA_LIMITS } from '$lib/domain/posta';
+import { urlSegura } from '$lib/utils/format';
 
 /**
  * Valida que un título de posta tenga la longitud requerida.
@@ -100,15 +101,9 @@ export function validateEmail(email: string): string | null {
  */
 export function validatePassword(password: string): string | null {
 	if (!password) return 'La contraseña es obligatoria.';
-	if (
-		password.length < 8 ||
-		!/[A-Z]/.test(password) ||
-		!/[a-z]/.test(password) ||
-		!/\d/.test(password) ||
-		!/[^A-Za-z0-9]/.test(password)
-	)
-		return 'Pedí 8 con mayúscula, minúscula, dígito y especial.';
-	return null;
+	const c = passwordChecks(password);
+	if (c.len && c.may && c.min && c.dig && c.esp) return null;
+	return 'Pedí 8 con mayúscula, minúscula, dígito y especial.';
 }
 
 /**
@@ -133,7 +128,9 @@ export function validatePhone(phone: string): string | null {
 
 /**
  * Valida la foto opcional (misma regla que el backend validator::url):
- * vacía vale; si hay algo tiene que parsear como URL http/https.
+ * vacía vale; si hay algo tiene que ser URL http/https absoluta.
+ * Delega el filtrado de esquemas peligrosos en `urlSegura` (única
+ * fuente) y exige además absoluta, como antes.
  *
  * @param foto - URL ya recortada o sin recortar.
  * @returns `null` si es válida, string de error si no lo es.
@@ -142,11 +139,14 @@ export function validateFoto(foto: string | undefined): string | null {
 	if (!foto) return null;
 	const v = foto.trim();
 	if (!v) return null;
+	if (urlSegura(v) === null) return 'La foto tiene que ser una URL válida';
 	try {
 		const u = new URL(v);
-		if (u.protocol !== 'http:' && u.protocol !== 'https:') return 'La foto tiene que ser una URL válida';
+		if (u.protocol !== 'http:' && u.protocol !== 'https:')
+			return 'La foto tiene que ser una URL válida';
 		return null;
 	} catch {
+		// Relativa (que urlSegura acepta para render) no vale como foto.
 		return 'La foto tiene que ser una URL válida';
 	}
 }

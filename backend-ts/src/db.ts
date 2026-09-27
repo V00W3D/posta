@@ -1,11 +1,13 @@
 // TYPE: Functional
 // ROLE: Puerta única al pool Postgres del backend-ts (misma DB que el Rust).
-// RESPONSIBILITY: Exponer pool perezoso, query helpers, tx y log estructurado.
+// RESPONSIBILITY: Exponer pool perezoso, query helpers y tx (el log vive en logs.ts).
+// MAIN OPERATION: query/queryOne/queryOpt/execute/tx contra DATABASE_URL (un solo pool: dos pools partirían transacciones y rate de conexiones).
 // MAIN OPERATION: query/queryOne/queryOpt/execute/tx contra DATABASE_URL (un solo pool: dos pools partirían transacciones y rate de conexiones).
 // Vive arriba (src/) y no en un módulo porque todos los módulos lo usan: es la única excepción al "nada compartido" (múltiples pools serían un bug).
 
 import postgres, { type Sql } from "postgres";
 import { HTTPException } from "hono/http-exception";
+import { logError, logInfo, logWarn } from "./logs.ts";
 
 let sql: Sql | undefined;
 
@@ -28,11 +30,13 @@ export async function closeDb(): Promise<void> {
   }
 }
 
-/** Log JSON estructurado a stdout: nivel, mensaje y campos. Sin PII. */
+/** Compat: misma firma de siempre, pero emite vía logs.ts (único emisor JSON). Sin PII. */
 export function log(level: "info" | "warn" | "error", msg: string, fields: Record<string, unknown> = {}): void {
-  const line = JSON.stringify({ level, msg, ...fields, ts: new Date().toISOString() });
-  if (level === "error") console.error(line);
-  else console.log(line);
+  const { requestId, ...rest } = fields;
+  const rid = typeof requestId === "string" ? requestId : undefined;
+  if (level === "error") logError(rid, msg, rest);
+  else if (level === "warn") logWarn(rid, msg, rest);
+  else logInfo(rid, msg, rest);
 }
 
 /** Mapea errores de postgres (porsager) una sola vez: unique → 409, check/FK → 400. */
