@@ -6,6 +6,7 @@
 import { Hono } from 'hono';
 import { vValidator } from '@hono/valibot-validator';
 import { HTTPException } from 'hono/http-exception';
+import * as v from 'valibot';
 import { listarHandler } from './controllers/listar.ts';
 import { verHandler } from './controllers/ver.ts';
 import { crearHandler } from './controllers/crear.ts';
@@ -47,35 +48,46 @@ const gancho400 = (r: {
 	}
 };
 
+// `:id` malformado es 404 sin oráculo (igual que inexistente): el contrato
+// no distingue "uuid inválido" de "no está", así nadie enumera nada.
+const UuidParam = v.object({ id: v.pipe(v.string(), v.uuid()) });
+const ganchoId404 = (r: { success: boolean }) => {
+	if (!r.success) throw new HTTPException(404, { message: 'No encontrado' });
+};
+
 export function postasRoutes(): Hono {
 	const app = new Hono();
 	app.get('/postas', listarHandler);
-	app.get('/postas/:id', verHandler);
+	app.get('/postas/:id', vValidator('param', UuidParam, ganchoId404), verHandler);
 	app.post('/postas', requerirSesion, vValidator('json', CrearPostaInput, gancho400), crearHandler);
 	app.patch(
 		'/postas/:id',
 		requerirSesion,
+		vValidator('param', UuidParam, ganchoId404),
 		vValidator('json', EditarPostaInput, gancho400),
 		editarHandler
 	);
 	app.patch(
 		'/postas/:id/posicion',
 		requerirSesion,
+		vValidator('param', UuidParam, ganchoId404),
 		vValidator('json', PosicionInput, gancho400),
 		posicionHandler
 	);
-	app.patch('/postas/:id/resolver', requerirSesion, resolverHandler);
-	app.delete('/postas/:id', requerirSesion, borrarHandler);
-	app.get('/postas/:id/mensajes', requerirSesion, mensajesListarHandler);
+	app.patch('/postas/:id/resolver', requerirSesion, vValidator('param', UuidParam, ganchoId404), resolverHandler);
+	app.delete('/postas/:id', requerirSesion, vValidator('param', UuidParam, ganchoId404), borrarHandler);
+	app.get('/postas/:id/mensajes', requerirSesion, vValidator('param', UuidParam, ganchoId404), mensajesListarHandler);
 	app.post(
 		'/postas/:id/mensajes',
 		requerirSesion,
+		vValidator('param', UuidParam, ganchoId404),
 		vValidator('json', CrearMensajeInput, gancho400),
 		mensajesCrearHandler
 	);
 	app.post(
 		'/postas/:id/encuentro',
 		requerirSesion,
+		vValidator('param', UuidParam, ganchoId404),
 		vValidator('json', EncuentroInput, gancho400),
 		encuentroHandler
 	);

@@ -203,10 +203,6 @@ export async function esquemaDe(
 	}
 }
 
-export function esUuid(v: string): boolean {
-	return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
-}
-
 export interface CrearPostaRaw {
 	categoria: string;
 	titulo: string;

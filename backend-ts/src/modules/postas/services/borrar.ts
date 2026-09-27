@@ -8,11 +8,9 @@ import { sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
 import { postas } from '../../../schema.ts';
-import { esUuid } from './store.ts';
 
 // Archiva la posta propia (baja lógica).
 export async function borrarPosta(userId: string, id: string): Promise<void> {
-	if (!esUuid(id)) throw new HTTPException(404, { message: 'No encontrado' });
 	const devueltas = await orm()
 		.update(postas)
 		.set({ deleted: true, deletedAt: sql`now()` })

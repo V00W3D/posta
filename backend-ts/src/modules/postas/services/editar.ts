@@ -9,7 +9,7 @@ import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
 import { normalizarEstilo } from './estilo.ts';
 import { categorias, postas } from '../../../schema.ts';
-import { postaDetallePorId, postaJson, esUuid } from './store.ts';
+import { postaDetallePorId, postaJson } from './store.ts';
 
 // Edita la posta propia (autoría en el mismo UPDATE: ajena es 404).
 export async function editarPosta(
@@ -27,7 +27,6 @@ export async function editarPosta(
 		estilo?: unknown;
 	}
 ): Promise<Record<string, unknown>> {
-	if (!esUuid(id)) throw new HTTPException(404, { message: 'No encontrado' });
 	const keys = [
 		'categoria',
 		'titulo',

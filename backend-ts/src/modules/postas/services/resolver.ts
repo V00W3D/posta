@@ -8,11 +8,10 @@ import { sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
 import { postas } from '../../../schema.ts';
-import { postaDetallePorId, postaJson, esUuid } from './store.ts';
+import { postaDetallePorId, postaJson } from './store.ts';
 
 // Marca la posta propia como resuelta (expira se cierra sola: 400).
 export async function resolverPosta(userId: string, id: string): Promise<Record<string, unknown>> {
-	if (!esUuid(id)) throw new HTTPException(404, { message: 'No encontrado' });
 	const filas = await orm()
 		.select({ reglaResolucion: postas.reglaResolucion, resolved: postas.resolved })
 		.from(postas)

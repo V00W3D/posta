@@ -8,7 +8,6 @@ import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
 import { leerMensaje } from './lector.ts';
 import { postaItems, postaMensajes, postas } from '../../../schema.ts';
-import { esUuid } from './store.ts';
 
 function visible() {
 	return and(
@@ -28,7 +27,6 @@ async function exigirVisible(id: string): Promise<void> {
 
 // Chat: lista los mensajes de la posta visible.
 export async function listarMensajes(id: string): Promise<Record<string, unknown>[]> {
-	if (!esUuid(id)) throw new HTTPException(404, { message: 'No encontrado' });
 	await exigirVisible(id);
 	return orm()
 		.select({
@@ -48,7 +46,6 @@ export async function crearMensaje(
 	id: string,
 	cuerpoRaw: string
 ): Promise<{ mensaje: Record<string, unknown>; detecciones: ReturnType<typeof leerMensaje> }> {
-	if (!esUuid(id)) throw new HTTPException(404, { message: 'No encontrado' });
 	await exigirVisible(id);
 	const cuerpo = cuerpoRaw.trim();
 	if (!cuerpo || [...cuerpo].length > 1000)
@@ -76,7 +73,6 @@ export async function fijarEncuentro(
 	lugarRaw: string,
 	cuandoRaw: string
 ): Promise<Record<string, unknown>> {
-	if (!esUuid(id)) throw new HTTPException(404, { message: 'No encontrado' });
 	const lugar = lugarRaw.trim();
 	const cuando = cuandoRaw.trim();
 	if (!lugar || [...lugar].length > 200 || !cuando || [...cuando].length > 200) {

@@ -8,7 +8,7 @@ import { sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
 import { postas, users } from '../../../schema.ts';
-import { postaDetallePorId, postaJson, esUuid } from './store.ts';
+import { postaDetallePorId, postaJson } from './store.ts';
 
 // Mueve el papelito propio; ajena es 403 (se ve la fila, se niega la acción).
 export async function moverPosta(
@@ -17,7 +17,6 @@ export async function moverPosta(
 	x: number,
 	y: number
 ): Promise<Record<string, unknown>> {
-	if (!esUuid(id)) throw new HTTPException(404, { message: 'No encontrado' });
 	const filas = await orm()
 		.select({ authorId: postas.authorId, authorUsername: users.username })
 		.from(postas)
