@@ -4,7 +4,7 @@
 	 * @description Chat del agente publicador — conversación que arma el
 	 *              borrador turno a turno (POST /borradores y
 	 *              /borradores/:id/turno) con vista previa viva al lado
-	 *              (mini-aviso estilo PostaCard con lo que falta marcado).
+	 *              (mini-aviso de papelito con lo que falta marcado).
 	 *              Micrófono: graba, convierte a WAV 16 kHz y transcribe
 	 *              (POST /voz/transcribir) para mandar el texto. Al
 	 *              completar: Publicar (toast + goto al detalle) y
@@ -177,7 +177,7 @@
 		}
 	}
 
-	// Propósito: pide confirmación danger y descarta el borrador (como PostaCard).
+	// Propósito: pide confirmación danger y descarta el borrador.
 	async function descartar(): Promise<void> {
 		if (!borradorId) return;
 		let ok = false;

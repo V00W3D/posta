@@ -78,7 +78,7 @@
 		if (ok) cambiarRol.run(u.id, nuevo);
 	}
 
-	// Propósito: pide confirmación danger antes de la baja lógica (como PostaCard).
+	// Propósito: pide confirmación danger antes de la baja lógica.
 	async function pedirBaja(u: AdminUserRow) {
 		let ok = false;
 		try {
