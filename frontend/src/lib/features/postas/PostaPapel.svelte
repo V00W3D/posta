@@ -14,7 +14,15 @@
 	 * @prop {string} [pin] - Color del pin (acento de la categoría).
 	 */
 
-	import { clipPapel, rotacionPapel, tintaFondo, tintaTextoFondo, papelDeCategoria, conCinta, adornoPapel } from '$lib/features/postas/papel';
+	import {
+		clipPapel,
+		rotacionPapel,
+		tintaFondo,
+		tintaTextoFondo,
+		papelDeCategoria,
+		conCinta,
+		adornoPapel
+	} from '$lib/features/postas/papel';
 	import { normalizarEstilo, type PostaEstilo } from '$lib/domain/posta';
 	import type { Snippet } from 'svelte';
 
@@ -37,7 +45,9 @@
 	let papelCat = $derived(categoria ? papelDeCategoria(categoria) : null);
 	let clip: string | null = $derived(clipPapel(e.borde, e.intensidad, id));
 	// Si hay categoría conocida, manda su papel de feria; si no, la tinta del estilo.
-	let fondo: string = $derived(papelCat && categoria ? papelCat.tinta : tintaFondo(id, e.textura, e.tinta));
+	let fondo: string = $derived(
+		papelCat && categoria ? papelCat.tinta : tintaFondo(id, e.textura, e.tinta)
+	);
 	// Tinta de texto a juego con el pastel: vale en ambos temas porque el fondo no muta.
 	let ink: string = $derived(tintaTextoFondo(fondo));
 	// Giro leve determinista por id; reduced-motion lo anula en CSS.
@@ -47,7 +57,6 @@
 	let colorSujeta = $derived(papelCat?.cinta ?? pin);
 	// Adorno extra determinista por id (además del pin/cinta).
 	let adorno = $derived(adornoPapel(id));
-
 </script>
 
 <div class="giro" style="transform: rotate({giro}deg);">

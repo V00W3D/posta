@@ -42,7 +42,9 @@ pub fn route() -> Entry {
             access: Access::Public,
             about: "Esquema de items de una categoría",
             tag: "Postas",
-            docs: Some("Lista de {kind, key, label_es, required, hint} que el alta exige; lista vacía = texto libre. Pública: no pide sesión."),
+            docs: Some(
+                "Lista de {kind, key, label_es, required, hint} que el alta exige; lista vacía = texto libre. Pública: no pide sesión.",
+            ),
             request: None,
             request_example: None,
             responses: RESPONSES,

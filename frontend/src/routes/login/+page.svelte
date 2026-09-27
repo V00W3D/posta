@@ -95,7 +95,13 @@
 				autocomplete="username"
 				onfocus={limpiarError}
 			/>
-			<PasswordField label="Contraseña" bind:value={password} required autocomplete="current-password" onfocus={limpiarError}>
+			<PasswordField
+				label="Contraseña"
+				bind:value={password}
+				required
+				autocomplete="current-password"
+				onfocus={limpiarError}
+			>
 				{#snippet aviso()}
 					{#if auth.capsLock}
 						<span role="status" title="Tenés Bloq Mayús activado" class="text-warning">
@@ -104,7 +110,11 @@
 					{/if}
 				{/snippet}
 			</PasswordField>
-			<p><a href="/account-recovery" class="text-caption underline hover:text-brand">¿Olvidaste tu contraseña?</a></p>
+			<p>
+				<a href="/account-recovery" class="text-caption underline hover:text-brand"
+					>¿Olvidaste tu contraseña?</a
+				>
+			</p>
 
 			<label class="flex cursor-pointer items-center gap-1.5 text-caption text-ink-600">
 				<input type="checkbox" bind:checked={recordar} class="h-3.5 w-3.5 accent-(--color-brand)" />

@@ -23,8 +23,7 @@ struct Guardada {
     creada: Instant,
 }
 
-static REGISTRO: Mutex<Option<HashMap<(Uuid, String), Guardada>>> =
-    Mutex::new(None);
+static REGISTRO: Mutex<Option<HashMap<(Uuid, String), Guardada>>> = Mutex::new(None);
 
 fn purgar(mapa: &mut HashMap<(Uuid, String), Guardada>) {
     let ahora = Instant::now();
@@ -36,8 +35,9 @@ fn purgar(mapa: &mut HashMap<(Uuid, String), Guardada>) {
 pub fn normalizar(raw: Option<&str>) -> Result<Option<String>, AppError> {
     let Some(v) = raw else { return Ok(None) };
     let v = v.trim();
-    let id = Uuid::parse_str(v)
-        .map_err(|_| AppError::Validation("Idempotency-Key inválida: mandá un uuid v4".to_string()))?;
+    let id = Uuid::parse_str(v).map_err(|_| {
+        AppError::Validation("Idempotency-Key inválida: mandá un uuid v4".to_string())
+    })?;
     if id.get_version() != Some(uuid::Version::Random) {
         return Err(AppError::Validation(
             "Idempotency-Key inválida: mandá un uuid v4".to_string(),
@@ -51,8 +51,7 @@ pub fn buscar(user: &Uuid, key: &str) -> Option<(String, String)> {
     let mut g = REGISTRO.lock().unwrap_or_else(|e| e.into_inner());
     let mapa = g.get_or_insert_with(HashMap::new);
     purgar(mapa);
-    mapa
-        .get(&(*user, key.to_string()))
+    mapa.get(&(*user, key.to_string()))
         .map(|e| (e.cuerpo.clone(), e.location.clone()))
 }
 

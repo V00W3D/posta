@@ -40,10 +40,7 @@ export function iconoMarcador(L: LeafletNS, estado: EstadoMarcador): DivIcon {
 }
 
 /** Crea el mapa con tiles OSM (con atribución, como exige su licencia). */
-export function crearMapa(
-	L: LeafletNS,
-	el: HTMLDivElement
-): import('leaflet').Map {
+export function crearMapa(L: LeafletNS, el: HTMLDivElement): import('leaflet').Map {
 	const mapa = L.map(el, { center: CENTRO_TUCUMAN, zoom: ZOOM_INICIAL });
 	L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 		maxZoom: 19,

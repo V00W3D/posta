@@ -23,9 +23,7 @@ impl crate::utils::db::FromRow for Categoria {
         Ok(Self {
             slug: row.try_get("slug").map_err(|_| mala("slug"))?,
             label_es: row.try_get("label_es").map_err(|_| mala("label_es"))?,
-            accent_hex: row
-                .try_get("accent_hex")
-                .map_err(|_| mala("accent_hex"))?,
+            accent_hex: row.try_get("accent_hex").map_err(|_| mala("accent_hex"))?,
         })
     }
 }

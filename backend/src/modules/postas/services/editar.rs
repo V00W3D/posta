@@ -22,16 +22,15 @@ pub async fn execute(id: Uuid, author: UserId, input: EditarInput) -> Result<Pos
     }
     let categoria_id = match input.categoria.as_deref() {
         None => None,
-        Some(slug) => Some(db::req(
-            Postas::categoria_id_por_slug(slug).await?,
-            || AppError::Validation("categoría desconocida".to_string()),
-        )?),
+        Some(slug) => Some(db::req(Postas::categoria_id_por_slug(slug).await?, || {
+            AppError::Validation("categoría desconocida".to_string())
+        })?),
     };
     let estilo_txt = match input.estilo.as_ref() {
         None => None,
-        Some(v) => Some(
-            crate::modules::postas::contracts::estilo::normalizar(Some(v))?.to_string(),
-        ),
+        Some(v) => {
+            Some(crate::modules::postas::contracts::estilo::normalizar(Some(v))?.to_string())
+        }
     };
     let tocadas = Postas::editar(
         &id,

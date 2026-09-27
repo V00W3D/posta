@@ -57,7 +57,8 @@ export const SECCION_DESCRIPCION: Seccion = {
 			bloques: [
 				{
 					tipo: 'parrafo',
-					texto: 'Actores: visitante (solo lectura pública), vecino registrado (publica, edita, resuelve y da de baja lo propio; resuelve por reclamo lo ajeno) y administrador (lista usuarios, cambia roles y da bajas lógicas vía /admin/users).'
+					texto:
+						'Actores: visitante (solo lectura pública), vecino registrado (publica, edita, resuelve y da de baja lo propio; resuelve por reclamo lo ajeno) y administrador (lista usuarios, cambia roles y da bajas lógicas vía /admin/users).'
 				},
 				{
 					tipo: 'lista',
@@ -86,7 +87,8 @@ export const SECCION_DESCRIPCION: Seccion = {
 			bloques: [
 				{
 					tipo: 'parrafo',
-					texto: 'Alcance: API REST completa para el ciclo de vida de la posta (detalle, edición, resolución y baja), cliente web como SPA estática preparada para empaquetado (Tauri previsto, sin src-tauri/ en el repo), verificación geográfica sobre el departamento Capital, verificación de email/teléfono con código y recupero de clave con token. Limitaciones explícitas: sin agente de IA, sin mensajería entre usuarios, listado limitado a 50 resultados sin paginación y piloto en una sola ciudad.'
+					texto:
+						'Alcance: API REST completa para el ciclo de vida de la posta (detalle, edición, resolución y baja), cliente web como SPA estática preparada para empaquetado (Tauri previsto, sin src-tauri/ en el repo), verificación geográfica sobre el departamento Capital, verificación de email/teléfono con código y recupero de clave con token. Limitaciones explícitas: sin agente de IA, sin mensajería entre usuarios, listado limitado a 50 resultados sin paginación y piloto en una sola ciudad.'
 				}
 			]
 		},
@@ -97,7 +99,8 @@ export const SECCION_DESCRIPCION: Seccion = {
 			bloques: [
 				{
 					tipo: 'parrafo',
-					texto: 'Se informa con precisión qué exige la normativa y en qué estado está, sin maquillaje: lo pendiente figura como pendiente.'
+					texto:
+						'Se informa con precisión qué exige la normativa y en qué estado está, sin maquillaje: lo pendiente figura como pendiente.'
 				},
 				{
 					tipo: 'tabla',
@@ -106,9 +109,21 @@ export const SECCION_DESCRIPCION: Seccion = {
 					leyenda: 'Matriz de cumplimiento.',
 					filas: [
 						['Sistema real y ejecutable', 'API + cliente + base en este repo', 'Cumple'],
-						['ABM de usuarios', 'Alta (register), baja lógica y cambio de rol vía /admin/users', 'Cumple'],
-						['Roles Admin/Usuario', 'Rol modelado + extractor AdminUser exigido en /admin/*', 'Cumple'],
-						['CRUD de postas', 'Alta, lectura (lista + detalle), edición, resolución, baja', 'Cumple'],
+						[
+							'ABM de usuarios',
+							'Alta (register), baja lógica y cambio de rol vía /admin/users',
+							'Cumple'
+						],
+						[
+							'Roles Admin/Usuario',
+							'Rol modelado + extractor AdminUser exigido en /admin/*',
+							'Cumple'
+						],
+						[
+							'CRUD de postas',
+							'Alta, lectura (lista + detalle), edición, resolución, baja',
+							'Cumple'
+						],
 						['Persistencia real', 'PostgreSQL con 14 tablas', 'Cumple'],
 						['95 hs reloj', 'Estimación declarada en sección 7', 'En curso'],
 						['3 seguimientos', 'Turnos por pps.tfi.tup@frt.utn.edu.ar', 'Pendiente']
@@ -123,7 +138,8 @@ export const SECCION_DESCRIPCION: Seccion = {
 			bloques: [
 				{
 					tipo: 'parrafo',
-					texto: 'El sistema se compone de tres contenedores reales —SPA SvelteKit, API actix-web y PostgreSQL— y dos previstos —Tauri y Candle— punteados en la figura. Cada contenedor responde la pregunta de dónde se ejecuta cada responsabilidad.'
+					texto:
+						'El sistema se compone de tres contenedores reales —SPA SvelteKit, API actix-web y PostgreSQL— y dos previstos —Tauri y Candle— punteados en la figura. Cada contenedor responde la pregunta de dónde se ejecuta cada responsabilidad.'
 				},
 				{
 					tipo: 'figura',
@@ -141,7 +157,8 @@ export const SECCION_DESCRIPCION: Seccion = {
 				},
 				{
 					tipo: 'parrafo',
-					texto: 'El backend se organiza por capas con una sola dirección de dependencias: contratos (qué expone cada endpoint: I/O, método, ruta y acceso), handlers (la lógica de cada operación), repositorios (queries por dominio) y base de datos. La capa HTTP (montaje, traza, respuestas, validación) es común y los endpoints no contienen ceremonia.'
+					texto:
+						'El backend se organiza por capas con una sola dirección de dependencias: contratos (qué expone cada endpoint: I/O, método, ruta y acceso), handlers (la lógica de cada operación), repositorios (queries por dominio) y base de datos. La capa HTTP (montaje, traza, respuestas, validación) es común y los endpoints no contienen ceremonia.'
 				},
 				{
 					tipo: 'figura',
@@ -152,7 +169,8 @@ export const SECCION_DESCRIPCION: Seccion = {
 				},
 				{
 					tipo: 'parrafo',
-					texto: 'La autenticación es por sesiones opacas sin JWT: el cliente envía un token Bearer aleatorio, en base solo vive su hash SHA-256 y revocar es marcar una fila. Las contraseñas usan Argon2id en spawn_blocking y los logins de cuentas inexistentes se verifican contra un hash dummy para no filtrar existencia por tiempo. El flujo se detalla en la secuencia de registro y login.'
+					texto:
+						'La autenticación es por sesiones opacas sin JWT: el cliente envía un token Bearer aleatorio, en base solo vive su hash SHA-256 y revocar es marcar una fila. Las contraseñas usan Argon2id en spawn_blocking y los logins de cuentas inexistentes se verifican contra un hash dummy para no filtrar existencia por tiempo. El flujo se detalla en la secuencia de registro y login.'
 				},
 				{
 					tipo: 'figura',
@@ -184,7 +202,8 @@ export const SECCION_DESCRIPCION: Seccion = {
 				},
 				{
 					tipo: 'parrafo',
-					texto: 'Los errores salen con un único sobre {error:{code,message}} y la validación ocurre en ambos lados: el cliente anticipa con las mismas reglas y el servidor decide. El frontend usa design system propio con tokens claros y tipografías Fraunces (display) y Figtree (texto).'
+					texto:
+						'Los errores salen con un único sobre {error:{code,message}} y la validación ocurre en ambos lados: el cliente anticipa con las mismas reglas y el servidor decide. El frontend usa design system propio con tokens claros y tipografías Fraunces (display) y Figtree (texto).'
 				}
 			]
 		},
@@ -195,7 +214,8 @@ export const SECCION_DESCRIPCION: Seccion = {
 			bloques: [
 				{
 					tipo: 'parrafo',
-					texto: 'Quince tablas en tres dominios: identidad (roles, sexes, device_types, users, user_names, devices, sessions, user_tokens), contenido (categorias, plantillas, zones, postas, posta_items) y borradores del agente futuro (posta_borradores, posta_borrador_mensajes), más 4 vistas y 4 funciones con 7 triggers (updated_at, borrado lógico, rol por defecto, rotación de sesiones). Borrado lógico en lugar de físico y rotación de una sesión activa por dupla usuario-dispositivo. El diccionario completo y el DER están en el Anexo C.'
+					texto:
+						'Quince tablas en tres dominios: identidad (roles, sexes, device_types, users, user_names, devices, sessions, user_tokens), contenido (categorias, plantillas, zones, postas, posta_items) y borradores del agente futuro (posta_borradores, posta_borrador_mensajes), más 4 vistas y 4 funciones con 7 triggers (updated_at, borrado lógico, rol por defecto, rotación de sesiones). Borrado lógico en lugar de físico y rotación de una sesión activa por dupla usuario-dispositivo. El diccionario completo y el DER están en el Anexo C.'
 				}
 			]
 		}

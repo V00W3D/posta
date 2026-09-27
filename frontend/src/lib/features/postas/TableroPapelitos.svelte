@@ -14,17 +14,60 @@
 
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import type { Posta } from '$lib/domain/posta';
-	import { anchoPano, encajarGrid, acotar, acotarY, ALTO_MAX, posicionInicial, acotarZoom, ZOOM, CAMARA_KEY, cajaEnVista, gruposSolape, ordenarPila, abanico, TOPE_PILA, PAPEL_H_FALLBACK, clavePila, rotarPila, nivelZoom, agruparCercanas, centroide, categoriaMayoritaria, offsetCascada, RADIO_AGRUPAR, anchoPapel } from '$lib/features/postas/tablero';
+	import {
+		anchoPano,
+		encajarGrid,
+		acotar,
+		acotarY,
+		ALTO_MAX,
+		posicionInicial,
+		acotarZoom,
+		ZOOM,
+		CAMARA_KEY,
+		cajaEnVista,
+		gruposSolape,
+		ordenarPila,
+		abanico,
+		TOPE_PILA,
+		PAPEL_H_FALLBACK,
+		clavePila,
+		rotarPila,
+		nivelZoom,
+		agruparCercanas,
+		centroide,
+		categoriaMayoritaria,
+		offsetCascada,
+		RADIO_AGRUPAR,
+		anchoPapel
+	} from '$lib/features/postas/tablero';
 	import { categorias } from '$lib/stores/categorias.svelte';
 	import type { Caja } from '$lib/features/postas/tablero';
 	import { postasApi } from '$lib/features/postas/api';
 	import { session } from '$lib/stores/session.svelte';
-	import { suscribirTablero, textoActividad, textoPresencia, type EstadoVivo, type EventoVivo } from '$lib/features/postas/vivo';
+	import {
+		suscribirTablero,
+		textoActividad,
+		textoPresencia,
+		type EstadoVivo,
+		type EventoVivo
+	} from '$lib/features/postas/vivo';
 	import { haceRelativo } from '$lib/utils/format';
 	import { toast } from '$lib/stores/toast.svelte';
 	import PostaFlip from '$lib/features/postas/PostaFlip.svelte';
 	import PilaExplorador from '$lib/features/postas/PilaExplorador.svelte';
-	import { Bell, ChevronLeft, ChevronRight, Layers, Link2, Maximize, Minimize, Moon, Shuffle, Sun, X } from '@lucide/svelte';
+	import {
+		Bell,
+		ChevronLeft,
+		ChevronRight,
+		Layers,
+		Link2,
+		Maximize,
+		Minimize,
+		Moon,
+		Shuffle,
+		Sun,
+		X
+	} from '@lucide/svelte';
 
 	interface Props {
 		postas: Posta[];
@@ -42,7 +85,16 @@
 		limpio?: boolean;
 	}
 
-	let { postas, onchange, categoria = 'Todas', onfondo, postaInicial = null, xInicial = null, yInicial = null, limpio = false }: Props = $props();
+	let {
+		postas,
+		onchange,
+		categoria = 'Todas',
+		onfondo,
+		postaInicial = null,
+		xInicial = null,
+		yInicial = null,
+		limpio = false
+	}: Props = $props();
 
 	let pos = $state(new Map<string, { x: number; y: number }>());
 	let ultimoEnvio = 0;
@@ -265,7 +317,10 @@
 	let visibles = $derived(
 		postas.filter((p, i) => {
 			const q = pos.get(p.id) ?? posicionInicial(i);
-			return cajaEnVista({ x: q.x, y: q.y, w: anchoPapel(p.categoria), h: altos.get(p.id) ?? PAPEL_H_FALLBACK }, vista);
+			return cajaEnVista(
+				{ x: q.x, y: q.y, w: anchoPapel(p.categoria), h: altos.get(p.id) ?? PAPEL_H_FALLBACK },
+				vista
+			);
 		})
 	);
 
@@ -298,10 +353,7 @@
 	function guardarCamaraDato(zoomActual = zoom) {
 		if (!contenedor) return;
 		try {
-			sessionStorage.setItem(
-				CAMARA_KEY,
-				JSON.stringify({ camX, camY, zoom: zoomActual })
-			);
+			sessionStorage.setItem(CAMARA_KEY, JSON.stringify({ camX, camY, zoom: zoomActual }));
 		} catch {
 			// Sin storage la cámara igual funciona en la sesión.
 		}
@@ -319,13 +371,27 @@
 				encuadrarContenido();
 				return;
 			}
-			const dato = JSON.parse(crudo) as { camX?: unknown; camY?: unknown; scrollLeft?: unknown; scrollTop?: unknown; zoom?: unknown };
-			if (typeof dato.zoom !== 'number' || !Number.isFinite(dato.zoom) || dato.zoom < ZOOM.min || dato.zoom > ZOOM.max) return;
+			const dato = JSON.parse(crudo) as {
+				camX?: unknown;
+				camY?: unknown;
+				scrollLeft?: unknown;
+				scrollTop?: unknown;
+				zoom?: unknown;
+			};
+			if (
+				typeof dato.zoom !== 'number' ||
+				!Number.isFinite(dato.zoom) ||
+				dato.zoom < ZOOM.min ||
+				dato.zoom > ZOOM.max
+			)
+				return;
 			zoom = acotarZoom(dato.zoom);
 			if (typeof dato.camX === 'number' && Number.isFinite(dato.camX)) camX = acotar(dato.camX);
-			else if (typeof dato.scrollLeft === 'number' && Number.isFinite(dato.scrollLeft)) camX = acotar(dato.scrollLeft);
+			else if (typeof dato.scrollLeft === 'number' && Number.isFinite(dato.scrollLeft))
+				camX = acotar(dato.scrollLeft);
 			if (typeof dato.camY === 'number' && Number.isFinite(dato.camY)) camY = acotar(dato.camY);
-			else if (typeof dato.scrollTop === 'number' && Number.isFinite(dato.scrollTop)) camY = acotar(dato.scrollTop);
+			else if (typeof dato.scrollTop === 'number' && Number.isFinite(dato.scrollTop))
+				camY = acotar(dato.scrollTop);
 		} catch {
 			// Sin storage o dato roto se arranca con la cámara por defecto.
 			return;
@@ -356,19 +422,22 @@
 	function coincide(p: Posta, q: string): boolean {
 		const aguja = q.trim().toLowerCase();
 		if (!aguja) return false;
-		return [p.titulo, p.cuerpo ?? '', p.author_username ?? '']
-			.some((t) => t.toLowerCase().includes(aguja));
+		return [p.titulo, p.cuerpo ?? '', p.author_username ?? ''].some((t) =>
+			t.toLowerCase().includes(aguja)
+		);
 	}
 
 	/** Coincidencias actuales, en orden del paño (por x). */
 	let halladas = $derived(
 		!busqueda.trim()
 			? []
-			: [...postas].filter((p) => coincide(p, busqueda)).sort((a, b) => {
-					const ax = pos.get(a.id)?.x ?? 0;
-					const bx = pos.get(b.id)?.x ?? 0;
-					return ax - bx;
-				})
+			: [...postas]
+					.filter((p) => coincide(p, busqueda))
+					.sort((a, b) => {
+						const ax = pos.get(a.id)?.x ?? 0;
+						const bx = pos.get(b.id)?.x ?? 0;
+						return ax - bx;
+					})
 	);
 
 	// Propósito: centra la cámara en una coincidencia (scroll del contenedor),
@@ -492,8 +561,10 @@
 	}
 	let fanFuera = $state(new Map<string, { x: number; y: number }>());
 	function desparramar(pila: string[]) {
-		const cx = pila.reduce((s, id, k) => s + (pos.get(id)?.x ?? posicionInicial(k).x), 0) / pila.length;
-		const cy = pila.reduce((s, id, k) => s + (pos.get(id)?.y ?? posicionInicial(k).y), 0) / pila.length;
+		const cx =
+			pila.reduce((s, id, k) => s + (pos.get(id)?.x ?? posicionInicial(k).x), 0) / pila.length;
+		const cy =
+			pila.reduce((s, id, k) => s + (pos.get(id)?.y ?? posicionInicial(k).y), 0) / pila.length;
 		const pts = abanico(cx, cy, pila.length);
 		const m = new Map(pos);
 		pila.forEach((id, k) => {
@@ -660,12 +731,15 @@
 		if (ahora - ultimaRecarga < 1000) {
 			recargaPendiente = true;
 			if (recargaTimer) clearTimeout(recargaTimer);
-			recargaTimer = setTimeout(() => {
-				recargaTimer = null;
-				recargaPendiente = false;
-				ultimaRecarga = Date.now();
-				onchange?.();
-			}, 1000 - (ahora - ultimaRecarga));
+			recargaTimer = setTimeout(
+				() => {
+					recargaTimer = null;
+					recargaPendiente = false;
+					ultimaRecarga = Date.now();
+					onchange?.();
+				},
+				1000 - (ahora - ultimaRecarga)
+			);
 			return;
 		}
 		ultimaRecarga = ahora;
@@ -776,8 +850,7 @@
 		const limpioQ = limpio ? '&limpio=1' : '';
 		let url: string;
 		if (mejor) url = `/tablero?posta=${encodeURIComponent(mejor.id)}${limpioQ}`;
-		else if (contenedor)
-			url = `/tablero?x=${Math.round(cx)}&y=${Math.round(cy)}${limpioQ}`;
+		else if (contenedor) url = `/tablero?x=${Math.round(cx)}&y=${Math.round(cy)}${limpioQ}`;
 		else url = '/tablero';
 		try {
 			await navigator.clipboard.writeText(url);
@@ -829,10 +902,11 @@
 		const vivas = new Set(pilas.map((p) => clavePila(p)));
 		let cambio = false;
 		const m = new Map(rotadas);
-		for (const k of m.keys()) if (!vivas.has(k)) {
-			m.delete(k);
-			cambio = true;
-		}
+		for (const k of m.keys())
+			if (!vivas.has(k)) {
+				m.delete(k);
+				cambio = true;
+			}
 		if (cambio) rotadas = m;
 	}
 
@@ -860,7 +934,10 @@
 
 	// Propósito: deriva con inercia para el arrastre del fondo.
 	// Devuelve el loop de drift: empujar acumula velocidad, frena solo (~0.94).
-	function crearDeriva(_nodo: HTMLElement, calma: boolean): {
+	function crearDeriva(
+		_nodo: HTMLElement,
+		calma: boolean
+	): {
 		empujar(vx: number, vy: number): void;
 		destroy(): void;
 	} {
@@ -1086,7 +1163,10 @@
 
 <svelte:window onkeydown={teclaZoom} />
 
-<div class="pointer-events-none fixed inset-x-0 top-12 z-40 flex shrink-0 flex-wrap items-center justify-between gap-2 px-2" class:noche-panel={noche}>
+<div
+	class="pointer-events-none fixed inset-x-0 top-12 z-40 flex shrink-0 flex-wrap items-center justify-between gap-2 px-2"
+	class:noche-panel={noche}
+>
 	<p
 		class="pointer-events-auto bg-paper px-1 text-caption text-ink-600"
 		role="status"
@@ -1097,20 +1177,33 @@
 			class:bg-success={estadoVivo === 'en-vivo'}
 			class:bg-caution={estadoVivo !== 'en-vivo'}
 			aria-hidden="true"
-		></span>{estadoVivo === 'en-vivo' ? 'en vivo' : 'reconectando…'}{#if estadoVivo === 'en-vivo' && !limpio} · {textoPresencia(presencia)}{/if}</p>
-	<div class="toolbar-feria pointer-events-auto flex max-w-full flex-wrap items-center gap-1 overflow-x-auto border border-ink-900 bg-paper px-1 py-1 shadow-sm" role="toolbar" aria-label="Vista del tablón">
+		></span>{estadoVivo === 'en-vivo'
+			? 'en vivo'
+			: 'reconectando…'}{#if estadoVivo === 'en-vivo' && !limpio}
+			· {textoPresencia(presencia)}{/if}
+	</p>
+	<div
+		class="toolbar-feria pointer-events-auto flex max-w-full flex-wrap items-center gap-1 overflow-x-auto border border-ink-900 bg-paper px-1 py-1 shadow-sm"
+		role="toolbar"
+		aria-label="Vista del tablón"
+	>
 		<div class="relative shrink-0">
 			<button
 				type="button"
 				class="flex min-h-[44px] cursor-pointer items-center gap-1 border border-ink-900 bg-paper px-2 py-1 text-micro font-bold shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
-				aria-label={pilas.length > 0 ? `Pilas, ${pilas.length} para explorar` : 'Pilas: todavía no hay pilas'}
-				title={pilas.length > 0 ? 'Elegí una pila para explorar' : 'Todavía no hay pilas: se arman cuando dos papelitos se solapan'}
+				aria-label={pilas.length > 0
+					? `Pilas, ${pilas.length} para explorar`
+					: 'Pilas: todavía no hay pilas'}
+				title={pilas.length > 0
+					? 'Elegí una pila para explorar'
+					: 'Todavía no hay pilas: se arman cuando dos papelitos se solapan'}
 				aria-expanded={selectorPilas}
 				aria-haspopup="listbox"
 				disabled={pilas.length === 0}
 				onclick={() => (selectorPilas = !selectorPilas)}
 			>
-				<Layers size={14} aria-hidden="true" /> Pilas{#if pilas.length > 0} ({pilas.length}){/if}
+				<Layers size={14} aria-hidden="true" /> Pilas{#if pilas.length > 0}
+					({pilas.length}){/if}
 			</button>
 			{#if selectorPilas && pilas.length > 0}
 				<ul
@@ -1119,7 +1212,9 @@
 					class="absolute top-full left-0 z-[70] mt-1 max-h-64 w-64 overflow-auto border-2 border-ink-900 bg-paper shadow-md"
 				>
 					{#each pilas as pila, k (clavePila(pila))}
-						{@const arriba = postas.find((p) => p.id === ordenVisible(pila)[ordenVisible(pila).length - 1])}
+						{@const arriba = postas.find(
+							(p) => p.id === ordenVisible(pila)[ordenVisible(pila).length - 1]
+						)}
 						<li role="option" aria-selected={false}>
 							<button
 								type="button"
@@ -1129,8 +1224,12 @@
 									abrirExplorador(pila);
 								}}
 							>
-								<span class="block truncate text-body font-bold text-ink-900">{pila.length} acá: {arriba?.titulo ?? `pila ${k + 1}`}</span>
-								<span class="block text-caption text-ink-600">{categorias.etiquetaDe(arriba?.categoria ?? '')}</span>
+								<span class="block truncate text-body font-bold text-ink-900"
+									>{pila.length} acá: {arriba?.titulo ?? `pila ${k + 1}`}</span
+								>
+								<span class="block text-caption text-ink-600"
+									>{categorias.etiquetaDe(arriba?.categoria ?? '')}</span
+								>
 							</button>
 						</li>
 					{/each}
@@ -1157,7 +1256,8 @@
 					if (actividadAbierta) noVistos = 0;
 				}}
 			>
-				<Bell size={15} aria-hidden="true" />{#if noVistos > 0} {noVistos}{/if}
+				<Bell size={15} aria-hidden="true" />{#if noVistos > 0}
+					{noVistos}{/if}
 			</button>
 		{/if}
 		<label class="sr-only" for="buscar-tablero">Buscar en el tablero</label>
@@ -1172,7 +1272,9 @@
 		/>
 		{#if busqueda.trim()}
 			<span class="px-1 text-caption text-ink-900" role="status" aria-live="polite">
-				{halladas.length === 0 ? 'sin coincidencias' : `${indiceBusqueda + 1} de ${halladas.length}`}
+				{halladas.length === 0
+					? 'sin coincidencias'
+					: `${indiceBusqueda + 1} de ${halladas.length}`}
 			</span>
 			<button
 				type="button"
@@ -1202,12 +1304,48 @@
 			</button>
 		{/if}
 		<details class="shrink-0 sm:hidden">
-			<summary class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold">Vista</summary>
-			<div class="fixed top-28 right-2 z-50 flex flex-col gap-1 border-2 border-ink-900 bg-paper p-2 shadow-md">
-				<button type="button" class="flex min-h-[44px] cursor-pointer items-center border border-ink-900 px-2 py-1 text-micro font-bold" aria-label="Achicar el tablón" onclick={() => (zoom = acotarZoom(zoom - ZOOM.paso))}>− Achicar</button>
-				<button type="button" class="flex min-h-[44px] cursor-pointer items-center border border-ink-900 px-2 py-1 text-micro font-bold" aria-label="Agrandar el tablón" onclick={() => (zoom = acotarZoom(zoom + ZOOM.paso))}>+ Agrandar</button>
-				<button type="button" class="flex min-h-[44px] cursor-pointer items-center gap-1 border border-ink-900 px-2 py-1 text-micro font-bold" aria-label={noche ? 'Pasar el tablón a modo día' : 'Pasar el tablón a modo noche'} aria-pressed={noche} onclick={alternarNoche}>{#if noche}<Sun size={14} aria-hidden="true" /> Día{:else}<Moon size={14} aria-hidden="true" /> Noche{/if}</button>
-				<button type="button" class="flex min-h-[44px] cursor-pointer items-center gap-1 border border-ink-900 px-2 py-1 text-micro font-bold" aria-label={esCompleta ? 'Salir de la pantalla completa' : 'Ver el tablón en pantalla completa'} aria-pressed={esCompleta} onclick={alternarCompleta}>{#if esCompleta}<Minimize size={14} aria-hidden="true" /> Salir{:else}<Maximize size={14} aria-hidden="true" /> Completa{/if}</button>
+			<summary class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
+				>Vista</summary
+			>
+			<div
+				class="fixed top-28 right-2 z-50 flex flex-col gap-1 border-2 border-ink-900 bg-paper p-2 shadow-md"
+			>
+				<button
+					type="button"
+					class="flex min-h-[44px] cursor-pointer items-center border border-ink-900 px-2 py-1 text-micro font-bold"
+					aria-label="Achicar el tablón"
+					onclick={() => (zoom = acotarZoom(zoom - ZOOM.paso))}>− Achicar</button
+				>
+				<button
+					type="button"
+					class="flex min-h-[44px] cursor-pointer items-center border border-ink-900 px-2 py-1 text-micro font-bold"
+					aria-label="Agrandar el tablón"
+					onclick={() => (zoom = acotarZoom(zoom + ZOOM.paso))}>+ Agrandar</button
+				>
+				<button
+					type="button"
+					class="flex min-h-[44px] cursor-pointer items-center gap-1 border border-ink-900 px-2 py-1 text-micro font-bold"
+					aria-label={noche ? 'Pasar el tablón a modo día' : 'Pasar el tablón a modo noche'}
+					aria-pressed={noche}
+					onclick={alternarNoche}
+					>{#if noche}<Sun size={14} aria-hidden="true" /> Día{:else}<Moon
+							size={14}
+							aria-hidden="true"
+						/> Noche{/if}</button
+				>
+				<button
+					type="button"
+					class="flex min-h-[44px] cursor-pointer items-center gap-1 border border-ink-900 px-2 py-1 text-micro font-bold"
+					aria-label={esCompleta
+						? 'Salir de la pantalla completa'
+						: 'Ver el tablón en pantalla completa'}
+					aria-pressed={esCompleta}
+					onclick={alternarCompleta}
+					>{#if esCompleta}<Minimize size={14} aria-hidden="true" /> Salir{:else}<Maximize
+							size={14}
+							aria-hidden="true"
+						/> Completa{/if}</button
+				>
 			</div>
 		</details>
 		{#if !limpio}
@@ -1244,18 +1382,26 @@
 				title="Modo noche del tablón"
 				onclick={alternarNoche}
 			>
-				{#if noche}<Sun size={15} aria-hidden="true" />{:else}<Moon size={15} aria-hidden="true" />{/if}
+				{#if noche}<Sun size={15} aria-hidden="true" />{:else}<Moon
+						size={15}
+						aria-hidden="true"
+					/>{/if}
 			</button>
 		{/if}
 		<button
 			type="button"
 			class="hidden min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border border-ink-900 px-2 py-1 text-micro font-bold sm:flex"
-			aria-label={esCompleta ? 'Salir de la pantalla completa' : 'Ver el tablón en pantalla completa'}
+			aria-label={esCompleta
+				? 'Salir de la pantalla completa'
+				: 'Ver el tablón en pantalla completa'}
 			aria-pressed={esCompleta}
 			title="Pantalla completa del paño (Esc para salir)"
 			onclick={alternarCompleta}
 		>
-			{#if esCompleta}<Minimize size={15} aria-hidden="true" />{:else}<Maximize size={15} aria-hidden="true" />{/if}
+			{#if esCompleta}<Minimize size={15} aria-hidden="true" />{:else}<Maximize
+					size={15}
+					aria-hidden="true"
+				/>{/if}
 		</button>
 	</div>
 </div>
@@ -1273,14 +1419,16 @@
 	<div
 		class="grilla-infinita absolute inset-0"
 		aria-hidden="true"
-		style="background-position: {(-camX * zoom) % 40}px {(-camY * zoom) % 40}px; background-size: {40 * zoom}px {40 * zoom}px;"
+		style="background-position: {(-camX * zoom) % 40}px {(-camY * zoom) %
+			40}px; background-size: {40 * zoom}px {40 * zoom}px;"
 	></div>
 	<div
 		bind:this={pano}
-		class="pano-corcho textura-kraft absolute left-1/2 top-1/2 zoom-pano"
+		class="pano-corcho textura-kraft zoom-pano absolute top-1/2 left-1/2"
 		role="group"
 		aria-label="Paño del tablón: click derecho para publicar acá"
-		style="width: 0; height: 0; overflow: visible; transform: translate({-camX * zoom}px, {-camY * zoom}px) scale({zoom}); transform-origin: 0 0;"
+		style="width: 0; height: 0; overflow: visible; transform: translate({-camX * zoom}px, {-camY *
+			zoom}px) scale({zoom}); transform-origin: 0 0;"
 		oncontextmenu={contextoFondo}
 	>
 		{#each visibles as p (p.id)}
@@ -1291,70 +1439,82 @@
 			{@const gorda = pila.length > TOPE_PILA}
 			{@const off = desfase(p.id)}
 			{#if !enBurbuja(p.id)}
-			<PostaFlip
-				posta={p}
-				ancho={anchoPapel(p.categoria)}
-				x={(pos.get(p.id)?.x ?? posicionInicial(i).x) + off.dx + (peek === p.id ? anchoPapel(p.categoria) + 40 : 0)}
-				y={(pos.get(p.id)?.y ?? posicionInicial(i).y) + off.dy}
-				z={zDe(p.id)}
-				fajo={gorda || debajo >= 2}
-				ajena={viajando.has(p.id)}
-				fantasma={esFantasma(p.id)}
-				resalta={resaltada === p.id || (busqueda.trim() ? coincide(p, busqueda) : false)}
-				alfiler={tope}
-				onfrente={alFrente}
-				onarrastre={avisoArrastre}
-				hermanos={postas
-					.filter((q) => q.id !== p.id)
-					.map((q) => {
-						// Cajas reales: posición actual + alto medido (fallback
-						// honesto 300 si aún no se midió el nodo).
-						const qp = pos.get(q.id) ?? posicionInicial(postas.findIndex((r) => r.id === q.id), q.id);
-						return { x: qp.x, y: qp.y, w: anchoPapel(q.categoria), h: altos.get(q.id) ?? PAPEL_H_FALLBACK };
-					})}
-				onmover={mover}
-				{onchange}
-			/>
-			{#if tope && nivel !== 'burbuja'}
-				{@const qp = pos.get(p.id) ?? posicionInicial(i)}
-				<div
-					class="absolute flex flex-col items-start gap-1"
-					style="left: {qp.x + 8}px; top: {qp.y + 8}px; z-index: {zDe(p.id) + 40};"
-					role="group"
-					aria-label="Pila de {pila.length} papelitos, arriba {p.titulo}"
-				>
-					<button
-						type="button"
-						class="flex min-h-[44px] cursor-pointer items-center border-2 border-ink-900 bg-caution px-3 py-1 text-body font-black shadow-md"
-						aria-label="+{debajo} debajo de {p.titulo}. Tocá para abrir el explorador de la pila; mantené pulsado para espiar la de arriba"
-						title="+{debajo} debajo — tocá para abrir el explorador, mantené para espiar"
-						onclick={() => {
-							if (peek !== null) {
-								soltarPeek();
-								return;
-							}
-							abrirExplorador(pila);
-						}}
-						onpointerdown={() => empezarPeek(p.id)}
-						onpointerup={soltarPeek}
-						onpointerleave={soltarPeek}
-						onpointercancel={soltarPeek}
+				<PostaFlip
+					posta={p}
+					ancho={anchoPapel(p.categoria)}
+					x={(pos.get(p.id)?.x ?? posicionInicial(i).x) +
+						off.dx +
+						(peek === p.id ? anchoPapel(p.categoria) + 40 : 0)}
+					y={(pos.get(p.id)?.y ?? posicionInicial(i).y) + off.dy}
+					z={zDe(p.id)}
+					fajo={gorda || debajo >= 2}
+					ajena={viajando.has(p.id)}
+					fantasma={esFantasma(p.id)}
+					resalta={resaltada === p.id || (busqueda.trim() ? coincide(p, busqueda) : false)}
+					alfiler={tope}
+					onfrente={alFrente}
+					onarrastre={avisoArrastre}
+					hermanos={postas
+						.filter((q) => q.id !== p.id)
+						.map((q) => {
+							// Cajas reales: posición actual + alto medido (fallback
+							// honesto 300 si aún no se midió el nodo).
+							const qp =
+								pos.get(q.id) ??
+								posicionInicial(
+									postas.findIndex((r) => r.id === q.id),
+									q.id
+								);
+							return {
+								x: qp.x,
+								y: qp.y,
+								w: anchoPapel(q.categoria),
+								h: altos.get(q.id) ?? PAPEL_H_FALLBACK
+							};
+						})}
+					onmover={mover}
+					{onchange}
+				/>
+				{#if tope && nivel !== 'burbuja'}
+					{@const qp = pos.get(p.id) ?? posicionInicial(i)}
+					<div
+						class="absolute flex flex-col items-start gap-1"
+						style="left: {qp.x + 8}px; top: {qp.y + 8}px; z-index: {zDe(p.id) + 40};"
+						role="group"
+						aria-label="Pila de {pila.length} papelitos, arriba {p.titulo}"
 					>
-						+{debajo} debajo
-					</button>
-					{#if gorda}
 						<button
 							type="button"
-							class="flex min-h-[44px] cursor-pointer items-center gap-1 border border-ink-900 bg-paper px-2 py-0.5 text-caption font-bold"
-							aria-label="Desparramar la pila de {pila.length} en abanico"
-							title="Desparrama en abanico. Solo tus papelitos se guardan; los ajenos se mueven solo en tu vista y vuelven al recargar"
-							onclick={() => desparramar(pila)}
+							class="flex min-h-[44px] cursor-pointer items-center border-2 border-ink-900 bg-caution px-3 py-1 text-body font-black shadow-md"
+							aria-label="+{debajo} debajo de {p.titulo}. Tocá para abrir el explorador de la pila; mantené pulsado para espiar la de arriba"
+							title="+{debajo} debajo — tocá para abrir el explorador, mantené para espiar"
+							onclick={() => {
+								if (peek !== null) {
+									soltarPeek();
+									return;
+								}
+								abrirExplorador(pila);
+							}}
+							onpointerdown={() => empezarPeek(p.id)}
+							onpointerup={soltarPeek}
+							onpointerleave={soltarPeek}
+							onpointercancel={soltarPeek}
 						>
-							<Shuffle size={13} aria-hidden="true" /> Desparramar
+							+{debajo} debajo
 						</button>
-					{/if}
-				</div>
-			{/if}
+						{#if gorda}
+							<button
+								type="button"
+								class="flex min-h-[44px] cursor-pointer items-center gap-1 border border-ink-900 bg-paper px-2 py-0.5 text-caption font-bold"
+								aria-label="Desparramar la pila de {pila.length} en abanico"
+								title="Desparrama en abanico. Solo tus papelitos se guardan; los ajenos se mueven solo en tu vista y vuelven al recargar"
+								onclick={() => desparramar(pila)}
+							>
+								<Shuffle size={13} aria-hidden="true" /> Desparramar
+							</button>
+						{/if}
+					</div>
+				{/if}
 			{/if}
 		{/each}
 		{#if nivel === 'burbuja'}
@@ -1364,7 +1524,9 @@
 				<button
 					type="button"
 					class="absolute flex h-16 w-16 cursor-pointer items-center justify-center rounded-full border-4 border-ink-900 bg-paper text-body font-black shadow-md"
-					style="left: {c.x}px; top: {c.y}px; {cat ? `border-color: ${categorias.acentoDe(cat)};` : ''}"
+					style="left: {c.x}px; top: {c.y}px; {cat
+						? `border-color: ${categorias.acentoDe(cat)};`
+						: ''}"
 					aria-label="{g.length} postas acá, acercar"
 					title="{g.length} postas acá — tocá para acercar"
 					onclick={() => acercarBurbuja(g)}
@@ -1380,7 +1542,7 @@
 		<PilaExplorador
 			postas={pilaAbierta.map((id) => postas.find((p) => p.id === id)).filter((p) => p != null)}
 			onclose={cerrarExplorador}
-			onchange={onchange}
+			{onchange}
 			onciclar={() => ciclarPila([...pilaAbierta])}
 		/>
 	{/if}
@@ -1394,23 +1556,30 @@
 			title="Minimapa: tocá para saltar"
 			onclick={saltarMinimap}
 		>
-				{#each postas as p, i (p.id)}
-					{@const q = pos.get(p.id) ?? posicionInicial(i)}
-					<span
-						class="absolute h-1.5 w-1.5 rounded-full bg-brand"
-						aria-hidden="true"
-						style="left: {((q.x + 100000) / 200000) * 100}%; top: {((q.y + 100000) / 200000) * 100}%;"
-					></span>
-				{/each}
+			{#each postas as p, i (p.id)}
+				{@const q = pos.get(p.id) ?? posicionInicial(i)}
 				<span
-					class="absolute border border-danger"
+					class="absolute h-1.5 w-1.5 rounded-full bg-brand"
 					aria-hidden="true"
-					style="left: {((vista.l + 100000) / 200000) * 100}%; top: {((vista.t + 100000) / 200000) * 100}%; width: {Math.min(100, (vista.w / 200000) * 100)}%; height: {Math.min(100, (vista.h / 200000) * 100)}%;"
+					style="left: {((q.x + 100000) / 200000) * 100}%; top: {((q.y + 100000) / 200000) * 100}%;"
 				></span>
+			{/each}
+			<span
+				class="absolute border border-danger"
+				aria-hidden="true"
+				style="left: {((vista.l + 100000) / 200000) * 100}%; top: {((vista.t + 100000) / 200000) *
+					100}%; width: {Math.min(100, (vista.w / 200000) * 100)}%; height: {Math.min(
+					100,
+					(vista.h / 200000) * 100
+				)}%;"
+			></span>
 		</button>
 	{/if}
 	<!-- Lista accesible: panel fijo colapsable abajo-derecha, no se mueve con la cámara -->
-	<details class="fixed right-3 bottom-3 z-40 max-w-xs border-2 border-ink-900 bg-paper shadow-md" class:noche-panel={noche}>
+	<details
+		class="fixed right-3 bottom-3 z-40 max-w-xs border-2 border-ink-900 bg-paper shadow-md"
+		class:noche-panel={noche}
+	>
 		<summary class="cursor-pointer px-3 py-1.5 text-body font-semibold underline hover:text-brand">
 			Ver como lista
 		</summary>
@@ -1475,6 +1644,26 @@
 		</div>
 	</div>
 {/if}
+<!-- Actividad reciente: panel fijo colapsable a la derecha (la campanita lo abre y resetea avisos) -->
+{#if actividadAbierta && !limpio}
+	<section
+		aria-label="Actividad reciente del tablero"
+		class="panel-actividad panel-feria fixed top-28 right-3 z-40 max-h-72 w-72 overflow-auto border border-ink-300 bg-paper px-3 py-2"
+		class:noche-panel={noche}
+	>
+		<h2 class="text-body font-bold">Actividad</h2>
+		{#if actividad.length === 0}
+			<p class="mt-1 text-caption text-ink-600">Todavía no hubo movimientos en vivo.</p>
+		{:else}
+			<ul class="mt-1 list-disc pl-5">
+				{#each actividad as a (a.cuando + a.texto)}
+					<li>{a.texto} · {haceRelativo(new Date(a.cuando).toISOString())}</li>
+				{/each}
+			</ul>
+		{/if}
+	</section>
+{/if}
+
 <style>
 	.tour-paso {
 		animation: tour-entrar var(--duration-slow) var(--ease-out);
@@ -1520,7 +1709,12 @@
 		background-image:
 			radial-gradient(rgb(90 60 25 / 0.22) 1px, transparent 1.4px),
 			radial-gradient(rgb(255 240 210 / 0.25) 1px, transparent 1.4px),
-			repeating-linear-gradient(93deg, transparent 0 46px, rgb(110 75 35 / 0.08) 46px 48px, transparent 48px 96px),
+			repeating-linear-gradient(
+				93deg,
+				transparent 0 46px,
+				rgb(110 75 35 / 0.08) 46px 48px,
+				transparent 48px 96px
+			),
 			repeating-linear-gradient(0deg, transparent 0 3px, rgb(120 85 40 / 0.06) 3px 4px);
 		background-size:
 			14px 14px,
@@ -1536,7 +1730,12 @@
 		background-image:
 			radial-gradient(rgb(90 60 25 / 0.22) 1px, transparent 1.4px),
 			radial-gradient(rgb(255 240 210 / 0.25) 1px, transparent 1.4px),
-			repeating-linear-gradient(93deg, transparent 0 46px, rgb(110 75 35 / 0.08) 46px 48px, transparent 48px 96px),
+			repeating-linear-gradient(
+				93deg,
+				transparent 0 46px,
+				rgb(110 75 35 / 0.08) 46px 48px,
+				transparent 48px 96px
+			),
 			linear-gradient(rgb(120 85 40 / 0.14) 1px, transparent 1px),
 			linear-gradient(90deg, rgb(120 85 40 / 0.14) 1px, transparent 1px),
 			radial-gradient(ellipse at center, transparent 55%, rgb(93 65 38 / 0.35) 100%);
@@ -1548,7 +1747,12 @@
 		background-image:
 			radial-gradient(rgb(255 200 120 / 0.12) 1px, transparent 1.6px),
 			radial-gradient(rgb(0 0 0 / 0.35) 1px, transparent 1.4px),
-			repeating-linear-gradient(93deg, transparent 0 46px, rgb(0 0 0 / 0.2) 46px 48px, transparent 48px 96px),
+			repeating-linear-gradient(
+				93deg,
+				transparent 0 46px,
+				rgb(0 0 0 / 0.2) 46px 48px,
+				transparent 48px 96px
+			),
 			linear-gradient(rgb(255 200 120 / 0.1) 1px, transparent 1px),
 			linear-gradient(90deg, rgb(255 200 120 / 0.1) 1px, transparent 1px),
 			radial-gradient(ellipse at center, transparent 50%, rgb(0 0 0 / 0.5) 100%);
@@ -1593,7 +1797,12 @@
 		background-image:
 			radial-gradient(var(--noche-luz) 1px, transparent 1.6px),
 			radial-gradient(rgb(0 0 0 / 0.35) 1px, transparent 1.4px),
-			repeating-linear-gradient(93deg, transparent 0 46px, rgb(0 0 0 / 0.2) 46px 48px, transparent 48px 96px);
+			repeating-linear-gradient(
+				93deg,
+				transparent 0 46px,
+				rgb(0 0 0 / 0.2) 46px 48px,
+				transparent 48px 96px
+			);
 	}
 	.marco-madera.noche .explorador {
 		background-color: var(--color-noche-panel);
@@ -1609,8 +1818,13 @@
 		scrollbar-width: thin;
 		-webkit-overflow-scrolling: touch;
 	}
-	.toolbar-feria > button, .toolbar-feria > div > button { flex-shrink: 0; }
-	.toolbar-feria input[type='search'] { min-width: 8rem; }
+	.toolbar-feria > button,
+	.toolbar-feria > div > button {
+		flex-shrink: 0;
+	}
+	.toolbar-feria input[type='search'] {
+		min-width: 8rem;
+	}
 	/* Paneles sobre el paño: superficie sólida (sin translucidez) para
 	 * legibilidad sobre los papelitos (R44); estética feria coherente. */
 	.panel-feria {
@@ -1623,23 +1837,13 @@
 		color-scheme: light;
 	}
 	@media (max-width: 480px) {
-		.toolbar-feria { max-width: 100%; padding-bottom: 2px; }
+		.toolbar-feria {
+			max-width: 100%;
+			padding-bottom: 2px;
+		}
 		/* Explorador y minimapa a ancho completo usable en 390px. */
-		.minimapa-flotante { display: none; }
+		.minimapa-flotante {
+			display: none;
+		}
 	}
 </style>
-<!-- Actividad reciente: panel fijo colapsable a la derecha (la campanita lo abre y resetea avisos) -->
-{#if actividadAbierta && !limpio}
-	<section aria-label="Actividad reciente del tablero" class="panel-actividad panel-feria fixed top-28 right-3 z-40 max-h-72 w-72 overflow-auto border border-ink-300 bg-paper px-3 py-2" class:noche-panel={noche}>
-		<h2 class="text-body font-bold">Actividad</h2>
-		{#if actividad.length === 0}
-			<p class="mt-1 text-caption text-ink-600">Todavía no hubo movimientos en vivo.</p>
-		{:else}
-			<ul class="mt-1 list-disc pl-5">
-				{#each actividad as a (a.cuando + a.texto)}
-					<li>{a.texto} · {haceRelativo(new Date(a.cuando).toISOString())}</li>
-				{/each}
-			</ul>
-		{/if}
-	</section>
-{/if}

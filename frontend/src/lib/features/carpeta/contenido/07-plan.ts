@@ -10,7 +10,8 @@ export const SECCION_PLAN: Seccion = {
 	bloques: [
 		{
 			tipo: 'parrafo',
-			texto: 'Cronograma reconstruido con git log (commits por día con actividad). Las horas por etapa son estimación del autor, pendiente de confirmar según la guía; contrastadas con las 95 h reloj exigidas. [COMPLETAR: horas reales según bitácora del alumno].'
+			texto:
+				'Cronograma reconstruido con git log (commits por día con actividad). Las horas por etapa son estimación del autor, pendiente de confirmar según la guía; contrastadas con las 95 h reloj exigidas. [COMPLETAR: horas reales según bitácora del alumno].'
 		},
 		{
 			tipo: 'tabla',
@@ -18,16 +19,42 @@ export const SECCION_PLAN: Seccion = {
 			cabeza: ['Etapa', 'Fechas (actividad en git)', 'Entregable', 'Horas (estimación pendiente)'],
 			leyenda: 'Cronograma real por etapas (estimación del autor, pendiente de confirmar).',
 			filas: [
-				['1. Modelo y base', '16–17/09/2026', 'Schema PostgreSQL: 14 tablas, vistas, triggers, seed', '20*'],
-				['2. API backend', '17–18/09/2026', 'Auth + 11 endpoints + verificación + envelopes', '30*'],
-				['3. Cliente web', '16–18/09/2026', 'Cartelera, publicación, filtros, mapa, estados', '25*'],
-				['4. Calidad y auditoría', '18–19/09/2026', 'Tests, tipos, lint, revisiones registradas como auditorías', '12*'],
-				['5. Carpeta y defensa', '[COMPLETAR]', 'Este documento + SPA estática preparada para empaquetado + defensa oral', '8*']
+				[
+					'1. Modelo y base',
+					'16–17/09/2026',
+					'Schema PostgreSQL: 14 tablas, vistas, triggers, seed',
+					'20*'
+				],
+				[
+					'2. API backend',
+					'17–18/09/2026',
+					'Auth + 11 endpoints + verificación + envelopes',
+					'30*'
+				],
+				[
+					'3. Cliente web',
+					'16–18/09/2026',
+					'Cartelera, publicación, filtros, mapa, estados',
+					'25*'
+				],
+				[
+					'4. Calidad y auditoría',
+					'18–19/09/2026',
+					'Tests, tipos, lint, revisiones registradas como auditorías',
+					'12*'
+				],
+				[
+					'5. Carpeta y defensa',
+					'[COMPLETAR]',
+					'Este documento + SPA estática preparada para empaquetado + defensa oral',
+					'8*'
+				]
 			]
 		},
 		{
 			tipo: 'parrafo',
-			texto: '* Estimación del autor, pendiente de confirmar. Criterio: horas de foco por etapa inferidas de commits/diff por día; no deducibles solo de git log (que muestra 16–19/09/2026). [COMPLETAR: horas reales según bitácora del alumno].'
+			texto:
+				'* Estimación del autor, pendiente de confirmar. Criterio: horas de foco por etapa inferidas de commits/diff por día; no deducibles solo de git log (que muestra 16–19/09/2026). [COMPLETAR: horas reales según bitácora del alumno].'
 		},
 		{
 			tipo: 'figura',

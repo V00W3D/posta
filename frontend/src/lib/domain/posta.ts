@@ -84,7 +84,6 @@ export function validarVenta(s: PostaFormState): string | null {
 	return null;
 }
 
-
 // Catálogo de categorías — fuente de verdad en el backend (GET /categorias).
 // El frontend NO hardcodea la lista: se carga una vez y se guarda en
 // stores/categorias. `slug` es la clave estable de negocio que viaja
@@ -174,9 +173,15 @@ export function normalizarEstilo(raw: unknown): PostaEstilo {
 	const fuente: PostaFuente = ['display', 'texto', 'mono'].includes(o['fuente'] as string)
 		? (o['fuente'] as PostaFuente)
 		: ESTILO_DEFAULT.fuente;
-	const tinta: PostaTinta = ['auto', 'marfil', 'arena', 'celeste', 'menta', 'rosa', 'lila'].includes(
-		o['tinta'] as string
-	)
+	const tinta: PostaTinta = [
+		'auto',
+		'marfil',
+		'arena',
+		'celeste',
+		'menta',
+		'rosa',
+		'lila'
+	].includes(o['tinta'] as string)
 		? (o['tinta'] as PostaTinta)
 		: ESTILO_DEFAULT.tinta;
 	return { borde, intensidad, textura, fuente, tinta };
@@ -322,7 +327,11 @@ export function armarItems(s: PostaFormState, esquema: PlantillaItem[]): PostaIt
 	for (const r of esquema) {
 		if (r.kind === 'location') {
 			if (s.lat !== null && s.lng !== null) {
-				items.push({ kind: 'location', label: r.label_es, data: { key: r.key, lat: s.lat, lng: s.lng } });
+				items.push({
+					kind: 'location',
+					label: r.label_es,
+					data: { key: r.key, lat: s.lat, lng: s.lng }
+				});
 			}
 			continue;
 		}
@@ -343,10 +352,7 @@ export function armarItems(s: PostaFormState, esquema: PlantillaItem[]): PostaIt
  * Valida los renglones requeridos de la plantilla (mismo mensaje que el
  * backend: `falta item {kind} ({key})`). Devuelve el mensaje o null.
  */
-export function validarPlantilla(
-	s: PostaFormState,
-	esquema: PlantillaItem[]
-): string | null {
+export function validarPlantilla(s: PostaFormState, esquema: PlantillaItem[]): string | null {
 	for (const r of esquema.filter((x) => x.required)) {
 		if (r.kind === 'location') {
 			if (s.lat === null || s.lng === null) return `falta item ${r.kind} (${r.key})`;

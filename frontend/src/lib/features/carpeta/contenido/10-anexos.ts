@@ -63,7 +63,8 @@ export const SECCION_ANEXOS: Seccion = {
 				},
 				{
 					tipo: 'parrafo',
-					texto: 'Todos los errores usan el sobre {error:{code,message}} con códigos NOT_FOUND, UNAUTHORIZED, FORBIDDEN, CONFLICT, VALIDATION, PAYLOAD_TOO_LARGE, UNAVAILABLE e INTERNAL. Voz: cuerpo en bytes WAV crudos (Content-Type audio/wav, tope 10 MB y 120 s), transcribe con Whisper tiny local en español y sin modelo configurado (VOZ_MODEL) responde 503.'
+					texto:
+						'Todos los errores usan el sobre {error:{code,message}} con códigos NOT_FOUND, UNAUTHORIZED, FORBIDDEN, CONFLICT, VALIDATION, PAYLOAD_TOO_LARGE, UNAVAILABLE e INTERNAL. Voz: cuerpo en bytes WAV crudos (Content-Type audio/wav, tope 10 MB y 120 s), transcribe con Whisper tiny local en español y sin modelo configurado (VOZ_MODEL) responde 503.'
 				}
 			]
 		},
@@ -74,7 +75,8 @@ export const SECCION_ANEXOS: Seccion = {
 			bloques: [
 				{
 					tipo: 'parrafo',
-					texto: 'Convenciones de las figuras: trazo 1 pt, radio 3 px, texto Figtree ≥9 pt, punteado = previsto/no implementado. Toda figura usa paleta --doc-* y respeta rejilla de 8 pt.'
+					texto:
+						'Convenciones de las figuras: trazo 1 pt, radio 3 px, texto Figtree ≥9 pt, punteado = previsto/no implementado. Toda figura usa paleta --doc-* y respeta rejilla de 8 pt.'
 				},
 				{
 					tipo: 'figura',
@@ -87,16 +89,19 @@ export const SECCION_ANEXOS: Seccion = {
 					tipo: 'figura',
 					id: 'fig-der-contenido',
 					svg: 'der-contenido',
-					leyenda: 'DER — dominio contenido (postas, categorías, zonas) y borradores previstos punteados.',
+					leyenda:
+						'DER — dominio contenido (postas, categorías, zonas) y borradores previstos punteados.',
 					fuente: 'Elaboración propia desde backend/sql/schema.sql.'
 				},
 				{
 					tipo: 'parrafo',
-					texto: 'Quince tablas en tres dominios. Identidad: roles, sexes, device_types, users (con borrado lógico), user_names (nombres por kind y posición), devices (fingerprint SHA-256 único), sessions (token hasheado, expiración, revocación) y user_tokens. Contenido: categorias (catálogo con slug único), plantillas (esquema de items por categoría), zones (polígono GeoJSON), postas (autor, categoría, regla, resolved/resolved_by, borrado lógico) y posta_items. Futuro agente: posta_borradores y posta_borrador_mensajes, diseñadas y sin uso todavía. PK marcadas con * y FK con →, cardinalidad pata de gallo.'
+					texto:
+						'Quince tablas en tres dominios. Identidad: roles, sexes, device_types, users (con borrado lógico), user_names (nombres por kind y posición), devices (fingerprint SHA-256 único), sessions (token hasheado, expiración, revocación) y user_tokens. Contenido: categorias (catálogo con slug único), plantillas (esquema de items por categoría), zones (polígono GeoJSON), postas (autor, categoría, regla, resolved/resolved_by, borrado lógico) y posta_items. Futuro agente: posta_borradores y posta_borrador_mensajes, diseñadas y sin uso todavía. PK marcadas con * y FK con →, cardinalidad pata de gallo.'
 				},
 				{
 					tipo: 'parrafo',
-					texto: 'Vistas: v_users_full, v_sessions_active, v_user_devices y v_postas_activas (solo postas vigentes, no borradas ni vencidas). Funciones y triggers: updated_at automático, sincronización de borrado lógico, rol por defecto y rotación de una sesión activa por dupla usuario-dispositivo. Normalización: claves primarias UUID, foráneas explícitas, atributos atómicos (1FN), dependencia total de la clave (2FN) y sin dependencias transitivas (3FN); el catálogo y las zonas viven en tablas propias en vez de repetirse como texto.'
+					texto:
+						'Vistas: v_users_full, v_sessions_active, v_user_devices y v_postas_activas (solo postas vigentes, no borradas ni vencidas). Funciones y triggers: updated_at automático, sincronización de borrado lógico, rol por defecto y rotación de una sesión activa por dupla usuario-dispositivo. Normalización: claves primarias UUID, foráneas explícitas, atributos atómicos (1FN), dependencia total de la clave (2FN) y sin dependencias transitivas (3FN); el catálogo y las zonas viven en tablas propias en vez de repetirse como texto.'
 				},
 				{
 					tipo: 'figura',
@@ -122,7 +127,8 @@ export const SECCION_ANEXOS: Seccion = {
 				{
 					tipo: 'codigo',
 					lenguaje: 'text',
-					texto: 'backend/src/\n  main.rs config/ modules/ utils/ sql/\n  config/http.rs  serve(): banner [TOKIO-PG], tabla de rutas, run()\n  config/mod.rs   Config tipado (database_url, bind, pool, cors)\n  config/pgsql.rs POOL OnceLock + init() + pool()\n  modules/auth/register.rs  POST /register (contrato+service+ruta)\n  modules/health.rs         GET+HEAD / (salud, objeto plano)\n  utils/routes.rs all_routes(): registro único (montaje+banner+OpenAPI)\n  utils/db.rs     query/query_one/query_opt/execute, sin builders ni macros\n  utils/crypto.rs Argon2 + tokens con hash\n  sql/          schema.sql + seed.sql\nfrontend/src/\n  lib/core/         http + async (Resource/Action)\n  lib/domain/       tipos, límites y reglas\n  lib/features/     postas, mapa, carpeta\n  lib/design-system/ primitivas + Field + ConfirmHost\n  lib/stores/       theme, toast, session, categorias'
+					texto:
+						'backend/src/\n  main.rs config/ modules/ utils/ sql/\n  config/http.rs  serve(): banner [TOKIO-PG], tabla de rutas, run()\n  config/mod.rs   Config tipado (database_url, bind, pool, cors)\n  config/pgsql.rs POOL OnceLock + init() + pool()\n  modules/auth/register.rs  POST /register (contrato+service+ruta)\n  modules/health.rs         GET+HEAD / (salud, objeto plano)\n  utils/routes.rs all_routes(): registro único (montaje+banner+OpenAPI)\n  utils/db.rs     query/query_one/query_opt/execute, sin builders ni macros\n  utils/crypto.rs Argon2 + tokens con hash\n  sql/          schema.sql + seed.sql\nfrontend/src/\n  lib/core/         http + async (Resource/Action)\n  lib/domain/       tipos, límites y reglas\n  lib/features/     postas, mapa, carpeta\n  lib/design-system/ primitivas + Field + ConfirmHost\n  lib/stores/       theme, toast, session, categorias'
 				}
 			]
 		},
@@ -134,11 +140,13 @@ export const SECCION_ANEXOS: Seccion = {
 				{
 					tipo: 'codigo',
 					lenguaje: 'bash',
-					texto: '# Backend (requiere PostgreSQL en marcha)\ncp backend/.env.example backend/.env  # editar DATABASE_URL\npsql "$DATABASE_URL" -f backend/sql/schema.sql\npsql "$DATABASE_URL" -f backend/sql/seed.sql\ncd backend && cargo run  # escucha en BIND_ADDR\n\n# Frontend\ncd frontend && bun install && bun run dev  # puerto 1420'
+					texto:
+						'# Backend (requiere PostgreSQL en marcha)\ncp backend/.env.example backend/.env  # editar DATABASE_URL\npsql "$DATABASE_URL" -f backend/sql/schema.sql\npsql "$DATABASE_URL" -f backend/sql/seed.sql\ncd backend && cargo run  # escucha en BIND_ADDR\n\n# Frontend\ncd frontend && bun install && bun run dev  # puerto 1420'
 				},
 				{
 					tipo: 'parrafo',
-					texto: 'Verificado al 19/09/2026: compilación y tests de ambos proyectos en verde. El arranque con base real requiere PostgreSQL en marcha.'
+					texto:
+						'Verificado al 19/09/2026: compilación y tests de ambos proyectos en verde. El arranque con base real requiere PostgreSQL en marcha.'
 				}
 			]
 		},
@@ -149,7 +157,8 @@ export const SECCION_ANEXOS: Seccion = {
 			bloques: [
 				{
 					tipo: 'parrafo',
-					texto: 'Capturas tomadas en entorno real con PostgreSQL + backend con seed (4 postas) y frontend en tema claro a 1440 px, con datos no personales de prueba. Procedimiento: backend con seed, frontend con mock de API cuando el entorno no permite conexión directa, captura con Playwright.'
+					texto:
+						'Capturas tomadas en entorno real con PostgreSQL + backend con seed (4 postas) y frontend en tema claro a 1440 px, con datos no personales de prueba. Procedimiento: backend con seed, frontend con mock de API cuando el entorno no permite conexión directa, captura con Playwright.'
 				},
 				{
 					tipo: 'captura',

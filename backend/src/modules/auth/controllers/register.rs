@@ -19,7 +19,9 @@ async fn handler(b: web::Json<Input>) -> Result<actix_web::HttpResponse, AppErro
     let mut res = res::status(201).json(out);
     res.headers_mut().insert(
         actix_web::http::header::LOCATION,
-        location.parse().map_err(|e| AppError::internal(format!("location: {e}")))?,
+        location
+            .parse()
+            .map_err(|e| AppError::internal(format!("location: {e}")))?,
     );
     Ok(res)
 }

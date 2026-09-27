@@ -28,16 +28,14 @@ async fn handler(q: actix_web::web::Query<Paginado>) -> Result<actix_web::HttpRe
         .json(out))
 }
 
-const RESPONSES: &[DocResponse] = &[
-    DocResponse {
-        code: 200,
-        schema: "Posta",
-        about: "Cartelera activa (no borradas, no resueltas, vigentes), de nuevas a viejas. `?limit` default 100 máx 200, `?offset` default 0.",
-        example: Some(
-            r#"[{"id":"123e4567-e89b-12d3-a456-426614174000","author_id":"123e4567-e89b-12d3-a456-426614174001","author_username":"juan_perez","categoria":"venta_oferta","titulo":"Vendo bici","cuerpo":"Rodado 29","tag":null,"lat":-26.83,"lng":-65.2,"zone":null,"regla_resolucion":"claim","resolved":false,"created_at":"2026-09-24T12:00:00Z","expires_at":"2026-10-24T12:00:00Z","items":[]}]"#,
-        ),
-    },
-];
+const RESPONSES: &[DocResponse] = &[DocResponse {
+    code: 200,
+    schema: "Posta",
+    about: "Cartelera activa (no borradas, no resueltas, vigentes), de nuevas a viejas. `?limit` default 100 máx 200, `?offset` default 0.",
+    example: Some(
+        r#"[{"id":"123e4567-e89b-12d3-a456-426614174000","author_id":"123e4567-e89b-12d3-a456-426614174001","author_username":"juan_perez","categoria":"venta_oferta","titulo":"Vendo bici","cuerpo":"Rodado 29","tag":null,"lat":-26.83,"lng":-65.2,"zone":null,"regla_resolucion":"claim","resolved":false,"created_at":"2026-09-24T12:00:00Z","expires_at":"2026-10-24T12:00:00Z","items":[]}]"#,
+    ),
+}];
 
 /// Arma la entrada de `GET /postas`: pública, lista paginado y responde 200.
 pub fn route() -> Entry {
@@ -49,7 +47,9 @@ pub fn route() -> Entry {
             access: Access::Public,
             about: "Lista la cartelera activa",
             tag: "Postas",
-            docs: Some("Lee `v_postas_activas`: no borradas, no resueltas y vigentes, de nuevas a viejas. Paginado con `?limit` (default 100, máx 200) y `?offset` (default 0)."),
+            docs: Some(
+                "Lee `v_postas_activas`: no borradas, no resueltas y vigentes, de nuevas a viejas. Paginado con `?limit` (default 100, máx 200) y `?offset` (default 0).",
+            ),
             request: None,
             request_example: None,
             responses: RESPONSES,

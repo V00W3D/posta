@@ -29,8 +29,13 @@ pub fn normalizar(estilo: Option<&serde_json::Value>) -> Result<serde_json::Valu
         return Err(mala("fuente: vale display, texto o mono"));
     }
     let tinta = get("tinta").unwrap_or("auto");
-    if !matches!(tinta, "auto" | "marfil" | "arena" | "celeste" | "menta" | "rosa" | "lila") {
-        return Err(mala("tinta: vale auto, marfil, arena, celeste, menta, rosa o lila"));
+    if !matches!(
+        tinta,
+        "auto" | "marfil" | "arena" | "celeste" | "menta" | "rosa" | "lila"
+    ) {
+        return Err(mala(
+            "tinta: vale auto, marfil, arena, celeste, menta, rosa o lila",
+        ));
     }
     Ok(serde_json::json!({
         "borde": borde,

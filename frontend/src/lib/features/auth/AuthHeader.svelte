@@ -1,34 +1,36 @@
 <script lang="ts">
-/**
- * @component AuthHeader
- * @description Cabecera editorial de las páginas de cuenta: volver + kicker + icono + título + bajada.
- */
+	/**
+	 * @component AuthHeader
+	 * @description Cabecera editorial de las páginas de cuenta: volver + kicker + icono + título + bajada.
+	 */
 
-import type { Snippet } from 'svelte';
+	import type { Snippet } from 'svelte';
 
-interface Props {
-	titulo: string;
-	bajada?: string;
-	kicker?: string;
-	margen?: string;
-	volverHref?: string;
-	volverTexto?: string;
-	icono?: Snippet;
-}
+	interface Props {
+		titulo: string;
+		bajada?: string;
+		kicker?: string;
+		margen?: string;
+		volverHref?: string;
+		volverTexto?: string;
+		icono?: Snippet;
+	}
 
-let {
-	titulo,
-	bajada = '',
-	kicker = 'Posta — Tu cuenta',
-	margen = 'mb-8',
-	volverHref = '',
-	volverTexto = '',
-	icono
-}: Props = $props();
+	let {
+		titulo,
+		bajada = '',
+		kicker = 'Posta — Tu cuenta',
+		margen = 'mb-8',
+		volverHref = '',
+		volverTexto = '',
+		icono
+	}: Props = $props();
 </script>
 
 {#if volverHref}
-	<p class="mb-4"><a href={volverHref} class="text-caption underline hover:text-brand">{volverTexto}</a></p>
+	<p class="mb-4">
+		<a href={volverHref} class="text-caption underline hover:text-brand">{volverTexto}</a>
+	</p>
 {/if}
 <header class="masthead-rule {margen}">
 	<p class="type-kicker mb-1.5">{kicker}</p>

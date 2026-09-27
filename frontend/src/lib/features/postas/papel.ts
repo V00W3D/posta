@@ -33,11 +33,7 @@ export function aleatorio(seed: number): () => number {
  * frecuencia crecen con la intensidad (1–3); `torn` mete jitter con el
  * PRNG semillado por id, así cada posta es única pero estable.
  */
-export function clipPapel(
-	borde: string,
-	intensidad: number,
-	id: string
-): string | null {
+export function clipPapel(borde: string, intensidad: number, id: string): string | null {
 	if (borde === 'recto') return null;
 	const n = 6 + intensidad * 4;
 	const amp = intensidad * 2.2;
@@ -68,13 +64,7 @@ export function clipPapel(
 }
 
 /** Profundidad del recorte en % según el borde (0 = filo de la caja). */
-function profundidad(
-	borde: string,
-	i: number,
-	n: number,
-	amp: number,
-	rnd: () => number
-): number {
+function profundidad(borde: string, i: number, n: number, amp: number, rnd: () => number): number {
 	if (borde === 'spikes') return i % 2 === 0 ? 0 : amp;
 	if (borde === 'waves') return amp / 2 + (amp / 2) * Math.sin((i / n) * Math.PI * 5);
 	// torn: muescas irregulares reales — base + desgarro profundo ocasional.
@@ -164,8 +154,22 @@ export function papelDeCategoria(categoria: string): { tinta: string; cinta: str
 export const TAMANO_POR_CATEGORIA = { base: 320, grande: 360, chico: 280 } as const;
 
 /** Familias de tamaño por categoría (claves del backend). */
-const CATEGORIAS_GRANDES = new Set(['alerta', 'alertas', 'perdidos', 'perdido', 'perdida', 'perdidas']);
-const CATEGORIAS_CHICAS = new Set(['servicios', 'servicio', 'avisos', 'aviso', 'evento', 'eventos']);
+const CATEGORIAS_GRANDES = new Set([
+	'alerta',
+	'alertas',
+	'perdidos',
+	'perdido',
+	'perdida',
+	'perdidas'
+]);
+const CATEGORIAS_CHICAS = new Set([
+	'servicios',
+	'servicio',
+	'avisos',
+	'aviso',
+	'evento',
+	'eventos'
+]);
 
 /** Ancho del papelito según su categoría. Puro y testeable. */
 export function anchoPapelDe(categoria: string): number {
@@ -240,6 +244,9 @@ function rotarTono(hex: string, grados: number): string {
 	else if (h < 240) [rr, gg, bb] = [0, x, c];
 	else if (h < 300) [rr, gg, bb] = [x, 0, c];
 	else [rr, gg, bb] = [c, 0, x];
-	const to = (v: number): string => Math.round((v + m) * 255).toString(16).padStart(2, '0');
+	const to = (v: number): string =>
+		Math.round((v + m) * 255)
+			.toString(16)
+			.padStart(2, '0');
 	return `#${to(rr)}${to(gg)}${to(bb)}`;
 }

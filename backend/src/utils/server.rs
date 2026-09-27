@@ -46,19 +46,15 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-    use actix_web::{test, web, App};
+    use actix_web::{App, test, web};
 
     /// Toda respuesta lleva `Cache-Control: no-store` (éxito y error).
     #[actix_web::test]
     async fn no_store_en_ok_y_error() {
-        let app = test::init_service(
-            App::new().wrap(no_cache()).route(
-                "/x",
-                web::get().to(|| async {
-                    actix_web::HttpResponse::Ok().body("hola")
-                }),
-            ),
-        )
+        let app = test::init_service(App::new().wrap(no_cache()).route(
+            "/x",
+            web::get().to(|| async { actix_web::HttpResponse::Ok().body("hola") }),
+        ))
         .await;
         let req = test::TestRequest::get().uri("/x").to_request();
         let resp = test::call_service(&app, req).await;

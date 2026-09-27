@@ -7,7 +7,16 @@
 
 import { http } from '$lib/core/http';
 import { cabezaIdempotencia } from '$lib/features/postas/idempotencia';
-import type { Posta, PostaInput, Categoria, Plantilla, VerificarZonaResult, Zona, PostaMensaje, CrearMensajeOutput } from '$lib/domain/posta';
+import type {
+	Posta,
+	PostaInput,
+	Categoria,
+	Plantilla,
+	VerificarZonaResult,
+	Zona,
+	PostaMensaje,
+	CrearMensajeOutput
+} from '$lib/domain/posta';
 
 /** CRUD de postas sobre core/http (la entidad es posta; `postasApi`
  *  conserva el nombre histórico del módulo en el frontend). */
@@ -23,12 +32,10 @@ export const postasApi = {
 		http.post<Posta>('/postas', input, { headers: cabezaIdempotencia(clave) }),
 
 	/** Resuelve un posta — idempotente en el backend. */
-	resolver: (id: string): Promise<Posta> =>
-		http.patch<Posta>(`/postas/${id}/resolver`),
+	resolver: (id: string): Promise<Posta> => http.patch<Posta>(`/postas/${id}/resolver`),
 
 	/** Baja blanda — 204 sin cuerpo. */
 	borrar: (id: string): Promise<void> => http.del<void>(`/postas/${id}`),
-
 
 	/** Mueve el papelito en el tablero común (cualquiera logueado). */
 	mover: (id: string, x: number, y: number): Promise<Posta> =>
@@ -38,7 +45,8 @@ export const postasApi = {
 /** Chat por posta: feed cronológico, alta con detecciones y encuentro. */
 export const mensajesApi = {
 	/** Lista los mensajes en orden cronológico (requiere sesión). */
-	listar: (id: string): Promise<PostaMensaje[]> => http.get<PostaMensaje[]>(`/postas/${id}/mensajes`),
+	listar: (id: string): Promise<PostaMensaje[]> =>
+		http.get<PostaMensaje[]>(`/postas/${id}/mensajes`),
 
 	/** Guarda un mensaje; responde el mensaje más las detecciones del lector. */
 	crear: (id: string, cuerpo: string): Promise<CrearMensajeOutput> =>

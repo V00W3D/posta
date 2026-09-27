@@ -1,5 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { acotar, anchoPano, cajaEnVista, encajarGrid, franjaMinima, posicionInicial, seSolapan, SIEMBRA, tapaEntera, acotarZoom, ordenarPila, gruposSolape, abanico, TOPE_PILA, clavePila, rotarPila, parsearCoord, nivelZoom, agruparCercanas, centroide, categoriaMayoritaria, offsetCascada, PASO_CASCADA, RADIO_AGRUPAR } from '$lib/features/postas/tablero';
+import {
+	acotar,
+	anchoPano,
+	cajaEnVista,
+	encajarGrid,
+	franjaMinima,
+	posicionInicial,
+	seSolapan,
+	SIEMBRA,
+	tapaEntera,
+	acotarZoom,
+	ordenarPila,
+	gruposSolape,
+	abanico,
+	TOPE_PILA,
+	clavePila,
+	rotarPila,
+	parsearCoord,
+	nivelZoom,
+	agruparCercanas,
+	centroide,
+	categoriaMayoritaria,
+	offsetCascada,
+	PASO_CASCADA,
+	RADIO_AGRUPAR
+} from '$lib/features/postas/tablero';
 
 describe('tablero', () => {
 	it('siembra desordenada: determinista por índice/id', () => {
@@ -24,7 +49,8 @@ describe('tablero', () => {
 		const b = posicionInicial(1, 'b', [{ ...a, w: 320, h: 300 }]);
 		expect(tapaEntera({ ...b, w: 320, h: 300 }, [{ ...a, w: 320, h: 300 }])).toBe(false);
 	});
-	it('zoom de cámara: acotado 0.5–1.5', () => {		expect(acotarZoom(1)).toBeCloseTo(1, 5);
+	it('zoom de cámara: acotado 0.5–1.5', () => {
+		expect(acotarZoom(1)).toBeCloseTo(1, 5);
 		expect(acotarZoom(99)).toBeCloseTo(1.5, 5);
 		expect(acotarZoom(-2)).toBeCloseTo(0.5, 5);
 		expect(acotarZoom(0)).toBeCloseTo(0.5, 5);
@@ -66,8 +92,12 @@ describe('tablero', () => {
 		expect(franjaMinima(800)).toBe(120);
 	});
 	it('detecta solape AABB', () => {
-		expect(seSolapan({ x: 0, y: 0, w: 320, h: 300 }, { x: 100, y: 100, w: 320, h: 300 })).toBe(true);
-		expect(seSolapan({ x: 0, y: 0, w: 320, h: 300 }, { x: 500, y: 500, w: 320, h: 300 })).toBe(false);
+		expect(seSolapan({ x: 0, y: 0, w: 320, h: 300 }, { x: 100, y: 100, w: 320, h: 300 })).toBe(
+			true
+		);
+		expect(seSolapan({ x: 0, y: 0, w: 320, h: 300 }, { x: 500, y: 500, w: 320, h: 300 })).toBe(
+			false
+		);
 	});
 	it('pilas: clave estable y ciclo de rotación', () => {
 		const pila = ['c', 'a', 'b'];
@@ -136,7 +166,12 @@ describe('tablero', () => {
 		];
 		expect(agruparCercanas(cadena, 200)).toEqual([['a', 'b', 'c']]);
 		expect(agruparCercanas([], 200)).toEqual([]);
-		expect(centroide([{ id: 'a', x: 0, y: 0 }, { id: 'b', x: 10, y: 20 }])).toEqual({ x: 5, y: 10 });
+		expect(
+			centroide([
+				{ id: 'a', x: 0, y: 0 },
+				{ id: 'b', x: 10, y: 20 }
+			])
+		).toEqual({ x: 5, y: 10 });
 	});
 	it('categoriaMayoritaria: gana la más repetida, empate alfabético', () => {
 		expect(categoriaMayoritaria([])).toBe(null);
@@ -149,9 +184,27 @@ describe('explorador de pila', () => {
 	it('ordena recientes/antiguas/categoría/A-Z', async () => {
 		const { ordenarExplorador } = await import('$lib/features/postas/tablero');
 		const fichas = [
-			{ id: 'b', titulo: 'Zanahoria', autor: 'Vero', creada: '2024-06-01T00:00:00Z', categoria: 'ventas' },
-			{ id: 'a', titulo: 'Acelga', autor: 'Ana', creada: '2023-01-01T00:00:00Z', categoria: 'alerta' },
-			{ id: 'c', titulo: 'Mandioca', autor: 'Leo', creada: '2024-01-01T00:00:00Z', categoria: 'alerta' }
+			{
+				id: 'b',
+				titulo: 'Zanahoria',
+				autor: 'Vero',
+				creada: '2024-06-01T00:00:00Z',
+				categoria: 'ventas'
+			},
+			{
+				id: 'a',
+				titulo: 'Acelga',
+				autor: 'Ana',
+				creada: '2023-01-01T00:00:00Z',
+				categoria: 'alerta'
+			},
+			{
+				id: 'c',
+				titulo: 'Mandioca',
+				autor: 'Leo',
+				creada: '2024-01-01T00:00:00Z',
+				categoria: 'alerta'
+			}
 		];
 		expect(ordenarExplorador(fichas, 'recientes').map((f) => f.id)).toEqual(['b', 'c', 'a']);
 		expect(ordenarExplorador(fichas, 'antiguas').map((f) => f.id)).toEqual(['a', 'c', 'b']);

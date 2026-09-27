@@ -17,7 +17,16 @@ pub async fn execute(input: Input) -> Result<Output, AppError> {
         let sexo = input.sex.clone().unwrap_or_else(|| "otro".to_string());
         let sex_id: uuid::Uuid = db::seed(c, "sexes", &sexo).await?.get(0);
 
-        let user_id = Users::create(c, &input.username, &pass_hash, &input.email, &role_id, input.phone.as_deref(), Some(sex_id)).await?;
+        let user_id = Users::create(
+            c,
+            &input.username,
+            &pass_hash,
+            &input.email,
+            &role_id,
+            input.phone.as_deref(),
+            Some(sex_id),
+        )
+        .await?;
 
         Users::save_names(
             c,

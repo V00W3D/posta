@@ -158,9 +158,7 @@ const LIVE_RESPONSES: &[DocResponse] = &[DocResponse {
     code: 200,
     schema: "Live",
     about: "Proceso vivo.",
-    example: Some(
-        r#"{"status":"ok","service":"posta-backend","version":"0.1.0","uptime_s":513}"#,
-    ),
+    example: Some(r#"{"status":"ok","service":"posta-backend","version":"0.1.0","uptime_s":513}"#),
 }];
 const READY_DOCS: &str = "Readiness: `200` si la base responde, `503` si no. En ambos casos devuelve el mismo objeto para diagnosticar. Para saber si atiende tráfico.";
 const READY_RESPONSES: &[DocResponse] = &[
@@ -239,7 +237,9 @@ mod tests {
     // Liveness no toca la base: responde 200 aun sin pool inicializado.
     #[actix_web::test]
     async fn liveness_sin_db() {
-        let app = test::init_service(actix_web::App::new().route("/", actix_web::web::get().to(handle))).await;
+        let app =
+            test::init_service(actix_web::App::new().route("/", actix_web::web::get().to(handle)))
+                .await;
         let req = test::TestRequest::get().uri("/").to_request();
         let resp = test::call_service(&app, req).await;
         assert_eq!(resp.status(), actix_web::http::StatusCode::OK);

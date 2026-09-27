@@ -13,16 +13,31 @@ use crate::utils::routes::{Access, DocResponse, Entry, Method, RouteSpec};
 
 /// Valida que el Content-Type sea uno de los WAV aceptados.
 fn chequear_ct(req: &HttpRequest) -> Result<(), AppError> {
-    let ct = req.headers().get("content-type").and_then(|v| v.to_str().ok()).unwrap_or("").split(';').next().unwrap_or("").trim().to_lowercase();
+    let ct = req
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("")
+        .split(';')
+        .next()
+        .unwrap_or("")
+        .trim()
+        .to_lowercase();
     if WAV_CT.contains(&ct.as_str()) {
         Ok(())
     } else {
-        Err(AppError::Validation("el cuerpo va como audio/wav".to_string()))
+        Err(AppError::Validation(
+            "el cuerpo va como audio/wav".to_string(),
+        ))
     }
 }
 
 /// Transcribe el WAV del portador y responde 200.
-async fn handler(me: AuthUser, req: HttpRequest, cuerpo: web::Bytes) -> Result<actix_web::HttpResponse, AppError> {
+async fn handler(
+    me: AuthUser,
+    req: HttpRequest,
+    cuerpo: web::Bytes,
+) -> Result<actix_web::HttpResponse, AppError> {
     let _ = me;
     chequear_ct(&req)?;
     Ok(res::status(200).json(services::execute(cuerpo.to_vec()).await?))
@@ -45,7 +60,9 @@ const RESPONSES: &[DocResponse] = &[
         code: 413,
         schema: "ErrorEnvelope",
         about: "El cuerpo supera los 10 MB.",
-        example: Some(r#"{"error":{"code":"PAYLOAD_TOO_LARGE","message":"Cuerpo demasiado grande"}}"#),
+        example: Some(
+            r#"{"error":{"code":"PAYLOAD_TOO_LARGE","message":"Cuerpo demasiado grande"}}"#,
+        ),
     },
     DocResponse {
         code: 503,
@@ -65,7 +82,9 @@ pub fn route() -> Entry {
             access: Access::Session,
             about: "Transcribe un audio WAV a texto",
             tag: "Voz",
-            docs: Some("Cuerpo en bytes WAV crudos (`Content-Type: audio/wav`, tope 10 MB y 120 s); transcribe con Whisper local en español. Exige sesión porque la inferencia consume CPU. Sin modelo configurado responde 503."),
+            docs: Some(
+                "Cuerpo en bytes WAV crudos (`Content-Type: audio/wav`, tope 10 MB y 120 s); transcribe con Whisper local en español. Exige sesión porque la inferencia consume CPU. Sin modelo configurado responde 503.",
+            ),
             request: None,
             request_example: None,
             responses: RESPONSES,
@@ -80,11 +99,17 @@ mod tests {
 
     #[test]
     fn acepta_solo_wav() {
-        let ok = actix_web::test::TestRequest::post().insert_header(("content-type", "audio/wav")).to_http_request();
+        let ok = actix_web::test::TestRequest::post()
+            .insert_header(("content-type", "audio/wav"))
+            .to_http_request();
         assert!(chequear_ct(&ok).is_ok());
-        let con_params = actix_web::test::TestRequest::post().insert_header(("content-type", "audio/wav; charset=binary")).to_http_request();
+        let con_params = actix_web::test::TestRequest::post()
+            .insert_header(("content-type", "audio/wav; charset=binary"))
+            .to_http_request();
         assert!(chequear_ct(&con_params).is_ok());
-        let mal = actix_web::test::TestRequest::post().insert_header(("content-type", "application/json")).to_http_request();
+        let mal = actix_web::test::TestRequest::post()
+            .insert_header(("content-type", "application/json"))
+            .to_http_request();
         assert!(chequear_ct(&mal).is_err());
         let sin = actix_web::test::TestRequest::post().to_http_request();
         assert!(chequear_ct(&sin).is_err());

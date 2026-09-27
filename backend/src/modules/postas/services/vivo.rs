@@ -66,14 +66,18 @@ pub fn envolver(ev: &EventoTablero) -> serde_json::Value {
     if let serde_json::Value::Object(ref mut mapa) = v {
         mapa.insert("v".to_string(), serde_json::json!(ENVELOPE_V));
         mapa.insert("ts".to_string(), serde_json::json!(ahora_ms()));
-        mapa.insert("seq".to_string(), serde_json::json!(SEQ.fetch_add(1, Ordering::Relaxed)));
+        mapa.insert(
+            "seq".to_string(),
+            serde_json::json!(SEQ.fetch_add(1, Ordering::Relaxed)),
+        );
     }
     v
 }
 
 /// Serializa un evento ya envuelto a texto para el socket.
 pub fn texto(ev: &EventoTablero) -> String {
-    serde_json::to_string(&envolver(ev)).unwrap_or_else(|_| "{\"tipo\":\"presencia\",\"n\":0}".to_string())
+    serde_json::to_string(&envolver(ev))
+        .unwrap_or_else(|_| "{\"tipo\":\"presencia\",\"n\":0}".to_string())
 }
 
 /// Publica un movimiento ya persistido por el service de posición.
@@ -191,8 +195,7 @@ mod tests {
         assert_eq!(v, serde_json::json!({"tipo":"creada","id":"a"}));
         // Tolera mensajes viejos sin actor.
         let vieja: EventoTablero =
-            serde_json::from_value(serde_json::json!({"tipo":"creada","id":"a"}))
-                .unwrap();
+            serde_json::from_value(serde_json::json!({"tipo":"creada","id":"a"})).unwrap();
         assert_eq!(vieja, ev);
     }
 

@@ -56,7 +56,9 @@ pub fn route() -> Entry {
             access: Access::Session,
             about: "Edita la posta propia",
             tag: "Postas",
-            docs: Some("Solo el autor; campos opcionales (título, cuerpo, tag, zona, lat/lng juntos, categoría). `resolved` no se edita por acá; ajena o borrada es 404 sin oráculo."),
+            docs: Some(
+                "Solo el autor; campos opcionales (título, cuerpo, tag, zona, lat/lng juntos, categoría). `resolved` no se edita por acá; ajena o borrada es 404 sin oráculo.",
+            ),
             request: Some("EditarPostaInput"),
             request_example: Some(
                 r#"{

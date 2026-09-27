@@ -8,9 +8,9 @@
 	 *              ("POLÍTICA · DEPORTES · ECONOMÍA") en vez de un filtro de
 	 *              app genérica.
 	 *
- * @prop {string} elegida - Slug de la categoría elegida ('Todas' para ver todas).
- * @prop {(slug: string) => void} onselect - Callback al seleccionar una categoría.
- */
+	 * @prop {string} elegida - Slug de la categoría elegida ('Todas' para ver todas).
+	 * @prop {(slug: string) => void} onselect - Callback al seleccionar una categoría.
+	 */
 
 	import { categorias } from '$lib/stores/categorias.svelte';
 
@@ -44,7 +44,8 @@
 				: ''}"
 			aria-pressed={elegida === c.slug}
 			aria-current={elegida === c.slug ? 'page' : undefined}
-			style="--sello-color: {categorias.acentoDe(c.slug)}; rotate: {(idx % 2 === 0 ? -1 : 1) * 1.2}deg;"
+			style="--sello-color: {categorias.acentoDe(c.slug)}; rotate: {(idx % 2 === 0 ? -1 : 1) *
+				1.2}deg;"
 			onclick={() => onselect(c.slug)}
 		>
 			{c.label_es}

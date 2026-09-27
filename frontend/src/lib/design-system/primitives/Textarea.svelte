@@ -32,14 +32,13 @@
 <Field {label} {error} required={required ?? false}>
 	{#snippet children(id)}
 		<textarea
-			id={id}
+			{id}
 			{rows}
 			{required}
 			bind:value
-			class="field-control resize-y placeholder:text-ink-600/50 focus:border-b-brand focus:border-b-2 disabled:opacity-50 {error
+			class="field-control resize-y placeholder:text-ink-600/50 focus:border-b-2 focus:border-b-brand disabled:opacity-50 {error
 				? 'field-control-error'
 				: ''}"
-			{...rest}
-		></textarea>
+			{...rest}></textarea>
 	{/snippet}
 </Field>

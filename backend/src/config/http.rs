@@ -29,7 +29,10 @@ pub async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     if cfg.cors_abierto() {
         println!(
             "{}",
-            logfmt::tag_err("CORS", "CORS_ORIGINS permite todo (*): solo aceptable en dev")
+            logfmt::tag_err(
+                "CORS",
+                "CORS_ORIGINS permite todo (*): solo aceptable en dev"
+            )
         );
     }
     if !cfg.cookie_secure && cfg.bind_no_local() {

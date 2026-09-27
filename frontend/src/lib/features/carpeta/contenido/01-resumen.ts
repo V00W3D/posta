@@ -11,11 +11,13 @@ export const SECCION_RESUMEN: Seccion = {
 	bloques: [
 		{
 			tipo: 'parrafo',
-			texto: 'La información útil de un barrio circula por canales informales —grupos de mensajería, carteles en comercios, el boca en boca— que no ofrecen búsqueda, vigencia, verificación de ubicación ni estado. Posta es una cartelera hiperlocal verificada que centraliza esa información: cada publicación tiene categoría de un catálogo único, ubicación validada contra zonas publicadas y un ciclo de vida con resolución.'
+			texto:
+				'La información útil de un barrio circula por canales informales —grupos de mensajería, carteles en comercios, el boca en boca— que no ofrecen búsqueda, vigencia, verificación de ubicación ni estado. Posta es una cartelera hiperlocal verificada que centraliza esa información: cada publicación tiene categoría de un catálogo único, ubicación validada contra zonas publicadas y un ciclo de vida con resolución.'
 		},
 		{
 			tipo: 'parrafo',
-			texto: 'Se implementó una API REST en Rust con autenticación por sesiones opacas, y un cliente web como SPA estática preparada para empaquetado con cartelera filtrable, publicación con mapa, categorías y verificación geográfica, sobre un modelo de datos PostgreSQL de 14 tablas con borrado lógico y rotación de sesiones.'
+			texto:
+				'Se implementó una API REST en Rust con autenticación por sesiones opacas, y un cliente web como SPA estática preparada para empaquetado con cartelera filtrable, publicación con mapa, categorías y verificación geográfica, sobre un modelo de datos PostgreSQL de 14 tablas con borrado lógico y rotación de sesiones.'
 		},
 		{
 			tipo: 'lista',

@@ -14,12 +14,14 @@ const VENTANA_SEGS: u64 = 15 * 60;
 const MAX_FALLOS: u32 = 5;
 
 /// Fallos de login por identidad normalizada: (fallos en la ventana, inicio).
-static FALLOS: std::sync::Mutex<Option<std::collections::HashMap<String, (u32, std::time::Instant)>>> =
-    std::sync::Mutex::new(None);
+static FALLOS: std::sync::Mutex<
+    Option<std::collections::HashMap<String, (u32, std::time::Instant)>>,
+> = std::sync::Mutex::new(None);
 
 /// Fallos de login por IP remota: (fallos en la ventana, inicio).
-static FALLOS_IP: std::sync::Mutex<Option<std::collections::HashMap<String, (u32, std::time::Instant)>>> =
-    std::sync::Mutex::new(None);
+static FALLOS_IP: std::sync::Mutex<
+    Option<std::collections::HashMap<String, (u32, std::time::Instant)>>,
+> = std::sync::Mutex::new(None);
 
 /// Núcleo del contador: anota en el mapa dado; al agotar devuelve la espera.
 fn anota_en(
@@ -32,7 +34,9 @@ fn anota_en(
         Some((n, inicio)) => {
             *n += 1;
             if *n >= MAX_FALLOS {
-                let espera = VENTANA_SEGS.saturating_sub(ahora.duration_since(*inicio).as_secs()).max(1);
+                let espera = VENTANA_SEGS
+                    .saturating_sub(ahora.duration_since(*inicio).as_secs())
+                    .max(1);
                 return Err(espera);
             }
             Ok(())
@@ -110,7 +114,11 @@ pub fn ip_de(req: &actix_web::HttpRequest) -> String {
 /// Devuelve el access (15 min), el refresh crudo (30d, familia nueva) y su familia.
 /// La auditoría va al log estructurado (`auth.login_ok` / `auth.login_fail`,
 /// sin secretos); la tabla dedicada queda diferida.
-pub async fn execute(input: Input, user_agent: String, ip: &str) -> Result<(Output, String, uuid::Uuid), AppError> {
+pub async fn execute(
+    input: Input,
+    user_agent: String,
+    ip: &str,
+) -> Result<(Output, String, uuid::Uuid), AppError> {
     // El email se guarda en minúsculas; si parece email, se busca así.
     let lookup = if input.identity.contains('@') {
         input.identity.trim().to_lowercase()
@@ -155,7 +163,15 @@ pub async fn execute(input: Input, user_agent: String, ip: &str) -> Result<(Outp
         Sessions::open(c, &user_id, &device_id, &token_hash).await?;
         let fam = RefreshTokens::emitir(c, &uid, None, &refresh_hash).await?;
         tracing::info!(evento = "auth.login_ok", user_id = %uid, ip = %ip, "sesión abierta");
-        Ok((Output { token, user_id: uid, username }, refresh_raw, fam))
+        Ok((
+            Output {
+                token,
+                user_id: uid,
+                username,
+            },
+            refresh_raw,
+            fam,
+        ))
     })
     .await
 }

@@ -63,7 +63,11 @@ pub(crate) fn contiene(boundary: &serde_json::Value, lat: f64, lng: f64) -> bool
 
 /// Resuelve la zona de un punto contra boundaries ya cargados: la primera
 /// que lo contiene o `None` si cae fuera. Sin I/O, para reusar en el alta.
-pub fn zona_para_punto(boundaries: &[(String, String, String, serde_json::Value)], lat: f64, lng: f64) -> Option<String> {
+pub fn zona_para_punto(
+    boundaries: &[(String, String, String, serde_json::Value)],
+    lat: f64,
+    lng: f64,
+) -> Option<String> {
     boundaries
         .iter()
         .find(|(_, _, _, b)| contiene(b, lat, lng))

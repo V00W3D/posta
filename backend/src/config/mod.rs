@@ -64,8 +64,7 @@ pub struct Config {
 }
 
 /// Default del filtro de logs (P5): info general, warn en actix/pg.
-pub const DEFAULT_LOG_FILTER: &str =
-    "info,actix_server=warn,actix_http=warn,tokio_postgres=warn";
+pub const DEFAULT_LOG_FILTER: &str = "info,actix_server=warn,actix_http=warn,tokio_postgres=warn";
 
 /// Orígenes locales por defecto (frontend en 1420). Fuente única.
 pub const DEFAULT_ORIGINS: [&str; 2] = ["http://localhost:1420", "http://127.0.0.1:1420"];
@@ -137,9 +136,6 @@ impl Config {
             .rsplit_once(':')
             .map(|(h, _)| h.trim_matches(['[', ']']))
             .unwrap_or(&self.bind_addr);
-        !(host == "127.0.0.1"
-            || host == "localhost"
-            || host == "::1"
-            || host.starts_with("127."))
+        !(host == "127.0.0.1" || host == "localhost" || host == "::1" || host.starts_with("127."))
     }
 }

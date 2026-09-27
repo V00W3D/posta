@@ -191,10 +191,7 @@ impl Devices {
     ) -> Result<DeviceId, AppError> {
         let fp = Self::fingerprint_for(user_id, user_agent);
         if let Some(row) = c
-            .query_opt(
-                "SELECT id FROM devices WHERE fingerprint_hash = $1",
-                &[&fp],
-            )
+            .query_opt("SELECT id FROM devices WHERE fingerprint_hash = $1", &[&fp])
             .await?
         {
             let id: uuid::Uuid = row
@@ -330,8 +327,11 @@ impl RefreshTokens {
 
     /// Marca el token como usado (rotación) en la misma conexión del par nuevo.
     pub async fn marcar_usado(c: &Conn, id: &uuid::Uuid) -> Result<(), AppError> {
-        c.exec("UPDATE refresh_tokens SET usado_at = now() WHERE id = $1", &[&id])
-            .await
+        c.exec(
+            "UPDATE refresh_tokens SET usado_at = now() WHERE id = $1",
+            &[&id],
+        )
+        .await
     }
 
     /// Revoca toda la familia (ante reuso: posible robo).
@@ -371,7 +371,10 @@ impl RefreshTokens {
 
     /// `Set-Cookie` vacía y expirada para limpiar el refresh (logout).
     pub fn clear_cookie() -> String {
-        format!("{}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0", Self::COOKIE)
+        format!(
+            "{}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0",
+            Self::COOKIE
+        )
     }
 
     /// Exige `Origin` dentro de la allowlist de CORS; otro origen es 403.

@@ -36,9 +36,7 @@ pub async fn execute(author: UserId, input: CrearInput) -> Result<Posta, AppErro
     )?;
     validar_items(&input.categoria, &input).await?;
     let cuerpo = input.cuerpo.as_deref().unwrap_or("");
-    let estilo = crate::modules::postas::contracts::estilo::normalizar(
-        input.estilo.as_ref(),
-    )?;
+    let estilo = crate::modules::postas::contracts::estilo::normalizar(input.estilo.as_ref())?;
     let estilo_txt = estilo.to_string();
     let zone = if input.zone.is_none() && input.lat.is_some() {
         let boundaries = Zonas::boundaries().await?;
@@ -50,9 +48,7 @@ pub async fn execute(author: UserId, input: CrearInput) -> Result<Posta, AppErro
     // dentro de ningún polígono y el vecino no la escribió, se rechaza.
     if input.categoria == "venta_oferta" {
         if input.foto.is_none() {
-            return Err(AppError::Validation(
-                "la venta pide foto".to_string(),
-            ));
+            return Err(AppError::Validation("la venta pide foto".to_string()));
         }
         if zone.is_none() {
             return Err(AppError::Validation(
@@ -101,12 +97,27 @@ async fn validar_items(categoria: &str, input: &CrearInput) -> Result<(), AppErr
         }
         // Data mínima por kind: evita guardar payloads vacíos que la UI no puede mostrar.
         let ok = match it.kind.as_str() {
-            "attribute" => it.data.get("key").and_then(|v| v.as_str()).is_some_and(|s| !s.is_empty())
-                && it.data.get("value").is_some(),
-            "location" => it.data.get("lat").and_then(|v| v.as_f64()).is_some()
-                && it.data.get("lng").and_then(|v| v.as_f64()).is_some(),
-            "date" => it.data.get("start").and_then(|v| v.as_str()).is_some_and(|s| !s.is_empty()),
-            "url" | "image" => it.data.get("url").and_then(|v| v.as_str()).is_some_and(|s| !s.is_empty()),
+            "attribute" => {
+                it.data
+                    .get("key")
+                    .and_then(|v| v.as_str())
+                    .is_some_and(|s| !s.is_empty())
+                    && it.data.get("value").is_some()
+            }
+            "location" => {
+                it.data.get("lat").and_then(|v| v.as_f64()).is_some()
+                    && it.data.get("lng").and_then(|v| v.as_f64()).is_some()
+            }
+            "date" => it
+                .data
+                .get("start")
+                .and_then(|v| v.as_str())
+                .is_some_and(|s| !s.is_empty()),
+            "url" | "image" => it
+                .data
+                .get("url")
+                .and_then(|v| v.as_str())
+                .is_some_and(|s| !s.is_empty()),
             _ => false,
         };
         if !ok {
@@ -142,8 +153,8 @@ pub fn validar_requeridos(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::modules::postas::contracts::crear::PostaItemInput;
     use crate::modules::postas::contracts::PlantillaItem;
+    use crate::modules::postas::contracts::crear::PostaItemInput;
 
     fn renglon(kind: &str, required: bool) -> PlantillaItem {
         PlantillaItem {

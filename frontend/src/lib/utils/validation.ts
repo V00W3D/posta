@@ -121,8 +121,7 @@ export function validatePhone(phone: string): string | null {
 	if (!PHONE_RE.test(v))
 		return 'De 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.';
 	const digitos = v.replace(/\D/g, '').length;
-	if (digitos < 7)
-		return 'De 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.';
+	if (digitos < 7) return 'De 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.';
 	return null;
 }
 

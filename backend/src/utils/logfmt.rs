@@ -99,7 +99,9 @@ pub fn table(specs: &[RouteSpec]) -> String {
 
 // Color fijo por módulo: hash simple del nombre sobre paleta de 6.
 fn paint_module(name: &str, title: &str) -> String {
-    let h: usize = name.bytes().fold(0, |a, b| a.wrapping_mul(31).wrapping_add(b as usize));
+    let h: usize = name
+        .bytes()
+        .fold(0, |a, b| a.wrapping_mul(31).wrapping_add(b as usize));
     match h % 6 {
         0 => format!("{}", title.cyan().bold()),
         1 => format!("{}", title.magenta().bold()),

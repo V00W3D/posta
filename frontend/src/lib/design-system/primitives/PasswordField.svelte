@@ -42,7 +42,7 @@
 	{#snippet children(id)}
 		<div class="relative">
 			<input
-				id={id}
+				{id}
 				type={mostrar ? 'text' : 'password'}
 				bind:value
 				{required}

@@ -13,10 +13,7 @@ use crate::utils::res;
 use crate::utils::routes::{Access, DocResponse, Entry, Method, RouteSpec};
 
 /// Marca la posta propia como resuelta y responde 200.
-async fn handler(
-    me: AuthUser,
-    id: web::Path<Uuid>,
-) -> Result<actix_web::HttpResponse, AppError> {
+async fn handler(me: AuthUser, id: web::Path<Uuid>) -> Result<actix_web::HttpResponse, AppError> {
     Ok(res::status(200).json(resolver::execute(id.into_inner(), Id::new(me.user_id)).await?))
 }
 
@@ -53,7 +50,9 @@ pub fn route() -> Entry {
             access: Access::Session,
             about: "Marca la posta propia como resuelta",
             tag: "Postas",
-            docs: Some("Solo el autor (`author_id` en el mismo `UPDATE`). `claim` y `consenso` aceptan marca; `expira` se cierra sola (400)."),
+            docs: Some(
+                "Solo el autor (`author_id` en el mismo `UPDATE`). `claim` y `consenso` aceptan marca; `expira` se cierra sola (400).",
+            ),
             request: None,
             request_example: None,
             responses: RESPONSES,

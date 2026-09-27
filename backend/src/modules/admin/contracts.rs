@@ -27,7 +27,9 @@ pub struct UserRow {
 
 impl FromRow for UserRow {
     fn from_row(row: &tokio_postgres::Row) -> Result<Self, crate::utils::error::AppError> {
-        let mala = |c: &str| crate::utils::error::AppError::internal(format!("usuario con columna rota: {c}"));
+        let mala = |c: &str| {
+            crate::utils::error::AppError::internal(format!("usuario con columna rota: {c}"))
+        };
         Ok(Self {
             id: row.try_get("id").map_err(|_| mala("id"))?,
             username: row.try_get("username").map_err(|_| mala("username"))?,

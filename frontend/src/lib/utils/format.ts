@@ -86,11 +86,7 @@ export function urlSegura(url: unknown): string | null {
 	const v = url.trim();
 	if (!v) return null;
 	const baja = v.toLowerCase();
-	if (
-		baja.startsWith('javascript:') ||
-		baja.startsWith('data:') ||
-		baja.startsWith('vbscript:')
-	)
+	if (baja.startsWith('javascript:') || baja.startsWith('data:') || baja.startsWith('vbscript:'))
 		return null;
 	if (v.startsWith('/')) {
 		// Relativa a la raíz: sin esquema, no hay protocolo que inyectar.

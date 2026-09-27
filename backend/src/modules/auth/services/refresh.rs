@@ -20,13 +20,20 @@ pub enum Decision {
 
 /// Decide qué hacer según si el refresh ya se marcó usado.
 pub fn decidir(usado: bool) -> Decision {
-    if usado { Decision::RevocarFamilia } else { Decision::Rotar }
+    if usado {
+        Decision::RevocarFamilia
+    } else {
+        Decision::Rotar
+    }
 }
 
 /// Rota el refresh crudo: verifica hash+vigencia, marca `usado_at` y emite
 /// el par nuevo en la misma familia. Devuelve access nuevo, refresh nuevo y familia.
 /// Falla con 401 sin fila vigente; ante reuso revoca la familia y falla con 401.
-pub async fn execute(raw: &str, user_agent: &str) -> Result<(Output, String, uuid::Uuid), AppError> {
+pub async fn execute(
+    raw: &str,
+    user_agent: &str,
+) -> Result<(Output, String, uuid::Uuid), AppError> {
     let hash = hash_token(raw.trim());
     let fila = RefreshTokens::vigente_por_hash(&hash).await?;
     let fila = db::req(fila, || AppError::Unauthorized)?;

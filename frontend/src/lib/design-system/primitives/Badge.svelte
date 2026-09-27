@@ -20,7 +20,7 @@
 	let { color = 'var(--color-brand)', children }: Props = $props();
 </script>
 
-<span class="inline-flex items-center gap-2 type-kicker" style="color: {color};">
+<span class="type-kicker inline-flex items-center gap-2" style="color: {color};">
 	<span class="h-2.5 w-0.5 shrink-0" style="background-color: {color};"></span>
 	{@render children()}
 </span>

@@ -11,7 +11,9 @@ pub mod zona;
 pub use categoria::Categoria;
 pub use crear::Input as CrearInput;
 pub use editar::Input as EditarInput;
-pub use mensajes::{CrearMensajeInput, CrearMensajeOutput, Deteccion, EncuentroInput, PostaMensaje};
+pub use mensajes::{
+    CrearMensajeInput, CrearMensajeOutput, Deteccion, EncuentroInput, PostaMensaje,
+};
 pub use plantilla::{Plantilla, PlantillaItem};
 pub use posicion::Input as PosicionInput;
 pub use posta::{Posta, PostaItem};

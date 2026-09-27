@@ -49,7 +49,14 @@ fn enmascarar(dest: &str) -> String {
     if dest.chars().count() <= 4 {
         return "***".to_string();
     }
-    let ultimos: String = dest.chars().rev().take(4).collect::<Vec<_>>().into_iter().rev().collect();
+    let ultimos: String = dest
+        .chars()
+        .rev()
+        .take(4)
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+        .collect();
     format!("***{ultimos}")
 }
 

@@ -50,9 +50,7 @@
 	let clavePublicar: string | null = $state(null);
 
 	let puedeEnviar = $derived(texto.trim().length > 0 && !enviando && !grabando);
-	let acento = $derived(
-		previa ? categorias.acentoDe(previa.categoria) : 'var(--color-brand)'
-	);
+	let acento = $derived(previa ? categorias.acentoDe(previa.categoria) : 'var(--color-brand)');
 
 	/** Baja el chat al último mensaje (el turno nuevo entra abajo). */
 	function bajarChat(): void {
@@ -93,8 +91,12 @@
 		try {
 			stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 		} catch (e) {
-			if (e instanceof DOMException && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) {
-				error = 'El micrófono está bloqueado: permitilo en el candado del navegador y probá de nuevo';
+			if (
+				e instanceof DOMException &&
+				(e.name === 'NotAllowedError' || e.name === 'SecurityError')
+			) {
+				error =
+					'El micrófono está bloqueado: permitilo en el candado del navegador y probá de nuevo';
 			} else if (e instanceof DOMException && e.name === 'NotFoundError') {
 				error = 'No se encontró micrófono en este dispositivo';
 			} else {
@@ -225,7 +227,10 @@
 			<div class="mt-4"><ErrorBanner message={error} /></div>
 		{/if}
 		<div class="mt-6 grid gap-6 lg:grid-cols-2">
-			<section aria-label="Conversación" class="flex flex-col border border-ink-200 bg-paper-raised">
+			<section
+				aria-label="Conversación"
+				class="flex flex-col border border-ink-200 bg-paper-raised"
+			>
 				<div
 					bind:this={chatRef}
 					class="flex max-h-[24rem] min-h-[16rem] flex-col gap-3 overflow-y-auto px-4 py-4"
@@ -280,11 +285,22 @@
 						{grabando ? 'Grabando…' : 'Hablar'}
 					</Button>
 					{#if grabando}
-						<Button variant="ghost" size="sm" onclick={() => detener?.()} aria-label="Detener grabación">
+						<Button
+							variant="ghost"
+							size="sm"
+							onclick={() => detener?.()}
+							aria-label="Detener grabación"
+						>
 							Detener
 						</Button>
 					{/if}
-					<Button variant="brand" size="sm" type="submit" loading={enviando} disabled={!puedeEnviar}>
+					<Button
+						variant="brand"
+						size="sm"
+						type="submit"
+						loading={enviando}
+						disabled={!puedeEnviar}
+					>
 						<SendHorizontal size={15} />
 						Enviar
 					</Button>
@@ -303,7 +319,7 @@
 							<Badge color="var(--color-success)">Completa</Badge>
 						{/if}
 					</div>
-					<h3 class="font-display mt-3 text-body-lg leading-snug font-semibold text-ink-900">
+					<h3 class="mt-3 font-display text-body-lg leading-snug font-semibold text-ink-900">
 						{previa.titulo || 'Todavía sin título'}
 					</h3>
 					{#if previa.cuerpo}

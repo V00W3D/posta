@@ -4,7 +4,19 @@
  *              por textura) eligen tinta de texto con contraste ≥4.5.
  */
 import { describe, expect, it } from 'vitest';
-import { TINTA_BASE, contraste, rotacionPapel, tintaAuto, tintaTextoFondo, papelDeCategoria, conCinta, avatarColor, adornoPapel, anchoPapelDe, TAMANO_POR_CATEGORIA } from '$lib/features/postas/papel';
+import {
+	TINTA_BASE,
+	contraste,
+	rotacionPapel,
+	tintaAuto,
+	tintaTextoFondo,
+	papelDeCategoria,
+	conCinta,
+	avatarColor,
+	adornoPapel,
+	anchoPapelDe,
+	TAMANO_POR_CATEGORIA
+} from '$lib/features/postas/papel';
 
 describe('tinta de texto sobre pastel', () => {
 	for (const [clave, base] of Object.entries(TINTA_BASE)) {
@@ -13,7 +25,7 @@ describe('tinta de texto sobre pastel', () => {
 			expect(contraste(base, ink)).toBeGreaterThanOrEqual(4.5);
 		});
 	}
-	it("auto resuelve por textura y alcanza AA en las 3 texturas", () => {
+	it('auto resuelve por textura y alcanza AA en las 3 texturas', () => {
 		for (const textura of ['kraft', 'cuadriculado', 'liso']) {
 			const base = TINTA_BASE[tintaAuto(textura)]!;
 			expect(contraste(base, tintaTextoFondo(base))).toBeGreaterThanOrEqual(4.5);

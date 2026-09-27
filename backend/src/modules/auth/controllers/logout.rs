@@ -17,13 +17,23 @@ async fn handler(req: HttpRequest, me: AuthUser) -> Result<actix_web::HttpRespon
     let cfg = config::get();
     let origin = req.headers().get("origin").and_then(|v| v.to_str().ok());
     RefreshTokens::exigir_origen(origin, &cfg.cors_origins)?;
-    let crudo: Option<String> = req.headers().get("cookie").and_then(|v| v.to_str().ok()).and_then(|c| {
-        c.split(';').find_map(|p| {
-            let (k, v) = p.trim().split_once('=')?;
-            (k.trim() == RefreshTokens::COOKIE).then(|| v.trim().to_string())
-        })
-    });
-    let out: Output = logout::execute(me.session_id, crudo.as_deref(), me.user_id, &crate::modules::auth::services::login::ip_de(&req)).await?;
+    let crudo: Option<String> = req
+        .headers()
+        .get("cookie")
+        .and_then(|v| v.to_str().ok())
+        .and_then(|c| {
+            c.split(';').find_map(|p| {
+                let (k, v) = p.trim().split_once('=')?;
+                (k.trim() == RefreshTokens::COOKIE).then(|| v.trim().to_string())
+            })
+        });
+    let out: Output = logout::execute(
+        me.session_id,
+        crudo.as_deref(),
+        me.user_id,
+        &crate::modules::auth::services::login::ip_de(&req),
+    )
+    .await?;
     Ok(actix_web::HttpResponse::Ok()
         .insert_header(("set-cookie", RefreshTokens::clear_cookie()))
         .json(out))
@@ -60,7 +70,9 @@ pub fn route() -> Entry {
             access: Access::Session,
             about: "Cierra la sesión del portador y limpia el refresh",
             tag: "Auth",
-            docs: Some("Revoca la sesión del token portador (`revoked_at = now()`), revoca la familia del refresh de la cookie (si hay) y limpia la cookie con `Set-Cookie` vacía. Exige `Origin` de la allowlist de CORS. Idempotente."),
+            docs: Some(
+                "Revoca la sesión del token portador (`revoked_at = now()`), revoca la familia del refresh de la cookie (si hay) y limpia la cookie con `Set-Cookie` vacía. Exige `Origin` de la allowlist de CORS. Idempotente.",
+            ),
             request: None,
             request_example: None,
             responses: RESPONSES,

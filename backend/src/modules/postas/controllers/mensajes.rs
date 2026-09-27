@@ -29,9 +29,7 @@ async fn crear_handler(
 ) -> Result<actix_web::HttpResponse, AppError> {
     let input = b.into_inner();
     <CrearMensajeInput as validator::Validate>::validate(&input)?;
-    Ok(res::status(201).json(
-        mensajes::crear(id.into_inner(), Id::new(me.user_id), input).await?,
-    ))
+    Ok(res::status(201).json(mensajes::crear(id.into_inner(), Id::new(me.user_id), input).await?))
 }
 
 const LISTAR_RESPONSES: &[DocResponse] = &[
@@ -90,7 +88,9 @@ pub fn listar_route() -> Entry {
             access: Access::Session,
             about: "Lista el chat de la posta en orden cronológico",
             tag: "Postas",
-            docs: Some("Cualquier logueado en posta visible (no borrada, vigente). Inexistente o borrada es 404 sin oráculo."),
+            docs: Some(
+                "Cualquier logueado en posta visible (no borrada, vigente). Inexistente o borrada es 404 sin oráculo.",
+            ),
             request: None,
             request_example: None,
             responses: LISTAR_RESPONSES,
@@ -109,7 +109,9 @@ pub fn crear_route() -> Entry {
             access: Access::Session,
             about: "Escribe en el chat de la posta (con lector IA)",
             tag: "Postas",
-            docs: Some("Cualquier logueado en posta visible puede escribir (decisión documentada: el chat es vecinal, no solo del autor). El lector propone `fijar_encuentro` / `proponer_cierre` / `registrar_cancelacion` sin ejecutar nada solo."),
+            docs: Some(
+                "Cualquier logueado en posta visible puede escribir (decisión documentada: el chat es vecinal, no solo del autor). El lector propone `fijar_encuentro` / `proponer_cierre` / `registrar_cancelacion` sin ejecutar nada solo.",
+            ),
             request: Some("CrearMensajeInput"),
             request_example: Some(r#"{"cuerpo": "nos vemos mañana a las 18"}"#),
             responses: CREAR_RESPONSES,

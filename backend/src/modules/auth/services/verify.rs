@@ -26,8 +26,9 @@ const VENTANA_SEGS: u64 = 15 * 60;
 const MAX_FALLOS: u32 = 5;
 
 /// Fallos de `confirm` por usuario+canal: (fallos en la ventana, inicio).
-static FALLOS: std::sync::Mutex<Option<std::collections::HashMap<String, (u32, std::time::Instant)>>> =
-    std::sync::Mutex::new(None);
+static FALLOS: std::sync::Mutex<
+    Option<std::collections::HashMap<String, (u32, std::time::Instant)>>,
+> = std::sync::Mutex::new(None);
 
 /// Clave del contador: usuario más canal (cada canal tiene su cupo).
 fn clave(user_id: &Uuid, kind: &str) -> String {
@@ -48,7 +49,9 @@ fn anota_fallo(user_id: &Uuid, kind: &str, ahora: std::time::Instant) -> Result<
         Some((n, inicio)) => {
             *n += 1;
             if *n >= MAX_FALLOS {
-                let espera = VENTANA_SEGS.saturating_sub(ahora.duration_since(*inicio).as_secs()).max(1);
+                let espera = VENTANA_SEGS
+                    .saturating_sub(ahora.duration_since(*inicio).as_secs())
+                    .max(1);
                 return Err(espera);
             }
             Ok(())
@@ -138,7 +141,10 @@ fn new_code() -> String {
 
 /// Pide un código para el destino dado: lo guarda hasheado y lo envía por el canal.
 /// Falla con 400 si el destino es inválido para el canal.
-pub async fn request<C: Sender>(user_id: Uuid, input: RequestInput) -> Result<RequestOutput, AppError> {
+pub async fn request<C: Sender>(
+    user_id: Uuid,
+    input: RequestInput,
+) -> Result<RequestOutput, AppError> {
     let dest = if C::kind() == "email_verification" {
         let v = input.value.trim().to_lowercase();
         if !v.contains('@') || !v.contains('.') {
@@ -174,7 +180,10 @@ pub async fn request<C: Sender>(user_id: Uuid, input: RequestInput) -> Result<Re
 /// token usado y el destino como verificado en `users`. Falla con 401 si el
 /// código no coincide o venció; con 429 si se agotaron los 5 intentos de la
 /// ventana (15 min), caso en que el código se invalida y hay que pedir otro.
-pub async fn confirm<C: Sender>(user_id: Uuid, input: ConfirmInput) -> Result<ConfirmOutput, AppError> {
+pub async fn confirm<C: Sender>(
+    user_id: Uuid,
+    input: ConfirmInput,
+) -> Result<ConfirmOutput, AppError> {
     let hash = hash_token(input.code.trim());
     let row = db::query_opt(
         "SELECT id, token_hash, payload FROM user_tokens WHERE user_id = $1 AND kind = $2 AND used_at IS NULL AND expires_at > now()",
@@ -191,7 +200,11 @@ pub async fn confirm<C: Sender>(user_id: Uuid, input: ConfirmInput) -> Result<Co
             let token_id: Uuid = row
                 .try_get("id")
                 .map_err(|e| AppError::internal(e.to_string()))?;
-            db::execute("UPDATE user_tokens SET used_at = now() WHERE id = $1", &[&token_id]).await?;
+            db::execute(
+                "UPDATE user_tokens SET used_at = now() WHERE id = $1",
+                &[&token_id],
+            )
+            .await?;
             return Err(AppError::RateLimited(espera));
         }
         return Err(AppError::Unauthorized);
@@ -204,12 +217,24 @@ pub async fn confirm<C: Sender>(user_id: Uuid, input: ConfirmInput) -> Result<Co
         .try_get("payload")
         .map_err(|e| AppError::internal(e.to_string()))?;
     let dest = payload.unwrap_or_default();
-    db::execute("UPDATE user_tokens SET used_at = now() WHERE id = $1", &[&token_id]).await?;
+    db::execute(
+        "UPDATE user_tokens SET used_at = now() WHERE id = $1",
+        &[&token_id],
+    )
+    .await?;
     // La columna verificada depende del canal; es valor fijo del trait, no input.
     if C::verified_column() == "vemail" {
-        db::execute("UPDATE users SET vemail = $2 WHERE id = $1", &[&user_id, &dest]).await?;
+        db::execute(
+            "UPDATE users SET vemail = $2 WHERE id = $1",
+            &[&user_id, &dest],
+        )
+        .await?;
     } else {
-        db::execute("UPDATE users SET vphone = $2 WHERE id = $1", &[&user_id, &dest]).await?;
+        db::execute(
+            "UPDATE users SET vphone = $2 WHERE id = $1",
+            &[&user_id, &dest],
+        )
+        .await?;
     }
     Ok(ConfirmOutput { verified: true })
 }

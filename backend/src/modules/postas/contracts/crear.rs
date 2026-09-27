@@ -18,10 +18,8 @@ fn recorta_opt<'de, D>(d: D) -> Result<Option<String>, D::Error>
 where
     D: serde::Deserializer<'de>,
 {
-    Option::<String>::deserialize(d).map(|o| {
-        o.map(|s| s.trim().to_string())
-            .filter(|s| !s.is_empty())
-    })
+    Option::<String>::deserialize(d)
+        .map(|o| o.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()))
 }
 
 /// Datos para publicar una posta. Solo `categoria` y `titulo` son

@@ -13,16 +13,14 @@ async fn handler() -> Result<actix_web::HttpResponse, AppError> {
     Ok(res::status(200).json(out))
 }
 
-const RESPONSES: &[DocResponse] = &[
-    DocResponse {
-        code: 200,
-        schema: "Categoria",
-        about: "Catálogo activo en orden de UI; el `slug` es la clave de negocio.",
-        example: Some(
-            r##"[{"slug":"venta_oferta","label_es":"Venta/Oferta","accent_hex":"#B7791F"}]"##,
-        ),
-    },
-];
+const RESPONSES: &[DocResponse] = &[DocResponse {
+    code: 200,
+    schema: "Categoria",
+    about: "Catálogo activo en orden de UI; el `slug` es la clave de negocio.",
+    example: Some(
+        r##"[{"slug":"venta_oferta","label_es":"Venta/Oferta","accent_hex":"#B7791F"}]"##,
+    ),
+}];
 
 /// Arma la entrada de `GET /categorias`: pública, lista y responde 200.
 pub fn route() -> Entry {
@@ -34,7 +32,9 @@ pub fn route() -> Entry {
             access: Access::Public,
             about: "Lista el catálogo de categorías",
             tag: "Postas",
-            docs: Some("Fuente de verdad del frontend: el `slug` viaja en `Posta.categoria` y `PostaInput.categoria`."),
+            docs: Some(
+                "Fuente de verdad del frontend: el `slug` viaja en `Posta.categoria` y `PostaInput.categoria`.",
+            ),
             request: None,
             request_example: None,
             responses: RESPONSES,

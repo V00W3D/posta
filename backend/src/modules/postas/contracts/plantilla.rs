@@ -38,10 +38,10 @@ impl crate::utils::db::FromRow for Plantilla {
         let mala = |c: &str| AppError::internal(format!("plantilla con columna rota: {c}"));
         let categoria: String = row.try_get("categoria").map_err(|_| mala("categoria"))?;
         let esquema_text: String = row.try_get("esquema").map_err(|_| mala("esquema"))?;
-        let esquema_raw: serde_json::Value =
-            serde_json::from_str(&esquema_text).map_err(|e| AppError::internal(format!("esquema roto: {e}")))?;
-        let esquema: Vec<PlantillaItem> =
-            serde_json::from_value(esquema_raw).map_err(|e| AppError::internal(format!("esquema roto: {e}")))?;
+        let esquema_raw: serde_json::Value = serde_json::from_str(&esquema_text)
+            .map_err(|e| AppError::internal(format!("esquema roto: {e}")))?;
+        let esquema: Vec<PlantillaItem> = serde_json::from_value(esquema_raw)
+            .map_err(|e| AppError::internal(format!("esquema roto: {e}")))?;
         Ok(Self { categoria, esquema })
     }
 }

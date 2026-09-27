@@ -13,10 +13,9 @@ use crate::utils::error::AppError;
 /// Resuelve la posta propia y la devuelve. Falla con 400 si la regla es
 /// `expira`, con 404 si no es del autor o ya no está visible.
 pub async fn execute(id: Uuid, author: UserId) -> Result<Posta, AppError> {
-    let (regla, resolved) =
-        db::req(Postas::estado_propio(&id, &author).await?, || {
-            AppError::NotFound
-        })?;
+    let (regla, resolved) = db::req(Postas::estado_propio(&id, &author).await?, || {
+        AppError::NotFound
+    })?;
     if resolved {
         return db::req(Postas::por_id(&id).await?, || AppError::NotFound);
     }

@@ -7,8 +7,7 @@
 
 /** Ícono de marca: SVG oficial (Simple Icons, CC0) o distintivo tipográfico. */
 export type IconoMarca =
-	| { tipo: 'svg'; path: string; hex: string }
-	| { tipo: 'texto'; texto: string };
+	{ tipo: 'svg'; path: string; hex: string } | { tipo: 'texto'; texto: string };
 
 /** Celda de tabla: texto o texto con ícono identificatorio. */
 export type Celda = string | { texto: string; icono?: IconoMarca };

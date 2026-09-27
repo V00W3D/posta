@@ -1,5 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { validateTitulo, validateCuerpo, validateCoords, validateUsername, validateEmail, validatePassword, validatePhone, passwordChecks } from '$lib/utils/validation';
+import {
+	validateTitulo,
+	validateCuerpo,
+	validateCoords,
+	validateUsername,
+	validateEmail,
+	validatePassword,
+	validatePhone,
+	passwordChecks
+} from '$lib/utils/validation';
 
 describe('validateTitulo', () => {
 	it('retorna null para título válido', () => {
@@ -106,10 +115,18 @@ describe('validatePassword', () => {
 
 	it('rechaza cada regla faltante', () => {
 		expect(validatePassword('Ab1!')).toBe('Pedí 8 con mayúscula, minúscula, dígito y especial.');
-		expect(validatePassword('fuerte1!x')).toBe('Pedí 8 con mayúscula, minúscula, dígito y especial.');
-		expect(validatePassword('FUERTE1!X')).toBe('Pedí 8 con mayúscula, minúscula, dígito y especial.');
-		expect(validatePassword('Fuertexx!y')).toBe('Pedí 8 con mayúscula, minúscula, dígito y especial.');
-		expect(validatePassword('Fuerte12xx')).toBe('Pedí 8 con mayúscula, minúscula, dígito y especial.');
+		expect(validatePassword('fuerte1!x')).toBe(
+			'Pedí 8 con mayúscula, minúscula, dígito y especial.'
+		);
+		expect(validatePassword('FUERTE1!X')).toBe(
+			'Pedí 8 con mayúscula, minúscula, dígito y especial.'
+		);
+		expect(validatePassword('Fuertexx!y')).toBe(
+			'Pedí 8 con mayúscula, minúscula, dígito y especial.'
+		);
+		expect(validatePassword('Fuerte12xx')).toBe(
+			'Pedí 8 con mayúscula, minúscula, dígito y especial.'
+		);
 	});
 });
 
@@ -145,7 +162,16 @@ describe('validatePhone', () => {
 describe('passwordChecks', () => {
 	it('puntúa 5 con todas las reglas y etiqueta Muy fuerte', () => {
 		const c = passwordChecks('Fuerte1!x');
-		expect(c).toMatchObject({ len: true, may: true, min: true, dig: true, esp: true, score: 5, etiqueta: 'Muy fuerte', color: 'bg-success-deep' });
+		expect(c).toMatchObject({
+			len: true,
+			may: true,
+			min: true,
+			dig: true,
+			esp: true,
+			score: 5,
+			etiqueta: 'Muy fuerte',
+			color: 'bg-success-deep'
+		});
 	});
 
 	it('sin 8 caracteres no hay veredicto', () => {

@@ -7,8 +7,8 @@ use std::future::{Ready, ready};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use actix_web::dev::{Service, ServiceRequest, ServiceResponse, Transform, forward_ready};
 use actix_web::Error;
+use actix_web::dev::{Service, ServiceRequest, ServiceResponse, Transform, forward_ready};
 
 /// Timeout general por request: corta handlers colgados (DB trabada, etc.).
 /// 30s deja margen a cualquier endpoint normal (ms) sin colgar workers.
@@ -53,16 +53,21 @@ pub fn intentar_ws(ip: &str) -> bool {
 pub fn liberar_ws(ip: &str) {
     let mut g = WS_POR_IP.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(mapa) = g.as_mut()
-        && let Some(n) = mapa.get(ip).copied() {
-            if n <= 1 {
-                mapa.remove(ip);
-            } else {
-                mapa.insert(ip.to_string(), n - 1);
-            }
+        && let Some(n) = mapa.get(ip).copied()
+    {
+        if n <= 1 {
+            mapa.remove(ip);
+        } else {
+            mapa.insert(ip.to_string(), n - 1);
         }
+    }
     // Saturante a propósito: liberar de más (doble close) no resta bajo cero;
     // el desbalance se nota en presencia, no con un panic en el hot path.
-    WS_ACTIVOS.fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| Some(n.saturating_sub(1))).ok();
+    WS_ACTIVOS
+        .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| {
+            Some(n.saturating_sub(1))
+        })
+        .ok();
 }
 
 /// Cuántos WS hay activos ahora (para tests y presencia).
@@ -104,7 +109,8 @@ where
 {
     type Response = ServiceResponse<B>;
     type Error = Error;
-    type Future = futures_util::future::LocalBoxFuture<'static, Result<Self::Response, Self::Error>>;
+    type Future =
+        futures_util::future::LocalBoxFuture<'static, Result<Self::Response, Self::Error>>;
 
     forward_ready!(service);
 
@@ -118,7 +124,10 @@ where
         Box::pin(async move {
             match tokio::time::timeout(std::time::Duration::from_secs(secs), fut).await {
                 Ok(res) => res,
-                Err(_) => Err(crate::utils::error::AppError::Unavailable("request excedió el timeout".to_string()).into()),
+                Err(_) => Err(crate::utils::error::AppError::Unavailable(
+                    "request excedió el timeout".to_string(),
+                )
+                .into()),
             }
         })
     }

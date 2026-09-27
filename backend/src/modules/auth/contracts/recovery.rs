@@ -73,15 +73,11 @@ mod tests {
             serde_json::from_str(r#"{"email":"  Juan@Ejemplo.COM  "}"#).unwrap();
         assert!(input.validate().is_ok());
         assert_eq!(input.email, "juan@ejemplo.com");
-        let debil: ResetInput = serde_json::from_str(
-            r#"{"token":"abc","new_password":"corta"}"#,
-        )
-        .unwrap();
+        let debil: ResetInput =
+            serde_json::from_str(r#"{"token":"abc","new_password":"corta"}"#).unwrap();
         assert!(debil.validate().is_err());
-        let fuerte: ResetInput = serde_json::from_str(
-            r#"{"token":"abc","new_password":"Clave1234!"}"#,
-        )
-        .unwrap();
+        let fuerte: ResetInput =
+            serde_json::from_str(r#"{"token":"abc","new_password":"Clave1234!"}"#).unwrap();
         assert!(fuerte.validate().is_ok());
     }
 }

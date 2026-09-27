@@ -32,13 +32,11 @@
 <Field {label} {error} required={required ?? false}>
 	{#snippet children(id)}
 		<input
-			id={id}
+			{id}
 			{type}
 			{required}
 			bind:value
-			class="field-control placeholder:text-ink-600/50 {error
-				? 'field-control-error'
-				: ''}"
+			class="field-control placeholder:text-ink-600/50 {error ? 'field-control-error' : ''}"
 			{...rest}
 		/>
 	{/snippet}

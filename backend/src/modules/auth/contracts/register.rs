@@ -44,9 +44,8 @@ pub(crate) fn clave_fuerte(clave: &str) -> Result<(), validator::ValidationError
         Ok(())
     } else {
         let mut e = validator::ValidationError::new("clave_debil");
-        e.message = Some(
-            "la clave pide 8 caracteres con mayúscula, minúscula, dígito y especial".into(),
-        );
+        e.message =
+            Some("la clave pide 8 caracteres con mayúscula, minúscula, dígito y especial".into());
         Err(e)
     }
 }
@@ -55,10 +54,8 @@ fn opt_recortado<'de, D>(d: D) -> Result<Option<String>, D::Error>
 where
     D: serde::Deserializer<'de>,
 {
-    Option::<String>::deserialize(d).map(|o| {
-        o.map(|s| s.trim().to_string())
-            .filter(|s| !s.is_empty())
-    })
+    Option::<String>::deserialize(d)
+        .map(|o| o.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()))
 }
 
 /// Teléfono opcional: dígitos, +, espacios, guiones y paréntesis, 7 a 20 caracteres.
@@ -68,7 +65,10 @@ fn telefono_opt(t: &str) -> Result<(), validator::ValidationError> {
         && t.chars().all(|c| c.is_ascii_digit() || "+- ()".contains(c));
     if !bien {
         let mut e = validator::ValidationError::new("telefono_invalido");
-        e.message = Some("el teléfono pide 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis".into());
+        e.message = Some(
+            "el teléfono pide 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis"
+                .into(),
+        );
         return Err(e);
     }
     Ok(())

@@ -42,7 +42,9 @@ pub fn route() -> Entry {
             access: Access::Public,
             about: "Lee el detalle público de una posta",
             tag: "Postas",
-            docs: Some("No borrada y vigente; devuelve la fila aunque esté resuelta. Incluye `items` ordenados por position (vacío si no tiene). Borrada o expirada es 404 sin oráculo."),
+            docs: Some(
+                "No borrada y vigente; devuelve la fila aunque esté resuelta. Incluye `items` ordenados por position (vacío si no tiene). Borrada o expirada es 404 sin oráculo.",
+            ),
             request: None,
             request_example: None,
             responses: RESPONSES,

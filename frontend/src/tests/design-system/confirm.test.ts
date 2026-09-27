@@ -9,9 +9,9 @@ import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 describe('confirmDialog', () => {
 	it('request con busy rechaza con error explícito', async () => {
 		confirmDialog.request({ title: 'Uno', message: 'Primero' });
-		await expect(
-			confirmDialog.request({ title: 'Dos', message: 'Segundo' })
-		).rejects.toThrow('Ya hay una confirmación abierta');
+		await expect(confirmDialog.request({ title: 'Dos', message: 'Segundo' })).rejects.toThrow(
+			'Ya hay una confirmación abierta'
+		);
 		confirmDialog.cancel();
 	});
 

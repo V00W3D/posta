@@ -26,7 +26,9 @@ async fn crear_handler(
     let mut res = res::status(201).json(out);
     res.headers_mut().insert(
         actix_web::http::header::LOCATION,
-        location.parse().map_err(|e| AppError::internal(format!("location: {e}")))?,
+        location
+            .parse()
+            .map_err(|e| AppError::internal(format!("location: {e}")))?,
     );
     Ok(res)
 }
@@ -39,7 +41,8 @@ async fn turno_handler(
 ) -> Result<actix_web::HttpResponse, AppError> {
     let input = b.into_inner();
     <TurnoInput as validator::Validate>::validate(&input)?;
-    Ok(res::status(200).json(services::turno(Id::new(me.user_id), id.into_inner(), input.texto).await?))
+    Ok(res::status(200)
+        .json(services::turno(Id::new(me.user_id), id.into_inner(), input.texto).await?))
 }
 
 /// Publica el borrador como posta y responde 201 con `Location: /postas/{id}`.
@@ -53,7 +56,9 @@ async fn publicar_handler(
     let mut res = res::status(201).json(out);
     res.headers_mut().insert(
         actix_web::http::header::LOCATION,
-        location.parse().map_err(|e| AppError::internal(format!("location: {e}")))?,
+        location
+            .parse()
+            .map_err(|e| AppError::internal(format!("location: {e}")))?,
     );
     Ok(res)
 }
@@ -85,7 +90,9 @@ const CREAR_RESPONSES: &[DocResponse] = &[
         code: 201,
         schema: "BorradorOutput",
         about: "Borrador abierto con la primera respuesta del agente.",
-        example: Some(r#"{"borrador_id":"123e4567-e89b-12d3-a456-426614174000","respuesta":"¿A cuánto la vendés? Pasame el precio.","vista_previa":{"titulo":"Vendo bici","cuerpo":"Vendo bici","categoria":"venta_oferta","items":{},"faltante":["precio","moneda"]},"completa":false}"#),
+        example: Some(
+            r#"{"borrador_id":"123e4567-e89b-12d3-a456-426614174000","respuesta":"¿A cuánto la vendés? Pasame el precio.","vista_previa":{"titulo":"Vendo bici","cuerpo":"Vendo bici","categoria":"venta_oferta","items":{},"faltante":["precio","moneda"]},"completa":false}"#,
+        ),
     },
     SESION_401,
 ];
@@ -117,7 +124,9 @@ const DESCARTAR_RESPONSES: &[DocResponse] = &[
         code: 200,
         schema: "BorradorDescarte",
         about: "Borrador descartado.",
-        example: Some(r#"{"borrador_id":"123e4567-e89b-12d3-a456-426614174000","estado":"descartado"}"#),
+        example: Some(
+            r#"{"borrador_id":"123e4567-e89b-12d3-a456-426614174000","estado":"descartado"}"#,
+        ),
     },
     SESION_401,
     NO_ENCONTRADO_404,
@@ -133,7 +142,9 @@ pub fn crear_route() -> Entry {
             access: Access::Session,
             about: "Abre un borrador con el primer texto",
             tag: "Borradores",
-            docs: Some("Detecta la categoría por keywords, junta slots verbatim y pregunta lo primero que falta según la plantilla. Sin LLM: reglas deterministas."),
+            docs: Some(
+                "Detecta la categoría por keywords, junta slots verbatim y pregunta lo primero que falta según la plantilla. Sin LLM: reglas deterministas.",
+            ),
             request: Some("BorradorTurnoInput"),
             request_example: Some(r#"{"texto": "Vendo bici rodado 29 en Villa Luján"}"#),
             responses: CREAR_RESPONSES,
@@ -152,7 +163,9 @@ pub fn turno_route() -> Entry {
             access: Access::Session,
             about: "Suma un turno al borrador",
             tag: "Borradores",
-            docs: Some("Guarda el mensaje del vecino y la respuesta del agente con position correlativo. Ante ambigüedad pregunta, no corrige."),
+            docs: Some(
+                "Guarda el mensaje del vecino y la respuesta del agente con position correlativo. Ante ambigüedad pregunta, no corrige.",
+            ),
             request: Some("BorradorTurnoInput"),
             request_example: Some(r#"{"texto": "A 150000 pesos"}"#),
             responses: TURNO_RESPONSES,
@@ -171,7 +184,9 @@ pub fn publicar_route() -> Entry {
             access: Access::Session,
             about: "Publica el borrador como posta",
             tag: "Borradores",
-            docs: Some("Reutiliza la lógica del alta de postas y marca el borrador aprobado. Falla con 400 si todavía falta algo (ver `faltante`). Idempotente: repetirlo devuelve la posta ya creada."),
+            docs: Some(
+                "Reutiliza la lógica del alta de postas y marca el borrador aprobado. Falla con 400 si todavía falta algo (ver `faltante`). Idempotente: repetirlo devuelve la posta ya creada.",
+            ),
             request: None,
             request_example: None,
             responses: PUBLICAR_RESPONSES,

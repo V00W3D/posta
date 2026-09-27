@@ -49,61 +49,61 @@
  * ============================================================ */
 @theme {
 	/* Terracota quemada; --color-on-brand es su texto AA */
-	--color-brand:        #9C4A24;
-	--color-brand-ink:    #6B3015;
-	--color-brand-soft:   #EFE0D3;
-	--color-on-brand:     #FFFFFF;
+	--color-brand: #9c4a24;
+	--color-brand-ink: #6b3015;
+	--color-brand-soft: #efe0d3;
+	--color-on-brand: #ffffff;
 
-	--color-paper:        #FAF8F4;
-	--color-paper-raised: #FFFFFF;
+	--color-paper: #faf8f4;
+	--color-paper-raised: #ffffff;
 
-	--color-ink-900:      #17171A;
-	--color-ink-700:      #3A3B40;
-	--color-ink-600:      #5B5C62;
-	--color-ink-300:      #DFDBD1;
-	--color-ink-200:      #EBE7DE;
+	--color-ink-900: #17171a;
+	--color-ink-700: #3a3b40;
+	--color-ink-600: #5b5c62;
+	--color-ink-300: #dfdbd1;
+	--color-ink-200: #ebe7de;
 
 	/* Semánticos apagados, no "banderas de color" */
-	--color-success:      #4E6B43;
-	--color-success-deep: #31492B;
-	--color-caution:      #7A5F12;
-	--color-warning:      #96631A;
-	--color-danger:       #9A3A26;
+	--color-success: #4e6b43;
+	--color-success-deep: #31492b;
+	--color-caution: #7a5f12;
+	--color-warning: #96631a;
+	--color-danger: #9a3a26;
 
 	/* Scrim de overlays */
-	--color-scrim:        rgb(23 23 26 / 0.45);
+	--color-scrim: rgb(23 23 26 / 0.45);
 
 	/* Tablón: corcho día, marco madera y noche (antes hex sueltos en
 	 * TableroPapelitos.svelte; espejo único acá). Noche verificada §WCAG. */
-	--color-corcho:       #cfa96f;
-	--color-marco:        #5d4126;
-	--color-noche-panel:  #2e2417;
-	--color-noche-input:  #241b10;
-	--color-noche-texto:  #f4e8d0;
-	--color-noche-borde:  #171008;
+	--color-corcho: #cfa96f;
+	--color-marco: #5d4126;
+	--color-noche-panel: #2e2417;
+	--color-noche-input: #241b10;
+	--color-noche-texto: #f4e8d0;
+	--color-noche-borde: #171008;
 
 	/* Papelitos por categoría: espejo de papel.ts (la fuente del hex para
 	 * el cálculo de contraste es papel.ts; acá solo alias para CSS). */
-	--color-papel-venta:    #f7e8a8;
+	--color-papel-venta: #f7e8a8;
 	--color-papel-perdidos: #d8ecfa;
-	--color-papel-alerta:   #f3d3cb;
-	--color-cinta-venta:    #b3541e;
+	--color-papel-alerta: #f3d3cb;
+	--color-cinta-venta: #b3541e;
 	--color-cinta-perdidos: #2f6f9e;
-	--color-cinta-alerta:   #9a3a26;
+	--color-cinta-alerta: #9a3a26;
 
 	--font-display: 'Fraunces', Georgia, serif;
-	--font-body:    'Figtree', system-ui, sans-serif;
+	--font-body: 'Figtree', system-ui, sans-serif;
 
 	/* Escala tipográfica (ratio ~1.22, sobria) */
 	--text-display-xl: 2.75rem;
 	--text-display-lg: 1.875rem;
-	--text-display:    1.5rem;
+	--text-display: 1.5rem;
 	--text-display-sm: 1.25rem;
-	--text-body-lg:    1.0625rem; /* 17px = base 15px × 1.22² aprox */
-	--text-body:       0.9375rem; /* 15px base */
-	--text-button-sm:  0.8125rem; /* 13px: único peldaño fuera de la razón 1.22, solo botón sm y avatar masthead */
-	--text-caption:    0.75rem;
-	--text-micro:      0.6875rem;
+	--text-body-lg: 1.0625rem; /* 17px = base 15px × 1.22² aprox */
+	--text-body: 0.9375rem; /* 15px base */
+	--text-button-sm: 0.8125rem; /* 13px: único peldaño fuera de la razón 1.22, solo botón sm y avatar masthead */
+	--text-caption: 0.75rem;
+	--text-micro: 0.6875rem;
 
 	--radius-xs: 2px;
 	--radius-sm: 3px;
@@ -145,7 +145,9 @@ body {
 	letter-spacing: -0.006em;
 }
 
-h1, h2, h3 {
+h1,
+h2,
+h3 {
 	font-family: var(--font-display);
 	font-optical-sizing: auto;
 	letter-spacing: -0.015em;
@@ -256,12 +258,23 @@ a {
 /* Sacudida de formularios auth ante un error (antes vivía solo en
  * login: register la necesitaba pero no la tenía). */
 @keyframes auth-shake {
-	0%, 100% { transform: translateX(0); }
-	25% { transform: translateX(-5px); }
-	50% { transform: translateX(5px); }
-	75% { transform: translateX(-3px); }
+	0%,
+	100% {
+		transform: translateX(0);
+	}
+	25% {
+		transform: translateX(-5px);
+	}
+	50% {
+		transform: translateX(5px);
+	}
+	75% {
+		transform: translateX(-3px);
+	}
 }
-.animate-shake { animation: auth-shake 0.4s ease; }
+.animate-shake {
+	animation: auth-shake 0.4s ease;
+}
 
 /* La carpeta trae su propio @page y paginación en documento.css.
  * No se impone @page global: imprimir desde otra ruta no debe forzar A4. */
@@ -307,7 +320,7 @@ a {
 body {
 	background-color: var(--color-paper);
 	background-image:
-		radial-gradient(rgb(128 120 100 / 0.10) 1px, transparent 1px),
+		radial-gradient(rgb(128 120 100 / 0.1) 1px, transparent 1px),
 		linear-gradient(160deg, rgb(150 130 90 / 0.07), transparent 45%, rgb(60 50 40 / 0.06));
 	background-size:
 		22px 22px,

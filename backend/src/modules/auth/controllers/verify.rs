@@ -101,7 +101,9 @@ pub fn routes() -> Vec<Entry> {
                 access: Access::Session,
                 about: "Pide un código para el email",
                 tag: "Auth",
-                docs: Some("Genera un código de 6 dígitos, lo guarda hasheado (15 min) y lo manda por email de mentira (va al log, no hay SMTP real)."),
+                docs: Some(
+                    "Genera un código de 6 dígitos, lo guarda hasheado (15 min) y lo manda por email de mentira (va al log, no hay SMTP real).",
+                ),
                 request: Some("VerifyRequestInput"),
                 request_example: Some(r#"{"value": "juan@example.com"}"#),
                 responses: REQUEST_RESPONSES,
@@ -116,7 +118,9 @@ pub fn routes() -> Vec<Entry> {
                 access: Access::Session,
                 about: "Confirma el código del email",
                 tag: "Auth",
-                docs: Some("Compara el código por hash, marca el token usado y el email como verificado en la cuenta."),
+                docs: Some(
+                    "Compara el código por hash, marca el token usado y el email como verificado en la cuenta.",
+                ),
                 request: Some("VerifyConfirmInput"),
                 request_example: Some(r#"{"code": "123456"}"#),
                 responses: CONFIRM_RESPONSES,
@@ -131,7 +135,9 @@ pub fn routes() -> Vec<Entry> {
                 access: Access::Session,
                 about: "Pide un código para el teléfono",
                 tag: "Auth",
-                docs: Some("Genera un código de 6 dígitos, lo guarda hasheado (15 min) y lo manda por SMS de mentira (va al log, no hay proveedor real)."),
+                docs: Some(
+                    "Genera un código de 6 dígitos, lo guarda hasheado (15 min) y lo manda por SMS de mentira (va al log, no hay proveedor real).",
+                ),
                 request: Some("VerifyRequestInput"),
                 request_example: Some(r#"{"value": "+5493811234567"}"#),
                 responses: REQUEST_RESPONSES,
@@ -146,7 +152,9 @@ pub fn routes() -> Vec<Entry> {
                 access: Access::Session,
                 about: "Confirma el código del teléfono",
                 tag: "Auth",
-                docs: Some("Compara el código por hash, marca el token usado y el teléfono como verificado en la cuenta."),
+                docs: Some(
+                    "Compara el código por hash, marca el token usado y el teléfono como verificado en la cuenta.",
+                ),
                 request: Some("VerifyConfirmInput"),
                 request_example: Some(r#"{"code": "123456"}"#),
                 responses: CONFIRM_RESPONSES,

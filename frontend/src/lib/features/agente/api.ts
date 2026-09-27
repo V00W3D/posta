@@ -44,11 +44,12 @@ export const agenteApi = {
 
 	/** Publica el borrador como posta (201; 400 si todavía falta algo; clave = Idempotency-Key). */
 	publicar: (id: string, clave?: string): Promise<Posta> =>
-		http.post<Posta>(`/borradores/${id}/publicar`, undefined, { headers: cabezaIdempotencia(clave) }),
+		http.post<Posta>(`/borradores/${id}/publicar`, undefined, {
+			headers: cabezaIdempotencia(clave)
+		}),
 
 	/** Descarta el borrador (200). */
-	descartar: (id: string): Promise<DescarteOutput> =>
-		http.del<DescarteOutput>(`/borradores/${id}`)
+	descartar: (id: string): Promise<DescarteOutput> => http.del<DescarteOutput>(`/borradores/${id}`)
 };
 
 /** Salida de POST /voz/transcribir: texto en español + duración. */

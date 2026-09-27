@@ -36,7 +36,12 @@ export function esEventoTablero(v: unknown): v is EventoTablero {
 	if (typeof v !== 'object' || v === null) return false;
 	const o = v as Record<string, unknown>;
 	if (typeof o['id'] !== 'string' || o['id'].length === 0) return false;
-	if ('actor' in o && o['actor'] !== null && o['actor'] !== undefined && typeof o['actor'] !== 'string')
+	if (
+		'actor' in o &&
+		o['actor'] !== null &&
+		o['actor'] !== undefined &&
+		typeof o['actor'] !== 'string'
+	)
 		return false;
 	if (o['tipo'] === 'movida') return typeof o['x'] === 'number' && typeof o['y'] === 'number';
 	return o['tipo'] === 'creada' || o['tipo'] === 'resuelta' || o['tipo'] === 'borrada';

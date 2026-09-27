@@ -72,7 +72,9 @@
 		const e = estado(canal);
 		if (!e.destino.trim()) {
 			e.error =
-				canal === 'email' ? 'Completá tu email.' : 'Completá tu teléfono con + (ej.: +5493811234567).';
+				canal === 'email'
+					? 'Completá tu email.'
+					: 'Completá tu teléfono con + (ej.: +5493811234567).';
 			return;
 		}
 		if (e.cooldown > 0 || e.cargandoPedir) return;
@@ -110,10 +112,7 @@
 					: await verifyApi.confirmarTelefono(e.codigo.trim());
 			if (r.verified) {
 				e.verificado = true;
-				toast.show(
-					'success',
-					canal === 'email' ? 'Email verificado' : 'Teléfono verificado'
-				);
+				toast.show('success', canal === 'email' ? 'Email verificado' : 'Teléfono verificado');
 			}
 		} catch (err) {
 			e.error = err instanceof Error ? err.message : 'Código inválido, reintentá.';
@@ -131,12 +130,16 @@
 		<div class="mb-1 flex items-center gap-2">
 			<h2 class="font-display text-lg font-semibold text-ink-900">{titulo}</h2>
 			{#if e.verificado}
-				<span class="bg-success px-1.5 py-0.5 text-caption font-medium text-on-brand">verificado</span>
+				<span class="bg-success px-1.5 py-0.5 text-caption font-medium text-on-brand"
+					>verificado</span
+				>
 			{/if}
 		</div>
 		<p class="mb-4 text-caption text-ink-600">{bajada}</p>
 		{#if e.verificado}
-			<p class="text-body text-ink-700">Listo, tu {canal === 'email' ? 'email' : 'teléfono'} quedó verificado.</p>
+			<p class="text-body text-ink-700">
+				Listo, tu {canal === 'email' ? 'email' : 'teléfono'} quedó verificado.
+			</p>
 		{:else}
 			<div class="space-y-3">
 				<div class="flex flex-col gap-2 sm:flex-row sm:items-end">
@@ -156,7 +159,11 @@
 						loading={e.cargandoPedir}
 						disabled={e.cargandoPedir || e.cooldown > 0}
 					>
-						{e.cooldown > 0 ? `Reenviar en ${e.cooldown}s` : e.pedido ? 'Reenviar código' : 'Pedir código'}
+						{e.cooldown > 0
+							? `Reenviar en ${e.cooldown}s`
+							: e.pedido
+								? 'Reenviar código'
+								: 'Pedir código'}
 					</Button>
 				</div>
 				{#if e.pedido}

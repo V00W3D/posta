@@ -55,8 +55,7 @@ export class ApiError extends Error {
 
 /** Base configurable por entorno (`VITE_API_URL`, único prefijo que expone
  *  Vite por `import.meta.env`); fallback al backend local. */
-export const BASE_URL: string =
-	import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8080';
+export const BASE_URL: string = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8080';
 
 export interface RequestOptions extends RequestInit {
 	/** Params serializados con URLSearchParams (números incluidos). */
@@ -89,8 +88,7 @@ async function toApiError(res: Response): Promise<ApiError> {
 	let code: string | undefined;
 	try {
 		const body = (await res.json()) as
-			| { error?: { message?: string; code?: string } | string }
-			| undefined;
+			{ error?: { message?: string; code?: string } | string } | undefined;
 		const err = body?.error;
 		if (typeof err === 'string') {
 			message = err;
@@ -135,7 +133,11 @@ function expulsarSesion(path: string): void {
 	);
 }
 
-function lockStore(): { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void } | null {
+function lockStore(): {
+	getItem(k: string): string | null;
+	setItem(k: string, v: string): void;
+	removeItem(k: string): void;
+} | null {
 	if (!browser) return null;
 	try {
 		return localStorage;
@@ -145,7 +147,10 @@ function lockStore(): { getItem(k: string): string | null; setItem(k: string, v:
 }
 
 /** Espera que otra pestaña suelte el lock (poll cada 200ms, hasta 5s). */
-function esperarLockSuelto(store: { getItem(k: string): string | null }, timeoutMs = 5000): Promise<void> {
+function esperarLockSuelto(
+	store: { getItem(k: string): string | null },
+	timeoutMs = 5000
+): Promise<void> {
 	const inicio = Date.now();
 	return new Promise((resolve) => {
 		function turno(): void {
@@ -194,9 +199,10 @@ async function rotarRefresh(): Promise<boolean> {
 				return false;
 			}
 			if (!res.ok) return false;
-			const payload = (await res.json().catch(() => null)) as
-				| { data?: { token?: string }; token?: string }
-				| null;
+			const payload = (await res.json().catch(() => null)) as {
+				data?: { token?: string };
+				token?: string;
+			} | null;
 			const token =
 				(payload !== null && typeof payload === 'object' && 'data' in payload
 					? (payload as { data?: { token?: string } }).data?.token

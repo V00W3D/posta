@@ -43,7 +43,12 @@
 	} from '$lib/domain/posta';
 	import { categorias } from '$lib/stores/categorias.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
-	import { validateTitulo, validateCuerpo, validateCoords, validateFoto } from '$lib/utils/validation';
+	import {
+		validateTitulo,
+		validateCuerpo,
+		validateCoords,
+		validateFoto
+	} from '$lib/utils/validation';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Select from '$lib/design-system/primitives/Select.svelte';
@@ -141,7 +146,8 @@
 	}));
 
 	const publicar = createAction(
-		async (state: PostaFormState, clave: string) => postasApi.crear(toPostaInput(state, esquema), clave),
+		async (state: PostaFormState, clave: string) =>
+			postasApi.crear(toPostaInput(state, esquema), clave),
 		{
 			ok: '¡Posta publicada!',
 			fallback: 'Error inesperado al publicar',
@@ -177,12 +183,27 @@
 			return;
 		}
 		const invalido =
-			validateTitulo(titulo) ?? validateCuerpo(cuerpo) ?? validateFoto(foto) ?? validateCoords(lat, lng);
+			validateTitulo(titulo) ??
+			validateCuerpo(cuerpo) ??
+			validateFoto(foto) ??
+			validateCoords(lat, lng);
 		if (invalido) {
 			toast.show('error', invalido);
 			return;
 		}
-		const estado: PostaFormState = { categoria, titulo, cuerpo, etiqueta, foto, zona, lat, lng, regla, extras, estilo: { borde, intensidad, textura, fuente, tinta } };
+		const estado: PostaFormState = {
+			categoria,
+			titulo,
+			cuerpo,
+			etiqueta,
+			foto,
+			zona,
+			lat,
+			lng,
+			regla,
+			extras,
+			estilo: { borde, intensidad, textura, fuente, tinta }
+		};
 		const faltaPlantilla = validarPlantilla(estado, esquema);
 		if (faltaPlantilla) {
 			toast.show('error', faltaPlantilla);
@@ -196,11 +217,17 @@
 		// Se publica sin ubicación (la ubicación es opcional); solo un punto
 		// verificado como fuera del área o con error de red bloquea el submit.
 		if (lat !== null && lng !== null && zonaEstado === 'outside') {
-			toast.show('error', 'Ese punto está fuera del área verificada: elegí otro o limpiá la ubicación');
+			toast.show(
+				'error',
+				'Ese punto está fuera del área verificada: elegí otro o limpiá la ubicación'
+			);
 			return;
 		}
 		if (lat !== null && lng !== null && (zonaEstado === 'error' || zonaEstado === 'loading')) {
-			toast.show('error', 'Todavía no se verificó la ubicación: esperá un momento o limpiá la ubicación');
+			toast.show(
+				'error',
+				'Todavía no se verificó la ubicación: esperá un momento o limpiá la ubicación'
+			);
 			return;
 		}
 		// Límites de tag/zona: no hay fuente backend/frontend que los fije
@@ -259,7 +286,7 @@
 			placeholder="https://…"
 		/>
 
-	{#if nEsquema > 0}
+		{#if nEsquema > 0}
 			<!-- Campos extra de la plantilla de la categoría.
 				NOTA: el each va sin key y el `{#if}` mira el espejo
 				numérico: con keys o con `.length` directo el bloque
@@ -280,8 +307,8 @@
 						/>
 					{:else if renglon.kind === 'location'}
 						<p class="text-sm text-ink-600">
-							{renglon.label_es}{renglon.required ? ' *' : ''} — se completa con el
-							punto elegido en Ubicación: abrí la sección 02 y marcá el punto.
+							{renglon.label_es}{renglon.required ? ' *' : ''} — se completa con el punto elegido en Ubicación:
+							abrí la sección 02 y marcá el punto.
 							{#if renglon.hint}<span class="block text-xs">{renglon.hint}</span>{/if}
 						</p>
 					{:else}
@@ -306,7 +333,7 @@
 	<div class="mt-6 border-t border-ink-200 pt-4">
 		<button
 			type="button"
-			class="flex w-full cursor-pointer items-center gap-1.5 type-kicker text-ink-900 transition-colors hover:text-brand"
+			class="type-kicker flex w-full cursor-pointer items-center gap-1.5 text-ink-900 transition-colors hover:text-brand"
 			onclick={() => (mostrarUbicacion = !mostrarUbicacion)}
 		>
 			{#if mostrarUbicacion}
@@ -371,7 +398,7 @@
 				/>
 			</label>
 		</div>
-		<PostaPapelPreview {borde} {intensidad} {textura} {fuente} {tinta} titulo={titulo} />
+		<PostaPapelPreview {borde} {intensidad} {textura} {fuente} {tinta} {titulo} />
 	</div>
 
 	<!-- Acciones -->

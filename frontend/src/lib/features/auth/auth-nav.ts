@@ -36,10 +36,7 @@ export function activarAuthNav(ruta: '/login' | '/register'): () => void {
  * Acciones táctiles para el `<main>` de auth: swipe <- va a register,
  * swipe -> vuelve a login. Umbral 60px para no pelear con el scroll.
  */
-export function swipeAuth(
-	nodo: HTMLElement,
-	ruta: '/login' | '/register'
-): { destroy(): void } {
+export function swipeAuth(nodo: HTMLElement, ruta: '/login' | '/register'): { destroy(): void } {
 	let inicioX: number | null = null;
 	const tocar = (e: TouchEvent) => {
 		inicioX = e.touches[0].clientX;

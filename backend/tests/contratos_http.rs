@@ -161,7 +161,11 @@ async fn loguear(
         .filter_map(|v| v.to_str().ok().map(|s| s.to_string()))
         .find(|s| s.starts_with("posta_rt="))
         .expect("login fija cookie posta_rt");
-    let cruda = cookie["posta_rt=".len()..].split(';').next().unwrap().to_string();
+    let cruda = cookie["posta_rt=".len()..]
+        .split(';')
+        .next()
+        .unwrap()
+        .to_string();
     let b: serde_json::Value = test::read_body_json(resp).await;
     (b["token"].as_str().unwrap().to_string(), cruda)
 }
@@ -197,7 +201,10 @@ static SERIE: Mutex<()> = Mutex::new(());
 macro_rules! necesita_db {
     () => {{
         if !ensure_db().await {
-            eprintln!("sin TEST_DATABASE_URL ni base alcanzable: salto {}", module_path!());
+            eprintln!(
+                "sin TEST_DATABASE_URL ni base alcanzable: salto {}",
+                module_path!()
+            );
             return;
         }
         // Se mantiene vivo hasta el fin del caso para serializarlo.
@@ -217,7 +224,10 @@ async fn deberia_registrar_y_loguear() {
         .to_request();
     let resp = test::call_service(&app, req).await;
     assert_eq!(resp.status().as_u16(), 201);
-    assert!(resp.headers().contains_key("location"), "register trae Location");
+    assert!(
+        resp.headers().contains_key("location"),
+        "register trae Location"
+    );
     let b: serde_json::Value = test::read_body_json(resp).await;
     assert!(b["user_id"].as_str().is_some());
     let (token, _cookie) = loguear(&app, &suf).await;
@@ -417,7 +427,10 @@ async fn deberia_paginar_postas() {
     let resp = test::call_service(&app, req).await;
     assert_eq!(resp.status().as_u16(), 200);
     let b: serde_json::Value = test::read_body_json(resp).await;
-    assert!(b.is_array() && b.as_array().unwrap().len() <= 1, "?limit=1 trae una sola");
+    assert!(
+        b.is_array() && b.as_array().unwrap().len() <= 1,
+        "?limit=1 trae una sola"
+    );
     limpiar(&url, &suf).await;
 }
 
@@ -489,5 +502,8 @@ async fn deberia_ws_tablero_handshake_y_presencia() {
     let mut pay = vec![0u8; len];
     s.read_exact(&mut pay).await.expect("payload presencia");
     let msg = String::from_utf8_lossy(&pay).to_string();
-    assert!(msg.contains("presencia"), "primer mensaje es presencia: {msg}");
+    assert!(
+        msg.contains("presencia"),
+        "primer mensaje es presencia: {msg}"
+    );
 }

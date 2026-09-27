@@ -24,10 +24,7 @@ export async function loadPaged(): Promise<new () => PagedPreviewer> {
 }
 
 /** Espera fuentes, imágenes y expone bandera data-carpeta-lista. */
-export async function esperarLista(
-	origen: HTMLElement,
-	timeoutMs = 10000
-): Promise<void> {
+export async function esperarLista(origen: HTMLElement, timeoutMs = 10000): Promise<void> {
 	const conLimite = async <T>(p: Promise<T>, ms: number): Promise<T | null> => {
 		let t: ReturnType<typeof setTimeout> | undefined;
 		try {

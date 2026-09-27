@@ -19,17 +19,26 @@ afterEach(() => {
 
 describe('http.get', () => {
 	it('desenvuelve `{data}`', async () => {
-		vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ data: [1, 2] })));
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => jsonResponse({ data: [1, 2] }))
+		);
 		expect(await http.get<number[]>('/x')).toEqual([1, 2]);
 	});
 
 	it('devuelve el body tal cual si no hay `data`', async () => {
-		vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ ok: true })));
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => jsonResponse({ ok: true }))
+		);
 		expect(await http.get<{ ok: boolean }>('/x')).toEqual({ ok: true });
 	});
 
 	it('resuelve undefined en 204', async () => {
-		vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 204 })));
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => new Response(null, { status: 204 }))
+		);
 		expect(await http.del<void>('/x')).toBeUndefined();
 	});
 
@@ -194,7 +203,10 @@ describe('ApiError', () => {
 	});
 
 	it('parsea `{error: string}`', async () => {
-		vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ error: 'Roto' }, 500)));
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => jsonResponse({ error: 'Roto' }, 500))
+		);
 		const err = await http.get('/x').catch((e: unknown) => e);
 		expect((err as ApiError).message).toBe('Roto');
 		expect((err as ApiError).status).toBe(500);

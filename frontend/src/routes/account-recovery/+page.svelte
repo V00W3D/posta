@@ -91,7 +91,9 @@
 <main class="mx-auto w-full max-w-2xl px-4 py-8">
 	<AuthHeader
 		titulo="Recuperar contraseña"
-		bajada={paso === 1 ? 'Te mandamos un token a tu email.' : 'Pegá el token y elegí tu clave nueva.'}
+		bajada={paso === 1
+			? 'Te mandamos un token a tu email.'
+			: 'Pegá el token y elegí tu clave nueva.'}
 		volverHref="/login"
 		volverTexto="← Volver al login"
 	>
@@ -111,7 +113,14 @@
 				autocomplete="email"
 			/>
 			{#if error}<ErrorBanner message={error} />{/if}
-			<Button variant="brand" size="md" type="submit" loading={cargando} disabled={cargando} class="min-h-[44px] w-full">
+			<Button
+				variant="brand"
+				size="md"
+				type="submit"
+				loading={cargando}
+				disabled={cargando}
+				class="min-h-[44px] w-full"
+			>
 				{cargando ? 'Enviando…' : 'Mandar token'}
 			</Button>
 		</form>
@@ -126,7 +135,12 @@
 				autocomplete="one-time-code"
 			/>
 			<div>
-				<PasswordField label="Clave nueva" bind:value={clave} required autocomplete="new-password" />
+				<PasswordField
+					label="Clave nueva"
+					bind:value={clave}
+					required
+					autocomplete="new-password"
+				/>
 				{#if clave}
 					<ul class="mt-2 space-y-1 text-body">
 						{#each [['8 caracteres como mínimo', checks.len], ['1 mayúscula', checks.may], ['1 minúscula', checks.min], ['1 número', checks.dig], ['1 caracter especial', checks.esp]] as [texto, ok]}
@@ -144,7 +158,9 @@
 							<span class="ml-1 text-caption text-ink-600">{checks.etiqueta}</span>
 						</div>
 					{/if}
-					{#if !okClave}<p class="mt-1 text-caption text-danger">Falta alguna regla de arriba.</p>{/if}
+					{#if !okClave}<p class="mt-1 text-caption text-danger">
+							Falta alguna regla de arriba.
+						</p>{/if}
 				{/if}
 			</div>
 			<PasswordField
@@ -155,11 +171,20 @@
 				error={!coinciden ? 'No coincide con la clave nueva.' : ''}
 			/>
 			{#if error}<ErrorBanner message={error} />{/if}
-			<Button variant="brand" size="md" type="submit" loading={cargando} disabled={cargando} class="min-h-[44px] w-full">
+			<Button
+				variant="brand"
+				size="md"
+				type="submit"
+				loading={cargando}
+				disabled={cargando}
+				class="min-h-[44px] w-full"
+			>
 				{cargando ? 'Guardando…' : 'Guardar clave nueva'}
 			</Button>
 			<p class="text-center text-body">
-				<button type="button" class="underline hover:text-brand" onclick={() => (paso = 1)}>← Pedir otro token</button>
+				<button type="button" class="underline hover:text-brand" onclick={() => (paso = 1)}
+					>← Pedir otro token</button
+				>
 			</p>
 		</form>
 	{/if}

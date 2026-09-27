@@ -62,7 +62,23 @@
 		ancho?: number;
 	}
 
-	let { posta, x, y, z = 0, fajo = false, ajena = false, fantasma = false, resalta = false, onmover, onfrente, onchange, hermanos = [], onarrastre, alfiler = false, ancho = 320 }: Props = $props();
+	let {
+		posta,
+		x,
+		y,
+		z = 0,
+		fajo = false,
+		ajena = false,
+		fantasma = false,
+		resalta = false,
+		onmover,
+		onfrente,
+		onchange,
+		hermanos = [],
+		onarrastre,
+		alfiler = false,
+		ancho = 320
+	}: Props = $props();
 
 	/** Cara visible: false = frente, true = dorso. */
 	let girada = $state(false);
@@ -177,7 +193,10 @@
 			voltear();
 			return;
 		}
-		if ((e.key === 'Enter' || e.key === ' ') && !(e.target as HTMLElement).closest('button, a, input, textarea')) {
+		if (
+			(e.key === 'Enter' || e.key === ' ') &&
+			!(e.target as HTMLElement).closest('button, a, input, textarea')
+		) {
 			e.preventDefault();
 			detalleAbierto = true;
 		}
@@ -217,21 +236,29 @@
 
 <div
 	bind:this={nodo}
-	class="absolute touch-none papel-drag"
+	class="papel-drag absolute touch-none"
 	class:arrastrando
 	class:girada
 	class:fajo
 	class:ajena
 	class:fantasma
 	class:resalta
-	style="left: {px}px; top: {py}px; z-index: {arrastrando ? 50 : z}; width: {ancho}px; {movible ? 'cursor: grab;' : 'cursor: pointer;'}"
+	style="left: {px}px; top: {py}px; z-index: {arrastrando ? 50 : z}; width: {ancho}px; {movible
+		? 'cursor: grab;'
+		: 'cursor: pointer;'}"
 	role="button"
 	tabindex="0"
-	aria-label="Papelito {posta.titulo}{fajo ? ' (hay más papeles encima)' : ''}. Tocá para ver el detalle, click derecho o tecla V para voltearlo{movible ? ', mantené para moverlo' : ''}"
-	title="Tocá para ver el detalle · click derecho o tecla V para voltear{movible ? ' · mantené para mover' : ''}"
-	onpointerdown={onpointerdown}
-	onpointermove={onpointermove}
-	onpointerup={onpointerup}
+	aria-label="Papelito {posta.titulo}{fajo
+		? ' (hay más papeles encima)'
+		: ''}. Tocá para ver el detalle, click derecho o tecla V para voltearlo{movible
+		? ', mantené para moverlo'
+		: ''}"
+	title="Tocá para ver el detalle · click derecho o tecla V para voltear{movible
+		? ' · mantené para mover'
+		: ''}"
+	{onpointerdown}
+	{onpointermove}
+	{onpointerup}
 	oncontextmenu={oncontexto}
 	onkeydown={ontecla}
 >
@@ -250,11 +277,13 @@
 					>
 					<span class="truncate">{posta.author_username || 'Vecino'}</span>
 				</p>
-				<h3 class="font-display mt-2 text-body-lg leading-snug font-semibold text-ink-900">
+				<h3 class="mt-2 font-display text-body-lg leading-snug font-semibold text-ink-900">
 					{posta.titulo}
 				</h3>
 				{#if pm}
-					<p class="etiqueta-precio mt-2 inline-block text-body font-bold text-ink-900">{formatearPrecio(pm.precio, pm.moneda)}</p>
+					<p class="etiqueta-precio mt-2 inline-block text-body font-bold text-ink-900">
+						{formatearPrecio(pm.precio, pm.moneda)}
+					</p>
 				{/if}
 				<p class="mt-1 flex items-center gap-1 text-caption text-ink-600">
 					<ZonaBadge zone={posta.zone} />
@@ -276,14 +305,21 @@
 			<!-- Dorso: cuerpo, detalles, zona -->
 			<div class="cara dorso border border-ink-200 p-4" style="border-top: 2px solid {accent};">
 				{#if pm}
-					<p class="text-body font-semibold text-ink-900">{formatearPrecio(pm.precio, pm.moneda)}</p>
+					<p class="text-body font-semibold text-ink-900">
+						{formatearPrecio(pm.precio, pm.moneda)}
+					</p>
 				{/if}
 				{#if posta.cuerpo}
-					<p class="mt-1 max-h-28 overflow-auto text-body leading-relaxed text-ink-700">{posta.cuerpo}</p>
+					<p class="mt-1 max-h-28 overflow-auto text-body leading-relaxed text-ink-700">
+						{posta.cuerpo}
+					</p>
 				{/if}
 				<p class="mt-2 flex items-center gap-1 text-caption text-ink-600">
 					<ZonaBadge zone={posta.zone} />
-					<span>· {relativo} <span class="sr-only">({formatoFechaSeguro(posta.created_at)})</span></span>
+					<span
+						>· {relativo}
+						<span class="sr-only">({formatoFechaSeguro(posta.created_at)})</span></span
+					>
 				</p>
 				<div class="mt-2 flex flex-wrap gap-1">
 					<Badge color={accent}>{categorias.etiquetaDe(posta.categoria)}</Badge>
@@ -318,7 +354,12 @@
 	{/if}
 	<div class="mt-4 flex flex-wrap gap-2">
 		{#if esAutor && !posta.resolved}
-			<Button variant="secondary" size="sm" loading={resolver.pending} onclick={() => resolver.run()}>
+			<Button
+				variant="secondary"
+				size="sm"
+				loading={resolver.pending}
+				onclick={() => resolver.run()}
+			>
 				Resolver
 			</Button>
 			<Button variant="danger" size="sm" loading={borrador.pending} onclick={handleDelete}>
@@ -408,9 +449,18 @@
 		pointer-events: none;
 	}
 	@keyframes clavar {
-		0% { transform: translateX(-50%) translateY(-26px) scale(1.4); opacity: 0; }
-		60% { transform: translateX(-50%) translateY(2px) scale(1); opacity: 1; }
-		100% { transform: translateX(-50%) translateY(0); opacity: 1; }
+		0% {
+			transform: translateX(-50%) translateY(-26px) scale(1.4);
+			opacity: 0;
+		}
+		60% {
+			transform: translateX(-50%) translateY(2px) scale(1);
+			opacity: 1;
+		}
+		100% {
+			transform: translateX(-50%) translateY(0);
+			opacity: 1;
+		}
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.alfiler {

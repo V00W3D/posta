@@ -27,7 +27,9 @@
 <div
 	class="papel-preview textura-{textura} fuente-{fuente} mt-3 border border-ink-200 px-4 py-3"
 	class:papel-recortado={clip !== null}
-	style="{clip ? `clip-path: ${clip};` : ''} background-color: {fondo}; filter: drop-shadow(0 4px 10px rgb(23 23 26 / 0.18));"
+	style="{clip
+		? `clip-path: ${clip};`
+		: ''} background-color: {fondo}; filter: drop-shadow(0 4px 10px rgb(23 23 26 / 0.18));"
 	aria-hidden="true"
 >
 	<p class="preview-titulo">{titulo.trim() || 'Tu título acá'}</p>

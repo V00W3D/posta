@@ -4,7 +4,13 @@
 // DEFINES: casos nominales, límites y mal uso de parsearEventoTablero.
 
 import { describe, expect, it } from 'vitest';
-import { esEventoTablero, esperaReintento, parsearEventoTablero, textoActividad, textoPresencia } from '$lib/features/postas/vivo';
+import {
+	esEventoTablero,
+	esperaReintento,
+	parsearEventoTablero,
+	textoActividad,
+	textoPresencia
+} from '$lib/features/postas/vivo';
 
 describe('vivo: eventos del tablero', () => {
 	it('acepta movida con coords', () => {
@@ -35,10 +41,16 @@ describe('vivo: eventos del tablero', () => {
 	});
 
 	it('acepta actor opcional y muestra Alguien si falta', () => {
-		expect(parsearEventoTablero('{"tipo":"movida","id":"a","x":1,"y":2,"actor":"beto"}')).toMatchObject({ actor: 'beto' });
+		expect(
+			parsearEventoTablero('{"tipo":"movida","id":"a","x":1,"y":2,"actor":"beto"}')
+		).toMatchObject({ actor: 'beto' });
 		expect(parsearEventoTablero('{"tipo":"creada","id":"a"}')).toMatchObject({ tipo: 'creada' });
-		expect(textoActividad({ tipo: 'movida', id: 'a', x: 1, y: 2, actor: 'Beto' }, 'Mochila')).toBe('Beto movió «Mochila»');
-		expect(textoActividad({ tipo: 'creada', id: 'a', actor: null }, 'Bici')).toBe('Alguien publicó «Bici»');
+		expect(textoActividad({ tipo: 'movida', id: 'a', x: 1, y: 2, actor: 'Beto' }, 'Mochila')).toBe(
+			'Beto movió «Mochila»'
+		);
+		expect(textoActividad({ tipo: 'creada', id: 'a', actor: null }, 'Bici')).toBe(
+			'Alguien publicó «Bici»'
+		);
 	});
 
 	it('acepta presencia sin id y frasea el conteo', () => {

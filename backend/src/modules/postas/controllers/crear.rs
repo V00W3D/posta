@@ -34,12 +34,12 @@ async fn handler(
     if let Some(ref k) = key
         && let Some((cuerpo, location)) = idempotencia::buscar(&me.user_id, k)
     {
-        return Ok(actix_web::HttpResponse::build(
-            actix_web::http::StatusCode::CREATED,
-        )
-        .insert_header((actix_web::http::header::LOCATION, location))
-        .content_type("application/json")
-        .body(cuerpo));
+        return Ok(
+            actix_web::HttpResponse::build(actix_web::http::StatusCode::CREATED)
+                .insert_header((actix_web::http::header::LOCATION, location))
+                .content_type("application/json")
+                .body(cuerpo),
+        );
     }
     let input = b.into_inner();
     <CrearInput as validator::Validate>::validate(&input)?;
@@ -49,17 +49,19 @@ async fn handler(
         .map_err(|e| AppError::internal(format!("serializar posta: {e}")))?;
     if let Some(k) = key {
         idempotencia::guardar(&me.user_id, &k, cuerpo.clone(), location.clone());
-        return Ok(actix_web::HttpResponse::build(
-            actix_web::http::StatusCode::CREATED,
-        )
-        .insert_header((actix_web::http::header::LOCATION, location))
-        .content_type("application/json")
-        .body(cuerpo));
+        return Ok(
+            actix_web::HttpResponse::build(actix_web::http::StatusCode::CREATED)
+                .insert_header((actix_web::http::header::LOCATION, location))
+                .content_type("application/json")
+                .body(cuerpo),
+        );
     }
     let mut res = res::status(201).json(out);
     res.headers_mut().insert(
         actix_web::http::header::LOCATION,
-        location.parse().map_err(|e| AppError::internal(format!("location: {e}")))?,
+        location
+            .parse()
+            .map_err(|e| AppError::internal(format!("location: {e}")))?,
     );
     Ok(res)
 }
@@ -77,7 +79,9 @@ const RESPONSES: &[DocResponse] = &[
         code: 400,
         schema: "ErrorEnvelope",
         about: "El header `Idempotency-Key` trae un valor que no es uuid v4.",
-        example: Some(r#"{"error":{"code":"VALIDATION","message":"Datos inválidos: Idempotency-Key inválida: mandá un uuid v4"}}"#),
+        example: Some(
+            r#"{"error":{"code":"VALIDATION","message":"Datos inválidos: Idempotency-Key inválida: mandá un uuid v4"}}"#,
+        ),
     },
     DocResponse {
         code: 401,
@@ -97,7 +101,9 @@ pub fn route() -> Entry {
             access: Access::Session,
             about: "Publica una posta",
             tag: "Postas",
-            docs: Some("Valida título 3–120, cuerpo hasta 2000, lat/lng juntos o ausentes y categoría del catálogo; la autoría es la del token portador. Header opcional `Idempotency-Key: <uuid v4>`: el primer alta guarda (usuario, key) → (201 + body + Location) en memoria 24h y los reintentos con la misma key reusan esa respuesta sin crear otra posta (una sola instancia; multi-instancia puede duplicar). Formato inválido → 400; misma key de otro usuario crea normal; sin header el comportamiento no cambia."),
+            docs: Some(
+                "Valida título 3–120, cuerpo hasta 2000, lat/lng juntos o ausentes y categoría del catálogo; la autoría es la del token portador. Header opcional `Idempotency-Key: <uuid v4>`: el primer alta guarda (usuario, key) → (201 + body + Location) en memoria 24h y los reintentos con la misma key reusan esa respuesta sin crear otra posta (una sola instancia; multi-instancia puede duplicar). Formato inválido → 400; misma key de otro usuario crea normal; sin header el comportamiento no cambia.",
+            ),
             request: Some("PostaInput"),
             request_example: Some(
                 r#"{

@@ -13,10 +13,7 @@ use crate::utils::routes::{Access, DocResponse, Entry, Method, RouteSpec};
 /// Suscribe al WS del tablero y reemite cada evento del hub hasta el corte.
 /// Solo lectura: los mensajes del cliente se ignoran (ping lo manda el server
 /// cada 5s y si no hay pong en 10s se poda la conexión muerta).
-async fn handler(
-    req: HttpRequest,
-    cuerpo: web::Payload,
-) -> Result<HttpResponse, AppError> {
+async fn handler(req: HttpRequest, cuerpo: web::Payload) -> Result<HttpResponse, AppError> {
     let ip = req
         .connection_info()
         .realip_remote_addr()
@@ -33,13 +30,17 @@ async fn handler(
     }
     if !crate::utils::limites::intentar_ws(&ip) {
         tracing::info!(ip = %ip, motivo = "cupo_lleno", "ws rechazado");
-        return Err(AppError::Unavailable("cupo de tablero en vivo agotado".to_string()));
+        return Err(AppError::Unavailable(
+            "cupo de tablero en vivo agotado".to_string(),
+        ));
     }
     let (resp, mut sesion, entrada) = match actix_ws::handle(&req, cuerpo) {
         Ok(t) => t,
         Err(_) => {
             crate::utils::limites::liberar_ws(&ip);
-            return Err(AppError::Validation("no fue un handshake websocket válido".to_string()));
+            return Err(AppError::Validation(
+                "no fue un handshake websocket válido".to_string(),
+            ));
         }
     };
     // R26: connection_id corto por conexión, solo para logs (no viaja al
@@ -116,10 +117,10 @@ async fn handler(
             }
         };
         let _ = sesion.close(None).await;
-    crate::utils::limites::liberar_ws(&ip);
-    let n = crate::utils::limites::ws_activos();
-    vivo::presencia(n);
-    tracing::info!(connection_id = %connection_id, motivo, activos = n, "ws desconectado");
+        crate::utils::limites::liberar_ws(&ip);
+        let n = crate::utils::limites::ws_activos();
+        vivo::presencia(n);
+        tracing::info!(connection_id = %connection_id, motivo, activos = n, "ws desconectado");
     });
     Ok(resp)
 }
@@ -155,7 +156,9 @@ pub fn route() -> Entry {
             access: Access::Public,
             about: "Tablero en vivo: websocket de eventos del tablero común",
             tag: "Postas",
-            docs: Some("Suscripción pública de solo lectura: emite `{v: 1, ts, seq, tipo: movida|creada|resuelta|borrada, id, actor?, x?, y?}` cuando una posta se mueve, crea, resuelve o borra (`actor` es el username o null → el frente muestra «Alguien»), más `{v: 1, ts, seq, tipo: presencia, n}` con cuántos vecinos miran (throttle 1/s). `v` es la versión del envelope, `ts` el unix en ms e `seq` la secuencia monótona (aditivos). Si el lector se atrasa (cap 64, Lagged) recibe `{v, ts, seq, tipo: resync}` y recarga la lista (los frentes viejos lo ignoran sin romperse). No acepta órdenes."),
+            docs: Some(
+                "Suscripción pública de solo lectura: emite `{v: 1, ts, seq, tipo: movida|creada|resuelta|borrada, id, actor?, x?, y?}` cuando una posta se mueve, crea, resuelve o borra (`actor` es el username o null → el frente muestra «Alguien»), más `{v: 1, ts, seq, tipo: presencia, n}` con cuántos vecinos miran (throttle 1/s). `v` es la versión del envelope, `ts` el unix en ms e `seq` la secuencia monótona (aditivos). Si el lector se atrasa (cap 64, Lagged) recibe `{v, ts, seq, tipo: resync}` y recarga la lista (los frentes viejos lo ignoran sin romperse). No acepta órdenes.",
+            ),
             request: None,
             request_example: None,
             responses: RESPONSES,

@@ -1,61 +1,53 @@
 <script lang="ts">
-/**
- * @component TechIcon
- * @description Ícono oficial de una tecnología: SVG Simple Icons (CC0)
- *              con su color oficial, o distintivo tipográfico neutro si no
- *              existe (nunca se inventa un logo ni se usa el de otra marca).
- *
- *              Regla de visibilidad (documentada): los hex casi negros
- *              (#000000: Rust, Bun, Tokio, X) usan tinta del tema para no
- *              desaparecer en modo oscuro; los brillantes de bajo contraste
- *              sobre blanco (Vitest, Hugging Face, Tauri, OSM) van sobre un
- *              chip oscuro. Todo lo demás, color oficial siempre.
- */
+	/**
+	 * @component TechIcon
+	 * @description Ícono oficial de una tecnología: SVG Simple Icons (CC0)
+	 *              con su color oficial, o distintivo tipográfico neutro si no
+	 *              existe (nunca se inventa un logo ni se usa el de otra marca).
+	 *
+	 *              Regla de visibilidad (documentada): los hex casi negros
+	 *              (#000000: Rust, Bun, Tokio, X) usan tinta del tema para no
+	 *              desaparecer en modo oscuro; los brillantes de bajo contraste
+	 *              sobre blanco (Vitest, Hugging Face, Tauri, OSM) van sobre un
+	 *              chip oscuro. Todo lo demás, color oficial siempre.
+	 */
 
-import type { IconoMarca } from '$lib/features/carpeta/contenido/tipos';
+	import type { IconoMarca } from '$lib/features/carpeta/contenido/tipos';
 
-interface Props {
-	/** Ícono a renderizar. */
-	icono: IconoMarca;
-	/** Nombre para aria-label. */
-	nombre: string;
-	/** Tamaño en px. */
-	size?: number;
-}
+	interface Props {
+		/** Ícono a renderizar. */
+		icono: IconoMarca;
+		/** Nombre para aria-label. */
+		nombre: string;
+		/** Tamaño en px. */
+		size?: number;
+	}
 
-let { icono, nombre, size = 20 }: Props = $props();
+	let { icono, nombre, size = 20 }: Props = $props();
 
-const TINTA = new Set(['000000']);
-const CHIP_OSCURO = new Set(['00FF74', 'FFD21E', '24C8D8', '7EBC6F']);
+	const TINTA = new Set(['000000']);
+	const CHIP_OSCURO = new Set(['00FF74', 'FFD21E', '24C8D8', '7EBC6F']);
 
-// Propósito: normalizar el hex una sola vez (sin # y en mayúsculas) para
-// comparar y pintar; falla el chip/tinta si el dato trae doble # o minúsculas.
-const normalizado = $derived(
-	icono.tipo === 'svg' ? icono.hex.replace(/^#+/, '').toUpperCase() : ''
-);
-const modo: 'tinta' | 'chip' | 'color' = $derived(
-	TINTA.has(normalizado) ? 'tinta' : CHIP_OSCURO.has(normalizado) ? 'chip' : 'color'
-);
-const fill = $derived(
-	icono.tipo === 'svg'
-		? modo === 'tinta'
-			? 'var(--doc-tinta, currentColor)'
-			: `#${normalizado}`
-		: ''
-);
-
+	// Propósito: normalizar el hex una sola vez (sin # y en mayúsculas) para
+	// comparar y pintar; falla el chip/tinta si el dato trae doble # o minúsculas.
+	const normalizado = $derived(
+		icono.tipo === 'svg' ? icono.hex.replace(/^#+/, '').toUpperCase() : ''
+	);
+	const modo: 'tinta' | 'chip' | 'color' = $derived(
+		TINTA.has(normalizado) ? 'tinta' : CHIP_OSCURO.has(normalizado) ? 'chip' : 'color'
+	);
+	const fill = $derived(
+		icono.tipo === 'svg'
+			? modo === 'tinta'
+				? 'var(--doc-tinta, currentColor)'
+				: `#${normalizado}`
+			: ''
+	);
 </script>
 
 {#if icono.tipo === 'svg'}
 	<span class:chip={modo === 'chip'}>
-		<svg
-			width={size}
-			height={size}
-			viewBox="0 0 24 24"
-			role="img"
-			aria-label={nombre}
-			fill={fill}
-		>
+		<svg width={size} height={size} viewBox="0 0 24 24" role="img" aria-label={nombre} {fill}>
 			<path d={icono.path} />
 		</svg>
 	</span>
@@ -79,11 +71,19 @@ const fill = $derived(
 		padding: 3px;
 	}
 	/* Dentro de .doc-carpeta los logos usan --doc-*; fuera conserva tema. */
-	:global(.doc-carpeta) .distintivo { border-color: var(--doc-filete); color: var(--doc-tinta-2); }
-	:global(.doc-carpeta) svg { print-color-adjust: exact; color: var(--doc-tinta); }
+	:global(.doc-carpeta) .distintivo {
+		border-color: var(--doc-filete);
+		color: var(--doc-tinta-2);
+	}
+	:global(.doc-carpeta) svg {
+		print-color-adjust: exact;
+		color: var(--doc-tinta);
+	}
 	@media print {
 		svg,
 		.distintivo,
-		.chip { print-color-adjust: exact; }
+		.chip {
+			print-color-adjust: exact;
+		}
 	}
 </style>

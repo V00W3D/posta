@@ -235,12 +235,7 @@ where
 
 /// Registra un endpoint de creación: valida el body, ejecuta el service y
 /// responde 201 con el `Output`. El service se pasa por nombre, sin closure.
-pub fn created<I, O, F, Fut>(
-    path: &'static str,
-    access: Access,
-    meta: DocMeta,
-    service: F,
-) -> Entry
+pub fn created<I, O, F, Fut>(path: &'static str, access: Access, meta: DocMeta, service: F) -> Entry
 where
     I: Validate + for<'de> Deserialize<'de> + 'static,
     O: Serialize + 'static,

@@ -109,7 +109,9 @@
 
 	{#if !session.autenticado}
 		<div class="mt-6 flex flex-col gap-3 border border-ink-200 bg-paper-raised px-5 py-6">
-			<p class="text-body text-ink-700">Entrá con una cuenta de administración para ver esta página.</p>
+			<p class="text-body text-ink-700">
+				Entrá con una cuenta de administración para ver esta página.
+			</p>
 			<a href="/login" class="text-caption underline hover:text-brand">Ir a Entrar</a>
 		</div>
 	{:else if sinPermiso}

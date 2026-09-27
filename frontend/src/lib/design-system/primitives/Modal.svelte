@@ -147,13 +147,15 @@
 			aria-modal="true"
 			aria-label={title ?? 'Diálogo'}
 			tabindex="-1"
-			class="w-full max-w-lg border border-ink-300 bg-paper-raised shadow-md
-				max-h-[92vh] sm:max-h-[85vh]
-				flex flex-col"
+			class="flex max-h-[92vh] w-full max-w-lg flex-col border
+				border-ink-300 bg-paper-raised
+				shadow-md sm:max-h-[85vh]"
 			transition:fly={{ duration: 160, y: 12 }}
 		>
 			{#if title}
-				<header class="flex items-center justify-between border-b border-ink-300 px-6 py-4 shrink-0">
+				<header
+					class="flex shrink-0 items-center justify-between border-b border-ink-300 px-6 py-4"
+				>
 					<h2 class="font-display text-display-sm font-semibold text-ink-900">
 						{title}
 					</h2>
@@ -163,14 +165,22 @@
 						onclick={close}
 						aria-label="Cerrar"
 					>
-						<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+						<svg
+							width="14"
+							height="14"
+							viewBox="0 0 14 14"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.8"
+							stroke-linecap="round"
+						>
 							<path d="M1 1l12 12M13 1L1 13" />
 						</svg>
 					</button>
 				</header>
 			{/if}
 
-			<div class="overflow-y-auto px-6 py-5 flex-1 min-h-0">
+			<div class="min-h-0 flex-1 overflow-y-auto px-6 py-5">
 				{@render children()}
 			</div>
 		</div>

@@ -120,14 +120,12 @@ describe('validarVenta', () => {
 			lng: null
 		};
 		expect(validarVenta(v)).toBe('La venta pide foto: pegá la URL de la imagen');
-		expect(
-			validarVenta({ ...v, foto: 'https://ejemplo.com/foto.jpg', zona: 'Centro' })
-		).toBeNull();
+		expect(validarVenta({ ...v, foto: 'https://ejemplo.com/foto.jpg', zona: 'Centro' })).toBeNull();
 		expect(
 			validarVenta({ ...v, foto: 'https://ejemplo.com/foto.jpg', lat: -26.8, lng: -65.2 })
 		).toBeNull();
-		expect(
-			validarVenta({ ...v, foto: 'https://ejemplo.com/foto.jpg' })
-		).toBe('La venta pide zona escrita o punto en el mapa');
+		expect(validarVenta({ ...v, foto: 'https://ejemplo.com/foto.jpg' })).toBe(
+			'La venta pide zona escrita o punto en el mapa'
+		);
 	});
 });

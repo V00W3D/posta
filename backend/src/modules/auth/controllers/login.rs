@@ -8,14 +8,17 @@ use actix_web::{HttpRequest, web};
 use crate::modules::auth::contracts::login::Input;
 use crate::modules::auth::services::login;
 use crate::modules::auth::users::RefreshTokens;
-use crate::utils::error::AppError;
 use crate::utils::config;
+use crate::utils::error::AppError;
 use crate::utils::routes::{DocResponse, Entry, Method};
 
 /// Declara `POST /login` en el registro único.
 pub struct Login;
 
-async fn handler(req: HttpRequest, b: web::Json<Input>) -> Result<actix_web::HttpResponse, AppError> {
+async fn handler(
+    req: HttpRequest,
+    b: web::Json<Input>,
+) -> Result<actix_web::HttpResponse, AppError> {
     let input = b.into_inner();
     <Input as validator::Validate>::validate(&input)?;
     let ua = req
@@ -27,7 +30,10 @@ async fn handler(req: HttpRequest, b: web::Json<Input>) -> Result<actix_web::Htt
     let (out, refresh_raw, _) = login::execute(input, ua, &login::ip_de(&req)).await?;
     let cfg = config::get();
     Ok(actix_web::HttpResponse::Created()
-        .insert_header(("set-cookie", RefreshTokens::set_cookie(&refresh_raw, cfg.cookie_secure)))
+        .insert_header((
+            "set-cookie",
+            RefreshTokens::set_cookie(&refresh_raw, cfg.cookie_secure),
+        ))
         .json(out))
 }
 

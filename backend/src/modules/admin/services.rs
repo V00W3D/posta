@@ -33,7 +33,9 @@ async fn es_ultimo_admin(id: &Uuid) -> Result<bool, AppError> {
 
 /// Lista usuarios no borrados con su rol, paginado simple.
 pub async fn listar(limit: i64, offset: i64) -> Result<Vec<UserRow>, AppError> {
-    let sql = format!("SELECT {COLUMNAS} FROM users u JOIN roles r ON r.id = u.role_id WHERE u.deleted = FALSE ORDER BY u.created_at DESC LIMIT $1 OFFSET $2");
+    let sql = format!(
+        "SELECT {COLUMNAS} FROM users u JOIN roles r ON r.id = u.role_id WHERE u.deleted = FALSE ORDER BY u.created_at DESC LIMIT $1 OFFSET $2"
+    );
     let filas = db::query(&sql, &[&limit, &offset]).await?;
     filas.iter().map(UserRow::from_row).collect()
 }
@@ -62,7 +64,9 @@ pub async fn cambiar_rol(id: Uuid, role: &str, actor: Uuid, ip: &str) -> Result<
     tracing::info!(evento = "auth.role_changed", user_id = %id, actor = %actor, ip = %ip, "rol cambiado a {role}");
     let fila = db::req(
         db::query_opt(
-            &format!("SELECT {COLUMNAS} FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = $1"),
+            &format!(
+                "SELECT {COLUMNAS} FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = $1"
+            ),
             &[&id],
         )
         .await?,
@@ -79,7 +83,8 @@ pub async fn borrar(id: Uuid, actor: Uuid, ip: &str) -> Result<(), AppError> {
         return Err(AppError::Conflict(
             "no podés borrar al último admin, pasale primero el rol a otro".to_string(),
         ));
-    }    let tocadas = db::execute(
+    }
+    let tocadas = db::execute(
         "UPDATE users SET deleted_at = now() WHERE id = $1 AND deleted = FALSE",
         &[&id],
     )

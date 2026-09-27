@@ -54,7 +54,9 @@ pub async fn encuentro(
     lugar: String,
     cuando: String,
 ) -> Result<PostaMensaje, AppError> {
-    let author = Mensajes::autor_posta(&id).await?.ok_or(AppError::NotFound)?;
+    let author = Mensajes::autor_posta(&id)
+        .await?
+        .ok_or(AppError::NotFound)?;
     let participa = author == quien.into_uuid() || Mensajes::participo(&id, &quien).await?;
     if !participa {
         return Err(AppError::NotFound);

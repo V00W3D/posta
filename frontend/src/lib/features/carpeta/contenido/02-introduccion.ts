@@ -9,11 +9,13 @@ export const SECCION_INTRODUCCION: Seccion = {
 	bloques: [
 		{
 			tipo: 'parrafo',
-			texto: 'En los barrios de San Miguel de Tucumán, como en la mayoría de las ciudades argentinas, la información comunitaria —qué se vende, qué se busca, qué se encontró— circula por medios efímeros y no estructurados. Cuando un vecino necesita algo, su única opción es preguntar en grupos o recorrer comercios; cuando ofrece algo, su alcance depende de a cuántas personas les llegue el mensaje antes de que se pierda.'
+			texto:
+				'En los barrios de San Miguel de Tucumán, como en la mayoría de las ciudades argentinas, la información comunitaria —qué se vende, qué se busca, qué se encontró— circula por medios efímeros y no estructurados. Cuando un vecino necesita algo, su única opción es preguntar en grupos o recorrer comercios; cuando ofrece algo, su alcance depende de a cuántas personas les llegue el mensaje antes de que se pierda.'
 		},
 		{
 			tipo: 'parrafo',
-			texto: 'El trabajo se justifica porque el problema es real, acotado y sin solución adecuada disponible: las plataformas existentes optimizan el comercio a escala o la conversación social, pero ninguna combina publicación estructurada, verificación barrial y resolución con estado. Resolverlo ejercita de forma integrada los saberes de la carrera: modelado de datos, backend, frontend, validación, seguridad básica y documentación.'
+			texto:
+				'El trabajo se justifica porque el problema es real, acotado y sin solución adecuada disponible: las plataformas existentes optimizan el comercio a escala o la conversación social, pero ninguna combina publicación estructurada, verificación barrial y resolución con estado. Resolverlo ejercita de forma integrada los saberes de la carrera: modelado de datos, backend, frontend, validación, seguridad básica y documentación.'
 		},
 		{
 			tipo: 'subtitulo',
@@ -21,7 +23,8 @@ export const SECCION_INTRODUCCION: Seccion = {
 		},
 		{
 			tipo: 'parrafo',
-			texto: 'Construir una cartelera hiperlocal verificada funcional, con API, cliente y base de datos propios.'
+			texto:
+				'Construir una cartelera hiperlocal verificada funcional, con API, cliente y base de datos propios.'
 		},
 		{
 			tipo: 'subtitulo',

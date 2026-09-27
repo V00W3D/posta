@@ -142,7 +142,11 @@
 	});
 </script>
 
-<section aria-label="Charla de la posta" class="mt-4 border border-ink-200 bg-paper-raised px-6 py-4" style="border-radius: var(--radius-xs);">
+<section
+	aria-label="Charla de la posta"
+	class="mt-4 border border-ink-200 bg-paper-raised px-6 py-4"
+	style="border-radius: var(--radius-xs);"
+>
 	<h2 class="font-display text-lg font-semibold text-ink-900">Charla</h2>
 	<p class="mt-1 text-caption text-ink-600">Conversación monitoreada por IA — propone, no decide</p>
 
@@ -164,7 +168,9 @@
 							: 'bg-paper text-ink-900'}"
 						style="border-radius: var(--radius-xs);"
 					>
-						<p class="text-caption opacity-70">{etiqueta(m)} · {formatoFechaSeguro(m.created_at)}</p>
+						<p class="text-caption opacity-70">
+							{etiqueta(m)} · {formatoFechaSeguro(m.created_at)}
+						</p>
 						<p class="mt-0.5 text-body whitespace-pre-wrap">{m.cuerpo}</p>
 					</div>
 				</li>
@@ -175,8 +181,8 @@
 
 		{#if cancelConstancia}
 			<p class="mt-3 border border-caution px-3 py-2 text-body text-ink-900">
-				Quedó constancia de la cancelación en la charla. Si sos el autor, podés resolver o borrar
-				la posta desde la cartelera.
+				Quedó constancia de la cancelación en la charla. Si sos el autor, podés resolver o borrar la
+				posta desde la cartelera.
 			</p>
 		{/if}
 
@@ -186,7 +192,11 @@
 					<div class="flex flex-wrap items-center justify-between gap-2">
 						<p class="text-body text-ink-700">{d.resumen}</p>
 						{#if d.accion === 'fijar_encuentro'}
-							<Button variant="secondary" size="sm" onclick={() => (encuentroAbierto = !encuentroAbierto)}>
+							<Button
+								variant="secondary"
+								size="sm"
+								onclick={() => (encuentroAbierto = !encuentroAbierto)}
+							>
 								{encuentroAbierto ? 'Ocultar encuentro' : 'Fijar encuentro'}
 							</Button>
 						{:else if d.accion === 'proponer_cierre'}
@@ -226,7 +236,9 @@
 				/>
 				{#if errorEncuentro}<ErrorBanner message={errorEncuentro} />{/if}
 				<div class="flex justify-end gap-2">
-					<Button variant="ghost" size="sm" onclick={() => (encuentroAbierto = false)}>Cancelar</Button>
+					<Button variant="ghost" size="sm" onclick={() => (encuentroAbierto = false)}
+						>Cancelar</Button
+					>
 					<Button variant="brand" size="sm" loading={fijando} onclick={() => void fijarEncuentro()}>
 						Confirmar encuentro
 					</Button>
@@ -248,7 +260,9 @@
 				placeholder="Escribí tu mensaje…"
 				aria-label="Mensaje"
 			/>
-			<Button variant="brand" size="sm" loading={enviando} onclick={() => void enviar()}>Enviar</Button>
+			<Button variant="brand" size="sm" loading={enviando} onclick={() => void enviar()}
+				>Enviar</Button
+			>
 		</form>
 		{#if errorEnvio}<div class="mt-2"><ErrorBanner message={errorEnvio} /></div>{/if}
 	{/if}

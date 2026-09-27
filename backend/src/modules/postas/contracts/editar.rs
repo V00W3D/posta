@@ -10,10 +10,8 @@ fn recorta_opt<'de, D>(d: D) -> Result<Option<String>, D::Error>
 where
     D: serde::Deserializer<'de>,
 {
-    Option::<String>::deserialize(d).map(|o| {
-        o.map(|s| s.trim().to_string())
-            .filter(|s| !s.is_empty())
-    })
+    Option::<String>::deserialize(d)
+        .map(|o| o.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()))
 }
 
 /// Lo que el autor puede cambiar de su posta. Sin campos es 400.

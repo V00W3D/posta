@@ -5,18 +5,25 @@ use utoipa::openapi::response::Response;
 use utoipa::openapi::schema::ComponentsBuilder;
 use utoipa::openapi::{Content, Info, OpenApi, Paths, Ref, Responses, Tag};
 
+use crate::modules::admin::contracts::{CambiarRolInput, UserRow as AdminUserRow};
+use crate::modules::auth::contracts::refresh::Output as RefreshOutput;
 use crate::modules::auth::contracts::{
     ConfirmInput as VerifyConfirmInput, ConfirmOutput as VerifyConfirmOutput,
     Input as RegisterInput, LoginInput, LoginOutput, LogoutOutput, Output as RegisterOutput,
     RecoveryRequestInput, RecoveryRequestOutput, RecoveryResetInput, RecoveryResetOutput,
     RequestInput as VerifyRequestInput, RequestOutput as VerifyRequestOutput,
 };
-use crate::modules::auth::contracts::refresh::Output as RefreshOutput;
+use crate::modules::borradores::contracts::{
+    BorradorOutput, DescarteOutput, TurnoInput as BorradorTurnoInput,
+    VistaPrevia as BorradorVistaPrevia,
+};
 use crate::modules::health::{DbHealth, Health, Live};
-use crate::modules::borradores::contracts::{BorradorOutput, DescarteOutput, TurnoInput as BorradorTurnoInput, VistaPrevia as BorradorVistaPrevia};
 use crate::modules::postas::contracts::crear::PostaItemInput;
-use crate::modules::admin::contracts::{CambiarRolInput, UserRow as AdminUserRow};
-use crate::modules::postas::contracts::{Categoria, CrearInput as PostaInput, CrearMensajeInput, CrearMensajeOutput, Deteccion, EditarInput as EditarPostaInput, EncuentroInput, Plantilla, PlantillaItem, PosicionInput, Posta, PostaItem, PostaMensaje, VerificarZona, Zona};
+use crate::modules::postas::contracts::{
+    Categoria, CrearInput as PostaInput, CrearMensajeInput, CrearMensajeOutput, Deteccion,
+    EditarInput as EditarPostaInput, EncuentroInput, Plantilla, PlantillaItem, PosicionInput,
+    Posta, PostaItem, PostaMensaje, VerificarZona, Zona,
+};
 use crate::modules::voz::contracts::TranscribirOutput;
 use crate::utils::error::{ErrorDetail, ErrorEnvelope};
 use crate::utils::routes::{RouteSpec, all_routes};
@@ -77,8 +84,9 @@ pub fn openapi_desde(specs: &[RouteSpec]) -> OpenApi {
     let mut salud = Tag::new("salud");
     salud.description = Some("Estado del servicio y la base, para monitores.".to_string());
     let mut postas = Tag::new("Postas");
-    postas.description =
-        Some("Cartelera: publicación, edición, listado, resolución, baja, catálogo y zonas.".to_string());
+    postas.description = Some(
+        "Cartelera: publicación, edición, listado, resolución, baja, catálogo y zonas.".to_string(),
+    );
     let mut voz = Tag::new("Voz");
     voz.description =
         Some("Voz a texto: transcribe un WAV con Whisper local (exige sesión).".to_string());

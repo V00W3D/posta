@@ -22,6 +22,6 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-	<ToastContainer />
-	<ConfirmHost />
-	{@render children()}
+<ToastContainer />
+<ConfirmHost />
+{@render children()}

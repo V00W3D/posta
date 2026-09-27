@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { formatoFecha, formatoFechaSeguro, haceRelativo, tieneFechaHoraMinima, urlSegura } from '$lib/utils/format';
+import {
+	formatoFecha,
+	formatoFechaSeguro,
+	haceRelativo,
+	tieneFechaHoraMinima,
+	urlSegura
+} from '$lib/utils/format';
 
 describe('formatoFecha', () => {
 	it('formatea una fecha ISO válida', () => {

@@ -11,10 +11,7 @@ use crate::utils::error::AppError;
 use crate::utils::routes::{Access, DocResponse, Entry, Method, RouteSpec};
 
 /// Archiva la posta propia y responde 204 sin cuerpo.
-async fn handler(
-    me: AuthUser,
-    id: web::Path<Uuid>,
-) -> Result<actix_web::HttpResponse, AppError> {
+async fn handler(me: AuthUser, id: web::Path<Uuid>) -> Result<actix_web::HttpResponse, AppError> {
     borrar::execute(id.into_inner(), Id::new(me.user_id)).await?;
     Ok(actix_web::HttpResponse::NoContent().finish())
 }
@@ -50,7 +47,9 @@ pub fn route() -> Entry {
             access: Access::Session,
             about: "Archiva la posta propia",
             tag: "Postas",
-            docs: Some("Baja lógica (`deleted = TRUE`); la autoría va en el mismo `UPDATE`, ajena es 404 sin oráculo."),
+            docs: Some(
+                "Baja lógica (`deleted = TRUE`); la autoría va en el mismo `UPDATE`, ajena es 404 sin oráculo.",
+            ),
             request: None,
             request_example: None,
             responses: RESPONSES,

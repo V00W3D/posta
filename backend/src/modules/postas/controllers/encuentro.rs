@@ -65,7 +65,9 @@ pub fn route() -> Entry {
             access: Access::Session,
             about: "Fija el encuentro de la posta (lugar y cuándo)",
             tag: "Postas",
-            docs: Some("Solo participantes (autor de la posta o autor de algún mensaje). Guarda un item `date` + un `attribute` y deja constancia en el chat."),
+            docs: Some(
+                "Solo participantes (autor de la posta o autor de algún mensaje). Guarda un item `date` + un `attribute` y deja constancia en el chat.",
+            ),
             request: Some("EncuentroInput"),
             request_example: Some(r#"{"lugar": "plaza central", "cuando": "mañana 18h"}"#),
             responses: RESPONSES,

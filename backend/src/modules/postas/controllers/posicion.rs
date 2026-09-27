@@ -20,7 +20,10 @@ async fn handler(
 ) -> Result<actix_web::HttpResponse, AppError> {
     let input = body.into_inner();
     <Input as validator::Validate>::validate(&input)?;
-    Ok(res::status(200).json(posicion::execute(id.into_inner(), Id::new(me.user_id), input).await?))
+    Ok(
+        res::status(200)
+            .json(posicion::execute(id.into_inner(), Id::new(me.user_id), input).await?),
+    )
 }
 
 const RESPONSES: &[DocResponse] = &[
@@ -60,7 +63,9 @@ pub fn route() -> Entry {
             access: Access::Session,
             about: "Mueve el papelito propio en el tablero (solo el autor)",
             tag: "Postas",
-            docs: Some("Solo el autor mueve la suya: ajena visible es 403, inexistente o no visible es 404. Valida rango 0-5000 en cada eje."),
+            docs: Some(
+                "Solo el autor mueve la suya: ajena visible es 403, inexistente o no visible es 404. Valida rango 0-5000 en cada eje.",
+            ),
             request: Some("PosicionInput"),
             request_example: Some(r#"{"x":120,"y":80}"#),
             responses: RESPONSES,

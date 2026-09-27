@@ -52,7 +52,14 @@ pub fn leer(cuerpo: &str) -> Vec<Deteccion> {
     // pero igual se reporta; el cliente decide qué mostrar).
     if contiene(
         &norm,
-        &["no puedo", "cancelo", "cancela", "no voy", "no va a poder", "se suspende"],
+        &[
+            "no puedo",
+            "cancelo",
+            "cancela",
+            "no voy",
+            "no va a poder",
+            "se suspende",
+        ],
     ) {
         out.push(Deteccion {
             tipo: "cancelacion".to_string(),
@@ -62,7 +69,16 @@ pub fn leer(cuerpo: &str) -> Vec<Deteccion> {
     }
     if contiene(
         &norm,
-        &["nos vemos", "manana", "hora", "lugar", "en punto", "a las", "paso a buscar", "te espero"],
+        &[
+            "nos vemos",
+            "manana",
+            "hora",
+            "lugar",
+            "en punto",
+            "a las",
+            "paso a buscar",
+            "te espero",
+        ],
     ) {
         let detalle = extraer_detras(&norm, &["nos vemos en ", "nos vemos ", "en ", "a las "])
             .map(|d| format!("acuerdo: {d}"))
@@ -75,7 +91,15 @@ pub fn leer(cuerpo: &str) -> Vec<Deteccion> {
     }
     if contiene(
         &norm,
-        &["gracias", "me llego", "entregado", "listo", "recibido", "ya lo tengo", "todo bien"],
+        &[
+            "gracias",
+            "me llego",
+            "entregado",
+            "listo",
+            "recibido",
+            "ya lo tengo",
+            "todo bien",
+        ],
     ) {
         out.push(Deteccion {
             tipo: "entrega".to_string(),
@@ -93,7 +117,10 @@ mod tests {
     #[test]
     fn acuerdo_basico() {
         let d = leer("Nos vemos mañana a las 18 en la plaza");
-        assert!(d.iter().any(|x| x.tipo == "acuerdo" && x.accion == "fijar_encuentro"));
+        assert!(
+            d.iter()
+                .any(|x| x.tipo == "acuerdo" && x.accion == "fijar_encuentro")
+        );
     }
 
     #[test]
@@ -110,12 +137,19 @@ mod tests {
     #[test]
     fn entrega_basica() {
         let d = leer("Gracias, me llegó todo bien");
-        assert!(d.iter().any(|x| x.tipo == "entrega" && x.accion == "proponer_cierre"));
+        assert!(
+            d.iter()
+                .any(|x| x.tipo == "entrega" && x.accion == "proponer_cierre")
+        );
     }
 
     #[test]
     fn entrega_con_tilde() {
-        assert!(leer("RECIBIDO, GRACIAS").iter().any(|x| x.tipo == "entrega"));
+        assert!(
+            leer("RECIBIDO, GRACIAS")
+                .iter()
+                .any(|x| x.tipo == "entrega")
+        );
     }
 
     #[test]
@@ -126,12 +160,19 @@ mod tests {
     #[test]
     fn cancelacion_basica() {
         let d = leer("al final no puedo, cancelo");
-        assert!(d.iter().any(|x| x.tipo == "cancelacion" && x.accion == "registrar_cancelacion"));
+        assert!(
+            d.iter()
+                .any(|x| x.tipo == "cancelacion" && x.accion == "registrar_cancelacion")
+        );
     }
 
     #[test]
     fn cancelacion_con_mayuscula() {
-        assert!(leer("NO VOY a poder ir").iter().any(|x| x.tipo == "cancelacion"));
+        assert!(
+            leer("NO VOY a poder ir")
+                .iter()
+                .any(|x| x.tipo == "cancelacion")
+        );
     }
 
     #[test]

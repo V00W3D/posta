@@ -35,7 +35,9 @@ struct Estado {
 pub async fn crear(author: UserId, texto: String) -> Result<BorradorOutput, AppError> {
     let texto = texto.trim().to_string();
     if texto.is_empty() {
-        return Err(AppError::Validation("el texto no puede estar vacío".to_string()));
+        return Err(AppError::Validation(
+            "el texto no puede estar vacío".to_string(),
+        ));
     }
     let categoria = detectar_categoria(&texto);
     let mut estado = Estado {
@@ -49,7 +51,11 @@ pub async fn crear(author: UserId, texto: String) -> Result<BorradorOutput, AppE
     let esquema = esquema_de(&estado.categoria).await?;
     let respuesta = responder(&estado, &texto, &esquema);
     let id: Uuid = guardar_nuevo(&author, &estado).await?;
-    guardar_mensajes(&id, &[(texto.as_str(), "usuario"), (respuesta.as_str(), "agente")]).await?;
+    guardar_mensajes(
+        &id,
+        &[(texto.as_str(), "usuario"), (respuesta.as_str(), "agente")],
+    )
+    .await?;
     Ok(salida(id, respuesta, &estado, &esquema))
 }
 
@@ -59,7 +65,9 @@ pub async fn crear(author: UserId, texto: String) -> Result<BorradorOutput, AppE
 pub async fn turno(author: UserId, id: Uuid, texto: String) -> Result<BorradorOutput, AppError> {
     let texto = texto.trim().to_string();
     if texto.is_empty() {
-        return Err(AppError::Validation("el texto no puede estar vacío".to_string()));
+        return Err(AppError::Validation(
+            "el texto no puede estar vacío".to_string(),
+        ));
     }
     let mut estado = leer_estado(&author, &id).await?;
     // El cuerpo pega el turno tal cual, sin tocar lo anterior.
@@ -71,7 +79,11 @@ pub async fn turno(author: UserId, id: Uuid, texto: String) -> Result<BorradorOu
     let esquema = esquema_de(&estado.categoria).await?;
     let respuesta = responder(&estado, &texto, &esquema);
     guardar_estado(&author, &id, &estado).await?;
-    guardar_mensajes(&id, &[(texto.as_str(), "usuario"), (respuesta.as_str(), "agente")]).await?;
+    guardar_mensajes(
+        &id,
+        &[(texto.as_str(), "usuario"), (respuesta.as_str(), "agente")],
+    )
+    .await?;
     Ok(salida(id, respuesta, &estado, &esquema))
 }
 
@@ -141,22 +153,66 @@ pub async fn descartar(author: UserId, id: Uuid) -> Result<DescarteOutput, AppEr
 fn detectar_categoria(texto: &str) -> String {
     let t = minusculas(texto);
     let tiene = |ks: &[&str]| ks.iter().any(|k| t.contains(k));
-    if tiene(&["encontré", "encontre", "perdí", "perdi", "perdido", "encontrado", "extravié", "extravie", "llaves", "billetera", "documento"]) {
+    if tiene(&[
+        "encontré",
+        "encontre",
+        "perdí",
+        "perdi",
+        "perdido",
+        "encontrado",
+        "extravié",
+        "extravie",
+        "llaves",
+        "billetera",
+        "documento",
+    ]) {
         return "objetos_perdidos".to_string();
     }
-    if tiene(&["cuidado", "corte", "cortado", "sin luz", "sin agua", "peligro", "roto", "alerta", "aviso"]) {
+    if tiene(&[
+        "cuidado", "corte", "cortado", "sin luz", "sin agua", "peligro", "roto", "alerta", "aviso",
+    ]) {
         return "alerta_reporte".to_string();
     }
-    if tiene(&["necesito", "ayuda", "dono", "dono", "donación", "donacion", "solidario", "colaboración", "colaboracion"]) {
+    if tiene(&[
+        "necesito",
+        "ayuda",
+        "dono",
+        "dono",
+        "donación",
+        "donacion",
+        "solidario",
+        "colaboración",
+        "colaboracion",
+    ]) {
         return "ayuda_mutua".to_string();
     }
-    if tiene(&["hago", "arreglo", "arreglos", "clases", "reparo", "servicio", "ofrezco clases", "presupuesto"]) {
+    if tiene(&[
+        "hago",
+        "arreglo",
+        "arreglos",
+        "clases",
+        "reparo",
+        "servicio",
+        "ofrezco clases",
+        "presupuesto",
+    ]) {
         return "servicio".to_string();
     }
-    if tiene(&["vendo", "vende", "ofrezco", "oferta", "precio", "compré", "compre", "venta"]) {
+    if tiene(&[
+        "vendo", "vende", "ofrezco", "oferta", "precio", "compré", "compre", "venta",
+    ]) {
         return "venta_oferta".to_string();
     }
-    if tiene(&["propongo", "feria", "reunión", "reunion", "juntada", "encuentro", "lugar", "barrio"]) {
+    if tiene(&[
+        "propongo",
+        "feria",
+        "reunión",
+        "reunion",
+        "juntada",
+        "encuentro",
+        "lugar",
+        "barrio",
+    ]) {
         return "propuesta".to_string();
     }
     "propuesta".to_string()
@@ -177,9 +233,13 @@ fn juntar_slots(estado: &mut Estado, texto: &str) {
         estado.slots.insert("moneda".to_string(), m);
     }
     if t.contains("nuevo") || t.contains("nueva") {
-        estado.slots.insert("estado".to_string(), "nuevo".to_string());
+        estado
+            .slots
+            .insert("estado".to_string(), "nuevo".to_string());
     } else if t.contains("usado") || t.contains("usada") {
-        estado.slots.insert("estado".to_string(), "usado".to_string());
+        estado
+            .slots
+            .insert("estado".to_string(), "usado".to_string());
     }
     if let Some(c) = extraer_contacto(texto, estado.slots.get("precio").map(String::as_str)) {
         estado.slots.insert("contacto".to_string(), c);
@@ -225,12 +285,19 @@ fn responder(estado: &Estado, texto: &str, esquema: &[PlantillaItem]) -> String 
 /// pregunta moneda y estado. Cuentas con enteros, sin redondeo fino.
 fn sugerencia_compra(texto: &str, estado: &Estado) -> Option<String> {
     let t = minusculas(texto);
-    let es_compra = t.contains("compré") || t.contains("compre") || t.contains("me costó") || t.contains("me costo") || t.contains("pagué") || t.contains("pague");
+    let es_compra = t.contains("compré")
+        || t.contains("compre")
+        || t.contains("me costó")
+        || t.contains("me costo")
+        || t.contains("pagué")
+        || t.contains("pague");
     if !es_compra {
         return None;
     }
     let compra = extraer_precio(&t)?;
-    let usado = estado.slots.get("estado").is_some_and(|e| e == "usado") || t.contains("usado") || t.contains("usada");
+    let usado = estado.slots.get("estado").is_some_and(|e| e == "usado")
+        || t.contains("usado")
+        || t.contains("usada");
     if !usado {
         return None;
     }
@@ -267,7 +334,10 @@ fn pregunta_por(clave: &str) -> String {
         "titulo" => "Contame un poco más, con eso solo no armo el título.".to_string(),
         "precio" => "¿A cuánto la vendés? Pasame el precio.".to_string(),
         "moneda" => "¿En qué moneda? (pesos, dólares...)".to_string(),
-        "foto" => "Pasame una foto (un link http...) o describila y la publicamos igual cuando me digas.".to_string(),
+        "foto" => {
+            "Pasame una foto (un link http...) o describila y la publicamos igual cuando me digas."
+                .to_string()
+        }
         "contacto" => "¿Cómo te ubican? Pasame un teléfono o red.".to_string(),
         "rubro" => "¿Qué rubro es? (ej. plomería, clases, arreglo)".to_string(),
         "direccion" => "¿Dónde queda? Pasame la dirección o zona.".to_string(),
@@ -288,12 +358,17 @@ fn armar_alta(
     use crate::modules::postas::contracts::crear::PostaItemInput;
     let mut items = Vec::new();
     for r in esquema {
-        let Some(v) = estado.slots.get(&r.key) else { continue };
+        let Some(v) = estado.slots.get(&r.key) else {
+            continue;
+        };
         let (kind, data) = match r.kind.as_str() {
             "image" => ("image".to_string(), serde_json::json!({"url": v})),
             "date" => ("date".to_string(), serde_json::json!({"start": v})),
             "location" => ("location".to_string(), serde_json::json!({"zone": v})),
-            _ => ("attribute".to_string(), serde_json::json!({"key": r.key, "value": v})),
+            _ => (
+                "attribute".to_string(),
+                serde_json::json!({"key": r.key, "value": v}),
+            ),
         };
         items.push(PostaItemInput {
             kind,
@@ -340,14 +415,22 @@ fn minusculas(s: &str) -> String {
 /// Título verbatim: el primer mensaje recortado a 120 caracteres (corte por
 /// carácter, sin tocar palabras). Si el texto es más largo, se corta.
 fn cortar_titulo(texto: &str) -> String {
-    texto.chars().take(120).collect::<String>().trim().to_string()
+    texto
+        .chars()
+        .take(120)
+        .collect::<String>()
+        .trim()
+        .to_string()
 }
 
 /// Precio: número pegado al marcador, antes ("150000 pesos") o después
 /// ("precio 1500"). Se prefiere el de antes porque el de después puede ser
 /// otro número del texto (ej. el teléfono).
 fn extraer_precio(t: &str) -> Option<String> {
-    for marcador in ["$", "precio", "pesos", "vale", "sale", "cuesta", "compré", "compre", "costó", "costo", "pagué", "pague"] {
+    for marcador in [
+        "$", "precio", "pesos", "vale", "sale", "cuesta", "compré", "compre", "costó", "costo",
+        "pagué", "pague",
+    ] {
         if let Some(pos) = t.find(marcador) {
             if let Some(n) = numero_antes(&t[..pos]) {
                 return Some(n);
@@ -381,7 +464,14 @@ fn numero_antes(tramo: &str) -> Option<String> {
     n.reverse();
     let s: String = n.into_iter().collect();
     let digitos: String = s.chars().filter(|c| c.is_ascii_digit()).collect();
-    if digitos.is_empty() { None } else { Some(s.trim_matches(|c| c == '.' || c == ',' || c == ' ').to_string()) }
+    if digitos.is_empty() {
+        None
+    } else {
+        Some(
+            s.trim_matches(|c| c == '.' || c == ',' || c == ' ')
+                .to_string(),
+        )
+    }
 }
 
 /// Primer número (dígitos con `.`/`,`) desde el inicio del tramo.
@@ -399,12 +489,21 @@ fn numero_en(tramo: &str) -> Option<String> {
         }
     }
     let digitos: String = n.chars().filter(|c| c.is_ascii_digit()).collect();
-    if digitos.is_empty() { None } else { Some(n.trim_matches(|c| c == '.' || c == ',').to_string()) }
+    if digitos.is_empty() {
+        None
+    } else {
+        Some(n.trim_matches(|c| c == '.' || c == ',').to_string())
+    }
 }
 
 /// Moneda por palabra (pesos→ARS, dólares→USD, etc.).
 fn extraer_moneda(t: &str) -> Option<String> {
-    if t.contains("dólar") || t.contains("dolar") || t.contains("usd") || t.contains("u$s") || t.contains("us$") {
+    if t.contains("dólar")
+        || t.contains("dolar")
+        || t.contains("usd")
+        || t.contains("u$s")
+        || t.contains("us$")
+    {
         return Some("USD".to_string());
     }
     if t.contains("pesos") || t.contains("ars") || t.contains("$") {
@@ -416,14 +515,21 @@ fn extraer_moneda(t: &str) -> Option<String> {
 /// Contacto: teléfono (7+ dígitos, sin $ ni letras: el precio no es
 /// contacto) o @alias. Salta el número que ya quedó como precio.
 fn extraer_contacto(original: &str, precio: Option<&str>) -> Option<String> {
-    let digitos_precio: String = precio.unwrap_or("").chars().filter(|c| c.is_ascii_digit()).collect();
+    let digitos_precio: String = precio
+        .unwrap_or("")
+        .chars()
+        .filter(|c| c.is_ascii_digit())
+        .collect();
     for palabra in original.split_whitespace() {
         let limpia = palabra.trim_matches(|c: char| c == ',' || c == '.' || c == ';');
         if limpia.starts_with('@') && limpia.len() > 1 {
             return Some(limpia.to_string());
         }
         // El precio ($150000) no es contacto: se salta lo que trae $ o letras.
-        if limpia.contains('$') || limpia.contains("http") || limpia.chars().any(|c| c.is_alphabetic()) {
+        if limpia.contains('$')
+            || limpia.contains("http")
+            || limpia.chars().any(|c| c.is_alphabetic())
+        {
             continue;
         }
         let digitos: String = limpia.chars().filter(|c| c.is_ascii_digit()).collect();
@@ -446,7 +552,11 @@ fn extraer_zona(original: &str) -> Option<String> {
             let resto = original.get(desde..).unwrap_or("").trim();
             let fin = resto.find([',', '.', ';', '\n']).unwrap_or(resto.len());
             let zona: String = resto.get(..fin).unwrap_or("").trim().to_string();
-            if zona.chars().count() >= 2 && mejor.as_ref().is_none_or(|m: &String| zona.chars().count() > m.chars().count()) {
+            if zona.chars().count() >= 2
+                && mejor
+                    .as_ref()
+                    .is_none_or(|m: &String| zona.chars().count() > m.chars().count())
+            {
                 mejor = Some(zona);
             }
         }
@@ -464,10 +574,18 @@ fn extraer_url(original: &str) -> Option<String> {
 
 /// Rubro (servicio/lugares): tras "de "/"en " si no pareció zona; verbatim.
 fn extraer_rubro(t: &str, estado: &Estado) -> Option<String> {
-    if estado.slots.contains_key("rubro") || !matches!(estado.categoria.as_str(), "servicio" | "lugares") {
+    if estado.slots.contains_key("rubro")
+        || !matches!(estado.categoria.as_str(), "servicio" | "lugares")
+    {
         return None;
     }
-    for marcador in ["hago ", "arreglo ", "arreglos ", "clases de ", "servicio de "] {
+    for marcador in [
+        "hago ",
+        "arreglo ",
+        "arreglos ",
+        "clases de ",
+        "servicio de ",
+    ] {
         if let Some(pos) = t.find(marcador) {
             let resto = t[pos + marcador.len()..].trim();
             let fin = resto.find([',', '.', ';', '\n']).unwrap_or(resto.len());
@@ -592,7 +710,12 @@ async fn guardar_mensajes(id: &Uuid, mensajes: &[(&str, &str)]) -> Result<(), Ap
 }
 
 /// Arma la salida común de crear y turno.
-fn salida(id: Uuid, respuesta: String, estado: &Estado, esquema: &[PlantillaItem]) -> BorradorOutput {
+fn salida(
+    id: Uuid,
+    respuesta: String,
+    estado: &Estado,
+    esquema: &[PlantillaItem],
+) -> BorradorOutput {
     let f = faltante(estado, esquema);
     BorradorOutput {
         borrador_id: id,
@@ -616,9 +739,18 @@ mod pruebas {
     #[test]
     fn detecta_categorias() {
         assert_eq!(detectar_categoria("Vendo bici rodado 29"), "venta_oferta");
-        assert_eq!(detectar_categoria("Encontré llaves en la plaza"), "objetos_perdidos");
-        assert_eq!(detectar_categoria("Corte de luz en mi cuadra"), "alerta_reporte");
-        assert_eq!(detectar_categoria("Necesito ayuda con la mudanza"), "ayuda_mutua");
+        assert_eq!(
+            detectar_categoria("Encontré llaves en la plaza"),
+            "objetos_perdidos"
+        );
+        assert_eq!(
+            detectar_categoria("Corte de luz en mi cuadra"),
+            "alerta_reporte"
+        );
+        assert_eq!(
+            detectar_categoria("Necesito ayuda con la mudanza"),
+            "ayuda_mutua"
+        );
         assert_eq!(detectar_categoria("Hago arreglos de plomería"), "servicio");
         assert_eq!(detectar_categoria("Propongo feria el sábado"), "propuesta");
         assert_eq!(detectar_categoria("Hola vecinos"), "propuesta");
@@ -643,7 +775,9 @@ mod pruebas {
     #[test]
     fn sugiere_mas_veinte() {
         let mut estado = Estado::default();
-        estado.slots.insert("estado".to_string(), "usado".to_string());
+        estado
+            .slots
+            .insert("estado".to_string(), "usado".to_string());
         let sug = sugerencia_compra("La compré a 100000, está usada", &estado).unwrap();
         assert!(sug.contains("120000"), "{sug}");
         // Sin usado no sugiere.
@@ -658,17 +792,29 @@ mod pruebas {
             categoria: "venta_oferta".to_string(),
             ..Estado::default()
         };
-        juntar_slots(&mut estado, "Vendo bici a $150000 pesos, me ubican al 3815551234 https://ejemplo.com/foto.jpg");
+        juntar_slots(
+            &mut estado,
+            "Vendo bici a $150000 pesos, me ubican al 3815551234 https://ejemplo.com/foto.jpg",
+        );
         assert_eq!(estado.slots.get("precio").unwrap(), "150000");
         assert_eq!(estado.slots.get("moneda").unwrap(), "ARS");
         assert_eq!(estado.slots.get("contacto").unwrap(), "3815551234");
-        assert_eq!(estado.slots.get("foto").unwrap(), "https://ejemplo.com/foto.jpg");
+        assert_eq!(
+            estado.slots.get("foto").unwrap(),
+            "https://ejemplo.com/foto.jpg"
+        );
     }
 
     // La zona se queda con la captura más larga (verbatim completo).
     #[test]
     fn zona_captura_larga() {
-        assert_eq!(extraer_zona("Vendo bici usada en Barrio Sur").as_deref(), Some("Barrio Sur"));
-        assert_eq!(extraer_zona("Vendo bisi en Villa Luján").as_deref(), Some("Villa Luján"));
+        assert_eq!(
+            extraer_zona("Vendo bici usada en Barrio Sur").as_deref(),
+            Some("Barrio Sur")
+        );
+        assert_eq!(
+            extraer_zona("Vendo bisi en Villa Luján").as_deref(),
+            Some("Villa Luján")
+        );
     }
 }

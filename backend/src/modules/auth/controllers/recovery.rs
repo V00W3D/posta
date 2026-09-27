@@ -19,7 +19,8 @@ async fn request(
 ) -> Result<actix_web::HttpResponse, AppError> {
     let input = b.into_inner();
     <RequestInput as validator::Validate>::validate(&input)?;
-    let out: RequestOutput = recovery::request(input, &crate::modules::auth::services::login::ip_de(&req)).await?;
+    let out: RequestOutput =
+        recovery::request(input, &crate::modules::auth::services::login::ip_de(&req)).await?;
     Ok(res::status(200).json(out))
 }
 
@@ -71,7 +72,9 @@ pub fn routes() -> Vec<Entry> {
                 access: Access::Public,
                 about: "Pide un token de recovery para el email",
                 tag: "Auth",
-                docs: Some("Si la cuenta existe, guarda un token hasheado (60 min) y lo manda al email registrado de mentira (va al log, no hay SMTP real). Siempre 200 para no revelar si el email existe. Límite: 5 pedidos por email cada 15 minutos (429 con `Retry-After`)."),
+                docs: Some(
+                    "Si la cuenta existe, guarda un token hasheado (60 min) y lo manda al email registrado de mentira (va al log, no hay SMTP real). Siempre 200 para no revelar si el email existe. Límite: 5 pedidos por email cada 15 minutos (429 con `Retry-After`).",
+                ),
                 request: Some("RecoveryRequestInput"),
                 request_example: Some(r#"{"email": "juan@example.com"}"#),
                 responses: REQUEST_RESPONSES,
@@ -86,7 +89,9 @@ pub fn routes() -> Vec<Entry> {
                 access: Access::Public,
                 about: "Resetea la clave con el token de recovery",
                 tag: "Auth",
-                docs: Some("Compara el token por hash, marca el token usado y actualiza la clave con Argon2 (misma política fuerte del registro)."),
+                docs: Some(
+                    "Compara el token por hash, marca el token usado y actualiza la clave con Argon2 (misma política fuerte del registro).",
+                ),
                 request: Some("RecoveryResetInput"),
                 request_example: Some(r#"{"token": "ab12ab12", "new_password": "Clave1234!"}"#),
                 responses: RESET_RESPONSES,

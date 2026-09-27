@@ -69,12 +69,15 @@
 	}
 </script>
 
-<svelte:head><title>{posta ? `${posta.titulo} — Posta` : 'Esa posta no existe — Posta'}</title></svelte:head>
+<svelte:head
+	><title>{posta ? `${posta.titulo} — Posta` : 'Esa posta no existe — Posta'}</title></svelte:head
+>
 
 <Masthead {fecha} />
 
 <main class="mx-auto max-w-3xl px-4 py-8">
-	<Button variant="ghost" size="sm" onclick={() => goto('/tablero')}>← Volver a la cartelera</Button>
+	<Button variant="ghost" size="sm" onclick={() => goto('/tablero')}>← Volver a la cartelera</Button
+	>
 
 	{#if detalle.loading}
 		<div class="mt-6 flex flex-col gap-3">
@@ -102,7 +105,10 @@
 			<Button variant="secondary" onclick={() => goto('/tablero')}>Volver a la cartelera</Button>
 		</div>
 	{:else}
-		<article class="mt-6 border border-ink-200 bg-paper-raised px-6 pt-6 pb-5" style="border-top: 2px solid {accent}; border-radius: var(--radius-xs);">
+		<article
+			class="mt-6 border border-ink-200 bg-paper-raised px-6 pt-6 pb-5"
+			style="border-top: 2px solid {accent}; border-radius: var(--radius-xs);"
+		>
 			<div class="mb-3 flex items-center gap-2">
 				<Badge color={accent}>{categorias.etiquetaDe(posta.categoria)}</Badge>
 				{#if posta.resolved}
@@ -120,9 +126,13 @@
 				/>
 			{/if}
 			{#if posta.cuerpo}
-				<p class="mt-3 text-body leading-relaxed whitespace-pre-wrap text-ink-700">{posta.cuerpo}</p>
+				<p class="mt-3 text-body leading-relaxed whitespace-pre-wrap text-ink-700">
+					{posta.cuerpo}
+				</p>
 			{/if}
-			<footer class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-ink-200 pt-3 text-caption text-ink-600">
+			<footer
+				class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-ink-200 pt-3 text-caption text-ink-600"
+			>
 				<span>{posta.author_username}</span>
 				<span>·</span>
 				<ZonaBadge zone={posta.zone} />

@@ -36,10 +36,10 @@
 <Field {label} {error} required={required ?? false}>
 	{#snippet children(id)}
 		<select
-			id={id}
+			{id}
 			{required}
 			bind:value
-			class="field-control focus:border-b-brand focus:border-b-2 {error
+			class="field-control focus:border-b-2 focus:border-b-brand {error
 				? 'field-control-error'
 				: ''}"
 			{...rest}

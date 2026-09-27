@@ -32,7 +32,8 @@ async fn cambiar_rol(
     let input = b.into_inner();
     <contracts::CambiarRolInput as validator::Validate>::validate(&input)?;
     let ip = crate::modules::auth::services::login::ip_de(&req);
-    Ok(res::status(200).json(services::cambiar_rol(id.into_inner(), input.role.trim(), admin.user_id, &ip).await?))
+    Ok(res::status(200)
+        .json(services::cambiar_rol(id.into_inner(), input.role.trim(), admin.user_id, &ip).await?))
 }
 
 /// Da de baja lógica un usuario y responde 204 sin cuerpo.
@@ -82,7 +83,9 @@ const RESP_409_ULTIMO: DocResponse = DocResponse {
     code: 409,
     schema: "ErrorEnvelope",
     about: "La operación dejaría al sistema sin ningún admin.",
-    example: Some(r#"{"error":{"code":"CONFLICT","message":"no podés sacarle el rol al último admin, pasale primero el rol a otro"}}"#),
+    example: Some(
+        r#"{"error":{"code":"CONFLICT","message":"no podés sacarle el rol al último admin, pasale primero el rol a otro"}}"#,
+    ),
 };
 
 const RESP_ROL: &[DocResponse] = &[
@@ -124,7 +127,9 @@ pub fn routes() -> Vec<Entry> {
                 access: Access::Admin,
                 about: "Lista usuarios con rol",
                 tag: "Admin",
-                docs: Some("Paginado simple con `limit` (1–100, default 20) y `offset` (default 0)."),
+                docs: Some(
+                    "Paginado simple con `limit` (1–100, default 20) y `offset` (default 0).",
+                ),
                 request: None,
                 request_example: None,
                 responses: RESP_LISTAR,

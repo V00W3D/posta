@@ -16,14 +16,12 @@ async fn handler(q: web::Query<ZonaQuery>) -> Result<actix_web::HttpResponse, Ap
     Ok(res::status(200).json(zona::execute(input.lat, input.lng).await?))
 }
 
-const RESPONSES: &[DocResponse] = &[
-    DocResponse {
-        code: 200,
-        schema: "VerificarZona",
-        about: "Si el punto cae dentro de una zona publicada y cuál.",
-        example: Some(r#"{"dentro":true,"zona":"San Miguel de Tucumán","code":"SMT","country":"AR"}"#),
-    },
-];
+const RESPONSES: &[DocResponse] = &[DocResponse {
+    code: 200,
+    schema: "VerificarZona",
+    about: "Si el punto cae dentro de una zona publicada y cuál.",
+    example: Some(r#"{"dentro":true,"zona":"San Miguel de Tucumán","code":"SMT","country":"AR"}"#),
+}];
 
 /// Arma la entrada de `GET /zona/verificar`: pública, verifica y responde 200.
 pub fn route() -> Entry {
@@ -35,7 +33,9 @@ pub fn route() -> Entry {
             access: Access::Public,
             about: "Verifica si un punto cae dentro de una zona",
             tag: "Postas",
-            docs: Some("Evalúa cada `boundary` (`[[lat, lng], ...]`) con ray-casting en Rust, sin PostGIS. Pública: no pide sesión."),
+            docs: Some(
+                "Evalúa cada `boundary` (`[[lat, lng], ...]`) con ray-casting en Rust, sin PostGIS. Pública: no pide sesión.",
+            ),
             request: None,
             request_example: None,
             responses: RESPONSES,

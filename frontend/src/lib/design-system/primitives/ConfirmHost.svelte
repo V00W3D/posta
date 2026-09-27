@@ -13,11 +13,7 @@
 	const pending = $derived(confirmDialog.current);
 </script>
 
-<Modal
-	open={pending !== null}
-	title={pending?.title ?? ''}
-	onclose={confirmDialog.cancel}
->
+<Modal open={pending !== null} title={pending?.title ?? ''} onclose={confirmDialog.cancel}>
 	{#if pending}
 		<p class="mb-4 text-body text-ink-700">{pending.message}</p>
 		<div class="flex justify-end gap-2">

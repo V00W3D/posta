@@ -29,12 +29,15 @@
 <main class="mx-auto max-w-5xl px-4 sm:px-6">
 	<!-- Hero -->
 	<section class="py-10 text-center sm:py-20" aria-labelledby="hero">
-		<h1 id="hero" class="font-display text-3xl font-black tracking-tight text-balance text-ink-900 sm:text-6xl">
+		<h1
+			id="hero"
+			class="font-display text-3xl font-black tracking-tight text-balance text-ink-900 sm:text-6xl"
+		>
 			La cartelera hiperlocal del barrio
 		</h1>
 		<p class="mx-auto mt-4 max-w-2xl text-body text-ink-600 sm:text-body-lg">
-			Lo que vendés, buscás, encontraste o querés avisar, pegado en el tablón que miran tus
-			vecinos. Con ubicación verificada del barrio, sin algoritmos en el medio.
+			Lo que vendés, buscás, encontraste o querés avisar, pegado en el tablón que miran tus vecinos.
+			Con ubicación verificada del barrio, sin algoritmos en el medio.
 		</p>
 		<div class="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
 			<Button variant="brand" onclick={() => goto('/tablero')}>Abrir el tablero</Button>
@@ -99,12 +102,16 @@
 </main>
 
 <footer class="border-t border-ink-300 px-4 py-6">
-	<div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
+	<div
+		class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left"
+	>
 		<p class="font-display text-lg font-black text-ink-900">Posta</p>
 		<p class="text-caption text-ink-600">La cartelera hiperlocal del barrio · hecha por vecinos</p>
 		<nav aria-label="Enlaces del sitio" class="flex gap-4">
 			<a href="/tablero" class="text-caption font-semibold underline hover:text-brand">Tablero</a>
-			<a href="/register" class="text-caption font-semibold underline hover:text-brand">Crear cuenta</a>
+			<a href="/register" class="text-caption font-semibold underline hover:text-brand"
+				>Crear cuenta</a
+			>
 			<a href="/login" class="text-caption font-semibold underline hover:text-brand">Entrar</a>
 		</nav>
 	</div>

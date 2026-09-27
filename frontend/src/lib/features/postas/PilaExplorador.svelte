@@ -1,90 +1,90 @@
 <script lang="ts">
-/**
- * @component PilaExplorador
- * @description Panel lateral fijo del explorador de pila: header con conteo,
- *              buscador, orden segmentado y mini-fichas; el click abre un
- *              Modal + PostaDetalles propio con retorno de foco al disparador.
- */
-import type { Posta } from '$lib/domain/posta';
-import { ordenarExplorador, type OrdenPila } from '$lib/features/postas/tablero';
-import { papelDeCategoria } from '$lib/features/postas/papel';
-import { categorias } from '$lib/stores/categorias.svelte';
-import { haceRelativo } from '$lib/utils/format';
-import Modal from '$lib/design-system/primitives/Modal.svelte';
-import { Pin, RotateCw, X } from '@lucide/svelte';
-import PostaDetalles from '$lib/features/postas/PostaDetalles.svelte';
-import ZonaBadge from '$lib/features/postas/ZonaBadge.svelte';
+	/**
+	 * @component PilaExplorador
+	 * @description Panel lateral fijo del explorador de pila: header con conteo,
+	 *              buscador, orden segmentado y mini-fichas; el click abre un
+	 *              Modal + PostaDetalles propio con retorno de foco al disparador.
+	 */
+	import type { Posta } from '$lib/domain/posta';
+	import { ordenarExplorador, type OrdenPila } from '$lib/features/postas/tablero';
+	import { papelDeCategoria } from '$lib/features/postas/papel';
+	import { categorias } from '$lib/stores/categorias.svelte';
+	import { haceRelativo } from '$lib/utils/format';
+	import Modal from '$lib/design-system/primitives/Modal.svelte';
+	import { Pin, RotateCw, X } from '@lucide/svelte';
+	import PostaDetalles from '$lib/features/postas/PostaDetalles.svelte';
+	import ZonaBadge from '$lib/features/postas/ZonaBadge.svelte';
 
-interface Props {
-	postas: Posta[];
-	onclose: () => void;
-	onchange?: () => void;
-	onciclar?: () => void;
-}
+	interface Props {
+		postas: Posta[];
+		onclose: () => void;
+		onchange?: () => void;
+		onciclar?: () => void;
+	}
 
-let { postas, onclose, onchange, onciclar }: Props = $props();
+	let { postas, onclose, onchange, onciclar }: Props = $props();
 
-let busqueda = $state('');
-let orden: OrdenPila = $state('recientes');
-let detalle: Posta | null = $state(null);
-let detalleAbierto = $state(false);
-let disparador: HTMLElement | null = $state(null);
-let panelRef: HTMLElement | null = $state(null);
+	let busqueda = $state('');
+	let orden: OrdenPila = $state('recientes');
+	let detalle: Posta | null = $state(null);
+	let detalleAbierto = $state(false);
+	let disparador: HTMLElement | null = $state(null);
+	let panelRef: HTMLElement | null = $state(null);
 
-const ORDENES: { id: OrdenPila; etiqueta: string }[] = [
-	{ id: 'recientes', etiqueta: 'Recientes' },
-	{ id: 'antiguas', etiqueta: 'Antiguas' },
-	{ id: 'categoria', etiqueta: 'Categoría' },
-	{ id: 'az', etiqueta: 'A–Z' }
-];
+	const ORDENES: { id: OrdenPila; etiqueta: string }[] = [
+		{ id: 'recientes', etiqueta: 'Recientes' },
+		{ id: 'antiguas', etiqueta: 'Antiguas' },
+		{ id: 'categoria', etiqueta: 'Categoría' },
+		{ id: 'az', etiqueta: 'A–Z' }
+	];
 
-let fichas = $derived(
-	ordenarExplorador(
-		postas.map((p) => ({
-			id: p.id,
-			titulo: p.titulo,
-			autor: p.author_username ?? 'Vecino',
-			creada: p.created_at,
-			categoria: p.categoria
-		})),
-		orden
-	).filter((f) => {
-		const q = busqueda.trim().toLowerCase();
-		if (!q) return true;
-		return (
-			f.titulo.toLowerCase().includes(q) ||
-			f.autor.toLowerCase().includes(q) ||
-			categorias.etiquetaDe(f.categoria).toLowerCase().includes(q)
-		);
-	})
-);
+	let fichas = $derived(
+		ordenarExplorador(
+			postas.map((p) => ({
+				id: p.id,
+				titulo: p.titulo,
+				autor: p.author_username ?? 'Vecino',
+				creada: p.created_at,
+				categoria: p.categoria
+			})),
+			orden
+		).filter((f) => {
+			const q = busqueda.trim().toLowerCase();
+			if (!q) return true;
+			return (
+				f.titulo.toLowerCase().includes(q) ||
+				f.autor.toLowerCase().includes(q) ||
+				categorias.etiquetaDe(f.categoria).toLowerCase().includes(q)
+			);
+		})
+	);
 
-function postaDe(id: string): Posta | undefined {
-	return postas.find((p) => p.id === id);
-}
+	function postaDe(id: string): Posta | undefined {
+		return postas.find((p) => p.id === id);
+	}
 
-// Propósito: abre el detalle propio reusando Modal + PostaDetalles;
-// guarda el disparador para devolverle el foco al cerrar.
-function abrir(id: string, e: MouseEvent | KeyboardEvent) {
-	disparador = e.currentTarget as HTMLElement | null;
-	detalle = postaDe(id) ?? null;
-	detalleAbierto = detalle !== null;
-}
+	// Propósito: abre el detalle propio reusando Modal + PostaDetalles;
+	// guarda el disparador para devolverle el foco al cerrar.
+	function abrir(id: string, e: MouseEvent | KeyboardEvent) {
+		disparador = e.currentTarget as HTMLElement | null;
+		detalle = postaDe(id) ?? null;
+		detalleAbierto = detalle !== null;
+	}
 
-function cerrarDetalle() {
-	detalleAbierto = false;
-	detalle = null;
-	disparador?.focus?.();
-	disparador = null;
-}
+	function cerrarDetalle() {
+		detalleAbierto = false;
+		detalle = null;
+		disparador?.focus?.();
+		disparador = null;
+	}
 
-function teclaPanel(e: KeyboardEvent) {
-	if (e.key === 'Escape' && !detalleAbierto) onclose();
-}
+	function teclaPanel(e: KeyboardEvent) {
+		if (e.key === 'Escape' && !detalleAbierto) onclose();
+	}
 
-$effect(() => {
-	panelRef?.focus?.();
-});
+	$effect(() => {
+		panelRef?.focus?.();
+	});
 </script>
 
 <svelte:window onkeydown={teclaPanel} />
@@ -96,7 +96,10 @@ $effect(() => {
 	class="explorador panel-feria absolute top-0 right-0 bottom-0 z-40 flex w-72 max-w-full flex-col border-l-2 border-ink-900 bg-paper shadow-lg"
 >
 	<header class="flex items-center justify-between gap-2 border-b border-ink-300 px-3 py-2">
-		<h2 class="text-body font-black text-ink-900"><Pin size={15} class="mr-1 inline-block align-middle" aria-hidden="true" /> {postas.length} postas</h2>
+		<h2 class="text-body font-black text-ink-900">
+			<Pin size={15} class="mr-1 inline-block align-middle" aria-hidden="true" />
+			{postas.length} postas
+		</h2>
 		<div class="flex gap-1">
 			{#if onciclar}
 				<button
@@ -171,7 +174,9 @@ $effect(() => {
 {#if detalle}
 	<Modal bind:open={detalleAbierto} title={detalle.titulo} onclose={cerrarDetalle}>
 		{#if detalle.cuerpo}
-			<p class="mt-2 text-body leading-relaxed whitespace-pre-wrap text-ink-700">{detalle.cuerpo}</p>
+			<p class="mt-2 text-body leading-relaxed whitespace-pre-wrap text-ink-700">
+				{detalle.cuerpo}
+			</p>
 		{/if}
 		<p class="mt-2 flex items-center gap-1 text-caption text-ink-600">
 			<ZonaBadge zone={detalle.zone} />
@@ -201,7 +206,11 @@ $effect(() => {
 		}
 	}
 	@keyframes entrar {
-		from { opacity: 0; }
-		to { opacity: 1; }
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
 	}
 </style>

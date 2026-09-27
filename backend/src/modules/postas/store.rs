@@ -26,13 +26,17 @@ impl Postas {
     /// Lista la cartelera activa (no borradas, no resueltas, vigentes), de
     /// nuevas a viejas, con tope y salto (`limit` máx 200, `offset` desde 0).
     pub async fn listar(limit: i64, offset: i64) -> Result<Vec<Posta>, AppError> {
-        let sql = format!("SELECT {COLUMNAS} FROM v_postas_activas ORDER BY created_at DESC LIMIT $1 OFFSET $2");
+        let sql = format!(
+            "SELECT {COLUMNAS} FROM v_postas_activas ORDER BY created_at DESC LIMIT $1 OFFSET $2"
+        );
         let filas = crate::utils::db::query(&sql, &[&limit, &offset]).await?;
         filas.iter().map(Posta::from_row).collect()
     }
 
     pub async fn contar() -> Result<i64, AppError> {
-        let fila = crate::utils::db::query_one("SELECT COUNT(*) AS total FROM v_postas_activas", &[]).await?;
+        let fila =
+            crate::utils::db::query_one("SELECT COUNT(*) AS total FROM v_postas_activas", &[])
+                .await?;
         fila.try_get::<_, i64>("total")
             .map_err(|e| AppError::internal(e.to_string()))
     }
@@ -82,12 +86,11 @@ impl Postas {
             &[&slug],
         )
         .await?;
-        fila
-            .map(|r| {
-                r.try_get::<_, Uuid>("id")
-                    .map_err(|e| AppError::internal(e.to_string()))
-            })
-            .transpose()
+        fila.map(|r| {
+            r.try_get::<_, Uuid>("id")
+                .map_err(|e| AppError::internal(e.to_string()))
+        })
+        .transpose()
     }
 
     /// Inserta la posta y devuelve su id. `fija` guarda expires_at NULL
@@ -130,17 +133,16 @@ impl Postas {
             &[&id, &author],
         )
         .await?;
-        fila
-            .map(|r| {
-                let regla: String = r
-                    .try_get("regla_resolucion")
-                    .map_err(|e| AppError::internal(e.to_string()))?;
-                let resolved: bool = r
-                    .try_get("resolved")
-                    .map_err(|e| AppError::internal(e.to_string()))?;
-                Ok((regla, resolved))
-            })
-            .transpose()
+        fila.map(|r| {
+            let regla: String = r
+                .try_get("regla_resolucion")
+                .map_err(|e| AppError::internal(e.to_string()))?;
+            let resolved: bool = r
+                .try_get("resolved")
+                .map_err(|e| AppError::internal(e.to_string()))?;
+            Ok((regla, resolved))
+        })
+        .transpose()
     }
 
     /// Marca la posta propia como resuelta (la autoría va en el mismo
@@ -249,12 +251,11 @@ impl Mensajes {
             &[&id],
         )
         .await?;
-        fila
-            .map(|r| {
-                r.try_get::<_, Uuid>("author_id")
-                    .map_err(|e| AppError::internal(e.to_string()))
-            })
-            .transpose()
+        fila.map(|r| {
+            r.try_get::<_, Uuid>("author_id")
+                .map_err(|e| AppError::internal(e.to_string()))
+        })
+        .transpose()
     }
 
     /// ¿Este usuario ya escribió en el chat de la posta?
@@ -288,7 +289,9 @@ pub struct Plantillas;
 
 impl Plantillas {
     /// Lee el esquema de una categoría por slug (`None` si no hay fila).
-    pub async fn por_categoria(slug: &str) -> Result<Option<crate::modules::postas::contracts::Plantilla>, AppError> {
+    pub async fn por_categoria(
+        slug: &str,
+    ) -> Result<Option<crate::modules::postas::contracts::Plantilla>, AppError> {
         use crate::utils::db::FromRow;
         let fila = crate::utils::db::query_opt(
             "SELECT c.slug AS categoria, pl.esquema::TEXT AS esquema FROM plantillas pl JOIN categorias c ON c.id = pl.categoria_id WHERE c.slug = $1",
@@ -324,7 +327,9 @@ pub struct Zonas;
 impl Zonas {
     /// Lista el catálogo de zonas (código y nombre) para la UI.
     pub async fn catalogo() -> Result<Vec<Zona>, AppError> {
-        let filas = crate::utils::db::query("SELECT code, name, country FROM zones ORDER BY code", &[]).await?;
+        let filas =
+            crate::utils::db::query("SELECT code, name, country FROM zones ORDER BY code", &[])
+                .await?;
         filas.iter().map(Zona::from_row).collect()
     }
 
@@ -332,7 +337,8 @@ impl Zonas {
     /// (`[[lat, lng], ...]`). Las zonas nombradas sin polígono (boundary NULL:
     /// existen en catálogo y banderas pero no verifican) se saltean acá, por
     /// eso verificar/autoresolve dan fuera/NULL aunque la ciudad exista por nombre.
-    pub async fn boundaries() -> Result<Vec<(String, String, String, serde_json::Value)>, AppError> {
+    pub async fn boundaries() -> Result<Vec<(String, String, String, serde_json::Value)>, AppError>
+    {
         let filas = crate::utils::db::query("SELECT code, name, country, boundary::TEXT AS boundary FROM zones WHERE boundary IS NOT NULL", &[]).await?;
         filas
             .iter()

@@ -114,9 +114,18 @@ export interface FichaPila {
 /** Ordena fichas para el explorador: recientes/antiguas por fecha, categoría o A-Z. */
 export function ordenarExplorador(fichas: FichaPila[], orden: OrdenPila): FichaPila[] {
 	const arr = [...fichas];
-	if (orden === 'recientes') arr.sort((a, b) => (b.creada < a.creada ? -1 : b.creada > a.creada ? 1 : a.id < b.id ? -1 : 1));
-	else if (orden === 'antiguas') arr.sort((a, b) => (a.creada < b.creada ? -1 : a.creada > b.creada ? 1 : a.id < b.id ? -1 : 1));
-	else if (orden === 'categoria') arr.sort((a, b) => (a.categoria < b.categoria ? -1 : a.categoria > b.categoria ? 1 : a.titulo.localeCompare(b.titulo, 'es')));
+	if (orden === 'recientes')
+		arr.sort((a, b) => (b.creada < a.creada ? -1 : b.creada > a.creada ? 1 : a.id < b.id ? -1 : 1));
+	else if (orden === 'antiguas')
+		arr.sort((a, b) => (a.creada < b.creada ? -1 : a.creada > b.creada ? 1 : a.id < b.id ? -1 : 1));
+	else if (orden === 'categoria')
+		arr.sort((a, b) =>
+			a.categoria < b.categoria
+				? -1
+				: a.categoria > b.categoria
+					? 1
+					: a.titulo.localeCompare(b.titulo, 'es')
+		);
 	else arr.sort((a, b) => a.titulo.localeCompare(b.titulo, 'es'));
 	return arr;
 }
@@ -125,7 +134,12 @@ export function ordenarExplorador(fichas: FichaPila[], orden: OrdenPila): FichaP
  *  Determinista por índice/id (estable entre recargas); prueba hasta 12
  *  candidatas y se queda con la primera que no tape entera a las ya
  *  sembradas, o con la menos peor si todas tapan. Puro y testeable. */
-export function posicionInicial(i: number, id = '', sembradas: Caja[] = [], w: number = TABLERO.w): { x: number; y: number } {
+export function posicionInicial(
+	i: number,
+	id = '',
+	sembradas: Caja[] = [],
+	w: number = TABLERO.w
+): { x: number; y: number } {
 	let peor = candidataSiembra(i, id, 0);
 	let peorPuntaje = puntajeSiembra({ ...peor, w, h: 300 }, sembradas);
 	for (let n = 0; n < SIEMBRA.intentos; n++) {

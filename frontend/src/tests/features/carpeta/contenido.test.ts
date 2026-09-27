@@ -32,9 +32,18 @@ function todosLosBloques(): Bloque[] {
 describe('secciones', () => {
 	it('son 10, numeradas 1..10, con ids únicos', () => {
 		expect(SECCIONES).toHaveLength(10);
-		expect(SECCIONES.map((s) => s.numero)).toEqual(
-			['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']
-		);
+		expect(SECCIONES.map((s) => s.numero)).toEqual([
+			'1',
+			'2',
+			'3',
+			'4',
+			'5',
+			'6',
+			'7',
+			'8',
+			'9',
+			'10'
+		]);
 		const ids = SECCIONES.map((s) => s.id);
 		expect(new Set(ids).size).toBe(ids.length);
 	});
@@ -59,8 +68,14 @@ describe('secciones', () => {
 
 describe('tablas y figuras', () => {
 	it('ids únicos y leyendas sin prefijo manual (numeración automática)', () => {
-		const tablas = todosLosBloques().filter((b) => b.tipo === 'tabla') as Extract<Bloque, { tipo: 'tabla' }>[];
-		const figuras = todosLosBloques().filter((b) => b.tipo === 'figura') as Extract<Bloque, { tipo: 'figura' }>[];
+		const tablas = todosLosBloques().filter((b) => b.tipo === 'tabla') as Extract<
+			Bloque,
+			{ tipo: 'tabla' }
+		>[];
+		const figuras = todosLosBloques().filter((b) => b.tipo === 'figura') as Extract<
+			Bloque,
+			{ tipo: 'figura' }
+		>[];
 		expect(tablas.length).toBeGreaterThan(0);
 		expect(figuras.length).toBeGreaterThan(0);
 		expect(new Set(tablas.map((b) => b.id)).size).toBe(tablas.length);
@@ -146,11 +161,16 @@ describe('veracidad y glosario', () => {
 	it('contraste de paleta --doc-* ≥ 4.5:1', async () => {
 		// Cálculo WCAG de luminancia relativa
 		function lum(hex: string): number {
-			const c = hex.replace('#', '').match(/.{2}/g)!.map((x) => parseInt(x, 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+			const c = hex
+				.replace('#', '')
+				.match(/.{2}/g)!
+				.map((x) => parseInt(x, 16) / 255)
+				.map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
 			return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 		}
 		function ratio(a: string, b: string): number {
-			const l1 = lum(a), l2 = lum(b);
+			const l1 = lum(a),
+				l2 = lum(b);
 			return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 		}
 		const pares: [string, string][] = [
@@ -164,7 +184,9 @@ describe('veracidad y glosario', () => {
 		for (const [fg, bg] of pares) expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
 	});
 	it('sin párrafos duplicados idénticos', () => {
-		const textos = todosLosBloques().filter((b) => b.tipo === 'parrafo').map((b) => (b as Extract<Bloque, { tipo: 'parrafo' }>).texto.trim().toLowerCase());
+		const textos = todosLosBloques()
+			.filter((b) => b.tipo === 'parrafo')
+			.map((b) => (b as Extract<Bloque, { tipo: 'parrafo' }>).texto.trim().toLowerCase());
 		expect(new Set(textos).size).toBe(textos.length);
 	});
 });
@@ -202,7 +224,8 @@ describe('metricas fuente única', () => {
 	});
 });
 
-describe('[COMPLETAR] pendientes', () => {	it('lista (no falla) cada marcador pendiente', () => {
+describe('[COMPLETAR] pendientes', () => {
+	it('lista (no falla) cada marcador pendiente', () => {
 		const pendientes: string[] = [];
 		const juntar = (texto: string, donde: string) => {
 			for (const m of texto.matchAll(/\[COMPLETAR:[^\]]+\]/g)) {

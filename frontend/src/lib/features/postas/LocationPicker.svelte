@@ -30,7 +30,11 @@
 		estado?: 'idle' | 'loading' | 'inside' | 'outside' | 'error';
 	}
 
-	let { lat = $bindable(null), lng = $bindable(null), estado = $bindable('idle') }: Props = $props();
+	let {
+		lat = $bindable(null),
+		lng = $bindable(null),
+		estado = $bindable('idle')
+	}: Props = $props();
 
 	let mapaEl: HTMLDivElement | null = null;
 	let mapa: LeafletMap | null = null;
@@ -41,10 +45,30 @@
 
 	/** Feedback por estado: ícono lucide + clase + texto. */
 	const ESTADOS = {
-		loading: { icono: LoaderCircle, clase: 'text-ink-600', texto: 'Verificando ubicación…', gira: true },
-		inside: { icono: CheckCircle2, clase: 'text-success', texto: 'Dentro del área verificada', gira: false },
-		outside: { icono: XCircle, clase: 'text-danger', texto: 'Fuera del área verificada', gira: false },
-		error: { icono: AlertTriangle, clase: 'text-warning', texto: 'No se pudo verificar — revisá tu conexión', gira: false }
+		loading: {
+			icono: LoaderCircle,
+			clase: 'text-ink-600',
+			texto: 'Verificando ubicación…',
+			gira: true
+		},
+		inside: {
+			icono: CheckCircle2,
+			clase: 'text-success',
+			texto: 'Dentro del área verificada',
+			gira: false
+		},
+		outside: {
+			icono: XCircle,
+			clase: 'text-danger',
+			texto: 'Fuera del área verificada',
+			gira: false
+		},
+		error: {
+			icono: AlertTriangle,
+			clase: 'text-warning',
+			texto: 'No se pudo verificar — revisá tu conexión',
+			gira: false
+		}
 	} as const;
 
 	/** Verifica el punto; cancela el vuelo anterior para evitar races. */
@@ -99,9 +123,7 @@
 
 			await verificarPunto(clickLat, clickLng);
 
-			const color = estado === 'inside' ? 'inside'
-				: estado === 'outside' ? 'outside'
-				: 'loading';
+			const color = estado === 'inside' ? 'inside' : estado === 'outside' ? 'outside' : 'loading';
 			marcador?.setIcon(iconoMarcador(L, color));
 		});
 
@@ -164,7 +186,12 @@
 
 <div class="location-picker">
 	<!-- Mapa -->
-	<div bind:this={mapaEl} class="map-container" role="application" aria-label="Mapa para elegir la ubicación de la posta"></div>
+	<div
+		bind:this={mapaEl}
+		class="map-container"
+		role="application"
+		aria-label="Mapa para elegir la ubicación de la posta"
+	></div>
 
 	<!-- Feedback de verificación -->
 	{#if lat !== null && lng !== null}

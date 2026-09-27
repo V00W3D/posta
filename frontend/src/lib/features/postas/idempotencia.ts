@@ -8,7 +8,10 @@ export function nuevaClave(): string {
 	if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
 		return crypto.randomUUID();
 	}
-	const b = (): string => Math.floor(Math.random() * 0xffffffff).toString(16).padStart(8, '0');
+	const b = (): string =>
+		Math.floor(Math.random() * 0xffffffff)
+			.toString(16)
+			.padStart(8, '0');
 	const r = b() + b();
 	return `${r.slice(0, 8)}-${r.slice(8, 12)}-4${r.slice(13, 16)}-${((parseInt(r[16], 16) & 0x3) | 0x8).toString(16)}${r.slice(17, 20)}-${r.slice(20, 32)}`;
 }

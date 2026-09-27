@@ -153,7 +153,7 @@ impl From<deadpool_postgres::PoolError> for AppError {
     }
 }
 
-    impl ResponseError for AppError {
+impl ResponseError for AppError {
     fn error_response(&self) -> HttpResponse {
         // El request-id viaja en el span del middleware: el log central lo
         // incluye sin tocar el envelope `{error:{code,message}}`.
@@ -169,7 +169,9 @@ impl From<deadpool_postgres::PoolError> for AppError {
             Self::RateLimited(_) => {
                 tracing::warn!(code = self.code(), "app error 429")
             }
-            _ => tracing::info!(code = self.code(), mensaje = %self.public_message(), "app error 4xx"),
+            _ => {
+                tracing::info!(code = self.code(), mensaje = %self.public_message(), "app error 4xx")
+            }
         }
         let body = serde_json::json!({
             "error": { "code": self.code(), "message": self.public_message() }

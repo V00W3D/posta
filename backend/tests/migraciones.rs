@@ -92,7 +92,9 @@ async fn asegurar_ups(c: &tokio_postgres::Client) {
 #[tokio::test]
 async fn deberia_aplicar_up_y_verificar_tablas_e_indices() {
     let Some(c) = conectar().await else {
-        eprintln!("sin TEST_DATABASE_URL ni DATABASE_URL: salto deberia_aplicar_up_y_verificar_tablas_e_indices");
+        eprintln!(
+            "sin TEST_DATABASE_URL ni DATABASE_URL: salto deberia_aplicar_up_y_verificar_tablas_e_indices"
+        );
         return;
     };
     let _serie = SERIE.lock().await;
@@ -108,7 +110,13 @@ async fn deberia_aplicar_up_y_verificar_tablas_e_indices() {
         .get(0);
     assert_eq!(n, 3, "migraciones debe registrar 0001-0003");
     // Tablas base existen.
-    for t in ["users", "postas", "sessions", "refresh_tokens", "migraciones"] {
+    for t in [
+        "users",
+        "postas",
+        "sessions",
+        "refresh_tokens",
+        "migraciones",
+    ] {
         let existe: bool = c
             .query_one("SELECT to_regclass($1) IS NOT NULL", &[&t])
             .await
@@ -128,7 +136,9 @@ async fn deberia_aplicar_up_y_verificar_tablas_e_indices() {
 #[tokio::test]
 async fn deberia_revertir_0003_y_restaurar_sus_indices() {
     let Some(c) = conectar().await else {
-        eprintln!("sin TEST_DATABASE_URL ni DATABASE_URL: salto deberia_revertir_0003_y_restaurar_sus_indices");
+        eprintln!(
+            "sin TEST_DATABASE_URL ni DATABASE_URL: salto deberia_revertir_0003_y_restaurar_sus_indices"
+        );
         return;
     };
     let _serie = SERIE.lock().await;
@@ -193,7 +203,12 @@ async fn sembrar_base(
     (rol, user, cat)
 }
 
-async fn limpiar(c: &tokio_postgres::Client, user: &uuid::Uuid, cat: &uuid::Uuid, rol: &uuid::Uuid) {
+async fn limpiar(
+    c: &tokio_postgres::Client,
+    user: &uuid::Uuid,
+    cat: &uuid::Uuid,
+    rol: &uuid::Uuid,
+) {
     c.execute("DELETE FROM postas WHERE author_id = $1", &[user])
         .await
         .ok();
@@ -223,7 +238,9 @@ async fn columna_reserva_existe(c: &tokio_postgres::Client) -> bool {
 #[tokio::test]
 async fn deberia_quitar_y_restaurar_columnas_de_reserva_0004() {
     let Some(c) = conectar().await else {
-        eprintln!("sin TEST_DATABASE_URL ni DATABASE_URL: salto deberia_quitar_y_restaurar_columnas_de_reserva_0004");
+        eprintln!(
+            "sin TEST_DATABASE_URL ni DATABASE_URL: salto deberia_quitar_y_restaurar_columnas_de_reserva_0004"
+        );
         return;
     };
     let _serie = SERIE.lock().await;
@@ -235,10 +252,7 @@ async fn deberia_quitar_y_restaurar_columnas_de_reserva_0004() {
         "reservada_por/at no deben existir tras el up de 0004"
     );
     let n: i64 = c
-        .query_one(
-            "SELECT COUNT(*) FROM v_postas_activas",
-            &[],
-        )
+        .query_one("SELECT COUNT(*) FROM v_postas_activas", &[])
         .await
         .unwrap()
         .get(0);
@@ -260,7 +274,9 @@ async fn deberia_quitar_y_restaurar_columnas_de_reserva_0004() {
 #[tokio::test]
 async fn deberia_rechazar_pos_x_fuera_de_rango() {
     let Some(c) = conectar().await else {
-        eprintln!("sin TEST_DATABASE_URL ni DATABASE_URL: salto deberia_rechazar_pos_x_fuera_de_rango");
+        eprintln!(
+            "sin TEST_DATABASE_URL ni DATABASE_URL: salto deberia_rechazar_pos_x_fuera_de_rango"
+        );
         return;
     };
     let _serie = SERIE.lock().await;
@@ -285,7 +301,9 @@ async fn deberia_rechazar_pos_x_fuera_de_rango() {
 #[tokio::test]
 async fn deberia_rechazar_titulo_de_dos_caracteres() {
     let Some(c) = conectar().await else {
-        eprintln!("sin TEST_DATABASE_URL ni DATABASE_URL: salto deberia_rechazar_titulo_de_dos_caracteres");
+        eprintln!(
+            "sin TEST_DATABASE_URL ni DATABASE_URL: salto deberia_rechazar_titulo_de_dos_caracteres"
+        );
         return;
     };
     let _serie = SERIE.lock().await;

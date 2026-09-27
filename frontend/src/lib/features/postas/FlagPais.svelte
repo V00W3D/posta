@@ -27,9 +27,7 @@
 	}
 
 	// Propósito: emoji derivado del ISO; inválido (no A-Z, largo ≠2) → sin bandera.
-	let bandera = $derived(
-		/^[A-Za-z]{2}$/.test(country) ? aBandera(country) : null
-	);
+	let bandera = $derived(/^[A-Za-z]{2}$/.test(country) ? aBandera(country) : null);
 </script>
 
 {#if bandera}

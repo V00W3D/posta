@@ -16,9 +16,23 @@
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
 	import { swipeAuth } from '$lib/features/auth/auth-nav';
 	import { AuthPage } from '$lib/features/auth/auth-page.svelte';
-	import { validateUsername, validateEmail, validatePassword, validatePhone, passwordChecks } from '$lib/utils/validation';
+	import {
+		validateUsername,
+		validateEmail,
+		validatePassword,
+		validatePhone,
+		passwordChecks
+	} from '$lib/utils/validation';
 	import { comaALista, desenfocar } from '$lib/utils/forms';
-	import { CircleCheck, Circle, UserPlus, ArrowBigUp, Mars, Venus, VenusAndMars } from '@lucide/svelte';
+	import {
+		CircleCheck,
+		Circle,
+		UserPlus,
+		ArrowBigUp,
+		Mars,
+		Venus,
+		VenusAndMars
+	} from '@lucide/svelte';
 	import AuthHeader from '$lib/features/auth/AuthHeader.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
 
@@ -49,8 +63,16 @@
 	}
 
 	/** Campo con foco: la ayuda bajo el header lo sigue. */
-	let foco: 'username' | 'email' | 'password' | 'confirm' | 'firstName' | 'lastNames' | 'phone' | 'sex' | null =
-		$state(null);
+	let foco:
+		| 'username'
+		| 'email'
+		| 'password'
+		| 'confirm'
+		| 'firstName'
+		| 'lastNames'
+		| 'phone'
+		| 'sex'
+		| null = $state(null);
 
 	/** Controles vivos por campo (formato, nunca existencia). */
 	let okUsername = $derived(validateUsername(username) === null);
@@ -63,7 +85,15 @@
 	let okPhone = $derived(validatePhone(phone) === null);
 
 	/** Errores por campo (blur); el submit los completa todos. */
-	let errores = $state({ username: '', email: '', password: '', confirm: '', firstName: '', lastNames: '', phone: '' });
+	let errores = $state({
+		username: '',
+		email: '',
+		password: '',
+		confirm: '',
+		firstName: '',
+		lastNames: '',
+		phone: ''
+	});
 
 	/** Fortaleza 0–5: cada regla cumplida suma; sin 8 caracteres no hay veredicto. */
 	let fortaleza = $derived(checks.score);
@@ -90,8 +120,7 @@
 				errores.firstName = !firstName.trim() ? 'El nombre es obligatorio.' : '';
 				break;
 			case 'lastNames':
-				errores.lastNames =
-					comaALista(lastNames).length === 0 ? 'Al menos un apellido.' : '';
+				errores.lastNames = comaALista(lastNames).length === 0 ? 'Al menos un apellido.' : '';
 				break;
 			case 'phone':
 				errores.phone = validatePhone(phone) ?? '';
@@ -101,7 +130,15 @@
 
 	/** true si algún campo tiene error (tras validar todos). */
 	function hayErrores(): boolean {
-		for (const campo of ['username', 'email', 'password', 'confirm', 'firstName', 'lastNames', 'phone'] as const) {
+		for (const campo of [
+			'username',
+			'email',
+			'password',
+			'confirm',
+			'firstName',
+			'lastNames',
+			'phone'
+		] as const) {
 			validarCampo(campo);
 		}
 		return Object.values(errores).some(Boolean);
@@ -218,27 +255,81 @@
 				</div>
 			</div>
 
-			<form onsubmit={registrar} class="w-full space-y-4 md:border-l md:border-ink-300 md:pl-8" novalidate class:animate-shake={auth.sacudir}>
+			<form
+				onsubmit={registrar}
+				class="w-full space-y-4 md:border-l md:border-ink-300 md:pl-8"
+				novalidate
+				class:animate-shake={auth.sacudir}
+			>
 				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:divide-x sm:divide-ink-300">
 					<div class="min-w-0 space-y-4 sm:pr-6">
-						<p class="border-b-2 border-ink-900 pb-1 type-kicker">Cuenta</p>
-						<Input label="Usuario" bind:value={username} placeholder="Ej.: juanvecino" required autocomplete="username" error={errores.username} onfocus={() => (foco = 'username')} onblur={() => { validarCampo('username'); alDesenfocar(); }} />
-						<Input label="Email" bind:value={email} type="email" placeholder="Ej.: juan@barrio.com" required autocomplete="email" error={errores.email} onfocus={() => (foco = 'email')} onblur={() => { validarCampo('email'); alDesenfocar(); }} />
-						<Input label="Teléfono (opcional)" bind:value={phone} type="tel" placeholder="Ej.: +54 381 1234567" autocomplete="tel" error={errores.phone} onfocus={() => (foco = 'phone')} onblur={() => { validarCampo('phone'); alDesenfocar(); }} />
+						<p class="type-kicker border-b-2 border-ink-900 pb-1">Cuenta</p>
+						<Input
+							label="Usuario"
+							bind:value={username}
+							placeholder="Ej.: juanvecino"
+							required
+							autocomplete="username"
+							error={errores.username}
+							onfocus={() => (foco = 'username')}
+							onblur={() => {
+								validarCampo('username');
+								alDesenfocar();
+							}}
+						/>
+						<Input
+							label="Email"
+							bind:value={email}
+							type="email"
+							placeholder="Ej.: juan@barrio.com"
+							required
+							autocomplete="email"
+							error={errores.email}
+							onfocus={() => (foco = 'email')}
+							onblur={() => {
+								validarCampo('email');
+								alDesenfocar();
+							}}
+						/>
+						<Input
+							label="Teléfono (opcional)"
+							bind:value={phone}
+							type="tel"
+							placeholder="Ej.: +54 381 1234567"
+							autocomplete="tel"
+							error={errores.phone}
+							onfocus={() => (foco = 'phone')}
+							onblur={() => {
+								validarCampo('phone');
+								alDesenfocar();
+							}}
+						/>
 						<div>
-							<PasswordField label="Contraseña" bind:value={password} required autocomplete="new-password" error={errores.password} onfocus={() => (foco = 'password')} onblur={() => { validarCampo('password'); alDesenfocar(); }}>
-							{#snippet aviso()}
-								{#if auth.capsLock}
-									<span role="status" title="Tenés Bloq Mayús activado" class="text-warning">
-										<ArrowBigUp size={15} />
-									</span>
-								{/if}
-							{/snippet}
-						</PasswordField>
+							<PasswordField
+								label="Contraseña"
+								bind:value={password}
+								required
+								autocomplete="new-password"
+								error={errores.password}
+								onfocus={() => (foco = 'password')}
+								onblur={() => {
+									validarCampo('password');
+									alDesenfocar();
+								}}
+							>
+								{#snippet aviso()}
+									{#if auth.capsLock}
+										<span role="status" title="Tenés Bloq Mayús activado" class="text-warning">
+											<ArrowBigUp size={15} />
+										</span>
+									{/if}
+								{/snippet}
+							</PasswordField>
 							{#if password.length >= 8}
 								<div class="mt-1.5 flex items-center gap-1.5" aria-live="polite">
 									{#each [1, 2, 3, 4, 5] as nivel}
-										<span class="h-1 flex-1 {nivel <= fortaleza ? colorFuerza : 'bg-ink-200'}"></span>
+										<span class="h-1 flex-1 {nivel <= fortaleza ? colorFuerza : 'bg-ink-200'}"
+										></span>
 									{/each}
 									<span class="ml-1 text-caption text-ink-600">{etiquetaFuerza}</span>
 								</div>
@@ -251,15 +342,49 @@
 							autocomplete="new-password"
 							error={!coinciden || errores.confirm ? 'No coincide con la contraseña.' : ''}
 							onfocus={() => (foco = 'confirm')}
-							onblur={() => { validarCampo('confirm'); alDesenfocar(); }}
+							onblur={() => {
+								validarCampo('confirm');
+								alDesenfocar();
+							}}
 						/>
 					</div>
 					<div class="min-w-0 space-y-4 border-t border-ink-300 pt-4 sm:border-t-0 sm:pt-0 sm:pl-6">
-						<p class="border-b-2 border-ink-900 pb-1 type-kicker">Persona</p>
-						<Input label="Nombre" bind:value={firstName} placeholder="Ej.: Juan" required autocomplete="given-name" error={errores.firstName} onfocus={() => (foco = 'firstName')} onblur={() => { validarCampo('firstName'); alDesenfocar(); }} />
-						<Input label="Segundos nombres (opcional)" bind:value={middleNames} placeholder="Ej.: Carlos, Andrés" autocomplete="additional-name" />
-						<Input label="Apellidos" bind:value={lastNames} placeholder="Ej.: Pérez, Gómez" required autocomplete="family-name" error={errores.lastNames} onfocus={() => (foco = 'lastNames')} onblur={() => { validarCampo('lastNames'); alDesenfocar(); }} />
-						<p class="text-caption text-ink-600">Nombres y apellidos aceptan varios, coma-separados.</p>
+						<p class="type-kicker border-b-2 border-ink-900 pb-1">Persona</p>
+						<Input
+							label="Nombre"
+							bind:value={firstName}
+							placeholder="Ej.: Juan"
+							required
+							autocomplete="given-name"
+							error={errores.firstName}
+							onfocus={() => (foco = 'firstName')}
+							onblur={() => {
+								validarCampo('firstName');
+								alDesenfocar();
+							}}
+						/>
+						<Input
+							label="Segundos nombres (opcional)"
+							bind:value={middleNames}
+							placeholder="Ej.: Carlos, Andrés"
+							autocomplete="additional-name"
+						/>
+						<Input
+							label="Apellidos"
+							bind:value={lastNames}
+							placeholder="Ej.: Pérez, Gómez"
+							required
+							autocomplete="family-name"
+							error={errores.lastNames}
+							onfocus={() => (foco = 'lastNames')}
+							onblur={() => {
+								validarCampo('lastNames');
+								alDesenfocar();
+							}}
+						/>
+						<p class="text-caption text-ink-600">
+							Nombres y apellidos aceptan varios, coma-separados.
+						</p>
 						<div role="radiogroup" aria-label="Sexo">
 							<p class="mb-1.5 text-caption font-medium">Sexo</p>
 							<div class="grid grid-cols-3 border border-ink-300" role="presentation">
@@ -272,7 +397,8 @@
 											sex = v;
 											foco = 'sex';
 										}}
-										class="flex cursor-pointer flex-col items-center gap-1 px-1 py-2.5 text-caption transition-colors {sex === v
+										class="flex cursor-pointer flex-col items-center gap-1 px-1 py-2.5 text-caption transition-colors {sex ===
+										v
 											? 'bg-brand text-on-brand'
 											: 'text-ink-600 hover:bg-ink-200 hover:text-ink-900'}"
 									>
@@ -285,24 +411,24 @@
 					</div>
 				</div>
 
-					{#if error}
-						<ErrorBanner message={error} />
-					{/if}
+				{#if error}
+					<ErrorBanner message={error} />
+				{/if}
 
-					<Button
-						variant="brand"
-						size="md"
-						type="submit"
-						loading={cargando}
-						disabled={cargando}
-						class="min-h-[44px] w-full"
-					>
-						{cargando ? 'Creando…' : 'Crear cuenta'}
-					</Button>
+				<Button
+					variant="brand"
+					size="md"
+					type="submit"
+					loading={cargando}
+					disabled={cargando}
+					class="min-h-[44px] w-full"
+				>
+					{cargando ? 'Creando…' : 'Crear cuenta'}
+				</Button>
 
-					<p class="text-center text-body">
-						¿Ya tenés cuenta? <a href="/login" class="underline hover:text-brand">Iniciá sesión</a>
-					</p>
+				<p class="text-center text-body">
+					¿Ya tenés cuenta? <a href="/login" class="underline hover:text-brand">Iniciá sesión</a>
+				</p>
 			</form>
 		</div>
 	{/if}

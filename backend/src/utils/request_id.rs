@@ -44,7 +44,8 @@ where
 {
     type Response = ServiceResponse<B>;
     type Error = Error;
-    type Future = futures_util::future::LocalBoxFuture<'static, Result<Self::Response, Self::Error>>;
+    type Future =
+        futures_util::future::LocalBoxFuture<'static, Result<Self::Response, Self::Error>>;
 
     forward_ready!(service);
 
@@ -74,8 +75,9 @@ where
             tracing::info!(metodo = %metodo, ruta = %ruta, estado, latencia_ms, "request completado");
             res.response_mut().headers_mut().insert(
                 actix_web::http::header::HeaderName::from_static("x-request-id"),
-                actix_web::http::header::HeaderValue::from_str(&id)
-                    .unwrap_or_else(|_| actix_web::http::header::HeaderValue::from_static("invalid")),
+                actix_web::http::header::HeaderValue::from_str(&id).unwrap_or_else(|_| {
+                    actix_web::http::header::HeaderValue::from_static("invalid")
+                }),
             );
             Ok(res)
         })
