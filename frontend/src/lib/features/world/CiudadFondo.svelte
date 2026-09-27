@@ -42,6 +42,12 @@
 	// Efecto: pan con arrastre en explorable, centrada al inicio.
 	let cam = $state({ x: 0, y: 0 });
 	let cajas: { x: number; y: number; w: number; h: number; username: string }[] = [];
+	// Propósito: el cubo ocupado bajo el cursor se eleva unos px por frames.
+	// Qué falla si: queda fijo y el hover no se nota. Efecto: prisma más
+	// alto + sombra, anulado con reduced-motion.
+	let hover = $state<string | null>(null);
+	let elev = $state(0);
+	const ELEV_MAX = 14;
 
 	const ALTURA_MANZANA = 0.55;
 
@@ -201,11 +207,22 @@
 			const zh = ALTURA_MANZANA * 12;
 			const sel = seleccion === pl.username;
 			const ok = resalto ? coincide(pl) : true;
+			// Elevación solo en el cubo con hover (prisma más alto + sombra).
+			const extra = hover === pl.username ? elev : 0;
 			ctx.save();
 			if (resalto && !ok) ctx.globalAlpha = 0.35;
-			cajas.push({ x: p.x - hw - 8, y: p.y - zh - hd - 8, w: hw * 2 + 16, h: hd * 2 + 16, username: pl.username });
+			if (extra > 0) {
+				ctx.save();
+				ctx.globalAlpha = 0.25 * (extra / ELEV_MAX);
+				ctx.fillStyle = '#14243d';
+				ctx.beginPath();
+				ctx.ellipse(p.x, p.y + hd + 4, hw * 0.9, hd * 0.5, 0, 0, Math.PI * 2);
+				ctx.fill();
+				ctx.restore();
+			}
+			cajas.push({ x: p.x - hw - 8, y: p.y - zh - hd - 8 - extra, w: hw * 2 + 16, h: hd * 2 + 16 + extra, username: pl.username });
 			// Tapa ocupada: rombo exacto de la tapa del cubo, sin achicar.
-			rombo(ctx, p.x, p.y - zh, hw, hd, PALETA.loteFondo, sel || (resalto && ok) ? PALETA.bordePlot : PALETA.bordeManzana);
+			rombo(ctx, p.x, p.y - zh - extra, hw, hd, PALETA.loteFondo, sel || (resalto && ok) || hover === pl.username ? PALETA.bordePlot : PALETA.bordeManzana);
 			ctx.restore();
 		}
 	}
@@ -218,8 +235,41 @@
 		void cam.x;
 		void cam.y;
 		void explorable;
+		void hover;
+		void elev;
 		requestAnimationFrame(dibujar);
 	});
+
+	// Propósito: anima la elevación por frames hasta ELEV_MAX; con
+	// reduced-motion salta directo. Efecto: transición suave del cubo.
+	let animId = 0;
+	function animarElev(hayHover: boolean) {
+		cancelAnimationFrame(animId);
+		const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+		if (reduce) {
+			elev = hayHover ? ELEV_MAX : 0;
+			return;
+		}
+		const paso = () => {
+			const meta = hayHover ? ELEV_MAX : 0;
+			const diff = meta - elev;
+			if (Math.abs(diff) < 0.5) {
+				elev = meta;
+				return;
+			}
+			elev = elev + diff / 4;
+			animId = requestAnimationFrame(paso);
+		};
+		animId = requestAnimationFrame(paso);
+	}
+
+	function hit(px: number, py: number): string | null {
+		for (let i = cajas.length - 1; i >= 0; i--) {
+			const c = cajas[i];
+			if (px >= c.x && px <= c.x + c.w && py >= c.y && py <= c.y + c.h) return c.username;
+		}
+		return null;
+	}
 
 	function alClick(e: MouseEvent) {
 		if (!explorable || !lienzo) return;
@@ -248,13 +298,25 @@
 		(lienzo as HTMLCanvasElement).setPointerCapture(e.pointerId);
 	}
 	function alMove(e: PointerEvent) {
-		if (!arrastrando || !explorable) return;
-		// El arrastre en pantalla se invierte a mundo con la inversa iso.
-		const dx = e.clientX - ultimo.x;
-		const dy = e.clientY - ultimo.y;
-		const d = isoInversa(dx, dy);
-		cam = { x: cam.x - d.x, y: cam.y - d.y };
-		ultimo = { x: e.clientX, y: e.clientY };
+		if (arrastrando || !explorable) {
+			if (arrastrando && explorable) {
+				// El arrastre en pantalla se invierte a mundo con la inversa iso.
+				const dx = e.clientX - ultimo.x;
+				const dy = e.clientY - ultimo.y;
+				const d = isoInversa(dx, dy);
+				cam = { x: cam.x - d.x, y: cam.y - d.y };
+				ultimo = { x: e.clientX, y: e.clientY };
+			}
+			return;
+		}
+		if (!lienzo) return;
+		const r = lienzo.getBoundingClientRect();
+		const u = hit(e.clientX - r.left, e.clientY - r.top);
+		lienzo.style.cursor = u ? 'pointer' : '';
+		if (u !== hover) {
+			hover = u;
+			animarElev(u !== null);
+		}
 	}
 	function alUp() {
 		arrastrando = false;

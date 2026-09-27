@@ -17,6 +17,7 @@
 	import { authApi } from '$lib/features/auth/api';
 	import { toast } from '$lib/stores/toast.svelte';
 	import CiudadFondo from '$lib/features/world/CiudadFondo.svelte';
+	import CardVecino from '$lib/features/world/CardVecino.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import FiltroMapa from '$lib/features/world/FiltroMapa.svelte';
 	import MisDatos from '$lib/features/world/MisDatos.svelte';
@@ -45,20 +46,28 @@
 	let filtroClave: string | null = $state(null);
 	let filtroValor: string | null = $state(null);
 	let datosTerreno: Array<{ clave: string; valor: string }> = $state([]);
+	let cardAbierta = $state(false);
 
-	// Propósito: al elegir terreno se muestran sus datos visibles; al
-	// cerrar el filtro se limpian. Solo lectura pública del mapa.
+	// Propósito: al elegir terreno se abre la card del vecino con sus
+	// datos visibles; cerrar la card quita el filtro. Solo lectura pública.
 	async function elegirTerreno(username: string) {
-		filtroAutor = filtroAutor === username ? null : username;
+		filtroAutor = username;
+		cardAbierta = true;
 		datosTerreno = [];
-		if (filtroAutor) {
-			try {
-				datosTerreno = await worldApi.atributosDe(filtroAutor);
-			} catch {
-				datosTerreno = [];
-			}
+		try {
+			datosTerreno = await worldApi.atributosDe(username);
+		} catch {
+			datosTerreno = [];
 		}
 	}
+
+	function cerrarCard() {
+		cardAbierta = false;
+		filtroAutor = null;
+		datosTerreno = [];
+	}
+
+	let vecino = $derived((ciudad.data ?? []).find((p) => p.username === filtroAutor) ?? null);
 
 	function aplicarFiltroMapa(clave: string | null, valor: string | null) {
 		filtroClave = clave;
@@ -102,6 +111,11 @@
 	onMount(() => {
 		ciudad.load();
 		void cargarFeed(true);
+		const alTecla = (e: KeyboardEvent) => {
+			if (e.key === 'Escape' && cardAbierta) cerrarCard();
+		};
+		window.addEventListener('keydown', alTecla);
+		return () => window.removeEventListener('keydown', alTecla);
 	});
 
 	// Propósito: el feed visible respeta el filtro por autor del mapa.
@@ -186,6 +200,23 @@
 				resalto={resalto}
 				onterreno={elegirTerreno}
 			/>
+		{#if explorando && cardAbierta && vecino}
+			<!-- Click afuera cierra la card; la card frena la propagación -->
+			<div
+				class="absolute inset-0 z-10"
+				role="presentation"
+				onclick={cerrarCard}
+			>
+				<div role="presentation" onclick={(e) => e.stopPropagation()} onkeydown={() => {}}>
+					<CardVecino
+						parcela={vecino}
+						atributos={datosTerreno}
+						onverpostas={() => (cardAbierta = false)}
+						oncerrar={cerrarCard}
+					/>
+				</div>
+			</div>
+		{/if}
 	</div>
 
 	<main
