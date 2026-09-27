@@ -9,6 +9,18 @@
  */
 import { env } from './env.ts';
 
+/**
+ * Gemelo loopback: `localhost` y `127.0.0.1` son la misma máquina pero
+ * distinto Origin para el navegador. Si el frontend es uno, se acepta el
+ * otro para no bloquear por cómo se escribió la URL (dev local).
+ */
+function gemeloLoopback(url: string): string[] {
+	const m = /^(https?):\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/.*)?$/.exec(url);
+	if (!m) return [];
+	const gemelo = m[2] === 'localhost' ? '127.0.0.1' : 'localhost';
+	return [`${m[1]}://${gemelo}${m[3] ?? ''}`];
+}
+
 export interface Config {
 	databaseUrl: string;
 	bindAddr: string;
@@ -26,7 +38,7 @@ export function loadConfig(): Config {
 		bindAddr: `127.0.0.1:${env.PORT}`,
 		port: env.PORT,
 		poolMax: env.POOL_MAX,
-		corsOrigins: [env.FRONTEND_URL],
+		corsOrigins: [env.FRONTEND_URL, ...gemeloLoopback(env.FRONTEND_URL)],
 		logLevel: env.LOG_LEVEL
 	};
 }
