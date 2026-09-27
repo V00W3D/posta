@@ -1,12 +1,14 @@
 // TYPE: Contract
-// ROLE: Configuración del backend-ts leída del entorno.
-// RESPONSIBILITY: Cargar env con defaults espejo del Rust y exponer Config.
-// DEFINED: loadConfig, Config, DEFAULT_ORIGINS.
+// ROLE: Vista de compatibilidad de la config tipada (env Valibot).
+// RESPONSIBILITY: Exponer Config/corsOrígenes derivados de env sin leer process.env.
+// DEFINED: loadConfig, Config, DEFAULT_ORIGINS, isCorsOpen, origenPermitido.
 
 /**
- * Config espejo de `backend/src/config/mod.rs`.
- * Misma semántica: DATABASE_URL obligatoria, resto con default.
+ * Compatibilidad: la fuente real es `config/env.ts` (const `env`).
+ * `FRONTEND_URL` manda como único origen CORS; `CORS_ORIGINS` murió.
  */
+import { env } from './env.ts';
+
 export interface Config {
 	databaseUrl: string;
 	bindAddr: string;
@@ -19,29 +21,15 @@ export interface Config {
 
 export const DEFAULT_ORIGINS = ['http://localhost:1420', 'http://127.0.0.1:1420'];
 
-// Bun ya carga .env a process.env/Bun.env solo: dotenv no aporta nada y no se agrega.
-// Un único helper tipado env() reemplaza el required/optional a mano.
-function env(key: string, def?: string): string {
-	const v = process.env[key] ?? def;
-	if (v === undefined) throw new Error(`${key} debe estar definida en el entorno`);
-	return v;
-}
-
 export function loadConfig(): Config {
-	const cors = env('CORS_ORIGINS', DEFAULT_ORIGINS.join(','))
-		.split(',')
-		.map((s) => s.trim())
-		.filter(Boolean);
-	const bindAddr = env('BIND_ADDR', '127.0.0.1:8081');
-	const port = Number(bindAddr.split(':').pop() ?? 8081);
 	return {
-		databaseUrl: env('DATABASE_URL'),
-		bindAddr,
-		port: Number.isFinite(port) ? port : 8081,
-		poolMax: Number(env('POOL_MAX', '5')),
-		corsOrigins: cors,
-		vozModel: process.env.VOZ_MODEL || undefined,
-		logLevel: env('LOG_LEVEL', 'info')
+		databaseUrl: env.PG_URL,
+		bindAddr: `127.0.0.1:${env.PORT}`,
+		port: env.PORT,
+		poolMax: env.POOL_MAX,
+		corsOrigins: [env.FRONTEND_URL],
+		vozModel: env.VOZ_MODEL,
+		logLevel: env.LOG_LEVEL
 	};
 }
 

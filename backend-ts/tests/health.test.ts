@@ -1,12 +1,9 @@
-// Harness contra DB real: usa TEST_DATABASE_URL; skip si ausente.
+// Harness contra DB real: usa TEST_PG_* (preload las promueve a PG_*); skip si ausente.
 import { describe, test, expect } from 'bun:test';
 import { createApp } from '../src/config/http.ts';
 
-process.env.DATABASE_URL ??=
-	process.env.TEST_DATABASE_URL ?? 'postgres://posta:posta_dev_2026@localhost:5432/posta';
-
 const app = createApp();
-const HAS_DB = Boolean(process.env.TEST_DATABASE_URL ?? process.env.DATABASE_URL);
+const HAS_DB = Boolean(process.env.TEST_PG_DB ?? process.env.PG_DB);
 
 describe('salud', () => {
 	test('GET / liveness sin DB: 200 objeto plano sin db', async () => {
@@ -46,7 +43,7 @@ describe('salud', () => {
 
 describe('readiness', () => {
 	test(
-		HAS_DB ? 'GET /lista contra DB real' : 'GET /lista (skip sin TEST_DATABASE_URL)',
+		HAS_DB ? 'GET /lista contra DB real' : 'GET /lista (skip sin TEST_PG_DB)',
 		async () => {
 			if (!HAS_DB) return;
 			const res = await app.request('/lista');

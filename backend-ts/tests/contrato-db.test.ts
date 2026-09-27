@@ -1,10 +1,10 @@
-// Contratos contra DB real: mismo status+cuerpo+auth que el Rust. Skip sin TEST_DATABASE_URL.
+// Contratos contra DB real: mismo status+cuerpo+auth que el Rust. Skip sin TEST_PG_DB.
 // TYPE: Functional — harness de contrato HTTP contra la misma DB del Rust.
 import { describe, test, expect, beforeAll } from 'bun:test';
 import { createApp } from '../src/config/http.ts';
 
-const HAS_DB = Boolean(process.env.TEST_DATABASE_URL);
-if (HAS_DB) process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
+// El preload ya promovió TEST_PG_* a PG_* antes de que env.ts se evaluara.
+const HAS_DB = Boolean(process.env.TEST_PG_DB);
 
 const app = createApp();
 const suf = Math.random().toString(36).slice(2, 8);
@@ -239,5 +239,5 @@ describe('borradores + voz + admin (db)', () => {
 });
 
 beforeAll(() => {
-	if (!HAS_DB) console.log('skip db: falta TEST_DATABASE_URL');
+	if (!HAS_DB) console.log('skip db: falta TEST_PG_DB');
 });

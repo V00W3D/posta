@@ -9,7 +9,7 @@ cd backend-ts
 cp .env.example .env   # nunca se commitea
 bun install
 bun run dev            # 127.0.0.1:8081
-bun test               # harness contra DB real (TEST_DATABASE_URL; skip si ausente)
+bun test               # harness contra DB real (TEST_PG_*; skip si ausente)
 bun run typecheck      # tsc --noEmit
 ```
 
@@ -35,7 +35,7 @@ tests/auth.test.ts           rate-limit, cookies, CSRF (sin DB)
 tests/health.test.ts         liveness, 404, register 400 (sin DB) + /lista con DB
 tests/nucleo.test.ts         Argon2/tokens, logs y handshake WS (sin DB)
 tests/dominio.test.ts        lector, zona, estilo, idempotencia, borradores, wav (sin DB)
-tests/contrato-db.test.ts    harness contra DB real (TEST_DATABASE_URL; skip si ausente)
+tests/contrato-db.test.ts    harness contra DB real (TEST_PG_*; skip si ausente)
 ```
 
 ## Equivalencias con el Rust

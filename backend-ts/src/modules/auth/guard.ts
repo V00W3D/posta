@@ -10,7 +10,8 @@ import { sql } from 'drizzle-orm';
 import { createHash } from 'node:crypto';
 import { orm } from '../../config/pgsql.ts';
 import { roles, sessions, users } from '../../schema.ts';
-import { loadConfig, origenPermitido } from '../../config/index.ts';
+import { origenPermitido } from '../../config/index.ts';
+import { env } from '../../config/env.ts';
 
 export interface AuthUser {
 	userId: string;
@@ -83,7 +84,7 @@ export const REFRESH_MAX_AGE = 30 * 24 * 60 * 60;
 
 /** Set-Cookie del refresh: HttpOnly + SameSite=Lax + Path=/ (+Secure solo con COOKIE_SECURE). */
 export function setRefreshCookie(valor: string): string {
-	const secure = (process.env.COOKIE_SECURE ?? '') === '1';
+	const secure = env.COOKIE_SECURE;
 	return `${REFRESH_COOKIE}=${valor}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${REFRESH_MAX_AGE}${secure ? '; Secure' : ''}`;
 }
 
@@ -92,8 +93,7 @@ export function clearRefreshCookie(): string {
 	return `${REFRESH_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`;
 }
 
-/** Lee la cookie posta_rt del header Cookie (sin dependencias nuevas). */
-export function refreshDeCookie(c: Context): string | null {
+/** Lee la cookie posta_rt del header Cookie (sin dependencias nuevas). */export function refreshDeCookie(c: Context): string | null {
 	const raw = c.req.header('cookie') ?? '';
 	for (const p of raw.split(';')) {
 		const i = p.indexOf('=');
@@ -106,10 +106,9 @@ export function refreshDeCookie(c: Context): string | null {
 	return null;
 }
 
-// CSRF: sin Origin (no-navegador) pasa; con Origin ajeno a la allowlist es 403.
+// CSRF: sin Origin (no-navegador) pasa; con Origin ajeno a FRONTEND_URL es 403.
 export function exigirOrigen(c: Context): void {
-	const cfg = loadConfig();
-	if (!origenPermitido(cfg.corsOrigins, c.req.header('origin'))) {
+	if (!origenPermitido([env.FRONTEND_URL], c.req.header('origin'))) {
 		throw new HTTPException(403, { message: 'Prohibido' });
 	}
 }

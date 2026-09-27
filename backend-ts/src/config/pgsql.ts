@@ -1,24 +1,25 @@
 // TYPE: Functional
 // ROLE: Única fuente del pool Postgres y del Drizzle relacional.
 // RESPONSIBILITY: Crear el pool perezoso y exponer pool/orm/closePool.
-// MAIN OPERATION: orm() Drizzle sobre el pool único; perezoso para no reventar sin DATABASE_URL.
+// MAIN OPERATION: orm() Drizzle sobre el pool único; perezoso para no conectar en import.
 
 import postgres, { type Sql } from 'postgres';
 import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import * as schema from '../schema.ts';
+import { env } from './env.ts';
 
 let sql: Sql | undefined;
 let ormDb: PostgresJsDatabase<typeof schema> | undefined;
 
 export type Db = PostgresJsDatabase<typeof schema>;
 
-/** Pool perezoso contra la misma DB (DATABASE_URL). Se crea al primer uso. */
+/**
+ * Pool perezoso contra PG_URL (única fuente: config/env.ts; de ahí nunca
+ * más sale la URL). Se crea al primer uso.
+ */
 export function pool(): Sql {
 	if (!sql) {
-		const url = process.env.DATABASE_URL;
-		if (!url) throw new Error('DATABASE_URL debe estar definida en el entorno');
-		const max = Number(process.env.POOL_MAX ?? 5);
-		sql = postgres(url, { max: Number.isFinite(max) ? max : 5 });
+		sql = postgres(env.PG_URL, { max: env.POOL_MAX });
 	}
 	return sql;
 }
