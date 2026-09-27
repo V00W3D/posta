@@ -22,7 +22,8 @@ src/config/                  env con defaults espejo del Rust
 src/crypto.ts                Argon2 + tokens opacos (espejo de utils/crypto.rs del Rust)
 src/logs.ts                  consola JSON propia (la usa el hub vivo)
 src/tablero.ts               hub WS /tablero/vivo + difundir (lo usan los servicios de postas)
-src/utils/                   error (envelope), db (pool + helpers), auth (puerta Bearer), valibot, ratelimit
+src/db.ts                    puerta única al pool Postgres + helpers + log (la usan todos los módulos)
+src/utils/                   (eliminado: errores → HTTPException nativo, validación → vValidator, auth → guard middleware, límites → auth/services/limites.ts)
 src/modules/health/          GET / (liveness) + HEAD / + GET /lista (readiness)
 src/modules/auth/            9 rutas (controllers/ por endpoint, services/ y contracts/ por endpoint)
 src/modules/postas/          15 rutas + vivo (controllers/services/contracts por endpoint, store.ts SQL)
@@ -42,8 +43,8 @@ tests/contrato-db.test.ts    harness contra DB real (TEST_DATABASE_URL; skip si 
 | Rust (`backend/src/`) | backend-ts (`src/`) |
 |---|---|
 | `config/mod.rs` | `config/index.ts` |
-| `utils/error.rs` | `utils/error.ts` (mismos códigos y HTTP) |
-| `utils/db.rs` + `config/pgsql.rs` | `utils/db.ts` (pool `postgres`) |
+| `utils/error.rs` | `HTTPException` nativo + `app.onError` (mismos códigos y HTTP) |
+| `utils/db.rs` + `config/pgsql.rs` | `db.ts` top-level (pool `postgres` único) |
 | `modules/health.rs` | `modules/health.ts` (misma semántica `/` y `/lista`) |
 | `modules/auth/contracts.rs` | `modules/auth/contracts.ts` (zod) |
 | `utils/routes.rs::openapi()` | `/openapi.json` manual mínimo (solo lo implementado) |

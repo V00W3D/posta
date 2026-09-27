@@ -4,9 +4,9 @@
 // MAIN OPERATION: pedir/confirmarVerificacion — emite y valida; falla si (400 destino, 401 código, 429 reintentos).
 
 import { hashToken, ctEq } from "../../../crypto.ts";
-import { queryOpt, execute, log } from "../../../utils/db.ts";
-import { AppError } from "../../../utils/error.ts";
-import { anotar, limpiar } from "../../../utils/ratelimit.ts";
+import { queryOpt, execute, log } from "../../../db.ts";
+import { HTTPException } from "hono/http-exception";
+import { anotar, limpiar } from "./limites.ts";
 import { codigo6, enmascarar } from "./codigos.ts";
 
 const VERIFY_SECS = 900;
@@ -17,10 +17,10 @@ export type VerifyKind = "email_verification" | "phone_verification";
 export async function pedirVerificacion(userId: string, kind: VerifyKind, value: string): Promise<number> {
   const dest = kind === "email_verification" ? value.trim().toLowerCase() : value.trim();
   if (kind === "email_verification" && (!dest.includes("@") || !dest.includes("."))) {
-    throw AppError.validation("dirección inválida");
+    throw new HTTPException(400, { message: "Datos inválidos: " + ("dirección inválida") });
   }
   if (kind === "phone_verification" && dest.length < 6) {
-    throw AppError.validation("el teléfono es muy corto");
+    throw new HTTPException(400, { message: "Datos inválidos: " + ("el teléfono es muy corto") });
   }
   const code = codigo6();
   await execute(`DELETE FROM user_tokens WHERE user_id = $1 AND kind = $2 AND used_at IS NULL`, [userId, kind]);
@@ -38,14 +38,14 @@ export async function confirmarVerificacion(userId: string, kind: VerifyKind, co
     `SELECT id, token_hash, payload FROM user_tokens WHERE user_id = $1 AND kind = $2 AND used_at IS NULL AND expires_at > now()`,
     [userId, kind],
   );
-  if (!row) throw AppError.unauthorized();
+  if (!row) throw new HTTPException(401, { message: "Credenciales inválidas" });
   if (!ctEq(row.token_hash, hashToken(code.trim()))) {
     const espera = anotar(`verify:${kind}`, `${userId}:${kind}`);
     if (espera != null) {
       await execute(`UPDATE user_tokens SET used_at = now() WHERE id = $1`, [row.id]);
-      throw AppError.rateLimited(espera);
+      throw new HTTPException(429, { message: "Demasiados intentos", cause: { retryAfterSecs: espera } });
     }
-    throw AppError.unauthorized();
+    throw new HTTPException(401, { message: "Credenciales inválidas" });
   }
   limpiar(`verify:${kind}`, `${userId}:${kind}`);
   await execute(`UPDATE user_tokens SET used_at = now() WHERE id = $1`, [row.id]);

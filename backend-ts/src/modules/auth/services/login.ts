@@ -4,10 +4,10 @@
 // MAIN OPERATION: abrirSesion — devuelve access, refresh crudo y datos; falla si (401 clave/usuario).
 
 import { verifyPassword, verifyDummy, generateToken, hashToken } from "../../../crypto.ts";
-import { queryOpt, log } from "../../../utils/db.ts";
-import { tx } from "../../../utils/db.ts";
-import { AppError } from "../../../utils/error.ts";
-import { anotar, limpiar } from "../../../utils/ratelimit.ts";
+import { queryOpt, log } from "../../../db.ts";
+import { tx } from "../../../db.ts";
+import { HTTPException } from "hono/http-exception";
+import { anotar, limpiar } from "./limites.ts";
 import { ACCESS_MINUTOS, REFRESH_DIAS } from "./sesion.ts";
 
 // Abre sesión access 15 min + refresh 30d; devuelve access, refresh crudo y datos del usuario.
@@ -20,15 +20,15 @@ export async function abrirSesion(identity: string, password: string, userAgent:
   if (!found) {
     await verifyDummy(password);
     const espera = anotar("login:id", lookup) ?? anotar("login:ip", ip);
-    if (espera != null) throw AppError.rateLimited(espera);
+    if (espera != null) throw new HTTPException(429, { message: "Demasiados intentos", cause: { retryAfterSecs: espera } });
     log("info", "login fallido", { ip });
-    throw AppError.unauthorized();
+    throw new HTTPException(401, { message: "Credenciales inválidas" });
   }
   if (!(await verifyPassword(password, found.pass_hash))) {
     const espera = anotar("login:id", lookup) ?? anotar("login:ip", ip);
-    if (espera != null) throw AppError.rateLimited(espera);
+    if (espera != null) throw new HTTPException(429, { message: "Demasiados intentos", cause: { retryAfterSecs: espera } });
     log("info", "login fallido", { userId: found.id, ip });
-    throw AppError.unauthorized();
+    throw new HTTPException(401, { message: "Credenciales inválidas" });
   }
   limpiar("login:id", lookup);
   limpiar("login:ip", ip);

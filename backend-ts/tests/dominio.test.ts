@@ -46,15 +46,15 @@ describe("estilo", () => {
     const v = normalizarEstilo(null);
     expect(v).toEqual({ borde: "recto", intensidad: 1, textura: "papel", fuente: "texto", tinta: "auto" });
   });
-  test("fuera de lista es 400 VALIDATION", () => {
+  test("fuera de lista es 400", () => {
     for (const e of [{ borde: "nube" }, { intensidad: 9 }, { textura: "marmol" }, { fuente: "comic" }, { tinta: "neon" }]) {
-      let code = "";
+      let code = 0;
       try {
         normalizarEstilo(e);
       } catch (err) {
-        code = (err as { code: string }).code;
+        code = ((err as { status: number }).status);
       }
-      expect(code).toBe("VALIDATION");
+      expect(code).toBe(400);
     }
   });
 });
@@ -64,13 +64,13 @@ describe("idempotencia", () => {
     expect(claveIdempotente(null)).toBeNull();
     const k = crypto.randomUUID();
     expect(claveIdempotente(k)).toBe(k);
-    let code = "";
+    let code = 0;
     try {
       claveIdempotente("no-uuid");
     } catch (err) {
-      code = (err as { code: string }).code;
+      code = ((err as { status: number }).status);
     }
-    expect(code).toBe("VALIDATION");
+    expect(code).toBe(400);
   });
   test("guardar y reusar no crea otra", () => {
     _resetIdem();

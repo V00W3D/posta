@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Listar postas vigentes con total, sin nada de HTTP.
 // MAIN OPERATION: listarPostas — cartelera con limit (default 100, máx 200) y offset.
 
-import { query, queryOne } from "../../../utils/db.ts";
+import { query, queryOne } from "../../../db.ts";
 import { COLUMNAS, type PostaRow, postaJson } from "./store.ts";
 
 // Cartelera activa con paginado (limit default 100 máx 200, offset default 0).

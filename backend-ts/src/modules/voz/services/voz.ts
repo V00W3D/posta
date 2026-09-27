@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Validar content-type y WAV (canales, formato, duración) sin nada de HTTP.
 // MAIN OPERATION: transcribir valida todo y falla 503; parsearWav mide duración.
 
-import { AppError } from "../../../utils/error.ts";
+import { HTTPException } from "hono/http-exception";
 import { loadConfig } from "../../../config/index.ts";
 import { MAX_BYTES, MAX_SECS, SAMPLE_RATE, WAV_CT } from "../contracts/voz.ts";
 
@@ -12,13 +12,13 @@ export { SAMPLE_RATE };
 /** El cuerpo va como audio/wav (400 si no). */
 export function chequearContentType(contentType: string): void {
   const ct = (contentType ?? "").split(";")[0]?.trim().toLowerCase() ?? "";
-  if (!WAV_CT.includes(ct)) throw AppError.validation("el cuerpo va como audio/wav");
+  if (!WAV_CT.includes(ct)) throw new HTTPException(400, { message: "Datos inválidos: " + ("el cuerpo va como audio/wav") });
 }
 
 // Parsea WAV (PCM 16 bits o flotante 32, 1-2 canales) y mide duración.
 // Sin motor Whisper en TS: valida el audio y responde 503 honesto con modelo configurado ausente.
 export function parsearWav(cuerpo: Uint8Array): number {
-  const invalido = (m: string): AppError => AppError.validation(m);
+  const invalido = (m: string): HTTPException => new HTTPException(400, { message: "Datos inválidos: " + m });
   if (cuerpo.length < 44) throw invalido("wav inválido");
   const dv = new DataView(cuerpo.buffer, cuerpo.byteOffset, cuerpo.length);
   const txt = (o: number, n: number): string => String.fromCharCode(...cuerpo.slice(o, o + n));
@@ -51,13 +51,13 @@ export function parsearWav(cuerpo: Uint8Array): number {
 // Sesión ya exigida por el controller. Tope 10 MB → 413; WAV roto → 400; sin motor → 503.
 export function transcribir(contentType: string, buf: ArrayBuffer): { texto: string; duracion_secs: number } {
   chequearContentType(contentType);
-  if (buf.byteLength > MAX_BYTES) throw AppError.tooLarge();
-  if (buf.byteLength === 0) throw AppError.validation("wav inválido");
+  if (buf.byteLength > MAX_BYTES) throw new HTTPException(413, { message: "Cuerpo demasiado grande" });
+  if (buf.byteLength === 0) throw new HTTPException(400, { message: "Datos inválidos: " + ("wav inválido") });
   const duracion = parsearWav(new Uint8Array(buf));
   const cfg = loadConfig();
-  if (!cfg.vozModel) throw AppError.unavailable("voz no configurada");
+  if (!cfg.vozModel) throw new HTTPException(503, { message: "voz no configurada" });
   // Divergencia honesta: el TS no trae motor Whisper (el Rust usa Candle local).
-  throw AppError.unavailable("voz no configurada: sin motor en backend-ts");
+  throw new HTTPException(503, { message: "voz no configurada: sin motor en backend-ts" });
 }
 
 /** Solo para tests: expone el parser sin HTTP. */

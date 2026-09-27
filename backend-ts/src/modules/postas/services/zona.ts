@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Listar zonas y verificar puntos contra polígonos, sin nada de HTTP.
 // MAIN OPERATION: listarZonas y verificarZona — catálogo y dentro/fuera con zona (contiene/decidirZona puras).
 
-import { query } from "../../../utils/db.ts";
+import { query } from "../../../db.ts";
 
 export type Boundary = Array<[number, number]>;
 

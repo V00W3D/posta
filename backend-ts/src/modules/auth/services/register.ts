@@ -4,19 +4,19 @@
 // MAIN OPERATION: registrar — crea la cuenta; falla si (duplicado, rol/sexo inválido).
 
 import { hashPassword } from "../../../crypto.ts";
-import { queryOpt, queryOne, log } from "../../../utils/db.ts";
-import { tx } from "../../../utils/db.ts";
-import { AppError } from "../../../utils/error.ts";
+import { queryOpt, queryOne, log } from "../../../db.ts";
+import { tx } from "../../../db.ts";
+import { HTTPException } from "hono/http-exception";
 import { normalizarRegister, type RegisterInput } from "../contracts/register.ts";
 
 // Crea la cuenta (sin sesión); devuelve el user_id.
 export async function registrar(input: RegisterInput): Promise<string> {
   const norm = normalizarRegister(input);
-  if (norm.last_names.length === 0) throw AppError.validation("last_names: de 1 a 10 apellidos");
+  if (norm.last_names.length === 0) throw new HTTPException(400, { message: "Datos inválidos: " + ("last_names: de 1 a 10 apellidos") });
   const passHash = await hashPassword(norm.password);
   const userId = await tx(async (t) => {
     const rol = await t.queryOne<{ id: string }>(`SELECT id FROM roles WHERE name = 'user'`, []);
-    if (!rol?.id) throw AppError.internal("falta seed roles");
+    if (!rol?.id) throw new HTTPException(500, { message: "Error interno del servidor" });
     let sexId: string | null = null;
     if (norm.sex ?? "otro") {
       const s = await t.queryOpt<{ id: string }>(`SELECT id FROM sexes WHERE name = $1`, [norm.sex ?? "otro"]);

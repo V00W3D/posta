@@ -3,8 +3,8 @@
 // RESPONSIBILITY: Detectar categoría/slots, preguntar lo que falta y publicar al completar, sin nada de HTTP.
 // MAIN OPERATION: abrirBorrador, sumarTurno, publicarBorrador (idempotente) y descartarBorrador.
 
-import { query, queryOpt, queryOne, execute, log } from "../../../utils/db.ts";
-import { AppError } from "../../../utils/error.ts";
+import { query, queryOpt, queryOne, execute, log } from "../../../db.ts";
+import { HTTPException } from "hono/http-exception";
 import { esquemaDe, crearPosta, type PostaRow, COLUMNAS, postaJson } from "../../postas/services/store.ts";
 
 export interface Estado {
@@ -222,11 +222,11 @@ async function leerEstado(userId: string, id: string): Promise<Estado> {
   const r = await queryOpt<{ contenido: string }>(
     `SELECT contenido::TEXT AS contenido FROM posta_borradores WHERE id = $1 AND autor_id = $2 AND estado = 'pendiente'`, [id, userId],
   );
-  if (!r) throw AppError.notFound();
+  if (!r) throw new HTTPException(404, { message: "No encontrado" });
   try {
     return JSON.parse(r.contenido) as Estado;
   } catch {
-    throw AppError.internal("borrador roto");
+    throw new HTTPException(500, { message: "Error interno del servidor" });
   }
 }
 
@@ -244,7 +244,7 @@ async function guardarMensajes(id: string, mensajes: Array<[string, string]>): P
 // Abre un borrador con el primer texto; devuelve id y salida (201 + Location afuera).
 export async function abrirBorrador(userId: string, textoRaw: string): Promise<{ id: string; cuerpo: Record<string, unknown> }> {
   const texto = textoRaw.trim();
-  if (!texto) throw AppError.validation("el texto no puede estar vacío");
+  if (!texto) throw new HTTPException(400, { message: "Datos inválidos: " + ("el texto no puede estar vacío") });
   const estado: Estado = {
     categoria: detectarCategoria(texto),
     titulo: [...texto].slice(0, 120).join("").trim(),
@@ -264,7 +264,7 @@ export async function abrirBorrador(userId: string, textoRaw: string): Promise<{
 // Suma un turno; devuelve la salida actualizada.
 export async function sumarTurno(userId: string, id: string, textoRaw: string): Promise<Record<string, unknown>> {
   const texto = textoRaw.trim();
-  if (!texto) throw AppError.validation("el texto no puede estar vacío");
+  if (!texto) throw new HTTPException(400, { message: "Datos inválidos: " + ("el texto no puede estar vacío") });
   const estado = await leerEstado(userId, id);
   estado.cuerpo = estado.cuerpo ? `${estado.cuerpo}\n${texto}` : texto;
   juntarSlots(estado, texto);
@@ -283,13 +283,13 @@ export async function publicarBorrador(userId: string, id: string): Promise<{ po
   );
   if (ya?.posta_resultante_id) {
     const p = await queryOpt<PostaRow>(`SELECT ${COLUMNAS} FROM v_postas_activas WHERE id = $1`, [ya.posta_resultante_id]);
-    if (!p) throw AppError.notFound();
+    if (!p) throw new HTTPException(404, { message: "No encontrado" });
     return { posta: postaJson(p), location: `/postas/${p.id}` };
   }
   const estado = await leerEstado(userId, id);
   const esquema = (await esquemaDe(estado.categoria)) as Renglon[];
   const f = faltante(estado, esquema);
-  if (f.length > 0) throw AppError.validation(`al borrador le falta: ${f.join(", ")}`);
+  if (f.length > 0) throw new HTTPException(400, { message: "Datos inválidos: " + (`al borrador le falta: ${f.join(", ")}`) });
   const items = esquema.flatMap((r) => {
     const val = estado.slots[r.key];
     if (!val) return [];
@@ -318,10 +318,10 @@ export async function publicarBorrador(userId: string, id: string): Promise<{ po
     );
     if (otra?.posta_resultante_id) {
       const p = await queryOpt<PostaRow>(`SELECT ${COLUMNAS} FROM v_postas_activas WHERE id = $1`, [otra.posta_resultante_id]);
-      if (!p) throw AppError.notFound();
+      if (!p) throw new HTTPException(404, { message: "No encontrado" });
       return { posta: postaJson(p), location: `/postas/${p.id}` };
     }
-    throw AppError.notFound();
+    throw new HTTPException(404, { message: "No encontrado" });
   }
   log("info", "borrador publicado", { borradorId: id, postaId: pid });
   return { posta, location: `/postas/${pid}` };
@@ -332,6 +332,6 @@ export async function descartarBorrador(userId: string, id: string): Promise<{ b
   const n = await execute(
     `UPDATE posta_borradores SET estado = 'descartado' WHERE id = $1 AND autor_id = $2 AND estado = 'pendiente'`, [id, userId],
   );
-  if (n === 0) throw AppError.notFound();
+  if (n === 0) throw new HTTPException(404, { message: "No encontrado" });
   return { borrador_id: id, estado: "descartado" };
 }

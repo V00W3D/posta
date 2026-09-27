@@ -3,11 +3,11 @@
 // RESPONSIBILITY: Normalizar el estilo del alta/edición sin DB ni HTTP.
 // MAIN OPERATION: normalizarEstilo — papelito con defaults; fuera de lista es 400.
 
-import { AppError } from "../../../utils/error.ts";
+import { HTTPException } from "hono/http-exception";
 
 // Normaliza el papelito con defaults; fuera de lista es 400.
 export function normalizarEstilo(v: unknown): Record<string, unknown> {
-  const mala = (c: string): AppError => AppError.validation(`estilo.${c} inválido`);
+  const mala = (c: string): HTTPException => new HTTPException(400, { message: "Datos inválidos: " + `estilo.${c} inválido` });
   const o = (v !== null && typeof v === "object" ? v : {}) as Record<string, unknown>;
   const get = (k: string): string | undefined => (typeof o[k] === "string" ? (o[k] as string) : undefined);
   const borde = get("borde") ?? "recto";

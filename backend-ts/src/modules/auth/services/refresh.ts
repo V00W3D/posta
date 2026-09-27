@@ -4,9 +4,9 @@
 // MAIN OPERATION: rotarRefresh — rota; falla si (401 ausente, vencido o reusado con familia revocada).
 
 import { generateToken, hashToken } from "../../../crypto.ts";
-import { queryOpt, queryOne, execute } from "../../../utils/db.ts";
-import { tx } from "../../../utils/db.ts";
-import { AppError } from "../../../utils/error.ts";
+import { queryOpt, queryOne, execute } from "../../../db.ts";
+import { tx } from "../../../db.ts";
+import { HTTPException } from "hono/http-exception";
 import { ACCESS_MINUTOS, REFRESH_DIAS } from "./sesion.ts";
 
 // Rota el refresh: access nuevo + refresh nuevo; el reuso revoca la familia (401).
@@ -16,10 +16,10 @@ export async function rotarRefresh(refreshCrudo: string, userAgent: string): Pro
     `SELECT id, user_id, familia, usado_at FROM refresh_tokens WHERE token_hash = $1 AND revocado_at IS NULL AND expira_at > now()`,
     [hashToken(refreshCrudo.trim())],
   );
-  if (!fila) throw AppError.unauthorized();
+  if (!fila) throw new HTTPException(401, { message: "Credenciales inválidas" });
   if (fila.usado_at) {
     await execute(`UPDATE refresh_tokens SET revocado_at = now() WHERE familia = $1 AND revocado_at IS NULL`, [fila.familia]);
-    throw AppError.unauthorized();
+    throw new HTTPException(401, { message: "Credenciales inválidas" });
   }
   const { token: accessRaw, tokenHash: accessHash } = generateToken();
   const { token: refreshRaw, tokenHash: refreshHash } = generateToken();

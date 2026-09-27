@@ -6,8 +6,8 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { timeout } from "hono/timeout";
-import { AppError, errorEnvelope } from "./utils/error.ts";
-import { log } from "./utils/db.ts";
+import { HTTPException } from "hono/http-exception";
+import { log } from "./db.ts";
 import { loadConfig, isCorsOpen } from "./config/index.ts";
 import { healthRoutes } from "./modules/health/routes.ts";
 import { openApiDoc } from "./modules/health/contracts/openapi.ts";
@@ -17,6 +17,20 @@ import { adminRoutes } from "./modules/admin/routes.ts";
 import { borradoresRoutes } from "./modules/borradores/routes.ts";
 import { vozRoutes } from "./modules/voz/routes.ts";
 import { websocket } from "./modules/postas/controllers/vivo.ts";
+
+function codigoDe(status: number): string {
+  switch (status) {
+    case 400: return "VALIDATION";
+    case 401: return "UNAUTHORIZED";
+    case 403: return "FORBIDDEN";
+    case 404: return "NOT_FOUND";
+    case 409: return "CONFLICT";
+    case 413: return "PAYLOAD_TOO_LARGE";
+    case 429: return "TOO_MANY_REQUESTS";
+    case 503: return "UNAVAILABLE";
+    default: return status >= 500 ? "INTERNAL" : "VALIDATION";
+  }
+}
 
 export { websocket };
 
@@ -70,15 +84,23 @@ export function createApp(): Hono<{ Variables: { requestId: string } }> {
 
   app.notFound((c) => c.json({ error: { code: "NOT_FOUND", message: "No encontrado" } }, 404));
 
-  // Borde único de errores: todo AppError va al envelope; lo demás es 500 genérico.
+  // Mapea cada estado HTTP al código del envelope (mismos códigos que el AppError anterior).
+
+  // Borde único de errores: todo HTTPException va al envelope; lo demás es 500 genérico.
   app.onError((e, c) => {
     const rid = c.get("requestId") as string | undefined;
-    if (e instanceof AppError) {
-      if (e.status >= 500) log("error", "app error 5xx", { code: e.code, requestId: rid });
-      else if (e.status === 429) log("warn", "app error 429", { code: e.code, requestId: rid });
-      else log("info", "app error 4xx", { code: e.code, requestId: rid });
-      if (e.retryAfterSecs != null) c.header("Retry-After", String(e.retryAfterSecs));
-      return c.json(errorEnvelope(e), e.status as 400);
+    if (e instanceof HTTPException) {
+      const codigo = codigoDe(e.status);
+      if (e.status >= 500) log("error", "app error 5xx", { code: codigo, requestId: rid });
+      else if (e.status === 429) log("warn", "app error 429", { code: codigo, requestId: rid });
+      else log("info", "app error 4xx", { code: codigo, requestId: rid });
+      // El validador nativo habla inglés ante JSON roto: se normaliza al mensaje rioplatense.
+      const mensaje = e.status === 400 && e.message === "Malformed JSON in request body"
+        ? "Datos inválidos: json inválido"
+        : e.message;
+      const espera = (e.cause as { retryAfterSecs?: unknown } | undefined)?.retryAfterSecs;
+      if (typeof espera === "number") c.header("Retry-After", String(espera));
+      return c.json({ error: { code: codigo, message: mensaje } }, e.status as 400);
     }
     log("error", "app error 5xx", { code: "INTERNAL", causa: String((e as Error)?.message ?? e), requestId: rid });
     return c.json({ error: { code: "INTERNAL", message: "Error interno del servidor" } }, 500);

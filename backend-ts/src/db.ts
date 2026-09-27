@@ -1,10 +1,11 @@
 // TYPE: Functional
-// ROLE: Infra compartida del backend-ts: pool Postgres, log JSON y helpers.
-// RESPONSIBILITY: Exponer pool perezoso, query helpers y log estructurado.
-// MAIN OPERATION: query/queryOne/queryOpt/execute contra la misma DB del Rust.
+// ROLE: Puerta única al pool Postgres del backend-ts (misma DB que el Rust).
+// RESPONSIBILITY: Exponer pool perezoso, query helpers, tx y log estructurado.
+// MAIN OPERATION: query/queryOne/queryOpt/execute/tx contra DATABASE_URL (un solo pool: dos pools partirían transacciones y rate de conexiones).
+// Vive arriba (src/) y no en un módulo porque todos los módulos lo usan: es la única excepción al "nada compartido" (múltiples pools serían un bug).
 
 import postgres, { type Sql } from "postgres";
-import { fromDbError } from "./error.ts";
+import { HTTPException } from "hono/http-exception";
 
 let sql: Sql | undefined;
 
@@ -34,6 +35,22 @@ export function log(level: "info" | "warn" | "error", msg: string, fields: Recor
   else console.log(line);
 }
 
+/** Mapea errores de postgres (porsager) una sola vez: unique → 409, check/FK → 400. */
+export function fromDbError(e: unknown): HTTPException {
+  const err = e as { code?: string; constraint_name?: string; message?: string };
+  const code = err?.code ?? "";
+  if (code === "23505") {
+    const c = err.constraint_name ?? "";
+    if (c.includes("username")) return new HTTPException(409, { message: "El username ya existe" });
+    if (c.includes("email")) return new HTTPException(409, { message: "El email ya existe" });
+    return new HTTPException(409, { message: "El recurso ya existe" });
+  }
+  if (code === "23503" || code === "23502" || code === "23514") {
+    return new HTTPException(400, { message: `Datos inválidos: dato inválido (${err.constraint_name ?? code})` });
+  }
+  return new HTTPException(500, { message: "Error interno del servidor" });
+}
+
 export async function query<T = Record<string, unknown>>(q: string, params: unknown[] = []): Promise<T[]> {
   try {
     return (await db().unsafe(q, params as never[])) as T[];
@@ -46,8 +63,7 @@ export async function queryOne<T = Record<string, unknown>>(q: string, params: u
   const rows = await query<T>(q, params);
   const first = rows[0];
   if (!first) {
-    const { AppError } = await import("./error.ts");
-    throw AppError.notFound();
+    throw new HTTPException(404, { message: "No encontrado" });
   }
   return first;
 }
@@ -79,7 +95,6 @@ export interface TxClient {
 
 /** Corre el callback en una transacción (todo o nada, una sola conexión). */
 export async function tx<T>(fn: (t: TxClient) => Promise<T>): Promise<T> {
-  const { AppError } = await import("./error.ts");
   try {
     const out = (await db().begin(async (tb): Promise<unknown> => {
       const run = async <R>(q: string, params: unknown[]): Promise<R[]> => {
@@ -94,7 +109,7 @@ export async function tx<T>(fn: (t: TxClient) => Promise<T>): Promise<T> {
         query: (q, p = []) => run(q, p),
         queryOne: async (q, p = []) => {
           const rows = await run<Record<string, unknown>>(q, p);
-          if (!rows[0]) throw AppError.notFound();
+          if (!rows[0]) throw new HTTPException(404, { message: "No encontrado" });
           return rows[0] as never;
         },
         queryOpt: async (q, p = []) => ((await run(q, p))[0] as never) ?? null,
@@ -111,7 +126,7 @@ export async function tx<T>(fn: (t: TxClient) => Promise<T>): Promise<T> {
     })) as T;
     return out;
   } catch (e) {
-    if (e instanceof AppError) throw e;
+    if (e instanceof HTTPException) throw e;
     throw fromDbError(e);
   }
 }

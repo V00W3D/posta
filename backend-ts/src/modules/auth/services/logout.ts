@@ -4,7 +4,7 @@
 // MAIN OPERATION: cerrarSesion — revoca; idempotente (revocar dos veces sigue siendo éxito).
 
 import { hashToken } from "../../../crypto.ts";
-import { execute, log } from "../../../utils/db.ts";
+import { execute, log } from "../../../db.ts";
 
 // Cierra la sesión del portador + familia del refresh.
 export async function cerrarSesion(sessionId: string, userId: string, refreshCrudo: string | null, ip: string): Promise<void> {

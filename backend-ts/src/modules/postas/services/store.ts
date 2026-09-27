@@ -3,8 +3,8 @@
 // RESPONSIBILITY: Mapear filas a feed, validar items/estilo/zona e insertar la posta con eventos.
 // MAIN OPERATION: crearPosta valida e inserta (la usan POST /postas y borradores/publicar).
 
-import { query, queryOpt, queryOne, execute, log } from "../../../utils/db.ts";
-import { AppError } from "../../../utils/error.ts";
+import { query, queryOpt, queryOne, execute, log } from "../../../db.ts";
+import { HTTPException } from "hono/http-exception";
 import { difundir } from "../../../tablero.ts";
 import { decidirZona } from "./zona.ts";
 import { normalizarEstilo } from "./estilo.ts";
@@ -61,7 +61,7 @@ const ITEM_KINDS = ["location", "date", "url", "image", "attribute"];
 
 export function validarItems(items: Array<{ kind: string; data: unknown }>, esquema: Array<{ kind: string; key: string; required: boolean }>): void {
   for (const it of items) {
-    if (!ITEM_KINDS.includes(it.kind)) throw AppError.validation(`item kind desconocido: ${it.kind}`);
+    if (!ITEM_KINDS.includes(it.kind)) throw new HTTPException(400, { message: "Datos inválidos: " + (`item kind desconocido: ${it.kind}`) });
     const d = (it.data !== null && typeof it.data === "object" ? it.data : {}) as Record<string, unknown>;
     const ok = it.kind === "attribute"
       ? typeof d["key"] === "string" && (d["key"] as string) !== "" && d["value"] !== undefined
@@ -70,11 +70,11 @@ export function validarItems(items: Array<{ kind: string; data: unknown }>, esqu
         : it.kind === "date"
           ? typeof d["start"] === "string" && (d["start"] as string) !== ""
           : typeof d["url"] === "string" && (d["url"] as string) !== "";
-    if (!ok) throw AppError.validation(`item ${it.kind} trae data incompleta`);
+    if (!ok) throw new HTTPException(400, { message: "Datos inválidos: " + (`item ${it.kind} trae data incompleta`) });
   }
   for (const req of esquema.filter((r) => r.required)) {
     if (!items.some((it) => it.kind === req.kind)) {
-      throw AppError.validation(`falta item ${req.kind} (${req.key})`);
+      throw new HTTPException(400, { message: "Datos inválidos: " + (`falta item ${req.kind} (${req.key})`) });
     }
   }
 }
@@ -88,7 +88,7 @@ export async function esquemaDe(categoria: string): Promise<Array<{ kind: string
     const v = JSON.parse(r.esquema);
     return Array.isArray(v) ? v : [];
   } catch {
-    throw AppError.internal("esquema roto");
+    throw new HTTPException(500, { message: "Error interno del servidor" });
   }
 }
 
@@ -112,11 +112,11 @@ export async function crearPosta(userId: string, raw: CrearPostaRaw): Promise<Re
   const foto = raw.foto?.trim() || null;
   const regla = raw.regla_resolucion?.trim() || "expira";
   if (!["consenso", "claim", "expira", "fija"].includes(regla)) {
-    throw AppError.validation("regla_resolucion: vale consenso, claim, expira o fija");
+    throw new HTTPException(400, { message: "Datos inválidos: " + ("regla_resolucion: vale consenso, claim, expira o fija") });
   }
-  if ((raw.lat != null) !== (raw.lng != null)) throw AppError.validation("lat y lng van juntos o no van");
+  if ((raw.lat != null) !== (raw.lng != null)) throw new HTTPException(400, { message: "Datos inválidos: " + ("lat y lng van juntos o no van") });
   const cat = await queryOpt<{ id: string }>(`SELECT id FROM categorias WHERE slug = $1 AND active = TRUE`, [categoria]);
-  if (!cat) throw AppError.validation("categoría desconocida");
+  if (!cat) throw new HTTPException(400, { message: "Datos inválidos: " + ("categoría desconocida") });
   validarItems((raw.items ?? []) as Array<{ kind: string; data: unknown }>, await esquemaDe(categoria));
   const estilo = JSON.stringify(normalizarEstilo(raw.estilo ?? null));
   let zone = raw.zone?.trim() || null;
@@ -134,8 +134,8 @@ export async function crearPosta(userId: string, raw: CrearPostaRaw): Promise<Re
     zone = decidirZona(null, raw.lat, raw.lng, polys);
   }
   if (categoria === "venta_oferta") {
-    if (!foto) throw AppError.validation("la venta pide foto");
-    if (!zone) throw AppError.validation("la venta pide zona verificada o escrita");
+    if (!foto) throw new HTTPException(400, { message: "Datos inválidos: " + ("la venta pide foto") });
+    if (!zone) throw new HTTPException(400, { message: "Datos inválidos: " + ("la venta pide zona verificada o escrita") });
   }
   const fila = await queryOne<{ id: string }>(
     `INSERT INTO postas (author_id, categoria_id, titulo, cuerpo, tag, foto, zone, lat, lng, regla_resolucion, expires_at, estilo)
@@ -152,6 +152,6 @@ export async function crearPosta(userId: string, raw: CrearPostaRaw): Promise<Re
   log("info", "posta creada", { postaId: fila.id });
   difundir("creada", { id: fila.id, actor: await usernameDe(userId) });
   const activa = await queryOpt<PostaRow>(`SELECT ${COLUMNAS} FROM v_postas_activas WHERE id = $1`, [fila.id]);
-  if (!activa) throw AppError.notFound();
+  if (!activa) throw new HTTPException(404, { message: "No encontrado" });
   return postaJson(activa);
 }

@@ -1,8 +1,8 @@
 // Contratos puros de auth: rate-limit, cookies y CSRF (sin DB).
 // TYPE: Functional — tests de contrato sin base (rate-limit, cookies, CSRF).
 import { describe, test, expect } from "bun:test";
-import { anotar, limpiar, _resetRateLimits, VENTANA_SEGS, MAX_INTENTOS } from "../src/utils/ratelimit.ts";
-import { setRefreshCookie, clearRefreshCookie, refreshDeCookie } from "../src/utils/auth.ts";
+import { anotar, limpiar, _resetRateLimits, VENTANA_SEGS, MAX_INTENTOS } from "../src/modules/auth/services/limites.ts";
+import { setRefreshCookie, clearRefreshCookie, refreshDeCookie } from "../src/modules/auth/guard.ts";
 import { origenPermitido, DEFAULT_ORIGINS } from "../src/config/index.ts";
 
 describe("rate-limit", () => {

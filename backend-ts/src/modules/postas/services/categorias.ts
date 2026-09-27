@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Listar categorías activas, sin nada de HTTP.
 // MAIN OPERATION: listarCategorias — catálogo público.
 
-import { query } from "../../../utils/db.ts";
+import { query } from "../../../db.ts";
 
 // Catálogos públicos.
 export async function listarCategorias(): Promise<Record<string, unknown>[]> {

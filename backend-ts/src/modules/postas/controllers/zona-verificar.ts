@@ -5,7 +5,7 @@
 
 import type { Context } from "hono";
 import { safeParse as safeParseZona } from "valibot";
-import { AppError } from "../../../utils/error.ts";
+import { HTTPException } from "hono/http-exception";
 import { ZonaQuery } from "../contracts/zona.ts";
 import { verificarZona } from "../services/zona.ts";
 
@@ -16,7 +16,7 @@ export async function zonaVerificarHandler(c: Context): Promise<Response> {
   const lng = Number(q["lng"]);
   const v = safeParseZona(ZonaQuery, { lat, lng });
   if (!v.success) {
-    throw AppError.validation(v.issues.map((i) => `${(i.path ?? []).map((p) => String((p as { key?: unknown }).key ?? "")).filter(Boolean).join(".") || "query"}: ${i.message}`).join("; "));
+    throw new HTTPException(400, { message: "Datos inválidos: " + (v.issues.map((i) => `${(i.path ?? []).map((p) => String((p as { key?: unknown }).key ?? "")).filter(Boolean).join(".") || "query"}: ${i.message}`).join("; ")) });
   }
   return c.json(await verificarZona(v.output.lat, v.output.lng), 200);
 }

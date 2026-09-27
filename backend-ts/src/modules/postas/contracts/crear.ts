@@ -4,7 +4,8 @@
 // DEFINED: CrearPostaInput.
 
 import * as v from "valibot";
-import { str, rango } from "../../../utils/valibot.ts";
+const str = (min: number, max: number, msg: string) => v.pipe(v.string(), v.minLength(min, msg), v.maxLength(max, msg));
+const rango = (min: number, max: number, msg: string) => v.pipe(v.number(), v.minValue(min, msg), v.maxValue(max, msg));
 
 const PostaItemInput = v.object({
   kind: v.string(),

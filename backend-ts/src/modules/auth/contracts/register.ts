@@ -4,7 +4,8 @@
 // DEFINED: RegisterInput y normalizarRegister.
 
 import * as v from "valibot";
-import { FUERTE, str } from "../../../utils/valibot.ts";
+const FUERTE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+const str = (min: number, max: number, msg: string) => v.pipe(v.string(), v.minLength(min, msg), v.maxLength(max, msg));
 
 export const RegisterInput = v.object({
   username: str(3, 30, "el usuario mide 3 a 30 caracteres"),

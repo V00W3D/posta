@@ -4,12 +4,12 @@
 // MAIN OPERATION: recoveryResetHandler resetea la contraseña (la ruta la pone routes.ts).
 
 import type { Context } from "hono";
-import { parseBody } from "../../../utils/valibot.ts";
+import * as v from "valibot";
 import { RecoveryResetInput } from "../contracts/recovery.ts";
 import { resetearRecovery } from "../services/recovery.ts";
 
 export async function recoveryResetHandler(c: Context): Promise<Response> {
-  const input = await parseBody(RecoveryResetInput, c);
+  const input = c.req.valid("json" as never) as v.InferOutput<typeof RecoveryResetInput>;
   await resetearRecovery(input.token, input.new_password);
   return c.json({ reset: true }, 200);
 }

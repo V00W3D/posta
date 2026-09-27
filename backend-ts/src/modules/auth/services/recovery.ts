@@ -4,10 +4,10 @@
 // MAIN OPERATION: pedir/recovery y resetearRecovery — emite y resetea; falla si (401 token, 429 abuso).
 
 import { hashPassword, generateToken, hashToken, ctEq } from "../../../crypto.ts";
-import { queryOpt, execute, log } from "../../../utils/db.ts";
-import { tx } from "../../../utils/db.ts";
-import { AppError } from "../../../utils/error.ts";
-import { anotar } from "../../../utils/ratelimit.ts";
+import { queryOpt, execute, log } from "../../../db.ts";
+import { tx } from "../../../db.ts";
+import { HTTPException } from "hono/http-exception";
+import { anotar } from "./limites.ts";
 import { enmascarar } from "./codigos.ts";
 
 const RECOVERY_SECS = 3600;
@@ -16,7 +16,7 @@ const RECOVERY_SECS = 3600;
 export async function pedirRecovery(email: string, ip: string): Promise<number> {
   const mail = email.trim().toLowerCase();
   const espera = anotar("recovery", mail);
-  if (espera != null) throw AppError.rateLimited(espera);
+  if (espera != null) throw new HTTPException(429, { message: "Demasiados intentos", cause: { retryAfterSecs: espera } });
   const found = await queryOpt<{ id: string }>(`SELECT id FROM users WHERE email = $1 AND deleted = FALSE`, [mail]);
   if (found) {
     const { token, tokenHash } = generateToken();
@@ -38,7 +38,7 @@ export async function resetearRecovery(token: string, newPassword: string): Prom
     `SELECT id, user_id, token_hash FROM user_tokens WHERE kind = 'password_reset' AND token_hash = $1 AND used_at IS NULL AND expires_at > now()`,
     [hash],
   );
-  if (!row || !ctEq(row.token_hash, hash)) throw AppError.unauthorized();
+  if (!row || !ctEq(row.token_hash, hash)) throw new HTTPException(401, { message: "Credenciales inválidas" });
   const passHash = await hashPassword(newPassword);
   await tx(async (t) => {
     await t.execute(`UPDATE users SET pass_hash = $2 WHERE id = $1`, [row.user_id, passHash]);

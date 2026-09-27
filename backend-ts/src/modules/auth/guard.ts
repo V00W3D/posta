@@ -1,13 +1,13 @@
 // TYPE: Functional
-// ROLE: Puerta de auth del backend-ts: sesión Bearer + rol admin + cookies de refresh.
-// RESPONSIBILITY: Resolver AuthUser/AdminUser desde headers y armar/limpiar la cookie posta_rt.
-// MAIN OPERATION: authUser/adminUser validan el portador contra sesiones activas (401/403).
+// ROLE: Puerta de auth del backend-ts: middlewares Bearer + rol admin y cookies de refresh.
+// RESPONSIBILITY: Exigir sesión/rol como middleware Hono y armar/limpiar la cookie posta_rt.
+// MAIN OPERATION: requerirSesion/requerirAdmin validan el portador y dejan el usuario en c.get("user") (401/403).
 
-import type { Context } from "hono";
-import { queryOpt } from "./db.ts";
-import { AppError } from "./error.ts";
-import { hashToken } from "../crypto.ts";
-import { loadConfig, origenPermitido } from "../config/index.ts";
+import type { Context, Next } from "hono";
+import { HTTPException } from "hono/http-exception";
+import { queryOpt } from "../../db.ts";
+import { hashToken } from "../../crypto.ts";
+import { loadConfig, origenPermitido } from "../../config/index.ts";
 
 export interface AuthUser {
   userId: string;
@@ -17,33 +17,46 @@ export interface AuthUser {
 function bearerToken(c: Context): string {
   const h = c.req.header("authorization") ?? "";
   const raw = h.startsWith("Bearer ") ? h.slice(7).trim() : "";
-  if (!raw) throw AppError.unauthorized();
+  if (!raw) throw new HTTPException(401, { message: "Credenciales inválidas" });
   return raw;
 }
 
 // Resuelve la sesión activa del portador (no revocada, vigente, dueño no borrado).
 // Sin header o sesión caída es 401, sin decir cuál (espejo de utils/auth.rs).
-export async function authUser(c: Context): Promise<AuthUser> {
+async function sesionDePortador(c: Context): Promise<AuthUser> {
   const hash = hashToken(bearerToken(c));
   const row = await queryOpt<{ user_id: string; id: string }>(
     `SELECT s.user_id, s.id FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > now() AND u.deleted = FALSE`,
     [hash],
   );
-  if (!row) throw AppError.unauthorized();
+  if (!row) throw new HTTPException(401, { message: "Credenciales inválidas" });
   return { userId: row.user_id, sessionId: row.id };
 }
 
+/** Middleware: exige sesión Bearer y deja el usuario en c.get("user"). */
+export async function requerirSesion(c: Context, next: Next): Promise<Response | void> {
+  c.set("user", await sesionDePortador(c));
+  await next();
+}
+
 // Exige además rol admin (sesión válida sin rol es 403, espejo de AdminUser).
-export async function adminUser(c: Context): Promise<AuthUser> {
-  const me = await authUser(c);
+/** Middleware: exige sesión + rol admin y deja el usuario en c.get("user"). */
+export async function requerirAdmin(c: Context, next: Next): Promise<Response | void> {
+  const me = await sesionDePortador(c);
   const row = await queryOpt<{ rol: string }>(
     `SELECT r.name AS rol FROM users u JOIN roles r ON r.id = u.role_id
      WHERE u.id = $1 AND u.deleted = FALSE`,
     [me.userId],
   );
-  if (!row || row.rol !== "admin") throw AppError.forbidden();
-  return me;
+  if (!row || row.rol !== "admin") throw new HTTPException(403, { message: "Prohibido" });
+  c.set("user", me);
+  await next();
+}
+
+/** Lee el usuario que dejó el middleware de sesión/admin. */
+export function usuarioDe(c: Context): AuthUser {
+  return c.get("user") as AuthUser;
 }
 
 export const REFRESH_COOKIE = "posta_rt";
@@ -77,7 +90,9 @@ export function refreshDeCookie(c: Context): string | null {
 // CSRF: sin Origin (no-navegador) pasa; con Origin ajeno a la allowlist es 403.
 export function exigirOrigen(c: Context): void {
   const cfg = loadConfig();
-  if (!origenPermitido(cfg.corsOrigins, c.req.header("origin"))) throw AppError.forbidden();
+  if (!origenPermitido(cfg.corsOrigins, c.req.header("origin"))) {
+    throw new HTTPException(403, { message: "Prohibido" });
+  }
 }
 
 /** IP remota vista por el proxy (para rate-limit y auditoría). */

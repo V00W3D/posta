@@ -4,7 +4,7 @@
 // DEFINED: VerifyRequestInput y VerifyConfirmInput.
 
 import * as v from "valibot";
-import { str } from "../../../utils/valibot.ts";
+const str = (min: number, max: number, msg: string) => v.pipe(v.string(), v.minLength(min, msg), v.maxLength(max, msg));
 
 export const VerifyRequestInput = v.object({
   value: str(3, 320, "el destino no puede estar vacío"),
