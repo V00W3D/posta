@@ -348,3 +348,24 @@ body {
 		18px 100%,
 		auto;
 }
+
+/* ============================================================
+ * HUD DEL TABLÓN — feedback inmediato (<100ms) y agrupación.
+ * Los botones de la toolbar responden al tacto con una escala
+ * mínima (token fast); los separadores agrupan por proximidad
+ * (navegación | búsqueda | vista). Con reduced-motion no hay escala.
+ * ============================================================ */
+.toolbar-feria button,
+.toolbar-feria summary {
+	transition: transform var(--duration-fast) var(--ease-out);
+}
+.toolbar-feria button:active,
+.toolbar-feria summary:active {
+	transform: scale(0.96);
+}
+@media (prefers-reduced-motion: reduce) {
+	.toolbar-feria button:active,
+	.toolbar-feria summary:active {
+		transform: none;
+	}
+}

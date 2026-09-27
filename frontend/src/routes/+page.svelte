@@ -28,29 +28,31 @@
 
 <main class="mx-auto max-w-5xl px-4 sm:px-6">
 	<!-- Hero -->
-	<section class="py-10 text-center sm:py-20" aria-labelledby="hero">
+	<section class="py-12 text-center sm:py-24" aria-labelledby="hero">
+		<p class="type-kicker">Cartelera del barrio · sin algoritmos</p>
 		<h1
 			id="hero"
-			class="font-display text-3xl font-black tracking-tight text-balance text-ink-900 sm:text-6xl"
+			class="mx-auto mt-3 max-w-3xl font-display text-3xl font-black tracking-tight text-balance text-ink-900 sm:text-6xl"
 		>
 			La cartelera hiperlocal del barrio
 		</h1>
-		<p class="mx-auto mt-4 max-w-2xl text-body text-ink-600 sm:text-body-lg">
+		<p class="mx-auto mt-4 max-w-xl text-body leading-relaxed text-ink-600 sm:text-body-lg">
 			Lo que vendés, buscás, encontraste o querés avisar, pegado en el tablón que miran tus vecinos.
 			Con ubicación verificada del barrio, sin algoritmos en el medio.
 		</p>
-		<div class="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
-			<Button variant="brand" onclick={() => goto('/tablero')}>Abrir el tablero</Button>
-			<Button variant="secondary" onclick={() => goto('/register')}>Crear mi cuenta</Button>
+		<div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
+			<Button variant="brand" size="lg" onclick={() => goto('/tablero')}>Abrir el tablero</Button>
+			<a href="/register" class="min-h-[44px] px-4 py-3 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand">Crear mi cuenta</a>
 		</div>
+		<p class="mt-4 text-caption text-ink-600">Entrás sin cuenta a mirar · publicás con cuenta en 2 clics</p>
 	</section>
 
 	<!-- Cómo funciona -->
-	<section class="grid gap-4 pb-12 sm:grid-cols-3 sm:pb-14" aria-label="Cómo funciona">
+	<section class="grid gap-4 py-4 pb-12 sm:grid-cols-3 sm:gap-6 sm:pb-16" aria-label="Cómo funciona">
 		<article class="border-2 border-ink-900 bg-paper p-5" style="rotate: -0.6deg;">
 			<p class="text-micro font-bold tracking-widest text-brand uppercase">1 · Publicá</p>
-			<h2 class="mt-1 font-display text-xl font-bold">Contá qué necesitás</h2>
-			<p class="mt-2 text-caption text-ink-600">
+			<h2 class="mt-2 font-display text-xl font-bold">Contá qué necesitás</h2>
+			<p class="mt-2 text-caption leading-relaxed text-ink-600">
 				Escribí tu aviso con foto si vendés algo y confirmá que estás en la zona del barrio.
 			</p>
 		</article>
@@ -62,10 +64,10 @@
 			</p>
 		</article>
 		<article class="border-2 border-ink-900 bg-paper p-5" style="rotate: -0.4deg;">
-			<p class="text-micro font-bold tracking-widest text-brand uppercase">3 · Movelo en vivo</p>
-			<h2 class="mt-1 font-display text-xl font-bold">Arrastrá y se ve al instante</h2>
+			<p class="text-micro font-bold tracking-widest text-brand uppercase">3 · Ordenalo vos</p>
+			<h2 class="mt-1 font-display text-xl font-bold">Movelo a tu gusto</h2>
 			<p class="mt-2 text-caption text-ink-600">
-				Arrastrá tu papelito donde quieras: los vecinos lo ven moverse en el momento.
+				Arrastrá tu papelito donde quieras: queda guardado en tu lugar para la próxima visita.
 			</p>
 		</article>
 	</section>
@@ -95,7 +97,7 @@
 		</div>
 		<p class="mt-6 text-center">
 			<a href="/tablero" class="text-body font-semibold underline hover:text-brand">
-				Ver el tablero en vivo →
+				Ver el tablero →
 			</a>
 		</p>
 	</section>

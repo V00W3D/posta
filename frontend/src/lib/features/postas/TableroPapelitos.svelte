@@ -930,6 +930,9 @@
 		if (e.key === '+' || e.key === '=') zoom = acotarZoom(zoom + ZOOM.paso);
 		else if (e.key === '-' || e.key === '_') zoom = acotarZoom(zoom - ZOOM.paso);
 		else if (e.key === '0') zoom = 1;
+		else if (e.key === '/') {
+			document.getElementById('buscar-tablero')?.focus();
+		}
 		else return;
 	}
 
@@ -1117,6 +1120,7 @@
 		>
 			<Link2 size={15} aria-hidden="true" />
 		</button>
+		<span aria-hidden="true" class="h-6 w-px shrink-0 bg-ink-300"></span>
 		<label class="sr-only" for="buscar-tablero">Buscar en el tablero</label>
 		<input
 			id="buscar-tablero"
@@ -1125,7 +1129,8 @@
 			onkeydown={teclaBusqueda}
 			placeholder="Buscar en el tablero…"
 			aria-label="Buscar en el tablero por título, cuerpo o autor"
-			class="w-40 border border-ink-900 bg-paper px-2 py-1 text-caption text-ink-900 placeholder:text-ink-600"
+			title="Buscar en el tablero (atajo: /)"
+			class="min-h-[44px] w-40 border border-ink-900 bg-paper px-2 py-1 text-caption text-ink-900 placeholder:text-ink-600"
 		/>
 		{#if busqueda.trim()}
 			<span class="px-1 text-caption text-ink-900" role="status" aria-live="polite">
@@ -1205,6 +1210,7 @@
 				>
 			</div>
 		</details>
+		<span aria-hidden="true" class="hidden h-6 w-px shrink-0 bg-ink-300 sm:block"></span>
 		{#if !limpio}
 			<button
 				type="button"
@@ -1260,6 +1266,18 @@
 					aria-hidden="true"
 				/>{/if}
 		</button>
+		<details class="relative shrink-0">
+			<summary class="flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center border border-ink-900 px-2 py-1 text-micro font-bold" aria-label="Atajos de teclado" title="Atajos de teclado (?)">?</summary>
+			<div class="absolute top-full right-0 z-[70] mt-1 w-64 border-2 border-ink-900 bg-paper p-3 shadow-md">
+				<p class="text-body font-bold text-ink-900">Atajos del tablón</p>
+				<ul class="mt-2 space-y-1 text-caption text-ink-700">
+					<li><kbd class="border border-ink-300 px-1">/</kbd> buscar</li>
+					<li><kbd class="border border-ink-300 px-1">Enter</kbd> siguiente coincidencia (<kbd class="border border-ink-300 px-1">Shift</kbd> anterior)</li>
+					<li><kbd class="border border-ink-300 px-1">+</kbd> / <kbd class="border border-ink-300 px-1">-</kbd> zoom, <kbd class="border border-ink-300 px-1">0</kbd> restablecer</li>
+					<li><kbd class="border border-ink-300 px-1">Esc</kbd> cerrar diálogos</li>
+				</ul>
+			</div>
+		</details>
 	</div>
 </div>
 <div
