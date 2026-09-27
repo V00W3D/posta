@@ -45,6 +45,7 @@
 		"@lucide/svelte": "^1.47.0",
 		"leaflet": "^1.9.4",
 		"pagedjs": "^0.4.3",
+		"posta-shared": "workspace:*",
 		"simple-icons": "^16.31.0"
 	}
 }

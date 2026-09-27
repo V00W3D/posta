@@ -12,13 +12,8 @@
  * ```
  */
 
-/** Límites del dominio (backend: CHECK + validator; form: atributos HTML). */
-export const POSTA_LIMITS = {
-	titulo: { min: 3, max: 120 },
-	cuerpo: { max: 2000 },
-	lat: { min: -90, max: 90 },
-	lng: { min: -180, max: 180 }
-} as const;
+/** Límites del dominio: fuente única en posta-shared (re-export local). */
+export { POSTA_LIMITS, MENSAJE_LIMITS } from 'posta-shared';
 
 /** Reglas de resolución: valor de API + label + hint juntos (no en 3 lugares). */
 export const REGLAS = [
@@ -396,8 +391,4 @@ export interface CrearMensajeOutput {
 	detecciones: Deteccion[];
 }
 
-/** Límites del chat (backend: 1–1000 cuerpo; encuentro 1–200 cada campo). */
-export const MENSAJE_LIMITS = {
-	cuerpo: { min: 1, max: 1000 },
-	encuentro: { min: 1, max: 200 }
-} as const;
+/** Límites del chat: fuente única en posta-shared (los usa validarPlantilla). */

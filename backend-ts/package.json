@@ -13,6 +13,7 @@
     "@hono/valibot-validator": "^0.6.1",
     "drizzle-orm": "^0.45.3",
     "hono": "^4.13.9",
+    "posta-shared": "workspace:*",
     "postgres": "^3.4.9",
     "valibot": "^1.5.0"
   },

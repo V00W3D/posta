@@ -1,0 +1,23 @@
+{
+	"name": "posta-monorepo",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"workspaces": [
+		"backend-ts",
+		"frontend",
+		"shared"
+	],
+	"scripts": {
+		"install:all": "bun install",
+		"test": "bun --filter 'posta-shared' --filter 'posta-backend-ts' --filter 'frontend' test",
+		"typecheck": "bun --filter 'posta-shared' --filter 'posta-backend-ts' typecheck && bun --filter 'frontend' check",
+		"lint": "bun --filter 'frontend' lint",
+		"verify": "bun install && bun run test && bun run typecheck"
+	},
+	"devDependencies": {
+		"prettier": "^3.9.8",
+		"prettier-plugin-svelte": "^4.1.1",
+		"prettier-plugin-tailwindcss": "^0.8.1"
+	}
+}

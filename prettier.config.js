@@ -6,7 +6,7 @@ const config = {
 	printWidth: 100,
 	plugins: ['prettier-plugin-svelte', 'prettier-plugin-tailwindcss'],
 	overrides: [{ files: '*.svelte', options: { parser: 'svelte' } }],
-	tailwindStylesheet: './src/app.css'
+	tailwindStylesheet: './frontend/src/app.css'
 };
 
 export default config;
