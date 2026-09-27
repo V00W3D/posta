@@ -10,6 +10,12 @@
 	],
 	"scripts": {
 		"install:all": "bun install",
+		"dev:backend": "bun --filter 'posta-backend' dev",
+		"dev:frontend": "bun --filter 'frontend' dev",
+		"dev": "bun run dev:backend & bun run dev:frontend",
+		"build:backend": "bun --filter 'posta-backend' build",
+		"build:frontend": "bun --filter 'frontend' build",
+		"build": "bun run build:backend && bun run build:frontend",
 		"test": "bun --filter 'posta-shared' --filter 'posta-backend' --filter 'frontend' test",
 		"typecheck": "bun --filter 'posta-shared' --filter 'posta-backend' typecheck && bun --filter 'frontend' check",
 		"lint": "bun --filter 'frontend' lint",
