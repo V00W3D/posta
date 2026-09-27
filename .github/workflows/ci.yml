@@ -111,7 +111,7 @@ jobs:
         run: bunx playwright-core install --with-deps chromium
         working-directory: frontend
       - name: Compilar backend (calienta el arranque en frío)
-        run: cargo build --offline --bin posta-backend
+        run: cargo build --locked --bin posta-backend
         working-directory: backend
       - name: Levantar backend (fondo)
         run: ./target/debug/posta-backend > /tmp/opencode-posta-backend.log 2>&1 &
