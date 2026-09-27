@@ -3,12 +3,17 @@
 	 * @component CiudadFondo
 	 * @description Ciudad isométrica en canvas 2D con proyección 2:1 hecha a
 	 *              mano: manzanas como prismas de 3 caras, calles a nivel 0,
-	 *              avenida + diagonal + rotonda, plaza con árboles, río en
+	 *              avenida + diagonal + rotonda, plaza del encuentro con
+	 *              cartel (sin pineos: no hay endpoint público de encuentros),
+	 *              avenidas nombradas por categoría del catálogo, río en
 	 *              banda y lotes con casita 3D y nombre. Un redraw por cambio.
 	 *
 	 * @prop {Parcela[]} parcelas - Terrenos de GET /world/plots.
+	 * @prop {string[]} avenidas - Etiquetas de GET /categorias para nombrar avenidas.
 	 * @prop {boolean} explorable - Sin blur e interactiva (click por hit-test).
 	 * @prop {string|null} seleccion - Username filtrado, para resaltar.
+	 * @prop {{clave:string,valor:string}|null} resalto - Filtro del mapa: los
+	 *              que coinciden quedan plenos y al frente, resto atenuado.
 	 * @prop {(username: string) => void} onterreno - Click en un terreno.
 	 */
 	import {
@@ -16,27 +21,32 @@
 		ISO_TW,
 		MANZANA,
 		PALETA,
-		arboles,
+		PLAZA_NOMBRE,
 		enDiagonal,
 		esAvenida,
 		esPlaza,
 		esRio,
 		esRotonda,
+		etiquetaAvenida,
 		hash2,
 		isoInversa,
 		isoProyecta,
 		manzanaCaja
 	} from '$lib/features/world/ciudad';
 	import type { Parcela } from '$lib/features/world/api';
+	import { categorias } from '$lib/stores/categorias.svelte';
+	import { onMount } from 'svelte';
 
 	interface Props {
 		parcelas: Parcela[];
+		avenidas?: string[];
 		explorable?: boolean;
 		seleccion?: string | null;
+		resalto?: { clave: string; valor: string } | null;
 		onterreno?: (username: string) => void;
 	}
 
-	let { parcelas, explorable = false, seleccion = null, onterreno }: Props = $props();
+	let { parcelas, avenidas = [], explorable = false, seleccion = null, resalto = null, onterreno }: Props = $props();
 
 	let lienzo: HTMLCanvasElement | undefined = $state();
 	// Propósito: cámara en px de mundo iso; decide la ventana visible.
@@ -118,6 +128,47 @@
 		rombo(ctx, cx, yt, hw, hd, luz);
 	}
 
+	// Propósito: cartel legible con fondo tinta y texto papel; si el texto
+	// excede el ancho se recorta en canvas. Falla si: queda ilegible.
+	function cartel(ctx: CanvasRenderingContext2D, x: number, y: number, texto: string) {
+		ctx.font = '700 11px system-ui, sans-serif';
+		const w = Math.min(190, ctx.measureText(texto).width + 16);
+		ctx.fillStyle = PALETA.tinta;
+		ctx.beginPath();
+		ctx.roundRect(x - w / 2, y - 11, w, 20, 4);
+		ctx.fill();
+		ctx.fillStyle = '#faf5e9';
+		ctx.textAlign = 'center';
+		ctx.fillText(texto.slice(0, 28), x, y + 3, w - 8);
+		ctx.textAlign = 'left';
+	}
+
+	// Propósito: con filtro del mapa, los que coinciden se dibujan plenos y
+	// al frente (reagrupo visual cliente); el resto atenuado. Sin filtro
+	// todo pleno. Efecto: el continente de coincidencias se lee junto.
+	function coincide(pl: Parcela): boolean {
+		if (!resalto) return false;
+		return (pl.atributos ?? []).some((a) => a.clave === resalto.clave && a.valor === resalto.valor);
+	}
+
+	// Propósito: un cartel por avenida vertical visible; la etiqueta sale del
+	// catálogo (una avenida por categoría, cíclica). Efecto: la calle nombra
+	// la temática de los terrenos que atraviesa.
+	function cartelesAvenida(
+		ctx: CanvasRenderingContext2D,
+		proy: (wx: number, wy: number, wz?: number) => { x: number; y: number },
+		W: number,
+		H: number
+	) {
+		const vistos = new Set<number>();
+		for (let mx = Math.floor(cam.x) - 8; mx <= Math.ceil(cam.x) + 8; mx++) {
+			if (!esAvenida(mx) || vistos.has(mx)) continue;
+			vistos.add(mx);
+			const p = proy(mx + 0.5, cam.y - 1.5);
+			if (p.x < -120 || p.x > W + 120 || p.y < -40 || p.y > H + 40) continue;
+			cartel(ctx, p.x, p.y, etiquetaAvenida(mx, avenidas));
+		}
+	}
 	function dibujar() {
 		const cv = lienzo;
 		if (!cv) return;
@@ -228,37 +279,37 @@
 				rombo(ctx, p.x, p.y - zh - 4, 26, 13, PALETA.diagonal);
 				rombo(ctx, p.x, p.y - zh - 6, 13, 6.5, PALETA.plaza);
 			}
-			// Árboles: tronco + copa en cono simple sobre la tapa.
-			const n = esP ? 5 : arboles(mx, my).length;
-			for (let i = 0; i < n; i++) {
-				const ax = mx + c.dx / MANZANA + (hash2(mx * 11 + i, my * 7 + i * 2) * c.w) / MANZANA;
-				const ay = my + c.dy / MANZANA + (hash2(mx * 13 + i * 3, my * 17 + i) * c.h) / MANZANA;
-				const ap = proy(ax, ay, ALTURA_MANZANA);
-				const r = 3 + hash2(mx + i * 29, my + i * 31) * 2;
-				ctx.fillStyle = PALETA.tronco;
-				ctx.fillRect(ap.x - 1, ap.y - 3, 2, 5);
-				ctx.fillStyle = esP ? PALETA.plazaSombra : PALETA.arbol;
-				ctx.beginPath();
-				ctx.moveTo(ap.x, ap.y - 3 - r * 1.6);
-				ctx.lineTo(ap.x + r, ap.y - 3);
-				ctx.lineTo(ap.x - r, ap.y - 3);
-				ctx.closePath();
-				ctx.fill();
+			// Sin árboles: la ciudad se lee por manzanas, avenidas y plaza.
+			if (esP) {
+				// Propósito: la plaza es el lugar de encuentros; sin endpoint
+				// público que liste encuentros, el cartel queda fijo y honesto.
+				cartel(ctx, p.x, p.y - zh - hd - 14, PLAZA_NOMBRE);
 			}
 		}
 
+		// Carteles de avenida: una por categoría del catálogo, sobre el eje.
+		cartelesAvenida(ctx, proy, W, H);
+
 		// Lotes de usuarios: casita 3D (prisma + techo a dos aguas) y nombre.
-		const orden = [...parcelas].slice(0, 400).sort((a, b) => a.plot.x + a.plot.y - (b.plot.x + b.plot.y));
+		// Re-layout cliente: sin mover nada en DB, los que coinciden con el
+		// filtro se dibujan al final (encima) y plenos; el resto atenuado.
+		const orden = [...parcelas].slice(0, 400).sort((a, b) => {
+			if (resalto) return Number(coincide(a)) - Number(coincide(b)) || a.plot.x + a.plot.y - (b.plot.x + b.plot.y);
+			return a.plot.x + a.plot.y - (b.plot.x + b.plot.y);
+		});
 		for (const pl of orden) {
 			const m = mundoDeParcela(pl);
 			const p = proy(m.x + LOTE_W / 2, m.y + LOTE_D / 2, ALTURA_MANZANA);
 			if (p.x < -100 || p.x > W + 100 || p.y < -100 || p.y > H + 100) continue;
 			const sel = seleccion === pl.username;
+			const ok = resalto ? coincide(pl) : true;
+			ctx.save();
+			if (resalto && !ok) ctx.globalAlpha = 0.35;
 			const hw = LOTE_W * (ISO_TW / 2);
 			const hd = LOTE_D * (ISO_TH / 2);
 			cajas.push({ x: p.x - hw - 24, y: p.y - 44, w: hw * 2 + 48, h: 62, username: pl.username });
 			// Base del lote.
-			rombo(ctx, p.x, p.y, hw + 7, hd + 3.5, sel ? PALETA.diagonal : PALETA.loteFondo);
+			rombo(ctx, p.x, p.y, hw + 7, hd + 3.5, sel || (resalto && ok) ? PALETA.diagonal : PALETA.loteFondo);
 			// Cuerpo de la casita.
 			prisma(ctx, p.x, p.y - 2, hw, hd, 14, PALETA.pared, PALETA.paredSombra, PALETA.bordeManzana);
 			// Techo a dos aguas terracota suave: dos faldones.
@@ -287,13 +338,16 @@
 			ctx.strokeText(pl.username.slice(0, 14), p.x, p.y + 14, 84);
 		ctx.fillText(pl.username.slice(0, 14), p.x, p.y + 14, 84);
 			ctx.textAlign = 'left';
+			ctx.restore();
 		}
 	}
 
 	$effect(() => {
 		// Suscribe runes para un solo redraw por cambio.
 		void parcelas;
+		void avenidas;
 		void seleccion;
+		void resalto;
 		void cam.x;
 		void cam.y;
 		void explorable;

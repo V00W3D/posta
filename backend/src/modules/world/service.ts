@@ -7,6 +7,7 @@ import { asc, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../config/pgsql.ts';
 import { postas, users } from '../../schema.ts';
+import { visiblesPorUsuario, type Atributo } from './atributos.ts';
 
 // Ancho fijo de la grilla: el enésimo usuario (0-based, por created_at) va al slot enésimo.
 export const COLUMNAS_CIUDAD = 32;
@@ -22,9 +23,11 @@ export interface Parcela {
 	terreno_nombre: string;
 	plot: { x: number; y: number };
 	n_postas: number;
+	atributos: Array<{ clave: string; valor: string }>;
 }
 
 // Ciudad ordenada por creación: el índice en ese orden define el plot.
+// Suma campo aditivo atributos (solo visibles) para agrupar sin N requests.
 export async function ciudad(): Promise<Parcela[]> {
 	const filas = await orm()
 		.select({
@@ -41,11 +44,14 @@ export async function ciudad(): Promise<Parcela[]> {
 		.where(eq(postas.deleted, false))
 		.groupBy(postas.authorId);
 	const porAutor = new Map(conteos.map((c) => [c.authorId, Number(c.n)]));
+	const visibles = await visiblesPorUsuario(filas.map((f) => f.id));
+	const sinVisible = (a: Atributo): { clave: string; valor: string } => ({ clave: a.clave, valor: a.valor });
 	return filas.map((f, i) => ({
 		username: f.username,
 		terreno_nombre: f.terrenoNombre ?? f.username,
 		plot: plotDe(i),
-		n_postas: porAutor.get(f.id) ?? 0
+		n_postas: porAutor.get(f.id) ?? 0,
+		atributos: (visibles.get(f.id) ?? []).map(sinVisible)
 	}));
 }
 

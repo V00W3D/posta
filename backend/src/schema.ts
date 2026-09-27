@@ -1,7 +1,7 @@
 // TYPE: Declarative/Data
 // ROLE: Schema Drizzle fuente de verdad de las tablas (DDL vía drizzle/ + db:migrate).
-// RESPONSIBILITY: Declarar las 17 tablas del dominio para tipar queries y generar migraciones.
-// DEFINES: roles, sexes, device_types, categorias, zones, users, user_names, devices, sessions, refresh_tokens, user_tokens, postas, posta_items, posta_mensajes, plantillas, posta_borradores, posta_borrador_mensajes.
+// RESPONSIBILITY: Declarar las 18 tablas del dominio para tipar queries y generar migraciones.
+// DEFINES: roles, sexes, device_types, categorias, zones, users, user_names, user_atributos, devices, sessions, refresh_tokens, user_tokens, postas, posta_items, posta_mensajes, plantillas, posta_borradores, posta_borrador_mensajes.
 
 import {
 	pgTable,
@@ -87,6 +87,21 @@ export const userNames = pgTable('user_names', {
 	name: text('name').notNull(),
 	position: smallint('position').notNull()
 });
+
+export const userAtributos = pgTable(
+	'user_atributos',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		userId: uuid('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		clave: text('clave').notNull(),
+		valor: text('valor').notNull(),
+		visible: boolean('visible').notNull().default(true),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [uniqueIndex('uq_user_atributos_user_clave').on(t.userId, t.clave)]
+);
 
 export const devices = pgTable('devices', {
 	id: uuid('id').primaryKey().defaultRandom(),

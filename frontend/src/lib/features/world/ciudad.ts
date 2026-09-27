@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Trazado procedural determinista de la ciudad de fondo.
 // RESPONSIBILITY: Solo decidir qué se dibuja por coordenada de manzana.
-// MAIN OPERATION: ciudadPlot (caja de manzana, avenida, plaza, diagonal, árboles).
+// MAIN OPERATION: ciudadPlot (caja de manzana, avenida con nombre, plaza del encuentro, diagonal).
 
 /** Grilla base de manzana en px de mundo. */
 export const MANZANA = 220;
@@ -29,6 +29,21 @@ export function manzanaCaja(mx: number, my: number): { w: number; h: number; dx:
 export function esAvenida(i: number): boolean {
 	return ((i % AVENIDA_CADA) + AVENIDA_CADA) % AVENIDA_CADA === 0;
 }
+
+/** Qué número de avenida es este índice (0, 1, 2…), para repartir nombres. */
+export function ordenAvenida(i: number): number {
+	return Math.round(i / AVENIDA_CADA);
+}
+
+/** Nombre de la avenida: reparte las etiquetas del catálogo (GET /categorias)
+ *  en forma cíclica y determinista; sin catálogo, rótulo genérico honesto. */
+export function etiquetaAvenida(i: number, etiquetas: string[]): string {
+	if (etiquetas.length === 0) return `Avenida ${i}`;
+	return `Av. ${etiquetas[((ordenAvenida(i) % etiquetas.length) + etiquetas.length) % etiquetas.length]}`;
+}
+
+/** Nombre fijo de la plaza: lugar de encuentros, sin inventar eventos. */
+export const PLAZA_NOMBRE = 'Plaza del encuentro';
 
 /** Manzana de la plaza central (rompe la monotonía). */
 export function esPlaza(mx: number, my: number): boolean {

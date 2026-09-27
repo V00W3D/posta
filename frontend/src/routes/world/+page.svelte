@@ -18,6 +18,8 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import CiudadFondo from '$lib/features/world/CiudadFondo.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
+	import FiltroMapa from '$lib/features/world/FiltroMapa.svelte';
+	import MisDatos from '$lib/features/world/MisDatos.svelte';
 	import PostaForm from '$lib/features/postas/PostaForm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
@@ -39,6 +41,33 @@
 	let formAbierto = $state(false);
 	let terrenoAbierto = $state(false);
 	let terrenoNombre = $state('');
+	let datosAbiertos = $state(false);
+	let filtroClave: string | null = $state(null);
+	let filtroValor: string | null = $state(null);
+	let datosTerreno: Array<{ clave: string; valor: string }> = $state([]);
+
+	// Propósito: al elegir terreno se muestran sus datos visibles; al
+	// cerrar el filtro se limpian. Solo lectura pública del mapa.
+	async function elegirTerreno(username: string) {
+		filtroAutor = filtroAutor === username ? null : username;
+		datosTerreno = [];
+		if (filtroAutor) {
+			try {
+				datosTerreno = await worldApi.atributosDe(filtroAutor);
+			} catch {
+				datosTerreno = [];
+			}
+		}
+	}
+
+	function aplicarFiltroMapa(clave: string | null, valor: string | null) {
+		filtroClave = clave;
+		filtroValor = valor;
+	}
+
+	let resalto = $derived(
+		filtroClave && filtroValor ? { clave: filtroClave, valor: filtroValor } : null
+	);
 
 	// Propósito: trae un lote del feed global y lo acumula; hay más mientras
 	// el lote venga lleno (el backend no devuelve total en el body).
@@ -101,10 +130,6 @@
 		ciudad.reload();
 	}
 
-	function elegirTerreno(username: string) {
-		filtroAutor = filtroAutor === username ? null : username;
-	}
-
 	function abrirTerreno() {
 		if (!session.autenticado) {
 			toast.show('info', 'Entrá para nombrar tu terreno');
@@ -158,6 +183,7 @@
 				parcelas={(ciudad.data ?? []) as Parcela[]}
 				explorable={explorando}
 				seleccion={filtroAutor}
+				resalto={resalto}
 				onterreno={elegirTerreno}
 			/>
 	</div>
@@ -176,6 +202,16 @@
 						<button
 							type="button"
 							class="cursor-pointer text-caption underline hover:text-brand"
+							onclick={() => {
+								if (!session.autenticado) void goto('/login');
+								else datosAbiertos = true;
+							}}
+						>
+							Mis datos
+						</button>
+						<button
+							type="button"
+							class="cursor-pointer text-caption underline hover:text-brand"
 							onclick={salir}
 						>
 							Salir
@@ -191,17 +227,28 @@
 			</div>
 
 			{#if filtroAutor}
-				<div class="mb-3 flex items-center justify-between gap-2 rounded-md border border-ink-300 bg-paper-raised px-3 py-2">
-					<p class="text-body text-ink-900">
-						Mirando el terreno de <strong>{filtroAutor}</strong>
-					</p>
-					<button
-						type="button"
-						class="cursor-pointer text-caption font-bold underline hover:text-brand"
-						onclick={() => (filtroAutor = null)}
-					>
-						Quitar filtro
-					</button>
+				<div class="mb-3 flex flex-col gap-1 rounded-md border border-ink-300 bg-paper-raised px-3 py-2">
+					<div class="flex items-center justify-between gap-2">
+						<p class="text-body text-ink-900">
+							Mirando el terreno de <strong>{filtroAutor}</strong>
+						</p>
+						<button
+							type="button"
+							class="cursor-pointer text-caption font-bold underline hover:text-brand"
+							onclick={() => { filtroAutor = null; datosTerreno = []; }}
+						>
+							Quitar filtro
+						</button>
+					</div>
+					{#if datosTerreno.length > 0}
+						<ul class="flex flex-wrap gap-2" aria-label="Datos visibles del terreno">
+							{#each datosTerreno as d (d.clave)}
+								<li class="rounded-full border border-ink-300 bg-paper px-2 py-1 text-caption text-ink-700">
+									{d.clave}: {d.valor}
+								</li>
+							{/each}
+						</ul>
+					{/if}
 				</div>
 			{/if}
 
@@ -209,6 +256,15 @@
 				<p class="rounded-md border border-ink-300 bg-paper-raised p-4 text-body text-ink-700">
 					Estás recorriendo la ciudad. Tocá un terreno para ver sus postas en el feed.
 				</p>
+				<div class="mt-3">
+					<FiltroMapa onfiltro={aplicarFiltroMapa} />
+				</div>
+				{#if resalto}
+					<p class="mt-2 rounded-md border border-senal bg-paper-raised p-3 text-body text-ink-900" role="status">
+						Agrupando la ciudad por <strong>{resalto.clave}: {resalto.valor}</strong>: esos
+						terrenos quedan plenos y al frente, el resto atenuado.
+					</p>
+				{/if}
 				{#if filtroAutor}
 					<div class="mt-3 flex flex-col gap-3">
 						<h2 class="font-display text-lg font-bold text-ink-900">{tituloFiltro}</h2>
@@ -320,4 +376,6 @@
 			</div>
 		</form>
 	</Modal>
+
+	<MisDatos open={datosAbiertos} onclose={() => (datosAbiertos = false)} onguardado={() => ciudad.reload()} />
 </div>

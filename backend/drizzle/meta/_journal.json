@@ -15,6 +15,13 @@
       "when": 1790533576635,
       "tag": "0001_quiet_next_avengers",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790538038647,
+      "tag": "0002_icy_puck",
+      "breakpoints": true
     }
   ]
 }

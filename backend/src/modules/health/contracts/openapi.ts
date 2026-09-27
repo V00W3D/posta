@@ -28,6 +28,13 @@ const RUTAS: Array<[string, string, string]> = [
 	['get', '/plantillas/{categoria}', 'Esquema de items de la categoría'],
 	['get', '/zonas', 'Catálogo de zonas'],
 	['get', '/zona/verificar', 'Verifica un punto contra los polígonos'],
+	['get', '/world/plots', 'Ciudad con terrenos y atributos visibles'],
+	['patch', '/cuenta/terreno', 'Renombra el terreno propio'],
+	['get', '/cuenta/atributos', 'Atributos propios (incluye privados)'],
+	['put', '/cuenta/atributos', 'Reemplaza los atributos propios'],
+	['get', '/usuarios/{username}/atributos', 'Atributos visibles de un usuario'],
+	['get', '/mapa/claves', 'Claves de atributos con conteo de terrenos'],
+	['get', '/mapa/valores', 'Valores de una clave con conteo'],
 	['get', '/admin/users', 'Lista usuarios con rol'],
 	['patch', '/admin/users/{id}/rol', 'Cambia el rol'],
 	['delete', '/admin/users/{id}', 'Baja lógica de usuario']
