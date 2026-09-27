@@ -185,7 +185,7 @@
 	<AuthHeader
 		titulo="Creá tu cuenta"
 		bajada="Publicá como vecino, con tu nombre."
-		volverHref="/tablero"
+		volverHref="/world"
 		volverTexto="← Volver a la cartelera"
 	>
 		{#snippet icono()}

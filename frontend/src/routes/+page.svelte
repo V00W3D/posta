@@ -41,7 +41,7 @@
 			Con ubicación verificada del barrio, sin algoritmos en el medio.
 		</p>
 		<div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
-			<Button variant="brand" size="lg" onclick={() => goto('/tablero')}>Abrir el tablero</Button>
+			<Button variant="brand" size="lg" onclick={() => goto('/world')}>Abrir el world</Button>
 			<a href="/register" class="min-h-[44px] px-4 py-3 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand">Crear mi cuenta</a>
 		</div>
 		<p class="mt-4 text-caption text-ink-600">Entrás sin cuenta a mirar · publicás con cuenta en 2 clics</p>
@@ -96,8 +96,8 @@
 			</div>
 		</div>
 		<p class="mt-6 text-center">
-			<a href="/tablero" class="text-body font-semibold underline hover:text-brand">
-				Ver el tablero →
+			<a href="/world" class="text-body font-semibold underline hover:text-brand">
+				Ver el world →
 			</a>
 		</p>
 	</section>
@@ -110,7 +110,7 @@
 		<p class="font-display text-lg font-black text-ink-900">Posta</p>
 		<p class="text-caption text-ink-600">La cartelera hiperlocal del barrio · hecha por vecinos</p>
 		<nav aria-label="Enlaces del sitio" class="flex gap-4">
-			<a href="/tablero" class="text-caption font-semibold underline hover:text-brand">Tablero</a>
+			<a href="/world" class="text-caption font-semibold underline hover:text-brand">World</a>
 			<a href="/register" class="text-caption font-semibold underline hover:text-brand"
 				>Crear cuenta</a
 			>

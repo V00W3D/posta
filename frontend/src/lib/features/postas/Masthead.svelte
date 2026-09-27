@@ -33,7 +33,7 @@
 		}
 		session.logout();
 		toast.show('info', 'Sesión cerrada');
-		await goto('/tablero');
+		await goto('/world');
 	}
 
 	// El avatar usa el username real (LoginOutput); sin login muestra 'V' genérica.

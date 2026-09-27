@@ -26,7 +26,7 @@
 	</h1>
 	<p class="mt-3 text-body text-ink-600">{mensaje}</p>
 	<a
-		href="/tablero"
+		href="/world"
 		class="hover:bg-brand-strong mt-8 inline-block cursor-pointer bg-brand px-5 py-2.5 text-body font-semibold text-white transition-colors"
 	>
 		Volver a la cartelera
