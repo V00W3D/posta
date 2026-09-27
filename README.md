@@ -175,7 +175,7 @@ cd frontend && bun run e2e:smoke
 | Módulo | Estado |
 |--------|--------|
 | Auth (register `POST /register`, sin token: solo `{user_id}`) | ✅ Funcional |
-| Auth (login `POST /login` devuelve `{token, user_id, username}`, logout `POST /logout`) | ✅ Funcional (sesión de 30 días, Bearer + `AuthUser`) |
+| Auth (login `POST /login` devuelve `{token, user_id, username}`, logout `POST /logout`) | ✅ Funcional (access 15 min Bearer + refresh 30 días HttpOnly) |
 | Auth (verify email/teléfono: 4× `POST /verify/...`) | ✅ Funcional (código de 6 dígitos, 15 min, canales de mentira al log: sin SMTP/SMS real) |
 | Auth (recovery `POST /recovery/request`, `POST /recovery/reset`) | ✅ Funcional (token hasheado 60 min, sin oráculo, Argon2) |
 | ABM de usuarios / admin (`GET /admin/users`, `PATCH /admin/users/{id}/rol`, `DELETE /admin/users/{id}`) | ✅ Funcional (exige `AdminUser`; baja lógica) |
