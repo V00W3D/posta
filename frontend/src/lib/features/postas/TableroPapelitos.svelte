@@ -47,16 +47,7 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import PostaFlip from '$lib/features/postas/PostaFlip.svelte';
 	import PilaExplorador from '$lib/features/postas/PilaExplorador.svelte';
-	import {
-		ChevronLeft,
-		ChevronRight,
-		Layers,
-		Link2,
-		Maximize,
-		Minimize,
-		Shuffle,
-		X
-	} from '@lucide/svelte';
+	import { Shuffle } from '@lucide/svelte';
 
 	interface Props {
 		postas: Posta[];
@@ -105,8 +96,6 @@
 	let peek = $state<string | null>(null);
 	// Explorador de pila: ids de la pila abierta en el panel lateral (fan-out visual no persistente).
 	let explorador = $state<string[] | null>(null);
-	// Paño en pantalla completa (requestFullscreen con fallback).
-	let esCompleta = $state(false);
 	// Zoom de cámara del paño (0.5–1.5) con origen en el cursor aprox.
 	let zoom = $state(1);
 	// Cámara del mundo infinito (coords de mundo en el centro del viewport).
@@ -126,8 +115,6 @@
 	let tourOrigen: HTMLElement | null = null;
 	// Memoria de sesión: si localStorage falla, el tour no reaparece.
 	let tourVistoSesion = false;
-	// Selector de pilas: abre la lista de pilas para elegir el explorador.
-	let selectorPilas = $state(false);
 	// Deep-link: posta resaltada al llegar con ?posta=ID.
 	let resaltada = $state<string | null>(null);
 	let vistaEnlaceAplicada = $state(false);
@@ -255,18 +242,13 @@
 		return esFantasma(id) ? -1000 : 0;
 	}
 
-	/** ¿El papel va atenuado? Por categoría distinta o por no coincidir con la búsqueda. */
+	/** ¿El papel va atenuado? Por categoría distinta a la elegida. */
 	function esFantasma(id: string): boolean {
 		const p = postas.find((q) => q.id === id);
 		if (!p) return false;
-		if (categoria !== 'Todas' && p.categoria !== categoria) return true;
-		if (busqueda.trim() && !coincide(p, busqueda)) return true;
-		return false;
+		return categoria !== 'Todas' && p.categoria !== categoria;
 	}
 
-	// Búsqueda del tablero: ilumina coincidencias (título/cuerpo/autor).
-	let busqueda = $state('');
-	let indiceBusqueda = $state(0);
 	let contenedor: HTMLElement | null = $state(null);
 	let pano: HTMLElement | null = $state(null);
 	// Viewport en coordenadas de mundo (desde la cámara, sin scroll
@@ -386,56 +368,6 @@
 		camX = acotar(Math.round(sx / n));
 		camY = acotar(Math.round(sy / n));
 		actualizarVista();
-	}
-
-	/** ¿La posta coincide con la búsqueda? Case-insensitive, título/cuerpo/autor. */
-	function coincide(p: Posta, q: string): boolean {
-		const aguja = q.trim().toLowerCase();
-		if (!aguja) return false;
-		return [p.titulo, p.cuerpo ?? '', p.author_username ?? ''].some((t) =>
-			t.toLowerCase().includes(aguja)
-		);
-	}
-
-	/** Coincidencias actuales, en orden del paño (por x). */
-	let halladas = $derived(
-		!busqueda.trim()
-			? []
-			: [...postas]
-					.filter((p) => coincide(p, busqueda))
-					.sort((a, b) => {
-						const ax = pos.get(a.id)?.x ?? 0;
-						const bx = pos.get(b.id)?.x ?? 0;
-						return ax - bx;
-					})
-	);
-
-	// Propósito: centra la cámara en una coincidencia (scroll del contenedor),
-	// esperando al montado (doble rAF + 3 reintentos) para no scrollear en vacío.
-	function centrarEn(p: Posta) {
-		const q = pos.get(p.id);
-		if (!q || !contenedor) return;
-		desplazarA(q.x, q.y, true, 0);
-	}
-
-	// Propósito: mueve el índice de la búsqueda y centra; avisa con toast suave si no hay.
-	function irBusqueda(dir: 1 | -1) {
-		if (halladas.length === 0) return;
-		indiceBusqueda = (indiceBusqueda + dir + halladas.length) % halladas.length;
-		const p = halladas[indiceBusqueda];
-		if (p) centrarEn(p);
-	}
-
-	function teclaBusqueda(e: KeyboardEvent) {
-		if (e.key === 'Enter') {
-			e.preventDefault();
-			irBusqueda(e.shiftKey ? -1 : 1);
-		}
-	}
-
-	function limpiarBusqueda() {
-		busqueda = '';
-		indiceBusqueda = 0;
 	}
 
 	// Propósito: click derecho en el FONDO del paño (no en un papel) abre el
@@ -593,27 +525,6 @@
 		encolarLote(lote, previas);
 	}
 
-	// Propósito: pantalla completa del paño (requestFullscreen con
-	// fallback por toast si no está disponible); Esc sale nativo.
-	async function alternarCompleta() {
-		const el = contenedor;
-		if (!el) return;
-		try {
-			if (document.fullscreenElement) {
-				await document.exitFullscreen();
-			} else if (el.requestFullscreen) {
-				await el.requestFullscreen();
-			} else {
-				toast.show('info', 'Tu navegador no soporta pantalla completa');
-			}
-		} catch {
-			toast.show('error', 'No se pudo abrir la pantalla completa');
-		}
-	}
-	function alCambiarCompleta() {
-		esCompleta = document.fullscreenElement != null;
-	}
-
 	onMount(() => {
 		sembrar();
 		let tourVisto: string | null = null;
@@ -627,11 +538,9 @@
 		if (!limpio && !tourVisto && !tourVistoSesion) tour = 0;
 		restaurarCamara();
 		actualizarVista();
-		document.addEventListener('fullscreenchange', alCambiarCompleta);
 		window.addEventListener('keydown', teclaTourGlobal);
 	});
 	onDestroy(() => {
-		document.removeEventListener('fullscreenchange', alCambiarCompleta);
 		window.removeEventListener('keydown', teclaTourGlobal);
 		if (peekTimer) clearTimeout(peekTimer);
 		if (peekSeguro) clearTimeout(peekSeguro);
@@ -666,7 +575,6 @@
 	// Escape global: cierra el tour aunque el foco esté fuera del diálogo.
 	function teclaTourGlobal(e: KeyboardEvent) {
 		if (e.key === 'Escape' && tour >= 0) cerrarTour();
-		else if (e.key === 'Escape' && selectorPilas) selectorPilas = false;
 	}
 
 	// Propósito: centra la cámara en coordenadas de mundo (sin scroll
@@ -712,35 +620,6 @@
 		if (typeof xInicial === 'number' && typeof yInicial === 'number') {
 			vistaEnlaceAplicada = true;
 			centrarEnXY(acotar(xInicial), acotar(yInicial), false);
-		}
-	}
-
-	// Propósito: copia el link de la vista actual (posta más cercana al
-	// centro del viewport; si no hay, centro x/y). URL relativa, propaga ?limpio.
-	async function compartirVista() {
-		const cx = vista.l + vista.w / 2;
-		const cy = vista.t + vista.h / 2;
-		let mejor: Posta | null = null;
-		let mejorD = Infinity;
-		for (const p of postas) {
-			const q = pos.get(p.id);
-			if (!q) continue;
-			const d = Math.hypot(q.x + anchoPapel(p.categoria) / 2 - cx, q.y + 150 - cy);
-			if (d < mejorD) {
-				mejorD = d;
-				mejor = p;
-			}
-		}
-		const limpioQ = limpio ? '&limpio=1' : '';
-		let url: string;
-		if (mejor) url = `/tablero?posta=${encodeURIComponent(mejor.id)}${limpioQ}`;
-		else if (contenedor) url = `/tablero?x=${Math.round(cx)}&y=${Math.round(cy)}${limpioQ}`;
-		else url = '/tablero';
-		try {
-			await navigator.clipboard.writeText(url);
-			toast.show('info', 'Link copiado, compartilo donde quieras');
-		} catch {
-			toast.show('error', 'No se pudo copiar el link');
 		}
 	}
 
@@ -918,9 +797,6 @@
 		if (e.key === '+' || e.key === '=') zoom = acotarZoom(zoom + ZOOM.paso);
 		else if (e.key === '-' || e.key === '_') zoom = acotarZoom(zoom - ZOOM.paso);
 		else if (e.key === '0') zoom = 1;
-		else if (e.key === '/') {
-			document.getElementById('buscar-tablero')?.focus();
-		}
 		else return;
 	}
 
@@ -1043,211 +919,8 @@
 <svelte:window onkeydown={teclaZoom} />
 
 <div
-	class="pointer-events-none fixed inset-x-0 top-12 z-40 flex shrink-0 flex-wrap items-center justify-between gap-2 px-2"
->
-	<div
-		class="toolbar-feria pointer-events-auto flex max-w-full flex-wrap items-center gap-1 overflow-x-auto border border-ink-900 bg-paper px-1 py-1 shadow-sm"
-		role="toolbar"
-		aria-label="Vista del tablón"
-	>
-		<div class="relative shrink-0">
-			<button
-				type="button"
-				class="flex min-h-[44px] cursor-pointer items-center gap-1 border border-ink-900 bg-paper px-2 py-1 text-micro font-bold shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
-				aria-label={pilas.length > 0
-					? `Pilas, ${pilas.length} para explorar`
-					: 'Pilas: todavía no hay pilas'}
-				title={pilas.length > 0
-					? 'Elegí una pila para explorar'
-					: 'Todavía no hay pilas: se arman cuando dos papelitos se solapan'}
-				aria-expanded={selectorPilas}
-				aria-haspopup="listbox"
-				disabled={pilas.length === 0}
-				onclick={() => (selectorPilas = !selectorPilas)}
-			>
-				<Layers size={14} aria-hidden="true" /> Pilas{#if pilas.length > 0}
-					({pilas.length}){/if}
-			</button>
-			{#if selectorPilas && pilas.length > 0}
-				<ul
-					role="listbox"
-					aria-label="Pilas del tablón"
-					class="absolute top-full left-0 z-[70] mt-1 max-h-64 w-64 overflow-auto border-2 border-ink-900 bg-paper shadow-md"
-				>
-					{#each pilas as pila, k (clavePila(pila))}
-						{@const arriba = postas.find(
-							(p) => p.id === ordenVisible(pila)[ordenVisible(pila).length - 1]
-						)}
-						<li role="option" aria-selected={false}>
-							<button
-								type="button"
-								class="block w-full cursor-pointer px-3 py-2 text-left hover:bg-ink-200"
-								onclick={() => {
-									selectorPilas = false;
-									abrirExplorador(pila);
-								}}
-							>
-								<span class="block truncate text-body font-bold text-ink-900"
-									>{pila.length} acá: {arriba?.titulo ?? `pila ${k + 1}`}</span
-								>
-								<span class="block text-caption text-ink-600"
-									>{categorias.etiquetaDe(arriba?.categoria ?? '')}</span
-								>
-							</button>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		</div>
-		<button
-			type="button"
-			class="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border border-ink-900 px-2 py-1 text-micro font-bold"
-			aria-label="Copiar link de esta vista"
-			title="Copiar link de esta vista"
-			onclick={compartirVista}
-		>
-			<Link2 size={15} aria-hidden="true" />
-		</button>
-		<span aria-hidden="true" class="h-6 w-px shrink-0 bg-ink-300"></span>
-		<label class="sr-only" for="buscar-tablero">Buscar en el tablero</label>
-		<input
-			id="buscar-tablero"
-			type="search"
-			bind:value={busqueda}
-			onkeydown={teclaBusqueda}
-			placeholder="Buscar en el tablero…"
-			aria-label="Buscar en el tablero por título, cuerpo o autor"
-			title="Buscar en el tablero (atajo: /)"
-			class="min-h-[44px] w-40 border border-ink-900 bg-paper px-2 py-1 text-body text-ink-900 placeholder:text-ink-600"
-		/>
-		{#if busqueda.trim()}
-			<span class="px-1 text-caption text-ink-900" role="status" aria-live="polite">
-				{halladas.length === 0
-					? 'sin coincidencias'
-					: `${indiceBusqueda + 1} de ${halladas.length}`}
-			</span>
-			<button
-				type="button"
-				class="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border border-ink-900 px-2 py-1 text-micro font-bold"
-				aria-label="Coincidencia anterior (Shift+Enter)"
-				title="Anterior (Shift+Enter)"
-				onclick={() => irBusqueda(-1)}
-			>
-				<ChevronLeft size={15} aria-hidden="true" />
-			</button>
-			<button
-				type="button"
-				class="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border border-ink-900 px-2 py-1 text-micro font-bold"
-				aria-label="Coincidencia siguiente (Enter)"
-				title="Siguiente (Enter)"
-				onclick={() => irBusqueda(1)}
-			>
-				<ChevronRight size={15} aria-hidden="true" />
-			</button>
-			<button
-				type="button"
-				class="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border border-ink-900 px-2 py-1 text-micro font-bold"
-				aria-label="Limpiar la búsqueda"
-				onclick={limpiarBusqueda}
-			>
-				<X size={15} aria-hidden="true" />
-			</button>
-		{/if}
-		<details class="shrink-0 sm:hidden">
-			<summary class="cursor-pointer border border-ink-900 px-2 py-1 text-micro font-bold"
-				>Vista</summary
-			>
-			<div
-				class="fixed top-28 right-2 z-50 flex flex-col gap-1 border-2 border-ink-900 bg-paper p-2 shadow-md"
-			>
-				<button
-					type="button"
-					class="flex min-h-[44px] cursor-pointer items-center border border-ink-900 px-2 py-1 text-micro font-bold"
-					aria-label="Achicar el tablón"
-					onclick={() => (zoom = acotarZoom(zoom - ZOOM.paso))}>− Achicar</button
-				>
-				<button
-					type="button"
-					class="flex min-h-[44px] cursor-pointer items-center border border-ink-900 px-2 py-1 text-micro font-bold"
-					aria-label="Agrandar el tablón"
-					onclick={() => (zoom = acotarZoom(zoom + ZOOM.paso))}>+ Agrandar</button
-				>
-				<button
-					type="button"
-					class="flex min-h-[44px] cursor-pointer items-center gap-1 border border-ink-900 px-2 py-1 text-micro font-bold"
-					aria-label={esCompleta
-						? 'Salir de la pantalla completa'
-						: 'Ver el tablón en pantalla completa'}
-					aria-pressed={esCompleta}
-					onclick={alternarCompleta}
-					>{#if esCompleta}<Minimize size={14} aria-hidden="true" /> Salir{:else}<Maximize
-							size={14}
-							aria-hidden="true"
-						/> Completa{/if}</button
-				>
-			</div>
-		</details>
-		<span aria-hidden="true" class="hidden h-6 w-px shrink-0 bg-ink-300 sm:block"></span>
-		{#if !limpio}
-			<button
-				type="button"
-				class="hidden min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border border-ink-900 px-2 py-1 text-micro font-bold sm:flex"
-				aria-label="Achicar el tablón"
-				onclick={() => (zoom = acotarZoom(zoom - ZOOM.paso))}
-			>
-				−
-			</button>
-			<button
-				type="button"
-				class="hidden min-h-[44px] cursor-pointer items-center border border-ink-900 px-2 py-1 text-micro font-bold sm:flex"
-				aria-label="Restablecer el zoom al 100%"
-				title="Restablecer el zoom"
-				onclick={() => (zoom = 1)}
-			>
-				{Math.round(zoom * 100)}%
-			</button>
-			<button
-				type="button"
-				class="hidden min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border border-ink-900 px-2 py-1 text-micro font-bold sm:flex"
-				aria-label="Agrandar el tablón"
-				onclick={() => (zoom = acotarZoom(zoom + ZOOM.paso))}
-			>
-				+
-			</button>
-		{/if}
-		<button
-			type="button"
-			class="hidden min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border border-ink-900 px-2 py-1 text-micro font-bold sm:flex"
-			aria-label={esCompleta
-				? 'Salir de la pantalla completa'
-				: 'Ver el tablón en pantalla completa'}
-			aria-pressed={esCompleta}
-			title="Pantalla completa del paño (Esc para salir)"
-			onclick={alternarCompleta}
-		>
-			{#if esCompleta}<Minimize size={15} aria-hidden="true" />{:else}<Maximize
-					size={15}
-					aria-hidden="true"
-				/>{/if}
-		</button>
-		<details class="relative shrink-0">
-			<summary class="flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center border border-ink-900 px-2 py-1 text-micro font-bold" aria-label="Atajos de teclado" title="Atajos de teclado (?)">?</summary>
-			<div class="absolute top-full right-0 z-[70] mt-1 w-64 border-2 border-ink-900 bg-paper p-3 shadow-md">
-				<p class="text-body font-bold text-ink-900">Atajos del tablón</p>
-				<ul class="mt-2 space-y-1 text-caption text-ink-700">
-					<li><kbd class="border border-ink-300 px-1">/</kbd> buscar</li>
-					<li><kbd class="border border-ink-300 px-1">Enter</kbd> siguiente coincidencia (<kbd class="border border-ink-300 px-1">Shift</kbd> anterior)</li>
-					<li><kbd class="border border-ink-300 px-1">+</kbd> / <kbd class="border border-ink-300 px-1">-</kbd> zoom, <kbd class="border border-ink-300 px-1">0</kbd> restablecer</li>
-					<li><kbd class="border border-ink-300 px-1">Esc</kbd> cerrar diálogos</li>
-				</ul>
-			</div>
-		</details>
-	</div>
-</div>
-<div
 	bind:this={contenedor}
 	class="marco-madera relative min-h-0 flex-1 cursor-grab overflow-hidden"
-	class:completa={esCompleta}
 	aria-label="Tablero de papelitos arrastrables. La rueda hace zoom centrado en el cursor; el arrastre del fondo o el teclado mueven la cámara; teclas más, menos y cero para el zoom. En táctil: un dedo en el fondo panea, pellizco acerca o aleja, un dedo sobre el papel lo arrastra"
 	title="La rueda hace zoom; el arrastre del fondo o el teclado mueven la cámara"
 	use:ruedaHorizontal
@@ -1287,7 +960,7 @@
 					z={zDe(p.id)}
 					fajo={gorda || debajo >= 2}
 					fantasma={esFantasma(p.id)}
-					resalta={resaltada === p.id || (busqueda.trim() ? coincide(p, busqueda) : false)}
+					resalta={resaltada === p.id}
 					alfiler={tope}
 					onfrente={alFrente}
 					onarrastre={avisoArrastre}
@@ -1525,10 +1198,6 @@
 	.marco-madera {
 		cursor: grab;
 	}
-	/* En pantalla completa el marco llena la pantalla. */
-	.marco-madera.completa {
-		border-width: 8px;
-	}
 	/* Paño neutro: hereda la grilla del fondo, sin corcho. */
 	.pano-corcho {
 		background: transparent;
@@ -1556,18 +1225,6 @@
 			transition: none;
 		}
 	}
-	/* Toolbar feria: aire propio, scroll horizontal en móvil. */
-	.toolbar-feria {
-		scrollbar-width: thin;
-		-webkit-overflow-scrolling: touch;
-	}
-	.toolbar-feria > button,
-	.toolbar-feria > div > button {
-		flex-shrink: 0;
-	}
-	.toolbar-feria input[type='search'] {
-		min-width: 8rem;
-	}
 	/* Paneles sobre el paño: superficie sólida (sin translucidez) para
 	 * legibilidad sobre los papelitos (R44); estética feria coherente. */
 	.panel-feria {
@@ -1576,10 +1233,6 @@
 		box-shadow: var(--shadow-md);
 	}
 	@media (max-width: 480px) {
-		.toolbar-feria {
-			max-width: 100%;
-			padding-bottom: 2px;
-		}
 		/* Explorador y minimapa a ancho completo usable en 390px. */
 		.minimapa-flotante {
 			display: none;

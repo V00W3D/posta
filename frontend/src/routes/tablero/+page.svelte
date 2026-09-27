@@ -2,8 +2,7 @@
 	/**
 	 * @component Page
 	 * @description Tablero a pantalla completa: header mínimo flotante,
-	 *              sellos de filtro y el paño (buscar, zoom,
-	 *              actividad, presencia, lista flotante). Sin masthead.
+	 *              sellos de filtro y el paño con lista flotante. Sin masthead.
 	 */
 
 	import { onMount } from 'svelte';
