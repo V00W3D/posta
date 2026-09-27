@@ -161,6 +161,8 @@
 		for (let mx = mx0; mx <= mx1; mx++)
 			for (let my = my0; my <= my1; my++) celdas.push({ mx, my });
 		celdas.sort((a, b) => a.mx + a.my - (b.mx + b.my));
+		// Ocupadas por username→plot para saltearles el contorno base.
+		const ocupadas = new Set(parcelas.map((pl) => pl.plot.x + ',' + pl.plot.y));
 
 		for (const { mx, my } of celdas) {
 			const c = manzanaCaja(mx, my);
@@ -174,6 +176,9 @@
 			if (p.x < -160 || p.x > W + 160 || p.y < -160 || p.y > H + 160) continue;
 			const zh = ALTURA_MANZANA * 12;
 			prisma(ctx, p.x, p.y, hw, hd, zh, PALETA.manzanaLuz, PALETA.manzanaMedia, PALETA.manzanaSombra);
+			// Sin contorno base en ocupadas: el overlay pinta su propio borde
+			// y el de abajo quedaría como doble línea fantasma.
+			if (ocupadas.has(mx + ',' + my)) continue;
 			ctx.strokeStyle = PALETA.bordeManzana;
 			ctx.lineWidth = 1.5;
 			ctx.beginPath();
