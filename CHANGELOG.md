@@ -7,6 +7,18 @@ y la fecha alcanza para ordenar qué cambió y cuándo. Cada entrada cura los
 commits del día en temas (nuevo / incompatible / correcciones), no es un
 volcado del `git log`.
 
+## 2026.09.27 — Reglas cumplidas y CI en verde
+
+- **Nuevo:** request-id correlacionable (header + `ApiError.requestId`);
+  paginación con `X-Total-Count`/`X-Has-More`; `GET /lista` (readiness) y
+  `/` como liveness puro; log de queries lentas; `Origin` validado en el
+  handshake WS; tope de frame WS; E2E con sesión/publicar/logout; tests de
+  migraciones y de contratos HTTP.
+- **Incompatible:** 36 rutas (suma `/lista`); `ApiError` suma `requestId`.
+- **Correcciones:** flaky de contratos (serie con lock); lints Rust 1.98;
+  audit con excepciones documentadas; CORS credentials que bloqueaba al
+  tablero; CI e2e con precompilación; `X-Dev-User` fantasma eliminado.
+
 ## 2026.09.26 — Endurecimiento de producción y CI
 
 - **Nuevo:** alta con `Idempotency-Key`; CORS con credenciales; smoke E2E en CI.
