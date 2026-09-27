@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Alta de cuentas espejo de services/register.rs (sin sesión, devuelve user_id).
+// ROLE: Alta de cuentas (sin sesión, devuelve user_id).
 // RESPONSIBILITY: Crear usuario, sexos y nombres en una transacción, sin nada de HTTP.
 // MAIN OPERATION: registrar — crea la cuenta; falla si (duplicado, rol/sexo inválido).
 

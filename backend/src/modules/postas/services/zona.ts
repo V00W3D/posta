@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Zonas y verificación geográfica espejo de services/zona.rs (point-in-polygon sin PostGIS).
+// ROLE: Zonas y verificación geográfica (point-in-polygon sin PostGIS).
 // RESPONSIBILITY: Listar zonas y verificar puntos contra polígonos, sin nada de HTTP.
 // MAIN OPERATION: listarZonas y verificarZona — catálogo y dentro/fuera con zona (contiene/decidirZona puras).
 

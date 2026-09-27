@@ -31,7 +31,7 @@ function bearerToken(c: Context): string {
 }
 
 // Resuelve la sesión activa del portador (no revocada, vigente, dueño no borrado).
-// Sin header o sesión caída es 401, sin decir cuál (espejo de utils/auth.rs).
+// Sin header o sesión caída es 401, sin decir cuál.
 async function sesionDePortador(c: Context): Promise<AuthUser> {
 	const hash = hashToken(bearerToken(c));
 	const filas = await orm()
@@ -58,7 +58,7 @@ export async function requerirSesion(c: Context, next: Next): Promise<Response |
 	await next();
 }
 
-// Exige además rol admin (sesión válida sin rol es 403, espejo de AdminUser).
+// Exige además rol admin (sesión válida sin rol es 403).
 /** Middleware: exige sesión + rol admin y deja el usuario en c.get("user"). */
 export async function requerirAdmin(c: Context, next: Next): Promise<Response | void> {
 	const me = await sesionDePortador(c);

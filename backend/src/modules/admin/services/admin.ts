@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Lógica de admin espejo del Rust: listar usuarios, cambiar rol y baja (último resguardo).
+// ROLE: Lógica de admin).
 // RESPONSIBILITY: Operar usuarios con Drizzle sin nada de HTTP; frena con 409 lo que deje sin admin.
 // MAIN OPERATION: listarUsuarios, cambiarRol y darDeBaja (el controller exige AdminUser y loguea).
 

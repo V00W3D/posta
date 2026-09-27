@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Apertura de sesión espejo de services/login.rs (access 15 min + refresh 30d).
+// ROLE: Apertura de sesión (access 15 min + refresh 30d).
 // RESPONSIBILITY: Verificar clave y emitir el par de tokens, sin nada de HTTP.
 // MAIN OPERATION: abrirSesion — devuelve access, refresh crudo y datos; falla si (401 clave/usuario).
 

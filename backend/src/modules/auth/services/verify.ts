@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Verificación de email/teléfono espejo de services/verify.rs (código de 6 dígitos).
+// ROLE: Verificación de email/teléfono (código de 6 dígitos).
 // RESPONSIBILITY: Emitir y confirmar códigos por canal al log, sin nada de HTTP.
 // MAIN OPERATION: pedir/confirmarVerificacion — emite y valida; falla si (400 destino, 401 código, 429 reintentos).
 

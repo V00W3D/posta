@@ -1,6 +1,6 @@
 // TYPE: Declarative/Data
-// ROLE: Schema Drizzle espejo de las migraciones del Rust (solo lectura/escritura, sin DDL).
-// RESPONSIBILITY: Declarar las tablas del dominio para tipar queries (db:push NO: la DB la maneja el Rust).
+// ROLE: Schema Drizzle fuente de verdad de las tablas (DDL vía drizzle/ + db:migrate).
+// RESPONSIBILITY: Declarar las 17 tablas del dominio para tipar queries y generar migraciones.
 // DEFINES: roles, sexes, device_types, categorias, zones, users, user_names, devices, sessions, refresh_tokens, user_tokens, postas, posta_items, posta_mensajes, plantillas, posta_borradores, posta_borrador_mensajes.
 
 import {
@@ -195,7 +195,8 @@ export const postaItems = pgTable('posta_items', {
 	kind: text('kind').notNull(),
 	label: text('label'),
 	data: jsonb('data').notNull().default({}),
-	position: smallint('position').notNull()
+	position: smallint('position').notNull(),
+	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
 
 export const postaMensajes = pgTable('posta_mensajes', {
@@ -242,5 +243,6 @@ export const postaBorradorMensajes = pgTable('posta_borrador_mensajes', {
 		.references(() => postaBorradores.id, { onDelete: 'cascade' }),
 	rol: text('rol').notNull(),
 	contenido: text('contenido').notNull(),
-	position: smallint('position').notNull()
+	position: smallint('position').notNull(),
+	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });

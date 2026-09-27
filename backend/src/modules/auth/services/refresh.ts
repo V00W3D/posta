@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Rotación del refresh espejo de services/refresh.rs (access nuevo + refresh nuevo).
+// ROLE: Rotación del refresh (access nuevo + refresh nuevo).
 // RESPONSIBILITY: Rotar la familia con detección de reuso, sin nada de HTTP.
 // MAIN OPERATION: rotarRefresh — rota; falla si (401 ausente, vencido o reusado con familia revocada).
 

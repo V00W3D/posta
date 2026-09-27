@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Catálogo de categorías espejo de services/categorias.rs (público, ordenado).
+// ROLE: Catálogo de categorías (público, ordenado).
 // RESPONSIBILITY: Listar categorías activas, sin nada de HTTP.
 // MAIN OPERATION: listarCategorias — catálogo público.
 

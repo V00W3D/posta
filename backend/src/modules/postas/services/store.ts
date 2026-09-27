@@ -34,7 +34,7 @@ export interface PostaRow {
 	expires_at: string | null;
 }
 
-// Columnas del feed (espejo de v_postas_activas + POSTA_DETALLE): un solo select base Drizzle.
+// Columnas del feed: un solo select base Drizzle.
 function columnasFeed() {
 	return {
 		id: postas.id,
@@ -66,7 +66,7 @@ function baseFeed() {
 		.innerJoin(categorias, eq(categorias.id, postas.categoriaId));
 }
 
-/** Filtro de vigencia de la vista v_postas_activas (no borrada, no resuelta, no vencida). */
+/** Filtro de vigencia del feed activo (no borrada, no resuelta, no vencida). */
 export function vigente() {
 	return and(
 		eq(postas.deleted, false),
@@ -95,13 +95,13 @@ function normalizarFila(r: Record<string, unknown>): PostaRow {
 	};
 }
 
-/** Una posta activa por id (espejo de SELECT ... FROM v_postas_activas WHERE id). */
+/** Una posta activa por id. */
 export async function postaActivaPorId(id: string): Promise<PostaRow | null> {
 	const filas = await baseFeed().where(and(vigente(), eq(postas.id, id))).limit(1);
 	return filas[0] ? normalizarFila(filas[0] as Record<string, unknown>) : null;
 }
 
-/** Detalle sin filtro de resuelta (vigente aunque resuelta; espejo de POSTA_DETALLE). */
+/** Detalle sin filtro de resuelta (vigente aunque resuelta). */
 export async function postaDetallePorId(id: string): Promise<PostaRow | null> {
 	const filas = await baseFeed()
 		.where(
@@ -312,7 +312,7 @@ export async function crearPosta(
 	return postaJson(activa);
 }
 
-/** Lista activa paginada (espejo exacto de la vista, ordenada por creada desc). */
+/** Lista activa paginada (ordenada por creada desc). */
 export async function listarActivas(
 	limit: number,
 	offset: number

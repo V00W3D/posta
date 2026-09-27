@@ -1,5 +1,5 @@
-// Contratos contra DB real: mismo status+cuerpo+auth que el Rust. Skip sin TEST_PG_DB.
-// TYPE: Functional — harness de contrato HTTP contra la misma DB del Rust.
+// Contratos contra DB real: status+cuerpo+auth del contrato. Skip sin TEST_PG_DB.
+// TYPE: Functional — harness de contrato HTTP contra DB real (migraciones drizzle/).
 import { describe, test, expect, beforeAll } from 'bun:test';
 import { createApp } from '../src/config/http.ts';
 

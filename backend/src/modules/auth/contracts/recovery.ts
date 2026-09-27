@@ -1,5 +1,5 @@
 // TYPE: Contract
-// ROLE: Contratos de recovery espejo de contracts/recovery.rs (pedido + reseteo).
+// ROLE: Contratos de recovery (pedido + reseteo).
 // RESPONSIBILITY: Definir los esquemas de recovery con mensajes rioplatenses.
 // DEFINED: RecoveryRequestInput y RecoveryResetInput.
 

@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Edición propia espejo de services/editar.rs (autoría en el mismo UPDATE).
+// ROLE: Edición propia (autoría en el mismo UPDATE).
 // RESPONSIBILITY: Editar la posta propia con validación de categoría y estilo, sin HTTP.
 // MAIN OPERATION: editarPosta — edita; falla si (400 nada/lat-suelto/categoría, 404 ajena).
 

@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Cartelera activa espejo de services/listar.rs (paginado limit/offset).
+// ROLE: Cartelera activa (paginado limit/offset).
 // RESPONSIBILITY: Listar postas vigentes con total, sin nada de HTTP.
 // MAIN OPERATION: listarPostas — cartelera con limit (default 100, máx 200) y offset.
 

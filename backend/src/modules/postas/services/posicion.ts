@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Movimiento del papelito espejo de services/posicion.rs (solo autor, difunde movida).
+// ROLE: Movimiento del papelito (solo autor, difunde movida).
 // RESPONSIBILITY: Mover la posta propia y avisar al tablero, sin nada de HTTP.
 // MAIN OPERATION: moverPosta — mueve; falla si (403 ajena, 404 inexistente).
 

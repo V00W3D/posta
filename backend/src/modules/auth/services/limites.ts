@@ -4,7 +4,7 @@
 // MAIN OPERATION: anotar aplica la ventana de 15 min y 5 intentos (fail-open si el lock falla).
 // Vive en auth porque solo auth lo usa: no es un rate-limit genérico compartido.
 
-// Ventana y cupo únicos (espejo del Rust: 5 fallos/pedidos cada 15 min).
+// Ventana y cupo únicos (5 fallos/pedidos cada 15 min).
 export const VENTANA_SEGS = 15 * 60;
 export const MAX_INTENTOS = 5;
 

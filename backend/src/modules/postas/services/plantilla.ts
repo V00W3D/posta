@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Esquema de categoría espejo de services/plantilla.rs (404 si no existe).
+// ROLE: Esquema de categoría (404 si no existe).
 // RESPONSIBILITY: Traer la plantilla con su esquema parseado, sin nada de HTTP.
 // MAIN OPERATION: verPlantilla — esquema; falla si (404 slug desconocido).
 

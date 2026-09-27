@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Baja lógica propia espejo de services/borrar.rs (deleted, difunde borrada).
+// ROLE: Baja lógica propia (deleted, difunde borrada).
 // RESPONSIBILITY: Archivar la posta propia, sin nada de HTTP.
 // MAIN OPERATION: borrarPosta — archiva; falla si (404 ajena o inexistente).
 

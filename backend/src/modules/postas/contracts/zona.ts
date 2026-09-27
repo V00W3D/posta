@@ -1,5 +1,5 @@
 // TYPE: Contract
-// ROLE: Contrato de zona espejo de contracts/zona.rs (punto a verificar).
+// ROLE: Contrato de zona (punto a verificar).
 // RESPONSIBILITY: Definir el esquema de verificación geográfica.
 // DEFINED: ZonaQuery.
 

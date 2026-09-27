@@ -1,5 +1,5 @@
 // TYPE: Contract
-// ROLE: Contrato del login espejo de contracts/login.rs (identidad + clave).
+// ROLE: Contrato del login (identidad + clave).
 // RESPONSIBILITY: Definir el esquema de login con mensajes rioplatenses.
 // DEFINED: LoginInput.
 

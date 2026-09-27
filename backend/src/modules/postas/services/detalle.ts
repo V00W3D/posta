@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Detalle público espejo de services/detalle.rs (vigente aunque resuelta).
+// ROLE: Detalle público (vigente aunque resuelta).
 // RESPONSIBILITY: Traer la posta con sus items, sin nada de HTTP.
 // MAIN OPERATION: verPosta — detalle; falla si (404 formato ajeno o inexistente).
 

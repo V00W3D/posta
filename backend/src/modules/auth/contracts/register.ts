@@ -1,5 +1,5 @@
 // TYPE: Contract
-// ROLE: Contrato del alta espejo de contracts/register.rs (validación + normalización).
+// ROLE: Contrato del alta (validación + normalización).
 // RESPONSIBILITY: Definir el esquema de register y su normalización (recorte, minúsculas).
 // DEFINED: RegisterInput y normalizarRegister.
 
@@ -49,7 +49,7 @@ export const RegisterInput = v.object({
 
 export type RegisterInput = v.InferInput<typeof RegisterInput>;
 
-/** Normaliza el register como el Rust (recorta, email en minúsculas, listas limpias). */
+/** Normaliza el register (recorta, email en minúsculas, listas limpias). */
 export function normalizarRegister(val: RegisterInput): RegisterInput {
 	const limpio = (s: string) => s.trim();
 	return {

@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Cierre propio espejo de services/resolver.rs (la regla expira se cierra sola).
+// ROLE: Cierre propio (la regla expira se cierra sola).
 // RESPONSIBILITY: Marcar resuelta la posta propia y avisar al tablero, sin HTTP.
 // MAIN OPERATION: resolverPosta — resuelve (idempotente); falla si (400 expira, 404 ajena).
 

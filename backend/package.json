@@ -7,7 +7,9 @@
     "dev": "bun run src/index.ts",
     "start": "bun run src/index.ts",
     "test": "bun test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "bun run src/config/migrate.ts",
+    "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
     "@hono/valibot-validator": "^0.6.1",

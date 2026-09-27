@@ -1,5 +1,5 @@
 // TYPE: Contract
-// ROLE: Contratos de verificación espejo de contracts/verify.rs (pedido + confirmación).
+// ROLE: Contratos de verificación (pedido + confirmación).
 // RESPONSIBILITY: Definir los esquemas de verify por canal con mensajes rioplatenses.
 // DEFINED: VerifyRequestInput y VerifyConfirmInput.
 

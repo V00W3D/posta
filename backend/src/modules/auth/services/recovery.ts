@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Recovery de clave espejo de services/recovery.rs (siempre 200 sin oráculo).
+// ROLE: Recovery de clave (siempre 200 sin oráculo).
 // RESPONSIBILITY: Emitir tokens de reseteo y rotar la clave revocando sesiones, sin HTTP.
 // MAIN OPERATION: pedir/recovery y resetearRecovery — emite y resetea; falla si (401 token, 429 abuso).
 

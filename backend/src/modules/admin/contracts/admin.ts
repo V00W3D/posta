@@ -1,5 +1,5 @@
 // TYPE: Contract
-// ROLE: Contrato de admin: cambio de rol espejo del Rust.
+// ROLE: Contrato de admin: cambio de rol.
 // RESPONSIBILITY: Definir el esquema de cambio de rol con mensajes rioplatenses.
 // DEFINED: CambiarRolInput.
 

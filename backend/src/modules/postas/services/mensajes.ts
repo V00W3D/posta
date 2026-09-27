@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Chat y encuentro espejo de services/mensajes.rs (el encuentro vive acá como en el Rust).
+// ROLE: Chat y encuentro (chat + encuentro con reglas).
 // RESPONSIBILITY: Listar/publicar mensajes con detecciones y fijar encuentros, sin HTTP.
 // MAIN OPERATION: listar/crearMensaje y fijarEncuentro (solo participantes); falla si (404, 400 cuerpo).
 

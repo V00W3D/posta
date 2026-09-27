@@ -11,7 +11,23 @@ bun install
 bun run dev            # 127.0.0.1:8081
 bun test               # skip DB si falta TEST_PG_DB
 bun run typecheck      # tsc --noEmit
+bun run db:generate    # regenerar drizzle/ desde src/schema.ts
+bun run db:migrate     # aplicar drizzle/ (dev nuevo, CI, prod)
 ```
+
+## Migraciones (Drizzle versionado)
+
+`src/schema.ts` es la fuente de verdad (17 tablas). El SQL versionado vive
+en `drizzle/` (generado con `drizzle-kit generate`, nunca editado a mano
+salvo tipos). Cuándo correr `bun run db:migrate` (usa `PG_URL` de `.env`):
+
+- **Dev nuevo:** crear DB vacía → `bun run db:migrate` → `bun run dev`.
+- **CI:** paso manual (no hay workflow: se borró `.github/`): levantar
+  Postgres limpia → `bun run db:migrate` → `bun test` con `TEST_PG_DB`.
+- **Prod:** aplicar `drizzle/` antes de desplegar el nuevo backend.
+
+Cambios de schema: editar `src/schema.ts` → `bun run db:generate` →
+revisar el SQL → commitear `drizzle/` + `src/schema.ts` juntos.
 
 ## Estructura
 
@@ -22,7 +38,7 @@ src/modules/health/          GET / (liveness) + GET /lista (readiness) + /openap
 src/modules/auth/            registro, login, logout, refresh, verify, recovery
 src/modules/postas/          14 rutas + catálogos (controllers/services por endpoint)
 src/modules/admin/           3 rutas (último resguardo con 409)
-src/schema.ts                Drizzle espejo de migraciones 0001–0003 (sin DDL ni db:push)
+src/schema.ts                fuente de verdad Drizzle (17 tablas; DDL vía drizzle/ + db:migrate)
 tests/auth.test.ts           rate-limit, cookies, CSRF (sin DB)
 tests/health.test.ts         liveness, 404, register 400 (sin DB) + /lista con DB
 tests/dominio.test.ts        lector, zona, estilo, idempotencia (sin DB)
@@ -34,4 +50,4 @@ tests/contrato-db.test.ts    harness contra DB real (TEST_PG_*; skip si ausente)
 - Sin realtime: el canal `GET /tablero/vivo` se dio de baja el 2026.09.27.
 - Sin voz ni borradores: `POST /voz/transcribir` y `/borradores/*` se eliminaron
   (el frontend `/agente` quedó sin backend; ver PENDIENTE del informe).
-- Las tablas `posta_borradores*` siguen en `src/schema.ts` (espejo de la DB real).
+- Las tablas `posta_borradores*` siguen en `src/schema.ts` (reservadas, sin endpoints).

@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Lector IA por reglas espejo de services/lector.rs (solo propone, nunca ejecuta).
+// ROLE: Lector IA por reglas (solo propone, nunca ejecuta).
 // RESPONSIBILITY: Detectar acuerdo/entrega/cancelación en el chat sin DB ni HTTP.
 // MAIN OPERATION: leerMensaje — propone detecciones (vacío si no ve nada).
 

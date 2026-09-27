@@ -1,5 +1,5 @@
 // TYPE: Contract
-// ROLE: Contrato de posición espejo de contracts/posicion.rs (x/y del papelito).
+// ROLE: Contrato de posición (x/y del papelito).
 // RESPONSIBILITY: Definir el esquema de movimiento con mensajes rioplatenses.
 // DEFINED: PosicionInput.
 

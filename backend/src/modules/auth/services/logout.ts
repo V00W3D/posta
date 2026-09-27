@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Cierre de sesión espejo de services/logout.rs (revoca access + familia refresh).
+// ROLE: Cierre de sesión (revoca access + familia refresh).
 // RESPONSIBILITY: Revocar la sesión del portador, sin nada de HTTP.
 // MAIN OPERATION: cerrarSesion — revoca; idempotente (revocar dos veces sigue siendo éxito).
 
