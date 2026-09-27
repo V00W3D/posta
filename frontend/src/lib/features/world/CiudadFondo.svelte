@@ -42,9 +42,9 @@
 	// Efecto: pan con arrastre en explorable, centrada al inicio.
 	let cam = $state({ x: 0, y: 0 });
 	let cajas: { x: number; y: number; w: number; h: number; username: string }[] = [];
-	// Propósito: el cubo ocupado bajo el cursor se eleva unos px por frames.
-	// Qué falla si: queda fijo y el hover no se nota. Efecto: prisma más
-	// alto + sombra, anulado con reduced-motion.
+	// Propósito: el cubo ocupado bajo el cursor se estira desde su base
+	// (crece zh por frames). Qué falla si: se desplaza entero y flota.
+	// Efecto: extrusión más alta + sombra, anulado con reduced-motion.
 	let hover = $state<string | null>(null);
 	let elev = $state(0);
 	const ELEV_MAX = 14;
@@ -207,7 +207,7 @@
 			const zh = ALTURA_MANZANA * 12;
 			const sel = seleccion === pl.username;
 			const ok = resalto ? coincide(pl) : true;
-			// Elevación solo en el cubo con hover (prisma más alto + sombra).
+			// Elevación solo en el cubo con hover: la base queda fija y zh crece (extrusión).
 			const extra = hover === pl.username ? elev : 0;
 			ctx.save();
 			if (resalto && !ok) ctx.globalAlpha = 0.35;
@@ -222,7 +222,7 @@
 			}
 			cajas.push({ x: p.x - hw - 8, y: p.y - zh - hd - 8 - extra, w: hw * 2 + 16, h: hd * 2 + 16 + extra, username: pl.username });
 			// Tapa ocupada: rombo exacto de la tapa del cubo, sin achicar.
-			if (extra > 0) { prisma(ctx, p.x, p.y - extra, hw, hd, zh, PALETA.loteFondo, PALETA.manzanaMedia, PALETA.manzanaSombra); rombo(ctx, p.x, p.y - zh - extra, hw, hd, 'rgba(0,0,0,0)', PALETA.bordePlot); } else { rombo(ctx, p.x, p.y - zh, hw, hd, PALETA.loteFondo, sel || (resalto && ok) ? PALETA.bordePlot : PALETA.bordeManzana); }
+			if (extra > 0) { prisma(ctx, p.x, p.y, hw, hd, zh + extra, PALETA.loteFondo, PALETA.manzanaMedia, PALETA.manzanaSombra); rombo(ctx, p.x, p.y - zh - extra, hw, hd, 'rgba(0,0,0,0)', PALETA.bordePlot); } else { rombo(ctx, p.x, p.y - zh, hw, hd, PALETA.loteFondo, sel || (resalto && ok) ? PALETA.bordePlot : PALETA.bordeManzana); }
 			ctx.restore();
 		}
 	}
