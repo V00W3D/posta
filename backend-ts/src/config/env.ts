@@ -55,6 +55,24 @@ export type Env = {
 
 export const EnvSchema = BaseSchema;
 
+/** Detalle con nombre de campo: `PG_USER: ...` en vez del genérico de Valibot. */
+function detalleValibot(e: unknown): string {
+	const issues = (e as { issues?: Array<{ message?: string; path?: Array<{ key?: unknown }> }> })
+		?.issues;
+	if (issues?.length) {
+		return issues
+			.map((i) => {
+				const campo = (i.path ?? [])
+					.map((p) => String(p.key ?? ''))
+					.filter(Boolean)
+					.join('.');
+				return campo ? `${campo}: ${i.message ?? 'inválido'}` : (i.message ?? 'inválido');
+			})
+			.join('; ');
+	}
+	return e instanceof Error ? e.message : String(e);
+}
+
 /** Parsea un entorno crudo (puro: sin DB, testeable). Falla con mensaje claro si falta un requerido. */
 export function parseEnv(crudo: Record<string, string | undefined>): Env {
 	let base;
@@ -74,7 +92,7 @@ export function parseEnv(crudo: Record<string, string | undefined>): Env {
 			VOZ_MODEL: crudo.VOZ_MODEL
 		});
 	} catch (e) {
-		throw new Error(`Entorno inválido: ${e instanceof Error ? e.message : String(e)}`);
+		throw new Error(`Entorno inválido: ${detalleValibot(e)}`);
 	}
 	const modo = base.BUN_MODE;
 	const frontend = base.FRONTEND_URL.trim();

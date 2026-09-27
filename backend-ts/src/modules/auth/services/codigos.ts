@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Códigos de un solo uso de auth (verificación y recovery por canales de mentira).
 // RESPONSIBILITY: Generar el código de 6 dígitos y enmascarar destinos sin DB ni HTTP.
-// MAIN OPERATION: No aplica (funciones puras para verify y recovery).
+// MAIN OPERATION: codigo6 y enmascarar — puras, sin DB ni HTTP.
 
 export function codigo6(): string {
 	return String(100000 + Math.floor(Math.random() * 900000));

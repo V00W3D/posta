@@ -8,6 +8,9 @@ import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
 import { roles, users } from '../../../schema.ts';
 
+// Texto único del contrato para rol inválido (lo usan la validación previa y el resguardo post-lookup).
+const ROL_INVALIDO = 'Datos inválidos: role vale admin o user';
+
 async function esUltimoAdmin(id: string): Promise<boolean> {
 	const filas = await orm()
 		.select({
@@ -55,7 +58,7 @@ export async function listarUsuarios(
 export async function cambiarRol(id: string, roleRaw: string): Promise<Record<string, unknown>> {
 	const role = roleRaw.trim();
 	if (role !== 'admin' && role !== 'user')
-		throw new HTTPException(400, { message: 'Datos inválidos: ' + 'role vale admin o user' });
+		throw new HTTPException(400, { message: ROL_INVALIDO });
 	if (role === 'user' && (await esUltimoAdmin(id))) {
 		throw new HTTPException(409, {
 			message: 'no podés sacarle el rol al último admin, pasale primero el rol a otro'
@@ -66,7 +69,7 @@ export async function cambiarRol(id: string, roleRaw: string): Promise<Record<st
 		.from(roles)
 		.where(eq(roles.name, role))
 		.limit(1);
-	if (!rolFilas[0]) throw new HTTPException(400, { message: 'Datos inválidos: ' + 'role vale admin o user' });
+	if (!rolFilas[0]) throw new HTTPException(400, { message: ROL_INVALIDO });
 	const devueltas = await orm()
 		.update(users)
 		.set({ roleId: rolFilas[0].id })
