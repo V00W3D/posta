@@ -43,36 +43,64 @@ export function esRotonda(mx: number, my: number): boolean {
 	return mx === 2 && my === 0;
 }
 
-/** Árboles decorativos dentro de la manzana: puntos deterministas 0–4. */
+/** Árboles decorativos dentro de la manzana: puntos deterministas 0–1. */
 export function arboles(mx: number, my: number): { fx: number; fy: number; r: number }[] {
-	const n = Math.floor(hash2(mx * 5 + 1, my * 5 + 3) * 5);
+	const n = hash2(mx * 5 + 1, my * 5 + 3) < 0.3 ? 1 : 0;
 	const out = [];
 	for (let i = 0; i < n; i++) {
 		out.push({
 			fx: hash2(mx * 11 + i, my * 7 + i * 2),
 			fy: hash2(mx * 13 + i * 3, my * 17 + i),
-			r: 5 + hash2(mx + i * 29, my + i * 31) * 5
+			r: 3 + hash2(mx + i * 29, my + i * 31) * 2.5
 		});
 	}
 	return out;
 }
 
-/** Paleta de plano urbano: fondo azul-grisáceo, manzanas blancas,
- *  plaza verde, río celeste, tinta birome para lotes propios. */
+/** Proyección isométrica 2:1 hecha a mano (sin librerías).
+ *  TW/TH: semiejes del rombo; ZH: px por unidad de altura. */
+export const ISO_TW = 64;
+export const ISO_TH = 32;
+export const ISO_ZH = 12;
+
+/** Mundo → pantalla (relativo al origen, sin cámara). */
+export function isoProyecta(wx: number, wy: number, wz = 0): { x: number; y: number } {
+	return { x: ((wx - wy) * ISO_TW) / 2, y: ((wx + wy) * ISO_TH) / 2 - wz * ISO_ZH };
+}
+
+/** Pantalla (relativa al origen) → mundo. Inversa exacta de isoProyecta. */
+export function isoInversa(sx: number, sy: number, wz = 0): { x: number; y: number } {
+	const syc = sy + wz * ISO_ZH;
+	return { x: syc / ISO_TH + sx / ISO_TW, y: syc / ISO_TH - sx / ISO_TW };
+}
+
+/** Paleta contenida: solo tokens de app.css (sin hex sueltos).
+ *  Manzanas en marfil cálido con borde, plaza en success, río en perdidos,
+ *  techo terracota suave = cinta-venta, diagonal en señal. */
 export const PALETA = {
-	fondo: '#e8eef2',
-	calle: '#e8eef2',
-	avenida: '#d3dde6',
-	manzana: '#ffffff',
-	bordeManzana: '#b6c5d4',
-	loteFondo: '#dde7f0',
-	plaza: '#9dc08b',
-	arbol: '#5f8f52',
-	rio: '#9cc3e5',
-	techo: '#5b6b7d',
-	pared: '#ffffff',
-	bordePlot: '#1d40c0',
-	diagonal: '#f4d35e'
+	fondo: '#d9dcd2', // --color-paper (gris cálido: las calles se leen)
+	calle: '#d9dcd2',
+	avenida: '#b9c4d0', // --color-ink-200
+	manzana: '#faf5e9',
+	manzanaLuz: '#faf5e9',
+	manzanaMedia: '#d8cfb8',
+	manzanaSombra: '#6b7c8d', // --color-ink-300
+	bordeManzana: '#54657a',
+	loteFondo: '#d7e0f5', // --color-brand-soft
+	plaza: '#4e6b43', // --color-success
+	plazaLuz: '#4e6b43',
+	plazaSombra: '#31492b', // --color-success-deep
+	arbol: '#31492b',
+	tronco: '#5d4126', // --color-marco
+	rio: '#d8ecfa', // --color-papel-perdidos
+	rioBorde: '#2f6f9e', // --color-cinta-perdidos
+	techo: '#b3541e', // --color-cinta-venta (terracota suave)
+	techoSombra: '#9a3a26', // --color-cinta-alerta
+	pared: '#fdf8ea',
+	paredSombra: '#d8cfb8',
+	bordePlot: '#1d40c0', // --color-brand
+	diagonal: '#ffc400', // --color-senal
+	tinta: '#14243d' // --color-ink-900
 };
 
 /** El río corre por la columna mx === -3 (banda celeste continua). */

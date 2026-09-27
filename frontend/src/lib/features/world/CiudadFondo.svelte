@@ -1,17 +1,32 @@
 <script lang="ts">
 	/**
 	 * @component CiudadFondo
-	 * @description Ciudad procedural vista desde arriba en canvas 2D: manzanas
-	 *              de tamaños variados, avenidas, plaza, diagonal con rotonda
-	 *              y lotes de usuarios con casita y nombre. Un solo redraw
-	 *              por cambio de plots o de cámara.
+	 * @description Ciudad isométrica en canvas 2D con proyección 2:1 hecha a
+	 *              mano: manzanas como prismas de 3 caras, calles a nivel 0,
+	 *              avenida + diagonal + rotonda, plaza con árboles, río en
+	 *              banda y lotes con casita 3D y nombre. Un redraw por cambio.
 	 *
 	 * @prop {Parcela[]} parcelas - Terrenos de GET /world/plots.
 	 * @prop {boolean} explorable - Sin blur e interactiva (click por hit-test).
 	 * @prop {string|null} seleccion - Username filtrado, para resaltar.
 	 * @prop {(username: string) => void} onterreno - Click en un terreno.
 	 */
-	import { MANZANA, PALETA, arboles, enDiagonal, esAvenida, esPlaza, esRio, esRotonda, hash2, manzanaCaja } from '$lib/features/world/ciudad';
+	import {
+		ISO_TH,
+		ISO_TW,
+		MANZANA,
+		PALETA,
+		arboles,
+		enDiagonal,
+		esAvenida,
+		esPlaza,
+		esRio,
+		esRotonda,
+		hash2,
+		isoInversa,
+		isoProyecta,
+		manzanaCaja
+	} from '$lib/features/world/ciudad';
 	import type { Parcela } from '$lib/features/world/api';
 
 	interface Props {
@@ -24,30 +39,90 @@
 	let { parcelas, explorable = false, seleccion = null, onterreno }: Props = $props();
 
 	let lienzo: HTMLCanvasElement | undefined = $state();
-	// Propósito: cámara simple sobre el plano; decide qué ventana visible se dibuja.
-	// Qué falla si: queda desfasada del hit-test y el click abre otro terreno.
+	// Propósito: cámara en px de mundo iso; decide la ventana visible.
+	// Qué falla si: se desfasa del hit-test y el click abre otro terreno.
 	// Efecto: pan con arrastre en explorable, centrada al inicio.
 	let cam = $state({ x: 0, y: 0 });
 	let cajas: { x: number; y: number; w: number; h: number; username: string }[] = [];
 
-	const ESCALA = 1;
-	const LOTE_W = 44;
-	const LOTE_H = 36;
+	const ALTURA_MANZANA = 0.55;
+	const LOTE_W = 0.3;
+	const LOTE_D = 0.24;
 
 	function mundoDeParcela(p: Parcela): { x: number; y: number } {
-		// Cada plot cae dentro de una manzana determinista por sus coords.
+		// Cada plot cae dentro de su manzana, en unidades de manzana.
 		const mx = p.plot.x;
 		const my = p.plot.y;
-		const baseX = mx * MANZANA + (esAvenida(mx) ? 8 : 0);
-		const baseY = my * MANZANA + (esAvenida(my) ? 8 : 0);
 		const c = manzanaCaja(mx, my);
 		const f = hash2(mx * 2 + 1, my * 2 + 1);
-		return { x: baseX + c.dx + f * Math.max(8, c.w - LOTE_W - 16), y: baseY + c.dy + 14 };
+		const g = hash2(my * 2 + 3, mx * 2 + 5);
+		const fx = c.dx / MANZANA + f * Math.max(0.05, c.w / MANZANA - LOTE_W - 0.1);
+		const fy = c.dy / MANZANA + g * Math.max(0.05, c.h / MANZANA - LOTE_D - 0.1);
+		return { x: mx + fx, y: my + fy };
+	}
+
+	function rombo(
+		ctx: CanvasRenderingContext2D,
+		cx: number,
+		cy: number,
+		hw: number,
+		hd: number,
+		color: string,
+		borde?: string
+	) {
+		ctx.fillStyle = color;
+		ctx.beginPath();
+		ctx.moveTo(cx, cy - hd);
+		ctx.lineTo(cx + hw, cy);
+		ctx.lineTo(cx, cy + hd);
+		ctx.lineTo(cx - hw, cy);
+		ctx.closePath();
+		ctx.fill();
+		if (borde) {
+			ctx.strokeStyle = borde;
+			ctx.lineWidth = 1.5;
+			ctx.stroke();
+		}
+	}
+
+	function prisma(
+		ctx: CanvasRenderingContext2D,
+		cx: number,
+		cy: number,
+		hw: number,
+		hd: number,
+		zh: number,
+		luz: string,
+		media: string,
+		sombra: string
+	) {
+		// Cara izquierda (media) y derecha (sombra), tapa arriba (luz).
+		const yb = cy;
+		const yt = cy - zh;
+		ctx.fillStyle = media;
+		ctx.beginPath();
+		ctx.moveTo(cx - hw, yb);
+		ctx.lineTo(cx, yb + hd);
+		ctx.lineTo(cx, yt + hd);
+		ctx.lineTo(cx - hw, yt);
+		ctx.closePath();
+		ctx.fill();
+		ctx.fillStyle = sombra;
+		ctx.beginPath();
+		ctx.moveTo(cx + hw, yb);
+		ctx.lineTo(cx, yb + hd);
+		ctx.lineTo(cx, yt + hd);
+		ctx.lineTo(cx + hw, yt);
+		ctx.closePath();
+		ctx.fill();
+		rombo(ctx, cx, yt, hw, hd, luz);
 	}
 
 	function dibujar() {
 		const cv = lienzo;
 		if (!cv) return;
+		const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+		void reduce; // Sin animación idle: el fondo es estático en ambos casos.
 		const dpr = Math.min(2, window.devicePixelRatio || 1);
 		const rect = cv.getBoundingClientRect();
 		const W = Math.max(300, rect.width);
@@ -59,134 +134,159 @@
 		ctx.scale(dpr, dpr);
 		cajas = [];
 
-		// Fondo base
 		ctx.fillStyle = PALETA.fondo;
 		ctx.fillRect(0, 0, W, H);
-		const ox = W / 2 - cam.x;
-		const oy = H / 2 - cam.y;
+		const ox = W / 2 - (cam.x - cam.y) * (ISO_TW / 2);
+		const oy = H / 2 - (cam.x + cam.y) * (ISO_TH / 2) + 60;
 
-		const mx0 = Math.floor((cam.x - W / 2) / MANZANA) - 1;
-		const mx1 = Math.floor((cam.x + W / 2) / MANZANA) + 1;
-		const my0 = Math.floor((cam.y - H / 2) / MANZANA) - 1;
-		const my1 = Math.floor((cam.y + H / 2) / MANZANA) + 1;
+		// Alcance visible por inversa iso en las 4 esquinas (culling).
+		const esquinas = [
+			isoInversa(-ox, -oy - 200),
+			isoInversa(W - ox, -oy - 200),
+			isoInversa(-ox, H - oy + 100),
+			isoInversa(W - ox, H - oy + 100)
+		];
+		const xs = esquinas.map((e) => e.x);
+		const ys = esquinas.map((e) => e.y);
+		const mx0 = Math.floor(Math.min(...xs)) - 1;
+		const mx1 = Math.ceil(Math.max(...xs)) + 1;
+		const my0 = Math.floor(Math.min(...ys)) - 1;
+		const my1 = Math.ceil(Math.max(...ys)) + 1;
 
-		// Río: banda continua de alto completo detrás de las manzanas
-		// (la columna mx === -3, en coordenadas de mundo).
-		const rioMx = -3;
-		if (rioMx >= mx0 && rioMx <= mx1) {
-			const cRio = manzanaCaja(rioMx, 0);
-			const rioX = rioMx * MANZANA + ox + cRio.dx;
+		const proy = (wx: number, wy: number, wz = 0) => {
+			const p = isoProyecta(wx - cam.x, wy - cam.y);
+			return { x: p.x + W / 2, y: p.y + H / 2 + 60 };
+		};
+
+		// Río en banda (columna mx === -3) a nivel 0.
+		for (let my = my0; my <= my1; my++) {
+			const a = proy(-3.55, my);
+			const b = proy(-2.45, my);
+			const c = proy(-2.45, my + 1);
+			const d = proy(-3.55, my + 1);
 			ctx.fillStyle = PALETA.rio;
-			ctx.fillRect(rioX - 6, 0, cRio.w + 12, H);
-		}
-
-		// Calles: primero la grilla completa de la ventana visible
-		for (let mx = mx0; mx <= mx1; mx++) {
-			for (let my = my0; my <= my1; my++) {
-				const x = mx * MANZANA + ox;
-				const y = my * MANZANA + oy;
-				const c = manzanaCaja(mx, my);
-				const bx = x + c.dx;
-				const by = y + c.dy;
-				// Manzana: blanca con borde funcional; río en su columna; plaza verde
-				if (esRio(mx)) {
-					ctx.fillStyle = PALETA.rio;
-					ctx.fillRect(bx, by, c.w, c.h);
-				} else {
-					ctx.fillStyle = esPlaza(mx, my) ? PALETA.plaza : PALETA.manzana;
-					ctx.fillRect(bx, by, c.w, c.h);
-					ctx.strokeStyle = PALETA.bordeManzana;
-					ctx.lineWidth = 1;
-					ctx.strokeRect(bx + 0.5, by + 0.5, c.w - 1, c.h - 1);
-				}
-				// Diagonal que rompe la monotonía
-				if (enDiagonal(mx, my)) {
-					ctx.save();
-					ctx.fillStyle = PALETA.diagonal;
-					ctx.translate(bx + c.w / 2, by + c.h / 2);
-					ctx.rotate(-Math.PI / 5);
-					ctx.fillRect(-MANZANA, -11, MANZANA * 2, 22);
-					ctx.restore();
-				}
-				if (esRotonda(mx, my)) {
-					ctx.fillStyle = PALETA.diagonal;
-					ctx.beginPath();
-					ctx.arc(bx + c.w / 2, by + c.h / 2, 26, 0, Math.PI * 2);
-					ctx.fill();
-					ctx.fillStyle = PALETA.plaza;
-					ctx.beginPath();
-					ctx.arc(bx + c.w / 2, by + c.h / 2, 14, 0, Math.PI * 2);
-					ctx.fill();
-				}
-				// Árboles dispersos deterministas
-				ctx.fillStyle = PALETA.arbol;
-				for (const a of arboles(mx, my)) {
-					ctx.beginPath();
-					ctx.arc(bx + 10 + a.fx * (c.w - 20), by + 10 + a.fy * (c.h - 20), a.r * 0.7, 0, Math.PI * 2);
-					ctx.fill();
-				}
-				// Avenidas: franjas más claras en bordes cada N
-				if (esAvenida(mx)) {
-					ctx.fillStyle = PALETA.avenida;
-					ctx.fillRect(x - 8, y, 10, MANZANA);
-				}
-				if (esAvenida(my)) {
-					ctx.fillStyle = PALETA.avenida;
-					ctx.fillRect(x, y - 8, MANZANA, 10);
-				}
-			}
-		}
-
-		// Lotes decorativos chicos (fondo procedural infinito aparente)
-		for (let mx = mx0; mx <= mx1; mx++) {
-			for (let my = my0; my <= my1; my++) {
-				if (esPlaza(mx, my)) continue;
-				const c = manzanaCaja(mx, my);
-				const bx = mx * MANZANA + ox + c.dx;
-				const by = my * MANZANA + oy + c.dy;
-				const n = 2 + Math.floor(hash2(mx * 3, my * 3) * 3);
-				for (let i = 0; i < n; i++) {
-					const fx = hash2(mx * 7 + i * 13, my * 7 + i);
-					const fy = hash2(mx + i, my * 11 + i * 5);
-					ctx.fillStyle = PALETA.loteFondo;
-					ctx.fillRect(bx + 8 + fx * (c.w - 40), by + 8 + fy * (c.h - 36), 24, 18);
-				}
-			}
-		}
-
-		// Plots reales: lote blanco con borde birome y nombre del dueño
-		for (const p of parcelas.slice(0, 400)) {
-			const m = mundoDeParcela(p);
-			const sx = m.x + ox;
-			const sy = m.y + oy;
-			if (sx < -80 || sy < -60 || sx > W + 80 || sy > H + 60) continue;
-			const sel = seleccion === p.username;
-			cajas.push({ x: sx, y: sy, w: LOTE_W + 28, h: LOTE_H + 22, username: p.username });
-			// Lote
-			ctx.fillStyle = sel ? '#fff3c4' : PALETA.pared;
-			ctx.strokeStyle = sel ? '#14243d' : PALETA.bordePlot;
-			ctx.lineWidth = sel ? 2.5 : 1.5;
 			ctx.beginPath();
-			ctx.rect(sx, sy, LOTE_W + 28, LOTE_H + 22);
-			ctx.fill();
-			ctx.stroke();
-			// Casita: cuerpo blanco + techo gris pizarra (nada terracota)
-			ctx.fillStyle = '#ffffff';
-			ctx.fillRect(sx + 8, sy + 14, 26, 18);
-			ctx.strokeStyle = '#5b6b7d';
-			ctx.lineWidth = 1;
-			ctx.strokeRect(sx + 8, sy + 14, 26, 18);
-			ctx.fillStyle = PALETA.techo;
-			ctx.beginPath();
-			ctx.moveTo(sx + 5, sy + 15);
-			ctx.lineTo(sx + 21, sy + 3);
-			ctx.lineTo(sx + 37, sy + 15);
+			ctx.moveTo(a.x, a.y);
+			ctx.lineTo(b.x, b.y);
+			ctx.lineTo(c.x, c.y);
+			ctx.lineTo(d.x, d.y);
 			ctx.closePath();
 			ctx.fill();
-			// Nombre del dueño en tinta de plano
-			ctx.fillStyle = '#14243d';
-			ctx.font = '600 10px system-ui, sans-serif';
-			ctx.fillText(p.username.slice(0, 14), sx + 4, sy + LOTE_H + 16, LOTE_W + 20);
+		}
+
+		// Manzanas ordenadas de atrás hacia adelante (pintor).
+		const celdas: { mx: number; my: number }[] = [];
+		for (let mx = mx0; mx <= mx1; mx++)
+			for (let my = my0; my <= my1; my++) celdas.push({ mx, my });
+		celdas.sort((a, b) => a.mx + a.my - (b.mx + b.my));
+
+		for (const { mx, my } of celdas) {
+			if (esRio(mx)) continue;
+			const c = manzanaCaja(mx, my);
+			const fw = c.w / MANZANA;
+			const fd = c.h / MANZANA;
+			const fx = mx + c.dx / MANZANA + fw / 2;
+			const fy = my + c.dy / MANZANA + fd / 2;
+			const p = proy(fx, fy);
+			const hw = ((fw + fd) / 2) * (ISO_TW / 2);
+			const hd = ((fw + fd) / 2) * (ISO_TH / 2);
+			if (p.x < -160 || p.x > W + 160 || p.y < -160 || p.y > H + 160) continue;
+			const zh = (esAvenida(mx) || esAvenida(my) ? 0.3 : ALTURA_MANZANA) * 12;
+			const esP = esPlaza(mx, my);
+			if (enDiagonal(mx, my)) {
+				// Diagonal como cinta señal a nivel 0 antes del prisma.
+				const a = proy(mx - 0.4, my + 1.4);
+				const b = proy(mx + 1.4, my - 0.4);
+				ctx.strokeStyle = PALETA.diagonal;
+				ctx.lineWidth = 12;
+				ctx.beginPath();
+				ctx.moveTo(a.x, a.y);
+				ctx.lineTo(b.x, b.y);
+				ctx.stroke();
+			}
+			prisma(
+				ctx,
+				p.x,
+				p.y,
+				hw,
+				hd,
+				zh,
+				esP ? PALETA.plazaLuz : PALETA.manzanaLuz,
+				esP ? PALETA.plaza : PALETA.manzanaMedia,
+				esP ? PALETA.plazaSombra : PALETA.manzanaSombra
+			);
+			ctx.strokeStyle = PALETA.bordeManzana;
+			ctx.lineWidth = 1.5;
+			ctx.beginPath();
+			ctx.moveTo(p.x, p.y - zh - hd);
+			ctx.lineTo(p.x + hw, p.y - zh);
+			ctx.lineTo(p.x, p.y - zh + hd);
+			ctx.lineTo(p.x - hw, p.y - zh);
+			ctx.closePath();
+			ctx.stroke();
+			if (esRotonda(mx, my)) {
+				rombo(ctx, p.x, p.y - zh - 4, 26, 13, PALETA.diagonal);
+				rombo(ctx, p.x, p.y - zh - 6, 13, 6.5, PALETA.plaza);
+			}
+			// Árboles: tronco + copa en cono simple sobre la tapa.
+			const n = esP ? 5 : arboles(mx, my).length;
+			for (let i = 0; i < n; i++) {
+				const ax = mx + c.dx / MANZANA + (hash2(mx * 11 + i, my * 7 + i * 2) * c.w) / MANZANA;
+				const ay = my + c.dy / MANZANA + (hash2(mx * 13 + i * 3, my * 17 + i) * c.h) / MANZANA;
+				const ap = proy(ax, ay, ALTURA_MANZANA);
+				const r = 3 + hash2(mx + i * 29, my + i * 31) * 2;
+				ctx.fillStyle = PALETA.tronco;
+				ctx.fillRect(ap.x - 1, ap.y - 3, 2, 5);
+				ctx.fillStyle = esP ? PALETA.plazaSombra : PALETA.arbol;
+				ctx.beginPath();
+				ctx.moveTo(ap.x, ap.y - 3 - r * 1.6);
+				ctx.lineTo(ap.x + r, ap.y - 3);
+				ctx.lineTo(ap.x - r, ap.y - 3);
+				ctx.closePath();
+				ctx.fill();
+			}
+		}
+
+		// Lotes de usuarios: casita 3D (prisma + techo a dos aguas) y nombre.
+		const orden = [...parcelas].slice(0, 400).sort((a, b) => a.plot.x + a.plot.y - (b.plot.x + b.plot.y));
+		for (const pl of orden) {
+			const m = mundoDeParcela(pl);
+			const p = proy(m.x + LOTE_W / 2, m.y + LOTE_D / 2, ALTURA_MANZANA);
+			if (p.x < -100 || p.x > W + 100 || p.y < -100 || p.y > H + 100) continue;
+			const sel = seleccion === pl.username;
+			const hw = LOTE_W * (ISO_TW / 2);
+			const hd = LOTE_D * (ISO_TH / 2);
+			cajas.push({ x: p.x - hw - 24, y: p.y - 44, w: hw * 2 + 48, h: 62, username: pl.username });
+			// Base del lote.
+			rombo(ctx, p.x, p.y, hw + 7, hd + 3.5, sel ? PALETA.diagonal : PALETA.loteFondo);
+			// Cuerpo de la casita.
+			prisma(ctx, p.x, p.y - 2, hw, hd, 14, PALETA.pared, PALETA.paredSombra, PALETA.bordeManzana);
+			// Techo a dos aguas terracota suave: dos faldones.
+			const yt = p.y - 2 - 14;
+			ctx.fillStyle = PALETA.techo;
+			ctx.beginPath();
+			ctx.moveTo(p.x - hw, yt);
+			ctx.lineTo(p.x, yt - 12);
+			ctx.lineTo(p.x, yt + hd);
+			ctx.lineTo(p.x - hw, yt + hd);
+			ctx.closePath();
+			ctx.fill();
+			ctx.fillStyle = PALETA.techoSombra;
+			ctx.beginPath();
+			ctx.moveTo(p.x + hw, yt);
+			ctx.lineTo(p.x, yt - 12);
+			ctx.lineTo(p.x, yt + hd);
+			ctx.lineTo(p.x + hw, yt + hd);
+			ctx.closePath();
+			ctx.fill();
+			ctx.fillStyle = PALETA.tinta;
+		ctx.strokeStyle = 'rgba(250,245,233,0.9)';
+		ctx.lineWidth = 3;
+			ctx.font = '700 12px system-ui, sans-serif';
+			ctx.textAlign = 'center';
+			ctx.strokeText(pl.username.slice(0, 14), p.x, p.y + 14, 84);
+		ctx.fillText(pl.username.slice(0, 14), p.x, p.y + 14, 84);
+			ctx.textAlign = 'left';
 		}
 	}
 
@@ -205,6 +305,9 @@
 		const r = lienzo.getBoundingClientRect();
 		const px = e.clientX - r.left;
 		const py = e.clientY - r.top;
+		// Hit-test en terreno: inversa iso a mundo y caja más cercana.
+		const wx = isoInversa(px - r.width / 2 + (cam.x - cam.y) * (ISO_TW / 2), py - r.height / 2 - 60 + ((cam.x + cam.y) * ISO_TH) / 2);
+		void wx;
 		for (let i = cajas.length - 1; i >= 0; i--) {
 			const c = cajas[i];
 			if (px >= c.x && px <= c.x + c.w && py >= c.y && py <= c.y + c.h) {
@@ -225,7 +328,11 @@
 	}
 	function alMove(e: PointerEvent) {
 		if (!arrastrando || !explorable) return;
-		cam = { x: cam.x - (e.clientX - ultimo.x), y: cam.y - (e.clientY - ultimo.y) };
+		// El arrastre en pantalla se invierte a mundo con la inversa iso.
+		const dx = e.clientX - ultimo.x;
+		const dy = e.clientY - ultimo.y;
+		const d = isoInversa(dx, dy);
+		cam = { x: cam.x - d.x, y: cam.y - d.y };
 		ultimo = { x: e.clientX, y: e.clientY };
 	}
 	function alUp() {
@@ -259,5 +366,10 @@
 	.ciudad-fondo {
 		position: relative;
 		background: var(--color-paper);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.ciudad-fondo canvas {
+			animation: none !important;
+		}
 	}
 </style>

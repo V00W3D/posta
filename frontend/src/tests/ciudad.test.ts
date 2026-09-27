@@ -18,6 +18,9 @@ describe('ciudad procedural', () => {
 		expect(esAvenida(1)).toBe(false);
 		expect(esPlaza(-1, -1)).toBe(true);
 		expect(esPlaza(5, 5)).toBe(false);
-		expect(arboles(1, 1).length).toBeLessThanOrEqual(4);
+		expect(arboles(1, 1).length).toBeLessThanOrEqual(1);
+		for (let mx = -6; mx <= 6; mx++)
+			for (let my = -6; my <= 6; my++)
+				for (const a of arboles(mx, my)) expect(a.r).toBeLessThanOrEqual(5.5);
 	});
 });
