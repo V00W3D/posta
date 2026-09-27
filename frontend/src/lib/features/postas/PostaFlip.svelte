@@ -126,10 +126,17 @@
 		if (!movible) return;
 		dx = e.clientX - px;
 		dy = e.clientY - py;
-		nodo?.setPointerCapture(e.pointerId);
+		// Sin captura acá a propósito: si el gesto es mover, la cámara del
+		// tablero captura primero y panea; si es mantener quieto 350ms, el
+		// papel captura al levantarse y lo mueve él.
 		timer = setTimeout(() => {
 			if (!movio) {
 				arrastrando = true;
+				try {
+					nodo?.setPointerCapture(e.pointerId);
+				} catch {
+					// Sin puntero capturable no hay arrastre fino.
+				}
 				onarrastre?.(posta.id, true, nodo?.offsetHeight || 300);
 			}
 		}, 350);
@@ -234,6 +241,7 @@
 <div
 	bind:this={nodo}
 	class="papel-drag absolute touch-none"
+	data-movible={movible ? 'true' : 'false'}
 	class:arrastrando
 	class:girada
 	class:fajo

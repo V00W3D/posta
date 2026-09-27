@@ -974,7 +974,10 @@
 				return;
 			}
 			const t = e.target as HTMLElement;
-			if (t.closest('.papel-drag, a, button, summary, input, textarea, select')) return;
+			if (t.closest('a, button, summary, input, textarea, select')) return;
+			// No se excluye ningún papelito: si el gesto es mover, panea la
+			// cámara; si es mantener quieto 350ms, el papel propio captura el
+			// puntero y lo mueve él (el primero que captura gana, no pelean).
 			activo = true;
 			movido = false;
 			inicioX = ultimaX = e.clientX;
@@ -982,7 +985,6 @@
 			camX0 = camX;
 			camY0 = camY;
 			velX = velY = 0;
-			nodo.setPointerCapture?.(e.pointerId);
 		};
 		const moverPano = (e: PointerEvent) => {
 			if (!activo) return;
@@ -992,6 +994,13 @@
 			if (!movido) {
 				movido = true;
 				nodo.style.cursor = 'grabbing';
+				// Captura recién al mover: un click simple no toca nada y el
+				// modal/detalle del papelito sigue abriendo normal.
+				try {
+					nodo.setPointerCapture?.(e.pointerId);
+				} catch {
+					// Sin puntero capturable no hay paneo con inercia fina.
+				}
 			}
 			e.preventDefault();
 			camX = acotar(camX0 - dx / zoom);
