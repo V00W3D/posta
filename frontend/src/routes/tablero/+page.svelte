@@ -1,11 +1,11 @@
 <script lang="ts">
 	/**
 	 * @component Page
-	 * @description Tablero a pantalla completa: header mínimo flotante,
-	 *              sellos de filtro y el paño con lista flotante. Sin masthead.
+	 * @description Tablero a pantalla completa sin header: solo el paño y un
+	 *              botón flotante que abre el menú (publicar, filtrar, sesión).
 	 */
 
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { createResource } from '$lib/core/async.svelte';
@@ -21,13 +21,16 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
-	import { LogOut, PenLine } from '@lucide/svelte';
+	import { LogOut, Menu, PenLine, X } from '@lucide/svelte';
 
 	const postas = createResource(postasApi.listar);
 
 	let categoriaElegida: string = $state('Todas');
 	let formAbierto = $state(false);
+	let menuAbierto = $state(false);
 	let posicionPendiente: { x: number; y: number } | null = $state(null);
+	let botonMenu: HTMLButtonElement | null = $state(null);
+	let primerItem: HTMLElement | null = $state(null);
 
 	let etiquetaFiltro = $derived(
 		categoriaElegida === 'Todas' ? '' : categorias.etiquetaDe(categoriaElegida)
@@ -95,6 +98,7 @@
 			await goto('/login');
 			return;
 		}
+		cerrarMenu();
 		formAbierto = true;
 	}
 	async function salir() {
@@ -104,50 +108,40 @@
 			// Sin red igual se sale local.
 		}
 		session.logout();
+		cerrarMenu();
 		toast.show('info', 'Sesión cerrada');
 		await goto('/tablero');
+	}
+
+	// Propósito: el menú flotante concentra publicar, filtrar y sesión en un
+	// solo punto; el foco va al primer ítem al abrir y vuelve al botón al cerrar.
+	async function alternarMenu() {
+		menuAbierto = !menuAbierto;
+		if (menuAbierto) {
+			await tick();
+			primerItem?.focus();
+		}
+	}
+	function cerrarMenu() {
+		if (!menuAbierto) return;
+		menuAbierto = false;
+		botonMenu?.focus();
+	}
+	function alElegirCategoria(slug: string) {
+		categoriaElegida = slug;
+		cerrarMenu();
+	}
+	function alTeclado(e: KeyboardEvent) {
+		if (e.key === 'Escape' && menuAbierto && !formAbierto) cerrarMenu();
 	}
 </script>
 
 <svelte:head><title>Tablero — Posta</title></svelte:head>
+<svelte:window onkeydown={alTeclado} />
 
-<!-- Columna flex a viewport: header fijo arriba, paño flex-1 sin scroll de página -->
+<!-- Paño a pantalla completa: sin header, sin scroll de página -->
 <div class="flex h-dvh flex-col overflow-hidden">
-	<header
-		class="fixed inset-x-0 top-0 z-40 flex shrink-0 flex-wrap items-center gap-2 border-b border-ink-300 bg-paper/95 px-3 py-2 backdrop-blur"
-	>
-		<a href="/" class="shrink-0 font-display text-xl font-black tracking-tight text-ink-900"
-			>Posta</a
-		>
-		<div class="hidden min-w-0 flex-1 overflow-x-auto sm:block">
-			<CategoryFilter elegida={categoriaElegida} onselect={(s) => (categoriaElegida = s)} />
-		</div>
-		<details class="min-w-0 flex-1 sm:hidden">
-			<summary class="cursor-pointer text-body underline">Secciones</summary>
-			<div class="overflow-x-auto py-1">
-				<CategoryFilter elegida={categoriaElegida} onselect={(s) => (categoriaElegida = s)} />
-			</div>
-		</details>
-		<div class="flex shrink-0 items-center gap-2">
-			{#if session.autenticado}
-				<Button variant="brand" size="sm" onclick={publicar}>
-					<PenLine size={14} />
-					<span>Publicar</span>
-				</Button>
-				<Button variant="ghost" size="sm" onclick={salir} aria-label="Cerrar sesión">
-					<LogOut size={14} />
-					<span>Salir</span>
-				</Button>
-			{:else}
-				<Button variant="secondary" size="sm" onclick={() => goto('/register')}>Registrarse</Button>
-				<Button variant="brand" size="sm" onclick={() => goto('/login')}>Entrar</Button>
-			{/if}
-		</div>
-	</header>
-
-	<!-- Paño a pantalla completa: flex-1 min-h-0 para llenar sin scroll de página;
-     pt reserva aire bajo la toolbar fija (el paño sigue full, la toolbar flota) -->
-	<main class="flex min-h-0 flex-1 flex-col px-2 pt-16 pb-3 sm:px-3">
+	<main class="flex min-h-0 flex-1 flex-col px-2 pt-3 pb-3 sm:px-3">
 		{#if postas.loading}
 			<div class="flex flex-col gap-3" aria-busy="true">
 				<Skeleton variant="rect" height="70dvh" />
@@ -182,16 +176,90 @@
 	<Modal bind:open={formAbierto} title="Nueva posta" onclose={() => (formAbierto = false)}>
 		<PostaForm oncreated={trasCrear} oncancel={() => (formAbierto = false)} />
 	</Modal>
-	<!-- Botón Publicar flotante: abre el mismo modal, no tapa la lista (va arriba) -->
-	{#if session.autenticado}
+
+	<!-- Único botón flotante: abre el menú compacto (publicar, filtrar, sesión) -->
+	{#if menuAbierto}
 		<button
 			type="button"
-			class="fixed right-3 bottom-24 z-40 flex cursor-pointer items-center gap-1 rounded-full border-2 border-ink-900 bg-brand px-4 py-2 text-body font-black text-paper shadow-md"
-			aria-label="Publicar una posta"
-			onclick={publicar}
-		>
-			<PenLine size={16} aria-hidden="true" />
-			<span>Publicar</span>
-		</button>
+			class="fixed inset-0 z-40 cursor-default bg-transparent"
+			aria-hidden="true"
+			tabindex="-1"
+			onclick={() => cerrarMenu()}
+		></button>
 	{/if}
+	<div class="fixed right-3 bottom-3 z-50 flex flex-col items-end gap-2">
+		{#if menuAbierto}
+			<div
+				role="menu"
+				aria-label="Opciones del tablero"
+				class="w-64 rounded-xl border border-ink-300 bg-paper p-2 shadow-lg"
+			>
+				<button
+					type="button"
+					bind:this={primerItem}
+					role="menuitem"
+					class="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-body font-bold text-ink-900 hover:bg-ink-100"
+					onclick={publicar}
+				>
+					<PenLine size={16} aria-hidden="true" />
+					<span>Publicar</span>
+				</button>
+				<p class="px-3 pt-2 pb-1 text-micro font-bold tracking-widest text-ink-600 uppercase">
+					Filtrar
+				</p>
+				<div role="group" aria-label="Filtrar por categoría" class="px-1 pb-1">
+					<CategoryFilter elegida={categoriaElegida} onselect={alElegirCategoria} />
+				</div>
+				<p class="px-3 pt-2 pb-1 text-micro font-bold tracking-widest text-ink-600 uppercase">
+					Sesión
+				</p>
+				{#if session.autenticado}
+					<p class="px-3 pb-1 text-body text-ink-600">
+						Hola, {session.username || 'vecino'}
+					</p>
+					<button
+						type="button"
+						role="menuitem"
+						class="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-body text-ink-900 hover:bg-ink-100"
+						onclick={salir}
+					>
+						<LogOut size={16} aria-hidden="true" />
+						<span>Salir</span>
+					</button>
+				{:else}
+					<button
+						type="button"
+						role="menuitem"
+						class="block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-body font-bold text-ink-900 hover:bg-ink-100"
+						onclick={() => goto('/login')}
+					>
+						Entrar
+					</button>
+					<button
+						type="button"
+						role="menuitem"
+						class="block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-body text-ink-900 hover:bg-ink-100"
+						onclick={() => goto('/register')}
+					>
+						Registrarse
+					</button>
+				{/if}
+			</div>
+		{/if}
+		<button
+			type="button"
+			bind:this={botonMenu}
+			class="flex h-14 w-14 cursor-pointer items-center justify-center rounded-full border-2 border-ink-900 bg-brand text-paper shadow-md"
+			aria-label={menuAbierto ? 'Cerrar opciones' : 'Abrir opciones'}
+			aria-haspopup="menu"
+			aria-expanded={menuAbierto}
+			onclick={alternarMenu}
+		>
+			{#if menuAbierto}
+				<X size={24} aria-hidden="true" />
+			{:else}
+				<Menu size={24} aria-hidden="true" />
+			{/if}
+		</button>
+	</div>
 </div>
