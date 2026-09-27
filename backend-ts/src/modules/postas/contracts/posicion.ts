@@ -3,9 +3,9 @@
 // RESPONSIBILITY: Definir el esquema de movimiento con mensajes rioplatenses.
 // DEFINED: PosicionInput.
 
-import * as v from "valibot";
+import * as v from 'valibot';
 
 export const PosicionInput = v.object({
-  x: v.pipe(v.number(), v.minValue(-100000), v.maxValue(100000)),
-  y: v.pipe(v.number(), v.minValue(-100000), v.maxValue(100000)),
+	x: v.pipe(v.number(), v.minValue(-100000), v.maxValue(100000)),
+	y: v.pipe(v.number(), v.minValue(-100000), v.maxValue(100000))
 });

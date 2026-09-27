@@ -9,4 +9,4 @@ export const SAMPLE_RATE = 16000;
 /** Tope 120 segundos de audio. */
 export const MAX_SECS = 120;
 /** Content-Types WAV aceptados. */
-export const WAV_CT = ["audio/wav", "audio/wave", "audio/x-wav"];
+export const WAV_CT = ['audio/wav', 'audio/wave', 'audio/x-wav'];

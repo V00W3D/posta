@@ -3,9 +3,12 @@
 // RESPONSIBILITY: Listar categorías activas, sin nada de HTTP.
 // MAIN OPERATION: listarCategorias — catálogo público.
 
-import { query } from "../../../db.ts";
+import { query } from '../../../db.ts';
 
 // Catálogos públicos.
 export async function listarCategorias(): Promise<Record<string, unknown>[]> {
-  return query(`SELECT slug, label_es, accent_hex FROM categorias WHERE active = TRUE ORDER BY sort_order, slug`, []);
+	return query(
+		`SELECT slug, label_es, accent_hex FROM categorias WHERE active = TRUE ORDER BY sort_order, slug`,
+		[]
+	);
 }

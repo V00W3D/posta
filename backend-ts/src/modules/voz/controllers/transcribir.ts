@@ -3,12 +3,12 @@
 // RESPONSIBILITY: Exigir sesión, pasar el cuerpo al servicio y devolver su resultado.
 // MAIN OPERATION: transcribirHandler transcribe (la ruta la pone routes.ts).
 
-import type { Context } from "hono";
-import { transcribir } from "../services/voz.ts";
+import type { Context } from 'hono';
+import { transcribir } from '../services/voz.ts';
 
 // Sesión exigida (la inferencia consume CPU). Topes y 503 los decide el servicio.
 export async function transcribirHandler(c: Context): Promise<Response> {
-  const buf = await c.req.arrayBuffer();
-  const out = transcribir(c.req.header("content-type") ?? "", buf);
-  return c.json(out, 200);
+	const buf = await c.req.arrayBuffer();
+	const out = transcribir(c.req.header('content-type') ?? '', buf);
+	return c.json(out, 200);
 }
