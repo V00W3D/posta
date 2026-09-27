@@ -41,21 +41,21 @@ Ese es el efecto buscado: información viva, circulante, real — que la gente y
 
 ## Casos de uso principales
 
-> Estado real: la cartelera, el registro/login y la transcripción de voz
-> funcionan hoy. La búsqueda y la creación "agénticas" y el reconocimiento
-> de imágenes son el objetivo del proyecto, no una capacidad actual: hoy hay
-> transcripción Whisper tiny local (`POST /voz/transcribir`) sin agente ni
-> visión, y tablas `posta_borradores*` reservadas.
+> Estado real: la cartelera y el registro/login funcionan hoy. La
+> búsqueda y la creación "agénticas", el reconocimiento de imágenes y la
+> voz son el objetivo del proyecto, no una capacidad actual: no hay
+> endpoints de borradores ni de voz, solo tablas `posta_borradores` y
+> `posta_borrador_mensajes` reservadas.
 
-### 1. Búsqueda por voz (objetivo; hoy solo transcripción)
+### 1. Búsqueda por voz (objetivo; hoy sin transcripción)
 
 Un usuario dice: *"necesito comprar una torta para un cumpleaños"*.
 
-El objetivo es que la IA transcriba la voz y actúe como agente: no solo buscar pastelerías, sino también locales de cumpleaños, decoración, etc. Hoy la transcripción funciona; el agente conversacional con contexto de sesión está pendiente.
+El objetivo es que la IA transcriba la voz y actúe como agente: no solo buscar pastelerías, sino también locales de cumpleaños, decoración, etc. Hoy no hay transcripción ni agente: el endpoint de voz se dio de baja con el backend Rust.
 
 ### 2. Creación de postas (manual hoy, borrador conversacional pendiente)
 
-Un usuario publica una posta desde el formulario con mapa. El objetivo es iniciar el borrador por voz (*"encontré este teléfono en X lugar..."*) y corregirlo conversacionalmente; hoy el borrador se crea y edita a mano.
+Un usuario publica una posta desde el formulario con mapa. El objetivo es iniciar el borrador por voz (*"encontré este teléfono en X lugar..."*) y corregirlo conversacionalmente; hoy la posta se crea y edita a mano y la ruta `/agente` se dio de baja.
 
 ### 3. Reconocimiento de imágenes (pendiente)
 
@@ -80,13 +80,13 @@ El objetivo es que el usuario saque una foto y la IA de visión identifique el o
 
 | Capa | Tecnología |
 |------|-----------|
-| Backend API | Rust · actix-web 4 · tokio-postgres |
+| Backend API | TypeScript · Hono + Drizzle + Valibot (Bun) |
 | Base de datos | PostgreSQL |
 | Autenticación | Token Bearer con tabla de sesiones (no JWT) |
-| IA — voz a texto | Funcional: `POST /voz/transcribir` (sesión, WAV crudo, tope 10 MB y 120 s, Whisper tiny local en español; 503 sin `VOZ_MODEL`) · Candle 0.11 + hound + tokenizers |
-| IA — visión | Previsto: framework Candle, modelo a definir |
+| IA — voz a texto | Baja: sin endpoint de voz (tablas de borradores reservadas, sin agente) |
+| IA — visión | Previsto: framework a definir, modelo a definir |
 | Frontend | SvelteKit 2, Svelte 5 (runes), Tailwind 4 (web; sin empaquetado Tauri) |
-| Acceso a datos | Funciones `db::query/query_one/query_opt/execute` (0 macros, sin builders) |
+| Acceso a datos | Drizzle sobre `postgres` (sin builders fuera del ORM) |
 
 ---
 
@@ -94,16 +94,13 @@ El objetivo es que el usuario saque una foto y la IA de visión identifique el o
 
 ```
 backend/src/
-├── main.rs              # Bootstrap: .env, logging, config::http::serve()
-├── config/http.rs       # serve(): banner [TOKIO-PG], tabla de rutas reales, run()
-├── config/mod.rs        # Config tipado (DB, pool, CORS, bind, modo)
-├── config/pgsql.rs      # POOL OnceLock + init() con SELECT 1 + pool()
-├── modules/auth/        # register, login, logout, verify (contrato+service+controlador por endpoint)
-├── modules/health.rs    # GET+HEAD / (salud, objeto plano)
-├── utils/routes.rs      # all_routes(): registro único (montaje+banner+OpenAPI)
-├── utils/{db,error,crypto}  # query/query_one/query_opt/execute, AppError, Argon2/tokens (SQL inline)
-├── utils/{auth,res,server,logfmt,config}  # extractor Bearer, respuestas, montaje, traza, config
-└── sql/                 # schema.sql + seed.sql (se aplican con psql)
+├── index.ts             # Arranque: lee env, sirve la app (127.0.0.1:8081)
+├── config/              # env Valibot + app Hono + pool postgres
+├── modules/health/      # GET / (liveness) + GET /lista (readiness) + /openapi.json
+├── modules/auth/        # register, login, logout, refresh, verify, recovery
+├── modules/postas/      # cartelera, chat, encuentro, catálogos y zonas
+├── modules/admin/       # ABM de usuarios con rol
+└── schema.ts            # Drizzle espejo de las migraciones (sin DDL)
 
 frontend/src/
 ├── lib/core/            # http (ApiError) + async (Resource/Action)
@@ -153,28 +150,22 @@ Los documentos de referencia del TFI están en [`docs/tfi/`](docs/tfi/):
 ```bash
 # 1. Variables de entorno (ver backend/.env.example para todas)
 cp backend/.env.example backend/.env
-# Editar DATABASE_URL
+# Editar PG_USER, PG_PASS, PG_DB
 
-# 2. Migraciones versionadas (se aplican con psql)
-for f in backend/sql/migraciones/*.up.sql; do
-  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"
-done
-psql "$DATABASE_URL" -f backend/sql/seed.sql
-
-# 3. Compilar y correr
-cd backend && cargo run
+# 2. Correr (Bun)
+cd backend && bun install && bun run dev   # 127.0.0.1:8081
 ```
 
 ## Smoke E2E (tablero contra API real)
 
 ```bash
 # 1. Backend con DB de test migrada (ver sección anterior con la DB de test)
-cd backend && DATABASE_URL=postgres://USER:PASS@localhost:5432/posta_test cargo run --bin posta-backend &
+cd backend && DATABASE_URL=postgres://USER:PASS@localhost:5432/posta_test bun run dev &
 # 2. Frontend
-cd frontend && VITE_API_URL=http://127.0.0.1:8080 bun run dev &
+cd frontend && VITE_API_URL=http://127.0.0.1:8081 bun run dev &
 # 3. Smoke (3 aserciones: landing, tablero+GET /postas 200, salud de la API)
 cd frontend && bun run e2e:smoke
-# Con otras URLs: BASE_URL=http://127.0.0.1:1420 API_URL=http://127.0.0.1:8080 bun run e2e:smoke
+# Con otras URLs: BASE_URL=http://127.0.0.1:1420 API_URL=http://127.0.0.1:8081 bun run e2e:smoke
 ```
 
 ---
@@ -191,8 +182,8 @@ cd frontend && bun run e2e:smoke
 | Postas / Cartelera (`GET /postas`, `GET /postas/{id}`, `POST /postas` con items en `posta_items`, `PATCH /postas/{id}`, `PATCH /postas/{id}/resolver`, `DELETE /postas/{id}`) | ✅ Funcional (detalle + edición incluidos; regla `fija` sin vencimiento) |
 | Zonas geográficas (`GET /zona/verificar`, `GET /zonas`) | ✅ Funcional (polígono SMT + catálogo global sin polígono) |
 | Categorías (`GET /categorias`) y plantillas (`GET /plantillas/{categoria}`) | ✅ Funcional (7 categorías; `lugares` con rubro, dirección, contacto y horario) |
-| IA — voz a texto (`POST /voz/transcribir`, sesión, 200 + texto; 413 >10 MB, 503 sin modelo) | ✅ Funcional (Whisper tiny local, WAV crudo, 120 s) |
-| IA — visión (Candle) | 🔲 Pendiente |
+| IA — voz a texto | ❌ Baja (sin endpoint; tablas de borradores reservadas, sin agente) |
+| IA — visión | 🔲 Pendiente |
 | Frontend (SvelteKit web) | ✅ Funcional |
 | Empaquetado Tauri | 🔲 Pendiente |
 | Carpeta TFI web (`/carpeta`, imprime a PDF) | ✅ Funcional |

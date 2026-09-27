@@ -55,7 +55,7 @@ export class ApiError extends Error {
 
 /** Base configurable por entorno (`VITE_API_URL`, único prefijo que expone
  *  Vite por `import.meta.env`); fallback al backend local. */
-export const BASE_URL: string = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8080';
+export const BASE_URL: string = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8081';
 
 export interface RequestOptions extends RequestInit {
 	/** Params serializados con URLSearchParams (números incluidos). */

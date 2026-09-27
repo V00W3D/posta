@@ -238,33 +238,33 @@ export const TECNOLOGIAS: Tecnologia[] = [
 	{
 		id: 'candle',
 		nombre: 'Candle',
-		version: '0.11.0 (candle-core/candle-nn/candle-transformers)',
-		estado: 'en-uso',
+		version: 'prevista (sin dependencia en el repo)',
+		estado: 'prevista',
 		icono: texto('candle'),
 		url: 'https://github.com/huggingface/candle',
-		rol: 'Transcripción local de voz: Whisper tiny en español sobre CPU (POST /voz/transcribir, WAV crudo, tope 10 MB y 120 s).',
+		rol: 'Futura transcripción local de voz para el agente (hoy sin endpoint de voz).',
 		justificacion:
-			'Whisper local sin red ni servicio externo: el audio nunca sale del servidor (privacidad) y no hay costo por uso. candle-transformers aporta el modelo, tokenizers el vocabulario y hound (puro Rust, sin codecs nativos) decodifica el WAV.'
+			'Whisper local sin red ni servicio externo: el audio nunca saldría del servidor (privacidad) y no habría costo por uso.'
 	},
 	{
 		id: 'hound',
 		nombre: 'hound',
-		version: '3.5.1',
-		estado: 'en-uso',
+		version: 'prevista (sin dependencia en el repo)',
+		estado: 'prevista',
 		icono: texto('hound'),
 		url: 'https://crates.io/crates/hound',
-		rol: 'Decodificación del WAV crudo del endpoint de voz (16 kHz, mono).',
+		rol: 'Futura decodificación del WAV crudo para la voz del agente.',
 		justificacion:
-			'Puro Rust sin dependencias nativas: evita codecs del sistema y mantiene el build reproducible; solo lee el contenedor WAV, el audio lo procesa Candle.'
+			'Puro Rust sin dependencias nativas: evitaría codecs del sistema y mantendría el build reproducible.'
 	},
 	{
 		id: 'tokenizers',
 		nombre: 'tokenizers',
-		version: '0.23.2',
-		estado: 'en-uso',
+		version: 'prevista (sin dependencia en el repo)',
+		estado: 'prevista',
 		icono: texto('tokenizers'),
 		url: 'https://github.com/huggingface/tokenizers',
-		rol: 'Vocabulario del modelo Whisper para la transcripción.',
+		rol: 'Futuro vocabulario del modelo Whisper para la transcripción.',
 		justificacion:
 			'Es el tokenizador oficial que acompaña a los pesos de Whisper; usar otro rompería la correspondencia token↔texto del modelo.'
 	}

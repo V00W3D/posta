@@ -2,14 +2,14 @@
 // ROLE: Smoke E2E: landing + tablero + sesión (registro, login, publicar, logout) contra API real
 // RESPONSIBILITY: Verificar punta a punta que / y /tablero cargan y que un vecino nuevo se registra, entra, publica y sale por UI
 // MAIN OPERATION: main(): abre Chromium, corre 6 aserciones y sale distinto de cero si alguna falla
-// Uso: BASE_URL=http://127.0.0.1:1420 API_URL=http://127.0.0.1:8080 bun run e2e:smoke
+// Uso: BASE_URL=http://127.0.0.1:1420 API_URL=http://127.0.0.1:8081 bun run e2e:smoke
 // (los servidores los levanta quien lo invoca, igual que el job `e2e` de CI).
 // Limpieza: la posta creada se borra vía DELETE /postas/{id}; el user demo
 // (e2e_<timestamp>) no tiene endpoint de borrado y se purga por SQL en CI si hace falta.
 import { chromium } from 'playwright-core';
 
 const BASE = process.env['BASE_URL'] ?? 'http://127.0.0.1:1420';
-const API = process.env['API_URL'] ?? 'http://127.0.0.1:8080';
+const API = process.env['API_URL'] ?? 'http://127.0.0.1:8081';
 const TIMEOUT = 30_000;
 
 let fallas = 0;

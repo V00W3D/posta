@@ -53,7 +53,6 @@ export const SECCION_ANEXOS: Seccion = {
 						['GET', '/plantillas/{categoria}', 'Público', '200 + plantilla', '404'],
 						['GET', '/zona/verificar', 'Público', '200 + veredicto', '400'],
 						['GET', '/zonas', 'Público', '200 + lista', '—'],
-						['POST', '/voz/transcribir', 'Sesión', '200 + texto', '400, 401, 413, 503'],
 						['GET', '/admin/users', 'Admin', '200 + lista', '401, 403'],
 						['PATCH', '/admin/users/{id}/rol', 'Admin', '200 + usuario', '400, 401, 403, 404'],
 						['DELETE', '/admin/users/{id}', 'Admin', '204', '401, 403, 404'],
@@ -64,7 +63,7 @@ export const SECCION_ANEXOS: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Todos los errores usan el sobre {error:{code,message}} con códigos NOT_FOUND, UNAUTHORIZED, FORBIDDEN, CONFLICT, VALIDATION, PAYLOAD_TOO_LARGE, UNAVAILABLE e INTERNAL. Voz: cuerpo en bytes WAV crudos (Content-Type audio/wav, tope 10 MB y 120 s), transcribe con Whisper tiny local en español y sin modelo configurado (VOZ_MODEL) responde 503.'
+						'Todos los errores usan el sobre {error:{code,message}} con códigos NOT_FOUND, UNAUTHORIZED, FORBIDDEN, CONFLICT, VALIDATION, PAYLOAD_TOO_LARGE, UNAVAILABLE e INTERNAL.'
 				}
 			]
 		},
@@ -90,13 +89,13 @@ export const SECCION_ANEXOS: Seccion = {
 					id: 'fig-der-contenido',
 					svg: 'der-contenido',
 					leyenda:
-						'DER — dominio contenido (postas, categorías, zonas) y borradores previstos punteados.',
+						'DER — dominio contenido (postas, categorías, zonas) y borradores reservados punteados.',
 					fuente: 'Elaboración propia desde backend/sql/schema.sql.'
 				},
 				{
 					tipo: 'parrafo',
 					texto:
-						'Quince tablas en tres dominios. Identidad: roles, sexes, device_types, users (con borrado lógico), user_names (nombres por kind y posición), devices (fingerprint SHA-256 único), sessions (token hasheado, expiración, revocación) y user_tokens. Contenido: categorias (catálogo con slug único), plantillas (esquema de items por categoría), zones (polígono GeoJSON), postas (autor, categoría, regla, resolved/resolved_by, borrado lógico) y posta_items. Futuro agente: posta_borradores y posta_borrador_mensajes, diseñadas y sin uso todavía. PK marcadas con * y FK con →, cardinalidad pata de gallo.'
+						'Diecisiete tablas en tres dominios. Identidad: roles, sexes, device_types, users (con borrado lógico), user_names (nombres por kind y posición), devices (fingerprint SHA-256 único), sessions (token hasheado, expiración, revocación), refresh_tokens y user_tokens. Contenido: categorias (catálogo con slug único), plantillas (esquema de items por categoría), zones (polígono GeoJSON), postas (autor, categoría, regla, resolved/resolved_by, borrado lógico), posta_items y posta_mensajes. Reservadas sin endpoint: posta_borradores y posta_borrador_mensajes. PK marcadas con * y FK con →, cardinalidad pata de gallo.'
 				},
 				{
 					tipo: 'parrafo',

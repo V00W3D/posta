@@ -215,7 +215,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Quince tablas en tres dominios: identidad (roles, sexes, device_types, users, user_names, devices, sessions, user_tokens), contenido (categorias, plantillas, zones, postas, posta_items) y borradores del agente futuro (posta_borradores, posta_borrador_mensajes), más 4 vistas y 4 funciones con 7 triggers (updated_at, borrado lógico, rol por defecto, rotación de sesiones). Borrado lógico en lugar de físico y rotación de una sesión activa por dupla usuario-dispositivo. El diccionario completo y el DER están en el Anexo C.'
+						'Diecisiete tablas en tres dominios: identidad (roles, sexes, device_types, users, user_names, devices, sessions, refresh_tokens, user_tokens), contenido (categorias, plantillas, zones, postas, posta_items, posta_mensajes) y borradores reservados sin endpoint (posta_borradores, posta_borrador_mensajes). Sin vistas, funciones ni triggers en el backend actual. Borrado lógico en lugar de físico y rotación de una sesión activa por dupla usuario-dispositivo. El diccionario completo y el DER están en el Anexo C.'
 				}
 			]
 		}

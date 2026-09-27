@@ -7,6 +7,23 @@ y la fecha alcanza para ordenar qué cambió y cuándo. Cada entrada cura los
 commits del día en temas (nuevo / incompatible / correcciones), no es un
 volcado del `git log`.
 
+## 2026.09.27 — Baja del backend Rust y de voz/borradores (frontend + docs)
+
+- **Incompatible:** el backend Rust se dio de baja; el único backend es
+  `backend/` (TypeScript, Hono + Drizzle + Valibot, puerto 8081). El
+  frontend apunta por defecto a `http://127.0.0.1:8081` (`core/http.ts`,
+  `.env.example`, smoke E2E).
+- **Incompatible:** baja de la ruta `/agente` del frontend (página,
+  `features/agente/api.ts` y `audio.ts`); no hay endpoints de borradores
+  ni de voz en el backend. Las tablas `posta_borradores` y
+  `posta_borrador_mensajes` siguen reservadas en el schema, sin uso.
+- **Docs:** AGENTS raíz, README, `llms.txt` y carpeta sincerados a
+  31 rutas reales (10 auth + 14 postas + 3 admin + 3 salud + openapi.json),
+  17 tablas, sin vistas/funciones/triggers; Candle/hound/tokenizers pasan
+  a previstas en la carpeta.
+- **Workspaces:** `backend-ts/` se renombró a `backend/` (Bun workspaces:
+  backend, frontend, shared).
+
 ## 2026.09.27 — Baja del tablero en vivo y de `crypto.ts` (backend-ts + frontend)
 
 - **Incompatible:** eliminado `GET /tablero/vivo` de backend-ts (ruta,
@@ -17,7 +34,7 @@ volcado del `git log`.
 - **Incompatible:** borrado `backend-ts/src/crypto.ts`; cada servicio de auth
   usa `Bun.password` (Argon2) y `node:crypto` (SHA-256/UUID) directo, sin
   capa intermedia. Comportamiento idéntico (mismos hashes y tokens).
-- **Pendiente:** `metricas.ts`, la carpeta y el AGENTS raíz ya cuentan 35 rutas.
+- **Resuelto:** `metricas.ts`, la carpeta y el AGENTS raíz ya cuentan 31 rutas reales del backend-ts (ver entrada 2026.09.27 de voz/borradores).
 - **Baja en Rust:** eliminado `GET /tablero/vivo` de backend/ (ruta,
   controlador `vivo.rs`, hub `services/vivo.rs` y emisiones en crear,
   posicion, resolver y borrar, que ya no publican eventos); fuera `actix-ws`

@@ -4,14 +4,14 @@
 	"private": true,
 	"type": "module",
 	"workspaces": [
-		"backend-ts",
+		"backend",
 		"frontend",
 		"shared"
 	],
 	"scripts": {
 		"install:all": "bun install",
-		"test": "bun --filter 'posta-shared' --filter 'posta-backend-ts' --filter 'frontend' test",
-		"typecheck": "bun --filter 'posta-shared' --filter 'posta-backend-ts' typecheck && bun --filter 'frontend' check",
+		"test": "bun --filter 'posta-shared' --filter 'posta-backend' --filter 'frontend' test",
+		"typecheck": "bun --filter 'posta-shared' --filter 'posta-backend' typecheck && bun --filter 'frontend' check",
 		"lint": "bun --filter 'frontend' lint",
 		"verify": "bun install && bun run test && bun run typecheck"
 	},

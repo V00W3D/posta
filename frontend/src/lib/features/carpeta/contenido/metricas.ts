@@ -2,28 +2,26 @@
 // ROLE: Cifras medidas del repo — única fuente para números en la carpeta.
 // RESPONSIBILITY: Centralizar cada cifra con su fecha de medición. Nada de
 //                  números hardcodeados repetidos en las secciones.
-//                  Endpoints = entradas del registro único
-//                  (backend/src/utils/routes.rs::all_routes): 9 de auth
-//                  (register, login, logout, 4 verify, 2 recovery) + 14 de postas
-//                  (listar, detalle, crear, editar, posicion, resolver,
-//                  borrar, 2 mensajes, encuentro, categorías,
-//                  plantilla, zona/verificar, zonas) + 4 de borradores
-//                  (crear, turno, publicar, descartar) + 1 de voz
-//                  (POST /voz/transcribir, WAV→texto whisper-tiny local) +
-//                  3 de admin (listar, rol, baja) + GET/HEAD / de salud
-//                  (liveness) + GET /lista (readiness) = 35.
+//                  Endpoints = rutas reales del backend-ts (Hono):
+//                  10 de auth (register, login, logout, refresh,
+//                  4 verify, 2 recovery) + 14 de postas (listar,
+//                  detalle, crear, editar, posicion, resolver, borrar,
+//                  2 mensajes, encuentro, categorías, plantilla, zonas,
+//                  zona/verificar) + 3 de admin (listar, rol, baja) +
+//                  3 de salud (GET /, HEAD /, GET /lista) +
+//                  GET /openapi.json = 31. Sin borradores ni voz.
 // DEFINES: METRICAS y METRICAS_SISTEMA (medido el 27/09/2026).
 
 export type Metrica = { valor: number; etiqueta: string; unidad?: string };
 export const METRICAS_SISTEMA: Record<string, Metrica> = {
 	testsFrontend: { valor: 122, etiqueta: 'Tests frontend', unidad: '' },
 	testsFrontendArchivos: { valor: 13, etiqueta: 'Archivos de test FE' },
-	endpoints: { valor: 35, etiqueta: 'Endpoints' },
-	tablas: { valor: 16, etiqueta: 'Tablas' },
-	vistas: { valor: 4, etiqueta: 'Vistas' },
-	funcionesDb: { valor: 4, etiqueta: 'Funciones DB' },
-	triggersDb: { valor: 7, etiqueta: 'Triggers' },
-	testsBackend: { valor: 47, etiqueta: 'Tests backend' }
+	endpoints: { valor: 31, etiqueta: 'Endpoints' },
+	tablas: { valor: 17, etiqueta: 'Tablas' },
+	vistas: { valor: 0, etiqueta: 'Vistas' },
+	funcionesDb: { valor: 0, etiqueta: 'Funciones DB' },
+	triggersDb: { valor: 0, etiqueta: 'Triggers' },
+	testsBackend: { valor: 44, etiqueta: 'Tests backend' }
 };
 
 /** Cifras verificadas en el repo el 27/09/2026. Si cambian, se cambian acá. */
