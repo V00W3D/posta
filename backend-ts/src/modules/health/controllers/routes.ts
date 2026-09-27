@@ -1,30 +1,17 @@
 // TYPE: Functional
-// ROLE: Rutas de salud: liveness GET / + HEAD / y readiness GET /lista.
-// RESPONSIBILITY: Exponer las sondas con Cache-Control: no-store delegando a services.
+// ROLE: Composición de sondas de salud: monta los 3 sub-routers sin lógica propia.
+// RESPONSIBILITY: Componer GET / + HEAD / + GET /lista en healthRoutes.
 // MAIN OPERATION: healthRoutes monta las tres sondas finas.
 
 import { Hono } from "hono";
-import { estadoLiveness, estadoReadiness } from "../services/salud.ts";
+import { raizRoute } from "./raiz.ts";
+import { raizHeadRoute } from "./raiz-head.ts";
+import { listaRoute } from "./lista.ts";
 
 export function healthRoutes(): Hono {
   const app = new Hono();
-
-  app.get("/", (c) => {
-    c.header("Cache-Control", "no-store");
-    const { status, cuerpo } = estadoLiveness();
-    return c.json(cuerpo, status as 200);
-  });
-
-  app.on("HEAD", ["/"], (c) => {
-    c.header("Cache-Control", "no-store");
-    return c.body(null, 200);
-  });
-
-  app.get("/lista", async (c) => {
-    c.header("Cache-Control", "no-store");
-    const { status, cuerpo } = await estadoReadiness();
-    return c.json(cuerpo, status as 200);
-  });
-
+  app.route("/", raizRoute());
+  app.route("/", raizHeadRoute());
+  app.route("/", listaRoute());
   return app;
 }
