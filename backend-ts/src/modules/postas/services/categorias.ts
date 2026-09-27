@@ -3,12 +3,19 @@
 // RESPONSIBILITY: Listar categorías activas, sin nada de HTTP.
 // MAIN OPERATION: listarCategorias — catálogo público.
 
-import { query } from '../../../db.ts';
+import { asc, eq } from 'drizzle-orm';
+import { orm } from '../../../db.ts';
+import { categorias } from '../../../schema.ts';
 
 // Catálogos públicos.
 export async function listarCategorias(): Promise<Record<string, unknown>[]> {
-	return query(
-		`SELECT slug, label_es, accent_hex FROM categorias WHERE active = TRUE ORDER BY sort_order, slug`,
-		[]
-	);
+	return orm()
+		.select({
+			slug: categorias.slug,
+			label_es: categorias.labelEs,
+			accent_hex: categorias.accentHex
+		})
+		.from(categorias)
+		.where(eq(categorias.active, true))
+		.orderBy(asc(categorias.sortOrder), asc(categorias.slug));
 }

@@ -5,7 +5,10 @@
 
 import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import { queryOpt } from '../../db.ts';
+import { and, eq, gt, isNull } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
+import { orm } from '../../db.ts';
+import { roles, sessions, users } from '../../schema.ts';
 import { hashToken } from '../../crypto.ts';
 import { loadConfig, origenPermitido } from '../../config/index.ts';
 
@@ -25,13 +28,22 @@ function bearerToken(c: Context): string {
 // Sin header o sesión caída es 401, sin decir cuál (espejo de utils/auth.rs).
 async function sesionDePortador(c: Context): Promise<AuthUser> {
 	const hash = hashToken(bearerToken(c));
-	const row = await queryOpt<{ user_id: string; id: string }>(
-		`SELECT s.user_id, s.id FROM sessions s JOIN users u ON u.id = s.user_id
-     WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > now() AND u.deleted = FALSE`,
-		[hash]
-	);
+	const filas = await orm()
+		.select({ userId: sessions.userId, id: sessions.id })
+		.from(sessions)
+		.innerJoin(users, eq(users.id, sessions.userId))
+		.where(
+			and(
+				eq(sessions.tokenHash, hash),
+				isNull(sessions.revokedAt),
+				gt(sessions.expiresAt, sql`now()`),
+				eq(users.deleted, false)
+			)
+		)
+		.limit(1);
+	const row = filas[0];
 	if (!row) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return { userId: row.user_id, sessionId: row.id };
+	return { userId: row.userId, sessionId: row.id };
 }
 
 /** Middleware: exige sesión Bearer y deja el usuario en c.get("user"). */
@@ -44,11 +56,13 @@ export async function requerirSesion(c: Context, next: Next): Promise<Response |
 /** Middleware: exige sesión + rol admin y deja el usuario en c.get("user"). */
 export async function requerirAdmin(c: Context, next: Next): Promise<Response | void> {
 	const me = await sesionDePortador(c);
-	const row = await queryOpt<{ rol: string }>(
-		`SELECT r.name AS rol FROM users u JOIN roles r ON r.id = u.role_id
-     WHERE u.id = $1 AND u.deleted = FALSE`,
-		[me.userId]
-	);
+	const filas = await orm()
+		.select({ rol: roles.name })
+		.from(users)
+		.innerJoin(roles, eq(roles.id, users.roleId))
+		.where(and(eq(users.id, me.userId), eq(users.deleted, false)))
+		.limit(1);
+	const row = filas[0];
 	if (!row || row.rol !== 'admin') throw new HTTPException(403, { message: 'Prohibido' });
 	c.set('user', me);
 	await next();

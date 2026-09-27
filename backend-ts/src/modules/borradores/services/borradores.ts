@@ -3,15 +3,16 @@
 // RESPONSIBILITY: Detectar categoría/slots, preguntar lo que falta y publicar al completar, sin nada de HTTP.
 // MAIN OPERATION: abrirBorrador, sumarTurno, publicarBorrador (idempotente) y descartarBorrador.
 
-import { query, queryOpt, queryOne, execute, log } from '../../../db.ts';
+import { and, eq, sql } from 'drizzle-orm';
+import { orm, log } from '../../../db.ts';
 import { HTTPException } from 'hono/http-exception';
 import {
 	esquemaDe,
 	crearPosta,
-	type PostaRow,
-	COLUMNAS,
+	postaActivaPorId,
 	postaJson
 } from '../../postas/services/store.ts';
+import { postaBorradorMensajes, postaBorradores } from '../../../schema.ts';
 
 export interface Estado {
 	categoria: string;
@@ -316,10 +317,18 @@ function salida(
 }
 
 async function leerEstado(userId: string, id: string): Promise<Estado> {
-	const r = await queryOpt<{ contenido: string }>(
-		`SELECT contenido::TEXT AS contenido FROM posta_borradores WHERE id = $1 AND autor_id = $2 AND estado = 'pendiente'`,
-		[id, userId]
-	);
+	const filas = await orm()
+		.select({ contenido: sql<string>`${postaBorradores.contenido}::TEXT`.as('contenido') })
+		.from(postaBorradores)
+		.where(
+			and(
+				eq(postaBorradores.id, id),
+				eq(postaBorradores.autorId, userId),
+				eq(postaBorradores.estado, 'pendiente')
+			)
+		)
+		.limit(1);
+	const r = filas[0];
 	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
 	try {
 		return JSON.parse(r.contenido) as Estado;
@@ -329,17 +338,19 @@ async function leerEstado(userId: string, id: string): Promise<Estado> {
 }
 
 async function guardarMensajes(id: string, mensajes: Array<[string, string]>): Promise<void> {
-	const max = await queryOne<{ maximo: string }>(
-		`SELECT COALESCE(MAX(position), 0) AS maximo FROM posta_borrador_mensajes WHERE borrador_id = $1`,
-		[id]
-	);
-	let pos = Number(max.maximo);
+	const maxFilas = await orm()
+		.select({ maximo: sql<string>`COALESCE(MAX(${postaBorradorMensajes.position}), 0)`.as('maximo') })
+		.from(postaBorradorMensajes)
+		.where(eq(postaBorradorMensajes.borradorId, id));
+	let pos = Number(maxFilas[0]?.maximo ?? 0);
 	for (const [texto, rol] of mensajes) {
 		pos += 1;
-		await execute(
-			`INSERT INTO posta_borrador_mensajes (borrador_id, rol, contenido, position) VALUES ($1,$2,$3,$4)`,
-			[id, rol, texto, pos]
-		);
+		await orm().insert(postaBorradorMensajes).values({
+			borradorId: id,
+			rol,
+			contenido: texto,
+			position: pos
+		});
 	}
 }
 
@@ -362,10 +373,15 @@ export async function abrirBorrador(
 	juntarSlots(estado, texto);
 	const esquema = (await esquemaDe(estado.categoria)) as Renglon[];
 	const respuesta = responder(estado, texto, esquema);
-	const fila = await queryOne<{ id: string }>(
-		`INSERT INTO posta_borradores (autor_id, contenido) VALUES ($1, ($2::TEXT)::JSONB) RETURNING id`,
-		[userId, JSON.stringify(estado)]
-	);
+	const ins = await orm()
+		.insert(postaBorradores)
+		.values({
+			autorId: userId,
+			contenido: sql`(${JSON.stringify(estado)}::TEXT)::JSONB`
+		} as never)
+		.returning({ id: postaBorradores.id });
+	const fila = ins[0];
+	if (!fila) throw new HTTPException(500, { message: 'Error interno del servidor' });
 	await guardarMensajes(fila.id, [
 		[texto, 'usuario'],
 		[respuesta, 'agente']
@@ -389,10 +405,10 @@ export async function sumarTurno(
 	juntarSlots(estado, texto);
 	const esquema = (await esquemaDe(estado.categoria)) as Renglon[];
 	const respuesta = responder(estado, texto, esquema);
-	await execute(
-		`UPDATE posta_borradores SET contenido = ($3::TEXT)::JSONB WHERE id = $1 AND autor_id = $2`,
-		[id, userId, JSON.stringify(estado)]
-	);
+	await orm()
+		.update(postaBorradores)
+		.set({ contenido: sql`(${JSON.stringify(estado)}::TEXT)::JSONB` as never })
+		.where(and(eq(postaBorradores.id, id), eq(postaBorradores.autorId, userId)));
 	await guardarMensajes(id, [
 		[texto, 'usuario'],
 		[respuesta, 'agente']
@@ -405,14 +421,20 @@ export async function publicarBorrador(
 	userId: string,
 	id: string
 ): Promise<{ posta: Record<string, unknown>; location: string }> {
-	const ya = await queryOpt<{ posta_resultante_id: string | null }>(
-		`SELECT posta_resultante_id FROM posta_borradores WHERE id = $1 AND autor_id = $2 AND estado = 'aprobado'`,
-		[id, userId]
-	);
-	if (ya?.posta_resultante_id) {
-		const p = await queryOpt<PostaRow>(`SELECT ${COLUMNAS} FROM v_postas_activas WHERE id = $1`, [
-			ya.posta_resultante_id
-		]);
+	const yaFilas = await orm()
+		.select({ postaResultanteId: postaBorradores.postaResultanteId })
+		.from(postaBorradores)
+		.where(
+			and(
+				eq(postaBorradores.id, id),
+				eq(postaBorradores.autorId, userId),
+				eq(postaBorradores.estado, 'aprobado')
+			)
+		)
+		.limit(1);
+	const ya = yaFilas[0];
+	if (ya?.postaResultanteId) {
+		const p = await postaActivaPorId(ya.postaResultanteId);
 		if (!p) throw new HTTPException(404, { message: 'No encontrado' });
 		return { posta: postaJson(p), location: `/postas/${p.id}` };
 	}
@@ -452,19 +474,32 @@ export async function publicarBorrador(
 		items
 	});
 	const pid = posta['id'] as string;
-	const n = await execute(
-		`UPDATE posta_borradores SET estado = 'aprobado', posta_resultante_id = $2 WHERE id = $1 AND autor_id = $3 AND estado = 'pendiente'`,
-		[id, pid, userId]
-	);
-	if (n === 0) {
-		const otra = await queryOpt<{ posta_resultante_id: string | null }>(
-			`SELECT posta_resultante_id FROM posta_borradores WHERE id = $1 AND autor_id = $2 AND estado = 'aprobado'`,
-			[id, userId]
-		);
-		if (otra?.posta_resultante_id) {
-			const p = await queryOpt<PostaRow>(`SELECT ${COLUMNAS} FROM v_postas_activas WHERE id = $1`, [
-				otra.posta_resultante_id
-			]);
+	const devueltas = await orm()
+		.update(postaBorradores)
+		.set({ estado: 'aprobado', postaResultanteId: pid })
+		.where(
+			and(
+				eq(postaBorradores.id, id),
+				eq(postaBorradores.autorId, userId),
+				eq(postaBorradores.estado, 'pendiente')
+			)
+		)
+		.returning({ id: postaBorradores.id });
+	if (devueltas.length === 0) {
+		const otraFilas = await orm()
+			.select({ postaResultanteId: postaBorradores.postaResultanteId })
+			.from(postaBorradores)
+			.where(
+				and(
+					eq(postaBorradores.id, id),
+					eq(postaBorradores.autorId, userId),
+					eq(postaBorradores.estado, 'aprobado')
+				)
+			)
+			.limit(1);
+		const otra = otraFilas[0];
+		if (otra?.postaResultanteId) {
+			const p = await postaActivaPorId(otra.postaResultanteId);
 			if (!p) throw new HTTPException(404, { message: 'No encontrado' });
 			return { posta: postaJson(p), location: `/postas/${p.id}` };
 		}
@@ -479,10 +514,17 @@ export async function descartarBorrador(
 	userId: string,
 	id: string
 ): Promise<{ borrador_id: string; estado: string }> {
-	const n = await execute(
-		`UPDATE posta_borradores SET estado = 'descartado' WHERE id = $1 AND autor_id = $2 AND estado = 'pendiente'`,
-		[id, userId]
-	);
-	if (n === 0) throw new HTTPException(404, { message: 'No encontrado' });
+	const devueltas = await orm()
+		.update(postaBorradores)
+		.set({ estado: 'descartado' })
+		.where(
+			and(
+				eq(postaBorradores.id, id),
+				eq(postaBorradores.autorId, userId),
+				eq(postaBorradores.estado, 'pendiente')
+			)
+		)
+		.returning({ id: postaBorradores.id });
+	if (devueltas.length === 0) throw new HTTPException(404, { message: 'No encontrado' });
 	return { borrador_id: id, estado: 'descartado' };
 }

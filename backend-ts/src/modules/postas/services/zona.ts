@@ -3,7 +3,9 @@
 // RESPONSIBILITY: Listar zonas y verificar puntos contra polígonos, sin nada de HTTP.
 // MAIN OPERATION: listarZonas y verificarZona — catálogo y dentro/fuera con zona (contiene/decidirZona puras).
 
-import { query } from '../../../db.ts';
+import { asc, isNotNull, sql } from 'drizzle-orm';
+import { orm } from '../../../db.ts';
+import { zones } from '../../../schema.ts';
 
 export type Boundary = Array<[number, number]>;
 
@@ -41,7 +43,10 @@ export function decidirZona(
 }
 
 export async function listarZonas(): Promise<Record<string, unknown>[]> {
-	return query(`SELECT code, name, country FROM zones ORDER BY code`, []);
+	return orm()
+		.select({ code: zones.code, name: zones.name, country: zones.country })
+		.from(zones)
+		.orderBy(asc(zones.code));
 }
 
 export interface ZonaVerificada {
@@ -53,10 +58,15 @@ export interface ZonaVerificada {
 
 // Verifica un punto contra los polígonos publicados.
 export async function verificarZona(lat: number, lng: number): Promise<ZonaVerificada> {
-	const bounds = await query<{ name: string; code: string; country: string; boundary: string }>(
-		`SELECT name, code, country, boundary::TEXT AS boundary FROM zones WHERE boundary IS NOT NULL`,
-		[]
-	);
+	const bounds = await orm()
+		.select({
+			name: zones.name,
+			code: zones.code,
+			country: zones.country,
+			boundary: sql<string>`${zones.boundary}::TEXT`.as('boundary')
+		})
+		.from(zones)
+		.where(isNotNull(zones.boundary));
 	for (const b of bounds) {
 		let poly: unknown = null;
 		try {

@@ -3,9 +3,11 @@
 // RESPONSIBILITY: Crear usuario, sexos y nombres en una transacción, sin nada de HTTP.
 // MAIN OPERATION: registrar — crea la cuenta; falla si (duplicado, rol/sexo inválido).
 
+import { eq } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import { hashPassword } from '../../../crypto.ts';
-import { queryOpt, queryOne, log } from '../../../db.ts';
-import { tx } from '../../../db.ts';
+import { orm, log } from '../../../db.ts';
+import { roles, sexes, userNames, users } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
 import { normalizarRegister, type RegisterInput } from '../contracts/register.ts';
 
@@ -17,26 +19,42 @@ export async function registrar(input: RegisterInput): Promise<string> {
 			message: 'Datos inválidos: ' + 'last_names: de 1 a 10 apellidos'
 		});
 	const passHash = await hashPassword(norm.password);
-	const userId = await tx(async (t) => {
-		const rol = await t.queryOne<{ id: string }>(`SELECT id FROM roles WHERE name = 'user'`, []);
+	const userId = await orm().transaction(async (t) => {
+		const rolFilas = await t
+			.select({ id: roles.id })
+			.from(roles)
+			.where(eq(roles.name, 'user'))
+			.limit(1);
+		const rol = rolFilas[0];
 		if (!rol?.id) throw new HTTPException(500, { message: 'Error interno del servidor' });
 		let sexId: string | null = null;
-		if (norm.sex ?? 'otro') {
-			const s = await t.queryOpt<{ id: string }>(`SELECT id FROM sexes WHERE name = $1`, [
-				norm.sex ?? 'otro'
-			]);
-			if (!s) {
-				const ins = await t.query<{ id: string }>(
-					`INSERT INTO sexes (name) VALUES ($1) ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name RETURNING id`,
-					[norm.sex ?? 'otro']
-				);
-				sexId = ins[0]?.id ?? null;
-			} else sexId = s.id;
-		}
-		const u = await t.queryOne<{ id: string }>(
-			`INSERT INTO users (username, pass_hash, email, role_id, phone, sex_id) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
-			[norm.username, passHash, norm.email, rol.id, norm.phone ?? null, sexId]
-		);
+		const sexName = norm.sex ?? 'otro';
+		const sFilas = await t
+			.select({ id: sexes.id })
+			.from(sexes)
+			.where(eq(sexes.name, sexName))
+			.limit(1);
+		if (!sFilas[0]) {
+			const ins = await t
+				.insert(sexes)
+				.values({ name: sexName })
+				.onConflictDoUpdate({ target: sexes.name, set: { name: sql`EXCLUDED.name` } })
+				.returning({ id: sexes.id });
+			sexId = ins[0]?.id ?? null;
+		} else sexId = sFilas[0].id;
+		const ins = await t
+			.insert(users)
+			.values({
+				username: norm.username,
+				passHash,
+				email: norm.email,
+				roleId: rol.id,
+				phone: norm.phone ?? null,
+				sexId
+			})
+			.returning({ id: users.id });
+		const u = ins[0];
+		if (!u) throw new HTTPException(500, { message: 'Error interno del servidor' });
 		const nombres: Array<[string, string, number]> = [
 			['first', norm.first_name, 1],
 			...(norm.middle_names ?? []).map((n, i): [string, string, number] => [
@@ -47,10 +65,7 @@ export async function registrar(input: RegisterInput): Promise<string> {
 			...norm.last_names.map((n, i): [string, string, number] => ['last', n, i + 1])
 		];
 		for (const [k, n, p] of nombres) {
-			await t.execute(
-				`INSERT INTO user_names (user_id, kind, name, position) VALUES ($1,$2,$3,$4)`,
-				[u.id, k, n, p]
-			);
+			await t.insert(userNames).values({ userId: u.id, kind: k, name: n, position: p });
 		}
 		return u.id as string;
 	});

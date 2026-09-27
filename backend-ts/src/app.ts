@@ -7,7 +7,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { timeout } from 'hono/timeout';
 import { HTTPException } from 'hono/http-exception';
-import { log } from './db.ts';
+import { log, fromDbError } from './db.ts';
 import { loadConfig, isCorsOpen } from './config/index.ts';
 import { healthRoutes } from './modules/health/routes.ts';
 import { openApiDoc } from './modules/health/contracts/openapi.ts';
@@ -123,6 +123,9 @@ export function createApp(): Hono<{ Variables: { requestId: string } }> {
 			causa: String((e as Error)?.message ?? e),
 			requestId: rid
 		});
+		// Borde Drizzle: el error crudo de Postgres llega envuelto (cause); si mapea a 4xx se responde eso.
+		const mapeado = fromDbError(e);
+		if (mapeado.status >= 400 && mapeado.status < 500) throw mapeado;
 		return c.json({ error: { code: 'INTERNAL', message: 'Error interno del servidor' } }, 500);
 	});
 

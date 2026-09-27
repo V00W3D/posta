@@ -1,15 +1,19 @@
 // TYPE: Functional
 // ROLE: Puerta única al pool Postgres del backend-ts (misma DB que el Rust).
 // RESPONSIBILITY: Exponer pool perezoso, query helpers y tx (el log vive en logs.ts).
-// MAIN OPERATION: query/queryOne/queryOpt/execute/tx contra DATABASE_URL (un solo pool: dos pools partirían transacciones y rate de conexiones).
-// MAIN OPERATION: query/queryOne/queryOpt/execute/tx contra DATABASE_URL (un solo pool: dos pools partirían transacciones y rate de conexiones).
+// MAIN OPERATION: orm() Drizzle relacional sobre el pool único + query("SELECT 1") solo para salud.
+// Usos crudos restantes: query("SELECT 1") en salud (sonda) y los helpers query/queryOne/queryOpt/execute/tx
+// conservados como compat para flujos con SQL no expresable en Drizzle (documentados por uso); el resto migra a orm().
 // Vive arriba (src/) y no en un módulo porque todos los módulos lo usan: es la única excepción al "nada compartido" (múltiples pools serían un bug).
 
 import postgres, { type Sql } from 'postgres';
+import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import { HTTPException } from 'hono/http-exception';
 import { logError, logInfo, logWarn } from './logs.ts';
+import * as schema from './schema.ts';
 
 let sql: Sql | undefined;
+let ormDb: PostgresJsDatabase<typeof schema> | undefined;
 
 /** Pool perezoso contra la misma DB (DATABASE_URL). Se crea al primer uso. */
 export function db(): Sql {
@@ -27,7 +31,14 @@ export async function closeDb(): Promise<void> {
 	if (sql) {
 		await sql.end();
 		sql = undefined;
+		ormDb = undefined;
 	}
+}
+
+/** Drizzle relacional sobre el mismo pool (única vía de queries salvo salud SELECT 1). */
+export function orm(): PostgresJsDatabase<typeof schema> {
+	if (!ormDb) ormDb = drizzle(db(), { schema });
+	return ormDb;
 }
 
 /** Compat: misma firma de siempre, pero emite vía logs.ts (único emisor JSON). Sin PII. */
@@ -43,20 +54,25 @@ export function log(
 	else logInfo(rid, msg, rest);
 }
 
-/** Mapea errores de postgres (porsager) una sola vez: unique → 409, check/FK → 400. */
+/** Mapea errores de postgres (porsager) una sola vez: unique → 409, check/FK → 400.
+ * Desenvuelve Drizzle (el code real vive en cause) hasta 3 niveles. */
 export function fromDbError(e: unknown): HTTPException {
-	const err = e as { code?: string; constraint_name?: string; message?: string };
-	const code = err?.code ?? '';
-	if (code === '23505') {
-		const c = err.constraint_name ?? '';
-		if (c.includes('username')) return new HTTPException(409, { message: 'El username ya existe' });
-		if (c.includes('email')) return new HTTPException(409, { message: 'El email ya existe' });
-		return new HTTPException(409, { message: 'El recurso ya existe' });
-	}
-	if (code === '23503' || code === '23502' || code === '23514') {
-		return new HTTPException(400, {
-			message: `Datos inválidos: dato inválido (${err.constraint_name ?? code})`
-		});
+	let cur: unknown = e;
+	for (let i = 0; i < 3 && cur; i++) {
+		const err = cur as { code?: string; constraint_name?: string; message?: string };
+		const code = err?.code ?? '';
+		if (code === '23505') {
+			const c = err.constraint_name ?? '';
+			if (c.includes('username')) return new HTTPException(409, { message: 'El username ya existe' });
+			if (c.includes('email')) return new HTTPException(409, { message: 'El email ya existe' });
+			return new HTTPException(409, { message: 'El recurso ya existe' });
+		}
+		if (code === '23503' || code === '23502' || code === '23514') {
+			return new HTTPException(400, {
+				message: `Datos inválidos: dato inválido (${err.constraint_name ?? code})`
+			});
+		}
+		cur = (cur as { cause?: unknown })?.cause;
 	}
 	return new HTTPException(500, { message: 'Error interno del servidor' });
 }

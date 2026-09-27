@@ -3,8 +3,11 @@
 // RESPONSIBILITY: Emitir y confirmar códigos por canal al log, sin nada de HTTP.
 // MAIN OPERATION: pedir/confirmarVerificacion — emite y valida; falla si (400 destino, 401 código, 429 reintentos).
 
+import { and, eq, gt, isNull } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import { hashToken, ctEq } from '../../../crypto.ts';
-import { queryOpt, execute, log } from '../../../db.ts';
+import { orm, log } from '../../../db.ts';
+import { userTokens, users } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
 import { anotar, limpiar } from './limites.ts';
 import { codigo6, enmascarar } from './codigos.ts';
@@ -27,14 +30,18 @@ export async function pedirVerificacion(
 		throw new HTTPException(400, { message: 'Datos inválidos: ' + 'el teléfono es muy corto' });
 	}
 	const code = codigo6();
-	await execute(`DELETE FROM user_tokens WHERE user_id = $1 AND kind = $2 AND used_at IS NULL`, [
+	await orm()
+		.delete(userTokens)
+		.where(
+			and(eq(userTokens.userId, userId), eq(userTokens.kind, kind), isNull(userTokens.usedAt))
+		);
+	await orm().insert(userTokens).values({
 		userId,
-		kind
-	]);
-	await execute(
-		`INSERT INTO user_tokens (user_id, kind, token_hash, payload, expires_at) VALUES ($1,$2,$3,$4, NOW() + ($5::INTEGER * INTERVAL '1 minute'))`,
-		[userId, kind, hashToken(code), dest, 15]
-	);
+		kind,
+		tokenHash: hashToken(code),
+		payload: dest,
+		expiresAt: sql`NOW() + (15 * INTERVAL '1 minute')`
+	} as never);
 	log('info', 'código de verificación enviado (sin SMTP/SMS real)', { destino: enmascarar(dest) });
 	return VERIFY_SECS;
 }
@@ -46,15 +53,31 @@ export async function confirmarVerificacion(
 	columna: 'vemail' | 'vphone',
 	code: string
 ): Promise<void> {
-	const row = await queryOpt<{ id: string; token_hash: string; payload: string | null }>(
-		`SELECT id, token_hash, payload FROM user_tokens WHERE user_id = $1 AND kind = $2 AND used_at IS NULL AND expires_at > now()`,
-		[userId, kind]
-	);
+	const filas = await orm()
+		.select({
+			id: userTokens.id,
+			tokenHash: userTokens.tokenHash,
+			payload: userTokens.payload
+		})
+		.from(userTokens)
+		.where(
+			and(
+				eq(userTokens.userId, userId),
+				eq(userTokens.kind, kind),
+				isNull(userTokens.usedAt),
+				gt(userTokens.expiresAt, sql`now()`)
+			)
+		)
+		.limit(1);
+	const row = filas[0];
 	if (!row) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	if (!ctEq(row.token_hash, hashToken(code.trim()))) {
+	if (!ctEq(row.tokenHash, hashToken(code.trim()))) {
 		const espera = anotar(`verify:${kind}`, `${userId}:${kind}`);
 		if (espera != null) {
-			await execute(`UPDATE user_tokens SET used_at = now() WHERE id = $1`, [row.id]);
+			await orm()
+				.update(userTokens)
+				.set({ usedAt: sql`now()` })
+				.where(eq(userTokens.id, row.id));
 			throw new HTTPException(429, {
 				message: 'Demasiados intentos',
 				cause: { retryAfterSecs: espera }
@@ -63,6 +86,9 @@ export async function confirmarVerificacion(
 		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	}
 	limpiar(`verify:${kind}`, `${userId}:${kind}`);
-	await execute(`UPDATE user_tokens SET used_at = now() WHERE id = $1`, [row.id]);
-	await execute(`UPDATE users SET ${columna} = $2 WHERE id = $1`, [userId, row.payload ?? '']);
+	await orm().update(userTokens).set({ usedAt: sql`now()` }).where(eq(userTokens.id, row.id));
+	await orm()
+		.update(users)
+		.set(columna === 'vemail' ? { vemail: row.payload ?? '' } : { vphone: row.payload ?? '' })
+		.where(eq(users.id, userId));
 }

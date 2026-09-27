@@ -1,17 +1,24 @@
 // TYPE: Functional
 // ROLE: Lógica de admin espejo del Rust: listar usuarios, cambiar rol y baja (último resguardo).
-// RESPONSIBILITY: Operar usuarios con Drizzle/SQL sin nada de HTTP; frena con 409 lo que deje sin admin.
+// RESPONSIBILITY: Operar usuarios con Drizzle sin nada de HTTP; frena con 409 lo que deje sin admin.
 // MAIN OPERATION: listarUsuarios, cambiarRol y darDeBaja (el controller exige AdminUser y loguea).
 
-import { query, queryOpt, queryOne, execute } from '../../../db.ts';
+import { and, desc, eq, sql } from 'drizzle-orm';
+import { orm } from '../../../db.ts';
 import { HTTPException } from 'hono/http-exception';
+import { roles, users } from '../../../schema.ts';
 
 async function esUltimoAdmin(id: string): Promise<boolean> {
-	const r = await queryOne<{ otros: string; propio: string }>(
-		`SELECT COUNT(*) FILTER (WHERE u.id <> $1) AS otros, COUNT(*) FILTER (WHERE u.id = $1) AS propio
-     FROM users u JOIN roles r ON r.id = u.role_id WHERE r.name = 'admin' AND u.deleted = FALSE`,
-		[id]
-	);
+	const filas = await orm()
+		.select({
+			otros: sql<string>`COUNT(*) FILTER (WHERE ${users.id} <> ${id})`.as('otros'),
+			propio: sql<string>`COUNT(*) FILTER (WHERE ${users.id} = ${id})`.as('propio')
+		})
+		.from(users)
+		.innerJoin(roles, eq(roles.id, users.roleId))
+		.where(and(eq(roles.name, 'admin'), eq(users.deleted, false)));
+	const r = filas[0];
+	if (!r) return false;
 	return Number(r.propio) > 0 && Number(r.otros) + Number(r.propio) <= 1;
 }
 
@@ -28,11 +35,20 @@ export async function listarUsuarios(
 		throw new HTTPException(400, {
 			message: 'Datos inválidos: ' + 'offset: offset no es negativo'
 		});
-	return query(
-		`SELECT u.id, u.username, u.email, r.name AS role, u.created_at FROM users u JOIN roles r ON r.id = u.role_id
-     WHERE u.deleted = FALSE ORDER BY u.created_at DESC LIMIT $1 OFFSET $2`,
-		[limit, offset]
-	);
+	return orm()
+		.select({
+			id: users.id,
+			username: users.username,
+			email: users.email,
+			role: roles.name,
+			created_at: users.createdAt
+		})
+		.from(users)
+		.innerJoin(roles, eq(roles.id, users.roleId))
+		.where(eq(users.deleted, false))
+		.orderBy(desc(users.createdAt))
+		.limit(limit)
+		.offset(offset);
 }
 
 // Cambia el rol (admin|user); al último admin es 409.
@@ -45,17 +61,33 @@ export async function cambiarRol(id: string, roleRaw: string): Promise<Record<st
 			message: 'no podés sacarle el rol al último admin, pasale primero el rol a otro'
 		});
 	}
-	const tocadas = await execute(
-		`UPDATE users SET role_id = (SELECT id FROM roles WHERE name = $2) WHERE id = $1 AND deleted = FALSE`,
-		[id, role]
-	);
-	if (tocadas === 0) throw new HTTPException(404, { message: 'No encontrado' });
-	const fila = await queryOpt(
-		`SELECT u.id, u.username, u.email, r.name AS role, u.created_at FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = $1`,
-		[id]
-	);
+	const rolFilas = await orm()
+		.select({ id: roles.id })
+		.from(roles)
+		.where(eq(roles.name, role))
+		.limit(1);
+	if (!rolFilas[0]) throw new HTTPException(400, { message: 'Datos inválidos: ' + 'role vale admin o user' });
+	const devueltas = await orm()
+		.update(users)
+		.set({ roleId: rolFilas[0].id })
+		.where(and(eq(users.id, id), eq(users.deleted, false)))
+		.returning({ id: users.id });
+	if (devueltas.length === 0) throw new HTTPException(404, { message: 'No encontrado' });
+	const filas = await orm()
+		.select({
+			id: users.id,
+			username: users.username,
+			email: users.email,
+			role: roles.name,
+			created_at: users.createdAt
+		})
+		.from(users)
+		.innerJoin(roles, eq(roles.id, users.roleId))
+		.where(eq(users.id, id))
+		.limit(1);
+	const fila = filas[0];
 	if (!fila) throw new HTTPException(404, { message: 'No encontrado' });
-	return fila;
+	return fila as Record<string, unknown>;
 }
 
 // Baja lógica; al último admin es 409.
@@ -65,9 +97,10 @@ export async function darDeBaja(id: string): Promise<void> {
 			message: 'no podés borrar al último admin, pasale primero el rol a otro'
 		});
 	}
-	const tocadas = await execute(
-		`UPDATE users SET deleted_at = now() WHERE id = $1 AND deleted = FALSE`,
-		[id]
-	);
-	if (tocadas === 0) throw new HTTPException(404, { message: 'No encontrado' });
+	const devueltas = await orm()
+		.update(users)
+		.set({ deletedAt: sql`now()` })
+		.where(and(eq(users.id, id), eq(users.deleted, false)))
+		.returning({ id: users.id });
+	if (devueltas.length === 0) throw new HTTPException(404, { message: 'No encontrado' });
 }

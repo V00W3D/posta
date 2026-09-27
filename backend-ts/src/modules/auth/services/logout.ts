@@ -3,8 +3,11 @@
 // RESPONSIBILITY: Revocar la sesión del portador, sin nada de HTTP.
 // MAIN OPERATION: cerrarSesion — revoca; idempotente (revocar dos veces sigue siendo éxito).
 
+import { and, eq, inArray, isNull } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import { hashToken } from '../../../crypto.ts';
-import { execute, log } from '../../../db.ts';
+import { orm, log } from '../../../db.ts';
+import { refreshTokens, sessions } from '../../../schema.ts';
 
 // Cierra la sesión del portador + familia del refresh.
 export async function cerrarSesion(
@@ -13,14 +16,22 @@ export async function cerrarSesion(
 	refreshCrudo: string | null,
 	ip: string
 ): Promise<void> {
-	await execute(`UPDATE sessions SET revoked_at = now() WHERE id = $1 AND revoked_at IS NULL`, [
-		sessionId
-	]);
+	await orm()
+		.update(sessions)
+		.set({ revokedAt: sql`now()` })
+		.where(and(eq(sessions.id, sessionId), isNull(sessions.revokedAt)));
 	if (refreshCrudo) {
-		await execute(
-			`UPDATE refresh_tokens SET revocado_at = now() WHERE familia IN (SELECT familia FROM refresh_tokens WHERE token_hash = $1) AND revocado_at IS NULL`,
-			[hashToken(refreshCrudo.trim())]
-		);
+		const fams = await orm()
+			.select({ familia: refreshTokens.familia })
+			.from(refreshTokens)
+			.where(eq(refreshTokens.tokenHash, hashToken(refreshCrudo.trim())));
+		const lista = [...new Set(fams.map((f) => f.familia))];
+		if (lista.length > 0) {
+			await orm()
+				.update(refreshTokens)
+				.set({ revocadoAt: sql`now()` })
+				.where(and(inArray(refreshTokens.familia, lista), isNull(refreshTokens.revocadoAt)));
+		}
 	}
 	log('info', 'sesión cerrada', { userId, ip });
 }

@@ -3,23 +3,43 @@
 // RESPONSIBILITY: Listar/publicar mensajes con detecciones y fijar encuentros, sin HTTP.
 // MAIN OPERATION: listar/crearMensaje y fijarEncuentro (solo participantes); falla si (404, 400 cuerpo).
 
-import { query, queryOpt, queryOne, execute } from '../../../db.ts';
+import { and, asc, eq, gt, isNull, or, sql } from 'drizzle-orm';
+import { orm } from '../../../db.ts';
 import { HTTPException } from 'hono/http-exception';
 import { leerMensaje } from './lector.ts';
+import { postaItems, postaMensajes, postas } from '../../../schema.ts';
 import { esUuid } from './store.ts';
+
+function visible() {
+	return and(
+		eq(postas.deleted, false),
+		or(isNull(postas.expiresAt), gt(postas.expiresAt, sql`now()`))
+	);
+}
+
+async function exigirVisible(id: string): Promise<void> {
+	const filas = await orm()
+		.select({ id: postas.id })
+		.from(postas)
+		.where(and(eq(postas.id, id), visible()))
+		.limit(1);
+	if (!filas[0]) throw new HTTPException(404, { message: 'No encontrado' });
+}
 
 // Chat: lista los mensajes de la posta visible.
 export async function listarMensajes(id: string): Promise<Record<string, unknown>[]> {
 	if (!esUuid(id)) throw new HTTPException(404, { message: 'No encontrado' });
-	const vis = await queryOpt<{ id: string }>(
-		`SELECT id FROM postas WHERE id = $1 AND deleted = FALSE AND (expires_at IS NULL OR expires_at > now())`,
-		[id]
-	);
-	if (!vis) throw new HTTPException(404, { message: 'No encontrado' });
-	return query(
-		`SELECT id, author_id, cuerpo, created_at FROM posta_mensajes WHERE posta_id = $1 ORDER BY created_at ASC, id ASC`,
-		[id]
-	);
+	await exigirVisible(id);
+	return orm()
+		.select({
+			id: postaMensajes.id,
+			author_id: postaMensajes.authorId,
+			cuerpo: postaMensajes.cuerpo,
+			created_at: postaMensajes.createdAt
+		})
+		.from(postaMensajes)
+		.where(eq(postaMensajes.postaId, id))
+		.orderBy(asc(postaMensajes.createdAt), asc(postaMensajes.id));
 }
 
 // Chat: publica un mensaje con detecciones del lector.
@@ -29,21 +49,24 @@ export async function crearMensaje(
 	cuerpoRaw: string
 ): Promise<{ mensaje: Record<string, unknown>; detecciones: ReturnType<typeof leerMensaje> }> {
 	if (!esUuid(id)) throw new HTTPException(404, { message: 'No encontrado' });
-	const vis = await queryOpt<{ id: string }>(
-		`SELECT id FROM postas WHERE id = $1 AND deleted = FALSE AND (expires_at IS NULL OR expires_at > now())`,
-		[id]
-	);
-	if (!vis) throw new HTTPException(404, { message: 'No encontrado' });
+	await exigirVisible(id);
 	const cuerpo = cuerpoRaw.trim();
 	if (!cuerpo || [...cuerpo].length > 1000)
 		throw new HTTPException(400, {
 			message: 'Datos inválidos: ' + 'el cuerpo mide 1 a 1000 caracteres'
 		});
-	const msg = await queryOne(
-		`INSERT INTO posta_mensajes (posta_id, author_id, cuerpo) VALUES ($1,$2,$3) RETURNING id, author_id, cuerpo, created_at`,
-		[id, userId, cuerpo]
-	);
-	return { mensaje: msg, detecciones: leerMensaje(cuerpo) };
+	const ins = await orm()
+		.insert(postaMensajes)
+		.values({ postaId: id, authorId: userId, cuerpo })
+		.returning({
+			id: postaMensajes.id,
+			author_id: postaMensajes.authorId,
+			cuerpo: postaMensajes.cuerpo,
+			created_at: postaMensajes.createdAt
+		});
+	const msg = ins[0];
+	if (!msg) throw new HTTPException(500, { message: 'Error interno del servidor' });
+	return { mensaje: msg as Record<string, unknown>, detecciones: leerMensaje(cuerpo) };
 }
 
 // Fija el encuentro (solo participantes): items date+attribute y constancia en el chat.
@@ -61,35 +84,54 @@ export async function fijarEncuentro(
 			message: 'Datos inválidos: ' + 'lugar y cuándo miden 1 a 200 caracteres'
 		});
 	}
-	const autor = await queryOpt<{ author_id: string }>(
-		`SELECT author_id FROM postas WHERE id = $1 AND deleted = FALSE`,
-		[id]
-	);
+	const autorFilas = await orm()
+		.select({ authorId: postas.authorId })
+		.from(postas)
+		.where(and(eq(postas.id, id), eq(postas.deleted, false)))
+		.limit(1);
+	const autor = autorFilas[0];
 	if (!autor) throw new HTTPException(404, { message: 'No encontrado' });
 	const participo =
-		autor.author_id === userId ||
-		(await queryOpt<{ id: string }>(
-			`SELECT id FROM posta_mensajes WHERE posta_id = $1 AND author_id = $2 LIMIT 1`,
-			[id, userId]
-		)) !== null;
+		autor.authorId === userId ||
+		(
+			await orm()
+				.select({ id: postaMensajes.id })
+				.from(postaMensajes)
+				.where(and(eq(postaMensajes.postaId, id), eq(postaMensajes.authorId, userId)))
+				.limit(1)
+		).length > 0;
 	if (!participo) throw new HTTPException(404, { message: 'No encontrado' });
-	const max = await queryOne<{ m: string }>(
-		`SELECT COALESCE(MAX(position), 0) AS m FROM posta_items WHERE posta_id = $1`,
-		[id]
-	);
-	const pos = Number(max.m) + 1;
-	await execute(
-		`INSERT INTO posta_items (posta_id, kind, label, data, position) VALUES ($1,'date','encuentro',($2::TEXT)::JSONB,$3), ($1,'attribute','lugar',($4::TEXT)::JSONB,$5)`,
-		[
-			id,
-			JSON.stringify({ start: cuando }),
-			pos,
-			JSON.stringify({ key: 'lugar_encuentro', value: lugar }),
-			pos + 1
-		]
-	);
-	return queryOne(
-		`INSERT INTO posta_mensajes (posta_id, author_id, cuerpo) VALUES ($1,$2,$3) RETURNING id, author_id, cuerpo, created_at`,
-		[id, userId, `encuentro fijado: ${lugar} — ${cuando}`]
-	);
+	const maxFilas = await orm()
+		.select({ m: sql<string>`COALESCE(MAX(${postaItems.position}), 0)`.as('m') })
+		.from(postaItems)
+		.where(eq(postaItems.postaId, id));
+	const pos = Number(maxFilas[0]?.m ?? 0) + 1;
+	await orm().insert(postaItems).values([
+		{
+			postaId: id,
+			kind: 'date',
+			label: 'encuentro',
+			data: sql`(${JSON.stringify({ start: cuando })}::TEXT)::JSONB`,
+			position: pos
+		},
+		{
+			postaId: id,
+			kind: 'attribute',
+			label: 'lugar',
+			data: sql`(${JSON.stringify({ key: 'lugar_encuentro', value: lugar })}::TEXT)::JSONB`,
+			position: pos + 1
+		}
+	] as typeof postaItems.$inferInsert[]);
+	const ins = await orm()
+		.insert(postaMensajes)
+		.values({ postaId: id, authorId: userId, cuerpo: `encuentro fijado: ${lugar} — ${cuando}` })
+		.returning({
+			id: postaMensajes.id,
+			author_id: postaMensajes.authorId,
+			cuerpo: postaMensajes.cuerpo,
+			created_at: postaMensajes.createdAt
+		});
+	const msg = ins[0];
+	if (!msg) throw new HTTPException(500, { message: 'Error interno del servidor' });
+	return msg as Record<string, unknown>;
 }

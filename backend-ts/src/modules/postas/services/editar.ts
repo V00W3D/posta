@@ -3,10 +3,13 @@
 // RESPONSIBILITY: Editar la posta propia con validación de categoría y estilo, sin HTTP.
 // MAIN OPERATION: editarPosta — edita; falla si (400 nada/lat-suelto/categoría, 404 ajena).
 
-import { queryOpt, execute, log } from '../../../db.ts';
+import { and, eq } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
+import { orm, log } from '../../../db.ts';
 import { HTTPException } from 'hono/http-exception';
 import { normalizarEstilo } from './estilo.ts';
-import { POSTA_DETALLE, type PostaRow, postaJson, esUuid } from './store.ts';
+import { categorias, postas } from '../../../schema.ts';
+import { postaDetallePorId, postaJson, esUuid } from './store.ts';
 
 // Edita la posta propia (autoría en el mismo UPDATE: ajena es 404).
 export async function editarPosta(
@@ -44,36 +47,35 @@ export async function editarPosta(
 		});
 	let categoriaId: string | null = null;
 	if (raw.categoria !== undefined) {
-		const cat = await queryOpt<{ id: string }>(
-			`SELECT id FROM categorias WHERE slug = $1 AND active = TRUE`,
-			[raw.categoria.trim()]
-		);
-		if (!cat)
+		const filas = await orm()
+			.select({ id: categorias.id })
+			.from(categorias)
+			.where(and(eq(categorias.slug, raw.categoria.trim()), eq(categorias.active, true)))
+			.limit(1);
+		if (!filas[0])
 			throw new HTTPException(400, { message: 'Datos inválidos: ' + 'categoría desconocida' });
-		categoriaId = cat.id;
+		categoriaId = filas[0].id;
 	}
 	const estiloTxt = raw.estilo === undefined ? null : JSON.stringify(normalizarEstilo(raw.estilo));
-	const tocadas = await execute(
-		`UPDATE postas SET categoria_id = COALESCE($3, categoria_id), titulo = COALESCE($4, titulo), cuerpo = COALESCE($5, cuerpo), tag = COALESCE($6, tag), foto = COALESCE($7, foto), zone = COALESCE($8, zone), lat = COALESCE($9, lat), lng = COALESCE($10, lng), estilo = COALESCE(($11::TEXT)::JSONB, estilo) WHERE id = $1 AND author_id = $2 AND deleted = FALSE`,
-		[
-			id,
-			userId,
-			categoriaId,
-			raw.titulo?.trim() ?? null,
-			raw.cuerpo?.trim() ?? null,
-			raw.tag?.trim() || null,
-			raw.foto?.trim() || null,
-			raw.zone?.trim() || null,
-			raw.lat ?? null,
-			raw.lng ?? null,
-			estiloTxt
-		]
-	);
-	if (tocadas === 0) throw new HTTPException(404, { message: 'No encontrado' });
+	// Solo las claves enviadas entran al SET (COALESCE de a una, misma semántica cruda).
+	const cambios: Record<string, unknown> = {};
+	if (categoriaId !== null) cambios['categoriaId'] = categoriaId;
+	if (raw.titulo !== undefined) cambios['titulo'] = raw.titulo.trim();
+	if (raw.cuerpo !== undefined) cambios['cuerpo'] = raw.cuerpo.trim();
+	if (raw.tag !== undefined) cambios['tag'] = raw.tag?.trim() || null;
+	if (raw.foto !== undefined) cambios['foto'] = raw.foto?.trim() || null;
+	if (raw.zone !== undefined) cambios['zone'] = raw.zone?.trim() || null;
+	if (raw.lat !== undefined) cambios['lat'] = raw.lat;
+	if (raw.lng !== undefined) cambios['lng'] = raw.lng;
+	if (estiloTxt !== null) cambios['estilo'] = sql`(${estiloTxt}::TEXT)::JSONB`;
+	const devueltas = await orm()
+		.update(postas)
+		.set(cambios as never)
+		.where(and(eq(postas.id, id), eq(postas.authorId, userId), eq(postas.deleted, false)))
+		.returning({ id: postas.id });
+	if (devueltas.length === 0) throw new HTTPException(404, { message: 'No encontrado' });
 	log('info', 'posta editada', { postaId: id });
-	const r = await queryOpt<PostaRow>(`${POSTA_DETALLE} WHERE p.id = $1 AND p.deleted = FALSE`, [
-		id
-	]);
+	const r = await postaDetallePorId(id);
 	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
 	return postaJson(r);
 }

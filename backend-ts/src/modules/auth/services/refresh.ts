@@ -3,9 +3,11 @@
 // RESPONSIBILITY: Rotar la familia con detección de reuso, sin nada de HTTP.
 // MAIN OPERATION: rotarRefresh — rota; falla si (401 ausente, vencido o reusado con familia revocada).
 
+import { and, eq, gt, isNull } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import { generateToken, hashToken } from '../../../crypto.ts';
-import { queryOpt, queryOne, execute } from '../../../db.ts';
-import { tx } from '../../../db.ts';
+import { orm } from '../../../db.ts';
+import { devices, deviceTypes, refreshTokens, sessions } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
 import { ACCESS_MINUTOS, REFRESH_DIAS } from './sesion.ts';
 
@@ -15,51 +17,71 @@ export async function rotarRefresh(
 	userAgent: string
 ): Promise<{ token: string; refreshRaw: string }> {
 	const ua = (userAgent ?? '').trim() || 'unknown';
-	const fila = await queryOpt<{
-		id: string;
-		user_id: string;
-		familia: string;
-		usado_at: string | null;
-	}>(
-		`SELECT id, user_id, familia, usado_at FROM refresh_tokens WHERE token_hash = $1 AND revocado_at IS NULL AND expira_at > now()`,
-		[hashToken(refreshCrudo.trim())]
-	);
+	const filas = await orm()
+		.select({
+			id: refreshTokens.id,
+			userId: refreshTokens.userId,
+			familia: refreshTokens.familia,
+			usadoAt: refreshTokens.usadoAt
+		})
+		.from(refreshTokens)
+		.where(
+			and(
+				eq(refreshTokens.tokenHash, hashToken(refreshCrudo.trim())),
+				isNull(refreshTokens.revocadoAt),
+				gt(refreshTokens.expiraAt, sql`now()`)
+			)
+		)
+		.limit(1);
+	const fila = filas[0];
 	if (!fila) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	if (fila.usado_at) {
-		await execute(
-			`UPDATE refresh_tokens SET revocado_at = now() WHERE familia = $1 AND revocado_at IS NULL`,
-			[fila.familia]
-		);
+	if (fila.usadoAt) {
+		await orm()
+			.update(refreshTokens)
+			.set({ revocadoAt: sql`now()` })
+			.where(and(eq(refreshTokens.familia, fila.familia), isNull(refreshTokens.revocadoAt)));
 		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	}
 	const { token: accessRaw, tokenHash: accessHash } = generateToken();
 	const { token: refreshRaw, tokenHash: refreshHash } = generateToken();
-	await tx(async (t) => {
-		await t.execute(`UPDATE refresh_tokens SET usado_at = now() WHERE id = $1`, [fila.id]);
-		await t.execute(
-			`INSERT INTO refresh_tokens (user_id, token_hash, familia, expira_at) VALUES ($1,$2,$3, NOW() + ($4::INTEGER * INTERVAL '1 day'))`,
-			[fila.user_id, refreshHash, fila.familia, REFRESH_DIAS]
-		);
-		const fp = hashToken(`web-${fila.user_id}-${ua}`);
-		let dev = await t.queryOpt<{ id: string }>(
-			`SELECT id FROM devices WHERE fingerprint_hash = $1`,
-			[fp]
-		);
-		if (!dev) {
-			const tipo = await t.queryOne<{ id: string }>(
-				`SELECT id FROM device_types WHERE name = 'web'`,
-				[]
-			);
-			const ins = await t.query<{ id: string }>(
-				`INSERT INTO devices (device_type_id, fingerprint_hash, last_user_agent) VALUES ($1,$2,$3) RETURNING id`,
-				[tipo.id, fp, ua]
-			);
-			dev = { id: ins[0]!.id };
+	await orm().transaction(async (t) => {
+		await t
+			.update(refreshTokens)
+			.set({ usadoAt: sql`now()` })
+			.where(eq(refreshTokens.id, fila.id));
+		await t.insert(refreshTokens).values({
+			userId: fila.userId,
+			tokenHash: refreshHash,
+			familia: fila.familia,
+			expiraAt: sql`NOW() + (${REFRESH_DIAS} * INTERVAL '1 day')`
+		} as never);
+		const fp = hashToken(`web-${fila.userId}-${ua}`);
+		const devFilas = await t
+			.select({ id: devices.id })
+			.from(devices)
+			.where(eq(devices.fingerprintHash, fp))
+			.limit(1);
+		let devId: string;
+		if (devFilas[0]) devId = devFilas[0].id;
+		else {
+			const tipo = await t
+				.select({ id: deviceTypes.id })
+				.from(deviceTypes)
+				.where(eq(deviceTypes.name, 'web'))
+				.limit(1);
+			if (!tipo[0]) throw new HTTPException(500, { message: 'Error interno del servidor' });
+			const ins = await t
+				.insert(devices)
+				.values({ deviceTypeId: tipo[0].id, fingerprintHash: fp, lastUserAgent: ua })
+				.returning({ id: devices.id });
+			devId = ins[0]!.id;
 		}
-		await t.execute(
-			`INSERT INTO sessions (user_id, device_id, token_hash, expires_at) VALUES ($1,$2,$3, NOW() + ($4::INTEGER * INTERVAL '1 minute'))`,
-			[fila.user_id, dev.id, accessHash, ACCESS_MINUTOS]
-		);
+		await t.insert(sessions).values({
+			userId: fila.userId,
+			deviceId: devId,
+			tokenHash: accessHash,
+			expiresAt: sql`NOW() + (${ACCESS_MINUTOS} * INTERVAL '1 minute')`
+		} as never);
 	});
 	return { token: accessRaw, refreshRaw };
 }

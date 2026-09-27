@@ -1,13 +1,15 @@
 // TYPE: Functional
-// ROLE: Persistencia y núcleo del alta de postas (queries SQL + reglas de negocio sin HTTP).
+// ROLE: Persistencia y núcleo del alta de postas (Drizzle relacional + reglas sin HTTP).
 // RESPONSIBILITY: Mapear filas a feed, validar items/estilo/zona e insertar la posta con eventos.
 // MAIN OPERATION: crearPosta valida e inserta (la usan POST /postas y borradores/publicar).
 
-import { query, queryOpt, queryOne, execute, log } from '../../../db.ts';
+import { and, asc, eq, isNotNull, isNull, or, gt, sql } from 'drizzle-orm';
+import { orm, log } from '../../../db.ts';
 import { HTTPException } from 'hono/http-exception';
 import { difundir } from '../../../tablero.ts';
 import { decidirZona } from './zona.ts';
 import { normalizarEstilo } from './estilo.ts';
+import { categorias, plantillas, postaItems, postas, users, zones } from '../../../schema.ts';
 
 export const COLUMNAS =
 	'id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, pos_x, pos_y, regla_resolucion, resolved, estilo, created_at, expires_at';
@@ -28,14 +30,93 @@ export interface PostaRow {
 	pos_y: number | null;
 	regla_resolucion: string;
 	resolved: boolean;
-
 	estilo: string;
 	created_at: string;
 	expires_at: string | null;
 }
 
-export const POSTA_DETALLE = `SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.foto, p.lat, p.lng, p.zone, p.pos_x, p.pos_y, p.regla_resolucion, p.resolved, p.estilo::TEXT AS estilo, p.created_at, p.expires_at
-  FROM postas p JOIN users u ON u.id = p.author_id JOIN categorias c ON c.id = p.categoria_id`;
+// Columnas del feed (espejo de v_postas_activas + POSTA_DETALLE): un solo select base Drizzle.
+function columnasFeed() {
+	return {
+		id: postas.id,
+		author_id: postas.authorId,
+		author_username: users.username,
+		categoria: categorias.slug,
+		titulo: postas.titulo,
+		cuerpo: postas.cuerpo,
+		tag: postas.tag,
+		foto: postas.foto,
+		lat: postas.lat,
+		lng: postas.lng,
+		zone: postas.zone,
+		pos_x: postas.posX,
+		pos_y: postas.posY,
+		regla_resolucion: postas.reglaResolucion,
+		resolved: postas.resolved,
+		estilo: sql<string>`${postas.estilo}::TEXT`.as('estilo'),
+		created_at: postas.createdAt,
+		expires_at: postas.expiresAt
+	};
+}
+
+function baseFeed() {
+	return orm()
+		.select(columnasFeed())
+		.from(postas)
+		.innerJoin(users, eq(users.id, postas.authorId))
+		.innerJoin(categorias, eq(categorias.id, postas.categoriaId));
+}
+
+/** Filtro de vigencia de la vista v_postas_activas (no borrada, no resuelta, no vencida). */
+export function vigente() {
+	return and(
+		eq(postas.deleted, false),
+		eq(postas.resolved, false),
+		or(isNull(postas.expiresAt), gt(postas.expiresAt, sql`now()`))
+	);
+}
+
+function normalizarFila(r: Record<string, unknown>): PostaRow {
+	const o = r as Record<string, unknown> & {
+		created_at: unknown;
+		expires_at: unknown;
+		estilo: unknown;
+	};
+	return {
+		...(r as unknown as PostaRow),
+		estilo: typeof o['estilo'] === 'string' ? (o['estilo'] as string) : JSON.stringify(o['estilo'] ?? {}),
+		created_at:
+			o['created_at'] instanceof Date ? o['created_at'].toISOString() : String(o['created_at']),
+		expires_at:
+			o['expires_at'] == null
+				? null
+				: o['expires_at'] instanceof Date
+					? o['expires_at'].toISOString()
+					: String(o['expires_at'])
+	};
+}
+
+/** Una posta activa por id (espejo de SELECT ... FROM v_postas_activas WHERE id). */
+export async function postaActivaPorId(id: string): Promise<PostaRow | null> {
+	const filas = await baseFeed().where(and(vigente(), eq(postas.id, id))).limit(1);
+	return filas[0] ? normalizarFila(filas[0] as Record<string, unknown>) : null;
+}
+
+/** Detalle sin filtro de resuelta (vigente aunque resuelta; espejo de POSTA_DETALLE). */
+export async function postaDetallePorId(id: string): Promise<PostaRow | null> {
+	const filas = await baseFeed()
+		.where(
+			and(
+				eq(postas.id, id),
+				eq(postas.deleted, false),
+				or(isNull(postas.expiresAt), gt(postas.expiresAt, sql`now()`))
+			)
+		)
+		.limit(1);
+	return filas[0] ? normalizarFila(filas[0] as Record<string, unknown>) : null;
+}
+
+// POSTA_DETALLE crudo eliminado: el detalle usa postaDetallePorId (Drizzle, misma semántica).
 
 export function postaJson(r: PostaRow, items: unknown[] = []): Record<string, unknown> {
 	let estilo: unknown = {};
@@ -68,11 +149,12 @@ export function postaJson(r: PostaRow, items: unknown[] = []): Record<string, un
 }
 
 export async function usernameDe(userId: string): Promise<string | undefined> {
-	const r = await queryOpt<{ username: string }>(
-		`SELECT username FROM users WHERE id = $1 AND deleted = FALSE`,
-		[userId]
-	);
-	return r?.username;
+	const filas = await orm()
+		.select({ username: users.username })
+		.from(users)
+		.where(and(eq(users.id, userId), eq(users.deleted, false)))
+		.limit(1);
+	return filas[0]?.username;
 }
 
 const ITEM_KINDS = ['location', 'date', 'url', 'image', 'attribute'];
@@ -115,10 +197,13 @@ export function validarItems(
 export async function esquemaDe(
 	categoria: string
 ): Promise<Array<{ kind: string; key: string; required: boolean }>> {
-	const r = await queryOpt<{ esquema: string }>(
-		`SELECT pl.esquema::TEXT AS esquema FROM plantillas pl JOIN categorias c ON c.id = pl.categoria_id WHERE c.slug = $1`,
-		[categoria]
-	);
+	const filas = await orm()
+		.select({ esquema: sql<string>`${plantillas.esquema}::TEXT`.as('esquema') })
+		.from(plantillas)
+		.innerJoin(categorias, eq(categorias.id, plantillas.categoriaId))
+		.where(eq(categorias.slug, categoria))
+		.limit(1);
+	const r = filas[0];
 	if (!r) return [];
 	try {
 		const v = JSON.parse(r.esquema);
@@ -167,10 +252,12 @@ export async function crearPosta(
 		throw new HTTPException(400, {
 			message: 'Datos inválidos: ' + 'lat y lng van juntos o no van'
 		});
-	const cat = await queryOpt<{ id: string }>(
-		`SELECT id FROM categorias WHERE slug = $1 AND active = TRUE`,
-		[categoria]
-	);
+	const catFilas = await orm()
+		.select({ id: categorias.id })
+		.from(categorias)
+		.where(and(eq(categorias.slug, categoria), eq(categorias.active, true)))
+		.limit(1);
+	const cat = catFilas[0];
 	if (!cat)
 		throw new HTTPException(400, { message: 'Datos inválidos: ' + 'categoría desconocida' });
 	validarItems(
@@ -180,10 +267,13 @@ export async function crearPosta(
 	const estilo = JSON.stringify(normalizarEstilo(raw.estilo ?? null));
 	let zone = raw.zone?.trim() || null;
 	if (!zone && raw.lat != null && raw.lng != null) {
-		const bounds = await query<{ name: string; boundary: string }>(
-			`SELECT name, boundary::TEXT AS boundary FROM zones WHERE boundary IS NOT NULL`,
-			[]
-		);
+		const bounds = await orm()
+			.select({
+				name: zones.name,
+				boundary: sql<string>`${zones.boundary}::TEXT`.as('boundary')
+			})
+			.from(zones)
+			.where(isNotNull(zones.boundary));
 		const polys = bounds.flatMap((b) => {
 			try {
 				return [{ name: b.name, boundary: JSON.parse(b.boundary) as unknown }];
@@ -201,36 +291,70 @@ export async function crearPosta(
 				message: 'Datos inválidos: ' + 'la venta pide zona verificada o escrita'
 			});
 	}
-	const fila = await queryOne<{ id: string }>(
-		`INSERT INTO postas (author_id, categoria_id, titulo, cuerpo, tag, foto, zone, lat, lng, regla_resolucion, expires_at, estilo)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10, CASE WHEN $10 = 'fija' THEN NULL ELSE now() + interval '30 days' END, ($11::TEXT)::JSONB) RETURNING id`,
-		[
-			userId,
-			cat.id,
+	const ins = await orm()
+		.insert(postas)
+		.values({
+			authorId: userId,
+			categoriaId: cat.id,
 			titulo,
 			cuerpo,
 			tag,
 			foto,
 			zone,
-			raw.lat ?? null,
-			raw.lng ?? null,
-			regla,
-			estilo
-		]
-	);
+			lat: raw.lat ?? null,
+			lng: raw.lng ?? null,
+			reglaResolucion: regla,
+			expiresAt: regla === 'fija' ? null : sql`now() + interval '30 days'`,
+			estilo: sql`(${estilo}::TEXT)::JSONB`
+		} as never)
+		.returning({ id: postas.id });
+	const fila = ins[0];
+	if (!fila) throw new HTTPException(500, { message: 'Error interno del servidor' });
 	for (let i = 0; i < (raw.items ?? []).length; i++) {
 		const it = raw.items![i]!;
-		await execute(
-			`INSERT INTO posta_items (posta_id, kind, label, data, position) VALUES ($1,$2,$3,($4::TEXT)::JSONB,$5)`,
-			[fila.id, it.kind, it.label ?? null, JSON.stringify(it.data ?? {}), i + 1]
-		);
+		await orm().insert(postaItems).values({
+			postaId: fila.id,
+			kind: it.kind,
+			label: it.label ?? null,
+			data: sql`(${JSON.stringify(it.data ?? {})}::TEXT)::JSONB`,
+			position: i + 1
+		} as never);
 	}
 	log('info', 'posta creada', { postaId: fila.id });
 	difundir('creada', { id: fila.id, actor: await usernameDe(userId) });
-	const activa = await queryOpt<PostaRow>(
-		`SELECT ${COLUMNAS} FROM v_postas_activas WHERE id = $1`,
-		[fila.id]
-	);
+	const activa = await postaActivaPorId(fila.id);
 	if (!activa) throw new HTTPException(404, { message: 'No encontrado' });
 	return postaJson(activa);
+}
+
+/** Lista activa paginada (espejo exacto de la vista, ordenada por creada desc). */
+export async function listarActivas(
+	limit: number,
+	offset: number
+): Promise<{ filas: PostaRow[]; total: string }> {
+	const filas = await baseFeed()
+		.where(vigente())
+		.orderBy(sql`"postas"."created_at" DESC`)
+		.limit(limit)
+		.offset(offset);
+	const conteo = await orm().select({ total: sql<string>`COUNT(*)`.as('total') }).from(postas).where(vigente());
+	return {
+		filas: (filas as Record<string, unknown>[]).map(normalizarFila),
+		total: String(conteo[0]?.total ?? '0')
+	};
+}
+
+/** Items de una posta ordenados por posición, con data parseada. */
+export async function itemsDe(postaId: string): Promise<Record<string, unknown>[]> {
+	const filas = await orm()
+		.select({
+			kind: postaItems.kind,
+			label: postaItems.label,
+			data: sql<string>`${postaItems.data}::TEXT`.as('data'),
+			position: postaItems.position
+		})
+		.from(postaItems)
+		.where(eq(postaItems.postaId, postaId))
+		.orderBy(asc(postaItems.position));
+	return filas.map((it) => ({ ...it, data: JSON.parse(it.data) }));
 }

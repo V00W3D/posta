@@ -3,14 +3,22 @@
 // RESPONSIBILITY: Traer la plantilla con su esquema parseado, sin nada de HTTP.
 // MAIN OPERATION: verPlantilla — esquema; falla si (404 slug desconocido).
 
-import { queryOpt } from '../../../db.ts';
+import { eq, sql } from 'drizzle-orm';
+import { orm } from '../../../db.ts';
 import { HTTPException } from 'hono/http-exception';
+import { categorias, plantillas } from '../../../schema.ts';
 
 export async function verPlantilla(slug: string): Promise<{ categoria: string; esquema: unknown }> {
-	const r = await queryOpt<{ categoria: string; esquema: string }>(
-		`SELECT c.slug AS categoria, pl.esquema::TEXT AS esquema FROM plantillas pl JOIN categorias c ON c.id = pl.categoria_id WHERE c.slug = $1`,
-		[slug]
-	);
+	const filas = await orm()
+		.select({
+			categoria: categorias.slug,
+			esquema: sql<string>`${plantillas.esquema}::TEXT`.as('esquema')
+		})
+		.from(plantillas)
+		.innerJoin(categorias, eq(categorias.id, plantillas.categoriaId))
+		.where(eq(categorias.slug, slug))
+		.limit(1);
+	const r = filas[0];
 	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
 	return { categoria: r.categoria, esquema: JSON.parse(r.esquema) };
 }

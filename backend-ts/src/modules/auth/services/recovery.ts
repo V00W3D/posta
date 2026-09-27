@@ -3,9 +3,11 @@
 // RESPONSIBILITY: Emitir tokens de reseteo y rotar la clave revocando sesiones, sin HTTP.
 // MAIN OPERATION: pedir/recovery y resetearRecovery — emite y resetea; falla si (401 token, 429 abuso).
 
+import { and, eq, gt, isNull } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import { hashPassword, generateToken, hashToken, ctEq } from '../../../crypto.ts';
-import { queryOpt, execute, log } from '../../../db.ts';
-import { tx } from '../../../db.ts';
+import { orm, log } from '../../../db.ts';
+import { refreshTokens, sessions, userTokens, users } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
 import { anotar } from './limites.ts';
 import { enmascarar } from './codigos.ts';
@@ -21,20 +23,30 @@ export async function pedirRecovery(email: string, ip: string): Promise<number> 
 			message: 'Demasiados intentos',
 			cause: { retryAfterSecs: espera }
 		});
-	const found = await queryOpt<{ id: string }>(
-		`SELECT id FROM users WHERE email = $1 AND deleted = FALSE`,
-		[mail]
-	);
+	const filas = await orm()
+		.select({ id: users.id })
+		.from(users)
+		.where(and(eq(users.email, mail), eq(users.deleted, false)))
+		.limit(1);
+	const found = filas[0];
 	if (found) {
-		const { token, tokenHash } = generateToken();
-		await execute(
-			`DELETE FROM user_tokens WHERE user_id = $1 AND kind = 'password_reset' AND used_at IS NULL`,
-			[found.id]
-		);
-		await execute(
-			`INSERT INTO user_tokens (user_id, kind, token_hash, payload, expires_at) VALUES ($1,'password_reset',$2,$3, NOW() + (60 * INTERVAL '1 minute'))`,
-			[found.id, tokenHash, mail]
-		);
+		const { tokenHash } = generateToken();
+		await orm()
+			.delete(userTokens)
+			.where(
+				and(
+					eq(userTokens.userId, found.id),
+					eq(userTokens.kind, 'password_reset'),
+					isNull(userTokens.usedAt)
+				)
+			);
+		await orm().insert(userTokens).values({
+			userId: found.id,
+			kind: 'password_reset',
+			tokenHash,
+			payload: mail,
+			expiresAt: sql`NOW() + (60 * INTERVAL '1 minute')`
+		} as never);
 		log('info', 'token de recovery (sin SMTP real)', { destino: enmascarar(mail) });
 	}
 	log('info', 'pedido de recovery', { ip });
@@ -44,24 +56,33 @@ export async function pedirRecovery(email: string, ip: string): Promise<number> 
 // Resetea la clave con el token y revoca todas las sesiones.
 export async function resetearRecovery(token: string, newPassword: string): Promise<void> {
 	const hash = hashToken(token.trim());
-	const row = await queryOpt<{ id: string; user_id: string; token_hash: string }>(
-		`SELECT id, user_id, token_hash FROM user_tokens WHERE kind = 'password_reset' AND token_hash = $1 AND used_at IS NULL AND expires_at > now()`,
-		[hash]
-	);
-	if (!row || !ctEq(row.token_hash, hash))
+	const filas = await orm()
+		.select({ id: userTokens.id, userId: userTokens.userId, tokenHash: userTokens.tokenHash })
+		.from(userTokens)
+		.where(
+			and(
+				eq(userTokens.kind, 'password_reset'),
+				eq(userTokens.tokenHash, hash),
+				isNull(userTokens.usedAt),
+				gt(userTokens.expiresAt, sql`now()`)
+			)
+		)
+		.limit(1);
+	const row = filas[0];
+	if (!row || !ctEq(row.tokenHash, hash))
 		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const passHash = await hashPassword(newPassword);
-	await tx(async (t) => {
-		await t.execute(`UPDATE users SET pass_hash = $2 WHERE id = $1`, [row.user_id, passHash]);
-		await t.execute(`UPDATE user_tokens SET used_at = now() WHERE id = $1`, [row.id]);
-		await t.execute(
-			`UPDATE sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL`,
-			[row.user_id]
-		);
-		await t.execute(
-			`UPDATE refresh_tokens SET revocado_at = now() WHERE user_id = $1 AND revocado_at IS NULL`,
-			[row.user_id]
-		);
+	await orm().transaction(async (t) => {
+		await t.update(users).set({ passHash }).where(eq(users.id, row.userId));
+		await t.update(userTokens).set({ usedAt: sql`now()` }).where(eq(userTokens.id, row.id));
+		await t
+			.update(sessions)
+			.set({ revokedAt: sql`now()` })
+			.where(and(eq(sessions.userId, row.userId), isNull(sessions.revokedAt)));
+		await t
+			.update(refreshTokens)
+			.set({ revocadoAt: sql`now()` })
+			.where(and(eq(refreshTokens.userId, row.userId), isNull(refreshTokens.revocadoAt)));
 	});
-	log('info', 'clave reseteada por recovery', { userId: row.user_id });
+	log('info', 'clave reseteada por recovery', { userId: row.userId });
 }
