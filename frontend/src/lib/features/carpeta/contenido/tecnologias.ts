@@ -1,9 +1,9 @@
 // TYPE: Declarative/Data
 // ROLE: Registro de tecnologías — única fuente para logo, versión y rol.
-// RESPONSIBILITY: Cada tecnología con versión tomada de Cargo.toml o
-//                  package.json (no de memoria), estado en-uso/prevista y
-//                  justificación breve. Los íconos SVG son oficiales
-//                  (Simple Icons, CC0); sin ícono → distintivo tipográfico.
+// RESPONSIBILITY: Cada tecnología con versión tomada de package.json (no de
+//                  memoria), estado en-uso/prevista y justificación breve.
+//                  Los íconos SVG son oficiales (Simple Icons, CC0);
+//                  sin ícono → distintivo tipográfico.
 // DEFINES: Tecnologia, TECNOLOGIAS.
 
 import {
@@ -14,7 +14,6 @@ import {
 	siOpenstreetmap,
 	siPostgresql,
 	siPrettier,
-	siRust,
 	siSvelte,
 	siTailwindcss,
 	siTauri,
@@ -44,48 +43,37 @@ export interface Tecnologia {
 
 export const TECNOLOGIAS: Tecnologia[] = [
 	{
-		id: 'rust',
-		nombre: 'Rust',
-		version: 'edición 2024',
+		id: 'hono',
+		nombre: 'Hono',
+		version: '4.13.9',
 		estado: 'en-uso',
-		icono: svg(siRust),
-		url: 'https://www.rust-lang.org',
-		rol: 'Lenguaje del backend: correctitud con el sistema de tipos y rendimiento sin GC.',
+		icono: texto('hono'),
+		url: 'https://hono.dev',
+		rol: 'Framework web del backend: rutas, validación con Valibot y respuestas.',
 		justificacion:
-			'El tipado estático elimina clases enteras de errores en tiempo de compilación; el modelo de ownership permite concurrencia segura para el servidor async.'
+			'Enrutado liviano con validadores por ruta; el registro de rutas del backend sale de sus handlers.'
 	},
 	{
-		id: 'actix-web',
-		nombre: 'actix-web',
-		version: '4.15.0',
+		id: 'drizzle',
+		nombre: 'Drizzle ORM',
+		version: '0.45.3',
 		estado: 'en-uso',
-		icono: texto('actix-web'),
-		url: 'https://actix.rs',
-		rol: 'Framework web del backend: rutas, extractores tipados y respuestas.',
+		icono: texto('drizzle'),
+		url: 'https://orm.drizzle.team',
+		rol: 'Acceso a PostgreSQL con esquema tipado en backend/src/schema.ts.',
 		justificacion:
-			'Servidor HTTP async sobre Tokio con enrutado y extractores tipados; el registro único de rutas sale de sus handlers.'
+			'El esquema es código TypeScript versionado junto a la API; las consultas quedan tipadas sin esconder el SQL.'
 	},
 	{
-		id: 'tokio',
-		nombre: 'Tokio',
-		version: '1.53.1',
+		id: 'valibot',
+		nombre: 'Valibot',
+		version: '1.5.0',
 		estado: 'en-uso',
-		icono: texto('tokio'),
-		url: 'https://tokio.rs',
-		rol: 'Runtime asíncrono: ejecuta el servidor y el pool de conexiones.',
+		icono: texto('valibot'),
+		url: 'https://valibot.dev',
+		rol: 'Validación de entradas en el backend (vía @hono/valibot-validator).',
 		justificacion:
-			'Estándar de facto del async en Rust; actix-web y tokio-postgres trabajan sobre él.'
-	},
-	{
-		id: 'tokio-postgres',
-		nombre: 'tokio-postgres',
-		version: '0.7.18',
-		estado: 'en-uso',
-		icono: texto('tokio-postgres'),
-		url: 'https://docs.rs/tokio-postgres',
-		rol: 'Acceso a PostgreSQL sin ORM: queries con binds vía db::query/query_one/query_opt/execute.',
-		justificacion:
-			'Frente a un ORM, deja el SQL visible y auditable; evita la capa de abstracción donde no aporta.'
+			'Esquemas pequeños y componibles por endpoint; lo inválido se rechaza antes de llegar a la lógica.'
 	},
 	{
 		id: 'postgresql',
@@ -94,18 +82,18 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		estado: 'en-uso',
 		icono: svg(siPostgresql),
 		url: 'https://www.postgresql.org/docs/',
-		rol: 'Base de datos relacional: 16 tablas, 4 vistas, 4 funciones y 7 triggers.',
+		rol: 'Base de datos relacional: 17 tablas, sin vistas, funciones ni triggers.',
 		justificacion:
-			'Integridad referencial, CHECKs como red de seguridad y tipos (UUID, JSONB, PostGIS a futuro) que el dominio necesita.'
+			'Integridad referencial y CHECKs como red de seguridad; tipos (UUID, JSONB) que el dominio necesita.'
 	},
 	{
 		id: 'argon2',
 		nombre: 'Argon2id',
-		version: '0.6.0 (crate)',
+		version: 'vía Bun.password',
 		estado: 'en-uso',
 		icono: texto('argon2'),
 		url: 'https://owasp.org/www-community/Password_Storage_Cheat_Sheet',
-		rol: 'Hash de contraseñas con parámetros por defecto, en spawn_blocking.',
+		rol: 'Hash de contraseñas con Argon2id (Bun.password).',
 		justificacion:
 			'Recomendación OWASP para almacenamiento de passwords (ganador del PHC); costoso a propósito contra fuerza bruta.'
 	},
@@ -118,7 +106,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		url: 'https://svelte.dev',
 		rol: 'Framework del frontend con runes: reactividad compilada sin virtual DOM.',
 		justificacion:
-			'Frente a React/Vue: menos boilerplate, estado con runes y bundle menor; SvelteKit aporta routing y build estático para Tauri.'
+			'Frente a React/Vue: menos boilerplate, estado con runes y bundle menor; SvelteKit aporta routing y build estático.'
 	},
 	{
 		id: 'typescript',
@@ -127,9 +115,9 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		estado: 'en-uso',
 		icono: svg(siTypescript),
 		url: 'https://www.typescriptlang.org',
-		rol: 'Tipado del frontend y de los contratos que consume la API.',
+		rol: 'Tipado del backend y del frontend: contratos que consume la API.',
 		justificacion:
-			'Los DTOs tipados hacen que un cambio de contrato rompa en compilación, no en producción.'
+			'Un mismo sistema de tipos cubre ambos lados; los DTOs tipados hacen que un cambio de contrato rompa en compilación, no en producción.'
 	},
 	{
 		id: 'vite',
@@ -158,7 +146,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		estado: 'en-uso',
 		icono: svg(siVitest),
 		url: 'https://vitest.dev',
-		rol: 'Tests unitarios del frontend (29 tests).',
+		rol: 'Tests unitarios del frontend.',
 		justificacion: 'Mismo pipeline que Vite; tests node puros y rápidos.'
 	},
 	{
@@ -200,8 +188,9 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		estado: 'en-uso',
 		icono: svg(siBun),
 		url: 'https://bun.sh',
-		rol: 'Runtime y gestor de paquetes del frontend (scripts test/check/lint/build).',
-		justificacion: 'Instalación y ejecución más rápidas que Node para este flujo.'
+		rol: 'Runtime del backend y gestor de paquetes del monorepo (dev, test, build).',
+		justificacion:
+			'Un único runtime ejecuta la API, los tests y las herramientas del frontend; instalación y arranque más rápidos que Node para este flujo.'
 	},
 	{
 		id: 'prettier',
@@ -222,7 +211,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		url: 'https://huggingface.co',
 		rol: 'Origen previsto de modelos de voz/visión para el agente futuro.',
 		justificacion:
-			'Se usa solo como referencia de procedencia de modelos; Candle puede cargar pesos compatibles.'
+			'Se usa solo como referencia de procedencia de modelos; la transcripción futura sería local.'
 	},
 	{
 		id: 'tauri',
@@ -236,37 +225,37 @@ export const TECNOLOGIAS: Tecnologia[] = [
 			'Frente a Electron: binario liviano con backend nativo; el frontend ya compila como SPA estática lista para empaquetar.'
 	},
 	{
-		id: 'candle',
-		nombre: 'Candle',
+		id: 'voz-local',
+		nombre: 'Transcripción local (prevista)',
 		version: 'prevista (sin dependencia en el repo)',
 		estado: 'prevista',
-		icono: texto('candle'),
-		url: 'https://github.com/huggingface/candle',
+		icono: texto('voz-local'),
+		url: 'https://huggingface.co',
 		rol: 'Futura transcripción local de voz para el agente (hoy sin endpoint de voz).',
 		justificacion:
-			'Whisper local sin red ni servicio externo: el audio nunca saldría del servidor (privacidad) y no habría costo por uso.'
+			'Transcribir en el propio servidor evita enviar audio a servicios externos (privacidad) y evita costo por uso.'
 	},
 	{
-		id: 'hound',
-		nombre: 'hound',
+		id: 'audio-wav',
+		nombre: 'Decodificación WAV (prevista)',
 		version: 'prevista (sin dependencia en el repo)',
 		estado: 'prevista',
-		icono: texto('hound'),
-		url: 'https://crates.io/crates/hound',
-		rol: 'Futura decodificación del WAV crudo para la voz del agente.',
+		icono: texto('wav'),
+		url: 'https://huggingface.co',
+		rol: 'Futura decodificación del audio crudo para la voz del agente.',
 		justificacion:
-			'Puro Rust sin dependencias nativas: evitaría codecs del sistema y mantendría el build reproducible.'
+			'Decodificar sin dependencias nativas pesadas mantiene el build reproducible.'
 	},
 	{
-		id: 'tokenizers',
-		nombre: 'tokenizers',
+		id: 'vocabulario-voz',
+		nombre: 'Vocabulario del modelo de voz (previsto)',
 		version: 'prevista (sin dependencia en el repo)',
 		estado: 'prevista',
-		icono: texto('tokenizers'),
-		url: 'https://github.com/huggingface/tokenizers',
-		rol: 'Futuro vocabulario del modelo Whisper para la transcripción.',
+		icono: texto('vocabulario'),
+		url: 'https://huggingface.co',
+		rol: 'Futuro vocabulario del modelo de transcripción.',
 		justificacion:
-			'Es el tokenizador oficial que acompaña a los pesos de Whisper; usar otro rompería la correspondencia token↔texto del modelo.'
+			'El vocabulario debe acompañar a los pesos del modelo elegido; usar otro rompería la correspondencia token↔texto.'
 	}
 ];
 

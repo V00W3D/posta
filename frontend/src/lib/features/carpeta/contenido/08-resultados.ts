@@ -20,17 +20,17 @@ export const SECCION_RESULTADOS: Seccion = {
 			filas: [
 				[
 					'OE-01 API con auth y CRUD',
-					`${METRICAS.endpoints} endpoints montados en utils/routes.rs::all_routes()`,
+					`${METRICAS.endpoints} endpoints Hono (auth, postas, admin, salud, OpenAPI)`,
 					'Cumplido'
 				],
 				[
 					'OE-02 Ubicación verificada',
-					'GET /zona/verificar y GET /zonas en all_routes(); punto contra polígono SMT y catálogo global',
+					'GET /zona/verificar y GET /zonas; punto contra polígono y catálogo global',
 					'Cumplido'
 				],
 				[
 					'OE-03 Catálogo único',
-					'GET /categorias y GET /plantillas/{categoria} en all_routes(); 7 categorías con plantillas de items',
+					'GET /categorias y GET /plantillas/{categoria}; categorías con plantillas de items',
 					'Cumplido'
 				],
 				[
@@ -56,10 +56,8 @@ export const SECCION_RESULTADOS: Seccion = {
 					tipo: 'lista',
 					items: [
 						'Agente IA (voz y visión): pendiente; solo las tablas posta_borradores y posta_borrador_mensajes quedan reservadas, sin endpoints de borradores ni de voz.',
-						'ABM administrativo y edición de postas (ver matriz de cumplimiento en 4.4).',
-						'Empaquetado Tauri desktop/móvil y publicación.',
-						'Mensajería entre vecinos y verificación de email.',
-						'Paginación del listado (hoy limitado a 50) y caché de zonas en memoria.'
+						'Empaquetado instalable y publicación.',
+						'Verificación de email en el cliente y paginación del listado (hoy limitado a 50).'
 					]
 				}
 			]

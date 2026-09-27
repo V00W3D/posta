@@ -1,16 +1,16 @@
 graph TB
     SPA[SPA SvelteKit<br/>cartelera, mapa, carpeta]
-    API[API actix-web<br/>35 endpoints]
-    DB[(PostgreSQL<br/>16 tablas)]
+    API[API Hono + Bun<br/>31 endpoints]
+    DB[(PostgreSQL<br/>17 tablas)]
     OSM[Patio OSM<br/>teselas Leaflet]
-    Tauri[[Tauri<br/>previsto]]
-    Candle[[Candle<br/>previsto]]
+    Instalable[[Empaquetado<br/>previsto]]
+    Voz[[Transcripción local<br/>prevista]]
     SPA --> API
     API --> DB
     SPA --> OSM
-    SPA -.-> Tauri
-    API -.-> Candle
+    SPA -.-> Instalable
+    API -.-> Voz
     classDef real fill:#ffffff,stroke:#17171a,stroke-width:1pt
     classDef previsto fill:#ffffff,stroke:#55565c,stroke-width:1pt,stroke-dasharray:4
     class SPA,API,DB,OSM real
-    class Tauri,Candle previsto
+    class Instalable,Voz previsto

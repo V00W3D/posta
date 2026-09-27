@@ -1,10 +1,10 @@
 graph TD
-    A[contracts<br/>I/O + método + ruta + acceso]
-    B[handlers<br/>lógica por caso de uso]
-    C[repositories<br/>queries por dominio]
-    D[(PostgreSQL<br/>vistas y triggers)]
-    H[http<br/>montaje y traza]
-    DB[db<br/>pool]
+    A[rutas<br/>método + ruta + acceso]
+    B[controladores<br/>contratos Valibot]
+    C[servicios<br/>lógica por caso de uso]
+    D[(PostgreSQL<br/>esquema Drizzle)]
+    H[http<br/>montaje + OpenAPI]
+    DB[drizzle<br/>schema.ts]
 
     A --> B --> C --> D
     H -.-> A

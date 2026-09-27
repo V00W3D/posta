@@ -103,7 +103,7 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 			<input
 				type="search"
 				bind:value={busqueda}
-				placeholder="Ej. metodología, actix, presupuesto"
+				placeholder="Ej. metodología, Hono, presupuesto"
 				aria-label="Buscar en la carpeta"
 			/>
 		</label>

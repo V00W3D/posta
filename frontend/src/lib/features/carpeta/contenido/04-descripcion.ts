@@ -30,7 +30,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 						['RF-08', 'Baja lógica de postas propias', 'Cumple'],
 						['RF-09', 'Catálogo único de categorías', 'Cumple'],
 						['RF-10', 'Verificación de punto contra zonas', 'Cumple'],
-						['RF-11', 'Edición de contenido y ABM de usuarios', 'Pendiente']
+						['RF-11', 'Edición de contenido y ABM de usuarios', 'Cumple']
 					]
 				},
 				{
@@ -88,7 +88,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Alcance: API REST completa para el ciclo de vida de la posta (detalle, edición, resolución y baja), cliente web como SPA estática preparada para empaquetado (Tauri previsto, sin src-tauri/ en el repo), verificación geográfica sobre el departamento Capital, verificación de email/teléfono con código y recupero de clave con token. Limitaciones explícitas: sin agente de IA, sin mensajería entre usuarios, listado limitado a 50 resultados sin paginación y piloto en una sola ciudad.'
+						'Alcance: API REST completa para el ciclo de vida de la posta (detalle, edición, resolución y baja), cliente web como SPA estática con panel admin en /admin y login en el cliente, verificación geográfica sobre el departamento Capital, verificación de email/teléfono con código y recupero de clave con token. Limitaciones explícitas: sin agente de IA por voz o imagen, sin borradores con endpoint, listado limitado a 50 resultados sin paginación y piloto en una sola ciudad.'
 				}
 			]
 		},
@@ -116,7 +116,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 						],
 						[
 							'Roles Admin/Usuario',
-							'Rol modelado + extractor AdminUser exigido en /admin/*',
+							'Rol modelado + control de acceso exigido en /admin/*',
 							'Cumple'
 						],
 						[
@@ -124,7 +124,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 							'Alta, lectura (lista + detalle), edición, resolución, baja',
 							'Cumple'
 						],
-						['Persistencia real', 'PostgreSQL con 14 tablas', 'Cumple'],
+						['Persistencia real', 'PostgreSQL con 17 tablas', 'Cumple'],
 						['95 hs reloj', 'Estimación declarada en sección 7', 'En curso'],
 						['3 seguimientos', 'Turnos por pps.tfi.tup@frt.utn.edu.ar', 'Pendiente']
 					]
@@ -139,7 +139,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'El sistema se compone de tres contenedores reales —SPA SvelteKit, API actix-web y PostgreSQL— y dos previstos —Tauri y Candle— punteados en la figura. Cada contenedor responde la pregunta de dónde se ejecuta cada responsabilidad.'
+						'El sistema se compone de tres contenedores reales —SPA SvelteKit, API Hono (Bun) y PostgreSQL— y dos previstos —empaquetado instalable y transcripción local de voz— punteados en la figura. Cada contenedor responde la pregunta de dónde se ejecuta cada responsabilidad.'
 				},
 				{
 					tipo: 'figura',
@@ -158,7 +158,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'El backend se organiza por capas con una sola dirección de dependencias: contratos (qué expone cada endpoint: I/O, método, ruta y acceso), handlers (la lógica de cada operación), repositorios (queries por dominio) y base de datos. La capa HTTP (montaje, traza, respuestas, validación) es común y los endpoints no contienen ceremonia.'
+						'El backend se organiza por módulos con una sola dirección de dependencias: rutas (qué expone cada endpoint: método, ruta y acceso), controladores, servicios (la lógica de cada operación) y base de datos vía Drizzle con esquema tipado. La validación con Valibot es común y los endpoints no contienen ceremonia.'
 				},
 				{
 					tipo: 'figura',
@@ -170,7 +170,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'La autenticación es por sesiones opacas sin JWT: el cliente envía un token Bearer aleatorio, en base solo vive su hash SHA-256 y revocar es marcar una fila. Las contraseñas usan Argon2id en spawn_blocking y los logins de cuentas inexistentes se verifican contra un hash dummy para no filtrar existencia por tiempo. El flujo se detalla en la secuencia de registro y login.'
+						'La autenticación combina access breve en memoria y refresh rotativo en cookie HttpOnly con detección de reuso que revoca la familia: el cliente envía el access como Bearer, en base solo viven hashes y revocar es marcar una fila. Las contraseñas usan Argon2id y el panel /admin reserva sus rutas al rol administrador. El flujo se detalla en la secuencia de registro y login.'
 				},
 				{
 					tipo: 'figura',

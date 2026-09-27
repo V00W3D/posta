@@ -82,7 +82,7 @@ export const SECCION_ANEXOS: Seccion = {
 					id: 'fig-der-identidad',
 					svg: 'der-identidad',
 					leyenda: 'DER — dominio identidad (users, sessions, devices).',
-					fuente: 'Elaboración propia desde backend/sql/schema.sql.'
+					fuente: 'Elaboración propia desde backend/src/schema.ts.'
 				},
 				{
 					tipo: 'figura',
@@ -90,7 +90,7 @@ export const SECCION_ANEXOS: Seccion = {
 					svg: 'der-contenido',
 					leyenda:
 						'DER — dominio contenido (postas, categorías, zonas) y borradores reservados punteados.',
-					fuente: 'Elaboración propia desde backend/sql/schema.sql.'
+					fuente: 'Elaboración propia desde backend/src/schema.ts.'
 				},
 				{
 					tipo: 'parrafo',
@@ -100,7 +100,7 @@ export const SECCION_ANEXOS: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Vistas: v_users_full, v_sessions_active, v_user_devices y v_postas_activas (solo postas vigentes, no borradas ni vencidas). Funciones y triggers: updated_at automático, sincronización de borrado lógico, rol por defecto y rotación de una sesión activa por dupla usuario-dispositivo. Normalización: claves primarias UUID, foráneas explícitas, atributos atómicos (1FN), dependencia total de la clave (2FN) y sin dependencias transitivas (3FN); el catálogo y las zonas viven en tablas propias en vez de repetirse como texto.'
+						'Sin vistas, funciones ni triggers en el backend actual. Normalización: claves primarias UUID, foráneas explícitas, atributos atómicos (1FN), dependencia total de la clave (2FN) y sin dependencias transitivas (3FN); el catálogo y las zonas viven en tablas propias en vez de repetirse como texto.'
 				},
 				{
 					tipo: 'figura',
@@ -127,7 +127,7 @@ export const SECCION_ANEXOS: Seccion = {
 					tipo: 'codigo',
 					lenguaje: 'text',
 					texto:
-						'backend/src/\n  main.rs config/ modules/ utils/ sql/\n  config/http.rs  serve(): banner [TOKIO-PG], tabla de rutas, run()\n  config/mod.rs   Config tipado (database_url, bind, pool, cors)\n  config/pgsql.rs POOL OnceLock + init() + pool()\n  modules/auth/register.rs  POST /register (contrato+service+ruta)\n  modules/health.rs         GET+HEAD / (salud, objeto plano)\n  utils/routes.rs all_routes(): registro único (montaje+banner+OpenAPI)\n  utils/db.rs     query/query_one/query_opt/execute, sin builders ni macros\n  utils/crypto.rs Argon2 + tokens con hash\n  sql/          schema.sql + seed.sql\nfrontend/src/\n  lib/core/         http + async (Resource/Action)\n  lib/domain/       tipos, límites y reglas\n  lib/features/     postas, mapa, carpeta\n  lib/design-system/ primitivas + Field + ConfirmHost\n  lib/stores/       theme, toast, session, categorias'
+						'backend/src/\n  index.ts config/ modules/ schema.ts\n  config/env.ts    Config tipado (PG_URL, PORT, CORS)\n  config/http.ts   App Hono: montaje de rutas + OpenAPI\n  config/pgsql.ts  Cliente postgres + Drizzle\n  modules/auth/    register, login, logout, refresh, verify, recovery\n  modules/postas/  CRUD, mensajes, encuentro, categorías, zonas\n  modules/admin/   lista de usuarios, cambio de rol, baja\n  modules/health/  GET+HEAD / (liveness) + GET /lista (readiness)\n  schema.ts        Esquema Drizzle (espejo tipado de drizzle/)\n  drizzle/         Migraciones SQL generadas (drizzle-kit generate)\nfrontend/src/\n  lib/core/         http + async (Resource/Action)\n  lib/domain/       tipos, límites y reglas\n  lib/features/     postas, mapa, carpeta\n  lib/design-system/ primitivas + Field + ConfirmHost\n  lib/stores/       theme, toast, session, categorias'
 				}
 			]
 		},
@@ -140,7 +140,7 @@ export const SECCION_ANEXOS: Seccion = {
 					tipo: 'codigo',
 					lenguaje: 'bash',
 					texto:
-						'# Backend (requiere PostgreSQL en marcha)\ncp backend/.env.example backend/.env  # editar DATABASE_URL\npsql "$DATABASE_URL" -f backend/sql/schema.sql\npsql "$DATABASE_URL" -f backend/sql/seed.sql\ncd backend && cargo run  # escucha en BIND_ADDR\n\n# Frontend\ncd frontend && bun install && bun run dev  # puerto 1420'
+						'# Backend (requiere PostgreSQL en marcha)\ncp backend/.env.example backend/.env  # editar PG_URL\ncd backend && bun run db:migrate  # aplica drizzle/ (revisar qué pisa antes)\ncd backend && bun run dev  # escucha en 127.0.0.1:8081\n\n# Frontend\ncd frontend && bun install && bun run dev  # puerto 1420'
 				},
 				{
 					tipo: 'parrafo',

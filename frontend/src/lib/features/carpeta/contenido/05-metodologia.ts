@@ -35,7 +35,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Cada elección se justifica frente a su alternativa en la tabla. Versiones tomadas de Cargo.toml y package.json; estado real verificado en disco (Tauri y Candle figuran como previstas porque no hay src-tauri/ ni dependencia en el repo).'
+						'Cada elección se justifica frente a su alternativa en la tabla. Versiones tomadas de package.json; estado real verificado en disco (Tauri y la transcripción local de voz figuran como previstas porque no hay src-tauri/ ni dependencia de voz en el repo).'
 				},
 				{
 					tipo: 'tabla',
@@ -49,7 +49,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Síntesis: el stack combina correctitud (Rust, tipos, validación en ambos lados) con costo operativo nulo (todo abierto, PostgreSQL local, mapas OSM sin API keys). Frente a alternativas generalistas (ORM, JWT, frameworks con virtual DOM, mapas pagos), se eligió en cada caso la herramienta que deja el mecanismo visible y auditable.'
+						'Síntesis: el stack combina correctitud (TypeScript en ambos lados, validación con Valibot en cliente y servidor) con costo operativo nulo (todo abierto, PostgreSQL local, mapas OSM sin API keys). Frente a alternativas generalistas (JWT, frameworks con virtual DOM, mapas pagos), se eligió en cada caso la herramienta que deja el mecanismo visible y auditable.'
 				},
 				{
 					tipo: 'tabla',
@@ -67,7 +67,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 			bloques: [
 				{
 					tipo: 'parrafo',
-					texto: `La verificación corre en dos pipelines: backend (cargo build + clippy sin warnings + cargo test) y frontend (bun run verify = tests + check de tipos + lint + build). Al ${METRICAS.fechaMedicion}: ${METRICAS.testsFrontend} tests de frontend en ${METRICAS.testsFrontendArchivos} archivos (utilidades, dominio, cliente HTTP) y ${METRICAS.testsBackend} tests de backend (geometría punto-en-polígono), todos en verde.`
+					texto: `La verificación corre en dos pipelines: backend (bun test + tsc --noEmit) y frontend (bun run verify = tests + check de tipos + lint + build). Al ${METRICAS.fechaMedicion}: ${METRICAS.testsFrontend} tests de frontend en ${METRICAS.testsFrontendArchivos} archivos (utilidades, dominio, cliente HTTP) y ${METRICAS.testsBackend} tests de backend, todos en verde.`
 				},
 				{
 					tipo: 'parrafo',

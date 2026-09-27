@@ -22,13 +22,13 @@ export const SECCION_PLAN: Seccion = {
 				[
 					'1. Modelo y base',
 					'16–17/09/2026',
-					'Schema PostgreSQL: 14 tablas, vistas, triggers, seed',
+					'Schema PostgreSQL: tablas, seed y migraciones Drizzle',
 					'20*'
 				],
 				[
 					'2. API backend',
 					'17–18/09/2026',
-					'Auth + 11 endpoints + verificación + envelopes',
+					'Auth + endpoints + verificación + envelopes',
 					'30*'
 				],
 				[
