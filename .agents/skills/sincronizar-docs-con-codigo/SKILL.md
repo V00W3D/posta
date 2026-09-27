@@ -12,25 +12,22 @@ Posta es un TFI: la documentación no puede afirmar más (ni menos) de lo que el
 Desde la raíz del repo:
 
 ```bash
-# Base de datos
-grep -c "^CREATE TABLE" backend/sql/schema.sql                       # tablas
-grep -c -E "^CREATE (OR REPLACE )?VIEW" backend/sql/schema.sql       # vistas
-grep -c -E "^CREATE (OR REPLACE )?FUNCTION" backend/sql/schema.sql   # funciones
-grep -c "^CREATE TRIGGER" backend/sql/schema.sql                     # triggers
+# Base de datos (tablas Drizzle en el schema)
+grep -c "pgTable(" backend/src/schema.ts                            # tablas
 
-# API: casos montados en server.rs (+1 por GET /health, que va aparte)
-grep -c "\.merge(mount_" backend/src/server.rs
+# API: rutas Hono montadas (contar método+path en cada routes.ts)
+grep -rhoE '\.(get|post|patch|delete|head)\("[^"]*"' backend/src/modules/*/routes.ts | sort -u
 
 # Tests
 (cd frontend && bun run test)     # leer el total de tests y de archivos
-(cd backend && cargo test)        # leer el total
+(cd backend && bun test)          # leer el total (con TEST_PG_* para los de DB)
 
 # Versiones de dependencias
-grep -A40 '"dependencies"' frontend/package.json
-grep -A20 '^\[dependencies\]' backend/Cargo.toml
+grep -A30 '"dependencies"' backend/package.json
+grep -A30 '"dependencies"' frontend/package.json
 ```
 
-Contá los endpoints leyendo también `backend/src/contracts/*.rs` (`METHOD`, `PATH`, `ACCESS`): hay dos contratos en `read_postas.rs`. Anotá la fecha de medición.
+Contá los endpoints leyendo `backend/src/modules/*/routes.ts` (método + path). Anotá la fecha de medición.
 
 ## 2. Actualizar (en este orden)
 
@@ -45,14 +42,14 @@ Contá los endpoints leyendo también `backend/src/contracts/*.rs` (`METHOD`, `P
 
 ```bash
 grep -rn -i "instalable\|tauri" README.md frontend/src/lib/features/carpeta frontend/static
-grep -rn -i "jwt\|candle" README.md frontend/src/lib/features/carpeta frontend/static
+grep -rn -i "actix\|tokio\|cargo \|candle" README.md frontend/src/lib/features/carpeta frontend/static
 grep -rn "COMPLETAR" README.md frontend/src/lib/features/carpeta frontend/static
 ```
 
-Cada mención debe coincidir con el estado real: Tauri y Candle son **previstos** salvo que exista el código; la autenticación es por token Bearer con tabla de sesiones, no JWT; el cliente no tiene login. Los `[COMPLETAR]` legítimos se conservan: no los reemplaces por datos inventados.
+Cada mención debe coincidir con el estado real: Tauri es **previsto** salvo que exista el código; la autenticación es access breve + refresh rotativo en cookie HttpOnly; el backend es TypeScript (Bun + Hono + Drizzle + Valibot), sin Rust. Los `[COMPLETAR]` legítimos se conservan: no los reemplaces por datos inventados.
 
 ## 4. Cerrar
 
-- `bun run verify` en `frontend/` y `cargo test` en `backend/`.
+- `bun run verify` en `frontend/` y `bun test` en `backend/`.
 - Si tocaste la carpeta, seguí con la skill `verificar-carpeta-pdf`.
 - En el mensaje final listá qué cifras cambiaron (antes y después) y qué `[COMPLETAR]` siguen pendientes.
