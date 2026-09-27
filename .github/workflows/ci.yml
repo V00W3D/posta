@@ -48,6 +48,8 @@ jobs:
           psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f sql/seed.sql
       - name: Tests (unitarios + integración)
         run: cargo test --locked
+      - name: Formato Rust
+        run: cargo fmt --all --check
       - name: Clippy sin warnings
         run: cargo clippy --all-targets --locked -- -D warnings
 
@@ -68,6 +70,8 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Verificar (test + check + lint + build)
         run: bun run verify
+      - name: Formato Prettier
+        run: bunx prettier --check src static e2e
 
   e2e:
     # Smoke punta a punta: backend + frontend reales contra Postgres de test.
@@ -115,6 +119,9 @@ jobs:
       - name: Compilar backend (calienta el arranque en frío)
         run: cargo build --locked --bin posta-backend
         working-directory: backend
+      - name: Formato backend-ts
+        run: bunx prettier --check src tests
+        working-directory: backend-ts
       - name: Levantar backend (fondo)
         run: ./target/debug/posta-backend > /tmp/opencode-posta-backend.log 2>&1 &
         working-directory: backend
