@@ -70,6 +70,7 @@ export const users = pgTable('users', {
 	roleId: uuid('role_id')
 		.notNull()
 		.references(() => roles.id),
+	terrenoNombre: text('terreno_nombre'),
 	sexId: uuid('sex_id').references(() => sexes.id),
 	deleted: boolean('deleted').notNull().default(false),
 	deletedAt: timestamp('deleted_at', { withTimezone: true }),

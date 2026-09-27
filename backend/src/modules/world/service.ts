@@ -1,0 +1,60 @@
+// TYPE: Functional
+// ROLE: Terrenos de la ciudad: slot determinista por orden de creación + consultas.
+// RESPONSIBILITY: Derivar el plot de cada usuario y listar la ciudad con conteo de postas.
+// MAIN OPERATION: plotDe convierte un índice en coordenadas; ciudad lista usuarios con su plot.
+
+import { asc, eq, sql } from 'drizzle-orm';
+import { HTTPException } from 'hono/http-exception';
+import { orm } from '../../config/pgsql.ts';
+import { postas, users } from '../../schema.ts';
+
+// Ancho fijo de la grilla: el enésimo usuario (0-based, por created_at) va al slot enésimo.
+export const COLUMNAS_CIUDAD = 32;
+
+// Deriva el plot determinista de un índice (puro, sin colisiones: cada índice da un par único).
+export function plotDe(indice: number): { x: number; y: number } {
+	const i = Math.max(0, Math.floor(indice));
+	return { x: i % COLUMNAS_CIUDAD, y: Math.floor(i / COLUMNAS_CIUDAD) };
+}
+
+export interface Parcela {
+	username: string;
+	terreno_nombre: string;
+	plot: { x: number; y: number };
+	n_postas: number;
+}
+
+// Ciudad ordenada por creación: el índice en ese orden define el plot.
+export async function ciudad(): Promise<Parcela[]> {
+	const filas = await orm()
+		.select({
+			username: users.username,
+			terrenoNombre: users.terrenoNombre,
+			id: users.id
+		})
+		.from(users)
+		.where(eq(users.deleted, false))
+		.orderBy(asc(users.createdAt), asc(users.username));
+	const conteos = await orm()
+		.select({ authorId: postas.authorId, n: sql<string>`COUNT(*)`.as('n') })
+		.from(postas)
+		.where(eq(postas.deleted, false))
+		.groupBy(postas.authorId);
+	const porAutor = new Map(conteos.map((c) => [c.authorId, Number(c.n)]));
+	return filas.map((f, i) => ({
+		username: f.username,
+		terreno_nombre: f.terrenoNombre ?? f.username,
+		plot: plotDe(i),
+		n_postas: porAutor.get(f.id) ?? 0
+	}));
+}
+
+/** Renombra el terreno propio (3–30 chars, ya trimmeado). */
+export function validarTerreno(nombre: string): string {
+	const v = nombre.trim();
+	if (v.length < 3 || v.length > 30)
+		throw new HTTPException(400, {
+			message: 'Datos inválidos: terreno_nombre: de 3 a 30 caracteres'
+		});
+	return v;
+}

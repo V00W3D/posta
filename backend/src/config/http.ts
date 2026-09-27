@@ -34,6 +34,7 @@ import { healthRoutes } from '../modules/health/routes.ts';
 import { openApiDoc } from '../modules/health/contracts/openapi.ts';
 import { authRoutes } from '../modules/auth/routes.ts';
 import { postasRoutes } from '../modules/postas/routes.ts';
+import { worldRoutes } from '../modules/world/routes.ts';
 import { adminRoutes } from '../modules/admin/routes.ts';
 
 function codigoDe(status: number): string {
@@ -106,6 +107,7 @@ export function createApp(): Hono<{ Variables: { requestId: string } }> {
 	app.route('/', healthRoutes());
 	app.route('/', authRoutes());
 	app.route('/', postasRoutes());
+	app.route('/', worldRoutes());
 	app.route('/', adminRoutes());
 	app.get('/openapi.json', (c) => {
 		c.header('Cache-Control', 'no-store');

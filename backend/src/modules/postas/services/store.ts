@@ -343,3 +343,21 @@ export async function itemsDe(postaId: string): Promise<Record<string, unknown>[
 		.orderBy(asc(postaItems.position));
 	return filas.map((it) => ({ ...it, data: JSON.parse(it.data) }));
 }
+
+/** Feed global paginado: todas las no borradas con flag resolved (orden creada desc). */
+export async function listarFeed(
+	limit: number,
+	offset: number
+): Promise<{ filas: PostaRow[]; total: string }> {
+	const filtro = eq(postas.deleted, false);
+	const filas = await baseFeed()
+		.where(filtro)
+		.orderBy(sql`"postas"."created_at" DESC`)
+		.limit(limit)
+		.offset(offset);
+	const conteo = await orm().select({ total: sql<string>`COUNT(*)`.as('total') }).from(postas).where(filtro);
+	return {
+		filas: (filas as Record<string, unknown>[]).map(normalizarFila),
+		total: String(conteo[0]?.total ?? '0')
+	};
+}
