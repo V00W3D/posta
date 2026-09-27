@@ -5,7 +5,7 @@
 //! RESPONSIBILITY: Harness + casos debería_* sobre DB real con skip si no hay
 //! MAIN OPERATION: Levanta la app con routes::mount y ejerce cada endpoint
 
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 
 use actix_web::{App, test};
 use serde_json::json;
@@ -189,12 +189,19 @@ async fn crear_posta(
     (st, b)
 }
 
+/// Serie global: los casos comparten pool/rate-limit en memoria y la DB de
+/// test; en paralelo se pisaban (logins 500 espurios). El lock ordena sin
+/// cambiar lo que cada caso verifica.
+static SERIE: Mutex<()> = Mutex::new(());
+
 macro_rules! necesita_db {
     () => {{
         if !ensure_db().await {
             eprintln!("sin TEST_DATABASE_URL ni base alcanzable: salto {}", module_path!());
             return;
         }
+        // Se mantiene vivo hasta el fin del caso para serializarlo.
+        let _serie = SERIE.lock().unwrap();
     }};
 }
 
