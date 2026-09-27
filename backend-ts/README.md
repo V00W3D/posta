@@ -19,15 +19,13 @@ bun run typecheck      # tsc --noEmit
 src/index.ts                 arranque (puerto 8081)
 src/app.ts                   middlewares + borde de errores + montaje
 src/config/                  env con defaults espejo del Rust
-src/utils/error.ts           AppError + envelope {error:{code,message}}
-src/utils/db.ts              pool postgres (porsager) + query helpers + log JSON
-src/modules/health.ts        GET / (liveness) + HEAD / + GET /lista (readiness)
-src/modules/auth/contracts.ts valibot espejo de validación (mensajes rioplatenses)
-src/modules/auth/routes.ts   9 rutas de auth (register/login/logout/refresh/verify×4/recovery×2)
-src/modules/postas/          15 rutas (routes.ts + store.ts SQL + dominio.ts lector/zona/estilo/idempotencia)
-src/modules/admin.ts         3 rutas de admin (último resguardo con 409)
-src/modules/borradores.ts    4 rutas del motor conversacional determinista
-src/modules/voz.ts           POST /voz/transcribir (413/400/503, parser WAV propio)
+src/utils/                   error (envelope), db (pool + helpers), valibot, ratelimit
+src/modules/health/          GET / (liveness) + HEAD / + GET /lista (readiness)
+src/modules/auth/            9 rutas (controllers/ por endpoint, services/ y contracts/ por endpoint)
+src/modules/postas/          15 rutas + vivo (controllers/services/contracts por endpoint, store.ts SQL)
+src/modules/admin/           3 rutas (último resguardo con 409)
+src/modules/borradores/      4 rutas del motor conversacional determinista
+src/modules/voz/             POST /voz/transcribir (413/400/503, parser WAV propio)
 src/schema.ts                Drizzle espejo de migraciones 0001–0003 (sin DDL ni db:push)
 tests/auth.test.ts           rate-limit, cookies, CSRF (sin DB)
 tests/dominio.test.ts        lector, zona, estilo, idempotencia, borradores, wav (sin DB)

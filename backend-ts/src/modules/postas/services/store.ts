@@ -6,7 +6,8 @@
 import { query, queryOpt, queryOne, execute, log } from "../../../utils/db.ts";
 import { AppError } from "../../../utils/error.ts";
 import { difundir } from "../../../tablero.ts";
-import { decidirZona, normalizarEstilo } from "./dominio.ts";
+import { decidirZona } from "./zona.ts";
+import { normalizarEstilo } from "./estilo.ts";
 
 export const COLUMNAS = "id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, pos_x, pos_y, regla_resolucion, resolved, reservada, estilo, created_at, expires_at";
 

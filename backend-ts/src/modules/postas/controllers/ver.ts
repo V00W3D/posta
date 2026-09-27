@@ -4,7 +4,7 @@
 // MAIN OPERATION: verRoute monta GET /postas/:id (200).
 
 import { Hono } from "hono";
-import { verPosta } from "../services/postas.ts";
+import { verPosta } from "../services/detalle.ts";
 
 export function verRoute(): Hono {
   const app = new Hono();

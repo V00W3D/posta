@@ -8,7 +8,7 @@ import { queryOpt, log } from "../../../utils/db.ts";
 import { tx } from "../../../utils/db.ts";
 import { AppError } from "../../../utils/error.ts";
 import { anotar, limpiar } from "../../../utils/ratelimit.ts";
-import { ACCESS_MINUTOS, REFRESH_DIAS } from "./_compartido.ts";
+import { ACCESS_MINUTOS, REFRESH_DIAS } from "./sesion.ts";
 
 // Abre sesión access 15 min + refresh 30d; devuelve access, refresh crudo y datos del usuario.
 export async function abrirSesion(identity: string, password: string, userAgent: string, ip: string): Promise<{ token: string; refreshRaw: string; userId: string; username: string }> {

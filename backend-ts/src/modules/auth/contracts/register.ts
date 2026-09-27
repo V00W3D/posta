@@ -4,7 +4,7 @@
 // DEFINED: RegisterInput y normalizarRegister.
 
 import * as v from "valibot";
-import { FUERTE, str } from "./_compartido.ts";
+import { FUERTE, str } from "../../../utils/valibot.ts";
 
 export const RegisterInput = v.object({
   username: str(3, 30, "el usuario mide 3 a 30 caracteres"),

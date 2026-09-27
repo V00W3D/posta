@@ -1,16 +1,15 @@
 // TYPE: Functional
-// ROLE: Ayudas compartidas de los endpoints de auth (fábricas verify request/confirm).
-// RESPONSIBILITY: Concentrar la decisión verify por kind/columna sin SQL ni HTTP propio.
-// MAIN OPERATION: No aplica (solo fábricas usadas por los endpoints verify).
+// ROLE: Endpoints verify de auth (fábricas request/confirm por kind de verificación).
+// RESPONSIBILITY: Concentrar la decisión verify por kind/columna sin SQL propio.
+// MAIN OPERATION: verifyRequest/verifyConfirm — fábricas que usan los 4 endpoints verify.
 
 import type { Context } from "hono";
 import { authUser } from "../../../utils/auth.ts";
-import {
-  VerifyRequestInput, VerifyConfirmInput, parseBody,
-} from "../contracts/contracts.ts";
+import { parseBody } from "../../../utils/valibot.ts";
+import { VerifyRequestInput, VerifyConfirmInput } from "../contracts/verify.ts";
 import {
   pedirVerificacion, confirmarVerificacion, type VerifyKind,
-} from "../services/auth.ts";
+} from "../services/verify.ts";
 
 // Pide el código de verificación para el kind dado; 201 {expires_in_secs}.
 export const verifyRequest = (kind: VerifyKind) => async (c: Context) => {

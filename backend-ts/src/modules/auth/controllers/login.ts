@@ -5,8 +5,9 @@
 
 import { Hono } from "hono";
 import { authUser, setRefreshCookie, clearRefreshCookie, refreshDeCookie, exigirOrigen, ipDe } from "../../../utils/auth.ts";
-import { LoginInput, parseBody } from "../contracts/contracts.ts";
-import { abrirSesion } from "../services/auth.ts";
+import { parseBody } from "../../../utils/valibot.ts";
+import { LoginInput } from "../contracts/login.ts";
+import { abrirSesion } from "../services/login.ts";
 
 export function loginRoute(): Hono {
   const app = new Hono();

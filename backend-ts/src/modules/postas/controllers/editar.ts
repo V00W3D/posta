@@ -5,9 +5,9 @@
 
 import { Hono } from "hono";
 import { authUser } from "../../../utils/auth.ts";
-import { EditarPostaInput } from "../contracts/postas.ts";
-import { parseBody } from "../../auth/contracts/contracts.ts";
-import { editarPosta } from "../services/postas.ts";
+import { EditarPostaInput } from "../contracts/editar.ts";
+import { parseBody } from "../../../utils/valibot.ts";
+import { editarPosta } from "../services/editar.ts";
 
 export function editarRoute(): Hono {
   const app = new Hono();

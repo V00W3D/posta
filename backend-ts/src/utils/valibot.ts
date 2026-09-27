@@ -1,14 +1,17 @@
 // TYPE: Contract
-// ROLE: Ayudas compartidas de los contratos de auth (base valibot y parseo 400).
-// RESPONSIBILITY: Definir FUERTE, str y parseBody (400 VALIDATION) sin schemas propios.
-// DEFINED: FUERTE, str y parseBody.
+// ROLE: Base valibot compartida por los contratos de todos los módulos.
+// RESPONSIBILITY: Definir FUERTE, str, rango y parseBody (400 VALIDATION).
+// DEFINED: FUERTE, str, rango y parseBody.
 
 import * as v from "valibot";
-import { AppError } from "../../../utils/error.ts";
+import { AppError } from "./error.ts";
 
 export const FUERTE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 export const str = (min: number, max: number, msg: string) =>
   v.pipe(v.string(), v.minLength(min, msg), v.maxLength(max, msg));
+
+export const rango = (min: number, max: number, msg: string) =>
+  v.pipe(v.number(), v.minValue(min, msg), v.maxValue(max, msg));
 
 // Parsea el body y convierte el fallo en 400 VALIDATION (espejo del 400 automático).
 export async function parseBody<S extends v.GenericSchema>(

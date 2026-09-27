@@ -4,7 +4,7 @@
 // MAIN OPERATION: zonasRoute monta GET /zonas (200).
 
 import { Hono } from "hono";
-import { listarZonas } from "../services/postas.ts";
+import { listarZonas } from "../services/zona.ts";
 
 export function zonasRoute(): Hono {
   const app = new Hono();

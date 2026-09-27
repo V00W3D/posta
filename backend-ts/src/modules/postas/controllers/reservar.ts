@@ -5,7 +5,7 @@
 
 import { Hono } from "hono";
 import { authUser } from "../../../utils/auth.ts";
-import { reservarPosta } from "../services/postas.ts";
+import { reservarPosta } from "../services/reservar.ts";
 
 export function reservarRoute(): Hono {
   const app = new Hono();

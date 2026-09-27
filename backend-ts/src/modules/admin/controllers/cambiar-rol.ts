@@ -6,7 +6,7 @@
 import { Hono } from "hono";
 import { log } from "../../../utils/db.ts";
 import { adminUser, ipDe } from "../../../utils/auth.ts";
-import { parseBody } from "../../auth/contracts/contracts.ts";
+import { parseBody } from "../../../utils/valibot.ts";
 import { CambiarRolInput } from "../contracts/admin.ts";
 import { cambiarRol } from "../services/admin.ts";
 

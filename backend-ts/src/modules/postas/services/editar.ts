@@ -5,7 +5,7 @@
 
 import { queryOpt, execute, log } from "../../../utils/db.ts";
 import { AppError } from "../../../utils/error.ts";
-import { normalizarEstilo } from "./_compartido.ts";
+import { normalizarEstilo } from "./estilo.ts";
 import { POSTA_DETALLE, type PostaRow, postaJson, esUuid } from "./store.ts";
 
 // Edita la posta propia (autoría en el mismo UPDATE: ajena es 404).

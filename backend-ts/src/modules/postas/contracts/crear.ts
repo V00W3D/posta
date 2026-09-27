@@ -4,7 +4,13 @@
 // DEFINED: CrearPostaInput.
 
 import * as v from "valibot";
-import { str, rango, PostaItemInput } from "./_compartido.ts";
+import { str, rango } from "../../../utils/valibot.ts";
+
+const PostaItemInput = v.object({
+  kind: v.string(),
+  label: v.optional(v.string()),
+  data: v.optional(v.unknown(), {}),
+});
 
 export const CrearPostaInput = v.object({
   categoria: v.pipe(v.string(), v.minLength(1, "la categoría es obligatoria")),

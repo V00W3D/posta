@@ -6,7 +6,7 @@
 import { Hono } from "hono";
 import { AppError } from "../../../utils/error.ts";
 import { setRefreshCookie, refreshDeCookie, exigirOrigen } from "../../../utils/auth.ts";
-import { rotarRefresh } from "../services/auth.ts";
+import { rotarRefresh } from "../services/refresh.ts";
 
 export function refreshRoute(): Hono {
   const app = new Hono();

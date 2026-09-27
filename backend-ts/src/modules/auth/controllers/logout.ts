@@ -5,7 +5,7 @@
 
 import { Hono } from "hono";
 import { authUser, clearRefreshCookie, refreshDeCookie, exigirOrigen, ipDe } from "../../../utils/auth.ts";
-import { cerrarSesion } from "../services/auth.ts";
+import { cerrarSesion } from "../services/logout.ts";
 
 export function logoutRoute(): Hono {
   const app = new Hono();

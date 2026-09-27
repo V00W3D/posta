@@ -4,7 +4,7 @@
 // DEFINED: VerifyRequestInput y VerifyConfirmInput.
 
 import * as v from "valibot";
-import { str } from "./_compartido.ts";
+import { str } from "../../../utils/valibot.ts";
 
 export const VerifyRequestInput = v.object({
   value: str(3, 320, "el destino no puede estar vacío"),

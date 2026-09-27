@@ -4,7 +4,7 @@
 // MAIN OPERATION: plantillaRoute monta GET /plantillas/:categoria (200).
 
 import { Hono } from "hono";
-import { verPlantilla } from "../services/postas.ts";
+import { verPlantilla } from "../services/plantilla.ts";
 
 export function plantillaRoute(): Hono {
   const app = new Hono();

@@ -4,7 +4,7 @@
 // DEFINED: CrearMensajeInput y EncuentroInput.
 
 import * as v from "valibot";
-import { str } from "./_compartido.ts";
+import { str } from "../../../utils/valibot.ts";
 
 export const CrearMensajeInput = v.object({
   cuerpo: str(1, 1000, "el cuerpo mide 1 a 1000 caracteres"),

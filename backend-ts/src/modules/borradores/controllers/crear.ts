@@ -5,7 +5,7 @@
 
 import { Hono } from "hono";
 import { authUser } from "../../../utils/auth.ts";
-import { parseBody } from "../../auth/contracts/contracts.ts";
+import { parseBody } from "../../../utils/valibot.ts";
 import { BorradorTurnoInput } from "../contracts/borradores.ts";
 import { abrirBorrador } from "../services/borradores.ts";
 

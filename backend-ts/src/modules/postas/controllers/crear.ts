@@ -5,10 +5,10 @@
 
 import { Hono } from "hono";
 import { authUser } from "../../../utils/auth.ts";
-import { CrearPostaInput } from "../contracts/postas.ts";
-import { parseBody } from "../../auth/contracts/contracts.ts";
-import { claveIdempotente, idemBuscar, idemGuardar } from "../services/dominio.ts";
-import { publicarPosta } from "../services/postas.ts";
+import { CrearPostaInput } from "../contracts/crear.ts";
+import { parseBody } from "../../../utils/valibot.ts";
+import { claveIdempotente, idemBuscar, idemGuardar } from "../services/idempotencia.ts";
+import { publicarPosta } from "../services/crear.ts";
 
 export function crearRoute(): Hono {
   const app = new Hono();

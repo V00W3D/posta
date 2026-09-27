@@ -1,10 +1,7 @@
 // TYPE: Functional
-// ROLE: Ayudas compartidas de los services de auth (constantes y enmascarado).
-// RESPONSIBILITY: Concentrar tiempos de sesión y utilidades sin DB ni HTTP.
-// MAIN OPERATION: No aplica (constantes y funciones puras para los endpoints).
-
-export const ACCESS_MINUTOS = 15;
-export const REFRESH_DIAS = 30;
+// ROLE: Códigos de un solo uso de auth (verificación y recovery por canales de mentira).
+// RESPONSIBILITY: Generar el código de 6 dígitos y enmascarar destinos sin DB ni HTTP.
+// MAIN OPERATION: No aplica (funciones puras para verify y recovery).
 
 export function codigo6(): string {
   return String(100000 + Math.floor(Math.random() * 900000));

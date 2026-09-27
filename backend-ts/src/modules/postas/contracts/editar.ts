@@ -4,7 +4,7 @@
 // DEFINED: EditarPostaInput.
 
 import * as v from "valibot";
-import { str, rango } from "./_compartido.ts";
+import { str, rango } from "../../../utils/valibot.ts";
 
 export const EditarPostaInput = v.object({
   categoria: v.optional(v.pipe(v.string(), v.minLength(1, "la categoría es obligatoria"))),

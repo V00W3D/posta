@@ -7,7 +7,7 @@ import { hashToken, ctEq } from "../../../auth.ts";
 import { queryOpt, execute, log } from "../../../utils/db.ts";
 import { AppError } from "../../../utils/error.ts";
 import { anotar, limpiar } from "../../../utils/ratelimit.ts";
-import { codigo6, enmascarar } from "./_compartido.ts";
+import { codigo6, enmascarar } from "./codigos.ts";
 
 const VERIFY_SECS = 900;
 

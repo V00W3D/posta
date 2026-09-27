@@ -4,7 +4,7 @@
 // MAIN OPERATION: listarRoute monta GET /postas (200 filas).
 
 import { Hono } from "hono";
-import { listarPostas } from "../services/postas.ts";
+import { listarPostas } from "../services/listar.ts";
 
 export function listarRoute(): Hono {
   const app = new Hono();

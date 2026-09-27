@@ -1,7 +1,10 @@
 // Lógica pura de postas/borradores/voz (sin DB).
 // TYPE: Functional — tests deterministas del motor (lector, zona, estilo, idempotencia, borradores, wav).
 import { describe, test, expect } from "bun:test";
-import { leerMensaje, contiene, decidirZona, normalizarEstilo, claveIdempotente, idemBuscar, idemGuardar, _resetIdem } from "../src/modules/postas/services/dominio.ts";
+import { leerMensaje } from "../src/modules/postas/services/lector.ts";
+import { contiene, decidirZona } from "../src/modules/postas/services/zona.ts";
+import { normalizarEstilo } from "../src/modules/postas/services/estilo.ts";
+import { claveIdempotente, idemBuscar, idemGuardar, _resetIdem } from "../src/modules/postas/services/idempotencia.ts";
 import { detectarCategoria, juntarSlots, faltante } from "../src/modules/borradores/services/borradores.ts";
 import { _parsearWavParaTest } from "../src/modules/voz/services/voz.ts";
 

@@ -8,7 +8,7 @@ import { queryOpt, execute, log } from "../../../utils/db.ts";
 import { tx } from "../../../utils/db.ts";
 import { AppError } from "../../../utils/error.ts";
 import { anotar } from "../../../utils/ratelimit.ts";
-import { enmascarar } from "./_compartido.ts";
+import { enmascarar } from "./codigos.ts";
 
 const RECOVERY_SECS = 3600;
 

@@ -5,9 +5,9 @@
 
 import { Hono } from "hono";
 import { authUser } from "../../../utils/auth.ts";
-import { CrearMensajeInput } from "../contracts/postas.ts";
-import { parseBody } from "../../auth/contracts/contracts.ts";
-import { crearMensaje } from "../services/postas.ts";
+import { CrearMensajeInput } from "../contracts/mensajes.ts";
+import { parseBody } from "../../../utils/valibot.ts";
+import { crearMensaje } from "../services/mensajes.ts";
 
 export function mensajesCrearRoute(): Hono {
   const app = new Hono();

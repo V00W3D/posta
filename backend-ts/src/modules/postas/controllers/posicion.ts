@@ -5,9 +5,9 @@
 
 import { Hono } from "hono";
 import { authUser } from "../../../utils/auth.ts";
-import { PosicionInput } from "../contracts/postas.ts";
-import { parseBody } from "../../auth/contracts/contracts.ts";
-import { moverPosta } from "../services/postas.ts";
+import { PosicionInput } from "../contracts/posicion.ts";
+import { parseBody } from "../../../utils/valibot.ts";
+import { moverPosta } from "../services/posicion.ts";
 
 export function posicionRoute(): Hono {
   const app = new Hono();

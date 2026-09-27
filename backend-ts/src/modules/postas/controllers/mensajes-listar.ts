@@ -5,7 +5,7 @@
 
 import { Hono } from "hono";
 import { authUser } from "../../../utils/auth.ts";
-import { listarMensajes } from "../services/postas.ts";
+import { listarMensajes } from "../services/mensajes.ts";
 
 export function mensajesListarRoute(): Hono {
   const app = new Hono();

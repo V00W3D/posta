@@ -4,8 +4,9 @@
 // MAIN OPERATION: registerRoute monta POST /register con parseBody(RegisterInput).
 
 import { Hono } from "hono";
-import { RegisterInput, parseBody } from "../contracts/contracts.ts";
-import { registrar } from "../services/auth.ts";
+import { parseBody } from "../../../utils/valibot.ts";
+import { RegisterInput } from "../contracts/register.ts";
+import { registrar } from "../services/register.ts";
 
 export function registerRoute(): Hono {
   const app = new Hono();

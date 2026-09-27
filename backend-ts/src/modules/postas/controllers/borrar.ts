@@ -5,7 +5,7 @@
 
 import { Hono } from "hono";
 import { authUser } from "../../../utils/auth.ts";
-import { borrarPosta } from "../services/postas.ts";
+import { borrarPosta } from "../services/borrar.ts";
 
 export function borrarRoute(): Hono {
   const app = new Hono();

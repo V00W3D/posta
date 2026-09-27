@@ -4,7 +4,7 @@
 // DEFINED: LoginInput.
 
 import * as v from "valibot";
-import { str } from "./_compartido.ts";
+import { str } from "../../../utils/valibot.ts";
 
 export const LoginInput = v.object({
   identity: str(1, 320, "la identidad no puede estar vacía"),

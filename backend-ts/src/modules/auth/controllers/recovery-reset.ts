@@ -4,8 +4,9 @@
 // MAIN OPERATION: recoveryResetRoute monta POST /recovery/reset.
 
 import { Hono } from "hono";
-import { RecoveryResetInput, parseBody } from "../contracts/contracts.ts";
-import { resetearRecovery } from "../services/auth.ts";
+import { parseBody } from "../../../utils/valibot.ts";
+import { RecoveryResetInput } from "../contracts/recovery.ts";
+import { resetearRecovery } from "../services/recovery.ts";
 
 export function recoveryResetRoute(): Hono {
   const app = new Hono();

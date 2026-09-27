@@ -1,10 +1,10 @@
 // TYPE: Functional
 // ROLE: Endpoint POST /verify\/email\/confirm de auth.
 // RESPONSIBILITY: Confirmar código (email_verification, 200 {verified:true}, 401/429).
-// MAIN OPERATION: verifyEmailConfirmRoute monta POST /verify\/email\/confirm con la fábrica compartida.
+// MAIN OPERATION: verifyEmailConfirmRoute monta POST /verify\/email\/confirm con la fábrica de verify.ts.
 
 import { Hono } from "hono";
-import { verifyConfirm } from "./_compartido.ts";
+import { verifyConfirm } from "./verify.ts";
 
 export function verifyEmailConfirmRoute(): Hono {
   const app = new Hono();

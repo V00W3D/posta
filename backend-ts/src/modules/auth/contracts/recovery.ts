@@ -4,7 +4,7 @@
 // DEFINED: RecoveryRequestInput y RecoveryResetInput.
 
 import * as v from "valibot";
-import { FUERTE, str } from "./_compartido.ts";
+import { FUERTE, str } from "../../../utils/valibot.ts";
 
 export const RecoveryRequestInput = v.object({
   email: v.pipe(v.string(), v.email("dirección inválida")),

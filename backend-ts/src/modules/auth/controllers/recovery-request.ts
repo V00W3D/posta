@@ -5,8 +5,9 @@
 
 import { Hono } from "hono";
 import { ipDe } from "../../../utils/auth.ts";
-import { RecoveryRequestInput, parseBody } from "../contracts/contracts.ts";
-import { pedirRecovery } from "../services/auth.ts";
+import { parseBody } from "../../../utils/valibot.ts";
+import { RecoveryRequestInput } from "../contracts/recovery.ts";
+import { pedirRecovery } from "../services/recovery.ts";
 
 export function recoveryRequestRoute(): Hono {
   const app = new Hono();

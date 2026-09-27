@@ -6,8 +6,8 @@
 import { Hono } from "hono";
 import { safeParse as safeParseZona } from "valibot";
 import { AppError } from "../../../utils/error.ts";
-import { ZonaQuery } from "../contracts/postas.ts";
-import { verificarZona } from "../services/postas.ts";
+import { ZonaQuery } from "../contracts/zona.ts";
+import { verificarZona } from "../services/zona.ts";
 
 export function zonaVerificarRoute(): Hono {
   const app = new Hono();

@@ -1,10 +1,10 @@
 // TYPE: Functional
 // ROLE: Endpoint POST /verify\/email\/request de auth.
 // RESPONSIBILITY: Pedir código de verificación (email_verification, 201 {expires_in_secs}).
-// MAIN OPERATION: verifyEmailRequestRoute monta POST /verify\/email\/request con la fábrica compartida.
+// MAIN OPERATION: verifyEmailRequestRoute monta POST /verify\/email\/request con la fábrica de verify.ts.
 
 import { Hono } from "hono";
-import { verifyRequest } from "./_compartido.ts";
+import { verifyRequest } from "./verify.ts";
 
 export function verifyEmailRequestRoute(): Hono {
   const app = new Hono();

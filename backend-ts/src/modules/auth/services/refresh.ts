@@ -7,7 +7,7 @@ import { generateToken, hashToken } from "../../../auth.ts";
 import { queryOpt, queryOne, execute } from "../../../utils/db.ts";
 import { tx } from "../../../utils/db.ts";
 import { AppError } from "../../../utils/error.ts";
-import { ACCESS_MINUTOS, REFRESH_DIAS } from "./_compartido.ts";
+import { ACCESS_MINUTOS, REFRESH_DIAS } from "./sesion.ts";
 
 // Rota el refresh: access nuevo + refresh nuevo; el reuso revoca la familia (401).
 export async function rotarRefresh(refreshCrudo: string, userAgent: string): Promise<{ token: string; refreshRaw: string }> {

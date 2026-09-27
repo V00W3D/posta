@@ -4,7 +4,7 @@
 // DEFINED: ZonaQuery.
 
 import * as v from "valibot";
-import { rango } from "./_compartido.ts";
+import { rango } from "../../../utils/valibot.ts";
 
 export const ZonaQuery = v.object({
   lat: rango(-90, 90, "lat fuera de rango"),
