@@ -62,7 +62,6 @@ Si tu cambio altera algo de esta lista, actualizá `README.md`, la carpeta y est
 
 ## Skills (`.agents/skills/`)
 
-- `nuevo-caso-de-uso-backend`: agregar o cambiar un endpoint (contrato, handler, montaje, tests).
 - `sincronizar-docs-con-codigo`: recalcular cifras y alinear README, carpeta y archivos web con lo que el código hace.
 - `redactar-carpeta-tfi`: reglas de contenido y estilo de la carpeta académica.
 - `verificar-carpeta-pdf`: generar el PDF de la carpeta y auditarlo página por página.
