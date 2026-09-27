@@ -9,14 +9,14 @@ import { timeout } from "hono/timeout";
 import { AppError, errorEnvelope } from "./utils/error.ts";
 import { log } from "./utils/db.ts";
 import { loadConfig, isCorsOpen } from "./config/index.ts";
-import { healthRoutes } from "./modules/health/controllers/routes.ts";
+import { healthRoutes } from "./modules/health/routes.ts";
 import { openApiDoc } from "./modules/health/contracts/openapi.ts";
-import { authRoutes } from "./modules/auth/controllers/routes.ts";
-import { postasRoutes } from "./modules/postas/controllers/routes.ts";
-import { adminRoutes } from "./modules/admin/controllers/routes.ts";
-import { borradoresRoutes } from "./modules/borradores/controllers/routes.ts";
-import { vozRoutes } from "./modules/voz/controllers/routes.ts";
-import { tableroVivo, websocket } from "./tablero.ts";
+import { authRoutes } from "./modules/auth/routes.ts";
+import { postasRoutes } from "./modules/postas/routes.ts";
+import { adminRoutes } from "./modules/admin/routes.ts";
+import { borradoresRoutes } from "./modules/borradores/routes.ts";
+import { vozRoutes } from "./modules/voz/routes.ts";
+import { websocket } from "./modules/postas/controllers/vivo.ts";
 
 export { websocket };
 
@@ -58,7 +58,6 @@ export function createApp(): Hono<{ Variables: { requestId: string } }> {
   });
 
   app.route("/", healthRoutes());
-  app.route("/", tableroVivo());
   app.route("/", authRoutes());
   app.route("/", postasRoutes());
   app.route("/", adminRoutes());

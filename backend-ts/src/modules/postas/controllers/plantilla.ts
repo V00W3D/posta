@@ -1,15 +1,11 @@
 // TYPE: Functional
 // ROLE: Endpoint GET /plantillas/:categoria (catálogo público).
 // RESPONSIBILITY: Devolver la plantilla de la categoría en 200.
-// MAIN OPERATION: plantillaRoute monta GET /plantillas/:categoria (200).
+// MAIN OPERATION: plantillaHandler devuelve la plantilla (la ruta la pone routes.ts).
 
-import { Hono } from "hono";
+import type { Context } from "hono";
 import { verPlantilla } from "../services/plantilla.ts";
 
-export function plantillaRoute(): Hono {
-  const app = new Hono();
-  app.get("/plantillas/:categoria", async (c) => {
-    return c.json(await verPlantilla(c.req.param("categoria")), 200);
-  });
-  return app;
+export async function plantillaHandler(c: Context): Promise<Response> {
+  return c.json(await verPlantilla(c.req.param("categoria") as string), 200);
 }

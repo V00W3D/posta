@@ -1,21 +1,17 @@
 // TYPE: Functional
 // ROLE: Endpoint POST /postas/:id/mensajes (publica en el chat).
 // RESPONSIBILITY: Crear mensaje (201 {mensaje,detecciones}) con sesión.
-// MAIN OPERATION: mensajesCrearRoute monta POST /postas/:id/mensajes (201).
+// MAIN OPERATION: mensajesCrearHandler publica en el chat (la ruta la pone routes.ts).
 
-import { Hono } from "hono";
+import type { Context } from "hono";
 import { authUser } from "../../../utils/auth.ts";
 import { CrearMensajeInput } from "../contracts/mensajes.ts";
 import { parseBody } from "../../../utils/valibot.ts";
 import { crearMensaje } from "../services/mensajes.ts";
 
-export function mensajesCrearRoute(): Hono {
-  const app = new Hono();
-  app.post("/postas/:id/mensajes", async (c) => {
-    const me = await authUser(c);
-    const input = await parseBody(CrearMensajeInput, c);
-    const { mensaje, detecciones } = await crearMensaje(me.userId, c.req.param("id"), input.cuerpo);
-    return c.json({ mensaje, detecciones }, 201);
-  });
-  return app;
+export async function mensajesCrearHandler(c: Context): Promise<Response> {
+  const me = await authUser(c);
+  const input = await parseBody(CrearMensajeInput, c);
+  const { mensaje, detecciones } = await crearMensaje(me.userId, c.req.param("id") as string, input.cuerpo);
+  return c.json({ mensaje, detecciones }, 201);
 }

@@ -1,19 +1,17 @@
 // TYPE: Functional
-// ROLE: Canal vivo /tablero/vivo: hub WS en memoria + protocolo de eventos.
-// RESPONSIBILITY: Broadcast versionado a los sockets vivos.
-// MAIN OPERATION: tableroVivo monta GET /tablero/vivo; difundir publica a los sockets.
+// ROLE: Hub del canal vivo: sockets en memoria + protocolo de eventos.
+// RESPONSIBILITY: Broadcast versionado a los sockets vivos (sin HTTP: la
+// ruta vive en postas/controllers/vivo.ts).
+// MAIN OPERATION: difundir publica a los sockets; registrar/quitar llevan presencia.
 
-import { Hono } from "hono";
-import { createBunWebSocket } from "hono/bun";
 import { logInfo } from "./logs.ts";
 
-const { upgradeWebSocket, websocket } = createBunWebSocket();
-export { websocket };
+export type Enchufe = { send: (d: string) => void; close?: () => void };
 
 type Evento = { v: 1; ts: number; seq: number; tipo: string; [k: string]: unknown };
 
 let seq = 0;
-const sockets = new Set<{ send: (d: string) => void; close?: () => void }>();
+const sockets = new Set<Enchufe>();
 
 /** Hub listo; los endpoints publican eventos reales (creada/movida/resuelta/borrada). */
 export function difundir(tipo: string, datos: Record<string, unknown> = {}): void {
@@ -28,38 +26,24 @@ export function difundir(tipo: string, datos: Record<string, unknown> = {}): voi
   }
 }
 
-export function tableroVivo(): Hono {
-  const app = new Hono();
-  // Hola de solo lectura: presencia + heartbeat 25s; los eventos los publican los servicios vía difundir.
-  app.get(
-    "/tablero/vivo",
-    upgradeWebSocket(() => ({
-      onOpen(_e, ws) {
-        const sock = ws as unknown as { send: (d: string) => void };
-        sockets.add(sock);
-        logInfo(undefined, "ws.open", { presencia: sockets.size });
-        ws.send(JSON.stringify({ v: 1, ts: new Date().toISOString(), seq: ++seq, tipo: "presencia", conectados: sockets.size }));
-        const ping = setInterval(() => {
-          try {
-            ws.send(JSON.stringify({ v: 1, tipo: "ping", ts: new Date().toISOString(), seq: 0 }));
-          } catch {
-            clearInterval(ping);
-          }
-        }, 25_000);
-        (ws as unknown as { __ping?: unknown }).__ping = ping;
-      },
-      onClose(_e, ws) {
-        const sock = ws as unknown as { send: (d: string) => void };
-        clearInterval((sock as unknown as { __ping?: ReturnType<typeof setInterval> }).__ping);
-        sockets.delete(sock);
-        // Fallback: si el wrapper difiere de identidad, limpiar por tamaño
-        // (el Set se reconcilia en el próximo broadcast por send fallido).
-        logInfo(undefined, "ws.close", { presencia: sockets.size });
-      },
-      onMessage(e, ws) {
-        if (String(e.data) === "ping") ws.send(JSON.stringify({ v: 1, tipo: "pong", ts: new Date().toISOString(), seq: 0 }));
-      },
-    })),
-  );
-  return app;
+/** Siguiente número de secuencia del protocolo (monótono por proceso). */
+export function proximoSeq(): number {
+  return ++seq;
+}
+
+/** Arma un evento versionado listo para enviar. */
+export function evento(tipo: string, datos: Record<string, unknown> = {}): string {
+  return JSON.stringify({ v: 1, ts: Date.now(), seq: ++seq, tipo, ...datos });
+}
+
+/** Registra un socket y devuelve la presencia actual. */
+export function registrar(sock: Enchufe): number {
+  sockets.add(sock);
+  return sockets.size;
+}
+
+/** Quita un socket y devuelve la presencia actual. */
+export function quitar(sock: Enchufe): number {
+  sockets.delete(sock);
+  return sockets.size;
 }

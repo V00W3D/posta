@@ -1,15 +1,11 @@
 // TYPE: Functional
 // ROLE: Sonda liveness HEAD / (sin cuerpo, no-store).
 // RESPONSIBILITY: Responder HEAD / con 200 vacío y Cache-Control: no-store.
-// MAIN OPERATION: raizHeadRoute monta HEAD / (200 sin cuerpo).
+// MAIN OPERATION: raizHeadHandler responde HEAD vacío (la ruta la pone routes.ts).
 
-import { Hono } from "hono";
+import type { Context } from "hono";
 
-export function raizHeadRoute(): Hono {
-  const app = new Hono();
-  app.on("HEAD", ["/"], (c) => {
-    c.header("Cache-Control", "no-store");
-    return c.body(null, 200);
-  });
-  return app;
+export function raizHeadHandler(c: Context): Response {
+  c.header("Cache-Control", "no-store");
+  return c.body(null, 200);
 }
