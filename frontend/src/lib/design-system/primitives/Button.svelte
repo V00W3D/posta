@@ -41,7 +41,7 @@
 		'inline-flex items-center justify-center gap-2 font-medium transition-colors duration-(--duration-fast) disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap';
 
 	const variants: Record<ButtonVariant, string> = {
-		brand: 'bg-brand text-on-brand hover:bg-brand-ink active:bg-brand-ink',
+		brand: 'bg-senal text-on-senal hover:brightness-95 active:brightness-90 font-bold',
 		secondary:
 			'bg-transparent border border-ink-300 text-ink-700 hover:border-ink-900 hover:text-ink-900',
 		ghost: 'bg-transparent text-ink-600 hover:text-ink-900 hover:bg-ink-200',

@@ -37,7 +37,7 @@
 			La cartelera hiperlocal del barrio
 		</h1>
 		<p class="mx-auto mt-4 max-w-xl text-body leading-relaxed text-ink-600 sm:text-body-lg">
-			Lo que vendés, buscás, encontraste o querés avisar, pegado en el tablón que miran tus vecinos.
+			Lo que vendés, buscás, encontraste o querés avisar, pegado en el plano que miran tus vecinos.
 			Con ubicación verificada del barrio, sin algoritmos en el medio.
 		</p>
 		<div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
@@ -50,24 +50,24 @@
 	<!-- Cómo funciona -->
 	<section class="grid gap-4 py-4 pb-12 sm:grid-cols-3 sm:gap-6 sm:pb-16" aria-label="Cómo funciona">
 		<article class="rounded-md border border-ink-300 bg-paper-raised p-5 shadow-sm">
-			<p class="text-micro font-bold tracking-widest text-ink-600 uppercase">1 · Publicá</p>
+			<p class="text-micro font-bold text-ink-600">1 · Publicá</p>
 			<h2 class="mt-2 font-display text-xl font-bold">Contá qué necesitás</h2>
 			<p class="mt-2 text-caption leading-relaxed text-ink-600">
 				Escribí tu aviso con foto si vendés algo y confirmá que estás en la zona del barrio.
 			</p>
 		</article>
 		<article class="rounded-md border border-ink-300 bg-paper-raised p-5 shadow-sm">
-			<p class="text-micro font-bold tracking-widest text-ink-600 uppercase">2 · Pegá</p>
-			<h2 class="mt-1 font-display text-xl font-bold">Tu papelito queda en el tablón</h2>
+			<p class="text-micro font-bold text-ink-600">2 · Pegá</p>
+			<h2 class="mt-1 font-display text-xl font-bold">Tu aviso queda en el plano</h2>
 			<p class="mt-2 text-caption text-ink-600">
-				Cae en el paño de corcho junto a los avisos de tus vecinos, a la vista de todos.
+				Cae en tu parcela junto a los avisos de tus vecinos, a la vista de todos.
 			</p>
 		</article>
 		<article class="rounded-md border border-ink-300 bg-paper-raised p-5 shadow-sm">
-			<p class="text-micro font-bold tracking-widest text-ink-600 uppercase">3 · Ordenalo vos</p>
-			<h2 class="mt-1 font-display text-xl font-bold">Movelo a tu gusto</h2>
+			<p class="text-micro font-bold text-ink-600">3 · Cara a cara</p>
+			<h2 class="mt-1 font-display text-xl font-bold">Te escriben los vecinos</h2>
 			<p class="mt-2 text-caption text-ink-600">
-				Arrastrá tu papelito donde quieras: queda guardado en tu lugar para la próxima visita.
+				Responden tu aviso por chat y arreglan la entrega en el barrio.
 			</p>
 		</article>
 	</section>
@@ -80,17 +80,17 @@
 		</p>
 		<div class="mt-5 grid gap-4 sm:grid-cols-3" aria-hidden="true">
 			<div class="rounded-md border border-ink-300 bg-paper-raised p-4">
-				<p class="text-micro font-bold tracking-widest text-ink-600 uppercase">Vendo</p>
+				<p class="text-micro font-bold text-ink-600">Vendo</p>
 				<p class="mt-1 font-bold">Bici playera rodado 28</p>
 				<p class="mt-1 text-caption text-ink-600">Ejemplo ilustrativo</p>
 			</div>
 			<div class="rounded-md border border-ink-300 bg-paper-raised p-4">
-				<p class="text-micro font-bold tracking-widest text-ink-600 uppercase">Encontrado</p>
+				<p class="text-micro font-bold text-ink-600">Encontrado</p>
 				<p class="mt-1 font-bold">Llaves con llavero azul</p>
 				<p class="mt-1 text-caption text-ink-600">Ejemplo ilustrativo</p>
 			</div>
 			<div class="rounded-md border border-ink-300 bg-paper-raised p-4">
-				<p class="text-micro font-bold tracking-widest text-ink-600 uppercase">Aviso</p>
+				<p class="text-micro font-bold text-ink-600">Aviso</p>
 				<p class="mt-1 font-bold">Corte de agua el jueves</p>
 				<p class="mt-1 text-caption text-ink-600">Ejemplo ilustrativo</p>
 			</div>

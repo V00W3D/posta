@@ -57,17 +57,25 @@ export function arboles(mx: number, my: number): { fx: number; fy: number; r: nu
 	return out;
 }
 
-/** Paleta sobria contenida. */
+/** Paleta de plano urbano: fondo azul-grisáceo, manzanas blancas,
+ *  plaza verde, río celeste, tinta birome para lotes propios. */
 export const PALETA = {
-	fondo: '#ddd6c7',
-	calle: '#efe9dc',
-	avenida: '#e4dccb',
-	manzana: '#cfc8b8',
-	loteFondo: '#d8d2c2',
-	plaza: '#9aa88a',
-	arbol: '#7d8f6f',
-	techo: '#b07a5a',
-	pared: '#f0e9d8',
-	bordePlot: '#8a5a3b',
-	diagonal: '#e8e0cf'
+	fondo: '#e8eef2',
+	calle: '#e8eef2',
+	avenida: '#d3dde6',
+	manzana: '#ffffff',
+	bordeManzana: '#b6c5d4',
+	loteFondo: '#dde7f0',
+	plaza: '#9dc08b',
+	arbol: '#5f8f52',
+	rio: '#9cc3e5',
+	techo: '#5b6b7d',
+	pared: '#ffffff',
+	bordePlot: '#1d40c0',
+	diagonal: '#f4d35e'
 };
+
+/** El río corre por la columna mx === -3 (banda celeste continua). */
+export function esRio(mx: number): boolean {
+	return mx === -3;
+}

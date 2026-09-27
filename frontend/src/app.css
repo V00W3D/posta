@@ -6,15 +6,16 @@
  * DEFINES: Paleta de color, escala tipográfica, radios, sombras, espaciado base,
  *          layout de "clasificados" (columnas tipo diario) y regla de masthead.
  *
- * DIRECCIÓN VISUAL: dossier editorial — serio, formal, minimalista. Sin
- * sombras "flotantes" de SaaS, sin radios grandes y burbujeantes, sin color
- * relleno en badges/estados. El peso visual lo dan las reglas (hairlines),
- * la tipografía y el espaciado, no el color ni la sombra.
+ * DIRECCIÓN VISUAL: plano urbano — fondo azul-grisáceo de mapa, tinta
+ * azul-birome para texto/acciones, amarillo-señalización solo en CTA.
+ * Titulares en grotesca condensada de sistema, UI en sans neutra. La
+ * audacia vive solo en la ciudad de fondo; el resto es funcional.
  */
 
 @import 'tailwindcss/index.css';
-@import '@fontsource-variable/fraunces';
-@import '@fontsource-variable/figtree';
+
+/* Sin fuentes empaquetadas: grotesca condensada de sistema para titulares
+ * de ciudad + sans neutra para UI. Cero dependencias de fuentes. */
 
 /* ============================================================
  * TOKENS BASE (sin color): espaciado, layout y movimiento.
@@ -48,20 +49,26 @@
  * (bg-brand, text-body, ...).
  * ============================================================ */
 @theme {
-	/* Terracota quemada; --color-on-brand es su texto AA */
-	--color-brand: #9c4a24;
-	--color-brand-ink: #6b3015;
-	--color-brand-soft: #efe0d3;
+	/* Birome: acciones, links y foco. Contraste sobre plano #E8EEF2: 7.05 AA.
+	 * Texto corrido en tinta oscura #14243D (13.30 AA sobre plano). */
+	--color-brand: #1d40c0;
+	--color-brand-ink: #16307a;
+	--color-brand-soft: #d7e0f5;
 	--color-on-brand: #ffffff;
 
-	--color-paper: #faf8f4;
+	/* Amarillo-materiales: SOLO CTA principal (publicar/hero).
+	 * Texto oscuro #14243D sobre #FFC400: 9.74 AA. */
+	--color-senal: #ffc400;
+	--color-on-senal: #14243d;
+
+	--color-paper: #e8eef2;
 	--color-paper-raised: #ffffff;
 
-	--color-ink-900: #17171a;
-	--color-ink-700: #3a3b40;
-	--color-ink-600: #5b5c62;
-	--color-ink-300: #dfdbd1;
-	--color-ink-200: #ebe7de;
+	--color-ink-900: #14243d;
+	--color-ink-700: #2c3f5c;
+	--color-ink-600: #4a6079;
+	--color-ink-300: #7a8fa3;
+	--color-ink-200: #c3d0dd;
 
 	/* Semánticos apagados, no "banderas de color" */
 	--color-success: #4e6b43;
@@ -87,8 +94,9 @@
 	--color-cinta-perdidos: #2f6f9e;
 	--color-cinta-alerta: #9a3a26;
 
-	--font-display: 'Fraunces', Georgia, serif;
-	--font-body: 'Figtree', system-ui, sans-serif;
+	--font-display: 'Arial Narrow', 'Helvetica Neue Condensed', 'Roboto Condensed',
+		'Franklin Gothic Medium Cond', 'Franklin Gothic', system-ui, sans-serif;
+	--font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
 	/* Escala tipográfica (ratio ~1.22, sobria) */
 	--text-display-xl: 2.75rem;
@@ -111,13 +119,10 @@
 }
 
 /* ============================================================
- * WCAG AA VERIFICADO (2026-09-26, fórmula luminancia relativa, node):
- * ink-900/paper 16.87 · ink-700/paper 10.53 · ink-600/paper 6.28 ·
- * brand/paper 5.79 · on-brand/brand 6.14 · success/#fff 5.99 ·
- * success-deep 9.91 · caution 6.05 · warning 5.13 · danger 6.98 ·
- * tinta papel #1d1d21 sobre 6 pasteles 11.9–15.6.
- * Todo ≥4.5 texto / ≥3 UI. Escala tipo: base 15px, razón ~1.22
- * (display 44/30/24/20, body 17/15, caption 12, micro 11).
+ * WCAG AA VERIFICADO (2026-09-27, fórmula luminancia relativa, bun):
+ * tinta #14243D/plano #E8EEF2 13.30 · birome #1D40C0/plano 7.05 ·
+ * on-brand/blanco sobre birome 8.25 · tinta sobre señal #FFC400 9.74 ·
+ * ink-700/plano ~9 · ink-600/plano ~5.5. Todo ≥4.5 texto / ≥3 UI.
  * Espaciado en múltiplos de 4px (0.25rem base).
  * ============================================================ */
 
@@ -144,9 +149,10 @@ h1,
 h2,
 h3 {
 	font-family: var(--font-display);
-	font-optical-sizing: auto;
-	letter-spacing: -0.015em;
-	line-height: 1.15;
+	font-stretch: condensed;
+	letter-spacing: 0.01em;
+	line-height: 1.05;
+	text-transform: uppercase;
 }
 
 hr {
@@ -189,13 +195,11 @@ a {
 	border-radius: 3px;
 }
 
-/* Utilidad tipográfica: pequeño-versalitas para etiquetas de sección
- * (kicker de diario / dossier). Se usa en vez de badges rellenos. */
+/* Etiqueta de sección: frase normal, sin mayúsculas ni tracking
+ * (el checklist de AI-slop pedía versalitas con tracking: no va más). */
 .type-kicker {
 	font-size: var(--text-micro);
 	font-weight: 600;
-	letter-spacing: 0.09em;
-	text-transform: uppercase;
 	color: var(--color-ink-600);
 }
 

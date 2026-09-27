@@ -11,7 +11,7 @@
 	 * @prop {string|null} seleccion - Username filtrado, para resaltar.
 	 * @prop {(username: string) => void} onterreno - Click en un terreno.
 	 */
-	import { MANZANA, PALETA, arboles, enDiagonal, esAvenida, esPlaza, esRotonda, hash2, manzanaCaja } from '$lib/features/world/ciudad';
+	import { MANZANA, PALETA, arboles, enDiagonal, esAvenida, esPlaza, esRio, esRotonda, hash2, manzanaCaja } from '$lib/features/world/ciudad';
 	import type { Parcela } from '$lib/features/world/api';
 
 	interface Props {
@@ -70,6 +70,16 @@
 		const my0 = Math.floor((cam.y - H / 2) / MANZANA) - 1;
 		const my1 = Math.floor((cam.y + H / 2) / MANZANA) + 1;
 
+		// Río: banda continua de alto completo detrás de las manzanas
+		// (la columna mx === -3, en coordenadas de mundo).
+		const rioMx = -3;
+		if (rioMx >= mx0 && rioMx <= mx1) {
+			const cRio = manzanaCaja(rioMx, 0);
+			const rioX = rioMx * MANZANA + ox + cRio.dx;
+			ctx.fillStyle = PALETA.rio;
+			ctx.fillRect(rioX - 6, 0, cRio.w + 12, H);
+		}
+
 		// Calles: primero la grilla completa de la ventana visible
 		for (let mx = mx0; mx <= mx1; mx++) {
 			for (let my = my0; my <= my1; my++) {
@@ -78,9 +88,17 @@
 				const c = manzanaCaja(mx, my);
 				const bx = x + c.dx;
 				const by = y + c.dy;
-				// Manzana
-				ctx.fillStyle = esPlaza(mx, my) ? PALETA.plaza : PALETA.manzana;
-				ctx.fillRect(bx, by, c.w, c.h);
+				// Manzana: blanca con borde funcional; río en su columna; plaza verde
+				if (esRio(mx)) {
+					ctx.fillStyle = PALETA.rio;
+					ctx.fillRect(bx, by, c.w, c.h);
+				} else {
+					ctx.fillStyle = esPlaza(mx, my) ? PALETA.plaza : PALETA.manzana;
+					ctx.fillRect(bx, by, c.w, c.h);
+					ctx.strokeStyle = PALETA.bordeManzana;
+					ctx.lineWidth = 1;
+					ctx.strokeRect(bx + 0.5, by + 0.5, c.w - 1, c.h - 1);
+				}
 				// Diagonal que rompe la monotonía
 				if (enDiagonal(mx, my)) {
 					ctx.save();
@@ -136,7 +154,7 @@
 			}
 		}
 
-		// Plots reales: lote con casita, borde y nombre del dueño
+		// Plots reales: lote blanco con borde birome y nombre del dueño
 		for (const p of parcelas.slice(0, 400)) {
 			const m = mundoDeParcela(p);
 			const sx = m.x + ox;
@@ -145,17 +163,17 @@
 			const sel = seleccion === p.username;
 			cajas.push({ x: sx, y: sy, w: LOTE_W + 28, h: LOTE_H + 22, username: p.username });
 			// Lote
-			ctx.fillStyle = sel ? '#f3e2cf' : PALETA.pared;
-			ctx.strokeStyle = sel ? '#a34d1f' : PALETA.bordePlot;
+			ctx.fillStyle = sel ? '#fff3c4' : PALETA.pared;
+			ctx.strokeStyle = sel ? '#14243d' : PALETA.bordePlot;
 			ctx.lineWidth = sel ? 2.5 : 1.5;
 			ctx.beginPath();
 			ctx.rect(sx, sy, LOTE_W + 28, LOTE_H + 22);
 			ctx.fill();
 			ctx.stroke();
-			// Casita: cuerpo + techo terracota
-			ctx.fillStyle = '#fffdf6';
+			// Casita: cuerpo blanco + techo gris pizarra (nada terracota)
+			ctx.fillStyle = '#ffffff';
 			ctx.fillRect(sx + 8, sy + 14, 26, 18);
-			ctx.strokeStyle = '#8a6a4a';
+			ctx.strokeStyle = '#5b6b7d';
 			ctx.lineWidth = 1;
 			ctx.strokeRect(sx + 8, sy + 14, 26, 18);
 			ctx.fillStyle = PALETA.techo;
@@ -165,8 +183,8 @@
 			ctx.lineTo(sx + 37, sy + 15);
 			ctx.closePath();
 			ctx.fill();
-			// Nombre del dueño
-			ctx.fillStyle = '#3d3428';
+			// Nombre del dueño en tinta de plano
+			ctx.fillStyle = '#14243d';
 			ctx.font = '600 10px system-ui, sans-serif';
 			ctx.fillText(p.username.slice(0, 14), sx + 4, sy + LOTE_H + 16, LOTE_W + 20);
 		}

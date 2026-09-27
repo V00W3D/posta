@@ -84,6 +84,11 @@
 		for (const p of ciudad.data ?? []) mapa.set(p.username, p.terreno_nombre);
 		return mapa;
 	});
+	let parcelaDe = $derived.by(() => {
+		const mapa = new Map<string, string>();
+		for (const p of ciudad.data ?? []) mapa.set(p.username, `${p.plot.x},${p.plot.y}`);
+		return mapa;
+	});
 	let miTerreno = $derived.by(() => {
 		if (!session.username) return null;
 		return terrenoDe.get(session.username) ?? null;
@@ -208,7 +213,7 @@
 					<div class="mt-3 flex flex-col gap-3">
 						<h2 class="font-display text-lg font-bold text-ink-900">{tituloFiltro}</h2>
 						{#each visibles as p (p.id)}
-							<FeedCard posta={p} terreno={terrenoDe.get(p.author_username) ?? null} onresolver={() => cargarFeed(true)} />
+							<FeedCard posta={p} terreno={terrenoDe.get(p.author_username) ?? null} parcela={parcelaDe.get(p.author_username) ?? null} onresolver={() => cargarFeed(true)} />
 						{:else}
 							<p class="rounded-xl bg-paper/95 p-4 text-body text-ink-600">
 								{filtroAutor} todavía no publicó postas.
@@ -259,7 +264,7 @@
 						<p class="font-display text-lg font-bold text-ink-900">El barrio está tranqui… por ahora</p>
 						<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">
 							Todavía no hay postas por acá. Contá qué vendés, qué buscás o qué querés avisar y
-							estrená el tablón del barrio.
+							estrená el plano del barrio.
 						</p>
 						<div class="mt-4 flex justify-center">
 							<Button variant="brand" onclick={publicar}>
@@ -271,7 +276,7 @@
 				{:else}
 					<div class="flex flex-col gap-3">
 						{#each visibles as p (p.id)}
-							<FeedCard posta={p} terreno={terrenoDe.get(p.author_username) ?? null} onresolver={() => cargarFeed(true)} />
+							<FeedCard posta={p} terreno={terrenoDe.get(p.author_username) ?? null} parcela={parcelaDe.get(p.author_username) ?? null} onresolver={() => cargarFeed(true)} />
 						{/each}
 						{#if hayMas && !filtroAutor}
 							<div class="pt-2 text-center">

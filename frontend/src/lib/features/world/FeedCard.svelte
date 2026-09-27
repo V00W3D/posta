@@ -1,12 +1,13 @@
 <script lang="ts">
 	/**
 	 * @component FeedCard
-	 * @description Card clásica del feed: avatar con inicial, autor, terreno,
-	 *              hace-cuánto, título, cuerpo, zona y acciones (chat,
-	 *              resolver, ver). La resuelta se muestra atenuada.
+	 * @description Card del feed: chapa de parcela visible (el dato que
+	 *              ordena), autor, terreno, hace-cuánto, título, cuerpo, zona
+	 *              y acciones (chat, resolver, ver). La resuelta se atenúa.
 	 *
 	 * @prop {Posta} posta - Posta del feed (GET /feed).
 	 * @prop {string|null} terreno - Nombre del terreno del autor, si se conoce.
+	 * @prop {string|null} parcela - Coordenadas "x,y" del terreno, si se conocen.
 	 * @prop {() => void} onresolver - Callback tras resolver con éxito.
 	 */
 	import { goto } from '$app/navigation';
@@ -19,10 +20,11 @@
 	interface Props {
 		posta: Posta;
 		terreno?: string | null;
+		parcela?: string | null;
 		onresolver?: () => void;
 	}
 
-	let { posta, terreno = null, onresolver }: Props = $props();
+	let { posta, terreno = null, parcela = null, onresolver }: Props = $props();
 
 	// Propósito: resolver es idempotente en el backend; ante éxito se avisa
 	// al padre para recargar el feed, ante error se muestra el motivo.
@@ -45,7 +47,12 @@
 		? 'opacity-60'
 		: ''}"
 >
-	<p class="text-caption font-normal text-ink-600">
+	{#if parcela}
+		<p class="inline-block rounded-sm bg-ink-900 px-2 py-1 text-micro font-bold text-white">
+			Parcela {parcela}
+		</p>
+	{/if}
+	<p class="mt-1 text-caption font-normal text-ink-600">
 		{posta.author_username}
 		{#if terreno}
 			<span> · {terreno}</span>
