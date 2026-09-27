@@ -7,6 +7,15 @@ y la fecha alcanza para ordenar qué cambió y cuándo. Cada entrada cura los
 commits del día en temas (nuevo / incompatible / correcciones), no es un
 volcado del `git log`.
 
+## 2026.09.27 — Baja de la reserva de postas
+
+- **Incompatible:** eliminado `PATCH /postas/{id}/reservar` (el modelo es
+  chat con el vendedor, sin reserva); 36 rutas; fuera el campo `reservada`,
+  las columnas `reservada_por`/`reservada_at` (migración 0004 reversible) y
+  los botones/badges de reserva del frontend.
+- **Correcciones:** test de carrera de reserva eliminado; métricas y carpeta
+  (anexo de endpoints) alineadas.
+
 ## 2026.09.27 — Reglas cumplidas y CI en verde
 
 - **Nuevo:** request-id correlacionable (header + `ApiError.requestId`);

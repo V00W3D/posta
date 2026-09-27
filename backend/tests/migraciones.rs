@@ -1,4 +1,4 @@
-// Tests de migraciones 0001-0003 contra DB real (TEST_DATABASE_URL/DATABASE_URL).
+// Tests de migraciones 0001-0004 contra DB real (TEST_DATABASE_URL/DATABASE_URL).
 // Sin DB: skip en verde con eprintln (patrón de tests/test_sql.rs).
 // Solo toca backend/tests/: no toca producto.
 
@@ -11,6 +11,8 @@ const UP_0001: &str = include_str!("../sql/migraciones/0001_base.up.sql");
 const UP_0002: &str = include_str!("../sql/migraciones/0002_sesiones.up.sql");
 const UP_0003: &str = include_str!("../sql/migraciones/0003_indices.up.sql");
 const DOWN_0003: &str = include_str!("../sql/migraciones/0003_indices.down.sql");
+const UP_0004: &str = include_str!("../sql/migraciones/0004_quitar_reserva.up.sql");
+const DOWN_0004: &str = include_str!("../sql/migraciones/0004_quitar_reserva.down.sql");
 
 const INDICES_0003: &[&str] = &[
     "idx_postas_author",
@@ -204,6 +206,55 @@ async fn limpiar(c: &tokio_postgres::Client, user: &uuid::Uuid, cat: &uuid::Uuid
     c.execute("DELETE FROM roles WHERE id = $1", &[rol])
         .await
         .ok();
+}
+
+async fn columna_reserva_existe(c: &tokio_postgres::Client) -> bool {
+    let n: i64 = c
+        .query_one(
+            "SELECT COUNT(*) FROM information_schema.columns WHERE table_name = 'postas' AND column_name IN ('reservada_por', 'reservada_at')",
+            &[],
+        )
+        .await
+        .unwrap()
+        .get(0);
+    n > 0
+}
+
+#[tokio::test]
+async fn deberia_quitar_y_restaurar_columnas_de_reserva_0004() {
+    let Some(c) = conectar().await else {
+        eprintln!("sin TEST_DATABASE_URL ni DATABASE_URL: salto deberia_quitar_y_restaurar_columnas_de_reserva_0004");
+        return;
+    };
+    let _serie = SERIE.lock().await;
+    asegurar_ups(&c).await;
+    // Up de 0004: suelta las columnas y la vista pierde `reservada`.
+    c.batch_execute(UP_0004).await.unwrap();
+    assert!(
+        !columna_reserva_existe(&c).await,
+        "reservada_por/at no deben existir tras el up de 0004"
+    );
+    let n: i64 = c
+        .query_one(
+            "SELECT COUNT(*) FROM v_postas_activas",
+            &[],
+        )
+        .await
+        .unwrap()
+        .get(0);
+    assert!(n >= 0, "la vista sin reservada debe seguir legible");
+    // Down de 0004: restaura columnas y vista (rollback testeado).
+    c.batch_execute(DOWN_0004).await.unwrap();
+    assert!(
+        columna_reserva_existe(&c).await,
+        "reservada_por/at deben volver tras el down de 0004"
+    );
+    // Up de 0004 otra vez: deja el esquema como lo espera el producto.
+    c.batch_execute(UP_0004).await.unwrap();
+    assert!(
+        !columna_reserva_existe(&c).await,
+        "reservada_por/at no deben existir tras reaplicar el up de 0004"
+    );
 }
 
 #[tokio::test]

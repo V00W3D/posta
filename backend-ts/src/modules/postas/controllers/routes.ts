@@ -1,7 +1,7 @@
 // TYPE: Functional
-// ROLE: Composición de endpoints de postas: monta los 15 sub-routers sin lógica propia.
-// RESPONSIBILITY: Componer listar/ver/crear/editar/posicion/resolver/reservar/borrar/mensajes×2/encuentro/catálogos×4.
-// MAIN OPERATION: postasRoutes monta las 15 rutas (el vivo queda en tablero.ts).
+// ROLE: Composición de endpoints de postas: monta los 14 sub-routers sin lógica propia.
+// RESPONSIBILITY: Componer listar/ver/crear/editar/posicion/resolver/borrar/mensajes×2/encuentro/catálogos×4.
+// MAIN OPERATION: postasRoutes monta las 14 rutas (el vivo queda en tablero.ts).
 
 import { Hono } from "hono";
 import { listarRoute } from "./listar.ts";
@@ -10,7 +10,6 @@ import { crearRoute } from "./crear.ts";
 import { editarRoute } from "./editar.ts";
 import { posicionRoute } from "./posicion.ts";
 import { resolverRoute } from "./resolver.ts";
-import { reservarRoute } from "./reservar.ts";
 import { borrarRoute } from "./borrar.ts";
 import { mensajesListarRoute } from "./mensajes-listar.ts";
 import { mensajesCrearRoute } from "./mensajes-crear.ts";
@@ -28,7 +27,6 @@ export function postasRoutes(): Hono {
   app.route("/", editarRoute());
   app.route("/", posicionRoute());
   app.route("/", resolverRoute());
-  app.route("/", reservarRoute());
   app.route("/", borrarRoute());
   app.route("/", mensajesListarRoute());
   app.route("/", mensajesCrearRoute());

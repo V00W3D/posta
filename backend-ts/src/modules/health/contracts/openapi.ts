@@ -21,7 +21,6 @@ const RUTAS: Array<[string, string, string]> = [
   ["delete", "/postas/{id}", "Archiva la posta propia"],
   ["patch", "/postas/{id}/posicion", "Mueve el papelito propio"],
   ["patch", "/postas/{id}/resolver", "Marca la posta propia como resuelta"],
-  ["patch", "/postas/{id}/reservar", "Reserva una posta claim ajena"],
   ["get", "/postas/{id}/mensajes", "Lista el chat de la posta"],
   ["post", "/postas/{id}/mensajes", "Publica en el chat (con detecciones del lector)"],
   ["post", "/postas/{id}/encuentro", "Fija el encuentro de la posta"],

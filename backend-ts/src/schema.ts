@@ -138,8 +138,6 @@ export const postas = pgTable("postas", {
   reglaResolucion: text("regla_resolucion").notNull().default("expira"),
   resolved: boolean("resolved").notNull().default(false),
   resolvedBy: uuid("resolved_by").references(() => users.id, { onDelete: "set null" }),
-  reservadaPor: uuid("reservada_por").references(() => users.id, { onDelete: "set null" }),
-  reservadaAt: timestamp("reservada_at", { withTimezone: true }),
   deleted: boolean("deleted").notNull().default(false),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

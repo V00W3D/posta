@@ -70,7 +70,7 @@ const RESPONSES: &[DocResponse] = &[
         schema: "Posta",
         about: "Posta publicada, en formato de feed.",
         example: Some(
-            r#"{"id":"123e4567-e89b-12d3-a456-426614174000","author_id":"123e4567-e89b-12d3-a456-426614174001","author_username":"juan_perez","categoria":"venta_oferta","titulo":"Vendo bici","cuerpo":"","tag":null,"lat":null,"lng":null,"zone":null,"regla_resolucion":"expira","resolved":false,"reservada":false,"created_at":"2026-09-24T12:00:00Z","expires_at":"2026-10-24T12:00:00Z","items":[]}"#,
+            r#"{"id":"123e4567-e89b-12d3-a456-426614174000","author_id":"123e4567-e89b-12d3-a456-426614174001","author_username":"juan_perez","categoria":"venta_oferta","titulo":"Vendo bici","cuerpo":"","tag":null,"lat":null,"lng":null,"zone":null,"regla_resolucion":"expira","resolved":false,"created_at":"2026-09-24T12:00:00Z","expires_at":"2026-10-24T12:00:00Z","items":[]}"#,
         ),
     },
     DocResponse {

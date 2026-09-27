@@ -439,58 +439,6 @@ async fn deberia_idempotencia_en_crear() {
 }
 
 #[actix_web::test]
-async fn deberia_reserva_concurrente_un_solo_ganador() {
-    necesita_db!();
-    let url = db_url().unwrap();
-    let app = make_app().await;
-    let autor = sufijo("r18a");
-    let b = sufijo("r18b");
-    let c = sufijo("r18c");
-    registrar(&app, &autor).await;
-    registrar(&app, &b).await;
-    registrar(&app, &c).await;
-    let (tok_autor, _) = loguear(&app, &autor).await;
-    let (tok_b, _) = loguear(&app, &b).await;
-    let (tok_c, _) = loguear(&app, &c).await;
-    // Posta claim (el alta defaultea a expira: se pide claim explícito).
-    let req = test::TestRequest::post()
-        .uri("/postas")
-        .insert_header(("authorization", format!("Bearer {tok_autor}")))
-        .set_json(json!({"categoria": "alerta_reporte", "titulo": format!("Claim R18 {autor}"), "regla_resolucion": "claim"}))
-        .to_request();
-    let resp = test::call_service(&app, req).await;
-    assert_eq!(resp.status().as_u16(), 201, "alta claim");
-    let creada: serde_json::Value = test::read_body_json(resp).await;
-    let id = creada["id"].as_str().unwrap().to_string();
-    // Dos harnesses sobre la misma DB: el service de test no es Sync para
-    // compartir una sola app entre futures, pero el pool sí es global.
-    let app_b = make_app().await;
-    let app_c = make_app().await;
-    let uri = format!("/postas/{id}/reservar");
-    let fut_b = async {
-        let req = test::TestRequest::patch()
-            .uri(&uri)
-            .insert_header(("authorization", format!("Bearer {tok_b}")))
-            .to_request();
-        test::call_service(&app_b, req).await.status().as_u16()
-    };
-    let fut_c = async {
-        let req = test::TestRequest::patch()
-            .uri(&uri)
-            .insert_header(("authorization", format!("Bearer {tok_c}")))
-            .to_request();
-        test::call_service(&app_c, req).await.status().as_u16()
-    };
-    let (st_b, st_c) = tokio::join!(fut_b, fut_c);
-    let mut sts = [st_b, st_c];
-    sts.sort_unstable();
-    assert_eq!(sts, [200, 409], "claim simultáneo: uno gana (200) y otro pierde (409): {st_b} vs {st_c}");
-    limpiar(&url, &autor).await;
-    limpiar(&url, &b).await;
-    limpiar(&url, &c).await;
-}
-
-#[actix_web::test]
 async fn deberia_ws_tablero_handshake_y_presencia() {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     necesita_db!();

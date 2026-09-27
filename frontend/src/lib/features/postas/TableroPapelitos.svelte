@@ -9,7 +9,7 @@
 	 *              sessionStorage (`posta-tablero-camara`). Más lista
 	 *              accesible con links a /postas.
 	 * @prop {Posta[]} postas - Lista ya filtrada/ordenada a mostrar.
-	 * @prop {() => void} [onchange] - Tras resolver/borrar/reservar (recarga el dueño).
+	 * @prop {() => void} [onchange] - Tras resolver/borrar (recarga el dueño).
 	 */
 
 	import { onDestroy, onMount, untrack } from 'svelte';

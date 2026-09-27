@@ -33,6 +33,12 @@ const MIGRACIONES: &[Migracion] = &[
         up: include_str!("../../sql/migraciones/0003_indices.up.sql"),
         down: include_str!("../../sql/migraciones/0003_indices.down.sql"),
     },
+    Migracion {
+        version: 4,
+        nombre: "quitar_reserva",
+        up: include_str!("../../sql/migraciones/0004_quitar_reserva.up.sql"),
+        down: include_str!("../../sql/migraciones/0004_quitar_reserva.down.sql"),
+    },
 ];
 
 /// Error de migración con mensaje apto para abortar el arranque.

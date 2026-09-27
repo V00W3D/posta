@@ -15,7 +15,7 @@
 	 * @prop {boolean} [fantasma] - Atenuado por filtro/búsqueda (sigue interactivo).
 	 * @prop {boolean} [resalta] - Coincide con la búsqueda (halo de resaltado).
 	 * @prop {(id: string) => void} [onfrente] - Traer al frente (z local).
-	 * @prop {() => void} [onchange] - Tras resolver/borrar/reservar.
+	 * @prop {() => void} [onchange] - Tras resolver/borrar.
 	 */
 
 	import { postasApi } from '$lib/features/postas/api';
@@ -199,15 +199,6 @@
 			onchange?.();
 		}
 	});
-	const reservar = createAction(() => postasApi.reservar(posta.id), {
-		ok: 'Posta reservada por 24 h',
-		fallback: 'No se pudo reservar',
-		onDone: () => {
-			detalleAbierto = false;
-			onchange?.();
-		}
-	});
-
 	async function handleDelete() {
 		let ok = false;
 		try {
@@ -297,7 +288,6 @@
 				<div class="mt-2 flex flex-wrap gap-1">
 					<Badge color={accent}>{categorias.etiquetaDe(posta.categoria)}</Badge>
 					{#if posta.resolved}<Badge color="var(--color-success)">Resuelta</Badge>{/if}
-					{#if posta.reservada}<Badge color="var(--color-caution)">Reservada</Badge>{/if}
 				</div>
 				{#if girada && conLugar}
 					<LugarPapelito lat={posta.lat} lng={posta.lng} titulo={posta.titulo} />
@@ -321,7 +311,6 @@
 	<div class="mt-2 flex flex-wrap gap-1">
 		<Badge color={accent}>{categorias.etiquetaDe(posta.categoria)}</Badge>
 		{#if posta.resolved}<Badge color="var(--color-success)">Resuelta</Badge>{/if}
-		{#if posta.reservada}<Badge color="var(--color-caution)">Reservada</Badge>{/if}
 	</div>
 	<PostaDetalles items={posta.items ?? []} />
 	{#if conLugar}
@@ -334,11 +323,6 @@
 			</Button>
 			<Button variant="danger" size="sm" loading={borrador.pending} onclick={handleDelete}>
 				Borrar
-			</Button>
-		{/if}
-		{#if session.autenticado && !esAutor && posta.categoria === 'venta_oferta' && !posta.resolved && !posta.reservada}
-			<Button variant="brand" size="sm" loading={reservar.pending} onclick={() => reservar.run()}>
-				Reservar
 			</Button>
 		{/if}
 		<a href="/postas/{posta.id}" class="inline-block text-caption underline hover:text-brand">

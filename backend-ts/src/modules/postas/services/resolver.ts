@@ -17,7 +17,7 @@ export async function resolverPosta(userId: string, id: string): Promise<Record<
   if (!est) throw AppError.notFound();
   if (est.resolved) {
     const r = await queryOpt<PostaRow>(
-      `SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.foto, p.lat, p.lng, p.zone, p.pos_x, p.pos_y, p.regla_resolucion, p.resolved, (p.reservada_por IS NOT NULL AND p.reservada_at > now() - interval '24 hours') AS reservada, p.estilo::TEXT AS estilo, p.created_at, p.expires_at
+      `SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.foto, p.lat, p.lng, p.zone, p.pos_x, p.pos_y, p.regla_resolucion, p.resolved, p.estilo::TEXT AS estilo, p.created_at, p.expires_at
        FROM postas p JOIN users u ON u.id = p.author_id JOIN categorias c ON c.id = p.categoria_id WHERE p.id = $1 AND p.deleted = FALSE`, [id],
     );
     if (!r) throw AppError.notFound();

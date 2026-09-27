@@ -105,9 +105,6 @@
 		<article class="mt-6 border border-ink-200 bg-paper-raised px-6 pt-6 pb-5" style="border-top: 2px solid {accent}; border-radius: var(--radius-xs);">
 			<div class="mb-3 flex items-center gap-2">
 				<Badge color={accent}>{categorias.etiquetaDe(posta.categoria)}</Badge>
-				{#if posta.reservada}
-					<Badge color="var(--color-caution)">Reservada</Badge>
-				{/if}
 				{#if posta.resolved}
 					<Badge color="var(--color-success)">Resuelta</Badge>
 				{/if}

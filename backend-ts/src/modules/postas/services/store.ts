@@ -9,7 +9,7 @@ import { difundir } from "../../../tablero.ts";
 import { decidirZona } from "./zona.ts";
 import { normalizarEstilo } from "./estilo.ts";
 
-export const COLUMNAS = "id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, pos_x, pos_y, regla_resolucion, resolved, reservada, estilo, created_at, expires_at";
+export const COLUMNAS = "id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, pos_x, pos_y, regla_resolucion, resolved, estilo, created_at, expires_at";
 
 export interface PostaRow {
   id: string;
@@ -27,13 +27,13 @@ export interface PostaRow {
   pos_y: number | null;
   regla_resolucion: string;
   resolved: boolean;
-  reservada: boolean;
+  
   estilo: string;
   created_at: string;
   expires_at: string | null;
 }
 
-export const POSTA_DETALLE = `SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.foto, p.lat, p.lng, p.zone, p.pos_x, p.pos_y, p.regla_resolucion, p.resolved, (p.reservada_por IS NOT NULL AND p.reservada_at > now() - interval '24 hours') AS reservada, p.estilo::TEXT AS estilo, p.created_at, p.expires_at
+export const POSTA_DETALLE = `SELECT p.id, p.author_id, u.username AS author_username, c.slug AS categoria, p.titulo, p.cuerpo, p.tag, p.foto, p.lat, p.lng, p.zone, p.pos_x, p.pos_y, p.regla_resolucion, p.resolved, p.estilo::TEXT AS estilo, p.created_at, p.expires_at
   FROM postas p JOIN users u ON u.id = p.author_id JOIN categorias c ON c.id = p.categoria_id`;
 
 export function postaJson(r: PostaRow, items: unknown[] = []): Record<string, unknown> {
@@ -47,7 +47,7 @@ export function postaJson(r: PostaRow, items: unknown[] = []): Record<string, un
     id: r.id, author_id: r.author_id, author_username: r.author_username, categoria: r.categoria,
     titulo: r.titulo, cuerpo: r.cuerpo, tag: r.tag, foto: r.foto, lat: r.lat, lng: r.lng,
     zone: r.zone, pos_x: r.pos_x, pos_y: r.pos_y, regla_resolucion: r.regla_resolucion,
-    resolved: r.resolved, reservada: r.reservada, estilo, created_at: r.created_at,
+    resolved: r.resolved, estilo, created_at: r.created_at,
     expires_at: r.expires_at, items,
   };
 }

@@ -29,8 +29,6 @@ export const postasApi = {
 	/** Baja blanda — 204 sin cuerpo. */
 	borrar: (id: string): Promise<void> => http.del<void>(`/postas/${id}`),
 
-		//** Reserva una posta de venta (vecino logueado no-autor; 409 si ya reservada). */
-	reservar: (id: string): Promise<Posta> => http.patch<Posta>(`/postas/${id}/reservar`),
 
 	/** Mueve el papelito en el tablero común (cualquiera logueado). */
 	mover: (id: string, x: number, y: number): Promise<Posta> =>

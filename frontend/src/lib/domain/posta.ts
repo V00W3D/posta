@@ -32,7 +32,7 @@ export type ReglaResolucion = (typeof REGLAS)[number]['value'];
 
 /** Regla por defecto al abrir el form. */
 export const REGLA_DEFAULT: ReglaResolucion = 'expira';
-/** Slug de la categoría de venta (única con foto+zona+reserva obligatorias). */
+/** Slug de la categoría de venta (única con foto+zona obligatorias). */
 export const VENTA_SLUG = 'venta_oferta';
 
 /** Monedas aceptadas para la venta (renglón `moneda` de la plantilla). */
@@ -198,7 +198,6 @@ export interface Posta {
 	zone: string | null;
 	regla_resolucion: ReglaResolucion;
 	resolved: boolean;
-	reservada: boolean;
 	/** Posición X del papelito en el tablero (px, null = abanico inicial). */
 	pos_x: number | null;
 	/** Posición Y del papelito en el tablero (px, null = abanico inicial). */

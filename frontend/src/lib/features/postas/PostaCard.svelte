@@ -8,7 +8,7 @@
 	 *              deliberadamente distinto de la "card" con sombra flotante
 	 *              típica de cualquier app genérica.
 	 *
-	 *              Acciones con pending propio cada una (resolver, reservar y borrar
+	 *              Acciones con pending propio cada una (resolver y borrar
 	 *              nunca comparten spinner) y confirmación global.
 	 *
 	 * @prop {Posta} posta - Datos del posta a renderizar.
@@ -63,12 +63,6 @@
 		onDone: () => onchange?.()
 	});
 
-	const reservar = createAction(() => postasApi.reservar(posta.id), {
-		ok: 'Posta reservada por 24 h',
-		fallback: 'No se pudo reservar',
-		onDone: () => onchange?.()
-	});
-
 	async function handleDelete() {
 		let ok = false;
 		try {
@@ -113,9 +107,6 @@
 			</Badge>
 			{#if posta.resolved}
 				<Badge color="var(--color-success)">Resuelta</Badge>
-			{/if}
-			{#if posta.reservada}
-				<Badge color="var(--color-caution)">Reservada</Badge>
 			{/if}
 		</div>
 	</div>
@@ -185,14 +176,6 @@
 			{/if}
 			<Button variant="danger" size="sm" loading={borrador.pending} onclick={handleDelete}>
 				Borrar
-			</Button>
-		</div>
-	{/if}
-	<!-- Reserva: vecino logueado no-autor, solo venta no resuelta ni reservada -->
-	{#if session.autenticado && !esAutor && posta.categoria === 'venta_oferta' && !posta.resolved && !posta.reservada}
-		<div class="relative z-10 mt-3 flex justify-end gap-2">
-			<Button variant="brand" size="sm" loading={reservar.pending} onclick={() => reservar.run()}>
-				Reservar
 			</Button>
 		</div>
 	{/if}

@@ -102,8 +102,8 @@
 		}
 	}
 
-	// Propósito: cierra la posta con confirmación. Venta no reservada de un
-	// vecino → reservar; resto → resolver (autor). La autorización real es del backend.
+	// Propósito: cierra la posta con confirmación (solo el autor resuelve).
+	// La autorización real es del backend.
 	async function marcarCompletada() {
 		let ok = false;
 		try {
@@ -119,12 +119,7 @@
 		cerrando = true;
 		errorCierre = '';
 		try {
-			const esAutor = session.esAutor(posta.author_id);
-			if (!esAutor && posta.categoria === 'venta_oferta' && !posta.reservada) {
-				await postasApi.reservar(posta.id);
-			} else {
-				await postasApi.resolver(posta.id);
-			}
+			await postasApi.resolver(posta.id);
 			detecciones = detecciones.filter((d) => d.accion !== 'proponer_cierre');
 			onchange?.();
 		} catch (e) {

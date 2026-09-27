@@ -296,8 +296,6 @@ CREATE TABLE postas (
     regla_resolucion TEXT NOT NULL DEFAULT 'expira' CHECK (regla_resolucion IN ('consenso','claim','expira','fija')),
     resolved         BOOLEAN NOT NULL DEFAULT FALSE,
     resolved_by      UUID REFERENCES users(id) ON DELETE SET NULL,
-    reservada_por    UUID REFERENCES users(id) ON DELETE SET NULL,
-    reservada_at     TIMESTAMPTZ,
     deleted          BOOLEAN NOT NULL DEFAULT FALSE,
     deleted_at       TIMESTAMPTZ,
     created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -590,7 +588,6 @@ SELECT
     p.pos_y,
     p.regla_resolucion,
     p.resolved,
-    (p.reservada_por IS NOT NULL AND p.reservada_at > now() - interval '24 hours') AS reservada,
     p.estilo::TEXT AS estilo,
     p.created_at,
     p.expires_at

@@ -46,8 +46,6 @@ pub struct Posta {
     pub regla_resolucion: String,
     /// Si ya se resolvió.
     pub resolved: bool,
-    /// Si tiene una reserva activa (claim vigente, expira en 24 h de forma perezosa).
-    pub reservada: bool,
     /// Cuándo se publicó.
     #[schema(value_type = String)]
     pub created_at: DateTime<Utc>,
@@ -120,7 +118,6 @@ impl crate::utils::db::FromRow for Posta {
                 .try_get("regla_resolucion")
                 .map_err(|_| mala("regla_resolucion"))?,
             resolved: row.try_get("resolved").map_err(|_| mala("resolved"))?,
-            reservada: row.try_get("reservada").map_err(|_| mala("reservada"))?,
             created_at: row.try_get("created_at").map_err(|_| mala("created_at"))?,
             expires_at: row.try_get("expires_at").map_err(|_| mala("expires_at"))?,
             estilo: {
