@@ -21,7 +21,6 @@
 		PALETA,
 		esAvenida,
 		etiquetaAvenida,
-		hash2,
 		isoInversa,
 		isoProyecta,
 		manzanaCaja
@@ -49,20 +48,6 @@
 	let cajas: { x: number; y: number; w: number; h: number; username: string }[] = [];
 
 	const ALTURA_MANZANA = 0.55;
-	const LOTE_W = 0.3;
-	const LOTE_D = 0.24;
-
-	function mundoDeParcela(p: Parcela): { x: number; y: number } {
-		// Cada plot cae dentro de su manzana, en unidades de manzana.
-		const mx = p.plot.x;
-		const my = p.plot.y;
-		const c = manzanaCaja(mx, my);
-		const f = hash2(mx * 2 + 1, my * 2 + 1);
-		const g = hash2(my * 2 + 3, mx * 2 + 5);
-		const fx = c.dx / MANZANA + f * Math.max(0.05, c.w / MANZANA - LOTE_W - 0.1);
-		const fy = c.dy / MANZANA + g * Math.max(0.05, c.h / MANZANA - LOTE_D - 0.1);
-		return { x: mx + fx, y: my + fy };
-	}
 
 	function rombo(
 		ctx: CanvasRenderingContext2D,
@@ -242,26 +227,25 @@
 			return a.plot.x + a.plot.y - (b.plot.x + b.plot.y);
 		});
 		for (const pl of orden) {
-			const m = mundoDeParcela(pl);
-			const p = proy(m.x + LOTE_W / 2, m.y + LOTE_D / 2, ALTURA_MANZANA);
-			if (p.x < -100 || p.x > W + 100 || p.y < -100 || p.y > H + 100) continue;
+			// Manzana ocupada: se pinta TODA la tapa del cubo (misma geometría
+			// que el bloque) con tinta de ocupado y borde. Sin nombres, sin casitas.
+			const c = manzanaCaja(pl.plot.x, pl.plot.y);
+			const fw = c.w / MANZANA;
+			const fd = c.h / MANZANA;
+			const fx = pl.plot.x + c.dx / MANZANA + fw / 2;
+			const fy = pl.plot.y + c.dy / MANZANA + fd / 2;
+			const p = proy(fx, fy);
+			if (p.x < -160 || p.x > W + 160 || p.y < -160 || p.y > H + 160) continue;
+			const hw = ((fw + fd) / 2) * (ISO_TW / 2);
+			const hd = ((fw + fd) / 2) * (ISO_TH / 2);
+			const zh = ALTURA_MANZANA * 12;
 			const sel = seleccion === pl.username;
 			const ok = resalto ? coincide(pl) : true;
 			ctx.save();
 			if (resalto && !ok) ctx.globalAlpha = 0.35;
-			const hw = LOTE_W * (ISO_TW / 2);
-			const hd = LOTE_D * (ISO_TH / 2);
-			cajas.push({ x: p.x - hw - 24, y: p.y - 44, w: hw * 2 + 48, h: 62, username: pl.username });
-			// Lote delineado: rombo de fondo tenue + borde de marca.
-			rombo(ctx, p.x, p.y, hw + 7, hd + 3.5, PALETA.loteFondo, sel || (resalto && ok) ? PALETA.bordePlot : PALETA.bordeManzana);
-			ctx.fillStyle = PALETA.tinta;
-		ctx.strokeStyle = 'rgba(250,245,233,0.9)';
-		ctx.lineWidth = 3;
-			ctx.font = '700 12px system-ui, sans-serif';
-			ctx.textAlign = 'center';
-			ctx.strokeText(pl.username.slice(0, 14), p.x, p.y + 14, 84);
-		ctx.fillText(pl.username.slice(0, 14), p.x, p.y + 14, 84);
-			ctx.textAlign = 'left';
+			cajas.push({ x: p.x - hw - 8, y: p.y - zh - hd - 8, w: hw * 2 + 16, h: hd * 2 + 16, username: pl.username });
+			// Tapa ocupada: rombo exacto de la tapa del cubo, sin achicar.
+			rombo(ctx, p.x, p.y - zh, hw, hd, PALETA.loteFondo, sel || (resalto && ok) ? PALETA.bordePlot : PALETA.bordeManzana);
 			ctx.restore();
 		}
 	}
