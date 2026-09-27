@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Emitir tokens de reseteo y rotar la clave revocando sesiones, sin HTTP.
 // MAIN OPERATION: pedir/recovery y resetearRecovery — emite y resetea; falla si (401 token, 429 abuso).
 
-import { hashPassword, generateToken, hashToken, ctEq } from "../../../auth.ts";
+import { hashPassword, generateToken, hashToken, ctEq } from "../../../crypto.ts";
 import { queryOpt, execute, log } from "../../../utils/db.ts";
 import { tx } from "../../../utils/db.ts";
 import { AppError } from "../../../utils/error.ts";

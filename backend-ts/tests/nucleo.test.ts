@@ -1,6 +1,6 @@
-// Núcleo: auth (Argon2 + tokens), logs propios y hub WS (sin eventos reales aún).
+// Núcleo: auth (Argon2 + tokens), logs propios y hub WS con eventos reales vía difundir.
 import { describe, test, expect } from "bun:test";
-import { hashPassword, verifyPassword, verifyDummy, generateToken, hashToken, ctEq } from "../src/auth.ts";
+import { hashPassword, verifyPassword, verifyDummy, generateToken, hashToken, ctEq } from "../src/crypto.ts";
 import { logInfo, logWarn, logError } from "../src/logs.ts";
 import { createApp, websocket } from "../src/app.ts";
 

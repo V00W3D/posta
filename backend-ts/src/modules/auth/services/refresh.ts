@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Rotar la familia con detección de reuso, sin nada de HTTP.
 // MAIN OPERATION: rotarRefresh — rota; falla si (401 ausente, vencido o reusado con familia revocada).
 
-import { generateToken, hashToken } from "../../../auth.ts";
+import { generateToken, hashToken } from "../../../crypto.ts";
 import { queryOpt, queryOne, execute } from "../../../utils/db.ts";
 import { tx } from "../../../utils/db.ts";
 import { AppError } from "../../../utils/error.ts";

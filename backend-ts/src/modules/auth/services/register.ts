@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Crear usuario, sexos y nombres en una transacción, sin nada de HTTP.
 // MAIN OPERATION: registrar — crea la cuenta; falla si (duplicado, rol/sexo inválido).
 
-import { hashPassword } from "../../../auth.ts";
+import { hashPassword } from "../../../crypto.ts";
 import { queryOpt, queryOne, log } from "../../../utils/db.ts";
 import { tx } from "../../../utils/db.ts";
 import { AppError } from "../../../utils/error.ts";

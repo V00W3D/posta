@@ -19,7 +19,10 @@ bun run typecheck      # tsc --noEmit
 src/index.ts                 arranque (puerto 8081)
 src/app.ts                   middlewares + borde de errores + montaje
 src/config/                  env con defaults espejo del Rust
-src/utils/                   error (envelope), db (pool + helpers), valibot, ratelimit
+src/crypto.ts                Argon2 + tokens opacos (espejo de utils/crypto.rs del Rust)
+src/logs.ts                  consola JSON propia (la usa el hub vivo)
+src/tablero.ts               hub WS /tablero/vivo + difundir (lo usan los servicios de postas)
+src/utils/                   error (envelope), db (pool + helpers), auth (puerta Bearer), valibot, ratelimit
 src/modules/health/          GET / (liveness) + HEAD / + GET /lista (readiness)
 src/modules/auth/            9 rutas (controllers/ por endpoint, services/ y contracts/ por endpoint)
 src/modules/postas/          15 rutas + vivo (controllers/services/contracts por endpoint, store.ts SQL)
@@ -28,6 +31,8 @@ src/modules/borradores/      4 rutas del motor conversacional determinista
 src/modules/voz/             POST /voz/transcribir (413/400/503, parser WAV propio)
 src/schema.ts                Drizzle espejo de migraciones 0001–0003 (sin DDL ni db:push)
 tests/auth.test.ts           rate-limit, cookies, CSRF (sin DB)
+tests/health.test.ts         liveness, 404, register 400 (sin DB) + /lista con DB
+tests/nucleo.test.ts         Argon2/tokens, logs y handshake WS (sin DB)
 tests/dominio.test.ts        lector, zona, estilo, idempotencia, borradores, wav (sin DB)
 tests/contrato-db.test.ts    harness contra DB real (TEST_DATABASE_URL; skip si ausente)
 ```
@@ -47,6 +52,5 @@ Middlewares: `X-Request-Id` (propaga/genera/devuelve), CORS configurable + crede
 
 ## Pendiente
 
-- `src/salud.ts`, `src/db.ts` y `src/logs.ts` viejos (el entry y la app ya usan `modules/health`, `utils/db` y `logs` nuevos): unificar o borrar en una pasada de Reformador.
 - Voz con modelo real: el TS valida el WAV y responde 503 honesto (sin motor Whisper; el Rust usa Candle local).
 - `POST /voz/transcribir` con `VOZ_MODEL` configurado responde 503 (sin motor en TS): documentado en el código.

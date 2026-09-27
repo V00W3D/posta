@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Revocar la sesión del portador, sin nada de HTTP.
 // MAIN OPERATION: cerrarSesion — revoca; idempotente (revocar dos veces sigue siendo éxito).
 
-import { hashToken } from "../../../auth.ts";
+import { hashToken } from "../../../crypto.ts";
 import { execute, log } from "../../../utils/db.ts";
 
 // Cierra la sesión del portador + familia del refresh.

@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Emitir y confirmar códigos por canal al log, sin nada de HTTP.
 // MAIN OPERATION: pedir/confirmarVerificacion — emite y valida; falla si (400 destino, 401 código, 429 reintentos).
 
-import { hashToken, ctEq } from "../../../auth.ts";
+import { hashToken, ctEq } from "../../../crypto.ts";
 import { queryOpt, execute, log } from "../../../utils/db.ts";
 import { AppError } from "../../../utils/error.ts";
 import { anotar, limpiar } from "../../../utils/ratelimit.ts";

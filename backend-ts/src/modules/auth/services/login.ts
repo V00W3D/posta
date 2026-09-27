@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Verificar clave y emitir el par de tokens, sin nada de HTTP.
 // MAIN OPERATION: abrirSesion — devuelve access, refresh crudo y datos; falla si (401 clave/usuario).
 
-import { verifyPassword, verifyDummy, generateToken, hashToken } from "../../../auth.ts";
+import { verifyPassword, verifyDummy, generateToken, hashToken } from "../../../crypto.ts";
 import { queryOpt, log } from "../../../utils/db.ts";
 import { tx } from "../../../utils/db.ts";
 import { AppError } from "../../../utils/error.ts";

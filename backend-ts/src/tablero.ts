@@ -1,6 +1,6 @@
 // TYPE: Functional
 // ROLE: Canal vivo /tablero/vivo: hub WS en memoria + protocolo de eventos.
-// RESPONSIBILITY: Presencia, heartbeat y broadcast versionado sin emitir eventos reales aún.
+// RESPONSIBILITY: Broadcast versionado a los sockets vivos.
 // MAIN OPERATION: tableroVivo monta GET /tablero/vivo; difundir publica a los sockets.
 
 import { Hono } from "hono";
@@ -28,13 +28,9 @@ export function difundir(tipo: string, datos: Record<string, unknown> = {}): voi
   }
 }
 
-export function presencia(): number {
-  return sockets.size;
-}
-
 export function tableroVivo(): Hono {
   const app = new Hono();
-  // Hola de solo lectura: presencia + heartbeat 25s; sin publicar eventos reales aún.
+  // Hola de solo lectura: presencia + heartbeat 25s; los eventos los publican los servicios vía difundir.
   app.get(
     "/tablero/vivo",
     upgradeWebSocket(() => ({

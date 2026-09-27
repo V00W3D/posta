@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Infra de auth del backend-ts: Argon2 + tokens opacos hasheados.
+// ROLE: Criptografía del backend-ts: Argon2 + tokens opacos hasheados.
 // RESPONSIBILITY: Hasear/verificar claves y emitir/comparar tokens sin guardar crudos.
 // MAIN OPERATION: hashPassword/verifyPassword/generateToken/hashToken/ctEq/dummyHash.
 

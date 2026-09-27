@@ -6,7 +6,7 @@
 import type { Context } from "hono";
 import { queryOpt } from "./db.ts";
 import { AppError } from "./error.ts";
-import { hashToken } from "../auth.ts";
+import { hashToken } from "../crypto.ts";
 import { loadConfig, origenPermitido } from "../config/index.ts";
 
 export interface AuthUser {
