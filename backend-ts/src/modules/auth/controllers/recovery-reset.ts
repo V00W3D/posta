@@ -5,9 +5,9 @@
 
 import { RecoveryResetInput } from '../contracts/recovery.ts';
 import { resetearRecovery } from '../services/recovery.ts';
-import { crearHandler } from '../../../utils/handlers.ts';
+import { handler } from '../../../utils/handlers.ts';
 
-export const recoveryResetHandler = crearHandler({
+export const recoveryResetHandler = handler({
 	body: RecoveryResetInput,
 	handler: async (c, { body }) => {
 		await resetearRecovery(body.token, body.new_password);

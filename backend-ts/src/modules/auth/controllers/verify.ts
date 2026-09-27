@@ -6,11 +6,11 @@
 import { usuarioDe } from '../guard.ts';
 import { VerifyRequestInput, VerifyConfirmInput } from '../contracts/verify.ts';
 import { pedirVerificacion, confirmarVerificacion, type VerifyKind } from '../services/verify.ts';
-import { crearHandler } from '../../../utils/handlers.ts';
+import { handler } from '../../../utils/handlers.ts';
 
 // Pide el código de verificación para el kind dado; 201 {expires_in_secs}.
 export const verifyRequest = (kind: VerifyKind) =>
-	crearHandler({
+	handler({
 		body: VerifyRequestInput,
 		handler: async (c, { body }) => {
 			const me = usuarioDe(c);
@@ -21,7 +21,7 @@ export const verifyRequest = (kind: VerifyKind) =>
 
 // Confirma el código: 200 {verified:true}, 401 si no coincide, 429 al 5to fallo.
 export const verifyConfirm = (kind: VerifyKind, columna: 'vemail' | 'vphone') =>
-	crearHandler({
+	handler({
 		body: VerifyConfirmInput,
 		handler: async (c, { body }) => {
 			const me = usuarioDe(c);

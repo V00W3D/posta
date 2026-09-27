@@ -4,7 +4,7 @@
 // MAIN OPERATION: borradoresRoutes monta crear/turno/publicar/descartar exigiendo sesión por middleware.
 
 import { Hono } from 'hono';
-import { crearHandler } from './controllers/crear.ts';
+import { crear } from './controllers/crear.ts';
 import { turnoHandler } from './controllers/turno.ts';
 import { publicarHandler } from './controllers/publicar.ts';
 import { descartarHandler } from './controllers/descartar.ts';
@@ -12,7 +12,7 @@ import { requerirSesion } from '../auth/guard.ts';
 
 export function borradoresRoutes(): Hono {
 	const app = new Hono();
-	app.post('/borradores', requerirSesion, ...crearHandler);
+	app.post('/borradores', requerirSesion, ...crear);
 	app.post('/borradores/:id/turno', requerirSesion, ...turnoHandler);
 	app.post('/borradores/:id/publicar', requerirSesion, ...publicarHandler);
 	app.delete('/borradores/:id', requerirSesion, ...descartarHandler);

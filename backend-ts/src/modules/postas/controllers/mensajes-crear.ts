@@ -6,9 +6,9 @@
 import { usuarioDe } from '../../auth/guard.ts';
 import { CrearMensajeInput } from '../contracts/mensajes.ts';
 import { crearMensaje } from '../services/mensajes.ts';
-import { crearHandler, UuidParam } from '../../../utils/handlers.ts';
+import { handler, UuidParam } from '../../../utils/handlers.ts';
 
-export const mensajesCrearHandler = crearHandler({
+export const mensajesCrearHandler = handler({
 	params: UuidParam,
 	body: CrearMensajeInput,
 	handler: async (c, { params, body }) => {

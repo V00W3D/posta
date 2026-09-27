@@ -4,9 +4,9 @@
 // MAIN OPERATION: zonasHandler lista zonas (la ruta la pone routes.ts).
 
 import { listarZonas } from '../services/zona.ts';
-import { crearHandler } from '../../../utils/handlers.ts';
+import { handler } from '../../../utils/handlers.ts';
 
-export const zonasHandler = crearHandler({
+export const zonasHandler = handler({
 	handler: async (c) => {
 		return c.json(await listarZonas(), 200);
 	},

@@ -4,9 +4,9 @@
 // MAIN OPERATION: mensajesListarHandler lista el chat (la ruta la pone routes.ts).
 
 import { listarMensajes } from '../services/mensajes.ts';
-import { crearHandler, UuidParam } from '../../../utils/handlers.ts';
+import { handler, UuidParam } from '../../../utils/handlers.ts';
 
-export const mensajesListarHandler = crearHandler({
+export const mensajesListarHandler = handler({
 	params: UuidParam,
 	handler: async (c, { params }) => {
 		return c.json(await listarMensajes(params.id), 200);

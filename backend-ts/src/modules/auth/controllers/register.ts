@@ -5,10 +5,10 @@
 
 import { RegisterInput } from '../contracts/register.ts';
 import { registrar } from '../services/register.ts';
-import { crearHandler } from '../../../utils/handlers.ts';
+import { handler } from '../../../utils/handlers.ts';
 
 // Crea la cuenta (sin sesión); 201 {user_id} + Location: /admin/users/{id}.
-export const registerHandler = crearHandler({
+export const registerHandler = handler({
 	body: RegisterInput,
 	handler: async (c, { body }) => {
 		const userId = await registrar(body);

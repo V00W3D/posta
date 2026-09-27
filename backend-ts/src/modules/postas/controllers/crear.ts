@@ -1,16 +1,16 @@
 // TYPE: Functional
 // ROLE: Endpoint POST /postas (publica con autor = token e idempotencia).
 // RESPONSIBILITY: Publicar con Idempotency-Key uuid v4 opcional que reusa el 201.
-// MAIN OPERATION: crearHandler publica la posta (la ruta la pone routes.ts).
+// MAIN OPERATION: handler publica la posta (la ruta la pone routes.ts).
 
 import { usuarioDe } from '../../auth/guard.ts';
 import { CrearPostaInput } from '../contracts/crear.ts';
 import { claveIdempotente, idemBuscar, idemGuardar } from '../services/idempotencia.ts';
 import { publicarPosta } from '../services/crear.ts';
-import { crearHandler as definirHandler } from '../../../utils/handlers.ts';
+import { handler } from '../../../utils/handlers.ts';
 
 // Publica una posta (autor = token). Idempotency-Key uuid v4 opcional reusa el 201.
-export const crearHandler = definirHandler({
+export const crear = handler({
 	body: CrearPostaInput,
 	handler: async (c, { body }) => {
 		const me = usuarioDe(c);

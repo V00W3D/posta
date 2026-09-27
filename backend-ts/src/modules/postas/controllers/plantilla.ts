@@ -4,9 +4,9 @@
 // MAIN OPERATION: plantillaHandler devuelve la plantilla (la ruta la pone routes.ts).
 
 import { verPlantilla } from '../services/plantilla.ts';
-import { crearHandler } from '../../../utils/handlers.ts';
+import { handler } from '../../../utils/handlers.ts';
 
-export const plantillaHandler = crearHandler({
+export const plantillaHandler = handler({
 	handler: async (c) => {
 		return c.json(await verPlantilla(c.req.param('categoria') as string), 200);
 	},

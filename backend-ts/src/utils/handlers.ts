@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Fábrica de handlers con validación Valibot (400 body / 404 param).
 // RESPONSIBILITY: Concentrar gancho400 + UuidParam en una sola llamada por endpoint.
-// MAIN OPERATION: crearHandler valida params/body/query y llama handler(c, datos) tipado.
+// MAIN OPERATION: handler valida params/body/query y llama handler(c, datos) tipado.
 
 import type { Context, MiddlewareHandler, Handler } from 'hono';
 import { vValidator } from '@hono/valibot-validator';
@@ -51,23 +51,23 @@ const ganchoId404 = (r: Resultado) => {
 // Los `as never` en c.req.valid son solo nivel de tipos: hono exige el
 // entorno genérico de la ruta para tipar valid(); en runtime el dato viene
 // del vValidator que la propia fábrica montó, así que el cast no toca valores.
-export function crearHandler<P extends v.GenericSchema, B extends v.GenericSchema>(opciones: {
+export function handler<P extends v.GenericSchema, B extends v.GenericSchema>(opciones: {
 	params: P;
 	body: B;
 	handler: (c: Context, datos: { params: v.InferOutput<P>; body: v.InferOutput<B> }) => Response | Promise<Response>;
 }): [MiddlewareHandler, MiddlewareHandler, Handler];
-export function crearHandler<P extends v.GenericSchema>(opciones: {
+export function handler<P extends v.GenericSchema>(opciones: {
 	params: P;
 	handler: (c: Context, datos: { params: v.InferOutput<P>; body: never }) => Response | Promise<Response>;
 }): [MiddlewareHandler, Handler];
-export function crearHandler<B extends v.GenericSchema>(opciones: {
+export function handler<B extends v.GenericSchema>(opciones: {
 	body: B;
 	handler: (c: Context, datos: { params: never; body: v.InferOutput<B> }) => Response | Promise<Response>;
 }): [MiddlewareHandler, Handler];
-export function crearHandler(opciones: {
+export function handler(opciones: {
 	handler: (c: Context, datos: { params: never; body: never }) => Response | Promise<Response>;
 }): [Handler];
-export function crearHandler(opciones: {
+export function handler(opciones: {
 	params?: v.GenericSchema;
 	body?: v.GenericSchema;
 	handler: (c: Context, datos: { params: never; body: never }) => Response | Promise<Response>;

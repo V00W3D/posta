@@ -5,10 +5,10 @@
 
 import { usuarioDe } from '../../auth/guard.ts';
 import { resolverPosta } from '../services/resolver.ts';
-import { crearHandler, UuidParam } from '../../../utils/handlers.ts';
+import { handler, UuidParam } from '../../../utils/handlers.ts';
 
 // Marca la posta propia como resuelta (expira se cierra sola: 400).
-export const resolverHandler = crearHandler({
+export const resolverHandler = handler({
 	params: UuidParam,
 	handler: async (c, { params }) => {
 		const me = usuarioDe(c);

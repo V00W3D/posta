@@ -7,10 +7,10 @@ import { safeParse as safeParseZona } from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { ZonaQuery } from '../contracts/zona.ts';
 import { verificarZona } from '../services/zona.ts';
-import { crearHandler } from '../../../utils/handlers.ts';
+import { handler } from '../../../utils/handlers.ts';
 
 // Verifica un punto contra los polígonos publicados.
-export const zonaVerificarHandler = crearHandler({
+export const zonaVerificarHandler = handler({
 	handler: async (c) => {
 		const q = c.req.query();
 		const lat = Number(q['lat']);

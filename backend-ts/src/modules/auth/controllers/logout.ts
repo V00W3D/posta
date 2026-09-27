@@ -5,10 +5,10 @@
 
 import { usuarioDe, clearRefreshCookie, refreshDeCookie, ipDe } from '../guard.ts';
 import { cerrarSesion } from '../services/logout.ts';
-import { crearHandler } from '../../../utils/handlers.ts';
+import { handler } from '../../../utils/handlers.ts';
 
 // Cierra la sesión del portador + familia del refresh; 200 {revoked:true}, limpia cookie.
-export const logoutHandler = crearHandler({
+export const logoutHandler = handler({
 	handler: async (c) => {
 		const me = usuarioDe(c);
 		await cerrarSesion(me.sessionId, me.userId, refreshDeCookie(c), ipDe(c));

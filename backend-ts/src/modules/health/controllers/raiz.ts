@@ -4,9 +4,9 @@
 // MAIN OPERATION: raizHandler responde liveness (la ruta la pone routes.ts).
 
 import { estadoLiveness } from '../services/salud.ts';
-import { crearHandler } from '../../../utils/handlers.ts';
+import { handler } from '../../../utils/handlers.ts';
 
-export const raizHandler = crearHandler({
+export const raizHandler = handler({
 	handler: (c) => {
 		c.header('Cache-Control', 'no-store');
 		const { status, cuerpo } = estadoLiveness();

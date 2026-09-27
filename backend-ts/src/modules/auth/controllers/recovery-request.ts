@@ -6,10 +6,10 @@
 import { ipDe } from '../guard.ts';
 import { RecoveryRequestInput } from '../contracts/recovery.ts';
 import { pedirRecovery } from '../services/recovery.ts';
-import { crearHandler } from '../../../utils/handlers.ts';
+import { handler } from '../../../utils/handlers.ts';
 
 // Recovery: siempre 200 sin oráculo (429 con 5 pedidos/email/15min); reset revoca todo.
-export const recoveryRequestHandler = crearHandler({
+export const recoveryRequestHandler = handler({
 	body: RecoveryRequestInput,
 	handler: async (c, { body }) => {
 		const secs = await pedirRecovery(body.email, ipDe(c));

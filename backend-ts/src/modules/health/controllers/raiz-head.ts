@@ -3,9 +3,9 @@
 // RESPONSIBILITY: Responder HEAD / con 200 vacío y Cache-Control: no-store.
 // MAIN OPERATION: raizHeadHandler responde HEAD vacío (la ruta la pone routes.ts).
 
-import { crearHandler } from '../../../utils/handlers.ts';
+import { handler } from '../../../utils/handlers.ts';
 
-export const raizHeadHandler = crearHandler({
+export const raizHeadHandler = handler({
 	handler: (c) => {
 		c.header('Cache-Control', 'no-store');
 		return c.body(null, 200);

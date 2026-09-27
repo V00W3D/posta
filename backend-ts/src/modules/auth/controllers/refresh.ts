@@ -6,10 +6,10 @@
 import { HTTPException } from 'hono/http-exception';
 import { setRefreshCookie, refreshDeCookie, exigirOrigen } from '../guard.ts';
 import { rotarRefresh } from '../services/refresh.ts';
-import { crearHandler } from '../../../utils/handlers.ts';
+import { handler } from '../../../utils/handlers.ts';
 
 // Rota el refresh de la cookie: access nuevo + Set-Cookie nuevo; reuso revoca la familia (401).
-export const refreshHandler = crearHandler({
+export const refreshHandler = handler({
 	handler: async (c) => {
 		exigirOrigen(c);
 		const crudo = refreshDeCookie(c);

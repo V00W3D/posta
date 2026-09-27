@@ -4,9 +4,9 @@
 // MAIN OPERATION: listarHandler lista usuarios (la ruta la pone routes.ts).
 
 import { listarUsuarios } from '../services/admin.ts';
-import { crearHandler } from '../../../utils/handlers.ts';
+import { handler } from '../../../utils/handlers.ts';
 
-export const listarHandler = crearHandler({
+export const listarHandler = handler({
 	handler: async (c) => {
 		const filas = await listarUsuarios(c.req.query('limit'), c.req.query('offset'));
 		return c.json(filas, 200);

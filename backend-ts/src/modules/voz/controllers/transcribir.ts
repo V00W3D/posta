@@ -4,10 +4,10 @@
 // MAIN OPERATION: transcribirHandler transcribe (la ruta la pone routes.ts).
 
 import { transcribir } from '../services/voz.ts';
-import { crearHandler } from '../../../utils/handlers.ts';
+import { handler } from '../../../utils/handlers.ts';
 
 // Sesión exigida (la inferencia consume CPU). Topes y 503 los decide el servicio.
-export const transcribirHandler = crearHandler({
+export const transcribirHandler = handler({
 	handler: async (c) => {
 		const buf = await c.req.arrayBuffer();
 		const out = transcribir(c.req.header('content-type') ?? '', buf);

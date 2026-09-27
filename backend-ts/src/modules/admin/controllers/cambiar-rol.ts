@@ -6,9 +6,9 @@
 import { usuarioDe, ipDe } from '../../auth/guard.ts';
 import { CambiarRolInput } from '../contracts/admin.ts';
 import { cambiarRol } from '../services/admin.ts';
-import { crearHandler } from '../../../utils/handlers.ts';
+import { handler } from '../../../utils/handlers.ts';
 
-export const cambiarRolHandler = crearHandler({
+export const cambiarRolHandler = handler({
 	body: CambiarRolInput,
 	handler: async (c, { body }) => {
 		const admin = usuarioDe(c);

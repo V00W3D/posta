@@ -6,10 +6,10 @@
 import { usuarioDe } from '../../auth/guard.ts';
 import { PosicionInput } from '../contracts/posicion.ts';
 import { moverPosta } from '../services/posicion.ts';
-import { crearHandler, UuidParam } from '../../../utils/handlers.ts';
+import { handler, UuidParam } from '../../../utils/handlers.ts';
 
 // Mueve el papelito propio; ajena es 403 (se ve la fila, se niega la acción).
-export const posicionHandler = crearHandler({
+export const posicionHandler = handler({
 	params: UuidParam,
 	body: PosicionInput,
 	handler: async (c, { params, body }) => {

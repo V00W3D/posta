@@ -6,10 +6,10 @@
 import { setRefreshCookie, ipDe } from '../guard.ts';
 import { LoginInput } from '../contracts/login.ts';
 import { abrirSesion } from '../services/login.ts';
-import { crearHandler } from '../../../utils/handlers.ts';
+import { handler } from '../../../utils/handlers.ts';
 
 // Abre sesión access 15 min + refresh 30d en cookie; 201 {token,user_id,username}.
-export const loginHandler = crearHandler({
+export const loginHandler = handler({
 	body: LoginInput,
 	handler: async (c, { body }) => {
 		const out = await abrirSesion(
