@@ -10,22 +10,16 @@
  */
 import * as v from 'valibot';
 
-function entero(def: string) {
-	return v.pipe(
-		v.optional(v.string(), def),
-		v.transform((s) => Number(s)),
-		v.check((n) => Number.isInteger(n), 'debe ser un entero')
+/** Entero de entorno con default: string → Number → chequeo integer. */
+const entero = (def: string) =>
+	v.optional(
+		v.pipe(
+			v.string(),
+			v.transform(Number),
+			v.integer('debe ser un entero')
+		),
+		def
 	);
-}
-
-// Booleano de entorno: ausente → default; acepta 1/0/true/false.
-function booleano(def: boolean) {
-	return v.pipe(
-		v.optional(v.string(), def ? '1' : '0'),
-		v.transform((s) => s === '1' || s.toLowerCase() === 'true'),
-		v.boolean()
-	);
-}
 
 const BaseSchema = v.object({
 	PG_HOST: v.optional(v.string(), '127.0.0.1'),
@@ -63,9 +57,6 @@ export const EnvSchema = BaseSchema;
 
 /** Parsea un entorno crudo (puro: sin DB, testeable). Falla con mensaje claro si falta un requerido. */
 export function parseEnv(crudo: Record<string, string | undefined>): Env {
-	for (const k of ['PG_USER', 'PG_DB'] as const) {
-		if (!crudo[k]) throw new Error(`Entorno inválido: ${k} es requerida`);
-	}
 	let base;
 	try {
 		base = v.parse(BaseSchema, {
@@ -116,6 +107,3 @@ export function parseEnv(crudo: Record<string, string | undefined>): Env {
 
 /** Entorno parseado una sola vez en el arranque; falla acá si falta un requerido. */
 export const env: Env = parseEnv(process.env as Record<string, string | undefined>);
-
-/** URL Postgres armada desde las partes (misma que `env.PG_URL`). */
-export const PG_URL: string = env.PG_URL;
