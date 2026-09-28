@@ -9,10 +9,10 @@
 </script>
 
 <svelte:head>
-	<title>Posta — tu terreno propio en una ciudad compartida</title>
+	<title>Posta — tu perfil en una ciudad compartida</title>
 	<meta
 		name="description"
-		content="Posta — tu terreno propio en una ciudad compartida: publicás lo tuyo y te visitan."
+		content="Posta — tu perfil en una ciudad compartida: publicás lo tuyo y te visitan."
 	/>
 </svelte:head>
 
@@ -29,12 +29,12 @@
 <main class="mx-auto max-w-5xl px-4 sm:px-6">
 	<!-- Hero -->
 	<section class="py-12 text-center sm:py-24" aria-labelledby="hero">
-		<p class="type-kicker">Tu terreno en una ciudad compartida · sin algoritmos</p>
+		<p class="type-kicker">Tu perfil en una ciudad compartida · sin algoritmos</p>
 		<h1
 			id="hero"
 			class="mx-auto mt-3 max-w-3xl font-display text-3xl font-black tracking-tight text-balance text-ink-900 sm:text-6xl"
 		>
-			Tu terreno propio en una ciudad compartida
+			Tu perfil en una ciudad compartida
 		</h1>
 		<p class="mx-auto mt-4 max-w-xl text-body leading-relaxed text-ink-600 sm:text-body-lg">
 			Lo que vendés, buscás, encontraste o querés avisar, pegado en el plano que mira toda la gente.
@@ -60,7 +60,7 @@
 			<p class="text-micro font-bold text-ink-600">2 · Pegá</p>
 			<h2 class="mt-1 font-display text-xl font-bold">Tu aviso queda en el plano</h2>
 			<p class="mt-2 text-caption text-ink-600">
-				Cae en tu terreno, a la vista de toda la gente.
+				Queda en tu perfil, a la vista de toda la gente.
 			</p>
 		</article>
 		<article class="rounded-md border border-ink-300 bg-paper-raised p-5 shadow-sm">
@@ -108,7 +108,7 @@
 		class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left"
 	>
 		<p class="font-display text-lg font-black text-ink-900">Posta</p>
-		<p class="text-caption text-ink-600">Tu terreno propio en una ciudad compartida · hecha por su gente</p>
+		<p class="text-caption text-ink-600">Tu perfil en una ciudad compartida · hecha por su gente</p>
 		<nav aria-label="Enlaces del sitio" class="flex gap-4">
 			<a href="/mapa" class="text-caption font-semibold underline hover:text-brand">Mapa</a>
 			<a href="/register" class="text-caption font-semibold underline hover:text-brand"

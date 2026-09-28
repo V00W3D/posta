@@ -2,12 +2,10 @@
 	/**
 	 * @component FeedCard
 	 * @description Card del feed estilo red social: header con avatar,
-	 *              nombre, tiempo y terreno; cuerpo; foto si hay; barra
+	 *              nombre y tiempo; cuerpo; foto si hay; barra
 	 *              de acciones (chat, ver, resolver si es propia).
 	 *
 	 * @prop {Posta} posta - Posta del feed (GET /feed).
-	 * @prop {string|null} terreno - Nombre del terreno del autor, si se conoce.
-	 * @prop {string|null} parcela - Coordenadas "x,y" del terreno, si se conocen.
 	 * @prop {() => void} onresolver - Callback tras resolver con éxito.
 	 */
 	import { goto } from '$app/navigation';
@@ -19,12 +17,10 @@
 
 	interface Props {
 		posta: Posta;
-		terreno?: string | null;
-		parcela?: string | null;
 		onresolver?: () => void;
 	}
 
-	let { posta, terreno = null, parcela = null, onresolver }: Props = $props();
+	let { posta, onresolver }: Props = $props();
 
 	// Propósito: resolver es idempotente en el backend; ante éxito se avisa
 	// al padre para recargar el feed, ante error se muestra el motivo.
@@ -57,11 +53,6 @@
 			<p class="truncate font-display text-body font-bold text-ink-900">{posta.author_username}</p>
 			<p class="truncate text-caption text-ink-600">
 				{haceRelativo(posta.created_at)}
-				{#if terreno && terreno !== posta.author_username}
-					<span> · {terreno}</span>
-				{:else if parcela}
-					<span> · Terreno T-{parcela}</span>
-				{/if}
 				{#if posta.resolved}
 					<span> · Resuelta</span>
 				{/if}
