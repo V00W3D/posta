@@ -64,7 +64,7 @@
 	// Efecto: extrusión más alta + sombra, anulado con reduced-motion.
 	let hover = $state<string | null>(null);
 	let elev = $state(0);
-	const ELEV_MAX = 30;
+	const ELEV_MAX = 38;
 	// Propósito: cubo clickeado queda seleccionado (estirado fijo con borde
 	// propio) aunque el hover pase a otro; click en vacío lo suelta.
 	// Efecto: hover y selección conviven sin pisarse (multi después).
