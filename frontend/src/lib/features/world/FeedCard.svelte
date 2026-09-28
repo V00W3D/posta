@@ -53,7 +53,7 @@
 	let actuando = $state<string | null>(null);
 
 	$effect(() => {
-		conteos = { ...(posta.adhesiones ?? {}) };
+		conteos = { ...posta.adhesiones };
 		mias = [...(posta.mis_adhesiones ?? [])];
 	});
 
