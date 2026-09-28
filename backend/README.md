@@ -24,6 +24,11 @@ salvo tipos). Cuándo correr `bun run db:migrate` (usa `PG_URL` de `.env`):
 - **Dev nuevo:** crear DB vacía → `bun run db:migrate` → `bun run dev`.
 - **CI:** paso manual (no hay workflow: se borró `.github/`): levantar
   Postgres limpia → `bun run db:migrate` → `bun test` con `TEST_PG_DB`.
+- **Tests con DB (local):** usar `TEST_PG_DB=posta_test` (nunca `posta`:
+  los tests crean usuarios `ts_/terr_/adh_/feed_/e2e_` y ensucian la DB
+  de desarrollo). `posta_test` se crea con todas las migraciones en orden
+  + catálogo (`roles, categorias, plantillas, device_types, sexes, zones`
+  por pg_dump desde desarrollo).
 - **Prod:** aplicar `drizzle/` antes de desplegar el nuevo backend.
 
 Cambios de schema: editar `src/schema.ts` → `bun run db:generate` →
