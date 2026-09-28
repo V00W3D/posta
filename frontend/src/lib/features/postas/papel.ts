@@ -88,9 +88,10 @@ export const TINTA_BASE: Record<string, string> = {
  * del fondo para sostener AA (≥4.5) sobre el pastel.
  */
 
-/** Tintas candidatas: oscura (texto sobre pastel claro) y clara (reserva si un fondo futuro oscurece). */
-export const PAPEL_INK_OSCURO = '#1d1d21';
-export const PAPEL_INK_CLARO = '#f0eee9';
+/** Tintas candidatas: oscura = --color-ink-900 (texto sobre pastel claro);
+ *  clara = --color-paper-raised (reserva si un fondo futuro oscurece). */
+export const PAPEL_INK_OSCURO = '#14243d';
+export const PAPEL_INK_CLARO = '#ffffff';
 
 /** Luminancia relativa WCAG 2.x de un hex `#rrggbb` (0–1). */
 export function luminancia(hex: string): number {
@@ -140,13 +141,13 @@ export const PAPEL_POR_CATEGORIA: Record<string, { tinta: string; cinta: string 
 	alerta: { tinta: '#f3d3cb', cinta: '#9a3a26' },
 	alertas: { tinta: '#f3d3cb', cinta: '#9a3a26' },
 	servicios: { tinta: '#e2f1e6', cinta: '#4e6b43' },
-	eventos: { tinta: '#e9e6f5', cinta: '#5b4b9e' },
+	eventos: { tinta: '#e9e6f5', cinta: '#16307a' },
 	busquedas: { tinta: '#f0e2c8', cinta: '#7a5f12' }
 };
 
 /** Resuelve el papel de una categoría (tinta + color de cinta/pin). */
 export function papelDeCategoria(categoria: string): { tinta: string; cinta: string } {
-	return PAPEL_POR_CATEGORIA[categoria] ?? { tinta: TINTA_BASE['marfil']!, cinta: '#6b3015' };
+	return PAPEL_POR_CATEGORIA[categoria] ?? { tinta: TINTA_BASE['marfil']!, cinta: '#b3541e' };
 }
 
 /** Tamaño del papelito por categoría (px de ancho).
@@ -195,8 +196,9 @@ export function adornoPapel(id: string): AdornoPapel {
 	return 'nada';
 }
 
-/** Color de avatar por usuario: paleta sobria, hash determinista. */
-const AVATAR_COLORES = ['#9c4a24', '#4e6b43', '#2f6f9e', '#5b4b9e', '#7a5f12', '#96631a'];
+/** Color de avatar por usuario: solo hex de los tokens de app.css
+ *  (brand, success, cinta-perdidos, brand-ink, caution, warning). */
+const AVATAR_COLORES = ['#1d40c0', '#4e6b43', '#2f6f9e', '#16307a', '#7a5f12', '#96631a'];
 export function avatarColor(username: string): string {
 	const u = (username || 'V').toLowerCase();
 	return AVATAR_COLORES[seedDeId(`avatar:${u}`) % AVATAR_COLORES.length]!;

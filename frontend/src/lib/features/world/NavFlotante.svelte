@@ -1,14 +1,16 @@
 <!--
 TYPE: Functional
 ROLE: Navbar flotante único de Feed y Mapa
-RESPONSIBILITY: Switch Feed|Mapa con indicador deslizante + sesión compacta
-MAIN OPERATION: Navega entre /feed y /mapa; entra o sale de la sesión
+RESPONSIBILITY: Switch Feed|Mapa con indicador deslizante + salida de sesión
+MAIN OPERATION: Navega entre /feed y /mapa; sale de la sesión (el login va por URL directa)
 -->
 <script lang="ts">
 	/**
 	 * @component NavFlotante
 	 * @description Pill flotante arriba-centro: switch [Feed|Mapa] con
-	 *              indicador deslizante y botón compacto de sesión.
+	 *              indicador deslizante y salida compacta solo con sesión.
+	 *              Sin sesión no hay botón: el login se alcanza desde
+	 *              Publicar o por URL directa (/login).
 	 */
 	import { goto } from '$app/navigation';
 	import { session } from '$lib/stores/session.svelte';
@@ -77,13 +79,6 @@ MAIN OPERATION: Navega entre /feed y /mapa; entra o sale de la sesión
 		>
 			Salir
 		</button>
-	{:else}
-		<a
-			href="/login"
-			class="flex min-h-[44px] items-center rounded-full bg-ink-900 px-4 text-caption font-bold text-paper hover:opacity-90"
-		>
-			Entrar
-		</a>
 	{/if}
 </nav>
 

@@ -40,16 +40,18 @@ export function isoInversa(sx: number, sy: number, wz = 0): { x: number; y: numb
 }
 
 /** Paleta contenida: solo tokens de app.css (sin hex sueltos).
- *  Manzanas en marfil cálido con borde, calles en gris neutro, lote delineado. */
+ *  Valores espejo de @theme: paper #E8EEF2, ink-200 #C3D0DD,
+ *  ink-300 #7A8FA3, brand-soft #D7E0F5, brand #1D40C0, ink-900 #14243D.
+ *  Las manzanas usan marfil #FAF5E9 / arena #D8CFB8 (pasteles de papel.ts). */
 export const PALETA = {
-	fondo: '#d9dcd2', // --color-paper (gris cálido: las calles se leen)
-	calle: '#d9dcd2',
-	avenida: '#b9c4d0', // --color-ink-200
+	fondo: '#e8eef2', // --color-paper
+	calle: '#e8eef2',
+	avenida: '#c3d0dd', // --color-ink-200
 	manzana: '#faf5e9',
 	manzanaLuz: '#faf5e9',
 	manzanaMedia: '#d8cfb8',
-	manzanaSombra: '#6b7c8d', // --color-ink-300
-	bordeManzana: '#54657a',
+	manzanaSombra: '#7a8fa3', // --color-ink-300
+	bordeManzana: '#4a6079', // --color-ink-600
 	loteFondo: '#d7e0f5', // --color-brand-soft
 	bordePlot: '#1d40c0', // --color-brand
 	tinta: '#14243d' // --color-ink-900

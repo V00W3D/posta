@@ -85,14 +85,21 @@
 	--color-corcho: #cfa96f;
 	--color-marco: #5d4126;
 
-	/* Papelitos por categoría: espejo de papel.ts (la fuente del hex para
-	 * el cálculo de contraste es papel.ts; acá solo alias para CSS). */
+	/* Papelitos por categoría: espejo de papel.ts (PAPEL_POR_CATEGORIA +
+	 * TINTA_BASE). Los hex de canvas/inline viven en papel.ts porque el
+	 * canvas no lee utilidades Tailwind; acá los alias para CSS. */
 	--color-papel-venta: #f7e8a8;
 	--color-papel-perdidos: #d8ecfa;
 	--color-papel-alerta: #f3d3cb;
+	--color-papel-servicios: #e2f1e6;
+	--color-papel-eventos: #e9e6f5;
+	--color-papel-busquedas: #f0e2c8;
 	--color-cinta-venta: #b3541e;
 	--color-cinta-perdidos: #2f6f9e;
 	--color-cinta-alerta: #9a3a26;
+	--color-cinta-servicios: #4e6b43;
+	--color-cinta-eventos: #16307a;
+	--color-cinta-busquedas: #7a5f12;
 
 	--font-display: 'Arial Narrow', 'Helvetica Neue Condensed', 'Roboto Condensed',
 		'Franklin Gothic Medium Cond', 'Franklin Gothic', system-ui, sans-serif;
