@@ -148,22 +148,34 @@ Los documentos de referencia del TFI están en [`docs/tfi/`](docs/tfi/):
 ## Levantar el backend
 
 ```bash
-# 1. Variables de entorno (ver backend/.env.example para todas)
+# 1. Variables de entorno por partes (ver backend/.env.example para todas)
 cp backend/.env.example backend/.env
 # Editar PG_USER, PG_PASS, PG_DB
 
-# 2. Correr (Bun)
-cd backend && bun install && bun run dev   # 127.0.0.1:8081
+# 2. Migraciones Drizzle (tablas en backend/drizzle/)
+cd backend && bun install && bun run db:migrate
+
+# 3. Correr (Bun)
+cd backend && bun run dev   # 127.0.0.1:8081
 ```
 
-## Smoke E2E (tablero contra API real)
+## Smoke E2E (world/feed contra API real)
 
 ```bash
-# 1. Backend con DB de test migrada (ver sección anterior con la DB de test)
-cd backend && DATABASE_URL=postgres://USER:PASS@localhost:5432/posta_test bun run dev &
+# 1. Backend con DB de test migrada (el backend solo lee PG_*;
+#    TEST_PG_* es solo del preload de `bun test` en backend)
+cd backend && PG_DB=posta_test bun run db:migrate
+# Semilla mínima (roles, categorías, plantillas, device_types, zones):
+# copiarla una vez desde la DB de desarrollo
+pg_dump -h 127.0.0.1 -U posta -d posta --data-only \
+  --table=roles --table=categorias --table=plantillas \
+  --table=device_types --table=sexes --table=zones \
+  | psql -h 127.0.0.1 -U posta -d posta_test
+cd backend && PG_DB=posta_test PORT=8081 bun run dev &
 # 2. Frontend
 cd frontend && VITE_API_URL=http://127.0.0.1:8081 bun run dev &
-# 3. Smoke (3 aserciones: landing, tablero+GET /postas 200, salud de la API)
+# 3. Smoke (7 aserciones: landing, world, feed+API, redirect legacy /tablero→/world,
+#    salud de la API, register/login/publicar/logout por UI)
 cd frontend && bun run e2e:smoke
 # Con otras URLs: BASE_URL=http://127.0.0.1:1420 API_URL=http://127.0.0.1:8081 bun run e2e:smoke
 ```

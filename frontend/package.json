@@ -10,7 +10,7 @@
 		"prepare": "svelte-kit sync || echo ''",
 		"test:watch": "vitest",
 		"test": "vitest run",
-		"e2e:smoke": "bun e2e/tablero.smoke.ts",
+		"e2e:smoke": "bun e2e/world.smoke.ts",
 		"check": "svelte-check-native --tsconfig ./tsconfig.json",
 		"lint": "oxlint --deny import/no-cycle src static",
 		"verify": "bun run test && bun run check && bun run lint && bun run build",
