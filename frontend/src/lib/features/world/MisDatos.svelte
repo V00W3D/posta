@@ -82,7 +82,7 @@
 		<form onsubmit={enviar} class="space-y-3">
 			<p class="text-caption text-ink-600">
 				Contá lo que quieras mostrar en el mapa ({filas.length}/{MAX_ATRIBUTOS}). Lo
-				marcado como visible lo ve todo el barrio.
+				marcado como visible lo ve toda la gente.
 			</p>
 			{#each filas as f, i (i)}
 				<fieldset class="rounded-md border border-ink-300 p-2">

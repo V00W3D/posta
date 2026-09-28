@@ -108,7 +108,7 @@
 				label="Email de tu cuenta"
 				bind:value={email}
 				type="email"
-				placeholder="Ej.: juan@barrio.com"
+				placeholder="Ej.: juan@posta.com"
 				required
 				autocomplete="email"
 			/>

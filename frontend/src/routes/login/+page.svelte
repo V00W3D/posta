@@ -76,7 +76,7 @@
 
 	<div class="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-0">
 		<div class="md:pr-8">
-			<p class="font-display text-display">El barrio se publica acá.</p>
+			<p class="font-display text-display">Acá se publica tu feed.</p>
 			<p class="mt-2 max-w-sm text-body text-ink-600">
 				Vendé, buscá, avisá: tu cuenta guarda tus postas en un solo lugar.
 			</p>

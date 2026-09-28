@@ -36,6 +36,7 @@
 	let terrenoAbierto = $state(false);
 	let terrenoNombre = $state('');
 	let datosAbiertos = $state(false);
+	let centinela: HTMLDivElement | null = $state(null);
 
 	// Propósito: trae un lote del feed global y lo acumula; hay más mientras
 	// el lote venga lleno (el backend no devuelve total en el body).
@@ -67,9 +68,25 @@
 		}
 	});
 
+	let observador: IntersectionObserver | null = null;
+
 	onMount(() => {
 		ciudad.load();
 		void cargarFeed(true);
+		observador = new IntersectionObserver(
+			(entradas) => {
+				if (entradas[0]?.isIntersecting && hayMas && !cargando && !trayendoMas && !errorFeed) {
+					void cargarFeed(false);
+				}
+			},
+			{ rootMargin: '320px' }
+		);
+		if (centinela) observador.observe(centinela);
+		return () => observador?.disconnect();
+	});
+
+	$effect(() => {
+		if (centinela && observador) observador.observe(centinela);
 	});
 
 	let terrenoDe = $derived.by(() => {
@@ -171,7 +188,21 @@
 				</div>
 			{/if}
 
-			<div class="mb-3 rounded-md border border-ink-300 bg-paper-raised p-4">
+			<button
+				type="button"
+				class="flex w-full cursor-pointer items-center gap-3 rounded-md border border-ink-300 bg-paper-raised p-4 text-left hover:border-brand"
+				onclick={publicar}
+				aria-label="Publicar una posta"
+			>
+				<span
+					aria-hidden="true"
+					class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink-900 font-display text-lg font-black text-white"
+				>
+					{session.autenticado ? (session.username ?? '?').slice(0, 1).toUpperCase() : '?'}
+				</span>
+				<span class="text-body text-ink-600">¿Qué vendés hoy?</span>
+			</button>
+			<div class="mb-3 mt-3 rounded-md border border-ink-300 bg-paper-raised p-4">
 				{#if session.autenticado}
 					<p class="text-body text-ink-700">
 						Publicás en <strong>{miTerreno ?? 'tu terreno'}</strong> como {session.username}.
@@ -186,15 +217,9 @@
 				{:else}
 					<p class="text-body text-ink-700">Entrá para publicar en tu terreno.</p>
 				{/if}
-				<div class="mt-2">
-					<Button variant="brand" onclick={publicar}>
-						<PenLine size={15} aria-hidden="true" />
-						<span>Publicar</span>
-					</Button>
-				</div>
 			</div>
 
-			<h2 class="mb-2 font-display text-lg font-bold text-ink-900">Lo último del barrio</h2>
+			<h2 class="mb-2 font-display text-lg font-bold text-ink-900">Lo último de tu gente</h2>
 			{#if cargando}
 				<div class="flex flex-col gap-3" aria-busy="true">
 					<Skeleton variant="rect" height="120px" />
@@ -209,10 +234,10 @@
 			{:else if feed.length === 0}
 				<div class="rounded-md border border-dashed border-ink-300 bg-paper-raised p-8 text-center">
 					<MapPin size={28} aria-hidden="true" class="mx-auto mb-2 text-brand" />
-					<p class="font-display text-lg font-bold text-ink-900">El barrio está tranqui… por ahora</p>
+					<p class="font-display text-lg font-bold text-ink-900">Todavía no hay nada por acá</p>
 					<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">
-						Todavía no hay postas por acá. Contá qué vendés, qué buscás o qué querés avisar y
-						estrená el plano del barrio.
+						Cuando la gente publique, lo vas a ver en tu feed. Si querés, arrancá vos con la
+						primera.
 					</p>
 					<div class="mt-4 flex justify-center">
 						<Button variant="brand" onclick={publicar}>
@@ -222,12 +247,15 @@
 					</div>
 				</div>
 			{:else}
-				<div class="flex flex-col gap-3">
+				<div class="flex flex-col divide-y divide-ink-200">
 					{#each feed as p (p.id)}
-						<FeedCard posta={p} terreno={terrenoDe.get(p.author_username) ?? null} parcela={parcelaDe.get(p.author_username) ?? null} onresolver={() => cargarFeed(true)} />
+						<div class="py-3 first:pt-0 last:pb-0">
+							<FeedCard posta={p} terreno={terrenoDe.get(p.author_username) ?? null} parcela={parcelaDe.get(p.author_username) ?? null} onresolver={() => cargarFeed(true)} />
+						</div>
 					{/each}
+				</div>
 					{#if hayMas}
-						<div class="pt-2 text-center">
+						<div bind:this={centinela} class="pt-2 text-center">
 							<button
 								type="button"
 								class="min-h-[44px] cursor-pointer px-4 py-3 text-body font-semibold text-ink-600 underline underline-offset-4 hover:text-brand"
@@ -238,7 +266,6 @@
 							</button>
 						</div>
 					{/if}
-				</div>
 			{/if}
 		</div>
 	</main>

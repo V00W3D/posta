@@ -19,6 +19,6 @@
 
 <main class="mx-auto max-w-xl px-4 py-16 text-center">
 	<p class="text-body text-ink-600">
-		El tablón se mudó al <a href="/feed" class="font-bold underline hover:text-brand">feed</a>…
+		El feed clásico se mudó al <a href="/feed" class="font-bold underline hover:text-brand">feed</a>…
 	</p>
 </main>

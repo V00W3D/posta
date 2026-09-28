@@ -37,7 +37,7 @@
 			Tu terreno propio en una ciudad compartida
 		</h1>
 		<p class="mx-auto mt-4 max-w-xl text-body leading-relaxed text-ink-600 sm:text-body-lg">
-			Lo que vendés, buscás, encontraste o querés avisar, pegado en el plano que mira todo el barrio.
+			Lo que vendés, buscás, encontraste o querés avisar, pegado en el plano que mira toda la gente.
 			Publicás lo tuyo y te visitan, con ubicación verificada y sin algoritmos en el medio.
 		</p>
 		<div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
@@ -53,21 +53,21 @@
 			<p class="text-micro font-bold text-ink-600">1 · Publicá</p>
 			<h2 class="mt-2 font-display text-xl font-bold">Contá qué necesitás</h2>
 			<p class="mt-2 text-caption leading-relaxed text-ink-600">
-				Escribí tu aviso con foto si vendés algo y confirmá que estás en la zona del barrio.
+				Escribí tu aviso con foto si vendés algo y confirmá que estás en tu zona.
 			</p>
 		</article>
 		<article class="rounded-md border border-ink-300 bg-paper-raised p-5 shadow-sm">
 			<p class="text-micro font-bold text-ink-600">2 · Pegá</p>
 			<h2 class="mt-1 font-display text-xl font-bold">Tu aviso queda en el plano</h2>
 			<p class="mt-2 text-caption text-ink-600">
-				Cae en tu terreno, a la vista de todo el barrio.
+				Cae en tu terreno, a la vista de toda la gente.
 			</p>
 		</article>
 		<article class="rounded-md border border-ink-300 bg-paper-raised p-5 shadow-sm">
 			<p class="text-micro font-bold text-ink-600">3 · Cara a cara</p>
 			<h2 class="mt-1 font-display text-xl font-bold">Te escribe la gente</h2>
 			<p class="mt-2 text-caption text-ink-600">
-				Responden tu aviso por chat y arreglan la entrega en el barrio.
+				Responden tu aviso por chat y arreglan la entrega por acá.
 			</p>
 		</article>
 	</section>

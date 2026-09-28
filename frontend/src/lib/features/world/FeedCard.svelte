@@ -1,9 +1,9 @@
 <script lang="ts">
 	/**
 	 * @component FeedCard
-	 * @description Card del feed: chapa de parcela visible (el dato que
-	 *              ordena), autor, terreno, hace-cuánto, título, cuerpo, zona
-	 *              y acciones (chat, resolver, ver). La resuelta se atenúa.
+	 * @description Card del feed estilo red social: header con avatar,
+	 *              nombre, tiempo y terreno; cuerpo; foto si hay; barra
+	 *              de acciones (chat, ver, resolver si es propia).
 	 *
 	 * @prop {Posta} posta - Posta del feed (GET /feed).
 	 * @prop {string|null} terreno - Nombre del terreno del autor, si se conoce.
@@ -39,33 +39,48 @@
 	}
 
 	let esMia = $derived(session.esAutor(posta.author_id));
+	let inicial = $derived((posta.author_username ?? '?').slice(0, 1).toUpperCase());
 </script>
 
 <article
 	aria-label={`Posta de ${posta.author_username}: ${posta.titulo}`}
-	class="rounded-md border border-ink-300 bg-paper-raised p-6 {posta.resolved
-		? 'opacity-60'
-		: ''}"
+	class="rounded-md border border-ink-300 bg-paper-raised p-4 {posta.resolved ? 'opacity-60' : ''}"
 >
-	{#if parcela}
-		<p class="inline-block rounded-sm bg-ink-900 px-2 py-1 text-micro font-bold text-white">
-			Terreno {parcela}
-		</p>
-	{/if}
-	<p class="mt-1 text-caption font-normal text-ink-600">
-		{posta.author_username}
-		{#if terreno}
-			<span> · {terreno}</span>
-		{/if}
-		<span> · {haceRelativo(posta.created_at)}</span>
-		{#if posta.resolved}
-			<span> · Resuelta</span>
-		{/if}
-	</p>
+	<header class="flex items-center gap-3">
+		<span
+			aria-hidden="true"
+			class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink-900 font-display text-lg font-black text-white"
+		>
+			{inicial}
+		</span>
+		<div class="min-w-0">
+			<p class="truncate font-display text-body font-bold text-ink-900">{posta.author_username}</p>
+			<p class="truncate text-caption text-ink-600">
+				{haceRelativo(posta.created_at)}
+				{#if terreno}
+					<span> · {terreno}</span>
+				{:else if parcela}
+					<span> · Terreno {parcela}</span>
+				{/if}
+				{#if posta.resolved}
+					<span> · Resuelta</span>
+				{/if}
+			</p>
+		</div>
+	</header>
 
-	<h2 class="mt-2 font-display text-display font-bold text-ink-900">{posta.titulo}</h2>
+	<h2 class="mt-3 font-display text-display font-bold text-ink-900">{posta.titulo}</h2>
 	{#if posta.cuerpo?.trim()}
-		<p class="mt-2 line-clamp-4 max-w-prose text-body leading-relaxed text-ink-700">{posta.cuerpo}</p>
+		<p class="mt-1 line-clamp-4 max-w-prose text-body leading-relaxed text-ink-700">{posta.cuerpo}</p>
+	{/if}
+
+	{#if posta.foto}
+		<img
+			src={posta.foto}
+			alt={`Foto de ${posta.titulo}`}
+			loading="lazy"
+			class="mt-3 max-h-96 w-full rounded-md border border-ink-200 object-cover"
+		/>
 	{/if}
 
 	{#if posta.zone || posta.tag}
@@ -76,7 +91,7 @@
 		</p>
 	{/if}
 
-	<div class="mt-4 flex flex-wrap items-center gap-4 border-t border-ink-200 pt-3">
+	<div class="mt-3 flex flex-wrap items-center gap-4 border-t border-ink-200 pt-3">
 		<button
 			type="button"
 			class="min-h-[44px] cursor-pointer text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand"

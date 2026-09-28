@@ -202,7 +202,7 @@
 	{:else}
 		<div class="grid grid-cols-1 gap-8 md:grid-cols-[2fr_3fr] md:gap-8">
 			<div>
-				<p class="font-display text-display">El barrio te espera.</p>
+				<p class="font-display text-display">Tu gente te espera.</p>
 				<p class="mt-2 max-w-sm text-body text-ink-600">
 					Una cuenta para publicar, resolver y seguir tus postas.
 				</p>
@@ -281,7 +281,7 @@
 							label="Email"
 							bind:value={email}
 							type="email"
-							placeholder="Ej.: juan@barrio.com"
+							placeholder="Ej.: juan@posta.com"
 							required
 							autocomplete="email"
 							error={errores.email}
