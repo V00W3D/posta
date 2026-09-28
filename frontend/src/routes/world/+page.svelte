@@ -21,7 +21,7 @@
 	let datosTerreno: Array<{ clave: string; valor: string }> = $state([]);
 	let cardAbierta = $state(false);
 
-	// Propósito: al elegir terreno se abre la card del vecino; visitar
+	// Propósito: al elegir terreno se abre la card del user; visitar
 	// lleva a su casa (/user/:username). Solo lectura pública.
 	async function elegirTerreno(username: string) {
 		filtroAutor = username;
@@ -104,7 +104,7 @@
 		</div>
 	{:else}
 		<p class="pointer-events-none relative z-10 mx-auto mt-2 rounded-md bg-paper/90 px-3 py-2 text-body text-ink-700">
-			Tocá un terreno para conocer a tu vecino y visitar su casa.
+			Tocá un terreno para conocer a su dueño y visitar su casa.
 		</p>
 	{/if}
 </div>

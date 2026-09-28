@@ -1,9 +1,9 @@
 <script lang="ts">
 	/**
 	 * @component UserCasaPage
-	 * @description Casa de un vecino: avatar con inicial, nombre del terreno,
+	 * @description Casa de un user: avatar con inicial, nombre del terreno,
 	 *              atributos visibles y sus postas (feed filtrado por autor
-	 *              con FeedCard). Sin chat directo con el vecino: para
+	 *              con FeedCard). Sin chat directo con el user: para
 	 *              hablarle se usa el chat de una de sus postas (sin
 	 *              endpoint nuevo). 404 honesto si el username no existe.
 	 */
