@@ -12,7 +12,6 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { authApi } from '$lib/features/auth/api';
 	import { toast } from '$lib/stores/toast.svelte';
-	import CiudadFondo from '$lib/features/world/CiudadFondo.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import MisDatos from '$lib/features/world/MisDatos.svelte';
 	import NavFlotante from '$lib/features/world/NavFlotante.svelte';
@@ -167,15 +166,15 @@
 <svelte:head><title>Feed — Posta</title></svelte:head>
 
 <div class="relative flex h-dvh flex-col overflow-hidden">
-	<!-- Fondo ambiente: deriva infinita en loop, blur, sin interacción; parallax 0.3× por transform -->
-	<div class="absolute inset-0" aria-hidden="true" style={`transform: translateY(${fondoY}px)`}>
-		<CiudadFondo parcelas={(ciudad.data ?? []) as Parcela[]} deriva />
+	<!-- Fondo ambiente: UNA caja en loop infinito (tile repetido + animación
+	en background-position, sin canvas ni datos: escala a 1M de users). -->
+	<div class="fondo-cubos absolute inset-0" aria-hidden="true" style={`transform: translateY(${fondoY}px)`}>
 	</div>
 
 	<NavFlotante vista="feed" />
 
 	<main bind:this={scroller} onscroll={alScroll} class="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-3 pt-20 pb-4">
-		<div class="anim-entrada w-[95%] rounded-lg border border-ink-300 bg-paper p-4 shadow-lg sm:w-[80%] sm:max-w-5xl">
+		<div class="anim-entrada w-[95%] rounded-none border border-ink-300 bg-paper p-4 shadow-lg sm:w-[80%] sm:max-w-5xl">
 			{#if session.autenticado}
 				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
 					<p class="text-caption text-ink-700">Hola, <strong>{session.username}</strong></p>
@@ -203,7 +202,7 @@
 
 			<button
 				type="button"
-				class="flex w-full cursor-pointer items-center gap-3 rounded-md border border-ink-300 bg-paper-raised p-4 text-left hover:border-brand"
+				class="flex w-full cursor-pointer items-center gap-3 rounded-none border border-ink-300 bg-paper-raised p-4 text-left hover:border-brand"
 				onclick={publicar}
 				aria-label="Publicar una posta"
 			>
@@ -216,7 +215,7 @@
 				<span class="text-body text-ink-600">¿Qué contás hoy?</span>
 			</button>
 			{#if session.autenticado}
-				<div class="mb-3 mt-3 rounded-md border border-ink-300 bg-paper-raised p-4">
+				<div class="mb-3 mt-3 rounded-none border border-ink-300 bg-paper-raised p-4">
 					<p class="text-body text-ink-700">
 						Publicás en <strong>{miTerreno ?? 'tu terreno'}</strong> como {session.username}.
 						<button
@@ -238,12 +237,12 @@
 					<Skeleton variant="text" width="30%" />
 				</div>
 			{:else if errorFeed}
-				<div class="rounded-md border border-ink-300 bg-paper-raised py-10 text-center">
+				<div class="rounded-none border border-ink-300 bg-paper-raised py-10 text-center">
 					<p class="mb-3 text-body text-danger">{errorFeed}</p>
 					<Button variant="secondary" onclick={() => cargarFeed(true)}>Reintentar</Button>
 				</div>
 			{:else if feed.length === 0}
-				<div class="rounded-md border border-dashed border-ink-300 bg-paper-raised p-8 text-center">
+				<div class="rounded-none border border-dashed border-ink-300 bg-paper-raised p-8 text-center">
 					<MapPin size={28} aria-hidden="true" class="mx-auto mb-2 text-brand" />
 					<p class="font-display text-lg font-bold text-ink-900">Todavía no hay nada por acá</p>
 					<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">
@@ -321,8 +320,27 @@
 			opacity: 1;
 		}
 	}
+	/* Fondo: UNA caja iso como tile repetido, en loop por background-position.
+	 * Sin canvas ni datos: escala a cualquier cantidad de users. El período
+	 * del loop es exactamente el tamaño del tile (96×48), sin saltos. */
+	.fondo-cubos {
+		background-color: #e8eef2;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='48' viewBox='0 0 96 48'%3E%3Cpolygon points='48,4 92,26 48,48 4,26' fill='%23f5f1ea' stroke='%234a6079' stroke-width='1.5'/%3E%3C/svg%3E");
+		animation: deriva-fondo 24s linear infinite;
+	}
+	@keyframes deriva-fondo {
+		from {
+			background-position: 0 0;
+		}
+		to {
+			background-position: 96px 48px;
+		}
+	}
 	@media (prefers-reduced-motion: reduce) {
 		.anim-entrada {
+			animation: none;
+		}
+		.fondo-cubos {
 			animation: none;
 		}
 	}
