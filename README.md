@@ -27,7 +27,7 @@
 
 ## Qué es posta
 
-**posta** es una aplicación de cartelera comunitaria digital. No es una red social.
+**posta** — tu terreno propio en una ciudad compartida: publicás lo tuyo y te visitan. No es una red social.
 
 La diferencia no es menor: en una red social el eje es el *vínculo entre personas* (seguidores, amigos, likes). En posta el eje es el *contenido circulante en una comunidad* — las "postas" que la gente comparte: lo que vende, lo que busca, lo que encontró, lo que quiere decir.
 

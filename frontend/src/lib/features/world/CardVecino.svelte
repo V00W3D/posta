@@ -1,7 +1,7 @@
 <script lang="ts">
 /**
  * @component CardVecino
- * @description Card chica del vecino: avatar con inicial, terreno,
+ * @description Card chica del user: avatar con inicial, terreno,
  *              inicial, terreno, atributos visibles, conteo de postas y
  *              acción para filtrar el feed por autor.
  *
@@ -11,6 +11,7 @@
  * @prop {(username: string) => void} onverpostas - Filtra el feed por autor.
  */
 import { onMount } from 'svelte';
+import { goto } from '$app/navigation';
 import type { Parcela } from '$lib/features/world/api';
 
 interface Props {
@@ -52,14 +53,14 @@ onMount(() => btnCerrar?.focus());
 			bind:this={btnCerrar}
 			type="button"
 			class="cursor-pointer rounded px-2 py-1 text-body font-bold text-ink-700 hover:text-brand"
-			aria-label="Cerrar card del vecino"
+			aria-label="Cerrar tarjeta"
 			onclick={() => oncerrar?.()}
 		>
 			✕
 		</button>
 	</div>
 	{#if atributos.length > 0}
-		<ul class="mt-2 flex flex-wrap gap-1" aria-label="Datos visibles del vecino">
+		<ul class="mt-2 flex flex-wrap gap-1" aria-label="Datos visibles">
 			{#each atributos as a (a.clave)}
 				<li class="rounded-full border border-ink-300 bg-paper px-2 py-0.5 text-caption text-ink-700">
 					{a.clave}: {a.valor}
@@ -76,6 +77,13 @@ onMount(() => btnCerrar?.focus());
 		onclick={() => onverpostas?.(parcela.username)}
 	>
 		Ver sus postas
+	</button>
+	<button
+		type="button"
+		class="mt-2 w-full cursor-pointer rounded-md border border-ink-300 bg-paper px-3 py-2 text-body font-bold text-ink-900 hover:text-brand"
+		onclick={() => goto(`/user/${parcela.username}`)}
+	>
+		Visitar su casa
 	</button>
 </div>
 

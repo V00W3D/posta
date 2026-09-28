@@ -1,6 +1,6 @@
 # Posta
 
-> Cartelera comunitaria digital hiperlocal: los vecinos publican «postas» (algo que venden, buscan, encontraron o quieren avisar) con la ubicación verificada contra una zona geográfica publicada. Proyecto académico (Trabajo Final Integrador, UTN-FRT, Tecnicatura Universitaria en Programación, Plan 2024). No es una red social ni un e-commerce.
+> Posta — tu terreno propio en una ciudad compartida: publicás lo tuyo y te visitan. La gente publica «postas» (algo que venden, buscan, encontraron o quieren avisar) con la ubicación verificada contra una zona geográfica publicada. Proyecto académico (Trabajo Final Integrador, UTN-FRT, Tecnicatura Universitaria en Programación, Plan 2024). No es una red social ni un e-commerce.
 
 Estado real, para no asumir de más:
 

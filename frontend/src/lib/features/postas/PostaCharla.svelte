@@ -39,9 +39,9 @@
 	let errorCierre = $state('');
 	let timer: ReturnType<typeof setInterval> | null = null;
 
-	/** El backend no manda username: propio → "Vos", ajeno → "Vecino". */
+	/** El backend no manda username: propio → "Vos", ajeno → "La otra persona". */
 	function etiqueta(m: PostaMensaje): string {
-		return session.esAutor(m.author_id) ? 'Vos' : 'Vecino';
+		return session.esAutor(m.author_id) ? 'Vos' : 'La otra persona';
 	}
 
 	// Propósito: refresca el feed sin pisar el input; decide si hubo error de carga.

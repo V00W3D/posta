@@ -11,12 +11,14 @@
 	 * @prop {{clave:string,valor:string}|null} resalto - Filtro del mapa: los
 	 *              que coinciden quedan plenos y al frente, resto atenuado.
 	 * @prop {(username: string) => void} onterreno - Click en un terreno.
+	 * @prop {(username: string) => void} onvisitar - Click derecho en un terreno: visitar la casa del user.
 	 */
 	import {
 		ISO_TH,
 		ISO_TW,
 		MANZANA,
 		PALETA,
+		hash2,
 		isoInversa,
 		isoProyecta,
 		manzanaCaja
@@ -32,9 +34,10 @@
 		seleccion?: string | null;
 		resalto?: { clave: string; valor: string } | null;
 		onterreno?: (username: string) => void;
+		onvisitar?: (username: string) => void;
 	}
 
-	let { parcelas, explorable = false, seleccion = null, resalto = null, onterreno }: Props = $props();
+	let { parcelas, explorable = false, seleccion = null, resalto = null, onterreno, onvisitar }: Props = $props();
 
 	let lienzo: HTMLCanvasElement | undefined = $state();
 	// Propósito: cámara en px de mundo iso; decide la ventana visible.
@@ -48,6 +51,8 @@
 	let hover = $state<string | null>(null);
 	let elev = $state(0);
 	const ELEV_MAX = 14;
+
+	let menu = $state<{ x: number; y: number; username: string } | null>(null);
 
 	const ALTURA_MANZANA = 0.55;
 
@@ -106,6 +111,65 @@
 		ctx.closePath();
 		ctx.fill();
 		rombo(ctx, cx, yt, hw, hd, luz);
+	}
+
+	// Propósito: casita iso sobre la tapa ocupada, variante determinista por
+	// username (3 techos y 3 puertas). Si el nombre viene vacío, variante 0.
+	// Efecto: cada terreno ocupado dibuja su casita; sin nombres flotantes.
+	const TECHOS = ['#b3552e', '#3e6b8c', '#6d5a8e'];
+	const TECHOS_SOMBRA = ['#8a3f20', '#2f5069', '#52436e'];
+	function casita(
+		ctx: CanvasRenderingContext2D,
+		cx: number,
+		ty: number,
+		hw: number,
+		hd: number,
+		username: string
+	) {
+		let h = 0;
+		for (const ch of username) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0;
+		const v = Math.abs(h) % 3;
+		const bw = hw * 0.45;
+		const bq = hd * 0.45;
+		const bh = 14;
+		const rh = 9 + v * 3;
+		const apex = ty - bh - rh;
+		// Pared izquierda (clara) y derecha (oscura).
+		ctx.fillStyle = '#f3ead8';
+		ctx.beginPath();
+		ctx.moveTo(cx - bw, ty);
+		ctx.lineTo(cx, ty + bq);
+		ctx.lineTo(cx, ty + bq - bh);
+		ctx.lineTo(cx - bw, ty - bh);
+		ctx.closePath();
+		ctx.fill();
+		ctx.fillStyle = '#c9bda3';
+		ctx.beginPath();
+		ctx.moveTo(cx + bw, ty);
+		ctx.lineTo(cx, ty + bq);
+		ctx.lineTo(cx, ty + bq - bh);
+		ctx.lineTo(cx + bw, ty - bh);
+		ctx.closePath();
+		ctx.fill();
+		// Techo a dos aguas (solo se ven las dos caras del frente).
+		ctx.fillStyle = TECHOS[v];
+		ctx.beginPath();
+		ctx.moveTo(cx - bw, ty - bh);
+		ctx.lineTo(cx, ty + bq - bh);
+		ctx.lineTo(cx, apex);
+		ctx.closePath();
+		ctx.fill();
+		ctx.fillStyle = TECHOS_SOMBRA[v];
+		ctx.beginPath();
+		ctx.moveTo(cx + bw, ty - bh);
+		ctx.lineTo(cx, ty + bq - bh);
+		ctx.lineTo(cx, apex);
+		ctx.closePath();
+		ctx.fill();
+		// Puerta en la pared izquierda (posición según variante).
+		const px = cx - bw * (0.35 + v * 0.15);
+		ctx.fillStyle = '#4a3b2c';
+		ctx.fillRect(px - 2.5, ty + bq * 0.55 - 8, 5, 8);
 	}
 
 	// Propósito: con filtro del mapa, los que coinciden se dibujan plenos y
@@ -190,7 +254,7 @@
 			ctx.stroke();
 		}
 
-		// Lotes de usuarios: contorno delineado con nombre del dueño (sin casita).
+		// Lotes de usuarios: tapa ocupada + casita iso (variante por username), sin nombres flotantes.
 		// Re-layout cliente: sin mover nada en DB, los que coinciden con el
 		// filtro se dibujan al final (encima) y plenos; el resto atenuado.
 		const orden = [...parcelas].slice(0, 400).sort((a, b) => {
@@ -199,7 +263,7 @@
 		});
 		for (const pl of orden) {
 			// Manzana ocupada: se pinta TODA la tapa del cubo (misma geometría
-			// que el bloque) con tinta de ocupado y borde. Sin nombres, sin casitas.
+			// que el bloque) con tinta de ocupado y borde. Sin nombres flotantes: la casita va encima.
 			const c = manzanaCaja(pl.plot.x, pl.plot.y);
 			const fw = c.w / MANZANA;
 			const fd = c.h / MANZANA;
@@ -228,6 +292,7 @@
 			cajas.push({ x: p.x - hw - 8, y: p.y - zh - hd - 8 - extra, w: hw * 2 + 16, h: hd * 2 + 16 + extra, username: pl.username });
 			// Tapa ocupada: rombo exacto de la tapa del cubo, sin achicar.
 			if (extra > 0) { prisma(ctx, p.x, p.y, hw, hd, zh + extra, PALETA.loteFondo, PALETA.manzanaMedia, PALETA.manzanaSombra); rombo(ctx, p.x, p.y - zh - extra, hw, hd, 'rgba(0,0,0,0)', PALETA.bordePlot); } else { rombo(ctx, p.x, p.y - zh, hw, hd, PALETA.loteFondo, sel || (resalto && ok) ? PALETA.bordePlot : PALETA.bordeManzana); }
+			casita(ctx, p.x, p.y - zh - extra, hw, hd, pl.username);
 			ctx.restore();
 		}
 	}
@@ -290,11 +355,22 @@
 		}
 	}
 
+	// Propósito: click derecho en terreno ocupado abre el menú Visitar;
+	// en vacío lo cierra. Efecto: el padre navega a /user/:username.
+	function alContexto(e: MouseEvent) {
+		if (!explorable || !lienzo) return;
+		e.preventDefault();
+		const r = lienzo.getBoundingClientRect();
+		const u = hit(e.clientX - r.left, e.clientY - r.top);
+		menu = u ? { x: e.clientX - r.left, y: e.clientY - r.top, username: u } : null;
+	}
+
 	// Arrastre para mover la cámara en modo explorable
 	let arrastrando = false;
 	let ultimo = { x: 0, y: 0 };
 	function alDown(e: PointerEvent) {
 		if (!explorable) return;
+		menu = null;
 		arrastrando = true;
 		ultimo = { x: e.clientX, y: e.clientY };
 		(lienzo as HTMLCanvasElement).setPointerCapture(e.pointerId);
@@ -335,11 +411,34 @@
 		bind:this={lienzo}
 		class="block h-full w-full {explorable ? 'cursor-grab active:cursor-grabbing' : ''}"
 		onclick={alClick}
+		oncontextmenu={alContexto}
 		onpointerdown={alDown}
 		onpointermove={alMove}
 		onpointerup={alUp}
 		aria-label={explorable ? 'Ciudad explorable: arrastrá para moverte, clic en un lote para filtrar' : 'Fondo decorativo de la ciudad'}
 	></canvas>
+		{#if menu}
+		<div class="absolute inset-0 z-30" role="presentation" onclick={() => (menu = null)}>
+			<div
+				role="menu"
+				tabindex={-1}
+				aria-label={`Terreno de ${menu.username}: opciones`}
+				class="absolute rounded-lg border border-ink-300 bg-paper-raised p-1 shadow-lg"
+				style={`left: ${menu.x}px; top: ${menu.y}px;`}
+				onclick={(e) => e.stopPropagation()}
+				onkeydown={() => {}}
+			>
+				<button
+					type="button"
+					role="menuitem"
+					class="cursor-pointer rounded-md px-3 py-2 text-body font-bold text-ink-900 hover:bg-paper"
+					onclick={() => menu && onvisitar?.(menu.username)}
+				>
+					Visitar la casa de {menu.username}
+				</button>
+			</div>
+		</div>
+	{/if}
 	{#if parcelas.length === 0}
 		<p class="pointer-events-none absolute inset-x-0 top-6 text-center text-caption font-semibold text-ink-700">
 			La ciudad recién se está trazando: los terrenos aparecen solos al registrarse.

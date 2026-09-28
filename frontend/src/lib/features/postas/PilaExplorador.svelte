@@ -43,7 +43,7 @@
 			postas.map((p) => ({
 				id: p.id,
 				titulo: p.titulo,
-				autor: p.author_username ?? 'Vecino',
+				autor: p.author_username ?? 'Alguien',
 				creada: p.created_at,
 				categoria: p.categoria
 			})),
@@ -180,7 +180,7 @@
 		{/if}
 		<p class="mt-2 flex items-center gap-1 text-caption text-ink-600">
 			<ZonaBadge zone={detalle.zone} />
-			<span>· {detalle.author_username || 'Vecino'} · {haceRelativo(detalle.created_at)}</span>
+			<span>· {detalle.author_username || 'Alguien'} · {haceRelativo(detalle.created_at)}</span>
 		</p>
 		<PostaDetalles items={detalle.items ?? []} />
 		<div class="mt-4">

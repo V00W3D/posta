@@ -184,7 +184,7 @@
 <main class="mx-auto w-full max-w-4xl px-4 py-8" use:swipeAuth={'/register'}>
 	<AuthHeader
 		titulo="Creá tu cuenta"
-		bajada="Publicá como vecino, con tu nombre."
+		bajada="Publicá con tu nombre, desde tu terreno."
 		volverHref="/world"
 		volverTexto="← Volver a la cartelera"
 	>

@@ -9,10 +9,10 @@
 </script>
 
 <svelte:head>
-	<title>Posta — La cartelera hiperlocal del barrio</title>
+	<title>Posta — tu terreno propio en una ciudad compartida</title>
 	<meta
 		name="description"
-		content="Posta, tu terreno en la ciudad: publicá en tu lugar y recorré el barrio."
+		content="Posta — tu terreno propio en una ciudad compartida: publicás lo tuyo y te visitan."
 	/>
 </svelte:head>
 
@@ -29,16 +29,16 @@
 <main class="mx-auto max-w-5xl px-4 sm:px-6">
 	<!-- Hero -->
 	<section class="py-12 text-center sm:py-24" aria-labelledby="hero">
-		<p class="type-kicker">Cartelera del barrio · sin algoritmos</p>
+		<p class="type-kicker">Tu terreno en una ciudad compartida · sin algoritmos</p>
 		<h1
 			id="hero"
 			class="mx-auto mt-3 max-w-3xl font-display text-3xl font-black tracking-tight text-balance text-ink-900 sm:text-6xl"
 		>
-			La cartelera hiperlocal del barrio
+			Tu terreno propio en una ciudad compartida
 		</h1>
 		<p class="mx-auto mt-4 max-w-xl text-body leading-relaxed text-ink-600 sm:text-body-lg">
-			Lo que vendés, buscás, encontraste o querés avisar, pegado en el plano que miran tus vecinos.
-			Con ubicación verificada del barrio, sin algoritmos en el medio.
+			Lo que vendés, buscás, encontraste o querés avisar, pegado en el plano que mira todo el barrio.
+			Publicás lo tuyo y te visitan, con ubicación verificada y sin algoritmos en el medio.
 		</p>
 		<div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
 			<Button variant="brand" size="lg" onclick={() => goto('/world')}>Abrir el world</Button>
@@ -60,12 +60,12 @@
 			<p class="text-micro font-bold text-ink-600">2 · Pegá</p>
 			<h2 class="mt-1 font-display text-xl font-bold">Tu aviso queda en el plano</h2>
 			<p class="mt-2 text-caption text-ink-600">
-				Cae en tu parcela junto a los avisos de tus vecinos, a la vista de todos.
+				Cae en tu parcela, a la vista de todo el barrio.
 			</p>
 		</article>
 		<article class="rounded-md border border-ink-300 bg-paper-raised p-5 shadow-sm">
 			<p class="text-micro font-bold text-ink-600">3 · Cara a cara</p>
-			<h2 class="mt-1 font-display text-xl font-bold">Te escriben los vecinos</h2>
+			<h2 class="mt-1 font-display text-xl font-bold">Te escribe la gente</h2>
 			<p class="mt-2 text-caption text-ink-600">
 				Responden tu aviso por chat y arreglan la entrega en el barrio.
 			</p>
@@ -108,7 +108,7 @@
 		class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left"
 	>
 		<p class="font-display text-lg font-black text-ink-900">Posta</p>
-		<p class="text-caption text-ink-600">La cartelera hiperlocal del barrio · hecha por vecinos</p>
+		<p class="text-caption text-ink-600">Tu terreno propio en una ciudad compartida · hecha por su gente</p>
 		<nav aria-label="Enlaces del sitio" class="flex gap-4">
 			<a href="/world" class="text-caption font-semibold underline hover:text-brand">World</a>
 			<a href="/register" class="text-caption font-semibold underline hover:text-brand"

@@ -279,7 +279,7 @@
 						style="background: {avatarBg}"
 						aria-hidden="true">{(posta.author_username || 'V')[0]?.toUpperCase()}</span
 					>
-					<span class="truncate">{posta.author_username || 'Vecino'}</span>
+					<span class="truncate">{posta.author_username || 'Alguien'}</span>
 				</p>
 				<h3 class="mt-2 font-display text-body-lg leading-snug font-semibold text-ink-900">
 					{posta.titulo}
@@ -346,7 +346,7 @@
 	{/if}
 	<p class="mt-2 flex items-center gap-1 text-caption text-ink-600">
 		<ZonaBadge zone={posta.zone} />
-		<span>· {posta.author_username || 'Vecino'} · {relativo}</span>
+		<span>· {posta.author_username || 'Alguien'} · {relativo}</span>
 	</p>
 	<div class="mt-2 flex flex-wrap gap-1">
 		<Badge color={accent}>{categorias.etiquetaDe(posta.categoria)}</Badge>

@@ -1,6 +1,6 @@
 # AGENTS.md — Posta
 
-Cartelera comunitaria digital hiperlocal: los vecinos publican «postas» (lo que venden, buscan, encontraron o quieren avisar). Es el TFI de la TUP (UTN-FRT, Plan 2024) de Navarro, Victor Leandro. La descripción para personas está en `README.md`; acá va solo lo que el código no deja ver y lo que un agente suele hacer mal.
+Posta — tu terreno propio en una ciudad compartida: publicás lo tuyo y te visitan. La gente publica «postas» (lo que venden, buscan, encontraron o quieren avisar). Es el TFI de la TUP (UTN-FRT, Plan 2024) de Navarro, Victor Leandro. La descripción para personas está en `README.md`; acá va solo lo que el código no deja ver y lo que un agente suele hacer mal.
 
 ## Estructura
 

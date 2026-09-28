@@ -199,6 +199,7 @@
 				seleccion={filtroAutor}
 				resalto={resalto}
 				onterreno={elegirTerreno}
+				onvisitar={(u) => goto(`/user/${u}`)}
 			/>
 		{#if explorando && cardAbierta && vecino}
 			<!-- Click afuera cierra la card; la card frena la propagación -->
