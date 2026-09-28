@@ -62,23 +62,11 @@
 			explorable
 			seleccion={filtroAutor}
 			onterreno={elegirTerreno}
+			onvacio={cerrarCard}
 			onvisitar={(u) => goto(`/user/${u}`)}
 		/>
 		{#if cardAbierta && elegido}
-			<!-- Click afuera cierra la card; la card frena la propagación -->
-			<div
-				class="absolute inset-0 z-10"
-				role="presentation"
-				onclick={cerrarCard}
-			>
-				<div role="presentation" onclick={(e) => e.stopPropagation()} onkeydown={() => {}}>
-					<CasaCard
-						parcela={elegido}
-						atributos={datosTerreno}
-						oncerrar={cerrarCard}
-					/>
-				</div>
-			</div>
+			<CasaCard parcela={elegido} atributos={datosTerreno} oncerrar={cerrarCard} />
 		{/if}
 	</div>
 

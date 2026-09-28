@@ -14,6 +14,7 @@
 	 * @prop {{clave:string,valor:string}|null} resalto - Filtro del mapa: los
 	 *              que coinciden quedan plenos y al frente, resto atenuado.
 	 * @prop {(username: string) => void} onterreno - Click en un terreno.
+	 * @prop {() => void} onvacio - Click en vacío (cierra la card sin bloquear nada).
 	 * @prop {(username: string) => void} onvisitar - Click derecho en un terreno: visitar la casa del user.
 	 */
 	import {
@@ -41,6 +42,7 @@
 		seleccion?: string | null;
 		resalto?: { clave: string; valor: string } | null;
 		onterreno?: (username: string) => void;
+		onvacio?: () => void;
 		onvisitar?: (username: string) => void;
 	}
 
@@ -51,6 +53,7 @@
 		seleccion = null,
 		resalto = null,
 		onterreno,
+		onvacio,
 		onvisitar
 	}: Props = $props();
 
@@ -487,6 +490,7 @@
 			}
 		}
 		elegido = null;
+		onvacio?.();
 	}
 
 	// Propósito: click derecho en terreno ocupado abre el menú Visitar;
@@ -612,7 +616,7 @@
 >
 	<canvas
 		bind:this={lienzo}
-		class="block h-full w-full {explorable ? 'cursor-grab active:cursor-grabbing' : ''}"
+		class="block h-full w-full touch-none {explorable ? 'cursor-grab active:cursor-grabbing' : ''}"
 		onclick={alClick}
 		oncontextmenu={alContexto}
 		onpointerdown={alDown}
