@@ -14,14 +14,14 @@
 
 export type Metrica = { valor: number; etiqueta: string; unidad?: string };
 export const METRICAS_SISTEMA: Record<string, Metrica> = {
-	testsFrontend: { valor: 122, etiqueta: 'Tests frontend', unidad: '' },
-	testsFrontendArchivos: { valor: 13, etiqueta: 'Archivos de test FE' },
+	testsFrontend: { valor: 150, etiqueta: 'Tests frontend', unidad: '' },
+	testsFrontendArchivos: { valor: 16, etiqueta: 'Archivos de test FE' },
 	endpoints: { valor: 31, etiqueta: 'Endpoints' },
 	tablas: { valor: 17, etiqueta: 'Tablas' },
 	vistas: { valor: 0, etiqueta: 'Vistas' },
 	funcionesDb: { valor: 0, etiqueta: 'Funciones DB' },
 	triggersDb: { valor: 0, etiqueta: 'Triggers' },
-	testsBackend: { valor: 44, etiqueta: 'Tests backend' }
+	testsBackend: { valor: 54, etiqueta: 'Tests backend' }
 };
 
 /** Cifras verificadas en el repo el 27/09/2026. Si cambian, se cambian acá. */
