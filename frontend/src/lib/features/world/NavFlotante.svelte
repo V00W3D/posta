@@ -2,16 +2,16 @@
 TYPE: Functional
 ROLE: Sidebar fija izquierda de Feed y Mapa
 RESPONSIBILITY: Perfil propio (foto+nombre), Amigos, Grupos, vista contraria y salir
-MAIN OPERATION: Navega a cada sección; Amigos y Grupos marcados pronto (sin backend aún)
+MAIN OPERATION: Iconos por defecto; hover expande y muestra etiquetas; Amigos/Grupos pronto
 -->
 <script lang="ts">
 	/**
 	 * @component NavFlotante
-	 * @description Sidebar fija a la izquierda, siempre visible: arriba el
-	 *              perfil propio (foto + nombre, va a /user/:username),
-	 *              luego Amigos y Grupos (pronto), la vista contraria
-	 *              (Mapa/Feed) y Salir abajo con sesión. En móvil es un
-	 *              riel de iconos; en desktop muestra etiquetas.
+	 * @description Sidebar fija a la izquierda: por defecto riel de iconos
+	 *              (w-14); al hover se expande (w-60) y muestra etiquetas.
+	 *              Arriba el perfil propio (foto + nombre, va a
+	 *              /user/:username), luego Amigos y Grupos (pronto), la
+	 *              vista contraria (Mapa/Feed) y Salir abajo con sesión.
 	 */
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -31,6 +31,9 @@ MAIN OPERATION: Navega a cada sección; Amigos y Grupos marcados pronto (sin bac
 	onMount(() => {
 		if (session.autenticado) worldApi.miFoto().then((r) => (miFoto = r.foto_url));
 	});
+
+	// Propósito: el hover (aside o vacío) expande el riel y muestra etiquetas.
+	let expandida = $state(false);
 
 	function irPerfil() {
 		if (session.autenticado && session.username) void goto(`/user/${session.username}`);
@@ -55,11 +58,17 @@ MAIN OPERATION: Navega a cada sección; Amigos y Grupos marcados pronto (sin bac
 
 <aside
 	aria-label="Navegación principal"
-	class="fixed top-0 bottom-0 left-0 z-30 flex w-14 flex-col items-stretch gap-1 border-r border-ink-300 bg-paper py-4 sm:w-60 sm:p-4"
+	class="fixed top-0 bottom-0 left-0 z-30 flex flex-col items-stretch gap-1 overflow-hidden border-r border-ink-300 bg-paper py-4 {expandida
+		? 'w-60 p-4'
+		: 'w-14'} transition-[width] duration-150"
+	onmouseenter={() => (expandida = true)}
+	onmouseleave={() => (expandida = false)}
 >
 	<button
 		type="button"
-		class="flex cursor-pointer flex-col items-center gap-1 px-1 py-2 hover:bg-paper-raised sm:flex-row sm:gap-3 sm:px-3 sm:py-3 sm:text-left"
+		class="flex cursor-pointer items-center gap-1 px-1 py-2 hover:bg-paper-raised {expandida
+			? 'flex-row gap-3 px-3 py-3 text-left'
+			: 'flex-col'}"
 		aria-label={session.autenticado ? `Mi perfil (${session.username})` : 'Iniciar sesión'}
 		title={session.autenticado ? (session.username ?? 'Mi perfil') : 'Iniciar sesión'}
 		onclick={irPerfil}
@@ -78,16 +87,20 @@ MAIN OPERATION: Navega a cada sección; Amigos y Grupos marcados pronto (sin bac
 				{session.autenticado ? (session.username ?? '?').slice(0, 1).toUpperCase() : '?'}
 			</span>
 		{/if}
-		<span class="hidden max-w-36 truncate text-body font-bold sm:inline">
-			{session.autenticado ? session.username : 'Entrar'}
-		</span>
+		{#if expandida}
+			<span class="max-w-36 truncate text-body font-bold">
+				{session.autenticado ? session.username : 'Entrar'}
+			</span>
+		{/if}
 	</button>
 	<button
 		type="button"
 		disabled
 		aria-disabled="true"
 		title="Próximamente"
-		class="flex cursor-not-allowed flex-col items-center gap-1 px-1 py-2 opacity-50 sm:flex-row sm:gap-3 sm:px-3 sm:py-3 sm:text-left"
+		class="flex items-center gap-1 px-1 py-2 opacity-50 {expandida
+			? 'flex-row gap-3 px-3 py-3 text-left'
+			: 'flex-col'} cursor-not-allowed"
 	>
 		<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 			<path
@@ -99,15 +112,19 @@ MAIN OPERATION: Navega a cada sección; Amigos y Grupos marcados pronto (sin bac
 			/>
 			<circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2" />
 		</svg>
-		<span class="hidden text-body font-bold sm:inline">Amigos</span>
-		<span class="hidden text-caption font-normal text-ink-600 sm:ml-auto sm:inline">pronto</span>
+		{#if expandida}
+			<span class="text-body font-bold">Amigos</span>
+			<span class="ml-auto text-caption font-normal text-ink-600">pronto</span>
+		{/if}
 	</button>
 	<button
 		type="button"
 		disabled
 		aria-disabled="true"
 		title="Próximamente"
-		class="flex cursor-not-allowed flex-col items-center gap-1 px-1 py-2 opacity-50 sm:flex-row sm:gap-3 sm:px-3 sm:py-3 sm:text-left"
+		class="flex items-center gap-1 px-1 py-2 opacity-50 {expandida
+			? 'flex-row gap-3 px-3 py-3 text-left'
+			: 'flex-col'} cursor-not-allowed"
 	>
 		<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 			<rect x="3" y="3" width="7" height="7" stroke="currentColor" stroke-width="2" />
@@ -115,12 +132,16 @@ MAIN OPERATION: Navega a cada sección; Amigos y Grupos marcados pronto (sin bac
 			<rect x="3" y="14" width="7" height="7" stroke="currentColor" stroke-width="2" />
 			<rect x="14" y="14" width="7" height="7" stroke="currentColor" stroke-width="2" />
 		</svg>
-		<span class="hidden text-body font-bold sm:inline">Grupos</span>
-		<span class="hidden text-caption font-normal text-ink-600 sm:ml-auto sm:inline">pronto</span>
+		{#if expandida}
+			<span class="text-body font-bold">Grupos</span>
+			<span class="ml-auto text-caption font-normal text-ink-600">pronto</span>
+		{/if}
 	</button>
 	<button
 		type="button"
-		class="flex cursor-pointer flex-col items-center gap-1 px-1 py-2 hover:bg-paper-raised sm:flex-row sm:gap-3 sm:px-3 sm:py-3 sm:text-left"
+		class="flex cursor-pointer items-center gap-1 px-1 py-2 hover:bg-paper-raised {expandida
+			? 'flex-row gap-3 px-3 py-3 text-left'
+			: 'flex-col'}"
 		aria-label={vista === 'feed' ? 'Ir al mapa' : 'Ir al feed'}
 		title={vista === 'feed' ? 'Mapa' : 'Feed'}
 		onclick={alternarVista}
@@ -144,16 +165,31 @@ MAIN OPERATION: Navega a cada sección; Amigos y Grupos marcados pronto (sin bac
 				/>
 			</svg>
 		{/if}
-		<span class="hidden text-body font-bold sm:inline">{vista === 'feed' ? 'Mapa' : 'Feed'}</span>
+		{#if expandida}
+			<span class="text-body font-bold">{vista === 'feed' ? 'Mapa' : 'Feed'}</span>
+		{/if}
 	</button>
 	{#if session.autenticado}
 		<button
 			type="button"
-			class="mt-auto flex cursor-pointer flex-col items-center gap-1 px-1 py-2 text-caption underline hover:text-brand sm:flex-row sm:px-3 sm:text-left"
+			class="mt-auto flex cursor-pointer items-center px-1 py-2 text-caption underline hover:text-brand {expandida
+				? 'flex-row px-3 text-left'
+				: 'flex-col'}"
 			onclick={salir}
 		>
-			<span class="hidden sm:inline">Salir</span>
-			<span class="sm:hidden" aria-hidden="true">✕</span>
+			{#if expandida}
+				<span>Salir</span>
+			{:else}
+				<span aria-hidden="true">✕</span>
+			{/if}
 		</button>
 	{/if}
 </aside>
+
+<style>
+	@media (prefers-reduced-motion: reduce) {
+		aside {
+			transition: none;
+		}
+	}
+</style>
