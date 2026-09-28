@@ -1,8 +1,8 @@
 <script lang="ts">
 	/**
 	 * @component Page
-	 * @description Landing de la cartelera: propuesta, cómo funciona y
-	 *              accesos al tablero y al registro. Sin datos vivos.
+	 * @description Landing del mundo: propuesta, cómo funciona y
+	 *              accesos al mundo y al registro. Sin datos vivos.
 	 */
 	import { goto } from '$app/navigation';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -73,10 +73,10 @@
 	</section>
 
 	<!-- Muestra honesta: papelitos de ejemplo, no datos reales -->
-	<section class="pb-16" aria-label="Cómo se ve el tablero">
-		<h2 class="text-center font-display text-2xl font-bold">Así se ve el tablón</h2>
+	<section class="pb-16" aria-label="Cómo se ve el mundo">
+		<h2 class="text-center font-display text-2xl font-bold">Así se ve el mundo</h2>
 		<p class="mt-1 text-center text-caption text-ink-600">
-			Ejemplos ilustrativos — los avisos reales están en el tablero.
+			Ejemplos ilustrativos — los avisos reales están en el feed.
 		</p>
 		<div class="mt-5 grid gap-4 sm:grid-cols-3" aria-hidden="true">
 			<div class="rounded-md border border-ink-300 bg-paper-raised p-4">
