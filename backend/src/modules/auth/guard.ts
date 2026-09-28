@@ -10,7 +10,7 @@ import { sql } from 'drizzle-orm';
 import { createHash } from 'node:crypto';
 import { orm } from '../../config/pgsql.ts';
 import { roles, sessions, users } from '../../schema.ts';
-import { origenPermitido } from '../../config/index.ts';
+import { loadConfig, origenPermitido } from '../../config/index.ts';
 import { env } from '../../config/env.ts';
 
 export interface AuthUser {
@@ -106,9 +106,10 @@ export function clearRefreshCookie(): string {
 	return null;
 }
 
-// CSRF: sin Origin (no-navegador) pasa; con Origin ajeno a FRONTEND_URL es 403.
+// CSRF: sin Origin (no-navegador) pasa; con Origin ajeno es 403. Usa la
+// misma lista que el CORS (FRONTEND_URL + gemelo loopback), una sola fuente.
 export function exigirOrigen(c: Context): void {
-	if (!origenPermitido([env.FRONTEND_URL], c.req.header('origin'))) {
+	if (!origenPermitido(loadConfig().corsOrigins, c.req.header('origin'))) {
 		throw new HTTPException(403, { message: 'Prohibido' });
 	}
 }
