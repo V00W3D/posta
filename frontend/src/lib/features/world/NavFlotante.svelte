@@ -185,9 +185,28 @@ MAIN OPERATION: Navega; el botón de la vista actual va desactivado; Amigos/Grup
 			class="flex cursor-pointer flex-row items-center gap-2 border border-ink-300 bg-paper-raised px-3 py-2 text-left text-body font-bold hover:border-brand"
 			onclick={salir}
 		>
+			<!-- Icono Lucide "log-out" (ISC): paths exactos de lucide.dev -->
 			<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 				<path
-					d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14 5-5-5-5m5 5H9"
+					d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+				<polyline
+					points="16 17 21 12 16 7"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+				<line
+					x1="21"
+					x2="9"
+					y1="12"
+					y2="12"
 					stroke="currentColor"
 					stroke-width="2"
 					stroke-linecap="round"
@@ -202,9 +221,17 @@ MAIN OPERATION: Navega; el botón de la vista actual va desactivado; Amigos/Grup
 			class="flex cursor-pointer flex-row items-center gap-2 border border-ink-900 bg-ink-900 px-3 py-2 text-left text-body font-bold text-paper hover:opacity-90"
 			onclick={() => goto('/login')}
 		>
+			<!-- Icono Lucide "key" (ISC): círculo + dientes exactos de lucide.dev -->
 			<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 				<path
-					d="m15.5 7.5 3 3L22 7l-3-3m-5.5 9.5L2 21"
+					d="m15.5 7.5 3 3L22 7l-3-3"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+				<path
+					d="m21 2-9.6 9.6"
 					stroke="currentColor"
 					stroke-width="2"
 					stroke-linecap="round"
@@ -219,15 +246,23 @@ MAIN OPERATION: Navega; el botón de la vista actual va desactivado; Amigos/Grup
 			class="flex cursor-pointer flex-row items-center gap-2 border border-ink-300 bg-paper-raised px-3 py-2 text-left text-body font-bold hover:border-brand"
 			onclick={() => goto('/register')}
 		>
+			<!-- Icono Lucide "user-plus" (ISC): paths exactos de lucide.dev -->
 			<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 				<path
-					d="M2 21a8 8 0 0 1 13.292-6M19 16v6m3-3h-6"
+					d="M2 21a8 8 0 0 1 13.292-6"
 					stroke="currentColor"
 					stroke-width="2"
 					stroke-linecap="round"
 					stroke-linejoin="round"
 				/>
 				<circle cx="10" cy="8" r="5" stroke="currentColor" stroke-width="2" />
+				<path
+					d="M19 16v6m3-3h-6"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
 			</svg>
 			<span>Regístrate</span>
 		</button>
