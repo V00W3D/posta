@@ -92,8 +92,6 @@
 			<Button variant="secondary" onclick={() => ciudad.reload()}>Reintentar</Button>
 		</div>
 	{:else}
-		<p class="pointer-events-none relative z-10 mx-auto mt-16 rounded-md bg-paper/90 px-3 py-2 text-body text-ink-700">
-			Tocá un terreno para conocer a su dueño y visitar su casa.
-		</p>
+		<!-- Sin hint permanente: el mapa se explora tocando (la card explica sola). -->
 	{/if}
 </div>
