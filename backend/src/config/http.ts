@@ -102,6 +102,9 @@ export function createApp(): Hono<{ Variables: { requestId: string } }> {
 	app.use('*', async (c, next) => {
 		await next();
 		c.header('Cache-Control', 'no-store');
+		c.header('X-Content-Type-Options', 'nosniff');
+		c.header('X-Frame-Options', 'DENY');
+		c.header('Referrer-Policy', 'no-referrer');
 	});
 
 	app.route('/', healthRoutes());
