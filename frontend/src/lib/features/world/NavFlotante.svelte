@@ -138,7 +138,7 @@ MAIN OPERATION: Alterna el drawer; cada entrada navega o ejecuta y lo cierra
 
 <button
 	type="button"
-	class="pointer-events-auto absolute right-4 bottom-4 z-20 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-ink-900 text-paper shadow-lg hover:opacity-90"
+	class="pointer-events-auto absolute bottom-4 left-4 z-20 flex h-14 w-14 cursor-pointer items-center justify-center rounded-none bg-ink-900 text-paper shadow-lg hover:opacity-90"
 	aria-label={abierto ? 'Cerrar menú' : 'Abrir menú'}
 	aria-expanded={abierto}
 	title="Menú"
