@@ -35,7 +35,7 @@
 		auth.limpiarError((v) => (error = v));
 	}
 
-	// Propósito: valida, pide el token, lo persiste y vuelve a la cartelera.
+	// Propósito: valida, pide el token, lo persiste y vuelve al mundo.
 	// Falla con banner + shake y toast si el backend rechaza las credenciales.
 	async function entrar(event: SubmitEvent) {
 		event.preventDefault();
@@ -67,7 +67,7 @@
 		titulo="Iniciá sesión"
 		bajada="Entrá para publicar y gestionar tus postas."
 		volverHref="/world"
-		volverTexto="← Volver a la cartelera"
+		volverTexto="← Volver al mundo"
 	>
 		{#snippet icono()}
 			<LogIn size={30} class="shrink-0 text-brand" aria-hidden="true" />

@@ -29,6 +29,6 @@
 		href="/world"
 		class="hover:bg-brand-strong mt-8 inline-block cursor-pointer bg-brand px-5 py-2.5 text-body font-semibold text-white transition-colors"
 	>
-		Volver a la cartelera
+		Volver al mundo
 	</a>
 </main>

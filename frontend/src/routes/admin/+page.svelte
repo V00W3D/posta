@@ -105,7 +105,7 @@
 
 <main class="mx-auto max-w-5xl px-4 py-8">
 	<h2 class="font-display text-2xl font-semibold text-ink-900">Administración</h2>
-	<p class="mt-1 text-caption text-ink-600">Usuarios y roles de la cartelera.</p>
+	<p class="mt-1 text-caption text-ink-600">Users y roles de Posta.</p>
 
 	{#if !session.autenticado}
 		<div class="mt-6 flex flex-col gap-3 border border-ink-200 bg-paper-raised px-5 py-6">
@@ -117,7 +117,7 @@
 	{:else if sinPermiso}
 		<div class="mt-6 flex flex-col gap-3 border border-ink-200 bg-paper-raised px-5 py-6">
 			<p class="text-body text-ink-700">Tu cuenta no tiene permiso de administración.</p>
-			<a href="/world" class="text-caption underline hover:text-brand">Volver a la cartelera</a>
+			<a href="/world" class="text-caption underline hover:text-brand">Volver al mundo</a>
 		</div>
 	{:else if cargando && usuarios.length === 0}
 		<div class="mt-6 flex flex-col gap-3">

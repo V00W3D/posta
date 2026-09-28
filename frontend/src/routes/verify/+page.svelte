@@ -203,7 +203,7 @@
 		titulo="Verificá tu cuenta"
 		bajada="Te mandamos un código de 6 dígitos (va al log en desarrollo, no hay SMS ni mail real)."
 		volverHref="/"
-		volverTexto="← Volver a la cartelera"
+		volverTexto="← Volver al mundo"
 	>
 		{#snippet icono()}
 			<ShieldCheck size={30} class="shrink-0 text-brand" aria-hidden="true" />

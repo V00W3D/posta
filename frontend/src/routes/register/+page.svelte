@@ -186,7 +186,7 @@
 		titulo="Creá tu cuenta"
 		bajada="Publicá con tu nombre, desde tu terreno."
 		volverHref="/world"
-		volverTexto="← Volver a la cartelera"
+		volverTexto="← Volver al mundo"
 	>
 		{#snippet icono()}
 			<UserPlus size={30} class="shrink-0 text-brand" aria-hidden="true" />
