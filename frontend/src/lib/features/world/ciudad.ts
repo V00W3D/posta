@@ -4,7 +4,7 @@
 // MAIN OPERATION: manzanaCaja (caja de manzana) + isoProyecta (mundo a pantalla).
 
 /** Grilla base de manzana en px de mundo. */
-export const MANZANA = 300;
+export const MANZANA = 450;
 
 /** Hash determinista por coordenada entera → [0,1). */
 export function hash2(x: number, y: number): number {
@@ -17,16 +17,16 @@ export function hash2(x: number, y: number): number {
 export function manzanaCaja(mx: number, my: number): { w: number; h: number; dx: number; dy: number } {
 	const h1 = hash2(mx, my);
 	const h2 = hash2(my, mx * 3 + 7);
-	const w = 180 + Math.floor(h1 * 65); // 180–245
-	const h = 150 + Math.floor(h2 * 80); // 150–230
+	const w = 270 + Math.floor(h1 * 97); // 270–367
+	const h = 225 + Math.floor(h2 * 120); // 225–345
 	return { w, h, dx: (MANZANA - w) / 2, dy: (MANZANA - h) / 2 };
 }
 
 /** Proyección isométrica 2:1 hecha a mano (sin librerías).
  *  TW/TH: semiejes del rombo; ZH: px por unidad de altura. */
-export const ISO_TW = 86;
-export const ISO_TH = 43;
-export const ISO_ZH = 16;
+export const ISO_TW = 130;
+export const ISO_TH = 65;
+export const ISO_ZH = 24;
 
 /** Mundo → pantalla (relativo al origen, sin cámara). */
 export function isoProyecta(wx: number, wy: number, wz = 0): { x: number; y: number } {

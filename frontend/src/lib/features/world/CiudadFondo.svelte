@@ -65,6 +65,14 @@
 	let hover = $state<string | null>(null);
 	let elev = $state(0);
 	const ELEV_MAX = 14;
+	// Propósito: zoom con ruedita centrado en el cursor (0.5–2.5).
+	// Qué falla si: diverge de proy/hit-test y el click abre otro terreno.
+	// Efecto: escala el dibujo y ajusta la cámara para fijar el punto bajo el cursor.
+	let zoom = $state(1);
+	const ZOOM_MIN = 0.5;
+	const ZOOM_MAX = 2.5;
+	let zoomPendiente: { cursorX: number; cursorY: number; factor: number } | null = null;
+	let zoomFrame = 0;
 
 	let menu = $state<{ x: number; y: number; username: string } | null>(null);
 
@@ -221,15 +229,21 @@
 
 		ctx.fillStyle = PALETA.fondo;
 		ctx.fillRect(0, 0, W, H);
-		const ox = W / 2 - (cam.x - cam.y) * (ISO_TW / 2);
-		const oy = H / 2 - (cam.x + cam.y) * (ISO_TH / 2) + 60;
+		const tw = ISO_TW * zoom;
+		const th = ISO_TH * zoom;
+		const ox = W / 2 - (cam.x - cam.y) * (tw / 2);
+		const oy = H / 2 - (cam.x + cam.y) * (th / 2) + 60;
 
 		// Alcance visible por inversa iso en las 4 esquinas (culling).
+		const invZ = (sx: number, sy: number) => {
+			const syc = sy;
+			return { x: syc / th + sx / tw, y: syc / th - sx / tw };
+		};
 		const esquinas = [
-			isoInversa(-ox, -oy - 200),
-			isoInversa(W - ox, -oy - 200),
-			isoInversa(-ox, H - oy + 100),
-			isoInversa(W - ox, H - oy + 100)
+			invZ(-ox, -oy - 200),
+			invZ(W - ox, -oy - 200),
+			invZ(-ox, H - oy + 100),
+			invZ(W - ox, H - oy + 100)
 		];
 		const xs = esquinas.map((e) => e.x);
 		const ys = esquinas.map((e) => e.y);
@@ -240,7 +254,7 @@
 
 		const proy = (wx: number, wy: number, wz = 0) => {
 			const p = isoProyecta(wx - cam.x, wy - cam.y);
-			return { x: p.x + W / 2, y: p.y + H / 2 + 60 };
+			return { x: p.x * zoom + W / 2, y: p.y * zoom + H / 2 + 60 };
 		};
 
 		// Manzanas ordenadas de atrás hacia adelante (pintor).
@@ -258,10 +272,10 @@
 			const fx = mx + c.dx / MANZANA + fw / 2;
 			const fy = my + c.dy / MANZANA + fd / 2;
 			const p = proy(fx, fy);
-			const hw = ((fw + fd) / 2) * (ISO_TW / 2);
-			const hd = ((fw + fd) / 2) * (ISO_TH / 2);
+			const hw = ((fw + fd) / 2) * (ISO_TW / 2) * zoom;
+			const hd = ((fw + fd) / 2) * (ISO_TH / 2) * zoom;
 			if (p.x < -160 || p.x > W + 160 || p.y < -160 || p.y > H + 160) continue;
-			const zh = ALTURA_MANZANA * 12;
+			const zh = ALTURA_MANZANA * 12 * zoom;
 			prisma(ctx, p.x, p.y, hw, hd, zh, PALETA.manzanaLuz, PALETA.manzanaMedia, PALETA.manzanaSombra);
 			// Sin contorno base en ocupadas: el overlay pinta su propio borde
 			// y el de abajo quedaría como doble línea fantasma.
@@ -294,9 +308,9 @@
 			const fy = pl.plot.y + c.dy / MANZANA + fd / 2;
 			const p = proy(fx, fy);
 			if (p.x < -160 || p.x > W + 160 || p.y < -160 || p.y > H + 160) continue;
-			const hw = ((fw + fd) / 2) * (ISO_TW / 2);
-			const hd = ((fw + fd) / 2) * (ISO_TH / 2);
-			const zh = ALTURA_MANZANA * 12;
+			const hw = ((fw + fd) / 2) * (ISO_TW / 2) * zoom;
+			const hd = ((fw + fd) / 2) * (ISO_TH / 2) * zoom;
+			const zh = ALTURA_MANZANA * 12 * zoom;
 			const sel = seleccion === pl.username;
 			const ok = resalto ? coincide(pl) : true;
 			// Elevación solo en el cubo con hover: la base queda fija y zh crece (extrusión).
@@ -333,6 +347,7 @@
 		void resalto;
 		void cam.x;
 		void cam.y;
+		void zoom;
 		void explorable;
 		void hover;
 		void elev;
@@ -379,7 +394,11 @@
 	}
 
 	onMount(() => {
-		if (!deriva) return;
+		const quitarRueda = () => lienzo?.removeEventListener('wheel', alRueda);
+		if (lienzo && explorable && !deriva) {
+			lienzo.addEventListener('wheel', alRueda, { passive: false });
+		}
+		if (!deriva) return quitarRueda;
 		const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 		dibujar();
 		if (reduce) return;
@@ -394,6 +413,7 @@
 		document.addEventListener('visibilitychange', alVis);
 		bucleDeriva(performance.now());
 		return () => {
+			quitarRueda();
 			cancelAnimationFrame(derivaId);
 			io.disconnect();
 			document.removeEventListener('visibilitychange', alVis);
@@ -468,6 +488,68 @@
 	function alUp() {
 		arrastrando = false;
 	}
+
+	// Propósito: zoom con ruedita centrado en el cursor (arriba acerca,
+	// abajo aleja, 0.5–2.5). Qué falla si: la página scrollea o el punto
+	// bajo el cursor se desplaza. Efecto: preventDefault + fijar el mundo
+	// bajo el cursor; throttle a un cambio por frame, instantáneo con reduced-motion.
+	function mundoDe(px: number, py: number, z: number): { x: number; y: number } {
+		const r = lienzo?.getBoundingClientRect();
+		const W = r?.width ?? 300;
+		const H = r?.height ?? 240;
+		const inv = isoInversa((px - W / 2) / z, (py - H / 2 - 60) / z);
+		return { x: inv.x + cam.x, y: inv.y + cam.y };
+	}
+	function aplicarZoom(cursorX: number, cursorY: number, factor: number) {
+		const antes = mundoDe(cursorX, cursorY, zoom);
+		const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+		const meta = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom * factor));
+		if (meta === zoom) return;
+		if (reduce) {
+			zoom = meta;
+			const r = lienzo?.getBoundingClientRect();
+			const W = r?.width ?? 300;
+			const H = r?.height ?? 240;
+			const inv = isoInversa((cursorX - W / 2) / meta, (cursorY - H / 2 - 60) / meta);
+			cam = { x: antes.x - inv.x, y: antes.y - inv.y };
+			return;
+		}
+		// Animado: interpola zoom y recalcula cámara al final de cada paso
+		// para mantener el punto bajo el cursor.
+		const desde = zoom;
+		const t0 = performance.now();
+		const paso = (ahora: number) => {
+			const t = Math.min(1, (ahora - t0) / 150);
+			const z = desde + (meta - desde) * t;
+			zoom = z;
+			const r = lienzo?.getBoundingClientRect();
+			const W = r?.width ?? 300;
+			const H = r?.height ?? 240;
+			const inv = isoInversa((cursorX - W / 2) / z, (cursorY - H / 2 - 60) / z);
+			cam = { x: antes.x - inv.x, y: antes.y - inv.y };
+			if (t < 1) requestAnimationFrame(paso);
+		};
+		requestAnimationFrame(paso);
+	}
+	function alRueda(e: WheelEvent) {
+		if (!explorable || deriva) return;
+		e.preventDefault();
+		const r = lienzo?.getBoundingClientRect();
+		if (!r) return;
+		zoomPendiente = {
+			cursorX: e.clientX - r.left,
+			cursorY: e.clientY - r.top,
+			factor: e.deltaY < 0 ? 1.12 : 1 / 1.12
+		};
+		if (zoomFrame) return;
+		zoomFrame = requestAnimationFrame(() => {
+			zoomFrame = 0;
+			if (!zoomPendiente) return;
+			const { cursorX, cursorY, factor } = zoomPendiente;
+			zoomPendiente = null;
+			aplicarZoom(cursorX, cursorY, factor);
+		});
+	}
 </script>
 
 <div
@@ -487,7 +569,8 @@
 		onpointerdown={alDown}
 		onpointermove={alMove}
 		onpointerup={alUp}
-		aria-label={explorable ? 'Ciudad explorable: arrastrá para moverte, clic en un lote para filtrar' : 'Fondo decorativo de la ciudad'}
+		aria-label={explorable ? 'Ciudad explorable: arrastrá para moverte, ruedita para acercar o alejar, clic en un lote para filtrar' : 'Fondo decorativo de la ciudad'}
+		title={explorable ? 'Ruedita: acercar (arriba) / alejar (abajo)' : undefined}
 	></canvas>
 		{#if menu}
 		<div class="absolute inset-0 z-30" role="presentation" onclick={() => (menu = null)}>
