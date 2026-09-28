@@ -175,7 +175,7 @@
 	<NavFlotante vista="feed" />
 
 	<main bind:this={scroller} onscroll={alScroll} class="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-3 pt-20 pb-4">
-		<div class="anim-entrada w-[95%] rounded-lg border border-ink-300 bg-paper p-4 shadow-lg sm:w-[60%] sm:max-w-3xl">
+		<div class="anim-entrada w-[95%] rounded-lg border border-ink-300 bg-paper p-4 shadow-lg sm:w-[80%] sm:max-w-5xl">
 			{#if session.autenticado}
 				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
 					<p class="text-caption text-ink-700">Hola, <strong>{session.username}</strong></p>
