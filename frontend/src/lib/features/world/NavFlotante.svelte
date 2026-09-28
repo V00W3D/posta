@@ -42,14 +42,14 @@ MAIN OPERATION: Navega entre /feed y /mapa; sale de la sesión (el login va por 
 
 <nav
 	aria-label="Navegación principal"
-	class="nav-flotante pointer-events-auto absolute top-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-ink-300 bg-paper-raised/95 py-1 pr-1 pl-1 shadow-sm backdrop-blur"
+	class="nav-flotante pointer-events-auto absolute top-4 left-1/2 z-20 flex w-[min(92vw,480px)] -translate-x-1/2 items-center gap-1 rounded-full bg-ink-900 py-1.5 pr-1.5 pl-1.5 shadow-lg"
 >
-	<div class="switch relative grid grid-cols-2 rounded-full bg-paper p-0.5" role="group" aria-label="Cambiar vista">
+	<div class="switch relative grid flex-1 grid-cols-2" role="group" aria-label="Cambiar vista">
 		<span class="indicador" class:mapa={vista === 'mapa'} aria-hidden="true"></span>
 		<button
 			type="button"
 			class:activo={vista === 'feed'}
-			class="relative z-10 min-h-[44px] cursor-pointer rounded-full px-4 text-caption font-bold text-ink-600"
+			class="relative z-10 min-h-[44px] cursor-pointer rounded-full px-6 text-body font-bold text-paper/70"
 			aria-current={vista === 'feed' ? 'page' : undefined}
 			onclick={() => ir('feed')}
 		>
@@ -58,7 +58,7 @@ MAIN OPERATION: Navega entre /feed y /mapa; sale de la sesión (el login va por 
 		<button
 			type="button"
 			class:activo={vista === 'mapa'}
-			class="relative z-10 min-h-[44px] cursor-pointer rounded-full px-4 text-caption font-bold text-ink-600"
+			class="relative z-10 min-h-[44px] cursor-pointer rounded-full px-6 text-body font-bold text-paper/70"
 			aria-current={vista === 'mapa' ? 'page' : undefined}
 			onclick={() => ir('mapa')}
 		>
@@ -67,14 +67,14 @@ MAIN OPERATION: Navega entre /feed y /mapa; sale de la sesión (el login va por 
 	</div>
 	{#if session.autenticado}
 		<span
-			class="hidden max-w-24 truncate text-caption font-bold text-ink-700 sm:inline"
+			class="hidden max-w-24 truncate text-caption font-bold text-paper/80 sm:inline"
 			title={session.username ?? ''}
 		>
 			{session.username}
 		</span>
 		<button
 			type="button"
-			class="min-h-[44px] cursor-pointer rounded-full bg-ink-900 px-3 text-caption font-bold text-paper hover:opacity-90"
+			class="min-h-[44px] shrink-0 cursor-pointer rounded-full bg-paper px-4 text-caption font-bold text-ink-900 hover:opacity-90"
 			onclick={salir}
 		>
 			Salir
@@ -83,21 +83,18 @@ MAIN OPERATION: Navega entre /feed y /mapa; sale de la sesión (el login va por 
 </nav>
 
 <style>
-	.switch {
-		border: 1px solid var(--color-ink-300);
-	}
 	.indicador {
 		position: absolute;
-		inset: 2px 50% 2px 2px;
+		inset: 0 50% 0 0;
 		border-radius: 9999px;
-		background: var(--color-ink-900);
+		background: var(--color-paper);
 		transition: transform 180ms ease-out;
 	}
 	.indicador.mapa {
 		transform: translateX(100%);
 	}
 	.switch button.activo {
-		color: var(--color-paper);
+		color: var(--color-ink-900);
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.indicador {
