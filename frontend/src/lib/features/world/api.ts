@@ -1,8 +1,8 @@
 // TYPE: Functional
-// ROLE: API de la feature world — ciudad, feed global y terreno propio.
+// ROLE: API de la feature world — ciudad, feed global y perfil propio.
 // RESPONSIBILITY: Solo mapear endpoint → función tipada. Base URL, auth,
 //                  errores y unwrap de `{data}` viven en lib/core/http.ts.
-// MAIN OPERATION: worldApi (plots, feed, renombrarTerreno, atributos, mapa).
+// MAIN OPERATION: worldApi (plots, feed, atributos, mapa).
 
 import { http } from '$lib/core/http';
 import type { Posta } from '$lib/domain/posta';
@@ -11,7 +11,6 @@ import type { AtributoEdit } from '$lib/features/world/atributos';
 /** Una parcela de la ciudad pública (GET /world/plots). */
 export interface Parcela {
 	username: string;
-	terreno_nombre: string;
 	foto_url?: string | null;
 	bio?: string | null;
 	plot: { x: number; y: number };
@@ -19,10 +18,9 @@ export interface Parcela {
 	atributos?: Array<{ clave: string; valor: string }>;
 }
 
-/** Perfil público de un terreno (GET /usuarios/:username/perfil). */
+/** Perfil público de un usuario (GET /usuarios/:username/perfil). */
 export interface PerfilPublico {
 	username: string;
-	terreno_nombre: string;
 	foto_url: string | null;
 	bio: string | null;
 	atributos: Array<{ clave: string; valor: string }>;
@@ -35,17 +33,13 @@ export interface Atributo {
 	visible: boolean;
 }
 export const worldApi = {
-	/** Ciudad pública: terrenos con dueño y conteo de postas. */
+	/** Ciudad pública: perfiles con dueño y conteo de postas. */
 	plots: (): Promise<Parcela[]> => http.get<Parcela[]>('/world/plots'),
 
 	/** Feed global paginado (limit 1–50, offset ≥ 0). Sin total en body:
 	 *  hay más mientras el lote venga lleno. */
 	feed: (limit = 20, offset = 0): Promise<Posta[]> =>
 		http.get<Posta[]>('/feed', { query: { limit, offset } }),
-
-	/** Renombra el terreno propio (3–30 caracteres, requiere sesión). */
-	renombrarTerreno: (terreno_nombre: string): Promise<{ terreno_nombre: string }> =>
-		http.patch<{ terreno_nombre: string }>('/cuenta/terreno', { terreno_nombre }),
 
 	/** Mis datos (todos, incluidos privados; requiere sesión). */
 	misAtributos: (): Promise<Atributo[]> => http.get<Atributo[]>('/cuenta/atributos'),
@@ -70,11 +64,11 @@ export const worldApi = {
 	guardarBio: (bio: string): Promise<{ bio: string | null }> =>
 		http.patch<{ bio: string | null }>('/cuenta/bio', { bio }),
 
-	/** Perfil público de un terreno (nombre, foto y visibles). */
+	/** Perfil público de un usuario (foto y visibles). */
 	perfilDe: (username: string): Promise<PerfilPublico> =>
 		http.get<PerfilPublico>(`/usuarios/${encodeURIComponent(username)}/perfil`),
 
-	/** Datos visibles de un terreno (para el seleccionado del mapa). */
+	/** Datos visibles de un usuario (para el seleccionado del mapa). */
 	atributosDe: (username: string): Promise<Atributo[]> =>
 		http.get<Atributo[]>(`/usuarios/${encodeURIComponent(username)}/atributos`),
 

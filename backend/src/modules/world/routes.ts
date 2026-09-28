@@ -1,6 +1,6 @@
 // TYPE: Functional
 // ROLE: Mapa de rutas de ciudad/cuenta/feed/atributos: método+path → middlewares+handler.
-// RESPONSIBILITY: Declarar GET /feed, GET /world/plots, PATCH /cuenta/terreno, foto y bio de perfil y atributos.
+// RESPONSIBILITY: Declarar GET /feed, GET /world/plots, foto y bio de perfil y atributos.
 // MAIN OPERATION: worldRoutes monta feed+plots+mapa públicos, cuenta con sesión y perfil público.
 
 import { Hono } from 'hono';
@@ -15,8 +15,7 @@ import {
 	miBioHandler,
 	miFotoHandler,
 	perfilPublicoHandler,
-	plotsHandler,
-	terrenoHandler
+	plotsHandler
 } from './controllers.ts';
 import { feedHandler } from './feed.ts';
 import { requerirSesion } from '../auth/guard.ts';
@@ -25,7 +24,6 @@ export function worldRoutes(): Hono {
 	const app = new Hono();
 	app.get('/feed', ...feedHandler);
 	app.get('/world/plots', ...plotsHandler);
-	app.patch('/cuenta/terreno', requerirSesion, ...terrenoHandler);
 	app.patch('/cuenta/foto', requerirSesion, ...fotoHandler);
 	app.get('/cuenta/foto', requerirSesion, ...miFotoHandler);
 	app.patch('/cuenta/bio', requerirSesion, ...bioHandler);

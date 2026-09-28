@@ -1,7 +1,7 @@
 // TYPE: Functional
-// ROLE: Endpoints de ciudad, cuenta-terreno y atributos: plots, renombre, bio y perfil visible.
-// RESPONSIBILITY: Servir la ciudad pública, renombrar el terreno y los atributos con su visibilidad.
-// MAIN OPERATION: plotsHandler lista la ciudad; terrenoHandler renombra; atributosHandlers sirven el set (la ruta la pone routes.ts).
+// ROLE: Endpoints de ciudad, cuenta y atributos: plots, bio, foto y perfil visible.
+// RESPONSIBILITY: Servir la ciudad pública, la foto y bio propias y los atributos con su visibilidad.
+// MAIN OPERATION: plotsHandler lista la ciudad; atributosHandlers sirven el set (la ruta la pone routes.ts).
 
 import { and, eq } from 'drizzle-orm';
 import * as v from 'valibot';
@@ -10,7 +10,7 @@ import { orm } from '../../config/pgsql.ts';
 import { users } from '../../schema.ts';
 import { usuarioDe } from '../auth/guard.ts';
 import { handler } from '../../utils/handlers.ts';
-import { ciudad, validarBio, validarFotoUrl, validarTerreno } from './service.ts';
+import { ciudad, validarBio, validarFotoUrl } from './service.ts';
 import {
 	atributosPropios,
 	atributosPublicos,
@@ -20,27 +20,13 @@ import {
 	valoresDelMapa
 } from './atributos.ts';
 
-// Ciudad pública: [{username, terreno_nombre, plot:{x,y}, n_postas}].
+// Ciudad pública: [{username, plot:{x,y}, n_postas}].
 export const plotsHandler = handler({
 	handler: async (c) => {
 		return c.json(await ciudad(), 200);
 	}
 });
 
-const TerrenoInput = v.object({
-	terreno_nombre: v.pipe(v.string(), v.trim(), v.minLength(3), v.maxLength(30))
-});
-
-// Renombra el terreno propio (3–30 chars).
-export const terrenoHandler = handler({
-	body: TerrenoInput,
-	handler: async (c, { body }) => {
-		const me = usuarioDe(c);
-		const nombre = validarTerreno(body.terreno_nombre);
-		await orm().update(users).set({ terrenoNombre: nombre }).where(eq(users.id, me.userId));
-		return c.json({ terreno_nombre: nombre }, 200);
-	}
-});
 
 const UsernameParam = v.object({ username: v.pipe(v.string(), v.minLength(1), v.maxLength(30)) });
 
@@ -75,13 +61,13 @@ export const atributosPublicosHandler = handler({
 	}
 });
 
-// GET /usuarios/:username/perfil: público (username, terreno, foto y visibles).
+// GET /usuarios/:username/perfil: público (username, foto, bio y visibles).
 export const perfilPublicoHandler = handler({
 	params: UsernameParam,
 	handler: async (c, { params }) => {
 		const db = orm();
 		const u = await db
-			.select({ username: users.username, terrenoNombre: users.terrenoNombre, fotoUrl: users.fotoUrl, bio: users.bio })
+			.select({ username: users.username, fotoUrl: users.fotoUrl, bio: users.bio })
 			.from(users)
 			.where(and(eq(users.username, params.username), eq(users.deleted, false)))
 			.limit(1);
@@ -90,7 +76,6 @@ export const perfilPublicoHandler = handler({
 		return c.json(
 			{
 				username: row.username,
-				terreno_nombre: row.terrenoNombre ?? row.username,
 				foto_url: row.fotoUrl ?? null,
 				bio: row.bio ?? null,
 				atributos: await atributosPublicos(params.username)
@@ -144,7 +129,7 @@ export const miBioHandler = handler({
 	}
 });
 
-// GET /mapa/claves: claves distintas con conteo de terrenos que la muestran.
+// GET /mapa/claves: claves distintas con conteo de parcelas que la muestran.
 export const mapaClavesHandler = handler({
 	handler: async (c) => {
 		return c.json(await clavesDelMapa(), 200);

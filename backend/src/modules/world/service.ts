@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Terrenos de la ciudad: slot determinista por orden de creación + consultas.
+// ROLE: Parcelas de la ciudad: slot determinista por orden de creación + consultas.
 // RESPONSIBILITY: Derivar el plot de cada usuario y listar la ciudad con conteo de postas.
 // MAIN OPERATION: plotDe convierte un índice en coordenadas; ciudad lista usuarios con su plot.
 
@@ -20,7 +20,6 @@ export function plotDe(indice: number): { x: number; y: number } {
 
 export interface Parcela {
 	username: string;
-	terreno_nombre: string;
 	foto_url: string | null;
 	bio: string | null;
 	plot: { x: number; y: number };
@@ -34,7 +33,6 @@ export async function ciudad(): Promise<Parcela[]> {
 	const filas = await orm()
 		.select({
 			username: users.username,
-			terrenoNombre: users.terrenoNombre,
 			fotoUrl: users.fotoUrl,
 			bio: users.bio,
 			id: users.id
@@ -52,7 +50,6 @@ export async function ciudad(): Promise<Parcela[]> {
 	const sinVisible = (a: Atributo): { clave: string; valor: string } => ({ clave: a.clave, valor: a.valor });
 	return filas.map((f, i) => ({
 		username: f.username,
-		terreno_nombre: f.terrenoNombre ?? f.username,
 		foto_url: f.fotoUrl ?? null,
 		bio: f.bio ?? null,
 		plot: plotDe(i),
@@ -61,15 +58,6 @@ export async function ciudad(): Promise<Parcela[]> {
 	}));
 }
 
-/** Renombra el terreno propio (3–30 chars, ya trimmeado). */
-export function validarTerreno(nombre: string): string {
-	const v = nombre.trim();
-	if (v.length < 3 || v.length > 30)
-		throw new HTTPException(400, {
-			message: 'Datos inválidos: terreno_nombre: de 3 a 30 caracteres'
-		});
-	return v;
-}
 
 /** Valida la foto de perfil: vacía/null la borra; si hay algo debe ser
  *  URL http/https absoluta (espejo de urlSegura+validateFoto del frontend).

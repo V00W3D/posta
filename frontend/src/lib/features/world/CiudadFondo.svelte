@@ -632,7 +632,7 @@
 			<div
 				role="menu"
 				tabindex={-1}
-				aria-label={`Terreno de ${menu.username}: opciones`}
+				aria-label={`Perfil de ${menu.username}: opciones`}
 				class="absolute rounded-lg border border-ink-300 bg-paper-raised p-1 shadow-lg"
 				style={`left: ${menu.x}px; top: ${menu.y}px;`}
 				onclick={(e) => e.stopPropagation()}

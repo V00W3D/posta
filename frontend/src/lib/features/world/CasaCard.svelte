@@ -1,12 +1,11 @@
 <script lang="ts">
 /**
  * @component CasaCard
- * @description Card de la casa en la esquina superior izquierda: avatar con
- *              foto si hay (si no inicial), nombre, terreno, atributos
- *              visibles como chips, conteo de postas, "Ver sus postas" y
- *              "Ver" (/user/:username).
+ * @description Card del perfil en la esquina superior izquierda: avatar con
+ *              foto si hay (si no inicial), username, atributos visibles
+ *              como chips, conteo de postas y "Ver" (/user/:username).
  *
- * @prop {Parcela} parcela - Terreno seleccionado (user, nombre, foto, postas).
+ * @prop {Parcela} parcela - Perfil seleccionado (user, foto, postas).
  * @prop {Array<{clave:string;valor:string}>} atributos - Datos visibles.
  * @prop {() => void} oncerrar - Cierra con X/Escape/click afuera.
  */
@@ -25,20 +24,6 @@ let { parcela, atributos = [], oncerrar }: Props = $props();
 
 let inicial = $derived(parcela.username.trim().charAt(0).toUpperCase() || 'V');
 let foto = $derived(urlSegura(parcela.foto_url ?? null));
-// ID estable del terreno (deriva del plot, no del índice en la lista).
-let idTerreno = $derived(`T-${parcela.plot.x}-${parcela.plot.y}`);
-let copiado = $state(false);
-
-// Propósito: copia el ID del terreno; el "¡Copiado!" se anuncia por lector.
-async function copiarId(): Promise<void> {
-	try {
-		await navigator.clipboard.writeText(idTerreno);
-	} catch {
-		// Portapapeles no disponible: igual se confirma lo que hay que copiar.
-	}
-	copiado = true;
-	setTimeout(() => (copiado = false), 1500);
-}
 let btnCerrar: HTMLButtonElement | undefined = $state();
 
 // Propósito: al abrir, el foco cae en el botón cerrar para teclado.
@@ -49,7 +34,7 @@ onMount(() => btnCerrar?.focus());
 <div
 	class="casa-card pointer-events-auto absolute top-3 left-3 z-20 w-64 rounded-xl border border-ink-300 bg-paper-raised p-3 shadow-lg max-sm:top-auto max-sm:right-3 max-sm:bottom-3 max-sm:left-3 max-sm:w-auto"
 	role="dialog"
-	aria-label={`Terreno de ${parcela.username}`}
+	aria-label={`Perfil de ${parcela.username}`}
 >
 	<div class="flex items-start justify-between gap-2">
 		<div class="flex items-center gap-2">
@@ -70,19 +55,6 @@ onMount(() => btnCerrar?.focus());
 			{/if}
 			<div class="min-w-0">
 				<p class="truncate text-body font-bold text-ink-900">{parcela.username}</p>
-				<p class="truncate text-caption text-ink-700">{parcela.terreno_nombre}</p>
-				<p class="text-caption text-ink-600">
-					<button
-						type="button"
-						class="cursor-pointer underline decoration-dotted hover:text-brand"
-						title="Copiar ID del terreno"
-						aria-label="Copiar ID del terreno {idTerreno}"
-						onclick={copiarId}
-					>
-						Terreno {idTerreno}
-					</button>
-					{#if copiado}<span class="ml-1 text-success" role="status">¡Copiado!</span>{/if}
-				</p>
 			</div>
 		</div>
 		<button

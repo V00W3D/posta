@@ -89,7 +89,7 @@ export async function atributosPublicos(username: string): Promise<Atributo[]> {
 		.orderBy(userAtributos.clave);
 }
 
-/** Claves distintas con conteo de terrenos que la muestran (solo visibles). */
+/** Claves distintas con conteo de parcelas que la muestran (solo visibles). */
 export async function clavesDelMapa(): Promise<Array<{ clave: string; terrenos: number }>> {
 	const filas = await orm()
 		.select({ clave: userAtributos.clave, terrenos: sql<string>`COUNT(DISTINCT ${userAtributos.userId})`.as('terrenos') })
@@ -101,7 +101,7 @@ export async function clavesDelMapa(): Promise<Array<{ clave: string; terrenos: 
 	return filas.map((f) => ({ clave: f.clave, terrenos: Number(f.terrenos) }));
 }
 
-/** Valores con conteo de terrenos para una clave (solo visibles; métricas y chips del filtro). */
+/** Valores con conteo de parcelas para una clave (solo visibles; métricas y chips del filtro). */
 export async function valoresDelMapa(clave: string): Promise<Array<{ valor: string; terrenos: number }>> {
 	const c = normalizarClave(clave);
 	if (c.length < 1 || c.length > 30)

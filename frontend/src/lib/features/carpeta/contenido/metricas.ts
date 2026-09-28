@@ -8,25 +8,27 @@
 //                  detalle, crear, editar, posicion, resolver, borrar,
 //                  2 mensajes, encuentro, categorías, plantilla, zonas,
 //                  zona/verificar) + 3 de admin (listar, rol, baja) +
-//                  3 de salud (GET /, HEAD /, GET /lista) +
-//                  GET /openapi.json = 31. Sin borradores ni voz.
-// DEFINES: METRICAS y METRICAS_SISTEMA (medido el 27/09/2026).
+//                  12 de mundo (feed, plots, foto×2, bio×2, atributos×4,
+//                  perfil, mapa×2; sin renombre: las cajas no tienen nombre) +
+//                  2 de salud (GET /, GET /lista) + HEAD / +
+//                  GET /openapi.json = 43. Sin borradores ni voz.
+// DEFINES: METRICAS y METRICAS_SISTEMA (medido el 28/09/2026).
 
 export type Metrica = { valor: number; etiqueta: string; unidad?: string };
 export const METRICAS_SISTEMA: Record<string, Metrica> = {
-	testsFrontend: { valor: 150, etiqueta: 'Tests frontend', unidad: '' },
+	testsFrontend: { valor: 153, etiqueta: 'Tests frontend', unidad: '' },
 	testsFrontendArchivos: { valor: 16, etiqueta: 'Archivos de test FE' },
-	endpoints: { valor: 33, etiqueta: 'Endpoints' },
-	tablas: { valor: 17, etiqueta: 'Tablas' },
+	endpoints: { valor: 43, etiqueta: 'Endpoints' },
+	tablas: { valor: 18, etiqueta: 'Tablas' },
 	vistas: { valor: 0, etiqueta: 'Vistas' },
 	funcionesDb: { valor: 0, etiqueta: 'Funciones DB' },
 	triggersDb: { valor: 0, etiqueta: 'Triggers' },
-	testsBackend: { valor: 54, etiqueta: 'Tests backend' }
+	testsBackend: { valor: 57, etiqueta: 'Tests backend' }
 };
 
-/** Cifras verificadas en el repo el 27/09/2026. Si cambian, se cambian acá. */
+/** Cifras verificadas en el repo el 28/09/2026. Si cambian, se cambian acá. */
 export const METRICAS = {
-	fechaMedicion: '27/09/2026',
+	fechaMedicion: '28/09/2026',
 	testsFrontend: METRICAS_SISTEMA.testsFrontend.valor,
 	testsFrontendArchivos: METRICAS_SISTEMA.testsFrontendArchivos.valor,
 	testsBackend: METRICAS_SISTEMA.testsBackend.valor,

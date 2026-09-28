@@ -70,7 +70,6 @@ export const users = pgTable('users', {
 	roleId: uuid('role_id')
 		.notNull()
 		.references(() => roles.id),
-	terrenoNombre: text('terreno_nombre'),
 	fotoUrl: text('foto_url'),
 	bio: text('bio'),
 	sexId: uuid('sex_id').references(() => sexes.id),
