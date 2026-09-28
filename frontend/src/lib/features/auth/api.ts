@@ -16,6 +16,7 @@ export interface RegisterInput {
 	last_names: string[];
 	phone?: string;
 	sex?: string;
+	tipo_cuenta?: 'persona' | 'empresa';
 }
 
 /** Respuesta de POST /register: solo el id, sin token (decisión del dueño). */

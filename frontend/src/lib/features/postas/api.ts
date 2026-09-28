@@ -45,7 +45,11 @@ export const postasApi = {
 	guardar: (id: string): Promise<void> => http.post<void>(`/postas/${id}/guardar`),
 
 	/** Saca una posta de guardadas (204; requiere sesión). */
-	desguardar: (id: string): Promise<void> => http.del<void>(`/postas/${id}/guardar`)
+	desguardar: (id: string): Promise<void> => http.del<void>(`/postas/${id}/guardar`),
+
+	/** Reporta una posta (201/200; motivo 1–200; requiere sesión). */
+	reportar: (id: string, motivo: string): Promise<void> =>
+		http.post<void>(`/postas/${id}/reportar`, { motivo })
 };
 
 /** Adhesiones por posta: toggles con sesión (sin sesión → /login). */

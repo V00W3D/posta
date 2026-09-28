@@ -44,6 +44,10 @@ export const RegisterInput = v.object({
 	),
 	sex: v.optional(
 		v.picklist(['masculino', 'femenino', 'otro'], 'el sexo vale masculino, femenino u otro')
+	),
+	tipo_cuenta: v.optional(
+		v.picklist(['persona', 'empresa'], 'el tipo de cuenta vale persona o empresa'),
+		'persona'
 	)
 });
 
@@ -59,6 +63,7 @@ export function normalizarRegister(val: RegisterInput): RegisterInput {
 		first_name: limpio(val.first_name),
 		middle_names: (val.middle_names ?? []).map(limpio).filter(Boolean),
 		last_names: val.last_names.map(limpio).filter(Boolean),
-		phone: val.phone?.trim() ? val.phone.trim() : undefined
+		phone: val.phone?.trim() ? val.phone.trim() : undefined,
+		tipo_cuenta: val.tipo_cuenta ?? 'persona'
 	};
 }

@@ -24,6 +24,7 @@ export interface PerfilPublico {
 	foto_url: string | null;
 	bio: string | null;
 	atributos: Array<{ clave: string; valor: string }>;
+	tipo_cuenta?: 'persona' | 'empresa' | string | null;
 }
 
 /** Un atributo del perfil (GET/PUT /cuenta/atributos). */

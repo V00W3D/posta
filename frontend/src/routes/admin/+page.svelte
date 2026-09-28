@@ -10,7 +10,7 @@
 	 */
 
 	import { onMount } from 'svelte';
-	import { adminApi, type AdminUserRow, type AdminRole } from '$lib/features/admin/api';
+	import { adminApi, type AdminUserRow, type AdminRole, type Reporte } from '$lib/features/admin/api';
 	import { session } from '$lib/stores/session.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { createAction } from '$lib/core/async.svelte';
@@ -31,6 +31,9 @@
 	let sinPermiso = $state(false);
 	let offset = $state(0);
 	let hayMas = $state(false);
+	let reportes = $state<Reporte[]>([]);
+	let cargandoReportes = $state(false);
+	let errorReportes = $state<string | null>(null);
 
 	// Propósito: lista una página; 403 marca sin-permiso en vez de banner genérico.
 	async function cargar() {
@@ -61,6 +64,31 @@
 		fallback: 'Error al dar de baja',
 		onDone: () => cargar()
 	});
+
+	// Propósito: lista reportes pendientes; error propio sin pisar la tabla de users.
+	async function cargarReportes() {
+		if (!session.autenticado) return;
+		cargandoReportes = true;
+		errorReportes = null;
+		try {
+			const pagina = await adminApi.listarReportes(LIMITE, 0);
+			reportes = pagina.items.filter((r) => r.estado === 'pendiente');
+		} catch (e) {
+			if (!(e instanceof ApiError && e.status === 403))
+				errorReportes = e instanceof Error ? e.message : 'Error inesperado';
+		} finally {
+			cargandoReportes = false;
+		}
+	}
+
+	const resolverReporte = createAction(
+		(id: string, estado: 'revisado' | 'descartado') => adminApi.resolverReporte(id, estado),
+		{
+			ok: 'Reporte actualizado',
+			fallback: 'Error al actualizar el reporte',
+			onDone: () => cargarReportes()
+		}
+	);
 
 	// Propósito: pide confirmación antes de cambiar el rol (admin <-> user).
 	async function pedirCambioRol(u: AdminUserRow) {
@@ -96,6 +124,7 @@
 
 	onMount(() => {
 		cargar();
+		cargarReportes();
 	});
 </script>
 
@@ -203,5 +232,71 @@
 				Siguiente
 			</Button>
 		</div>
+		<section aria-label="Reportes pendientes" class="mt-10">
+			<h3 class="font-display text-xl font-semibold text-ink-900">Reportes</h3>
+			<p class="mt-1 text-caption text-ink-600">Pendientes de revisión.</p>
+			{#if cargandoReportes && reportes.length === 0}
+				<div class="mt-4 flex flex-col gap-3">
+					{#each Array(3) as _}
+						<Skeleton variant="rect" height="2.5rem" />
+					{/each}
+				</div>
+			{:else if errorReportes}
+				<div class="mt-4 flex flex-col gap-3">
+					<ErrorBanner message={errorReportes} />
+					<div><Button variant="secondary" size="sm" onclick={() => cargarReportes()}>Reintentá</Button></div>
+				</div>
+			{:else if reportes.length === 0}
+				<p class="mt-4 border border-dashed border-ink-300 bg-paper-raised px-4 py-6 text-center text-body text-ink-600">
+					No hay reportes pendientes.
+				</p>
+			{:else}
+				<div class="mt-4 overflow-x-auto border border-ink-200 bg-paper-raised">
+					<table class="w-full border-collapse text-left text-body">
+						<thead>
+							<tr class="border-b border-ink-300 text-caption text-ink-600">
+								<th class="px-4 py-2 font-medium">Posta</th>
+								<th class="px-4 py-2 font-medium">Reportero</th>
+								<th class="px-4 py-2 font-medium">Motivo</th>
+								<th class="px-4 py-2 font-medium">Fecha</th>
+								<th class="px-4 py-2 font-medium"><span class="sr-only">Acciones</span></th>
+							</tr>
+						</thead>
+						<tbody>
+							{#each reportes as r (r.id)}
+								<tr class="border-b border-ink-200 last:border-0">
+									<td class="px-4 py-2 text-ink-900">
+										<a href={`/postas/${r.posta_id}`} class="underline hover:text-brand">{r.posta_titulo}</a>
+									</td>
+									<td class="px-4 py-2 text-ink-700">{r.reporter_username}</td>
+									<td class="px-4 py-2 text-ink-700">{r.motivo}</td>
+									<td class="px-4 py-2 text-ink-600">{formatoFechaSeguro(r.created_at)}</td>
+									<td class="px-4 py-2">
+										<div class="flex justify-end gap-2">
+											<Button
+												variant="secondary"
+												size="sm"
+												loading={resolverReporte.pending}
+												onclick={() => resolverReporte.run(r.id, 'revisado')}
+											>
+												Revisado
+											</Button>
+											<Button
+												variant="secondary"
+												size="sm"
+												loading={resolverReporte.pending}
+												onclick={() => resolverReporte.run(r.id, 'descartado')}
+											>
+												Descartado
+											</Button>
+										</div>
+									</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+			{/if}
+		</section>
 	{/if}
 </main>

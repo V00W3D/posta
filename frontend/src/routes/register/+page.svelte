@@ -45,6 +45,7 @@
 	let lastNames = $state('');
 	let phone = $state('');
 	let sex = $state('otro');
+	let tipoCuenta = $state<'persona' | 'empresa'>('persona');
 	let error = $state('');
 	let cargando = $state(false);
 	let exito = $state(false);
@@ -163,7 +164,8 @@
 				middle_names: comaALista(middleNames),
 				last_names: comaALista(lastNames),
 				...(phone.trim() ? { phone: phone.trim() } : {}),
-				sex
+				sex,
+				tipo_cuenta: tipoCuenta
 			});
 			exito = true;
 			toast.show('success', '¡Cuenta creada! Ahora iniciá sesión.');
@@ -407,6 +409,30 @@
 									</button>
 								{/each}
 							</div>
+						</div>
+						<div role="radiogroup" aria-label="Tipo de cuenta">
+							<p class="mb-1.5 text-caption font-medium">Tipo de cuenta</p>
+							<div class="grid grid-cols-2 border border-ink-300" role="presentation">
+								{#each [{ v: 'persona', etiqueta: 'Persona' }, { v: 'empresa', etiqueta: 'Empresa' }] as { v, etiqueta }}
+									<button
+										type="button"
+										role="radio"
+										aria-checked={tipoCuenta === v}
+										onclick={() => {
+											tipoCuenta = v as 'persona' | 'empresa';
+										}}
+										class="flex cursor-pointer flex-col items-center gap-1 px-1 py-2.5 text-caption transition-colors {tipoCuenta ===
+										v
+											? 'bg-brand text-on-brand'
+											: 'text-ink-600 hover:bg-ink-200 hover:text-ink-900'}"
+									>
+										{etiqueta}
+									</button>
+								{/each}
+							</div>
+							<p class="mt-1.5 text-caption text-ink-600">
+								Empresa es para negocios, clubes e instituciones.
+							</p>
 						</div>
 					</div>
 				</div>

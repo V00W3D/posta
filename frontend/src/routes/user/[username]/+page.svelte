@@ -17,6 +17,7 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
 	import { urlSegura } from '$lib/utils/format';
+	import EmpresaBadge from '$lib/features/world/EmpresaBadge.svelte';
 
 	let username = $derived(page.params.username ?? '');
 	const ciudad = createResource(worldApi.plots);
@@ -26,6 +27,7 @@
 	let atributos: Array<{ clave: string; valor: string }> = $state([]);
 
 	let parcela = $derived((ciudad.data ?? []).find((p) => p.username === username) ?? null);
+	let perfil: import('$lib/features/world/api').PerfilPublico | null = $state(null);
 	let inicial = $derived(username.trim().charAt(0).toUpperCase() || '?');
 	let fotoCasa = $derived(urlSegura(parcela?.foto_url ?? null));
 	let bioCasa = $derived(parcela?.bio?.trim() ? parcela.bio.trim() : null);
@@ -57,6 +59,10 @@
 					.atributosDe(username)
 					.then((a) => (atributos = a))
 					.catch(() => (atributos = []));
+				worldApi
+					.perfilDe(username)
+					.then((p) => (perfil = p))
+					.catch(() => (perfil = null));
 			}
 		});
 	});
@@ -117,7 +123,10 @@
 					</span>
 				{/if}
 				<div class="min-w-0">
-					<h1 class="truncate font-display text-2xl font-black text-ink-900">{username}</h1>
+					<h1 class="flex items-center gap-1.5 truncate font-display text-2xl font-black text-ink-900">
+						{username}
+						<EmpresaBadge tipo={perfil?.tipo_cuenta} />
+					</h1>
 				</div>
 			</div>
 			{#if bioCasa}

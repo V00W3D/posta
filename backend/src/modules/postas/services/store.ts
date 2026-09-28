@@ -17,6 +17,7 @@ export interface PostaRow {
 	id: string;
 	author_id: string;
 	author_username: string;
+	author_tipo_cuenta: string;
 	categoria: string;
 	titulo: string;
 	cuerpo: string;
@@ -45,6 +46,7 @@ function columnasFeed() {
 		id: postas.id,
 		author_id: postas.authorId,
 		author_username: users.username,
+		author_tipo_cuenta: users.tipoCuenta,
 		categoria: categorias.slug,
 		titulo: postas.titulo,
 		cuerpo: postas.cuerpo,
@@ -150,6 +152,7 @@ export function postaJson(r: PostaRow, items: unknown[] = []): Record<string, un
 		id: r.id,
 		author_id: r.author_id,
 		author_username: r.author_username,
+		tipo_cuenta: (r as PostaRow).author_tipo_cuenta ?? 'persona',
 		categoria: r.categoria,
 		titulo: r.titulo,
 		cuerpo: r.cuerpo,

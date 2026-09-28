@@ -21,9 +21,14 @@
 		HandHeart,
 		Lightbulb,
 		Wrench,
-		MapPin
+		MapPin,
+		Flag
 	} from '@lucide/svelte';
 	import type { Posta } from '$lib/domain/posta';
+	import Modal from '$lib/design-system/primitives/Modal.svelte';
+	import Input from '$lib/design-system/primitives/Input.svelte';
+	import Button from '$lib/design-system/primitives/Button.svelte';
+	import EmpresaBadge from '$lib/features/world/EmpresaBadge.svelte';
 
 	// Propósito: el backend manda el nombre del icono de la categoría;
 	// acá se mapea al componente Lucide real (desconocido → sin icono).
@@ -51,6 +56,10 @@
 	let monto = $state('');
 	let pedirMonto = $state(false);
 	let actuando = $state<string | null>(null);
+	let modalReporte = $state(false);
+	let motivo = $state('');
+	let errorReporte = $state('');
+	let enviandoReporte = $state(false);
 
 	$effect(() => {
 		conteos = { ...posta.adhesiones };
@@ -143,6 +152,40 @@
 	function irChat() {
 		void goto(`/postas/${posta.id}`);
 	}
+
+	// Propósito: abre el modal de reporte; sin sesión manda a /login.
+	// Efecto: resetea motivo y error antes de mostrar.
+	function abrirReporte() {
+		if (!session.autenticado) {
+			void goto('/login');
+			return;
+		}
+		motivo = '';
+		errorReporte = '';
+		modalReporte = true;
+	}
+
+	// Propósito: valida motivo 1–200 y lo manda al backend con sesión.
+	// Si falla, muestra el error en el modal y con toast.
+	async function enviarReporte() {
+		const m = motivo.trim();
+		if (m.length < 1 || m.length > 200) {
+			errorReporte = 'Contanos el motivo en hasta 200 caracteres.';
+			return;
+		}
+		enviandoReporte = true;
+		errorReporte = '';
+		try {
+			await postasApi.reportar(posta.id, m);
+			modalReporte = false;
+			toast.show('success', 'Reporte enviado. Gracias por avisar.');
+		} catch (e) {
+			errorReporte = e instanceof Error ? e.message : 'No se pudo enviar el reporte.';
+			toast.show('error', errorReporte);
+		} finally {
+			enviandoReporte = false;
+		}
+	}
 </script>
 
 <article
@@ -160,7 +203,10 @@
 				{inicial}
 			</span>
 			<p class="min-w-0 flex-1 truncate font-display text-body font-bold text-ink-900">
-				{posta.author_username}
+				<span class="inline-flex items-center gap-1">
+					{posta.author_username}
+					<EmpresaBadge tipo={posta.tipo_cuenta} />
+				</span>
 				<span class="font-normal text-ink-600"> · {haceRelativo(posta.created_at)}</span>
 				{#if posta.resolved}<span class="font-normal text-ink-600"> · {verboResolver(posta.categoria)}</span
 					>{/if}
@@ -302,6 +348,45 @@
 					{verboResolver(posta.categoria)}
 				</button>
 			{/if}
+			{#if !esMia}
+				<button
+					type="button"
+					class="ml-auto inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center px-2 text-ink-600 hover:text-brand"
+					title="Reportar"
+					aria-label={`Reportar la posta «${posta.titulo}»`}
+					onclick={abrirReporte}
+				>
+					<Flag size={16} aria-hidden="true" />
+				</button>
+			{/if}
 		</div>
 	</div>
+	<Modal bind:open={modalReporte} title="Reportar posta" onclose={() => (modalReporte = false)}>
+		<form
+			onsubmit={(e) => {
+				e.preventDefault();
+				void enviarReporte();
+			}}
+			class="flex flex-col gap-3"
+		>
+			<p class="text-body text-ink-700">¿Qué tiene de malo esta posta? Lo revisa el equipo de Posta.</p>
+			<Input
+				label="Motivo"
+				bind:value={motivo}
+				placeholder="Ej.: es spam, estafa, contenido ofensivo…"
+				required
+				maxlength={200}
+				error={errorReporte}
+			/>
+			<p class="text-caption text-ink-600" aria-live="polite">{motivo.trim().length}/200</p>
+			<div class="flex justify-end gap-2">
+				<Button variant="secondary" size="sm" type="button" onclick={() => (modalReporte = false)}>
+					Cancelar
+				</Button>
+				<Button variant="brand" size="sm" type="submit" loading={enviandoReporte} disabled={enviandoReporte}>
+					{enviandoReporte ? 'Enviando…' : 'Enviar reporte'}
+				</Button>
+			</div>
+		</form>
+	</Modal>
 </article>

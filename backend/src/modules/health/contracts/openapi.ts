@@ -27,6 +27,7 @@ const RUTAS: Array<[string, string, string]> = [
 	['post', '/postas/{id}/adherir', 'Adhiere un verbo tipificado a la posta (idempotente)'],
 	['delete', '/postas/{id}/adherir/{tipo}', 'Quita la adhesión propia del tipo (idempotente)'],
 	['post', '/postas/{id}/guardar', 'Guarda la posta en favoritos (idempotente)'],
+	['post', '/postas/{id}/reportar', 'Reporta la posta con motivo 1–200 (idempotente)'],
 	['delete', '/postas/{id}/guardar', 'Quita la posta de favoritos (idempotente)'],
 	['get', '/cuenta/guardados', 'Lista las postas guardadas propias'],
 	['get', '/feed', 'Feed global con filtro ?zona= y extras de mensajes y guardados'],
@@ -41,6 +42,8 @@ const RUTAS: Array<[string, string, string]> = [
 	['get', '/mapa/claves', 'Claves de atributos con conteo de parcelas'],
 	['get', '/mapa/valores', 'Valores de una clave con conteo'],
 	['get', '/admin/users', 'Lista usuarios con rol'],
+	['get', '/admin/reportes', 'Lista reportes con posta y reportero'],
+	['patch', '/admin/reportes/{id}', 'Modera el reporte (pendiente|revisado|descartado)'],
 	['patch', '/admin/users/{id}/rol', 'Cambia el rol'],
 	['delete', '/admin/users/{id}', 'Baja lógica de usuario']
 ];

@@ -2,7 +2,7 @@
 // ROLE: API de la feature admin — objetos delgados sobre core/http.
 // RESPONSIBILITY: Solo mapear endpoint → función tipada. Base URL, auth,
 //                  errores y unwrap de `{data}` viven en lib/core/http.ts.
-// MAIN OPERATION: adminApi (listar, cambiarRol, darDeBaja).
+// MAIN OPERATION: adminApi (listar, cambiarRol, darDeBaja, reportes).
 
 import { http } from '$lib/core/http';
 
@@ -18,6 +18,26 @@ export interface AdminUserRow {
 /** Rol válido para `PATCH /admin/users/{id}/rol` (otro valor es 400). */
 export type AdminRole = 'admin' | 'user';
 
+/** Estado válido para `PATCH /admin/reportes/:id`. */
+export type ReporteEstado = 'pendiente' | 'revisado' | 'descartado';
+
+/** Un reporte de `GET /admin/reportes` (items con posta, reportero y motivo). */
+export interface Reporte {
+	id: string;
+	posta_id: string;
+	posta_titulo: string;
+	reporter_username: string;
+	motivo: string;
+	estado: ReporteEstado;
+	created_at: string;
+}
+
+/** Página de reportes del admin. */
+export interface ReportePage {
+	items: Reporte[];
+	total?: number;
+}
+
 /** Admin sobre core/http (la autorización real es del backend: 401 sin token, 403 sin rol). */
 export const adminApi = {
 	/** Lista usuarios con paginado simple (limit 1–100, default 20; offset default 0). */
@@ -29,5 +49,13 @@ export const adminApi = {
 		http.patch<AdminUserRow>(`/admin/users/${id}/rol`, { role }),
 
 	/** Da de baja lógica un usuario — 204 sin cuerpo. */
-	darDeBaja: (id: string): Promise<void> => http.del<void>(`/admin/users/${id}`)
+	darDeBaja: (id: string): Promise<void> => http.del<void>(`/admin/users/${id}`),
+
+	/** Lista reportes pendientes (paginada con `items`). */
+	listarReportes: (limit = 20, offset = 0): Promise<ReportePage> =>
+		http.get<ReportePage>('/admin/reportes', { query: { limit, offset } }),
+
+	/** Marca un reporte como revisado o descartado. */
+	resolverReporte: (id: string, estado: ReporteEstado): Promise<Reporte> =>
+		http.patch<Reporte>(`/admin/reportes/${id}`, { estado })
 };

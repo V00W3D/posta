@@ -262,6 +262,8 @@ export interface Posta {
 	adhesiones?: Record<string, number>;
 	/** Tipos adheridos por mí (vacío sin sesión). */
 	mis_adhesiones?: string[];
+	/** Tipo de cuenta del autor (feed y perfil la traen). */
+	tipo_cuenta?: 'persona' | 'empresa' | string | null;
 }
 
 /** Mensaje resumido del preview del feed (máx 2, asc). */

@@ -49,6 +49,7 @@ export async function registrar(input: RegisterInput): Promise<string> {
 				email: norm.email,
 				roleId: rol.id,
 				phone: norm.phone ?? null,
+				tipoCuenta: norm.tipo_cuenta ?? 'persona',
 				sexId
 			})
 			.returning({ id: users.id });

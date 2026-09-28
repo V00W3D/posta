@@ -1,7 +1,7 @@
 // TYPE: Declarative/Data
 // ROLE: Schema Drizzle fuente de verdad de las tablas (DDL vía drizzle/ + db:migrate).
-// RESPONSIBILITY: Declarar las 19 tablas del dominio para tipar queries y generar migraciones.
-// DEFINES: roles, sexes, device_types, categorias, zones, users, user_names, user_atributos, devices, sessions, refresh_tokens, user_tokens, postas, posta_items, posta_mensajes, posta_guardados, posta_adhesiones, plantillas, posta_borradores, posta_borrador_mensajes.
+// RESPONSIBILITY: Declarar las 21 tablas del dominio para tipar queries y generar migraciones.
+// DEFINES: roles, sexes, device_types, categorias, zones, users, user_names, user_atributos, devices, sessions, refresh_tokens, user_tokens, postas, posta_items, posta_mensajes, posta_guardados, posta_adhesiones, posta_reportes, plantillas, posta_borradores, posta_borrador_mensajes.
 
 import {
 	pgTable,
@@ -74,6 +74,7 @@ export const users = pgTable('users', {
 		.references(() => roles.id),
 	fotoUrl: text('foto_url'),
 	bio: text('bio'),
+	tipoCuenta: text('tipo_cuenta').notNull().default('persona'),
 	sexId: uuid('sex_id').references(() => sexes.id),
 	deleted: boolean('deleted').notNull().default(false),
 	deletedAt: timestamp('deleted_at', { withTimezone: true }),
@@ -263,6 +264,23 @@ export const postaAdhesiones = pgTable(
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 	},
 	(t) => [uniqueIndex('uq_posta_adhesiones_posta_user_tipo').on(t.postaId, t.userId, t.tipo)]
+);
+
+export const postaReportes = pgTable(
+	'posta_reportes',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		postaId: uuid('posta_id')
+			.notNull()
+			.references(() => postas.id, { onDelete: 'cascade' }),
+		reporterId: uuid('reporter_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		motivo: text('motivo').notNull(),
+		estado: text('estado').notNull().default('pendiente'),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [uniqueIndex('uq_posta_reportes_posta_reporter').on(t.postaId, t.reporterId)]
 );
 
 export const plantillas = pgTable('plantillas', {
