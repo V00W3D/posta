@@ -13,6 +13,7 @@
 	import { authApi } from '$lib/features/auth/api';
 	import { toast } from '$lib/stores/toast.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
+	import CiudadFondo from '$lib/features/world/CiudadFondo.svelte';
 	import MisDatos from '$lib/features/world/MisDatos.svelte';
 	import NavFlotante from '$lib/features/world/NavFlotante.svelte';
 	import PostaForm from '$lib/features/postas/PostaForm.svelte';
@@ -151,9 +152,10 @@
 <svelte:head><title>Feed — Posta</title></svelte:head>
 
 <div class="relative flex h-dvh flex-col overflow-hidden">
-	<!-- Fondo ambiente: UNA caja 3D en loop infinito (tile repetido, velocidad
-	única y uniforme, sin parallax ni capas). -->
-	<div class="fondo-cubos absolute inset-0" aria-hidden="true">
+	<!-- Fondo ambiente: la ciudad REAL vacía (sin ocupadas) a la deriva en
+	loop infinito y uniforme. Escala a 1M de users: no dibuja datos. -->
+	<div class="fondo-ciudad absolute inset-0" aria-hidden="true">
+		<CiudadFondo parcelas={[]} deriva />
 	</div>
 
 	<NavFlotante vista="feed" />

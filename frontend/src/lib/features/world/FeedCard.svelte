@@ -79,7 +79,7 @@
 			src={posta.foto}
 			alt={`Foto de ${posta.titulo}`}
 			loading="lazy"
-			class="mt-3 max-h-96 w-full rounded-none border border-ink-200 object-cover"
+			class="mt-3 aspect-video max-h-96 w-full rounded-none border border-ink-200 object-cover"
 		/>
 	{/if}
 
