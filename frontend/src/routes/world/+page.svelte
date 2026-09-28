@@ -251,6 +251,7 @@
 					{:else}
 						<a href="/login" class="text-caption font-bold underline hover:text-brand">Entrar</a>
 					{/if}
+					<a href="/feed" class="text-caption font-bold underline hover:text-brand">Feed</a>
 					<Button variant={explorando ? 'brand' : 'secondary'} size="sm" onclick={() => (explorando = !explorando)}>
 						<Compass size={15} aria-hidden="true" />
 						<span>{explorando ? 'Volver al feed' : 'Explorar mapa'}</span>

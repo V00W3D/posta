@@ -7,6 +7,9 @@
 	 *
 	 * @prop {Parcela[]} parcelas - Terrenos de GET /world/plots.
 	 * @prop {boolean} explorable - Sin blur e interactiva (click por hit-test).
+	 * @prop {boolean} deriva - Deriva ambiente infinita (feed: cámara sola en
+	 *              diagonal con wrap por período, sin interacción, pausada si
+	 *              no se ve, fija con reduced-motion).
 	 * @prop {string|null} seleccion - Username filtrado, para resaltar.
 	 * @prop {{clave:string,valor:string}|null} resalto - Filtro del mapa: los
 	 *              que coinciden quedan plenos y al frente, resto atenuado.
@@ -31,15 +34,26 @@
 		parcelas: Parcela[];
 		avenidas?: string[];
 		explorable?: boolean;
+		/** Deriva ambiente infinita: la cámara avanza sola en diagonal y
+		 *  envuelve por período de grilla; sin interacción; se pausa si no
+		 *  se ve o con reduced-motion (fondo fijo). */
+		deriva?: boolean;
 		seleccion?: string | null;
 		resalto?: { clave: string; valor: string } | null;
 		onterreno?: (username: string) => void;
 		onvisitar?: (username: string) => void;
 	}
 
-	let { parcelas, explorable = false, seleccion = null, resalto = null, onterreno, onvisitar }: Props = $props();
+	let { parcelas, explorable = false, deriva = false, seleccion = null, resalto = null, onterreno, onvisitar }: Props = $props();
 
 	let lienzo: HTMLCanvasElement | undefined = $state();
+	let marco: HTMLDivElement | undefined = $state();
+	// Período de envoltura: múltiplo de la grilla base para que la deriva
+	// diagonal vuelva sin salto de posición (las cajas varían por hash, pero
+	// con blur no se percibe el cambio de forma).
+	const PERIODO = MANZANA * 8;
+	const VEL_X = MANZANA * 0.25;
+	const VEL_Y = MANZANA * 0.12;
 	// Propósito: cámara en px de mundo iso; decide la ventana visible.
 	// Qué falla si: se desfasa del hit-test y el click abre otro terreno.
 	// Efecto: pan con arrastre en explorable, centrada al inicio.
@@ -270,8 +284,48 @@
 		animId = requestAnimationFrame((ahora) => paso(ahora, elev, hayHover ? ELEV_MAX : 0)(ahora));
 	}
 
-	function hit(px: number, py: number): string | null {
-		for (let i = cajas.length - 1; i >= 0; i--) {
+	// Propósito: deriva ambiente infinita para el feed: la cámara avanza sola
+	// en diagonal y envuelve por período de grilla. Qué falla si: se dibuja
+	// oculta y gasta batería. Efecto: un redraw por frame solo si visible,
+	// fijo con reduced-motion, sin interacción.
+	let derivaId = 0;
+	let derivaVisible = true;
+	function bucleDeriva(antes: number): void {
+		derivaId = requestAnimationFrame((ahora) => {
+			const dt = Math.min(0.1, (ahora - antes) / 1000);
+			if (derivaVisible && document.visibilityState === 'visible' && !explorable) {
+				cam = {
+					x: (cam.x + VEL_X * dt + PERIODO) % PERIODO,
+					y: (cam.y + VEL_Y * dt + PERIODO) % PERIODO
+				};
+			}
+			bucleDeriva(ahora);
+		});
+	}
+
+	onMount(() => {
+		if (!deriva) return;
+		const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+		dibujar();
+		if (reduce) return;
+		const io = new IntersectionObserver(
+			(es) => {
+				derivaVisible = es.some((e) => e.isIntersecting);
+			},
+			{ threshold: 0 }
+		);
+		if (marco) io.observe(marco);
+		const alVis = () => dibujar();
+		document.addEventListener('visibilitychange', alVis);
+		bucleDeriva(performance.now());
+		return () => {
+			cancelAnimationFrame(derivaId);
+			io.disconnect();
+			document.removeEventListener('visibilitychange', alVis);
+		};
+	});
+
+	function hit(px: number, py: number): string | null {		for (let i = cajas.length - 1; i >= 0; i--) {
 			const c = cajas[i];
 			if (px >= c.x && px <= c.x + c.w && py >= c.y && py <= c.y + c.h) return c.username;
 		}
@@ -342,9 +396,12 @@
 </script>
 
 <div
+	bind:this={marco}
 	class="ciudad-fondo h-full w-full overflow-hidden {explorable
 		? ''
-		: 'pointer-events-none blur-[1.5px] brightness-[1.02] saturate-[0.6]'}"
+		: deriva
+			? 'pointer-events-none blur-[3px] brightness-[1.03] saturate-[0.55]'
+			: 'pointer-events-none blur-[1.5px] brightness-[1.02] saturate-[0.6]'}"
 	aria-hidden={explorable ? undefined : 'true'}
 >
 	<canvas

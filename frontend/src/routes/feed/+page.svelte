@@ -1,0 +1,273 @@
+<script lang="ts">
+	/**
+	 * @component Page
+	 * @description Feed clásico: la ciudad deriva sola de fondo en loop
+	 *              infinito (blur, sin interacción) y el feed va encima.
+	 *              Publicar cae en el terreno propio. Explorar vive en /world.
+	 */
+	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { createResource, createAction } from '$lib/core/async.svelte';
+	import { worldApi, type Parcela } from '$lib/features/world/api';
+	import { session } from '$lib/stores/session.svelte';
+	import { authApi } from '$lib/features/auth/api';
+	import { toast } from '$lib/stores/toast.svelte';
+	import CiudadFondo from '$lib/features/world/CiudadFondo.svelte';
+	import FeedCard from '$lib/features/world/FeedCard.svelte';
+	import MisDatos from '$lib/features/world/MisDatos.svelte';
+	import PostaForm from '$lib/features/postas/PostaForm.svelte';
+	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Modal from '$lib/design-system/primitives/Modal.svelte';
+	import Input from '$lib/design-system/primitives/Input.svelte';
+	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
+	import { MapPin, PenLine } from '@lucide/svelte';
+	import type { Posta } from '$lib/domain/posta';
+
+	const LIMITE = 20;
+	const ciudad = createResource(worldApi.plots);
+
+	let feed: Posta[] = $state([]);
+	let cargando = $state(true);
+	let trayendoMas = $state(false);
+	let hayMas = $state(true);
+	let errorFeed: string | null = $state(null);
+	let formAbierto = $state(false);
+	let terrenoAbierto = $state(false);
+	let terrenoNombre = $state('');
+	let datosAbiertos = $state(false);
+
+	// Propósito: trae un lote del feed global y lo acumula; hay más mientras
+	// el lote venga lleno (el backend no devuelve total en el body).
+	async function cargarFeed(desdeCero = false) {
+		const offset = desdeCero ? 0 : feed.length;
+		if (desdeCero) {
+			cargando = true;
+			errorFeed = null;
+		} else trayendoMas = true;
+		try {
+			const lote = await worldApi.feed(LIMITE, offset);
+			feed = desdeCero ? lote : [...feed, ...lote];
+			hayMas = lote.length === LIMITE;
+		} catch (e) {
+			errorFeed = e instanceof Error ? e.message : 'No se pudo cargar el feed';
+		} finally {
+			cargando = false;
+			trayendoMas = false;
+		}
+	}
+
+	const renombrar = createAction((nombre: string) => worldApi.renombrarTerreno(nombre.trim()), {
+		ok: 'Terreno renombrado',
+		fallback: 'No se pudo renombrar el terreno',
+		onDone: (r) => {
+			terrenoNombre = r.terreno_nombre;
+			terrenoAbierto = false;
+			ciudad.reload();
+		}
+	});
+
+	onMount(() => {
+		ciudad.load();
+		void cargarFeed(true);
+	});
+
+	let terrenoDe = $derived.by(() => {
+		const mapa = new Map<string, string>();
+		for (const p of ciudad.data ?? []) mapa.set(p.username, p.terreno_nombre);
+		return mapa;
+	});
+	let parcelaDe = $derived.by(() => {
+		const mapa = new Map<string, string>();
+		for (const p of ciudad.data ?? []) mapa.set(p.username, `${p.plot.x},${p.plot.y}`);
+		return mapa;
+	});
+	let miTerreno = $derived.by(() => {
+		if (!session.username) return null;
+		return terrenoDe.get(session.username) ?? null;
+	});
+
+	function trasCrear() {
+		formAbierto = false;
+		toast.show('success', '¡Posta publicada en tu terreno!');
+		void cargarFeed(true);
+		ciudad.reload();
+	}
+
+	function abrirTerreno() {
+		if (!session.autenticado) {
+			toast.show('info', 'Entrá para nombrar tu terreno');
+			void goto('/login');
+			return;
+		}
+		terrenoNombre = miTerreno ?? '';
+		terrenoAbierto = true;
+	}
+
+	function guardarTerreno(e: SubmitEvent) {
+		e.preventDefault();
+		const v = terrenoNombre.trim();
+		if (v.length < 3 || v.length > 30) {
+			toast.show('error', 'El nombre va de 3 a 30 caracteres');
+			return;
+		}
+		renombrar.run(v);
+	}
+
+	async function publicar() {
+		if (!session.autenticado) {
+			toast.show('info', 'Entrá para publicar');
+			await goto('/login');
+			return;
+		}
+		formAbierto = true;
+	}
+
+	async function salir() {
+		try {
+			await authApi.logout();
+		} catch {
+			// Sin red igual se sale local.
+		}
+		session.logout();
+		toast.show('info', 'Sesión cerrada');
+	}
+</script>
+
+<svelte:head><title>Feed — Posta</title></svelte:head>
+
+<div class="relative flex h-dvh flex-col overflow-hidden">
+	<!-- Fondo ambiente: deriva infinita en loop, blur, sin interacción -->
+	<div class="absolute inset-0" aria-hidden="true">
+		<CiudadFondo parcelas={(ciudad.data ?? []) as Parcela[]} deriva />
+	</div>
+
+	<main class="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-3 py-4">
+		<div class="w-full max-w-xl">
+			<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+				<h1 class="font-display text-2xl font-black text-ink-900">Feed</h1>
+				<div class="flex items-center gap-3">
+					{#if session.autenticado}
+						<span class="text-caption text-ink-700">Hola, <strong>{session.username}</strong></span>
+						<button
+							type="button"
+							class="cursor-pointer text-caption underline hover:text-brand"
+							onclick={() => {
+								if (!session.autenticado) void goto('/login');
+								else datosAbiertos = true;
+							}}
+						>
+							Mis datos
+						</button>
+						<button
+							type="button"
+							class="cursor-pointer text-caption underline hover:text-brand"
+							onclick={salir}
+						>
+							Salir
+						</button>
+					{:else}
+						<a href="/login" class="text-caption font-bold underline hover:text-brand">Entrar</a>
+					{/if}
+					<a href="/world" class="text-caption font-bold underline hover:text-brand">Explorar mapa</a>
+				</div>
+			</div>
+
+			<div class="mb-3 rounded-md border border-ink-300 bg-paper-raised p-4">
+				{#if session.autenticado}
+					<p class="text-body text-ink-700">
+						Publicás en <strong>{miTerreno ?? 'tu terreno'}</strong> como {session.username}.
+						<button
+							type="button"
+							class="cursor-pointer text-caption underline hover:text-brand"
+							onclick={abrirTerreno}
+						>
+							Renombrar terreno
+						</button>
+					</p>
+				{:else}
+					<p class="text-body text-ink-700">Entrá para publicar en tu terreno.</p>
+				{/if}
+				<div class="mt-2">
+					<Button variant="brand" onclick={publicar}>
+						<PenLine size={15} aria-hidden="true" />
+						<span>Publicar</span>
+					</Button>
+				</div>
+			</div>
+
+			<h2 class="mb-2 font-display text-lg font-bold text-ink-900">Lo último del barrio</h2>
+			{#if cargando}
+				<div class="flex flex-col gap-3" aria-busy="true">
+					<Skeleton variant="rect" height="120px" />
+					<Skeleton variant="rect" height="120px" />
+					<Skeleton variant="text" width="30%" />
+				</div>
+			{:else if errorFeed}
+				<div class="rounded-md border border-ink-300 bg-paper-raised py-10 text-center">
+					<p class="mb-3 text-body text-danger">{errorFeed}</p>
+					<Button variant="secondary" onclick={() => cargarFeed(true)}>Reintentar</Button>
+				</div>
+			{:else if feed.length === 0}
+				<div class="rounded-md border border-dashed border-ink-300 bg-paper-raised p-8 text-center">
+					<MapPin size={28} aria-hidden="true" class="mx-auto mb-2 text-brand" />
+					<p class="font-display text-lg font-bold text-ink-900">El barrio está tranqui… por ahora</p>
+					<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">
+						Todavía no hay postas por acá. Contá qué vendés, qué buscás o qué querés avisar y
+						estrená el plano del barrio.
+					</p>
+					<div class="mt-4 flex justify-center">
+						<Button variant="brand" onclick={publicar}>
+							<PenLine size={15} aria-hidden="true" />
+							<span>Publicar la primera posta</span>
+						</Button>
+					</div>
+				</div>
+			{:else}
+				<div class="flex flex-col gap-3">
+					{#each feed as p (p.id)}
+						<FeedCard posta={p} terreno={terrenoDe.get(p.author_username) ?? null} parcela={parcelaDe.get(p.author_username) ?? null} onresolver={() => cargarFeed(true)} />
+					{/each}
+					{#if hayMas}
+						<div class="pt-2 text-center">
+							<button
+								type="button"
+								class="min-h-[44px] cursor-pointer px-4 py-3 text-body font-semibold text-ink-600 underline underline-offset-4 hover:text-brand"
+								onclick={() => cargarFeed(false)}
+								disabled={trayendoMas}
+							>
+								{trayendoMas ? 'Trayendo…' : 'Ver más'}
+							</button>
+						</div>
+					{/if}
+				</div>
+			{/if}
+		</div>
+	</main>
+
+	<Modal bind:open={formAbierto} title="Nueva posta en tu terreno" onclose={() => (formAbierto = false)}>
+		<PostaForm oncreated={trasCrear} oncancel={() => (formAbierto = false)} />
+	</Modal>
+
+	<Modal bind:open={terrenoAbierto} title="Nombrar mi terreno" onclose={() => (terrenoAbierto = false)}>
+		<form onsubmit={guardarTerreno} class="space-y-4">
+			<Input
+				label="Nombre del terreno (3 a 30 caracteres)"
+				bind:value={terrenoNombre}
+				minlength={3}
+				maxlength={30}
+				required
+				placeholder="Ej.: La esquina de Doña Rosa"
+			/>
+			<div class="flex justify-end gap-2">
+				<Button variant="secondary" onclick={() => (terrenoAbierto = false)} disabled={renombrar.pending}>
+					Cancelar
+				</Button>
+				<Button variant="brand" type="submit" loading={renombrar.pending}>
+					{renombrar.pending ? 'Guardando…' : 'Guardar'}
+				</Button>
+			</div>
+		</form>
+	</Modal>
+
+	<MisDatos open={datosAbiertos} onclose={() => (datosAbiertos = false)} onguardado={() => ciudad.reload()} />
+</div>
