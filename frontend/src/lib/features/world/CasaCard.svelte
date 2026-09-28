@@ -1,10 +1,10 @@
 <script lang="ts">
 /**
- * @component CardVecino
- * @description Card chica del vecino: avatar con inicial, terreno,
+ * @component CasaCard
+ * @description Card chica de la casa: avatar con inicial, terreno,
  *              atributos visibles, conteo de postas y visita a su casa.
  *
- * @prop {Parcela} parcela - Terreno seleccionado (dueño, nombre, postas).
+ * @prop {Parcela} parcela - Terreno seleccionado (user, nombre, postas).
  * @prop {Array<{clave:string;valor:string}>} atributos - Datos visibles.
  * @prop {() => void} oncerrar - Cierra con X/Escape/click afuera.
  */
@@ -29,7 +29,7 @@ onMount(() => btnCerrar?.focus());
 </script>
 
 <div
-	class="vecino-card pointer-events-auto absolute top-3 left-3 z-20 w-64 rounded-xl border border-ink-300 bg-paper-raised p-3 shadow-lg"
+	class="casa-card pointer-events-auto absolute top-3 left-3 z-20 w-64 rounded-xl border border-ink-300 bg-paper-raised p-3 shadow-lg"
 	role="dialog"
 	aria-label={`Terreno de ${parcela.username}`}
 >
@@ -79,7 +79,7 @@ onMount(() => btnCerrar?.focus());
 
 <style>
 	@media (prefers-reduced-motion: reduce) {
-		.vecino-card {
+		.casa-card {
 			transition: none !important;
 		}
 	}

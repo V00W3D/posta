@@ -11,7 +11,7 @@
 	import { worldApi, type Parcela } from '$lib/features/world/api';
 	import { session } from '$lib/stores/session.svelte';
 	import CiudadFondo from '$lib/features/world/CiudadFondo.svelte';
-	import CardVecino from '$lib/features/world/CardVecino.svelte';
+	import CasaCard from '$lib/features/world/CasaCard.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
 
@@ -71,7 +71,7 @@
 				onclick={cerrarCard}
 			>
 				<div role="presentation" onclick={(e) => e.stopPropagation()} onkeydown={() => {}}>
-					<CardVecino
+					<CasaCard
 						parcela={vecino}
 						atributos={datosTerreno}
 						oncerrar={cerrarCard}
