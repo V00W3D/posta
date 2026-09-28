@@ -118,7 +118,6 @@
 				{/if}
 				<div class="min-w-0">
 					<h1 class="truncate font-display text-2xl font-black text-ink-900">{username}</h1>
-					<p class="truncate text-body text-ink-700">{parcela.terreno_nombre}</p>
 				</div>
 			</div>
 			{#if bioCasa}
@@ -134,7 +133,7 @@
 				</ul>
 			{/if}
 			<p class="mt-3 text-caption text-ink-700">
-				{parcela.n_postas === 1 ? '1 posta publicada' : `${parcela.n_postas} postas publicadas`} · Terreno T-{parcela.plot.x}-{parcela.plot.y}
+				{parcela.n_postas === 1 ? '1 posta publicada' : `${parcela.n_postas} postas publicadas`}
 			</p>
 			{#if postas.length > 0}
 				<p class="mt-3 text-body text-ink-700">
@@ -157,16 +156,12 @@
 			</div>
 		{:else if postas.length === 0}
 			<p class="rounded-md border border-dashed border-ink-300 bg-paper-raised p-6 text-center text-body text-ink-600">
-				{username} todavía no pegó nada en su terreno.
+				{username} todavía no publicó nada.
 			</p>
 		{:else}
 			<div class="flex flex-col gap-3">
 				{#each postas as p (p.id)}
-					<FeedCard
-						posta={p}
-						terreno={parcela.terreno_nombre}
-						parcela={`${parcela.plot.x},${parcela.plot.y}`}
-					/>
+					<FeedCard posta={p} />
 				{/each}
 			</div>
 		{/if}
