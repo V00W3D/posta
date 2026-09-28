@@ -204,12 +204,13 @@ MAIN OPERATION: Navega; el botón de la vista actual va desactivado; Amigos/Grup
 		>
 			<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 				<path
-					d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4m-5-4 5-5-5-5m5 5H3"
+					d="m15.5 7.5 3 3L22 7l-3-3m-5.5 9.5L2 21"
 					stroke="currentColor"
 					stroke-width="2"
 					stroke-linecap="round"
 					stroke-linejoin="round"
 				/>
+				<circle cx="7.5" cy="15.5" r="5.5" stroke="currentColor" stroke-width="2" />
 			</svg>
 			<span>Iniciar sesión</span>
 		</button>
@@ -220,13 +221,13 @@ MAIN OPERATION: Navega; el botón de la vista actual va desactivado; Amigos/Grup
 		>
 			<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 				<path
-					d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"
+					d="M2 21a8 8 0 0 1 13.292-6M19 16v6m3-3h-6"
 					stroke="currentColor"
 					stroke-width="2"
 					stroke-linecap="round"
 					stroke-linejoin="round"
 				/>
-				<circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2" />
+				<circle cx="10" cy="8" r="5" stroke="currentColor" stroke-width="2" />
 			</svg>
 			<span>Regístrate</span>
 		</button>
