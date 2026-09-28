@@ -21,7 +21,7 @@ MAIN OPERATION: Navega; el botón de la vista actual va desactivado; Amigos/Grup
 	import { toast } from '$lib/stores/toast.svelte';
 
 	interface Props {
-		vista: 'feed' | 'mapa';
+		vista: 'feed' | 'mapa' | 'guardados';
 	}
 
 	let { vista }: Props = $props();
@@ -134,6 +134,31 @@ MAIN OPERATION: Navega; el botón de la vista actual va desactivado; Amigos/Grup
 		</svg>
 		<span class="text-body font-bold">Mapa</span>
 	</button>
+	{#if session.autenticado}
+		<button
+			type="button"
+			disabled={vista === 'guardados'}
+			aria-disabled={vista === 'guardados' ? 'true' : undefined}
+			aria-current={vista === 'guardados' ? 'page' : undefined}
+			aria-label="Guardados"
+			class="flex min-h-[44px] flex-row items-center gap-3 px-3 py-3 text-left {vista === 'guardados'
+				? 'cursor-default opacity-50'
+				: 'cursor-pointer hover:bg-paper-raised'}"
+			onclick={() => {
+				if (vista !== 'guardados') void goto('/guardados');
+			}}
+		>
+			<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+				<path
+					d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linejoin="round"
+				/>
+			</svg>
+			<span class="text-body font-bold">Guardados</span>
+		</button>
+	{/if}
 	<button
 		type="button"
 		disabled

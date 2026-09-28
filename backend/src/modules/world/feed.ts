@@ -1,19 +1,22 @@
 // TYPE: Functional
 // ROLE: Endpoint GET /feed (todas las postas con flag resolved y paginado).
-// RESPONSIBILITY: Listar el feed global con limit/offset y X-Total-Count.
-// MAIN OPERATION: feedHandler devuelve el feed (la ruta la pone world/routes.ts).
+// RESPONSIBILITY: Listar el feed global con limit/offset/zona y extras por lote.
+// MAIN OPERATION: feedHandler devuelve el feed con n_mensajes, ultimos_mensajes y n_guardados (la ruta la pone world/routes.ts).
 
-import { listarFeed } from '../postas/services/store.ts';
+import { extrasDelFeed, listarFeed } from '../postas/services/store.ts';
 import { postaJson } from '../postas/services/store.ts';
 import { handler } from '../../utils/handlers.ts';
 
-// Feed global con paginado en headers (limit default 20 máx 50, offset default 0).
+// Feed global con paginado en headers (limit default 20 máx 50, offset default 0)
+// y filtro ?zona= exacto; cada item suma n_mensajes, ultimos_mensajes (máx 2) y n_guardados.
 export const feedHandler = handler({
 	handler: async (c) => {
 		const limit = Math.min(50, Math.max(1, Number(c.req.query('limit') ?? 20) || 20));
 		const offset = Math.max(0, Number(c.req.query('offset') ?? 0) || 0);
-		const { filas, total } = await listarFeed(limit, offset);
+		const zona = c.req.query('zona')?.trim() || null;
+		const { filas, total } = await listarFeed(limit, offset, zona);
+		const extras = await extrasDelFeed(filas.map((r) => r.id));
 		c.header('X-Total-Count', String(total));
-		return c.json(filas.map((r) => postaJson(r)), 200);
+		return c.json(filas.map((r) => ({ ...postaJson(r), ...(extras[r.id] ?? {}) })), 200);
 	}
 });

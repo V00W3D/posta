@@ -1,7 +1,7 @@
 // TYPE: Declarative/Data
 // ROLE: Schema Drizzle fuente de verdad de las tablas (DDL vía drizzle/ + db:migrate).
-// RESPONSIBILITY: Declarar las 18 tablas del dominio para tipar queries y generar migraciones.
-// DEFINES: roles, sexes, device_types, categorias, zones, users, user_names, user_atributos, devices, sessions, refresh_tokens, user_tokens, postas, posta_items, posta_mensajes, plantillas, posta_borradores, posta_borrador_mensajes.
+// RESPONSIBILITY: Declarar las 19 tablas del dominio para tipar queries y generar migraciones.
+// DEFINES: roles, sexes, device_types, categorias, zones, users, user_names, user_atributos, devices, sessions, refresh_tokens, user_tokens, postas, posta_items, posta_mensajes, posta_guardados, plantillas, posta_borradores, posta_borrador_mensajes.
 
 import {
 	pgTable,
@@ -12,6 +12,7 @@ import {
 	jsonb,
 	doublePrecision,
 	smallint,
+	integer,
 	index,
 	uniqueIndex
 } from 'drizzle-orm/pg-core';
@@ -199,7 +200,8 @@ export const postas = pgTable(
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 		expiresAt: timestamp('expires_at', { withTimezone: true }),
-		estilo: jsonb('estilo').notNull().default({})
+		estilo: jsonb('estilo').notNull().default({}),
+		vistas: integer('vistas').notNull().default(0)
 	},
 	(t) => [index('idx_postas_author').on(t.authorId)]
 );
@@ -227,6 +229,21 @@ export const postaMensajes = pgTable('posta_mensajes', {
 	cuerpo: text('cuerpo').notNull(),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
+
+export const postaGuardados = pgTable(
+	'posta_guardados',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		userId: uuid('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		postaId: uuid('posta_id')
+			.notNull()
+			.references(() => postas.id, { onDelete: 'cascade' }),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [uniqueIndex('uq_posta_guardados_user_posta').on(t.userId, t.postaId)]
+);
 
 export const plantillas = pgTable('plantillas', {
 	id: uuid('id').primaryKey().defaultRandom(),

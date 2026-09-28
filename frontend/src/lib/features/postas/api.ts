@@ -39,7 +39,13 @@ export const postasApi = {
 
 	/** Mueve el papelito en el tablero común (cualquiera logueado). */
 	mover: (id: string, x: number, y: number): Promise<Posta> =>
-		http.patch<Posta>(`/postas/${id}/posicion`, { x, y })
+		http.patch<Posta>(`/postas/${id}/posicion`, { x, y }),
+
+	/** Guarda una posta (201/200 idempotente; requiere sesión). */
+	guardar: (id: string): Promise<void> => http.post<void>(`/postas/${id}/guardar`),
+
+	/** Saca una posta de guardadas (204; requiere sesión). */
+	desguardar: (id: string): Promise<void> => http.del<void>(`/postas/${id}/guardar`)
 };
 
 /** Chat por posta: feed cronológico, alta con detecciones y encuentro. */

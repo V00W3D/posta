@@ -37,9 +37,13 @@ export const worldApi = {
 	plots: (): Promise<Parcela[]> => http.get<Parcela[]>('/world/plots'),
 
 	/** Feed global paginado (limit 1–50, offset ≥ 0). Sin total en body:
-	 *  hay más mientras el lote venga lleno. */
-	feed: (limit = 20, offset = 0): Promise<Posta[]> =>
-		http.get<Posta[]>('/feed', { query: { limit, offset } }),
+	 *  hay más mientras el lote venga lleno. `zona` filtra exacto. */
+	feed: (limit = 20, offset = 0, zona?: string): Promise<Posta[]> =>
+		http.get<Posta[]>('/feed', { query: zona ? { limit, offset, zona } : { limit, offset } }),
+
+	/** Mis guardadas, paginadas igual que el feed (requiere sesión). */
+	guardados: (limit = 20, offset = 0): Promise<Posta[]> =>
+		http.get<Posta[]>('/cuenta/guardados', { query: { limit, offset } }),
 
 	/** Mis datos (todos, incluidos privados; requiere sesión). */
 	misAtributos: (): Promise<Atributo[]> => http.get<Atributo[]>('/cuenta/atributos'),

@@ -6,6 +6,7 @@
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { createResource } from '$lib/core/async.svelte';
 	import { worldApi } from '$lib/features/world/api';
 	import { session } from '$lib/stores/session.svelte';
@@ -32,6 +33,14 @@
 	let datosAbiertos = $state(false);
 	let centinela: HTMLDivElement | null = $state(null);
 
+	// Propósito: ?zona= filtra exacto en el backend; al cambiar se recarga
+	// el feed desde cero (paginación atada al filtro vigente).
+	let zona = $derived(page.url.searchParams.get('zona')?.trim() || '');
+	$effect(() => {
+		void zona;
+		void cargarFeed(true);
+	});
+
 	// Propósito: trae un lote del feed global y lo acumula; hay más mientras
 	// el lote venga lleno (el backend no devuelve total en el body).
 	async function cargarFeed(desdeCero = false) {
@@ -41,7 +50,7 @@
 			errorFeed = null;
 		} else trayendoMas = true;
 		try {
-			const lote = await worldApi.feed(LIMITE, offset);
+			const lote = await worldApi.feed(LIMITE, offset, zona || undefined);
 			feed = desdeCero ? lote : [...feed, ...lote];
 			hayMas = lote.length === LIMITE;
 		} catch (e) {
@@ -56,7 +65,6 @@
 
 	onMount(() => {
 		ciudad.load();
-		void cargarFeed(true);
 		observador = new IntersectionObserver(
 			(entradas) => {
 				if (entradas[0]?.isIntersecting && hayMas && !cargando && !trayendoMas && !errorFeed) {
@@ -78,6 +86,20 @@
 		toast.show('success', '¡Posta publicada!');
 		void cargarFeed(true);
 		ciudad.reload();
+	}
+
+	// Propósito: tras guardar/desguardar se refleja el toggle sin perder
+	// el scroll (flip local del item afectado).
+	function trasGuardar(id: string) {
+		feed = feed.map((p) =>
+			p.id === id
+				? {
+						...p,
+						guardada: !p.guardada,
+						n_guardados: Math.max(0, (p.n_guardados ?? 0) + (p.guardada ? -1 : 1))
+					}
+				: p
+		);
 	}
 
 	async function publicar() {
@@ -114,6 +136,18 @@
 			</button>
 
 			<h2 class="mb-2 mt-8 px-1 font-display text-lg font-bold text-ink-900">Lo último</h2>
+			{#if zona}
+				<p class="mb-2 px-1">
+					<button
+						type="button"
+						class="min-h-[44px] cursor-pointer rounded-none border border-ink-300 bg-paper-raised px-3 text-body font-bold text-ink-900 hover:border-brand"
+						aria-label={`Limpiar filtro de zona ${zona}`}
+						onclick={() => goto('/feed')}
+					>
+						Zona: {zona} ✕
+					</button>
+				</p>
+			{/if}
 			{#if cargando}
 				<div class="flex flex-col gap-3" aria-busy="true">
 					<Skeleton variant="rect" height="120px" />
@@ -144,7 +178,7 @@
 				<div class="flex flex-col divide-y divide-ink-200">
 					{#each feed as p (p.id)}
 						<div class="py-3 first:pt-0 last:pb-0">
-							<FeedCard posta={p} onresolver={() => cargarFeed(true)} />
+							<FeedCard posta={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} />
 						</div>
 					{/each}
 				</div>

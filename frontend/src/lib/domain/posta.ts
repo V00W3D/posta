@@ -182,6 +182,13 @@ export function normalizarEstilo(raw: unknown): PostaEstilo {
 	return { borde, intensidad, textura, fuente, tinta };
 }
 
+/** Mensaje resumido del preview del feed (máx 2, asc). */
+export interface UltimoMensaje {
+	author_username: string;
+	cuerpo: string;
+	created_at: string;
+}
+
 export interface Posta {
 	id: string;
 	author_id: string;
@@ -209,6 +216,14 @@ export interface Posta {
 	items: PostaItem[];
 	/** Estilo visual del papelito (backend lo normaliza con defaults). */
 	estilo: PostaEstilo;
+	/** Contadores del feed social (GET /feed, GET /cuenta/guardados). */
+	vistas?: number;
+	n_mensajes?: number;
+	n_guardados?: number;
+	/** true si la guardé yo (con sesión). */
+	guardada?: boolean;
+	/** Preview inline del chat (máx 2, asc). */
+	ultimos_mensajes?: UltimoMensaje[];
 }
 
 /** Un renglón de la plantilla de una categoría (GET /plantillas/:categoria). */

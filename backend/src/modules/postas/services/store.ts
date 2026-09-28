@@ -3,15 +3,15 @@
 // RESPONSIBILITY: Mapear filas a feed, validar items/estilo/zona e insertar la posta con eventos.
 // MAIN OPERATION: crearPosta valida e inserta (la usa POST /postas).
 
-import { and, asc, eq, isNotNull, isNull, or, gt, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, isNotNull, isNull, or, gt, inArray, sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
 import { decidirZona } from './zona.ts';
 import { normalizarEstilo } from './estilo.ts';
-import { categorias, plantillas, postaItems, postas, users, zones } from '../../../schema.ts';
+import { categorias, plantillas, postaGuardados, postaItems, postaMensajes, postas, users, zones } from '../../../schema.ts';
 
 export const COLUMNAS =
-	'id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, pos_x, pos_y, regla_resolucion, resolved, estilo, created_at, expires_at';
+	'id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, pos_x, pos_y, regla_resolucion, resolved, estilo, vistas, created_at, expires_at';
 
 export interface PostaRow {
 	id: string;
@@ -30,6 +30,7 @@ export interface PostaRow {
 	regla_resolucion: string;
 	resolved: boolean;
 	estilo: string;
+	vistas: number;
 	created_at: string;
 	expires_at: string | null;
 }
@@ -53,6 +54,7 @@ function columnasFeed() {
 		regla_resolucion: postas.reglaResolucion,
 		resolved: postas.resolved,
 		estilo: sql<string>`${postas.estilo}::TEXT`.as('estilo'),
+		vistas: postas.vistas,
 		created_at: postas.createdAt,
 		expires_at: postas.expiresAt
 	};
@@ -64,6 +66,16 @@ function baseFeed() {
 		.from(postas)
 		.innerJoin(users, eq(users.id, postas.authorId))
 		.innerJoin(categorias, eq(categorias.id, postas.categoriaId));
+}
+
+/** Base del feed para reusar en joins extra (guardados). */
+export function baseFeedFilas() {
+	return baseFeed();
+}
+
+/** Normalizar fila para reusar fuera del store. */
+export function normalizarFilaExport(r: Record<string, unknown>): PostaRow {
+	return normalizarFila(r);
 }
 
 /** Filtro de vigencia del feed activo (no borrada, no resuelta, no vencida). */
@@ -80,9 +92,11 @@ function normalizarFila(r: Record<string, unknown>): PostaRow {
 		created_at: unknown;
 		expires_at: unknown;
 		estilo: unknown;
+		vistas: unknown;
 	};
 	return {
 		...(r as unknown as PostaRow),
+		vistas: typeof o['vistas'] === 'number' ? (o['vistas'] as number) : Number(o['vistas'] ?? 0),
 		estilo: typeof o['estilo'] === 'string' ? (o['estilo'] as string) : JSON.stringify(o['estilo'] ?? {}),
 		created_at:
 			o['created_at'] instanceof Date ? o['created_at'].toISOString() : String(o['created_at']),
@@ -141,6 +155,7 @@ export function postaJson(r: PostaRow, items: unknown[] = []): Record<string, un
 		regla_resolucion: r.regla_resolucion,
 		resolved: r.resolved,
 		estilo,
+		vistas: r.vistas,
 		created_at: r.created_at,
 		expires_at: r.expires_at,
 		items
@@ -345,11 +360,15 @@ export async function itemsDe(postaId: string): Promise<Record<string, unknown>[
 }
 
 /** Feed global paginado: todas las no borradas con flag resolved (orden creada desc). */
+// Si zona viene no vacía filtra por postas.zone exacto.
 export async function listarFeed(
 	limit: number,
-	offset: number
+	offset: number,
+	zona?: string | null
 ): Promise<{ filas: PostaRow[]; total: string }> {
-	const filtro = eq(postas.deleted, false);
+	const conds = [eq(postas.deleted, false)];
+	if (zona) conds.push(eq(postas.zone, zona));
+	const filtro = and(...conds)!;
 	const filas = await baseFeed()
 		.where(filtro)
 		.orderBy(sql`"postas"."created_at" DESC`)
@@ -360,4 +379,45 @@ export async function listarFeed(
 		filas: (filas as Record<string, unknown>[]).map(normalizarFila),
 		total: String(conteo[0]?.total ?? '0')
 	};
+}
+
+// Extras del feed por lote (sin N+1): n_mensajes, ultimos_mensajes (máx 2 asc) y n_guardados.
+export async function extrasDelFeed(ids: string[]): Promise<Record<string, Record<string, unknown>>> {
+	const out: Record<string, Record<string, unknown>> = {};
+	for (const id of ids) out[id] = { n_mensajes: 0, ultimos_mensajes: [], n_guardados: 0 };
+	if (!ids.length) return out;
+	const conteos = await orm()
+		.select({ postaId: postaMensajes.postaId, total: sql<string>`COUNT(*)`.as('total') })
+		.from(postaMensajes)
+		.where(inArray(postaMensajes.postaId, ids))
+		.groupBy(postaMensajes.postaId);
+	for (const c of conteos) out[c.postaId]!.n_mensajes = Number(c.total);
+	const msgs = await orm()
+		.select({
+			postaId: postaMensajes.postaId,
+			cuerpo: postaMensajes.cuerpo,
+			createdAt: postaMensajes.createdAt,
+			authorUsername: users.username
+		})
+		.from(postaMensajes)
+		.innerJoin(users, eq(users.id, postaMensajes.authorId))
+		.where(inArray(postaMensajes.postaId, ids))
+		.orderBy(desc(postaMensajes.createdAt))
+		.limit(ids.length * 2);
+	const porPosta: Record<string, Array<{ author_username: string; cuerpo: string; created_at: string }>> = {};
+	for (const m of msgs) {
+		(porPosta[m.postaId] ??= []).push({
+			author_username: m.authorUsername,
+			cuerpo: m.cuerpo,
+			created_at: m.createdAt instanceof Date ? m.createdAt.toISOString() : String(m.createdAt)
+		});
+	}
+	for (const [id, lista] of Object.entries(porPosta)) out[id]!.ultimos_mensajes = lista.slice(0, 2).reverse();
+	const guards = await orm()
+		.select({ postaId: postaGuardados.postaId, total: sql<string>`COUNT(*)`.as('total') })
+		.from(postaGuardados)
+		.where(inArray(postaGuardados.postaId, ids))
+		.groupBy(postaGuardados.postaId);
+	for (const g of guards) out[g.postaId]!.n_guardados = Number(g.total);
+	return out;
 }
