@@ -8,8 +8,10 @@ describe('ciudad procedural', () => {
 	it('manzana varía pero acotada', () => {
 		const a = manzanaCaja(1, 2);
 		const b = manzanaCaja(5, 9);
-		expect(a.w).toBeGreaterThanOrEqual(130);
-		expect(a.w).toBeLessThanOrEqual(180);
+		expect(a.w).toBeGreaterThanOrEqual(180);
+		expect(a.w).toBeLessThanOrEqual(245);
+		expect(a.h).toBeGreaterThanOrEqual(150);
+		expect(a.h).toBeLessThanOrEqual(230);
 		expect(a.w !== b.w || a.h !== b.h).toBe(true);
 	});
 });

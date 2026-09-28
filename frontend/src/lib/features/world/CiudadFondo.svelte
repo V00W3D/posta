@@ -70,6 +70,74 @@
 
 	const ALTURA_MANZANA = 0.55;
 
+	// Propósito: fotos de perfil cacheadas por username para pintar la tapa
+	// del cubo ocupado. crossOrigin anonymous por CORS (picsum); si no carga,
+	// la tapa queda en tinta (fallback). Sin estado reactivo: el redraw llega
+	// solo cuando la imagen avisa que cargó.
+	const fotos = new Map<string, HTMLImageElement>();
+	const fotosFallidas = new Set<string>();
+	function fotoDe(username: string, url: string | null | undefined): HTMLImageElement | null {
+		if (!url) return null;
+		if (fotosFallidas.has(username)) return null;
+		const vieja = fotos.get(username);
+		if (vieja) {
+			if (vieja.dataset['url'] !== url) fotos.delete(username);
+			else return vieja.complete && vieja.naturalWidth > 0 ? vieja : null;
+		}
+		const img = new Image();
+		img.crossOrigin = 'anonymous';
+		img.decoding = 'async';
+		img.dataset['url'] = url;
+		img.onload = () => requestAnimationFrame(dibujar);
+		img.onerror = () => fotosFallidas.add(username);
+		img.src = url;
+		fotos.set(username, img);
+		return null;
+	}
+
+	// Propósito: tapa del cubo ocupado con la foto recortada al rombo; si no
+	// hay foto (o falló) pinta tinta plena. Efecto: la superficie ES la foto.
+	function tapaOcupada(
+		ctx: CanvasRenderingContext2D,
+		cx: number,
+		cy: number,
+		hw: number,
+		hd: number,
+		img: HTMLImageElement | null,
+		borde: string
+	) {
+		ctx.save();
+		ctx.beginPath();
+		ctx.moveTo(cx, cy - hd);
+		ctx.lineTo(cx + hw, cy);
+		ctx.lineTo(cx, cy + hd);
+		ctx.lineTo(cx - hw, cy);
+		ctx.closePath();
+		if (img) {
+			ctx.clip();
+			// Cover: la foto llena el bounding box del rombo.
+			const bw = hw * 2;
+			const bh = hd * 2;
+			const s = Math.max(bw / img.naturalWidth, bh / img.naturalHeight);
+			const dw = img.naturalWidth * s;
+			const dh = img.naturalHeight * s;
+			ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+		} else {
+			ctx.fillStyle = PALETA.loteFondo;
+			ctx.fill();
+		}
+		ctx.restore();
+		ctx.strokeStyle = borde;
+		ctx.lineWidth = 1.5;
+		ctx.beginPath();
+		ctx.moveTo(cx, cy - hd);
+		ctx.lineTo(cx + hw, cy);
+		ctx.lineTo(cx, cy + hd);
+		ctx.lineTo(cx - hw, cy);
+		ctx.closePath();
+		ctx.stroke();
+	}
+
 	function rombo(
 		ctx: CanvasRenderingContext2D,
 		cx: number,
@@ -245,8 +313,15 @@
 				ctx.restore();
 			}
 			cajas.push({ x: p.x - hw - 8, y: p.y - zh - hd - 8 - extra, w: hw * 2 + 16, h: hd * 2 + 16 + extra, username: pl.username });
-			// Tapa ocupada: rombo exacto de la tapa del cubo, sin achicar.
-			if (extra > 0) { prisma(ctx, p.x, p.y, hw, hd, zh + extra, PALETA.loteFondo, PALETA.manzanaMedia, PALETA.manzanaSombra); rombo(ctx, p.x, p.y - zh - extra, hw, hd, 'rgba(0,0,0,0)', PALETA.bordePlot); } else { rombo(ctx, p.x, p.y - zh, hw, hd, PALETA.loteFondo, sel || (resalto && ok) ? PALETA.bordePlot : PALETA.bordeManzana); }
+			// Tapa ocupada: la superficie ES la foto del dueño (fallback a tinta).
+			const img = fotoDe(pl.username, pl.foto_url);
+			const borde = sel || (resalto && ok) ? PALETA.bordePlot : PALETA.bordeManzana;
+			if (extra > 0) {
+				prisma(ctx, p.x, p.y, hw, hd, zh + extra, PALETA.loteFondo, PALETA.manzanaMedia, PALETA.manzanaSombra);
+				tapaOcupada(ctx, p.x, p.y - zh - extra, hw, hd, img, PALETA.bordePlot);
+			} else {
+				tapaOcupada(ctx, p.x, p.y - zh, hw, hd, img, borde);
+			}
 			ctx.restore();
 		}
 	}

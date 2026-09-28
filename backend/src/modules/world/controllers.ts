@@ -3,14 +3,14 @@
 // RESPONSIBILITY: Servir la ciudad pública, renombrar el terreno y los atributos con su visibilidad.
 // MAIN OPERATION: plotsHandler lista la ciudad; terrenoHandler renombra; atributosHandlers sirven el set (la ruta la pone routes.ts).
 
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../config/pgsql.ts';
 import { users } from '../../schema.ts';
 import { usuarioDe } from '../auth/guard.ts';
 import { handler } from '../../utils/handlers.ts';
-import { ciudad, validarTerreno } from './service.ts';
+import { ciudad, validarFotoUrl, validarTerreno } from './service.ts';
 import {
 	atributosPropios,
 	atributosPublicos,
@@ -72,6 +72,52 @@ export const atributosPublicosHandler = handler({
 	params: UsernameParam,
 	handler: async (c, { params }) => {
 		return c.json(await atributosPublicos(params.username), 200);
+	}
+});
+
+// GET /usuarios/:username/perfil: público (username, terreno, foto y visibles).
+export const perfilPublicoHandler = handler({
+	params: UsernameParam,
+	handler: async (c, { params }) => {
+		const db = orm();
+		const u = await db
+			.select({ username: users.username, terrenoNombre: users.terrenoNombre, fotoUrl: users.fotoUrl })
+			.from(users)
+			.where(and(eq(users.username, params.username), eq(users.deleted, false)))
+			.limit(1);
+		const row = u[0];
+		if (!row) throw new HTTPException(404, { message: 'No encontrado' });
+		return c.json(
+			{
+				username: row.username,
+				terreno_nombre: row.terrenoNombre ?? row.username,
+				foto_url: row.fotoUrl ?? null,
+				atributos: await atributosPublicos(params.username)
+			},
+			200
+		);
+	}
+});
+
+const FotoInput = v.object({ foto_url: v.optional(v.unknown(), null) });
+
+// PATCH /cuenta/foto: cambia la foto de perfil (URL http/https; vacía la borra).
+export const fotoHandler = handler({
+	body: FotoInput,
+	handler: async (c, { body }) => {
+		const me = usuarioDe(c);
+		const foto = validarFotoUrl(body.foto_url);
+		await orm().update(users).set({ fotoUrl: foto }).where(eq(users.id, me.userId));
+		return c.json({ foto_url: foto }, 200);
+	}
+});
+
+// GET /cuenta/foto: foto propia (para precargar el editor).
+export const miFotoHandler = handler({
+	handler: async (c) => {
+		const me = usuarioDe(c);
+		const u = await orm().select({ fotoUrl: users.fotoUrl }).from(users).where(eq(users.id, me.userId)).limit(1);
+		return c.json({ foto_url: u[0]?.fotoUrl ?? null }, 200);
 	}
 });
 

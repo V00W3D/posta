@@ -9,6 +9,8 @@
 	 */
 	import { createAction, createResource } from '$lib/core/async.svelte';
 	import { worldApi } from '$lib/features/world/api';
+	import { urlSegura } from '$lib/utils/format';
+	import { validateFoto } from '$lib/utils/validation';
 	import {
 		MAX_ATRIBUTOS,
 		normalizarSet,
@@ -29,16 +31,25 @@
 	let { open, onclose, onguardado }: Props = $props();
 
 	const mios = createResource(worldApi.misAtributos);
+	const miFoto = createResource(worldApi.miFoto);
 	let filas: AtributoEdit[] = $state([]);
+	let foto: string = $state('');
 
 	// Propósito: clona lo del backend al abrir para editar sin mutar caché.
 	// Falla si: el backend cae y se edita en vacío (se avisa y no se pisa).
 	$effect(() => {
-		if (open) mios.load();
+		if (open) {
+			mios.load();
+			miFoto.load();
+		}
 	});
 	$effect(() => {
 		if (mios.data) filas = mios.data.map((a) => ({ ...a }));
 	});
+	$effect(() => {
+		if (miFoto.data) foto = miFoto.data.foto_url ?? '';
+	});
+	let fotoVista = $derived(urlSegura(foto.trim()));
 
 	function agregar() {
 		if (filas.length >= MAX_ATRIBUTOS) {
@@ -63,6 +74,11 @@
 
 	function enviar(e: SubmitEvent) {
 		e.preventDefault();
+		const malFoto = validateFoto(foto || undefined);
+		if (malFoto) {
+			toast.show('error', malFoto);
+			return;
+		}
 		const mal = validarSetAtributos(filas);
 		if (mal) {
 			toast.show('error', mal);
@@ -70,6 +86,14 @@
 		}
 		guardar.run(normalizarSet(filas));
 	}
+
+	// Propósito: guarda solo la foto (PATCH /cuenta/foto); la tapa del cubo
+	// la dibuja. Si falla, la foto anterior queda intacta en el backend.
+	const guardarFoto = createAction((url: string) => worldApi.guardarFoto(url), {
+		ok: 'Tu foto quedó guardada',
+		fallback: 'No se pudo guardar tu foto',
+		onDone: () => onguardado?.()
+	});
 </script>
 
 <Modal {open} title="Mis datos" {onclose}>
@@ -80,6 +104,38 @@
 		<Button variant="secondary" onclick={() => mios.reload()}>Reintentar</Button>
 	{:else}
 		<form onsubmit={enviar} class="space-y-3">
+			<div class="rounded-md border border-ink-300 p-2">
+				<Input
+					label="Mi foto (URL)"
+					bind:value={foto}
+					maxlength={500}
+					placeholder="https://…"
+					inputmode="url"
+				/>
+				{#if fotoVista}
+					<img
+						src={fotoVista}
+						alt="Vista previa de tu foto"
+						class="mt-2 h-16 w-16 rounded-full border border-ink-300 object-cover"
+						loading="lazy"
+					/>
+				{/if}
+				<Button
+					variant="secondary"
+					onclick={() => {
+						const mal = validateFoto(foto || undefined);
+						if (mal) {
+							toast.show('error', mal);
+							return;
+						}
+						guardarFoto.run(foto.trim());
+					}}
+					loading={guardarFoto.pending}
+					disabled={guardarFoto.pending}
+				>
+					{guardarFoto.pending ? 'Guardando foto…' : 'Guardar foto'}
+				</Button>
+			</div>
 			<p class="text-caption text-ink-600">
 				Contá lo que quieras mostrar en el mapa ({filas.length}/{MAX_ATRIBUTOS}). Lo
 				marcado como visible lo ve toda la gente.

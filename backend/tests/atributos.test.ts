@@ -2,6 +2,7 @@
 // TYPE: Functional — tests de user_atributos (validarSet puro + endpoints con DB real).
 import { describe, test, expect, beforeAll } from 'bun:test';
 import { validarSet, normalizarClave } from '../src/modules/world/atributos.ts';
+import { validarFotoUrl } from '../src/modules/world/service.ts';
 import { createApp } from '../src/config/http.ts';
 
 describe('atributos (puro)', () => {
@@ -13,6 +14,17 @@ describe('atributos (puro)', () => {
 		expect(() => validarSet([{ clave: '', valor: 'y' }])).toThrow();
 		expect(() => validarSet([{ clave: 'a', valor: 'b' }, { clave: ' A ', valor: 'c' }])).toThrow();
 		expect(() => validarSet(Array.from({ length: 21 }, (_, i) => ({ clave: `c${i}`, valor: 'v' })))).toThrow();
+	});
+	test('foto: http/https vale, resto 400; vacía borra', () => {
+		expect(validarFotoUrl('https://ejemplo.com/yo.jpg')).toBe('https://ejemplo.com/yo.jpg');
+		expect(validarFotoUrl('http://ejemplo.com/a.png')).toBe('http://ejemplo.com/a.png');
+		expect(validarFotoUrl(null)).toBeNull();
+		expect(validarFotoUrl('   ')).toBeNull();
+		expect(() => validarFotoUrl('javascript:alert(1)')).toThrow();
+		expect(() => validarFotoUrl('data:image/png;base64,x')).toThrow();
+		expect(() => validarFotoUrl('/fotos/a.jpg')).toThrow();
+		expect(() => validarFotoUrl('ftp://x.com/a.jpg')).toThrow();
+		expect(() => validarFotoUrl(123)).toThrow();
 	});
 });
 
@@ -62,8 +74,24 @@ describe('atributos (db)', () => {
 		expect((valores.body as Array<{ valor: string }>).some((v) => v.valor === 'Lentejas')).toBe(true);
 		expect((await req('/mapa/valores')).status).toBe(400);
 		const plots = await req('/world/plots');
-		const mio = (plots.body as Array<{ username: string; atributos: Array<{ clave: string }> }>).find((p) => p.username === U);
+		const mio = (plots.body as Array<{ username: string; foto_url: string | null; atributos: Array<{ clave: string }> }>).find((p) => p.username === U);
 		expect(mio?.atributos.map((a) => a.clave)).toEqual(['guiso']);
+		expect('foto_url' in (mio as object)).toBe(true);
+	});
+	gate('PATCH /cuenta/foto valida y persiste; perfil público la expone', async () => {
+		const auth = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
+		const mala = await req('/cuenta/foto', { method: 'PATCH', headers: auth, body: JSON.stringify({ foto_url: 'javascript:alert(1)' }) });
+		expect(mala.status).toBe(400);
+		const ok = await req('/cuenta/foto', { method: 'PATCH', headers: auth, body: JSON.stringify({ foto_url: 'https://ejemplo.com/yo.jpg' }) });
+		expect(ok.status).toBe(200);
+		expect((ok.body as { foto_url: string }).foto_url).toBe('https://ejemplo.com/yo.jpg');
+		const perfil = await req(`/usuarios/${U}/perfil`);
+		expect(perfil.status).toBe(200);
+		expect((perfil.body as { foto_url: string }).foto_url).toBe('https://ejemplo.com/yo.jpg');
+		const borra = await req('/cuenta/foto', { method: 'PATCH', headers: auth, body: JSON.stringify({ foto_url: '' }) });
+		expect((borra.body as { foto_url: null }).foto_url).toBeNull();
+		expect((await req('/usuarios/fantasma-xyz/perfil')).status).toBe(404);
+		expect((await req('/cuenta/foto', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ foto_url: 'https://x.com/a.jpg' }) })).status).toBe(401);
 	});
 });
 

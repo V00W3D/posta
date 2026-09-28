@@ -21,6 +21,7 @@ export function plotDe(indice: number): { x: number; y: number } {
 export interface Parcela {
 	username: string;
 	terreno_nombre: string;
+	foto_url: string | null;
 	plot: { x: number; y: number };
 	n_postas: number;
 	atributos: Array<{ clave: string; valor: string }>;
@@ -33,6 +34,7 @@ export async function ciudad(): Promise<Parcela[]> {
 		.select({
 			username: users.username,
 			terrenoNombre: users.terrenoNombre,
+			fotoUrl: users.fotoUrl,
 			id: users.id
 		})
 		.from(users)
@@ -49,6 +51,7 @@ export async function ciudad(): Promise<Parcela[]> {
 	return filas.map((f, i) => ({
 		username: f.username,
 		terreno_nombre: f.terrenoNombre ?? f.username,
+		foto_url: f.fotoUrl ?? null,
 		plot: plotDe(i),
 		n_postas: porAutor.get(f.id) ?? 0,
 		atributos: (visibles.get(f.id) ?? []).map(sinVisible)
@@ -62,5 +65,30 @@ export function validarTerreno(nombre: string): string {
 		throw new HTTPException(400, {
 			message: 'Datos inválidos: terreno_nombre: de 3 a 30 caracteres'
 		});
+	return v;
+}
+
+/** Valida la foto de perfil: vacía/null la borra; si hay algo debe ser
+ *  URL http/https absoluta (espejo de urlSegura+validateFoto del frontend).
+ *  Caso previsible → 400 con mensaje, no caída. */
+export function validarFotoUrl(raw: unknown): string | null {
+	if (raw === null || raw === undefined) return null;
+	if (typeof raw !== 'string')
+		throw new HTTPException(400, { message: 'Datos inválidos: foto_url: tiene que ser una URL http/https' });
+	const v = raw.trim();
+	if (!v) return null;
+	if (v.length > 500)
+		throw new HTTPException(400, { message: 'Datos inválidos: foto_url: como mucho 500 caracteres' });
+	const baja = v.toLowerCase();
+	if (baja.startsWith('javascript:') || baja.startsWith('data:') || baja.startsWith('vbscript:'))
+		throw new HTTPException(400, { message: 'Datos inválidos: foto_url: tiene que ser una URL http/https' });
+	let u: URL;
+	try {
+		u = new URL(v);
+	} catch {
+		throw new HTTPException(400, { message: 'Datos inválidos: foto_url: tiene que ser una URL http/https' });
+	}
+	if (u.protocol !== 'http:' && u.protocol !== 'https:')
+		throw new HTTPException(400, { message: 'Datos inválidos: foto_url: tiene que ser una URL http/https' });
 	return v;
 }

@@ -16,6 +16,7 @@
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
+	import { urlSegura } from '$lib/utils/format';
 
 	let username = $derived(page.params.username ?? '');
 	const ciudad = createResource(worldApi.plots);
@@ -26,6 +27,7 @@
 
 	let parcela = $derived((ciudad.data ?? []).find((p) => p.username === username) ?? null);
 	let inicial = $derived(username.trim().charAt(0).toUpperCase() || '?');
+	let fotoCasa = $derived(urlSegura(parcela?.foto_url ?? null));
 
 	// Propósito: trae hasta 100 del feed global y filtra por autor (el
 	// backend no pagina por autor). Si falla, la casa igual se muestra.
@@ -99,12 +101,20 @@
 	{:else}
 		<section class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-5" aria-label={`Casa de ${username}`}>
 			<div class="flex items-center gap-3">
-				<span
-					class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand font-display text-2xl font-black text-white"
-					aria-hidden="true"
-				>
-					{inicial}
-				</span>
+				{#if fotoCasa}
+					<img
+						src={fotoCasa}
+						alt={`Foto de ${username}`}
+						class="h-14 w-14 shrink-0 rounded-full border border-ink-300 object-cover"
+					/>
+				{:else}
+					<span
+						class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand font-display text-2xl font-black text-white"
+						aria-hidden="true"
+					>
+						{inicial}
+					</span>
+				{/if}
 				<div class="min-w-0">
 					<h1 class="truncate font-display text-2xl font-black text-ink-900">{username}</h1>
 					<p class="truncate text-body text-ink-700">{parcela.terreno_nombre}</p>
@@ -133,7 +143,7 @@
 			{/if}
 		</section>
 
-		<h2 class="mt-5 mb-2 font-display text-lg font-bold text-ink-900">
+		<h2 id="postas" class="mt-5 mb-2 font-display text-lg font-bold text-ink-900">
 			Postas de {username}
 		</h2>
 		{#if cargandoPostas}

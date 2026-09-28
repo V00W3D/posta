@@ -71,6 +71,7 @@ export const users = pgTable('users', {
 		.notNull()
 		.references(() => roles.id),
 	terrenoNombre: text('terreno_nombre'),
+	fotoUrl: text('foto_url'),
 	sexId: uuid('sex_id').references(() => sexes.id),
 	deleted: boolean('deleted').notNull().default(false),
 	deletedAt: timestamp('deleted_at', { withTimezone: true }),

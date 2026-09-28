@@ -1,16 +1,19 @@
 <script lang="ts">
 /**
  * @component CasaCard
- * @description Card chica de la casa: avatar con inicial, terreno,
- *              atributos visibles, conteo de postas y visita a su casa.
+ * @description Card de la casa en la esquina superior izquierda: avatar con
+ *              foto si hay (si no inicial), nombre, terreno, atributos
+ *              visibles como chips, conteo de postas, "Ver sus postas" y
+ *              "Visitar casa" (/user/:username).
  *
- * @prop {Parcela} parcela - Terreno seleccionado (user, nombre, postas).
+ * @prop {Parcela} parcela - Terreno seleccionado (user, nombre, foto, postas).
  * @prop {Array<{clave:string;valor:string}>} atributos - Datos visibles.
  * @prop {() => void} oncerrar - Cierra con X/Escape/click afuera.
  */
 import { onMount } from 'svelte';
 import { goto } from '$app/navigation';
 import type { Parcela } from '$lib/features/world/api';
+import { urlSegura } from '$lib/utils/format';
 
 interface Props {
 	parcela: Parcela;
@@ -21,6 +24,7 @@ interface Props {
 let { parcela, atributos = [], oncerrar }: Props = $props();
 
 let inicial = $derived(parcela.username.trim().charAt(0).toUpperCase() || 'V');
+let foto = $derived(urlSegura(parcela.foto_url ?? null));
 let btnCerrar: HTMLButtonElement | undefined = $state();
 
 // Propósito: al abrir, el foco cae en el botón cerrar para teclado.
@@ -35,15 +39,27 @@ onMount(() => btnCerrar?.focus());
 >
 	<div class="flex items-start justify-between gap-2">
 		<div class="flex items-center gap-2">
-			<span
-				class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand font-display text-lg font-black text-white"
-				aria-hidden="true"
-			>
-				{inicial}
-			</span>
+			{#if foto}
+				<img
+					src={foto}
+					alt={`Foto de ${parcela.username}`}
+					class="h-10 w-10 shrink-0 rounded-full border border-ink-300 object-cover"
+					loading="lazy"
+				/>
+			{:else}
+				<span
+					class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand font-display text-lg font-black text-white"
+					aria-hidden="true"
+				>
+					{inicial}
+				</span>
+			{/if}
 			<div class="min-w-0">
 				<p class="truncate text-body font-bold text-ink-900">{parcela.username}</p>
 				<p class="truncate text-caption text-ink-700">{parcela.terreno_nombre}</p>
+				<p class="text-caption text-ink-600">
+					Terreno {parcela.plot.x},{parcela.plot.y}
+				</p>
 			</div>
 		</div>
 		<button
@@ -68,13 +84,22 @@ onMount(() => btnCerrar?.focus());
 	<p class="mt-2 text-caption text-ink-700">
 		{parcela.n_postas === 1 ? '1 posta publicada' : `${parcela.n_postas} postas publicadas`}
 	</p>
-	<button
-		type="button"
-		class="mt-2 w-full cursor-pointer rounded-md bg-brand px-3 py-2 text-body font-bold text-white hover:brightness-110"
-		onclick={() => goto(`/user/${parcela.username}`)}
-	>
-		Visitar su casa
-	</button>
+	<div class="mt-2 flex gap-2">
+		<button
+			type="button"
+			class="flex-1 cursor-pointer rounded-md border border-brand px-3 py-2 text-body font-bold text-brand hover:bg-paper"
+			onclick={() => goto(`/user/${parcela.username}#postas`)}
+		>
+			Ver sus postas
+		</button>
+		<button
+			type="button"
+			class="flex-1 cursor-pointer rounded-md bg-brand px-3 py-2 text-body font-bold text-white hover:brightness-110"
+			onclick={() => goto(`/user/${parcela.username}`)}
+		>
+			Visitar casa
+		</button>
+	</div>
 </div>
 
 <style>
