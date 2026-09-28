@@ -13,7 +13,6 @@
 	import { authApi } from '$lib/features/auth/api';
 	import { toast } from '$lib/stores/toast.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
-	import CiudadFondo from '$lib/features/world/CiudadFondo.svelte';
 	import MisDatos from '$lib/features/world/MisDatos.svelte';
 	import NavFlotante from '$lib/features/world/NavFlotante.svelte';
 	import PostaForm from '$lib/features/postas/PostaForm.svelte';
@@ -151,17 +150,11 @@
 
 <svelte:head><title>Feed — Posta</title></svelte:head>
 
-<div class="relative flex h-dvh flex-col overflow-hidden">
-	<!-- Fondo ambiente: la ciudad REAL vacía (sin ocupadas) a la deriva en
-	loop infinito y uniforme. Escala a 1M de users: no dibuja datos. -->
-	<div class="fondo-ciudad absolute inset-0" aria-hidden="true">
-		<CiudadFondo parcelas={[]} deriva />
-	</div>
-
+<div class="relative flex h-dvh flex-col overflow-hidden bg-ink-200">
 	<NavFlotante vista="feed" />
 
 	<main class="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto pt-4 pr-3 pb-4 pl-64">
-		<div class="anim-entrada w-[95%] rounded-none border border-ink-300 bg-paper p-4 shadow-lg sm:w-[80%] sm:max-w-5xl">
+		<div class="anim-entrada w-[95%] rounded-none border-2 border-ink-700 bg-paper p-4 sm:w-[80%] sm:max-w-5xl">
 			{#if session.autenticado}
 				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
 					<p class="text-caption text-ink-700">Hola, <strong>{session.username}</strong></p>
@@ -307,28 +300,8 @@
 			opacity: 1;
 		}
 	}
-	/* Fondo: UNA caja iso 3D como tile repetido, en loop uniforme (una sola
-	 * velocidad, sin parallax ni capas). Sin canvas ni datos: escala a
-	 * cualquier cantidad de users. El período es el tamaño del tile
-	 * (128×128), sin saltos. */
-	.fondo-cubos {
-		background-color: #e8eef2;
-		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Cpolygon points='48,8 92,30 48,52 4,30' fill='%23f5f1ea' stroke='%234a6079' stroke-width='1.5'/%3E%3Cpolygon points='4,30 48,52 48,96 4,74' fill='%23c9bda3' stroke='%234a6079' stroke-width='1.5'/%3E%3Cpolygon points='92,30 48,52 48,96 92,74' fill='%237a8fa3' stroke='%234a6079' stroke-width='1.5'/%3E%3C/svg%3E");
-		animation: deriva-fondo 16s linear infinite;
-	}
-	@keyframes deriva-fondo {
-		from {
-			background-position: 0 0;
-		}
-		to {
-			background-position: 128px 128px;
-		}
-	}
 	@media (prefers-reduced-motion: reduce) {
 		.anim-entrada {
-			animation: none;
-		}
-		.fondo-cubos {
 			animation: none;
 		}
 	}
