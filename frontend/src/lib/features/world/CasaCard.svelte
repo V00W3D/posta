@@ -25,6 +25,20 @@ let { parcela, atributos = [], oncerrar }: Props = $props();
 
 let inicial = $derived(parcela.username.trim().charAt(0).toUpperCase() || 'V');
 let foto = $derived(urlSegura(parcela.foto_url ?? null));
+// ID estable del terreno (deriva del plot, no del índice en la lista).
+let idTerreno = $derived(`T-${parcela.plot.x}-${parcela.plot.y}`);
+let copiado = $state(false);
+
+// Propósito: copia el ID del terreno; el "¡Copiado!" se anuncia por lector.
+async function copiarId(): Promise<void> {
+	try {
+		await navigator.clipboard.writeText(idTerreno);
+	} catch {
+		// Portapapeles no disponible: igual se confirma lo que hay que copiar.
+	}
+	copiado = true;
+	setTimeout(() => (copiado = false), 1500);
+}
 let btnCerrar: HTMLButtonElement | undefined = $state();
 
 // Propósito: al abrir, el foco cae en el botón cerrar para teclado.
@@ -58,7 +72,16 @@ onMount(() => btnCerrar?.focus());
 				<p class="truncate text-body font-bold text-ink-900">{parcela.username}</p>
 				<p class="truncate text-caption text-ink-700">{parcela.terreno_nombre}</p>
 				<p class="text-caption text-ink-600">
-					Terreno {parcela.plot.x},{parcela.plot.y}
+					<button
+						type="button"
+						class="cursor-pointer underline decoration-dotted hover:text-brand"
+						title="Copiar ID del terreno"
+						aria-label="Copiar ID del terreno {idTerreno}"
+						onclick={copiarId}
+					>
+						Terreno {idTerreno}
+					</button>
+					{#if copiado}<span class="ml-1 text-success" role="status">¡Copiado!</span>{/if}
 				</p>
 			</div>
 		</div>
@@ -85,13 +108,6 @@ onMount(() => btnCerrar?.focus());
 		{parcela.n_postas === 1 ? '1 posta publicada' : `${parcela.n_postas} postas publicadas`}
 	</p>
 	<div class="mt-2 flex gap-2">
-		<button
-			type="button"
-			class="flex-1 cursor-pointer rounded-md border border-brand px-3 py-2 text-body font-bold text-brand hover:bg-paper"
-			onclick={() => goto(`/user/${parcela.username}#postas`)}
-		>
-			Ver sus postas
-		</button>
 		<button
 			type="button"
 			class="flex-1 cursor-pointer rounded-md bg-brand px-3 py-2 text-body font-bold text-white hover:brightness-110"

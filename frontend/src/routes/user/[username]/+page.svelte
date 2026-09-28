@@ -134,7 +134,7 @@
 				</ul>
 			{/if}
 			<p class="mt-3 text-caption text-ink-700">
-				{parcela.n_postas === 1 ? '1 posta publicada' : `${parcela.n_postas} postas publicadas`} · Terreno {parcela.plot.x},{parcela.plot.y}
+				{parcela.n_postas === 1 ? '1 posta publicada' : `${parcela.n_postas} postas publicadas`} · Terreno T-{parcela.plot.x}-{parcela.plot.y}
 			</p>
 			{#if postas.length > 0}
 				<p class="mt-3 text-body text-ink-700">

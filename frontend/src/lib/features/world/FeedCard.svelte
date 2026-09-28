@@ -60,7 +60,7 @@
 				{#if terreno && terreno !== posta.author_username}
 					<span> · {terreno}</span>
 				{:else if parcela}
-					<span> · Terreno {parcela}</span>
+					<span> · Terreno T-{parcela}</span>
 				{/if}
 				{#if posta.resolved}
 					<span> · Resuelta</span>
