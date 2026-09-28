@@ -64,7 +64,11 @@
 	// Efecto: extrusión más alta + sombra, anulado con reduced-motion.
 	let hover = $state<string | null>(null);
 	let elev = $state(0);
-	const ELEV_MAX = 14;
+	const ELEV_MAX = 30;
+	// Propósito: cubo clickeado queda seleccionado (estirado fijo con borde
+	// propio) aunque el hover pase a otro; click en vacío lo suelta.
+	// Efecto: hover y selección conviven sin pisarse (multi después).
+	let elegido = $state<string | null>(null);
 	// Propósito: zoom con ruedita centrado en el cursor (0.5–2.5).
 	// Qué falla si: diverge de proy/hit-test y el click abre otro terreno.
 	// Efecto: escala el dibujo y ajusta la cámara para fijar el punto bajo el cursor.
@@ -124,12 +128,12 @@
 		ctx.closePath();
 		if (img) {
 			ctx.clip();
-			// Fit: la foto se ve entera; el fondo de tinta rellena el rombo.
+			// Cover: la foto ocupa TODA la superficie (se recorta lo que sobra).
 			ctx.fillStyle = PALETA.loteFondo;
 			ctx.fillRect(cx - hw, cy - hd, hw * 2, hd * 2);
 			const bw = hw * 2;
 			const bh = hd * 2;
-			const s = Math.min(bw / img.naturalWidth, bh / img.naturalHeight);
+			const s = Math.max(bw / img.naturalWidth, bh / img.naturalHeight);
 			const dw = img.naturalWidth * s;
 			const dh = img.naturalHeight * s;
 			ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
@@ -316,14 +320,14 @@
 			const zh = ALTURA_MANZANA * 12 * zoom;
 			const sel = seleccion === pl.username;
 			const ok = resalto ? coincide(pl) : true;
-			// Elevación solo en el cubo con hover: la base queda fija y zh crece (extrusión).
-			const extra = hover === pl.username ? elev : 0;
+			// Elevación: el elegido queda estirado fijo; el hover estira temporal.
+			const extra = elegido === pl.username ? ELEV_MAX : hover === pl.username ? elev : 0;
 			ctx.save();
 			if (resalto && !ok) ctx.globalAlpha = 0.35;
 			cajas.push({ x: p.x - hw - 8, y: p.y - zh - hd - 8 - extra, w: hw * 2 + 16, h: hd * 2 + 16 + extra, username: pl.username });
 			// Tapa ocupada: la superficie ES la foto del dueño (fallback a tinta).
 			const img = fotoDe(pl.username, pl.foto_url);
-			const borde = sel || (resalto && ok) ? PALETA.bordePlot : PALETA.bordeManzana;
+			const borde = sel || elegido === pl.username || (resalto && ok) ? PALETA.bordePlot : PALETA.bordeManzana;
 			if (extra > 0) {
 				prisma(ctx, p.x, p.y, hw, hd, zh + extra, PALETA.loteFondo, PALETA.manzanaMedia, PALETA.manzanaSombra);
 				tapaOcupada(ctx, p.x, p.y - zh - extra, hw, hd, img, PALETA.bordePlot);
@@ -345,6 +349,7 @@
 		void explorable;
 		void hover;
 		void elev;
+		void elegido;
 		requestAnimationFrame(dibujar);
 	});
 
@@ -423,6 +428,9 @@
 
 	function alClick(e: MouseEvent) {
 		if (!explorable || !lienzo) return;
+		// Click post-arrastre no selecciona: solo el click quieto (<6px).
+		const mov = Math.hypot(e.clientX - ultimo.x, e.clientY - ultimo.y);
+		if (mov > 6) return;
 		const r = lienzo.getBoundingClientRect();
 		const px = e.clientX - r.left;
 		const py = e.clientY - r.top;
@@ -432,10 +440,12 @@
 		for (let i = cajas.length - 1; i >= 0; i--) {
 			const c = cajas[i];
 			if (px >= c.x && px <= c.x + c.w && py >= c.y && py <= c.y + c.h) {
+				elegido = c.username;
 				onterreno?.(c.username);
 				return;
 			}
 		}
+		elegido = null;
 	}
 
 	// Propósito: click derecho en terreno ocupado abre el menú Visitar;
