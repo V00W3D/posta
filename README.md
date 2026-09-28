@@ -174,7 +174,7 @@ pg_dump -h 127.0.0.1 -U posta -d posta --data-only \
 cd backend && PG_DB=posta_test PORT=8081 bun run dev &
 # 2. Frontend
 cd frontend && VITE_API_URL=http://127.0.0.1:8081 bun run dev &
-# 3. Smoke (7 aserciones: landing, world, feed+API, redirect legacy /tablero→/world,
+# 3. Smoke (7 aserciones: redirect raíz→feed, world legacy, feed+API, redirect legacy /tablero→feed,
 #    salud de la API, register/login/publicar/logout por UI)
 cd frontend && bun run e2e:smoke
 # Con otras URLs: BASE_URL=http://127.0.0.1:1420 API_URL=http://127.0.0.1:8081 bun run e2e:smoke

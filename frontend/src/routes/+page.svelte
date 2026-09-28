@@ -1,120 +1,23 @@
 <script lang="ts">
 	/**
 	 * @component Page
-	 * @description Landing del mundo: propuesta, cómo funciona y
-	 *              accesos al mundo y al registro. Sin datos vivos.
+	 * @description Raíz: sin landing, la app arranca en el feed.
 	 */
+	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import Button from '$lib/design-system/primitives/Button.svelte';
+
+	onMount(() => {
+		void goto('/feed', { replaceState: true });
+	});
 </script>
 
 <svelte:head>
-	<title>Posta — tu perfil en una ciudad compartida</title>
-	<meta
-		name="description"
-		content="Posta — tu perfil en una ciudad compartida: publicás lo tuyo y te visitan."
-	/>
+	<title>Posta</title>
+	<meta http-equiv="refresh" content="0;url=/feed" />
 </svelte:head>
 
-<header class="border-b border-ink-300 bg-paper px-4 py-3">
-	<div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
-		<p class="font-display text-2xl font-black tracking-tight text-ink-900">Posta</p>
-		<div class="flex shrink-0 gap-2">
-			<Button variant="secondary" size="sm" onclick={() => goto('/register')}>Registrarse</Button>
-			<Button variant="brand" size="sm" onclick={() => goto('/login')}>Entrar</Button>
-		</div>
-	</div>
-</header>
-
-<main class="mx-auto max-w-5xl px-4 sm:px-6">
-	<!-- Hero -->
-	<section class="py-12 text-center sm:py-24" aria-labelledby="hero">
-		<p class="type-kicker">Tu perfil en una ciudad compartida · sin algoritmos</p>
-		<h1
-			id="hero"
-			class="mx-auto mt-3 max-w-3xl font-display text-3xl font-black tracking-tight text-balance text-ink-900 sm:text-6xl"
-		>
-			Tu perfil en una ciudad compartida
-		</h1>
-		<p class="mx-auto mt-4 max-w-xl text-body leading-relaxed text-ink-600 sm:text-body-lg">
-			Lo que vendés, buscás, encontraste o querés avisar, pegado en el plano que mira toda la gente.
-			Publicás lo tuyo y te visitan, con ubicación verificada y sin algoritmos en el medio.
-		</p>
-		<div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
-			<Button variant="brand" size="lg" onclick={() => goto('/mapa')}>Abrir el mapa</Button>
-			<a href="/register" class="min-h-[44px] px-4 py-3 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand">Crear mi cuenta</a>
-		</div>
-		<p class="mt-4 text-caption text-ink-600">Entrás sin cuenta a mirar · publicás con cuenta en 2 clics</p>
-	</section>
-
-	<!-- Cómo funciona -->
-	<section class="grid gap-4 py-4 pb-12 sm:grid-cols-3 sm:gap-6 sm:pb-16" aria-label="Cómo funciona">
-		<article class="rounded-md border border-ink-300 bg-paper-raised p-5 shadow-sm">
-			<p class="text-micro font-bold text-ink-600">1 · Publicá</p>
-			<h2 class="mt-2 font-display text-xl font-bold">Contá qué necesitás</h2>
-			<p class="mt-2 text-caption leading-relaxed text-ink-600">
-				Escribí tu aviso con foto si vendés algo y confirmá que estás en tu zona.
-			</p>
-		</article>
-		<article class="rounded-md border border-ink-300 bg-paper-raised p-5 shadow-sm">
-			<p class="text-micro font-bold text-ink-600">2 · Pegá</p>
-			<h2 class="mt-1 font-display text-xl font-bold">Tu aviso queda en el plano</h2>
-			<p class="mt-2 text-caption text-ink-600">
-				Queda en tu perfil, a la vista de toda la gente.
-			</p>
-		</article>
-		<article class="rounded-md border border-ink-300 bg-paper-raised p-5 shadow-sm">
-			<p class="text-micro font-bold text-ink-600">3 · Cara a cara</p>
-			<h2 class="mt-1 font-display text-xl font-bold">Te escribe la gente</h2>
-			<p class="mt-2 text-caption text-ink-600">
-				Responden tu aviso por chat y arreglan la entrega por acá.
-			</p>
-		</article>
-	</section>
-
-	<!-- Muestra honesta: papelitos de ejemplo, no datos reales -->
-	<section class="pb-16" aria-label="Cómo se ve el mundo">
-		<h2 class="text-center font-display text-2xl font-bold">Así se ve el mundo</h2>
-		<p class="mt-1 text-center text-caption text-ink-600">
-			Ejemplos ilustrativos — los avisos reales están en el feed.
-		</p>
-		<div class="mt-5 grid gap-4 sm:grid-cols-3" aria-hidden="true">
-			<div class="rounded-md border border-ink-300 bg-paper-raised p-4">
-				<p class="text-micro font-bold text-ink-600">Vendo</p>
-				<p class="mt-1 font-bold">Bici playera rodado 28</p>
-				<p class="mt-1 text-caption text-ink-600">Ejemplo ilustrativo</p>
-			</div>
-			<div class="rounded-md border border-ink-300 bg-paper-raised p-4">
-				<p class="text-micro font-bold text-ink-600">Encontrado</p>
-				<p class="mt-1 font-bold">Llaves con llavero azul</p>
-				<p class="mt-1 text-caption text-ink-600">Ejemplo ilustrativo</p>
-			</div>
-			<div class="rounded-md border border-ink-300 bg-paper-raised p-4">
-				<p class="text-micro font-bold text-ink-600">Aviso</p>
-				<p class="mt-1 font-bold">Corte de agua el jueves</p>
-				<p class="mt-1 text-caption text-ink-600">Ejemplo ilustrativo</p>
-			</div>
-		</div>
-		<p class="mt-6 text-center">
-			<a href="/mapa" class="text-body font-semibold underline hover:text-brand">
-				Ver el mapa →
-			</a>
-		</p>
-	</section>
+<main class="mx-auto max-w-xl px-4 py-16 text-center">
+	<p class="text-body text-ink-600">
+		Entrando al <a href="/feed" class="font-bold underline hover:text-brand">feed</a>…
+	</p>
 </main>
-
-<footer class="border-t border-ink-300 px-4 py-6">
-	<div
-		class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left"
-	>
-		<p class="font-display text-lg font-black text-ink-900">Posta</p>
-		<p class="text-caption text-ink-600">Tu perfil en una ciudad compartida · hecha por su gente</p>
-		<nav aria-label="Enlaces del sitio" class="flex gap-4">
-			<a href="/mapa" class="text-caption font-semibold underline hover:text-brand">Mapa</a>
-			<a href="/register" class="text-caption font-semibold underline hover:text-brand"
-				>Crear cuenta</a
-			>
-			<a href="/login" class="text-caption font-semibold underline hover:text-brand">Entrar</a>
-		</nav>
-	</div>
-</footer>

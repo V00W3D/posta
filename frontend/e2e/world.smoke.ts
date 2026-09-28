@@ -62,20 +62,16 @@ async function main(): Promise<void> {
 	try {
 		const page = await browser.newPage();
 
-		// (a) La landing carga y muestra el hero.
-		await check('landing / muestra el hero', async () => {
+		// (a) La raíz redirige al feed (sin landing).
+		await check('/ redirige a /feed', async () => {
 			await page.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
-			await page.locator('#hero').waitFor({ timeout: TIMEOUT });
-			const texto = (await page.locator('#hero').textContent()) ?? '';
-			if (!texto.includes('Tu terreno propio en una ciudad compartida'))
-				throw new Error(`hero inesperado: ${JSON.stringify(texto)}`);
+			await page.waitForURL('**/feed', { timeout: TIMEOUT });
 		});
 
-		// (b) El world carga la ciudad (solo lectura pública).
-		await check('world /world muestra la ciudad', async () => {
+		// (b) El world legacy redirige al feed.
+		await check('/world legacy redirige a /feed', async () => {
 			await page.goto(BASE + '/world', { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
-			await page.getByRole('heading', { name: 'World' }).waitFor({ timeout: TIMEOUT });
-			await page.getByText('Tocá un terreno').waitFor({ timeout: TIMEOUT });
+			await page.waitForURL('**/feed', { timeout: TIMEOUT });
 		});
 
 		// (c) El feed carga y la API real responde el feed (entra al navegador).
@@ -85,16 +81,15 @@ async function main(): Promise<void> {
 				{ timeout: TIMEOUT }
 			);
 			await page.goto(BASE + '/feed', { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
-			await page.getByRole('heading', { name: 'Feed' }).waitFor({ timeout: TIMEOUT });
-			await page.getByText('Lo último del barrio').waitFor({ timeout: TIMEOUT });
+			await page.getByRole('heading', { name: 'Lo último' }).waitFor({ timeout: TIMEOUT });
 			const res = await respuestaApi;
 			if (res.status() !== 200) throw new Error(`feed devolvió ${res.status()}`);
 		});
 
-		// (legacy) /tablero redirige al world.
-		await check('/tablero legacy redirige a /world', async () => {
+		// (legacy) /tablero redirige al feed.
+		await check('/tablero legacy redirige a /feed', async () => {
 			await page.goto(BASE + '/tablero', { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
-			await page.waitForURL('**/world', { timeout: TIMEOUT });
+			await page.waitForURL('**/feed', { timeout: TIMEOUT });
 		});
 
 		// Salud de la API real.
