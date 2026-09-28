@@ -160,7 +160,7 @@
 
 	<NavFlotante vista="feed" />
 
-	<main class="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto pt-4 pr-3 pb-4 pl-16">
+	<main class="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto pt-4 pr-3 pb-4 pl-64">
 		<div class="anim-entrada w-[95%] rounded-none border border-ink-300 bg-paper p-4 shadow-lg sm:w-[80%] sm:max-w-5xl">
 			{#if session.autenticado}
 				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">

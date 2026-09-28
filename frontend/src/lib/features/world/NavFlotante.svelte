@@ -2,16 +2,15 @@
 TYPE: Functional
 ROLE: Sidebar fija izquierda de Feed y Mapa
 RESPONSIBILITY: Perfil propio (foto+nombre), Amigos, Grupos, vista contraria y salir
-MAIN OPERATION: Iconos por defecto; hover expande y muestra etiquetas; Amigos/Grupos pronto
+MAIN OPERATION: Siempre expandida con etiquetas; Amigos/Grupos pronto (sin backend aún)
 -->
 <script lang="ts">
 	/**
 	 * @component NavFlotante
-	 * @description Sidebar fija a la izquierda: por defecto riel de iconos
-	 *              (w-14); al hover se expande (w-60) y muestra etiquetas.
-	 *              Arriba el perfil propio (foto + nombre, va a
-	 *              /user/:username), luego Amigos y Grupos (pronto), la
-	 *              vista contraria (Mapa/Feed) y Salir abajo con sesión.
+	 * @description Sidebar fija a la izquierda, siempre expandida: arriba el
+	 *              perfil propio (foto + nombre, va a /user/:username),
+	 *              luego Amigos y Grupos (pronto), la vista contraria
+	 *              (Mapa/Feed) y Salir abajo con sesión.
 	 */
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -31,9 +30,6 @@ MAIN OPERATION: Iconos por defecto; hover expande y muestra etiquetas; Amigos/Gr
 	onMount(() => {
 		if (session.autenticado) worldApi.miFoto().then((r) => (miFoto = r.foto_url));
 	});
-
-	// Propósito: el hover (aside o vacío) expande el riel y muestra etiquetas.
-	let expandida = $state(false);
 
 	function irPerfil() {
 		if (session.autenticado && session.username) void goto(`/user/${session.username}`);
@@ -58,17 +54,11 @@ MAIN OPERATION: Iconos por defecto; hover expande y muestra etiquetas; Amigos/Gr
 
 <aside
 	aria-label="Navegación principal"
-	class="fixed top-0 bottom-0 left-0 z-30 flex flex-col items-stretch gap-1 overflow-hidden border-r border-ink-300 bg-paper py-4 {expandida
-		? 'w-60 p-4'
-		: 'w-14'} transition-[width] duration-150"
-	onmouseenter={() => (expandida = true)}
-	onmouseleave={() => (expandida = false)}
+	class="fixed top-0 bottom-0 left-0 z-30 flex w-60 flex-col items-stretch gap-1 border-r border-ink-300 bg-paper p-4"
 >
 	<button
 		type="button"
-		class="flex cursor-pointer items-center gap-1 px-1 py-2 hover:bg-paper-raised {expandida
-			? 'flex-row gap-3 px-3 py-3 text-left'
-			: 'flex-col'}"
+		class="flex cursor-pointer flex-row items-center gap-3 px-3 py-3 text-left hover:bg-paper-raised"
 		aria-label={session.autenticado ? `Mi perfil (${session.username})` : 'Iniciar sesión'}
 		title={session.autenticado ? (session.username ?? 'Mi perfil') : 'Iniciar sesión'}
 		onclick={irPerfil}
@@ -87,20 +77,16 @@ MAIN OPERATION: Iconos por defecto; hover expande y muestra etiquetas; Amigos/Gr
 				{session.autenticado ? (session.username ?? '?').slice(0, 1).toUpperCase() : '?'}
 			</span>
 		{/if}
-		{#if expandida}
-			<span class="max-w-36 truncate text-body font-bold">
-				{session.autenticado ? session.username : 'Entrar'}
-			</span>
-		{/if}
+		<span class="max-w-36 truncate text-body font-bold">
+			{session.autenticado ? session.username : 'Entrar'}
+		</span>
 	</button>
 	<button
 		type="button"
 		disabled
 		aria-disabled="true"
 		title="Próximamente"
-		class="flex items-center gap-1 px-1 py-2 opacity-50 {expandida
-			? 'flex-row gap-3 px-3 py-3 text-left'
-			: 'flex-col'} cursor-not-allowed"
+		class="flex cursor-not-allowed flex-row items-center gap-3 px-3 py-3 text-left opacity-50"
 	>
 		<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 			<path
@@ -112,19 +98,15 @@ MAIN OPERATION: Iconos por defecto; hover expande y muestra etiquetas; Amigos/Gr
 			/>
 			<circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2" />
 		</svg>
-		{#if expandida}
-			<span class="text-body font-bold">Amigos</span>
-			<span class="ml-auto text-caption font-normal text-ink-600">pronto</span>
-		{/if}
+		<span class="text-body font-bold">Amigos</span>
+		<span class="ml-auto text-caption font-normal text-ink-600">pronto</span>
 	</button>
 	<button
 		type="button"
 		disabled
 		aria-disabled="true"
 		title="Próximamente"
-		class="flex items-center gap-1 px-1 py-2 opacity-50 {expandida
-			? 'flex-row gap-3 px-3 py-3 text-left'
-			: 'flex-col'} cursor-not-allowed"
+		class="flex cursor-not-allowed flex-row items-center gap-3 px-3 py-3 text-left opacity-50"
 	>
 		<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 			<rect x="3" y="3" width="7" height="7" stroke="currentColor" stroke-width="2" />
@@ -132,16 +114,12 @@ MAIN OPERATION: Iconos por defecto; hover expande y muestra etiquetas; Amigos/Gr
 			<rect x="3" y="14" width="7" height="7" stroke="currentColor" stroke-width="2" />
 			<rect x="14" y="14" width="7" height="7" stroke="currentColor" stroke-width="2" />
 		</svg>
-		{#if expandida}
-			<span class="text-body font-bold">Grupos</span>
-			<span class="ml-auto text-caption font-normal text-ink-600">pronto</span>
-		{/if}
+		<span class="text-body font-bold">Grupos</span>
+		<span class="ml-auto text-caption font-normal text-ink-600">pronto</span>
 	</button>
 	<button
 		type="button"
-		class="flex cursor-pointer items-center gap-1 px-1 py-2 hover:bg-paper-raised {expandida
-			? 'flex-row gap-3 px-3 py-3 text-left'
-			: 'flex-col'}"
+		class="flex cursor-pointer flex-row items-center gap-3 px-3 py-3 text-left hover:bg-paper-raised"
 		aria-label={vista === 'feed' ? 'Ir al mapa' : 'Ir al feed'}
 		title={vista === 'feed' ? 'Mapa' : 'Feed'}
 		onclick={alternarVista}
@@ -165,31 +143,15 @@ MAIN OPERATION: Iconos por defecto; hover expande y muestra etiquetas; Amigos/Gr
 				/>
 			</svg>
 		{/if}
-		{#if expandida}
-			<span class="text-body font-bold">{vista === 'feed' ? 'Mapa' : 'Feed'}</span>
-		{/if}
+		<span class="text-body font-bold">{vista === 'feed' ? 'Mapa' : 'Feed'}</span>
 	</button>
 	{#if session.autenticado}
 		<button
 			type="button"
-			class="mt-auto flex cursor-pointer items-center px-1 py-2 text-caption underline hover:text-brand {expandida
-				? 'flex-row px-3 text-left'
-				: 'flex-col'}"
+			class="mt-auto flex cursor-pointer flex-row px-3 py-2 text-left text-caption underline hover:text-brand"
 			onclick={salir}
 		>
-			{#if expandida}
-				<span>Salir</span>
-			{:else}
-				<span aria-hidden="true">✕</span>
-			{/if}
+			<span>Salir</span>
 		</button>
 	{/if}
 </aside>
-
-<style>
-	@media (prefers-reduced-motion: reduce) {
-		aside {
-			transition: none;
-		}
-	}
-</style>
