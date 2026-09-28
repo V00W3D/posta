@@ -64,22 +64,23 @@ MAIN OPERATION: Navega; el botón de la vista actual va desactivado; Amigos/Grup
 		title={session.autenticado ? (session.username ?? 'Mi perfil') : 'Iniciar sesión'}
 		onclick={irPerfil}
 	>
-		{#if miFoto}
-			<img
-				src={miFoto}
-				alt=""
-				class="h-9 w-9 shrink-0 rounded-full border border-ink-300 object-cover"
-			/>
+		{#if session.autenticado}
+			<span
+				aria-hidden="true"
+				class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink-900 font-display text-body font-black text-white"
+			>
+				{(session.username ?? '?').slice(0, 1).toUpperCase()}
+			</span>
 		{:else}
 			<span
 				aria-hidden="true"
 				class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink-900 font-display text-body font-black text-white"
 			>
-				{session.autenticado ? (session.username ?? '?').slice(0, 1).toUpperCase() : '?'}
+				A
 			</span>
 		{/if}
 		<span class="max-w-36 truncate text-body font-bold">
-			{session.autenticado ? session.username : 'Entrar'}
+			{session.autenticado ? session.username : 'Alguien'}
 		</span>
 	</button>
 	<button
@@ -181,18 +182,53 @@ MAIN OPERATION: Navega; el botón de la vista actual va desactivado; Amigos/Grup
 	{#if session.autenticado}
 		<button
 			type="button"
-			class="flex cursor-pointer flex-row px-3 py-2 text-left text-caption underline hover:text-brand"
+			class="flex cursor-pointer flex-row items-center gap-2 border border-ink-300 bg-paper-raised px-3 py-2 text-left text-body font-bold hover:border-brand"
 			onclick={salir}
 		>
+			<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+				<path
+					d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14 5-5-5-5m5 5H9"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+			</svg>
 			<span>Cerrar sesión</span>
 		</button>
 	{:else}
 		<button
 			type="button"
-			class="flex cursor-pointer flex-row px-3 py-2 text-left text-caption underline hover:text-brand"
+			class="flex cursor-pointer flex-row items-center gap-2 border border-ink-900 bg-ink-900 px-3 py-2 text-left text-body font-bold text-paper hover:opacity-90"
 			onclick={() => goto('/login')}
 		>
-			<span>Iniciar sesión o regístrate</span>
+			<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+				<path
+					d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4m-5-4 5-5-5-5m5 5H3"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+			</svg>
+			<span>Iniciar sesión</span>
+		</button>
+		<button
+			type="button"
+			class="flex cursor-pointer flex-row items-center gap-2 border border-ink-300 bg-paper-raised px-3 py-2 text-left text-body font-bold hover:border-brand"
+			onclick={() => goto('/register')}
+		>
+			<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+				<path
+					d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+				<circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2" />
+			</svg>
+			<span>Regístrate</span>
 		</button>
 	{/if}
 </aside>
