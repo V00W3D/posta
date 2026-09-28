@@ -40,7 +40,7 @@
 		datosTerreno = [];
 	}
 
-	let vecino = $derived((ciudad.data ?? []).find((p) => p.username === filtroAutor) ?? null);
+	let elegido = $derived((ciudad.data ?? []).find((p) => p.username === filtroAutor) ?? null);
 
 	onMount(() => {
 		ciudad.load();
@@ -63,7 +63,7 @@
 			onterreno={elegirTerreno}
 			onvisitar={(u) => goto(`/user/${u}`)}
 		/>
-		{#if cardAbierta && vecino}
+		{#if cardAbierta && elegido}
 			<!-- Click afuera cierra la card; la card frena la propagación -->
 			<div
 				class="absolute inset-0 z-10"
@@ -72,7 +72,7 @@
 			>
 				<div role="presentation" onclick={(e) => e.stopPropagation()} onkeydown={() => {}}>
 					<CasaCard
-						parcela={vecino}
+						parcela={elegido}
 						atributos={datosTerreno}
 						oncerrar={cerrarCard}
 					/>

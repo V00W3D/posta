@@ -49,7 +49,7 @@
 			<p class="mt-2 flex items-center gap-2 text-caption tracking-wide text-ink-600">
 				<time class="bg-ink-900 px-2 py-0.5 font-semibold text-paper capitalize">{fecha}</time>
 				<span aria-hidden="true">✂ - - - - - - - - - - - - - - - -</span>
-				<span>Cartelera hiperlocal verificada</span>
+				<span>Tu terreno en la ciudad</span>
 			</p>
 		</div>
 		<div class="flex items-center gap-2 pb-1">
