@@ -63,6 +63,11 @@
 	let inicial = $derived((posta.author_username ?? '?').slice(0, 1).toUpperCase());
 	let acento = $derived(posta.categoria_accent ?? 'var(--color-brand)');
 	let metrica = $derived(metricaDe(posta.categoria, posta, conteos));
+	// Propósito: el lugar exacto de un evento solo lo ven el autor y
+	// quienes marcaron Voy; al resto se les pide marcar Voy primero.
+	let puedeVerLugar = $derived(
+		posta.categoria !== 'lugares' || esMia || mias.includes('voy')
+	);
 
 	function metricaDe(cat: string, p: Posta, c: Record<string, number>): string {
 		const vistas = `${p.vistas ?? 0} vistas`;
@@ -182,7 +187,7 @@
 					src={posta.foto}
 					alt={`Foto de ${posta.titulo}`}
 					loading="lazy"
-					class="mt-3 aspect-video max-h-96 w-full border border-ink-200 object-cover"
+					class="mt-3 aspect-video max-h-64 w-full border border-ink-200 object-cover"
 				/>
 			{/if}
 			{#if posta.precio}
@@ -196,6 +201,13 @@
 					loading="lazy"
 					class="mt-3 aspect-video max-h-96 w-full border border-ink-200 object-cover"
 				/>
+			{/if}
+			{#if posta.lugar}
+				{#if puedeVerLugar}
+					<p class="mt-2 text-body font-bold text-ink-900">Lugar: {posta.lugar}</p>
+				{:else}
+					<p class="mt-2 text-body text-ink-600">Lugar privado · marcá Voy para verlo</p>
+				{/if}
 			{/if}
 		{:else if posta.categoria === 'objetos_perdidos' && posta.lugar}
 			<p class="mt-2 text-body font-bold text-ink-900">Perdido en: {posta.lugar}</p>

@@ -14,14 +14,16 @@
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import MisDatos from '$lib/features/world/MisDatos.svelte';
 	import NavFlotante from '$lib/features/world/NavFlotante.svelte';
+	import TiendaCard from '$lib/features/world/TiendaCard.svelte';
 	import PostaForm from '$lib/features/postas/PostaForm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
-	import { MapPin, PenLine } from '@lucide/svelte';
+	import { LayoutList, MapPin, PenLine, Tag } from '@lucide/svelte';
 	import type { Posta } from '$lib/domain/posta';
 
 	const LIMITE = 20;
+	const TIENDA_CATS = ['venta_oferta', 'servicio'];
 	const ciudad = createResource(worldApi.plots);
 
 	let feed: Posta[] = $state([]);
@@ -33,13 +35,25 @@
 	let datosAbiertos = $state(false);
 	let centinela: HTMLDivElement | null = $state(null);
 
-	// Propósito: ?zona= filtra exacto en el backend; al cambiar se recarga
-	// el feed desde cero (paginación atada al filtro vigente).
+	// Propósito: ?zona= filtra exacto en el backend y ?vista=tienda
+	// muestra la grilla compacta; al cambiar cualquiera se recarga
+	// el feed desde cero (paginación atada a los filtros vigentes).
 	let zona = $derived(page.url.searchParams.get('zona')?.trim() || '');
+	let vista = $derived(page.url.searchParams.get('vista') === 'tienda' ? 'tienda' : 'todos');
 	$effect(() => {
 		void zona;
+		void vista;
 		void cargarFeed(true);
 	});
+
+	// Propósito: cambia de vista preservando ?zona= y recargando desde cero.
+	function irVista(v: 'todos' | 'tienda') {
+		const q = new URLSearchParams();
+		if (zona) q.set('zona', zona);
+		if (v === 'tienda') q.set('vista', 'tienda');
+		const qs = q.toString();
+		void goto(qs ? `/feed?${qs}` : '/feed');
+	}
 
 	// Propósito: trae un lote del feed global y lo acumula; hay más mientras
 	// el lote venga lleno (el backend no devuelve total en el body).
@@ -50,9 +64,11 @@
 			errorFeed = null;
 		} else trayendoMas = true;
 		try {
-			const lote = await worldApi.feed(LIMITE, offset, zona || undefined);
+			const limite = vista === 'tienda' ? 50 : LIMITE;
+			const cats = vista === 'tienda' ? TIENDA_CATS.join(',') : undefined;
+			const lote = await worldApi.feed(limite, offset, zona || undefined, cats);
 			feed = desdeCero ? lote : [...feed, ...lote];
-			hayMas = lote.length === LIMITE;
+			hayMas = vista === 'tienda' ? lote.length === 50 : lote.length === LIMITE;
 		} catch (e) {
 			errorFeed = e instanceof Error ? e.message : 'No se pudo cargar el feed';
 		} finally {
@@ -136,6 +152,38 @@
 			</button>
 
 			<h2 class="mb-2 mt-8 px-1 font-display text-lg font-bold text-ink-900">Lo último</h2>
+			<nav aria-label="Vistas del feed" class="sticky top-0 z-10 -mx-4 mb-2 bg-paper px-4 py-2">
+				<div role="tablist" aria-label="Vistas del feed" class="flex gap-2">
+					<button
+						type="button"
+						role="tab"
+						aria-selected={vista === 'todos' ? 'true' : 'false'}
+						aria-current={vista === 'todos' ? 'page' : undefined}
+						aria-label="Ver todos"
+						class="flex min-h-[44px] cursor-pointer items-center gap-2 border px-3 text-body font-bold {vista === 'todos'
+							? 'border-ink-900 bg-ink-900 text-white'
+							: 'border-ink-300 bg-paper-raised text-ink-900 hover:border-brand'}"
+						onclick={() => irVista('todos')}
+					>
+						<LayoutList size={16} aria-hidden="true" />
+						<span>Todos</span>
+					</button>
+					<button
+						type="button"
+						role="tab"
+						aria-selected={vista === 'tienda' ? 'true' : 'false'}
+						aria-current={vista === 'tienda' ? 'page' : undefined}
+						aria-label="Ver tienda"
+						class="flex min-h-[44px] cursor-pointer items-center gap-2 border px-3 text-body font-bold {vista === 'tienda'
+							? 'border-ink-900 bg-ink-900 text-white'
+							: 'border-ink-300 bg-paper-raised text-ink-900 hover:border-brand'}"
+						onclick={() => irVista('tienda')}
+					>
+						<Tag size={16} aria-hidden="true" />
+						<span>Tienda</span>
+					</button>
+				</div>
+			</nav>
 			{#if zona}
 				<p class="mb-2 px-1">
 					<button
@@ -175,6 +223,17 @@
 					</div>
 				</div>
 			{:else}
+				{#if vista === 'tienda'}
+					<div
+						role="tabpanel"
+						aria-label="Tienda"
+						class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6"
+					>
+						{#each feed as p (p.id)}
+							<TiendaCard posta={p} />
+						{/each}
+					</div>
+				{:else}
 				<div class="flex flex-col divide-y divide-ink-200">
 					{#each feed as p (p.id)}
 						<div class="py-3 first:pt-0 last:pb-0">
@@ -182,6 +241,7 @@
 						</div>
 					{/each}
 				</div>
+				{/if}
 					{#if hayMas}
 						<div bind:this={centinela} class="pt-2 text-center">
 							<button

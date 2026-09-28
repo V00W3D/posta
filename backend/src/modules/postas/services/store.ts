@@ -388,21 +388,29 @@ export async function itemsDe(postaId: string): Promise<Record<string, unknown>[
 }
 
 /** Feed global paginado: todas las no borradas con flag resolved (orden creada desc). */
-// Si zona viene no vacía filtra por postas.zone exacto.
+// Si zona viene no vacía filtra por postas.zone exacto; si categorias trae
+// slugs (coma-separados) filtra por categoria.
 export async function listarFeed(
 	limit: number,
 	offset: number,
-	zona?: string | null
+	zona?: string | null,
+	categoriaSlugs?: string[]
 ): Promise<{ filas: PostaRow[]; total: string }> {
 	const conds = [eq(postas.deleted, false)];
 	if (zona) conds.push(eq(postas.zone, zona));
+	if (categoriaSlugs && categoriaSlugs.length > 0)
+		conds.push(inArray(categorias.slug, categoriaSlugs));
 	const filtro = and(...conds)!;
 	const filas = await baseFeed()
 		.where(filtro)
 		.orderBy(sql`"postas"."created_at" DESC`)
 		.limit(limit)
 		.offset(offset);
-	const conteo = await orm().select({ total: sql<string>`COUNT(*)`.as('total') }).from(postas).where(filtro);
+	const conteo = await orm()
+		.select({ total: sql<string>`COUNT(*)`.as('total') })
+		.from(postas)
+		.innerJoin(categorias, eq(categorias.id, postas.categoriaId))
+		.where(filtro);
 	return {
 		filas: (filas as Record<string, unknown>[]).map(normalizarFila),
 		total: String(conteo[0]?.total ?? '0')

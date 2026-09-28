@@ -38,8 +38,10 @@ export const worldApi = {
 
 	/** Feed global paginado (limit 1–50, offset ≥ 0). Sin total en body:
 	 *  hay más mientras el lote venga lleno. `zona` filtra exacto. */
-	feed: (limit = 20, offset = 0, zona?: string): Promise<Posta[]> =>
-		http.get<Posta[]>('/feed', { query: zona ? { limit, offset, zona } : { limit, offset } }),
+	feed: (limit = 20, offset = 0, zona?: string, categoria?: string): Promise<Posta[]> =>
+		http.get<Posta[]>('/feed', {
+			query: { limit, offset, ...(zona ? { zona } : {}), ...(categoria ? { categoria } : {}) }
+		}),
 
 	/** Mis guardadas, paginadas igual que el feed (requiere sesión). */
 	guardados: (limit = 20, offset = 0): Promise<Posta[]> =>
