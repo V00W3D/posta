@@ -1,16 +1,17 @@
 <!--
 TYPE: Functional
 ROLE: Sidebar fija izquierda de Feed y Mapa
-RESPONSIBILITY: Perfil propio (foto+nombre), Amigos, Grupos, vista contraria y salir
-MAIN OPERATION: Siempre expandida con etiquetas; Amigos/Grupos pronto (sin backend aún)
+RESPONSIBILITY: Perfil propio, Feed, Mapa, Amigos, Grupos, Configuración y sesión
+MAIN OPERATION: Navega; el botón de la vista actual va desactivado; Amigos/Grupos/Config pronto
 -->
 <script lang="ts">
 	/**
 	 * @component NavFlotante
-	 * @description Sidebar fija a la izquierda, siempre expandida: arriba el
-	 *              perfil propio (foto + nombre, va a /user/:username),
-	 *              luego Amigos y Grupos (pronto), la vista contraria
-	 *              (Mapa/Feed) y Salir abajo con sesión.
+	 * @description Sidebar fija a la izquierda, siempre expandida: perfil
+	 *              propio arriba (foto + nombre, va a /user/:username),
+	 *              Feed y Mapa separados (el actual desactivado), Amigos,
+	 *              Grupos, espacio flexible, Configuración y al final
+	 *              Cerrar sesión (o Iniciar sesión o Regístrate sin cuenta).
 	 */
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -36,8 +37,8 @@ MAIN OPERATION: Siempre expandida con etiquetas; Amigos/Grupos pronto (sin backe
 		else void goto('/login');
 	}
 
-	function alternarVista() {
-		void goto(vista === 'feed' ? '/mapa' : '/feed');
+	function ir(v: 'feed' | 'mapa') {
+		if (v !== vista) void goto(v === 'feed' ? '/feed' : '/mapa');
 	}
 
 	// Propósito: sale local aunque falle la red; avisa con toast.
@@ -83,6 +84,46 @@ MAIN OPERATION: Siempre expandida con etiquetas; Amigos/Grupos pronto (sin backe
 	</button>
 	<button
 		type="button"
+		disabled={vista === 'feed'}
+		aria-disabled={vista === 'feed' ? 'true' : undefined}
+		aria-current={vista === 'feed' ? 'page' : undefined}
+		class="flex flex-row items-center gap-3 px-3 py-3 text-left {vista === 'feed'
+			? 'cursor-default opacity-50'
+			: 'cursor-pointer hover:bg-paper-raised'}"
+		onclick={() => ir('feed')}
+	>
+		<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+			<path
+				d="M4 6h16M4 10h16M4 14h10M4 18h7"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+			/>
+		</svg>
+		<span class="text-body font-bold">Feed</span>
+	</button>
+	<button
+		type="button"
+		disabled={vista === 'mapa'}
+		aria-disabled={vista === 'mapa' ? 'true' : undefined}
+		aria-current={vista === 'mapa' ? 'page' : undefined}
+		class="flex flex-row items-center gap-3 px-3 py-3 text-left {vista === 'mapa'
+			? 'cursor-default opacity-50'
+			: 'cursor-pointer hover:bg-paper-raised'}"
+		onclick={() => ir('mapa')}
+	>
+		<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+			<path
+				d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linejoin="round"
+			/>
+		</svg>
+		<span class="text-body font-bold">Mapa</span>
+	</button>
+	<button
+		type="button"
 		disabled
 		aria-disabled="true"
 		title="Próximamente"
@@ -117,41 +158,41 @@ MAIN OPERATION: Siempre expandida con etiquetas; Amigos/Grupos pronto (sin backe
 		<span class="text-body font-bold">Grupos</span>
 		<span class="ml-auto text-caption font-normal text-ink-600">pronto</span>
 	</button>
+	<div class="flex-1" aria-hidden="true"></div>
 	<button
 		type="button"
-		class="flex cursor-pointer flex-row items-center gap-3 px-3 py-3 text-left hover:bg-paper-raised"
-		aria-label={vista === 'feed' ? 'Ir al mapa' : 'Ir al feed'}
-		title={vista === 'feed' ? 'Mapa' : 'Feed'}
-		onclick={alternarVista}
+		disabled
+		aria-disabled="true"
+		title="Próximamente"
+		class="flex cursor-not-allowed flex-row items-center gap-3 px-3 py-3 text-left opacity-50"
 	>
-		{#if vista === 'feed'}
-			<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-				<path
-					d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linejoin="round"
-				/>
-			</svg>
-		{:else}
-			<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-				<path
-					d="M4 6h16M4 10h16M4 14h10M4 18h7"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-				/>
-			</svg>
-		{/if}
-		<span class="text-body font-bold">{vista === 'feed' ? 'Mapa' : 'Feed'}</span>
+		<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+			<circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+			<path
+				d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linejoin="round"
+			/>
+		</svg>
+		<span class="text-body font-bold">Configuración</span>
+		<span class="ml-auto text-caption font-normal text-ink-600">pronto</span>
 	</button>
 	{#if session.autenticado}
 		<button
 			type="button"
-			class="mt-auto flex cursor-pointer flex-row px-3 py-2 text-left text-caption underline hover:text-brand"
+			class="flex cursor-pointer flex-row px-3 py-2 text-left text-caption underline hover:text-brand"
 			onclick={salir}
 		>
-			<span>Salir</span>
+			<span>Cerrar sesión</span>
+		</button>
+	{:else}
+		<button
+			type="button"
+			class="flex cursor-pointer flex-row px-3 py-2 text-left text-caption underline hover:text-brand"
+			onclick={() => goto('/login')}
+		>
+			<span>Iniciar sesión o regístrate</span>
 		</button>
 	{/if}
 </aside>
