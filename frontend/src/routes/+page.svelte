@@ -41,7 +41,7 @@
 			Publicás lo tuyo y te visitan, con ubicación verificada y sin algoritmos en el medio.
 		</p>
 		<div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
-			<Button variant="brand" size="lg" onclick={() => goto('/world')}>Abrir el world</Button>
+			<Button variant="brand" size="lg" onclick={() => goto('/mapa')}>Abrir el mapa</Button>
 			<a href="/register" class="min-h-[44px] px-4 py-3 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand">Crear mi cuenta</a>
 		</div>
 		<p class="mt-4 text-caption text-ink-600">Entrás sin cuenta a mirar · publicás con cuenta en 2 clics</p>
@@ -96,8 +96,8 @@
 			</div>
 		</div>
 		<p class="mt-6 text-center">
-			<a href="/world" class="text-body font-semibold underline hover:text-brand">
-				Ver el world →
+			<a href="/mapa" class="text-body font-semibold underline hover:text-brand">
+				Ver el mapa →
 			</a>
 		</p>
 	</section>
@@ -110,7 +110,7 @@
 		<p class="font-display text-lg font-black text-ink-900">Posta</p>
 		<p class="text-caption text-ink-600">Tu terreno propio en una ciudad compartida · hecha por su gente</p>
 		<nav aria-label="Enlaces del sitio" class="flex gap-4">
-			<a href="/world" class="text-caption font-semibold underline hover:text-brand">World</a>
+			<a href="/mapa" class="text-caption font-semibold underline hover:text-brand">Mapa</a>
 			<a href="/register" class="text-caption font-semibold underline hover:text-brand"
 				>Crear cuenta</a
 			>

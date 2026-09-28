@@ -185,7 +185,7 @@
 	<AuthHeader
 		titulo="Creá tu cuenta"
 		bajada="Publicá con tu nombre, desde tu terreno."
-		volverHref="/world"
+		volverHref="/mapa"
 		volverTexto="← Volver al mundo"
 	>
 		{#snippet icono()}

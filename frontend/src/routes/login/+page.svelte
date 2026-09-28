@@ -49,7 +49,7 @@
 			const r = await authApi.login(identidad.trim(), password);
 			session.login(r.token, r.user_id, r.username, recordar);
 			toast.show('success', `Hola, ${r.username}`);
-			await goto('/world');
+			await goto('/mapa');
 		} catch (e) {
 			error = e instanceof Error ? e.message : 'No pudiste entrar, probá de nuevo.';
 			toast.show('error', error);
@@ -66,7 +66,7 @@
 	<AuthHeader
 		titulo="Iniciá sesión"
 		bajada="Entrá para publicar y gestionar tus postas."
-		volverHref="/world"
+		volverHref="/mapa"
 		volverTexto="← Volver al mundo"
 	>
 		{#snippet icono()}

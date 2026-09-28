@@ -3,7 +3,7 @@
 	 * @component Page
 	 * @description Feed clásico: la ciudad deriva sola de fondo en loop
 	 *              infinito (blur, sin interacción) y el feed va encima.
-	 *              Publicar cae en el terreno propio. Explorar vive en /world.
+	 *              Publicar cae en el terreno propio. Explorar vive en /mapa.
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -15,6 +15,7 @@
 	import CiudadFondo from '$lib/features/world/CiudadFondo.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import MisDatos from '$lib/features/world/MisDatos.svelte';
+	import NavFlotante from '$lib/features/world/NavFlotante.svelte';
 	import PostaForm from '$lib/features/postas/PostaForm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
@@ -141,13 +142,14 @@
 		<CiudadFondo parcelas={(ciudad.data ?? []) as Parcela[]} deriva />
 	</div>
 
-	<main class="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-3 py-4">
-		<div class="w-full max-w-xl">
-			<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-				<h1 class="font-display text-2xl font-black text-ink-900">Feed</h1>
-				<div class="flex items-center gap-3">
-					{#if session.autenticado}
-						<span class="text-caption text-ink-700">Hola, <strong>{session.username}</strong></span>
+	<NavFlotante vista="feed" />
+
+	<main class="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-3 pt-20 pb-4">
+		<div class="anim-entrada w-full max-w-xl">
+			{#if session.autenticado}
+				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+					<p class="text-caption text-ink-700">Hola, <strong>{session.username}</strong></p>
+					<div class="flex items-center gap-3">
 						<button
 							type="button"
 							class="cursor-pointer text-caption underline hover:text-brand"
@@ -165,12 +167,9 @@
 						>
 							Salir
 						</button>
-					{:else}
-						<a href="/login" class="text-caption font-bold underline hover:text-brand">Entrar</a>
-					{/if}
-					<a href="/world" class="text-caption font-bold underline hover:text-brand">Explorar mapa</a>
+					</div>
 				</div>
-			</div>
+			{/if}
 
 			<div class="mb-3 rounded-md border border-ink-300 bg-paper-raised p-4">
 				{#if session.autenticado}
@@ -271,3 +270,22 @@
 
 	<MisDatos open={datosAbiertos} onclose={() => (datosAbiertos = false)} onguardado={() => ciudad.reload()} />
 </div>
+
+<style>
+	.anim-entrada {
+		animation: entrada-feed 180ms ease-out;
+	}
+	@keyframes entrada-feed {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.anim-entrada {
+			animation: none;
+		}
+	}
+</style>

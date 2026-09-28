@@ -65,9 +65,9 @@
 	<button
 		type="button"
 		class="cursor-pointer text-caption font-bold underline hover:text-brand"
-		onclick={() => goto('/world')}
+		onclick={() => goto('/mapa')}
 	>
-		← Volver al world
+		← Volver al mapa
 	</button>
 
 	{#if ciudad.loading}
@@ -90,10 +90,10 @@
 			<p class="font-display text-lg font-bold text-ink-900">Acá no hay ninguna casa</p>
 			<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">
 				Nadie publica con ese nombre en la ciudad. Revisá cómo está escrito o recorré el
-				world para conocer a la gente.
+				mapa para conocer a la gente.
 			</p>
 			<div class="mt-4 flex justify-center">
-				<Button variant="brand" onclick={() => goto('/world')}>Recorrer el world</Button>
+				<Button variant="brand" onclick={() => goto('/mapa')}>Recorrer el mapa</Button>
 			</div>
 		</div>
 	{:else}

@@ -117,7 +117,7 @@
 	{:else if sinPermiso}
 		<div class="mt-6 flex flex-col gap-3 border border-ink-200 bg-paper-raised px-5 py-6">
 			<p class="text-body text-ink-700">Tu cuenta no tiene permiso de administración.</p>
-			<a href="/world" class="text-caption underline hover:text-brand">Volver al mundo</a>
+			<a href="/mapa" class="text-caption underline hover:text-brand">Volver al mundo</a>
 		</div>
 	{:else if cargando && usuarios.length === 0}
 		<div class="mt-6 flex flex-col gap-3">
