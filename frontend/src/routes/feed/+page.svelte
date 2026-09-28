@@ -10,7 +10,6 @@
 	import { createResource, createAction } from '$lib/core/async.svelte';
 	import { worldApi, type Parcela } from '$lib/features/world/api';
 	import { session } from '$lib/stores/session.svelte';
-	import { authApi } from '$lib/features/auth/api';
 	import { toast } from '$lib/stores/toast.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import MisDatos from '$lib/features/world/MisDatos.svelte';
@@ -137,15 +136,6 @@
 		formAbierto = true;
 	}
 
-	async function salir() {
-		try {
-			await authApi.logout();
-		} catch {
-			// Sin red igual se sale local.
-		}
-		session.logout();
-		toast.show('info', 'Sesión cerrada');
-	}
 </script>
 
 <svelte:head><title>Feed — Posta</title></svelte:head>
@@ -155,30 +145,6 @@
 
 	<main class="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto pt-4 pr-3 pb-4 pl-64">
 		<div class="anim-entrada w-[95%] rounded-none border-2 border-ink-700 bg-paper p-4 sm:w-[80%] sm:max-w-5xl">
-			{#if session.autenticado}
-				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-					<p class="text-caption text-ink-700">Hola, <strong>{session.username}</strong></p>
-					<div class="flex items-center gap-3">
-						<button
-							type="button"
-							class="cursor-pointer text-caption underline hover:text-brand"
-							onclick={() => {
-								if (!session.autenticado) void goto('/login');
-								else datosAbiertos = true;
-							}}
-						>
-							Mis datos
-						</button>
-						<button
-							type="button"
-							class="cursor-pointer text-caption underline hover:text-brand"
-							onclick={salir}
-						>
-							Salir
-						</button>
-					</div>
-				</div>
-			{/if}
 
 			<button
 				type="button"
