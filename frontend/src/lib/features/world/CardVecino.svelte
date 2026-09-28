@@ -1,14 +1,12 @@
 <script lang="ts">
 /**
  * @component CardVecino
- * @description Card chica del user: avatar con inicial, terreno,
- *              inicial, terreno, atributos visibles, conteo de postas y
- *              acción para filtrar el feed por autor.
+ * @description Card chica del vecino: avatar con inicial, terreno,
+ *              atributos visibles, conteo de postas y visita a su casa.
  *
  * @prop {Parcela} parcela - Terreno seleccionado (dueño, nombre, postas).
  * @prop {Array<{clave:string;valor:string}>} atributos - Datos visibles.
  * @prop {() => void} oncerrar - Cierra con X/Escape/click afuera.
- * @prop {(username: string) => void} onverpostas - Filtra el feed por autor.
  */
 import { onMount } from 'svelte';
 import { goto } from '$app/navigation';
@@ -17,11 +15,10 @@ import type { Parcela } from '$lib/features/world/api';
 interface Props {
 	parcela: Parcela;
 	atributos?: Array<{ clave: string; valor: string }>;
-	onverpostas?: (username: string) => void;
 	oncerrar?: () => void;
 }
 
-let { parcela, atributos = [], onverpostas, oncerrar }: Props = $props();
+let { parcela, atributos = [], oncerrar }: Props = $props();
 
 let inicial = $derived(parcela.username.trim().charAt(0).toUpperCase() || 'V');
 let btnCerrar: HTMLButtonElement | undefined = $state();
@@ -74,13 +71,6 @@ onMount(() => btnCerrar?.focus());
 	<button
 		type="button"
 		class="mt-2 w-full cursor-pointer rounded-md bg-brand px-3 py-2 text-body font-bold text-white hover:brightness-110"
-		onclick={() => onverpostas?.(parcela.username)}
-	>
-		Ver sus postas
-	</button>
-	<button
-		type="button"
-		class="mt-2 w-full cursor-pointer rounded-md border border-ink-300 bg-paper px-3 py-2 text-body font-bold text-ink-900 hover:text-brand"
 		onclick={() => goto(`/user/${parcela.username}`)}
 	>
 		Visitar su casa

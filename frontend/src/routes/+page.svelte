@@ -60,7 +60,7 @@
 			<p class="text-micro font-bold text-ink-600">2 · Pegá</p>
 			<h2 class="mt-1 font-display text-xl font-bold">Tu aviso queda en el plano</h2>
 			<p class="mt-2 text-caption text-ink-600">
-				Cae en tu parcela, a la vista de todo el barrio.
+				Cae en tu terreno, a la vista de todo el barrio.
 			</p>
 		</article>
 		<article class="rounded-md border border-ink-300 bg-paper-raised p-5 shadow-sm">

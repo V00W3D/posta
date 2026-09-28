@@ -1,9 +1,9 @@
 <script lang="ts">
 	/**
 	 * @component UserCasaPage
-	 * @description Casa de un user: avatar con inicial, nombre del terreno,
+	 * @description Casa de un vecino: avatar con inicial, nombre del terreno,
 	 *              atributos visibles y sus postas (feed filtrado por autor
-	 *              con FeedCard). Sin chat directo con el user: para
+	 *              con FeedCard). Sin chat directo con el vecino: para
 	 *              hablarle se usa el chat de una de sus postas (sin
 	 *              endpoint nuevo). 404 honesto si el username no existe.
 	 */
@@ -120,7 +120,7 @@
 				</ul>
 			{/if}
 			<p class="mt-3 text-caption text-ink-700">
-				{parcela.n_postas === 1 ? '1 posta publicada' : `${parcela.n_postas} postas publicadas`} · Parcela {parcela.plot.x},{parcela.plot.y}
+				{parcela.n_postas === 1 ? '1 posta publicada' : `${parcela.n_postas} postas publicadas`} · Terreno {parcela.plot.x},{parcela.plot.y}
 			</p>
 			{#if postas.length > 0}
 				<p class="mt-3 text-body text-ink-700">

@@ -14,7 +14,7 @@
 	 * @prop {{clave:string,valor:string}|null} resalto - Filtro del mapa: los
 	 *              que coinciden quedan plenos y al frente, resto atenuado.
 	 * @prop {(username: string) => void} onterreno - Click en un terreno.
-	 * @prop {(username: string) => void} onvisitar - Click derecho en un terreno: visitar la casa del user.
+	 * @prop {(username: string) => void} onvisitar - Click derecho en un terreno: visitar la casa del vecino.
 	 */
 	import {
 		ISO_TH,

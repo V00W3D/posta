@@ -182,7 +182,7 @@
 		{#if cancelConstancia}
 			<p class="mt-3 border border-caution px-3 py-2 text-body text-ink-900">
 				Quedó constancia de la cancelación en la charla. Si sos el autor, podés resolver o borrar la
-				posta desde la cartelera.
+				posta desde el feed.
 			</p>
 		{/if}
 

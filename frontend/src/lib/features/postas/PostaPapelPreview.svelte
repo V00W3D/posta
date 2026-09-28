@@ -33,7 +33,7 @@
 	aria-hidden="true"
 >
 	<p class="preview-titulo">{titulo.trim() || 'Tu título acá'}</p>
-	<p class="mt-1 text-caption text-ink-600">Así se ve tu papelito en la cartelera</p>
+	<p class="mt-1 text-caption text-ink-600">Así se ve tu papelito en el feed</p>
 </div>
 
 <style>

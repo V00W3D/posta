@@ -21,7 +21,7 @@ import type {
 /** CRUD de postas sobre core/http (la entidad es posta; `postasApi`
  *  conserva el nombre histórico del módulo en el frontend). */
 export const postasApi = {
-	/** Lista la cartelera activa. */
+	/** Lista las postas activas del feed. */
 	listar: (): Promise<Posta[]> => http.get<Posta[]>('/postas'),
 
 	/** Lee el detalle público de una posta (404 si no existe, borrada o expiró). */
