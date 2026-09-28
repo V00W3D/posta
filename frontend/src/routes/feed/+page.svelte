@@ -215,7 +215,7 @@
 				</div>
 			{/if}
 
-			<h2 class="mb-2 font-display text-lg font-bold text-ink-900">Lo último de tu gente</h2>
+			<h2 class="mb-2 px-1 font-display text-lg font-bold text-ink-900">Lo último</h2>
 			{#if cargando}
 				<div class="flex flex-col gap-3" aria-busy="true">
 					<Skeleton variant="rect" height="120px" />
