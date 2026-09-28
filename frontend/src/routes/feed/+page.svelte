@@ -36,21 +36,6 @@
 	let terrenoNombre = $state('');
 	let datosAbiertos = $state(false);
 	let centinela: HTMLDivElement | null = $state(null);
-	let scroller: HTMLElement | null = $state(null);
-	// Propósito: parallax Steam: el fondo baja a 0.3× del scroll (transform
-	// barato en el wrapper, no toca el loop de deriva del canvas).
-	// Qué falla si: se recalcula por scroll sin throttle y jankea.
-	// Efecto: factor 0.3, desactivado con reduced-motion.
-	let fondoY = $state(0);
-	let parallaxFrame = 0;
-	function alScroll() {
-		if (parallaxFrame) return;
-		parallaxFrame = requestAnimationFrame(() => {
-			parallaxFrame = 0;
-			const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-			fondoY = reduce ? 0 : (scroller?.scrollTop ?? 0) * 0.3;
-		});
-	}
 
 	// Propósito: trae un lote del feed global y lo acumula; hay más mientras
 	// el lote venga lleno (el backend no devuelve total en el body).
@@ -166,14 +151,14 @@
 <svelte:head><title>Feed — Posta</title></svelte:head>
 
 <div class="relative flex h-dvh flex-col overflow-hidden">
-	<!-- Fondo ambiente: UNA caja en loop infinito (tile repetido + animación
-	en background-position, sin canvas ni datos: escala a 1M de users). -->
-	<div class="fondo-cubos absolute inset-0" aria-hidden="true" style={`transform: translateY(${fondoY}px)`}>
+	<!-- Fondo ambiente: UNA caja 3D en loop infinito (tile repetido, velocidad
+	única y uniforme, sin parallax ni capas). -->
+	<div class="fondo-cubos absolute inset-0" aria-hidden="true">
 	</div>
 
 	<NavFlotante vista="feed" />
 
-	<main bind:this={scroller} onscroll={alScroll} class="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-3 pt-20 pb-4">
+	<main class="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-3 pt-20 pb-4">
 		<div class="anim-entrada w-[95%] rounded-none border border-ink-300 bg-paper p-4 shadow-lg sm:w-[80%] sm:max-w-5xl">
 			{#if session.autenticado}
 				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -320,20 +305,21 @@
 			opacity: 1;
 		}
 	}
-	/* Fondo: UNA caja iso como tile repetido, en loop por background-position.
-	 * Sin canvas ni datos: escala a cualquier cantidad de users. El período
-	 * del loop es exactamente el tamaño del tile (96×48), sin saltos. */
+	/* Fondo: UNA caja iso 3D como tile repetido, en loop uniforme (una sola
+	 * velocidad, sin parallax ni capas). Sin canvas ni datos: escala a
+	 * cualquier cantidad de users. El período es el tamaño del tile
+	 * (128×128), sin saltos. */
 	.fondo-cubos {
 		background-color: #e8eef2;
-		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='48' viewBox='0 0 96 48'%3E%3Cpolygon points='48,4 92,26 48,48 4,26' fill='%23f5f1ea' stroke='%234a6079' stroke-width='1.5'/%3E%3C/svg%3E");
-		animation: deriva-fondo 24s linear infinite;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Cpolygon points='48,8 92,30 48,52 4,30' fill='%23f5f1ea' stroke='%234a6079' stroke-width='1.5'/%3E%3Cpolygon points='4,30 48,52 48,96 4,74' fill='%23c9bda3' stroke='%234a6079' stroke-width='1.5'/%3E%3Cpolygon points='92,30 48,52 48,96 92,74' fill='%237a8fa3' stroke='%234a6079' stroke-width='1.5'/%3E%3C/svg%3E");
+		animation: deriva-fondo 16s linear infinite;
 	}
 	@keyframes deriva-fondo {
 		from {
 			background-position: 0 0;
 		}
 		to {
-			background-position: 96px 48px;
+			background-position: 128px 128px;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
