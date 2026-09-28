@@ -37,6 +37,21 @@
 	let terrenoNombre = $state('');
 	let datosAbiertos = $state(false);
 	let centinela: HTMLDivElement | null = $state(null);
+	let scroller: HTMLElement | null = $state(null);
+	// Propósito: parallax Steam: el fondo baja a 0.3× del scroll (transform
+	// barato en el wrapper, no toca el loop de deriva del canvas).
+	// Qué falla si: se recalcula por scroll sin throttle y jankea.
+	// Efecto: factor 0.3, desactivado con reduced-motion.
+	let fondoY = $state(0);
+	let parallaxFrame = 0;
+	function alScroll() {
+		if (parallaxFrame) return;
+		parallaxFrame = requestAnimationFrame(() => {
+			parallaxFrame = 0;
+			const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+			fondoY = reduce ? 0 : (scroller?.scrollTop ?? 0) * 0.3;
+		});
+	}
 
 	// Propósito: trae un lote del feed global y lo acumula; hay más mientras
 	// el lote venga lleno (el backend no devuelve total en el body).
@@ -152,15 +167,15 @@
 <svelte:head><title>Feed — Posta</title></svelte:head>
 
 <div class="relative flex h-dvh flex-col overflow-hidden">
-	<!-- Fondo ambiente: deriva infinita en loop, blur, sin interacción -->
-	<div class="absolute inset-0" aria-hidden="true">
+	<!-- Fondo ambiente: deriva infinita en loop, blur, sin interacción; parallax 0.3× por transform -->
+	<div class="absolute inset-0" aria-hidden="true" style={`transform: translateY(${fondoY}px)`}>
 		<CiudadFondo parcelas={(ciudad.data ?? []) as Parcela[]} deriva />
 	</div>
 
 	<NavFlotante vista="feed" />
 
-	<main class="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-3 pt-20 pb-4">
-		<div class="anim-entrada w-full max-w-xl">
+	<main bind:this={scroller} onscroll={alScroll} class="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-3 pt-20 pb-4">
+		<div class="anim-entrada w-[95%] rounded-lg border border-ink-300 bg-paper p-4 shadow-lg sm:w-[60%] sm:max-w-3xl">
 			{#if session.autenticado}
 				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
 					<p class="text-caption text-ink-700">Hola, <strong>{session.username}</strong></p>
