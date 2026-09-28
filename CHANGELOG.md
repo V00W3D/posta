@@ -7,6 +7,10 @@ y la fecha alcanza para ordenar qué cambió y cuándo. Cada entrada cura los
 commits del día en temas (nuevo / incompatible / correcciones), no es un
 volcado del `git log`.
 
+## 2026.09.28 — Pulido de identidad y docs sinceras
+
+- **Correcciones:** lenguaje mundo en toda la UI (adiós cartelera/tablón/vecinos: mundo, feed, terreno, casa, user); métricas al día (150 frontend, 54 backend); llms.txt y sitemap con rutas reales; refresh acepta gemelo loopback tras recarga; E2E migrado a world/feed (9 aserciones en verde).
+
 ## 2026.09.27 — Baja del backend Rust y de voz/borradores (frontend + docs)
 
 - **Incompatible:** el backend Rust se dio de baja; el único backend es
