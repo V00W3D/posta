@@ -57,7 +57,7 @@
 			<p class="truncate font-display text-body font-bold text-ink-900">{posta.author_username}</p>
 			<p class="truncate text-caption text-ink-600">
 				{haceRelativo(posta.created_at)}
-				{#if terreno}
+				{#if terreno && terreno !== posta.author_username}
 					<span> · {terreno}</span>
 				{:else if parcela}
 					<span> · Terreno {parcela}</span>
