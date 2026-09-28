@@ -113,7 +113,6 @@
 
 	function abrirTerreno() {
 		if (!session.autenticado) {
-			toast.show('info', 'Entrá para nombrar tu terreno');
 			void goto('/login');
 			return;
 		}
@@ -133,7 +132,6 @@
 
 	async function publicar() {
 		if (!session.autenticado) {
-			toast.show('info', 'Entrá para publicar');
 			await goto('/login');
 			return;
 		}
@@ -200,10 +198,10 @@
 				>
 					{session.autenticado ? (session.username ?? '?').slice(0, 1).toUpperCase() : '?'}
 				</span>
-				<span class="text-body text-ink-600">¿Qué vendés hoy?</span>
+				<span class="text-body text-ink-600">¿Qué contás hoy?</span>
 			</button>
-			<div class="mb-3 mt-3 rounded-md border border-ink-300 bg-paper-raised p-4">
-				{#if session.autenticado}
+			{#if session.autenticado}
+				<div class="mb-3 mt-3 rounded-md border border-ink-300 bg-paper-raised p-4">
 					<p class="text-body text-ink-700">
 						Publicás en <strong>{miTerreno ?? 'tu terreno'}</strong> como {session.username}.
 						<button
@@ -214,10 +212,8 @@
 							Renombrar terreno
 						</button>
 					</p>
-				{:else}
-					<p class="text-body text-ink-700">Entrá para publicar en tu terreno.</p>
-				{/if}
-			</div>
+				</div>
+			{/if}
 
 			<h2 class="mb-2 font-display text-lg font-bold text-ink-900">Lo último de tu gente</h2>
 			{#if cargando}

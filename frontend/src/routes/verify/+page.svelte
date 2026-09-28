@@ -53,7 +53,6 @@
 
 	onMount(() => {
 		if (!session.autenticado) {
-			toast.show('info', 'Entrá para verificar tu cuenta');
 			void goto('/login');
 			return;
 		}
