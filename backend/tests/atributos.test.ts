@@ -2,7 +2,7 @@
 // TYPE: Functional — tests de user_atributos (validarSet puro + endpoints con DB real).
 import { describe, test, expect, beforeAll } from 'bun:test';
 import { validarSet, normalizarClave } from '../src/modules/world/atributos.ts';
-import { validarFotoUrl } from '../src/modules/world/service.ts';
+import { validarBio, validarFotoUrl } from '../src/modules/world/service.ts';
 import { createApp } from '../src/config/http.ts';
 
 describe('atributos (puro)', () => {
@@ -25,6 +25,15 @@ describe('atributos (puro)', () => {
 		expect(() => validarFotoUrl('/fotos/a.jpg')).toThrow();
 		expect(() => validarFotoUrl('ftp://x.com/a.jpg')).toThrow();
 		expect(() => validarFotoUrl(123)).toThrow();
+	});
+	test('bio: vacía borra, 160 vale, 161 vuela, no-string vuela', () => {
+		expect(validarBio(null)).toBeNull();
+		expect(validarBio('   ')).toBeNull();
+		expect(validarBio('Hola, vendo guiso')).toBe('Hola, vendo guiso');
+		expect(validarBio('  hola  ')).toBe('hola');
+		expect(validarBio('x'.repeat(160))).toBe('x'.repeat(160));
+		expect(() => validarBio('x'.repeat(161))).toThrow();
+		expect(() => validarBio(123)).toThrow();
 	});
 });
 
@@ -92,6 +101,26 @@ describe('atributos (db)', () => {
 		expect((borra.body as { foto_url: null }).foto_url).toBeNull();
 		expect((await req('/usuarios/fantasma-xyz/perfil')).status).toBe(404);
 		expect((await req('/cuenta/foto', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ foto_url: 'https://x.com/a.jpg' }) })).status).toBe(401);
+	});
+	gate('PATCH /cuenta/bio valida y persiste; perfil y plots la exponen', async () => {
+		const auth = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
+		const larga = await req('/cuenta/bio', { method: 'PATCH', headers: auth, body: JSON.stringify({ bio: 'x'.repeat(161) }) });
+		expect(larga.status).toBe(400);
+		const mala = await req('/cuenta/bio', { method: 'PATCH', headers: auth, body: JSON.stringify({ bio: 123 }) });
+		expect(mala.status).toBe(400);
+		const ok = await req('/cuenta/bio', { method: 'PATCH', headers: auth, body: JSON.stringify({ bio: 'Vendo guiso los domingos' }) });
+		expect(ok.status).toBe(200);
+		expect((ok.body as { bio: string }).bio).toBe('Vendo guiso los domingos');
+		const mia = await req('/cuenta/bio', { headers: auth });
+		expect((mia.body as { bio: string }).bio).toBe('Vendo guiso los domingos');
+		const perfil = await req(`/usuarios/${U}/perfil`);
+		expect((perfil.body as { bio: string }).bio).toBe('Vendo guiso los domingos');
+		const plots = await req('/world/plots');
+		const mio = (plots.body as Array<{ username: string; bio: string | null }>).find((p) => p.username === U);
+		expect(mio?.bio).toBe('Vendo guiso los domingos');
+		const borra = await req('/cuenta/bio', { method: 'PATCH', headers: auth, body: JSON.stringify({ bio: '' }) });
+		expect((borra.body as { bio: null }).bio).toBeNull();
+		expect((await req('/cuenta/bio', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ bio: 'hola' }) })).status).toBe(401);
 	});
 });
 

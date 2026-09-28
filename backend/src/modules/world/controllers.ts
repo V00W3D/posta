@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Endpoints de ciudad, cuenta-terreno y atributos: plots, renombre y perfil visible.
+// ROLE: Endpoints de ciudad, cuenta-terreno y atributos: plots, renombre, bio y perfil visible.
 // RESPONSIBILITY: Servir la ciudad pública, renombrar el terreno y los atributos con su visibilidad.
 // MAIN OPERATION: plotsHandler lista la ciudad; terrenoHandler renombra; atributosHandlers sirven el set (la ruta la pone routes.ts).
 
@@ -10,7 +10,7 @@ import { orm } from '../../config/pgsql.ts';
 import { users } from '../../schema.ts';
 import { usuarioDe } from '../auth/guard.ts';
 import { handler } from '../../utils/handlers.ts';
-import { ciudad, validarFotoUrl, validarTerreno } from './service.ts';
+import { ciudad, validarBio, validarFotoUrl, validarTerreno } from './service.ts';
 import {
 	atributosPropios,
 	atributosPublicos,
@@ -81,7 +81,7 @@ export const perfilPublicoHandler = handler({
 	handler: async (c, { params }) => {
 		const db = orm();
 		const u = await db
-			.select({ username: users.username, terrenoNombre: users.terrenoNombre, fotoUrl: users.fotoUrl })
+			.select({ username: users.username, terrenoNombre: users.terrenoNombre, fotoUrl: users.fotoUrl, bio: users.bio })
 			.from(users)
 			.where(and(eq(users.username, params.username), eq(users.deleted, false)))
 			.limit(1);
@@ -92,6 +92,7 @@ export const perfilPublicoHandler = handler({
 				username: row.username,
 				terreno_nombre: row.terrenoNombre ?? row.username,
 				foto_url: row.fotoUrl ?? null,
+				bio: row.bio ?? null,
 				atributos: await atributosPublicos(params.username)
 			},
 			200
@@ -118,6 +119,28 @@ export const miFotoHandler = handler({
 		const me = usuarioDe(c);
 		const u = await orm().select({ fotoUrl: users.fotoUrl }).from(users).where(eq(users.id, me.userId)).limit(1);
 		return c.json({ foto_url: u[0]?.fotoUrl ?? null }, 200);
+	}
+});
+
+const BioInput = v.object({ bio: v.optional(v.unknown(), null) });
+
+// PATCH /cuenta/bio: cambia la bio propia (máx 160 chars; vacía la borra).
+export const bioHandler = handler({
+	body: BioInput,
+	handler: async (c, { body }) => {
+		const me = usuarioDe(c);
+		const bio = validarBio(body.bio);
+		await orm().update(users).set({ bio }).where(eq(users.id, me.userId));
+		return c.json({ bio }, 200);
+	}
+});
+
+// GET /cuenta/bio: bio propia (para precargar el editor).
+export const miBioHandler = handler({
+	handler: async (c) => {
+		const me = usuarioDe(c);
+		const u = await orm().select({ bio: users.bio }).from(users).where(eq(users.id, me.userId)).limit(1);
+		return c.json({ bio: u[0]?.bio ?? null }, 200);
 	}
 });
 

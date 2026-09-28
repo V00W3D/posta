@@ -1,8 +1,8 @@
 <script lang="ts">
 	/**
 	 * @component UserCasaPage
-	 * @description Casa de un user: avatar con inicial, nombre del terreno,
-	 *              atributos visibles y sus postas (feed filtrado por autor
+	 * @description Casa de un user: foto, username, bio breve (solo si
+	 *              tiene, sin placeholder) y terreno, atributos visibles y
 	 *              con FeedCard). Sin chat directo con el user: para
 	 *              hablarle se usa el chat de una de sus postas (sin
 	 *              endpoint nuevo). 404 honesto si el username no existe.
@@ -28,6 +28,7 @@
 	let parcela = $derived((ciudad.data ?? []).find((p) => p.username === username) ?? null);
 	let inicial = $derived(username.trim().charAt(0).toUpperCase() || '?');
 	let fotoCasa = $derived(urlSegura(parcela?.foto_url ?? null));
+	let bioCasa = $derived(parcela?.bio?.trim() ? parcela.bio.trim() : null);
 
 	// Propósito: trae hasta 100 del feed global y filtra por autor (el
 	// backend no pagina por autor). Si falla, la casa igual se muestra.
@@ -120,6 +121,9 @@
 					<p class="truncate text-body text-ink-700">{parcela.terreno_nombre}</p>
 				</div>
 			</div>
+			{#if bioCasa}
+				<p class="mt-2 text-body text-ink-800">{bioCasa}</p>
+			{/if}
 			{#if atributos.length > 0}
 				<ul class="mt-3 flex flex-wrap gap-2" aria-label="Datos visibles">
 					{#each atributos as a (a.clave)}

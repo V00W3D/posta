@@ -44,7 +44,15 @@
 		onvisitar?: (username: string) => void;
 	}
 
-	let { parcelas, explorable = false, deriva = false, seleccion = null, resalto = null, onterreno, onvisitar }: Props = $props();
+	let {
+		parcelas,
+		explorable = false,
+		deriva = false,
+		seleccion = null,
+		resalto = null,
+		onterreno,
+		onvisitar
+	}: Props = $props();
 
 	let lienzo: HTMLCanvasElement | undefined = $state();
 	let marco: HTMLDivElement | undefined = $state();
@@ -64,7 +72,7 @@
 	// Efecto: extrusión más alta + sombra, anulado con reduced-motion.
 	let hover = $state<string | null>(null);
 	let elev = $state(0);
-	const ELEV_MAX = 38;
+	const ELEV_MAX = 35;
 	// Propósito: cubo clickeado queda seleccionado (estirado fijo con borde
 	// propio) aunque el hover pase a otro; click en vacío lo suelta.
 	// Efecto: hover y selección conviven sin pisarse (multi después).
@@ -266,8 +274,7 @@
 
 		// Manzanas ordenadas de atrás hacia adelante (pintor).
 		const celdas: { mx: number; my: number }[] = [];
-		for (let mx = mx0; mx <= mx1; mx++)
-			for (let my = my0; my <= my1; my++) celdas.push({ mx, my });
+		for (let mx = mx0; mx <= mx1; mx++) for (let my = my0; my <= my1; my++) celdas.push({ mx, my });
 		celdas.sort((a, b) => a.mx + a.my - (b.mx + b.my));
 		// Ocupadas por username→plot para saltearles el contorno base.
 		const ocupadas = new Set(parcelas.map((pl) => pl.plot.x + ',' + pl.plot.y));
@@ -283,7 +290,17 @@
 			const hd = ((fw + fd) / 2) * (ISO_TH / 2) * zoom;
 			if (p.x < -160 || p.x > W + 160 || p.y < -160 || p.y > H + 160) continue;
 			const zh = ALTURA_MANZANA * 12 * zoom;
-			prisma(ctx, p.x, p.y, hw, hd, zh, PALETA.manzanaLuz, PALETA.manzanaMedia, PALETA.manzanaSombra);
+			prisma(
+				ctx,
+				p.x,
+				p.y,
+				hw,
+				hd,
+				zh,
+				PALETA.manzanaLuz,
+				PALETA.manzanaMedia,
+				PALETA.manzanaSombra
+			);
 			// Sin contorno base en ocupadas: el overlay pinta su propio borde
 			// y el de abajo quedaría como doble línea fantasma.
 			if (ocupadas.has(mx + ',' + my)) continue;
@@ -302,7 +319,10 @@
 		// Re-layout cliente: sin mover nada en DB, los que coinciden con el
 		// filtro se dibujan al final (encima) y plenos; el resto atenuado.
 		const orden = [...parcelas].slice(0, 400).sort((a, b) => {
-			if (resalto) return Number(coincide(a)) - Number(coincide(b)) || a.plot.x + a.plot.y - (b.plot.x + b.plot.y);
+			if (resalto)
+				return (
+					Number(coincide(a)) - Number(coincide(b)) || a.plot.x + a.plot.y - (b.plot.x + b.plot.y)
+				);
 			return a.plot.x + a.plot.y - (b.plot.x + b.plot.y);
 		});
 		for (const pl of orden) {
@@ -324,12 +344,29 @@
 			const extra = elegido === pl.username ? ELEV_MAX : hover === pl.username ? elev : 0;
 			ctx.save();
 			if (resalto && !ok) ctx.globalAlpha = 0.35;
-			cajas.push({ x: p.x - hw - 8, y: p.y - zh - hd - 8 - extra, w: hw * 2 + 16, h: hd * 2 + 16 + extra, username: pl.username });
+			cajas.push({
+				x: p.x - hw - 8,
+				y: p.y - zh - hd - 8 - extra,
+				w: hw * 2 + 16,
+				h: hd * 2 + 16 + extra,
+				username: pl.username
+			});
 			// Tapa ocupada: la superficie ES la foto del dueño (fallback a tinta).
 			const img = fotoDe(pl.username, pl.foto_url);
-			const borde = sel || elegido === pl.username || (resalto && ok) ? PALETA.bordePlot : PALETA.bordeManzana;
+			const borde =
+				sel || elegido === pl.username || (resalto && ok) ? PALETA.bordePlot : PALETA.bordeManzana;
 			if (extra > 0) {
-				prisma(ctx, p.x, p.y, hw, hd, zh + extra, PALETA.loteFondo, PALETA.manzanaMedia, PALETA.manzanaSombra);
+				prisma(
+					ctx,
+					p.x,
+					p.y,
+					hw,
+					hd,
+					zh + extra,
+					PALETA.loteFondo,
+					PALETA.manzanaMedia,
+					PALETA.manzanaSombra
+				);
 				tapaOcupada(ctx, p.x, p.y - zh - extra, hw, hd, img, PALETA.bordePlot);
 			} else {
 				tapaOcupada(ctx, p.x, p.y - zh, hw, hd, img, borde);
@@ -419,7 +456,8 @@
 		};
 	});
 
-	function hit(px: number, py: number): string | null {		for (let i = cajas.length - 1; i >= 0; i--) {
+	function hit(px: number, py: number): string | null {
+		for (let i = cajas.length - 1; i >= 0; i--) {
 			const c = cajas[i];
 			if (px >= c.x && px <= c.x + c.w && py >= c.y && py <= c.y + c.h) return c.username;
 		}
@@ -435,7 +473,10 @@
 		const px = e.clientX - r.left;
 		const py = e.clientY - r.top;
 		// Hit-test en terreno: inversa iso a mundo y caja más cercana.
-		const wx = isoInversa(px - r.width / 2 + (cam.x - cam.y) * (ISO_TW / 2), py - r.height / 2 - 60 + ((cam.x + cam.y) * ISO_TH) / 2);
+		const wx = isoInversa(
+			px - r.width / 2 + (cam.x - cam.y) * (ISO_TW / 2),
+			py - r.height / 2 - 60 + ((cam.x + cam.y) * ISO_TH) / 2
+		);
 		void wx;
 		for (let i = cajas.length - 1; i >= 0; i--) {
 			const c = cajas[i];
@@ -573,10 +614,12 @@
 		onpointerdown={alDown}
 		onpointermove={alMove}
 		onpointerup={alUp}
-		aria-label={explorable ? 'Ciudad explorable: arrastrá para moverte, ruedita para acercar o alejar, clic en un lote para filtrar' : 'Fondo decorativo de la ciudad'}
+		aria-label={explorable
+			? 'Ciudad explorable: arrastrá para moverte, ruedita para acercar o alejar, clic en un lote para filtrar'
+			: 'Fondo decorativo de la ciudad'}
 		title={explorable ? 'Ruedita: acercar (arriba) / alejar (abajo)' : undefined}
 	></canvas>
-		{#if menu}
+	{#if menu}
 		<div class="absolute inset-0 z-30" role="presentation" onclick={() => (menu = null)}>
 			<div
 				role="menu"
@@ -599,7 +642,9 @@
 		</div>
 	{/if}
 	{#if parcelas.length === 0}
-		<p class="pointer-events-none absolute inset-x-0 top-6 text-center text-caption font-semibold text-ink-700">
+		<p
+			class="pointer-events-none absolute inset-x-0 top-6 text-center text-caption font-semibold text-ink-700"
+		>
 			La ciudad recién se está trazando: los terrenos aparecen solos al registrarse.
 		</p>
 	{/if}

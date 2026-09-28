@@ -29,6 +29,13 @@
       "when": 1790592000000,
       "tag": "0003_foto_perfil",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1791000000000,
+      "tag": "0004_bio_perfil",
+      "breakpoints": true
     }
   ]
 }

@@ -150,6 +150,21 @@ export function validateFoto(foto: string | undefined): string | null {
 	}
 }
 
+/**
+ * Valida la bio del perfil: vacía vale (borra); si hay algo,
+ * como mucho 160 caracteres.
+ *
+ * @param bio - Bio ya recortada o sin recortar.
+ * @returns `null` si es válida, string de error si no lo es.
+ */
+export function validateBio(bio: string | undefined | null): string | null {
+	if (!bio) return null;
+	const v = bio.trim();
+	if (!v) return null;
+	if (v.length > 160) return 'La bio no puede superar 160 caracteres';
+	return null;
+}
+
 /** Resultado puro de `passwordChecks`: cada regla, puntaje y veredicto. */
 export interface FortalezaPassword {
 	len: boolean;

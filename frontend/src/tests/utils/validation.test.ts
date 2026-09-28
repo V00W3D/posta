@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+	validateBio,
 	validateTitulo,
 	validateCuerpo,
 	validateCoords,
@@ -156,6 +157,19 @@ describe('validatePhone', () => {
 		expect(validatePhone('(  ) --+')).toBe(
 			'De 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.'
 		);
+	});
+});
+
+describe('validateBio', () => {
+	it('acepta vacía (borra) y hasta 160', () => {
+		expect(validateBio(undefined)).toBeNull();
+		expect(validateBio('   ')).toBeNull();
+		expect(validateBio('Vendo guiso')).toBeNull();
+		expect(validateBio('x'.repeat(160))).toBeNull();
+	});
+
+	it('rechaza más de 160', () => {
+		expect(validateBio('x'.repeat(161))).toBe('La bio no puede superar 160 caracteres');
 	});
 });
 

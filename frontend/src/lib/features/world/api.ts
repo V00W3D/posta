@@ -13,6 +13,7 @@ export interface Parcela {
 	username: string;
 	terreno_nombre: string;
 	foto_url?: string | null;
+	bio?: string | null;
 	plot: { x: number; y: number };
 	n_postas: number;
 	atributos?: Array<{ clave: string; valor: string }>;
@@ -23,6 +24,7 @@ export interface PerfilPublico {
 	username: string;
 	terreno_nombre: string;
 	foto_url: string | null;
+	bio: string | null;
 	atributos: Array<{ clave: string; valor: string }>;
 }
 
@@ -59,6 +61,14 @@ export const worldApi = {
 	/** Cambia mi foto de perfil (requiere sesión). */
 	guardarFoto: (foto_url: string): Promise<{ foto_url: string | null }> =>
 		http.patch<{ foto_url: string | null }>('/cuenta/foto', { foto_url }),
+
+	/** Mi bio (requiere sesión; null = sin bio). */
+	miBio: (): Promise<{ bio: string | null }> =>
+		http.get<{ bio: string | null }>('/cuenta/bio').catch(() => ({ bio: null })),
+
+	/** Cambia mi bio (máx 160; vacía la borra; requiere sesión). */
+	guardarBio: (bio: string): Promise<{ bio: string | null }> =>
+		http.patch<{ bio: string | null }>('/cuenta/bio', { bio }),
 
 	/** Perfil público de un terreno (nombre, foto y visibles). */
 	perfilDe: (username: string): Promise<PerfilPublico> =>

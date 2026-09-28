@@ -22,6 +22,7 @@ export interface Parcela {
 	username: string;
 	terreno_nombre: string;
 	foto_url: string | null;
+	bio: string | null;
 	plot: { x: number; y: number };
 	n_postas: number;
 	atributos: Array<{ clave: string; valor: string }>;
@@ -35,6 +36,7 @@ export async function ciudad(): Promise<Parcela[]> {
 			username: users.username,
 			terrenoNombre: users.terrenoNombre,
 			fotoUrl: users.fotoUrl,
+			bio: users.bio,
 			id: users.id
 		})
 		.from(users)
@@ -52,6 +54,7 @@ export async function ciudad(): Promise<Parcela[]> {
 		username: f.username,
 		terreno_nombre: f.terrenoNombre ?? f.username,
 		foto_url: f.fotoUrl ?? null,
+		bio: f.bio ?? null,
 		plot: plotDe(i),
 		n_postas: porAutor.get(f.id) ?? 0,
 		atributos: (visibles.get(f.id) ?? []).map(sinVisible)
@@ -90,5 +93,18 @@ export function validarFotoUrl(raw: unknown): string | null {
 	}
 	if (u.protocol !== 'http:' && u.protocol !== 'https:')
 		throw new HTTPException(400, { message: 'Datos inválidos: foto_url: tiene que ser una URL http/https' });
+	return v;
+}
+
+/** Valida la bio: vacía/null la borra; si hay algo, 1–160 chars ya trimmeado.
+ *  Caso previsible → 400 con mensaje, no caída. */
+export function validarBio(raw: unknown): string | null {
+	if (raw === null || raw === undefined) return null;
+	if (typeof raw !== 'string')
+		throw new HTTPException(400, { message: 'Datos inválidos: bio: tiene que ser un texto' });
+	const v = raw.trim();
+	if (!v) return null;
+	if (v.length > 160)
+		throw new HTTPException(400, { message: 'Datos inválidos: bio: como mucho 160 caracteres' });
 	return v;
 }

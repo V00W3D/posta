@@ -1,8 +1,8 @@
 <script lang="ts">
 	/**
 	 * @component MisDatos
-	 * @description Editor de pares clave/valor propios con toggle visible por
-	 *              fila; guarda el set completo con PUT /cuenta/atributos.
+	 * @description Editor de datos propios: foto, bio de 160 y pares
+	 *              clave/valor (el set completo va con PUT /cuenta/atributos).
 	 * @prop {boolean} open - Modal abierto.
 	 * @prop {() => void} onclose - Cierra sin guardar.
 	 * @prop {() => void} onguardado - Tras guardar bien (recarga ciudad).
@@ -10,7 +10,7 @@
 	import { createAction, createResource } from '$lib/core/async.svelte';
 	import { worldApi } from '$lib/features/world/api';
 	import { urlSegura } from '$lib/utils/format';
-	import { validateFoto } from '$lib/utils/validation';
+	import { validateBio, validateFoto } from '$lib/utils/validation';
 	import {
 		MAX_ATRIBUTOS,
 		normalizarSet,
@@ -32,8 +32,10 @@
 
 	const mios = createResource(worldApi.misAtributos);
 	const miFoto = createResource(worldApi.miFoto);
+	const miBio = createResource(worldApi.miBio);
 	let filas: AtributoEdit[] = $state([]);
 	let foto: string = $state('');
+	let bio: string = $state('');
 
 	// Propósito: clona lo del backend al abrir para editar sin mutar caché.
 	// Falla si: el backend cae y se edita en vacío (se avisa y no se pisa).
@@ -41,6 +43,7 @@
 		if (open) {
 			mios.load();
 			miFoto.load();
+			miBio.load();
 		}
 	});
 	$effect(() => {
@@ -49,7 +52,11 @@
 	$effect(() => {
 		if (miFoto.data) foto = miFoto.data.foto_url ?? '';
 	});
+	$effect(() => {
+		if (miBio.data) bio = miBio.data.bio ?? '';
+	});
 	let fotoVista = $derived(urlSegura(foto.trim()));
+	let bioLargo = $derived(bio.trim().length);
 
 	function agregar() {
 		if (filas.length >= MAX_ATRIBUTOS) {
@@ -94,6 +101,14 @@
 		fallback: 'No se pudo guardar tu foto',
 		onDone: () => onguardado?.()
 	});
+
+	// Propósito: guarda solo la bio (PATCH /cuenta/bio, máx 160;
+	// vacía la borra). Si falla, la bio anterior queda intacta.
+	const guardarBio = createAction((texto: string) => worldApi.guardarBio(texto), {
+		ok: 'Tu bio quedó guardada',
+		fallback: 'No se pudo guardar tu bio',
+		onDone: () => onguardado?.()
+	});
 </script>
 
 <Modal {open} title="Mis datos" {onclose}>
@@ -135,6 +150,35 @@
 				>
 					{guardarFoto.pending ? 'Guardando foto…' : 'Guardar foto'}
 				</Button>
+			</div>
+			<div class="rounded-md border border-ink-300 p-2">
+				<label class="field-label" for="misdatos-bio">Mi bio</label>
+				<textarea
+					id="misdatos-bio"
+					bind:value={bio}
+					maxlength={160}
+					rows={3}
+					placeholder="Contá quién sos en una línea…"
+					class="field-control resize-y placeholder:text-ink-600/50 focus:border-b-2 focus:border-b-brand"
+				></textarea>
+				<div class="mt-1 flex items-center justify-between gap-2">
+					<p class="text-caption text-ink-600">{bioLargo}/160</p>
+					<Button
+						variant="secondary"
+						onclick={() => {
+							const mal = validateBio(bio);
+							if (mal) {
+								toast.show('error', mal);
+								return;
+							}
+							guardarBio.run(bio.trim());
+						}}
+						loading={guardarBio.pending}
+						disabled={guardarBio.pending}
+					>
+						{guardarBio.pending ? 'Guardando bio…' : 'Guardar bio'}
+					</Button>
+				</div>
 			</div>
 			<p class="text-caption text-ink-600">
 				Contá lo que quieras mostrar en el mapa ({filas.length}/{MAX_ATRIBUTOS}). Lo

@@ -4,7 +4,7 @@
  * @description Card de la casa en la esquina superior izquierda: avatar con
  *              foto si hay (si no inicial), nombre, terreno, atributos
  *              visibles como chips, conteo de postas, "Ver sus postas" y
- *              "Visitar casa" (/user/:username).
+ *              "Ver" (/user/:username).
  *
  * @prop {Parcela} parcela - Terreno seleccionado (user, nombre, foto, postas).
  * @prop {Array<{clave:string;valor:string}>} atributos - Datos visibles.
@@ -97,7 +97,7 @@ onMount(() => btnCerrar?.focus());
 			class="flex-1 cursor-pointer rounded-md bg-brand px-3 py-2 text-body font-bold text-white hover:brightness-110"
 			onclick={() => goto(`/user/${parcela.username}`)}
 		>
-			Visitar casa
+			Ver
 		</button>
 	</div>
 </div>
