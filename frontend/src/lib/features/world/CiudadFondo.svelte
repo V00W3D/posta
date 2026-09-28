@@ -195,7 +195,7 @@
 			ctx.stroke();
 		}
 
-		// Lotes de usuarios: tapa ocupada + casita iso (variante por username), sin nombres flotantes.
+		// Lotes de usuarios: tapa ocupada pintada entera, sin nombres flotantes.
 		// Re-layout cliente: sin mover nada en DB, los que coinciden con el
 		// filtro se dibujan al final (encima) y plenos; el resto atenuado.
 		const orden = [...parcelas].slice(0, 400).sort((a, b) => {
@@ -204,7 +204,7 @@
 		});
 		for (const pl of orden) {
 			// Manzana ocupada: se pinta TODA la tapa del cubo (misma geometría
-			// que el bloque) con tinta de ocupado y borde. Sin nombres flotantes: la casita va encima.
+			// que el bloque) con tinta de ocupado y borde. Sin nombres flotantes.
 			const c = manzanaCaja(pl.plot.x, pl.plot.y);
 			const fw = c.w / MANZANA;
 			const fd = c.h / MANZANA;
