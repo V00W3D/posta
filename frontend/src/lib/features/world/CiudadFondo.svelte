@@ -103,8 +103,9 @@
 		return null;
 	}
 
-	// Propósito: tapa del cubo ocupado con la foto recortada al rombo; si no
-	// hay foto (o falló) pinta tinta plena. Efecto: la superficie ES la foto.
+	// Propósito: tapa del cubo ocupado con la foto COMPLETA (fit: se ve
+	// entera, con fondo de tinta donde no llega); si no hay foto (o falló)
+	// pinta tinta plena. Efecto: la superficie ES la foto.
 	function tapaOcupada(
 		ctx: CanvasRenderingContext2D,
 		cx: number,
@@ -123,10 +124,12 @@
 		ctx.closePath();
 		if (img) {
 			ctx.clip();
-			// Cover: la foto llena el bounding box del rombo.
+			// Fit: la foto se ve entera; el fondo de tinta rellena el rombo.
+			ctx.fillStyle = PALETA.loteFondo;
+			ctx.fillRect(cx - hw, cy - hd, hw * 2, hd * 2);
 			const bw = hw * 2;
 			const bh = hd * 2;
-			const s = Math.max(bw / img.naturalWidth, bh / img.naturalHeight);
+			const s = Math.min(bw / img.naturalWidth, bh / img.naturalHeight);
 			const dw = img.naturalWidth * s;
 			const dh = img.naturalHeight * s;
 			ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
@@ -317,15 +320,6 @@
 			const extra = hover === pl.username ? elev : 0;
 			ctx.save();
 			if (resalto && !ok) ctx.globalAlpha = 0.35;
-			if (extra > 0) {
-				ctx.save();
-				ctx.globalAlpha = 0.25 * (extra / ELEV_MAX);
-				ctx.fillStyle = '#14243d';
-				ctx.beginPath();
-				ctx.ellipse(p.x, p.y + hd + 4, hw * 0.9, hd * 0.5, 0, 0, Math.PI * 2);
-				ctx.fill();
-				ctx.restore();
-			}
 			cajas.push({ x: p.x - hw - 8, y: p.y - zh - hd - 8 - extra, w: hw * 2 + 16, h: hd * 2 + 16 + extra, username: pl.username });
 			// Tapa ocupada: la superficie ES la foto del dueño (fallback a tinta).
 			const img = fotoDe(pl.username, pl.foto_url);
