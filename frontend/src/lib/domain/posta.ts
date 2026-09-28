@@ -182,7 +182,31 @@ export function normalizarEstilo(raw: unknown): PostaEstilo {
 	return { borde, intensidad, textura, fuente, tinta };
 }
 
-/** Mensaje resumido del preview del feed (máx 2, asc). */
+/** Tipos de adhesión válidos (POST /postas/:id/adherir). */
+export const TIPOS_ADHESION = [
+	'me_sumo',
+	'voy',
+	'confirmo',
+	'ya_paso',
+	'puedo_ayudar',
+	'difundir',
+	'lo_vi',
+	'lo_tengo',
+	'pedir_turno',
+	'recomendar',
+	'ofrecer',
+	'interesa',
+	'preguntar'
+] as const;
+
+export type TipoAdhesion = (typeof TIPOS_ADHESION)[number];
+
+/** Verbo de resolución por categoría (etiqueta del botón del autor). */
+export function verboResolver(categoria: string): string {
+	if (categoria === 'objetos_perdidos') return 'Recuperado';
+	if (categoria === 'alerta_reporte') return 'Ya pasó';
+	return 'Resuelta';
+}
 export interface UltimoMensaje {
 	author_username: string;
 	cuerpo: string;
@@ -224,7 +248,23 @@ export interface Posta {
 	guardada?: boolean;
 	/** Preview inline del chat (máx 2, asc). */
 	ultimos_mensajes?: UltimoMensaje[];
+	/** Acento de la categoría (hex, ej. `#e11d48`). */
+	categoria_accent?: string | null;
+	/** Icono de la categoría (nombre). */
+	categoria_icon?: string | null;
+	/** Precio declarado (string) o null. */
+	precio?: string | null;
+	/** Lugar declarado (ej. "Perdido en") o null. */
+	lugar?: string | null;
+	/** Dónde vive el autor (texto) o null. Nunca mostrar `zone`. */
+	author_vive_en?: string | null;
+	/** Conteos por tipo de adhesión. */
+	adhesiones?: Record<string, number>;
+	/** Tipos adheridos por mí (vacío sin sesión). */
+	mis_adhesiones?: string[];
 }
+
+/** Mensaje resumido del preview del feed (máx 2, asc). */
 
 /** Un renglón de la plantilla de una categoría (GET /plantillas/:categoria). */
 export interface PlantillaItem {

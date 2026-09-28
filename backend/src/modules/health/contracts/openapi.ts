@@ -24,6 +24,8 @@ const RUTAS: Array<[string, string, string]> = [
 	['get', '/postas/{id}/mensajes', 'Lista el chat de la posta'],
 	['post', '/postas/{id}/mensajes', 'Publica en el chat (con detecciones del lector)'],
 	['post', '/postas/{id}/encuentro', 'Fija el encuentro de la posta'],
+	['post', '/postas/{id}/adherir', 'Adhiere un verbo tipificado a la posta (idempotente)'],
+	['delete', '/postas/{id}/adherir/{tipo}', 'Quita la adhesión propia del tipo (idempotente)'],
 	['post', '/postas/{id}/guardar', 'Guarda la posta en favoritos (idempotente)'],
 	['delete', '/postas/{id}/guardar', 'Quita la posta de favoritos (idempotente)'],
 	['get', '/cuenta/guardados', 'Lista las postas guardadas propias'],

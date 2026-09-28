@@ -48,6 +48,17 @@ export const postasApi = {
 	desguardar: (id: string): Promise<void> => http.del<void>(`/postas/${id}/guardar`)
 };
 
+/** Adhesiones por posta: toggles con sesión (sin sesión → /login). */
+export const adhesionesApi = {
+	/** Adhiere (201/200; `monto` solo para `ofrecer`). */
+	adherir: (id: string, tipo: string, monto?: string): Promise<void> =>
+		http.post<void>(`/postas/${id}/adherir`, monto ? { tipo, monto } : { tipo }),
+
+	/** Saca la adhesión (204). */
+	sacar: (id: string, tipo: string): Promise<void> =>
+		http.del<void>(`/postas/${id}/adherir/${encodeURIComponent(tipo)}`)
+};
+
 /** Chat por posta: feed cronológico, alta con detecciones y encuentro. */
 export const mensajesApi = {
 	/** Lista los mensajes en orden cronológico (requiere sesión). */

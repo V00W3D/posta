@@ -1,7 +1,7 @@
 // TYPE: Declarative/Data
 // ROLE: Schema Drizzle fuente de verdad de las tablas (DDL vía drizzle/ + db:migrate).
 // RESPONSIBILITY: Declarar las 19 tablas del dominio para tipar queries y generar migraciones.
-// DEFINES: roles, sexes, device_types, categorias, zones, users, user_names, user_atributos, devices, sessions, refresh_tokens, user_tokens, postas, posta_items, posta_mensajes, posta_guardados, plantillas, posta_borradores, posta_borrador_mensajes.
+// DEFINES: roles, sexes, device_types, categorias, zones, users, user_names, user_atributos, devices, sessions, refresh_tokens, user_tokens, postas, posta_items, posta_mensajes, posta_guardados, posta_adhesiones, plantillas, posta_borradores, posta_borrador_mensajes.
 
 import {
 	pgTable,
@@ -11,6 +11,7 @@ import {
 	timestamp,
 	jsonb,
 	doublePrecision,
+	numeric,
 	smallint,
 	integer,
 	index,
@@ -201,7 +202,9 @@ export const postas = pgTable(
 		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 		expiresAt: timestamp('expires_at', { withTimezone: true }),
 		estilo: jsonb('estilo').notNull().default({}),
-		vistas: integer('vistas').notNull().default(0)
+		vistas: integer('vistas').notNull().default(0),
+		precio: text('precio'),
+		lugar: text('lugar')
 	},
 	(t) => [index('idx_postas_author').on(t.authorId)]
 );
@@ -243,6 +246,23 @@ export const postaGuardados = pgTable(
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 	},
 	(t) => [uniqueIndex('uq_posta_guardados_user_posta').on(t.userId, t.postaId)]
+);
+
+export const postaAdhesiones = pgTable(
+	'posta_adhesiones',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		postaId: uuid('posta_id')
+			.notNull()
+			.references(() => postas.id, { onDelete: 'cascade' }),
+		userId: uuid('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		tipo: text('tipo').notNull(),
+		monto: numeric('monto'),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [uniqueIndex('uq_posta_adhesiones_posta_user_tipo').on(t.postaId, t.userId, t.tipo)]
 );
 
 export const plantillas = pgTable('plantillas', {

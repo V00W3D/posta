@@ -79,6 +79,34 @@ export function usuarioDe(c: Context): AuthUser {
 	return c.get('user') as AuthUser;
 }
 
+// Sesión opcional para enriquecer feed/detalle (sin sesión devuelve null, sin 401).
+export async function usuarioOpcional(c: Context): Promise<AuthUser | null> {
+	const h = c.req.header('authorization') ?? '';
+	const raw = h.startsWith('Bearer ') ? h.slice(7).trim() : '';
+	if (!raw) return null;
+	try {
+		const hash = hashToken(raw);
+		const filas = await orm()
+			.select({ userId: sessions.userId, id: sessions.id })
+			.from(sessions)
+			.innerJoin(users, eq(users.id, sessions.userId))
+			.where(
+				and(
+					eq(sessions.tokenHash, hash),
+					isNull(sessions.revokedAt),
+					gt(sessions.expiresAt, sql`now()`),
+					eq(users.deleted, false)
+				)
+			)
+			.limit(1);
+		const row = filas[0];
+		if (!row) return null;
+		return { userId: row.userId, sessionId: row.id };
+	} catch {
+		return null;
+	}
+}
+
 export const REFRESH_COOKIE = 'posta_rt';
 export const REFRESH_MAX_AGE = 30 * 24 * 60 * 60;
 

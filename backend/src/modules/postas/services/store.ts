@@ -11,7 +11,7 @@ import { normalizarEstilo } from './estilo.ts';
 import { categorias, plantillas, postaGuardados, postaItems, postaMensajes, postas, users, zones } from '../../../schema.ts';
 
 export const COLUMNAS =
-	'id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, pos_x, pos_y, regla_resolucion, resolved, estilo, vistas, created_at, expires_at';
+	'id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, pos_x, pos_y, regla_resolucion, resolved, estilo, vistas, created_at, expires_at, precio, lugar, categoria_accent, categoria_icon';
 
 export interface PostaRow {
 	id: string;
@@ -33,6 +33,10 @@ export interface PostaRow {
 	vistas: number;
 	created_at: string;
 	expires_at: string | null;
+	precio: string | null;
+	lugar: string | null;
+	categoria_accent: string;
+	categoria_icon: string;
 }
 
 // Columnas del feed: un solo select base Drizzle.
@@ -56,7 +60,11 @@ function columnasFeed() {
 		estilo: sql<string>`${postas.estilo}::TEXT`.as('estilo'),
 		vistas: postas.vistas,
 		created_at: postas.createdAt,
-		expires_at: postas.expiresAt
+		expires_at: postas.expiresAt,
+		precio: postas.precio,
+		lugar: postas.lugar,
+		categoria_accent: categorias.accentHex,
+		categoria_icon: categorias.icon
 	};
 }
 
@@ -158,6 +166,10 @@ export function postaJson(r: PostaRow, items: unknown[] = []): Record<string, un
 		vistas: r.vistas,
 		created_at: r.created_at,
 		expires_at: r.expires_at,
+		precio: (r as PostaRow).precio ?? null,
+		lugar: (r as PostaRow).lugar ?? null,
+		categoria_accent: (r as PostaRow).categoria_accent ?? '',
+		categoria_icon: (r as PostaRow).categoria_icon ?? '',
 		items
 	};
 }
@@ -228,8 +240,20 @@ export interface CrearPostaRaw {
 	lat?: number | null;
 	lng?: number | null;
 	regla_resolucion?: string | null;
+	precio?: string | null;
+	lugar?: string | null;
 	items?: Array<{ kind: string; label?: string; data: unknown }>;
 	estilo?: unknown;
+}
+
+// Texto libre 1–120 para precio/lugar; null/vacío lo borra.
+function validarPrecioLugar(nombre: string, v: unknown): string | null {
+	if (v === undefined || v === null) return null;
+	const t = String(v).trim();
+	if (!t) return null;
+	if (t.length > 120)
+		throw new HTTPException(400, { message: 'Datos inválidos: ' + `${nombre} mide 1 a 120 caracteres` });
+	return t;
 }
 
 // Núcleo del alta (sin HTTP): valida, inserta, difunde creada y devuelve la posta en formato feed.
@@ -266,6 +290,8 @@ export async function crearPosta(
 		await esquemaDe(categoria)
 	);
 	const estilo = JSON.stringify(normalizarEstilo(raw.estilo ?? null));
+	const precio = validarPrecioLugar('precio', raw.precio);
+	const lugar = validarPrecioLugar('lugar', raw.lugar);
 	let zone = raw.zone?.trim() || null;
 	if (!zone && raw.lat != null && raw.lng != null) {
 		const bounds = await orm()
@@ -306,6 +332,8 @@ export async function crearPosta(
 			lng: raw.lng ?? null,
 			reglaResolucion: regla,
 			expiresAt: regla === 'fija' ? null : sql`now() + interval '30 days'`,
+			precio,
+			lugar,
 			estilo: sql`(${estilo}::TEXT)::JSONB`
 		} as never)
 		.returning({ id: postas.id });

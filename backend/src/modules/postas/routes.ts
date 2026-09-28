@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Mapa de rutas de postas: método+path → middlewares+handler, sin lógica propia.
-// RESPONSIBILITY: Declarar las 17 rutas de postas.
-// MAIN OPERATION: postasRoutes monta listar/ver/crear/editar/posicion/resolver/borrar/mensajes×2/encuentro/guardar×2/guardados/catálogos×4.
+// RESPONSIBILITY: Declarar las 19 rutas de postas.
+// MAIN OPERATION: postasRoutes monta listar/ver/crear/editar/posicion/resolver/borrar/mensajes×2/encuentro/adherir×2/guardar×2/guardados/catálogos×4.
 
 import { Hono } from 'hono';
 import { listarHandler } from './controllers/listar.ts';
@@ -15,6 +15,7 @@ import { mensajesListarHandler } from './controllers/mensajes-listar.ts';
 import { mensajesCrearHandler } from './controllers/mensajes-crear.ts';
 import { encuentroHandler } from './controllers/encuentro.ts';
 import { guardarHandler, guardadosListarHandler, quitarGuardadoHandler } from './controllers/guardados.ts';
+import { adherirHandler, quitarAdhesionHandler } from './controllers/adhesiones.ts';
 import { categoriasHandler } from './controllers/categorias.ts';
 import { plantillaHandler } from './controllers/plantilla.ts';
 import { zonasHandler } from './controllers/zonas.ts';
@@ -34,6 +35,8 @@ export function postasRoutes(): Hono {
 	app.get('/postas/:id/mensajes', requerirSesion, ...mensajesListarHandler);
 	app.post('/postas/:id/mensajes', requerirSesion, ...mensajesCrearHandler);
 	app.post('/postas/:id/encuentro', requerirSesion, ...encuentroHandler);
+	app.post('/postas/:id/adherir', requerirSesion, ...adherirHandler);
+	app.delete('/postas/:id/adherir/:tipo', requerirSesion, ...quitarAdhesionHandler);
 	app.post('/postas/:id/guardar', requerirSesion, ...guardarHandler);
 	app.delete('/postas/:id/guardar', requerirSesion, ...quitarGuardadoHandler);
 	app.get('/cuenta/guardados', requerirSesion, ...guardadosListarHandler);

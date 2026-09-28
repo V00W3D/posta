@@ -4,6 +4,8 @@
 // MAIN OPERATION: feedHandler devuelve el feed con n_mensajes, ultimos_mensajes y n_guardados (la ruta la pone world/routes.ts).
 
 import { extrasDelFeed, listarFeed } from '../postas/services/store.ts';
+import { enriquecerSocial } from '../postas/services/adhesiones.ts';
+import { usuarioOpcional } from '../auth/guard.ts';
 import { postaJson } from '../postas/services/store.ts';
 import { handler } from '../../utils/handlers.ts';
 
@@ -14,9 +16,11 @@ export const feedHandler = handler({
 		const limit = Math.min(50, Math.max(1, Number(c.req.query('limit') ?? 20) || 20));
 		const offset = Math.max(0, Number(c.req.query('offset') ?? 0) || 0);
 		const zona = c.req.query('zona')?.trim() || null;
+		const me = await usuarioOpcional(c);
 		const { filas, total } = await listarFeed(limit, offset, zona);
 		const extras = await extrasDelFeed(filas.map((r) => r.id));
+		const social = await enriquecerSocial(filas, me?.userId ?? null);
 		c.header('X-Total-Count', String(total));
-		return c.json(filas.map((r) => ({ ...postaJson(r), ...(extras[r.id] ?? {}) })), 200);
+		return c.json(filas.map((r) => ({ ...postaJson(r), ...(extras[r.id] ?? {}), ...(social[r.id] ?? {}) })), 200);
 	}
 });
