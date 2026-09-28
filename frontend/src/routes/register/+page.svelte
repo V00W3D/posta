@@ -267,7 +267,7 @@
 						<Input
 							label="Usuario"
 							bind:value={username}
-							placeholder="Ej.: juanvecino"
+							placeholder="Ej.: juan_perez"
 							required
 							autocomplete="username"
 							error={errores.username}

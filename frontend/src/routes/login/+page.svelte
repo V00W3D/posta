@@ -90,7 +90,7 @@
 			<Input
 				label="Usuario o email"
 				bind:value={identidad}
-				placeholder="Ej.: juanvecino"
+				placeholder="Ej.: juan_perez"
 				required
 				autocomplete="username"
 				onfocus={limpiarError}
