@@ -57,32 +57,43 @@ MAIN OPERATION: Navega; el botón de la vista actual va desactivado; Amigos/Grup
 	aria-label="Navegación principal"
 	class="fixed top-0 bottom-0 left-0 z-30 flex w-60 flex-col items-stretch gap-1 border-r border-ink-300 bg-paper p-4"
 >
-	<button
-		type="button"
-		class="flex cursor-pointer flex-row items-center gap-3 px-3 py-3 text-left hover:bg-paper-raised"
-		aria-label={session.autenticado ? `Mi perfil (${session.username})` : 'Iniciar sesión'}
-		title={session.autenticado ? (session.username ?? 'Mi perfil') : 'Iniciar sesión'}
-		onclick={irPerfil}
-	>
-		{#if session.autenticado}
-			<span
-				aria-hidden="true"
-				class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink-900 font-display text-body font-black text-white"
-			>
-				{(session.username ?? '?').slice(0, 1).toUpperCase()}
+	{#if session.autenticado}
+		<button
+			type="button"
+			class="flex cursor-pointer flex-row items-center gap-3 px-3 py-3 text-left hover:bg-paper-raised"
+			aria-label={`Mi perfil (${session.username})`}
+			title={session.username ?? 'Mi perfil'}
+			onclick={irPerfil}
+		>
+			{#if miFoto}
+				<img
+					src={miFoto}
+					alt=""
+					class="h-9 w-9 shrink-0 rounded-full border border-ink-300 object-cover"
+				/>
+			{:else}
+				<span
+					aria-hidden="true"
+					class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink-900 font-display text-body font-black text-white"
+				>
+					{(session.username ?? '?').slice(0, 1).toUpperCase()}
+				</span>
+			{/if}
+			<span class="max-w-36 truncate text-body font-bold">
+				{session.username}
 			</span>
-		{:else}
+		</button>
+	{:else}
+		<div class="flex flex-row items-center gap-3 px-3 py-3" aria-label="Sin sesión">
 			<span
 				aria-hidden="true"
 				class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink-900 font-display text-body font-black text-white"
 			>
 				A
 			</span>
-		{/if}
-		<span class="max-w-36 truncate text-body font-bold">
-			{session.autenticado ? session.username : 'Alguien'}
-		</span>
-	</button>
+			<span class="max-w-36 truncate text-body font-bold">Alguien</span>
+		</div>
+	{/if}
 	<button
 		type="button"
 		disabled={vista === 'feed'}
