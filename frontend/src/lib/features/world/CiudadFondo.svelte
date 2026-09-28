@@ -113,65 +113,6 @@
 		rombo(ctx, cx, yt, hw, hd, luz);
 	}
 
-	// Propósito: casita iso sobre la tapa ocupada, variante determinista por
-	// username (3 techos y 3 puertas). Si el nombre viene vacío, variante 0.
-	// Efecto: cada terreno ocupado dibuja su casita; sin nombres flotantes.
-	const TECHOS = ['#b3552e', '#3e6b8c', '#6d5a8e'];
-	const TECHOS_SOMBRA = ['#8a3f20', '#2f5069', '#52436e'];
-	function casita(
-		ctx: CanvasRenderingContext2D,
-		cx: number,
-		ty: number,
-		hw: number,
-		hd: number,
-		username: string
-	) {
-		let h = 0;
-		for (const ch of username) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0;
-		const v = Math.abs(h) % 3;
-		const bw = hw * 0.45;
-		const bq = hd * 0.45;
-		const bh = 14;
-		const rh = 9 + v * 3;
-		const apex = ty - bh - rh;
-		// Pared izquierda (clara) y derecha (oscura).
-		ctx.fillStyle = '#f3ead8';
-		ctx.beginPath();
-		ctx.moveTo(cx - bw, ty);
-		ctx.lineTo(cx, ty + bq);
-		ctx.lineTo(cx, ty + bq - bh);
-		ctx.lineTo(cx - bw, ty - bh);
-		ctx.closePath();
-		ctx.fill();
-		ctx.fillStyle = '#c9bda3';
-		ctx.beginPath();
-		ctx.moveTo(cx + bw, ty);
-		ctx.lineTo(cx, ty + bq);
-		ctx.lineTo(cx, ty + bq - bh);
-		ctx.lineTo(cx + bw, ty - bh);
-		ctx.closePath();
-		ctx.fill();
-		// Techo a dos aguas (solo se ven las dos caras del frente).
-		ctx.fillStyle = TECHOS[v];
-		ctx.beginPath();
-		ctx.moveTo(cx - bw, ty - bh);
-		ctx.lineTo(cx, ty + bq - bh);
-		ctx.lineTo(cx, apex);
-		ctx.closePath();
-		ctx.fill();
-		ctx.fillStyle = TECHOS_SOMBRA[v];
-		ctx.beginPath();
-		ctx.moveTo(cx + bw, ty - bh);
-		ctx.lineTo(cx, ty + bq - bh);
-		ctx.lineTo(cx, apex);
-		ctx.closePath();
-		ctx.fill();
-		// Puerta en la pared izquierda (posición según variante).
-		const px = cx - bw * (0.35 + v * 0.15);
-		ctx.fillStyle = '#4a3b2c';
-		ctx.fillRect(px - 2.5, ty + bq * 0.55 - 8, 5, 8);
-	}
-
 	// Propósito: con filtro del mapa, los que coinciden se dibujan plenos y
 	// al frente (reagrupo visual cliente); el resto atenuado. Sin filtro
 	// todo pleno. Efecto: el continente de coincidencias se lee junto.
@@ -292,7 +233,6 @@
 			cajas.push({ x: p.x - hw - 8, y: p.y - zh - hd - 8 - extra, w: hw * 2 + 16, h: hd * 2 + 16 + extra, username: pl.username });
 			// Tapa ocupada: rombo exacto de la tapa del cubo, sin achicar.
 			if (extra > 0) { prisma(ctx, p.x, p.y, hw, hd, zh + extra, PALETA.loteFondo, PALETA.manzanaMedia, PALETA.manzanaSombra); rombo(ctx, p.x, p.y - zh - extra, hw, hd, 'rgba(0,0,0,0)', PALETA.bordePlot); } else { rombo(ctx, p.x, p.y - zh, hw, hd, PALETA.loteFondo, sel || (resalto && ok) ? PALETA.bordePlot : PALETA.bordeManzana); }
-			casita(ctx, p.x, p.y - zh - extra, hw, hd, pl.username);
 			ctx.restore();
 		}
 	}
