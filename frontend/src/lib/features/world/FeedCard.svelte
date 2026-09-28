@@ -49,7 +49,7 @@
 >
 	{#if parcela}
 		<p class="inline-block rounded-sm bg-ink-900 px-2 py-1 text-micro font-bold text-white">
-			Parcela {parcela}
+			Terreno {parcela}
 		</p>
 	{/if}
 	<p class="mt-1 text-caption font-normal text-ink-600">
