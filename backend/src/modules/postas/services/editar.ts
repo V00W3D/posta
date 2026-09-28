@@ -9,7 +9,7 @@ import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
 import { normalizarEstilo } from './estilo.ts';
 import { categorias, postas } from '../../../schema.ts';
-import { postaDetallePorId, postaJson } from './store.ts';
+import { coerceBool, postaDetallePorId, postaJson } from './store.ts';
 
 // Texto libre 1–120; null/vacío lo borra.
 function texto120(nombre: string, v: unknown): string | null {
@@ -36,6 +36,8 @@ export async function editarPosta(
 		lng?: number | null;
 		precio?: string | null;
 		lugar?: string | null;
+		flex_price?: unknown;
+		disponible?: unknown;
 		estilo?: unknown;
 	}
 ): Promise<Record<string, unknown>> {
@@ -50,6 +52,8 @@ export async function editarPosta(
 		'lng',
 		'precio',
 		'lugar',
+		'flex_price',
+		'disponible',
 		'estilo'
 	] as const;
 	if (keys.every((k) => raw[k] === undefined))
@@ -82,6 +86,8 @@ export async function editarPosta(
 	if (raw.lng !== undefined) cambios['lng'] = raw.lng;
 	if (raw.precio !== undefined) cambios['precio'] = texto120('precio', raw.precio);
 	if (raw.lugar !== undefined) cambios['lugar'] = texto120('lugar', raw.lugar);
+	if (raw.flex_price !== undefined) cambios['flexPrice'] = coerceBool('flex_price', raw.flex_price);
+	if (raw.disponible !== undefined) cambios['disponible'] = coerceBool('disponible', raw.disponible);
 	if (estiloTxt !== null) cambios['estilo'] = sql`(${estiloTxt}::TEXT)::JSONB`;
 	const devueltas = await orm()
 		.update(postas)

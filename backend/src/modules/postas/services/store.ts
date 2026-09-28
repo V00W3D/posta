@@ -11,7 +11,7 @@ import { normalizarEstilo } from './estilo.ts';
 import { categorias, plantillas, postaGuardados, postaItems, postaMensajes, postas, users, zones } from '../../../schema.ts';
 
 export const COLUMNAS =
-	'id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, pos_x, pos_y, regla_resolucion, resolved, estilo, vistas, created_at, expires_at, precio, lugar, categoria_accent, categoria_icon';
+	'id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, pos_x, pos_y, regla_resolucion, resolved, estilo, vistas, created_at, expires_at, precio, lugar, flex_price, disponible, categoria_accent, categoria_icon';
 
 export interface PostaRow {
 	id: string;
@@ -36,6 +36,8 @@ export interface PostaRow {
 	expires_at: string | null;
 	precio: string | null;
 	lugar: string | null;
+	flex_price: boolean;
+	disponible: boolean;
 	categoria_accent: string;
 	categoria_icon: string;
 }
@@ -65,6 +67,8 @@ function columnasFeed() {
 		expires_at: postas.expiresAt,
 		precio: postas.precio,
 		lugar: postas.lugar,
+		flex_price: postas.flexPrice,
+		disponible: postas.disponible,
 		categoria_accent: categorias.accentHex,
 		categoria_icon: categorias.icon
 	};
@@ -171,6 +175,8 @@ export function postaJson(r: PostaRow, items: unknown[] = []): Record<string, un
 		expires_at: r.expires_at,
 		precio: (r as PostaRow).precio ?? null,
 		lugar: (r as PostaRow).lugar ?? null,
+		flex_price: (r as PostaRow).flex_price ?? false,
+		disponible: (r as PostaRow).disponible ?? true,
 		categoria_accent: (r as PostaRow).categoria_accent ?? '',
 		categoria_icon: (r as PostaRow).categoria_icon ?? '',
 		items
@@ -233,6 +239,15 @@ export async function esquemaDe(
 	}
 }
 
+// Coerce estricta a boolean: true/false, "true"/"1" y 1; resto es 400.
+export function coerceBool(nombre: string, v: unknown): boolean {
+	if (v === true || v === 'true' || v === '1' || v === 1) return true;
+	if (v === false) return false;
+	throw new HTTPException(400, {
+		message: 'Datos inválidos: ' + `${nombre} vale true o false`
+	});
+}
+
 export interface CrearPostaRaw {
 	categoria: string;
 	titulo: string;
@@ -245,6 +260,8 @@ export interface CrearPostaRaw {
 	regla_resolucion?: string | null;
 	precio?: string | null;
 	lugar?: string | null;
+	flex_price?: unknown;
+	disponible?: unknown;
 	items?: Array<{ kind: string; label?: string; data: unknown }>;
 	estilo?: unknown;
 }
@@ -295,6 +312,8 @@ export async function crearPosta(
 	const estilo = JSON.stringify(normalizarEstilo(raw.estilo ?? null));
 	const precio = validarPrecioLugar('precio', raw.precio);
 	const lugar = validarPrecioLugar('lugar', raw.lugar);
+	const flexPrice = raw.flex_price === undefined ? false : coerceBool('flex_price', raw.flex_price);
+	const disponible = raw.disponible === undefined ? true : coerceBool('disponible', raw.disponible);
 	let zone = raw.zone?.trim() || null;
 	if (!zone && raw.lat != null && raw.lng != null) {
 		const bounds = await orm()
@@ -337,6 +356,8 @@ export async function crearPosta(
 			expiresAt: regla === 'fija' ? null : sql`now() + interval '30 days'`,
 			precio,
 			lugar,
+			flexPrice,
+			disponible,
 			estilo: sql`(${estilo}::TEXT)::JSONB`
 		} as never)
 		.returning({ id: postas.id });

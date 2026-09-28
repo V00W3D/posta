@@ -205,7 +205,9 @@ export const postas = pgTable(
 		estilo: jsonb('estilo').notNull().default({}),
 		vistas: integer('vistas').notNull().default(0),
 		precio: text('precio'),
-		lugar: text('lugar')
+		lugar: text('lugar'),
+		flexPrice: boolean('flex_price').notNull().default(false),
+		disponible: boolean('disponible').notNull().default(true)
 	},
 	(t) => [index('idx_postas_author').on(t.authorId)]
 );

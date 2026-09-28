@@ -37,6 +37,10 @@ export const postasApi = {
 	/** Baja blanda — 204 sin cuerpo. */
 	borrar: (id: string): Promise<void> => http.del<void>(`/postas/${id}`),
 
+	/** Edita la posta propia (solo autor; 404 si es ajena). */
+	editar: (id: string, cambios: Record<string, unknown>): Promise<Posta> =>
+		http.patch<Posta>(`/postas/${id}`, cambios),
+
 	/** Mueve el papelito en el tablero común (cualquiera logueado). */
 	mover: (id: string, x: number, y: number): Promise<Posta> =>
 		http.patch<Posta>(`/postas/${id}/posicion`, { x, y }),

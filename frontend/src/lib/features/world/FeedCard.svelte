@@ -53,13 +53,12 @@
 
 	let conteos = $state<Record<string, number>>({});
 	let mias = $state<string[]>([]);
-	let monto = $state('');
-	let pedirMonto = $state(false);
 	let actuando = $state<string | null>(null);
 	let modalReporte = $state(false);
 	let motivo = $state('');
 	let errorReporte = $state('');
 	let enviandoReporte = $state(false);
+	let cambiandoDisponible = $state(false);
 
 	$effect(() => {
 		conteos = { ...posta.adhesiones };
@@ -78,12 +77,16 @@
 		posta.categoria !== 'lugares' || esMia || mias.includes('voy')
 	);
 
+	let esVenta = $derived(posta.categoria === 'venta_oferta');
+	let esFlex = $derived(esVenta && posta.flex_price === true);
+	let noDisponible = $derived(esVenta && posta.disponible === false);
+
 	function metricaDe(cat: string, p: Posta, c: Record<string, number>): string {
 		const vistas = `${p.vistas ?? 0} vistas`;
 		const g = (t: string) => c[t] ?? 0;
 		switch (cat) {
 			case 'venta_oferta':
-				return `${p.n_mensajes ?? 0} preguntas · ${g('ofrecer') + g('interesa')} ofertas/interesados · ${vistas}`;
+				return `${p.n_mensajes ?? 0} preguntas · ${g('interesa')} interesados · ${vistas}`;
 			case 'objetos_perdidos':
 				return `${g('lo_vi')} vistos · ${g('lo_tengo')} lo tienen · ${vistas}`;
 			case 'alerta_reporte':
@@ -127,15 +130,24 @@
 		}
 	}
 
-	function ofrecer() {
-		if (!pedirMonto) {
-			pedirMonto = true;
-			return;
+	function irChat() {
+		void goto(`/postas/${posta.id}`);
+	}
+
+	// Propósito: el autor marca Disponible/No disponible (PATCH editar).
+	// Efecto: actualiza la posta local y avisa al padre para recargar.
+	async function cambiarDisponible(valor: boolean) {
+		cambiandoDisponible = true;
+		try {
+			const actualizada = await postasApi.editar(posta.id, { disponible: valor });
+			posta.disponible = actualizada.disponible;
+			toast.show('success', valor ? 'Marcada disponible' : 'Marcada no disponible');
+			onadherir?.();
+		} catch (e) {
+			toast.show('error', e instanceof Error ? e.message : 'No se pudo cambiar');
+		} finally {
+			cambiandoDisponible = false;
 		}
-		const m = monto.trim();
-		void toggle('ofrecer', m || undefined);
-		pedirMonto = false;
-		monto = '';
 	}
 
 	// Propósito: resolver es idempotente; ante éxito avisa al padre.
@@ -147,10 +159,6 @@
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : 'No se pudo resolver');
 		}
-	}
-
-	function irChat() {
-		void goto(`/postas/${posta.id}`);
 	}
 
 	// Propósito: abre el modal de reporte; sin sesión manda a /login.
@@ -195,6 +203,10 @@
 >
 	<div class="p-4">
 		<header class="flex items-center gap-2">
+			{#if posta.categoria_icon && ICONOS[posta.categoria_icon]}
+				{@const IconoCat = ICONOS[posta.categoria_icon]}
+				<span aria-hidden="true" title={posta.categoria} class="shrink-0 text-ink-700"><IconoCat size={20} /></span>
+			{/if}
 			<span
 				aria-hidden="true"
 				class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-lg font-black text-white"
@@ -211,9 +223,16 @@
 				{#if posta.resolved}<span class="font-normal text-ink-600"> · {verboResolver(posta.categoria)}</span
 					>{/if}
 			</p>
-			{#if posta.categoria_icon && ICONOS[posta.categoria_icon]}
-				{@const IconoCat = ICONOS[posta.categoria_icon]}
-				<span aria-hidden="true" title={posta.categoria}><IconoCat size={20} /></span>
+			{#if !esMia}
+				<button
+					type="button"
+					class="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center px-2 text-ink-600 hover:text-brand"
+					title="Reportar"
+					aria-label={`Reportar la posta «${posta.titulo}»`}
+					onclick={abrirReporte}
+				>
+					<Flag size={16} aria-hidden="true" />
+				</button>
 			{/if}
 		</header>
 
@@ -239,6 +258,27 @@
 			{#if posta.precio}
 				<p class="mt-2 font-display text-display font-black text-ink-900">{posta.precio}</p>
 			{/if}
+			<div class="mt-1 flex flex-wrap items-center gap-2">
+				{#if esFlex}
+					<span class="bg-ink-900 px-2 py-1 text-caption font-bold text-white">Precio charlable</span>
+				{/if}
+				{#if noDisponible}
+					<span class="border border-ink-300 px-2 py-1 text-caption font-bold text-ink-600">No disponible</span>
+				{/if}
+				{#if esMia && !posta.resolved}
+					<label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 px-2 text-body font-semibold text-ink-700">
+						<input
+							type="checkbox"
+							checked={posta.disponible !== false}
+							disabled={cambiandoDisponible}
+							onchange={(e) => void cambiarDisponible((e.currentTarget as HTMLInputElement).checked)}
+							aria-label="Disponible para la venta"
+							class="h-5 w-5 accent-ink-900"
+						/>
+						Disponible
+					</label>
+				{/if}
+			</div>
 		{:else if posta.categoria === 'lugares'}
 			{#if posta.foto}
 				<img
@@ -286,18 +326,6 @@
 		<div class="mt-1 flex flex-wrap items-center gap-2 border-t border-ink-200 pt-1">
 			{#if posta.categoria === 'venta_oferta'}
 				<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" onclick={irChat}>Preguntar</button>
-				{#if pedirMonto}
-					<input
-						type="text"
-						bind:value={monto}
-						placeholder="Monto"
-						aria-label="Monto de la oferta"
-						class="min-h-[44px] w-28 border border-ink-300 bg-paper px-2 text-body"
-					/>
-				{/if}
-				<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" aria-pressed={tiene('ofrecer') ? 'true' : 'false'} disabled={actuando === 'ofrecer'} onclick={ofrecer}>
-					{tiene('ofrecer') ? `Ofertado (${n('ofrecer')})` : 'Ofrecer'}
-				</button>
 				<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" aria-pressed={tiene('interesa') ? 'true' : 'false'} disabled={actuando === 'interesa'} onclick={() => toggle('interesa')}>
 					{tiene('interesa') ? `Interesado (${n('interesa')})` : 'Me interesa'}
 				</button>
@@ -346,17 +374,6 @@
 					onclick={resolver}
 				>
 					{verboResolver(posta.categoria)}
-				</button>
-			{/if}
-			{#if !esMia}
-				<button
-					type="button"
-					class="ml-auto inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center px-2 text-ink-600 hover:text-brand"
-					title="Reportar"
-					aria-label={`Reportar la posta «${posta.titulo}»`}
-					onclick={abrirReporte}
-				>
-					<Flag size={16} aria-hidden="true" />
 				</button>
 			{/if}
 		</div>

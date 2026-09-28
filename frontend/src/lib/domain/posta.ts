@@ -254,6 +254,10 @@ export interface Posta {
 	categoria_icon?: string | null;
 	/** Precio declarado (string) o null. */
 	precio?: string | null;
+	/** true si el precio se puede charlar (solo venta). */
+	flex_price?: boolean;
+	/** false cuando el vendedor la marcó no disponible (solo venta). */
+	disponible?: boolean;
 	/** Lugar declarado (ej. "Perdido en") o null. */
 	lugar?: string | null;
 	/** Dónde vive el autor (texto) o null. Nunca mostrar `zone`. */
@@ -316,6 +320,10 @@ export interface PostaInput {
 	lng?: number;
 	regla_resolucion?: ReglaResolucion;
 	items?: PostaItemInput[];
+	/** Precio charlable (solo venta, lo manda el autor). */
+	flex_price?: boolean;
+	/** Disponibilidad (solo venta, la cambia el autor). */
+	disponible?: boolean;
 	/** Estilo visual del papelito (borde/intensidad/textura/fuente). */
 	estilo?: PostaEstilo;
 }
@@ -331,6 +339,8 @@ export interface PostaFormState {
 	lat: number | null;
 	lng: number | null;
 	regla: ReglaResolucion;
+	/** true = precio charlable (solo se manda en venta). */
+	flexPrecio?: boolean;
 	/** Valores de los campos extra de la plantilla, por `key` del renglón. */
 	extras: Record<string, string>;
 	/** Estilo visual elegido en la sección Estilo. */
@@ -364,6 +374,7 @@ export function toPostaInput(s: PostaFormState, esquema: PlantillaItem[] = []): 
 	}
 	const items = armarItems(s, esquema);
 	if (items.length > 0) input.items = items;
+	if (esVenta(s.categoria) && s.flexPrecio === true) input.flex_price = true;
 	input.estilo = s.estilo ?? { ...ESTILO_DEFAULT };
 	return input;
 }

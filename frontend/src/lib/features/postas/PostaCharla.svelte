@@ -38,6 +38,17 @@
 	let cerrando = $state(false);
 	let errorCierre = $state('');
 	let timer: ReturnType<typeof setInterval> | null = null;
+	let monto = $state('');
+	let enviandoMonto = $state(false);
+	let errorMonto = $state('');
+	let confirmando = $state(false);
+	let preguntando = $state(false);
+
+	let esVenta = $derived(posta.categoria === 'venta_oferta');
+	let soyAutor = $derived(session.esAutor(posta.author_id));
+	let disponible = $derived(posta.disponible !== false);
+	let esFlex = $derived(posta.flex_price === true);
+	let puedeOfertar = $derived(esVenta && !soyAutor && disponible && esFlex);
 
 	/** El backend no manda username: propio → "Vos", ajeno → "La otra persona". */
 	function etiqueta(m: PostaMensaje): string {
@@ -102,6 +113,59 @@
 		}
 	}
 
+	// Propósito: el comprador pregunta "¿Está disponible?" y abre el hilo.
+	async function preguntar() {
+		if (preguntando || enviando) return;
+		preguntando = true;
+		errorEnvio = '';
+		try {
+			const out = await mensajesApi.crear(posta.id, '¿Está disponible?');
+			mensajes = [...mensajes, out.mensaje];
+			detecciones = out.detecciones ?? [];
+		} catch (e) {
+			errorEnvio = e instanceof Error ? e.message : 'No se pudo enviar';
+		} finally {
+			preguntando = false;
+		}
+	}
+
+	// Propósito: el autor confirma (PATCH disponible:true) y deja
+	// constancia automática "Sí, disponible" en el hilo.
+	async function confirmarDisponibilidad() {
+		if (confirmando) return;
+		confirmando = true;
+		errorEnvio = '';
+		try {
+			await postasApi.editar(posta.id, { disponible: true });
+			const out = await mensajesApi.crear(posta.id, 'Sí, disponible');
+			mensajes = [...mensajes, out.mensaje];
+			detecciones = out.detecciones ?? [];
+			onchange?.();
+		} catch (e) {
+			errorEnvio = e instanceof Error ? e.message : 'No se pudo confirmar';
+		} finally {
+			confirmando = false;
+		}
+	}
+
+	// Propósito: el comprador propone precio como mensaje "Te ofrezco $X".
+	async function proponerPrecio() {
+		const m = monto.trim();
+		if (!m || enviandoMonto) return;
+		enviandoMonto = true;
+		errorMonto = '';
+		try {
+			const out = await mensajesApi.crear(posta.id, `Te ofrezco $${m}`);
+			mensajes = [...mensajes, out.mensaje];
+			detecciones = out.detecciones ?? [];
+			monto = '';
+		} catch (e) {
+			errorMonto = e instanceof Error ? e.message : 'No se pudo enviar la oferta';
+		} finally {
+			enviandoMonto = false;
+		}
+	}
+
 	// Propósito: cierra la posta con confirmación (solo el autor resuelve).
 	// La autorización real es del backend.
 	async function marcarCompletada() {
@@ -149,6 +213,24 @@
 >
 	<h2 class="font-display text-lg font-semibold text-ink-900">Charla</h2>
 	<p class="mt-1 text-caption text-ink-600">Conversación monitoreada por IA — propone, no decide</p>
+
+	{#if esVenta}
+		<div class="mt-3 flex flex-wrap items-center gap-2 border-b border-ink-200 pb-3">
+			{#if !soyAutor && session.autenticado}
+				<Button variant="secondary" size="sm" loading={preguntando} onclick={() => void preguntar()}>
+					Preguntar
+				</Button>
+			{/if}
+			{#if soyAutor}
+				<Button variant="brand" size="sm" loading={confirmando} onclick={() => void confirmarDisponibilidad()}>
+					Confirmar disponibilidad
+				</Button>
+			{/if}
+			{#if !disponible}
+				<p class="text-body text-ink-600" role="status">El vendedor marcó no disponible</p>
+			{/if}
+		</div>
+	{/if}
 
 	{#if !session.autenticado}
 		<p class="mt-3 text-body text-ink-700">
@@ -244,6 +326,28 @@
 					</Button>
 				</div>
 			</form>
+		{/if}
+
+		{#if puedeOfertar}
+			<form
+				class="mt-3 flex gap-2"
+				onsubmit={(e) => {
+					e.preventDefault();
+					void proponerPrecio();
+				}}
+			>
+				<input
+					class="min-w-0 flex-1 border border-ink-200 bg-paper px-3 py-2 text-body text-ink-900"
+					bind:value={monto}
+					inputmode="numeric"
+					placeholder="Proponer precio…"
+					aria-label="Proponer precio"
+				/>
+				<Button variant="secondary" size="sm" loading={enviandoMonto} onclick={() => void proponerPrecio()}>
+					Proponer precio
+				</Button>
+			</form>
+			{#if errorMonto}<div class="mt-2"><ErrorBanner message={errorMonto} /></div>{/if}
 		{/if}
 
 		<form

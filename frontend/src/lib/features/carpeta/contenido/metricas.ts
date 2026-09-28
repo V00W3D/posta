@@ -24,7 +24,7 @@ export const METRICAS_SISTEMA: Record<string, Metrica> = {
 	vistas: { valor: 0, etiqueta: 'Vistas' },
 	funcionesDb: { valor: 0, etiqueta: 'Funciones DB' },
 	triggersDb: { valor: 0, etiqueta: 'Triggers' },
-	testsBackend: { valor: 73, etiqueta: 'Tests backend' }
+	testsBackend: { valor: 81, etiqueta: 'Tests backend' }
 };
 
 /** Cifras verificadas en el repo el 28/09/2026. Si cambian, se cambian acá. */

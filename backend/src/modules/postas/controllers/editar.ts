@@ -9,20 +9,16 @@ import { editarPosta } from '../services/editar.ts';
 import { handler, UuidParam } from '../../../utils/handlers.ts';
 
 // Edita la posta propia (autoría en el mismo UPDATE: ajena es 404).
-// precio/lugar llegan en el crudo (el esquema shared los recorta): se fusionan acá.
+// precio/lugar/flex_price/disponible llegan en el crudo (el esquema shared los recorta): se fusionan acá.
 export const editarHandler = handler({
 	params: UuidParam,
 	body: EditarPostaInput,
 	handler: async (c, { params, body }) => {
 		const me = usuarioDe(c);
 		const crudo = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
-		const extra: Record<string, unknown> =
-			crudo['precio'] !== undefined || crudo['lugar'] !== undefined
-				? {
-						...(crudo['precio'] !== undefined ? { precio: crudo['precio'] } : {}),
-						...(crudo['lugar'] !== undefined ? { lugar: crudo['lugar'] } : {})
-					}
-				: {};
+		const extra: Record<string, unknown> = {};
+		for (const k of ['precio', 'lugar', 'flex_price', 'disponible'])
+			if (crudo[k] !== undefined) extra[k] = crudo[k];
 		return c.json(await editarPosta(me.userId, params.id, { ...(body as object), ...extra }), 200);
 	},
 });

@@ -82,6 +82,7 @@
 	let fuente: PostaFuente = $state(ESTILO_DEFAULT.fuente);
 	let tinta: PostaTinta = $state(ESTILO_DEFAULT.tinta);
 	let mostrarUbicacion = $state(false);
+	let flexPrecio = $state(false);
 	// Plantilla de la categoría elegida (campos extra del alta).
 	let esquema: PlantillaItem[] = $state([]);
 	/** Espejo numérico para el `{#if}`: ver nota en la plantilla. */
@@ -201,6 +202,7 @@
 			lat,
 			lng,
 			regla,
+			flexPrecio,
 			extras,
 			estilo: { borde, intensidad, textura, fuente, tinta }
 		};
@@ -285,6 +287,13 @@
 			inputmode="url"
 			placeholder="https://…"
 		/>
+
+		{#if categoria === 'venta_oferta'}
+			<label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-body text-ink-900">
+				<input type="checkbox" bind:checked={flexPrecio} class="h-5 w-5 accent-ink-900" />
+				Precio charlable
+			</label>
+		{/if}
 
 		{#if nEsquema > 0}
 			<!-- Campos extra de la plantilla de la categoría.

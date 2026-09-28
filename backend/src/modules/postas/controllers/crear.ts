@@ -9,17 +9,19 @@ import { claveIdempotente, idemBuscar, idemGuardar } from '../services/idempoten
 import { publicarPosta } from '../services/crear.ts';
 import { handler } from '../../../utils/handlers.ts';
 
-// precio/lugar no están en el esquema shared (límite: solo backend): se leen del crudo.
+// precio/lugar/flex_price/disponible no están en el esquema shared (límite: solo backend): se leen del crudo.
 function extraPrecioLugar(raw: unknown): Record<string, unknown> {
 	const o = (raw !== null && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
 	const out: Record<string, unknown> = {};
 	if (o['precio'] !== undefined) out['precio'] = o['precio'];
 	if (o['lugar'] !== undefined) out['lugar'] = o['lugar'];
+	if (o['flex_price'] !== undefined) out['flex_price'] = o['flex_price'];
+	if (o['disponible'] !== undefined) out['disponible'] = o['disponible'];
 	return out;
 }
 
 // Publica una posta (autor = token). Idempotency-Key uuid v4 opcional reusa el 201.
-// precio/lugar llegan en el crudo (el esquema shared los recorta): se fusionan acá.
+// precio/lugar/flex_price/disponible llegan en el crudo (el esquema shared los recorta): se fusionan acá.
 export const crear = handler({
 	body: CrearPostaInput,
 	handler: async (c, { body }) => {
