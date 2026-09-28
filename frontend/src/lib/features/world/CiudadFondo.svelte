@@ -466,8 +466,8 @@
 
 	function alClick(e: MouseEvent) {
 		if (!explorable || !lienzo) return;
-		// Click post-arrastre no selecciona: solo el click quieto (<6px).
-		const mov = Math.hypot(e.clientX - ultimo.x, e.clientY - ultimo.y);
+		// Click post-arrastre no selecciona: solo el click quieto (<6px desde el inicio del gesto).
+		const mov = Math.hypot(e.clientX - inicioGesto.x, e.clientY - inicioGesto.y);
 		if (mov > 6) return;
 		const r = lienzo.getBoundingClientRect();
 		const px = e.clientX - r.left;
@@ -502,11 +502,15 @@
 	// Arrastre para mover la cámara en modo explorable
 	let arrastrando = false;
 	let ultimo = { x: 0, y: 0 };
+	// Dónde empezó el gesto: el click post-arrastre se suprime comparando
+	// contra acá (ultimo se mueve con el paneo y mentiría quietud).
+	let inicioGesto = { x: 0, y: 0 };
 	function alDown(e: PointerEvent) {
 		if (!explorable) return;
 		menu = null;
 		arrastrando = true;
 		ultimo = { x: e.clientX, y: e.clientY };
+		inicioGesto = { x: e.clientX, y: e.clientY };
 		(lienzo as HTMLCanvasElement).setPointerCapture(e.pointerId);
 	}
 	function alMove(e: PointerEvent) {
