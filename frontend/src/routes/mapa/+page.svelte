@@ -71,11 +71,11 @@
 	</div>
 
 	{#if ciudad.loading}
-		<div class="relative z-10 mx-3 mt-16 flex flex-col gap-3" aria-busy="true">
+		<div class="relative z-10 mx-3 mt-4 flex flex-col gap-3" aria-busy="true">
 			<Skeleton variant="rect" height="120px" />
 		</div>
 	{:else if ciudad.error}
-		<div class="relative z-10 mx-auto mt-16 rounded-md border border-ink-300 bg-paper-raised p-8 text-center">
+		<div class="relative z-10 mx-auto mt-4 rounded-md border border-ink-300 bg-paper-raised p-8 text-center">
 			<p class="mb-3 text-body text-danger">{ciudad.error?.message}</p>
 			<Button variant="secondary" onclick={() => ciudad.reload()}>Reintentar</Button>
 		</div>
