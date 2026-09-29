@@ -43,6 +43,6 @@ export const GLOSARIO: Termino[] = [
 	{
 		termino: 'Sesión opaca (JWT-less)',
 		definicion:
-			'Autenticación por tokens aleatorios cuyo hash se guarda en base de datos (sessions.token_hash, SHA-256), en lugar de tokens auto-contenidos firmados (JWT). Revocar es borrar una fila.'
+			'Autenticación por tokens aleatorios cuyo hash se guarda en base de datos (tokens.token_hash, SHA-256 para tokens largos; HMAC-SHA256 para códigos de 6 dígitos), en lugar de tokens auto-contenidos firmados (JWT). Revocar es marcar revoked_at en la fila.'
 	}
 ];

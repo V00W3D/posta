@@ -66,6 +66,11 @@ export const SECCION_PLAN: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto: `Total estimación: 95 h reloj, en línea con la exigencia normativa de ${METRICAS.horasTfiExigidas} h — pendiente de confirmar con bitácora. Seguimiento académico: mínimo ${METRICAS.seguimientosMinimos} instancias con tutor por pps.tfi.tup@frt.utn.edu.ar — fechas: [COMPLETAR: turno 1, turno 2, turno 3].`
+		},
+		{
+			tipo: 'parrafo',
+			texto:
+				'Registro de requisitos y seguimiento: el archivo tasks.md en la raíz del repositorio es el registro vivo de requisitos (historias, decisiones de diseño, criterios de aceptación) y de horas estimadas por tarea (épicas FUND, AUTH, PERF, MAPA y DOC); este cronograma resume sus fechas de actividad en git.'
 		}
 	]
 };

@@ -27,9 +27,9 @@
 
 ## Qué es posta
 
-**posta** — tu perfil en una ciudad compartida: publicás lo tuyo y te visitan. No es una red social.
+**posta** — tu terreno propio en una ciudad compartida: publicás lo tuyo y te visitan. Es una red social hiperlocal con mapa por parcelas, dicha sin vueltas.
 
-La diferencia no es menor: en una red social el eje es el *vínculo entre personas* (seguidores, amigos, likes). En posta el eje es el *contenido circulante en una comunidad* — las "postas" que la gente comparte: lo que vende, lo que busca, lo que encontró, lo que quiere decir.
+La diferencia con una red social clásica: el eje no es el *vínculo entre personas* (seguidores, amigos, likes) sino el *contenido circulante en una comunidad* anclado a un lugar — las "postas" que la gente comparte (lo que vende, lo que busca, lo que encontró, lo que quiere avisar) — y la *caja propia en la ciudad*: cada usuario y cada grupo tiene una parcela persistente en el mapa, siempre en el mismo lugar.
 
 El nombre surge del uso coloquial argentino:
 > "Amigo, viste la posta del restaurante pepito ayer? Ahora les ponen cheddar a los sanguches de milanesa."  
@@ -41,11 +41,11 @@ Ese es el efecto buscado: información viva, circulante, real — que la gente y
 
 ## Casos de uso principales
 
-> Estado real: la cartelera y el registro/login funcionan hoy. La
-> búsqueda y la creación "agénticas", el reconocimiento de imágenes y la
-> voz son el objetivo del proyecto, no una capacidad actual: no hay
-> endpoints de borradores ni de voz, solo tablas `posta_borradores` y
-> `posta_borrador_mensajes` reservadas.
+> Estado real: la cartelera, el registro/login, la ciudad por parcelas y los
+> grupos funcionan hoy. La búsqueda y la creación "agénticas", el
+> reconocimiento de imágenes y la voz son el objetivo del proyecto, no una
+> capacidad actual: no hay endpoints de borradores ni de voz (las tablas de
+> borradores se eliminaron; ver FUND-07 en `tasks.md`).
 
 ### 1. Búsqueda por voz (objetivo; hoy sin transcripción)
 
@@ -65,12 +65,13 @@ El objetivo es que el usuario saque una foto y la IA de visión identifique el o
 
 ## Lo que posta NO es
 
-- ❌ Red social (no hay feed de amigos, likes, seguidores)
 - ❌ E-commerce (no hay carrito de compras ni pagos)
 - ❌ Sistema de gestión (no hay backoffice empresarial)
 - ❌ App repetitiva de restaurante/gimnasio/kiosco
+- ❌ App con IA por voz o imagen (sin transcripción ni endpoints de voz; las tablas de borradores se eliminaron)
+- ❌ App empaquetada (sin `src-tauri/`; Tauri previsto)
 
-**Es un centro comunitario digital.** Las postas pueden ser públicas o restringidas a un grupo (aún en diseño), y las personas no tienen "amigos" en el sentido de red social, aunque los vínculos existan para controlar visibilidad.
+**Es una red social hiperlocal con mapa por parcelas.** Las postas pueden ser públicas o de un grupo, y cada usuario y cada grupo tiene su caja en la ciudad. La privacidad por grupos finos y los vínculos entre usuarios están en diseño.
 
 > El proyecto está en desarrollo activo. El modelo de privacidad de postas (pública vs. restringida) y el sistema de vínculos entre usuarios está en etapa de diseño.
 
@@ -82,8 +83,8 @@ El objetivo es que el usuario saque una foto y la IA de visión identifique el o
 |------|-----------|
 | Backend API | TypeScript · Hono + Drizzle + Valibot (Bun) |
 | Base de datos | PostgreSQL |
-| Autenticación | Sesión opaca en cookie HttpOnly `posta_sid` con tabla única `tokens` (no JWT, no Bearer) |
-| IA — voz a texto | Baja: sin endpoint de voz (tablas de borradores reservadas, sin agente) |
+| Autenticación | Sesión opaca en cookie HttpOnly `posta_sid` con tabla única `tokens` (sin token en el cuerpo ni endpoint de refresco) |
+| IA — voz a texto | Baja: sin endpoint de voz (sin agente; tablas de borradores eliminadas en FUND-07) |
 | IA — visión | Previsto: framework a definir, modelo a definir |
 | Frontend | SvelteKit 2, Svelte 5 (runes), Tailwind 4 (web; sin empaquetado Tauri) |
 | Acceso a datos | Drizzle sobre `postgres` (sin builders fuera del ORM) |
@@ -97,8 +98,10 @@ backend/src/
 ├── index.ts             # Arranque: lee env, sirve la app (127.0.0.1:8081)
 ├── config/              # env Valibot + app Hono + pool postgres
 ├── modules/health/      # GET / (liveness) + GET /lista (readiness) + /openapi.json
-├── modules/auth/        # register, login, logout, refresh, verify, recovery
-├── modules/postas/      # cartelera, chat, encuentro, catálogos y zonas
+├── modules/auth/        # register, login, logout, me, verify×4, recovery×2 (cookie posta_sid, tabla tokens)
+├── modules/postas/      # cartelera, chat, encuentro, guardar/adherir/reportar, catálogos y zonas
+├── modules/grupos/      # grupos con caja compartida, miembros e invitaciones
+├── modules/world/       # feed, plots por rectángulo, foto/bio/nombres/atributos, perfil, mapa/buscar
 ├── modules/admin/       # ABM de usuarios con rol
 └── schema.ts            # Drizzle espejo de las migraciones (sin DDL)
 
@@ -190,11 +193,15 @@ cd frontend && bun run e2e:smoke
 | Auth (login `POST /login`, `GET /auth/me`, logout `POST /logout`) | ✅ Funcional (cookie HttpOnly `posta_sid`, tabla única `tokens`) |
 | Auth (verify email/teléfono: 4× `POST /verify/...`) | ✅ Funcional (código de 6 dígitos, 15 min, canales de mentira al log: sin SMTP/SMS real) |
 | Auth (recovery `POST /recovery/request`, `POST /recovery/reset`) | ✅ Funcional (token hasheado 60 min, sin oráculo, Argon2) |
-| ABM de usuarios / admin (`GET /admin/users`, `PATCH /admin/users/{id}/rol`, `DELETE /admin/users/{id}`) | ✅ Funcional (exige `AdminUser`; baja lógica) |
-| Postas / Cartelera (`GET /postas`, `GET /postas/{id}`, `POST /postas` con items en `posta_items`, `PATCH /postas/{id}`, `PATCH /postas/{id}/resolver`, `DELETE /postas/{id}`) | ✅ Funcional (detalle + edición incluidos; regla `fija` sin vencimiento) |
+| ABM de usuarios / admin (`GET /admin/users`, `PATCH /admin/users/{id}/rol`, `DELETE /admin/users/{id}`, `PATCH /admin/users/{id}/restaurar`, `GET /admin/reportes`, `PATCH /admin/reportes/{id}`) | ✅ Funcional (exige `AdminUser`; baja lógica con restauración; moderación de reportes) |
+| Postas / Cartelera (`GET /postas`, `GET /postas/{id}` (+1 vista), `POST /postas` con items en `posta_items`, `PATCH /postas/{id}`, `PATCH /postas/{id}/resolver`, `DELETE /postas/{id}`, `GET+POST /postas/{id}/mensajes`, `POST /postas/{id}/encuentro`, `POST+DELETE /postas/{id}/guardar`, `POST /postas/{id}/adherir`, `DELETE /postas/{id}/adherir/{tipo}`, `POST /postas/{id}/reportar`, `GET /cuenta/guardados`) | ✅ Funcional (detalle + edición incluidos; regla `fija` sin vencimiento) |
+| Ciudad por parcelas (`GET /world/plots?x0&y0&x1&y1`, `GET /world/plots/resumen`) | ✅ Funcional (parcela persistente por usuario/grupo; no se mueve ante bajas ajenas) |
+| Mapa y búsqueda (`GET /mapa/claves`, `GET /mapa/valores`, `GET /mapa/buscar`) | ✅ Funcional (búsqueda por texto/categoría/zona/atributo agrupada por caja) |
+| Grupos (`POST /grupos`, `GET/PATCH/DELETE /grupos/{slug}`, miembros, invitaciones, solicitudes, transferencia) | ✅ Funcional (caja compartida en la ciudad; postas de grupo) |
+| Cuenta (`PATCH+GET /cuenta/foto`, `PATCH+GET /cuenta/bio`, `PATCH+GET /cuenta/nombres`, `PUT+GET /cuenta/atributos`, `GET /usuarios/:username/perfil`, `GET /usuarios/:username/atributos`) | ✅ Funcional (atributos con visibilidad por dato) |
 | Zonas geográficas (`GET /zona/verificar`, `GET /zonas`) | ✅ Funcional (polígono SMT + catálogo global sin polígono) |
 | Categorías (`GET /categorias`) y plantillas (`GET /plantillas/{categoria}`) | ✅ Funcional (7 categorías; `lugares` con rubro, dirección, contacto y horario) |
-| IA — voz a texto | ❌ Baja (sin endpoint; tablas de borradores reservadas, sin agente) |
+| IA — voz a texto | ❌ Baja (sin endpoint ni agente; tablas de borradores eliminadas en FUND-07) |
 | IA — visión | 🔲 Pendiente |
 | Frontend (SvelteKit web) | ✅ Funcional |
 | Empaquetado Tauri | 🔲 Pendiente |

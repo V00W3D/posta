@@ -17,7 +17,7 @@ export const SECCION_RESUMEN: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Se implementó una API REST en TypeScript (Bun, Hono, Drizzle, Valibot) con autenticación por sesión opaca en cookie HttpOnly con tabla única de tokens, y un cliente web como SPA estática con cartelera filtrable, publicación con mapa, categorías y verificación geográfica, sobre un modelo de datos PostgreSQL de 17 tablas con borrado lógico y rotación de sesiones.'
+				'Se implementó una red social hiperlocal con mapa por parcelas: API REST en TypeScript (Bun, Hono, Drizzle, Valibot) con sesión en cookie HttpOnly única (tabla única de tokens, sin token en el cuerpo ni endpoint de refresco) y un cliente web como SPA estática con cartelera filtrable, publicación con mapa, ciudad por parcelas persistentes, grupos con caja compartida, categorías y verificación geográfica, sobre un modelo de datos PostgreSQL de 20 tablas con borrado lógico y rotación de sesiones con detección de robo.'
 		},
 		{
 			tipo: 'lista',
@@ -25,7 +25,7 @@ export const SECCION_RESUMEN: Seccion = {
 				`Alcance real: ${METRICAS.endpoints} endpoints, catálogo de categorías, zonas verificadas y sesiones con roles.`,
 				`Medición al ${METRICAS.fechaMedicion}: ${METRICAS.testsFrontend} tests de frontend, ${METRICAS.testsBackend} de backend, pipeline de verificación en verde.`,
 				`Tecnologías en uso: ${TECNOLOGIAS_EN_USO.length} (ver detalle en sección 5.1); piloto en una sola ciudad.`,
-				'Limitaciones: sin agente de IA por voz o imagen, sin empaquetado instalable, sin borradores con endpoint.'
+				'Limitaciones: sin agente de IA por voz o imagen, sin empaquetado instalable.'
 			]
 		},
 		{

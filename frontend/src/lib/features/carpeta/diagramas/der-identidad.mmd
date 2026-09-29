@@ -1,9 +1,9 @@
 erDiagram
     users ||--o{ user_names : "tiene"
-    users ||--o{ devices : "usa"
-    users ||--o{ sessions : "inicia"
-    users ||--o{ user_tokens : "posee"
-    devices ||--o{ sessions : "vincula"
+    users ||--o{ tokens : "posee"
+    users ||--o{ parcelas : "ocupa"
+    grupos ||--o{ grupo_miembros : "integra"
+    grupos ||--o{ parcelas : "ocupa"
     roles ||--o{ users : "asigna"
     sexes ||--o{ users : "define"
 
@@ -13,9 +13,15 @@ erDiagram
         string email UK
         uuid role_id FK
     }
-    sessions {
+    tokens {
         uuid id PK
         uuid user_id FK
-        uuid device_id FK
+        string kind
         string token_hash UK
+    }
+    parcelas {
+        uuid id PK
+        int x
+        int y
+        string ocupante_tipo
     }

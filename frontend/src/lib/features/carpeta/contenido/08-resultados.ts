@@ -55,7 +55,7 @@ export const SECCION_RESULTADOS: Seccion = {
 				{
 					tipo: 'lista',
 					items: [
-						'Agente IA (voz y visión): pendiente; solo las tablas posta_borradores y posta_borrador_mensajes quedan reservadas, sin endpoints de borradores ni de voz.',
+						'Agente IA (voz y visión): pendiente; sin endpoints de borradores ni de voz (las tablas de borradores se eliminaron en FUND-07).',
 						'Empaquetado instalable y publicación.',
 						'Verificación de email en el cliente y paginación del listado (hoy limitado a 50).'
 					]

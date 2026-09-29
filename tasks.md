@@ -902,7 +902,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### MAPA-03 — Buscar postas y personas desde el mapa
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 5 · **Depende de:** MAPA-02, POST-09
+**Estado:** Done · **Alcance:** TFI · **Horas:** 5 · **Depende de:** MAPA-02, POST-09
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `GET /mapa/claves` y `GET /mapa/valores?clave=` alimentan `FiltroMapa`; `CiudadFondo` resalta con `resalto={clave,valor}`; no hay búsqueda por texto en el mapa. El mapa es la vista que reemplaza el buscador clásico.
@@ -2237,7 +2238,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### DOC-01 — Alinear README, AGENTS, carpeta TFI y contratos
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01, AUTH-09, MAPA-01, GRUP-01
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01, AUTH-09, MAPA-01, GRUP-01
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `README.md`, `AGENTS.md`, `backend/README.md`, la carpeta (`frontend/src/lib/features/carpeta/contenido/`, ruta `/carpeta`), `llms.txt` y el OpenAPI (`GET /openapi.json`) describen el sistema anterior: Bearer + refresh, "no es una red social", 21 tablas, `/account-recovery` como placeholder, y un recuento de rutas que cambia con este trabajo. El README dice además "❌ Red social", lo cual deja de ser cierto.
@@ -2259,8 +2261,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación:**
 
-- [ ] `grep -rn "refresh_tokens\|/auth/refresh\|Bearer" README.md AGENTS.md frontend/src/lib/features/carpeta` no encuentra afirmaciones vigentes.
-- [ ] Las cifras de README, AGENTS y carpeta coinciden con las medidas por el script.
-- [ ] `bun run carpeta:verificar` pasa sobre el PDF regenerado.
+- [x] `grep -rn "refresh_tokens\|/auth/refresh\|Bearer" README.md AGENTS.md frontend/src/lib/features/carpeta` no encuentra afirmaciones vigentes.
+- [x] Las cifras de README, AGENTS y carpeta coinciden con las medidas por el script.
+- [x] `bun run carpeta:verificar` pasa sobre el PDF regenerado.
 
 ---

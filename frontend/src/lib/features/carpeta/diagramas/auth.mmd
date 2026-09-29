@@ -1,11 +1,23 @@
 sequenceDiagram
     participant C as Cliente
-    participant API as POST /login
+    participant API as API Hono
     participant DB as PostgreSQL
-    C->>API: POST /login {user, pass}
-    API->>DB: SELECT * FROM users WHERE username=?
-    DB-->>API: fila
+    C->>API: POST /login {identifier, password}
+    API->>DB: SELECT users por username o email
+    DB-->>API: fila (o nada)
     API->>API: Argon2id verify (dummy si no existe)
-    API->>DB: INSERT INTO sessions (token_hash)
+    API->>DB: INSERT INTO tokens (kind=session)
     DB-->>API: ok
-    API-->>C: 200 {token} + Set-Cookie
+    API-->>C: 200 {user_id, username} + Set-Cookie posta_sid
+    Note over C,DB: la sesion viaja solo en cookie HttpOnly posta_sid
+    C->>API: GET /auth/me (Cookie)
+    API->>DB: SELECT tokens WHERE token_hash=?
+    alt token con mas de 15 min
+        API->>DB: nuevo token misma familia + used_at al viejo
+        API-->>C: 200 + Set-Cookie rotada
+    else reuso fuera de gracia
+        API->>DB: revoca familia entera
+        API-->>C: 401 + borra cookie
+    else token vigente
+        API-->>C: 200 {user_id, username}
+    end

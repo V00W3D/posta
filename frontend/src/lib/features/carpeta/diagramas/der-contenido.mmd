@@ -2,9 +2,11 @@ erDiagram
     categorias ||--o{ postas : "clasifica"
     zones ||--o{ postas : "ubica"
     users ||--o{ postas : "publica"
+    grupos ||--o{ postas : "publica"
     postas ||--o{ posta_items : "contiene"
-    postas ||--o{ posta_borradores : "previsto"
-    posta_borradores ||--o{ posta_borrador_mensajes : "previsto"
+    postas ||--o{ posta_mensajes : "conversa"
+    postas ||--o{ posta_guardados : "guarda"
+    postas ||--o{ posta_adhesiones : "adhiere"
 
     postas {
         uuid id PK
