@@ -7,6 +7,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
 import { postaInteracciones, postas } from '../../../schema.ts';
 import { baseFeedFilas, normalizarFilaExport, vigente } from './store.ts';
+import { visiblePara } from '../../privacidad/visibilidad.ts';
 import { desinteractuar, interactuar, TIPO_GUARDADO } from './interacciones.ts';
 
 // Guarda idempotente: si ya está devuelve false (el handler responde 200), si no true (201).
@@ -30,6 +31,7 @@ export async function guardadosDe(
 		.where(
 			and(
 				vigente(),
+				visiblePara(userId),
 				eq(postaInteracciones.userId, userId),
 				eq(postaInteracciones.tipo, TIPO_GUARDADO)
 			)

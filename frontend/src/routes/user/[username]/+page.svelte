@@ -103,6 +103,17 @@
 				<Button variant="brand" onclick={() => goto('/mapa')}>Recorrer el mapa</Button>
 			</div>
 		</div>
+	{:else if perfil.privado}
+		<div class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-8 text-center">
+			<p class="font-display text-lg font-bold text-ink-900">🔒 Cuenta privada</p>
+			<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">
+				{perfil.username} decidió mostrar su casa solo a sus seguidores.
+			</p>
+			<div class="mt-4 flex flex-col items-center gap-2">
+				<BotonSeguir username={perfil.username} />
+				<BotonBloquear username={perfil.username} />
+			</div>
+		</div>
 	{:else}
 		<PerfilVista
 			titulo={perfil.username}

@@ -19,6 +19,8 @@ function extraPrecioLugar(raw: unknown): Record<string, unknown> {
 	if (o['disponible'] !== undefined) out['disponible'] = o['disponible'];
 	if (o['grupo_slug'] !== undefined) out['grupo_slug'] = o['grupo_slug'];
 	if (o['grupo_id'] !== undefined) out['grupo_id'] = o['grupo_id'];
+	// PRIV-01: visibilidad viaja en el crudo (no está en el esquema shared, límite: solo backend).
+	if (o['visibilidad'] !== undefined) out['visibilidad'] = o['visibilidad'];
 	return out;
 }
 

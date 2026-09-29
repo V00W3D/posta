@@ -242,6 +242,7 @@
 					>{/if}
 				{#if posta.editada}<span class="font-normal text-ink-600"> · editada</span>{/if}
 			{#if porVencer(posta)}<span class="font-normal text-ink-600"> · por vencer</span>{/if}
+			{#if posta.visibilidad && posta.visibilidad !== 'publica'}<span title="Visibilidad: {posta.visibilidad}" aria-label="Contenido no público"> 🔒</span>{/if}
 			</p>
 			{#if !esMia}
 				<button

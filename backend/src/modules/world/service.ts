@@ -47,7 +47,8 @@ export interface PerfilPublico {
 // Propósito: única fuente del perfil público (perfil, tarjeta del mapa y
 // listado la usan). Busca case-insensitive, excluye borradas y jamás expone
 // email/teléfono/sexo/ocultos. SOC-02: bloqueadoEntre → 404 sin oráculo.
-export async function perfilPublicoDe(username: string, visorId: string | null = null): Promise<PerfilPublico> {
+// PRIV-01: perfil no visible → 200 con candado ({privado:true}, sin foto/bio/atributos).
+export async function perfilPublicoDe(username: string, visorId: string | null = null): Promise<PerfilPublico & { privado?: boolean }> {
 	const db = orm();
 	const u = await db
 		.select({
@@ -57,7 +58,8 @@ export async function perfilPublicoDe(username: string, visorId: string | null =
 			bio: users.bio,
 			tipoCuenta: users.tipoCuenta,
 			vemail: users.vemail,
-			vphone: users.vphone
+			vphone: users.vphone,
+			visibilidad: users.visibilidad
 		})
 		.from(users)
 		.where(sql`lower(${users.username}) = lower(${username}) AND ${users.deleted} = false`)
@@ -67,6 +69,13 @@ export async function perfilPublicoDe(username: string, visorId: string | null =
 	if (visorId && visorId !== row.id) {
 		const { bloqueadoEntre } = await import('../social/vinculos.ts');
 		if (await bloqueadoEntre(visorId, row.id)) throw new HTTPException(404, { message: 'No encontrado' });
+	}
+	const { perfilVisiblePara } = await import('../privacidad/visibilidad.ts');
+	if (!(await perfilVisiblePara(visorId, { id: row.id, visibilidad: (row as Record<string, string>).visibilidad ?? 'publico' }))) {
+		return {
+			username: row.username, foto_url: null, bio: null, tipo_cuenta: row.tipoCuenta ?? 'persona',
+			email_verificado: false, telefono_verificado: false, atributos: [], privado: true
+		};
 	}
 	const visibles = await visiblesPorUsuario([row.id]);
 	return {
@@ -87,7 +96,7 @@ export async function perfilPublicoDe(username: string, visorId: string | null =
 // SOC-02: visorId opcional filtra ocupantes bloqueados en cualquier sentido (la caja sigue existiendo, pero el bloqueado no la abre ni la encuentra).
 export async function ciudad(q?: string, visorId: string | null = null): Promise<Parcela[]> {
 	const filas = await filasCiudad(undefined, q);
-	return proyectarCiudad(await filtrarBloqueados(filas, visorId));
+	return proyectarCiudad(await filtrarBloqueados(filas, visorId), visorId);
 }
 
 async function filtrarBloqueados(filas: FilaCiudad[], visorId: string | null): Promise<FilaCiudad[]> {
@@ -112,6 +121,7 @@ interface FilaCiudad {
 	id: string;
 	x: number;
 	y: number;
+	visibilidad: string | null;
 }
 
 interface FiltroCiudad {
@@ -143,6 +153,7 @@ async function filasCiudad(f?: { x0: number; y0: number; x1: number; y1: number 
 			bio: users.bio,
 			tipoCuenta: users.tipoCuenta,
 			id: users.id,
+			visibilidad: users.visibilidad,
 			x: parcelas.x,
 			y: parcelas.y
 		})
@@ -158,6 +169,7 @@ async function filasCiudad(f?: { x0: number; y0: number; x1: number; y1: number 
 			fotoUrl: grupos.fotoUrl,
 			bio: grupos.bio,
 			id: grupos.id,
+			visibilidad: grupos.visibilidad,
 			x: parcelas.x,
 			y: parcelas.y
 		})
@@ -168,8 +180,8 @@ async function filasCiudad(f?: { x0: number; y0: number; x1: number; y1: number 
 		condsG.push(sql`(lower(${grupos.slug}) LIKE ${'%' + filtro.q + '%'} OR lower(${grupos.nombre}) LIKE ${'%' + filtro.q + '%'})`);
 	const gs = await baseG.where(and(...condsG)).orderBy(asc(parcelas.y), asc(parcelas.x));
 	const filas: FilaCiudad[] = [
-		...us.map((r) => ({ tipo: 'usuario' as const, username: r.username, fotoUrl: r.fotoUrl, bio: r.bio, tipoCuenta: r.tipoCuenta, slug: null, nombre: null, id: r.id, x: r.x, y: r.y })),
-		...gs.map((r) => ({ tipo: 'grupo' as const, username: r.slug, fotoUrl: r.fotoUrl, bio: r.bio, tipoCuenta: 'grupo', slug: r.slug, nombre: r.nombre, id: r.id, x: r.x, y: r.y }))
+		...us.map((r) => ({ tipo: 'usuario' as const, username: r.username, fotoUrl: r.fotoUrl, bio: r.bio, tipoCuenta: r.tipoCuenta, slug: null, nombre: null, id: r.id, x: r.x, y: r.y, visibilidad: (r as Record<string, string | null>).visibilidad ?? 'publico' })),
+		...gs.map((r) => ({ tipo: 'grupo' as const, username: r.slug, fotoUrl: r.fotoUrl, bio: r.bio, tipoCuenta: 'grupo', slug: r.slug, nombre: r.nombre, id: r.id, x: r.x, y: r.y, visibilidad: (r as Record<string, string | null>).visibilidad ?? 'publico' }))
 	];
 	filas.sort((a, b) => a.y - b.y || a.x - b.x);
 	return filas;
@@ -177,35 +189,46 @@ async function filasCiudad(f?: { x0: number; y0: number; x1: number; y1: number 
 
 // n_postas con vigencia del feed (no borrada, no resuelta, no vencida) y
 // acotado a los autores devueltos: el tiempo depende del rectángulo, no del total.
+// PRIV-01: cuenta solo lo que el visor puede ver (publica + propia +
+// seguidores/cercanos/miembro según vínculos; admin todo).
 // GRUP-03: la posta de grupo cuenta en la caja del grupo (por grupo_id), no en la del autor.
-async function conteosDe(ids: string[]): Promise<Map<string, number>> {
+async function conteosDe(ids: string[], visorId: string | null = null): Promise<Map<string, number>> {
 	const por = new Map<string, number>();
 	if (ids.length === 0) return por;
+	const { visiblePara } = await import('../privacidad/visibilidad.ts');
+	const vis = visiblePara(visorId);
 	const inSql = sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `);
 	const porAutor = await orm()
 		.select({ clave: postas.authorId, n: sql<string>`COUNT(*)`.as('n') })
 		.from(postas)
 		.innerJoin(users, eq(users.id, postas.authorId))
-		.where(and(vigente(), sql`${postas.authorId} IN (${inSql})`, isNull(postas.grupoId)))
+		.leftJoin(grupos, eq(grupos.id, postas.grupoId))
+		.where(and(vigente(), vis, sql`${postas.authorId} IN (${inSql})`, isNull(postas.grupoId)))
 		.groupBy(postas.authorId);
 	for (const c of porAutor) por.set(c.clave, (por.get(c.clave) ?? 0) + Number(c.n));
 	const porGrupo = await orm()
 		.select({ clave: postas.grupoId, n: sql<string>`COUNT(*)`.as('n') })
 		.from(postas)
 		.innerJoin(users, eq(users.id, postas.authorId))
-		.where(and(vigente(), sql`${postas.grupoId} IN (${inSql})`))
+		.leftJoin(grupos, eq(grupos.id, postas.grupoId))
+		.where(and(vigente(), vis, sql`${postas.grupoId} IN (${inSql})`))
 		.groupBy(postas.grupoId);
 	for (const c of porGrupo) if (c.clave) por.set(c.clave, (por.get(c.clave) ?? 0) + Number(c.n));
 	return por;
 }
 
-async function proyectarCiudad(filas: FilaCiudad[]): Promise<Parcela[]> {
-	const porAutor = await conteosDe(filas.map((f) => f.id));
+async function proyectarCiudad(filas: FilaCiudad[], visorId: string | null = null): Promise<Parcela[]> {
+	const porAutor = await conteosDe(filas.map((f) => f.id), visorId);
 	const idsU = filas.filter((f) => f.tipo === 'usuario').map((f) => f.id);
 	const idsG = filas.filter((f) => f.tipo === 'grupo').map((f) => f.id);
 	const [visU, visG] = await Promise.all([visiblesPorUsuario(idsU), visiblesPorGrupo(idsG)]);
 	const sinVisible = (a: Atributo): { clave: string; valor: string } => ({ clave: a.clave, valor: a.valor });
-	return filas.map((f) => ({
+	// PRIV-01: caja privada → candado (sin foto/bio/atributos ni conteo); la caja se mantiene.
+	return filas.map((f) => {
+		const privada = f.tipo === 'usuario' && (f.visibilidad ?? 'publico') === 'privado' && visorId !== f.id;
+		if (privada)
+			return { username: f.username, foto_url: null, bio: null, tipo_cuenta: f.tipoCuenta ?? 'persona', tipo: f.tipo, slug: f.slug, nombre: f.nombre, plot: { x: f.x, y: f.y }, n_postas: 0, atributos: [], privado: true } as Parcela & { privado: boolean };
+		return {
 		username: f.username,
 		foto_url: f.fotoUrl ?? null,
 		bio: f.bio ?? null,
@@ -216,7 +239,8 @@ async function proyectarCiudad(filas: FilaCiudad[]): Promise<Parcela[]> {
 		plot: { x: f.x, y: f.y },
 		n_postas: porAutor.get(f.id) ?? 0,
 		atributos: ((f.tipo === 'grupo' ? visG.get(f.id) : visU.get(f.id)) ?? []).map(sinVisible)
-	}));
+	};
+	});
 }
 
 // Rectángulo visible: normaliza orden (x0<=x1, y0<=y1); área > 400 → 400.
@@ -225,7 +249,7 @@ export async function ciudadPorRectangulo(x0: number, y0: number, x1: number, y1
 	const f = { x0: Math.min(x0, x1), y0: Math.min(y0, y1), x1: Math.max(x0, x1), y1: Math.max(y0, y1) };
 	const area = (f.x1 - f.x0 + 1) * (f.y1 - f.y0 + 1);
 	if (area > MAPA_RECT_MAX_AREA) throw new HTTPException(400, { message: 'Datos inválidos: rectángulo: área mayor a 400 celdas' });
-	return proyectarCiudad(await filtrarBloqueados(await filasCiudad(f, q), visorId));
+	return proyectarCiudad(await filtrarBloqueados(await filasCiudad(f, q), visorId), visorId);
 }
 
 // Resumen de la ciudad: totales, extensión ocupada y celdas libres del envolvente.

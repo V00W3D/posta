@@ -46,6 +46,23 @@ export async function notificar(inp: NotificarInput): Promise<{ id: string } | n
 		const sil = await silenciadosDe(inp.destinatario);
 		if (sil.has(inp.actor)) return null;
 	}
+	// PRIV-01: no avisar sobre postas que el destinatario no puede ver.
+	if (inp.objetoTipo === 'posta' && inp.objetoId) {
+		try {
+			const { postaDetallePorId } = await import('../postas/services/store.ts');
+			const { puedeVer } = await import('../privacidad/visibilidad.ts');
+			const r = await postaDetallePorId(inp.objetoId);
+			if (!r) return null;
+			const ok = await puedeVer(inp.destinatario, {
+				authorId: (r as unknown as Record<string, string>).author_id,
+				visibilidad: ((r as unknown as Record<string, string>).visibilidad as string) ?? 'publica',
+				grupoId: ((r as unknown as Record<string, string>).grupo_id as string) ?? null,
+				autorVisibilidad: ((r as unknown as Record<string, string>).autor_visibilidad as string) ?? 'publico',
+				grupoVisibilidad: ((r as unknown as Record<string, string>).grupo_visibilidad as string) ?? 'publico'
+			});
+			if (!ok) return null;
+		} catch { return null; }
+	}
 	const clave = inp.agrupaClave ?? null;
 	// Agrupación: si hay un aviso sin leer con la misma clave, no se duplica
 	// (se deja el existente; el contador ya lo refleja).

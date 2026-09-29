@@ -83,6 +83,8 @@ export const users = pgTable('users', {
 	sexId: uuid('sex_id').references(() => sexes.id),
 	deleted: boolean('deleted').notNull().default(false),
 	deletedAt: timestamp('deleted_at', { withTimezone: true }),
+	// PRIV-01: publico|seguidores|privado (default publico; reversible 0017).
+	visibilidad: text('visibilidad').notNull().default('publico'),
 	// AUTH-12: 'voluntaria' (DELETE /me, restaurable 30d) | 'admin' (DELETE /admin/users/:id, no se restaura sola) | null.
 	bajaMotivo: text('baja_motivo'),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -180,6 +182,8 @@ export const postas = pgTable(
 		lugar: text('lugar'),
 		flexPrice: boolean('flex_price').notNull().default(false),
 		disponible: boolean('disponible').notNull().default(true),
+		// PRIV-01: publica|seguidores|cercanos|grupo|solo_yo (default publica; reversible 0017).
+		visibilidad: text('visibilidad').notNull().default('publica'),
 		grupoId: uuid('grupo_id').references(() => grupos.id, { onDelete: 'set null' })
 	},
 	(t) => [index('idx_postas_author').on(t.authorId), index('idx_postas_grupo').on(t.grupoId)]
@@ -316,6 +320,8 @@ export const grupos = pgTable(
 		fotoUrl: text('foto_url'),
 		tipo: text('tipo').notNull().default('comunidad'),
 		creadoPor: uuid('creado_por').references(() => users.id, { onDelete: 'set null' }),
+		// PRIV-01: publico|privado (default publico; reversible 0017).
+		visibilidad: text('visibilidad').notNull().default('publico'),
 		deleted: boolean('deleted').notNull().default(false),
 		deletedAt: timestamp('deleted_at', { withTimezone: true }),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

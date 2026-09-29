@@ -14,6 +14,7 @@ import {
 	users
 } from '../../../schema.ts';
 import { baseFeedFilas, extrasDelFeed, normalizarFilaExport, postaJson, vigente, type PostaRow } from './store.ts';
+import { visiblePara } from '../../privacidad/visibilidad.ts';
 import { enriquecerSocial } from './adhesiones.ts';
 import { guardadasDe, TIPO_GUARDADO } from './interacciones.ts';
 
@@ -40,7 +41,7 @@ export async function buscarPostas(
 	limit: number,
 	offset: number
 ): Promise<{ filas: Record<string, unknown>[]; total: string }> {
-	const conds = [vigente()];
+	const conds = [vigente(), visiblePara(visor)];
 	if (visor) {
 		const { bloqueadosCon, silenciadosDe } = await import('../../social/vinculos.ts');
 		const [b, s] = await Promise.all([bloqueadosCon(visor), silenciadosDe(visor)]);

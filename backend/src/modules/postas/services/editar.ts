@@ -9,7 +9,7 @@ import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
 import { normalizarEstilo } from './estilo.ts';
 import { categorias, postas } from '../../../schema.ts';
-import { coerceBool, postaDetallePorId, postaJson } from './store.ts';
+import { coerceBool, postaDetallePorId, postaJson, validarVisibilidad } from './store.ts';
 
 // Texto libre 1–120; null/vacío lo borra.
 function texto120(nombre: string, v: unknown): string | null {
@@ -38,6 +38,7 @@ export async function editarPosta(
 		lugar?: string | null;
 		flex_price?: unknown;
 		disponible?: unknown;
+		visibilidad?: unknown;
 		estilo?: unknown;
 	}
 ): Promise<Record<string, unknown>> {
@@ -54,6 +55,7 @@ export async function editarPosta(
 		'lugar',
 		'flex_price',
 		'disponible',
+		'visibilidad',
 		'estilo'
 	] as const;
 	if (keys.every((k) => raw[k] === undefined))
@@ -90,6 +92,8 @@ export async function editarPosta(
 	if (raw.lugar !== undefined) cambios['lugar'] = texto120('lugar', raw.lugar);
 	if (raw.flex_price !== undefined) cambios['flexPrice'] = coerceBool('flex_price', raw.flex_price);
 	if (raw.disponible !== undefined) cambios['disponible'] = coerceBool('disponible', raw.disponible);
+	// PRIV-01: cambio inmediato a lo ya publicado (el predicado lee la columna en cada consulta).
+	if (raw.visibilidad !== undefined) cambios['visibilidad'] = validarVisibilidad(raw.visibilidad);
 	if (estiloTxt !== null) cambios['estilo'] = sql`(${estiloTxt}::TEXT)::JSONB`;
 	cambios['updatedAt'] = sql`now()`;
 	const devueltas = await orm()

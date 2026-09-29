@@ -1003,7 +1003,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### MAPA-06 — Enlaces directos, minimapa y compartir la vista
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** MAPA-04, MAPA-03
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** MAPA-04, MAPA-03
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existe. `routes/mapa/+page.svelte` no lee ni escribe parámetros de la URL: la cámara arranca siempre en el mismo lugar y solo se navega con `goto` al perfil de un usuario.
@@ -1732,7 +1733,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### PRIV-01 — Visibilidad de postas, perfiles y grupos
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 5 · **Depende de:** SOC-01, GRUP-02
+**Estado:** Done · **Alcance:** Ext · **Horas:** 5 · **Depende de:** SOC-01, GRUP-02
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** todo es público (README: privacidad "en diseño"). Toda consulta que muestra contenido asume que cualquiera lo ve.

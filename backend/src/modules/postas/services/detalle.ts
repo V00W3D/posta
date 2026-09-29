@@ -10,7 +10,7 @@ import { conteosDe, miasDe, viveEnDe } from './adhesiones.ts';
 import { registrarVista } from './vistas.ts';
 
 // Detalle público (vigente aunque resuelta); 404 único sin oráculo:
-// inexistente, borrada, vencida o invisible (PRIV-01 inexistente: sin filtro extra) dan el mismo 404.
+// inexistente, borrada, vencida o invisible (PRIV-01: puedeVer) dan el mismo 404.
 // La vista cuenta 1 vez por visitante cada 24h (nunca el autor); la lectura
 // sale primero y la escritura no la bloquea (se suma después de leer).
 // userId opcional: sin sesión mis_adhesiones es [] y guardada es false.
@@ -21,6 +21,15 @@ export async function verPosta(
 ): Promise<Record<string, unknown>> {
 	const r = await postaDetallePorId(id);
 	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
+	const { puedeVer } = await import('../../privacidad/visibilidad.ts');
+	const ok = await puedeVer(userId, {
+		authorId: (r as unknown as Record<string, string>).author_id,
+		visibilidad: ((r as unknown as Record<string, string>).visibilidad as string) ?? 'publica',
+		grupoId: ((r as unknown as Record<string, string>).grupo_id as string) ?? null,
+		autorVisibilidad: ((r as unknown as Record<string, string>).autor_visibilidad as string) ?? 'publico',
+		grupoVisibilidad: ((r as unknown as Record<string, string>).grupo_visibilidad as string) ?? 'publico'
+	});
+	if (!ok) throw new HTTPException(404, { message: 'No encontrado' });
 	if (userId && userId !== (r as unknown as Record<string, string>).author_id) {
 		const { bloqueadoEntre } = await import('../../social/vinculos.ts');
 		if (await bloqueadoEntre(userId, (r as unknown as Record<string, string>).author_id)) throw new HTTPException(404, { message: 'No encontrado' });

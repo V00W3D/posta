@@ -259,6 +259,8 @@ export interface Posta {
 	grupo_nombre?: string | null;
 	/** true si la guardé yo (con sesión). */
 	guardada?: boolean;
+	/** Nivel PRIV-01 (publica por defecto; el candado se muestra si no es publica). */
+	visibilidad?: string | null;
 	/** Preview inline del chat (máx 2, asc). */
 	ultimos_mensajes?: UltimoMensaje[];
 	/** Acento de la categoría (hex, ej. `#e11d48`). */

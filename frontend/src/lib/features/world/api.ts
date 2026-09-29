@@ -32,6 +32,8 @@ export interface PerfilPublico {
 	tipo_cuenta?: 'persona' | 'empresa' | string | null;
 	email_verificado?: boolean;
 	telefono_verificado?: boolean;
+	privado?: boolean;
+	visibilidad?: string | null;
 }
 
 /** Un atributo del perfil (GET/PUT /cuenta/atributos). */

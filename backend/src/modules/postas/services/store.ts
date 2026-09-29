@@ -43,6 +43,9 @@ export interface PostaRow {
 	lugar: string | null;
 	flex_price: boolean;
 	disponible: boolean;
+	visibilidad: string;
+	autor_visibilidad: string;
+	grupo_visibilidad: string | null;
 	categoria_accent: string;
 	categoria_icon: string;
 }
@@ -76,6 +79,9 @@ function columnasFeed() {
 		lugar: postas.lugar,
 		flex_price: postas.flexPrice,
 		disponible: postas.disponible,
+		visibilidad: postas.visibilidad,
+		autor_visibilidad: users.visibilidad,
+		grupo_visibilidad: grupos.visibilidad,
 		categoria_accent: categorias.accentHex,
 		categoria_icon: categorias.icon
 	};
@@ -355,7 +361,20 @@ function validarPrecioLugar(nombre: string, v: unknown): string | null {
 	return t;
 }
 
+// Niveles PRIV-01 (única lista: el predicado y los servicios la usan, nadie la copia).
+export const VISIBILIDADES = ['publica', 'seguidores', 'cercanos', 'grupo', 'solo_yo'] as const;
+
+// Propósito: validar el nivel al crear/editar; si falla, 400 con campo.
+// PRIV-02 no existe: sin ajustes → default publica (comentario, no lectura).
+export function validarVisibilidad(v: unknown): string {
+	const s = typeof v === 'string' ? v.trim() : '';
+	if (!(VISIBILIDADES as readonly string[]).includes(s))
+		throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: vale publica, seguidores, cercanos, grupo o solo_yo' });
+	return s;
+}
+
 // Núcleo del alta (sin HTTP): valida, inserta, difunde creada y devuelve la posta en formato feed.
+// PRIV-02 no existe: visibilidad default publica (comentario, no ajuste).
 // La usa POST /postas (con idempotencia y Location afuera).
 export async function crearPosta(
 	userId: string,
@@ -412,6 +431,7 @@ export async function crearPosta(
 	const lugar = validarPrecioLugar('lugar', raw.lugar);
 	const flexPrice = raw.flex_price === undefined ? false : coerceBool('flex_price', raw.flex_price);
 	const disponible = raw.disponible === undefined ? true : coerceBool('disponible', raw.disponible);
+	const visibilidad = (raw as Record<string, unknown>).visibilidad === undefined ? 'publica' : validarVisibilidad((raw as Record<string, unknown>).visibilidad);
 	let zone = raw.zone?.trim() || null;
 	if (!zone && raw.lat != null && raw.lng != null) {
 		const bounds = await orm()
@@ -458,6 +478,7 @@ export async function crearPosta(
 				lugar,
 				flexPrice,
 				disponible,
+				visibilidad,
 				estilo: sql`(${estilo}::TEXT)::JSONB`
 			} as never)
 			.returning({ id: postas.id });
