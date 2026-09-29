@@ -147,6 +147,12 @@ export async function enviarDirecto(origenId: string, username: string, cuerpoRa
 			agrupaClave: `dm:${conv.id}`
 		});
 	} catch { /* el mensaje ya quedó */ }
+	// INFRA-04: el aviso ya publica; el cuerpo del mensaje va directo también.
+	try {
+		const { publicar } = await import('../eventos/eventos.ts');
+		await publicar(dest.id, { tipo: 'mensaje', datos: { conversacion_id: conv.id, mensaje_id: msg.id, cuerpo: msg.cuerpo } });
+		// "escribiendo…" lo manda el cliente por HTTP normal (queda en el canal como tipo aparte si se usa).
+	} catch { /* el mensaje ya quedó */ }
 	return { conversacion_id: conv.id, ...(msg as Record<string, unknown>) };
 }
 

@@ -1,7 +1,7 @@
 /**
  * @module avisos
- * @description Contador de avisos sin leer con consulta periódica cada 30s
- *              solo con la pestaña visible (SOC-06, sin tiempo real).
+ * @description Contador de avisos sin leer: SSE en vivo (INFRA-04) con
+ *              fallback a consulta periódica cada 30s si el canal falla.
  */
 
 import { browser } from '$app/environment';
@@ -14,11 +14,17 @@ class AvisosStore {
 	sinLeer = $state(0);
 	private timer: ReturnType<typeof setInterval> | null = null;
 
-	/** Arranca el polling; sin sesión no consulta. */
+	/** Arranca el vivo por SSE y el polling de respaldo; sin sesión no consulta. */
 	iniciar(): void {
 		if (!browser || this.timer) return;
 		void this.actualizar();
 		this.timer = setInterval(() => void this.actualizar(), INTERVALO);
+		// INFRA-04: SSE alcanza (un solo sentido); si falla, queda el polling.
+		void import('$lib/eventos').then(({ eventos }) => {
+			eventos.onEvento = () => void this.actualizar();
+			eventos.onFallback = () => void this.actualizar();
+			void import('$lib/core/http').then(({ BASE_URL }) => eventos.conectar(BASE_URL));
+		});
 	}
 
 	/** Refresca solo con pestaña visible y sesión. */

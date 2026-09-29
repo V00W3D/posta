@@ -106,6 +106,12 @@ export async function crearMensaje(
 		for (const h of hilos) if (h.authorId !== userId) destinos.add(h.authorId);
 		for (const d of destinos)
 			await notificar({ destinatario: d, tipo: 'mensaje_posta', actor: userId, objetoTipo: 'posta', objetoId: id, agrupaClave: `msg:${id}` });
+		// INFRA-04: el cuerpo del mensaje de posta también viaja (el aviso ya publicó).
+		try {
+			const { publicar } = await import('../eventos/eventos.ts');
+			for (const d of destinos)
+				await publicar(d, { tipo: 'mensaje_posta', datos: { posta_id: id, mensaje_id: msg.id, cuerpo: msg.cuerpo } });
+		} catch { /* el mensaje ya quedó */ }
 	} catch { /* el mensaje ya quedó */ }
 	return { mensaje: msg as Record<string, unknown>, detecciones: leerMensaje(cuerpo) };
 }

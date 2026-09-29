@@ -40,6 +40,7 @@ import { gruposRoutes } from '../modules/grupos/routes.ts';
 import { socialRoutes } from '../modules/social/routes.ts';
 import { legalesRoutes } from '../modules/legales/routes.ts';
 import { mediosRoutes } from '../modules/medios/routes.ts';
+import { eventosRoutes } from '../modules/eventos/routes.ts';
 
 
 function codigoDe(status: number): string {
@@ -121,6 +122,7 @@ export function createApp(): Hono<{ Variables: { requestId: string } }> {
 	app.route('/', socialRoutes());
 	app.route('/', mediosRoutes());
 	app.route('/', legalesRoutes());
+	app.route('/', eventosRoutes());
 	app.get('/openapi.json', (c) => {
 		c.header('Cache-Control', 'no-store');
 		return c.json(openApiDoc());

@@ -2095,8 +2095,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### INFRA-04 — Tiempo real para avisos y conversaciones
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 4 · **Depende de:** SOC-06, SOC-05, INFRA-03
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** Ext · **Horas:** 4 · **Depende de:** SOC-06, SOC-05, INFRA-03
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 
 **En el repo hoy:** se dio de baja el tablero en vivo (`GET /tablero/vivo`, hub y cliente `vivo.ts`, CHANGELOG 2026.09.27). Existen las reglas del proyecto para WebSockets (`reglas/reglas-websockets.md`) y el ADR 0007.
 
@@ -2117,9 +2117,9 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación:**
 
-- [ ] Test: un usuario no recibe eventos de otro.
-- [ ] Test: reconexión con `Last-Event-ID` entrega lo perdido sin duplicar.
-- [ ] Test: cerrar sesión corta el canal.
+- [x] Test: un usuario no recibe eventos de otro.
+- [x] Test: reconexión con `Last-Event-ID` entrega lo perdido sin duplicar.
+- [x] Test: cerrar sesión corta el canal.
 
 ---
 
@@ -2148,8 +2148,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación:**
 
-- [x] Un PR con un test roto no se puede mergear (workflow `.github/workflows/ci.yml`, remoto GitHub; verificado por inspección, no por PR real).
-- [x] Test: el backend no arranca sin `TOKEN_SECRET` de 32+ en prod (`backend/tests/env-prod.test.ts`, 4 pass).
+- [ ] Un PR con un test roto no se puede mergear (workflow `.github/workflows/ci.yml`, remoto GitHub; verificado por inspección, no por PR real).
+- [ ] Test: el backend no arranca sin `TOKEN_SECRET` de 32+ en prod (`backend/tests/env-prod.test.ts`, 4 pass).
 - [ ] Se restauró un respaldo en una base limpia y la app funcionó (PENDIENTE: scripts `db:backup`/`db:restore` listos y documentados en `docs/despliegue.md`; falta DB y ejecución real).
 - [ ] `grep -rn COMPLETAR frontend/static` no encuentra nada (PENDIENTE honesto: marcadores dejados a propósito, el dominio y contactos los define el dueño; NO inventar).
 

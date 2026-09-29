@@ -98,6 +98,11 @@ export async function notificar(inp: NotificarInput): Promise<{ id: string } | n
 		})
 		.returning({ id: notificaciones.id });
 	const row = ins[0];
+	// INFRA-04: tiempo real best-effort (nunca rompe el aviso).
+	try {
+		const { publicar } = await import('../eventos/eventos.ts');
+		await publicar(inp.destinatario, { tipo: 'aviso', datos: { aviso_id: row?.id ?? null, tipo: inp.tipo, actor: inp.actor ?? null, objeto_tipo: inp.objetoTipo ?? null, objeto_id: inp.objetoId ?? null } });
+	} catch { /* el aviso ya quedó */ }
 	return row ? { id: row.id } : null;
 }
 

@@ -110,6 +110,8 @@ function login(next: SesionUsuario): void {
 /** Limpia la sesión en memoria y avisa a las otras pestañas. */
 function logout(): void {
 	usuario = null;
+	// INFRA-04: al cerrar sesión se corta el canal SSE.
+	if (browser) void import('$lib/eventos').then((m) => m.eventos.cerrar());
 	avisar('logout');
 	recargarRecursos();
 }
