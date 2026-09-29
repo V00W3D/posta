@@ -81,7 +81,7 @@ export const worldApi = {
 		}
 	): Promise<Posta[]> =>
 		http.get<Posta[]>('/feed', {
-			query: { limit, offset, ...(filtros ?? {}) }
+			query: { limit, offset, ...filtros }
 		}),
 
 	/** Mis guardadas, paginadas igual que el feed (requiere sesión). */

@@ -44,6 +44,12 @@
 	role="button"
 	aria-label="Minimapa de la ciudad con la zona visible"
 	onclick={alClick}
+	onkeydown={(e) => {
+		if (e.key === 'Enter' || e.key === ' ') {
+			e.preventDefault();
+			alClick();
+		}
+	}}
 	tabindex={0}
 >
 	{#each parcelas.slice(0, 500) as p (p.username)}

@@ -94,7 +94,7 @@
 	<h1 class="font-display text-xl font-bold text-ink-900">Ajustes</h1>
 
 	<nav aria-label="Secciones de ajustes">
-		<div role="tablist" aria-label="Secciones" class="mt-3 flex flex-wrap gap-2" onkeydown={alTeclado}>
+		<div role="tablist" aria-label="Secciones" tabindex={0} class="mt-3 flex flex-wrap gap-2" onkeydown={alTeclado}>
 			{#each AJUSTES_SECCIONES as s, i (s.id)}
 				<button
 					id={`tab-${s.id}`}
