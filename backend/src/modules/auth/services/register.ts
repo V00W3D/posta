@@ -10,6 +10,12 @@ import { roles, sexes, userNames, users } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
 import { normalizarRegister, type RegisterInput } from '../contracts/register.ts';
 
+// 409 con el campo que choca (el envelope pone code CONFLICT; el campo viaja
+// en el message, igual que el resto del backend). Se chequea username antes
+// que email para un campo determinista cuando chocan ambos.
+// NOTA MAPA-01: la parcela del usuario aún no existe (sin tabla `parcelas`);
+// cuando exista se asigna en esta misma transacción. No se hace nada acá.
+
 // Crea la cuenta (sin sesión); devuelve el user_id.
 export async function registrar(input: RegisterInput): Promise<string> {
 	const norm = normalizarRegister(input);
@@ -19,6 +25,20 @@ export async function registrar(input: RegisterInput): Promise<string> {
 		});
 	const passHash = await Bun.password.hash(norm.password, { algorithm: 'argon2id' });
 	const userId = await orm().transaction(async (t) => {
+		// Unicidad case-insensitive previa (el índice uq_users_*_ci cubre la
+		// carrera: el UNIQUE de la DB mapea a este mismo 409 en http.ts).
+		const chocaUser = await t
+			.select({ id: users.id })
+			.from(users)
+			.where(sql`lower(${users.username}) = lower(${norm.username})`)
+			.limit(1);
+		if (chocaUser[0]) throw new HTTPException(409, { message: 'El username ya existe' });
+		const chocaMail = await t
+			.select({ id: users.id })
+			.from(users)
+			.where(sql`lower(${users.email}) = lower(${norm.email})`)
+			.limit(1);
+		if (chocaMail[0]) throw new HTTPException(409, { message: 'El email ya existe' });
 		const rolFilas = await t
 			.select({ id: roles.id })
 			.from(roles)
@@ -50,6 +70,7 @@ export async function registrar(input: RegisterInput): Promise<string> {
 				roleId: rol.id,
 				phone: norm.phone ?? null,
 				tipoCuenta: norm.tipo_cuenta ?? 'persona',
+				deleted: false,
 				sexId
 			})
 			.returning({ id: users.id });

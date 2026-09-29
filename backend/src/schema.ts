@@ -19,6 +19,7 @@ import {
 	index,
 	uniqueIndex
 } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
 
 // Catálogos base (0001).
 export const roles = pgTable('roles', {
@@ -59,6 +60,9 @@ export const zones = pgTable('zones', {
 });
 
 // Identidad y tokens únicos (0001 + 0010 tokens).
+// Unicidad case-insensitive (AUTH-01): además del UNIQUE exacto, índices
+// únicos sobre lower(username) y lower(email) para que la carrera con
+// distinta capitalización termine en 409, no en 500.
 export const users = pgTable('users', {
 	id: uuid('id').primaryKey().defaultRandom(),
 	username: text('username').notNull().unique(),
@@ -78,7 +82,10 @@ export const users = pgTable('users', {
 	deletedAt: timestamp('deleted_at', { withTimezone: true }),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
-});
+}, (t) => [
+	uniqueIndex('uq_users_username_ci').on(sql`lower(${t.username})`),
+	uniqueIndex('uq_users_email_ci').on(sql`lower(${t.email})`)
+]);
 
 export const userNames = pgTable('user_names', {
 	id: uuid('id').primaryKey().defaultRandom(),

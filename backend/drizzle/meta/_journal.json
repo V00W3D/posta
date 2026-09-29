@@ -8,6 +8,13 @@
       "when": 1790646412400,
       "tag": "0000_unknown_eternals",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1790646821322,
+      "tag": "0001_register_ci",
+      "breakpoints": true
     }
   ]
 }

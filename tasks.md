@@ -275,8 +275,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-01 — Registrarse (API)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01, FUND-02, FUND-03, FUND-05
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01, FUND-02, FUND-03, FUND-05
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 
 **En el repo hoy:** `POST /register` devuelve 201 solo con `{user_id}`; `users` tiene `vemail` y `vphone` (dato verificado), `tipo_cuenta`, `sex_id`, `user_names` (kind, name, position). La idempotencia existe hoy solo en el alta de postas; el registro no la tiene.
 
