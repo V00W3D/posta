@@ -211,8 +211,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### FUND-07 — Migraciones y snapshots saneados
 
-**Estado:** Doing · **Alcance:** TFI · **Horas:** 3 · **Depende de:** FUND-01
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** TFI · **Horas:** 3 · **Depende de:** FUND-01
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 
 **En el repo hoy:** el journal llega a `0009_flex_disponible`, pero los snapshots de drizzle-kit solo existen hasta `0002`; `drizzle-kit generate` partiría de un estado viejo. Tablas `posta_borradores` y `posta_borrador_mensajes` reservadas sin uso; se eliminan con una migración reversible. `postas.pos_x/pos_y` y `PATCH /postas/:id/posicion` son legado del tablero dado de baja.
 
