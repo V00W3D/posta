@@ -19,7 +19,8 @@
 		"test": "bun --filter 'posta-shared' --filter 'posta-backend' --filter 'frontend' test",
 		"typecheck": "bun --filter 'posta-shared' --filter 'posta-backend' typecheck && bun --filter 'frontend' check",
 		"lint": "bun --filter 'frontend' lint",
-		"verify": "bun install && bun run test && bun run typecheck"
+		"verify": "bun install && bun run test && bun run typecheck",
+		"ci": "bun run test && bun run typecheck && bun --filter 'frontend' lint && bun --filter 'frontend' build && bun --filter 'posta-backend' db:drift"
 	},
 	"devDependencies": {
 		"prettier": "^3.9.8",

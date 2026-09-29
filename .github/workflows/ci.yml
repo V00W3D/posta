@@ -1,0 +1,44 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: posta
+          POSTGRES_PASSWORD: posta_ci_2026
+          POSTGRES_DB: posta_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PG_USER: posta
+      PG_PASS: posta_ci_2026
+      PG_DB: posta_test
+      TEST_PG_USER: posta
+      TEST_PG_PASS: posta_ci_2026
+      TEST_PG_DB: posta_test
+      BUN_MODE: dev
+      TOKEN_SECRET: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install
+      - run: bun run test
+      - run: bun run typecheck
+      - run: bun --filter 'frontend' lint
+      - run: bun --filter 'frontend' build
+      - run: bun --filter 'posta-backend' db:migrate
+      - run: bun --filter 'posta-backend' db:drift
+      - name: grep-chequeos (límites y consultas fuera de su fuente)
+        run: |
+          test -z "$(grep -rn --include='*.ts' --include='*.svelte' -E '\b(30|160|20|500)\b' backend/src/modules frontend/src/lib 2>/dev/null | grep -v limites | grep -v test | grep -v spec || true)"
+          test -z "$(grep -rln 'c\.req\.query' backend/src/modules || true)"

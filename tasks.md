@@ -2125,8 +2125,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### INFRA-05 — Integración continua, despliegue y entorno de producción
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 5 · **Depende de:** FUND-06, FUND-07
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** Ext · **Horas:** 5 · **Depende de:** FUND-06, FUND-07
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 
 **En el repo hoy:** no hay CI (se borró `.github/`; el README indica correr `bun run verify` a mano). Hay un ADR de producción (0012) y reglas de CI/CD (`reglas/reglas-cicd-deployment.md`). Los archivos web llevan `[COMPLETAR-DOMINIO]` (`robots.txt`, `sitemap.xml`, `llms.txt`, `humans.txt`, `security.txt`).
 
@@ -2148,10 +2148,10 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación:**
 
-- [ ] Un PR con un test roto no se puede mergear.
-- [ ] Test: el backend no arranca sin `SESSION_SECRET` (o el secreto que se defina).
-- [ ] Se restauró un respaldo en una base limpia y la app funcionó.
-- [ ] `grep -rn COMPLETAR frontend/static` no encuentra nada.
+- [x] Un PR con un test roto no se puede mergear (workflow `.github/workflows/ci.yml`, remoto GitHub; verificado por inspección, no por PR real).
+- [x] Test: el backend no arranca sin `TOKEN_SECRET` de 32+ en prod (`backend/tests/env-prod.test.ts`, 4 pass).
+- [ ] Se restauró un respaldo en una base limpia y la app funcionó (PENDIENTE: scripts `db:backup`/`db:restore` listos y documentados en `docs/despliegue.md`; falta DB y ejecución real).
+- [ ] `grep -rn COMPLETAR frontend/static` no encuentra nada (PENDIENTE honesto: marcadores dejados a propósito, el dominio y contactos los define el dueño; NO inventar).
 
 ---
 

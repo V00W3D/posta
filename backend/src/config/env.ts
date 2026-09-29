@@ -104,6 +104,11 @@ export function parseEnv(crudo: Record<string, string | undefined>): Env {
 		throw new Error('Entorno inválido: FRONTEND_URL debe empezar con http:// o https://');
 	}
 	const finalFrontend = frontend || 'http://localhost:1420';
+	const secretoCrudo = (crudo.TOKEN_SECRET ?? '').trim();
+	if (modo === 'prod' && secretoCrudo.length < 32)
+		throw new Error(
+			'Entorno inválido: TOKEN_SECRET es requerido en prod con 32+ caracteres (sin secreto no arranca)'
+		);
 	const secureCrudo = (base.COOKIE_SECURE ?? '').trim().toLowerCase();
 	const secure = secureCrudo === '' ? modo === 'prod' : secureCrudo === '1' || secureCrudo === 'true';
 	const pass = base.PG_PASS ? `:${encodeURIComponent(base.PG_PASS)}` : '';
@@ -119,7 +124,7 @@ export function parseEnv(crudo: Record<string, string | undefined>): Env {
 		COOKIE_SECURE: secure,
 		POOL_MAX: base.POOL_MAX,
 		LOG_LEVEL: base.LOG_LEVEL,
-		TOKEN_SECRET: base.TOKEN_SECRET ?? 'posta-dev-secret',
+		TOKEN_SECRET: secretoCrudo || (base.TOKEN_SECRET ?? 'posta-dev-secret'),
 		PG_URL: `postgres://${encodeURIComponent(base.PG_USER)}${pass}@${base.PG_HOST}:${base.PG_PORT}/${base.PG_DB}`
 	};
 }

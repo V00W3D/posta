@@ -12,7 +12,9 @@
     "db:migrate": "bun run src/config/migrate.ts",
     "db:generate": "drizzle-kit generate",
     "db:seed": "bun run src/scripts/seed.ts",
-    "db:drift": "bun run src/scripts/check-drift.ts"
+    "db:drift": "bun run src/scripts/check-drift.ts",
+    "db:backup": "sh scripts/db-backup.sh",
+    "db:restore": "sh scripts/db-restore.sh"
   },
   "dependencies": {
     "@hono/valibot-validator": "^0.6.1",
