@@ -7,7 +7,7 @@ import { eq } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
 import { users } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
-import { anotar, limpiar } from './limites.ts';
+import { anotarAsync, limpiarAsync } from './limites.ts';
 import { buscarCodigo, consumir, emitir, type TokenKind } from './tokens.ts';
 import { codigo6, enmascarar } from './codigos.ts';
 
@@ -77,7 +77,7 @@ export async function confirmarVerificacion(
 	columna: 'vemail' | 'vphone',
 	code: string
 ): Promise<void> {
-	const espera = anotar('verify', `${userId}:${kind}`);
+	const espera = await anotarAsync('verify', `${userId}:${kind}`);
 	if (espera != null)
 		throw new HTTPException(429, {
 			message: 'Demasiados intentos',
@@ -91,7 +91,7 @@ export async function confirmarVerificacion(
 			throw error400('Datos inválidos: código inválido o vencido');
 		throw e;
 	}
-	limpiar('verify', `${userId}:${kind}`);
+	await limpiarAsync('verify', `${userId}:${kind}`);
 	await consumir(row.id);
 	await orm()
 		.update(users)

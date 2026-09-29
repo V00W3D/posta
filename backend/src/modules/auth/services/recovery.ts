@@ -8,7 +8,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { orm } from '../../../config/pgsql.ts';
 import { users } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
-import { anotar } from './limites.ts';
+import { anotarAsync } from './limites.ts';
 import { buscarLargo, consumir, emitir, revocarUsuario } from './tokens.ts';
 import { enmascarar } from './codigos.ts';
 
@@ -38,7 +38,7 @@ async function igualarTiempo(): Promise<void> {
 // como canal simulado (sin SMTP real).
 export async function pedirRecovery(email: string, ip: string): Promise<number> {
 	const mail = email.trim().toLowerCase();
-	const espera = anotar('recovery', mail);
+	const espera = await anotarAsync('recovery', mail);
 	if (espera != null)
 		throw new HTTPException(429, {
 			message: 'Demasiados intentos',

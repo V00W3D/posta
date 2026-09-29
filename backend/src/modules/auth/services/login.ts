@@ -7,7 +7,7 @@ import { and, eq, or, sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
 import { roles, users } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
-import { anotar, limpiar } from './limites.ts';
+import { anotarAsync, limpiarAsync } from './limites.ts';
 import { emitir } from './tokens.ts';
 import { SESSION_DIAS, SESSION_HORAS } from './sesion.ts';
 
@@ -60,7 +60,8 @@ export async function abrirSesion(
 	const found = filas[0];
 	if (!found) {
 		await verifyDummy(password);
-		const espera = anotar('login', `id:${lookup}`) ?? anotar('login', `ip:${ip}`);
+		const a = await anotarAsync('login', `id:${lookup}`);
+		const espera = a ?? (await anotarAsync('login', `ip:${ip}`));
 		if (espera != null)
 			throw new HTTPException(429, {
 				message: 'Demasiados intentos',
@@ -70,7 +71,8 @@ export async function abrirSesion(
 		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	}
 	if (!(await verifyPassword(password, found.passHash))) {
-		const espera = anotar('login', `id:${lookup}`) ?? anotar('login', `ip:${ip}`);
+		const b = await anotarAsync('login', `id:${lookup}`);
+		const espera = b ?? (await anotarAsync('login', `ip:${ip}`));
 		if (espera != null)
 			throw new HTTPException(429, {
 				message: 'Demasiados intentos',
@@ -79,8 +81,8 @@ export async function abrirSesion(
 		console.info(JSON.stringify({ evento: 'login fallido', ...{ userId: found.id, ip } }));
 		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	}
-	limpiar('login', `id:${lookup}`);
-	limpiar('login', `ip:${ip}`);
+	await limpiarAsync('login', `id:${lookup}`);
+	await limpiarAsync('login', `ip:${ip}`);
 	if (found.suspendidoHasta) {
 		const hasta = new Date(found.suspendidoHasta).getTime();
 		if (!Number.isNaN(hasta) && hasta > Date.now()) {

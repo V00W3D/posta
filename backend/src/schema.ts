@@ -1,7 +1,7 @@
 // TYPE: Declarative/Data
 // ROLE: Schema Drizzle fuente de verdad de las tablas (DDL vía drizzle/ + db:migrate).
 // RESPONSIBILITY: Declarar las 15 tablas del dominio para tipar queries y generar migraciones.
-// DEFINES: roles, sexes, categorias, zones, users, user_names, user_atributos, tokens, parcelas, grupos, grupo_miembros, postas, posta_items, posta_mensajes, posta_interacciones, posta_reportes, reportes, plantillas.
+// DEFINES: roles, sexes, categorias, zones, users, user_names, user_atributos, tokens, parcelas, grupos, grupo_miembros, postas, posta_items, posta_mensajes, posta_interacciones, posta_reportes, reportes, plantillas, rate_contadores, idem_claves.
 // NOTA FUND-07: posta_borradores y posta_borrador_mensajes se eliminaron (sin uso, sin asistente de IA);
 // NOTA POST-03: pos_x/pos_y de postas se eliminaron con PATCH /postas/:id/posicion (legado del tablero).
 // NOTA FUND-08: posta_guardados y posta_adhesiones se unificaron en posta_interacciones (0011).
@@ -19,6 +19,7 @@ import {
 	numeric,
 	smallint,
 	integer,
+	bigint,
 	index,
 	uniqueIndex
 } from 'drizzle-orm/pg-core';
@@ -489,3 +490,21 @@ export const medios = pgTable(
 	},
 	(t) => [index('idx_medios_owner').on(t.ownerId)]
 );
+
+// Contadores compartidos (INFRA-03, 0024): rate-limit e idempotencia entre instancias.
+// rate_contadores cuenta ventanas (nombre+clave); idem_claves guarda respuestas (user+key, 24h).
+export const rateContadores = pgTable('rate_contadores', {
+	nombre: text('nombre').notNull(),
+	clave: text('clave').notNull(),
+	n: integer('n').notNull().default(1),
+	inicioMs: bigint('inicio_ms', { mode: 'number' }).notNull()
+});
+
+export const idemClaves = pgTable('idem_claves', {
+	userId: text('user_id').notNull(),
+	key: text('key').notNull(),
+	cuerpo: text('cuerpo').notNull(),
+	location: text('location'),
+	status: integer('status').notNull(),
+	creadaMs: bigint('creada_ms', { mode: 'number' }).notNull()
+});

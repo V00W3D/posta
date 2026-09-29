@@ -1,11 +1,12 @@
 // TYPE: Functional
 // ROLE: Tabla única de políticas de rate-limit y middleware limitar().
 // RESPONSIBILITY: Declarar las 10 políticas y contar por IP/usuario/identificador con 429 uniforme.
-// MAIN OPERATION: limitar aplica ventana y cupo en memoria por instancia (429 con Retry-After; INFRA-03 lo hará compartido).
+// MAIN OPERATION: limitar aplica ventana y cupo en el almacén Contadores (429 con Retry-After; auth falla cerrado, resto sigue).
 
 import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { ipDe, usuarioDe } from '../guard.ts';
+import { contadores, memAnotar, memLimpiar, memReset } from '../../../utils/contadores.ts';
 
 // Clave de conteo según política: ip, usuario (con fallback a ip) o identificador.
 export type PoliticaPor = 'ip' | 'usuario' | 'identificador';
@@ -17,8 +18,8 @@ export interface Politica {
 }
 
 // Ventanas razonables para no trabar el uso normal en dev; el abuso
-// sostenido (fuerza bruta, spam) sí queda cortado. Contadores en memoria
-// por instancia (ADR 0004); la versión compartida es INFRA-03.
+// sostenido (fuerza bruta, spam) sí queda cortado. El conteo vive en el
+// almacén Contadores (memoria por defecto, PG compartida con CONTADORES=pg).
 export const POLITICAS = {
 	login: { ventanaSecs: 15 * 60, max: 10, por: 'identificador' },
 	register: { ventanaSecs: 60 * 60, max: 20, por: 'ip' },
@@ -44,46 +45,50 @@ function politicaDe(nombre: string): Politica {
 	return (POLITICAS as Record<string, Politica>)[nombre] ?? DEFAULT_POLITICA;
 }
 
-const mapas = new Map<string, Map<string, { n: number; inicio: number }>>();
+// Políticas de autenticación: ante una caída del almacén fallan cerradas (429).
+const AUTH_CERRADAS = new Set(['login', 'register', 'verify', 'recovery']);
 
-function mapa(nombre: string): Map<string, { n: number; inicio: number }> {
-	let m = mapas.get(nombre);
-	if (!m) {
-		m = new Map();
-		mapas.set(nombre, m);
-	}
-	return m;
+/** ¿La política falla cerrada (429) si el almacén compartido cae? */
+export function fallaCerrada(nombre: string): boolean {
+	return AUTH_CERRADAS.has(nombre);
 }
 
 // Anota un evento para la clave; al agotar el cupo devuelve los segundos de espera.
-// Las entradas vencidas se purgan en cada pasada para acotar el mapa.
+// Compat sync (tests viejos): cuenta en la memoria del proceso.
 export function anotar(nombre: string, clave: string, ahoraMs = Date.now()): number | null {
 	const pol = politicaDe(nombre);
-	const ventanaMs = pol.ventanaSecs * 1000;
-	const m = mapa(nombre);
-	for (const [k, v] of m) {
-		if (ahoraMs - v.inicio >= ventanaMs) m.delete(k);
-	}
-	const e = m.get(clave);
-	if (!e) {
-		m.set(clave, { n: 1, inicio: ahoraMs });
+	return memAnotar(nombre, clave, pol.ventanaSecs, pol.max, ahoraMs);
+}
+
+// Vía real (multi-instancia): cuenta en el almacén activo. Si el almacén cae,
+// auth tira 429 (falla cerrada) y el resto devuelve null (sigue, fail-open).
+export async function anotarAsync(nombre: string, clave: string): Promise<number | null> {
+	const pol = politicaDe(nombre);
+	try {
+		return await contadores().anotar(nombre, clave, pol.ventanaSecs, pol.max);
+	} catch {
+		if (fallaCerrada(nombre)) throw new HTTPException(429, { message: 'Demasiados intentos' });
 		return null;
 	}
-	e.n += 1;
-	if (e.n > pol.max) {
-		return Math.max(1, Math.ceil((ventanaMs - (ahoraMs - e.inicio)) / 1000));
-	}
-	return null;
 }
 
 /** Limpia el cupo de la clave (el acierto perdona los fallos previos). */
 export function limpiar(nombre: string, clave: string): void {
-	mapa(nombre)?.delete(clave);
+	memLimpiar(nombre, clave);
+}
+
+/** Vía real: limpia en el almacén activo (caída = sigue, salvo auth que tira 429). */
+export async function limpiarAsync(nombre: string, clave: string): Promise<void> {
+	try {
+		await contadores().limpiar(nombre, clave);
+	} catch {
+		if (fallaCerrada(nombre)) throw new HTTPException(429, { message: 'Demasiados intentos' });
+	}
 }
 
 /** Solo para tests: vacía todos los contadores. */
 export function _resetRateLimits(): void {
-	mapas.clear();
+	memReset();
 }
 
 // Resuelve la clave de conteo según la política: ip del proxy o user_id de
@@ -107,7 +112,7 @@ async function claveDe(nombre: NombrePolitica, c: Context): Promise<string> {
 /** Middleware fábrica: aplica la política dada y falla con 429 al agotarla. */
 export function limitar(nombre: NombrePolitica): (c: Context, next: Next) => Promise<Response | void> {
 	return async function limitarMiddleware(c: Context, next: Next): Promise<Response | void> {
-		const espera = anotar(nombre, await claveDe(nombre, c));
+		const espera = await anotarAsync(nombre, await claveDe(nombre, c));
 		if (espera != null) {
 			throw new HTTPException(429, {
 				message: 'Demasiados intentos',

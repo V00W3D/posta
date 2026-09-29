@@ -5,13 +5,12 @@
 
 import type { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
+import { contadores, memIdemBuscar, memIdemGuardar, memReset } from './contadores.ts';
 
-// Registro EN MEMORIA POR INSTANCIA con TTL de 24 h (igual que el alta de postas
-// que generaliza): si hay varias instancias, un reintento que caiga en otra
-// repite el efecto. Documentado y aceptado por FUND-03; una versión con DB
-// queda para después del TFI.
-const IDEM_TTL_MS = 24 * 60 * 60 * 1000;
-const idemReg = new Map<string, { cuerpo: string; location: string | null; status: number; creada: number }>();
+// Registro en el almacén Contadores con TTL de 24 h (memoria por defecto,
+// PG compartida con CONTADORES=pg: una key guardada por una instancia se
+// reconoce en la otra). Si el almacén cae, la idempotencia se salta y se
+// ejecuta directo (fail-open: no es auth).
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /** Normaliza la Idempotency-Key: ausente = null; inválida (no uuid v4) = 400. */
@@ -25,17 +24,12 @@ export function claveIdempotente(raw: string | null | undefined): string | null 
 	return v.toLowerCase();
 }
 
+// Compat sync (tests viejos): memoria del proceso.
 export function idemBuscar(
 	userId: string,
 	key: string
 ): { cuerpo: string; location: string | null; status: number } | null {
-	const e = idemReg.get(`${userId}:${key}`);
-	if (!e) return null;
-	if (Date.now() - e.creada >= IDEM_TTL_MS) {
-		idemReg.delete(`${userId}:${key}`);
-		return null;
-	}
-	return { cuerpo: e.cuerpo, location: e.location, status: e.status };
+	return memIdemBuscar(userId, key);
 }
 
 export function idemGuardar(
@@ -45,15 +39,38 @@ export function idemGuardar(
 	location: string | null,
 	status: number
 ): void {
-	for (const [k, v] of idemReg) {
-		if (Date.now() - v.creada >= IDEM_TTL_MS) idemReg.delete(k);
-	}
-	idemReg.set(`${userId}:${key}`, { cuerpo, location, status, creada: Date.now() });
+	memIdemGuardar(userId, key, { cuerpo, location, status });
 }
 
 /** Solo para tests. */
 export function _resetIdem(): void {
-	idemReg.clear();
+	memReset();
+}
+
+// Vía real async sobre el almacén activo (caída = ejecuta directo, fail-open).
+export async function idemBuscarAsync(
+	userId: string,
+	key: string
+): Promise<{ cuerpo: string; location: string | null; status: number } | null> {
+	try {
+		return await contadores().idemBuscar(userId, key);
+	} catch {
+		return null;
+	}
+}
+
+export async function idemGuardarAsync(
+	userId: string,
+	key: string,
+	cuerpo: string,
+	location: string | null,
+	status: number
+): Promise<void> {
+	try {
+		await contadores().idemGuardar(userId, key, { cuerpo, location, status });
+	} catch {
+		// Sin almacén no se guarda el reintento; la respuesta ya se produjo.
+	}
 }
 
 // Envuelve una producción con Idempotency-Key: sin key ejecuta directo; con key
@@ -66,7 +83,7 @@ export async function idempotente(
 ): Promise<Response> {
 	const key = claveIdempotente(c.req.header('Idempotency-Key'));
 	if (key) {
-		const previa = idemBuscar(userId, key);
+		const previa = await idemBuscarAsync(userId, key);
 		if (previa) {
 			if (previa.location) c.header('Location', previa.location);
 			c.header('Content-Type', 'application/json');
@@ -75,7 +92,7 @@ export async function idempotente(
 	}
 	const r = await producir();
 	const status = r.status ?? 200;
-	if (key) idemGuardar(userId, key, r.cuerpo, r.location ?? null, status);
+	if (key) await idemGuardarAsync(userId, key, r.cuerpo, r.location ?? null, status);
 	if (r.location) c.header('Location', r.location);
 	c.header('Content-Type', 'application/json');
 	return c.body(r.cuerpo, status as 200);
