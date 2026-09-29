@@ -47,14 +47,19 @@ export const plotsHandler = handler({
 	handler: async (c, { query }) => {
 		const q = query as { x0?: string; y0?: string; x1?: string; y1?: string; q?: string };
 		const texto = (q.q ?? '').trim() || undefined;
+		let visor: string | null = null;
+		try {
+			const { usuarioOpcional } = await import('../auth/guard.ts');
+			visor = (await usuarioOpcional(c))?.userId ?? null;
+		} catch { visor = null; }
 		const dados = [q.x0, q.y0, q.x1, q.y1].filter((n) => n !== undefined);
-		if (dados.length === 0) return c.json(await ciudad(texto), 200);
+		if (dados.length === 0) return c.json(await ciudad(texto, visor), 200);
 		if (dados.length !== 4)
 			throw new HTTPException(400, { message: 'Datos inválidos: rectángulo: x0, y0, x1, y1 requeridos' });
 		const nums = [q.x0, q.y0, q.x1, q.y1].map((n) => Number(n));
 		if (nums.some((n) => !Number.isInteger(n)))
 			throw new HTTPException(400, { message: 'Datos inválidos: rectángulo: coordenadas enteras requeridas' });
-		return c.json(await ciudadPorRectangulo(nums[0]!, nums[1]!, nums[2]!, nums[3]!, texto), 200);
+		return c.json(await ciudadPorRectangulo(nums[0]!, nums[1]!, nums[2]!, nums[3]!, texto, visor), 200);
 	}
 });
 
@@ -101,11 +106,16 @@ export const atributosPublicosHandler = handler({
 	}
 });
 
-// GET /usuarios/:username/perfil: público (username, foto, bio y visibles).
+// GET /usuarios/:username/perfil: público (username, foto, bio y visibles; SOC-02: 404 si hay bloqueo).
 export const perfilPublicoHandler = handler({
 	params: UsernameParam,
 	handler: async (c, { params }) => {
-		return c.json(await perfilPublicoDe(params.username), 200);
+		let visor: string | null = null;
+		try {
+			const { usuarioOpcional } = await import('../auth/guard.ts');
+			visor = (await usuarioOpcional(c))?.userId ?? null;
+		} catch { visor = null; }
+		return c.json(await perfilPublicoDe(params.username, visor), 200);
 	}
 });
 

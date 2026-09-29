@@ -25,9 +25,21 @@ async function exigirVisible(id: string): Promise<void> {
 	if (!filas[0]) throw new HTTPException(404, { message: 'No encontrado' });
 }
 
-// Chat: lista los mensajes de la posta visible.
-export async function listarMensajes(id: string): Promise<Record<string, unknown>[]> {
+async function autorDePosta(id: string): Promise<string | null> {
+	const filas = await orm().select({ authorId: postas.authorId }).from(postas).where(eq(postas.id, id)).limit(1);
+	return filas[0]?.authorId ?? null;
+}
+
+// Chat: lista los mensajes de la posta visible (SOC-02: bloqueado → 404).
+export async function listarMensajes(id: string, userId: string | null = null): Promise<Record<string, unknown>[]> {
 	await exigirVisible(id);
+	if (userId) {
+		const autor = await autorDePosta(id);
+		if (autor && autor !== userId) {
+			const { bloqueadoEntre } = await import('../../social/vinculos.ts');
+			if (await bloqueadoEntre(userId, autor)) throw new HTTPException(404, { message: 'No encontrado' });
+		}
+	}
 	return orm()
 		.select({
 			id: postaMensajes.id,
@@ -40,13 +52,18 @@ export async function listarMensajes(id: string): Promise<Record<string, unknown
 		.orderBy(asc(postaMensajes.createdAt), asc(postaMensajes.id));
 }
 
-// Chat: publica un mensaje con detecciones del lector.
+// Chat: publica un mensaje con detecciones del lector (SOC-02: bloqueado → 403 sin revelar causa).
 export async function crearMensaje(
 	userId: string,
 	id: string,
 	cuerpoRaw: string
 ): Promise<{ mensaje: Record<string, unknown>; detecciones: ReturnType<typeof leerMensaje> }> {
 	await exigirVisible(id);
+	const autor = await autorDePosta(id);
+	if (autor && autor !== userId) {
+		const { bloqueadoEntre } = await import('../../social/vinculos.ts');
+		if (await bloqueadoEntre(userId, autor)) throw new HTTPException(403, { message: 'Prohibido' });
+	}
 	const cuerpo = cuerpoRaw.trim();
 	if (!cuerpo || [...cuerpo].length > 1000)
 		throw new HTTPException(400, {

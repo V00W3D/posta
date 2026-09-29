@@ -21,6 +21,10 @@ export async function verPosta(
 ): Promise<Record<string, unknown>> {
 	const r = await postaDetallePorId(id);
 	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
+	if (userId && userId !== (r as unknown as Record<string, string>).author_id) {
+		const { bloqueadoEntre } = await import('../../social/vinculos.ts');
+		if (await bloqueadoEntre(userId, (r as unknown as Record<string, string>).author_id)) throw new HTTPException(404, { message: 'No encontrado' });
+	}
 	const [conteos, mias, vive, guardadas] = await Promise.all([
 		conteosDe([id]),
 		userId ? miasDe(userId, [id]) : Promise.resolve({} as Record<string, string[]>),

@@ -27,7 +27,10 @@ export const adherirHandler = handler({
 				message: `Datos inválidos: tipo vale ${TIPOS_ADHESION.join(', ')}`
 			});
 		const me = usuarioDe(c);
-		if (!(await postaActivaPorId(params.id))) throw new HTTPException(404, { message: 'No encontrado' });
+		const activa = await postaActivaPorId(params.id);
+		if (!activa) throw new HTTPException(404, { message: 'No encontrado' });
+		const { bloqueadoEntre } = await import('../../social/vinculos.ts');
+		if (activa.author_id !== me.userId && (await bloqueadoEntre(me.userId, activa.author_id))) throw new HTTPException(403, { message: 'Prohibido' });
 		const nuevo = await adherir(me.userId, params.id, body.tipo, body.monto);
 		return c.json({ adherida: true, tipo: body.tipo }, nuevo ? 201 : 200);
 	}

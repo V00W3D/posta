@@ -89,6 +89,12 @@ export const mapaBuscarHandler = handler({
 					.where(sql`lower(${users.username}) = lower(${texto}) AND ${users.deleted} = false`)
 					.limit(1);
 				if (u) {
+					let oculto = false;
+					if (me?.userId && me.userId !== u.id) {
+						const { bloqueadoEntre } = await import('../social/vinculos.ts');
+						oculto = await bloqueadoEntre(me.userId, u.id);
+					}
+					if (!oculto) {
 					const [par] = await orm()
 						.select({ x: parcelas.x, y: parcelas.y })
 						.from(parcelas)
@@ -100,6 +106,7 @@ export const mapaBuscarHandler = handler({
 						n_coincidencias: 0,
 						top_postas: []
 					});
+					}
 				} else {
 					const [g] = await orm()
 						.select({ id: grupos.id, slug: grupos.slug })

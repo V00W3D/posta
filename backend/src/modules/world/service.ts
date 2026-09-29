@@ -46,8 +46,8 @@ export interface PerfilPublico {
 
 // Propósito: única fuente del perfil público (perfil, tarjeta del mapa y
 // listado la usan). Busca case-insensitive, excluye borradas y jamás expone
-// email/teléfono/sexo/ocultos. PRIV-01 no existe: sin filtro extra (comentario).
-export async function perfilPublicoDe(username: string): Promise<PerfilPublico> {
+// email/teléfono/sexo/ocultos. SOC-02: bloqueadoEntre → 404 sin oráculo.
+export async function perfilPublicoDe(username: string, visorId: string | null = null): Promise<PerfilPublico> {
 	const db = orm();
 	const u = await db
 		.select({
@@ -64,6 +64,10 @@ export async function perfilPublicoDe(username: string): Promise<PerfilPublico> 
 		.limit(1);
 	const row = u[0];
 	if (!row) throw new HTTPException(404, { message: 'No encontrado' });
+	if (visorId && visorId !== row.id) {
+		const { bloqueadoEntre } = await import('../social/vinculos.ts');
+		if (await bloqueadoEntre(visorId, row.id)) throw new HTTPException(404, { message: 'No encontrado' });
+	}
 	const visibles = await visiblesPorUsuario([row.id]);
 	return {
 		username: row.username,
@@ -80,9 +84,18 @@ export async function perfilPublicoDe(username: string): Promise<PerfilPublico> 
 // Reusa la proyección pública (foto, bio, visibles) sin copiar el select.
 // PRIV-01 inexistente: sin filtro extra de visibilidad (comentario, no rama).
 // GRUP-04: usuarios y grupos conviven como ocupantes; cada fila trae su tipo.
-export async function ciudad(q?: string): Promise<Parcela[]> {
+// SOC-02: visorId opcional filtra ocupantes bloqueados en cualquier sentido (la caja sigue existiendo, pero el bloqueado no la abre ni la encuentra).
+export async function ciudad(q?: string, visorId: string | null = null): Promise<Parcela[]> {
 	const filas = await filasCiudad(undefined, q);
-	return proyectarCiudad(filas);
+	return proyectarCiudad(await filtrarBloqueados(filas, visorId));
+}
+
+async function filtrarBloqueados(filas: FilaCiudad[], visorId: string | null): Promise<FilaCiudad[]> {
+	if (!visorId || filas.length === 0) return filas;
+	const { bloqueadosCon } = await import('../social/vinculos.ts');
+	const b = await bloqueadosCon(visorId);
+	if (b.size === 0) return filas;
+	return filas.filter((f) => !b.has(f.id));
 }
 
 // Área máxima del rectángulo visible (MAPA-02): 400 celdas.
@@ -206,11 +219,11 @@ async function proyectarCiudad(filas: FilaCiudad[]): Promise<Parcela[]> {
 
 // Rectángulo visible: normaliza orden (x0<=x1, y0<=y1); área > 400 → 400.
 // q opcional filtra por nombre (username de usuario, slug/nombre de grupo).
-export async function ciudadPorRectangulo(x0: number, y0: number, x1: number, y1: number, q?: string): Promise<Parcela[]> {
+export async function ciudadPorRectangulo(x0: number, y0: number, x1: number, y1: number, q?: string, visorId: string | null = null): Promise<Parcela[]> {
 	const f = { x0: Math.min(x0, x1), y0: Math.min(y0, y1), x1: Math.max(x0, x1), y1: Math.max(y0, y1) };
 	const area = (f.x1 - f.x0 + 1) * (f.y1 - f.y0 + 1);
 	if (area > MAPA_RECT_MAX_AREA) throw new HTTPException(400, { message: 'Datos inválidos: rectángulo: área mayor a 400 celdas' });
-	return proyectarCiudad(await filasCiudad(f, q));
+	return proyectarCiudad(await filtrarBloqueados(await filasCiudad(f, q), visorId));
 }
 
 // Resumen de la ciudad: totales, extensión ocupada y celdas libres del envolvente.

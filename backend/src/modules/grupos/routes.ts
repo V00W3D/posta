@@ -112,7 +112,7 @@ const invitarHandler = handler({
 		const me = usuarioDe(c);
 		const { gid, admin, gestor } = await contextoGrupo(params.slug, me.userId);
 		if (!gestor && !admin) throw new HTTPException(403, { message: 'Prohibido' });
-		await invitarMiembro(gid, (body as { username: string }).username.trim());
+		await invitarMiembro(gid, (body as { username: string }).username.trim(), me.userId);
 		return c.json({ ok: true }, 201);
 	}
 });

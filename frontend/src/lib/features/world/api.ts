@@ -190,5 +190,29 @@ export const worldApi = {
 
 	/** Transferir la propiedad a un miembro (solo el dueño). */
 	transferirGrupo: (slug: string, username: string): Promise<{ ok: true }> =>
-		http.post(`/grupos/${encodeURIComponent(slug)}/transferir`, { username })
+		http.post(`/grupos/${encodeURIComponent(slug)}/transferir`, { username }),
+
+	/** Bloquear a un usuario (borra sigue+cercano ambos sentidos; sin notificar). */
+	bloquearA: (username: string): Promise<{ estado: string }> =>
+		http.post<{ estado: string }>(`/usuarios/${encodeURIComponent(username)}/bloquear`, {}),
+
+	/** Desbloquear (idempotente, 204). */
+	desbloquearA: (username: string): Promise<void> =>
+		http.del(`/usuarios/${encodeURIComponent(username)}/bloquear`),
+
+	/** Silenciar (oculta sus postas y avisos solo para mí). */
+	silenciarA: (username: string): Promise<{ estado: string }> =>
+		http.post<{ estado: string }>(`/usuarios/${encodeURIComponent(username)}/silenciar`, {}),
+
+	/** Dejar de silenciar (idempotente, 204). */
+	desilenciarA: (username: string): Promise<void> =>
+		http.del(`/usuarios/${encodeURIComponent(username)}/silenciar`),
+
+	/** Mi lista de bloqueados (requiere sesión). */
+	misBloqueados: (): Promise<Array<{ username: string }>> =>
+		http.get<Array<{ username: string }>>('/cuenta/bloqueados'),
+
+	/** Mi lista de silenciados (requiere sesión). */
+	misSilenciados: (): Promise<Array<{ username: string }>> =>
+		http.get<Array<{ username: string }>>('/cuenta/silenciados')
 };

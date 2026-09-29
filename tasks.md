@@ -1493,7 +1493,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### POST-10 — Compartir una posta
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** POST-02
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** POST-02
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existe. Como el cliente es una SPA estática, las vistas previas de los enlaces no se generan.
@@ -1521,7 +1522,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### SOC-01 — Seguir y dejar de seguir
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 4 · **Depende de:** FUND-04, PERF-01
+**Estado:** Done · **Alcance:** Ext · **Horas:** 4 · **Depende de:** FUND-04, PERF-01
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existe. El README dice que en posta "no hay seguidores", pero también que "los vínculos existen para controlar visibilidad": este vínculo es el que cumple esa función, y es el que habilita PRIV-01 (postas para seguidores y para cercanos).
@@ -1561,7 +1563,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### SOC-02 — Bloquear y silenciar
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** SOC-01
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** SOC-01
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existe. Usa la misma tabla `vinculos` con `tipo = bloqueo` o `silencio`.
@@ -1586,10 +1589,10 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación:**
 
-- [ ] Test: tras bloquear, cada acción listada da 404 o 403 según corresponda.
-- [ ] Test: bloquear borra los vínculos en ambos sentidos.
-- [ ] Test: el silenciado no aparece en mi feed pero sí en el de otros.
-- [ ] Test: el bloqueado no encuentra mi caja buscando en el mapa.
+- [x] Test: tras bloquear, cada acción listada da 404 o 403 según corresponda.
+- [x] Test: bloquear borra los vínculos en ambos sentidos.
+- [x] Test: el silenciado no aparece en mi feed pero sí en el de otros.
+- [x] Test: el bloqueado no encuentra mi caja buscando en el mapa.
 
 ---
 

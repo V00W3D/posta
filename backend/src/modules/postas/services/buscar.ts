@@ -32,8 +32,8 @@ export interface FiltrosPostas {
 }
 
 // Propósito: una sola consulta de listado para feed, mapa/buscar, guardados y
-// perfiles. Solo vigentes+no borradas; PRIV-01 inexistente: sin filtro extra
-// de visibilidad (comentario, no código especulativo). Lote sin N+1.
+// perfiles. Solo vigentes+no borradas; SOC-02: excluye autores bloqueados o
+// silenciados por el visor. Lote sin N+1.
 export async function buscarPostas(
 	filtros: FiltrosPostas,
 	visor: string | null,
@@ -41,6 +41,15 @@ export async function buscarPostas(
 	offset: number
 ): Promise<{ filas: Record<string, unknown>[]; total: string }> {
 	const conds = [vigente()];
+	if (visor) {
+		const { bloqueadosCon, silenciadosDe } = await import('../../social/vinculos.ts');
+		const [b, s] = await Promise.all([bloqueadosCon(visor), silenciadosDe(visor)]);
+		const excl = new Set([...b, ...s]);
+		if (excl.size > 0) {
+			const ids = [...excl].map((id) => sql`${id}::uuid`);
+			conds.push(sql`${postas.authorId} NOT IN (${sql.join(ids, sql`, `)})`);
+		}
+	}
 	const f = filtros ?? {};
 	if (f.zona) conds.push(eq(postas.zone, f.zona));
 	if (f.categorias?.length) conds.push(inArray(categorias.slug, f.categorias));

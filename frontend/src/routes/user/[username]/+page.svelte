@@ -15,6 +15,7 @@
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
 	import PerfilVista from '$lib/features/world/PerfilVista.svelte';
 	import BotonSeguir from '$lib/features/world/BotonSeguir.svelte';
+	import BotonBloquear from '$lib/features/world/BotonBloquear.svelte';
 	import EditarPerfil from '$lib/features/world/EditarPerfil.svelte';
 	import { session } from '$lib/stores/session.svelte';
 
@@ -111,8 +112,9 @@
 			insignia={perfil.tipo_cuenta}
 			verificado={Boolean(perfil.email_verificado || perfil.telefono_verificado)}
 		/>
-		<div class="mt-3">
+		<div class="mt-3 flex flex-col gap-2">
 			<BotonSeguir username={perfil.username} />
+			<BotonBloquear username={perfil.username} />
 		</div>
 		{#if postas.length > 0}
 			<p class="mt-3 text-body text-ink-700">
@@ -150,6 +152,9 @@
 					class="text-caption font-bold underline hover:text-brand"
 				>
 					Ver mis sesiones abiertas
+				</a>
+				<a href="/bloqueados" class="text-caption font-bold underline hover:text-brand">
+					Ver mis bloqueados y silenciados
 				</a>
 				<EditarPerfil />
 			</div>
