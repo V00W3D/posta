@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Cierre propio (la regla expira se cierra sola).
-// RESPONSIBILITY: Marcar resuelta la posta propia y avisar al tablero, sin HTTP.
-// MAIN OPERATION: resolverPosta — resuelve (idempotente); falla si (400 expira, 404 ajena).
+// RESPONSIBILITY: Marcar resuelta la posta y avisar a interesados, sin HTTP.
+// MAIN OPERATION: resolverPosta — resuelve (idempotente); falla si (400 expira, 404 inexistente).
 
 import { and, eq, gt, isNull, or } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
@@ -10,10 +10,22 @@ import { HTTPException } from 'hono/http-exception';
 import { postas } from '../../../schema.ts';
 import { postaDetallePorId, postaJson } from './store.ts';
 
-// Marca la posta propia o la del grupo con permiso como resuelta (expira se cierra sola: 400).
+// SOC-06 NO existe: hook de aviso a adheridos+guardados, sin implementar.
+// TODO(SOC-06): notificar a adheridos y guardados al resolver.
+export async function notificarResuelta(_postaId: string): Promise<void> {
+	return;
+}
+
+// INFRA-02 NO existe: la purga de vencidas la hará un job diario.
+// Por ahora las vencidas solo se ocultan (feed/mapa/búsqueda), no se borran.
+
+// PENDIENTE confirmar (POST-04): con `claim`, `resolved_by` debería ser el
+// interesado que se la lleva, no el autor. No se decide acá: se guarda el autor.
+
+// Marca resuelta la posta (el guard único soloAutor ya verificó autoría en la
+// ruta; acá no se re-chequea dueño). Expira se cierra sola: 400. Fija nunca
+// vence (expires_at null). Idempotente: resuelta dos veces responde 200.
 export async function resolverPosta(userId: string, id: string): Promise<Record<string, unknown>> {
-	const { puedeEditarPosta } = await import('./autoria.ts');
-	if (!(await puedeEditarPosta(userId, id))) throw new HTTPException(404, { message: 'No encontrado' });
 	const filas = await orm()
 		.select({ reglaResolucion: postas.reglaResolucion, resolved: postas.resolved })
 		.from(postas)
@@ -43,5 +55,6 @@ export async function resolverPosta(userId: string, id: string): Promise<Record<
 		);
 	const r = await postaDetallePorId(id);
 	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
+	await notificarResuelta(id);
 	return postaJson(r);
 }

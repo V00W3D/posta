@@ -1299,7 +1299,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### POST-04 — Resolver una posta y vencimiento
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** POST-03
+**Estado:** Doing · **Alcance:** TFI · **Horas:** 1 · **Depende de:** POST-03
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `PATCH /postas/:id/resolver` (`services/resolver.ts`) marca `resolved` y `resolved_by`; la regla `expira` responde 400 porque se cierra sola; `resolved` es idempotente. El feed y el mapa filtran por `expires_at`.

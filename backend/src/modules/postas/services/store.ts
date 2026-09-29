@@ -512,7 +512,7 @@ export async function itemsDe(postaId: string): Promise<Record<string, unknown>[
 	return filas.map((it) => ({ ...it, data: JSON.parse(it.data) }));
 }
 
-/** Feed global paginado: todas las no borradas con flag resolved (orden creada desc). */
+/** Feed global paginado: solo vigentes (sin borrada, resuelta ni vencida). */
 // Si zona viene no vacía filtra por postas.zone exacto; si categorias trae
 // slugs (coma-separados) filtra por categoria.
 export async function listarFeed(
@@ -521,7 +521,7 @@ export async function listarFeed(
 	zona?: string | null,
 	categoriaSlugs?: string[]
 ): Promise<{ filas: PostaRow[]; total: string }> {
-	const conds = [eq(postas.deleted, false)];
+	const conds = [vigente()];
 	if (zona) conds.push(eq(postas.zone, zona));
 	if (categoriaSlugs && categoriaSlugs.length > 0)
 		conds.push(inArray(categorias.slug, categoriaSlugs));

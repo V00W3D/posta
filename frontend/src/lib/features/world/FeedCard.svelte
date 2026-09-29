@@ -10,7 +10,7 @@
 	 */
 	import { goto } from '$app/navigation';
 	import { postasApi, adhesionesApi } from '$lib/features/postas/api';
-	import { verboResolver } from '$lib/domain/posta';
+	import { verboResolver, porVencer } from '$lib/domain/posta';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { haceRelativo } from '$lib/utils/format';
@@ -228,6 +228,7 @@
 				{#if posta.resolved}<span class="font-normal text-ink-600"> · {verboResolver(posta.categoria)}</span
 					>{/if}
 				{#if posta.editada}<span class="font-normal text-ink-600"> · editada</span>{/if}
+			{#if porVencer(posta)}<span class="font-normal text-ink-600"> · por vencer</span>{/if}
 			</p>
 			{#if !esMia}
 				<button
