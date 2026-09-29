@@ -9,9 +9,10 @@ import {
 	MAX_INTENTOS
 } from '../src/modules/auth/services/limites.ts';
 import {
-	setRefreshCookie,
-	clearRefreshCookie,
-	refreshDeCookie
+	setSessionCookie,
+	clearSessionCookie,
+	sesionDeCookieCruda,
+	SESSION_COOKIE
 } from '../src/modules/auth/guard.ts';
 import { origenPermitido, DEFAULT_ORIGINS } from '../src/config/index.ts';
 
@@ -40,23 +41,25 @@ describe('rate-limit', () => {
 	});
 });
 
-describe('cookies refresh', () => {
-	test('set lleva flags y sin Secure en dev', () => {
-		const c = setRefreshCookie('abc');
-		expect(c.startsWith('posta_rt=abc')).toBe(true);
+describe('cookie de sesión', () => {
+	test('set lleva flags y sin Secure en dev; persistente lleva Max-Age', () => {
+		const c = setSessionCookie('abc', false);
+		expect(c.startsWith(`${SESSION_COOKIE}=abc`)).toBe(true);
 		expect(c).toContain('HttpOnly');
 		expect(c).toContain('SameSite=Lax');
 		expect(c).toContain('Path=/');
+		expect(c).not.toContain('Max-Age');
 		expect(c).not.toContain('Secure');
+		expect(setSessionCookie('abc', true)).toContain(`Max-Age=${30 * 24 * 60 * 60}`);
 	});
 	test('clear expira la cookie', () => {
-		expect(clearRefreshCookie()).toContain('Max-Age=0');
+		expect(clearSessionCookie()).toContain('Max-Age=0');
 	});
-	test('lee posta_rt del header Cookie', () => {
-		const c = { req: { header: () => 'otra=1; posta_rt=tok123; x=2' } };
-		expect(refreshDeCookie(c as never)).toBe('tok123');
+	test('lee posta_sid del header Cookie', () => {
+		const c = { req: { header: () => 'otra=1; posta_sid=tok123; x=2' } };
+		expect(sesionDeCookieCruda(c as never)).toBe('tok123');
 		const vacia = { req: { header: () => '' } };
-		expect(refreshDeCookie(vacia as never)).toBeNull();
+		expect(sesionDeCookieCruda(vacia as never)).toBeNull();
 	});
 });
 

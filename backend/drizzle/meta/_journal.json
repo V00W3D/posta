@@ -71,6 +71,13 @@
       "when": 1791300000000,
       "tag": "0009_flex_disponible",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1791300000001,
+      "tag": "0010_tokens",
+      "breakpoints": true
     }
   ]
 }

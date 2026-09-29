@@ -1,7 +1,7 @@
 // TYPE: Declarative/Data
 // ROLE: Schema Drizzle fuente de verdad de las tablas (DDL vía drizzle/ + db:migrate).
-// RESPONSIBILITY: Declarar las 21 tablas del dominio para tipar queries y generar migraciones.
-// DEFINES: roles, sexes, device_types, categorias, zones, users, user_names, user_atributos, devices, sessions, refresh_tokens, user_tokens, postas, posta_items, posta_mensajes, posta_guardados, posta_adhesiones, posta_reportes, plantillas, posta_borradores, posta_borrador_mensajes.
+// RESPONSIBILITY: Declarar las 18 tablas del dominio para tipar queries y generar migraciones.
+// DEFINES: roles, sexes, categorias, zones, users, user_names, user_atributos, tokens, postas, posta_items, posta_mensajes, posta_guardados, posta_adhesiones, posta_reportes, plantillas, posta_borradores, posta_borrador_mensajes.
 
 import {
 	pgTable,
@@ -31,11 +31,7 @@ export const sexes = pgTable('sexes', {
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
 
-export const deviceTypes = pgTable('device_types', {
-	id: uuid('id').primaryKey().defaultRandom(),
-	name: text('name').notNull().unique(),
-	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
-});
+// Catálogos base (0001; device_types se eliminó en 0010: ip/user_agent viven en tokens).
 
 export const categorias = pgTable('categorias', {
 	id: uuid('id').primaryKey().defaultRandom(),
@@ -60,7 +56,7 @@ export const zones = pgTable('zones', {
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
 
-// Identidad y sesiones (0001 + 0002 refresh_tokens).
+// Identidad y tokens únicos (0001 + 0010 tokens).
 export const users = pgTable('users', {
 	id: uuid('id').primaryKey().defaultRandom(),
 	username: text('username').notNull().unique(),
@@ -107,72 +103,33 @@ export const userAtributos = pgTable(
 	(t) => [uniqueIndex('uq_user_atributos_user_clave').on(t.userId, t.clave)]
 );
 
-export const devices = pgTable('devices', {
-	id: uuid('id').primaryKey().defaultRandom(),
-	deviceTypeId: uuid('device_type_id')
-		.notNull()
-		.references(() => deviceTypes.id),
-	fingerprintHash: text('fingerprint_hash').notNull().unique(),
-	lastIp: text('last_ip'),
-	lastUserAgent: text('last_user_agent'),
-	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-	lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow()
-});
-
-export const sessions = pgTable(
-	'sessions',
+// Sesiones, verificación y recovery en una sola tabla (0010).
+export const tokens = pgTable(
+	'tokens',
 	{
 		id: uuid('id').primaryKey().defaultRandom(),
 		userId: uuid('user_id')
 			.notNull()
 			.references(() => users.id, { onDelete: 'cascade' }),
-		deviceId: uuid('device_id')
-			.notNull()
-			.references(() => devices.id, { onDelete: 'cascade' }),
+		kind: text('kind').notNull(),
 		tokenHash: text('token_hash').notNull().unique(),
-		refreshTokenHash: text('refresh_token_hash').unique(),
+		familyId: uuid('family_id'),
+		persistente: boolean('persistente').notNull().default(false),
+		payload: text('payload'),
+		intentos: smallint('intentos').notNull().default(0),
 		ip: text('ip'),
 		userAgent: text('user_agent'),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 		lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
 		expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+		usedAt: timestamp('used_at', { withTimezone: true }),
 		revokedAt: timestamp('revoked_at', { withTimezone: true })
 	},
 	(t) => [
-		index('idx_sessions_user').on(t.userId),
-		uniqueIndex('uq_sessions_active_user_device').on(t.userId, t.deviceId)
+		index('idx_tokens_user_kind').on(t.userId, t.kind),
+		index('idx_tokens_family').on(t.familyId)
 	]
 );
-
-export const refreshTokens = pgTable(
-	'refresh_tokens',
-	{
-		id: uuid('id').primaryKey().defaultRandom(),
-		userId: uuid('user_id')
-			.notNull()
-			.references(() => users.id, { onDelete: 'cascade' }),
-		tokenHash: text('token_hash').notNull().unique(),
-		familia: uuid('familia').notNull(),
-		emitidoAt: timestamp('emitido_at', { withTimezone: true }).notNull().defaultNow(),
-		expiraAt: timestamp('expira_at', { withTimezone: true }).notNull(),
-		usadoAt: timestamp('usado_at', { withTimezone: true }),
-		revocadoAt: timestamp('revocado_at', { withTimezone: true })
-	},
-	(t) => [index('idx_refresh_familia').on(t.familia)]
-);
-
-export const userTokens = pgTable('user_tokens', {
-	id: uuid('id').primaryKey().defaultRandom(),
-	userId: uuid('user_id')
-		.notNull()
-		.references(() => users.id, { onDelete: 'cascade' }),
-	kind: text('kind').notNull(),
-	tokenHash: text('token_hash').notNull().unique(),
-	payload: text('payload'),
-	expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
-	usedAt: timestamp('used_at', { withTimezone: true }),
-	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
-});
 
 // Postas y contenidos (0001).
 export const postas = pgTable(

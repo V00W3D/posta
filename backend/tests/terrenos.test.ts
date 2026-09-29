@@ -36,8 +36,12 @@ async function req(path: string, init: RequestInit = {}) {
 	return { status: res.status, body, headers: res.headers };
 }
 
+function cookieOf(r: { headers: Headers }): string {
+	return r.headers.get("set-cookie")?.split(";")[0] ?? "";
+}
+
 describe('parcelas + feed + ciudad (db)', () => {
-	let token = '';
+	let cookie = '';
 	const U = `terr_${suf}`;
 	const P = 'Clave1234!';
 	gate('register deja la parcela sin nombre (solo username)', async () => {
@@ -58,7 +62,7 @@ describe('parcelas + feed + ciudad (db)', () => {
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ identity: U, password: P })
 		});
-		token = (l.body as { token: string }).token;
+		cookie = cookieOf(l);
 		const plots = await req('/world/plots');
 		expect(plots.status).toBe(200);
 		const mio = (plots.body as Array<{ username: string; plot: { x: number; y: number }; n_postas: number }>).find(
@@ -71,7 +75,7 @@ describe('parcelas + feed + ciudad (db)', () => {
 		expect(r404.status).toBe(404);
 	});
 	gate('feed ordenado desc + paginado con X-Total-Count', async () => {
-		const auth = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
+		const auth = { 'content-type': 'application/json', cookie };
 		for (const t of ['Feed uno', 'Feed dos', 'Feed tres']) {
 			await req('/postas', { method: 'POST', headers: { ...auth, 'Idempotency-Key': crypto.randomUUID() }, body: JSON.stringify({ categoria: 'propuesta', titulo: t }) });
 		}

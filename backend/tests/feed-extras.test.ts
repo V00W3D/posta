@@ -19,8 +19,12 @@ async function req(path: string, init: RequestInit = {}) {
 	return { status: res.status, body, headers: res.headers };
 }
 
+function cookieOf(r: { headers: Headers }): string {
+	return r.headers.get("set-cookie")?.split(";")[0] ?? "";
+}
+
 describe('vistas + guardados + feed (db)', () => {
-	let token = '';
+	let cookie = '';
 	const U = `feed_${suf}`;
 	const P = 'Clave1234!';
 	let postaId = '';
@@ -36,11 +40,11 @@ describe('vistas + guardados + feed (db)', () => {
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ identity: U, password: P })
 		});
-		token = (l.body as { token: string }).token;
-		expect(token).toBeTruthy();
+		cookie = cookieOf(l);
+		expect(cookie).toBeTruthy();
 		const p = await req('/postas', {
 			method: 'POST',
-			headers: { 'content-type': 'application/json', authorization: `Bearer ${token}`, 'Idempotency-Key': crypto.randomUUID() },
+			headers: { 'content-type': 'application/json', cookie, 'Idempotency-Key': crypto.randomUUID() },
 			body: JSON.stringify({ categoria: 'propuesta', titulo: `Vista ${suf}`, zone: `Zona ${suf}` })
 		});
 		expect(p.status).toBe(201);
@@ -55,7 +59,7 @@ describe('vistas + guardados + feed (db)', () => {
 		expect((d2.body as { vistas: number }).vistas).toBe((d1.body as { vistas: number }).vistas + 1);
 	});
 	gate('guardar idempotente 201/200, lista propia y quitar 204', async () => {
-		const auth = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
+		const auth = { 'content-type': 'application/json', cookie };
 		const g1 = await req(`/postas/${postaId}/guardar`, { method: 'POST', headers: auth });
 		expect(g1.status).toBe(201);
 		const g2 = await req(`/postas/${postaId}/guardar`, { method: 'POST', headers: auth });
@@ -85,7 +89,7 @@ describe('vistas + guardados + feed (db)', () => {
 		expect((z.body as Array<{ zone: string | null }>).every((i) => i.zone === `Zona ${suf}`)).toBe(true);
 	});
 	gate('guardar posta inexistente es 404', async () => {
-		const auth = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
+		const auth = { 'content-type': 'application/json', cookie };
 		const r = await req(`/postas/${crypto.randomUUID()}/guardar`, { method: 'POST', headers: auth });
 		expect(r.status).toBe(404);
 	});

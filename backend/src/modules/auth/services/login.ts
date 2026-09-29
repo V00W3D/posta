@@ -1,16 +1,15 @@
 // TYPE: Functional
-// ROLE: Apertura de sesión (access 15 min + refresh 30d).
-// RESPONSIBILITY: Verificar clave y emitir el par de tokens, sin nada de HTTP.
-// MAIN OPERATION: abrirSesion — devuelve access, refresh crudo y datos; falla si (401 clave/usuario).
+// ROLE: Apertura de sesión única (un token opaco en cookie HttpOnly).
+// RESPONSIBILITY: Verificar clave y emitir el token session vía tokens.*, sin nada de HTTP.
+// MAIN OPERATION: abrirSesion — devuelve el crudo una sola vez y los datos; falla si (401 clave/usuario).
 
 import { and, eq, or } from 'drizzle-orm';
-import { sql } from 'drizzle-orm';
-import { createHash, randomUUID } from 'node:crypto';
 import { orm } from '../../../config/pgsql.ts';
-import { devices, deviceTypes, refreshTokens, sessions, users } from '../../../schema.ts';
+import { users } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
 import { anotar, limpiar } from './limites.ts';
-import { ACCESS_MINUTOS, REFRESH_DIAS } from './sesion.ts';
+import { emitir } from './tokens.ts';
+import { SESSION_DIAS, SESSION_HORAS } from './sesion.ts';
 
 // Hash dummy precomputado (Argon2id válido) para logins de cuentas
 // inexistentes: iguala el timing sin tocar la DB.
@@ -31,24 +30,15 @@ async function verifyDummy(plain: string): Promise<boolean> {
 	return verifyPassword(plain, DUMMY_HASH);
 }
 
-// Huella SHA-256 para guardar tokens sin guardar el crudo.
-function hashToken(token: string): string {
-	return createHash('sha256').update(token, 'utf8').digest('hex');
-}
-
-// Token opaco (UUID crudo) + su huella para persistir.
-function generateToken(): { token: string; tokenHash: string } {
-	const token = randomUUID().replaceAll('-', '') + randomUUID().replaceAll('-', '');
-	return { token, tokenHash: hashToken(token) };
-}
-
-// Abre sesión access 15 min + refresh 30d; devuelve access, refresh crudo y datos del usuario.
+// Abre sesión única; con recordarme dura 30 días y la cookie es persistente,
+// sin él dura 24 horas y la cookie muere al cerrar el navegador.
 export async function abrirSesion(
 	identity: string,
 	password: string,
 	userAgent: string,
-	ip: string
-): Promise<{ token: string; refreshRaw: string; userId: string; username: string }> {
+	ip: string,
+	recordarme = false
+): Promise<{ crudo: string; userId: string; username: string; persistente: boolean }> {
 	const lookup = identity.includes('@') ? identity.trim().toLowerCase() : identity.trim();
 	const ua = (userAgent ?? '').trim() || 'unknown';
 	const filas = await orm()
@@ -82,49 +72,14 @@ export async function abrirSesion(
 	}
 	limpiar('login:id', lookup);
 	limpiar('login:ip', ip);
-	const { token, tokenHash } = generateToken();
-	const { token: refreshRaw, tokenHash: refreshHash } = generateToken();
-	await orm().transaction(async (t) => {
-		const fp = hashToken(`web-${found.id}-${ua}`);
-		const devFilas = await t
-			.select({ id: devices.id })
-			.from(devices)
-			.where(eq(devices.fingerprintHash, fp))
-			.limit(1);
-		let devId: string;
-		if (devFilas[0]) {
-			devId = devFilas[0].id;
-			await t
-				.update(devices)
-				.set({ lastSeenAt: sql`now()`, lastUserAgent: ua })
-				.where(eq(devices.id, devId));
-		} else {
-			const tipo = await t
-				.select({ id: deviceTypes.id })
-				.from(deviceTypes)
-				.where(eq(deviceTypes.name, 'web'))
-				.limit(1);
-			if (!tipo[0]) throw new HTTPException(500, { message: 'Error interno del servidor' });
-			const ins = await t
-				.insert(devices)
-				.values({ deviceTypeId: tipo[0].id, fingerprintHash: fp, lastUserAgent: ua })
-				.returning({ id: devices.id });
-			devId = ins[0]!.id;
-		}
-		await t.insert(sessions).values({
-			userId: found.id,
-			deviceId: devId,
-			tokenHash,
-			expiresAt: sql`NOW() + (${ACCESS_MINUTOS} * INTERVAL '1 minute')`
-		} as never);
-		const fam = crypto.randomUUID();
-		await t.insert(refreshTokens).values({
-			userId: found.id,
-			tokenHash: refreshHash,
-			familia: fam,
-			expiraAt: sql`NOW() + (${REFRESH_DIAS} * INTERVAL '1 day')`
-		} as never);
+	const emitido = await emitir({
+		userId: found.id,
+		kind: 'session',
+		ttlSecs: recordarme ? SESSION_DIAS * 24 * 60 * 60 : SESSION_HORAS * 60 * 60,
+		ip,
+		userAgent: ua,
+		persistente: recordarme
 	});
 	console.info(JSON.stringify({ evento: 'sesión abierta', ...{ userId: found.id, ip } }));
-	return { token, refreshRaw, userId: found.id, username: found.username };
+	return { crudo: emitido.crudo, userId: found.id, username: found.username, persistente: recordarme };
 }

@@ -19,9 +19,13 @@ async function req(path: string, init: RequestInit = {}) {
 	return { status: res.status, body, headers: res.headers };
 }
 
+function cookieOf(r: { headers: Headers }): string {
+	return r.headers.get("set-cookie")?.split(";")[0] ?? "";
+}
+
 describe('adhesiones + sociales (db)', () => {
-	let token = '';
-	let token2 = '';
+	let cookie = '';
+	let cookie2 = '';
 	const U = `adh_${suf}`;
 	const U2 = `adh2_${suf}`;
 	const P = 'Clave1234!';
@@ -40,16 +44,16 @@ describe('adhesiones + sociales (db)', () => {
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ identity: U, password: P })
 		});
-		token = (l.body as { token: string }).token;
+		cookie = cookieOf(l);
 		const l2 = await req('/login', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ identity: U2, password: P })
 		});
-		token2 = (l2.body as { token: string }).token;
+		cookie2 = cookieOf(l2);
 		const p = await req('/postas', {
 			method: 'POST',
-			headers: { 'content-type': 'application/json', authorization: `Bearer ${token}`, 'Idempotency-Key': crypto.randomUUID() },
+			headers: { 'content-type': 'application/json', cookie, 'Idempotency-Key': crypto.randomUUID() },
 			body: JSON.stringify({ categoria: 'propuesta', titulo: `Adh ${suf}`, zone: `Zona ${suf}`, precio: '$100', lugar: 'Plaza' })
 		});
 		expect(p.status).toBe(201);
@@ -68,13 +72,13 @@ describe('adhesiones + sociales (db)', () => {
 	gate('tipo inválido es 400', async () => {
 		const r = await req(`/postas/${postaId}/adherir`, {
 			method: 'POST',
-			headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+			headers: { 'content-type': 'application/json', cookie },
 			body: JSON.stringify({ tipo: 'like' })
 		});
 		expect(r.status).toBe(400);
 	});
 	gate('adherir idempotente 201/200 y quitar 204', async () => {
-		const auth = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
+		const auth = { 'content-type': 'application/json', cookie };
 		const a1 = await req(`/postas/${postaId}/adherir`, { method: 'POST', headers: auth, body: JSON.stringify({ tipo: 'me_sumo' }) });
 		expect(a1.status).toBe(201);
 		const a2 = await req(`/postas/${postaId}/adherir`, { method: 'POST', headers: auth, body: JSON.stringify({ tipo: 'me_sumo' }) });
@@ -85,11 +89,11 @@ describe('adhesiones + sociales (db)', () => {
 		expect(q2.status).toBe(204);
 		// re-adhiere para los conteos
 		await req(`/postas/${postaId}/adherir`, { method: 'POST', headers: auth, body: JSON.stringify({ tipo: 'voy' }) });
-		const auth2 = { 'content-type': 'application/json', authorization: `Bearer ${token2}` };
+		const auth2 = { 'content-type': 'application/json', cookie: cookie2 };
 		await req(`/postas/${postaId}/adherir`, { method: 'POST', headers: auth2, body: JSON.stringify({ tipo: 'voy' }) });
 	});
 	gate('feed y detalle traen sociales', async () => {
-		const auth = { authorization: `Bearer ${token}` };
+		const auth = { cookie };
 		const f = await req(`/feed?zona=${encodeURIComponent(`Zona ${suf}`)}`, { headers: auth });
 		expect(f.status).toBe(200);
 		const item = (f.body as Array<Record<string, unknown>>).find((i) => i['id'] === postaId) as Record<string, unknown>;
@@ -108,7 +112,7 @@ describe('adhesiones + sociales (db)', () => {
 		expect((sin.body as Record<string, unknown>)['mis_adhesiones']).toEqual([]);
 	});
 	gate('adherir a inexistente es 404', async () => {
-		const auth = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
+		const auth = { 'content-type': 'application/json', cookie };
 		const r = await req(`/postas/${crypto.randomUUID()}/adherir`, { method: 'POST', headers: auth, body: JSON.stringify({ tipo: 'voy' }) });
 		expect(r.status).toBe(404);
 	});

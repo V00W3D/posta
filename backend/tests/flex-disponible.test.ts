@@ -17,7 +17,11 @@ async function req(path: string, init: RequestInit = {}) {
 	} catch {
 		body = null;
 	}
-	return { status: res.status, body };
+	return { status: res.status, body, headers: res.headers };
+}
+
+function cookieOf(r: { headers: Headers }): string {
+	return r.headers.get("set-cookie")?.split(";")[0] ?? "";
 }
 
 describe('coerceBool (pura, sin DB)', () => {
@@ -42,8 +46,8 @@ describe('coerceBool (pura, sin DB)', () => {
 });
 
 describe('flex_price + disponible (db)', () => {
-	let token = '';
-	let token2 = '';
+	let cookie = '';
+	let cookie2 = '';
 	const U = `flex_${suf}`;
 	const U2 = `flex2_${suf}`;
 	const P = 'Clave1234!';
@@ -62,18 +66,18 @@ describe('flex_price + disponible (db)', () => {
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ identity: U, password: P })
 		});
-		token = (l.body as { token: string }).token;
+		cookie = cookieOf(l);
 		const l2 = await req('/login', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ identity: U2, password: P })
 		});
-		token2 = (l2.body as { token: string }).token;
+		cookie2 = cookieOf(l2);
 	});
 	gate('crear sin campos trae defaults false/true', async () => {
 		const p = await req('/postas', {
 			method: 'POST',
-			headers: { 'content-type': 'application/json', authorization: `Bearer ${token}`, 'Idempotency-Key': crypto.randomUUID() },
+			headers: { 'content-type': 'application/json', cookie, 'Idempotency-Key': crypto.randomUUID() },
 			body: JSON.stringify({ categoria: 'propuesta', titulo: `Flex ${suf}`, zone: `Zona ${suf}` })
 		});
 		expect(p.status).toBe(201);
@@ -84,7 +88,7 @@ describe('flex_price + disponible (db)', () => {
 	gate('crear acepta flex_price y coercea strings', async () => {
 		const p = await req('/postas', {
 			method: 'POST',
-			headers: { 'content-type': 'application/json', authorization: `Bearer ${token}`, 'Idempotency-Key': crypto.randomUUID() },
+			headers: { 'content-type': 'application/json', cookie, 'Idempotency-Key': crypto.randomUUID() },
 			body: JSON.stringify({ categoria: 'propuesta', titulo: `FlexB ${suf}`, zone: `Zona ${suf}`, flex_price: 'true', disponible: '1' })
 		});
 		expect(p.status).toBe(201);
@@ -94,13 +98,13 @@ describe('flex_price + disponible (db)', () => {
 	gate('crear con coerce inválida es 400', async () => {
 		const p = await req('/postas', {
 			method: 'POST',
-			headers: { 'content-type': 'application/json', authorization: `Bearer ${token}`, 'Idempotency-Key': crypto.randomUUID() },
+			headers: { 'content-type': 'application/json', cookie, 'Idempotency-Key': crypto.randomUUID() },
 			body: JSON.stringify({ categoria: 'propuesta', titulo: `FlexC ${suf}`, zone: `Zona ${suf}`, flex_price: 'sí' })
 		});
 		expect(p.status).toBe(400);
 	});
 	gate('autor alterna ambos y ajena es 404', async () => {
-		const auth = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
+		const auth = { 'content-type': 'application/json', cookie };
 		const e = await req(`/postas/${postaId}`, {
 			method: 'PATCH',
 			headers: auth,
@@ -109,13 +113,13 @@ describe('flex_price + disponible (db)', () => {
 		expect(e.status).toBe(200);
 		expect((e.body as { flex_price: boolean }).flex_price).toBe(true);
 		expect((e.body as { disponible: boolean }).disponible).toBe(false);
-		const d = await req(`/postas/${postaId}`, { headers: { authorization: `Bearer ${token}` } });
+		const d = await req(`/postas/${postaId}`, { headers: { cookie } });
 		expect(d.status).toBe(200);
 		expect((d.body as { flex_price: boolean }).flex_price).toBe(true);
 		expect((d.body as { disponible: boolean }).disponible).toBe(false);
 		const ajena = await req(`/postas/${postaId}`, {
 			method: 'PATCH',
-			headers: { 'content-type': 'application/json', authorization: `Bearer ${token2}` },
+			headers: { 'content-type': 'application/json', cookie: cookie2 },
 			body: JSON.stringify({ flex_price: false })
 		});
 		expect(ajena.status).toBe(404);
@@ -123,7 +127,7 @@ describe('flex_price + disponible (db)', () => {
 	gate('editar con coerce inválida es 400', async () => {
 		const e = await req(`/postas/${postaId}`, {
 			method: 'PATCH',
-			headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+			headers: { 'content-type': 'application/json', cookie },
 			body: JSON.stringify({ disponible: 'quizás' })
 		});
 		expect(e.status).toBe(400);

@@ -12,7 +12,7 @@ const U = `ts_${suf}`;
 const E = `${U}@ejemplo.com`;
 const P = 'Clave1234!';
 
-let token = '';
+let cookie = '';
 let userId = '';
 
 async function req(
@@ -78,17 +78,18 @@ describe('auth (db)', () => {
 		});
 		expect(status).toBe(400);
 	});
-	gate('login 201 {token,user_id,username} + cookie', async () => {
+	gate('login 200 {user_id,username} + cookie posta_sid (sin token en el body)', async () => {
 		const { status, body, headers } = await req('/login', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ identity: U, password: P })
 		});
-		expect(status).toBe(201);
-		token = (body as { token: string }).token;
-		expect(token).toBeTruthy();
+		expect(status).toBe(200);
+		expect((body as { token: string }).token).toBeUndefined();
 		expect((body as { username: string }).username).toBe(U);
-		expect(headers.get('set-cookie')).toContain('posta_rt=');
+		const setCookie = headers.get('set-cookie') ?? '';
+		expect(setCookie).toContain('posta_sid=');
+		cookie = setCookie.split(';')[0]!;
 	});
 	gate('login mala clave 401', async () => {
 		const { status, body } = await req('/login', {
@@ -108,7 +109,7 @@ describe('auth (db)', () => {
 		expect(sin.status).toBe(401);
 		const con = await req('/verify/email/request', {
 			method: 'POST',
-			headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+			headers: { 'content-type': 'application/json', cookie },
 			body: JSON.stringify({ value: E })
 		});
 		expect(con.status).toBe(201);
@@ -127,7 +128,7 @@ describe('auth (db)', () => {
 
 describe('postas (db)', () => {
 	let postaId = '';
-	const auth = () => ({ 'content-type': 'application/json', authorization: `Bearer ${token}` });
+	const auth = () => ({ 'content-type': 'application/json', cookie });
 	gate('feed público con headers de paginado', async () => {
 		const { status, headers, body } = await req('/postas?limit=5&offset=0');
 		expect(status).toBe(200);
@@ -188,17 +189,17 @@ describe('postas (db)', () => {
 });
 
 describe('admin (db)', () => {
-	const auth = () => ({ 'content-type': 'application/json', authorization: `Bearer ${token}` });
+	const auth = () => ({ 'content-type': 'application/json', cookie });
 	gate('admin sin rol 403; rutas existen', async () => {
 		const { status, body } = await req('/admin/users', { headers: auth() });
 		expect(status).toBe(403);
 		expect((body as { error: { code: string } }).error.code).toBe('FORBIDDEN');
 	});
-	gate('refresh sin cookie 401; logout 200', async () => {
-		expect((await req('/auth/refresh', { method: 'POST' })).status).toBe(401);
+	gate('logout 200 y la misma cookie deja de valer (401)', async () => {
 		const out = await req('/logout', { method: 'POST', headers: auth() });
 		expect(out.status).toBe(200);
 		expect((out.body as { revoked: boolean }).revoked).toBe(true);
+		expect((await req('/logout', { method: 'POST', headers: auth() })).status).toBe(401);
 	});
 });
 

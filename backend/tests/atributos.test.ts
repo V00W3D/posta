@@ -50,18 +50,22 @@ async function req(path: string, init: RequestInit = {}) {
 	} catch {
 		body = null;
 	}
-	return { status: res.status, body };
+	return { status: res.status, body, headers: res.headers };
+}
+
+function cookieOf(r: { headers: Headers }): string {
+	return r.headers.get("set-cookie")?.split(";")[0] ?? "";
 }
 
 describe('atributos (db)', () => {
-	let token = '';
+	let cookie = '';
 	const U = `atr_${suf}`;
 	const P = 'Clave1234!';
 	gate('PUT reemplaza set; GET propio ve privados; público solo visibles', async () => {
 		await req('/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: U, email: `${U}@ejemplo.com`, password: P, first_name: 'A', last_names: ['B'] }) });
 		const l = await req('/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ identity: U, password: P }) });
-		token = (l.body as { token: string }).token;
-		const auth = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
+		cookie = cookieOf(l);
+		const auth = { 'content-type': 'application/json', cookie };
 		const put = await req('/cuenta/atributos', { method: 'PUT', headers: auth, body: JSON.stringify({ atributos: [{ clave: 'Guiso', valor: 'Lentejas', visible: true }, { clave: 'Secreto', valor: 'X', visible: false }] }) });
 		expect(put.status).toBe(200);
 		expect((put.body as Array<{ clave: string }>)?.[0]?.clave).toBe('guiso');
@@ -88,7 +92,7 @@ describe('atributos (db)', () => {
 		expect('foto_url' in (mio as object)).toBe(true);
 	});
 	gate('PATCH /cuenta/foto valida y persiste; perfil público la expone', async () => {
-		const auth = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
+		const auth = { 'content-type': 'application/json', cookie };
 		const mala = await req('/cuenta/foto', { method: 'PATCH', headers: auth, body: JSON.stringify({ foto_url: 'javascript:alert(1)' }) });
 		expect(mala.status).toBe(400);
 		const ok = await req('/cuenta/foto', { method: 'PATCH', headers: auth, body: JSON.stringify({ foto_url: 'https://ejemplo.com/yo.jpg' }) });
@@ -103,7 +107,7 @@ describe('atributos (db)', () => {
 		expect((await req('/cuenta/foto', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ foto_url: 'https://x.com/a.jpg' }) })).status).toBe(401);
 	});
 	gate('PATCH /cuenta/bio valida y persiste; perfil y plots la exponen', async () => {
-		const auth = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
+		const auth = { 'content-type': 'application/json', cookie };
 		const larga = await req('/cuenta/bio', { method: 'PATCH', headers: auth, body: JSON.stringify({ bio: 'x'.repeat(161) }) });
 		expect(larga.status).toBe(400);
 		const mala = await req('/cuenta/bio', { method: 'PATCH', headers: auth, body: JSON.stringify({ bio: 123 }) });

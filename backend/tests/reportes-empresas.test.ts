@@ -19,9 +19,13 @@ async function req(path: string, init: RequestInit = {}) {
 	return { status: res.status, body, headers: res.headers };
 }
 
+function cookieOf(r: { headers: Headers }): string {
+	return r.headers.get("set-cookie")?.split(";")[0] ?? "";
+}
+
 describe('reportes + empresas (db)', () => {
-	let token = '';
-	let adminToken = '';
+	let cookie = '';
+	let adminCookie = '';
 	const U = `rep_${suf}`;
 	const UE = `emp_${suf}`;
 	const P = 'Clave1234!';
@@ -50,10 +54,10 @@ describe('reportes + empresas (db)', () => {
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ identity: U, password: P })
 		});
-		token = (l.body as { token: string }).token;
+		cookie = cookieOf(l);
 		const p = await req('/postas', {
 			method: 'POST',
-			headers: { 'content-type': 'application/json', authorization: `Bearer ${token}`, 'Idempotency-Key': crypto.randomUUID() },
+			headers: { 'content-type': 'application/json', cookie, 'Idempotency-Key': crypto.randomUUID() },
 			body: JSON.stringify({ categoria: 'propuesta', titulo: `Rep ${suf}`, zone: `Zona ${suf}` })
 		});
 		expect(p.status).toBe(201);
@@ -65,7 +69,7 @@ describe('reportes + empresas (db)', () => {
 		expect((pp.body as Record<string, unknown>)['tipo_cuenta']).toBe('persona');
 		const pe = await req(`/usuarios/${UE}/perfil`);
 		expect((pe.body as Record<string, unknown>)['tipo_cuenta']).toBe('empresa');
-		const f = await req(`/feed?zona=${encodeURIComponent(`Zona ${suf}`)}`, { headers: { authorization: `Bearer ${token}` } });
+		const f = await req(`/feed?zona=${encodeURIComponent(`Zona ${suf}`)}`, { headers: { cookie } });
 		const item = (f.body as Array<Record<string, unknown>>).find((i) => i['id'] === postaId);
 		expect(item?.['tipo_cuenta']).toBe('persona');
 	});
@@ -76,14 +80,14 @@ describe('reportes + empresas (db)', () => {
 			body: JSON.stringify({ motivo: 'spam' })
 		});
 		expect(s.status).toBe(401);
-		const auth = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
+		const auth = { 'content-type': 'application/json', cookie };
 		const v = await req(`/postas/${postaId}/reportar`, { method: 'POST', headers: auth, body: JSON.stringify({ motivo: '' }) });
 		expect(v.status).toBe(400);
 		const largo = await req(`/postas/${postaId}/reportar`, { method: 'POST', headers: auth, body: JSON.stringify({ motivo: 'x'.repeat(201) }) });
 		expect(largo.status).toBe(400);
 	});
 	gate('reporte idempotente 201/200 y 404 sin oráculo', async () => {
-		const auth = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
+		const auth = { 'content-type': 'application/json', cookie };
 		const r1 = await req(`/postas/${postaId}/reportar`, { method: 'POST', headers: auth, body: JSON.stringify({ motivo: 'spam' }) });
 		expect(r1.status).toBe(201);
 		const r2 = await req(`/postas/${postaId}/reportar`, { method: 'POST', headers: auth, body: JSON.stringify({ motivo: 'spam' }) });
@@ -92,7 +96,7 @@ describe('reportes + empresas (db)', () => {
 		expect(nf.status).toBe(404);
 	});
 	gate('admin 403 para user y 200 + allowlist para admin', async () => {
-		const auth = { authorization: `Bearer ${token}` };
+		const auth = { cookie };
 		const f = await req('/admin/reportes', { headers: auth });
 		expect(f.status).toBe(403);
 		// promueve: el seed deja un admin; lo buscamos por login de env
@@ -104,9 +108,9 @@ describe('reportes + empresas (db)', () => {
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ identity: au, password: ap })
 		});
-		adminToken = (l.body as { token: string }).token;
-		const ah = { 'content-type': 'application/json', authorization: `Bearer ${adminToken}` };
-		const li = await req('/admin/reportes', { headers: { authorization: `Bearer ${adminToken}` } });
+		adminCookie = cookieOf(l);
+		const ah = { 'content-type': 'application/json', cookie: adminCookie };
+		const li = await req('/admin/reportes', { headers: { cookie: adminCookie } });
 		expect(li.status).toBe(200);
 		const fila = (li.body as Array<Record<string, unknown>>)[0] as Record<string, unknown>;
 		expect(fila['posta_id']).toBeTruthy();
