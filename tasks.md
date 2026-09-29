@@ -806,7 +806,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### PERF-05 — Pantalla de ajustes de la cuenta
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** PERF-02, PERF-03, AUTH-10
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** PERF-02, PERF-03, AUTH-10
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** los datos de la cuenta se editan repartidos: `MisDatos.svelte` (atributos), la foto y la bio por endpoints sueltos, y la verificación en `/verify`. No hay un lugar único.
