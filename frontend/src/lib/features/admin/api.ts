@@ -2,7 +2,7 @@
 // ROLE: API de la feature admin — objetos delgados sobre core/http.
 // RESPONSIBILITY: Solo mapear endpoint → función tipada. Base URL, auth,
 //                  errores y unwrap de `{data}` viven en lib/core/http.ts.
-// MAIN OPERATION: adminApi (listar, cambiarRol, darDeBaja, reportes).
+// MAIN OPERATION: adminApi (listar, cambiarRol, darDeBaja, reportes, moderación).
 
 import { http } from '$lib/core/http';
 
@@ -69,5 +69,42 @@ export const adminApi = {
 
 	/** Marca un reporte como revisado o descartado. */
 	resolverReporte: (id: string, estado: ReporteEstado): Promise<Reporte> =>
-		http.patch<Reporte>(`/admin/reportes/${id}`, { estado })
+		http.patch<Reporte>(`/admin/reportes/${id}`, { estado }),
+
+	/** Cola de moderación: pendientes agrupados por objeto con historial. */
+	colaModeracion: (): Promise<GrupoModeracion[]> => http.get<GrupoModeracion[]>('/admin/moderacion'),
+
+	/** Aplica una acción sobre el objeto y cierra sus reportes. */
+	actuarModeracion: (input: {
+		objeto_tipo: string;
+		objeto_id: string;
+		accion: AccionModeracion;
+		motivo?: string;
+		dias?: number;
+	}): Promise<{ objeto_tipo: string; objeto_id: string; accion: string }> =>
+		http.post<{ objeto_tipo: string; objeto_id: string; accion: string }>('/admin/moderacion/actuar', input),
+
+	/** Levanta una suspensión antes del plazo. */
+	levantarSuspension: (user_id: string): Promise<{ user_id: string }> =>
+		http.post<{ user_id: string }>('/admin/moderacion/levantar', { user_id })
 };
+
+/** Acción de `POST /admin/moderacion/actuar` (otra es 400). */
+export type AccionModeracion =
+	| 'descartar'
+	| 'ocultar'
+	| 'restaurar'
+	| 'advertir'
+	| 'suspender'
+	| 'baja';
+
+/** Un grupo de la cola: reportes pendientes de un objeto con su autor. */
+export interface GrupoModeracion {
+	objeto_tipo: string;
+	objeto_id: string;
+	n_reportes: number;
+	motivos: string[];
+	reportes: { motivo: string; detalle: string | null; reporterId?: string; createdAt?: string }[];
+	autor_id: string | null;
+	historial: { reportes_previos: number; suspendido_hasta: string | null; motivo?: string | null };
+}

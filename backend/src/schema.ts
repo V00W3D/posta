@@ -87,6 +87,10 @@ export const users = pgTable('users', {
 	visibilidad: text('visibilidad').notNull().default('publico'),
 	// AUTH-12: 'voluntaria' (DELETE /me, restaurable 30d) | 'admin' (DELETE /admin/users/:id, no se restaura sola) | null.
 	bajaMotivo: text('baja_motivo'),
+	// MOD-02: suspensión temporal (reversible 0021). Con plazo vigente no inicia
+	// sesión (403 solo con clave correcta) ni conserva sesiones; la parcela sigue.
+	suspendidoHasta: timestamp('suspendido_hasta', { withTimezone: true }),
+	suspensionMotivo: text('suspension_motivo'),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
 }, (t) => [
@@ -210,6 +214,9 @@ export const postaMensajes = pgTable('posta_mensajes', {
 		.notNull()
 		.references(() => users.id, { onDelete: 'cascade' }),
 	cuerpo: text('cuerpo').notNull(),
+	// MOD-02: ocultar un mensaje (admin o autor de la posta) sin borrarlo.
+	deleted: boolean('deleted').notNull().default(false),
+	deletedAt: timestamp('deleted_at', { withTimezone: true }),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
 
@@ -268,6 +275,10 @@ export const reportes = pgTable(
 		motivo: text('motivo').notNull(),
 		detalle: text('detalle'),
 		estado: text('estado').notNull().default('pendiente'),
+		// MOD-02: quién, cuándo y qué acción cerró el reporte (reversible 0021).
+		resueltoPor: uuid('resuelto_por').references(() => users.id, { onDelete: 'set null' }),
+		resueltoAt: timestamp('resuelto_at', { withTimezone: true }),
+		accion: text('accion'),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 	},
 	(t) => [uniqueIndex('uq_reportes_objeto_reporter').on(t.objetoTipo, t.objetoId, t.reporterId)]

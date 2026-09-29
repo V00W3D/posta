@@ -18,12 +18,14 @@ export interface AuthUser {
 	familyId: string | null;
 }
 
-// Resuelve la sesión de la cookie (token session vigente, dueño no borrado).
+// Resuelve la sesión de la cookie (token session vigente, dueño no borrado ni
+// suspendido). Sin cookie, sesión caída, cuenta borrada o suspendida es 401,
+// sin decir cuál (AUTH-05: la suspensión también cierra la sesión viva).
 // Sin cookie o sesión caída es 401, sin decir cuál.
 // AUTH-05: rotación transparente tras 15 min (misma familia, viejo con used_at,
 // cookie nueva), gracia de 30 s para el viejo (pestañas en paralelo) y robo:
-// reuso fuera de gracia revoca la familia entera. La suspensión no existe
-// (MOD-02 pendiente): cuenta borrada es 401, igual que inexistente.
+// reuso fuera de gracia revoca la familia entera. MOD-02: cuenta borrada o
+// suspendida con plazo vigente es 401, igual que inexistente.
 // El Set-Cookie de rotación/limpieza viaja en c.get("rotacionCookie") y lo
 // aplica el middleware después de next(); el robo responde 401 directo con
 // la cookie borrada (un throw perdería el header en el borde de errores).
@@ -56,11 +58,16 @@ async function sesionDeCookie(c: Context, opts?: { rotar?: boolean }): Promise<A
 	if (row.revokedAt != null || new Date(row.expiresAt).getTime() <= ahoraMs())
 		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const filas = await orm()
-		.select({ userId: users.id })
+		.select({ userId: users.id, suspendidoHasta: users.suspendidoHasta })
 		.from(users)
 		.where(and(eq(users.id, row.userId), eq(users.deleted, false)))
 		.limit(1);
 	if (!filas[0]) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	// MOD-02: suspendido con plazo vigente pierde la sesión viva (401 genérico,
+	// igual que borrado; el motivo solo se muestra al intentar entrar con clave).
+	const hasta = filas[0].suspendidoHasta ? new Date(filas[0].suspendidoHasta).getTime() : NaN;
+	if (!Number.isNaN(hasta) && hasta > Date.now())
+		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	// Rotación transparente: solo si el token tiene más de 15 min (tokens
 	// frescos de los tests no rotan y las 88+ suites no se enteran).
 	const edad = ahoraMs() - new Date(row.createdAt!).getTime();

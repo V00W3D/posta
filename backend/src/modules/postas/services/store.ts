@@ -107,12 +107,14 @@ export function normalizarFilaExport(r: Record<string, unknown>): PostaRow {
 }
 
 /** Filtro de vigencia del feed activo (no borrada, no resuelta, no vencida, autor activo).
- * AUTH-12: las postas de cuentas dadas de baja no se muestran (el perfil ya da 404). */
+ * AUTH-12: las postas de cuentas dadas de baja no se muestran (el perfil ya da 404).
+ * MOD-02: tampoco las de cuentas suspendidas con plazo vigente (la caja sigue, sin contenido). */
 export function vigente() {
 	return and(
 		eq(postas.deleted, false),
 		eq(postas.resolved, false),
 		eq(users.deleted, false),
+		sql`("users"."suspendido_hasta" IS NULL OR "users"."suspendido_hasta" <= now())`,
 		or(isNull(postas.expiresAt), gt(postas.expiresAt, sql`now()`))
 	);
 }
@@ -157,6 +159,7 @@ export async function postaDetallePorId(id: string): Promise<PostaRow | null> {
 				eq(postas.id, id),
 				eq(postas.deleted, false),
 				eq(users.deleted, false),
+				sql`("users"."suspendido_hasta" IS NULL OR "users"."suspendido_hasta" <= now())`,
 				or(isNull(postas.expiresAt), gt(postas.expiresAt, sql`now()`))
 			)
 		)

@@ -51,7 +51,7 @@ export async function listarMensajes(
 	const totalFilas = await orm()
 		.select({ n: sql<string>`COUNT(*)`.as('n') })
 		.from(postaMensajes)
-		.where(eq(postaMensajes.postaId, id));
+		.where(and(eq(postaMensajes.postaId, id), eq(postaMensajes.deleted, false)));
 	const total = Number(totalFilas[0]?.n ?? 0);
 	const filas = await orm()
 		.select({
@@ -61,7 +61,7 @@ export async function listarMensajes(
 			created_at: postaMensajes.createdAt
 		})
 		.from(postaMensajes)
-		.where(eq(postaMensajes.postaId, id))
+		.where(and(eq(postaMensajes.postaId, id), eq(postaMensajes.deleted, false)))
 		.orderBy(asc(postaMensajes.createdAt), asc(postaMensajes.id))
 		.limit(limit)
 		.offset(offset);

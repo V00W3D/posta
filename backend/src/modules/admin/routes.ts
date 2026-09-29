@@ -1,6 +1,6 @@
 // TYPE: Functional
 // ROLE: Mapa de rutas de admin: método+path → middlewares+handler, sin lógica propia.
-// RESPONSIBILITY: Declarar las 8 rutas de admin (listar 200, rol 200, baja 204, restaurar 200, reportes×2, categorías×2).
+// RESPONSIBILITY: Declarar las 11 rutas de admin (listar 200, rol 200, baja 204, restaurar 200, reportes×2, moderación×3, categorías×2).
 // MAIN OPERATION: adminRoutes monta listar/rol/baja/restaurar/reportes/categorías exigiendo admin por el guard único de rol.
 
 import { Hono } from 'hono';
@@ -11,6 +11,7 @@ import { bajaHandler } from './controllers/baja.ts';
 import { restaurarHandler } from './controllers/restaurar.ts';
 import { crearCategoriaHandler } from './controllers/categorias-crear.ts';
 import { desactivarCategoriaHandler } from './controllers/categorias-desactivar.ts';
+import { actuarHandler, colaHandler, levantarHandler } from './controllers/moderacion.ts';
 import { exigirOrigen, requerirRol } from '../auth/guard.ts';
 
 // Todas las /admin/* pasan por el mismo guard de rol (FUND-04).
@@ -24,6 +25,9 @@ export function adminRoutes(): Hono {
 	app.patch('/admin/users/:id/restaurar', exigirOrigen, soloAdmin, ...restaurarHandler);
 	app.get('/admin/reportes', soloAdmin, ...reportesListarHandler);
 	app.patch('/admin/reportes/:id', exigirOrigen, soloAdmin, ...reporteEstadoHandler);
+	app.get('/admin/moderacion', soloAdmin, ...colaHandler);
+	app.post('/admin/moderacion/actuar', exigirOrigen, soloAdmin, ...actuarHandler);
+	app.post('/admin/moderacion/levantar', exigirOrigen, soloAdmin, ...levantarHandler);
 	app.post('/admin/categorias', exigirOrigen, soloAdmin, ...crearCategoriaHandler);
 	app.patch('/admin/categorias/:slug/desactivar', exigirOrigen, soloAdmin, ...desactivarCategoriaHandler);
 	return app;

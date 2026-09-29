@@ -142,7 +142,15 @@ export function createApp(): Hono<{ Variables: { requestId: string } }> {
 					: e.message;
 			const espera = (e.cause as { retryAfterSecs?: unknown } | undefined)?.retryAfterSecs;
 			if (typeof espera === 'number') c.header('Retry-After', String(espera));
-			return c.json({ error: { code: codigo, message: mensaje } }, e.status as 400);
+			// MOD-02: la causa puede traer campos propios del contrato (p. ej.
+			// {code:'suspendida', hasta, motivo} del login suspendido); viajan
+			// en el envelope y pisan el code genérico.
+			const extra =
+				e.cause && typeof e.cause === 'object' && !Array.isArray(e.cause)
+					? (e.cause as Record<string, unknown>)
+					: {};
+			const { retryAfterSecs: _r, ...resto } = extra;
+			return c.json({ error: { code: codigo, message: mensaje, ...resto } }, e.status as 400);
 		}
 		console.error(
 			JSON.stringify({

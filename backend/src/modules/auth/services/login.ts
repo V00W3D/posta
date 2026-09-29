@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Apertura de sesión única (un token opaco en cookie HttpOnly).
-// RESPONSIBILITY: Verificar clave, restaurar bajas voluntarias vigentes y emitir el token session vía tokens.*, sin nada de HTTP.
-// MAIN OPERATION: abrirSesion — devuelve el crudo una sola vez y los datos; falla si (401 clave/usuario/baja).
+// RESPONSIBILITY: Verificar clave, suspensión y bajas voluntarias, y emitir el token session vía tokens.*, sin nada de HTTP.
+// MAIN OPERATION: abrirSesion — devuelve el crudo una sola vez y los datos; falla si (401 clave/usuario/baja, 403 suspendida con clave correcta).
 
 import { and, eq, or, sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
@@ -37,8 +37,9 @@ async function verifyDummy(plain: string): Promise<boolean> {
 // Baja de admin o plazo vencido: 401 genérico, sin restaurar ni revelar nada.
 // NOTA: pasado el plazo la purga la haría el job de INFRA-02 (inexistente:
 // solo comentario, acá no se borra nada).
-// NOTA AUTH-03: suspensión omitida — MOD-02 no existe; cuando exista, 403
-// {code:'suspendida',hasta} solo con clave correcta, 401 genérico si no.
+// MOD-02: suspendido con clave correcta recibe 403 {code:'suspendida',hasta}
+// con el motivo; con clave incorrecta ya salió 401 arriba (sin oráculo).
+// Suspendida y vencida (plazo pasado) entra igual que una cuenta normal.
 export async function abrirSesion(
 	identifier: string,
 	password: string,
@@ -49,7 +50,7 @@ export async function abrirSesion(
 	const lookup = identifier.includes('@') ? identifier.trim().toLowerCase() : identifier.trim();
 	const ua = (userAgent ?? '').trim() || 'unknown';
 	const filas = await orm()
-		.select({ id: users.id, passHash: users.passHash, username: users.username, tipoCuenta: users.tipoCuenta, rol: roles.name, deleted: users.deleted, deletedAt: users.deletedAt, bajaMotivo: users.bajaMotivo })
+		.select({ id: users.id, passHash: users.passHash, username: users.username, tipoCuenta: users.tipoCuenta, rol: roles.name, deleted: users.deleted, deletedAt: users.deletedAt, bajaMotivo: users.bajaMotivo, suspendidoHasta: users.suspendidoHasta, suspensionMotivo: users.suspensionMotivo })
 		.from(users)
 		.innerJoin(roles, eq(roles.id, users.roleId))
 		.where(
@@ -80,6 +81,17 @@ export async function abrirSesion(
 	}
 	limpiar('login', `id:${lookup}`);
 	limpiar('login', `ip:${ip}`);
+	if (found.suspendidoHasta) {
+		const hasta = new Date(found.suspendidoHasta).getTime();
+		if (!Number.isNaN(hasta) && hasta > Date.now()) {
+			const h = new Date(hasta).toISOString();
+			console.info(JSON.stringify({ evento: 'login suspendido', ...{ userId: found.id, ip } }));
+			throw new HTTPException(403, {
+				message: 'Cuenta suspendida',
+				cause: { code: 'suspendida', hasta: h, motivo: found.suspensionMotivo ?? null }
+			});
+		}
+	}
 	let restaurada = false;
 	if (found.deleted) {
 		const dentro = found.deletedAt != null && Date.now() - new Date(found.deletedAt).getTime() < 30 * 24 * 60 * 60 * 1000;

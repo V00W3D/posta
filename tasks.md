@@ -1869,8 +1869,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### MOD-02 — Cola de moderación y suspensiones
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 4 · **Depende de:** MOD-01, ADM-01
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** Ext · **Horas:** 4 · **Depende de:** MOD-01, ADM-01
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 
 **En el repo hoy:** `GET /admin/reportes` y `PATCH /admin/reportes/:id` cambian el estado. **No existe suspensión:** `users` solo tiene `deleted`, aunque FUND-04, AUTH-03 y AUTH-05 hablan de cuentas suspendidas.
 
