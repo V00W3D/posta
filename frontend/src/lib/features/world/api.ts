@@ -36,8 +36,12 @@ export interface Atributo {
 	visible: boolean;
 }
 export const worldApi = {
-	/** Ciudad pública: perfiles con dueño y conteo de postas. */
-	plots: (): Promise<Parcela[]> => http.get<Parcela[]>('/world/plots'),
+	/** Ciudad pública: parcelas del rectángulo (?x0&y0&x1&y1) o todas sin query. */
+	plots: (rect?: { x0: number; y0: number; x1: number; y1: number }, signal?: AbortSignal): Promise<Parcela[]> =>
+		http.get<Parcela[]>('/world/plots', {
+			query: rect ? { ...rect } : undefined,
+			...(signal ? { signal } : {})
+		}),
 
 	/** Feed global paginado (limit 1–50, offset ≥ 0). Sin total en body:
 	 *  hay más mientras el lote venga lleno. `zona` filtra exacto. */

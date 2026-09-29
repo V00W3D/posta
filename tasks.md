@@ -870,8 +870,9 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### MAPA-02 — API del mapa por rectángulo visible
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 4 · **Depende de:** MAPA-01, FUND-03
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** TFI · **Horas:** 4 · **Depende de:** MAPA-01, FUND-03
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
+**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done 2026-09-29
 
 **En el repo hoy:** `GET /world/plots` devuelve **todos** los usuarios y calcula el `COUNT` de postas de todos con un `GROUP BY` global; no admite rectángulo ni paginación.
 
@@ -936,7 +937,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### MAPA-04 — Cámara, carga por zonas y dibujo
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 5 · **Depende de:** MAPA-02
+**Estado:** Done · **Alcance:** TFI · **Horas:** 5 · **Depende de:** MAPA-02
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `CiudadFondo.svelte` (671 líneas) concentra cámara, zoom, hit-test, dibujo y caché de fotos; proyección isométrica 2:1 propia en `ciudad.ts` (`isoProyecta` e `isoInversa`); zoom 0.5–2.5 con rueda; extrusión de la caja bajo el cursor. Carga todas las parcelas de una vez.

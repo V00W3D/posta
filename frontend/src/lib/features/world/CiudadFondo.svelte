@@ -1,43 +1,29 @@
 <script lang="ts">
 	/**
 	 * @component CiudadFondo
-	 * @description Ciudad isométrica en canvas 2D con proyección 2:1 hecha a
-	 *              mano: manzanas como prismas de 3 caras y lotes ocupados
-	 *              delineados. Un redraw por cambio.
+	 * @description Capa fina sobre camara/zoom/hitTest/dibujo/cacheFotos/cargaZonas:
+	 *              solo orquesta canvas, gestos y carga por rectángulo visible.
 	 *
-	 * @prop {Parcela[]} parcelas - Terrenos de GET /world/plots.
-	 * @prop {boolean} explorable - Sin blur e interactiva (click por hit-test).
-	 * @prop {boolean} deriva - Deriva ambiente infinita (feed: cámara sola en
-	 *              diagonal con wrap por período, sin interacción, pausada si
-	 *              no se ve, fija con reduced-motion).
-	 * @prop {string|null} seleccion - Username filtrado, para resaltar.
-	 * @prop {{clave:string,valor:string}|null} resalto - Filtro del mapa: los
-	 *              que coinciden quedan plenos y al frente, resto atenuado.
-	 * @prop {(username: string) => void} onterreno - Click en un terreno.
-	 * @prop {() => void} onvacio - Click en vacío (cierra la card sin bloquear nada).
-	 * @prop {(username: string) => void} onvisitar - Click derecho en un terreno: visitar la casa del user.
+	 * @prop {Parcela[]} parcelas - Base inicial (el mapa completa por zonas).
+	 * @prop {boolean} explorable - Interactiva con pan/zoom/hit-test.
+	 * @prop {boolean} deriva - Deriva ambiente (feed).
 	 */
-	import {
-		ISO_TH,
-		ISO_TW,
-		MANZANA,
-		PALETA,
-		hash2,
-		isoInversa,
-		isoProyecta,
-		manzanaCaja
-	} from '$lib/features/world/ciudad';
-	import type { Parcela } from '$lib/features/world/api';
-	import { categorias } from '$lib/stores/categorias.svelte';
+	import { ISO_TH, ISO_TW, MANZANA, PALETA, isoProyecta, manzanaCaja } from '$lib/features/world/ciudad';
+	import { paneo, rectVisible } from '$lib/features/world/camara';
+	import { ZOOM_MAX, ZOOM_MIN, ZOOM_SIMPLE, aplicarZoom } from '$lib/features/world/zoom';
+	import { golpear, type CajaPantalla } from '$lib/features/world/hitTest';
+	import { geometriaCaja } from '$lib/features/world/dibujo';
+	import { EstadoFotos } from '$lib/features/world/cacheFotos';
+	import { CHUNK, DEBOUNCE_MS, cargarRect } from '$lib/features/world/cargaZonas';
+	import { worldApi, type Parcela } from '$lib/features/world/api';
+	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
 	import { onMount } from 'svelte';
+	void CHUNK;
 
 	interface Props {
 		parcelas: Parcela[];
 		avenidas?: string[];
 		explorable?: boolean;
-		/** Deriva ambiente infinita: la cámara avanza sola en diagonal y
-		 *  envuelve por período de grilla; sin interacción; se pausa si no
-		 *  se ve o con reduced-motion (fondo fijo). */
 		deriva?: boolean;
 		seleccion?: string | null;
 		resalto?: { clave: string; valor: string } | null;
@@ -59,68 +45,65 @@
 
 	let lienzo: HTMLCanvasElement | undefined = $state();
 	let marco: HTMLDivElement | undefined = $state();
-	// Período de envoltura: múltiplo de la grilla base para que la deriva
-	// diagonal vuelva sin salto de posición (las cajas varían por hash, pero
-	// con blur no se percibe el cambio de forma).
 	const PERIODO = MANZANA * 8;
 	const VEL_X = MANZANA * 0.25;
 	const VEL_Y = MANZANA * 0.12;
-	// Propósito: cámara en px de mundo iso; decide la ventana visible.
-	// Qué falla si: se desfasa del hit-test y el click abre otro terreno.
-	// Efecto: pan con arrastre en explorable, centrada al inicio.
+	// Propósito: cámara en mundo iso; decide la ventana visible y el rect a pedir.
+	// Qué falla si: se desfasa del hit-test. Efecto: pan con arrastre.
 	let cam = $state({ x: 0, y: 0 });
-	let cajas: { x: number; y: number; w: number; h: number; username: string }[] = [];
-	// Propósito: el cubo ocupado bajo el cursor se estira desde su base
-	// (crece zh por frames). Qué falla si: se desplaza entero y flota.
-	// Efecto: extrusión más alta + sombra, anulado con reduced-motion.
+	let cajas: CajaPantalla[] = [];
 	let hover = $state<string | null>(null);
 	let elev = $state(0);
 	const ELEV_MAX = 35;
-	// Propósito: cubo clickeado queda seleccionado (estirado fijo con borde
-	// propio) aunque el hover pase a otro; click en vacío lo suelta.
-	// Efecto: hover y selección conviven sin pisarse (multi después).
 	let elegido = $state<string | null>(null);
-	// Propósito: zoom con ruedita centrado en el cursor (0.5–2.5).
-	// Qué falla si: diverge de proy/hit-test y el click abre otro terreno.
-	// Efecto: escala el dibujo y ajusta la cámara para fijar el punto bajo el cursor.
+	// Propósito: zoom con ruedita centrado en cursor (0.5–2.5, simple bajo 0.8).
+	// Qué falla si: diverge de dibujo/hit-test. Efecto: escala + cámara fijada.
 	let zoom = $state(1);
-	const ZOOM_MIN = 0.5;
-	const ZOOM_MAX = 2.5;
 	let zoomPendiente: { cursorX: number; cursorY: number; factor: number } | null = null;
 	let zoomFrame = 0;
-
 	let menu = $state<{ x: number; y: number; username: string } | null>(null);
 
-	const ALTURA_MANZANA = 0.55;
+	// Carga por rectángulo visible: debounce + abort + caché por chunk.
+	let cacheZonas = new Map<string, Parcela[]>();
+	let extraZonas = $state<Parcela[]>([]);
+	let cargandoZona = $state(false);
+	let errorZona: string | null = $state(null);
+	let debounceId: ReturnType<typeof setTimeout> | undefined;
+	let abortZonas: AbortController | null = null;
+	const vistas = $derived.by(() => {
+		const base = [...parcelas, ...extraZonas];
+		const vistos = new Set<string>();
+		return base.filter((p) => (vistos.has(p.username) ? false : (vistos.add(p.username), true)));
+	});
 
-	// Propósito: fotos de perfil cacheadas por username para pintar la tapa
-	// del cubo ocupado. crossOrigin anonymous por CORS (picsum); si no carga,
-	// la tapa queda en tinta (fallback). Sin estado reactivo: el redraw llega
-	// solo cuando la imagen avisa que cargó.
+	const ALTURA_MANZANA = 0.55;
+	const estadoFotos = new EstadoFotos();
 	const fotos = new Map<string, HTMLImageElement>();
-	const fotosFallidas = new Set<string>();
 	function fotoDe(username: string, url: string | null | undefined): HTMLImageElement | null {
-		if (!url) return null;
-		if (fotosFallidas.has(username)) return null;
+		if (!url || zoom < ZOOM_SIMPLE) return null;
+		if (!estadoFotos.puedePedir(username)) return null;
 		const vieja = fotos.get(username);
 		if (vieja) {
-			if (vieja.dataset['url'] !== url) fotos.delete(username);
-			else return vieja.complete && vieja.naturalWidth > 0 ? vieja : null;
+			if (vieja.dataset['url'] !== url) {
+				fotos.delete(username);
+				estadoFotos.ver(username, url);
+			} else return vieja.complete && vieja.naturalWidth > 0 ? vieja : null;
+		} else estadoFotos.ver(username, url);
+		if (fotos.size >= 200) {
+			const primera = fotos.keys().next().value;
+			if (primera !== undefined) fotos.delete(primera);
 		}
-		const img = new Image();
+		const img = vieja && vieja.dataset['url'] === url ? vieja : new Image();
 		img.crossOrigin = 'anonymous';
 		img.decoding = 'async';
 		img.dataset['url'] = url;
 		img.onload = () => requestAnimationFrame(dibujar);
-		img.onerror = () => fotosFallidas.add(username);
-		img.src = url;
+		img.onerror = () => estadoFotos.registrarFallo(username);
+		if (!img.src.endsWith(url)) img.src = url;
 		fotos.set(username, img);
 		return null;
 	}
 
-	// Propósito: tapa del cubo ocupado con la foto COMPLETA (fit: se ve
-	// entera, con fondo de tinta donde no llega); si no hay foto (o falló)
-	// pinta tinta plena. Efecto: la superficie ES la foto.
 	function tapaOcupada(
 		ctx: CanvasRenderingContext2D,
 		cx: number,
@@ -139,7 +122,6 @@
 		ctx.closePath();
 		if (img) {
 			ctx.clip();
-			// Cover: la foto ocupa TODA la superficie (se recorta lo que sobra).
 			ctx.fillStyle = PALETA.loteFondo;
 			ctx.fillRect(cx - hw, cy - hd, hw * 2, hd * 2);
 			const bw = hw * 2;
@@ -170,8 +152,7 @@
 		cy: number,
 		hw: number,
 		hd: number,
-		color: string,
-		borde?: string
+		color: string
 	) {
 		ctx.fillStyle = color;
 		ctx.beginPath();
@@ -181,11 +162,6 @@
 		ctx.lineTo(cx - hw, cy);
 		ctx.closePath();
 		ctx.fill();
-		if (borde) {
-			ctx.strokeStyle = borde;
-			ctx.lineWidth = 1.5;
-			ctx.stroke();
-		}
 	}
 
 	function prisma(
@@ -199,7 +175,6 @@
 		media: string,
 		sombra: string
 	) {
-		// Cara izquierda (media) y derecha (sombra), tapa arriba (luz).
 		const yb = cy;
 		const yt = cy - zh;
 		ctx.fillStyle = media;
@@ -221,19 +196,17 @@
 		rombo(ctx, cx, yt, hw, hd, luz);
 	}
 
-	// Propósito: con filtro del mapa, los que coinciden se dibujan plenos y
-	// al frente (reagrupo visual cliente); el resto atenuado. Sin filtro
-	// todo pleno. Efecto: el continente de coincidencias se lee junto.
 	function coincide(pl: Parcela): boolean {
 		if (!resalto) return false;
 		return (pl.atributos ?? []).some((a) => a.clave === resalto.clave && a.valor === resalto.valor);
 	}
 
+	// Propósito: un redraw por cambio; a zoom lejano cajas sin foto ni texto.
+	// Qué falla si: dibuja oculta y gasta batería. Efecto: pinta ventana visible.
 	function dibujar() {
 		const cv = lienzo;
 		if (!cv) return;
-		const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-		void reduce; // Sin animación idle: el fondo es estático en ambos casos.
+		if (document.visibilityState === 'hidden') return;
 		const dpr = Math.min(2, window.devicePixelRatio || 1);
 		const rect = cv.getBoundingClientRect();
 		const W = Math.max(300, rect.width);
@@ -244,84 +217,33 @@
 		if (!ctx) return;
 		ctx.scale(dpr, dpr);
 		cajas = [];
-
 		ctx.fillStyle = PALETA.fondo;
 		ctx.fillRect(0, 0, W, H);
-		const tw = ISO_TW * zoom;
-		const th = ISO_TH * zoom;
-		const ox = W / 2 - (cam.x - cam.y) * (tw / 2);
-		const oy = H / 2 - (cam.x + cam.y) * (th / 2) + 60;
 
-		// Alcance visible por inversa iso en las 4 esquinas (culling).
-		const invZ = (sx: number, sy: number) => {
-			const syc = sy;
-			return { x: syc / th + sx / tw, y: syc / th - sx / tw };
-		};
-		const esquinas = [
-			invZ(-ox, -oy - 200),
-			invZ(W - ox, -oy - 200),
-			invZ(-ox, H - oy + 100),
-			invZ(W - ox, H - oy + 100)
-		];
-		const xs = esquinas.map((e) => e.x);
-		const ys = esquinas.map((e) => e.y);
-		const mx0 = Math.floor(Math.min(...xs)) - 1;
-		const mx1 = Math.ceil(Math.max(...xs)) + 1;
-		const my0 = Math.floor(Math.min(...ys)) - 1;
-		const my1 = Math.ceil(Math.max(...ys)) + 1;
-
-		const proy = (wx: number, wy: number, wz = 0) => {
-			const p = isoProyecta(wx - cam.x, wy - cam.y);
-			return { x: p.x * zoom + W / 2, y: p.y * zoom + H / 2 + 60 };
-		};
-
-		// Manzanas ordenadas de atrás hacia adelante (pintor).
+		const r = rectVisible(cam, zoom, W, H);
 		const celdas: { mx: number; my: number }[] = [];
-		for (let mx = mx0; mx <= mx1; mx++) for (let my = my0; my <= my1; my++) celdas.push({ mx, my });
+		for (let mx = r.x0; mx <= r.x1; mx++) for (let my = r.y0; my <= r.y1; my++) celdas.push({ mx, my });
 		celdas.sort((a, b) => a.mx + a.my - (b.mx + b.my));
-		// Ocupadas por username→plot para saltearles el contorno base.
-		const ocupadas = new Set(parcelas.map((pl) => pl.plot.x + ',' + pl.plot.y));
+		const ocupadas = new Set(vistas.map((pl) => pl.plot.x + ',' + pl.plot.y));
 
 		for (const { mx, my } of celdas) {
-			const c = manzanaCaja(mx, my);
-			const fw = c.w / MANZANA;
-			const fd = c.h / MANZANA;
-			const fx = mx + c.dx / MANZANA + fw / 2;
-			const fy = my + c.dy / MANZANA + fd / 2;
-			const p = proy(fx, fy);
-			const hw = ((fw + fd) / 2) * (ISO_TW / 2) * zoom;
-			const hd = ((fw + fd) / 2) * (ISO_TH / 2) * zoom;
-			if (p.x < -160 || p.x > W + 160 || p.y < -160 || p.y > H + 160) continue;
+			const g = geometriaCaja(mx, my, cam, zoom, W, H);
+			if (g.x < -160 || g.x > W + 160 || g.y < -160 || g.y > H + 160) continue;
 			const zh = ALTURA_MANZANA * 12 * zoom;
-			prisma(
-				ctx,
-				p.x,
-				p.y,
-				hw,
-				hd,
-				zh,
-				PALETA.manzanaLuz,
-				PALETA.manzanaMedia,
-				PALETA.manzanaSombra
-			);
-			// Sin contorno base en ocupadas: el overlay pinta su propio borde
-			// y el de abajo quedaría como doble línea fantasma.
+			prisma(ctx, g.x, g.y, g.hw, g.hd, zh, PALETA.manzanaLuz, PALETA.manzanaMedia, PALETA.manzanaSombra);
 			if (ocupadas.has(mx + ',' + my)) continue;
 			ctx.strokeStyle = PALETA.bordeManzana;
 			ctx.lineWidth = 1.5;
 			ctx.beginPath();
-			ctx.moveTo(p.x, p.y - zh - hd);
-			ctx.lineTo(p.x + hw, p.y - zh);
-			ctx.lineTo(p.x, p.y - zh + hd);
-			ctx.lineTo(p.x - hw, p.y - zh);
+			ctx.moveTo(g.x, g.y - zh - g.hd);
+			ctx.lineTo(g.x + g.hw, g.y - zh);
+			ctx.lineTo(g.x, g.y - zh + g.hd);
+			ctx.lineTo(g.x - g.hw, g.y - zh);
 			ctx.closePath();
 			ctx.stroke();
 		}
 
-		// Lotes de usuarios: tapa ocupada pintada entera, sin nombres flotantes.
-		// Re-layout cliente: sin mover nada en DB, los que coinciden con el
-		// filtro se dibujan al final (encima) y plenos; el resto atenuado.
-		const orden = [...parcelas].slice(0, 400).sort((a, b) => {
+		const orden = [...vistas].slice(0, 400).sort((a, b) => {
 			if (resalto)
 				return (
 					Number(coincide(a)) - Number(coincide(b)) || a.plot.x + a.plot.y - (b.plot.x + b.plot.y)
@@ -329,58 +251,79 @@
 			return a.plot.x + a.plot.y - (b.plot.x + b.plot.y);
 		});
 		for (const pl of orden) {
-			// Manzana ocupada: se pinta TODA la tapa del cubo (misma geometría
-			// que el bloque) con tinta de ocupado y borde. Sin nombres flotantes.
-			const c = manzanaCaja(pl.plot.x, pl.plot.y);
-			const fw = c.w / MANZANA;
-			const fd = c.h / MANZANA;
-			const fx = pl.plot.x + c.dx / MANZANA + fw / 2;
-			const fy = pl.plot.y + c.dy / MANZANA + fd / 2;
-			const p = proy(fx, fy);
-			if (p.x < -160 || p.x > W + 160 || p.y < -160 || p.y > H + 160) continue;
-			const hw = ((fw + fd) / 2) * (ISO_TW / 2) * zoom;
-			const hd = ((fw + fd) / 2) * (ISO_TH / 2) * zoom;
+			const g = geometriaCaja(pl.plot.x, pl.plot.y, cam, zoom, W, H);
+			if (g.x < -160 || g.x > W + 160 || g.y < -160 || g.y > H + 160) continue;
 			const zh = ALTURA_MANZANA * 12 * zoom;
 			const sel = seleccion === pl.username;
 			const ok = resalto ? coincide(pl) : true;
-			// Elevación: el elegido queda estirado fijo; el hover estira temporal.
 			const extra = elegido === pl.username ? ELEV_MAX : hover === pl.username ? elev : 0;
 			ctx.save();
 			if (resalto && !ok) ctx.globalAlpha = 0.35;
 			cajas.push({
-				x: p.x - hw - 8,
-				y: p.y - zh - hd - 8 - extra,
-				w: hw * 2 + 16,
-				h: hd * 2 + 16 + extra,
+				x: g.x - g.hw - 8,
+				y: g.y - zh - g.hd - 8 - extra,
+				w: g.hw * 2 + 16,
+				h: g.hd * 2 + 16 + extra,
 				username: pl.username
 			});
-			// Tapa ocupada: la superficie ES la foto del dueño (fallback a tinta).
 			const img = fotoDe(pl.username, pl.foto_url);
 			const borde =
 				sel || elegido === pl.username || (resalto && ok) ? PALETA.bordePlot : PALETA.bordeManzana;
 			if (extra > 0) {
-				prisma(
-					ctx,
-					p.x,
-					p.y,
-					hw,
-					hd,
-					zh + extra,
-					PALETA.loteFondo,
-					PALETA.manzanaMedia,
-					PALETA.manzanaSombra
-				);
-				tapaOcupada(ctx, p.x, p.y - zh - extra, hw, hd, img, PALETA.bordePlot);
+				prisma(ctx, g.x, g.y, g.hw, g.hd, zh + extra, PALETA.loteFondo, PALETA.manzanaMedia, PALETA.manzanaSombra);
+				tapaOcupada(ctx, g.x, g.y - zh - extra, g.hw, g.hd, img, PALETA.bordePlot);
 			} else {
-				tapaOcupada(ctx, p.x, p.y - zh, hw, hd, img, borde);
+				tapaOcupada(ctx, g.x, g.y - zh, g.hw, g.hd, img, borde);
 			}
 			ctx.restore();
 		}
 	}
 
+	// Propósito: pedir el rect visible con debounce; cancela la anterior.
+	// Qué falla si: lo viejo pisa lo nuevo. Efecto: zonas al día o error con reintento.
+	function pedirZonas() {
+		if (!explorable || deriva) return;
+		clearTimeout(debounceId);
+		debounceId = setTimeout(async () => {
+			const r = cvTamRect();
+			if (!r) return;
+			abortZonas?.abort();
+			const ctrl = new AbortController();
+			abortZonas = ctrl;
+			cargandoZona = true;
+			errorZona = null;
+			try {
+				const { parcelas: todas, abortada } = await cargarRect(
+					r,
+					cacheZonas,
+					(rr, signal) => worldApi.plots(rr, signal),
+					null,
+					ctrl.signal
+				);
+				if (abortada || ctrl.signal.aborted) return;
+				const base = new Set(parcelas.map((p) => p.username));
+				extraZonas = todas.filter((p) => !base.has(p.username));
+			} catch {
+				if (!ctrl.signal.aborted) errorZona = 'No se pudo cargar esta zona.';
+			} finally {
+				if (!ctrl.signal.aborted) cargandoZona = false;
+			}
+		}, DEBOUNCE_MS);
+	}
+
+	function cvTamRect() {
+		const r = lienzo?.getBoundingClientRect();
+		if (!r) return null;
+		return rectVisible(cam, zoom, Math.max(300, r.width), Math.max(240, r.height));
+	}
+
+	function reintentarZona() {
+		cacheZonas.clear();
+		pedirZonas();
+	}
+
 	$effect(() => {
-		// Suscribe runes para un solo redraw por cambio.
-		void parcelas;
+		void vistas;
 		void seleccion;
 		void resalto;
 		void cam.x;
@@ -393,8 +336,13 @@
 		requestAnimationFrame(dibujar);
 	});
 
-	// Propósito: anima la elevación por frames hasta ELEV_MAX; con
-	// reduced-motion salta directo. Efecto: transición suave del cubo.
+	$effect(() => {
+		void cam.x;
+		void cam.y;
+		void zoom;
+		pedirZonas();
+	});
+
 	let animId = 0;
 	function animarElev(hayHover: boolean) {
 		cancelAnimationFrame(animId);
@@ -413,10 +361,6 @@
 		animId = requestAnimationFrame((ahora) => paso(ahora, elev, hayHover ? ELEV_MAX : 0)(ahora));
 	}
 
-	// Propósito: deriva ambiente infinita para el feed: la cámara avanza sola
-	// en diagonal y envuelve por período de grilla. Qué falla si: se dibuja
-	// oculta y gasta batería. Efecto: un redraw por frame solo si visible,
-	// fijo con reduced-motion, sin interacción.
 	let derivaId = 0;
 	let derivaVisible = true;
 	function bucleDeriva(antes: number): void {
@@ -434,10 +378,22 @@
 
 	onMount(() => {
 		const quitarRueda = () => lienzo?.removeEventListener('wheel', alRueda);
-		if (lienzo && explorable && !deriva) {
-			lienzo.addEventListener('wheel', alRueda, { passive: false });
-		}
-		if (!deriva) return quitarRueda;
+		if (lienzo && explorable && !deriva) lienzo.addEventListener('wheel', alRueda, { passive: false });
+		pedirZonas();
+		const alVolver = () => {
+			if (document.visibilityState === 'visible') {
+				cacheZonas.clear();
+				pedirZonas();
+				dibujar();
+			}
+		};
+		document.addEventListener('visibilitychange', alVolver);
+		if (!deriva) return () => {
+			quitarRueda();
+			clearTimeout(debounceId);
+			abortZonas?.abort();
+			document.removeEventListener('visibilitychange', alVolver);
+		};
 		const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 		dibujar();
 		if (reduce) return;
@@ -448,66 +404,41 @@
 			{ threshold: 0 }
 		);
 		if (marco) io.observe(marco);
-		const alVis = () => dibujar();
-		document.addEventListener('visibilitychange', alVis);
 		bucleDeriva(performance.now());
 		return () => {
 			quitarRueda();
-			cancelAnimationFrame(derivaId);
+			clearTimeout(debounceId);
+			abortZonas?.abort();
 			io.disconnect();
-			document.removeEventListener('visibilitychange', alVis);
+			document.removeEventListener('visibilitychange', alVolver);
 		};
 	});
 
-	function hit(px: number, py: number): string | null {
-		for (let i = cajas.length - 1; i >= 0; i--) {
-			const c = cajas[i];
-			if (px >= c.x && px <= c.x + c.w && py >= c.y && py <= c.y + c.h) return c.username;
-		}
-		return null;
-	}
-
 	function alClick(e: MouseEvent) {
 		if (!explorable || !lienzo) return;
-		// Click post-arrastre no selecciona: solo el click quieto (<6px desde el inicio del gesto).
 		const mov = Math.hypot(e.clientX - inicioGesto.x, e.clientY - inicioGesto.y);
 		if (mov > 6) return;
 		const r = lienzo.getBoundingClientRect();
-		const px = e.clientX - r.left;
-		const py = e.clientY - r.top;
-		// Hit-test en terreno: inversa iso a mundo y caja más cercana.
-		const wx = isoInversa(
-			px - r.width / 2 + (cam.x - cam.y) * (ISO_TW / 2),
-			py - r.height / 2 - 60 + ((cam.x + cam.y) * ISO_TH) / 2
-		);
-		void wx;
-		for (let i = cajas.length - 1; i >= 0; i--) {
-			const c = cajas[i];
-			if (px >= c.x && px <= c.x + c.w && py >= c.y && py <= c.y + c.h) {
-				elegido = c.username;
-				onterreno?.(c.username);
-				return;
-			}
+		const u = golpear(cajas, e.clientX - r.left, e.clientY - r.top);
+		if (u) {
+			elegido = u;
+			onterreno?.(u);
+		} else {
+			elegido = null;
+			onvacio?.();
 		}
-		elegido = null;
-		onvacio?.();
 	}
 
-	// Propósito: click derecho en terreno ocupado abre el menú Visitar;
-	// en vacío lo cierra. Efecto: el padre navega a /user/:username.
 	function alContexto(e: MouseEvent) {
 		if (!explorable || !lienzo) return;
 		e.preventDefault();
 		const r = lienzo.getBoundingClientRect();
-		const u = hit(e.clientX - r.left, e.clientY - r.top);
+		const u = golpear(cajas, e.clientX - r.left, e.clientY - r.top);
 		menu = u ? { x: e.clientX - r.left, y: e.clientY - r.top, username: u } : null;
 	}
 
-	// Arrastre para mover la cámara en modo explorable
 	let arrastrando = false;
 	let ultimo = { x: 0, y: 0 };
-	// Dónde empezó el gesto: el click post-arrastre se suprime comparando
-	// contra acá (ultimo se mueve con el paneo y mentiría quietud).
 	let inicioGesto = { x: 0, y: 0 };
 	function alDown(e: PointerEvent) {
 		if (!explorable) return;
@@ -518,20 +449,18 @@
 		(lienzo as HTMLCanvasElement).setPointerCapture(e.pointerId);
 	}
 	function alMove(e: PointerEvent) {
-		if (arrastrando || !explorable) {
-			if (arrastrando && explorable) {
-				// El arrastre en pantalla se invierte a mundo con la inversa iso.
-				const dx = e.clientX - ultimo.x;
-				const dy = e.clientY - ultimo.y;
-				const d = isoInversa(dx, dy);
-				cam = { x: cam.x - d.x, y: cam.y - d.y };
-				ultimo = { x: e.clientX, y: e.clientY };
-			}
+		if (arrastrando && explorable) {
+			const dx = e.clientX - ultimo.x;
+			const dy = e.clientY - ultimo.y;
+			const wx = dy / zoom / ISO_TH + dx / zoom / ISO_TW;
+			const wy = dy / zoom / ISO_TH - dx / zoom / ISO_TW;
+			cam = { x: cam.x - wx, y: cam.y - wy };
+			ultimo = { x: e.clientX, y: e.clientY };
 			return;
 		}
-		if (!lienzo) return;
+		if (!explorable || !lienzo) return;
 		const r = lienzo.getBoundingClientRect();
-		const u = hit(e.clientX - r.left, e.clientY - r.top);
+		const u = golpear(cajas, e.clientX - r.left, e.clientY - r.top);
 		lienzo.style.cursor = u ? 'pointer' : '';
 		if (u !== hover) {
 			hover = u;
@@ -542,44 +471,30 @@
 		arrastrando = false;
 	}
 
-	// Propósito: zoom con ruedita centrado en el cursor (arriba acerca,
-	// abajo aleja, 0.5–2.5). Qué falla si: la página scrollea o el punto
-	// bajo el cursor se desplaza. Efecto: preventDefault + fijar el mundo
-	// bajo el cursor; throttle a un cambio por frame, instantáneo con reduced-motion.
-	function mundoDe(px: number, py: number, z: number): { x: number; y: number } {
+	function aplicarZoomLocal(cursorX: number, cursorY: number, factor: number) {
 		const r = lienzo?.getBoundingClientRect();
 		const W = r?.width ?? 300;
 		const H = r?.height ?? 240;
-		const inv = isoInversa((px - W / 2) / z, (py - H / 2 - 60) / z);
-		return { x: inv.x + cam.x, y: inv.y + cam.y };
-	}
-	function aplicarZoom(cursorX: number, cursorY: number, factor: number) {
-		const antes = mundoDe(cursorX, cursorY, zoom);
 		const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 		const meta = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom * factor));
 		if (meta === zoom) return;
+		const antes = aplicarZoom(cam, zoom, cursorX, cursorY, W, H, 1);
+		void antes;
+		const res = aplicarZoom(cam, zoom, cursorX, cursorY, W, H, factor);
 		if (reduce) {
-			zoom = meta;
-			const r = lienzo?.getBoundingClientRect();
-			const W = r?.width ?? 300;
-			const H = r?.height ?? 240;
-			const inv = isoInversa((cursorX - W / 2) / meta, (cursorY - H / 2 - 60) / meta);
-			cam = { x: antes.x - inv.x, y: antes.y - inv.y };
+			zoom = res.zoom;
+			cam = res.cam;
 			return;
 		}
-		// Animado: interpola zoom y recalcula cámara al final de cada paso
-		// para mantener el punto bajo el cursor.
 		const desde = zoom;
+		const camDesde = cam;
 		const t0 = performance.now();
 		const paso = (ahora: number) => {
 			const t = Math.min(1, (ahora - t0) / 150);
-			const z = desde + (meta - desde) * t;
+			const z = desde + (res.zoom - desde) * t;
 			zoom = z;
-			const r = lienzo?.getBoundingClientRect();
-			const W = r?.width ?? 300;
-			const H = r?.height ?? 240;
-			const inv = isoInversa((cursorX - W / 2) / z, (cursorY - H / 2 - 60) / z);
-			cam = { x: antes.x - inv.x, y: antes.y - inv.y };
+			const inv = aplicarZoom(camDesde, desde, cursorX, cursorY, W, H, z / desde);
+			cam = inv.cam;
 			if (t < 1) requestAnimationFrame(paso);
 		};
 		requestAnimationFrame(paso);
@@ -600,7 +515,7 @@
 			if (!zoomPendiente) return;
 			const { cursorX, cursorY, factor } = zoomPendiente;
 			zoomPendiente = null;
-			aplicarZoom(cursorX, cursorY, factor);
+			aplicarZoomLocal(cursorX, cursorY, factor);
 		});
 	}
 </script>
@@ -649,7 +564,20 @@
 			</div>
 		</div>
 	{/if}
-	{#if parcelas.length === 0}
+	{#if cargandoZona}
+		<div class="pointer-events-none absolute inset-x-0 top-6 mx-auto w-64" aria-busy="true">
+			<Skeleton variant="rect" height="24px" />
+		</div>
+	{/if}
+	{#if errorZona}
+		<div class="absolute inset-x-0 top-6 z-10 mx-auto w-fit rounded-md border border-ink-300 bg-paper-raised p-3 text-center">
+			<p class="mb-2 text-body text-danger">{errorZona}</p>
+			<button type="button" class="cursor-pointer rounded-md px-3 py-1 font-bold" onclick={reintentarZona}>
+				Reintentar zona
+			</button>
+		</div>
+	{/if}
+	{#if vistas.length === 0 && !cargandoZona && !errorZona}
 		<p
 			class="pointer-events-none absolute inset-x-0 top-6 text-center text-caption font-semibold text-ink-700"
 		>
