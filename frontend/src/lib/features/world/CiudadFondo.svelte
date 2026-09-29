@@ -29,6 +29,7 @@
 		resalto?: { clave: string; valor: string } | null;
 		coincidentes?: string[] | null;
 		viaje?: { x: number; y: number } | null;
+		onvista?: (r: { x0: number; y0: number; x1: number; y1: number }) => void;
 		onterreno?: (username: string) => void;
 		onvacio?: () => void;
 		onvisitar?: (username: string) => void;
@@ -44,7 +45,8 @@
 		viaje = null,
 		onterreno,
 		onvacio,
-		onvisitar
+		onvisitar,
+		onvista
 	}: Props = $props();
 
 	let lienzo: HTMLCanvasElement | undefined = $state();
@@ -371,6 +373,8 @@
 		void cam.y;
 		void zoom;
 		pedirZonas();
+		const r = cvTamRect();
+		if (r) onvista?.(r);
 	});
 
 	let animId = 0;

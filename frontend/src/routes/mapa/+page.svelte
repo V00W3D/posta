@@ -9,13 +9,18 @@
 	 *              lista con las mismas parcelas y filtros.
 	 */
 	import { onMount } from 'svelte';
-	import { goto } from '$app/navigation';
+	import { goto, replaceState } from '$app/navigation';
+	import { page } from '$app/state';
 	import { createResource } from '$lib/core/async.svelte';
 	import { worldApi, type Parcela } from '$lib/features/world/api';
+	import { construirQueryVista, parsearVistaMapa } from '$lib/features/world/vistaMapa';
+	import { session } from '$lib/stores/session.svelte';
+	import { toast } from '$lib/stores/toast.svelte';
 	import { contadorBusqueda, type BusquedaMapa } from '$lib/features/world/busquedaMapa';
 	import { filtrarParcelas, moverIndice, ordenarParcelas } from '$lib/features/world/navegacion';
 	import NavFlotante from '$lib/features/world/NavFlotante.svelte';
 	import CiudadFondo from '$lib/features/world/CiudadFondo.svelte';
+	import Minimapa from '$lib/features/world/Minimapa.svelte';
 	import CasaCard from '$lib/features/world/CasaCard.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
@@ -34,7 +39,59 @@
 	let buscandoMapa = $state(false);
 	let errorMapa: string | null = $state(null);
 	let viaje: { x: number; y: number } | null = $state(null);
+	let rectVista: { x0: number; y0: number; x1: number; y1: number } | null = $state(null);
 	let buscarTimer: ReturnType<typeof setTimeout> | undefined;
+	let urlLista = $state(false);
+
+	// Propósito: mantener /mapa?u=&g=&x=&y=&q= al día sin llenar el historial.
+	// Qué falla si: se sincroniza en bucle. Efecto: enlace compartible.
+	function sincronizarUrl() {
+		if (!urlLista) return;
+		const q = construirQueryVista({
+			u: filtroAutor && !esGrupoSel ? filtroAutor : null,
+			g: filtroAutor && esGrupoSel ? filtroAutor : null,
+			x: viaje ? Math.round(viaje.x) : null,
+			y: viaje ? Math.round(viaje.y) : null,
+			q: textoEnv || null
+		});
+		replaceState(`/mapa${q}`, {});
+	}
+
+	let esGrupoSel = $derived(
+		filtroAutor ? ((ciudad.data ?? []) as Parcela[]).find((p) => p.username === filtroAutor)?.tipo === 'grupo' : false
+	);
+
+	// Propósito: copiar el enlace de la vista actual al portapapeles.
+	// Qué falla si: el portapapeles no responde. Efecto: toast ok o error.
+	async function copiarEnlace() {
+		sincronizarUrl();
+		const url = window.location.href;
+		try {
+			await navigator.clipboard.writeText(url);
+			toast.show('success', 'Enlace copiado');
+		} catch {
+			toast.show('error', 'No se pudo copiar el enlace');
+		}
+	}
+
+	// Propósito: llevar la cámara a la caja propia (requiere sesión).
+	// Qué falla si: la parcela aún no cargó. Efecto: viaje + card abierta.
+	function irAMiCaja() {
+		const yo = session.username;
+		if (!yo) {
+			goto('/login?redirect=/mapa');
+			return;
+		}
+		const p = ((ciudad.data ?? []) as Parcela[]).find(
+			(x) => x.username.toLowerCase() === yo.toLowerCase()
+		);
+		if (p) {
+			viaje = { ...p.plot };
+			void elegirTerreno(p.username);
+		} else {
+			toast.show('error', 'Todavía no aparece tu caja en esta vista');
+		}
+	}
 
 	let coincidentes = $derived(
 		textoEnv && resultadoMapa ? resultadoMapa.resultados.map((r) => r.ocupante) : null
@@ -108,8 +165,44 @@
 
 	let elegido = $derived((ciudad.data ?? []).find((p) => p.username === filtroAutor) ?? null);
 
+	// Propósito: al abrir con ?u=&g=&x=&y=&q= ubicar cámara y búsqueda.
+	// Qué falla si: un parámetro inválido rompe la vista. Efecto: se ignora.
+	function aplicarVistaInicial() {
+		const v = parsearVistaMapa(page.url.searchParams);
+		if (v.q) {
+			textoMapa = v.q;
+			void buscarEnMapa();
+		}
+		const destino = v.u ?? v.g;
+		if (destino) {
+			const p = ((ciudad.data ?? []) as Parcela[]).find(
+				(x) => x.username.toLowerCase() === destino.toLowerCase()
+			);
+			if (p) {
+				viaje = { ...p.plot };
+				void elegirTerreno(p.username);
+				return;
+			}
+		}
+		if (v.x !== null && v.y !== null) viaje = { x: v.x, y: v.y };
+	}
+
+	$effect(() => {
+		void filtroAutor;
+		void viaje;
+		void textoEnv;
+		sincronizarUrl();
+	});
+
 	onMount(() => {
-		ciudad.load();
+		void ciudad
+			.load()
+			.catch(() => {})
+			.finally(() => {
+				aplicarVistaInicial();
+				urlLista = true;
+				sincronizarUrl();
+			});
 		const alTecla = (e: KeyboardEvent) => {
 			const tag = (e.target as HTMLElement | null)?.tagName;
 			if (tag === 'INPUT' || tag === 'TEXTAREA') return;
@@ -157,6 +250,14 @@
 				class="min-w-0 flex-1 rounded-md border border-ink-300 bg-paper-raised px-3 py-1.5 text-body"
 			/>
 		{/if}
+		<button type="button" class="cursor-pointer rounded-md border border-ink-300 bg-paper-raised px-3 py-1.5 text-body font-bold" onclick={copiarEnlace} aria-label="Copiar enlace de esta vista">
+			Copiar enlace
+		</button>
+		{#if session.autenticado}
+			<button type="button" class="cursor-pointer rounded-md border border-ink-300 bg-paper-raised px-3 py-1.5 text-body font-bold" onclick={irAMiCaja}>
+				Mi caja
+			</button>
+		{/if}
 	</div>
 	{#if vista === 'mapa'}
 		<div class="absolute inset-0">
@@ -169,7 +270,11 @@
 				onterreno={elegirTerreno}
 				onvacio={cerrarCard}
 				onvisitar={visitar}
+				onvista={(r) => (rectVista = r)}
 			/>
+			<div class="absolute right-3 bottom-3 z-20">
+				<Minimapa parcelas={(ciudad.data ?? []) as Parcela[]} visible={rectVista} onviaje={(p) => (viaje = p)} />
+			</div>
 			{#if textoEnv}
 				<div class="absolute inset-x-3 top-2 z-20 mx-auto max-w-md rounded-md border border-ink-300 bg-paper-raised p-2 shadow-lg" role="status" aria-live="polite">
 					{#if buscandoMapa}
