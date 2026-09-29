@@ -240,7 +240,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### FUND-08 — Interacciones unificadas (guardar, adherir, reaccionar)
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-02
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-02
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `posta_guardados` (user, posta) y `posta_adhesiones` (user, posta, tipo, monto) son la misma relación usuario–posta con distinto tipo.
