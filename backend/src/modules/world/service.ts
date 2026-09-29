@@ -42,6 +42,8 @@ export interface PerfilPublico {
 	email_verificado: boolean;
 	telefono_verificado: boolean;
 	atributos: Array<{ clave: string; valor: string }>;
+	n_seguidores?: number;
+	n_seguidos?: number;
 }
 
 // Propósito: única fuente del perfil público (perfil, tarjeta del mapa y
@@ -74,10 +76,13 @@ export async function perfilPublicoDe(username: string, visorId: string | null =
 	if (!(await perfilVisiblePara(visorId, { id: row.id, visibilidad: (row as Record<string, string>).visibilidad ?? 'publico' }))) {
 		return {
 			username: row.username, foto_url: null, bio: null, tipo_cuenta: row.tipoCuenta ?? 'persona',
-			email_verificado: false, telefono_verificado: false, atributos: [], privado: true
+			email_verificado: false, telefono_verificado: false, atributos: [], privado: true,
+			n_seguidores: 0, n_seguidos: 0
 		};
 	}
 	const visibles = await visiblesPorUsuario([row.id]);
+	const { contarRed } = await import('../social/vinculos.ts');
+	const cont = await contarRed(username, visorId).catch(() => ({ seguidores: 0, seguidos: 0 }));
 	return {
 		username: row.username,
 		foto_url: row.fotoUrl ?? null,
@@ -85,7 +90,9 @@ export async function perfilPublicoDe(username: string, visorId: string | null =
 		tipo_cuenta: row.tipoCuenta ?? 'persona',
 		email_verificado: row.vemail != null,
 		telefono_verificado: row.vphone != null,
-		atributos: (visibles.get(row.id) ?? []).map((a) => ({ clave: a.clave, valor: a.valor }))
+		atributos: (visibles.get(row.id) ?? []).map((a) => ({ clave: a.clave, valor: a.valor })),
+		n_seguidores: cont.seguidores,
+		n_seguidos: cont.seguidos
 	};
 }
 

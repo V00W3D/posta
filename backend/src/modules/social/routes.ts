@@ -14,7 +14,7 @@ import { notificaciones } from '../../schema.ts';
 import { contarSinLeer, listarNotifs } from './notificaciones.ts';
 import { exigirOrigen, requerirSesion, usuarioDe, usuarioOpcional } from '../auth/guard.ts';
 import { limitar } from '../auth/services/limites.ts';
-import { bloquear, desbloquear, desilenciar, desvincular, estadoDe, silenciar, silenciadosDe, silenciadosUsernames, bloqueadosDe, vincular } from './vinculos.ts';
+import { bloquear, desbloquear, desilenciar, desvincular, contarRed, estadoDe, listarRed, silenciar, silenciadosDe, silenciadosUsernames, bloqueadosDe, solicitudesRecibidas, vincular } from './vinculos.ts';
 
 const UsernameParam = v.object({ username: UsernameSchema });
 
@@ -88,6 +88,37 @@ export function socialRoutes(): Hono {
 	app.post('/usuarios/:username/silenciar', exigirOrigen, requerirSesion, ...handler({ params: UsernameParam, handler: async (c, { params }) => { await silenciar(usuarioDe(c).userId, params.username); return c.json({ estado: 'silenciado' }, 200); } }));
 	app.delete('/usuarios/:username/silenciar', exigirOrigen, requerirSesion, ...handler({ params: UsernameParam, handler: async (c, { params }) => { await desilenciar(usuarioDe(c).userId, params.username); return c.body(null, 204); } }));
 	app.get('/cuenta/bloqueados', requerirSesion, ...handler({ handler: async (c) => c.json(await bloqueadosDe(usuarioDe(c).userId), 200) }));
+	// SOC-03: listas paginadas (públicas o solo seguidores según PRIV-01) + solicitudes propias.
+	app.get('/usuarios/:username/seguidores', ...handler({ params: UsernameParam, query: PaginacionQuery, handler: async (c, { params, query }) => {
+		const { limit, offset } = paginacion(query);
+		let visor: string | null = null;
+		try {
+			visor = (await usuarioOpcional(c))?.userId ?? null;
+		} catch {
+			visor = null;
+		}
+		return c.json(await listarRed(params.username, 'seguidores', visor, limit, offset), 200);
+	} }));
+	app.get('/usuarios/:username/seguidos', ...handler({ params: UsernameParam, query: PaginacionQuery, handler: async (c, { params, query }) => {
+		const { limit, offset } = paginacion(query);
+		let visor: string | null = null;
+		try {
+			visor = (await usuarioOpcional(c))?.userId ?? null;
+		} catch {
+			visor = null;
+		}
+		return c.json(await listarRed(params.username, 'seguidos', visor, limit, offset), 200);
+	} }));
+	app.get('/usuarios/:username/contadores', ...handler({ params: UsernameParam, handler: async (c, { params }) => {
+		let visor: string | null = null;
+		try {
+			visor = (await usuarioOpcional(c))?.userId ?? null;
+		} catch {
+			visor = null;
+		}
+		return c.json(await contarRed(params.username, visor), 200);
+	} }));
+	app.get('/solicitudes', requerirSesion, ...handler({ handler: async (c) => c.json({ estado: 'aceptado', pendientes: await solicitudesRecibidas(usuarioDe(c).userId) }, 200) }));
 	app.get('/cuenta/silenciados', requerirSesion, ...handler({ handler: async (c) => c.json(await silenciadosUsernames(usuarioDe(c).userId), 200) }));
 	// SOC-06: lista paginada propia, contador y marcar leídas (ajena → 404).
 	app.get('/notificaciones', requerirSesion, ...handler({ query: PaginacionQuery, handler: async (c, { query }) => {

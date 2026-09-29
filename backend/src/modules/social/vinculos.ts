@@ -187,3 +187,97 @@ export async function desilenciar(origenId: string, username: string): Promise<v
 	if (!filas[0]) throw new HTTPException(404, { message: 'No encontrado' });
 	await orm().delete(vinculos).where(and(eq(vinculos.origenId, origenId), eq(vinculos.destinoId, filas[0].id), eq(vinculos.tipo, 'silencio')));
 }
+
+// SOC-03: listas y contadores. Propósito: exponer la red sigue/seguidos con
+// una sola consulta agrupada para contar y paginado para listar. Si falla la
+// privacidad, responde 404 sin oráculo. Sin PRIV-02 todo vínculo es aceptado.
+// Entrada: username objetivo + visor opcional + limit/offset. Salida: perfiles
+// públicos de cada renglón (reusa perfilPublicoDe) o conteos {seguidores, seguidos}.
+async function objetivoVivo(username: string): Promise<{ id: string; username: string; visibilidad: string }> {
+	const filas = await orm()
+		.select({ id: users.id, username: users.username, visibilidad: users.visibilidad })
+		.from(users)
+		.where(sql`lower(${users.username}) = lower(${username}) AND ${users.deleted} = false`)
+		.limit(1);
+	if (!filas[0]) throw new HTTPException(404, { message: 'No encontrado' });
+	return { id: filas[0].id, username: filas[0].username, visibilidad: filas[0].visibilidad ?? 'publico' };
+}
+
+// La red privada solo la ve quien la sigue (PRIV-01): dueño siempre, perfil
+// privado nadie más, seguidores solo seguidores. Bloqueo en cualquier sentido → 404.
+async function redVisiblePara(visorId: string | null, objetivo: { id: string; visibilidad: string }): Promise<void> {
+	if (visorId && visorId !== objetivo.id) {
+		if (await bloqueadoEntre(visorId, objetivo.id)) throw new HTTPException(404, { message: 'No encontrado' });
+	}
+	if (visorId === objetivo.id) return;
+	const { perfilVisiblePara } = await import('../privacidad/visibilidad.ts');
+	if (!(await perfilVisiblePara(visorId, { id: objetivo.id, visibilidad: objetivo.visibilidad })))
+		throw new HTTPException(404, { message: 'No encontrado' });
+}
+
+export async function contarRed(username: string, visorId: string | null = null): Promise<{ seguidores: number; seguidos: number }> {
+	const obj = await objetivoVivo(username);
+	await redVisiblePara(visorId, obj);
+	const excluidos = visorId ? await bloqueadosCon(visorId) : new Set<string>();
+	// Una sola consulta trae pares (origen, destino) del vínculo sigue/aceptado;
+	// la agrupación en seguidores/seguidos es un conteo sobre esos pares, sin traer filas de usuarios.
+	const pares = await orm()
+		.select({ origenId: vinculos.origenId, destinoId: vinculos.destinoId })
+		.from(vinculos)
+		.where(and(eq(vinculos.tipo, 'sigue'), eq(vinculos.estado, 'aceptado'), or(eq(vinculos.destinoId, obj.id), eq(vinculos.origenId, obj.id))))
+		.limit(5000);
+	const out = { seguidores: 0, seguidos: 0 };
+	for (const p of pares) {
+		const otro = p.destinoId === obj.id ? p.origenId : p.destinoId;
+		if (excluidos.has(otro)) continue;
+		if (p.destinoId === obj.id) out.seguidores += 1;
+		else out.seguidos += 1;
+	}
+	return out;
+}
+
+export async function listarRed(
+	username: string,
+	lado: 'seguidores' | 'seguidos',
+	visorId: string | null,
+	limit: number,
+	offset: number
+): Promise<Array<{ username: string; foto_url: string | null; bio: string | null; tipo_cuenta: string }>> {
+	const obj = await objetivoVivo(username);
+	await redVisiblePara(visorId, obj);
+	const excluidos = visorId ? await bloqueadosCon(visorId) : new Set<string>();
+	const col = lado === 'seguidores' ? vinculos.origenId : vinculos.destinoId;
+	const fija = lado === 'seguidores' ? vinculos.destinoId : vinculos.origenId;
+	const filas = await orm()
+		.select({ username: users.username })
+		.from(vinculos)
+		.innerJoin(users, eq(users.id, col))
+		.where(and(eq(vinculos.tipo, 'sigue'), eq(vinculos.estado, 'aceptado'), eq(fija, obj.id), eq(users.deleted, false)))
+		.limit(limit)
+		.offset(offset);
+	const { perfilPublicoDe } = await import('../world/service.ts');
+	const out = [];
+	for (const f of filas) {
+		if (excluidos.size > 0) {
+			const idR = await orm().select({ id: users.id }).from(users).where(sql`lower(${users.username}) = lower(${f.username})`).limit(1);
+			if (idR[0] && excluidos.has(idR[0].id)) continue;
+		}
+		try {
+			const p = await perfilPublicoDe(f.username, visorId);
+			out.push({ username: p.username, foto_url: p.foto_url, bio: p.bio, tipo_cuenta: p.tipo_cuenta });
+		} catch {
+			continue;
+		}
+	}
+	return out;
+}
+
+// Solicitudes recibidas pendientes (sin PRIV-02 siempre vacía, pero con forma estable).
+export async function solicitudesRecibidas(userId: string): Promise<Array<{ username: string }>> {
+	const filas = await orm()
+		.select({ username: users.username })
+		.from(vinculos)
+		.innerJoin(users, eq(users.id, vinculos.origenId))
+		.where(and(eq(vinculos.destinoId, userId), eq(vinculos.tipo, 'sigue'), eq(vinculos.estado, 'pendiente'), eq(users.deleted, false)));
+	return filas;
+}

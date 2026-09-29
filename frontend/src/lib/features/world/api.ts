@@ -34,6 +34,16 @@ export interface PerfilPublico {
 	telefono_verificado?: boolean;
 	privado?: boolean;
 	visibilidad?: string | null;
+	n_seguidores?: number;
+	n_seguidos?: number;
+}
+
+/** Renglón de seguidores/seguidos (perfil público recortado). */
+export interface RenglonRed {
+	username: string;
+	foto_url: string | null;
+	bio: string | null;
+	tipo_cuenta: string;
 }
 
 /** Un atributo del perfil (GET/PUT /cuenta/atributos). */
@@ -216,5 +226,27 @@ export const worldApi = {
 
 	/** Mi lista de silenciados (requiere sesión). */
 	misSilenciados: (): Promise<Array<{ username: string }>> =>
-		http.get<Array<{ username: string }>>('/cuenta/silenciados')
+		http.get<Array<{ username: string }>>('/cuenta/silenciados'),
+
+	/** Seguidores paginados (privado: solo seguidores; si no, 404). */
+	seguidoresDe: (username: string, limit = 20, offset = 0): Promise<RenglonRed[]> =>
+		http.get<RenglonRed[]>(`/usuarios/${encodeURIComponent(username)}/seguidores`, {
+			query: { limit, offset }
+		}),
+
+	/** Seguidos paginados (privado: solo seguidores; si no, 404). */
+	seguidosDe: (username: string, limit = 20, offset = 0): Promise<RenglonRed[]> =>
+		http.get<RenglonRed[]>(`/usuarios/${encodeURIComponent(username)}/seguidos`, {
+			query: { limit, offset }
+		}),
+
+	/** Contadores de la red (privado: solo seguidores; si no, 404). */
+	contadoresDe: (username: string): Promise<{ seguidores: number; seguidos: number }> =>
+		http.get<{ seguidores: number; seguidos: number }>(
+			`/usuarios/${encodeURIComponent(username)}/contadores`
+		),
+
+	/** Mis solicitudes de seguimiento pendientes (sin PRIV-02: vacía estable). */
+	misSolicitudes: (): Promise<{ estado: string; pendientes: Array<{ username: string }> }> =>
+		http.get<{ estado: string; pendientes: Array<{ username: string }> }>('/solicitudes')
 };

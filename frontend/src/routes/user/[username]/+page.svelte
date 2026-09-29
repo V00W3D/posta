@@ -16,6 +16,7 @@
 	import PerfilVista from '$lib/features/world/PerfilVista.svelte';
 	import BotonSeguir from '$lib/features/world/BotonSeguir.svelte';
 	import BotonBloquear from '$lib/features/world/BotonBloquear.svelte';
+	import ListaRed from '$lib/features/world/ListaRed.svelte';
 	import EditarPerfil from '$lib/features/world/EditarPerfil.svelte';
 	import { session } from '$lib/stores/session.svelte';
 
@@ -127,6 +128,21 @@
 			<BotonSeguir username={perfil.username} />
 			<BotonBloquear username={perfil.username} />
 		</div>
+		<p class="mt-3 text-body text-ink-700" aria-live="polite">
+			{perfil.n_seguidores ?? 0} seguidores · {perfil.n_seguidos ?? 0} seguidos
+		</p>
+		<details class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-3">
+			<summary class="cursor-pointer text-body font-bold">Seguidores</summary>
+			<div class="mt-2">
+				<ListaRed username={perfil.username} lado="seguidores" />
+			</div>
+		</details>
+		<details class="mt-2 rounded-md border border-ink-300 bg-paper-raised p-3">
+			<summary class="cursor-pointer text-body font-bold">Seguidos</summary>
+			<div class="mt-2">
+				<ListaRed username={perfil.username} lado="seguidos" />
+			</div>
+		</details>
 		{#if postas.length > 0}
 			<p class="mt-3 text-body text-ink-700">
 				Para hablarle, abrí una de sus postas y escribile en el chat de ahí.
