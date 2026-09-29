@@ -18,7 +18,7 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'POST', p: '/register', publica: true },
 	{ m: 'POST', p: '/login', publica: true },
 	{ m: 'GET', p: '/auth/me' },
-	{ m: 'POST', p: '/logout' },
+	{ m: 'POST', p: '/logout', publica: true }, // AUTH-07: idempotente, siempre 200 (con o sin sesión).
 	{ m: 'POST', p: '/verify/email/request' },
 	{ m: 'POST', p: '/verify/phone/request' },
 	{ m: 'POST', p: '/verify/email/confirm' },

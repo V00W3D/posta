@@ -181,11 +181,19 @@ describe('admin (db)', () => {
 		expect(status).toBe(403);
 		expect((body as { error: { code: string } }).error.code).toBe('FORBIDDEN');
 	});
-	gate('logout 200 y la misma cookie deja de valer (401)', async () => {
+	gate('logout idempotente: 200 siempre; la cookie vieja deja de valer (401 en /auth/me)', async () => {
 		const out = await req('/logout', { method: 'POST', headers: auth() });
 		expect(out.status).toBe(200);
 		expect((out.body as { revoked: boolean }).revoked).toBe(true);
-		expect((await req('/logout', { method: 'POST', headers: auth() })).status).toBe(401);
+		expect(out.headers.get('set-cookie') ?? '').toMatch(/posta_sid=/);
+		// AUTH-07: logout repetido con la misma cookie también da 200.
+		const otra = await req('/logout', { method: 'POST', headers: auth() });
+		expect(otra.status).toBe(200);
+		expect((otra.body as { revoked: boolean }).revoked).toBe(true);
+		// El token revocado ya no autentica.
+		expect((await req('/auth/me', { headers: auth() })).status).toBe(401);
+		// Sin cookie también 200 (borra cookie igual).
+		expect((await req('/logout', { method: 'POST' })).status).toBe(200);
 	});
 });
 

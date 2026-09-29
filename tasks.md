@@ -497,8 +497,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-07 — Cerrar sesión
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-05, AUTH-06
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-05, AUTH-06
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 
 **En el repo hoy:** `POST /logout` revoca access y familia y limpia la cookie.
 
@@ -516,9 +516,9 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación:**
 
-- [ ] Test: tras el logout, el mismo token da 401.
-- [ ] Test: logout repetido devuelve 200.
-- [ ] Test: las otras pestañas salen al recibir el evento.
+- [x] Test: tras el logout, el mismo token da 401.
+- [x] Test: logout repetido devuelve 200.
+- [x] Test: las otras pestañas salen al recibir el evento.
 
 ---
 

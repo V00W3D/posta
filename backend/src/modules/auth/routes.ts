@@ -19,7 +19,7 @@ export function authRoutes(): Hono {
 	app.post('/register', exigirOrigen, limitar('register'), ...registerHandler);
 	app.post('/login', exigirOrigen, limitar('login'), ...loginHandler);
 	app.get('/auth/me', requerirSesion, ...meHandler);
-	app.post('/logout', exigirOrigen, requerirSesion, ...logoutHandler);
+	app.post('/logout', exigirOrigen, ...logoutHandler);
 	app.post(
 		'/verify/email/request',
 		exigirOrigen,
