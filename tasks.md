@@ -629,8 +629,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-11 — Cambiar contraseña, email y teléfono
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** AUTH-08, AUTH-10
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** AUTH-08, AUTH-10
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 
 **En el repo hoy:** no existe. El email y el teléfono se cargan al registrarse (o se verifican en `/verify`) y no hay ninguna ruta para cambiar la contraseña, el email ni el teléfono.
 

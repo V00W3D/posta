@@ -111,6 +111,24 @@ export const verifyApi = {
 		http.post<VerifyConfirmResult>('/verify/phone/confirm', { code })
 };
 
+/** Cuenta propia: cambio de clave, email y teléfono (AUTH-11). */
+export const cuentaApi = {
+	/** Cambia la clave verificando la actual; revoca las otras sesiones. */
+	cambiarClave: (actual: string, nueva: string): Promise<{ cambiada: boolean; cerradas: number }> =>
+		http.patch<{ cambiada: boolean; cerradas: number }>('/me/password', { actual, nueva }),
+
+	/** Pide el cambio de email: código al email nuevo. */
+	pedirEmail: (password: string, email: string): Promise<VerifyRequestResult> =>
+		http.post<VerifyRequestResult>('/me/email/cambiar', { password, email }),
+
+	/** Confirma el cambio de email con el código. */
+	confirmarEmail: (code: string): Promise<{ email: string }> =>
+		http.post<{ email: string }>('/me/email/confirmar', { code }),
+
+	/** Cambia el teléfono; queda sin verificar. */
+	cambiarTelefono: (phone: string): Promise<{ phone: string }> =>
+		http.patch<{ phone: string }>('/me/phone', { phone })
+};
 /** Salida del pedido de recovery: segundos hasta que vence (60 min = 3600). */
 export interface RecoveryRequestResult {
 	expires_in_secs: number;
