@@ -969,7 +969,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### MAPA-05 — Interacción, teclado, touch y vista de lista
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 3 · **Depende de:** MAPA-04
+**Estado:** Doing · **Alcance:** TFI · **Horas:** 3 · **Depende de:** MAPA-04
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** click abre `CasaCard`; click derecho visita el perfil (no existe en celular); `Esc` cierra la card. El mapa es un canvas, sin alternativa accesible.

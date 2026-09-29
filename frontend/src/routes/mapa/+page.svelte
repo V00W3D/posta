@@ -2,13 +2,17 @@
 	/**
 	 * @component Page
 	 * @description Mapa: ciudad explorable a pantalla completa, solo
-	 *              lectura. Click en un terreno abre su card y de ahí se
-	 *              visita /user/:username. El feed clásico vive en /feed.
+	 *              lectura. Click/tap abre la card (foto, bio, visibles,
+	 *              postas) y de ahí se visita perfil o grupo; mantener
+	 *              presionado o click derecho visita directo. Teclado:
+	 *              flechas entre cajas, Enter abre, Esc cierra. Vista de
+	 *              lista con las mismas parcelas y filtros.
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { createResource } from '$lib/core/async.svelte';
 	import { worldApi, type Parcela } from '$lib/features/world/api';
+	import { filtrarParcelas, moverIndice, ordenarParcelas } from '$lib/features/world/navegacion';
 	import NavFlotante from '$lib/features/world/NavFlotante.svelte';
 	import CiudadFondo from '$lib/features/world/CiudadFondo.svelte';
 	import CasaCard from '$lib/features/world/CasaCard.svelte';
@@ -20,9 +24,15 @@
 	let filtroAutor: string | null = $state(null);
 	let datosTerreno: Array<{ clave: string; valor: string }> = $state([]);
 	let cardAbierta = $state(false);
+	let vista: 'mapa' | 'lista' = $state('mapa');
+	let busqueda = $state('');
+	let indiceLista = $state(-1);
+
+	let ordenadas = $derived(ordenarParcelas((ciudad.data ?? []) as Parcela[]));
+	let visibles = $derived(filtrarParcelas((ciudad.data ?? []) as Parcela[], busqueda));
 
 	// Propósito: al elegir terreno se abre la card del user; visitar
-	// lleva a su casa (/user/:username). Solo lectura pública.
+	// lleva a su casa (/user/:username o /grupo/:slug). Solo lectura pública.
 	async function elegirTerreno(username: string) {
 		filtroAutor = username;
 		cardAbierta = true;
@@ -40,12 +50,35 @@
 		datosTerreno = [];
 	}
 
+	function visitar(username: string) {
+		const p = ((ciudad.data ?? []) as Parcela[]).find((x) => x.username === username);
+		if (p?.tipo === 'grupo') goto(`/grupo/${p.slug ?? username}`);
+		else goto(`/user/${username}`);
+	}
+
+	function elegirIndice(i: number) {
+		indiceLista = i;
+		const p = visibles[i];
+		if (p) elegirTerreno(p.username);
+	}
+
 	let elegido = $derived((ciudad.data ?? []).find((p) => p.username === filtroAutor) ?? null);
 
 	onMount(() => {
 		ciudad.load();
 		const alTecla = (e: KeyboardEvent) => {
+			const tag = (e.target as HTMLElement | null)?.tagName;
+			if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 			if (e.key === 'Escape' && cardAbierta) cerrarCard();
+			else if (e.key === 'Enter' && indiceLista >= 0 && visibles[indiceLista]) {
+				elegirTerreno(visibles[indiceLista].username);
+			} else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+				e.preventDefault();
+				elegirIndice(moverIndice(indiceLista, 1, visibles.length));
+			} else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+				e.preventDefault();
+				elegirIndice(moverIndice(indiceLista, -1, visibles.length));
+			}
 		};
 		window.addEventListener('keydown', alTecla);
 		return () => window.removeEventListener('keydown', alTecla);
@@ -56,25 +89,92 @@
 
 <div class="relative flex h-dvh flex-col overflow-hidden">
 	<NavFlotante vista="mapa" />
-	<div class="absolute inset-0">
-		<CiudadFondo
-			parcelas={(ciudad.data ?? []) as Parcela[]}
-			explorable
-			seleccion={filtroAutor}
-			onterreno={elegirTerreno}
-			onvacio={cerrarCard}
-			onvisitar={(u) => goto(`/user/${u}`)}
-		/>
-		{#if cardAbierta && elegido}
-			<CasaCard parcela={elegido} atributos={datosTerreno} oncerrar={cerrarCard} />
+	<div class="relative z-10 mx-3 mt-2 flex items-center gap-2">
+		<div role="tablist" aria-label="Vista del mapa" class="flex gap-1 rounded-md border border-ink-300 bg-paper-raised p-1">
+			<button type="button" role="tab" aria-selected={vista === 'mapa'} class="cursor-pointer rounded px-3 py-1 font-bold {vista === 'mapa' ? 'bg-brand text-white' : 'text-ink-700'}" onclick={() => (vista = 'mapa')}>Mapa</button>
+			<button type="button" role="tab" aria-selected={vista === 'lista'} class="cursor-pointer rounded px-3 py-1 font-bold {vista === 'lista' ? 'bg-brand text-white' : 'text-ink-700'}" onclick={() => (vista = 'lista')}>Lista</button>
+		</div>
+		{#if vista === 'lista'}
+			<input
+				type="search"
+				bind:value={busqueda}
+				placeholder="Buscar por nombre o bio…"
+				aria-label="Buscar cajas por nombre o bio"
+				class="min-w-0 flex-1 rounded-md border border-ink-300 bg-paper-raised px-3 py-1.5 text-body"
+			/>
 		{/if}
 	</div>
+	{#if vista === 'mapa'}
+		<div class="absolute inset-0">
+			<CiudadFondo
+				parcelas={(ciudad.data ?? []) as Parcela[]}
+				explorable
+				seleccion={filtroAutor}
+				onterreno={elegirTerreno}
+				onvacio={cerrarCard}
+				onvisitar={visitar}
+			/>
+			{#if cardAbierta && elegido}
+				<CasaCard parcela={elegido} atributos={datosTerreno} oncerrar={cerrarCard} />
+			{/if}
+		</div>
+	{:else}
+		<div class="relative z-10 mx-3 mt-2 flex-1 overflow-y-auto pb-24" role="tabpanel" aria-label="Lista de cajas">
+			{#if cardAbierta && elegido}
+				<CasaCard parcela={elegido} atributos={datosTerreno} oncerrar={cerrarCard} />
+			{/if}
+			{#if ciudad.loading}
+				<div class="flex flex-col gap-2" aria-busy="true">
+					<Skeleton variant="rect" height="56px" />
+					<Skeleton variant="rect" height="56px" />
+				</div>
+			{:else if ciudad.error}
+				<div class="mx-auto rounded-md border border-ink-300 bg-paper-raised p-8 text-center">
+					<p class="mb-3 text-body text-danger">{ciudad.error?.message}</p>
+					<Button variant="secondary" onclick={() => ciudad.reload()}>Reintentar</Button>
+				</div>
+			{:else if ordenadas.length === 0}
+				<p class="mx-auto mt-8 max-w-md rounded-md border border-ink-300 bg-paper-raised p-8 text-center text-body text-ink-700">
+					La ciudad recién se está trazando: todavía no hay cajas. Registrate y la tuya aparece acá.
+				</p>
+			{:else if visibles.length === 0}
+				<p class="mx-auto mt-8 max-w-md rounded-md border border-ink-300 bg-paper-raised p-8 text-center text-body text-ink-700" role="status">
+					Sin resultados para «{busqueda}». Probá quitar el filtro.
+				</p>
+			{:else}
+				<p class="mb-2 text-caption text-ink-700" role="status">{visibles.length} {visibles.length === 1 ? 'caja' : 'cajas'} (flechas para moverte, Enter para abrir)</p>
+				<ul class="flex flex-col gap-2">
+					{#each visibles as p, i (p.username)}
+						<li>
+							<button
+								type="button"
+								aria-current={filtroAutor === p.username ? 'true' : undefined}
+								class="w-full cursor-pointer rounded-md border bg-paper-raised p-3 text-left {i === indiceLista ? 'border-brand ring-2 ring-brand' : 'border-ink-300'}"
+								onclick={() => elegirIndice(i)}
+								ondblclick={() => visitar(p.username)}
+							>
+								<span class="font-bold text-ink-900">{p.username}</span>
+								{#if p.tipo_cuenta === 'empresa'}
+									<span class="ml-1 rounded-full bg-brand px-1.5 py-0.5 text-caption font-bold text-white">Empresa</span>
+								{/if}
+								{#if p.tipo === 'grupo'}
+									<span class="ml-1 rounded-full bg-ink-900 px-1.5 py-0.5 text-caption font-bold text-white">Grupo</span>
+								{/if}
+								{#if p.bio}<span class="block truncate text-caption text-ink-700">{p.bio}</span>{/if}
+								<span class="block text-caption text-ink-700">{p.n_postas === 1 ? '1 posta' : `${p.n_postas} postas`}</span>
+							</button>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</div>
+	{/if}
 
-	{#if ciudad.loading}
+	{#if vista === 'mapa' && ciudad.loading}
 		<div class="relative z-10 mx-3 mt-4 flex flex-col gap-3" aria-busy="true">
 			<Skeleton variant="rect" height="120px" />
 		</div>
-	{:else if ciudad.error}
+	{:else if vista === 'mapa' && ciudad.error}
 		<div class="relative z-10 mx-auto mt-4 rounded-md border border-ink-300 bg-paper-raised p-8 text-center">
 			<p class="mb-3 text-body text-danger">{ciudad.error?.message}</p>
 			<Button variant="secondary" onclick={() => ciudad.reload()}>Reintentar</Button>

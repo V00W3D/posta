@@ -62,6 +62,10 @@
 	let zoomPendiente: { cursorX: number; cursorY: number; factor: number } | null = null;
 	let zoomFrame = 0;
 	let menu = $state<{ x: number; y: number; username: string } | null>(null);
+	let largoId: ReturnType<typeof setTimeout> | undefined;
+	let largoDisparo = false;
+	const punteros = new Map<number, { x: number; y: number }>();
+	let pellizcoDist = 0;
 
 	// Carga por rectángulo visible: debounce + abort + caché por chunk.
 	let cacheZonas = new Map<string, Parcela[]>();
@@ -416,6 +420,10 @@
 
 	function alClick(e: MouseEvent) {
 		if (!explorable || !lienzo) return;
+		if (largoDisparo) {
+			largoDisparo = false;
+			return;
+		}
 		const mov = Math.hypot(e.clientX - inicioGesto.x, e.clientY - inicioGesto.y);
 		if (mov > 6) return;
 		const r = lienzo.getBoundingClientRect();
@@ -443,12 +451,48 @@
 	function alDown(e: PointerEvent) {
 		if (!explorable) return;
 		menu = null;
+		largoDisparo = false;
+		punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
+		if (punteros.size === 2) {
+			const [a, b] = [...punteros.values()];
+			pellizcoDist = Math.hypot(a.x - b.x, a.y - b.y);
+			clearTimeout(largoId);
+			arrastrando = false;
+			return;
+		}
 		arrastrando = true;
 		ultimo = { x: e.clientX, y: e.clientY };
 		inicioGesto = { x: e.clientX, y: e.clientY };
 		(lienzo as HTMLCanvasElement).setPointerCapture(e.pointerId);
+		// Propósito: mantener presionado equivale a click derecho (celular sin ese botón).
+		// Qué falla si: se dispara tras mover. Efecto: visita directa al perfil.
+		clearTimeout(largoId);
+		const sx = e.clientX;
+		const sy = e.clientY;
+		largoId = setTimeout(() => {
+			if (!lienzo) return;
+			const r = lienzo.getBoundingClientRect();
+			const u = golpear(cajas, sx - r.left, sy - r.top);
+			if (u && Math.hypot(sx - inicioGesto.x, sy - inicioGesto.y) < 10) {
+				largoDisparo = true;
+				arrastrando = false;
+				onvisitar?.(u);
+			}
+		}, 500);
 	}
 	function alMove(e: PointerEvent) {
+		if (punteros.has(e.pointerId)) punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
+		if (punteros.size === 2 && lienzo) {
+			const [a, b] = [...punteros.values()];
+			const d = Math.hypot(a.x - b.x, a.y - b.y);
+			const r = lienzo.getBoundingClientRect();
+			if (pellizcoDist > 0 && Math.abs(d - pellizcoDist) > 4) {
+				aplicarZoomLocal((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, d / pellizcoDist);
+				pellizcoDist = d;
+			}
+			return;
+		}
+		if (Math.hypot(e.clientX - inicioGesto.x, e.clientY - inicioGesto.y) > 10) clearTimeout(largoId);
 		if (arrastrando && explorable) {
 			const dx = e.clientX - ultimo.x;
 			const dy = e.clientY - ultimo.y;
@@ -467,8 +511,41 @@
 			animarElev(u !== null);
 		}
 	}
-	function alUp() {
+	function alUp(e?: PointerEvent) {
 		arrastrando = false;
+		clearTimeout(largoId);
+		if (e) punteros.delete(e.pointerId);
+		if (punteros.size < 2) pellizcoDist = 0;
+	}
+
+	// Propósito: teclado sobre el canvas (flechas mueven cámara, +/- zoom).
+	// Qué falla si: interfiere con la card. Efecto: paneo/zoom sin mouse.
+	function alTeclado(e: KeyboardEvent) {
+		if (!explorable) return;
+		const paso = 120 / zoom;
+		let movido = false;
+		if (e.key === 'ArrowLeft') {
+			cam = paneo(cam, -paso, 0);
+			movido = true;
+		} else if (e.key === 'ArrowRight') {
+			cam = paneo(cam, paso, 0);
+			movido = true;
+		} else if (e.key === 'ArrowUp') {
+			cam = paneo(cam, 0, -paso);
+			movido = true;
+		} else if (e.key === 'ArrowDown') {
+			cam = paneo(cam, 0, paso);
+			movido = true;
+		} else if (e.key === '+' || e.key === '=') {
+			const r = lienzo?.getBoundingClientRect();
+			aplicarZoomLocal((r?.width ?? 300) / 2, (r?.height ?? 240) / 2, 1.15);
+			movido = true;
+		} else if (e.key === '-') {
+			const r = lienzo?.getBoundingClientRect();
+			aplicarZoomLocal((r?.width ?? 300) / 2, (r?.height ?? 240) / 2, 1 / 1.15);
+			movido = true;
+		}
+		if (movido) e.preventDefault();
 	}
 
 	function aplicarZoomLocal(cursorX: number, cursorY: number, factor: number) {
@@ -532,16 +609,23 @@
 	<canvas
 		bind:this={lienzo}
 		class="block h-full w-full touch-none {explorable ? 'cursor-grab active:cursor-grabbing' : ''}"
+		tabindex={explorable ? 0 : -1}
+		role={explorable ? 'application' : 'img'}
 		onclick={alClick}
 		oncontextmenu={alContexto}
 		onpointerdown={alDown}
 		onpointermove={alMove}
 		onpointerup={alUp}
+		onpointercancel={alUp}
+		onkeydown={alTeclado}
 		aria-label={explorable
-			? 'Ciudad explorable: arrastrá para moverte, ruedita para acercar o alejar, clic en un lote para filtrar'
+			? `Ciudad explorable: arrastrá o pellizcá para moverte, ruedita o pellizco para acercar, clic para abrir, mantener presionado o click derecho para visitar${seleccion ? `, caja seleccionada: ${seleccion}` : ''}`
 			: 'Fondo decorativo de la ciudad'}
 		title={explorable ? 'Ruedita: acercar (arriba) / alejar (abajo)' : undefined}
 	></canvas>
+	<p class="sr-only" role="status" aria-live="polite">
+		{seleccion ? `Caja seleccionada: ${seleccion}` : 'Ninguna caja seleccionada'}
+	</p>
 	{#if menu}
 		<div class="absolute inset-0 z-30" role="presentation" onclick={() => (menu = null)}>
 			<div
@@ -577,8 +661,7 @@
 			</button>
 		</div>
 	{/if}
-	{#if vistas.length === 0 && !cargandoZona && !errorZona}
-		<p
+	{#if vistas.length === 0 && !cargandoZona && !errorZona}		<p
 			class="pointer-events-none absolute inset-x-0 top-6 text-center text-caption font-semibold text-ink-700"
 		>
 			La ciudad recién se está trazando: los terrenos aparecen solos al registrarse.

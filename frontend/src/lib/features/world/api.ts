@@ -16,6 +16,9 @@ export interface Parcela {
 	plot: { x: number; y: number };
 	n_postas: number;
 	atributos?: Array<{ clave: string; valor: string }>;
+	tipo_cuenta?: 'persona' | 'empresa' | string | null;
+	tipo?: 'usuario' | 'grupo' | string | null;
+	slug?: string | null;
 }
 
 /** Perfil público de un usuario (GET /usuarios/:username/perfil). */

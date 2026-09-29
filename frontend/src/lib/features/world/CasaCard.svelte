@@ -1,11 +1,11 @@
 <script lang="ts">
 /**
  * @component CasaCard
- * @description Card del perfil en la esquina superior izquierda: avatar con
- *              foto si hay (si no inicial), username, atributos visibles
- *              como chips, conteo de postas y "Ver" (/user/:username).
+ * @description Card de la caja: foto, bio, atributos visibles, postas
+ *              recientes e insignias empresa/grupo; de ahí se visita el
+ *              perfil (/user/:username) o el grupo (/grupo/:slug).
  *
- * @prop {Parcela} parcela - Perfil seleccionado (user, foto, postas).
+ * @prop {Parcela} parcela - Perfil seleccionado (user, foto, bio, postas).
  * @prop {Array<{clave:string;valor:string}>} atributos - Datos visibles.
  * @prop {() => void} oncerrar - Cierra con X/Escape/click afuera.
  */
@@ -24,6 +24,9 @@ let { parcela, atributos = [], oncerrar }: Props = $props();
 
 let inicial = $derived(parcela.username.trim().charAt(0).toUpperCase() || 'V');
 let foto = $derived(urlSegura(parcela.foto_url ?? null));
+let esEmpresa = $derived(parcela.tipo_cuenta === 'empresa');
+let esGrupo = $derived(parcela.tipo === 'grupo');
+let destino = $derived(esGrupo ? `/grupo/${parcela.slug ?? parcela.username}` : `/user/${parcela.username}`);
 let btnCerrar: HTMLButtonElement | undefined = $state();
 
 // Propósito: al abrir, el foco cae en el botón cerrar para teclado.
@@ -34,7 +37,8 @@ onMount(() => btnCerrar?.focus());
 <div
 	class="casa-card pointer-events-auto absolute top-3 left-3 z-20 w-64 rounded-xl border border-ink-300 bg-paper-raised p-3 shadow-lg max-sm:top-auto max-sm:right-3 max-sm:bottom-3 max-sm:left-3 max-sm:w-auto"
 	role="dialog"
-	aria-label={`Perfil de ${parcela.username}`}
+	aria-modal="false"
+	aria-label={`Caja de ${parcela.username}${esEmpresa ? ', empresa' : ''}${esGrupo ? ', grupo' : ''}, caja seleccionada`}
 >
 	<div class="flex items-start justify-between gap-2">
 		<div class="flex items-center gap-2">
@@ -54,7 +58,15 @@ onMount(() => btnCerrar?.focus());
 				</span>
 			{/if}
 			<div class="min-w-0">
-				<p class="truncate text-body font-bold text-ink-900">{parcela.username}</p>
+				<p class="truncate text-body font-bold text-ink-900">
+					{parcela.username}
+					{#if esEmpresa}
+						<span class="ml-1 rounded-full bg-brand px-1.5 py-0.5 text-caption font-bold text-white" title="Cuenta de empresa">Empresa</span>
+					{/if}
+					{#if esGrupo}
+						<span class="ml-1 rounded-full bg-ink-900 px-1.5 py-0.5 text-caption font-bold text-white" title="Grupo">Grupo</span>
+					{/if}
+				</p>
 			</div>
 		</div>
 		<button
@@ -67,6 +79,9 @@ onMount(() => btnCerrar?.focus());
 			✕
 		</button>
 	</div>
+	{#if parcela.bio}
+		<p class="mt-2 line-clamp-3 text-body text-ink-900">{parcela.bio}</p>
+	{/if}
 	{#if atributos.length > 0}
 		<ul class="mt-2 flex flex-wrap gap-1" aria-label="Datos visibles">
 			{#each atributos as a (a.clave)}
@@ -83,9 +98,9 @@ onMount(() => btnCerrar?.focus());
 		<button
 			type="button"
 			class="flex-1 cursor-pointer rounded-md bg-brand px-3 py-2 text-body font-bold text-white hover:brightness-110"
-			onclick={() => goto(`/user/${parcela.username}`)}
+			onclick={() => goto(destino)}
 		>
-			Ver
+			{esGrupo ? 'Visitar grupo' : 'Visitar perfil'}
 		</button>
 	</div>
 </div>
