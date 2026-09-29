@@ -25,13 +25,13 @@ describe('adhesiones + sociales (db)', () => {
 		const l = await req('/login', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ identity: U, password: P })
+			body: JSON.stringify({ identifier: U, password: P })
 		});
 		cookie = cookieOf(l);
 		const l2 = await req('/login', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ identity: U2, password: P })
+			body: JSON.stringify({ identifier: U2, password: P })
 		});
 		cookie2 = cookieOf(l2);
 		const p = await req('/postas', {

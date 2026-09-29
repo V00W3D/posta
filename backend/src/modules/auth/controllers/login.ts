@@ -1,6 +1,6 @@
 // TYPE: Functional
 // ROLE: Endpoint POST /login de auth.
-// RESPONSIBILITY: Abrir sesión única (200 {user_id,username} + cookie posta_sid).
+// RESPONSIBILITY: Abrir sesión única (200 {user_id,username,tipo_cuenta,rol} + cookie posta_sid).
 // MAIN OPERATION: loginHandler abre sesión vía tokens.* (la ruta la pone routes.ts).
 
 import { setSessionCookie, ipDe } from '../guard.ts';
@@ -13,13 +13,13 @@ export const loginHandler = handler({
 	body: LoginInput,
 	handler: async (c, { body }) => {
 		const out = await abrirSesion(
-			body.identity,
+			body.identifier,
 			body.password,
 			c.req.header('user-agent') ?? '',
 			ipDe(c),
 			body.recordarme ?? false
 		);
 		c.header('Set-Cookie', setSessionCookie(out.crudo, out.persistente));
-		return c.json({ user_id: out.userId, username: out.username }, 200);
+		return c.json({ user_id: out.userId, username: out.username, tipo_cuenta: out.tipoCuenta, rol: out.rol }, 200);
 	},
 });

@@ -24,10 +24,12 @@ export interface RegisterResult {
 	user_id: string;
 }
 
-/** Respuesta de POST /login: solo identidad; la sesión queda en cookie posta_sid. */
+/** Respuesta de POST /login: identidad completa; la sesión queda en cookie posta_sid. */
 export interface LoginResult {
 	user_id: string;
 	username: string;
+	tipo_cuenta: string;
+	rol: string;
 }
 
 /** Respuesta de GET /auth/me: identidad completa de la sesión vigente. */
@@ -44,9 +46,9 @@ export const authApi = {
 	register: (input: RegisterInput): Promise<RegisterResult> =>
 		http.post<RegisterResult>('/register', input),
 
-	/** Inicia sesión con username o email; 200 `{user_id,username}` + cookie. */
-	login: (identity: string, password: string, recordarme: boolean): Promise<LoginResult> =>
-		http.post<LoginResult>('/login', { identity, password, recordarme }),
+	/** Inicia sesión con username o email; 200 `{user_id,username,tipo_cuenta,rol}` + cookie. */
+	login: (identifier: string, password: string, recordarme: boolean): Promise<LoginResult> =>
+		http.post<LoginResult>('/login', { identifier, password, recordarme }),
 
 	/** Identidad de la sesión vigente; 401 sin sesión (visitante). */
 	me: (): Promise<MeResult> => http.get<MeResult>('/auth/me'),

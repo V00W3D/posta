@@ -155,7 +155,7 @@ describe('listados reales rechazan query inválida', () => {
 		const l = await app.request('/login', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json', origin: 'http://localhost:1420' },
-			body: JSON.stringify({ identity: au, password: ap })
+			body: JSON.stringify({ identifier: au, password: ap })
 		});
 		if (l.status !== 200) return;
 		const cookie = l.headers.get('set-cookie')?.split(';')[0] ?? '';

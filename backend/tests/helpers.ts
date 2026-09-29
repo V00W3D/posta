@@ -82,7 +82,7 @@ export async function loguear(username: string, password: string = CLAVE): Promi
 	const r = await req('/login', {
 		method: 'POST',
 		headers: { 'content-type': 'application/json' },
-		body: JSON.stringify({ identity: username, password })
+		body: JSON.stringify({ identifier: username, password })
 	});
 	if (r.status !== 200) throw new Error(`loguear ${username} → ${r.status}: ${JSON.stringify(r.body)}`);
 	const cookie = cookieDe(r);

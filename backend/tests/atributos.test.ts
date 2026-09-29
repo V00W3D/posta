@@ -46,7 +46,7 @@ describe('atributos (db)', () => {
 	const P = 'Clave1234!';
 	gate('PUT reemplaza set; GET propio ve privados; público solo visibles', async () => {
 		await req('/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: U, email: `${U}@ejemplo.com`, password: P, first_name: 'A', last_names: ['B'] }) });
-		const l = await req('/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ identity: U, password: P }) });
+		const l = await req('/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ identifier: U, password: P }) });
 		cookie = cookieOf(l);
 		const auth = { 'content-type': 'application/json', cookie };
 		const put = await req('/cuenta/atributos', { method: 'PUT', headers: auth, body: JSON.stringify({ atributos: [{ clave: 'Guiso', valor: 'Lentejas', visible: true }, { clave: 'Secreto', valor: 'X', visible: false }] }) });

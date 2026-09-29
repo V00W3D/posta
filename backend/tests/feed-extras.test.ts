@@ -21,7 +21,7 @@ describe('vistas + guardados + feed (db)', () => {
 		const l = await req('/login', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ identity: U, password: P })
+			body: JSON.stringify({ identifier: U, password: P })
 		});
 		cookie = cookieOf(l);
 		expect(cookie).toBeTruthy();

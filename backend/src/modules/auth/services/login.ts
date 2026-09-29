@@ -3,9 +3,9 @@
 // RESPONSIBILITY: Verificar clave y emitir el token session vía tokens.*, sin nada de HTTP.
 // MAIN OPERATION: abrirSesion — devuelve el crudo una sola vez y los datos; falla si (401 clave/usuario).
 
-import { and, eq, or } from 'drizzle-orm';
+import { and, eq, or, sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
-import { users } from '../../../schema.ts';
+import { roles, users } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
 import { anotar, limpiar } from './limites.ts';
 import { emitir } from './tokens.ts';
@@ -32,20 +32,23 @@ async function verifyDummy(plain: string): Promise<boolean> {
 
 // Abre sesión única; con recordarme dura 30 días y la cookie es persistente,
 // sin él dura 24 horas y la cookie muere al cerrar el navegador.
+// NOTA AUTH-03: suspensión omitida — MOD-02 no existe; cuando exista, 403
+// {code:'suspendida',hasta} solo con clave correcta, 401 genérico si no.
 export async function abrirSesion(
-	identity: string,
+	identifier: string,
 	password: string,
 	userAgent: string,
 	ip: string,
 	recordarme = false
-): Promise<{ crudo: string; userId: string; username: string; persistente: boolean }> {
-	const lookup = identity.includes('@') ? identity.trim().toLowerCase() : identity.trim();
+): Promise<{ crudo: string; userId: string; username: string; tipoCuenta: string; rol: string; persistente: boolean }> {
+	const lookup = identifier.includes('@') ? identifier.trim().toLowerCase() : identifier.trim();
 	const ua = (userAgent ?? '').trim() || 'unknown';
 	const filas = await orm()
-		.select({ id: users.id, passHash: users.passHash, username: users.username })
+		.select({ id: users.id, passHash: users.passHash, username: users.username, tipoCuenta: users.tipoCuenta, rol: roles.name })
 		.from(users)
+		.innerJoin(roles, eq(roles.id, users.roleId))
 		.where(
-			and(or(eq(users.username, lookup), eq(users.email, lookup)), eq(users.deleted, false))
+			and(or(sql`lower(${users.username}) = ${lookup.toLowerCase()}`, sql`lower(${users.email}) = ${lookup.toLowerCase()}`), eq(users.deleted, false))
 		)
 		.limit(1);
 	const found = filas[0];
@@ -81,5 +84,5 @@ export async function abrirSesion(
 		persistente: recordarme
 	});
 	console.info(JSON.stringify({ evento: 'sesión abierta', ...{ userId: found.id, ip } }));
-	return { crudo: emitido.crudo, userId: found.id, username: found.username, persistente: recordarme };
+	return { crudo: emitido.crudo, userId: found.id, username: found.username, tipoCuenta: found.tipoCuenta, rol: found.rol, persistente: recordarme };
 }

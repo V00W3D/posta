@@ -1,5 +1,5 @@
 // TYPE: Contract
-// ROLE: Contrato del login (identidad + clave).
+// ROLE: Contrato del login (identificador + clave).
 // RESPONSIBILITY: Definir el esquema de login con mensajes rioplatenses.
 // DEFINED: LoginInput.
 
@@ -7,7 +7,7 @@ import * as v from 'valibot';
 import { CUENTA_LIMITS } from 'posta-shared';
 
 export const LoginInput = v.object({
-	identity: v.pipe(
+	identifier: v.pipe(
 		v.string(),
 		v.minLength(1, 'la identidad no puede estar vacía'),
 		v.maxLength(CUENTA_LIMITS.email.max, 'la identidad no puede estar vacía')

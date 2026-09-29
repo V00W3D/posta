@@ -43,7 +43,7 @@ describe('parcelas + feed + ciudad (db)', () => {
 		const l = await req('/login', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ identity: U, password: P })
+			body: JSON.stringify({ identifier: U, password: P })
 		});
 		cookie = cookieOf(l);
 		const plots = await req('/world/plots');

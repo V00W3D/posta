@@ -118,17 +118,21 @@ export async function usuarioOpcional(c: Context): Promise<AuthUser | null> {
 
 export const SESSION_COOKIE = 'posta_sid';
 
-/** Set-Cookie de sesión: HttpOnly + SameSite=Lax + Path=/ (+Secure solo con COOKIE_SECURE).
+/** Set-Cookie de sesión: HttpOnly + Path=/; SameSite y Secure según entorno
+ * (dev: Lax sin Secure; prod/COOKIE_SECURE: None + Secure para SPA en otro sitio).
  * Con persistente lleva Max-Age de 30 días; sin él es cookie de sesión (muere al cerrar). */
 export function setSessionCookie(valor: string, persistente: boolean): string {
 	const secure = env.COOKIE_SECURE;
+	const sameSite = secure ? 'None' : 'Lax';
 	const maxAge = persistente ? `; Max-Age=${30 * 24 * 60 * 60}` : '';
-	return `${SESSION_COOKIE}=${valor}; HttpOnly; SameSite=Lax; Path=/${maxAge}${secure ? '; Secure' : ''}`;
+	return `${SESSION_COOKIE}=${valor}; HttpOnly; SameSite=${sameSite}; Path=/${maxAge}${secure ? '; Secure' : ''}`;
 }
 
-/** Limpia la cookie de sesión (logout). */
+/** Limpia la cookie de sesión (logout) con los mismos atributos con que se creó. */
 export function clearSessionCookie(): string {
-	return `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`;
+	const secure = env.COOKIE_SECURE;
+	const sameSite = secure ? 'None' : 'Lax';
+	return `${SESSION_COOKIE}=; HttpOnly; SameSite=${sameSite}; Path=/; Max-Age=0${secure ? '; Secure' : ''}`;
 }
 
 /** Lee la cookie posta_sid del header Cookie (sin dependencias nuevas). */

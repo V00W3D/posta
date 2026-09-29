@@ -210,7 +210,7 @@ describe('conformidad (db)', () => {
 		const log = await req('/login', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ identity: u, password: 'Clave1234!' })
+			body: JSON.stringify({ identifier: u, password: 'Clave1234!' })
 		});
 		if (log.status === 200) expect(tieneSecreto(log.body)).toBe(false);
 	});

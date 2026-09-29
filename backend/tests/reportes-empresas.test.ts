@@ -35,7 +35,7 @@ describe('reportes + empresas (db)', () => {
 		const l = await req('/login', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ identity: U, password: P })
+			body: JSON.stringify({ identifier: U, password: P })
 		});
 		cookie = cookieOf(l);
 		const p = await req('/postas', {
@@ -89,7 +89,7 @@ describe('reportes + empresas (db)', () => {
 		const l = await req('/login', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ identity: au, password: ap })
+			body: JSON.stringify({ identifier: au, password: ap })
 		});
 		adminCookie = cookieOf(l);
 		const ah = { 'content-type': 'application/json', cookie: adminCookie };

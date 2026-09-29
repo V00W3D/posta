@@ -62,15 +62,17 @@ describe('auth (db)', () => {
 		});
 		expect(status).toBe(400);
 	});
-	gate('login 200 {user_id,username} + cookie posta_sid (sin token en el body)', async () => {
+	gate('login 200 {user_id,username,tipo_cuenta,rol} + cookie posta_sid (sin token en el body)', async () => {
 		const { status, body, headers } = await req('/login', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ identity: U, password: P })
+			body: JSON.stringify({ identifier: U, password: P })
 		});
 		expect(status).toBe(200);
 		expect((body as { token: string }).token).toBeUndefined();
 		expect((body as { username: string }).username).toBe(U);
+		expect((body as { tipo_cuenta: string }).tipo_cuenta).toBe('persona');
+		expect((body as { rol: string }).rol).toBeTruthy();
 		const setCookie = headers.get('set-cookie') ?? '';
 		expect(setCookie).toContain('posta_sid=');
 		cookie = setCookie.split(';')[0]!;
@@ -79,7 +81,7 @@ describe('auth (db)', () => {
 		const { status, body } = await req('/login', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ identity: U, password: 'Malísima1!' })
+			body: JSON.stringify({ identifier: U, password: 'Malísima1!' })
 		});
 		expect(status).toBe(401);
 		expect((body as { error: { code: string } }).error.code).toBe('UNAUTHORIZED');
