@@ -6,13 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 // Tauri: fixed port 1420, static SPA fallback. Vitest: node-only (utils/format).
 export default defineConfig({
 	plugins: [
-		sveltekit({
-			// Force runes mode for the project, except node_modules libraries.
-			compilerOptions: {
-				runes: ({ filename }) =>
-					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
-			},
-		}),
+		sveltekit(), // Opciones en svelte.config.js (pasar opciones acá ignora ese archivo)
 		tailwindcss()
 	],
 	test: {
