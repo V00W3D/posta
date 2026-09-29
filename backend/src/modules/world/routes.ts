@@ -18,18 +18,18 @@ import {
 	plotsHandler
 } from './controllers.ts';
 import { feedHandler } from './feed.ts';
-import { requerirSesion } from '../auth/guard.ts';
+import { exigirOrigen, requerirSesion } from '../auth/guard.ts';
 
 export function worldRoutes(): Hono {
 	const app = new Hono();
 	app.get('/feed', ...feedHandler);
 	app.get('/world/plots', ...plotsHandler);
-	app.patch('/cuenta/foto', requerirSesion, ...fotoHandler);
+	app.patch('/cuenta/foto', exigirOrigen, requerirSesion, ...fotoHandler);
 	app.get('/cuenta/foto', requerirSesion, ...miFotoHandler);
-	app.patch('/cuenta/bio', requerirSesion, ...bioHandler);
+	app.patch('/cuenta/bio', exigirOrigen, requerirSesion, ...bioHandler);
 	app.get('/cuenta/bio', requerirSesion, ...miBioHandler);
 	app.get('/cuenta/atributos', requerirSesion, ...atributosPropiosHandler);
-	app.put('/cuenta/atributos', requerirSesion, ...atributosReemplazoHandler);
+	app.put('/cuenta/atributos', exigirOrigen, requerirSesion, ...atributosReemplazoHandler);
 	app.get('/usuarios/:username/atributos', ...atributosPublicosHandler);
 	app.get('/usuarios/:username/perfil', ...perfilPublicoHandler);
 	app.get('/mapa/claves', ...mapaClavesHandler);
