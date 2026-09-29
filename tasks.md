@@ -524,9 +524,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-08 — Verificar teléfono y email (API y pantalla `/verify`)
 
-**Estado:** Doing · **Alcance:** TFI · **Horas:** 4 · **Depende de:** FUND-01, FUND-05, AUTH-05
-**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** TFI · **Horas:** 4 · **Depende de:** FUND-01, FUND-05, AUTH-05
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 
 **En el repo hoy:** cuatro rutas `POST /verify/{email|phone}/{request|confirm}` con código de 6 dígitos y 15 minutos; canal de mentira al log (sin SMTP ni SMS); `routes/verify/+page.svelte`. `users.vemail` y `users.vphone` guardan el dato verificado.
 
