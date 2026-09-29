@@ -131,6 +131,11 @@ export const session = {
 		return listo;
 	},
 
+	/** true mientras /auth/me inicial no responde (alias de !listo, anti-parpadeo). */
+	get cargando(): boolean {
+		return !listo;
+	},
+
 	/** Nombre del usuario logueado ('' sin sesión). */
 	get username(): string {
 		return usuario?.username ?? '';

@@ -463,7 +463,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-06 — Estado de sesión en el cliente, "recuérdame" y pestañas sincronizadas
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** AUTH-05
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** AUTH-05
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `stores/session.svelte.ts` guarda el access en memoria y `posta.user_id`, `posta.username` y `posta.remember` en localStorage. **Bug:** con `remember=false` igual escribe user_id y username (las dos ramas hacen lo mismo), y `esAutor()` puede dar `true` sin sesión real. El cliente HTTP hace refresh silencioso y manda Bearer.
