@@ -18,6 +18,7 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import { contadorBusqueda, type BusquedaMapa } from '$lib/features/world/busquedaMapa';
 	import { filtrarParcelas, moverIndice, ordenarParcelas } from '$lib/features/world/navegacion';
+	import { elegirAlAzar } from '$lib/features/world/exploracion';
 	import NavFlotante from '$lib/features/world/NavFlotante.svelte';
 	import CiudadFondo from '$lib/features/world/CiudadFondo.svelte';
 	import Minimapa from '$lib/features/world/Minimapa.svelte';
@@ -42,6 +43,24 @@
 	let rectVista: { x0: number; y0: number; x1: number; y1: number } | null = $state(null);
 	let buscarTimer: ReturnType<typeof setTimeout> | undefined;
 	let urlLista = $state(false);
+	let vecinas: Parcela[] = $state([]);
+	let seguidos: string[] | null = $state(null);
+	let sugerencias: Parcela[] = $state([]);
+
+	// Propósito: Explorar viaja a una caja al azar solo entre las visibles
+	// de la búsqueda (o todas si no hay búsqueda). Si no hay, no se mueve.
+	function explorar() {
+		const base = (textoEnv && resultadoMapa
+			? ((ciudad.data ?? []) as Parcela[]).filter((p) => coincidentes?.includes(p.username))
+			: ((ciudad.data ?? []) as Parcela[]));
+		const p = elegirAlAzar(base);
+		if (!p) {
+			toast.show('error', 'No hay cajas para explorar en esta vista');
+			return;
+		}
+		viaje = { ...p.plot };
+		void elegirTerreno(p.username);
+	}
 
 	// Propósito: mantener /mapa?u=&g=&x=&y=&q= al día sin llenar el historial.
 	// Qué falla si: se sincroniza en bucle. Efecto: enlace compartible.
@@ -138,10 +157,19 @@
 		filtroAutor = username;
 		cardAbierta = true;
 		datosTerreno = [];
+		vecinas = [];
 		try {
 			datosTerreno = await worldApi.atributosDe(username);
 		} catch {
 			datosTerreno = [];
+		}
+		const p = ((ciudad.data ?? []) as Parcela[]).find((x) => x.username === username);
+		if (p) {
+			try {
+				vecinas = await worldApi.vecinas(p.plot.x, p.plot.y);
+			} catch {
+				vecinas = [];
+			}
 		}
 	}
 
@@ -149,6 +177,7 @@
 		cardAbierta = false;
 		filtroAutor = null;
 		datosTerreno = [];
+		vecinas = [];
 	}
 
 	function visitar(username: string) {
@@ -203,6 +232,25 @@
 				urlLista = true;
 				sincronizarUrl();
 			});
+		// MAPA-07: seguidos para resaltar + sugerencias por vive_en (solo con sesión).
+		if (session.autenticado && session.username) {
+			worldApi
+				.seguidosDe(session.username, 200, 0)
+				.then((r) => {
+					seguidos = r.map((x) => x.username);
+				})
+				.catch(() => {
+					seguidos = null;
+				});
+			worldApi
+				.sugerencias()
+				.then((r) => {
+					sugerencias = r;
+				})
+				.catch(() => {
+					sugerencias = [];
+				});
+		}
 		const alTecla = (e: KeyboardEvent) => {
 			const tag = (e.target as HTMLElement | null)?.tagName;
 			if (tag === 'INPUT' || tag === 'TEXTAREA') return;
@@ -253,6 +301,9 @@
 		<button type="button" class="cursor-pointer rounded-md border border-ink-300 bg-paper-raised px-3 py-1.5 text-body font-bold" onclick={copiarEnlace} aria-label="Copiar enlace de esta vista">
 			Copiar enlace
 		</button>
+		<button type="button" class="cursor-pointer rounded-md border border-ink-300 bg-paper-raised px-3 py-1.5 text-body font-bold" onclick={explorar} aria-label="Explorar una caja al azar">
+			Explorar
+		</button>
 		{#if session.autenticado}
 			<button type="button" class="cursor-pointer rounded-md border border-ink-300 bg-paper-raised px-3 py-1.5 text-body font-bold" onclick={irAMiCaja}>
 				Mi caja
@@ -266,6 +317,7 @@
 				explorable
 				seleccion={filtroAutor}
 				coincidentes={coincidentes}
+				seguidos={seguidos}
 				viaje={viaje}
 				onterreno={elegirTerreno}
 				onvacio={cerrarCard}
@@ -300,13 +352,27 @@
 				</div>
 			{/if}
 			{#if cardAbierta && elegido}
-				<CasaCard parcela={elegido} atributos={datosTerreno} oncerrar={cerrarCard} />
+				<CasaCard parcela={elegido} atributos={datosTerreno} vecinas={vecinas} oncerrar={cerrarCard} onsaltar={elegirTerreno} />
+			{/if}
+			{#if session.autenticado && sugerencias.length > 0}
+				<div class="absolute bottom-3 left-3 z-20 max-w-64 rounded-xl border border-ink-300 bg-paper-raised p-2 shadow-lg" aria-label="Cajas sugeridas">
+					<p class="px-1 text-caption font-bold text-ink-700">Sugeridas por tu zona</p>
+					<ul class="mt-1 flex flex-col gap-1">
+						{#each sugerencias.slice(0, 5) as s (s.username)}
+							<li>
+								<button type="button" class="w-full cursor-pointer truncate rounded px-2 py-1 text-left text-body font-bold hover:bg-paper" onclick={() => { viaje = { ...s.plot }; void elegirTerreno(s.username); }}>
+									{s.username}
+								</button>
+							</li>
+						{/each}
+					</ul>
+				</div>
 			{/if}
 		</div>
 	{:else}
 		<div class="relative z-10 mx-3 mt-2 flex-1 overflow-y-auto pb-24" role="tabpanel" aria-label="Lista de cajas">
 			{#if cardAbierta && elegido}
-				<CasaCard parcela={elegido} atributos={datosTerreno} oncerrar={cerrarCard} />
+				<CasaCard parcela={elegido} atributos={datosTerreno} vecinas={vecinas} oncerrar={cerrarCard} onsaltar={elegirTerreno} />
 			{/if}
 			{#if ciudad.loading}
 				<div class="flex flex-col gap-2" aria-busy="true">

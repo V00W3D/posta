@@ -19,7 +19,7 @@ import { userNames, users } from '../../schema.ts';
 import { usuarioDe } from '../auth/guard.ts';
 import { handler } from '../../utils/handlers.ts';
 import { campoPerfil } from './campo-perfil.ts';
-import { ciudad, ciudadPorRectangulo, perfilPublicoDe, resumenCiudad } from './service.ts';
+import { ciudad, ciudadPorRectangulo, perfilPublicoDe, resumenCiudad, sugerenciasPara, vecinasDe } from './service.ts';
 import {
 	atributosPropios,
 	atributosPublicos,
@@ -67,6 +67,38 @@ export const plotsHandler = handler({
 export const plotsResumenHandler = handler({
 	handler: async (c) => {
 		return c.json(await resumenCiudad(), 200);
+	}
+});
+
+// GET /world/plots/vecinas?x&y: las 8 celdas de alrededor (mismo esquema
+// plots, PRIV-01 aplicado; bordes y celdas libres se omiten solos).
+const VecinasQuery = v.object({
+	x: v.pipe(v.string(), v.regex(/^-?\d+$/, 'x no es entero')),
+	y: v.pipe(v.string(), v.regex(/^-?\d+$/, 'y no es entero'))
+});
+
+export const vecinasHandler = handler({
+	query: VecinasQuery,
+	handler: async (c, { query }) => {
+		let visor: string | null = null;
+		try {
+			const { usuarioOpcional } = await import('../auth/guard.ts');
+			visor = (await usuarioOpcional(c))?.userId ?? null;
+		} catch { visor = null; }
+		return c.json(await vecinasDe(Number(query.x), Number(query.y), visor), 200);
+	}
+});
+
+// GET /mapa/sugerencias: cajas con mi misma vive_en visible (máx 12;
+// excluye bloqueados y fuera de búsqueda; sin sesión → []).
+export const sugerenciasHandler = handler({
+	handler: async (c) => {
+		let visor: string | null = null;
+		try {
+			const { usuarioOpcional } = await import('../auth/guard.ts');
+			visor = (await usuarioOpcional(c))?.userId ?? null;
+		} catch { visor = null; }
+		return c.json(await sugerenciasPara(visor), 200);
 	}
 });
 

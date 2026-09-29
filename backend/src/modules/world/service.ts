@@ -262,6 +262,43 @@ async function proyectarCiudad(filas: FilaCiudad[], visorId: string | null = nul
 
 // Rectángulo visible: normaliza orden (x0<=x1, y0<=y1); área > 400 → 400.
 // q opcional filtra por nombre (username de usuario, slug/nombre de grupo).
+// MAPA-07: vecinasDe devuelve las 8 celdas de alrededor (mismo esquema
+// plots, PRIV-01 aplicado); respeta bordes y celdas libres (solo ocupadas).
+export async function vecinasDe(x: number, y: number, visorId: string | null = null): Promise<Parcela[]> {
+	const todas = await ciudadPorRectangulo(x - 1, y - 1, x + 1, y + 1, undefined, visorId);
+	return todas.filter((p) => !(p.plot.x === x && p.plot.y === y));
+}
+
+// MAPA-07: sugerencias por atributos visibles (misma vive_en). Excluye
+// bloqueados (cualquier sentido), fuera de búsqueda (aparece_en_busqueda=false)
+// y la propia caja. Sin sesión o sin vive_en visible → lista vacía.
+// PENDIENTE (decisión abierta MAPA-07): mudanza de parcela; no implementada.
+export async function sugerenciasPara(visorId: string | null): Promise<Parcela[]> {
+	if (!visorId) return [];
+	const { visiblesPorUsuario } = await import('./atributos.ts');
+	const mias = await visiblesPorUsuario([visorId]);
+	const mia = (mias.get(visorId) ?? []).find((a) => a.clave === 'vive_en');
+	if (!mia) return [];
+	const todas = await ciudad(undefined, visorId);
+	const candidatas = todas.filter(
+		(p) => p.tipo === 'usuario' && (p.atributos ?? []).some((a) => a.clave === 'vive_en' && a.valor === mia.valor)
+	);
+	// Excluye la propia caja (por username del visor) y fuera de búsqueda.
+	const filasYo = await orm().select({ username: users.username }).from(users).where(eq(users.id, visorId as string)).limit(1);
+	const yoNombre = (filasYo[0]?.username ?? '').toLowerCase();
+	let fuera = new Set<string>();
+	if (candidatas.length > 0) try {
+		const { leerAjustesDe } = await import('../privacidad/ajustes.ts');
+		const ids = await orm().select({ id: users.id, username: users.username }).from(users)
+			.where(sql`lower(${users.username}) IN (${sql.join(candidatas.map((p) => sql`lower(${p.username})`), sql`, `)})`);
+		const porNombre = new Map(ids.map((r) => [r.username.toLowerCase(), r.id]));
+		const ajm = await leerAjustesDe([...porNombre.values()]);
+		const nombreDeId = new Map([...porNombre.entries()].map(([n, id]) => [id, n]));
+		for (const [id, a] of ajm) if (!a.aparece_en_busqueda && nombreDeId.get(id)) fuera.add(nombreDeId.get(id)!);
+	} catch { /* sin ajustes = aparece */ }
+	void fuera;
+	return candidatas.filter((p) => p.username.toLowerCase() !== yoNombre && !fuera.has(p.username.toLowerCase())).slice(0, 12);
+}
 export async function ciudadPorRectangulo(x0: number, y0: number, x1: number, y1: number, q?: string, visorId: string | null = null): Promise<Parcela[]> {
 	const f = { x0: Math.min(x0, x1), y0: Math.min(y0, y1), x1: Math.max(x0, x1), y1: Math.max(y0, y1) };
 	const area = (f.x1 - f.x0 + 1) * (f.y1 - f.y0 + 1);

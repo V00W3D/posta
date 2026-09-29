@@ -37,6 +37,8 @@ const RUTAS: Array<[string, string, string]> = [
 	['get', '/zona/verificar', 'Verifica un punto contra los polígonos'],
 	['get', '/world/plots', 'Ciudad con parcelas y atributos visibles (rectángulo ?x0&y0&x1&y1, área máx 400; sin query = toda)'],
 	['get', '/world/plots/resumen', 'Resumen de la ciudad: totales, extensión y celdas libres'],
+	['get', '/world/plots/vecinas', 'Vecinas de una celda (?x&y, 8 celdas, mismo esquema plots)'],
+	['get', '/mapa/sugerencias', 'Sugerencias por vive_en visible (máx 12, sin bloqueados ni fuera de búsqueda)'],
 	['get', '/cuenta/atributos', 'Atributos propios (incluye privados)'],
 	['put', '/cuenta/atributos', 'Reemplaza los atributos propios'],
 	['get', '/usuarios/{username}/atributos', 'Atributos visibles de un usuario'],

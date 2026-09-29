@@ -1029,7 +1029,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### MAPA-07 — Cajas vecinas y exploración
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** MAPA-03, SOC-01
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** MAPA-03, SOC-01
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existe. Hoy la posición en la grilla se asigna por orden de llegada, sin relación con el contenido.
@@ -1773,7 +1774,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### PRIV-02 — Ajustes de privacidad y de la cuenta
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** PRIV-01, PERF-05
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** PRIV-01, PERF-05
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existe. Los datos de una persona que sí controla hoy son atributos con `visible` (PERF-03).

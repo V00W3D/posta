@@ -158,6 +158,14 @@ export const worldApi = {
 		offset?: number;
 	}): Promise<BusquedaMapa> => http.get<BusquedaMapa>('/mapa/buscar', { query: { limit: 20, ...f } }),
 
+	/** Vecinas de una celda (?x&y, 8 celdas, mismo esquema plots). */
+	vecinas: (x: number, y: number): Promise<Parcela[]> =>
+		http.get<Parcela[]>('/world/plots/vecinas', { query: { x, y } }),
+
+	/** Sugerencias por vive_en visible (requiere sesión; sin sesión → []). */
+	sugerencias: (): Promise<Parcela[]> =>
+		http.get<Parcela[]>('/mapa/sugerencias').catch(() => []),
+
 	/** Grupo público por slug (reusa la vista de perfil). */
 	grupoDe: (slug: string): Promise<PerfilPublico & { slug: string; nombre: string; tipo?: string; plot?: { x: number; y: number } | null }> =>
 		http.get(`/grupos/${encodeURIComponent(slug)}`),

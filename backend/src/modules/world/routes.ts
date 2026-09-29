@@ -18,7 +18,9 @@ import {
 	nombresHandler,
 	perfilPublicoHandler,
 	plotsHandler,
-	plotsResumenHandler
+	plotsResumenHandler,
+	sugerenciasHandler,
+	vecinasHandler
 } from './controllers.ts';
 import { feedHandler } from './feed.ts';
 import { mapaBuscarHandler } from './buscar-mapa.ts';
@@ -29,7 +31,9 @@ export function worldRoutes(): Hono {
 	const app = new Hono();
 	app.get('/feed', ...feedHandler);
 	app.get('/world/plots/resumen', ...plotsResumenHandler);
+	app.get('/world/plots/vecinas', ...vecinasHandler);
 	app.get('/world/plots', ...plotsHandler);
+	app.get('/mapa/sugerencias', ...sugerenciasHandler);
 	app.patch('/cuenta/foto', exigirOrigen, requerirSesion, ...fotoHandler);
 	app.get('/cuenta/foto', requerirSesion, ...miFotoHandler);
 	app.patch('/cuenta/bio', exigirOrigen, requerirSesion, ...bioHandler);

@@ -19,10 +19,12 @@ import { urlSegura } from '$lib/utils/format';
 interface Props {
 	parcela: Parcela;
 	atributos?: Array<{ clave: string; valor: string }>;
+	vecinas?: Parcela[];
 	oncerrar?: () => void;
+	onsaltar?: (username: string) => void;
 }
 
-let { parcela, atributos = [], oncerrar }: Props = $props();
+let { parcela, atributos = [], vecinas = [], oncerrar, onsaltar }: Props = $props();
 
 let titulo = $derived(parcela.tipo === 'grupo' ? (parcela.nombre?.trim() ? parcela.nombre : parcela.username) : parcela.username);
 let inicial = $derived(titulo.trim().charAt(0).toUpperCase() || 'V');
@@ -115,6 +117,25 @@ onMount(() => btnCerrar?.focus());
 	{#if !esGrupo}
 		<div class="mt-2">
 			<BotonSeguir username={parcela.username} />
+		</div>
+	{/if}
+	{#if vecinas.length > 0}
+		<div class="mt-2 border-t border-ink-300 pt-2">
+			<p class="text-caption font-bold text-ink-700">Vecinas ({vecinas.length})</p>
+			<ul class="mt-1 grid grid-cols-4 gap-1" aria-label="Cajas vecinas">
+				{#each vecinas.slice(0, 8) as v (v.username)}
+					<li>
+						<button
+							type="button"
+							class="w-full cursor-pointer truncate rounded-md border border-ink-300 bg-paper px-1 py-1 text-caption font-bold text-ink-900 hover:border-brand"
+							title={`Saltar a ${v.username}`}
+							onclick={() => onsaltar?.(v.username)}
+						>
+							{v.username}
+						</button>
+					</li>
+				{/each}
+			</ul>
 		</div>
 	{/if}
 </div>

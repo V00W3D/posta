@@ -28,6 +28,7 @@
 		seleccion?: string | null;
 		resalto?: { clave: string; valor: string } | null;
 		coincidentes?: string[] | null;
+		seguidos?: string[] | null;
 		viaje?: { x: number; y: number } | null;
 		onvista?: (r: { x0: number; y0: number; x1: number; y1: number }) => void;
 		onterreno?: (username: string) => void;
@@ -42,6 +43,7 @@
 		seleccion = null,
 		resalto = null,
 		coincidentes = null,
+		seguidos = null,
 		viaje = null,
 		onterreno,
 		onvacio,
@@ -302,6 +304,13 @@
 				ctx.textBaseline = 'middle';
 				ctx.fillText('G', bx, by + 0.5);
 			}
+		// MAPA-07: punto dorado sobre la caja de cada seguido.
+			if (seguidos?.includes(pl.username)) {
+				ctx.fillStyle = '#b45309';
+				ctx.beginPath();
+				ctx.arc(g.x - g.hw + 10, g.y - zh - g.hd - 12, 5 * Math.max(0.7, zoom), 0, Math.PI * 2);
+				ctx.fill();
+			}
 			ctx.restore();
 		}
 	}
@@ -354,6 +363,7 @@
 		void seleccion;
 		void resalto;
 		void coincidentes;
+		void seguidos;
 		void cam.x;
 		void cam.y;
 		void zoom;
