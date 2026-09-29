@@ -32,7 +32,7 @@ Implementado (fuente de verdad: rutas Hono en `backend/src/modules/*/routes.ts` 
 
 - Agente de IA por voz o imagen (sin transcripción ni endpoints de voz; solo tablas `posta_borradores` y `posta_borrador_mensajes` reservadas).
 - Empaquetado con Tauri. No hay `frontend/src-tauri/`.
-- Conexión de `/account-recovery` con el endpoint de recovery (placeholder honesto).
+- Recupero de clave conectado: `/account-recovery` (pedir enlace) y `/account-recovery/reset?token=` (clave nueva) contra `POST /recovery/*`.
 - Privacidad por grupos y vínculos entre usuarios (en diseño).
 
 Si tu cambio altera algo de esta lista, actualizá `README.md`, la carpeta y este archivo en el mismo commit (skill `sincronizar-docs-con-codigo`).

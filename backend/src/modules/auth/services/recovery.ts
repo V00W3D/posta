@@ -4,6 +4,7 @@
 // MAIN OPERATION: pedir/recovery y resetearRecovery — emite y resetea; falla si (401 token, 429 abuso).
 
 import { and, eq } from 'drizzle-orm';
+import { createHash, randomBytes } from 'node:crypto';
 import { orm } from '../../../config/pgsql.ts';
 import { users } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
@@ -17,6 +18,20 @@ async function hashPassword(plain: string): Promise<string> {
 }
 
 const RECOVERY_SECS = 3600;
+
+// Error único del reset: 400 con el mismo mensaje para token inválido,
+// vencido o reutilizado (sin oráculo; distinto del 401 de sesión).
+function resetInvalido(): HTTPException {
+	return new HTTPException(400, { message: 'El enlace es inválido o venció' });
+}
+
+// Trabajo ficticio para igualar el tiempo cuando el email no existe:
+// mismo hash + demora base que también paga el camino feliz, para que
+// medir la respuesta no revele si la cuenta existe.
+async function igualarTiempo(): Promise<void> {
+	createHash('sha256').update(randomBytes(32)).digest('hex');
+	await Bun.sleep(120);
+}
 
 // Recovery: siempre 200 sin oráculo (429 con 5 pedidos/email/15min).
 // Excepción autorizada al "jamás en claro": el enlace con el token viaja al log
@@ -43,23 +58,38 @@ export async function pedirRecovery(email: string, ip: string): Promise<number> 
 			payload: mail,
 			ip
 		});
+		await igualarTiempo();
 		console.info(
 			JSON.stringify({
 				evento: 'enlace de recovery (sin SMTP real)',
 				destino: enmascarar(mail),
-				token: emitido.crudo
+				enlace: `/account-recovery/reset?token=${emitido.crudo}`
 			})
 		);
+	} else {
+		await igualarTiempo();
 	}
 	console.info(JSON.stringify({ evento: 'pedido de recovery', ...{ ip } }));
 	return RECOVERY_SECS;
 }
 
 // Resetea la clave con el token (un solo uso) y revoca todas las sesiones.
+// La clave se valida en el contrato (RecoveryResetInput, esquema compartido).
 export async function resetearRecovery(token: string, newPassword: string): Promise<void> {
-	const row = await buscarLargo(token);
-	if (row.kind !== 'recovery') throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await consumir(row.id);
+	let row;
+	try {
+		row = await buscarLargo(token);
+	} catch (e) {
+		if (e instanceof HTTPException && e.status === 401) throw resetInvalido();
+		throw e;
+	}
+	if (row.kind !== 'recovery') throw resetInvalido();
+	try {
+		await consumir(row.id);
+	} catch (e) {
+		if (e instanceof HTTPException && e.status === 401) throw resetInvalido();
+		throw e;
+	}
 	const passHash = await hashPassword(newPassword);
 	await orm().update(users).set({ passHash }).where(eq(users.id, row.userId));
 	await revocarUsuario(row.userId, 'session');

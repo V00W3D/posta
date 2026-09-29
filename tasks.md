@@ -561,7 +561,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-09 — Recuperar la cuenta (API y pantallas)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 3 · **Depende de:** FUND-01, FUND-05
+**Estado:** Done · **Alcance:** TFI · **Horas:** 3 · **Depende de:** FUND-01, FUND-05
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `POST /recovery/request` y `POST /recovery/reset` funcionan en el backend (token hasheado, 60 minutos). El frontend `/account-recovery` es un placeholder honesto **sin conectar** (`AGENTS.md`). Al conectarlo hay que actualizar esa afirmación en README, carpeta y AGENTS.
