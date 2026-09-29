@@ -23,6 +23,28 @@ const UN_SOLO_USO: ReadonlySet<TokenKind> = new Set([
 // Fallos tolerados antes de bloquear un código de 6 dígitos.
 export const MAX_INTENTOS_CODIGO = 5;
 
+// AUTH-05: rotación tras 15 min de vida, gracia de 30 s para el token viejo
+// (pestañas en paralelo), last_seen_at máx 1/min. Reloj inyectable para tests.
+// Propósito: que los tests controlen el tiempo sin tocar la DB; si falla,
+// la rotación rota antes o nunca y la gracia deja de proteger.
+// Efecto: fijar un reloj falso altera todos los chequeos de tiempo.
+let reloj: () => number = () => Date.now();
+/** Fija el reloj (tests); devolver el real con restablecerReloj. */
+export function fijarReloj(fn: () => number): void {
+	reloj = fn;
+}
+/** Vuelve al reloj real. */
+export function restablecerReloj(): void {
+	reloj = () => Date.now();
+}
+/** Ahora según el reloj inyectable (ms). */
+export function ahoraMs(): number {
+	return reloj();
+}
+export const ROTACION_SEGS = 15 * 60;
+export const GRACIA_SEGS = 30;
+export const VISTO_MS = 60_000;
+
 // Error único para inexistente, vencido, usado o revocado (sin oráculo).
 function invalido(): HTTPException {
 	return new HTTPException(401, { message: 'Credenciales inválidas' });
@@ -171,11 +193,11 @@ export async function buscarCodigo(
 	return row;
 }
 
-// Vigencia en memoria (para no depender del reloj de la DB en tests): sin
-// revocar, sin usar y sin vencer.
+// Vigencia en memoria (reloj inyectable, para no depender del reloj de la
+// DB en tests): sin revocar, sin usar y sin vencer.
 function vigente(row: TokenFila): boolean {
 	if (row.revokedAt != null || row.usedAt != null) return false;
-	return new Date(row.expiresAt).getTime() > Date.now();
+	return new Date(row.expiresAt).getTime() > ahoraMs();
 }
 
 // Consume un token de un solo uso (marca used_at); el segundo uso falla con 401.
@@ -225,6 +247,51 @@ export async function limpiar(): Promise<number> {
 
 // Refresca last_seen_at como máximo una vez por minuto (sesiones).
 export async function marcarVisto(id: string, visto: Date | null): Promise<void> {
-	if (visto && Date.now() - new Date(visto).getTime() < 60_000) return;
+	if (visto && ahoraMs() - new Date(visto).getTime() < VISTO_MS) return;
 	await orm().update(tokens).set({ lastSeenAt: sql`now()` }).where(eq(tokens.id, id));
+}
+
+// Busca una sesión por su crudo sin exigir vigencia: devuelve la fila aunque
+// esté usada (para gracia/robo). Inexistente da el mismo 401 sin oráculo.
+export async function buscarSesionCruda(crudo: string): Promise<TokenFila> {
+	const huella = hashLargo(crudo.trim());
+	const filas = await orm()
+		.select()
+		.from(tokens)
+		.where(eq(tokens.tokenHash, huella))
+		.limit(1);
+	const row = filas[0];
+	if (!row || !ctEq(row.tokenHash, huella)) throw invalido();
+	return row;
+}
+
+// Token vigente más nuevo de una familia (el reemplazo tras rotar).
+export async function vigenteDeFamilia(familyId: string): Promise<TokenFila | null> {
+	const filas = await orm()
+		.select()
+		.from(tokens)
+		.where(and(eq(tokens.familyId, familyId), isNull(tokens.usedAt), isNull(tokens.revokedAt)))
+		.limit(10);
+	const vivas = filas.filter((r) => new Date(r.expiresAt).getTime() > ahoraMs());
+	vivas.sort((a, b) => +new Date(b.createdAt!) - +new Date(a.createdAt!));
+	return vivas[0] ?? null;
+}
+
+// Rota una sesión: emite un token nuevo de la misma familia y marca el viejo
+// con used_at (gracia de 30 s para pestañas en paralelo). Devuelve el crudo nuevo.
+export async function rotarSesion(row: TokenFila, ttlSecs: number): Promise<TokenEmitido> {
+	const nuevo = await emitir({
+		userId: row.userId,
+		kind: 'session',
+		ttlSecs,
+		ip: row.ip,
+		userAgent: row.userAgent,
+		persistente: row.persistente ?? false,
+		familyId: row.familyId
+	});
+	await orm()
+		.update(tokens)
+		.set({ usedAt: sql`now()` })
+		.where(and(eq(tokens.id, row.id), isNull(tokens.usedAt)));
+	return nuevo;
 }

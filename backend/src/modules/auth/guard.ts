@@ -10,7 +10,7 @@ import { orm } from '../../config/pgsql.ts';
 import { roles, users } from '../../schema.ts';
 import { loadConfig, origenPermitido } from '../../config/index.ts';
 import { env } from '../../config/env.ts';
-import { buscarLargo, marcarVisto } from './services/tokens.ts';
+import { buscarSesionCruda, marcarVisto, vigenteDeFamilia, rotarSesion, revocarFamilia, ahoraMs, ROTACION_SEGS, GRACIA_SEGS } from './services/tokens.ts';
 
 export interface AuthUser {
 	userId: string;
@@ -20,30 +20,95 @@ export interface AuthUser {
 
 // Resuelve la sesión de la cookie (token session vigente, dueño no borrado).
 // Sin cookie o sesión caída es 401, sin decir cuál.
-async function sesionDeCookie(c: Context): Promise<AuthUser> {
+// AUTH-05: rotación transparente tras 15 min (misma familia, viejo con used_at,
+// cookie nueva), gracia de 30 s para el viejo (pestañas en paralelo) y robo:
+// reuso fuera de gracia revoca la familia entera. La suspensión no existe
+// (MOD-02 pendiente): cuenta borrada es 401, igual que inexistente.
+// El Set-Cookie de rotación/limpieza viaja en c.get("rotacionCookie") y lo
+// aplica el middleware después de next(); el robo responde 401 directo con
+// la cookie borrada (un throw perdería el header en el borde de errores).
+// Si falla, sesión válida que no rota o robo sin revocar: 401 igual, sin oráculo.
+async function sesionDeCookie(c: Context, opts?: { rotar?: boolean }): Promise<AuthUser> {
 	const crudo = sesionDeCookieCruda(c);
 	if (!crudo) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	let row;
 	try {
-		row = await buscarLargo(crudo);
+		row = await buscarSesionCruda(crudo);
 	} catch {
 		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	}
 	if (row.kind !== 'session') throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	// Token ya rotado: dentro de la gracia se resuelve al reemplazo vigente;
+	// fuera de ella es robo: se revoca la familia y 401 con cookie borrada.
+	if (row.usedAt != null) {
+		const edadUso = ahoraMs() - new Date(row.usedAt).getTime();
+		if (edadUso <= GRACIA_SEGS * 1000) {
+			const reemplazo = row.familyId ? await vigenteDeFamilia(row.familyId) : null;
+			if (!reemplazo || reemplazo.kind !== 'session')
+				throw new HTTPException(401, { message: 'Credenciales inválidas' });
+			row = reemplazo;
+		} else {
+			if (row.familyId) await revocarFamilia(row.familyId);
+			c.header('Set-Cookie', clearSessionCookie());
+			throw new RoboSesion();
+		}
+	}
+	if (row.revokedAt != null || new Date(row.expiresAt).getTime() <= ahoraMs())
+		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const filas = await orm()
 		.select({ userId: users.id })
 		.from(users)
 		.where(and(eq(users.id, row.userId), eq(users.deleted, false)))
 		.limit(1);
 	if (!filas[0]) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	// Rotación transparente: solo si el token tiene más de 15 min (tokens
+	// frescos de los tests no rotan y las 88+ suites no se enteran).
+	const edad = ahoraMs() - new Date(row.createdAt!).getTime();
+	if (edad > ROTACION_SEGS * 1000 && row.familyId && opts?.rotar !== false) {
+		const ttlSecs = Math.max(
+			60,
+			Math.floor((new Date(row.expiresAt).getTime() - ahoraMs()) / 1000)
+		);
+		const nuevo = await rotarSesion(row, ttlSecs);
+		c.set('rotacionCookie', setSessionCookie(nuevo.crudo, row.persistente ?? false));
+		const viva = await vigenteDeFamilia(row.familyId);
+		if (viva) {
+			await marcarVisto(viva.id, viva.lastSeenAt);
+			return { userId: viva.userId, sessionId: viva.id, familyId: viva.familyId };
+		}
+	}
 	await marcarVisto(row.id, row.lastSeenAt);
 	return { userId: row.userId, sessionId: row.id, familyId: row.familyId };
 }
 
+// Señal interna de robo: el middleware la convierte en 401 con cookie borrada.
+class RoboSesion extends Error {}
+
+/** Aplica el Set-Cookie pendiente de rotación tras el handler. */
+async function conCookieRotada(c: Context, next: Next): Promise<void> {
+	await next();
+	const cookie = c.get('rotacionCookie') as string | undefined;
+	if (cookie) c.header('Set-Cookie', cookie);
+}
+
+/** 401 uniforme con la cookie de sesión borrada (robo detectado). */
+function robo401(c: Context) {
+	return c.json(
+		{ error: { code: 'UNAUTHORIZED', message: 'Credenciales inválidas' } },
+		401,
+		{ 'Set-Cookie': clearSessionCookie() }
+	);
+}
+
 /** Middleware: exige sesión por cookie y deja el usuario en c.get("user"). */
 export async function requerirSesion(c: Context, next: Next): Promise<Response | void> {
-	c.set('user', await sesionDeCookie(c));
-	await next();
+	try {
+		c.set('user', await sesionDeCookie(c));
+	} catch (e) {
+		if (e instanceof RoboSesion) return robo401(c);
+		throw e;
+	}
+	await conCookieRotada(c, next);
 }
 
 // Exige además el rol dado (sesión válida sin rol es 403). Único guard de rol.
@@ -53,9 +118,14 @@ export function requerirRol(rol: string): (c: Context, next: Next) => Promise<Re
 		c: Context,
 		next: Next
 	): Promise<Response | void> {
-		const me = await sesionDeCookie(c);
-		const filas = await orm()
-			.select({ rol: roles.name })
+		let me: AuthUser;
+		try {
+			me = await sesionDeCookie(c);
+		} catch (e) {
+			if (e instanceof RoboSesion) return robo401(c);
+			throw e;
+		}
+		const filas = await orm()			.select({ rol: roles.name })
 			.from(users)
 			.innerJoin(roles, eq(roles.id, users.roleId))
 			.where(and(eq(users.id, me.userId), eq(users.deleted, false)))
@@ -63,7 +133,7 @@ export function requerirRol(rol: string): (c: Context, next: Next) => Promise<Re
 		const row = filas[0];
 		if (!row || row.rol !== rol) throw new HTTPException(403, { message: 'Prohibido' });
 		c.set('user', me);
-		await next();
+		await conCookieRotada(c, next);
 	};
 }
 
@@ -108,9 +178,11 @@ export function usuarioDe(c: Context): AuthUser {
 }
 
 // Sesión opcional para enriquecer feed/detalle (sin sesión devuelve null, sin 401).
+// No rota: sin handler que devuelva la cookie nueva, rotar dejaría al cliente
+// con el token viejo y el reuso tardío parecería robo.
 export async function usuarioOpcional(c: Context): Promise<AuthUser | null> {
 	try {
-		return await sesionDeCookie(c);
+		return await sesionDeCookie(c, { rotar: false });
 	} catch {
 		return null;
 	}
@@ -148,13 +220,6 @@ export function sesionDeCookieCruda(c: Context): string | null {
 	}
 	return null;
 }
-
-// Alias compat: la cookie vieja posta_rt ya no existe (FUND-01 eliminó el par access/refresh).
-export const REFRESH_COOKIE = SESSION_COOKIE;
-export const REFRESH_MAX_AGE = 30 * 24 * 60 * 60;
-export const setRefreshCookie = (valor: string): string => setSessionCookie(valor, true);
-export const clearRefreshCookie = (): string => clearSessionCookie();
-export const refreshDeCookie = (c: Context): string | null => sesionDeCookieCruda(c);
 
 // CSRF: toda mutación viaja en cookie, así que el Origin es obligatorio y debe
 // estar en la lista (FRONTEND_URL + gemelo loopback, una sola fuente con CORS).

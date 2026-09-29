@@ -426,7 +426,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-05 — Validar la sesión en cada request, `GET /auth/me` y rotación con detección de robo
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 3 · **Depende de:** FUND-01, AUTH-03
+**Estado:** Doing · **Alcance:** TFI · **Horas:** 3 · **Depende de:** FUND-01, AUTH-03
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `POST /auth/refresh` con rotación por familia y reuso que revoca la familia. Con el token único, esa protección pasa al propio token de sesión y `/auth/refresh` desaparece.
