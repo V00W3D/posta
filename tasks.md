@@ -1994,10 +1994,10 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación (MED-01):**
 
-- [x] Test: JPEG, PNG y WebP válidos; un `.exe` renombrado a `.jpg` da 400.
-- [x] Test: el archivo guardado no conserva EXIF (reencode WebP con sharp).
-- [x] Test: el mismo archivo dos veces guarda un solo objeto.
-- [x] La caja del mapa dibuja la foto sin ensuciar el canvas (CORS `*` + `crossOrigin`).
+- [ ] Test: JPEG, PNG y WebP válidos; un `.exe` renombrado a `.jpg` da 400.
+- [ ] Test: el archivo guardado no conserva EXIF (reencode WebP con sharp).
+- [ ] Test: el mismo archivo dos veces guarda un solo objeto.
+- [ ] La caja del mapa dibuja la foto sin ensuciar el canvas (CORS `*` + `crossOrigin`).
 
 ---
 
@@ -2035,7 +2035,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### INFRA-02 — Tareas programadas
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-01
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-01
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existe ningún job. Hay lógica que lo necesita y por ahora no corre: limpieza de tokens vencidos (FUND-01), purga de cuentas dadas de baja y liberación de parcelas (AUTH-12, MAPA-01), purga de postas vencidas (POST-04), medios huérfanos (MED-01) y notificaciones viejas (SOC-06).

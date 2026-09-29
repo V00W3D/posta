@@ -5,6 +5,11 @@
 
 import { createApp } from './config/http.ts';
 import { env } from './config/env.ts';
+import { programar, iniciarJobs } from './modules/jobs/planificador.ts';
+import { TAREAS_INFRA02 } from './modules/jobs/tareas.ts';
+
+for (const t of TAREAS_INFRA02) programar({ nombre: t.nombre, cadaMs: t.cadaMs, fn: t.fn });
+if (process.env.JOBS_OFF !== '1') iniciarJobs();
 
 export default {
 	port: env.PORT,

@@ -1,0 +1,115 @@
+// TYPE: Functional
+// ROLE: Tareas de limpieza y purga del backend (INFRA-02).
+// RESPONSIBILITY: Cinco purgas puras e independientes sobre la base.
+// MAIN OPERATION: limpiarTokens/purgarCuentas/purgarPostasVencidas/limpiarMedios/limpiarNotificaciones devuelven filas afectadas.
+
+import { and, eq, lt, sql } from 'drizzle-orm';
+import { unlink } from 'node:fs/promises';
+import path from 'node:path';
+import { orm, type Db } from '../../config/pgsql.ts';
+import { medios, notificaciones, parcelas, postas, tokens, users } from '../../schema.ts';
+import { limpiar as limpiarTokensBase } from '../auth/services/tokens.ts';
+import { DIR_MEDIOS } from '../medios/service.ts';
+
+type T = Omit<Db, 'transaction'> | Db;
+function db(externa?: T): T {
+	return (externa ?? orm()) as T;
+}
+
+// Propósito: borra tokens vencidos/usados/revocados; delega en tokens.limpiar.
+// Si falla, tira y el planificador lo aísla sin frenar las demás.
+export async function limpiarTokens(externa?: T): Promise<number> {
+	if (externa) {
+		const filas = await (externa as Db).execute(
+			sql`DELETE FROM tokens WHERE expires_at < now() OR used_at IS NOT NULL OR revoked_at IS NOT NULL`
+		);
+		return (filas as unknown as { rowCount?: number }).rowCount ?? 0;
+	}
+	return limpiarTokensBase();
+}
+
+// Propósito: purga cuentas con baja voluntaria de más de 30 días: borra el
+// usuario (cascada) y libera su parcela a 'libre'. La baja de admin no se toca.
+export async function purgarCuentas(externa?: T): Promise<number> {
+	const d = db(externa);
+	const vencidas = await d
+		.select({ id: users.id })
+		.from(users)
+		.where(
+			and(
+				eq(users.deleted, true),
+				eq(users.bajaMotivo, 'voluntaria'),
+				lt(users.deletedAt, sql`now() - interval '30 days'`)
+			)
+		);
+	let n = 0;
+	for (const v of vencidas) {
+		await d.delete(users).where(eq(users.id, v.id));
+		await d
+			.update(parcelas)
+			.set({ estado: 'libre', liberadaAt: sql`now()` })
+			.where(and(eq(parcelas.ocupanteId, v.id), eq(parcelas.ocupanteTipo, 'usuario')));
+		n += 1;
+	}
+	return n;
+}
+
+// Propósito: marca deleted las postas con expires_at vencido (purga lógica;
+// las filas se conservan para auditoría y las consultas ya las ocultan).
+export async function purgarPostasVencidas(externa?: T): Promise<number> {
+	const d = db(externa);
+	const filas = await d
+		.update(postas)
+		.set({ deleted: true, deletedAt: sql`now()` })
+		.where(
+			and(
+				eq(postas.deleted, false),
+				lt(postas.expiresAt, sql`now()`),
+				// expires_at null nunca vence; el lt con null ya es falso, esto es cinturón.
+				sql`${postas.expiresAt} IS NOT NULL`
+			)
+		)
+		.returning({ id: postas.id });
+	return filas.length;
+}
+
+// Propósito: borra medios huérfanos (sin uso 24h): fila + archivos en disco.
+// Si falla, tira y el planificador lo aísla.
+export async function limpiarMedios(externa?: T): Promise<number> {
+	const d = db(externa);
+	const huerfanos = await d
+		.select({ id: medios.id })
+		.from(medios)
+		.where(and(eq(medios.usadoPor, ''), lt(medios.createdAt, sql`now() - interval '24 hours'`)));
+	let n = 0;
+	for (const h of huerfanos) {
+		await d.delete(medios).where(eq(medios.id, h.id));
+		for (const suf of ['.webp', '.mini.webp']) {
+			try {
+				await unlink(path.join(DIR_MEDIOS, `${h.id}${suf}`));
+			} catch {
+				// El archivo puede no existir (carrera o disco limpio): se sigue.
+			}
+		}
+		n += 1;
+	}
+	return n;
+}
+
+// Propósito: borra notificaciones con más de 90 días (SOC-06).
+export async function limpiarNotificaciones(externa?: T): Promise<number> {
+	const d = db(externa);
+	const filas = await d
+		.delete(notificaciones)
+		.where(lt(notificaciones.createdAt, sql`now() - interval '90 days'`))
+		.returning({ id: notificaciones.id });
+	return filas.length;
+}
+
+export const TAREAS_INFRA02 = [
+	{ nombre: 'limpiarTokens', cadaMs: 60 * 60 * 1000, fn: limpiarTokens },
+	{ nombre: 'purgarCuentas', cadaMs: 24 * 60 * 60 * 1000, fn: purgarCuentas },
+	{ nombre: 'purgarPostasVencidas', cadaMs: 24 * 60 * 60 * 1000, fn: purgarPostasVencidas },
+	{ nombre: 'limpiarMedios', cadaMs: 24 * 60 * 60 * 1000, fn: limpiarMedios },
+	{ nombre: 'limpiarNotificaciones', cadaMs: 24 * 60 * 60 * 1000, fn: limpiarNotificaciones }
+] as const;
