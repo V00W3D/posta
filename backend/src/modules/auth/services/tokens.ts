@@ -10,7 +10,7 @@ import { orm } from '../../../config/pgsql.ts';
 import { env } from '../../../config/env.ts';
 import { tokens } from '../../../schema.ts';
 
-export type TokenKind = 'session' | 'verify_email' | 'verify_phone' | 'recovery' | 'email_change';
+export type TokenKind = 'session' | 'verify_email' | 'verify_phone' | 'recovery' | 'email_change' | 'datos_export';
 
 // Kinds de un solo uso: emitir uno nuevo invalida los vigentes del mismo (user, kind).
 const UN_SOLO_USO: ReadonlySet<TokenKind> = new Set([

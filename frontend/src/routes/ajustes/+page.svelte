@@ -14,6 +14,7 @@
 	import EditarPerfil from '$lib/features/world/EditarPerfil.svelte';
 	import MisDatos from '$lib/features/world/MisDatos.svelte';
 	import PrivacidadAjustes from '$lib/features/ajustes/PrivacidadAjustes.svelte';
+	import ExportarDatos from '$lib/features/ajustes/ExportarDatos.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import { AJUSTES_SECCIONES, moverSeccion, redirectLogin, type AjusteSeccionId } from '$lib/features/ajustes/secciones';
 
@@ -156,12 +157,9 @@
 		</div>
 	{:else}
 		<div id="panel-datos" role="tabpanel" aria-labelledby="tab-datos" class="mt-4 flex flex-col gap-4">
+			<ExportarDatos />
 			<section class="rounded-md border border-ink-300 bg-paper-raised p-5">
-				<h2 class="font-display text-lg font-bold text-ink-900">Datos</h2>
-				<!-- PENDIENTE: descarga de mis datos (no existe endpoint). -->
-				<p class="mt-1 text-body text-ink-600">
-					La descarga de tus datos todavía no está disponible.
-				</p>
+				<h2 class="font-display text-lg font-bold text-ink-900">Dar de baja</h2>
 				<p class="mt-1 text-body text-ink-600">
 					Para dar de baja tu cuenta, usá la pantalla existente:
 					<a class="font-bold underline" href="/cuenta">Mi cuenta → Dar de baja</a>.

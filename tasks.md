@@ -1810,8 +1810,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### PRIV-03 — Descargar mis datos
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** AUTH-12, PRIV-01
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** AUTH-12, PRIV-01
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 
 **En el repo hoy:** no existe. No hay exportación de datos de ninguna clase.
 
@@ -1830,8 +1830,10 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación:**
 
-- [ ] Test: el archivo no contiene `pass_hash`, `token_hash` ni datos de otra cuenta.
-- [ ] Test: un segundo pedido el mismo día da 429.
+- [x] Test: el archivo no contiene `pass_hash`, `token_hash` ni datos de otra cuenta.
+- [x] Test: un segundo pedido el mismo día da 429.
+
+**Decisión (2026-09-29):** generación al momento en vez de job pesado — `POST /me/datos` verifica la clave, arma el JSON y lo guarda en `payload` de un token `datos_export` (tabla única `tokens`, TTL 24 h, lo purga INFRA-02); el enlace `GET /me/datos?token=` exige sesión del mismo usuario (ajeno → 404). Sin terceros/hashes/tokens en la copia; 1/día con 429 + `Retry-After`. Botón en `/ajustes → Datos` (`ExportarDatos.svelte`).
 
 ---
 

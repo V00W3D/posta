@@ -18,6 +18,7 @@ import { recoveryResetHandler } from './controllers/recovery-reset.ts';
 import { requerirSesion, exigirOrigen } from './guard.ts';
 import { limitar } from './services/limites.ts';
 import { ajustesGetHandler, ajustesPatchHandler } from '../privacidad/ajustes-routes.ts';
+import { datosDescargarHandler, datosPedirHandler } from '../privacidad/datos-routes.ts';
 
 export function authRoutes(): Hono {
 	const app = new Hono();
@@ -65,5 +66,7 @@ export function authRoutes(): Hono {
 	app.delete('/me', exigirOrigen, requerirSesion, ...bajaPropiaHandler);
 	app.get('/me/ajustes', requerirSesion, ...ajustesGetHandler);
 	app.patch('/me/ajustes', exigirOrigen, requerirSesion, ...ajustesPatchHandler);
+	app.post('/me/datos', exigirOrigen, requerirSesion, ...datosPedirHandler);
+	app.get('/me/datos', requerirSesion, ...datosDescargarHandler);
 	return app;
 }

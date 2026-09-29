@@ -49,7 +49,9 @@ const RUTAS: Array<[string, string, string]> = [
 	['get', '/admin/reportes', 'Lista reportes con posta y reportero'],
 	['patch', '/admin/reportes/{id}', 'Modera el reporte (pendiente|revisado|descartado)'],
 	['patch', '/admin/users/{id}/rol', 'Cambia el rol'],
-	['delete', '/admin/users/{id}', 'Baja lógica de usuario']
+	['delete', '/admin/users/{id}', 'Baja lógica de usuario'],
+	['post', '/me/datos', 'Pide la copia de datos propios con contraseña (enlace 24 h)'],
+	['get', '/me/datos', 'Descarga la copia propia con el token del enlace (?token=)']
 ];
 
 /** OpenAPI mínima manual: no se pudre porque lista solo lo implementado. */
