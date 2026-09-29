@@ -25,31 +25,62 @@ export function programar(t: TareaProg): void {
 	REGISTRO.push(t);
 }
 
+// Una sola conexión dedicada para todos los locks de este proceso +
+// mutex en proceso: las tareas corren de a una (el pool es chico y cada
+// reserva + las queries de la tarea lo agotarían si corrieran en paralelo).
+// El lock de sesión da la exclusión entre instancias; el mutex, dentro de esta.
+let CX_LOCKS: CxReservada | null = null;
+let TURNO: Promise<void> = Promise.resolve();
+
+async function cxLocks(): Promise<CxReservada> {
+	if (!CX_LOCKS) CX_LOCKS = await pool().reserve();
+	return CX_LOCKS;
+}
+
+type CxReservada = Awaited<ReturnType<ReturnType<typeof pool>['reserve']>>;
+
 // Propósito: intenta tomar el advisory lock de la tarea; false = otra instancia la corre.
 export async function tomarLock(nombre: string): Promise<boolean> {
-	const filas = (await pool().unsafe(
-		'SELECT pg_try_advisory_lock(hashtext($1)) AS ok',
-		[nombre]
-	)) as Array<{ ok: boolean }>;
-	return filas[0]?.ok === true;
+	const cx = await cxLocks();
+	const tomada = (await cx.unsafe('SELECT pg_try_advisory_lock(hashtext($1)) AS ok', [nombre])) as Array<{
+		ok: boolean;
+	}>;
+	return tomada[0]?.ok === true;
 }
 
 // Propósito: libera el advisory lock de la tarea (siempre en finally).
 export async function soltarLock(nombre: string): Promise<void> {
-	await pool().unsafe('SELECT pg_advisory_unlock(hashtext($1))', [nombre]);
+	const cx = await cxLocks();
+	await cx.unsafe('SELECT pg_advisory_unlock(hashtext($1))', [nombre]);
 }
 
-// Propósito: corre una tarea con lock; sin lock se salta; con error se loguea
-// y se sigue (una falla no detiene a las demás). Devuelve 'ok'|'saltada'|'fallo'.
+// Propósito: corre una tarea con lock dedicado; sin lock se salta; con error
+// se loguea y se sigue (una falla no detiene a las demás). El lock es de
+// sesión, así que se reserva una conexión dedicada para tomarlo y soltarlo
+// en el mismo lugar (del pool saldrían conexiones distintas).
+// Devuelve 'ok'|'saltada'|'fallo'.
 export async function correrTarea(t: TareaProg): Promise<'ok' | 'saltada' | 'fallo'> {
+	// Mutex en proceso: las tareas corren de a una para no agotar el pool.
+	const anterior = TURNO;
+	let liberar!: () => void;
+	TURNO = new Promise<void>((r) => (liberar = r));
+	await anterior;
+	try {
+		return await correrConLock(t);
+	} finally {
+		liberar();
+	}
+}
+
+async function correrConLock(t: TareaProg): Promise<'ok' | 'saltada' | 'fallo'> {
 	const t0 = Date.now();
 	if (!(await tomarLock(`infra02:${t.nombre}`))) return 'saltada';
 	try {
 		await t.fn();
-		log.info(JSON.stringify({ evento: 'job', tarea: t.nombre, estado: 'ok', ms: Date.now() - t0 }));
+		log.info('job', { tarea: t.nombre, estado: 'ok', ms: Date.now() - t0 });
 		return 'ok';
 	} catch (e) {
-		log.error(JSON.stringify({ evento: 'job', tarea: t.nombre, estado: 'fallo', causa: String((e as Error)?.message ?? e) }));
+		log.error('job', { tarea: t.nombre, estado: 'fallo', causa: String((e as Error)?.message ?? e) });
 		return 'fallo';
 	} finally {
 		await soltarLock(`infra02:${t.nombre}`);

@@ -63,7 +63,25 @@ export function sanear(valor: unknown): unknown {
 
 function escribir(nivel: 'debug' | 'info' | 'warn' | 'error', evento: string, campos: Record<string, unknown> = {}): void {
 	if ((NIVELES[nivel] ?? 20) < nivelMinimo()) return;
-	const linea = JSON.stringify({ nivel, evento, ...(sanear(campos) as Record<string, unknown>) });
+	// Compat: llamadas viejas que mandan todo serializado en `evento`
+	// (`log.info(JSON.stringify({evento, ...}))`); se desarma para no
+	// emitir JSON escapado dentro de JSON.
+	let nombre = evento;
+	let extra: Record<string, unknown> = {};
+	const t = evento.trim();
+	if (t.startsWith('{')) {
+		try {
+			const obj = JSON.parse(t) as Record<string, unknown>;
+			if (typeof obj.evento === 'string') {
+				nombre = obj.evento;
+				const { evento: _, ...resto } = obj;
+				extra = resto;
+			}
+		} catch {
+			// No era JSON: se emite tal cual.
+		}
+	}
+	const linea = JSON.stringify({ nivel, evento: nombre, ...(sanear({ ...extra, ...campos }) as Record<string, unknown>) });
 	try {
 		if (nivel === 'error' || nivel === 'warn') process.stderr.write(linea + '\n');
 		else process.stdout.write(linea + '\n');
