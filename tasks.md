@@ -86,9 +86,9 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación:**
 
-- [x] Un grep de CI no encuentra los límites de estas reglas fuera de `limites.ts`.
-- [x] Test en `shared`: cada esquema acepta lo válido y rechaza lo inválido con el campo indicado.
-- [x] El frontend valida con el mismo esquema que el backend.
+- [ ] Un grep de CI no encuentra los límites de estas reglas fuera de `limites.ts`.
+- [ ] Test en `shared`: cada esquema acepta lo válido y rechaza lo inválido con el campo indicado.
+- [ ] El frontend valida con el mismo esquema que el backend.
 
 ---
 
@@ -117,9 +117,9 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación:**
 
-- [x] Feed, mapa, guardados y admin usan `paginacion(c)`.
-- [x] Ningún controlador lee `c.req.query` directamente.
-- [x] Test: `limit` fuera de rango, `offset` negativo y query con basura.
+- [ ] Feed, mapa, guardados y admin usan `paginacion(c)`.
+- [ ] Ningún controlador lee `c.req.query` directamente.
+- [ ] Test: `limit` fuera de rango, `offset` negativo y query con basura.
 
 ---
 
@@ -147,9 +147,9 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación:**
 
-- [x] Todas las rutas de `/admin/*` pasan por el mismo guard de rol.
-- [x] Editar, borrar, resolver y mover una posta ajena da 403 por un solo guard.
-- [x] Test: mutación sin `Origin` o con `Origin` ajeno da 403.
+- [ ] Todas las rutas de `/admin/*` pasan por el mismo guard de rol.
+- [ ] Editar, borrar, resolver y mover una posta ajena da 403 por un solo guard.
+- [ ] Test: mutación sin `Origin` o con `Origin` ajeno da 403.
 
 ---
 
@@ -173,8 +173,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación:**
 
-- [x] Una tabla de políticas; ninguna ruta define límites propios.
-- [x] Test: excedida la política, 429 con `Retry-After`; pasada la ventana vuelve a permitir.
+- [ ] Una tabla de políticas; ninguna ruta define límites propios.
+- [ ] Test: excedida la política, 429 con `Retry-After`; pasada la ventana vuelve a permitir.
 
 ---
 
@@ -203,15 +203,15 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación:**
 
-- [x] Ningún test redefine `req()`.
-- [x] Una ruta nueva que no esté en el registro hace fallar la suite.
-- [x] Solo corre contra `TEST_PG_DB=posta_test`.
+- [ ] Ningún test redefine `req()`.
+- [ ] Una ruta nueva que no esté en el registro hace fallar la suite.
+- [ ] Solo corre contra `TEST_PG_DB=posta_test`.
 
 ---
 
 ### FUND-07 — Migraciones y snapshots saneados
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 3 · **Depende de:** FUND-01
+**Estado:** Doing · **Alcance:** TFI · **Horas:** 3 · **Depende de:** FUND-01
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** el journal llega a `0009_flex_disponible`, pero los snapshots de drizzle-kit solo existen hasta `0002`; `drizzle-kit generate` partiría de un estado viejo. Tablas `posta_borradores` y `posta_borrador_mensajes` reservadas sin uso; se eliminan con una migración reversible. `postas.pos_x/pos_y` y `PATCH /postas/:id/posicion` son legado del tablero dado de baja.
