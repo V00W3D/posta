@@ -106,7 +106,8 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'PATCH', p: '/me/password' },
 	{ m: 'POST', p: '/me/email/cambiar' },
 	{ m: 'POST', p: '/me/email/confirmar' },
-	{ m: 'PATCH', p: '/me/phone' }
+	{ m: 'PATCH', p: '/me/phone' },
+	{ m: 'DELETE', p: '/me' }
 ];
 
 const MUTADORES = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);

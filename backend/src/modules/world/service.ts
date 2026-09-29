@@ -185,12 +185,14 @@ async function conteosDe(ids: string[]): Promise<Map<string, number>> {
 	const porAutor = await orm()
 		.select({ clave: postas.authorId, n: sql<string>`COUNT(*)`.as('n') })
 		.from(postas)
+		.innerJoin(users, eq(users.id, postas.authorId))
 		.where(and(vigente(), sql`${postas.authorId} IN (${inSql})`, isNull(postas.grupoId)))
 		.groupBy(postas.authorId);
 	for (const c of porAutor) por.set(c.clave, (por.get(c.clave) ?? 0) + Number(c.n));
 	const porGrupo = await orm()
 		.select({ clave: postas.grupoId, n: sql<string>`COUNT(*)`.as('n') })
 		.from(postas)
+		.innerJoin(users, eq(users.id, postas.authorId))
 		.where(and(vigente(), sql`${postas.grupoId} IN (${inSql})`))
 		.groupBy(postas.grupoId);
 	for (const c of porGrupo) if (c.clave) por.set(c.clave, (por.get(c.clave) ?? 0) + Number(c.n));

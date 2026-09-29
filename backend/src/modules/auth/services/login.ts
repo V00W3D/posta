@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Apertura de sesión única (un token opaco en cookie HttpOnly).
-// RESPONSIBILITY: Verificar clave y emitir el token session vía tokens.*, sin nada de HTTP.
-// MAIN OPERATION: abrirSesion — devuelve el crudo una sola vez y los datos; falla si (401 clave/usuario).
+// RESPONSIBILITY: Verificar clave, restaurar bajas voluntarias vigentes y emitir el token session vía tokens.*, sin nada de HTTP.
+// MAIN OPERATION: abrirSesion — devuelve el crudo una sola vez y los datos; falla si (401 clave/usuario/baja).
 
 import { and, eq, or, sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
@@ -32,6 +32,11 @@ async function verifyDummy(plain: string): Promise<boolean> {
 
 // Abre sesión única; con recordarme dura 30 días y la cookie es persistente,
 // sin él dura 24 horas y la cookie muere al cerrar el navegador.
+// AUTH-12: si la cuenta tiene baja voluntaria vigente (<30d), la restaura
+// (deleted=false, parcela reservada→ocupada) y avisa con restaurada=true.
+// Baja de admin o plazo vencido: 401 genérico, sin restaurar ni revelar nada.
+// NOTA: pasado el plazo la purga la haría el job de INFRA-02 (inexistente:
+// solo comentario, acá no se borra nada).
 // NOTA AUTH-03: suspensión omitida — MOD-02 no existe; cuando exista, 403
 // {code:'suspendida',hasta} solo con clave correcta, 401 genérico si no.
 export async function abrirSesion(
@@ -40,15 +45,15 @@ export async function abrirSesion(
 	userAgent: string,
 	ip: string,
 	recordarme = false
-): Promise<{ crudo: string; userId: string; username: string; tipoCuenta: string; rol: string; persistente: boolean }> {
+): Promise<{ crudo: string; userId: string; username: string; tipoCuenta: string; rol: string; persistente: boolean; restaurada: boolean }> {
 	const lookup = identifier.includes('@') ? identifier.trim().toLowerCase() : identifier.trim();
 	const ua = (userAgent ?? '').trim() || 'unknown';
 	const filas = await orm()
-		.select({ id: users.id, passHash: users.passHash, username: users.username, tipoCuenta: users.tipoCuenta, rol: roles.name })
+		.select({ id: users.id, passHash: users.passHash, username: users.username, tipoCuenta: users.tipoCuenta, rol: roles.name, deleted: users.deleted, deletedAt: users.deletedAt, bajaMotivo: users.bajaMotivo })
 		.from(users)
 		.innerJoin(roles, eq(roles.id, users.roleId))
 		.where(
-			and(or(sql`lower(${users.username}) = ${lookup.toLowerCase()}`, sql`lower(${users.email}) = ${lookup.toLowerCase()}`), eq(users.deleted, false))
+			or(sql`lower(${users.username}) = ${lookup.toLowerCase()}`, sql`lower(${users.email}) = ${lookup.toLowerCase()}`)
 		)
 		.limit(1);
 	const found = filas[0];
@@ -75,6 +80,23 @@ export async function abrirSesion(
 	}
 	limpiar('login', `id:${lookup}`);
 	limpiar('login', `ip:${ip}`);
+	let restaurada = false;
+	if (found.deleted) {
+		const dentro = found.deletedAt != null && Date.now() - new Date(found.deletedAt).getTime() < 30 * 24 * 60 * 60 * 1000;
+		if (found.bajaMotivo !== 'voluntaria' || !dentro) {
+			console.info(JSON.stringify({ evento: 'login fallido', ...{ ip } }));
+			throw new HTTPException(401, { message: 'Credenciales inválidas' });
+		}
+		await orm().transaction(async (t) => {
+			await t
+				.update(users)
+				.set({ deleted: false, deletedAt: null, bajaMotivo: null })
+				.where(and(eq(users.id, found.id), eq(users.deleted, true)));
+			await t.execute(sql`UPDATE "parcelas" SET "estado" = 'ocupada', "liberada_at" = NULL WHERE "ocupante_id" = ${found.id} AND "ocupante_tipo" = 'usuario' AND "estado" = 'reservada'`);
+		});
+		restaurada = true;
+		console.info(JSON.stringify({ evento: 'cuenta restaurada tras baja voluntaria', ...{ userId: found.id, ip } }));
+	}
 	const emitido = await emitir({
 		userId: found.id,
 		kind: 'session',
@@ -84,5 +106,5 @@ export async function abrirSesion(
 		persistente: recordarme
 	});
 	console.info(JSON.stringify({ evento: 'sesión abierta', ...{ userId: found.id, ip } }));
-	return { crudo: emitido.crudo, userId: found.id, username: found.username, tipoCuenta: found.tipoCuenta, rol: found.rol, persistente: recordarme };
+	return { crudo: emitido.crudo, userId: found.id, username: found.username, tipoCuenta: found.tipoCuenta, rol: found.rol, persistente: recordarme, restaurada };
 }

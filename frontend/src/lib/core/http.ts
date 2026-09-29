@@ -237,8 +237,8 @@ export const http = {
 		request<T>(path, { ...opts, method: 'POST' }, body),
 	patch: <T>(path: string, body?: unknown, opts?: RequestOptions): Promise<T> =>
 		request<T>(path, { ...opts, method: 'PATCH' }, body),
-	del: <T>(path: string, opts?: RequestOptions): Promise<T> =>
-		request<T>(path, { ...opts, method: 'DELETE' }),
+	del: <T>(path: string, body?: unknown, opts?: RequestOptions): Promise<T> =>
+		request<T>(path, { ...opts, method: 'DELETE' }, body),
 	put: <T>(path: string, body?: unknown, opts?: RequestOptions): Promise<T> =>
 		request<T>(path, { ...opts, method: 'PUT' }, body),
 	/** POST binario (p. ej. WAV `audio/wav`): misma base, cookie y 401 que el resto. */

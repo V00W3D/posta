@@ -1,8 +1,8 @@
 <script lang="ts">
 	/**
 	 * @component CuentaPage
-	 * @description Ajustes mínimos de la cuenta (AUTH-11): cambiar clave, email y
-	 *              teléfono. Sin PERF-05: tres formularios simples con toasts.
+	 * @description Ajustes mínimos de la cuenta (AUTH-11 + AUTH-12): cambiar clave, email,
+	 *              teléfono y baja voluntaria con restauración de 30 días. Sin PERF-05.
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -11,6 +11,7 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
+	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 
 	let actual = $state('');
 	let nueva = $state('');
@@ -19,6 +20,7 @@
 	let codigo = $state('');
 	let pasoEmail = $state<'pedir' | 'confirmar'>('pedir');
 	let telefono = $state('');
+	let claveBaja = $state('');
 	let enviando = $state<string | null>(null);
 
 	async function cambiarClave() {
@@ -77,6 +79,33 @@
 		}
 	}
 
+	// Baja voluntaria (AUTH-12): confirma con diálogo, verifica la clave,
+	// sale de la sesión y avisa los 30 días de restauración.
+	async function darDeBaja() {
+		if (!claveBaja) {
+			toast.show('error', 'Escribí tu clave para confirmar la baja');
+			return;
+		}
+		const ok = await confirmDialog.request({
+			title: 'Dar de baja mi cuenta',
+			message: 'Tu cuenta se elimina en 30 días. Si volvés a entrar, se restaura.',
+			okLabel: 'Dar de baja',
+			danger: true
+		});
+		if (!ok) return;
+		enviando = 'baja';
+		try {
+			await cuentaApi.darDeBaja(claveBaja);
+			session.logout();
+			toast.show('success', 'Tu cuenta se elimina en 30 días. Si volvés a entrar, se restaura.');
+			await goto('/feed');
+		} catch (e) {
+			toast.show('error', e instanceof Error ? e.message : 'No se pudo dar de baja');
+		} finally {
+			enviando = null;
+		}
+	}
+
 	onMount(() => {
 		if (session.listo && !session.autenticado) void goto('/login?redirect=/cuenta');
 	});
@@ -117,6 +146,17 @@
 		<div class="mt-2 flex flex-col gap-2">
 			<Field label="Teléfono nuevo"><input type="tel" bind:value={telefono} autocomplete="tel" /></Field>
 			<Button variant="brand" loading={enviando === 'tel'} onclick={() => void cambiarTelefono()}>Cambiar teléfono</Button>
+		</div>
+	</section>
+
+	<section class="mt-4 rounded-md border border-danger bg-paper-raised p-4">
+		<h2 class="font-bold text-danger">Dar de baja mi cuenta</h2>
+		<p class="mt-1 text-body text-ink-600">
+			Tu cuenta se elimina en 30 días. Si volvés a entrar, se restaura.
+		</p>
+		<div class="mt-2 flex flex-col gap-2">
+			<Field label="Confirmá con tu clave"><input type="password" bind:value={claveBaja} autocomplete="current-password" /></Field>
+			<Button variant="danger" loading={enviando === 'baja'} onclick={() => void darDeBaja()}>Dar de baja</Button>
 		</div>
 	</section>
 </main>

@@ -129,9 +129,9 @@ export async function cambiarRol(
 	return fila as Record<string, unknown>;
 }
 
-// Baja lógica; al último admin es 409. Libera la parcela sin mover a nadie,
-// revoca las sesiones (tokens) y oculta perfil/postas/caja (AUTH-12 inexistente:
-// sin motivo de baja → se deja 'reservada', ver parcelas.ts).
+// Baja lógica por admin; al último admin es 409. Libera la parcela sin mover
+// a nadie, revoca las sesiones (tokens) y oculta perfil/postas/caja.
+// AUTH-12: motivo 'admin' — el login no la restaura sola (solo la voluntaria).
 export async function darDeBaja(id: string): Promise<void> {
 	if (await esUltimoAdmin(id)) {
 		throw new HTTPException(409, {
@@ -141,7 +141,7 @@ export async function darDeBaja(id: string): Promise<void> {
 	await orm().transaction(async (t) => {
 		const devueltas = await t
 			.update(users)
-			.set({ deleted: true, deletedAt: sql`now()` })
+			.set({ deleted: true, deletedAt: sql`now()`, bajaMotivo: 'admin' })
 			.where(and(eq(users.id, id), eq(users.deleted, false)))
 			.returning({ id: users.id });
 		if (devueltas.length === 0) throw new HTTPException(404, { message: 'No encontrado' });
@@ -155,7 +155,7 @@ export async function darDeBaja(id: string): Promise<void> {
 export async function restaurar(id: string): Promise<Record<string, unknown>> {
 	const devueltas = await orm()
 		.update(users)
-		.set({ deleted: false, deletedAt: null })
+		.set({ deleted: false, deletedAt: null, bajaMotivo: null })
 		.where(eq(users.id, id))
 		.returning({ id: users.id });
 	if (devueltas.length === 0) throw new HTTPException(404, { message: 'No encontrado' });

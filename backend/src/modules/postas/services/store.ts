@@ -100,11 +100,13 @@ export function normalizarFilaExport(r: Record<string, unknown>): PostaRow {
 	return normalizarFila(r);
 }
 
-/** Filtro de vigencia del feed activo (no borrada, no resuelta, no vencida). */
+/** Filtro de vigencia del feed activo (no borrada, no resuelta, no vencida, autor activo).
+ * AUTH-12: las postas de cuentas dadas de baja no se muestran (el perfil ya da 404). */
 export function vigente() {
 	return and(
 		eq(postas.deleted, false),
 		eq(postas.resolved, false),
+		eq(users.deleted, false),
 		or(isNull(postas.expiresAt), gt(postas.expiresAt, sql`now()`))
 	);
 }
@@ -141,13 +143,14 @@ export async function postaActivaPorId(id: string): Promise<PostaRow | null> {
 	return filas[0] ? normalizarFila(filas[0] as Record<string, unknown>) : null;
 }
 
-/** Detalle sin filtro de resuelta (vigente aunque resuelta). */
+/** Detalle sin filtro de resuelta (vigente aunque resuelta; autor activo: AUTH-12). */
 export async function postaDetallePorId(id: string): Promise<PostaRow | null> {
 	const filas = await baseFeed()
 		.where(
 			and(
 				eq(postas.id, id),
 				eq(postas.deleted, false),
+				eq(users.deleted, false),
 				or(isNull(postas.expiresAt), gt(postas.expiresAt, sql`now()`))
 			)
 		)
@@ -491,7 +494,7 @@ export async function listarActivas(
 		.orderBy(sql`"postas"."created_at" DESC`)
 		.limit(limit)
 		.offset(offset);
-	const conteo = await orm().select({ total: sql<string>`COUNT(*)`.as('total') }).from(postas).where(vigente());
+	const conteo = await orm().select({ total: sql<string>`COUNT(*)`.as('total') }).from(postas).innerJoin(users, eq(users.id, postas.authorId)).where(vigente());
 	return {
 		filas: (filas as Record<string, unknown>[]).map(normalizarFila),
 		total: String(conteo[0]?.total ?? '0')

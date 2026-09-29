@@ -85,6 +85,13 @@
       "when": 1790941200003,
       "tag": "0015_notificaciones",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1790941200004,
+      "tag": "0016_baja_motivo",
+      "breakpoints": true
     }
   ]
 }

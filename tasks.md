@@ -661,7 +661,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-12 — Dar de baja mi cuenta
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** AUTH-05, MAPA-01
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** AUTH-05, MAPA-01
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `users.deleted` y `deleted_at`; el admin da de baja con `DELETE /admin/users/:id` (baja lógica).

@@ -24,12 +24,14 @@ export interface RegisterResult {
 	user_id: string;
 }
 
-/** Respuesta de POST /login: identidad completa; la sesión queda en cookie posta_sid. */
+/** Respuesta de POST /login: identidad completa; la sesión queda en cookie posta_sid.
+ *  `restaurada` solo viene cuando el login revirtió una baja voluntaria vigente (AUTH-12). */
 export interface LoginResult {
 	user_id: string;
 	username: string;
 	tipo_cuenta: string;
 	rol: string;
+	restaurada?: boolean;
 }
 
 /** Respuesta de GET /auth/me: identidad completa de la sesión vigente. */
@@ -127,7 +129,11 @@ export const cuentaApi = {
 
 	/** Cambia el teléfono; queda sin verificar. */
 	cambiarTelefono: (phone: string): Promise<{ phone: string }> =>
-		http.patch<{ phone: string }>('/me/phone', { phone })
+		http.patch<{ phone: string }>('/me/phone', { phone }),
+
+	/** Baja voluntaria (AUTH-12): verifica la clave, revoca todo y reserva la caja 30 días. */
+	darDeBaja: (password: string): Promise<{ baja: boolean; dias_restaurar: number }> =>
+		http.del<{ baja: boolean; dias_restaurar: number }>('/me', { password })
 };
 /** Salida del pedido de recovery: segundos hasta que vence (60 min = 3600). */
 export interface RecoveryRequestResult {
