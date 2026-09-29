@@ -1,7 +1,9 @@
 // TYPE: Functional
-// ROLE: Endpoints de grupos: alta, lectura pública, edición y baja.
-// RESPONSIBILITY: Validar borde HTTP y permisos (dueño o admin edita; solo dueño da de baja).
-// MAIN OPERATION: gruposRoutes monta POST /grupos, GET/PATCH/DELETE /grupos/:slug.
+// ROLE: Endpoints de grupos: alta, lectura pública, edición, baja y membresías.
+// RESPONSIBILITY: Validar borde HTTP y permisos (dueño o admin edita; solo dueño da de baja;
+// gestores administran miembros; cada uno ve y mueve lo propio).
+// MAIN OPERATION: gruposRoutes monta POST /grupos, GET/PATCH/DELETE /grupos/:slug y
+// las rutas de membresía (solicitar/invitar/aceptar/rechazar/salir/miembros/transferir/membresia).
 
 import { eq } from 'drizzle-orm';
 import * as v from 'valibot';
@@ -12,6 +14,20 @@ import { roles, users } from '../../schema.ts';
 import { exigirOrigen, requerirSesion, usuarioDe } from '../auth/guard.ts';
 import { handler } from '../../utils/handlers.ts';
 import { bajaGrupo, crearGrupo, editarGrupo, grupoIdPorSlug, grupoPublico, puedeEditarGrupo } from './service.ts';
+import {
+	aceptarMiembro,
+	cambiarRol,
+	grupoVigenteId,
+	invitarMiembro,
+	listarMiembros,
+	miMembresia,
+	puedeActuarComo,
+	quitarMiembro,
+	rechazarMiembro,
+	salirGrupo,
+	solicitarEntrar,
+	transferirGrupo
+} from './miembros.ts';
 
 const CrearInput = v.object({ slug: v.string(), nombre: v.string(), bio: v.optional(v.unknown()), foto_url: v.optional(v.unknown()), tipo: v.optional(v.unknown()) });
 const SlugParam = v.object({ slug: v.pipe(v.string(), v.minLength(1)) });
@@ -64,11 +80,146 @@ const bajaHandler = handler({
 	}
 });
 
+const UsernameInput = v.object({ username: v.pipe(v.string(), v.minLength(1)) });
+const UsernameOpcional = v.object({ username: v.optional(v.pipe(v.string(), v.minLength(1))) });
+const RolInput = v.object({ rol: v.picklist(['owner', 'admin', 'miembro']) });
+
+// Contexto de permiso del actor sobre el grupo vigente (404 si no existe).
+async function contextoGrupo(slug: string, userId: string) {
+	const gid = await grupoVigenteId(slug);
+	const admin = await esAdmin(userId);
+	const gestor = await puedeActuarComo(userId, gid, 'gestionar', admin);
+	const { grupoMiembros } = await import('../../schema.ts');
+	const { and, eq: eq2 } = await import('drizzle-orm');
+	const m = await orm().select({ rol: grupoMiembros.rol, estado: grupoMiembros.estado }).from(grupoMiembros).where(and(eq2(grupoMiembros.grupoId, gid), eq2(grupoMiembros.userId, userId))).limit(1);
+	return { gid, admin, gestor, propio: m[0] ?? null };
+}
+
+const solicitarHandler = handler({
+	params: SlugParam,
+	handler: async (c, { params }) => {
+		const me = usuarioDe(c);
+		const { gid } = await contextoGrupo(params.slug, me.userId);
+		await solicitarEntrar(gid, me.userId);
+		return c.json({ ok: true }, 201);
+	}
+});
+
+const invitarHandler = handler({
+	params: SlugParam,
+	body: UsernameInput,
+	handler: async (c, { params, body }) => {
+		const me = usuarioDe(c);
+		const { gid, admin, gestor } = await contextoGrupo(params.slug, me.userId);
+		if (!gestor && !admin) throw new HTTPException(403, { message: 'Prohibido' });
+		await invitarMiembro(gid, (body as { username: string }).username.trim());
+		return c.json({ ok: true }, 201);
+	}
+});
+
+const aceptarHandler = handler({
+	params: SlugParam,
+	body: UsernameOpcional,
+	handler: async (c, { params, body }) => {
+		const me = usuarioDe(c);
+		const { gid, admin, gestor } = await contextoGrupo(params.slug, me.userId);
+		const username = (body as { username?: string })?.username?.trim() || undefined;
+		await aceptarMiembro(gid, me.userId, username, gestor || admin);
+		return c.json({ ok: true }, 200);
+	}
+});
+
+const rechazarHandler = handler({
+	params: SlugParam,
+	body: UsernameOpcional,
+	handler: async (c, { params, body }) => {
+		const me = usuarioDe(c);
+		const { gid, admin, gestor } = await contextoGrupo(params.slug, me.userId);
+		const username = (body as { username?: string })?.username?.trim() || undefined;
+		await rechazarMiembro(gid, me.userId, username, gestor || admin);
+		return c.json({ ok: true }, 200);
+	}
+});
+
+const salirHandler = handler({
+	params: SlugParam,
+	handler: async (c, { params }) => {
+		const me = usuarioDe(c);
+		const { gid } = await contextoGrupo(params.slug, me.userId);
+		await salirGrupo(gid, me.userId);
+		return c.json({ ok: true }, 200);
+	}
+});
+
+const quitarHandler = handler({
+	params: v.object({ slug: v.pipe(v.string(), v.minLength(1)), username: v.pipe(v.string(), v.minLength(1)) }),
+	handler: async (c, { params }) => {
+		const me = usuarioDe(c);
+		const { gid, admin, gestor } = await contextoGrupo(params.slug, me.userId);
+		if (!gestor && !admin) throw new HTTPException(403, { message: 'Prohibido' });
+		await quitarMiembro(gid, params.username);
+		return c.json({ ok: true }, 200);
+	}
+});
+
+const rolHandler = handler({
+	params: v.object({ slug: v.pipe(v.string(), v.minLength(1)), username: v.pipe(v.string(), v.minLength(1)) }),
+	body: RolInput,
+	handler: async (c, { params, body }) => {
+		const me = usuarioDe(c);
+		const { gid, admin, gestor, propio } = await contextoGrupo(params.slug, me.userId);
+		if (!gestor && !admin) throw new HTTPException(403, { message: 'Prohibido' });
+		await cambiarRol(gid, me.userId, params.username, (body as { rol: 'owner' | 'admin' | 'miembro' }).rol, propio?.rol === 'owner' || admin);
+		return c.json({ ok: true }, 200);
+	}
+});
+
+const transferirHandler = handler({
+	params: SlugParam,
+	body: UsernameInput,
+	handler: async (c, { params, body }) => {
+		const me = usuarioDe(c);
+		const { gid, propio } = await contextoGrupo(params.slug, me.userId);
+		if (propio?.rol !== 'owner') throw new HTTPException(403, { message: 'Prohibido' });
+		await transferirGrupo(gid, me.userId, (body as { username: string }).username.trim());
+		return c.json({ ok: true }, 200);
+	}
+});
+
+const miembrosHandler = handler({
+	params: SlugParam,
+	handler: async (c, { params }) => {
+		const me = usuarioDe(c);
+		const { gid, admin, gestor } = await contextoGrupo(params.slug, me.userId);
+		if (!gestor && !admin) throw new HTTPException(403, { message: 'Prohibido' });
+		return c.json(await listarMiembros(gid), 200);
+	}
+});
+
+const membresiaHandler = handler({
+	params: SlugParam,
+	handler: async (c, { params }) => {
+		const me = usuarioDe(c);
+		const gid = await grupoVigenteId(params.slug);
+		return c.json({ membresia: await miMembresia(gid, me.userId) }, 200);
+	}
+});
+
 export function gruposRoutes(): Hono {
 	const app = new Hono();
 	app.post('/grupos', exigirOrigen, requerirSesion, ...crearHandler);
 	app.get('/grupos/:slug', ...verHandler);
 	app.patch('/grupos/:slug', exigirOrigen, requerirSesion, ...editarHandler);
 	app.delete('/grupos/:slug', exigirOrigen, requerirSesion, ...bajaHandler);
+	app.post('/grupos/:slug/solicitar', exigirOrigen, requerirSesion, ...solicitarHandler);
+	app.post('/grupos/:slug/invitar', exigirOrigen, requerirSesion, ...invitarHandler);
+	app.post('/grupos/:slug/aceptar', exigirOrigen, requerirSesion, ...aceptarHandler);
+	app.post('/grupos/:slug/rechazar', exigirOrigen, requerirSesion, ...rechazarHandler);
+	app.delete('/grupos/:slug/salir', exigirOrigen, requerirSesion, ...salirHandler);
+	app.delete('/grupos/:slug/miembros/:username', exigirOrigen, requerirSesion, ...quitarHandler);
+	app.patch('/grupos/:slug/miembros/:username', exigirOrigen, requerirSesion, ...rolHandler);
+	app.post('/grupos/:slug/transferir', exigirOrigen, requerirSesion, ...transferirHandler);
+	app.get('/grupos/:slug/miembros', requerirSesion, ...miembrosHandler);
+	app.get('/grupos/:slug/membresia', requerirSesion, ...membresiaHandler);
 	return app;
 }

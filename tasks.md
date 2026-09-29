@@ -1093,7 +1093,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### GRUP-02 — Miembros, invitaciones y roles
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 4 · **Depende de:** GRUP-01
+**Estado:** Done · **Alcance:** TFI · **Horas:** 4 · **Depende de:** GRUP-01
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existe (los grupos todavía no existen: GRUP-01).

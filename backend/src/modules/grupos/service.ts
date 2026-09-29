@@ -47,11 +47,11 @@ export async function grupoPublico(slug: string) {
 	return { slug: row.slug, nombre: row.nombre, bio: row.bio ?? null, foto_url: row.fotoUrl ?? null, tipo: row.tipo, plot: par[0] ? { x: par[0].x, y: par[0].y } : null, atributos: (vis.get(row.id) ?? []).map((a) => ({ clave: a.clave, valor: a.valor })) };
 }
 
-// Propósito: decidir si un usuario puede editar (owner o admin del sitio). GRUP-02 definirá roles finos.
+// Propósito: decidir si un usuario puede editar (owner o admin del grupo, o admin del sitio).
+// Delega en puedeActuarComo (GRUP-02): un solo chequeo para editar, gestionar y publicar.
 export async function puedeEditarGrupo(userId: string, grupoId: string, esAdmin: boolean): Promise<boolean> {
-	if (esAdmin) return true;
-	const m = await orm().select({ rol: grupoMiembros.rol }).from(grupoMiembros).where(and(eq(grupoMiembros.grupoId, grupoId), eq(grupoMiembros.userId, userId), eq(grupoMiembros.estado, 'activo'))).limit(1);
-	return m[0]?.rol === 'owner' || m[0]?.rol === 'admin';
+	const { puedeActuarComo } = await import('./miembros.ts');
+	return puedeActuarComo(userId, grupoId, 'editar', esAdmin);
 }
 
 export async function grupoIdPorSlug(slug: string): Promise<string | null> {

@@ -36,6 +36,13 @@
       "when": 1790650652666,
       "tag": "0005_grupos",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1790650652667,
+      "tag": "0006_grupo_miembros_roles",
+      "breakpoints": true
     }
   ]
 }

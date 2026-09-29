@@ -316,7 +316,8 @@ export const grupos = pgTable(
 	(t) => [uniqueIndex('uq_grupos_slug_ci').on(sql`lower(${t.slug})`)]
 );
 
-// Miembros del grupo (GRUP-01 mínimo: solo owner al crear; roles/invitaciones en GRUP-02).
+// Miembros del grupo (GRUP-02: rol owner|admin|miembro, estado activo|invitado|solicitud;
+// único (grupo_id, user_id); checks en migración 0006).
 export const grupoMiembros = pgTable(
 	'grupo_miembros',
 	{
@@ -327,9 +328,10 @@ export const grupoMiembros = pgTable(
 		userId: uuid('user_id')
 			.notNull()
 			.references(() => users.id, { onDelete: 'cascade' }),
-		rol: text('rol').notNull().default('owner'),
+		rol: text('rol').notNull().default('miembro'),
 		estado: text('estado').notNull().default('activo'),
-		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
 	},
 	(t) => [uniqueIndex('uq_grupo_miembros_grupo_user').on(t.grupoId, t.userId)]
 );

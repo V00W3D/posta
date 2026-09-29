@@ -106,5 +106,49 @@ export const worldApi = {
 
 	/** Grupo público por slug (reusa la vista de perfil). */
 	grupoDe: (slug: string): Promise<PerfilPublico & { slug: string; nombre: string; tipo?: string; plot?: { x: number; y: number } | null }> =>
-		http.get(`/grupos/${encodeURIComponent(slug)}`)
+		http.get(`/grupos/${encodeURIComponent(slug)}`),
+
+	/** Mi vínculo con el grupo (requiere sesión; null = sin vínculo). */
+	membresiaDe: (slug: string): Promise<{ membresia: { rol: string; estado: string } | null }> =>
+		http.get(`/grupos/${encodeURIComponent(slug)}/membresia`),
+
+	/** Pedir entrar al grupo (requiere sesión). */
+	solicitarGrupo: (slug: string): Promise<{ ok: true }> =>
+		http.post(`/grupos/${encodeURIComponent(slug)}/solicitar`, {}),
+
+	/** Salir del grupo (requiere sesión). */
+	salirGrupo: (slug: string): Promise<{ ok: true }> =>
+		http.del(`/grupos/${encodeURIComponent(slug)}/salir`),
+
+	/** Miembros del grupo (solo gestores). */
+	miembrosDe: (slug: string): Promise<Array<{ username: string; rol: string; estado: string }>> =>
+		http.get(`/grupos/${encodeURIComponent(slug)}/miembros`),
+
+	/** Invitar por username (solo gestores). */
+	invitarA: (slug: string, username: string): Promise<{ ok: true }> =>
+		http.post(`/grupos/${encodeURIComponent(slug)}/invitar`, { username }),
+
+	/** Aceptar mi propia invitación (sin username). */
+	aceptarInvitacion: (slug: string): Promise<{ ok: true }> =>
+		http.post(`/grupos/${encodeURIComponent(slug)}/aceptar`, {}),
+
+	/** Aceptar solicitud o invitación por username (solo gestores). */
+	aceptarA: (slug: string, username: string): Promise<{ ok: true }> =>
+		http.post(`/grupos/${encodeURIComponent(slug)}/aceptar`, { username }),
+
+	/** Rechazar solicitud o invitación por username (solo gestores). */
+	rechazarA: (slug: string, username: string): Promise<{ ok: true }> =>
+		http.post(`/grupos/${encodeURIComponent(slug)}/rechazar`, { username }),
+
+	/** Quitar miembro activo por username (solo gestores). */
+	quitarDe: (slug: string, username: string): Promise<{ ok: true }> =>
+		http.del(`/grupos/${encodeURIComponent(slug)}/miembros/${encodeURIComponent(username)}`),
+
+	/** Cambiar rol de un miembro (solo gestores; owner solo lo da un owner). */
+	rolDe: (slug: string, username: string, rol: string): Promise<{ ok: true }> =>
+		http.patch(`/grupos/${encodeURIComponent(slug)}/miembros/${encodeURIComponent(username)}`, { rol }),
+
+	/** Transferir la propiedad a un miembro (solo el dueño). */
+	transferirGrupo: (slug: string, username: string): Promise<{ ok: true }> =>
+		http.post(`/grupos/${encodeURIComponent(slug)}/transferir`, { username })
 };
