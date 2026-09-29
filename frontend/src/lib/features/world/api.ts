@@ -109,6 +109,18 @@ export const worldApi = {
 	perfilDe: (username: string): Promise<PerfilPublico> =>
 		http.get<PerfilPublico>(`/usuarios/${encodeURIComponent(username)}/perfil`),
 
+	/** Estado de mi vínculo con un usuario (sigue|pendiente|ninguno + cercano). */
+	vinculoDe: (username: string): Promise<{ estado: string; cercano: boolean }> =>
+		http.get<{ estado: string; cercano: boolean }>(`/usuarios/${encodeURIComponent(username)}/vinculo`),
+
+	/** Seguir a un usuario (idempotente; 201 nuevo, 200 ya seguido). */
+	seguirA: (username: string): Promise<{ estado: string; cercano: boolean }> =>
+		http.post<{ estado: string; cercano: boolean }>(`/usuarios/${encodeURIComponent(username)}/seguir`, {}),
+
+	/** Dejar de seguir (idempotente, 204). */
+	dejarDeSeguir: (username: string): Promise<void> =>
+		http.del(`/usuarios/${encodeURIComponent(username)}/seguir`),
+
 	/** Datos visibles de un usuario (para el seleccionado del mapa). */
 	atributosDe: (username: string): Promise<Atributo[]> =>
 		http.get<Atributo[]>(`/usuarios/${encodeURIComponent(username)}/atributos`),

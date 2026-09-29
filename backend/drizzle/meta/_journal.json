@@ -71,6 +71,13 @@
       "when": 1790941200001,
       "tag": "0011_interacciones",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1790941200002,
+      "tag": "0014_vinculos",
+      "breakpoints": true
     }
   ]
 }

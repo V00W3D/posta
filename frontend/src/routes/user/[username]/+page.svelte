@@ -14,6 +14,7 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
 	import PerfilVista from '$lib/features/world/PerfilVista.svelte';
+	import BotonSeguir from '$lib/features/world/BotonSeguir.svelte';
 	import EditarPerfil from '$lib/features/world/EditarPerfil.svelte';
 	import { session } from '$lib/stores/session.svelte';
 
@@ -110,6 +111,9 @@
 			insignia={perfil.tipo_cuenta}
 			verificado={Boolean(perfil.email_verificado || perfil.telefono_verificado)}
 		/>
+		<div class="mt-3">
+			<BotonSeguir username={perfil.username} />
+		</div>
 		{#if postas.length > 0}
 			<p class="mt-3 text-body text-ink-700">
 				Para hablarle, abrí una de sus postas y escribile en el chat de ahí.

@@ -341,3 +341,25 @@ export const grupoMiembros = pgTable(
 	},
 	(t) => [uniqueIndex('uq_grupo_miembros_grupo_user').on(t.grupoId, t.userId)]
 );
+
+// Vínculos entre usuarios (SOC-01): sigue|cercano|bloqueo|silencio,
+// pendiente|aceptado; único (origen, destino, tipo); CHECK sin autoseguimiento.
+export const vinculos = pgTable(
+	'vinculos',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		origenId: uuid('origen_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		destinoId: uuid('destino_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		tipo: text('tipo').notNull(),
+		estado: text('estado').notNull().default('aceptado'),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		uniqueIndex('uq_vinculos_origen_destino_tipo').on(t.origenId, t.destinoId, t.tipo),
+		index('idx_vinculos_destino_tipo_estado').on(t.destinoId, t.tipo, t.estado)
+	]
+);

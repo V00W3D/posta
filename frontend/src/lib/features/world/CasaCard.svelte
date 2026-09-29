@@ -12,6 +12,7 @@
 import { onMount } from 'svelte';
 import { goto } from '$app/navigation';
 import EmpresaTienda from '$lib/features/world/EmpresaTienda.svelte';
+import BotonSeguir from '$lib/features/world/BotonSeguir.svelte';
 import type { Parcela } from '$lib/features/world/api';
 import { urlSegura } from '$lib/utils/format';
 
@@ -111,6 +112,11 @@ onMount(() => btnCerrar?.focus());
 			{esGrupo ? 'Visitar grupo' : 'Visitar perfil'}
 		</button>
 	</div>
+	{#if !esGrupo}
+		<div class="mt-2">
+			<BotonSeguir username={parcela.username} />
+		</div>
+	{/if}
 </div>
 
 <style>
