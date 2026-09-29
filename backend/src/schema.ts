@@ -107,6 +107,9 @@ export const userAtributos = pgTable(
 		clave: text('clave').notNull(),
 		valor: text('valor').notNull(),
 		visible: boolean('visible').notNull().default(true),
+		// GRUP-01 no existe: owner preparado nullable sin uso (hoy siempre usuario dueño = user_id).
+		ownerTipo: text('owner_tipo'),
+		ownerId: uuid('owner_id'),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 	},
 	(t) => [uniqueIndex('uq_user_atributos_user_clave').on(t.userId, t.clave)]

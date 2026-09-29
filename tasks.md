@@ -749,7 +749,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### PERF-03 — Atributos del perfil (claves libres con visibilidad por dato)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-02
+**Estado:** Doing · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-02
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** tabla `user_atributos` (clave, valor, visible; único por usuario y clave); `PUT/GET /cuenta/atributos`; `GET /usuarios/:username/atributos`; `MisDatos.svelte`; máximo 20; 1–30 caracteres; claves normalizadas (trim y minúsculas). `reemplazarAtributos` borra e inserta en dos consultas sueltas.

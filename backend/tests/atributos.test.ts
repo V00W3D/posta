@@ -109,6 +109,27 @@ describe('atributos (db)', () => {
 		expect((borra.body as { bio: null }).bio).toBeNull();
 		expect((await req('/cuenta/bio', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ bio: 'hola' }) })).status).toBe(401);
 	});
+	gate('PERF-03: fallo no borra lo anterior; 400 con índice+campo; oculto fuera de mapa', async () => {
+		const auth = { 'content-type': 'application/json', cookie };
+		const base = [{ clave: 'mate', valor: 'amargo', visible: true }];
+		expect((await req('/cuenta/atributos', { method: 'PUT', headers: auth, body: JSON.stringify({ atributos: base }) })).status).toBe(200);
+		const dup = await req('/cuenta/atributos', { method: 'PUT', headers: auth, body: JSON.stringify({ atributos: [{ clave: 'Mate', valor: 'dulce' }, { clave: ' mate ', valor: 'otro' }] }) });
+		expect(dup.status).toBe(400);
+		expect(JSON.stringify(dup.body)).toMatch('atributos[1].clave');
+		const largo = await req('/cuenta/atributos', { method: 'PUT', headers: auth, body: JSON.stringify({ atributos: [{ clave: 'x'.repeat(31), valor: 'v' }] }) });
+		expect(largo.status).toBe(400);
+		expect(JSON.stringify(largo.body)).toMatch('atributos[0].clave');
+		const veintiuno = await req('/cuenta/atributos', { method: 'PUT', headers: auth, body: JSON.stringify({ atributos: Array.from({ length: 21 }, (_, i) => ({ clave: `k${i}`, valor: 'v' })) }) });
+		expect(veintiuno.status).toBe(400);
+		const propio = await req('/cuenta/atributos', { headers: auth });
+		expect((propio.body as Array<{ clave: string }>).map((a) => a.clave)).toContain('mate');
+		await req('/cuenta/atributos', { method: 'PUT', headers: auth, body: JSON.stringify({ atributos: [{ clave: 'mate', valor: 'amargo', visible: true }, { clave: 'secreto2', valor: 'zzz', visible: false }] }) });
+		const pub2 = await req(`/usuarios/${U}/atributos`);
+		expect((pub2.body as Array<{ clave: string }>).map((a) => a.clave)).not.toContain('secreto2');
+		const plots2 = await req('/world/plots');
+		const mio2 = (plots2.body as Array<{ username: string; atributos: Array<{ clave: string }> }>).find((p) => p.username === U);
+		expect((mio2?.atributos ?? []).map((a) => a.clave)).not.toContain('secreto2');
+	});
 });
 
 beforeAll(() => {

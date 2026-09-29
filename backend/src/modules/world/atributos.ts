@@ -24,12 +24,15 @@ export function campo400(e: unknown): never {
 	throw e;
 }
 
-// Reemplaza el set completo del dueño: borra e inserta lo validado.
+// Reemplaza el set completo del dueño en una transacción: si falla el
+// insert, no se pierde lo anterior (el delete y los inserts van juntos).
 export async function reemplazarAtributos(userId: string, items: Atributo[]): Promise<Atributo[]> {
 	const db = orm();
-	await db.delete(userAtributos).where(eq(userAtributos.userId, userId));
-	if (items.length > 0)
-		await db.insert(userAtributos).values(items.map((a) => ({ userId, ...a })));
+	await db.transaction(async (t) => {
+		await t.delete(userAtributos).where(eq(userAtributos.userId, userId));
+		if (items.length > 0)
+			await t.insert(userAtributos).values(items.map((a) => ({ userId, ...a })));
+	});
 	return items;
 }
 

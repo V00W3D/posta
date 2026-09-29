@@ -11,12 +11,8 @@
 	import { worldApi } from '$lib/features/world/api';
 	import { urlSegura } from '$lib/utils/format';
 	import { validateBio, validateFoto } from '$lib/utils/validation';
-	import {
-		MAX_ATRIBUTOS,
-		normalizarSet,
-		validarSetAtributos,
-		type AtributoEdit
-	} from '$lib/features/world/atributos';
+	import { MAX_ATRIBUTOS, type AtributoEdit } from '$lib/features/world/atributos';
+	import { chequearAtributosSet, ErrorCampo } from 'posta-shared';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -86,12 +82,14 @@
 			toast.show('error', malFoto);
 			return;
 		}
-		const mal = validarSetAtributos(filas);
-		if (mal) {
-			toast.show('error', mal);
+		// Valida con el esquema compartido (misma regla y campo que la API).
+		try {
+			chequearAtributosSet(filas);
+		} catch (err) {
+			toast.show('error', err instanceof ErrorCampo ? `${err.campo}: ${err.message}` : 'Revisá tus datos');
 			return;
 		}
-		guardar.run(normalizarSet(filas));
+		guardar.run(filas);
 	}
 
 	// Propósito: guarda solo la foto (PATCH /cuenta/foto); la tapa del cubo
@@ -191,6 +189,7 @@
 						<Input label="Clave" bind:value={f.clave} maxlength={30} required placeholder="Ej.: comida favorita" />
 						<Input label="Valor" bind:value={f.valor} maxlength={30} required placeholder="Ej.: guiso" />
 					</div>
+					<p class="mt-1 text-caption text-ink-600">{f.clave.trim().length}/30 · {f.valor.trim().length}/30</p>
 					<label class="mt-2 flex min-h-[44px] cursor-pointer items-center gap-2 text-body text-ink-700">
 						<input type="checkbox" bind:checked={f.visible} class="h-5 w-5 accent-brand" />
 						Visible en el mapa
