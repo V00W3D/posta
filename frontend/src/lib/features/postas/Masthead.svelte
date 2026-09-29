@@ -10,9 +10,10 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import { goto } from '$app/navigation';
 	import { session } from '$lib/stores/session.svelte';
+	import { avisos } from '$lib/stores/avisos.svelte';
 	import { authApi } from '$lib/features/auth/api';
 	import { toast } from '$lib/stores/toast.svelte';
-	import { LogOut } from '@lucide/svelte';
+	import { LogOut, Bell } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 
 	interface Props {
@@ -66,6 +67,16 @@
 				{/if}
 				<a href="/verify" class="text-caption underline hover:text-brand">Verificar</a>
 				<a href="/admin" class="text-caption underline hover:text-brand">Admin</a>
+				<a
+					href="/notificaciones"
+					class="relative text-caption underline hover:text-brand"
+					aria-label={avisos.sinLeer > 0 ? `${avisos.sinLeer} avisos sin leer` : 'Avisos'}
+				>
+					<Bell size={15} />
+					{#if avisos.sinLeer > 0}
+						<span class="absolute -top-2 -right-2 bg-brand px-1 text-caption font-semibold text-on-brand">{avisos.sinLeer}</span>
+					{/if}
+				</a>
 				<Button variant="ghost" size="sm" onclick={salir} aria-label="Cerrar sesión">
 					<LogOut size={15} />
 					<span>Salir</span>

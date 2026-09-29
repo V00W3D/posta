@@ -6,7 +6,12 @@
 import { Hono } from 'hono';
 import { UsernameSchema } from 'posta-shared';
 import * as v from 'valibot';
-import { handler } from '../../utils/handlers.ts';
+import { handler, paginacion, PaginacionQuery, UuidParam } from '../../utils/handlers.ts';
+import { eq, and, sql } from 'drizzle-orm';
+import { HTTPException } from 'hono/http-exception';
+import { orm } from '../../config/pgsql.ts';
+import { notificaciones } from '../../schema.ts';
+import { contarSinLeer, listarNotifs } from './notificaciones.ts';
 import { exigirOrigen, requerirSesion, usuarioDe, usuarioOpcional } from '../auth/guard.ts';
 import { limitar } from '../auth/services/limites.ts';
 import { bloquear, desbloquear, desilenciar, desvincular, estadoDe, silenciar, silenciadosDe, silenciadosUsernames, bloqueadosDe, vincular } from './vinculos.ts';
@@ -20,6 +25,15 @@ const seguirHandler = handler({
 		const me = usuarioDe(c);
 		const antes = await estadoDe(me.userId, params.username);
 		const r = await vincular(me.userId, params.username, 'sigue');
+		if (antes.estado !== 'sigue') {
+			try {
+				const { sql } = await import('drizzle-orm');
+				const { users } = await import('../../schema.ts');
+				const { notificar } = await import('./notificaciones.ts');
+				const f = await orm().select({ id: users.id }).from(users).where(sql`lower(${users.username}) = lower(${params.username})`).limit(1);
+				if (f[0]) await notificar({ destinatario: f[0].id, tipo: 'seguidor_nuevo', actor: me.userId, agrupaClave: `seg:${f[0].id}` });
+			} catch { /* el vínculo ya quedó; el aviso es secundario */ }
+		}
 		return c.json(r, antes.estado === 'sigue' ? 200 : 201);
 	}
 });
@@ -75,5 +89,21 @@ export function socialRoutes(): Hono {
 	app.delete('/usuarios/:username/silenciar', exigirOrigen, requerirSesion, ...handler({ params: UsernameParam, handler: async (c, { params }) => { await desilenciar(usuarioDe(c).userId, params.username); return c.body(null, 204); } }));
 	app.get('/cuenta/bloqueados', requerirSesion, ...handler({ handler: async (c) => c.json(await bloqueadosDe(usuarioDe(c).userId), 200) }));
 	app.get('/cuenta/silenciados', requerirSesion, ...handler({ handler: async (c) => c.json(await silenciadosUsernames(usuarioDe(c).userId), 200) }));
+	// SOC-06: lista paginada propia, contador y marcar leídas (ajena → 404).
+	app.get('/notificaciones', requerirSesion, ...handler({ query: PaginacionQuery, handler: async (c, { query }) => {
+		const { limit, offset } = paginacion(query);
+		return c.json(await listarNotifs(usuarioDe(c).userId, limit, offset), 200);
+	} }));
+	app.get('/notificaciones/contador', requerirSesion, ...handler({ handler: async (c) => c.json({ sin_leer: await contarSinLeer(usuarioDe(c).userId) }, 200) }));
+	app.patch('/notificaciones/:id/leida', exigirOrigen, requerirSesion, ...handler({ params: UuidParam, handler: async (c, { params }) => {
+		const me = usuarioDe(c).userId;
+		const r = await orm().update(notificaciones).set({ leidaAt: sql`now()` }).where(and(eq(notificaciones.id, params.id), eq(notificaciones.userId, me))).returning({ id: notificaciones.id });
+		if (!r[0]) throw new HTTPException(404, { message: 'No encontrado' });
+		return c.json({ ok: true }, 200);
+	} }));
+	app.post('/notificaciones/leer-todas', exigirOrigen, requerirSesion, ...handler({ handler: async (c) => {
+		await orm().update(notificaciones).set({ leidaAt: sql`now()` }).where(and(eq(notificaciones.userId, usuarioDe(c).userId), sql`${notificaciones.leidaAt} IS NULL`));
+		return c.json({ ok: true }, 200);
+	} }));
 	return app;
 }

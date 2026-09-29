@@ -363,3 +363,24 @@ export const vinculos = pgTable(
 		index('idx_vinculos_destino_tipo_estado').on(t.destinoId, t.tipo, t.estado)
 	]
 );
+
+// Notificaciones (SOC-06): un aviso por destinatario con actor y objeto
+// opcionales; agrupa_clave junta avisos parecidos ("3 se sumaron").
+// Retención 90 días: la purga la hará el job de INFRA-02 (pendiente).
+export const notificaciones = pgTable(
+	'notificaciones',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		userId: uuid('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		tipo: text('tipo').notNull(),
+		actorId: uuid('actor_id').references(() => users.id, { onDelete: 'set null' }),
+		objetoTipo: text('objeto_tipo'),
+		objetoId: text('objeto_id'),
+		agrupaClave: text('agrupa_clave'),
+		leidaAt: timestamp('leida_at', { withTimezone: true }),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [index('idx_notif_user_leida_created').on(t.userId, t.leidaAt, t.createdAt)]
+);

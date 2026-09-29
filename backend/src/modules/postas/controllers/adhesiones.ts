@@ -32,6 +32,12 @@ export const adherirHandler = handler({
 		const { bloqueadoEntre } = await import('../../social/vinculos.ts');
 		if (activa.author_id !== me.userId && (await bloqueadoEntre(me.userId, activa.author_id))) throw new HTTPException(403, { message: 'Prohibido' });
 		const nuevo = await adherir(me.userId, params.id, body.tipo, body.monto);
+		if (nuevo && activa.author_id !== me.userId) {
+			try {
+				const { notificar } = await import('../../social/notificaciones.ts');
+				await notificar({ destinatario: activa.author_id, tipo: 'adhesion', actor: me.userId, objetoTipo: 'posta', objetoId: params.id, agrupaClave: `adhesion:${params.id}` });
+			} catch { /* la adhesión ya quedó */ }
+		}
 		return c.json({ adherida: true, tipo: body.tipo }, nuevo ? 201 : 200);
 	}
 });

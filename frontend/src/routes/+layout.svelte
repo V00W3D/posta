@@ -2,6 +2,7 @@
 	import favicon from '$lib/assets/favicon.svg';
 	import { browser } from '$app/environment';
 	import { session } from '$lib/stores/session.svelte';
+	import { avisos } from '$lib/stores/avisos.svelte';
 	import '../app.css';
 	import ToastContainer from '$lib/design-system/primitives/ToastContainer.svelte';
 	import ConfirmHost from '$lib/design-system/primitives/ConfirmHost.svelte';
@@ -12,7 +13,7 @@
 	// sin redirigir); el canal entre pestañas queda suscripto en init.
 	if (browser) {
 		session.init();
-		void session.iniciar();
+		void session.iniciar().then(() => avisos.iniciar());
 	}
 </script>
 

@@ -80,6 +80,12 @@ export async function crearMensaje(
 		});
 	const msg = ins[0];
 	if (!msg) throw new HTTPException(500, { message: 'Error interno del servidor' });
+	if (autor && autor !== userId) {
+		try {
+			const { notificar } = await import('../../social/notificaciones.ts');
+			await notificar({ destinatario: autor, tipo: 'mensaje_posta', actor: userId, objetoTipo: 'posta', objetoId: id, agrupaClave: `msg:${id}` });
+		} catch { /* el mensaje ya quedó */ }
+	}
 	return { mensaje: msg as Record<string, unknown>, detecciones: leerMensaje(cuerpo) };
 }
 

@@ -1589,10 +1589,10 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación:**
 
-- [x] Test: tras bloquear, cada acción listada da 404 o 403 según corresponda.
-- [x] Test: bloquear borra los vínculos en ambos sentidos.
-- [x] Test: el silenciado no aparece en mi feed pero sí en el de otros.
-- [x] Test: el bloqueado no encuentra mi caja buscando en el mapa.
+- [ ] Test: tras bloquear, cada acción listada da 404 o 403 según corresponda.
+- [ ] Test: bloquear borra los vínculos en ambos sentidos.
+- [ ] Test: el silenciado no aparece en mi feed pero sí en el de otros.
+- [ ] Test: el bloqueado no encuentra mi caja buscando en el mapa.
 
 ---
 
@@ -1690,8 +1690,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### SOC-06 — Notificaciones
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 4 · **Depende de:** FUND-04, SOC-01
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** Ext · **Horas:** 4 · **Depende de:** FUND-04, SOC-01
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 
 **En el repo hoy:** no existe. El tablero en vivo se dio de baja (CHANGELOG 2026.09.27) y no hay canal de tiempo real; ver INFRA-04.
 

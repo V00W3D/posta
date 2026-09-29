@@ -101,6 +101,18 @@ const solicitarHandler = handler({
 		const me = usuarioDe(c);
 		const { gid } = await contextoGrupo(params.slug, me.userId);
 		await solicitarEntrar(gid, me.userId);
+		try {
+			const { grupoMiembros } = await import('../../schema.ts');
+			const { and, eq: eq2 } = await import('drizzle-orm');
+			const { notificar } = await import('../social/notificaciones.ts');
+			const { grupos } = await import('../../schema.ts');
+			const g = await orm().select({ slug: grupos.slug }).from(grupos).where(eq2(grupos.id, gid)).limit(1);
+			const gest = await orm().select({ userId: grupoMiembros.userId, rol: grupoMiembros.rol }).from(grupoMiembros).where(and(eq2(grupoMiembros.grupoId, gid), eq2(grupoMiembros.estado, 'activo')));
+			for (const m of gest) {
+				if (!['owner', 'admin'].includes(m.rol)) continue;
+				await notificar({ destinatario: m.userId, tipo: 'solicitud_grupo', actor: me.userId, objetoTipo: 'grupo', objetoId: g[0]?.slug ?? gid, agrupaClave: `solicitud:${gid}` });
+			}
+		} catch { /* la solicitud ya quedó */ }
 		return c.json({ ok: true }, 201);
 	}
 });
@@ -113,6 +125,13 @@ const invitarHandler = handler({
 		const { gid, admin, gestor } = await contextoGrupo(params.slug, me.userId);
 		if (!gestor && !admin) throw new HTTPException(403, { message: 'Prohibido' });
 		await invitarMiembro(gid, (body as { username: string }).username.trim(), me.userId);
+		try {
+			const { sql } = await import('drizzle-orm');
+			const { notificar } = await import('../social/notificaciones.ts');
+			const uname = (body as { username: string }).username.trim();
+			const f = await orm().select({ id: users.id }).from(users).where(sql`lower(${users.username}) = lower(${uname})`).limit(1);
+			if (f[0]) await notificar({ destinatario: f[0].id, tipo: 'invitacion_grupo', actor: me.userId, objetoTipo: 'grupo', objetoId: params.slug, agrupaClave: `invitacion:${gid}:${f[0].id}` });
+		} catch { /* la invitación ya quedó */ }
 		return c.json({ ok: true }, 201);
 	}
 });

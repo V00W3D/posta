@@ -10,10 +10,21 @@ import { HTTPException } from 'hono/http-exception';
 import { postas } from '../../../schema.ts';
 import { postaDetallePorId, postaJson } from './store.ts';
 
-// SOC-06 NO existe: hook de aviso a adheridos+guardados, sin implementar.
-// TODO(SOC-06): notificar a adheridos y guardados al resolver.
-export async function notificarResuelta(_postaId: string): Promise<void> {
-	return;
+// SOC-06: avisa a adheridos y guardados (una vez por usuario, sin el autor).
+export async function notificarResuelta(postaId: string): Promise<void> {
+	try {
+		const { postaInteracciones, postas: tablaPostas } = await import('../../../schema.ts');
+		const { notificar } = await import('../../social/notificaciones.ts');
+		const p = await orm().select({ authorId: tablaPostas.authorId }).from(tablaPostas).where(eq(tablaPostas.id, postaId)).limit(1);
+		const autor = p[0]?.authorId ?? null;
+		const filas = await orm().select({ userId: postaInteracciones.userId }).from(postaInteracciones).where(eq(postaInteracciones.postaId, postaId));
+		const vistos = new Set<string>();
+		for (const f of filas) {
+			if (f.userId === autor || vistos.has(f.userId)) continue;
+			vistos.add(f.userId);
+			await notificar({ destinatario: f.userId, tipo: 'resuelta', actor: autor, objetoTipo: 'posta', objetoId: postaId, agrupaClave: `resuelta:${postaId}` });
+		}
+	} catch { /* resolver ya quedó; el aviso es secundario */ }
 }
 
 // INFRA-02 NO existe: la purga de vencidas la hará un job diario.

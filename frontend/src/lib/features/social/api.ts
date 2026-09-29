@@ -1,0 +1,33 @@
+/**
+ * @module notificaciones-api
+ * @description API de avisos (SOC-06): lista propia, contador y marcar leídas.
+ *              Todo pasa por el cliente único; la sesión viaja en cookie.
+ */
+
+import { http } from '$lib/core/http';
+
+/** Aviso tal cual lo devuelve GET /notificaciones. */
+export interface Notificacion {
+	id: string;
+	tipo: string;
+	actor_id: string | null;
+	objeto_tipo: string | null;
+	objeto_id: string | null;
+	leida: string | null;
+	created_at: string;
+}
+
+export const notificacionesApi = {
+	listar(limit = 20, offset = 0): Promise<Notificacion[]> {
+		return http.get<Notificacion[]>('/notificaciones', { query: { limit, offset } });
+	},
+	contador(): Promise<{ sin_leer: number }> {
+		return http.get<{ sin_leer: number }>('/notificaciones/contador');
+	},
+	marcarLeida(id: string): Promise<{ ok: boolean }> {
+		return http.patch<{ ok: boolean }>(`/notificaciones/${id}/leida`, {});
+	},
+	marcarTodas(): Promise<{ ok: boolean }> {
+		return http.post<{ ok: boolean }>('/notificaciones/leer-todas', {});
+	}
+};
