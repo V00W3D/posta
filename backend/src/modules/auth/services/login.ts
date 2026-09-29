@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Verificar clave, suspensión y bajas voluntarias, y emitir el token session vía tokens.*, sin nada de HTTP.
 // MAIN OPERATION: abrirSesion — devuelve el crudo una sola vez y los datos; falla si (401 clave/usuario/baja, 403 suspendida con clave correcta).
 
+import { log } from '../../../config/logger.ts';
 import { and, eq, or, sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
 import { roles, users } from '../../../schema.ts';
@@ -68,7 +69,7 @@ export async function abrirSesion(
 				message: 'Demasiados intentos',
 				cause: { retryAfterSecs: espera }
 			});
-		console.info(JSON.stringify({ evento: 'login fallido', ...{ ip } }));
+		log.info(JSON.stringify({ evento: 'login fallido', ...{ ip } }));
 		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	}
 	if (!(await verifyPassword(password, found.passHash))) {
@@ -79,7 +80,7 @@ export async function abrirSesion(
 				message: 'Demasiados intentos',
 				cause: { retryAfterSecs: espera }
 			});
-		console.info(JSON.stringify({ evento: 'login fallido', ...{ userId: found.id, ip } }));
+		log.info(JSON.stringify({ evento: 'login fallido', ...{ userId: found.id, ip } }));
 		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	}
 	await limpiarAsync('login', `id:${lookup}`);
@@ -88,7 +89,7 @@ export async function abrirSesion(
 		const hasta = new Date(found.suspendidoHasta).getTime();
 		if (!Number.isNaN(hasta) && hasta > Date.now()) {
 			const h = new Date(hasta).toISOString();
-			console.info(JSON.stringify({ evento: 'login suspendido', ...{ userId: found.id, ip } }));
+			log.info(JSON.stringify({ evento: 'login suspendido', ...{ userId: found.id, ip } }));
 			throw new HTTPException(403, {
 				message: 'Cuenta suspendida',
 				cause: { code: 'suspendida', hasta: h, motivo: found.suspensionMotivo ?? null }
@@ -99,7 +100,7 @@ export async function abrirSesion(
 	if (found.deleted) {
 		const dentro = found.deletedAt != null && Date.now() - new Date(found.deletedAt).getTime() < 30 * 24 * 60 * 60 * 1000;
 		if (found.bajaMotivo !== 'voluntaria' || !dentro) {
-			console.info(JSON.stringify({ evento: 'login fallido', ...{ ip } }));
+			log.info(JSON.stringify({ evento: 'login fallido', ...{ ip } }));
 			throw new HTTPException(401, { message: 'Credenciales inválidas' });
 		}
 		await orm().transaction(async (t) => {
@@ -110,7 +111,7 @@ export async function abrirSesion(
 			await t.execute(sql`UPDATE "parcelas" SET "estado" = 'ocupada', "liberada_at" = NULL WHERE "ocupante_id" = ${found.id} AND "ocupante_tipo" = 'usuario' AND "estado" = 'reservada'`);
 		});
 		restaurada = true;
-		console.info(JSON.stringify({ evento: 'cuenta restaurada tras baja voluntaria', ...{ userId: found.id, ip } }));
+		log.info(JSON.stringify({ evento: 'cuenta restaurada tras baja voluntaria', ...{ userId: found.id, ip } }));
 	}
 	const emitido = await emitir({
 		userId: found.id,
@@ -120,7 +121,7 @@ export async function abrirSesion(
 		userAgent: ua,
 		persistente: recordarme
 	});
-	console.info(JSON.stringify({ evento: 'sesión abierta', ...{ userId: found.id, ip } }));
+	log.info(JSON.stringify({ evento: 'sesión abierta', ...{ userId: found.id, ip } }));
 	const terminosAceptados = found.terminosVersion === LEGALES_VERSION;
 	return { crudo: emitido.crudo, userId: found.id, username: found.username, tipoCuenta: found.tipoCuenta, rol: found.rol, persistente: recordarme, restaurada, terminosAceptados, terminosVersion: LEGALES_VERSION };
 }

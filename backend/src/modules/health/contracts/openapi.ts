@@ -72,6 +72,15 @@ export function openApiDoc(): Record<string, unknown> {
 				}
 			}
 		},
+		'/metricas': {
+			get: {
+				summary: 'Metricas de red interna (loopback o X-Metrics-Token)',
+				responses: {
+					'200': { description: 'Snapshot ruta×status, latencia, 5xx, pool y alertas.' },
+					'403': { description: 'Origen externo sin token.' }
+				}
+			}
+		},
 		'/openapi.json': {
 			get: { summary: 'Spec OpenAPI', responses: { '200': { description: 'Spec.' } } }
 		}

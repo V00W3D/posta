@@ -14,6 +14,7 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'GET', p: '/' },
 	{ m: 'HEAD', p: '/' },
 	{ m: 'GET', p: '/lista' },
+	{ m: 'GET', p: '/metricas' },
 	{ m: 'GET', p: '/openapi.json' },
 	{ m: 'POST', p: '/register', publica: true },
 	{ m: 'POST', p: '/login', publica: true },

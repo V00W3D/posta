@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Emitir tokens de reseteo y rotar la clave revocando sesiones, sin HTTP.
 // MAIN OPERATION: pedir/recovery y resetearRecovery — emite y resetea; falla si (401 token, 429 abuso).
 
+import { log } from '../../../config/logger.ts';
 import { and, eq } from 'drizzle-orm';
 import { createHash, randomBytes } from 'node:crypto';
 import { orm } from '../../../config/pgsql.ts';
@@ -66,7 +67,7 @@ export async function pedirRecovery(email: string, ip: string): Promise<number> 
 	} else {
 		await igualarTiempo();
 	}
-	console.info(JSON.stringify({ evento: 'pedido de recovery', ...{ ip } }));
+	log.info(JSON.stringify({ evento: 'pedido de recovery', ...{ ip } }));
 	return RECOVERY_SECS;
 }
 
@@ -90,5 +91,5 @@ export async function resetearRecovery(token: string, newPassword: string): Prom
 	const passHash = await hashPassword(newPassword);
 	await orm().update(users).set({ passHash }).where(eq(users.id, row.userId));
 	await revocarUsuario(row.userId, 'session');
-	console.info(JSON.stringify({ evento: 'clave reseteada por recovery', ...{ userId: row.userId } }));
+	log.info(JSON.stringify({ evento: 'clave reseteada por recovery', ...{ userId: row.userId } }));
 }

@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Crear usuario, sexos y nombres en una transacción, sin nada de HTTP.
 // MAIN OPERATION: registrar — crea la cuenta; falla si (duplicado, rol/sexo inválido).
 
+import { log } from '../../../config/logger.ts';
 import { eq } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
@@ -96,6 +97,6 @@ export async function registrar(input: RegisterInput): Promise<string> {
 		await asignarParcela(t, u.id);
 		return u.id as string;
 	});
-	console.info(JSON.stringify({ evento: 'usuario registrado', ...{ userId } }));
+	log.info(JSON.stringify({ evento: 'usuario registrado', ...{ userId } }));
 	return userId;
 }

@@ -33,7 +33,8 @@ const BaseSchema = v.object({
 	COOKIE_SECURE: v.optional(v.string(), ''),
 	POOL_MAX: entero('5'),
 	LOG_LEVEL: v.optional(v.string(), 'info'),
-	TOKEN_SECRET: v.optional(v.string(), 'posta-dev-secret')
+	TOKEN_SECRET: v.optional(v.string(), 'posta-dev-secret'),
+	METRICS_TOKEN: v.optional(v.string(), '')
 });
 
 export type Env = {
@@ -50,6 +51,8 @@ export type Env = {
 	LOG_LEVEL: string;
 	/** Secreto del HMAC de los códigos de 6 dígitos (FUND-01). En prod va por entorno. */
 	TOKEN_SECRET: string;
+	/** Secreto de GET /metricas (header X-Metrics-Token); vacío = solo loopback. */
+	METRICS_TOKEN: string;
 	/** postgres://user:pass@host:port/db con el password encodeado. */
 	PG_URL: string;
 };
@@ -90,7 +93,8 @@ export function parseEnv(crudo: Record<string, string | undefined>): Env {
 			COOKIE_SECURE: crudo.COOKIE_SECURE,
 			POOL_MAX: crudo.POOL_MAX,
 			LOG_LEVEL: crudo.LOG_LEVEL,
-			TOKEN_SECRET: crudo.TOKEN_SECRET
+			TOKEN_SECRET: crudo.TOKEN_SECRET,
+			METRICS_TOKEN: crudo.METRICS_TOKEN
 		});
 	} catch (e) {
 		throw new Error(`Entorno inválido: ${detalleValibot(e)}`);
@@ -125,6 +129,7 @@ export function parseEnv(crudo: Record<string, string | undefined>): Env {
 		POOL_MAX: base.POOL_MAX,
 		LOG_LEVEL: base.LOG_LEVEL,
 		TOKEN_SECRET: secretoCrudo || (base.TOKEN_SECRET ?? 'posta-dev-secret'),
+		METRICS_TOKEN: (crudo.METRICS_TOKEN ?? '').trim(),
 		PG_URL: `postgres://${encodeURIComponent(base.PG_USER)}${pass}@${base.PG_HOST}:${base.PG_PORT}/${base.PG_DB}`
 	};
 }

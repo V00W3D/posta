@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Agrupar reportes pendientes por objeto y aplicar una acción que cierra los reportes y audita.
 // MAIN OPERATION: cola() agrupa pendientes por objeto; actuar() aplica descartar|ocultar|restaurar|advertir|suspender|baja.
 
+import { log } from '../../../config/logger.ts';
 import { and, desc, eq, ne, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../config/pgsql.ts';
@@ -168,7 +169,7 @@ export async function actuar(
 		try {
 			await revocarUsuario(dueno, 'session');
 		} catch (e) {
-			console.info(JSON.stringify({ evento: 'revocar sesiones falló tras moderación', userId: dueno, accion, error: String(e) }));
+			log.info(JSON.stringify({ evento: 'revocar sesiones falló tras moderación', userId: dueno, accion, error: String(e) }));
 		}
 	}
 	if (accion === 'advertir' || accion === 'suspender') {
@@ -176,7 +177,7 @@ export async function actuar(
 			const { notificar } = await import('../../social/notificaciones.ts');
 			await notificar({ destinatario: dueno, tipo: 'moderacion', actor: adminId, objetoTipo, objetoId: dueno, agrupaClave: `moderacion:${accion}:${dueno}` });
 		} catch (e) {
-			console.info(JSON.stringify({ evento: 'notificar moderación falló', userId: dueno, accion, error: String(e) }));
+			log.info(JSON.stringify({ evento: 'notificar moderación falló', userId: dueno, accion, error: String(e) }));
 		}
 	}
 	// MOD-03: constancia inalterable de la acción (reemplaza el log suelto).

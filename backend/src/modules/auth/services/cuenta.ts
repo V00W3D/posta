@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Verificar identidad y aplicar cambios limpiando verificación, sin HTTP.
 // MAIN OPERATION: cambiarPassword/pedirCambioEmail/confirmarCambioEmail/cambiarTelefono — revocan o emiten según el dato.
 
+import { log } from '../../../config/logger.ts';
 import { and, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../config/pgsql.ts';
@@ -66,7 +67,7 @@ export async function pedirCambioEmail(userId: string, password: string, email: 
 		throw error400('Datos inválidos: es tu email actual');
 	const code = codigo6();
 	await emitir({ userId, kind: 'email_change', ttlSecs: EMAIL_CHANGE_SECS, payload: nuevo, codigo: code });
-	console.info(
+	log.info(
 		JSON.stringify({ evento: 'código de cambio de email (sin SMTP real)', destino: enmascarar(nuevo), codigo: code })
 	);
 	return EMAIL_CHANGE_SECS;
@@ -101,7 +102,7 @@ export async function confirmarCambioEmail(userId: string, code: string): Promis
 	} catch {
 		throw new HTTPException(409, { message: 'ese email ya está en uso', cause: { field: 'email' } });
 	}
-	console.info(JSON.stringify({ evento: 'email cambiado, avisar al anterior (sin SMTP real)', destino: enmascarar(anterior) }));
+	log.info(JSON.stringify({ evento: 'email cambiado, avisar al anterior (sin SMTP real)', destino: enmascarar(anterior) }));
 	return nuevo;
 }
 

@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Archivar la posta propia, sin nada de HTTP.
 // MAIN OPERATION: borrarPosta — archiva; falla si (404 ajena o inexistente).
 
+import { log } from '../../../config/logger.ts';
 import { and, eq } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
@@ -20,7 +21,7 @@ export async function borrarPosta(userId: string, id: string): Promise<void> {
 		.where(and(eq(postas.id, id), eq(postas.deleted, false)))
 		.returning({ id: postas.id });
 	if (devueltas.length > 0) {
-		console.info(JSON.stringify({ evento: 'posta borrada', ...{ postaId: id } }));
+		log.info(JSON.stringify({ evento: 'posta borrada', ...{ postaId: id } }));
 		return;
 	}
 	// Idempotente: ya borrada y con permiso da 200; inexistente/ajena da 404

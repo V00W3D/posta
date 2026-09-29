@@ -1,8 +1,9 @@
 // TYPE: Functional
 // ROLE: App Hono del backend: middlewares, rutas y borde de errores.
-// RESPONSIBILITY: Armar la app con request-id, CORS, timeouts y envelope.
+// RESPONSIBILITY: Armar la app con request-id, logger único, métricas y envelope.
 // MAIN OPERATION: createApp compone middlewares + salud + dominios + OpenAPI.
 
+import { log } from './logger.ts';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { timeout } from 'hono/timeout';
@@ -30,6 +31,7 @@ function fromDbError(e: unknown): HTTPException {
 	return new HTTPException(500, { message: 'Error interno del servidor' });
 }
 import { loadConfig, isCorsOpen } from './index.ts';
+import { registrar } from './metricas.ts';
 import { healthRoutes } from '../modules/health/routes.ts';
 import { openApiDoc } from '../modules/health/contracts/openapi.ts';
 import { authRoutes } from '../modules/auth/routes.ts';
@@ -89,20 +91,20 @@ export function createApp(): Hono<{ Variables: { requestId: string } }> {
 	// Timeouts: 30s general.
 	app.use('*', timeout(30_000));
 
-	// Log JSON estructurado por request (sin PII).
+	// Log único + métricas por request (sin PII: solo método, ruta, status y ms).
 	app.use('*', async (c, next) => {
 		const t0 = Date.now();
 		await next();
-		console.info(
-			JSON.stringify({
-				evento: 'request',
-				method: c.req.method,
-				path: c.req.path,
-				status: c.res.status,
-				ms: Date.now() - t0,
-				requestId: c.get('requestId')
-			})
-		);
+		const ms = Date.now() - t0;
+		const rid = c.get('requestId') as string | undefined;
+		log.info('request', {
+			method: c.req.method,
+			path: c.req.path,
+			status: c.res.status,
+			duracion_ms: ms,
+			request_id: rid
+		});
+		registrar(c.req.path, c.req.method, c.res.status, ms);
 	});
 
 	app.use('*', async (c, next) => {
@@ -128,7 +130,10 @@ export function createApp(): Hono<{ Variables: { requestId: string } }> {
 		return c.json(openApiDoc());
 	});
 
-	app.notFound((c) => c.json({ error: { code: 'NOT_FOUND', message: 'No encontrado' } }, 404));
+	app.notFound((c) => {
+		const rid = c.get('requestId') as string | undefined;
+		return c.json({ error: { code: 'NOT_FOUND', message: 'No encontrado', request_id: rid } }, 404);
+	});
 
 	// Mapea cada estado HTTP al código del envelope (mismos códigos que el AppError anterior).
 
@@ -137,9 +142,9 @@ export function createApp(): Hono<{ Variables: { requestId: string } }> {
 		const rid = c.get('requestId') as string | undefined;
 		if (e instanceof HTTPException) {
 			const codigo = codigoDe(e.status);
-			if (e.status >= 500) console.error(JSON.stringify({ evento: 'app error 5xx', ...{ code: codigo, requestId: rid } }));
-			else if (e.status === 429) console.warn(JSON.stringify({ evento: 'app error 429', ...{ code: codigo, requestId: rid } }));
-			else console.info(JSON.stringify({ evento: 'app error 4xx', ...{ code: codigo, requestId: rid } }));
+			if (e.status >= 500) log.error('app error 5xx', { code: codigo, request_id: rid });
+			else if (e.status === 429) log.warn('app error 429', { code: codigo, request_id: rid });
+			else log.info('app error 4xx', { code: codigo, request_id: rid });
 			// El validador nativo habla inglés ante JSON roto: se normaliza al mensaje rioplatense.
 			const mensaje =
 				e.status === 400 && e.message === 'Malformed JSON in request body'
@@ -155,20 +160,17 @@ export function createApp(): Hono<{ Variables: { requestId: string } }> {
 					? (e.cause as Record<string, unknown>)
 					: {};
 			const { retryAfterSecs: _r, ...resto } = extra;
-			return c.json({ error: { code: codigo, message: mensaje, ...resto } }, e.status as 400);
+			return c.json({ error: { code: codigo, message: mensaje, request_id: rid, ...resto } }, e.status as 400);
 		}
-		console.error(
-			JSON.stringify({
-				evento: 'app error 5xx',
-				code: 'INTERNAL',
-				causa: String((e as Error)?.message ?? e),
-				requestId: rid
-			})
-		);
+		log.error('app error 5xx', {
+			code: 'INTERNAL',
+			causa: String((e as Error)?.message ?? e),
+			request_id: rid
+		});
 		// Borde Drizzle: el error crudo de Postgres llega envuelto (cause); si mapea a 4xx se responde eso.
 		const mapeado = fromDbError(e);
 		if (mapeado.status >= 400 && mapeado.status < 500) throw mapeado;
-		return c.json({ error: { code: 'INTERNAL', message: 'Error interno del servidor' } }, 500);
+		return c.json({ error: { code: 'INTERNAL', message: 'Error interno del servidor', request_id: rid } }, 500);
 	});
 
 	return app;

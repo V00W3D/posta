@@ -7,6 +7,7 @@
 // Elegir proveedor de email y SMS y dominio remitente con SPF/DKIM;
 // completar SMTP_URL/SMTP_DESDE/SMS_URL/SMS_DESDE por entorno (ver .env.example).
 
+import { log } from '../../config/logger.ts';
 import { enmascarar } from '../auth/services/codigos.ts';
 import { PLANTILLAS, renderPlantilla, type PlantillaClave, type PlantillaDatos } from './plantillas.ts';
 
@@ -36,11 +37,12 @@ export function canalLog(): Canal {
 		nombre: 'log',
 		async enviar(e) {
 			if (esProd()) {
-				console.info(JSON.stringify({ evento: 'notificación', destino: enmascarar(e.destino), plantilla: e.plantilla }));
+				log.info(JSON.stringify({ evento: 'notificación', destino: enmascarar(e.destino), plantilla: e.plantilla }));
 				return;
 			}
 			const { asunto, texto } = renderPlantilla(e.plantilla, e.datos);
-			console.info(JSON.stringify({ evento: 'notificación', destino: enmascarar(e.destino), plantilla: e.plantilla, asunto, texto }));
+			// Excepcion FUND-01: sin SMTP/SMS real, el codigo viaja al log en no-prod.
+			log.canal('notificacion', { destino: enmascarar(e.destino), plantilla: e.plantilla, asunto, texto });
 		}
 	};
 }
@@ -51,8 +53,8 @@ function canalConTransporte(nombre: 'smtp' | 'sms', transportar: Transporte): Ca
 		async enviar(e) {
 			const { asunto, texto } = renderPlantilla(e.plantilla, e.datos);
 			await transportar({ ...e, asunto, texto });
-			if (!esProd()) console.info(JSON.stringify({ evento: `notificación ${nombre}`, destino: enmascarar(e.destino), plantilla: e.plantilla }));
-			else console.info(JSON.stringify({ evento: `notificación ${nombre}`, destino: enmascarar(e.destino), plantilla: e.plantilla }));
+			if (!esProd()) log.info(JSON.stringify({ evento: `notificación ${nombre}`, destino: enmascarar(e.destino), plantilla: e.plantilla }));
+			else log.info(JSON.stringify({ evento: `notificación ${nombre}`, destino: enmascarar(e.destino), plantilla: e.plantilla }));
 		}
 	};
 }
@@ -130,7 +132,7 @@ const MAX_INTENTOS = ESPERAS_MS.length;
 export async function enviarConReintentos(canal: Canal, e: Envio, espera: (ms: number) => Promise<void> = Bun.sleep): Promise<'enviado' | 'omitido' | 'fallido'> {
 	if (!e.destino.trim()) return 'omitido';
 	if (hayRebote(e.destino)) {
-		console.info(JSON.stringify({ evento: 'notificación omitida por rebote', destino: enmascarar(e.destino) }));
+		log.info(JSON.stringify({ evento: 'notificación omitida por rebote', destino: enmascarar(e.destino) }));
 		return 'omitido';
 	}
 	for (let i = 0; i < MAX_INTENTOS; i++) {
@@ -139,7 +141,7 @@ export async function enviarConReintentos(canal: Canal, e: Envio, espera: (ms: n
 			await canal.enviar(e);
 			return 'enviado';
 		} catch (err) {
-			console.warn(JSON.stringify({ evento: 'reintento de notificación', intento: i + 1, plantilla: e.plantilla, error: err instanceof Error ? err.message : String(err) }));
+			log.warn(JSON.stringify({ evento: 'reintento de notificación', intento: i + 1, plantilla: e.plantilla, error: err instanceof Error ? err.message : String(err) }));
 		}
 	}
 	return 'fallido';

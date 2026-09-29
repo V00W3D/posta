@@ -22,17 +22,18 @@ const sinEspera = async (_ms: number) => {};
 describe('INFRA-01 canal', () => {
 	test('log conserva el comportamiento: escribe destino enmascarado y código en no-prod', async () => {
 		const lineas: string[] = [];
-		const orig = console.info;
-		console.info = (m: unknown) => {
-			lineas.push(String(m));
-		};
+		const origOut = process.stdout.write.bind(process.stdout);
+		(process.stdout as { write: unknown }).write = ((c: string) => {
+			lineas.push(String(c));
+			return true;
+		}) as typeof process.stdout.write;
 		try {
 			const r = await enviarConReintentos(canalLog(), { destino: 'ana@posta.test', plantilla: 'verificar_email', datos: { codigo: '123456' } }, sinEspera);
 			expect(r).toBe('enviado');
 			expect(lineas.join('\n')).toContain('123456');
 			expect(lineas.join('\n')).toContain('a***@posta.test');
 		} finally {
-			console.info = orig;
+			(process.stdout as { write: unknown }).write = origOut as unknown;
 		}
 	});
 
@@ -62,15 +63,16 @@ describe('INFRA-01 canal', () => {
 		const prevNode = process.env.NODE_ENV;
 		process.env.NODE_ENV = 'production';
 		const lineas: string[] = [];
-		const orig = console.info;
-		console.info = (m: unknown) => {
-			lineas.push(String(m));
-		};
+		const origOut = process.stdout.write.bind(process.stdout);
+		(process.stdout as { write: unknown }).write = ((c: string) => {
+			lineas.push(String(c));
+			return true;
+		}) as typeof process.stdout.write;
 		try {
 			await enviarConReintentos(canalLog(), { destino: 'ana@posta.test', plantilla: 'verificar_email', datos: { codigo: '999999' } }, sinEspera);
 			expect(lineas.join('\n')).not.toContain('999999');
 		} finally {
-			console.info = orig;
+			(process.stdout as { write: unknown }).write = origOut as unknown;
 			process.env.NODE_ENV = prevNode;
 		}
 	});

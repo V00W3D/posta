@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Insertar un registro en auditoria; jamás edita ni borra.
 // MAIN OPERATION: auditar() inserta actor/acción/objeto/detalle/ip y no tira si falla.
 
+import { log } from '../../../config/logger.ts';
 import { orm, type Db } from '../../../config/pgsql.ts';
 import { auditoria } from '../../../schema.ts';
 
@@ -38,7 +39,7 @@ export async function auditar(
 				ip: ip ?? null
 			} as never);
 	} catch (e) {
-		console.info(JSON.stringify({ evento: 'auditoría falló', accion, error: String(e) }));
+		log.info(JSON.stringify({ evento: 'auditoría falló', accion, error: String(e) }));
 	}
 }
 

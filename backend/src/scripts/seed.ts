@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Insertar o actualizar roles, sexes, categorias, zones y plantillas sin duplicar.
 // MAIN OPERATION: seed() aplica upserts por clave natural; correr dos veces deja los mismos datos.
 
+import { log } from '../config/logger.ts';
 import postgres from 'postgres';
 import { env } from '../config/env.ts';
 import { SMT_BOUNDARY } from './seed-data/smt.ts';
@@ -109,9 +110,9 @@ if (import.meta.main) {
 	const sql = postgres(env.PG_URL, { max: 1 });
 	try {
 		await seed(sql);
-		console.log('seed aplicada');
+		log.info('seed aplicada');
 	} catch (err) {
-		console.error('falló db:seed:', err instanceof Error ? err.message : err);
+		log.error('falló db:seed', { causa: err instanceof Error ? err.message : String(err) });
 		process.exitCode = 1;
 	} finally {
 		await sql.end();

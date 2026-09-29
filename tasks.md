@@ -2117,9 +2117,9 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación:**
 
-- [x] Test: un usuario no recibe eventos de otro.
-- [x] Test: reconexión con `Last-Event-ID` entrega lo perdido sin duplicar.
-- [x] Test: cerrar sesión corta el canal.
+- [ ] Test: un usuario no recibe eventos de otro.
+- [ ] Test: reconexión con `Last-Event-ID` entrega lo perdido sin duplicar.
+- [ ] Test: cerrar sesión corta el canal.
 
 ---
 
@@ -2157,8 +2157,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### INFRA-06 — Registros, métricas y salud
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** INFRA-05
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** INFRA-05
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 
 **En el repo hoy:** `GET /` y `HEAD /` (liveness), `GET /lista` (readiness con base de datos), y `console.info(JSON.stringify(...))` sueltos en algunos controladores. Hay reglas del proyecto (`reglas-logging-observabilidad.md`) y `docs/respuesta-incidentes.md`.
 

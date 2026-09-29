@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Aplicar las migraciones pendientes y salir con código significativo.
 // MAIN OPERATION: migrate() aplica drizzle/ con el migrador oficial postgres-js.
 
+import { log } from './logger.ts';
 import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
@@ -14,9 +15,9 @@ const db = drizzle(sql);
 
 try {
 	await migrate(db, { migrationsFolder: './drizzle' });
-	console.log('migraciones aplicadas');
+	log.info('migraciones aplicadas');
 } catch (err) {
-	console.error('falló db:migrate:', err instanceof Error ? err.message : err);
+	log.error('falló db:migrate', { causa: err instanceof Error ? err.message : String(err) });
 	process.exitCode = 1;
 } finally {
 	await sql.end();

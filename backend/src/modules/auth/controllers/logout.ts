@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Cerrar la sesión revocando su familia, idempotente (siempre 200).
 // MAIN OPERATION: logoutHandler cierra sesión exigiendo origen (la ruta la pone routes.ts).
 
+import { log } from '../../../config/logger.ts';
 import { clearSessionCookie, sesionDeCookieCruda, ipDe } from '../guard.ts';
 import { buscarSesionCruda, revocarFamilia } from '../services/tokens.ts';
 import { handler } from '../../../utils/handlers.ts';
@@ -16,7 +17,7 @@ export const logoutHandler = handler({
 			try {
 				const row = await buscarSesionCruda(crudo);
 				if (row.familyId) await revocarFamilia(row.familyId);
-				console.info(JSON.stringify({ evento: 'sesión cerrada', userId: row.userId, ip: ipDe(c) }));
+				log.info(JSON.stringify({ evento: 'sesión cerrada', userId: row.userId, ip: ipDe(c) }));
 			} catch {
 				// Idempotente: cookie ausente, vencida o revocada igual sale con 200.
 			}

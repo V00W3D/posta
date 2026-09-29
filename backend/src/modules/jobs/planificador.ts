@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Registrar tareas con intervalo y correrlas con lock único entre instancias.
 // MAIN OPERATION: programar registra; iniciarJobs agenda con setInterval y pg_advisory_lock.
 
+import { log } from '../../config/logger.ts';
 import { sql } from 'drizzle-orm';
 import { pool } from '../../config/pgsql.ts';
 
@@ -45,10 +46,10 @@ export async function correrTarea(t: TareaProg): Promise<'ok' | 'saltada' | 'fal
 	if (!(await tomarLock(`infra02:${t.nombre}`))) return 'saltada';
 	try {
 		await t.fn();
-		console.info(JSON.stringify({ evento: 'job', tarea: t.nombre, estado: 'ok', ms: Date.now() - t0 }));
+		log.info(JSON.stringify({ evento: 'job', tarea: t.nombre, estado: 'ok', ms: Date.now() - t0 }));
 		return 'ok';
 	} catch (e) {
-		console.error(JSON.stringify({ evento: 'job', tarea: t.nombre, estado: 'fallo', causa: String((e as Error)?.message ?? e) }));
+		log.error(JSON.stringify({ evento: 'job', tarea: t.nombre, estado: 'fallo', causa: String((e as Error)?.message ?? e) }));
 		return 'fallo';
 	} finally {
 		await soltarLock(`infra02:${t.nombre}`);

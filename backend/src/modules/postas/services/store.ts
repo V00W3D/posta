@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Mapear filas a feed, validar items con esquemas compartidos (FUND-02) e insertar la posta con eventos.
 // MAIN OPERATION: crearPosta valida e inserta (la usa POST /postas).
 
+import { log } from '../../../config/logger.ts';
 import { and, asc, desc, eq, isNotNull, isNull, or, gt, inArray, sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
@@ -502,7 +503,7 @@ export async function crearPosta(
 	});
 	const fila = ins[0];
 	if (!fila) throw new HTTPException(500, { message: 'Error interno del servidor' });
-	console.info(JSON.stringify({ evento: 'posta creada', ...{ postaId: (fila as { id: string }).id } }));
+	log.info(JSON.stringify({ evento: 'posta creada', ...{ postaId: (fila as { id: string }).id } }));
 	// MED-01: si la foto apunta a un medio propio, se marca usado (INFRA-02 no lo purga).
 	if (foto) {
 		const m = /^https?:\/\/[^/]+(\/medios\/[0-9a-f-]{36})/i.exec(foto) ?? /^(\/medios\/[0-9a-f-]{36})/i.exec(foto);

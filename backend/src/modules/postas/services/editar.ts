@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Editar la posta con validación de categoría y estilo, sin HTTP.
 // MAIN OPERATION: editarPosta — edita; falla si (400 nada/lat-suelto/categoría, 404 borrada).
 
+import { log } from '../../../config/logger.ts';
 import { and, eq } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
@@ -102,7 +103,7 @@ export async function editarPosta(
 		.where(and(eq(postas.id, id), eq(postas.deleted, false)))
 		.returning({ id: postas.id });
 	if (devueltas.length === 0) throw new HTTPException(404, { message: 'No encontrado' });
-	console.info(JSON.stringify({ evento: 'posta editada', ...{ postaId: id } }));
+	log.info(JSON.stringify({ evento: 'posta editada', ...{ postaId: id } }));
 	const r = await postaDetallePorId(id);
 	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
 	return postaJson(r);

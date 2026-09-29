@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Fallar con código 1 si drizzle-kit generaría una migración nueva.
 // MAIN OPERATION: checkDrift() genera con nombre fijo y falla si aparece un SQL nuevo (limpia tras él).
 
+import { log } from '../config/logger.ts';
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -39,13 +40,13 @@ export function checkDrift(): boolean {
 if (import.meta.main) {
 	try {
 		if (checkDrift()) {
-			console.error('drift: schema.ts difiere de drizzle/ — corré `bun run db:generate` y versioná la migración');
+			log.error('drift: schema.ts difiere de drizzle/ — corré `bun run db:generate` y versioná la migración');
 			process.exitCode = 1;
 		} else {
-			console.log('sin drift: schema.ts coincide con drizzle/');
+			log.info('sin drift: schema.ts coincide con drizzle/');
 		}
 	} catch (err) {
-		console.error('falló db:drift:', err instanceof Error ? err.message : err);
+		log.error('falló db:drift', { causa: err instanceof Error ? err.message : String(err) });
 		process.exitCode = 1;
 	}
 }

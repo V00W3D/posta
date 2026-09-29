@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Emitir y confirmar códigos por canal, sin nada de HTTP.
 // MAIN OPERATION: pedir/confirmarVerificacion — emite y valida; falla si (400 destino, 401 código, 429 reintentos).
 
+import { log } from '../../../config/logger.ts';
 import { eq } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
 import { users } from '../../../schema.ts';
@@ -58,7 +59,7 @@ export async function pedirVerificacion(
 		payload: dest,
 		codigo: code
 	});
-	console.info(
+	log.info(
 		JSON.stringify({
 			evento: 'código de verificación enviado (sin SMTP/SMS real)',
 			destino: enmascarar(dest)

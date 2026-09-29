@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Validar la clave y delegar a baja.ts sin SQL propio.
 // MAIN OPERATION: bajaPropiaHandler — 200 con aviso de 30 días o 400 por campo.
 
+import { log } from '../../../config/logger.ts';
 import { usuarioDe, clearSessionCookie, ipDe } from '../guard.ts';
 import { darDeBajaPropia } from '../services/baja.ts';
 import { BajaPropiaInput } from '../contracts/cuenta.ts';
@@ -14,7 +15,7 @@ export const bajaPropiaHandler = handler({
 	handler: async (c, { body }) => {
 		const me = usuarioDe(c);
 		await darDeBajaPropia(me.userId, body.password);
-		console.info(JSON.stringify({ evento: 'baja voluntaria', ...{ userId: me.userId, ip: ipDe(c) } }));
+		log.info(JSON.stringify({ evento: 'baja voluntaria', ...{ userId: me.userId, ip: ipDe(c) } }));
 		return c.json({ baja: true, dias_restaurar: 30 }, 200, { 'Set-Cookie': clearSessionCookie() });
 	}
 });
