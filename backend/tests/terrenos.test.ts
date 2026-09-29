@@ -36,7 +36,9 @@ describe('parcelas + feed + ciudad (db)', () => {
 				email: `${U}@ejemplo.com`,
 				password: P,
 				first_name: 'Terr',
-				last_names: ['Eno']
+				last_names: ['Eno'],
+				acepta_terminos: true,
+				mayor_13: true
 			})
 		});
 		expect(r.status).toBe(201);

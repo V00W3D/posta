@@ -127,6 +127,10 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'PATCH', p: '/me/ajustes' },
 	{ m: 'POST', p: '/me/datos' },
 	{ m: 'GET', p: '/me/datos' },
+	{ m: 'GET', p: '/terminos' },
+	{ m: 'GET', p: '/privacidad' },
+	{ m: 'GET', p: '/normas' },
+	{ m: 'POST', p: '/me/terminos' },
 	{ m: 'GET', p: '/mensajes' },
 	{ m: 'GET', p: '/mensajes/directos/:id', id: true },
 	{ m: 'POST', p: '/mensajes/directos/:username' },
@@ -275,7 +279,7 @@ describe('conformidad (db)', () => {
 		const reg = await req('/register', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ username: u, email: `${u}@ejemplo.com`, password: 'Clave1234!', first_name: 'C', last_names: ['S'] })
+			body: JSON.stringify({ username: u, email: `${u}@ejemplo.com`, password: 'Clave1234!', first_name: 'C', last_names: ['S'] , acepta_terminos: true, mayor_13: true})
 		});
 		if (reg.status === 201) expect(tieneSecreto(reg.body)).toBe(false);
 		_resetRateLimits();

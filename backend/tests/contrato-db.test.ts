@@ -25,7 +25,9 @@ describe('auth (db)', () => {
 				email: E,
 				password: P,
 				first_name: 'Tese',
-				last_names: ['Ese']
+				last_names: ['Ese'],
+				acepta_terminos: true,
+				mayor_13: true
 			})
 		});
 		expect(status).toBe(201);
@@ -42,7 +44,9 @@ describe('auth (db)', () => {
 				email: E,
 				password: P,
 				first_name: 'Tese',
-				last_names: ['Ese']
+				last_names: ['Ese'],
+				acepta_terminos: true,
+				mayor_13: true
 			})
 		});
 		expect(status).toBe(409);
@@ -57,7 +61,9 @@ describe('auth (db)', () => {
 				email: `x${E}`,
 				password: 'corta',
 				first_name: 'T',
-				last_names: ['E']
+				last_names: ['E'],
+				acepta_terminos: true,
+				mayor_13: true
 			})
 		});
 		expect(status).toBe(400);

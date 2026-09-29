@@ -36,6 +36,16 @@ export const RegisterInput = v.object({
 	),
 	phone: v.optional(TelefonoValorSchema),
 	sex: v.optional(SexoSchema),
+	// LEG-01: consentimiento obligatorio. literal true → 400 con el campo si falta o es false.
+	// Decisión documentada (no ley): menores de 13 se rechazan con checkbox "tengo 13+".
+	acepta_terminos: v.pipe(
+		v.boolean(),
+		v.check((b) => b === true, 'acepta_terminos: tenés que aceptar los términos')
+	),
+	mayor_13: v.pipe(
+		v.boolean(),
+		v.check((b) => b === true, 'mayor_13: tenés que declarar que tenés 13 años o más')
+	),
 	tipo_cuenta: v.optional(TipoCuentaSchema, 'persona')
 });
 

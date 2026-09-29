@@ -61,6 +61,8 @@ export async function registrar(
 			password,
 			first_name: 'Test',
 			last_names: ['Helper'],
+			acepta_terminos: true,
+			mayor_13: true,
 			...(opts?.tipo_cuenta ? { tipo_cuenta: opts.tipo_cuenta } : {})
 		})
 	});

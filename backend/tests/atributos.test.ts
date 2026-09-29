@@ -45,7 +45,7 @@ describe('atributos (db)', () => {
 	const U = `atr_${suf}`;
 	const P = 'Clave1234!';
 	gate('PUT reemplaza set; GET propio ve privados; público solo visibles', async () => {
-		await req('/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: U, email: `${U}@ejemplo.com`, password: P, first_name: 'A', last_names: ['B'] }) });
+		await req('/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: U, email: `${U}@ejemplo.com`, password: P, first_name: 'A', last_names: ['B'], acepta_terminos: true, mayor_13: true }) });
 		const l = await req('/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ identifier: U, password: P }) });
 		cookie = cookieOf(l);
 		const auth = { 'content-type': 'application/json', cookie };
@@ -136,7 +136,7 @@ describe('atributos (db)', () => {
 		const per = await req('/cuenta/atributos', { method: 'PUT', headers: authP, body: JSON.stringify({ atributos: [{ clave: 'rubro', valor: 'Panadería', visible: true }] }) });
 		expect(per.status).toBe(400);
 		expect(JSON.stringify(per.body)).toMatch('empresa');
-		await req('/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: tag, email: `${tag}@ejemplo.com`, password: 'Clave1234!', first_name: 'E', last_names: ['M'], tipo_cuenta: 'empresa' }) });
+		await req('/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: tag, email: `${tag}@ejemplo.com`, password: 'Clave1234!', first_name: 'E', last_names: ['M'], tipo_cuenta: 'empresa', acepta_terminos: true, mayor_13: true }) });
 		const le = await req('/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ identifier: tag, password: 'Clave1234!' }) });
 		const ae = { 'content-type': 'application/json', cookie: cookieOf(le) };
 		const ok = await req('/cuenta/atributos', { method: 'PUT', headers: ae, body: JSON.stringify({ atributos: [{ clave: 'rubro', valor: 'Panadería', visible: true }, { clave: 'direccion', valor: 'Av. Siempre Viva 123', visible: true }, { clave: 'horario', valor: '9 a 18', visible: true }, { clave: 'contacto', valor: '555-1234', visible: false }] }) });

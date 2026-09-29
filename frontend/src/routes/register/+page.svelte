@@ -47,6 +47,8 @@
 	let phone = $state('');
 	let sex = $state('otro');
 	let tipoCuenta = $state<'persona' | 'empresa'>('persona');
+	let aceptaTerminos = $state(false);
+	let mayor13 = $state(false);
 	let error = $state('');
 	let cargando = $state(false);
 	let exito = $state(false);
@@ -94,7 +96,8 @@
 		confirm: '',
 		firstName: '',
 		lastNames: '',
-		phone: ''
+		phone: '',
+		legales: ''
 	});
 
 	/** Fortaleza 0–5: cada regla cumplida suma; sin 8 caracteres no hay veredicto. */
@@ -154,6 +157,14 @@
 			auth.agitar();
 			return;
 		}
+		// LEG-01: sin las dos casillas no se envía (el backend igual da 400).
+		if (!aceptaTerminos || !mayor13) {
+			errores.legales = 'Aceptá los términos y declará que tenés 13 años o más.';
+			error = errores.legales;
+			auth.agitar();
+			return;
+		}
+		errores.legales = '';
 		cargando = true;
 		error = '';
 		try {
@@ -167,7 +178,9 @@
 					lastNames,
 					phone,
 					sex,
-					tipoCuenta
+					tipoCuenta,
+					aceptaTerminos,
+					mayor13
 				})
 			);
 			exito = true;
@@ -457,6 +470,25 @@
 				{#if error}
 					<ErrorBanner message={error} />
 				{/if}
+
+				<fieldset class="space-y-2 border-t border-ink-300 pt-4">
+					<legend class="type-kicker pb-1">Legales</legend>
+					<label class="flex min-h-[44px] cursor-pointer items-start gap-2 text-body">
+						<input type="checkbox" bind:checked={aceptaTerminos} class="mt-1" />
+						<span>
+							Acepto los <a href="/terminos" class="underline hover:text-brand">Términos de uso</a>,
+							la <a href="/privacidad" class="underline hover:text-brand">Política de privacidad</a>
+							y las <a href="/normas" class="underline hover:text-brand">Normas de la comunidad</a>.
+						</span>
+					</label>
+					<label class="flex min-h-[44px] cursor-pointer items-start gap-2 text-body">
+						<input type="checkbox" bind:checked={mayor13} class="mt-1" />
+						<span>Declaro que tengo 13 años o más.</span>
+					</label>
+					{#if errores.legales}
+						<p role="alert" class="text-body text-danger">{errores.legales}</p>
+					{/if}
+				</fieldset>
 
 				<Button
 					variant="brand"

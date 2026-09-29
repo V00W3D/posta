@@ -20,6 +20,6 @@ export const loginHandler = handler({
 			body.recordarme ?? false
 		);
 		c.header('Set-Cookie', setSessionCookie(out.crudo, out.persistente));
-		return c.json({ user_id: out.userId, username: out.username, tipo_cuenta: out.tipoCuenta, rol: out.rol, ...(out.restaurada ? { restaurada: true } : {}) }, 200);
+		return c.json({ user_id: out.userId, username: out.username, tipo_cuenta: out.tipoCuenta, rol: out.rol, terminos_aceptados: out.terminosAceptados, terminos_version: out.terminosVersion, ...(out.restaurada ? { restaurada: true } : {}) }, 200);
 	},
 });

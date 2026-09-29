@@ -10,6 +10,7 @@ import { roles, sexes, userNames, users } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
 import { normalizarRegister, type RegisterInput } from '../contracts/register.ts';
 import { asignarParcela } from '../../world/parcelas.ts';
+import { LEGALES_VERSION } from '../../legales/contenido.ts';
 
 // 409 con el campo que choca (el envelope pone code CONFLICT; el campo viaja
 // en el message, igual que el resto del backend). Se chequea username antes
@@ -72,6 +73,8 @@ export async function registrar(input: RegisterInput): Promise<string> {
 				phone: norm.phone ?? null,
 				tipoCuenta: norm.tipo_cuenta ?? 'persona',
 				deleted: false,
+				terminosVersion: LEGALES_VERSION,
+				terminosAt: new Date(),
 				sexId
 			})
 			.returning({ id: users.id });

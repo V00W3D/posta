@@ -15,7 +15,7 @@ describe('vistas + guardados + feed (db)', () => {
 		const r = await req('/register', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ username: U, email: `${U}@ejemplo.com`, password: P, first_name: 'Feed', last_names: ['Extra'] })
+			body: JSON.stringify({ username: U, email: `${U}@ejemplo.com`, password: P, first_name: 'Feed', last_names: ['Extra'] , acepta_terminos: true, mayor_13: true})
 		});
 		expect(r.status).toBe(201);
 		const l = await req('/login', {

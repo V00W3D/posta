@@ -31,7 +31,9 @@ async function alta(u: string): Promise<string> {
 			email: `${u}@ejemplo.com`,
 			password: 'Clave1234!',
 			first_name: 'Parc',
-			last_names: ['Ela']
+			last_names: ['Ela'],
+			acepta_terminos: true,
+			mayor_13: true
 		})
 	});
 	if (r.status !== 201) throw new Error(`alta ${u} → ${r.status}: ${JSON.stringify(r.body)}`);

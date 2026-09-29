@@ -18,7 +18,9 @@ const base = (suf: string) => ({
 	email: `rg_${suf}@ejemplo.com`,
 	password: 'Clave1234!',
 	first_name: 'Regi',
-	last_names: ['Stro']
+	last_names: ['Stro'],
+	acepta_terminos: true,
+	mayor_13: true
 });
 
 function cuerpo(r: { body: unknown }): { error?: { code?: string; message?: string }; user_id?: string } {

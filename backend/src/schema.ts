@@ -92,6 +92,9 @@ export const users = pgTable('users', {
 	// sesión (403 solo con clave correcta) ni conserva sesiones; la parcela sigue.
 	suspendidoHasta: timestamp('suspendido_hasta', { withTimezone: true }),
 	suspensionMotivo: text('suspension_motivo'),
+	// LEG-01: versión de legales aceptada + cuándo (null = debe aceptar).
+	terminosVersion: text('terminos_version'),
+	terminosAt: timestamp('terminos_at', { withTimezone: true }),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
 }, (t) => [

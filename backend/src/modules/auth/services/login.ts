@@ -10,6 +10,7 @@ import { HTTPException } from 'hono/http-exception';
 import { anotarAsync, limpiarAsync } from './limites.ts';
 import { emitir } from './tokens.ts';
 import { SESSION_DIAS, SESSION_HORAS } from './sesion.ts';
+import { LEGALES_VERSION } from '../../legales/contenido.ts';
 
 // Hash dummy precomputado (Argon2id válido) para logins de cuentas
 // inexistentes: iguala el timing sin tocar la DB.
@@ -46,11 +47,11 @@ export async function abrirSesion(
 	userAgent: string,
 	ip: string,
 	recordarme = false
-): Promise<{ crudo: string; userId: string; username: string; tipoCuenta: string; rol: string; persistente: boolean; restaurada: boolean }> {
+): Promise<{ crudo: string; userId: string; username: string; tipoCuenta: string; rol: string; persistente: boolean; restaurada: boolean; terminosAceptados: boolean; terminosVersion: string }> {
 	const lookup = identifier.includes('@') ? identifier.trim().toLowerCase() : identifier.trim();
 	const ua = (userAgent ?? '').trim() || 'unknown';
 	const filas = await orm()
-		.select({ id: users.id, passHash: users.passHash, username: users.username, tipoCuenta: users.tipoCuenta, rol: roles.name, deleted: users.deleted, deletedAt: users.deletedAt, bajaMotivo: users.bajaMotivo, suspendidoHasta: users.suspendidoHasta, suspensionMotivo: users.suspensionMotivo })
+		.select({ id: users.id, passHash: users.passHash, username: users.username, tipoCuenta: users.tipoCuenta, rol: roles.name, deleted: users.deleted, deletedAt: users.deletedAt, bajaMotivo: users.bajaMotivo, terminosVersion: users.terminosVersion, suspendidoHasta: users.suspendidoHasta, suspensionMotivo: users.suspensionMotivo })
 		.from(users)
 		.innerJoin(roles, eq(roles.id, users.roleId))
 		.where(
@@ -120,5 +121,6 @@ export async function abrirSesion(
 		persistente: recordarme
 	});
 	console.info(JSON.stringify({ evento: 'sesión abierta', ...{ userId: found.id, ip } }));
-	return { crudo: emitido.crudo, userId: found.id, username: found.username, tipoCuenta: found.tipoCuenta, rol: found.rol, persistente: recordarme, restaurada };
+	const terminosAceptados = found.terminosVersion === LEGALES_VERSION;
+	return { crudo: emitido.crudo, userId: found.id, username: found.username, tipoCuenta: found.tipoCuenta, rol: found.rol, persistente: recordarme, restaurada, terminosAceptados, terminosVersion: LEGALES_VERSION };
 }

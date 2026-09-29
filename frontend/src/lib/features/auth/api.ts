@@ -17,6 +17,10 @@ export interface RegisterInput {
 	phone?: string;
 	sex?: string;
 	tipo_cuenta?: 'persona' | 'empresa';
+	/** LEG-01: aceptación obligatoria de los términos vigentes. */
+	acepta_terminos: boolean;
+	/** LEG-01: declaración de 13 años o más (decisión documentada, no ley). */
+	mayor_13: boolean;
 }
 
 /** Respuesta de POST /register: solo el id, sin token (decisión del dueño). */
@@ -25,13 +29,16 @@ export interface RegisterResult {
 }
 
 /** Respuesta de POST /login: identidad completa; la sesión queda en cookie posta_sid.
- *  `restaurada` solo viene cuando el login revirtió una baja voluntaria vigente (AUTH-12). */
+ *  `restaurada` solo viene cuando el login revirtió una baja voluntaria vigente (AUTH-12).
+ *  `terminos_aceptados=false` cuando subió la versión: hay que aceptar en /terminos?pendiente=1 (LEG-01). */
 export interface LoginResult {
 	user_id: string;
 	username: string;
 	tipo_cuenta: string;
 	rol: string;
 	restaurada?: boolean;
+	terminos_aceptados: boolean;
+	terminos_version: string;
 }
 
 /** Respuesta de GET /auth/me: identidad completa de la sesión vigente. */
@@ -40,6 +47,8 @@ export interface MeResult {
 	username: string;
 	tipo_cuenta: string;
 	rol: string;
+	terminos_aceptados: boolean;
+	terminos_version: string;
 }
 
 /** Registro, login, identidad y logout contra la API real (sesión por cookie). */

@@ -27,7 +27,7 @@ describe('AUTH-03 login (db)', () => {
 		const r = await req('/register', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ username: U, email: E, password: P, first_name: 'Log', last_names: ['In'] })
+			body: JSON.stringify({ username: U, email: E, password: P, first_name: 'Log', last_names: ['In'] , acepta_terminos: true, mayor_13: true})
 		});
 		expect(r.status).toBe(201);
 	});

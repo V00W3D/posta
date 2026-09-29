@@ -11,7 +11,9 @@ const crudo = {
 	lastNames: 'Pérez, Gómez, ',
 	phone: ' +54 381 1234567 ',
 	sex: 'masculino',
-	tipoCuenta: 'persona' as const
+	tipoCuenta: 'persona' as const,
+	aceptaTerminos: true,
+	mayor13: true
 };
 
 describe('armarRegistro', () => {
@@ -25,7 +27,9 @@ describe('armarRegistro', () => {
 			last_names: ['Pérez', 'Gómez'],
 			phone: '+54 381 1234567',
 			sex: 'masculino',
-			tipo_cuenta: 'persona'
+			tipo_cuenta: 'persona',
+			acepta_terminos: true,
+			mayor_13: true
 		});
 	});
 

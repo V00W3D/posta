@@ -60,6 +60,12 @@
 			const r = await authApi.login(identidad.trim(), password, recordar);
 			const me = await authApi.me();
 			session.login({ id: r.user_id, username: me.username, tipo_cuenta: me.tipo_cuenta, rol: me.rol });
+			// LEG-01: versión nueva sin aceptar → a /terminos a aceptar antes de seguir.
+			if (!r.terminos_aceptados) {
+				toast.show('error', 'Cambiaron los términos: aceptalos para seguir.');
+				await goto(`/terminos?pendiente=1&redirect=${encodeURIComponent(destinoSeguro(page.url.searchParams.get('redirect')))}`);
+				return;
+			}
 			toast.show('success', r.restaurada ? '¡Bienvenidx de vuelta! Tu cuenta se restauró.' : `Hola, ${r.username}`);
 			await goto(destinoSeguro(page.url.searchParams.get('redirect')));
 		} catch (e) {

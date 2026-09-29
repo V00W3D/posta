@@ -18,7 +18,7 @@ describe('adhesiones + sociales (db)', () => {
 			const r = await req('/register', {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ username: u, email: `${u}@ejemplo.com`, password: P, first_name: 'Adh', last_names: ['Test'] })
+				body: JSON.stringify({ username: u, email: `${u}@ejemplo.com`, password: P, first_name: 'Adh', last_names: ['Test'] , acepta_terminos: true, mayor_13: true})
 			});
 			expect(r.status).toBe(201);
 		}

@@ -12,7 +12,7 @@ describe('PERF-01 perfil público', () => {
 	gate('setup: registra y deja un oculto', async () => {
 		_resetRateLimits();
 		const tel = `+5493415${String(Math.floor(100000 + Math.random() * 900000))}`;
-		await req('/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: U, email: `${U}@ejemplo.com`, password: P, first_name: 'A', last_names: ['B'], phone: tel }) });
+		await req('/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: U, email: `${U}@ejemplo.com`, password: P, first_name: 'A', last_names: ['B'], phone: tel, acepta_terminos: true, mayor_13: true }) });
 		_resetRateLimits();
 		const l = await req('/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ identifier: U, password: P }) });
 		const cookie = (l.headers.get('set-cookie') ?? '').split(';')[0];

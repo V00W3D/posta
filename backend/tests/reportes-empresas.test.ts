@@ -17,19 +17,19 @@ describe('reportes + empresas (db)', () => {
 		const r = await req('/register', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ username: U, email: `${U}@ejemplo.com`, password: P, first_name: 'Rep', last_names: ['Test'] })
+			body: JSON.stringify({ username: U, email: `${U}@ejemplo.com`, password: P, first_name: 'Rep', last_names: ['Test'] , acepta_terminos: true, mayor_13: true})
 		});
 		expect(r.status).toBe(201);
 		const e = await req('/register', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ username: UE, email: `${UE}@ejemplo.com`, password: P, first_name: 'Emp', last_names: ['Test'], tipo_cuenta: 'empresa' })
+			body: JSON.stringify({ username: UE, email: `${UE}@ejemplo.com`, password: P, first_name: 'Emp', last_names: ['Test'], tipo_cuenta: 'empresa' , acepta_terminos: true, mayor_13: true})
 		});
 		expect(e.status).toBe(201);
 		const bad = await req('/register', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ username: `x_${suf}`, email: `x_${suf}@ejemplo.com`, password: P, first_name: 'X', last_names: ['Y'], tipo_cuenta: 'robot' })
+			body: JSON.stringify({ username: `x_${suf}`, email: `x_${suf}@ejemplo.com`, password: P, first_name: 'X', last_names: ['Y'], tipo_cuenta: 'robot' , acepta_terminos: true, mayor_13: true})
 		});
 		expect(bad.status).toBe(400);
 		const l = await req('/login', {

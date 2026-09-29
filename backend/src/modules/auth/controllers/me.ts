@@ -9,6 +9,7 @@ import { roles, users } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
 import { usuarioDe } from '../guard.ts';
 import { handler } from '../../../utils/handlers.ts';
+import { LEGALES_VERSION } from '../../legales/contenido.ts';
 
 // Identidad de la sesión vigente; sin sesión el guard ya devolvió 401.
 export const meHandler = handler({
@@ -19,7 +20,8 @@ export const meHandler = handler({
 				userId: users.id,
 				username: users.username,
 				tipoCuenta: users.tipoCuenta,
-				rol: roles.name
+				rol: roles.name,
+				terminosVersion: users.terminosVersion
 			})
 			.from(users)
 			.innerJoin(roles, eq(roles.id, users.roleId))
@@ -28,7 +30,7 @@ export const meHandler = handler({
 		const row = filas[0];
 		if (!row) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 		return c.json(
-			{ user_id: row.userId, username: row.username, tipo_cuenta: row.tipoCuenta, rol: row.rol },
+			{ user_id: row.userId, username: row.username, tipo_cuenta: row.tipoCuenta, rol: row.rol, terminos_aceptados: row.terminosVersion === LEGALES_VERSION, terminos_version: LEGALES_VERSION },
 			200
 		);
 	}
