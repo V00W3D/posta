@@ -21,7 +21,7 @@ describe('MAPA-07 vecinas y sugerencias (db)', () => {
 		await registrar(b);
 		const ca = await loguear(a);
 		const cb = await loguear(b);
-		for (const [c, v] of [[ca, 'Rosario'], [cb, 'Rosario']] as const) {
+		for (const [c, v] of [[ca, `Rosario ${suf}`], [cb, `Rosario ${suf}`]] as const) {
 			await c.llamar('/cuenta/atributos', {
 				method: 'PUT',
 				headers: { 'content-type': 'application/json' },
