@@ -44,6 +44,7 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'GET', p: '/plantillas/:categoria' },
 	{ m: 'GET', p: '/zonas' },
 	{ m: 'GET', p: '/zona/verificar' },
+	{ m: 'GET', p: '/compartir/postas/:id', id: true },
 	{ m: 'GET', p: '/admin/users', admin: true },
 	{ m: 'PATCH', p: '/admin/users/:id/rol', id: true, admin: true },
 	{ m: 'DELETE', p: '/admin/users/:id', id: true, admin: true },

@@ -20,6 +20,7 @@ import { categoriasHandler } from './controllers/categorias.ts';
 import { plantillaHandler } from './controllers/plantilla.ts';
 import { zonasHandler } from './controllers/zonas.ts';
 import { zonaVerificarHandler } from './controllers/zona-verificar.ts';
+import { compartirHandler } from './controllers/compartir.ts';
 
 import { exigirOrigen, requerirSesion } from '../auth/guard.ts';
 import { limitar } from '../auth/services/limites.ts';
@@ -61,5 +62,6 @@ export function postasRoutes(): Hono {
 	app.get('/plantillas/:categoria', ...plantillaHandler);
 	app.get('/zonas', ...zonasHandler);
 	app.get('/zona/verificar', ...zonaVerificarHandler);
+	app.get('/compartir/postas/:id', ...compartirHandler);
 	return app;
 }

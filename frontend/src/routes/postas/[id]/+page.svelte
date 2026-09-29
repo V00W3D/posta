@@ -23,6 +23,8 @@
 	import PostaDetalles from '$lib/features/postas/PostaDetalles.svelte';
 	import PostaCharla from '$lib/features/postas/PostaCharla.svelte';
 	import { MapPin } from '@lucide/svelte';
+	import { urlDeCompartir, copiarAlPortapapeles } from '$lib/features/postas/compartir';
+	import { toast } from '$lib/stores/toast.svelte';
 
 	/** Id de la URL; la posta sale de GET /postas/:id (404 = no existe). */
 	let id = $derived(page.params.id ?? '');
@@ -52,6 +54,29 @@
 	});
 
 	onDestroy(() => mapa?.remove());
+
+	// Propósito: copiar el enlace compartible (tarjeta OG) y avisar con toast;
+	// si el dispositivo ofrece menú nativo, se usa en el otro botón.
+	async function copiarEnlace() {
+		if (!posta) return;
+		const ok = await copiarAlPortapapeles(urlDeCompartir(posta.id));
+		toast.show(ok ? 'success' : 'error', ok ? 'Enlace copiado' : 'No se pudo copiar el enlace');
+	}
+
+	// Propósito: abrir el menú nativo (celular); si no existe, cae al copiado.
+	async function compartirNativo() {
+		if (!posta) return;
+		const url = urlDeCompartir(posta.id);
+		if (typeof navigator.share === 'function') {
+			try {
+				await navigator.share({ title: posta.titulo, url });
+			} catch {
+				// El usuario cerró el menú: no es un error, no se avisa nada.
+			}
+			return;
+		}
+		await copiarEnlace();
+	}
 
 	// Propósito: monta un mapa simple centrado en la posta (solo si tiene coords).
 	async function montarMapa() {
@@ -149,6 +174,13 @@
 		</article>
 
 		<PostaDetalles items={posta.items ?? []} />
+
+		<section aria-label="Compartir esta posta" class="mt-4 flex flex-wrap gap-2">
+			<Button variant="secondary" size="sm" onclick={() => void copiarEnlace()}
+				>Copiar enlace</Button
+			>
+			<Button variant="secondary" size="sm" onclick={() => void compartirNativo()}>Compartir</Button>
+		</section>
 
 		<PostaCharla {posta} onchange={() => detalle.reload()} />
 
