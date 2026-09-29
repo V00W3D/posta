@@ -275,7 +275,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-01 — Registrarse (API)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01, FUND-02, FUND-03, FUND-05
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01, FUND-02, FUND-03, FUND-05
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `POST /register` devuelve 201 solo con `{user_id}`; `users` tiene `vemail` y `vphone` (dato verificado), `tipo_cuenta`, `sex_id`, `user_names` (kind, name, position). La idempotencia existe hoy solo en el alta de postas; el registro no la tiene.
@@ -315,7 +315,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-02 — Registrarse (pantalla `/register`)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-01
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-01
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-02
 
@@ -353,7 +353,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-03 — Iniciar sesión (API y emisión de la cookie)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01, FUND-04, FUND-05
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01, FUND-04, FUND-05
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `POST /login` devuelve `{token, user_id, username}`, access de 15 min por Bearer y refresh en cookie `posta_rt`. **Este cambio es incompatible:** el body deja de traer `token`; la sesión viaja solo en la cookie.
@@ -391,7 +391,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-04 — Iniciar sesión (pantalla `/login`)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-03, AUTH-06
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-03, AUTH-06
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-03
 
@@ -428,7 +428,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-05 — Validar la sesión en cada request, `GET /auth/me` y rotación con detección de robo
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01, AUTH-03
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01, AUTH-03
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `POST /auth/refresh` con rotación por familia y reuso que revoca la familia. Con el token único, esa protección pasa al propio token de sesión y `/auth/refresh` desaparece.
@@ -464,7 +464,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-06 — Estado de sesión en el cliente, "recuérdame" y pestañas sincronizadas
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** AUTH-05
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** AUTH-05
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** DIS-02
 
@@ -498,7 +498,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-07 — Cerrar sesión
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-05, AUTH-06
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-05, AUTH-06
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** DIS-02
 
@@ -526,7 +526,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-08 — Verificar teléfono y email (API y pantalla `/verify`)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 3 · **Depende de:** FUND-01, FUND-05, AUTH-05
+**Estado:** Done · **Alcance:** TFI · **Horas:** 3 · **Depende de:** FUND-01, FUND-05, AUTH-05
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-04
 
@@ -564,7 +564,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-09 — Recuperar la cuenta (API y pantallas)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01, FUND-05
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01, FUND-05
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-05
 
