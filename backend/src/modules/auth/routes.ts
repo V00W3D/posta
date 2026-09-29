@@ -1,12 +1,13 @@
 // TYPE: Functional
 // ROLE: Mapa de rutas de auth: método+path → middlewares+handler, sin lógica propia.
 // RESPONSIBILITY: Declarar las 9 rutas de auth con mismos métodos, status, cuerpos y códigos.
-// MAIN OPERATION: authRoutes monta register/login/logout/verify×4/recovery×2 (sin /auth/refresh: FUND-01).
+// MAIN OPERATION: authRoutes monta register/login/logout/me/verify×4/recovery×2 (sin /auth/refresh: FUND-01).
 
 import { Hono } from 'hono';
 import { registerHandler } from './controllers/register.ts';
 import { loginHandler } from './controllers/login.ts';
 import { logoutHandler } from './controllers/logout.ts';
+import { meHandler } from './controllers/me.ts';
 import { verifyRequest, verifyConfirm } from './controllers/verify.ts';
 import { recoveryRequestHandler } from './controllers/recovery-request.ts';
 import { recoveryResetHandler } from './controllers/recovery-reset.ts';
@@ -16,6 +17,7 @@ export function authRoutes(): Hono {
 	const app = new Hono();
 	app.post('/register', ...registerHandler);
 	app.post('/login', ...loginHandler);
+	app.get('/auth/me', requerirSesion, ...meHandler);
 	app.post(
 		'/logout',
 		(c, next) => {

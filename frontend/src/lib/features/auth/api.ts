@@ -1,8 +1,8 @@
 // TYPE: Functional
 // ROLE: API de la feature auth — objetos delgados sobre core/http.
-// RESPONSIBILITY: Solo mapear endpoint → función tipada. Base URL, auth,
+// RESPONSIBILITY: Solo mapear endpoint → función tipada. Base URL,
 //                  errores y unwrap de `{data}` viven en lib/core/http.ts.
-// MAIN OPERATION: authApi (register, login), verifyApi y recoveryApi.
+// MAIN OPERATION: authApi (register, login, me, logout), verifyApi y recoveryApi.
 
 import { http } from '$lib/core/http';
 
@@ -24,25 +24,35 @@ export interface RegisterResult {
 	user_id: string;
 }
 
-/** Respuesta de POST /login: token de sesión + id + username. */
+/** Respuesta de POST /login: solo identidad; la sesión queda en cookie posta_sid. */
 export interface LoginResult {
-	token: string;
 	user_id: string;
 	username: string;
 }
 
-/** Registro, login y logout contra la API real. */
+/** Respuesta de GET /auth/me: identidad completa de la sesión vigente. */
+export interface MeResult {
+	user_id: string;
+	username: string;
+	tipo_cuenta: string;
+	rol: string;
+}
+
+/** Registro, login, identidad y logout contra la API real (sesión por cookie). */
 export const authApi = {
 	/** Crea la cuenta; el backend responde 201 con `{user_id}` (no loguea). */
 	register: (input: RegisterInput): Promise<RegisterResult> =>
 		http.post<RegisterResult>('/register', input),
 
-	/** Inicia sesión con username o email; el backend responde 201 con token. */
-	login: (identity: string, password: string): Promise<LoginResult> =>
-		http.post<LoginResult>('/login', { identity, password }),
+	/** Inicia sesión con username o email; 200 `{user_id,username}` + cookie. */
+	login: (identity: string, password: string, recordarme: boolean): Promise<LoginResult> =>
+		http.post<LoginResult>('/login', { identity, password, recordarme }),
+
+	/** Identidad de la sesión vigente; 401 sin sesión (visitante). */
+	me: (): Promise<MeResult> => http.get<MeResult>('/auth/me'),
 
 	/** Cierra la sesión: revoca y limpia la cookie en el backend. */
-	logout: (): Promise<{ ok: boolean }> => http.post<{ ok: boolean }>('/logout', {})
+	logout: (): Promise<{ revoked: boolean }> => http.post<{ revoked: boolean }>('/logout', {})
 };
 
 /** Salida del pedido de código: segundos hasta que vence (15 min = 900). */

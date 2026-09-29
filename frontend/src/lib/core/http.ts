@@ -1,25 +1,17 @@
 /**
  * @module http
- * @description Cliente HTTP único de Posta — base URL, auth, query strings,
+ * @description Cliente HTTP único de Posta — base URL, query strings,
  *              unwrap de `{data}` y errores tipados. Toda feature habla con
  *              la API a través de este objeto; nada hace `fetch` directo.
  *
  *              La base sale de `VITE_API_URL` (`.env`) con fallback local,
  *              así `vite dev --host` funciona desde cualquier dispositivo
- *              de la red. El auth sale de `session` con `Bearer`
- *              (sin bypass por header). Todo viaja con
- *              `credentials: 'include'` para que la cookie `posta_rt`
- *              (refresh HttpOnly del backend) vaya sola.
- *
- *              Decisión 401: ante un 401 de cualquier endpoint salvo /login,
- *              /register y /auth/refresh, se intenta UNA vez
- *              `POST /auth/refresh` (rotación con la cookie) y se reintenta
- *              la llamada original; si falla, expulsión (logout local con
- *              aviso entre pestañas + ir a /login, más `POST /logout`
- *              best-effort para revocar y limpiar la cookie). Single-flight
- *              entre pestañas con lock en localStorage (`posta-refresh-lock`,
- *              10s): dos pestañas refrescando a la vez serían vistas como
- *              REUSO por el backend y revocarían toda la familia.
+ *              de la red. La sesión viaja solo en la cookie `posta_sid`
+ *              HttpOnly: siempre `credentials: 'include'` y jamás
+ *              `Authorization: Bearer` ni token en memoria. Sin refresh ni
+ *              reintento de 401: ante 401 en acción protegida se limpia y se
+ *              va a `/login?redirect=` una sola vez (el 401 de `/auth/me`
+ *              al arrancar NO redirige: es visitante).
  *
  * @example
  * ```ts
@@ -30,13 +22,6 @@
 
 import { browser } from '$app/environment';
 import { session } from '$lib/stores/session.svelte';
-import {
-	REFRESH_LOCK_KEY,
-	REFRESH_LOCK_TTL_MS,
-	releaseRefreshLock,
-	shouldAttemptRefresh,
-	tryAcquireRefreshLock
-} from '$lib/core/refresh-coord';
 
 /** Error HTTP tipado: mensaje + status (0 = red) + código y request-id del backend. */
 export class ApiError extends Error {
@@ -62,6 +47,11 @@ export interface RequestOptions extends RequestInit {
 	query?: Record<string, string | number | boolean | null | undefined>;
 }
 
+/** Rutas que nunca expulsan a /login ante 401 (login, registro y /auth/me del arranque). */
+function esRutaPublica(path: string): boolean {
+	return path === '/login' || path === '/register' || path === '/auth/me';
+}
+
 function buildUrl(path: string, query?: RequestOptions['query']): string {
 	const p = path.startsWith('/') ? path : `/${path}`;
 	if (!query) return `${BASE_URL}${p}`;
@@ -76,10 +66,6 @@ function buildUrl(path: string, query?: RequestOptions['query']): string {
 function headers(body: unknown): HeadersInit {
 	const out: Record<string, string> = {};
 	if (body !== undefined) out['Content-Type'] = 'application/json';
-	const auth = session.authHeaders();
-	if (auth.token) {
-		out['Authorization'] = `Bearer ${auth.token}`;
-	}
 	return out;
 }
 
@@ -108,114 +94,31 @@ async function toApiError(res: Response): Promise<ApiError> {
 /** true mientras hay un redirect a /login en vuelo (evita ráfagas). */
 let redirigiendoLogin = false;
 
-/** Refresh en vuelo dentro de esta pestaña (single-flight local). */
-let refreshEnVuelo: Promise<boolean> | null = null;
-
 /**
  * Limpia la sesión y manda a /login una sola vez (solo en cliente).
- * Intenta `POST /logout` best-effort (revoca + limpia la cookie) y luego
- * logout local (que avisa a las otras pestañas con `posta-logout`).
+ * Intenta `POST /logout` best-effort (revoca y limpia la cookie) y luego
+ * logout local (que avisa a las otras pestañas por BroadcastChannel).
+ * Conserva el destino solo si es interno (empieza con / sin //).
  */
 function expulsarSesion(path: string): void {
 	if (!browser) return;
-	if (path === '/login' || path === '/register' || path === '/auth/refresh') return;
+	if (esRutaPublica(path)) return;
 	if (redirigiendoLogin) return;
 	redirigiendoLogin = true;
-	const auth = session.authHeaders();
-	const h: Record<string, string> = {};
-	if (auth.token) h['Authorization'] = `Bearer ${auth.token}`;
-	fetch(`${BASE_URL}/logout`, { method: 'POST', headers: h, credentials: 'include' }).catch(
-		() => {}
-	);
+	fetch(`${BASE_URL}/logout`, { method: 'POST', credentials: 'include' }).catch(() => {});
 	session.logout();
-	void import('$app/navigation').then(({ goto }) =>
-		goto('/login').finally(() => (redirigiendoLogin = false))
-	);
-}
-
-function lockStore(): {
-	getItem(k: string): string | null;
-	setItem(k: string, v: string): void;
-	removeItem(k: string): void;
-} | null {
-	if (!browser) return null;
+	let destino = '/login';
 	try {
-		return localStorage;
+		const actual = window.location.pathname + window.location.search;
+		if (actual.startsWith('/') && !actual.startsWith('//') && actual !== '/login') {
+			destino = `/login?redirect=${encodeURIComponent(actual)}`;
+		}
 	} catch {
-		return null;
+		// Sin location no hay destino que conservar.
 	}
-}
-
-/** Espera que otra pestaña suelte el lock (poll cada 200ms, hasta 5s). */
-function esperarLockSuelto(
-	store: { getItem(k: string): string | null },
-	timeoutMs = 5000
-): Promise<void> {
-	const inicio = Date.now();
-	return new Promise((resolve) => {
-		function turno(): void {
-			let raw: string | null = null;
-			try {
-				raw = store.getItem(REFRESH_LOCK_KEY);
-			} catch {
-				resolve();
-				return;
-			}
-			const taken = raw === null ? NaN : Number(raw);
-			if (raw === null || !Number.isFinite(taken) || Date.now() - taken >= REFRESH_LOCK_TTL_MS) {
-				resolve();
-				return;
-			}
-			if (Date.now() - inicio >= timeoutMs) {
-				resolve();
-				return;
-			}
-			setTimeout(turno, 200);
-		}
-		turno();
-	});
-}
-
-// Propósito: rota el par con la cookie y guarda el access nuevo en memoria.
-// Decide quién refresca con el lock entre pestañas; ante fallo devuelve
-// false para que el llamador expulse. Nunca lanza.
-async function rotarRefresh(): Promise<boolean> {
-	if (refreshEnVuelo) return refreshEnVuelo;
-	refreshEnVuelo = (async () => {
-		const store = lockStore();
-		if (store && !tryAcquireRefreshLock(store, Date.now())) {
-			// Otra pestaña está refrescando: se la espera y se usa lo que dejó.
-			await esperarLockSuelto(store);
-			return session.token !== null;
-		}
-		try {
-			let res: Response;
-			try {
-				res = await fetch(`${BASE_URL}/auth/refresh`, {
-					method: 'POST',
-					credentials: 'include'
-				});
-			} catch {
-				return false;
-			}
-			if (!res.ok) return false;
-			const payload = (await res.json().catch(() => null)) as {
-				data?: { token?: string };
-				token?: string;
-			} | null;
-			const token =
-				(payload !== null && typeof payload === 'object' && 'data' in payload
-					? (payload as { data?: { token?: string } }).data?.token
-					: (payload as { token?: string } | null)?.token) ?? null;
-			if (!token) return false;
-			session.setAccess(token);
-			return true;
-		} finally {
-			if (store) releaseRefreshLock(store);
-			refreshEnVuelo = null;
-		}
-	})();
-	return refreshEnVuelo;
+	void import('$app/navigation').then(({ goto }) =>
+		goto(destino).finally(() => (redirigiendoLogin = false))
+	);
 }
 
 /** Timeout por defecto de cada request (30s): corta fetches colgados. */
@@ -303,25 +206,7 @@ async function request<T>(path: string, init: RequestOptions = {}, body?: unknow
 			}
 		}
 	}
-	if (res.status === 401 && shouldAttemptRefresh(path, false)) {
-		const ok = await rotarRefresh();
-		if (ok) {
-			try {
-				res = await doFetch(path, init, body);
-			} catch {
-				throw new ApiError('No se pudo conectar con el servidor', 0);
-			}
-			if (!res.ok) {
-				const err = await toApiError(res);
-				if (err.status === 401) expulsarSesion(path);
-				throw err;
-			}
-		} else {
-			const err = await toApiError(res);
-			expulsarSesion(path);
-			throw err;
-		}
-	} else if (!res.ok) {
+	if (!res.ok) {
 		const err = await toApiError(res);
 		if (err.status === 401) expulsarSesion(path);
 		throw err;
@@ -347,45 +232,18 @@ export const http = {
 		request<T>(path, { ...opts, method: 'DELETE' }),
 	put: <T>(path: string, body?: unknown, opts?: RequestOptions): Promise<T> =>
 		request<T>(path, { ...opts, method: 'PUT' }, body),
-	/** POST binario (p. ej. WAV `audio/wav`): misma base, auth, cookie y 401 que el resto. */
+	/** POST binario (p. ej. WAV `audio/wav`): misma base, cookie y 401 que el resto. */
 	postRaw: async <T>(path: string, body: BodyInit, contentType: string): Promise<T> => {
-		const auth = session.authHeaders();
-		const h: Record<string, string> = { 'Content-Type': contentType };
-		if (auth.token) h['Authorization'] = `Bearer ${auth.token}`;
 		let res: Response;
 		try {
 			res = await fetch(buildUrl(path), {
 				method: 'POST',
-				headers: h,
+				headers: { 'Content-Type': contentType },
 				body,
 				credentials: 'include'
 			});
 		} catch {
 			throw new ApiError('No se pudo conectar con el servidor', 0);
-		}
-		if (res.status === 401 && shouldAttemptRefresh(path, false)) {
-			const ok = await rotarRefresh();
-			if (ok) {
-				const auth2 = session.authHeaders();
-				const h2: Record<string, string> = { 'Content-Type': contentType };
-				if (auth2.token) h2['Authorization'] = `Bearer ${auth2.token}`;
-				try {
-					res = await fetch(buildUrl(path), {
-						method: 'POST',
-						headers: h2,
-						body,
-						credentials: 'include'
-					});
-				} catch {
-					throw new ApiError('No se pudo conectar con el servidor', 0);
-				}
-			}
-			if (!res.ok) {
-				const err = await toApiError(res);
-				if (err.status === 401) expulsarSesion(path);
-				throw err;
-			}
-			return (await res.json()) as T;
 		}
 		if (!res.ok) {
 			const err = await toApiError(res);
@@ -393,17 +251,5 @@ export const http = {
 			throw err;
 		}
 		return (await res.json()) as T;
-	},
-	/**
-	 * Refresh silencioso del arranque (solo si "recuérdame"): rota con la
-	 * cookie y guarda el access en memoria. Nunca lanza (false = pedir login).
-	 */
-	intentarRefreshSilencioso: async (): Promise<boolean> => {
-		if (!browser || session.token !== null) return session.token !== null;
-		try {
-			return await rotarRefresh();
-		} catch {
-			return false;
-		}
 	}
 };

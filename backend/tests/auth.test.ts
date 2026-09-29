@@ -70,3 +70,13 @@ describe('csrf por origen', () => {
 		expect(origenPermitido(DEFAULT_ORIGINS, 'https://evil.com')).toBe(false);
 	});
 });
+
+describe('GET /auth/me', () => {
+	test('sin cookie es 401 sin decir cuál', async () => {
+		const { createApp } = await import('../src/config/http.ts');
+		const res = await createApp().request('/auth/me');
+		expect(res.status).toBe(401);
+		const body = (await res.json()) as { error?: { message?: string } };
+		expect(body.error?.message).toBe('Credenciales inválidas');
+	});
+});

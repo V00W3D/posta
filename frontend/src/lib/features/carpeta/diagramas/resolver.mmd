@@ -2,7 +2,7 @@ sequenceDiagram
     participant C as Cliente
     participant API as PATCH /postas/{id}/resolver
     participant DB as PostgreSQL
-    C->>API: PATCH + Bearer
+    C->>API: PATCH (cookie)
     API->>DB: SELECT author_id FROM postas
     DB-->>API: author_id
     alt no es autor y no es reclamo

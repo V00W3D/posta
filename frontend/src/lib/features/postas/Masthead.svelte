@@ -29,14 +29,14 @@
 		try {
 			await authApi.logout();
 		} catch {
-			// Sin red igual se sale: el access muere en 15 min y no hay refresh.
+			// Sin red igual se sale: la cookie muere en el servidor al vencer.
 		}
 		session.logout();
 		toast.show('info', 'Sesión cerrada');
-		await goto('/mapa');
+		await goto('/feed');
 	}
 
-	// El avatar usa el username real (LoginOutput); sin login muestra 'V' genérica.
+	// El avatar usa el username real (/auth/me); sin login muestra 'V' genérica.
 	let inicial = $derived(session.username ? (session.username[0]?.toUpperCase() ?? 'V') : 'V');
 </script>
 

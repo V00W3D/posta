@@ -8,13 +8,11 @@
 
 	let { children } = $props();
 
-	// Propósito: restaurar identidad y, si hay "recuérdame", completar el
-	// access en memoria con un refresh silencioso antes del primer fetch.
+	// Propósito: validar la sesión por cookie al arrancar (401 = visitante,
+	// sin redirigir); el canal entre pestañas queda suscripto en init.
 	if (browser) {
-		const pedirRefresh = session.init();
-		if (pedirRefresh) {
-			void import('$lib/core/http').then((m) => m.http.intentarRefreshSilencioso());
-		}
+		session.init();
+		void session.iniciar();
 	}
 </script>
 

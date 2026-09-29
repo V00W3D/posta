@@ -82,7 +82,7 @@ El objetivo es que el usuario saque una foto y la IA de visión identifique el o
 |------|-----------|
 | Backend API | TypeScript · Hono + Drizzle + Valibot (Bun) |
 | Base de datos | PostgreSQL |
-| Autenticación | Token Bearer con tabla de sesiones (no JWT) |
+| Autenticación | Sesión opaca en cookie HttpOnly `posta_sid` con tabla única `tokens` (no JWT, no Bearer) |
 | IA — voz a texto | Baja: sin endpoint de voz (tablas de borradores reservadas, sin agente) |
 | IA — visión | Previsto: framework a definir, modelo a definir |
 | Frontend | SvelteKit 2, Svelte 5 (runes), Tailwind 4 (web; sin empaquetado Tauri) |
@@ -187,7 +187,7 @@ cd frontend && bun run e2e:smoke
 | Módulo | Estado |
 |--------|--------|
 | Auth (register `POST /register`, sin token: solo `{user_id}`) | ✅ Funcional |
-| Auth (login `POST /login` devuelve `{token, user_id, username}`, logout `POST /logout`) | ✅ Funcional (access 15 min Bearer + refresh 30 días HttpOnly) |
+| Auth (login `POST /login`, `GET /auth/me`, logout `POST /logout`) | ✅ Funcional (cookie HttpOnly `posta_sid`, tabla única `tokens`) |
 | Auth (verify email/teléfono: 4× `POST /verify/...`) | ✅ Funcional (código de 6 dígitos, 15 min, canales de mentira al log: sin SMTP/SMS real) |
 | Auth (recovery `POST /recovery/request`, `POST /recovery/reset`) | ✅ Funcional (token hasheado 60 min, sin oráculo, Argon2) |
 | ABM de usuarios / admin (`GET /admin/users`, `PATCH /admin/users/{id}/rol`, `DELETE /admin/users/{id}`) | ✅ Funcional (exige `AdminUser`; baja lógica) |

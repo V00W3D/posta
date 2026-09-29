@@ -1,12 +1,11 @@
 /**
  * @module session
- * @description Sesión del usuario en el cliente — access de 15 min SOLO en
- *              memoria (variable de módulo, jamás en storage) + refresh en
- *              cookie `posta_rt` HttpOnly que maneja el backend. En storage
- *              solo viven identidad no sensible (user id, username) y la
- *              preferencia "recuérdame": con ella en true se intenta un
- *              refresh silencioso al arrancar; en false se pide login.
- *              El logout se propaga entre pestañas con `posta-logout`.
+ * @description Sesión del usuario en el cliente — solo en memoria (vive lo
+ *              que la pestaña). La sesión real vive en la cookie `posta_sid`
+ *              HttpOnly que maneja el backend. Al arrancar se valida con
+ *              `GET /auth/me` (401 = visitante, sin redirigir). Nada en
+ *              localStorage. El logout se propaga entre pestañas con
+ *              BroadcastChannel('posta-auth').
  *
  * @example
  * ```svelte
@@ -18,149 +17,34 @@
  */
 
 import { browser } from '$app/environment';
-import { LOGOUT_EVENT_KEY } from '$lib/core/refresh-coord';
 
-const USER_KEY = 'posta.user_id';
-const NAME_KEY = 'posta.username';
-const REMEMBER_KEY = 'posta.remember';
+/** Canal entre pestañas para login/logout (reemplaza el evento storage). */
+export const AUTH_CHANNEL = 'posta-auth';
 
-/**
- * Id de desarrollo: solo existe en `vite dev` (`import.meta.env.DEV`) y
- * sale de `VITE_DEV_USER_ID` (.env). Es solo identidad local para la UI
- * (p. ej. `esAutor`); jamás se manda al backend (sin header bypass).
- */
-function devUserId(): string {
-	if (!import.meta.env.DEV) return '';
-	const v = import.meta.env.VITE_DEV_USER_ID;
-	if (typeof v === 'string' && v) return v;
-	// Sin VITE_DEV_USER_ID no hay fallback: publicar como otro usuario
-	// sería peor que no publicar. En dev sin .env no hay identidad.
-	return '';
+/** Usuario en memoria: lo que devuelve GET /auth/me. */
+export interface SesionUsuario {
+	id: string;
+	username: string;
+	tipo_cuenta: string;
+	rol: string;
 }
 
-function readLocal(key: string): string | null {
-	if (!browser) return null;
-	try {
-		return localStorage.getItem(key);
-	} catch {
-		return null;
-	}
-}
+let canal: BroadcastChannel | null = null;
 
-/** Access Bearer en memoria: nunca se persiste (vive lo que la pestaña). */
-let token = $state<string | null>(null);
+/** Usuario actual (null = visitante o aún sin validar). */
+let usuario = $state<SesionUsuario | null>(null);
 
-/** Id del usuario logueado (identidad no sensible, sí persistida). */
-let loggedUserId = $state<string | null>(null);
+/** true cuando ya se resolvió el /auth/me inicial (aunque sea 401). */
+let listo = $state(false);
 
-/** Nombre del usuario logueado (viene en LoginOutput, para avatar y saludo). */
-let loggedUsername = $state<string | null>(null);
-
-/**
- * Lee identidad + preferencia una vez al arrancar. Devuelve true si hay
- * que intentar el refresh silencioso (recuérdame + identidad guardada);
- * el refresh real lo hace `http` para no ciclar session ↔ http.
- */
-function init(): boolean {
-	const u = readLocal(USER_KEY);
-	const n = readLocal(NAME_KEY);
-	if (u) loggedUserId = u;
-	if (n) loggedUsername = n;
-	if (!browser || typeof window === 'undefined') return false;
-	// Propósito: sincronizar login/logout entre pestañas sin token en
-	// storage; el evento dedicado `posta-logout` expulsa a las demás.
-	window.addEventListener('storage', (ev) => {
-		if (ev.key === LOGOUT_EVENT_KEY && ev.newValue) {
-			limpiarLocal();
-			recargarRecursos();
-			return;
-		}
-		if (ev.key === USER_KEY || ev.key === NAME_KEY) {
-			loggedUserId = readLocal(USER_KEY);
-			loggedUsername = readLocal(NAME_KEY);
-			recargarRecursos();
-		}
-	});
-	return readLocal(REMEMBER_KEY) === '1' && loggedUserId !== null && token === null;
-}
-
-/**
- * Guarda la sesión: el access queda solo en memoria; identidad y
- * preferencia en localStorage (o se borran si no recuerda). El refresh
- * lo pone el backend en cookie HttpOnly, acá no se toca.
- * Invalida el catálogo de categorías (puede variar por usuario).
- */
-function login(nextToken: string, userId: string, username: string, remember: boolean): void {
-	token = nextToken;
-	loggedUserId = userId;
-	loggedUsername = username;
+function avisar(tipo: 'login' | 'logout'): void {
 	if (!browser) return;
 	try {
-		if (remember) {
-			localStorage.setItem(USER_KEY, userId);
-			localStorage.setItem(NAME_KEY, username);
-			localStorage.setItem(REMEMBER_KEY, '1');
-		} else {
-			localStorage.setItem(USER_KEY, userId);
-			localStorage.setItem(NAME_KEY, username);
-			localStorage.removeItem(REMEMBER_KEY);
-		}
+		canal ??= new BroadcastChannel(AUTH_CHANNEL);
+		canal.postMessage({ tipo });
 	} catch {
-		// Storage lleno o bloqueado: la sesión queda solo en memoria.
+		// Sin BroadcastChannel no hay a quién avisar.
 	}
-	recargarRecursos();
-}
-
-/** Access nuevo tras un refresh (memoria + identidad si vino). */
-function setAccess(nextToken: string, userId?: string, username?: string): void {
-	token = nextToken;
-	if (userId !== undefined) {
-		loggedUserId = userId;
-		if (browser) {
-			try {
-				localStorage.setItem(USER_KEY, userId);
-			} catch {
-				// Solo memoria.
-			}
-		}
-	}
-	if (username !== undefined) {
-		loggedUsername = username;
-		if (browser) {
-			try {
-				localStorage.setItem(NAME_KEY, username);
-			} catch {
-				// Solo memoria.
-			}
-		}
-	}
-}
-
-function limpiarLocal(): void {
-	token = null;
-	loggedUserId = null;
-	loggedUsername = null;
-	if (!browser) return;
-	try {
-		localStorage.removeItem(USER_KEY);
-		localStorage.removeItem(NAME_KEY);
-		localStorage.removeItem(REMEMBER_KEY);
-	} catch {
-		// Sin storage no hay nada que limpiar.
-	}
-}
-
-/** Limpia la sesión en memoria y avisa a las otras pestañas (más catálogo). */
-function logout(): void {
-	limpiarLocal();
-	if (browser) {
-		try {
-			localStorage.setItem(LOGOUT_EVENT_KEY, String(Date.now()));
-		} catch {
-			// Sin storage no hay a quién avisar.
-		}
-	}
-	recargarRecursos();
 }
 
 /**
@@ -171,46 +55,104 @@ function recargarRecursos(): void {
 	void import('$lib/stores/categorias.svelte').then((m) => m.categorias.reload());
 }
 
-/** Id efectivo: logueado o desarrollo (vacío en prod sin login). */
-function effectiveUserId(): string {
-	return loggedUserId ?? devUserId();
+/**
+ * Valida la sesión contra el backend (GET /auth/me con la cookie).
+ * 401 = visitante: queda null sin redirigir (el 401 del arranque nunca
+ * expulsa). Solo se llama una vez al arrancar y ante aviso de otra pestaña.
+ */
+async function iniciar(): Promise<void> {
+	if (!browser) return;
+	try {
+		const { http } = await import('$lib/core/http');
+		const me = await http.get<{
+			user_id: string;
+			username: string;
+			tipo_cuenta: string;
+			rol: string;
+		}>('/auth/me');
+		usuario = { id: me.user_id, username: me.username, tipo_cuenta: me.tipo_cuenta, rol: me.rol };
+	} catch {
+		usuario = null;
+	} finally {
+		listo = true;
+	}
 }
 
-/** Sesión actual: identidad, auth para `http` y ownership. */
+/**
+ * Suscribe el canal entre pestañas. Devuelve void: la validación inicial
+ * la dispara el layout con `iniciar()` para no ciclar session ↔ http.
+ */
+function init(): void {
+	if (!browser || typeof window === 'undefined') return;
+	try {
+		canal ??= new BroadcastChannel(AUTH_CHANNEL);
+		canal.onmessage = (ev: MessageEvent<{ tipo?: string }>) => {
+			if (ev.data?.tipo === 'logout') {
+				usuario = null;
+				recargarRecursos();
+			} else if (ev.data?.tipo === 'login') {
+				void iniciar().then(() => recargarRecursos());
+			}
+		};
+	} catch {
+		// Sin BroadcastChannel cada pestaña vive aislada.
+	}
+}
+
+/** Guarda el usuario tras login (ya validado contra el backend). */
+function login(next: SesionUsuario): void {
+	usuario = next;
+	listo = true;
+	avisar('login');
+	recargarRecursos();
+}
+
+/** Limpia la sesión en memoria y avisa a las otras pestañas. */
+function logout(): void {
+	usuario = null;
+	avisar('logout');
+	recargarRecursos();
+}
+
+/** Sesión actual: identidad en memoria y ownership. */
 export const session = {
-	/** Id de usuario efectivo (logueado o desarrollo). Vacío en prod sin login. */
+	/** Id del usuario logueado ('' sin sesión validada). */
 	get userId(): string {
-		return effectiveUserId();
+		return usuario?.id ?? '';
 	},
 
-	/** Access Bearer actual en memoria (null sin login o al recargar). */
-	get token(): string | null {
-		return token;
-	},
-
-	/** true si hay access en memoria (el refresh silencioso puede completarlo). */
+	/** true si hay usuario validado en memoria. */
 	get autenticado(): boolean {
-		return token !== null;
+		return usuario !== null;
 	},
 
-	/** Nombre del usuario logueado (vacío sin login). */
+	/** true cuando ya se resolvió el /auth/me inicial. */
+	get listo(): boolean {
+		return listo;
+	},
+
+	/** Nombre del usuario logueado ('' sin sesión). */
 	get username(): string {
-		return loggedUsername ?? '';
+		return usuario?.username ?? '';
+	},
+
+	/** Rol del usuario logueado ('' sin sesión). */
+	get rol(): string {
+		return usuario?.rol ?? '';
+	},
+
+	/** Tipo de cuenta del usuario logueado ('' sin sesión). */
+	get tipo_cuenta(): string {
+		return usuario?.tipo_cuenta ?? '';
 	},
 
 	init,
+	iniciar,
 	login,
 	logout,
-	setAccess,
 
-	/** Headers de auth para `http`: solo Bearer (sin bypass por header). */
-	authHeaders(): { token: string | null } {
-		return { token };
-	},
-
-	/** ¿Este author_id es el usuario actual? (la autorización real es del backend). */
+	/** ¿Este author_id es el usuario validado? Sin usuario cargado, nunca. */
 	esAutor(authorId: string): boolean {
-		const id = effectiveUserId();
-		return id !== '' && authorId === id;
+		return usuario !== null && usuario.id !== '' && authorId === usuario.id;
 	}
 };

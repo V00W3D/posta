@@ -50,6 +50,7 @@ MAIN OPERATION: Navega; el botón de la vista actual va desactivado; Amigos/Grup
 		}
 		session.logout();
 		toast.show('info', 'Sesión cerrada');
+		await goto('/feed');
 	}
 </script>
 

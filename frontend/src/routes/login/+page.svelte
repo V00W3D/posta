@@ -1,12 +1,13 @@
 <script lang="ts">
 	/**
 	 * @component LoginPage
-	 * @description Inicia sesión con identidad + contraseña y guarda el access
-	 *              solo en memoria (el refresh queda en cookie HttpOnly).
-	 *              "Recuérdame" decide si al arrancar se intenta el refresh
-	 *              silencioso o se pide login. Plana editorial sobre papel.
+	 * @description Inicia sesión con identidad + contraseña; la sesión queda
+	 *              en cookie HttpOnly y el usuario en memoria. "Recuérdame"
+	 *              decide si la cookie persiste 30 días o muere al cerrar.
+	 *              Vuelve a `?redirect=` interno o a /mapa.
 	 */
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { authApi } from '$lib/features/auth/api';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -35,7 +36,8 @@
 		auth.limpiarError((v) => (error = v));
 	}
 
-	// Propósito: valida, pide el token, lo persiste y vuelve al mundo.
+	// Propósito: valida, abre la sesión por cookie, completa la identidad
+	// con /auth/me y vuelve al destino interno (?redirect=) o a /mapa.
 	// Falla con banner + shake y toast si el backend rechaza las credenciales.
 	async function entrar(event: SubmitEvent) {
 		event.preventDefault();
@@ -46,10 +48,16 @@
 		cargando = true;
 		error = '';
 		try {
-			const r = await authApi.login(identidad.trim(), password);
-			session.login(r.token, r.user_id, r.username, recordar);
+			const r = await authApi.login(identidad.trim(), password, recordar);
+			const me = await authApi.me();
+			session.login({ id: r.user_id, username: me.username, tipo_cuenta: me.tipo_cuenta, rol: me.rol });
 			toast.show('success', `Hola, ${r.username}`);
-			await goto('/mapa');
+			const destino = page.url.searchParams.get('redirect');
+			const seguro =
+				destino !== null && destino.startsWith('/') && !destino.startsWith('//')
+					? destino
+					: '/mapa';
+			await goto(seguro);
 		} catch (e) {
 			error = e instanceof Error ? e.message : 'No pudiste entrar, probá de nuevo.';
 			toast.show('error', error);

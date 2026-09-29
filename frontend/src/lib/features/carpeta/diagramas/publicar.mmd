@@ -3,7 +3,7 @@ sequenceDiagram
     participant API as POST /postas
     participant V as Verificación zona
     participant DB as PostgreSQL
-    C->>API: POST /postas + Bearer
+    C->>API: POST /postas (cookie)
     API->>V: punto en polígono?
     V-->>API: dentro/fuera
     alt fuera

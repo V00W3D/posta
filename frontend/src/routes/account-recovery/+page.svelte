@@ -76,7 +76,7 @@
 		try {
 			await recoveryApi.resetear(token.trim(), clave);
 			toast.show('success', 'Clave nueva guardada. Entrá con tu clave nueva.');
-			await authApi.login(email.trim(), clave).catch(() => null);
+			await authApi.login(email.trim(), clave, false).catch(() => null);
 			goto('/login');
 		} catch (e) {
 			error = e instanceof Error ? e.message : 'No se pudo cambiar la clave.';

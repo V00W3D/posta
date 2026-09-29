@@ -11,7 +11,7 @@ export const SECCION_ESTADO: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'El problema —publicar, encontrar y resolver oferta y demanda hiperlocal— tiene soluciones parciales bien establecidas. Se analizan a continuación seis de ellas, cada una con su alcance documentado, para luego compararlas con criterios explícitos. La comparación tecnológica (por qué Hono, Drizzle, Valibot, sesiones con refresh rotativo, Svelte) se desarrolla en la sección 5, junto a cada decisión.'
+				'El problema —publicar, encontrar y resolver oferta y demanda hiperlocal— tiene soluciones parciales bien establecidas. Se analizan a continuación seis de ellas, cada una con su alcance documentado, para luego compararlas con criterios explícitos. La comparación tecnológica (por qué Hono, Drizzle, Valibot, sesión por cookie HttpOnly, Svelte) se desarrolla en la sección 5, junto a cada decisión.'
 		},
 		{
 			tipo: 'subtitulo',

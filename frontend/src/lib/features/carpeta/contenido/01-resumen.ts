@@ -17,7 +17,7 @@ export const SECCION_RESUMEN: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Se implementó una API REST en TypeScript (Bun, Hono, Drizzle, Valibot) con autenticación por access breve en memoria y refresh rotativo en cookie HttpOnly, y un cliente web como SPA estática con cartelera filtrable, publicación con mapa, categorías y verificación geográfica, sobre un modelo de datos PostgreSQL de 17 tablas con borrado lógico y rotación de sesiones.'
+				'Se implementó una API REST en TypeScript (Bun, Hono, Drizzle, Valibot) con autenticación por sesión opaca en cookie HttpOnly con tabla única de tokens, y un cliente web como SPA estática con cartelera filtrable, publicación con mapa, categorías y verificación geográfica, sobre un modelo de datos PostgreSQL de 17 tablas con borrado lógico y rotación de sesiones.'
 		},
 		{
 			tipo: 'lista',
@@ -30,7 +30,7 @@ export const SECCION_RESUMEN: Seccion = {
 		},
 		{
 			tipo: 'parrafo',
-			texto: `Palabras clave: cartelera hiperlocal, verificación geográfica, sesiones con refresh rotativo, Svelte 5, TypeScript. Medición al ${METRICAS.fechaMedicion}: ${METRICAS.testsFrontend} tests frontend / ${METRICAS.testsBackend} backend, ${METRICAS.endpoints} endpoints, ${METRICAS.tablas} tablas, ${METRICAS.vistas} vistas, ${METRICAS.funcionesDb} funciones, ${METRICAS.triggersDb} triggers — pipeline en verde.`
+			texto: `Palabras clave: cartelera hiperlocal, verificación geográfica, sesión por cookie HttpOnly, Svelte 5, TypeScript. Medición al ${METRICAS.fechaMedicion}: ${METRICAS.testsFrontend} tests frontend / ${METRICAS.testsBackend} backend, ${METRICAS.endpoints} endpoints, ${METRICAS.tablas} tablas, ${METRICAS.vistas} vistas, ${METRICAS.funcionesDb} funciones, ${METRICAS.triggersDb} triggers — pipeline en verde.`
 		}
 	]
 };
