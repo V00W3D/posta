@@ -142,13 +142,20 @@ export async function buscarPostas(
 	]);
 	void asc;
 	void userAtributos;
+	// POST-06: n_guardados solo lo ve el autor; al resto se le oculta (0).
+	// Guardar no avisa al autor: acá no hay notificación alguna.
 	return {
-		filas: normalizadas.map((r) => ({
-			...postaJson(r as PostaRow),
-			...(extras[(r as PostaRow).id] ?? {}),
-			...(social[(r as PostaRow).id] ?? {}),
-			guardada: visor ? guardadasSet.has((r as PostaRow).id) : false
-		})),
+		filas: normalizadas.map((r) => {
+			const row = r as PostaRow;
+			const ex = { ...(extras[row.id] ?? {}) };
+			if (visor !== (row as unknown as Record<string, unknown>).author_id) ex.n_guardados = 0;
+			return {
+				...postaJson(row),
+				...ex,
+				...(social[row.id] ?? {}),
+				guardada: visor ? guardadasSet.has(row.id) : false
+			};
+		}),
 		total
 	};
 }

@@ -107,6 +107,9 @@
 					<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">
 						Tocá Guardar en una posta y la vas a ver acá.
 					</p>
+					<div class="mt-4 flex justify-center">
+						<Button variant="secondary" onclick={() => goto('/feed')}>Ir al feed</Button>
+					</div>
 				</div>
 			{:else}
 				<div class="mt-3 flex flex-col divide-y divide-ink-200">

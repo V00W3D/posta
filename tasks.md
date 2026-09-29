@@ -1367,7 +1367,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### POST-06 — Guardar postas
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** FUND-08, POST-09
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** FUND-08, POST-09
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `POST` y `DELETE /postas/:id/guardar`, `GET /cuenta/guardados` (`services/guardados.ts`), `routes/guardados/+page.svelte`; tabla `posta_guardados` (se absorbe en FUND-08).
