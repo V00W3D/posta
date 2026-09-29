@@ -1,36 +1,17 @@
 // Contratos contra DB real: status+cuerpo+auth del contrato. Skip sin TEST_PG_DB.
 // TYPE: Functional — harness de contrato HTTP contra DB real (migraciones drizzle/).
 import { describe, test, expect, beforeAll } from 'bun:test';
-import { createApp } from '../src/config/http.ts';
+import { req, HAS_DB, sufijo } from './helpers.ts';
 
 // El preload ya promovió TEST_PG_* a PG_* antes de que env.ts se evaluara.
-const HAS_DB = Boolean(process.env.TEST_PG_DB);
 
-const app = createApp();
-const suf = Math.random().toString(36).slice(2, 8);
+const suf = sufijo();
 const U = `ts_${suf}`;
 const E = `${U}@ejemplo.com`;
 const P = 'Clave1234!';
 
 let cookie = '';
 let userId = '';
-
-async function req(
-	path: string,
-	init: RequestInit = {}
-): Promise<{ status: number; body: unknown; headers: Headers }> {
-	const res = await app.request(path, {
-		...init,
-		headers: { origin: 'http://localhost:1420', ...((init.headers as Record<string, string>) ?? {}) }
-	});
-	let body: unknown = null;
-	try {
-		body = await res.json();
-	} catch {
-		body = null;
-	}
-	return { status: res.status, body, headers: res.headers };
-}
 
 const gate = HAS_DB ? test : test.skip;
 

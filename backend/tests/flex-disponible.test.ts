@@ -1,31 +1,12 @@
 // flex_price + disponible en postas (contratos con DB real, skip sin TEST_PG_DB).
 // TYPE: Functional — tests de defaults, toggle por autor, 403 ajena y coerción.
 import { describe, test, expect, beforeAll } from 'bun:test';
-import { createApp } from '../src/config/http.ts';
+import { req, cookieDe as cookieOf, HAS_DB, sufijo } from './helpers.ts';
 import { coerceBool } from '../src/modules/postas/services/store.ts';
 
-const HAS_DB = Boolean(process.env.TEST_PG_DB);
 const gate = HAS_DB ? test : test.skip;
-const app = createApp();
-const suf = Math.random().toString(36).slice(2, 8);
+const suf = sufijo();
 
-async function req(path: string, init: RequestInit = {}) {
-	const res = await app.request(path, {
-		...init,
-		headers: { origin: 'http://localhost:1420', ...((init.headers as Record<string, string>) ?? {}) }
-	});
-	let body: unknown = null;
-	try {
-		body = await res.json();
-	} catch {
-		body = null;
-	}
-	return { status: res.status, body, headers: res.headers };
-}
-
-function cookieOf(r: { headers: Headers }): string {
-	return r.headers.get("set-cookie")?.split(";")[0] ?? "";
-}
 
 describe('coerceBool (pura, sin DB)', () => {
 	test('acepta true/false, "true"/"1" y 1', () => {

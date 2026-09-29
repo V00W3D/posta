@@ -2,7 +2,7 @@
 // TYPE: Functional — tests de user_atributos (esquema compartido + endpoints con DB real).
 import { describe, test, expect, beforeAll } from 'bun:test';
 import { chequearAtributosSet, chequearBio, chequearFoto, normalizarClaveAtributo } from 'posta-shared';
-import { createApp } from '../src/config/http.ts';
+import { req, cookieDe as cookieOf, HAS_DB, sufijo } from './helpers.ts';
 
 describe('atributos (puro)', () => {
 	test('normaliza clave: trim + minúsculas', () => {
@@ -36,28 +36,9 @@ describe('atributos (puro)', () => {
 	});
 });
 
-const HAS_DB = Boolean(process.env.TEST_PG_DB);
 const gate = HAS_DB ? test : test.skip;
-const app = createApp();
-const suf = Math.random().toString(36).slice(2, 8);
+const suf = sufijo();
 
-async function req(path: string, init: RequestInit = {}) {
-	const res = await app.request(path, {
-		...init,
-		headers: { origin: 'http://localhost:1420', ...((init.headers as Record<string, string>) ?? {}) }
-	});
-	let body: unknown = null;
-	try {
-		body = await res.json();
-	} catch {
-		body = null;
-	}
-	return { status: res.status, body, headers: res.headers };
-}
-
-function cookieOf(r: { headers: Headers }): string {
-	return r.headers.get("set-cookie")?.split(";")[0] ?? "";
-}
 
 describe('atributos (db)', () => {
 	let cookie = '';

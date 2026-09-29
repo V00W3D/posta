@@ -1,0 +1,217 @@
+// Suite de conformidad FUND-06: el registro manda; una ruta fuera de él hace fallar.
+// Solo contra TEST_PG_DB=posta_test (skip documentado sin ella).
+// TYPE: Functional — suite parametrizada sobre el registro de rutas (sesión/origen/:id/secretos).
+import { describe, test, expect, beforeAll } from 'bun:test';
+import { createApp } from '../src/config/http.ts';
+import { req, crudo, registrar, loguear, postaDe, sufijo, _resetRateLimits, type Cliente } from './helpers.ts';
+
+const HAS_DB = Boolean(process.env.TEST_PG_DB);
+const gate = HAS_DB ? test : test.skip;
+
+// Registro de rutas: método + path Hono. `publica` = mutación sin sesión.
+// `id` = el path lleva :id (malformado → 404). `admin` = exige rol admin.
+const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; admin?: boolean }> = [
+	{ m: 'GET', p: '/' },
+	{ m: 'HEAD', p: '/' },
+	{ m: 'GET', p: '/lista' },
+	{ m: 'GET', p: '/openapi.json' },
+	{ m: 'POST', p: '/register', publica: true },
+	{ m: 'POST', p: '/login', publica: true },
+	{ m: 'GET', p: '/auth/me' },
+	{ m: 'POST', p: '/logout' },
+	{ m: 'POST', p: '/verify/email/request' },
+	{ m: 'POST', p: '/verify/phone/request' },
+	{ m: 'POST', p: '/verify/email/confirm' },
+	{ m: 'POST', p: '/verify/phone/confirm' },
+	{ m: 'POST', p: '/recovery/request', publica: true },
+	{ m: 'POST', p: '/recovery/reset', publica: true },
+	{ m: 'GET', p: '/postas' },
+	{ m: 'GET', p: '/postas/:id', id: true },
+	{ m: 'POST', p: '/postas' },
+	{ m: 'PATCH', p: '/postas/:id', id: true },
+	{ m: 'PATCH', p: '/postas/:id/posicion', id: true },
+	{ m: 'PATCH', p: '/postas/:id/resolver', id: true },
+	{ m: 'DELETE', p: '/postas/:id', id: true },
+	{ m: 'GET', p: '/postas/:id/mensajes', id: true },
+	{ m: 'POST', p: '/postas/:id/mensajes', id: true },
+	{ m: 'POST', p: '/postas/:id/encuentro', id: true },
+	{ m: 'POST', p: '/postas/:id/adherir', id: true },
+	{ m: 'DELETE', p: '/postas/:id/adherir/:tipo', id: true },
+	{ m: 'POST', p: '/postas/:id/guardar', id: true },
+	{ m: 'DELETE', p: '/postas/:id/guardar', id: true },
+	{ m: 'POST', p: '/postas/:id/reportar', id: true },
+	{ m: 'GET', p: '/cuenta/guardados' },
+	{ m: 'GET', p: '/categorias' },
+	{ m: 'GET', p: '/plantillas/:categoria' },
+	{ m: 'GET', p: '/zonas' },
+	{ m: 'GET', p: '/zona/verificar' },
+	{ m: 'GET', p: '/admin/users', admin: true },
+	{ m: 'PATCH', p: '/admin/users/:id/rol', id: true, admin: true },
+	{ m: 'DELETE', p: '/admin/users/:id', id: true, admin: true },
+	{ m: 'GET', p: '/admin/reportes', admin: true },
+	{ m: 'PATCH', p: '/admin/reportes/:id', id: true, admin: true },
+	{ m: 'GET', p: '/feed' },
+	{ m: 'GET', p: '/world/plots' },
+	{ m: 'PATCH', p: '/cuenta/foto' },
+	{ m: 'GET', p: '/cuenta/foto' },
+	{ m: 'PATCH', p: '/cuenta/bio' },
+	{ m: 'GET', p: '/cuenta/bio' },
+	{ m: 'GET', p: '/cuenta/atributos' },
+	{ m: 'PUT', p: '/cuenta/atributos' },
+	{ m: 'GET', p: '/usuarios/:username/atributos' },
+	{ m: 'GET', p: '/usuarios/:username/perfil' },
+	{ m: 'GET', p: '/mapa/claves' },
+	{ m: 'GET', p: '/mapa/valores' }
+];
+
+const MUTADORES = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+function clave(m: string, p: string): string {
+	return `${m} ${p}`;
+}
+
+function rutasDe(app: ReturnType<typeof createApp>): Set<string> {
+	const set = new Set<string>();
+	for (const r of app.routes) {
+		const metodo = (r as { method: string }).method.toUpperCase();
+		const path = (r as { path: string }).path;
+		if (metodo === 'OPTIONS' || metodo === 'ALL') continue;
+		set.add(clave(metodo, path));
+	}
+	return set;
+}
+
+// Busca pass_hash/token_hash en cualquier nivel del JSON.
+function tieneSecreto(v: unknown): boolean {
+	if (Array.isArray(v)) return v.some(tieneSecreto);
+	if (v && typeof v === 'object') {
+		for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+			if (/(pass_hash|token_hash)/i.test(k)) return true;
+			if (tieneSecreto(val)) return true;
+		}
+	}
+	return false;
+}
+
+describe('conformidad (db)', () => {
+	let cliente: Cliente;
+	let postaId = '';
+
+	beforeAll(async () => {
+		if (!HAS_DB) {
+			console.log('skip conformidad: falta TEST_PG_DB=posta_test');
+			return;
+		}
+		_resetRateLimits();
+		const u = `conf_${sufijo()}`;
+		await registrar(u);
+		cliente = await loguear(u);
+		try {
+			postaId = await postaDe(cliente);
+		} catch {
+			postaId = '';
+		}
+	});
+
+	// Sin DB igual corre: el registro se contrasta contra la app, no contra datos.
+	test('el registro cubre todas las rutas de la app (una ruta nueva hace fallar)', async () => {
+		const { createApp: crear } = await import('../src/config/http.ts');
+		const reales = rutasDe(crear());
+		const registradas = new Set(REGISTRO.map((r) => clave(r.m, r.p)));
+		const fuera: string[] = [...reales].filter((r) => !registradas.has(r));
+		expect(fuera).toEqual([]);
+	});
+
+	gate('toda mutación sin Origin válido da 403 (con o sin sesión)', async () => {
+		for (const r of REGISTRO) {
+			if (!MUTADORES.has(r.m)) continue;
+			const sin = await crudo(r.p.replace(/:[a-z_]+/gi, 'x'), { method: r.m });
+			expect(sin.status).toBe(403);
+			const ajeno = await crudo(r.p.replace(/:[a-z_]+/gi, 'x'), {
+				method: r.m,
+				headers: { origin: 'https://evil.com' }
+			});
+			expect(ajeno.status).toBe(403);
+		}
+	});
+
+	gate('toda mutación no pública exige sesión (401 con Origin, sin cookie)', async () => {
+		for (const r of REGISTRO) {
+			if (!MUTADORES.has(r.m) || r.publica) continue;
+			const path = r.id && postaId ? r.p.replace(':id', postaId).replace(':tipo', 'voy') : r.p.replace(/:[a-z_]+/gi, 'x');
+			const res = await req(path, {
+				method: r.m,
+				headers: { 'content-type': 'application/json' },
+				body: ['POST', 'PATCH', 'PUT'].includes(r.m) ? JSON.stringify({}) : undefined
+			});
+			// Sin sesión: 401 (dueño/admin) o 404 (recurso inexistente tras 401 no aplica:
+			// el guard de sesión corre antes, así que siempre 401).
+			expect(res.status).toBe(401);
+		}
+	});
+
+	gate('todo :id malformado da 404', async () => {
+		const mal = 'no-es-uuid';
+		// GET público sin sesión.
+		const g = await req(`/postas/${mal}`);
+		expect(g.status).toBe(404);
+		if (!cliente) return;
+		// Rutas con sesión: el :id malformado llega al handler único → 404.
+		const casos: Array<[string, string, BodyInit | undefined]> = [
+			[`/postas/${mal}`, 'PATCH', JSON.stringify({ titulo: 'x' })],
+			[`/postas/${mal}`, 'DELETE', undefined],
+			[`/postas/${mal}/resolver`, 'PATCH', JSON.stringify({})],
+			[`/postas/${mal}/mensajes`, 'GET', undefined],
+			[`/postas/${mal}/adherir`, 'POST', JSON.stringify({ tipo: 'voy' })],
+			[`/postas/${mal}/adherir/voy`, 'DELETE', undefined],
+			[`/postas/${mal}/guardar`, 'POST', undefined],
+			[`/postas/${mal}/reportar`, 'POST', JSON.stringify({ motivo: 'spam' })]
+		];
+		for (const [p, m, b] of casos) {
+			const r = await cliente.llamar(p, {
+				method: m,
+				headers: { 'content-type': 'application/json' },
+				body: b
+			});
+			expect(r.status).toBe(404);
+		}
+	});
+
+	gate('ninguna respuesta trae pass_hash ni token_hash', async () => {
+		const propias: Array<Promise<{ body: unknown }>> = [
+			req('/categorias'),
+			req('/feed'),
+			req('/postas'),
+			req('/mapa/claves'),
+			req('/usuarios/noexiste_xyz/perfil')
+		];
+		if (cliente) {
+			propias.push(cliente.llamar('/auth/me'));
+			propias.push(cliente.llamar('/cuenta/atributos'));
+			propias.push(cliente.llamar('/cuenta/foto'));
+			propias.push(cliente.llamar('/cuenta/bio'));
+			propias.push(cliente.llamar('/cuenta/guardados'));
+			if (postaId) propias.push(cliente.llamar(`/postas/${postaId}`));
+		}
+		for (const p of propias) {
+			const r = await p;
+			expect(tieneSecreto(r.body)).toBe(false);
+		}
+		// Registro y login tampoco filtran (con usuario fresco por rate-limit de register).
+		_resetRateLimits();
+		const u = `confs_${sufijo()}`;
+		const reg = await req('/register', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ username: u, email: `${u}@ejemplo.com`, password: 'Clave1234!', first_name: 'C', last_names: ['S'] })
+		});
+		if (reg.status === 201) expect(tieneSecreto(reg.body)).toBe(false);
+		_resetRateLimits();
+		const log = await req('/login', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ identity: u, password: 'Clave1234!' })
+		});
+		if (log.status === 200) expect(tieneSecreto(log.body)).toBe(false);
+	});
+});

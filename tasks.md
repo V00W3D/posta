@@ -180,8 +180,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### FUND-06 — Helpers de test y suite de conformidad
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-03
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-03
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 
 **En el repo hoy:** 13 archivos de test; `req()` se redefine en cada uno; el aislamiento es un sufijo aleatorio por archivo; `contrato-db` salta sin `TEST_PG_DB`.
 
@@ -203,9 +203,9 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación:**
 
-- [ ] Ningún test redefine `req()`.
-- [ ] Una ruta nueva que no esté en el registro hace fallar la suite.
-- [ ] Solo corre contra `TEST_PG_DB=posta_test`.
+- [x] Ningún test redefine `req()`.
+- [x] Una ruta nueva que no esté en el registro hace fallar la suite.
+- [x] Solo corre contra `TEST_PG_DB=posta_test`.
 
 ---
 
