@@ -6,12 +6,14 @@
 
 import { http } from '$lib/core/http';
 
-/** Fila de usuario que devuelve `GET /admin/users` (no borrados, con rol). */
+/** Fila de usuario que devuelve `GET /admin/users` (con rol, tipo y estado). */
 export interface AdminUserRow {
 	id: string;
 	username: string;
 	email: string;
 	role: 'admin' | 'user';
+	tipo_cuenta?: string;
+	deleted?: boolean;
 	created_at: string;
 }
 
@@ -38,11 +40,18 @@ export interface ReportePage {
 	total?: number;
 }
 
+/** Filtros del buscador admin (q en username/email, rol y estado). */
+export interface AdminFiltros {
+	q?: string;
+	rol?: 'admin' | 'user';
+	estado?: 'activo' | 'baja';
+}
+
 /** Admin sobre core/http (la autorización real es del backend: 401 sin token, 403 sin rol). */
 export const adminApi = {
-	/** Lista usuarios con paginado simple (limit 1–100, default 20; offset default 0). */
-	listar: (limit = 20, offset = 0): Promise<AdminUserRow[]> =>
-		http.get<AdminUserRow[]>('/admin/users', { query: { limit, offset } }),
+	/** Lista usuarios con buscador, filtros y paginado (limit 1–100, default 20). */
+	listar: (limit = 20, offset = 0, filtros: AdminFiltros = {}): Promise<AdminUserRow[]> =>
+		http.get<AdminUserRow[]>('/admin/users', { query: { limit, offset, ...filtros } }),
 
 	/** Cambia el rol de un usuario y lo devuelve con su rol nuevo. */
 	cambiarRol: (id: string, role: AdminRole): Promise<AdminUserRow> =>
@@ -50,6 +59,9 @@ export const adminApi = {
 
 	/** Da de baja lógica un usuario — 204 sin cuerpo. */
 	darDeBaja: (id: string): Promise<void> => http.del<void>(`/admin/users/${id}`),
+
+	/** Restaura un usuario dado de baja y lo devuelve. */
+	restaurar: (id: string): Promise<AdminUserRow> => http.patch<AdminUserRow>(`/admin/users/${id}/restaurar`, {}),
 
 	/** Lista reportes pendientes (paginada con `items`). */
 	listarReportes: (limit = 20, offset = 0): Promise<ReportePage> =>

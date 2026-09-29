@@ -5,9 +5,10 @@
 
 import { usuarioDe, ipDe } from '../../auth/guard.ts';
 import { darDeBaja } from '../services/admin.ts';
-import { handler } from '../../../utils/handlers.ts';
+import { handler, UuidParam } from '../../../utils/handlers.ts';
 
 export const bajaHandler = handler({
+	params: UuidParam,
 	handler: async (c) => {
 		const admin = usuarioDe(c);
 		const id = c.req.param('id') as string;

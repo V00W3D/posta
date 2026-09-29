@@ -31,6 +31,9 @@
 	let sinPermiso = $state(false);
 	let offset = $state(0);
 	let hayMas = $state(false);
+	let q = $state('');
+	let filtroRol = $state<'' | 'admin' | 'user'>('');
+	let filtroEstado = $state<'' | 'activo' | 'baja'>('');
 	let reportes = $state<Reporte[]>([]);
 	let cargandoReportes = $state(false);
 	let errorReportes = $state<string | null>(null);
@@ -42,7 +45,11 @@
 		error = null;
 		sinPermiso = false;
 		try {
-			const filas = await adminApi.listar(LIMITE, offset);
+			const filas = await adminApi.listar(LIMITE, offset, {
+				...(q.trim() ? { q: q.trim() } : {}),
+				...(filtroRol ? { rol: filtroRol } : {}),
+				...(filtroEstado ? { estado: filtroEstado } : {})
+			});
 			usuarios = filas;
 			hayMas = filas.length === LIMITE;
 		} catch (e) {
@@ -62,6 +69,12 @@
 	const darDeBaja = createAction((id: string) => adminApi.darDeBaja(id), {
 		ok: 'Usuario dado de baja',
 		fallback: 'Error al dar de baja',
+		onDone: () => cargar()
+	});
+
+	const restaurar = createAction((id: string) => adminApi.restaurar(id), {
+		ok: 'Usuario restaurado',
+		fallback: 'Error al restaurar',
 		onDone: () => cargar()
 	});
 
@@ -122,6 +135,27 @@
 		if (ok) darDeBaja.run(u.id);
 	}
 
+	// Propósito: pide confirmación antes de restaurar una baja.
+	async function pedirRestaurar(u: AdminUserRow) {
+		let ok = false;
+		try {
+			ok = await confirmDialog.request({
+				title: 'Restaurar',
+				message: `¿Restaurar a «${u.username}»? Vuelve a entrar y recupera su caja.`,
+				okLabel: 'Restaurar'
+			});
+		} catch {
+			return;
+		}
+		if (ok) restaurar.run(u.id);
+	}
+
+	// Propósito: aplica buscador/filtros desde la primera página.
+	function buscar() {
+		offset = 0;
+		cargar();
+	}
+
 	onMount(() => {
 		cargar();
 		cargarReportes();
@@ -161,6 +195,37 @@
 				<div><Button variant="secondary" size="sm" onclick={() => cargar()}>Reintentá</Button></div>
 			</div>
 		{/if}
+		<div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end">
+			<label class="flex flex-1 flex-col gap-1 text-caption text-ink-600">
+				Buscar por usuario o correo
+				<input
+					type="search"
+					bind:value={q}
+					placeholder="nombre o correo…"
+					class="border border-ink-300 bg-paper px-3 py-1.5 text-body text-ink-900"
+					onkeydown={(e) => {
+						if (e.key === 'Enter') buscar();
+					}}
+				/>
+			</label>
+			<label class="flex flex-col gap-1 text-caption text-ink-600">
+				Rol
+				<select bind:value={filtroRol} class="border border-ink-300 bg-paper px-3 py-1.5 text-body text-ink-900">
+					<option value="">Todos</option>
+					<option value="admin">admin</option>
+					<option value="user">user</option>
+				</select>
+			</label>
+			<label class="flex flex-col gap-1 text-caption text-ink-600">
+				Estado
+				<select bind:value={filtroEstado} class="border border-ink-300 bg-paper px-3 py-1.5 text-body text-ink-900">
+					<option value="">Activos</option>
+					<option value="activo">Activos</option>
+					<option value="baja">Dados de baja</option>
+				</select>
+			</label>
+			<Button variant="secondary" size="sm" onclick={() => buscar()}>Buscar</Button>
+		</div>
 		<div class="mt-6 overflow-x-auto border border-ink-200 bg-paper-raised">
 			<table class="w-full border-collapse text-left text-body">
 				<thead>
@@ -168,6 +233,7 @@
 						<th class="px-4 py-2 font-medium">Usuario</th>
 						<th class="px-4 py-2 font-medium">Correo</th>
 						<th class="px-4 py-2 font-medium">Rol</th>
+						<th class="px-4 py-2 font-medium">Tipo</th>
 						<th class="px-4 py-2 font-medium">Creado</th>
 						<th class="px-4 py-2 font-medium"><span class="sr-only">Acciones</span></th>
 					</tr>
@@ -178,6 +244,7 @@
 							<td class="px-4 py-2 text-ink-900">{u.username}</td>
 							<td class="px-4 py-2 text-ink-700">{u.email}</td>
 							<td class="px-4 py-2 text-ink-700">{u.role}</td>
+							<td class="px-4 py-2 text-ink-700">{u.tipo_cuenta ?? '—'}</td>
 							<td class="px-4 py-2 text-ink-600">{formatoFechaSeguro(u.created_at)}</td>
 							<td class="px-4 py-2">
 								<div class="flex justify-end gap-2">
@@ -189,14 +256,25 @@
 									>
 										{u.role === 'admin' ? 'Pasar a user' : 'Pasar a admin'}
 									</Button>
-									<Button
-										variant="danger"
-										size="sm"
-										loading={darDeBaja.pending}
-										onclick={() => pedirBaja(u)}
-									>
-										Dar de baja
-									</Button>
+									{#if u.deleted}
+										<Button
+											variant="secondary"
+											size="sm"
+											loading={restaurar.pending}
+											onclick={() => pedirRestaurar(u)}
+										>
+											Restaurar
+										</Button>
+									{:else}
+										<Button
+											variant="danger"
+											size="sm"
+											loading={darDeBaja.pending}
+											onclick={() => pedirBaja(u)}
+										>
+											Dar de baja
+										</Button>
+									{/if}
 								</div>
 							</td>
 						</tr>
