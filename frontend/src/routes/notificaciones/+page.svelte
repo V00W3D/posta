@@ -12,6 +12,7 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
 
 	const recurso = createResource(() => notificacionesApi.listar(20, 0));
 
@@ -56,19 +57,22 @@
 		<h1 class="text-title font-bold">Avisos</h1>
 		<Button variant="ghost" size="sm" onclick={marcarTodas}>Marcar todas</Button>
 	</div>
-	{#if recurso.loading}
-		<p class="mt-4 text-body text-ink-600">Cargando avisos…</p>
-	{:else if recurso.error}
-		<p>Hubo un problema. <Button variant="ghost" size="sm" onclick={() => recurso.reload()}>Reintentá</Button></p>
-	{:else if !recurso.data?.length}
-		<p class="mt-4 text-body text-ink-600">Todavía no tenés avisos.</p>
-	{:else}
+	<EstadoVista
+		cargando={recurso.loading}
+		error={recurso.error?.message ?? null}
+		vacio={!recurso.data?.length}
+		tituloVacio="Todavía no tenés avisos"
+		textoVacio="Cuando alguien interactúe con tus postas, lo vas a ver acá."
+		onreintentar={() => recurso.reload()}
+	>
 		<ul class="mt-4 space-y-2">
 			{#each recurso.data as n (n.id)}
 				<li>
 					<button
-						class="w-full rounded border p-3 text-left"
+						type="button"
+						class="min-h-[44px] w-full cursor-pointer rounded border p-3 text-left"
 						class:font-bold={!n.leida}
+						aria-label={n.leida ? `Aviso ${n.tipo}` : `Aviso ${n.tipo} sin leer`}
 						onclick={() => abrir(n)}
 					>
 						<span class="text-caption text-ink-600">{n.tipo}</span>
@@ -77,5 +81,5 @@
 				</li>
 			{/each}
 		</ul>
-	{/if}
+	</EstadoVista>
 </main>

@@ -2221,7 +2221,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UX-01 — Navegación, estados y accesibilidad
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 4 · **Depende de:** AUTH-06, MAPA-05
+**Estado:** Done · **Alcance:** Ext · **Horas:** 4 · **Depende de:** AUTH-06, MAPA-05
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `NavFlotante.svelte` (272 líneas) hace de barra de navegación; primitivas de diseño (`Button`, `Field`, `Modal`, `Skeleton`, `Toast`, `ConfirmHost`); rutas `/feed`, `/mapa`, `/guardados`, `/user/[username]`, `/postas/[id]`, `/admin`, `/carpeta`; hay legado en `/world` y `/tablero` que solo redirigen. El `Modal` y varios formularios tienen buen manejo de foco; el mapa es un canvas sin equivalente accesible (MAPA-05).

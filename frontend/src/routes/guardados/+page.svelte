@@ -11,7 +11,7 @@
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import NavFlotante from '$lib/features/world/NavFlotante.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
+	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
 	import { Bookmark } from '@lucide/svelte';
 	import type { Posta } from '$lib/domain/posta';
 
@@ -90,28 +90,17 @@
 						<Button variant="brand" onclick={() => goto('/login')}>Iniciar sesión</Button>
 					</div>
 				</div>
-			{:else if cargando}
-				<div class="mt-3 flex flex-col gap-3" aria-busy="true">
-					<Skeleton variant="rect" height="120px" />
-					<Skeleton variant="rect" height="120px" />
-				</div>
-			{:else if errorLista}
-				<div class="mt-3 rounded-none border border-ink-300 bg-paper-raised py-10 text-center">
-					<p class="mb-3 text-body text-danger">{errorLista}</p>
-					<Button variant="secondary" onclick={() => cargar(true)}>Reintentar</Button>
-				</div>
-			{:else if lista.length === 0}
-				<div class="mt-3 rounded-none border border-dashed border-ink-300 bg-paper-raised p-8 text-center">
-					<Bookmark size={28} aria-hidden="true" class="mx-auto mb-2 text-brand" />
-					<p class="font-display text-lg font-bold text-ink-900">Todavía no guardaste nada</p>
-					<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">
-						Tocá Guardar en una posta y la vas a ver acá.
-					</p>
-					<div class="mt-4 flex justify-center">
-						<Button variant="secondary" onclick={() => goto('/feed')}>Ir al feed</Button>
-					</div>
-				</div>
 			{:else}
+			<EstadoVista
+				cargando={cargando}
+				error={errorLista}
+				vacio={lista.length === 0}
+				tituloVacio="Todavía no guardaste nada"
+				textoVacio="Tocá Guardar en una posta y la vas a ver acá."
+				etiquetaAccionVacio="Ir al feed"
+				onreintentar={() => cargar(true)}
+				onaccionVacio={() => goto('/feed')}
+			>
 				<div class="mt-3 flex flex-col divide-y divide-ink-200">
 					{#each lista as p (p.id)}
 						<div class="py-3 first:pt-0 last:pb-0">
@@ -119,6 +108,7 @@
 						</div>
 					{/each}
 				</div>
+			</EstadoVista>
 				{#if hayMas}
 					<div bind:this={centinela} class="pt-2 text-center">
 						<button
