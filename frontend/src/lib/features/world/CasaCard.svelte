@@ -11,6 +11,7 @@
  */
 import { onMount } from 'svelte';
 import { goto } from '$app/navigation';
+import EmpresaTienda from '$lib/features/world/EmpresaTienda.svelte';
 import type { Parcela } from '$lib/features/world/api';
 import { urlSegura } from '$lib/utils/format';
 
@@ -28,6 +29,9 @@ let foto = $derived(urlSegura(parcela.foto_url ?? null));
 let esEmpresa = $derived(parcela.tipo_cuenta === 'empresa');
 let esGrupo = $derived(parcela.tipo === 'grupo');
 let destino = $derived(esGrupo ? `/grupo/${parcela.slug ?? parcela.username}` : `/user/${parcela.username}`);
+// La ficha EmpresaTienda ya muestra rubro/dirección/horario/contacto.
+const RESERVADAS = ['rubro', 'direccion', 'dirección', 'horario', 'contacto'];
+let chips = $derived(esEmpresa && !esGrupo ? atributos.filter((a) => !RESERVADAS.includes(a.clave)) : atributos);
 let btnCerrar: HTMLButtonElement | undefined = $state();
 
 // Propósito: al abrir, el foco cae en el botón cerrar para teclado.
@@ -83,9 +87,12 @@ onMount(() => btnCerrar?.focus());
 	{#if parcela.bio}
 		<p class="mt-2 line-clamp-3 text-body text-ink-900">{parcela.bio}</p>
 	{/if}
-	{#if atributos.length > 0}
+	{#if esEmpresa && !esGrupo}
+		<EmpresaTienda {atributos} />
+	{/if}
+	{#if chips.length > 0}
 		<ul class="mt-2 flex flex-wrap gap-1" aria-label="Datos visibles">
-			{#each atributos as a (a.clave)}
+			{#each chips as a (a.clave)}
 				<li class="rounded-full border border-ink-300 bg-paper px-2 py-0.5 text-caption text-ink-700">
 					{a.clave}: {a.valor}
 				</li>

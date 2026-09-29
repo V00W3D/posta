@@ -6,6 +6,12 @@
 // Claves libres, visibilidad por dato, filtros solo en mapa (decisión del dueño):
 // la clave se guarda normalizada (trim + minúsculas) para agrupar "Guiso"/"guiso".
 
+// Claves reservadas de empresa (PERF-04): rubro, dirección, horario y
+// contacto solo valen si tipo_cuenta = empresa (400 si no). Sin columnas
+// nuevas: viven como atributos. PENDIENTE: una empresa no puede pasar a
+// persona con postas de venta publicadas (sin decidir).
+export const CLAVES_EMPRESA = ['rubro', 'direccion', 'horario', 'contacto'] as const;
+
 import { and, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../config/pgsql.ts';
@@ -26,8 +32,16 @@ export function campo400(e: unknown): never {
 
 // Reemplaza el set completo del dueño en una transacción: si falla el
 // insert, no se pierde lo anterior (el delete y los inserts van juntos).
+// Propósito: valida el set y rechaza claves de empresa en cuentas persona.
+// Falla con 400 si el set trae rubro/dirección/horario/contacto y la
+// cuenta no es empresa; si falla, nada se persiste (transacción).
 export async function reemplazarAtributos(userId: string, items: Atributo[]): Promise<Atributo[]> {
 	const db = orm();
+	const me = await db.select({ tipo: users.tipoCuenta }).from(users).where(eq(users.id, userId)).limit(1);
+	const tipo = (me[0]?.tipo as string | undefined) ?? 'persona';
+	const reservada = items.find((a) => (CLAVES_EMPRESA as readonly string[]).includes(a.clave) || a.clave === 'dirección');
+	if (reservada && tipo !== 'empresa')
+		throw new HTTPException(400, { message: `Datos inválidos: atributos: la clave '${reservada.clave}' es solo para cuentas empresa` });
 	await db.transaction(async (t) => {
 		await t.delete(userAtributos).where(eq(userAtributos.userId, userId));
 		if (items.length > 0)

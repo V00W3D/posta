@@ -130,6 +130,20 @@ describe('atributos (db)', () => {
 		const mio2 = (plots2.body as Array<{ username: string; atributos: Array<{ clave: string }> }>).find((p) => p.username === U);
 		expect((mio2?.atributos ?? []).map((a) => a.clave)).not.toContain('secreto2');
 	});
+	gate('PERF-04: claves de empresa solo con tipo_cuenta=empresa', async () => {
+		const tag = `emp_${suf}_${Math.floor(Math.random() * 1e6)}`;
+		const authP = { 'content-type': 'application/json', cookie };
+		const per = await req('/cuenta/atributos', { method: 'PUT', headers: authP, body: JSON.stringify({ atributos: [{ clave: 'rubro', valor: 'Panadería', visible: true }] }) });
+		expect(per.status).toBe(400);
+		expect(JSON.stringify(per.body)).toMatch('empresa');
+		await req('/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: tag, email: `${tag}@ejemplo.com`, password: 'Clave1234!', first_name: 'E', last_names: ['M'], tipo_cuenta: 'empresa' }) });
+		const le = await req('/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ identifier: tag, password: 'Clave1234!' }) });
+		const ae = { 'content-type': 'application/json', cookie: cookieOf(le) };
+		const ok = await req('/cuenta/atributos', { method: 'PUT', headers: ae, body: JSON.stringify({ atributos: [{ clave: 'rubro', valor: 'Panadería', visible: true }, { clave: 'direccion', valor: 'Av. Siempre Viva 123', visible: true }, { clave: 'horario', valor: '9 a 18', visible: true }, { clave: 'contacto', valor: '555-1234', visible: false }] }) });
+		expect(ok.status).toBe(200);
+		const pub = await req(`/usuarios/${tag}/atributos`);
+		expect((pub.body as Array<{ clave: string }>).map((a) => a.clave).sort()).toEqual(['direccion', 'horario', 'rubro']);
+	});
 });
 
 beforeAll(() => {

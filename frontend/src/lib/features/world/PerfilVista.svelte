@@ -14,6 +14,7 @@
  * @prop {boolean} verificado - Insignia de cuenta verificada (solo usuarios).
  */
 import EmpresaBadge from '$lib/features/world/EmpresaBadge.svelte';
+import EmpresaTienda from '$lib/features/world/EmpresaTienda.svelte';
 import VerificadoBadge from '$lib/features/world/VerificadoBadge.svelte';
 import { urlSegura } from '$lib/utils/format';
 
@@ -41,6 +42,11 @@ let foto = $derived(urlSegura(foto_url ?? null));
 let inicial = $derived(titulo.trim().charAt(0).toUpperCase() || '?');
 let textoBio = $derived(bio?.trim() ? bio.trim() : null);
 let esGrupo = $derived(insignia === 'grupo');
+let esEmpresa = $derived(!esGrupo && insignia === 'empresa');
+// Las claves de tienda ya viven en la ficha EmpresaTienda: no se repiten
+// como chips en empresas (en personas no existen: el backend las rechaza).
+const RESERVADAS = ['rubro', 'direccion', 'dirección', 'horario', 'contacto'];
+let chips = $derived(esEmpresa ? atributos.filter((a) => !RESERVADAS.includes(a.clave)) : atributos);
 </script>
 
 <section class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-5" aria-label={esGrupo ? `Grupo ${titulo}` : `Casa de ${titulo}`}>
@@ -78,9 +84,12 @@ let esGrupo = $derived(insignia === 'grupo');
 	{#if textoBio}
 		<p class="mt-2 text-body text-ink-800">{textoBio}</p>
 	{/if}
-	{#if atributos.length > 0}
+	{#if !esGrupo && insignia === 'empresa'}
+		<EmpresaTienda {atributos} />
+	{/if}
+	{#if chips.length > 0}
 		<ul class="mt-3 flex flex-wrap gap-2" aria-label="Datos visibles">
-			{#each atributos as a (a.clave)}
+			{#each chips as a (a.clave)}
 				<li class="rounded-full border border-ink-300 bg-paper px-2 py-1 text-caption text-ink-700">
 					{a.clave}: {a.valor}
 				</li>
