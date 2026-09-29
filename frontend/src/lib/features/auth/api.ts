@@ -57,6 +57,30 @@ export const authApi = {
 	logout: (): Promise<{ revoked: boolean }> => http.post<{ revoked: boolean }>('/logout', {})
 };
 
+/** Una familia session vigente agrupada (navegador/SO del user_agent, IP, último uso). */
+export interface SesionActiva {
+	family_id: string;
+	navegador: string;
+	sistema: string;
+	ip: string | null;
+	last_seen_at: string;
+	actual: boolean;
+	creada_at: string;
+}
+
+/** Sesiones activas: lista por familia y cierre puntual o de las demás. */
+export const sesionesApi = {
+	/** Lista las familias session vigentes del usuario (la actual marcada). */
+	listar: (): Promise<SesionActiva[]> => http.get<SesionActiva[]>('/me/sesiones'),
+
+	/** Cierra una familia; si es la actual, el backend limpia la cookie (logout). */
+	cerrarUna: (familia: string): Promise<{ cerrada: boolean; actual: boolean }> =>
+		http.del<{ cerrada: boolean; actual: boolean }>(`/me/sesiones/${familia}`),
+
+	/** Cierra todas las familias menos la actual. */
+	cerrarOtras: (): Promise<{ cerradas: number }> => http.del<{ cerradas: number }>('/me/sesiones')
+};
+
 /** Salida del pedido de código: segundos hasta que vence (15 min = 900). */
 export interface VerifyRequestResult {
 	expires_in_secs: number;

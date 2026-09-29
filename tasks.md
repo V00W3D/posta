@@ -597,8 +597,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-10 — Ver y cerrar mis sesiones activas
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** AUTH-05
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** AUTH-05
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 
 **En el repo hoy:** no existe. `sessions` guarda `ip`, `user_agent` y `last_seen_at` por dispositivo (`devices`), pero no hay endpoint ni pantalla para verlas. Con la tabla `tokens` (FUND-01) el dato sale de los tokens `session` agrupados por `family_id`.
 

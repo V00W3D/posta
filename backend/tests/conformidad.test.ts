@@ -79,7 +79,10 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'PATCH', p: '/grupos/:slug/miembros/:username' },
 	{ m: 'POST', p: '/grupos/:slug/transferir' },
 	{ m: 'GET', p: '/grupos/:slug/miembros' },
-	{ m: 'GET', p: '/grupos/:slug/membresia' }
+	{ m: 'GET', p: '/grupos/:slug/membresia' },
+	{ m: 'GET', p: '/me/sesiones' },
+	{ m: 'DELETE', p: '/me/sesiones' },
+	{ m: 'DELETE', p: '/me/sesiones/:familia', id: true }
 ];
 
 const MUTADORES = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);

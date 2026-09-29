@@ -140,7 +140,13 @@
 			</div>
 		{/if}
 		{#if perfil && session.autenticado && session.username.toLowerCase() === perfil.username.toLowerCase()}
-			<div class="mt-5">
+			<div class="mt-5 flex flex-col gap-3">
+				<a
+					href="/sesiones"
+					class="text-caption font-bold underline hover:text-brand"
+				>
+					Ver mis sesiones abiertas
+				</a>
 				<EditarPerfil />
 			</div>
 		{/if}
