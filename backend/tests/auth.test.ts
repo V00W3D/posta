@@ -5,6 +5,7 @@ import {
 	anotar,
 	limpiar,
 	_resetRateLimits,
+	POLITICAS,
 	VENTANA_SEGS,
 	MAX_INTENTOS
 } from '../src/modules/auth/services/limites.ts';
@@ -17,15 +18,25 @@ import {
 import { origenPermitido, DEFAULT_ORIGINS } from '../src/config/index.ts';
 
 describe('rate-limit', () => {
-	test('cuatro fallos pasan y el quinto es 429 con espera', () => {
+	test('hasta el cupo pasa y al exceder es 429 con espera', () => {
 		_resetRateLimits();
-		for (let i = 0; i < MAX_INTENTOS - 1; i++) {
-			expect(anotar('t', 'juan')).toBeNull();
+		const max = POLITICAS.recovery.max;
+		for (let i = 0; i < max; i++) {
+			expect(anotar('recovery', 'juan')).toBeNull();
 		}
-		const espera = anotar('t', 'juan');
+		const espera = anotar('recovery', 'juan');
 		expect(espera).not.toBeNull();
 		expect(espera!).toBeGreaterThan(0);
-		expect(espera!).toBeLessThanOrEqual(VENTANA_SEGS);
+		expect(espera!).toBeLessThanOrEqual(POLITICAS.recovery.ventanaSecs);
+	});
+	test('pasada la ventana vuelve a permitir', () => {
+		_resetRateLimits();
+		const max = POLITICAS.recovery.max;
+		const t0 = Date.now();
+		for (let i = 0; i < max; i++) anotar('recovery', 'juan', t0);
+		expect(anotar('recovery', 'juan', t0)).not.toBeNull();
+		const despues = t0 + (POLITICAS.recovery.ventanaSecs + 1) * 1000;
+		expect(anotar('recovery', 'juan', despues)).toBeNull();
 	});
 	test('el acierto limpia el cupo', () => {
 		_resetRateLimits();
@@ -35,9 +46,14 @@ describe('rate-limit', () => {
 	});
 	test('claves distintas no comparten cupo', () => {
 		_resetRateLimits();
-		for (let i = 0; i < MAX_INTENTOS; i++) anotar('t3', 'uno');
+		for (let i = 0; i < MAX_INTENTOS + 1; i++) anotar('t3', 'uno');
 		expect(anotar('t3', 'uno')).not.toBeNull();
 		expect(anotar('t3', 'otro')).toBeNull();
+	});
+	test('la tabla trae las 9 políticas', () => {
+		expect(Object.keys(POLITICAS).sort()).toEqual(
+			['login', 'mapa_buscar', 'mensaje', 'posta_crear', 'recovery', 'register', 'reportar', 'seguir', 'verify'].sort()
+		);
 	});
 });
 

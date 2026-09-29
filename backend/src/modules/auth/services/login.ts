@@ -51,7 +51,7 @@ export async function abrirSesion(
 	const found = filas[0];
 	if (!found) {
 		await verifyDummy(password);
-		const espera = anotar('login:id', lookup) ?? anotar('login:ip', ip);
+		const espera = anotar('login', `id:${lookup}`) ?? anotar('login', `ip:${ip}`);
 		if (espera != null)
 			throw new HTTPException(429, {
 				message: 'Demasiados intentos',
@@ -61,7 +61,7 @@ export async function abrirSesion(
 		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	}
 	if (!(await verifyPassword(password, found.passHash))) {
-		const espera = anotar('login:id', lookup) ?? anotar('login:ip', ip);
+		const espera = anotar('login', `id:${lookup}`) ?? anotar('login', `ip:${ip}`);
 		if (espera != null)
 			throw new HTTPException(429, {
 				message: 'Demasiados intentos',
@@ -70,8 +70,8 @@ export async function abrirSesion(
 		console.info(JSON.stringify({ evento: 'login fallido', ...{ userId: found.id, ip } }));
 		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	}
-	limpiar('login:id', lookup);
-	limpiar('login:ip', ip);
+	limpiar('login', `id:${lookup}`);
+	limpiar('login', `ip:${ip}`);
 	const emitido = await emitir({
 		userId: found.id,
 		kind: 'session',

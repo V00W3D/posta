@@ -19,6 +19,7 @@ import {
 } from './controllers.ts';
 import { feedHandler } from './feed.ts';
 import { exigirOrigen, requerirSesion } from '../auth/guard.ts';
+import { limitar } from '../auth/services/limites.ts';
 
 export function worldRoutes(): Hono {
 	const app = new Hono();
@@ -33,6 +34,7 @@ export function worldRoutes(): Hono {
 	app.get('/usuarios/:username/atributos', ...atributosPublicosHandler);
 	app.get('/usuarios/:username/perfil', ...perfilPublicoHandler);
 	app.get('/mapa/claves', ...mapaClavesHandler);
-	app.get('/mapa/valores', ...mapaValoresHandler);
+	// mapa_buscar vive acá hasta que MAPA-03 abra GET /mapa/buscar.
+	app.get('/mapa/valores', limitar('mapa_buscar'), ...mapaValoresHandler);
 	return app;
 }

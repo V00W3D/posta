@@ -23,6 +23,7 @@ import { zonasHandler } from './controllers/zonas.ts';
 import { zonaVerificarHandler } from './controllers/zona-verificar.ts';
 
 import { exigirOrigen, requerirDueño, requerirSesion } from '../auth/guard.ts';
+import { limitar } from '../auth/services/limites.ts';
 import { dueñoDePosta } from './services/autoria.ts';
 
 // La posta es pública: inexistente es 404 y ajena es 403 (un solo guard).
@@ -32,7 +33,7 @@ export function postasRoutes(): Hono {
 	const app = new Hono();
 	app.get('/postas', ...listarHandler);
 	app.get('/postas/:id', ...verHandler);
-	app.post('/postas', exigirOrigen, requerirSesion, ...crear);
+	app.post('/postas', exigirOrigen, requerirSesion, limitar('posta_crear'), ...crear);
 	app.patch('/postas/:id', exigirOrigen, requerirSesion, soloAutor, ...editarHandler);
 	app.patch(
 		'/postas/:id/posicion',
@@ -50,9 +51,9 @@ export function postasRoutes(): Hono {
 	);
 	app.delete('/postas/:id', exigirOrigen, requerirSesion, soloAutor, ...borrarHandler);
 	app.get('/postas/:id/mensajes', requerirSesion, ...mensajesListarHandler);
-	app.post('/postas/:id/mensajes', exigirOrigen, requerirSesion, ...mensajesCrearHandler);
+	app.post('/postas/:id/mensajes', exigirOrigen, requerirSesion, limitar('mensaje'), ...mensajesCrearHandler);
 	app.post('/postas/:id/encuentro', exigirOrigen, requerirSesion, ...encuentroHandler);
-	app.post('/postas/:id/adherir', exigirOrigen, requerirSesion, ...adherirHandler);
+	app.post('/postas/:id/adherir', exigirOrigen, requerirSesion, limitar('seguir'), ...adherirHandler);
 	app.delete(
 		'/postas/:id/adherir/:tipo',
 		exigirOrigen,
@@ -60,7 +61,7 @@ export function postasRoutes(): Hono {
 		...quitarAdhesionHandler
 	);
 	app.post('/postas/:id/guardar', exigirOrigen, requerirSesion, ...guardarHandler);
-	app.post('/postas/:id/reportar', exigirOrigen, requerirSesion, ...reportarHandler);
+	app.post('/postas/:id/reportar', exigirOrigen, requerirSesion, limitar('reportar'), ...reportarHandler);
 	app.delete('/postas/:id/guardar', exigirOrigen, requerirSesion, ...quitarGuardadoHandler);
 	app.get('/cuenta/guardados', requerirSesion, ...guardadosListarHandler);
 	app.get('/categorias', ...categoriasHandler);

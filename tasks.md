@@ -155,8 +155,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### FUND-05 — Rate-limit por políticas
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-04
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-04
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 
 **En el repo hoy:** contadores en memoria por instancia en `auth/services/limites.ts` (ADR 0004), solo login, verify y recovery.
 
@@ -173,8 +173,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación:**
 
-- [ ] Una tabla de políticas; ninguna ruta define límites propios.
-- [ ] Test: excedida la política, 429 con `Retry-After`; pasada la ventana vuelve a permitir.
+- [x] Una tabla de políticas; ninguna ruta define límites propios.
+- [x] Test: excedida la política, 429 con `Retry-After`; pasada la ventana vuelve a permitir.
 
 ---
 

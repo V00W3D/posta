@@ -54,14 +54,14 @@ export async function confirmarVerificacion(
 	columna: 'vemail' | 'vphone',
 	code: string
 ): Promise<void> {
-	const espera = anotar(`verify:${kind}`, `${userId}:${kind}`);
+	const espera = anotar('verify', `${userId}:${kind}`);
 	if (espera != null)
 		throw new HTTPException(429, {
 			message: 'Demasiados intentos',
 			cause: { retryAfterSecs: espera }
 		});
 	const row = await buscarCodigo(userId, kind as TokenKind, code);
-	limpiar(`verify:${kind}`, `${userId}:${kind}`);
+	limpiar('verify', `${userId}:${kind}`);
 	await consumir(row.id);
 	await orm()
 		.update(users)

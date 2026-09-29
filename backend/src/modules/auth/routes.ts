@@ -12,38 +12,43 @@ import { verifyRequest, verifyConfirm } from './controllers/verify.ts';
 import { recoveryRequestHandler } from './controllers/recovery-request.ts';
 import { recoveryResetHandler } from './controllers/recovery-reset.ts';
 import { requerirSesion, exigirOrigen } from './guard.ts';
+import { limitar } from './services/limites.ts';
 
 export function authRoutes(): Hono {
 	const app = new Hono();
-	app.post('/register', exigirOrigen, ...registerHandler);
-	app.post('/login', exigirOrigen, ...loginHandler);
+	app.post('/register', exigirOrigen, limitar('register'), ...registerHandler);
+	app.post('/login', exigirOrigen, limitar('login'), ...loginHandler);
 	app.get('/auth/me', requerirSesion, ...meHandler);
 	app.post('/logout', exigirOrigen, requerirSesion, ...logoutHandler);
 	app.post(
 		'/verify/email/request',
 		exigirOrigen,
 		requerirSesion,
+		limitar('verify'),
 		...verifyRequest('verify_email')
 	);
 	app.post(
 		'/verify/phone/request',
 		exigirOrigen,
 		requerirSesion,
+		limitar('verify'),
 		...verifyRequest('verify_phone')
 	);
 	app.post(
 		'/verify/email/confirm',
 		exigirOrigen,
 		requerirSesion,
+		limitar('verify'),
 		...verifyConfirm('verify_email', 'vemail')
 	);
 	app.post(
 		'/verify/phone/confirm',
 		exigirOrigen,
 		requerirSesion,
+		limitar('verify'),
 		...verifyConfirm('verify_phone', 'vphone')
 	);
-	app.post('/recovery/request', exigirOrigen, ...recoveryRequestHandler);
-	app.post('/recovery/reset', exigirOrigen, ...recoveryResetHandler);
+	app.post('/recovery/request', exigirOrigen, limitar('recovery'), ...recoveryRequestHandler);
+	app.post('/recovery/reset', exigirOrigen, limitar('recovery'), ...recoveryResetHandler);
 	return app;
 }
