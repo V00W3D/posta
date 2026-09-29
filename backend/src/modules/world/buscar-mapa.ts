@@ -55,6 +55,13 @@ export const mapaBuscarHandler = handler({
 			offset
 		);
 		const lista = filas as unknown as FilaPosta[];
+		// PRIV-02: aparece_en_busqueda=false saca la caja de los resultados (sin sacarla del mapa).
+		try {
+			const { leerAjustesDe } = await import('../privacidad/ajustes.ts');
+			const ajm = await leerAjustesDe([...new Set(lista.map((p) => p.author_id))]);
+			const fuera = new Set([...ajm.entries()].filter(([, a]) => !a.aparece_en_busqueda).map(([id]) => id));
+			if (fuera.size > 0) for (let i = lista.length - 1; i >= 0; i--) if (fuera.has(lista[i]!.author_id)) lista.splice(i, 1);
+		} catch { /* sin ajustes = aparece */ }
 		const porAutor = new Map<string, FilaPosta[]>();
 		for (const p of lista) {
 			const g = porAutor.get(p.author_id);
@@ -93,6 +100,11 @@ export const mapaBuscarHandler = handler({
 					if (me?.userId && me.userId !== u.id) {
 						const { bloqueadoEntre } = await import('../social/vinculos.ts');
 						oculto = await bloqueadoEntre(me.userId, u.id);
+					}
+					// PRIV-02: username directo tampoco aparece si no quiere salir en la búsqueda (salvo sí mismo).
+					if (!oculto && me?.userId !== u.id) {
+						const { leerAjustes } = await import('../privacidad/ajustes.ts');
+						oculto = !(await leerAjustes(u.id)).aparece_en_busqueda;
 					}
 					if (!oculto) {
 					const [par] = await orm()

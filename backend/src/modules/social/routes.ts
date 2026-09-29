@@ -14,7 +14,7 @@ import { notificaciones } from '../../schema.ts';
 import { contarSinLeer, listarNotifs } from './notificaciones.ts';
 import { exigirOrigen, requerirSesion, usuarioDe, usuarioOpcional } from '../auth/guard.ts';
 import { limitar } from '../auth/services/limites.ts';
-import { bloquear, desbloquear, desilenciar, desvincular, contarRed, estadoDe, listarRed, silenciar, silenciadosDe, silenciadosUsernames, bloqueadosDe, solicitudesRecibidas, vincular } from './vinculos.ts';
+import { bloquear, desbloquear, desilenciar, desvincular, contarRed, estadoDe, listarRed, silenciar, silenciadosDe, silenciadosUsernames, bloqueadosDe, solicitudesRecibidas, vincular, aceptarSolicitud, rechazarSolicitud } from './vinculos.ts';
 
 const UsernameParam = v.object({ username: UsernameSchema });
 
@@ -25,7 +25,7 @@ const seguirHandler = handler({
 		const me = usuarioDe(c);
 		const antes = await estadoDe(me.userId, params.username);
 		const r = await vincular(me.userId, params.username, 'sigue');
-		if (antes.estado !== 'sigue') {
+		if (r.estado === 'sigue' && antes.estado !== 'sigue') {
 			try {
 				const { sql } = await import('drizzle-orm');
 				const { users } = await import('../../schema.ts');
@@ -34,7 +34,7 @@ const seguirHandler = handler({
 				if (f[0]) await notificar({ destinatario: f[0].id, tipo: 'seguidor_nuevo', actor: me.userId, agrupaClave: `seg:${f[0].id}` });
 			} catch { /* el vínculo ya quedó; el aviso es secundario */ }
 		}
-		return c.json(r, antes.estado === 'sigue' ? 200 : 201);
+		return c.json(r, antes.estado === 'sigue' || r.estado === 'pendiente' && antes.estado === 'pendiente' ? 200 : 201);
 	}
 });
 
@@ -119,6 +119,8 @@ export function socialRoutes(): Hono {
 		return c.json(await contarRed(params.username, visor), 200);
 	} }));
 	app.get('/solicitudes', requerirSesion, ...handler({ handler: async (c) => c.json({ estado: 'aceptado', pendientes: await solicitudesRecibidas(usuarioDe(c).userId) }, 200) }));
+	app.post('/solicitudes/:username/aceptar', exigirOrigen, requerirSesion, ...handler({ params: UsernameParam, handler: async (c, { params }) => { await aceptarSolicitud(usuarioDe(c).userId, params.username); return c.json({ estado: 'sigue' }, 200); } }));
+	app.post('/solicitudes/:username/rechazar', exigirOrigen, requerirSesion, ...handler({ params: UsernameParam, handler: async (c, { params }) => { await rechazarSolicitud(usuarioDe(c).userId, params.username); return c.body(null, 204); } }));
 	app.get('/cuenta/silenciados', requerirSesion, ...handler({ handler: async (c) => c.json(await silenciadosUsernames(usuarioDe(c).userId), 200) }));
 	// SOC-06: lista paginada propia, contador y marcar leídas (ajena → 404).
 	app.get('/notificaciones', requerirSesion, ...handler({ query: PaginacionQuery, handler: async (c, { query }) => {

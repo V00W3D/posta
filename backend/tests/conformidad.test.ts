@@ -76,6 +76,8 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'GET', p: '/usuarios/:username/seguidos' },
 	{ m: 'GET', p: '/usuarios/:username/contadores' },
 	{ m: 'GET', p: '/solicitudes' },
+	{ m: 'POST', p: '/solicitudes/:username/aceptar' },
+	{ m: 'POST', p: '/solicitudes/:username/rechazar' },
 	{ m: 'POST', p: '/usuarios/:username/cercano' },
 	{ m: 'DELETE', p: '/usuarios/:username/cercano' },
 	{ m: 'POST', p: '/usuarios/:username/bloquear' },
@@ -114,7 +116,9 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'POST', p: '/me/email/cambiar' },
 	{ m: 'POST', p: '/me/email/confirmar' },
 	{ m: 'PATCH', p: '/me/phone' },
-	{ m: 'DELETE', p: '/me' }
+	{ m: 'DELETE', p: '/me' },
+	{ m: 'GET', p: '/me/ajustes' },
+	{ m: 'PATCH', p: '/me/ajustes' }
 ];
 
 const MUTADORES = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);

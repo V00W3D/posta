@@ -374,7 +374,7 @@ export function validarVisibilidad(v: unknown): string {
 }
 
 // Núcleo del alta (sin HTTP): valida, inserta, difunde creada y devuelve la posta en formato feed.
-// PRIV-02 no existe: visibilidad default publica (comentario, no ajuste).
+// PRIV-02: visibilidad ausente sale del ajuste visibilidad_default del autor.
 // La usa POST /postas (con idempotencia y Location afuera).
 export async function crearPosta(
 	userId: string,
@@ -431,7 +431,7 @@ export async function crearPosta(
 	const lugar = validarPrecioLugar('lugar', raw.lugar);
 	const flexPrice = raw.flex_price === undefined ? false : coerceBool('flex_price', raw.flex_price);
 	const disponible = raw.disponible === undefined ? true : coerceBool('disponible', raw.disponible);
-	const visibilidad = (raw as Record<string, unknown>).visibilidad === undefined ? 'publica' : validarVisibilidad((raw as Record<string, unknown>).visibilidad);
+	const visibilidad = (raw as Record<string, unknown>).visibilidad === undefined ? (await import('../../privacidad/ajustes.ts').then((m) => m.leerAjustes(userId)).then((a) => a.visibilidad_default).catch(() => 'publica')) : validarVisibilidad((raw as Record<string, unknown>).visibilidad);
 	let zone = raw.zone?.trim() || null;
 	if (!zone && raw.lat != null && raw.lng != null) {
 		const bounds = await orm()

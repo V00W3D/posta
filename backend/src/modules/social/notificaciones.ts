@@ -63,6 +63,12 @@ export async function notificar(inp: NotificarInput): Promise<{ id: string } | n
 			if (!ok) return null;
 		} catch { return null; }
 	}
+	// PRIV-02: respeta la preferencia de avisos del destinatario (false = no avisar).
+	const { leerAjustes } = await import('../privacidad/ajustes.ts');
+	try {
+		const aj = await leerAjustes(inp.destinatario);
+		if (aj.avisos[inp.tipo as keyof typeof aj.avisos] === false) return null;
+	} catch { /* defaults = avisar */ }
 	const clave = inp.agrupaClave ?? null;
 	// Agrupación: si hay un aviso sin leer con la misma clave, no se duplica
 	// (se deja el existente; el contador ya lo refleja).

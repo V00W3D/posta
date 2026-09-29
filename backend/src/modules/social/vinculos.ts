@@ -42,6 +42,19 @@ export async function vincular(origenId: string, username: string, tipo: 'sigue'
 		return { estado: 'sigue', cercano: true };
 	}
 	await orm().insert(vinculos).values({ origenId, destinoId: dest.id, tipo: 'sigue', estado: 'aceptado' }).onConflictDoNothing();
+	const { leerAjustes } = await import('../privacidad/ajustes.ts');
+	const aj = await leerAjustes(dest.id);
+	if (aj.cuenta_privada) {
+		await orm()
+			.insert(vinculos)
+			.values({ origenId, destinoId: dest.id, tipo: 'sigue', estado: 'pendiente' })
+			.onConflictDoUpdate({ target: [vinculos.origenId, vinculos.destinoId, vinculos.tipo], set: { estado: 'pendiente' } });
+		try {
+			const { notificar } = await import('./notificaciones.ts');
+			await notificar({ destinatario: dest.id, tipo: 'solicitud_seguimiento', actor: origenId, agrupaClave: `sol:${dest.id}:${origenId}` });
+		} catch { /* el vínculo ya quedó */ }
+		return { estado: 'pendiente', cercano: false };
+	}
 	return { estado: 'sigue', cercano: await esCercano(origenId, dest.id) };
 }
 
@@ -272,7 +285,7 @@ export async function listarRed(
 	return out;
 }
 
-// Solicitudes recibidas pendientes (sin PRIV-02 siempre vacía, pero con forma estable).
+// Solicitudes recibidas pendientes (cuenta privada: quien pide seguir espera aprobación).
 export async function solicitudesRecibidas(userId: string): Promise<Array<{ username: string }>> {
 	const filas = await orm()
 		.select({ username: users.username })
@@ -280,4 +293,29 @@ export async function solicitudesRecibidas(userId: string): Promise<Array<{ user
 		.innerJoin(users, eq(users.id, vinculos.origenId))
 		.where(and(eq(vinculos.destinoId, userId), eq(vinculos.tipo, 'sigue'), eq(vinculos.estado, 'pendiente'), eq(users.deleted, false)));
 	return filas;
+}
+
+// Acepta una solicitud pendiente (solo el destino): pendiente → aceptado + avisa.
+export async function aceptarSolicitud(duenoId: string, username: string): Promise<void> {
+	const dest = await destinoPorUsername(username);
+	const r = await orm()
+		.update(vinculos)
+		.set({ estado: 'aceptado' })
+		.where(and(eq(vinculos.origenId, dest.id), eq(vinculos.destinoId, duenoId), eq(vinculos.tipo, 'sigue'), eq(vinculos.estado, 'pendiente')))
+		.returning({ id: vinculos.id });
+	if (!r[0]) throw new HTTPException(404, { message: 'No encontrado' });
+	try {
+		const { notificar } = await import('./notificaciones.ts');
+		await notificar({ destinatario: dest.id, tipo: 'solicitud_aceptada', actor: duenoId, agrupaClave: `acep:${dest.id}` });
+	} catch { /* el vínculo ya quedó */ }
+}
+
+// Rechaza una solicitud pendiente (solo el destino): la borra.
+export async function rechazarSolicitud(duenoId: string, username: string): Promise<void> {
+	const dest = await destinoPorUsername(username);
+	const r = await orm()
+		.delete(vinculos)
+		.where(and(eq(vinculos.origenId, dest.id), eq(vinculos.destinoId, duenoId), eq(vinculos.tipo, 'sigue'), eq(vinculos.estado, 'pendiente')))
+		.returning({ id: vinculos.id });
+	if (!r[0]) throw new HTTPException(404, { message: 'No encontrado' });
 }

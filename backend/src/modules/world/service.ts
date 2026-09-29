@@ -228,6 +228,13 @@ async function conteosDe(ids: string[], visorId: string | null = null): Promise<
 
 async function proyectarCiudad(filas: FilaCiudad[], visorId: string | null = null): Promise<Parcela[]> {
 	const porAutor = await conteosDe(filas.map((f) => f.id), visorId);
+	// PRIV-02: la caja respeta mostrar_foto/mostrar_bio (filtra lo que el dueño oculta).
+	let ajm = new Map<string, { mostrar_foto: boolean; mostrar_bio: boolean }>();
+	try {
+		const { leerAjustesDe } = await import('../privacidad/ajustes.ts');
+		const todos = await leerAjustesDe(filas.filter((f) => f.tipo === 'usuario').map((f) => f.id));
+		for (const [id, a] of todos) ajm.set(id, a);
+	} catch { /* defaults = mostrar */ }
 	const idsU = filas.filter((f) => f.tipo === 'usuario').map((f) => f.id);
 	const idsG = filas.filter((f) => f.tipo === 'grupo').map((f) => f.id);
 	const [visU, visG] = await Promise.all([visiblesPorUsuario(idsU), visiblesPorGrupo(idsG)]);
@@ -237,10 +244,11 @@ async function proyectarCiudad(filas: FilaCiudad[], visorId: string | null = nul
 		const privada = f.tipo === 'usuario' && (f.visibilidad ?? 'publico') === 'privado' && visorId !== f.id;
 		if (privada)
 			return { username: f.username, foto_url: null, bio: null, tipo_cuenta: f.tipoCuenta ?? 'persona', tipo: f.tipo, slug: f.slug, nombre: f.nombre, plot: { x: f.x, y: f.y }, n_postas: 0, atributos: [], privado: true } as Parcela & { privado: boolean };
+		const aj = ajm.get(f.id);
 		return {
 		username: f.username,
-		foto_url: f.fotoUrl ?? null,
-		bio: f.bio ?? null,
+		foto_url: aj && !aj.mostrar_foto ? null : (f.fotoUrl ?? null),
+		bio: aj && !aj.mostrar_bio ? null : (f.bio ?? null),
 		tipo_cuenta: f.tipoCuenta ?? 'persona',
 		tipo: f.tipo,
 		slug: f.slug,

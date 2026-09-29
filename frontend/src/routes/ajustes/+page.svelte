@@ -13,6 +13,7 @@
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import EditarPerfil from '$lib/features/world/EditarPerfil.svelte';
 	import MisDatos from '$lib/features/world/MisDatos.svelte';
+	import PrivacidadAjustes from '$lib/features/ajustes/PrivacidadAjustes.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import { AJUSTES_SECCIONES, moverSeccion, redirectLogin, type AjusteSeccionId } from '$lib/features/ajustes/secciones';
 
@@ -139,22 +140,14 @@
 		</div>
 	{:else if activa === 'privacidad'}
 		<div id="panel-privacidad" role="tabpanel" aria-labelledby="tab-privacidad" class="mt-4 flex flex-col gap-4">
-			<section class="rounded-md border border-ink-300 bg-paper-raised p-5">
-				<h2 class="font-display text-lg font-bold text-ink-900">Privacidad</h2>
-				<!-- PRIV-02 no existe: solo bloqueados/silenciados (SOC-02). -->
-				<p class="mt-1 text-body text-ink-600">Bloqueados y silenciados de tu cuenta.</p>
-				<div class="mt-2">
-					<a class="font-bold underline" href="/bloqueados">Ver bloqueados y silenciados</a>
-				</div>
-			</section>
+			<PrivacidadAjustes />
 		</div>
 	{:else if activa === 'avisos'}
 		<div id="panel-avisos" role="tabpanel" aria-labelledby="tab-avisos" class="mt-4 flex flex-col gap-4">
 			<section class="rounded-md border border-ink-300 bg-paper-raised p-5">
 				<h2 class="font-display text-lg font-bold text-ink-900">Avisos</h2>
-				<!-- SOC-06 no tiene preferencias: se muestra el estado actual, sin switches inventados. -->
 				<p class="mt-1 text-body text-ink-600">
-					No hay preferencias de avisos todavía; ves tus avisos tal cual llegan.
+					Elegí qué avisos recibir en la sección Privacidad.
 				</p>
 				<div class="mt-2">
 					<a class="font-bold underline" href="/notificaciones">Ver mis avisos</a>

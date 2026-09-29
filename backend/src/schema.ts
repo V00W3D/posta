@@ -372,6 +372,14 @@ export const grupoMiembros = pgTable(
 	(t) => [uniqueIndex('uq_grupo_miembros_grupo_user').on(t.grupoId, t.userId)]
 );
 
+// Ajustes de privacidad y avisos (PRIV-02): user_id PK, valores jsonb (esquema en shared/ajustes.ts).
+export const userAjustes = pgTable('user_ajustes', {
+	userId: uuid('user_id').primaryKey().references(() => users.id, { onDelete: 'cascade' }),
+	valores: jsonb('valores').notNull().default({}),
+	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+});
+
 // Vínculos entre usuarios (SOC-01): sigue|cercano|bloqueo|silencio,
 // pendiente|aceptado; único (origen, destino, tipo); CHECK sin autoseguimiento.
 export const vinculos = pgTable(
