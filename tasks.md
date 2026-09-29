@@ -1630,7 +1630,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### SOC-04 — Feed "Siguiendo"
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** POST-09, SOC-01, PRIV-01
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** POST-09, SOC-01, PRIV-01
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** el feed es global; no hay vista personalizada.
@@ -1649,8 +1650,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación:**
 
-- [ ] Test: solo aparecen postas de quienes sigo, sin silenciados.
-- [ ] Test: una posta para cercanos aparece solo si estoy en esa lista.
+- [x] Test: solo aparecen postas de quienes sigo, sin silenciados.
+- [x] Test: una posta para cercanos aparece solo si estoy en esa lista.
 
 ---
 

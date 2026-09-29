@@ -47,6 +47,9 @@
 			: ('nuevas' as const)
 	);
 	let vista = $derived(page.url.searchParams.get('vista') === 'tienda' ? 'tienda' : 'todos');
+	// SOC-04: ?origen=siguiendo filtra a seguidos + grupos miembro (buscarPostas).
+	// Compone con la vista Todos/Tienda: filtra dentro de la vista actual.
+	let origen = $derived(page.url.searchParams.get('origen') === 'siguiendo' ? 'siguiendo' : 'todo');
 	let hayFiltros = $derived(!!(zona || texto || categoria));
 	$effect(() => {
 		void zona;
@@ -54,6 +57,7 @@
 		void categoria;
 		void orden;
 		void vista;
+		void origen;
 		void cargarFeed(true);
 	});
 
@@ -88,6 +92,7 @@
 				...(zona ? { zona } : {}),
 				...(cats ? { categoria: cats } : {}),
 				...(texto ? { q: texto } : {}),
+				...(origen === 'siguiendo' ? { origen: 'siguiendo' as const } : {}),
 				orden
 			});
 			feed = desdeCero ? lote : [...feed, ...lote];
@@ -221,7 +226,35 @@
 					<Button variant="ghost" type="button" onclick={() => goto('/feed')}>Quitar filtros</Button>
 				{/if}
 			</form>
-			<nav aria-label="Vistas del feed" class="sticky top-0 z-10 -mx-4 mb-2 bg-paper px-4 py-2">
+			<nav aria-label="Origen del feed" class="mb-2 px-1">
+			<div role="tablist" aria-label="Origen del feed" class="flex gap-2">
+				<button
+					type="button"
+					role="tab"
+					aria-selected={origen === 'todo' ? 'true' : 'false'}
+					aria-label="Ver todo"
+					class="flex min-h-[44px] cursor-pointer items-center gap-2 border px-3 text-body font-bold {origen === 'todo'
+						? 'border-ink-900 bg-ink-900 text-white'
+						: 'border-ink-300 bg-paper-raised text-ink-900 hover:border-brand'}"
+					onclick={() => irFeed({ origen: undefined })}
+				>
+					<span>Todo</span>
+				</button>
+				<button
+					type="button"
+					role="tab"
+					aria-selected={origen === 'siguiendo' ? 'true' : 'false'}
+					aria-label="Ver seguidos"
+					class="flex min-h-[44px] cursor-pointer items-center gap-2 border px-3 text-body font-bold {origen === 'siguiendo'
+						? 'border-ink-900 bg-ink-900 text-white'
+						: 'border-ink-300 bg-paper-raised text-ink-900 hover:border-brand'}"
+					onclick={() => irFeed({ origen: 'siguiendo' })}
+				>
+					<span>Siguiendo</span>
+				</button>
+			</div>
+		</nav>
+		<nav aria-label="Vistas del feed" class="sticky top-0 z-10 -mx-4 mb-2 bg-paper px-4 py-2">
 				<div role="tablist" aria-label="Vistas del feed" class="flex gap-2">
 					<button
 						type="button"
@@ -265,7 +298,17 @@
 					</button>
 				</p>
 			{/if}
-			{#if cargando}
+			{#if origen === 'siguiendo' && !session.autenticado && !cargando}
+			<div class="rounded-none border border-dashed border-ink-300 bg-paper-raised p-8 text-center">
+				<p class="font-display text-lg font-bold text-ink-900">Entrá para ver lo de tu gente</p>
+				<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">
+					El feed Siguiendo muestra las postas de las personas, empresas y grupos que seguís.
+				</p>
+				<div class="mt-4 flex justify-center gap-2">
+					<Button variant="brand" onclick={() => goto('/login?redirect=/feed?origen=siguiendo')}>Iniciar sesión</Button>
+				</div>
+			</div>
+		{:else if cargando}
 				<div class="flex flex-col gap-3" aria-busy="true">
 					<Skeleton variant="rect" height="120px" />
 					<Skeleton variant="rect" height="120px" />
@@ -280,14 +323,19 @@
 				<div class="rounded-none border border-dashed border-ink-300 bg-paper-raised p-8 text-center">
 					<MapPin size={28} aria-hidden="true" class="mx-auto mb-2 text-brand" />
 					<p class="font-display text-lg font-bold text-ink-900">
-						{hayFiltros ? 'Nada con esos filtros' : 'Todavía no hay nada por acá'}
+						{hayFiltros ? 'Nada con esos filtros' : origen === 'siguiendo' ? 'Todavía no seguís a nadie' : 'Todavía no hay nada por acá'}
 					</p>
 					<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">
 						{hayFiltros
 							? 'Probá quitar filtros o buscar otra palabra para ver más postas.'
-							: 'Cuando la gente publique, lo vas a ver en tu feed. Si querés, arrancá vos con la primera.'}
+							: origen === 'siguiendo'
+								? 'Recorré el mapa, abrí una caja que te guste y seguila para ver sus postas acá.'
+								: 'Cuando la gente publique, lo vas a ver en tu feed. Si querés, arrancá vos con la primera.'}
 					</p>
 					<div class="mt-4 flex justify-center gap-2">
+						{#if origen === 'siguiendo' && !hayFiltros}
+							<Button variant="secondary" onclick={() => goto('/mapa')}>Explorar el mapa</Button>
+						{/if}
 						{#if hayFiltros}
 							<Button variant="secondary" onclick={() => goto('/feed')}>Quitar filtros</Button>
 						{/if}

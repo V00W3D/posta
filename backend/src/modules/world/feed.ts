@@ -22,7 +22,8 @@ const FeedQuery = v.object({
 	hasta: v.optional(v.string()),
 	atributo_clave: v.optional(v.string()),
 	atributo_valor: v.optional(v.string()),
-	orden: v.optional(v.picklist(['nuevas', 'vencen-pronto']))
+	orden: v.optional(v.picklist(['nuevas', 'vencen-pronto'])),
+	origen: v.optional(v.picklist(['siguiendo']))
 });
 
 // Feed global con paginado en headers; cada item suma
@@ -47,7 +48,8 @@ export const feedHandler = handler({
 				hasta: query.hasta?.trim() || null,
 				atributoClave: query.atributo_clave?.trim() || null,
 				atributoValor: query.atributo_valor?.trim() || null,
-				orden: query.orden ?? 'nuevas'
+				orden: query.orden ?? 'nuevas',
+				origen: query.origen ?? null
 			},
 			me?.userId ?? null,
 			limit,

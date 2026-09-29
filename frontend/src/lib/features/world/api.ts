@@ -76,6 +76,7 @@ export const worldApi = {
 			atributo_clave?: string;
 			atributo_valor?: string;
 			orden?: 'nuevas' | 'vencen-pronto';
+			origen?: 'siguiendo';
 		}
 	): Promise<Posta[]> =>
 		http.get<Posta[]>('/feed', {

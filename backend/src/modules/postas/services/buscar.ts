@@ -30,11 +30,16 @@ export interface FiltrosPostas {
 	atributoValor?: string | null;
 	orden?: 'nuevas' | 'vencen-pronto';
 	guardadasPor?: string | null;
+	origen?: 'siguiendo' | null;
 }
 
 // Propósito: una sola consulta de listado para feed, mapa/buscar, guardados y
 // perfiles. Solo vigentes+no borradas; SOC-02: excluye autores bloqueados o
-// silenciados por el visor. Lote sin N+1.
+// silenciados por el visor. Lote sin N+1. SOC-04: origen=siguiendo limita a
+// autores seguidos (sigue/aceptado) o postas de grupos donde soy miembro
+// activo; sin visor devuelve vacío (el frontend invita a login). La
+// visibilidad (PRIV-01) y la exclusión de silenciados/bloqueados se aplican
+// igual que en el feed global.
 export async function buscarPostas(
 	filtros: FiltrosPostas,
 	visor: string | null,
@@ -42,6 +47,13 @@ export async function buscarPostas(
 	offset: number
 ): Promise<{ filas: Record<string, unknown>[]; total: string }> {
 	const conds = [vigente(), visiblePara(visor)];
+	if (filtros?.origen === 'siguiendo') {
+		if (!visor) return { filas: [], total: '0' };
+		const v = sql`${visor}::uuid`;
+		conds.push(
+			sql`(EXISTS (SELECT 1 FROM "vinculos" WHERE "vinculos"."origen_id" = ${v} AND "vinculos"."destino_id" = "postas"."author_id" AND "vinculos"."tipo" = 'sigue' AND "vinculos"."estado" = 'aceptado') OR ("postas"."grupo_id" IS NOT NULL AND EXISTS (SELECT 1 FROM "grupo_miembros" WHERE "grupo_miembros"."grupo_id" = "postas"."grupo_id" AND "grupo_miembros"."user_id" = ${v} AND "grupo_miembros"."estado" = 'activo')))`
+		);
+	}
 	if (visor) {
 		const { bloqueadosCon, silenciadosDe } = await import('../../social/vinculos.ts');
 		const [b, s] = await Promise.all([bloqueadosCon(visor), silenciadosDe(visor)]);
