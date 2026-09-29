@@ -14,9 +14,12 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
 	import PerfilVista from '$lib/features/world/PerfilVista.svelte';
+	import ReportarModal from '$lib/features/postas/ReportarModal.svelte';
 
 	let slug = $derived(page.params.slug ?? '');
 	let grupo = $state<Awaited<ReturnType<typeof worldApi.grupoDe>> | null>(null);
+	let modalReporte = $state(false);
+	let reportarRef = $state<{ abrir: () => void } | null>(null);
 	let cargando = $state(true);
 	let noExiste = $state(false);
 	let falloRed = $state(false);
@@ -108,6 +111,15 @@
 		/>
 		<section class="mt-3" aria-label="Membresía del grupo">
 			{#if session.autenticado}
+				<div class="mt-2 flex flex-wrap items-center gap-2">
+					<button
+						type="button"
+						class="min-h-[44px] cursor-pointer px-2 text-caption font-bold underline hover:text-brand"
+						onclick={() => reportarRef?.abrir()}
+					>
+						Reportar grupo
+					</button>
+				</div>
 				<div class="mt-4 flex flex-wrap items-center gap-2">
 					{#if !membresia}
 						<Button variant="brand" disabled={accionando} onclick={() => correr(() => worldApi.solicitarGrupo(slug), 'Solicitud enviada', 'No se pudo enviar la solicitud')}>Unirme</Button>
@@ -157,5 +169,14 @@
 				{/if}
 			{/if}
 		</section>
+		{#if grupo && 'id' in grupo && typeof (grupo as { id?: unknown }).id === 'string'}
+			<ReportarModal
+				bind:this={reportarRef}
+				bind:open={modalReporte}
+				objetoTipo="grupo"
+				objetoId={(grupo as { id: string }).id}
+				titulo="Reportar grupo"
+			/>
+		{/if}
 	{/if}
 </main>

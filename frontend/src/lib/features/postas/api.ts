@@ -52,6 +52,18 @@ export const postasApi = {
 		http.post<void>(`/postas/${id}/reportar`, { motivo })
 };
 
+/** Reportes únicos MOD-01: posta|perfil|grupo|mensaje con motivo de lista. */
+export const reportesApi = {
+	/** Reporta cualquier objeto (201 nuevo, 200 ya reportado; requiere sesión). */
+	reportar: (
+		objeto_tipo: 'posta' | 'perfil' | 'grupo' | 'mensaje',
+		objeto_id: string,
+		motivo: string,
+		detalle?: string
+	): Promise<void> =>
+		http.post<void>('/reportes', { objeto_tipo, objeto_id, motivo, detalle })
+};
+
 /** Adhesiones por posta: toggles con sesión (sin sesión → /login). */
 export const adhesionesApi = {
 	/** Adhiere (201/200; `monto` solo para `ofrecer`). */

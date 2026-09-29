@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Mapa de rutas de postas: método+path → middlewares+handler, sin lógica propia.
-// RESPONSIBILITY: Declarar las 20 rutas de postas.
-// MAIN OPERATION: postasRoutes monta listar/ver/crear/editar/resolver/borrar/mensajes×4/encuentro/adherir×2/guardar×2/guardados/reportar/catálogos×4.
+// RESPONSIBILITY: Declarar las 21 rutas de postas.
+// MAIN OPERATION: postasRoutes monta listar/ver/crear/editar/resolver/borrar/mensajes×4/encuentro/adherir×2/guardar×2/guardados/reportar×2/catálogos×4.
 
 import { Hono } from 'hono';
 import { listarHandler } from './controllers/listar.ts';
@@ -16,6 +16,7 @@ import { mensajesBorrarHandler, mensajesEditarHandler } from './controllers/mens
 import { encuentroHandler } from './controllers/encuentro.ts';
 import { guardarHandler, guardadosListarHandler, quitarGuardadoHandler } from './controllers/guardados.ts';
 import { reportarHandler } from './controllers/reportes.ts';
+import { crearReporteHandler } from './controllers/reportes-nuevo.ts';
 import { adherirHandler, quitarAdhesionHandler } from './controllers/adhesiones.ts';
 import { categoriasHandler } from './controllers/categorias.ts';
 import { plantillaHandler } from './controllers/plantilla.ts';
@@ -59,6 +60,7 @@ export function postasRoutes(): Hono {
 	);
 	app.post('/postas/:id/guardar', exigirOrigen, requerirSesion, ...guardarHandler);
 	app.post('/postas/:id/reportar', exigirOrigen, requerirSesion, limitar('reportar'), ...reportarHandler);
+	app.post('/reportes', exigirOrigen, requerirSesion, limitar('reportar'), ...crearReporteHandler);
 	app.delete('/postas/:id/guardar', exigirOrigen, requerirSesion, ...quitarGuardadoHandler);
 	app.get('/cuenta/guardados', requerirSesion, ...guardadosListarHandler);
 	app.get('/categorias', ...categoriasHandler);

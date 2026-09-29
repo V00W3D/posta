@@ -35,6 +35,7 @@ export interface Parcela {
 }
 
 export interface PerfilPublico {
+	user_id: string;
 	username: string;
 	foto_url: string | null;
 	bio: string | null;
@@ -75,7 +76,7 @@ export async function perfilPublicoDe(username: string, visorId: string | null =
 	const { perfilVisiblePara } = await import('../privacidad/visibilidad.ts');
 	if (!(await perfilVisiblePara(visorId, { id: row.id, visibilidad: (row as Record<string, string>).visibilidad ?? 'publico' }))) {
 		return {
-			username: row.username, foto_url: null, bio: null, tipo_cuenta: row.tipoCuenta ?? 'persona',
+			user_id: row.id, username: row.username, foto_url: null, bio: null, tipo_cuenta: row.tipoCuenta ?? 'persona',
 			email_verificado: false, telefono_verificado: false, atributos: [], privado: true,
 			n_seguidores: 0, n_seguidos: 0
 		};
@@ -84,6 +85,7 @@ export async function perfilPublicoDe(username: string, visorId: string | null =
 	const { contarRed } = await import('../social/vinculos.ts');
 	const cont = await contarRed(username, visorId).catch(() => ({ seguidores: 0, seguidos: 0 }));
 	return {
+		user_id: row.id,
 		username: row.username,
 		foto_url: row.fotoUrl ?? null,
 		bio: row.bio ?? null,

@@ -25,9 +25,7 @@
 		Flag
 	} from '@lucide/svelte';
 	import type { Posta } from '$lib/domain/posta';
-	import Modal from '$lib/design-system/primitives/Modal.svelte';
-	import Input from '$lib/design-system/primitives/Input.svelte';
-	import Button from '$lib/design-system/primitives/Button.svelte';
+	import ReportarModal from '$lib/features/postas/ReportarModal.svelte';
 	import EmpresaBadge from '$lib/features/world/EmpresaBadge.svelte';
 
 	// Propósito: el backend manda el nombre del icono de la categoría;
@@ -55,9 +53,7 @@
 	let mias = $state<string[]>([]);
 	let actuando = $state<string | null>(null);
 	let modalReporte = $state(false);
-	let motivo = $state('');
-	let errorReporte = $state('');
-	let enviandoReporte = $state(false);
+	let reportarRef = $state<{ abrir: () => void } | null>(null);
 	let cambiandoDisponible = $state(false);
 
 	$effect(() => {
@@ -174,38 +170,10 @@
 		}
 	}
 
-	// Propósito: abre el modal de reporte; sin sesión manda a /login.
-	// Efecto: resetea motivo y error antes de mostrar.
+	// Propósito: abre el modal único de reporte; sin sesión manda a /login.
+	// Efecto: delega el reseteo y el envío al componente ReportarModal.
 	function abrirReporte() {
-		if (!session.autenticado) {
-			void goto('/login');
-			return;
-		}
-		motivo = '';
-		errorReporte = '';
-		modalReporte = true;
-	}
-
-	// Propósito: valida motivo 1–200 y lo manda al backend con sesión.
-	// Si falla, muestra el error en el modal y con toast.
-	async function enviarReporte() {
-		const m = motivo.trim();
-		if (m.length < 1 || m.length > 200) {
-			errorReporte = 'Contanos el motivo en hasta 200 caracteres.';
-			return;
-		}
-		enviandoReporte = true;
-		errorReporte = '';
-		try {
-			await postasApi.reportar(posta.id, m);
-			modalReporte = false;
-			toast.show('success', 'Reporte enviado. Gracias por avisar.');
-		} catch (e) {
-			errorReporte = e instanceof Error ? e.message : 'No se pudo enviar el reporte.';
-			toast.show('error', errorReporte);
-		} finally {
-			enviandoReporte = false;
-		}
+		reportarRef?.abrir();
 	}
 </script>
 
@@ -372,32 +340,11 @@
 			{/if}
 		</div>
 	</div>
-	<Modal bind:open={modalReporte} title="Reportar posta" onclose={() => (modalReporte = false)}>
-		<form
-			onsubmit={(e) => {
-				e.preventDefault();
-				void enviarReporte();
-			}}
-			class="flex flex-col gap-3"
-		>
-			<p class="text-body text-ink-700">¿Qué tiene de malo esta posta? Lo revisa el equipo de Posta.</p>
-			<Input
-				label="Motivo"
-				bind:value={motivo}
-				placeholder="Ej.: es spam, estafa, contenido ofensivo…"
-				required
-				maxlength={200}
-				error={errorReporte}
-			/>
-			<p class="text-caption text-ink-600" aria-live="polite">{motivo.trim().length}/200</p>
-			<div class="flex justify-end gap-2">
-				<Button variant="secondary" size="sm" type="button" onclick={() => (modalReporte = false)}>
-					Cancelar
-				</Button>
-				<Button variant="brand" size="sm" type="submit" loading={enviandoReporte} disabled={enviandoReporte}>
-					{enviandoReporte ? 'Enviando…' : 'Enviar reporte'}
-				</Button>
-			</div>
-		</form>
-	</Modal>
+	<ReportarModal
+		bind:this={reportarRef}
+		bind:open={modalReporte}
+		objetoTipo="posta"
+		objetoId={posta.id}
+		titulo="Reportar posta"
+	 />
 </article>

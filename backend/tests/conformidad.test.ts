@@ -41,6 +41,7 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'POST', p: '/postas/:id/guardar', id: true },
 	{ m: 'DELETE', p: '/postas/:id/guardar', id: true },
 	{ m: 'POST', p: '/postas/:id/reportar', id: true },
+	{ m: 'POST', p: '/reportes' },
 	{ m: 'GET', p: '/cuenta/guardados' },
 	{ m: 'GET', p: '/categorias' },
 	{ m: 'GET', p: '/plantillas/:categoria' },

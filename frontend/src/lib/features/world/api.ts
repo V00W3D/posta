@@ -25,6 +25,7 @@ export interface Parcela {
 
 /** Perfil público de un usuario (GET /usuarios/:username/perfil). */
 export interface PerfilPublico {
+	user_id: string;
 	username: string;
 	foto_url: string | null;
 	bio: string | null;

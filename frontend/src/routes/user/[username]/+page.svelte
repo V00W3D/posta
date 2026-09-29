@@ -18,6 +18,7 @@
 	import BotonBloquear from '$lib/features/world/BotonBloquear.svelte';
 	import ListaRed from '$lib/features/world/ListaRed.svelte';
 	import EditarPerfil from '$lib/features/world/EditarPerfil.svelte';
+	import ReportarModal from '$lib/features/postas/ReportarModal.svelte';
 	import { session } from '$lib/stores/session.svelte';
 
 	let username = $derived(page.params.username ?? '');
@@ -27,6 +28,13 @@
 	let falloRed = $state(false);
 	let postas: Posta[] = $state([]);
 	let cargandoPostas = $state(true);
+	let modalReporte = $state(false);
+	let reportarRef = $state<{ abrir: () => void } | null>(null);
+	let esAjeno = $derived(
+		perfil !== null &&
+			session.autenticado &&
+			session.username.toLowerCase() !== perfil.username.toLowerCase()
+	);
 
 	// Propósito: un solo perfilPublicoDe trae foto, bio y visibles; decide
 	// 404 (no existe/borrado) vs reintento (red). Si falla, nada se muestra.
@@ -127,6 +135,22 @@
 		<div class="mt-3 flex flex-col gap-2">
 			<BotonSeguir username={perfil.username} />
 			<BotonBloquear username={perfil.username} />
+			{#if esAjeno}
+				<button
+					type="button"
+					class="min-h-[44px] cursor-pointer self-start px-2 text-caption font-bold underline hover:text-brand"
+					onclick={() => reportarRef?.abrir()}
+				>
+					Reportar perfil
+				</button>
+				<ReportarModal
+					bind:this={reportarRef}
+					bind:open={modalReporte}
+					objetoTipo="perfil"
+					objetoId={perfil.user_id}
+					titulo="Reportar perfil"
+				/>
+			{/if}
 		</div>
 		<p class="mt-3 text-body text-ink-700" aria-live="polite">
 			{perfil.n_seguidores ?? 0} seguidores · {perfil.n_seguidos ?? 0} seguidos

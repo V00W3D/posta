@@ -1,21 +1,100 @@
 // TYPE: Functional
-// ROLE: Reportes de postas y moderación admin (Drizzle, sin HTTP).
-// RESPONSIBILITY: Reportar idempotente por (posta, reportero) y moderar estados con allowlist.
-// MAIN OPERATION: reportarPosta inserta si falta; listarReportes pagina; cambiarEstado valida allowlist.
+// ROLE: Reportes únicos y moderación admin (Drizzle, sin HTTP).
+// RESPONSIBILITY: Reportar idempotente en la tabla única reportes y moderar estados con allowlist.
+// MAIN OPERATION: reportar inserta si falta (con motivo enum y anti-autorreporte); reportarPosta hereda el viejo; listarReportes pagina; cambiarEstado valida allowlist.
 
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../config/pgsql.ts';
-import { postaReportes, postas, users } from '../../../schema.ts';
+import { grupos, postaMensajes, postaReportes, postas, reportes, users } from '../../../schema.ts';
 
-import { ESTADO_REPORTE, type EstadoReporte } from 'posta-shared';
+import { ESTADO_REPORTE, MOTIVO_REPORTE, OBJETO_REPORTE, type EstadoReporte, type MotivoReporte, type ObjetoReporte } from 'posta-shared';
 
 export const ESTADOS_REPORTE = ESTADO_REPORTE;
+export const MOTIVOS_REPORTE = MOTIVO_REPORTE;
+export const OBJETOS_REPORTE = OBJETO_REPORTE;
 
-export type { EstadoReporte };
+export type { EstadoReporte, MotivoReporte, ObjetoReporte };
 
 export function esEstadoReporte(e: unknown): e is EstadoReporte {
 	return typeof e === 'string' && (ESTADOS_REPORTE as readonly string[]).includes(e);
+}
+
+export function esMotivoReporte(e: unknown): e is MotivoReporte {
+	return typeof e === 'string' && (MOTIVOS_REPORTE as readonly string[]).includes(e);
+}
+
+export function esObjetoReporte(e: unknown): e is ObjetoReporte {
+	return typeof e === 'string' && (OBJETOS_REPORTE as readonly string[]).includes(e);
+}
+
+// Motivo de la lista cerrada; fuera de lista es 400 con campo.
+export function validarMotivoNuevo(raw: unknown): MotivoReporte {
+	const t = typeof raw === 'string' ? raw.trim() : '';
+	if (!esMotivoReporte(t))
+		throw new HTTPException(400, {
+			message: `Datos inválidos: motivo vale ${MOTIVOS_REPORTE.join(', ')}`
+		});
+	return t;
+}
+
+// Detalle opcional de hasta 200 caracteres; más largo es 400 con campo.
+export function validarDetalle(raw: unknown): string | null {
+	if (raw === undefined || raw === null || raw === '') return null;
+	const t = typeof raw === 'string' ? raw.trim() : '';
+	if (!t) return null;
+	if (t.length > 200)
+		throw new HTTPException(400, {
+			message: 'Datos inválidos: detalle mide hasta 200 caracteres'
+		});
+	return t;
+}
+
+// Dueño de cada objeto para el anti-autorreporte: posta su autor, perfil el
+// propio usuario, grupo su creador, mensaje su autor. Ausente es null (404).
+async function duenoDe(objetoTipo: ObjetoReporte, objetoId: string): Promise<string | null> {
+	if (objetoTipo === 'posta') {
+		const f = await orm().select({ a: postas.authorId }).from(postas).where(eq(postas.id, objetoId)).limit(1);
+		return f[0]?.a ?? null;
+	}
+	if (objetoTipo === 'perfil') {
+		const f = await orm().select({ a: users.id }).from(users).where(and(eq(users.id, objetoId), eq(users.deleted, false))).limit(1);
+		return f[0]?.a ?? null;
+	}
+	if (objetoTipo === 'grupo') {
+		const f = await orm().select({ a: grupos.creadoPor }).from(grupos).where(and(eq(grupos.id, objetoId), eq(grupos.deleted, false))).limit(1);
+		return f[0]?.a ?? null;
+	}
+	const f = await orm().select({ a: postaMensajes.authorId }).from(postaMensajes).where(eq(postaMensajes.id, objetoId)).limit(1);
+	return f[0]?.a ?? null;
+}
+
+// Reporta idempotente en la tabla única: si ya reportó devuelve false (200),
+// si no true (201). Lo propio es 400; objeto ausente es 404.
+// PENDIENTE (MOD-01): N de reportes distintos que oculta preventivo hasta
+// revisión, sin decidir — no se oculta nada automáticamente.
+export async function reportar(
+	reporterId: string,
+	objetoTipo: ObjetoReporte,
+	objetoId: string,
+	motivo: MotivoReporte,
+	detalle: string | null
+): Promise<boolean> {
+	const dueno = await duenoDe(objetoTipo, objetoId);
+	if (!dueno) throw new HTTPException(404, { message: 'No encontrado' });
+	if (dueno === reporterId)
+		throw new HTTPException(400, { message: 'Datos inválidos: no podés reportar lo propio' });
+	const existe = await orm()
+		.select({ id: reportes.id })
+		.from(reportes)
+		.where(and(eq(reportes.objetoTipo, objetoTipo), eq(reportes.objetoId, objetoId), eq(reportes.reporterId, reporterId)))
+		.limit(1);
+	if (existe[0]) return false;
+	await orm()
+		.insert(reportes)
+		.values({ objetoTipo, objetoId, reporterId, motivo, detalle })
+		.onConflictDoNothing();
+	return true;
 }
 
 // Motivo texto libre 1–200 recortado; vacío o largo es 400.
@@ -47,29 +126,32 @@ export async function reportarPosta(
 	return true;
 }
 
-// Lista paginada con posta y reportero (limit/offset ya acotados por paginacion(), base admin).
+// Lista paginada de reportes de postas desde la tabla única (limit/offset ya
+// acotados por paginacion(), base admin). Forma igual que antes + detalle.
 export async function listarReportes(
 	limit: number,
 	offset: number
 ): Promise<{ filas: Record<string, unknown>[]; total: string }> {
 	const filas = await orm()
 		.select({
-			id: postaReportes.id,
-			posta_id: postaReportes.postaId,
+			id: reportes.id,
+			posta_id: reportes.objetoId,
 			posta_titulo: postas.titulo,
-			reporter_id: postaReportes.reporterId,
+			reporter_id: reportes.reporterId,
 			reporter_username: users.username,
-			motivo: postaReportes.motivo,
-			estado: postaReportes.estado,
-			created_at: postaReportes.createdAt
+			motivo: reportes.motivo,
+			detalle: reportes.detalle,
+			estado: reportes.estado,
+			created_at: reportes.createdAt
 		})
-		.from(postaReportes)
-		.innerJoin(postas, eq(postas.id, postaReportes.postaId))
-		.innerJoin(users, eq(users.id, postaReportes.reporterId))
-		.orderBy(desc(postaReportes.createdAt))
+		.from(reportes)
+		.innerJoin(postas, eq(postas.id, reportes.objetoId))
+		.innerJoin(users, eq(users.id, reportes.reporterId))
+		.where(eq(reportes.objetoTipo, 'posta'))
+		.orderBy(desc(reportes.createdAt))
 		.limit(limit)
 		.offset(offset);
-	const conteo = await orm().select({ total: sql<string>`COUNT(*)`.as('total') }).from(postaReportes);
+	const conteo = await orm().select({ total: sql<string>`COUNT(*)`.as('total') }).from(reportes).where(eq(reportes.objetoTipo, 'posta'));
 	return { filas: filas as Record<string, unknown>[], total: String(conteo[0]?.total ?? '0') };
 }
 
@@ -84,22 +166,23 @@ export async function cambiarEstadoReporte(
 			message: `Datos inválidos: estado vale ${ESTADOS_REPORTE.join(', ')}`
 		});
 	const devueltas = await orm()
-		.update(postaReportes)
+		.update(reportes)
 		.set({ estado })
-		.where(eq(postaReportes.id, id))
-		.returning({ id: postaReportes.id });
+		.where(eq(reportes.id, id))
+		.returning({ id: reportes.id });
 	if (devueltas.length === 0) throw new HTTPException(404, { message: 'No encontrado' });
 	const filas = await orm()
 		.select({
-			id: postaReportes.id,
-			posta_id: postaReportes.postaId,
-			reporter_id: postaReportes.reporterId,
-			motivo: postaReportes.motivo,
-			estado: postaReportes.estado,
-			created_at: postaReportes.createdAt
+			id: reportes.id,
+			posta_id: reportes.objetoId,
+			reporter_id: reportes.reporterId,
+			motivo: reportes.motivo,
+			detalle: reportes.detalle,
+			estado: reportes.estado,
+			created_at: reportes.createdAt
 		})
-		.from(postaReportes)
-		.where(eq(postaReportes.id, id))
+		.from(reportes)
+		.where(eq(reportes.id, id))
 		.limit(1);
 	return filas[0] as Record<string, unknown>;
 }

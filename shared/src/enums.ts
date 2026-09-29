@@ -50,6 +50,10 @@ export type TipoObjeto = (typeof TIPO_OBJETO)[number];
 export const TIPO_NOTIFICACION = ['mencion', 'adhesion', 'mensaje', 'reporte', 'sistema'] as const;
 export type TipoNotificacion = (typeof TIPO_NOTIFICACION)[number];
 
-/** Contrato a futuro: motivos cerrados para reportar una posta. */
-export const MOTIVO_REPORTE = ['spam', 'ofensivo', 'enganoso', 'fuera_de_lugar', 'otro'] as const;
+/** Motivos cerrados para reportar (MOD-01: lista del dueño). */
+export const MOTIVO_REPORTE = ['spam', 'estafa', 'acoso', 'contenido_sexual', 'violencia', 'datos_personales', 'otro'] as const;
 export type MotivoReporte = (typeof MOTIVO_REPORTE)[number];
+
+/** Objetos reportables en la tabla única `reportes` (MOD-01). */
+export const OBJETO_REPORTE = ['posta', 'perfil', 'grupo', 'mensaje'] as const;
+export type ObjetoReporte = (typeof OBJETO_REPORTE)[number];

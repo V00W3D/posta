@@ -1650,8 +1650,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación:**
 
-- [x] Test: solo aparecen postas de quienes sigo, sin silenciados.
-- [x] Test: una posta para cercanos aparece solo si estoy en esa lista.
+- [ ] Test: solo aparecen postas de quienes sigo, sin silenciados.
+- [ ] Test: una posta para cercanos aparece solo si estoy en esa lista.
 
 ---
 
@@ -1837,8 +1837,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### MOD-01 — Reportar contenido (tabla única)
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-02, FUND-05
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-02, FUND-05
+**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done 2026-09-29
 
 **En el repo hoy:** `POST /postas/:id/reportar` (`services/reportes.ts`) guarda en `posta_reportes` un motivo de texto libre de 1–200 caracteres, con estados `pendiente`, `revisado`, `descartado`, único por `(posta, reportero)`. Solo se puede reportar una posta.
 

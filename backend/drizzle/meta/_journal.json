@@ -99,6 +99,13 @@
       "when": 1790941200005,
       "tag": "0017_visibilidad",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": 7,
+      "when": 1790941200006,
+      "tag": "0019_reportes",
+      "breakpoints": true
     }
   ]
 }

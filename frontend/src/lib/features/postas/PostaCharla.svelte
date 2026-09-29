@@ -14,6 +14,7 @@
 	import { formatoFechaSeguro, tieneFechaHoraMinima } from '$lib/utils/format';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
+	import ReportarModal from '$lib/features/postas/ReportarModal.svelte';
 
 	interface Props {
 		posta: Posta;
@@ -48,6 +49,9 @@
 	let preguntando = $state(false);
 	let editandoId = $state<string | null>(null);
 	let edicionTexto = $state('');
+	let mensajeReportado = $state('');
+	let modalReporte = $state(false);
+	let reportarRef = $state<{ abrir: () => void } | null>(null);
 
 	let esVenta = $derived(posta.categoria === 'venta_oferta');
 	let soyAutor = $derived(session.esAutor(posta.author_id));
@@ -359,6 +363,19 @@
 									Borrar
 								</button>
 							</div>
+						{:else}
+							<div class="mt-1 flex gap-2">
+								<button
+									class="min-h-[44px] text-caption underline opacity-70"
+									aria-label="Reportar este mensaje"
+									onclick={() => {
+										mensajeReportado = m.id;
+										reportarRef?.abrir();
+									}}
+								>
+									Reportar
+								</button>
+							</div>
 						{/if}
 					</div>
 				</li>
@@ -476,4 +493,11 @@
 		</form>
 		{#if errorEnvio}<div class="mt-2"><ErrorBanner message={errorEnvio} /></div>{/if}
 	{/if}
+	<ReportarModal
+		bind:this={reportarRef}
+		bind:open={modalReporte}
+		objetoTipo="mensaje"
+		objetoId={mensajeReportado}
+		titulo="Reportar mensaje"
+	 />
 </section>

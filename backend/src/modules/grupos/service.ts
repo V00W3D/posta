@@ -44,7 +44,7 @@ export async function grupoPublico(slug: string) {
 	if (!row) throw new HTTPException(404, { message: 'No encontrado' });
 	const vis = await visiblesPorGrupo([row.id]);
 	const par = await db.select({ x: parcelas.x, y: parcelas.y }).from(parcelas).where(and(eq(parcelas.ocupanteTipo, 'grupo'), eq(parcelas.ocupanteId, row.id), eq(parcelas.estado, 'ocupada'))).limit(1);
-	return { slug: row.slug, nombre: row.nombre, bio: row.bio ?? null, foto_url: row.fotoUrl ?? null, tipo: row.tipo, plot: par[0] ? { x: par[0].x, y: par[0].y } : null, atributos: (vis.get(row.id) ?? []).map((a) => ({ clave: a.clave, valor: a.valor })) };
+	return { id: row.id, slug: row.slug, nombre: row.nombre, bio: row.bio ?? null, foto_url: row.fotoUrl ?? null, tipo: row.tipo, plot: par[0] ? { x: par[0].x, y: par[0].y } : null, atributos: (vis.get(row.id) ?? []).map((a) => ({ clave: a.clave, valor: a.valor })) };
 }
 
 // Propósito: decidir si un usuario puede editar (owner o admin del grupo, o admin del sitio).

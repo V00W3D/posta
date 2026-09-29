@@ -27,6 +27,7 @@ const RUTAS: Array<[string, string, string]> = [
 	['delete', '/postas/{id}/adherir/{tipo}', 'Quita la adhesión propia del tipo (idempotente)'],
 	['post', '/postas/{id}/guardar', 'Guarda la posta en favoritos (idempotente)'],
 	['post', '/postas/{id}/reportar', 'Reporta la posta con motivo 1–200 (idempotente)'],
+	['post', '/reportes', 'Reporta posta|perfil|grupo|mensaje con motivo de lista (idempotente)'],
 	['delete', '/postas/{id}/guardar', 'Quita la posta de favoritos (idempotente)'],
 	['get', '/cuenta/guardados', 'Lista las postas guardadas propias'],
 	['get', '/feed', 'Feed global con filtro ?zona= y extras de mensajes y guardados'],

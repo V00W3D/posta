@@ -1,7 +1,7 @@
 // TYPE: Declarative/Data
 // ROLE: Schema Drizzle fuente de verdad de las tablas (DDL vía drizzle/ + db:migrate).
 // RESPONSIBILITY: Declarar las 15 tablas del dominio para tipar queries y generar migraciones.
-// DEFINES: roles, sexes, categorias, zones, users, user_names, user_atributos, tokens, parcelas, grupos, grupo_miembros, postas, posta_items, posta_mensajes, posta_interacciones, posta_reportes, plantillas.
+// DEFINES: roles, sexes, categorias, zones, users, user_names, user_atributos, tokens, parcelas, grupos, grupo_miembros, postas, posta_items, posta_mensajes, posta_interacciones, posta_reportes, reportes, plantillas.
 // NOTA FUND-07: posta_borradores y posta_borrador_mensajes se eliminaron (sin uso, sin asistente de IA);
 // NOTA POST-03: pos_x/pos_y de postas se eliminaron con PATCH /postas/:id/posicion (legado del tablero).
 // NOTA FUND-08: posta_guardados y posta_adhesiones se unificaron en posta_interacciones (0011).
@@ -249,6 +249,28 @@ export const postaReportes = pgTable(
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 	},
 	(t) => [uniqueIndex('uq_posta_reportes_posta_reporter').on(t.postaId, t.reporterId)]
+);
+
+// Tabla única de reportes (MOD-01): absorbe posta_reportes (0019 la puebla).
+// objeto_tipo posta|perfil|grupo|mensaje; objeto_id es el id del objeto (uuid);
+// reportero_id el denunciante; motivo del enum compartido; detalle opcional ≤200;
+// único (objeto_tipo, objeto_id, reportero_id). posta_reportes se conserva para
+// el endpoint viejo hasta migrar el cliente.
+export const reportes = pgTable(
+	'reportes',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		objetoTipo: text('objeto_tipo').notNull(),
+		objetoId: uuid('objeto_id').notNull(),
+		reporterId: uuid('reporter_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		motivo: text('motivo').notNull(),
+		detalle: text('detalle'),
+		estado: text('estado').notNull().default('pendiente'),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [uniqueIndex('uq_reportes_objeto_reporter').on(t.objetoTipo, t.objetoId, t.reporterId)]
 );
 
 // POST-02: una fila por visitante cada 24h (visitante = u:<userId> o ip:<hmac>;
