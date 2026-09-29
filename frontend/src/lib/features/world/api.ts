@@ -47,11 +47,26 @@ export const worldApi = {
 			...(signal ? { signal } : {})
 		}),
 
-	/** Feed global paginado (limit 1–50, offset ≥ 0). Sin total en body:
-	 *  hay más mientras el lote venga lleno. `zona` filtra exacto. */
-	feed: (limit = 20, offset = 0, zona?: string, categoria?: string): Promise<Posta[]> =>
+	/** Feed global paginado vía buscarPostas (filtros + orden nuevas|vencen-pronto).
+	 *  Sin total en body: hay más mientras el lote venga lleno. */
+	feed: (
+		limit = 20,
+		offset = 0,
+		filtros?: {
+			zona?: string;
+			categoria?: string;
+			q?: string;
+			autor?: string;
+			grupo?: string;
+			desde?: string;
+			hasta?: string;
+			atributo_clave?: string;
+			atributo_valor?: string;
+			orden?: 'nuevas' | 'vencen-pronto';
+		}
+	): Promise<Posta[]> =>
 		http.get<Posta[]>('/feed', {
-			query: { limit, offset, ...(zona ? { zona } : {}), ...(categoria ? { categoria } : {}) }
+			query: { limit, offset, ...(filtros ?? {}) }
 		}),
 
 	/** Mis guardadas, paginadas igual que el feed (requiere sesión). */

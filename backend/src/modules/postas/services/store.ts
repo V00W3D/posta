@@ -514,32 +514,21 @@ export async function itemsDe(postaId: string): Promise<Record<string, unknown>[
 
 /** Feed global paginado: solo vigentes (sin borrada, resuelta ni vencida). */
 // Si zona viene no vacía filtra por postas.zone exacto; si categorias trae
-// slugs (coma-separados) filtra por categoria.
+// slugs (coma-separados) filtra por categoria. Delega en buscarPostas (POST-09).
 export async function listarFeed(
 	limit: number,
 	offset: number,
 	zona?: string | null,
 	categoriaSlugs?: string[]
 ): Promise<{ filas: PostaRow[]; total: string }> {
-	const conds = [vigente()];
-	if (zona) conds.push(eq(postas.zone, zona));
-	if (categoriaSlugs && categoriaSlugs.length > 0)
-		conds.push(inArray(categorias.slug, categoriaSlugs));
-	const filtro = and(...conds)!;
-	const filas = await baseFeed()
-		.where(filtro)
-		.orderBy(sql`"postas"."created_at" DESC`)
-		.limit(limit)
-		.offset(offset);
-	const conteo = await orm()
-		.select({ total: sql<string>`COUNT(*)`.as('total') })
-		.from(postas)
-		.innerJoin(categorias, eq(categorias.id, postas.categoriaId))
-		.where(filtro);
-	return {
-		filas: (filas as Record<string, unknown>[]).map(normalizarFila),
-		total: String(conteo[0]?.total ?? '0')
-	};
+	const { buscarPostas } = await import('./buscar.ts');
+	const { filas, total } = await buscarPostas(
+		{ zona: zona ?? null, categorias: categoriaSlugs ?? [] },
+		null,
+		limit,
+		offset
+	);
+	return { filas: filas as unknown as PostaRow[], total };
 }
 
 // Extras del feed por lote (sin N+1): n_mensajes, ultimos_mensajes (máx 2 asc) y n_guardados.

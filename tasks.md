@@ -1299,7 +1299,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### POST-04 — Resolver una posta y vencimiento
 
-**Estado:** Doing · **Alcance:** TFI · **Horas:** 1 · **Depende de:** POST-03
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** POST-03
 **Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
@@ -1453,7 +1453,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### POST-09 — Feed y búsqueda unificada
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-03, POST-02
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-03, POST-02
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `GET /feed` (`world/feed.ts`) usa `listarFeed`, `extrasDelFeed` y `enriquecerSocial`, filtra por `zona` y `categoria` (slugs separados por coma) y pagina con `limit` (máx 50) y `offset`. `routes/feed/+page.svelte` (9.5K) y `FeedCard.svelte` (409 líneas). La query se lee a mano (FUND-03) y el mapa tiene su propio camino de búsqueda (`/mapa/claves` y `/mapa/valores`).

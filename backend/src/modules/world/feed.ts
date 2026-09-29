@@ -1,40 +1,59 @@
 // TYPE: Functional
 // ROLE: Endpoint GET /feed (todas las postas con flag resolved y paginado).
-// RESPONSIBILITY: Listar el feed global con limit/offset/zona/categoria y extras por lote.
-// MAIN OPERATION: feedHandler devuelve el feed con n_mensajes, ultimos_mensajes y n_guardados (la ruta la pone world/routes.ts).
+// RESPONSIBILITY: Listar el feed global con filtros, orden y extras por lote.
+// MAIN OPERATION: feedHandler delega en buscarPostas y pagina con paginacion().
 
 import * as v from 'valibot';
-import { extrasDelFeed, listarFeed } from '../postas/services/store.ts';
-import { enriquecerSocial } from '../postas/services/adhesiones.ts';
+import { buscarPostas } from '../postas/services/buscar.ts';
 import { usuarioOpcional } from '../auth/guard.ts';
-import { postaJson } from '../postas/services/store.ts';
 import { handler, EntradasPaginacion, paginacion, paginado } from '../../utils/handlers.ts';
 
-// Query del feed: paginado común (topes de PAGINACION_LIMITS.feed) más
-// filtro ?zona= exacto y ?categoria= (slugs coma-separados, strings).
+// Query del feed: paginado común más filtros de buscarPostas y orden
+// nuevas|vencen-pronto. MAPA-03 NO existe: el mapa sigue con claves/valores;
+// esta firma ya acepta texto/atributo para cuando abra GET /mapa/buscar.
 const FeedQuery = v.object({
 	...EntradasPaginacion,
+	q: v.optional(v.string()),
 	zona: v.optional(v.string()),
-	categoria: v.optional(v.string())
+	categoria: v.optional(v.string()),
+	autor: v.optional(v.string()),
+	grupo: v.optional(v.string()),
+	desde: v.optional(v.string()),
+	hasta: v.optional(v.string()),
+	atributo_clave: v.optional(v.string()),
+	atributo_valor: v.optional(v.string()),
+	orden: v.optional(v.picklist(['nuevas', 'vencen-pronto']))
 });
 
-// Feed global con paginado en headers (limit/offset acotados por paginacion()),
-// filtro ?zona= exacto y ?categoria= (slugs coma-separados); cada item suma
-// n_mensajes, ultimos_mensajes (máx 2) y n_guardados.
+// Feed global con paginado en headers; cada item suma
+// n_mensajes, ultimos_mensajes, n_guardados, mis_adhesiones y guardada.
 export const feedHandler = handler({
 	query: FeedQuery,
 	handler: async (c, { query }) => {
 		const { limit, offset } = paginacion(query, 'feed');
-		const zona = query.zona?.trim() || null;
 		const slugs = (query.categoria ?? '')
 			.split(',')
 			.map((s) => s.trim())
 			.filter((s) => s.length > 0 && s.length <= 30);
 		const me = await usuarioOpcional(c);
-		const { filas, total } = await listarFeed(limit, offset, zona, slugs);
-		const extras = await extrasDelFeed(filas.map((r) => r.id));
-		const social = await enriquecerSocial(filas, me?.userId ?? null);
+		const { filas, total } = await buscarPostas(
+			{
+				texto: query.q?.trim() || null,
+				categorias: slugs,
+				zona: query.zona?.trim() || null,
+				autor: query.autor?.trim() || null,
+				grupo: query.grupo?.trim() || null,
+				desde: query.desde?.trim() || null,
+				hasta: query.hasta?.trim() || null,
+				atributoClave: query.atributo_clave?.trim() || null,
+				atributoValor: query.atributo_valor?.trim() || null,
+				orden: query.orden ?? 'nuevas'
+			},
+			me?.userId ?? null,
+			limit,
+			offset
+		);
 		paginado(c, total, limit, offset);
-		return c.json(filas.map((r) => ({ ...postaJson(r), ...(extras[r.id] ?? {}), ...(social[r.id] ?? {}) })), 200);
+		return c.json(filas, 200);
 	}
 });

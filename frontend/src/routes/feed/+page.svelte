@@ -35,24 +35,42 @@
 	let datosAbiertos = $state(false);
 	let centinela: HTMLDivElement | null = $state(null);
 
-	// Propósito: ?zona= filtra exacto en el backend y ?vista=tienda
-	// muestra la grilla compacta; al cambiar cualquiera se recarga
-	// el feed desde cero (paginación atada a los filtros vigentes).
+	// Propósito: ?q=&zona=&categoria=&autor=&orden= filtran en el backend
+	// (buscarPostas); ?vista=tienda muestra la grilla compacta; al cambiar
+	// cualquiera se recarga el feed desde cero.
 	let zona = $derived(page.url.searchParams.get('zona')?.trim() || '');
+	let texto = $derived(page.url.searchParams.get('q')?.trim() || '');
+	let categoria = $derived(page.url.searchParams.get('categoria')?.trim() || '');
+	let orden = $derived(
+		page.url.searchParams.get('orden') === 'vencen-pronto'
+			? ('vencen-pronto' as const)
+			: ('nuevas' as const)
+	);
 	let vista = $derived(page.url.searchParams.get('vista') === 'tienda' ? 'tienda' : 'todos');
+	let hayFiltros = $derived(!!(zona || texto || categoria));
 	$effect(() => {
 		void zona;
+		void texto;
+		void categoria;
+		void orden;
 		void vista;
 		void cargarFeed(true);
 	});
 
-	// Propósito: cambia de vista preservando ?zona= y recargando desde cero.
-	function irVista(v: 'todos' | 'tienda') {
-		const q = new URLSearchParams();
-		if (zona) q.set('zona', zona);
-		if (v === 'tienda') q.set('vista', 'tienda');
+	// Propósito: cambia filtros/orden preservando el resto y recargando desde cero.
+	function irFeed(parche: Record<string, string | undefined>) {
+		const q = new URLSearchParams(page.url.searchParams.toString());
+		for (const [k, v] of Object.entries(parche)) {
+			if (v) q.set(k, v);
+			else q.delete(k);
+		}
 		const qs = q.toString();
 		void goto(qs ? `/feed?${qs}` : '/feed');
+	}
+
+	// Propósito: cambia de vista preservando filtros y orden.
+	function irVista(v: 'todos' | 'tienda') {
+		irFeed({ vista: v === 'tienda' ? 'tienda' : undefined });
 	}
 
 	// Propósito: trae un lote del feed global y lo acumula; hay más mientras
@@ -65,8 +83,13 @@
 		} else trayendoMas = true;
 		try {
 			const limite = vista === 'tienda' ? 50 : LIMITE;
-			const cats = vista === 'tienda' ? TIENDA_CATS.join(',') : undefined;
-			const lote = await worldApi.feed(limite, offset, zona || undefined, cats);
+			const cats = vista === 'tienda' ? TIENDA_CATS.join(',') : categoria || undefined;
+			const lote = await worldApi.feed(limite, offset, {
+				...(zona ? { zona } : {}),
+				...(cats ? { categoria: cats } : {}),
+				...(texto ? { q: texto } : {}),
+				orden
+			});
 			feed = desdeCero ? lote : [...feed, ...lote];
 			hayMas = vista === 'tienda' ? lote.length === 50 : lote.length === LIMITE;
 		} catch (e) {
@@ -152,6 +175,52 @@
 			</button>
 
 			<h2 class="mb-2 mt-8 px-1 font-display text-lg font-bold text-ink-900">Lo último</h2>
+			<form
+				class="mb-2 flex flex-wrap items-end gap-2 px-1"
+				role="search"
+				aria-label="Filtros del feed"
+				onsubmit={(e) => {
+					e.preventDefault();
+					const datos = new FormData(e.currentTarget);
+					irFeed({
+						q: String(datos.get('q') ?? '').trim() || undefined,
+						categoria: String(datos.get('categoria') ?? '').trim() || undefined,
+						orden: String(datos.get('orden') ?? 'nuevas')
+					});
+				}}
+			>
+				<label class="flex min-w-40 flex-1 flex-col gap-1 text-body font-bold text-ink-900">
+					Buscar
+					<input
+						type="search"
+						name="q"
+						value={texto}
+						placeholder="Título o cuerpo…"
+						class="min-h-[44px] border border-ink-300 bg-paper-raised px-3 font-normal"
+					/>
+				</label>
+				<label class="flex flex-col gap-1 text-body font-bold text-ink-900">
+					Categoría
+					<input
+						type="text"
+						name="categoria"
+						value={categoria}
+						placeholder="slug…"
+						class="min-h-[44px] w-32 border border-ink-300 bg-paper-raised px-3 font-normal"
+					/>
+				</label>
+				<label class="flex flex-col gap-1 text-body font-bold text-ink-900">
+					Orden
+					<select name="orden" value={orden} class="min-h-[44px] border border-ink-300 bg-paper-raised px-3 font-normal">
+						<option value="nuevas">Más nuevas</option>
+						<option value="vencen-pronto">Vencen pronto</option>
+					</select>
+				</label>
+				<Button variant="secondary" type="submit">Filtrar</Button>
+				{#if hayFiltros}
+					<Button variant="ghost" type="button" onclick={() => goto('/feed')}>Quitar filtros</Button>
+				{/if}
+			</form>
 			<nav aria-label="Vistas del feed" class="sticky top-0 z-10 -mx-4 mb-2 bg-paper px-4 py-2">
 				<div role="tablist" aria-label="Vistas del feed" class="flex gap-2">
 					<button
@@ -210,12 +279,18 @@
 			{:else if feed.length === 0}
 				<div class="rounded-none border border-dashed border-ink-300 bg-paper-raised p-8 text-center">
 					<MapPin size={28} aria-hidden="true" class="mx-auto mb-2 text-brand" />
-					<p class="font-display text-lg font-bold text-ink-900">Todavía no hay nada por acá</p>
-					<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">
-						Cuando la gente publique, lo vas a ver en tu feed. Si querés, arrancá vos con la
-						primera.
+					<p class="font-display text-lg font-bold text-ink-900">
+						{hayFiltros ? 'Nada con esos filtros' : 'Todavía no hay nada por acá'}
 					</p>
-					<div class="mt-4 flex justify-center">
+					<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">
+						{hayFiltros
+							? 'Probá quitar filtros o buscar otra palabra para ver más postas.'
+							: 'Cuando la gente publique, lo vas a ver en tu feed. Si querés, arrancá vos con la primera.'}
+					</p>
+					<div class="mt-4 flex justify-center gap-2">
+						{#if hayFiltros}
+							<Button variant="secondary" onclick={() => goto('/feed')}>Quitar filtros</Button>
+						{/if}
 						<Button variant="brand" onclick={publicar}>
 							<PenLine size={15} aria-hidden="true" />
 							<span>Publicar la primera posta</span>

@@ -6,8 +6,9 @@
 import { HTTPException } from 'hono/http-exception';
 import { usuarioDe } from '../../auth/guard.ts';
 import { handler, UuidParam, PaginacionQuery, paginacion, paginado } from '../../../utils/handlers.ts';
-import { guardadosDe, guardarPosta, quitarGuardado } from '../services/guardados.ts';
-import { postaActivaPorId, postaJson } from '../services/store.ts';
+import { guardarPosta, quitarGuardado } from '../services/guardados.ts';
+import { buscarPostas } from '../services/buscar.ts';
+import { postaActivaPorId } from '../services/store.ts';
 
 // POST /postas/:id/guardar: idempotente (201 nuevo, 200 ya guardada); 404 si la posta no está.
 export const guardarHandler = handler({
@@ -29,13 +30,14 @@ export const quitarGuardadoHandler = handler({
 	}
 });
 
-// GET /cuenta/guardados: lista propia paginada como el feed.
+// GET /cuenta/guardados: lista propia paginada vía buscarPostas (sin consulta propia).
 export const guardadosListarHandler = handler({
 	query: PaginacionQuery,
 	handler: async (c, { query }) => {
 		const { limit, offset } = paginacion(query, 'feed');
-		const { filas, total } = await guardadosDe(usuarioDe(c).userId, limit, offset);
+		const me = usuarioDe(c);
+		const { filas, total } = await buscarPostas({ guardadasPor: me.userId }, me.userId, limit, offset);
 		paginado(c, total, limit, offset);
-		return c.json(filas.map((r) => postaJson(r)), 200);
+		return c.json(filas, 200);
 	}
 });

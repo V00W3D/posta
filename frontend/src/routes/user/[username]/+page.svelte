@@ -43,20 +43,12 @@
 		}
 	}
 
-	// Propósito: trae hasta 100 del feed global y filtra por autor (el
-	// backend no pagina por autor). Si falla, la casa igual se muestra.
+	// Propósito: las postas del autor salen de buscarPostas (?autor=) con
+	// paginado del backend. Si falla, la casa igual se muestra.
 	async function cargarPostas() {
 		cargandoPostas = true;
 		try {
-			const primero = await worldApi.feed(50, 0);
-			let todas = primero;
-			if (primero.length === 50) {
-				const segundo = await worldApi.feed(50, 50);
-				todas = [...primero, ...segundo];
-			}
-			postas = todas.filter(
-				(p) => p.author_username.toLowerCase() === username.toLowerCase()
-			);
+			postas = await worldApi.feed(50, 0, { autor: username });
 		} catch {
 			postas = [];
 		} finally {

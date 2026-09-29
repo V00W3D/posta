@@ -1,10 +1,9 @@
 // TYPE: Functional
 // ROLE: Cartelera activa (paginado limit/offset).
 // RESPONSIBILITY: Listar postas vigentes con total, sin nada de HTTP.
-// MAIN OPERATION: listarPostas — cartelera con limit (default 100, máx 200) y offset.
+// MAIN OPERATION: listarPostas delega en buscarPostas (POST-09, sin consulta propia).
 
-import { listarActivas, postaJson } from './store.ts';
-import { enriquecerSocial } from './adhesiones.ts';
+import { buscarPostas } from './buscar.ts';
 
 // Cartelera activa con paginado (limit/offset ya acotados por paginacion()).
 export async function listarPostas(
@@ -12,7 +11,5 @@ export async function listarPostas(
 	offset: number,
 	userId: string | null = null
 ): Promise<{ filas: Record<string, unknown>[]; total: string }> {
-	const { filas, total } = await listarActivas(limit, offset);
-	const social = await enriquecerSocial(filas, userId);
-	return { filas: filas.map((r) => ({ ...postaJson(r), ...(social[r.id] ?? {}) })), total };
+	return buscarPostas({}, userId, limit, offset);
 }
