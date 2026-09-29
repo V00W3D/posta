@@ -25,6 +25,8 @@ export interface PerfilPublico {
 	bio: string | null;
 	atributos: Array<{ clave: string; valor: string }>;
 	tipo_cuenta?: 'persona' | 'empresa' | string | null;
+	email_verificado?: boolean;
+	telefono_verificado?: boolean;
 }
 
 /** Un atributo del perfil (GET/PUT /cuenta/atributos). */

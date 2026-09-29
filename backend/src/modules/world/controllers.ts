@@ -70,7 +70,7 @@ export const perfilPublicoHandler = handler({
 	handler: async (c, { params }) => {
 		const db = orm();
 		const u = await db
-			.select({ username: users.username, fotoUrl: users.fotoUrl, bio: users.bio, tipoCuenta: users.tipoCuenta })
+			.select({ username: users.username, fotoUrl: users.fotoUrl, bio: users.bio, tipoCuenta: users.tipoCuenta, vemail: users.vemail, vphone: users.vphone })
 			.from(users)
 			.where(and(eq(users.username, params.username), eq(users.deleted, false)))
 			.limit(1);
@@ -82,6 +82,8 @@ export const perfilPublicoHandler = handler({
 				foto_url: row.fotoUrl ?? null,
 				bio: row.bio ?? null,
 				tipo_cuenta: row.tipoCuenta ?? 'persona',
+				email_verificado: row.vemail != null,
+				telefono_verificado: row.vphone != null,
 				atributos: await atributosPublicos(params.username)
 			},
 			200

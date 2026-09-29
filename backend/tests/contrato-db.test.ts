@@ -86,7 +86,7 @@ describe('auth (db)', () => {
 		expect(status).toBe(401);
 		expect((body as { error: { code: string } }).error.code).toBe('UNAUTHORIZED');
 	});
-	gate('sin token 401, verify pide código 201', async () => {
+	gate('sin token 401, verify pide código 200', async () => {
 		const sin = await req('/verify/email/request', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
@@ -98,7 +98,7 @@ describe('auth (db)', () => {
 			headers: { 'content-type': 'application/json', cookie },
 			body: JSON.stringify({ value: E })
 		});
-		expect(con.status).toBe(201);
+		expect(con.status).toBe(200);
 		expect((con.body as { expires_in_secs: number }).expires_in_secs).toBe(900);
 	});
 	gate('recovery siempre 200 sin oráculo', async () => {

@@ -70,7 +70,7 @@ export interface VerifyConfirmResult {
 /** Verificación de email/teléfono: pide código de 6 dígitos y lo confirma.
  *  Request lleva `{value}`, confirm solo `{code}` (el destino sale de la sesión). */
 export const verifyApi = {
-	/** Pide código para el email (201, `{expires_in_secs}`). */
+	/** Pide código para el email (200, `{expires_in_secs}`). */
 	pedirEmail: (value: string): Promise<VerifyRequestResult> =>
 		http.post<VerifyRequestResult>('/verify/email/request', { value }),
 
@@ -78,7 +78,7 @@ export const verifyApi = {
 	confirmarEmail: (code: string): Promise<VerifyConfirmResult> =>
 		http.post<VerifyConfirmResult>('/verify/email/confirm', { code }),
 
-	/** Pide código para el teléfono (201, `{expires_in_secs}`). */
+	/** Pide código para el teléfono (200, `{expires_in_secs}`). */
 	pedirTelefono: (value: string): Promise<VerifyRequestResult> =>
 		http.post<VerifyRequestResult>('/verify/phone/request', { value }),
 

@@ -18,6 +18,7 @@
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
 	import { urlSegura } from '$lib/utils/format';
 	import EmpresaBadge from '$lib/features/world/EmpresaBadge.svelte';
+	import VerificadoBadge from '$lib/features/world/VerificadoBadge.svelte';
 
 	let username = $derived(page.params.username ?? '');
 	const ciudad = createResource(worldApi.plots);
@@ -126,6 +127,7 @@
 					<h1 class="flex items-center gap-1.5 truncate font-display text-2xl font-black text-ink-900">
 						{username}
 						<EmpresaBadge tipo={perfil?.tipo_cuenta} />
+						<VerificadoBadge mostrar={Boolean(perfil?.email_verificado || perfil?.telefono_verificado)} />
 					</h1>
 				</div>
 			</div>
