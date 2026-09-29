@@ -180,7 +180,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### FUND-06 — Helpers de test y suite de conformidad
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-03
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-03
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** 13 archivos de test; `req()` se redefine en cada uno; el aislamiento es un sufijo aleatorio por archivo; `contrato-db` salta sin `TEST_PG_DB`.
