@@ -19,7 +19,7 @@ import { userNames, users } from '../../schema.ts';
 import { usuarioDe } from '../auth/guard.ts';
 import { handler } from '../../utils/handlers.ts';
 import { campoPerfil } from './campo-perfil.ts';
-import { ciudad, perfilPublicoDe } from './service.ts';
+import { ciudad, ciudadPorRectangulo, perfilPublicoDe, resumenCiudad } from './service.ts';
 import {
 	atributosPropios,
 	atributosPublicos,
@@ -29,10 +29,37 @@ import {
 	valoresDelMapa
 } from './atributos.ts';
 
-// Ciudad pública: [{username, plot:{x,y}, n_postas}].
+// Ciudad pública: sin query = toda la ciudad (compat con el frontend actual:
+// GET /world/plots sin rectángulo sigue respondiendo lo de hoy). Con
+// ?x0&y0&x1&y1 = solo el rectángulo (MAPA-02, área máxima 400 celdas).
+const EnteroRect = (campo: string) =>
+	v.optional(v.pipe(v.string(), v.regex(/^-?\d+$/, `${campo} no es entero`)), undefined);
+const PlotsQuery = v.object({
+	x0: EnteroRect('x0'),
+	y0: EnteroRect('y0'),
+	x1: EnteroRect('x1'),
+	y1: EnteroRect('y1')
+});
+
 export const plotsHandler = handler({
+	query: PlotsQuery,
+	handler: async (c, { query }) => {
+		const q = query as { x0?: string; y0?: string; x1?: string; y1?: string };
+		const dados = [q.x0, q.y0, q.x1, q.y1].filter((n) => n !== undefined);
+		if (dados.length === 0) return c.json(await ciudad(), 200);
+		if (dados.length !== 4)
+			throw new HTTPException(400, { message: 'Datos inválidos: rectángulo: x0, y0, x1, y1 requeridos' });
+		const nums = [q.x0, q.y0, q.x1, q.y1].map((n) => Number(n));
+		if (nums.some((n) => !Number.isInteger(n)))
+			throw new HTTPException(400, { message: 'Datos inválidos: rectángulo: coordenadas enteras requeridas' });
+		return c.json(await ciudadPorRectangulo(nums[0]!, nums[1]!, nums[2]!, nums[3]!), 200);
+	}
+});
+
+// GET /world/plots/resumen: totales, extensión ocupada y celdas libres.
+export const plotsResumenHandler = handler({
 	handler: async (c) => {
-		return c.json(await ciudad(), 200);
+		return c.json(await resumenCiudad(), 200);
 	}
 });
 

@@ -3,10 +3,11 @@
 // RESPONSIBILITY: Leer la ciudad desde la tabla parcelas y listar con conteo de postas.
 // MAIN OPERATION: ciudad lista ocupantes con su parcela persistente; plotDe solo backfill.
 
-import { asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../config/pgsql.ts';
 import { parcelas, postas, users } from '../../schema.ts';
+import { vigente } from '../postas/services/store.ts';
 import { visiblesPorUsuario, type Atributo } from './atributos.ts';
 
 // Ancho histórico de la grilla (solo backfill de la migración 0003; ya no es
@@ -23,6 +24,7 @@ export interface Parcela {
 	username: string;
 	foto_url: string | null;
 	bio: string | null;
+	tipo_cuenta: string;
 	plot: { x: number; y: number };
 	n_postas: number;
 	atributos: Array<{ clave: string; valor: string }>;
@@ -72,34 +74,113 @@ export async function perfilPublicoDe(username: string): Promise<PerfilPublico> 
 
 // Ciudad desde parcelas persistentes: nadie se mueve ante altas/bajas ajenas.
 // Reusa la proyección pública (foto, bio, visibles) sin copiar el select.
+// PRIV-01 inexistente: sin filtro extra de visibilidad (comentario, no rama).
 export async function ciudad(): Promise<Parcela[]> {
-	const filas = await orm()
+	const filas = await filasCiudad();
+	return proyectarCiudad(filas);
+}
+
+// Área máxima del rectángulo visible (MAPA-02): 400 celdas.
+export const MAPA_RECT_MAX_AREA = 400;
+
+interface FilaCiudad {
+	username: string;
+	fotoUrl: string | null;
+	bio: string | null;
+	tipoCuenta: string | null;
+	id: string;
+	x: number;
+	y: number;
+}
+
+async function filasCiudad(f?: { x0: number; y0: number; x1: number; y1: number }): Promise<FilaCiudad[]> {
+	const base = orm()
 		.select({
 			username: users.username,
 			fotoUrl: users.fotoUrl,
 			bio: users.bio,
+			tipoCuenta: users.tipoCuenta,
 			id: users.id,
 			x: parcelas.x,
 			y: parcelas.y
 		})
 		.from(parcelas)
-		.innerJoin(users, eq(users.id, parcelas.ocupanteId))
-		.where(eq(users.deleted, false))
-		.orderBy(asc(parcelas.y), asc(parcelas.x));
-	const conteos = await orm()
+		.innerJoin(users, eq(users.id, parcelas.ocupanteId));
+	const conds = [eq(users.deleted, false), eq(parcelas.estado, 'ocupada')];
+	if (f) {
+		conds.push(sql`${parcelas.x} BETWEEN ${f.x0} AND ${f.x1}`);
+		conds.push(sql`${parcelas.y} BETWEEN ${f.y0} AND ${f.y1}`);
+	}
+	return base.where(and(...conds)).orderBy(asc(parcelas.y), asc(parcelas.x));
+}
+
+// n_postas con vigencia del feed (no borrada, no resuelta, no vencida) y
+// acotado a los autores devueltos: el tiempo depende del rectángulo, no del total.
+async function conteosDe(ids: string[]): Promise<Map<string, number>> {
+	const por = new Map<string, number>();
+	if (ids.length === 0) return por;
+	const filas = await orm()
 		.select({ authorId: postas.authorId, n: sql<string>`COUNT(*)`.as('n') })
 		.from(postas)
-		.where(eq(postas.deleted, false))
+		.where(and(vigente(), sql`${postas.authorId} IN (${sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `)})`))
 		.groupBy(postas.authorId);
-	const porAutor = new Map(conteos.map((c) => [c.authorId, Number(c.n)]));
+	for (const c of filas) por.set(c.authorId, Number(c.n));
+	return por;
+}
+
+async function proyectarCiudad(filas: FilaCiudad[]): Promise<Parcela[]> {
+	const porAutor = await conteosDe(filas.map((f) => f.id));
 	const visibles = await visiblesPorUsuario(filas.map((f) => f.id));
 	const sinVisible = (a: Atributo): { clave: string; valor: string } => ({ clave: a.clave, valor: a.valor });
 	return filas.map((f) => ({
 		username: f.username,
 		foto_url: f.fotoUrl ?? null,
 		bio: f.bio ?? null,
+		tipo_cuenta: f.tipoCuenta ?? 'persona',
 		plot: { x: f.x, y: f.y },
 		n_postas: porAutor.get(f.id) ?? 0,
 		atributos: (visibles.get(f.id) ?? []).map(sinVisible)
 	}));
+}
+
+// Rectángulo visible: normaliza orden (x0<=x1, y0<=y1); área > 400 → 400.
+export async function ciudadPorRectangulo(x0: number, y0: number, x1: number, y1: number): Promise<Parcela[]> {
+	const f = { x0: Math.min(x0, x1), y0: Math.min(y0, y1), x1: Math.max(x0, x1), y1: Math.max(y0, y1) };
+	const area = (f.x1 - f.x0 + 1) * (f.y1 - f.y0 + 1);
+	if (area > MAPA_RECT_MAX_AREA) throw new HTTPException(400, { message: 'Datos inválidos: rectángulo: área mayor a 400 celdas' });
+	return proyectarCiudad(await filasCiudad(f));
+}
+
+// Resumen de la ciudad: totales, extensión ocupada y celdas libres del envolvente.
+export async function resumenCiudad(): Promise<{
+	total_parcelas: number;
+	x_min: number | null;
+	y_min: number | null;
+	x_max: number | null;
+	y_max: number | null;
+	celdas_libres: number;
+}> {
+	const filas = await orm()
+		.select({
+			total: sql<string>`COUNT(*)`.as('total'),
+			xMin: sql<number | null>`MIN(${parcelas.x})`.as('x_min'),
+			yMin: sql<number | null>`MIN(${parcelas.y})`.as('y_min'),
+			xMax: sql<number | null>`MAX(${parcelas.x})`.as('x_max'),
+			yMax: sql<number | null>`MAX(${parcelas.y})`.as('y_max')
+		})
+		.from(parcelas)
+		.where(eq(parcelas.estado, 'ocupada'));
+	const r = filas[0];
+	const total = Number(r?.total ?? 0);
+	if (total === 0 || r?.xMin == null || r?.yMin == null || r?.xMax == null || r?.yMax == null)
+		return { total_parcelas: 0, x_min: null, y_min: null, x_max: null, y_max: null, celdas_libres: 0 };
+	const envolvente = (Number(r.xMax) - Number(r.xMin) + 1) * (Number(r.yMax) - Number(r.yMin) + 1);
+	return {
+		total_parcelas: total,
+		x_min: Number(r.xMin),
+		y_min: Number(r.yMin),
+		x_max: Number(r.xMax),
+		y_max: Number(r.yMax),
+		celdas_libres: envolvente - total
+	};
 }

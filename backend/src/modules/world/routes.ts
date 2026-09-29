@@ -17,7 +17,8 @@ import {
 	misNombresHandler,
 	nombresHandler,
 	perfilPublicoHandler,
-	plotsHandler
+	plotsHandler,
+	plotsResumenHandler
 } from './controllers.ts';
 import { feedHandler } from './feed.ts';
 import { exigirOrigen, requerirSesion } from '../auth/guard.ts';
@@ -26,6 +27,7 @@ import { limitar } from '../auth/services/limites.ts';
 export function worldRoutes(): Hono {
 	const app = new Hono();
 	app.get('/feed', ...feedHandler);
+	app.get('/world/plots/resumen', ...plotsResumenHandler);
 	app.get('/world/plots', ...plotsHandler);
 	app.patch('/cuenta/foto', exigirOrigen, requerirSesion, ...fotoHandler);
 	app.get('/cuenta/foto', requerirSesion, ...miFotoHandler);

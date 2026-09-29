@@ -52,6 +52,7 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'PATCH', p: '/admin/reportes/:id', id: true, admin: true },
 	{ m: 'GET', p: '/feed' },
 	{ m: 'GET', p: '/world/plots' },
+	{ m: 'GET', p: '/world/plots/resumen' },
 	{ m: 'PATCH', p: '/cuenta/foto' },
 	{ m: 'GET', p: '/cuenta/foto' },
 	{ m: 'PATCH', p: '/cuenta/bio' },
