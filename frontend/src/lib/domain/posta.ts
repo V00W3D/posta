@@ -253,6 +253,10 @@ export interface Posta {
 	vistas?: number;
 	n_mensajes?: number;
 	n_guardados?: number;
+	/** Grupo en cuyo nombre se publicó (null = a nombre propio). */
+	grupo_id?: string | null;
+	grupo_slug?: string | null;
+	grupo_nombre?: string | null;
 	/** true si la guardé yo (con sesión). */
 	guardada?: boolean;
 	/** Preview inline del chat (máx 2, asc). */
@@ -348,6 +352,8 @@ export interface PostaFormState {
 	lat: number | null;
 	lng: number | null;
 	regla: ReglaResolucion;
+	/** Slug del grupo en cuyo nombre se publica (vacío = a nombre propio). */
+	grupo_slug?: string;
 	/** true = precio charlable (solo se manda en venta). */
 	flexPrecio?: boolean;
 	/** Valores de los campos extra de la plantilla, por `key` del renglón. */
@@ -381,6 +387,8 @@ export function toPostaInput(s: PostaFormState, esquema: PlantillaItem[] = []): 
 		input.lat = s.lat;
 		input.lng = s.lng;
 	}
+	const grupoSlug = (s.grupo_slug ?? '').trim();
+	if (grupoSlug) (input as unknown as Record<string, unknown>).grupo_slug = grupoSlug;
 	const items = armarItems(s, esquema);
 	if (items.length > 0) input.items = items;
 	if (esVenta(s.categoria) && s.flexPrecio === true) input.flex_price = true;

@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Leer la ciudad desde la tabla parcelas y listar con conteo de postas.
 // MAIN OPERATION: ciudad lista ocupantes con su parcela persistente; plotDe solo backfill.
 
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../config/pgsql.ts';
 import { parcelas, postas, users } from '../../schema.ts';
@@ -116,15 +116,23 @@ async function filasCiudad(f?: { x0: number; y0: number; x1: number; y1: number 
 
 // n_postas con vigencia del feed (no borrada, no resuelta, no vencida) y
 // acotado a los autores devueltos: el tiempo depende del rectángulo, no del total.
+// GRUP-03: la posta de grupo cuenta en la caja del grupo (por grupo_id), no en la del autor.
 async function conteosDe(ids: string[]): Promise<Map<string, number>> {
 	const por = new Map<string, number>();
 	if (ids.length === 0) return por;
-	const filas = await orm()
-		.select({ authorId: postas.authorId, n: sql<string>`COUNT(*)`.as('n') })
+	const inSql = sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `);
+	const porAutor = await orm()
+		.select({ clave: postas.authorId, n: sql<string>`COUNT(*)`.as('n') })
 		.from(postas)
-		.where(and(vigente(), sql`${postas.authorId} IN (${sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `)})`))
+		.where(and(vigente(), sql`${postas.authorId} IN (${inSql})`, isNull(postas.grupoId)))
 		.groupBy(postas.authorId);
-	for (const c of filas) por.set(c.authorId, Number(c.n));
+	for (const c of porAutor) por.set(c.clave, (por.get(c.clave) ?? 0) + Number(c.n));
+	const porGrupo = await orm()
+		.select({ clave: postas.grupoId, n: sql<string>`COUNT(*)`.as('n') })
+		.from(postas)
+		.where(and(vigente(), sql`${postas.grupoId} IN (${inSql})`))
+		.groupBy(postas.grupoId);
+	for (const c of porGrupo) if (c.clave) por.set(c.clave, (por.get(c.clave) ?? 0) + Number(c.n));
 	return por;
 }
 

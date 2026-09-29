@@ -1129,7 +1129,9 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### GRUP-03 — Publicar como grupo
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 3 · **Depende de:** GRUP-02, POST-01
+**Estado:** Done · **Alcance:** TFI · **Horas:** 3 · **Depende de:** GRUP-02, POST-01
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
+**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `postas.author_id` es siempre un usuario.
@@ -1185,7 +1187,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### POST-01 — Crear una posta (API y formulario)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-02, FUND-03, FUND-04
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-02, FUND-03, FUND-04
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `POST /postas` (`controllers/crear.ts` → `services/store.ts`, 483 líneas) valida y guarda la posta con sus items en `posta_items` (`attribute`, `url`, `image`, `date`, `location`). Ya tiene `Idempotency-Key` (uuid v4, en memoria 24 h), estilo del papelito normalizado en `estilo.ts`, zona resuelta por punto (`decidirZona`), vencimiento a 30 días salvo regla `fija`, y `venta_oferta` exige foto y zona. En el frontend, `PostaForm.svelte` (420 líneas) con `LocationPicker` (Leaflet) y `PostaPapelPreview`. Los límites (título 3–120, cuerpo hasta 2000) están en `shared/limites.ts`, pero la validación de items y de reglas sigue a mano en `store.ts`.

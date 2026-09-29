@@ -133,7 +133,11 @@
 			<footer
 				class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-ink-200 pt-3 text-caption text-ink-600"
 			>
-				<span>{posta.author_username}</span>
+				{#if posta.grupo_nombre}
+					<span>{posta.grupo_nombre} por {posta.author_username}</span>
+				{:else}
+					<span>{posta.author_username}</span>
+				{/if}
 				<span>·</span>
 				<ZonaBadge zone={posta.zone} />
 				<span>·</span>

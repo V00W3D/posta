@@ -74,6 +74,10 @@ export async function editarPosta(
 		categoriaId = filas[0].id;
 	}
 	const estiloTxt = raw.estilo === undefined ? null : JSON.stringify(normalizarEstilo(raw.estilo));
+	// GRUP-03: autor o quien puede publicar por el grupo (el guard ya lo exigió; acá se revalida).
+	const { puedeEditarPosta } = await import('./autoria.ts');
+	if (!(await puedeEditarPosta(userId, id)))
+		throw new HTTPException(404, { message: 'No encontrado' });
 	// Solo las claves enviadas entran al SET (COALESCE de a una, misma semántica cruda).
 	const cambios: Record<string, unknown> = {};
 	if (categoriaId !== null) cambios['categoriaId'] = categoriaId;
@@ -92,7 +96,7 @@ export async function editarPosta(
 	const devueltas = await orm()
 		.update(postas)
 		.set(cambios as never)
-		.where(and(eq(postas.id, id), eq(postas.authorId, userId), eq(postas.deleted, false)))
+		.where(and(eq(postas.id, id), eq(postas.deleted, false)))
 		.returning({ id: postas.id });
 	if (devueltas.length === 0) throw new HTTPException(404, { message: 'No encontrado' });
 	console.info(JSON.stringify({ evento: 'posta editada', ...{ postaId: id } }));

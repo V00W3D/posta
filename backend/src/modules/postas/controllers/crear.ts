@@ -9,7 +9,7 @@ import { idempotente } from '../../../utils/idempotencia.ts';
 import { publicarPosta } from '../services/crear.ts';
 import { handler } from '../../../utils/handlers.ts';
 
-// precio/lugar/flex_price/disponible no están en el esquema shared (límite: solo backend): se leen del crudo.
+// precio/lugar/flex_price/disponible/grupo_slug no están en el esquema shared (límite: solo backend): se leen del crudo.
 function extraPrecioLugar(raw: unknown): Record<string, unknown> {
 	const o = (raw !== null && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
 	const out: Record<string, unknown> = {};
@@ -17,6 +17,8 @@ function extraPrecioLugar(raw: unknown): Record<string, unknown> {
 	if (o['lugar'] !== undefined) out['lugar'] = o['lugar'];
 	if (o['flex_price'] !== undefined) out['flex_price'] = o['flex_price'];
 	if (o['disponible'] !== undefined) out['disponible'] = o['disponible'];
+	if (o['grupo_slug'] !== undefined) out['grupo_slug'] = o['grupo_slug'];
+	if (o['grupo_id'] !== undefined) out['grupo_id'] = o['grupo_id'];
 	return out;
 }
 

@@ -22,12 +22,13 @@ import { plantillaHandler } from './controllers/plantilla.ts';
 import { zonasHandler } from './controllers/zonas.ts';
 import { zonaVerificarHandler } from './controllers/zona-verificar.ts';
 
-import { exigirOrigen, requerirDueño, requerirSesion } from '../auth/guard.ts';
+import { exigirOrigen, requerirSesion } from '../auth/guard.ts';
 import { limitar } from '../auth/services/limites.ts';
-import { dueñoDePosta } from './services/autoria.ts';
+import { requerirAutorOPermisoGrupo } from './services/autoria.ts';
 
 // La posta es pública: inexistente es 404 y ajena es 403 (un solo guard).
-const soloAutor = requerirDueño(dueñoDePosta);
+// GRUP-03: la posta de grupo la toca su autor o quien puede publicar por el grupo.
+const soloAutor = requerirAutorOPermisoGrupo();
 
 export function postasRoutes(): Hono {
 	const app = new Hono();

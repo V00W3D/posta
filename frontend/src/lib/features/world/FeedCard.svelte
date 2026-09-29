@@ -216,7 +216,12 @@
 			</span>
 			<p class="min-w-0 flex-1 truncate font-display text-body font-bold text-ink-900">
 				<span class="inline-flex items-center gap-1">
-					{posta.author_username}
+					{#if posta.grupo_nombre}
+						{posta.grupo_nombre}
+						<span class="font-normal text-ink-600">por {posta.author_username}</span>
+					{:else}
+						{posta.author_username}
+					{/if}
 					<EmpresaBadge tipo={posta.tipo_cuenta} />
 				</span>
 				<span class="font-normal text-ink-600"> · {haceRelativo(posta.created_at)}</span>

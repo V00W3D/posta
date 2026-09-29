@@ -10,16 +10,19 @@ import { decidirZona } from './zona.ts';
 import { normalizarEstilo } from './estilo.ts';
 import { LatSchema, LngSchema, FotoUrlSchema, MONEDAS } from 'posta-shared';
 import * as v from 'valibot';
-import { categorias, plantillas, postaGuardados, postaItems, postaMensajes, postas, users, zones } from '../../../schema.ts';
+import { categorias, plantillas, postaGuardados, postaItems, postaMensajes, postas, users, zones, grupos } from '../../../schema.ts';
 
 export const COLUMNAS =
 	'id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, pos_x, pos_y, regla_resolucion, resolved, estilo, vistas, created_at, expires_at, precio, lugar, flex_price, disponible, categoria_accent, categoria_icon';
 
 export interface PostaRow {
 	id: string;
-	author_id: string;
+	autor_id: string;
 	author_username: string;
 	author_tipo_cuenta: string;
+	grupo_id: string | null;
+	grupo_slug: string | null;
+	grupo_nombre: string | null;
 	categoria: string;
 	titulo: string;
 	cuerpo: string;
@@ -51,6 +54,9 @@ function columnasFeed() {
 		author_id: postas.authorId,
 		author_username: users.username,
 		author_tipo_cuenta: users.tipoCuenta,
+		grupo_id: postas.grupoId,
+		grupo_slug: grupos.slug,
+		grupo_nombre: grupos.nombre,
 		categoria: categorias.slug,
 		titulo: postas.titulo,
 		cuerpo: postas.cuerpo,
@@ -81,7 +87,8 @@ function baseFeed() {
 		.select(columnasFeed())
 		.from(postas)
 		.innerJoin(users, eq(users.id, postas.authorId))
-		.innerJoin(categorias, eq(categorias.id, postas.categoriaId));
+		.innerJoin(categorias, eq(categorias.id, postas.categoriaId))
+		.leftJoin(grupos, eq(grupos.id, postas.grupoId));
 }
 
 /** Base del feed para reusar en joins extra (guardados). */
@@ -159,6 +166,9 @@ export function postaJson(r: PostaRow, items: unknown[] = []): Record<string, un
 		author_id: r.author_id,
 		author_username: r.author_username,
 		tipo_cuenta: (r as PostaRow).author_tipo_cuenta ?? 'persona',
+		grupo_id: r.grupo_id ?? null,
+		grupo_slug: r.grupo_slug ?? null,
+		grupo_nombre: r.grupo_nombre ?? null,
 		categoria: r.categoria,
 		titulo: r.titulo,
 		cuerpo: r.cuerpo,
@@ -325,6 +335,8 @@ export interface CrearPostaRaw {
 	disponible?: unknown;
 	items?: Array<{ kind: string; label?: string; data: unknown }>;
 	estilo?: unknown;
+	grupo_slug?: string | null;
+	grupo_id?: string | null;
 }
 
 // Texto libre 1–120 para precio/lugar; null/vacío lo borra.
@@ -366,6 +378,24 @@ export async function crearPosta(
 	const cat = catFilas[0];
 	if (!cat)
 		throw new HTTPException(400, { message: 'Datos inválidos: ' + 'categoría desconocida' });
+	// GRUP-03: autoría en nombre del grupo. PRIV-01 inexistente: sin filtro extra (comentario).
+	let grupoId: string | null = null;
+	const grupoSlug = (raw.grupo_slug ?? '').toString().trim() || (raw.grupo_id ?? '').toString().trim() ? ((raw.grupo_slug ?? raw.grupo_id ?? '') as string).trim() : '';
+	if (grupoSlug) {
+		const { grupoIdPorSlug } = await import('../../grupos/service.ts');
+		const { puedeActuarComo } = await import('../../grupos/miembros.ts');
+		const { usuarioEsAdmin } = await import('../../auth/guard.ts').catch(() => ({ usuarioEsAdmin: null }));
+		const gid = /^[0-9a-f-]{36}$/i.test(grupoSlug) ? grupoSlug : await grupoIdPorSlug(grupoSlug);
+		if (!gid) throw new HTTPException(404, { message: 'No encontrado' });
+		let esAdmin = false;
+		try {
+			const filas = await orm().select({ rol: users.rol }).from(users).where(eq(users.id, userId)).limit(1);
+			esAdmin = (filas[0]?.rol as string) === 'admin';
+		} catch { esAdmin = false; }
+		if (!(await puedeActuarComo(userId, gid, 'publicar', esAdmin)))
+			throw new HTTPException(403, { message: 'Prohibido' });
+		grupoId = gid;
+	}
 	validarItems(
 		(raw.items ?? []) as Array<{ kind: string; data: unknown }>,
 		await esquemaDe(categoria),
@@ -407,6 +437,7 @@ export async function crearPosta(
 			.insert(postas)
 			.values({
 				authorId: userId,
+				grupoId: grupoId,
 				categoriaId: cat.id,
 				titulo,
 				cuerpo,

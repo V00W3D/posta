@@ -176,9 +176,10 @@ export const postas = pgTable(
 		precio: text('precio'),
 		lugar: text('lugar'),
 		flexPrice: boolean('flex_price').notNull().default(false),
-		disponible: boolean('disponible').notNull().default(true)
+		disponible: boolean('disponible').notNull().default(true),
+		grupoId: uuid('grupo_id').references(() => grupos.id, { onDelete: 'set null' })
 	},
-	(t) => [index('idx_postas_author').on(t.authorId)]
+	(t) => [index('idx_postas_author').on(t.authorId), index('idx_postas_grupo').on(t.grupoId)]
 );
 
 export const postaItems = pgTable('posta_items', {

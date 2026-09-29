@@ -10,12 +10,14 @@ import { HTTPException } from 'hono/http-exception';
 import { postas } from '../../../schema.ts';
 import { postaDetallePorId, postaJson } from './store.ts';
 
-// Marca la posta propia como resuelta (expira se cierra sola: 400).
+// Marca la posta propia o la del grupo con permiso como resuelta (expira se cierra sola: 400).
 export async function resolverPosta(userId: string, id: string): Promise<Record<string, unknown>> {
+	const { puedeEditarPosta } = await import('./autoria.ts');
+	if (!(await puedeEditarPosta(userId, id))) throw new HTTPException(404, { message: 'No encontrado' });
 	const filas = await orm()
 		.select({ reglaResolucion: postas.reglaResolucion, resolved: postas.resolved })
 		.from(postas)
-		.where(and(eq(postas.id, id), eq(postas.authorId, userId), eq(postas.deleted, false)))
+		.where(and(eq(postas.id, id), eq(postas.deleted, false)))
 		.limit(1);
 	const est = filas[0];
 	if (!est) throw new HTTPException(404, { message: 'No encontrado' });
@@ -34,7 +36,6 @@ export async function resolverPosta(userId: string, id: string): Promise<Record<
 		.where(
 			and(
 				eq(postas.id, id),
-				eq(postas.authorId, userId),
 				eq(postas.deleted, false),
 				eq(postas.resolved, false),
 				or(isNull(postas.expiresAt), gt(postas.expiresAt, sql`now()`))

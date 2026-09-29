@@ -76,6 +76,7 @@
 	let lat = $state<number | null>(null);
 	let lng = $state<number | null>(null);
 	let regla: ReglaResolucion = $state(REGLA_DEFAULT);
+	let grupoSlug = $state('');
 	let borde: PostaBorde = $state(ESTILO_DEFAULT.borde);
 	let intensidad: 1 | 2 | 3 = $state(ESTILO_DEFAULT.intensidad);
 	let textura: PostaTextura = $state(ESTILO_DEFAULT.textura);
@@ -202,6 +203,7 @@
 			lat,
 			lng,
 			regla,
+			grupo_slug: grupoSlug.trim(),
 			flexPrecio,
 			extras,
 			estilo: { borde, intensidad, textura, fuente, tinta }
@@ -265,6 +267,12 @@
 			minlength={POSTA_LIMITS.titulo.min}
 			maxlength={POSTA_LIMITS.titulo.max}
 			required
+		/>
+
+		<Input
+			label="Publicar como (grupo, opcional)"
+			bind:value={grupoSlug}
+			placeholder="slug-del-grupo (vacío = a mi nombre)"
 		/>
 
 		<Textarea
