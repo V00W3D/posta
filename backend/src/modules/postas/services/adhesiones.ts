@@ -3,9 +3,16 @@
 // RESPONSIBILITY: Adherir/quitar idempotentes y agregar conteos, mías y vive_en por lote.
 // MAIN OPERATION: adherir inserta si falta; conteosDe agrega por lote; miasDe lista las propias.
 
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
-import { postaAdhesiones, userAtributos } from '../../../schema.ts';
+import { userAtributos } from '../../../schema.ts';
+import {
+	desinteractuar,
+	interactuar,
+	conteosDe as conteosInteracciones,
+	miasDe as miasInteracciones,
+	tipoAdhesion
+} from './interacciones.ts';
 
 export const TIPOS_ADHESION = [
 	'me_sumo',
@@ -29,15 +36,6 @@ export function esTipoAdhesion(t: unknown): t is TipoAdhesion {
 	return typeof t === 'string' && (TIPOS_ADHESION as readonly string[]).includes(t);
 }
 
-// monto solo tiene sentido con ofrecer: en otro tipo se ignora (queda NULL).
-function montoPara(tipo: string, monto: unknown): string | null {
-	if (tipo !== 'ofrecer' || monto === undefined || monto === null) return null;
-	const s = String(monto).trim();
-	if (!s) return null;
-	if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
-	return s;
-}
-
 // Adhiere idempotente: si ya está devuelve false (200), si no true (201).
 export async function adherir(
 	userId: string,
@@ -45,23 +43,7 @@ export async function adherir(
 	tipo: TipoAdhesion,
 	monto?: unknown
 ): Promise<boolean> {
-	const existe = await orm()
-		.select({ id: postaAdhesiones.id })
-		.from(postaAdhesiones)
-		.where(
-			and(
-				eq(postaAdhesiones.userId, userId),
-				eq(postaAdhesiones.postaId, postaId),
-				eq(postaAdhesiones.tipo, tipo)
-			)
-		)
-		.limit(1);
-	if (existe[0]) return false;
-	await orm()
-		.insert(postaAdhesiones)
-		.values({ userId, postaId, tipo, monto: montoPara(tipo, monto) } as never)
-		.onConflictDoNothing();
-	return true;
+	return interactuar(postaId, userId, tipoAdhesion(tipo), monto);
 }
 
 // Quita idempotente: siempre 204 aunque no existiera.
@@ -70,48 +52,36 @@ export async function quitarAdhesion(
 	postaId: string,
 	tipo: string
 ): Promise<void> {
-	await orm()
-		.delete(postaAdhesiones)
-		.where(
-			and(
-				eq(postaAdhesiones.userId, userId),
-				eq(postaAdhesiones.postaId, postaId),
-				eq(postaAdhesiones.tipo, tipo)
-			)
-		);
+	await desinteractuar(postaId, userId, tipoAdhesion(tipo as TipoAdhesion));
 }
 
-// Conteos por lote: {postaId: {tipo: count}} (un solo GROUP BY, sin N+1).
+// Conteos por lote: {postaId: {tipo: count}} con tipos pelados (sin prefijo),
+// solo adhesiones (un solo GROUP BY, sin N+1).
 export async function conteosDe(ids: string[]): Promise<Record<string, Record<string, number>>> {
+	const crudos = await conteosInteracciones(ids);
 	const out: Record<string, Record<string, number>> = {};
 	for (const id of ids) out[id] = {};
-	if (!ids.length) return out;
-	const filas = await orm()
-		.select({
-			postaId: postaAdhesiones.postaId,
-			tipo: postaAdhesiones.tipo,
-			total: sql<string>`COUNT(*)`.as('total')
-		})
-		.from(postaAdhesiones)
-		.where(inArray(postaAdhesiones.postaId, ids))
-		.groupBy(postaAdhesiones.postaId, postaAdhesiones.tipo);
-	for (const f of filas) out[f.postaId]![f.tipo] = Number(f.total);
+	for (const [id, mapa] of Object.entries(crudos)) {
+		for (const [tipo, total] of Object.entries(mapa)) {
+			if (tipo.startsWith('adhesion:')) out[id]![tipo.slice('adhesion:'.length)] = total;
+		}
+	}
 	return out;
 }
 
-// Tipos propios por lote: {postaId: [tipos]} (una sola query, sin N+1).
+// Tipos propios por lote: {postaId: [tipos]} pelados (una sola query, sin N+1).
 export async function miasDe(
 	userId: string,
 	ids: string[]
 ): Promise<Record<string, string[]>> {
+	const crudos = await miasInteracciones(userId, ids);
 	const out: Record<string, string[]> = {};
 	for (const id of ids) out[id] = [];
-	if (!ids.length) return out;
-	const filas = await orm()
-		.select({ postaId: postaAdhesiones.postaId, tipo: postaAdhesiones.tipo })
-		.from(postaAdhesiones)
-		.where(and(eq(postaAdhesiones.userId, userId), inArray(postaAdhesiones.postaId, ids)));
-	for (const f of filas) out[f.postaId]!.push(f.tipo);
+	for (const [id, tipos] of Object.entries(crudos)) {
+		out[id] = tipos
+			.filter((t) => t.startsWith('adhesion:'))
+			.map((t) => t.slice('adhesion:'.length));
+	}
 	return out;
 }
 

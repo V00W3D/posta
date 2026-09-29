@@ -240,7 +240,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### FUND-08 — Interacciones unificadas (guardar, adherir, reaccionar)
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-02
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-02
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `posta_guardados` (user, posta) y `posta_adhesiones` (user, posta, tipo, monto) son la misma relación usuario–posta con distinto tipo.
@@ -2261,8 +2262,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación:**
 
-- [x] `grep -rn "refresh_tokens\|/auth/refresh\|Bearer" README.md AGENTS.md frontend/src/lib/features/carpeta` no encuentra afirmaciones vigentes.
-- [x] Las cifras de README, AGENTS y carpeta coinciden con las medidas por el script.
-- [x] `bun run carpeta:verificar` pasa sobre el PDF regenerado.
+- [ ] `grep -rn "refresh_tokens\|/auth/refresh\|Bearer" README.md AGENTS.md frontend/src/lib/features/carpeta` no encuentra afirmaciones vigentes.
+- [ ] Las cifras de README, AGENTS y carpeta coinciden con las medidas por el script.
+- [ ] `bun run carpeta:verificar` pasa sobre el PDF regenerado.
 
 ---

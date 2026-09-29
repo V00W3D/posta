@@ -1,7 +1,10 @@
 // TYPE: Declarative/Data
 // ROLE: Schema Drizzle fuente de verdad de las tablas (DDL vía drizzle/ + db:migrate).
 // RESPONSIBILITY: Declarar las 15 tablas del dominio para tipar queries y generar migraciones.
-// DEFINES: roles, sexes, categorias, zones, users, user_names, user_atributos, tokens, parcelas, grupos, grupo_miembros, postas, posta_items, posta_mensajes, posta_guardados, posta_adhesiones, posta_reportes, plantillas.
+// DEFINES: roles, sexes, categorias, zones, users, user_names, user_atributos, tokens, parcelas, grupos, grupo_miembros, postas, posta_items, posta_mensajes, posta_interacciones, posta_reportes, plantillas.
+// NOTA FUND-07: posta_borradores y posta_borrador_mensajes se eliminaron (sin uso, sin asistente de IA);
+// NOTA POST-03: pos_x/pos_y de postas se eliminaron con PATCH /postas/:id/posicion (legado del tablero).
+// NOTA FUND-08: posta_guardados y posta_adhesiones se unificaron en posta_interacciones (0011).
 // NOTA FUND-07: posta_borradores y posta_borrador_mensajes se eliminaron (sin uso, sin asistente de IA);
 // NOTA POST-03: pos_x/pos_y de postas se eliminaron con PATCH /postas/:id/posicion (legado del tablero).
 
@@ -204,23 +207,12 @@ export const postaMensajes = pgTable('posta_mensajes', {
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
 
-export const postaGuardados = pgTable(
-	'posta_guardados',
-	{
-		id: uuid('id').primaryKey().defaultRandom(),
-		userId: uuid('user_id')
-			.notNull()
-			.references(() => users.id, { onDelete: 'cascade' }),
-		postaId: uuid('posta_id')
-			.notNull()
-			.references(() => postas.id, { onDelete: 'cascade' }),
-		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
-	},
-	(t) => [uniqueIndex('uq_posta_guardados_user_posta').on(t.userId, t.postaId)]
-);
+// Interacciones unificadas (FUND-08): tipo `guardado` | `adhesion:<tipo>` |
+// `reaccion:<tipo>`; monto solo con adhesion:ofrecer; único (posta, usuario, tipo).
+export type TipoInteraccion = string;
 
-export const postaAdhesiones = pgTable(
-	'posta_adhesiones',
+export const postaInteracciones = pgTable(
+	'posta_interacciones',
 	{
 		id: uuid('id').primaryKey().defaultRandom(),
 		postaId: uuid('posta_id')
@@ -233,7 +225,7 @@ export const postaAdhesiones = pgTable(
 		monto: numeric('monto'),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 	},
-	(t) => [uniqueIndex('uq_posta_adhesiones_posta_user_tipo').on(t.postaId, t.userId, t.tipo)]
+	(t) => [uniqueIndex('uq_posta_interacciones_posta_user_tipo').on(t.postaId, t.userId, t.tipo)]
 );
 
 export const postaReportes = pgTable(

@@ -8,13 +8,14 @@ import { orm } from '../../../config/pgsql.ts';
 import {
 	categorias,
 	grupos,
-	postaGuardados,
+	postaInteracciones,
 	postas,
 	userAtributos,
 	users
 } from '../../../schema.ts';
 import { baseFeedFilas, extrasDelFeed, normalizarFilaExport, postaJson, vigente, type PostaRow } from './store.ts';
 import { enriquecerSocial } from './adhesiones.ts';
+import { guardadasDe, TIPO_GUARDADO } from './interacciones.ts';
 
 export interface FiltrosPostas {
 	texto?: string | null;
@@ -66,7 +67,14 @@ export async function buscarPostas(
 	}
 	const filtro = and(...conds)!;
 	let q = baseFeedFilas();
-	if (f.guardadasPor) q = q.innerJoin(postaGuardados, eq(postaGuardados.postaId, postas.id)) as typeof q;
+	if (f.guardadasPor)
+		q = q.innerJoin(
+			postaInteracciones,
+			and(
+				eq(postaInteracciones.postaId, postas.id),
+				eq(postaInteracciones.tipo, TIPO_GUARDADO)
+			)
+		) as typeof q;
 	// Filtro por atributo visible del autor: EXISTS sobre user_atributos.
 	const tieneFiltroAtributo = !!(f.atributoClave?.trim());
 	const ordenVencen = f.orden === 'vencen-pronto';
@@ -75,7 +83,7 @@ export async function buscarPostas(
 			? sql`"postas"."expires_at" ASC NULLS LAST, "postas"."created_at" DESC`
 			: sql`"postas"."created_at" DESC`;
 	const condsFinal = [filtro];
-	if (f.guardadasPor) condsFinal.push(eq(postaGuardados.userId, f.guardadasPor));
+	if (f.guardadasPor) condsFinal.push(eq(postaInteracciones.userId, f.guardadasPor));
 	if (tieneFiltroAtributo) {
 		const clave = f.atributoClave!.trim().toLowerCase();
 		const valor = f.atributoValor?.trim();
@@ -94,7 +102,13 @@ export async function buscarPostas(
 		const c = await orm()
 			.select({ total: sql<string>`COUNT(*)`.as('total') })
 			.from(postas)
-			.innerJoin(postaGuardados, eq(postaGuardados.postaId, postas.id))
+			.innerJoin(
+				postaInteracciones,
+				and(
+					eq(postaInteracciones.postaId, postas.id),
+					eq(postaInteracciones.tipo, TIPO_GUARDADO)
+				)
+			)
 			.innerJoin(users, eq(users.id, postas.authorId))
 			.innerJoin(categorias, eq(categorias.id, postas.categoriaId))
 			.leftJoin(grupos, eq(grupos.id, postas.grupoId))
@@ -121,17 +135,11 @@ export async function buscarPostas(
 	}
 	const normalizadas = (filas as Record<string, unknown>[]).map((r) => normalizarFilaExport(r));
 	const ids = normalizadas.map((r) => (r as PostaRow).id);
-	const [extras, social, guardadas] = await Promise.all([
+	const [extras, social, guardadasSet] = await Promise.all([
 		extrasDelFeed(ids),
 		enriquecerSocial(normalizadas as unknown as Parameters<typeof enriquecerSocial>[0], visor),
-		visor && ids.length
-			? orm()
-					.select({ postaId: postaGuardados.postaId })
-					.from(postaGuardados)
-					.where(and(eq(postaGuardados.userId, visor), inArray(postaGuardados.postaId, ids)))
-			: Promise.resolve([] as Array<{ postaId: string }>)
+		visor && ids.length ? guardadasDe(visor, ids) : Promise.resolve(new Set<string>())
 	]);
-	const guardadasSet = new Set((guardadas as Array<{ postaId: string }>).map((g) => g.postaId));
 	void asc;
 	void userAtributos;
 	return {

@@ -4,9 +4,7 @@
 // MAIN OPERATION: verPosta — detalle; falla si (404 formato ajeno o inexistente).
 
 import { HTTPException } from 'hono/http-exception';
-import { and, eq } from 'drizzle-orm';
-import { orm } from '../../../config/pgsql.ts';
-import { postaGuardados } from '../../../schema.ts';
+import { guardadasDe } from './interacciones.ts';
 import { itemsDe, postaDetallePorId, postaJson } from './store.ts';
 import { conteosDe, miasDe, viveEnDe } from './adhesiones.ts';
 import { registrarVista } from './vistas.ts';
@@ -23,17 +21,11 @@ export async function verPosta(
 ): Promise<Record<string, unknown>> {
 	const r = await postaDetallePorId(id);
 	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
-	const [conteos, mias, vive, guardada] = await Promise.all([
+	const [conteos, mias, vive, guardadas] = await Promise.all([
 		conteosDe([id]),
 		userId ? miasDe(userId, [id]) : Promise.resolve({} as Record<string, string[]>),
 		viveEnDe([r.author_id]),
-		userId
-			? orm()
-					.select({ id: postaGuardados.id })
-					.from(postaGuardados)
-					.where(and(eq(postaGuardados.postaId, id), eq(postaGuardados.userId, userId)))
-					.limit(1)
-			: Promise.resolve([])
+		userId ? guardadasDe(userId, [id]) : Promise.resolve(new Set<string>())
 	]);
 	const sumo = await registrarVista(id, r.author_id, userId, ip);
 	const vistas = r.vistas + (sumo ? 1 : 0);
@@ -41,7 +33,7 @@ export async function verPosta(
 		...postaJson({ ...r, vistas }, await itemsDe(id)),
 		adhesiones: conteos[id] ?? {},
 		mis_adhesiones: userId ? (mias[id] ?? []) : [],
-		guardada: userId ? guardada.length > 0 : false,
+		guardada: userId ? guardadas.has(id) : false,
 		author_vive_en: vive[r.author_id] ?? null
 	};
 }

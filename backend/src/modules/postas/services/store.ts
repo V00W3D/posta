@@ -10,7 +10,8 @@ import { decidirZona } from './zona.ts';
 import { normalizarEstilo } from './estilo.ts';
 import { LatSchema, LngSchema, FotoUrlSchema, MONEDAS } from 'posta-shared';
 import * as v from 'valibot';
-import { categorias, plantillas, postaGuardados, postaItems, postaMensajes, postas, users, zones, grupos } from '../../../schema.ts';
+import { categorias, plantillas, postaInteracciones, postaItems, postaMensajes, postas, users, zones, grupos } from '../../../schema.ts';
+import { TIPO_GUARDADO } from './interacciones.ts';
 
 export const COLUMNAS =
 	'id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, regla_resolucion, resolved, estilo, vistas, created_at, updated_at, expires_at, precio, lugar, flex_price, disponible, categoria_accent, categoria_icon';
@@ -564,10 +565,10 @@ export async function extrasDelFeed(ids: string[]): Promise<Record<string, Recor
 	}
 	for (const [id, lista] of Object.entries(porPosta)) out[id]!.ultimos_mensajes = lista.slice(0, 2).reverse();
 	const guards = await orm()
-		.select({ postaId: postaGuardados.postaId, total: sql<string>`COUNT(*)`.as('total') })
-		.from(postaGuardados)
-		.where(inArray(postaGuardados.postaId, ids))
-		.groupBy(postaGuardados.postaId);
+		.select({ postaId: postaInteracciones.postaId, total: sql<string>`COUNT(*)`.as('total') })
+		.from(postaInteracciones)
+		.where(and(inArray(postaInteracciones.postaId, ids), eq(postaInteracciones.tipo, TIPO_GUARDADO)))
+		.groupBy(postaInteracciones.postaId);
 	for (const g of guards) out[g.postaId]!.n_guardados = Number(g.total);
 	return out;
 }

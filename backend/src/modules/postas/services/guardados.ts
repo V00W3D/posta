@@ -5,26 +5,18 @@
 
 import { and, eq, sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
-import { postaGuardados, postas } from '../../../schema.ts';
+import { postaInteracciones, postas } from '../../../schema.ts';
 import { baseFeedFilas, normalizarFilaExport, vigente } from './store.ts';
+import { desinteractuar, interactuar, TIPO_GUARDADO } from './interacciones.ts';
 
 // Guarda idempotente: si ya está devuelve false (el handler responde 200), si no true (201).
 export async function guardarPosta(userId: string, postaId: string): Promise<boolean> {
-	const existe = await orm()
-		.select({ id: postaGuardados.id })
-		.from(postaGuardados)
-		.where(and(eq(postaGuardados.userId, userId), eq(postaGuardados.postaId, postaId)))
-		.limit(1);
-	if (existe[0]) return false;
-	await orm().insert(postaGuardados).values({ userId, postaId }).onConflictDoNothing();
-	return true;
+	return interactuar(postaId, userId, TIPO_GUARDADO);
 }
 
 // Quita idempotente: siempre 204 aunque no existiera.
 export async function quitarGuardado(userId: string, postaId: string): Promise<void> {
-	await orm()
-		.delete(postaGuardados)
-		.where(and(eq(postaGuardados.userId, userId), eq(postaGuardados.postaId, postaId)));
+	await desinteractuar(postaId, userId, TIPO_GUARDADO);
 }
 
 // Lista propia paginada con forma de feed (orden guardado desc).
@@ -34,14 +26,20 @@ export async function guardadosDe(
 	offset: number
 ): Promise<{ filas: ReturnType<typeof normalizarFilaExport>[]; total: string }> {
 	const filas = await baseFeedFilas()
-		.innerJoin(postaGuardados, eq(postaGuardados.postaId, postas.id))
-		.where(and(vigente(), eq(postaGuardados.userId, userId)))
-		.orderBy(sql`"posta_guardados"."created_at" DESC`)
+		.innerJoin(postaInteracciones, eq(postaInteracciones.postaId, postas.id))
+		.where(
+			and(
+				vigente(),
+				eq(postaInteracciones.userId, userId),
+				eq(postaInteracciones.tipo, TIPO_GUARDADO)
+			)
+		)
+		.orderBy(sql`"posta_interacciones"."created_at" DESC`)
 		.limit(limit)
 		.offset(offset);
 	const conteo = await orm()
 		.select({ total: sql<string>`COUNT(*)`.as('total') })
-		.from(postaGuardados)
-		.where(eq(postaGuardados.userId, userId));
+		.from(postaInteracciones)
+		.where(and(eq(postaInteracciones.userId, userId), eq(postaInteracciones.tipo, TIPO_GUARDADO)));
 	return { filas: filas.map((f) => normalizarFilaExport(f as Record<string, unknown>)), total: String(conteo[0]?.total ?? '0') };
 }

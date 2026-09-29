@@ -64,6 +64,13 @@
       "when": 1790941200000,
       "tag": "0009_post03_sin_posicion",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1790941200001,
+      "tag": "0011_interacciones",
+      "breakpoints": true
     }
   ]
 }
