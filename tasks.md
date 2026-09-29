@@ -696,7 +696,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### PERF-01 — Ver el perfil público de un usuario
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** FUND-03
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** FUND-03
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-10
 
@@ -725,7 +725,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### PERF-02 — Editar mi foto, bio y nombres
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-02, FUND-04
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-02, FUND-04
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-10, UI-11
 
@@ -755,7 +755,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### PERF-03 — Atributos del perfil (claves libres con visibilidad por dato)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-02
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-02
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-10, UI-11
 
@@ -841,7 +841,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### MAPA-01 — Parcelas persistentes: cada caja aloja a un usuario o a un grupo
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 4 · **Depende de:** FUND-07, AUTH-01
+**Estado:** Done · **Alcance:** TFI · **Horas:** 4 · **Depende de:** FUND-07, AUTH-01
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** DIS-05
 
@@ -878,7 +878,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### MAPA-02 — API del mapa por rectángulo visible
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 3 · **Depende de:** MAPA-01, FUND-03
+**Estado:** Done · **Alcance:** TFI · **Horas:** 3 · **Depende de:** MAPA-01, FUND-03
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `GET /world/plots` devuelve **todos** los usuarios y calcula el `COUNT` de postas de todos con un `GROUP BY` global; no admite rectángulo ni paginación.
@@ -909,7 +909,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### MAPA-03 — Buscar postas y personas desde el mapa
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 4 · **Depende de:** MAPA-02, POST-09
+**Estado:** Done · **Alcance:** TFI · **Horas:** 4 · **Depende de:** MAPA-02, POST-09
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-06
 
@@ -945,7 +945,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### MAPA-04 — Cámara, carga por zonas y dibujo
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 4 · **Depende de:** MAPA-02
+**Estado:** Done · **Alcance:** TFI · **Horas:** 4 · **Depende de:** MAPA-02
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-06, DIS-05
 
@@ -977,7 +977,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### MAPA-05 — Interacción, teclado, touch y vista de lista
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** MAPA-04
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** MAPA-04
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-06
 
@@ -1066,7 +1066,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### GRUP-01 — Crear, ver, editar y dar de baja un grupo
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 3 · **Depende de:** MAPA-01, PERF-03
+**Estado:** Done · **Alcance:** TFI · **Horas:** 3 · **Depende de:** MAPA-01, PERF-03
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-15
 
@@ -1103,7 +1103,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### GRUP-02 — Miembros, invitaciones y roles
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 3 · **Depende de:** GRUP-01
+**Estado:** Done · **Alcance:** TFI · **Horas:** 3 · **Depende de:** GRUP-01
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-15
 
@@ -1139,7 +1139,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### GRUP-03 — Publicar como grupo
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** GRUP-02, POST-01
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** GRUP-02, POST-01
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-15
 
@@ -1168,7 +1168,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### GRUP-04 — Grupos en el mapa y en las vistas
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** GRUP-01, MAPA-02
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** GRUP-01, MAPA-02
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-15, DIS-05
 
@@ -1197,7 +1197,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### POST-01 — Crear una posta (API y formulario)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** FUND-02, FUND-03, FUND-04
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** FUND-02, FUND-03, FUND-04
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-09, DIS-04
 
@@ -1244,7 +1244,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### POST-02 — Ver el detalle de una posta
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** FUND-03
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** FUND-03
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-08
 
@@ -1273,7 +1273,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### POST-03 — Editar y borrar mi posta
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** FUND-04, POST-01
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** FUND-04, POST-01
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-09
 
@@ -1308,7 +1308,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### POST-04 — Resolver una posta y vencimiento
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** POST-03
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** POST-03
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-08, DIS-04
 
@@ -1465,7 +1465,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### POST-09 — Feed y búsqueda unificada
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-03, POST-02
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-03, POST-02
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-07, DIS-04
 
@@ -1942,7 +1942,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### ADM-01 — Administrar usuarios y roles
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-04
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-04
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-17
 
