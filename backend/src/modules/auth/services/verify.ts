@@ -1,6 +1,6 @@
 // TYPE: Functional
-// ROLE: Verificación de email/teléfono (código de 6 dígitos vía tokens.*).
-// RESPONSIBILITY: Emitir y confirmar códigos por canal al log, sin nada de HTTP.
+// ROLE: Verificación de email/teléfono (código de 6 dígitos vía tokens.* y Canal).
+// RESPONSIBILITY: Emitir y confirmar códigos por canal, sin nada de HTTP.
 // MAIN OPERATION: pedir/confirmarVerificacion — emite y valida; falla si (400 destino, 401 código, 429 reintentos).
 
 import { eq } from 'drizzle-orm';
@@ -10,6 +10,7 @@ import { HTTPException } from 'hono/http-exception';
 import { anotarAsync, limpiarAsync } from './limites.ts';
 import { buscarCodigo, consumir, emitir, type TokenKind } from './tokens.ts';
 import { codigo6, enmascarar } from './codigos.ts';
+import { notificar } from '../../notificar/canal.ts';
 
 const VERIFY_SECS = 900;
 
@@ -19,8 +20,7 @@ function error400(msg: string): HTTPException {
 	return new HTTPException(400, { message: msg });
 }
 
-// Verificación por canal (de mentira al log): pide un código.
-// Excepción autorizada al "jamás en claro": el código viaja al log como canal simulado.
+// Verificación por canal: pide un código y lo envía por la interfaz Canal.
 // Propósito: emitir un código solo si el dato existe y aún no está verificado.
 // Falla si: falta el dato en el perfil (400), ya verificado (400), formato inválido (400).
 export async function pedirVerificacion(
@@ -61,10 +61,14 @@ export async function pedirVerificacion(
 	console.info(
 		JSON.stringify({
 			evento: 'código de verificación enviado (sin SMTP/SMS real)',
-			destino: enmascarar(dest),
-			codigo: code
+			destino: enmascarar(dest)
 		})
 	);
+	void notificar({
+		destino: dest,
+		plantilla: kind === 'verify_email' ? 'verificar_email' : 'verificar_telefono',
+		datos: { codigo: code }
+	});
 	return VERIFY_SECS;
 }
 

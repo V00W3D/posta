@@ -2009,8 +2009,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### INFRA-01 — Envío real de email y SMS
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-01, AUTH-08
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-01, AUTH-08
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 
 **En el repo hoy:** el canal de verificación y de recuperación es de mentira: escribe el código o el enlace al log (sin SMTP ni SMS). Los tokens de un solo uso ya salen de `tokens` (FUND-01).
 

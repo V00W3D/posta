@@ -10,7 +10,7 @@ import { users } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
 import { anotarAsync } from './limites.ts';
 import { buscarLargo, consumir, emitir, revocarUsuario } from './tokens.ts';
-import { enmascarar } from './codigos.ts';
+import { notificar } from '../../notificar/canal.ts';
 
 // Hashea una clave con Argon2id (Bun nativo).
 async function hashPassword(plain: string): Promise<string> {
@@ -34,8 +34,7 @@ async function igualarTiempo(): Promise<void> {
 }
 
 // Recovery: siempre 200 sin oráculo (429 con 5 pedidos/email/15min).
-// Excepción autorizada al "jamás en claro": el enlace con el token viaja al log
-// como canal simulado (sin SMTP real).
+// El enlace viaja por la interfaz Canal (log en dev/test, smtp/sms por entorno).
 export async function pedirRecovery(email: string, ip: string): Promise<number> {
 	const mail = email.trim().toLowerCase();
 	const espera = await anotarAsync('recovery', mail);
@@ -59,13 +58,11 @@ export async function pedirRecovery(email: string, ip: string): Promise<number> 
 			ip
 		});
 		await igualarTiempo();
-		console.info(
-			JSON.stringify({
-				evento: 'enlace de recovery (sin SMTP real)',
-				destino: enmascarar(mail),
-				enlace: `/account-recovery/reset?token=${emitido.crudo}`
-			})
-		);
+		void notificar({
+			destino: mail,
+			plantilla: 'recovery',
+			datos: { enlace: `/account-recovery/reset?token=${emitido.crudo}` }
+		});
 	} else {
 		await igualarTiempo();
 	}
