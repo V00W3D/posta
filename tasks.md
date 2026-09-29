@@ -1424,7 +1424,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### POST-08 — Conversación de la posta y lector de acuerdos
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-04, SOC-06
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-04, SOC-06
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `GET` y `POST /postas/:id/mensajes` (`services/mensajes.ts`, 1–1000 caracteres) y `POST /postas/:id/encuentro`; `lector.ts` detecta por reglas (palabras clave sin tildes) acuerdos, entregas y cancelaciones, y **solo propone**; `PostaCharla.svelte` (373 líneas). La conversación es pública para quien ve la posta y no tiene edición, borrado ni paginación.

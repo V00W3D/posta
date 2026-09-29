@@ -65,13 +65,21 @@ export const adhesionesApi = {
 
 /** Chat por posta: feed cronológico, alta con detecciones y encuentro. */
 export const mensajesApi = {
-	/** Lista los mensajes en orden cronológico (requiere sesión). */
-	listar: (id: string): Promise<PostaMensaje[]> =>
-		http.get<PostaMensaje[]>(`/postas/${id}/mensajes`),
+	/** Lista los mensajes en orden cronológico (requiere sesión; nuevos al final). */
+	listar: (id: string, limit = 50, offset = 0): Promise<PostaMensaje[]> =>
+		http.get<PostaMensaje[]>(`/postas/${id}/mensajes?limit=${limit}&offset=${offset}`),
 
 	/** Guarda un mensaje; responde el mensaje más las detecciones del lector. */
 	crear: (id: string, cuerpo: string): Promise<CrearMensajeOutput> =>
 		http.post<CrearMensajeOutput>(`/postas/${id}/mensajes`, { cuerpo }),
+
+	/** Edita el propio mensaje dentro de los 15 minutos. */
+	editar: (id: string, mensajeId: string, cuerpo: string): Promise<PostaMensaje> =>
+		http.patch<PostaMensaje>(`/postas/${id}/mensajes/${mensajeId}`, { cuerpo }),
+
+	/** Borra el propio mensaje (ajeno → 403). */
+	borrar: (id: string, mensajeId: string): Promise<void> =>
+		http.del<void>(`/postas/${id}/mensajes/${mensajeId}`),
 
 	/** Fija el encuentro (lugar + cuándo); responde el mensaje de constancia. */
 	encuentro: (id: string, lugar: string, cuando: string): Promise<PostaMensaje> =>

@@ -33,6 +33,8 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'DELETE', p: '/postas/:id', id: true },
 	{ m: 'GET', p: '/postas/:id/mensajes', id: true },
 	{ m: 'POST', p: '/postas/:id/mensajes', id: true },
+	{ m: 'PATCH', p: '/postas/:id/mensajes/:mensajeId', id: true },
+	{ m: 'DELETE', p: '/postas/:id/mensajes/:mensajeId', id: true },
 	{ m: 'POST', p: '/postas/:id/encuentro', id: true },
 	{ m: 'POST', p: '/postas/:id/adherir', id: true },
 	{ m: 'DELETE', p: '/postas/:id/adherir/:tipo', id: true },

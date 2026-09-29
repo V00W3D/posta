@@ -25,6 +25,9 @@
 	let mensajes = $state<PostaMensaje[]>([]);
 	let cargando = $state(true);
 	let errorCarga = $state('');
+	let total = $state(0);
+	let hayMas = $state(false);
+	const PAGE = 50;
 	let texto = $state('');
 	let enviando = $state(false);
 	let errorEnvio = $state('');
@@ -43,6 +46,8 @@
 	let errorMonto = $state('');
 	let confirmando = $state(false);
 	let preguntando = $state(false);
+	let editandoId = $state<string | null>(null);
+	let edicionTexto = $state('');
 
 	let esVenta = $derived(posta.categoria === 'venta_oferta');
 	let soyAutor = $derived(session.esAutor(posta.author_id));
@@ -55,15 +60,73 @@
 		return session.esAutor(m.author_id) ? 'Vos' : 'La otra persona';
 	}
 
+	/** Ventana de edición propia: 15 minutos desde la creación. */
+	function editable(m: PostaMensaje): boolean {
+		if (!session.esAutor(m.author_id)) return false;
+		const t = new Date(m.created_at).getTime();
+		return Number.isFinite(t) && Date.now() - t <= 15 * 60 * 1000;
+	}
+
 	// Propósito: refresca el feed sin pisar el input; decide si hubo error de carga.
 	async function refrescar() {
 		try {
-			mensajes = await mensajesApi.listar(posta.id);
+			mensajes = await mensajesApi.listar(posta.id, PAGE, 0);
+			hayMas = mensajes.length >= PAGE;
+			total = mensajes.length;
 			errorCarga = '';
 		} catch (e) {
 			errorCarga = e instanceof Error ? e.message : 'No se pudo cargar la charla';
 		} finally {
 			cargando = false;
+		}
+	}
+
+	// Propósito: carga los anteriores (hacia atrás) anteponiéndolos al feed.
+	async function cargarAnteriores() {
+		try {
+			const prev = await mensajesApi.listar(posta.id, PAGE, mensajes.length);
+			if (prev.length === 0) {
+				hayMas = false;
+				return;
+			}
+			mensajes = [...prev, ...mensajes];
+			hayMas = prev.length >= PAGE;
+		} catch (e) {
+			errorCarga = e instanceof Error ? e.message : 'No se pudo cargar la charla';
+		}
+	}
+
+	// Propósito: edita el propio mensaje en ventana; si falla, error inline.
+	async function guardarEdicion(m: PostaMensaje, cuerpo: string) {
+		const c = cuerpo.trim();
+		if (!c) return;
+		try {
+			const upd = await mensajesApi.editar(posta.id, m.id, c);
+			mensajes = mensajes.map((x) => (x.id === m.id ? upd : x));
+			editandoId = null;
+		} catch (e) {
+			errorEnvio = e instanceof Error ? e.message : 'No se pudo editar';
+		}
+	}
+
+	// Propósito: borra el propio mensaje con confirmación (ajeno → 403 del backend).
+	async function borrar(m: PostaMensaje) {
+		let ok = false;
+		try {
+			ok = await confirmDialog.request({
+				title: 'Borrar mensaje',
+				message: '¿Borrar tu mensaje de la charla?',
+				okLabel: 'Borrar'
+			});
+		} catch {
+			return;
+		}
+		if (!ok) return;
+		try {
+			await mensajesApi.borrar(posta.id, m.id);
+			mensajes = mensajes.filter((x) => x.id !== m.id);
+		} catch (e) {
+			errorEnvio = e instanceof Error ? e.message : 'No se pudo borrar';
 		}
 	}
 
@@ -240,6 +303,11 @@
 		<p class="mt-3 text-body text-ink-600">Cargando charla…</p>
 	{:else}
 		{#if errorCarga}<div class="mt-3"><ErrorBanner message={errorCarga} /></div>{/if}
+		{#if hayMas}
+			<Button variant="ghost" size="sm" onclick={() => void cargarAnteriores()}>
+				Cargar anteriores
+			</Button>
+		{/if}
 		<ol class="mt-3 flex flex-col gap-2">
 			{#each mensajes as m (m.id)}
 				{@const propio = session.esAutor(m.author_id)}
@@ -253,7 +321,45 @@
 						<p class="text-caption opacity-70">
 							{etiqueta(m)} · {formatoFechaSeguro(m.created_at)}
 						</p>
-						<p class="mt-0.5 text-body whitespace-pre-wrap">{m.cuerpo}</p>
+						{#if editandoId === m.id}
+							<form
+								class="mt-1 flex gap-2"
+								onsubmit={(e) => {
+									e.preventDefault();
+									void guardarEdicion(m, edicionTexto);
+								}}
+							>
+								<input
+									class="min-w-0 flex-1 border border-ink-200 bg-paper px-2 py-1 text-body text-ink-900"
+									bind:value={edicionTexto}
+									maxlength={MENSAJE_LIMITS.cuerpo.max}
+									aria-label="Editar mensaje"
+								/>
+								<Button variant="brand" size="sm" onclick={() => void guardarEdicion(m, edicionTexto)}>
+									Guardar
+								</Button>
+							</form>
+						{:else}
+							<p class="mt-0.5 text-body whitespace-pre-wrap">{m.cuerpo}</p>
+						{/if}
+						{#if propio}
+							<div class="mt-1 flex gap-2">
+								{#if editable(m) && editandoId !== m.id}
+									<button
+										class="text-caption underline opacity-70"
+										onclick={() => {
+											editandoId = m.id;
+											edicionTexto = m.cuerpo;
+										}}
+									>
+										Editar
+									</button>
+								{/if}
+								<button class="text-caption underline opacity-70" onclick={() => void borrar(m)}>
+									Borrar
+								</button>
+							</div>
+						{/if}
 					</div>
 				</li>
 			{:else}

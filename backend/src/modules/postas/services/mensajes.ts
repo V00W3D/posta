@@ -30,8 +30,14 @@ async function autorDePosta(id: string): Promise<string | null> {
 	return filas[0]?.authorId ?? null;
 }
 
-// Chat: lista los mensajes de la posta visible (SOC-02: bloqueado → 404).
-export async function listarMensajes(id: string, userId: string | null = null): Promise<Record<string, unknown>[]> {
+// Chat: lista paginada (más nuevos al final; limit/offset cargan hacia atrás).
+// SOC-02: bloqueado → 404. Cabecera política: los mensajes son públicos para
+// quien ve la posta; MOD-02/SOC-05 no existen → ocultar ajeno queda TODO.
+export async function listarMensajes(
+	id: string,
+	userId: string | null = null,
+	page: { limit?: number; offset?: number } = {}
+): Promise<{ mensajes: Record<string, unknown>[]; total: number }> {
 	await exigirVisible(id);
 	if (userId) {
 		const autor = await autorDePosta(id);
@@ -40,7 +46,14 @@ export async function listarMensajes(id: string, userId: string | null = null): 
 			if (await bloqueadoEntre(userId, autor)) throw new HTTPException(404, { message: 'No encontrado' });
 		}
 	}
-	return orm()
+	const limit = Math.min(50, Math.max(1, page.limit ?? 50));
+	const offset = Math.max(0, page.offset ?? 0);
+	const totalFilas = await orm()
+		.select({ n: sql<string>`COUNT(*)`.as('n') })
+		.from(postaMensajes)
+		.where(eq(postaMensajes.postaId, id));
+	const total = Number(totalFilas[0]?.n ?? 0);
+	const filas = await orm()
 		.select({
 			id: postaMensajes.id,
 			author_id: postaMensajes.authorId,
@@ -49,7 +62,10 @@ export async function listarMensajes(id: string, userId: string | null = null): 
 		})
 		.from(postaMensajes)
 		.where(eq(postaMensajes.postaId, id))
-		.orderBy(asc(postaMensajes.createdAt), asc(postaMensajes.id));
+		.orderBy(asc(postaMensajes.createdAt), asc(postaMensajes.id))
+		.limit(limit)
+		.offset(offset);
+	return { mensajes: filas as Record<string, unknown>[], total };
 }
 
 // Chat: publica un mensaje con detecciones del lector (SOC-02: bloqueado → 403 sin revelar causa).
@@ -80,13 +96,77 @@ export async function crearMensaje(
 		});
 	const msg = ins[0];
 	if (!msg) throw new HTTPException(500, { message: 'Error interno del servidor' });
-	if (autor && autor !== userId) {
-		try {
-			const { notificar } = await import('../../social/notificaciones.ts');
-			await notificar({ destinatario: autor, tipo: 'mensaje_posta', actor: userId, objetoTipo: 'posta', objetoId: id, agrupaClave: `msg:${id}` });
-		} catch { /* el mensaje ya quedó */ }
-	}
+	// SOC-06: avisa al autor y a cada participante del hilo, sin autoaviso
+	// (notificar() ya filtra uno mismo, bloqueados y silenciados).
+	try {
+		const { notificar } = await import('../../social/notificaciones.ts');
+		const hilos = await orm()
+			.select({ authorId: postaMensajes.authorId })
+			.from(postaMensajes)
+			.where(eq(postaMensajes.postaId, id));
+		const destinos = new Set<string>();
+		if (autor && autor !== userId) destinos.add(autor);
+		for (const h of hilos) if (h.authorId !== userId) destinos.add(h.authorId);
+		for (const d of destinos)
+			await notificar({ destinatario: d, tipo: 'mensaje_posta', actor: userId, objetoTipo: 'posta', objetoId: id, agrupaClave: `msg:${id}` });
+	} catch { /* el mensaje ya quedó */ }
 	return { mensaje: msg as Record<string, unknown>, detecciones: leerMensaje(cuerpo) };
+}
+
+// Edita el propio mensaje dentro de los 15 minutos; ajeno → 403 (sin oráculo:
+// el recurso es público para quien ve la posta). MOD-02 no existe → editar
+// ajeno por moderación queda TODO.
+export async function editarMensaje(
+	userId: string,
+	id: string,
+	mensajeId: string,
+	cuerpoRaw: string
+): Promise<Record<string, unknown>> {
+	await exigirVisible(id);
+	const filas = await orm()
+		.select()
+		.from(postaMensajes)
+		.where(and(eq(postaMensajes.id, mensajeId), eq(postaMensajes.postaId, id)))
+		.limit(1);
+	const fila = filas[0];
+	if (!fila) throw new HTTPException(404, { message: 'No encontrado' });
+	if (fila.authorId !== userId) throw new HTTPException(403, { message: 'Prohibido' });
+	const cuerpo = cuerpoRaw.trim();
+	if (!cuerpo || [...cuerpo].length > 1000)
+		throw new HTTPException(400, {
+			message: 'Datos inválidos: ' + 'el cuerpo mide 1 a 1000 caracteres'
+		});
+	const creada = new Date(fila.createdAt).getTime();
+	if (Number.isFinite(creada) && Date.now() - creada > 15 * 60 * 1000)
+		throw new HTTPException(400, { message: 'Datos inválidos: fuera del plazo de edición (15 minutos)' });
+	const upd = await orm()
+		.update(postaMensajes)
+		.set({ cuerpo })
+		.where(eq(postaMensajes.id, mensajeId))
+		.returning({
+			id: postaMensajes.id,
+			author_id: postaMensajes.authorId,
+			cuerpo: postaMensajes.cuerpo,
+			created_at: postaMensajes.createdAt
+		});
+	const msg = upd[0];
+	if (!msg) throw new HTTPException(404, { message: 'No encontrado' });
+	return msg as Record<string, unknown>;
+}
+
+// Borra el propio mensaje (baja física: sin columnas de borrado en el schema);
+// ajeno → 403. MOD-02/SOC-05 no existen → ocultar ajeno queda TODO.
+export async function borrarMensaje(userId: string, id: string, mensajeId: string): Promise<void> {
+	await exigirVisible(id);
+	const filas = await orm()
+		.select({ id: postaMensajes.id, authorId: postaMensajes.authorId })
+		.from(postaMensajes)
+		.where(and(eq(postaMensajes.id, mensajeId), eq(postaMensajes.postaId, id)))
+		.limit(1);
+	const fila = filas[0];
+	if (!fila) throw new HTTPException(404, { message: 'No encontrado' });
+	if (fila.authorId !== userId) throw new HTTPException(403, { message: 'Prohibido' });
+	await orm().delete(postaMensajes).where(eq(postaMensajes.id, mensajeId));
 }
 
 // Fija el encuentro (solo participantes): items date+attribute y constancia en el chat.
