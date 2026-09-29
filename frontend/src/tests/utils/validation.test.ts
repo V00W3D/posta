@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
 	validateBio,
+	validateFoto,
 	validateTitulo,
 	validateCuerpo,
 	validateCoords,
@@ -81,13 +82,13 @@ describe('validateUsername', () => {
 		expect(validateUsername('juanvecino')).toBeNull();
 	});
 
-	it('exige obligatoriedad', () => {
-		expect(validateUsername('   ')).toBe('El usuario es obligatorio.');
+	it('exige obligatoriedad (mismo mensaje que la API)', () => {
+		expect(validateUsername('   ')).toBe('el usuario mide 3 a 30 caracteres');
 	});
 
 	it('rechaza corto y largo', () => {
-		expect(validateUsername('ab')).toBe('De 3 a 30 caracteres.');
-		expect(validateUsername('a'.repeat(31))).toBe('De 3 a 30 caracteres.');
+		expect(validateUsername('ab')).toBe('el usuario mide 3 a 30 caracteres');
+		expect(validateUsername('a'.repeat(31))).toBe('el usuario mide 3 a 30 caracteres');
 	});
 });
 
@@ -96,12 +97,12 @@ describe('validateEmail', () => {
 		expect(validateEmail('juan@barrio.com')).toBeNull();
 	});
 
-	it('exige obligatoriedad', () => {
-		expect(validateEmail('')).toBe('El email es obligatorio.');
+	it('exige obligatoriedad (mismo mensaje que la API)', () => {
+		expect(validateEmail('')).toBe('dirección inválida');
 	});
 
 	it('rechaza formato inválido', () => {
-		expect(validateEmail('juan@barrio')).toBe('Escribí un email válido.');
+		expect(validateEmail('juan@barrio')).toBe('dirección inválida');
 	});
 });
 
@@ -110,23 +111,25 @@ describe('validatePassword', () => {
 		expect(validatePassword('Fuerte1!x')).toBeNull();
 	});
 
-	it('exige obligatoriedad', () => {
-		expect(validatePassword('')).toBe('La contraseña es obligatoria.');
+	it('exige obligatoriedad (mismo mensaje que la API)', () => {
+		expect(validatePassword('')).toBe(
+			'la clave pide 8 caracteres con mayúscula, minúscula, dígito y especial'
+		);
 	});
 
 	it('rechaza cada regla faltante', () => {
-		expect(validatePassword('Ab1!')).toBe('Pedí 8 con mayúscula, minúscula, dígito y especial.');
+		expect(validatePassword('Ab1!')).toBe('la clave pide 8 caracteres con mayúscula, minúscula, dígito y especial');
 		expect(validatePassword('fuerte1!x')).toBe(
-			'Pedí 8 con mayúscula, minúscula, dígito y especial.'
+			'la clave pide 8 caracteres con mayúscula, minúscula, dígito y especial'
 		);
 		expect(validatePassword('FUERTE1!X')).toBe(
-			'Pedí 8 con mayúscula, minúscula, dígito y especial.'
+			'la clave pide 8 caracteres con mayúscula, minúscula, dígito y especial'
 		);
 		expect(validatePassword('Fuertexx!y')).toBe(
-			'Pedí 8 con mayúscula, minúscula, dígito y especial.'
+			'la clave pide 8 caracteres con mayúscula, minúscula, dígito y especial'
 		);
 		expect(validatePassword('Fuerte12xx')).toBe(
-			'Pedí 8 con mayúscula, minúscula, dígito y especial.'
+			'la clave pide 8 caracteres con mayúscula, minúscula, dígito y especial'
 		);
 	});
 });
@@ -141,22 +144,18 @@ describe('validatePhone', () => {
 		expect(validatePhone('+54 381 1234567')).toBeNull();
 	});
 
-	it('rechaza caracteres y longitudes inválidas', () => {
+	it('rechaza caracteres y longitudes inválidas (mismo mensaje que la API)', () => {
 		expect(validatePhone('abc1234')).toBe(
-			'De 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.'
+			'el teléfono pide 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis'
 		);
 		expect(validatePhone('123456')).toBe(
-			'De 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.'
+			'el teléfono pide 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis'
 		);
 	});
 
-	it('exige al menos 7 dígitos aunque el largo total alcance', () => {
-		expect(validatePhone('+++++++')).toBe(
-			'De 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.'
-		);
-		expect(validatePhone('(  ) --+')).toBe(
-			'De 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.'
-		);
+	it('sigue la regla del backend: sin conteo mínimo de dígitos', () => {
+		expect(validatePhone('+++++++')).toBeNull();
+		expect(validatePhone('(  ) --+')).toBeNull();
 	});
 });
 
@@ -168,8 +167,22 @@ describe('validateBio', () => {
 		expect(validateBio('x'.repeat(160))).toBeNull();
 	});
 
-	it('rechaza más de 160', () => {
-		expect(validateBio('x'.repeat(161))).toBe('La bio no puede superar 160 caracteres');
+	it('rechaza más de 160 (mismo mensaje que la API)', () => {
+		expect(validateBio('x'.repeat(161))).toBe('como mucho 160 caracteres');
+	});
+});
+
+describe('validateFoto', () => {
+	it('acepta vacía (borra) y http/https', () => {
+		expect(validateFoto(undefined)).toBeNull();
+		expect(validateFoto('   ')).toBeNull();
+		expect(validateFoto('https://ejemplo.com/yo.jpg')).toBeNull();
+	});
+
+	it('rechaza esquemas peligrosos y relativas (mismo mensaje que la API)', () => {
+		expect(validateFoto('javascript:alert(1)')).toBe('tiene que ser una URL http/https');
+		expect(validateFoto('/fotos/a.jpg')).toBe('tiene que ser una URL http/https');
+		expect(validateFoto('x'.repeat(501))).toBe('como mucho 500 caracteres');
 	});
 });
 

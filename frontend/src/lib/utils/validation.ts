@@ -1,14 +1,24 @@
 /**
  * @module validation
  * @description Reglas de validación del form. Los números salen de
- *              `POSTA_LIMITS` (dominio, única fuente del frontend).
+ *              `POSTA_LIMITS` y los esquemas de cuenta/perfil de
+ *              `posta-shared` (misma regla y mensaje que la API).
  *              Cada función retorna `null` si es válido, o string de error.
- *              Incluye las reglas de cuenta (register) y `passwordChecks`,
- *              la única fuente de la fortaleza 0–5 de la contraseña.
+ *              Incluye `passwordChecks`, la única fuente de la fortaleza
+ *              0–5 de la contraseña.
  */
 
 import { POSTA_LIMITS } from '$lib/domain/posta';
-import { urlSegura } from '$lib/utils/format';
+import {
+	chequearBio,
+	chequearFoto,
+	ClaveSchema,
+	EmailSchema,
+	ErrorCampo,
+	mensajeDe,
+	TelefonoValorSchema,
+	UsernameSchema
+} from 'posta-shared';
 
 /**
  * Valida que un título de posta tenga la longitud requerida.
@@ -63,52 +73,41 @@ export function validateCoords(lat: number | null, lng: number | null): string |
 	return null;
 }
 
-const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-const PHONE_RE = /^[+\d()\- ]+$/;
-
 /**
- * Valida el nombre de usuario (register): 3 a 30 caracteres.
+ * Valida el nombre de usuario con el esquema compartido (3 a 30, mismo
+ * mensaje que la API): `null` si es válido, string de error si no.
  *
  * @param username - Nombre de usuario ya recortado o sin recortar.
  * @returns `null` si es válido, string de error si no lo es.
  */
 export function validateUsername(username: string): string | null {
-	const v = username.trim();
-	if (!v) return 'El usuario es obligatorio.';
-	if (v.length < 3 || v.length > 30) return 'De 3 a 30 caracteres.';
-	return null;
+	return mensajeDe(UsernameSchema, username);
 }
 
 /**
- * Valida el email (register): obligatorio con formato básico.
+ * Valida el email con el esquema compartido (mismo mensaje que la API).
  *
  * @param email - Email ya recortado o sin recortar.
  * @returns `null` si es válido, string de error si no lo es.
  */
 export function validateEmail(email: string): string | null {
-	const v = email.trim();
-	if (!v) return 'El email es obligatorio.';
-	if (!EMAIL_RE.test(v)) return 'Escribí un email válido.';
-	return null;
+	return mensajeDe(EmailSchema, email);
 }
 
 /**
- * Valida la contraseña fuerte (register): 8+ con mayúscula,
- * minúscula, dígito y especial.
+ * Valida la contraseña fuerte con el esquema compartido (8+ con mayúscula,
+ * minúscula, dígito y especial; mismo mensaje que la API).
  *
  * @param password - Contraseña sin recortar (los espacios valen).
  * @returns `null` si es válida, string de error si no lo es.
  */
 export function validatePassword(password: string): string | null {
-	if (!password) return 'La contraseña es obligatoria.';
-	const c = passwordChecks(password);
-	if (c.len && c.may && c.min && c.dig && c.esp) return null;
-	return 'Pedí 8 con mayúscula, minúscula, dígito y especial.';
+	return mensajeDe(ClaveSchema, password);
 }
 
 /**
- * Valida el teléfono opcional (register): vacío vale; si hay algo,
- * 7 a 20 caracteres de dígitos, +, espacios, guiones o paréntesis.
+ * Valida el teléfono opcional con el esquema compartido: vacío vale; si hay
+ * algo, 7 a 20 caracteres del alfabeto permitido (mismo mensaje que la API).
  *
  * @param phone - Teléfono ya recortado o sin recortar.
  * @returns `null` si es válido, string de error si no lo es.
@@ -116,53 +115,45 @@ export function validatePassword(password: string): string | null {
 export function validatePhone(phone: string): string | null {
 	const v = phone.trim();
 	if (!v) return null;
-	if (v.length < 7 || v.length > 20)
-		return 'De 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.';
-	if (!PHONE_RE.test(v))
-		return 'De 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.';
-	const digitos = v.replace(/\D/g, '').length;
-	if (digitos < 7) return 'De 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.';
-	return null;
+	return mensajeDe(TelefonoValorSchema, phone);
 }
 
 /**
- * Valida la foto opcional (misma regla que el backend validator::url):
- * vacía vale; si hay algo tiene que ser URL http/https absoluta.
- * Delega el filtrado de esquemas peligrosos en `urlSegura` (única
- * fuente) y exige además absoluta, como antes.
+ * Valida la foto opcional con el esquema compartido (vacía vale; si hay algo
+ * tiene que ser URL http/https absoluta, mismo mensaje que la API).
+ * El render tolerante a relativas sigue en `urlSegura` (format): eso es
+ * mostrar, no validar.
  *
  * @param foto - URL ya recortada o sin recortar.
  * @returns `null` si es válida, string de error si no lo es.
  */
 export function validateFoto(foto: string | undefined): string | null {
 	if (!foto) return null;
-	const v = foto.trim();
-	if (!v) return null;
-	if (urlSegura(v) === null) return 'La foto tiene que ser una URL válida';
+	if (!foto.trim()) return null;
 	try {
-		const u = new URL(v);
-		if (u.protocol !== 'http:' && u.protocol !== 'https:')
-			return 'La foto tiene que ser una URL válida';
+		chequearFoto(foto);
 		return null;
-	} catch {
-		// Relativa (que urlSegura acepta para render) no vale como foto.
-		return 'La foto tiene que ser una URL válida';
+	} catch (e) {
+		if (e instanceof ErrorCampo) return e.message;
+		throw e;
 	}
 }
 
 /**
- * Valida la bio del perfil: vacía vale (borra); si hay algo,
- * como mucho 160 caracteres.
+ * Valida la bio del perfil con el esquema compartido: vacía vale (borra);
+ * si hay algo, como mucho 160 caracteres (mismo mensaje que la API).
  *
  * @param bio - Bio ya recortada o sin recortar.
  * @returns `null` si es válida, string de error si no lo es.
  */
 export function validateBio(bio: string | undefined | null): string | null {
-	if (!bio) return null;
-	const v = bio.trim();
-	if (!v) return null;
-	if (v.length > 160) return 'La bio no puede superar 160 caracteres';
-	return null;
+	try {
+		chequearBio(bio);
+		return null;
+	} catch (e) {
+		if (e instanceof ErrorCampo) return e.message;
+		throw e;
+	}
 }
 
 /** Resultado puro de `passwordChecks`: cada regla, puntaje y veredicto. */

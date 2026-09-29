@@ -8,6 +8,7 @@ import { usuarioDe } from '../../auth/guard.ts';
 import { handler, UuidParam } from '../../../utils/handlers.ts';
 import { guardadosDe, guardarPosta, quitarGuardado } from '../services/guardados.ts';
 import { postaActivaPorId, postaJson } from '../services/store.ts';
+import { normalizarPaginacion } from 'posta-shared';
 
 // POST /postas/:id/guardar: idempotente (201 nuevo, 200 ya guardada); 404 si la posta no está.
 export const guardarHandler = handler({
@@ -32,8 +33,7 @@ export const quitarGuardadoHandler = handler({
 // GET /cuenta/guardados: lista propia paginada como el feed.
 export const guardadosListarHandler = handler({
 	handler: async (c) => {
-		const limit = Math.min(50, Math.max(1, Number(c.req.query('limit') ?? 20) || 20));
-		const offset = Math.max(0, Number(c.req.query('offset') ?? 0) || 0);
+		const { limit, offset } = normalizarPaginacion(c.req.query('limit'), c.req.query('offset'), 'feed');
 		const { filas, total } = await guardadosDe(usuarioDe(c).userId, limit, offset);
 		c.header('X-Total-Count', String(total));
 		return c.json(filas.map((r) => postaJson(r)), 200);

@@ -10,52 +10,18 @@ import { and, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../config/pgsql.ts';
 import { userAtributos, users } from '../../schema.ts';
+import {
+	chequearClaveMapa,
+	ErrorCampo,
+	type Atributo
+} from 'posta-shared';
 
-export interface Atributo {
-	clave: string;
-	valor: string;
-	visible: boolean;
-}
+export type { Atributo };
 
-export const MAX_ATRIBUTOS = 20;
-
-/** Normaliza la clave: trim + minúsculas (agrupa "Guiso"/"guiso", se guarda normalizada). */
-export function normalizarClave(clave: string): string {
-	return clave.trim().toLowerCase();
-}
-
-// Valida un item ya parseado (1–30 chars c/u tras trim; visible bool).
-// Caso previsible → 400 con mensaje, no caída.
-function validarItem(a: { clave: string; valor: string; visible?: boolean }, i: number): Atributo {
-	const clave = normalizarClave(a.clave);
-	const valor = a.valor.trim();
-	if (clave.length < 1 || clave.length > 30)
-		throw new HTTPException(400, { message: `Datos inválidos: atributos[${i}].clave: de 1 a 30 caracteres` });
-	if (valor.length < 1 || valor.length > 30)
-		throw new HTTPException(400, { message: `Datos inválidos: atributos[${i}].valor: de 1 a 30 caracteres` });
-	return { clave, valor, visible: a.visible ?? true };
-}
-
-/** Valida el set completo: array, máx 20, sin claves duplicadas tras normalizar. */
-export function validarSet(items: unknown): Atributo[] {
-	if (!Array.isArray(items))
-		throw new HTTPException(400, { message: 'Datos inválidos: atributos: arreglo requerido' });
-	if (items.length > MAX_ATRIBUTOS)
-		throw new HTTPException(400, { message: `Datos inválidos: atributos: máximo ${MAX_ATRIBUTOS} por usuario` });
-	const vistos = new Set<string>();
-	const out: Atributo[] = items.map((raw, i) => {
-		const r = raw as { clave?: unknown; valor?: unknown; visible?: unknown };
-		if (typeof r?.clave !== 'string' || typeof r?.valor !== 'string')
-			throw new HTTPException(400, { message: `Datos inválidos: atributos[${i}]: clave y valor de texto requeridos` });
-		if (r.visible !== undefined && typeof r.visible !== 'boolean')
-			throw new HTTPException(400, { message: `Datos inválidos: atributos[${i}].visible: booleano requerido` });
-		const v = validarItem({ clave: r.clave, valor: r.valor, visible: r.visible as boolean | undefined }, i);
-		if (vistos.has(v.clave))
-			throw new HTTPException(400, { message: `Datos inválidos: atributos[${i}].clave: duplicada (${v.clave})` });
-		vistos.add(v.clave);
-		return v;
-	});
-	return out;
+/** Mapea ErrorCampo del esquema compartido a 400 con el formato del borde. */
+export function campo400(e: unknown): never {
+	if (e instanceof ErrorCampo) throw new HTTPException(400, { message: `Datos inválidos: ${e.campo}: ${e.message}` });
+	throw e;
 }
 
 // Reemplaza el set completo del dueño: borra e inserta lo validado.
@@ -103,9 +69,12 @@ export async function clavesDelMapa(): Promise<Array<{ clave: string; terrenos: 
 
 /** Valores con conteo de parcelas para una clave (solo visibles; métricas y chips del filtro). */
 export async function valoresDelMapa(clave: string): Promise<Array<{ valor: string; terrenos: number }>> {
-	const c = normalizarClave(clave);
-	if (c.length < 1 || c.length > 30)
-		throw new HTTPException(400, { message: 'Datos inválidos: clave: de 1 a 30 caracteres' });
+	let c: string;
+	try {
+		c = chequearClaveMapa(clave);
+	} catch (e) {
+		campo400(e);
+	}
 	const filas = await orm()
 		.select({ valor: userAtributos.valor, terrenos: sql<string>`COUNT(DISTINCT ${userAtributos.userId})`.as('terrenos') })
 		.from(userAtributos)

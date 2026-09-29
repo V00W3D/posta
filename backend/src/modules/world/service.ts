@@ -4,7 +4,6 @@
 // MAIN OPERATION: plotDe convierte un índice en coordenadas; ciudad lista usuarios con su plot.
 
 import { asc, eq, sql } from 'drizzle-orm';
-import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../config/pgsql.ts';
 import { postas, users } from '../../schema.ts';
 import { visiblesPorUsuario, type Atributo } from './atributos.ts';
@@ -56,43 +55,4 @@ export async function ciudad(): Promise<Parcela[]> {
 		n_postas: porAutor.get(f.id) ?? 0,
 		atributos: (visibles.get(f.id) ?? []).map(sinVisible)
 	}));
-}
-
-
-/** Valida la foto de perfil: vacía/null la borra; si hay algo debe ser
- *  URL http/https absoluta (espejo de urlSegura+validateFoto del frontend).
- *  Caso previsible → 400 con mensaje, no caída. */
-export function validarFotoUrl(raw: unknown): string | null {
-	if (raw === null || raw === undefined) return null;
-	if (typeof raw !== 'string')
-		throw new HTTPException(400, { message: 'Datos inválidos: foto_url: tiene que ser una URL http/https' });
-	const v = raw.trim();
-	if (!v) return null;
-	if (v.length > 500)
-		throw new HTTPException(400, { message: 'Datos inválidos: foto_url: como mucho 500 caracteres' });
-	const baja = v.toLowerCase();
-	if (baja.startsWith('javascript:') || baja.startsWith('data:') || baja.startsWith('vbscript:'))
-		throw new HTTPException(400, { message: 'Datos inválidos: foto_url: tiene que ser una URL http/https' });
-	let u: URL;
-	try {
-		u = new URL(v);
-	} catch {
-		throw new HTTPException(400, { message: 'Datos inválidos: foto_url: tiene que ser una URL http/https' });
-	}
-	if (u.protocol !== 'http:' && u.protocol !== 'https:')
-		throw new HTTPException(400, { message: 'Datos inválidos: foto_url: tiene que ser una URL http/https' });
-	return v;
-}
-
-/** Valida la bio: vacía/null la borra; si hay algo, 1–160 chars ya trimmeado.
- *  Caso previsible → 400 con mensaje, no caída. */
-export function validarBio(raw: unknown): string | null {
-	if (raw === null || raw === undefined) return null;
-	if (typeof raw !== 'string')
-		throw new HTTPException(400, { message: 'Datos inválidos: bio: tiene que ser un texto' });
-	const v = raw.trim();
-	if (!v) return null;
-	if (v.length > 160)
-		throw new HTTPException(400, { message: 'Datos inválidos: bio: como mucho 160 caracteres' });
-	return v;
 }

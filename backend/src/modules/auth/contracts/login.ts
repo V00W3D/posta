@@ -4,11 +4,14 @@
 // DEFINED: LoginInput.
 
 import * as v from 'valibot';
-const str = (min: number, max: number, msg: string) =>
-	v.pipe(v.string(), v.minLength(min, msg), v.maxLength(max, msg));
+import { CUENTA_LIMITS } from 'posta-shared';
 
 export const LoginInput = v.object({
-	identity: str(1, 320, 'la identidad no puede estar vacía'),
+	identity: v.pipe(
+		v.string(),
+		v.minLength(1, 'la identidad no puede estar vacía'),
+		v.maxLength(CUENTA_LIMITS.email.max, 'la identidad no puede estar vacía')
+	),
 	password: v.pipe(v.string(), v.minLength(1, 'la clave no puede estar vacía')),
 	recordarme: v.optional(v.boolean(), false)
 });

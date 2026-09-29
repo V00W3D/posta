@@ -65,8 +65,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### FUND-02 — Contratos y límites únicos en `shared`
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 3 · **Depende de:** —
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** TFI · **Horas:** 3 · **Depende de:** —
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 
 **En el repo hoy:** `shared/src/` tiene `limites.ts`, `esquemas.ts`, `errores.ts`, `posta.ts`. Hay reglas duplicadas: `validarFotoUrl` y `validarBio` se declaran "espejo del frontend"; los atributos se validan dos veces (Valibot en el controlador y `validarSet` a mano); el 30/160/20/500 aparece suelto.
 
@@ -86,9 +86,9 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación:**
 
-- [ ] Un grep de CI no encuentra los límites de estas reglas fuera de `limites.ts`.
-- [ ] Test en `shared`: cada esquema acepta lo válido y rechaza lo inválido con el campo indicado.
-- [ ] El frontend valida con el mismo esquema que el backend.
+- [x] Un grep de CI no encuentra los límites de estas reglas fuera de `limites.ts`.
+- [x] Test en `shared`: cada esquema acepta lo válido y rechaza lo inválido con el campo indicado.
+- [x] El frontend valida con el mismo esquema que el backend.
 
 ---
 

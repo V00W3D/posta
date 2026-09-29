@@ -6,17 +6,18 @@
 import { and, eq } from 'drizzle-orm';
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
+import { chequearAtributosSet, chequearBio, chequearFoto, ErrorCampo, UsernameSchema } from 'posta-shared';
 import { orm } from '../../config/pgsql.ts';
 import { users } from '../../schema.ts';
 import { usuarioDe } from '../auth/guard.ts';
 import { handler } from '../../utils/handlers.ts';
-import { ciudad, validarBio, validarFotoUrl } from './service.ts';
+import { ciudad } from './service.ts';
 import {
 	atributosPropios,
 	atributosPublicos,
+	campo400,
 	clavesDelMapa,
 	reemplazarAtributos,
-	validarSet,
 	valoresDelMapa
 } from './atributos.ts';
 
@@ -28,14 +29,9 @@ export const plotsHandler = handler({
 });
 
 
-const UsernameParam = v.object({ username: v.pipe(v.string(), v.minLength(1), v.maxLength(30)) });
+const UsernameParam = v.object({ username: UsernameSchema });
 
-const AtributoInput = v.object({
-	clave: v.pipe(v.string(), v.minLength(1), v.maxLength(30)),
-	valor: v.pipe(v.string(), v.minLength(1), v.maxLength(30)),
-	visible: v.optional(v.boolean(), true)
-});
-const AtributosInput = v.object({ atributos: v.array(AtributoInput) });
+const AtributosInput = v.object({ atributos: v.array(v.unknown()) });
 
 // GET /cuenta/atributos: set propio con sesión (todos, incluidos privados).
 export const atributosPropiosHandler = handler({
@@ -48,7 +44,14 @@ export const atributosPropiosHandler = handler({
 export const atributosReemplazoHandler = handler({
 	body: AtributosInput,
 	handler: async (c, { body }) => {
-		const items = validarSet(body.atributos);
+		let items;
+		try {
+			items = chequearAtributosSet(body.atributos);
+		} catch (e) {
+			if (e instanceof ErrorCampo)
+				throw new HTTPException(400, { message: `Datos inválidos: ${e.campo}: ${e.message}` });
+			throw e;
+		}
 		return c.json(await reemplazarAtributos(usuarioDe(c).userId, items), 200);
 	}
 });
@@ -93,7 +96,12 @@ export const fotoHandler = handler({
 	body: FotoInput,
 	handler: async (c, { body }) => {
 		const me = usuarioDe(c);
-		const foto = validarFotoUrl(body.foto_url);
+		let foto: string | null;
+		try {
+			foto = chequearFoto(body.foto_url);
+		} catch (e) {
+			campo400(e);
+		}
 		await orm().update(users).set({ fotoUrl: foto }).where(eq(users.id, me.userId));
 		return c.json({ foto_url: foto }, 200);
 	}
@@ -115,7 +123,12 @@ export const bioHandler = handler({
 	body: BioInput,
 	handler: async (c, { body }) => {
 		const me = usuarioDe(c);
-		const bio = validarBio(body.bio);
+		let bio: string | null;
+		try {
+			bio = chequearBio(body.bio);
+		} catch (e) {
+			campo400(e);
+		}
 		await orm().update(users).set({ bio }).where(eq(users.id, me.userId));
 		return c.json({ bio }, 200);
 	}

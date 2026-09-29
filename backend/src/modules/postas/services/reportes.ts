@@ -8,9 +8,11 @@ import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../config/pgsql.ts';
 import { postaReportes, postas, users } from '../../../schema.ts';
 
-export const ESTADOS_REPORTE = ['pendiente', 'revisado', 'descartado'] as const;
+import { ESTADO_REPORTE, type EstadoReporte } from 'posta-shared';
 
-export type EstadoReporte = (typeof ESTADOS_REPORTE)[number];
+export const ESTADOS_REPORTE = ESTADO_REPORTE;
+
+export type { EstadoReporte };
 
 export function esEstadoReporte(e: unknown): e is EstadoReporte {
 	return typeof e === 'string' && (ESTADOS_REPORTE as readonly string[]).includes(e);

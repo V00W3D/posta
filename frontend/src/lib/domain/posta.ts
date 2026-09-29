@@ -13,7 +13,7 @@
  */
 
 /** Límites del dominio: fuente única en posta-shared (re-export local). */
-export { POSTA_LIMITS, MENSAJE_LIMITS } from 'posta-shared';
+export { POSTA_LIMITS, MENSAJE_LIMITS, CUENTA_LIMITS, ATRIBUTO_LIMITS, PAGINACION_LIMITS } from 'posta-shared';
 
 /** Reglas de resolución: valor de API + label + hint juntos (no en 3 lugares). */
 export const REGLAS = [

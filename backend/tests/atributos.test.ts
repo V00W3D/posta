@@ -1,39 +1,38 @@
-// Atributos de perfil: validación pura + contratos con DB (skip sin TEST_PG_DB).
-// TYPE: Functional — tests de user_atributos (validarSet puro + endpoints con DB real).
+// Atributos de perfil: validación compartida + contratos con DB (skip sin TEST_PG_DB).
+// TYPE: Functional — tests de user_atributos (esquema compartido + endpoints con DB real).
 import { describe, test, expect, beforeAll } from 'bun:test';
-import { validarSet, normalizarClave } from '../src/modules/world/atributos.ts';
-import { validarBio, validarFotoUrl } from '../src/modules/world/service.ts';
+import { chequearAtributosSet, chequearBio, chequearFoto, normalizarClaveAtributo } from 'posta-shared';
 import { createApp } from '../src/config/http.ts';
 
 describe('atributos (puro)', () => {
 	test('normaliza clave: trim + minúsculas', () => {
-		expect(normalizarClave('  Guiso ')).toBe('guiso');
+		expect(normalizarClaveAtributo('  Guiso ')).toBe('guiso');
 	});
 	test('valida largo y duplicadas', () => {
-		expect(() => validarSet([{ clave: 'x', valor: 'y' }])).not.toThrow();
-		expect(() => validarSet([{ clave: '', valor: 'y' }])).toThrow();
-		expect(() => validarSet([{ clave: 'a', valor: 'b' }, { clave: ' A ', valor: 'c' }])).toThrow();
-		expect(() => validarSet(Array.from({ length: 21 }, (_, i) => ({ clave: `c${i}`, valor: 'v' })))).toThrow();
+		expect(() => chequearAtributosSet([{ clave: 'x', valor: 'y' }])).not.toThrow();
+		expect(() => chequearAtributosSet([{ clave: '', valor: 'y' }])).toThrow();
+		expect(() => chequearAtributosSet([{ clave: 'a', valor: 'b' }, { clave: ' A ', valor: 'c' }])).toThrow();
+		expect(() => chequearAtributosSet(Array.from({ length: 21 }, (_, i) => ({ clave: `c${i}`, valor: 'v' })))).toThrow();
 	});
 	test('foto: http/https vale, resto 400; vacía borra', () => {
-		expect(validarFotoUrl('https://ejemplo.com/yo.jpg')).toBe('https://ejemplo.com/yo.jpg');
-		expect(validarFotoUrl('http://ejemplo.com/a.png')).toBe('http://ejemplo.com/a.png');
-		expect(validarFotoUrl(null)).toBeNull();
-		expect(validarFotoUrl('   ')).toBeNull();
-		expect(() => validarFotoUrl('javascript:alert(1)')).toThrow();
-		expect(() => validarFotoUrl('data:image/png;base64,x')).toThrow();
-		expect(() => validarFotoUrl('/fotos/a.jpg')).toThrow();
-		expect(() => validarFotoUrl('ftp://x.com/a.jpg')).toThrow();
-		expect(() => validarFotoUrl(123)).toThrow();
+		expect(chequearFoto('https://ejemplo.com/yo.jpg')).toBe('https://ejemplo.com/yo.jpg');
+		expect(chequearFoto('http://ejemplo.com/a.png')).toBe('http://ejemplo.com/a.png');
+		expect(chequearFoto(null)).toBeNull();
+		expect(chequearFoto('   ')).toBeNull();
+		expect(() => chequearFoto('javascript:alert(1)')).toThrow();
+		expect(() => chequearFoto('data:image/png;base64,x')).toThrow();
+		expect(() => chequearFoto('/fotos/a.jpg')).toThrow();
+		expect(() => chequearFoto('ftp://x.com/a.jpg')).toThrow();
+		expect(() => chequearFoto(123)).toThrow();
 	});
 	test('bio: vacía borra, 160 vale, 161 vuela, no-string vuela', () => {
-		expect(validarBio(null)).toBeNull();
-		expect(validarBio('   ')).toBeNull();
-		expect(validarBio('Hola, vendo guiso')).toBe('Hola, vendo guiso');
-		expect(validarBio('  hola  ')).toBe('hola');
-		expect(validarBio('x'.repeat(160))).toBe('x'.repeat(160));
-		expect(() => validarBio('x'.repeat(161))).toThrow();
-		expect(() => validarBio(123)).toThrow();
+		expect(chequearBio(null)).toBeNull();
+		expect(chequearBio('   ')).toBeNull();
+		expect(chequearBio('Hola, vendo guiso')).toBe('Hola, vendo guiso');
+		expect(chequearBio('  hola  ')).toBe('hola');
+		expect(chequearBio('x'.repeat(160))).toBe('x'.repeat(160));
+		expect(() => chequearBio('x'.repeat(161))).toThrow();
+		expect(() => chequearBio(123)).toThrow();
 	});
 });
 

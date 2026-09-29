@@ -8,14 +8,14 @@ import { enriquecerSocial } from '../postas/services/adhesiones.ts';
 import { usuarioOpcional } from '../auth/guard.ts';
 import { postaJson } from '../postas/services/store.ts';
 import { handler } from '../../utils/handlers.ts';
+import { normalizarPaginacion } from 'posta-shared';
 
-// Feed global con paginado en headers (limit default 20 máx 50, offset default 0),
+// Feed global con paginado en headers (topes de PAGINACION_LIMITS.feed),
 // filtro ?zona= exacto y ?categoria= (slugs coma-separados); cada item suma
 // n_mensajes, ultimos_mensajes (máx 2) y n_guardados.
 export const feedHandler = handler({
 	handler: async (c) => {
-		const limit = Math.min(50, Math.max(1, Number(c.req.query('limit') ?? 20) || 20));
-		const offset = Math.max(0, Number(c.req.query('offset') ?? 0) || 0);
+		const { limit, offset } = normalizarPaginacion(c.req.query('limit'), c.req.query('offset'), 'feed');
 		const zona = c.req.query('zona')?.trim() || null;
 		const slugs = (c.req.query('categoria') ?? '')
 			.split(',')

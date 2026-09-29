@@ -3,52 +3,40 @@
 // RESPONSIBILITY: Definir el esquema de register y su normalización (recorte, minúsculas).
 // DEFINED: RegisterInput y normalizarRegister.
 
+// Las reglas de cuenta (username, email, clave, teléfono, sexo, tipo) viven en
+// posta-shared (FUND-02): misma regla, mismo mensaje, mismo campo que el frontend.
+
 import * as v from 'valibot';
-const FUERTE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+import {
+	UsernameSchema,
+	EmailSchema,
+	ClaveSchema,
+	TelefonoValorSchema,
+	SexoSchema,
+	TipoCuentaSchema,
+	CUENTA_LIMITS
+} from 'posta-shared';
+
 const str = (min: number, max: number, msg: string) =>
 	v.pipe(v.string(), v.minLength(min, msg), v.maxLength(max, msg));
 
 export const RegisterInput = v.object({
-	username: str(3, 30, 'el usuario mide 3 a 30 caracteres'),
-	email: v.pipe(v.string(), v.email('dirección inválida')),
-	password: v.pipe(
-		v.string(),
-		v.regex(FUERTE, 'la clave pide 8 caracteres con mayúscula, minúscula, dígito y especial')
-	),
-	first_name: str(1, 100, 'el nombre mide 1 a 100 caracteres'),
+	username: UsernameSchema,
+	email: EmailSchema,
+	password: ClaveSchema,
+	first_name: str(CUENTA_LIMITS.nombre.min, CUENTA_LIMITS.nombre.max, 'el nombre mide 1 a 100 caracteres'),
 	middle_names: v.optional(
-		v.pipe(v.array(v.string()), v.maxLength(10, 'como mucho 10 segundos nombres')),
+		v.pipe(v.array(v.string()), v.maxLength(CUENTA_LIMITS.segundosNombres.max, 'como mucho 10 segundos nombres')),
 		[]
 	),
 	last_names: v.pipe(
 		v.array(v.string()),
-		v.minLength(1, 'de 1 a 10 apellidos'),
-		v.maxLength(10, 'de 1 a 10 apellidos')
+		v.minLength(CUENTA_LIMITS.apellidos.min, 'de 1 a 10 apellidos'),
+		v.maxLength(CUENTA_LIMITS.apellidos.max, 'de 1 a 10 apellidos')
 	),
-	phone: v.optional(
-		v.pipe(
-			v.string(),
-			v.minLength(
-				7,
-				'el teléfono pide 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis'
-			),
-			v.maxLength(
-				20,
-				'el teléfono pide 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis'
-			),
-			v.regex(
-				/^[+0-9\- ()]+$/,
-				'el teléfono pide 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis'
-			)
-		)
-	),
-	sex: v.optional(
-		v.picklist(['masculino', 'femenino', 'otro'], 'el sexo vale masculino, femenino u otro')
-	),
-	tipo_cuenta: v.optional(
-		v.picklist(['persona', 'empresa'], 'el tipo de cuenta vale persona o empresa'),
-		'persona'
-	)
+	phone: v.optional(TelefonoValorSchema),
+	sex: v.optional(SexoSchema),
+	tipo_cuenta: v.optional(TipoCuentaSchema, 'persona')
 });
 
 export type RegisterInput = v.InferInput<typeof RegisterInput>;
