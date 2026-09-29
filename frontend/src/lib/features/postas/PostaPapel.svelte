@@ -102,7 +102,7 @@
 	}
 	.giro:hover .papelito {
 		translate: 0 -4px;
-		filter: drop-shadow(0 14px 22px rgb(23 23 26 / 0.32));
+		filter: drop-shadow(0 14px 22px color-mix(in srgb, var(--color-ink-900) 32%, transparent));
 	}
 	/* Tira de cinta adhesiva arriba, levemente rotada y traslúcida. */
 	.cinta {
@@ -113,7 +113,7 @@
 		height: 22px;
 		transform: translateX(-50%) rotate(-3deg);
 		opacity: 0.82;
-		box-shadow: 0 1px 3px rgb(23 23 26 / 0.3);
+		box-shadow: var(--shadow-sm);
 		clip-path: polygon(2% 0, 98% 4%, 100% 96%, 0 100%);
 	}
 	/* Chincheta arriba, centrada, con brillo y sombra sobrios. */
@@ -123,12 +123,16 @@
 		left: 50%;
 		width: 14px;
 		height: 14px;
-		border-radius: 9999px;
+		border-radius: var(--radius-full);
 		transform: translateX(-50%);
-		background-image: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.55), transparent 55%);
+		background-image: radial-gradient(
+			circle at 35% 30%,
+			color-mix(in srgb, var(--color-paper-raised) 55%, transparent),
+			transparent 55%
+		);
 		box-shadow:
-			0 1px 2px rgb(23 23 26 / 0.5),
-			inset 0 -1px 2px rgb(0 0 0 / 0.3);
+			0 1px 2px color-mix(in srgb, var(--color-ink-900) 50%, transparent),
+			inset 0 -1px 2px color-mix(in srgb, var(--color-ink-900) 30%, transparent);
 	}
 	/* Clip metálico arriba: rectángulo plateado con ranura. */
 	.clip {
@@ -138,17 +142,22 @@
 		width: 46px;
 		height: 20px;
 		transform: translateX(-50%);
-		border-radius: 3px;
-		background: linear-gradient(180deg, #d7dce2 0%, #9aa3ad 55%, #c3cad2 100%);
+		border-radius: var(--radius-sm);
+		background: linear-gradient(
+			180deg,
+			var(--color-ink-200) 0%,
+			color-mix(in srgb, var(--color-ink-300) 80%, var(--color-ink-600)) 55%,
+			var(--color-ink-200) 100%
+		);
 		box-shadow:
-			0 1px 3px rgb(23 23 26 / 0.4),
-			inset 0 1px 1px rgb(255 255 255 / 0.7);
+			var(--shadow-sm),
+			inset 0 1px 1px color-mix(in srgb, var(--color-paper-raised) 70%, transparent);
 	}
 	.clip::after {
 		content: '';
 		position: absolute;
 		inset: 7px 6px;
-		border: 1px solid rgb(60 65 72 / 0.6);
+		border: 1px solid color-mix(in srgb, var(--color-ink-700) 60%, transparent);
 		border-radius: 2px;
 	}
 	/* Cinta doble en esquinas superiores: dos tiritas traslúcidas. */
@@ -157,8 +166,8 @@
 		top: -8px;
 		width: 44px;
 		height: 18px;
-		background: rgb(240 235 210 / 0.75);
-		box-shadow: 0 1px 2px rgb(23 23 26 / 0.25);
+		background: color-mix(in srgb, var(--color-paper-raised) 75%, var(--color-corcho));
+		box-shadow: var(--shadow-sm);
 	}
 	.cinta-esq.izq {
 		left: 6px;
@@ -175,8 +184,8 @@
 		bottom: 18px;
 		width: 52px;
 		height: 52px;
-		border-radius: 9999px;
-		border: 5px solid rgb(122 84 40 / 0.16);
+		border-radius: var(--radius-full);
+		border: 5px solid color-mix(in srgb, var(--color-marco) 16%, transparent);
 		filter: blur(0.4px);
 		pointer-events: none;
 	}

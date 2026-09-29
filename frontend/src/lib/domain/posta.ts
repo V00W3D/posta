@@ -263,7 +263,7 @@ export interface Posta {
 	visibilidad?: string | null;
 	/** Preview inline del chat (máx 2, asc). */
 	ultimos_mensajes?: UltimoMensaje[];
-	/** Acento de la categoría (hex, ej. `#e11d48`). */
+	/** Acento de la categoría (color oficial del catálogo, ver tokens). */
 	categoria_accent?: string | null;
 	/** Icono de la categoría (nombre). */
 	categoria_icon?: string | null;

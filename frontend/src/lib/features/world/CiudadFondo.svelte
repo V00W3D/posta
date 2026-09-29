@@ -14,6 +14,7 @@
 	import { golpear, type CajaPantalla } from '$lib/features/world/hitTest';
 	import { geometriaCaja } from '$lib/features/world/dibujo';
 	import { EstadoFotos } from '$lib/features/world/cacheFotos';
+	import { DETALLE } from '$lib/design-system/tokens';
 	import { CHUNK, DEBOUNCE_MS, cargarRect } from '$lib/features/world/cargaZonas';
 	import { worldApi, type Parcela } from '$lib/features/world/api';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
@@ -294,11 +295,11 @@
 			if (pl.tipo === 'grupo') {
 				const bx = g.x + g.hw - 10;
 				const by = g.y - zh - g.hd - 12;
-				ctx.fillStyle = '#1c1917';
+				ctx.fillStyle = DETALLE.tierra;
 				ctx.beginPath();
 				ctx.arc(bx, by, 9 * Math.max(0.7, zoom), 0, Math.PI * 2);
 				ctx.fill();
-				ctx.fillStyle = '#fff';
+				ctx.fillStyle = DETALLE.blanco;
 				ctx.font = `bold ${Math.round(11 * Math.max(0.7, zoom))}px sans-serif`;
 				ctx.textAlign = 'center';
 				ctx.textBaseline = 'middle';
@@ -306,7 +307,7 @@
 			}
 		// MAPA-07: punto dorado sobre la caja de cada seguido.
 			if (seguidos?.includes(pl.username)) {
-				ctx.fillStyle = '#b45309';
+				ctx.fillStyle = DETALLE.ocre;
 				ctx.beginPath();
 				ctx.arc(g.x - g.hw + 10, g.y - zh - g.hd - 12, 5 * Math.max(0.7, zoom), 0, Math.PI * 2);
 				ctx.fill();

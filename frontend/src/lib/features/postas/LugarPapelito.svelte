@@ -73,10 +73,10 @@
 		position: relative;
 		margin-top: 0.5rem;
 		padding: 0.5rem 0.5rem 0.4rem;
-		background: var(--color-paper, #fffdf5);
+		background: var(--color-paper);
 		border: 1px solid var(--color-ink-200);
 		transform: rotate(-1deg);
-		box-shadow: 0 2px 6px rgb(23 23 26 / 0.18);
+		box-shadow: var(--shadow-md);
 	}
 	.cinta {
 		position: absolute;
@@ -87,7 +87,7 @@
 		transform: translateX(-50%) rotate(-3deg);
 		opacity: 0.82;
 		background: color-mix(in srgb, var(--color-brand) 45%, transparent);
-		box-shadow: 0 1px 3px rgb(23 23 26 / 0.3);
+		box-shadow: var(--shadow-sm);
 		clip-path: polygon(2% 0, 98% 4%, 100% 96%, 0 100%);
 	}
 	.lugar iframe {

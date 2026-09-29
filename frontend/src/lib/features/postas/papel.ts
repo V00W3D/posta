@@ -131,23 +131,68 @@ export function tintaAuto(textura: string): string {
 }
 
 /** Papel por categoría: color de papel + sujetador (pin o cinta).
- *  Coherente con la feria: ventas amarillo de remate, perdidos celeste,
- *  alerta rojo suave, resto pasteles sobrios. Clave desconocida → marfil. */
-export const PAPEL_POR_CATEGORIA: Record<string, { tinta: string; cinta: string }> = {
-	venta_oferta: { tinta: '#f7e8a8', cinta: '#b3541e' },
-	ventas: { tinta: '#f7e8a8', cinta: '#b3541e' },
-	perdidos: { tinta: '#d8ecfa', cinta: '#2f6f9e' },
-	perdido: { tinta: '#d8ecfa', cinta: '#2f6f9e' },
-	alerta: { tinta: '#f3d3cb', cinta: '#9a3a26' },
-	alertas: { tinta: '#f3d3cb', cinta: '#9a3a26' },
-	servicios: { tinta: '#e2f1e6', cinta: '#4e6b43' },
-	eventos: { tinta: '#e9e6f5', cinta: '#16307a' },
-	busquedas: { tinta: '#f0e2c8', cinta: '#7a5f12' }
+ *  Fuente única: los slugs canónicos son los 7 del catálogo del backend
+ *  (GET /categorias, seed `categorias`); `papel.cssVariables()` genera las
+ *  variables `--color-papel-*` / `--color-cinta-*` de app.css, así que no
+ *  hay dos copias de hex. Los alias viejos (`ventas`, `perdidos`, …)
+ *  existen solo por compatibilidad con datos ya guardados. */
+/** Un par papel/cinta del catálogo (DIS-01). */
+export interface ParPapel {
+	papel: string;
+	cinta: string;
+	icono: string;
+}
+/** Los 7 pares del catálogo, en orden de `sort_order` del seed. */
+export const PAPELES_CATALOGO: Record<string, ParPapel> = {
+	venta_oferta: { papel: '#f7e8a8', cinta: '#b3541e', icono: 'tag' },
+	objetos_perdidos: { papel: '#d8ecfa', cinta: '#2f6f9e', icono: 'search' },
+	alerta_reporte: { papel: '#f3d3cb', cinta: '#9a3a26', icono: 'triangle-alert' },
+	ayuda_mutua: { papel: '#e2f1e6', cinta: '#4e6b43', icono: 'hand-heart' },
+	propuesta: { papel: '#e9e6f5', cinta: '#5f3f7d', icono: 'lightbulb' },
+	servicio: { papel: '#ddece9', cinta: '#2f6e68', icono: 'wrench' },
+	lugares: { papel: '#f0e2c8', cinta: '#7a5f12', icono: 'map-pin' }
 };
+/** Alias de slugs viejos → slug canónico (datos ya guardados). */
+const ALIAS_CATEGORIA: Record<string, string> = {
+	ventas: 'venta_oferta',
+	venta: 'venta_oferta',
+	perdidos: 'objetos_perdidos',
+	perdido: 'objetos_perdidos',
+	perdida: 'objetos_perdidos',
+	perdidas: 'objetos_perdidos',
+	alerta: 'alerta_reporte',
+	alertas: 'alerta_reporte',
+	servicios: 'ayuda_mutua',
+	ayuda: 'ayuda_mutua',
+	eventos: 'propuesta',
+	evento: 'propuesta',
+	busquedas: 'lugares',
+	busqueda: 'lugares',
+	avisos: 'lugares',
+	aviso: 'lugares'
+};
+export const PAPEL_POR_CATEGORIA: Record<string, { tinta: string; cinta: string }> = Object.fromEntries(
+	Object.entries({ ...PAPELES_CATALOGO, ...Object.fromEntries(Object.entries(ALIAS_CATEGORIA).map(([a, c]) => [a, PAPELES_CATALOGO[c]!])) }).map(([k, v]) => [k, { tinta: v.papel, cinta: v.cinta }])
+);
+/** Genera las variables CSS `--color-papel-*` y `--color-cinta-*` a partir
+ *  del catálogo (fuente única). El contenido va pegado en app.css porque
+ *  Tailwind 4 solo registra `@theme` desde CSS; si se agrega una categoría
+ *  hay que re-pegar la salida de esta función. */
+export function cssVariablesPapel(): string {
+	return Object.entries(PAPELES_CATALOGO)
+		.map(([slug, v]) => `\t--color-papel-${slug}: ${v.papel};\n\t--color-cinta-${slug}: ${v.cinta};`)
+		.join('\n');
+}
 
-/** Resuelve el papel de una categoría (tinta + color de cinta/pin). */
+/** Resuelve el papel de una categoría (tinta + color de cinta/pin). Clave
+ *  desconocida → marfil con cinta de venta (visible pero sobria). */
 export function papelDeCategoria(categoria: string): { tinta: string; cinta: string } {
-	return PAPEL_POR_CATEGORIA[categoria] ?? { tinta: TINTA_BASE['marfil']!, cinta: '#b3541e' };
+	const canonico = PAPELES_CATALOGO[categoria] ? categoria : (ALIAS_CATEGORIA[categoria] ?? null);
+	if (canonico && PAPELES_CATALOGO[canonico]) {
+		const v = PAPELES_CATALOGO[canonico]!;
+		return { tinta: v.papel, cinta: v.cinta };
+	}
+	return { tinta: TINTA_BASE['marfil']!, cinta: '#b3541e' };
 }
 
 /** Tamaño del papelito por categoría (px de ancho).

@@ -2272,7 +2272,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### DIS-01 — Identidad visual y tokens
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** —
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** —
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `frontend/src/app.css` define la dirección "plano urbano": fondo `--color-paper #e8eef2`, tinta `--color-ink-900 #14243d`, birome `--color-brand #1d40c0`, amarillo señal `--color-senal #ffc400` solo para el CTA principal, corcho y marco del tablón, 6 pares papel/cinta por categoría, titulares en grotesca condensada de sistema en mayúsculas, escala tipográfica ~1.22, radios de 2 a 8 px y dos sombras. Tema claro único. `tests/diseno-tokens.test.ts` verifica los contrastes. **Problemas:** el catálogo tiene 7 categorías y el CSS solo 6 pares papel/cinta; hay colores sueltos en componentes y en `papel.ts`; no hay escala de `z-index`, ni estados `hover/active/disabled` como tokens, ni sombra para elementos elevados.

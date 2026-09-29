@@ -2,6 +2,8 @@
 // ROLE: Trazado procedural determinista de la ciudad de fondo.
 // RESPONSIBILITY: Solo decidir qué se dibuja por coordenada de manzana.
 // MAIN OPERATION: manzanaCaja (caja de manzana) + isoProyecta (mundo a pantalla).
+import { THEME } from '$lib/design-system/tokens';
+import { TINTA_BASE } from '$lib/features/postas/papel';
 
 /** Grilla base de manzana en px de mundo. */
 export const MANZANA = 450;
@@ -39,20 +41,19 @@ export function isoInversa(sx: number, sy: number, wz = 0): { x: number; y: numb
 	return { x: syc / ISO_TH + sx / ISO_TW, y: syc / ISO_TH - sx / ISO_TW };
 }
 
-/** Paleta contenida: solo tokens de app.css (sin hex sueltos).
- *  Valores espejo de @theme: paper #E8EEF2, ink-200 #C3D0DD,
- *  ink-300 #7A8FA3, brand-soft #D7E0F5, brand #1D40C0, ink-900 #14243D.
- *  Las manzanas usan marfil #FAF5E9 / arena #D8CFB8 (pasteles de papel.ts). */
+/** Paleta contenida: solo tokens del design system (sin hex sueltos).
+ *  Valores espejo de @theme vía tokens.ts; las manzanas usan los pasteles
+ *  de papel.ts (marfil y arena). */
 export const PALETA = {
-	fondo: '#e8eef2', // --color-paper
-	calle: '#e8eef2',
-	avenida: '#c3d0dd', // --color-ink-200
-	manzana: '#faf5e9',
-	manzanaLuz: '#faf5e9',
-	manzanaMedia: '#d8cfb8',
-	manzanaSombra: '#7a8fa3', // --color-ink-300
-	bordeManzana: '#4a6079', // --color-ink-600
-	loteFondo: '#d7e0f5', // --color-brand-soft
-	bordePlot: '#1d40c0', // --color-brand
-	tinta: '#14243d' // --color-ink-900
+	fondo: THEME.paper,
+	calle: THEME.paper,
+	avenida: THEME.ink200,
+	manzana: TINTA_BASE['marfil']!,
+	manzanaLuz: TINTA_BASE['marfil']!,
+	manzanaMedia: TINTA_BASE['arena']!,
+	manzanaSombra: THEME.ink300,
+	bordeManzana: THEME.ink600,
+	loteFondo: THEME.brandSoft,
+	bordePlot: THEME.brand,
+	tinta: THEME.ink900
 };

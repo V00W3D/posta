@@ -100,6 +100,6 @@
 	.masthead-diario {
 		background-image:
 			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E"),
-			repeating-linear-gradient(90deg, transparent 0 72px, rgb(23 23 26 / 0.04) 72px 73px);
+			repeating-linear-gradient(90deg, transparent 0 72px, color-mix(in srgb, var(--color-ink-900) 4%, transparent) 72px 73px);
 	}
 </style>

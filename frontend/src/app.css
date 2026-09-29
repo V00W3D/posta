@@ -14,8 +14,31 @@
 
 @import 'tailwindcss/index.css';
 
-/* Sin fuentes empaquetadas: grotesca condensada de sistema para titulares
- * de ciudad + sans neutra para UI. Cero dependencias de fuentes. */
+/* Sin fuentes empaquetadas (DIS-01, decisión abierta: NO empaquetar):
+ * grotesca condensada de sistema para titulares + sans neutra para UI.
+ * Cero dependencias de fuentes; en Android puede caer a sans-serif normal. */
+
+/* Tema claro único (DIS-01): hasta que exista el "plano nocturno" (Ext),
+ * la app fuerza `color-scheme: light`.
+ * Ext — plano nocturno (NO implementar todavía): fondo #0f1a2b,
+ * papel #16243a, tinta #e8eef2, birome #7d98f0; los papelitos no se
+ * oscurecen (son papel). Se activará con `prefers-color-scheme` y con el
+ * interruptor de Ajustes. */
+:root {
+	color-scheme: light;
+
+	/* --- Capas (z-index, DIS-01 §8): nadie escribe un número suelto --- */
+	--z-mapa: 0;
+	--z-mapa-overlay: 10;
+	--z-nav: 30;
+	--z-menu: 40;
+	--z-hoja: 50;
+	--z-toast: 60;
+	--z-tooltip: 70;
+
+	/* --- Área táctil mínima (DIS-01 §11) --- */
+	--toque-min: 44px;
+}
 
 /* ============================================================
  * TOKENS BASE (sin color): espaciado, layout y movimiento.
@@ -52,9 +75,13 @@
 	/* Birome: acciones, links y foco. Contraste sobre plano #E8EEF2: 7.05 AA.
 	 * Texto corrido en tinta oscura #14243D (13.30 AA sobre plano). */
 	--color-brand: #1d40c0;
+	--color-brand-hover: #16307a;
+	--color-brand-active: #102359;
 	--color-brand-ink: #16307a;
 	--color-brand-soft: #d7e0f5;
 	--color-on-brand: #ffffff;
+	--color-disabled-bg: #dde5ec;
+	--color-disabled-ink: #7a8fa3;
 
 	/* Amarillo-materiales: SOLO CTA principal (publicar/hero).
 	 * Texto oscuro #14243D sobre #FFC400: 9.74 AA. */
@@ -73,9 +100,13 @@
 	/* Semánticos apagados, no "banderas de color" */
 	--color-success: #4e6b43;
 	--color-success-deep: #31492b;
+	--color-success-soft: #e4ecdf;
 	--color-caution: #7a5f12;
+	--color-caution-soft: #f2e8c8;
 	--color-warning: #96631a;
+	--color-warning-soft: #f1e0c7;
 	--color-danger: #9a3a26;
+	--color-danger-soft: #f3dcd6;
 
 	/* Scrim de overlays */
 	--color-scrim: rgb(23 23 26 / 0.45);
@@ -85,9 +116,25 @@
 	--color-corcho: #cfa96f;
 	--color-marco: #5d4126;
 
-	/* Papelitos por categoría: espejo de papel.ts (PAPEL_POR_CATEGORIA +
-	 * TINTA_BASE). Los hex de canvas/inline viven en papel.ts porque el
-	 * canvas no lee utilidades Tailwind; acá los alias para CSS. */
+	/* Papelitos por categoría: GENERADO desde papel.ts
+	 * (`cssVariablesPapel()` sobre `PAPELES_CATALOGO`, fuente única).
+	 * No editar los hex a mano: cambiar el catálogo y re-pegar la salida.
+	 * El canvas/inline leen papel.ts directo porque no ven Tailwind. */
+	--color-papel-venta_oferta: #f7e8a8;
+	--color-papel-objetos_perdidos: #d8ecfa;
+	--color-papel-alerta_reporte: #f3d3cb;
+	--color-papel-ayuda_mutua: #e2f1e6;
+	--color-papel-propuesta: #e9e6f5;
+	--color-papel-servicio: #ddece9;
+	--color-papel-lugares: #f0e2c8;
+	--color-cinta-venta_oferta: #b3541e;
+	--color-cinta-objetos_perdidos: #2f6f9e;
+	--color-cinta-alerta_reporte: #9a3a26;
+	--color-cinta-ayuda_mutua: #4e6b43;
+	--color-cinta-propuesta: #5f3f7d;
+	--color-cinta-servicio: #2f6e68;
+	--color-cinta-lugares: #7a5f12;
+	/* Alias viejos (datos ya guardados → slug canónico) */
 	--color-papel-venta: #f7e8a8;
 	--color-papel-perdidos: #d8ecfa;
 	--color-papel-alerta: #f3d3cb;
@@ -120,9 +167,12 @@
 	--radius-sm: 3px;
 	--radius-md: 5px;
 	--radius-lg: 8px;
+	--radius-full: 9999px;
 
 	--shadow-sm: 0 1px 1px rgb(23 23 26 / 0.05);
 	--shadow-md: 0 6px 20px -8px rgb(23 23 26 / 0.18);
+	--shadow-lg: 0 18px 48px -16px rgb(20 36 61 / 0.35);
+	--shadow-lift: 0 10px 24px -10px rgb(20 36 61 / 0.3);
 }
 
 /* ============================================================
@@ -242,6 +292,24 @@ a {
 	}
 }
 
+/* Números de contadores con ancho fijo (DIS-01 §4). */
+@utility tabular-nums {
+	font-variant-numeric: tabular-nums;
+}
+
+/* Foco sobre fondos oscuros: anillo blanco + contorno ink-900 (DIS-01 §10). */
+.foco-oscuro:focus-visible {
+	outline: 2px solid #ffffff;
+	outline-offset: 2px;
+	box-shadow: 0 0 0 4px var(--color-ink-900);
+}
+
+/* Interlineado del sistema (DIS-01 §4): cuerpo 1.5 (titulares 1.05 y UI 1.3
+ * viven en sus reglas). */
+body {
+	line-height: 1.5;
+}
+
 /* ============================================================
  * MASTHEAD — regla doble bajo la cabecera (grosor + hairline),
  * como el nameplate de un diario / portada de dossier.
@@ -335,7 +403,7 @@ body {
 }
 /* Textura kraft: tono madera + fibra horizontal. */
 .textura-kraft {
-	background-color: #c9a876;
+	background-color: var(--color-corcho);
 	background-image:
 		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E"),
 		repeating-linear-gradient(0deg, transparent 0 3px, rgb(120 85 40 / 0.05) 3px 4px);

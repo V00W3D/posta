@@ -6,7 +6,7 @@
 	 *              existe (nunca se inventa un logo ni se usa el de otra marca).
 	 *
 	 *              Regla de visibilidad (documentada): los hex casi negros
-	 *              (#000000: Rust, Bun, Tokio, X) usan tinta del tema para no
+	 *              (Rust, Bun, Tokio, X) usan tinta del tema para no
 	 *              desaparecer en modo oscuro; los brillantes de bajo contraste
 	 *              sobre blanco (Vitest, Hugging Face, Tauri, OSM) van sobre un
 	 *              chip oscuro. Todo lo demás, color oficial siempre.
@@ -66,7 +66,7 @@
 	}
 	.chip {
 		display: inline-flex;
-		background: #17171a;
+		background: var(--doc-tinta, var(--color-ink-900));
 		border-radius: var(--radius-xs);
 		padding: 3px;
 	}

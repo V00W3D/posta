@@ -29,7 +29,7 @@
 	class:papel-recortado={clip !== null}
 	style="{clip
 		? `clip-path: ${clip};`
-		: ''} background-color: {fondo}; filter: drop-shadow(0 4px 10px rgb(23 23 26 / 0.18));"
+		: ''} background-color: {fondo}; filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--color-ink-900) 18%, transparent));"
 	aria-hidden="true"
 >
 	<p class="preview-titulo">{titulo.trim() || 'Tu título acá'}</p>
