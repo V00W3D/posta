@@ -27,6 +27,8 @@
 		deriva?: boolean;
 		seleccion?: string | null;
 		resalto?: { clave: string; valor: string } | null;
+		coincidentes?: string[] | null;
+		viaje?: { x: number; y: number } | null;
 		onterreno?: (username: string) => void;
 		onvacio?: () => void;
 		onvisitar?: (username: string) => void;
@@ -38,6 +40,8 @@
 		deriva = false,
 		seleccion = null,
 		resalto = null,
+		coincidentes = null,
+		viaje = null,
 		onterreno,
 		onvacio,
 		onvisitar
@@ -201,9 +205,11 @@
 	}
 
 	function coincide(pl: Parcela): boolean {
+		if (coincidentes) return coincidentes.includes(pl.username);
 		if (!resalto) return false;
 		return (pl.atributos ?? []).some((a) => a.clave === resalto.clave && a.valor === resalto.valor);
 	}
+	const hayResalto = $derived(coincidentes ? true : resalto);
 
 	// Propósito: un redraw por cambio; a zoom lejano cajas sin foto ni texto.
 	// Qué falla si: dibuja oculta y gasta batería. Efecto: pinta ventana visible.
@@ -248,7 +254,7 @@
 		}
 
 		const orden = [...vistas].slice(0, 400).sort((a, b) => {
-			if (resalto)
+			if (hayResalto)
 				return (
 					Number(coincide(a)) - Number(coincide(b)) || a.plot.x + a.plot.y - (b.plot.x + b.plot.y)
 				);
@@ -259,10 +265,10 @@
 			if (g.x < -160 || g.x > W + 160 || g.y < -160 || g.y > H + 160) continue;
 			const zh = ALTURA_MANZANA * 12 * zoom;
 			const sel = seleccion === pl.username;
-			const ok = resalto ? coincide(pl) : true;
+			const ok = hayResalto ? coincide(pl) : true;
 			const extra = elegido === pl.username ? ELEV_MAX : hover === pl.username ? elev : 0;
 			ctx.save();
-			if (resalto && !ok) ctx.globalAlpha = 0.35;
+			if (hayResalto && !ok) ctx.globalAlpha = 0.35;
 			cajas.push({
 				x: g.x - g.hw - 8,
 				y: g.y - zh - g.hd - 8 - extra,
@@ -272,7 +278,7 @@
 			});
 			const img = fotoDe(pl.username, pl.foto_url);
 			const borde =
-				sel || elegido === pl.username || (resalto && ok) ? PALETA.bordePlot : PALETA.bordeManzana;
+				sel || elegido === pl.username || (hayResalto && ok) ? PALETA.bordePlot : PALETA.bordeManzana;
 			if (extra > 0) {
 				prisma(ctx, g.x, g.y, g.hw, g.hd, zh + extra, PALETA.loteFondo, PALETA.manzanaMedia, PALETA.manzanaSombra);
 				tapaOcupada(ctx, g.x, g.y - zh - extra, g.hw, g.hd, img, PALETA.bordePlot);
@@ -345,6 +351,7 @@
 		void vistas;
 		void seleccion;
 		void resalto;
+		void coincidentes;
 		void cam.x;
 		void cam.y;
 		void zoom;
@@ -353,6 +360,10 @@
 		void elev;
 		void elegido;
 		requestAnimationFrame(dibujar);
+	});
+
+	$effect(() => {
+		if (viaje) cam = { x: viaje.x + 0.5, y: viaje.y + 0.5 };
 	});
 
 	$effect(() => {

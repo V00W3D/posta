@@ -55,7 +55,14 @@ export async function buscarPostas(
 	}
 	if (f.texto) {
 		const q = `%${f.texto.trim()}%`;
-		conds.push(or(ilike(postas.titulo, q), ilike(postas.cuerpo, q))!);
+		conds.push(
+			or(
+				ilike(postas.titulo, q),
+				ilike(postas.cuerpo, q),
+				ilike(users.username, q),
+				ilike(users.bio, q)
+			)!
+		);
 	}
 	const filtro = and(...conds)!;
 	let q = baseFeedFilas();

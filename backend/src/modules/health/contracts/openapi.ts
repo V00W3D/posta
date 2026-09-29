@@ -40,6 +40,7 @@ const RUTAS: Array<[string, string, string]> = [
 	['put', '/cuenta/atributos', 'Reemplaza los atributos propios'],
 	['get', '/usuarios/{username}/atributos', 'Atributos visibles de un usuario'],
 	['get', '/mapa/claves', 'Claves de atributos con conteo de parcelas'],
+	['get', '/mapa/buscar', 'Busca postas y personas agrupadas por caja (q, clave, valor, categoria, zona)'],
 	['get', '/mapa/valores', 'Valores de una clave con conteo'],
 	['get', '/admin/users', 'Lista usuarios con rol'],
 	['get', '/admin/reportes', 'Lista reportes con posta y reportero'],

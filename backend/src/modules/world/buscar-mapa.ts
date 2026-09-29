@@ -1,0 +1,129 @@
+// TYPE: Functional
+// ROLE: Búsqueda del mapa agrupada por ocupante (caja).
+// RESPONSIBILITY: Servir GET /mapa/buscar con buscarPostas y agrupar por autor.
+// MAIN OPERATION: mapaBuscarHandler filtra, agrupa por ocupante y pagina.
+
+import * as v from 'valibot';
+import { and, eq, sql } from 'drizzle-orm';
+import { orm } from '../../config/pgsql.ts';
+import { grupos, parcelas, users } from '../../schema.ts';
+import { buscarPostas } from '../postas/services/buscar.ts';
+import { usuarioOpcional } from '../auth/guard.ts';
+import { handler, EntradasPaginacion, paginacion, paginado } from '../../utils/handlers.ts';
+
+// Propósito: mismos filtros que el feed pero agrupados por caja.
+// Qué falla si: el username directo no aparece. Efecto: incluye ocupante exacto.
+const MapaBuscarQuery = v.object({
+	...EntradasPaginacion,
+	q: v.optional(v.pipe(v.string(), v.maxLength(80, 'q: hasta 80 caracteres'))),
+	clave: v.optional(v.pipe(v.string(), v.maxLength(30, 'clave: hasta 30'))),
+	valor: v.optional(v.pipe(v.string(), v.maxLength(30, 'valor: hasta 30'))),
+	categoria: v.optional(v.string()),
+	zona: v.optional(v.string())
+});
+
+interface FilaPosta {
+	id: string;
+	titulo: string;
+	author_id: string;
+	author_username: string;
+}
+
+export const mapaBuscarHandler = handler({
+	query: MapaBuscarQuery,
+	handler: async (c, { query }) => {
+		const { limit, offset } = paginacion(query, 'feed');
+		const texto = (query.q ?? '').trim() || null;
+		const clave = (query.clave ?? '').trim() || null;
+		const valor = (query.valor ?? '').trim() || null;
+		const slugs = (query.categoria ?? '')
+			.split(',')
+			.map((s) => s.trim())
+			.filter((s) => s.length > 0 && s.length <= 30);
+		const me = await usuarioOpcional(c);
+		const { filas, total } = await buscarPostas(
+			{
+				texto,
+				categorias: slugs,
+				zona: (query.zona ?? '').trim() || null,
+				atributoClave: clave,
+				atributoValor: valor,
+				orden: 'nuevas'
+			},
+			me?.userId ?? null,
+			limit,
+			offset
+		);
+		const lista = filas as unknown as FilaPosta[];
+		const porAutor = new Map<string, FilaPosta[]>();
+		for (const p of lista) {
+			const g = porAutor.get(p.author_id);
+			if (g) g.push(p);
+			else porAutor.set(p.author_id, [p]);
+		}
+		const ids = [...porAutor.keys()];
+		const plots = new Map<string, { x: number; y: number }>();
+		if (ids.length > 0) {
+			const inSql = sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `);
+			const filasP = await orm()
+				.select({ ocupanteId: parcelas.ocupanteId, x: parcelas.x, y: parcelas.y })
+				.from(parcelas)
+				.where(and(eq(parcelas.estado, 'ocupada'), sql`${parcelas.ocupanteId} IN (${inSql})`));
+			for (const f of filasP) plots.set(f.ocupanteId, { x: f.x, y: f.y });
+		}
+		type Grupo = { plot: { x: number; y: number } | null; ocupante: string; n_coincidencias: number; top_postas: Array<{ id: string; titulo: string }> };
+		const resultados: Grupo[] = [...porAutor.entries()].map(([autorId, ps]) => ({
+			plot: plots.get(autorId) ?? null,
+			ocupante: ps[0]!.author_username,
+			n_coincidencias: ps.length,
+			top_postas: ps.slice(0, 3).map((p) => ({ id: p.id, titulo: p.titulo }))
+		}));
+		// Username directo: si q es un username (o slug de grupo) exacto y no
+		// está entre los resultados, se agrega con 0 coincidencias y su plot.
+		if (texto && /^[a-zA-Z0-9_.-]{3,30}$/.test(texto)) {
+			const ya = new Set(resultados.map((r) => r.ocupante.toLowerCase()));
+			if (!ya.has(texto.toLowerCase())) {
+				const [u] = await orm()
+					.select({ id: users.id, username: users.username })
+					.from(users)
+					.where(sql`lower(${users.username}) = lower(${texto}) AND ${users.deleted} = false`)
+					.limit(1);
+				if (u) {
+					const [par] = await orm()
+						.select({ x: parcelas.x, y: parcelas.y })
+						.from(parcelas)
+						.where(and(eq(parcelas.ocupanteId, u.id), eq(parcelas.estado, 'ocupada')))
+						.limit(1);
+					resultados.unshift({
+						plot: par ? { x: par.x, y: par.y } : null,
+						ocupante: u.username,
+						n_coincidencias: 0,
+						top_postas: []
+					});
+				} else {
+					const [g] = await orm()
+						.select({ id: grupos.id, slug: grupos.slug })
+						.from(grupos)
+						.where(sql`lower(${grupos.slug}) = lower(${texto}) AND ${grupos.deleted} = false`)
+						.limit(1);
+					if (g) {
+						const [par] = await orm()
+							.select({ x: parcelas.x, y: parcelas.y })
+							.from(parcelas)
+							.where(and(eq(parcelas.ocupanteId, g.id), eq(parcelas.estado, 'ocupada')))
+							.limit(1);
+						resultados.unshift({
+							plot: par ? { x: par.x, y: par.y } : null,
+							ocupante: g.slug,
+							n_coincidencias: 0,
+							top_postas: []
+						});
+					}
+				}
+			}
+		}
+		const nPostas = lista.length;
+		paginado(c, total, limit, offset);
+		return c.json({ resultados, n_postas: nPostas, n_cajas: resultados.length }, 200);
+	}
+});

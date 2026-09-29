@@ -12,6 +12,7 @@
 	import { goto } from '$app/navigation';
 	import { createResource } from '$lib/core/async.svelte';
 	import { worldApi, type Parcela } from '$lib/features/world/api';
+	import { contadorBusqueda, type BusquedaMapa } from '$lib/features/world/busquedaMapa';
 	import { filtrarParcelas, moverIndice, ordenarParcelas } from '$lib/features/world/navegacion';
 	import NavFlotante from '$lib/features/world/NavFlotante.svelte';
 	import CiudadFondo from '$lib/features/world/CiudadFondo.svelte';
@@ -27,6 +28,49 @@
 	let vista: 'mapa' | 'lista' = $state('mapa');
 	let busqueda = $state('');
 	let indiceLista = $state(-1);
+	let textoMapa = $state('');
+	let textoEnv = $state('');
+	let resultadoMapa = $state<BusquedaMapa | null>(null);
+	let buscandoMapa = $state(false);
+	let errorMapa: string | null = $state(null);
+	let viaje: { x: number; y: number } | null = $state(null);
+	let buscarTimer: ReturnType<typeof setTimeout> | undefined;
+
+	let coincidentes = $derived(
+		textoEnv && resultadoMapa ? resultadoMapa.resultados.map((r) => r.ocupante) : null
+	);
+
+	// Propósito: buscar en el servidor agrupado por caja (debounce 400ms).
+	// Qué falla si: pisa una búsqueda nueva con una vieja. Efecto: panel + atenuado.
+	async function buscarEnMapa() {
+		const q = textoMapa.trim();
+		clearTimeout(buscarTimer);
+		if (!q) {
+			textoEnv = '';
+			resultadoMapa = null;
+			errorMapa = null;
+			return;
+		}
+		buscandoMapa = true;
+		await new Promise((r) => {
+			buscarTimer = setTimeout(r, 400);
+		});
+		if (textoMapa.trim() !== q) return;
+		try {
+			errorMapa = null;
+			resultadoMapa = await worldApi.buscarMapa({ q, limit: 20 });
+			textoEnv = q;
+		} catch (e) {
+			errorMapa = e instanceof Error ? e.message : 'No se pudo buscar.';
+		} finally {
+			buscandoMapa = false;
+		}
+	}
+
+	function elegirCaja(r: { ocupante: string; plot: { x: number; y: number } | null }) {
+		if (r.plot) viaje = { ...r.plot };
+		elegirTerreno(r.ocupante);
+	}
 
 	let ordenadas = $derived(ordenarParcelas((ciudad.data ?? []) as Parcela[]));
 	let visibles = $derived(filtrarParcelas((ciudad.data ?? []) as Parcela[], busqueda));
@@ -89,11 +133,21 @@
 
 <div class="relative flex h-dvh flex-col overflow-hidden">
 	<NavFlotante vista="mapa" />
-	<div class="relative z-10 mx-3 mt-2 flex items-center gap-2">
+	<div class="relative z-10 mx-3 mt-2 flex flex-wrap items-center gap-2">
 		<div role="tablist" aria-label="Vista del mapa" class="flex gap-1 rounded-md border border-ink-300 bg-paper-raised p-1">
 			<button type="button" role="tab" aria-selected={vista === 'mapa'} class="cursor-pointer rounded px-3 py-1 font-bold {vista === 'mapa' ? 'bg-brand text-white' : 'text-ink-700'}" onclick={() => (vista = 'mapa')}>Mapa</button>
 			<button type="button" role="tab" aria-selected={vista === 'lista'} class="cursor-pointer rounded px-3 py-1 font-bold {vista === 'lista' ? 'bg-brand text-white' : 'text-ink-700'}" onclick={() => (vista = 'lista')}>Lista</button>
 		</div>
+		{#if vista === 'mapa'}
+			<input
+				type="search"
+				bind:value={textoMapa}
+				oninput={buscarEnMapa}
+				placeholder="Buscar postas y personas…"
+				aria-label="Buscar postas y personas en el mapa"
+				class="min-w-0 flex-1 rounded-md border border-ink-300 bg-paper-raised px-3 py-1.5 text-body"
+			/>
+		{/if}
 		{#if vista === 'lista'}
 			<input
 				type="search"
@@ -110,10 +164,36 @@
 				parcelas={(ciudad.data ?? []) as Parcela[]}
 				explorable
 				seleccion={filtroAutor}
+				coincidentes={coincidentes}
+				viaje={viaje}
 				onterreno={elegirTerreno}
 				onvacio={cerrarCard}
 				onvisitar={visitar}
 			/>
+			{#if textoEnv}
+				<div class="absolute inset-x-3 top-2 z-20 mx-auto max-w-md rounded-md border border-ink-300 bg-paper-raised p-2 shadow-lg" role="status" aria-live="polite">
+					{#if buscandoMapa}
+						<p class="px-2 py-1 text-body">Buscando «{textoEnv}»…</p>
+					{:else if errorMapa}
+						<p class="px-2 py-1 text-body text-danger">{errorMapa}</p>
+					{:else if resultadoMapa && resultadoMapa.resultados.length === 0}
+						<p class="px-2 py-1 text-body">Sin resultados para «{textoEnv}». Probá quitar el filtro o buscar por nombre de usuario.</p>
+					{:else if resultadoMapa}
+						<p class="px-2 py-1 text-caption font-bold">{contadorBusqueda(resultadoMapa.n_postas, resultadoMapa.n_cajas)}</p>
+						<ul class="max-h-56 overflow-y-auto">
+							{#each resultadoMapa.resultados as r (r.ocupante)}
+								<li>
+									<button type="button" class="w-full cursor-pointer rounded px-2 py-1 text-left hover:bg-paper" onclick={() => elegirCaja(r)}>
+										<span class="font-bold">{r.ocupante}</span>
+										<span class="ml-1 text-caption">{r.n_coincidencias === 1 ? '1 posta' : `${r.n_coincidencias} postas`}</span>
+										{#if r.top_postas[0]}<span class="block truncate text-caption">— {r.top_postas[0].titulo}</span>{/if}
+									</button>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				</div>
+			{/if}
 			{#if cardAbierta && elegido}
 				<CasaCard parcela={elegido} atributos={datosTerreno} oncerrar={cerrarCard} />
 			{/if}

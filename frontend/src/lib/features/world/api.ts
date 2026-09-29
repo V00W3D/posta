@@ -5,6 +5,7 @@
 // MAIN OPERATION: worldApi (plots, feed, atributos, mapa).
 
 import { http } from '$lib/core/http';
+import type { BusquedaMapa } from '$lib/features/world/busquedaMapa';
 import type { Posta } from '$lib/domain/posta';
 import type { AtributoEdit } from '$lib/features/world/atributos';
 
@@ -119,6 +120,17 @@ export const worldApi = {
 	/** Valores de una clave con conteo (chips del filtro). */
 	valoresMapa: (clave: string): Promise<Array<{ valor: string; terrenos: number }>> =>
 		http.get<Array<{ valor: string; terrenos: number }>>('/mapa/valores', { query: { clave } }),
+
+	/** Búsqueda del mapa agrupada por caja (q, clave, valor, categoria, zona). */
+	buscarMapa: (f: {
+		q?: string;
+		clave?: string;
+		valor?: string;
+		categoria?: string;
+		zona?: string;
+		limit?: number;
+		offset?: number;
+	}): Promise<BusquedaMapa> => http.get<BusquedaMapa>('/mapa/buscar', { query: { limit: 20, ...f } }),
 
 	/** Grupo público por slug (reusa la vista de perfil). */
 	grupoDe: (slug: string): Promise<PerfilPublico & { slug: string; nombre: string; tipo?: string; plot?: { x: number; y: number } | null }> =>

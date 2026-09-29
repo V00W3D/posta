@@ -64,6 +64,7 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'GET', p: '/usuarios/:username/atributos' },
 	{ m: 'GET', p: '/usuarios/:username/perfil' },
 	{ m: 'GET', p: '/mapa/claves' },
+	{ m: 'GET', p: '/mapa/buscar' },
 	{ m: 'GET', p: '/mapa/valores' },
 	{ m: 'POST', p: '/grupos' },
 	{ m: 'GET', p: '/grupos/:slug' },
