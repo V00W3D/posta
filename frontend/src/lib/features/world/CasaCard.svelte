@@ -22,7 +22,8 @@ interface Props {
 
 let { parcela, atributos = [], oncerrar }: Props = $props();
 
-let inicial = $derived(parcela.username.trim().charAt(0).toUpperCase() || 'V');
+let titulo = $derived(parcela.tipo === 'grupo' ? (parcela.nombre?.trim() ? parcela.nombre : parcela.username) : parcela.username);
+let inicial = $derived(titulo.trim().charAt(0).toUpperCase() || 'V');
 let foto = $derived(urlSegura(parcela.foto_url ?? null));
 let esEmpresa = $derived(parcela.tipo_cuenta === 'empresa');
 let esGrupo = $derived(parcela.tipo === 'grupo');
@@ -38,14 +39,14 @@ onMount(() => btnCerrar?.focus());
 	class="casa-card pointer-events-auto absolute top-3 left-3 z-20 w-64 rounded-xl border border-ink-300 bg-paper-raised p-3 shadow-lg max-sm:top-auto max-sm:right-3 max-sm:bottom-3 max-sm:left-3 max-sm:w-auto"
 	role="dialog"
 	aria-modal="false"
-	aria-label={`Caja de ${parcela.username}${esEmpresa ? ', empresa' : ''}${esGrupo ? ', grupo' : ''}, caja seleccionada`}
+	aria-label={`Caja de ${titulo}${esEmpresa ? ', empresa' : ''}${esGrupo ? ', grupo' : ''}, caja seleccionada`}
 >
 	<div class="flex items-start justify-between gap-2">
 		<div class="flex items-center gap-2">
 			{#if foto}
 				<img
 					src={foto}
-					alt={`Foto de ${parcela.username}`}
+					alt={`Foto de ${titulo}`}
 					class="h-10 w-10 shrink-0 rounded-full border border-ink-300 object-cover"
 					loading="lazy"
 				/>
@@ -59,7 +60,7 @@ onMount(() => btnCerrar?.focus());
 			{/if}
 			<div class="min-w-0">
 				<p class="truncate text-body font-bold text-ink-900">
-					{parcela.username}
+					{titulo}
 					{#if esEmpresa}
 						<span class="ml-1 rounded-full bg-brand px-1.5 py-0.5 text-caption font-bold text-white" title="Cuenta de empresa">Empresa</span>
 					{/if}

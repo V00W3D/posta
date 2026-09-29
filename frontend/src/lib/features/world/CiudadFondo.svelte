@@ -279,6 +279,21 @@
 			} else {
 				tapaOcupada(ctx, g.x, g.y - zh, g.hw, g.hd, img, borde);
 			}
+			// Propósito: distintivo de grupo en el canvas (GRUP-04): pastilla
+			// oscura con "G" sobre la caja. Si falla, la caja sigue operable.
+			if (pl.tipo === 'grupo') {
+				const bx = g.x + g.hw - 10;
+				const by = g.y - zh - g.hd - 12;
+				ctx.fillStyle = '#1c1917';
+				ctx.beginPath();
+				ctx.arc(bx, by, 9 * Math.max(0.7, zoom), 0, Math.PI * 2);
+				ctx.fill();
+				ctx.fillStyle = '#fff';
+				ctx.font = `bold ${Math.round(11 * Math.max(0.7, zoom))}px sans-serif`;
+				ctx.textAlign = 'center';
+				ctx.textBaseline = 'middle';
+				ctx.fillText('G', bx, by + 0.5);
+			}
 			ctx.restore();
 		}
 	}

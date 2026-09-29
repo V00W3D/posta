@@ -13,9 +13,7 @@
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
-	import { urlSegura } from '$lib/utils/format';
-	import EmpresaBadge from '$lib/features/world/EmpresaBadge.svelte';
-	import VerificadoBadge from '$lib/features/world/VerificadoBadge.svelte';
+	import PerfilVista from '$lib/features/world/PerfilVista.svelte';
 	import EditarPerfil from '$lib/features/world/EditarPerfil.svelte';
 	import { session } from '$lib/stores/session.svelte';
 
@@ -26,9 +24,6 @@
 	let falloRed = $state(false);
 	let postas: Posta[] = $state([]);
 	let cargandoPostas = $state(true);
-	let inicial = $derived(username.trim().charAt(0).toUpperCase() || '?');
-	let fotoCasa = $derived(urlSegura(perfil?.foto_url ?? null));
-	let bioCasa = $derived(perfil?.bio?.trim() ? perfil.bio.trim() : null);
 
 	// Propósito: un solo perfilPublicoDe trae foto, bio y visibles; decide
 	// 404 (no existe/borrado) vs reintento (red). Si falla, nada se muestra.
@@ -115,52 +110,23 @@
 			</div>
 		</div>
 	{:else}
-		<section class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-5" aria-label={`Casa de ${perfil.username}`}>
-			<div class="flex items-center gap-3">
-				{#if fotoCasa}
-					<img
-						src={fotoCasa}
-						alt={`Foto de ${perfil.username}`}
-						class="h-14 w-14 shrink-0 rounded-full border border-ink-300 object-cover"
-					/>
-				{:else}
-					<span
-						class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand font-display text-2xl font-black text-white"
-						aria-hidden="true"
-					>
-						{inicial}
-					</span>
-				{/if}
-				<div class="min-w-0">
-					<h1 class="flex items-center gap-1.5 truncate font-display text-2xl font-black text-ink-900">
-						{perfil.username}
-						<EmpresaBadge tipo={perfil.tipo_cuenta} />
-						<VerificadoBadge mostrar={Boolean(perfil.email_verificado || perfil.telefono_verificado)} />
-					</h1>
-				</div>
-			</div>
-			{#if bioCasa}
-				<p class="mt-2 text-body text-ink-800">{bioCasa}</p>
-			{/if}
-			{#if perfil.atributos.length > 0}
-				<ul class="mt-3 flex flex-wrap gap-2" aria-label="Datos visibles">
-					{#each perfil.atributos as a (a.clave)}
-						<li class="rounded-full border border-ink-300 bg-paper px-2 py-1 text-caption text-ink-700">
-							{a.clave}: {a.valor}
-						</li>
-					{/each}
-				</ul>
-			{/if}
-			{#if postas.length > 0}
-				<p class="mt-3 text-body text-ink-700">
-					Para hablarle, abrí una de sus postas y escribile en el chat de ahí.
-				</p>
-			{:else if !cargandoPostas}
-				<p class="mt-3 text-body text-ink-700">
-					Todavía no publicó postas: cuando publique una, vas a poder escribirle en su chat.
-				</p>
-			{/if}
-		</section>
+		<PerfilVista
+			titulo={perfil.username}
+			foto_url={perfil.foto_url}
+			bio={perfil.bio}
+			atributos={perfil.atributos}
+			insignia={perfil.tipo_cuenta}
+			verificado={Boolean(perfil.email_verificado || perfil.telefono_verificado)}
+		/>
+		{#if postas.length > 0}
+			<p class="mt-3 text-body text-ink-700">
+				Para hablarle, abrí una de sus postas y escribile en el chat de ahí.
+			</p>
+		{:else if !cargandoPostas}
+			<p class="mt-3 text-body text-ink-700">
+				Todavía no publicó postas: cuando publique una, vas a poder escribirle en su chat.
+			</p>
+		{/if}
 
 		<h2 id="postas" class="mt-5 mb-2 font-display text-lg font-bold text-ink-900">
 			Postas de {perfil.username}

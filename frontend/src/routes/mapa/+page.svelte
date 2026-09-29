@@ -99,7 +99,7 @@
 				type="search"
 				bind:value={busqueda}
 				placeholder="Buscar por nombre o bio…"
-				aria-label="Buscar cajas por nombre o bio"
+				aria-label="Buscar cajas por nombre, grupo o bio"
 				class="min-w-0 flex-1 rounded-md border border-ink-300 bg-paper-raised px-3 py-1.5 text-body"
 			/>
 		{/if}
@@ -153,7 +153,7 @@
 								onclick={() => elegirIndice(i)}
 								ondblclick={() => visitar(p.username)}
 							>
-								<span class="font-bold text-ink-900">{p.username}</span>
+								<span class="font-bold text-ink-900">{p.tipo === 'grupo' ? (p.nombre?.trim() ? p.nombre : p.username) : p.username}</span>
 								{#if p.tipo_cuenta === 'empresa'}
 									<span class="ml-1 rounded-full bg-brand px-1.5 py-0.5 text-caption font-bold text-white">Empresa</span>
 								{/if}

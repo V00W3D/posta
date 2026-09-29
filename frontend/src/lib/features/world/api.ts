@@ -19,6 +19,7 @@ export interface Parcela {
 	tipo_cuenta?: 'persona' | 'empresa' | string | null;
 	tipo?: 'usuario' | 'grupo' | string | null;
 	slug?: string | null;
+	nombre?: string | null;
 }
 
 /** Perfil público de un usuario (GET /usuarios/:username/perfil). */

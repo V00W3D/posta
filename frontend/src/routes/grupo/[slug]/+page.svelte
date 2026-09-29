@@ -13,14 +13,13 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
-	import { urlSegura } from '$lib/utils/format';
+	import PerfilVista from '$lib/features/world/PerfilVista.svelte';
 
 	let slug = $derived(page.params.slug ?? '');
 	let grupo = $state<Awaited<ReturnType<typeof worldApi.grupoDe>> | null>(null);
 	let cargando = $state(true);
 	let noExiste = $state(false);
 	let falloRed = $state(false);
-	let foto = $derived(urlSegura(grupo?.foto_url ?? null));
 	let membresia = $state<{ rol: string; estado: string } | null>(null);
 	let miembros = $state<Array<{ username: string; rol: string; estado: string }>>([]);
 	let gestionando = $state(false);
@@ -99,30 +98,15 @@
 			<div class="mt-4 flex justify-center"><Button variant="brand" onclick={() => goto('/mapa')}>Recorrer el mapa</Button></div>
 		</div>
 	{:else}
-		<section class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-5" aria-label={`Grupo ${grupo.nombre}`}>
-			<div class="flex items-center gap-3">
-				{#if foto}
-					<img src={foto} alt={`Foto de ${grupo.nombre}`} class="h-14 w-14 shrink-0 rounded-full border border-ink-300 object-cover" />
-				{:else}
-					<span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand font-display text-2xl font-black text-white" aria-hidden="true">
-						{grupo.nombre.trim().charAt(0).toUpperCase()}
-					</span>
-				{/if}
-				<div class="min-w-0">
-					<h1 class="truncate font-display text-2xl font-black text-ink-900">{grupo.nombre}</h1>
-					<p class="text-caption text-ink-600">/{grupo.slug}</p>
-				</div>
-			</div>
-			{#if grupo.bio?.trim()}
-				<p class="mt-2 text-body text-ink-800">{grupo.bio}</p>
-			{/if}
-			{#if grupo.atributos.length > 0}
-				<ul class="mt-3 flex flex-wrap gap-2" aria-label="Datos visibles">
-					{#each grupo.atributos as a (a.clave)}
-						<li class="rounded-full border border-ink-300 bg-paper px-2 py-1 text-caption text-ink-700">{a.clave}: {a.valor}</li>
-					{/each}
-				</ul>
-			{/if}
+		<PerfilVista
+			titulo={grupo.nombre}
+			subtitulo={grupo.slug}
+			foto_url={grupo.foto_url}
+			bio={grupo.bio}
+			atributos={grupo.atributos}
+			insignia="grupo"
+		/>
+		<section class="mt-3" aria-label="Membresía del grupo">
 			{#if session.autenticado}
 				<div class="mt-4 flex flex-wrap items-center gap-2">
 					{#if !membresia}

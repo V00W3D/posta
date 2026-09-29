@@ -38,21 +38,23 @@ const PlotsQuery = v.object({
 	x0: EnteroRect('x0'),
 	y0: EnteroRect('y0'),
 	x1: EnteroRect('x1'),
-	y1: EnteroRect('y1')
+	y1: EnteroRect('y1'),
+	q: v.optional(v.pipe(v.string(), v.maxLength(80, 'q: hasta 80 caracteres')), undefined)
 });
 
 export const plotsHandler = handler({
 	query: PlotsQuery,
 	handler: async (c, { query }) => {
-		const q = query as { x0?: string; y0?: string; x1?: string; y1?: string };
+		const q = query as { x0?: string; y0?: string; x1?: string; y1?: string; q?: string };
+		const texto = (q.q ?? '').trim() || undefined;
 		const dados = [q.x0, q.y0, q.x1, q.y1].filter((n) => n !== undefined);
-		if (dados.length === 0) return c.json(await ciudad(), 200);
+		if (dados.length === 0) return c.json(await ciudad(texto), 200);
 		if (dados.length !== 4)
 			throw new HTTPException(400, { message: 'Datos inválidos: rectángulo: x0, y0, x1, y1 requeridos' });
 		const nums = [q.x0, q.y0, q.x1, q.y1].map((n) => Number(n));
 		if (nums.some((n) => !Number.isInteger(n)))
 			throw new HTTPException(400, { message: 'Datos inválidos: rectángulo: coordenadas enteras requeridas' });
-		return c.json(await ciudadPorRectangulo(nums[0]!, nums[1]!, nums[2]!, nums[3]!), 200);
+		return c.json(await ciudadPorRectangulo(nums[0]!, nums[1]!, nums[2]!, nums[3]!, texto), 200);
 	}
 });
 

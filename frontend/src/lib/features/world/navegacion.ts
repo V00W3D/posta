@@ -10,12 +10,16 @@ export function ordenarParcelas(parcelas: Parcela[]): Parcela[] {
 	return [...parcelas].sort((a, b) => a.username.localeCompare(b.username, 'es'));
 }
 
-/** Propósito: filtrar la lista por texto (username o bio). Qué falla si: oculta todo sin aviso. Efecto: subconjunto que coincide. */
+/** Propósito: filtrar la lista por texto (username, slug/nombre de grupo o bio). Qué falla si: oculta todo sin aviso. Efecto: subconjunto que coincide. */
 export function filtrarParcelas(parcelas: Parcela[], q: string): Parcela[] {
 	const t = q.trim().toLowerCase();
 	if (!t) return ordenarParcelas(parcelas);
 	return ordenarParcelas(parcelas).filter(
-		(p) => p.username.toLowerCase().includes(t) || (p.bio ?? '').toLowerCase().includes(t)
+		(p) =>
+			p.username.toLowerCase().includes(t) ||
+			(p.slug ?? '').toLowerCase().includes(t) ||
+			((p as { nombre?: string | null }).nombre ?? '').toLowerCase().includes(t) ||
+			(p.bio ?? '').toLowerCase().includes(t)
 	);
 }
 

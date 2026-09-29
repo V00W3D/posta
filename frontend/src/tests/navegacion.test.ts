@@ -14,6 +14,14 @@ describe('navegacion del mapa', () => {
 		expect(filtrarParcelas(ps, 'BET').map((p) => p.username)).toEqual(['beto']);
 		expect(filtrarParcelas(ps, 'zzz')).toEqual([]);
 	});
+	it('encuentra grupos por slug o nombre', () => {
+		const ps: Parcela[] = [
+			mk('ana'),
+			{ username: 'vecinos-norte', tipo: 'grupo', slug: 'vecinos-norte', nombre: 'Vecinos del Norte', plot: { x: 1, y: 0 }, n_postas: 2 }
+		];
+		expect(filtrarParcelas(ps, 'vecinos').map((p) => p.username)).toEqual(['vecinos-norte']);
+		expect(filtrarParcelas(ps, 'del norte').map((p) => p.username)).toEqual(['vecinos-norte']);
+	});
 	it('mueve el índice con reborde', () => {
 		expect(moverIndice(-1, 1, 3)).toBe(0);
 		expect(moverIndice(-1, -1, 3)).toBe(2);

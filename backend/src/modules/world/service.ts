@@ -6,9 +6,10 @@
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../config/pgsql.ts';
-import { parcelas, postas, users } from '../../schema.ts';
+import { grupos, parcelas, postas, users } from '../../schema.ts';
 import { vigente } from '../postas/services/store.ts';
 import { visiblesPorUsuario, type Atributo } from './atributos.ts';
+import { visiblesPorGrupo } from '../grupos/atributos-grupo.ts';
 
 // Ancho histórico de la grilla (solo backfill de la migración 0003; ya no es
 // fuente de verdad: la ciudad se lee de la tabla parcelas, sin ancho fijo).
@@ -25,6 +26,9 @@ export interface Parcela {
 	foto_url: string | null;
 	bio: string | null;
 	tipo_cuenta: string;
+	tipo: 'usuario' | 'grupo';
+	slug: string | null;
+	nombre: string | null;
 	plot: { x: number; y: number };
 	n_postas: number;
 	atributos: Array<{ clave: string; valor: string }>;
@@ -75,8 +79,9 @@ export async function perfilPublicoDe(username: string): Promise<PerfilPublico> 
 // Ciudad desde parcelas persistentes: nadie se mueve ante altas/bajas ajenas.
 // Reusa la proyección pública (foto, bio, visibles) sin copiar el select.
 // PRIV-01 inexistente: sin filtro extra de visibilidad (comentario, no rama).
-export async function ciudad(): Promise<Parcela[]> {
-	const filas = await filasCiudad();
+// GRUP-04: usuarios y grupos conviven como ocupantes; cada fila trae su tipo.
+export async function ciudad(q?: string): Promise<Parcela[]> {
+	const filas = await filasCiudad(undefined, q);
 	return proyectarCiudad(filas);
 }
 
@@ -84,17 +89,41 @@ export async function ciudad(): Promise<Parcela[]> {
 export const MAPA_RECT_MAX_AREA = 400;
 
 interface FilaCiudad {
+	tipo: 'usuario' | 'grupo';
 	username: string;
 	fotoUrl: string | null;
 	bio: string | null;
 	tipoCuenta: string | null;
+	slug: string | null;
+	nombre: string | null;
 	id: string;
 	x: number;
 	y: number;
 }
 
-async function filasCiudad(f?: { x0: number; y0: number; x1: number; y1: number }): Promise<FilaCiudad[]> {
-	const base = orm()
+interface FiltroCiudad {
+	rect?: { x0: number; y0: number; x1: number; y1: number };
+	q?: string;
+}
+
+// Propósito: una sola lectura de ocupantes por tipo (usuarios vivos +
+// grupos vigentes) sobre la misma tabla parcelas. Si falla un lado, falla
+// todo (sin ciudad a medias). El texto q filtra por nombre (ilike).
+async function filasCiudad(f?: { x0: number; y0: number; x1: number; y1: number }, q?: string): Promise<FilaCiudad[]> {
+	const filtro: FiltroCiudad = {};
+	if (f) filtro.rect = f;
+	const t = (q ?? '').trim().toLowerCase();
+	if (t) filtro.q = t;
+	const condsRect = (alias: typeof parcelas) => {
+		const c = [];
+		if (filtro.rect) {
+			const f2 = filtro.rect;
+			c.push(sql`${alias.x} BETWEEN ${f2.x0} AND ${f2.x1}`);
+			c.push(sql`${alias.y} BETWEEN ${f2.y0} AND ${f2.y1}`);
+		}
+		return c;
+	};
+	const baseU = orm()
 		.select({
 			username: users.username,
 			fotoUrl: users.fotoUrl,
@@ -105,13 +134,32 @@ async function filasCiudad(f?: { x0: number; y0: number; x1: number; y1: number 
 			y: parcelas.y
 		})
 		.from(parcelas)
-		.innerJoin(users, eq(users.id, parcelas.ocupanteId));
-	const conds = [eq(users.deleted, false), eq(parcelas.estado, 'ocupada')];
-	if (f) {
-		conds.push(sql`${parcelas.x} BETWEEN ${f.x0} AND ${f.x1}`);
-		conds.push(sql`${parcelas.y} BETWEEN ${f.y0} AND ${f.y1}`);
-	}
-	return base.where(and(...conds)).orderBy(asc(parcelas.y), asc(parcelas.x));
+		.innerJoin(users, and(eq(users.id, parcelas.ocupanteId), eq(parcelas.ocupanteTipo, 'usuario')));
+	const condsU = [eq(users.deleted, false), eq(parcelas.estado, 'ocupada'), ...condsRect(parcelas)];
+	if (filtro.q) condsU.push(sql`lower(${users.username}) LIKE ${'%' + filtro.q + '%'}`);
+	const us = await baseU.where(and(...condsU)).orderBy(asc(parcelas.y), asc(parcelas.x));
+	const baseG = orm()
+		.select({
+			slug: grupos.slug,
+			nombre: grupos.nombre,
+			fotoUrl: grupos.fotoUrl,
+			bio: grupos.bio,
+			id: grupos.id,
+			x: parcelas.x,
+			y: parcelas.y
+		})
+		.from(parcelas)
+		.innerJoin(grupos, and(eq(grupos.id, parcelas.ocupanteId), eq(parcelas.ocupanteTipo, 'grupo')));
+	const condsG = [eq(grupos.deleted, false), eq(parcelas.estado, 'ocupada'), ...condsRect(parcelas)];
+	if (filtro.q)
+		condsG.push(sql`(lower(${grupos.slug}) LIKE ${'%' + filtro.q + '%'} OR lower(${grupos.nombre}) LIKE ${'%' + filtro.q + '%'})`);
+	const gs = await baseG.where(and(...condsG)).orderBy(asc(parcelas.y), asc(parcelas.x));
+	const filas: FilaCiudad[] = [
+		...us.map((r) => ({ tipo: 'usuario' as const, username: r.username, fotoUrl: r.fotoUrl, bio: r.bio, tipoCuenta: r.tipoCuenta, slug: null, nombre: null, id: r.id, x: r.x, y: r.y })),
+		...gs.map((r) => ({ tipo: 'grupo' as const, username: r.slug, fotoUrl: r.fotoUrl, bio: r.bio, tipoCuenta: 'grupo', slug: r.slug, nombre: r.nombre, id: r.id, x: r.x, y: r.y }))
+	];
+	filas.sort((a, b) => a.y - b.y || a.x - b.x);
+	return filas;
 }
 
 // n_postas con vigencia del feed (no borrada, no resuelta, no vencida) y
@@ -138,25 +186,31 @@ async function conteosDe(ids: string[]): Promise<Map<string, number>> {
 
 async function proyectarCiudad(filas: FilaCiudad[]): Promise<Parcela[]> {
 	const porAutor = await conteosDe(filas.map((f) => f.id));
-	const visibles = await visiblesPorUsuario(filas.map((f) => f.id));
+	const idsU = filas.filter((f) => f.tipo === 'usuario').map((f) => f.id);
+	const idsG = filas.filter((f) => f.tipo === 'grupo').map((f) => f.id);
+	const [visU, visG] = await Promise.all([visiblesPorUsuario(idsU), visiblesPorGrupo(idsG)]);
 	const sinVisible = (a: Atributo): { clave: string; valor: string } => ({ clave: a.clave, valor: a.valor });
 	return filas.map((f) => ({
 		username: f.username,
 		foto_url: f.fotoUrl ?? null,
 		bio: f.bio ?? null,
 		tipo_cuenta: f.tipoCuenta ?? 'persona',
+		tipo: f.tipo,
+		slug: f.slug,
+		nombre: f.nombre,
 		plot: { x: f.x, y: f.y },
 		n_postas: porAutor.get(f.id) ?? 0,
-		atributos: (visibles.get(f.id) ?? []).map(sinVisible)
+		atributos: ((f.tipo === 'grupo' ? visG.get(f.id) : visU.get(f.id)) ?? []).map(sinVisible)
 	}));
 }
 
 // Rectángulo visible: normaliza orden (x0<=x1, y0<=y1); área > 400 → 400.
-export async function ciudadPorRectangulo(x0: number, y0: number, x1: number, y1: number): Promise<Parcela[]> {
+// q opcional filtra por nombre (username de usuario, slug/nombre de grupo).
+export async function ciudadPorRectangulo(x0: number, y0: number, x1: number, y1: number, q?: string): Promise<Parcela[]> {
 	const f = { x0: Math.min(x0, x1), y0: Math.min(y0, y1), x1: Math.max(x0, x1), y1: Math.max(y0, y1) };
 	const area = (f.x1 - f.x0 + 1) * (f.y1 - f.y0 + 1);
 	if (area > MAPA_RECT_MAX_AREA) throw new HTTPException(400, { message: 'Datos inválidos: rectángulo: área mayor a 400 celdas' });
-	return proyectarCiudad(await filasCiudad(f));
+	return proyectarCiudad(await filasCiudad(f, q));
 }
 
 // Resumen de la ciudad: totales, extensión ocupada y celdas libres del envolvente.

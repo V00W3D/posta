@@ -1159,7 +1159,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### GRUP-04 — Grupos en el mapa y en las vistas
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** GRUP-01, MAPA-02
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** GRUP-01, MAPA-02
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existe. `GET /world/plots` devuelve solo usuarios (`ciudad()`), `CasaCard.svelte` dibuja una persona o empresa y el feed muestra siempre a un usuario como autor.
