@@ -66,7 +66,10 @@ export async function procesarMedio(raw: Uint8Array, ownerId: string): Promise<M
 	if (!tipo) throw new MedioInvalido('el archivo no es una imagen JPEG, PNG ni WebP válida');
 	const hash = hashMedio(raw);
 	const previas = await orm().select().from(medios).where(eq(medios.hash, hash)).limit(1);
-	if (previas[0]) {
+	// Si la fila existe pero los archivos se perdieron, se regeneran abajo.
+	const previaSinArchivos =
+		previas[0] && !existsSync(path.join(DIR_MEDIOS, `${previas[0].id}.webp`));
+	if (previas[0] && !previaSinArchivos) {
 		const p = previas[0];
 		return { id: p.id, url: `/medios/${p.id}`, url_mini: `/medios/${p.id}?t=mini`, ancho: p.ancho, alto: p.alto, bytes: p.bytes };
 	}
