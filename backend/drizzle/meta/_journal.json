@@ -5,78 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1790489014171,
-      "tag": "0000_tired_nuke",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1790533576635,
-      "tag": "0001_quiet_next_avengers",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1790538038647,
-      "tag": "0002_icy_puck",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1790592000000,
-      "tag": "0003_foto_perfil",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1791000000000,
-      "tag": "0004_bio_perfil",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1791000000001,
-      "tag": "0005_sin_nombre_terreno",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1791100000000,
-      "tag": "0006_vistas_guardados",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1791200000000,
-      "tag": "0007_adhesiones_precio_lugar",
-      "breakpoints": true
-    },
-    {
-      "idx": 8,
-      "version": "7",
-      "when": 1791250000000,
-      "tag": "0008_reportes_tipo_cuenta",
-      "breakpoints": true
-    },
-    {
-      "idx": 9,
-      "version": "7",
-      "when": 1791300000000,
-      "tag": "0009_flex_disponible",
-      "breakpoints": true
-    },
-    {
-      "idx": 10,
-      "version": "7",
-      "when": 1791300000001,
-      "tag": "0010_tokens",
+      "when": 1790646412400,
+      "tag": "0000_unknown_eternals",
       "breakpoints": true
     }
   ]

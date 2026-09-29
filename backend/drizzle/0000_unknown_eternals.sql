@@ -11,24 +11,6 @@ CREATE TABLE "categorias" (
 	CONSTRAINT "categorias_slug_unique" UNIQUE("slug")
 );
 --> statement-breakpoint
-CREATE TABLE "device_types" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"name" text NOT NULL,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	CONSTRAINT "device_types_name_unique" UNIQUE("name")
-);
---> statement-breakpoint
-CREATE TABLE "devices" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"device_type_id" uuid NOT NULL,
-	"fingerprint_hash" text NOT NULL,
-	"last_ip" text,
-	"last_user_agent" text,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"last_seen_at" timestamp with time zone DEFAULT now() NOT NULL,
-	CONSTRAINT "devices_fingerprint_hash_unique" UNIQUE("fingerprint_hash")
-);
---> statement-breakpoint
 CREATE TABLE "plantillas" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"categoria_id" uuid NOT NULL,
@@ -37,23 +19,20 @@ CREATE TABLE "plantillas" (
 	CONSTRAINT "plantillas_categoria_id_unique" UNIQUE("categoria_id")
 );
 --> statement-breakpoint
-CREATE TABLE "posta_borrador_mensajes" (
+CREATE TABLE "posta_adhesiones" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"borrador_id" uuid NOT NULL,
-	"rol" text NOT NULL,
-	"contenido" text NOT NULL,
-	"position" smallint NOT NULL,
+	"posta_id" uuid NOT NULL,
+	"user_id" uuid NOT NULL,
+	"tipo" text NOT NULL,
+	"monto" numeric,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "posta_borradores" (
+CREATE TABLE "posta_guardados" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"autor_id" uuid NOT NULL,
-	"estado" text DEFAULT 'pendiente' NOT NULL,
-	"contenido" jsonb DEFAULT '{}'::jsonb NOT NULL,
-	"posta_resultante_id" uuid,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+	"user_id" uuid NOT NULL,
+	"posta_id" uuid NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "posta_items" (
@@ -71,6 +50,15 @@ CREATE TABLE "posta_mensajes" (
 	"posta_id" uuid NOT NULL,
 	"author_id" uuid NOT NULL,
 	"cuerpo" text NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "posta_reportes" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"posta_id" uuid NOT NULL,
+	"reporter_id" uuid NOT NULL,
+	"motivo" text NOT NULL,
+	"estado" text DEFAULT 'pendiente' NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
@@ -95,19 +83,12 @@ CREATE TABLE "postas" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"expires_at" timestamp with time zone,
-	"estilo" jsonb DEFAULT '{}'::jsonb NOT NULL
-);
---> statement-breakpoint
-CREATE TABLE "refresh_tokens" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"user_id" uuid NOT NULL,
-	"token_hash" text NOT NULL,
-	"familia" uuid NOT NULL,
-	"emitido_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"expira_at" timestamp with time zone NOT NULL,
-	"usado_at" timestamp with time zone,
-	"revocado_at" timestamp with time zone,
-	CONSTRAINT "refresh_tokens_token_hash_unique" UNIQUE("token_hash")
+	"estilo" jsonb DEFAULT '{}'::jsonb NOT NULL,
+	"vistas" integer DEFAULT 0 NOT NULL,
+	"precio" text,
+	"lugar" text,
+	"flex_price" boolean DEFAULT false NOT NULL,
+	"disponible" boolean DEFAULT true NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "roles" (
@@ -117,27 +98,39 @@ CREATE TABLE "roles" (
 	CONSTRAINT "roles_name_unique" UNIQUE("name")
 );
 --> statement-breakpoint
-CREATE TABLE "sessions" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"user_id" uuid NOT NULL,
-	"device_id" uuid NOT NULL,
-	"token_hash" text NOT NULL,
-	"refresh_token_hash" text,
-	"ip" text,
-	"user_agent" text,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"last_seen_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"expires_at" timestamp with time zone NOT NULL,
-	"revoked_at" timestamp with time zone,
-	CONSTRAINT "sessions_token_hash_unique" UNIQUE("token_hash"),
-	CONSTRAINT "sessions_refresh_token_hash_unique" UNIQUE("refresh_token_hash")
-);
---> statement-breakpoint
 CREATE TABLE "sexes" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"name" text NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "sexes_name_unique" UNIQUE("name")
+);
+--> statement-breakpoint
+CREATE TABLE "tokens" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"user_id" uuid NOT NULL,
+	"kind" text NOT NULL,
+	"token_hash" text NOT NULL,
+	"family_id" uuid,
+	"persistente" boolean DEFAULT false NOT NULL,
+	"payload" text,
+	"intentos" smallint DEFAULT 0 NOT NULL,
+	"ip" text,
+	"user_agent" text,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"last_seen_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"expires_at" timestamp with time zone NOT NULL,
+	"used_at" timestamp with time zone,
+	"revoked_at" timestamp with time zone,
+	CONSTRAINT "tokens_token_hash_unique" UNIQUE("token_hash")
+);
+--> statement-breakpoint
+CREATE TABLE "user_atributos" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"user_id" uuid NOT NULL,
+	"clave" text NOT NULL,
+	"valor" text NOT NULL,
+	"visible" boolean DEFAULT true NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "user_names" (
@@ -146,18 +139,6 @@ CREATE TABLE "user_names" (
 	"kind" text NOT NULL,
 	"name" text NOT NULL,
 	"position" smallint NOT NULL
-);
---> statement-breakpoint
-CREATE TABLE "user_tokens" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"user_id" uuid NOT NULL,
-	"kind" text NOT NULL,
-	"token_hash" text NOT NULL,
-	"payload" text,
-	"expires_at" timestamp with time zone NOT NULL,
-	"used_at" timestamp with time zone,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	CONSTRAINT "user_tokens_token_hash_unique" UNIQUE("token_hash")
 );
 --> statement-breakpoint
 CREATE TABLE "users" (
@@ -169,6 +150,9 @@ CREATE TABLE "users" (
 	"phone" text,
 	"vphone" text,
 	"role_id" uuid NOT NULL,
+	"foto_url" text,
+	"bio" text,
+	"tipo_cuenta" text DEFAULT 'persona' NOT NULL,
 	"sex_id" uuid,
 	"deleted" boolean DEFAULT false NOT NULL,
 	"deleted_at" timestamp with time zone,
@@ -194,25 +178,28 @@ CREATE TABLE "zones" (
 	CONSTRAINT "zones_name_unique" UNIQUE("name")
 );
 --> statement-breakpoint
-ALTER TABLE "devices" ADD CONSTRAINT "devices_device_type_id_device_types_id_fk" FOREIGN KEY ("device_type_id") REFERENCES "public"."device_types"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "plantillas" ADD CONSTRAINT "plantillas_categoria_id_categorias_id_fk" FOREIGN KEY ("categoria_id") REFERENCES "public"."categorias"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "posta_borrador_mensajes" ADD CONSTRAINT "posta_borrador_mensajes_borrador_id_posta_borradores_id_fk" FOREIGN KEY ("borrador_id") REFERENCES "public"."posta_borradores"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "posta_borradores" ADD CONSTRAINT "posta_borradores_autor_id_users_id_fk" FOREIGN KEY ("autor_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "posta_borradores" ADD CONSTRAINT "posta_borradores_posta_resultante_id_postas_id_fk" FOREIGN KEY ("posta_resultante_id") REFERENCES "public"."postas"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "posta_adhesiones" ADD CONSTRAINT "posta_adhesiones_posta_id_postas_id_fk" FOREIGN KEY ("posta_id") REFERENCES "public"."postas"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "posta_adhesiones" ADD CONSTRAINT "posta_adhesiones_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "posta_guardados" ADD CONSTRAINT "posta_guardados_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "posta_guardados" ADD CONSTRAINT "posta_guardados_posta_id_postas_id_fk" FOREIGN KEY ("posta_id") REFERENCES "public"."postas"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "posta_items" ADD CONSTRAINT "posta_items_posta_id_postas_id_fk" FOREIGN KEY ("posta_id") REFERENCES "public"."postas"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "posta_mensajes" ADD CONSTRAINT "posta_mensajes_posta_id_postas_id_fk" FOREIGN KEY ("posta_id") REFERENCES "public"."postas"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "posta_mensajes" ADD CONSTRAINT "posta_mensajes_author_id_users_id_fk" FOREIGN KEY ("author_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "posta_reportes" ADD CONSTRAINT "posta_reportes_posta_id_postas_id_fk" FOREIGN KEY ("posta_id") REFERENCES "public"."postas"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "posta_reportes" ADD CONSTRAINT "posta_reportes_reporter_id_users_id_fk" FOREIGN KEY ("reporter_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "postas" ADD CONSTRAINT "postas_author_id_users_id_fk" FOREIGN KEY ("author_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "postas" ADD CONSTRAINT "postas_categoria_id_categorias_id_fk" FOREIGN KEY ("categoria_id") REFERENCES "public"."categorias"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "postas" ADD CONSTRAINT "postas_resolved_by_users_id_fk" FOREIGN KEY ("resolved_by") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "refresh_tokens" ADD CONSTRAINT "refresh_tokens_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "sessions" ADD CONSTRAINT "sessions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "sessions" ADD CONSTRAINT "sessions_device_id_devices_id_fk" FOREIGN KEY ("device_id") REFERENCES "public"."devices"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "tokens" ADD CONSTRAINT "tokens_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "user_atributos" ADD CONSTRAINT "user_atributos_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "user_names" ADD CONSTRAINT "user_names_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "user_tokens" ADD CONSTRAINT "user_tokens_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "users" ADD CONSTRAINT "users_role_id_roles_id_fk" FOREIGN KEY ("role_id") REFERENCES "public"."roles"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "users" ADD CONSTRAINT "users_sex_id_sexes_id_fk" FOREIGN KEY ("sex_id") REFERENCES "public"."sexes"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+CREATE UNIQUE INDEX "uq_posta_adhesiones_posta_user_tipo" ON "posta_adhesiones" USING btree ("posta_id","user_id","tipo");--> statement-breakpoint
+CREATE UNIQUE INDEX "uq_posta_guardados_user_posta" ON "posta_guardados" USING btree ("user_id","posta_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "uq_posta_reportes_posta_reporter" ON "posta_reportes" USING btree ("posta_id","reporter_id");--> statement-breakpoint
 CREATE INDEX "idx_postas_author" ON "postas" USING btree ("author_id");--> statement-breakpoint
-CREATE INDEX "idx_refresh_familia" ON "refresh_tokens" USING btree ("familia");--> statement-breakpoint
-CREATE INDEX "idx_sessions_user" ON "sessions" USING btree ("user_id");--> statement-breakpoint
-CREATE UNIQUE INDEX "uq_sessions_active_user_device" ON "sessions" USING btree ("user_id","device_id");
+CREATE INDEX "idx_tokens_user_kind" ON "tokens" USING btree ("user_id","kind");--> statement-breakpoint
+CREATE INDEX "idx_tokens_family" ON "tokens" USING btree ("family_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "uq_user_atributos_user_clave" ON "user_atributos" USING btree ("user_id","clave");

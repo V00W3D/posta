@@ -10,7 +10,9 @@
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "db:migrate": "bun run src/config/migrate.ts",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "db:seed": "bun run src/scripts/seed.ts",
+    "db:drift": "bun run src/scripts/check-drift.ts"
   },
   "dependencies": {
     "@hono/valibot-validator": "^0.6.1",

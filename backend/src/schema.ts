@@ -1,7 +1,9 @@
 // TYPE: Declarative/Data
 // ROLE: Schema Drizzle fuente de verdad de las tablas (DDL vía drizzle/ + db:migrate).
-// RESPONSIBILITY: Declarar las 18 tablas del dominio para tipar queries y generar migraciones.
-// DEFINES: roles, sexes, categorias, zones, users, user_names, user_atributos, tokens, postas, posta_items, posta_mensajes, posta_guardados, posta_adhesiones, posta_reportes, plantillas, posta_borradores, posta_borrador_mensajes.
+// RESPONSIBILITY: Declarar las 15 tablas del dominio para tipar queries y generar migraciones.
+// DEFINES: roles, sexes, categorias, zones, users, user_names, user_atributos, tokens, postas, posta_items, posta_mensajes, posta_guardados, posta_adhesiones, posta_reportes, plantillas.
+// NOTA FUND-07: posta_borradores y posta_borrador_mensajes se eliminaron (sin uso, sin asistente de IA);
+// pos_x/pos_y de postas se CONSERVAN: PATCH /postas/:id/posicion y el mover del frontend los usan.
 
 import {
 	pgTable,
@@ -249,31 +251,5 @@ export const plantillas = pgTable('plantillas', {
 		.unique()
 		.references(() => categorias.id, { onDelete: 'cascade' }),
 	esquema: jsonb('esquema').notNull(),
-	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
-});
-
-// Borradores del agente conversacional (0001).
-export const postaBorradores = pgTable('posta_borradores', {
-	id: uuid('id').primaryKey().defaultRandom(),
-	autorId: uuid('autor_id')
-		.notNull()
-		.references(() => users.id, { onDelete: 'cascade' }),
-	estado: text('estado').notNull().default('pendiente'),
-	contenido: jsonb('contenido').notNull().default({}),
-	postaResultanteId: uuid('posta_resultante_id').references(() => postas.id, {
-		onDelete: 'set null'
-	}),
-	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
-});
-
-export const postaBorradorMensajes = pgTable('posta_borrador_mensajes', {
-	id: uuid('id').primaryKey().defaultRandom(),
-	borradorId: uuid('borrador_id')
-		.notNull()
-		.references(() => postaBorradores.id, { onDelete: 'cascade' }),
-	rol: text('rol').notNull(),
-	contenido: text('contenido').notNull(),
-	position: smallint('position').notNull(),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
