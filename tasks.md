@@ -1915,7 +1915,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### ADM-01 — Administrar usuarios y roles
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-04
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-04
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `GET /admin/users` (paginado, sin buscador), `PATCH /admin/users/:id/rol` (`admin` | `user`, con freno al último admin: 409) y `DELETE /admin/users/:id` (baja lógica, 204); `routes/admin/+page.svelte` y `features/admin/api.ts`. El chequeo de rol se repite por ruta y la paginación se lee a mano.
