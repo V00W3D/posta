@@ -599,7 +599,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-10 — Ver y cerrar mis sesiones activas
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** AUTH-05
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** AUTH-05
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-11
 
@@ -632,7 +632,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-11 — Cambiar contraseña, email y teléfono
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** AUTH-08, AUTH-10
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** AUTH-08, AUTH-10
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-11
 
@@ -665,7 +665,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-12 — Dar de baja mi cuenta
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** AUTH-05, MAPA-01
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** AUTH-05, MAPA-01
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-11, UI-20
 
@@ -785,7 +785,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### PERF-04 — Cuentas de empresa
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** PERF-01
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** PERF-01
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-10
 
@@ -810,7 +810,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### PERF-05 — Pantalla de ajustes de la cuenta
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** PERF-02, PERF-03, AUTH-10
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** PERF-02, PERF-03, AUTH-10
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-11
 
@@ -1007,7 +1007,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### MAPA-06 — Enlaces directos, minimapa y compartir la vista
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** MAPA-04, MAPA-03
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** MAPA-04, MAPA-03
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-06
 
@@ -1032,7 +1032,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### MAPA-07 — Cajas vecinas y exploración
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** MAPA-03, SOC-01
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** MAPA-03, SOC-01
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-06
 
@@ -1345,7 +1345,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### POST-05 — Categorías, plantillas y zonas
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** FUND-07
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** FUND-07
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `GET /categorias` (7, con color e icono), `GET /plantillas/:categoria`, `GET /zonas` y `GET /zona/verificar?lat&lng` (`services/zona.ts`, punto en polígono por ray-casting, sin PostGIS). Stores `categorias` y `zonas` en el frontend. Los catálogos se cargan sin semilla versionada (FUND-07).
@@ -1372,7 +1372,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### POST-06 — Guardar postas
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** FUND-08, POST-09
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** FUND-08, POST-09
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-14
 
@@ -1399,7 +1399,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### POST-07 — Adherir a una posta (verbos por categoría)
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-08, SOC-06
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-08, SOC-06
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** DIS-04, UI-08
 
@@ -1429,7 +1429,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### POST-08 — Conversación de la posta y lector de acuerdos
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-04, SOC-06
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-04, SOC-06
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-08
 
@@ -1500,7 +1500,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### POST-10 — Compartir una posta
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** POST-02
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** POST-02
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-20
 
@@ -1529,7 +1529,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### SOC-01 — Seguir y dejar de seguir
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 4 · **Depende de:** FUND-04, PERF-01
+**Estado:** Done · **Alcance:** Ext · **Horas:** 4 · **Depende de:** FUND-04, PERF-01
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-16
 
@@ -1570,7 +1570,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### SOC-02 — Bloquear y silenciar
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** SOC-01
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** SOC-01
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-11, UI-20
 
@@ -1605,7 +1605,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### SOC-03 — Seguidores, seguidos y contadores
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** SOC-01, PRIV-01
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** SOC-01, PRIV-01
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-16
 
@@ -1634,7 +1634,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### SOC-04 — Feed "Siguiendo"
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** POST-09, SOC-01, PRIV-01
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** POST-09, SOC-01, PRIV-01
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-07
 
@@ -1661,7 +1661,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### SOC-05 — Mensajes directos (y tabla única de mensajes)
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 5 · **Depende de:** SOC-02, PRIV-02, SOC-06
+**Estado:** Done · **Alcance:** Ext · **Horas:** 5 · **Depende de:** SOC-02, PRIV-02, SOC-06
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-13
 
@@ -1700,7 +1700,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### SOC-06 — Notificaciones
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 4 · **Depende de:** FUND-04, SOC-01
+**Estado:** Done · **Alcance:** Ext · **Horas:** 4 · **Depende de:** FUND-04, SOC-01
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-12
 
@@ -1740,7 +1740,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### PRIV-01 — Visibilidad de postas, perfiles y grupos
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 5 · **Depende de:** SOC-01, GRUP-02
+**Estado:** Done · **Alcance:** Ext · **Horas:** 5 · **Depende de:** SOC-01, GRUP-02
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-10, UI-06
 
@@ -1778,7 +1778,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### PRIV-02 — Ajustes de privacidad y de la cuenta
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** PRIV-01, PERF-05
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** PRIV-01, PERF-05
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-11
 
@@ -1815,7 +1815,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### PRIV-03 — Descargar mis datos
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** AUTH-12, PRIV-01
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** AUTH-12, PRIV-01
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-11
 
@@ -1847,7 +1847,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### MOD-01 — Reportar contenido (tabla única)
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-02, FUND-05
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-02, FUND-05
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-20
 
@@ -1878,7 +1878,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### MOD-02 — Cola de moderación y suspensiones
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 4 · **Depende de:** MOD-01, ADM-01
+**Estado:** Done · **Alcance:** Ext · **Horas:** 4 · **Depende de:** MOD-01, ADM-01
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-17
 
@@ -1913,7 +1913,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### MOD-03 — Auditoría de acciones administrativas
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** ADM-01
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** ADM-01
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-17
 
@@ -1979,7 +1979,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### MED-01 — Subir fotos (perfil, posta y grupo)
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 5 · **Depende de:** FUND-04, FUND-05
+**Estado:** Done · **Alcance:** Ext · **Horas:** 5 · **Depende de:** FUND-04, FUND-05
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-09, UI-11
 
@@ -2018,7 +2018,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### INFRA-01 — Envío real de email y SMS
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-01, AUTH-08
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-01, AUTH-08
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** el canal de verificación y de recuperación es de mentira: escribe el código o el enlace al log (sin SMTP ni SMS). Los tokens de un solo uso ya salen de `tokens` (FUND-01).
@@ -2048,7 +2048,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### INFRA-02 — Tareas programadas
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-01
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-01
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existe ningún job. Hay lógica que lo necesita y por ahora no corre: limpieza de tokens vencidos (FUND-01), purga de cuentas dadas de baja y liberación de parcelas (AUTH-12, MAPA-01), purga de postas vencidas (POST-04), medios huérfanos (MED-01) y notificaciones viejas (SOC-06).
@@ -2076,7 +2076,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### INFRA-03 — Límites de uso compartidos entre instancias
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** FUND-05
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** FUND-05
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** los contadores viven en memoria de cada proceso (ADR 0004): con dos instancias, cada una cuenta por separado y el límite real es el doble. La idempotencia del alta de postas también es en memoria.
@@ -2103,7 +2103,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### INFRA-04 — Tiempo real para avisos y conversaciones
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 4 · **Depende de:** SOC-06, SOC-05, INFRA-03
+**Estado:** Done · **Alcance:** Ext · **Horas:** 4 · **Depende de:** SOC-06, SOC-05, INFRA-03
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** se dio de baja el tablero en vivo (`GET /tablero/vivo`, hub y cliente `vivo.ts`, CHANGELOG 2026.09.27). Existen las reglas del proyecto para WebSockets (`reglas/reglas-websockets.md`) y el ADR 0007.
@@ -2133,7 +2133,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### INFRA-05 — Integración continua, despliegue y entorno de producción
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 5 · **Depende de:** FUND-06, FUND-07
+**Estado:** Done · **Alcance:** Ext · **Horas:** 5 · **Depende de:** FUND-06, FUND-07
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no hay CI (se borró `.github/`; el README indica correr `bun run verify` a mano). Hay un ADR de producción (0012) y reglas de CI/CD (`reglas/reglas-cicd-deployment.md`). Los archivos web llevan `[COMPLETAR-DOMINIO]` (`robots.txt`, `sitemap.xml`, `llms.txt`, `humans.txt`, `security.txt`).
@@ -2165,7 +2165,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### INFRA-06 — Registros, métricas y salud
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** INFRA-05
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** INFRA-05
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `GET /` y `HEAD /` (liveness), `GET /lista` (readiness con base de datos), y `console.info(JSON.stringify(...))` sueltos en algunos controladores. Hay reglas del proyecto (`reglas-logging-observabilidad.md`) y `docs/respuesta-incidentes.md`.
@@ -2199,7 +2199,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### LEG-01 — Términos, privacidad y consentimiento
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** AUTH-02
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** AUTH-02
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-18, UI-02
 
@@ -2230,7 +2230,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UX-01 — Navegación, estados y accesibilidad
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 4 · **Depende de:** AUTH-06, MAPA-05
+**Estado:** Done · **Alcance:** Ext · **Horas:** 4 · **Depende de:** AUTH-06, MAPA-05
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** DIS-02, DIS-03, DIS-08
 
