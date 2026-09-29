@@ -109,7 +109,7 @@ describe('validarVenta', () => {
 		expect(validarVenta({ ...BASE, categoria: 'propuesta' })).toBeNull();
 	});
 
-	it('venta exige foto y zona o punto', async () => {
+	it('venta exige foto, zona o punto, precio y moneda', async () => {
 		const { validarVenta } = await import('$lib/domain/posta');
 		const v: PostaFormState = {
 			...BASE,
@@ -117,15 +117,34 @@ describe('validarVenta', () => {
 			foto: '',
 			zona: '',
 			lat: null,
-			lng: null
+			lng: null,
+			extras: {}
 		};
 		expect(validarVenta(v)).toBe('La venta pide foto: pegá la URL de la imagen');
-		expect(validarVenta({ ...v, foto: 'https://ejemplo.com/foto.jpg', zona: 'Centro' })).toBeNull();
-		expect(
-			validarVenta({ ...v, foto: 'https://ejemplo.com/foto.jpg', lat: -26.8, lng: -65.2 })
-		).toBeNull();
 		expect(validarVenta({ ...v, foto: 'https://ejemplo.com/foto.jpg' })).toBe(
 			'La venta pide zona escrita o punto en el mapa'
 		);
+		const conZona: PostaFormState = {
+			...v,
+			foto: 'https://ejemplo.com/foto.jpg',
+			zona: 'Centro',
+			extras: {}
+		};
+		expect(validarVenta(conZona)).toBe('La venta pide precio: escribí cuánto pedís');
+		expect(validarVenta({ ...conZona, extras: { precio: '15000' } })).toBe(
+			'La venta pide moneda: elegí una del listado'
+		);
+		expect(
+			validarVenta({ ...conZona, extras: { precio: '15000', moneda: 'ARS' } })
+		).toBeNull();
+		expect(
+			validarVenta({
+				...v,
+				foto: 'https://ejemplo.com/foto.jpg',
+				lat: -26.8,
+				lng: -65.2,
+				extras: { precio: '15000', moneda: 'USD' }
+			})
+		).toBeNull();
 	});
 });

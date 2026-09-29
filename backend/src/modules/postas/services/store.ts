@@ -1,6 +1,6 @@
 // TYPE: Functional
 // ROLE: Persistencia y núcleo del alta de postas (Drizzle relacional + reglas sin HTTP).
-// RESPONSIBILITY: Mapear filas a feed, validar items/estilo/zona e insertar la posta con eventos.
+// RESPONSIBILITY: Mapear filas a feed, validar items con esquemas compartidos (FUND-02) e insertar la posta con eventos.
 // MAIN OPERATION: crearPosta valida e inserta (la usa POST /postas).
 
 import { and, asc, desc, eq, isNotNull, isNull, or, gt, inArray, sql } from 'drizzle-orm';
@@ -8,6 +8,8 @@ import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
 import { decidirZona } from './zona.ts';
 import { normalizarEstilo } from './estilo.ts';
+import { LatSchema, LngSchema, FotoUrlSchema, MONEDAS } from 'posta-shared';
+import * as v from 'valibot';
 import { categorias, plantillas, postaGuardados, postaItems, postaMensajes, postas, users, zones } from '../../../schema.ts';
 
 export const COLUMNAS =
@@ -185,38 +187,97 @@ export function postaJson(r: PostaRow, items: unknown[] = []): Record<string, un
 
 const ITEM_KINDS = ['location', 'date', 'url', 'image', 'attribute'];
 
+// Falla 400 con el campo puntual (items[i].data.campo) para que el
+// formulario marque el renglón exacto. Usa los esquemas compartidos
+// (FUND-02): Lat/Lng/FotoUrl de posta-shared, no rangos a mano.
+function campo(i: number, sub: string, motivo: string): never {
+	throw new HTTPException(400, {
+		message: 'Datos inválidos: ' + `items[${i}].data.${sub}: ${motivo}`
+	});
+}
+
+function esHttpValida(url: string): boolean {
+	const r = v.safeParse(FotoUrlSchema, url);
+	return r.success;
+}
+
 export function validarItems(
 	items: Array<{ kind: string; data: unknown }>,
-	esquema: Array<{ kind: string; key: string; required: boolean }>
+	esquema: Array<{ kind: string; key: string; required: boolean }>,
+	categoria?: string
 ): void {
-	for (const it of items) {
+	for (let i = 0; i < items.length; i++) {
+		const it = items[i]!;
 		if (!ITEM_KINDS.includes(it.kind))
 			throw new HTTPException(400, {
-				message: 'Datos inválidos: ' + `item kind desconocido: ${it.kind}`
+				message: 'Datos inválidos: ' + `items[${i}].kind: kind desconocido: ${it.kind}`
 			});
 		const d = (it.data !== null && typeof it.data === 'object' ? it.data : {}) as Record<
 			string,
 			unknown
 		>;
-		const ok =
-			it.kind === 'attribute'
-				? typeof d['key'] === 'string' && (d['key'] as string) !== '' && d['value'] !== undefined
-				: it.kind === 'location'
-					? typeof d['lat'] === 'number' && typeof d['lng'] === 'number'
-					: it.kind === 'date'
-						? typeof d['start'] === 'string' && (d['start'] as string) !== ''
-						: typeof d['url'] === 'string' && (d['url'] as string) !== '';
-		if (!ok)
-			throw new HTTPException(400, {
-				message: 'Datos inválidos: ' + `item ${it.kind} trae data incompleta`
-			});
+		if (it.kind === 'attribute') {
+			if (typeof d['key'] !== 'string' || !(d['key'] as string).trim())
+				campo(i, 'key', 'clave requerida');
+			if (d['value'] === undefined || d['value'] === null || String(d['value']).trim() === '')
+				campo(i, 'value', 'valor requerido');
+			const key = (d['key'] as string).trim();
+			const val = String(d['value']).trim();
+			if (key === 'precio') {
+				const n = Number(val.replace(/\./g, '').replace(',', '.'));
+				if (!Number.isFinite(n) || n <= 0) campo(i, 'value', 'el precio tiene que ser un número mayor a 0');
+			}
+			if (key === 'moneda') {
+				if (!(MONEDAS as readonly string[]).includes(val))
+					campo(i, 'value', `la moneda vale ${(MONEDAS as readonly string[]).join(', ')}`);
+			}
+		} else if (it.kind === 'location') {
+			if (typeof d['lat'] !== 'number' || !v.safeParse(LatSchema, d['lat']).success)
+				campo(i, 'lat', 'lat fuera de rango');
+			if (typeof d['lng'] !== 'number' || !v.safeParse(LngSchema, d['lng']).success)
+				campo(i, 'lng', 'lng fuera de rango');
+		} else if (it.kind === 'date') {
+			if (typeof d['start'] !== 'string' || !d['start'].trim())
+				campo(i, 'start', 'fecha de inicio requerida');
+			if (Number.isNaN(Date.parse(d['start'] as string)))
+				campo(i, 'start', 'fecha inválida');
+		} else {
+			if (typeof d['url'] !== 'string' || !d['url'].trim())
+				campo(i, 'url', 'url requerida');
+			if (!esHttpValida((d['url'] as string).trim()))
+				campo(i, 'url', 'tiene que ser una URL http/https');
+		}
 	}
 	for (const req of esquema.filter((r) => r.required)) {
-		if (!items.some((it) => it.kind === req.kind)) {
+		const tiene =
+			req.key === 'moneda' || req.key === 'precio'
+				? items.some(
+						(it) =>
+							it.kind === 'attribute' &&
+							((it.data as Record<string, unknown> | null)?.['key'] as string)?.trim?.() ===
+								req.key
+					)
+				: items.some((it) => it.kind === req.kind);
+		if (!tiene) {
 			throw new HTTPException(400, {
-				message: 'Datos inválidos: ' + `falta item ${req.kind} (${req.key})`
+				message: 'Datos inválidos: ' + `items: falta el renglón obligatorio ${req.key} (${req.kind})`
 			});
 		}
+	}
+	if (categoria === 'venta_oferta') {
+		const claves = new Set(
+			items
+				.filter((it) => it.kind === 'attribute')
+				.map((it) => String(((it.data as Record<string, unknown>)?.['key'] as string) ?? '').trim())
+		);
+		if (!claves.has('precio'))
+			throw new HTTPException(400, {
+				message: 'Datos inválidos: items: la venta pide el renglón precio'
+			});
+		if (!claves.has('moneda'))
+			throw new HTTPException(400, {
+				message: 'Datos inválidos: items: la venta pide el renglón moneda'
+			});
 	}
 }
 
@@ -307,7 +368,8 @@ export async function crearPosta(
 		throw new HTTPException(400, { message: 'Datos inválidos: ' + 'categoría desconocida' });
 	validarItems(
 		(raw.items ?? []) as Array<{ kind: string; data: unknown }>,
-		await esquemaDe(categoria)
+		await esquemaDe(categoria),
+		categoria
 	);
 	const estilo = JSON.stringify(normalizarEstilo(raw.estilo ?? null));
 	const precio = validarPrecioLugar('precio', raw.precio);
@@ -340,41 +402,47 @@ export async function crearPosta(
 				message: 'Datos inválidos: ' + 'la venta pide zona verificada o escrita'
 			});
 	}
-	const ins = await orm()
-		.insert(postas)
-		.values({
-			authorId: userId,
-			categoriaId: cat.id,
-			titulo,
-			cuerpo,
-			tag,
-			foto,
-			zone,
-			lat: raw.lat ?? null,
-			lng: raw.lng ?? null,
-			reglaResolucion: regla,
-			expiresAt: regla === 'fija' ? null : sql`now() + interval '30 days'`,
-			precio,
-			lugar,
-			flexPrice,
-			disponible,
-			estilo: sql`(${estilo}::TEXT)::JSONB`
-		} as never)
-		.returning({ id: postas.id });
+	const ins = await orm().transaction(async (tx) => {
+		const head = await tx
+			.insert(postas)
+			.values({
+				authorId: userId,
+				categoriaId: cat.id,
+				titulo,
+				cuerpo,
+				tag,
+				foto,
+				zone,
+				lat: raw.lat ?? null,
+				lng: raw.lng ?? null,
+				reglaResolucion: regla,
+				expiresAt: regla === 'fija' ? null : sql`now() + interval '30 days'`,
+				precio,
+				lugar,
+				flexPrice,
+				disponible,
+				estilo: sql`(${estilo}::TEXT)::JSONB`
+			} as never)
+			.returning({ id: postas.id });
+		const fid = head[0]?.id as string | undefined;
+		if (!fid) throw new HTTPException(500, { message: 'Error interno del servidor' });
+		const lista = raw.items ?? [];
+		for (let i = 0; i < lista.length; i++) {
+			const it = lista[i]!;
+			await tx.insert(postaItems).values({
+				postaId: fid,
+				kind: it.kind,
+				label: it.label ?? null,
+				data: sql`(${JSON.stringify(it.data ?? {})}::TEXT)::JSONB`,
+				position: i + 1
+			} as never);
+		}
+		return head;
+	});
 	const fila = ins[0];
 	if (!fila) throw new HTTPException(500, { message: 'Error interno del servidor' });
-	for (let i = 0; i < (raw.items ?? []).length; i++) {
-		const it = raw.items![i]!;
-		await orm().insert(postaItems).values({
-			postaId: fila.id,
-			kind: it.kind,
-			label: it.label ?? null,
-			data: sql`(${JSON.stringify(it.data ?? {})}::TEXT)::JSONB`,
-			position: i + 1
-		} as never);
-	}
-	console.info(JSON.stringify({ evento: 'posta creada', ...{ postaId: fila.id } }));
-	const activa = await postaActivaPorId(fila.id);
+	console.info(JSON.stringify({ evento: 'posta creada', ...{ postaId: (fila as { id: string }).id } }));
+	const activa = await postaActivaPorId((fila as { id: string }).id);
 	if (!activa) throw new HTTPException(404, { message: 'No encontrado' });
 	return postaJson(activa);
 }

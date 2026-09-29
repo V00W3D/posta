@@ -68,7 +68,8 @@ export function esVenta(categoria: string): boolean {
 
 /**
  * Valida el endurecido de venta (espejo del 400 del backend): foto
- * obligatoria y zona escrita o punto con coords. Mensaje o null.
+ * obligatoria, zona escrita o punto con coords, y renglones precio+moneda
+ * con moneda del catálogo. Mensaje o null.
  */
 export function validarVenta(s: PostaFormState): string | null {
 	if (!esVenta(s.categoria)) return null;
@@ -76,6 +77,14 @@ export function validarVenta(s: PostaFormState): string | null {
 	const zona = s.zona.trim();
 	const conPunto = s.lat !== null && s.lng !== null;
 	if (!zona && !conPunto) return 'La venta pide zona escrita o punto en el mapa';
+	const precio = (s.extras['precio'] ?? '').trim();
+	if (!precio) return 'La venta pide precio: escribí cuánto pedís';
+	const n = Number(precio.replace(/\./g, '').replace(',', '.'));
+	if (!Number.isFinite(n) || n <= 0) return 'El precio tiene que ser un número mayor a 0';
+	const moneda = (s.extras['moneda'] ?? '').trim();
+	if (!moneda) return 'La venta pide moneda: elegí una del listado';
+	if (!(MONEDAS as readonly string[]).includes(moneda))
+		return `La moneda vale ${(MONEDAS as readonly string[]).join(', ')}`;
 	return null;
 }
 
