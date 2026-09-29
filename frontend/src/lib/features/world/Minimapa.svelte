@@ -36,6 +36,13 @@
 		const ry = Math.max(1, maxY - minY + 3);
 		onviaje?.({ x: Math.round((px / W) * rx + minX - 1), y: Math.round((py / H) * ry + minY - 1) });
 	}
+
+	// Propósito: el teclado viaja al centro de la zona visible (no hay cursor).
+	function alTecla(e: KeyboardEvent) {
+		if (e.key !== 'Enter' && e.key !== ' ') return;
+		e.preventDefault();
+		onviaje?.({ x: Math.round((minX + maxX) / 2), y: Math.round((minY + maxY) / 2) });
+	}
 </script>
 
 <svg
@@ -44,12 +51,7 @@
 	role="button"
 	aria-label="Minimapa de la ciudad con la zona visible"
 	onclick={alClick}
-	onkeydown={(e) => {
-		if (e.key === 'Enter' || e.key === ' ') {
-			e.preventDefault();
-			alClick();
-		}
-	}}
+	onkeydown={alTecla}
 	tabindex={0}
 >
 	{#each parcelas.slice(0, 500) as p (p.username)}
