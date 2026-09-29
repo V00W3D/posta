@@ -55,6 +55,7 @@
 	import Textarea from '$lib/design-system/primitives/Textarea.svelte';
 	import LocationPicker from '$lib/features/postas/LocationPicker.svelte';
 	import PostaPapelPreview from '$lib/features/postas/PostaPapelPreview.svelte';
+	import SubirFoto from '$lib/features/medios/SubirFoto.svelte';
 	import { ChevronRight, ChevronDown } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 
@@ -289,12 +290,13 @@
 		</div>
 
 		<Input
-			label="Foto URL (opcional)"
+			label="Foto URL (opcional, externa o propia /medios/…)"
 			bind:value={foto}
-			type="url"
+			type="text"
 			inputmode="url"
-			placeholder="https://…"
+			placeholder="https://… o /medios/…"
 		/>
+		<SubirFoto value={foto} onchange={(u) => (foto = u)} />
 
 		{#if categoria === 'venta_oferta'}
 			<label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-body text-ink-900">

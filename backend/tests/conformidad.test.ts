@@ -91,6 +91,8 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'GET', p: '/mapa/claves' },
 	{ m: 'GET', p: '/mapa/buscar' },
 	{ m: 'GET', p: '/mapa/valores' },
+	{ m: 'POST', p: '/medios' },
+	{ m: 'GET', p: '/medios/:id', id: true },
 	{ m: 'POST', p: '/grupos' },
 	{ m: 'GET', p: '/grupos/:slug' },
 	{ m: 'PATCH', p: '/grupos/:slug' },

@@ -414,3 +414,23 @@ export const notificaciones = pgTable(
 	},
 	(t) => [index('idx_notif_user_leida_created').on(t.userId, t.leidaAt, t.createdAt)]
 );
+
+// Medios subidos (MED-01): fotos propias reencodadas a WebP sin EXIF.
+// hash sha256 del original deduplica; usado_por marca consumo; huérfanos
+// (>24h sin uso) los purga el job de INFRA-02 (pendiente).
+export const medios = pgTable(
+	'medios',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		ownerId: uuid('owner_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		hash: text('hash').notNull().unique(),
+		bytes: integer('bytes').notNull(),
+		ancho: integer('ancho').notNull(),
+		alto: integer('alto').notNull(),
+		usadoPor: text('usado_por').notNull().default(''),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [index('idx_medios_owner').on(t.ownerId)]
+);

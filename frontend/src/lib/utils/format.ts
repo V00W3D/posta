@@ -76,7 +76,8 @@ export function tieneFechaHoraMinima(texto: string): boolean {
 /**
  * URL segura para renderizar (foto/enlace): `http(s)` absoluta o
  * relativa; rechaza `javascript:`, `data:` y `vbscript:`.
- * Pura y testeable.
+ * Las fotos propias (/medios/…) se absolutizan contra la API (MED-01:
+ * el archivo vive en el backend, no en la SPA). Pura y testeable.
  *
  * @param url - URL cruda del item.
  * @returns La URL recortada si es segura, `null` si hay que omitirla.
@@ -92,6 +93,12 @@ export function urlSegura(url: unknown): string | null {
 		// Relativa a la raíz: sin esquema, no hay protocolo que inyectar.
 		// `//evil` se lee como protocolo relativo → se rechaza.
 		if (v.startsWith('//')) return null;
+		if (v.startsWith('/medios/')) {
+			const base = (
+				(import.meta.env.VITE_API_URL as string | undefined) ?? 'http://127.0.0.1:8081'
+			).replace(/\/$/, '');
+			return `${base}${v}`;
+		}
 		return v;
 	}
 	try {

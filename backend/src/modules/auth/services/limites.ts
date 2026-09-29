@@ -1,6 +1,6 @@
 // TYPE: Functional
 // ROLE: Tabla única de políticas de rate-limit y middleware limitar().
-// RESPONSIBILITY: Declarar las 9 políticas y contar por IP/usuario/identificador con 429 uniforme.
+// RESPONSIBILITY: Declarar las 10 políticas y contar por IP/usuario/identificador con 429 uniforme.
 // MAIN OPERATION: limitar aplica ventana y cupo en memoria por instancia (429 con Retry-After; INFRA-03 lo hará compartido).
 
 import type { Context, Next } from 'hono';
@@ -28,7 +28,8 @@ export const POLITICAS = {
 	mapa_buscar: { ventanaSecs: 60, max: 120, por: 'ip' },
 	reportar: { ventanaSecs: 60 * 60, max: 10, por: 'usuario' },
 	mensaje: { ventanaSecs: 60, max: 30, por: 'usuario' },
-	seguir: { ventanaSecs: 60, max: 60, por: 'usuario' }
+	seguir: { ventanaSecs: 60, max: 60, por: 'usuario' },
+	subir: { ventanaSecs: 60 * 60, max: 20, por: 'usuario' }
 } as const satisfies Record<string, Politica>;
 
 export type NombrePolitica = keyof typeof POLITICAS;

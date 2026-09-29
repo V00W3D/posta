@@ -8,6 +8,8 @@
 	import { worldApi } from '$lib/features/world/api';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { ApiError } from '$lib/core/http';
+	import { urlFotoMostrable } from '$lib/features/medios/api';
+	import SubirFoto from '$lib/features/medios/SubirFoto.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
@@ -25,9 +27,16 @@
 	let errorBio = $state<string | null>(null);
 	let errorNombres = $state<string | null>(null);
 
-	let vistaPrevia = $derived(foto.trim().startsWith('http') ? foto.trim() : null);
+	let vistaPrevia = $derived(urlFotoMostrable(foto.trim() ? foto.trim() : null));
 	let restantes = $derived(160 - bio.length);
 	let inicial = $derived(nombre.trim().charAt(0).toUpperCase() || '?');
+
+	function esFotoOk(u: string): boolean {
+		const t = u.trim();
+		if (!t) return true;
+		if (t.startsWith('/medios/')) return true;
+		return esUrlHttp(t);
+	}
 
 	function esUrlHttp(u: string): boolean {
 		const t = u.trim();
@@ -64,7 +73,7 @@
 	// Propósito: valida inline con las mismas reglas del backend, guarda cada
 	// campo por su endpoint y avisa con toast. Si falla, muestra el 400 con campo.
 	async function guardar() {
-		errorFoto = foto.trim() && !esUrlHttp(foto) ? 'tiene que ser una URL http/https' : null;
+		errorFoto = foto.trim() && !esFotoOk(foto) ? 'tiene que ser una URL http/https o propia (/medios/…)' : null;
 		errorBio = bio.length > 160 ? 'como mucho 160 caracteres' : null;
 		const lasts = apellidos
 			.split(',')
@@ -113,9 +122,11 @@
 			<p class="text-caption text-ink-600">Vista previa de cómo queda tu caja.</p>
 		</div>
 		<div class="mt-3 flex flex-col gap-3">
-			<Field label="Foto (URL http/https, vacía la borra)" error={errorFoto ?? undefined}>
+			<Field label="Foto (subí un archivo o pegá una URL; vacía la borra)" error={errorFoto ?? undefined}>
 				{#snippet children(id)}
-					<Input id={id} bind:value={foto} placeholder="https://…" inputmode="url" />
+					<span id={id}>
+						<SubirFoto value={foto} onchange={(u) => (foto = u)} />
+					</span>
 				{/snippet}
 			</Field>
 			<Field label="Bio" error={errorBio ?? undefined}>

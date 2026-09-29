@@ -48,7 +48,7 @@ export const CrearPostaInput = v.object({
 		v.pipe(v.string(), v.maxLength(POSTA_LIMITS.cuerpo.max, 'el cuerpo mide 2000 como máximo'))
 	),
 	tag: v.optional(v.string()),
-	foto: v.optional(v.pipe(v.string(), v.url('la foto tiene que ser una URL válida'))),
+	foto: v.optional(v.pipe(v.string(), v.check(esUrlHttp, 'la foto tiene que ser una URL válida'))),
 	zone: v.optional(v.string()),
 	lat: v.optional(rango(POSTA_LIMITS.lat.min, POSTA_LIMITS.lat.max, 'lat fuera de rango')),
 	lng: v.optional(rango(POSTA_LIMITS.lng.min, POSTA_LIMITS.lng.max, 'lng fuera de rango')),
@@ -66,7 +66,7 @@ export const EditarPostaInput = v.object({
 		v.pipe(v.string(), v.maxLength(POSTA_LIMITS.cuerpo.max, 'el cuerpo mide 2000 como máximo'))
 	),
 	tag: v.optional(v.string()),
-	foto: v.optional(v.pipe(v.string(), v.url('la foto tiene que ser una URL válida'))),
+	foto: v.optional(v.pipe(v.string(), v.check(esUrlHttp, 'la foto tiene que ser una URL válida'))),
 	zone: v.optional(v.string()),
 	lat: v.optional(rango(POSTA_LIMITS.lat.min, POSTA_LIMITS.lat.max, 'lat fuera de rango')),
 	lng: v.optional(rango(POSTA_LIMITS.lng.min, POSTA_LIMITS.lng.max, 'lng fuera de rango')),
@@ -145,18 +145,25 @@ export const BioSchema = v.pipe(
 	v.maxLength(CUENTA_LIMITS.bio.max, 'como mucho 160 caracteres')
 );
 
-/** URL http/https absoluta de como mucho 500 caracteres. */
+/** URL http/https absoluta de como mucho 500 caracteres, o URL propia
+ * relativa (/medios/<uuid>) o absoluta que la contenga (MED-01). Las
+ * externas se siguen aceptando para no romper fotos existentes. */
+const MEDIOS_PROPIOS_RE = /\/medios\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 export function esUrlHttp(url: string): boolean {
-	const baja = url.toLowerCase();
+	const t = url.trim();
+	if (t.startsWith('/medios/')) return t.length <= 500 && MEDIOS_PROPIOS_RE.test(t.split('?')[0]);
+	const baja = t.toLowerCase();
 	if (baja.startsWith('javascript:') || baja.startsWith('data:') || baja.startsWith('vbscript:'))
 		return false;
 	let u: URL;
 	try {
-		u = new URL(url);
+		u = new URL(t);
 	} catch {
 		return false;
 	}
-	return u.protocol === 'http:' || u.protocol === 'https:';
+	if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
+	if (t.length > 500) return false;
+	return true;
 }
 export const FotoUrlSchema = v.pipe(
 	v.string(),

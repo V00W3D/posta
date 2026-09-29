@@ -59,6 +59,10 @@ describe('urlSegura', () => {
 		expect(urlSegura('https://x.com/f.jpg')).toBe('https://x.com/f.jpg');
 		expect(urlSegura('/fotos/a.jpg')).toBe('/fotos/a.jpg');
 	});
+	it('absolutiza la foto propia contra la API (MED-01)', () => {
+		const id = '123e4567-e89b-12d3-a456-426614174000';
+		expect(urlSegura(`/medios/${id}`)).toBe(`http://127.0.0.1:8081/medios/${id}`);
+	});
 	it('rechaza javascript: y data:', () => {
 		expect(urlSegura('javascript:alert(1)')).toBeNull();
 		expect(urlSegura('data:text/html,hola')).toBeNull();

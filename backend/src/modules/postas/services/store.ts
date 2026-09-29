@@ -500,6 +500,14 @@ export async function crearPosta(
 	const fila = ins[0];
 	if (!fila) throw new HTTPException(500, { message: 'Error interno del servidor' });
 	console.info(JSON.stringify({ evento: 'posta creada', ...{ postaId: (fila as { id: string }).id } }));
+	// MED-01: si la foto apunta a un medio propio, se marca usado (INFRA-02 no lo purga).
+	if (foto) {
+		const m = /^https?:\/\/[^/]+(\/medios\/[0-9a-f-]{36})/i.exec(foto) ?? /^(\/medios\/[0-9a-f-]{36})/i.exec(foto);
+		if (m) {
+			const { marcarUsoMedio } = await import('../../medios/service.ts');
+			await marcarUsoMedio(m[1].split('?')[0].split('/').pop()!, `posta:${(fila as { id: string }).id}`);
+		}
+	}
 	const activa = await postaActivaPorId((fila as { id: string }).id);
 	if (!activa) throw new HTTPException(404, { message: 'No encontrado' });
 	return postaJson(activa);

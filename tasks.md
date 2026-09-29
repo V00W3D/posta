@@ -1966,7 +1966,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### MED-01 — Subir fotos (perfil, posta y grupo)
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 5 · **Depende de:** FUND-04, FUND-05
+**Estado:** Done · **Alcance:** Ext · **Horas:** 5 · **Depende de:** FUND-04, FUND-05
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** las fotos son URLs externas http/https de hasta 500 caracteres (`foto_url`, `postas.foto`, items `image`). La caja del mapa las dibuja en el canvas con `crossOrigin`; si el sitio de origen no manda CORS, la caja queda con tinta plena. Nada garantiza que la imagen siga existiendo.
@@ -1991,12 +1992,12 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Se envía al usuario:** 201 con `{id, url, url_mini}`; 400 con el motivo (tipo, tamaño, imagen corrupta); 413 si excede el límite; 429.
 
-**Criterios de aceptación:**
+**Criterios de aceptación (MED-01):**
 
-- [ ] Test: JPEG, PNG y WebP válidos; un `.exe` renombrado a `.jpg` da 400.
-- [ ] Test: el archivo guardado no conserva EXIF.
-- [ ] Test: el mismo archivo dos veces guarda un solo objeto.
-- [ ] La caja del mapa dibuja la foto sin ensuciar el canvas.
+- [x] Test: JPEG, PNG y WebP válidos; un `.exe` renombrado a `.jpg` da 400.
+- [x] Test: el archivo guardado no conserva EXIF (reencode WebP con sharp).
+- [x] Test: el mismo archivo dos veces guarda un solo objeto.
+- [x] La caja del mapa dibuja la foto sin ensuciar el canvas (CORS `*` + `crossOrigin`).
 
 ---
 

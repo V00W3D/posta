@@ -14,6 +14,7 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
 	import PerfilVista from '$lib/features/world/PerfilVista.svelte';
+	import SubirFoto from '$lib/features/medios/SubirFoto.svelte';
 	import ReportarModal from '$lib/features/postas/ReportarModal.svelte';
 
 	let slug = $derived(page.params.slug ?? '');
@@ -29,6 +30,7 @@
 	let invitarNombre = $state('');
 	let transferirNombre = $state('');
 	let accionando = $state(false);
+	let fotoGrupo = $state('');
 
 	async function cargar() {
 		cargando = true;
@@ -45,6 +47,7 @@
 			cargando = false;
 		}
 		if (grupo && session.autenticado) await cargarMembresia();
+		if (grupo) fotoGrupo = grupo.foto_url ?? '';
 	}
 
 	// Propósito: traer el vínculo propio y, si gestiona, la lista de miembros.
@@ -135,6 +138,15 @@
 					{/if}
 				</div>
 				{#if gestionando && membresia?.estado === 'activo' && (membresia.rol === 'owner' || membresia.rol === 'admin')}
+					<section class="mt-3 rounded-md border border-ink-300 bg-paper p-4" aria-label="Foto del grupo">
+						<h3 class="font-display text-sm font-bold text-ink-900">Foto del grupo</h3>
+						<div class="mt-2">
+							<SubirFoto value={fotoGrupo} onchange={(u) => (fotoGrupo = u)} />
+						</div>
+						<div class="mt-2">
+							<Button variant="secondary" disabled={accionando} onclick={() => correr(() => worldApi.fotoGrupo(slug, fotoGrupo).then(() => cargar()), 'Foto del grupo guardada', 'No se pudo guardar la foto')}>Guardar foto</Button>
+						</div>
+					</section>
 					<section class="mt-3 rounded-md border border-ink-300 bg-paper p-4" aria-label="Gestionar miembros">
 						<form class="flex gap-2" onsubmit={(e) => { e.preventDefault(); const n = invitarNombre.trim(); if (n) correr(() => worldApi.invitarA(slug, n).then(async () => { invitarNombre = ''; miembros = await worldApi.miembrosDe(slug); }), 'Invitación enviada', 'No se pudo invitar'); }}>
 							<label class="sr-only" for="invitar-nombre">Nombre de usuarix a invitar</label>

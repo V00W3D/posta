@@ -9,6 +9,13 @@ import { orm } from '../../config/pgsql.ts';
 import { grupoMiembros, grupos, parcelas } from '../../schema.ts';
 import { asignarParcela, liberarParcela } from '../world/parcelas.ts';
 import { visiblesPorGrupo } from './atributos-grupo.ts';
+import { esUrlHttp } from 'posta-shared';
+
+// MED-01: la foto del grupo acepta URL externa o propia (/medios/<uuid>);
+// las externas se siguen aceptando para no romper fotos existentes.
+function fotoGrupoOk(v: string): boolean {
+	return esUrlHttp(v.trim());
+}
 
 // Propósito: crear grupo + owner + parcela en una transacción; slug duplicado (case-insensitive) es 409.
 // Si falla el insert, no queda grupo sin parcela ni parcela sin grupo.
@@ -18,7 +25,7 @@ export async function crearGrupo(userId: string, input: { slug: string; nombre: 
 	const nombre = (input.nombre ?? '').trim();
 	if (!nombre || nombre.length > 80) throw new HTTPException(400, { message: 'Datos inválidos: nombre: 1 a 80 caracteres' });
 	if (input.bio != null && input.bio.length > 160) throw new HTTPException(400, { message: 'Datos inválidos: bio: hasta 160 caracteres' });
-	if (input.foto_url != null && input.foto_url !== '' && !/^https?:\/\/.{1,500}$/.test(input.foto_url)) throw new HTTPException(400, { message: 'Datos inválidos: foto_url: URL http/https hasta 500' });
+	if (input.foto_url != null && input.foto_url !== '' && !fotoGrupoOk(input.foto_url)) throw new HTTPException(400, { message: 'Datos inválidos: foto_url: URL http/https o propia hasta 500' });
 	const db = orm();
 	try {
 		await db.transaction(async (t) => {
@@ -64,7 +71,7 @@ export async function editarGrupo(grupoId: string, input: { nombre?: string; bio
 	const set: Record<string, unknown> = { updatedAt: sql`now()` };
 	if (input.nombre !== undefined) { const n = input.nombre.trim(); if (!n || n.length > 80) throw new HTTPException(400, { message: 'Datos inválidos: nombre: 1 a 80 caracteres' }); set['nombre'] = n; }
 	if (input.bio !== undefined) { if (input.bio != null && input.bio.length > 160) throw new HTTPException(400, { message: 'Datos inválidos: bio: hasta 160 caracteres' }); set['bio'] = input.bio?.trim() ? input.bio.trim() : null; }
-	if (input.foto_url !== undefined) { if (input.foto_url != null && input.foto_url !== '' && !/^https?:\/\/.{1,500}$/.test(input.foto_url)) throw new HTTPException(400, { message: 'Datos inválidos: foto_url: URL http/https hasta 500' }); set['fotoUrl'] = input.foto_url?.trim() ? input.foto_url.trim() : null; }
+	if (input.foto_url !== undefined) { if (input.foto_url != null && input.foto_url !== '' && !fotoGrupoOk(input.foto_url)) throw new HTTPException(400, { message: 'Datos inválidos: foto_url: URL http/https o propia hasta 500' }); set['fotoUrl'] = input.foto_url?.trim() ? input.foto_url.trim() : null; }
 	await orm().update(grupos).set(set).where(and(eq(grupos.id, grupoId), eq(grupos.deleted, false)));
 }
 

@@ -206,6 +206,10 @@ export const worldApi = {
 	transferirGrupo: (slug: string, username: string): Promise<{ ok: true }> =>
 		http.post(`/grupos/${encodeURIComponent(slug)}/transferir`, { username }),
 
+	/** Cambiar la foto del grupo (solo gestores; acepta URL externa o propia). */
+	fotoGrupo: (slug: string, foto_url: string): Promise<{ ok: true }> =>
+		http.patch(`/grupos/${encodeURIComponent(slug)}`, { foto_url }),
+
 	/** Bloquear a un usuario (borra sigue+cercano ambos sentidos; sin notificar). */
 	bloquearA: (username: string): Promise<{ estado: string }> =>
 		http.post<{ estado: string }>(`/usuarios/${encodeURIComponent(username)}/bloquear`, {}),

@@ -12,9 +12,9 @@ import { usuarioDe } from '../auth/guard.ts';
 import { handler } from '../../utils/handlers.ts';
 import { campo400 } from './atributos.ts';
 
-// Decisión MED-01 (no implementada): la foto sigue siendo URL pegada, no
-// subida de archivo; el canvas la dibuja con crossOrigin y sin CORS queda
-// con tinta plena. Ver tasks.md PERF-02.
+// Decisión MED-01: la foto acepta URL externa (http/https) o propia
+// (/medios/<uuid>, relativa o absoluta); el canvas la dibuja con
+// crossOrigin y la propia sirve CORS abierto.
 
 interface CampoDef {
 	columna: 'fotoUrl' | 'bio';
@@ -53,6 +53,15 @@ export function campoPerfil(def: CampoDef) {
 				.update(users)
 				.set({ [def.columna]: valor } as Partial<typeof users.$inferInsert>)
 				.where(eq(users.id, me.userId));
+			// MED-01: si la foto apunta a un medio propio, se marca usado para
+			// que el job de huérfanos (INFRA-02) no lo purgue.
+			if (def.columna === 'fotoUrl' && valor) {
+				const m = /^https?:\/\/[^/]+(\/medios\/[0-9a-f-]{36})/i.exec(valor) ?? /^(\/medios\/[0-9a-f-]{36})/i.exec(valor);
+				if (m) {
+					const { marcarUsoMedio } = await import('../medios/service.ts');
+					await marcarUsoMedio(m[1].split('?')[0].split('/').pop()!, `perfil:${me.userId}`);
+				}
+			}
 			return c.json({ [def.claveResp]: valor }, 200);
 		}
 	});

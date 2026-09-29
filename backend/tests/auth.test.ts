@@ -50,9 +50,9 @@ describe('rate-limit', () => {
 		expect(anotar('t3', 'uno')).not.toBeNull();
 		expect(anotar('t3', 'otro')).toBeNull();
 	});
-	test('la tabla trae las 9 políticas', () => {
+	test('la tabla trae las 10 políticas', () => {
 		expect(Object.keys(POLITICAS).sort()).toEqual(
-			['login', 'mapa_buscar', 'mensaje', 'posta_crear', 'recovery', 'register', 'reportar', 'seguir', 'verify'].sort()
+			['login', 'mapa_buscar', 'mensaje', 'posta_crear', 'recovery', 'register', 'reportar', 'seguir', 'subir', 'verify'].sort()
 		);
 	});
 });
