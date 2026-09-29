@@ -315,8 +315,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### AUTH-02 — Registrarse (pantalla `/register`)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** AUTH-01
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** AUTH-01
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 
 **En el repo hoy:** `routes/register/+page.svelte` (14.8K) con formulario propio.
 

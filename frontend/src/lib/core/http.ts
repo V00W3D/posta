@@ -23,18 +23,20 @@
 import { browser } from '$app/environment';
 import { session } from '$lib/stores/session.svelte';
 
-/** Error HTTP tipado: mensaje + status (0 = red) + código y request-id del backend. */
+/** Error HTTP tipado: mensaje + status (0 = red) + código, campo y request-id del backend. */
 export class ApiError extends Error {
 	status: number;
 	code?: string;
+	field?: string;
 	requestId?: string;
 
-	constructor(message: string, status: number, code?: string, requestId?: string) {
+	constructor(message: string, status: number, code?: string, requestId?: string, field?: string) {
 		super(message);
 		this.name = 'ApiError';
 		this.status = status;
 		if (code !== undefined) this.code = code;
 		if (requestId !== undefined) this.requestId = requestId;
+		if (field !== undefined) this.field = field;
 	}
 }
 
@@ -72,15 +74,22 @@ function headers(body: unknown): HeadersInit {
 async function toApiError(res: Response): Promise<ApiError> {
 	let message = `Error del servidor (${res.status})`;
 	let code: string | undefined;
+	let field: string | undefined;
 	try {
 		const body = (await res.json()) as
-			{ error?: { message?: string; code?: string } | string } | undefined;
+			| { error?: { message?: string; code?: string; field?: string } | string; field?: string; code?: string; message?: string }
+			| undefined;
 		const err = body?.error;
 		if (typeof err === 'string') {
 			message = err;
 		} else if (err?.message) {
 			message = err.message;
 			code = err.code;
+			field = err.field;
+		} else if (body && typeof body === 'object' && 'message' in body && typeof body.message === 'string') {
+			message = body.message;
+			if (typeof body.code === 'string') code = body.code;
+			if (typeof body.field === 'string') field = body.field;
 		}
 	} catch {
 		// Sin JSON: queda el mensaje genérico.
@@ -88,7 +97,7 @@ async function toApiError(res: Response): Promise<ApiError> {
 	// Request-id para correlacionar con los logs (reglas R6): el backend lo
 	// manda en header en cada respuesta, incluso en errores.
 	const requestId = res.headers.get('x-request-id') ?? undefined;
-	return new ApiError(message, res.status, code, requestId);
+	return new ApiError(message, res.status, code, requestId, field);
 }
 
 /** true mientras hay un redirect a /login en vuelo (evita ráfagas). */

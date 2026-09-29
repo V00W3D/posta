@@ -24,6 +24,7 @@
 		passwordChecks
 	} from '$lib/utils/validation';
 	import { comaALista, desenfocar } from '$lib/utils/forms';
+	import { armarRegistro, describirErrorRegistro } from '$lib/features/auth/register';
 	import {
 		CircleCheck,
 		Circle,
@@ -156,25 +157,37 @@
 		cargando = true;
 		error = '';
 		try {
-			await authApi.register({
-				username: username.trim(),
-				email: email.trim(),
-				password,
-				first_name: firstName.trim(),
-				middle_names: comaALista(middleNames),
-				last_names: comaALista(lastNames),
-				...(phone.trim() ? { phone: phone.trim() } : {}),
-				sex,
-				tipo_cuenta: tipoCuenta
-			});
+			await authApi.register(
+				armarRegistro({
+					username,
+					email,
+					password,
+					firstName,
+					middleNames,
+					lastNames,
+					phone,
+					sex,
+					tipoCuenta
+				})
+			);
 			exito = true;
 			toast.show('success', '¡Cuenta creada! Ahora iniciá sesión.');
 			if (gotoId !== null) clearTimeout(gotoId);
 			gotoId = setTimeout(() => goto('/login'), 1200);
 		} catch (e) {
-			error = e instanceof Error ? e.message : 'No se pudo crear tu cuenta.';
-			toast.show('error', error);
+			// El formulario conserva lo escrito: solo se marcan errores, nunca se limpia.
+			const r = describirErrorRegistro(e);
+			if (r.campo && r.campo in errores) errores[r.campo as keyof typeof errores] = r.mensaje;
+			error = r.mensaje;
+			toast.show('error', r.mensaje);
 			auth.agitar();
+			// Lleva el foco al campo que chocó (a11y: teclado y lector).
+			if (r.campo) {
+				requestAnimationFrame(() => {
+					const el = document.querySelector<HTMLElement>(`[data-campo="${r.campo}"]`);
+					el?.focus();
+				});
+			}
 		} finally {
 			cargando = false;
 		}
@@ -272,6 +285,7 @@
 							placeholder="Ej.: juan_perez"
 							required
 							autocomplete="username"
+							data-campo="username"
 							error={errores.username}
 							onfocus={() => (foco = 'username')}
 							onblur={() => {
@@ -286,6 +300,7 @@
 							placeholder="Ej.: juan@posta.com"
 							required
 							autocomplete="email"
+							data-campo="email"
 							error={errores.email}
 							onfocus={() => (foco = 'email')}
 							onblur={() => {
@@ -299,6 +314,7 @@
 							type="tel"
 							placeholder="Ej.: +54 381 1234567"
 							autocomplete="tel"
+							data-campo="phone"
 							error={errores.phone}
 							onfocus={() => (foco = 'phone')}
 							onblur={() => {
@@ -312,6 +328,7 @@
 								bind:value={password}
 								required
 								autocomplete="new-password"
+								data-campo="password"
 								error={errores.password}
 								onfocus={() => (foco = 'password')}
 								onblur={() => {
