@@ -125,8 +125,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### FUND-04 — Guards únicos: sesión, rol, dueño y origen
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 3 · **Depende de:** FUND-01
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** TFI · **Horas:** 3 · **Depende de:** FUND-01
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 
 **En el repo hoy:** `auth/guard.ts` con `requerirSesion`, `usuarioOpcional` y `usuarioDe(c)`. La regla "solo el autor" (403 ajeno) está repetida en cada servicio de postas.
 
@@ -147,9 +147,9 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Criterios de aceptación:**
 
-- [ ] Todas las rutas de `/admin/*` pasan por el mismo guard de rol.
-- [ ] Editar, borrar, resolver y mover una posta ajena da 403 por un solo guard.
-- [ ] Test: mutación sin `Origin` o con `Origin` ajeno da 403.
+- [x] Todas las rutas de `/admin/*` pasan por el mismo guard de rol.
+- [x] Editar, borrar, resolver y mover una posta ajena da 403 por un solo guard.
+- [x] Test: mutación sin `Origin` o con `Origin` ajeno da 403.
 
 ---
 

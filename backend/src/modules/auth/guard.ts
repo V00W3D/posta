@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Puerta de auth del backend: sesión por cookie posta_sid contra tokens.
-// RESPONSIBILITY: Exigir sesión/rol como middleware Hono y armar/limpiar la cookie posta_sid.
-// MAIN OPERATION: requerirSesion/requerirAdmin validan la cookie y dejan el usuario en c.get("user") (401/403).
+// RESPONSIBILITY: Exigir sesión/rol/dueño/origen como middlewares Hono únicos y armar/limpiar la cookie posta_sid.
+// MAIN OPERATION: requerirSesion/requerirRol/requerirDueño/exigirOrigen validan cookie, rol, autoría y Origin (401/403/404).
 
 import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
@@ -46,20 +46,60 @@ export async function requerirSesion(c: Context, next: Next): Promise<Response |
 	await next();
 }
 
-// Exige además rol admin (sesión válida sin rol es 403).
-/** Middleware: exige sesión + rol admin y deja el usuario en c.get("user"). */
-export async function requerirAdmin(c: Context, next: Next): Promise<Response | void> {
-	const me = await sesionDeCookie(c);
-	const filas = await orm()
-		.select({ rol: roles.name })
-		.from(users)
-		.innerJoin(roles, eq(roles.id, users.roleId))
-		.where(and(eq(users.id, me.userId), eq(users.deleted, false)))
-		.limit(1);
-	const row = filas[0];
-	if (!row || row.rol !== 'admin') throw new HTTPException(403, { message: 'Prohibido' });
-	c.set('user', me);
-	await next();
+// Exige además el rol dado (sesión válida sin rol es 403). Único guard de rol.
+/** Middleware fábrica: exige sesión + rol dado y deja el usuario en c.get("user"). */
+export function requerirRol(rol: string): (c: Context, next: Next) => Promise<Response | void> {
+	return async function requerirRolMiddleware(
+		c: Context,
+		next: Next
+	): Promise<Response | void> {
+		const me = await sesionDeCookie(c);
+		const filas = await orm()
+			.select({ rol: roles.name })
+			.from(users)
+			.innerJoin(roles, eq(roles.id, users.roleId))
+			.where(and(eq(users.id, me.userId), eq(users.deleted, false)))
+			.limit(1);
+		const row = filas[0];
+		if (!row || row.rol !== rol) throw new HTTPException(403, { message: 'Prohibido' });
+		c.set('user', me);
+		await next();
+	};
+}
+
+/** Middleware: exige sesión + rol admin (atajo del guard único de rol). */
+export const requerirAdmin = requerirRol('admin');
+
+/** Resuelve el dueño de un recurso: el user_id dueño, o null si no existe.
+ * Recibe el contexto (para leer :id u otro param) y el user_id de la sesión. */
+export type ResolverDueño = (c: Context, userId: string) => Promise<string | null>;
+
+// Exige autoría sobre un recurso (va después de requerirSesion en la cadena):
+// inexistente es 404; ajeno es 403 en recursos públicos (postas, grupos: la
+// existencia ya es visible) y 404 en privados (sin oráculo).
+/** Middleware fábrica: exige ser dueño del recurso (404 inexistente, 403/404 ajeno). */
+export function requerirDueño(
+	resolver: ResolverDueño,
+	opts?: { privado?: boolean }
+): (c: Context, next: Next) => Promise<Response | void> {
+	return async function requerirDueñoMiddleware(
+		c: Context,
+		next: Next
+	): Promise<Response | void> {
+		const me = usuarioDe(c);
+		let dueño: string | null;
+		try {
+			dueño = await resolver(c, me.userId);
+		} catch {
+			throw new HTTPException(404, { message: 'No encontrado' });
+		}
+		if (!dueño) throw new HTTPException(404, { message: 'No encontrado' });
+		if (dueño !== me.userId)
+			throw new HTTPException(opts?.privado ? 404 : 403, {
+				message: opts?.privado ? 'No encontrado' : 'Prohibido'
+			});
+		await next();
+	};
 }
 
 /** Lee el usuario que dejó el middleware de sesión/admin. */
@@ -112,12 +152,18 @@ export const setRefreshCookie = (valor: string): string => setSessionCookie(valo
 export const clearRefreshCookie = (): string => clearSessionCookie();
 export const refreshDeCookie = (c: Context): string | null => sesionDeCookieCruda(c);
 
-// CSRF: sin Origin (no-navegador) pasa; con Origin ajeno es 403. Usa la
-// misma lista que el CORS (FRONTEND_URL + gemelo loopback), una sola fuente.
-export function exigirOrigen(c: Context): void {
-	if (!origenPermitido(loadConfig().corsOrigins, c.req.header('origin'))) {
+// CSRF: toda mutación viaja en cookie, así que el Origin es obligatorio y debe
+// estar en la lista (FRONTEND_URL + gemelo loopback, una sola fuente con CORS).
+// Sin Origin (curl sin header, formulario cruzado) o ajeno es 403.
+// Middleware único para toda ruta POST/PUT/PATCH/DELETE; reemplaza los
+// chequeos sueltos que solo tenían /logout (y el viejo /auth/refresh).
+/** Middleware: exige Origin presente y permitido (403 si falta o no coincide). */
+export async function exigirOrigen(c: Context, next: Next): Promise<Response | void> {
+	const origin = c.req.header('origin');
+	if (!origin || !origenPermitido(loadConfig().corsOrigins, origin)) {
 		throw new HTTPException(403, { message: 'Prohibido' });
 	}
+	await next();
 }
 
 /** IP remota vista por el proxy (para rate-limit y auditoría). */

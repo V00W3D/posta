@@ -1,5 +1,5 @@
 // flex_price + disponible en postas (contratos con DB real, skip sin TEST_PG_DB).
-// TYPE: Functional — tests de defaults, toggle por autor, 404 ajena y coerción.
+// TYPE: Functional — tests de defaults, toggle por autor, 403 ajena y coerción.
 import { describe, test, expect, beforeAll } from 'bun:test';
 import { createApp } from '../src/config/http.ts';
 import { coerceBool } from '../src/modules/postas/services/store.ts';
@@ -10,7 +10,10 @@ const app = createApp();
 const suf = Math.random().toString(36).slice(2, 8);
 
 async function req(path: string, init: RequestInit = {}) {
-	const res = await app.request(path, init);
+	const res = await app.request(path, {
+		...init,
+		headers: { origin: 'http://localhost:1420', ...((init.headers as Record<string, string>) ?? {}) }
+	});
 	let body: unknown = null;
 	try {
 		body = await res.json();
@@ -103,7 +106,7 @@ describe('flex_price + disponible (db)', () => {
 		});
 		expect(p.status).toBe(400);
 	});
-	gate('autor alterna ambos y ajena es 404', async () => {
+	gate('autor alterna ambos y ajena es 403 (guard único)', async () => {
 		const auth = { 'content-type': 'application/json', cookie };
 		const e = await req(`/postas/${postaId}`, {
 			method: 'PATCH',
@@ -122,7 +125,7 @@ describe('flex_price + disponible (db)', () => {
 			headers: { 'content-type': 'application/json', cookie: cookie2 },
 			body: JSON.stringify({ flex_price: false })
 		});
-		expect(ajena.status).toBe(404);
+		expect(ajena.status).toBe(403);
 	});
 	gate('editar con coerce inválida es 400', async () => {
 		const e = await req(`/postas/${postaId}`, {

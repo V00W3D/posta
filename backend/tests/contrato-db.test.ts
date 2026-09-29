@@ -19,7 +19,10 @@ async function req(
 	path: string,
 	init: RequestInit = {}
 ): Promise<{ status: number; body: unknown; headers: Headers }> {
-	const res = await app.request(path, init);
+	const res = await app.request(path, {
+		...init,
+		headers: { origin: 'http://localhost:1420', ...((init.headers as Record<string, string>) ?? {}) }
+	});
 	let body: unknown = null;
 	try {
 		body = await res.json();

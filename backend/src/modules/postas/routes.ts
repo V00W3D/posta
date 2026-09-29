@@ -22,25 +22,46 @@ import { plantillaHandler } from './controllers/plantilla.ts';
 import { zonasHandler } from './controllers/zonas.ts';
 import { zonaVerificarHandler } from './controllers/zona-verificar.ts';
 
-import { requerirSesion } from '../auth/guard.ts';
+import { exigirOrigen, requerirDueño, requerirSesion } from '../auth/guard.ts';
+import { dueñoDePosta } from './services/autoria.ts';
+
+// La posta es pública: inexistente es 404 y ajena es 403 (un solo guard).
+const soloAutor = requerirDueño(dueñoDePosta);
 
 export function postasRoutes(): Hono {
 	const app = new Hono();
 	app.get('/postas', ...listarHandler);
 	app.get('/postas/:id', ...verHandler);
-	app.post('/postas', requerirSesion, ...crear);
-	app.patch('/postas/:id', requerirSesion, ...editarHandler);
-	app.patch('/postas/:id/posicion', requerirSesion, ...posicionHandler);
-	app.patch('/postas/:id/resolver', requerirSesion, ...resolverHandler);
-	app.delete('/postas/:id', requerirSesion, ...borrarHandler);
+	app.post('/postas', exigirOrigen, requerirSesion, ...crear);
+	app.patch('/postas/:id', exigirOrigen, requerirSesion, soloAutor, ...editarHandler);
+	app.patch(
+		'/postas/:id/posicion',
+		exigirOrigen,
+		requerirSesion,
+		soloAutor,
+		...posicionHandler
+	);
+	app.patch(
+		'/postas/:id/resolver',
+		exigirOrigen,
+		requerirSesion,
+		soloAutor,
+		...resolverHandler
+	);
+	app.delete('/postas/:id', exigirOrigen, requerirSesion, soloAutor, ...borrarHandler);
 	app.get('/postas/:id/mensajes', requerirSesion, ...mensajesListarHandler);
-	app.post('/postas/:id/mensajes', requerirSesion, ...mensajesCrearHandler);
-	app.post('/postas/:id/encuentro', requerirSesion, ...encuentroHandler);
-	app.post('/postas/:id/adherir', requerirSesion, ...adherirHandler);
-	app.delete('/postas/:id/adherir/:tipo', requerirSesion, ...quitarAdhesionHandler);
-	app.post('/postas/:id/guardar', requerirSesion, ...guardarHandler);
-	app.post('/postas/:id/reportar', requerirSesion, ...reportarHandler);
-	app.delete('/postas/:id/guardar', requerirSesion, ...quitarGuardadoHandler);
+	app.post('/postas/:id/mensajes', exigirOrigen, requerirSesion, ...mensajesCrearHandler);
+	app.post('/postas/:id/encuentro', exigirOrigen, requerirSesion, ...encuentroHandler);
+	app.post('/postas/:id/adherir', exigirOrigen, requerirSesion, ...adherirHandler);
+	app.delete(
+		'/postas/:id/adherir/:tipo',
+		exigirOrigen,
+		requerirSesion,
+		...quitarAdhesionHandler
+	);
+	app.post('/postas/:id/guardar', exigirOrigen, requerirSesion, ...guardarHandler);
+	app.post('/postas/:id/reportar', exigirOrigen, requerirSesion, ...reportarHandler);
+	app.delete('/postas/:id/guardar', exigirOrigen, requerirSesion, ...quitarGuardadoHandler);
 	app.get('/cuenta/guardados', requerirSesion, ...guardadosListarHandler);
 	app.get('/categorias', ...categoriasHandler);
 	app.get('/plantillas/:categoria', ...plantillaHandler);

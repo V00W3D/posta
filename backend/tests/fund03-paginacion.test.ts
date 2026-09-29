@@ -154,7 +154,7 @@ describe('listados reales rechazan query inválida', () => {
 		if (!ap) return;
 		const l = await app.request('/login', {
 			method: 'POST',
-			headers: { 'content-type': 'application/json' },
+			headers: { 'content-type': 'application/json', origin: 'http://localhost:1420' },
 			body: JSON.stringify({ identity: au, password: ap })
 		});
 		if (l.status !== 200) return;

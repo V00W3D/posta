@@ -33,7 +33,7 @@ describe('salud', () => {
 		const res = await app.request('/register', {
 			method: 'POST',
 			body: JSON.stringify({}),
-			headers: { 'content-type': 'application/json' }
+			headers: { 'content-type': 'application/json', origin: 'http://localhost:1420' }
 		});
 		expect(res.status).toBe(400);
 		const body = await res.json();

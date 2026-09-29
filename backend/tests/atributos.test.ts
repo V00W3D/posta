@@ -42,7 +42,10 @@ const app = createApp();
 const suf = Math.random().toString(36).slice(2, 8);
 
 async function req(path: string, init: RequestInit = {}) {
-	const res = await app.request(path, init);
+	const res = await app.request(path, {
+		...init,
+		headers: { origin: 'http://localhost:1420', ...((init.headers as Record<string, string>) ?? {}) }
+	});
 	let body: unknown = null;
 	try {
 		body = await res.json();

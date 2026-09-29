@@ -15,31 +15,35 @@ import { requerirSesion, exigirOrigen } from './guard.ts';
 
 export function authRoutes(): Hono {
 	const app = new Hono();
-	app.post('/register', ...registerHandler);
-	app.post('/login', ...loginHandler);
+	app.post('/register', exigirOrigen, ...registerHandler);
+	app.post('/login', exigirOrigen, ...loginHandler);
 	app.get('/auth/me', requerirSesion, ...meHandler);
+	app.post('/logout', exigirOrigen, requerirSesion, ...logoutHandler);
 	app.post(
-		'/logout',
-		(c, next) => {
-			exigirOrigen(c);
-			return next();
-		},
+		'/verify/email/request',
+		exigirOrigen,
 		requerirSesion,
-		...logoutHandler
+		...verifyRequest('verify_email')
 	);
-	app.post('/verify/email/request', requerirSesion, ...verifyRequest('verify_email'));
-	app.post('/verify/phone/request', requerirSesion, ...verifyRequest('verify_phone'));
+	app.post(
+		'/verify/phone/request',
+		exigirOrigen,
+		requerirSesion,
+		...verifyRequest('verify_phone')
+	);
 	app.post(
 		'/verify/email/confirm',
+		exigirOrigen,
 		requerirSesion,
 		...verifyConfirm('verify_email', 'vemail')
 	);
 	app.post(
 		'/verify/phone/confirm',
+		exigirOrigen,
 		requerirSesion,
 		...verifyConfirm('verify_phone', 'vphone')
 	);
-	app.post('/recovery/request', ...recoveryRequestHandler);
-	app.post('/recovery/reset', ...recoveryResetHandler);
+	app.post('/recovery/request', exigirOrigen, ...recoveryRequestHandler);
+	app.post('/recovery/reset', exigirOrigen, ...recoveryResetHandler);
 	return app;
 }
