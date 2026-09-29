@@ -1,7 +1,7 @@
 // TYPE: Declarative/Data
 // ROLE: Schema Drizzle fuente de verdad de las tablas (DDL vía drizzle/ + db:migrate).
 // RESPONSIBILITY: Declarar las 15 tablas del dominio para tipar queries y generar migraciones.
-// DEFINES: roles, sexes, categorias, zones, users, user_names, user_atributos, tokens, postas, posta_items, posta_mensajes, posta_guardados, posta_adhesiones, posta_reportes, plantillas.
+// DEFINES: roles, sexes, categorias, zones, users, user_names, user_atributos, tokens, parcelas, postas, posta_items, posta_mensajes, posta_guardados, posta_adhesiones, posta_reportes, plantillas.
 // NOTA FUND-07: posta_borradores y posta_borrador_mensajes se eliminaron (sin uso, sin asistente de IA);
 // pos_x/pos_y de postas se CONSERVAN: PATCH /postas/:id/posicion y el mover del frontend los usan.
 
@@ -262,4 +262,34 @@ export const plantillas = pgTable('plantillas', {
 		.references(() => categorias.id, { onDelete: 'cascade' }),
 	esquema: jsonb('esquema').notNull(),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+});
+
+// Parcelas persistentes de la ciudad (MAPA-01): cada caja aloja un ocupante.
+// Grilla sin ancho fijo: x/y crecen sin tope (sin COLUMNAS fijas en DB).
+export const parcelas = pgTable(
+	'parcelas',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		x: integer('x').notNull(),
+		y: integer('y').notNull(),
+		ocupanteTipo: text('ocupante_tipo').notNull().default('usuario'),
+		ocupanteId: uuid('ocupante_id').references(() => users.id, { onDelete: 'set null' }),
+		estado: text('estado').notNull().default('ocupada'),
+		asignadaAt: timestamp('asignada_at', { withTimezone: true }).notNull().defaultNow(),
+		liberadaAt: timestamp('liberada_at', { withTimezone: true })
+	},
+	(t) => [
+		uniqueIndex('uq_parcelas_xy').on(t.x, t.y),
+		uniqueIndex('uq_parcelas_ocupante').on(t.ocupanteTipo, t.ocupanteId),
+		index('idx_parcelas_xy').on(t.x, t.y),
+		index('idx_parcelas_estado').on(t.estado)
+	]
+);
+
+// Contador de la grilla (MAPA-01): una sola fila (id=1); proximo = próximo x
+// libre de la fila y=0. El UPDATE ... RETURNING serializa altas concurrentes
+// con el lock de fila (sin asesora ni LOCK TABLE).
+export const ciudadSeq = pgTable('ciudad_seq', {
+	id: smallint('id').primaryKey().default(1),
+	proximo: integer('proximo').notNull().default(0)
 });

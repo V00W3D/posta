@@ -15,6 +15,20 @@
       "when": 1790646821322,
       "tag": "0001_register_ci",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790649860861,
+      "tag": "0003_parcelas",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1790650652665,
+      "tag": "0004_ciudad_seq",
+      "breakpoints": true
     }
   ]
 }

@@ -833,7 +833,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### MAPA-01 — Parcelas persistentes: cada caja aloja a un usuario o a un grupo
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 5 · **Depende de:** FUND-07, AUTH-01
+**Estado:** Done · **Alcance:** TFI · **Horas:** 5 · **Depende de:** FUND-07, AUTH-01
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `ciudad()` ordena usuarios activos por `created_at` y le asigna a cada uno `plotDe(i)`, con 32 columnas fijas. **Problema:** el plot es el índice en la lista, así que dar de baja a un usuario mueve de caja a todos los posteriores.

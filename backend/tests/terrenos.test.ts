@@ -27,7 +27,7 @@ describe('parcelas + feed + ciudad (db)', () => {
 	let cookie = '';
 	const U = `terr_${suf}`;
 	const P = 'Clave1234!';
-	gate('register deja la parcela sin nombre (solo username)', async () => {
+	gate('register asigna parcela persistente (ya no plotDe por índice)', async () => {
 		const r = await req('/register', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
@@ -51,7 +51,14 @@ describe('parcelas + feed + ciudad (db)', () => {
 		const mio = (plots.body as Array<{ username: string; plot: { x: number; y: number }; n_postas: number }>).find(
 			(p) => p.username === U
 		);
-		expect(mio?.plot).toEqual(plotDe((plots.body as Array<unknown>).findIndex((p) => (p as { username: string }).username === U)));
+		// MAPA-01: la parcela es persistente (tabla parcelas), no el índice en la lista.
+		expect(typeof mio?.plot.x).toBe('number');
+		expect(typeof mio?.plot.y).toBe('number');
+		const otra = await req('/world/plots');
+		const mio2 = (otra.body as typeof plots.body as Array<{ username: string; plot: { x: number; y: number } }>).find(
+			(p) => p.username === U
+		);
+		expect(mio2?.plot).toEqual(mio?.plot);
 	});
 	gate('PATCH /cuenta/terreno ya no existe (404)', async () => {
 		const r404 = await req('/cuenta/terreno', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ terreno_nombre: 'X' }) });

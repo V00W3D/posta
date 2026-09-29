@@ -9,14 +9,15 @@ import { orm } from '../../../config/pgsql.ts';
 import { roles, sexes, userNames, users } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
 import { normalizarRegister, type RegisterInput } from '../contracts/register.ts';
+import { asignarParcela } from '../../world/parcelas.ts';
 
 // 409 con el campo que choca (el envelope pone code CONFLICT; el campo viaja
 // en el message, igual que el resto del backend). Se chequea username antes
 // que email para un campo determinista cuando chocan ambos.
-// NOTA MAPA-01: la parcela del usuario aún no existe (sin tabla `parcelas`);
-// cuando exista se asigna en esta misma transacción. No se hace nada acá.
+// NOTA MAPA-01: la parcela se asigna en esta misma transacción (primera
+// celda libre con bloqueo; ver world/parcelas.ts).
 
-// Crea la cuenta (sin sesión); devuelve el user_id.
+// Crea la cuenta (sin sesión) y su parcela; devuelve el user_id.
 export async function registrar(input: RegisterInput): Promise<string> {
 	const norm = normalizarRegister(input);
 	if (norm.last_names.length === 0)
@@ -88,6 +89,8 @@ export async function registrar(input: RegisterInput): Promise<string> {
 		for (const [k, n, p] of nombres) {
 			await t.insert(userNames).values({ userId: u.id, kind: k, name: n, position: p });
 		}
+		// Grupos no existen (GRUP-01): solo usuarios (comentario, sin rama).
+		await asignarParcela(t, u.id);
 		return u.id as string;
 	});
 	console.info(JSON.stringify({ evento: 'usuario registrado', ...{ userId } }));

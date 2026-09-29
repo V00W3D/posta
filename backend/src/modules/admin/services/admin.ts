@@ -9,6 +9,7 @@ import { HTTPException } from 'hono/http-exception';
 import { roles, users } from '../../../schema.ts';
 
 import { ROL } from 'posta-shared';
+import { liberarParcela } from '../../world/parcelas.ts';
 
 // Texto único del contrato para rol inválido (lo usan la validación previa y el resguardo post-lookup).
 const ROL_INVALIDO = `Datos inválidos: role vale ${ROL.join(' o ')}`;
@@ -92,17 +93,21 @@ export async function cambiarRol(id: string, roleRaw: string): Promise<Record<st
 	return fila as Record<string, unknown>;
 }
 
-// Baja lógica; al último admin es 409.
+// Baja lógica; al último admin es 409. Libera la parcela sin mover a nadie:
+// AUTH-12 no existe (sin motivo de baja) → se deja 'reservada' (ver parcelas.ts).
 export async function darDeBaja(id: string): Promise<void> {
 	if (await esUltimoAdmin(id)) {
 		throw new HTTPException(409, {
 			message: 'no podés borrar al último admin, pasale primero el rol a otro'
 		});
 	}
-	const devueltas = await orm()
-		.update(users)
-		.set({ deletedAt: sql`now()` })
-		.where(and(eq(users.id, id), eq(users.deleted, false)))
-		.returning({ id: users.id });
-	if (devueltas.length === 0) throw new HTTPException(404, { message: 'No encontrado' });
+	await orm().transaction(async (t) => {
+		const devueltas = await t
+			.update(users)
+			.set({ deleted: true, deletedAt: sql`now()` })
+			.where(and(eq(users.id, id), eq(users.deleted, false)))
+			.returning({ id: users.id });
+		if (devueltas.length === 0) throw new HTTPException(404, { message: 'No encontrado' });
+		await liberarParcela(t, id);
+	});
 }
