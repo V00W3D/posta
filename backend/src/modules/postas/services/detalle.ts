@@ -4,31 +4,44 @@
 // MAIN OPERATION: verPosta — detalle; falla si (404 formato ajeno o inexistente).
 
 import { HTTPException } from 'hono/http-exception';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
-import { postas } from '../../../schema.ts';
+import { postaGuardados } from '../../../schema.ts';
 import { itemsDe, postaDetallePorId, postaJson } from './store.ts';
 import { conteosDe, miasDe, viveEnDe } from './adhesiones.ts';
+import { registrarVista } from './vistas.ts';
 
-// Detalle público (vigente aunque resuelta); 404 sin oráculo.
-// Cada lectura suma una vista (+1) antes de devolver.
-// userId opcional: sin sesión mis_adhesiones es [].
+// Detalle público (vigente aunque resuelta); 404 único sin oráculo:
+// inexistente, borrada, vencida o invisible (PRIV-01 inexistente: sin filtro extra) dan el mismo 404.
+// La vista cuenta 1 vez por visitante cada 24h (nunca el autor); la lectura
+// sale primero y la escritura no la bloquea (se suma después de leer).
+// userId opcional: sin sesión mis_adhesiones es [] y guardada es false.
 export async function verPosta(
 	id: string,
-	userId: string | null = null
+	userId: string | null = null,
+	ip = 'unknown'
 ): Promise<Record<string, unknown>> {
 	const r = await postaDetallePorId(id);
 	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
-	await orm().update(postas).set({ vistas: sql`${postas.vistas} + 1` }).where(eq(postas.id, id));
-	const [conteos, mias, vive] = await Promise.all([
+	const [conteos, mias, vive, guardada] = await Promise.all([
 		conteosDe([id]),
 		userId ? miasDe(userId, [id]) : Promise.resolve({} as Record<string, string[]>),
-		viveEnDe([r.author_id])
+		viveEnDe([r.author_id]),
+		userId
+			? orm()
+					.select({ id: postaGuardados.id })
+					.from(postaGuardados)
+					.where(and(eq(postaGuardados.postaId, id), eq(postaGuardados.userId, userId)))
+					.limit(1)
+			: Promise.resolve([])
 	]);
+	const sumo = await registrarVista(id, r.author_id, userId, ip);
+	const vistas = r.vistas + (sumo ? 1 : 0);
 	return {
-		...postaJson({ ...r, vistas: r.vistas + 1 }, await itemsDe(id)),
+		...postaJson({ ...r, vistas }, await itemsDe(id)),
 		adhesiones: conteos[id] ?? {},
 		mis_adhesiones: userId ? (mias[id] ?? []) : [],
+		guardada: userId ? guardada.length > 0 : false,
 		author_vive_en: vive[r.author_id] ?? null
 	};
 }

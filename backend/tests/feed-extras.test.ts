@@ -34,12 +34,12 @@ describe('vistas + guardados + feed (db)', () => {
 		postaId = (p.body as { id: string }).id;
 		expect(postaId).toBeTruthy();
 	});
-	gate('detalle expone vistas y suma +1 por lectura', async () => {
+	gate('detalle expone vistas y suma 1 por visitante cada 24h (POST-02)', async () => {
 		const d1 = await req(`/postas/${postaId}`);
 		expect(d1.status).toBe(200);
 		expect(typeof (d1.body as { vistas: number }).vistas).toBe('number');
 		const d2 = await req(`/postas/${postaId}`);
-		expect((d2.body as { vistas: number }).vistas).toBe((d1.body as { vistas: number }).vistas + 1);
+		expect((d2.body as { vistas: number }).vistas).toBe((d1.body as { vistas: number }).vistas);
 	});
 	gate('guardar idempotente 201/200, lista propia y quitar 204', async () => {
 		const auth = { 'content-type': 'application/json', cookie };

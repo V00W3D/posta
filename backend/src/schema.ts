@@ -255,6 +255,21 @@ export const postaReportes = pgTable(
 	(t) => [uniqueIndex('uq_posta_reportes_posta_reporter').on(t.postaId, t.reporterId)]
 );
 
+// POST-02: una fila por visitante cada 24h (visitante = u:<userId> o ip:<hmac>;
+// la IP jamás va en claro). Si insertar falla por único, la vista ya contó.
+export const postaVistas = pgTable(
+	'posta_vistas',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		postaId: uuid('posta_id')
+			.notNull()
+			.references(() => postas.id, { onDelete: 'cascade' }),
+		visitante: text('visitante').notNull(),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [uniqueIndex('uq_posta_vistas_posta_visitante').on(t.postaId, t.visitante)]
+);
+
 export const plantillas = pgTable('plantillas', {
 	id: uuid('id').primaryKey().defaultRandom(),
 	categoriaId: uuid('categoria_id')
