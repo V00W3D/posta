@@ -1,17 +1,14 @@
 <script lang="ts">
 	/**
 	 * @component UserCasaPage
-	 * @description Casa de un user: foto, username, bio breve (solo si
-	 *              tiene, sin placeholder) y terreno, atributos visibles y
-	 *              con FeedCard). Sin chat directo con el user: para
-	 *              hablarle se usa el chat de una de sus postas (sin
-	 *              endpoint nuevo). 404 honesto si el username no existe.
+	 * @description Casa de un user desde el perfil público único: foto,
+	 *              username, bio, atributos visibles y postas del autor.
+	 *              404 honesto si no existe o está borrado.
 	 */
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { createResource } from '$lib/core/async.svelte';
-	import { worldApi } from '$lib/features/world/api';
+	import { worldApi, type PerfilPublico } from '$lib/features/world/api';
 	import type { Posta } from '$lib/domain/posta';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -21,17 +18,33 @@
 	import VerificadoBadge from '$lib/features/world/VerificadoBadge.svelte';
 
 	let username = $derived(page.params.username ?? '');
-	const ciudad = createResource(worldApi.plots);
-
+	let perfil = $state<PerfilPublico | null>(null);
+	let cargando = $state(true);
+	let noExiste = $state(false);
+	let falloRed = $state(false);
 	let postas: Posta[] = $state([]);
 	let cargandoPostas = $state(true);
-	let atributos: Array<{ clave: string; valor: string }> = $state([]);
-
-	let parcela = $derived((ciudad.data ?? []).find((p) => p.username === username) ?? null);
-	let perfil: import('$lib/features/world/api').PerfilPublico | null = $state(null);
 	let inicial = $derived(username.trim().charAt(0).toUpperCase() || '?');
-	let fotoCasa = $derived(urlSegura(parcela?.foto_url ?? null));
-	let bioCasa = $derived(parcela?.bio?.trim() ? parcela.bio.trim() : null);
+	let fotoCasa = $derived(urlSegura(perfil?.foto_url ?? null));
+	let bioCasa = $derived(perfil?.bio?.trim() ? perfil.bio.trim() : null);
+
+	// Propósito: un solo perfilPublicoDe trae foto, bio y visibles; decide
+	// 404 (no existe/borrado) vs reintento (red). Si falla, nada se muestra.
+	async function cargarPerfil() {
+		cargando = true;
+		noExiste = false;
+		falloRed = false;
+		try {
+			perfil = await worldApi.perfilDe(username);
+		} catch (e) {
+			perfil = null;
+			if (e instanceof Error && 'status' in e && (e as { status: number }).status === 404)
+				noExiste = true;
+			else falloRed = true;
+		} finally {
+			cargando = false;
+		}
+	}
 
 	// Propósito: trae hasta 100 del feed global y filtra por autor (el
 	// backend no pagina por autor). Si falla, la casa igual se muestra.
@@ -44,7 +57,9 @@
 				const segundo = await worldApi.feed(50, 50);
 				todas = [...primero, ...segundo];
 			}
-			postas = todas.filter((p) => p.author_username === username);
+			postas = todas.filter(
+				(p) => p.author_username.toLowerCase() === username.toLowerCase()
+			);
 		} catch {
 			postas = [];
 		} finally {
@@ -53,18 +68,9 @@
 	}
 
 	onMount(() => {
-		void ciudad.load().then(() => {
-			void cargarPostas();
-			if (username) {
-				worldApi
-					.atributosDe(username)
-					.then((a) => (atributos = a))
-					.catch(() => (atributos = []));
-				worldApi
-					.perfilDe(username)
-					.then((p) => (perfil = p))
-					.catch(() => (perfil = null));
-			}
+		void cargarPerfil().then(() => {
+			if (perfil) void cargarPostas();
+			else cargandoPostas = false;
 		});
 	});
 </script>
@@ -80,22 +86,22 @@
 		← Volver al mapa
 	</button>
 
-	{#if ciudad.loading}
+	{#if cargando}
 		<div class="mt-3 flex flex-col gap-3" aria-busy="true">
 			<Skeleton variant="rect" height="120px" />
 			<Skeleton variant="text" width="40%" />
 		</div>
-	{:else if ciudad.error}
+	{:else if falloRed}
 		<div class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-8 text-center">
-			<p class="font-display text-lg font-bold text-ink-900">No se pudo cargar la ciudad</p>
+			<p class="font-display text-lg font-bold text-ink-900">No se pudo cargar el perfil</p>
 			<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">
 				Revisá tu conexión y probá de nuevo.
 			</p>
 			<div class="mt-4 flex justify-center">
-				<Button variant="brand" onclick={() => ciudad.reload()}>Reintentar</Button>
+				<Button variant="brand" onclick={() => cargarPerfil()}>Reintentar</Button>
 			</div>
 		</div>
-	{:else if !parcela}
+	{:else if noExiste || !perfil}
 		<div class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-8 text-center">
 			<p class="font-display text-lg font-bold text-ink-900">Acá no hay ninguna casa</p>
 			<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">
@@ -107,12 +113,12 @@
 			</div>
 		</div>
 	{:else}
-		<section class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-5" aria-label={`Casa de ${username}`}>
+		<section class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-5" aria-label={`Casa de ${perfil.username}`}>
 			<div class="flex items-center gap-3">
 				{#if fotoCasa}
 					<img
 						src={fotoCasa}
-						alt={`Foto de ${username}`}
+						alt={`Foto de ${perfil.username}`}
 						class="h-14 w-14 shrink-0 rounded-full border border-ink-300 object-cover"
 					/>
 				{:else}
@@ -125,27 +131,24 @@
 				{/if}
 				<div class="min-w-0">
 					<h1 class="flex items-center gap-1.5 truncate font-display text-2xl font-black text-ink-900">
-						{username}
-						<EmpresaBadge tipo={perfil?.tipo_cuenta} />
-						<VerificadoBadge mostrar={Boolean(perfil?.email_verificado || perfil?.telefono_verificado)} />
+						{perfil.username}
+						<EmpresaBadge tipo={perfil.tipo_cuenta} />
+						<VerificadoBadge mostrar={Boolean(perfil.email_verificado || perfil.telefono_verificado)} />
 					</h1>
 				</div>
 			</div>
 			{#if bioCasa}
 				<p class="mt-2 text-body text-ink-800">{bioCasa}</p>
 			{/if}
-			{#if atributos.length > 0}
+			{#if perfil.atributos.length > 0}
 				<ul class="mt-3 flex flex-wrap gap-2" aria-label="Datos visibles">
-					{#each atributos as a (a.clave)}
+					{#each perfil.atributos as a (a.clave)}
 						<li class="rounded-full border border-ink-300 bg-paper px-2 py-1 text-caption text-ink-700">
 							{a.clave}: {a.valor}
 						</li>
 					{/each}
 				</ul>
 			{/if}
-			<p class="mt-3 text-caption text-ink-700">
-				{parcela.n_postas === 1 ? '1 posta publicada' : `${parcela.n_postas} postas publicadas`}
-			</p>
 			{#if postas.length > 0}
 				<p class="mt-3 text-body text-ink-700">
 					Para hablarle, abrí una de sus postas y escribile en el chat de ahí.
@@ -158,7 +161,7 @@
 		</section>
 
 		<h2 id="postas" class="mt-5 mb-2 font-display text-lg font-bold text-ink-900">
-			Postas de {username}
+			Postas de {perfil.username}
 		</h2>
 		{#if cargandoPostas}
 			<div class="flex flex-col gap-3" aria-busy="true">
@@ -167,7 +170,7 @@
 			</div>
 		{:else if postas.length === 0}
 			<p class="rounded-md border border-dashed border-ink-300 bg-paper-raised p-6 text-center text-body text-ink-600">
-				{username} todavía no publicó nada.
+				{perfil.username} todavía no publicó nada.
 			</p>
 		{:else}
 			<div class="flex flex-col gap-3">

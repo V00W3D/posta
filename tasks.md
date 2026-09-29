@@ -690,7 +690,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### PERF-01 — Ver el perfil público de un usuario
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-03
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-03
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `GET /usuarios/:username/perfil` devuelve `{username, foto_url, bio, tipo_cuenta, atributos}`; `routes/user/[username]/+page.svelte`. El select del perfil está en el controlador y otra copia en `ciudad()`.

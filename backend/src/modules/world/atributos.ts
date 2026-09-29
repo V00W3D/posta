@@ -43,9 +43,9 @@ export async function atributosPropios(userId: string): Promise<Atributo[]> {
 	return filas;
 }
 
-/** Atributos públicos de un username (solo visibles); username inexistente → 404. */
+/** Atributos públicos de un username (solo visibles; case-insensitive); inexistente o borrado → 404. */
 export async function atributosPublicos(username: string): Promise<Atributo[]> {
-	const u = await orm().select({ id: users.id }).from(users).where(and(eq(users.username, username), eq(users.deleted, false))).limit(1);
+	const u = await orm().select({ id: users.id }).from(users).where(sql`lower(${users.username}) = lower(${username}) AND ${users.deleted} = false`).limit(1);
 	const row = u[0];
 	if (!row) throw new HTTPException(404, { message: 'No encontrado' });
 	return orm()

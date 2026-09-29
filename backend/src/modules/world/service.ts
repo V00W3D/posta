@@ -4,6 +4,7 @@
 // MAIN OPERATION: plotDe convierte un índice en coordenadas; ciudad lista usuarios con su plot.
 
 import { asc, eq, sql } from 'drizzle-orm';
+import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../config/pgsql.ts';
 import { postas, users } from '../../schema.ts';
 import { visiblesPorUsuario, type Atributo } from './atributos.ts';
@@ -26,8 +27,50 @@ export interface Parcela {
 	atributos: Array<{ clave: string; valor: string }>;
 }
 
+export interface PerfilPublico {
+	username: string;
+	foto_url: string | null;
+	bio: string | null;
+	tipo_cuenta: string;
+	email_verificado: boolean;
+	telefono_verificado: boolean;
+	atributos: Array<{ clave: string; valor: string }>;
+}
+
+// Propósito: única fuente del perfil público (perfil, tarjeta del mapa y
+// listado la usan). Busca case-insensitive, excluye borradas y jamás expone
+// email/teléfono/sexo/ocultos. PRIV-01 no existe: sin filtro extra (comentario).
+export async function perfilPublicoDe(username: string): Promise<PerfilPublico> {
+	const db = orm();
+	const u = await db
+		.select({
+			id: users.id,
+			username: users.username,
+			fotoUrl: users.fotoUrl,
+			bio: users.bio,
+			tipoCuenta: users.tipoCuenta,
+			vemail: users.vemail,
+			vphone: users.vphone
+		})
+		.from(users)
+		.where(sql`lower(${users.username}) = lower(${username}) AND ${users.deleted} = false`)
+		.limit(1);
+	const row = u[0];
+	if (!row) throw new HTTPException(404, { message: 'No encontrado' });
+	const visibles = await visiblesPorUsuario([row.id]);
+	return {
+		username: row.username,
+		foto_url: row.fotoUrl ?? null,
+		bio: row.bio ?? null,
+		tipo_cuenta: row.tipoCuenta ?? 'persona',
+		email_verificado: row.vemail != null,
+		telefono_verificado: row.vphone != null,
+		atributos: (visibles.get(row.id) ?? []).map((a) => ({ clave: a.clave, valor: a.valor }))
+	};
+}
+
 // Ciudad ordenada por creación: el índice en ese orden define el plot.
-// Suma campo aditivo atributos (solo visibles) para agrupar sin N requests.
+// Reusa la proyección pública (foto, bio, visibles) sin copiar el select.
 export async function ciudad(): Promise<Parcela[]> {
 	const filas = await orm()
 		.select({
