@@ -71,9 +71,21 @@ describe('adhesiones + sociales (db)', () => {
 		const q2 = await req(`/postas/${postaId}/adherir/me_sumo`, { method: 'DELETE', headers: auth });
 		expect(q2.status).toBe(204);
 		// re-adhiere para los conteos
-		await req(`/postas/${postaId}/adherir`, { method: 'POST', headers: auth, body: JSON.stringify({ tipo: 'voy' }) });
+		await req(`/postas/${postaId}/adherir`, { method: 'POST', headers: auth, body: JSON.stringify({ tipo: 'me_sumo' }) });
 		const auth2 = { 'content-type': 'application/json', cookie: cookie2 };
-		await req(`/postas/${postaId}/adherir`, { method: 'POST', headers: auth2, body: JSON.stringify({ tipo: 'voy' }) });
+		await req(`/postas/${postaId}/adherir`, { method: 'POST', headers: auth2, body: JSON.stringify({ tipo: 'me_sumo' }) });
+	});
+	gate('verbo fuera de categoría es 400', async () => {
+		const auth = { 'content-type': 'application/json', cookie };
+		const r = await req(`/postas/${postaId}/adherir`, { method: 'POST', headers: auth, body: JSON.stringify({ tipo: 'voy' }) });
+		expect(r.status).toBe(400);
+	});
+	gate('monto solo con ofrecer y decimal positivo', async () => {
+		const auth = { 'content-type': 'application/json', cookie };
+		const conMonto = await req(`/postas/${postaId}/adherir`, { method: 'POST', headers: auth, body: JSON.stringify({ tipo: 'me_sumo', monto: '100' }) });
+		expect(conMonto.status).toBe(400);
+		const malMonto = await req(`/postas/${postaId}/adherir`, { method: 'POST', headers: auth, body: JSON.stringify({ tipo: 'difundir', monto: '12.345' }) });
+		expect(malMonto.status).toBe(400);
 	});
 	gate('feed y detalle traen sociales', async () => {
 		const auth = { cookie };
@@ -81,8 +93,8 @@ describe('adhesiones + sociales (db)', () => {
 		expect(f.status).toBe(200);
 		const item = (f.body as Array<Record<string, unknown>>).find((i) => i['id'] === postaId) as Record<string, unknown>;
 		expect(item).toBeTruthy();
-		expect((item['adhesiones'] as Record<string, number>)['voy']).toBe(2);
-		expect(item['mis_adhesiones']).toContain('voy');
+		expect((item['adhesiones'] as Record<string, number>)['me_sumo']).toBe(2);
+		expect(item['mis_adhesiones']).toContain('me_sumo');
 		expect(typeof item['categoria_accent']).toBe('string');
 		expect(typeof item['categoria_icon']).toBe('string');
 		expect(item['precio']).toBe('$100');
@@ -90,7 +102,7 @@ describe('adhesiones + sociales (db)', () => {
 		expect('author_vive_en' in item).toBe(true);
 		const d = await req(`/postas/${postaId}`, { headers: auth });
 		expect(d.status).toBe(200);
-		expect((d.body as Record<string, unknown>)['mis_adhesiones']).toContain('voy');
+		expect((d.body as Record<string, unknown>)['mis_adhesiones']).toContain('me_sumo');
 		const sin = await req(`/postas/${postaId}`);
 		expect((sin.body as Record<string, unknown>)['mis_adhesiones']).toEqual([]);
 	});

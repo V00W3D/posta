@@ -10,7 +10,7 @@
 	 */
 	import { goto } from '$app/navigation';
 	import { postasApi, adhesionesApi } from '$lib/features/postas/api';
-	import { verboResolver, porVencer } from '$lib/domain/posta';
+	import { verboResolver, porVencer, verbosDe, ETIQUETAS_VERBO } from '$lib/domain/posta';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { haceRelativo } from '$lib/utils/format';
@@ -80,6 +80,10 @@
 	let esVenta = $derived(posta.categoria === 'venta_oferta');
 	let esFlex = $derived(esVenta && posta.flex_price === true);
 	let noDisponible = $derived(esVenta && posta.disponible === false);
+	// Propósito: qué verbos muestra cada categoría lo decide la tabla única
+	// de posta-shared (verbosDe); acá solo se renderiza, no se duplica.
+	let verbos = $derived(verbosDe(posta.categoria));
+	let etiquetaVerbo = $derived((t: string) => (ETIQUETAS_VERBO as Record<string, string>)[t] ?? t);
 
 	function metricaDe(cat: string, p: Posta, c: Record<string, number>): string {
 		const vistas = `${p.vistas ?? 0} vistas`;
@@ -128,6 +132,15 @@
 		} finally {
 			actuando = null;
 		}
+	}
+
+	// Propósito: `ofrecer` lleva monto opcional; se pide con un diálogo
+	// simple y el backend valida el decimal (400 si no corresponde).
+	// Efecto: adhiere con monto o avisa y no llama.
+	async function ofrecer() {
+		const monto = prompt('¿Cuánto ofrecés? (número mayor a 0, hasta 2 decimales)');
+		if (monto === null) return;
+		await toggle('ofrecer', monto.trim() || undefined);
 	}
 
 	function irChat() {
@@ -331,47 +344,20 @@
 		{/if}
 
 		<div class="mt-1 flex flex-wrap items-center gap-2 border-t border-ink-200 pt-1">
-			{#if posta.categoria === 'venta_oferta'}
-				<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" onclick={irChat}>Preguntar</button>
-				<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" aria-pressed={tiene('interesa') ? 'true' : 'false'} disabled={actuando === 'interesa'} onclick={() => toggle('interesa')}>
-					{tiene('interesa') ? `Interesado (${n('interesa')})` : 'Me interesa'}
-				</button>
-			{:else if posta.categoria === 'objetos_perdidos'}
-				<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" aria-pressed={tiene('lo_vi') ? 'true' : 'false'} disabled={actuando === 'lo_vi'} onclick={() => toggle('lo_vi')}>
-					{tiene('lo_vi') ? `Visto (${n('lo_vi')})` : 'Lo vi'}
-				</button>
-				<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" aria-pressed={tiene('lo_tengo') ? 'true' : 'false'} disabled={actuando === 'lo_tengo'} onclick={() => toggle('lo_tengo')}>
-					{tiene('lo_tengo') ? `Lo tengo (${n('lo_tengo')})` : 'Lo tengo'}
-				</button>
-			{:else if posta.categoria === 'alerta_reporte'}
-				<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" aria-pressed={tiene('confirmo') ? 'true' : 'false'} disabled={actuando === 'confirmo'} onclick={() => toggle('confirmo')}>
-					{tiene('confirmo') ? `Confirmado (${n('confirmo')})` : 'Confirmar'}
-				</button>
-			{:else if posta.categoria === 'ayuda_mutua'}
-				<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" aria-pressed={tiene('puedo_ayudar') ? 'true' : 'false'} disabled={actuando === 'puedo_ayudar'} onclick={() => toggle('puedo_ayudar')}>
-					{tiene('puedo_ayudar') ? `Ayudo (${n('puedo_ayudar')})` : 'Puedo ayudar'}
-				</button>
-				<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" aria-pressed={tiene('difundir') ? 'true' : 'false'} disabled={actuando === 'difundir'} onclick={() => toggle('difundir')}>
-					{tiene('difundir') ? `Difundido (${n('difundir')})` : 'Difundir'}
-				</button>
-			{:else if posta.categoria === 'propuesta'}
-				<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" aria-pressed={tiene('me_sumo') ? 'true' : 'false'} disabled={actuando === 'me_sumo'} onclick={() => toggle('me_sumo')}>
-					{tiene('me_sumo') ? `Sumado (${n('me_sumo')})` : 'Me sumo'}
-				</button>
-				<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" onclick={irChat}>Comentar</button>
-			{:else if posta.categoria === 'servicio'}
-				<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" aria-pressed={tiene('pedir_turno') ? 'true' : 'false'} disabled={actuando === 'pedir_turno'} onclick={() => toggle('pedir_turno')}>
-					{tiene('pedir_turno') ? `Turno pedido (${n('pedir_turno')})` : 'Pedir turno'}
-				</button>
-				<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" aria-pressed={tiene('recomendar') ? 'true' : 'false'} disabled={actuando === 'recomendar'} onclick={() => toggle('recomendar')}>
-					{tiene('recomendar') ? `Recomendado (${n('recomendar')})` : 'Recomendar'}
-				</button>
-			{:else if posta.categoria === 'lugares'}
-				<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" aria-pressed={tiene('voy') ? 'true' : 'false'} disabled={actuando === 'voy'} onclick={() => toggle('voy')}>
-					{tiene('voy') ? `Voy (${n('voy')})` : 'Voy'}
-				</button>
-				<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" onclick={irChat}>Preguntar</button>
-			{:else}
+			{#each verbos as verbo}
+				{#if verbo === 'preguntar'}
+					<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" onclick={irChat}>{etiquetaVerbo(verbo)}</button>
+				{:else if verbo === 'ofrecer'}
+					<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" aria-pressed={tiene('ofrecer') ? 'true' : 'false'} disabled={actuando === 'ofrecer'} onclick={ofrecer}>
+						{tiene('ofrecer') ? `Ofrecido (${n('ofrecer')})` : etiquetaVerbo(verbo)}
+					</button>
+				{:else}
+					<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" aria-pressed={tiene(verbo) ? 'true' : 'false'} disabled={actuando === verbo} onclick={() => toggle(verbo)}>
+						{tiene(verbo) ? `${etiquetaVerbo(verbo)} (${n(verbo)})` : etiquetaVerbo(verbo)}
+					</button>
+				{/if}
+			{/each}
+			{#if verbos.length === 0}
 				<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" onclick={irChat}>Comentar</button>
 			{/if}
 			{#if esMia && !posta.resolved}

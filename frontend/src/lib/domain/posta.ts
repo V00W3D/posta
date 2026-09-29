@@ -191,24 +191,17 @@ export function normalizarEstilo(raw: unknown): PostaEstilo {
 	return { borde, intensidad, textura, fuente, tinta };
 }
 
-/** Tipos de adhesión válidos (POST /postas/:id/adherir). */
-export const TIPOS_ADHESION = [
-	'me_sumo',
-	'voy',
-	'confirmo',
-	'ya_paso',
-	'puedo_ayudar',
-	'difundir',
-	'lo_vi',
-	'lo_tengo',
-	'pedir_turno',
-	'recomendar',
-	'ofrecer',
-	'interesa',
-	'preguntar'
-] as const;
-
-export type TipoAdhesion = (typeof TIPOS_ADHESION)[number];
+/** Tipos de adhesión y tabla categoría→verbos: fuente única en posta-shared. */
+export {
+	TIPOS_ADHESION,
+	VERBOS_POR_CATEGORIA,
+	ETIQUETAS_VERBO,
+	esTipoAdhesion,
+	esVerboDeCategoria,
+	verbosDe,
+	esMontoAdhesion,
+	type TipoAdhesion
+} from 'posta-shared';
 
 /** Verbo de resolución por categoría (etiqueta del botón del autor). */
 export function verboResolver(categoria: string): string {

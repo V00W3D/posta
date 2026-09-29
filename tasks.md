@@ -1394,8 +1394,9 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### POST-07 — Adherir a una posta (verbos por categoría)
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-08, SOC-06
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-08, SOC-06
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
+**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done 2026-09-29
 
 **En el repo hoy:** `POST /postas/:id/adherir` y `DELETE /postas/:id/adherir/:tipo` (`services/adhesiones.ts`) con 13 verbos (`me_sumo`, `voy`, `confirmo`, `ya_paso`, `puedo_ayudar`, `difundir`, `lo_vi`, `lo_tengo`, `pedir_turno`, `recomendar`, `ofrecer`, `interesa`, `preguntar`); `monto` solo con `ofrecer`. El servidor acepta cualquiera de los 13 en cualquier categoría; qué verbos se muestran en cada una lo decide `FeedCard.svelte` a mano. No hay "me gusta" a propósito.
 

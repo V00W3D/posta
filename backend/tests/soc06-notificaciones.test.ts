@@ -41,7 +41,7 @@ describe('notificaciones SOC-06 (db)', () => {
 		const adh = await ca.llamar(`/postas/${pid}/adherir`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ tipo: 'voy' })
+			body: JSON.stringify({ tipo: 'me_sumo' })
 		});
 		expect([200, 201]).toContain(adh.status);
 		const cont2 = await ca.llamar('/notificaciones/contador');
@@ -58,7 +58,7 @@ describe('notificaciones SOC-06 (db)', () => {
 		await cb.llamar(`/postas/${pid}/adherir`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ tipo: 'voy' })
+			body: JSON.stringify({ tipo: 'me_sumo' })
 		});
 		await cb.llamar(`/postas/${pid}/mensajes`, {
 			method: 'POST',

@@ -7,7 +7,7 @@ import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { usuarioDe } from '../../auth/guard.ts';
 import { handler, UuidParam } from '../../../utils/handlers.ts';
-import { adherir, esTipoAdhesion, quitarAdhesion, TIPOS_ADHESION } from '../services/adhesiones.ts';
+import { adherir, esMontoAdhesion, esTipoAdhesion, esVerboDeCategoria, quitarAdhesion, TIPOS_ADHESION } from '../services/adhesiones.ts';
 import { postaActivaPorId } from '../services/store.ts';
 
 const AdherirParam = v.object({ id: v.pipe(v.string(), v.uuid()) });
@@ -17,7 +17,12 @@ const QuitarParam = v.object({
 });
 const AdherirBody = v.object({ tipo: v.string(), monto: v.optional(v.unknown()) });
 
+function hayMonto(monto: unknown): boolean {
+	return monto !== undefined && monto !== null && String(monto).trim() !== '';
+}
+
 // POST /postas/:id/adherir: idempotente (201 nuevo, 200 ya adherida); 404 si la posta no está.
+// El verbo debe valer para la categoría (400); el monto solo va con `ofrecer` (400).
 export const adherirHandler = handler({
 	params: AdherirParam,
 	body: AdherirBody,
@@ -29,6 +34,14 @@ export const adherirHandler = handler({
 		const me = usuarioDe(c);
 		const activa = await postaActivaPorId(params.id);
 		if (!activa) throw new HTTPException(404, { message: 'No encontrado' });
+		if (!esVerboDeCategoria(activa.categoria, body.tipo))
+			throw new HTTPException(400, {
+				message: `Datos inválidos: tipo no vale para la categoría ${activa.categoria}`
+			});
+		if (body.tipo !== 'ofrecer' && hayMonto(body.monto))
+			throw new HTTPException(400, { message: 'Datos inválidos: monto solo vale con ofrecer' });
+		if (!esMontoAdhesion(body.monto))
+			throw new HTTPException(400, { message: 'Datos inválidos: monto decimal positivo de hasta 2 decimales' });
 		const { bloqueadoEntre } = await import('../../social/vinculos.ts');
 		if (activa.author_id !== me.userId && (await bloqueadoEntre(me.userId, activa.author_id))) throw new HTTPException(403, { message: 'Prohibido' });
 		const nuevo = await adherir(me.userId, params.id, body.tipo, body.monto);

@@ -33,6 +33,7 @@ function montoPara(tipo: TipoInteraccion, monto: unknown): string | null {
 	const s = String(monto).trim();
 	if (!s) return null;
 	if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
+	if (Number(s) <= 0) return null;
 	return s;
 }
 

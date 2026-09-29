@@ -14,27 +14,19 @@ import {
 	tipoAdhesion
 } from './interacciones.ts';
 
-export const TIPOS_ADHESION = [
-	'me_sumo',
-	'voy',
-	'confirmo',
-	'ya_paso',
-	'puedo_ayudar',
-	'difundir',
-	'lo_vi',
-	'lo_tengo',
-	'pedir_turno',
-	'recomendar',
-	'ofrecer',
-	'interesa',
-	'preguntar'
-] as const;
+// Fuente única: la tabla categoría→verbos vive en posta-shared y se re-exporta.
+export {
+	TIPOS_ADHESION,
+	VERBOS_POR_CATEGORIA,
+	ETIQUETAS_VERBO,
+	esTipoAdhesion,
+	esVerboDeCategoria,
+	verbosDe,
+	esMontoAdhesion,
+	type TipoAdhesion
+} from 'posta-shared';
 
-export type TipoAdhesion = (typeof TIPOS_ADHESION)[number];
-
-export function esTipoAdhesion(t: unknown): t is TipoAdhesion {
-	return typeof t === 'string' && (TIPOS_ADHESION as readonly string[]).includes(t);
-}
+import type { TipoAdhesion } from 'posta-shared';
 
 // Adhiere idempotente: si ya está devuelve false (200), si no true (201).
 export async function adherir(

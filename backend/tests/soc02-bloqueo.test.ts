@@ -26,7 +26,7 @@ db('SOC-02 bloquear y silenciar', () => {
 		const pid = await postaDe(ca);
 		const ver = await cb.llamar(`/postas/${pid}`);
 		expect(ver.status).toBe(404);
-		const adh = await cb.llamar(`/postas/${pid}/adherir`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tipo: 'voy' }) });
+		const adh = await cb.llamar(`/postas/${pid}/adherir`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tipo: 'me_sumo' }) });
 		expect([403, 404]).toContain(adh.status);
 		const men = await cb.llamar(`/postas/${pid}/mensajes`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cuerpo: 'hola' }) });
 		expect([403, 404]).toContain(men.status);

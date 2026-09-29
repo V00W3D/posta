@@ -45,34 +45,34 @@ describe('interacciones unificadas (db)', () => {
 		const a1 = await req(`/postas/${postaId}/adherir`, {
 			method: 'POST',
 			headers: auth,
-			body: JSON.stringify({ tipo: 'voy' })
+			body: JSON.stringify({ tipo: 'me_sumo' })
 		});
 		expect(a1.status).toBe(201);
 		const a2 = await req(`/postas/${postaId}/adherir`, {
 			method: 'POST',
 			headers: auth,
-			body: JSON.stringify({ tipo: 'voy' })
+			body: JSON.stringify({ tipo: 'me_sumo' })
 		});
 		expect(a2.status).toBe(200);
 		// otro tipo convive; el mismo tipo no duplica
 		const a3 = await req(`/postas/${postaId}/adherir`, {
 			method: 'POST',
 			headers: auth,
-			body: JSON.stringify({ tipo: 'me_sumo', monto: '999' })
+			body: JSON.stringify({ tipo: 'difundir' })
 		});
 		expect(a3.status).toBe(201);
 		const auth2 = { 'content-type': 'application/json', cookie: cookie2 };
 		await req(`/postas/${postaId}/adherir`, {
 			method: 'POST',
 			headers: auth2,
-			body: JSON.stringify({ tipo: 'voy' })
+			body: JSON.stringify({ tipo: 'me_sumo' })
 		});
 		const f = await req(`/feed?limit=50`, { headers: { cookie } });
 		const item = (f.body as Array<Record<string, unknown>>).find((i) => i['id'] === postaId) as Record<string, unknown>;
 		expect(item).toBeTruthy();
-		expect((item['adhesiones'] as Record<string, number>)['voy']).toBe(2);
-		expect((item['adhesiones'] as Record<string, number>)['me_sumo']).toBe(1);
-		expect(item['mis_adhesiones']).toContain('voy');
+		expect((item['adhesiones'] as Record<string, number>)['me_sumo']).toBe(2);
+		expect((item['adhesiones'] as Record<string, number>)['difundir']).toBe(1);
+		expect(item['mis_adhesiones']).toContain('me_sumo');
 		expect(item['guardada']).toBe(true);
 		expect(item['n_guardados']).toBe(1);
 	});
@@ -84,7 +84,7 @@ describe('interacciones unificadas (db)', () => {
 		const conteos = await conteosDe([postaId]);
 		expect(conteos[postaId]!['reaccion:fuego']).toBe(1);
 		expect(conteos[postaId]!['guardado']).toBe(1);
-		expect(conteos[postaId]!['adhesion:voy']).toBe(2);
+		expect(conteos[postaId]!['adhesion:me_sumo']).toBe(2);
 		await desinteractuar(postaId, userId, tipoReaccion('fuego'));
 		await desinteractuar(postaId, userId, tipoReaccion('fuego'));
 		const tras = await conteosDe([postaId]);
