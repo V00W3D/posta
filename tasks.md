@@ -1235,7 +1235,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### POST-02 — Ver el detalle de una posta
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** FUND-03
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** FUND-03
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `GET /postas/:id` (`services/detalle.ts`) devuelve la posta con items, conteos de adhesiones, `mis_adhesiones` y `author_vive_en`; `routes/postas/[id]/+page.svelte`. **Problema:** cada lectura suma una vista con un `UPDATE` (un GET que escribe, y una persona que recarga infla el contador).
@@ -1263,7 +1264,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### POST-03 — Editar y borrar mi posta
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** FUND-04, POST-01
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** FUND-04, POST-01
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `PATCH /postas/:id` (`services/editar.ts`) y `DELETE /postas/:id` (`services/borrar.ts`, baja lógica con `deleted` y `deleted_at`). La autoría se comprueba dentro del `UPDATE`, repetida en cada servicio (FUND-04). `PATCH /postas/:id/posicion` es legado del tablero (FUND-07).

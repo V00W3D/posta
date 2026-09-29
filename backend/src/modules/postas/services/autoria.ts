@@ -63,12 +63,12 @@ export function requerirAutorOPermisoGrupo() {
 		} catch {
 			throw new HTTPException(404, { message: 'No encontrado' });
 		}
-		let f: { authorId: string; grupoId: string | null } | undefined;
+		let f: { authorId: string; grupoId: string | null; deleted: boolean } | undefined;
 		try {
 			const filas = await orm()
-				.select({ authorId: postas.authorId, grupoId: postas.grupoId })
+				.select({ authorId: postas.authorId, grupoId: postas.grupoId, deleted: postas.deleted })
 				.from(postas)
-				.where(and(eq(postas.id, id), eq(postas.deleted, false)))
+				.where(eq(postas.id, id))
 				.limit(1);
 			f = filas[0];
 		} catch {
@@ -91,6 +91,8 @@ export function requerirAutorOPermisoGrupo() {
 				return;
 			}
 		}
-		throw new HTTPException(403, { message: 'Prohibido' });
+		throw new HTTPException(f.deleted ? 404 : 403, {
+			message: f.deleted ? 'No encontrado' : 'Prohibido'
+		});
 	};
 }

@@ -48,7 +48,7 @@ hayDb('grupos GRUP-03 publicar como grupo', () => {
 		const r = await dueno.llamar(`/postas/${body.id}/resolver`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({}) });
 		expect([200, 400]).toContain(r.status);
 		const b = await dueno.llamar(`/postas/${body.id}`, { method: 'DELETE' });
-		expect([200, 204]).toContain(b.status);
+		expect(b.status).toBe(200);
 	});
 
 	test('postaDe propia sigue sin grupo', async () => {

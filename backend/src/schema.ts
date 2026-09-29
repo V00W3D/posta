@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Declarar las 15 tablas del dominio para tipar queries y generar migraciones.
 // DEFINES: roles, sexes, categorias, zones, users, user_names, user_atributos, tokens, parcelas, grupos, grupo_miembros, postas, posta_items, posta_mensajes, posta_guardados, posta_adhesiones, posta_reportes, plantillas.
 // NOTA FUND-07: posta_borradores y posta_borrador_mensajes se eliminaron (sin uso, sin asistente de IA);
-// pos_x/pos_y de postas se CONSERVAN: PATCH /postas/:id/posicion y el mover del frontend los usan.
+// NOTA POST-03: pos_x/pos_y de postas se eliminaron con PATCH /postas/:id/posicion (legado del tablero).
 
 import {
 	pgTable,
@@ -161,8 +161,6 @@ export const postas = pgTable(
 		lat: doublePrecision('lat'),
 		lng: doublePrecision('lng'),
 		zone: text('zone'),
-		posX: doublePrecision('pos_x'),
-		posY: doublePrecision('pos_y'),
 		reglaResolucion: text('regla_resolucion').notNull().default('expira'),
 		resolved: boolean('resolved').notNull().default(false),
 		resolvedBy: uuid('resolved_by').references(() => users.id, { onDelete: 'set null' }),

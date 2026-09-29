@@ -138,7 +138,7 @@ describe('postas (db)', () => {
 		postaId = (body as { id: string }).id;
 		expect(headers.get('location')).toBe(`/postas/${postaId}`);
 	});
-	gate('detalle, editar, posicion, resolver, mensajes, borrar', async () => {
+	gate('detalle, editar, resolver, mensajes, borrar', async () => {
 		expect((await req(`/postas/${postaId}`)).status).toBe(200);
 		const ed = await req(`/postas/${postaId}`, {
 			method: 'PATCH',
@@ -146,12 +146,6 @@ describe('postas (db)', () => {
 			body: JSON.stringify({ titulo: 'Juntada vecinal editada' })
 		});
 		expect(ed.status).toBe(200);
-		const pos = await req(`/postas/${postaId}/posicion`, {
-			method: 'PATCH',
-			headers: auth(),
-			body: JSON.stringify({ x: 10, y: 20 })
-		});
-		expect(pos.status).toBe(200);
 		const msg = await req(`/postas/${postaId}/mensajes`, {
 			method: 'POST',
 			headers: auth(),
@@ -164,7 +158,7 @@ describe('postas (db)', () => {
 		const res = await req(`/postas/${postaId}/resolver`, { method: 'PATCH', headers: auth() });
 		expect([200, 400]).toContain(res.status);
 		const del = await req(`/postas/${postaId}`, { method: 'DELETE', headers: auth() });
-		expect(del.status).toBe(204);
+		expect(del.status).toBe(200);
 		expect((await req(`/postas/${postaId}`)).status).toBe(404);
 	});
 	gate('catálogos públicos', async () => {

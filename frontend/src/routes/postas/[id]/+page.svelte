@@ -142,6 +142,7 @@
 				<ZonaBadge zone={posta.zone} />
 				<span>·</span>
 				<time datetime={posta.created_at}>{formatoFechaSeguro(posta.created_at)}</time>
+				{#if posta.editada}<span>·</span><span>editada</span>{/if}
 				<span>·</span>
 				<span>{posta.vistas ?? 0} vistas</span>
 			</footer>

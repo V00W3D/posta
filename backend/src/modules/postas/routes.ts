@@ -1,14 +1,13 @@
 // TYPE: Functional
 // ROLE: Mapa de rutas de postas: método+path → middlewares+handler, sin lógica propia.
 // RESPONSIBILITY: Declarar las 20 rutas de postas.
-// MAIN OPERATION: postasRoutes monta listar/ver/crear/editar/posicion/resolver/borrar/mensajes×2/encuentro/adherir×2/guardar×2/guardados/reportar/catálogos×4.
+// MAIN OPERATION: postasRoutes monta listar/ver/crear/editar/resolver/borrar/mensajes×2/encuentro/adherir×2/guardar×2/guardados/reportar/catálogos×4.
 
 import { Hono } from 'hono';
 import { listarHandler } from './controllers/listar.ts';
 import { verHandler } from './controllers/ver.ts';
 import { crear } from './controllers/crear.ts';
 import { editarHandler } from './controllers/editar.ts';
-import { posicionHandler } from './controllers/posicion.ts';
 import { resolverHandler } from './controllers/resolver.ts';
 import { borrarHandler } from './controllers/borrar.ts';
 import { mensajesListarHandler } from './controllers/mensajes-listar.ts';
@@ -36,13 +35,6 @@ export function postasRoutes(): Hono {
 	app.get('/postas/:id', ...verHandler);
 	app.post('/postas', exigirOrigen, requerirSesion, limitar('posta_crear'), ...crear);
 	app.patch('/postas/:id', exigirOrigen, requerirSesion, soloAutor, ...editarHandler);
-	app.patch(
-		'/postas/:id/posicion',
-		exigirOrigen,
-		requerirSesion,
-		soloAutor,
-		...posicionHandler
-	);
 	app.patch(
 		'/postas/:id/resolver',
 		exigirOrigen,

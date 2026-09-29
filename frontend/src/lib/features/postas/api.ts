@@ -34,16 +34,12 @@ export const postasApi = {
 	/** Resuelve un posta — idempotente en el backend. */
 	resolver: (id: string): Promise<Posta> => http.patch<Posta>(`/postas/${id}/resolver`),
 
-	/** Baja blanda — 204 sin cuerpo. */
+	/** Baja blanda — 200 idempotente. */
 	borrar: (id: string): Promise<void> => http.del<void>(`/postas/${id}`),
 
-	/** Edita la posta propia (solo autor; 404 si es ajena). */
+	/** Edita la posta propia (autor o permiso de grupo; ajena 403). */
 	editar: (id: string, cambios: Record<string, unknown>): Promise<Posta> =>
 		http.patch<Posta>(`/postas/${id}`, cambios),
-
-	/** Mueve el papelito en el tablero común (cualquiera logueado). */
-	mover: (id: string, x: number, y: number): Promise<Posta> =>
-		http.patch<Posta>(`/postas/${id}/posicion`, { x, y }),
 
 	/** Guarda una posta (201/200 idempotente; requiere sesión). */
 	guardar: (id: string): Promise<void> => http.post<void>(`/postas/${id}/guardar`),

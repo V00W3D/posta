@@ -1,7 +1,7 @@
 // TYPE: Functional
-// ROLE: Edición propia (autoría en el mismo UPDATE).
-// RESPONSIBILITY: Editar la posta propia con validación de categoría y estilo, sin HTTP.
-// MAIN OPERATION: editarPosta — edita; falla si (400 nada/lat-suelto/categoría, 404 ajena).
+// ROLE: Edición propia (la autoría la exige el guard único).
+// RESPONSIBILITY: Editar la posta con validación de categoría y estilo, sin HTTP.
+// MAIN OPERATION: editarPosta — edita; falla si (400 nada/lat-suelto/categoría, 404 borrada).
 
 import { and, eq } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
@@ -21,7 +21,7 @@ function texto120(nombre: string, v: unknown): string | null {
 	return t;
 }
 
-// Edita la posta propia (autoría en el mismo UPDATE: ajena es 404).
+// Edita la posta (la autoría la exige el guard único: ajena es 403).
 export async function editarPosta(
 	userId: string,
 	id: string,
@@ -74,10 +74,8 @@ export async function editarPosta(
 		categoriaId = filas[0].id;
 	}
 	const estiloTxt = raw.estilo === undefined ? null : JSON.stringify(normalizarEstilo(raw.estilo));
-	// GRUP-03: autor o quien puede publicar por el grupo (el guard ya lo exigió; acá se revalida).
-	const { puedeEditarPosta } = await import('./autoria.ts');
-	if (!(await puedeEditarPosta(userId, id)))
-		throw new HTTPException(404, { message: 'No encontrado' });
+	// GRUP-03: la autoría la exige el guard único (requerirAutorOPermisoGrupo);
+	// el servicio no revalida autoría (FUND-04, POST-03).
 	// Solo las claves enviadas entran al SET (COALESCE de a una, misma semántica cruda).
 	const cambios: Record<string, unknown> = {};
 	if (categoriaId !== null) cambios['categoriaId'] = categoriaId;
@@ -93,6 +91,7 @@ export async function editarPosta(
 	if (raw.flex_price !== undefined) cambios['flexPrice'] = coerceBool('flex_price', raw.flex_price);
 	if (raw.disponible !== undefined) cambios['disponible'] = coerceBool('disponible', raw.disponible);
 	if (estiloTxt !== null) cambios['estilo'] = sql`(${estiloTxt}::TEXT)::JSONB`;
+	cambios['updatedAt'] = sql`now()`;
 	const devueltas = await orm()
 		.update(postas)
 		.set(cambios as never)

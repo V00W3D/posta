@@ -29,7 +29,6 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'GET', p: '/postas/:id', id: true },
 	{ m: 'POST', p: '/postas' },
 	{ m: 'PATCH', p: '/postas/:id', id: true },
-	{ m: 'PATCH', p: '/postas/:id/posicion', id: true },
 	{ m: 'PATCH', p: '/postas/:id/resolver', id: true },
 	{ m: 'DELETE', p: '/postas/:id', id: true },
 	{ m: 'GET', p: '/postas/:id/mensajes', id: true },

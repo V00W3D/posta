@@ -13,7 +13,7 @@ import * as v from 'valibot';
 import { categorias, plantillas, postaGuardados, postaItems, postaMensajes, postas, users, zones, grupos } from '../../../schema.ts';
 
 export const COLUMNAS =
-	'id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, pos_x, pos_y, regla_resolucion, resolved, estilo, vistas, created_at, expires_at, precio, lugar, flex_price, disponible, categoria_accent, categoria_icon';
+	'id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, regla_resolucion, resolved, estilo, vistas, created_at, updated_at, expires_at, precio, lugar, flex_price, disponible, categoria_accent, categoria_icon';
 
 export interface PostaRow {
 	id: string;
@@ -31,13 +31,12 @@ export interface PostaRow {
 	lat: number | null;
 	lng: number | null;
 	zone: string | null;
-	pos_x: number | null;
-	pos_y: number | null;
 	regla_resolucion: string;
 	resolved: boolean;
 	estilo: string;
 	vistas: number;
 	created_at: string;
+	updated_at: string;
 	expires_at: string | null;
 	precio: string | null;
 	lugar: string | null;
@@ -65,13 +64,12 @@ function columnasFeed() {
 		lat: postas.lat,
 		lng: postas.lng,
 		zone: postas.zone,
-		pos_x: postas.posX,
-		pos_y: postas.posY,
 		regla_resolucion: postas.reglaResolucion,
 		resolved: postas.resolved,
 		estilo: sql<string>`${postas.estilo}::TEXT`.as('estilo'),
 		vistas: postas.vistas,
 		created_at: postas.createdAt,
+		updated_at: postas.updatedAt,
 		expires_at: postas.expiresAt,
 		precio: postas.precio,
 		lugar: postas.lugar,
@@ -123,6 +121,10 @@ function normalizarFila(r: Record<string, unknown>): PostaRow {
 		estilo: typeof o['estilo'] === 'string' ? (o['estilo'] as string) : JSON.stringify(o['estilo'] ?? {}),
 		created_at:
 			o['created_at'] instanceof Date ? o['created_at'].toISOString() : String(o['created_at']),
+		updated_at:
+			o['updated_at'] instanceof Date
+				? (o['updated_at'] as Date).toISOString()
+				: String(o['updated_at'] ?? o['created_at']),
 		expires_at:
 			o['expires_at'] == null
 				? null
@@ -177,13 +179,13 @@ export function postaJson(r: PostaRow, items: unknown[] = []): Record<string, un
 		lat: r.lat,
 		lng: r.lng,
 		zone: r.zone,
-		pos_x: r.pos_x,
-		pos_y: r.pos_y,
 		regla_resolucion: r.regla_resolucion,
 		resolved: r.resolved,
 		estilo,
 		vistas: r.vistas,
 		created_at: r.created_at,
+		updated_at: r.updated_at,
+		editada: r.updated_at > r.created_at,
 		expires_at: r.expires_at,
 		precio: (r as PostaRow).precio ?? null,
 		lugar: (r as PostaRow).lugar ?? null,

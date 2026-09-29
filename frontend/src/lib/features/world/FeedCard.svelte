@@ -227,6 +227,7 @@
 				<span class="font-normal text-ink-600"> · {haceRelativo(posta.created_at)}</span>
 				{#if posta.resolved}<span class="font-normal text-ink-600"> · {verboResolver(posta.categoria)}</span
 					>{/if}
+				{#if posta.editada}<span class="font-normal text-ink-600"> · editada</span>{/if}
 			</p>
 			{#if !esMia}
 				<button

@@ -159,7 +159,7 @@ describe('guards en rutas reales (db)', () => {
 		await orm().delete(users).where(eq(users.username, uname));
 	});
 
-	test('posta ajena → 403 en editar/borrar/resolver/mover (un solo guard)', async () => {
+	test('posta ajena → 403 en editar/borrar/resolver (un solo guard)', async () => {
 		if (!HAS_DB) return;
 		const { createApp } = await import('../src/config/http.ts');
 		const { orm } = await import('../src/config/pgsql.ts');
@@ -208,11 +208,10 @@ describe('guards en rutas reales (db)', () => {
 		});
 		if (creada.status !== 201) return;
 		const { id } = (await creada.json()) as { id: string };
-		// B intenta las 4 acciones → 403 en todas por el guard único.
+		// B intenta las 3 acciones → 403 en todas por el guard único.
 		const intentos: Array<[string, string, BodyInit | undefined]> = [
 			[`/postas/${id}`, 'PATCH', JSON.stringify({ titulo: 'hack' })],
 			[`/postas/${id}/resolver`, 'PATCH', JSON.stringify({})],
-			[`/postas/${id}/posicion`, 'PATCH', JSON.stringify({ x: 1, y: 1 })],
 			[`/postas/${id}`, 'DELETE', undefined]
 		];
 		for (const [p, m, b] of intentos) {
