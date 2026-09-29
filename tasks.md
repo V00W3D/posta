@@ -780,7 +780,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### PERF-04 — Cuentas de empresa
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** PERF-01
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** PERF-01
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `users.tipo_cuenta` (`persona` | `empresa`), `EmpresaBadge.svelte`, `TiendaCard.svelte`, migración `0008_reportes_tipo_cuenta`.
@@ -1338,7 +1339,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### POST-05 — Categorías, plantillas y zonas
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** FUND-07
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** FUND-07
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `GET /categorias` (7, con color e icono), `GET /plantillas/:categoria`, `GET /zonas` y `GET /zona/verificar?lat&lng` (`services/zona.ts`, punto en polígono por ray-casting, sin PostGIS). Stores `categorias` y `zonas` en el frontend. Los catálogos se cargan sin semilla versionada (FUND-07).

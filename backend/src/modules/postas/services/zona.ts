@@ -3,6 +3,8 @@
 // RESPONSIBILITY: Listar zonas y verificar puntos contra polígonos, sin nada de HTTP.
 // MAIN OPERATION: listarZonas y verificarZona — catálogo y dentro/fuera con zona (contiene/decidirZona puras).
 
+// PENDIENTE POST-05 (decisión del dueño): pasar a PostGIS si el catálogo de
+// zonas crece; hoy es ray-casting en memoria sin excepción ante polígono malformado.
 import { asc, isNotNull, sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
 import { zones } from '../../../schema.ts';

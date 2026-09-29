@@ -8,6 +8,7 @@ import { handler } from '../../../utils/handlers.ts';
 
 export const categoriasHandler = handler({
 	handler: async (c) => {
+		c.header('Cache-Control', 'public, max-age=300');
 		return c.json(await listarCategorias(), 200);
 	},
 });

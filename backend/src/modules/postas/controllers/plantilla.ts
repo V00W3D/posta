@@ -8,6 +8,8 @@ import { handler } from '../../../utils/handlers.ts';
 
 export const plantillaHandler = handler({
 	handler: async (c) => {
-		return c.json(await verPlantilla(c.req.param('categoria') as string), 200);
+		const r = await verPlantilla(c.req.param('categoria') as string);
+		c.header('Cache-Control', 'public, max-age=300');
+		return c.json(r, 200);
 	},
 });

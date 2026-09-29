@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Traer la plantilla con su esquema parseado, sin nada de HTTP.
 // MAIN OPERATION: verPlantilla — esquema; falla si (404 slug desconocido).
 
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
 import { categorias, plantillas } from '../../../schema.ts';
@@ -16,7 +16,7 @@ export async function verPlantilla(slug: string): Promise<{ categoria: string; e
 		})
 		.from(plantillas)
 		.innerJoin(categorias, eq(categorias.id, plantillas.categoriaId))
-		.where(eq(categorias.slug, slug))
+		.where(and(eq(categorias.slug, slug), eq(categorias.active, true)))
 		.limit(1);
 	const r = filas[0];
 	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
