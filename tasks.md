@@ -94,7 +94,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### FUND-03 — Handler único con params, query y body, y paginación común
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-02
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-02
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `utils/handlers.ts` valida params (404 sin oráculo) y body (400 con campo) con cuatro sobrecargas; la query se parsea a mano (`Number(...) || 20` en el feed, `c.req.query('clave')` en el mapa). La paginación del feed pone `X-Total-Count` y `X-Has-More`.
