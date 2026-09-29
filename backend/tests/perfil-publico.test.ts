@@ -1,7 +1,7 @@
 // PERF-01: perfil público único (privados ausentes, borrada 404, capitalización).
 // TYPE: Functional — tests de GET /usuarios/:username/perfil con DB real (skip sin TEST_PG_DB).
 import { describe, test, expect, beforeAll } from 'bun:test';
-import { req, HAS_DB, sufijo } from './helpers.ts';
+import { req, HAS_DB, sufijo, _resetRateLimits } from './helpers.ts';
 
 const gate = HAS_DB ? test : test.skip;
 const suf = sufijo();
@@ -10,7 +10,10 @@ const P = 'Clave1234!';
 
 describe('PERF-01 perfil público', () => {
 	gate('setup: registra y deja un oculto', async () => {
-		await req('/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: U, email: `${U}@ejemplo.com`, password: P, first_name: 'A', last_names: ['B'], phone: '+5493415000000' }) });
+		_resetRateLimits();
+		const tel = `+5493415${String(Math.floor(100000 + Math.random() * 900000))}`;
+		await req('/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: U, email: `${U}@ejemplo.com`, password: P, first_name: 'A', last_names: ['B'], phone: tel }) });
+		_resetRateLimits();
 		const l = await req('/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ identifier: U, password: P }) });
 		const cookie = (l.headers.get('set-cookie') ?? '').split(';')[0];
 		const auth = { 'content-type': 'application/json', cookie };

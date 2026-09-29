@@ -73,6 +73,14 @@ export const worldApi = {
 	guardarBio: (bio: string): Promise<{ bio: string | null }> =>
 		http.patch<{ bio: string | null }>('/cuenta/bio', { bio }),
 
+	/** Mis nombres (requiere sesión). */
+	misNombres: (): Promise<{ first_name: string; middle_names: string[]; last_names: string[] }> =>
+		http.get<{ first_name: string; middle_names: string[]; last_names: string[] }>('/cuenta/nombres'),
+
+	/** Cambia mis nombres (requiere sesión). */
+	guardarNombres: (n: { first_name: string; middle_names: string[]; last_names: string[] }): Promise<unknown> =>
+		http.patch('/cuenta/nombres', n),
+
 	/** Perfil público de un usuario (foto y visibles). */
 	perfilDe: (username: string): Promise<PerfilPublico> =>
 		http.get<PerfilPublico>(`/usuarios/${encodeURIComponent(username)}/perfil`),

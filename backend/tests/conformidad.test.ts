@@ -56,6 +56,8 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'GET', p: '/cuenta/foto' },
 	{ m: 'PATCH', p: '/cuenta/bio' },
 	{ m: 'GET', p: '/cuenta/bio' },
+	{ m: 'GET', p: '/cuenta/nombres' },
+	{ m: 'PATCH', p: '/cuenta/nombres' },
 	{ m: 'GET', p: '/cuenta/atributos' },
 	{ m: 'PUT', p: '/cuenta/atributos' },
 	{ m: 'GET', p: '/usuarios/:username/atributos' },

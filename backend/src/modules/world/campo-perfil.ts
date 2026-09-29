@@ -1,0 +1,60 @@
+// TYPE: Functional
+// ROLE: Generador único de handlers GET+PATCH de un campo del perfil.
+// RESPONSIBILITY: Producir el par GET/PATCH de foto y bio con esquemas compartidos.
+// MAIN OPERATION: campoPerfil — declara columna, claves y validador; devuelve {leer, guardar}.
+
+import { eq } from 'drizzle-orm';
+import * as v from 'valibot';
+import { ErrorCampo } from 'posta-shared';
+import { orm } from '../../config/pgsql.ts';
+import { users } from '../../schema.ts';
+import { usuarioDe } from '../auth/guard.ts';
+import { handler } from '../../utils/handlers.ts';
+import { campo400 } from './atributos.ts';
+
+// Decisión MED-01 (no implementada): la foto sigue siendo URL pegada, no
+// subida de archivo; el canvas la dibuja con crossOrigin y sin CORS queda
+// con tinta plena. Ver tasks.md PERF-02.
+
+interface CampoDef {
+	columna: 'fotoUrl' | 'bio';
+	claveBody: string;
+	claveResp: string;
+	chequear: (raw: unknown) => string | null;
+}
+
+// Un solo generador: valida con esquema compartido, vaciar borra (null).
+// 400 viaja con el campo y motivo (campo400).
+export function campoPerfil(def: CampoDef) {
+	const BodyInput = v.object({ [def.claveBody]: v.optional(v.unknown(), null) });
+	const leer = handler({
+		handler: async (c) => {
+			const me = usuarioDe(c);
+			const u = await orm()
+				.select({ [def.columna]: users[def.columna] })
+				.from(users)
+				.where(eq(users.id, me.userId))
+				.limit(1);
+			return c.json({ [def.claveResp]: (u[0] as Record<string, string | null>)?.[def.columna] ?? null }, 200);
+		}
+	});
+	const guardar = handler({
+		body: BodyInput,
+		handler: async (c, { body }) => {
+			const me = usuarioDe(c);
+			let valor: string | null;
+			try {
+				valor = def.chequear((body as Record<string, unknown>)[def.claveBody]);
+			} catch (e) {
+				if (e instanceof ErrorCampo) campo400(e);
+				throw e;
+			}
+			await orm()
+				.update(users)
+				.set({ [def.columna]: valor } as Partial<typeof users.$inferInsert>)
+				.where(eq(users.id, me.userId));
+			return c.json({ [def.claveResp]: valor }, 200);
+		}
+	});
+	return { leer, guardar };
+}

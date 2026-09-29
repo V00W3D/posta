@@ -6,11 +6,19 @@
 import { and, eq } from 'drizzle-orm';
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { chequearAtributosSet, chequearBio, chequearFoto, ErrorCampo, UsernameSchema } from 'posta-shared';
+import {
+	chequearAtributosSet,
+	chequearBio,
+	chequearFoto,
+	CUENTA_LIMITS,
+	ErrorCampo,
+	UsernameSchema
+} from 'posta-shared';
 import { orm } from '../../config/pgsql.ts';
-import { users } from '../../schema.ts';
+import { userNames, users } from '../../schema.ts';
 import { usuarioDe } from '../auth/guard.ts';
 import { handler } from '../../utils/handlers.ts';
+import { campoPerfil } from './campo-perfil.ts';
 import { ciudad, perfilPublicoDe } from './service.ts';
 import {
 	atributosPropios,
@@ -72,57 +80,86 @@ export const perfilPublicoHandler = handler({
 	}
 });
 
-const FotoInput = v.object({ foto_url: v.optional(v.unknown(), null) });
+// Foto y bio salen del generador único campoPerfil (GET+PATCH cada uno,
+// esquemas compartidos FUND-02, vaciar borra). Decisión MED-01 (comentario,
+// no subida): la foto sigue siendo URL pegada.
+const fotoCampo = campoPerfil({ columna: 'fotoUrl', claveBody: 'foto_url', claveResp: 'foto_url', chequear: chequearFoto });
+const bioCampo = campoPerfil({ columna: 'bio', claveBody: 'bio', claveResp: 'bio', chequear: chequearBio });
 
 // PATCH /cuenta/foto: cambia la foto de perfil (URL http/https; vacía la borra).
-export const fotoHandler = handler({
-	body: FotoInput,
-	handler: async (c, { body }) => {
-		const me = usuarioDe(c);
-		let foto: string | null;
-		try {
-			foto = chequearFoto(body.foto_url);
-		} catch (e) {
-			campo400(e);
-		}
-		await orm().update(users).set({ fotoUrl: foto }).where(eq(users.id, me.userId));
-		return c.json({ foto_url: foto }, 200);
-	}
-});
+export const fotoHandler = fotoCampo.guardar;
 
 // GET /cuenta/foto: foto propia (para precargar el editor).
-export const miFotoHandler = handler({
-	handler: async (c) => {
-		const me = usuarioDe(c);
-		const u = await orm().select({ fotoUrl: users.fotoUrl }).from(users).where(eq(users.id, me.userId)).limit(1);
-		return c.json({ foto_url: u[0]?.fotoUrl ?? null }, 200);
-	}
-});
-
-const BioInput = v.object({ bio: v.optional(v.unknown(), null) });
+export const miFotoHandler = fotoCampo.leer;
 
 // PATCH /cuenta/bio: cambia la bio propia (máx 160 chars; vacía la borra).
-export const bioHandler = handler({
-	body: BioInput,
+export const bioHandler = bioCampo.guardar;
+
+// GET /cuenta/bio: bio propia (para precargar el editor).
+export const miBioHandler = bioCampo.leer;
+
+// Nombres propios (GET+PATCH /cuenta/nombres): mismo vocabulario que el alta
+// (first_name, middle_names, last_names) con los mismos límites de CUENTA_LIMITS.
+const NombresInput = v.object({
+	first_name: v.optional(v.unknown()),
+	middle_names: v.optional(v.unknown()),
+	last_names: v.optional(v.unknown())
+});
+
+function chequearNombres(raw: { first_name?: unknown; middle_names?: unknown; last_names?: unknown }): {
+	first: string;
+	middles: string[];
+	lasts: string[];
+} {
+	if (typeof raw.first_name !== 'string' || !raw.first_name.trim() || raw.first_name.trim().length > CUENTA_LIMITS.nombre.max)
+		throw new ErrorCampo('first_name', 'el nombre mide 1 a 100 caracteres');
+	const midsRaw = raw.middle_names ?? [];
+	if (!Array.isArray(midsRaw) || midsRaw.length > CUENTA_LIMITS.segundosNombres.max)
+		throw new ErrorCampo('middle_names', 'como mucho 10 segundos nombres');
+	const lastsRaw = raw.last_names;
+	if (!Array.isArray(lastsRaw) || lastsRaw.length < CUENTA_LIMITS.apellidos.min || lastsRaw.length > CUENTA_LIMITS.apellidos.max)
+		throw new ErrorCampo('last_names', 'de 1 a 10 apellidos');
+	const first = raw.first_name.trim();
+	const middles = midsRaw.map((m) => { if (typeof m !== 'string') throw new ErrorCampo('middle_names', 'texto requerido'); return m.trim(); }).filter(Boolean);
+	const lasts = (lastsRaw as unknown[]).map((a) => { if (typeof a !== 'string' || !a.trim()) throw new ErrorCampo('last_names', 'apellido no vacío requerido'); return (a as string).trim(); });
+	if (lasts.length === 0) throw new ErrorCampo('last_names', 'de 1 a 10 apellidos');
+	return { first, middles, lasts };
+}
+
+async function nombresDe(userId: string) {
+	const filas = await orm().select().from(userNames).where(eq(userNames.userId, userId));
+	const first = filas.filter((f) => f.kind === 'first').sort((a, b) => a.position - b.position).map((f) => f.name)[0] ?? '';
+	const middles = filas.filter((f) => f.kind === 'additional').sort((a, b) => a.position - b.position).map((f) => f.name);
+	const lasts = filas.filter((f) => f.kind === 'last').sort((a, b) => a.position - b.position).map((f) => f.name);
+	return { first_name: first, middle_names: middles, last_names: lasts };
+}
+
+// GET /cuenta/nombres: nombres propios para precargar el editor.
+export const misNombresHandler = handler({
+	handler: async (c) => c.json(await nombresDe(usuarioDe(c).userId), 200)
+});
+
+// PATCH /cuenta/nombres: reemplaza los nombres propios en una transacción.
+export const nombresHandler = handler({
+	body: NombresInput,
 	handler: async (c, { body }) => {
 		const me = usuarioDe(c);
-		let bio: string | null;
+		let n: { first: string; middles: string[]; lasts: string[] };
 		try {
-			bio = chequearBio(body.bio);
+			n = chequearNombres(body as Record<string, unknown>);
 		} catch (e) {
 			campo400(e);
 		}
-		await orm().update(users).set({ bio }).where(eq(users.id, me.userId));
-		return c.json({ bio }, 200);
-	}
-});
-
-// GET /cuenta/bio: bio propia (para precargar el editor).
-export const miBioHandler = handler({
-	handler: async (c) => {
-		const me = usuarioDe(c);
-		const u = await orm().select({ bio: users.bio }).from(users).where(eq(users.id, me.userId)).limit(1);
-		return c.json({ bio: u[0]?.bio ?? null }, 200);
+		await orm().transaction(async (t) => {
+			await t.delete(userNames).where(eq(userNames.userId, me.userId));
+			const filas: Array<{ userId: string; kind: string; name: string; position: number }> = [
+				{ userId: me.userId, kind: 'first', name: n!.first, position: 1 },
+				...n!.middles.map((m, i) => ({ userId: me.userId, kind: 'additional', name: m, position: i + 1 })),
+				...n!.lasts.map((a, i) => ({ userId: me.userId, kind: 'last', name: a, position: i + 1 }))
+			];
+			for (const f of filas) await t.insert(userNames).values(f);
+		});
+		return c.json({ first_name: n!.first, middle_names: n!.middles, last_names: n!.lasts }, 200);
 	}
 });
 

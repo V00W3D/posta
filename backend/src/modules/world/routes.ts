@@ -14,6 +14,8 @@ import {
 	mapaValoresHandler,
 	miBioHandler,
 	miFotoHandler,
+	misNombresHandler,
+	nombresHandler,
 	perfilPublicoHandler,
 	plotsHandler
 } from './controllers.ts';
@@ -29,6 +31,8 @@ export function worldRoutes(): Hono {
 	app.get('/cuenta/foto', requerirSesion, ...miFotoHandler);
 	app.patch('/cuenta/bio', exigirOrigen, requerirSesion, ...bioHandler);
 	app.get('/cuenta/bio', requerirSesion, ...miBioHandler);
+	app.get('/cuenta/nombres', requerirSesion, ...misNombresHandler);
+	app.patch('/cuenta/nombres', exigirOrigen, requerirSesion, ...nombresHandler);
 	app.get('/cuenta/atributos', requerirSesion, ...atributosPropiosHandler);
 	app.put('/cuenta/atributos', exigirOrigen, requerirSesion, ...atributosReemplazoHandler);
 	app.get('/usuarios/:username/atributos', ...atributosPublicosHandler);

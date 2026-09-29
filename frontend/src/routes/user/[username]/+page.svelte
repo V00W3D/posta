@@ -16,6 +16,8 @@
 	import { urlSegura } from '$lib/utils/format';
 	import EmpresaBadge from '$lib/features/world/EmpresaBadge.svelte';
 	import VerificadoBadge from '$lib/features/world/VerificadoBadge.svelte';
+	import EditarPerfil from '$lib/features/world/EditarPerfil.svelte';
+	import { session } from '$lib/stores/session.svelte';
 
 	let username = $derived(page.params.username ?? '');
 	let perfil = $state<PerfilPublico | null>(null);
@@ -177,6 +179,11 @@
 				{#each postas as p (p.id)}
 					<FeedCard posta={p} />
 				{/each}
+			</div>
+		{/if}
+		{#if perfil && session.autenticado && session.username.toLowerCase() === perfil.username.toLowerCase()}
+			<div class="mt-5">
+				<EditarPerfil />
 			</div>
 		{/if}
 	{/if}

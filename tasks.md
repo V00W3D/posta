@@ -719,7 +719,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### PERF-02 — Editar mi foto, bio y nombres
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-02, FUND-04
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-02, FUND-04
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `PATCH/GET /cuenta/foto` y `PATCH/GET /cuenta/bio` (cuatro handlers casi idénticos). La foto es una URL http/https de hasta 500 caracteres; la bio, hasta 160.
