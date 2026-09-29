@@ -216,8 +216,8 @@ describe('@page compartido', () => {
 
 describe('metricas fuente única', () => {
 	it('METRICAS deriva de METRICAS_SISTEMA y endpoints=51 (AGENTS raíz)', () => {
-		expect(METRICAS.endpoints).toBe(51);
-		expect(METRICAS_SISTEMA.endpoints.valor).toBe(51);
+		expect(METRICAS.endpoints).toBe(50);
+		expect(METRICAS_SISTEMA.endpoints.valor).toBe(50);
 		expect(METRICAS.endpoints).toBe(METRICAS_SISTEMA.endpoints.valor);
 		expect(METRICAS.testsFrontend).toBe(METRICAS_SISTEMA.testsFrontend.valor);
 		expect(METRICAS.testsBackend).toBe(METRICAS_SISTEMA.testsBackend.valor);

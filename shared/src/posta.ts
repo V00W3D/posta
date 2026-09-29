@@ -82,10 +82,6 @@ export interface Posta {
 	zone: string | null;
 	regla_resolucion: ReglaResolucion;
 	resolved: boolean;
-	/** Posición X del papelito en el tablero (px, null = abanico inicial). */
-	pos_x: number | null;
-	/** Posición Y del papelito en el tablero (px, null = abanico inicial). */
-	pos_y: number | null;
 	created_at: string;
 	/** Null cuando la regla es `fija` (no expira). */
 	expires_at: string | null;
