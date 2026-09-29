@@ -60,7 +60,12 @@ describe('AUTH-03 login (db)', () => {
 		await orm().update(users).set({ deleted: false }).where(eq(users.username, U));
 		for (const r of [a, b, c]) {
 			expect(r.status).toBe(401);
-			expect(JSON.stringify(r.body)).toBe(JSON.stringify(a.body));
+			const sinId = (b: unknown) => {
+				const c = structuredClone(b) as { error: Record<string, unknown> };
+				delete c.error.request_id;
+				return c;
+			};
+			expect(sinId(r.body)).toEqual(sinId(a.body));
 		}
 	});
 

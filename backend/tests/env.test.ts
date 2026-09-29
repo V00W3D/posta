@@ -28,14 +28,24 @@ describe('env', () => {
 	});
 	test('prod exige FRONTEND_URL explícita y prende secure', () => {
 		expect(() => parseEnv({ ...BASE, BUN_MODE: 'prod' })).toThrow('FRONTEND_URL');
-		const e = parseEnv({ ...BASE, BUN_MODE: 'prod', FRONTEND_URL: 'https://posta.ejemplo.com' });
+		const e = parseEnv({
+			...BASE,
+			BUN_MODE: 'prod',
+			FRONTEND_URL: 'https://posta.ejemplo.com',
+			TOKEN_SECRET: 'x'.repeat(32)
+		});
 		expect(e.COOKIE_SECURE).toBe(true);
 	});
 	test('COOKIE_SECURE explícito manda sobre el modo', () => {
 		expect(parseEnv({ ...BASE, COOKIE_SECURE: '1' }).COOKIE_SECURE).toBe(true);
 		expect(
-			parseEnv({ ...BASE, BUN_MODE: 'prod', FRONTEND_URL: 'https://x.com', COOKIE_SECURE: '0' })
-				.COOKIE_SECURE
+			parseEnv({
+				...BASE,
+				BUN_MODE: 'prod',
+				FRONTEND_URL: 'https://x.com',
+				TOKEN_SECRET: 'x'.repeat(32),
+				COOKIE_SECURE: '0'
+			}).COOKIE_SECURE
 		).toBe(false);
 	});
 	test('falta requerido: mensaje claro', () => {

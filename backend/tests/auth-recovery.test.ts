@@ -10,19 +10,21 @@ const j = (b: unknown) => JSON.stringify(b);
 const post = (path: string, body: unknown) =>
 	req(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: j(body) });
 
-// Espía console.info y devuelve el token del enlace de recovery emitido.
+// Espía la salida estándar y devuelve el token del enlace de recovery emitido
+// (el logger escribe por stdout, no por console.info).
 function espiarToken(): { tokens: string[]; soltar: () => void } {
 	const tokens: string[] = [];
-	const orig = console.info;
-	console.info = (...args: unknown[]) => {
+	const orig = process.stdout.write.bind(process.stdout);
+	process.stdout.write = ((chunk: unknown, ...resto: unknown[]) => {
 		try {
-			const m = /token=([A-Za-z0-9_-]+)/.exec(String(args[0]));
+			const m = /token=([A-Za-z0-9_-]+)/.exec(String(chunk));
 			if (m) tokens.push(m[1]!);
 		} catch {
 			/* noop */
 		}
-	};
-	return { tokens, soltar: () => (console.info = orig) };
+		return orig(chunk as string, ...(resto as []));
+	}) as typeof process.stdout.write;
+	return { tokens, soltar: () => (process.stdout.write = orig) };
 }
 
 describe.skipIf(!HAS_DB)('AUTH-09 recovery', () => {
@@ -70,7 +72,12 @@ describe.skipIf(!HAS_DB)('AUTH-09 recovery', () => {
 		_resetRateLimits();
 		const invalido = await post('/recovery/reset', { token: 'basura', new_password: 'Otra1234!' });
 		expect(invalido.status).toBe(400);
-		expect(reuso.body).toEqual(invalido.body);
+		const sinId = (b: unknown) => {
+			const c = structuredClone(b) as { error: Record<string, unknown> };
+			delete c.error.request_id;
+			return c;
+		};
+		expect(sinId(reuso.body)).toEqual(sinId(invalido.body));
 		// sesiones previas revocadas
 		const vieja = await cli.llamar('/auth/me');
 		expect(vieja.status).toBe(401);

@@ -47,7 +47,12 @@ db('POST-02 detalle', () => {
 		const x = await req(`/postas/00000000-0000-0000-0000-000000000000`);
 		expect(b.status).toBe(404);
 		expect(x.status).toBe(404);
-		expect(JSON.stringify(b.body)).toBe(JSON.stringify(x.body));
+		const sinId = (b: unknown) => {
+			const c = structuredClone(b) as { error: Record<string, unknown> };
+			delete c.error.request_id;
+			return c;
+		};
+		expect(sinId(b.body)).toEqual(sinId(x.body));
 	});
 
 	test('sin sesión mis_adhesiones vacío y guardada false; resuelta visible marcada', async () => {
