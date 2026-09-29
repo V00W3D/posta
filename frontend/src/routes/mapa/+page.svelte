@@ -19,7 +19,6 @@
 	import { contadorBusqueda, type BusquedaMapa } from '$lib/features/world/busquedaMapa';
 	import { filtrarParcelas, moverIndice, ordenarParcelas } from '$lib/features/world/navegacion';
 	import { elegirAlAzar } from '$lib/features/world/exploracion';
-	import NavFlotante from '$lib/features/world/NavFlotante.svelte';
 	import CiudadFondo from '$lib/features/world/CiudadFondo.svelte';
 	import Minimapa from '$lib/features/world/Minimapa.svelte';
 	import CasaCard from '$lib/features/world/CasaCard.svelte';
@@ -216,6 +215,16 @@
 		if (v.x !== null && v.y !== null) viaje = { x: v.x, y: v.y };
 	}
 
+	// DIS-02: el buscador global del Shell ES el buscador del mapa (?q=).
+	// Cuando cambia en la URL (lo escribe el Shell), se refleja acá y se busca.
+	let qUrl = $derived(page.url.searchParams.get('q') ?? '');
+	$effect(() => {
+		if (qUrl !== textoMapa) {
+			textoMapa = qUrl;
+			void buscarEnMapa();
+		}
+	});
+
 	$effect(() => {
 		void filtroAutor;
 		void viaje;
@@ -273,22 +282,11 @@
 <svelte:head><title>Mapa — Posta</title></svelte:head>
 
 <div class="relative flex h-dvh flex-col overflow-hidden">
-	<NavFlotante vista="mapa" />
 	<div class="relative z-10 mx-3 mt-2 flex flex-wrap items-center gap-2">
 		<div role="tablist" aria-label="Vista del mapa" class="flex gap-1 rounded-md border border-ink-300 bg-paper-raised p-1">
 			<button type="button" role="tab" aria-selected={vista === 'mapa'} class="cursor-pointer rounded px-3 py-1 font-bold {vista === 'mapa' ? 'bg-brand text-white' : 'text-ink-700'}" onclick={() => (vista = 'mapa')}>Mapa</button>
 			<button type="button" role="tab" aria-selected={vista === 'lista'} class="cursor-pointer rounded px-3 py-1 font-bold {vista === 'lista' ? 'bg-brand text-white' : 'text-ink-700'}" onclick={() => (vista = 'lista')}>Lista</button>
 		</div>
-		{#if vista === 'mapa'}
-			<input
-				type="search"
-				bind:value={textoMapa}
-				oninput={buscarEnMapa}
-				placeholder="Buscar postas y personas…"
-				aria-label="Buscar postas y personas en el mapa"
-				class="min-w-0 flex-1 rounded-md border border-ink-300 bg-paper-raised px-3 py-1.5 text-body"
-			/>
-		{/if}
 		{#if vista === 'lista'}
 			<input
 				type="search"

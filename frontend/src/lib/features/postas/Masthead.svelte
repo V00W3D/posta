@@ -41,7 +41,7 @@
 	let inicial = $derived(session.username ? (session.username[0]?.toUpperCase() ?? 'V') : 'V');
 </script>
 
-<header class="masthead-diario border-b border-ink-300 bg-paper px-4 pt-6 pb-3">
+<div class="masthead-diario border-b border-ink-300 bg-paper px-4 pt-6 pb-3">
 	<div class="masthead-rule mx-auto flex max-w-5xl items-end justify-between">
 		<div>
 			<h1 class="font-display text-5xl font-black tracking-tight text-ink-900 sm:text-6xl">
@@ -93,7 +93,7 @@
 			{@render navegacion()}
 		</div>
 	{/if}
-</header>
+</div>
 
 <style>
 	/* Textura de diario: grano fino + líneas de columna apenas visibles. */

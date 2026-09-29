@@ -113,7 +113,7 @@
 
 <svelte:head><title>Mi cuenta — Posta</title></svelte:head>
 
-<main class="mx-auto w-full max-w-xl px-3 py-4">
+<div class="mx-auto w-full max-w-xl px-3 py-4">
 	<h1 class="font-display text-xl font-bold text-ink-900">Mi cuenta</h1>
 
 	<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-4">
@@ -159,4 +159,4 @@
 			<Button variant="danger" loading={enviando === 'baja'} onclick={() => void darDeBaja()}>Dar de baja</Button>
 		</div>
 	</section>
-</main>
+</div>

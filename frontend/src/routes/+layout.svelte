@@ -4,6 +4,7 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { avisos } from '$lib/stores/avisos.svelte';
 	import '../app.css';
+	import Shell from '$lib/features/nav/Shell.svelte';
 	import ToastContainer from '$lib/design-system/primitives/ToastContainer.svelte';
 	import ConfirmHost from '$lib/design-system/primitives/ConfirmHost.svelte';
 
@@ -23,4 +24,6 @@
 
 <ToastContainer />
 <ConfirmHost />
-{@render children()}
+<Shell>
+	{@render children()}
+</Shell>

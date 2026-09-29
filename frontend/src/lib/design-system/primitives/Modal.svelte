@@ -153,7 +153,7 @@
 			transition:fly={{ duration: 160, y: 12 }}
 		>
 			{#if title}
-				<header
+				<div
 					class="flex shrink-0 items-center justify-between border-b border-ink-300 px-6 py-4"
 				>
 					<h2 class="font-display text-display-sm font-semibold text-ink-900">
@@ -177,7 +177,7 @@
 							<path d="M1 1l12 12M13 1L1 13" />
 						</svg>
 					</button>
-				</header>
+				</div>
 			{/if}
 
 			<div class="min-h-0 flex-1 overflow-y-auto px-6 py-5">

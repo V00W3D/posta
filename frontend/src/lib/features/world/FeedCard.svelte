@@ -183,7 +183,7 @@
 	style:border-top={`6px solid ${acento}`}
 >
 	<div class="p-4">
-		<header class="flex items-center gap-2">
+		<div class="flex items-center gap-2">
 			{#if posta.categoria_icon && ICONOS[posta.categoria_icon]}
 				{@const IconoCat = ICONOS[posta.categoria_icon]}
 				<span aria-hidden="true" title={posta.categoria} class="shrink-0 text-ink-700"><IconoCat size={20} /></span>
@@ -223,7 +223,7 @@
 					<Flag size={16} aria-hidden="true" />
 				</button>
 			{/if}
-		</header>
+		</div>
 
 		<h2 class="mt-3 font-display text-display font-bold text-ink-900">{posta.titulo}</h2>
 		{#if posta.author_vive_en?.trim()}

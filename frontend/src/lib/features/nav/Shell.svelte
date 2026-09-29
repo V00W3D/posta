@@ -1,0 +1,336 @@
+<!--
+TYPE: Functional
+ROLE: Retícula única de la app (zonas AI/AC/AD, CI/CC/CD, BI/BC/BD)
+RESPONSIBILITY: Envolver todas las rutas con marca, buscador, cuenta, barras y pie
+MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
+-->
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import {
+		Bell,
+		Bookmark,
+		CircleUserRound,
+		Map as IconoMapa,
+		MessagesSquare,
+		Newspaper,
+		Plus,
+		Search,
+		ShieldCheck
+	} from '@lucide/svelte';
+	import { DESTINOS, destinoActivo, destinosVisibles, type Destino } from './destinos';
+	import { session } from '$lib/stores/session.svelte';
+	import { avisos } from '$lib/stores/avisos.svelte';
+
+	let { children, titulo = 'Posta' } = $props<{ children: unknown; titulo?: string }>();
+
+	const ICONOS: Record<Destino['clave'], typeof IconoMapa> = {
+		mapa: IconoMapa,
+		feed: Newspaper,
+		guardados: Bookmark,
+		mensajes: MessagesSquare,
+		perfil: CircleUserRound,
+		admin: ShieldCheck
+	};
+
+	let ruta = $derived(page.url.pathname);
+	let activo = $derived(destinoActivo(ruta));
+	let esMapa = $derived(ruta === '/mapa' || ruta.startsWith('/mapa/'));
+	let destinos = $derived(
+		destinosVisibles({ autenticado: session.autenticado, rol: session.rol })
+	);
+	let sinLeer = $derived(session.autenticado ? avisos.sinLeer : 0);
+
+	// Buscador global (AC): en /mapa ES el buscador del mapa (?q= en vivo);
+	// desde cualquier otra ruta, Enter lleva a /mapa?q=….
+	let busqueda = $state('');
+	$effect(() => {
+		if (esMapa) busqueda = page.url.searchParams.get('q') ?? '';
+	});
+	let timer: ReturnType<typeof setTimeout> | null = null;
+	function alEscribir() {
+		if (!esMapa) return;
+		if (timer) clearTimeout(timer);
+		timer = setTimeout(() => {
+			const q = new URLSearchParams(page.url.searchParams.toString());
+			if (busqueda.trim()) q.set('q', busqueda.trim());
+			else q.delete('q');
+			const qs = q.toString();
+			void goto(`/mapa${qs ? `?${qs}` : ''}`, { replaceState: true, keepFocus: true, noScroll: true });
+		}, 400);
+	}
+	function alEnter(e: KeyboardEvent) {
+		if (e.key !== 'Enter') return;
+		const q = busqueda.trim();
+		if (esMapa) return;
+		void goto(q ? `/mapa?q=${encodeURIComponent(q)}` : '/mapa');
+		(e.target as HTMLInputElement).blur();
+	}
+
+	let menuAbierto = $state(false);
+	function alTeclaVentana(e: KeyboardEvent) {
+		if (e.key === 'Escape') menuAbierto = false;
+	}
+
+	async function salir() {
+		menuAbierto = false;
+		try {
+			const { http } = await import('$lib/core/http');
+			await http.post('/logout', {});
+		} catch {
+			// Idempotente: aunque falle la red se sale igual en el cliente.
+		}
+		session.logout();
+		void goto('/feed');
+	}
+
+	function publicar() {
+		void goto('/feed?publicar=1');
+	}
+
+	function iniciales(nombre: string): string {
+		return (nombre.trim().slice(0, 1) || '?').toUpperCase();
+	}
+
+	/** Pestañas móviles: Mapa · Feed · Publicar · Mensajes · Perfil. */
+	const TABS: ({ clave: Destino['clave'] } | null)[] = [
+		{ clave: 'mapa' },
+		{ clave: 'feed' },
+		null,
+		{ clave: 'mensajes' },
+		{ clave: 'perfil' }
+	];
+</script>
+
+<svelte:window onkeydown={alTeclaVentana} />
+
+<a
+	href="#contenido"
+	class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[100] focus:rounded focus:bg-brand focus:px-4 focus:py-2 focus:text-white"
+>
+	Saltar al contenido
+</a>
+
+<div class="flex min-h-dvh flex-col bg-paper text-ink-900">
+	<!-- AI · AC · AD -->
+	<header class="sticky top-0 z-40 border-b border-ink-200 bg-paper-raised">
+		<div class="mx-auto flex h-16 max-w-[72rem] items-center gap-3 px-4">
+			<a
+				href={session.autenticado ? '/mapa' : '/'}
+				aria-label="Posta, inicio"
+				class="flex h-14 w-14 shrink-0 items-center justify-center font-display text-[22px] font-black tracking-tight text-brand-ink uppercase"
+			>
+				posta<span aria-hidden="true" class="-ml-0.5 -mt-3 h-1.5 w-1.5 rounded-full bg-senal"></span>
+			</a>
+			<div class="hidden flex-1 justify-center sm:flex">
+				<div class="relative w-full max-w-[480px] xl:max-w-[640px]">
+					<span aria-hidden="true" class="absolute top-1/2 left-3 -translate-y-1/2 text-ink-500">
+						<Search size={18} />
+					</span>
+					<label for="buscador-global" class="sr-only">Buscá en la ciudad</label>
+					<input
+						id="buscador-global"
+						type="search"
+						bind:value={busqueda}
+						oninput={alEscribir}
+						onkeydown={alEnter}
+						placeholder="Buscá en la ciudad: bici, peluquería, @maria"
+						autocomplete="off"
+						class="h-10 w-full rounded-md border border-ink-300 bg-paper pr-3 pl-10 text-body placeholder:text-ink-500 focus:border-brand focus:ring-2 focus:ring-brand"
+					/>
+				</div>
+			</div>
+			<div class="ml-auto flex shrink-0 items-center gap-2 sm:ml-0">
+				{#if session.autenticado}
+					<button
+						type="button"
+						onclick={publicar}
+						class="hidden h-10 items-center gap-2 rounded-md bg-senal px-4 font-semibold text-on-senal sm:inline-flex"
+					>
+						<Plus size={16} aria-hidden="true" /> Publicar
+					</button>
+					<a
+						href="/notificaciones"
+						aria-label={sinLeer > 0 ? `Avisos, ${sinLeer} sin leer` : 'Avisos'}
+						class="relative flex h-10 w-10 items-center justify-center rounded-md text-ink-700 hover:bg-ink-100"
+					>
+						<Bell size={20} aria-hidden="true" />
+						{#if sinLeer > 0}
+							<span
+								aria-hidden="true"
+								class="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger px-1 text-[11px] font-bold text-white"
+							>
+								{sinLeer > 9 ? '9+' : sinLeer}
+							</span>
+						{/if}
+					</a>
+					<div class="relative">
+						<button
+							type="button"
+							onclick={() => (menuAbierto = !menuAbierto)}
+							aria-haspopup="menu"
+							aria-expanded={menuAbierto}
+							aria-label="Menú de cuenta"
+							class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-soft font-semibold text-brand"
+						>
+							{iniciales(session.username)}
+						</button>
+						{#if menuAbierto}
+							<nav
+								aria-label="Cuenta"
+								class="absolute right-0 z-50 mt-2 w-[220px] rounded-md bg-paper-raised py-1 shadow-md"
+							>
+								<a href="/cuenta" onclick={() => (menuAbierto = false)} class="block px-4 py-2.5 hover:bg-ink-100">Mi perfil</a>
+								<a href="/guardados" onclick={() => (menuAbierto = false)} class="block px-4 py-2.5 hover:bg-ink-100">Guardados</a>
+								<a href="/ajustes" onclick={() => (menuAbierto = false)} class="block px-4 py-2.5 hover:bg-ink-100">Ajustes</a>
+								{#if session.rol === 'admin'}
+									<a href="/admin" onclick={() => (menuAbierto = false)} class="block px-4 py-2.5 hover:bg-ink-100">Panel admin</a>
+								{/if}
+								<hr class="my-1 border-ink-200" />
+								<button
+									type="button"
+									onclick={salir}
+									class="block w-full px-4 py-2.5 text-left text-danger hover:bg-ink-100"
+								>
+									Cerrar sesión
+								</button>
+							</nav>
+						{/if}
+					</div>
+				{:else}
+					<a href="/login" class="font-semibold text-brand">Ingresar</a>
+					<a
+						href="/register"
+						class="inline-flex h-10 items-center rounded-md bg-senal px-4 font-semibold text-on-senal"
+					>
+						Crear cuenta
+					</a>
+				{/if}
+			</div>
+		</div>
+		<!-- AC móvil: título o buscador del mapa -->
+		<div class="border-t border-ink-200 px-4 py-2 sm:hidden">
+			{#if esMapa}
+				<label for="buscador-mapa" class="sr-only">Buscá en la ciudad</label>
+				<input
+					id="buscador-mapa"
+					type="search"
+					bind:value={busqueda}
+					oninput={alEscribir}
+					onkeydown={alEnter}
+					placeholder="Buscá en la ciudad"
+					autocomplete="off"
+					class="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-body focus:border-brand"
+				/>
+			{:else}
+				<h1 class="truncate text-center font-display text-lg font-bold">{titulo}</h1>
+			{/if}
+		</div>
+	</header>
+
+	<div class="mx-auto flex w-full max-w-[72rem] flex-1">
+		<!-- CI -->
+		<nav
+			aria-label="Principal"
+			class="sticky top-16 hidden h-[calc(100dvh-4rem)] w-[72px] shrink-0 flex-col items-stretch border-r border-ink-200 bg-paper-raised sm:flex"
+		>
+			<ul class="flex flex-col">
+				{#each destinos as d (d.clave)}
+					{@const Icono = ICONOS[d.clave]}
+					<li>
+						<a
+							href={d.ruta}
+							aria-current={activo === d.clave ? 'page' : undefined}
+							class="relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] {activo === d.clave
+								? 'bg-brand-soft font-semibold text-brand'
+								: 'text-ink-700 hover:bg-ink-100'}"
+						>
+							{#if activo === d.clave}
+								<span aria-hidden="true" class="absolute top-0 left-0 h-full w-[3px] bg-brand"></span>
+							{/if}
+							<Icono size={24} aria-hidden="true" />
+							{d.etiqueta}
+						</a>
+					</li>
+				{/each}
+			</ul>
+			<!-- BI -->
+			<div class="mt-auto px-2 pt-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-center">
+				<a href="/normas" class="block text-micro text-ink-600 hover:text-brand">Ayuda</a>
+				<p class="mt-1 text-micro text-ink-600">v0.0.1</p>
+			</div>
+		</nav>
+
+		<!-- CC -->
+		<main id="contenido" tabindex="-1" class="min-w-0 flex-1 px-4 pb-24 sm:pb-10">
+			{@render children()}
+		</main>
+	</div>
+
+	<!-- BC móvil: barra inferior Mapa · Feed · Publicar · Mensajes · Perfil -->
+	<nav
+		aria-label="Principal móvil"
+		class="fixed inset-x-0 bottom-0 z-40 border-t border-ink-200 bg-paper-raised sm:hidden"
+		style="padding-bottom: env(safe-area-inset-bottom);"
+	>
+		<ul class="grid h-14 grid-cols-5 items-stretch">
+			{#each TABS as celda, i (i)}
+				{#if celda === null}
+					<li class="relative flex items-start justify-center">
+						<button
+							type="button"
+							onclick={publicar}
+							aria-label="Publicar"
+							class="absolute -top-3 flex h-14 w-14 items-center justify-center rounded-full bg-senal text-on-senal shadow-md"
+						>
+							<Plus size={24} aria-hidden="true" />
+						</button>
+					</li>
+				{:else}
+					{@const d = destinos.find((x) => x.clave === celda.clave) ?? DESTINOS.find((x) => x.clave === celda.clave)!}
+					{@const Icono = ICONOS[d.clave]}
+					{@const visible = destinos.some((x) => x.clave === d.clave)}
+					<li class="flex items-stretch">
+						{#if visible}
+							<a
+								href={d.ruta}
+								aria-current={activo === d.clave ? 'page' : undefined}
+								aria-label={d.etiqueta}
+								class="flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] {activo === d.clave
+									? 'font-semibold text-brand'
+									: 'text-ink-700'}"
+							>
+								<Icono size={22} aria-hidden="true" />
+								{d.etiqueta}
+							</a>
+						{:else}
+							<!-- Sin sesión, las pestañas protegidas llevan a entrar. -->
+							<a
+								href="/login"
+								aria-label={d.etiqueta + ' (requiere cuenta)'}
+								class="flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] text-ink-700"
+							>
+								<Icono size={22} aria-hidden="true" />
+								{d.etiqueta}
+							</a>
+						{/if}
+					</li>
+				{/if}
+			{/each}
+		</ul>
+	</nav>
+</div>
+
+<style>
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+</style>

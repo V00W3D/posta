@@ -13,7 +13,6 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import MisDatos from '$lib/features/world/MisDatos.svelte';
-	import NavFlotante from '$lib/features/world/NavFlotante.svelte';
 	import TiendaCard from '$lib/features/world/TiendaCard.svelte';
 	import PostaForm from '$lib/features/postas/PostaForm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -154,14 +153,25 @@
 		formAbierto = true;
 	}
 
+	// DIS-02: el botón Publicar del Shell llega como /feed?publicar=1.
+	$effect(() => {
+		if (page.url.searchParams.get('publicar') === '1' && session.autenticado) {
+			formAbierto = true;
+		}
+	});
+
+	function cerrarForm() {
+		formAbierto = false;
+		irFeed({ publicar: undefined });
+	}
+
 </script>
 
 <svelte:head><title>Feed — Posta</title></svelte:head>
 
 <div class="relative flex h-dvh flex-col overflow-hidden bg-ink-200">
-	<NavFlotante vista="feed" />
 
-	<main class="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto pt-4 pr-3 pb-4 pl-64">
+	<div class="flex min-h-0 flex-1 flex-col items-center pt-4 pb-4">
 		<div class="anim-entrada w-[95%] rounded-none border-2 border-ink-700 bg-paper p-4 sm:w-[80%] sm:max-w-5xl">
 
 			<button
@@ -379,10 +389,9 @@
 					{/if}
 			{/if}
 		</div>
-	</main>
-
-	<Modal bind:open={formAbierto} title="Nueva posta" onclose={() => (formAbierto = false)}>
-		<PostaForm oncreated={trasCrear} oncancel={() => (formAbierto = false)} />
+	</div>
+	<Modal bind:open={formAbierto} title="Nueva posta" onclose={cerrarForm}>
+		<PostaForm oncreated={trasCrear} oncancel={cerrarForm} />
 	</Modal>
 
 	<MisDatos open={datosAbiertos} onclose={() => (datosAbiertos = false)} onguardado={() => ciudad.reload()} />

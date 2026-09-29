@@ -2308,7 +2308,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### DIS-02 — Retícula, estructura de la app y navegación
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** DIS-01, AUTH-06
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** DIS-01, AUTH-06
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `NavFlotante.svelte` (272 líneas) hace de navegación; el ancho de contenido es `--content-width: 72rem`; el layout de "clasificados" (columnas tipo diario) y una regla de masthead; rutas heredadas `/world` y `/tablero`. Cada página arma su propia cabecera y sus márgenes.

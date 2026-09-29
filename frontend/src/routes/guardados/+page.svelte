@@ -9,7 +9,6 @@
 	import { worldApi } from '$lib/features/world/api';
 	import { session } from '$lib/stores/session.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
-	import NavFlotante from '$lib/features/world/NavFlotante.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
 	import { Bookmark } from '@lucide/svelte';
@@ -77,9 +76,8 @@
 <svelte:head><title>Guardados — Posta</title></svelte:head>
 
 <div class="relative flex h-dvh flex-col overflow-hidden bg-ink-200">
-	<NavFlotante vista="guardados" />
 
-	<main class="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto pt-4 pr-3 pb-4 pl-64">
+	<div class="flex min-h-0 flex-1 flex-col items-center pt-4 pb-4">
 		<div class="w-[95%] rounded-none border-2 border-ink-700 bg-paper p-4 sm:w-[80%] sm:max-w-5xl">
 			<h1 class="px-1 font-display text-lg font-bold text-ink-900">Guardados</h1>
 			{#if !session.autenticado && !cargando}
@@ -123,5 +121,5 @@
 				{/if}
 			{/if}
 		</div>
-	</main>
+	</div>
 </div>

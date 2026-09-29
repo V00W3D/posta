@@ -32,7 +32,7 @@
 		<a href={volverHref} class="text-caption underline hover:text-brand">{volverTexto}</a>
 	</p>
 {/if}
-<header class="masthead-rule {margen}">
+<div class="masthead-rule {margen}">
 	<p class="type-kicker mb-1.5">{kicker}</p>
 	{#if icono}
 		<h1 class="flex items-center gap-3 font-display text-display-lg">
@@ -42,4 +42,4 @@
 		<h1 class="font-display text-display-lg">{titulo}</h1>
 	{/if}
 	{#if bajada}<p class="mt-1 text-caption text-ink-600">{bajada}</p>{/if}
-</header>
+</div>
