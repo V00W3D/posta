@@ -354,7 +354,6 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 3 · **Depende de:** FUND-01, FUND-04, FUND-05
 **Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `POST /login` devuelve `{token, user_id, username}`, access de 15 min por Bearer y refresh en cookie `posta_rt`. **Este cambio es incompatible:** el body deja de traer `token`; la sesión viaja solo en la cookie.
 
