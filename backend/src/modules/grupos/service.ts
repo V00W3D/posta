@@ -1,0 +1,79 @@
+// TYPE: Functional
+// ROLE: Grupos con caja propia: crear, ver, editar y baja lógica.
+// RESPONSIBILITY: CRUD mínimo de grupos con parcela y miembro owner en transacción.
+// MAIN OPERATION: crearGrupo asigna grupo+owner+parcela; grupoPublico lee; editarGrupo y bajaGrupo mutan con permiso.
+
+import { and, eq, sql } from 'drizzle-orm';
+import { HTTPException } from 'hono/http-exception';
+import { orm } from '../../config/pgsql.ts';
+import { grupoMiembros, grupos, parcelas } from '../../schema.ts';
+import { asignarParcela, liberarParcela } from '../world/parcelas.ts';
+import { visiblesPorGrupo } from './atributos-grupo.ts';
+
+// Propósito: crear grupo + owner + parcela en una transacción; slug duplicado (case-insensitive) es 409.
+// Si falla el insert, no queda grupo sin parcela ni parcela sin grupo.
+export async function crearGrupo(userId: string, input: { slug: string; nombre: string; bio?: string | null; foto_url?: string | null; tipo?: string }): Promise<{ slug: string }> {
+	const slug = input.slug.trim().toLowerCase();
+	if (!/^[a-z0-9][a-z0-9_-]{1,28}[a-z0-9]$/.test(slug)) throw new HTTPException(400, { message: 'Datos inválidos: slug: 3 a 30, minúsculas, números, - y _' });
+	const nombre = (input.nombre ?? '').trim();
+	if (!nombre || nombre.length > 80) throw new HTTPException(400, { message: 'Datos inválidos: nombre: 1 a 80 caracteres' });
+	if (input.bio != null && input.bio.length > 160) throw new HTTPException(400, { message: 'Datos inválidos: bio: hasta 160 caracteres' });
+	if (input.foto_url != null && input.foto_url !== '' && !/^https?:\/\/.{1,500}$/.test(input.foto_url)) throw new HTTPException(400, { message: 'Datos inválidos: foto_url: URL http/https hasta 500' });
+	const db = orm();
+	try {
+		await db.transaction(async (t) => {
+			const ins = await t.insert(grupos).values({ slug, nombre, bio: input.bio?.trim() ? input.bio.trim() : null, fotoUrl: input.foto_url?.trim() ? input.foto_url.trim() : null, tipo: (input.tipo ?? 'comunidad').trim() || 'comunidad', creadoPor: userId }).returning({ id: grupos.id });
+			const gid = ins[0]!.id;
+			await t.insert(grupoMiembros).values({ grupoId: gid, userId, rol: 'owner', estado: 'activo' });
+			await asignarParcela(t, gid, 'grupo');
+		});
+	} catch (e) {
+		const code = (e as { code?: string })?.code ?? (e as { cause?: { code?: string } })?.cause?.code;
+		if (code === '23505') throw new HTTPException(409, { message: 'El slug ya existe' });
+		throw e;
+	}
+	return { slug };
+}
+
+// Propósito: lectura pública del grupo con visibles y parcela. PRIV-01 no existe: sin filtro extra.
+// Borrado o inexistente es 404 sin oráculo.
+export async function grupoPublico(slug: string) {
+	const db = orm();
+	const g = await db.select().from(grupos).where(and(sql`lower(${grupos.slug}) = lower(${slug})`, eq(grupos.deleted, false))).limit(1);
+	const row = g[0];
+	if (!row) throw new HTTPException(404, { message: 'No encontrado' });
+	const vis = await visiblesPorGrupo([row.id]);
+	const par = await db.select({ x: parcelas.x, y: parcelas.y }).from(parcelas).where(and(eq(parcelas.ocupanteTipo, 'grupo'), eq(parcelas.ocupanteId, row.id), eq(parcelas.estado, 'ocupada'))).limit(1);
+	return { slug: row.slug, nombre: row.nombre, bio: row.bio ?? null, foto_url: row.fotoUrl ?? null, tipo: row.tipo, plot: par[0] ? { x: par[0].x, y: par[0].y } : null, atributos: (vis.get(row.id) ?? []).map((a) => ({ clave: a.clave, valor: a.valor })) };
+}
+
+// Propósito: decidir si un usuario puede editar (owner o admin del sitio). GRUP-02 definirá roles finos.
+export async function puedeEditarGrupo(userId: string, grupoId: string, esAdmin: boolean): Promise<boolean> {
+	if (esAdmin) return true;
+	const m = await orm().select({ rol: grupoMiembros.rol }).from(grupoMiembros).where(and(eq(grupoMiembros.grupoId, grupoId), eq(grupoMiembros.userId, userId), eq(grupoMiembros.estado, 'activo'))).limit(1);
+	return m[0]?.rol === 'owner' || m[0]?.rol === 'admin';
+}
+
+export async function grupoIdPorSlug(slug: string): Promise<string | null> {
+	const g = await orm().select({ id: grupos.id }).from(grupos).where(and(sql`lower(${grupos.slug}) = lower(${slug})`, eq(grupos.deleted, false))).limit(1);
+	return g[0]?.id ?? null;
+}
+
+// Propósito: editar nombre/bio/foto de un grupo vigente. Inexistente o borrado es 404.
+export async function editarGrupo(grupoId: string, input: { nombre?: string; bio?: string | null; foto_url?: string | null }): Promise<void> {
+	const set: Record<string, unknown> = { updatedAt: sql`now()` };
+	if (input.nombre !== undefined) { const n = input.nombre.trim(); if (!n || n.length > 80) throw new HTTPException(400, { message: 'Datos inválidos: nombre: 1 a 80 caracteres' }); set['nombre'] = n; }
+	if (input.bio !== undefined) { if (input.bio != null && input.bio.length > 160) throw new HTTPException(400, { message: 'Datos inválidos: bio: hasta 160 caracteres' }); set['bio'] = input.bio?.trim() ? input.bio.trim() : null; }
+	if (input.foto_url !== undefined) { if (input.foto_url != null && input.foto_url !== '' && !/^https?:\/\/.{1,500}$/.test(input.foto_url)) throw new HTTPException(400, { message: 'Datos inválidos: foto_url: URL http/https hasta 500' }); set['fotoUrl'] = input.foto_url?.trim() ? input.foto_url.trim() : null; }
+	await orm().update(grupos).set(set).where(and(eq(grupos.id, grupoId), eq(grupos.deleted, false)));
+}
+
+// Propósito: baja lógica del grupo: marca deleted y libera la parcela sin mover a nadie.
+// Las postas de grupo no existen (GRUP-03 pendiente): no hay nada que ocultar todavía.
+export async function bajaGrupo(grupoId: string): Promise<void> {
+	const db = orm();
+	await db.transaction(async (t) => {
+		await t.update(grupos).set({ deleted: true, deletedAt: sql`now()` }).where(eq(grupos.id, grupoId));
+		await liberarParcela(t, grupoId, 'grupo');
+	});
+}

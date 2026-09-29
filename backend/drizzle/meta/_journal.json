@@ -29,6 +29,13 @@
       "when": 1790650652665,
       "tag": "0004_ciudad_seq",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1790650652666,
+      "tag": "0005_grupos",
+      "breakpoints": true
     }
   ]
 }

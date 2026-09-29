@@ -36,6 +36,7 @@ import { authRoutes } from '../modules/auth/routes.ts';
 import { postasRoutes } from '../modules/postas/routes.ts';
 import { worldRoutes } from '../modules/world/routes.ts';
 import { adminRoutes } from '../modules/admin/routes.ts';
+import { gruposRoutes } from '../modules/grupos/routes.ts';
 
 function codigoDe(status: number): string {
 	switch (status) {
@@ -112,6 +113,7 @@ export function createApp(): Hono<{ Variables: { requestId: string } }> {
 	app.route('/', postasRoutes());
 	app.route('/', worldRoutes());
 	app.route('/', adminRoutes());
+	app.route('/', gruposRoutes());
 	app.get('/openapi.json', (c) => {
 		c.header('Cache-Control', 'no-store');
 		return c.json(openApiDoc());

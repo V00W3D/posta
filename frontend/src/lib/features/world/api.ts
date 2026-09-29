@@ -102,5 +102,9 @@ export const worldApi = {
 
 	/** Valores de una clave con conteo (chips del filtro). */
 	valoresMapa: (clave: string): Promise<Array<{ valor: string; terrenos: number }>> =>
-		http.get<Array<{ valor: string; terrenos: number }>>('/mapa/valores', { query: { clave } })
+		http.get<Array<{ valor: string; terrenos: number }>>('/mapa/valores', { query: { clave } }),
+
+	/** Grupo público por slug (reusa la vista de perfil). */
+	grupoDe: (slug: string): Promise<PerfilPublico & { slug: string; nombre: string; tipo?: string; plot?: { x: number; y: number } | null }> =>
+		http.get(`/grupos/${encodeURIComponent(slug)}`)
 };

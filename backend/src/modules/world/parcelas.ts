@@ -14,25 +14,28 @@ import { parcelas } from '../../schema.ts';import type { Db } from '../../config
 // solo ocupante_tipo 'usuario' (comentario, sin rama de grupo).
 export async function asignarParcela(
 	t: Omit<Db, 'transaction'> | Db,
-	ocupanteId: string
+	ocupanteId: string,
+	ocupanteTipo = 'usuario'
 ): Promise<{ x: number; y: number }> {
 	const filas = await t.execute(sql`UPDATE ciudad_seq SET proximo = proximo + 1 WHERE id = 1 RETURNING proximo - 1 AS slot`);
 	const slot = Number((filas as unknown as Array<{ slot: string }>)[0]?.slot ?? NaN);
 	if (!Number.isInteger(slot) || slot < 0) throw new Error('contador de ciudad sin inicializar');
 	const celda = { x: slot, y: 0 };
-	await t.insert(parcelas).values({ x: celda.x, y: celda.y, ocupanteTipo: 'usuario', ocupanteId, estado: 'ocupada' });
+	await t.insert(parcelas).values({ x: celda.x, y: celda.y, ocupanteTipo, ocupanteId, estado: 'ocupada' });
 	return celda;
 }
 
 // Propósito: liberar la parcela del ocupante sin mover a nadie más.
 // AUTH-12 no existe (sin motivo de baja): se deja 'reservada' con comentario,
 // nunca se borra la fila ni se reordena (comentario, no rama por motivo).
+// GRUP-01: la baja de grupo libera con ocupante_tipo='grupo' (mismo helper).
 export async function liberarParcela(
 	t: Omit<Db, 'transaction'> | Db,
-	ocupanteId: string
+	ocupanteId: string,
+	ocupanteTipo = 'usuario'
 ): Promise<void> {
 	await t
 		.update(parcelas)
 		.set({ estado: 'reservada', liberadaAt: sql`now()` })
-		.where(and(eq(parcelas.ocupanteId, ocupanteId), eq(parcelas.estado, 'ocupada')));
+		.where(and(eq(parcelas.ocupanteId, ocupanteId), eq(parcelas.ocupanteTipo, ocupanteTipo), eq(parcelas.estado, 'ocupada')));
 }

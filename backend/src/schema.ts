@@ -1,7 +1,7 @@
 // TYPE: Declarative/Data
 // ROLE: Schema Drizzle fuente de verdad de las tablas (DDL vía drizzle/ + db:migrate).
 // RESPONSIBILITY: Declarar las 15 tablas del dominio para tipar queries y generar migraciones.
-// DEFINES: roles, sexes, categorias, zones, users, user_names, user_atributos, tokens, parcelas, postas, posta_items, posta_mensajes, posta_guardados, posta_adhesiones, posta_reportes, plantillas.
+// DEFINES: roles, sexes, categorias, zones, users, user_names, user_atributos, tokens, parcelas, grupos, grupo_miembros, postas, posta_items, posta_mensajes, posta_guardados, posta_adhesiones, posta_reportes, plantillas.
 // NOTA FUND-07: posta_borradores y posta_borrador_mensajes se eliminaron (sin uso, sin asistente de IA);
 // pos_x/pos_y de postas se CONSERVAN: PATCH /postas/:id/posicion y el mover del frontend los usan.
 
@@ -273,7 +273,8 @@ export const parcelas = pgTable(
 		x: integer('x').notNull(),
 		y: integer('y').notNull(),
 		ocupanteTipo: text('ocupante_tipo').notNull().default('usuario'),
-		ocupanteId: uuid('ocupante_id').references(() => users.id, { onDelete: 'set null' }),
+		// GRUP-01: sin FK a users (el ocupante puede ser un grupo; lo dice ocupante_tipo).
+		ocupanteId: uuid('ocupante_id'),
 		estado: text('estado').notNull().default('ocupada'),
 		asignadaAt: timestamp('asignada_at', { withTimezone: true }).notNull().defaultNow(),
 		liberadaAt: timestamp('liberada_at', { withTimezone: true })
@@ -293,3 +294,42 @@ export const ciudadSeq = pgTable('ciudad_seq', {
 	id: smallint('id').primaryKey().default(1),
 	proximo: integer('proximo').notNull().default(0)
 });
+
+// Grupos con caja propia (GRUP-01): el nombre sí es visible (comentario,
+// decisión del dueño: a diferencia de las cajas de usuarios). PRIV-01 no
+// existe: sin columna de visibilidad (comentario, no rama).
+export const grupos = pgTable(
+	'grupos',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		slug: text('slug').notNull().unique(),
+		nombre: text('nombre').notNull(),
+		bio: text('bio'),
+		fotoUrl: text('foto_url'),
+		tipo: text('tipo').notNull().default('comunidad'),
+		creadoPor: uuid('creado_por').references(() => users.id, { onDelete: 'set null' }),
+		deleted: boolean('deleted').notNull().default(false),
+		deletedAt: timestamp('deleted_at', { withTimezone: true }),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [uniqueIndex('uq_grupos_slug_ci').on(sql`lower(${t.slug})`)]
+);
+
+// Miembros del grupo (GRUP-01 mínimo: solo owner al crear; roles/invitaciones en GRUP-02).
+export const grupoMiembros = pgTable(
+	'grupo_miembros',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		grupoId: uuid('grupo_id')
+			.notNull()
+			.references(() => grupos.id, { onDelete: 'cascade' }),
+		userId: uuid('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		rol: text('rol').notNull().default('owner'),
+		estado: text('estado').notNull().default('activo'),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [uniqueIndex('uq_grupo_miembros_grupo_user').on(t.grupoId, t.userId)]
+);

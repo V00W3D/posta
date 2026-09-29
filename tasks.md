@@ -1056,7 +1056,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### GRUP-01 — Crear, ver, editar y dar de baja un grupo
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 4 · **Depende de:** MAPA-01, PERF-03
+**Estado:** Done · **Alcance:** TFI · **Horas:** 4 · **Depende de:** MAPA-01, PERF-03
+**Fechas:** Backlog 2026-09-28 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
 **Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existe (README: "en diseño"). Las cajas de usuarios no tienen nombre (migración `0005_sin_nombre_terreno`).
