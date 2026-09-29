@@ -7,6 +7,7 @@ import { and, asc, eq, gt, isNull, or, sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
 import { leerMensaje } from './lector.ts';
+import { validarCuerpo, editarConPlazo, borrarPropio } from '../../social/mensajeria.ts';
 import { postaItems, postaMensajes, postas } from '../../../schema.ts';
 
 function visible() {
@@ -51,7 +52,7 @@ export async function listarMensajes(
 	const totalFilas = await orm()
 		.select({ n: sql<string>`COUNT(*)`.as('n') })
 		.from(postaMensajes)
-		.where(and(eq(postaMensajes.postaId, id), eq(postaMensajes.deleted, false)));
+		.where(and(eq(postaMensajes.contextoId, id), eq(postaMensajes.contextoTipo, 'posta'), eq(postaMensajes.deleted, false)));
 	const total = Number(totalFilas[0]?.n ?? 0);
 	const filas = await orm()
 		.select({
@@ -61,7 +62,7 @@ export async function listarMensajes(
 			created_at: postaMensajes.createdAt
 		})
 		.from(postaMensajes)
-		.where(and(eq(postaMensajes.postaId, id), eq(postaMensajes.deleted, false)))
+		.where(and(eq(postaMensajes.contextoId, id), eq(postaMensajes.contextoTipo, 'posta'), eq(postaMensajes.deleted, false)))
 		.orderBy(asc(postaMensajes.createdAt), asc(postaMensajes.id))
 		.limit(limit)
 		.offset(offset);
@@ -80,14 +81,10 @@ export async function crearMensaje(
 		const { bloqueadoEntre } = await import('../../social/vinculos.ts');
 		if (await bloqueadoEntre(userId, autor)) throw new HTTPException(403, { message: 'Prohibido' });
 	}
-	const cuerpo = cuerpoRaw.trim();
-	if (!cuerpo || [...cuerpo].length > 1000)
-		throw new HTTPException(400, {
-			message: 'Datos inválidos: ' + 'el cuerpo mide 1 a 1000 caracteres'
-		});
+	const cuerpo = validarCuerpo(cuerpoRaw);
 	const ins = await orm()
 		.insert(postaMensajes)
-		.values({ postaId: id, authorId: userId, cuerpo })
+		.values({ contextoTipo: "posta" as const, contextoId: id, authorId: userId, cuerpo })
 		.returning({
 			id: postaMensajes.id,
 			author_id: postaMensajes.authorId,
@@ -103,7 +100,7 @@ export async function crearMensaje(
 		const hilos = await orm()
 			.select({ authorId: postaMensajes.authorId })
 			.from(postaMensajes)
-			.where(eq(postaMensajes.postaId, id));
+			.where(and(eq(postaMensajes.contextoId, id), eq(postaMensajes.contextoTipo, 'posta')));
 		const destinos = new Set<string>();
 		if (autor && autor !== userId) destinos.add(autor);
 		for (const h of hilos) if (h.authorId !== userId) destinos.add(h.authorId);
@@ -123,50 +120,15 @@ export async function editarMensaje(
 	cuerpoRaw: string
 ): Promise<Record<string, unknown>> {
 	await exigirVisible(id);
-	const filas = await orm()
-		.select()
-		.from(postaMensajes)
-		.where(and(eq(postaMensajes.id, mensajeId), eq(postaMensajes.postaId, id)))
-		.limit(1);
-	const fila = filas[0];
-	if (!fila) throw new HTTPException(404, { message: 'No encontrado' });
-	if (fila.authorId !== userId) throw new HTTPException(403, { message: 'Prohibido' });
-	const cuerpo = cuerpoRaw.trim();
-	if (!cuerpo || [...cuerpo].length > 1000)
-		throw new HTTPException(400, {
-			message: 'Datos inválidos: ' + 'el cuerpo mide 1 a 1000 caracteres'
-		});
-	const creada = new Date(fila.createdAt).getTime();
-	if (Number.isFinite(creada) && Date.now() - creada > 15 * 60 * 1000)
-		throw new HTTPException(400, { message: 'Datos inválidos: fuera del plazo de edición (15 minutos)' });
-	const upd = await orm()
-		.update(postaMensajes)
-		.set({ cuerpo })
-		.where(eq(postaMensajes.id, mensajeId))
-		.returning({
-			id: postaMensajes.id,
-			author_id: postaMensajes.authorId,
-			cuerpo: postaMensajes.cuerpo,
-			created_at: postaMensajes.createdAt
-		});
-	const msg = upd[0];
-	if (!msg) throw new HTTPException(404, { message: 'No encontrado' });
-	return msg as Record<string, unknown>;
+	// Política única (mensajeria.ts): 15 minutos, ajeno 403 en contexto público.
+	return editarConPlazo(mensajeId, userId, cuerpoRaw, { contexto: 'posta', contextoId: id, ajeno: 403 });
 }
 
 // Borra el propio mensaje (baja física: sin columnas de borrado en el schema);
 // ajeno → 403. MOD-02/SOC-05 no existen → ocultar ajeno queda TODO.
 export async function borrarMensaje(userId: string, id: string, mensajeId: string): Promise<void> {
 	await exigirVisible(id);
-	const filas = await orm()
-		.select({ id: postaMensajes.id, authorId: postaMensajes.authorId })
-		.from(postaMensajes)
-		.where(and(eq(postaMensajes.id, mensajeId), eq(postaMensajes.postaId, id)))
-		.limit(1);
-	const fila = filas[0];
-	if (!fila) throw new HTTPException(404, { message: 'No encontrado' });
-	if (fila.authorId !== userId) throw new HTTPException(403, { message: 'Prohibido' });
-	await orm().delete(postaMensajes).where(eq(postaMensajes.id, mensajeId));
+	return borrarPropio(mensajeId, userId, { contexto: 'posta', contextoId: id, ajeno: 403, fisico: true });
 }
 
 // Fija el encuentro (solo participantes): items date+attribute y constancia en el chat.
@@ -196,7 +158,7 @@ export async function fijarEncuentro(
 			await orm()
 				.select({ id: postaMensajes.id })
 				.from(postaMensajes)
-				.where(and(eq(postaMensajes.postaId, id), eq(postaMensajes.authorId, userId)))
+				.where(and(eq(postaMensajes.contextoId, id), eq(postaMensajes.contextoTipo, 'posta'), eq(postaMensajes.authorId, userId)))
 				.limit(1)
 		).length > 0;
 	if (!participo) throw new HTTPException(404, { message: 'No encontrado' });
@@ -223,7 +185,7 @@ export async function fijarEncuentro(
 	] as typeof postaItems.$inferInsert[]);
 	const ins = await orm()
 		.insert(postaMensajes)
-		.values({ postaId: id, authorId: userId, cuerpo: `encuentro fijado: ${lugar} — ${cuando}` })
+		.values({ contextoTipo: "posta" as const, contextoId: id, authorId: userId, cuerpo: `encuentro fijado: ${lugar} — ${cuando}` })
 		.returning({
 			id: postaMensajes.id,
 			author_id: postaMensajes.authorId,

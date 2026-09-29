@@ -573,21 +573,21 @@ export async function extrasDelFeed(ids: string[]): Promise<Record<string, Recor
 	for (const id of ids) out[id] = { n_mensajes: 0, ultimos_mensajes: [], n_guardados: 0 };
 	if (!ids.length) return out;
 	const conteos = await orm()
-		.select({ postaId: postaMensajes.postaId, total: sql<string>`COUNT(*)`.as('total') })
+		.select({ postaId: postaMensajes.contextoId, total: sql<string>`COUNT(*)`.as('total') })
 		.from(postaMensajes)
-		.where(inArray(postaMensajes.postaId, ids))
-		.groupBy(postaMensajes.postaId);
+		.where(inArray(postaMensajes.contextoId, ids))
+		.groupBy(postaMensajes.contextoId);
 	for (const c of conteos) out[c.postaId]!.n_mensajes = Number(c.total);
 	const msgs = await orm()
 		.select({
-			postaId: postaMensajes.postaId,
+			postaId: postaMensajes.contextoId,
 			cuerpo: postaMensajes.cuerpo,
 			createdAt: postaMensajes.createdAt,
 			authorUsername: users.username
 		})
 		.from(postaMensajes)
 		.innerJoin(users, eq(users.id, postaMensajes.authorId))
-		.where(inArray(postaMensajes.postaId, ids))
+		.where(inArray(postaMensajes.contextoId, ids))
 		.orderBy(desc(postaMensajes.createdAt))
 		.limit(ids.length * 2);
 	const porPosta: Record<string, Array<{ author_username: string; cuerpo: string; created_at: string }>> = {};

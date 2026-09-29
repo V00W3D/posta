@@ -1659,8 +1659,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### SOC-05 — Mensajes directos (y tabla única de mensajes)
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 5 · **Depende de:** SOC-02, PRIV-02, SOC-06
-**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done ____
+**Estado:** Done · **Alcance:** Ext · **Horas:** 5 · **Depende de:** SOC-02, PRIV-02, SOC-06
+**Fechas:** Backlog 2026-09-28 · To-do ____ · Doing ____ · Done 2026-09-29
 
 **En el repo hoy:** solo existe la conversación pública de cada posta (`posta_mensajes`). No hay mensajes privados.
 

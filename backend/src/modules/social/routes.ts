@@ -15,6 +15,8 @@ import { contarSinLeer, listarNotifs } from './notificaciones.ts';
 import { exigirOrigen, requerirSesion, usuarioDe, usuarioOpcional } from '../auth/guard.ts';
 import { limitar } from '../auth/services/limites.ts';
 import { bloquear, desbloquear, desilenciar, desvincular, contarRed, estadoDe, listarRed, silenciar, silenciadosDe, silenciadosUsernames, bloqueadosDe, solicitudesRecibidas, vincular, aceptarSolicitud, rechazarSolicitud } from './vinculos.ts';
+import { listaBandeja, listarChat, enviarDirecto, editarDirecto, borrarDirecto, marcarLeido, estadoConversacion } from './directos.ts';
+import { CrearMensajeInput } from 'posta-shared';
 
 const UsernameParam = v.object({ username: UsernameSchema });
 
@@ -136,6 +138,37 @@ export function socialRoutes(): Hono {
 	} }));
 	app.post('/notificaciones/leer-todas', exigirOrigen, requerirSesion, ...handler({ handler: async (c) => {
 		await orm().update(notificaciones).set({ leidaAt: sql`now()` }).where(and(eq(notificaciones.userId, usuarioDe(c).userId), sql`${notificaciones.leidaAt} IS NULL`));
+		return c.json({ ok: true }, 200);
+	} }));
+	// SOC-05: directos. Bandeja con no leídos (cursor por fecha `antes`),
+	// chat paginado, envío desde el perfil, editar 15min/borrar propios
+	// (ajeno 404), marcar leído, silenciar y ocultar de la bandeja.
+	const ConvParam = v.object({ id: v.pipe(v.string(), v.uuid()) });
+	const AntesQuery = v.object({ antes: v.optional(v.string()), limit: v.optional(v.pipe(v.string(), v.transform(Number))) });
+	app.get('/mensajes', requerirSesion, ...handler({ query: AntesQuery, handler: async (c, { query }) => {
+		const q = query as { antes?: string; limit?: number };
+		return c.json(await listaBandeja(usuarioDe(c).userId, Number(q.limit) || 20, q.antes ?? null), 200);
+	} }));
+	app.get('/mensajes/directos/:id', requerirSesion, ...handler({ params: ConvParam, query: AntesQuery, handler: async (c, { params, query }) => {
+		const q = query as { antes?: string; limit?: number };
+		return c.json(await listarChat(usuarioDe(c).userId, params.id, Number(q.limit) || 50, q.antes ?? null), 200);
+	} }));
+	app.post('/mensajes/directos/:username', exigirOrigen, requerirSesion, limitar('mensaje'), ...handler({ params: UsernameParam, body: CrearMensajeInput, handler: async (c, { params, body }) => {
+		return c.json(await enviarDirecto(usuarioDe(c).userId, params.username, (body as { cuerpo: string }).cuerpo), 201);
+	} }));
+	app.patch('/mensajes/:id', exigirOrigen, requerirSesion, ...handler({ params: UuidParam, body: CrearMensajeInput, handler: async (c, { params, body }) => {
+		return c.json(await editarDirecto(usuarioDe(c).userId, params.id, (body as { cuerpo: string }).cuerpo), 200);
+	} }));
+	app.delete('/mensajes/:id', exigirOrigen, requerirSesion, ...handler({ params: UuidParam, handler: async (c, { params }) => {
+		await borrarDirecto(usuarioDe(c).userId, params.id);
+		return c.body(null, 204);
+	} }));
+	app.post('/mensajes/directos/:id/leido', exigirOrigen, requerirSesion, ...handler({ params: ConvParam, handler: async (c, { params }) => {
+		await marcarLeido(usuarioDe(c).userId, params.id);
+		return c.json({ ok: true }, 200);
+	} }));
+	app.patch('/mensajes/directos/:id/estado', exigirOrigen, requerirSesion, ...handler({ params: ConvParam, body: v.object({ silenciada: v.optional(v.boolean()), oculta: v.optional(v.boolean()) }), handler: async (c, { params, body }) => {
+		await estadoConversacion(usuarioDe(c).userId, params.id, body as { silenciada?: boolean; oculta?: boolean });
 		return c.json({ ok: true }, 200);
 	} }));
 	return app;

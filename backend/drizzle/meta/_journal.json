@@ -127,6 +127,20 @@
       "when": 1790941200009,
       "tag": "0021_suspension",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": 7,
+      "when": 1790941200010,
+      "tag": "0022_mensajes",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": 7,
+      "when": 1790941200011,
+      "tag": "0023_solicitud_directo",
+      "breakpoints": true
     }
   ]
 }

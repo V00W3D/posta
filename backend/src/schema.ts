@@ -205,20 +205,56 @@ export const postaItems = pgTable('posta_items', {
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
 
-export const postaMensajes = pgTable('posta_mensajes', {
+export const postaMensajes = pgTable('mensajes', {
 	id: uuid('id').primaryKey().defaultRandom(),
-	postaId: uuid('posta_id')
-		.notNull()
-		.references(() => postas.id, { onDelete: 'cascade' }),
+	contextoTipo: text('contexto_tipo').notNull().default('posta'),
+	contextoId: uuid('contexto_id').notNull(),
 	authorId: uuid('author_id')
 		.notNull()
 		.references(() => users.id, { onDelete: 'cascade' }),
 	cuerpo: text('cuerpo').notNull(),
-	// MOD-02: ocultar un mensaje (admin o autor de la posta) sin borrarlo.
+	// SOC-05: tabla única (posta|directo|grupo); posta usa contexto_id=posta.id,
+	// directo usa contexto_id=conversacion.id. MOD-02: deleted oculta sin borrar.
+	editadoAt: timestamp('editado_at', { withTimezone: true }),
 	deleted: boolean('deleted').notNull().default(false),
 	deletedAt: timestamp('deleted_at', { withTimezone: true }),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
-});
+}, (t) => [index('idx_mensajes_ctx_created').on(t.contextoTipo, t.contextoId, t.createdAt, t.id)]);
+
+// SOC-05: directos entre dos usuarios (par ordenado a_id<b_id, único).
+export const conversaciones = pgTable(
+	'conversaciones',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		aId: uuid('a_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+		bId: uuid('b_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+		ultimoMensajeAt: timestamp('ultimo_mensaje_at', { withTimezone: true }).notNull().defaultNow(),
+		solicitadaPor: uuid('solicitada_por').references(() => users.id, { onDelete: 'cascade' }),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [uniqueIndex('uq_conversaciones_par').on(t.aId, t.bId)]
+);
+
+export const conversacionLecturas = pgTable(
+	'conversacion_lecturas',
+	{
+		conversacionId: uuid('conversacion_id').notNull().references(() => conversaciones.id, { onDelete: 'cascade' }),
+		userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+		leidoHasta: timestamp('leido_hasta', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => []
+);
+
+export const conversacionEstado = pgTable(
+	'conversacion_estado',
+	{
+		conversacionId: uuid('conversacion_id').notNull().references(() => conversaciones.id, { onDelete: 'cascade' }),
+		userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+		silenciada: boolean('silenciada').notNull().default(false),
+		oculta: boolean('oculta').notNull().default(false)
+	},
+	(t) => []
+);
 
 // Interacciones unificadas (FUND-08): tipo `guardado` | `adhesion:<tipo>` |
 // `reaccion:<tipo>`; monto solo con adhesion:ofrecer; único (posta, usuario, tipo).

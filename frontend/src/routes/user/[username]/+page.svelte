@@ -136,6 +136,10 @@
 			<BotonSeguir username={perfil.username} />
 			<BotonBloquear username={perfil.username} />
 			{#if esAjeno}
+				{@const destino = perfil?.username ?? ''}
+				<Button variant="ghost" onclick={() => goto(`/mensajes?para=${destino}`)}>Enviar mensaje</Button>
+			{/if}
+			{#if esAjeno}
 				<button
 					type="button"
 					class="min-h-[44px] cursor-pointer self-start px-2 text-caption font-bold underline hover:text-brand"

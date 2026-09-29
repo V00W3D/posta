@@ -123,7 +123,14 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'PATCH', p: '/me/phone' },
 	{ m: 'DELETE', p: '/me' },
 	{ m: 'GET', p: '/me/ajustes' },
-	{ m: 'PATCH', p: '/me/ajustes' }
+	{ m: 'PATCH', p: '/me/ajustes' },
+	{ m: 'GET', p: '/mensajes' },
+	{ m: 'GET', p: '/mensajes/directos/:id', id: true },
+	{ m: 'POST', p: '/mensajes/directos/:username' },
+	{ m: 'PATCH', p: '/mensajes/:id', id: true },
+	{ m: 'DELETE', p: '/mensajes/:id', id: true },
+	{ m: 'POST', p: '/mensajes/directos/:id/leido', id: true },
+	{ m: 'PATCH', p: '/mensajes/directos/:id/estado', id: true }
 ];
 
 const MUTADORES = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
