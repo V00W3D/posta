@@ -125,7 +125,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### FUND-04 — Guards únicos: sesión, rol, dueño y origen
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `auth/guard.ts` con `requerirSesion`, `usuarioOpcional` y `usuarioDe(c)`. La regla "solo el autor" (403 ajeno) está repetida en cada servicio de postas.
