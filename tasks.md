@@ -155,7 +155,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### FUND-05 — Rate-limit por políticas
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-04
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-04
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** contadores en memoria por instancia en `auth/services/limites.ts` (ADR 0004), solo login, verify y recovery.
