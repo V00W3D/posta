@@ -16,6 +16,8 @@
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
 	import { swipeAuth } from '$lib/features/auth/auth-nav';
 	import { AuthPage } from '$lib/features/auth/auth-page.svelte';
+	import { destinoSeguro, mensajeErrorLogin } from '$lib/features/auth/login';
+	import { ApiError } from '$lib/core/http';
 	import { LogIn, ArrowBigUp } from '@lucide/svelte';
 	import AuthHeader from '$lib/features/auth/AuthHeader.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
@@ -36,6 +38,13 @@
 		auth.limpiarError((v) => (error = v));
 	}
 
+	/** Quien ya tiene sesión no entra al form: vuelve al destino o a /mapa. */
+	$effect(() => {
+		if (session.listo && session.autenticado) {
+			void goto(destinoSeguro(page.url.searchParams.get('redirect')));
+		}
+	});
+
 	// Propósito: valida, abre la sesión por cookie, completa la identidad
 	// con /auth/me y vuelve al destino interno (?redirect=) o a /mapa.
 	// Falla con banner + shake y toast si el backend rechaza las credenciales.
@@ -52,14 +61,9 @@
 			const me = await authApi.me();
 			session.login({ id: r.user_id, username: me.username, tipo_cuenta: me.tipo_cuenta, rol: me.rol });
 			toast.show('success', `Hola, ${r.username}`);
-			const destino = page.url.searchParams.get('redirect');
-			const seguro =
-				destino !== null && destino.startsWith('/') && !destino.startsWith('//')
-					? destino
-					: '/mapa';
-			await goto(seguro);
+			await goto(destinoSeguro(page.url.searchParams.get('redirect')));
 		} catch (e) {
-			error = e instanceof Error ? e.message : 'No pudiste entrar, probá de nuevo.';
+			error = e instanceof ApiError ? mensajeErrorLogin(e.status) : mensajeErrorLogin(undefined);
 			toast.show('error', error);
 			auth.agitar();
 		} finally {
