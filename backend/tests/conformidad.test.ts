@@ -59,6 +59,7 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'POST', p: '/admin/moderacion/levantar', admin: true },
 	{ m: 'POST', p: '/admin/categorias', admin: true },
 	{ m: 'PATCH', p: '/admin/categorias/:slug/desactivar', admin: true },
+	{ m: 'GET', p: '/admin/auditoria', admin: true },
 	{ m: 'GET', p: '/feed' },
 	{ m: 'GET', p: '/world/plots' },
 	{ m: 'GET', p: '/world/plots/resumen' },

@@ -6,6 +6,7 @@
 import { usuarioDe, ipDe } from '../../auth/guard.ts';
 import { CambiarRolInput } from '../contracts/admin.ts';
 import { cambiarRol } from '../services/admin.ts';
+import { auditar } from '../services/auditoria.ts';
 import { handler, UuidParam } from '../../../utils/handlers.ts';
 
 export const cambiarRolHandler = handler({
@@ -15,7 +16,7 @@ export const cambiarRolHandler = handler({
 		const admin = usuarioDe(c);
 		const id = c.req.param('id') as string;
 		const fila = await cambiarRol(id, body.role, admin.userId);
-		console.info(JSON.stringify({ evento: 'rol cambiado', ...{ userId: id, actor: admin.userId, ip: ipDe(c) } }));
+		await auditar(admin.userId, 'rol_cambiado', { tipo: 'usuario', id }, { rol: body.role }, ipDe(c));
 		return c.json(fila, 200);
 	},
 });

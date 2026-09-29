@@ -148,6 +148,13 @@
       "when": 1790941200012,
       "tag": "0024_contadores",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": 7,
+      "when": 1790941200013,
+      "tag": "0025_auditoria",
+      "breakpoints": true
     }
   ]
 }

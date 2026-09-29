@@ -1,14 +1,14 @@
 // TYPE: Functional
 // ROLE: Tareas de limpieza y purga del backend (INFRA-02).
-// RESPONSIBILITY: Cinco purgas puras e independientes sobre la base.
-// MAIN OPERATION: limpiarTokens/purgarCuentas/purgarPostasVencidas/limpiarMedios/limpiarNotificaciones devuelven filas afectadas.
+// RESPONSIBILITY: Seis purgas puras e independientes sobre la base.
+// MAIN OPERATION: limpiarTokens/purgarCuentas/purgarPostasVencidas/limpiarMedios/limpiarNotificaciones/limpiarAuditoria devuelven filas afectadas.
 
 import { and, eq, lt, sql } from 'drizzle-orm';
 import { unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { orm, type Db } from '../../config/pgsql.ts';
-import { medios, notificaciones, parcelas, postas, tokens, users } from '../../schema.ts';
-import { limpiar as limpiarTokensBase } from '../auth/services/tokens.ts';
+import { medios, notificaciones, parcelas, postas, tokens, users } from '../../schema.ts';import { limpiar as limpiarTokensBase } from '../auth/services/tokens.ts';
+import { limpiarAuditoria as limpiarAuditoriaBase } from '../admin/services/auditoria.ts';
 import { DIR_MEDIOS } from '../medios/service.ts';
 
 type T = Omit<Db, 'transaction'> | Db;
@@ -106,10 +106,17 @@ export async function limpiarNotificaciones(externa?: T): Promise<number> {
 	return filas.length;
 }
 
+// Propósito: purga auditoría con más de 1 año (MOD-03: retención mínima).
+// Delega en el helper de auditoría; si falla, tira y el planificador lo aísla.
+export async function limpiarAuditoria(externa?: T): Promise<number> {
+	return limpiarAuditoriaBase(externa);
+}
+
 export const TAREAS_INFRA02 = [
 	{ nombre: 'limpiarTokens', cadaMs: 60 * 60 * 1000, fn: limpiarTokens },
 	{ nombre: 'purgarCuentas', cadaMs: 24 * 60 * 60 * 1000, fn: purgarCuentas },
 	{ nombre: 'purgarPostasVencidas', cadaMs: 24 * 60 * 60 * 1000, fn: purgarPostasVencidas },
 	{ nombre: 'limpiarMedios', cadaMs: 24 * 60 * 60 * 1000, fn: limpiarMedios },
-	{ nombre: 'limpiarNotificaciones', cadaMs: 24 * 60 * 60 * 1000, fn: limpiarNotificaciones }
+	{ nombre: 'limpiarNotificaciones', cadaMs: 24 * 60 * 60 * 1000, fn: limpiarNotificaciones },
+	{ nombre: 'limpiarAuditoria', cadaMs: 24 * 60 * 60 * 1000, fn: limpiarAuditoria }
 ] as const;

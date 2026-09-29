@@ -5,6 +5,7 @@
 
 import { usuarioDe, ipDe } from '../../auth/guard.ts';
 import { darDeBaja } from '../services/admin.ts';
+import { auditar } from '../services/auditoria.ts';
 import { handler, UuidParam } from '../../../utils/handlers.ts';
 
 export const bajaHandler = handler({
@@ -13,7 +14,7 @@ export const bajaHandler = handler({
 		const admin = usuarioDe(c);
 		const id = c.req.param('id') as string;
 		await darDeBaja(id);
-		console.info(JSON.stringify({ evento: 'usuario dado de baja', ...{ userId: id, actor: admin.userId, ip: ipDe(c) } }));
+		await auditar(admin.userId, 'usuario_baja', { tipo: 'usuario', id }, null, ipDe(c));
 		return c.body(null, 204);
 	},
 });

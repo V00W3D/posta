@@ -5,13 +5,14 @@
 
 import { desactivarCategoria } from '../services/categorias.ts';
 import { usuarioDe, ipDe } from '../../auth/guard.ts';
+import { auditar } from '../services/auditoria.ts';
 import { handler } from '../../../utils/handlers.ts';
 
 export const desactivarCategoriaHandler = handler({
 		handler: async (c) => {
 			const admin = usuarioDe(c);
 			const fila = await desactivarCategoria(c.req.param('slug') as string);
-			console.info(JSON.stringify({ evento: 'categoría desactivada', ...{ slug: (fila as { slug: string }).slug, actor: admin.userId, ip: ipDe(c) } }));
+			await auditar(admin.userId, 'categoria_desactivada', { tipo: 'categoria', id: (fila as { slug: string }).slug }, null, ipDe(c));
 			return c.json(fila, 200);
 		}
 	});

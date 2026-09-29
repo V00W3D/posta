@@ -5,6 +5,7 @@
 
 import { usuarioDe, ipDe } from '../../auth/guard.ts';
 import { restaurar } from '../services/admin.ts';
+import { auditar } from '../services/auditoria.ts';
 import { handler, UuidParam } from '../../../utils/handlers.ts';
 
 export const restaurarHandler = handler({
@@ -13,7 +14,7 @@ export const restaurarHandler = handler({
 		const admin = usuarioDe(c);
 		const id = c.req.param('id') as string;
 		const fila = await restaurar(id);
-		console.info(JSON.stringify({ evento: 'usuario restaurado', ...{ userId: id, actor: admin.userId, ip: ipDe(c) } }));
+		await auditar(admin.userId, 'usuario_restaurado', { tipo: 'usuario', id }, null, ipDe(c));
 		return c.json(fila, 200);
 	}
 });

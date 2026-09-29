@@ -8,6 +8,7 @@ import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../config/pgsql.ts';
 import { grupos, postaMensajes, postas, reportes, roles, users } from '../../../schema.ts';
 import { revocarUsuario } from '../../auth/services/tokens.ts';
+import { auditar } from '../services/auditoria.ts';
 import type { ObjetoReporte } from '../../postas/services/reportes.ts';
 
 export const ACCIONES_MOD = [
@@ -178,8 +179,8 @@ export async function actuar(
 			console.info(JSON.stringify({ evento: 'notificar moderación falló', userId: dueno, accion, error: String(e) }));
 		}
 	}
-	// MOD-03 no existe: hasta entonces, log estructurado (misma forma que baja/rol).
-	console.info(JSON.stringify({ evento: 'moderación', accion, objetoTipo, objetoId, userId: dueno, actor: adminId, ip }));
+	// MOD-03: constancia inalterable de la acción (reemplaza el log suelto).
+	await auditar(adminId, `moderacion_${accion}`, { tipo: objetoTipo, id: objetoId }, { motivo, dias: opts?.dias ?? null }, ip);
 	return { objeto_tipo: objetoTipo, objeto_id: objetoId, accion, autor_id: dueno };
 }
 
@@ -192,7 +193,7 @@ export async function levantarSuspension(adminId: string, ip: string, userId: st
 		.where(eq(users.id, userId))
 		.returning({ id: users.id });
 	if (!devueltas[0]) throw new HTTPException(404, { message: 'No encontrado' });
-	console.info(JSON.stringify({ evento: 'moderación', accion: 'levantar-suspension', userId, actor: adminId, ip }));
+	await auditar(adminId, 'moderacion_levantar_suspension', { tipo: 'usuario', id: userId }, null, ip);
 	return { user_id: userId, accion: 'levantar-suspension' };
 }
 

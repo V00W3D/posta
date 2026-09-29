@@ -169,6 +169,7 @@
 <main class="mx-auto max-w-5xl px-4 py-8">
 	<h2 class="font-display text-2xl font-semibold text-ink-900">Administración</h2>
 	<p class="mt-1 text-caption text-ink-600">Users y roles de Posta.</p>
+	<p class="mt-1 text-caption text-ink-600"><a href="/admin/auditoria" class="underline hover:text-brand">Ver auditoría</a> · <a href="/admin/moderacion" class="underline hover:text-brand">Ver moderación</a></p>
 
 	{#if !session.autenticado}
 		<div class="mt-6 flex flex-col gap-3 border border-ink-200 bg-paper-raised px-5 py-6">

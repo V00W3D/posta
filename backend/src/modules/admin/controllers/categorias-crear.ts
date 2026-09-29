@@ -6,6 +6,7 @@
 import { crearCategoria } from '../services/categorias.ts';
 import { NuevaCategoriaInput } from '../contracts/categorias.ts';
 import { usuarioDe, ipDe } from '../../auth/guard.ts';
+import { auditar } from '../services/auditoria.ts';
 import { handler } from '../../../utils/handlers.ts';
 
 export const crearCategoriaHandler = handler({
@@ -13,7 +14,7 @@ export const crearCategoriaHandler = handler({
 		handler: async (c, { body }) => {
 			const admin = usuarioDe(c);
 			const fila = await crearCategoria(body as never);
-			console.info(JSON.stringify({ evento: 'categoría creada', ...{ slug: (fila as { slug: string }).slug, actor: admin.userId, ip: ipDe(c) } }));
+			await auditar(admin.userId, 'categoria_creada', { tipo: 'categoria', id: (fila as { slug: string }).slug }, null, ipDe(c));
 			return c.json(fila, 201);
 		}
 	});

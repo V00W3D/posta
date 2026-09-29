@@ -86,7 +86,11 @@ export const adminApi = {
 
 	/** Levanta una suspensión antes del plazo. */
 	levantarSuspension: (user_id: string): Promise<{ user_id: string }> =>
-		http.post<{ user_id: string }>('/admin/moderacion/levantar', { user_id })
+		http.post<{ user_id: string }>('/admin/moderacion/levantar', { user_id }),
+
+	/** Lista la auditoría con filtros de acción, actor y fecha (paginada). */
+	listarAuditoria: (limit = 20, offset = 0, filtros: AuditoriaFiltros = {}): Promise<AuditoriaRow[]> =>
+		http.get<AuditoriaRow[]>('/admin/auditoria', { query: { limit, offset, ...filtros } })
 };
 
 /** Acción de `POST /admin/moderacion/actuar` (otra es 400). */
@@ -97,6 +101,26 @@ export type AccionModeracion =
 	| 'advertir'
 	| 'suspender'
 	| 'baja';
+
+/** Un registro de `GET /admin/auditoria` (quién hizo qué, sobre quién, cuándo y desde qué IP). */
+export interface AuditoriaRow {
+	id: string;
+	actor_id: string | null;
+	accion: string;
+	objeto_tipo: string | null;
+	objeto_id: string | null;
+	detalle: Record<string, unknown> | null;
+	ip: string | null;
+	created_at: string;
+}
+
+/** Filtros de la auditoría (acción, actor y rango de fechas). */
+export interface AuditoriaFiltros {
+	accion?: string;
+	actor?: string;
+	desde?: string;
+	hasta?: string;
+}
 
 /** Un grupo de la cola: reportes pendientes de un objeto con su autor. */
 export interface GrupoModeracion {

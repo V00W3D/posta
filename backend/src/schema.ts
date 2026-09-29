@@ -508,3 +508,24 @@ export const idemClaves = pgTable('idem_claves', {
 	status: integer('status').notNull(),
 	creadaMs: bigint('creada_ms', { mode: 'number' }).notNull()
 });
+
+// Auditoría de acciones administrativas (MOD-03): solo inserción, sin
+// endpoint de edición/borrado. Retención mínima 1 año (limpiarAuditoria en jobs/tareas.ts).
+export const auditoria = pgTable(
+	'auditoria',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		actorId: uuid('actor_id').references(() => users.id, { onDelete: 'set null' }),
+		accion: text('accion').notNull(),
+		objetoTipo: text('objeto_tipo'),
+		objetoId: text('objeto_id'),
+		detalle: jsonb('detalle'),
+		ip: text('ip'),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		index('idx_auditoria_accion_created').on(t.accion, t.createdAt),
+		index('idx_auditoria_actor_created').on(t.actorId, t.createdAt),
+		index('idx_auditoria_created').on(t.createdAt)
+	]
+);
