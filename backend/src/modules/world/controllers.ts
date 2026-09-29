@@ -152,9 +152,8 @@ export const mapaClavesHandler = handler({
 
 // GET /mapa/valores?clave=X: valores con conteo (métricas y chips del filtro).
 export const mapaValoresHandler = handler({
-	handler: async (c) => {
-		const clave = c.req.query('clave') ?? '';
-		if (!clave.trim()) throw new HTTPException(400, { message: 'Datos inválidos: clave: requerida' });
-		return c.json(await valoresDelMapa(clave), 200);
+	query: v.object({ clave: v.pipe(v.string(), v.minLength(1, 'clave: requerida')) }),
+	handler: async (c, { query }) => {
+		return c.json(await valoresDelMapa(query.clave), 200);
 	}
 });

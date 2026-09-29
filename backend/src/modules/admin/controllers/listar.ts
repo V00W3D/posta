@@ -4,11 +4,14 @@
 // MAIN OPERATION: listarHandler lista usuarios (la ruta la pone routes.ts).
 
 import { listarUsuarios } from '../services/admin.ts';
-import { handler } from '../../../utils/handlers.ts';
+import { handler, PaginacionQuery, paginacion, paginado } from '../../../utils/handlers.ts';
 
 export const listarHandler = handler({
-	handler: async (c) => {
-		const filas = await listarUsuarios(c.req.query('limit'), c.req.query('offset'));
+	query: PaginacionQuery,
+	handler: async (c, { query }) => {
+		const { limit, offset } = paginacion(query, 'admin');
+		const { filas, total } = await listarUsuarios(limit, offset);
+		paginado(c, total, limit, offset);
 		return c.json(filas, 200);
 	},
 });

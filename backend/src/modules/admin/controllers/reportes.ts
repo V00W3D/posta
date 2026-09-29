@@ -6,16 +6,15 @@
 import * as v from 'valibot';
 import { usuarioDe, ipDe } from '../../auth/guard.ts';
 import { cambiarEstadoReporte, listarReportes } from '../../postas/services/reportes.ts';
-import { handler } from '../../../utils/handlers.ts';
+import { handler, PaginacionQuery, paginacion, paginado } from '../../../utils/handlers.ts';
 
-// GET /admin/reportes: lista paginada con posta+reportero (X-Total-Count).
+// GET /admin/reportes: lista paginada con posta+reportero (X-Total-Count/X-Has-More).
 export const reportesListarHandler = handler({
-	handler: async (c) => {
-		const { filas, total } = await listarReportes(
-			c.req.query('limit'),
-			c.req.query('offset')
-		);
-		c.header('X-Total-Count', String(total));
+	query: PaginacionQuery,
+	handler: async (c, { query }) => {
+		const { limit, offset } = paginacion(query, 'admin');
+		const { filas, total } = await listarReportes(limit, offset);
+		paginado(c, total, limit, offset);
 		return c.json(filas, 200);
 	}
 });

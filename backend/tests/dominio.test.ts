@@ -98,8 +98,8 @@ describe('idempotencia', () => {
 		_resetIdem();
 		const k = crypto.randomUUID();
 		expect(idemBuscar('u1', k)).toBeNull();
-		idemGuardar('u1', k, '{"id":1}', '/postas/1');
-		expect(idemBuscar('u1', k)).toEqual({ cuerpo: '{"id":1}', location: '/postas/1' });
+		idemGuardar('u1', k, '{"id":1}', '/postas/1', 201);
+		expect(idemBuscar('u1', k)).toEqual({ cuerpo: '{"id":1}', location: '/postas/1', status: 201 });
 		expect(idemBuscar('otro', k)).toBeNull();
 	});
 });

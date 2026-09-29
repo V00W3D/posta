@@ -43,8 +43,9 @@ export const ATRIBUTO_LIMITS = {
 	valor: { min: 1, max: 30 }
 } as const;
 
-/** Paginación de los listados (feed del mundo y cartelera de postas). */
+/** Paginación de los listados (feed del mundo, cartelera de postas y admin). */
 export const PAGINACION_LIMITS = {
 	feed: { defecto: 20, maximo: 50 },
-	cartelera: { defecto: 100, maximo: 200 }
+	cartelera: { defecto: 100, maximo: 200 },
+	admin: { defecto: 20, maximo: 100 }
 } as const;

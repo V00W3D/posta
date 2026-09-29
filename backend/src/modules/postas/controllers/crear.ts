@@ -5,7 +5,7 @@
 
 import { usuarioDe } from '../../auth/guard.ts';
 import { CrearPostaInput } from 'posta-shared';
-import { claveIdempotente, idemBuscar, idemGuardar } from '../services/idempotencia.ts';
+import { idempotente } from '../../../utils/idempotencia.ts';
 import { publicarPosta } from '../services/crear.ts';
 import { handler } from '../../../utils/handlers.ts';
 
@@ -26,21 +26,12 @@ export const crear = handler({
 	body: CrearPostaInput,
 	handler: async (c, { body }) => {
 		const me = usuarioDe(c);
-		const key = claveIdempotente(c.req.header('Idempotency-Key'));
-		if (key) {
-			const previa = idemBuscar(me.userId, key);
-			if (previa) {
-				c.header('Location', previa.location);
-				c.header('Content-Type', 'application/json');
-				return c.body(previa.cuerpo, 201);
-			}
-		}
-		const { out, cuerpo, location } = await publicarPosta(me.userId, {
-			...(body as Record<string, unknown>),
-			...extraPrecioLugar(await c.req.json().catch(() => ({})))
-		} as unknown as Parameters<typeof publicarPosta>[1]);
-		if (key) idemGuardar(me.userId, key, cuerpo, location);
-		c.header('Location', location);
-		return c.json(out, 201);
+		return idempotente(c, me.userId, async () => {
+			const { cuerpo, location } = await publicarPosta(me.userId, {
+				...(body as Record<string, unknown>),
+				...extraPrecioLugar(await c.req.json().catch(() => ({})))
+			} as unknown as Parameters<typeof publicarPosta>[1]);
+			return { cuerpo, location, status: 201 };
+		});
 	},
 });

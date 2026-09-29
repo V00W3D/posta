@@ -5,17 +5,16 @@
 
 import { listarPostas } from '../services/listar.ts';
 import { usuarioOpcional } from '../../auth/guard.ts';
-import { handler } from '../../../utils/handlers.ts';
-import { normalizarPaginacion } from 'posta-shared';
+import { handler, PaginacionQuery, paginacion, paginado } from '../../../utils/handlers.ts';
 
 // Cartelera activa con paginado en headers (topes de PAGINACION_LIMITS.cartelera).
 export const listarHandler = handler({
-	handler: async (c) => {
+	query: PaginacionQuery,
+	handler: async (c, { query }) => {
 		const me = await usuarioOpcional(c);
-		const { filas, total } = await listarPostas(c.req.query('limit'), c.req.query('offset'), me?.userId ?? null);
-		const { limit, offset } = normalizarPaginacion(c.req.query('limit'), c.req.query('offset'), 'cartelera');
-		c.header('X-Total-Count', String(total));
-		c.header('X-Has-More', String(offset + limit < Number(total)));
+		const { limit, offset } = paginacion(query, 'cartelera');
+		const { filas, total } = await listarPostas(limit, offset, me?.userId ?? null);
+		paginado(c, total, limit, offset);
 		return c.json(filas, 200);
 	},
 });

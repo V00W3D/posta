@@ -27,20 +27,12 @@ async function esUltimoAdmin(id: string): Promise<boolean> {
 	return Number(r.propio) > 0 && Number(r.otros) + Number(r.propio) <= 1;
 }
 
-// Lista usuarios no borrados con su rol (limit default 20 máx 100, offset default 0).
+// Lista usuarios no borrados con su rol (limit/offset ya acotados por paginacion(), base admin).
 export async function listarUsuarios(
-	limitRaw: string | undefined,
-	offsetRaw: string | undefined
-): Promise<Record<string, unknown>[]> {
-	const limit = Number(limitRaw ?? 20);
-	const offset = Number(offsetRaw ?? 0);
-	if (!Number.isInteger(limit) || limit < 1 || limit > 100)
-		throw new HTTPException(400, { message: 'Datos inválidos: ' + 'limit: limit va de 1 a 100' });
-	if (!Number.isInteger(offset) || offset < 0)
-		throw new HTTPException(400, {
-			message: 'Datos inválidos: ' + 'offset: offset no es negativo'
-		});
-	return orm()
+	limit: number,
+	offset: number
+): Promise<{ filas: Record<string, unknown>[]; total: string }> {
+	const filas = await orm()
 		.select({
 			id: users.id,
 			username: users.username,
@@ -54,6 +46,11 @@ export async function listarUsuarios(
 		.orderBy(desc(users.createdAt))
 		.limit(limit)
 		.offset(offset);
+	const total = await orm()
+		.select({ n: sql<string>`COUNT(*)`.as('n') })
+		.from(users)
+		.where(eq(users.deleted, false));
+	return { filas, total: String(total[0]?.n ?? filas.length) };
 }
 
 // Cambia el rol (admin|user); al último admin es 409.

@@ -47,17 +47,11 @@ export async function reportarPosta(
 	return true;
 }
 
-// Lista paginada con posta y reportero (limit default 20 máx 100, offset default 0).
+// Lista paginada con posta y reportero (limit/offset ya acotados por paginacion(), base admin).
 export async function listarReportes(
-	limitRaw: string | undefined,
-	offsetRaw: string | undefined
+	limit: number,
+	offset: number
 ): Promise<{ filas: Record<string, unknown>[]; total: string }> {
-	const limit = Number(limitRaw ?? 20);
-	const offset = Number(offsetRaw ?? 0);
-	if (!Number.isInteger(limit) || limit < 1 || limit > 100)
-		throw new HTTPException(400, { message: 'Datos inválidos: ' + 'limit: limit va de 1 a 100' });
-	if (!Number.isInteger(offset) || offset < 0)
-		throw new HTTPException(400, { message: 'Datos inválidos: ' + 'offset: offset no es negativo' });
 	const filas = await orm()
 		.select({
 			id: postaReportes.id,
