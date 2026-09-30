@@ -129,7 +129,6 @@
 			}
 		}
 		window.addEventListener('posta-guardar-borrador', guardarYa);
-		return () => window.removeEventListener('posta-guardar-borrador', guardarYa);
 		void categorias.load().then(() => {
 			if (!categoria && categorias.list.length > 0) {
 				categoria = modo === 'editar' && inicial ? inicial.categoria : categorias.list[0].slug;
@@ -138,7 +137,7 @@
 				void cargarPlantilla(categoria);
 			}
 		});
-	});
+		return () => window.removeEventListener('posta-guardar-borrador', guardarYa);
 
 	// Propósito: precarga el formulario con la posta a editar (extras desde items).
 	function precargar(p: Posta) {
