@@ -1,0 +1,78 @@
+/**
+ * @module avisos-grupos
+ * @description Agrupación y filtrado de avisos (UI-12): pestañas
+ *              Todos/Sin leer/Menciones y grupos Hoy/Ayer/Esta semana/Antes.
+ *              Puro y testeable; la página solo renderiza.
+ */
+
+import type { Notificacion } from '$lib/features/social/api';
+
+export type Pestana = 'todos' | 'sin-leer' | 'menciones';
+export type Grupo = 'Hoy' | 'Ayer' | 'Esta semana' | 'Antes';
+
+const MENCIONES = new Set(['mencion', 'mensaje_posta', 'mensaje_directo']);
+
+/** Filtra según la pestaña activa. */
+export function filtrarAvisos(items: Notificacion[], pestana: Pestana): Notificacion[] {
+	if (pestana === 'sin-leer') return items.filter((n) => !n.leida);
+	if (pestana === 'menciones') return items.filter((n) => MENCIONES.has(n.tipo));
+	return items;
+}
+
+/** Grupo temporal de un aviso según su fecha. */
+export function grupoDe(iso: string, ahora: number = Date.now()): Grupo {
+	const t = new Date(iso).getTime();
+	if (isNaN(t)) return 'Antes';
+	const d = new Date(t);
+	const a = new Date(ahora);
+	const dia = (x: Date): string => `${x.getFullYear()}-${x.getMonth()}-${x.getDate()}`;
+	if (dia(d) === dia(a)) return 'Hoy';
+	const ayer = new Date(a);
+	ayer.setDate(a.getDate() - 1);
+	if (dia(d) === dia(ayer)) return 'Ayer';
+	if (ahora - t < 7 * 24 * 3600 * 1000) return 'Esta semana';
+	return 'Antes';
+}
+
+/** Agrupa manteniendo el orden Hoy/Ayer/Semana/Antes. */
+export function agruparAvisos(items: Notificacion[], ahora: number = Date.now()): { grupo: Grupo; items: Notificacion[] }[] {
+	const orden: Grupo[] = ['Hoy', 'Ayer', 'Esta semana', 'Antes'];
+	const mapa = new Map<Grupo, Notificacion[]>();
+	for (const n of items) {
+		const g = grupoDe(n.created_at, ahora);
+		if (!mapa.has(g)) mapa.set(g, []);
+		mapa.get(g)!.push(n);
+	}
+	return orden.filter((g) => mapa.has(g)).map((g) => ({ grupo: g, items: mapa.get(g)! }));
+}
+
+/** Destino del aviso al tocarlo. */
+export function destinoAviso(n: Notificacion): string {
+	if (n.objeto_tipo === 'posta' && n.objeto_id) return `/postas/${n.objeto_id}`;
+	if (n.objeto_tipo === 'grupo' && n.objeto_id) return `/grupo/${n.objeto_id}`;
+	return '/feed';
+}
+
+/** Icono lucide por tipo de aviso. */
+export function iconoDe(tipo: string): string {
+	switch (tipo) {
+		case 'seguidor_nuevo':
+		case 'solicitud_seguimiento':
+		case 'solicitud_aceptada':
+			return 'user-plus';
+		case 'adhesion':
+			return 'hand-heart';
+		case 'mensaje_posta':
+		case 'mensaje_directo':
+			return 'message-circle';
+		case 'resuelta':
+			return 'badge-check';
+		case 'invitacion_grupo':
+		case 'solicitud_grupo':
+			return 'users';
+		case 'moderacion':
+			return 'shield-alert';
+		default:
+			return 'bell';
+	}
+}

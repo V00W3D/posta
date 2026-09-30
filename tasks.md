@@ -2969,7 +2969,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UI-12 — Notificaciones (`/notificaciones`)
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** SOC-06, DIS-03
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** SOC-06, DIS-03
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existe.
@@ -2998,7 +2999,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UI-13 — Mensajes directos (`/mensajes`, `/mensajes/:id`)
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** SOC-05, INFRA-04, DIS-03
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** SOC-05, INFRA-04, DIS-03
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existe (solo la conversación pública de cada posta).

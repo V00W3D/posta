@@ -1,0 +1,57 @@
+/**
+ * @module mensajes-api
+ * @description API de mensajes directos (SOC-05/UI-13): bandeja, chat paginado,
+ *              envío, edición/borrado propios, leído y estado de conversación.
+ *              Todo pasa por el cliente único; la sesión viaja en cookie.
+ */
+
+import { http } from '$lib/core/http';
+
+/** Fila de bandeja tal cual la devuelve GET /mensajes. */
+export interface Conversacion {
+	conversacion_id: string;
+	con: { username: string; foto_url?: string | null } | null;
+	ultimo_mensaje: { cuerpo: string; created_at: string; author_id: string } | null;
+	no_leidos: number;
+	silenciada: boolean;
+	solicitud: boolean;
+	ultimo_mensaje_at: string;
+}
+
+/** Mensaje de un chat directo tal cual lo devuelve GET /mensajes/directos/:id. */
+export interface MensajeDirecto {
+	id: string;
+	author_id: string;
+	cuerpo: string;
+	editado_at: string | null;
+	created_at: string;
+}
+
+export const mensajesApi = {
+	bandeja(limit = 20, antes?: string | null): Promise<{ conversaciones: Conversacion[]; tiene_mas: boolean }> {
+		return http.get<{ conversaciones: Conversacion[]; tiene_mas: boolean }>('/mensajes', {
+			query: { limit, antes: antes ?? undefined }
+		});
+	},
+	chat(id: string, limit = 50, antes?: string | null): Promise<{ mensajes: MensajeDirecto[]; tiene_mas: boolean; solicitud: boolean; solicitada_por_mi: boolean; con: string }> {
+		return http.get(`/mensajes/directos/${id}`, { query: { limit, antes: antes ?? undefined } });
+	},
+	enviar(username: string, cuerpo: string): Promise<{ conversacion_id: string }> {
+		return http.post<{ conversacion_id: string }>(`/mensajes/directos/${username}`, { cuerpo });
+	},
+	editar(id: string, cuerpo: string): Promise<MensajeDirecto> {
+		return http.patch<MensajeDirecto>(`/mensajes/${id}`, { cuerpo });
+	},
+	borrar(id: string): Promise<void> {
+		return http.del<void>(`/mensajes/${id}`);
+	},
+	marcarLeido(id: string): Promise<{ ok: boolean }> {
+		return http.post<{ ok: boolean }>(`/mensajes/directos/${id}/leido`, {});
+	},
+	estado(id: string, parche: { silenciada?: boolean; oculta?: boolean }): Promise<{ ok: boolean }> {
+		return http.patch<{ ok: boolean }>(`/mensajes/directos/${id}/estado`, parche);
+	},
+	bloquear(username: string): Promise<{ estado: string }> {
+		return http.post<{ estado: string }>(`/usuarios/${username}/bloquear`, {});
+	}
+};

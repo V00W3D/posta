@@ -1,33 +1,59 @@
 <script lang="ts">
 	/**
 	 * @component Page
-	 * @description Lista de avisos propios (SOC-06): tocar va al objeto,
-	 *              marcar leída o todas como leídas.
+	 * @description Pantalla de avisos por zonas (UI-12): AI título, AC pestañas,
+	 *              AD marcar todo + engranaje; CI avatar+icono, CC filas 72px
+	 *              agrupadas, CD acciones; BC carga; estados vacío/error/en-vivo.
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { createResource } from '$lib/core/async.svelte';
 	import { notificacionesApi, type Notificacion } from '$lib/features/social/api';
+	import {
+		agruparAvisos,
+		destinoAviso,
+		filtrarAvisos,
+		iconoDe,
+		type Pestana
+	} from '$lib/features/social/avisos';
 	import { avisos } from '$lib/stores/avisos.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
-	import Button from '$lib/design-system/primitives/Button.svelte';
+	import { haceRelativo } from '$lib/utils/format';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
+	import { Bell, UserPlus, HandHeart, MessageCircle, BadgeCheck, Users, ShieldAlert, Settings } from '@lucide/svelte';
 
-	const recurso = createResource(() => notificacionesApi.listar(20, 0));
+	const PAGE = 20;
+	const recurso = createResource(() => notificacionesApi.listar(PAGE, 0));
+	let pestana = $state<Pestana>('todos');
+	let nuevos = $state(0);
+	let referencia = $state(0);
+
+	const filtrados = $derived(filtrarAvisos(recurso.data ?? [], pestana));
+	const grupos = $derived(agruparAvisos(filtrados));
 
 	onMount(() => {
-		if (!session.autenticado && !session.cargando) void goto('/login?redirect=/notificaciones');
-		else void recurso.load();
+		if (!session.autenticado && !session.cargando) {
+			void goto('/login?redirect=/notificaciones');
+			return;
+		}
+		void cargar();
+		// En vivo: si llegan avisos nuevos se muestra la píldora sin mover la lista.
+		void import('$lib/eventos').then(({ eventos }) => {
+			eventos.onEvento = () => {
+				nuevos += 1;
+				void avisos.actualizar();
+			};
+		});
 	});
 
-	// Propósito: el aviso lleva al objeto que lo causó (posta o grupo).
-	function destino(n: Notificacion): string {
-		if (n.objeto_tipo === 'posta' && n.objeto_id) return `/postas/${n.objeto_id}`;
-		if (n.objeto_tipo === 'grupo' && n.objeto_id) return `/grupo/${n.objeto_id}`;
-		return '/feed';
+	async function cargar(): Promise<void> {
+		await recurso.load();
+		referencia = (recurso.data ?? []).length;
+		nuevos = 0;
 	}
 
+	// Propósito: el aviso lleva al objeto y queda leído; si falla el marcado igual navega.
 	async function abrir(n: Notificacion): Promise<void> {
 		if (!n.leida) {
 			try {
@@ -38,7 +64,7 @@
 				toast.show('error', 'No se pudo marcar como leída');
 			}
 		}
-		await goto(destino(n));
+		await goto(destinoAviso(n));
 	}
 
 	async function marcarTodas(): Promise<void> {
@@ -50,36 +76,151 @@
 			toast.show('error', 'No se pudo marcar todo como leído');
 		}
 	}
+
+	async function marcarUna(n: Notificacion): Promise<void> {
+		try {
+			await notificacionesApi.marcarLeida(n.id);
+			await avisos.actualizar();
+			await recurso.reload();
+		} catch {
+			toast.show('error', 'No se pudo marcar como leída');
+		}
+	}
+
+	function verNuevos(): void {
+		nuevos = 0;
+		void recurso.reload().then(() => {
+			referencia = (recurso.data ?? []).length;
+		});
+	}
+
+	function titulo(n: Notificacion): string {
+		const actor = n.actor_id ? '@usuario' : 'Alguien';
+		switch (n.tipo) {
+			case 'seguidor_nuevo':
+				return `${actor} empezó a seguirte`;
+			case 'solicitud_seguimiento':
+				return `${actor} quiere seguirte`;
+			case 'solicitud_aceptada':
+				return `${actor} aceptó tu solicitud`;
+			case 'adhesion':
+				return `${actor} se sumó a tu posta`;
+			case 'mensaje_posta':
+				return `${actor} comentó en tu posta`;
+			case 'mensaje_directo':
+				return `${actor} te escribió`;
+			case 'resuelta':
+				return 'Tu posta se marcó como resuelta';
+			case 'invitacion_grupo':
+				return `${actor} te invitó a un grupo`;
+			case 'solicitud_grupo':
+				return `${actor} quiere unirse a tu grupo`;
+			case 'moderacion':
+				return 'Hay una novedad de moderación';
+			default:
+				return `${actor} · ${n.tipo}`;
+		}
+	}
+
+	function accion(n: Notificacion): 'solicitud' | 'seguir' | null {
+		if (n.tipo === 'solicitud_seguimiento' || n.tipo === 'solicitud_grupo' || n.tipo === 'invitacion_grupo') return 'solicitud';
+		if (n.tipo === 'seguidor_nuevo') return 'seguir';
+		return null;
+	}
 </script>
 
 <main class="mx-auto max-w-2xl px-4 py-6">
-	<div class="flex items-center justify-between">
-		<h1 class="text-title font-bold">Avisos</h1>
-		<Button variant="ghost" size="sm" onclick={marcarTodas}>Marcar todas</Button>
+	<!-- AI · AC · AD -->
+	<div class="masthead-rule flex flex-wrap items-center gap-3">
+		<h1 class="text-display font-bold">Avisos</h1>
+		<nav aria-label="Filtrar avisos" class="mx-auto flex gap-1">
+			{#each [['todos', 'Todos'], ['sin-leer', 'Sin leer'], ['menciones', 'Menciones']] as [id, etiqueta]}
+				<button
+					type="button"
+					aria-pressed={pestana === id}
+					onclick={() => (pestana = id as Pestana)}
+					class="min-h-[44px] rounded-full px-3 text-body"
+					class:bg-brand-soft={pestana === id}
+					class:text-brand-ink={pestana === id}
+					class:font-bold={pestana === id}
+				>{etiqueta}</button>
+			{/each}
+		</nav>
+		<div class="flex items-center gap-2">
+			<button type="button" class="min-h-[44px] text-body underline" onclick={marcarTodas}>
+				Marcar todo como leído
+			</button>
+			<a href="/ajustes?seccion=avisos" aria-label="Ajustes de avisos" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center">
+				<Settings size={20} />
+			</a>
+		</div>
 	</div>
+
+	{#if nuevos > 0}
+		<div class="mt-3 flex justify-center">
+			<button type="button" onclick={verNuevos} class="rounded-full bg-brand px-4 py-2 text-body text-on-brand" aria-live="polite">
+				↑ {nuevos} aviso{nuevos === 1 ? '' : 's'} nuevo{nuevos === 1 ? '' : 's'}
+			</button>
+		</div>
+	{/if}
+
 	<EstadoVista
 		cargando={recurso.loading}
 		error={recurso.error?.message ?? null}
-		vacio={!recurso.data?.length}
-		tituloVacio="Todavía no tenés avisos"
-		textoVacio="Cuando alguien interactúe con tus postas, lo vas a ver acá."
+		vacio={filtrados.length === 0}
+		ilustracion="campana"
+		tituloVacio="No tenés avisos"
+		textoVacio="Cuando pase algo, lo vas a ver acá."
 		onreintentar={() => recurso.reload()}
 	>
-		<ul class="mt-4 space-y-2">
-			{#each recurso.data as n, i (n.id)}
-				<li class="dis07-tarjeta" style="--dis07-i: {Math.min(i, 5)}">
-					<button
-						type="button"
-						class="min-h-[44px] w-full cursor-pointer rounded border p-3 text-left"
-						class:font-bold={!n.leida}
-						aria-label={n.leida ? `Aviso ${n.tipo}` : `Aviso ${n.tipo} sin leer`}
-						onclick={() => abrir(n)}
+		<!-- CC: grupos Hoy/Ayer/Semana/Antes -->
+		{#each grupos as g (g.grupo)}
+			<h2 class="mt-6 mb-2 text-caption font-bold text-ink-600">{g.grupo}</h2>
+			<ul class="space-y-2">
+				{#each g.items as n (n.id)}
+					<li
+						class="flex min-h-[72px] items-center gap-3 rounded border border-ink-200 bg-paper-raised p-2"
+						class:bg-brand-soft={!n.leida}
 					>
-						<span class="text-caption text-ink-600">{n.tipo}</span>
-						<span class="block text-body">{n.objeto_tipo ?? 'aviso'} · {new Date(n.created_at).toLocaleString('es-AR')}</span>
-					</button>
-				</li>
-			{/each}
-		</ul>
+						<!-- CI: avatar + icono de tipo -->
+						<div class="relative shrink-0">
+							<span class="flex h-10 w-10 items-center justify-center rounded-full bg-paper text-body font-bold" aria-hidden="true">
+								{n.actor_id ? n.actor_id.slice(0, 1).toUpperCase() : '·'}
+							</span>
+							<span class="absolute -right-1 -bottom-1 rounded-full bg-paper-raised p-0.5" aria-hidden="true">
+								{#if iconoDe(n.tipo) === 'user-plus'}<UserPlus size={14} />{:else if iconoDe(n.tipo) === 'hand-heart'}<HandHeart size={14} />{:else if iconoDe(n.tipo) === 'message-circle'}<MessageCircle size={14} />{:else if iconoDe(n.tipo) === 'badge-check'}<BadgeCheck size={14} />{:else if iconoDe(n.tipo) === 'users'}<Users size={14} />{:else if iconoDe(n.tipo) === 'shield-alert'}<ShieldAlert size={14} />{:else}<Bell size={14} />{/if}
+							</span>
+						</div>
+						<!-- CC: fila -->
+						<button type="button" class="min-w-0 flex-1 cursor-pointer text-left" onclick={() => abrir(n)} aria-label={n.leida ? titulo(n) : `${titulo(n)} (sin leer)`}>
+							<span class="block truncate text-body" class:font-bold={!n.leida}>{titulo(n)}</span>
+							<span class="block text-caption text-ink-600">{haceRelativo(n.created_at)}</span>
+						</button>
+						{#if !n.leida}<span class="h-2 w-2 shrink-0 rounded-full bg-brand" aria-label="Sin leer"></span>{/if}
+						<!-- CD: acciones -->
+						{#if accion(n) === 'solicitud'}
+							<span class="flex shrink-0 gap-1">
+								<button type="button" class="min-h-[44px] rounded bg-brand px-2 text-caption text-on-brand" onclick={() => abrir(n)}>Aceptar</button>
+								<button type="button" class="min-h-[44px] rounded border border-ink-300 px-2 text-caption" onclick={() => marcarUna(n)}>Rechazar</button>
+							</span>
+						{:else if accion(n) === 'seguir'}
+							<button type="button" class="min-h-[44px] shrink-0 rounded border border-ink-300 px-2 text-caption" onclick={() => abrir(n)}>Seguir también</button>
+						{/if}
+						<details class="relative shrink-0">
+							<summary class="flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center" aria-label="Más acciones">⋯</summary>
+							<div class="absolute right-0 z-10 w-44 rounded border border-ink-200 bg-paper-raised p-1 shadow-md">
+								<button type="button" class="block min-h-[44px] w-full px-2 text-left text-body" onclick={() => marcarUna(n)}>Marcar como leída</button>
+								<a href="/ajustes?seccion=avisos" class="block px-2 py-2.5 text-left text-body">Silenciar este tipo</a>
+							</div>
+						</details>
+					</li>
+				{/each}
+			</ul>
+		{/each}
+		<!-- BC -->
+		<p class="mt-6 text-center text-caption text-ink-600">
+			{(recurso.data ?? []).length >= PAGE ? 'Hay más avisos' : 'No hay más avisos'}
+			({referencia} cargados)
+		</p>
 	</EstadoVista>
 </main>
