@@ -1,3253 +1,12555 @@
-# Posta — Tareas
+# Posta — Especificación y tablero (SDD)
 
-Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entrega, ≤ 95 h) o `Ext` (red social completa, después) · Zonas de pantalla: **AI AC AD / CI CC CD / BI BC BD** (ver DIS-02)
+> Este archivo reúne todas las cards. Cada una está delimitada por `<!-- CARD-START id=… -->` y `<!-- CARD-END id=… -->` para poder separarla en su propio archivo con `bun run tasks:split`. Lo que está fuera de esas marcas se ignora.
 
+<!-- CARD-START id=00-PROTOCOLO -->
 ---
+id: 00-PROTOCOLO
+titulo: "Protocolo de trabajo y reglas transversales"
+tipo: protocolo
+---
+
+# 00-PROTOCOLO — Protocolo de trabajo y reglas transversales
+
+## 1. Qué es este documento
+La especificación de Posta es un conjunto de **cards**. Cada card define **una sola cosa** del producto y es, a la vez, una tarjeta de kanban. Se trabaja con **Spec Driven Development**: primero se especifica qué debe pasar y qué debe verse; después se implementa. **La card manda.** Si el código y la card difieren, el código está mal, o se propone una enmienda a la card; nunca se "adapta" en silencio.
+
+Las cards no describen el estado del proyecto ni el tiempo: dicen qué se pretende. El seguimiento (estado, fechas, horas, cierre) vive únicamente en el encabezado YAML de cada card.
+
+## 2. Estructura de una card
+Cada card es un archivo `<ID>.md` con:
+1. **Encabezado YAML**: `id`, `titulo`, `epica`, `tipo`, `alcance`, `horas`, `depende_de`, `estado`, `fechas`, `cierre`.
+2. **Qué es**: definición de la cosa en una o dos frases.
+3. **Ruta** / **Datos** (si corresponde): endpoints o estructuras de datos.
+4. **Historias de usuario**: cada una con ID `HU-<card>-NN`.
+5. **Casos de uso**: cada uno con ID `CU-<card>-NN`, que cita la historia que desarrolla, con actor, precondiciones, flujo principal, flujos alternativos y postcondiciones.
+6. **El usuario puede** / **El sistema** / **Se envía al usuario**.
+7. **Esquema** y **Pantalla por zonas** (solo cards de interfaz).
+8. **Estados** (solo interfaz) y **No hacer**.
+9. **Criterios de aceptación**: cada uno con ID `CA-<card>-NN`, que cita el caso de uso que prueba.
+
+**Trazabilidad:** HU a CU a CA. Todo CU cita una HU y todo CA cita al menos un CU.
+
+## 3. Regla del recorte (la más importante)
+**Lo que no está escrito en la card no existe.** No se agregan botones, textos, iconos, pantallas, columnas, endpoints, dependencias, animaciones ni "mejoras" que la card no nombre. Si parece que falta algo, no se hace: se anota en `99-PREGUNTAS-ABIERTAS` y se continúa con lo especificado. Todo lo listado en **No hacer** es una prohibición, no una sugerencia.
+
+## 4. Ciclo de vida
+1. Columnas: **Backlog, To-do, Doing, Done**. Al mover una card se cambia `estado` y se completa la fecha correspondiente en `fechas` (`AAAA-MM-DD`).
+2. Como máximo 2 cards en Doing a la vez.
+3. No se pasa a Doing una card cuyas `depende_de` no estén en Done.
+4. Una card pasa a Done solo si todos sus criterios están en `[x]`, el bloque `cierre` está completo y la verificación del punto 5 pasó en verde.
+5. Las cards de interfaz (épicas `DIS`, `UI` y `PROMO`) no pasan a Done sin la aprobación del autor: al terminar quedan en Doing con los criterios visuales en `[~]` y se avisa.
+6. Un commit por card (o por bloque coherente), con el ID en el mensaje: `AUTH-02: iniciar sesión (API y cookie)`.
+
+## 5. Verificación obligatoria antes de cualquier push
+La fuente de verdad de los pasos de verificación es `.github/workflows/ci.yml`. **Antes de cada push y antes de mover una card a Done se ejecutan localmente esos mismos pasos, en el mismo orden**: instalación, tests, chequeo de tipos, lint, build, migraciones, control de drift y los chequeos por búsqueda de texto. El comando `bun run ci` los agrupa (card INFRA-09) y un hook `pre-push` lo invoca.
+- Está **prohibido** desactivar, saltear o debilitar un test, una regla de lint o un chequeo para que pase. Si un test está mal, se corrige el test y se explica por qué en el commit.
+- Está **prohibido** hacer push con algo en rojo. Si algo no puede ejecutarse (por ejemplo, falta la base de datos), se declara en `cierre.no_verificado`; nunca se marca como verificado.
+- Está **prohibido** usar `--no-verify`, salvo una emergencia documentada en el mensaje del commit.
+
+## 6. Cómo se marcan los criterios
+- `[ ]` pendiente · `[x]` cumplido **y verificado** · `[~]` implementado, pendiente de aprobación del autor (solo criterios visuales).
+- Se marca `[x]` únicamente después de ejecutarlo o comprobarlo, y se deja la evidencia en la misma línea: `- [x] CA-AUTH-02-01 · … — evidencia: backend/tests/auth.test.ts, prueba "login feliz"`. Un criterio sin evidencia vuelve a `[ ]`.
+- Nunca se borra ni se reescribe un criterio para que pase. Si un criterio es incorrecto, queda `[ ]` y se registra en `99-PREGUNTAS-ABIERTAS`.
+- Al cerrar, se completa en el encabezado: `cierre.commit`, `cierre.ci_verde` (`si` o `no`) y `cierre.no_verificado` (lista o `nada`).
+
+## 7. Cuándo frenar y preguntar
+Se frena y se pregunta cuando: una decisión está marcada como «a definir»; dos cards se contradicen; hace falta una dependencia nueva; algo visual no está descrito; o el código hace algo distinto a lo que dice la card y no está claro cuál manda. **Nunca se inventa la respuesta.**
+
+## 8. Glosario
+| Término | Significado |
+|---|---|
+| **Posta** | Una publicación (vendo, busco, encontré, aviso, evento…). |
+| **Papelito** | Cómo se ve una posta: un papel con cinta o chinche. Es un solo componente en todas las pantallas. |
+| **Cuenta** | Una persona o una empresa. Un **grupo** es una comunidad con miembros. |
+| **Perfil** | La página pública de una cuenta (`/user/:username`) o de un grupo (`/grupo/:slug`). |
+| **Cubo** | La representación de una cuenta o grupo en el mapa: un prisma isométrico. Es un recurso estético del mapa, no un concepto del producto. |
+| **Parcela** | La celda fija de la grilla del mapa que ocupa cada cuenta o grupo. |
+| **Mapa** | La ciudad de cubos; reemplaza a la búsqueda clásica. |
+| **Feed** | Lista de postas, más nuevas primero. Es la pantalla de inicio de todas las personas. |
+| `[icono: Nombre]` | Un icono de `@lucide/svelte` llamado `Nombre`, trazo 1.75. Nunca un carácter Unicode. |
+
+Los textos visibles no usan la palabra «caja» ni frases como «crear mi caja». Se dice «cuenta», «perfil» o, al hablar del dibujo en el mapa, «cubo». En el código los nombres `plot`, `parcela` y `CasaCard` pueden mantenerse.
+
+## 9. Reglas visuales globales (RV)
+- **RV-01 · Cero emojis y cero pictogramas Unicode** en el código de `frontend/src`: emojis y caracteres como `✓ ✕ ⋯ ▾ ↑ ← → ‹ › ＋`. Todo icono es `[icono: …]` de `@lucide/svelte` (card DIS-05).
+- **RV-02 · Un solo buscador.** El buscador del header es *el* buscador. Ninguna pantalla agrega otro campo de búsqueda global. Una lista puede tener filtros propios, no un segundo «buscador».
+- **RV-03 · El header es el especificado en DIS-06** y no se modifica sin enmienda de la card.
+- **RV-04 · Mínimo cromo.** Una pantalla no tiene más controles flotantes que los que su card enumera. Nada tapa el contenido principal: los paneles laterales achican el contenido; solo los modales y hojas inferiores lo cubren, y siempre con cierre visible.
+- **RV-05 · Una acción primaria por pantalla.** El amarillo `senal` es para esa acción y no se repite en el mismo viewport.
+- **RV-06 · Ninguna pantalla explica cómo usar la red.** Sin tutoriales, sin pasos numerados explicativos, sin textos que traten a la persona como si no supiera usar una web. Los indicadores de progreso de un formulario por pasos no son tutoriales.
+- **RV-07 · Lo que se muestra es lo que existe.** Está prohibido mostrar maquetas, datos inventados o componentes distintos de los reales. Un papelito en cualquier lugar es el mismo componente `Papelito`.
+- **RV-08 · Todo lo que carga datos define cargando, vacío y error** con `EstadoVista` (DIS-13).
+- **RV-09 · Las pantallas de acceso son una familia** y comparten `AuthLayout` (DIS-23).
+- **RV-10 · Voz.** Español rioplatense, voseo, frases cortas, verbos en los botones. Sin tono de publicidad (DIS-19).
+
+## 10. Excepciones comunes (EX)
+Las cards remiten a estas cinco situaciones y solo las repiten cuando el comportamiento cambia.
+| ID | Situación | Sistema | La persona ve |
+|---|---|---|---|
+| **EX-01** | Sin sesión en algo protegido | 401 uniforme | Redirección única a `/login?redirect=…` (solo ante 401 en una acción o ruta protegida; el 401 de `GET /auth/me` al arrancar significa «visitante») |
+| **EX-02** | Sin permiso, o el recurso no es visible | 403 en recursos públicos; 404 idéntico en privados, bloqueados y borrados (sin oráculo) | Pantalla de recurso no disponible (UI-32) o aviso «No tenés permiso para eso» |
+| **EX-03** | Dato inválido | 400 `{code, field, message}` | Mensaje bajo el campo indicado por `field`; el foco va al primer error |
+| **EX-04** | Límite de uso | 429 con `Retry-After` | «Esperá N minutos e intentá de nuevo», con cuenta regresiva si es corta |
+| **EX-05** | Red caída o error 5xx | Fallo de red o 5xx con `request_id` | Aviso con **Reintentar**; lo escrito se conserva; el `request_id` se muestra chico |
+
+## 11. Cómo leer una pantalla
+- Las zonas son una retícula de 3 × 3: **AI AC AD** (arriba), **CI CC CD** (centro), **BI BC BD** (abajo); I = izquierda, C = centro, D = derecha. «Capas» lista lo que flota sobre la retícula.
+- Las medidas son px CSS. Breakpoints: celular menor a 640, tablet de 640 a 1023, escritorio desde 1024, ancho desde 1440.
+- Una zona sin contenido figura como «Vacía»: no se omite ni se rellena.
+- Un componente descrito en una card de diseño (`DIS-*`) se reutiliza tal cual en las pantallas (`UI-*`); no se vuelve a implementar.
+
+## 12. Separar las cards en archivos
+Este documento se separa en un archivo por card con `bun run tasks:split` (script `scripts/split-tasks.ts`). Cada card está delimitada por `<!-- CARD-START id=… -->` y `<!-- CARD-END id=… -->`; el archivo resultante se llama `<ID>.md`. El script también valida IDs únicos, marcas balanceadas y dependencias existentes, y genera `_indice.md`.
+<!-- CARD-END id=00-PROTOCOLO -->
 
-# ÉPICA FUND — Fundaciones
+
+<!-- CARD-START id=FUND-01 -->
+---
+id: FUND-01
+titulo: "Tabla única de tokens"
+epica: FUND
+tipo: modelo
+alcance: TFI
+horas: 1
+depende_de: []
+estado: Done
+fechas:
+  backlog: 2026-09-30
+  todo: 2026-09-30
+  doing: 2026-09-30
+  done: 2026-09-30
+cierre:
+  commit: 5760467
+  ci_verde: si
+  no_verificado: nada
+---
 
-### FUND-01 — Tabla única `tokens` (sesión, verificación y recuperación)
+# FUND-01 — Tabla única de tokens
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 4 · **Depende de:** —
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
+## Qué es
 
-**En el repo hoy:** tres tablas separadas: `sessions` (con `token_hash`, `refresh_token_hash` y `device_id`), `refresh_tokens` (familia, `usado_at`) y `user_tokens` (kind, `token_hash`, payload, `expires_at`, `used_at`), más `devices` y `device_types`. El refresh está duplicado (columna en `sessions` y tabla `refresh_tokens`).
+Un token es un valor aleatorio opaco cuyo hash se guarda en una sola tabla. Sirve para sesión, verificación de email, verificación de teléfono y recuperación de cuenta. No existen access tokens ni JWT: la sesión es un token opaco transportado en una cookie.
 
-**Historia:** Como desarrollador quiero un único lugar donde vivan todos los tokens, para escribir una sola vez cómo se emiten, validan, consumen y revocan.
+## Datos
 
-**Decisión de diseño:** un token de sesión y un código de verificación son lo mismo: un secreto aleatorio que se guarda con hash y tiene vencimiento. Solo cambian `kind` y duración. Una sola tabla no tiene ningún problema de seguridad; la seguridad la dan el hash, el vencimiento y la revocación, no la cantidad de tablas. La sesión es **un único token opaco guardado en una cookie HttpOnly**; se elimina el par access/refresh.
+- Tabla `tokens`: `id`, `user_id` (FK a `users`, borrado en cascada), `kind` (`session` | `email_verify` | `phone_verify` | `recovery`), `token_hash` (SHA-256), `family_id` (uuid que agrupa las rotaciones de una sesión), `persistente` (bool), `expires_at`, `used_at`, `revoked_at`, `last_seen_at`, `ip`, `user_agent`, `created_at`.
+- Índices: único `(kind, token_hash)`; `(user_id, kind)`; `(family_id)`; `(expires_at)`.
+- El enum `kind` vive en `shared` y lo usan backend y tests.
 
-**Datos — tabla `tokens`:**
+## Historias de usuario
 
-1. `id` uuid, `user_id` (FK, cascade).
-2. `kind`: `session` | `verify_email` | `verify_phone` | `recovery` | `email_change`.
-3. `token_hash` único. Tokens largos (sesión, recuperación): 32 bytes aleatorios en base64url, guardados con SHA-256. Códigos de 6 dígitos: `HMAC-SHA256(secreto, user_id|kind|código)`. Incluir `user_id` y `kind` evita que dos usuarios con el mismo código choquen contra el índice único; el código se busca por `(user_id, kind)` y se compara en tiempo constante.
-4. `family_id` (uuid, nullable): agrupa la cadena de rotación de una sesión.
-5. `persistente` (boolean): si la cookie sobrevive al cierre del navegador.
-6. `payload` (texto, nullable): dato asociado, p. ej. el email nuevo en `email_change`.
-7. `intentos` (smallint, default 0): fallos de un código.
-8. `ip`, `user_agent`, `created_at`, `last_seen_at`, `expires_at`, `used_at`, `revoked_at`.
-9. Índices: `(user_id, kind)`, `(family_id)`, único `(token_hash)`.
+- **HU-FUND-01-01** · Como desarrollador quiero una única tabla para toda credencial temporal, para que sesión, verificación y recuperación compartan reglas de hash, vencimiento y revocación.
 
-**El desarrollador puede:**
+## Casos de uso
 
-1. Emitir un token de cualquier tipo con una sola llamada `tokens.emitir({userId, kind, ttl, payload?})`.
-2. Buscar un token por su valor en claro (se hashea internamente) y verificar vigencia.
-3. Consumir un token de un solo uso (marca `used_at`; un segundo uso falla).
-4. Revocar un token, una familia entera o todos los tokens de un usuario (opcionalmente por `kind`).
-5. Limpiar tokens vencidos con una función que después llama un job.
+### CU-FUND-01-01 · Persistir un token emitido
+- **Historia:** HU-FUND-01-01
+- **Actor:** Servicio de autenticación
+- **Precondiciones:** El usuario existe
+- **Flujo principal:**
+  1. Recibe `kind`, `user_id` y vencimiento
+  2. Genera 32 bytes aleatorios
+  3. Guarda solo el SHA-256
+  4. Devuelve el valor en claro una única vez
+- **Flujos alternativos:**
+  - `kind` desconocido: error de programación, nunca llega al usuario
+- **Postcondiciones:** Existe una fila con el hash; el valor en claro no se guardó en ningún lado
 
-**El sistema:**
+## El sistema
 
-1. Al emitir un token de un `kind` de un solo uso, invalida los vigentes del mismo `(user, kind)`.
-2. Nunca guarda ni loguea un token en claro (excepción: el canal simulado de códigos escribe el código al log).
-3. Devuelve el mismo error para token inexistente, vencido, usado o revocado.
-4. Corta un código tras 5 intentos fallidos.
+1. Toda fila lleva `user_id`; al borrar el usuario se borran sus tokens.
+2. `token_hash` es único por `kind`, de modo que un mismo valor no puede existir dos veces.
+3. `revoked_at` no nulo o `expires_at` pasado invalidan el token para cualquier uso.
 
-**Migración `0010_tokens` (reversible):**
+## No hacer
 
-1. Crea `tokens`. Elimina `sessions`, `refresh_tokens` y `user_tokens`.
-2. Es destructiva: hay que leer qué pisa antes de correrla. Las sesiones vigentes se pierden (todos vuelven a loguearse); es aceptable.
-3. `devices` y `device_types`: decidir si se eliminan (`ip` y `user_agent` pasan a `tokens`).
-4. `schema.ts` queda espejo de la migración.
+- Guardar el token en claro · agregar una segunda tabla de credenciales · usar JWT
 
-**Se envía al usuario:** Nada nuevo a la vista. Las sesiones abiertas se cierran una sola vez y cada usuario vuelve a iniciar sesión; el resto de los flujos se comporta igual.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [x] **CA-FUND-01-01** · La tabla y los índices existen y coinciden con el schema (sin drift). (CU-FUND-01-01) — evidencia: backend/tests/fund01-tokens.test.ts, prueba "CA-FUND-01-01" (migración 0027 aplicada en posta y posta_test)
+- [x] **CA-FUND-01-02** · Test: insertar dos tokens con el mismo `(kind, token_hash)` falla. (CU-FUND-01-01) — evidencia: backend/tests/fund01-tokens.test.ts, prueba "CA-FUND-01-02"
+- [x] **CA-FUND-01-03** · Test: borrar un usuario borra sus tokens. (CU-FUND-01-01) — evidencia: backend/tests/fund01-tokens.test.ts, prueba "CA-FUND-01-03"
 
-- [ ] Existe `tokens` y las tres tablas viejas ya no existen.
-- [ ] Ningún servicio de auth toca la base de tokens salvo a través de `tokens.*`.
-- [ ] Test: emitir, consumir dos veces (el segundo falla), vencido, revocado y revocar familia.
-- [ ] Test: código con 5 intentos fallidos queda bloqueado.
-- [ ] Test: un token nunca aparece en claro en la base.
+<!-- CARD-END id=FUND-01 -->
 
+<!-- CARD-START id=FUND-02 -->
+---
+id: FUND-02
+titulo: "Emisión y consumo de tokens"
+epica: FUND
+tipo: servicio
+alcance: TFI
+horas: 1
+depende_de: [FUND-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
+
+# FUND-02 — Emisión y consumo de tokens
+
+## Qué es
 
-### FUND-02 — Contratos y límites únicos en `shared`
+Servicio único con dos operaciones: emitir un token y consumir un token de un solo uso. Lo usan todas las funciones que necesitan una credencial temporal.
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** —
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
+## Historias de usuario
 
-**En el repo hoy:** `shared/src/` tiene `limites.ts`, `esquemas.ts`, `errores.ts`, `posta.ts`. Hay reglas duplicadas: `validarFotoUrl` y `validarBio` se declaran "espejo del frontend"; los atributos se validan dos veces (Valibot en el controlador y `validarSet` a mano); el 30/160/20/500 aparece suelto.
+- **HU-FUND-02-01** · Como desarrollador quiero emitir y consumir tokens con un solo servicio, para no repetir la lógica de generación, comparación y marcado de uso.
 
-**Historia:** Como desarrollador quiero que cada regla exista una sola vez, para que backend y frontend no se contradigan.
+## Casos de uso
 
-**El desarrollador puede:**
+### CU-FUND-02-01 · Consumir un token de un solo uso
+- **Historia:** HU-FUND-02-01
+- **Actor:** Servicio de autenticación
+- **Precondiciones:** Existe un token no vencido, no usado y no revocado
+- **Flujo principal:**
+  1. Calcula el hash del valor recibido
+  2. Busca por `(kind, hash)`
+  3. Marca `used_at` dentro de una transacción
+  4. Devuelve el usuario asociado
+- **Flujos alternativos:**
+  - Vencido, usado, revocado o inexistente: mismo error genérico
+  - Dos consumos simultáneos: solo uno lo logra
+- **Postcondiciones:** El token queda inutilizable
 
-1. Importar de `posta-shared` los esquemas de username, email, clave, bio, foto, atributos, coordenadas y paginación.
-2. Importar los enums únicos: `tipo_cuenta`, `sexo`, `rol`, `visibilidad`, `tipo_vinculo`, `estado_vinculo`, `tipo_ocupante`, `contexto_mensaje`, `tipo_objeto`, `tipo_notificacion`, `motivo_reporte`.
+### CU-FUND-02-02 · Revocar una familia
+- **Historia:** HU-FUND-02-01
+- **Actor:** Servicio de autenticación
+- **Precondiciones:** Existe una familia de sesión
+- **Flujo principal:**
+  1. Marca `revoked_at` en todos los tokens con ese `family_id`
+- **Flujos alternativos:**
+  - La familia no existe: no hace nada, sin error
+- **Postcondiciones:** Ninguno de sus tokens vale
 
-**El sistema:**
+## El sistema
 
-1. Rechaza en backend y frontend exactamente las mismas entradas, con el mismo mensaje.
-2. Elimina `validarSet`, `validarBio` y `validarFotoUrl` manuales a favor del esquema compartido.
+1. La comparación de hashes es en tiempo constante.
+2. El reloj es inyectable para poder probar vencimientos sin esperar.
+3. El servicio no distingue en el error entre token inexistente, vencido o usado.
 
-**Se envía al usuario:** El mismo mensaje de error, con el mismo campo, en el formulario y en la API para una misma regla.
+## No hacer
 
-**Criterios de aceptación:**
+- Devolver al llamador el motivo exacto del rechazo · comparar el valor en claro
 
-- [ ] Un grep de CI no encuentra los límites de estas reglas fuera de `limites.ts`.
-- [ ] Test en `shared`: cada esquema acepta lo válido y rechaza lo inválido con el campo indicado.
-- [ ] El frontend valida con el mismo esquema que el backend.
+## Criterios de aceptación
 
+- [ ] **CA-FUND-02-01** · Test: consumir dos veces el mismo token; la segunda falla. (CU-FUND-02-01)
+- [ ] **CA-FUND-02-02** · Test: dos consumos concurrentes; exactamente uno gana. (CU-FUND-02-01)
+- [ ] **CA-FUND-02-03** · Test: revocar una familia invalida todos sus tokens. (CU-FUND-02-02)
+- [ ] **CA-FUND-02-04** · Test: el reloj inyectado permite vencer un token sin esperar. (CU-FUND-02-01)
+
+<!-- CARD-END id=FUND-02 -->
+
+<!-- CARD-START id=FUND-03 -->
 ---
+id: FUND-03
+titulo: "Esquemas y límites compartidos"
+epica: FUND
+tipo: contrato
+alcance: TFI
+horas: 1
+depende_de: []
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# FUND-03 — Esquemas y límites compartidos
 
-### FUND-03 — Handler único con params, query y body, y paginación común
+## Qué es
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-02
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
+Los esquemas de validación (Valibot) y las constantes de límites (largos, rangos, enumeraciones) viven en el paquete `shared` y los usan tanto el formulario como la API.
 
-**En el repo hoy:** `utils/handlers.ts` valida params (404 sin oráculo) y body (400 con campo) con cuatro sobrecargas; la query se parsea a mano (`Number(...) || 20` en el feed, `c.req.query('clave')` en el mapa). La paginación del feed pone `X-Total-Count` y `X-Has-More`.
+## Historias de usuario
 
-**Historia:** Como desarrollador quiero declarar params, query y body en un solo lugar, para que todo endpoint valide igual.
+- **HU-FUND-03-01** · Como desarrollador quiero un único lugar para los contratos y límites de datos, para que cliente y servidor validen igual y muestren los mismos mensajes.
 
-**El desarrollador puede:**
+## Casos de uso
 
-1. Declarar `handler({params, query, body, handler})` y recibir los tres ya validados y tipados.
-2. Usar `paginacion(c)` que devuelve `{limit, offset}` acotados y setea los headers.
-3. Envolver un endpoint con `idempotente(c, fn)`: un reintento con la misma `Idempotency-Key` devuelve la misma respuesta. Hoy solo existe en el alta de postas (`idempotencia.ts`, en memoria, 24 h, por instancia).
+### CU-FUND-03-01 · Validar un dato en cliente y servidor
+- **Historia:** HU-FUND-03-01
+- **Actor:** Formulario y handler
+- **Precondiciones:** El esquema existe en `shared`
+- **Flujo principal:**
+  1. El formulario valida al salir del campo con el esquema
+  2. El servidor valida el mismo campo con el mismo esquema
+  3. Ambos producen el mismo mensaje
+- **Flujos alternativos:**
+  - Valor válido: sin mensaje
+  - Campo desconocido en el body: el servidor responde 400
+- **Postcondiciones:** Cliente y servidor coinciden
 
-**El sistema:**
+## El sistema
 
-1. Responde 404 (sin distinguir "inválido" de "no existe") ante un `:id` mal formado.
-2. Responde 400 `{code, message, field}` ante query o body inválidos.
-3. Acota `limit` a un máximo y `offset` a mayor o igual a 0.
+1. Ningún número de límite (largo de título, cuerpo, mensaje, etc.) se escribe fuera de `shared/limites`.
+2. Los errores de validación tienen la forma `{code, field, message}`.
 
-**Se envía al usuario:** Respuestas uniformes: 404 para un `:id` mal formado, 400 `{code, message, field}` para query o body inválido y encabezados de paginación en todos los listados.
+## No hacer
 
-**Criterios de aceptación:**
+- Repetir un límite en cliente o servidor · redactar el mismo mensaje en dos lugares
 
-- [ ] Feed, mapa, guardados y admin usan `paginacion(c)`.
-- [ ] Ningún controlador lee `c.req.query` directamente.
-- [ ] Test: `limit` fuera de rango, `offset` negativo y query con basura.
+## Criterios de aceptación
 
+- [ ] **CA-FUND-03-01** · Un chequeo de CI falla si aparece un literal de límite fuera de `shared`. (CU-FUND-03-01)
+- [ ] **CA-FUND-03-02** · Test: el mismo valor inválido produce el mismo mensaje en cliente y servidor. (CU-FUND-03-01)
+
+<!-- CARD-END id=FUND-03 -->
+
+<!-- CARD-START id=FUND-04 -->
 ---
+id: FUND-04
+titulo: "Handler único de rutas"
+epica: FUND
+tipo: servicio
+alcance: TFI
+horas: 1
+depende_de: [FUND-03]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# FUND-04 — Handler único de rutas
 
-### FUND-04 — Guards únicos: sesión, rol, dueño y origen
+## Qué es
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
+Función que envuelve cada ruta: valida parámetros de ruta, query y body con esquemas y entrega los datos ya tipados al controlador.
 
-**En el repo hoy:** `auth/guard.ts` con `requerirSesion`, `usuarioOpcional` y `usuarioDe(c)`. La regla "solo el autor" (403 ajeno) está repetida en cada servicio de postas.
+## Historias de usuario
 
-**Historia:** Como desarrollador quiero un guard por cada tipo de permiso, para no repetir comparaciones en cada servicio.
+- **HU-FUND-04-01** · Como desarrollador quiero un handler único que valide entradas, para no leer `params`, `query` ni `body` a mano en cada ruta.
 
-**El desarrollador puede:**
+## Casos de uso
 
-1. Proteger una ruta con `requerirSesion`, `requerirRol('admin')` o `requerirDueño(resolver)`.
-2. Aplicar `exigirOrigen` a toda ruta que muta (POST, PUT, PATCH, DELETE).
+### CU-FUND-04-01 · Recibir una petición válida o inválida
+- **Historia:** HU-FUND-04-01
+- **Actor:** Handler
+- **Precondiciones:** La ruta declara sus esquemas
+- **Flujo principal:**
+  1. Parsea `params`, `query` y `body`
+  2. Si todo es válido llama al controlador con datos tipados
+- **Flujos alternativos:**
+  - Un `:id` mal formado: 404
+  - Query o body inválidos: 400 `{code, field, message}`
+- **Postcondiciones:** El controlador nunca ve datos sin validar
 
-**El sistema:**
+## No hacer
 
-1. `requerirSesion` valida la cookie contra `tokens`, carga `c.user` y rechaza cuentas borradas (y suspendidas, cuando MOD-02 las introduzca).
-2. `requerirDueño` devuelve 404 si el recurso no existe y 403 si es de otro. **Decisión:** 403 solo para recursos públicos (postas, grupos), cuya existencia ya es visible; para recursos privados (mensajes directos, borradores, sesiones) devuelve 404 en ambos casos, sin oráculo.
-3. `exigirOrigen` compara `Origin` con la lista permitida y devuelve 403 si no coincide o falta. Reemplaza a los chequeos de `Origin` que hoy solo tienen `/auth/refresh` y `/logout`: al dejar de usar Bearer, **toda** mutación depende de la cookie.
+- Leer `c.req.query` o `c.req.param` fuera del handler
 
-**Se envía al usuario:** 401 sin sesión, 403 ante rol, dueño u `Origin` incorrecto, y 404 ante un recurso inexistente o privado.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-FUND-04-01** · Test: `:id` mal formado da 404 y query inválida da 400 con el campo. (CU-FUND-04-01)
+- [ ] **CA-FUND-04-02** · Un chequeo de CI falla si `c.req.query` aparece fuera del handler. (CU-FUND-04-01)
 
-- [ ] Todas las rutas de `/admin/*` pasan por el mismo guard de rol.
-- [ ] Editar, borrar, resolver y mover una posta ajena da 403 por un solo guard.
-- [ ] Test: mutación sin `Origin` o con `Origin` ajeno da 403.
+<!-- CARD-END id=FUND-04 -->
 
+<!-- CARD-START id=FUND-05 -->
 ---
+id: FUND-05
+titulo: "Paginación común"
+epica: FUND
+tipo: servicio
+alcance: TFI
+horas: 0.5
+depende_de: [FUND-04]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# FUND-05 — Paginación común
 
-### FUND-05 — Rate-limit por políticas
+## Qué es
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-04
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
+Todos los listados paginan igual con `limit` y `offset` acotados y devuelven encabezados de conteo.
 
-**En el repo hoy:** contadores en memoria por instancia en `auth/services/limites.ts` (ADR 0004), solo login, verify y recovery.
+## Historias de usuario
 
-**Historia:** Como desarrollador quiero declarar los límites de uso en un solo archivo, para que ninguna ruta tenga reglas propias.
+- **HU-FUND-05-01** · Como usuario quiero listas que carguen por partes y sepan cuándo terminan, para no esperar a que llegue todo junto.
 
-**El desarrollador puede:** declarar en un único archivo las políticas (`login`, `register`, `verify`, `recovery`, `posta_crear`, `mapa_buscar`, `reportar`, `mensaje`, `seguir`) y aplicar `limitar('politica')` a una ruta.
+## Casos de uso
 
-**El sistema:**
+### CU-FUND-05-01 · Pedir una página
+- **Historia:** HU-FUND-05-01
+- **Actor:** Cliente
+- **Precondiciones:** Ruta paginada
+- **Flujo principal:**
+  1. Envía `limit` y `offset`
+  2. El servidor los acota a los máximos
+  3. Responde con la página y los encabezados `X-Total-Count` y `X-Has-More`
+- **Flujos alternativos:**
+  - `limit` fuera de rango: se acota, sin error
+- **Postcondiciones:** Lista y encabezados coherentes
 
-1. Cuenta por IP, por usuario o por identificador según la política.
-2. Responde 429 con `Retry-After` y el mismo cuerpo de error uniforme.
+## El sistema
 
-**Se envía al usuario:** 429 con `Retry-After` y el cuerpo de error uniforme; en pantalla, "esperá e intentá de nuevo".
+1. Máximo `limit` de 50; valor por defecto 20.
 
-**Criterios de aceptación:**
+## Criterios de aceptación
 
-- [ ] Una tabla de políticas; ninguna ruta define límites propios.
-- [ ] Test: excedida la política, 429 con `Retry-After`; pasada la ventana vuelve a permitir.
+- [ ] **CA-FUND-05-01** · Test: `limit=1000` se acota al máximo. (CU-FUND-05-01)
+- [ ] **CA-FUND-05-02** · Test: `X-Has-More` es falso en la última página. (CU-FUND-05-01)
 
+<!-- CARD-END id=FUND-05 -->
+
+<!-- CARD-START id=FUND-06 -->
+---
+id: FUND-06
+titulo: "Idempotencia de escrituras"
+epica: FUND
+tipo: servicio
+alcance: TFI
+horas: 0.5
+depende_de: [FUND-04]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### FUND-06 — Helpers de test y suite de conformidad
+# FUND-06 — Idempotencia de escrituras
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-03
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
+## Qué es
 
-**En el repo hoy:** 13 archivos de test; `req()` se redefine en cada uno; el aislamiento es un sufijo aleatorio por archivo; `contrato-db` salta sin `TEST_PG_DB`.
+Una escritura enviada con `Idempotency-Key` produce un solo efecto aunque se repita.
 
-**Historia:** Como desarrollador quiero helpers y una suite de conformidad, para que una ruta nueva no pueda saltarse las reglas comunes sin que un test falle.
+## Historias de usuario
 
-**El desarrollador puede:**
+- **HU-FUND-06-01** · Como usuario quiero reintentar una acción cuando se corta la conexión sin que se duplique, para no publicar dos veces lo mismo.
 
-1. Usar `tests/helpers.ts` con `req()`, `registrar()`, `loguear()` (devuelve un cliente con cookie), `postaDe()`.
-2. Correr una suite parametrizada sobre el registro de rutas.
+## Casos de uso
 
-**El sistema (suite de conformidad):**
+### CU-FUND-06-01 · Reintentar una escritura
+- **Historia:** HU-FUND-06-01
+- **Actor:** Cliente
+- **Precondiciones:** Envió antes la misma clave
+- **Flujo principal:**
+  1. Repite la petición con la misma clave
+  2. El servidor reconoce la clave
+  3. Devuelve la misma respuesta sin ejecutar de nuevo
+- **Flujos alternativos:**
+  - Misma clave con body distinto: 422
+- **Postcondiciones:** Un solo efecto en la base
 
-1. Toda ruta que muta exige sesión, salvo las declaradas públicas.
-2. Todo `:id` malformado da 404.
-3. Toda respuesta omite `pass_hash` y `token_hash`.
-4. Toda mutación sin `Origin` válido da 403.
+## El sistema
 
-**Se envía al usuario:** Nada directo; el efecto es que una ruta que filtre datos sensibles o no exija sesión hace fallar la suite antes de llegar a producción.
+1. La clave es un uuid v4; se recuerda durante 24 horas.
+2. Se guarda detrás de la interfaz `Contadores` (INFRA-06) para funcionar con varias instancias.
 
-**Criterios de aceptación:**
+## Criterios de aceptación
 
-- [ ] Ningún test redefine `req()`.
-- [ ] Una ruta nueva que no esté en el registro hace fallar la suite.
-- [ ] Solo corre contra `TEST_PG_DB=posta_test`.
+- [ ] **CA-FUND-06-01** · Test: dos peticiones con la misma clave crean una sola posta. (CU-FUND-06-01)
+- [ ] **CA-FUND-06-02** · Test: misma clave con body distinto da 422. (CU-FUND-06-01)
 
+<!-- CARD-END id=FUND-06 -->
+
+<!-- CARD-START id=FUND-07 -->
+---
+id: FUND-07
+titulo: "Guard de sesión"
+epica: FUND
+tipo: servicio
+alcance: TFI
+horas: 0.5
+depende_de: [AUTH-03]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### FUND-07 — Migraciones y snapshots saneados
+# FUND-07 — Guard de sesión
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
+## Qué es
 
-**En el repo hoy:** el journal llega a `0009_flex_disponible`, pero los snapshots de drizzle-kit solo existen hasta `0002`; `drizzle-kit generate` partiría de un estado viejo. Tablas `posta_borradores` y `posta_borrador_mensajes` reservadas sin uso; se eliminan con una migración reversible. `postas.pos_x/pos_y` y `PATCH /postas/:id/posicion` son legado del tablero dado de baja.
+Middleware que exige una sesión válida y carga el usuario en el contexto de la petición.
 
-**Historia:** Como desarrollador quiero migraciones y snapshots que coincidan con el schema, para crear la base desde cero y generar cambios nuevos sin sorpresas.
+## Historias de usuario
 
-**El desarrollador puede:** generar migraciones nuevas sin que drizzle-kit proponga recrear tablas existentes, y correr todas las migraciones sobre una base vacía.
+- **HU-FUND-07-01** · Como desarrollador quiero un guard único de sesión, para no olvidar proteger una ruta.
 
-**El sistema:** el snapshot y el journal coinciden con `schema.ts` y con las migraciones SQL.
+## Casos de uso
 
-**Semilla:** los catálogos (`roles`, `sexes`, `categorias`, `plantillas`, `zones`, `device_types`) hoy se cargan copiándolos de la base de desarrollo con `pg_dump` (README, smoke E2E); no hay semilla versionada. Se agrega `bun run db:seed`, idempotente, que deja la base lista para cualquier entorno.
+### CU-FUND-07-01 · Acceder sin sesión
+- **Historia:** HU-FUND-07-01
+- **Actor:** Visitante
+- **Precondiciones:** Ruta protegida
+- **Flujo principal:**
+  1. Envía la petición sin cookie o con cookie inválida
+  2. El guard responde 401 uniforme
+- **Postcondiciones:** No se ejecuta el controlador
 
-**Decisiones a tomar:** las tablas de borradores se eliminan (ya no hay asistente de IA en el proyecto); borrar o conservar el endpoint de posición y sus columnas.
+## El sistema
 
-**Se envía al usuario:** Nada directo; una base nueva queda lista con sus catálogos y una migración con drift falla en CI.
+1. El 401 tiene el mismo cuerpo ante cookie ausente, inválida, vencida o revocada.
 
-**Criterios de aceptación:**
+## Criterios de aceptación
 
-- [ ] Las migraciones corren limpias sobre `posta_test` desde cero.
-- [ ] Un chequeo de CI detecta drift entre `schema.ts` y las migraciones.
-- [ ] Test: `db:seed` corrido dos veces deja los mismos datos y una base vacía queda funcional.
-- [ ] `posta_borradores` y `posta_borrador_mensajes` ya no existen en el schema ni en las migraciones nuevas.
-- [ ] Lo eliminado se elimina con migración reversible y sin dejar código muerto.
+- [ ] **CA-FUND-07-01** · Test: sin cookie, cookie inválida y cookie vencida dan el mismo 401. (CU-FUND-07-01)
 
----
+<!-- CARD-END id=FUND-07 -->
 
-### FUND-08 — Interacciones unificadas (guardar, adherir, reaccionar)
+<!-- CARD-START id=FUND-08 -->
+---
+id: FUND-08
+titulo: "Guard de rol"
+epica: FUND
+tipo: servicio
+alcance: TFI
+horas: 0.5
+depende_de: [FUND-07]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-02
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
+# FUND-08 — Guard de rol
 
-**En el repo hoy:** `posta_guardados` (user, posta) y `posta_adhesiones` (user, posta, tipo, monto) son la misma relación usuario–posta con distinto tipo.
+## Qué es
 
-**Historia:** Como desarrollador quiero una sola tabla de interacciones, para que guardar, adherir y reaccionar compartan lógica y endpoints.
+Middleware que exige que el usuario tenga un rol dado (por ejemplo `admin`).
 
-**Datos — tabla `posta_interacciones`:** `id`, `posta_id`, `user_id`, `tipo` (`guardado` | `adhesion:<tipo>` | `reaccion:<tipo>`), `monto` nullable, `created_at`; único `(posta_id, user_id, tipo)`.
+## Historias de usuario
 
-**El desarrollador puede:**
+- **HU-FUND-08-01** · Como desarrollador quiero un único guard de rol, para que todo lo administrativo se proteja igual.
 
-1. Llamar `interactuar(posta, usuario, tipo)` y `desinteractuar(...)` para guardar, adherir o reaccionar, sin escribir cada caso.
-2. Obtener los conteos de una lista de postas con una sola consulta agrupada.
+## Casos de uso
 
-**El sistema:**
+### CU-FUND-08-01 · Acceder sin el rol requerido
+- **Historia:** HU-FUND-08-01
+- **Actor:** Usuario sin rol
+- **Precondiciones:** Ruta de administración
+- **Flujo principal:**
+  1. Envía la petición
+  2. El guard responde 403
+- **Flujos alternativos:**
+  - Sin sesión: 401
+- **Postcondiciones:** No se ejecuta el controlador
 
-1. Un solo servicio `interactuar(posta, usuario, tipo)` idempotente y `desinteractuar`.
-2. Los conteos por posta salen de una sola consulta agrupada por `tipo`.
-3. Los endpoints actuales (`/postas/:id/guardar`, `/adherir`) siguen respondiendo igual.
+## El sistema
 
-**Migración `0011_interacciones` (reversible):** copia `posta_guardados` y `posta_adhesiones` a la tabla nueva y luego las elimina; leer qué pisa antes de correrla.
+1. Todo `/admin/*` usa este guard; ninguna ruta de administración comprueba el rol por su cuenta.
 
-**Se envía al usuario:** Los mismos contratos HTTP de hoy: 201 o 200 al guardar o adherir, con los conteos actualizados.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-FUND-08-01** · Test: un usuario común recibe 403 en cada ruta de `/admin/*`. (CU-FUND-08-01)
 
-- [ ] Los contratos HTTP existentes no cambian.
-- [ ] Test: idempotencia, conteos, único por tipo, la migración preserva los datos.
+<!-- CARD-END id=FUND-08 -->
 
+<!-- CARD-START id=FUND-09 -->
 ---
-
-# ÉPICA AUTH — Cuentas y sesión
+id: FUND-09
+titulo: "Guard de propiedad"
+epica: FUND
+tipo: servicio
+alcance: TFI
+horas: 0.5
+depende_de: [FUND-07]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-### AUTH-01 — Registrarse (API)
+# FUND-09 — Guard de propiedad
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01, FUND-02, FUND-03, FUND-05
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
+## Qué es
 
-**En el repo hoy:** `POST /register` devuelve 201 solo con `{user_id}`; `users` tiene `vemail` y `vphone` (dato verificado), `tipo_cuenta`, `sex_id`, `user_names` (kind, name, position). La idempotencia existe hoy solo en el alta de postas; el registro no la tiene.
+Comprobación única de que un recurso pertenece al usuario (o a un grupo sobre el que actúa).
 
-**Historia:** Como visitante quiero crear una cuenta para tener mi caja en la ciudad.
+## Historias de usuario
 
-**El usuario puede enviar:** username, email, contraseña, nombre, segundos nombres (opcional), apellidos (arreglo), sexo, tipo de cuenta (`persona` por defecto o `empresa`) y teléfono (opcional).
+- **HU-FUND-09-01** · Como desarrollador quiero verificar la autoría en un solo lugar, para que ninguna ruta filtre datos ajenos.
 
-**El sistema:**
+## Casos de uso
 
-1. Valida cada campo con el esquema compartido (FUND-02).
-2. Verifica unicidad de username y email sin distinguir mayúsculas; una carrera entre dos altas iguales termina en 409, no en 500.
-3. Guarda la contraseña con Argon2 (`Bun.password`), asigna el rol por defecto y `deleted=false`.
-4. Guarda nombres en `user_names` con su posición.
-5. En la misma transacción, asigna la parcela del usuario (MAPA-01) cuando exista.
-6. Si llega `Idempotency-Key`, un reintento devuelve el mismo resultado sin crear otro usuario.
-7. No emite token, no setea cookie, no inicia sesión.
+### CU-FUND-09-01 · Tocar un recurso ajeno
+- **Historia:** HU-FUND-09-01
+- **Actor:** Usuario
+- **Precondiciones:** El recurso existe y es de otro
+- **Flujo principal:**
+  1. Intenta editar o borrar
+  2. El guard compara autoría
+- **Flujos alternativos:**
+  - Recurso inexistente: 404
+  - Recurso ajeno público: 403
+  - Recurso ajeno privado: 404 idéntico al inexistente
+- **Postcondiciones:** Sin cambios en el recurso
 
-**Se envía al usuario:**
+## El sistema
 
-- 201 con `{user_id}` y nada más.
-- 409 con `{code, field}` indicando si choca el username o el email.
-- 400 con `{code, field, message}` indicando el campo inválido.
-- 429 si excede la política `register`.
+1. 403 solo para recursos cuya existencia ya es pública (postas, grupos); 404 idéntico para los privados (mensajes directos, borradores, sesiones).
 
-**Reglas de negocio:** username 3–30, email válido, clave de 8+ con mayúscula, minúscula, número y símbolo, al menos un apellido, sexo existente.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-FUND-09-01** · Test: recurso ajeno público da 403; ajeno privado da el mismo 404 que uno inexistente. (CU-FUND-09-01)
 
-- [ ] Test 201 con hash Argon2 en la base.
-- [ ] Test 409 por username (con otra capitalización) y por email.
-- [ ] Test 400 por cada regla de clave incumplida.
-- [ ] Test de idempotencia y de carrera.
-- [ ] La respuesta no trae `Set-Cookie` ni `token`.
+<!-- CARD-END id=FUND-09 -->
 
+<!-- CARD-START id=FUND-10 -->
+---
+id: FUND-10
+titulo: "Guard de origen"
+epica: FUND
+tipo: servicio
+alcance: TFI
+horas: 0.5
+depende_de: [FUND-07]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### AUTH-02 — Registrarse (pantalla `/register`)
+# FUND-10 — Guard de origen
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-01
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
-**Diseño visual:** UI-02
+## Qué es
 
-**En el repo hoy:** `routes/register/+page.svelte` (14.8K) con formulario propio.
+Las escrituras con cookie solo se aceptan si el encabezado `Origin` coincide con la aplicación.
 
-**Historia:** Como visitante quiero un formulario claro y validado, para crear mi cuenta sin errores confusos.
+## Historias de usuario
 
-**El usuario puede:**
+- **HU-FUND-10-01** · Como usuario quiero que otro sitio no pueda actuar en mi nombre, para que mi cuenta esté protegida.
 
-1. Completar un formulario en dos columnas, **Cuenta** (usuario, email, teléfono opcional con prefijo +54, contraseña, repetir contraseña) y **Persona** (nombre, segundos nombres, apellidos separados por coma, sexo, tipo de cuenta).
-2. Mostrar u ocultar cada contraseña con el ojo.
-3. Elegir sexo con iconos y tipo de cuenta con la ayuda "Empresa es para negocios, clubes e instituciones".
+## Casos de uso
 
-**El sistema:**
+### CU-FUND-10-01 · Petición desde otro origen
+- **Historia:** HU-FUND-10-01
+- **Actor:** Sitio ajeno
+- **Precondiciones:** Usuario con sesión abierta
+- **Flujo principal:**
+  1. Envía una escritura con `Origin` distinto
+  2. El guard responde 403
+- **Flujos alternativos:**
+  - Lecturas (GET/HEAD): no se comprueba
+- **Postcondiciones:** No se ejecuta la escritura
 
-1. Valida cada campo al salir de él y al enviar, con el esquema compartido.
-2. Muestra los criterios de la clave y cuáles cumple.
-3. Deshabilita **Crear cuenta** con spinner mientras envía y evita el doble envío.
-4. Convierte los apellidos separados por coma en un arreglo sin vacíos.
+## Criterios de aceptación
 
-**Se envía al usuario:**
+- [ ] **CA-FUND-10-01** · Test: escritura con `Origin` ajeno da 403; con el propio pasa. (CU-FUND-10-01)
 
-- Éxito: toast y redirección a `/login` (no entra directo).
-- Error 409: mensaje junto al campo que choca; el formulario conserva lo escrito.
-- Error 429: "esperá e intentá de nuevo".
+<!-- CARD-END id=FUND-10 -->
 
-**Criterios de aceptación:**
+<!-- CARD-START id=FUND-11 -->
+---
+id: FUND-11
+titulo: "Políticas de límite de uso"
+epica: FUND
+tipo: servicio
+alcance: TFI
+horas: 0.5
+depende_de: [FUND-07]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-- [ ] Test de cada regla inline.
-- [ ] Test del payload (apellidos como arreglo).
-- [ ] Test: un 409 conserva el formulario.
-- [ ] Labels asociados, foco visible y navegable por teclado.
+# FUND-11 — Políticas de límite de uso
 
----
+## Qué es
 
-### AUTH-03 — Iniciar sesión (API y emisión de la cookie)
+Los límites de uso se declaran como políticas con nombre en un solo archivo y se aplican con un middleware.
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01, FUND-04, FUND-05
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
+## Datos
 
-**En el repo hoy:** `POST /login` devuelve `{token, user_id, username}`, access de 15 min por Bearer y refresh en cookie `posta_rt`. **Este cambio es incompatible:** el body deja de traer `token`; la sesión viaja solo en la cookie.
+- Políticas: `login`, `register`, `verify`, `recovery`, `posta_crear`, `mapa_buscar`, `reportar`, `mensaje`, `seguir`.
 
-**Historia:** Como usuario registrado quiero entrar con mi usuario o mi email para usar mi cuenta.
+## Historias de usuario
 
-**El usuario puede enviar:** un único campo `identifier` (username o email), la contraseña y la opción `recordarme`.
+- **HU-FUND-11-01** · Como desarrollador quiero declarar los límites en un solo lugar, para que ninguna ruta tenga reglas propias.
 
-**El sistema:**
+## Casos de uso
 
-1. Busca por username o por email, sin distinguir mayúsculas.
-2. Verifica la clave con Argon2. Si el usuario no existe, verifica igual contra un hash dummy para igualar el tiempo.
-3. Rechaza las cuentas borradas con el mismo error genérico. La suspensión llega con MOD-02: una cuenta suspendida, **solo si la contraseña es correcta**, recibe 403 `{code: 'suspendida', hasta}`; con contraseña incorrecta sigue el 401 genérico, así que no se revela nada a un tercero.
-4. Emite un token `session` (FUND-01) con `family_id` nuevo y `persistente = recordarme`.
-5. Setea la cookie `posta_sid`: HttpOnly, Path `/`, `SameSite` y `Secure` según entorno. Con `recordarme` lleva `Max-Age` de 30 días; sin él es cookie de sesión (muere al cerrar el navegador).
-6. Vencimiento en el servidor: 30 días con recordarme, 24 horas sin él.
-7. Limita intentos con la política `login`.
+### CU-FUND-11-01 · Superar un límite
+- **Historia:** HU-FUND-11-01
+- **Actor:** Usuario o IP
+- **Precondiciones:** La política está activa
+- **Flujo principal:**
+  1. Excede el máximo dentro de la ventana
+  2. Recibe 429 con `Retry-After`
+- **Flujos alternativos:**
+  - Pasada la ventana: vuelve a funcionar
+- **Postcondiciones:** Sin efecto en los datos
 
-**Se envía al usuario:**
+## No hacer
 
-- 200 con `{user_id, username, tipo_cuenta, rol}` y `Set-Cookie`.
-- 401 genérico e idéntico ante usuario inexistente, clave errónea y cuenta borrada (mismo cuerpo, mismo status, tiempo similar).
-- 429 con `Retry-After`.
+- Escribir contadores dentro de un controlador
 
-**Notas de despliegue:** si la SPA y la API viven en sitios distintos, la cookie necesita `SameSite=None; Secure`; si comparten dominio registrable (`app.` y `api.`), alcanza con `Lax`.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-FUND-11-01** · Test: la política `login` bloquea tras N intentos y libera pasada la ventana. (CU-FUND-11-01)
+- [ ] **CA-FUND-11-02** · Un chequeo de CI falla si un controlador cuenta intentos por su cuenta. (CU-FUND-11-01)
 
-- [ ] Test login por username y por email.
-- [ ] Test: el 401 es idéntico en los tres casos.
-- [ ] Test: la cookie lleva los flags esperados y `Max-Age` solo con `recordarme`.
-- [ ] El body no contiene ningún token.
+<!-- CARD-END id=FUND-11 -->
 
+<!-- CARD-START id=FUND-12 -->
+---
+id: FUND-12
+titulo: "Helpers de prueba"
+epica: FUND
+tipo: prueba
+alcance: TFI
+horas: 0.5
+depende_de: [FUND-04]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### AUTH-04 — Iniciar sesión (pantalla `/login`)
+# FUND-12 — Helpers de prueba
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-03, AUTH-06
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
-**Diseño visual:** UI-03
+## Qué es
 
-**En el repo hoy:** `routes/login/+page.svelte`.
+Funciones compartidas para pruebas: crear usuario, iniciar sesión, hacer una petición autenticada.
 
-**Historia:** Como usuario registrado quiero una pantalla de acceso simple, para entrar rápido y volver a lo que estaba haciendo.
+## Historias de usuario
 
-**El usuario puede:**
+- **HU-FUND-12-01** · Como desarrollador quiero helpers de prueba, para escribir tests cortos sin repetir la preparación.
 
-1. Escribir usuario o email y contraseña (con ojo).
-2. Tildar **Recuérdame** (activo por defecto).
-3. Ver el aviso "Tenés Bloq Mayús activado" (icono de flecha) mientras escribe la clave.
-4. Ir a **¿Olvidaste tu contraseña?** (`/account-recovery`) o a **Registrate**.
+## Casos de uso
 
-**El sistema:**
+### CU-FUND-12-01 · Escribir un test de ruta
+- **Historia:** HU-FUND-12-01
+- **Actor:** Desarrollador
+- **Precondiciones:** Helpers disponibles
+- **Flujo principal:**
+  1. Crea un usuario
+  2. Inicia sesión
+  3. Hace la petición y verifica
+- **Postcondiciones:** El test queda en pocas líneas
 
-1. Muestra el icono de entrar en el encabezado y el botón **Entrar** con estado "Entrando…".
-2. Ante el éxito, actualiza el store de sesión y redirige a `?redirect=` (solo rutas internas) o a `/mapa`.
-3. Redirige lejos de `/login` a quien ya tiene sesión.
+## Criterios de aceptación
 
-**Se envía al usuario:**
+- [ ] **CA-FUND-12-01** · Los tests de auth usan los helpers y no arman cookies a mano. (CU-FUND-12-01)
 
-- Ante 401, un mensaje genérico que no dice qué falló.
-- Ante 429, "esperá e intentá de nuevo".
+<!-- CARD-END id=FUND-12 -->
 
-**Criterios de aceptación:**
+<!-- CARD-START id=FUND-13 -->
+---
+id: FUND-13
+titulo: "Suite de conformidad de rutas"
+epica: FUND
+tipo: prueba
+alcance: TFI
+horas: 1
+depende_de: [FUND-12, FUND-07, FUND-08]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-- [ ] Test de redirección a la vista pedida y a `/mapa` por defecto.
-- [ ] Test: `redirect` externo se ignora.
-- [ ] Test del aviso de Bloq Mayús.
-- [ ] Test: 401 muestra el mensaje genérico.
+# FUND-13 — Suite de conformidad de rutas
 
----
+## Qué es
 
-### AUTH-05 — Validar la sesión en cada request, `GET /auth/me` y rotación con detección de robo
+Una suite que recorre todas las rutas registradas y verifica las reglas comunes.
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01, AUTH-03
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
+## Historias de usuario
 
-**En el repo hoy:** `POST /auth/refresh` con rotación por familia y reuso que revoca la familia. Con el token único, esa protección pasa al propio token de sesión y `/auth/refresh` desaparece.
+- **HU-FUND-13-01** · Como desarrollador quiero que una ruta nueva no pueda saltarse las reglas comunes sin que un test falle.
 
-**Historia:** Como usuario quiero que mi sesión siga viva sin pedirme la clave a cada rato y que se cierre sola ante un robo, para usar la app cómodo y seguro.
+## Casos de uso
 
-**El sistema:**
+### CU-FUND-13-01 · Detectar una ruta sin protección
+- **Historia:** HU-FUND-13-01
+- **Actor:** Suite
+- **Precondiciones:** Rutas registradas
+- **Flujo principal:**
+  1. Recorre cada ruta
+  2. Verifica 401 sin sesión, 403 o 404 ante ajena, 400 ante body inválido, ausencia de campos sensibles
+- **Flujos alternativos:**
+  - Ruta pública: debe figurar en una lista explícita y justificada
+- **Postcondiciones:** Toda ruta cumple o el test falla
 
-1. En cada request con cookie: busca el token `session`, valida que no esté vencido ni revocado y que el usuario esté activo, y carga `c.user`.
-2. Actualiza `last_seen_at` como máximo una vez por minuto.
-3. **Rotación:** si el token tiene más de 15 minutos, emite uno nuevo de la misma familia, marca el viejo con `used_at` y setea la cookie nueva.
-4. El token viejo sigue valiendo 30 segundos (para pestañas que mandaron requests en paralelo).
-5. **Detección de robo:** si llega un token ya usado pasada esa gracia, revoca la familia entera, borra la cookie y responde 401.
-6. `GET /auth/me` devuelve el usuario de la sesión o 401 sin más detalle.
+## Criterios de aceptación
 
-**El usuario puede:** cerrar y reabrir la pestaña, o abrir varias a la vez, sin que se le pida entrar de nuevo mientras la sesión sea válida.
+- [ ] **CA-FUND-13-01** · Test: agregar una ruta protegida sin guard hace fallar la suite. (CU-FUND-13-01)
+- [ ] **CA-FUND-13-02** · Test: ninguna respuesta contiene `pass_hash`, `token_hash` ni teléfono sin verificar. (CU-FUND-13-01)
 
-**Se envía al usuario:**
+<!-- CARD-END id=FUND-13 -->
 
-- `GET /auth/me`: `{user_id, username, tipo_cuenta, rol}` o 401.
-- Cookie renovada de forma transparente cuando rota.
-- 401 uniforme (sin oráculo) ante cookie ausente, inválida, vencida o revocada.
+<!-- CARD-START id=FUND-14 -->
+---
+id: FUND-14
+titulo: "Migraciones y control de drift"
+epica: FUND
+tipo: infraestructura
+alcance: TFI
+horas: 1
+depende_de: []
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-**Criterios de aceptación:**
+# FUND-14 — Migraciones y control de drift
 
-- [ ] Test: rotación tras 15 minutos usando el reloj inyectable.
-- [ ] Test: el token viejo funciona dentro de la gracia y no después.
-- [ ] Test: reuso fuera de la gracia revoca la familia y el token nuevo también deja de valer.
-- [ ] Test: cuenta borrada o suspendida da 401.
-- [ ] Se elimina `POST /auth/refresh`, con su ruta, handler y tests.
+## Qué es
 
----
+El esquema de la base se define con migraciones versionadas y reversibles; una verificación compara `schema.ts` con las migraciones.
 
-### AUTH-06 — Estado de sesión en el cliente, "recuérdame" y pestañas sincronizadas
+## Historias de usuario
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** AUTH-05
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
-**Diseño visual:** DIS-02
+- **HU-FUND-14-01** · Como desarrollador quiero crear la base desde cero y detectar diferencias entre esquema y migraciones, para no depender de la base de otra persona.
 
-**En el repo hoy:** `stores/session.svelte.ts` guarda el access en memoria y `posta.user_id`, `posta.username` y `posta.remember` en localStorage. **Bug:** con `remember=false` igual escribe user_id y username (las dos ramas hacen lo mismo), y `esAutor()` puede dar `true` sin sesión real. El cliente HTTP hace refresh silencioso y manda Bearer.
+## Casos de uso
 
-**Historia:** Como usuario quiero que la app sepa quién soy al abrirla, para no ver pantallas equivocadas ni perder mi sesión entre pestañas.
+### CU-FUND-14-01 · Crear la base desde cero
+- **Historia:** HU-FUND-14-01
+- **Actor:** Desarrollador
+- **Precondiciones:** Base vacía
+- **Flujo principal:**
+  1. Ejecuta `db:migrate`
+- **Postcondiciones:** La base queda con todas las tablas
 
-**El usuario puede:** recargar la página y seguir dentro; abrir otra pestaña y estar logueado; cerrar sesión en una pestaña y que las demás salgan solas.
+### CU-FUND-14-02 · Detectar drift
+- **Historia:** HU-FUND-14-01
+- **Actor:** CI
+- **Precondiciones:** Cambio en el esquema
+- **Flujo principal:**
+  1. Ejecuta `db:drift`
+- **Flujos alternativos:**
+  - Diferencia detectada: falla
+- **Postcondiciones:** Sin diferencias en la rama principal
 
-**El sistema:**
+## No hacer
 
-1. El cliente HTTP manda `credentials: 'include'`; no hay Bearer ni refresh silencioso.
-2. Al arrancar, `session.iniciar()` llama a `GET /auth/me`; mientras responde, `session.cargando` es `true` y la interfaz no parpadea a "anónimo".
-3. `session.usuario` guarda `{id, username, tipo_cuenta, rol}` solo en memoria.
-4. `session.esAutor(id)` es `true` solo si hay usuario cargado y el id coincide.
-5. **No se escribe nada en localStorage ni sessionStorage.** "Recuérdame" solo se envía al login.
-6. Ante un 401 en una acción o en una ruta protegida, limpia la sesión y navega a `/login?redirect=`, una sola vez y sin bucles. El 401 de `GET /auth/me` al arrancar **no** redirige: significa "visitante" y las vistas públicas (feed, mapa, perfiles) siguen abiertas.
-7. Login y logout se anuncian a las demás pestañas por `BroadcastChannel('posta-auth')`.
+- Editar una migración ya aplicada
 
-**Se envía al usuario:** Sin parpadeo a "anónimo" al recargar; sesión compartida entre pestañas; redirección a `/login?redirect=` solo ante un 401 en algo protegido.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-FUND-14-01** · Test: aplicar todas las migraciones en una base vacía funciona. (CU-FUND-14-01)
+- [ ] **CA-FUND-14-02** · `db:drift` falla si `schema.ts` y las migraciones difieren. (CU-FUND-14-02)
 
-- [ ] Test: tras login y logout no quedan claves `posta.*` en storage.
-- [ ] Test: `esAutor` es `false` sin sesión.
-- [ ] Test: un 401 limpia el estado y redirige una sola vez.
-- [ ] Test: el evento de logout llega a otra instancia del canal.
-- [ ] Se eliminan `refresh-coord`, la clave de logout en storage y el código de Bearer.
+<!-- CARD-END id=FUND-14 -->
 
+<!-- CARD-START id=FUND-15 -->
 ---
+id: FUND-15
+titulo: "Semilla de catálogos"
+epica: FUND
+tipo: infraestructura
+alcance: TFI
+horas: 0.5
+depende_de: [FUND-14]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-### AUTH-07 — Cerrar sesión
+# FUND-15 — Semilla de catálogos
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-05, AUTH-06
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
-**Diseño visual:** DIS-02
+## Qué es
 
-**En el repo hoy:** `POST /logout` revoca access y familia y limpia la cookie.
+Un comando idempotente deja cargados los catálogos: roles, sexos, categorías, plantillas, zonas y tipos de dispositivo.
 
-**Historia:** Como usuario quiero cerrar mi sesión, para que nadie más use mi cuenta en este dispositivo.
+## Historias de usuario
 
-**El usuario puede:** tocar **Cerrar sesión** en la barra lateral.
+- **HU-FUND-15-01** · Como desarrollador quiero una semilla versionada, para tener los catálogos en cualquier entorno.
 
-**El sistema:**
+## Casos de uso
 
-1. Revoca la familia del token `session` y borra la cookie (mismos atributos con los que se creó).
-2. Es idempotente: sin cookie, vencida o ya revocada también responde 200.
-3. En el cliente: limpia el estado, anuncia el logout a las demás pestañas y navega a `/feed` como visitante.
+### CU-FUND-15-01 · Sembrar la base
+- **Historia:** HU-FUND-15-01
+- **Actor:** Desarrollador
+- **Precondiciones:** Migraciones aplicadas
+- **Flujo principal:**
+  1. Ejecuta `db:seed`
+- **Flujos alternativos:**
+  - Repetirlo no duplica
+- **Postcondiciones:** Catálogos completos
 
-**Se envía al usuario:** 200; toast "Sesión cerrada"; la barra lateral muestra **Iniciar sesión** y **Regístrate**.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-FUND-15-01** · Test: correr `db:seed` dos veces deja los mismos datos. (CU-FUND-15-01)
+- [ ] **CA-FUND-15-02** · Una base vacía sembrada permite registrar un usuario y publicar una posta. (CU-FUND-15-01)
 
-- [ ] Test: tras el logout, el mismo token da 401.
-- [ ] Test: logout repetido devuelve 200.
-- [ ] Test: las otras pestañas salen al recibir el evento.
+<!-- CARD-END id=FUND-15 -->
 
+<!-- CARD-START id=FUND-16 -->
+---
+id: FUND-16
+titulo: "Servicio de interacciones sobre postas"
+epica: FUND
+tipo: servicio
+alcance: Ext
+horas: 1.5
+depende_de: [FUND-03]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### AUTH-08 — Verificar teléfono y email (API y pantalla `/verify`)
+# FUND-16 — Servicio de interacciones sobre postas
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 3 · **Depende de:** FUND-01, FUND-05, AUTH-05
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
-**Diseño visual:** UI-04
+## Qué es
 
-**En el repo hoy:** cuatro rutas `POST /verify/{email|phone}/{request|confirm}` con código de 6 dígitos y 15 minutos; canal de mentira al log (sin SMTP ni SMS); `routes/verify/+page.svelte`. `users.vemail` y `users.vphone` guardan el dato verificado.
+Un servicio único registra y quita interacciones de un usuario sobre una posta (guardar, adherir con un verbo) y calcula los conteos agrupados.
 
-**Historia:** Como usuario logueado quiero confirmar mi teléfono y mi email para que mi cuenta sea de confianza.
+## Historias de usuario
 
-**El usuario puede:**
+- **HU-FUND-16-01** · Como desarrollador quiero un servicio único para guardar y adherir, para no repetir la mecánica de marcar algo sobre una posta.
 
-1. Pedir un código para su email o su teléfono.
-2. Escribir los 6 dígitos en celdas separadas (con pegado del código completo).
-3. Pedir un reenvío cuando termina la cuenta regresiva.
+## Casos de uso
 
-**El sistema:**
+### CU-FUND-16-01 · Registrar una interacción
+- **Historia:** HU-FUND-16-01
+- **Actor:** Usuario
+- **Precondiciones:** Posta visible para él
+- **Flujo principal:**
+  1. Llama a `interactuar(posta, usuario, tipo)`
+  2. Se registra si no existía
+- **Flujos alternativos:**
+  - Ya existía: devuelve 200 sin duplicar
+  - Posta no visible: 404
+- **Postcondiciones:** Interacción registrada una sola vez
 
-1. Un solo conjunto de rutas y un solo servicio parametrizados por canal (`email` | `phone`); no hay dos implementaciones.
-2. `request`: exige sesión, rechaza si el usuario no cargó ese dato o ya está verificado, genera 6 dígitos con generador criptográfico, emite un token `verify_*` de 15 minutos (invalida el anterior) y "envía" el mensaje escribiéndolo al log.
-3. `confirm`: consume el código en un solo uso, copia el dato a `vemail` o `vphone` y bloquea tras 5 intentos fallidos.
-4. Rate-limit en `request` y en `confirm`.
+## El sistema
 
-**Se envía al usuario:**
+1. Los conteos de una lista de postas se obtienen con una sola consulta agrupada, sin consultas por posta.
 
-- `request`: 200 (el código va al log en desarrollo) o 429 con `Retry-After`.
-- `confirm`: 200; 400 con el mismo mensaje para inválido, vencido o reutilizado.
-- Pantalla: contador de vencimiento, botón **Reenviar** con cooldown visible, error 429 "esperá e intentá de nuevo", toast al verificar y la insignia de verificado en el perfil.
+## No hacer
 
-**Criterios de aceptación:**
+- Agregar un tipo de interacción no listado en POST-13 y POST-15
 
-- [ ] Tests por canal: camino feliz, vencido, reutilizado, nuevo código invalida el anterior, 429 y bloqueo por intentos.
-- [ ] Un único componente de pantalla para ambos canales.
-- [ ] Test: pegar 6 dígitos completa las celdas; el cooldown y el vencimiento cuentan bien.
-- [ ] Insignia de verificado visible en el perfil (confirmar que el componente existe).
+## Criterios de aceptación
 
+- [ ] **CA-FUND-16-01** · Test: interactuar dos veces crea una sola fila. (CU-FUND-16-01)
+- [ ] **CA-FUND-16-02** · Test: los conteos de 20 postas se calculan con una consulta. (CU-FUND-16-01)
+
+<!-- CARD-END id=FUND-16 -->
+
+<!-- CARD-START id=AUTH-01 -->
 ---
+id: AUTH-01
+titulo: "Registrar una cuenta (API)"
+epica: AUTH
+tipo: api
+alcance: TFI
+horas: 1.5
+depende_de: [FUND-01, FUND-02, FUND-03, FUND-04, FUND-11, MAPA-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-### AUTH-09 — Recuperar la cuenta (API y pantallas)
+# AUTH-01 — Registrar una cuenta (API)
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01, FUND-05
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done 2026-09-29
-**Diseño visual:** UI-05
+## Qué es
 
-**En el repo hoy:** `POST /recovery/request` y `POST /recovery/reset` funcionan en el backend (token hasheado, 60 minutos). El frontend `/account-recovery` es un placeholder honesto **sin conectar** (`AGENTS.md`). Al conectarlo hay que actualizar esa afirmación en README, carpeta y AGENTS.
+Crea una cuenta de persona o de empresa con usuario, email y contraseña, le asigna una parcela en el mapa y abre la sesión.
 
-**Historia:** Como usuario que olvidó su contraseña quiero recuperar mi cuenta por email, para volver a entrar sin ayuda de nadie.
+## Ruta
 
-**El usuario puede:**
+- `POST /auth/register`
 
-1. Escribir su email en `/account-recovery` y pedir el enlace.
-2. Abrir el enlace `/account-recovery/reset?token=…` y elegir una contraseña nueva.
+## Historias de usuario
 
-**El sistema:**
+- **HU-AUTH-01-01** · Como visitante quiero crear una cuenta con usuario, email y contraseña, para empezar a usar la red.
 
-1. `request`: valida el formato del email y responde siempre 200 con el mismo cuerpo y tiempo similar, exista o no. Si existe y no está borrado, emite un token `recovery` (60 minutos, un solo uso, invalida los anteriores) y escribe el enlace al log.
-2. `reset`: consume el token, valida la clave con el esquema compartido, actualiza el hash Argon2 y **revoca todas las sesiones** del usuario (`tokens` con `kind=session`).
-3. Rate-limit por IP y por email.
+## Casos de uso
 
-**Se envía al usuario:**
+### CU-AUTH-01-01 · Registrarse
+- **Historia:** HU-AUTH-01-01
+- **Actor:** Visitante
+- **Precondiciones:** Sin sesión
+- **Flujo principal:**
+  1. Envía usuario, email, teléfono opcional, contraseña, tipo de cuenta y aceptación de términos
+  2. El servidor valida con los esquemas compartidos
+  3. Hashea la contraseña con Argon2
+  4. En una transacción crea el usuario y le asigna parcela
+  5. Emite la sesión
+- **Flujos alternativos:**
+  - Usuario o email ya existen: 409 con sugerencia de usuario libre
+  - Contraseña menor al mínimo: 400 con el campo
+  - Términos sin aceptar: 400 con `acepta_terminos`
+  - Límite de intentos: 429
+- **Postcondiciones:** Cuenta creada con parcela y sesión abierta
 
-- Tras pedir el enlace, siempre el mismo mensaje: "Si el email existe, te enviamos un enlace".
-- `reset`: 200 y redirección a `/login` con toast; 400 con el mismo mensaje para token inválido, vencido o reutilizado; 400 con el campo si la clave es débil.
+## El sistema
 
-**Criterios de aceptación:**
+1. El tipo de cuenta es `persona` o `empresa`.
+2. Crear usuario y parcela es atómico: no existe usuario sin parcela.
+3. La respuesta no incluye hash, token ni teléfono.
+4. Aplica la política `register`.
 
-- [ ] Test: 200 uniforme (mismo body) exista o no el email.
-- [ ] Test: reset feliz, reuso, vencido y clave débil.
-- [ ] Test: las sesiones previas quedan revocadas y el login con la clave nueva funciona.
-- [ ] README, carpeta y AGENTS dejan de decir que la pantalla es placeholder.
+## Se envía al usuario
 
----
+- 201 con el usuario público y la cookie de sesión.
+- 400 `{code, field, message}` · 409 con `sugerencia` · 429 con `Retry-After`.
 
-### AUTH-10 — Ver y cerrar mis sesiones activas
+## No hacer
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** AUTH-05
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-11
+- Devolver el token en el body · crear un usuario sin parcela · revelar si un email ya está registrado más allá del 409 de usuario
 
-**En el repo hoy:** no existe. `sessions` guarda `ip`, `user_agent` y `last_seen_at` por dispositivo (`devices`), pero no hay endpoint ni pantalla para verlas. Con la tabla `tokens` (FUND-01) el dato sale de los tokens `session` agrupados por `family_id`.
+## Criterios de aceptación
 
-**Historia:** Como usuario quiero ver en qué dispositivos está abierta mi cuenta, para cerrar los que no reconozco.
+- [ ] **CA-AUTH-01-01** · Test: alta feliz de persona y de empresa. (CU-AUTH-01-01)
+- [ ] **CA-AUTH-01-02** · Test: usuario duplicado da 409 con sugerencia libre. (CU-AUTH-01-01)
+- [ ] **CA-AUTH-01-03** · Test: falla la parcela; no queda usuario huérfano. (CU-AUTH-01-01)
+- [ ] **CA-AUTH-01-04** · Test: la respuesta no contiene `pass_hash`. (CU-AUTH-01-01)
 
-**El usuario puede:**
+<!-- CARD-END id=AUTH-01 -->
 
-1. Ver la lista de dispositivos con sesión abierta: navegador y sistema (del `user_agent`), IP aproximada, último uso y cuál es la actual.
-2. Cerrar una sesión puntual.
-3. Cerrar todas las demás con un botón.
+<!-- CARD-START id=AUTH-02 -->
+---
+id: AUTH-02
+titulo: "Iniciar sesión (API y cookie)"
+epica: AUTH
+tipo: api
+alcance: TFI
+horas: 1.5
+depende_de: [FUND-01, FUND-02, FUND-11]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-**El sistema:**
+# AUTH-02 — Iniciar sesión (API y cookie)
 
-1. `GET /me/sesiones` agrupa por `family_id` los tokens `session` vigentes del usuario.
-2. `DELETE /me/sesiones/:familia` revoca esa familia (solo del dueño; 404 si es de otro).
-3. `DELETE /me/sesiones` revoca todas menos la actual.
-4. Confirmación antes de cerrar todas.
+## Qué es
 
-**Se envía al usuario:** la lista; toast "Sesión cerrada"; si cierra la actual, sale como en el logout.
+Verifica credenciales de usuario o email y contraseña, y abre una sesión en una cookie HttpOnly.
 
-**Criterios de aceptación:**
+## Ruta
 
-- [ ] Test: la lista solo incluye las propias.
-- [ ] Test: cerrar una sesión ajena da 404.
-- [ ] Test: "cerrar las demás" conserva la actual.
+- `POST /auth/login`
 
----
+## Historias de usuario
+
+- **HU-AUTH-02-01** · Como usuario registrado quiero iniciar sesión con usuario o email y contraseña, para acceder a mi cuenta.
 
-### AUTH-11 — Cambiar contraseña, email y teléfono
+## Casos de uso
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** AUTH-08, AUTH-10
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-11
+### CU-AUTH-02-01 · Iniciar sesión
+- **Historia:** HU-AUTH-02-01
+- **Actor:** Usuario registrado
+- **Precondiciones:** Cuenta activa
+- **Flujo principal:**
+  1. Envía identificador, contraseña y opcionalmente `recordarme`
+  2. El servidor verifica con Argon2
+  3. Emite el token y setea la cookie `posta_sid`
+- **Flujos alternativos:**
+  - Credenciales incorrectas: 401 idéntico para usuario inexistente y clave incorrecta
+  - Límite de intentos: 429
+  - Cuenta sin verificar: respuesta que indica verificación pendiente
+  - Cuenta suspendida con clave correcta: 403 `{code: suspendida, hasta}`
+  - Cuenta suspendida con clave incorrecta: 401 genérico
+  - Cuenta dada de baja: mismo 401 genérico
+- **Postcondiciones:** Sesión abierta
 
-**En el repo hoy:** no existe. El email y el teléfono se cargan al registrarse (o se verifican en `/verify`) y no hay ninguna ruta para cambiar la contraseña, el email ni el teléfono.
+## El sistema
 
-**Historia:** Como usuario quiero cambiar mi contraseña, mi email y mi teléfono, para mantener mi cuenta al día y segura.
+1. La cookie es `HttpOnly`, `SameSite=Lax`, `Secure` en producción; dura la sesión del navegador, o 30 días si `recordarme`.
+2. Se ejecuta una comparación de hash ficticia cuando el usuario no existe, para igualar tiempos.
+3. Aplica la política `login`.
 
-**El usuario puede:**
+## Se envía al usuario
 
-1. Cambiar la contraseña indicando la actual y la nueva.
-2. Cambiar el email: pide el nuevo, recibe un código en el email nuevo y lo confirma.
-3. Cambiar el teléfono (queda sin verificar hasta confirmarlo).
+- 200 con el usuario público y la cookie. 401, 403, 429 según los casos.
 
-**El sistema:**
+## No hacer
 
-1. `PATCH /me/password`: verifica la actual con Argon2, valida la nueva con el esquema compartido y revoca todas las sesiones menos la actual.
-2. `POST /me/email/cambiar` pide la contraseña actual, exige email único y emite un token `email_change` con el email nuevo en `payload`.
-3. `POST /me/email/confirmar` consume el token, aplica el cambio, limpia `vemail` y avisa al email anterior (log).
-4. `PATCH /me/phone` guarda el teléfono y limpia `vphone`.
+- Distinguir en el mensaje usuario inexistente de clave incorrecta · devolver el token en el body
 
-**Se envía al usuario:** 200; 400 con el campo (clave actual incorrecta, clave débil); 409 si el email ya existe; toast de confirmación.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-AUTH-02-01** · Test: usuario inexistente y clave incorrecta dan el mismo 401 y tiempos comparables. (CU-AUTH-02-01)
+- [ ] **CA-AUTH-02-02** · Test: `recordarme` fija la duración de la cookie. (CU-AUTH-02-01)
+- [ ] **CA-AUTH-02-03** · Test: suspendida con clave correcta da 403; con incorrecta da 401. (CU-AUTH-02-01)
+- [ ] **CA-AUTH-02-04** · Test: el límite devuelve 429 con `Retry-After`. (CU-AUTH-02-01)
 
-- [ ] Test: cambiar clave revoca las otras sesiones y conserva la actual.
-- [ ] Test: email duplicado da 409; código vencido da 400.
-- [ ] Test: cambiar email o teléfono deja el dato sin verificar.
+<!-- CARD-END id=AUTH-02 -->
 
+<!-- CARD-START id=AUTH-03 -->
 ---
+id: AUTH-03
+titulo: "Validar la sesión en cada petición"
+epica: AUTH
+tipo: servicio
+alcance: TFI
+horas: 1
+depende_de: [FUND-01, FUND-02]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# AUTH-03 — Validar la sesión en cada petición
 
-### AUTH-12 — Dar de baja mi cuenta
+## Qué es
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** AUTH-05, MAPA-01
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-11, UI-20
+Cada petición con cookie se valida contra la tabla de tokens antes de llegar al controlador.
 
-**En el repo hoy:** `users.deleted` y `deleted_at`; el admin da de baja con `DELETE /admin/users/:id` (baja lógica).
+## Historias de usuario
 
-**Historia:** Como usuario quiero darme de baja, para irme de la plataforma cuando quiera y poder arrepentirme durante un plazo.
+- **HU-AUTH-03-01** · Como usuario quiero que mi sesión se reconozca en cada acción, para no tener que identificarme de nuevo.
 
-**El usuario puede:** pedir la baja de su cuenta confirmando con su contraseña.
+## Casos de uso
 
-**El sistema:**
+### CU-AUTH-03-01 · Usar la app con sesión vigente
+- **Historia:** HU-AUTH-03-01
+- **Actor:** Usuario
+- **Precondiciones:** Cookie válida
+- **Flujo principal:**
+  1. Cada petición busca el hash del token
+  2. Comprueba vencimiento y revocación
+  3. Carga el usuario en el contexto
+- **Flujos alternativos:**
+  - Token vencido, revocado o inexistente: 401 uniforme
+- **Postcondiciones:** Petición atendida con el usuario correcto
 
-1. `DELETE /me` verifica la clave, marca `deleted=true` y `deleted_at`, y revoca todas las sesiones.
-2. Distingue baja voluntaria de baja por admin (`baja_motivo`); solo la voluntaria puede restaurarse.
-3. Sus postas y su perfil dejan de mostrarse; su parcela pasa a "reservada" durante 30 días.
-4. Si inicia sesión dentro de los 30 días, la cuenta se restaura y se le avisa. Pasado ese plazo, un job libera la parcela y purga los datos.
+## El sistema
 
-**Se envía al usuario:** 200; sale de la sesión; aviso "Tu cuenta se elimina en 30 días. Si volvés a entrar, se restaura".
+1. Actualiza `last_seen_at` como máximo una vez por minuto.
 
-**Criterios de aceptación:**
+## Criterios de aceptación
 
-- [ ] Test: baja, login dentro del plazo la restaura, pasado el plazo no.
-- [ ] Test: una baja de admin no se restaura sola.
-- [ ] Test: la baja no mueve a nadie de caja.
+- [ ] **CA-AUTH-03-01** · Test: token vencido, revocado e inexistente dan el mismo 401. (CU-AUTH-03-01)
+- [ ] **CA-AUTH-03-02** · Test: `last_seen_at` no se escribe más de una vez por minuto. (CU-AUTH-03-01)
 
+<!-- CARD-END id=AUTH-03 -->
+
+<!-- CARD-START id=AUTH-04 -->
+---
+id: AUTH-04
+titulo: "Rotación de la sesión y detección de robo"
+epica: AUTH
+tipo: servicio
+alcance: TFI
+horas: 1
+depende_de: [AUTH-03]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-# ÉPICA PERF — Perfil
+# AUTH-04 — Rotación de la sesión y detección de robo
 
-### PERF-01 — Ver el perfil público de un usuario
+## Qué es
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** FUND-03
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-10
+El token de sesión rota cada 15 minutos. El token anterior sigue valiendo 30 segundos (gracia) para peticiones en vuelo. Reusar un token rotado fuera de la gracia revoca toda la familia.
 
-**En el repo hoy:** `GET /usuarios/:username/perfil` devuelve `{username, foto_url, bio, tipo_cuenta, atributos}`; `routes/user/[username]/+page.svelte`. El select del perfil está en el controlador y otra copia en `ciudad()`.
+## Historias de usuario
 
-**Historia:** Como visitante quiero ver el perfil de una persona o empresa, para saber quién es antes de interactuar.
+- **HU-AUTH-04-01** · Como usuario quiero que un robo de cookie se detecte y se corte solo, para que mi cuenta esté segura sin pedirme la clave seguido.
 
-**El usuario puede (incluso sin sesión):** abrir `/user/:username` y ver la foto, el nombre de usuario, la bio, la insignia de empresa si corresponde, los atributos visibles y las postas del usuario.
+## Casos de uso
 
-**El sistema:**
+### CU-AUTH-04-01 · Rotar el token
+- **Historia:** HU-AUTH-04-01
+- **Actor:** Sistema
+- **Precondiciones:** Sesión con más de 15 minutos
+- **Flujo principal:**
+  1. Emite un token nuevo de la misma familia
+  2. Setea la cookie nueva
+  3. Marca el anterior con gracia de 30 s
+- **Postcondiciones:** Sesión continua
 
-1. Un solo `perfilPublicoDe(username)` alimenta el perfil, la tarjeta del mapa y el listado.
-2. Busca el username sin distinguir mayúsculas y excluye cuentas borradas.
-3. Nunca expone email, teléfono, sexo ni atributos con `visible=false`.
-4. Aplica la visibilidad del perfil (PRIV-01) cuando exista.
+### CU-AUTH-04-02 · Detectar reuso
+- **Historia:** HU-AUTH-04-01
+- **Actor:** Sistema
+- **Precondiciones:** Se usa un token ya rotado pasada la gracia
+- **Flujo principal:**
+  1. Revoca todos los tokens de la familia
+  2. Responde 401
+- **Flujos alternativos:**
+  - Reuso dentro de la gracia: válido
+- **Postcondiciones:** La familia queda revocada
 
-**Se envía al usuario:** el perfil; 404 si no existe o está borrado; estado de carga con `Skeleton` y error con reintento.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-AUTH-04-01** · Test: un token rotado vale durante la gracia. (CU-AUTH-04-01)
+- [ ] **CA-AUTH-04-02** · Test: reuso pasada la gracia revoca la familia entera. (CU-AUTH-04-02)
 
-- [ ] Test: los campos privados no aparecen en la respuesta.
-- [ ] Test: cuenta borrada da 404.
-- [ ] Test: username en otra capitalización resuelve al mismo perfil.
+<!-- CARD-END id=AUTH-04 -->
 
+<!-- CARD-START id=AUTH-05 -->
 ---
+id: AUTH-05
+titulo: "Consultar la sesión propia"
+epica: AUTH
+tipo: api
+alcance: TFI
+horas: 0.5
+depende_de: [AUTH-03]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-### PERF-02 — Editar mi foto, bio y nombres
+# AUTH-05 — Consultar la sesión propia
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-02, FUND-04
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-10, UI-11
+## Qué es
 
-**En el repo hoy:** `PATCH/GET /cuenta/foto` y `PATCH/GET /cuenta/bio` (cuatro handlers casi idénticos). La foto es una URL http/https de hasta 500 caracteres; la bio, hasta 160.
+Devuelve el usuario de la sesión o 401 si no hay sesión.
 
-**Historia:** Como usuario quiero personalizar mi foto, mi bio y mis nombres, para que mi caja y mi perfil me representen.
+## Ruta
 
-**El usuario puede:** cambiar o quitar su foto (pegando una URL), cambiar o quitar su bio y editar sus nombres; ver una vista previa antes de guardar.
+- `GET /auth/me`
 
-**El sistema:**
+## Historias de usuario
 
-1. Un solo generador de handlers de campo (`campoPerfil`) produce el GET y el PATCH de foto y de bio.
-2. Valida con los esquemas compartidos: foto con esquema http/https sin `javascript:`, `data:` ni `vbscript:`; bio hasta 160.
-3. Vaciar el campo lo borra.
+- **HU-AUTH-05-01** · Como cliente de la app quiero saber quién es el usuario actual, para pintar la interfaz correcta desde el primer render.
 
-**Se envía al usuario:** el valor guardado; 400 con el campo y motivo; toast al guardar.
+## Casos de uso
 
-**Decisión abierta:** subir un archivo en lugar de pegar una URL (ver MED-01). Hoy la foto se dibuja en el canvas del mapa con `crossOrigin`, y si el sitio de origen no manda CORS la caja queda con tinta plena.
+### CU-AUTH-05-01 · Conocer al usuario actual
+- **Historia:** HU-AUTH-05-01
+- **Actor:** Cliente
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Pide `/auth/me`
+  2. Recibe el usuario público o 401
+- **Flujos alternativos:**
+  - 401 significa visitante, no error
+- **Postcondiciones:** El cliente conoce su estado
 
-**Criterios de aceptación:**
+## Se envía al usuario
 
-- [ ] Test: foto inválida da 400; vaciar borra; bio de 161 caracteres da 400.
-- [ ] Un solo generador de handlers; los cuatro anteriores desaparecen.
-- [ ] Contador de caracteres en la bio.
+- 200 `{id, username, rol, tipo_cuenta, email_verificado, ...}` sin datos sensibles. 401 si no hay sesión.
 
----
+## Criterios de aceptación
+
+- [ ] **CA-AUTH-05-01** · Test: con sesión devuelve el usuario sin campos sensibles; sin sesión 401. (CU-AUTH-05-01)
+
+<!-- CARD-END id=AUTH-05 -->
 
-### PERF-03 — Atributos del perfil (claves libres con visibilidad por dato)
+<!-- CARD-START id=AUTH-06 -->
+---
+id: AUTH-06
+titulo: "Estado de sesión en el cliente"
+epica: AUTH
+tipo: cliente
+alcance: TFI
+horas: 1
+depende_de: [AUTH-05]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-02
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-10, UI-11
+# AUTH-06 — Estado de sesión en el cliente
 
-**En el repo hoy:** tabla `user_atributos` (clave, valor, visible; único por usuario y clave); `PUT/GET /cuenta/atributos`; `GET /usuarios/:username/atributos`; `MisDatos.svelte`; máximo 20; 1–30 caracteres; claves normalizadas (trim y minúsculas). `reemplazarAtributos` borra e inserta en dos consultas sueltas.
+## Qué es
 
-**Historia:** Como usuario quiero publicar datos sobre mí con la privacidad que yo elija, para que me encuentren por eso en el mapa.
+Un store del cliente guarda el estado de sesión, se hidrata al arrancar con `/auth/me` y se sincroniza entre pestañas.
 
-**El usuario puede:** definir hasta 20 pares clave–valor ("guiso: milanesa"), marcar cada uno como visible u oculto, editarlos y borrarlos. Los visibles alimentan los filtros del mapa.
+## Historias de usuario
 
-**El sistema:**
+- **HU-AUTH-06-01** · Como usuario quiero que la app sepa quién soy al abrirla y que mis pestañas coincidan, para no ver pantallas equivocadas.
 
-1. `PUT /cuenta/atributos` reemplaza el conjunto **en una transacción** (si falla el insert, no se pierde lo anterior).
-2. Normaliza la clave y rechaza duplicados tras normalizar.
-3. Los atributos ocultos solo los ve su dueño.
-4. Los atributos de un ocupante pasan a asociarse por `owner_tipo` y `owner_id` para que los grupos usen la misma tabla (GRUP-01).
+## Casos de uso
 
-**Se envía al usuario:** el conjunto guardado; 400 con el índice y campo inválidos ("atributos[3].clave").
+### CU-AUTH-06-01 · Abrir la aplicación
+- **Historia:** HU-AUTH-06-01
+- **Actor:** Usuario
+- **Precondiciones:** Cookie previa
+- **Flujo principal:**
+  1. El cliente pide `/auth/me`
+  2. Hidrata el store
+  3. Pinta la interfaz
+- **Flujos alternativos:**
+  - 401 al arrancar: visitante, sin redirigir
+  - 401 durante una acción o ruta protegida: redirige una sola vez a `/login?redirect=`
+- **Postcondiciones:** Estado correcto desde el primer render
 
-**Criterios de aceptación:**
+### CU-AUTH-06-02 · Sincronizar pestañas
+- **Historia:** HU-AUTH-06-01
+- **Actor:** Usuario
+- **Precondiciones:** Dos pestañas abiertas
+- **Flujo principal:**
+  1. Cierra sesión en una
+  2. La otra se entera y pasa a visitante
+- **Postcondiciones:** Ambas coinciden
 
-- [ ] Test: un fallo a mitad del reemplazo no borra lo anterior.
-- [ ] Test: 21 atributos, duplicado tras normalizar y valor de 31 caracteres dan 400.
-- [ ] Test: un atributo oculto no aparece en el perfil público ni en el mapa.
-- [ ] `MisDatos` valida con el esquema compartido y muestra el contador.
+## No hacer
 
----
+- Redirigir a `/login` por el 401 de `/auth/me` al arrancar · mostrar un parpadeo de "anónimo"
 
-### PERF-04 — Cuentas de empresa
+## Criterios de aceptación
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** PERF-01
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-10
+- [ ] **CA-AUTH-06-01** · Test: 401 de `/auth/me` deja al visitante en la vista pública sin redirigir. (CU-AUTH-06-01)
+- [ ] **CA-AUTH-06-02** · Test: cerrar sesión en una pestaña actualiza la otra. (CU-AUTH-06-02)
+- [ ] **CA-AUTH-06-03** · Test: un 401 en una acción redirige una sola vez. (CU-AUTH-06-01)
 
-**En el repo hoy:** `users.tipo_cuenta` (`persona` | `empresa`), `EmpresaBadge.svelte`, `TiendaCard.svelte`, migración `0008_reportes_tipo_cuenta`.
+<!-- CARD-END id=AUTH-06 -->
 
-**Historia:** Como empresa, club o institución quiero mostrar mi rubro, dirección y horario, para que me encuentren y me contacten.
+<!-- CARD-START id=AUTH-07 -->
+---
+id: AUTH-07
+titulo: "Cerrar sesión"
+epica: AUTH
+tipo: api
+alcance: TFI
+horas: 0.5
+depende_de: [AUTH-03]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-**El usuario (empresa) puede:** cargar rubro, dirección, horario y contacto en su perfil; mostrar la insignia de empresa; que una tarjeta de tienda aparezca en su perfil y en el mapa.
+# AUTH-07 — Cerrar sesión
 
-**El sistema:**
+## Qué es
 
-1. Guarda esos datos como atributos con claves reservadas, sin columnas nuevas.
-2. La insignia depende solo de `tipo_cuenta`.
-3. Una empresa no puede pasar a persona con postas de venta publicadas — PENDIENTE confirmar.
+Revoca la sesión actual y limpia la cookie y el estado del cliente. Es idempotente.
 
-**Se envía al usuario:** El perfil con la tarjeta de tienda (rubro, dirección, horario, contacto) y la insignia de empresa; 400 con el campo si un dato es inválido.
+## Ruta
 
-**Criterios de aceptación:**
+- `POST /logout`
 
-- [ ] Test: los datos de empresa solo se aceptan si `tipo_cuenta = empresa`.
-- [ ] La insignia se ve en el perfil, la tarjeta del mapa y el feed.
+## Historias de usuario
 
-### PERF-05 — Pantalla de ajustes de la cuenta
+- **HU-AUTH-07-01** · Como usuario quiero cerrar mi sesión, para que nadie más use mi cuenta en este dispositivo.
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** PERF-02, PERF-03, AUTH-10
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-11
+## Casos de uso
 
-**En el repo hoy:** los datos de la cuenta se editan repartidos: `MisDatos.svelte` (atributos), la foto y la bio por endpoints sueltos, y la verificación en `/verify`. No hay un lugar único.
+### CU-AUTH-07-01 · Cerrar sesión
+- **Historia:** HU-AUTH-07-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Toca **Cerrar sesión**
+  2. El servidor revoca el token
+  3. El cliente limpia el estado y navega a `/feed`
+- **Flujos alternativos:**
+  - Falla la red: el cliente igual se considera cerrado
+- **Postcondiciones:** Sin sesión
 
-**Historia:** Como usuario quiero un solo lugar para ver y cambiar todo lo mío, para no buscar ajustes por toda la app.
+## El usuario puede
 
-**El usuario puede:** entrar a `/ajustes` (solo con sesión) y encontrar, en secciones, todo lo que es suyo: **Perfil** (foto, bio, nombres, atributos), **Seguridad** (contraseña, email, teléfono, sesiones abiertas, verificación), **Privacidad** (PRIV-02, bloqueados y silenciados), **Avisos** (SOC-06) y **Datos** (descargar mis datos, dar de baja mi cuenta).
+1. Cerrar sesión desde el menú de cuenta, sin confirmación.
 
-**El sistema:**
+## El sistema
 
-1. Cada sección es un componente que ya existe en su propia tarea; `/ajustes` solo las compone (sin duplicar formularios).
-2. Un cambio guardado en una sección no pierde lo escrito en otra sin guardar (aviso al salir).
-3. Las acciones peligrosas (baja, cerrar todas las sesiones) piden confirmación con `ConfirmHost`.
-4. Un visitante es redirigido a `/login?redirect=/ajustes`.
+1. Responder 200 también si ya no había sesión.
 
-**Se envía al usuario:** Una pantalla con secciones, con los mismos toasts y errores por campo que ya muestra cada formulario.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-AUTH-07-01** · Test: después de cerrar, el token no sirve. (CU-AUTH-07-01)
+- [ ] **CA-AUTH-07-02** · Test: cerrar dos veces responde 200 las dos. (CU-AUTH-07-01)
 
-- [ ] Test: sin sesión redirige a login con `redirect`.
-- [ ] Test: la sección de atributos usa `MisDatos` y no una copia.
-- [ ] Navegación por teclado entre secciones.
+<!-- CARD-END id=AUTH-07 -->
 
+<!-- CARD-START id=AUTH-08 -->
+---
+id: AUTH-08
+titulo: "Verificar el email con un código"
+epica: AUTH
+tipo: api
+alcance: TFI
+horas: 1.5
+depende_de: [FUND-02, INFRA-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-# ÉPICA MAPA — Ciudad y búsqueda
+# AUTH-08 — Verificar el email con un código
 
-### MAPA-01 — Parcelas persistentes: cada caja aloja a un usuario o a un grupo
+## Qué es
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 4 · **Depende de:** FUND-07, AUTH-01
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** DIS-05
+Se emite un código de 6 dígitos para el email y se confirma con él. Los códigos se guardan como `HMAC-SHA256(secreto, user_id|kind|código)`.
 
-**En el repo hoy:** `ciudad()` ordena usuarios activos por `created_at` y le asigna a cada uno `plotDe(i)`, con 32 columnas fijas. **Problema:** el plot es el índice en la lista, así que dar de baja a un usuario mueve de caja a todos los posteriores.
+## Ruta
 
-**Historia:** Como usuario quiero que mi caja sea siempre la misma, para que la gente me encuentre en el mismo lugar.
+- `POST /auth/verify/email/send`
+- `POST /auth/verify/email/confirm`
 
-**Datos — tabla `parcelas`:** `id`, `x`, `y`, `ocupante_tipo` (`usuario` | `grupo`), `ocupante_id`, `estado` (`ocupada` | `reservada` | `libre`), `asignada_at`, `liberada_at`. Único `(x, y)` entre no libres; único por ocupante.
+## Historias de usuario
 
-**El usuario puede:**
+- **HU-AUTH-08-01** · Como usuario recién registrado quiero verificar mi email con un código, para confirmar que es mío.
 
-1. Registrarse y encontrar su caja siempre en el mismo lugar del mapa.
-2. Ver que su caja no se mueve cuando otra persona se da de baja.
-3. Recuperar su caja si se arrepiente dentro de los 30 días de una baja voluntaria (AUTH-12).
+## Casos de uso
 
-**El sistema:**
+### CU-AUTH-08-01 · Confirmar el email
+- **Historia:** HU-AUTH-08-01
+- **Actor:** Usuario
+- **Precondiciones:** Código emitido y vigente
+- **Flujo principal:**
+  1. Ingresa los 6 dígitos
+  2. El servidor calcula el HMAC y busca por `(user_id, kind)`
+  3. Marca `email_verified_at`
+- **Flujos alternativos:**
+  - Código incorrecto: 400 y se cuenta el intento
+  - Vencido (10 minutos): pedir otro
+  - Reenvío antes de 60 segundos: 429
+- **Postcondiciones:** Email verificado
 
-1. Asigna la primera celda libre al registrarse un usuario o crearse un grupo, dentro de una transacción con bloqueo (dos altas simultáneas no comparten celda).
-2. La baja libera la parcela sin mover a nadie más; la baja voluntaria la deja "reservada" 30 días (AUTH-12).
-3. Migración `0012_parcelas` (reversible) con backfill: cada usuario existente recibe el plot que hoy calcula `plotDe`, de modo que nadie cambie de lugar.
-4. La grilla deja de tener ancho fijo o el tope se documenta.
-5. Política de reutilización de celdas liberadas — PENDIENTE decidir.
+## El sistema
 
-**Se envía al usuario:** su caja aparece en el mismo lugar después de cualquier alta o baja ajena.
+1. Máximo 5 intentos por código; luego hay que pedir otro.
+2. Aplica la política `verify`.
 
-**Criterios de aceptación:**
+## Criterios de aceptación
 
-- [ ] Test: dos altas concurrentes reciben celdas distintas.
-- [ ] Test: dar de baja a un usuario no cambia la parcela de nadie más.
-- [ ] Test: el backfill es idempotente y conserva los plots actuales.
-- [ ] `plotDe(i)` deja de ser fuente de verdad.
+- [ ] **CA-AUTH-08-01** · Test: código correcto verifica; incorrecto cuenta intento; al quinto se bloquea. (CU-AUTH-08-01)
+- [ ] **CA-AUTH-08-02** · Test: dos usuarios con el mismo código no chocan. (CU-AUTH-08-01)
+- [ ] **CA-AUTH-08-03** · Test: reenvío antes de 60 s da 429. (CU-AUTH-08-01)
 
+<!-- CARD-END id=AUTH-08 -->
+
+<!-- CARD-START id=AUTH-09 -->
+---
+id: AUTH-09
+titulo: "Verificar el teléfono con un código"
+epica: AUTH
+tipo: api
+alcance: Ext
+horas: 1
+depende_de: [AUTH-08]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### MAPA-02 — API del mapa por rectángulo visible
+# AUTH-09 — Verificar el teléfono con un código
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 3 · **Depende de:** MAPA-01, FUND-03
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+## Qué es
 
-**En el repo hoy:** `GET /world/plots` devuelve **todos** los usuarios y calcula el `COUNT` de postas de todos con un `GROUP BY` global; no admite rectángulo ni paginación.
+Igual que la verificación de email, para el teléfono.
 
-**Historia:** Como visitante quiero que el mapa cargue solo lo que estoy mirando, para que funcione fluido aunque haya miles de cajas.
+## Ruta
 
-**El visitante puede:** mover el mapa y ver solo las cajas de la zona que mira.
+- `POST /auth/verify/phone/send`
+- `POST /auth/verify/phone/confirm`
 
-**El sistema:**
+## Historias de usuario
 
-1. `GET /world/plots?x0&y0&x1&y1` devuelve las parcelas dentro del rectángulo: `{tipo, username|slug, foto_url, bio, tipo_cuenta, plot, n_postas, atributos[]}`.
-2. Valida el rectángulo con esquema compartido; un área mayor al máximo da 400.
-3. Calcula `n_postas` solo para las parcelas devueltas, y solo cuenta postas vigentes y no borradas.
-4. `GET /world/plots/resumen` devuelve total de parcelas, extensión ocupada y celdas libres.
-5. Excluye cuentas borradas y aplica visibilidad (PRIV-01).
-6. Índice sobre `(x, y)`; verificar con `EXPLAIN`.
+- **HU-AUTH-09-01** · Como usuario quiero verificar mi teléfono con un código, para que mi cuenta quede confirmada por ese medio.
 
-**Se envía al usuario:** la lista de parcelas del rectángulo; 400 con motivo si el rectángulo es inválido o demasiado grande.
+## Casos de uso
 
-**Criterios de aceptación:**
+### CU-AUTH-09-01 · Confirmar el teléfono
+- **Historia:** HU-AUTH-09-01
+- **Actor:** Usuario
+- **Precondiciones:** Teléfono cargado y código emitido
+- **Flujo principal:**
+  1. Ingresa los 6 dígitos
+- **Flujos alternativos:**
+  - Mismas excepciones que AUTH-08
+- **Postcondiciones:** Teléfono verificado
 
-- [ ] Test: rectángulo vacío, en el borde y demasiado grande.
-- [ ] Test: una parcela dada de baja no aparece.
-- [ ] Test: los atributos ocultos no viajan.
-- [ ] El tiempo no depende de la cantidad total de usuarios.
+## Criterios de aceptación
 
+- [ ] **CA-AUTH-09-01** · Test: ciclo completo de envío y confirmación. (CU-AUTH-09-01)
+
+<!-- CARD-END id=AUTH-09 -->
+
+<!-- CARD-START id=AUTH-10 -->
 ---
+id: AUTH-10
+titulo: "Pedir el enlace de recuperación"
+epica: AUTH
+tipo: api
+alcance: TFI
+horas: 1
+depende_de: [FUND-02, INFRA-01, FUND-11]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-### MAPA-03 — Buscar postas y personas desde el mapa
+# AUTH-10 — Pedir el enlace de recuperación
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 4 · **Depende de:** MAPA-02, POST-09
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-06
+## Qué es
 
-**En el repo hoy:** `GET /mapa/claves` y `GET /mapa/valores?clave=` alimentan `FiltroMapa`; `CiudadFondo` resalta con `resalto={clave,valor}`; no hay búsqueda por texto en el mapa. El mapa es la vista que reemplaza el buscador clásico.
+Envía al email un enlace de un solo uso para elegir una contraseña nueva. La respuesta es idéntica exista o no la cuenta.
 
-**Historia:** Como usuario quiero buscar en el mapa en lugar de en una lista, para encontrar postas y personas por su lugar en la ciudad.
+## Ruta
 
-**El usuario puede:**
+- `POST /account-recovery`
 
-1. Escribir en una barra de búsqueda arriba del mapa y filtrar por texto, categoría, zona y atributo.
-2. Ver los resultados agrupados por caja: cuántas coincidencias tiene cada una y las mejores postas.
-3. Elegir un resultado y que la cámara viaje hasta esa caja.
-4. Buscar directamente a una persona o grupo por su nombre de usuario.
+## Historias de usuario
 
-**El sistema:**
+- **HU-AUTH-10-01** · Como usuario que olvidó su contraseña quiero pedir un enlace por email, para recuperar mi cuenta sin ayuda.
 
-1. `GET /mapa/buscar?q&clave&valor&categoria&zona` usa **el mismo** `buscarPostas(filtros)` que el feed y solo agrupa por ocupante.
-2. Coincide por título y cuerpo de posta, por nombre y bio del ocupante y por atributos visibles.
-3. Solo postas vigentes; excluye borrados y aplica visibilidad (PRIV-01).
-4. Resultados paginados con límite máximo; política de rate-limit `mapa_buscar`.
-5. El frontend deja las cajas coincidentes plenas y al frente, el resto atenuado, con contador ("12 postas en 5 cajas").
+## Casos de uso
 
-**Se envía al usuario:** lista de resultados con `{plot, ocupante, n_coincidencias, top_postas}`; estado "sin resultados" con sugerencia de quitar filtros.
+### CU-AUTH-10-01 · Pedir el enlace
+- **Historia:** HU-AUTH-10-01
+- **Actor:** Visitante
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Ingresa su email
+  2. Ve siempre el mismo aviso
+  3. Si la cuenta existe recibe el enlace
+- **Flujos alternativos:**
+  - Email inexistente: mismo aviso, sin envío
+  - Límite de intentos: 429
+- **Postcondiciones:** Enlace emitido si correspondía
 
-**Criterios de aceptación:**
+## El sistema
 
-- [ ] Test: búsqueda por texto, por atributo, por categoría y sin resultados.
-- [ ] Test: contenido no visible para el buscador no aparece.
-- [ ] Feed y mapa comparten una sola función de consulta.
-- [ ] Test: la cámara termina centrada en la caja elegida.
+1. El enlace vale 1 hora y contiene un token `recovery`.
 
----
+## No hacer
 
-### MAPA-04 — Cámara, carga por zonas y dibujo
+- Revelar si el email existe
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 4 · **Depende de:** MAPA-02
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-06, DIS-05
+## Criterios de aceptación
 
-**En el repo hoy:** `CiudadFondo.svelte` (671 líneas) concentra cámara, zoom, hit-test, dibujo y caché de fotos; proyección isométrica 2:1 propia en `ciudad.ts` (`isoProyecta` e `isoInversa`); zoom 0.5–2.5 con rueda; extrusión de la caja bajo el cursor. Carga todas las parcelas de una vez.
+- [ ] **CA-AUTH-10-01** · Test: la respuesta es idéntica con email existente e inexistente. (CU-AUTH-10-01)
+- [ ] **CA-AUTH-10-02** · Test: el token emitido es de un solo uso. (CU-AUTH-10-01)
 
-**Historia:** Como usuario quiero mover y acercar el mapa con fluidez, para explorar la ciudad sin esperas ni tirones.
+<!-- CARD-END id=AUTH-10 -->
 
-**El usuario puede:** arrastrar el mapa, hacer zoom y ver siempre las cajas de la zona que está mirando, sin esperas largas.
+<!-- CARD-START id=AUTH-11 -->
+---
+id: AUTH-11
+titulo: "Restablecer la contraseña"
+epica: AUTH
+tipo: api
+alcance: TFI
+horas: 1
+depende_de: [AUTH-10]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-**El sistema:**
+# AUTH-11 — Restablecer la contraseña
 
-1. Separa `CiudadFondo` en módulos puros y testeables: cámara, zoom, hit-test, dibujo y caché de fotos.
-2. Al mover o hacer zoom (con debounce), pide `GET /world/plots` solo del rectángulo visible, cancela la petición anterior y guarda las respuestas por chunk de grilla.
-3. Invalida la caché al volver a la pestaña.
-4. La caché de fotos tiene tope; una foto que falla no se reintenta en bucle.
-5. Hace un solo redibujado por cambio, pausa fuera de pantalla y respeta `prefers-reduced-motion`.
-6. A zoom lejano dibuja cajas sin foto ni texto.
+## Qué es
 
-**Se envía al usuario:** Cajas que aparecen a medida que se mueve el mapa, `Skeleton` en las zonas que faltan y error con reintento si falla una zona.
+Consume el token de recuperación y fija una contraseña nueva.
 
-**Criterios de aceptación:**
+## Ruta
 
-- [ ] Test: `isoProyecta` e `isoInversa` son inversas exactas.
-- [ ] Test: el hit-test coincide con lo dibujado en cajas de distinto tamaño (`manzanaCaja`).
-- [ ] Test: una petición vieja cancelada no pisa a una nueva.
-- [ ] `CiudadFondo` queda como capa fina sobre los módulos.
+- `POST /account-recovery/reset`
 
----
+## Historias de usuario
+
+- **HU-AUTH-11-01** · Como usuario quiero elegir una contraseña nueva desde el enlace, para volver a entrar.
 
-### MAPA-05 — Interacción, teclado, touch y vista de lista
+## Casos de uso
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** MAPA-04
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-06
+### CU-AUTH-11-01 · Elegir la contraseña nueva
+- **Historia:** HU-AUTH-11-01
+- **Actor:** Visitante
+- **Precondiciones:** Enlace vigente
+- **Flujo principal:**
+  1. Envía token y contraseña nueva
+  2. El servidor la valida y la hashea
+  3. Consume el token
+  4. Revoca todas las sesiones si se pidió
+- **Flujos alternativos:**
+  - Token vencido, usado o inválido: 400 genérico «Este enlace ya no sirve»
+- **Postcondiciones:** Contraseña cambiada
 
-**En el repo hoy:** click abre `CasaCard`; click derecho visita el perfil (no existe en celular); `Esc` cierra la card. El mapa es un canvas, sin alternativa accesible.
+## Criterios de aceptación
 
-**Historia:** Como usuario quiero abrir una caja y recorrer la ciudad con mouse, dedo o teclado, para usar el mapa desde cualquier dispositivo.
+- [ ] **CA-AUTH-11-01** · Test: reutilizar el enlace falla. (CU-AUTH-11-01)
+- [ ] **CA-AUTH-11-02** · Test: con «cerrar sesiones» todas las sesiones previas quedan revocadas. (CU-AUTH-11-01)
 
-**El usuario puede:**
+<!-- CARD-END id=AUTH-11 -->
 
-1. Tocar una caja para abrir su tarjeta (foto, bio, atributos visibles, postas recientes) y desde ahí visitar `/user/:username` o `/grupo/:slug`.
-2. Mantener presionada una caja (o click derecho) para visitar directamente.
-3. Mover el mapa con arrastre o pellizco y hacer zoom con rueda o pellizco.
-4. Navegar con teclado: flechas para pasar de caja en caja, Enter para abrir, Esc para cerrar.
-5. Cambiar a una **vista de lista** con las mismas parcelas y filtros.
+<!-- CARD-START id=AUTH-12 -->
+---
+id: AUTH-12
+titulo: "Listar mis sesiones abiertas"
+epica: AUTH
+tipo: api
+alcance: Ext
+horas: 1
+depende_de: [AUTH-03]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-**El sistema:** estados cargando (`Skeleton`), error con reintento, ciudad vacía y sin resultados; insignia de empresa y de grupo visibles en la tarjeta; anuncia la caja seleccionada a lectores de pantalla.
+# AUTH-12 — Listar mis sesiones abiertas
 
-**Se envía al usuario:** La tarjeta de la caja con foto, bio, atributos visibles y postas recientes; la vista de lista; un estado vacío o de error con reintento.
+## Qué es
 
-**Criterios de aceptación:**
+Lista los dispositivos con sesión abierta, agrupando tokens `session` por `family_id`.
 
-- [ ] Test: navegación por teclado entre cajas.
-- [ ] Test: la vista de lista muestra las mismas parcelas que el canvas.
-- [ ] Prueba manual en celular: arrastre, pellizco y mantener presionado.
+## Ruta
 
----
+- `GET /me/sesiones`
+
+## Historias de usuario
 
-### MAPA-06 — Enlaces directos, minimapa y compartir la vista
+- **HU-AUTH-12-01** · Como usuario quiero ver en qué dispositivos está abierta mi cuenta, para detectar accesos que no reconozco.
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** MAPA-04, MAPA-03
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-06
+## Casos de uso
 
-**En el repo hoy:** no existe. `routes/mapa/+page.svelte` no lee ni escribe parámetros de la URL: la cámara arranca siempre en el mismo lugar y solo se navega con `goto` al perfil de un usuario.
+### CU-AUTH-12-01 · Ver mis sesiones
+- **Historia:** HU-AUTH-12-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Pide la lista
+- **Postcondiciones:** Ve dispositivo, navegador, ciudad aproximada, último uso y cuál es la actual
 
-**Historia:** Como usuario quiero enlaces directos a una caja o a una búsqueda, para compartir un lugar del mapa.
+## El sistema
 
-**El usuario puede:**
+1. La IP se muestra solo de forma aproximada (ciudad o región), nunca completa.
 
-1. Abrir `/mapa?u=usuario`, `/mapa?g=grupo`, `/mapa?x=&y=` o `/mapa?q=` y caer en esa caja o búsqueda.
-2. Copiar el enlace de la vista actual (posición, zoom y filtros).
-3. Ver un minimapa con el rectángulo visible y volver a "mi caja" con un botón cuando tiene sesión.
+## Criterios de aceptación
 
-**El sistema:** mantiene la URL sincronizada con el estado del mapa (sin llenar el historial); valida los parámetros con el esquema compartido; un parámetro inválido se ignora y no rompe la vista.
+- [ ] **CA-AUTH-12-01** · Test: la lista agrupa por familia y marca la actual. (CU-AUTH-12-01)
 
-**Se envía al usuario:** La vista ubicada en la caja, posición o búsqueda del enlace; un parámetro inválido se ignora sin mostrar error.
+<!-- CARD-END id=AUTH-12 -->
 
-**Criterios de aceptación:**
+<!-- CARD-START id=AUTH-13 -->
+---
+id: AUTH-13
+titulo: "Cerrar una sesión de otro dispositivo"
+epica: AUTH
+tipo: api
+alcance: Ext
+horas: 0.5
+depende_de: [AUTH-12]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-- [ ] Test: cada parámetro ubica la cámara donde corresponde.
-- [ ] Test: parámetros basura no rompen la vista.
+# AUTH-13 — Cerrar una sesión de otro dispositivo
 
-### MAPA-07 — Cajas vecinas y exploración
+## Qué es
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** MAPA-03, SOC-01
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-06
+Revoca una sesión concreta o todas las demás.
 
-**En el repo hoy:** no existe. Hoy la posición en la grilla se asigna por orden de llegada, sin relación con el contenido.
+## Ruta
 
-**Historia:** Como usuario quiero descubrir cajas cercanas y nuevas, para encontrar gente y postas que no sabía que buscaba.
+- `DELETE /me/sesiones/:id`
+- `DELETE /me/sesiones`
 
-**El usuario puede:**
+## Historias de usuario
 
-1. Pulsar **Explorar** y viajar a una caja al azar del mapa (solo entre las que aparecen en la búsqueda).
-2. Ver, al abrir una caja, sus vecinas (las ocho celdas de alrededor) y saltar entre ellas.
-3. Ver resaltadas en el mapa las cajas de la gente que sigue.
-4. Ver una sugerencia de cajas con atributos parecidos a los suyos (por ejemplo, misma `vive_en`).
+- **HU-AUTH-13-01** · Como usuario quiero cerrar sesiones de otros dispositivos, para cortar un acceso sospechoso.
 
-**El sistema:**
+## Casos de uso
 
-1. `GET /world/plots/vecinas?x&y` devuelve las parcelas del radio pedido con el mismo esquema que `GET /world/plots`, aplicando visibilidad (PRIV-01).
-2. Las sugerencias usan solo atributos visibles y cuentas que aparecen en la búsqueda (PRIV-02); nunca cuentas bloqueadas o silenciadas.
-3. **Decisión abierta:** que el usuario pueda elegir o mudar su parcela; hoy la asigna el sistema por orden de llegada y es permanente (MAPA-01).
+### CU-AUTH-13-01 · Cerrar otras sesiones
+- **Historia:** HU-AUTH-13-01
+- **Actor:** Usuario
+- **Precondiciones:** Varias sesiones
+- **Flujo principal:**
+  1. Toca **Cerrar** en una, o **Cerrar todas las demás**
+- **Flujos alternativos:**
+  - Cerrar la actual equivale a AUTH-07
+  - Sesión ajena: 404
+- **Postcondiciones:** La sesión elegida queda revocada
 
-**Se envía al usuario:** La caja a la que viaja la cámara, la lista de vecinas y las sugerencias; un estado vacío si no hay nadie cerca.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-AUTH-13-01** · Test: cerrar una sesión ajena a otra cuenta da 404. (CU-AUTH-13-01)
 
-- [ ] Test: las vecinas respetan bordes y celdas libres.
-- [ ] Test: las sugerencias excluyen bloqueados y cuentas fuera de la búsqueda.
+<!-- CARD-END id=AUTH-13 -->
 
+<!-- CARD-START id=AUTH-14 -->
 ---
+id: AUTH-14
+titulo: "Cambiar la contraseña"
+epica: AUTH
+tipo: api
+alcance: Ext
+horas: 1
+depende_de: [AUTH-03]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# AUTH-14 — Cambiar la contraseña
 
-# ÉPICA GRUP — Grupos
+## Qué es
 
-### GRUP-01 — Crear, ver, editar y dar de baja un grupo
+Cambia la contraseña pidiendo la actual.
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 3 · **Depende de:** MAPA-01, PERF-03
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-15
+## Ruta
 
-**En el repo hoy:** no existe (README: "en diseño"). Las cajas de usuarios no tienen nombre (migración `0005_sin_nombre_terreno`).
+- `POST /me/password`
 
-**Historia:** Como usuario quiero crear un grupo que tenga su propia caja, para que una comunidad tenga presencia en la ciudad.
+## Historias de usuario
 
-**Datos:** tabla `grupos` (`id`, `slug` único, `nombre`, `bio`, `foto_url`, `tipo`, `creado_por`, `deleted`, `deleted_at`, timestamps).
+- **HU-AUTH-14-01** · Como usuario quiero cambiar mi contraseña, para mantener mi cuenta segura.
 
-**El usuario puede:**
+## Casos de uso
 
-1. Crear un grupo con nombre, slug, bio y foto.
-2. Ver la página pública `/grupo/:slug` con datos, atributos visibles y postas.
-3. Editar el grupo (dueño o administrador) y darlo de baja (solo el dueño).
+### CU-AUTH-14-01 · Cambiar la contraseña
+- **Historia:** HU-AUTH-14-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Ingresa la actual y la nueva
+  2. El servidor valida y actualiza
+  3. Revoca las demás sesiones
+- **Flujos alternativos:**
+  - Actual incorrecta: 400
+- **Postcondiciones:** Contraseña nueva vigente
 
-**El sistema:**
+## No hacer
 
-1. `POST /grupos` crea el grupo, agrega al creador como `owner` y le asigna una parcela en la misma transacción.
-2. `GET /grupos/:slug` es público (con visibilidad, PRIV-01) y reutiliza la vista de perfil.
-3. La baja es lógica: libera la parcela y oculta las postas del grupo.
-4. Reutiliza atributos con `owner_tipo='grupo'` y el servicio de perfil (sin tablas paralelas).
-5. **Decisión abierta:** los grupos sí llevan nombre visible, a diferencia de las cajas de usuarios.
+- Cambiarla sin pedir la actual
 
-**Se envía al usuario:** 201 con `{slug}`; 409 si el slug ya existe; 403 si no tiene permiso; 404 si no existe.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-AUTH-14-01** · Test: actual incorrecta no cambia nada; correcta revoca las otras sesiones. (CU-AUTH-14-01)
 
-- [ ] Test: crear grupo asigna parcela y miembro `owner`.
-- [ ] Test: permisos por rol para editar y dar de baja.
-- [ ] Test: la baja libera la caja sin mover a otros.
-- [ ] Migración `0013_grupos` reversible.
+<!-- CARD-END id=AUTH-14 -->
 
+<!-- CARD-START id=AUTH-15 -->
 ---
+id: AUTH-15
+titulo: "Cambiar el email"
+epica: AUTH
+tipo: api
+alcance: Ext
+horas: 1
+depende_de: [AUTH-08]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-### GRUP-02 — Miembros, invitaciones y roles
+# AUTH-15 — Cambiar el email
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 3 · **Depende de:** GRUP-01
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-15
+## Qué es
 
-**En el repo hoy:** no existe (los grupos todavía no existen: GRUP-01).
+Cambia el email tras confirmar un código enviado al nuevo.
 
-**Historia:** Como miembro quiero unirme a un grupo y participar con el rol que me corresponde, y como administrador gestionar a los miembros, para que la comunidad se organice sola.
+## Ruta
 
-**Datos:** tabla `grupo_miembros` (`grupo_id`, `user_id`, `rol` = `owner` | `admin` | `miembro`, `estado` = `activo` | `invitado` | `solicitud`, timestamps); único `(grupo_id, user_id)`.
+- `POST /me/email`
 
-**El usuario puede:**
+## Historias de usuario
 
-1. Solicitar entrar a un grupo o aceptar una invitación.
-2. Salir de un grupo.
-3. Como administrador: invitar, aceptar o rechazar solicitudes, quitar miembros y cambiar roles.
-4. Como dueño: transferir la propiedad.
+- **HU-AUTH-15-01** · Como usuario quiero cambiar mi email, para recibir avisos en el correcto.
 
-**El sistema:**
+## Casos de uso
 
-1. Un solo chequeo `puedeActuarComo(usuario, ocupante)` decide permisos para editar el grupo, gestionar miembros y publicar.
-2. Nunca deja un grupo sin `owner`; el único dueño no puede irse sin transferir.
-3. Un usuario bloqueado (SOC-02) no puede solicitar ni ser invitado.
-4. Genera notificaciones de invitación y de solicitud (SOC-06).
+### CU-AUTH-15-01 · Cambiar el email
+- **Historia:** HU-AUTH-15-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Ingresa el email nuevo y su contraseña
+  2. Recibe un código en el nuevo
+  3. Lo confirma
+- **Flujos alternativos:**
+  - Código incorrecto: sin cambio
+  - Email ya usado: 409
+- **Postcondiciones:** Email actualizado y verificado
 
-**Se envía al usuario:** el estado de su membresía; 403 sin permiso; 409 si ya es miembro.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-AUTH-15-01** · Test: el email anterior sigue vigente hasta confirmar el código. (CU-AUTH-15-01)
 
-- [ ] Test: permisos por rol en cada acción.
-- [ ] Test: el último `owner` no puede salir.
-- [ ] Test: un bloqueado no puede unirse.
+<!-- CARD-END id=AUTH-15 -->
 
+<!-- CARD-START id=AUTH-16 -->
+---
+id: AUTH-16
+titulo: "Cambiar el teléfono"
+epica: AUTH
+tipo: api
+alcance: Ext
+horas: 0.5
+depende_de: [AUTH-09]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
+
+# AUTH-16 — Cambiar el teléfono
+
+## Qué es
 
-### GRUP-03 — Publicar como grupo
+Cambia el teléfono tras confirmar un código enviado al nuevo.
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** GRUP-02, POST-01
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-15
+## Ruta
 
-**En el repo hoy:** `postas.author_id` es siempre un usuario.
+- `POST /me/telefono`
 
-**Historia:** Como miembro con permiso quiero publicar en nombre del grupo, para que la comunidad hable con una sola voz.
+## Historias de usuario
 
-**El usuario puede:** elegir al crear una posta si la publica a su nombre o en nombre de un grupo del que es miembro con permiso, y verla luego en la página del grupo y en su caja.
+- **HU-AUTH-16-01** · Como usuario quiero cambiar mi teléfono, para mantenerlo al día.
 
-**El sistema:**
+## Casos de uso
 
-1. Agrega `postas.grupo_id` (nullable); la posta guarda quién la escribió (`author_id`) y en nombre de quién (`grupo_id`).
-2. Editar, resolver o borrar una posta de grupo usa `puedeActuarComo`.
-3. La posta de grupo cuenta para `n_postas` de la caja del grupo, no de la del autor.
-4. Puede restringirse a los miembros del grupo (PRIV-01).
+### CU-AUTH-16-01 · Cambiar el teléfono
+- **Historia:** HU-AUTH-16-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Ingresa el teléfono nuevo y su contraseña
+  2. Confirma el código
+- **Flujos alternativos:**
+  - Código incorrecto: sin cambio
+- **Postcondiciones:** Teléfono actualizado
 
-**Se envía al usuario:** en la tarjeta se ve el nombre del grupo y quién la escribió; 403 si no tiene permiso para publicar por ese grupo.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-AUTH-16-01** · Test: el teléfono anterior sigue vigente hasta confirmar. (CU-AUTH-16-01)
 
-- [ ] Test: un miembro sin permiso no puede publicar por el grupo.
-- [ ] Test: `n_postas` se cuenta en el grupo y no en el autor.
-- [ ] Migración reversible.
+<!-- CARD-END id=AUTH-16 -->
 
+<!-- CARD-START id=AUTH-17 -->
 ---
+id: AUTH-17
+titulo: "Dar de baja mi cuenta"
+epica: AUTH
+tipo: api
+alcance: Ext
+horas: 1.5
+depende_de: [AUTH-03, MAPA-02]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-### GRUP-04 — Grupos en el mapa y en las vistas
+# AUTH-17 — Dar de baja mi cuenta
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** GRUP-01, MAPA-02
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-15, DIS-05
+## Qué es
 
-**En el repo hoy:** no existe. `GET /world/plots` devuelve solo usuarios (`ciudad()`), `CasaCard.svelte` dibuja una persona o empresa y el feed muestra siempre a un usuario como autor.
+Baja lógica voluntaria con plazo de 30 días para arrepentirse. La cuenta, sus postas y su perfil dejan de verse; la parcela queda reservada.
 
-**Historia:** Como visitante quiero ver grupos en el mapa junto a las personas, para encontrar comunidades igual que encuentro gente.
+## Ruta
 
-**El usuario puede:** ver en el mapa cajas de grupos junto a las de personas y empresas, distinguirlas por un distintivo, abrir su tarjeta y visitar `/grupo/:slug`; buscar un grupo por nombre desde la barra del mapa.
+- `DELETE /me`
 
-**El sistema:**
+## Historias de usuario
 
-1. `GET /world/plots` devuelve el tipo de ocupante y el frontend dibuja un distintivo distinto para persona, empresa y grupo.
-2. La tarjeta y la página de perfil son **el mismo componente** (`PerfilVista`) para usuario y grupo.
-3. El feed muestra el grupo como autor cuando corresponde.
+- **HU-AUTH-17-01** · Como usuario quiero darme de baja con un plazo para arrepentirme, para irme sin perder todo por un error.
 
-**Se envía al usuario:** Cajas de grupos con su distintivo, la tarjeta y la página `/grupo/:slug`; 404 si el grupo no existe o fue dado de baja.
+## Casos de uso
 
-**Criterios de aceptación:**
+### CU-AUTH-17-01 · Darse de baja
+- **Historia:** HU-AUTH-17-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Confirma con su contraseña y el texto «BAJA»
+  2. Se revocan sus sesiones
+  3. Se oculta perfil, postas y cubo
+- **Flujos alternativos:**
+  - Contraseña incorrecta: 400
+- **Postcondiciones:** Cuenta dada de baja con plazo de 30 días
 
-- [ ] Test: el mapa devuelve usuarios y grupos con el `tipo` correcto.
-- [ ] Un solo componente de perfil.
+## El sistema
 
----
+1. Pasados 30 días una tarea programada purga la cuenta y libera la parcela (INFRA-05).
 
-# ÉPICA POST — Postas
+## Criterios de aceptación
 
-### POST-01 — Crear una posta (API y formulario)
+- [ ] **CA-AUTH-17-01** · Test: dada de baja, el perfil y las postas devuelven 404 a terceros. (CU-AUTH-17-01)
+- [ ] **CA-AUTH-17-02** · Test: sin la confirmación «BAJA» no se da de baja. (CU-AUTH-17-01)
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** FUND-02, FUND-03, FUND-04
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-09, DIS-04
+<!-- CARD-END id=AUTH-17 -->
+
+<!-- CARD-START id=AUTH-18 -->
+---
+id: AUTH-18
+titulo: "Restaurar la cuenta durante el plazo"
+epica: AUTH
+tipo: api
+alcance: Ext
+horas: 0.5
+depende_de: [AUTH-17]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-**En el repo hoy:** `POST /postas` (`controllers/crear.ts` → `services/store.ts`, 483 líneas) valida y guarda la posta con sus items en `posta_items` (`attribute`, `url`, `image`, `date`, `location`). Ya tiene `Idempotency-Key` (uuid v4, en memoria 24 h), estilo del papelito normalizado en `estilo.ts`, zona resuelta por punto (`decidirZona`), vencimiento a 30 días salvo regla `fija`, y `venta_oferta` exige foto y zona. En el frontend, `PostaForm.svelte` (420 líneas) con `LocationPicker` (Leaflet) y `PostaPapelPreview`. Los límites (título 3–120, cuerpo hasta 2000) están en `shared/limites.ts`, pero la validación de items y de reglas sigue a mano en `store.ts`.
+# AUTH-18 — Restaurar la cuenta durante el plazo
 
-**Historia:** Como usuario quiero publicar una posta para que mi comunidad se entere de lo que vendo, busco, encontré o quiero avisar.
+## Qué es
 
-**El usuario puede:**
+Si la persona inicia sesión dentro de los 30 días posteriores a la baja voluntaria, puede restaurar su cuenta.
 
-1. Elegir una categoría; el formulario se adapta a la plantilla de esa categoría (renglones obligatorios y opcionales, con su pista).
-2. Escribir título y cuerpo, agregar una etiqueta y una foto (URL http/https, o archivo cuando exista MED-01).
-3. Marcar la ubicación haciendo clic en el mapa o escribiendo la dirección; ver a qué zona pertenece.
-4. Elegir la regla de resolución (`consenso`, `claim`, `expira`, `fija`) y el estilo del papelito (borde, textura, fuente, tinta).
-5. Ver la vista previa del papelito mientras escribe y publicar.
-6. Reintentar sin miedo si se corta la conexión: no se duplica la posta.
+## Historias de usuario
 
-**El sistema:**
+- **HU-AUTH-18-01** · Como usuario que se arrepintió de darse de baja quiero recuperar mi cuenta, para no perderla.
 
-1. Toma el autor de la sesión, nunca del body.
-2. Valida con los esquemas compartidos (FUND-02): categoría existente, renglones obligatorios de la plantilla, items bien formados, coordenadas en rango, `lat` y `lng` juntos o ninguno.
-3. Si el usuario no escribió zona, la resuelve por el punto; si la escribió, la respeta.
-4. Si la categoría es de venta, exige foto y zona, y valida `precio` y `moneda`.
-5. Inserta posta e items en una **transacción**; si falla un item no queda una posta a medias.
-6. Fija `expires_at` a 30 días, o `null` si la regla es `fija`.
-7. Con `Idempotency-Key`, un reintento devuelve el mismo 201 sin crear otra posta.
-8. Aplica la política `posta_crear` (FUND-05).
+## Casos de uso
 
-**Se envía al usuario:**
+### CU-AUTH-18-01 · Restaurar
+- **Historia:** HU-AUTH-18-01
+- **Actor:** Usuario dado de baja
+- **Precondiciones:** Dentro del plazo
+- **Flujo principal:**
+  1. Inicia sesión con sus credenciales
+  2. Confirma la restauración
+- **Flujos alternativos:**
+  - Pasado el plazo: cuenta inexistente (401 genérico)
+- **Postcondiciones:** Cuenta activa con su parcela
 
-- 201 con la posta completa, header `Location` y el conteo inicial de adhesiones en cero.
-- 400 `{code, field, message}` con el campo puntual (`items[1].data.precio`).
-- 401 sin sesión, 403 sin `Origin` válido, 429 con `Retry-After`.
-- En pantalla: botón **Publicar** con spinner y sin doble envío, toast de éxito y redirección a `/postas/:id`; ante error, el formulario conserva lo escrito.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-AUTH-18-01** · Test: dentro del plazo restaura; pasado el plazo no. (CU-AUTH-18-01)
 
-- [ ] Test: alta feliz por categoría (una de venta y una sin foto obligatoria).
-- [ ] Test: falta un renglón obligatorio, foto ausente en venta, coordenadas fuera de rango y `lat` sin `lng` dan 400 con el campo.
-- [ ] Test: dos requests con la misma `Idempotency-Key` crean una sola posta.
-- [ ] Test: un fallo al insertar un item no deja la posta.
-- [ ] La validación de items sale de `store.ts` y usa el esquema compartido.
+<!-- CARD-END id=AUTH-18 -->
 
+<!-- CARD-START id=PERF-01 -->
+---
+id: PERF-01
+titulo: "Ver un perfil público (API)"
+epica: PERF
+tipo: api
+alcance: TFI
+horas: 1
+depende_de: [FUND-09, AUTH-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
+
+# PERF-01 — Ver un perfil público (API)
+
+## Qué es
 
-### POST-02 — Ver el detalle de una posta
+Devuelve los datos públicos de una cuenta (persona o empresa) que el visor puede ver.
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** FUND-03
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-08
+## Ruta
 
-**En el repo hoy:** `GET /postas/:id` (`services/detalle.ts`) devuelve la posta con items, conteos de adhesiones, `mis_adhesiones` y `author_vive_en`; `routes/postas/[id]/+page.svelte`. **Problema:** cada lectura suma una vista con un `UPDATE` (un GET que escribe, y una persona que recarga infla el contador).
+- `GET /users/:username`
 
-**Historia:** Como visitante quiero ver una posta completa, para decidir si me interesa y cómo responder.
+## Historias de usuario
 
-**El usuario puede (incluso sin sesión):** abrir `/postas/:id` y ver el papelito completo, la foto, los items, la ubicación en un mapa, la zona, el autor con su caja, cuántas vistas tiene, las adhesiones, y la conversación de la posta.
+- **HU-PERF-01-01** · Como visitante quiero ver el perfil de una persona o empresa, para saber quién es antes de interactuar.
 
-**El sistema:**
+## Casos de uso
 
-1. Responde 404 igual para una posta inexistente, borrada, vencida o que el visitante no puede ver (PRIV-01).
-2. Cuenta la vista **una vez por visitante cada 24 horas** (usuario o IP hasheada) y nunca la del autor; la escritura no bloquea la lectura.
-3. Si hay sesión, agrega `mis_adhesiones` y `guardada`; sin sesión, van vacías.
-4. Una posta resuelta sigue visible, marcada como resuelta.
+### CU-PERF-01-01 · Ver un perfil
+- **Historia:** HU-PERF-01-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Cuenta existente y visible
+- **Flujo principal:**
+  1. Pide el perfil
+- **Flujos alternativos:**
+  - Inexistente, dada de baja o no visible: 404 idéntico
+- **Postcondiciones:** Recibe los datos públicos
 
-**Se envía al usuario:** la posta; 404; en pantalla, `Skeleton` mientras carga y error con reintento.
+## El sistema
 
-**Criterios de aceptación:**
+1. Devuelve nombre, `@usuario`, foto, biografía, tipo de cuenta, atributos visibles, contadores y fecha de alta.
+2. Nunca devuelve email, teléfono ni atributos no visibles.
 
-- [ ] Test: recargar cinco veces cuenta una sola vista; el autor no suma.
-- [ ] Test: borrada, vencida e inexistente dan el mismo 404.
-- [ ] Test: sin sesión no hay `mis_adhesiones` ni `guardada`.
+## Criterios de aceptación
 
+- [ ] **CA-PERF-01-01** · Test: los atributos ocultos y el email no aparecen. (CU-PERF-01-01)
+- [ ] **CA-PERF-01-02** · Test: cuenta inexistente y cuenta de baja dan el mismo 404. (CU-PERF-01-01)
+
+<!-- CARD-END id=PERF-01 -->
+
+<!-- CARD-START id=PERF-02 -->
 ---
+id: PERF-02
+titulo: "Editar biografía y nombres"
+epica: PERF
+tipo: api
+alcance: TFI
+horas: 0.5
+depende_de: [PERF-01, FUND-07]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# PERF-02 — Editar biografía y nombres
 
-### POST-03 — Editar y borrar mi posta
+## Qué es
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** FUND-04, POST-01
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-09
+La persona edita su biografía (hasta 280 caracteres) y sus nombres.
 
-**En el repo hoy:** `PATCH /postas/:id` (`services/editar.ts`) y `DELETE /postas/:id` (`services/borrar.ts`, baja lógica con `deleted` y `deleted_at`). La autoría se comprueba dentro del `UPDATE`, repetida en cada servicio (FUND-04). `PATCH /postas/:id/posicion` es legado del tablero (FUND-07).
+## Ruta
 
-**Historia:** Como autor quiero corregir o borrar mi posta, para que la información esté siempre al día.
+- `PATCH /me/perfil`
 
-**El usuario puede:**
+## Historias de usuario
 
-1. Editar título, cuerpo, etiqueta, foto, precio, lugar, precio flexible, disponibilidad, estilo y categoría de su posta, con el mismo formulario del alta.
-2. Ver una marca "editada" en su posta.
-3. Borrarla tras una confirmación.
+- **HU-PERF-02-01** · Como usuario quiero editar mi biografía y mis nombres, para que mi perfil me represente.
 
-**El sistema:**
+## Casos de uso
 
-1. Permite editar y borrar solo al autor, o a quien tenga permiso sobre el grupo dueño de la posta (`puedeActuarComo`, GRUP-02); si es de otro devuelve 403 (FUND-04).
-2. Valida con el mismo esquema que el alta y exige al menos un campo a cambiar.
-3. Actualiza `updated_at` y conserva `created_at` y `expires_at`.
-4. El borrado es lógico: la posta desaparece del feed, del mapa, de guardados y de la búsqueda; sus mensajes y adhesiones se conservan ocultos.
-5. Borrar una posta ya borrada responde 200 (idempotente).
+### CU-PERF-02-01 · Editar el perfil
+- **Historia:** HU-PERF-02-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Modifica los campos
+  2. Guarda
+- **Flujos alternativos:**
+  - Valor inválido: 400 con el campo
+- **Postcondiciones:** Perfil actualizado
 
-**Se envía al usuario:** la posta editada; 200 al borrar; 400 con el campo; 403 si es ajena; toast de confirmación.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-PERF-02-01** · Test: biografía de 281 caracteres da 400. (CU-PERF-02-01)
 
-- [ ] Test: editar cada campo; sin cambios da 400.
-- [ ] Test: ajena da 403 al editar y al borrar.
-- [ ] Test: tras borrar no aparece en feed, mapa ni guardados, y borrar dos veces da 200.
-- [ ] Se elimina `PATCH /postas/:id/posicion` con su servicio y tests.
+<!-- CARD-END id=PERF-02 -->
 
+<!-- CARD-START id=PERF-03 -->
 ---
+id: PERF-03
+titulo: "Foto de perfil por URL"
+epica: PERF
+tipo: api
+alcance: TFI
+horas: 0.5
+depende_de: [PERF-02]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# PERF-03 — Foto de perfil por URL
 
-### POST-04 — Resolver una posta y vencimiento
+## Qué es
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** POST-03
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-08, DIS-04
+La foto de perfil se fija con una URL http o https de hasta 500 caracteres; puede quitarse.
 
-**En el repo hoy:** `PATCH /postas/:id/resolver` (`services/resolver.ts`) marca `resolved` y `resolved_by`; la regla `expira` responde 400 porque se cierra sola; `resolved` es idempotente. El feed y el mapa filtran por `expires_at`.
+## Ruta
 
-**Historia:** Como autor quiero cerrar mi posta cuando ya no aplica, para que nadie pierda tiempo con algo resuelto.
+- `PATCH /me/foto`
 
-**Reglas:** `consenso` (se resuelve entre las partes), `claim` (el primer interesado se lo lleva), `expira` (se cierra a los 30 días), `fija` (no expira, solo el autor la baja).
+## Historias de usuario
 
-**El usuario puede:**
+- **HU-PERF-03-01** · Como usuario quiero poner mi foto de perfil, para que se vea en mi perfil y en mi cubo del mapa.
 
-1. Marcar su posta como resuelta ("Vendido", "Recuperado", "Ya está") si su regla lo permite.
-2. Ver en el feed y en el detalle que una posta está resuelta o que está por vencer.
-3. Marcar una posta como no disponible sin resolverla.
+## Casos de uso
 
-**El sistema:**
+### CU-PERF-03-01 · Cambiar la foto
+- **Historia:** HU-PERF-03-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Pega una URL
+  2. Guarda
+- **Flujos alternativos:**
+  - Esquema distinto de http/https: 400
+- **Postcondiciones:** Foto actualizada
 
-1. Solo el autor (o quien actúe por el grupo) resuelve; resolver dos veces responde 200.
-2. `expira` devuelve 400 con el motivo; `fija` nunca vence.
-3. Una posta vencida sale del feed, del mapa y de la búsqueda, pero el detalle de una resuelta sigue abierto.
-4. Al resolver, avisa a quienes adhirieron o guardaron la posta (SOC-06).
-5. Un job diario purga las vencidas hace más de N días (INFRA-02).
-6. **PENDIENTE confirmar:** con `claim`, `resolved_by` debería ser el interesado que se la lleva, no el autor.
+## No hacer
 
-**Se envía al usuario:** la posta con `resolved: true`; 400 si la regla no lo permite; 403 si es ajena; toast "Marcada como resuelta".
+- Aceptar `javascript:`, `data:` u otros esquemas
 
-**Criterios de aceptación:**
+## Criterios de aceptación
 
-- [ ] Test: resolver por regla (las cuatro), idempotencia y ajena.
-- [ ] Test: una posta vencida no aparece en feed, mapa ni búsqueda.
-- [ ] Test: `fija` sigue visible pasados los 30 días.
+- [ ] **CA-PERF-03-01** · Test: `javascript:alert(1)` es rechazada. (CU-PERF-03-01)
 
+<!-- CARD-END id=PERF-03 -->
+
+<!-- CARD-START id=PERF-04 -->
+---
+id: PERF-04
+titulo: "Atributos del perfil"
+epica: PERF
+tipo: api
+alcance: TFI
+horas: 1
+depende_de: [PERF-02]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### POST-05 — Categorías, plantillas y zonas
+# PERF-04 — Atributos del perfil
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** FUND-07
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+## Qué es
 
-**En el repo hoy:** `GET /categorias` (7, con color e icono), `GET /plantillas/:categoria`, `GET /zonas` y `GET /zona/verificar?lat&lng` (`services/zona.ts`, punto en polígono por ray-casting, sin PostGIS). Stores `categorias` y `zonas` en el frontend. Los catálogos se cargan sin semilla versionada (FUND-07).
+Un atributo es un par clave-valor libre (por ejemplo `vive_en: Palermo`) con un indicador de visibilidad. Los atributos visibles son buscables en el mapa.
 
-**Historia:** Como usuario quiero categorías y zonas claras, para publicar y filtrar de forma consistente.
+## Ruta
 
-**El usuario puede:** filtrar por categoría y por zona en el feed y en el mapa, y ver el color y el icono de cada categoría en el papelito.
+- `PUT /me/atributos/:clave`
+- `DELETE /me/atributos/:clave`
 
-**El sistema:**
+## Historias de usuario
 
-1. Los catálogos son públicos, de solo lectura y cacheables (`Cache-Control`).
-2. `zona/verificar` devuelve `{dentro, zona, code, country}` y, fuera de todo polígono, `dentro: false` sin error.
-3. Solo el admin puede agregar o desactivar una categoría (ADM-01); una categoría con postas no se elimina, se desactiva.
-4. **PENDIENTE decidir:** pasar a PostGIS si el catálogo de zonas crece.
+- **HU-PERF-04-01** · Como usuario quiero publicar datos sobre mí, para que me encuentren por eso en el mapa.
 
-**Se envía al usuario:** Catálogos con color e icono por categoría y `{dentro, zona, code, country}` para un punto.
+## Casos de uso
 
-**Criterios de aceptación:**
+### CU-PERF-04-01 · Agregar o editar un atributo
+- **Historia:** HU-PERF-04-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Elige clave y valor
+  2. Guarda
+- **Flujos alternativos:**
+  - Clave repetida: actualiza el valor
+  - Clave o valor fuera de límites: 400
+- **Postcondiciones:** Atributo disponible
 
-- [ ] Test: punto dentro, fuera y en el borde; polígono malformado no lanza excepción.
-- [ ] Test: una categoría desactivada no se ofrece en el alta pero sus postas siguen visibles.
+### CU-PERF-04-02 · Quitar un atributo
+- **Historia:** HU-PERF-04-01
+- **Actor:** Usuario
+- **Precondiciones:** El atributo existe
+- **Flujo principal:**
+  1. Lo elimina
+- **Flujos alternativos:**
+  - Inexistente: 200
+- **Postcondiciones:** Ya no figura
 
+## Criterios de aceptación
+
+- [ ] **CA-PERF-04-01** · Test: alta, edición y baja de un atributo. (CU-PERF-04-01)
+- [ ] **CA-PERF-04-02** · Test: clave duplicada actualiza en lugar de duplicar. (CU-PERF-04-01)
+- [ ] **CA-PERF-04-03** · Test: quitar un atributo inexistente responde 200. (CU-PERF-04-02)
+
+<!-- CARD-END id=PERF-04 -->
+
+<!-- CARD-START id=PERF-05 -->
+---
+id: PERF-05
+titulo: "Visibilidad de un atributo"
+epica: PERF
+tipo: api
+alcance: TFI
+horas: 0.5
+depende_de: [PERF-04]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### POST-06 — Guardar postas
+# PERF-05 — Visibilidad de un atributo
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** FUND-08, POST-09
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-14
+## Qué es
 
-**En el repo hoy:** `POST` y `DELETE /postas/:id/guardar`, `GET /cuenta/guardados` (`services/guardados.ts`), `routes/guardados/+page.svelte`; tabla `posta_guardados` (se absorbe en FUND-08).
+Cada atributo puede marcarse visible u oculto para terceros.
 
-**Historia:** Como usuario quiero guardar postas, para volver a ellas después.
+## Ruta
 
-**El usuario puede:** guardar y quitar una posta desde su tarjeta o su detalle, y ver todas las guardadas en `/guardados`, más nuevas primero, con paginación.
+- `PATCH /me/atributos/:clave/visibilidad`
 
-**El sistema:**
+## Historias de usuario
 
-1. Guardar es idempotente (201 la primera vez, 200 después) y usa el servicio `interactuar` (FUND-08).
-2. El listado omite postas borradas, vencidas o que el usuario ya no puede ver (PRIV-01).
-3. Guardar no avisa al autor; el conteo `n_guardados` se muestra solo al autor.
+- **HU-PERF-05-01** · Como usuario quiero decidir qué atributos se ven, para controlar qué se sabe de mí.
 
-**Se envía al usuario:** 201/200; el listado paginado con headers `X-Total-Count` y `X-Has-More`; estado vacío con enlace al feed.
+## Casos de uso
 
-**Criterios de aceptación:**
+### CU-PERF-05-01 · Ocultar un atributo
+- **Historia:** HU-PERF-05-01
+- **Actor:** Usuario
+- **Precondiciones:** Atributo existente
+- **Flujo principal:**
+  1. Cambia la visibilidad
+- **Postcondiciones:** Un atributo oculto no aparece a terceros ni en la búsqueda
 
-- [ ] Test: idempotencia, listado paginado, borrada no aparece.
-- [ ] Test: el conteo lo ve solo el autor.
+## Criterios de aceptación
 
+- [ ] **CA-PERF-05-01** · Test: oculto no aparece en `GET /users/:username` ni en la búsqueda del mapa. (CU-PERF-05-01)
+
+<!-- CARD-END id=PERF-05 -->
+
+<!-- CARD-START id=PERF-06 -->
 ---
+id: PERF-06
+titulo: "Datos de tienda de una empresa"
+epica: PERF
+tipo: api
+alcance: Ext
+horas: 1
+depende_de: [PERF-02]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# PERF-06 — Datos de tienda de una empresa
 
-### POST-07 — Adherir a una posta (verbos por categoría)
+## Qué es
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-08, SOC-06
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** DIS-04, UI-08
+Una cuenta de empresa puede publicar rubro, dirección, horario y contacto.
 
-**En el repo hoy:** `POST /postas/:id/adherir` y `DELETE /postas/:id/adherir/:tipo` (`services/adhesiones.ts`) con 13 verbos (`me_sumo`, `voy`, `confirmo`, `ya_paso`, `puedo_ayudar`, `difundir`, `lo_vi`, `lo_tengo`, `pedir_turno`, `recomendar`, `ofrecer`, `interesa`, `preguntar`); `monto` solo con `ofrecer`. El servidor acepta cualquiera de los 13 en cualquier categoría; qué verbos se muestran en cada una lo decide `FeedCard.svelte` a mano. No hay "me gusta" a propósito.
+## Ruta
 
-**Historia:** Como usuario quiero responder a una posta con un verbo que tenga sentido para su categoría, para expresar lo que quiero hacer sin un "me gusta" vacío.
+- `PUT /me/tienda`
 
-**El usuario puede:** tocar el verbo que corresponde a la categoría ("Me sumo" en una propuesta, "Pedir turno" en un lugar, "Lo tengo" en un objeto perdido), quitarlo, y ofrecer un monto cuando el verbo es `ofrecer`.
+## Historias de usuario
 
-**El sistema:**
+- **HU-PERF-06-01** · Como empresa o club quiero mostrar mi rubro, dirección y horario, para que me encuentren y me contacten.
 
-1. Una tabla única categoría → verbos en `shared`; backend y frontend la usan y el servidor rechaza con 400 un verbo que no corresponde a la categoría.
-2. Adherir es idempotente por `(posta, usuario, tipo)`; el monto se valida como decimal positivo de hasta 2 decimales.
-3. Los conteos y "mis adhesiones" salen de una sola consulta agrupada, sin N+1.
-4. Notifica al autor (SOC-06), agrupando si hay muchas en poco tiempo.
-5. Un usuario bloqueado por el autor no puede adherir (SOC-02).
+## Casos de uso
 
-**Se envía al usuario:** 201/200 con los conteos actualizados; 400 con el verbo inválido; 403 si está bloqueado.
+### CU-PERF-06-01 · Completar la tienda
+- **Historia:** HU-PERF-06-01
+- **Actor:** Empresa
+- **Precondiciones:** Cuenta de tipo empresa
+- **Flujo principal:**
+  1. Carga los datos
+  2. Guarda
+- **Flujos alternativos:**
+  - Horario inválido: 400
+  - Cuenta de persona: 403
+- **Postcondiciones:** La tarjeta de tienda se ve en el perfil
 
-**Criterios de aceptación:**
+## No hacer
 
-- [ ] Test: verbo válido e inválido por categoría; monto solo con `ofrecer`.
-- [ ] Test: los conteos del feed se calculan en una consulta.
-- [ ] `FeedCard` deja de tener la tabla de verbos duplicada.
+- Exigir datos de tienda a una persona
 
+## Criterios de aceptación
+
+- [ ] **CA-PERF-06-01** · Test: una persona no puede cargar datos de tienda. (CU-PERF-06-01)
+- [ ] **CA-PERF-06-02** · Test: el horario se valida por día y franja. (CU-PERF-06-01)
+
+<!-- CARD-END id=PERF-06 -->
+
+<!-- CARD-START id=MAPA-01 -->
+---
+id: MAPA-01
+titulo: "Parcela persistente de cada cuenta"
+epica: MAPA
+tipo: modelo
+alcance: TFI
+horas: 1.5
+depende_de: [FUND-14]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### POST-08 — Conversación de la posta y lector de acuerdos
+# MAPA-01 — Parcela persistente de cada cuenta
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-04, SOC-06
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-08
+## Qué es
 
-**En el repo hoy:** `GET` y `POST /postas/:id/mensajes` (`services/mensajes.ts`, 1–1000 caracteres) y `POST /postas/:id/encuentro`; `lector.ts` detecta por reglas (palabras clave sin tildes) acuerdos, entregas y cancelaciones, y **solo propone**; `PostaCharla.svelte` (373 líneas). La conversación es pública para quien ve la posta y no tiene edición, borrado ni paginación.
+Cada cuenta (persona, empresa o grupo) ocupa una celda fija de la grilla infinita del mapa, llamada parcela. La posición se asigna una vez y no cambia.
 
-**Historia:** Como usuario quiero conversar en la posta, para coordinar los detalles con el autor y con otros interesados.
+## Datos
 
-**El usuario puede:**
+- Tabla `parcelas`: `id`, `x`, `y` (enteros), `ocupante_tipo` (`user` | `grupo`), `ocupante_id`, `reservada_hasta`, `created_at`. Único `(x, y)`; único `(ocupante_tipo, ocupante_id)`.
 
-1. Leer y escribir mensajes en la conversación de una posta.
-2. Editar (durante 15 minutos) o borrar sus propios mensajes.
-3. Ver una sugerencia del lector ("¿Fijan encuentro en X a las Y?") y aceptarla o descartarla.
-4. Fijar un encuentro (lugar y horario) que queda visible en la posta.
+## Historias de usuario
 
-**El sistema:**
+- **HU-MAPA-01-01** · Como usuario quiero que mi cuenta ocupe siempre el mismo lugar del mapa, para que la gente me encuentre donde me dejó.
 
-1. Requiere sesión para escribir; aplica la política `mensaje` y respeta bloqueos (SOC-02).
-2. Pagina los mensajes (más nuevos al final, carga hacia atrás).
-3. Notifica al autor y a quienes participaron (SOC-06), sin notificarse a sí mismo.
-4. El lector nunca ejecuta una acción sin confirmación del usuario.
-5. Reutiliza la tabla única de mensajes (SOC-05) con `contexto = posta`.
-6. El autor de la posta o el admin puede ocultar un mensaje ajeno (MOD-02).
+## Casos de uso
 
-**Se envía al usuario:** el mensaje guardado con las detecciones; 400 con el campo si el cuerpo está vacío o excede el límite; 429 con `Retry-After`.
+### CU-MAPA-01-01 · Recibir una parcela
+- **Historia:** HU-MAPA-01-01
+- **Actor:** Sistema
+- **Precondiciones:** Alta de usuario o grupo
+- **Flujo principal:**
+  1. Busca la primera celda libre siguiendo una espiral desde el origen, con bloqueo
+  2. La asocia al ocupante
+- **Flujos alternativos:**
+  - Dos altas simultáneas: reciben celdas distintas
+- **Postcondiciones:** El ocupante tiene parcela
 
-**Criterios de aceptación:**
+## El sistema
 
-- [ ] Test: publicar, listar paginado, editar dentro y fuera de los 15 minutos, borrar ajeno da 403.
-- [ ] Test: el lector propone y no cambia nada por sí solo.
-- [ ] Test: un bloqueado no puede escribir.
+1. Asignar es parte de la transacción de alta.
+2. Una cuenta dada de baja no mueve a las demás: su celda queda libre o reservada (MAPA-02).
 
----
+## No hacer
+
+- Mover la parcela de una cuenta existente
+
+## Criterios de aceptación
+
+- [ ] **CA-MAPA-01-01** · Test: 50 altas concurrentes producen 50 celdas distintas. (CU-MAPA-01-01)
+- [ ] **CA-MAPA-01-02** · Test: la posición de una cuenta no cambia cuando otra se da de baja. (CU-MAPA-01-01)
 
-### POST-09 — Feed y búsqueda unificada
+<!-- CARD-END id=MAPA-01 -->
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-03, POST-02
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-07, DIS-04
+<!-- CARD-START id=MAPA-02 -->
+---
+id: MAPA-02
+titulo: "Reserva y liberación de parcela"
+epica: MAPA
+tipo: proceso
+alcance: Ext
+horas: 1
+depende_de: [MAPA-01, INFRA-05]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-**En el repo hoy:** `GET /feed` (`world/feed.ts`) usa `listarFeed`, `extrasDelFeed` y `enriquecerSocial`, filtra por `zona` y `categoria` (slugs separados por coma) y pagina con `limit` (máx 50) y `offset`. `routes/feed/+page.svelte` (9.5K) y `FeedCard.svelte` (409 líneas). La query se lee a mano (FUND-03) y el mapa tiene su propio camino de búsqueda (`/mapa/claves` y `/mapa/valores`).
+# MAPA-02 — Reserva y liberación de parcela
 
-**Historia:** Como visitante quiero un feed con filtros, para ver lo más reciente y relevante de mi zona.
+## Qué es
 
-**El usuario puede (incluso sin sesión):**
+La parcela de una cuenta dada de baja queda reservada 30 días y luego se libera para nuevas altas.
 
-1. Ver el feed con las postas vigentes, más nuevas primero, y seguir cargando al llegar al final.
-2. Filtrar por categoría y por zona, y ordenar por más nuevas o por vencen pronto.
-3. Ver por tarjeta cuántas conversaciones, guardados y adhesiones tiene.
+## Historias de usuario
 
-**El sistema:**
+- **HU-MAPA-02-01** · Como usuario quiero que mi lugar en el mapa siga siendo mío si me arrepiento, para no perderlo por un error.
 
-1. Una única función `buscarPostas(filtros, visor)` alimenta el feed, la búsqueda del mapa (MAPA-03), los guardados y los perfiles; ninguno arma su propia consulta.
-2. Filtros: texto (título y cuerpo), categoría, zona, autor, grupo, rango de fechas y atributo del autor.
-3. Solo postas vigentes y no borradas, y solo las que el visor puede ver (PRIV-01).
-4. Pagina con `paginacion(c)` (FUND-03) y devuelve `X-Total-Count` y `X-Has-More`.
-5. Trae conteos y datos del autor por lote, sin N+1.
-6. Con sesión, agrega `mis_adhesiones` y `guardada`.
+## Casos de uso
 
-**Se envía al usuario:** la lista paginada; estado vacío con sugerencia de quitar filtros; error con reintento.
+### CU-MAPA-02-01 · Liberar una parcela vencida
+- **Historia:** HU-MAPA-02-01
+- **Actor:** Tarea programada
+- **Precondiciones:** Cuenta dada de baja hace más de 30 días
+- **Flujo principal:**
+  1. Purga la cuenta
+  2. Libera la parcela
+- **Flujos alternativos:**
+  - Cuenta restaurada antes: no se libera
+- **Postcondiciones:** La celda queda disponible
 
-**Criterios de aceptación:**
+## Criterios de aceptación
 
-- [ ] Test: cada filtro por separado y combinados, y sin resultados.
-- [ ] Test: una posta que el visor no puede ver no aparece.
-- [ ] Feed, mapa, guardados y perfil llaman a `buscarPostas` (un grep de CI no encuentra otra consulta de listado).
+- [ ] **CA-MAPA-02-01** · Test: la celda se libera a los 30 días y no antes. (CU-MAPA-02-01)
+- [ ] **CA-MAPA-02-02** · Test: restaurar la cuenta dentro del plazo conserva la celda. (CU-MAPA-02-01)
 
+<!-- CARD-END id=MAPA-02 -->
+
+<!-- CARD-START id=MAPA-03 -->
+---
+id: MAPA-03
+titulo: "Parcelas por rectángulo visible"
+epica: MAPA
+tipo: api
+alcance: TFI
+horas: 1.5
+depende_de: [MAPA-01, PRIV-02]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### POST-10 — Compartir una posta
+# MAPA-03 — Parcelas por rectángulo visible
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** POST-02
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-20
+## Qué es
 
-**En el repo hoy:** no existe. Como el cliente es una SPA estática, las vistas previas de los enlaces no se generan.
+Devuelve las parcelas ocupadas dentro de un rectángulo con los datos mínimos para dibujarlas.
 
-**Historia:** Como usuario quiero compartir una posta fuera de la plataforma, para que llegue a más gente.
+## Ruta
 
-**El usuario puede:** copiar el enlace de una posta, compartirla por el menú nativo del celular, y ver una vista previa (título, foto, categoría) al pegar el enlace en un chat.
+- `GET /world/plots?x0&y0&x1&y1`
 
-**El sistema:**
+## Historias de usuario
 
-1. Un endpoint público `GET /compartir/postas/:id` devuelve HTML mínimo con las etiquetas Open Graph y redirige al cliente; lo usan los rastreadores.
-2. Solo se generan vistas previas de postas públicas (PRIV-01); una privada muestra una tarjeta genérica.
-3. Compartir no cuenta como vista ni como adhesión `difundir` salvo que el usuario la toque.
+- **HU-MAPA-03-01** · Como visitante quiero que el mapa cargue solo lo que estoy mirando, para que funcione fluido aunque haya miles de cuentas.
 
-**Se envía al usuario:** Un enlace y, al pegarlo, una vista previa con título, foto y categoría; toast "Enlace copiado".
+## Casos de uso
 
-**Criterios de aceptación:**
+### CU-MAPA-03-01 · Cargar una zona
+- **Historia:** HU-MAPA-03-01
+- **Actor:** Cliente
+- **Precondiciones:** Cámara sobre un rectángulo
+- **Flujo principal:**
+  1. Pide el rectángulo
+  2. Recibe las parcelas
+- **Flujos alternativos:**
+  - Rectángulo mayor al máximo: 400
+  - Cuenta privada: solo `@usuario` y `privada: true`
+- **Postcondiciones:** Las parcelas llegan
 
-- [ ] Test: el HTML trae `og:title`, `og:image` y `og:url` de una posta pública.
-- [ ] Test: una posta privada no filtra su título.
+## El sistema
 
+1. Cada parcela incluye posición, tipo de ocupante (persona, empresa, grupo), `@usuario` o slug, nombre visible, foto si es pública, conteo de postas vigentes y si es privada.
+2. Respuesta cacheable por rectángulo durante 30 segundos.
+
+## No hacer
+
+- Devolver atributos, biografía ni foto de cuentas privadas
+
+## Criterios de aceptación
+
+- [ ] **CA-MAPA-03-01** · Test: rectángulo mayor al máximo da 400. (CU-MAPA-03-01)
+- [ ] **CA-MAPA-03-02** · Test: una cuenta privada no expone foto, nombre ni atributos. (CU-MAPA-03-01)
+
+<!-- CARD-END id=MAPA-03 -->
+
+<!-- CARD-START id=MAPA-04 -->
 ---
+id: MAPA-04
+titulo: "Búsqueda en el mapa (API)"
+epica: MAPA
+tipo: api
+alcance: TFI
+horas: 1.5
+depende_de: [MAPA-03, POST-20, FUND-11]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# MAPA-04 — Búsqueda en el mapa (API)
 
-# ÉPICA SOC — Vínculos, mensajes y notificaciones
+## Qué es
 
-### SOC-01 — Seguir y dejar de seguir
+Busca por nombre, `@usuario`, valor de atributo visible y título de posta. Devuelve las cuentas que coinciden con las parcelas que deben resaltarse.
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 4 · **Depende de:** FUND-04, PERF-01
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-16
+## Ruta
 
-**En el repo hoy:** no existe. El README dice que en posta "no hay seguidores", pero también que "los vínculos existen para controlar visibilidad": este vínculo es el que cumple esa función, y es el que habilita PRIV-01 (postas para seguidores y para cercanos).
+- `GET /mapa/buscar?q=&attr=`
 
-**Historia:** Como usuario quiero seguir a personas, empresas y grupos que me interesan, para ver lo que publican y que ellos vean lo que yo permito.
+## Historias de usuario
 
-**Datos — tabla `vinculos` (una sola para todo tipo de relación entre usuarios, DRY con SOC-02):** `id`, `origen_id`, `destino_id` (FK a `users`, cascade), `tipo` (`sigue` | `cercano` | `bloqueo` | `silencio`), `estado` (`pendiente` | `aceptado`), `created_at`. Único `(origen_id, destino_id, tipo)`; `CHECK origen_id <> destino_id`; índice `(destino_id, tipo, estado)`. Migración `0014_vinculos` (reversible).
+- **HU-MAPA-04-01** · Como usuario quiero buscar en el mapa en lugar de en una lista, para encontrar cuentas y postas por lugar.
 
-**El usuario puede:**
+## Casos de uso
 
-1. Tocar **Seguir** en un perfil o en la tarjeta de una caja del mapa.
-2. Si la cuenta es pública, empezar a seguir de inmediato; si es privada (PRIV-02), enviar una solicitud y ver el botón **Solicitado**.
-3. Cancelar una solicitud o **Dejar de seguir**.
-4. Aceptar o rechazar las solicitudes que le llegan.
-5. Marcar a alguien seguido como **cercano** (lista de confianza que solo yo veo) o quitarlo de ahí.
+### CU-MAPA-04-01 · Buscar
+- **Historia:** HU-MAPA-04-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Envía `q` o `attr=clave:valor`
+  2. El servidor devuelve coincidencias agrupadas (cuentas, grupos, postas) con su parcela
+- **Flujos alternativos:**
+  - Sin coincidencias: lista vacía
+  - Límite de uso: 429
+- **Postcondiciones:** Resultados resaltables
 
-**El sistema:**
+## El sistema
 
-1. Un solo servicio `vincular(origen, destino, tipo)` y `desvincular`, idempotentes; los tipos comparten reglas.
-2. Nadie puede seguirse a sí mismo (400); seguir a quien te bloqueó devuelve 404 igual que si no existiera (SOC-02).
-3. Seguir una cuenta privada crea el vínculo `pendiente`; aceptar lo pasa a `aceptado`.
-4. Marcar cercano exige que el destino sea alguien que ya sigo, y el destino no se entera.
-5. Notifica al destino de un seguimiento nuevo o una solicitud (SOC-06).
-6. Aplica la política `seguir` (FUND-05).
-7. Al dar de baja una cuenta, sus vínculos se ocultan (no se borran hasta la purga).
+1. `q` tiene hasta 80 caracteres; devuelve hasta 50 resultados.
+2. Solo busca en contenido que el visor puede ver (PRIV-01).
+3. Aplica la política `mapa_buscar`.
 
-**Se envía al usuario:** 201/200 con el estado del vínculo (`sigue`, `pendiente`, `ninguno`); 404 si el destino no existe o lo bloqueó; 429 con `Retry-After`.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-MAPA-04-01** · Test: una búsqueda por atributo visible encuentra la cuenta; por atributo oculto no. (CU-MAPA-04-01)
+- [ ] **CA-MAPA-04-02** · Test: una cuenta privada no aparece por su contenido. (CU-MAPA-04-01)
 
-- [ ] Test: seguir público, seguir privado queda pendiente, aceptar y rechazar.
-- [ ] Test: autoseguimiento da 400; seguir a quien me bloqueó da 404.
-- [ ] Test: idempotencia y desvincular dos veces.
-- [ ] Test: `cercano` sin seguir antes da 400 y no notifica.
+<!-- CARD-END id=MAPA-04 -->
 
+<!-- CARD-START id=MAPA-05 -->
 ---
+id: MAPA-05
+titulo: "Sugerencias del buscador (API)"
+epica: MAPA
+tipo: api
+alcance: TFI
+horas: 1
+depende_de: [MAPA-04]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# MAPA-05 — Sugerencias del buscador (API)
 
-### SOC-02 — Bloquear y silenciar
+## Qué es
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** SOC-01
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-11, UI-20
+Devuelve hasta 4 sugerencias por grupo (atributos, cuentas y grupos, postas) para el panel bajo el buscador.
 
-**En el repo hoy:** no existe. Usa la misma tabla `vinculos` con `tipo = bloqueo` o `silencio`.
+## Ruta
 
-**Historia:** Como usuario quiero bloquear o silenciar a alguien, para protegerme del acoso y del ruido.
+- `GET /mapa/sugerencias?q=`
 
-**El usuario puede:**
+## Historias de usuario
 
-1. Bloquear a alguien desde su perfil, su caja o cualquiera de sus mensajes, y ver y deshacer su lista de bloqueados en Ajustes.
-2. Silenciar a alguien: dejar de ver sus postas en mi feed y sus avisos, sin que se entere y sin romper el vínculo.
+- **HU-MAPA-05-01** · Como usuario quiero ver sugerencias mientras escribo, para llegar más rápido a lo que busco.
 
-**El sistema:**
+## Casos de uso
 
-1. Al bloquear elimina los vínculos `sigue` y `cercano` en ambos sentidos.
-2. Un bloqueado **no puede**: ver mi perfil ni mis postas (le aparecen como inexistentes, 404), seguirme, adherir, escribir en mis postas, mandarme mensajes ni invitarme a grupos.
-3. En el mapa, mi caja sigue ocupando su lugar pero el bloqueado no puede abrirla ni encontrarla por búsqueda.
-4. Un solo predicado `bloqueadoEntre(a, b)` lo usan todos los servicios; ninguno vuelve a escribir la comparación.
-5. Silenciar oculta postas y notificaciones del silenciado solo para quien silencia.
-6. No notifica ni al bloqueado ni al silenciado.
+### CU-MAPA-05-01 · Ver sugerencias
+- **Historia:** HU-MAPA-05-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Escribió al menos 1 carácter
+- **Flujo principal:**
+  1. Pide sugerencias con 250 ms de espera
+  2. Recibe los tres grupos
+- **Flujos alternativos:**
+  - Sin coincidencias: grupos vacíos
+- **Postcondiciones:** Panel poblado
 
-**Se envía al usuario:** 200 con el estado; la lista de bloqueados y silenciados; toast "Bloqueaste a @usuario".
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-MAPA-05-01** · Test: cada grupo trae como máximo 4 elementos. (CU-MAPA-05-01)
 
-- [ ] Test: tras bloquear, cada acción listada da 404 o 403 según corresponda.
-- [ ] Test: bloquear borra los vínculos en ambos sentidos.
-- [ ] Test: el silenciado no aparece en mi feed pero sí en el de otros.
-- [ ] Test: el bloqueado no encuentra mi caja buscando en el mapa.
+<!-- CARD-END id=MAPA-05 -->
 
+<!-- CARD-START id=MAPA-06 -->
 ---
+id: MAPA-06
+titulo: "Cámara y zoom del lienzo"
+epica: MAPA
+tipo: cliente
+alcance: TFI
+horas: 1.5
+depende_de: [DIS-16]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-### SOC-03 — Seguidores, seguidos y contadores
+# MAPA-06 — Cámara y zoom del lienzo
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** SOC-01, PRIV-01
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-16
+## Qué es
 
-**En el repo hoy:** no existe. No hay vínculos entre usuarios (SOC-01) ni contadores.
+El lienzo tiene una cámara con posición y zoom, con límites, paneo con inercia y zoom hacia el puntero.
 
-**Historia:** Como usuario quiero ver quién sigue a quién, para conocer la red de una persona y gestionar mis solicitudes.
+## Historias de usuario
 
-**El usuario puede:** ver en un perfil cuántos seguidores y seguidos tiene, abrir la lista paginada de cada uno, y gestionar las solicitudes pendientes en `/solicitudes`.
+- **HU-MAPA-06-01** · Como usuario quiero mover y acercar el mapa con fluidez, para explorar la ciudad sin tirones.
 
-**El sistema:**
+## Casos de uso
 
-1. `GET /usuarios/:username/seguidores` y `/seguidos` paginados con `paginacion(c)`.
-2. Las listas y contadores de una cuenta privada solo los ve quien la sigue (PRIV-01); una cuenta pública los muestra a todos.
-3. Excluye cuentas dadas de baja y bloqueadas por el visor.
-4. Los contadores salen de una consulta agrupada, no de traer las filas.
-5. Reutiliza `perfilPublicoDe` para cada renglón de la lista.
+### CU-MAPA-06-01 · Explorar el mapa
+- **Historia:** HU-MAPA-06-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Mapa abierto
+- **Flujo principal:**
+  1. Arrastra
+  2. Gira la rueda o pellizca
+  3. La cámara responde
+- **Flujos alternativos:**
+  - `prefers-reduced-motion`: sin inercia ni zoom animado
+- **Postcondiciones:** El encuadre cambia
 
-**Se envía al usuario:** Las listas paginadas con el botón Seguir de cada persona y los contadores; 404 si la cuenta es privada y el visor no la sigue.
+## El sistema
 
-**Criterios de aceptación:**
+1. Zoom mínimo 0.3 y máximo 4; la cámara no sale de los límites de la grilla.
 
-- [ ] Test: paginación, contador correcto y bloqueados excluidos.
-- [ ] Test: una cuenta privada no muestra sus listas a un desconocido.
+## Criterios de aceptación
 
----
+- [ ] **CA-MAPA-06-01** · Test: el zoom se acota a los límites. (CU-MAPA-06-01)
+- [ ] **CA-MAPA-06-02** · Test: con `reduced-motion` el desplazamiento es inmediato. (CU-MAPA-06-01)
+- [ ] **CA-MAPA-06-03** · Medición: 60 fps con 500 cubos visibles en un celular de gama media. (CU-MAPA-06-01)
 
-### SOC-04 — Feed "Siguiendo"
+<!-- CARD-END id=MAPA-06 -->
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** POST-09, SOC-01, PRIV-01
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-07
+<!-- CARD-START id=MAPA-07 -->
+---
+id: MAPA-07
+titulo: "Carga de zonas en el cliente"
+epica: MAPA
+tipo: cliente
+alcance: TFI
+horas: 1
+depende_de: [MAPA-03, MAPA-06]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-**En el repo hoy:** el feed es global; no hay vista personalizada.
+# MAPA-07 — Carga de zonas en el cliente
 
-**Historia:** Como usuario quiero un feed con lo de mi gente, para no perderme lo que publican.
+## Qué es
 
-**El usuario puede:** alternar en `/feed` entre **Todo** y **Siguiendo**; en Siguiendo ve las postas de las personas, empresas y grupos que sigue, y de los grupos de los que es miembro.
+El cliente pide solo los rectángulos que entran en pantalla, con caché y espera de 150 ms al mover.
 
-**El sistema:**
+## Historias de usuario
 
-1. Es un filtro más de `buscarPostas` (`origen: siguiendo`); no hay consulta aparte.
-2. Excluye silenciados y bloqueados; incluye las postas de visibilidad `seguidores` o `cercanos` a las que el usuario tiene acceso (PRIV-01).
-3. Sin sesión, la pestaña Siguiendo invita a iniciar sesión; sin nadie seguido, sugiere cajas del mapa cercanas (MAPA-07).
+- **HU-MAPA-07-01** · Como usuario quiero que las cuentas aparezcan a medida que me muevo, para no esperar a que cargue todo.
 
-**Se envía al usuario:** El feed filtrado con la pestaña activa; un estado vacío con sugerencias si no sigue a nadie.
+## Casos de uso
 
-**Criterios de aceptación:**
+### CU-MAPA-07-01 · Descubrir zonas nuevas
+- **Historia:** HU-MAPA-07-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Mapa abierto
+- **Flujo principal:**
+  1. Mueve la cámara
+  2. El cliente pide solo lo que falta
+- **Flujos alternativos:**
+  - Falla una zona: aviso discreto con **Reintentar**, el resto sigue usable
+- **Postcondiciones:** Zona cargada y cacheada
 
-- [ ] Test: solo aparecen postas de quienes sigo, sin silenciados.
-- [ ] Test: una posta para cercanos aparece solo si estoy en esa lista.
+## Criterios de aceptación
 
----
+- [ ] **CA-MAPA-07-01** · Test: una zona ya cargada no se vuelve a pedir. (CU-MAPA-07-01)
+- [ ] **CA-MAPA-07-02** · Test: el fallo de una zona muestra el aviso y no rompe el lienzo. (CU-MAPA-07-01)
 
-### SOC-05 — Mensajes directos (y tabla única de mensajes)
+<!-- CARD-END id=MAPA-07 -->
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 5 · **Depende de:** SOC-02, PRIV-02, SOC-06
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-13
+<!-- CARD-START id=MAPA-08 -->
+---
+id: MAPA-08
+titulo: "Hover y selección de cubos"
+epica: MAPA
+tipo: cliente
+alcance: TFI
+horas: 1
+depende_de: [DIS-16, MAPA-06]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-**En el repo hoy:** solo existe la conversación pública de cada posta (`posta_mensajes`). No hay mensajes privados.
+# MAPA-08 — Hover y selección de cubos
 
-**Historia:** Como usuario quiero escribirle en privado a alguien, para coordinar sin exponer la charla en la posta.
+## Qué es
 
-**Datos:** tabla única `mensajes` (`id`, `contexto_tipo` = `posta` | `directo` | `grupo`, `contexto_id`, `autor_id`, `cuerpo`, `editado_at`, `deleted_at`, `created_at`) que **absorbe `posta_mensajes`**; tabla `conversaciones` (`id`, `a_id`, `b_id`, `ultimo_mensaje_at`; único por par ordenado) y `conversacion_lecturas` (`conversacion_id`, `user_id`, `leido_hasta`). Migración `0016_mensajes` (reversible, copia y luego elimina `posta_mensajes`).
+Señalar un cubo lo levanta; hacer clic o tocar lo selecciona y abre su tarjeta.
 
-**El usuario puede:**
+## Historias de usuario
 
-1. Abrir un chat desde un perfil o una caja (**Enviar mensaje**), ver su bandeja `/mensajes` con no leídos y escribir.
-2. Editar (15 minutos) o borrar sus mensajes; ver "leído".
-3. Silenciar una conversación o eliminarla de su bandeja.
+- **HU-MAPA-08-01** · Como usuario quiero que los cubos respondan al puntero, para saber qué estoy señalando y abrirlo.
 
-**El sistema:**
+## Casos de uso
 
-1. Un solo servicio de mensajes para posta, directo y grupo (POST-08, GRUP-02); cambia el contexto, no la lógica.
-2. Respeta `mensajes_de` (PRIV-02): `todos`, `seguidos` o `nadie`; y los bloqueos (SOC-02), sin decir cuál fue la causa del rechazo.
-3. Un primer mensaje a alguien que no me sigue queda como **solicitud de mensaje** hasta que responde.
-4. Devuelve el contexto de la conversación de forma paginada (cursor por fecha).
-5. Notifica un mensaje nuevo (SOC-06) sin repetir el aviso si ya hay uno sin leer de esa conversación.
-6. Política `mensaje` (FUND-05); cuerpo de 1 a 1000 caracteres (`MENSAJE_LIMITS`).
-7. Un mensaje ajeno es 404, no 403 (FUND-04).
+### CU-MAPA-08-01 · Seleccionar un cubo
+- **Historia:** HU-MAPA-08-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Cubo visible
+- **Flujo principal:**
+  1. Hace clic o toca
+  2. El cubo queda levantado con contorno
+  3. Se abre la tarjeta de la cuenta
+- **Flujos alternativos:**
+  - Clic en suelo vacío: cierra la tarjeta
+  - Mantener presionado o clic derecho: navega al perfil
+- **Postcondiciones:** Un solo cubo seleccionado
 
-**Se envía al usuario:** el mensaje; la bandeja con último mensaje y cantidad no leída; 404 si la conversación no es suya; 403 si el destinatario no acepta mensajes (mismo texto para bloqueo y para configuración).
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-MAPA-08-01** · Test: clic selecciona y abre la tarjeta; clic en el suelo la cierra. (CU-MAPA-08-01)
+- [ ] **CA-MAPA-08-02** · Test: el área de clic incluye la elevación del cubo. (CU-MAPA-08-01)
 
-- [ ] Test: enviar, listar paginado, marcar leído, borrar propio y ajeno (404).
-- [ ] Test: `mensajes_de = nadie` y bloqueo dan la misma respuesta.
-- [ ] Test: la migración conserva los mensajes de las postas.
-- [ ] Un solo servicio atiende los tres contextos.
+<!-- CARD-END id=MAPA-08 -->
 
+<!-- CARD-START id=MAPA-09 -->
+---
+id: MAPA-09
+titulo: "Teclado y accesibilidad del lienzo"
+epica: MAPA
+tipo: cliente
+alcance: TFI
+horas: 1
+depende_de: [MAPA-08]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### SOC-06 — Notificaciones
+# MAPA-09 — Teclado y accesibilidad del lienzo
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 4 · **Depende de:** FUND-04, SOC-01
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-12
+## Qué es
 
-**En el repo hoy:** no existe. El tablero en vivo se dio de baja (CHANGELOG 2026.09.27) y no hay canal de tiempo real; ver INFRA-04.
+El lienzo es operable con teclado y tiene una lista oculta visualmente con las cuentas visibles para lectores de pantalla.
 
-**Historia:** Como usuario quiero enterarme de lo que pasa con mis postas y mi gente, para volver cuando importa.
+## Historias de usuario
 
-**Datos — tabla `notificaciones`:** `id`, `user_id` (destinatario), `tipo` (`seguidor_nuevo`, `solicitud_seguimiento`, `solicitud_aceptada`, `adhesion`, `mensaje_posta`, `mensaje_directo`, `resuelta`, `invitacion_grupo`, `solicitud_grupo`, `moderacion`), `actor_id` (nullable), `objeto_tipo`, `objeto_id`, `agrupa_clave` (para juntar avisos parecidos), `leida_at`, `created_at`. Índice `(user_id, leida_at, created_at)`. Migración `0015_notificaciones` (reversible).
+- **HU-MAPA-09-01** · Como persona que usa teclado o lector de pantalla quiero operar el mapa, para no quedar afuera.
 
-**El usuario puede:**
+## Casos de uso
 
-1. Ver un icono con el número de avisos sin leer y abrir la lista `/notificaciones`.
-2. Tocar un aviso para ir directo a lo que lo causó; marcarlo, o todos, como leídos.
-3. Elegir de qué tipos quiere recibir aviso, y por qué canal (en la app, email), en Ajustes (PERF-05).
+### CU-MAPA-09-01 · Navegar con teclado
+- **Historia:** HU-MAPA-09-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Lienzo enfocado
+- **Flujo principal:**
+  1. Flechas: selecciona el cubo más cercano en esa dirección
+  2. `Enter`: abre la tarjeta
+  3. `Esc`: la cierra
+  4. `+` y `-`: zoom
+  5. `0`: va a mi cubo
+  6. `/`: enfoca el buscador del header
+- **Postcondiciones:** Se opera sin mouse
 
-**El sistema:**
+## El sistema
 
-1. Un solo servicio `notificar({destinatario, tipo, actor, objeto})` que todos los módulos llaman; nadie inserta en la tabla a mano.
-2. No notifica al propio autor de la acción, a los bloqueados ni a los silenciados.
-3. Agrupa avisos parecidos en poco tiempo ("3 personas se sumaron a tu posta").
-4. Respeta las preferencias guardadas en `user_ajustes` (PRIV-02).
-5. Entrega hasta que exista tiempo real (INFRA-04) por consulta periódica del contador cada 30 segundos, solo con la pestaña visible.
-6. Retiene 90 días; un job borra lo anterior (INFRA-02).
+1. El lienzo tiene `role="application"` y `aria-live="polite"` para anunciar la selección.
+2. La lista oculta no incluye datos de cuentas privadas.
 
-**Se envía al usuario:** la lista paginada con `{tipo, actor, objeto, leida, created_at}`; `GET /notificaciones/contador` con un entero; 404 si intenta marcar una ajena.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-MAPA-09-01** · Test: las flechas seleccionan el cubo más cercano. (CU-MAPA-09-01)
+- [ ] **CA-MAPA-09-02** · Test: la lista oculta tiene los mismos cubos que el canvas y no expone cuentas privadas. (CU-MAPA-09-01)
 
-- [ ] Test: cada evento genera su aviso una sola vez.
-- [ ] Test: no se notifica a uno mismo ni a un bloqueado.
-- [ ] Test: agrupación, marcar leída y "marcar todas".
-- [ ] Test: una preferencia desactivada corta el aviso.
+<!-- CARD-END id=MAPA-09 -->
 
+<!-- CARD-START id=MAPA-10 -->
 ---
-
-# ÉPICA PRIV — Privacidad
+id: MAPA-10
+titulo: "Gestos táctiles del lienzo"
+epica: MAPA
+tipo: cliente
+alcance: Ext
+horas: 1
+depende_de: [MAPA-06]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-### PRIV-01 — Visibilidad de postas, perfiles y grupos
+# MAPA-10 — Gestos táctiles del lienzo
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 5 · **Depende de:** SOC-01, GRUP-02
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-10, UI-06
+## Qué es
 
-**En el repo hoy:** todo es público (README: privacidad "en diseño"). Toda consulta que muestra contenido asume que cualquiera lo ve.
+Arrastre para desplazar, pellizco para zoom, doble toque para acercar, mantener presionado para abrir el perfil.
 
-**Historia:** Como usuario quiero decidir quién ve cada cosa mía, para publicar sin exponerme a todo el mundo.
+## Historias de usuario
 
-**Datos:** columna `visibilidad` en `postas` (`publica` | `seguidores` | `cercanos` | `grupo` | `solo_yo`), en `users` (`publico` | `seguidores` | `privado`) y en `grupos` (`publico` | `privado`). Migración `0017_visibilidad` (reversible, todo lo existente queda `publica`).
+- **HU-MAPA-10-01** · Como usuario de celular quiero usar el mapa con los dedos, para recorrerlo sin botones.
 
-**El usuario puede:**
+## Casos de uso
 
-1. Elegir la visibilidad al crear o editar una posta; el valor por defecto sale de sus ajustes (PRIV-02).
-2. Marcar su perfil como público, solo para seguidores o privado.
-3. Ver un candado en lo que no es público, y que sus seguidores/cercanos vean lo que les corresponde.
+### CU-MAPA-10-01 · Usar gestos
+- **Historia:** HU-MAPA-10-01
+- **Actor:** Usuario móvil
+- **Precondiciones:** Mapa abierto
+- **Flujo principal:**
+  1. Arrastra
+  2. Pellizca
+  3. Toca dos veces
+- **Flujos alternativos:**
+  - Gestos fuera del lienzo no se interceptan
+- **Postcondiciones:** El encuadre responde
 
-**El sistema:**
+## Criterios de aceptación
 
-1. **Un único predicado** `visiblePara(visor)` (fragmento SQL) y `puedeVer(visor, recurso)` (para uno solo). Feed, mapa, búsqueda, guardados, perfiles, contadores y notificaciones lo usan; ningún servicio escribe la condición por su cuenta.
-2. Reglas: `publica` la ve cualquiera; `seguidores` quien sigue al autor (aceptado); `cercanos` quien está en su lista; `grupo` los miembros activos; `solo_yo` el autor. El autor y el admin siempre ven.
-3. Lo que el visor no puede ver responde **404**, igual que lo inexistente.
-4. Un perfil privado en el mapa mantiene su caja pero solo muestra un candado y "cuenta privada": sin foto, bio ni atributos ni postas, y no participa de la búsqueda.
-5. Un contador (`n_postas`) cuenta solo lo que el visor puede ver.
-6. Cambiar de `publica` a algo más restrictivo aplica de inmediato a lo ya publicado.
+- [ ] **CA-MAPA-10-01** · Prueba manual en celular: los cuatro gestos funcionan. (CU-MAPA-10-01)
 
-**Se envía al usuario:** el recurso o 404; en el perfil privado, un estado con el botón **Seguir** o **Solicitar**.
+<!-- CARD-END id=MAPA-10 -->
 
-**Criterios de aceptación:**
+<!-- CARD-START id=MAPA-11 -->
+---
+id: MAPA-11
+titulo: "Estado del mapa en la URL"
+epica: MAPA
+tipo: cliente
+alcance: Ext
+horas: 1
+depende_de: [MAPA-06, MAPA-04]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-- [ ] Test por nivel de visibilidad × tipo de visor (anónimo, ajeno, seguidor, cercano, miembro, autor, admin).
-- [ ] Test: feed, mapa y búsqueda excluyen lo no visible; los contadores coinciden.
-- [ ] Un grep de CI no encuentra comparaciones de visibilidad fuera del predicado.
-- [ ] La migración deja todo lo existente público y reversible.
+# MAPA-11 — Estado del mapa en la URL
 
----
+## Qué es
 
-### PRIV-02 — Ajustes de privacidad y de la cuenta
+La URL refleja `x`, `y`, `z`, `q`, `attr` y `caja`; abrir una URL reproduce la vista. No hay botón de compartir.
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** PRIV-01, PERF-05
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-11
+## Historias de usuario
 
-**En el repo hoy:** no existe. Los datos de una persona que sí controla hoy son atributos con `visible` (PERF-03).
+- **HU-MAPA-11-01** · Como persona que quiere mostrar un lugar del mapa quiero compartir la dirección de la página, para que otra persona vea lo mismo.
 
-**Historia:** Como usuario quiero controlar quién me sigue, me escribe y me encuentra, para sentirme seguro en la plataforma.
+## Casos de uso
 
-**Datos:** tabla `user_ajustes` (`user_id` PK, `valores` jsonb validado con un esquema compartido); un solo lugar para privacidad y para preferencias de avisos. Migración `0018_ajustes`.
+### CU-MAPA-11-01 · Compartir una vista
+- **Historia:** HU-MAPA-11-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Mueve o busca
+  2. La URL cambia con `replaceState`
+  3. Copia la dirección
+  4. Otra persona la abre
+- **Flujos alternativos:**
+  - Parámetro inválido: se ignora
+- **Postcondiciones:** Misma vista
 
-**El usuario puede:**
+## El sistema
 
-1. Hacer su cuenta privada (aprobar a quien lo sigue) o pública.
-2. Elegir quién le puede escribir (`todos`, `seguidos`, `nadie`).
-3. Elegir si aparece en la búsqueda del mapa y si su caja muestra foto y bio.
-4. Elegir la visibilidad por defecto de sus postas nuevas.
-5. Elegir qué avisos recibe (SOC-06).
+1. Seleccionar una cuenta usa `pushState` para que Atrás la cierre.
 
-**El sistema:**
+## No hacer
 
-1. `GET` y `PATCH /me/ajustes` con validación del esquema compartido (FUND-02); un campo desconocido es 400.
-2. Cada ajuste tiene un valor por defecto en `shared`; una fila ausente equivale a los valores por defecto.
-3. Pasar de pública a privada convierte los seguidores actuales en aceptados (no los expulsa).
-4. Los servicios leen los ajustes por una sola función; no consultan el jsonb por su cuenta.
+- Agregar un botón de compartir en el mapa
 
-**Se envía al usuario:** Los ajustes guardados con toast; 400 con el campo si un valor es inválido.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-MAPA-11-01** · Test: cada parámetro ubica la cámara; uno inválido se ignora. (CU-MAPA-11-01)
+- [ ] **CA-MAPA-11-02** · Test: mover el mapa no agrega entradas al historial. (CU-MAPA-11-01)
 
-- [ ] Test: un ajuste inválido da 400 con el campo.
-- [ ] Test: `aparece_en_busqueda = false` saca la caja de los resultados sin sacarla del mapa.
-- [ ] Test: hacer privada la cuenta conserva a los seguidores actuales.
+<!-- CARD-END id=MAPA-11 -->
 
+<!-- CARD-START id=MAPA-12 -->
+---
+id: MAPA-12
+titulo: "Cuentas vecinas de una parcela"
+epica: MAPA
+tipo: api
+alcance: Ext
+horas: 1
+depende_de: [MAPA-03]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### PRIV-03 — Descargar mis datos
+# MAPA-12 — Cuentas vecinas de una parcela
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** AUTH-12, PRIV-01
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-11
+## Qué es
 
-**En el repo hoy:** no existe. No hay exportación de datos de ninguna clase.
+Devuelve las cuentas de las ocho celdas que rodean una parcela.
 
-**Historia:** Como usuario quiero llevarme una copia de mis datos, para tener control sobre lo que la plataforma guarda de mí.
+## Ruta
 
-**El usuario puede:** pedir desde Ajustes una copia de sus datos (perfil, atributos, postas, mensajes que escribió, vínculos, guardados) y descargarla como un archivo JSON.
+- `GET /world/plots/vecinas?x&y`
 
-**El sistema:**
+## Historias de usuario
 
-1. Exige la contraseña actual para pedirla.
-2. Genera el archivo en un job y avisa cuando está lista (SOC-06); el enlace de descarga vence a las 24 horas y es de un solo usuario.
-3. No incluye datos de terceros (mensajes de otros, emails ajenos) ni hashes ni tokens.
-4. Máximo una solicitud por día.
+- **HU-MAPA-12-01** · Como persona que abrió una cuenta quiero ver quién vive alrededor, para descubrir cuentas cercanas.
 
-**Se envía al usuario:** Un aviso "Tu archivo está listo" con el enlace de descarga por 24 horas; 403 si la contraseña no coincide; 429 si ya pidió uno hoy.
+## Casos de uso
 
-**Criterios de aceptación:**
+### CU-MAPA-12-01 · Ver vecinas
+- **Historia:** HU-MAPA-12-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Cuenta seleccionada
+- **Flujo principal:**
+  1. La tarjeta pide las vecinas
+  2. Muestra hasta 4 avatares
+- **Flujos alternativos:**
+  - Sin vecinas: fila oculta
+- **Postcondiciones:** Tocar una vecina la selecciona
 
-- [ ] Test: el archivo no contiene `pass_hash`, `token_hash` ni datos de otra cuenta.
-- [ ] Test: un segundo pedido el mismo día da 429.
+## Criterios de aceptación
 
-**Decisión (2026-09-29):** generación al momento en vez de job pesado — `POST /me/datos` verifica la clave, arma el JSON y lo guarda en `payload` de un token `datos_export` (tabla única `tokens`, TTL 24 h, lo purga INFRA-02); el enlace `GET /me/datos?token=` exige sesión del mismo usuario (ajeno → 404). Sin terceros/hashes/tokens en la copia; 1/día con 429 + `Retry-After`. Botón en `/ajustes → Datos` (`ExportarDatos.svelte`).
+- [ ] **CA-MAPA-12-01** · Test: respeta bordes y celdas libres. (CU-MAPA-12-01)
 
----
+<!-- CARD-END id=MAPA-12 -->
 
-# ÉPICA MOD — Moderación
+<!-- CARD-START id=MAPA-13 -->
+---
+id: MAPA-13
+titulo: "Sugerencias por atributos en común"
+epica: MAPA
+tipo: api
+alcance: Ext
+horas: 1
+depende_de: [MAPA-04, SOC-05]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-### MOD-01 — Reportar contenido (tabla única)
+# MAPA-13 — Sugerencias por atributos en común
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-02, FUND-05
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-20
+## Qué es
 
-**En el repo hoy:** `POST /postas/:id/reportar` (`services/reportes.ts`) guarda en `posta_reportes` un motivo de texto libre de 1–200 caracteres, con estados `pendiente`, `revisado`, `descartado`, único por `(posta, reportero)`. Solo se puede reportar una posta.
+Si la cuenta seleccionada comparte un atributo visible con la del visor, la tarjeta lo menciona.
 
-**Historia:** Como usuario quiero reportar contenido o cuentas que rompen las normas, para que la comunidad se mantenga sana.
+## Historias de usuario
 
-**El usuario puede:** reportar una posta, un perfil, un grupo o un mensaje, eligiendo un motivo de una lista (`spam`, `estafa`, `acoso`, `contenido_sexual`, `violencia`, `datos_personales`, `otro`) y sumando un detalle opcional de hasta 200 caracteres.
+- **HU-MAPA-13-01** · Como usuario quiero ver qué tengo en común con una cuenta, para descubrir afinidades.
 
-**El sistema:**
+## Casos de uso
 
-1. Una tabla `reportes` (`objeto_tipo`, `objeto_id`, `reportero_id`, `motivo`, `detalle`, `estado`) que **absorbe `posta_reportes`**; único `(objeto_tipo, objeto_id, reportero_id)`. Migración `0019_reportes` reversible.
-2. `POST /reportes` reemplaza al endpoint por posta (que sigue respondiendo igual hasta migrar el cliente).
-3. Reportar es idempotente; no se puede reportar lo propio.
-4. Política `reportar`; el reportero no se entera del resultado más que por su notificación (SOC-06).
-5. Cuando un objeto acumula N reportes distintos se oculta preventivamente hasta revisión (**PENDIENTE decidir N**).
-6. `motivo_reporte` sale del enum compartido (FUND-02).
+### CU-MAPA-13-01 · Ver afinidades
+- **Historia:** HU-MAPA-13-01
+- **Actor:** Usuario con sesión
+- **Precondiciones:** Cuenta seleccionada
+- **Flujo principal:**
+  1. La tarjeta compara atributos visibles
+- **Flujos alternativos:**
+  - Sin atributos en común: nada
+- **Postcondiciones:** Se muestra «También vive en Palermo»
 
-**Se envía al usuario:** 201 la primera vez, 200 si ya lo reportó; 400 con el campo; toast "Gracias, lo vamos a revisar".
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-MAPA-13-01** · Test: excluye cuentas bloqueadas o silenciadas. (CU-MAPA-13-01)
 
-- [ ] Test: reportar cada tipo de objeto, idempotencia, autorreporte da 400.
-- [ ] Test: la migración conserva los reportes y sus estados.
-- [ ] Test: el ocultamiento preventivo se levanta al descartar.
+<!-- CARD-END id=MAPA-13 -->
 
+<!-- CARD-START id=GRUP-01 -->
+---
+id: GRUP-01
+titulo: "Crear un grupo"
+epica: GRUP
+tipo: api
+alcance: TFI
+horas: 1.5
+depende_de: [MAPA-01, FUND-07]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### MOD-02 — Cola de moderación y suspensiones
+# GRUP-01 — Crear un grupo
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 4 · **Depende de:** MOD-01, ADM-01
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-17
+## Qué es
 
-**En el repo hoy:** `GET /admin/reportes` y `PATCH /admin/reportes/:id` cambian el estado. **No existe suspensión:** `users` solo tiene `deleted`, aunque FUND-04, AUTH-03 y AUTH-05 hablan de cuentas suspendidas.
+Un grupo es una cuenta colectiva con `slug`, nombre, descripción, foto, visibilidad (pública o privada) y su propia parcela.
 
-**Historia:** Como administrador quiero revisar reportes y actuar, para retirar contenido dañino y frenar a quien reincide.
+## Ruta
 
-**Datos:** `users.suspendido_hasta` (timestamp, nullable) y `users.suspension_motivo`; `reportes.resuelto_por`, `resuelto_at`, `accion`. Migración `0020_suspension`.
+- `POST /grupos`
 
-**El administrador puede:**
+## Historias de usuario
 
-1. Ver la cola de reportes pendientes agrupados por objeto, con el contenido, el motivo, cuántos reportes tiene y el historial del autor.
-2. Elegir una acción: **descartar**, **ocultar el contenido**, **advertir** al autor, **suspender** la cuenta por un plazo o **dar de baja**.
-3. Restaurar un contenido oculto o levantar una suspensión.
+- **HU-GRUP-01-01** · Como usuario quiero crear un grupo con su propio lugar en el mapa, para organizar una comunidad.
 
-**El sistema:**
+## Casos de uso
 
-1. Cada acción cierra todos los reportes del objeto y registra quién, cuándo y qué (MOD-03).
-2. Suspender revoca las sesiones del usuario (`tokens`), le impide iniciar sesión hasta el plazo y le muestra el motivo al intentar entrar; su caja sigue en el mapa pero sin contenido.
-3. Advertir y suspender notifican al afectado (SOC-06, tipo `moderacion`).
-4. Solo `admin` accede (guard de rol, FUND-04); un admin no puede actuar sobre sí mismo ni sobre otro admin.
+### CU-GRUP-01-01 · Crear un grupo
+- **Historia:** HU-GRUP-01-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Envía nombre, `slug`, descripción y visibilidad
+  2. Se crea el grupo y su parcela
+  3. El creador queda como fundador
+- **Flujos alternativos:**
+  - `slug` ocupado: 409 con sugerencia
+  - `slug` inválido: 400
+- **Postcondiciones:** Grupo creado con parcela
 
-**Se envía al usuario afectado:** el aviso con el motivo; al intentar entrar suspendido, 403 con `{code: 'suspendida', hasta}`.
+## El sistema
 
-**Criterios de aceptación:**
+1. Un grupo nunca existe sin parcela.
 
-- [ ] Test: cada acción cambia el estado del objeto y de los reportes.
-- [ ] Test: suspendido no inicia sesión ni conserva sesiones; al vencer la suspensión vuelve a entrar.
-- [ ] Test: un admin no puede suspender a otro admin.
+## Criterios de aceptación
 
+- [ ] **CA-GRUP-01-01** · Test: alta con parcela y fundador. (CU-GRUP-01-01)
+- [ ] **CA-GRUP-01-02** · Test: `slug` duplicado da 409 con sugerencia. (CU-GRUP-01-01)
+
+<!-- CARD-END id=GRUP-01 -->
+
+<!-- CARD-START id=GRUP-02 -->
 ---
+id: GRUP-02
+titulo: "Editar un grupo"
+epica: GRUP
+tipo: api
+alcance: TFI
+horas: 0.5
+depende_de: [GRUP-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# GRUP-02 — Editar un grupo
 
-### MOD-03 — Auditoría de acciones administrativas
+## Qué es
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** ADM-01
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-17
+Un administrador del grupo edita nombre, descripción, foto y visibilidad.
 
-**En el repo hoy:** cambiar rol y dar de baja escriben una línea de log (`console.info` con `evento`, `userId`, `actor`, `ip`) que se pierde con el proceso.
+## Ruta
 
-**Historia:** Como administrador quiero un registro inalterable de lo que se hizo, para rendir cuentas y detectar abusos.
+- `PATCH /grupos/:slug`
 
-**El administrador puede:** ver en `/admin/auditoria` quién hizo qué, sobre quién, cuándo y desde qué IP, filtrando por acción, actor y fecha.
+## Historias de usuario
 
-**El sistema:**
+- **HU-GRUP-02-01** · Como administrador de un grupo quiero editarlo, para mantener su información al día.
 
-1. Tabla `auditoria` (`actor_id`, `accion`, `objeto_tipo`, `objeto_id`, `detalle` jsonb, `ip`, `created_at`), solo de inserción: no hay endpoint para editar ni borrar.
-2. Un helper `auditar(c, accion, objeto, detalle)` que llaman todos los servicios administrativos; reemplaza a los `console.info` sueltos.
-3. Retención mínima de 1 año.
+## Casos de uso
 
-**Se envía al usuario:** Nada para el usuario común; el administrador ve la lista paginada de acciones con sus filtros.
+### CU-GRUP-02-01 · Editar el grupo
+- **Historia:** HU-GRUP-02-01
+- **Actor:** Administrador del grupo
+- **Precondiciones:** Es admin o fundador
+- **Flujo principal:**
+  1. Modifica y guarda
+- **Flujos alternativos:**
+  - Sin permiso: 403
+- **Postcondiciones:** Grupo actualizado
 
-**Criterios de aceptación:**
+## Criterios de aceptación
 
-- [ ] Test: cambiar rol, baja, suspender y resolver reporte dejan cada uno su registro.
-- [ ] Test: ningún endpoint modifica `auditoria`.
+- [ ] **CA-GRUP-02-01** · Test: un miembro común recibe 403. (CU-GRUP-02-01)
 
+<!-- CARD-END id=GRUP-02 -->
+
+<!-- CARD-START id=GRUP-03 -->
+---
+id: GRUP-03
+titulo: "Dar de baja un grupo"
+epica: GRUP
+tipo: api
+alcance: Ext
+horas: 0.5
+depende_de: [GRUP-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-# ÉPICA ADM — Administración
+# GRUP-03 — Dar de baja un grupo
 
-### ADM-01 — Administrar usuarios y roles
+## Qué es
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-04
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-17
+Solo el fundador puede dar de baja el grupo; la parcela queda reservada y las postas se ocultan.
 
-**En el repo hoy:** `GET /admin/users` (paginado, sin buscador), `PATCH /admin/users/:id/rol` (`admin` | `user`, con freno al último admin: 409) y `DELETE /admin/users/:id` (baja lógica, 204); `routes/admin/+page.svelte` y `features/admin/api.ts`. El chequeo de rol se repite por ruta y la paginación se lee a mano.
+## Ruta
 
-**Historia:** Como administrador quiero gestionar usuarios y roles, para mantener la plataforma en orden.
+- `DELETE /grupos/:slug`
 
-**El administrador puede:**
+## Historias de usuario
 
-1. Entrar a `/admin` (solo con rol `admin`) y ver la lista paginada de usuarios con username, email, rol, tipo de cuenta y fecha de alta.
-2. Buscar por username o email, y filtrar por rol y por estado.
-3. Cambiar el rol de un usuario.
-4. Dar de baja a un usuario tras una confirmación, y restaurarlo.
+- **HU-GRUP-03-01** · Como fundador quiero dar de baja mi grupo, para cerrarlo cuando ya no se use.
 
-**El sistema:**
+## Casos de uso
 
-1. Un solo guard `requerirRol('admin')` para todo `/admin/*` (FUND-04) y `paginacion(c)` (FUND-03).
-2. Frena con 409 dejar el sistema sin admin, o que un admin se quite el rol a sí mismo por error.
-3. Dar de baja revoca las sesiones (`tokens`) y oculta el perfil, las postas y la caja (AUTH-12, MAPA-01).
-4. Registra cada acción (MOD-03 cuando exista; hasta entonces, log estructurado).
-5. Nunca devuelve `pass_hash`, tokens ni teléfono sin verificar.
+### CU-GRUP-03-01 · Dar de baja
+- **Historia:** HU-GRUP-03-01
+- **Actor:** Fundador
+- **Precondiciones:** Es el fundador
+- **Flujo principal:**
+  1. Confirma
+- **Flujos alternativos:**
+  - Otro rol: 403
+- **Postcondiciones:** Grupo oculto
 
-**Se envía al administrador:** la lista con `X-Total-Count`; 200 con la fila; 204 en la baja; 403 si no es admin; 409 con el motivo.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-GRUP-03-01** · Test: solo el fundador puede. (CU-GRUP-03-01)
 
-- [ ] Test: un `user` recibe 403 en todas las rutas de `/admin/*` (suite de conformidad, FUND-06).
-- [ ] Test: el último admin no puede perder el rol ni darse de baja.
-- [ ] Test: buscador y filtros; la respuesta no trae campos sensibles.
+<!-- CARD-END id=GRUP-03 -->
 
+<!-- CARD-START id=GRUP-04 -->
 ---
+id: GRUP-04
+titulo: "Unirse a un grupo o solicitar ingreso"
+epica: GRUP
+tipo: api
+alcance: TFI
+horas: 1
+depende_de: [GRUP-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# GRUP-04 — Unirse a un grupo o solicitar ingreso
 
-# ÉPICA MED — Medios
+## Qué es
 
-### MED-01 — Subir fotos (perfil, posta y grupo)
+En un grupo público se ingresa directo; en uno privado se envía una solicitud que un administrador resuelve.
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 5 · **Depende de:** FUND-04, FUND-05
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-09, UI-11
+## Ruta
 
-**En el repo hoy:** las fotos son URLs externas http/https de hasta 500 caracteres (`foto_url`, `postas.foto`, items `image`). La caja del mapa las dibuja en el canvas con `crossOrigin`; si el sitio de origen no manda CORS, la caja queda con tinta plena. Nada garantiza que la imagen siga existiendo.
+- `POST /grupos/:slug/miembros`
 
-**Historia:** Como usuario quiero subir mis propias fotos, para no depender de enlaces externos que se rompen.
+## Historias de usuario
 
-**El usuario puede:**
+- **HU-GRUP-04-01** · Como usuario quiero unirme a un grupo, para participar en su comunidad.
 
-1. Elegir una imagen de su dispositivo (o sacar la foto en el celular) para su perfil, su posta o su grupo; recortarla y ver la vista previa.
-2. Seguir pegando una URL mientras exista la opción (se descarga y se guarda como propia).
-3. Quitar la imagen.
+## Casos de uso
 
-**El sistema:**
+### CU-GRUP-04-01 · Unirse
+- **Historia:** HU-GRUP-04-01
+- **Actor:** Usuario
+- **Precondiciones:** Grupo visible para él
+- **Flujo principal:**
+  1. Toca **Unirme**
+- **Flujos alternativos:**
+  - Grupo privado: queda solicitud pendiente
+  - Ya es miembro: 200
+- **Postcondiciones:** Miembro o solicitud pendiente
 
-1. `POST /medios` recibe `multipart`, exige sesión y política `subir`; acepta JPEG, PNG y WebP hasta 5 MB.
-2. Valida el tipo por el contenido (firma del archivo), no por la extensión ni el `Content-Type`.
-3. Reencoda a WebP, quita metadatos EXIF (ubicación incluida) y genera dos tamaños (miniatura 256 px y normal 1280 px).
-4. Guarda en un almacenamiento detrás de una interfaz `Almacen` (disco local en desarrollo; almacenamiento de objetos en producción) y devuelve una URL propia con CORS abierto para el mapa.
-5. Tabla `medios` (`id`, `owner_id`, `hash`, `bytes`, `ancho`, `alto`, `usado_por`, `created_at`); deduplica por hash.
-6. Un job borra los medios huérfanos con más de 24 horas (INFRA-02).
-7. Los esquemas de foto (FUND-02) pasan a aceptar solo URLs propias.
+### CU-GRUP-04-02 · Resolver una solicitud
+- **Historia:** HU-GRUP-04-01
+- **Actor:** Administrador del grupo
+- **Precondiciones:** Hay solicitudes
+- **Flujo principal:**
+  1. Acepta o rechaza
+- **Flujos alternativos:**
+  - Sin permiso: 403
+- **Postcondiciones:** Miembro activo o solicitud cerrada
 
-**Se envía al usuario:** 201 con `{id, url, url_mini}`; 400 con el motivo (tipo, tamaño, imagen corrupta); 413 si excede el límite; 429.
+## Criterios de aceptación
 
-**Criterios de aceptación (MED-01):**
+- [ ] **CA-GRUP-04-01** · Test: grupo público admite directo; privado deja pendiente. (CU-GRUP-04-01)
+- [ ] **CA-GRUP-04-02** · Test: aceptar crea el miembro. (CU-GRUP-04-02)
 
-- [ ] Test: JPEG, PNG y WebP válidos; un `.exe` renombrado a `.jpg` da 400.
-- [ ] Test: el archivo guardado no conserva EXIF (reencode WebP con sharp).
-- [ ] Test: el mismo archivo dos veces guarda un solo objeto.
-- [ ] La caja del mapa dibuja la foto sin ensuciar el canvas (CORS `*` + `crossOrigin`).
+<!-- CARD-END id=GRUP-04 -->
 
+<!-- CARD-START id=GRUP-05 -->
 ---
+id: GRUP-05
+titulo: "Invitar a un grupo"
+epica: GRUP
+tipo: api
+alcance: Ext
+horas: 1
+depende_de: [GRUP-04]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# GRUP-05 — Invitar a un grupo
 
-# ÉPICA INFRA — Infraestructura
+## Qué es
 
-### INFRA-01 — Envío real de email y SMS
+Un administrador invita a una cuenta; la invitación se acepta o se rechaza.
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-01, AUTH-08
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+## Ruta
 
-**En el repo hoy:** el canal de verificación y de recuperación es de mentira: escribe el código o el enlace al log (sin SMTP ni SMS). Los tokens de un solo uso ya salen de `tokens` (FUND-01).
+- `POST /grupos/:slug/invitaciones`
 
-**Historia:** Como usuario quiero recibir de verdad mis códigos y avisos, para poder verificar y recuperar mi cuenta.
+## Historias de usuario
 
-**El usuario puede:** recibir de verdad en su email los códigos de verificación, el enlace de recuperación y los avisos de seguridad (cambio de email, nueva sesión), y en su teléfono el código por SMS.
+- **HU-GRUP-05-01** · Como administrador quiero invitar personas a mi grupo, para sumar miembros.
 
-**El sistema:**
+## Casos de uso
 
-1. Una interfaz `Canal` (`enviar({destino, plantilla, datos})`) con tres implementaciones: `log` (desarrollo y test), `smtp` y `sms`; se elige por entorno.
-2. Las plantillas de mensaje viven en un solo lugar, en español, con la misma redacción en todos los canales.
-3. Los envíos salen por una cola con reintentos y espera creciente; una falla del proveedor no rompe la petición del usuario.
-4. Nunca se loguea el código en producción.
-5. Registra rebotes y quejas, y no reenvía a un email que rebotó.
-6. **PENDIENTE decidir:** proveedor de email y de SMS, y dominio remitente con SPF/DKIM.
+### CU-GRUP-05-01 · Invitar
+- **Historia:** HU-GRUP-05-01
+- **Actor:** Administrador
+- **Precondiciones:** Grupo activo
+- **Flujo principal:**
+  1. Invita a una cuenta
+- **Flujos alternativos:**
+  - Cuenta que bloqueó al grupo: 404
+- **Postcondiciones:** El invitado recibe un aviso
 
-**Se envía al usuario:** Un email o SMS con el código o el enlace, redactado igual en todos los canales; la petición no falla si el proveedor tarda.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-GRUP-05-01** · Test: invitar a una cuenta bloqueada da 404. (CU-GRUP-05-01)
 
-- [ ] Test: el canal `log` conserva el comportamiento actual.
-- [ ] Test: una falla de `smtp` reintenta y no devuelve 500 al usuario.
-- [ ] Test: en producción el código no aparece en los logs.
+<!-- CARD-END id=GRUP-05 -->
 
+<!-- CARD-START id=GRUP-06 -->
 ---
+id: GRUP-06
+titulo: "Roles dentro del grupo"
+epica: GRUP
+tipo: api
+alcance: TFI
+horas: 1
+depende_de: [GRUP-04]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# GRUP-06 — Roles dentro del grupo
 
-### INFRA-02 — Tareas programadas
+## Qué es
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-01
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+Roles: `fundador`, `admin`, `moderador`, `miembro`. Un administrador cambia roles de otros; la función `puedeActuarComo` decide los permisos.
 
-**En el repo hoy:** no existe ningún job. Hay lógica que lo necesita y por ahora no corre: limpieza de tokens vencidos (FUND-01), purga de cuentas dadas de baja y liberación de parcelas (AUTH-12, MAPA-01), purga de postas vencidas (POST-04), medios huérfanos (MED-01) y notificaciones viejas (SOC-06).
+## Ruta
 
-**Historia:** Como desarrollador quiero tareas programadas confiables, para que la limpieza y las purgas ocurran solas.
+- `PATCH /grupos/:slug/miembros/:id`
 
-**El desarrollador puede:** registrar una tarea con `programar({nombre, cada, fn})` en un único archivo y ver en el log cuándo corrió y cuánto tardó.
+## Historias de usuario
 
-**El sistema:**
+- **HU-GRUP-06-01** · Como administrador quiero asignar roles, para repartir la gestión del grupo.
 
-1. Un planificador simple dentro del proceso, con bloqueo en la base (`pg_advisory_lock`) para que con varias instancias corra una sola vez.
-2. Cada tarea es una función pura de servicio, testeable sin el planificador.
-3. Una falla en una tarea se registra y no detiene a las demás.
-4. Tareas iniciales: `limpiarTokens` (cada hora), `purgarCuentas` (diaria), `purgarPostasVencidas` (diaria), `limpiarMedios` (diaria), `limpiarNotificaciones` (diaria).
+## Casos de uso
 
-**Se envía al usuario:** Nada directo; el efecto es que lo vencido desaparece solo y las cuentas dadas de baja se purgan al cumplirse el plazo.
+### CU-GRUP-06-01 · Cambiar un rol
+- **Historia:** HU-GRUP-06-01
+- **Actor:** Administrador
+- **Precondiciones:** Miembro existente
+- **Flujo principal:**
+  1. Elige el rol nuevo
+- **Flujos alternativos:**
+  - No se puede degradar al fundador
+  - Sin permiso: 403
+- **Postcondiciones:** Rol actualizado
 
-**Criterios de aceptación:**
+## Criterios de aceptación
 
-- [ ] Test: cada tarea borra lo vencido y conserva lo vigente.
-- [ ] Test: dos instancias no ejecutan la misma tarea a la vez.
-- [ ] Test: una tarea que lanza no detiene a las otras.
+- [ ] **CA-GRUP-06-01** · Test: la matriz de permisos por rol. (CU-GRUP-06-01)
 
+<!-- CARD-END id=GRUP-06 -->
+
+<!-- CARD-START id=GRUP-07 -->
+---
+id: GRUP-07
+titulo: "Expulsar y salir de un grupo"
+epica: GRUP
+tipo: api
+alcance: Ext
+horas: 0.5
+depende_de: [GRUP-06]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
+
+# GRUP-07 — Expulsar y salir de un grupo
+
+## Qué es
 
-### INFRA-03 — Límites de uso compartidos entre instancias
+Un administrador puede expulsar; cualquier miembro puede salir. El fundador debe transferir el rol antes de salir.
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** FUND-05
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+## Ruta
 
-**En el repo hoy:** los contadores viven en memoria de cada proceso (ADR 0004): con dos instancias, cada una cuenta por separado y el límite real es el doble. La idempotencia del alta de postas también es en memoria.
+- `DELETE /grupos/:slug/miembros/:id`
 
-**Historia:** Como desarrollador quiero que los límites valgan igual con varias instancias, para que nadie los esquive.
+## Historias de usuario
 
-**El desarrollador puede:** cambiar la implementación del almacén de contadores por configuración, sin tocar las políticas.
+- **HU-GRUP-07-01** · Como miembro quiero poder irme de un grupo, y como administrador expulsar, para mantener la comunidad sana.
 
-**El sistema:**
+## Casos de uso
 
-1. Un almacén de contadores detrás de una interfaz (`Contadores`), con la implementación en memoria para test y otra compartida (base de datos o Redis) para producción.
-2. Las políticas de FUND-05 no cambian; solo cambia dónde se cuenta.
-3. La idempotencia (FUND-03) usa el mismo almacén, con vencimiento a 24 horas.
-4. Ante una caída del almacén compartido, las rutas de autenticación **fallan cerradas** (429) y las demás siguen.
+### CU-GRUP-07-01 · Salir del grupo
+- **Historia:** HU-GRUP-07-01
+- **Actor:** Miembro
+- **Precondiciones:** Es miembro
+- **Flujo principal:**
+  1. Toca **Salir**
+- **Flujos alternativos:**
+  - El único fundador no puede salir sin transferir: 409
+- **Postcondiciones:** Deja de ser miembro
 
-**Se envía al usuario:** Nada directo; un mismo límite vale sin importar qué instancia atienda la petición.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-GRUP-07-01** · Test: el único fundador no puede salir. (CU-GRUP-07-01)
 
-- [ ] Test: dos instancias comparten el conteo de una política.
-- [ ] Test: una idempotency-key guardada por una instancia se reconoce en la otra.
+<!-- CARD-END id=GRUP-07 -->
 
+<!-- CARD-START id=GRUP-08 -->
 ---
+id: GRUP-08
+titulo: "Publicar en nombre de un grupo"
+epica: GRUP
+tipo: api
+alcance: TFI
+horas: 1
+depende_de: [GRUP-06, POST-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# GRUP-08 — Publicar en nombre de un grupo
 
-### INFRA-04 — Tiempo real para avisos y conversaciones
+## Qué es
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 4 · **Depende de:** SOC-06, SOC-05, INFRA-03
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+Un miembro con permiso puede publicar una posta cuya autoría es el grupo.
 
-**En el repo hoy:** se dio de baja el tablero en vivo (`GET /tablero/vivo`, hub y cliente `vivo.ts`, CHANGELOG 2026.09.27). Existen las reglas del proyecto para WebSockets (`reglas/reglas-websockets.md`) y el ADR 0007.
+## Historias de usuario
 
-**Historia:** Como usuario quiero enterarme al instante de lo que me pasa en la app, para responder a tiempo.
+- **HU-GRUP-08-01** · Como miembro con permiso quiero publicar en nombre del grupo, para que la comunidad hable con una sola voz.
 
-**El usuario puede:** ver aparecer al instante un aviso nuevo, un mensaje directo o una respuesta en la conversación de una posta, sin recargar; y ver "escribiendo…" en un chat directo.
+## Casos de uso
 
-**El sistema:**
+### CU-GRUP-08-01 · Publicar como grupo
+- **Historia:** HU-GRUP-08-01
+- **Actor:** Miembro con permiso
+- **Precondiciones:** Pertenece al grupo con rol suficiente
+- **Flujo principal:**
+  1. Elige el grupo al publicar
+- **Flujos alternativos:**
+  - Sin permiso: 403
+- **Postcondiciones:** La posta muestra al grupo como autor y registra quién la publicó
 
-1. Un canal `GET /eventos` de **Server-Sent Events** autenticado por la cookie de sesión (más simple que WebSocket porque solo va en un sentido; el cliente escribe por HTTP normal). **PENDIENTE confirmar:** SSE alcanza; pasar a WebSocket solo si hace falta enviar desde el cliente.
-2. Cada usuario recibe solo eventos propios (`user:<id>`); nunca de otras cuentas.
-3. Los servicios publican con `publicar(userId, evento)`; con varias instancias se propaga por `LISTEN/NOTIFY` de PostgreSQL.
-4. Latido cada 25 segundos; el cliente reconecta con espera creciente y pide lo perdido desde el último `id` visto.
-5. Al cerrar sesión se corta el canal. Límite de conexiones por usuario.
-6. Si el canal falla, el cliente vuelve a la consulta periódica de SOC-06.
+## El sistema
 
-**Se envía al usuario:** El aviso o el mensaje aparece sin recargar y el contador de la barra se actualiza solo.
+1. Editar, resolver y borrar la posta usa la misma comprobación de permiso (`puedeActuarComo`).
 
-**Criterios de aceptación:**
+## Criterios de aceptación
 
-- [ ] Test: un usuario no recibe eventos de otro.
-- [ ] Test: reconexión con `Last-Event-ID` entrega lo perdido sin duplicar.
-- [ ] Test: cerrar sesión corta el canal.
+- [ ] **CA-GRUP-08-01** · Test: sin permiso da 403; con permiso la posta queda a nombre del grupo. (CU-GRUP-08-01)
 
+<!-- CARD-END id=GRUP-08 -->
+
+<!-- CARD-START id=GRUP-09 -->
+---
+id: GRUP-09
+titulo: "Grupos en el mapa"
+epica: GRUP
+tipo: api
+alcance: TFI
+horas: 0.5
+depende_de: [GRUP-01, MAPA-03]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### INFRA-05 — Integración continua, despliegue y entorno de producción
+# GRUP-09 — Grupos en el mapa
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 5 · **Depende de:** FUND-06, FUND-07
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+## Qué es
 
-**En el repo hoy:** no hay CI (se borró `.github/`; el README indica correr `bun run verify` a mano). Hay un ADR de producción (0012) y reglas de CI/CD (`reglas/reglas-cicd-deployment.md`). Los archivos web llevan `[COMPLETAR-DOMINIO]` (`robots.txt`, `sitemap.xml`, `llms.txt`, `humans.txt`, `security.txt`).
+Las parcelas de los grupos se devuelven junto con las de las personas y se ven con la tinta de grupo.
 
-**Historia:** Como desarrollador quiero que cada cambio se pruebe y se despliegue solo, para publicar sin miedo.
+## Historias de usuario
 
-**El desarrollador puede:** abrir un pull request y ver correr, sin hacer nada, los tests del backend contra una base efímera, los del frontend, `svelte-check`, `oxlint`, el build y los chequeos de CI de las tareas anteriores (drift de migraciones, límites fuera de `limites.ts`, consultas de listado fuera de `buscarPostas`).
+- **HU-GRUP-09-01** · Como visitante quiero ver grupos en el mapa junto a las personas, para encontrar comunidades como encuentro gente.
 
-**El sistema:**
+## Casos de uso
 
-1. Un workflow que corre en cada PR y bloquea el merge si falla.
-2. Despliegue del backend (contenedor) y del frontend (estático) con migraciones automáticas **solo hacia adelante** y respaldo previo de la base.
-3. Variables de entorno validadas al arrancar (Valibot); la app no arranca con un secreto ausente.
-4. Cookies de producción: `Secure`, y el dominio de la SPA y de la API definidos según lo que dice AUTH-03.
-5. Respaldos diarios de la base con restauración probada.
-6. Se reemplazan todos los `[COMPLETAR-DOMINIO]` y datos de contacto pendientes (`grep -rn COMPLETAR frontend/static` debe dar vacío).
-7. **PENDIENTE decidir:** proveedor, dominio y presupuesto.
+### CU-GRUP-09-01 · Ver un grupo en el mapa
+- **Historia:** HU-GRUP-09-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Grupo visible
+- **Flujo principal:**
+  1. Ve el cubo del grupo
+  2. Abre su tarjeta
+- **Flujos alternativos:**
+  - Grupo privado: tarjeta reducida
+- **Postcondiciones:** Enlace a la página del grupo
 
-**Se envía al usuario:** Nada directo; el efecto es un sistema publicado con dominio, HTTPS y sin datos pendientes de completar.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-GRUP-09-01** · Test: `GET /world/plots` incluye grupos con tipo `grupo`. (CU-GRUP-09-01)
 
-- [ ] Un PR con un test roto no se puede mergear (workflow `.github/workflows/ci.yml`, remoto GitHub; verificado por inspección, no por PR real).
-- [ ] Test: el backend no arranca sin `TOKEN_SECRET` de 32+ en prod (`backend/tests/env-prod.test.ts`, 4 pass).
-- [ ] Se restauró un respaldo en una base limpia y la app funcionó (PENDIENTE: scripts `db:backup`/`db:restore` listos y documentados en `docs/despliegue.md`; falta DB y ejecución real).
-- [ ] `grep -rn COMPLETAR frontend/static` no encuentra nada (PENDIENTE honesto: marcadores dejados a propósito, el dominio y contactos los define el dueño; NO inventar).
+<!-- CARD-END id=GRUP-09 -->
 
+<!-- CARD-START id=POST-01 -->
 ---
+id: POST-01
+titulo: "Crear una posta (API)"
+epica: POST
+tipo: api
+alcance: TFI
+horas: 1.5
+depende_de: [FUND-04, FUND-06, FUND-07, FUND-11, POST-02, POST-10, POST-11]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# POST-01 — Crear una posta (API)
+
+## Qué es
+
+Crea una posta con categoría, título, cuerpo, renglones de la plantilla (items), foto, ubicación, regla de resolución y estilo del papelito.
+
+## Ruta
+
+- `POST /postas`
+
+## Historias de usuario
+
+- **HU-POST-01-01** · Como usuario quiero publicar una posta, para que mi zona se entere de lo que vendo, busco, encontré o quiero avisar.
 
-### INFRA-06 — Registros, métricas y salud
+## Casos de uso
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** INFRA-05
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+### CU-POST-01-01 · Publicar una posta
+- **Historia:** HU-POST-01-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Envía los datos con `Idempotency-Key`
+  2. El servidor valida con los esquemas compartidos
+  3. Inserta posta e items en una transacción
+  4. Fija el vencimiento
+  5. Responde 201 con `Location`
+- **Flujos alternativos:**
+  - Falta un renglón obligatorio: 400 con el campo
+  - Coordenadas fuera de rango o `lat` sin `lng`: 400
+  - Categoría de venta sin foto o zona: 400
+  - Reintento con la misma clave: misma respuesta
+  - Límite de uso: 429
+- **Postcondiciones:** Posta creada y visible en feed y mapa
 
-**En el repo hoy:** `GET /` y `HEAD /` (liveness), `GET /lista` (readiness con base de datos), y `console.info(JSON.stringify(...))` sueltos en algunos controladores. Hay reglas del proyecto (`reglas-logging-observabilidad.md`) y `docs/respuesta-incidentes.md`.
+## El sistema
 
-**Historia:** Como desarrollador quiero saber qué pasa en producción, para encontrar y arreglar fallas rápido.
+1. El autor sale de la sesión, nunca del body. Si se publica como grupo, se valida el permiso (GRUP-08).
+2. Si no se indica zona, se resuelve por el punto; si se indica, se respeta.
+3. Los precios se validan como decimal positivo de hasta 2 decimales con moneda.
+4. Aplica la política `posta_crear`.
 
-**El desarrollador puede:**
+## Se envía al usuario
 
-1. Buscar en los registros por `request_id` y seguir una petición de punta a punta.
-2. Consultar las métricas de una ruta.
+- 201 con la posta completa y conteos de adhesiones en cero. 400 `{code, field, message}`, 429.
 
-**El sistema:**
+## No hacer
 
-1. Un solo logger estructurado (`nivel`, `evento`, `request_id`, `user_id`, `duracion_ms`) que reemplaza a los `console.info` sueltos.
-2. Cada respuesta lleva `X-Request-Id`, que también aparece en el cuerpo de todo error.
-3. Nunca se registra contraseña, token, código, cookie ni `Authorization`.
-4. Métricas mínimas: peticiones por ruta y status, latencia, errores 5xx y tamaño del pool de conexiones, en `GET /metricas` (solo red interna).
-5. Alertas por tasa de 5xx y por la base no disponible.
+- Tomar el autor del body · crear la posta sin transacción
 
-**Se envía al usuario:** Nada directo; todo error trae un `request_id` que el usuario puede dar al reportar un problema.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-POST-01-01** · Test: alta feliz de una categoría de venta y otra sin foto obligatoria. (CU-POST-01-01)
+- [ ] **CA-POST-01-02** · Test: cada caso de 400 indica el campo exacto. (CU-POST-01-01)
+- [ ] **CA-POST-01-03** · Test: dos peticiones con la misma clave crean una sola posta. (CU-POST-01-01)
+- [ ] **CA-POST-01-04** · Test: un fallo al insertar un item no deja la posta. (CU-POST-01-01)
 
-- [ ] Test: un login con contraseña incorrecta no deja la contraseña en el log.
-- [ ] Test: todo error trae el `request_id` del header.
-- [ ] Ningún `console.*` fuera del logger (regla de lint).
+<!-- CARD-END id=POST-01 -->
 
+<!-- CARD-START id=POST-02 -->
 ---
+id: POST-02
+titulo: "Plantilla de cada categoría"
+epica: POST
+tipo: api
+alcance: TFI
+horas: 1
+depende_de: [POST-10]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# POST-02 — Plantilla de cada categoría
 
-# ÉPICA LEG — Legal y confianza
+## Qué es
 
-### LEG-01 — Términos, privacidad y consentimiento
+Cada categoría define los renglones que pide el formulario: nombre, tipo, si es obligatorio y una pista.
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** AUTH-02
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** UI-18, UI-02
+## Ruta
 
-**En el repo hoy:** no hay términos, política de privacidad ni casilla de aceptación. Hay `security.txt` con contacto pendiente.
+- `GET /plantillas/:categoria`
 
-**Historia:** Como usuario quiero saber qué reglas acepto al registrarme, para usar la plataforma con conocimiento.
+## Historias de usuario
 
-**El usuario puede:** leer los **Términos de uso**, la **Política de privacidad** y las **Normas de la comunidad** sin iniciar sesión, y aceptarlos al registrarse.
+- **HU-POST-02-01** · Como usuario quiero que el formulario me pida lo que corresponde a mi categoría, para publicar sin olvidar datos.
 
-**El sistema:**
+## Casos de uso
 
-1. El registro exige una casilla de aceptación; sin ella, 400 con el campo `acepta_terminos`.
-2. Guarda qué versión aceptó y cuándo (`users.terminos_version`, `terminos_at`).
-3. Cuando cambia la versión, la próxima vez que inicia sesión debe volver a aceptar antes de seguir.
-4. El contenido y la fecha de vigencia salen de un único archivo versionado; los textos legales los revisa una persona antes de publicarse (**no los redacta el código**).
-5. Para menores de 13 años, el registro se rechaza (se pide fecha de nacimiento o declaración de edad — **PENDIENTE decidir**).
+### CU-POST-02-01 · Ver la plantilla
+- **Historia:** HU-POST-02-01
+- **Actor:** Usuario
+- **Precondiciones:** Categoría elegida
+- **Flujo principal:**
+  1. Pide la plantilla
+- **Flujos alternativos:**
+  - Categoría inexistente: 404
+- **Postcondiciones:** El formulario arma sus campos
 
-**Se envía al usuario:** Las tres páginas legales visibles sin sesión, la casilla de aceptación en el registro y, si cambia la versión, una pantalla para volver a aceptar.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-POST-02-01** · Test: toda categoría tiene plantilla. (CU-POST-02-01)
 
-- [ ] Test: registrarse sin aceptar da 400.
-- [ ] Test: subir la versión obliga a aceptar de nuevo en el próximo login.
+<!-- CARD-END id=POST-02 -->
 
+<!-- CARD-START id=POST-03 -->
 ---
+id: POST-03
+titulo: "Regla de resolución de una posta"
+epica: POST
+tipo: modelo
+alcance: TFI
+horas: 0.5
+depende_de: [POST-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# POST-03 — Regla de resolución de una posta
 
-# ÉPICA UX — Experiencia de uso
+## Qué es
 
-### UX-01 — Navegación, estados y accesibilidad
+Cada posta tiene una regla: `consenso` (se resuelve entre las partes), `claim` (la primera persona interesada se la lleva), `expira` (se cierra sola a los 30 días) o `fija` (no vence; solo el autor la baja).
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 4 · **Depende de:** AUTH-06, MAPA-05
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** DIS-02, DIS-03, DIS-08
+## Historias de usuario
 
-**En el repo hoy:** `NavFlotante.svelte` (272 líneas) hace de barra de navegación; primitivas de diseño (`Button`, `Field`, `Modal`, `Skeleton`, `Toast`, `ConfirmHost`); rutas `/feed`, `/mapa`, `/guardados`, `/user/[username]`, `/postas/[id]`, `/admin`, `/carpeta`; hay legado en `/world` y `/tablero` que solo redirigen. El `Modal` y varios formularios tienen buen manejo de foco; el mapa es un canvas sin equivalente accesible (MAPA-05).
+- **HU-POST-03-01** · Como autor quiero elegir cómo se cierra mi posta, para que refleje cómo quiero resolverla.
 
-**Historia:** Como usuario quiero una app coherente y usable con teclado, lector de pantalla y celular, para que cualquiera pueda usarla.
+## Casos de uso
 
-**El usuario puede:**
+### CU-POST-03-01 · Elegir la regla
+- **Historia:** HU-POST-03-01
+- **Actor:** Autor
+- **Precondiciones:** Formulario de posta
+- **Flujo principal:**
+  1. Elige una regla
+- **Flujos alternativos:**
+  - Valor inválido: 400
+- **Postcondiciones:** La posta queda con esa regla
 
-1. Moverse por toda la app desde una barra fija (celular: inferior; escritorio: lateral) con Mapa, Feed, Notificaciones, Mensajes, Guardados y Mi perfil, mostrando en cada una los contadores sin leer.
-2. Usar toda la app solo con teclado y con un lector de pantalla.
-3. Usarla en el celular sin desplazamiento horizontal ni botones menores a 44 px.
-4. Ver un estado de carga, uno de error con reintento y uno vacío con una acción, en cada lista y pantalla.
-5. Elegir tema claro u oscuro, y que se respete `prefers-reduced-motion`.
+## Criterios de aceptación
 
-**El sistema:**
+- [ ] **CA-POST-03-01** · Test: las cuatro reglas son aceptadas y cualquier otra da 400. (CU-POST-03-01)
 
-1. La barra se arma desde una única lista de destinos (`destinos.ts`) filtrada por sesión y rol; no hay enlaces sueltos.
-2. Un componente `EstadoVista` resuelve cargando/error/vacío para todas las listas.
-3. Se eliminan las rutas heredadas `/world` y `/tablero` con una redirección permanente y luego se borran.
-4. Todo control tiene nombre accesible; el contraste cumple WCAG AA; el orden de foco es lógico y el foco vuelve al cerrar un modal.
+<!-- CARD-END id=POST-03 -->
 
-**Se envía al usuario:** Barra con contadores, estados de carga, error y vacío coherentes en cada pantalla, y foco visible en todo control.
+<!-- CARD-START id=POST-04 -->
+---
+id: POST-04
+titulo: "Detalle de una posta (API)"
+epica: POST
+tipo: api
+alcance: TFI
+horas: 1
+depende_de: [PRIV-02, POST-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-**Criterios de aceptación:**
+# POST-04 — Detalle de una posta (API)
 
-- [ ] Test: la barra muestra solo los destinos que corresponden a visitante, usuario y admin.
-- [ ] Auditoría automática de accesibilidad (axe) sin errores graves en feed, mapa, perfil, login y registro.
-- [ ] Prueba manual en celular y con lector de pantalla.
+## Qué es
 
----
+Devuelve la posta completa con items, autor, conteos y, si hay sesión, las interacciones propias.
 
-# ÉPICA DIS — Sistema de diseño
+## Ruta
 
-> **Convención de zonas (vale para todas las tarjetas de esta épica y de UI):** cada pantalla se describe en una retícula de 3 × 3 —
-> **AI** arriba-izquierda · **AC** arriba-centro · **AD** arriba-derecha · **CI** centro-izquierda · **CC** centro-centro · **CD** centro-derecha · **BI** abajo-izquierda · **BC** abajo-centro · **BD** abajo-derecha.
-> Lo que flota sobre la retícula (modales, toasts, menús, teclado virtual) se lista aparte como **Capas**. Si una zona no tiene nada, se escribe "vacía"; nunca se omite.
-> Medidas en px CSS a 1× y en `rem` cuando escalan con la tipografía. Breakpoints: **celular** < 640 · **tablet** 640–1023 · **escritorio** ≥ 1024 · **ancho** ≥ 1440.
+- `GET /postas/:id`
 
-### DIS-01 — Identidad visual y tokens
+## Historias de usuario
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** —
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+- **HU-POST-04-01** · Como visitante quiero ver una posta completa, para decidir si me interesa y cómo responder.
 
-**En el repo hoy:** `frontend/src/app.css` define la dirección "plano urbano": fondo `--color-paper #e8eef2`, tinta `--color-ink-900 #14243d`, birome `--color-brand #1d40c0`, amarillo señal `--color-senal #ffc400` solo para el CTA principal, corcho y marco del tablón, 6 pares papel/cinta por categoría, titulares en grotesca condensada de sistema en mayúsculas, escala tipográfica ~1.22, radios de 2 a 8 px y dos sombras. Tema claro único. `tests/diseno-tokens.test.ts` verifica los contrastes. **Problemas:** el catálogo tiene 7 categorías y el CSS solo 6 pares papel/cinta; hay colores sueltos en componentes y en `papel.ts`; no hay escala de `z-index`, ni estados `hover/active/disabled` como tokens, ni sombra para elementos elevados.
+## Casos de uso
 
-**Historia:** Como usuario quiero que toda la app se vea como una sola cosa —un plano de ciudad con papelitos clavados—, para reconocer dónde estoy y confiar en lo que veo.
+### CU-POST-04-01 · Ver el detalle
+- **Historia:** HU-POST-04-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Posta visible
+- **Flujo principal:**
+  1. Pide la posta
+- **Flujos alternativos:**
+  - Borrada, vencida, inexistente o no visible: mismo 404
+- **Postcondiciones:** Recibe la posta
 
-**Idea rectora (una frase):** _la ciudad es el protagonista y el resto es papel sobre el plano._ El color fuerte vive en la ciudad y en los papelitos; las pantallas de trabajo (formularios, ajustes, admin) son sobrias, con mucho aire y una sola acción destacada por pantalla.
+## El sistema
 
-**Qué define:**
+1. Una posta resuelta sigue visible, marcada como resuelta.
+2. Con sesión agrega `mis_adhesiones` y `guardada`; sin sesión van vacías.
 
-1. **Color base:** se conservan `paper`, `paper-raised`, `ink-900/700/600/300/200`, `brand`, `brand-ink`, `brand-soft`, `senal`. Se agregan `--color-brand-hover` (`#16307a`), `--color-brand-active` (`#102359`), `--color-disabled-bg` (`#dde5ec`) y `--color-disabled-ink` (`#7a8fa3`). El amarillo `senal` sigue siendo **un solo botón por pantalla** (Publicar, Crear cuenta, Registrarse).
-2. **Categorías:** cada fila de `categorias` tiene un par `papel` + `cinta` y un icono. Se completa el séptimo par que falta y un test recorre el catálogo y falla si una categoría no tiene color (hoy cae en un color por defecto sin aviso). Los hex se leen de un único archivo (`papel.ts`) que también genera las variables CSS; no hay dos copias.
-3. **Semánticos apagados:** `success`, `caution`, `warning`, `danger` (ya existen) más su versión `-soft` para fondos de aviso (`success-soft #e4ecdf`, `danger-soft #f3dcd6`, `caution-soft #f2e8c8`, `warning-soft #f1e0c7`). Nunca se comunica algo solo con color: siempre icono + texto.
-4. **Tipografía:** titulares en `--font-display` (condensada, mayúsculas, `letter-spacing: 0.01em`); UI y texto en `--font-body`. Pesos permitidos: 400, 500, 600 (cuerpo) y 700 (display). Escala: `display-xl 44 px` (solo hero y barrios del mapa), `display-lg 30`, `display 24`, `display-sm 20`, `body-lg 17`, `body 15`, `button-sm 13`, `caption 12`, `micro 11`. Interlineado: 1.05 titulares, 1.5 cuerpo, 1.3 UI. Números de contadores con `font-variant-numeric: tabular-nums`. **Decisión abierta:** empaquetar una fuente condensada propia (p. ej. una grotesca condensada con licencia libre, solo 700) para que el titular se vea igual en todos los sistemas; hoy depende de qué fuente tenga la máquina y en algunos Android cae a `sans-serif` normal.
-5. **Espaciado:** base 4 px, escala 4·8·12·16·24·32·48·64. Padding interno de tarjetas 16 (celular) / 20 (escritorio). Separación entre tarjetas 12 / 16.
-6. **Radios:** `xs 2` (chips de cinta), `sm 3` (campos), `md 5` (botones, tarjetas), `lg 8` (modales, hojas), `full` (avatares, contadores). Los papelitos tienen esquina superior derecha "doblada" de 14 px como única excepción.
-7. **Elevación:** `sm` (reposo de tarjeta), `md` (hover, menú), `lg` (modal y hoja: `0 18px 48px -16px rgb(20 36 61 / .35)`), `lift` (papelito levantado al hover: `0 10px 24px -10px rgb(20 36 61 / .3)` + `translateY(-2px)`).
-8. **Capas (`z-index`):** mapa 0 · superposiciones del mapa 10 · barra de navegación 30 · menú desplegable 40 · hoja/modal 50 · toast 60 · tooltip 70. Nadie escribe un número suelto.
-9. **Movimiento:** `fast 110 ms`, `base 180 ms`, `slow 300 ms`, easing `cubic-bezier(.4,0,.2,1)`; entrada de hoja/modal 220 ms con `ease-out`. Con `prefers-reduced-motion: reduce` todo se reduce a un fundido de 1 ms y el mapa no anima la cámara (salta).
-10. **Foco:** anillo de 2 px `brand` con 2 px de separación en todo elemento interactivo (ya existe); sobre fondos oscuros, anillo blanco + contorno `ink-900`.
-11. **Áreas táctiles:** mínimo 44 × 44 px aunque el dibujo sea más chico.
-12. **Tema oscuro ("plano nocturno") — `Ext`:** fondo `#0f1a2b`, papel `#16243a`, tinta `#e8eef2`, birome `#7d98f0`; los papelitos **no** se oscurecen (son papel). Se activa con `prefers-color-scheme` y con el interruptor de Ajustes; hasta que exista, la app fuerza `color-scheme: light`.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-POST-04-01** · Test: borrada, vencida e inexistente dan el mismo 404. (CU-POST-04-01)
+- [ ] **CA-POST-04-02** · Test: sin sesión no hay `mis_adhesiones` ni `guardada`. (CU-POST-04-01)
 
-- [ ] Un test recorre los archivos de `frontend/src` y falla ante un hex, `rgb()` o `z-index` numérico fuera de los archivos de tokens.
-- [ ] Un test verifica AA (≥ 4.5:1 texto, ≥ 3:1 UI) para cada par de color usado, incluidos los 7 papeles con su tinta.
-- [ ] Las 7 categorías del catálogo tienen papel, cinta e icono; el test falla si se agrega una sin color.
-- [ ] Cambiar `--color-brand` en un único lugar cambia botones, enlaces, foco y contorno de selección del mapa.
-- [ ] Página de referencia `/_diseno` (solo en desarrollo) que muestra todos los tokens y componentes.
+<!-- CARD-END id=POST-04 -->
 
+<!-- CARD-START id=POST-05 -->
+---
+id: POST-05
+titulo: "Contar vistas de una posta"
+epica: POST
+tipo: servicio
+alcance: TFI
+horas: 0.5
+depende_de: [POST-04]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### DIS-02 — Retícula, estructura de la app y navegación
+# POST-05 — Contar vistas de una posta
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** DIS-01, AUTH-06
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+## Qué es
 
-**En el repo hoy:** `NavFlotante.svelte` (272 líneas) hace de navegación; el ancho de contenido es `--content-width: 72rem`; el layout de "clasificados" (columnas tipo diario) y una regla de masthead; rutas heredadas `/world` y `/tablero`. Cada página arma su propia cabecera y sus márgenes.
+Cada visitante (usuario o IP con hash) suma como máximo una vista por posta cada 24 horas; la vista del autor no cuenta.
 
-**Historia:** Como usuario quiero encontrar siempre las mismas cosas en el mismo lugar, para no pensar cómo moverme por la app.
+## Historias de usuario
 
-**Estructura (escritorio ≥ 1024):**
+- **HU-POST-05-01** · Como autor quiero un conteo de vistas honesto, para saber cuánto interés genera mi posta.
 
-- **AI — marca:** el logotipo `posta` (palabra en condensada mayúscula, 22 px, tinta `brand-ink`, con un punto amarillo `senal` de 6 px como "chinche" sobre la _t_). 56 × 56 px de área, enlaza a `/mapa` (o a `/` sin sesión). Fondo `paper-raised`, sin borde.
-- **AC — buscador global:** campo de 480 px (crece a 640 en ancho) centrado, altura 40, icono lupa a la izquierda, placeholder "Buscá en la ciudad: bici, peluquería, @maria". Al enfocarlo se abre un panel con búsquedas recientes y sugerencias (MAPA-03). Con `Enter` lleva a `/mapa?q=…`. En `/mapa` este campo **es** el buscador del mapa (no hay dos).
-- **AD — cuenta y acción:** de izquierda a derecha: botón **Publicar** (amarillo `senal`, texto `on-senal`, icono `+`, 40 px de alto); campana con contador (círculo rojo `danger` de 18 px, "9+" si pasa de 9); bandeja de mensajes con contador; avatar de 36 px que abre el menú de cuenta (Mi perfil, Guardados, Ajustes, Panel admin si es admin, Cerrar sesión). Sin sesión: enlace **Ingresar** (texto `brand`) y botón **Crear cuenta** (amarillo).
-- **CI — barra lateral:** 72 px de ancho, fondo `paper-raised`, borde derecho hairline. Ítems verticales de 64 px: icono 24 px + etiqueta de 11 px debajo. Orden: **Mapa · Feed · Guardados · Mensajes · Perfil**; Admin al final si corresponde. Ítem activo: barra vertical `brand` de 3 px a la izquierda, icono y etiqueta en `brand`, fondo `brand-soft`.
-- **CC — contenido:** la ruta. Ancho máximo 72 rem centrado (el mapa ocupa todo el alto y ancho disponible). Título de la pantalla (`display`, mayúsculas) a 24 px del borde superior, con la línea hairline debajo (regla de masthead).
-- **CD — columna contextual:** 320 px, solo en Feed, Perfil, Detalle de posta y Grupo (filtros, autor, acciones, sugerencias). Se oculta bajo 1280 px y sus contenidos pasan a una hoja o a bloques bajo el contenido.
-- **BI — pie de la barra lateral:** enlace pequeño "Ayuda" y versión (`micro`, `ink-600`).
-- **BC — avisos:** toasts apilados, 360 px de ancho, a 24 px del borde inferior, centrados sobre el contenido; el más nuevo abajo; se cierran solos a los 5 s (10 s si tienen acción "Deshacer"), y persisten mientras tengan el foco.
-- **BD — vacía** (en `/mapa` alberga los controles de zoom; ver UI-06).
+## Casos de uso
 
-**Estructura (celular < 640):**
+### CU-POST-05-01 · Registrar una vista
+- **Historia:** HU-POST-05-01
+- **Actor:** Sistema
+- **Precondiciones:** Se abre el detalle
+- **Flujo principal:**
+  1. Comprueba si ya contó en 24 horas
+  2. Suma si corresponde
+- **Flujos alternativos:**
+  - Es el autor: no suma
+- **Postcondiciones:** Contador actualizado sin bloquear la lectura
 
-- **AI:** botón de retroceso (si hay historial) o el logotipo reducido a la isotipo `p.` (36 px).
-- **AC:** título de la pantalla (`display-sm`, centrado, una línea con puntos suspensivos). En `/mapa` es el campo de búsqueda a todo el ancho.
-- **AD:** campana con contador y avatar (32 px).
-- **CI y CD:** vacías (los paneles pasan a hojas inferiores).
-- **CC:** contenido a ancho completo con 16 px de margen lateral.
-- **BI:** pestaña **Mapa**. **BC:** botón **Publicar** redondo elevado (56 px, amarillo, sobresale 12 px de la barra, sombra `md`). **BD:** pestaña **Perfil**. Entre ellas, las pestañas **Feed** (entre Mapa y Publicar) y **Mensajes** (entre Publicar y Perfil): cinco ítems en total, barra de 56 px + `env(safe-area-inset-bottom)`, fondo `paper-raised`, borde superior hairline.
-- **Capas:** las hojas inferiores (filtros, detalle de caja, resultados) suben por encima de la barra con `z-index` de hoja.
+## Criterios de aceptación
 
-**Tablet (640–1023):** barra lateral de 72 px + contenido a ancho completo; columna contextual dentro del contenido, bajo el bloque principal; el buscador global ocupa AC con 360 px.
+- [ ] **CA-POST-05-01** · Test: recargar cinco veces cuenta una sola vista; el autor no suma. (CU-POST-05-01)
 
-**El sistema:**
+<!-- CARD-END id=POST-05 -->
 
-1. Un único componente `Shell` envuelve todas las rutas y decide qué zonas mostrar según ruta, sesión y rol; ninguna página dibuja su propia cabecera.
-2. La lista de destinos vive en `destinos.ts` (clave, ruta, icono, etiqueta, `visiblePara`) y la usan la barra lateral, la barra inferior y el menú de cuenta.
-3. Estado activo por prefijo de ruta (`/postas/…` marca Feed; `/user/yo` marca Perfil).
-4. Contadores de campana y mensajes vienen de SOC-06 y SOC-05; sin sesión no se muestran.
-5. Se eliminan `/world` y `/tablero` (redirección permanente 301 y luego borrado).
-6. `viewport-fit=cover` y márgenes con `env(safe-area-inset-*)` en barra inferior, hojas y toasts.
-7. Enlace "Saltar al contenido" como primer elemento enfocable.
+<!-- CARD-START id=POST-06 -->
+---
+id: POST-06
+titulo: "Editar una posta"
+epica: POST
+tipo: api
+alcance: TFI
+horas: 1
+depende_de: [POST-01, FUND-09]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-**Criterios de aceptación:**
+# POST-06 — Editar una posta
 
-- [ ] Test de componente: visitante, usuario y admin ven exactamente los destinos que les corresponden, en barra lateral, barra inferior y menú.
-- [ ] Ninguna página importa un encabezado propio (un grep de CI no encuentra `<header` fuera de `Shell`).
-- [ ] La barra inferior no tapa contenido en iPhone con muesca ni con la barra de gestos (prueba manual).
-- [ ] Tabulando desde el inicio se llega primero a "Saltar al contenido", luego a la marca, buscador, acciones, barra lateral y contenido, en ese orden.
+## Qué es
 
----
+El autor (o quien actúa por el grupo) edita título, cuerpo, etiqueta, foto, precio, lugar, disponibilidad, estilo y categoría.
+
+## Ruta
 
-### DIS-03 — Componentes base y estados
+- `PATCH /postas/:id`
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** DIS-01
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+## Historias de usuario
 
-**En el repo hoy:** `Button`, `Field`, `Modal`, `Skeleton`, `Toast`, `ConfirmHost`, `EmpresaBadge`, `TiendaCard`, `FeedCard`, etc. Cada formulario y lista resuelve a su manera la carga, el error y el estado vacío; `PostaForm` (420 líneas), `FeedCard` (409) y `PostaCharla` (373) son demasiado grandes.
+- **HU-POST-06-01** · Como autor quiero corregir mi posta, para que la información esté siempre al día.
 
-**Historia:** Como usuario quiero que un botón, un campo o un aviso se comporte igual en toda la app, para aprender la interfaz una sola vez.
+## Casos de uso
 
-**Componentes y su aspecto exacto:**
+### CU-POST-06-01 · Editar una posta
+- **Historia:** HU-POST-06-01
+- **Actor:** Autor
+- **Precondiciones:** Posta propia
+- **Flujo principal:**
+  1. Modifica y guarda
+- **Flujos alternativos:**
+  - Sin cambios: 400
+  - Ajena: 403
+- **Postcondiciones:** Posta actualizada con marca «editada»
 
-1. **Botón** (4 variantes × 3 tamaños): _Principal_ (amarillo `senal`, texto `on-senal`, 700, sin borde; **uno por pantalla**), _Primario azul_ (`brand`, texto blanco), _Secundario_ (transparente, borde 1.5 px `ink-300`, texto `ink-900`), _Texto_ (solo `brand`, subrayado al hover) y _Peligro_ (`danger`, solo en confirmaciones). Alturas 32 / 40 / 48 px, radio `md`, padding lateral 16. Estados: hover (oscurece un paso), active (un paso más y `translateY(1px)`), foco (anillo), `disabled` (`disabled-bg` / `disabled-ink`, sin sombra, `cursor: not-allowed`), _cargando_ (spinner de 16 px reemplaza el icono, el texto se conserva, ancho fijo, `aria-busy`). Con icono: 16 px a 8 px del texto.
-2. **Campo** (`Field`): etiqueta arriba (`body`, 600), ayuda debajo (`caption`, `ink-600`), campo de 44 px con borde inferior de 1.5 px (estilo formulario de papel) que en foco pasa a 2 px `brand`. Error: borde y mensaje en `danger`, icono `!`, texto concreto ("Ese nombre de usuario ya existe", no "Inválido"). Contador de caracteres a la derecha cuando hay límite (aparece a partir del 80 %). Variantes: texto, contraseña (ojo para mostrar), textarea (autoajuste hasta 8 líneas), selector, casilla, interruptor, código de 6 casillas.
-3. **Avatar:** círculo 24 / 32 / 40 / 64 / 96 px; foto o iniciales sobre color derivado del username (paleta de 8 tintas apagadas con contraste AA); anillo de 2 px `brand` si es la persona actual; insignia de empresa (cuadradito 40 % del avatar, esquina inferior derecha) o de grupo.
-4. **Insignia y chip:** insignia (etiqueta chica no interactiva: "Empresa", "Grupo", "Admin", "Resuelta", "Vence en 3 días"); chip (filtro interactivo, 32 px, borde hairline, seleccionado = `brand-soft` + borde `brand` + tilde).
-5. **Tarjeta genérica:** `paper-raised`, borde hairline, radio `md`, sombra `sm`, padding 16/20; clicable entera solo si tiene una sola acción principal.
-6. **Menú desplegable:** 220 px, radio `md`, sombra `md`, ítems de 40 px, separadores hairline, ítem peligroso al final en `danger`. Se cierra con `Esc` y al perder el foco. En celular se convierte en hoja inferior.
-7. **Hoja inferior (bottom sheet):** solo celular; agarradera de 36 × 4 px, esquinas superiores `lg`, tres alturas (colapsada 96 px, media 50 %, completa 90 %), fondo `paper-raised`, `scrim` detrás.
-8. **Modal:** 480 px (640 para formularios), radio `lg`, sombra `lg`, cabecera con título `display-sm` y botón cerrar (AD), cuerpo, pie con acciones alineadas a la derecha (secundaria a la izquierda de la principal). Foco atrapado; al cerrar el foco vuelve al disparador.
-9. **Toast:** 360 px, icono de estado a la izquierda, texto (máx. 2 líneas), acción opcional ("Deshacer") y cierre; `role="status"` (errores `role="alert"`).
-10. **Pestañas:** subrayado de 3 px `brand` bajo la activa, etiquetas en `display-sm`; desbordan con desplazamiento horizontal sin barra visible.
-11. **`EstadoVista`:** un solo componente que resuelve **cargando** (`Skeleton` con la forma real del contenido), **vacío** (ilustración pequeña de DIS-06 + una frase + una acción), **error** (icono, "No pudimos cargar esto", botón **Reintentar**, y el `request_id` en `micro`) y **sin permiso** (candado + "Esto es privado" + acción). Toda lista o pantalla que carga datos lo usa.
-12. **Lista infinita:** carga la siguiente página a 600 px del final; al final muestra "Ya viste todo por hoy" (`caption`, centrado); si falla, botón "Reintentar" en lugar de saltar.
-13. **Skeleton:** bloques `ink-200` al 40 % con brillo horizontal de 1.4 s (sin brillo con `reduced-motion`).
-14. **Tooltip:** solo en escritorio, 700 ms de retraso, `ink-900` con texto blanco, `micro`; nunca es el único lugar donde está una información.
+## El sistema
 
-**Criterios de aceptación:**
+1. Conserva `created_at` y `expires_at`; actualiza `updated_at`.
 
-- [ ] Cada componente tiene una página en `/_diseno` con todas sus variantes y estados.
-- [ ] Tests de componente: teclado (`Enter`, `Esc`, flechas), `aria-*` correctos, foco atrapado y devuelto en modal.
-- [ ] Ninguna pantalla vuelve a escribir su propio estado de carga, error o vacío (grep de CI: no hay `Skeleton` fuera de `EstadoVista` y de los componentes de tarjeta).
-- [ ] Ningún componente supera las 250 líneas; `PostaForm`, `FeedCard` y `PostaCharla` se parten en piezas menores.
+## Criterios de aceptación
 
+- [ ] **CA-POST-06-01** · Test: editar cada campo; sin cambios da 400; ajena da 403. (CU-POST-06-01)
+
+<!-- CARD-END id=POST-06 -->
+
+<!-- CARD-START id=POST-07 -->
 ---
+id: POST-07
+titulo: "Borrar una posta"
+epica: POST
+tipo: api
+alcance: TFI
+horas: 0.5
+depende_de: [POST-01, FUND-09]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# POST-07 — Borrar una posta
 
-### DIS-04 — El papelito (tarjeta de posta)
+## Qué es
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** DIS-01, DIS-03
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Se completa después con (Ext):** POST-07
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Se completa después con (Ext):** POST-07
+Baja lógica: la posta desaparece del feed, del mapa, de guardados y de la búsqueda; mensajes y adhesiones se conservan ocultos.
 
-**En el repo hoy:** `FeedCard.svelte` (409 líneas), `PostaPapelPreview`, estilos normalizados en `estilo.ts` (borde, textura, fuente, tinta) y colores en `papel.ts`. La tarjeta del feed, la del mapa y la del detalle no comparten código.
+## Ruta
 
-**Historia:** Como usuario quiero que una posta se vea como un papelito clavado en una pared de la ciudad, para reconocerla al instante y saber de qué trata sin leerla toda.
+- `DELETE /postas/:id`
 
-**Un solo componente `Papelito` con tres tamaños:** _mini_ (en el mapa, 120 × 96 px: cinta + título de 2 líneas), _tarjeta_ (feed y guardados, ancho de columna, alto libre) y _completo_ (detalle, con el cuerpo entero). Misma anatomía, distinto nivel de detalle.
+## Historias de usuario
 
-**Anatomía de la tarjeta (zonas del papelito):**
+- **HU-POST-07-01** · Como autor quiero borrar mi posta, para retirarla cuando ya no corresponde.
 
-- **Arriba-izquierda — cinta:** trozo de cinta adhesiva del color de la cinta de la categoría, 56 × 18 px, inclinado −4°, pegado sobre el borde superior (sobresale 8 px). Con `estilo.borde` "chinche" se dibuja un chinche circular de 14 px en su lugar.
-- **Arriba-centro — categoría:** icono de 16 px + nombre en mayúsculas condensadas (`caption`, 700, color de la cinta) sobre la línea superior del papel.
-- **Arriba-derecha — estado y menú:** si corresponde, sello inclinado 6° ("RESUELTA", "VENDIDA", "RECUPERADO", borde 2 px, `success-deep`; o "VENCE EN 3 DÍAS", `warning`); a su derecha el botón "⋯" de 44 px con: Guardar/Quitar, Compartir, Silenciar a @usuario, Reportar; y, si es mía o soy del grupo, Editar y Borrar.
-- **Centro-izquierda — foto:** si hay foto, ocupa todo el ancho arriba del título con proporción 4:3 (mini: 40 × 40 a la izquierda), esquinas `sm`, fondo `ink-200` con `Skeleton` mientras carga, `alt` = título. Sin foto: el título sube y el papel se hace más bajo.
-- **Centro-centro — texto:** título (`display-sm`, 2 líneas máx. con puntos suspensivos), cuerpo (`body`, 3 líneas en tarjeta, completo en detalle), hasta 3 renglones de la plantilla como pares etiqueta/valor (etiqueta `caption` en `ink-600`, valor `body` 600), precio destacado (`display`, con moneda) si es venta, etiqueta de la posta como chip.
-- **Centro-derecha — dato clave:** en venta, el precio grande alineado a la derecha; en evento, fecha en formato "SÁB 4 OCT · 18:00" en un recuadro; en perdidos, "Visto en Palermo"; una sola cosa por categoría, definida por la plantilla.
-- **Abajo-izquierda — autor y lugar:** avatar 24 px + `@usuario` (o nombre del grupo con su insignia) + "· hace 3 h" + zona ("· Palermo") en `caption`, en una línea; toca y va al perfil.
-- **Abajo-centro — verbos:** hasta 2 botones de adhesión de la categoría (SOC/POST-07) con su verbo ("Me sumo", "Lo tengo", "Pedir turno"), altura 32, secundarios; el elegido se pinta `brand` relleno con tilde. Si hay más verbos, un tercer botón "Más" abre el menú.
-- **Abajo-derecha — conteos:** guardar (marcador), conversación (globo + número) y adhesiones (número), `caption` con `tabular-nums`; el conteo de guardados lo ve solo el autor.
+## Casos de uso
 
-**Papel:** color `papel-<categoría>`, borde según `estilo.borde` (liso, punteado, sello, rasgado), textura según `estilo.textura` (lisa, cuadriculado, renglones, arrugado) a opacidad 6–10 %, fuente según `estilo.fuente` (sistema, condensada, manuscrita del sistema), tinta según `estilo.tinta` (siempre con AA garantizado sobre ese papel; si no, se ignora y se usa la tinta base). Sombra `sm`; al hover `lift` y rotación de 0.4° (0 con `reduced-motion`).
+### CU-POST-07-01 · Borrar una posta
+- **Historia:** HU-POST-07-01
+- **Actor:** Autor
+- **Precondiciones:** Posta propia
+- **Flujo principal:**
+  1. Confirma
+- **Flujos alternativos:**
+  - Ya borrada: 200
+  - Ajena: 403
+- **Postcondiciones:** La posta deja de verse
 
-**Estados:** normal · hover · foco (anillo) · guardada (marcador relleno) · resuelta (papel al 85 %, sello) · mía (línea inferior `brand` de 3 px) · borrándose (se pliega hacia arriba 180 ms) · cargando (esqueleto con la forma del papel) · privada/no visible (no se dibuja) · con error de imagen (recuadro `ink-200` con icono de imagen rota).
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-POST-07-01** · Test: tras borrar no aparece en feed, mapa ni guardados; borrar dos veces da 200. (CU-POST-07-01)
 
-- [ ] Mismo componente en feed, guardados, perfil, grupo y detalle.
-- [ ] Test visual (captura) de las 7 categorías × 3 tamaños × 3 estilos de borde.
-- [ ] Todo par tinta/papel cumple AA (test).
-- [ ] Con título de 120 caracteres, cuerpo de 2000 y 12 items, la tarjeta no rompe el layout ni desborda.
-- [ ] Navegación por teclado: la tarjeta es un enlace al detalle; los botones internos tienen su propio foco y no activan la tarjeta.
+<!-- CARD-END id=POST-07 -->
 
+<!-- CARD-START id=POST-08 -->
 ---
+id: POST-08
+titulo: "Resolver una posta"
+epica: POST
+tipo: api
+alcance: TFI
+horas: 1
+depende_de: [POST-03]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-### DIS-05 — La caja del mapa (parcela)
+# POST-08 — Resolver una posta
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** DIS-01, MAPA-01, MAPA-04
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+## Qué es
 
-**En el repo hoy:** `CasaCard.svelte` y el dibujo en canvas; `TiendaCard.svelte` para empresas; la foto se dibuja con `crossOrigin` y, si el origen no manda CORS, la caja queda con tinta plena. El estilo del "efecto 3D" está solo en el canvas.
+El autor marca la posta como resuelta según su regla.
 
-**Historia:** Como usuario quiero que cada persona o grupo sea un edificito reconocible en la ciudad, para que moverme por el mapa se sienta como recorrer un barrio.
+## Ruta
 
-**Geometría:** grilla infinita; cada parcela mide **160 × 160 px** de suelo a zoom 1, con calles de 16 px entre parcelas y una avenida de 32 px cada 8 parcelas. Cada caja es un volumen en pseudo-isométrica suave: **fachada** (cara frontal, 128 × 88 px), **techo** (cara superior, paralelogramo de 128 × 28 px, oscurecido 12 %) y **lateral derecho** (cara de 20 px, oscurecida 22 %). Sombra proyectada en el suelo hacia abajo-derecha (elipse de 32 px al 18 %). El efecto 3D es solo dibujo: no cambia la lógica de la grilla.
+- `PATCH /postas/:id/resolver`
 
-**Anatomía de una caja (a zoom ≥ 1):**
+## Historias de usuario
 
-- **Arriba-izquierda — techo, distintivo:** si es empresa, letrero rectangular (24 × 12 px) con el rubro abreviado; si es grupo, un pequeño mástil con banderín del color del grupo; si es persona, vacío.
-- **Arriba-centro — techo:** color de techo derivado del usuario/grupo (8 tintas apagadas). Si la caja coincide con la búsqueda, el techo se pinta `senal` con un pulso lento (2 s).
-- **Arriba-derecha — estado:** punto de 8 px: verde-apagado si tiene postas vigentes, sin punto si no; candado de 12 px si es privada.
-- **Centro-izquierda — ventana/foto:** la foto de perfil recortada en un marco de 44 × 44 px con borde de madera; sin foto, la inicial en condensada sobre la tinta de la caja.
-- **Centro-centro — fachada:** nombre visible (`display-sm` condensado, hasta 14 caracteres, luego "…") y debajo el atributo destacado que el usuario eligió mostrar (`caption`, hasta 20 caracteres), a zoom ≥ 0.8.
-- **Centro-derecha — postas clavadas:** hasta 3 papelitos _mini_ pegados en la fachada, levemente rotados (−3°, 2°, −1°), del color de su categoría; a zoom ≥ 1.4. Si hay más, un cuarto papel con "+N".
-- **Abajo-izquierda — suelo:** `@usuario` en `caption` sobre el asfalto, a zoom ≥ 1.
-- **Abajo-centro — puerta:** rectángulo de 16 × 28 px en el centro de la fachada; se "abre" (más claro) al pasar el puntero.
-- **Abajo-derecha — sombra y "vos":** sombra proyectada; si es la caja propia, banderín "VOS" en `brand` con texto blanco.
+- **HU-POST-08-01** · Como autor quiero cerrar mi posta cuando ya no aplica, para que nadie pierda tiempo con algo resuelto.
 
-**Nivel de detalle por zoom (LOD):** < 0.4 → solo el techo como cuadradito de color; 0.4–0.8 → techo + fachada con foto; 0.8–1.4 → nombre, atributo, `@usuario`; > 1.4 → papelitos mini y ventanas. Nunca se dibuja texto ilegible (< 9 px efectivos).
+## Casos de uso
 
-**Estados:** normal · hover (sube 4 px, sombra más larga, cursor `pointer`) · seleccionada (borde `brand` de 3 px alrededor de la silueta + halo de 12 px al 25 %) · coincide con la búsqueda (techo amarillo) · no coincide (atenuada al 35 %) · privada (fachada con candado y sin foto ni nombre) · cargando foto (fachada sólida con la inicial) · propia (banderín "VOS") · solar libre (contorno punteado de 1.5 px `ink-300` con "+" al centro, solo visible a zoom ≥ 0.8) · dada de baja (persona: solar libre; a los 30 días).
+### CU-POST-08-01 · Resolver
+- **Historia:** HU-POST-08-01
+- **Actor:** Autor
+- **Precondiciones:** Regla que lo permite
+- **Flujo principal:**
+  1. Toca **Marcar como resuelta**
+- **Flujos alternativos:**
+  - Regla `expira`: 400 con el motivo
+  - Ya resuelta: 200
+  - Ajena: 403
+- **Postcondiciones:** Posta resuelta con sello visible
 
-**Suelo y barrios:** fondo plano `paper`; calles blancas con línea central discontinua `ink-200` en avenidas; manzanas de 4 × 4 parcelas con un tono apenas distinto (alternado al 3 %); las zonas geográficas (`zones`) aparecen a zoom < 0.5 como nombres enormes en `display-xl`, mayúsculas, `ink-300` al 35 %, cruzando el barrio. Nada de degradados ni fotos de fondo.
+## El sistema
 
-**Criterios de aceptación:**
+1. Con regla `claim`, `resolved_by` es la persona interesada que se la lleva.
+2. Avisa a quienes adhirieron o guardaron la posta (SOC-13).
 
-- [ ] 60 fps con 500 cajas visibles en un celular de gama media (medición con el perfil de rendimiento).
-- [ ] La foto se dibuja sin ensuciar el canvas (MED-01 sirve las imágenes con CORS).
-- [ ] Test de dibujo (captura) por estado y por nivel de zoom.
-- [ ] A cualquier zoom no hay texto de menos de 9 px efectivos ni cajas superpuestas.
-- [ ] Una caja privada no revela nombre, foto ni atributos ni en el canvas ni en el DOM accesible.
+## Criterios de aceptación
 
----
+- [ ] **CA-POST-08-01** · Test: resolver por cada regla, idempotencia y ajena. (CU-POST-08-01)
 
-### DIS-06 — Iconografía, ilustración y voz
+<!-- CARD-END id=POST-08 -->
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** DIS-01
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+<!-- CARD-START id=POST-09 -->
+---
+id: POST-09
+titulo: "Vencimiento de postas"
+epica: POST
+tipo: proceso
+alcance: TFI
+horas: 0.5
+depende_de: [POST-03, INFRA-05]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-**En el repo hoy:** iconos sueltos por componente; ninguna ilustración; los textos de error y vacío cambian de una pantalla a otra.
+# POST-09 — Vencimiento de postas
 
-**Historia:** Como usuario quiero que la app me hable claro y con un poco de carácter, para no sentirme frente a un formulario frío cuando algo falla o está vacío.
+## Qué es
 
-**Qué define:**
+Una posta con regla distinta de `fija` vence a los 30 días y sale del feed, del mapa y de la búsqueda; las vencidas se purgan pasado un tiempo.
 
-1. **Iconos:** un solo set (trazo 1.75 px, 24 px, esquinas redondeadas, monocromo `currentColor`); 7 iconos de categoría propios, alineados en estilo; tamaños 16 / 20 / 24. Todo icono que sola comunica una acción lleva `aria-label`.
-2. **Ilustraciones de estado vacío (6):** dibujos de línea de 120 × 96 px en `ink-300` con un toque de `senal`: _ciudad vacía_ (mapa sin resultados), _papelitos sin clavar_ (feed vacío), _buzón cerrado_ (sin mensajes), _campana dormida_ (sin avisos), _marcador solo_ (sin guardados), _candado_ (privado). Se generan como SVG en línea (sin imágenes externas).
-3. **Voz:** español rioplatense, voseo, frases cortas, sin jerga técnica ni culpa al usuario ("No encontramos nada con eso. Probá con otra palabra."). Los errores dicen qué pasó y qué hacer. Nunca "Error 500". Los botones son verbos ("Publicar", "Guardar cambios"). Los textos viven en un solo archivo de mensajes.
-4. **Ejemplos fijos:** vacío de feed: "Todavía no hay papelitos por acá. ¿Publicás el primero?"; error de red: "Se cortó la conexión. Revisá tu internet y reintentá."; 404: "Este papelito ya no está clavado."
-5. **Iconos de marca:** favicon (isotipo `p.` sobre `brand`), `apple-touch-icon` 180, iconos de manifiesto 192 y 512, imagen social 1200 × 630 con el wordmark sobre el plano.
+## Historias de usuario
 
-**Criterios de aceptación:**
+- **HU-POST-09-01** · Como usuario quiero que el feed no se llene de postas viejas, para ver solo lo vigente.
 
-- [ ] Todas las ilustraciones son SVG en línea, pesan < 3 KB cada una y respetan los tokens.
-- [ ] Un test verifica que ningún componente escribe un texto de error a mano (todos salen del archivo de mensajes).
-- [ ] Favicon, iconos del manifiesto e imagen social presentes y sin `[COMPLETAR]`.
+## Casos de uso
 
----
+### CU-POST-09-01 · Vencer una posta
+- **Historia:** HU-POST-09-01
+- **Actor:** Sistema
+- **Precondiciones:** Pasaron 30 días
+- **Flujo principal:**
+  1. El listado filtra por `expires_at`
+  2. Una tarea purga las vencidas hace más de 90 días
+- **Flujos alternativos:**
+  - `fija` nunca vence
+- **Postcondiciones:** La posta deja de listarse
 
-### DIS-07 — Movimiento y microinteracciones
+## Criterios de aceptación
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** DIS-01, DIS-03
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+- [ ] **CA-POST-09-01** · Test: una posta vencida no aparece en feed, mapa ni búsqueda. (CU-POST-09-01)
+- [ ] **CA-POST-09-02** · Test: `fija` sigue visible pasados 30 días. (CU-POST-09-01)
 
-**En el repo hoy:** tokens de duración y easing definidos, usados solo en transiciones de color; el mapa anima la cámara sin regla común.
+<!-- CARD-END id=POST-09 -->
 
-**Historia:** Como usuario quiero que la app responda con movimientos discretos, para saber que mi acción funcionó sin marearme.
+<!-- CARD-START id=POST-10 -->
+---
+id: POST-10
+titulo: "Catálogo de categorías"
+epica: POST
+tipo: api
+alcance: TFI
+horas: 0.5
+depende_de: [FUND-15]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-**Qué define:**
+# POST-10 — Catálogo de categorías
 
-1. **Al tocar:** botón se hunde 1 px; adhesión (verbo) rellena con un "sello" que se expande desde el punto tocado (180 ms); guardar hace un pequeño rebote del marcador (220 ms).
-2. **Al publicar:** el papelito nuevo cae desde arriba al feed y "se clava" con un rebote corto (300 ms); en el mapa, la posta aparece en la caja del autor con un destello de `senal`.
-3. **Al navegar:** transición de página de 150 ms con fundido; la barra fina de progreso (2 px `brand`) recorre el borde superior mientras carga.
-4. **Mapa:** inercia al arrastrar (fricción 0.92), zoom con rueda animado 180 ms, "volar" a una caja en 450 ms con curva ease-in-out; entre 0.4 y 0.8 de zoom las fotos aparecen con fundido de 120 ms.
-5. **Listas:** entrada escalonada de 30 ms por tarjeta (máximo 6); al borrar, la tarjeta se pliega y las de abajo suben.
-6. **Nada parpadea:** los contadores cambian con un pequeño rodillo vertical de 120 ms.
-7. **Reduced motion:** sin traslaciones ni rebotes; solo cambios de opacidad instantáneos; el mapa salta en lugar de volar.
+## Qué es
 
-**Criterios de aceptación:**
+Las categorías son siete, con `slug`, nombre, color, icono y estado. Se pueden desactivar pero no borrar si tienen postas.
 
-- [ ] Ninguna animación dura más de 450 ms.
-- [ ] Con `prefers-reduced-motion` no hay movimiento no esencial (test de componente).
-- [ ] Ninguna animación bloquea la interacción ni el lector de pantalla.
+## Ruta
 
----
+- `GET /categorias`
 
-### DIS-08 — Responsive y accesibilidad visual
+## Historias de usuario
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** DIS-02, DIS-03
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+- **HU-POST-10-01** · Como usuario quiero categorías claras, para publicar y filtrar de forma consistente.
 
-**En el repo hoy:** buen manejo de foco en `Modal` y algunos formularios; el mapa (canvas) no tiene alternativa accesible; sin pruebas automáticas de accesibilidad; varias vistas se rompen con textos largos.
+## Casos de uso
 
-**Historia:** Como cualquier usuario —con celular chico, teclado, lector de pantalla, zoom del navegador al 200 % o poca visión— quiero poder usar todo, para no quedar afuera de la plataforma.
+### CU-POST-10-01 · Ver categorías
+- **Historia:** HU-POST-10-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Pide el catálogo
+- **Postcondiciones:** Lista cacheable
 
-**Qué define:**
+## El sistema
 
-1. **Anchos de prueba:** 320, 360, 390, 768, 1024, 1280, 1536. Sin scroll horizontal en ninguno.
-2. **Texto:** tamaño mínimo 12 px; el layout aguanta zoom de texto al 200 % y `font-size` del sistema al 130 %.
-3. **Contraste:** AA para texto y elementos de interfaz; el estado nunca depende solo del color.
-4. **Teclado:** todo se alcanza y activa con teclado; orden de foco = orden visual; atajos del mapa (flechas, `+`/`−`, `0`, `/` para buscar).
-5. **Lector de pantalla:** landmarks (`header`, `nav`, `main`, `aside`), un único `h1` por pantalla, los toasts se anuncian, el mapa tiene su **vista de lista equivalente** (UI-06) y cada caja se lee "Caja de @usuario, empresa, con 2 postas".
-6. **Formularios:** cada campo con `label` real, errores asociados con `aria-describedby`, foco al primer error al enviar.
-7. **Preferencias:** respeta `prefers-reduced-motion`, `prefers-contrast: more` (bordes de 2 px y tintas más oscuras) y `prefers-color-scheme` (DIS-01).
-8. **Pruebas:** auditoría automática (axe) en CI sobre las pantallas de UI-02 a UI-10 en 390 y 1280 px.
+1. Una categoría desactivada no se ofrece al publicar pero sus postas siguen visibles.
 
-**Criterios de aceptación:**
+## Criterios de aceptación
 
-- [ ] axe sin errores graves ni críticos en las pantallas listadas.
-- [ ] Prueba manual con lector de pantalla del flujo registro → publicar → buscar en el mapa.
-- [ ] Prueba manual con zoom 200 % en 1280 px.
+- [ ] **CA-POST-10-01** · Test: el catálogo trae color e icono de las siete categorías. (CU-POST-10-01)
 
+<!-- CARD-END id=POST-10 -->
+
+<!-- CARD-START id=POST-11 -->
+---
+id: POST-11
+titulo: "Zonas y verificación de un punto"
+epica: POST
+tipo: api
+alcance: TFI
+horas: 1
+depende_de: [FUND-15]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-# ÉPICA UI — Pantallas
+# POST-11 — Zonas y verificación de un punto
 
-> Cada tarjeta de esta épica describe **qué ve el usuario** en una pantalla, zona por zona (convención en DIS-02). El comportamiento y los datos viven en la tarjeta funcional a la que apunta **Depende de**; acá solo se define lo visible. Los textos entre comillas son el microcopy final.
+## Qué es
 
-### UI-01 — Inicio para visitantes (`/`)
+Las zonas son polígonos; dado un punto se devuelve a qué zona pertenece.
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** DIS-02, DIS-04, DIS-05, MAPA-02
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+## Ruta
 
-**En el repo hoy:** no hay portada: sin sesión, la raíz redirige o cae en el feed. Un visitante nuevo no entiende qué es Posta antes de crear una cuenta.
+- `GET /zonas`
+- `GET /zona/verificar?lat&lng`
 
-**Historia:** Como visitante quiero entender en diez segundos qué es Posta y ver la ciudad andando, para decidir si me registro.
+## Historias de usuario
 
-**Quién la ve:** solo visitantes. Un usuario con sesión que entra a `/` va a `/mapa`.
+- **HU-POST-11-01** · Como usuario quiero que mi posta quede en la zona correcta, para que la gente de mi barrio la vea.
 
-**Escritorio (≥ 1024):**
+## Casos de uso
 
-- **Arriba-izquierda:** logotipo `posta`.
-- **Arriba-centro:** vacía (el buscador no se muestra hasta que hay una ciudad que buscar; se ofrece en el centro de la pantalla).
-- **Arriba-derecha:** enlace **Ingresar** y botón **Crear cuenta** (amarillo).
-- **Centro-izquierda:** titular en `display-xl`: "TU BARRIO, EN UN MAPA." y bajada en `body-lg` de 2 líneas: "Encontrá lo que necesitás y publicá lo que ofrecés. Cada persona y cada grupo tiene su caja en la ciudad." Debajo, el botón amarillo **Crear mi caja** y un enlace **Ver la ciudad sin cuenta** (lleva a `/mapa`).
-- **Centro-centro:** el mapa real, en vivo, sin interacción de arrastre (solo hover), con 12 cajas de ejemplo públicas y 3 papelitos mini; se mueve solo despacio (paneo de 8 px/s, se detiene con `reduced-motion`).
-- **Centro-derecha:** tres papelitos _tarjeta_ reales y públicos de la zona más activa, apilados con rotaciones de −2°, 1°, −1°, cada uno con su cinta.
-- **Abajo-izquierda:** cinta de tres pasos numerados: "1 Creá tu caja", "2 Publicá un papelito", "3 Buscá en el mapa".
-- **Abajo-centro:** buscador grande ("Buscá bici, peluquería, clases…") que lleva a `/mapa?q=`.
-- **Abajo-derecha:** vacía.
-- **Pie (debajo de la retícula):** enlaces Términos, Privacidad, Normas, Ayuda, contacto de seguridad, y "posta © 2026".
+### CU-POST-11-01 · Verificar un punto
+- **Historia:** HU-POST-11-01
+- **Actor:** Usuario
+- **Precondiciones:** Punto elegido en el mapa del formulario
+- **Flujo principal:**
+  1. Envía `lat` y `lng`
+- **Flujos alternativos:**
+  - Fuera de toda zona: `dentro: false` sin error
+- **Postcondiciones:** Recibe la zona o `dentro: false`
 
-**Celular:** columna única: logotipo + Ingresar → titular → mapa animado de 240 px de alto → botones (amarillo arriba, texto abajo) → 3 pasos en carrusel → papelitos → pie.
+## El sistema
 
-**Estados:** el mapa demostrativo falla → fondo `paper` con la ilustración _ciudad vacía_ y el resto sigue; sin papelitos → se omite ese bloque.
+1. Punto en polígono por ray-casting, sin extensiones geoespaciales.
 
-**Criterios de aceptación:**
+## Criterios de aceptación
 
-- [ ] Carga el titular y el CTA sin esperar al mapa (LCP < 2.5 s en 4G).
-- [ ] Solo datos públicos; nunca aparece contenido de cuentas privadas.
-- [ ] Un único botón amarillo por vista.
+- [ ] **CA-POST-11-01** · Test: punto dentro, fuera y en el borde; un polígono malformado no lanza excepción. (CU-POST-11-01)
 
+<!-- CARD-END id=POST-11 -->
+
+<!-- CARD-START id=POST-12 -->
+---
+id: POST-12
+titulo: "Verbos de adhesión por categoría"
+epica: POST
+tipo: contrato
+alcance: TFI
+horas: 0.5
+depende_de: [POST-10]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### UI-02 — Registro (`/register`)
+# POST-12 — Verbos de adhesión por categoría
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-01, AUTH-02, DIS-03
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+## Qué es
 
-**En el repo hoy:** formulario básico; sin indicador de fuerza de contraseña ni ayuda en línea; los errores llegan del servidor sin situarse en el campo.
+Existen 13 verbos: `me_sumo`, `voy`, `confirmo`, `ya_paso`, `puedo_ayudar`, `difundir`, `lo_vi`, `lo_tengo`, `pedir_turno`, `recomendar`, `ofrecer`, `interesa`, `preguntar`. Una tabla única en `shared` define qué verbos corresponden a cada categoría.
 
-**Historia:** Como visitante quiero registrarme sin equivocarme y saber al instante qué corregir, para tener mi caja sin frustrarme.
+## Historias de usuario
 
-**Escritorio:**
+- **HU-POST-12-01** · Como usuario quiero que los verbos tengan sentido para la categoría, para expresar qué quiero hacer sin un «me gusta» vacío.
 
-- **Arriba-izquierda:** logotipo. **Arriba-centro:** vacía. **Arriba-derecha:** "¿Ya tenés cuenta?" + enlace **Ingresar**.
-- **Centro-izquierda:** panel decorativo de 40 % del ancho con un trozo de la ciudad y una caja "en obra" (solar con "+" y la leyenda "Acá va tu caja"); texto: "Tu caja queda fija en el mapa. Ahí te encuentra la gente."
-- **Centro-centro:** tarjeta de formulario de 440 px sobre `paper`, titulada "CREÁ TU CUENTA" (`display`). Campos en este orden: nombre de usuario (con prefijo `@` y verificación de disponibilidad al salir del campo), email, teléfono (opcional, con prefijo de país), contraseña (con ojo y barra de fuerza de 4 tramos + texto "Débil / Aceptable / Buena / Muy buena"), tipo de cuenta (dos tarjetas seleccionables: **Persona** / **Empresa o club**), casilla "Acepto los Términos y la Política de privacidad" con enlaces. Botón amarillo **Crear cuenta** de ancho completo.
-- **Centro-derecha:** vacía. **Abajo-izquierda:** enlace "Ayuda". **Abajo-centro:** texto `caption`: "Al registrarte recibirás un código para verificar tu email." **Abajo-derecha:** vacía.
+## Casos de uso
 
-**Celular:** una columna; el panel decorativo desaparece; el botón de crear cuenta queda pegado al borde inferior por encima del teclado.
+### CU-POST-12-01 · Consultar los verbos de una categoría
+- **Historia:** HU-POST-12-01
+- **Actor:** Cliente y servidor
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Leen la tabla compartida
+- **Postcondiciones:** Ambos coinciden
 
-**Reglas visuales:** cada campo valida al salir (no mientras escribe); el error aparece bajo el campo con icono; al enviar con errores el foco va al primero. El botón se deshabilita solo mientras envía (no antes), con spinner. Si el usuario ya existe: "Ese nombre de usuario ya está ocupado. Probá con @maria_2." (sugerencia).
+## No hacer
 
-**Capas:** toast de éxito y redirección a `/verify`. Error de red: banner rojo encima del formulario con **Reintentar**.
+- Duplicar la tabla de verbos en el cliente · agregar «me gusta»
 
-**Criterios de aceptación:**
+## Criterios de aceptación
 
-- [ ] Teclado: `Tab` recorre todos los campos en orden; `Enter` envía.
-- [ ] La barra de fuerza no bloquea la contraseña (informa), salvo los mínimos de FUND-02.
-- [ ] Los errores del servidor se muestran en el campo indicado por `field`.
+- [ ] **CA-POST-12-01** · Un chequeo de CI falla si el cliente define verbos propios. (CU-POST-12-01)
 
+<!-- CARD-END id=POST-12 -->
+
+<!-- CARD-START id=POST-13 -->
+---
+id: POST-13
+titulo: "Guardar y quitar una posta"
+epica: POST
+tipo: api
+alcance: Ext
+horas: 0.5
+depende_de: [FUND-16]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
+
+# POST-13 — Guardar y quitar una posta
+
+## Qué es
 
-### UI-03 — Ingreso (`/login`)
+Guardar es una interacción privada: no avisa al autor.
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-03, AUTH-04, DIS-03
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+## Ruta
 
-**En el repo hoy:** formulario básico con "recuérdame"; mensaje genérico ante error; sin manejo visible de cuenta suspendida ni de límite de intentos.
+- `POST /postas/:id/guardar`
+- `DELETE /postas/:id/guardar`
 
-**Historia:** Como usuario registrado quiero entrar en dos toques y volver a lo que estaba haciendo, para no perder tiempo.
+## Historias de usuario
 
-**Escritorio:**
+- **HU-POST-13-01** · Como usuario quiero guardar postas, para volver a ellas después.
 
-- **Arriba-izquierda:** logotipo. **Arriba-centro:** vacía. **Arriba-derecha:** "¿No tenés cuenta?" + **Crear cuenta**.
-- **Centro-izquierda:** vacía (o el mismo panel decorativo del registro a 30 %). **Centro-centro:** tarjeta de 400 px "INGRESÁ" con: usuario o email, contraseña (con ojo), casilla **Recordarme en este dispositivo**, botón azul **Ingresar** (principal azul; el amarillo se reserva al registro), enlace "¿Olvidaste tu contraseña?" a la derecha del campo. **Centro-derecha:** vacía.
-- **Abajo-izquierda:** vacía. **Abajo-centro:** "Si entrás desde una computadora compartida, no marques _Recordarme_." **Abajo-derecha:** vacía.
+## Casos de uso
 
-**Estados y mensajes:**
+### CU-POST-13-01 · Guardar
+- **Historia:** HU-POST-13-01
+- **Actor:** Usuario
+- **Precondiciones:** Posta visible
+- **Flujo principal:**
+  1. Toca el marcador
+- **Flujos alternativos:**
+  - Ya guardada: 200
+  - No visible: 404
+- **Postcondiciones:** La posta figura en mis guardados
 
-- Credenciales incorrectas: banner `danger-soft` sobre el formulario: "Usuario o contraseña incorrectos." (nunca dice cuál).
-- Límite de intentos: "Demasiados intentos. Esperá 4 minutos e intentá de nuevo." con cuenta regresiva.
-- Cuenta sin verificar: "Falta verificar tu email." + botón **Verificar ahora** (a `/verify`).
-- Cuenta suspendida (solo con contraseña correcta): pantalla de aviso "Tu cuenta está suspendida hasta el 12 de octubre" + motivo + enlace "Cómo apelar".
-- Con `?redirect=`: línea "Ingresá para continuar en _Guardados_."
+## El sistema
 
-**Celular:** tarjeta a ancho completo, sin sombra; teclado no tapa el botón.
+1. El conteo de guardados lo ve solo el autor.
 
-**Criterios de aceptación:**
+## Criterios de aceptación
 
-- [ ] El gestor de contraseñas del navegador completa usuario y clave (atributos `autocomplete` correctos).
-- [ ] El mensaje de error no distingue usuario inexistente de clave incorrecta.
-- [ ] Tras entrar, redirige a `redirect` solo si es una ruta interna.
+- [ ] **CA-POST-13-01** · Test: idempotencia y conteo visible solo al autor. (CU-POST-13-01)
 
+<!-- CARD-END id=POST-13 -->
+
+<!-- CARD-START id=POST-14 -->
+---
+id: POST-14
+titulo: "Listar mis guardados"
+epica: POST
+tipo: api
+alcance: Ext
+horas: 0.5
+depende_de: [POST-13, POST-20]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
+
+# POST-14 — Listar mis guardados
+
+## Qué es
 
-### UI-04 — Verificación (`/verify`)
+Lista paginada, más recientes primero, omitiendo postas borradas, vencidas o no visibles.
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-08, DIS-03
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+## Ruta
 
-**En el repo hoy:** pantalla con campo de código; sin reenvío visible ni temporizador; el canal real de envío no existe (INFRA-01).
+- `GET /cuenta/guardados`
 
-**Historia:** Como usuario recién registrado quiero ingresar el código que me llegó y saber cuánto tiempo tengo, para completar mi cuenta.
+## Historias de usuario
 
-**Escritorio:**
+- **HU-POST-14-01** · Como usuario quiero ver mis postas guardadas, para retomarlas.
 
-- **Arriba-izquierda:** logotipo. **Arriba-centro:** paso "Paso 2 de 2" con dos puntos (el primero completo). **Arriba-derecha:** **Cerrar sesión**.
-- **Centro-izquierda:** vacía. **Centro-centro:** tarjeta de 440 px: título "REVISÁ TU EMAIL", texto "Te enviamos un código de 6 dígitos a **m***@correo.com**". Código en 6 casillas de 52 × 60 px con fuente `display`, avance automático y pegado de los 6 dígitos de una vez. Debajo: contador "El código vence en 09:41" y enlace **Reenviar código** (habilitado a los 60 s; "Podés reenviar en 0:42"). Botón azul **Verificar**. Enlace "Cambiar el email".
-- **Centro-derecha:** vacía. **Abajo-izquierda:** vacía. **Abajo-centro:** "¿No te llegó? Revisá spam." **Abajo-derecha:** vacía.
-- Si hay teléfono: dos pestañas **Email** y **Teléfono**, cada una con su marca ✓ cuando está verificada.
+## Casos de uso
 
-**Estados:** código incorrecto (casillas con borde `danger`, vibración de 200 ms sin `reduced-motion`, "Ese código no es válido. Te quedan 3 intentos."); vencido ("Ese código venció. Pedí uno nuevo."); demasiados intentos (bloqueo con cuenta regresiva); éxito (tilde grande `success`, "¡Listo, tu cuenta está verificada!" y redirección al mapa en 1.5 s, con botón **Ir ahora**).
+### CU-POST-14-01 · Ver guardados
+- **Historia:** HU-POST-14-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Pide la lista
+- **Postcondiciones:** Recibe la página
 
-**Celular:** casillas de 44 × 52 px; teclado numérico (`inputmode="numeric"`, `autocomplete="one-time-code"`).
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-POST-14-01** · Test: una posta borrada no aparece en la lista. (CU-POST-14-01)
 
-- [ ] Pegar "123456" llena las 6 casillas; `Backspace` retrocede entre casillas.
-- [ ] El email se muestra enmascarado; nunca completo.
-- [ ] El reenvío respeta el límite del servidor y muestra el 429 como cuenta regresiva.
+<!-- CARD-END id=POST-14 -->
 
+<!-- CARD-START id=POST-15 -->
 ---
+id: POST-15
+titulo: "Adherir a una posta con un verbo"
+epica: POST
+tipo: api
+alcance: Ext
+horas: 1
+depende_de: [POST-12, FUND-16]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# POST-15 — Adherir a una posta con un verbo
+
+## Qué es
+
+Una adhesión es la respuesta de una persona a una posta con un verbo válido para su categoría. Con `ofrecer` se puede indicar un monto.
 
-### UI-05 — Recuperar la cuenta (`/account-recovery` y `/account-recovery/reset`)
+## Ruta
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-09, DIS-03
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+- `POST /postas/:id/adherir`
+- `DELETE /postas/:id/adherir/:tipo`
 
-**En el repo hoy:** `/account-recovery` era un marcador de posición; el flujo real se define en AUTH-09.
+## Historias de usuario
 
-**Historia:** Como usuario que olvidó su contraseña quiero pedir un enlace y elegir una nueva, para volver a entrar sin pedir ayuda.
+- **HU-POST-15-01** · Como usuario quiero responder a una posta con un verbo, para expresar lo que quiero hacer.
 
-**Pantalla 1 — pedir el enlace (escritorio):**
+## Casos de uso
 
-- **Arriba (las tres zonas):** logotipo · vacía · enlace **Volver a ingresar**.
-- **Centro-centro:** tarjeta de 400 px "¿OLVIDASTE TU CONTRASEÑA?", texto "Poné tu email y te mandamos un enlace para elegir una nueva.", campo email, botón azul **Enviar enlace**.
-- **Abajo-centro:** al enviar, aviso fijo `success-soft`: "Si ese email existe, te mandamos un enlace. Puede tardar unos minutos." (**siempre** el mismo texto exista o no la cuenta).
-- El resto de las zonas: vacías.
+### CU-POST-15-01 · Adherir
+- **Historia:** HU-POST-15-01
+- **Actor:** Usuario
+- **Precondiciones:** Posta visible
+- **Flujo principal:**
+  1. Toca un verbo
+- **Flujos alternativos:**
+  - Verbo inválido para la categoría: 400
+  - Bloqueado por el autor: 404
+  - Monto sin `ofrecer` o inválido: 400
+- **Postcondiciones:** Conteo actualizado y aviso al autor
 
-**Pantalla 2 — elegir la nueva (desde el enlace del email):**
+## El sistema
 
-- **Centro-centro:** tarjeta "ELEGÍ UNA CONTRASEÑA NUEVA": campo nueva (con barra de fuerza), campo repetirla, casilla "Cerrar la sesión en todos mis dispositivos" marcada por defecto, botón azul **Guardar contraseña**.
-- Enlace vencido o usado: tarjeta con candado, "Este enlace ya no sirve.", botón **Pedir otro**.
-- Éxito: tilde, "Contraseña cambiada. Ya podés ingresar." y botón **Ingresar**.
+1. Varias adhesiones seguidas se agrupan en un solo aviso (SOC-13).
 
-**Criterios de aceptación:**
+## Criterios de aceptación
 
-- [ ] La respuesta visible es idéntica exista o no el email.
-- [ ] El token nunca queda en el historial ni se envía a terceros (la URL se limpia con `replaceState`).
-- [ ] Todo con teclado; los errores de contraseña se leen con lector de pantalla.
+- [ ] **CA-POST-15-01** · Test: verbo válido e inválido por categoría; monto solo con `ofrecer`. (CU-POST-15-01)
 
+<!-- CARD-END id=POST-15 -->
+
+<!-- CARD-START id=POST-16 -->
+---
+id: POST-16
+titulo: "Conversación de la posta"
+epica: POST
+tipo: api
+alcance: Ext
+horas: 1
+depende_de: [SOC-09, FUND-09]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### UI-06 — Pantalla del mapa (`/mapa`)
+# POST-16 — Conversación de la posta
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** MAPA-03, MAPA-04, MAPA-05, DIS-05
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Se completa después con (Ext):** MAPA-06
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Se completa después con (Ext):** MAPA-06
+## Qué es
 
-**En el repo hoy:** canvas con la ciudad, búsqueda por clave/valor (`/mapa/claves`, `/mapa/valores`), tarjetas de caja (`CasaCard`, `TiendaCard`) y un `goto` al perfil. Sin controles de zoom visibles, sin minimapa, sin lista de resultados, sin coordenadas y sin estado en la URL.
+Cada posta tiene una conversación pública para quien la ve. Mensajes de 1 a 1000 caracteres.
 
-**Historia:** Como usuario quiero recorrer la ciudad y buscar en ella como si fuera un mapa de verdad, para encontrar personas, grupos y postas por lugar en lugar de por una lista.
+## Ruta
 
-**Quién la ve:** todos, incluso visitantes (solo cajas y postas públicas).
+- `GET /postas/:id/mensajes`
+- `POST /postas/:id/mensajes`
 
-**Escritorio (≥ 1024):** el canvas ocupa todo el alto bajo la cabecera; todo lo demás flota encima con `z-index` de superposición.
+## Historias de usuario
 
-- **Arriba-izquierda:** logotipo (de la cabecera) y, pegado a él, el botón **Mi caja** (icono de casa, 40 px) que vuela a la caja propia; sin sesión es **Crear mi caja**.
-- **Arriba-centro:** el buscador del mapa (DIS-02). Debajo, en una segunda línea flotante, chips de filtro: **Todo · Personas · Grupos · Postas** (segmentado), **Categoría ▾**, **Zona ▾**, **Atributo ▾** (clave y valor). Al escribir se despliegan sugerencias en tres bloques: _Atributos_ ("vive en · Palermo"), _Personas y grupos_ (avatar + nombre) y _Postas_ (icono de categoría + título). `↑↓` navega, `Enter` busca, `Esc` cierra.
-- **Arriba-derecha:** campana, mensajes, avatar y **Publicar** (DIS-02).
-- **Centro-izquierda:** tras la barra lateral, panel de **resultados** de 320 px que se abre cuando hay búsqueda: título "12 resultados", conmutador **Mapa | Lista**, y tarjetas mini (avatar o icono de categoría, nombre, línea de contexto "Palermo · hace 2 h"). Pasar el puntero por una tarjeta resalta su caja en el mapa; tocarla la centra. Se colapsa con un botón "‹".
-- **Centro-centro:** la ciudad. Cursor `grab`/`grabbing`. Foco visual inicial: la caja propia (o el centro de la ciudad para un visitante). A zoom bajo, nombres de barrio; a zoom alto, papelitos en las fachadas (DIS-05).
-- **Centro-derecha:** **panel de la caja seleccionada** (360 px, entra desde la derecha en 220 ms): foto de 96 px, nombre (`display`), `@usuario` + insignia (Empresa/Grupo/Privada), bio (3 líneas), hasta 4 atributos visibles como chips, botones **Seguir** (azul) y **Mensaje** (secundario), y "Postas recientes" con 3 papelitos mini. Al pie, **Ver perfil completo**. Cerrar con "✕" (AD del panel) o `Esc`.
-- **Abajo-izquierda:** **minimapa** de 160 × 120 (recuadro de la vista actual en `brand`, las cajas como puntos de 2 px) y debajo las coordenadas `x 12 · y −4` y el barrio del centro de la vista (`caption`). Clic en el minimapa mueve la cámara.
-- **Abajo-centro:** barra de estado: durante la carga de una zona, línea de 2 px `brand` que avanza por el borde inferior y "Cargando zona…"; si falla una zona, aviso `warning-soft` "No pudimos cargar esta zona. Reintentar". Los toasts aparecen encima de esta barra.
-- **Abajo-derecha:** pila vertical de controles de 44 px: **＋**, **−**, **Centrar en mi caja**, **Explorar** (dado: caja al azar), **Pantalla completa**. Sobre ellos, el indicador de zoom ("×1.0", `caption`).
+- **HU-POST-16-01** · Como usuario quiero conversar en la posta, para coordinar con el autor y otros interesados.
 
-**Celular (< 640):**
+## Casos de uso
 
-- **Arriba:** buscador a todo el ancho (AC) con la campana a la derecha; los chips de filtro debajo, con desplazamiento horizontal.
-- **Centro:** canvas a pantalla completa; gestos: arrastrar (paneo), pellizco (zoom), doble toque (acercar), toque en caja (seleccionar).
-- **Abajo:** **hoja inferior** de resultados/detalle (colapsada a 96 px mostrando "12 resultados ▲"); al elegir una caja la hoja sube a media altura con el detalle. Encima de la hoja, a la derecha, solo **Mi caja** y **Explorar** (44 px). No hay minimapa ni botones de zoom. La barra de navegación global queda debajo de la hoja.
+### CU-POST-16-01 · Escribir un mensaje
+- **Historia:** HU-POST-16-01
+- **Actor:** Usuario
+- **Precondiciones:** Posta visible
+- **Flujo principal:**
+  1. Escribe y envía
+- **Flujos alternativos:**
+  - Fuera de 1–1000 caracteres: 400
+  - Bloqueado por el autor: 404
+  - Límite de uso: 429
+- **Postcondiciones:** Mensaje visible y aviso al autor
 
-**Capas:** menú de sugerencias; hoja de filtros avanzados (celular); modal de **Compartir vista** (copia el enlace con `?x&y&z&q`); toast "Enlace copiado".
+## El sistema
 
-**Estados:**
+1. Se pagina con los más nuevos al final.
+2. Usa la tabla única de mensajes con `contexto = posta`.
 
-- _Cargando primera vez:_ fondo `paper` con la grilla dibujada, cajas como bloques grises, texto "Armando la ciudad…".
-- _Sin resultados:_ en el panel, ilustración _ciudad vacía_ + "No encontramos nada con eso. Probá con otra palabra o quitá filtros." + botón **Quitar filtros**; en el mapa, todas las cajas atenuadas al 35 %.
-- _Error de red:_ franja `danger-soft` arriba del canvas con **Reintentar**; el mapa ya cargado sigue usable.
-- _Cuenta privada seleccionada:_ panel con candado, "Cuenta privada", solo nombre de usuario y **Solicitar seguir**.
-- _Visitante:_ **Seguir** y **Mensaje** llevan a `/login?redirect=`.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-POST-16-01** · Test: publicar, listar paginado y límites de largo. (CU-POST-16-01)
 
-- [ ] Cada zona descrita existe en el DOM con `aria-label`; en celular las zonas vacías no ocupan espacio.
-- [ ] La URL refleja centro, zoom, búsqueda y caja seleccionada (`?x=12&y=-4&z=1.4&q=bici&caja=maria`) y se puede compartir.
-- [ ] Todas las acciones del canvas tienen equivalente por teclado o en la vista de lista.
-- [ ] Con 500 cajas en pantalla, 60 fps en un celular de gama media.
-- [ ] El panel de una cuenta privada no llama a endpoints que devuelvan sus datos.
+<!-- CARD-END id=POST-16 -->
 
+<!-- CARD-START id=POST-17 -->
 ---
+id: POST-17
+titulo: "Editar y borrar un mensaje de la posta"
+epica: POST
+tipo: api
+alcance: Ext
+horas: 0.5
+depende_de: [POST-16]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-### UI-07 — Feed (`/feed`)
+# POST-17 — Editar y borrar un mensaje de la posta
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** POST-09, DIS-04, DIS-03
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Se completa después con (Ext):** SOC-04
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Se completa después con (Ext):** SOC-04
+## Qué es
 
-**En el repo hoy:** `routes/feed/+page.svelte` (9.5K) con `FeedCard` (409 líneas); filtros por categoría y zona; carga con `limit`/`offset`; estilo de "clasificados" en columnas.
+El autor del mensaje puede editarlo durante 15 minutos y borrarlo siempre.
 
-**Historia:** Como usuario quiero ver lo último de mi zona como un tablón de papelitos ordenado y fácil de recorrer, para enterarme de lo que pasa sin abrir el mapa.
+## Ruta
 
-**Quién la ve:** todos; la pestaña **Siguiendo** solo con sesión.
+- `PATCH /postas/:id/mensajes/:mid`
+- `DELETE /postas/:id/mensajes/:mid`
 
-**Escritorio (≥ 1024):**
+## Historias de usuario
 
-- **Arriba-izquierda:** título "FEED" (`display-lg`) con la regla de masthead debajo.
-- **Arriba-centro:** pestañas **Todo · Siguiendo** (subrayado 3 px `brand`) y a la derecha del grupo el orden **Más nuevas ▾ / Vencen pronto**.
-- **Arriba-derecha:** botón amarillo **Publicar** (el de la cabecera; no se duplica).
-- **Centro-izquierda:** vacía (la barra lateral global ocupa este lugar).
-- **Centro-centro:** rejilla tipo tablón de **2 columnas de 360 px** (1 en tablet y celular) de papelitos _tarjeta_ con 16 px de separación, alturas libres alineadas por arriba ("masonry"), fondo con textura de corcho muy suave (`--color-corcho` al 8 %) para que parezcan clavados. Sobre la primera tarjeta, si hay postas nuevas desde la última carga, una píldora fija "↑ 4 postas nuevas".
-- **Centro-derecha:** columna de 320 px con: **Filtros** (chips de categoría con su icono y color; selector de zona con buscador; botón **Limpiar**), **Zonas activas** (lista de 5 barrios con cantidad de postas hoy) y **Cajas para seguir** (3 sugerencias con **Seguir**).
-- **Abajo-izquierda:** vacía. **Abajo-centro:** "Ya viste todo por hoy" al terminar la lista, o el spinner de carga de la siguiente página. **Abajo-derecha:** botón flotante "↑" que aparece tras 1.5 pantallas de scroll.
+- **HU-POST-17-01** · Como usuario quiero corregir o retirar mis mensajes, para no dejar algo equivocado.
 
-**Celular:** una columna; los filtros se abren en una hoja con el botón **Filtros (2)** bajo las pestañas (el número indica cuántos hay activos); las sugerencias de cajas van tras la 5.ª tarjeta; el botón flotante "↑" queda arriba de la barra de navegación, a la derecha.
+## Casos de uso
 
-**Estados:**
+### CU-POST-17-01 · Editar un mensaje
+- **Historia:** HU-POST-17-01
+- **Actor:** Autor del mensaje
+- **Precondiciones:** Dentro de 15 minutos
+- **Flujo principal:**
+  1. Modifica y guarda
+- **Flujos alternativos:**
+  - Fuera de plazo: 400
+  - Ajeno: 403
+- **Postcondiciones:** Mensaje con marca «editado»
 
-- _Cargando:_ 4 papelitos `Skeleton` con la forma real.
-- _Vacío:_ ilustración _papelitos sin clavar_ + "Todavía no hay papelitos por acá. ¿Publicás el primero?" + botón **Publicar**. Con filtros: "Nada con esos filtros." + **Quitar filtros**.
-- _Vacío en Siguiendo:_ "Todavía no seguís a nadie." + 3 cajas sugeridas + **Explorar el mapa**.
-- _Error:_ `EstadoVista` con **Reintentar**.
-- _Visitante en Siguiendo:_ candado + "Ingresá para ver lo de tu gente." + **Ingresar**.
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-POST-17-01** · Test: edición dentro y fuera de los 15 minutos; borrar ajeno da 403. (CU-POST-17-01)
 
-- [ ] Filtros y orden viven en la URL (`?cat=venta,eventos&zona=palermo&orden=nuevas`).
-- [ ] El scroll conserva la posición al volver desde un detalle.
-- [ ] Las tarjetas no saltan de lugar cuando cargan las fotos (proporción reservada).
-- [ ] Sin scroll horizontal a 320 px.
+<!-- CARD-END id=POST-17 -->
 
+<!-- CARD-START id=POST-18 -->
+---
+id: POST-18
+titulo: "Lector de acuerdos"
+epica: POST
+tipo: servicio
+alcance: Ext
+horas: 1
+depende_de: [POST-16]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### UI-08 — Detalle de una posta (`/postas/:id`)
+# POST-18 — Lector de acuerdos
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** POST-02, DIS-04
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Se completa después con (Ext):** POST-07, POST-08
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Se completa después con (Ext):** POST-07, POST-08
+## Qué es
 
-**En el repo hoy:** `routes/postas/[id]/+page.svelte` y `PostaCharla.svelte` (373 líneas); el papelito, la conversación y las adhesiones comparten pantalla sin jerarquía clara.
+Un detector por reglas (palabras clave, sin modelos de lenguaje) propone acuerdos, entregas y cancelaciones a partir de los mensajes. Solo propone.
 
-**Historia:** Como usuario quiero ver una posta completa con el autor, el lugar y la conversación, para decidir si respondo y cómo.
+## Historias de usuario
 
-**Escritorio (≥ 1024):**
+- **HU-POST-18-01** · Como usuario quiero que la conversación sugiera fijar un encuentro, para cerrar tratos con menos vueltas.
 
-- **Arriba-izquierda:** botón "← Volver" (a la pantalla de origen) y migas: `Feed › Ventas › Bicicleta rodado 26`.
-- **Arriba-centro:** vacía. **Arriba-derecha:** acciones de la posta: **Guardar**, **Compartir**, "⋯" (Silenciar, Reportar; Editar y Borrar si es mía).
-- **Centro-izquierda:** **papelito completo** (DIS-04, ancho 560 px): cinta, categoría, sello de estado, foto grande 4:3 con visor a pantalla completa, título (`display-lg`), cuerpo completo, renglones de la plantilla, precio o fecha destacada, etiqueta.
-- **Centro-centro:** **conversación** (ancho 520 px): encabezado "Conversación · 8", mensajes en burbujas (propias a la derecha en `brand-soft`, ajenas a la izquierda en `paper-raised`) con avatar 24 px, hora, y "editado"; sugerencias del lector como tarjeta amarilla clara con **Aceptar** / **Descartar** ("¿Fijan encuentro en Plaza Italia, sáb 18:00?"); campo para escribir fijo al pie de la columna (autoajuste, contador desde 800/1000).
-- **Centro-derecha:** columna de 320 px: **Autor** (avatar 64, nombre, `@usuario`, insignia, zona, **Seguir**/**Mensaje**), **Ubicación** (mapa pequeño de 320 × 200 con el pin y el barrio; **Ver en la ciudad** lleva a `/mapa?caja=…`), **Adhesiones** (verbos con conteos y quiénes: hasta 5 avatares + "+12"), **Encuentro fijado** (lugar y horario si existe) y datos: "Publicada hace 3 h · 42 vistas · Vence en 27 días".
-- **Abajo-izquierda:** vacía. **Abajo-centro:** "Más de @maria": 3 papelitos mini. **Abajo-derecha:** "Parecidas": 3 papelitos mini de la misma categoría y zona.
+## Casos de uso
 
-**Celular:** una columna en este orden: papelito → barra de acciones pegajosa (verbos + Guardar + Compartir) → autor → conversación → ubicación → más de/parecidas. El campo de mensaje se fija sobre la barra de navegación, que se oculta mientras se escribe.
+### CU-POST-18-01 · Ver una sugerencia
+- **Historia:** HU-POST-18-01
+- **Actor:** Usuario
+- **Precondiciones:** Mensaje con lugar y hora
+- **Flujo principal:**
+  1. El lector detecta «Plaza Italia sábado 18:00»
+  2. Muestra la sugerencia
+- **Flujos alternativos:**
+  - Descartar: no hace nada
+- **Postcondiciones:** Sugerencia visible
 
-**Capas:** visor de foto (fondo negro al 90 %, cerrar con `Esc`), modal de reporte (UI-20), modal de confirmación de borrado, hoja de compartir.
+## No hacer
 
-**Estados:** _cargando_ (esqueleto de papelito + columna); _no encontrada / vencida / privada_ → pantalla 404 (UI-19) con el mismo texto para las tres; _resuelta_ (sello y campo de mensajes deshabilitado con "Esta posta ya está resuelta"); _bloqueado por el autor_ → 404; _sin sesión_ (los botones de acción llevan a `/login?redirect=`).
+- Ejecutar una acción sin confirmación del usuario · usar modelos de lenguaje
 
-**Criterios de aceptación:**
+## Criterios de aceptación
 
-- [ ] Un solo `h1` (el título de la posta); la conversación es una región con `aria-live="polite"`.
-- [ ] Al enviar un mensaje aparece de inmediato (optimista) y vuelve a "enviando" si falla.
-- [ ] El visor de foto atrapa el foco y `Esc` lo devuelve al disparador.
+- [ ] **CA-POST-18-01** · Test: el lector propone y no cambia datos por sí solo. (CU-POST-18-01)
 
+<!-- CARD-END id=POST-18 -->
+
+<!-- CARD-START id=POST-19 -->
+---
+id: POST-19
+titulo: "Fijar un encuentro"
+epica: POST
+tipo: api
+alcance: Ext
+horas: 0.5
+depende_de: [POST-18]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### UI-09 — Crear y editar una posta (`/postas/nueva`, `/postas/:id/editar`)
+# POST-19 — Fijar un encuentro
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** POST-01, POST-03, DIS-03, DIS-04
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Se completa después con (Ext):** MED-01
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Se completa después con (Ext):** MED-01
+## Qué es
 
-**En el repo hoy:** `PostaForm.svelte` (420 líneas) con `LocationPicker` (Leaflet) y `PostaPapelPreview`; todo el formulario en una sola pantalla larga, con la vista previa lejos de lo que se escribe.
+Las partes fijan lugar y horario de entrega, visibles en la posta.
 
-**Historia:** Como usuario quiero armar mi papelito viendo cómo queda mientras escribo, para publicar bien a la primera.
+## Ruta
 
-**Escritorio (≥ 1024): dos columnas, formulario a la izquierda y vista previa a la derecha.**
+- `POST /postas/:id/encuentro`
 
-- **Arriba-izquierda:** "← Cancelar" (pide confirmar si hay cambios) y el título "PUBLICAR UN PAPELITO" / "EDITAR PAPELITO".
-- **Arriba-centro:** indicador de pasos (1 Categoría · 2 Contenido · 3 Lugar · 4 Estilo y publicar), clicable para saltar entre ellos.
-- **Arriba-derecha:** "Borrador guardado hace 5 s" (`caption`, ✓) y botón **Publicar** (amarillo, deshabilitado hasta que sea válido, con la razón en tooltip: "Falta el título").
-- **Centro-izquierda:** **paso 1**: grilla de 7 tarjetas de categoría (icono 32 px, nombre, una frase; el papel de la categoría de fondo); la elegida queda con borde `brand` de 3 px y tilde.
-- **Centro-centro:** **pasos 2 y 3** en secuencia, con la sección activa expandida: título (contador /120), cuerpo (contador /2000), campos de la plantilla (obligatorios con `*` y ayuda), etiqueta, precio y moneda (si es venta), foto (zona de arrastre 4:3 con **Subir** y **Sacar foto**; miniatura con **Quitar**), **lugar**: mapa de 100 % de ancho por 260 px de alto con búsqueda de dirección arriba, pin arrastrable y la zona detectada abajo ("Estás en **Palermo**"); botón "Usar mi ubicación"; regla de resolución (radios con explicación de una línea: _Consenso, Claim, Expira, Fija_).
-- **Centro-derecha:** **vista previa viva** (sticky, 360 px): el papelito exactamente como se verá en el feed, y debajo un conmutador **Feed | Mapa | Detalle** que cambia el tamaño (tarjeta / mini / completo).
-- **Abajo-izquierda:** **Guardar borrador** (secundario). **Abajo-centro:** **paso 4**: estilo del papelito (borde, textura, fuente, tinta) como muestras de 48 px; visibilidad (Pública / Seguidores / Cercanos / Grupo / Solo yo) con candado (PRIV-01); publicar como (yo / grupo) si pertenece a alguno. **Abajo-derecha:** botón amarillo **Publicar** (repetido al final del formulario para no volver arriba) y **Cancelar**.
+## Historias de usuario
 
-**Celular:** un paso por pantalla con barra de progreso arriba y botones **Atrás** / **Siguiente** fijos abajo; la vista previa es una pestaña **Ver cómo queda** que abre una hoja a 90 %.
+- **HU-POST-19-01** · Como usuario quiero fijar el encuentro, para que quede claro dónde y cuándo.
 
-**Estados:**
+## Casos de uso
 
-- _Errores:_ bajo cada campo; al intentar publicar, el foco va al primer error y el paso con error se marca en `danger`.
-- _Subiendo foto:_ barra de progreso de 4 px sobre la miniatura; se puede seguir escribiendo.
-- _Enviando:_ botón con spinner, pantalla bloqueada; ante corte de red se conserva todo y se reintenta con la misma `Idempotency-Key`.
-- _Éxito:_ el papelito "cae" en el feed (DIS-07), toast "Publicado" y redirección al detalle.
-- _Sin permiso para editar:_ 404.
+### CU-POST-19-01 · Fijar el encuentro
+- **Historia:** HU-POST-19-01
+- **Actor:** Autor o interesado
+- **Precondiciones:** Posta visible
+- **Flujo principal:**
+  1. Acepta una sugerencia o lo carga a mano
+- **Flujos alternativos:**
+  - Dato inválido: 400
+- **Postcondiciones:** Encuentro visible en la posta
 
-**Criterios de aceptación:**
+## Criterios de aceptación
 
-- [ ] La vista previa se actualiza sin retraso perceptible (< 100 ms) mientras se escribe.
-- [ ] Salir con cambios sin guardar pide confirmación; el borrador local sobrevive a un cierre accidental de la pestaña.
-- [ ] Todos los campos obligatorios de la plantilla se ven marcados antes de intentar publicar.
-- [ ] Tabulación lógica y etiquetas reales en cada campo.
+- [ ] **CA-POST-19-01** · Test: fijar un encuentro válido y rechazar uno inválido. (CU-POST-19-01)
 
+<!-- CARD-END id=POST-19 -->
+
+<!-- CARD-START id=POST-20 -->
+---
+id: POST-20
+titulo: "Búsqueda unificada de postas"
+epica: POST
+tipo: servicio
+alcance: TFI
+horas: 1.5
+depende_de: [PRIV-02, FUND-05]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### UI-10 — Perfil de una persona o empresa (`/user/:username`)
+# POST-20 — Búsqueda unificada de postas
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** PERF-01, PERF-02, PERF-03, DIS-04, DIS-05
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Se completa después con (Ext):** PERF-04, SOC-03
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Se completa después con (Ext):** PERF-04, SOC-03
+## Qué es
 
-**En el repo hoy:** `routes/user/[username]/+page.svelte`, `MisDatos.svelte`, `EmpresaBadge` y `TiendaCard`; el perfil es funcional pero sin jerarquía visual ni pestañas.
+Una sola función `buscarPostas(filtros, visor)` alimenta el feed, los guardados, los perfiles y la búsqueda del mapa. Filtros: texto, categoría, zona, autor, grupo, rango de fechas, atributo del autor y origen (`todo` | `siguiendo`).
 
-**Historia:** Como visitante o usuario quiero ver quién es alguien, dónde vive en la ciudad y qué publica, para decidir si lo sigo o le escribo.
+## Historias de usuario
 
-**Escritorio (≥ 1024):**
+- **HU-POST-20-01** · Como desarrollador quiero una única consulta de listado, para que ningún listado tenga reglas propias de visibilidad o vencimiento.
 
-- **Arriba-izquierda:** "← Volver". **Arriba-centro:** vacía. **Arriba-derecha:** "⋯" (Silenciar, Bloquear, Reportar, Compartir perfil; en el propio: **Editar perfil**).
-- **Centro-izquierda:** **cabecera del perfil** (ancho completo del contenido): avatar de 96 px con anillo, nombre (`display-lg`), `@usuario`, insignias (Empresa, Verificada, Grupo, Admin si corresponde), bio (hasta 3 líneas + "Ver más"), fila de contadores clicables: **42 postas · 318 seguidores · 120 seguidos**.
-- **Centro-centro:** bajo la cabecera, pestañas **Postas · Sobre mí · (Grupos)** y su contenido: _Postas_ = rejilla de papelitos _tarjeta_ (1 columna de 560 px); _Sobre mí_ = atributos visibles como lista de pares etiqueta/valor con icono de visibilidad (solo en el propio perfil); para empresas, la **tarjeta de tienda** (rubro, dirección con mapa chico, horario del día resaltado, contacto).
-- **Centro-derecha:** columna de 320 px: botones **Seguir** (azul, o **Solicitado** / **Siguiendo ✓**) y **Mensaje**; **Su caja** con un recorte de 320 × 200 del mapa centrado en su parcela y **Ver en la ciudad**; "Se unió en octubre de 2026".
-- **Abajo-izquierda:** vacía. **Abajo-centro:** "Ya viste todas sus postas" o la carga de la siguiente página. **Abajo-derecha:** vacía.
+## Casos de uso
 
-**Celular:** cabecera centrada; contadores en una fila de 3; botones **Seguir** y **Mensaje** a ancho completo (mitad y mitad); pestañas pegajosas bajo la cabecera; "Su caja" al final.
+### CU-POST-20-01 · Listar postas
+- **Historia:** HU-POST-20-01
+- **Actor:** Cualquier listado
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Llama a `buscarPostas` con filtros y visor
+- **Postcondiciones:** Solo postas vigentes, no borradas y visibles para el visor
 
-**En el perfil propio:** el botón principal es **Editar perfil** (lleva a Ajustes › Perfil); se ven además atributos ocultos con candado; contador de guardados en cada papelito.
+## El sistema
 
-**Estados:** _cuenta privada_ (cabecera visible, resto reemplazado por candado + "Esta cuenta es privada. Seguila para ver sus postas." + **Solicitar seguir**); _bloqueó al visor / no existe / dada de baja_ → 404 igual; _sin postas_ (ilustración + "Todavía no publicó nada." o, en el propio, **Publicá tu primer papelito**); _cargando_ (esqueleto de cabecera + 2 tarjetas).
+1. Trae conteos y datos del autor por lote, sin consultas por fila.
+2. Con sesión agrega `mis_adhesiones` y `guardada`.
 
-**Criterios de aceptación:**
+## No hacer
 
-- [ ] Los contadores coinciden con lo que el visor puede ver (PRIV-01).
-- [ ] La cabecera se ve completa a 320 px sin recortes ni scroll horizontal.
-- [ ] Un atributo marcado privado no aparece ni en el DOM ni en el HTML servido.
+- Escribir consultas de listado de postas fuera de esta función
 
+## Criterios de aceptación
+
+- [ ] **CA-POST-20-01** · Test: cada filtro solo y combinados. (CU-POST-20-01)
+- [ ] **CA-POST-20-02** · Test: una posta no visible para el visor no aparece. (CU-POST-20-01)
+- [ ] **CA-POST-20-03** · Un chequeo de CI falla si otra consulta lista postas. (CU-POST-20-01)
+
+<!-- CARD-END id=POST-20 -->
+
+<!-- CARD-START id=POST-21 -->
+---
+id: POST-21
+titulo: "Feed (API)"
+epica: POST
+tipo: api
+alcance: TFI
+horas: 0.5
+depende_de: [POST-20]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### UI-11 — Ajustes de la cuenta (`/ajustes`)
+# POST-21 — Feed (API)
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** PERF-05, PRIV-02, PRIV-03, AUTH-10, AUTH-11, AUTH-12, SOC-02, DIS-03
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+## Qué es
 
-**En el repo hoy:** los datos de la cuenta se editan en lugares sueltos (`MisDatos`, foto y bio por endpoints propios, `/verify`); no hay un lugar único.
+Lista paginada de postas vigentes, más nuevas primero, con filtros de categoría, zona y orden.
 
-**Historia:** Como usuario quiero un solo lugar, ordenado por temas, para ver y cambiar todo lo mío sin buscar por la app.
+## Ruta
 
-**Escritorio (≥ 1024):**
+- `GET /feed`
 
-- **Arriba-izquierda:** título "AJUSTES". **Arriba-centro:** buscador de ajustes ("Buscar un ajuste…"). **Arriba-derecha:** "Guardado ✓" o "Cambios sin guardar" con **Guardar** (azul) y **Descartar**.
-- **Centro-izquierda:** menú vertical de secciones de 220 px: **Perfil · Seguridad · Privacidad · Avisos · Bloqueados y silenciados · Apariencia · Mis datos**; la activa con barra `brand` de 3 px. La última, **Zona peligrosa**, separada y en `danger`.
-- **Centro-centro:** la sección activa (ancho 560 px), cada una en tarjetas:
-  - _Perfil:_ foto (círculo de 96 px con **Cambiar** y **Quitar**), nombres, bio (contador /280), atributos con interruptor de visibilidad por fila y **+ Agregar dato**; para empresas, rubro, dirección y horario.
-  - _Seguridad:_ contraseña (**Cambiar**), email (con estado Verificado ✓ y **Cambiar**), teléfono (ídem), **Sesiones abiertas** (lista: dispositivo, navegador, ciudad aproximada, "Este dispositivo", último uso, **Cerrar**; botón **Cerrar todas las demás**).
-  - _Privacidad:_ interruptores y selectores en lenguaje llano: "Cuenta privada", "Quién puede escribirme" (Todos / Gente que sigo / Nadie), "Aparecer en la búsqueda del mapa", "Mostrar mi foto y bio en mi caja", "Visibilidad por defecto de mis postas".
-  - _Avisos:_ tabla tipo × canal (En la app / Email) con interruptores.
-  - _Apariencia:_ Tema (Claro / Oscuro / Automático) y "Reducir movimiento".
-  - _Mis datos:_ **Descargar mis datos** (con estado de la solicitud), y en **Zona peligrosa**, **Dar de baja mi cuenta**.
-- **Centro-derecha:** ayuda contextual de 280 px ("¿Qué pasa si hago mi cuenta privada?" con 2 líneas y enlace), oculta bajo 1280.
-- **Abajo-izquierda:** versión de la app. **Abajo-centro:** vacía. **Abajo-derecha:** enlaces Términos · Privacidad · Ayuda.
+## Historias de usuario
 
-**Celular:** lista de secciones como primera pantalla (filas de 56 px con flecha); cada sección abre una pantalla con "← Ajustes"; los cambios se guardan por sección con un botón fijo abajo.
+- **HU-POST-21-01** · Como visitante quiero un feed con filtros, para ver lo más reciente y relevante de mi zona.
 
-**Capas:** modal de contraseña (actual + nueva + repetir); modal de cambio de email con código; modal de **Dar de baja**: explica los 30 días, pide la contraseña y un texto de confirmación ("BAJA"), botón `danger`; hoja de recorte de foto (cuadrado con zoom).
+## Casos de uso
 
-**Estados:** cada tarjeta guarda por separado con "Guardando…" → "Guardado ✓"; aviso al salir con cambios sin guardar; errores por campo; sesiones: "Cerrar todas" pide confirmación.
+### CU-POST-21-01 · Ver el feed
+- **Historia:** HU-POST-21-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Pide una página con filtros
+- **Flujos alternativos:**
+  - Sin resultados: lista vacía
+- **Postcondiciones:** Página con `X-Total-Count` y `X-Has-More`
 
-**Criterios de aceptación:**
+## El sistema
 
-- [ ] Cada sección es una URL (`/ajustes/privacidad`) enlazable.
-- [ ] Ningún cambio sensible (contraseña, email, baja) se hace sin pedir la contraseña actual.
-- [ ] Interruptores accesibles (`role="switch"`, estado anunciado).
+1. Orden `nuevas` (por defecto) o `vencen_pronto`.
 
+## Criterios de aceptación
+
+- [ ] **CA-POST-21-01** · Test: filtros por categoría y zona, y el orden `vencen_pronto`. (CU-POST-21-01)
+
+<!-- CARD-END id=POST-21 -->
+
+<!-- CARD-START id=POST-22 -->
+---
+id: POST-22
+titulo: "Compartir una posta"
+epica: POST
+tipo: api
+alcance: Ext
+horas: 1
+depende_de: [POST-04]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### UI-12 — Notificaciones (`/notificaciones`)
+# POST-22 — Compartir una posta
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** SOC-06, DIS-03
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+## Qué es
 
-**En el repo hoy:** no existe.
+Devuelve HTML mínimo con etiquetas Open Graph para rastreadores y redirige al cliente.
 
-**Historia:** Como usuario quiero ver qué pasó con mis postas y mi gente, para volver justo a lo que importa.
+## Ruta
 
-**Escritorio:**
+- `GET /compartir/postas/:id`
 
-- **Arriba-izquierda:** título "AVISOS". **Arriba-centro:** pestañas **Todos · Sin leer · Menciones**. **Arriba-derecha:** **Marcar todo como leído** (texto) y el engranaje que lleva a Ajustes › Avisos.
-- **Centro-izquierda:** avatar del actor (40 px) con un icono de tipo en la esquina (seguidor, adhesión, mensaje, resuelta, grupo, moderación); si son varios, avatares superpuestos (máx. 3) y "+2".
-- **Centro-centro:** lista de filas de 72 px: línea principal ("**@maria** y 2 más se sumaron a _Bicicleta rodado 26_"), línea secundaria con la hora relativa; las no leídas con fondo `brand-soft` y punto `brand`; agrupadas bajo cabeceras **Hoy · Ayer · Esta semana · Antes**.
-- **Centro-derecha:** acción de la fila cuando corresponde (**Aceptar** / **Rechazar** en solicitudes; **Seguir también** en seguidor nuevo); menú "⋯" (Marcar como leída, Silenciar este tipo).
-- **Abajo-izquierda:** vacía. **Abajo-centro:** carga de más o "No hay más avisos". **Abajo-derecha:** vacía.
+## Historias de usuario
 
-**Celular:** la campana de la cabecera abre esta pantalla; las acciones de la fila se pasan al deslizar hacia la izquierda (Leída / Silenciar).
+- **HU-POST-22-01** · Como usuario quiero compartir una posta fuera de la plataforma, para que llegue a más gente con una vista previa.
 
-**Estados:** vacío (ilustración _campana dormida_, "No tenés avisos. Cuando pase algo, lo vas a ver acá."); error con reintento; nuevos avisos llegando en vivo insertan una píldora "↑ 2 avisos nuevos" sin mover la lista.
+## Casos de uso
 
-**Criterios de aceptación:**
+### CU-POST-22-01 · Compartir un enlace
+- **Historia:** HU-POST-22-01
+- **Actor:** Usuario
+- **Precondiciones:** Posta pública
+- **Flujo principal:**
+  1. Copia el enlace
+- **Flujos alternativos:**
+  - Posta no pública: tarjeta genérica sin título
+- **Postcondiciones:** El enlace muestra vista previa
 
-- [ ] Tocar una fila lleva al objeto y la marca leída.
-- [ ] El contador de la campana coincide con la cantidad de "sin leer".
-- [ ] Nunca hay avisos de cuentas bloqueadas o silenciadas.
+## Criterios de aceptación
 
+- [ ] **CA-POST-22-01** · Test: el HTML trae `og:title`, `og:image` y `og:url` de una posta pública. (CU-POST-22-01)
+- [ ] **CA-POST-22-02** · Test: una posta privada no filtra su título. (CU-POST-22-01)
+
+<!-- CARD-END id=POST-22 -->
+
+<!-- CARD-START id=SOC-01 -->
 ---
+id: SOC-01
+titulo: "Tabla de vínculos"
+epica: SOC
+tipo: modelo
+alcance: Ext
+horas: 1
+depende_de: [FUND-14]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# SOC-01 — Tabla de vínculos
 
-### UI-13 — Mensajes directos (`/mensajes`, `/mensajes/:id`)
+## Qué es
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** SOC-05, INFRA-04, DIS-03
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+Una sola tabla modela toda relación entre cuentas: seguir, cercano, bloqueo y silencio.
 
-**En el repo hoy:** no existe (solo la conversación pública de cada posta).
+## Datos
 
-**Historia:** Como usuario quiero hablar en privado con otra persona, para coordinar sin exponer la charla.
+- Tabla `vinculos`: `id`, `origen_id`, `destino_id`, `tipo` (`sigue` | `cercano` | `bloqueo` | `silencio`), `estado` (`pendiente` | `aceptado`), `created_at`. Único `(origen_id, destino_id, tipo)`; restricción `origen_id <> destino_id`; índice `(destino_id, tipo, estado)`.
 
-**Escritorio:** dos paneles, bandeja y conversación.
+## Historias de usuario
 
-- **Arriba-izquierda:** título "MENSAJES" y botón **Nuevo** (lápiz). **Arriba-centro:** cabecera de la conversación: avatar 40, nombre, `@usuario`, "en línea / visto hace 5 min" si lo permite. **Arriba-derecha:** "⋯" (Silenciar chat, Ver perfil, Bloquear, Reportar, Borrar conversación).
-- **Centro-izquierda:** **bandeja** de 340 px: buscador, pestañas **Chats · Solicitudes (2)**, filas de 72 px (avatar, nombre, último mensaje en una línea, hora, círculo `brand` con la cantidad sin leer; en negrita si hay sin leer).
-- **Centro-centro:** **hilo**: burbujas (propias `brand` con texto blanco a la derecha; ajenas `paper-raised` a la izquierda), agrupadas por día con separador "Hoy", hora en `micro`, "Visto" bajo el último propio; si la conversación nació desde una posta, tarjeta mini de esa posta fijada arriba.
-- **Centro-derecha:** panel opcional de 300 px "Información" (perfil breve, posta de origen, archivos compartidos), cerrado por defecto.
-- **Abajo-izquierda:** vacía. **Abajo-centro:** compositor: campo autoajustable de hasta 6 líneas, contador desde 800/1000, **Enviar** (icono, azul); `Enter` envía y `Shift+Enter` salto de línea; indicador "@maria está escribiendo…" sobre el compositor. **Abajo-derecha:** vacía.
+- **HU-SOC-01-01** · Como desarrollador quiero una única tabla de relaciones, para que seguir, bloquear y silenciar compartan reglas.
 
-**Solicitudes de mensaje:** el hilo muestra una franja "@pedro no te sigue. ¿Querés hablar con esta persona?" con **Aceptar** / **Rechazar** / **Bloquear**, y el compositor deshabilitado hasta aceptar.
+## Casos de uso
 
-**Celular:** dos pantallas: bandeja → conversación (con "←"); el compositor se fija sobre el teclado; la barra de navegación se oculta dentro de un chat.
+### CU-SOC-01-01 · Crear un vínculo
+- **Historia:** HU-SOC-01-01
+- **Actor:** Servicio
+- **Precondiciones:** Cuentas distintas
+- **Flujo principal:**
+  1. Inserta la fila
+- **Flujos alternativos:**
+  - Par repetido: no duplica
+- **Postcondiciones:** Vínculo persistido
 
-**Estados:** vacío ("Todavía no hablaste con nadie."), destinatario que no acepta mensajes ("No podés enviar mensajes a esta persona." sin decir por qué), bloqueado (igual texto), mensaje fallido (rojo con **Reintentar**), conexión perdida (franja "Reconectando…").
+## Criterios de aceptación
 
-**Criterios de aceptación:**
+- [ ] **CA-SOC-01-01** · Test: no se puede crear un vínculo de una cuenta consigo misma. (CU-SOC-01-01)
+- [ ] **CA-SOC-01-02** · Test: el par `(origen, destino, tipo)` es único. (CU-SOC-01-01)
 
-- [ ] Los mensajes nuevos aparecen sin recargar (SSE) y el hilo mantiene el scroll si el usuario está leyendo mensajes viejos.
-- [ ] Lector de pantalla: cada mensaje se anuncia con autor y hora; el compositor tiene etiqueta.
-- [ ] Un chat ajeno da 404.
+<!-- CARD-END id=SOC-01 -->
 
+<!-- CARD-START id=SOC-02 -->
 ---
+id: SOC-02
+titulo: "Seguir y dejar de seguir"
+epica: SOC
+tipo: api
+alcance: Ext
+horas: 1
+depende_de: [SOC-01, FUND-11]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# SOC-02 — Seguir y dejar de seguir
+
+## Qué es
+
+Seguir crea el vínculo `sigue`; si la cuenta es privada queda `pendiente`.
 
-### UI-14 — Guardados (`/guardados`)
+## Ruta
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 1 · **Depende de:** POST-06, DIS-04
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+- `POST /usuarios/:username/seguir`
+- `DELETE /usuarios/:username/seguir`
 
-**En el repo hoy:** `routes/guardados/+page.svelte` con listado simple.
+## Historias de usuario
 
-**Historia:** Como usuario quiero volver a las postas que guardé, para no perderlas.
+- **HU-SOC-02-01** · Como usuario quiero seguir a personas, empresas y grupos que me interesan, para ver lo que publican.
 
-**Escritorio:**
+## Casos de uso
 
-- **Arriba-izquierda:** título "GUARDADOS" con contador. **Arriba-centro:** filtro por categoría (chips). **Arriba-derecha:** orden **Guardadas recientemente ▾**.
-- **Centro-izquierda:** vacía. **Centro-centro:** rejilla de papelitos _tarjeta_ (2 columnas); cada uno con **Quitar** visible (marcador relleno). **Centro-derecha:** columna de 320 px con "Vencen pronto" (las guardadas que vencen en menos de 3 días).
-- **Abajo (las tres zonas):** carga de más / "Ya viste todo".
+### CU-SOC-02-01 · Seguir
+- **Historia:** HU-SOC-02-01
+- **Actor:** Usuario
+- **Precondiciones:** Cuenta visible
+- **Flujo principal:**
+  1. Toca **Seguir**
+- **Flujos alternativos:**
+  - A sí mismo: 400
+  - Bloqueado por el destino: 404 igual que inexistente
+  - Cuenta privada: queda pendiente
+  - Límite: 429
+- **Postcondiciones:** Vínculo creado o pendiente y aviso al destino
 
-**Estados:** vacío (_marcador solo_: "Guardá papelitos para encontrarlos después." + **Ir al feed**); una guardada que ya no está disponible se muestra como tarjeta gris "Este papelito ya no está" con **Quitar**.
+### CU-SOC-02-02 · Dejar de seguir
+- **Historia:** HU-SOC-02-01
+- **Actor:** Usuario
+- **Precondiciones:** Ya seguía
+- **Flujo principal:**
+  1. Toca **Siguiendo** y confirma
+- **Flujos alternativos:**
+  - No seguía: 200
+- **Postcondiciones:** Sin vínculo
 
-**Criterios de aceptación:**
+## Criterios de aceptación
 
-- [ ] Quitar muestra "Quitada · Deshacer" durante 5 s.
-- [ ] Las postas borradas o no visibles no aparecen (salvo la tarjeta gris).
+- [ ] **CA-SOC-02-01** · Test: seguir público, privado pendiente, autoseguimiento 400, bloqueado 404. (CU-SOC-02-01)
+- [ ] **CA-SOC-02-02** · Test: dejar de seguir dos veces responde 200. (CU-SOC-02-02)
 
+<!-- CARD-END id=SOC-02 -->
+
+<!-- CARD-START id=SOC-03 -->
+---
+id: SOC-03
+titulo: "Resolver solicitudes de seguimiento"
+epica: SOC
+tipo: api
+alcance: Ext
+horas: 1
+depende_de: [SOC-02]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### UI-15 — Grupo (`/grupo/:slug`) y crear grupo (`/grupos/nuevo`)
+# SOC-03 — Resolver solicitudes de seguimiento
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** GRUP-01, GRUP-02, GRUP-03, GRUP-04, DIS-04, DIS-05
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+## Qué es
 
-**En el repo hoy:** no existe (GRUP-01).
+Las cuentas privadas aprueban quién las sigue.
 
-**Historia:** Como usuario quiero ver y armar una comunidad con su propia caja en el mapa, para organizarme con mi gente.
+## Ruta
 
-**Escritorio (grupo):**
+- `GET /me/solicitudes`
+- `POST /me/solicitudes/:id/aceptar`
+- `POST /me/solicitudes/:id/rechazar`
 
-- **Arriba-izquierda:** "← Volver". **Arriba-centro:** vacía. **Arriba-derecha:** botón **Unirme** (azul) / **Solicitar unirme** / **Miembro ✓ ▾** (Salir del grupo) y "⋯" (Compartir, Reportar; **Administrar** si tiene permiso).
-- **Centro-izquierda:** cabecera: foto del grupo de 96 px con insignia de grupo, nombre (`display-lg`), `@slug`, descripción, contadores **Miembros · Postas**. Debajo, pestañas **Postas · Miembros · Acerca de**.
-- **Centro-centro:** _Postas_: papelitos con el grupo como autor y "publicó @maria" en `caption`; botón **Publicar como grupo** (amarillo) si tiene permiso. _Miembros_: lista de filas (avatar, nombre, rol como insignia: Fundador, Admin, Moderador, Miembro); acciones de administración en "⋯".
-- **Centro-derecha:** **La caja del grupo**: recorte del mapa con su parcela y **Ver en la ciudad**; reglas del grupo; miembros destacados (5 avatares).
-- **Abajo (tres zonas):** carga de más / "Ya viste todo".
+## Historias de usuario
 
-**Crear grupo (`/grupos/nuevo`):** tarjeta central de 560 px: nombre, `@slug` (disponibilidad en vivo), descripción, foto, tipo (Público / Privado), reglas; botón amarillo **Crear grupo**. Al terminar: pantalla "¡Ya tenés tu caja en el mapa!" con el recorte de su parcela y **Ver en la ciudad**.
+- **HU-SOC-03-01** · Como dueño de una cuenta privada quiero aceptar o rechazar solicitudes, para decidir quién me sigue.
 
-**Celular:** cabecera centrada, botón de unirse a ancho completo, pestañas pegajosas.
+## Casos de uso
 
-**Estados:** _privado sin ser miembro_ (cabecera + candado y "Grupo privado" + **Solicitar unirme**); _dado de baja_ → 404; _sin postas_; _cargando_ (esqueleto).
+### CU-SOC-03-01 · Aceptar una solicitud
+- **Historia:** HU-SOC-03-01
+- **Actor:** Dueño de la cuenta
+- **Precondiciones:** Hay solicitudes
+- **Flujo principal:**
+  1. Toca **Aceptar**
+- **Flujos alternativos:**
+  - Solicitud ajena: 404
+- **Postcondiciones:** El vínculo pasa a `aceptado` y se avisa a la otra persona
 
-**Criterios de aceptación:**
+## Criterios de aceptación
 
-- [ ] Los botones de administración no existen en el DOM para quien no tiene permiso.
-- [ ] El `@slug` se valida en vivo y muestra sugerencias si está ocupado.
+- [ ] **CA-SOC-03-01** · Test: aceptar y rechazar actualizan el vínculo. (CU-SOC-03-01)
 
+<!-- CARD-END id=SOC-03 -->
+
+<!-- CARD-START id=SOC-04 -->
+---
+id: SOC-04
+titulo: "Lista de cercanos"
+epica: SOC
+tipo: api
+alcance: Ext
+horas: 0.5
+depende_de: [SOC-02]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
-### UI-16 — Seguidores, seguidos y solicitudes
+# SOC-04 — Lista de cercanos
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** SOC-01, SOC-02, SOC-03, DIS-03
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
+## Qué es
 
-**En el repo hoy:** no existe.
+Los cercanos son una lista de confianza privada: solo quien la arma la ve. Solo se puede marcar a alguien que ya se sigue.
 
-**Historia:** Como usuario quiero ver quién me sigue y a quién sigo, y responder a quien quiere seguirme.
+## Ruta
 
-**Escritorio (modal de 480 px sobre el perfil, o `/solicitudes` a pantalla completa):**
+- `PUT /me/cercanos/:username`
+- `DELETE /me/cercanos/:username`
 
-- **Arriba-izquierda:** título "SEGUIDORES" / "SEGUIDOS" / "SOLICITUDES". **Arriba-centro:** pestañas entre las tres. **Arriba-derecha:** cerrar "✕".
-- **Centro-izquierda:** avatar 40 con insignia. **Centro-centro:** nombre, `@usuario` y bio de una línea. **Centro-derecha:** botón por fila: **Seguir** / **Siguiendo ✓** / **Solicitado**; en solicitudes, **Aceptar** (azul) y **Rechazar**; "⋯" con Marcar como cercano, Silenciar, Bloquear, Quitar seguidor.
-- **Abajo-izquierda:** vacía. **Abajo-centro:** buscador dentro de la lista ("Buscar entre 318 seguidores") arriba de la lista, fijo. **Abajo-derecha:** vacía.
+## Historias de usuario
 
-**Celular:** hoja a 90 % con las tres pestañas arriba.
+- **HU-SOC-04-01** · Como usuario quiero marcar a algunas personas como cercanas, para publicar solo para ellas.
 
-**Estados:** vacío por pestaña ("Todavía no tenés seguidores."); lista privada ajena ("Esta lista es privada."); cargando (filas esqueleto).
+## Casos de uso
 
-**Criterios de aceptación:**
+### CU-SOC-04-01 · Marcar a alguien como cercano
+- **Historia:** HU-SOC-04-01
+- **Actor:** Usuario
+- **Precondiciones:** Ya lo sigue
+- **Flujo principal:**
+  1. Marca
+- **Flujos alternativos:**
+  - No lo sigue: 400
+- **Postcondiciones:** Es cercano y no se entera
 
-- [ ] Aceptar y rechazar actualizan el contador sin recargar.
-- [ ] El botón de cada fila refleja el vínculo real (`ninguno`, `sigue`, `pendiente`).
+## Criterios de aceptación
 
+- [ ] **CA-SOC-04-01** · Test: marcar sin seguir da 400 y no notifica. (CU-SOC-04-01)
+
+<!-- CARD-END id=SOC-04 -->
+
+<!-- CARD-START id=SOC-05 -->
 ---
+id: SOC-05
+titulo: "Bloquear"
+epica: SOC
+tipo: api
+alcance: Ext
+horas: 1.5
+depende_de: [SOC-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-### UI-17 — Panel de administración (`/admin`)
+# SOC-05 — Bloquear
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** ADM-01, DIS-03
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
-**Se completa después con (Ext):** MOD-02, MOD-03
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Se completa después con (Ext):** MOD-02, MOD-03
+## Qué es
 
-**En el repo hoy:** `routes/admin/+page.svelte` con lista paginada de usuarios, cambio de rol y baja; sin buscador ni cola de reportes.
+Bloquear corta los vínculos en ambos sentidos. Quien fue bloqueado no puede ver el perfil ni las postas, seguir, adherir, escribir en postas, mandar mensajes ni invitar a grupos.
 
-**Historia:** Como administrador quiero ver y actuar sobre usuarios y reportes en una interfaz densa y clara, para moderar rápido y sin errores.
+## Ruta
 
-**Escritorio (ancho de contenido completo; estética sobria: sin papelitos ni texturas):**
+- `POST /usuarios/:username/bloquear`
+- `DELETE /usuarios/:username/bloquear`
 
-- **Arriba-izquierda:** título "ADMINISTRACIÓN". **Arriba-centro:** pestañas **Usuarios · Reportes (7) · Auditoría**. **Arriba-derecha:** buscador de la pestaña activa ("Buscar por usuario o email").
-- **Centro-izquierda:** filtros verticales de 220 px: Rol, Estado (Activa / Suspendida / Dada de baja), Tipo de cuenta, Fecha de alta; botón **Limpiar**.
-- **Centro-centro:** **tabla** (filas de 48 px, encabezado pegajoso): Usuario (avatar + `@usuario`), Email, Rol, Tipo, Estado, Alta, Acciones. Filas con hover y selección múltiple. En _Reportes_: una fila por objeto reportado con vista previa, motivo más frecuente, cantidad y antigüedad; en _Auditoría_: actor, acción, objeto, IP, fecha.
-- **Centro-derecha:** **panel de detalle** (400 px) de la fila seleccionada: datos completos, historial de reportes y sanciones, y acciones (**Cambiar rol**, **Suspender**, **Dar de baja**, **Restaurar**; en un reporte: **Descartar**, **Ocultar contenido**, **Advertir**, **Suspender**). Cada acción destructiva abre un modal con el motivo obligatorio.
-- **Abajo-izquierda:** "Mostrando 1–25 de 1.240". **Abajo-centro:** paginación (« ‹ 1 2 3 › »). **Abajo-derecha:** selector de filas por página (25 / 50 / 100).
+## Historias de usuario
 
-**Celular:** las tablas pasan a tarjetas apiladas; filtros en hoja; el detalle abre una pantalla completa.
+- **HU-SOC-05-01** · Como usuario quiero bloquear a alguien, para protegerme del acoso.
 
-**Estados:** cargando (filas esqueleto), vacío ("Nada que revisar. Buen trabajo."), error con reintento, sin permiso → 404 para no admins.
+## Casos de uso
 
-**Criterios de aceptación:**
+### CU-SOC-05-01 · Bloquear
+- **Historia:** HU-SOC-05-01
+- **Actor:** Usuario
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Confirma el bloqueo
+- **Flujos alternativos:**
+  - Ya bloqueado: 200
+- **Postcondiciones:** Vínculos cortados; para el bloqueado todo devuelve 404
 
-- [ ] Un usuario sin rol admin no ve el enlace ni recibe el bundle del panel (carga diferida).
-- [ ] Toda acción muestra quién la va a registrar en la auditoría.
-- [ ] La tabla es navegable con teclado (flechas, `Enter` abre el detalle).
+## El sistema
 
----
+1. Un solo predicado `bloqueadoEntre(a, b)` lo usan todos los servicios.
+2. No se avisa al bloqueado.
 
-### UI-18 — Páginas legales (`/terminos`, `/privacidad`, `/normas`)
+## Criterios de aceptación
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 1 · **Depende de:** LEG-01, DIS-02
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-30 · Doing 2026-09-30 · Done 2026-09-30
+- [ ] **CA-SOC-05-01** · Test: tras bloquear, cada acción listada da 404 o 403 según corresponda. (CU-SOC-05-01)
+- [ ] **CA-SOC-05-02** · Test: bloquear borra `sigue` y `cercano` en ambos sentidos. (CU-SOC-05-01)
 
-**En el repo hoy:** no existen.
+<!-- CARD-END id=SOC-05 -->
 
-**Historia:** Como visitante quiero leer las reglas y mi privacidad con claridad, para saber a qué me comprometo.
+<!-- CARD-START id=SOC-06 -->
+---
+id: SOC-06
+titulo: "Silenciar"
+epica: SOC
+tipo: api
+alcance: Ext
+horas: 0.5
+depende_de: [SOC-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-**Escritorio:**
+# SOC-06 — Silenciar
 
-- **Arriba-izquierda:** logotipo. **Arriba-centro:** título del documento (`display-lg`) y "Versión 1.0 · vigente desde el 1 de octubre de 2026". **Arriba-derecha:** **Imprimir** e **Ingresar/Volver a la app**.
-- **Centro-izquierda:** **índice** pegajoso de 240 px con los apartados y el activo resaltado.
-- **Centro-centro:** texto en columna de 68 caracteres, `body-lg`, interlineado 1.6, títulos de sección con ancla copiable.
-- **Centro-derecha:** vacía. **Abajo-izquierda:** enlace al documento anterior. **Abajo-centro:** navegación entre los tres documentos. **Abajo-derecha:** "Volver arriba".
+## Qué es
 
-**Celular:** índice como acordeón "Contenido ▾" arriba.
+Silenciar oculta postas y avisos de alguien solo para quien silencia, sin romper el vínculo.
 
-**Criterios de aceptación:**
+## Ruta
 
-- [ ] Se leen sin sesión y se imprimen limpios (sin barra ni botones).
-- [ ] Muestran la versión vigente; la de aceptación en el registro coincide.
+- `POST /usuarios/:username/silenciar`
+- `DELETE /usuarios/:username/silenciar`
 
----
+## Historias de usuario
 
-### UI-19 — Errores, 404 y sin conexión
+- **HU-SOC-06-01** · Como usuario quiero silenciar a alguien, para dejar de verlo sin confrontarlo.
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 1 · **Depende de:** DIS-03, DIS-06
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-30 · Doing 2026-09-30 · Done 2026-09-30
+## Casos de uso
 
-**En el repo hoy:** no hay pantallas de error propias; SvelteKit muestra la página por defecto.
+### CU-SOC-06-01 · Silenciar
+- **Historia:** HU-SOC-06-01
+- **Actor:** Usuario
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Toca **Silenciar**
+- **Postcondiciones:** Sus postas y avisos no me llegan; nadie se entera
 
-**Historia:** Como usuario que llegó a un lugar que no existe o que falló quiero una salida clara, para no quedarme atascado.
+## Criterios de aceptación
 
-**404 / recurso no disponible (una sola pantalla para inexistente, privado, borrado y bloqueado):**
+- [ ] **CA-SOC-06-01** · Test: el silenciado no aparece en mi feed pero sí en el de otros. (CU-SOC-06-01)
 
-- **Arriba (tres zonas):** cabecera normal de la app.
-- **Centro-izquierda:** vacía. **Centro-centro:** ilustración de papelito arrugado (DIS-06), titular "ESTE PAPELITO YA NO ESTÁ CLAVADO" (`display-lg`), texto "Puede que lo hayan borrado o que ya no puedas verlo." y botones **Ir al mapa** (azul) y **Ir al feed** (secundario). **Centro-derecha:** vacía.
-- **Abajo (tres zonas):** vacías; pie normal.
+<!-- CARD-END id=SOC-06 -->
 
-**Error del servidor (500 / 503):** misma estructura con "ALGO SE ROMPIÓ DE NUESTRO LADO", **Reintentar**, y el código de solicitud en `micro` ("Código: `req_8f3a…`") para reportarlo. **Sin conexión:** franja `warning-soft` fija bajo la cabecera "Sin conexión. Mostrando lo último que viste." y reintento automático al volver la red. **Mantenimiento:** pantalla estática "Volvemos en un rato".
+<!-- CARD-START id=SOC-07 -->
+---
+id: SOC-07
+titulo: "Seguidores, seguidos y contadores"
+epica: SOC
+tipo: api
+alcance: Ext
+horas: 1
+depende_de: [SOC-02, PRIV-02]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-**Criterios de aceptación:**
+# SOC-07 — Seguidores, seguidos y contadores
 
-- [ ] Inexistente, privado y bloqueado son visualmente idénticos.
-- [ ] Ninguna pantalla de error muestra rutas internas, trazas ni nombres de tablas.
-- [ ] El foco cae en el titular al cargar (lector de pantalla lo anuncia).
+## Qué es
 
----
+Listas paginadas y contadores calculados con una consulta agrupada.
 
-### UI-20 — Ventanas globales: reportar, confirmar, compartir y bloquear
+## Ruta
 
-**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** MOD-01, SOC-02, POST-10, DIS-03
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-30 · Doing 2026-09-30 · Done 2026-09-30
+- `GET /usuarios/:username/seguidores`
+- `GET /usuarios/:username/seguidos`
 
-**En el repo hoy:** `ConfirmHost` para confirmaciones; el reporte de una posta existe en la API pero sin ventana propia; no hay compartir ni bloquear.
+## Historias de usuario
 
-**Historia:** Como usuario quiero acciones delicadas con confirmación clara y sin sorpresas, para no equivocarme ni sentirme atrapado.
+- **HU-SOC-07-01** · Como usuario quiero ver quién sigue a quién, para conocer la red de una persona.
 
-**Ventanas (modal de 440 px en escritorio, hoja inferior en celular):**
+## Casos de uso
 
-- **Reportar:** título "REPORTAR" en AI; cerrar en AD; cuerpo: lista de motivos (radios con una línea de explicación: _Spam · Estafa · Acoso · Contenido sexual · Violencia · Datos personales · Otro_), campo "Contanos más (opcional)" /200; pie: **Cancelar** e **Enviar reporte** (azul). Éxito: "Gracias, lo vamos a revisar." con tilde.
-- **Confirmar acción destructiva:** título ("¿Borrar este papelito?"), consecuencia en una frase ("Deja de verse para todos. No se puede deshacer."), **Cancelar** (foco inicial en este) y botón `danger`. Para la baja de cuenta: campo de confirmación.
-- **Compartir:** vista previa del papelito, campo con el enlace y **Copiar**, y (celular) el menú nativo; toast "Enlace copiado".
-- **Bloquear:** avatar y `@usuario`, lo que pasa al bloquear en 3 viñetas ("No podrá ver tus postas ni escribirte", "Dejan de seguirse", "No se entera"), **Cancelar** y **Bloquear** (`danger`); alternativa visible "Mejor silenciar".
+### CU-SOC-07-01 · Ver seguidores
+- **Historia:** HU-SOC-07-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Cuenta visible
+- **Flujo principal:**
+  1. Pide la lista
+- **Flujos alternativos:**
+  - Cuenta privada y visor que no la sigue: 404
+- **Postcondiciones:** Lista paginada
 
-**Criterios de aceptación:**
+## El sistema
 
-- [ ] `Esc` y clic en el fondo cierran (salvo mientras se envía); el foco vuelve al disparador.
-- [ ] Ninguna acción destructiva tiene el foco inicial en el botón destructivo.
-- [ ] Las cuatro ventanas usan el mismo `Modal` (DIS-03).
+1. Excluye cuentas dadas de baja y las bloqueadas por el visor.
 
----
+## Criterios de aceptación
 
-# ÉPICA DOC — Documentación
+- [ ] **CA-SOC-07-01** · Test: paginación, contador correcto y bloqueados excluidos. (CU-SOC-07-01)
 
-### DOC-01 — Alinear README, AGENTS, carpeta TFI y contratos
+<!-- CARD-END id=SOC-07 -->
 
-**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01, AUTH-09, MAPA-01, GRUP-01
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-30 · Doing 2026-09-30 · Done 2026-09-30
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
-**Diseño visual:** DIS-06
+<!-- CARD-START id=SOC-08 -->
+---
+id: SOC-08
+titulo: "Filtro «Siguiendo» del feed"
+epica: SOC
+tipo: servicio
+alcance: Ext
+horas: 0.5
+depende_de: [POST-20, SOC-02]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
 
-**En el repo hoy:** `README.md`, `AGENTS.md`, `backend/README.md`, la carpeta (`frontend/src/lib/features/carpeta/contenido/`, ruta `/carpeta`), `llms.txt` y el OpenAPI (`GET /openapi.json`) describen el sistema anterior: Bearer + refresh, "no es una red social", 21 tablas, `/account-recovery` como placeholder, y un recuento de rutas que cambia con este trabajo. El README dice además "❌ Red social", lo cual deja de ser cierto.
+# SOC-08 — Filtro «Siguiendo» del feed
 
-**Historia:** Como estudiante quiero que la documentación diga exactamente lo que el código hace, para defender el proyecto sin contradicciones.
+## Qué es
 
-**El desarrollador puede:** correr la skill `sincronizar-docs-con-codigo` y obtener cifras (rutas, tablas, tests, versiones) recalculadas del código.
+Es el filtro `origen=siguiendo` de la búsqueda de postas: incluye a quienes sigo y a mis grupos, excluye silenciados y bloqueados.
 
-**El sistema (documentos):**
+## Historias de usuario
 
-1. README, AGENTS y carpeta describen la sesión por cookie única, la tabla `tokens`, las parcelas persistentes y los grupos; ya no mencionan `sessions`, `refresh_tokens`, `user_tokens` ni `POST /auth/refresh`.
-2. Se reformula "qué es posta" a la definición actual (red social con mapa por parcelas), y se actualiza la lista de "No existe".
-3. Se regeneran los diagramas de la carpeta que cambian (auth, DER de identidad, contexto, casos de uso).
-4. El OpenAPI refleja los contratos nuevos, con los ejemplos de error uniformes.
-5. Este `tasks.md` se enlaza desde la carpeta como el registro de requisitos y del seguimiento de horas (estimadas).
-6. Los comentarios de los archivos tocados siguen el estilo de cabecera vigente (`TYPE`, `ROLE`, `RESPONSIBILITY`, `MAIN OPERATION`).
+- **HU-SOC-08-01** · Como usuario quiero un feed con lo de mi gente, para no perderme lo que publican.
 
-**Se envía al usuario:** Nada directo; es la documentación que lee el tribunal.
+## Casos de uso
 
-**Criterios de aceptación:**
+### CU-SOC-08-01 · Ver Siguiendo
+- **Historia:** HU-SOC-08-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Elige la pestaña
+- **Flujos alternativos:**
+  - Sin seguidos: sugiere cuentas
+  - Visitante: invitación a ingresar
+- **Postcondiciones:** Postas de mis seguidos
 
-- [ ] `grep -rn "refresh_tokens\|/auth/refresh\|Bearer" README.md AGENTS.md frontend/src/lib/features/carpeta` no encuentra afirmaciones vigentes.
-- [ ] Las cifras de README, AGENTS y carpeta coinciden con las medidas por el script.
-- [ ] `bun run carpeta:verificar` pasa sobre el PDF regenerado.
+## No hacer
 
+- Escribir una consulta aparte
+
+## Criterios de aceptación
+
+- [ ] **CA-SOC-08-01** · Test: solo aparecen postas de quienes sigo, sin silenciados. (CU-SOC-08-01)
+- [ ] **CA-SOC-08-02** · Test: una posta para cercanos aparece solo si estoy en la lista. (CU-SOC-08-01)
+
+<!-- CARD-END id=SOC-08 -->
+
+<!-- CARD-START id=SOC-09 -->
+---
+id: SOC-09
+titulo: "Tabla única de mensajes"
+epica: SOC
+tipo: modelo
+alcance: Ext
+horas: 1
+depende_de: [FUND-14]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# SOC-09 — Tabla única de mensajes
+
+## Qué es
+
+Una sola tabla guarda los mensajes de posta, directos y de grupo.
+
+## Datos
+
+- Tabla `mensajes`: `id`, `contexto_tipo` (`posta` | `directo` | `grupo`), `contexto_id`, `autor_id`, `cuerpo`, `editado_at`, `deleted_at`, `created_at`.
+- Tabla `conversaciones`: `id`, `a_id`, `b_id`, `ultimo_mensaje_at`; único por par ordenado. Tabla `conversacion_lecturas`: `conversacion_id`, `user_id`, `leido_hasta`.
+
+## Historias de usuario
+
+- **HU-SOC-09-01** · Como desarrollador quiero una única tabla de mensajes, para que posta, directo y grupo compartan la misma lógica.
+
+## Casos de uso
+
+### CU-SOC-09-01 · Guardar un mensaje
+- **Historia:** HU-SOC-09-01
+- **Actor:** Servicio
+- **Precondiciones:** Contexto válido
+- **Flujo principal:**
+  1. Inserta con su contexto
+- **Postcondiciones:** Mensaje persistido
+
+## Criterios de aceptación
+
+- [ ] **CA-SOC-09-01** · Test: el par de una conversación es único sin importar el orden. (CU-SOC-09-01)
+
+<!-- CARD-END id=SOC-09 -->
+
+<!-- CARD-START id=SOC-10 -->
+---
+id: SOC-10
+titulo: "Enviar un mensaje directo"
+epica: SOC
+tipo: api
+alcance: Ext
+horas: 1.5
+depende_de: [SOC-09, SOC-05, PRIV-04, FUND-11]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# SOC-10 — Enviar un mensaje directo
+
+## Qué es
+
+Se envía un mensaje privado a otra cuenta, respetando `mensajes_de` y los bloqueos.
+
+## Ruta
+
+- `POST /mensajes`
+
+## Historias de usuario
+
+- **HU-SOC-10-01** · Como usuario quiero escribirle en privado a alguien, para coordinar sin exponer la charla.
+
+## Casos de uso
+
+### CU-SOC-10-01 · Enviar un mensaje
+- **Historia:** HU-SOC-10-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Elige destinatario y escribe
+  2. Envía
+- **Flujos alternativos:**
+  - Destinatario no acepta o me bloqueó: 403 con el mismo texto para ambos casos
+  - Primer mensaje a quien no me sigue: queda como solicitud
+  - Cuerpo fuera de 1–1000: 400
+- **Postcondiciones:** Mensaje entregado y aviso al destinatario
+
+## No hacer
+
+- Revelar si el rechazo fue por bloqueo o por configuración
+
+## Criterios de aceptación
+
+- [ ] **CA-SOC-10-01** · Test: `mensajes_de = nadie` y bloqueo devuelven la misma respuesta. (CU-SOC-10-01)
+- [ ] **CA-SOC-10-02** · Test: un chat ajeno devuelve 404. (CU-SOC-10-01)
+
+<!-- CARD-END id=SOC-10 -->
+
+<!-- CARD-START id=SOC-11 -->
+---
+id: SOC-11
+titulo: "Bandeja y lecturas"
+epica: SOC
+tipo: api
+alcance: Ext
+horas: 1
+depende_de: [SOC-10]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# SOC-11 — Bandeja y lecturas
+
+## Qué es
+
+La bandeja lista conversaciones con último mensaje y no leídos; el hilo se pagina con cursor por fecha.
+
+## Ruta
+
+- `GET /mensajes`
+- `GET /mensajes/:conversacion`
+- `POST /mensajes/:conversacion/leido`
+
+## Historias de usuario
+
+- **HU-SOC-11-01** · Como usuario quiero ver mis conversaciones y cuántos mensajes no leí, para responder lo pendiente.
+
+## Casos de uso
+
+### CU-SOC-11-01 · Abrir una conversación
+- **Historia:** HU-SOC-11-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Abre el hilo
+- **Flujos alternativos:**
+  - Conversación ajena: 404
+- **Postcondiciones:** Los mensajes quedan leídos
+
+## Criterios de aceptación
+
+- [ ] **CA-SOC-11-01** · Test: el contador de no leídos baja al marcar leído. (CU-SOC-11-01)
+
+<!-- CARD-END id=SOC-11 -->
+
+<!-- CARD-START id=SOC-12 -->
+---
+id: SOC-12
+titulo: "Solicitudes de mensaje"
+epica: SOC
+tipo: api
+alcance: Ext
+horas: 0.5
+depende_de: [SOC-10]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# SOC-12 — Solicitudes de mensaje
+
+## Qué es
+
+Un primer mensaje de alguien que no sigo queda como solicitud hasta que respondo.
+
+## Ruta
+
+- `POST /mensajes/:conversacion/aceptar`
+- `POST /mensajes/:conversacion/rechazar`
+
+## Historias de usuario
+
+- **HU-SOC-12-01** · Como usuario quiero filtrar mensajes de desconocidos, para no recibir ruido.
+
+## Casos de uso
+
+### CU-SOC-12-01 · Aceptar o rechazar
+- **Historia:** HU-SOC-12-01
+- **Actor:** Usuario
+- **Precondiciones:** Hay una solicitud
+- **Flujo principal:**
+  1. Elige **Aceptar** o **Rechazar** o **Bloquear**
+- **Postcondiciones:** La conversación pasa a la bandeja o se descarta
+
+## Criterios de aceptación
+
+- [ ] **CA-SOC-12-01** · Test: hasta aceptar, el remitente no puede escribir más de un mensaje. (CU-SOC-12-01)
+
+<!-- CARD-END id=SOC-12 -->
+
+<!-- CARD-START id=SOC-13 -->
+---
+id: SOC-13
+titulo: "Servicio de notificaciones"
+epica: SOC
+tipo: servicio
+alcance: Ext
+horas: 1.5
+depende_de: [FUND-14]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# SOC-13 — Servicio de notificaciones
+
+## Qué es
+
+Un único servicio `notificar({destinatario, tipo, actor, objeto})` crea avisos. Tipos: `seguidor_nuevo`, `solicitud_seguimiento`, `solicitud_aceptada`, `adhesion`, `mensaje_posta`, `mensaje_directo`, `resuelta`, `invitacion_grupo`, `solicitud_grupo`, `moderacion`.
+
+## Datos
+
+- Tabla `notificaciones`: `id`, `user_id`, `tipo`, `actor_id`, `objeto_tipo`, `objeto_id`, `agrupa_clave`, `leida_at`, `created_at`. Índice `(user_id, leida_at, created_at)`.
+
+## Historias de usuario
+
+- **HU-SOC-13-01** · Como usuario quiero enterarme de lo que pasa con mis postas y mi gente, para volver cuando importa.
+
+## Casos de uso
+
+### CU-SOC-13-01 · Generar un aviso
+- **Historia:** HU-SOC-13-01
+- **Actor:** Sistema
+- **Precondiciones:** Ocurre un evento relevante
+- **Flujo principal:**
+  1. Llama a `notificar`
+- **Flujos alternativos:**
+  - Destinatario igual al actor, bloqueado o silenciado: no se crea
+  - Preferencia desactivada: no se crea
+- **Postcondiciones:** Aviso creado o agrupado con uno cercano
+
+## El sistema
+
+1. Agrupa avisos parecidos recibidos en poco tiempo.
+2. Una tarea programada borra avisos de más de 90 días.
+
+## No hacer
+
+- Insertar en `notificaciones` fuera del servicio
+
+## Criterios de aceptación
+
+- [ ] **CA-SOC-13-01** · Test: cada evento crea su aviso una sola vez. (CU-SOC-13-01)
+- [ ] **CA-SOC-13-02** · Test: no se notifica a uno mismo ni a un bloqueado. (CU-SOC-13-01)
+- [ ] **CA-SOC-13-03** · Test: una preferencia desactivada corta el aviso. (CU-SOC-13-01)
+
+<!-- CARD-END id=SOC-13 -->
+
+<!-- CARD-START id=SOC-14 -->
+---
+id: SOC-14
+titulo: "Listar y marcar avisos"
+epica: SOC
+tipo: api
+alcance: Ext
+horas: 1
+depende_de: [SOC-13]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# SOC-14 — Listar y marcar avisos
+
+## Qué es
+
+Lista paginada, contador de no leídos y marcado individual o total.
+
+## Ruta
+
+- `GET /notificaciones`
+- `GET /notificaciones/contador`
+- `POST /notificaciones/:id/leida`
+- `POST /notificaciones/leidas`
+
+## Historias de usuario
+
+- **HU-SOC-14-01** · Como usuario quiero ver mis avisos y marcarlos como leídos, para llevar el control de lo pendiente.
+
+## Casos de uso
+
+### CU-SOC-14-01 · Marcar como leída
+- **Historia:** HU-SOC-14-01
+- **Actor:** Usuario
+- **Precondiciones:** Aviso propio
+- **Flujo principal:**
+  1. Toca el aviso
+- **Flujos alternativos:**
+  - Aviso ajeno: 404
+- **Postcondiciones:** Aviso leído y contador actualizado
+
+## Criterios de aceptación
+
+- [ ] **CA-SOC-14-01** · Test: marcar una, marcar todas y contador. (CU-SOC-14-01)
+
+<!-- CARD-END id=SOC-14 -->
+
+<!-- CARD-START id=PRIV-01 -->
+---
+id: PRIV-01
+titulo: "Visibilidad de una cuenta"
+epica: PRIV
+tipo: modelo
+alcance: Ext
+horas: 0.5
+depende_de: [FUND-14]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# PRIV-01 — Visibilidad de una cuenta
+
+## Qué es
+
+Define qué ve un visor de una cuenta o grupo.
+
+## Datos
+
+- Columna `visibilidad` en `users` (`publico` | `seguidores` | `privado`) y en `grupos` (`publico` | `privado`).
+
+## Historias de usuario
+
+- **HU-PRIV-01-01** · Como usuario quiero decidir quién ve mi perfil, para no exponerme a todo el mundo.
+
+## Casos de uso
+
+### CU-PRIV-01-01 · Elegir la visibilidad de mi cuenta
+- **Historia:** HU-PRIV-01-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Elige un nivel en Ajustes
+- **Postcondiciones:** El perfil se ajusta al nivel
+
+## Criterios de aceptación
+
+- [ ] **CA-PRIV-01-01** · Test: la columna admite solo los valores listados. (CU-PRIV-01-01)
+
+<!-- CARD-END id=PRIV-01 -->
+
+<!-- CARD-START id=PRIV-02 -->
+---
+id: PRIV-02
+titulo: "Predicado único de visibilidad"
+epica: PRIV
+tipo: servicio
+alcance: TFI
+horas: 1.5
+depende_de: [FUND-14]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# PRIV-02 — Predicado único de visibilidad
+
+## Qué es
+
+Una función `visiblePara(visor)` (fragmento SQL) y otra `puedeVer(visor, recurso)` deciden qué se ve. Niveles de posta: `publica`, `seguidores`, `cercanos`, `grupo`, `solo_yo`. El autor y el administrador siempre ven.
+
+## Historias de usuario
+
+- **HU-PRIV-02-01** · Como usuario quiero que mis límites de visibilidad se respeten en todas partes, para publicar sin exponerme.
+
+## Casos de uso
+
+### CU-PRIV-02-01 · Consultar qué puede ver un visor
+- **Historia:** HU-PRIV-02-01
+- **Actor:** Cualquier listado o detalle
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Aplica el predicado
+- **Flujos alternativos:**
+  - Lo que el visor no puede ver responde 404 idéntico a lo inexistente
+- **Postcondiciones:** El resultado respeta la visibilidad
+
+## El sistema
+
+1. Feed, mapa, búsqueda, guardados, perfiles, contadores y avisos lo usan; ningún servicio escribe la condición por su cuenta.
+
+## No hacer
+
+- Comparar visibilidad fuera de estas funciones
+
+## Criterios de aceptación
+
+- [ ] **CA-PRIV-02-01** · Test: cada nivel × cada tipo de visor (anónimo, ajeno, seguidor, cercano, miembro, autor, administrador). (CU-PRIV-02-01)
+- [ ] **CA-PRIV-02-02** · Un chequeo de CI falla si aparece una comparación de visibilidad fuera del predicado. (CU-PRIV-02-01)
+
+<!-- CARD-END id=PRIV-02 -->
+
+<!-- CARD-START id=PRIV-03 -->
+---
+id: PRIV-03
+titulo: "Visibilidad de cada posta"
+epica: PRIV
+tipo: api
+alcance: Ext
+horas: 1
+depende_de: [PRIV-02, POST-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# PRIV-03 — Visibilidad de cada posta
+
+## Qué es
+
+Al publicar o editar se elige quién puede ver la posta.
+
+## Datos
+
+- Columna `visibilidad` en `postas` (`publica` | `seguidores` | `cercanos` | `grupo` | `solo_yo`), por defecto `publica`.
+
+## Historias de usuario
+
+- **HU-PRIV-03-01** · Como autor quiero elegir quién ve mi posta, para compartirla solo con quien quiero.
+
+## Casos de uso
+
+### CU-PRIV-03-01 · Publicar con visibilidad
+- **Historia:** HU-PRIV-03-01
+- **Actor:** Autor
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Elige el nivel
+- **Flujos alternativos:**
+  - `grupo` sin pertenecer a un grupo: 400
+- **Postcondiciones:** Solo lo ve quien corresponde
+
+## El sistema
+
+1. Restringir una posta ya publicada aplica de inmediato.
+
+## Criterios de aceptación
+
+- [ ] **CA-PRIV-03-01** · Test: cambiar de `publica` a `seguidores` oculta la posta a desconocidos. (CU-PRIV-03-01)
+
+<!-- CARD-END id=PRIV-03 -->
+
+<!-- CARD-START id=PRIV-04 -->
+---
+id: PRIV-04
+titulo: "Ajustes de privacidad y avisos"
+epica: PRIV
+tipo: api
+alcance: Ext
+horas: 1.5
+depende_de: [FUND-14, FUND-07]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# PRIV-04 — Ajustes de privacidad y avisos
+
+## Qué es
+
+Ajustes: cuenta privada, `mensajes_de` (`todos` | `seguidos` | `nadie`), aparecer en la búsqueda del mapa, mostrar foto y bio en el cubo, visibilidad por defecto de las postas, y qué avisos recibir por canal.
+
+## Ruta
+
+- `GET /me/ajustes`
+- `PATCH /me/ajustes`
+
+## Datos
+
+- Tabla `user_ajustes`: `user_id` (PK), `valores` (jsonb validado con esquema compartido).
+
+## Historias de usuario
+
+- **HU-PRIV-04-01** · Como usuario quiero controlar quién me sigue, me escribe y me encuentra, para sentirme seguro.
+
+## Casos de uso
+
+### CU-PRIV-04-01 · Cambiar un ajuste
+- **Historia:** HU-PRIV-04-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Modifica y guarda
+- **Flujos alternativos:**
+  - Valor inválido o campo desconocido: 400
+- **Postcondiciones:** Ajuste vigente
+
+## El sistema
+
+1. Cada ajuste tiene un valor por defecto en `shared`; una fila ausente equivale a los valores por defecto.
+2. Hacer privada una cuenta conserva a los seguidores actuales como aceptados.
+
+## Criterios de aceptación
+
+- [ ] **CA-PRIV-04-01** · Test: un ajuste inválido da 400 con el campo. (CU-PRIV-04-01)
+- [ ] **CA-PRIV-04-02** · Test: `aparece_en_busqueda = false` saca la cuenta de los resultados pero no del mapa. (CU-PRIV-04-01)
+
+<!-- CARD-END id=PRIV-04 -->
+
+<!-- CARD-START id=PRIV-05 -->
+---
+id: PRIV-05
+titulo: "Exportar mis datos"
+epica: PRIV
+tipo: api
+alcance: Ext
+horas: 1.5
+depende_de: [PRIV-02, INFRA-05]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# PRIV-05 — Exportar mis datos
+
+## Qué es
+
+Genera en segundo plano un archivo JSON con los datos propios y un enlace de descarga de un solo uso válido 24 horas.
+
+## Ruta
+
+- `POST /me/exportar`
+- `GET /me/exportar/:id`
+
+## Historias de usuario
+
+- **HU-PRIV-05-01** · Como usuario quiero descargar una copia de mis datos, para controlar lo que la plataforma guarda de mí.
+
+## Casos de uso
+
+### CU-PRIV-05-01 · Pedir mis datos
+- **Historia:** HU-PRIV-05-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Pide con su contraseña
+  2. Recibe un aviso cuando está listo
+  3. Descarga
+- **Flujos alternativos:**
+  - Contraseña incorrecta: 403
+  - Segundo pedido el mismo día: 429
+- **Postcondiciones:** Archivo descargado
+
+## El sistema
+
+1. No incluye datos de terceros, hashes ni tokens.
+
+## Criterios de aceptación
+
+- [ ] **CA-PRIV-05-01** · Test: el archivo no contiene `pass_hash`, `token_hash` ni datos de otra cuenta. (CU-PRIV-05-01)
+- [ ] **CA-PRIV-05-02** · Test: un segundo pedido el mismo día da 429. (CU-PRIV-05-01)
+
+<!-- CARD-END id=PRIV-05 -->
+
+<!-- CARD-START id=MOD-01 -->
+---
+id: MOD-01
+titulo: "Reportar contenido"
+epica: MOD
+tipo: api
+alcance: Ext
+horas: 1.5
+depende_de: [FUND-14, FUND-11]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# MOD-01 — Reportar contenido
+
+## Qué es
+
+Motivos: `spam`, `estafa`, `acoso`, `contenido_sexual`, `violencia`, `datos_personales`, `otro`; detalle opcional de hasta 200 caracteres.
+
+## Ruta
+
+- `POST /reportes`
+
+## Datos
+
+- Tabla `reportes`: `id`, `objeto_tipo` (`posta` | `usuario` | `grupo` | `mensaje`), `objeto_id`, `reportero_id`, `motivo`, `detalle`, `estado`, `resuelto_por`, `resuelto_at`, `accion`. Único `(objeto_tipo, objeto_id, reportero_id)`.
+
+## Historias de usuario
+
+- **HU-MOD-01-01** · Como usuario quiero reportar contenido que rompe las normas, para que la comunidad se mantenga sana.
+
+## Casos de uso
+
+### CU-MOD-01-01 · Reportar
+- **Historia:** HU-MOD-01-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Elige el objeto, el motivo y un detalle opcional
+  2. Envía
+- **Flujos alternativos:**
+  - Ya lo reportó: 200
+  - Reportar lo propio: 400
+  - Límite: 429
+- **Postcondiciones:** Reporte en cola de moderación
+
+## No hacer
+
+- Revelar al reportado quién lo reportó
+
+## Criterios de aceptación
+
+- [ ] **CA-MOD-01-01** · Test: reportar cada tipo de objeto, idempotencia, autorreporte 400. (CU-MOD-01-01)
+
+<!-- CARD-END id=MOD-01 -->
+
+<!-- CARD-START id=MOD-02 -->
+---
+id: MOD-02
+titulo: "Cola de moderación"
+epica: MOD
+tipo: api
+alcance: Ext
+horas: 1.5
+depende_de: [MOD-01, FUND-08]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# MOD-02 — Cola de moderación
+
+## Qué es
+
+Lista los reportes pendientes agrupados por objeto, con contenido, motivo, cantidad e historial del autor.
+
+## Ruta
+
+- `GET /admin/reportes`
+
+## Historias de usuario
+
+- **HU-MOD-02-01** · Como administrador quiero revisar los reportes, para decidir qué acción tomar.
+
+## Casos de uso
+
+### CU-MOD-02-01 · Revisar la cola
+- **Historia:** HU-MOD-02-01
+- **Actor:** Administrador
+- **Precondiciones:** Rol admin
+- **Flujo principal:**
+  1. Abre la cola
+- **Postcondiciones:** Ve los reportes agrupados
+
+## El sistema
+
+1. Cuando un objeto acumula N reportes distintos se oculta preventivamente hasta revisión (N a definir por el autor).
+
+## Criterios de aceptación
+
+- [ ] **CA-MOD-02-01** · Test: el ocultamiento preventivo se levanta al descartar. (CU-MOD-02-01)
+
+<!-- CARD-END id=MOD-02 -->
+
+<!-- CARD-START id=MOD-03 -->
+---
+id: MOD-03
+titulo: "Acciones de moderación"
+epica: MOD
+tipo: api
+alcance: Ext
+horas: 1.5
+depende_de: [MOD-02, MOD-05]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# MOD-03 — Acciones de moderación
+
+## Qué es
+
+Acciones: descartar, ocultar contenido, advertir, suspender, dar de baja, restaurar. Cada una exige un motivo.
+
+## Ruta
+
+- `PATCH /admin/reportes/:id`
+
+## Historias de usuario
+
+- **HU-MOD-03-01** · Como administrador quiero actuar sobre un reporte, para retirar contenido dañino.
+
+## Casos de uso
+
+### CU-MOD-03-01 · Actuar sobre un reporte
+- **Historia:** HU-MOD-03-01
+- **Actor:** Administrador
+- **Precondiciones:** Reporte pendiente
+- **Flujo principal:**
+  1. Elige una acción y escribe el motivo
+- **Flujos alternativos:**
+  - Sin motivo: 400
+  - Sobre otro administrador: 403
+- **Postcondiciones:** Reportes del objeto cerrados y acción auditada
+
+## El sistema
+
+1. Advertir y suspender avisan al afectado.
+
+## Criterios de aceptación
+
+- [ ] **CA-MOD-03-01** · Test: cada acción cambia el estado del objeto y de sus reportes. (CU-MOD-03-01)
+
+<!-- CARD-END id=MOD-03 -->
+
+<!-- CARD-START id=MOD-04 -->
+---
+id: MOD-04
+titulo: "Suspender una cuenta"
+epica: MOD
+tipo: api
+alcance: Ext
+horas: 1
+depende_de: [MOD-03, AUTH-02]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# MOD-04 — Suspender una cuenta
+
+## Qué es
+
+Una cuenta suspendida no puede iniciar sesión hasta el plazo; sus sesiones se revocan y su cubo sigue en el mapa sin contenido.
+
+## Datos
+
+- Columnas `users.suspendido_hasta` y `users.suspension_motivo`.
+
+## Historias de usuario
+
+- **HU-MOD-04-01** · Como administrador quiero suspender una cuenta por un plazo, para frenar a quien reincide.
+
+## Casos de uso
+
+### CU-MOD-04-01 · Suspender
+- **Historia:** HU-MOD-04-01
+- **Actor:** Administrador
+- **Precondiciones:** Cuenta objetivo
+- **Flujo principal:**
+  1. Elige plazo y motivo
+- **Flujos alternativos:**
+  - Suspender a otro admin: 403
+- **Postcondiciones:** Sesiones revocadas; al intentar entrar ve el aviso con el plazo
+
+## Criterios de aceptación
+
+- [ ] **CA-MOD-04-01** · Test: el suspendido no inicia sesión ni conserva sesiones; al vencer vuelve a entrar. (CU-MOD-04-01)
+
+<!-- CARD-END id=MOD-04 -->
+
+<!-- CARD-START id=MOD-05 -->
+---
+id: MOD-05
+titulo: "Auditoría de acciones administrativas"
+epica: MOD
+tipo: api
+alcance: Ext
+horas: 1
+depende_de: [FUND-08]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# MOD-05 — Auditoría de acciones administrativas
+
+## Qué es
+
+Todo servicio administrativo registra sus acciones con un helper `auditar(c, accion, objeto, detalle)`.
+
+## Ruta
+
+- `GET /admin/auditoria`
+
+## Datos
+
+- Tabla `auditoria` de solo inserción: `actor_id`, `accion`, `objeto_tipo`, `objeto_id`, `detalle` (jsonb), `ip`, `created_at`.
+
+## Historias de usuario
+
+- **HU-MOD-05-01** · Como administrador quiero un registro inalterable de lo hecho, para rendir cuentas y detectar abusos.
+
+## Casos de uso
+
+### CU-MOD-05-01 · Consultar la auditoría
+- **Historia:** HU-MOD-05-01
+- **Actor:** Administrador
+- **Precondiciones:** Rol admin
+- **Flujo principal:**
+  1. Filtra por acción, actor y fecha
+- **Postcondiciones:** Lista paginada
+
+## No hacer
+
+- Ofrecer endpoints para editar o borrar la auditoría
+
+## Criterios de aceptación
+
+- [ ] **CA-MOD-05-01** · Test: cambiar rol, baja, suspender y resolver reporte dejan registro. (CU-MOD-05-01)
+- [ ] **CA-MOD-05-02** · Test: ningún endpoint modifica `auditoria`. (CU-MOD-05-01)
+
+<!-- CARD-END id=MOD-05 -->
+
+<!-- CARD-START id=ADM-01 -->
+---
+id: ADM-01
+titulo: "Listar y buscar usuarios"
+epica: ADM
+tipo: api
+alcance: TFI
+horas: 1
+depende_de: [FUND-08, FUND-05]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# ADM-01 — Listar y buscar usuarios
+
+## Qué es
+
+Lista paginada con búsqueda por usuario o email y filtros por rol, estado y tipo de cuenta.
+
+## Ruta
+
+- `GET /admin/users`
+
+## Historias de usuario
+
+- **HU-ADM-01-01** · Como administrador quiero ver y buscar usuarios, para gestionarlos.
+
+## Casos de uso
+
+### CU-ADM-01-01 · Buscar un usuario
+- **Historia:** HU-ADM-01-01
+- **Actor:** Administrador
+- **Precondiciones:** Rol admin
+- **Flujo principal:**
+  1. Escribe en el buscador
+- **Flujos alternativos:**
+  - No admin: 403
+- **Postcondiciones:** Lista filtrada
+
+## El sistema
+
+1. Nunca devuelve hash, tokens ni teléfono sin verificar.
+
+## Criterios de aceptación
+
+- [ ] **CA-ADM-01-01** · Test: buscador y filtros; la respuesta no trae campos sensibles. (CU-ADM-01-01)
+
+<!-- CARD-END id=ADM-01 -->
+
+<!-- CARD-START id=ADM-02 -->
+---
+id: ADM-02
+titulo: "Cambiar el rol de un usuario"
+epica: ADM
+tipo: api
+alcance: TFI
+horas: 0.5
+depende_de: [ADM-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# ADM-02 — Cambiar el rol de un usuario
+
+## Qué es
+
+Cambia el rol entre `admin` y `user`; el sistema nunca se queda sin administradores.
+
+## Ruta
+
+- `PATCH /admin/users/:id/rol`
+
+## Historias de usuario
+
+- **HU-ADM-02-01** · Como administrador quiero cambiar roles, para delegar la administración.
+
+## Casos de uso
+
+### CU-ADM-02-01 · Cambiar un rol
+- **Historia:** HU-ADM-02-01
+- **Actor:** Administrador
+- **Precondiciones:** Rol admin
+- **Flujo principal:**
+  1. Elige el rol nuevo
+- **Flujos alternativos:**
+  - Dejar sin admin al sistema o quitarse el rol uno mismo siendo el único: 409
+- **Postcondiciones:** Rol actualizado
+
+## Criterios de aceptación
+
+- [ ] **CA-ADM-02-01** · Test: el último administrador no puede perder el rol. (CU-ADM-02-01)
+
+<!-- CARD-END id=ADM-02 -->
+
+<!-- CARD-START id=ADM-03 -->
+---
+id: ADM-03
+titulo: "Dar de baja o restaurar un usuario"
+epica: ADM
+tipo: api
+alcance: TFI
+horas: 0.5
+depende_de: [ADM-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# ADM-03 — Dar de baja o restaurar un usuario
+
+## Qué es
+
+La baja administrativa revoca sesiones y oculta perfil, postas y cubo; se puede restaurar.
+
+## Ruta
+
+- `DELETE /admin/users/:id`
+- `POST /admin/users/:id/restaurar`
+
+## Historias de usuario
+
+- **HU-ADM-03-01** · Como administrador quiero dar de baja o restaurar cuentas, para hacer cumplir las normas.
+
+## Casos de uso
+
+### CU-ADM-03-01 · Dar de baja
+- **Historia:** HU-ADM-03-01
+- **Actor:** Administrador
+- **Precondiciones:** Cuenta objetivo
+- **Flujo principal:**
+  1. Confirma con motivo
+- **Flujos alternativos:**
+  - Último administrador: 409
+- **Postcondiciones:** Cuenta oculta con sesiones revocadas
+
+## Criterios de aceptación
+
+- [ ] **CA-ADM-03-01** · Test: la baja revoca sesiones y oculta el perfil. (CU-ADM-03-01)
+
+<!-- CARD-END id=ADM-03 -->
+
+<!-- CARD-START id=MED-01 -->
+---
+id: MED-01
+titulo: "Subir una imagen"
+epica: MED
+tipo: api
+alcance: Ext
+horas: 1.5
+depende_de: [FUND-07, FUND-11]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# MED-01 — Subir una imagen
+
+## Qué es
+
+Acepta JPEG, PNG y WebP de hasta 5 MB, valida el tipo por el contenido y devuelve una URL propia.
+
+## Ruta
+
+- `POST /medios`
+
+## Datos
+
+- Tabla `medios`: `id`, `owner_id`, `hash`, `bytes`, `ancho`, `alto`, `usado_por`, `created_at`.
+
+## Historias de usuario
+
+- **HU-MED-01-01** · Como usuario quiero subir mis propias fotos, para no depender de enlaces externos.
+
+## Casos de uso
+
+### CU-MED-01-01 · Subir una foto
+- **Historia:** HU-MED-01-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Elige un archivo
+  2. Lo sube
+- **Flujos alternativos:**
+  - Tipo inválido: 400
+  - Mayor a 5 MB: 413
+  - Imagen corrupta: 400
+- **Postcondiciones:** Recibe `{id, url, url_mini}`
+
+## El sistema
+
+1. Deduplica por hash.
+
+## No hacer
+
+- Validar el tipo por la extensión o el `Content-Type`
+
+## Criterios de aceptación
+
+- [ ] **CA-MED-01-01** · Test: un `.exe` renombrado a `.jpg` da 400. (CU-MED-01-01)
+- [ ] **CA-MED-01-02** · Test: el mismo archivo dos veces guarda un solo objeto. (CU-MED-01-01)
+
+<!-- CARD-END id=MED-01 -->
+
+<!-- CARD-START id=MED-02 -->
+---
+id: MED-02
+titulo: "Procesado de imágenes"
+epica: MED
+tipo: servicio
+alcance: Ext
+horas: 1
+depende_de: [MED-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# MED-02 — Procesado de imágenes
+
+## Qué es
+
+Reencoda a WebP, elimina metadatos EXIF (incluida la ubicación) y genera dos tamaños: miniatura de 256 px y normal de 1280 px.
+
+## Historias de usuario
+
+- **HU-MED-02-01** · Como usuario quiero que mis fotos no revelen mi ubicación, para proteger mi privacidad.
+
+## Casos de uso
+
+### CU-MED-02-01 · Procesar una imagen
+- **Historia:** HU-MED-02-01
+- **Actor:** Sistema
+- **Precondiciones:** Imagen válida subida
+- **Flujo principal:**
+  1. Reencoda
+  2. Quita EXIF
+  3. Genera los dos tamaños
+- **Postcondiciones:** Dos archivos sin metadatos
+
+## Criterios de aceptación
+
+- [ ] **CA-MED-02-01** · Test: el archivo guardado no conserva EXIF. (CU-MED-02-01)
+
+<!-- CARD-END id=MED-02 -->
+
+<!-- CARD-START id=MED-03 -->
+---
+id: MED-03
+titulo: "Almacén de imágenes"
+epica: MED
+tipo: infraestructura
+alcance: Ext
+horas: 1
+depende_de: [MED-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# MED-03 — Almacén de imágenes
+
+## Qué es
+
+Una interfaz `Almacen` guarda y sirve imágenes. Disco local en desarrollo; almacenamiento de objetos en producción. Las imágenes se sirven con CORS abierto para que el canvas del mapa las dibuje.
+
+## Historias de usuario
+
+- **HU-MED-03-01** · Como desarrollador quiero abstraer el almacenamiento, para cambiar de proveedor sin tocar los servicios.
+
+## Casos de uso
+
+### CU-MED-03-01 · Guardar y leer una imagen
+- **Historia:** HU-MED-03-01
+- **Actor:** Servicio
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Llama a `Almacen`
+- **Postcondiciones:** La URL devuelta responde con CORS
+
+## Criterios de aceptación
+
+- [ ] **CA-MED-03-01** · Test: la foto se dibuja en el canvas sin ensuciarlo. (CU-MED-03-01)
+
+<!-- CARD-END id=MED-03 -->
+
+<!-- CARD-START id=MED-04 -->
+---
+id: MED-04
+titulo: "Limpieza de imágenes huérfanas"
+epica: MED
+tipo: proceso
+alcance: Ext
+horas: 0.5
+depende_de: [MED-01, INFRA-05]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# MED-04 — Limpieza de imágenes huérfanas
+
+## Qué es
+
+Una tarea diaria borra las imágenes sin uso con más de 24 horas.
+
+## Historias de usuario
+
+- **HU-MED-04-01** · Como desarrollador quiero borrar imágenes sin uso, para no acumular almacenamiento.
+
+## Casos de uso
+
+### CU-MED-04-01 · Limpiar huérfanas
+- **Historia:** HU-MED-04-01
+- **Actor:** Tarea programada
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Busca sin `usado_por` con más de 24 h
+  2. Las borra
+- **Flujos alternativos:**
+  - Falla: se registra y continúa
+- **Postcondiciones:** Almacén sin huérfanas
+
+## Criterios de aceptación
+
+- [ ] **CA-MED-04-01** · Test: borra las huérfanas y conserva las usadas. (CU-MED-04-01)
+
+<!-- CARD-END id=MED-04 -->
+
+<!-- CARD-START id=INFRA-01 -->
+---
+id: INFRA-01
+titulo: "Canal de envío de mensajes"
+epica: INFRA
+tipo: servicio
+alcance: TFI
+horas: 1
+depende_de: [FUND-03]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# INFRA-01 — Canal de envío de mensajes
+
+## Qué es
+
+Una interfaz `Canal` con `enviar({destino, plantilla, datos})` y tres implementaciones: `log` (desarrollo y pruebas), `smtp` (email) y `sms`. El entorno elige la implementación.
+
+## Historias de usuario
+
+- **HU-INFRA-01-01** · Como desarrollador quiero una interfaz única de envío, para que verificación, recuperación y avisos no dependan de un proveedor.
+
+## Casos de uso
+
+### CU-INFRA-01-01 · Enviar un mensaje
+- **Historia:** HU-INFRA-01-01
+- **Actor:** Servicio
+- **Precondiciones:** Canal configurado
+- **Flujo principal:**
+  1. Llama a `enviar` con destino, plantilla y datos
+- **Flujos alternativos:**
+  - Falla del proveedor: reintenta con espera creciente y no rompe la petición del usuario
+- **Postcondiciones:** Mensaje enviado o encolado
+
+## El sistema
+
+1. El canal `log` escribe el mensaje en el registro solo fuera de producción.
+
+## No hacer
+
+- Escribir códigos o enlaces en el registro en producción
+
+## Criterios de aceptación
+
+- [ ] **CA-INFRA-01-01** · Test: el canal `log` no escribe nada en producción. (CU-INFRA-01-01)
+- [ ] **CA-INFRA-01-02** · Test: una falla de `smtp` reintenta y no devuelve 500 al usuario. (CU-INFRA-01-01)
+
+<!-- CARD-END id=INFRA-01 -->
+
+<!-- CARD-START id=INFRA-02 -->
+---
+id: INFRA-02
+titulo: "Envío de email (SMTP)"
+epica: INFRA
+tipo: infraestructura
+alcance: Ext
+horas: 1
+depende_de: [INFRA-01, INFRA-04]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# INFRA-02 — Envío de email (SMTP)
+
+## Qué es
+
+Implementación SMTP del canal, con registro de rebotes y quejas. No se reenvía a un email que rebotó.
+
+## Historias de usuario
+
+- **HU-INFRA-02-01** · Como usuario quiero recibir mis códigos y avisos por email, para verificar y recuperar mi cuenta.
+
+## Casos de uso
+
+### CU-INFRA-02-01 · Enviar un email
+- **Historia:** HU-INFRA-02-01
+- **Actor:** Sistema
+- **Precondiciones:** Canal `smtp` activo
+- **Flujo principal:**
+  1. Envía con plantilla en español
+- **Flujos alternativos:**
+  - Rebote: se marca y no se reenvía
+- **Postcondiciones:** Email entregado
+
+## El sistema
+
+1. El dominio remitente tiene SPF y DKIM configurados (decisión de proveedor a cargo del autor).
+
+## Criterios de aceptación
+
+- [ ] **CA-INFRA-02-01** · Test: un rebote evita reenvíos a ese destino. (CU-INFRA-02-01)
+
+<!-- CARD-END id=INFRA-02 -->
+
+<!-- CARD-START id=INFRA-03 -->
+---
+id: INFRA-03
+titulo: "Envío de SMS"
+epica: INFRA
+tipo: infraestructura
+alcance: Ext
+horas: 1
+depende_de: [INFRA-01, INFRA-04]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# INFRA-03 — Envío de SMS
+
+## Qué es
+
+Implementación SMS del canal para códigos de verificación.
+
+## Historias de usuario
+
+- **HU-INFRA-03-01** · Como usuario quiero recibir el código por SMS, para verificar mi teléfono.
+
+## Casos de uso
+
+### CU-INFRA-03-01 · Enviar un SMS
+- **Historia:** HU-INFRA-03-01
+- **Actor:** Sistema
+- **Precondiciones:** Canal `sms` activo
+- **Flujo principal:**
+  1. Envía el código con plantilla corta
+- **Flujos alternativos:**
+  - Falla: reintenta
+- **Postcondiciones:** SMS entregado
+
+## Criterios de aceptación
+
+- [ ] **CA-INFRA-03-01** · Test: el mensaje cabe en un SMS y no incluye datos sensibles además del código. (CU-INFRA-03-01)
+
+<!-- CARD-END id=INFRA-03 -->
+
+<!-- CARD-START id=INFRA-04 -->
+---
+id: INFRA-04
+titulo: "Plantillas de mensaje"
+epica: INFRA
+tipo: contenido
+alcance: Ext
+horas: 0.5
+depende_de: [INFRA-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# INFRA-04 — Plantillas de mensaje
+
+## Qué es
+
+Las plantillas de código, recuperación y avisos de seguridad viven en un solo lugar, en español, con la misma redacción en todos los canales.
+
+## Historias de usuario
+
+- **HU-INFRA-04-01** · Como usuario quiero mensajes claros y consistentes, para entender qué hacer con ellos.
+
+## Casos de uso
+
+### CU-INFRA-04-01 · Componer un mensaje
+- **Historia:** HU-INFRA-04-01
+- **Actor:** Sistema
+- **Precondiciones:** Plantilla definida
+- **Flujo principal:**
+  1. Reemplaza los datos
+- **Flujos alternativos:**
+  - Falta un dato: error de programación
+- **Postcondiciones:** Texto final
+
+## Criterios de aceptación
+
+- [ ] **CA-INFRA-04-01** · Test: cada plantilla produce texto con sus datos y sin marcadores sin reemplazar. (CU-INFRA-04-01)
+
+<!-- CARD-END id=INFRA-04 -->
+
+<!-- CARD-START id=INFRA-05 -->
+---
+id: INFRA-05
+titulo: "Planificador de tareas"
+epica: INFRA
+tipo: servicio
+alcance: TFI
+horas: 1
+depende_de: [FUND-01, FUND-14]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# INFRA-05 — Planificador de tareas
+
+## Qué es
+
+Un planificador dentro del proceso ejecuta tareas con `programar({nombre, cada, fn})` y un bloqueo en la base (`pg_advisory_lock`) para que con varias instancias corra una sola vez. Tareas: `limpiarTokens` (cada hora), `purgarCuentas`, `purgarPostasVencidas`, `limpiarMedios` y `limpiarNotificaciones` (diarias).
+
+## Historias de usuario
+
+- **HU-INFRA-05-01** · Como desarrollador quiero tareas programadas confiables, para que limpieza y purgas ocurran solas.
+
+## Casos de uso
+
+### CU-INFRA-05-01 · Ejecutar una tarea
+- **Historia:** HU-INFRA-05-01
+- **Actor:** Planificador
+- **Precondiciones:** Llegó la hora
+- **Flujo principal:**
+  1. Toma el bloqueo
+  2. Corre la tarea
+  3. Registra duración y resultado
+- **Flujos alternativos:**
+  - Falla: se registra y las demás continúan
+  - Otra instancia ya la corre: no se ejecuta
+- **Postcondiciones:** Tarea registrada
+
+## El sistema
+
+1. Cada tarea es una función pura de servicio, probable sin el planificador.
+
+## Criterios de aceptación
+
+- [ ] **CA-INFRA-05-01** · Test: cada tarea borra lo vencido y conserva lo vigente. (CU-INFRA-05-01)
+- [ ] **CA-INFRA-05-02** · Test: dos instancias no ejecutan la misma tarea a la vez. (CU-INFRA-05-01)
+- [ ] **CA-INFRA-05-03** · Test: una tarea que lanza no detiene a las otras. (CU-INFRA-05-01)
+
+<!-- CARD-END id=INFRA-05 -->
+
+<!-- CARD-START id=INFRA-06 -->
+---
+id: INFRA-06
+titulo: "Contadores compartidos entre instancias"
+epica: INFRA
+tipo: infraestructura
+alcance: Ext
+horas: 1.5
+depende_de: [FUND-11, FUND-06]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# INFRA-06 — Contadores compartidos entre instancias
+
+## Qué es
+
+Una interfaz `Contadores` con implementación en memoria (pruebas) y una compartida (base de datos o Redis) para los límites de uso y la idempotencia.
+
+## Historias de usuario
+
+- **HU-INFRA-06-01** · Como desarrollador quiero que los límites valgan igual con varias instancias, para que nadie los esquive.
+
+## Casos de uso
+
+### CU-INFRA-06-01 · Contar entre instancias
+- **Historia:** HU-INFRA-06-01
+- **Actor:** Sistema
+- **Precondiciones:** Dos instancias activas
+- **Flujo principal:**
+  1. Ambas leen y escriben el mismo contador
+- **Flujos alternativos:**
+  - Almacén caído: las rutas de autenticación fallan cerradas (429), el resto sigue
+- **Postcondiciones:** Un único conteo
+
+## Criterios de aceptación
+
+- [ ] **CA-INFRA-06-01** · Test: dos instancias comparten el conteo de una política. (CU-INFRA-06-01)
+- [ ] **CA-INFRA-06-02** · Test: una clave de idempotencia guardada por una instancia se reconoce en la otra. (CU-INFRA-06-01)
+
+<!-- CARD-END id=INFRA-06 -->
+
+<!-- CARD-START id=INFRA-07 -->
+---
+id: INFRA-07
+titulo: "Canal de eventos en tiempo real"
+epica: INFRA
+tipo: api
+alcance: Ext
+horas: 2
+depende_de: [SOC-13, SOC-09, INFRA-06]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# INFRA-07 — Canal de eventos en tiempo real
+
+## Qué es
+
+Un canal de Server-Sent Events autenticado por la cookie entrega avisos, mensajes directos y respuestas de conversación sin recargar. Cada usuario recibe solo eventos propios. Entre instancias se propaga con `LISTEN/NOTIFY` de PostgreSQL.
+
+## Ruta
+
+- `GET /eventos`
+
+## Historias de usuario
+
+- **HU-INFRA-07-01** · Como usuario quiero enterarme al instante de lo que me pasa, para responder a tiempo.
+
+## Casos de uso
+
+### CU-INFRA-07-01 · Recibir un evento
+- **Historia:** HU-INFRA-07-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta y canal conectado
+- **Flujo principal:**
+  1. El servidor publica con `publicar(userId, evento)`
+  2. El cliente actualiza la pantalla
+- **Flujos alternativos:**
+  - Corte de conexión: reconecta con espera creciente y pide lo perdido desde `Last-Event-ID`
+  - Canal caído: el cliente vuelve a consultar el contador cada 30 s con la pestaña visible
+- **Postcondiciones:** Pantalla actualizada sin recargar
+
+## El sistema
+
+1. Latido cada 25 segundos; se corta al cerrar sesión; hay un límite de conexiones por usuario.
+
+## Criterios de aceptación
+
+- [ ] **CA-INFRA-07-01** · Test: un usuario no recibe eventos de otro. (CU-INFRA-07-01)
+- [ ] **CA-INFRA-07-02** · Test: la reconexión con `Last-Event-ID` entrega lo perdido sin duplicar. (CU-INFRA-07-01)
+- [ ] **CA-INFRA-07-03** · Test: cerrar sesión corta el canal. (CU-INFRA-07-01)
+
+<!-- CARD-END id=INFRA-07 -->
+
+<!-- CARD-START id=INFRA-08 -->
+---
+id: INFRA-08
+titulo: "Pipeline de integración continua"
+epica: INFRA
+tipo: infraestructura
+alcance: TFI
+horas: 1
+depende_de: [FUND-14]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# INFRA-08 — Pipeline de integración continua
+
+## Qué es
+
+Un workflow de GitHub Actions corre en cada pull request y en la rama principal: instalación, tests, chequeo de tipos, lint, build, migraciones, `db:drift` y los chequeos por búsqueda de texto.
+
+## Historias de usuario
+
+- **HU-INFRA-08-01** · Como desarrollador quiero que cada cambio se pruebe solo, para que nada roto llegue a la rama principal.
+
+## Casos de uso
+
+### CU-INFRA-08-01 · Abrir un pull request
+- **Historia:** HU-INFRA-08-01
+- **Actor:** Desarrollador
+- **Precondiciones:** Cambios subidos
+- **Flujo principal:**
+  1. El workflow corre los pasos
+- **Flujos alternativos:**
+  - Un paso falla: el merge queda bloqueado
+- **Postcondiciones:** Solo entra código verde
+
+## Criterios de aceptación
+
+- [ ] **CA-INFRA-08-01** · Un pull request con un test roto no se puede mezclar. (CU-INFRA-08-01)
+- [ ] **CA-INFRA-08-02** · El workflow y `bun run ci` ejecutan exactamente los mismos pasos. (CU-INFRA-08-01)
+
+<!-- CARD-END id=INFRA-08 -->
+
+<!-- CARD-START id=INFRA-09 -->
+---
+id: INFRA-09
+titulo: "Comando de verificación y hook pre-push"
+epica: INFRA
+tipo: infraestructura
+alcance: TFI
+horas: 0.5
+depende_de: [INFRA-08]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# INFRA-09 — Comando de verificación y hook pre-push
+
+## Qué es
+
+`bun run ci` ejecuta localmente los mismos pasos que el workflow. Un hook de git `pre-push` lo invoca y aborta el push si algo falla.
+
+## Historias de usuario
+
+- **HU-INFRA-09-01** · Como desarrollador quiero verificar localmente lo mismo que verifica GitHub, para no descubrir un error recién en el pull request.
+
+## Casos de uso
+
+### CU-INFRA-09-01 · Hacer push
+- **Historia:** HU-INFRA-09-01
+- **Actor:** Desarrollador
+- **Precondiciones:** Cambios locales
+- **Flujo principal:**
+  1. El hook ejecuta `bun run ci`
+- **Flujos alternativos:**
+  - Algún paso falla: el push se aborta
+- **Postcondiciones:** Solo sale código verde
+
+## No hacer
+
+- Saltear el hook con `--no-verify` salvo emergencia documentada en el mensaje de commit
+
+## Criterios de aceptación
+
+- [ ] **CA-INFRA-09-01** · Test: con un test roto el hook aborta el push. (CU-INFRA-09-01)
+- [ ] **CA-INFRA-09-02** · La lista de pasos de `bun run ci` coincide con la del workflow. (CU-INFRA-09-01)
+
+<!-- CARD-END id=INFRA-09 -->
+
+<!-- CARD-START id=INFRA-10 -->
+---
+id: INFRA-10
+titulo: "Despliegue"
+epica: INFRA
+tipo: infraestructura
+alcance: Ext
+horas: 2
+depende_de: [INFRA-08, INFRA-14]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# INFRA-10 — Despliegue
+
+## Qué es
+
+El backend se despliega como contenedor y el frontend como sitio estático. Las migraciones se aplican solo hacia adelante con respaldo previo.
+
+## Historias de usuario
+
+- **HU-INFRA-10-01** · Como desarrollador quiero desplegar con un paso, para publicar sin miedo.
+
+## Casos de uso
+
+### CU-INFRA-10-01 · Desplegar
+- **Historia:** HU-INFRA-10-01
+- **Actor:** Desarrollador
+- **Precondiciones:** Rama principal en verde
+- **Flujo principal:**
+  1. Dispara el despliegue
+  2. Se respalda la base
+  3. Se migra
+  4. Se publica
+- **Flujos alternativos:**
+  - Migración falla: no se publica y se conserva la versión anterior
+- **Postcondiciones:** Versión nueva en producción
+
+## El sistema
+
+1. En producción las cookies son `Secure` y el dominio de la SPA y de la API permite enviarlas.
+
+## Criterios de aceptación
+
+- [ ] **CA-INFRA-10-01** · Se desplegó una versión de prueba de punta a punta. (CU-INFRA-10-01)
+
+<!-- CARD-END id=INFRA-10 -->
+
+<!-- CARD-START id=INFRA-11 -->
+---
+id: INFRA-11
+titulo: "Respaldos de la base"
+epica: INFRA
+tipo: infraestructura
+alcance: Ext
+horas: 1
+depende_de: [INFRA-10]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# INFRA-11 — Respaldos de la base
+
+## Qué es
+
+Respaldos diarios de la base con restauración verificada.
+
+## Historias de usuario
+
+- **HU-INFRA-11-01** · Como desarrollador quiero respaldos probados, para recuperar datos ante un desastre.
+
+## Casos de uso
+
+### CU-INFRA-11-01 · Restaurar un respaldo
+- **Historia:** HU-INFRA-11-01
+- **Actor:** Desarrollador
+- **Precondiciones:** Respaldo disponible
+- **Flujo principal:**
+  1. Restaura en una base limpia
+- **Postcondiciones:** La aplicación funciona con los datos restaurados
+
+## Criterios de aceptación
+
+- [ ] **CA-INFRA-11-01** · Se restauró un respaldo en una base limpia y la app funcionó. (CU-INFRA-11-01)
+
+<!-- CARD-END id=INFRA-11 -->
+
+<!-- CARD-START id=INFRA-12 -->
+---
+id: INFRA-12
+titulo: "Registro estructurado"
+epica: INFRA
+tipo: servicio
+alcance: Ext
+horas: 1
+depende_de: [FUND-04]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# INFRA-12 — Registro estructurado
+
+## Qué es
+
+Un único logger emite eventos estructurados (`nivel`, `evento`, `request_id`, `user_id`, `duracion_ms`). Cada respuesta lleva `X-Request-Id`, que también aparece en el cuerpo de todo error. Nunca se registran contraseñas, tokens, códigos, cookies ni `Authorization`.
+
+## Historias de usuario
+
+- **HU-INFRA-12-01** · Como desarrollador quiero registros estructurados, para seguir una petición de punta a punta.
+
+## Casos de uso
+
+### CU-INFRA-12-01 · Investigar un error
+- **Historia:** HU-INFRA-12-01
+- **Actor:** Desarrollador
+- **Precondiciones:** Conoce el `request_id`
+- **Flujo principal:**
+  1. Busca en los registros
+- **Postcondiciones:** Encuentra la traza sin datos sensibles
+
+## No hacer
+
+- Usar `console.*` fuera del logger
+
+## Criterios de aceptación
+
+- [ ] **CA-INFRA-12-01** · Test: un login con contraseña incorrecta no deja la contraseña en el registro. (CU-INFRA-12-01)
+- [ ] **CA-INFRA-12-02** · Test: todo error trae el `request_id` del encabezado. (CU-INFRA-12-01)
+- [ ] **CA-INFRA-12-03** · Una regla de lint prohíbe `console.*`. (CU-INFRA-12-01)
+
+<!-- CARD-END id=INFRA-12 -->
+
+<!-- CARD-START id=INFRA-13 -->
+---
+id: INFRA-13
+titulo: "Métricas y salud"
+epica: INFRA
+tipo: api
+alcance: Ext
+horas: 1
+depende_de: [INFRA-12]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# INFRA-13 — Métricas y salud
+
+## Qué es
+
+`GET /` responde que el proceso vive (liveness); `GET /lista` que puede atender (readiness, con la base); `GET /metricas` expone peticiones por ruta y estado, latencia, errores 5xx y tamaño del pool (solo red interna).
+
+## Ruta
+
+- `GET /`
+- `GET /lista`
+- `GET /metricas`
+
+## Historias de usuario
+
+- **HU-INFRA-13-01** · Como desarrollador quiero saber si el sistema está sano, para reaccionar antes que los usuarios.
+
+## Casos de uso
+
+### CU-INFRA-13-01 · Consultar la salud
+- **Historia:** HU-INFRA-13-01
+- **Actor:** Orquestador
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Pide `/` y `/lista`
+- **Flujos alternativos:**
+  - Base caída: `/lista` responde 503
+- **Postcondiciones:** Estado conocido
+
+## Criterios de aceptación
+
+- [ ] **CA-INFRA-13-01** · Test: `/lista` devuelve 503 sin base de datos. (CU-INFRA-13-01)
+
+<!-- CARD-END id=INFRA-13 -->
+
+<!-- CARD-START id=INFRA-14 -->
+---
+id: INFRA-14
+titulo: "Variables de entorno validadas"
+epica: INFRA
+tipo: servicio
+alcance: TFI
+horas: 0.5
+depende_de: [FUND-03]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# INFRA-14 — Variables de entorno validadas
+
+## Qué es
+
+Al arrancar se validan las variables de entorno con un esquema; la aplicación no arranca si falta un secreto.
+
+## Historias de usuario
+
+- **HU-INFRA-14-01** · Como desarrollador quiero que la app falle al arrancar si falta configuración, para no descubrirlo en producción.
+
+## Casos de uso
+
+### CU-INFRA-14-01 · Arrancar el servidor
+- **Historia:** HU-INFRA-14-01
+- **Actor:** Sistema
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Valida el entorno
+- **Flujos alternativos:**
+  - Falta un secreto: no arranca y dice cuál
+- **Postcondiciones:** Servidor operativo
+
+## Criterios de aceptación
+
+- [ ] **CA-INFRA-14-01** · Test: el backend no arranca sin `SESSION_SECRET`. (CU-INFRA-14-01)
+
+<!-- CARD-END id=INFRA-14 -->
+
+<!-- CARD-START id=INFRA-15 -->
+---
+id: INFRA-15
+titulo: "Dominio y archivos públicos"
+epica: INFRA
+tipo: contenido
+alcance: Ext
+horas: 0.5
+depende_de: [INFRA-10]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# INFRA-15 — Dominio y archivos públicos
+
+## Qué es
+
+`robots.txt`, `sitemap.xml`, `llms.txt`, `humans.txt` y `security.txt` llevan el dominio y los contactos reales.
+
+## Historias de usuario
+
+- **HU-INFRA-15-01** · Como persona que visita el sitio quiero que los archivos públicos sean correctos, para que buscadores y reportes de seguridad funcionen.
+
+## Casos de uso
+
+### CU-INFRA-15-01 · Publicar el sitio
+- **Historia:** HU-INFRA-15-01
+- **Actor:** Desarrollador
+- **Precondiciones:** Dominio definido
+- **Flujo principal:**
+  1. Completa los archivos
+- **Postcondiciones:** Sin marcadores pendientes
+
+## Criterios de aceptación
+
+- [ ] **CA-INFRA-15-01** · `grep -rn COMPLETAR frontend/static` no devuelve nada. (CU-INFRA-15-01)
+
+<!-- CARD-END id=INFRA-15 -->
+
+<!-- CARD-START id=LEG-01 -->
+---
+id: LEG-01
+titulo: "Aceptación de términos al registrarse"
+epica: LEG
+tipo: api
+alcance: TFI
+horas: 1
+depende_de: [AUTH-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# LEG-01 — Aceptación de términos al registrarse
+
+## Qué es
+
+El registro exige aceptar Términos, Privacidad y Normas y guarda qué versión se aceptó y cuándo.
+
+## Datos
+
+- Columnas `users.terminos_version` y `users.terminos_at`.
+
+## Historias de usuario
+
+- **HU-LEG-01-01** · Como usuario quiero saber qué reglas acepto al registrarme, para usar la plataforma con conocimiento.
+
+## Casos de uso
+
+### CU-LEG-01-01 · Aceptar los términos
+- **Historia:** HU-LEG-01-01
+- **Actor:** Visitante
+- **Precondiciones:** Formulario de registro
+- **Flujo principal:**
+  1. Marca la casilla
+- **Flujos alternativos:**
+  - Sin marcar: 400 con `acepta_terminos`
+- **Postcondiciones:** Versión y fecha quedan registradas
+
+## Criterios de aceptación
+
+- [ ] **CA-LEG-01-01** · Test: registrarse sin aceptar da 400. (CU-LEG-01-01)
+
+<!-- CARD-END id=LEG-01 -->
+
+<!-- CARD-START id=LEG-02 -->
+---
+id: LEG-02
+titulo: "Reaceptación ante una versión nueva"
+epica: LEG
+tipo: cliente
+alcance: Ext
+horas: 1
+depende_de: [LEG-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# LEG-02 — Reaceptación ante una versión nueva
+
+## Qué es
+
+Si cambia la versión de los términos, la persona debe volver a aceptarlos antes de seguir usando la app.
+
+## Historias de usuario
+
+- **HU-LEG-02-01** · Como usuario quiero que me avisen cuando cambian las reglas, para aceptarlas con conocimiento.
+
+## Casos de uso
+
+### CU-LEG-02-01 · Aceptar una versión nueva
+- **Historia:** HU-LEG-02-01
+- **Actor:** Usuario
+- **Precondiciones:** La versión vigente difiere de la aceptada
+- **Flujo principal:**
+  1. Inicia sesión
+  2. Ve la pantalla de aceptación
+  3. Acepta
+- **Flujos alternativos:**
+  - No acepta: puede cerrar sesión pero no usar la app
+- **Postcondiciones:** Versión actualizada
+
+## Criterios de aceptación
+
+- [ ] **CA-LEG-02-01** · Test: subir la versión obliga a aceptar de nuevo en el siguiente ingreso. (CU-LEG-02-01)
+
+<!-- CARD-END id=LEG-02 -->
+
+<!-- CARD-START id=LEG-03 -->
+---
+id: LEG-03
+titulo: "Edad mínima"
+epica: LEG
+tipo: api
+alcance: Ext
+horas: 0.5
+depende_de: [AUTH-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# LEG-03 — Edad mínima
+
+## Qué es
+
+El registro rechaza a menores de la edad mínima que el autor defina (valor a decidir).
+
+## Historias de usuario
+
+- **HU-LEG-03-01** · Como responsable de la plataforma quiero impedir el registro de menores de la edad mínima, para cumplir con la normativa.
+
+## Casos de uso
+
+### CU-LEG-03-01 · Registrarse siendo menor
+- **Historia:** HU-LEG-03-01
+- **Actor:** Visitante
+- **Precondiciones:** Formulario de registro
+- **Flujo principal:**
+  1. Declara su fecha de nacimiento
+- **Flujos alternativos:**
+  - Menor que la edad mínima: 400 sin crear cuenta
+- **Postcondiciones:** No se crea la cuenta
+
+## Criterios de aceptación
+
+- [ ] **CA-LEG-03-01** · Test: una fecha por debajo del mínimo es rechazada. (CU-LEG-03-01)
+
+<!-- CARD-END id=LEG-03 -->
+
+<!-- CARD-START id=DIS-01 -->
+---
+id: DIS-01
+titulo: "Tokens de color"
+epica: DIS
+tipo: diseño
+alcance: TFI
+horas: 1
+depende_de: []
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-01 — Tokens de color
+
+## Qué es
+
+Paleta única de la identidad «plano urbano»: la ciudad y los papelitos llevan el color; las pantallas de trabajo son sobrias.
+
+## Datos
+
+- Base: `paper #e8eef2`, `paper-raised`, `ink-900 #14243d`, `ink-700`, `ink-600`, `ink-300`, `ink-200`, `brand #1d40c0`, `brand-ink`, `brand-soft`, `senal #ffc400`, `on-senal`.
+- Estados: `brand-hover #16307a`, `brand-active #102359`, `disabled-bg #dde5ec`, `disabled-ink #7a8fa3`.
+- Semánticos apagados con variante `-soft` para fondos de aviso: `success`, `caution`, `warning`, `danger`.
+- Categorías: cada una de las siete tiene un par `papel` + `cinta`.
+
+## Historias de usuario
+
+- **HU-DIS-01-01** · Como persona que usa Posta quiero que toda la app comparta una misma paleta, para reconocer dónde estoy y confiar en lo que veo.
+
+## Casos de uso
+
+### CU-DIS-01-01 · Ver cualquier pantalla
+- **Historia:** HU-DIS-01-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Cada pantalla usa solo tokens de color
+- **Postcondiciones:** El aspecto es coherente
+
+## El sistema
+
+1. El amarillo `senal` se usa en una sola acción primaria por pantalla.
+2. Los colores de categoría se definen en un único archivo que también genera las variables CSS.
+3. Nunca se comunica algo solo con color: siempre hay texto o icono.
+
+## No hacer
+
+- Escribir un hex, `rgb()` o `hsl()` fuera de los archivos de tokens · duplicar un color
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-01-01** · Un test falla si hay un color literal fuera de los archivos de tokens. (CU-DIS-01-01)
+- [ ] **CA-DIS-01-02** · Un test verifica contraste AA (texto 4.5:1, interfaz 3:1) para cada par usado, incluidos los siete papeles con su tinta. (CU-DIS-01-01)
+- [ ] **CA-DIS-01-03** · Un test falla si una categoría del catálogo no tiene papel, cinta e icono. (CU-DIS-01-01)
+
+<!-- CARD-END id=DIS-01 -->
+
+<!-- CARD-START id=DIS-02 -->
+---
+id: DIS-02
+titulo: "Tokens de tipografía"
+epica: DIS
+tipo: diseño
+alcance: TFI
+horas: 0.5
+depende_de: []
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-02 — Tokens de tipografía
+
+## Qué es
+
+Dos familias: `--font-display` (grotesca condensada, mayúsculas, `letter-spacing 0.01em`) para titulares y `--font-body` para interfaz y texto.
+
+## Datos
+
+- Escala: `display-xl 44`, `display-lg 30`, `display 24`, `display-sm 20`, `body-lg 17`, `body 15`, `button-sm 13`, `caption 12`, `micro 11` (px). Interlineado 1.05 en titulares, 1.5 en cuerpo, 1.3 en interfaz. Pesos: 400, 500, 600 en cuerpo; 700 en display.
+
+## Historias de usuario
+
+- **HU-DIS-02-01** · Como persona que lee Posta quiero una jerarquía tipográfica clara, para distinguir titulares, textos y datos sin esfuerzo.
+
+## Casos de uso
+
+### CU-DIS-02-01 · Leer una pantalla
+- **Historia:** HU-DIS-02-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Ve titulares en condensada y texto en cuerpo
+- **Postcondiciones:** Jerarquía legible
+
+## El sistema
+
+1. Los números de contadores usan `font-variant-numeric: tabular-nums`.
+2. El texto mínimo es de 12 px, salvo `micro` (11) para metadatos secundarios.
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-02-01** · Test: ningún tamaño de fuente fuera de la escala. (CU-DIS-02-01)
+
+<!-- CARD-END id=DIS-02 -->
+
+<!-- CARD-START id=DIS-03 -->
+---
+id: DIS-03
+titulo: "Tokens de espaciado, radios y elevación"
+epica: DIS
+tipo: diseño
+alcance: TFI
+horas: 0.5
+depende_de: []
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-03 — Tokens de espaciado, radios y elevación
+
+## Qué es
+
+Escalas fijas de espacio, radio y sombra.
+
+## Datos
+
+- Espaciado base 4 px: 4, 8, 12, 16, 24, 32, 48, 64.
+- Radios: `xs 2`, `sm 3`, `md 5`, `lg 8`, `full`.
+- Elevación: `sm` (reposo), `md` (hover y menús), `lg` (modales y hojas), `lift` (papelito levantado).
+
+## Historias de usuario
+
+- **HU-DIS-03-01** · Como persona que usa Posta quiero aire y proporciones consistentes, para que la interfaz se vea ordenada.
+
+## Casos de uso
+
+### CU-DIS-03-01 · Ver tarjetas y botones
+- **Historia:** HU-DIS-03-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Ve márgenes y bordes de la escala
+- **Postcondiciones:** Proporciones consistentes
+
+## El sistema
+
+1. El padding interno de tarjetas es 16 px en celular y 20 px en escritorio; la separación entre tarjetas es 12 y 16.
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-03-01** · Test: no hay valores de radio ni sombra fuera de los tokens. (CU-DIS-03-01)
+
+<!-- CARD-END id=DIS-03 -->
+
+<!-- CARD-START id=DIS-04 -->
+---
+id: DIS-04
+titulo: "Tokens de capas y movimiento"
+epica: DIS
+tipo: diseño
+alcance: TFI
+horas: 0.5
+depende_de: []
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-04 — Tokens de capas y movimiento
+
+## Qué es
+
+Escalas fijas de apilamiento y duración.
+
+## Datos
+
+- Capas (`z-index`): mapa 0, superposiciones del mapa 10, barra de navegación 30, menú desplegable 40, hoja y modal 50, aviso emergente 60, tooltip 70.
+- Movimiento: `fast 110 ms`, `base 180 ms`, `slow 300 ms`, easing `cubic-bezier(.4,0,.2,1)`; entrada de hoja y modal 220 ms.
+
+## Historias de usuario
+
+- **HU-DIS-04-01** · Como persona que usa Posta quiero que las capas y movimientos sean predecibles, para que nada tape lo que no debe.
+
+## Casos de uso
+
+### CU-DIS-04-01 · Abrir un modal sobre un menú
+- **Historia:** HU-DIS-04-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. El modal se apila sobre el menú
+- **Postcondiciones:** El orden es el de las capas
+
+## El sistema
+
+1. Con `prefers-reduced-motion: reduce` las animaciones se reducen a un fundido de 1 ms.
+
+## No hacer
+
+- Escribir un `z-index` numérico suelto
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-04-01** · Test: no hay `z-index` numérico fuera de los tokens. (CU-DIS-04-01)
+
+<!-- CARD-END id=DIS-04 -->
+
+<!-- CARD-START id=DIS-05 -->
+---
+id: DIS-05
+titulo: "Iconos y prohibición de emojis"
+epica: DIS
+tipo: componente
+alcance: TFI
+horas: 1
+depende_de: []
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-05 — Iconos y prohibición de emojis
+
+## Qué es
+
+Todo icono es de `@lucide/svelte`, trazo 1.75, color `currentColor`, tamaños 16, 20 o 24 px, a través de un componente `Icono`. No existen emojis ni pictogramas Unicode en el código de la interfaz.
+
+## Datos
+
+- Equivalencias: `Check`, `X`, `Ellipsis`, `ChevronDown`, `ChevronLeft`, `ChevronRight`, `ArrowLeft`, `ArrowRight`, `ArrowUp`, `Plus`, `Minus`, `LocateFixed`, `Lock`, `MessageCircle`, `Bookmark`, `ImageOff`, `Tag`, `User`, `FileText`, `Flag`, `Scissors`, `Pencil`, `Search`, `Bell`, `Map`, `Newspaper`, `MessagesSquare`, `CircleUserRound`, `ShieldCheck`, `Settings`, `Send`.
+
+## Historias de usuario
+
+- **HU-DIS-05-01** · Como persona que usa Posta quiero iconos nítidos y del mismo estilo, para que la interfaz se vea cuidada.
+
+## Casos de uso
+
+### CU-DIS-05-01 · Ver un icono
+- **Historia:** HU-DIS-05-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. El icono es un SVG del set con el color del texto
+- **Flujos alternativos:**
+  - Icono decorativo: `aria-hidden`
+  - Icono que comunica sin texto: `aria-label`
+- **Postcondiciones:** Iconos coherentes
+
+### CU-DIS-05-02 · Intentar agregar un emoji
+- **Historia:** HU-DIS-05-01
+- **Actor:** Desarrollador
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Escribe un emoji o un carácter como `✓` en una plantilla
+  2. Ejecuta los tests
+- **Postcondiciones:** La prueba falla con archivo y línea
+
+## El sistema
+
+1. Ningún componente importa Lucide directamente salvo `Icono` y el `Shell`.
+
+## No hacer
+
+- Emojis, `✓ ✕ ⋯ ▾ ↑ ← → ‹ › ＋` o cualquier carácter que haga de icono · otra librería de iconos · mezclar grosores de trazo
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-05-01** · Un test recorre `frontend/src` y falla ante `\p{Extended_Pictographic}` o cualquiera de esos caracteres fuera de comentarios. (CU-DIS-05-02)
+- [ ] **CA-DIS-05-02** · Todo botón que solo tiene icono tiene `aria-label`. (CU-DIS-05-01)
+
+<!-- CARD-END id=DIS-05 -->
+
+<!-- CARD-START id=DIS-06 -->
+---
+id: DIS-06
+titulo: "Estructura de la aplicación y navegación (header)"
+epica: DIS
+tipo: componente
+alcance: TFI
+horas: 1.5
+depende_de: [DIS-01, DIS-02, DIS-05]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-06 — Estructura de la aplicación y navegación (header)
+
+## Qué es
+
+Un único componente `Shell` envuelve todas las rutas y dibuja el header, la barra lateral (escritorio) y la barra inferior (celular). Ninguna pantalla dibuja su propia cabecera.
+
+## Historias de usuario
+
+- **HU-DIS-06-01** · Como persona que usa Posta quiero encontrar la marca, el buscador, mis avisos y mi cuenta siempre en el mismo lugar, para no pensar cómo moverme.
+
+## Casos de uso
+
+### CU-DIS-06-01 · Moverse por la app
+- **Historia:** HU-DIS-06-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. El header aparece fijo arriba
+  2. La barra lateral o inferior marca el destino activo por prefijo de ruta
+  3. Tocar un destino navega sin recargar y muestra una barra fina de progreso
+- **Flujos alternativos:**
+  - Sin sesión: los destinos protegidos llevan a `/login`
+  - En `/mapa` el buscador filtra el mapa en vivo
+- **Postcondiciones:** Se sabe dónde se está por el destino resaltado
+
+### CU-DIS-06-02 · Abrir el menú de cuenta
+- **Historia:** HU-DIS-06-01
+- **Actor:** Usuario con sesión
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Toca el avatar
+  2. Se despliega el menú de 220 px: Mi perfil, Guardados, Ajustes, Panel admin (solo admin), separador, Cerrar sesión
+  3. `Esc` o clic afuera lo cierra
+- **Postcondiciones:** Navegó o cerró sesión
+
+### CU-DIS-06-03 · Publicar desde cualquier pantalla
+- **Historia:** HU-DIS-06-01
+- **Actor:** Usuario con sesión
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Toca Publicar
+- **Flujos alternativos:**
+  - Sin sesión el botón no existe
+- **Postcondiciones:** Se abre el formulario de posta
+
+### CU-DIS-06-04 · Buscar desde cualquier pantalla
+- **Historia:** HU-DIS-06-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Escribe en el buscador
+  2. Fuera de `/mapa`, `Enter` lleva a `/mapa?q=`
+  3. En `/mapa` se aplica mientras escribe con 400 ms de espera
+- **Postcondiciones:** El mapa muestra lo buscado
+
+## Esquema
+
+```
+ESCRITORIO >= 640
++----+-------------------------------------------------------------+
+| AI | AC [lupa  Buscá en la ciudad: bici, peluquería, @maria]  AD  |
+|posta|                                  [Publicar] campana avatar |
++----+-------------------------------------------------------------+
+| CI | CC  contenido (ancho máximo 72 rem, centrado)                |
+|Mapa|                                                              |
+|Feed|                                                              |
+|Guar|                                                              |
+|Mens|                                                              |
+|Perf|                                                              |
+| BI | Ayuda · versión                                              |
++----+-------------------------------------------------------------+
+CELULAR < 640: header (marca, campana, avatar) + fila de título o buscador + contenido + barra inferior de 5 ítems.
+```
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI** | Marca `posta` en condensada mayúscula de 22 px, color `brand-ink`, con un punto `senal` de 6 px sobre la «t». Área 56 × 56. Enlaza a `/mapa` con sesión y a `/feed` sin sesión. |
+| **AC** | Campo de búsqueda de 40 px de alto y 480 px de ancho (640 desde 1280 px), `[icono: Search]` de 16 px a la izquierda y placeholder «Buscá en la ciudad: bici, peluquería, @maria». En celular se muestra en una segunda fila solo en `/mapa`; en las demás pantallas esa fila muestra el título. |
+| **AD (con sesión)** | Botón **Publicar** (`senal`, `[icono: Plus]`, 40 px de alto, oculto en celular) · campana `[icono: Bell]` de 20 px con contador rojo (`9+` si pasa de 9) que enlaza a `/notificaciones` · avatar de 36 px con la inicial que abre el menú de cuenta. |
+| **AD (sin sesión)** | Enlace **Ingresar** (`brand`) y botón **Crear cuenta** (`senal`). |
+| **CI** | Barra lateral de 72 px, fondo `paper-raised`, borde derecho hairline. Ítems de 64 px con icono de 24 px y etiqueta de 11 px: **Mapa** `[icono: Map]`, **Feed** `[icono: Newspaper]`, **Guardados** `[icono: Bookmark]`, **Mensajes** `[icono: MessagesSquare]`, **Perfil** `[icono: CircleUserRound]`, y **Admin** `[icono: ShieldCheck]` solo para administradores. Activo: fondo `brand-soft`, barra vertical `brand` de 3 px a la izquierda y texto `brand`. |
+| **CC** | La ruta, con ancho máximo 72 rem centrado y margen inferior para la barra inferior en celular. |
+| **CD** | Sin contenido propio del `Shell`; cada pantalla decide si tiene columna contextual. |
+| **BI** | «Ayuda» (enlaza a `/normas`) y la versión, en `micro`. |
+| **BC (celular)** | Barra inferior de 56 px más `env(safe-area-inset-bottom)`: **Mapa · Feed · Publicar · Mensajes · Perfil**. Publicar es un círculo `senal` de 56 px que sobresale 12 px. Sin sesión, las pestañas protegidas llevan a `/login`. |
+| **BD** | Vacía. |
+| **Capas** | Menú de cuenta (capa 50), avisos emergentes (capa 60) y panel de sugerencias del buscador (capa 40). «Saltar al contenido» es el primer elemento enfocable. |
+
+## No hacer
+
+- Agregar botones al header (mensajes, explorar, ayuda, etc.) · agregar un segundo buscador en cualquier pantalla · duplicar Publicar · cambiar colores, medidas u orden del header y las barras sin enmienda de la especificación
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-06-01** · Test: visitante, usuario y administrador ven exactamente los destinos y botones indicados. (CU-DIS-06-01)
+- [ ] **CA-DIS-06-02** · Test: sin sesión no existe Publicar y sí Ingresar y Crear cuenta. (CU-DIS-06-03)
+- [ ] **CA-DIS-06-03** · Test: `Esc` y clic afuera cierran el menú de cuenta y el foco vuelve al avatar. (CU-DIS-06-02)
+- [ ] **CA-DIS-06-04** · Test: en `/mapa` escribir cambia `?q=` con `replaceState`; en otras rutas `Enter` navega a `/mapa?q=`. (CU-DIS-06-04)
+- [ ] **CA-DIS-06-05** · Un chequeo de CI falla si aparece `<header` fuera de `Shell`. (CU-DIS-06-01)
+- [ ] **CA-DIS-06-06** · Capturas de referencia del header a 1440, 1024 y 390 px; un cambio de más de 1 % de píxeles rompe el test. (CU-DIS-06-01)
+
+<!-- CARD-END id=DIS-06 -->
+
+<!-- CARD-START id=DIS-07 -->
+---
+id: DIS-07
+titulo: "Botón"
+epica: DIS
+tipo: componente
+alcance: TFI
+horas: 0.5
+depende_de: [DIS-01, DIS-02, DIS-05]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-07 — Botón
+
+## Qué es
+
+Variantes: **Principal** (`senal`, texto `on-senal`, 700; uno por pantalla), **Primario azul** (`brand`, texto blanco), **Secundario** (transparente, borde 1.5 px `ink-300`), **Texto** (`brand`, subrayado al hover) y **Peligro** (`danger`, solo en confirmaciones). Alturas 32, 40 y 48; radio `md`; padding lateral 16; icono de 16 px a 8 px del texto.
+
+## Historias de usuario
+
+- **HU-DIS-07-01** · Como persona que usa Posta quiero botones que se comporten igual en todas partes, para saber qué pasa al tocarlos.
+
+## Casos de uso
+
+### CU-DIS-07-01 · Usar un botón
+- **Historia:** HU-DIS-07-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Hover oscurece un paso
+  2. Active lo oscurece otro y baja 1 px
+  3. El foco muestra anillo de 2 px `brand`
+- **Flujos alternativos:**
+  - Deshabilitado: `disabled-bg`/`disabled-ink`, sin sombra, `cursor: not-allowed`
+  - Cargando: spinner de 16 px en lugar del icono, texto conservado, ancho fijo, `aria-busy`
+- **Postcondiciones:** El botón comunica su estado
+
+## El sistema
+
+1. El área táctil mínima es de 44 × 44 px aunque el dibujo sea menor.
+
+## No hacer
+
+- Más de un botón Principal por pantalla
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-07-01** · Test: todas las variantes y estados en la página de referencia `/_diseno`. (CU-DIS-07-01)
+- [ ] **CA-DIS-07-02** · Test: el botón cargando conserva su ancho. (CU-DIS-07-01)
+
+<!-- CARD-END id=DIS-07 -->
+
+<!-- CARD-START id=DIS-08 -->
+---
+id: DIS-08
+titulo: "Campo de formulario"
+epica: DIS
+tipo: componente
+alcance: TFI
+horas: 1
+depende_de: [DIS-01, DIS-02, DIS-05]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-08 — Campo de formulario
+
+## Qué es
+
+Etiqueta arriba (`body`, 600), ayuda debajo (`caption`, `ink-600`), campo de 44 px con borde inferior de 1.5 px que en foco pasa a 2 px `brand`. Variantes: texto, contraseña (con ojo), área de texto autoajustable hasta 8 líneas, selector, casilla, interruptor (`role="switch"`), y código de 6 casillas.
+
+## Historias de usuario
+
+- **HU-DIS-08-01** · Como persona que completa un formulario quiero campos claros con errores concretos, para corregir rápido.
+
+## Casos de uso
+
+### CU-DIS-08-01 · Completar un campo
+- **Historia:** HU-DIS-08-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Escribe
+  2. Sale del campo
+  3. Se valida con el esquema compartido
+- **Flujos alternativos:**
+  - Error: borde y mensaje `danger` con `[icono: X]` y texto concreto («Ese nombre de usuario ya existe»)
+  - Límite de caracteres: contador a la derecha desde el 80 %
+- **Postcondiciones:** Mensaje correcto bajo el campo
+
+## El sistema
+
+1. Al enviar con errores, el foco va al primer campo con error.
+
+## No hacer
+
+- Validar mientras se escribe
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-08-01** · Test: el error aparece al salir del campo y el foco va al primer error al enviar. (CU-DIS-08-01)
+- [ ] **CA-DIS-08-02** · Test: el interruptor anuncia su estado a lectores de pantalla. (CU-DIS-08-01)
+
+<!-- CARD-END id=DIS-08 -->
+
+<!-- CARD-START id=DIS-09 -->
+---
+id: DIS-09
+titulo: "Avatar, insignia y chip"
+epica: DIS
+tipo: componente
+alcance: TFI
+horas: 0.5
+depende_de: [DIS-01, DIS-05]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-09 — Avatar, insignia y chip
+
+## Qué es
+
+**Avatar**: círculo de 24, 32, 40, 64 o 96 px con foto o iniciales sobre una de 8 tintas apagadas derivada del usuario; anillo de 2 px `brand` si es la persona actual; insignia de empresa o de grupo (40 % del avatar, esquina inferior derecha). **Insignia**: etiqueta no interactiva («Empresa», «Grupo», «Admin», «Resuelta», «Vence en 3 días»). **Chip**: filtro interactivo de 32 px, borde hairline; seleccionado: `brand-soft` y borde `brand` con `[icono: Check]`.
+
+## Historias de usuario
+
+- **HU-DIS-09-01** · Como persona que usa Posta quiero distinguir cuentas y estados de un vistazo, para orientarme rápido.
+
+## Casos de uso
+
+### CU-DIS-09-01 · Ver una cuenta en una lista
+- **Historia:** HU-DIS-09-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Ve avatar e insignias
+- **Flujos alternativos:**
+  - Sin foto: iniciales
+- **Postcondiciones:** Tipo de cuenta reconocible
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-09-01** · Test: las 8 tintas cumplen contraste AA con sus iniciales. (CU-DIS-09-01)
+
+<!-- CARD-END id=DIS-09 -->
+
+<!-- CARD-START id=DIS-10 -->
+---
+id: DIS-10
+titulo: "Modal y hoja inferior"
+epica: DIS
+tipo: componente
+alcance: TFI
+horas: 1
+depende_de: [DIS-07, DIS-04]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-10 — Modal y hoja inferior
+
+## Qué es
+
+**Modal**: 480 px (640 para formularios), radio `lg`, sombra `lg`, cabecera con título y `[icono: X]` a la derecha, cuerpo y pie con acciones alineadas a la derecha (la secundaria a la izquierda de la principal). **Hoja inferior** (solo celular): agarradera de 36 × 4 px, esquinas superiores `lg`, alturas colapsada (96 px), media (50 %) y completa (90 %), con fondo atenuado detrás.
+
+## Historias de usuario
+
+- **HU-DIS-10-01** · Como persona que usa Posta quiero ventanas que no me atrapen, para decidir con calma y poder salir siempre.
+
+## Casos de uso
+
+### CU-DIS-10-01 · Abrir y cerrar una ventana
+- **Historia:** HU-DIS-10-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Se abre con el foco atrapado dentro
+  2. `Esc` o clic en el fondo la cierran (salvo mientras se envía)
+  3. El foco vuelve al disparador
+- **Postcondiciones:** La ventana se cierra sin perder contexto
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-10-01** · Test: el foco queda atrapado y se devuelve al disparador. (CU-DIS-10-01)
+- [ ] **CA-DIS-10-02** · Test: ningún modal tiene el foco inicial en un botón destructivo. (CU-DIS-10-01)
+
+<!-- CARD-END id=DIS-10 -->
+
+<!-- CARD-START id=DIS-11 -->
+---
+id: DIS-11
+titulo: "Menú desplegable"
+epica: DIS
+tipo: componente
+alcance: TFI
+horas: 0.5
+depende_de: [DIS-04]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-11 — Menú desplegable
+
+## Qué es
+
+220 px de ancho, radio `md`, sombra `md`, ítems de 40 px, separadores hairline y el ítem peligroso al final en `danger`. En celular se presenta como hoja inferior.
+
+## Historias de usuario
+
+- **HU-DIS-11-01** · Como persona que usa Posta quiero menús consistentes, para encontrar acciones secundarias siempre igual.
+
+## Casos de uso
+
+### CU-DIS-11-01 · Abrir un menú
+- **Historia:** HU-DIS-11-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Toca el disparador
+- **Flujos alternativos:**
+  - `Esc` o perder el foco lo cierra
+- **Postcondiciones:** Elige una acción
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-11-01** · Test: flechas recorren los ítems y `Enter` activa. (CU-DIS-11-01)
+
+<!-- CARD-END id=DIS-11 -->
+
+<!-- CARD-START id=DIS-12 -->
+---
+id: DIS-12
+titulo: "Aviso emergente"
+epica: DIS
+tipo: componente
+alcance: TFI
+horas: 0.5
+depende_de: [DIS-04, DIS-05]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-12 — Aviso emergente
+
+## Qué es
+
+360 px de ancho, icono de estado a la izquierda, hasta 2 líneas de texto, acción opcional («Deshacer») y botón cerrar. Se cierran solos a los 5 s (10 s con acción) y persisten mientras tienen el foco. Los errores usan `role="alert"`.
+
+## Historias de usuario
+
+- **HU-DIS-12-01** · Como persona que usa Posta quiero confirmaciones breves de mis acciones, para saber que funcionaron.
+
+## Casos de uso
+
+### CU-DIS-12-01 · Recibir un aviso
+- **Historia:** HU-DIS-12-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Realiza una acción
+  2. Aparece el aviso abajo al centro
+- **Flujos alternativos:**
+  - Con acción: dura 10 s
+- **Postcondiciones:** El aviso se cierra solo
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-12-01** · Test: los errores se anuncian con `role="alert"` y los demás con `role="status"`. (CU-DIS-12-01)
+
+<!-- CARD-END id=DIS-12 -->
+
+<!-- CARD-START id=DIS-13 -->
+---
+id: DIS-13
+titulo: "Estados de carga, vacío, error y sin permiso"
+epica: DIS
+tipo: componente
+alcance: TFI
+horas: 1
+depende_de: [DIS-18, DIS-09]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-13 — Estados de carga, vacío, error y sin permiso
+
+## Qué es
+
+Un componente `EstadoVista` resuelve: **cargando** (esqueleto con la forma real del contenido), **vacío** (ilustración, una frase y como máximo una acción), **error** (icono, «No pudimos cargar esto», **Reintentar** y el `request_id` en `micro`) y **sin permiso** (`[icono: Lock]`, «Esto es privado» y una acción). El esqueleto usa bloques `ink-200` al 40 % con brillo horizontal de 1.4 s.
+
+## Historias de usuario
+
+- **HU-DIS-13-01** · Como persona que usa Posta quiero ver siempre qué está pasando con una pantalla, para no quedarme mirando un espacio en blanco.
+
+## Casos de uso
+
+### CU-DIS-13-01 · Cargar una lista
+- **Historia:** HU-DIS-13-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Ve el esqueleto
+  2. Llegan los datos
+- **Flujos alternativos:**
+  - Sin datos: vacío
+  - Falla: error con **Reintentar**
+- **Postcondiciones:** El estado corresponde a la situación
+
+## No hacer
+
+- Que una pantalla escriba su propio estado de carga, vacío o error
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-13-01** · Un chequeo de CI falla si aparece `Skeleton` fuera de `EstadoVista` y de los componentes de tarjeta. (CU-DIS-13-01)
+- [ ] **CA-DIS-13-02** · Test: con `reduced-motion` el esqueleto no anima. (CU-DIS-13-01)
+
+<!-- CARD-END id=DIS-13 -->
+
+<!-- CARD-START id=DIS-14 -->
+---
+id: DIS-14
+titulo: "Lista con carga progresiva"
+epica: DIS
+tipo: componente
+alcance: TFI
+horas: 0.5
+depende_de: [DIS-13]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-14 — Lista con carga progresiva
+
+## Qué es
+
+Carga la página siguiente a 600 px del final; al terminar muestra «Ya viste todo por hoy»; si falla, un botón **Reintentar**.
+
+## Historias de usuario
+
+- **HU-DIS-14-01** · Como persona que recorre una lista quiero seguir leyendo sin pulsar «siguiente», para ver todo de corrido.
+
+## Casos de uso
+
+### CU-DIS-14-01 · Recorrer una lista
+- **Historia:** HU-DIS-14-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Hace scroll
+  2. Se carga la siguiente página
+- **Flujos alternativos:**
+  - Falla: **Reintentar**
+- **Postcondiciones:** Lista completa al final
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-14-01** · Test: pide la página siguiente a 600 px del final y no antes. (CU-DIS-14-01)
+
+<!-- CARD-END id=DIS-14 -->
+
+<!-- CARD-START id=DIS-15 -->
+---
+id: DIS-15
+titulo: "Papelito (tarjeta de posta)"
+epica: DIS
+tipo: componente
+alcance: TFI
+horas: 1.5
+depende_de: [DIS-01, DIS-05, DIS-09]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-15 — Papelito (tarjeta de posta)
+
+## Qué es
+
+Un único componente `Papelito` dibuja una posta como un papel con cinta o chinche en todas las pantallas (feed, guardados, perfil, grupo, detalle). Tamaños: **mini** (120 × 96 px, cinta y título de 2 líneas), **tarjeta** (ancho de columna) y **completo** (detalle). El papel usa el color de su categoría, borde (liso, punteado, sello o rasgado), textura (lisa, cuadriculado, renglones o arrugado al 6–10 %), fuente y tinta según el estilo elegido; la tinta siempre cumple AA sobre ese papel.
+
+## Historias de usuario
+
+- **HU-DIS-15-01** · Como persona que usa Posta quiero que una posta se vea como un papelito clavado en una pared, para reconocerla al instante.
+
+## Casos de uso
+
+### CU-DIS-15-01 · Ver un papelito en el feed
+- **Historia:** HU-DIS-15-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Posta visible
+- **Flujo principal:**
+  1. Ve cinta, categoría, título, dato clave, autor y verbos
+- **Flujos alternativos:**
+  - Sin foto: papel más bajo
+  - Resuelta: sello inclinado
+  - Por vencer: sello «Vence en N días»
+- **Postcondiciones:** Posta reconocible
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI** | Cinta de 56 × 18 px del color de cinta de la categoría, inclinada −4°, pegada sobre el borde superior (sobresale 8 px). Con borde «chinche», un chinche circular de 14 px. |
+| **AC** | `[icono de categoría]` de 16 px + nombre en mayúsculas condensadas (`caption`, 700, color de cinta). |
+| **AD** | Sello inclinado 6° si corresponde («RESUELTA», «VENDIDA», «RECUPERADO», «VENCE EN 3 DÍAS») y botón `[icono: Ellipsis]` de 44 px con Guardar/Quitar, Compartir, Silenciar, Reportar; y, si es mía o del grupo, Editar y Borrar. |
+| **CI** | Foto 4:3 a todo el ancho sobre el título (en mini: 40 × 40 a la izquierda), esquinas `sm`, fondo `ink-200` con esqueleto mientras carga, `alt` igual al título. Sin foto el título sube. |
+| **CC** | Título (`display-sm`, 2 líneas), cuerpo (`body`, 3 líneas en tarjeta; completo en detalle), hasta 3 renglones de la plantilla como pares etiqueta/valor, y etiqueta como chip. |
+| **CD** | Dato clave de la categoría, uno solo: precio grande en venta; «SÁB 4 OCT · 18:00» en evento; «Visto en Palermo» en perdidos. |
+| **BI** | Avatar de 24 px + `@usuario` (o grupo con insignia) + «· hace 3 h» + zona, en una línea de `caption`; enlaza al perfil. |
+| **BC** | Hasta 2 botones de adhesión de la categoría (32 px, secundarios); el elegido se pinta `brand` con `[icono: Check]`. Si hay más verbos, un botón «Más». |
+| **BD** | `[icono: Bookmark]` (guardar), `[icono: MessageCircle]` + número y número de adhesiones, en `caption` con `tabular-nums`. El conteo de guardados lo ve solo el autor. |
+
+## Estados
+
+- Normal · hover (elevación `lift` y rotación de 0.4°; sin rotación con `reduced-motion`) · foco con anillo · guardada (marcador relleno) · resuelta (papel al 85 % con sello) · mía (línea inferior `brand` de 3 px) · borrándose (se pliega 180 ms) · cargando (esqueleto con la forma del papel) · imagen rota (recuadro `ink-200` con `[icono: ImageOff]`).
+
+## No hacer
+
+- Componentes de papelito distintos por pantalla · emojis
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-15-01** · Captura de las 7 categorías × 3 tamaños × 3 estilos de borde. (CU-DIS-15-01)
+- [ ] **CA-DIS-15-02** · Test: todo par tinta/papel cumple AA. (CU-DIS-15-01)
+- [ ] **CA-DIS-15-03** · Test: con título de 120 caracteres, cuerpo de 2000 y 12 items el papelito no desborda. (CU-DIS-15-01)
+- [ ] **CA-DIS-15-04** · Test: la tarjeta es un enlace al detalle y sus botones internos no la activan. (CU-DIS-15-01)
+
+<!-- CARD-END id=DIS-15 -->
+
+<!-- CARD-START id=DIS-16 -->
+---
+id: DIS-16
+titulo: "Cubo del mapa"
+epica: DIS
+tipo: componente
+alcance: TFI
+horas: 1.5
+depende_de: [DIS-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-16 — Cubo del mapa
+
+## Qué es
+
+Cada cuenta y cada grupo se representa en el mapa como un cubo (prisma) isométrico apoyado en su manzana. Proyección isométrica 2:1 (`ISO_TW 130`, `ISO_TH 65`, `ISO_ZH 24`), manzana de 450 unidades con variación determinista, altura base `0.55 × 12 × zoom` px. Tres caras: tapa (superior), izquierda y derecha, con tres tonos de la misma tinta (luz, media, sombra).
+
+## Datos
+
+- Tintas: persona `marfil`, empresa `brandSoft`, grupo `arena`, cuenta privada tinta neutra.
+- Elevación máxima por hover o selección: 35 px. Rendimiento: con más de 150 cubos visibles, modo simple (sin foto ni detalles); máximo 500 dibujados.
+
+## Historias de usuario
+
+- **HU-DIS-16-01** · Como persona que recorre el mapa quiero ver cada cuenta como un cubo limpio que se levanta cuando lo señalo, para que moverme por la ciudad sea agradable y reconocer a cada una de un vistazo.
+
+## Casos de uso
+
+### CU-DIS-16-01 · Ver la ciudad
+- **Historia:** HU-DIS-16-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Mapa abierto
+- **Flujo principal:**
+  1. El suelo dibuja calles y avenidas
+  2. Cada cuenta aparece como un cubo
+  3. La tapa muestra la foto recortada al rombo o, sin foto, la inicial en condensada
+- **Flujos alternativos:**
+  - Cuenta privada: tinta neutra sin foto, nombre ni atributos
+  - Solar libre: rombo punteado sin cubo
+- **Postcondiciones:** Personas, empresas y grupos se distinguen por la tinta
+
+### CU-DIS-16-02 · Señalar un cubo
+- **Historia:** HU-DIS-16-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Puntero sobre el cubo
+- **Flujo principal:**
+  1. El cubo se levanta con animación suave hasta 35 px
+  2. Al salir, baja
+- **Flujos alternativos:**
+  - `prefers-reduced-motion`: cambio instantáneo
+  - Pantalla táctil: no hay hover, se levanta al seleccionarlo
+- **Postcondiciones:** El cubo vuelve a su altura al salir
+
+### CU-DIS-16-03 · Seleccionar un cubo
+- **Historia:** HU-DIS-16-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Cubo visible
+- **Flujo principal:**
+  1. Clic o toque
+- **Postcondiciones:** Queda levantado 35 px con contorno `brand` de 2 px en la tapa; solo uno seleccionado a la vez
+
+### CU-DIS-16-04 · Ver el resultado de una búsqueda
+- **Historia:** HU-DIS-16-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Hay búsqueda activa
+- **Flujo principal:**
+  1. Los cubos coincidentes se dibujan normales
+  2. Los demás bajan al 35 % de opacidad
+- **Postcondiciones:** Se ve dónde está lo buscado sin tapar nada
+
+## El sistema
+
+1. El nombre o `@usuario` solo se dibuja a zoom alto y nunca con menos de 9 px efectivos.
+2. El área de clic incluye la elevación.
+3. Las imágenes se dibujan sin ensuciar el canvas (se sirven con CORS).
+
+## No hacer
+
+- Fachadas, ventanas, puertas, sombras proyectadas largas, papelitos pegados, banderines, letreros o pulsos sobre el cubo · cajas grandes o planas · `shadowBlur` · emojis (un candado se dibuja como forma vectorial)
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-16-01** · Captura de los cinco estados (normal, hover, seleccionado, no coincide, privado) aprobada por el autor. (CU-DIS-16-01)
+- [ ] **CA-DIS-16-02** · Test: el hover eleva hasta 35 px y con `reduced-motion` no anima. (CU-DIS-16-02)
+- [ ] **CA-DIS-16-03** · Test: el cubo privado no expone nombre, foto ni atributos en el canvas ni en el DOM accesible. (CU-DIS-16-01)
+- [ ] **CA-DIS-16-04** · Test: seleccionar un cubo deja uno solo levantado 35 px con contorno `brand` y deselecciona el anterior. (CU-DIS-16-03)
+- [ ] **CA-DIS-16-05** · Test: con búsqueda activa los cubos que no coinciden se dibujan al 35 % de opacidad. (CU-DIS-16-04)
+- [ ] **CA-DIS-16-06** · Medición: 60 fps con 500 cubos visibles en un celular de gama media. (CU-DIS-16-01)
+- [ ] **CA-DIS-16-07** · `grep -rn "FACHADA\|dibujarCaja" frontend/src` no devuelve resultados. (CU-DIS-16-01)
+
+<!-- CARD-END id=DIS-16 -->
+
+<!-- CARD-START id=DIS-17 -->
+---
+id: DIS-17
+titulo: "Tarjeta de cuenta en el mapa"
+epica: DIS
+tipo: componente
+alcance: TFI
+horas: 1
+depende_de: [DIS-16, DIS-09]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-17 — Tarjeta de cuenta en el mapa
+
+## Qué es
+
+Tarjeta de 300 px anclada junto al cubo seleccionado (a la derecha si hay lugar, si no a la izquierda), sombra `md` y una flecha de 8 px hacia el cubo. Muestra foto, nombre, `@usuario`, insignia de tipo, biografía (2 líneas), hasta 3 atributos visibles y cantidad de postas; botón **Ver perfil**. Se cierra con `Esc`, clic en el fondo o `[icono: X]`.
+
+## Historias de usuario
+
+- **HU-DIS-17-01** · Como persona que abrió un cubo quiero ver de quién es y ir a su perfil, para decidir si me interesa.
+
+## Casos de uso
+
+### CU-DIS-17-01 · Abrir la tarjeta de una cuenta
+- **Historia:** HU-DIS-17-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Cubo seleccionado
+- **Flujo principal:**
+  1. Ve la tarjeta junto al cubo
+- **Flujos alternativos:**
+  - Cuenta privada: solo `@usuario`, `[icono: Lock]` y «Cuenta privada»
+  - Celular: la tarjeta es una hoja inferior (máx. 45 %) que se cierra arrastrando hacia abajo
+- **Postcondiciones:** Datos de la cuenta visibles
+
+## El sistema
+
+1. La tarjeta nunca se sale de la pantalla.
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-17-01** · Test: la tarjeta no se sale de la pantalla y se cierra con `Esc`. (CU-DIS-17-01)
+- [ ] **CA-DIS-17-02** · Test: una cuenta privada no llama a endpoints que devuelvan sus datos. (CU-DIS-17-01)
+
+<!-- CARD-END id=DIS-17 -->
+
+<!-- CARD-START id=DIS-18 -->
+---
+id: DIS-18
+titulo: "Ilustraciones de estados vacíos"
+epica: DIS
+tipo: contenido
+alcance: TFI
+horas: 1
+depende_de: [DIS-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-18 — Ilustraciones de estados vacíos
+
+## Qué es
+
+Seis dibujos SVG de línea de 120 × 96 px en `ink-300` con un detalle `senal`: ciudad vacía, papelitos sin clavar, buzón cerrado, campana dormida, marcador solo y candado. Se escriben como SVG en línea de menos de 3 KB cada uno.
+
+## Historias de usuario
+
+- **HU-DIS-18-01** · Como persona que llega a una pantalla vacía quiero un dibujo sobrio, para no sentir un espacio muerto.
+
+## Casos de uso
+
+### CU-DIS-18-01 · Ver un estado vacío
+- **Historia:** HU-DIS-18-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Lista sin elementos
+- **Flujo principal:**
+  1. Ve la ilustración correspondiente
+- **Postcondiciones:** Estado vacío con carácter
+
+## No hacer
+
+- Imágenes externas · emojis
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-18-01** · Las seis ilustraciones pesan menos de 3 KB y usan solo tokens. (CU-DIS-18-01)
+
+<!-- CARD-END id=DIS-18 -->
+
+<!-- CARD-START id=DIS-19 -->
+---
+id: DIS-19
+titulo: "Voz y textos"
+epica: DIS
+tipo: contenido
+alcance: TFI
+horas: 0.5
+depende_de: []
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-19 — Voz y textos
+
+## Qué es
+
+Español rioplatense, voseo, frases cortas y verbos en los botones. Los errores dicen qué pasó y qué hacer; nunca «Error 500». Todos los textos viven en un único archivo de mensajes. Ninguna pantalla explica cómo usar la red.
+
+## Datos
+
+- Ejemplos: feed vacío «Todavía no hay papelitos por acá. ¿Publicás el primero?»; sin resultados «No encontramos nada con eso. Probá con otra palabra.»; red «Se cortó la conexión. Revisá tu internet y reintentá.»; 404 «Este papelito ya no está clavado.»
+
+## Historias de usuario
+
+- **HU-DIS-19-01** · Como persona que usa Posta quiero que la app me hable claro, para entender qué pasó y qué hacer.
+
+## Casos de uso
+
+### CU-DIS-19-01 · Ver un mensaje de error
+- **Historia:** HU-DIS-19-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Lee qué pasó y qué hacer
+- **Postcondiciones:** Sabe cómo continuar
+
+## No hacer
+
+- Textos de marketing, pasos numerados o tutoriales dentro de la interfaz
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-19-01** · Test: ningún componente escribe un texto de error a mano; todos salen del archivo de mensajes. (CU-DIS-19-01)
+
+<!-- CARD-END id=DIS-19 -->
+
+<!-- CARD-START id=DIS-20 -->
+---
+id: DIS-20
+titulo: "Microinteracciones"
+epica: DIS
+tipo: diseño
+alcance: Ext
+horas: 1
+depende_de: [DIS-04]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-20 — Microinteracciones
+
+## Qué es
+
+Guardar rebota el marcador 220 ms; adherir rellena con un sello que se expande desde el punto tocado 180 ms; publicar hace caer el papelito nuevo al feed con un rebote corto de 300 ms; navegar hace un fundido de 150 ms con barra fina de progreso; los contadores cambian con un rodillo vertical de 120 ms; al borrar una tarjeta se pliega y las de abajo suben; las listas entran escalonadas (30 ms por tarjeta, máximo 6).
+
+## Historias de usuario
+
+- **HU-DIS-20-01** · Como persona que usa Posta quiero respuestas discretas a mis acciones, para saber que funcionaron sin marearme.
+
+## Casos de uso
+
+### CU-DIS-20-01 · Guardar una posta
+- **Historia:** HU-DIS-20-01
+- **Actor:** Usuario
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Toca el marcador
+- **Flujos alternativos:**
+  - `reduced-motion`: sin rebote
+- **Postcondiciones:** Feedback percibido
+
+## No hacer
+
+- Animaciones de más de 450 ms
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-20-01** · Test: con `prefers-reduced-motion` no hay movimiento no esencial. (CU-DIS-20-01)
+- [ ] **CA-DIS-20-02** · Ninguna animación dura más de 450 ms. (CU-DIS-20-01)
+
+<!-- CARD-END id=DIS-20 -->
+
+<!-- CARD-START id=DIS-21 -->
+---
+id: DIS-21
+titulo: "Diseño adaptable"
+epica: DIS
+tipo: diseño
+alcance: Ext
+horas: 1.5
+depende_de: [DIS-06]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-21 — Diseño adaptable
+
+## Qué es
+
+Breakpoints: celular menor a 640, tablet de 640 a 1023, escritorio desde 1024, ancho desde 1440. Anchos de prueba: 320, 360, 390, 768, 1024, 1280, 1536. Sin scroll horizontal en ninguno. El texto aguanta zoom al 200 % y una fuente del sistema al 130 %.
+
+## Historias de usuario
+
+- **HU-DIS-21-01** · Como persona con un celular chico quiero usar todo sin desplazarme de costado, para no perder contenido.
+
+## Casos de uso
+
+### CU-DIS-21-01 · Usar la app en un celular de 320 px
+- **Historia:** HU-DIS-21-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Recorre las pantallas
+- **Postcondiciones:** Nada se corta ni desborda
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-21-01** · Test: sin scroll horizontal en los siete anchos de prueba. (CU-DIS-21-01)
+
+<!-- CARD-END id=DIS-21 -->
+
+<!-- CARD-START id=DIS-22 -->
+---
+id: DIS-22
+titulo: "Accesibilidad visual"
+epica: DIS
+tipo: diseño
+alcance: Ext
+horas: 1.5
+depende_de: [DIS-06]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-22 — Accesibilidad visual
+
+## Qué es
+
+Landmarks (`header`, `nav`, `main`, `aside`), un único `h1` por pantalla, anuncio de avisos emergentes, etiquetas reales en todos los campos, errores asociados con `aria-describedby`, respeto de `prefers-reduced-motion` y `prefers-contrast: more`.
+
+## Historias de usuario
+
+- **HU-DIS-22-01** · Como persona con lector de pantalla o baja visión quiero poder usar todo, para no quedar afuera.
+
+## Casos de uso
+
+### CU-DIS-22-01 · Usar con lector de pantalla
+- **Historia:** HU-DIS-22-01
+- **Actor:** Persona con baja visión
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Navega por landmarks y formularios
+- **Postcondiciones:** Comprende y completa cada pantalla
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-22-01** · Una auditoría automática (axe) en CI no da errores graves en las pantallas de UI-02 a UI-12 a 390 y 1280 px. (CU-DIS-22-01)
+- [ ] **CA-DIS-22-02** · Prueba manual con lector de pantalla del flujo registro, publicar y búsqueda en el mapa. (CU-DIS-22-01)
+
+<!-- CARD-END id=DIS-22 -->
+
+<!-- CARD-START id=DIS-23 -->
+---
+id: DIS-23
+titulo: "Marco de las pantallas de acceso"
+epica: DIS
+tipo: componente
+alcance: TFI
+horas: 1
+depende_de: [DIS-01, DIS-07, DIS-08, DIS-16]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-23 — Marco de las pantallas de acceso
+
+## Qué es
+
+Un único componente `AuthLayout` enmarca login, registro, verificación y recuperación. Fondo: la ciudad del mapa en modo no explorable, con deriva lenta, al 35 % de opacidad y degradada a `paper` hacia los bordes para garantizar contraste AA (en celular, `paper` liso; con `reduced-motion` sin deriva). Centrada, una tarjeta-papelito: fondo `paper-raised`, borde hairline, radio `md`, sombra `lg` y una cinta `senal` de 56 × 18 px inclinada −4° sobre el borde superior izquierdo.
+
+## Historias de usuario
+
+- **HU-DIS-23-01** · Como persona que entra o se registra quiero que las pantallas de acceso se sientan de Posta, para confiar en ellas.
+
+## Casos de uso
+
+### CU-DIS-23-01 · Ver una pantalla de acceso
+- **Historia:** HU-DIS-23-01
+- **Actor:** Visitante
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Ve la marca arriba a la izquierda y el enlace alternativo arriba a la derecha («¿No tenés cuenta? Crear cuenta» / «¿Ya tenés cuenta? Ingresar»)
+- **Flujos alternativos:**
+  - Celular: sin ciudad de fondo
+- **Postcondiciones:** Pantallas de la misma familia
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI** | Marca `posta` igual a la del header. |
+| **AD** | Pregunta en `caption` + enlace `brand` de peso 600. |
+| **AC / CI / CD / BI / BD** | Vacías por defecto (el registro usa CI para su vista previa). |
+| **CC** | La tarjeta-papelito: ancho 400 px (440 en registro) y 100 % − 32 px en celular; título en `display` 30 px con regla hairline debajo. |
+| **BC** | Nota en `caption`, `ink-600`, específica de cada pantalla. |
+
+## No hacer
+
+- Segundo botón `senal` · ilustraciones · textos de marketing
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-23-01** · Login, registro, verificación y recuperación usan `AuthLayout` y ninguna define su propio marco. (CU-DIS-23-01)
+- [ ] **CA-DIS-23-02** · Contraste AA del texto sobre el fondo con la ciudad. (CU-DIS-23-01)
+
+<!-- CARD-END id=DIS-23 -->
+
+<!-- CARD-START id=DIS-24 -->
+---
+id: DIS-24
+titulo: "Tema oscuro"
+epica: DIS
+tipo: diseño
+alcance: Ext
+horas: 1.5
+depende_de: [DIS-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-24 — Tema oscuro
+
+## Qué es
+
+Tema «plano nocturno»: fondo `#0f1a2b`, papel `#16243a`, tinta `#e8eef2`, azul de marca `#7d98f0`. Los papelitos no se oscurecen. Se activa por `prefers-color-scheme` y por un interruptor de Ajustes.
+
+## Historias de usuario
+
+- **HU-DIS-24-01** · Como persona que usa Posta de noche quiero un tema oscuro, para cuidar la vista.
+
+## Casos de uso
+
+### CU-DIS-24-01 · Cambiar el tema
+- **Historia:** HU-DIS-24-01
+- **Actor:** Usuario
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Elige Claro, Oscuro o Automático en Ajustes
+- **Postcondiciones:** La app cambia de tema
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-24-01** · Test: todos los pares de color del tema oscuro cumplen AA. (CU-DIS-24-01)
+
+<!-- CARD-END id=DIS-24 -->
+
+<!-- CARD-START id=DIS-25 -->
+---
+id: DIS-25
+titulo: "Panel de sugerencias del buscador"
+epica: DIS
+tipo: componente
+alcance: TFI
+horas: 1
+depende_de: [DIS-06, MAPA-05]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DIS-25 — Panel de sugerencias del buscador
+
+## Qué es
+
+Panel bajo el buscador del header con tres grupos de hasta 4 filas: **Atributos** (por ejemplo `vive_en: Palermo`), **Cuentas y grupos** (avatar, nombre, `@usuario`) y **Postas** (icono de categoría y título). Se abre al escribir; las teclas de flecha arriba y abajo recorren, `Enter` aplica, `Esc` cierra.
+
+## Historias de usuario
+
+- **HU-DIS-25-01** · Como persona que busca quiero ver sugerencias mientras escribo, para llegar rápido a lo que busco.
+
+## Casos de uso
+
+### CU-DIS-25-01 · Elegir una sugerencia
+- **Historia:** HU-DIS-25-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Escribió en el buscador
+- **Flujo principal:**
+  1. Recorre con el teclado o toca una fila
+  2. Aplica
+- **Flujos alternativos:**
+  - Sin sugerencias: el panel no se abre
+- **Postcondiciones:** La búsqueda se aplica y la URL cambia
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **Ubicación** | Bajo el campo del header, ancho del campo, capa 40, sombra `md`. |
+
+## No hacer
+
+- Mostrar este panel en otro lugar ni crear un segundo campo de búsqueda
+
+## Criterios de aceptación
+
+- [ ] **CA-DIS-25-01** · Test: el panel aparece bajo el campo del header y las flechas arriba/abajo, `Enter` y `Esc` funcionan. (CU-DIS-25-01)
+
+<!-- CARD-END id=DIS-25 -->
+
+<!-- CARD-START id=UI-01 -->
+---
+id: UI-01
+titulo: "Raíz del sitio redirige al feed"
+epica: UI
+tipo: pantalla
+alcance: TFI
+horas: 0.5
+depende_de: [UI-07]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-01 — Raíz del sitio redirige al feed
+
+## Qué es
+
+La ruta `/` no tiene contenido: redirige a `/feed` para todas las personas, con o sin sesión. No existe portada, landing ni pantalla de bienvenida.
+
+## Historias de usuario
+
+- **HU-UI-01-01** · Como persona que entra a Posta quiero llegar directo al contenido real, para ver de inmediato qué se publica.
+
+## Casos de uso
+
+### CU-UI-01-01 · Entrar por la raíz
+- **Historia:** HU-UI-01-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Abre `/`
+  2. El cliente navega a `/feed` reemplazando el historial
+- **Flujos alternativos:**
+  - Con query en `/`: se ignora
+- **Postcondiciones:** Se ve el feed y Atrás no vuelve a `/`
+
+### CU-UI-01-02 · Entrar con un enlace profundo
+- **Historia:** HU-UI-01-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Abre `/postas/123` o `/mapa`
+- **Postcondiciones:** Se muestra esa pantalla sin pasar por `/`
+
+## El sistema
+
+1. La redirección la hace el `load` de la ruta (307 a `/feed`), no un `goto` tras montar, para evitar parpadeos.
+2. El hosting sirve `index.html` para `/` (fallback de la aplicación de una página).
+
+## No hacer
+
+- Mostrar contenido en `/` · pantallas de bienvenida o tutoriales · textos que expliquen la red
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-01-01** · Test: el `load` de `/` lanza `redirect` a `/feed` con y sin sesión. (CU-UI-01-01)
+- [ ] **CA-UI-01-02** · Test: Atrás desde `/feed` no vuelve a `/`. (CU-UI-01-01)
+- [ ] **CA-UI-01-03** · Test: `/postas/:id` y `/mapa` abren sin pasar por `/`. (CU-UI-01-02)
+- [ ] **CA-UI-01-04** · `grep -rn "portada\|MapaVivo" frontend/src` no devuelve resultados. (CU-UI-01-01)
+
+<!-- CARD-END id=UI-01 -->
+
+<!-- CARD-START id=UI-02 -->
+---
+id: UI-02
+titulo: "Registro (`/register`) con vista previa en vivo"
+epica: UI
+tipo: pantalla
+alcance: TFI
+horas: 1
+depende_de: [AUTH-01, DIS-23, DIS-16, DIS-08, LEG-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-02 — Registro (`/register`) con vista previa en vivo
+
+## Qué es
+
+Formulario de alta dentro de `AuthLayout`. A la izquierda, en escritorio, una vista previa en vivo del cubo que tendrá la persona, dibujado con el mismo código que el mapa.
+
+## Historias de usuario
+
+- **HU-UI-02-01** · Como visitante que decidió crear una cuenta quiero completar un formulario claro y ver en tiempo real cómo voy a verme en el mapa, para registrarme sin errores y con ganas de terminar.
+
+## Casos de uso
+
+### CU-UI-02-01 · Registrarse como persona
+- **Historia:** HU-UI-02-01
+- **Actor:** Visitante
+- **Precondiciones:** Sin sesión
+- **Flujo principal:**
+  1. Escribe usuario (prefijo `@`), email, teléfono opcional y contraseña
+  2. Ve la barra de fuerza de la contraseña (informa, no bloquea)
+  3. Deja «Persona» seleccionada y marca los términos
+  4. Toca **Crear cuenta**
+- **Flujos alternativos:**
+  - Usuario ocupado (409): «Ese nombre de usuario ya está ocupado. Probá con @maria_2.» con la sugerencia clicable
+  - Errores de validación: bajo cada campo al salir de él, y el foco va al primero al enviar
+  - Sin conexión: franja `danger-soft` con **Reintentar**, sin perder lo escrito (salvo la contraseña)
+- **Postcondiciones:** Cuenta creada, toast «Cuenta creada» y redirección a `/verify`
+
+### CU-UI-02-02 · Ver la vista previa mientras escribo
+- **Historia:** HU-UI-02-01
+- **Actor:** Visitante
+- **Precondiciones:** Escritorio
+- **Flujo principal:**
+  1. Escribe el usuario
+- **Flujos alternativos:**
+  - Usuario aún no válido: el cubo sigue neutro con «?» en la tapa
+- **Postcondiciones:** El cubo muestra la inicial en mayúscula y debajo `@usuario` y el nombre, con 150 ms de retraso
+
+### CU-UI-02-03 · Elegir «Empresa o club»
+- **Historia:** HU-UI-02-01
+- **Actor:** Visitante
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Cambia el selector
+- **Postcondiciones:** La vista previa cambia a la tinta de empresa
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI** | Marca `posta` (AuthLayout). |
+| **AC** | Vacía. |
+| **AD** | «¿Ya tenés cuenta?» + enlace **Ingresar**. |
+| **CI** | Solo desde 1024 px, 40 % del ancho: fondo de ciudad tenue; etiqueta «Vista previa» en `caption`/`ink-600` arriba; el cubo de ≈ 200 px de ancho centrado verticalmente; debajo `@usuario` (`body-lg`, 600) y el nombre. Ningún otro texto. |
+| **CC** | Tarjeta-papelito de 440 px con cinta. Campos en orden: usuario (con verificación de disponibilidad al salir del campo, indicada con `[icono: Check]` o `[icono: X]` y texto), email, teléfono (opcional, con prefijo de país), contraseña con ojo y barra de fuerza de 4 tramos con texto (Débil, Aceptable, Buena, Muy buena), selector segmentado **Persona / Empresa o club**, casilla de términos con enlaces a `/terminos` y `/privacidad`, y botón `senal` **Crear cuenta** de 48 px a todo el ancho. |
+| **CD** | Vacía. |
+| **BI** | Vacía. |
+| **BC** | «Te vamos a mandar un código para verificar tu email.» en `caption`. |
+| **BD** | Vacía. |
+
+## Estados
+
+- Enviando: botón con spinner y deshabilitado solo durante el envío · error de red: franja `danger-soft` · celular: sin vista previa, una columna, botón visible sobre el teclado.
+
+## No hacer
+
+- Texto explicativo o promocional en la vista previa · datos falsos (la vista previa muestra solo lo que la persona escribió) · pasos numerados · un cubo distinto al del mapa · validar mientras se escribe · otro botón `senal`
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-02-01** · Test: escribir «maria» muestra la inicial «M» y `@maria` en la vista previa en menos de 300 ms. (CU-UI-02-02)
+- [ ] **CA-UI-02-02** · Test: cambiar a «Empresa o club» cambia la tinta del cubo. (CU-UI-02-03)
+- [ ] **CA-UI-02-03** · Test: la vista previa importa el mismo dibujo de cubo que el mapa. (CU-UI-02-02)
+- [ ] **CA-UI-02-04** · Test: el 409 muestra la sugerencia `@usuario_2` clicable. (CU-UI-02-01)
+- [ ] **CA-UI-02-05** · Test: los errores del servidor aparecen bajo el campo indicado por `field`. (CU-UI-02-01)
+- [ ] **CA-UI-02-06** · Test: el botón se deshabilita solo mientras envía. (CU-UI-02-01)
+- [ ] **CA-UI-02-07** · Test: `Tab` recorre los campos en orden visual y `Enter` envía. (CU-UI-02-01)
+
+<!-- CARD-END id=UI-02 -->
+
+<!-- CARD-START id=UI-03 -->
+---
+id: UI-03
+titulo: "Ingreso (`/login`)"
+epica: UI
+tipo: pantalla
+alcance: TFI
+horas: 1
+depende_de: [AUTH-02, DIS-23, DIS-08]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-03 — Ingreso (`/login`)
+
+## Qué es
+
+Formulario de ingreso dentro de `AuthLayout`: usuario o email, contraseña, «Recordarme en este dispositivo» y enlace «¿Olvidaste tu contraseña?».
+
+## Historias de usuario
+
+- **HU-UI-03-01** · Como persona con cuenta quiero entrar en pocos toques a una pantalla que se sienta parte de Posta y volver a lo que estaba haciendo, para no perder tiempo.
+
+## Casos de uso
+
+### CU-UI-03-01 · Ingresar
+- **Historia:** HU-UI-03-01
+- **Actor:** Usuario registrado
+- **Precondiciones:** Sin sesión
+- **Flujo principal:**
+  1. Abre `/login` (el primer campo tiene el foco)
+  2. Escribe identificador y contraseña
+  3. Opcional: marca «Recordarme»
+  4. Toca **Ingresar** o `Enter`
+  5. El botón muestra spinner
+  6. Redirige a `redirect` si es una ruta interna o a `/feed`
+- **Flujos alternativos:**
+  - `redirect` externo o que empiece con `//`: se ignora
+  - Con `?redirect=`, sobre el título: «Ingresá para continuar en Guardados.»
+- **Postcondiciones:** Sesión iniciada
+
+### CU-UI-03-02 · Credenciales incorrectas
+- **Historia:** HU-UI-03-01
+- **Actor:** Usuario
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Envía mal los datos
+- **Postcondiciones:** Franja `danger-soft`: «Usuario o contraseña incorrectos.» (nunca dice cuál); el foco vuelve a la contraseña y solo ese campo se vacía
+
+### CU-UI-03-03 · Demasiados intentos
+- **Historia:** HU-UI-03-01
+- **Actor:** Usuario
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Excede el límite
+- **Postcondiciones:** Franja con «Demasiados intentos. Esperá 4 minutos e intentá de nuevo.» con cuenta regresiva; el botón queda deshabilitado hasta terminar
+
+### CU-UI-03-04 · Cuenta sin verificar
+- **Historia:** HU-UI-03-01
+- **Actor:** Usuario
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Ingresa
+- **Postcondiciones:** Franja «Falta verificar tu email.» con **Verificar ahora** (a `/verify`)
+
+### CU-UI-03-05 · Cuenta suspendida
+- **Historia:** HU-UI-03-01
+- **Actor:** Usuario
+- **Precondiciones:** Contraseña correcta
+- **Flujo principal:**
+  1. Ingresa
+- **Flujos alternativos:**
+  - Con contraseña incorrecta: 401 genérico
+- **Postcondiciones:** Pantalla «Tu cuenta está suspendida hasta el 12 de octubre», motivo y enlace «Cómo apelar»
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI** | Marca `posta`. |
+| **AC** | Vacía. |
+| **AD** | «¿No tenés cuenta?» + enlace **Crear cuenta**. |
+| **CI** | Vacía. |
+| **CC** | Tarjeta-papelito de 400 px con cinta: título `INGRESÁ` (`display` 30 px) con regla hairline; campo «Usuario o email»; campo «Contraseña» con ojo; fila con casilla «Recordarme» a la izquierda y «¿Olvidaste tu contraseña?» a la derecha; botón azul `brand` **Ingresar** de 48 px a todo el ancho. |
+| **CD** | Vacía. |
+| **BI** | Vacía. |
+| **BC** | «Si entrás desde una computadora compartida, no marques *Recordarme*.» en `caption`. |
+| **BD** | Vacía. |
+
+## No hacer
+
+- Ingreso social · texto de marketing · ilustraciones · segundo botón `senal` · distinguir usuario inexistente de clave incorrecta · guardar la contraseña en estado global
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-03-01** · Test: 401, 429 con cuenta regresiva, sin verificar y suspendida muestran cada franja o pantalla. (CU-UI-03-02, CU-UI-03-03, CU-UI-03-04, CU-UI-03-05)
+- [ ] **CA-UI-03-02** · Test: el texto del 401 es idéntico con usuario inexistente y con clave incorrecta. (CU-UI-03-02)
+- [ ] **CA-UI-03-03** · Test: un `redirect` externo o con `//` se ignora; uno interno se respeta. (CU-UI-03-01)
+- [ ] **CA-UI-03-04** · Test: los atributos `autocomplete` permiten al gestor de contraseñas completar usuario y clave. (CU-UI-03-01)
+- [ ] **CA-UI-03-05** · Test: el foco inicial está en el primer campo y `Enter` envía. (CU-UI-03-01)
+
+<!-- CARD-END id=UI-03 -->
+
+<!-- CARD-START id=UI-04 -->
+---
+id: UI-04
+titulo: "Verificación de email y teléfono (`/verify`)"
+epica: UI
+tipo: pantalla
+alcance: TFI
+horas: 1
+depende_de: [AUTH-08, DIS-23, DIS-08]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-04 — Verificación de email y teléfono (`/verify`)
+
+## Qué es
+
+Pantalla de seis casillas para ingresar el código, con temporizador de vencimiento y reenvío. Si hay teléfono, dos pestañas **Email** y **Teléfono** con marca de verificado.
+
+## Historias de usuario
+
+- **HU-UI-04-01** · Como usuario recién registrado quiero ingresar el código que me llegó y saber cuánto tiempo tengo, para completar mi cuenta.
+
+## Casos de uso
+
+### CU-UI-04-01 · Verificar el email
+- **Historia:** HU-UI-04-01
+- **Actor:** Usuario
+- **Precondiciones:** Código emitido
+- **Flujo principal:**
+  1. Ingresa o pega los 6 dígitos
+  2. Toca **Verificar**
+- **Flujos alternativos:**
+  - Incorrecto: casillas con borde `danger`, vibración de 200 ms (sin `reduced-motion`) y «Ese código no es válido. Te quedan 3 intentos.»
+  - Vencido: «Ese código venció. Pedí uno nuevo.»
+  - Demasiados intentos: bloqueo con cuenta regresiva
+- **Postcondiciones:** Email verificado; «¡Listo, tu cuenta está verificada!» y redirección a `/feed` en 1.5 s con botón **Ir ahora**
+
+### CU-UI-04-02 · Reenviar el código
+- **Historia:** HU-UI-04-01
+- **Actor:** Usuario
+- **Precondiciones:** Pasaron 60 s
+- **Flujo principal:**
+  1. Toca **Reenviar código**
+- **Flujos alternativos:**
+  - Antes de 60 s: deshabilitado con «Podés reenviar en 0:42»
+- **Postcondiciones:** Código nuevo emitido
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI** | Marca. |
+| **AC** | Vacía. |
+| **AD** | **Cerrar sesión**. |
+| **CI** | Vacía. |
+| **CC** | Tarjeta de 440 px: título «REVISÁ TU EMAIL»; texto «Te enviamos un código de 6 dígitos a **m***@correo.com**» (el email siempre enmascarado); seis casillas de 52 × 60 px en `display` con avance automático; contador «El código vence en 09:41»; enlace **Reenviar código**; botón azul **Verificar**; enlace «Cambiar el email». |
+| **CD** | Vacía. |
+| **BI** | Vacía. |
+| **BC** | «¿No te llegó? Revisá spam.» |
+| **BD** | Vacía. |
+
+## Estados
+
+- Celular: casillas de 44 × 52 px, `inputmode="numeric"`, `autocomplete="one-time-code"`.
+
+## No hacer
+
+- Mostrar el email completo
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-04-01** · Test: pegar «123456» llena las seis casillas y `Backspace` retrocede. (CU-UI-04-01)
+- [ ] **CA-UI-04-02** · Test: el email se muestra enmascarado. (CU-UI-04-01)
+- [ ] **CA-UI-04-03** · Test: el 429 del reenvío se muestra como cuenta regresiva. (CU-UI-04-02)
+
+<!-- CARD-END id=UI-04 -->
+
+<!-- CARD-START id=UI-05 -->
+---
+id: UI-05
+titulo: "Pedir el enlace de recuperación (`/account-recovery`)"
+epica: UI
+tipo: pantalla
+alcance: TFI
+horas: 0.5
+depende_de: [AUTH-10, DIS-23, DIS-08]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-05 — Pedir el enlace de recuperación (`/account-recovery`)
+
+## Qué es
+
+Formulario de un campo (email) que pide el enlace de recuperación.
+
+## Historias de usuario
+
+- **HU-UI-05-01** · Como persona que olvidó su contraseña quiero pedir un enlace, para volver a entrar sin ayuda.
+
+## Casos de uso
+
+### CU-UI-05-01 · Pedir el enlace
+- **Historia:** HU-UI-05-01
+- **Actor:** Visitante
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Ingresa su email
+  2. Toca **Enviar enlace**
+- **Postcondiciones:** Siempre aparece el aviso `success-soft`: «Si ese email existe, te mandamos un enlace. Puede tardar unos minutos.»
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI** | Marca. |
+| **AD** | Enlace **Volver a ingresar**. |
+| **CC** | Tarjeta de 400 px: título «¿OLVIDASTE TU CONTRASEÑA?»; texto «Poné tu email y te mandamos un enlace para elegir una nueva.»; campo email; botón azul **Enviar enlace**. |
+| **BC** | Aquí aparece el aviso de envío tras pedir el enlace. |
+| **AC / CI / CD / BI / BD** | Vacías. |
+
+## No hacer
+
+- Revelar si el email existe
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-05-01** · Test: el aviso es idéntico exista o no el email. (CU-UI-05-01)
+
+<!-- CARD-END id=UI-05 -->
+
+<!-- CARD-START id=UI-06 -->
+---
+id: UI-06
+titulo: "Elegir la contraseña nueva (`/account-recovery/reset`)"
+epica: UI
+tipo: pantalla
+alcance: TFI
+horas: 0.5
+depende_de: [AUTH-11, DIS-23, DIS-08]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-06 — Elegir la contraseña nueva (`/account-recovery/reset`)
+
+## Qué es
+
+Formulario con contraseña nueva, repetirla y la casilla «Cerrar la sesión en todos mis dispositivos» marcada por defecto.
+
+## Historias de usuario
+
+- **HU-UI-06-01** · Como persona que abrió el enlace de recuperación quiero elegir una contraseña nueva, para volver a entrar.
+
+## Casos de uso
+
+### CU-UI-06-01 · Elegir la contraseña
+- **Historia:** HU-UI-06-01
+- **Actor:** Visitante
+- **Precondiciones:** Enlace vigente
+- **Flujo principal:**
+  1. Ingresa y repite la nueva
+  2. Toca **Guardar contraseña**
+- **Flujos alternativos:**
+  - Enlace vencido o usado: tarjeta con `[icono: Lock]`, «Este enlace ya no sirve.» y botón **Pedir otro**
+- **Postcondiciones:** «Contraseña cambiada. Ya podés ingresar.» con botón **Ingresar**
+
+## El sistema
+
+1. La URL se limpia con `replaceState` para que el token no quede en el historial.
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **CC** | Tarjeta de 400 px: título «ELEGÍ UNA CONTRASEÑA NUEVA»; campo nueva con barra de fuerza; campo repetir; casilla; botón azul **Guardar contraseña**. |
+| **AI / AD** | Marca y enlace a ingreso. |
+| **AC / CI / CD / BI / BC / BD** | Vacías. |
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-06-01** · Test: el token se elimina de la URL tras leerlo. (CU-UI-06-01)
+- [ ] **CA-UI-06-02** · Test: con enlace usado se muestra «Este enlace ya no sirve.». (CU-UI-06-01)
+
+<!-- CARD-END id=UI-06 -->
+
+<!-- CARD-START id=UI-07 -->
+---
+id: UI-07
+titulo: "Feed (`/feed`)"
+epica: UI
+tipo: pantalla
+alcance: TFI
+horas: 1
+depende_de: [POST-21, DIS-15, DIS-13, DIS-14]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-07 — Feed (`/feed`)
+
+## Qué es
+
+Tablón de papelitos con las postas vigentes, más nuevas primero, filtrables por categoría y zona. Es la pantalla de inicio de todas las personas.
+
+## Historias de usuario
+
+- **HU-UI-07-01** · Como persona que usa Posta quiero ver lo último de mi zona como un tablón ordenado y fácil de recorrer, para enterarme de lo que pasa sin abrir el mapa.
+
+## Casos de uso
+
+### CU-UI-07-01 · Recorrer el feed
+- **Historia:** HU-UI-07-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Abre `/feed`
+  2. Hace scroll y se cargan más papelitos
+  3. Filtra por categoría y zona
+  4. Cambia el orden
+- **Flujos alternativos:**
+  - Vacío: ilustración, «Todavía no hay papelitos por acá. ¿Publicás el primero?» y **Publicar**; con filtros: «Nada con esos filtros.» y **Quitar filtros**
+- **Postcondiciones:** Las postas se muestran paginadas
+
+### CU-UI-07-02 · Volver al feed desde un detalle
+- **Historia:** HU-UI-07-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Vuelve con Atrás
+- **Postcondiciones:** El scroll conserva su posición
+
+## El sistema
+
+1. Filtros y orden viven en la URL (`?cat=venta,eventos&zona=palermo&orden=nuevas`).
+2. Las tarjetas reservan la proporción de la foto para no saltar al cargar.
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI** | Título «FEED» (`display-lg`) con la regla de masthead debajo. |
+| **AC** | Selector de orden **Más nuevas / Vencen pronto** en un menú con `[icono: ChevronDown]`. |
+| **AD** | Vacía (el botón Publicar ya está en el header). |
+| **CI** | Vacía. |
+| **CC** | Rejilla de dos columnas de 360 px (una en tablet y celular) con separación de 16 px; papelitos *tarjeta* de altura libre alineados por arriba, sobre un fondo de corcho apenas perceptible (`--color-corcho` al 8 %) para que parezcan clavados. Sobre la primera tarjeta, si llegaron postas nuevas, una píldora «4 postas nuevas» con `[icono: ArrowUp]` a la izquierda. |
+| **CD** | Columna de 320 px: **Filtros** (chips de categoría con su icono y color, selector de zona con buscador, **Limpiar**), **Zonas activas** (5 barrios con la cantidad de postas de hoy). En celular los filtros se abren en una hoja con el botón **Filtros (2)** bajo las pestañas. |
+| **BI** | Vacía. |
+| **BC** | Carga de la siguiente página, o «Ya viste todo por hoy». |
+| **BD** | Botón flotante `[icono: ArrowUp]` que aparece tras 1.5 pantallas de scroll (en celular queda sobre la barra inferior). |
+
+## Estados
+
+- Cargando: 4 papelitos esqueleto con la forma real · error: `EstadoVista` con **Reintentar** .
+
+## No hacer
+
+- Agregar botones o secciones no listadas · un segundo buscador · emojis
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-07-01** · Test: los filtros y el orden se reflejan en la URL. (CU-UI-07-01)
+- [ ] **CA-UI-07-02** · Test: al volver desde un detalle el scroll se conserva. (CU-UI-07-02)
+- [ ] **CA-UI-07-03** · Test: sin scroll horizontal a 320 px. (CU-UI-07-01)
+- [ ] **CA-UI-07-04** · Test: los estados vacío, cargando y error usan `EstadoVista`. (CU-UI-07-01)
+
+<!-- CARD-END id=UI-07 -->
+
+<!-- CARD-START id=UI-08 -->
+---
+id: UI-08
+titulo: "Detalle de una posta (`/postas/:id`)"
+epica: UI
+tipo: pantalla
+alcance: TFI
+horas: 1.5
+depende_de: [POST-04, DIS-15, UI-32]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-08 — Detalle de una posta (`/postas/:id`)
+
+## Qué es
+
+Pantalla de una posta completa con el autor, el lugar y los datos de la publicación.
+
+## Historias de usuario
+
+- **HU-UI-08-01** · Como persona que abrió una posta quiero verla completa con su autor y su lugar, para decidir si me interesa.
+
+## Casos de uso
+
+### CU-UI-08-01 · Ver el detalle de una posta
+- **Historia:** HU-UI-08-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Posta visible
+- **Flujo principal:**
+  1. Abre la URL
+  2. Lee el papelito completo
+  3. Mira la ubicación y el autor
+- **Flujos alternativos:**
+  - Borrada, vencida, privada o bloqueado: pantalla de recurso no disponible (UI-32)
+  - Resuelta: el papelito muestra el sello y la pantalla sigue abierta
+  - Autor: el menú ofrece **Editar** y **Borrar**
+- **Postcondiciones:** Posta mostrada
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI** | `[icono: ArrowLeft]` con el texto «Volver» y migas separadas por `[icono: ChevronRight]` (Feed, Ventas, Bicicleta rodado 26). |
+| **AC** | Vacía. |
+| **AD** | `[icono: Ellipsis]` con **Editar** y **Borrar** solo para el autor (o quien actúa por el grupo); para el resto, vacía. |
+| **CI** | Papelito *completo* de 560 px: cinta, categoría, sello de estado, foto 4:3 con visor a pantalla completa, título (`display-lg`), cuerpo entero, renglones de la plantilla, dato destacado y etiqueta. |
+| **CC** | Vacía (la conversación se agrega en UI-44). |
+| **CD** | Columna de 320 px: **Autor** (avatar de 64 px, nombre, `@usuario`, insignia, zona); **Ubicación** (mapa de 320 × 200 con el pin y el barrio, y **Ver en el mapa**); datos «Publicada hace 3 h · 42 vistas · Vence en 27 días». |
+| **BI** | Vacía. |
+| **BC** | «Más de @maria»: 3 papelitos *mini*. |
+| **BD** | «Parecidas»: 3 papelitos *mini* de la misma categoría y zona. |
+| **Capas** | Visor de foto (fondo negro al 90 %, `Esc` cierra) y confirmación de borrado (UI-37). |
+
+## Estados
+
+- Cargando: esqueleto de papelito y columna · celular: una sola columna en el orden papelito, autor, ubicación, más de / parecidas.
+
+## No hacer
+
+- Mostrar el conteo de guardados a terceros · emojis
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-08-01** · Test: hay un único `h1` (el título de la posta). (CU-UI-08-01)
+- [ ] **CA-UI-08-02** · Test: el visor de foto atrapa el foco y `Esc` lo devuelve al disparador. (CU-UI-08-01)
+- [ ] **CA-UI-08-03** · Test: el menú de Editar y Borrar solo existe para el autor. (CU-UI-08-01)
+
+<!-- CARD-END id=UI-08 -->
+
+<!-- CARD-START id=UI-09 -->
+---
+id: UI-09
+titulo: "Crear una posta (`/postas/nueva`)"
+epica: UI
+tipo: pantalla
+alcance: TFI
+horas: 1.5
+depende_de: [POST-01, DIS-15, DIS-08, POST-02]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-09 — Crear una posta (`/postas/nueva`)
+
+## Qué es
+
+Formulario por pasos para publicar una posta, con vista previa viva del papelito.
+
+## Historias de usuario
+
+- **HU-UI-09-01** · Como persona que publica quiero armar mi papelito viendo cómo queda mientras escribo, para publicar bien a la primera.
+
+## Casos de uso
+
+### CU-UI-09-01 · Publicar una posta
+- **Historia:** HU-UI-09-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Elige la categoría (paso 1)
+  2. Completa título, cuerpo, renglones, etiqueta, precio y foto (paso 2)
+  3. Marca el lugar en el mapa o escribe la dirección (paso 3)
+  4. Elige estilo y si publica como grupo (paso 4)
+  5. Toca **Publicar**
+- **Flujos alternativos:**
+  - Errores: bajo cada campo y el paso con error se marca en `danger`; el foco va al primer error
+  - Sale con cambios: pide confirmación
+  - Subiendo foto: barra de progreso de 4 px y se puede seguir escribiendo
+  - Corte de red: se conserva todo y se reintenta con la misma `Idempotency-Key`
+- **Postcondiciones:** El papelito cae al feed (DIS-20), toast «Publicado» y redirección al detalle
+
+## El sistema
+
+1. La vista previa se actualiza en menos de 100 ms.
+2. El borrador local sobrevive a un cierre accidental de la pestaña.
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI** | `[icono: ArrowLeft]` **Cancelar** (pide confirmar si hay cambios) y título «PUBLICAR UN PAPELITO». |
+| **AC** | Indicador de pasos: 1 Categoría · 2 Contenido · 3 Lugar · 4 Estilo y publicar, clicable. |
+| **AD** | «Borrador guardado hace 5 s» (`caption`) y botón `senal` **Publicar**, deshabilitado hasta que sea válido, con la razón en tooltip («Falta el título»). |
+| **CI** | Paso 1: grilla de 7 tarjetas de categoría (icono de 32 px, nombre, una frase, el papel de la categoría de fondo); la elegida con borde `brand` de 3 px y `[icono: Check]`. |
+| **CC** | Pasos 2 y 3 en secuencia, con la sección activa expandida: título (contador /120), cuerpo (/2000), renglones de la plantilla (obligatorios con `*` y pista), etiqueta, precio y moneda si es venta, foto (zona 4:3 con **Subir** y **Sacar foto**, miniatura con **Quitar**); lugar: mapa a todo el ancho por 260 px de alto con búsqueda de dirección, pin arrastrable, zona detectada («Estás en **Palermo**») y «Usar mi ubicación»; regla de resolución (radios con explicación de una línea). |
+| **CD** | Vista previa viva pegajosa de 360 px con el papelito como se verá en el feed y un conmutador **Feed | Mapa | Detalle** que cambia el tamaño. |
+| **BI** | **Guardar borrador** (secundario; el borrador vive en el navegador). |
+| **BC** | Paso 4: muestras de 48 px para borde, textura, fuente y tinta; «publicar como» (yo o un grupo). |
+| **BD** | Botón `senal` **Publicar** repetido al final y **Cancelar**. |
+
+## Estados
+
+- Celular: un paso por pantalla con barra de progreso arriba y **Atrás** / **Siguiente** fijos abajo; la vista previa es una pestaña «Ver cómo queda» que abre una hoja al 90 %.
+
+## No hacer
+
+- Un segundo botón `senal` visible a la vez en el mismo viewport · borradores en el servidor · emojis
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-09-01** · Test: la vista previa se actualiza en menos de 100 ms mientras se escribe. (CU-UI-09-01)
+- [ ] **CA-UI-09-02** · Test: salir con cambios sin guardar pide confirmación. (CU-UI-09-01)
+- [ ] **CA-UI-09-03** · Test: todos los renglones obligatorios de la plantilla se ven marcados antes de publicar. (CU-UI-09-01)
+- [ ] **CA-UI-09-04** · Test: el reintento usa la misma `Idempotency-Key`. (CU-UI-09-01)
+
+<!-- CARD-END id=UI-09 -->
+
+<!-- CARD-START id=UI-10 -->
+---
+id: UI-10
+titulo: "Editar una posta (`/postas/:id/editar`)"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 1
+depende_de: [UI-09, POST-06]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-10 — Editar una posta (`/postas/:id/editar`)
+
+## Qué es
+
+El mismo formulario de creación, precargado con los datos de la posta.
+
+## Historias de usuario
+
+- **HU-UI-10-01** · Como autor quiero corregir mi posta con el mismo formulario, para no aprender dos pantallas.
+
+## Casos de uso
+
+### CU-UI-10-01 · Editar una posta
+- **Historia:** HU-UI-10-01
+- **Actor:** Autor
+- **Precondiciones:** Posta propia
+- **Flujo principal:**
+  1. Abre la pantalla
+  2. Modifica
+  3. Toca **Guardar cambios**
+- **Flujos alternativos:**
+  - Posta ajena: pantalla de recurso no disponible (UI-32)
+  - Sin cambios: el botón está deshabilitado
+- **Postcondiciones:** La posta se actualiza y aparece «editado»
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI / AC / CC / CD / BI / BC / BD** | Igual que UI-09, con el título «EDITAR PAPELITO» y el botón **Guardar cambios** en lugar de **Publicar**. |
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-10-01** · Test: el formulario abre con los datos de la posta. (CU-UI-10-01)
+- [ ] **CA-UI-10-02** · Test: una posta ajena muestra la pantalla de recurso no disponible. (CU-UI-10-01)
+
+<!-- CARD-END id=UI-10 -->
+
+<!-- CARD-START id=UI-11 -->
+---
+id: UI-11
+titulo: "Mapa (`/mapa`)"
+epica: UI
+tipo: pantalla
+alcance: TFI
+horas: 1.5
+depende_de: [MAPA-03, MAPA-04, MAPA-06, MAPA-07, MAPA-08, DIS-16, DIS-17, DIS-25, DIS-06]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-11 — Mapa (`/mapa`)
+
+## Qué es
+
+El lienzo de la ciudad ocupa todo el espacio bajo el header. Es el reemplazo del buscador clásico: se recorre y se busca en una ciudad ficticia de cubos. Muestra lo mínimo indispensable y nada tapa la vista.
+
+## Historias de usuario
+
+- **HU-UI-11-01** · Como persona que quiere encontrar gente, comercios, grupos o postas por lugar quiero un mapa limpio que pueda recorrer y buscar con el buscador del header, para explorar la ciudad sin que nada me tape ni me distraiga.
+
+## Casos de uso
+
+### CU-UI-11-01 · Recorrer la ciudad
+- **Historia:** HU-UI-11-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Abre `/mapa`
+  2. La cámara arranca sobre su propio cubo (o el centro, sin sesión)
+  3. Arrastra, usa rueda o pellizco
+  4. Las cuentas de la zona se cargan al entrar en pantalla
+- **Flujos alternativos:**
+  - Falla una zona: aviso discreto abajo al centro «No pudimos cargar esta zona. Reintentar»
+  - Primera carga: esqueleto de calles sin cubos ni texto
+- **Postcondiciones:** Se ve la ciudad
+
+### CU-UI-11-02 · Buscar en la ciudad
+- **Historia:** HU-UI-11-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Enfoca el buscador del header
+  2. Escribe y elige una sugerencia (DIS-25) o presiona `Enter`
+  3. La URL cambia a `?q=` o `?attr=`
+  4. Los cubos coincidentes se ven normales y el resto baja al 35 %
+  5. Se abre la columna de resultados
+- **Flujos alternativos:**
+  - Sin coincidencias: la columna muestra «No encontramos nada con eso. Probá con otra palabra.» y **Quitar búsqueda**
+  - Límite de uso: cuenta regresiva
+- **Postcondiciones:** Resultados en la columna y el mapa
+
+### CU-UI-11-03 · Recorrer los resultados
+- **Historia:** HU-UI-11-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Hay resultados
+- **Flujo principal:**
+  1. Pasa el puntero sobre una fila (levanta su cubo)
+  2. Toca una fila
+- **Postcondiciones:** La cámara vuela a ese cubo en 450 ms y lo selecciona
+
+### CU-UI-11-04 · Ver una cuenta desde el mapa
+- **Historia:** HU-UI-11-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Toca un cubo
+- **Flujos alternativos:**
+  - Cuenta privada: tarjeta reducida
+  - Baja: el cubo no existe
+- **Postcondiciones:** Aparece la tarjeta de la cuenta (DIS-17)
+
+### CU-UI-11-05 · Volver a mi cubo
+- **Historia:** HU-UI-11-01
+- **Actor:** Usuario con sesión
+- **Precondiciones:** Su cubo está fuera de pantalla
+- **Flujo principal:**
+  1. Toca `[icono: LocateFixed]`
+- **Flujos alternativos:**
+  - Su cubo ya está en pantalla: el botón no se muestra
+- **Postcondiciones:** La cámara vuela a su cubo
+
+### CU-UI-11-06 · Usar el mapa en celular
+- **Historia:** HU-UI-11-01
+- **Actor:** Usuario móvil
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Busca en la segunda fila del header
+  2. Ve abajo la píldora «12 resultados» sobre la barra inferior
+  3. La toca y sube la hoja de resultados (60 % de alto)
+- **Flujos alternativos:**
+  - Al seleccionar un cubo, la tarjeta es una hoja inferior (máx. 45 %)
+- **Postcondiciones:** Resultados y detalle en hojas
+
+## El sistema
+
+1. La URL refleja siempre `?x&y&z&q&attr&caja` (MAPA-11).
+2. De las cuentas privadas nunca llega más que `@usuario` y `privada: true`.
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI / AC / AD** | Solo el header de `Shell`. El mapa no agrega nada arriba: ni filtros, ni chips, ni títulos. |
+| **CI** | Vacía por defecto. Con búsqueda, **columna de resultados** de 320 px dentro del flujo de la página (el lienzo ocupa el resto, no se superpone): cabecera «12 resultados» (`body`, 600) con `[icono: X]` para cerrar; filas de 56 px con avatar de 32 px, nombre, `@usuario` y una línea de contexto (zona o categoría). |
+| **CC** | El lienzo de la ciudad, a sangre hasta los bordes del área de contenido. Cursor `grab` / `grabbing`. |
+| **CD** | Vacía. La tarjeta anclada (DIS-17) se posiciona junto al cubo seleccionado. |
+| **BI** | Vacía. |
+| **BC** | Vacía. Solo aparecen allí los avisos temporales (falla de zona, avisos emergentes). |
+| **BD** | Grupo vertical de botones de 40 px (fondo `paper-raised`, borde `ink-300`, radio `md`, sombra `sm`, separados 4 px): `[icono: Plus]` **Acercar**, `[icono: Minus]` **Alejar** y, solo si corresponde, `[icono: LocateFixed]` **Ir a mi cubo**; cada uno con `aria-label` y `title`. |
+| **Capas** | Panel de sugerencias bajo el buscador del header (capa 40), tarjeta anclada (capa 10), avisos emergentes (capa 60). |
+
+## Estados
+
+- Sin resultados: cubos al 35 % y columna con ilustración de ciudad vacía · error general de red: franja `danger-soft` arriba del lienzo con **Reintentar** (el mapa cargado sigue usable) · visitante: puede recorrer y buscar · cuenta privada: tarjeta reducida.
+
+## No hacer
+
+- Minimapa · coordenadas · indicador de zoom · pantalla completa · botón «Explorar» o dado · botón «Mi cubo» con texto · segundo campo de búsqueda · chips de filtro · conmutador Mapa/Lista · textos como «Armando la ciudad…» · paneles que tapen el lienzo en escritorio · emojis o pictogramas Unicode
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-11-01** · Test: sin búsqueda y sin selección, la pantalla contiene únicamente el lienzo y los botones de zoom (y `LocateFixed` con sesión y cubo fuera de pantalla). (CU-UI-11-01)
+- [ ] **CA-UI-11-02** · Test: con `?q=`, la columna de resultados aparece y el lienzo mide `100% − 320 px` sin superponerse. (CU-UI-11-02)
+- [ ] **CA-UI-11-03** · Test: el código de la ruta del mapa no contiene `minimapa`, `explorar`, `pantalla completa` ni indicador de zoom. (CU-UI-11-01)
+- [ ] **CA-UI-11-04** · Test: tocar una fila de resultados vuela a su cubo y lo selecciona. (CU-UI-11-03)
+- [ ] **CA-UI-11-05** · Test: una cuenta privada no llama a endpoints que devuelvan sus datos. (CU-UI-11-04)
+- [ ] **CA-UI-11-06** · Prueba manual en celular: hoja de resultados y hoja de cuenta. (CU-UI-11-06)
+- [ ] **CA-UI-11-07** · Test: el botón de ir a mi cubo solo se muestra con sesión y con el cubo fuera de pantalla. (CU-UI-11-05)
+- [ ] **CA-UI-11-08** · Medición: 60 fps con 500 cubos visibles. (CU-UI-11-01)
+- [ ] **CA-UI-11-09** · El autor confirma que nada tapa la vista y que no sobra ningún botón. (CU-UI-11-01)
+
+<!-- CARD-END id=UI-11 -->
+
+<!-- CARD-START id=UI-12 -->
+---
+id: UI-12
+titulo: "Perfil (`/user/:username`)"
+epica: UI
+tipo: pantalla
+alcance: TFI
+horas: 1.5
+depende_de: [PERF-01, DIS-15, DIS-09, UI-32]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-12 — Perfil (`/user/:username`)
+
+## Qué es
+
+Página pública de una persona o empresa: cabecera, pestañas de postas y datos, y columna lateral.
+
+## Historias de usuario
+
+- **HU-UI-12-01** · Como persona que visita un perfil quiero ver quién es alguien, dónde está en la ciudad y qué publica, para decidir si me interesa.
+
+## Casos de uso
+
+### CU-UI-12-01 · Ver un perfil
+- **Historia:** HU-UI-12-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Cuenta visible
+- **Flujo principal:**
+  1. Abre la URL
+- **Flujos alternativos:**
+  - Inexistente, de baja o no visible: recurso no disponible (UI-32)
+  - Sin postas: «Todavía no publicó nada.» (en el propio: **Publicá tu primer papelito**)
+- **Postcondiciones:** Perfil mostrado
+
+### CU-UI-12-02 · Ver mi propio perfil
+- **Historia:** HU-UI-12-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Abre su perfil
+- **Postcondiciones:** El botón principal es **Editar perfil**; ve atributos ocultos con candado
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI** | `[icono: ArrowLeft]` **Volver**. |
+| **AC** | Vacía. |
+| **AD** | En el propio perfil, **Editar perfil**; en ajeno, vacía. |
+| **CI** | Cabecera: avatar de 96 px con anillo, nombre (`display-lg`), `@usuario`, insignias (Empresa, Grupo, Admin), biografía (3 líneas con «Ver más») y contadores **42 postas** (los de seguidores y seguidos los agrega UI-26). |
+| **CC** | Pestañas **Postas · Sobre mí**; *Postas*: papelitos *tarjeta* en una columna de 560 px; *Sobre mí*: atributos visibles como pares etiqueta/valor (con icono de visibilidad solo en el propio perfil). |
+| **CD** | **Su lugar en el mapa**: recorte de 320 × 200 centrado en su cubo con **Ver en el mapa**; «Se unió en octubre de 2026». |
+| **BI** | Vacía. |
+| **BC** | «Ya viste todas sus postas» o la carga de la siguiente página. |
+| **BD** | Vacía. |
+
+## Estados
+
+- Celular: cabecera centrada, pestañas pegajosas, «Su lugar en el mapa» al final · cargando: esqueleto de cabecera y 2 tarjetas.
+
+## No hacer
+
+- Mostrar atributos privados ni en el DOM · emojis
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-12-01** · Test: la cabecera se ve completa a 320 px. (CU-UI-12-01)
+- [ ] **CA-UI-12-02** · Test: un atributo oculto no aparece en el DOM ni en el HTML servido. (CU-UI-12-01)
+- [ ] **CA-UI-12-03** · Test: el propio perfil muestra **Editar perfil** y los ajenos no. (CU-UI-12-02)
+
+<!-- CARD-END id=UI-12 -->
+
+<!-- CARD-START id=UI-13 -->
+---
+id: UI-13
+titulo: "Ajustes: perfil (`/ajustes/perfil`)"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 1.5
+depende_de: [PERF-02, PERF-03, PERF-04, PERF-05, PERF-06, MED-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-13 — Ajustes: perfil (`/ajustes/perfil`)
+
+## Qué es
+
+Edición de foto, biografía (contador /280), nombres y atributos con interruptor de visibilidad; para empresas, los datos de tienda.
+
+## Historias de usuario
+
+- **HU-UI-13-01** · Como usuario quiero editar mi perfil en un solo lugar, para controlar cómo me ven.
+
+## Casos de uso
+
+### CU-UI-13-01 · Editar mi perfil
+- **Historia:** HU-UI-13-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Cambia foto, bio, nombres o atributos
+  2. Guarda
+- **Flujos alternativos:**
+  - Cambios sin guardar: aviso al salir
+  - Foto: recorte cuadrado con zoom en una hoja
+- **Postcondiciones:** Cambios visibles en el perfil y el cubo
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI** | «AJUSTES» y la ruta de la sección. |
+| **CI** | Menú de secciones de 220 px: **Perfil · Seguridad · Privacidad · Avisos · Bloqueados y silenciados · Mis datos**; la activa con barra `brand` de 3 px. **Zona peligrosa** separada y en `danger`. |
+| **CC** | Tarjetas de 560 px: foto (círculo de 96 px con **Cambiar** y **Quitar**), nombres, biografía con contador, lista de atributos (cada uno con interruptor de visibilidad y **+ Agregar dato**); para empresas, rubro, dirección y horario. |
+| **AD** | «Guardado» o «Cambios sin guardar» con **Guardar** (azul) y **Descartar**. |
+| **CD** | Ayuda contextual de 280 px (oculta bajo 1280 px). |
+| **AC / BI / BC / BD** | Vacías salvo enlaces legales y versión en BD. |
+
+## Estados
+
+- Celular: lista de secciones como primera pantalla con filas de 56 px y `[icono: ChevronRight]`; cada sección abre una pantalla con `[icono: ArrowLeft]` **Ajustes**.
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-13-01** · Test: cada sección es una URL enlazable. (CU-UI-13-01)
+- [ ] **CA-UI-13-02** · Test: la sección de atributos usa el mismo componente que el perfil, no una copia. (CU-UI-13-01)
+
+<!-- CARD-END id=UI-13 -->
+
+<!-- CARD-START id=UI-14 -->
+---
+id: UI-14
+titulo: "Ajustes: seguridad (`/ajustes/seguridad`)"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 1.5
+depende_de: [AUTH-12, AUTH-13, AUTH-14, AUTH-15, AUTH-16]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-14 — Ajustes: seguridad (`/ajustes/seguridad`)
+
+## Qué es
+
+Contraseña, email y teléfono (con estado verificado) y la lista de sesiones abiertas.
+
+## Historias de usuario
+
+- **HU-UI-14-01** · Como usuario quiero ver y controlar la seguridad de mi cuenta, para protegerla.
+
+## Casos de uso
+
+### CU-UI-14-01 · Cerrar una sesión ajena
+- **Historia:** HU-UI-14-01
+- **Actor:** Usuario
+- **Precondiciones:** Varias sesiones
+- **Flujo principal:**
+  1. Toca **Cerrar** en una fila o **Cerrar todas las demás** (con confirmación)
+- **Postcondiciones:** La sesión elegida se revoca
+
+### CU-UI-14-02 · Cambiar la contraseña
+- **Historia:** HU-UI-14-01
+- **Actor:** Usuario
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Abre la ventana
+  2. Ingresa actual, nueva y repetición
+- **Flujos alternativos:**
+  - Actual incorrecta: error en el campo
+- **Postcondiciones:** Contraseña cambiada
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **CC** | Tarjetas: **Contraseña** (**Cambiar**), **Email** (estado «Verificado» con `[icono: Check]` y **Cambiar**), **Teléfono** (ídem) y **Sesiones abiertas** (dispositivo, navegador, ciudad aproximada, «Este dispositivo», último uso, **Cerrar**). |
+| **AI / CI / AD / CD** | Igual que UI-13. |
+| **AC / BI / BC / BD** | Vacías. |
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-14-01** · Test: la sesión actual se marca y no puede cerrarse desde la lista. (CU-UI-14-01)
+- [ ] **CA-UI-14-02** · Ningún cambio sensible se hace sin pedir la contraseña actual. (CU-UI-14-02)
+
+<!-- CARD-END id=UI-14 -->
+
+<!-- CARD-START id=UI-15 -->
+---
+id: UI-15
+titulo: "Ajustes: privacidad (`/ajustes/privacidad`)"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 1
+depende_de: [PRIV-04]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-15 — Ajustes: privacidad (`/ajustes/privacidad`)
+
+## Qué es
+
+Interruptores y selectores en lenguaje llano.
+
+## Historias de usuario
+
+- **HU-UI-15-01** · Como usuario quiero decidir quién me sigue, me escribe y me encuentra, para sentirme seguro.
+
+## Casos de uso
+
+### CU-UI-15-01 · Cambiar un ajuste
+- **Historia:** HU-UI-15-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Modifica y guarda
+- **Postcondiciones:** Ajuste vigente
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **CC** | «Cuenta privada» (interruptor), «Quién puede escribirme» (Todos, Gente que sigo, Nadie), «Aparecer en la búsqueda del mapa», «Mostrar mi foto y bio en mi cubo» y «Visibilidad por defecto de mis postas». |
+| **AI / CI / AD / CD** | Igual que UI-13. |
+| **AC / BI / BC / BD** | Vacías. |
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-15-01** · Test: los interruptores anuncian su estado. (CU-UI-15-01)
+
+<!-- CARD-END id=UI-15 -->
+
+<!-- CARD-START id=UI-16 -->
+---
+id: UI-16
+titulo: "Ajustes: avisos (`/ajustes/avisos`)"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 0.5
+depende_de: [PRIV-04, SOC-13]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-16 — Ajustes: avisos (`/ajustes/avisos`)
+
+## Qué es
+
+Tabla de tipos de aviso por canal (En la app, Email) con interruptores.
+
+## Historias de usuario
+
+- **HU-UI-16-01** · Como usuario quiero elegir qué avisos recibo, para no saturarme.
+
+## Casos de uso
+
+### CU-UI-16-01 · Desactivar un tipo de aviso
+- **Historia:** HU-UI-16-01
+- **Actor:** Usuario
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Apaga un interruptor
+- **Postcondiciones:** Ese aviso deja de crearse
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-16-01** · Test: una preferencia apagada corta el aviso. (CU-UI-16-01)
+
+<!-- CARD-END id=UI-16 -->
+
+<!-- CARD-START id=UI-17 -->
+---
+id: UI-17
+titulo: "Ajustes: bloqueados y silenciados"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 0.5
+depende_de: [SOC-05, SOC-06]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-17 — Ajustes: bloqueados y silenciados
+
+## Qué es
+
+Dos listas (bloqueados y silenciados) con avatar, nombre y botón **Deshacer**.
+
+## Historias de usuario
+
+- **HU-UI-17-01** · Como usuario quiero revisar y deshacer mis bloqueos y silencios, para corregir un error.
+
+## Casos de uso
+
+### CU-UI-17-01 · Deshacer un bloqueo
+- **Historia:** HU-UI-17-01
+- **Actor:** Usuario
+- **Precondiciones:** Tiene bloqueados
+- **Flujo principal:**
+  1. Toca **Deshacer**
+- **Postcondiciones:** La cuenta deja de estar bloqueada
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-17-01** · Test: deshacer quita el vínculo. (CU-UI-17-01)
+
+<!-- CARD-END id=UI-17 -->
+
+<!-- CARD-START id=UI-18 -->
+---
+id: UI-18
+titulo: "Ajustes: mis datos y baja de cuenta"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 1
+depende_de: [PRIV-05, AUTH-17]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-18 — Ajustes: mis datos y baja de cuenta
+
+## Qué es
+
+Descarga de mis datos con estado de la solicitud y, en zona peligrosa, darse de baja.
+
+## Historias de usuario
+
+- **HU-UI-18-01** · Como usuario quiero llevarme mis datos o irme de la plataforma, para tener control de mi información.
+
+## Casos de uso
+
+### CU-UI-18-01 · Dar de baja mi cuenta
+- **Historia:** HU-UI-18-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Toca **Dar de baja mi cuenta**
+  2. En la ventana lee que hay 30 días para arrepentirse
+  3. Ingresa su contraseña y el texto «BAJA»
+  4. Confirma con el botón `danger`
+- **Flujos alternativos:**
+  - Sin la confirmación: el botón está deshabilitado
+- **Postcondiciones:** Cuenta dada de baja
+
+### CU-UI-18-02 · Descargar mis datos
+- **Historia:** HU-UI-18-01
+- **Actor:** Usuario
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Toca **Pedir mis datos** e ingresa su contraseña
+- **Flujos alternativos:**
+  - Ya pidió hoy: «Podés pedir una copia por día.»
+- **Postcondiciones:** Ve el estado y, cuando está lista, el enlace de descarga
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-18-01** · Test: la baja exige contraseña y el texto «BAJA». (CU-UI-18-01)
+- [ ] **CA-UI-18-02** · Test: un segundo pedido de datos el mismo día muestra el aviso y no crea otra solicitud. (CU-UI-18-02)
+
+<!-- CARD-END id=UI-18 -->
+
+<!-- CARD-START id=UI-19 -->
+---
+id: UI-19
+titulo: "Notificaciones (`/notificaciones`)"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 1
+depende_de: [SOC-14, DIS-09]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-19 — Notificaciones (`/notificaciones`)
+
+## Qué es
+
+Lista de avisos agrupados por día.
+
+## Historias de usuario
+
+- **HU-UI-19-01** · Como usuario quiero ver qué pasó con mis postas y mi gente, para volver justo a lo que importa.
+
+## Casos de uso
+
+### CU-UI-19-01 · Revisar mis avisos
+- **Historia:** HU-UI-19-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Abre la lista
+  2. Toca un aviso
+- **Flujos alternativos:**
+  - Vacío: ilustración de campana dormida y «No tenés avisos. Cuando pase algo, lo vas a ver acá.»
+  - Llegan avisos en vivo: píldora «2 avisos nuevos» sin mover la lista
+- **Postcondiciones:** Va al objeto y el aviso queda leído
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI** | «AVISOS». |
+| **AC** | Pestañas **Todos · Sin leer**. |
+| **AD** | **Marcar todo como leído** (texto) y `[icono: Settings]` hacia la sección Avisos de Ajustes. |
+| **CI** | Avatar del actor (40 px) con un icono de tipo en la esquina; si son varios, hasta 3 avatares superpuestos y «+2». |
+| **CC** | Filas de 72 px: línea principal («**@maria** y 2 más se sumaron a *Bicicleta rodado 26*») y secundaria con hora relativa; las no leídas con fondo `brand-soft` y punto `brand`; cabeceras **Hoy · Ayer · Esta semana · Antes**. |
+| **CD** | Acción de la fila cuando corresponde (**Aceptar** / **Rechazar** en solicitudes; **Seguir también**) y `[icono: Ellipsis]` (Marcar como leída, Silenciar este tipo). |
+| **BI** | Vacía. |
+| **BC** | Carga de más o «No hay más avisos». |
+| **BD** | Vacía. |
+
+## No hacer
+
+- Avisos de cuentas bloqueadas o silenciadas
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-19-01** · Test: el contador de la campana coincide con la cantidad de avisos sin leer. (CU-UI-19-01)
+
+<!-- CARD-END id=UI-19 -->
+
+<!-- CARD-START id=UI-20 -->
+---
+id: UI-20
+titulo: "Bandeja de mensajes (`/mensajes`)"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 1
+depende_de: [SOC-11, DIS-09]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-20 — Bandeja de mensajes (`/mensajes`)
+
+## Qué es
+
+Lista de conversaciones con pestañas **Chats** y **Solicitudes**.
+
+## Historias de usuario
+
+- **HU-UI-20-01** · Como usuario quiero ver mis conversaciones y lo pendiente, para responder a tiempo.
+
+## Casos de uso
+
+### CU-UI-20-01 · Abrir la bandeja
+- **Historia:** HU-UI-20-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Abre `/mensajes`
+  2. Toca una conversación
+- **Flujos alternativos:**
+  - Sin conversaciones: «Todavía no hablaste con nadie.»
+- **Postcondiciones:** Se abre el hilo (UI-21)
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI** | «MENSAJES» y botón **Nuevo** con `[icono: Pencil]`. |
+| **AC** | Buscador de conversaciones (filtra la lista; no es un buscador global). |
+| **CI** | Bandeja de 340 px: filas de 72 px con avatar, nombre, último mensaje en una línea, hora y círculo `brand` con la cantidad sin leer (en negrita si hay sin leer). |
+| **CC** | Hilo abierto (UI-21) o, sin selección, «Elegí una conversación». |
+| **AD / CD / BI / BC / BD** | Vacías. |
+
+## Estados
+
+- Celular: dos pantallas, bandeja y conversación.
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-20-01** · Test: el contador de no leídos de la fila coincide con los mensajes sin leer. (CU-UI-20-01)
+
+<!-- CARD-END id=UI-20 -->
+
+<!-- CARD-START id=UI-21 -->
+---
+id: UI-21
+titulo: "Conversación directa (`/mensajes/:id`)"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 1.5
+depende_de: [SOC-10, SOC-11, SOC-12]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-21 — Conversación directa (`/mensajes/:id`)
+
+## Qué es
+
+Hilo de mensajes privados con compositor fijo.
+
+## Historias de usuario
+
+- **HU-UI-21-01** · Como usuario quiero hablar en privado con otra persona, para coordinar sin exponer la charla.
+
+## Casos de uso
+
+### CU-UI-21-01 · Enviar y recibir mensajes
+- **Historia:** HU-UI-21-01
+- **Actor:** Usuario
+- **Precondiciones:** Conversación propia
+- **Flujo principal:**
+  1. Escribe
+  2. `Enter` envía (`Shift+Enter` salto de línea)
+- **Flujos alternativos:**
+  - Mensaje fallido: rojo con **Reintentar**
+  - Conexión perdida: franja «Reconectando…»
+  - Destinatario que no acepta o bloqueó: «No podés enviar mensajes a esta persona.» sin decir el motivo
+  - Solicitud: franja «@pedro no te sigue. ¿Querés hablar con esta persona?» con **Aceptar**, **Rechazar** y **Bloquear**, y compositor deshabilitado
+- **Postcondiciones:** Mensaje entregado
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI** | `[icono: ArrowLeft]` en celular. |
+| **AC** | Avatar de 40 px, nombre y `@usuario`. |
+| **AD** | `[icono: Ellipsis]` (Silenciar chat, Ver perfil, Bloquear, Reportar, Borrar conversación). |
+| **CC** | Burbujas (propias `brand` con texto blanco a la derecha; ajenas `paper-raised` a la izquierda), separador por día, hora en `micro`, «Visto» bajo el último propio; si nació desde una posta, su papelito *mini* fijado arriba. |
+| **CD** | Panel «Información» de 300 px, cerrado por defecto. |
+| **BC** | Compositor autoajustable de hasta 6 líneas, contador desde 800/1000 y **Enviar** (`[icono: Send]`); sobre él, «@maria está escribiendo…». |
+| **CI / BI / BD** | Vacías. |
+
+## Estados
+
+- Celular: la barra de navegación se oculta dentro del chat.
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-21-01** · Test: los mensajes nuevos aparecen sin recargar y el hilo mantiene el scroll si se leen mensajes viejos. (CU-UI-21-01)
+- [ ] **CA-UI-21-02** · Test: cada mensaje se anuncia con autor y hora. (CU-UI-21-01)
+
+<!-- CARD-END id=UI-21 -->
+
+<!-- CARD-START id=UI-22 -->
+---
+id: UI-22
+titulo: "Guardados (`/guardados`)"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 1
+depende_de: [POST-14, DIS-15]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-22 — Guardados (`/guardados`)
+
+## Qué es
+
+Rejilla de papelitos guardados con filtro por categoría.
+
+## Historias de usuario
+
+- **HU-UI-22-01** · Como usuario quiero volver a las postas que guardé, para no perderlas.
+
+## Casos de uso
+
+### CU-UI-22-01 · Ver guardados
+- **Historia:** HU-UI-22-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Abre la lista
+  2. Quita una
+- **Flujos alternativos:**
+  - Quitada: «Quitada · Deshacer» durante 5 s
+  - Ya no disponible: tarjeta gris «Este papelito ya no está» con **Quitar**
+  - Vacío: ilustración de marcador solo, «Guardá papelitos para encontrarlos después.» y **Ir al feed**
+- **Postcondiciones:** Lista actualizada
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI** | «GUARDADOS» con contador. |
+| **AC** | Chips de categoría. |
+| **AD** | Orden **Guardadas recientemente**. |
+| **CC** | Rejilla de dos columnas de papelitos *tarjeta* con el marcador relleno. |
+| **CD** | «Vencen pronto»: las guardadas que vencen en menos de 3 días. |
+| **BC** | Carga de más o «Ya viste todo por hoy». |
+| **CI / BI / BD** | Vacías. |
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-22-01** · Test: quitar muestra «Deshacer» durante 5 s. (CU-UI-22-01)
+- [ ] **CA-UI-22-02** · Test: las postas borradas o no visibles no aparecen, salvo la tarjeta gris. (CU-UI-22-01)
+
+<!-- CARD-END id=UI-22 -->
+
+<!-- CARD-START id=UI-23 -->
+---
+id: UI-23
+titulo: "Grupo (`/grupo/:slug`)"
+epica: UI
+tipo: pantalla
+alcance: TFI
+horas: 1
+depende_de: [GRUP-01, GRUP-04, GRUP-08, DIS-15, DIS-09, UI-32]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-23 — Grupo (`/grupo/:slug`)
+
+## Qué es
+
+Página de un grupo con cabecera, pestañas de postas y miembros, y su lugar en el mapa.
+
+## Historias de usuario
+
+- **HU-UI-23-01** · Como persona que visita un grupo quiero ver de qué trata, quiénes son y sus postas, para decidir si me uno.
+
+## Casos de uso
+
+### CU-UI-23-01 · Ver un grupo
+- **Historia:** HU-UI-23-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Grupo visible
+- **Flujo principal:**
+  1. Abre la URL
+- **Flujos alternativos:**
+  - Privado sin ser miembro: cabecera y `[icono: Lock]` con «Grupo privado» y **Solicitar unirme**
+  - De baja: recurso no disponible (UI-32)
+  - Sin postas: estado vacío
+- **Postcondiciones:** Grupo mostrado
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI** | `[icono: ArrowLeft]` **Volver**. |
+| **AC** | Vacía. |
+| **AD** | **Unirme** (azul) / **Solicitar unirme** / **Miembro** con `[icono: ChevronDown]` (Salir del grupo), y `[icono: Ellipsis]` (Compartir, Reportar; **Administrar** con permiso). |
+| **CI** | Cabecera: foto de 96 px con insignia de grupo, nombre (`display-lg`), `@slug`, descripción y contadores **Miembros · Postas**; pestañas **Postas · Miembros · Acerca de**. |
+| **CC** | *Postas*: papelitos del grupo con «publicó @maria» en `caption` y, con permiso, botón `senal` **Publicar como grupo**; *Miembros*: filas con avatar, nombre y rol en insignia (Fundador, Admin, Moderador, Miembro); acciones de administración en `[icono: Ellipsis]`. |
+| **CD** | **Su lugar en el mapa** (recorte de su cubo y **Ver en el mapa**), reglas y 5 miembros destacados. |
+| **BC** | Carga de más o «Ya viste todo por hoy». |
+| **BI / BD** | Vacías. |
+
+## No hacer
+
+- Mostrar botones de administración a quien no tiene permiso (no deben existir en el DOM)
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-23-01** · Test: los botones de administración no existen para quien no tiene permiso. (CU-UI-23-01)
+
+<!-- CARD-END id=UI-23 -->
+
+<!-- CARD-START id=UI-24 -->
+---
+id: UI-24
+titulo: "Crear un grupo (`/grupos/nuevo`)"
+epica: UI
+tipo: pantalla
+alcance: TFI
+horas: 0.5
+depende_de: [GRUP-01, DIS-08, UI-03]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-24 — Crear un grupo (`/grupos/nuevo`)
+
+## Qué es
+
+Formulario de nombre, `@slug` (con disponibilidad en vivo), descripción, foto, tipo (Público / Privado) y reglas.
+
+## Historias de usuario
+
+- **HU-UI-24-01** · Como usuario quiero crear un grupo, para armar una comunidad con su lugar en el mapa.
+
+## Casos de uso
+
+### CU-UI-24-01 · Crear un grupo
+- **Historia:** HU-UI-24-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Completa el formulario
+  2. Toca **Crear grupo**
+- **Flujos alternativos:**
+  - `@slug` ocupado: error con sugerencia
+- **Postcondiciones:** Pantalla «¡Ya tenés tu grupo en el mapa!» con el recorte de su cubo y **Ver en el mapa**
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **CC** | Tarjeta de 560 px con los campos y botón `senal` **Crear grupo**. |
+| **AI / AD** | `[icono: ArrowLeft]` **Cancelar** y título «CREAR UN GRUPO». |
+| **AC / CI / CD / BI / BC / BD** | Vacías. |
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-24-01** · Test: el `@slug` se valida en vivo y muestra sugerencia si está ocupado. (CU-UI-24-01)
+
+<!-- CARD-END id=UI-24 -->
+
+<!-- CARD-START id=UI-25 -->
+---
+id: UI-25
+titulo: "Administrar un grupo"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 1.5
+depende_de: [GRUP-02, GRUP-05, GRUP-06, GRUP-07]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-25 — Administrar un grupo
+
+## Qué es
+
+Edición del grupo, miembros, roles, solicitudes e invitaciones.
+
+## Historias de usuario
+
+- **HU-UI-25-01** · Como administrador de un grupo quiero gestionar sus miembros y su información, para mantener la comunidad.
+
+## Casos de uso
+
+### CU-UI-25-01 · Gestionar miembros
+- **Historia:** HU-UI-25-01
+- **Actor:** Administrador
+- **Precondiciones:** Tiene permiso
+- **Flujo principal:**
+  1. Abre Administrar
+  2. Cambia un rol, expulsa, acepta una solicitud o invita
+- **Flujos alternativos:**
+  - El único fundador no puede salir sin transferir: error explicativo
+- **Postcondiciones:** Cambios aplicados
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **CC** | Pestañas **Datos · Miembros · Solicitudes · Invitaciones**; en Miembros, filas con rol editable y `[icono: Ellipsis]`. |
+| **AI / AD** | `[icono: ArrowLeft]` **Grupo** y **Guardar cambios**. |
+| **AC / CI / CD / BI / BC / BD** | Vacías. |
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-25-01** · Test: las acciones reflejan la matriz de permisos por rol. (CU-UI-25-01)
+
+<!-- CARD-END id=UI-25 -->
+
+<!-- CARD-START id=UI-26 -->
+---
+id: UI-26
+titulo: "Seguidores y seguidos"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 1
+depende_de: [SOC-07, DIS-09]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-26 — Seguidores y seguidos
+
+## Qué es
+
+Ventana de 480 px sobre el perfil con pestañas **Seguidores / Seguidos**.
+
+## Historias de usuario
+
+- **HU-UI-26-01** · Como usuario quiero ver quién sigue a quién, para conocer la red de una persona.
+
+## Casos de uso
+
+### CU-UI-26-01 · Ver la lista
+- **Historia:** HU-UI-26-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Cuenta visible
+- **Flujo principal:**
+  1. Abre la lista
+- **Flujos alternativos:**
+  - Cuenta privada y visor que no la sigue: «Esta lista es privada.»
+- **Postcondiciones:** Lista paginada
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI** | Título y contador. |
+| **AC** | Pestañas. |
+| **AD** | `[icono: X]`. |
+| **CI** | Avatar de 40 px con insignia. |
+| **CC** | Nombre, `@usuario` y biografía de una línea; buscador fijo arriba («Buscar entre 318 seguidores»). |
+| **CD** | Botón por fila: **Seguir** / **Siguiendo** / **Solicitado**; `[icono: Ellipsis]` (Marcar como cercano, Silenciar, Bloquear, Quitar seguidor). |
+| **BI / BC / BD** | Vacías. |
+
+## Estados
+
+- Celular: hoja al 90 % · vacío: «Todavía no tenés seguidores.»
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-26-01** · Test: el botón de cada fila refleja el vínculo real (`ninguno`, `sigue`, `pendiente`). (CU-UI-26-01)
+
+<!-- CARD-END id=UI-26 -->
+
+<!-- CARD-START id=UI-27 -->
+---
+id: UI-27
+titulo: "Solicitudes de seguimiento (`/solicitudes`)"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 0.5
+depende_de: [SOC-03]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-27 — Solicitudes de seguimiento (`/solicitudes`)
+
+## Qué es
+
+Lista de personas que quieren seguirme con **Aceptar** y **Rechazar**.
+
+## Historias de usuario
+
+- **HU-UI-27-01** · Como dueño de una cuenta privada quiero responder a quien quiere seguirme, para decidir quién entra.
+
+## Casos de uso
+
+### CU-UI-27-01 · Responder una solicitud
+- **Historia:** HU-UI-27-01
+- **Actor:** Usuario
+- **Precondiciones:** Hay solicitudes
+- **Flujo principal:**
+  1. Toca **Aceptar** o **Rechazar**
+- **Postcondiciones:** El contador se actualiza sin recargar
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **CC** | Filas con avatar, nombre, `@usuario` y los dos botones (**Aceptar** azul, **Rechazar** secundario). |
+| **AI** | «SOLICITUDES». |
+| **AC / AD / CI / CD / BI / BC / BD** | Vacías. |
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-27-01** · Test: aceptar y rechazar actualizan el contador sin recargar. (CU-UI-27-01)
+
+<!-- CARD-END id=UI-27 -->
+
+<!-- CARD-START id=UI-28 -->
+---
+id: UI-28
+titulo: "Panel de administración: usuarios (`/admin`)"
+epica: UI
+tipo: pantalla
+alcance: TFI
+horas: 1
+depende_de: [ADM-01, ADM-02, ADM-03, DIS-09, UI-37, UI-32]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-28 — Panel de administración: usuarios (`/admin`)
+
+## Qué es
+
+Tabla densa y sobria (sin papelitos ni texturas) de usuarios con buscador, filtros y panel de detalle.
+
+## Historias de usuario
+
+- **HU-UI-28-01** · Como administrador quiero ver y gestionar usuarios en una interfaz clara, para moderar rápido y sin errores.
+
+## Casos de uso
+
+### CU-UI-28-01 · Gestionar un usuario
+- **Historia:** HU-UI-28-01
+- **Actor:** Administrador
+- **Precondiciones:** Rol admin
+- **Flujo principal:**
+  1. Busca
+  2. Selecciona una fila
+  3. Cambia el rol o da de baja con motivo
+- **Flujos alternativos:**
+  - No admin: recurso no disponible (UI-32)
+- **Postcondiciones:** Acción aplicada
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI** | «ADMINISTRACIÓN». |
+| **AC** | Pestaña **Usuarios**. |
+| **AD** | Buscador de la pestaña («Buscar por usuario o email»). |
+| **CI** | Filtros de 220 px: Rol, Estado, Tipo de cuenta, Fecha de alta y **Limpiar**. |
+| **CC** | Tabla de filas de 48 px con encabezado pegajoso: Usuario (avatar y `@usuario`), Email, Rol, Tipo, Estado, Alta y Acciones. |
+| **CD** | Panel de detalle de 400 px: datos completos y acciones (**Cambiar rol**, **Dar de baja**, **Restaurar**); cada acción destructiva abre una ventana con motivo obligatorio. |
+| **BI** | «Mostrando 1–25 de 1.240». |
+| **BC** | Paginación con `[icono: ChevronLeft]` `[icono: ChevronRight]`. |
+| **BD** | Filas por página (25, 50, 100). |
+
+## Estados
+
+- Celular: tablas como tarjetas apiladas, filtros en hoja, detalle a pantalla completa.
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-28-01** · Test: la tabla se opera con teclado (flechas y `Enter` abre el detalle). (CU-UI-28-01)
+- [ ] **CA-UI-28-02** · Test: un usuario sin rol admin no recibe el código del panel (carga diferida). (CU-UI-28-01)
+
+<!-- CARD-END id=UI-28 -->
+
+<!-- CARD-START id=UI-29 -->
+---
+id: UI-29
+titulo: "Panel de administración: reportes"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 1.5
+depende_de: [MOD-02, MOD-03, MOD-04, UI-28]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-29 — Panel de administración: reportes
+
+## Qué es
+
+Cola de reportes agrupados por objeto con acciones de moderación.
+
+## Historias de usuario
+
+- **HU-UI-29-01** · Como administrador quiero revisar reportes y actuar, para retirar contenido dañino.
+
+## Casos de uso
+
+### CU-UI-29-01 · Moderar un reporte
+- **Historia:** HU-UI-29-01
+- **Actor:** Administrador
+- **Precondiciones:** Rol admin
+- **Flujo principal:**
+  1. Abre la pestaña **Reportes**
+  2. Selecciona un objeto
+  3. Elige **Descartar**, **Ocultar contenido**, **Advertir**, **Suspender** o **Dar de baja**
+  4. Escribe el motivo
+- **Flujos alternativos:**
+  - Sin motivo: no se envía
+- **Postcondiciones:** Reportes cerrados y acción auditada
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **CC** | Tabla: vista previa del objeto, motivo más frecuente, cantidad de reportes y antigüedad. |
+| **CD** | Detalle y acciones del objeto seleccionado, más **Suspender** sobre cuentas y el historial de reportes y sanciones del autor. |
+| **AC** | Agrega la pestaña **Reportes** (con la cantidad pendiente) a las de UI-28. |
+| **AI / AD / CI / BI / BC / BD** | Igual que UI-28. |
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-29-01** · Test: toda acción muestra quién la registrará en la auditoría. (CU-UI-29-01)
+
+<!-- CARD-END id=UI-29 -->
+
+<!-- CARD-START id=UI-30 -->
+---
+id: UI-30
+titulo: "Panel de administración: auditoría"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 0.5
+depende_de: [MOD-05, UI-28]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-30 — Panel de administración: auditoría
+
+## Qué es
+
+Lista filtrable de acciones administrativas.
+
+## Historias de usuario
+
+- **HU-UI-30-01** · Como administrador quiero consultar la auditoría, para saber quién hizo qué.
+
+## Casos de uso
+
+### CU-UI-30-01 · Consultar la auditoría
+- **Historia:** HU-UI-30-01
+- **Actor:** Administrador
+- **Precondiciones:** Rol admin
+- **Flujo principal:**
+  1. Abre la pestaña **Auditoría** y filtra
+- **Postcondiciones:** Lista paginada
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **CC** | Tabla: actor, acción, objeto, IP y fecha. |
+| **AC** | Agrega la pestaña **Auditoría** a las de UI-28. |
+| **AI / AD / CI / BI / BC / BD** | Igual que UI-28. |
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-30-01** · Test: la vista no ofrece acciones de edición ni borrado. (CU-UI-30-01)
+
+<!-- CARD-END id=UI-30 -->
+
+<!-- CARD-START id=UI-31 -->
+---
+id: UI-31
+titulo: "Documentos legales (`/terminos`, `/privacidad`, `/normas`)"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 1
+depende_de: [LEG-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-31 — Documentos legales (`/terminos`, `/privacidad`, `/normas`)
+
+## Qué es
+
+Tres documentos con la misma plantilla, versión visible y texto legible.
+
+## Historias de usuario
+
+- **HU-UI-31-01** · Como visitante quiero leer las reglas y mi privacidad con claridad, para saber a qué me comprometo.
+
+## Casos de uso
+
+### CU-UI-31-01 · Leer un documento
+- **Historia:** HU-UI-31-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Abre la ruta
+- **Flujos alternativos:**
+  - Imprimir: sin barras ni botones
+- **Postcondiciones:** Ve el documento y la versión vigente
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI** | Marca. |
+| **AC** | Título del documento (`display-lg`) y «Versión 1.0 · vigente desde el 1 de octubre de 2026». |
+| **AD** | **Imprimir** y **Volver a la app**. |
+| **CI** | Índice pegajoso de 240 px con el apartado activo resaltado. |
+| **CC** | Texto en columna de 68 caracteres, `body-lg`, interlineado 1.6, títulos con ancla copiable. |
+| **BI** | Enlace al documento anterior. |
+| **BC** | Navegación entre los tres documentos. |
+| **BD** | «Volver arriba» con `[icono: ArrowUp]`. |
+| **CD** | Vacía. |
+
+## Estados
+
+- Celular: el índice es un acordeón «Contenido» arriba.
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-31-01** · Test: los documentos se leen sin sesión y se imprimen limpios. (CU-UI-31-01)
+
+<!-- CARD-END id=UI-31 -->
+
+<!-- CARD-START id=UI-32 -->
+---
+id: UI-32
+titulo: "Recurso no disponible (404)"
+epica: UI
+tipo: pantalla
+alcance: TFI
+horas: 0.5
+depende_de: [DIS-19]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-32 — Recurso no disponible (404)
+
+## Qué es
+
+Pantalla única para recursos inexistentes, privados, borrados o bloqueados. Son visualmente idénticos.
+
+## Historias de usuario
+
+- **HU-UI-32-01** · Como persona que llegó a un lugar que no existe quiero una salida clara, para no quedarme atascada.
+
+## Casos de uso
+
+### CU-UI-32-01 · Ver la pantalla
+- **Historia:** HU-UI-32-01
+- **Actor:** Cualquiera
+- **Precondiciones:** URL inexistente o no visible
+- **Flujo principal:**
+  1. Lee el aviso
+  2. Toca **Ir al mapa** o **Ir al feed**
+- **Postcondiciones:** Vuelve a una pantalla útil
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AI / AC / AD** | Header normal. |
+| **CC** | Ilustración de papelito arrugado, titular «ESTE PAPELITO YA NO ESTÁ CLAVADO» (`display-lg`), texto «Puede que lo hayan borrado o que ya no puedas verlo.», botones **Ir al mapa** (azul) y **Ir al feed** (secundario). |
+| **CI / CD / BI / BC / BD** | Vacías. |
+
+## No hacer
+
+- Mostrar rutas internas o trazas
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-32-01** · Test: inexistente, privado y bloqueado producen la misma pantalla. (CU-UI-32-01)
+- [ ] **CA-UI-32-02** · Test: el foco cae en el titular al cargar. (CU-UI-32-01)
+
+<!-- CARD-END id=UI-32 -->
+
+<!-- CARD-START id=UI-33 -->
+---
+id: UI-33
+titulo: "Error del servidor (500 / 503)"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 0.5
+depende_de: [UI-32]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-33 — Error del servidor (500 / 503)
+
+## Qué es
+
+Misma estructura que UI-32 con el titular «ALGO SE ROMPIÓ DE NUESTRO LADO», botón **Reintentar** y el código de solicitud en `micro` («Código: `req_8f3a…`»).
+
+## Historias de usuario
+
+- **HU-UI-33-01** · Como persona ante un error del sistema quiero saber que no fue mi culpa y poder reintentar, para continuar.
+
+## Casos de uso
+
+### CU-UI-33-01 · Ver un error del servidor
+- **Historia:** HU-UI-33-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Falla 5xx
+- **Flujo principal:**
+  1. Lee el aviso
+  2. Toca **Reintentar**
+- **Postcondiciones:** La petición se repite
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-33-01** · Test: la pantalla muestra el `request_id` y ninguna traza. (CU-UI-33-01)
+
+<!-- CARD-END id=UI-33 -->
+
+<!-- CARD-START id=UI-34 -->
+---
+id: UI-34
+titulo: "Sin conexión"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 0.5
+depende_de: [UI-32]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-34 — Sin conexión
+
+## Qué es
+
+Franja `warning-soft` fija bajo el header: «Sin conexión. Mostrando lo último que viste.» Reintenta sola al volver la red.
+
+## Historias de usuario
+
+- **HU-UI-34-01** · Como persona sin conexión quiero saberlo, para no pensar que la app se rompió.
+
+## Casos de uso
+
+### CU-UI-34-01 · Perder la conexión
+- **Historia:** HU-UI-34-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. El navegador pierde red
+- **Postcondiciones:** Aparece la franja y desaparece al volver
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-34-01** · Test: la franja aparece sin red y desaparece al recuperarla. (CU-UI-34-01)
+
+<!-- CARD-END id=UI-34 -->
+
+<!-- CARD-START id=UI-35 -->
+---
+id: UI-35
+titulo: "Mantenimiento"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 0.5
+depende_de: [UI-32]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-35 — Mantenimiento
+
+## Qué es
+
+Pantalla estática «Volvemos en un rato».
+
+## Historias de usuario
+
+- **HU-UI-35-01** · Como persona que entra durante una tarea de mantenimiento quiero un aviso claro, para saber que es temporal.
+
+## Casos de uso
+
+### CU-UI-35-01 · Ver el mantenimiento
+- **Historia:** HU-UI-35-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Sistema en mantenimiento
+- **Flujo principal:**
+  1. Abre cualquier ruta
+- **Postcondiciones:** Ve el aviso
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-35-01** · La pantalla se sirve sin depender del backend. (CU-UI-35-01)
+
+<!-- CARD-END id=UI-35 -->
+
+<!-- CARD-START id=UI-36 -->
+---
+id: UI-36
+titulo: "Ventana: reportar"
+epica: UI
+tipo: componente
+alcance: Ext
+horas: 0.5
+depende_de: [MOD-01, DIS-10]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-36 — Ventana: reportar
+
+## Qué es
+
+Modal de 440 px (hoja inferior en celular) con título «REPORTAR», lista de motivos (radios con una línea de explicación: Spam, Estafa, Acoso, Contenido sexual, Violencia, Datos personales, Otro), campo «Contanos más (opcional)» de hasta 200 caracteres, y pie con **Cancelar** y **Enviar reporte** (azul).
+
+## Historias de usuario
+
+- **HU-UI-36-01** · Como usuario quiero reportar contenido con pocos pasos, para avisar de un problema.
+
+## Casos de uso
+
+### CU-UI-36-01 · Enviar un reporte
+- **Historia:** HU-UI-36-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Elige un motivo
+  2. Escribe un detalle opcional
+  3. Toca **Enviar reporte**
+- **Postcondiciones:** «Gracias, lo vamos a revisar.» con `[icono: Check]`
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-36-01** · Test: sin motivo el botón está deshabilitado. (CU-UI-36-01)
+
+<!-- CARD-END id=UI-36 -->
+
+<!-- CARD-START id=UI-37 -->
+---
+id: UI-37
+titulo: "Ventana: confirmar una acción destructiva"
+epica: UI
+tipo: componente
+alcance: TFI
+horas: 0.5
+depende_de: [DIS-10]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-37 — Ventana: confirmar una acción destructiva
+
+## Qué es
+
+Título en forma de pregunta («¿Borrar este papelito?»), consecuencia en una frase («Deja de verse para todos. No se puede deshacer.»), **Cancelar** (con el foco inicial) y botón `danger`.
+
+## Historias de usuario
+
+- **HU-UI-37-01** · Como usuario quiero confirmar lo que no se puede deshacer, para no equivocarme.
+
+## Casos de uso
+
+### CU-UI-37-01 · Confirmar
+- **Historia:** HU-UI-37-01
+- **Actor:** Usuario
+- **Precondiciones:** Acción destructiva elegida
+- **Flujo principal:**
+  1. Lee la consecuencia
+  2. Confirma
+- **Flujos alternativos:**
+  - Cancelar o `Esc`: nada ocurre
+- **Postcondiciones:** Acción ejecutada
+
+## No hacer
+
+- Foco inicial en el botón destructivo
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-37-01** · Test: el foco inicial está en **Cancelar**. (CU-UI-37-01)
+
+<!-- CARD-END id=UI-37 -->
+
+<!-- CARD-START id=UI-38 -->
+---
+id: UI-38
+titulo: "Ventana: compartir"
+epica: UI
+tipo: componente
+alcance: Ext
+horas: 0.5
+depende_de: [POST-22, DIS-10]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-38 — Ventana: compartir
+
+## Qué es
+
+Muestra el papelito en vista previa, un campo con el enlace y **Copiar**; en celular, el menú de compartir nativo.
+
+## Historias de usuario
+
+- **HU-UI-38-01** · Como usuario quiero compartir una posta, para que llegue a más gente.
+
+## Casos de uso
+
+### CU-UI-38-01 · Copiar el enlace
+- **Historia:** HU-UI-38-01
+- **Actor:** Usuario
+- **Precondiciones:** Posta pública
+- **Flujo principal:**
+  1. Toca **Copiar**
+- **Postcondiciones:** Aviso emergente «Enlace copiado»
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-38-01** · Test: el enlace copiado es el de `/compartir/postas/:id`. (CU-UI-38-01)
+
+<!-- CARD-END id=UI-38 -->
+
+<!-- CARD-START id=UI-39 -->
+---
+id: UI-39
+titulo: "Ventana: bloquear"
+epica: UI
+tipo: componente
+alcance: Ext
+horas: 0.5
+depende_de: [SOC-05, DIS-10]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-39 — Ventana: bloquear
+
+## Qué es
+
+Avatar y `@usuario`; tres viñetas («No podrá ver tus postas ni escribirte», «Dejan de seguirse», «No se entera»); **Cancelar** y **Bloquear** (`danger`); alternativa visible «Mejor silenciar».
+
+## Historias de usuario
+
+- **HU-UI-39-01** · Como usuario quiero entender qué pasa al bloquear, para decidir con información.
+
+## Casos de uso
+
+### CU-UI-39-01 · Bloquear desde la ventana
+- **Historia:** HU-UI-39-01
+- **Actor:** Usuario
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Lee
+  2. Toca **Bloquear**
+- **Flujos alternativos:**
+  - Elige «Mejor silenciar»: se silencia
+- **Postcondiciones:** Bloqueo aplicado
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-39-01** · Test: «Mejor silenciar» crea un silencio y no un bloqueo. (CU-UI-39-01)
+
+<!-- CARD-END id=UI-39 -->
+
+<!-- CARD-START id=UI-40 -->
+---
+id: UI-40
+titulo: "Aceptar una versión nueva de los términos"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 0.5
+depende_de: [LEG-02, DIS-23]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-40 — Aceptar una versión nueva de los términos
+
+## Qué es
+
+Pantalla que bloquea el uso de la app hasta aceptar la versión vigente, con enlaces a los documentos y los botones **Aceptar** y **Cerrar sesión**.
+
+## Historias de usuario
+
+- **HU-UI-40-01** · Como usuario quiero aceptar las reglas nuevas cuando cambian, para seguir usando Posta.
+
+## Casos de uso
+
+### CU-UI-40-01 · Aceptar la versión nueva
+- **Historia:** HU-UI-40-01
+- **Actor:** Usuario
+- **Precondiciones:** Versión vigente distinta de la aceptada
+- **Flujo principal:**
+  1. Lee
+  2. Marca la casilla
+  3. Toca **Aceptar**
+- **Flujos alternativos:**
+  - No acepta: solo puede cerrar sesión
+- **Postcondiciones:** Puede usar la app
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-40-01** · Test: sin aceptar no se accede a ninguna ruta protegida. (CU-UI-40-01)
+
+<!-- CARD-END id=UI-40 -->
+
+<!-- CARD-START id=UI-41 -->
+---
+id: UI-41
+titulo: "Feed: pestaña «Siguiendo» y cuentas sugeridas"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 1
+depende_de: [UI-07, SOC-08, SOC-02]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-41 — Feed: pestaña «Siguiendo» y cuentas sugeridas
+
+## Qué es
+
+Agrega al feed las pestañas **Todo · Siguiendo** y, en la columna lateral, **Cuentas para seguir**.
+
+## Historias de usuario
+
+- **HU-UI-41-01** · Como usuario quiero alternar entre todo el feed y lo que publica mi gente, para no perderme lo de quienes sigo.
+
+## Casos de uso
+
+### CU-UI-41-01 · Ver lo de mi gente
+- **Historia:** HU-UI-41-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Toca **Siguiendo**
+- **Flujos alternativos:**
+  - Sin seguidos: «Todavía no seguís a nadie.» con 3 cuentas sugeridas y **Ir al mapa**
+  - Visitante: `[icono: Lock]`, «Ingresá para ver lo de tu gente.» y **Ingresar**
+- **Postcondiciones:** Postas de quienes sigue
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AC** | Pestañas **Todo · Siguiendo** con subrayado de 3 px `brand`; el selector de orden queda a su derecha. |
+| **CD** | Se agrega **Cuentas para seguir** (3 cuentas con **Seguir**) bajo los filtros. |
+| **AI / AD / CI / CC / BI / BC / BD** | Igual que UI-07. |
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-41-01** · Test: la pestaña Siguiendo muestra solo postas de cuentas seguidas. (CU-UI-41-01)
+- [ ] **CA-UI-41-02** · Test: el visitante ve la invitación a ingresar. (CU-UI-41-01)
+
+<!-- CARD-END id=UI-41 -->
+
+<!-- CARD-START id=UI-42 -->
+---
+id: UI-42
+titulo: "Detalle de posta: guardar, compartir, silenciar y reportar"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 0.5
+depende_de: [UI-08, POST-13, POST-22, SOC-06, MOD-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-42 — Detalle de posta: guardar, compartir, silenciar y reportar
+
+## Qué es
+
+Agrega al detalle las acciones sociales sobre la posta.
+
+## Historias de usuario
+
+- **HU-UI-42-01** · Como usuario quiero guardar, compartir, silenciar o reportar una posta desde su detalle, para actuar sin salir de ella.
+
+## Casos de uso
+
+### CU-UI-42-01 · Guardar desde el detalle
+- **Historia:** HU-UI-42-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Toca **Guardar**
+- **Flujos alternativos:**
+  - Visitante: lleva a `/login?redirect=`
+- **Postcondiciones:** El marcador se rellena
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **AD** | Se agregan **Guardar** (`[icono: Bookmark]`) y **Compartir** a la izquierda de `[icono: Ellipsis]`, que suma **Silenciar** y **Reportar** para no autores. |
+| **Capas** | Ventanas de reporte (UI-36) y de compartir (UI-38). |
+| **AI / AC / CI / CC / CD / BI / BC / BD** | Igual que UI-08. |
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-42-01** · Test: el visitante es llevado a `/login?redirect=` al intentar guardar. (CU-UI-42-01)
+
+<!-- CARD-END id=UI-42 -->
+
+<!-- CARD-START id=UI-43 -->
+---
+id: UI-43
+titulo: "Detalle de posta: adhesiones"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 1
+depende_de: [UI-08, POST-15]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-43 — Detalle de posta: adhesiones
+
+## Qué es
+
+Agrega al detalle los verbos de adhesión de la categoría y quiénes adhirieron.
+
+## Historias de usuario
+
+- **HU-UI-43-01** · Como usuario quiero responder a una posta con un verbo que tenga sentido, para expresar lo que quiero hacer.
+
+## Casos de uso
+
+### CU-UI-43-01 · Adherir desde el detalle
+- **Historia:** HU-UI-43-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Toca un verbo
+- **Flujos alternativos:**
+  - Verbo inválido: no se ofrece
+  - Bloqueado por el autor: pantalla de recurso no disponible
+- **Postcondiciones:** El conteo y los avatares se actualizan
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **CD** | Se agrega **Adhesiones**: los verbos de la categoría con sus conteos y hasta 5 avatares más «+12». |
+| **AI / AC / AD / CI / CC / BI / BC / BD** | Igual que UI-08. |
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-43-01** · Test: solo se ofrecen los verbos de la categoría. (CU-UI-43-01)
+
+<!-- CARD-END id=UI-43 -->
+
+<!-- CARD-START id=UI-44 -->
+---
+id: UI-44
+titulo: "Detalle de posta: conversación"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 1.5
+depende_de: [UI-08, POST-16, POST-17, POST-18, POST-19]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-44 — Detalle de posta: conversación
+
+## Qué es
+
+Agrega al detalle la conversación pública de la posta, las sugerencias del lector y el encuentro fijado.
+
+## Historias de usuario
+
+- **HU-UI-44-01** · Como usuario quiero conversar en la posta, para coordinar con el autor y otros interesados.
+
+## Casos de uso
+
+### CU-UI-44-01 · Escribir en la conversación
+- **Historia:** HU-UI-44-01
+- **Actor:** Usuario
+- **Precondiciones:** Posta visible y no resuelta
+- **Flujo principal:**
+  1. Escribe y envía
+- **Flujos alternativos:**
+  - Posta resuelta: el campo queda deshabilitado con «Esta posta ya está resuelta»
+  - Falla: el mensaje pasa a «enviando» y luego a **Reintentar**
+- **Postcondiciones:** El mensaje aparece de inmediato
+
+### CU-UI-44-02 · Aceptar una sugerencia del lector
+- **Historia:** HU-UI-44-01
+- **Actor:** Usuario
+- **Precondiciones:** Hay sugerencia
+- **Flujo principal:**
+  1. Toca **Aceptar**
+- **Flujos alternativos:**
+  - **Descartar** no hace nada
+- **Postcondiciones:** Encuentro fijado
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **CC** | «Conversación · 8»; burbujas (propias a la derecha en `brand-soft`, ajenas a la izquierda en `paper-raised`) con avatar de 24 px, hora y «editado»; sugerencias del lector como tarjeta amarilla clara con **Aceptar** y **Descartar**; campo de mensaje fijo al pie (autoajuste, contador desde 800/1000). |
+| **CD** | Se agrega **Encuentro fijado** si existe. |
+| **AI / AC / AD / CI / BI / BC / BD** | Igual que UI-08. |
+
+## Estados
+
+- Celular: el campo de mensaje se fija sobre la barra de navegación, que se oculta mientras se escribe; la conversación es una región `aria-live="polite"`.
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-44-01** · Test: el mensaje enviado aparece antes de la respuesta del servidor. (CU-UI-44-01)
+- [ ] **CA-UI-44-02** · Test: la conversación es una región `aria-live="polite"`. (CU-UI-44-01)
+- [ ] **CA-UI-44-03** · Test: **Aceptar** fija el encuentro y **Descartar** no cambia nada. (CU-UI-44-02)
+
+<!-- CARD-END id=UI-44 -->
+
+<!-- CARD-START id=UI-45 -->
+---
+id: UI-45
+titulo: "Relación con una cuenta: seguir, mensaje y acciones en perfil y mapa"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 1
+depende_de: [UI-12, DIS-17, SOC-02, SOC-05, SOC-06, SOC-10]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-45 — Relación con una cuenta: seguir, mensaje y acciones en perfil y mapa
+
+## Qué es
+
+Agrega al perfil y a la tarjeta del mapa los botones de relación con la cuenta.
+
+## Historias de usuario
+
+- **HU-UI-45-01** · Como usuario quiero seguir o escribirle a una cuenta desde su perfil o desde el mapa, para relacionarme con ella.
+
+## Casos de uso
+
+### CU-UI-45-01 · Seguir desde el perfil
+- **Historia:** HU-UI-45-01
+- **Actor:** Usuario
+- **Precondiciones:** Cuenta visible
+- **Flujo principal:**
+  1. Toca **Seguir**
+- **Flujos alternativos:**
+  - Cuenta privada: queda **Solicitado**
+  - Visitante: lleva a `/login?redirect=`
+  - Bloqueado: pantalla de recurso no disponible
+- **Postcondiciones:** El botón muestra **Siguiendo**
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **CD (perfil)** | Botones **Seguir** (azul; **Solicitado** o **Siguiendo** según el estado) y **Mensaje**. |
+| **AD (perfil)** | `[icono: Ellipsis]` con Silenciar, Bloquear, Reportar y Compartir perfil. |
+| **Tarjeta del mapa** | Se agrega el botón **Seguir** junto a **Ver perfil**. |
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-45-01** · Test: el botón refleja el estado real del vínculo. (CU-UI-45-01)
+
+<!-- CARD-END id=UI-45 -->
+
+<!-- CARD-START id=UI-46 -->
+---
+id: UI-46
+titulo: "Perfil: tarjeta de tienda y contadores de red"
+epica: UI
+tipo: pantalla
+alcance: Ext
+horas: 1
+depende_de: [UI-12, PERF-06, SOC-07]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-46 — Perfil: tarjeta de tienda y contadores de red
+
+## Qué es
+
+Agrega al perfil los contadores de seguidores y seguidos y, para empresas, la tarjeta de tienda.
+
+## Historias de usuario
+
+- **HU-UI-46-01** · Como visitante quiero ver el horario y la dirección de una empresa y cuánta gente la sigue, para decidir si la visito o la sigo.
+
+## Casos de uso
+
+### CU-UI-46-01 · Ver una tienda
+- **Historia:** HU-UI-46-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Cuenta de empresa
+- **Flujo principal:**
+  1. Abre el perfil
+- **Flujos alternativos:**
+  - Sin datos de tienda: no se muestra la tarjeta
+- **Postcondiciones:** Ve rubro, dirección con mapa, horario del día resaltado y contacto
+
+## Pantalla por zonas
+
+| Zona | Contenido |
+|---|---|
+| **CI** | Los contadores pasan a **42 postas · 318 seguidores · 120 seguidos**, clicables hacia UI-26. |
+| **CC** | La pestaña *Sobre mí* suma la tarjeta de tienda. |
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-46-01** · Test: los contadores coinciden con lo que el visor puede ver. (CU-UI-46-01)
+
+<!-- CARD-END id=UI-46 -->
+
+<!-- CARD-START id=UI-47 -->
+---
+id: UI-47
+titulo: "Formulario de posta: selector de visibilidad"
+epica: UI
+tipo: componente
+alcance: Ext
+horas: 0.5
+depende_de: [UI-09, PRIV-03]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# UI-47 — Formulario de posta: selector de visibilidad
+
+## Qué es
+
+Agrega al paso 4 del formulario el selector de visibilidad (Pública, Seguidores, Cercanos, Grupo, Solo yo) con candado.
+
+## Historias de usuario
+
+- **HU-UI-47-01** · Como autor quiero elegir quién ve mi posta al publicarla, para compartirla solo con quien quiero.
+
+## Casos de uso
+
+### CU-UI-47-01 · Elegir la visibilidad
+- **Historia:** HU-UI-47-01
+- **Actor:** Autor
+- **Precondiciones:** Paso 4 del formulario
+- **Flujo principal:**
+  1. Elige un nivel
+- **Flujos alternativos:**
+  - `Grupo` sin pertenecer a un grupo: no se ofrece
+- **Postcondiciones:** La vista previa muestra `[icono: Lock]` si no es pública
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-47-01** · Test: el valor por defecto sale de los ajustes de privacidad. (CU-UI-47-01)
+
+<!-- CARD-END id=UI-47 -->
+
+<!-- CARD-START id=PROMO-01 -->
+---
+id: PROMO-01
+titulo: "Guion del video promocional"
+epica: PROMO
+tipo: contenido
+alcance: Ext
+horas: 1
+depende_de: [UI-11, UI-07, UI-09]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# PROMO-01 — Guion del video promocional
+
+## Qué es
+
+Un guion de 30 segundos describe escenas grabadas de la aplicación real (nunca maquetadas). Formatos 16:9 y 9:16.
+
+## Datos
+
+- Escenas propuestas: 0–3 s el mapa con un cubo que se levanta; 3–7 s búsqueda «bici» y cubos que coinciden; 7–12 s tarjeta de una cuenta y papelito real; 12–18 s publicar y el papelito cae en el feed; 18–24 s feed con varias categorías; 24–30 s la ciudad y la marca `posta`.
+
+## Historias de usuario
+
+- **HU-PROMO-01-01** · Como autor quiero un guion verdadero y breve, para presentar Posta sin explicarla con texto.
+
+## Casos de uso
+
+### CU-PROMO-01-01 · Aprobar el guion
+- **Historia:** HU-PROMO-01-01
+- **Actor:** Autor
+- **Precondiciones:** Funciones listas
+- **Flujo principal:**
+  1. Revisa escenas y textos
+  2. Aprueba
+- **Postcondiciones:** Guion aprobado
+
+## No hacer
+
+- Escenas de funciones que no existen · texto que explique pasos · música con derechos
+
+## Criterios de aceptación
+
+- [ ] **CA-PROMO-01-01** · Cada escena corresponde a una función terminada. (CU-PROMO-01-01)
+
+<!-- CARD-END id=PROMO-01 -->
+
+<!-- CARD-START id=PROMO-02 -->
+---
+id: PROMO-02
+titulo: "Captura automatizada de escenas"
+epica: PROMO
+tipo: proceso
+alcance: Ext
+horas: 1.5
+depende_de: [PROMO-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# PROMO-02 — Captura automatizada de escenas
+
+## Qué es
+
+Scripts con Playwright recorren la aplicación real con datos de ejemplo marcados como tal y guardan clips en `promo/clips/`.
+
+## Historias de usuario
+
+- **HU-PROMO-02-01** · Como autor quiero capturas reproducibles, para regenerar el video cuando la app cambie.
+
+## Casos de uso
+
+### CU-PROMO-02-01 · Capturar clips
+- **Historia:** HU-PROMO-02-01
+- **Actor:** Autor
+- **Precondiciones:** Datos de ejemplo cargados
+- **Flujo principal:**
+  1. Ejecuta `bun run promo:seed` y `promo:capturar`
+- **Flujos alternativos:**
+  - Falla una escena: se informa cuál
+- **Postcondiciones:** Clips en `promo/clips/`
+
+## No hacer
+
+- Editar o recrear a mano las pantallas
+
+## Criterios de aceptación
+
+- [ ] **CA-PROMO-02-01** · Un script verifica que todos los clips salieron de la captura automática. (CU-PROMO-02-01)
+
+<!-- CARD-END id=PROMO-02 -->
+
+<!-- CARD-START id=PROMO-03 -->
+---
+id: PROMO-03
+titulo: "Composición y exportación con Remotion"
+epica: PROMO
+tipo: proceso
+alcance: Ext
+horas: 1.5
+depende_de: [PROMO-02]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# PROMO-03 — Composición y exportación con Remotion
+
+## Qué es
+
+Un paquete `promo/`, fuera del build de la app, compone los clips con Remotion y exporta `posta-30s-16x9.mp4` y `posta-30s-9x16.mp4`.
+
+## Historias de usuario
+
+- **HU-PROMO-03-01** · Como autor quiero un video exportable, para usarlo en la presentación, el README y redes.
+
+## Casos de uso
+
+### CU-PROMO-03-01 · Renderizar el video
+- **Historia:** HU-PROMO-03-01
+- **Actor:** Autor
+- **Precondiciones:** Clips capturados
+- **Flujo principal:**
+  1. Ejecuta `bun run promo:render`
+- **Postcondiciones:** Dos MP4 de 30 s ± 1 a 30 fps
+
+## Criterios de aceptación
+
+- [ ] **CA-PROMO-03-01** · Los dos MP4 existen, duran 30 s ± 1 y se ven fluidos. (CU-PROMO-03-01)
+- [ ] **CA-PROMO-03-02** · `promo/` no forma parte del build de la app. (CU-PROMO-03-01)
+
+<!-- CARD-END id=PROMO-03 -->
+
+<!-- CARD-START id=DOC-01 -->
+---
+id: DOC-01
+titulo: "README y AGENTS alineados"
+epica: DOC
+tipo: documento
+alcance: TFI
+horas: 1
+depende_de: [AUTH-07]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DOC-01 — README y AGENTS alineados
+
+## Qué es
+
+`README.md`, `AGENTS.md` y `backend/README.md` describen el sistema tal como está implementado: sesión por cookie única, tabla `tokens`, parcelas persistentes, grupos, sin landing y sin asistente de IA.
+
+## Historias de usuario
+
+- **HU-DOC-01-01** · Como estudiante quiero que la documentación diga exactamente lo que el código hace, para defender el proyecto sin contradicciones.
+
+## Casos de uso
+
+### CU-DOC-01-01 · Sincronizar la documentación
+- **Historia:** HU-DOC-01-01
+- **Actor:** Estudiante
+- **Precondiciones:** Código estable
+- **Flujo principal:**
+  1. Corre la skill de sincronización
+  2. Compara cifras
+  3. Corrige
+- **Flujos alternativos:**
+  - Una cifra no coincide: se corrige
+- **Postcondiciones:** Documentos alineados
+
+## Criterios de aceptación
+
+- [ ] **CA-DOC-01-01** · `grep -rn "refresh_tokens\|/auth/refresh\|Bearer" README.md AGENTS.md` no encuentra afirmaciones vigentes. (CU-DOC-01-01)
+- [ ] **CA-DOC-01-02** · Las cifras (rutas, tablas, tests) coinciden con las medidas por script. (CU-DOC-01-01)
+
+<!-- CARD-END id=DOC-01 -->
+
+<!-- CARD-START id=DOC-02 -->
+---
+id: DOC-02
+titulo: "Carpeta del TFI alineada"
+epica: DOC
+tipo: documento
+alcance: TFI
+horas: 1
+depende_de: [DOC-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DOC-02 — Carpeta del TFI alineada
+
+## Qué es
+
+La carpeta (`/carpeta`) y sus diagramas (auth, DER de identidad, contexto, casos de uso) reflejan la especificación y enlazan estas cards como registro de requisitos.
+
+## Historias de usuario
+
+- **HU-DOC-02-01** · Como estudiante quiero que la carpeta represente el sistema real, para entregarla sin inconsistencias.
+
+## Casos de uso
+
+### CU-DOC-02-01 · Regenerar la carpeta
+- **Historia:** HU-DOC-02-01
+- **Actor:** Estudiante
+- **Precondiciones:** Código y documentación alineados
+- **Flujo principal:**
+  1. Regenera diagramas y PDF
+- **Postcondiciones:** `bun run carpeta:verificar` pasa
+
+## Criterios de aceptación
+
+- [ ] **CA-DOC-02-01** · `bun run carpeta:verificar` pasa sobre el PDF regenerado. (CU-DOC-02-01)
+
+<!-- CARD-END id=DOC-02 -->
+
+<!-- CARD-START id=DOC-03 -->
 ---
+id: DOC-03
+titulo: "Contrato OpenAPI"
+epica: DOC
+tipo: documento
+alcance: Ext
+horas: 1
+depende_de: [DOC-01]
+estado: Backlog
+fechas:
+  backlog: 2026-09-30
+  todo:
+  doing:
+  done:
+cierre:
+  commit:
+  ci_verde:
+  no_verificado:
+---
+
+# DOC-03 — Contrato OpenAPI
+
+## Qué es
+
+El contrato OpenAPI refleja todas las rutas con sus ejemplos de error uniformes.
+
+## Ruta
+
+- `GET /openapi.json`
+
+## Historias de usuario
+
+- **HU-DOC-03-01** · Como desarrollador quiero un contrato de API fiel, para integrar sin leer el código.
+
+## Casos de uso
+
+### CU-DOC-03-01 · Consultar el contrato
+- **Historia:** HU-DOC-03-01
+- **Actor:** Desarrollador
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Pide `/openapi.json`
+- **Postcondiciones:** Ve todas las rutas con esquemas
+
+## Criterios de aceptación
+
+- [ ] **CA-DOC-03-01** · Test: toda ruta registrada figura en el contrato. (CU-DOC-03-01)
+
+<!-- CARD-END id=DOC-03 -->
+
+<!-- CARD-START id=99-PREGUNTAS-ABIERTAS -->
+---
+id: 99-PREGUNTAS-ABIERTAS
+titulo: "Preguntas abiertas y decisiones del autor"
+tipo: decisiones
+---
+
+# 99-PREGUNTAS-ABIERTAS — Preguntas abiertas y decisiones del autor
+
+Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`); el autor responde y, si corresponde, enmienda la card. Una pregunta respondida se marca `[x]` con la decisión.
+
+## Decisiones previstas en las cards
+- [ ] **DEC-01** · Fuente del titular: ¿empaquetar una grotesca condensada propia (solo peso 700) o usar la del sistema? (DIS-02)
+- [ ] **DEC-02** · Cantidad de reportes distintos que ocultan un contenido preventivamente. (MOD-02)
+- [ ] **DEC-03** · Edad mínima para registrarse. (LEG-03)
+- [ ] **DEC-04** · Proveedor de email y SMS y dominio remitente con SPF/DKIM. (INFRA-02, INFRA-03)
+- [ ] **DEC-05** · Almacén de imágenes en producción. (MED-03)
+- [ ] **DEC-06** · Almacén de contadores compartidos: base de datos o Redis. (INFRA-06)
+- [ ] **DEC-07** · Proveedor y presupuesto del despliegue; dominio definitivo. (INFRA-10, INFRA-15)
+- [ ] **DEC-08** · ¿Alcanza Server-Sent Events o hace falta WebSocket para el tiempo real? (INFRA-07)
+- [ ] **DEC-09** · Si una persona puede elegir o mudar su parcela. (MAPA-01)
+- [ ] **DEC-10** · Séptimo par papel/cinta de las categorías. (DIS-01)
+- [ ] **DEC-11** · Redacción de los textos legales (la revisa una persona, no el código). (LEG-01, UI-31)
+
+## Preguntas surgidas durante la implementación
+_(vacío)_
+<!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->
