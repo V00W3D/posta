@@ -9,8 +9,16 @@ import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../config/pgsql.ts';
 import { env } from '../../../config/env.ts';
 import { tokens } from '../../../schema.ts';
+import type { TokenKind as TokenKindBase } from 'posta-shared';
 
-export type TokenKind = 'session' | 'verify_email' | 'verify_phone' | 'recovery' | 'email_change' | 'datos_export';
+// Núcleo FUND-01 (vive en shared); los alias verify_* y los kinds de otras
+// cards (email_change de AUTH, datos_export de PRIV) extienden sin redefinir.
+export type TokenKind =
+	| TokenKindBase
+	| 'verify_email'
+	| 'verify_phone'
+	| 'email_change'
+	| 'datos_export';
 
 // Kinds de un solo uso: emitir uno nuevo invalida los vigentes del mismo (user, kind).
 const UN_SOLO_USO: ReadonlySet<TokenKind> = new Set([

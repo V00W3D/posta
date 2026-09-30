@@ -1,7 +1,7 @@
 // TYPE: Contract
 // ROLE: Enums del dominio compartidos por backend y frontend.
 // RESPONSIBILITY: Declarar los valores cerrados de cada enumeración y su frontera.
-// DEFINED: TIPO_CUENTA, SEXO, ROL, VISIBILIDAD, TIPO_VINCULO, ESTADO_VINCULO, TIPO_OCUPANTE, CONTEXTO_MENSAJE, TIPO_OBJETO, TIPO_NOTIFICACION, MOTIVO_REPORTE.
+// DEFINED: TIPO_CUENTA, SEXO, ROL, VISIBILIDAD, TIPO_VINCULO, ESTADO_VINCULO, TIPO_OCUPANTE, CONTEXTO_MENSAJE, TIPO_OBJETO, TIPO_NOTIFICACION, MOTIVO_REPORTE, TOKEN_KIND.
 
 // Fuente única de los picklists hoy sueltos en el backend
 // (register: tipo_cuenta y sexo; admin: rol; reportes: estados).
@@ -57,3 +57,7 @@ export type MotivoReporte = (typeof MOTIVO_REPORTE)[number];
 /** Objetos reportables en la tabla única `reportes` (MOD-01). */
 export const OBJETO_REPORTE = ['posta', 'perfil', 'grupo', 'mensaje'] as const;
 export type ObjetoReporte = (typeof OBJETO_REPORTE)[number];
+
+/** Kinds de la tabla única `tokens` (FUND-01: sesión, verificación y recovery). */
+export const TOKEN_KIND = ['session', 'email_verify', 'phone_verify', 'recovery'] as const;
+export type TokenKind = (typeof TOKEN_KIND)[number];

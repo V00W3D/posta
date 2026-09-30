@@ -139,7 +139,7 @@ export const tokens = pgTable(
 			.notNull()
 			.references(() => users.id, { onDelete: 'cascade' }),
 		kind: text('kind').notNull(),
-		tokenHash: text('token_hash').notNull().unique(),
+		tokenHash: text('token_hash').notNull(),
 		familyId: uuid('family_id'),
 		persistente: boolean('persistente').notNull().default(false),
 		payload: text('payload'),
@@ -153,8 +153,10 @@ export const tokens = pgTable(
 		revokedAt: timestamp('revoked_at', { withTimezone: true })
 	},
 	(t) => [
+		uniqueIndex('uq_tokens_kind_hash').on(t.kind, t.tokenHash),
 		index('idx_tokens_user_kind').on(t.userId, t.kind),
-		index('idx_tokens_family').on(t.familyId)
+		index('idx_tokens_family').on(t.familyId),
+		index('idx_tokens_expires').on(t.expiresAt)
 	]
 );
 
