@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { armarRegistro, describirErrorRegistro } from '$lib/features/auth/register';
+import {
+	armarRegistro,
+	describirErrorRegistro,
+	fuerzaRegistro,
+	sugerirUsuario
+} from '$lib/features/auth/register';
 import { ApiError } from '$lib/core/http';
 
 const crudo = {
@@ -40,10 +45,10 @@ describe('armarRegistro', () => {
 });
 
 describe('describirErrorRegistro', () => {
-	it('409 por username va junto al campo', () => {
+	it('409 por username va junto al campo con mensaje de ocupado', () => {
 		const r = describirErrorRegistro(new ApiError('choca', 409, 'conflicto', undefined, 'username'));
 		expect(r.campo).toBe('username');
-		expect(r.mensaje).toMatch(/uso/i);
+		expect(r.mensaje).toMatch(/ocupado/);
 	});
 
 	it('409 por email va junto al campo', () => {
@@ -60,5 +65,40 @@ describe('describirErrorRegistro', () => {
 		const r = describirErrorRegistro(new ApiError('clave débil', 400, 'invalido', undefined, 'password'));
 		expect(r.campo).toBe('password');
 		expect(r.mensaje).toBe('clave débil');
+	});
+});
+
+describe('sugerirUsuario', () => {
+	it('agrega _2 a la base (caso del spec: maria → maria_2)', () => {
+		expect(sugerirUsuario('maria')).toBe('maria_2');
+	});
+
+	it('sanea @, mayúsculas y espacios antes de sugerir', () => {
+		expect(sugerirUsuario(' @Maria Perez ')).toBe('maria_perez_2');
+	});
+
+	it('incrementa el sufijo si ya termina en número', () => {
+		expect(sugerirUsuario('maria_2')).toBe('maria_3');
+	});
+
+	it('con base vacía sugiere a partir de usuario', () => {
+		expect(sugerirUsuario('   ')).toBe('usuario_2');
+	});
+});
+
+describe('fuerzaRegistro', () => {
+	it('sin 8 caracteres no hay veredicto (nivel 0)', () => {
+		expect(fuerzaRegistro('Ab1!')).toEqual({ nivel: 0, etiqueta: '' });
+	});
+
+	it('mapea los 4 tramos: Débil / Aceptable / Buena / Muy buena', () => {
+		expect(fuerzaRegistro('abcdefgh')).toEqual({ nivel: 1, etiqueta: 'Débil' });
+		expect(fuerzaRegistro('abcdefgH')).toEqual({ nivel: 2, etiqueta: 'Aceptable' });
+		expect(fuerzaRegistro('abcdefH1')).toEqual({ nivel: 3, etiqueta: 'Buena' });
+		expect(fuerzaRegistro('abcdefH1!')).toEqual({ nivel: 4, etiqueta: 'Muy buena' });
+	});
+
+	it('informa sin bloquear: una clave fuerte igual puede fallar el esquema', () => {
+		expect(fuerzaRegistro('abcdefH1!').nivel).toBe(4);
 	});
 });

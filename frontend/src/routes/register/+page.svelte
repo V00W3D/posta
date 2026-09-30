@@ -1,11 +1,12 @@
 <script lang="ts">
 	/**
 	 * @component RegisterPage
-	 * @description Crea una cuenta (201 {user_id}) y muestra éxito propio
-	 *              antes de mandar a /login: el registro no loguea porque
-	 *              el backend no devuelve token. Cada campo muestra su
-	 *              requisito como hint y valida en blur (además del submit).
-	 *              Plana editorial: Cuenta | Persona con hairline vertical.
+	 * @description Pantalla /register según UI-02: zonas AI (logo) / AC (vacía) /
+	 *              AD ("¿Ya tenés cuenta?" + Ingresar), CI (panel decorativo 40 %
+	 *              con caja en obra) / CC (tarjeta 440 px "CREÁ TU CUENTA") y
+	 *              BI (Ayuda) / BC (aviso del código). Valida al salir, enfoca el
+	 *              primer error al enviar, deshabilita solo mientras envía y ante
+	 *              un 409 sugiere @usuario_2. Éxito: toast y redirección a /verify.
 	 */
 	import { goto } from '$app/navigation';
 	import { onDestroy } from 'svelte';
@@ -13,6 +14,7 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
+	import Field from '$lib/design-system/primitives/Field.svelte';
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
 	import { swipeAuth } from '$lib/features/auth/auth-nav';
 	import { AuthPage } from '$lib/features/auth/auth-page.svelte';
@@ -24,16 +26,13 @@
 		passwordChecks
 	} from '$lib/utils/validation';
 	import { comaALista, desenfocar } from '$lib/utils/forms';
-	import { armarRegistro, describirErrorRegistro } from '$lib/features/auth/register';
 	import {
-		CircleCheck,
-		Circle,
-		UserPlus,
-		ArrowBigUp,
-		Mars,
-		Venus,
-		VenusAndMars
-	} from '@lucide/svelte';
+		armarRegistro,
+		describirErrorRegistro,
+		fuerzaRegistro,
+		sugerirUsuario
+	} from '$lib/features/auth/register';
+	import { ArrowBigUp } from '@lucide/svelte';
 	import AuthHeader from '$lib/features/auth/AuthHeader.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
 
@@ -50,6 +49,7 @@
 	let aceptaTerminos = $state(false);
 	let mayor13 = $state(false);
 	let error = $state('');
+	let errorRed = $state(false);
 	let cargando = $state(false);
 	let exito = $state(false);
 	/** Id del goto diferido tras el éxito (se limpia en onDestroy). */
@@ -78,15 +78,8 @@
 		| 'sex'
 		| null = $state(null);
 
-	/** Controles vivos por campo (formato, nunca existencia). */
-	let okUsername = $derived(validateUsername(username) === null);
-	let okEmail = $derived(validateEmail(email) === null);
-	let checks = $derived(passwordChecks(password));
-	let okPassword = $derived(validatePassword(password) === null);
-	let okConfirm = $derived(!!confirm && confirm === password);
-	let okFirst = $derived(!!firstName.trim());
-	let okLast = $derived(comaALista(lastNames).length > 0);
-	let okPhone = $derived(validatePhone(phone) === null);
+	/** Disponibilidad del usuario al salir del campo (formato válido; la confirma el servidor). */
+	let disponibilidad = $state('');
 
 	/** Errores por campo (blur); el submit los completa todos. */
 	let errores = $state({
@@ -100,10 +93,9 @@
 		legales: ''
 	});
 
-	/** Fortaleza 0–5: cada regla cumplida suma; sin 8 caracteres no hay veredicto. */
-	let fortaleza = $derived(checks.score);
-	let etiquetaFuerza = $derived(checks.etiqueta);
-	let colorFuerza = $derived(checks.color);
+	/** Fuerza 0–4 de UI-02: informa, nunca bloquea (los mínimos los pone el esquema). */
+	let fuerza = $derived(fuerzaRegistro(password));
+	let checks = $derived(passwordChecks(password));
 	let coinciden = $derived(!confirm || password === confirm);
 
 	// Propósito: valida un campo suelto para el blur, con las reglas del backend.
@@ -111,6 +103,10 @@
 		switch (campo) {
 			case 'username':
 				errores.username = validateUsername(username) ?? '';
+				disponibilidad =
+					!errores.username && username.trim()
+						? `«@${username.trim()}» parece disponible; lo confirmamos al crear tu cuenta.`
+						: '';
 				break;
 			case 'email':
 				errores.email = validateEmail(email) ?? '';
@@ -133,40 +129,61 @@
 		}
 	}
 
+	/** Orden de tabulación = orden visual; el primero con error recibe el foco. */
+	const ORDEN_CAMPOS = [
+		'username',
+		'email',
+		'phone',
+		'password',
+		'confirm',
+		'firstName',
+		'lastNames'
+	] as const;
+
+	// Propósito: enfoca el primer campo con error (teclado y lector de pantalla).
+	function enfocarPrimero(): void {
+		requestAnimationFrame(() => {
+			for (const campo of ORDEN_CAMPOS) {
+				if (errores[campo as keyof typeof errores]) {
+					document.querySelector<HTMLElement>(`[data-campo="${campo}"]`)?.focus();
+					return;
+				}
+			}
+			if (errores.legales)
+				document.querySelector<HTMLElement>('[data-campo="legales"]')?.focus();
+		});
+	}
+
 	/** true si algún campo tiene error (tras validar todos). */
 	function hayErrores(): boolean {
-		for (const campo of [
-			'username',
-			'email',
-			'password',
-			'confirm',
-			'firstName',
-			'lastNames',
-			'phone'
-		] as const) {
-			validarCampo(campo);
-		}
+		for (const campo of ORDEN_CAMPOS) validarCampo(campo);
 		return Object.values(errores).some(Boolean);
 	}
 
-	// Propósito: valida, registra, muestra éxito y manda a /login sin guardar sesión.
-	async function registrar(event: SubmitEvent) {
-		event.preventDefault();
+	// Propósito: valida, registra, muestra toast y manda a /verify sin guardar sesión.
+	async function registrar(event?: SubmitEvent) {
+		event?.preventDefault();
+		if (cargando) return;
 		if (hayErrores()) {
 			error = 'Revisá los campos marcados.';
+			errorRed = false;
 			auth.agitar();
+			enfocarPrimero();
 			return;
 		}
 		// LEG-01: sin las dos casillas no se envía (el backend igual da 400).
 		if (!aceptaTerminos || !mayor13) {
 			errores.legales = 'Aceptá los términos y declará que tenés 13 años o más.';
 			error = errores.legales;
+			errorRed = false;
 			auth.agitar();
+			enfocarPrimero();
 			return;
 		}
 		errores.legales = '';
 		cargando = true;
 		error = '';
+		errorRed = false;
 		try {
 			await authApi.register(
 				armarRegistro({
@@ -184,23 +201,23 @@
 				})
 			);
 			exito = true;
-			toast.show('success', '¡Cuenta creada! Ahora iniciá sesión.');
+			toast.show('success', '¡Cuenta creada! Revisá tu email para verificarla.');
 			if (gotoId !== null) clearTimeout(gotoId);
-			gotoId = setTimeout(() => goto('/login'), 1200);
+			gotoId = setTimeout(() => goto('/verify'), 1200);
 		} catch (e) {
 			// El formulario conserva lo escrito: solo se marcan errores, nunca se limpia.
 			const r = describirErrorRegistro(e);
-			if (r.campo && r.campo in errores) errores[r.campo as keyof typeof errores] = r.mensaje;
-			error = r.mensaje;
-			toast.show('error', r.mensaje);
-			auth.agitar();
-			// Lleva el foco al campo que chocó (a11y: teclado y lector).
-			if (r.campo) {
-				requestAnimationFrame(() => {
-					const el = document.querySelector<HTMLElement>(`[data-campo="${r.campo}"]`);
-					el?.focus();
-				});
+			let mensaje = r.mensaje;
+			if (r.campo && r.campo in errores) {
+				if (r.campo === 'username')
+					mensaje = `${r.mensaje} Probá con @${sugerirUsuario(username)}.`;
+				errores[r.campo as keyof typeof errores] = mensaje;
 			}
+			error = mensaje;
+			errorRed = r.campo === null;
+			toast.show('error', mensaje);
+			auth.agitar();
+			enfocarPrimero();
 		} finally {
 			cargando = false;
 		}
@@ -209,108 +226,111 @@
 
 <svelte:head><title>Registrate — Posta</title></svelte:head>
 
-<main class="mx-auto w-full max-w-4xl px-4 py-8" use:swipeAuth={'/register'}>
-	<AuthHeader
-		titulo="Creá tu cuenta"
-		bajada="Publicá con tu nombre, desde tu perfil."
-		volverHref="/mapa"
-		volverTexto="← Volver al mundo"
-	>
-		{#snippet icono()}
-			<UserPlus size={24} strokeWidth={1.75} class="shrink-0 text-brand" aria-hidden="true" />
-		{/snippet}
-	</AuthHeader>
+<div class="flex min-h-dvh flex-col bg-paper" use:swipeAuth={'/register'}>
+	<!-- AI / AC / AD -->
+	<header class="mx-auto grid w-full max-w-6xl grid-cols-[1fr_auto] items-center px-4 py-4">
+		<a href="/" class="font-display text-2xl tracking-tight" aria-label="Posta, inicio">posta</a>
+		<p class="text-body text-ink-600">
+			¿Ya tenés cuenta? <a href="/login" class="font-semibold underline hover:text-brand">Ingresar</a>
+		</p>
+	</header>
 
-	{#if exito}
-		<div role="status" class="flex flex-col items-center gap-2 py-8 text-center">
-			<CircleCheck size={24} strokeWidth={1.75} class="text-success" />
-			<p class="font-display text-2xl">¡Cuenta creada!</p>
-			<p class="text-body text-ink-600">Ahora entrá con tu usuario y contraseña…</p>
-		</div>
-	{:else}
-		<div class="grid grid-cols-1 gap-8 md:grid-cols-[2fr_3fr] md:gap-8">
-			<div>
-				<p class="font-display text-display">Tu gente te espera.</p>
-				<p class="mt-2 max-w-sm text-body text-ink-600">
-					Una cuenta para publicar, resolver y seguir tus postas.
-				</p>
-				<div class="mt-6 min-h-12 text-body" aria-live="polite">
-					{#if foco === 'username'}
-						<p class="flex items-center gap-2 {okUsername ? 'text-success' : 'text-ink-600'}">
-							{#if okUsername}<CircleCheck size={16} strokeWidth={1.75} />{:else}<Circle size={16} strokeWidth={1.75} />{/if}
-							De 3 a 30 caracteres, sin espacios.
-						</p>
-					{:else if foco === 'email'}
-						<p class="flex items-center gap-2 {okEmail ? 'text-success' : 'text-ink-600'}">
-							{#if okEmail}<CircleCheck size={16} strokeWidth={1.75} />{:else}<Circle size={16} strokeWidth={1.75} />{/if}
-							Un email válido: te escribimos acá si hace falta verificar tu cuenta.
-						</p>
-					{:else if foco === 'password'}
-						<ul class="space-y-1">
-							{#each [['8 caracteres como mínimo', checks.len], ['1 mayúscula', checks.may], ['1 minúscula', checks.min], ['1 número', checks.dig], ['1 caracter especial', checks.esp]] as [texto, ok]}
-								<li class="flex items-center gap-2 {ok ? 'text-success' : 'text-ink-600'}">
-									{#if ok}<CircleCheck size={16} strokeWidth={1.75} />{:else}<Circle size={16} strokeWidth={1.75} />{/if}
-									{texto}
-								</li>
-							{/each}
-						</ul>
-					{:else if foco === 'confirm'}
-						<p class="flex items-center gap-2 {okConfirm ? 'text-success' : 'text-ink-600'}">
-							{#if okConfirm}<CircleCheck size={16} strokeWidth={1.75} />{:else}<Circle size={16} strokeWidth={1.75} />{/if}
-							Igualita a la contraseña de arriba.
-						</p>
-					{:else if foco === 'firstName'}
-						<p class="flex items-center gap-2 {okFirst ? 'text-success' : 'text-ink-600'}">
-							{#if okFirst}<CircleCheck size={16} strokeWidth={1.75} />{:else}<Circle size={16} strokeWidth={1.75} />{/if}
-							Tu nombre de pila, como querés que se vea.
-						</p>
-					{:else if foco === 'lastNames'}
-						<p class="flex items-center gap-2 {okLast ? 'text-success' : 'text-ink-600'}">
-							{#if okLast}<CircleCheck size={16} strokeWidth={1.75} />{:else}<Circle size={16} strokeWidth={1.75} />{/if}
-							Al menos un apellido; coma-separados si son varios.
-						</p>
-					{:else if foco === 'phone'}
-						<p class="flex items-center gap-2 {okPhone ? 'text-success' : 'text-ink-600'}">
-							{#if okPhone}<CircleCheck size={16} strokeWidth={1.75} />{:else}<Circle size={16} strokeWidth={1.75} />{/if}
-							Opcional: 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.
-						</p>
-					{:else if foco === 'sex'}
-						<p class="flex items-center gap-2 text-ink-600">
-							<Circle size={16} strokeWidth={1.75} />
-							Elegí cómo registrar tu sexo; por defecto queda Otro.
-						</p>
-					{/if}
-				</div>
-			</div>
-
-			<form
-				onsubmit={registrar}
-				class="w-full space-y-4 md:border-l md:border-ink-300 md:pl-8"
-				novalidate
-				class:animate-shake={auth.sacudir}
+	<!-- CI / CC (CD vacía) -->
+	<main class="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 pb-8 lg:flex-row">
+		<aside
+			class="hidden shrink-0 lg:block lg:w-[40%]"
+			aria-label="Tu caja en la ciudad"
+		>
+			<div
+				class="flex h-full min-h-105 flex-col items-center justify-center gap-4 border border-ink-300 bg-sand p-8 text-center"
 			>
-				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:divide-x sm:divide-ink-300">
-					<div class="min-w-0 space-y-4 sm:pr-6">
-						<p class="type-kicker border-b-2 border-ink-900 pb-1">Cuenta</p>
-						<Input
-							label="Usuario"
-							bind:value={username}
-							placeholder="Ej.: juan_perez"
-							required
-							autocomplete="username"
-							data-campo="username"
-							error={errores.username}
-							onfocus={() => (foco = 'username')}
-							onblur={() => {
-								validarCampo('username');
-								alDesenfocar();
-							}}
-						/>
+				<div
+					class="flex h-32 w-32 items-center justify-center border-2 border-dashed border-ink-600 bg-paper"
+					role="img"
+					aria-label="Solar vacío: acá va tu caja"
+				>
+					<span class="font-display text-5xl text-ink-600" aria-hidden="true">+</span>
+				</div>
+				<p class="font-display text-xl">Acá va tu caja</p>
+				<p class="max-w-70 text-body text-ink-600">
+					Tu caja queda fija en el mapa. Ahí te encuentra la gente.
+				</p>
+			</div>
+		</aside>
+
+		<div class="flex flex-1 justify-center">
+			<section
+				class="w-full max-w-110 border border-ink-300 bg-paper p-6 shadow-[4px_4px_0_var(--color-ink-900)] sm:p-8"
+				aria-labelledby="titulo-registro"
+			>
+				<AuthHeader
+					titulo="CREÁ TU CUENTA"
+					bajada="Tu caja queda fija en el mapa."
+					volverHref="/mapa"
+					volverTexto="← Volver al mundo"
+				/>
+
+				{#if exito}
+					<div role="status" class="flex flex-col items-center gap-2 py-8 text-center">
+						<p class="font-display text-2xl">¡Cuenta creada!</p>
+						<p class="text-body text-ink-600">Te llevamos a verificar tu email…</p>
+					</div>
+				{:else}
+					<form
+						onsubmit={registrar}
+						class="mt-6 space-y-4"
+						novalidate
+						class:animate-shake={auth.sacudir}
+					>
+						{#if error && errorRed}
+							<div role="alert">
+								<ErrorBanner message={error} />
+								<Button
+									variant="danger"
+									size="sm"
+									type="button"
+									class="mt-2 w-full"
+									onclick={() => registrar()}
+								>
+									Reintentar
+								</Button>
+							</div>
+						{:else if error}
+							<ErrorBanner message={error} />
+						{/if}
+
+						<Field label="Usuario" error={errores.username} required ayuda={disponibilidad || 'De 3 a 30 caracteres, sin espacios.'}>
+							{#snippet children(id)}
+								<div class="flex items-stretch">
+									<span
+										class="flex items-center border border-r-0 border-ink-300 bg-sand px-3 text-body text-ink-600"
+										aria-hidden="true">@</span
+									>
+									<input
+										{id}
+										bind:value={username}
+										placeholder="maria"
+										required
+										autocomplete="username"
+										data-campo="username"
+										class="field-control min-h-[44px] flex-1 placeholder:text-ink-600/50 {errores.username
+											? 'field-control-error'
+											: ''}"
+										onfocus={() => (foco = 'username')}
+										onblur={() => {
+											validarCampo('username');
+											alDesenfocar();
+										}}
+									/>
+								</div>
+							{/snippet}
+						</Field>
+
 						<Input
 							label="Email"
 							bind:value={email}
 							type="email"
-							placeholder="Ej.: juan@posta.com"
+							placeholder="maria@correo.com"
 							required
 							autocomplete="email"
 							data-campo="email"
@@ -321,20 +341,34 @@
 								alDesenfocar();
 							}}
 						/>
-						<Input
-							label="Teléfono (opcional)"
-							bind:value={phone}
-							type="tel"
-							placeholder="Ej.: +54 381 1234567"
-							autocomplete="tel"
-							data-campo="phone"
-							error={errores.phone}
-							onfocus={() => (foco = 'phone')}
-							onblur={() => {
-								validarCampo('phone');
-								alDesenfocar();
-							}}
-						/>
+
+						<Field label="Teléfono (opcional)" error={errores.phone} ayuda="Con prefijo de país, ej. +54 381 1234567.">
+							{#snippet children(id)}
+								<div class="flex items-stretch">
+									<span
+										class="flex items-center border border-r-0 border-ink-300 bg-sand px-3 text-body text-ink-600"
+										aria-hidden="true">+54</span
+									>
+									<input
+										{id}
+										bind:value={phone}
+										type="tel"
+										placeholder="381 1234567"
+										autocomplete="tel"
+										data-campo="phone"
+										class="field-control min-h-[44px] flex-1 placeholder:text-ink-600/50 {errores.phone
+											? 'field-control-error'
+											: ''}"
+										onfocus={() => (foco = 'phone')}
+										onblur={() => {
+											validarCampo('phone');
+											alDesenfocar();
+										}}
+									/>
+								</div>
+							{/snippet}
+						</Field>
+
 						<div>
 							<PasswordField
 								label="Contraseña"
@@ -357,16 +391,29 @@
 									{/if}
 								{/snippet}
 							</PasswordField>
-							{#if password.length >= 8}
+							{#if fuerza.nivel > 0}
 								<div class="mt-1.5 flex items-center gap-1.5" aria-live="polite">
-									{#each [1, 2, 3, 4, 5] as nivel}
-										<span class="h-1 flex-1 {nivel <= fortaleza ? colorFuerza : 'bg-ink-200'}"
+									{#each [1, 2, 3, 4] as tramo}
+										<span
+											class="h-1.5 flex-1 rounded-full {tramo <= fuerza.nivel
+												? fuerza.nivel === 1
+													? 'bg-danger'
+													: fuerza.nivel === 2
+														? 'bg-warning'
+														: fuerza.nivel === 3
+															? 'bg-caution'
+															: 'bg-success'
+												: 'bg-ink-200'}"
 										></span>
 									{/each}
-									<span class="ml-1 text-caption text-ink-600">{etiquetaFuerza}</span>
+									<span class="ml-1 text-caption text-ink-600">{fuerza.etiqueta}</span>
 								</div>
 							{/if}
+							<p class="mt-1 text-caption text-ink-600">
+								8+ con mayúscula, minúscula, número y símbolo. La barra informa, no bloquea.
+							</p>
 						</div>
+
 						<PasswordField
 							label="Repetí la contraseña"
 							bind:value={confirm}
@@ -379,15 +426,14 @@
 								alDesenfocar();
 							}}
 						/>
-					</div>
-					<div class="min-w-0 space-y-4 border-t border-ink-300 pt-4 sm:border-t-0 sm:pt-0 sm:pl-6">
-						<p class="type-kicker border-b-2 border-ink-900 pb-1">Persona</p>
+
 						<Input
 							label="Nombre"
 							bind:value={firstName}
-							placeholder="Ej.: Juan"
+							placeholder="María"
 							required
 							autocomplete="given-name"
+							data-campo="firstName"
 							error={errores.firstName}
 							onfocus={() => (foco = 'firstName')}
 							onblur={() => {
@@ -398,15 +444,16 @@
 						<Input
 							label="Segundos nombres (opcional)"
 							bind:value={middleNames}
-							placeholder="Ej.: Carlos, Andrés"
+							placeholder="Elena"
 							autocomplete="additional-name"
 						/>
 						<Input
 							label="Apellidos"
 							bind:value={lastNames}
-							placeholder="Ej.: Pérez, Gómez"
+							placeholder="Pérez"
 							required
 							autocomplete="family-name"
+							data-campo="lastNames"
 							error={errores.lastNames}
 							onfocus={() => (foco = 'lastNames')}
 							onblur={() => {
@@ -414,13 +461,11 @@
 								alDesenfocar();
 							}}
 						/>
-						<p class="text-caption text-ink-600">
-							Nombres y apellidos aceptan varios, coma-separados.
-						</p>
+
 						<div role="radiogroup" aria-label="Sexo">
 							<p class="mb-1.5 text-caption font-medium">Sexo</p>
 							<div class="grid grid-cols-3 border border-ink-300" role="presentation">
-								{#each [{ v: 'masculino', etiqueta: 'Masc.', Icono: Mars }, { v: 'femenino', etiqueta: 'Fem.', Icono: Venus }, { v: 'otro', etiqueta: 'Otro', Icono: VenusAndMars }] as { v, etiqueta, Icono }}
+								{#each [{ v: 'masculino', etiqueta: 'Masc.' }, { v: 'femenino', etiqueta: 'Fem.' }, { v: 'otro', etiqueta: 'Otro' }] as { v, etiqueta }}
 									<button
 										type="button"
 										role="radio"
@@ -429,21 +474,21 @@
 											sex = v;
 											foco = 'sex';
 										}}
-										class="flex cursor-pointer flex-col items-center gap-1 px-1 py-2.5 text-caption transition-colors {sex ===
+										class="min-h-[44px] cursor-pointer px-1 py-2.5 text-caption transition-colors {sex ===
 										v
 											? 'bg-brand text-on-brand'
 											: 'text-ink-600 hover:bg-ink-200 hover:text-ink-900'}"
 									>
-										<Icono size={16} strokeWidth={1.75} />
 										{etiqueta}
 									</button>
 								{/each}
 							</div>
 						</div>
+
 						<div role="radiogroup" aria-label="Tipo de cuenta">
 							<p class="mb-1.5 text-caption font-medium">Tipo de cuenta</p>
-							<div class="grid grid-cols-2 border border-ink-300" role="presentation">
-								{#each [{ v: 'persona', etiqueta: 'Persona' }, { v: 'empresa', etiqueta: 'Empresa' }] as { v, etiqueta }}
+							<div class="grid grid-cols-2 gap-2" role="presentation">
+								{#each [{ v: 'persona', titulo: 'Persona', ayuda: 'Para vos.' }, { v: 'empresa', titulo: 'Empresa o club', ayuda: 'Negocios e instituciones.' }] as { v, titulo, ayuda }}
 									<button
 										type="button"
 										role="radio"
@@ -451,60 +496,66 @@
 										onclick={() => {
 											tipoCuenta = v as 'persona' | 'empresa';
 										}}
-										class="flex cursor-pointer flex-col items-center gap-1 px-1 py-2.5 text-caption transition-colors {tipoCuenta ===
+										class="min-h-[44px] cursor-pointer border px-3 py-2.5 text-left transition-colors {tipoCuenta ===
 										v
-											? 'bg-brand text-on-brand'
-											: 'text-ink-600 hover:bg-ink-200 hover:text-ink-900'}"
+											? 'border-ink-900 bg-brand text-on-brand'
+											: 'border-ink-300 text-ink-600 hover:border-ink-600'}"
 									>
-										{etiqueta}
+										<span class="block text-body font-semibold">{titulo}</span>
+										<span class="block text-caption opacity-80">{ayuda}</span>
 									</button>
 								{/each}
 							</div>
-							<p class="mt-1.5 text-caption text-ink-600">
-								Empresa es para negocios, clubes e instituciones.
-							</p>
 						</div>
-					</div>
-				</div>
 
-				{#if error}
-					<ErrorBanner message={error} />
+						<fieldset>
+							<legend class="sr-only">Términos</legend>
+							<label
+								class="flex min-h-[44px] cursor-pointer items-start gap-2 text-body"
+								data-campo="legales"
+								tabindex="-1"
+							>
+								<input type="checkbox" bind:checked={aceptaTerminos} class="mt-1" />
+								<span>
+									Acepto los <a href="/terminos" class="underline hover:text-brand">Términos</a>
+									y la
+									<a href="/privacidad" class="underline hover:text-brand"
+										>Política de privacidad</a
+									>.
+								</span>
+							</label>
+							<label class="flex min-h-[44px] cursor-pointer items-start gap-2 text-body">
+								<input type="checkbox" bind:checked={mayor13} class="mt-1" />
+								<span>Declaro que tengo 13 años o más.</span>
+							</label>
+							{#if errores.legales}
+								<p role="alert" class="text-body text-danger">{errores.legales}</p>
+							{/if}
+						</fieldset>
+
+						<div class="lg:static sticky bottom-0 -mx-6 bg-paper px-6 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:-mx-8 sm:px-8">
+							<Button
+								variant="brand"
+								size="md"
+								type="submit"
+								loading={cargando}
+								disabled={cargando}
+								class="min-h-[44px] w-full"
+							>
+								{cargando ? 'Creando…' : 'Crear cuenta'}
+							</Button>
+						</div>
+					</form>
 				{/if}
-
-				<fieldset class="space-y-2 border-t border-ink-300 pt-4">
-					<legend class="type-kicker pb-1">Legales</legend>
-					<label class="flex min-h-[44px] cursor-pointer items-start gap-2 text-body">
-						<input type="checkbox" bind:checked={aceptaTerminos} class="mt-1" />
-						<span>
-							Acepto los <a href="/terminos" class="underline hover:text-brand">Términos de uso</a>,
-							la <a href="/privacidad" class="underline hover:text-brand">Política de privacidad</a>
-							y las <a href="/normas" class="underline hover:text-brand">Normas de la comunidad</a>.
-						</span>
-					</label>
-					<label class="flex min-h-[44px] cursor-pointer items-start gap-2 text-body">
-						<input type="checkbox" bind:checked={mayor13} class="mt-1" />
-						<span>Declaro que tengo 13 años o más.</span>
-					</label>
-					{#if errores.legales}
-						<p role="alert" class="text-body text-danger">{errores.legales}</p>
-					{/if}
-				</fieldset>
-
-				<Button
-					variant="brand"
-					size="md"
-					type="submit"
-					loading={cargando}
-					disabled={cargando}
-					class="min-h-[44px] w-full"
-				>
-					{cargando ? 'Creando…' : 'Crear cuenta'}
-				</Button>
-
-				<p class="text-center text-body">
-					¿Ya tenés cuenta? <a href="/login" class="underline hover:text-brand">Iniciá sesión</a>
-				</p>
-			</form>
+			</section>
 		</div>
-	{/if}
-</main>
+	</main>
+
+	<!-- BI / BC (BD vacía) -->
+	<footer class="mx-auto grid w-full max-w-6xl grid-cols-1 gap-2 px-4 pb-6 sm:grid-cols-[1fr_auto]">
+		<a href="/ayuda" class="text-body text-ink-600 underline hover:text-brand">Ayuda</a>
+		<p class="text-caption text-ink-600">
+			Al registrarte recibirás un código para verificar tu email.
+		</p>
+	</footer>
+</div>

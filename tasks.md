@@ -2600,7 +2600,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UI-02 — Registro (`/register`)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-01, AUTH-02, DIS-03
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-01, AUTH-02, DIS-03
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** formulario básico; sin indicador de fuerza de contraseña ni ayuda en línea; los errores llegan del servidor sin situarse en el campo.

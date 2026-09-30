@@ -65,7 +65,7 @@ export function describirErrorRegistro(e: unknown): ErrorRegistro {
 	if (e instanceof ApiError && e.status === 409) {
 		const campo = normalizarCampo(e.field);
 		if (campo === 'username')
-			return { campo, mensaje: 'Ese usuario ya está en uso. Probá con otro.' };
+			return { campo, mensaje: 'Ese nombre de usuario ya está ocupado.' };
 		if (campo === 'email')
 			return { campo, mensaje: 'Ese email ya tiene cuenta. Probá con otro o iniciá sesión.' };
 		const mensaje = e instanceof Error ? e.message : 'No se pudo crear tu cuenta.';
@@ -77,4 +77,42 @@ export function describirErrorRegistro(e: unknown): ErrorRegistro {
 	}
 	const mensaje = e instanceof Error ? e.message : 'No se pudo crear tu cuenta.';
 	return { campo: null, mensaje };
+}
+
+/**
+ * Sugiere un nombre alternativo ante un 409 de username: sanea la base
+ * (minúsculas, sin @ ni espacios) y le agrega `_2`. Si la base queda
+ * vacía o ya termina en `_N`, igual devuelve una variante válida.
+ *
+ * @param base - Username que chocó (puede traer @ o mayúsculas).
+ * @returns Sugerencia válida de 3–30 caracteres.
+ */
+export function sugerirUsuario(base: string): string {
+	const limpio = base.replace(/^@+/, '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '_').replace(/_+/g, '_').replace(/^_+|_+$/g, '');
+	const raiz = (limpio || 'usuario').slice(0, 27);
+	const m = raiz.match(/_(\d+)$/);
+	if (m) return `${raiz.slice(0, raiz.length - m[0].length)}_${Number(m[1]) + 1}`.slice(0, 30);
+	return `${raiz}_2`;
+}
+
+/** Nivel 0–4 de la barra de fuerza del registro (4 tramos, UI-02). */
+export interface FuerzaRegistro {
+	nivel: number;
+	etiqueta: '' | 'Débil' | 'Aceptable' | 'Buena' | 'Muy buena';
+}
+
+/**
+ * Mide la fuerza solo para mostrar (nunca bloquea): sin 8 caracteres
+ * no hay veredicto; con 8+, cada grupo distinto (mayúscula, minúscula,
+ * dígito, símbolo) suma un tramo hasta 4.
+ *
+ * @param password - Contraseña a medir.
+ * @returns Nivel 0–4 y su etiqueta.
+ */
+export function fuerzaRegistro(password: string): FuerzaRegistro {
+	if (password.length < 8) return { nivel: 0, etiqueta: '' };
+	const grupos = [/[A-Z]/, /[a-z]/, /\d/, /[^A-Za-z0-9]/].filter((re) => re.test(password)).length;
+	const nivel = Math.max(1, Math.min(4, grupos)) as FuerzaRegistro['nivel'];
+	const etiqueta = (['', 'Débil', 'Aceptable', 'Buena', 'Muy buena'] as const)[nivel] as FuerzaRegistro['etiqueta'];
+	return { nivel, etiqueta };
 }
