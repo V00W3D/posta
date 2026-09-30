@@ -47,6 +47,8 @@ export const BASE_URL: string = import.meta.env.VITE_API_URL ?? 'http://127.0.0.
 export interface RequestOptions extends RequestInit {
 	/** Params serializados con URLSearchParams (números incluidos). */
 	query?: Record<string, string | number | boolean | null | undefined>;
+	/** En true, un 401 no expulsa a /login (el llamador lo maneja: p. ej. chat en detalle público). */
+	sinExpulsar?: boolean;
 }
 
 /** Rutas que nunca expulsan a /login ante 401 (login, registro y /auth/me del arranque). */
@@ -217,7 +219,7 @@ async function request<T>(path: string, init: RequestOptions = {}, body?: unknow
 	}
 	if (!res.ok) {
 		const err = await toApiError(res);
-		if (err.status === 401) expulsarSesion(path);
+		if (err.status === 401 && !init.sinExpulsar) expulsarSesion(path);
 		throw err;
 	}
 	// 204 No Content (p. ej. DELETE) no tiene cuerpo que parsear.

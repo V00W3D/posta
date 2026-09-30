@@ -11,15 +11,17 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { createResource } from '$lib/core/async.svelte';
-	import { postasApi } from '$lib/features/postas/api';
+	import { postasApi, adhesionesApi } from '$lib/features/postas/api';
+	import { ETIQUETAS_VERBO, verboResolver, verbosDe } from '$lib/domain/posta';
+	import { session } from '$lib/stores/session.svelte';
+	import Papelito from '$lib/features/postas/Papelito.svelte';
+	import ReportarModal from '$lib/features/postas/ReportarModal.svelte';
 	import { categorias } from '$lib/stores/categorias.svelte';
 	import { cargarLeaflet, iconoMarcador } from '$lib/features/mapa/leaflet';
-	import { formatoFechaSeguro, fechaPortada } from '$lib/utils/format';
+	import { fechaPortada } from '$lib/utils/format';
 	import Masthead from '$lib/features/postas/Masthead.svelte';
-	import Badge from '$lib/design-system/primitives/Badge.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
-	import ZonaBadge from '$lib/features/postas/ZonaBadge.svelte';
 	import PostaDetalles from '$lib/features/postas/PostaDetalles.svelte';
 	import PostaCharla from '$lib/features/postas/PostaCharla.svelte';
 	import { MapPin } from '@lucide/svelte';
@@ -31,7 +33,24 @@
 	const detalle = createResource(() => postasApi.detalle(id));
 
 	let posta = $derived(detalle.data);
-	let accent = $derived(posta ? categorias.acentoDe(posta.categoria) : 'var(--color-brand)');
+
+	let conteos = $state<Record<string, number>>({});
+	let mias = $state<string[]>([]);
+	let reportarRef = $state<{ abrir: () => void } | null>(null);
+	let modalReporte = $state(false);
+	let borrandose = $state(false);
+	let esMia = $derived(posta ? session.esAutor(posta.author_id) : false);
+	let etiquetaVerbo = $derived(
+		(t: string) => (ETIQUETAS_VERBO as Record<string, string>)[t] ?? t
+	);
+
+	// Propósito: espejar conteos/adhesiones de la posta cargada (mismo cableado que FeedCard).
+	$effect(() => {
+		if (posta) {
+			conteos = { ...(posta.adhesiones ?? {}) };
+			mias = [...(posta.mis_adhesiones ?? [])];
+		}
+	});
 
 	let mapaEl: HTMLDivElement | null = $state(null);
 	let mapa: { remove: () => void } | null = null;
@@ -54,6 +73,79 @@
 	});
 
 	onDestroy(() => mapa?.remove());
+
+	// Propósito: toggle de adhesión con sesión (cableado de FeedCard); sin sesión va a /login.
+	async function toggleAdhesion(tipo: string) {
+		if (!posta) return;
+		if (!session.autenticado) {
+			await goto('/login');
+			return;
+		}
+		try {
+			if (mias.includes(tipo)) {
+				await adhesionesApi.sacar(posta.id, tipo);
+				mias = mias.filter((x) => x !== tipo);
+				conteos = { ...conteos, [tipo]: Math.max(0, (conteos[tipo] ?? 0) - 1) };
+			} else {
+				await adhesionesApi.adherir(posta.id, tipo);
+				mias = [...mias, tipo];
+				conteos = { ...conteos, [tipo]: (conteos[tipo] ?? 0) + 1 };
+			}
+		} catch (e) {
+			toast.show('error', e instanceof Error ? e.message : 'No se pudo registrar');
+		}
+	}
+
+	// Propósito: `mas` abre el verbo extra cuando hay más de 2 (igual que FeedCard).
+	function masVerbos() {
+		if (!posta) return;
+		const extras = verbosDe(posta.categoria).slice(2);
+		if (extras.length > 0) void toggleAdhesion(extras[0]);
+		else void goto(`/postas/${posta.id}`);
+	}
+
+	// Propósito: guardar idempotente con sesión (cableado de FeedCard).
+	async function guardar() {
+		if (!posta) return;
+		if (!session.autenticado) {
+			await goto('/login');
+			return;
+		}
+		try {
+			if (posta.guardada) await postasApi.desguardar(posta.id);
+			else await postasApi.guardar(posta.id);
+			posta.guardada = !posta.guardada;
+		} catch (e) {
+			toast.show('error', e instanceof Error ? e.message : 'No se pudo guardar');
+		}
+	}
+
+	// Propósito: resolver idempotente del autor; ante éxito recarga el detalle.
+	async function resolver() {
+		if (!posta) return;
+		try {
+			await postasApi.resolver(posta.id);
+			toast.show('success', `${verboResolver(posta.categoria)} — listo`);
+			await detalle.reload();
+		} catch (e) {
+			toast.show('error', e instanceof Error ? e.message : 'No se pudo resolver');
+		}
+	}
+
+	// Propósito: borrar pide confirmación y vuelve al feed (solo autor).
+	async function borrar() {
+		if (!posta) return;
+		if (!confirm(`¿Borrar «${posta.titulo}»?`)) return;
+		borrandose = true;
+		try {
+			await postasApi.borrar(posta.id);
+			toast.show('success', 'Posta borrada');
+			await goto('/feed');
+		} catch (e) {
+			borrandose = false;
+			toast.show('error', e instanceof Error ? e.message : 'No se pudo borrar');
+		}
+	}
 
 	// Propósito: copiar el enlace compartible (tarjeta OG) y avisar con toast;
 	// si el dispositivo ofrece menú nativo, se usa en el otro botón.
@@ -115,48 +207,43 @@
 		onreintentar={() => detalle.reload()}
 	>
 		{#if posta}
-		<article
-			class="mt-6 border border-ink-200 bg-paper-raised px-6 pt-6 pb-5"
-			style="border-top: 2px solid {accent}; border-radius: var(--radius-xs);"
-		>
-			<div class="mb-3 flex items-center gap-2">
-				<Badge color={accent}>{categorias.etiquetaDe(posta.categoria)}</Badge>
-				{#if posta.resolved}
-					<Badge color="var(--color-success)">Resuelta</Badge>
-				{/if}
-			</div>
-			<h1 class="font-display text-3xl font-semibold text-ink-900">{posta.titulo}</h1>
-			{#if posta.foto}
-				<img
-					src={posta.foto}
-					alt={posta.titulo}
-					width="768"
-					height="432"
-					class="mt-4 aspect-video w-full border border-ink-200 object-cover"
-				/>
-			{/if}
-			{#if posta.cuerpo}
-				<p class="mt-3 text-body leading-relaxed whitespace-pre-wrap text-ink-700">
-					{posta.cuerpo}
-				</p>
-			{/if}
-			<footer
-				class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-ink-200 pt-3 text-caption text-ink-600"
+		<div class="mt-6">
+			<Papelito
+				{posta}
+				tamano="completo"
+				guardada={posta.guardada}
+				{borrandose}
+				{esMia}
+				misAdhesiones={mias}
+				{conteos}
+				verbosEtiqueta={etiquetaVerbo}
+				onadherir={(t) => void toggleAdhesion(t)}
+				onmas={masVerbos}
+				onguardar={() => void guardar()}
+				oncompartir={() => void compartirNativo()}
+				onreportar={() => reportarRef?.abrir()}
+				oneditar={() => void goto(`/postas/${posta.id}?editar=1`)}
+				onborrar={() => void borrar()}
+				onautor={() => void goto(`/user/${posta.author_username}`)}
+			/>
+		</div>
+		{#if esMia && !posta.resolved}
+			<button
+				type="button"
+				class="mt-2 inline-flex min-h-[44px] items-center px-3 text-body font-semibold text-ink-700"
+				onclick={() => void resolver()}
+				aria-label={`${verboResolver(posta.categoria)} la posta «${posta.titulo}»`}
 			>
-				{#if posta.grupo_nombre}
-					<span>{posta.grupo_nombre} por {posta.author_username}</span>
-				{:else}
-					<span>{posta.author_username}</span>
-				{/if}
-				<span>·</span>
-				<ZonaBadge zone={posta.zone} />
-				<span>·</span>
-				<time datetime={posta.created_at}>{formatoFechaSeguro(posta.created_at)}</time>
-				{#if posta.editada}<span>·</span><span>editada</span>{/if}
-				<span>·</span>
-				<span>{posta.vistas ?? 0} vistas</span>
-			</footer>
-		</article>
+				{verboResolver(posta.categoria)}
+			</button>
+		{/if}
+		<ReportarModal
+			bind:this={reportarRef}
+			bind:open={modalReporte}
+			objetoTipo="posta"
+			objetoId={posta.id}
+			titulo="Reportar posta"
+		/>
 
 		<PostaDetalles items={posta.items ?? []} />
 

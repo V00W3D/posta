@@ -11,8 +11,7 @@ const SRC = join(__dirname, '..', '..');
 const PERMITIDOS = [
 	'lib/design-system/primitives/EstadoVista.svelte',
 	'lib/design-system/primitives/Skeleton.svelte',
-	'routes/_diseno/+page.svelte',
-	'lib/features/world/FeedCardCuerpo.svelte'
+	'routes/_diseno/+page.svelte'
 ];
 
 function sveltes(dir: string): string[] {

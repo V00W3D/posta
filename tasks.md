@@ -2397,7 +2397,9 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### DIS-04 — El papelito (tarjeta de posta)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** DIS-01, DIS-03
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** DIS-01, DIS-03
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Se completa después con (Ext):** POST-07
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Se completa después con (Ext):** POST-07
 

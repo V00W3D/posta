@@ -77,9 +77,11 @@ export const adhesionesApi = {
 
 /** Chat por posta: feed cronológico, alta con detecciones y encuentro. */
 export const mensajesApi = {
-	/** Lista los mensajes en orden cronológico (requiere sesión; nuevos al final). */
+	/** Lista los mensajes en orden cronológico (requiere sesión para escribir; leer tolera 401 sin expulsar). */
 	listar: (id: string, limit = 50, offset = 0): Promise<PostaMensaje[]> =>
-		http.get<PostaMensaje[]>(`/postas/${id}/mensajes?limit=${limit}&offset=${offset}`),
+		http.get<PostaMensaje[]>(`/postas/${id}/mensajes?limit=${limit}&offset=${offset}`, {
+			sinExpulsar: true
+		}),
 
 	/** Guarda un mensaje; responde el mensaje más las detecciones del lector. */
 	crear: (id: string, cuerpo: string): Promise<CrearMensajeOutput> =>
