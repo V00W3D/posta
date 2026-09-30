@@ -30,6 +30,8 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 		esquema: PlantillaItem[];
 		opcionesCategoria: Array<{ value: string; label: string }>;
 		oncategoria: (slug: string) => void;
+		/** Grupo fijo (publicar como grupo): muestra leyenda en vez del input. */
+		grupoFijo?: string | null;
 	}
 
 	let {
@@ -44,7 +46,8 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 		extras = $bindable({}),
 		esquema,
 		opcionesCategoria,
-		oncategoria
+		oncategoria,
+		grupoFijo = null
 	}: Props = $props();
 
 	/** Tipo de input HTML según el kind de la plantilla. */
@@ -78,11 +81,17 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 		required
 	/>
 
-	<Input
-		label="Publicar como (grupo, opcional)"
-		bind:value={grupoSlug}
-		placeholder="slug-del-grupo (vacío = a mi nombre)"
-	/>
+	{#if grupoFijo}
+		<p class="rounded-md bg-ink-100 px-3 py-2 text-body font-bold text-ink-900">
+			Se publica como @{grupoFijo}
+		</p>
+	{:else}
+		<Input
+			label="Publicar como (grupo, opcional)"
+			bind:value={grupoSlug}
+			placeholder="slug-del-grupo (vacío = a mi nombre)"
+		/>
+	{/if}
 
 	<Textarea
 		label="Cuerpo (opcional)"

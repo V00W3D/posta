@@ -1,0 +1,61 @@
+// TYPE: Functional
+// ROLE: Tests de la lógica pura del panel admin.
+// RESPONSIBILITY: Rango, filtros locales, teclado y ?tab= del panel.
+// MAIN OPERATION: Suite vitest de logica.ts (sin DOM ni red).
+
+import { describe, expect, it } from 'vitest';
+import { filtrarUsuariosLocal, moverIndice, pestanaDesdeParam, rangoMostrado } from './logica';
+
+describe('rangoMostrado', () => {
+	it('primera página llena dice 1–25', () => {
+		expect(rangoMostrado(0, 25)).toBe('Mostrando 1–25');
+	});
+	it('segunda página suma el offset', () => {
+		expect(rangoMostrado(25, 10)).toBe('Mostrando 26–35');
+	});
+	it('sin filas dice 0', () => {
+		expect(rangoMostrado(0, 0)).toBe('Mostrando 0');
+	});
+});
+
+describe('filtrarUsuariosLocal', () => {
+	const filas = [
+		{ tipo_cuenta: 'persona', created_at: '2026-09-01T10:00:00Z' },
+		{ tipo_cuenta: 'empresa', created_at: '2026-09-20T10:00:00Z' },
+		{ tipo_cuenta: 'persona', created_at: '2026-09-28T10:00:00Z' }
+	];
+	it('filtra por tipo de cuenta', () => {
+		expect(filtrarUsuariosLocal(filas, { tipo: 'empresa', altaDesde: '', altaHasta: '' })).toHaveLength(1);
+	});
+	it('filtra por rango de alta', () => {
+		const r = filtrarUsuariosLocal(filas, { tipo: '', altaDesde: '2026-09-10', altaHasta: '2026-09-25' });
+		expect(r).toHaveLength(1);
+	});
+	it('sin filtros devuelve todo', () => {
+		expect(filtrarUsuariosLocal(filas, { tipo: '', altaDesde: '', altaHasta: '' })).toHaveLength(3);
+	});
+	it('rango invertido no deja pasar nada', () => {
+		const r = filtrarUsuariosLocal(filas, { tipo: '', altaDesde: '2026-09-25', altaHasta: '2026-09-10' });
+		expect(r).toHaveLength(0);
+	});
+});
+
+describe('moverIndice', () => {
+	it('baja y sube acotado a la tabla', () => {
+		expect(moverIndice(0, 1, 5)).toBe(1);
+		expect(moverIndice(0, -1, 5)).toBe(0);
+		expect(moverIndice(4, 1, 5)).toBe(4);
+	});
+	it('sin filas devuelve -1', () => {
+		expect(moverIndice(0, 1, 0)).toBe(-1);
+	});
+});
+
+describe('pestanaDesdeParam', () => {
+	it('acepta reportes y auditoria, el resto cae a usuarios', () => {
+		expect(pestanaDesdeParam('reportes')).toBe('reportes');
+		expect(pestanaDesdeParam('auditoria')).toBe('auditoria');
+		expect(pestanaDesdeParam(null)).toBe('usuarios');
+		expect(pestanaDesdeParam('root')).toBe('usuarios');
+	});
+});

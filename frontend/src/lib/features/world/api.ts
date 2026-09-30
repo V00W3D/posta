@@ -167,8 +167,18 @@ export const worldApi = {
 	sugerencias: (): Promise<Parcela[]> =>
 		http.get<Parcela[]>('/mapa/sugerencias').catch(() => []),
 
+	/** Crear un grupo (requiere sesión; 201 con el slug). */
+	crearGrupo: (input: {
+		slug: string;
+		nombre: string;
+		bio?: string;
+		foto_url?: string;
+		tipo?: string;
+		visibilidad?: string;
+	}): Promise<{ slug: string }> => http.post<{ slug: string }>('/grupos', input),
+
 	/** Grupo público por slug (reusa la vista de perfil). */
-	grupoDe: (slug: string): Promise<PerfilPublico & { slug: string; nombre: string; tipo?: string; plot?: { x: number; y: number } | null }> =>
+	grupoDe: (slug: string): Promise<PerfilPublico & { id?: string; slug: string; nombre: string; tipo?: string; visibilidad?: string; plot?: { x: number; y: number } | null }> =>
 		http.get(`/grupos/${encodeURIComponent(slug)}`),
 
 	/** Mi vínculo con el grupo (requiere sesión; null = sin vínculo). */

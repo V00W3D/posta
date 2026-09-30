@@ -1,43 +1,86 @@
 <script lang="ts">
 	/**
 	 * @component GrupoPage
-	 * @description Página pública del grupo: reusa la vista de perfil
-	 *              (nombre visible, foto, bio, atributos visibles y parcela).
-	 *              404 honesto si no existe o fue dado de baja.
+	 * @description Grupo por zonas (UI-15): AI Volver / AD unirse+⋯, CI
+	 *              cabecera (foto96+nombre+@slug+contadores) + tabs
+	 *              Postas/Miembros/Acerca de, CC postas (grupo como autor +
+	 *              "publicó @x") + Publicar-como-grupo + miembros, CD caja
+	 *              (minimapa+Ver ciudad) + tipo + destacados. 404 honesto si
+	 *              no existe o fue dado de baja. La gestión solo existe en el
+	 *              DOM con permiso (puedeGestionar).
 	 */
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { worldApi } from '$lib/features/world/api';
+	import type { Posta } from '$lib/domain/posta';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Menu from '$lib/design-system/primitives/Menu.svelte';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
-	import PerfilVista from '$lib/features/world/PerfilVista.svelte';
+	import FeedCard from '$lib/features/world/FeedCard.svelte';
+	import PostaForm from '$lib/features/postas/PostaForm.svelte';
+	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import SubirFoto from '$lib/features/medios/SubirFoto.svelte';
 	import ReportarModal from '$lib/features/postas/ReportarModal.svelte';
+	import { urlSegura } from '$lib/utils/format';
+	import {
+		etiquetaAccionPrincipal,
+		etiquetaRol,
+		puedeGestionar,
+		puedePublicar
+	} from '../../grupos/grupoUi';
+
+	const LOTE = 20;
+	type Pestana = 'postas' | 'miembros' | 'acerca';
 
 	let slug = $derived(page.params.slug ?? '');
 	let grupo = $state<Awaited<ReturnType<typeof worldApi.grupoDe>> | null>(null);
-	let modalReporte = $state(false);
-	let reportarRef = $state<{ abrir: () => void } | null>(null);
 	let cargando = $state(true);
 	let noExiste = $state(false);
 	let falloRed = $state(false);
 	let membresia = $state<{ rol: string; estado: string } | null>(null);
 	let miembros = $state<Array<{ username: string; rol: string; estado: string }>>([]);
+	let miembrosDenegado = $state(false);
+	let postas: Posta[] = $state([]);
+	let cargandoPostas = $state(true);
+	let hayMas = $state(true);
+	let cargandoMas = $state(false);
+	let pestana: Pestana = $state('postas');
+	let publicando = $state(false);
 	let gestionando = $state(false);
 	let invitarNombre = $state('');
 	let transferirNombre = $state('');
 	let accionando = $state(false);
 	let fotoGrupo = $state('');
+	let modalReporte = $state(false);
+	let reportarRef = $state<{ abrir: () => void } | null>(null);
+	let menuMiembro = $state(false);
 
+	let foto = $derived(urlSegura(grupo?.foto_url ?? null));
+	let inicial = $derived((grupo?.nombre ?? slug).trim().charAt(0).toUpperCase() || '?');
+	let esPrivado = $derived(
+		(grupo as { visibilidad?: string } | null)?.visibilidad === 'privado' ||
+			(grupo as { visibilidad?: string } | null)?.visibilidad === 'private'
+	);
+	let soyMiembro = $derived(membresia?.estado === 'activo');
+	let gestiono = $derived(puedeGestionar(membresia, session.rol === 'admin'));
+	let puedoPublicar = $derived(puedePublicar(membresia) || session.rol === 'admin');
+	let destacados = $derived(miembros.filter((m) => m.estado === 'activo').slice(0, 5));
+	let accionPrincipal = $derived(etiquetaAccionPrincipal(membresia));
+
+	// Propósito: 404 honesto (no existe/dado de baja) vs reintento (red);
+	// con sesión trae además el vínculo propio.
 	async function cargar() {
 		cargando = true;
 		noExiste = false;
 		falloRed = false;
 		try {
 			grupo = await worldApi.grupoDe(slug);
+			fotoGrupo = grupo.foto_url ?? '';
+			if (session.autenticado) await cargarMembresia();
+			void cargarPostas();
 		} catch (e) {
 			grupo = null;
 			if (e instanceof Error && 'status' in e && (e as { status: number }).status === 404)
@@ -46,8 +89,6 @@
 		} finally {
 			cargando = false;
 		}
-		if (grupo && session.autenticado) await cargarMembresia();
-		if (grupo) fotoGrupo = grupo.foto_url ?? '';
 	}
 
 	// Propósito: traer el vínculo propio y, si gestiona, la lista de miembros.
@@ -58,12 +99,45 @@
 		} catch {
 			membresia = null;
 		}
-		if (membresia?.estado === 'activo' && (membresia.rol === 'owner' || membresia.rol === 'admin')) {
-			try {
-				miembros = await worldApi.miembrosDe(slug);
-			} catch {
-				miembros = [];
-			}
+		if (gestiono) await cargarMiembros();
+	}
+
+	// Propósito: la lista de miembros es solo de gestores; un 403 ajeno no es error.
+	async function cargarMiembros() {
+		miembrosDenegado = false;
+		try {
+			miembros = await worldApi.miembrosDe(slug);
+		} catch (e) {
+			miembros = [];
+			if (e instanceof Error && 'status' in e && (e as { status: number }).status === 403)
+				miembrosDenegado = true;
+		}
+	}
+
+	// Propósito: las postas del grupo salen de buscarPostas (?grupo=) paginado.
+	async function cargarPostas() {
+		cargandoPostas = true;
+		try {
+			postas = await worldApi.feed(LOTE, 0, { grupo: slug });
+			hayMas = postas.length === LOTE;
+		} catch {
+			postas = [];
+			hayMas = false;
+		} finally {
+			cargandoPostas = false;
+		}
+	}
+
+	// Propósito: trae la página siguiente sin duplicar; BC muestra el fin.
+	async function cargarMas() {
+		if (cargandoMas || !hayMas) return;
+		cargandoMas = true;
+		try {
+			const lote = await worldApi.feed(LOTE, postas.length, { grupo: slug });
+			postas = [...postas, ...lote];
+			hayMas = lote.length === LOTE;
+		} finally {
+			cargandoMas = false;
 		}
 	}
 
@@ -80,94 +154,415 @@
 		}
 	}
 
+	// Propósito: acción principal según vínculo (unirse / aceptar / salir).
+	function accionPrincipalClick() {
+		if (!session.autenticado) {
+			void goto(`/login?redirect=/grupo/${slug}`);
+			return;
+		}
+		if (!membresia)
+			return correr(() => worldApi.solicitarGrupo(slug), 'Solicitud enviada', 'No se pudo enviar la solicitud');
+		if (membresia.estado === 'invitado')
+			return correr(() => worldApi.aceptarInvitacion(slug), 'Bienvenidx al grupo', 'No se pudo aceptar');
+		if (membresia.estado === 'activo')
+			return correr(() => worldApi.salirGrupo(slug), 'Saliste del grupo', 'No se pudo salir');
+	}
+
+	// Propósito: compartir copia el enlace; si falla, avisa sin romper nada.
+	async function compartir() {
+		const url = `${window.location.origin}/grupo/${slug}`;
+		try {
+			await navigator.clipboard.writeText(url);
+			toast.show('success', 'Enlace copiado');
+		} catch {
+			toast.show('error', 'No se pudo copiar el enlace');
+		}
+	}
+
 	onMount(() => void cargar());
 </script>
 
 <svelte:head><title>Grupo {slug} — Posta</title></svelte:head>
 
-<main class="mx-auto w-full max-w-xl px-3 py-4">
-	<button type="button" class="cursor-pointer text-caption font-bold underline hover:text-brand" onclick={() => goto('/mapa')}>
-		← Volver al mapa
-	</button>
+{#if cargando}
+	<!-- Esqueleto de cabecera + 2 papelitos (UI-15). -->
+	<main class="mx-auto w-full max-w-5xl animate-pulse px-3 py-4" aria-label="Cargando grupo">
+		<div class="flex items-center justify-between">
+			<div class="h-5 w-20 rounded bg-ink-200"></div>
+			<div class="flex gap-2">
+				<div class="h-9 w-24 rounded bg-ink-200"></div>
+				<div class="h-9 w-9 rounded-full bg-ink-200"></div>
+			</div>
+		</div>
+		<div class="mt-4 flex items-center gap-4">
+			<div class="h-24 w-24 shrink-0 rounded-full bg-ink-200"></div>
+			<div class="flex-1 space-y-2">
+				<div class="h-6 w-2/3 rounded bg-ink-200"></div>
+				<div class="h-4 w-1/3 rounded bg-ink-200"></div>
+			</div>
+		</div>
+		<div class="mx-auto mt-6 max-w-[560px] space-y-3">
+			<div class="h-40 rounded-md bg-ink-200"></div>
+			<div class="h-40 rounded-md bg-ink-200"></div>
+		</div>
+	</main>
+{:else}
 	<EstadoVista
-		cargando={cargando}
-		error={falloRed ? 'No se pudo cargar el grupo.' : null}
+		cargando={false}
+		error={falloRed ? 'No se pudo cargar el grupo. Revisá tu conexión y probá de nuevo.' : null}
 		vacio={noExiste || !grupo}
 		tituloVacio="Acá no hay ningún grupo"
-		textoVacio="Revisá cómo está escrito o recorré el mapa."
+		textoVacio="Puede que lo hayan dado de baja o que esté mal escrito. Revisá el nombre o recorré el mapa."
 		etiquetaAccionVacio="Recorrer el mapa"
 		onaccionVacio={() => goto('/mapa')}
 		onreintentar={() => cargar()}
 	>
 		{#if grupo}
-		<PerfilVista
-			titulo={grupo.nombre}
-			subtitulo={grupo.slug}
-			foto_url={grupo.foto_url}
-			bio={grupo.bio}
-			atributos={grupo.atributos}
-			insignia="grupo"
-		/>
-		<section class="mt-3" aria-label="Membresía del grupo">
-			{#if session.autenticado}
-				<div class="mt-2 flex flex-wrap items-center gap-2">
+			<main class="mx-auto w-full max-w-5xl px-3 py-4">
+				<!-- AI / AD: Volver + acción principal + ⋯ -->
+				<div class="flex min-h-[44px] flex-wrap items-center justify-between gap-2">
 					<button
 						type="button"
-						class="min-h-[44px] cursor-pointer px-2 text-caption font-bold underline hover:text-brand"
-						onclick={() => reportarRef?.abrir()}
+						class="min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
+						onclick={() => goto('/mapa')}
 					>
-						Reportar grupo
+						← Volver
 					</button>
+					<div class="flex items-center gap-2">
+						{#if membresia?.estado === 'activo'}
+							<div class="relative">
+								<Button variant="secondary" disabled={accionando} onclick={() => (menuMiembro = !menuMiembro)} aria-expanded={menuMiembro}>
+									Miembro ✓ ▾
+								</Button>
+								{#if menuMiembro}
+									<div class="absolute right-0 z-10 mt-1 w-52 rounded-md border border-ink-300 bg-paper-raised p-1 shadow-lg" role="menu">
+										<button
+											type="button"
+											role="menuitem"
+											class="block min-h-[44px] w-full cursor-pointer rounded px-3 py-2 text-left text-body font-semibold text-danger hover:bg-danger hover:text-white"
+											onclick={() => {
+												menuMiembro = false;
+												correr(() => worldApi.salirGrupo(slug), 'Saliste del grupo', 'No se pudo salir');
+											}}
+										>
+											Salir del grupo
+										</button>
+									</div>
+								{/if}
+							</div>
+						{:else}
+							<Button
+								variant="brand"
+								disabled={accionando || membresia?.estado === 'solicitud'}
+								onclick={accionPrincipalClick}
+							>
+								{esPrivado && !membresia ? 'Solicitar unirme' : accionPrincipal}
+							</Button>
+						{/if}
+						<Menu
+							etiquetaBoton="⋯"
+							ariaLabel="Opciones del grupo"
+							items={[
+								{ etiqueta: 'Compartir', accion: compartir },
+								{ etiqueta: 'Reportar', accion: () => reportarRef?.abrir() },
+								...(gestiono
+									? [{ etiqueta: 'Administrar', accion: () => (gestionando = !gestionando) }]
+									: [])
+							]}
+						/>
+					</div>
 				</div>
-				<div class="mt-4 flex flex-wrap items-center gap-2">
-					{#if !membresia}
-						<Button variant="brand" disabled={accionando} onclick={() => correr(() => worldApi.solicitarGrupo(slug), 'Solicitud enviada', 'No se pudo enviar la solicitud')}>Unirme</Button>
-					{:else if membresia.estado === 'solicitud'}
-						<p class="text-caption text-ink-600">Solicitud pendiente de aprobación.</p>
-					{:else if membresia.estado === 'invitado'}
-						<Button variant="brand" disabled={accionando} onclick={() => correr(() => worldApi.aceptarInvitacion(slug), 'Bienvenidx al grupo', 'No se pudo aceptar')}>Aceptar invitación</Button>
-					{:else if membresia.rol === 'owner' || membresia.rol === 'admin'}
-						<Button variant="secondary" onclick={() => (gestionando = !gestionando)}>{gestionando ? 'Ocultar gestión' : 'Gestionar miembros'}</Button>
-						<Button variant="ghost" disabled={accionando} onclick={() => correr(() => worldApi.salirGrupo(slug), 'Saliste del grupo', 'No se pudo salir')}>Salir</Button>
-					{:else}
-						<Button variant="ghost" disabled={accionando} onclick={() => correr(() => worldApi.salirGrupo(slug), 'Saliste del grupo', 'No se pudo salir')}>Salir</Button>
-					{/if}
-				</div>
-				{#if gestionando && membresia?.estado === 'activo' && (membresia.rol === 'owner' || membresia.rol === 'admin')}
-					<section class="mt-3 rounded-md border border-ink-300 bg-paper p-4" aria-label="Foto del grupo">
-						<h3 class="font-display text-sm font-bold text-ink-900">Foto del grupo</h3>
-						<div class="mt-2">
-							<SubirFoto value={fotoGrupo} onchange={(u) => (fotoGrupo = u)} />
-						</div>
-						<div class="mt-2">
-							<Button variant="secondary" disabled={accionando} onclick={() => correr(() => worldApi.fotoGrupo(slug, fotoGrupo).then(() => cargar()), 'Foto del grupo guardada', 'No se pudo guardar la foto')}>Guardar foto</Button>
+
+				{#if esPrivado && !soyMiembro}
+					<!-- Grupo privado sin ser miembro: cabecera + candado + solicitar. -->
+					<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-5 text-center" aria-label="Grupo privado">
+						<h1 class="font-display text-2xl font-black text-ink-900">{grupo.nombre}</h1>
+						<p class="text-body text-ink-600">@{grupo.slug}</p>
+						<p class="mt-4 text-6xl" aria-hidden="true">🔒</p>
+						<p class="mt-2 font-bold text-body text-ink-900">Grupo privado</p>
+						<p class="mt-1 text-body text-ink-700">Solo los miembros ven sus papelitos.</p>
+						<div class="mt-4 flex justify-center">
+							<Button variant="brand" disabled={accionando || membresia?.estado === 'solicitud'} onclick={accionPrincipalClick}>
+								{membresia?.estado === 'solicitud' ? 'Solicitud enviada' : 'Solicitar unirme'}
+							</Button>
 						</div>
 					</section>
-					<section class="mt-3 rounded-md border border-ink-300 bg-paper p-4" aria-label="Gestionar miembros">
-						<form class="flex gap-2" onsubmit={(e) => { e.preventDefault(); const n = invitarNombre.trim(); if (n) correr(() => worldApi.invitarA(slug, n).then(async () => { invitarNombre = ''; miembros = await worldApi.miembrosDe(slug); }), 'Invitación enviada', 'No se pudo invitar'); }}>
+				{:else}
+					<div class="mt-4 gap-6 lg:grid lg:grid-cols-[1fr_320px]">
+						<div class="min-w-0">
+							<!-- CI: cabecera del grupo -->
+							<section class="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left" aria-label="Cabecera del grupo">
+								{#if foto}
+									<img
+										src={foto}
+										alt="Foto de {grupo.nombre}"
+										class="h-24 w-24 shrink-0 rounded-full border-2 border-ink-900 object-cover"
+									/>
+								{:else}
+									<span
+										class="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-2 border-ink-900 bg-ink-900 font-display text-4xl font-black text-white"
+										aria-hidden="true"
+									>
+										{inicial}
+									</span>
+								{/if}
+								<div class="min-w-0 flex-1">
+									<h1 class="flex flex-wrap items-center justify-center gap-1.5 font-display text-display-lg font-black text-ink-900 sm:justify-start">
+										{grupo.nombre}
+										<span class="rounded-full bg-ink-900 px-1.5 py-0.5 text-caption font-bold text-white" title="Grupo">Grupo</span>
+									</h1>
+									<p class="text-body text-ink-600">@{grupo.slug}</p>
+									{#if grupo.bio?.trim()}
+										<p class="mt-1 max-w-[60ch] text-body break-words whitespace-pre-line text-ink-800">{grupo.bio.trim()}</p>
+									{/if}
+									<p class="mt-2 flex items-center justify-center gap-1 text-body sm:justify-start" role="group" aria-label="Contadores">
+										{#if miembros.length > 0}
+											<strong>{miembros.filter((m) => m.estado === 'activo').length}</strong> miembros
+											<span aria-hidden="true">·</span>
+										{/if}
+										<strong>{postas.length}</strong> postas
+									</p>
+								</div>
+							</section>
+
+							<!-- CC: pestañas pegajosas -->
+							<div class="sticky top-0 z-10 -mx-3 mt-4 border-y border-ink-200 bg-paper px-3" role="tablist" aria-label="Secciones del grupo">
+								<div class="mx-auto flex max-w-[560px] gap-1">
+									{#each [{ id: 'postas', etiqueta: 'Postas' }, { id: 'miembros', etiqueta: 'Miembros' }, { id: 'acerca', etiqueta: 'Acerca de' }] as t}
+										<button
+											type="button"
+											role="tab"
+											aria-selected={pestana === t.id}
+											class="min-h-[44px] flex-1 cursor-pointer border-b-2 px-3 text-body font-bold {pestana === t.id ? 'border-brand text-brand' : 'border-transparent text-ink-600 hover:text-ink-900'}"
+											onclick={() => (pestana = t.id as Pestana)}
+										>
+											{t.etiqueta}
+										</button>
+									{/each}
+								</div>
+							</div>
+
+							{#if pestana === 'postas'}
+								<div class="mx-auto mt-4 max-w-[560px]">
+									{#if puedoPublicar}
+										<div class="mb-3">
+											<Button variant="brand" onclick={() => (publicando = !publicando)}>
+												{publicando ? 'Cerrar' : 'Publicar como grupo'}
+											</Button>
+										</div>
+									{/if}
+									<EstadoVista
+										cargando={cargandoPostas}
+										error={null}
+										vacio={postas.length === 0}
+										tituloVacio="Sin papelitos todavía"
+										textoVacio="Este grupo todavía no publicó nada."
+									>
+										<div class="flex flex-col gap-3">
+											{#each postas as p (p.id)}
+												<figure>
+													<FeedCard posta={p} />
+													{#if p.author_username}
+														<figcaption class="mt-1 px-2 text-caption text-ink-600">
+															publicó @{p.author_username}
+														</figcaption>
+													{/if}
+												</figure>
+											{/each}
+										</div>
+									</EstadoVista>
+									{#if !cargandoPostas && postas.length > 0}
+										<div class="mt-4 text-center">
+											{#if hayMas}
+												<Button variant="ghost" disabled={cargandoMas} onclick={cargarMas}>
+													{cargandoMas ? 'Cargando…' : 'Ver más papelitos'}
+												</Button>
+											{:else}
+												<p class="text-caption text-ink-600">Ya viste todo</p>
+											{/if}
+										</div>
+									{/if}
+								</div>
+							{:else if pestana === 'miembros'}
+								<div class="mx-auto mt-4 max-w-[560px]">
+									{#if miembrosDenegado}
+										<p class="text-center text-body text-ink-600">Solo los gestores ven la lista de miembros.</p>
+									{:else if miembros.length === 0}
+										<p class="text-center text-body text-ink-600">Todavía no hay miembros para mostrar.</p>
+									{:else}
+										<ul class="flex flex-col gap-2">
+											{#each miembros as m (m.username)}
+												<li class="flex flex-wrap items-center gap-2 rounded-md border border-ink-200 bg-paper-raised px-3 py-2 text-body">
+													<span class="font-bold">{m.username}</span>
+													<span class="rounded-full bg-ink-100 px-2 py-0.5 text-caption font-bold text-ink-700">{etiquetaRol(m.rol)}</span>
+													{#if gestiono && m.username !== session.username && m.estado === 'activo'}
+														<Menu
+															etiquetaBoton="⋯"
+															ariaLabel="Administrar a {m.username}"
+															items={[
+																...(membresia?.rol === 'owner' || session.rol === 'admin'
+																	? [
+																			{
+																				etiqueta: m.rol === 'admin' ? 'Quitar admin' : 'Hacer admin',
+																				accion: () =>
+																					correr(
+																						() =>
+																							worldApi
+																								.rolDe(slug, m.username, m.rol === 'admin' ? 'miembro' : 'admin')
+																								.then(() => cargarMiembros()),
+																						'Rol cambiado',
+																						'No se pudo cambiar el rol'
+																					)
+																			}
+																		]
+																	: []),
+																{
+																	etiqueta: 'Quitar del grupo',
+																	peligro: true,
+																	accion: () =>
+																		correr(
+																			() => worldApi.quitarDe(slug, m.username).then(() => cargarMiembros()),
+																			'Miembro quitadx',
+																			'No se pudo quitar'
+																		)
+																}
+															]}
+														/>
+													{/if}
+													{#if gestiono && m.estado !== 'activo'}
+														<Button
+															variant="brand"
+															disabled={accionando}
+															onclick={() => correr(() => worldApi.aceptarA(slug, m.username).then(() => cargarMiembros()), 'Aceptadx', 'No se pudo aceptar')}
+														>
+															Aceptar
+														</Button>
+														<Button
+															variant="ghost"
+															disabled={accionando}
+															onclick={() => correr(() => worldApi.rechazarA(slug, m.username).then(() => cargarMiembros()), 'Rechazadx', 'No se pudo rechazar')}
+														>
+															Rechazar
+														</Button>
+													{/if}
+												</li>
+											{/each}
+										</ul>
+									{/if}
+								</div>
+							{:else}
+								<div class="mx-auto mt-4 max-w-[560px]">
+									<dl class="rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="Acerca del grupo">
+										<div class="flex gap-2 border-b border-ink-200 py-2">
+											<dt class="w-32 shrink-0 font-bold text-body text-ink-900">Tipo</dt>
+											<dd class="min-w-0 flex-1 text-body text-ink-700">{grupo.tipo ?? 'comunidad'}</dd>
+										</div>
+										{#if grupo.bio?.trim()}
+											<div class="flex gap-2 border-b border-ink-200 py-2">
+												<dt class="w-32 shrink-0 font-bold text-body text-ink-900">Descripción</dt>
+												<dd class="min-w-0 flex-1 break-words text-body text-ink-700">{grupo.bio.trim()}</dd>
+											</div>
+										{/if}
+										{#if (grupo.atributos ?? []).length > 0}
+											{#each grupo.atributos as a (a.clave)}
+												<div class="flex gap-2 border-b border-ink-200 py-2 last:border-0">
+													<dt class="w-32 shrink-0 font-bold break-words text-body text-ink-900">{a.clave}</dt>
+													<dd class="min-w-0 flex-1 break-words text-body text-ink-700">{a.valor}</dd>
+												</div>
+											{/each}
+										{/if}
+									</dl>
+								</div>
+							{/if}
+						</div>
+
+						<!-- CD: caja del grupo + destacados -->
+						<aside class="mt-6 flex flex-col gap-3 lg:mt-0" aria-label="Caja y datos del grupo">
+							<section class="rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="La caja del grupo">
+								<h2 class="font-display text-lg font-bold text-ink-900">La caja del grupo</h2>
+								{#if grupo.plot}
+									<svg viewBox="0 0 320 200" class="mt-2 h-[200px] w-full rounded-md border border-ink-200 bg-paper" role="img" aria-label="Recorte del mapa con la caja de {grupo.nombre}">
+										{#each Array.from({ length: 40 }) as _, i}
+											{@const cx = 20 + (i % 8) * 36}
+											{@const cy = 18 + Math.floor(i / 8) * 36}
+											{@const es = grupo.plot != null && grupo.plot.x % 8 === i % 8 && grupo.plot.y % 5 === Math.floor(i / 8)}
+											<rect x={cx} y={cy} width={28} height={28} rx={3} fill={es ? 'var(--color-ink-900)' : 'var(--color-ink-200)'} />
+										{/each}
+									</svg>
+									<button
+										type="button"
+										class="mt-2 min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
+										onclick={() => goto(`/mapa?q=${encodeURIComponent(grupo?.slug ?? slug)}`)}
+									>
+										Ver en la ciudad
+									</button>
+								{:else}
+									<p class="mt-2 text-body text-ink-600">Todavía no tiene caja asignada.</p>
+								{/if}
+							</section>
+							{#if destacados.length > 0}
+								<section class="rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="Miembros destacados">
+									<h2 class="font-display text-lg font-bold text-ink-900">Miembros</h2>
+									<div class="mt-2 flex -space-x-2" aria-hidden="true">
+										{#each destacados as d (d.username)}
+											<span class="flex h-9 w-9 items-center justify-center rounded-full border-2 border-paper-raised bg-brand font-bold text-caption text-white" title={d.username}>
+												{d.username.trim().charAt(0).toUpperCase()}
+											</span>
+										{/each}
+									</div>
+									<button
+										type="button"
+										class="mt-2 min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
+										onclick={() => (pestana = 'miembros')}
+									>
+										Ver miembros
+									</button>
+								</section>
+							{/if}
+						</aside>
+					</div>
+				{/if}
+
+				<!-- Gestión: solo existe en el DOM con permiso. -->
+				{#if gestiono && gestionando}
+					<section class="mx-auto mt-6 max-w-[560px] rounded-md border border-ink-300 bg-paper p-4" aria-label="Gestionar miembros">
+						<h2 class="font-display text-lg font-bold text-ink-900">Gestionar miembros</h2>
+						<div class="mt-2">
+							<SubirFoto value={fotoGrupo} onchange={(u) => (fotoGrupo = u)} />
+							<div class="mt-2">
+								<Button variant="secondary" disabled={accionando} onclick={() => correr(() => worldApi.fotoGrupo(slug, fotoGrupo).then(() => cargar()), 'Foto del grupo guardada', 'No se pudo guardar la foto')}>Guardar foto</Button>
+							</div>
+						</div>
+						<form
+							class="mt-3 flex gap-2"
+							onsubmit={(e) => {
+								e.preventDefault();
+								const n = invitarNombre.trim();
+								if (n)
+									correr(
+										() =>
+											worldApi.invitarA(slug, n).then(() => {
+												invitarNombre = '';
+												return cargarMiembros();
+											}),
+										'Invitación enviada',
+										'No se pudo invitar'
+									);
+							}}
+						>
 							<label class="sr-only" for="invitar-nombre">Nombre de usuarix a invitar</label>
 							<input id="invitar-nombre" class="min-w-0 flex-1 rounded-md border border-ink-300 bg-paper-raised px-2 py-1 text-body" placeholder="usuarix a invitar" bind:value={invitarNombre} />
 							<Button variant="secondary" disabled={accionando || !invitarNombre.trim()}>Invitar</Button>
 						</form>
-						<ul class="mt-3 flex flex-col gap-2">
-							{#each miembros as m (m.username)}
-								<li class="flex flex-wrap items-center gap-2 text-body">
-									<span class="font-bold">{m.username}</span>
-									<span class="text-caption text-ink-600">{m.rol} · {m.estado}</span>
-									{#if m.estado !== 'activo'}
-										<Button variant="secondary" disabled={accionando} onclick={() => correr(() => worldApi.aceptarA(slug, m.username).then(async () => { miembros = await worldApi.miembrosDe(slug); }), 'Aceptadx', 'No se pudo aceptar')}>Aceptar</Button>
-										<Button variant="ghost" disabled={accionando} onclick={() => correr(() => worldApi.rechazarA(slug, m.username).then(async () => { miembros = await worldApi.miembrosDe(slug); }), 'Rechazadx', 'No se pudo rechazar')}>Rechazar</Button>
-									{:else if m.username !== session.username}
-										{#if membresia.rol === 'owner'}
-											<Button variant="ghost" disabled={accionando} onclick={() => correr(() => worldApi.rolDe(slug, m.username, m.rol === 'admin' ? 'miembro' : 'admin').then(async () => { miembros = await worldApi.miembrosDe(slug); }), 'Rol cambiado', 'No se pudo cambiar el rol')}>{m.rol === 'admin' ? 'Quitar admin' : 'Hacer admin'}</Button>
-										{/if}
-										<Button variant="ghost" disabled={accionando} onclick={() => correr(() => worldApi.quitarDe(slug, m.username).then(async () => { miembros = await worldApi.miembrosDe(slug); }), 'Miembro quitadx', 'No se pudo quitar')}>Quitar</Button>
-									{/if}
-								</li>
-							{/each}
-						</ul>
-						{#if membresia.rol === 'owner'}
-							<form class="mt-3 flex gap-2" onsubmit={(e) => { e.preventDefault(); const n = transferirNombre.trim(); if (n) correr(() => worldApi.transferirGrupo(slug, n), 'Propiedad transferida', 'No se pudo transferir'); }}>
+						{#if membresia?.rol === 'owner'}
+							<form
+								class="mt-3 flex gap-2"
+								onsubmit={(e) => {
+									e.preventDefault();
+									const n = transferirNombre.trim();
+									if (n) correr(() => worldApi.transferirGrupo(slug, n), 'Propiedad transferida', 'No se pudo transferir');
+								}}
+							>
 								<label class="sr-only" for="transferir-nombre">Transferir propiedad a</label>
 								<input id="transferir-nombre" class="min-w-0 flex-1 rounded-md border border-ink-300 bg-paper-raised px-2 py-1 text-body" placeholder="transferir propiedad a…" bind:value={transferirNombre} />
 								<Button variant="secondary" disabled={accionando || !transferirNombre.trim()}>Transferir</Button>
@@ -175,17 +570,32 @@
 						{/if}
 					</section>
 				{/if}
-			{/if}
-		</section>
-		{#if grupo && 'id' in grupo && typeof (grupo as { id?: unknown }).id === 'string'}
-			<ReportarModal
-				bind:this={reportarRef}
-				bind:open={modalReporte}
-				objetoTipo="grupo"
-				objetoId={(grupo as { id: string }).id}
-				titulo="Reportar grupo"
-			/>
-		{/if}
+
+				{#if grupo && typeof grupo.id === 'string'}
+					<ReportarModal
+						bind:this={reportarRef}
+						bind:open={modalReporte}
+						objetoTipo="grupo"
+						objetoId={grupo.id}
+						titulo="Reportar grupo"
+					/>
+				{/if}
+			</main>
 		{/if}
 	</EstadoVista>
-</main>
+{/if}
+
+<!-- Publicar como grupo: formulario modal con el grupo fijo. -->
+{#if grupo && puedoPublicar}
+	<Modal bind:open={publicando} title="Publicar como {grupo.nombre}" onclose={() => (publicando = false)}>
+		<PostaForm
+			grupoFijo={grupo.slug}
+			oncreated={() => {
+				publicando = false;
+				toast.show('success', 'Papelito publicado como grupo');
+				void cargarPostas();
+			}}
+			oncancel={() => (publicando = false)}
+		/>
+	</Modal>
+{/if}

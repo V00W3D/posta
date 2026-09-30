@@ -65,9 +65,11 @@
 		onmodificado?: (sucio: boolean) => void;
 		/** Último guardado del borrador (para "Borrador guardado hace…"). */
 		onguardado?: (en: number) => void;
+		/** Grupo fijo (UI-15): precarga el slug y lo muestra fijo en vez del input. */
+		grupoFijo?: string | null;
 	}
 
-	let { oncreated, oncancel, modo = 'crear', inicial = null, oneditado, oncambio, oninvalido, borradorKey = null, onmodificado, onguardado }: Props = $props();
+	let { oncreated, oncancel, modo = 'crear', inicial = null, oneditado, oncambio, oninvalido, borradorKey = null, onmodificado, onguardado, grupoFijo = null }: Props = $props();
 
 	let categoria = $state('');
 	let titulo = $state('');
@@ -116,6 +118,7 @@
 
 	onMount(() => {
 		if (modo === 'editar' && inicial) precargar(inicial);
+		else if (grupoFijo && !grupoSlug) grupoSlug = grupoFijo;
 		else if (modo === 'crear' && borradorKey) {
 			const b = leerBorrador(borradorKey);
 			if (b && (b.titulo || b.cuerpo)) {
@@ -371,6 +374,7 @@
 		{esquema}
 		{opcionesCategoria}
 		oncategoria={alElegirCategoria}
+		{grupoFijo}
 	/>
 
 	<PostaFormEstilo

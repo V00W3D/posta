@@ -3051,7 +3051,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UI-15 — Grupo (`/grupo/:slug`) y crear grupo (`/grupos/nuevo`)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** GRUP-01, GRUP-02, GRUP-03, GRUP-04, DIS-04, DIS-05
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** GRUP-01, GRUP-02, GRUP-03, GRUP-04, DIS-04, DIS-05
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existe (GRUP-01).
@@ -3107,7 +3108,9 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UI-17 — Panel de administración (`/admin`)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** ADM-01, DIS-03
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** ADM-01, DIS-03
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Se completa después con (Ext):** MOD-02, MOD-03
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Se completa después con (Ext):** MOD-02, MOD-03
 
