@@ -2503,7 +2503,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### DIS-07 — Movimiento y microinteracciones
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** DIS-01, DIS-03
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** DIS-01, DIS-03
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** tokens de duración y easing definidos, usados solo en transiciones de color; el mapa anima la cámara sin regla común.

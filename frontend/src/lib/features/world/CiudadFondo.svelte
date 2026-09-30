@@ -18,6 +18,7 @@
 	import { EstadoFotos } from '$lib/features/world/cacheFotos';
 	import { etiquetaCaja, lodDe, puedeFoto } from '$lib/features/world/caja';
 	import { DETALLE, THEME } from '$lib/design-system/tokens';
+	import { DURACIONES_MS, MAPA_MOV, quiereMovimientoReducido } from '$lib/design-system/movimiento';
 	import { TINTA_BASE } from '$lib/features/postas/papel';
 	import { CHUNK, DEBOUNCE_MS, cargarRect } from '$lib/features/world/cargaZonas';
 	import { worldApi, type Parcela } from '$lib/features/world/api';
@@ -425,7 +426,23 @@
 	});
 
 	$effect(() => {
-		if (viaje) cam = { x: viaje.x + 0.5, y: viaje.y + 0.5 };
+		if (!viaje) return;
+		// Propósito: vuelo de cámara 450ms ease-in-out; con reduced-motion salta.
+		// Qué falla si: interrumpe un arrastre. Efecto: centra la caja destino.
+		const destino = { x: viaje.x + 0.5, y: viaje.y + 0.5 };
+		if (quiereMovimientoReducido()) {
+			cam = destino;
+			return;
+		}
+		const desde = { ...cam };
+		const t0 = performance.now();
+		let id = requestAnimationFrame(function paso(ahora: number) {
+			const t = Math.min(1, (ahora - t0) / DURACIONES_MS.vueloMapa);
+			const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+			cam = { x: desde.x + (destino.x - desde.x) * e, y: desde.y + (destino.y - desde.y) * e };
+			if (t < 1) id = requestAnimationFrame(paso);
+		});
+		return () => cancelAnimationFrame(id);
 	});
 
 	$effect(() => {
@@ -538,6 +555,10 @@
 	let arrastrando = false;
 	let ultimo = { x: 0, y: 0 };
 	let inicioGesto = { x: 0, y: 0 };
+	// Propósito: inercia al soltar (fricción 0.92 de MAPA_MOV); con
+	// reduced-motion se frena en seco. Qué falla si: deriva tras click.
+	let vel = { x: 0, y: 0 };
+	let inerciaId = 0;
 	function alDown(e: PointerEvent) {
 		if (!explorable) return;
 		menu = null;
@@ -589,6 +610,7 @@
 			const wx = dy / zoom / ISO_TH + dx / zoom / ISO_TW;
 			const wy = dy / zoom / ISO_TH - dx / zoom / ISO_TW;
 			cam = { x: cam.x - wx, y: cam.y - wy };
+			vel = { x: -wx, y: -wy };
 			ultimo = { x: e.clientX, y: e.clientY };
 			return;
 		}
@@ -606,6 +628,20 @@
 		clearTimeout(largoId);
 		if (e) punteros.delete(e.pointerId);
 		if (punteros.size < 2) pellizcoDist = 0;
+		// Inercia: decae con MAPA_MOV.friccion hasta frenar (<0.002).
+		if (explorable && !deriva && !quiereMovimientoReducido() && (Math.abs(vel.x) > 0.002 || Math.abs(vel.y) > 0.002)) {
+			cancelAnimationFrame(inerciaId);
+			const paso = () => {
+				vel = { x: vel.x * MAPA_MOV.friccion, y: vel.y * MAPA_MOV.friccion };
+				if (Math.abs(vel.x) < 0.002 && Math.abs(vel.y) < 0.002) {
+					vel = { x: 0, y: 0 };
+					return;
+				}
+				cam = { x: cam.x + vel.x, y: cam.y + vel.y };
+				inerciaId = requestAnimationFrame(paso);
+			};
+			inerciaId = requestAnimationFrame(paso);
+		} else vel = { x: 0, y: 0 };
 	}
 
 	// Propósito: teclado sobre el canvas (flechas mueven cámara, +/- zoom).
@@ -657,7 +693,7 @@
 		const camDesde = cam;
 		const t0 = performance.now();
 		const paso = (ahora: number) => {
-			const t = Math.min(1, (ahora - t0) / 150);
+			const t = Math.min(1, (ahora - t0) / DURACIONES_MS.zoomMapa);
 			const z = desde + (res.zoom - desde) * t;
 			zoom = z;
 			const inv = aplicarZoom(camDesde, desde, cursorX, cursorY, W, H, z / desde);

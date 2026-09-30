@@ -356,9 +356,15 @@
 						</div>
 					{:else}
 						<div class="flex flex-col divide-y divide-ink-200">
-							{#each feed as p (p.id)}
-								<div class="py-3 first:pt-0 last:pb-0">
-									<FeedCard posta={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} />
+							{#each feed as p, i (p.id)}
+								<div class="dis07-tarjeta py-3 first:pt-0 last:pb-0" style="--dis07-i: {Math.min(i, 5)}">
+									{#if i === 0}
+										<div class="dis07-papelito">
+											<FeedCard posta={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} />
+										</div>
+									{:else}
+										<FeedCard posta={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} />
+									{/if}
 								</div>
 							{/each}
 						</div>

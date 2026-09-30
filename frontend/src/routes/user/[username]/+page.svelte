@@ -149,7 +149,9 @@
 			{/if}
 		</div>
 		<p class="mt-3 text-body text-ink-700" aria-live="polite">
-			{perfil.n_seguidores ?? 0} seguidores · {perfil.n_seguidos ?? 0} seguidos
+			{#key `${perfil.n_seguidores ?? 0}-${perfil.n_seguidos ?? 0}`}
+			<span class="dis07-rodillo">{perfil.n_seguidores ?? 0} seguidores · {perfil.n_seguidos ?? 0} seguidos</span>
+			{/key}
 		</p>
 		<details class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-3">
 			<summary class="cursor-pointer text-body font-bold">Seguidores</summary>

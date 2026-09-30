@@ -127,7 +127,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 				</p>
 				<div class="ad-estado">
 					{#if sello}
-						<span class="sello">{sello}</span>
+						<span class="sello dis07-sello">{sello}</span>
 					{/if}
 					{#if tamano !== 'mini'}
 						<button
@@ -144,9 +144,11 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 						{#if menuAbierto}
 							<div role="menu" aria-label="Opciones">
 								{#if onguardar}
-									<button type="button" role="menuitem" onclick={(e) => { parar(e); onguardar?.(); menuAbierto = false; }}>
+									{#key String(guardada)}
+									<button type="button" role="menuitem" class={guardada ? 'dis07-marcador' : ''} onclick={(e) => { parar(e); onguardar?.(); menuAbierto = false; }}>
 										{guardada ? 'Quitar de guardados' : 'Guardar'}
 									</button>
+									{/key}
 								{/if}
 								{#if oncompartir}
 									<button type="button" role="menuitem" onclick={(e) => { parar(e); oncompartir?.(); menuAbierto = false; }}>Compartir</button>
@@ -209,11 +211,12 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 						<span class="bi-avatar" aria-hidden="true">{(posta.author_username ?? '?').slice(0, 1).toUpperCase()}</span>
 						<span>@{posta.author_username} · hace {haceRelativo(posta.created_at)}{posta.lugar ?? posta.author_vive_en ? ` · ${posta.lugar ?? posta.author_vive_en}` : ''}</span>
 					</button>
+					{#key misAdhesiones.join(',')}
 					<div class="bc-verbos">
 						{#each verbos.primeros as v}
 							<button
 								type="button"
-								class="verbo {misAdhesiones.includes(v) ? 'elegido' : ''}"
+								class="verbo {misAdhesiones.includes(v) ? 'elegido dis07-sello' : ''}"
 								aria-pressed={misAdhesiones.includes(v)}
 								onclick={(e) => { parar(e); onadherir?.(v); }}
 							>{verbosEtiqueta(v)}</button>
@@ -222,11 +225,14 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 							<button type="button" class="verbo mas" onclick={(e) => { parar(e); onmas?.(); }}>Más</button>
 						{/if}
 					</div>
+					{/key}
+					{#key Object.values(conteos).reduce((a, b) => a + (b ?? 0), 0)}
 					<p class="bd-conteos">
 						<span aria-label="Conversación">💬 {posta.n_mensajes ?? 0}</span>
-						<span>＋{Object.values(conteos).reduce((a, b) => a + (b ?? 0), 0)}</span>
+						<span class="dis07-rodillo">＋{Object.values(conteos).reduce((a, b) => a + (b ?? 0), 0)}</span>
 						{#if esMia}<span aria-label="Guardados">🔖 {posta.n_guardados ?? 0}</span>{/if}
 					</p>
+					{/key}
 				</div>
 			{/if}
 		</article>

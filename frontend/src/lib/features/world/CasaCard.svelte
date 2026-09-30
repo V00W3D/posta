@@ -54,7 +54,7 @@ onMount(() => btnCerrar?.focus());
 				<img
 					src={foto}
 					alt={`Foto de ${titulo}`}
-					class="h-10 w-10 shrink-0 rounded-full border border-ink-300 object-cover"
+					class="dis07-foto-mapa h-10 w-10 shrink-0 rounded-full border border-ink-300 object-cover"
 					loading="lazy"
 				/>
 			{:else}

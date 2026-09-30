@@ -105,8 +105,8 @@
 				onaccionVacio={() => goto('/feed')}
 			>
 				<div class="mt-3 flex flex-col divide-y divide-ink-200">
-					{#each lista as p (p.id)}
-						<div class="py-3 first:pt-0 last:pb-0">
+					{#each lista as p, i (p.id)}
+						<div class="dis07-tarjeta py-3 first:pt-0 last:pb-0" style="--dis07-i: {Math.min(i, 5)}">
 							<FeedCard posta={p} onresolver={() => cargar(true)} onguardar={() => trasGuardar(p.id)} />
 						</div>
 					{/each}

@@ -335,7 +335,9 @@
 					{:else if resultadoMapa && resultadoMapa.resultados.length === 0}
 						<p class="px-2 py-1 text-body">Sin resultados para «{textoEnv}». Probá quitar el filtro o buscar por nombre de usuario.</p>
 					{:else if resultadoMapa}
-						<p class="px-2 py-1 text-caption font-bold">{contadorBusqueda(resultadoMapa.n_postas, resultadoMapa.n_cajas)}</p>
+						{#key textoEnv}
+						<p class="dis07-rodillo px-2 py-1 text-caption font-bold">{contadorBusqueda(resultadoMapa.n_postas, resultadoMapa.n_cajas)}</p>
+						{/key}
 						<ul class="max-h-56 overflow-y-auto">
 							{#each resultadoMapa.resultados as r (r.ocupante)}
 								<li>
@@ -351,6 +353,9 @@
 				</div>
 			{/if}
 			{#if cardAbierta && elegido}
+				{#key filtroAutor}
+				<div class="dis07-destello pointer-events-none absolute inset-0 z-10" aria-hidden="true"></div>
+				{/key}
 				<CasaCard parcela={elegido} atributos={datosTerreno} vecinas={vecinas} oncerrar={cerrarCard} onsaltar={elegirTerreno} />
 			{/if}
 			{#if session.autenticado && sugerencias.length > 0}

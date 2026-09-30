@@ -7,6 +7,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { navigating } from '$app/state';
 	import {
 		Bell,
 		Bookmark,
@@ -156,12 +157,14 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 					>
 						<Bell size={20} strokeWidth={1.75} aria-hidden="true" />
 						{#if sinLeer > 0}
+							{#key sinLeer}
 							<span
 								aria-hidden="true"
-								class="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger px-1 text-[11px] font-bold text-white"
+								class="dis07-rodillo absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger px-1 text-[11px] font-bold text-white"
 							>
 								{sinLeer > 9 ? '9+' : sinLeer}
 							</span>
+							{/key}
 						{/if}
 					</a>
 					<div class="relative">
@@ -226,6 +229,9 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 				<h1 class="truncate text-center font-display text-lg font-bold">{titulo}</h1>
 			{/if}
 		</div>
+		{#if navigating.to}
+			<div class="dis07-barra w-full" role="progressbar" aria-label="Cargando página"></div>
+		{/if}
 	</header>
 
 	<div class="mx-auto flex w-full max-w-[72rem] flex-1">

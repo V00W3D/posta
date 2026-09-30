@@ -66,8 +66,8 @@
 		onreintentar={() => recurso.reload()}
 	>
 		<ul class="mt-4 space-y-2">
-			{#each recurso.data as n (n.id)}
-				<li>
+			{#each recurso.data as n, i (n.id)}
+				<li class="dis07-tarjeta" style="--dis07-i: {Math.min(i, 5)}">
 					<button
 						type="button"
 						class="min-h-[44px] w-full cursor-pointer rounded border p-3 text-left"

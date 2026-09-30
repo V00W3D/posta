@@ -421,6 +421,141 @@ body {
 }
 
 /* ============================================================
+ * DIS-07 — MOVIMIENTO (duraciones exactas del task, tope 450ms).
+ * Clases: .dis07-sello 180 · .dis07-marcador 220 · .dis07-papelito 300 ·
+ * .dis07-pagina 150 · .dis07-barra 2px brand · .dis07-tarjeta escalón
+ * (--dis07-i: 30ms ×6) · .dis07-pliegue (borrar) · .dis07-rodillo 120 ·
+ * .dis07-foto-mapa 120 · .dis07-destello señal. Hundir botón 1px en
+ * Button.svelte. Mapa: fricción 0.92 / zoom 180 / vuelo 450 ease-in-out
+ * (movimiento.ts); con reduced-motion salta sin volar.
+ * ============================================================ */
+@keyframes dis07-sello {
+	from {
+		transform: scale(0.6);
+		opacity: 0.4;
+	}
+	to {
+		transform: scale(1);
+		opacity: 1;
+	}
+}
+@keyframes dis07-marcador {
+	0%,
+	100% {
+		transform: translateY(0) scale(1);
+	}
+	40% {
+		transform: translateY(-3px) scale(1.12);
+	}
+	70% {
+		transform: translateY(1px) scale(0.98);
+	}
+}
+@keyframes dis07-papelito {
+	0% {
+		transform: translateY(-14px) rotate(-1.5deg);
+		opacity: 0;
+	}
+	60% {
+		transform: translateY(2px) rotate(0.5deg);
+		opacity: 1;
+	}
+	100% {
+		transform: translateY(0) rotate(0);
+		opacity: 1;
+	}
+}
+@keyframes dis07-pagina {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+@keyframes dis07-rodillo {
+	from {
+		transform: translateY(0.6em);
+		opacity: 0;
+	}
+	to {
+		transform: translateY(0);
+		opacity: 1;
+	}
+}
+@keyframes dis07-destello {
+	from {
+		opacity: 0.9;
+	}
+	to {
+		opacity: 0;
+	}
+}
+.dis07-sello {
+	transform-origin: var(--dis07-x, 50%) var(--dis07-y, 50%);
+	animation: dis07-sello 180ms var(--ease-out);
+}
+.dis07-marcador {
+	animation: dis07-marcador 220ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.dis07-papelito {
+	animation: dis07-papelito 300ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.dis07-pagina {
+	animation: dis07-pagina 150ms var(--ease-out);
+}
+.dis07-barra {
+	height: 2px;
+	background: var(--color-brand);
+}
+.dis07-tarjeta {
+	animation: dis07-pagina 150ms var(--ease-out) both;
+	animation-delay: calc(var(--dis07-i, 0) * 30ms);
+}
+.dis07-pliegue {
+	transition:
+		opacity 150ms var(--ease-out),
+		transform 150ms var(--ease-out);
+}
+.dis07-pliegue[data-saliendo='true'] {
+	opacity: 0;
+	transform: scaleY(0.4);
+}
+.dis07-rodillo {
+	display: inline-block;
+	animation: dis07-rodillo 120ms var(--ease-out);
+}
+.dis07-foto-mapa {
+	transition: opacity 120ms var(--ease-out);
+}
+.dis07-destello {
+	background: var(--color-senal);
+	animation: dis07-destello 300ms var(--ease-out) forwards;
+}
+.dis07-sin-movimiento *,
+.dis07-sin-movimiento *::before,
+.dis07-sin-movimiento *::after {
+	animation-name: dis07-pagina !important;
+	animation-duration: 0.01ms !important;
+	transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+	.dis07-sello,
+	.dis07-marcador,
+	.dis07-papelito,
+	.dis07-tarjeta,
+	.dis07-rodillo {
+		animation-name: dis07-pagina;
+		animation-duration: 0.01ms;
+	}
+	.dis07-pliegue,
+	.dis07-foto-mapa {
+		transition-property: opacity;
+		transition-duration: 0.01ms;
+	}
+}
+
+/* ============================================================
  * HUD DEL TABLÓN — feedback inmediato (<100ms) y agrupación.
  * Los botones de la toolbar responden al tacto con una escala
  * mínima (token fast); los separadores agrupan por proximidad
