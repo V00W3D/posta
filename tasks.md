@@ -3222,7 +3222,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### DOC-01 — Alinear README, AGENTS, carpeta TFI y contratos
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01, AUTH-09, MAPA-01, GRUP-01
+**Estado:** Doing · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01, AUTH-09, MAPA-01, GRUP-01
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-30 · Doing 2026-09-30 · Done 2026-09-30
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** DIS-06
 

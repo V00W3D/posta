@@ -5,8 +5,9 @@ erDiagram
     grupos ||--o{ postas : "publica"
     postas ||--o{ posta_items : "contiene"
     postas ||--o{ posta_mensajes : "conversa"
-    postas ||--o{ posta_guardados : "guarda"
-    postas ||--o{ posta_adhesiones : "adhiere"
+    postas ||--o{ posta_interacciones : "guarda/adhiere"
+    postas ||--o{ posta_reportes : "reporta"
+    postas ||--o{ posta_vistas : "cuenta"
 
     postas {
         uuid id PK

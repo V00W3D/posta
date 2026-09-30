@@ -124,7 +124,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 							'Alta, lectura (lista + detalle), edición, resolución, baja',
 							'Cumple'
 						],
-						['Persistencia real', 'PostgreSQL con 20 tablas', 'Cumple'],
+						['Persistencia real', 'PostgreSQL con 30 tablas', 'Cumple'],
 						['95 hs reloj', 'Estimación declarada en sección 7', 'En curso'],
 						['3 seguimientos', 'Turnos por pps.tfi.tup@frt.utn.edu.ar', 'Pendiente']
 					]
@@ -215,7 +215,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Posta es una red social hiperlocal con mapa por parcelas, dicha sin vueltas: cada usuario y cada grupo tiene su caja en una ciudad compartida —una parcela persistente que no se mueve cuando otros se dan de baja— y publica postas (lo que vende, busca, encontró o quiere avisar) con categoría de un catálogo único, ubicación validada contra zonas publicadas y un ciclo de vida con resolución. Veinte tablas en tres dominios: identidad (roles, sexes, users, user_names, user_atributos, tokens —tabla única de sesión, verificación y recupero— y parcelas), contenido (categorias, plantillas, zones, postas, posta_items, posta_mensajes, posta_guardados, posta_adhesiones, posta_reportes, posta_vistas), grupos (grupos, grupo_miembros) y la secuencia de ciudad (ciudad_seq). Las tablas de borradores se eliminaron en FUND-07. Sin vistas, funciones ni triggers en el backend actual. Borrado lógico en lugar de físico; la sesión es un único token opaco en cookie HttpOnly con rotación cada 15 minutos y detección de robo (el reuso fuera de la gracia revoca la familia entera). El diccionario completo y el DER están en el Anexo C.'
+						'Posta es una red social hiperlocal con mapa por parcelas, dicha sin vueltas: cada usuario y cada grupo tiene su caja en una ciudad compartida —una parcela persistente que no se mueve cuando otros se dan de baja— y publica postas (lo que vende, busca, encontró o quiere avisar) con categoría de un catálogo único, ubicación validada contra zonas publicadas y un ciclo de vida con resolución. Treinta tablas en cuatro dominios: identidad (roles, sexes, users, user_names, user_atributos, tokens —tabla única de sesión, verificación y recupero— y parcelas), contenido (categorias, plantillas, zones, postas, posta_items, posta_mensajes, posta_interacciones —guardados, adhesiones y reacciones unificadas en FUND-08—, posta_reportes, posta_vistas, reportes y medios), social y grupos (grupos, grupo_miembros, vinculos, notificaciones, conversaciones con lecturas y estado) y soporte (user_ajustes, rate_contadores, idem_claves, auditoria y ciudad_seq). Las tablas de borradores se eliminaron en FUND-07. Sin vistas, funciones ni triggers en el backend actual. Borrado lógico en lugar de físico; la sesión es un único token opaco en cookie HttpOnly con rotación cada 15 minutos y detección de robo (el reuso fuera de la gracia revoca la familia entera). El diccionario completo y el DER están en el Anexo C.'
 				}
 			]
 		}

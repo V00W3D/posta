@@ -40,10 +40,10 @@ revisar el SQL → commitear `drizzle/` + `src/schema.ts` juntos.
 src/index.ts                 arranque (puerto 8081)
 src/config/                  env Valibot + app Hono + pool postgres
 src/modules/health/          GET / (liveness) + GET /lista (readiness) + /openapi.json
-src/modules/auth/            registro, login, logout, refresh, verify, recovery
-src/modules/postas/          14 rutas + catálogos (controllers/services por endpoint)
-src/modules/admin/           3 rutas (último resguardo con 409)
-src/schema.ts                fuente de verdad Drizzle (17 tablas; DDL vía drizzle/ + db:migrate)
+src/modules/auth/            registro, login, logout, me, verify×4, recovery×2, sesiones, cuenta (/me/*), baja (sin refresh: sesión única en cookie, FUND-01)
+src/modules/postas/          23 rutas + catálogos (controllers/services por endpoint)
+src/modules/admin/           12 rutas (users, reportes, moderación, categorías, auditoría)
+src/schema.ts                fuente de verdad Drizzle (30 tablas; DDL vía drizzle/ + db:migrate)
 tests/auth.test.ts           rate-limit, cookies, CSRF (sin DB)
 tests/health.test.ts         liveness, 404, register 400 (sin DB) + /lista con DB
 tests/dominio.test.ts        lector, zona, estilo, idempotencia (sin DB)
@@ -66,7 +66,7 @@ tests/contrato-db.test.ts    harness contra DB real (TEST_PG_*; skip si ausente)
 
 ## Notas
 
-- Sin realtime: el canal `GET /tablero/vivo` se dio de baja el 2026.09.27.
-- Sin voz ni borradores: `POST /voz/transcribir` y `/borradores/*` se eliminaron
-  (el frontend `/agente` quedó sin backend; ver PENDIENTE del informe).
-- Las tablas `posta_borradores*` siguen en `src/schema.ts` (reservadas, sin endpoints).
+- Tiempo real por SSE: `GET /eventos` (requiere sesión; ver INFRA-04).
+- Sin voz ni borradores: sin endpoints de voz ni de borradores
+  (el frontend `/agente` se dio de baja; las tablas `posta_borradores` y
+  `posta_borrador_mensajes` se eliminaron en FUND-07).
