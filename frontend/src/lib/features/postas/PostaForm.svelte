@@ -138,6 +138,7 @@
 			}
 		});
 		return () => window.removeEventListener('posta-guardar-borrador', guardarYa);
+	});
 
 	// Propósito: precarga el formulario con la posta a editar (extras desde items).
 	function precargar(p: Posta) {
