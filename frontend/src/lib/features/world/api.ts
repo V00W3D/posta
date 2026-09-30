@@ -273,5 +273,24 @@ export const worldApi = {
 
 	/** Mis solicitudes de seguimiento pendientes (sin PRIV-02: vacía estable). */
 	misSolicitudes: (): Promise<{ estado: string; pendientes: Array<{ username: string }> }> =>
-		http.get<{ estado: string; pendientes: Array<{ username: string }> }>('/solicitudes')
+		http.get<{ estado: string; pendientes: Array<{ username: string }> }>('/solicitudes'),
+
+	/** Aceptar una solicitud de seguimiento (solo yo; actualiza contadores). */
+	aceptarSolicitud: (username: string): Promise<{ estado: string }> =>
+		http.post<{ estado: string }>(`/solicitudes/${encodeURIComponent(username)}/aceptar`, {}),
+
+	/** Rechazar una solicitud de seguimiento (solo yo; idempotente). */
+	rechazarSolicitud: (username: string): Promise<void> =>
+		http.post(`/solicitudes/${encodeURIComponent(username)}/rechazar`, {}),
+
+	/** Marcar a un usuario como cercano (requiere seguirlo). */
+	marcarCercano: (username: string): Promise<{ estado: string; cercano: boolean }> =>
+		http.post<{ estado: string; cercano: boolean }>(
+			`/usuarios/${encodeURIComponent(username)}/cercano`,
+			{}
+		),
+
+	/** Quitar la marca de cercano (idempotente, 204). */
+	quitarCercano: (username: string): Promise<void> =>
+		http.del(`/usuarios/${encodeURIComponent(username)}/cercano`)
 };

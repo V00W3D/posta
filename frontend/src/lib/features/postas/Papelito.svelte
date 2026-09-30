@@ -19,9 +19,30 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	import PostaPapel from '$lib/features/postas/PostaPapel.svelte';
 	import { papelDeCategoria } from '$lib/features/postas/papel';
 	import { datoClaveDe, verbosVisibles, renglonesDe } from '$lib/features/postas/papelito';
+	import {
+		Tag,
+		Search,
+		TriangleAlert,
+		HandHeart,
+		Lightbulb,
+		Wrench,
+		MapPin
+	} from '@lucide/svelte';
 	import { verboResolver, porVencer } from '$lib/domain/posta';
 	import { haceRelativo } from '$lib/utils/format';
 	import type { Posta } from '$lib/domain/posta';
+
+	// Propósito: el backend manda el nombre del icono de la categoría;
+	// acá se mapea al componente Lucide real (desconocido → sin icono).
+	const ICONOS: Record<string, typeof Tag> = {
+		tag: Tag,
+		search: Search,
+		'triangle-alert': TriangleAlert,
+		'hand-heart': HandHeart,
+		lightbulb: Lightbulb,
+		wrench: Wrench,
+		'map-pin': MapPin
+	};
 
 	interface Renglon {
 		etiqueta: string;
@@ -122,7 +143,8 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 			<!-- AC categoría + AD sello y menú ⋯. -->
 			<div class="fila-ac-ad">
 				<p class="ac-categoria" style:color={par.cinta}>
-					<span aria-hidden="true">{posta.categoria_icon ?? '·'}</span>
+					{@const IconoCat = posta.categoria_icon ? ICONOS[posta.categoria_icon] : undefined}
+					{#if IconoCat}<IconoCat size={16} aria-hidden="true" />{/if}
 					<span>{posta.categoria.toUpperCase()}</span>
 				</p>
 				<div class="ad-estado">
@@ -209,7 +231,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 				<div class="fila-abajo">
 					<button type="button" class="bi-autor" onclick={(e) => { parar(e); onautor?.(); }} aria-label={`Ver perfil de ${posta.author_username}`}>
 						<span class="bi-avatar" aria-hidden="true">{(posta.author_username ?? '?').slice(0, 1).toUpperCase()}</span>
-						<span>@{posta.author_username} · hace {haceRelativo(posta.created_at)}{posta.lugar ?? posta.author_vive_en ? ` · ${posta.lugar ?? posta.author_vive_en}` : ''}</span>
+						<span>@{posta.author_username} · {haceRelativo(posta.created_at)}{posta.lugar ?? posta.author_vive_en ? ` · ${posta.lugar ?? posta.author_vive_en}` : ''}</span>
 					</button>
 					{#key misAdhesiones.join(',')}
 					<div class="bc-verbos">

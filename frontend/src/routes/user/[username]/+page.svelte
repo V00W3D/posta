@@ -16,7 +16,7 @@
 	import EmpresaTienda from '$lib/features/world/EmpresaTienda.svelte';
 	import VerificadoBadge from '$lib/features/world/VerificadoBadge.svelte';
 	import BotonSeguir from '$lib/features/world/BotonSeguir.svelte';
-	import ListaRed from '$lib/features/world/ListaRed.svelte';
+	import RedModal from '$lib/features/world/RedModal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
 	import ReportarModal from '$lib/features/postas/ReportarModal.svelte';
@@ -295,16 +295,13 @@
 								</div>
 							</section>
 
-							{#if redAbierta}
-								<div class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-3">
-									<div class="flex items-center justify-between">
-										<h2 class="font-display text-lg font-bold text-ink-900">{redAbierta === 'seguidores' ? 'Seguidores' : 'Seguidos'}</h2>
-										<button type="button" class="min-h-[44px] cursor-pointer px-2 font-bold" aria-label="Cerrar lista" onclick={() => (redAbierta = null)}>✕</button>
-									</div>
-									<div class="mt-2">
-										<ListaRed username={perfil.username} lado={redAbierta} />
-									</div>
-								</div>
+							{#if redAbierta && perfil}
+								<RedModal
+									open={redAbierta !== null}
+									username={perfil.username}
+									inicial={redAbierta}
+									onclose={() => (redAbierta = null)}
+								/>
 							{/if}
 
 							<!-- CC: pestañas pegajosas + contenido -->

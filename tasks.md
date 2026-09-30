@@ -3031,7 +3031,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UI-14 — Guardados (`/guardados`)
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 1 · **Depende de:** POST-06, DIS-04
+**Estado:** Done · **Alcance:** Ext · **Horas:** 1 · **Depende de:** POST-06, DIS-04
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `routes/guardados/+page.svelte` con listado simple.
@@ -3086,7 +3087,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UI-16 — Seguidores, seguidos y solicitudes
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** SOC-01, SOC-02, SOC-03, DIS-03
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** SOC-01, SOC-02, SOC-03, DIS-03
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existe.
