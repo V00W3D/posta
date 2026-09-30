@@ -57,7 +57,7 @@ MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
 </script>
 
 <!-- Sección: Ubicación (colapsable) -->
-<div class="mt-6 border-t border-ink-200 pt-4">
+<div class="mt-6 border-t border-ink-200 pt-4" id="paso-3">
 	<button
 		type="button"
 		class="type-kicker flex w-full cursor-pointer items-center gap-1.5 text-ink-900 transition-colors hover:text-brand"
@@ -86,7 +86,7 @@ MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
 </div>
 
 <!-- Sección: Estilo del papelito -->
-<div class="mt-6 border-t border-ink-200 pt-4">
+<div class="mt-6 border-t border-ink-200 pt-4" id="paso-4">
 	<p class="type-kicker mb-3">04 — Estilo del papelito</p>
 	<div class="grid grid-cols-2 gap-3">
 		<Select

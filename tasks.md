@@ -2855,7 +2855,9 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UI-09 — Crear y editar una posta (`/postas/nueva`, `/postas/:id/editar`)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** POST-01, POST-03, DIS-03, DIS-04
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** POST-01, POST-03, DIS-03, DIS-04
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Se completa después con (Ext):** MED-01
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Se completa después con (Ext):** MED-01
 
@@ -2894,7 +2896,9 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UI-10 — Perfil de una persona o empresa (`/user/:username`)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** PERF-01, PERF-02, PERF-03, DIS-04, DIS-05
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** PERF-01, PERF-02, PERF-03, DIS-04, DIS-05
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Se completa después con (Ext):** PERF-04, SOC-03
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Se completa después con (Ext):** PERF-04, SOC-03
 

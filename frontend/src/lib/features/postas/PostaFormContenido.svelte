@@ -55,9 +55,9 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 	}
 </script>
 
-<p class="type-kicker mb-3">01 — Contenido</p>
+<p class="type-kicker mb-3" id="paso-1">01 — Contenido</p>
 
-<div class="space-y-4">
+<div class="space-y-4" id="paso-2">
 	<Select
 		label="Categoría"
 		bind:value={categoria}

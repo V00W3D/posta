@@ -1,8 +1,11 @@
 <script lang="ts">
 	/**
 	 * @component PostaForm
-	 * @description Alta de postas: estado + submit; secciones en
+	 * @description Alta/edición de postas: estado + submit; secciones en
 	 *              PostaFormContenido (01) y PostaFormEstilo (02-04).
+	 *              En modo editar precarga `inicial` y hace PATCH.
+	 *              Emite `oncambio` para la preview viva y persiste el
+	 *              borrador local (solo alta, con `borradorKey`).
 	 *
 	 * @prop {(posta: Posta) => void} oncreated - Callback al crear exitosamente.
 	 * @prop {() => void} oncancel - Callback para cancelar y cerrar.
@@ -39,15 +42,32 @@
 	import PostaFormContenido from '$lib/features/postas/PostaFormContenido.svelte';
 	import PostaFormEstilo from '$lib/features/postas/PostaFormEstilo.svelte';
 	import { onMount } from 'svelte';
+	import { claveBorrador, guardarBorrador, leerBorrador, limpiarBorrador } from '$lib/features/postas/borrador';
 
 	interface Props {
 		/** Callback al crear la posta exitosamente. */
 		oncreated: (posta: Posta) => void;
 		/** Callback para cancelar y cerrar el formulario. */
 		oncancel: () => void;
+		/** 'crear' publica, 'editar' hace PATCH (requiere `inicial.id`). */
+		modo?: 'crear' | 'editar';
+		/** Posta a editar (solo en modo editar; precarga el formulario). */
+		inicial?: Posta | null;
+		/** Callback al guardar cambios en modo editar. */
+		oneditado?: (posta: Posta) => void;
+		/** Vista previa viva: se emite ante cada cambio del formulario. */
+		oncambio?: (vista: Posta) => void;
+		/** Aviso de validación fallida (la página marca el paso y enfoca). */
+		oninvalido?: (mensaje: string) => void;
+		/** Clave de borrador local (solo alta); sin clave no se persiste nada. */
+		borradorKey?: string | null;
+		/** Avisa si hay cambios sin guardar (para confirmar al salir). */
+		onmodificado?: (sucio: boolean) => void;
+		/** Último guardado del borrador (para "Borrador guardado hace…"). */
+		onguardado?: (en: number) => void;
 	}
 
-	let { oncreated, oncancel }: Props = $props();
+	let { oncreated, oncancel, modo = 'crear', inicial = null, oneditado, oncambio, oninvalido, borradorKey = null, onmodificado, onguardado }: Props = $props();
 
 	let categoria = $state('');
 	let titulo = $state('');
@@ -78,13 +98,129 @@
 	// fijar la categoría inicial y traer su plantilla. Todo explícito
 	// (onMount + onchange del select): este formulario no usa $effect
 	// para cargar datos.
+	// Propósito: el botón "Guardar borrador" de la página fuerza el guardado
+	// aunque no haya cambios desde el último autosave.
+	function guardarYa() {
+		if (modo !== 'crear' || !borradorKey) return;
+		const snap = guardarBorrador(borradorKey, {
+			categoria,
+			titulo,
+			cuerpo,
+			etiqueta,
+			foto,
+			zona,
+			grupoSlug
+		});
+		onguardado?.(snap.guardadoEn);
+	}
+
 	onMount(() => {
+		if (modo === 'editar' && inicial) precargar(inicial);
+		else if (modo === 'crear' && borradorKey) {
+			const b = leerBorrador(borradorKey);
+			if (b && (b.titulo || b.cuerpo)) {
+				categoria = b.categoria || categoria;
+				titulo = b.titulo;
+				cuerpo = b.cuerpo;
+				etiqueta = b.etiqueta;
+				foto = b.foto;
+				zona = b.zona;
+				grupoSlug = b.grupoSlug;
+			}
+		}
+		window.addEventListener('posta-guardar-borrador', guardarYa);
+		return () => window.removeEventListener('posta-guardar-borrador', guardarYa);
 		void categorias.load().then(() => {
 			if (!categoria && categorias.list.length > 0) {
-				categoria = categorias.list[0].slug;
+				categoria = modo === 'editar' && inicial ? inicial.categoria : categorias.list[0].slug;
+				void cargarPlantilla(categoria);
+			} else if (categoria) {
 				void cargarPlantilla(categoria);
 			}
 		});
+	});
+
+	// Propósito: precarga el formulario con la posta a editar (extras desde items).
+	function precargar(p: Posta) {
+		categoria = p.categoria;
+		titulo = p.titulo;
+		cuerpo = p.cuerpo ?? '';
+		etiqueta = p.tag ?? '';
+		foto = p.foto ?? '';
+		zona = p.zone ?? '';
+		lat = p.lat;
+		lng = p.lng;
+		regla = p.regla_resolucion;
+		grupoSlug = p.grupo_slug ?? '';
+		flexPrecio = p.flex_price ?? false;
+		borde = p.estilo?.borde ?? ESTILO_DEFAULT.borde;
+		intensidad = p.estilo?.intensidad ?? ESTILO_DEFAULT.intensidad;
+		textura = p.estilo?.textura ?? ESTILO_DEFAULT.textura;
+		fuente = p.estilo?.fuente ?? ESTILO_DEFAULT.fuente;
+		tinta = p.estilo?.tinta ?? ESTILO_DEFAULT.tinta;
+		const ex: Record<string, string> = {};
+		for (const it of p.items ?? []) {
+			const d = it.data as Record<string, unknown>;
+			if (typeof d['key'] === 'string' && typeof d['value'] === 'string') ex[d['key'] as string] = d['value'] as string;
+			if (typeof d['key'] === 'string' && typeof d['url'] === 'string') ex[d['key'] as string] = d['url'] as string;
+		}
+		extras = ex;
+	}
+
+	// Propósito: vista previa viva (<100ms, derivada síncrona sin red).
+	// Emite una Posta sintética con lo que el usuario lleva escrito.
+	// Además persiste el borrador (solo alta) e informa suciedad.
+	let primerCambio = $state(true);
+	$effect(() => {
+		const sucio =
+			titulo.trim() !== '' ||
+			cuerpo.trim() !== '' ||
+			etiqueta.trim() !== '' ||
+			foto.trim() !== '' ||
+			zona.trim() !== '' ||
+			grupoSlug.trim() !== '' ||
+			lat !== null ||
+			lng !== null;
+		onmodificado?.(sucio);
+		if (!oncambio && !borradorKey) return;
+		const vista: Posta = {
+			id: inicial?.id ?? 'preview',
+			author_id: inicial?.author_id ?? '',
+			author_username: inicial?.author_username ?? 'vos',
+			categoria,
+			titulo: titulo || 'Título del papelito',
+			cuerpo,
+			tag: etiqueta || null,
+			foto: foto.trim() || (extras.foto ?? '').trim() || null,
+			lat,
+			lng,
+			zone: zona || null,
+			regla_resolucion: regla,
+			resolved: false,
+			created_at: inicial?.created_at ?? new Date().toISOString(),
+			updated_at: inicial?.updated_at ?? new Date().toISOString(),
+			editada: false,
+			expires_at: null,
+			items: [],
+			estilo: { borde, intensidad, textura, fuente, tinta },
+			precio: (extras.precio ?? '').trim() || null,
+			lugar: zona || null
+		};
+		if (primerCambio) {
+			primerCambio = false;
+		} else if (borradorKey && modo === 'crear' && sucio) {
+			const snap = guardarBorrador(borradorKey, {
+				categoria,
+				titulo,
+				cuerpo,
+				etiqueta,
+				foto,
+				zona,
+				grupoSlug
+			});
+			onguardado?.(snap.guardadoEn);
+		}
+		oncambio?.(vista);
 	});
 
 	// Propósito: trae la plantilla al elegir categoría. La caché es un
@@ -122,14 +258,22 @@
 	}));
 
 	const publicar = createAction(
-		async (state: PostaFormState, clave: string) =>
-			postasApi.crear(toPostaInput(state, esquema), clave),
+		async (state: PostaFormState, clave: string) => {
+			if (modo === 'editar' && inicial) return postasApi.editar(inicial.id, toPostaInput(state, esquema) as unknown as Record<string, unknown>);
+			return postasApi.crear(toPostaInput(state, esquema), clave);
+		},
 		{
-			ok: '¡Posta publicada!',
 			fallback: 'Error inesperado al publicar',
 			onDone: (posta) => {
 				claveIntento = null;
-				oncreated(posta);
+				if (modo === 'editar') {
+					toast.show('success', '¡Cambios guardados!');
+					oneditado?.(posta);
+				} else {
+					toast.show('success', '¡Posta publicada!');
+					if (borradorKey) limpiarBorrador(borradorKey);
+					oncreated(posta);
+				}
 			}
 		}
 	);
@@ -143,17 +287,22 @@
 		void cargarPlantilla(v);
 	}
 
+	function falla(mensaje: string) {
+		toast.show('error', mensaje);
+		oninvalido?.(mensaje);
+	}
+
 	function publish(event: SubmitEvent) {
 		event.preventDefault();
 		// Foto de la plantilla: si el fijo está vacío, se hereda.
 		const fotoPlantilla = (extras.foto ?? '').trim();
 		if (!foto.trim() && fotoPlantilla) foto = fotoPlantilla;
 		if (categorias.list.length === 0) {
-			toast.show('error', 'Todavía no hay categorías: reintentá en un momento');
+			falla('Todavía no hay categorías: reintentá en un momento');
 			return;
 		}
 		if (!categoria) {
-			toast.show('error', 'Elegí una categoría');
+			falla('Elegí una categoría');
 			return;
 		}
 		const invalido =
@@ -162,7 +311,7 @@
 			validateFoto(foto) ??
 			validateCoords(lat, lng);
 		if (invalido) {
-			toast.show('error', invalido);
+			falla(invalido);
 			return;
 		}
 		const estado: PostaFormState = {
@@ -182,25 +331,23 @@
 		};
 		const faltaPlantilla = validarPlantilla(estado, esquema);
 		if (faltaPlantilla) {
-			toast.show('error', faltaPlantilla);
+			falla(faltaPlantilla);
 			return;
 		}
 		const faltaVenta = validarVenta(estado);
 		if (faltaVenta) {
-			toast.show('error', faltaVenta);
+			falla(faltaVenta);
 			return;
 		}
 		// Ubicación opcional: solo un punto fuera del área o sin verificar bloquea.
 		if (lat !== null && lng !== null && zonaEstado === 'outside') {
-			toast.show(
-				'error',
+			falla(
 				'Ese punto está fuera del área verificada: elegí otro o limpiá la ubicación'
 			);
 			return;
 		}
 		if (lat !== null && lng !== null && (zonaEstado === 'error' || zonaEstado === 'loading')) {
-			toast.show(
-				'error',
+			falla(
 				'Todavía no se verificó la ubicación: esperá un momento o limpiá la ubicación'
 			);
 			return;
@@ -210,7 +357,7 @@
 	}
 </script>
 
-<form onsubmit={publish}>
+<form id="posta-form" onsubmit={publish}>
 	<PostaFormContenido
 		bind:categoria
 		bind:titulo
@@ -244,7 +391,7 @@
 	<div class="mt-6 flex justify-end gap-2 border-t border-ink-200 pt-5">
 		<Button variant="secondary" onclick={oncancel} disabled={publicar.pending}>Cancelar</Button>
 		<Button variant="brand" type="submit" loading={publicar.pending}>
-			{publicar.pending ? 'Publicando…' : 'Publicar'}
+			{publicar.pending ? (modo === 'editar' ? 'Guardando…' : 'Publicando…') : modo === 'editar' ? 'Guardar cambios' : 'Publicar'}
 		</Button>
 	</div>
 </form>

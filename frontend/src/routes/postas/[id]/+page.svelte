@@ -282,7 +282,7 @@
 							role="menu"
 						>
 							{#if esMia}
-								<li><button role="menuitem" class="block w-full px-3 py-2 text-left text-body hover:bg-paper-raised" onclick={() => { menuMas = false; void goto(`/postas/${posta.id}?editar=1`); }}>Editar</button></li>
+								<li><button role="menuitem" class="block w-full px-3 py-2 text-left text-body hover:bg-paper-raised" onclick={() => { menuMas = false; void goto(`/postas/${posta.id}/editar`); }}>Editar</button></li>
 								<li><button role="menuitem" class="block w-full px-3 py-2 text-left text-body text-danger hover:bg-paper-raised" onclick={() => { menuMas = false; void borrar(); }}>Borrar</button></li>
 							{/if}
 							<li><button role="menuitem" class="block w-full px-3 py-2 text-left text-body hover:bg-paper-raised" onclick={() => { menuMas = false; reportarRef?.abrir(); }}>Reportar</button></li>
@@ -332,7 +332,7 @@
 					onguardar={() => void guardar()}
 					oncompartir={() => void compartirNativo()}
 					onreportar={() => reportarRef?.abrir()}
-					oneditar={() => void goto(`/postas/${posta.id}?editar=1`)}
+					oneditar={() => void goto(`/postas/${posta.id}/editar`)}
 					onborrar={() => void borrar()}
 					onautor={() => void goto(`/user/${posta.author_username}`)}
 				/>

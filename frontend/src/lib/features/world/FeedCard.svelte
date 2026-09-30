@@ -187,7 +187,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	}
 
 	function editar() {
-		void goto(`/postas/${posta.id}?editar=1`);
+		void goto(`/postas/${posta.id}/editar`);
 	}
 
 	// Propósito: `mas` abre el verbo extra cuando hay más de 2 (hoy: ofrecer o ir al chat).
