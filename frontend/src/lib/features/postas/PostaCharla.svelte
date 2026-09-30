@@ -33,6 +33,8 @@
 	let texto = $state('');
 	let enviando = $state(false);
 	let errorEnvio = $state('');
+	let zonaCharla = $state<HTMLElement | null>(null);
+	let campo = $state<HTMLTextAreaElement | null>(null);
 	let detecciones = $state<Deteccion[]>([]);
 	let cancelConstancia = $state(false);
 	let encuentroAbierto = $state(false);
@@ -112,15 +114,28 @@
 		}
 	}
 
-	// Propósito: guarda el mensaje y expone las detecciones; si falla, error inline.
+	// Propósito: envío optimista — el mensaje aparece de inmediato y si falla
+	// queda marcado "enviando" con reintento, sin perder lo escrito.
 	async function enviar() {
 		const cuerpo = texto.trim();
-		if (!cuerpo || enviando) return;
+		if (!cuerpo || enviando || posta.resolved) return;
 		enviando = true;
 		errorEnvio = '';
+		const optimista: PostaMensaje = {
+			id: `tmp-${Date.now()}`,
+			posta_id: posta.id,
+			author_id: session.autenticado ? (session.userId ?? 'yo') : 'yo',
+			cuerpo,
+			created_at: new Date().toISOString(),
+			editado: false,
+			pendiente: true
+		} as PostaMensaje;
+		mensajes = [...mensajes, optimista];
+		texto = '';
+		ajustarCampo();
 		try {
 			const out = await mensajesApi.crear(posta.id, cuerpo);
-			mensajes = [...mensajes, out.mensaje];
+			mensajes = mensajes.map((m) => (m.id === optimista.id ? out.mensaje : m));
 			detecciones = out.detecciones ?? [];
 			cancelConstancia = (out.detecciones ?? []).some((d) => d.accion === 'registrar_cancelacion');
 			for (const d of detecciones) {
@@ -128,11 +143,33 @@
 			}
 			texto = '';
 		} catch (e) {
+			mensajes = mensajes.map((m) =>
+				m.id === optimista.id ? { ...m, pendiente: false, fallo: true } : m
+			);
+			texto = cuerpo;
 			errorEnvio = e instanceof Error ? e.message : 'No se pudo enviar';
 		} finally {
 			enviando = false;
 		}
 	}
+
+	// Propósito: reintenta un mensaje que quedó en "fallo" sin duplicar el feed.
+	async function reintentar(id: string) {
+		const m = mensajes.find((x) => x.id === id);
+		if (!m || enviando) return;
+		mensajes = mensajes.filter((x) => x.id !== id);
+		texto = m.cuerpo;
+		await enviar();
+	}
+
+	// Propósito: el campo crece con el texto (máx. 5 renglones) y avisa el resto.
+	function ajustarCampo() {
+		if (!campo) return;
+		campo.style.height = 'auto';
+		const max = 5 * 24;
+		campo.style.height = `${Math.min(campo.scrollHeight, max)}px`;
+	}
+
 
 	onMount(() => {
 		void refrescar();
@@ -148,12 +185,15 @@
 </script>
 
 <section
-	aria-label="Charla de la posta"
-	class="mt-4 border border-ink-200 bg-paper-raised px-6 py-4"
+	aria-label="Conversación de la posta"
+	bind:this={zonaCharla}
+	class="flex min-h-0 flex-col border border-ink-200 bg-paper-raised px-4 py-3"
 	style="border-radius: var(--radius-xs);"
 >
-	<h2 class="font-display text-lg font-semibold text-ink-900">Charla</h2>
-	<p class="mt-1 text-caption text-ink-600">Conversación monitoreada por IA — propone, no decide</p>
+	<h2 class="font-display text-lg font-semibold text-ink-900">
+		Conversación · {total}
+	</h2>
+	<p class="mt-0.5 text-caption text-ink-600">Conversación monitoreada por IA — propone, no decide</p>
 
 	<PostaCharlaEncuentro
 		{posta}
@@ -182,7 +222,7 @@
 				Cargar anteriores
 			</Button>
 		{/if}
-		<ol class="mt-3 flex flex-col gap-2">
+		<ol class="mt-3 flex min-h-0 flex-col gap-2 overflow-y-auto" aria-live="polite" aria-label="Mensajes de la conversación">
 			{#each mensajes as m (m.id)}
 				<PostaCharlaMensaje
 					{m}
@@ -205,24 +245,41 @@
 			{/each}
 		</ol>
 
+		{#if posta.resolved}
+			<p class="mt-3 border border-ink-200 bg-paper px-3 py-2 text-body text-ink-600" role="status">
+				Esta posta ya está resuelta — la conversación quedó cerrada.
+			</p>
+		{:else}
 		<form
-			class="mt-3 flex gap-2"
+			class="sticky bottom-0 mt-3 border-t border-ink-200 bg-paper-raised pt-2"
 			onsubmit={(e) => {
 				e.preventDefault();
 				void enviar();
 			}}
 		>
-			<input
-				class="min-w-0 flex-1 border border-ink-200 bg-paper px-3 py-2 text-body text-ink-900"
+			<label class="sr-only" for="campo-charla">Escribí tu mensaje</label>
+			<textarea
+				id="campo-charla"
+				bind:this={campo}
+				class="max-h-[120px] min-h-[44px] w-full resize-none border border-ink-200 bg-paper px-3 py-2 text-body text-ink-900"
 				bind:value={texto}
+				oninput={() => ajustarCampo()}
+				rows="2"
 				maxlength={MENSAJE_LIMITS.cuerpo.max}
 				placeholder="Escribí tu mensaje…"
 				aria-label="Mensaje"
-			/>
-			<Button variant="brand" size="sm" loading={enviando} onclick={() => void enviar()}
-				>Enviar</Button
-			>
+				aria-describedby="contador-charla"
+			></textarea>
+			<div class="mt-1 flex items-center justify-between gap-2">
+				<span id="contador-charla" class="text-caption text-ink-600" aria-live="polite">
+					{texto.length}/{MENSAJE_LIMITS.cuerpo.max}
+				</span>
+				<Button variant="brand" size="sm" loading={enviando} onclick={() => void enviar()}>
+					Enviar
+				</Button>
+			</div>
 		</form>
+		{/if}
 		{#if errorEnvio}<div class="mt-2"><ErrorBanner message={errorEnvio} /></div>{/if}
 	{/if}
 	<ReportarModal

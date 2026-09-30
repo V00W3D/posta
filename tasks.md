@@ -2777,7 +2777,9 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UI-07 — Feed (`/feed`)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** POST-09, DIS-04, DIS-03
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** POST-09, DIS-04, DIS-03
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Se completa después con (Ext):** SOC-04
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Se completa después con (Ext):** SOC-04
 
@@ -2818,7 +2820,9 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UI-08 — Detalle de una posta (`/postas/:id`)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** POST-02, DIS-04
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** POST-02, DIS-04
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Se completa después con (Ext):** POST-07, POST-08
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Se completa después con (Ext):** POST-07, POST-08
 

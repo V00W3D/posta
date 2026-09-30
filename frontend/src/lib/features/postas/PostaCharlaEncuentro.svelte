@@ -165,22 +165,37 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 {/if}
 
 {#if detecciones.length > 0}
-	<div class="mt-3 flex flex-col gap-2 border-t border-ink-200 pt-3">
+	<div class="mt-3 flex flex-col gap-2" role="status" aria-label="Sugerencias del lector">
 		{#each detecciones as d (d.accion + d.tipo)}
-			<div class="flex flex-wrap items-center justify-between gap-2">
-				<p class="text-body text-ink-700">{d.resumen}</p>
-				{#if d.accion === 'fijar_encuentro'}
+			<div
+				class="flex flex-wrap items-center justify-between gap-2 border border-caution bg-brand-soft px-3 py-2"
+			>
+				<p class="text-body text-ink-900">{d.resumen}</p>
+				<div class="flex gap-2">
+					{#if d.accion === 'fijar_encuentro'}
+						<Button variant="brand" size="sm" onclick={() => (encuentroAbierto = true)}>
+							Aceptar
+						</Button>
+					{:else if d.accion === 'proponer_cierre'}
+						<Button variant="brand" size="sm" loading={cerrando} onclick={marcarCompletada}>
+							Aceptar
+						</Button>
+					{/if}
 					<Button
-						variant="secondary"
+						variant="ghost"
 						size="sm"
+						onclick={() => (detecciones = detecciones.filter((x) => x !== d))}
+					>
+						Descartar
+					</Button>
+				</div>
+				{#if d.accion === 'fijar_encuentro' && encuentroAbierto}
+					<button
+						class="text-caption underline opacity-70"
 						onclick={() => (encuentroAbierto = !encuentroAbierto)}
 					>
 						{encuentroAbierto ? 'Ocultar encuentro' : 'Fijar encuentro'}
-					</Button>
-				{:else if d.accion === 'proponer_cierre'}
-					<Button variant="brand" size="sm" loading={cerrando} onclick={marcarCompletada}>
-						Marcar completada
-					</Button>
+					</button>
 				{/if}
 			</div>
 		{/each}

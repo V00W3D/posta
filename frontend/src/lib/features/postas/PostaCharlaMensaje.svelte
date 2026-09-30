@@ -25,6 +25,7 @@ MAIN OPERATION: Renderiza la burbuja; edita/borra vía callbacks
 		onguardarEdicion: () => void;
 		onborrar: () => void;
 		onreportar: () => void;
+		onreintentar?: () => void;
 	}
 
 	let {
@@ -35,7 +36,8 @@ MAIN OPERATION: Renderiza la burbuja; edita/borra vía callbacks
 		onedicionTexto,
 		onguardarEdicion,
 		onborrar,
-		onreportar
+		onreportar,
+		onreintentar = () => {}
 	}: Props = $props();
 
 	// Propósito: propio → "Vos", ajeno → "La otra persona" (sin username).
@@ -49,15 +51,25 @@ MAIN OPERATION: Renderiza la burbuja; edita/borra vía callbacks
 	});
 </script>
 
-<li class="flex {propio ? 'justify-end' : 'justify-start'}">
+<li class="flex items-end gap-2 {propio ? 'justify-end' : 'justify-start'}">
+	{#if !propio}
+		<span
+			class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink-200 text-caption font-semibold text-ink-700"
+			aria-hidden="true"
+		>
+			{(etiqueta.slice(0, 1) ?? '?').toUpperCase()}
+		</span>
+	{/if}
 	<div
 		class="max-w-[80%] border border-ink-200 px-3 py-2 {propio
-			? 'bg-ink-900 text-paper'
-			: 'bg-paper text-ink-900'}"
+			? 'bg-brand-soft text-ink-900'
+			: 'bg-paper-raised text-ink-900'}"
 		style="border-radius: var(--radius-xs);"
 	>
 		<p class="text-caption opacity-70">
-			{etiqueta} · {formatoFechaSeguro(m.created_at)}
+			{etiqueta} · {formatoFechaSeguro(m.created_at)}{m.editado ? ' · editado' : ''}{m.pendiente
+				? ' · enviando…'
+				: ''}
 		</p>
 		{#if editando}
 			<form
@@ -78,6 +90,14 @@ MAIN OPERATION: Renderiza la burbuja; edita/borra vía callbacks
 			</form>
 		{:else}
 			<p class="mt-0.5 text-body whitespace-pre-wrap">{m.cuerpo}</p>
+		{/if}
+		{#if m.fallo}
+			<div class="mt-1 flex items-center gap-2">
+				<span class="text-caption text-danger" role="alert">No se envió</span>
+				<button class="text-caption font-semibold underline" onclick={onreintentar}>
+					Reintentar
+				</button>
+			</div>
 		{/if}
 		{#if propio}
 			<div class="mt-1 flex gap-2">

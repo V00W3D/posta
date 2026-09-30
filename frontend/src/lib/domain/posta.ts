@@ -463,6 +463,12 @@ export interface PostaMensaje {
 	author_id: string;
 	cuerpo: string;
 	created_at: string;
+	/** true si fue editado (lo muestra la burbuja como "editado"). */
+	editado?: boolean;
+	/** Solo cliente: mensaje optimista aún sin confirmar por el servidor. */
+	pendiente?: boolean;
+	/** Solo cliente: el envío falló y ofrece reintento. */
+	fallo?: boolean;
 }
 
 /** Propuesta del lector: qué vio, resumen y acción sugerida (no ejecuta nada). */
