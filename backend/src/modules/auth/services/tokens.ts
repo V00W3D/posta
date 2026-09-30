@@ -218,6 +218,28 @@ export async function consumir(id: string): Promise<void> {
 	if (!filas[0]) throw invalido();
 }
 
+// Consume un token largo por (kind, valor en claro) en un paso atómico:
+// hash → verifica vigencia con el reloj inyectable → marca used_at solo si
+// sigue sin usar. Vencido, usado, revocado o inexistente: mismo error
+// genérico. Dos consumos concurrentes: solo uno marca used_at.
+export async function consumirLargo(kind: TokenKind, crudo: string): Promise<TokenFila> {
+	const huella = hashLargo(crudo.trim());
+	const filas = await orm()
+		.select()
+		.from(tokens)
+		.where(and(eq(tokens.kind, kind), eq(tokens.tokenHash, huella)))
+		.limit(1);
+	const row = filas[0];
+	if (!row || !ctEq(row.tokenHash, huella) || !vigente(row)) throw invalido();
+	const marcadas = await orm()
+		.update(tokens)
+		.set({ usedAt: sql`now()` })
+		.where(and(eq(tokens.id, row.id), isNull(tokens.usedAt), isNull(tokens.revokedAt)))
+		.returning();
+	if (!marcadas[0]) throw invalido();
+	return marcadas[0] as TokenFila;
+}
+
 // Revoca un token puntual por su id.
 export async function revocarPorId(id: string): Promise<void> {
 	await orm()

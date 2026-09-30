@@ -183,7 +183,7 @@ tipo: servicio
 alcance: TFI
 horas: 1
 depende_de: [FUND-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
   todo:
@@ -243,10 +243,10 @@ Servicio único con dos operaciones: emitir un token y consumir un token de un s
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-02-01** · Test: consumir dos veces el mismo token; la segunda falla. (CU-FUND-02-01)
-- [ ] **CA-FUND-02-02** · Test: dos consumos concurrentes; exactamente uno gana. (CU-FUND-02-01)
-- [ ] **CA-FUND-02-03** · Test: revocar una familia invalida todos sus tokens. (CU-FUND-02-02)
-- [ ] **CA-FUND-02-04** · Test: el reloj inyectado permite vencer un token sin esperar. (CU-FUND-02-01)
+- [x] **CA-FUND-02-01** · Test: consumir dos veces el mismo token; la segunda falla. (CU-FUND-02-01) — evidencia: backend/tests/fund02-tokens.test.ts, prueba "CA-FUND-02-01" (mismo error genérico que inexistente)
+- [x] **CA-FUND-02-02** · Test: dos consumos concurrentes; exactamente uno gana. (CU-FUND-02-01) — evidencia: backend/tests/fund02-tokens.test.ts, prueba "CA-FUND-02-02" (Promise.allSettled, 1 fulfilled)
+- [x] **CA-FUND-02-03** · Test: revocar una familia invalida todos sus tokens. (CU-FUND-02-02) — evidencia: backend/tests/fund02-tokens.test.ts, prueba "CA-FUND-02-03" (buscarLargo falla en ambos; familia inexistente sin error)
+- [x] **CA-FUND-02-04** · Test: el reloj inyectado permite vencer un token sin esperar. (CU-FUND-02-01) — evidencia: backend/tests/fund02-tokens.test.ts, prueba "CA-FUND-02-04" (fijarReloj +1h, consumirLargo falla)
 
 <!-- CARD-END id=FUND-02 -->
 
@@ -259,7 +259,7 @@ tipo: contrato
 alcance: TFI
 horas: 1
 depende_de: []
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
   todo:
