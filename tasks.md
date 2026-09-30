@@ -600,6 +600,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### AUTH-10 — Ver y cerrar mis sesiones activas
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** AUTH-05
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-11
 
 **En el repo hoy:** no existe. `sessions` guarda `ip`, `user_agent` y `last_seen_at` por dispositivo (`devices`), pero no hay endpoint ni pantalla para verlas. Con la tabla `tokens` (FUND-01) el dato sale de los tokens `session` agrupados por `family_id`.
@@ -632,6 +633,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### AUTH-11 — Cambiar contraseña, email y teléfono
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** AUTH-08, AUTH-10
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-11
 
 **En el repo hoy:** no existe. El email y el teléfono se cargan al registrarse (o se verifican en `/verify`) y no hay ninguna ruta para cambiar la contraseña, el email ni el teléfono.
@@ -664,6 +666,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### AUTH-12 — Dar de baja mi cuenta
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** AUTH-05, MAPA-01
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-11, UI-20
 
 **En el repo hoy:** `users.deleted` y `deleted_at`; el admin da de baja con `DELETE /admin/users/:id` (baja lógica).
@@ -694,6 +697,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### PERF-01 — Ver el perfil público de un usuario
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** FUND-03
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-10
 
 **En el repo hoy:** `GET /usuarios/:username/perfil` devuelve `{username, foto_url, bio, tipo_cuenta, atributos}`; `routes/user/[username]/+page.svelte`. El select del perfil está en el controlador y otra copia en `ciudad()`.
@@ -722,6 +726,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### PERF-02 — Editar mi foto, bio y nombres
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-02, FUND-04
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-10, UI-11
 
 **En el repo hoy:** `PATCH/GET /cuenta/foto` y `PATCH/GET /cuenta/bio` (cuatro handlers casi idénticos). La foto es una URL http/https de hasta 500 caracteres; la bio, hasta 160.
@@ -751,6 +756,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### PERF-03 — Atributos del perfil (claves libres con visibilidad por dato)
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-02
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-10, UI-11
 
 **En el repo hoy:** tabla `user_atributos` (clave, valor, visible; único por usuario y clave); `PUT/GET /cuenta/atributos`; `GET /usuarios/:username/atributos`; `MisDatos.svelte`; máximo 20; 1–30 caracteres; claves normalizadas (trim y minúsculas). `reemplazarAtributos` borra e inserta en dos consultas sueltas.
@@ -780,6 +786,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### PERF-04 — Cuentas de empresa
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** PERF-01
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-10
 
 **En el repo hoy:** `users.tipo_cuenta` (`persona` | `empresa`), `EmpresaBadge.svelte`, `TiendaCard.svelte`, migración `0008_reportes_tipo_cuenta`.
@@ -804,6 +811,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### PERF-05 — Pantalla de ajustes de la cuenta
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** PERF-02, PERF-03, AUTH-10
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-11
 
 **En el repo hoy:** los datos de la cuenta se editan repartidos: `MisDatos.svelte` (atributos), la foto y la bio por endpoints sueltos, y la verificación en `/verify`. No hay un lugar único.
@@ -834,6 +842,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### MAPA-01 — Parcelas persistentes: cada caja aloja a un usuario o a un grupo
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 4 · **Depende de:** FUND-07, AUTH-01
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** DIS-05
 
 **En el repo hoy:** `ciudad()` ordena usuarios activos por `created_at` y le asigna a cada uno `plotDe(i)`, con 32 columnas fijas. **Problema:** el plot es el índice en la lista, así que dar de baja a un usuario mueve de caja a todos los posteriores.
@@ -870,6 +879,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### MAPA-02 — API del mapa por rectángulo visible
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 3 · **Depende de:** MAPA-01, FUND-03
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `GET /world/plots` devuelve **todos** los usuarios y calcula el `COUNT` de postas de todos con un `GROUP BY` global; no admite rectángulo ni paginación.
 
@@ -900,6 +910,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### MAPA-03 — Buscar postas y personas desde el mapa
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 4 · **Depende de:** MAPA-02, POST-09
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-06
 
 **En el repo hoy:** `GET /mapa/claves` y `GET /mapa/valores?clave=` alimentan `FiltroMapa`; `CiudadFondo` resalta con `resalto={clave,valor}`; no hay búsqueda por texto en el mapa. El mapa es la vista que reemplaza el buscador clásico.
@@ -935,6 +946,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### MAPA-04 — Cámara, carga por zonas y dibujo
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 4 · **Depende de:** MAPA-02
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-06, DIS-05
 
 **En el repo hoy:** `CiudadFondo.svelte` (671 líneas) concentra cámara, zoom, hit-test, dibujo y caché de fotos; proyección isométrica 2:1 propia en `ciudad.ts` (`isoProyecta` e `isoInversa`); zoom 0.5–2.5 con rueda; extrusión de la caja bajo el cursor. Carga todas las parcelas de una vez.
@@ -966,6 +978,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### MAPA-05 — Interacción, teclado, touch y vista de lista
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** MAPA-04
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-06
 
 **En el repo hoy:** click abre `CasaCard`; click derecho visita el perfil (no existe en celular); `Esc` cierra la card. El mapa es un canvas, sin alternativa accesible.
@@ -995,6 +1008,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### MAPA-06 — Enlaces directos, minimapa y compartir la vista
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** MAPA-04, MAPA-03
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-06
 
 **En el repo hoy:** no existe. `routes/mapa/+page.svelte` no lee ni escribe parámetros de la URL: la cámara arranca siempre en el mismo lugar y solo se navega con `goto` al perfil de un usuario.
@@ -1019,6 +1033,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### MAPA-07 — Cajas vecinas y exploración
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** MAPA-03, SOC-01
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-06
 
 **En el repo hoy:** no existe. Hoy la posición en la grilla se asigna por orden de llegada, sin relación con el contenido.
@@ -1052,6 +1067,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### GRUP-01 — Crear, ver, editar y dar de baja un grupo
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 3 · **Depende de:** MAPA-01, PERF-03
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-15
 
 **En el repo hoy:** no existe (README: "en diseño"). Las cajas de usuarios no tienen nombre (migración `0005_sin_nombre_terreno`).
@@ -1088,6 +1104,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### GRUP-02 — Miembros, invitaciones y roles
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 3 · **Depende de:** GRUP-01
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-15
 
 **En el repo hoy:** no existe (los grupos todavía no existen: GRUP-01).
@@ -1123,6 +1140,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### GRUP-03 — Publicar como grupo
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** GRUP-02, POST-01
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-15
 
 **En el repo hoy:** `postas.author_id` es siempre un usuario.
@@ -1151,6 +1169,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### GRUP-04 — Grupos en el mapa y en las vistas
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** GRUP-01, MAPA-02
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-15, DIS-05
 
 **En el repo hoy:** no existe. `GET /world/plots` devuelve solo usuarios (`ciudad()`), `CasaCard.svelte` dibuja una persona o empresa y el feed muestra siempre a un usuario como autor.
@@ -1179,6 +1198,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### POST-01 — Crear una posta (API y formulario)
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** FUND-02, FUND-03, FUND-04
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-09, DIS-04
 
 **En el repo hoy:** `POST /postas` (`controllers/crear.ts` → `services/store.ts`, 483 líneas) valida y guarda la posta con sus items en `posta_items` (`attribute`, `url`, `image`, `date`, `location`). Ya tiene `Idempotency-Key` (uuid v4, en memoria 24 h), estilo del papelito normalizado en `estilo.ts`, zona resuelta por punto (`decidirZona`), vencimiento a 30 días salvo regla `fija`, y `venta_oferta` exige foto y zona. En el frontend, `PostaForm.svelte` (420 líneas) con `LocationPicker` (Leaflet) y `PostaPapelPreview`. Los límites (título 3–120, cuerpo hasta 2000) están en `shared/limites.ts`, pero la validación de items y de reglas sigue a mano en `store.ts`.
@@ -1225,6 +1245,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### POST-02 — Ver el detalle de una posta
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** FUND-03
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-08
 
 **En el repo hoy:** `GET /postas/:id` (`services/detalle.ts`) devuelve la posta con items, conteos de adhesiones, `mis_adhesiones` y `author_vive_en`; `routes/postas/[id]/+page.svelte`. **Problema:** cada lectura suma una vista con un `UPDATE` (un GET que escribe, y una persona que recarga infla el contador).
@@ -1253,6 +1274,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### POST-03 — Editar y borrar mi posta
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** FUND-04, POST-01
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-09
 
 **En el repo hoy:** `PATCH /postas/:id` (`services/editar.ts`) y `DELETE /postas/:id` (`services/borrar.ts`, baja lógica con `deleted` y `deleted_at`). La autoría se comprueba dentro del `UPDATE`, repetida en cada servicio (FUND-04). `PATCH /postas/:id/posicion` es legado del tablero (FUND-07).
@@ -1287,6 +1309,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### POST-04 — Resolver una posta y vencimiento
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** POST-03
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-08, DIS-04
 
 **En el repo hoy:** `PATCH /postas/:id/resolver` (`services/resolver.ts`) marca `resolved` y `resolved_by`; la regla `expira` responde 400 porque se cierra sola; `resolved` es idempotente. El feed y el mapa filtran por `expires_at`.
@@ -1323,6 +1346,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### POST-05 — Categorías, plantillas y zonas
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** FUND-07
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `GET /categorias` (7, con color e icono), `GET /plantillas/:categoria`, `GET /zonas` y `GET /zona/verificar?lat&lng` (`services/zona.ts`, punto en polígono por ray-casting, sin PostGIS). Stores `categorias` y `zonas` en el frontend. Los catálogos se cargan sin semilla versionada (FUND-07).
 
@@ -1349,6 +1373,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### POST-06 — Guardar postas
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** FUND-08, POST-09
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-14
 
 **En el repo hoy:** `POST` y `DELETE /postas/:id/guardar`, `GET /cuenta/guardados` (`services/guardados.ts`), `routes/guardados/+page.svelte`; tabla `posta_guardados` (se absorbe en FUND-08).
@@ -1375,6 +1400,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### POST-07 — Adherir a una posta (verbos por categoría)
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-08, SOC-06
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** DIS-04, UI-08
 
 **En el repo hoy:** `POST /postas/:id/adherir` y `DELETE /postas/:id/adherir/:tipo` (`services/adhesiones.ts`) con 13 verbos (`me_sumo`, `voy`, `confirmo`, `ya_paso`, `puedo_ayudar`, `difundir`, `lo_vi`, `lo_tengo`, `pedir_turno`, `recomendar`, `ofrecer`, `interesa`, `preguntar`); `monto` solo con `ofrecer`. El servidor acepta cualquiera de los 13 en cualquier categoría; qué verbos se muestran en cada una lo decide `FeedCard.svelte` a mano. No hay "me gusta" a propósito.
@@ -1404,6 +1430,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### POST-08 — Conversación de la posta y lector de acuerdos
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-04, SOC-06
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-08
 
 **En el repo hoy:** `GET` y `POST /postas/:id/mensajes` (`services/mensajes.ts`, 1–1000 caracteres) y `POST /postas/:id/encuentro`; `lector.ts` detecta por reglas (palabras clave sin tildes) acuerdos, entregas y cancelaciones, y **solo propone**; `PostaCharla.svelte` (373 líneas). La conversación es pública para quien ve la posta y no tiene edición, borrado ni paginación.
@@ -1439,6 +1466,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### POST-09 — Feed y búsqueda unificada
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-03, POST-02
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-07, DIS-04
 
 **En el repo hoy:** `GET /feed` (`world/feed.ts`) usa `listarFeed`, `extrasDelFeed` y `enriquecerSocial`, filtra por `zona` y `categoria` (slugs separados por coma) y pagina con `limit` (máx 50) y `offset`. `routes/feed/+page.svelte` (9.5K) y `FeedCard.svelte` (409 líneas). La query se lee a mano (FUND-03) y el mapa tiene su propio camino de búsqueda (`/mapa/claves` y `/mapa/valores`).
@@ -1473,6 +1501,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### POST-10 — Compartir una posta
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** POST-02
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-20
 
 **En el repo hoy:** no existe. Como el cliente es una SPA estática, las vistas previas de los enlaces no se generan.
@@ -1501,6 +1530,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### SOC-01 — Seguir y dejar de seguir
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 4 · **Depende de:** FUND-04, PERF-01
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-16
 
 **En el repo hoy:** no existe. El README dice que en posta "no hay seguidores", pero también que "los vínculos existen para controlar visibilidad": este vínculo es el que cumple esa función, y es el que habilita PRIV-01 (postas para seguidores y para cercanos).
@@ -1541,6 +1571,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### SOC-02 — Bloquear y silenciar
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** SOC-01
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-11, UI-20
 
 **En el repo hoy:** no existe. Usa la misma tabla `vinculos` con `tipo = bloqueo` o `silencio`.
@@ -1575,6 +1606,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### SOC-03 — Seguidores, seguidos y contadores
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** SOC-01, PRIV-01
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-16
 
 **En el repo hoy:** no existe. No hay vínculos entre usuarios (SOC-01) ni contadores.
@@ -1603,6 +1635,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### SOC-04 — Feed "Siguiendo"
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** POST-09, SOC-01, PRIV-01
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-07
 
 **En el repo hoy:** el feed es global; no hay vista personalizada.
@@ -1629,6 +1662,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### SOC-05 — Mensajes directos (y tabla única de mensajes)
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 5 · **Depende de:** SOC-02, PRIV-02, SOC-06
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-13
 
 **En el repo hoy:** solo existe la conversación pública de cada posta (`posta_mensajes`). No hay mensajes privados.
@@ -1667,6 +1701,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### SOC-06 — Notificaciones
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 4 · **Depende de:** FUND-04, SOC-01
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-12
 
 **En el repo hoy:** no existe. El tablero en vivo se dio de baja (CHANGELOG 2026.09.27) y no hay canal de tiempo real; ver INFRA-04.
@@ -1706,6 +1741,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### PRIV-01 — Visibilidad de postas, perfiles y grupos
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 5 · **Depende de:** SOC-01, GRUP-02
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-10, UI-06
 
 **En el repo hoy:** todo es público (README: privacidad "en diseño"). Toda consulta que muestra contenido asume que cualquiera lo ve.
@@ -1743,6 +1779,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### PRIV-02 — Ajustes de privacidad y de la cuenta
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** PRIV-01, PERF-05
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-11
 
 **En el repo hoy:** no existe. Los datos de una persona que sí controla hoy son atributos con `visible` (PERF-03).
@@ -1779,6 +1816,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### PRIV-03 — Descargar mis datos
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** AUTH-12, PRIV-01
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-11
 
 **En el repo hoy:** no existe. No hay exportación de datos de ninguna clase.
@@ -1810,6 +1848,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### MOD-01 — Reportar contenido (tabla única)
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-02, FUND-05
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-20
 
 **En el repo hoy:** `POST /postas/:id/reportar` (`services/reportes.ts`) guarda en `posta_reportes` un motivo de texto libre de 1–200 caracteres, con estados `pendiente`, `revisado`, `descartado`, único por `(posta, reportero)`. Solo se puede reportar una posta.
@@ -1840,6 +1879,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### MOD-02 — Cola de moderación y suspensiones
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 4 · **Depende de:** MOD-01, ADM-01
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-17
 
 **En el repo hoy:** `GET /admin/reportes` y `PATCH /admin/reportes/:id` cambian el estado. **No existe suspensión:** `users` solo tiene `deleted`, aunque FUND-04, AUTH-03 y AUTH-05 hablan de cuentas suspendidas.
@@ -1874,6 +1914,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### MOD-03 — Auditoría de acciones administrativas
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** ADM-01
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-17
 
 **En el repo hoy:** cambiar rol y dar de baja escriben una línea de log (`console.info` con `evento`, `userId`, `actor`, `ip`) que se pierde con el proceso.
@@ -1902,6 +1943,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### ADM-01 — Administrar usuarios y roles
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-04
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-17
 
 **En el repo hoy:** `GET /admin/users` (paginado, sin buscador), `PATCH /admin/users/:id/rol` (`admin` | `user`, con freno al último admin: 409) y `DELETE /admin/users/:id` (baja lógica, 204); `routes/admin/+page.svelte` y `features/admin/api.ts`. El chequeo de rol se repite por ruta y la paginación se lee a mano.
@@ -1938,6 +1980,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### MED-01 — Subir fotos (perfil, posta y grupo)
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 5 · **Depende de:** FUND-04, FUND-05
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-09, UI-11
 
 **En el repo hoy:** las fotos son URLs externas http/https de hasta 500 caracteres (`foto_url`, `postas.foto`, items `image`). La caja del mapa las dibuja en el canvas con `crossOrigin`; si el sitio de origen no manda CORS, la caja queda con tinta plena. Nada garantiza que la imagen siga existiendo.
@@ -1976,6 +2019,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### INFRA-01 — Envío real de email y SMS
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-01, AUTH-08
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** el canal de verificación y de recuperación es de mentira: escribe el código o el enlace al log (sin SMTP ni SMS). Los tokens de un solo uso ya salen de `tokens` (FUND-01).
 
@@ -2005,6 +2049,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### INFRA-02 — Tareas programadas
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** FUND-01
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existe ningún job. Hay lógica que lo necesita y por ahora no corre: limpieza de tokens vencidos (FUND-01), purga de cuentas dadas de baja y liberación de parcelas (AUTH-12, MAPA-01), purga de postas vencidas (POST-04), medios huérfanos (MED-01) y notificaciones viejas (SOC-06).
 
@@ -2032,6 +2077,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### INFRA-03 — Límites de uso compartidos entre instancias
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** FUND-05
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** los contadores viven en memoria de cada proceso (ADR 0004): con dos instancias, cada una cuenta por separado y el límite real es el doble. La idempotencia del alta de postas también es en memoria.
 
@@ -2058,6 +2104,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### INFRA-04 — Tiempo real para avisos y conversaciones
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 4 · **Depende de:** SOC-06, SOC-05, INFRA-03
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** se dio de baja el tablero en vivo (`GET /tablero/vivo`, hub y cliente `vivo.ts`, CHANGELOG 2026.09.27). Existen las reglas del proyecto para WebSockets (`reglas/reglas-websockets.md`) y el ADR 0007.
 
@@ -2087,6 +2134,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### INFRA-05 — Integración continua, despliegue y entorno de producción
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 5 · **Depende de:** FUND-06, FUND-07
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no hay CI (se borró `.github/`; el README indica correr `bun run verify` a mano). Hay un ADR de producción (0012) y reglas de CI/CD (`reglas/reglas-cicd-deployment.md`). Los archivos web llevan `[COMPLETAR-DOMINIO]` (`robots.txt`, `sitemap.xml`, `llms.txt`, `humans.txt`, `security.txt`).
 
@@ -2118,6 +2166,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### INFRA-06 — Registros, métricas y salud
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** INFRA-05
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `GET /` y `HEAD /` (liveness), `GET /lista` (readiness con base de datos), y `console.info(JSON.stringify(...))` sueltos en algunos controladores. Hay reglas del proyecto (`reglas-logging-observabilidad.md`) y `docs/respuesta-incidentes.md`.
 
@@ -2151,6 +2200,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### LEG-01 — Términos, privacidad y consentimiento
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** AUTH-02
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** UI-18, UI-02
 
 **En el repo hoy:** no hay términos, política de privacidad ni casilla de aceptación. Hay `security.txt` con contacto pendiente.
@@ -2181,6 +2231,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### UX-01 — Navegación, estados y accesibilidad
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 4 · **Depende de:** AUTH-06, MAPA-05
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** DIS-02, DIS-03, DIS-08
 
 **En el repo hoy:** `NavFlotante.svelte` (272 líneas) hace de barra de navegación; primitivas de diseño (`Button`, `Field`, `Modal`, `Skeleton`, `Toast`, `ConfirmHost`); rutas `/feed`, `/mapa`, `/guardados`, `/user/[username]`, `/postas/[id]`, `/admin`, `/carpeta`; hay legado en `/world` y `/tablero` que solo redirigen. El `Modal` y varios formularios tienen buen manejo de foco; el mapa es un canvas sin equivalente accesible (MAPA-05).
@@ -2222,6 +2273,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### DIS-01 — Identidad visual y tokens
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** —
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `frontend/src/app.css` define la dirección "plano urbano": fondo `--color-paper #e8eef2`, tinta `--color-ink-900 #14243d`, birome `--color-brand #1d40c0`, amarillo señal `--color-senal #ffc400` solo para el CTA principal, corcho y marco del tablón, 6 pares papel/cinta por categoría, titulares en grotesca condensada de sistema en mayúsculas, escala tipográfica ~1.22, radios de 2 a 8 px y dos sombras. Tema claro único. `tests/diseno-tokens.test.ts` verifica los contrastes. **Problemas:** el catálogo tiene 7 categorías y el CSS solo 6 pares papel/cinta; hay colores sueltos en componentes y en `papel.ts`; no hay escala de `z-index`, ni estados `hover/active/disabled` como tokens, ni sombra para elementos elevados.
 
@@ -2258,6 +2310,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** DIS-01, AUTH-06
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `NavFlotante.svelte` (272 líneas) hace de navegación; el ancho de contenido es `--content-width: 72rem`; el layout de "clasificados" (columnas tipo diario) y una regla de masthead; rutas heredadas `/world` y `/tablero`. Cada página arma su propia cabecera y sus márgenes.
 
@@ -2310,6 +2363,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** DIS-01
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `Button`, `Field`, `Modal`, `Skeleton`, `Toast`, `ConfirmHost`, `EmpresaBadge`, `TiendaCard`, `FeedCard`, etc. Cada formulario y lista resuelve a su manera la carga, el error y el estado vacío; `PostaForm` (420 líneas), `FeedCard` (409) y `PostaCharla` (373) son demasiado grandes.
 
@@ -2346,6 +2400,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 **Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** DIS-01, DIS-03
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Se completa después con (Ext):** POST-07
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Se completa después con (Ext):** POST-07
 
 **En el repo hoy:** `FeedCard.svelte` (409 líneas), `PostaPapelPreview`, estilos normalizados en `estilo.ts` (borde, textura, fuente, tinta) y colores en `papel.ts`. La tarjeta del feed, la del mapa y la del detalle no comparten código.
@@ -2384,6 +2439,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** DIS-01, MAPA-01, MAPA-04
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `CasaCard.svelte` y el dibujo en canvas; `TiendaCard.svelte` para empresas; la foto se dibuja con `crossOrigin` y, si el origen no manda CORS, la caja queda con tinta plena. El estilo del "efecto 3D" está solo en el canvas.
 
@@ -2423,6 +2479,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** DIS-01
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** iconos sueltos por componente; ninguna ilustración; los textos de error y vacío cambian de una pantalla a otra.
 
@@ -2448,6 +2505,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** DIS-01, DIS-03
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** tokens de duración y easing definidos, usados solo en transiciones de color; el mapa anima la cámara sin regla común.
 
@@ -2475,6 +2533,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** DIS-02, DIS-03
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** buen manejo de foco en `Modal` y algunos formularios; el mapa (canvas) no tiene alternativa accesible; sin pruebas automáticas de accesibilidad; varias vistas se rompen con textos largos.
 
@@ -2507,6 +2566,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** DIS-02, DIS-04, DIS-05, MAPA-02
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no hay portada: sin sesión, la raíz redirige o cae en el feed. Un visitante nuevo no entiende qué es Posta antes de crear una cuenta.
 
@@ -2543,6 +2603,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-01, AUTH-02, DIS-03
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** formulario básico; sin indicador de fuerza de contraseña ni ayuda en línea; los errores llegan del servidor sin situarse en el campo.
 
@@ -2573,6 +2634,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-03, AUTH-04, DIS-03
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** formulario básico con "recuérdame"; mensaje genérico ante error; sin manejo visible de cuenta suspendida ni de límite de intentos.
 
@@ -2606,6 +2668,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-08, DIS-03
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** pantalla con campo de código; sin reenvío visible ni temporizador; el canal real de envío no existe (INFRA-01).
 
@@ -2634,6 +2697,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-09, DIS-03
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `/account-recovery` era un marcador de posición; el flujo real se define en AUTH-09.
 
@@ -2665,6 +2729,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 **Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** MAPA-03, MAPA-04, MAPA-05, DIS-05
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Se completa después con (Ext):** MAPA-06
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Se completa después con (Ext):** MAPA-06
 
 **En el repo hoy:** canvas con la ciudad, búsqueda por clave/valor (`/mapa/claves`, `/mapa/valores`), tarjetas de caja (`CasaCard`, `TiendaCard`) y un `goto` al perfil. Sin controles de zoom visibles, sin minimapa, sin lista de resultados, sin coordenadas y sin estado en la URL.
@@ -2716,6 +2781,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 **Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** POST-09, DIS-04, DIS-03
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Se completa después con (Ext):** SOC-04
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Se completa después con (Ext):** SOC-04
 
 **En el repo hoy:** `routes/feed/+page.svelte` (9.5K) con `FeedCard` (409 líneas); filtros por categoría y zona; carga con `limit`/`offset`; estilo de "clasificados" en columnas.
@@ -2758,6 +2824,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 **Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** POST-02, DIS-04
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Se completa después con (Ext):** POST-07, POST-08
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Se completa después con (Ext):** POST-07, POST-08
 
 **En el repo hoy:** `routes/postas/[id]/+page.svelte` y `PostaCharla.svelte` (373 líneas); el papelito, la conversación y las adhesiones comparten pantalla sin jerarquía clara.
@@ -2792,6 +2859,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 **Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** POST-01, POST-03, DIS-03, DIS-04
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Se completa después con (Ext):** MED-01
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Se completa después con (Ext):** MED-01
 
 **En el repo hoy:** `PostaForm.svelte` (420 líneas) con `LocationPicker` (Leaflet) y `PostaPapelPreview`; todo el formulario en una sola pantalla larga, con la vista previa lejos de lo que se escribe.
@@ -2832,6 +2900,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 **Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** PERF-01, PERF-02, PERF-03, DIS-04, DIS-05
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Se completa después con (Ext):** PERF-04, SOC-03
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Se completa después con (Ext):** PERF-04, SOC-03
 
 **En el repo hoy:** `routes/user/[username]/+page.svelte`, `MisDatos.svelte`, `EmpresaBadge` y `TiendaCard`; el perfil es funcional pero sin jerarquía visual ni pestañas.
@@ -2864,6 +2933,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** PERF-05, PRIV-02, PRIV-03, AUTH-10, AUTH-11, AUTH-12, SOC-02, DIS-03
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** los datos de la cuenta se editan en lugares sueltos (`MisDatos`, foto y bio por endpoints propios, `/verify`); no hay un lugar único.
 
@@ -2901,6 +2971,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** SOC-06, DIS-03
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existe.
 
@@ -2930,6 +3001,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** SOC-05, INFRA-04, DIS-03
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existe (solo la conversación pública de cada posta).
 
@@ -2961,6 +3033,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 1 · **Depende de:** POST-06, DIS-04
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `routes/guardados/+page.svelte` con listado simple.
 
@@ -2985,6 +3058,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** GRUP-01, GRUP-02, GRUP-03, GRUP-04, DIS-04, DIS-05
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existe (GRUP-01).
 
@@ -3015,6 +3089,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** SOC-01, SOC-02, SOC-03, DIS-03
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existe.
 
@@ -3042,6 +3117,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 **Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** ADM-01, DIS-03
 **Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Se completa después con (Ext):** MOD-02, MOD-03
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Se completa después con (Ext):** MOD-02, MOD-03
 
 **En el repo hoy:** `routes/admin/+page.svelte` con lista paginada de usuarios, cambio de rol y baja; sin buscador ni cola de reportes.
@@ -3071,8 +3147,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### UI-18 — Páginas legales (`/terminos`, `/privacidad`, `/normas`)
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 1 · **Depende de:** LEG-01, DIS-02
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-30 · Doing 2026-09-30 · Done 2026-09-30
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done 2026-09-30
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-30 · Doing 2026-09-30 · Done ____
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existen.
 
@@ -3097,8 +3173,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### UI-19 — Errores, 404 y sin conexión
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 1 · **Depende de:** DIS-03, DIS-06
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-30 · Doing 2026-09-30 · Done 2026-09-30
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done 2026-09-30
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-30 · Doing 2026-09-30 · Done ____
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no hay pantallas de error propias; SvelteKit muestra la página por defecto.
 
@@ -3123,8 +3199,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### UI-20 — Ventanas globales: reportar, confirmar, compartir y bloquear
 
 **Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** MOD-01, SOC-02, POST-10, DIS-03
-**Fechas:** Backlog 2026-09-29 · To-do 2026-09-30 · Doing 2026-09-30 · Done 2026-09-30
-**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done 2026-09-30
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-30 · Doing 2026-09-30 · Done ____
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `ConfirmHost` para confirmaciones; el reporte de una posta existe en la API pero sin ventana propia; no hay compartir ni bloquear.
 
@@ -3150,6 +3226,7 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 ### DOC-01 — Alinear README, AGENTS, carpeta TFI y contratos
 
 **Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** FUND-01, AUTH-09, MAPA-01, GRUP-01
+**Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Diseño visual:** DIS-06
 
 **En el repo hoy:** `README.md`, `AGENTS.md`, `backend/README.md`, la carpeta (`frontend/src/lib/features/carpeta/contenido/`, ruta `/carpeta`), `llms.txt` y el OpenAPI (`GET /openapi.json`) describen el sistema anterior: Bearer + refresh, "no es una red social", 21 tablas, `/account-recovery` como placeholder, y un recuento de rutas que cambia con este trabajo. El README dice además "❌ Red social", lo cual deja de ser cierto.
