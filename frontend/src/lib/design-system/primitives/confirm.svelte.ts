@@ -22,10 +22,13 @@ export interface ConfirmRequest {
 	cancelLabel?: string;
 	/** Estilo peligro en el botón de aceptar (default: false). */
 	danger?: boolean;
+	/** Si se indica, exige escribir este texto para habilitar el aceptar (p. ej. 'BAJA'). */
+	textoConfirmacion?: string;
 }
 
-interface Pending extends Required<Omit<ConfirmRequest, 'danger'>> {
+interface Pending extends Required<Omit<ConfirmRequest, 'danger' | 'textoConfirmacion'>> {
 	danger: boolean;
+	textoConfirmacion: string | null;
 	resolve: (value: boolean) => void;
 }
 
@@ -53,6 +56,7 @@ export const confirmDialog = {
 				okLabel: opts.okLabel ?? 'Aceptar',
 				cancelLabel: opts.cancelLabel ?? 'Cancelar',
 				danger: opts.danger ?? false,
+				textoConfirmacion: opts.textoConfirmacion ?? null,
 				resolve
 			};
 		});

@@ -27,15 +27,17 @@
 	interface Props {
 		open: boolean;
 		title?: string;
-		/** normal 480 px · formulario 640 px. */
+		/** normal 440 px (UI-20) · formulario 640 px. */
 		ancho?: 'normal' | 'formulario';
+		/** Si es true, Esc y clic en el fondo no cierran (p. ej. mientras se envía). */
+		bloqueante?: boolean;
 		onclose?: () => void;
 		children: Snippet;
 		/** Pie con acciones (derecha; secundaria a la izquierda de la principal). */
 		pie?: Snippet;
 	}
 
-	let { open = $bindable(false), title, ancho = 'normal', onclose, children, pie }: Props =
+	let { open = $bindable(false), title, ancho = 'normal', bloqueante = false, onclose, children, pie }: Props =
 		$props();
 	let panelEl = $state<HTMLElement | null>(null);
 	let telon: HTMLElement | null = $state(null);
@@ -52,8 +54,9 @@
 		}
 	});
 
-	// Propósito: instalar una sola vez el Escape global compartido del
-	// módulo; falla silenciosa si no hay document (SSR), el modal igual abre.
+	// Propósito: solo el último modal de la pila responde a Escape; si está
+	// bloqueante (enviando) no cierra. El foco vuelve al disparador al cerrar.
+	// Si está bloqueante no cierra (salvo enviando dice UI-20: Esc+fondo no cierran).
 	function instalarEscape(): void {
 		if (escapeInstalado || typeof document === 'undefined') return;
 		escapeInstalado = true;
@@ -67,6 +70,7 @@
 	}
 
 	function close() {
+		if (bloqueante) return;
 		open = false;
 		onclose?.();
 	}
@@ -155,7 +159,7 @@
 			class="flex max-h-[92vh] w-full flex-col border
 				border-ink-300 bg-paper-raised
 				shadow-lg sm:max-h-[85vh]"
-			style="max-width: {ancho === 'formulario' ? '640px' : '480px'}; border-radius: var(--radius-lg);"
+			style="max-width: {ancho === 'formulario' ? '640px' : '440px'}; border-radius: var(--radius-lg);"
 			transition:fly={{ duration: 160, y: 12 }}
 		>
 			{#if title}

@@ -7,6 +7,7 @@
 	import Shell from '$lib/features/nav/Shell.svelte';
 	import ToastContainer from '$lib/design-system/primitives/ToastContainer.svelte';
 	import ConfirmHost from '$lib/design-system/primitives/ConfirmHost.svelte';
+	import FranjaSinConexion from '$lib/features/errores/FranjaSinConexion.svelte';
 
 	let { children } = $props();
 
@@ -24,6 +25,7 @@
 
 <ToastContainer />
 <ConfirmHost />
+<FranjaSinConexion />
 <Shell>
 	{@render children()}
 </Shell>

@@ -3146,7 +3146,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UI-18 — Páginas legales (`/terminos`, `/privacidad`, `/normas`)
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 1 · **Depende de:** LEG-01, DIS-02
+**Estado:** Doing · **Alcance:** Ext · **Horas:** 1 · **Depende de:** LEG-01, DIS-02
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-30 · Doing 2026-09-30 · Done ____
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no existen.
@@ -3171,7 +3172,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UI-19 — Errores, 404 y sin conexión
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 1 · **Depende de:** DIS-03, DIS-06
+**Estado:** Doing · **Alcance:** Ext · **Horas:** 1 · **Depende de:** DIS-03, DIS-06
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-30 · Doing 2026-09-30 · Done ____
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no hay pantallas de error propias; SvelteKit muestra la página por defecto.
@@ -3196,7 +3198,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UI-20 — Ventanas globales: reportar, confirmar, compartir y bloquear
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** MOD-01, SOC-02, POST-10, DIS-03
+**Estado:** Doing · **Alcance:** Ext · **Horas:** 2 · **Depende de:** MOD-01, SOC-02, POST-10, DIS-03
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-30 · Doing 2026-09-30 · Done ____
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `ConfirmHost` para confirmaciones; el reporte de una posta existe en la API pero sin ventana propia; no hay compartir ni bloquear.

@@ -114,7 +114,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 
 <div class="flex min-h-dvh flex-col bg-paper text-ink-900">
 	<!-- AI · AC · AD -->
-	<header class="sticky top-0 z-40 border-b border-ink-200 bg-paper-raised">
+	<header class="print:hidden sticky top-0 z-40 border-b border-ink-200 bg-paper-raised">
 		<div class="mx-auto flex h-16 max-w-[72rem] items-center gap-3 px-4">
 			<a
 				href={session.autenticado ? '/mapa' : '/'}
@@ -238,7 +238,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		<!-- CI -->
 		<nav
 			aria-label="Principal"
-			class="sticky top-16 hidden h-[calc(100dvh-4rem)] w-[72px] shrink-0 flex-col items-stretch border-r border-ink-200 bg-paper-raised sm:flex"
+			class="print:hidden sticky top-16 hidden h-[calc(100dvh-4rem)] w-[72px] shrink-0 flex-col items-stretch border-r border-ink-200 bg-paper-raised sm:flex"
 		>
 			<ul class="flex flex-col">
 				{#each destinos as d (d.clave)}
@@ -276,7 +276,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	<!-- BC móvil: barra inferior Mapa · Feed · Publicar · Mensajes · Perfil -->
 	<nav
 		aria-label="Principal móvil"
-		class="fixed inset-x-0 bottom-0 z-40 border-t border-ink-200 bg-paper-raised sm:hidden"
+		class="print:hidden fixed inset-x-0 bottom-0 z-40 border-t border-ink-200 bg-paper-raised sm:hidden"
 		style="padding-bottom: env(safe-area-inset-bottom);"
 	>
 		<ul class="grid h-14 grid-cols-5 items-stretch">

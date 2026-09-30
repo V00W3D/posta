@@ -16,6 +16,10 @@
 	import Menu from '$lib/design-system/primitives/Menu.svelte';
 	import Hoja from '$lib/design-system/primitives/Hoja.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
+	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
+	import CompartirModal from '$lib/features/ventanas/CompartirModal.svelte';
+	import BloquearModal from '$lib/features/ventanas/BloquearModal.svelte';
+	import { urlDeCompartir } from '$lib/features/postas/compartir';
 	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 	import Tooltip from '$lib/design-system/primitives/Tooltip.svelte';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
@@ -36,6 +40,8 @@
 
 	let demoModal = $state(false);
 	let demoHoja = $state(false);
+	let demoCompartir = $state(false);
+	let demoBloquear = $state(false);
 	let demoTab = $state('uno');
 	let demoChip = $state(false);
 	let demoTexto = $state('hola');
@@ -193,7 +199,7 @@
 			</Hoja>
 		</div>
 
-		<h2 class="mt-8 text-display-sm">Modal 480 / 640, foco atrapado y devuelto</h2>
+		<h2 class="mt-8 text-display-sm">Modal 440 / 640, foco atrapado y devuelto</h2>
 		<div class="mt-3 rounded-md border border-ink-200 bg-paper-raised p-4">
 			<Button variant="secondary" onclick={() => (demoModal = true)}>Abrir modal</Button>
 			<Modal bind:open={demoModal} title="Confirmar" ancho="normal">
@@ -203,6 +209,49 @@
 					<Button variant="brand" onclick={() => (demoModal = false)}>Confirmar</Button>
 				{/snippet}
 			</Modal>
+		</div>
+
+		<h2 class="mt-8 text-display-sm">Ventanas globales UI-20 (mismo Modal 440)</h2>
+		<div class="mt-3 flex flex-wrap gap-2 rounded-md border border-ink-200 bg-paper-raised p-4">
+			<Button
+				variant="secondary"
+				onclick={() =>
+					void confirmDialog.request({
+						title: '¿Borrar este papelito?',
+						message: 'Deja de verse para todos. No se puede deshacer.',
+						okLabel: 'Borrar',
+						danger: true
+					})}
+			>
+				Confirmar destructiva
+			</Button>
+			<Button
+				variant="secondary"
+				onclick={() =>
+					void confirmDialog.request({
+						title: '¿Dar de baja tu cuenta?',
+						message: 'Tu cuenta se elimina en 30 días. Si volvés a entrar, se restaura.',
+						okLabel: 'Dar de baja',
+						danger: true,
+						textoConfirmacion: 'BAJA'
+					})}
+			>
+				Baja con BAJA
+			</Button>
+			<Button variant="secondary" onclick={() => (demoCompartir = true)}>Compartir</Button>
+			<Button variant="secondary" onclick={() => (demoBloquear = true)}>Bloquear</Button>
+			<CompartirModal
+				bind:open={demoCompartir}
+				titulo="Papelito de ejemplo"
+				cuerpo="Vista previa de cómo se ve el papelito al compartirlo."
+				enlace={urlDeCompartir('demo-123', 'https://posta.example')}
+			/>
+			<BloquearModal
+				bind:open={demoBloquear}
+				username="ejemplo"
+				onbloquear={() => Promise.resolve()}
+				onsilenciar={() => Promise.resolve()}
+			/>
 		</div>
 
 		<h2 class="mt-8 text-display-sm">Toast 360 (`role=status`, error `alert`)</h2>
