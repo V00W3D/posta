@@ -2694,7 +2694,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UI-05 — Recuperar la cuenta (`/account-recovery` y `/account-recovery/reset`)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-09, DIS-03
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-09, DIS-03
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `/account-recovery` era un marcador de posición; el flujo real se define en AUTH-09.
@@ -2724,7 +2725,9 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UI-06 — Pantalla del mapa (`/mapa`)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** MAPA-03, MAPA-04, MAPA-05, DIS-05
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** MAPA-03, MAPA-04, MAPA-05, DIS-05
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
+**Se completa después con (Ext):** MAPA-06
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 **Se completa después con (Ext):** MAPA-06
 

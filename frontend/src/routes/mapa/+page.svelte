@@ -1,13 +1,11 @@
+
 <script lang="ts">
 	/**
 	 * @component Page
-	 * @description Mapa: ciudad explorable a pantalla completa, solo
-	 *              lectura. Click/tap abre la card (foto, bio, visibles,
-	 *              postas) y de ahí se visita perfil o grupo; mantener
-	 *              presionado o click derecho visita directo. Teclado:
-	 *              flechas entre cajas, Enter abre, Esc cierra, +/− zoom,
-	 *              0 encuadra, / enfoca el buscador. Vista de
-	 *              lista con las mismas parcelas y filtros.
+	 * @description Mapa UI-06: ciudad explorable con zonas AI/AC/AD, CI/CC/CD,
+	 *              BI/BC/BD. Buscador con chips y sugerencias, panel de
+	 *              resultados 320px (Mapa|Lista), panel de caja 360px, minimapa
+	 *              con coordenadas, controles de zoom y hoja inferior en celular.
 	 */
 	import { onMount } from 'svelte';
 	import { goto, replaceState } from '$app/navigation';
@@ -15,156 +13,197 @@
 	import { createResource } from '$lib/core/async.svelte';
 	import { worldApi, type Parcela } from '$lib/features/world/api';
 	import { ERRORES } from '$lib/voz/mensajes';
-	import { construirQueryVista, parsearVistaMapa } from '$lib/features/world/vistaMapa';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
+	import { categorias } from '$lib/stores/categorias.svelte';
+	import { zonas } from '$lib/stores/zonas.svelte';
 	import { contadorBusqueda, type BusquedaMapa } from '$lib/features/world/busquedaMapa';
-	import { filtrarParcelas, moverIndice, ordenarParcelas } from '$lib/features/world/navegacion';
+	import { filtrarParcelas } from '$lib/features/world/navegacion';
 	import { elegirAlAzar } from '$lib/features/world/exploracion';
 	import CiudadFondo from '$lib/features/world/CiudadFondo.svelte';
 	import Minimapa from '$lib/features/world/Minimapa.svelte';
-	import CasaCard from '$lib/features/world/CasaCard.svelte';
-	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
+	import BuscadorMapa from './BuscadorMapa.svelte';
+	import PanelResultados from './PanelResultados.svelte';
+	import PanelCaja, { type Reciente } from './PanelCaja.svelte';
+	import ControlesMapa from './ControlesMapa.svelte';
+	import {
+		agruparSugerencias,
+		construirQueryCompleta,
+		filtrarPorSegmento,
+		parsearVistaCompleta,
+		type Segmento
+	} from './vista';
 
 	const ciudad = createResource(worldApi.plots);
 
-	let filtroAutor: string | null = $state(null);
-	let datosTerreno: Array<{ clave: string; valor: string }> = $state([]);
-	let cardAbierta = $state(false);
-	let vista: 'mapa' | 'lista' = $state('mapa');
-	let busqueda = $state('');
-	let indiceLista = $state(-1);
-	let textoMapa = $state('');
+	let texto = $state('');
 	let textoEnv = $state('');
-	let resultadoMapa = $state<BusquedaMapa | null>(null);
-	let buscandoMapa = $state(false);
-	let errorMapa: string | null = $state(null);
+	let segmento = $state<Segmento>('todo');
+	let categoria = $state('');
+	let zonaSel = $state('');
+	let attrClave = $state('');
+	let attrValor = $state('');
+	let resultado = $state<BusquedaMapa | null>(null);
+	let buscando = $state(false);
+	let errorBusqueda: string | null = $state(null);
+	let cajaSel: string | null = $state(null);
+	let cajaResaltada: string | null = $state(null);
+	let vista: 'mapa' | 'lista' = $state('mapa');
+	let indiceLista = $state(-1);
+	let panelColapsado = $state(false);
+	let hojaAbierta = $state(false);
 	let viaje: { x: number; y: number } | null = $state(null);
-	let rectVista: { x0: number; y0: number; x1: number; y1: number } | null = $state(null);
-	let buscarTimer: ReturnType<typeof setTimeout> | undefined;
+	let rectVista = $state<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
+	let zoom = $state(1);
+	let zonaError: string | null = $state(null);
+	let compartirAbierto = $state(false);
+	let enlaceVista = $state('');
 	let urlLista = $state(false);
+	let esCelular = $state(false);
+	let buscarTimer: ReturnType<typeof setTimeout> | undefined;
+
+	// Detalle de la caja seleccionada.
+	let perfil = $state<{ nombre: string | null; foto_url: string | null; bio: string | null; insignia: string | null; privada: boolean } | null>(null);
+	let atributos: Array<{ clave: string; valor: string }> = $state([]);
+	let recientes: Reciente[] = $state([]);
 	let vecinas: Parcela[] = $state([]);
-	let seguidos: string[] | null = $state(null);
-	let sugerencias: Parcela[] = $state([]);
+	let claves: Array<{ clave: string; terrenos: number }> = $state([]);
+	let valores: Array<{ valor: string; terrenos: number }> = $state([]);
 
-	// Propósito: Explorar viaja a una caja al azar solo entre las visibles
-	// de la búsqueda (o todas si no hay búsqueda). Si no hay, no se mueve.
-	function explorar() {
-		const base = (textoEnv && resultadoMapa
-			? ((ciudad.data ?? []) as Parcela[]).filter((p) => coincidentes?.includes(p.username))
-			: ((ciudad.data ?? []) as Parcela[]));
-		const p = elegirAlAzar(base);
-		if (!p) {
-			toast.show('error', 'No hay cajas para explorar en esta vista');
-			return;
-		}
-		viaje = { ...p.plot };
-		void elegirTerreno(p.username);
-	}
+	let parcelas = $derived((ciudad.data ?? []) as Parcela[]);
+	let porSegmento = $derived(filtrarPorSegmento(parcelas, segmento));
+	let coincidentes = $derived(textoEnv && resultado ? resultado.resultados.map((r) => r.ocupante) : null);
+	let visiblesLista = $derived(filtrarParcelas(porSegmento, textoEnv || texto));
+	let suger = $derived(
+		agruparSugerencias(
+			texto,
+			porSegmento,
+			(resultado?.resultados ?? []).flatMap((r) => r.top_postas.map((t) => ({ ocupante: r.ocupante, titulo: t.titulo })))
+		)
+	);
+	let centroVista = $derived(
+		rectVista ? { x: Math.round((rectVista.x0 + rectVista.x1) / 2), y: Math.round((rectVista.y0 + rectVista.y1) / 2) } : null
+	);
+	let hayBusqueda = $derived(textoEnv !== '' || categoria !== '' || zonaSel !== '' || attrClave !== '');
+	let elegida = $derived(cajaSel ? (parcelas.find((p) => p.username === cajaSel) ?? null) : null);
+	let esPropia = $derived.by(() => {
+		if (cajaSel === null || !session.autenticado) return false;
+		const yo: string = session.username;
+		const caja: string = cajaSel;
+		return yo !== '' && yo.toLowerCase() === caja.toLowerCase();
+	});
+	let resultadosPanel = $derived(
+		(resultado?.resultados ?? []).map((r) => {
+			const p = parcelas.find((x) => x.username === r.ocupante);
+			return {
+				ocupante: r.ocupante,
+				n_coincidencias: r.n_coincidencias,
+				titulo: r.top_postas[0]?.titulo ?? null,
+				contexto: p?.bio ? `${p.bio.slice(0, 60)}` : null,
+				foto_url: p?.foto_url ?? null
+			};
+		})
+	);
 
-	// Propósito: mantener /mapa?u=&g=&x=&y=&q= al día sin llenar el historial.
-	// Qué falla si: se sincroniza en bucle. Efecto: enlace compartible.
+	// Propósito: URL ?x&y&z&q&caja compartible sin llenar el historial.
 	function sincronizarUrl() {
 		if (!urlLista) return;
-		const q = construirQueryVista({
-			u: filtroAutor && !esGrupoSel ? filtroAutor : null,
-			g: filtroAutor && esGrupoSel ? filtroAutor : null,
-			x: viaje ? Math.round(viaje.x) : null,
-			y: viaje ? Math.round(viaje.y) : null,
-			q: textoEnv || null
-		});
-		replaceState(`/mapa${q}`, {});
+		replaceState(`/mapa${construirQueryCompleta({ x: viaje?.x ?? centroVista?.x ?? null, y: viaje?.y ?? centroVista?.y ?? null, z: zoom, q: textoEnv || null, caja: cajaSel })}`, {});
 	}
 
-	let esGrupoSel = $derived(
-		filtroAutor ? ((ciudad.data ?? []) as Parcela[]).find((p) => p.username === filtroAutor)?.tipo === 'grupo' : false
-	);
-
-	// Propósito: copiar el enlace de la vista actual al portapapeles.
-	// Qué falla si: el portapapeles no responde. Efecto: toast ok o error.
-	async function copiarEnlace() {
-		sincronizarUrl();
-		const url = window.location.href;
-		try {
-			await navigator.clipboard.writeText(url);
-			toast.show('success', 'Enlace copiado');
-		} catch {
-			toast.show('error', 'No se pudo copiar el enlace');
-		}
-	}
-
-	// Propósito: llevar la cámara a la caja propia (requiere sesión).
-	// Qué falla si: la parcela aún no cargó. Efecto: viaje + card abierta.
-	function irAMiCaja() {
-		const yo = session.username;
-		if (!yo) {
-			goto('/login?redirect=/mapa');
-			return;
-		}
-		const p = ((ciudad.data ?? []) as Parcela[]).find(
-			(x) => x.username.toLowerCase() === yo.toLowerCase()
-		);
-		if (p) {
-			viaje = { ...p.plot };
-			void elegirTerreno(p.username);
-		} else {
-			toast.show('error', 'Todavía no aparece tu caja en esta vista');
-		}
-	}
-
-	let coincidentes = $derived(
-		textoEnv && resultadoMapa ? resultadoMapa.resultados.map((r) => r.ocupante) : null
-	);
-
-	// Propósito: buscar en el servidor agrupado por caja (debounce 400ms).
-	// Qué falla si: pisa una búsqueda nueva con una vieja. Efecto: panel + atenuado.
-	async function buscarEnMapa() {
-		const q = textoMapa.trim();
+	// Propósito: buscar agrupado por caja con debounce y cancelación blanda.
+	async function buscar(ya = false) {
 		clearTimeout(buscarTimer);
-		if (!q) {
+		const q = texto.trim();
+		const f = { categoria, zona: zonaSel, clave: attrClave, valor: attrValor };
+		const sinNada = !q && !f.categoria && !f.zona && !f.clave;
+		if (sinNada) {
 			textoEnv = '';
-			resultadoMapa = null;
-			errorMapa = null;
+			resultado = null;
+			errorBusqueda = null;
+			sincronizarUrl();
 			return;
 		}
-		buscandoMapa = true;
-		await new Promise((r) => {
-			buscarTimer = setTimeout(r, 400);
-		});
-		if (textoMapa.trim() !== q) return;
+		if (!ya) await new Promise((r) => (buscarTimer = setTimeout(r, 400)));
+		if (texto.trim() !== q) return;
+		buscando = true;
+		const marca = `${q}|${f.categoria}|${f.zona}|${f.clave}|${f.valor}`;
 		try {
-			errorMapa = null;
-			resultadoMapa = await worldApi.buscarMapa({ q, limit: 20 });
-			textoEnv = q;
+			errorBusqueda = null;
+			const r = await worldApi.buscarMapa({ q: q || undefined, categoria: f.categoria || undefined, zona: f.zona || undefined, clave: f.clave || undefined, valor: f.valor || undefined, limit: 20 });
+			if (texto.trim() === q) {
+				resultado = r;
+				textoEnv = q || `${f.categoria || f.zona || f.clave || 'filtro'}`;
+				void marca;
+			}
 		} catch (e) {
-			errorMapa = e instanceof Error ? e.message : 'No se pudo buscar.';
+			errorBusqueda = e instanceof Error ? e.message : 'No se pudo buscar.';
 		} finally {
-			buscandoMapa = false;
+			buscando = false;
 		}
+		sincronizarUrl();
 	}
 
-	function elegirCaja(r: { ocupante: string; plot: { x: number; y: number } | null }) {
-		if (r.plot) viaje = { ...r.plot };
-		elegirTerreno(r.ocupante);
+	function quitarFiltros() {
+		texto = '';
+		categoria = '';
+		zonaSel = '';
+		attrClave = '';
+		attrValor = '';
+		valores = [];
+		void buscar(true);
 	}
 
-	let ordenadas = $derived(ordenarParcelas((ciudad.data ?? []) as Parcela[]));
-	let visibles = $derived(filtrarParcelas((ciudad.data ?? []) as Parcela[], busqueda));
-
-	// Propósito: al elegir terreno se abre la card del user; visitar
-	// lleva a su casa (/user/:username o /grupo/:slug). Solo lectura pública.
-	async function elegirTerreno(username: string) {
-		filtroAutor = username;
-		cardAbierta = true;
-		datosTerreno = [];
-		vecinas = [];
+	async function cargarValores(clave: string) {
+		attrClave = clave;
+		attrValor = '';
+		if (!clave) {
+			valores = [];
+			return;
+		}
 		try {
-			datosTerreno = await worldApi.atributosDe(username);
+			valores = await worldApi.valoresMapa(clave);
 		} catch {
-			datosTerreno = [];
+			valores = [];
 		}
-		const p = ((ciudad.data ?? []) as Parcela[]).find((x) => x.username === username);
+	}
+
+	// Propósito: abrir la caja sin traer datos privados si es privada.
+	async function elegirCaja(username: string) {
+		cajaSel = username;
+		hojaAbierta = true;
+		perfil = null;
+		atributos = [];
+		recientes = [];
+		sincronizarUrl();
+		const p = parcelas.find((x) => x.username === username);
+		if (p?.privada) {
+			perfil = { nombre: null, foto_url: null, bio: null, insignia: 'Privada', privada: true };
+			return;
+		}
+		try {
+			const perf = await worldApi.perfilDe(username);
+			if (cajaSel !== username) return;
+			perfil = {
+				nombre: perf.username,
+				foto_url: perf.foto_url,
+				bio: perf.bio,
+				insignia: perf.tipo_cuenta === 'empresa' ? 'Empresa' : p?.tipo === 'grupo' ? 'Grupo' : null,
+				privada: !!perf.privado
+			};
+			if (perf.privado) return;
+			const [attrs, feed] = await Promise.all([
+				worldApi.atributosDe(username).catch(() => []),
+				worldApi.feed(3, 0, { autor: username }).catch(() => [])
+			]);
+			if (cajaSel !== username) return;
+			atributos = attrs.filter((a) => a.visible !== false).map((a) => ({ clave: a.clave, valor: a.valor }));
+			recientes = feed.map((f) => ({ id: f.id, titulo: f.titulo }));
+		} catch {
+			if (cajaSel === username)
+				perfil = { nombre: null, foto_url: p?.foto_url ?? null, bio: p?.bio ?? null, insignia: null, privada: false };
+		}
 		if (p) {
 			try {
 				vecinas = await worldApi.vecinas(p.plot.x, p.plot.y);
@@ -174,306 +213,403 @@
 		}
 	}
 
-	function cerrarCard() {
-		cardAbierta = false;
-		filtroAutor = null;
-		datosTerreno = [];
-		vecinas = [];
+	function cerrarCaja() {
+		cajaSel = null;
+		perfil = null;
+		hojaAbierta = false;
+		sincronizarUrl();
 	}
 
-	function visitar(username: string) {
-		const p = ((ciudad.data ?? []) as Parcela[]).find((x) => x.username === username);
-		if (p?.tipo === 'grupo') goto(`/grupo/${p.slug ?? username}`);
-		else goto(`/user/${username}`);
+	function viajarA(username: string) {
+		const p = parcelas.find((x) => x.username === username);
+		if (p?.plot) viaje = { ...p.plot };
+		void elegirCaja(username);
 	}
 
-	function elegirIndice(i: number) {
-		indiceLista = i;
-		const p = visibles[i];
-		if (p) elegirTerreno(p.username);
+	// Propósito: mover el foco por la lista con flechas (teclado total).
+	function moverEnLista(delta: 1 | -1) {
+		if (!visiblesLista.length) return;
+		indiceLista = (indiceLista + delta + visiblesLista.length) % visiblesLista.length;
+		const p = visiblesLista[indiceLista];
+		if (p) cajaResaltada = p.username;
 	}
 
-	let elegido = $derived((ciudad.data ?? []).find((p) => p.username === filtroAutor) ?? null);
-
-	// Propósito: al abrir con ?u=&g=&x=&y=&q= ubicar cámara y búsqueda.
-	// Qué falla si: un parámetro inválido rompe la vista. Efecto: se ignora.
-	function aplicarVistaInicial() {
-		const v = parsearVistaMapa(page.url.searchParams);
-		if (v.q) {
-			textoMapa = v.q;
-			void buscarEnMapa();
+	// Propósito: Explorar viaja a una caja al azar de la búsqueda (o todas).
+	function explorar() {
+		const base = coincidentes ? parcelas.filter((p) => coincidentes?.includes(p.username)) : porSegmento;
+		const p = elegirAlAzar(base);
+		if (!p) {
+			toast.show('error', 'No hay cajas para explorar en esta vista');
+			return;
 		}
-		const destino = v.u ?? v.g;
-		if (destino) {
-			const p = ((ciudad.data ?? []) as Parcela[]).find(
-				(x) => x.username.toLowerCase() === destino.toLowerCase()
-			);
+		viajarA(p.username);
+	}
+
+	// Propósito: Mi caja vuela a la propia; visitante va a crear cuenta.
+	function irAMiCaja() {
+		if (!session.autenticado) {
+			goto('/register?redirect=/mapa');
+			return;
+		}
+		const yo: string = session.username;
+		if (yo === '') {
+			goto('/register?redirect=/mapa');
+			return;
+		}
+		const p = parcelas.find((x) => x.username.toLowerCase() === yo.toLowerCase());
+		if (p) viajarA(p.username);
+		else toast.show('error', 'Todavía no aparece tu caja en esta vista');
+	}
+
+	function irAMensaje() {
+		if (!session.autenticado || !cajaSel) {
+			goto(`/login?redirect=/mapa${construirQueryCompleta({ q: textoEnv || null, caja: cajaSel })}`);
+			return;
+		}
+		goto(`/mensajes?para=${encodeURIComponent(cajaSel)}`);
+	}
+
+	function irAPerfil() {
+		if (!cajaSel) return;
+		const p = parcelas.find((x) => x.username === cajaSel);
+		goto(p?.tipo === 'grupo' ? `/grupo/${p.slug ?? cajaSel}` : `/user/${cajaSel}`);
+	}
+
+	function abrirCompartir() {
+		sincronizarUrl();
+		enlaceVista = window.location.href;
+		compartirAbierto = true;
+	}
+
+	// Propósito: copiar el enlace de la vista actual (?x&y&z&q&caja).
+	async function copiarEnlace() {
+		try {
+			await navigator.clipboard.writeText(enlaceVista || window.location.href);
+			toast.show('success', 'Enlace copiado');
+			compartirAbierto = false;
+		} catch {
+			toast.show('error', 'No se pudo copiar el enlace');
+		}
+	}
+
+	function aplicarVistaInicial() {
+		const v = parsearVistaCompleta(page.url.searchParams);
+		if (v.q) {
+			texto = v.q;
+			void buscar(true);
+		}
+		if (v.caja) {
+			const p = parcelas.find((x) => x.username.toLowerCase() === (v.caja as string).toLowerCase());
 			if (p) {
 				viaje = { ...p.plot };
-				void elegirTerreno(p.username);
+				void elegirCaja(p.username);
 				return;
 			}
 		}
 		if (v.x !== null && v.y !== null) viaje = { x: v.x, y: v.y };
+		if (v.z !== null) zoom = Math.min(2.5, Math.max(0.5, v.z));
 	}
 
-	// DIS-02: el buscador global del Shell ES el buscador del mapa (?q=).
-	// Cuando cambia en la URL (lo escribe el Shell), se refleja acá y se busca.
 	let qUrl = $derived(page.url.searchParams.get('q') ?? '');
 	$effect(() => {
-		if (qUrl !== textoMapa) {
-			textoMapa = qUrl;
-			void buscarEnMapa();
+		if (urlLista && qUrl !== texto) {
+			texto = qUrl;
+			void buscar(true);
 		}
 	});
-
 	$effect(() => {
-		void filtroAutor;
+		void cajaSel;
 		void viaje;
 		void textoEnv;
+		void zoom;
 		sincronizarUrl();
 	});
 
 	onMount(() => {
+		const mq = window.matchMedia('(max-width: 639px)');
+		esCelular = mq.matches;
+		const alCambio = (e: MediaQueryListEvent) => (esCelular = e.matches);
+		mq.addEventListener('change', alCambio);
+		worldApi.clavesMapa().then((c) => (claves = c)).catch(() => (claves = []));
 		void ciudad
 			.load()
-			.catch(() => {})
+			.catch((e) => (zonaError = e instanceof Error ? e.message : ERRORES.carga))
 			.finally(() => {
 				aplicarVistaInicial();
 				urlLista = true;
 				sincronizarUrl();
 			});
-		// MAPA-07: seguidos para resaltar + sugerencias por vive_en (solo con sesión).
-		if (session.autenticado && session.username) {
-			worldApi
-				.seguidosDe(session.username, 200, 0)
-				.then((r) => {
-					seguidos = r.map((x) => x.username);
-				})
-				.catch(() => {
-					seguidos = null;
-				});
-			worldApi
-				.sugerencias()
-				.then((r) => {
-					sugerencias = r;
-				})
-				.catch(() => {
-					sugerencias = [];
-				});
-		}
 		const alTecla = (e: KeyboardEvent) => {
 			const tag = (e.target as HTMLElement | null)?.tagName;
 			const enCampo = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-			// DIS-08: "/" enfoca el buscador desde cualquier punto.
 			if (e.key === '/' && !enCampo) {
 				e.preventDefault();
-				document.getElementById('buscador-mapa-global')?.focus();
+				document.getElementById('buscador-mapa')?.focus();
 				return;
 			}
 			if (enCampo) return;
-			if (e.key === 'Escape' && cardAbierta) cerrarCard();
-			else if (e.key === 'Enter' && indiceLista >= 0 && visibles[indiceLista]) {
-				elegirTerreno(visibles[indiceLista].username);
+			if (e.key === 'Escape') {
+				if (compartirAbierto) compartirAbierto = false;
+				else if (cajaSel) cerrarCaja();
+			} else if (e.key === 'Enter' && indiceLista >= 0 && visiblesLista[indiceLista]) {
+				viajarA(visiblesLista[indiceLista].username);
 			} else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
 				e.preventDefault();
-				elegirIndice(moverIndice(indiceLista, 1, visibles.length));
+				moverEnLista(1);
 			} else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
 				e.preventDefault();
-				elegirIndice(moverIndice(indiceLista, -1, visibles.length));
-			} else if (e.key === '+' || e.key === '=') {
-				// DIS-08: zoom acercar (la cámara lo aplica vía evento).
-				window.dispatchEvent(new CustomEvent('mapa:zoom', { detail: 1 }));
-			} else if (e.key === '-' || e.key === '_') {
-				window.dispatchEvent(new CustomEvent('mapa:zoom', { detail: -1 }));
-			} else if (e.key === '0') {
-				window.dispatchEvent(new CustomEvent('mapa:encuadrar'));
-			}
+				moverEnLista(-1);
+			} else if (e.key === '+' || e.key === '=') zoom = Math.min(2.5, zoom + 0.2);
+			else if (e.key === '-' || e.key === '_') zoom = Math.max(0.5, zoom - 0.2);
+			else if (e.key === '0') window.dispatchEvent(new CustomEvent('mapa:encuadrar'));
 		};
 		window.addEventListener('keydown', alTecla);
-		return () => window.removeEventListener('keydown', alTecla);
+		return () => {
+			mq.removeEventListener('change', alCambio);
+			window.removeEventListener('keydown', alTecla);
+		};
 	});
 </script>
 
 <svelte:head><title>Mapa — Posta</title></svelte:head>
 
-<div class="relative flex h-dvh flex-col overflow-hidden">
-	<div class="relative z-10 mx-3 mt-2 flex flex-wrap items-center gap-2">
-		<div role="tablist" aria-label="Vista del mapa" class="flex gap-1 rounded-md border border-ink-300 bg-paper-raised p-1">
-			<button type="button" role="tab" aria-selected={vista === 'mapa'} class="cursor-pointer rounded px-3 py-1 font-bold {vista === 'mapa' ? 'bg-brand text-white' : 'text-ink-700'}" onclick={() => (vista = 'mapa')}>Mapa</button>
-			<button type="button" role="tab" aria-selected={vista === 'lista'} class="cursor-pointer rounded px-3 py-1 font-bold {vista === 'lista' ? 'bg-brand text-white' : 'text-ink-700'}" onclick={() => (vista = 'lista')}>Lista</button>
+<div class="relative flex h-dvh flex-col overflow-hidden" aria-label="Mapa de la ciudad">
+	{#if zonaError}
+		<div class="z-40 flex items-center justify-center gap-2 bg-danger-soft px-3 py-1.5 text-body" role="alert">
+			<span>No pudimos cargar esta zona.</span>
+			<button type="button" class="cursor-pointer font-bold underline" onclick={() => { zonaError = null; ciudad.reload(); }}>Reintentar</button>
 		</div>
-		{#if vista === 'lista'}
-			<input
-				id="buscador-mapa-global"
-				type="search"
-				bind:value={busqueda}
-				placeholder="Buscar por nombre o bio…"
-				aria-label="Buscar cajas por nombre, grupo o bio"
-				class="min-w-0 flex-1 rounded-md border border-ink-300 bg-paper-raised px-3 py-1.5 text-body"
+	{/if}
+
+	<div class="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-2 md:p-3">
+		<!-- AI -->
+		<div class="pointer-events-auto" aria-label="Mi caja">
+			<button type="button" aria-label={session.autenticado ? 'Ir a mi caja' : 'Crear mi caja'} title={session.autenticado ? 'Mi caja' : 'Crear mi caja'} class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-ink-300 bg-paper-raised text-xl shadow-md" onclick={irAMiCaja}>🏠</button>
+		</div>
+		<!-- AC -->
+		<div class="pointer-events-auto min-w-0 flex-1 justify-center {esCelular ? 'flex' : 'flex'}" aria-label="Buscador del mapa">
+			<BuscadorMapa
+				texto={texto}
+				segmento={segmento}
+				categoria={categoria}
+				zona={zonaSel}
+				attrClave={attrClave}
+				attrValor={attrValor}
+				categorias={categorias.list.map((c) => ({ slug: c.slug, nombre: c.label_es }))}
+				zonas={zonas.list.map((z) => ({ code: z.code, name: z.name }))}
+				claves={claves}
+				valores={valores}
+				sugerPersonas={suger.personas}
+				sugerPostas={suger.postas}
+				ontexto={(v) => { texto = v; void buscar(); }}
+				onsegmento={(v) => { segmento = v; }}
+				oncategoria={(v) => { categoria = v; void buscar(true); }}
+				onzona={(v) => { zonaSel = v; void buscar(true); }}
+				onattr={(c, v) => { if (v === '' && c !== attrClave) void cargarValores(c); else { attrValor = v; void buscar(true); } }}
+				onbuscar={() => buscar(true)}
+				onelegirPersona={viajarA}
+				onelegirPosta={viajarA}
+				onelegirAtributo={(c, v) => { attrClave = c; attrValor = v; void buscar(true); }}
+				onquitarFiltros={quitarFiltros}
 			/>
+		</div>
+		<!-- AD -->
+		<div class="pointer-events-auto flex gap-1.5" aria-label="Acciones de vista">
+			<button type="button" aria-label="Compartir esta vista" class="cursor-pointer rounded-lg border border-ink-300 bg-paper-raised px-3 py-2 text-body font-bold shadow-md" onclick={abrirCompartir}>Compartir</button>
+		</div>
+	</div>
+
+	<div class="relative flex-1">
+		<CiudadFondo
+			parcelas={porSegmento}
+			explorable
+			seleccion={cajaSel}
+			coincidentes={coincidentes}
+			seguidos={null}
+			viaje={viaje}
+			onterreno={viajarA}
+			onvacio={cerrarCaja}
+			onvisitar={irAPerfil}
+			onvista={(r) => (rectVista = r)}
+		/>
+
+		{#if ciudad.loading}
+			<div class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-paper" role="status" aria-live="polite">
+				<p class="text-body">Armando la ciudad…</p>
+			</div>
 		{/if}
-		<button type="button" class="cursor-pointer rounded-md border border-ink-300 bg-paper-raised px-3 py-1.5 text-body font-bold" onclick={copiarEnlace} aria-label="Copiar enlace de esta vista">
-			Copiar enlace
-		</button>
-		<button type="button" class="cursor-pointer rounded-md border border-ink-300 bg-paper-raised px-3 py-1.5 text-body font-bold" onclick={explorar} aria-label="Explorar una caja al azar">
-			Explorar
-		</button>
-		{#if session.autenticado}
-			<button type="button" class="cursor-pointer rounded-md border border-ink-300 bg-paper-raised px-3 py-1.5 text-body font-bold" onclick={irAMiCaja}>
-				Mi caja
-			</button>
+
+		<!-- CI: panel de resultados -->
+		{#if hayBusqueda && !esCelular}
+			<div class="pointer-events-none absolute top-40 left-3 z-20 md:top-36" aria-label="Zona de resultados">
+				<PanelResultados
+					total={resultado?.n_postas ?? 0}
+					nCajas={resultado?.n_cajas ?? 0}
+					resultados={resultadosPanel}
+					modo={vista}
+					colapsado={panelColapsado}
+					cajaResaltada={cajaResaltada}
+					onmodo={(m) => (vista = m)}
+					oncolapsar={(v) => (panelColapsado = v)}
+					onhover={(u) => (cajaResaltada = u)}
+					onelegir={viajarA}
+					onquitarFiltros={quitarFiltros}
+				/>
+			</div>
+		{/if}
+		{#if buscando}
+			<p class="absolute top-16 left-1/2 z-20 -translate-x-1/2 rounded bg-paper-raised px-2 py-1 text-caption shadow" role="status">Buscando…</p>
+		{/if}
+		{#if errorBusqueda}
+			<p class="absolute top-16 left-1/2 z-20 -translate-x-1/2 rounded bg-danger-soft px-2 py-1 text-caption shadow" role="alert">{errorBusqueda}</p>
+		{/if}
+
+		<!-- CD: panel de la caja -->
+		{#if cajaSel && perfil && !esCelular}
+			<div class="pointer-events-none absolute top-40 right-3 z-20 md:top-36">
+				<PanelCaja
+					username={cajaSel}
+					nombre={perfil.nombre ?? elegida?.nombre ?? null}
+					foto_url={perfil.foto_url}
+					bio={perfil.bio}
+					insignia={perfil.insignia}
+					privada={perfil.privada}
+					atributos={atributos}
+					recientes={recientes}
+					esPropia={esPropia}
+					visitante={!session.autenticado}
+					oncerrar={cerrarCaja}
+					onmensaje={irAMensaje}
+					onperfil={irAPerfil}
+					onposta={(id) => goto(`/postas/${id}`)}
+					onsolicitar={irAMensaje}
+				/>
+			</div>
+		{/if}
+
+		<!-- BI: minimapa + coordenadas -->
+		{#if !esCelular}
+			<div class="absolute bottom-3 left-3 z-20 flex flex-col gap-1" aria-label="Minimapa y posición">
+				<Minimapa parcelas={porSegmento} visible={rectVista} onviaje={(p) => (viaje = p)} />
+				{#if centroVista}
+					<p class="rounded bg-paper-raised px-1.5 py-0.5 text-caption shadow" aria-live="polite">x {centroVista.x} · y {centroVista.y}</p>
+				{/if}
+			</div>
+		{/if}
+
+		<!-- BD: controles -->
+		<div class="absolute right-3 bottom-3 z-20" aria-label="Zona de controles">
+			<ControlesMapa
+				zoom={zoom}
+				compacto={esCelular}
+				onzoom={(d) => { zoom = Math.min(2.5, Math.max(0.5, zoom + d * 0.2)); window.dispatchEvent(new CustomEvent('mapa:zoom', { detail: d })); }}
+				oncentrar={irAMiCaja}
+				onexplorar={explorar}
+				onfullscreen={() => document.querySelector('[aria-label="Mapa de la ciudad"]')?.requestFullscreen?.().catch(() => toast.show('error', 'No se pudo abrir pantalla completa'))}
+			/>
+		</div>
+
+		<!-- Modo lista en escritorio -->
+		{#if vista === 'lista' && hayBusqueda && !esCelular}
+			<div class="absolute inset-x-[21rem] top-40 bottom-3 z-10 overflow-y-auto rounded-xl border border-ink-300 bg-paper p-2 md:top-36" role="tabpanel" aria-label="Lista de cajas">
+				{#if visiblesLista.length === 0}
+					<div class="flex flex-col items-center gap-2 px-4 py-6 text-center" role="status">
+						<p class="font-bold">Sin resultados</p>
+						<p class="text-caption">Sin coincidencias en esta zona: probá quitar el filtro o buscar por nombre de usuario.</p>
+						<button type="button" class="cursor-pointer rounded-md bg-brand px-3 py-1.5 text-body font-bold text-white" onclick={quitarFiltros}>Quitar filtros</button>
+					</div>
+				{:else}
+				<p class="px-2 py-1 text-caption" role="status">{visiblesLista.length} {visiblesLista.length === 1 ? 'caja' : 'cajas'} (flechas para moverte, Enter para abrir)</p>
+				<ul class="flex flex-col gap-1.5">
+					{#each visiblesLista as p, i (p.username)}
+						<li>
+							<button type="button" aria-current={cajaSel === p.username ? 'true' : undefined} class="w-full cursor-pointer rounded-md border bg-paper-raised p-2 text-left {i === indiceLista ? 'border-brand ring-2 ring-brand' : 'border-ink-300'}" onclick={() => { indiceLista = i; viajarA(p.username); }}>
+								<span class="font-bold">{p.username}</span>
+								<span class="ml-1 text-caption">{p.n_postas === 1 ? '1 posta' : `${p.n_postas} postas`}</span>
+								{#if p.bio}<span class="block truncate text-caption">{p.bio}</span>{/if}
+							</button>
+						</li>
+					{/each}
+				</ul>
+				{/if}
+			</div>
 		{/if}
 	</div>
-	{#if vista === 'mapa'}
-		<div class="absolute inset-0">
-			<CiudadFondo
-				parcelas={(ciudad.data ?? []) as Parcela[]}
-				explorable
-				seleccion={filtroAutor}
-				coincidentes={coincidentes}
-				seguidos={seguidos}
-				viaje={viaje}
-				onterreno={elegirTerreno}
-				onvacio={cerrarCard}
-				onvisitar={visitar}
-				onvista={(r) => (rectVista = r)}
-			/>
-			<div class="absolute right-3 bottom-3 z-20">
-				<Minimapa parcelas={(ciudad.data ?? []) as Parcela[]} visible={rectVista} onviaje={(p) => (viaje = p)} />
-			</div>
-			{#if textoEnv}
-				<div class="absolute inset-x-3 top-2 z-20 mx-auto max-w-md rounded-md border border-ink-300 bg-paper-raised p-2 shadow-lg" role="status" aria-live="polite">
-					{#if buscandoMapa}
-						<p class="px-2 py-1 text-body">Buscando «{textoEnv}»…</p>
-					{:else if errorMapa}
-						<p class="px-2 py-1 text-body text-danger">{errorMapa}</p>
-					{:else if resultadoMapa && resultadoMapa.resultados.length === 0}
-						<p class="px-2 py-1 text-body">Sin resultados para «{textoEnv}». Probá quitar el filtro o buscar por nombre de usuario.</p>
-					{:else if resultadoMapa}
-						{#key textoEnv}
-						<p class="dis07-rodillo px-2 py-1 text-caption font-bold">{contadorBusqueda(resultadoMapa.n_postas, resultadoMapa.n_cajas)}</p>
-						{/key}
-						<ul class="max-h-56 overflow-y-auto">
-							{#each resultadoMapa.resultados as r (r.ocupante)}
+
+	<!-- BC: barra de estado -->
+	<div class="z-30 border-t border-ink-300 bg-paper-raised" aria-label="Estado de la zona">
+		{#if buscando}
+			<div class="h-0.5 animate-pulse bg-brand" aria-hidden="true"></div>
+			<p class="px-3 py-1 text-caption" role="status">Cargando zona…</p>
+		{:else if hayBusqueda && resultado}
+			<p class="px-3 py-1 text-caption" role="status">{contadorBusqueda(resultado.n_postas, resultado.n_cajas)}</p>
+		{:else}
+			<p class="px-3 py-1 text-caption">{parcelas.length} {parcelas.length === 1 ? 'caja' : 'cajas'} en la ciudad</p>
+		{/if}
+	</div>
+
+	<!-- Celular: hoja inferior -->
+	{#if esCelular && (hayBusqueda || cajaSel)}
+		<div class="z-30 border-t border-ink-300 bg-paper-raised" aria-label="Hoja de resultados">
+			<button type="button" aria-expanded={hojaAbierta} aria-label={hojaAbierta ? 'Colapsar hoja' : 'Expandir hoja'} class="flex w-full cursor-pointer items-center justify-between px-4 py-2.5" onclick={() => (hojaAbierta = !hojaAbierta)}>
+				<span class="min-h-11 font-bold">{cajaSel ? `Caja de @${cajaSel}` : `${resultado?.n_postas ?? 0} resultados`} {hojaAbierta ? '▼' : '▲'}</span>
+			</button>
+			{#if hojaAbierta}
+				<div class="max-h-[45dvh] overflow-y-auto px-3 pb-4">
+					{#if cajaSel && perfil}
+						<PanelCaja
+							username={cajaSel}
+							nombre={perfil.nombre ?? elegida?.nombre ?? null}
+							foto_url={perfil.foto_url}
+							bio={perfil.bio}
+							insignia={perfil.insignia}
+							privada={perfil.privada}
+							atributos={atributos}
+							recientes={recientes}
+							esPropia={esPropia}
+							visitante={!session.autenticado}
+							oncerrar={cerrarCaja}
+							onmensaje={irAMensaje}
+							onperfil={irAPerfil}
+							onposta={(id) => goto(`/postas/${id}`)}
+							onsolicitar={irAMensaje}
+						/>
+					{:else}
+						<ul class="flex flex-col gap-1.5">
+							{#each resultadosPanel as r (r.ocupante)}
 								<li>
-									<button type="button" class="w-full cursor-pointer rounded px-2 py-1 text-left hover:bg-paper" onclick={() => elegirCaja(r)}>
+									<button type="button" class="w-full cursor-pointer rounded-md border border-ink-300 p-2 text-left" onclick={() => viajarA(r.ocupante)}>
 										<span class="font-bold">{r.ocupante}</span>
-										<span class="ml-1 text-caption">{r.n_coincidencias === 1 ? '1 posta' : `${r.n_coincidencias} postas`}</span>
-										{#if r.top_postas[0]}<span class="block truncate text-caption">— {r.top_postas[0].titulo}</span>{/if}
+										{#if r.titulo}<span class="block truncate text-caption">— {r.titulo}</span>{/if}
 									</button>
 								</li>
 							{/each}
 						</ul>
 					{/if}
+					{#if vecinas.length > 0}
+						<p class="pt-2 text-caption font-bold">Vecinas</p>
+						<div class="flex flex-wrap gap-1.5 pt-1">
+							{#each vecinas as v (v.username)}
+								<button type="button" class="cursor-pointer rounded-full border border-ink-300 px-2 py-1 text-caption" onclick={() => viajarA(v.username)}>@{v.username}</button>
+							{/each}
+						</div>
+					{/if}
 				</div>
-			{/if}
-			{#if cardAbierta && elegido}
-				{#key filtroAutor}
-				<div class="dis07-destello pointer-events-none absolute inset-0 z-10" aria-hidden="true"></div>
-				{/key}
-				<CasaCard parcela={elegido} atributos={datosTerreno} vecinas={vecinas} oncerrar={cerrarCard} onsaltar={elegirTerreno} />
-			{/if}
-			{#if session.autenticado && sugerencias.length > 0}
-				<div class="absolute bottom-3 left-3 z-20 max-w-64 rounded-xl border border-ink-300 bg-paper-raised p-2 shadow-lg" aria-label="Cajas sugeridas">
-					<p class="px-1 text-caption font-bold text-ink-700">Sugeridas por tu zona</p>
-					<ul class="mt-1 flex flex-col gap-1">
-						{#each sugerencias.slice(0, 5) as s (s.username)}
-							<li>
-								<button type="button" class="w-full cursor-pointer truncate rounded px-2 py-1 text-left text-body font-bold hover:bg-paper" onclick={() => { viaje = { ...s.plot }; void elegirTerreno(s.username); }}>
-									{s.username}
-								</button>
-							</li>
-						{/each}
-					</ul>
-				</div>
-			{/if}
-		</div>
-	{:else}
-		<div class="relative z-10 mx-3 mt-2 flex-1 overflow-y-auto pb-24" role="tabpanel" aria-label="Lista de cajas">
-			{#if cardAbierta && elegido}
-				<CasaCard parcela={elegido} atributos={datosTerreno} vecinas={vecinas} oncerrar={cerrarCard} onsaltar={elegirTerreno} />
-			{/if}
-			{#if ciudad.loading}
-				<EstadoVista cargando={true} error={null} vacio={false} tituloVacio="" textoVacio="">
-					<span></span>
-				</EstadoVista>
-			{:else if ciudad.error}
-				<EstadoVista
-					cargando={false}
-					error={ciudad.error?.message ?? ERRORES.carga}
-					vacio={false}
-					tituloVacio=""
-					textoVacio=""
-					onreintentar={() => ciudad.reload()}
-				>
-					<span></span>
-				</EstadoVista>
-			{:else if ordenadas.length === 0}
-				<EstadoVista
-					cargando={false}
-					error={null}
-					vacio={true}
-					tituloVacio="Ciudad en trazado"
-					textoVacio="La ciudad recién se está trazando: todavía no hay cajas. Registrate y la tuya aparece acá."
-				>
-					<span></span>
-				</EstadoVista>
-			{:else if visibles.length === 0}
-				<EstadoVista
-					cargando={false}
-					error={null}
-					vacio={true}
-					tituloVacio="Sin resultados"
-					textoVacio="Sin resultados para «{busqueda}». Probá quitar el filtro."
-				>
-					<span></span>
-				</EstadoVista>
-			{:else}
-				<p class="mb-2 text-caption text-ink-700" role="status">{visibles.length} {visibles.length === 1 ? 'caja' : 'cajas'} (flechas para moverte, Enter para abrir)</p>
-				<ul class="flex flex-col gap-2">
-					{#each visibles as p, i (p.username)}
-						<li>
-							<button
-								type="button"
-								aria-current={filtroAutor === p.username ? 'true' : undefined}
-								class="w-full cursor-pointer rounded-md border bg-paper-raised p-3 text-left {i === indiceLista ? 'border-brand ring-2 ring-brand' : 'border-ink-300'}"
-								onclick={() => elegirIndice(i)}
-								ondblclick={() => visitar(p.username)}
-							>
-								<span class="font-bold text-ink-900">{p.tipo === 'grupo' ? (p.nombre?.trim() ? p.nombre : p.username) : p.username}</span>
-								{#if p.tipo_cuenta === 'empresa'}
-									<span class="ml-1 rounded-full bg-brand px-1.5 py-0.5 text-caption font-bold text-white">Empresa</span>
-								{/if}
-								{#if p.tipo === 'grupo'}
-									<span class="ml-1 rounded-full bg-ink-900 px-1.5 py-0.5 text-caption font-bold text-white">Grupo</span>
-								{/if}
-								{#if p.bio}<span class="block truncate text-caption text-ink-700">{p.bio}</span>{/if}
-								<span class="block text-caption text-ink-700">{p.n_postas === 1 ? '1 posta' : `${p.n_postas} postas`}</span>
-							</button>
-						</li>
-					{/each}
-				</ul>
 			{/if}
 		</div>
 	{/if}
 
-	{#if vista === 'mapa' && ciudad.loading}
-		<EstadoVista cargando={true} error={null} vacio={false} tituloVacio="" textoVacio="">
-			<span></span>
-		</EstadoVista>
-	{:else if vista === 'mapa' && ciudad.error}
-		<EstadoVista
-			cargando={false}
-			error={ciudad.error?.message ?? ERRORES.carga}
-			vacio={false}
-			tituloVacio=""
-			textoVacio=""
-			onreintentar={() => ciudad.reload()}
-		>
-			<span></span>
-		</EstadoVista>
-	{:else}
-		<!-- Sin hint permanente: el mapa se explora tocando (la card explica sola). -->
+	<!-- Capa: modal compartir vista -->
+	{#if compartirAbierto}
+		<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50" role="dialog" aria-modal="true" aria-label="Compartir vista">
+			<div class="w-80 rounded-xl bg-paper-raised p-4 shadow-xl">
+				<h2 class="font-bold">Compartir vista</h2>
+				<p class="break-all pt-2 text-caption">{enlaceVista}</p>
+				<div class="flex justify-end gap-2 pt-3">
+					<button type="button" class="cursor-pointer rounded-md border border-ink-300 px-3 py-1.5" onclick={() => (compartirAbierto = false)}>Cerrar</button>
+					<button type="button" class="cursor-pointer rounded-md bg-brand px-3 py-1.5 font-bold text-white" onclick={copiarEnlace}>Copiar enlace</button>
+				</div>
+			</div>
+		</div>
 	{/if}
 </div>

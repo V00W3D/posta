@@ -1,0 +1,127 @@
+// TYPE: Functional
+// ROLE: Lógica pura de la pantalla /mapa (UI-06): URL, segmentos y sugerencias.
+// RESPONSIBILITY: Parsear y construir ?x&y&z&q&caja y filtrar por segmento.
+// MAIN OPERATION: parsearVistaCompleta / construirQueryCompleta / filtrarPorSegmento
+
+import type { Parcela } from '$lib/features/world/api';
+
+export type Segmento = 'todo' | 'personas' | 'grupos' | 'postas';
+
+export interface VistaCompleta {
+	x: number | null;
+	y: number | null;
+	z: number | null;
+	q: string | null;
+	caja: string | null;
+	u: string | null;
+	g: string | null;
+}
+
+const NOMBRE_RE = /^[a-zA-Z0-9_.-]{3,30}$/;
+
+function nombreValido(v: string | null): string | null {
+	if (!v) return null;
+	const t = v.trim();
+	return NOMBRE_RE.test(t) ? t : null;
+}
+
+function numeroValido(v: string | null, max: number): number | null {
+	if (v === null || v === undefined || v === '') return null;
+	const n = Number(v);
+	return Number.isFinite(n) && Math.abs(n) <= max ? n : null;
+}
+
+// Propósito: leer ?x&y&z&q&caja(&u&g legado) sin romper ante basura.
+// Qué falla si: un valor inválido se acepta. Efecto: null en ese campo.
+export function parsearVistaCompleta(
+	search: URLSearchParams | Record<string, string | null | undefined>
+): VistaCompleta {
+	const leer = (k: string): string | null => {
+		if (typeof (search as URLSearchParams).get === 'function') {
+			const v = (search as URLSearchParams).get(k);
+			return v === null ? null : v;
+		}
+		return ((search as Record<string, string | null | undefined>)[k] ?? null) as string | null;
+	};
+	const qCruda = leer('q');
+	const q = qCruda && qCruda.trim() ? qCruda.trim().slice(0, 200) : null;
+	const caja = nombreValido(leer('caja')) ?? nombreValido(leer('u')) ?? nombreValido(leer('g'));
+	return {
+		x: numeroValido(leer('x'), 100000),
+		y: numeroValido(leer('y'), 100000),
+		z: numeroValido(leer('z'), 10),
+		q,
+		caja,
+		u: nombreValido(leer('u')),
+		g: nombreValido(leer('g'))
+	};
+}
+
+// Propósito: construir la query compartible de la vista actual.
+// Qué falla si: incluye basura. Efecto: query mínima con lo válido.
+export function construirQueryCompleta(v: {
+	x?: number | null;
+	y?: number | null;
+	z?: number | null;
+	q?: string | null;
+	caja?: string | null;
+}): string {
+	const p = new URLSearchParams();
+	if (typeof v.x === 'number' && Number.isFinite(v.x)) p.set('x', String(Math.round(v.x)));
+	if (typeof v.y === 'number' && Number.isFinite(v.y)) p.set('y', String(Math.round(v.y)));
+	if (typeof v.z === 'number' && Number.isFinite(v.z) && v.z > 0)
+		p.set('z', String(Math.round(v.z * 10) / 10));
+	if (v.q && v.q.trim()) p.set('q', v.q.trim().slice(0, 200));
+	if (nombreValido(v.caja ?? null)) p.set('caja', (v.caja as string).trim());
+	const s = p.toString();
+	return s ? `?${s}` : '';
+}
+
+// Propósito: filtrar parcelas por segmento Todo/Personas/Grupos/Postas.
+// Qué falla si: el tipo viene ausente. Efecto: se trata como usuario.
+export function filtrarPorSegmento(parcelas: Parcela[], segmento: Segmento): Parcela[] {
+	if (segmento === 'todo') return parcelas;
+	if (segmento === 'grupos') return parcelas.filter((p) => p.tipo === 'grupo');
+	if (segmento === 'personas')
+		return parcelas.filter((p) => p.tipo !== 'grupo' && p.tipo_cuenta !== 'empresa');
+	return parcelas.filter(
+		(p) => p.tipo !== 'grupo' && (p.tipo_cuenta === 'empresa' || (p.n_postas ?? 0) > 0)
+	);
+}
+
+export interface SugerenciaPersona {
+	username: string;
+	nombre: string | null;
+	foto_url: string | null;
+	tipo: string | null;
+}
+
+export interface SugerenciaPosta {
+	ocupante: string;
+	titulo: string;
+}
+
+// Propósito: armar los bloques Personas/Grupos y Postas de sugerencias.
+// Qué falla si: el texto es vacío. Efecto: listas vacías.
+export function agruparSugerencias(
+	texto: string,
+	parcelas: Parcela[],
+	topPostas: Array<{ ocupante: string; titulo: string }>,
+	limite = 5
+): { personas: SugerenciaPersona[]; postas: SugerenciaPosta[] } {
+	const q = texto.trim().toLowerCase();
+	if (!q) return { personas: [], postas: [] };
+	const personas = parcelas
+		.filter(
+			(p) =>
+				p.username.toLowerCase().includes(q) ||
+				(p.nombre ?? '').toLowerCase().includes(q) ||
+				(p.bio ?? '').toLowerCase().includes(q)
+		)
+		.slice(0, limite)
+		.map((p) => ({ username: p.username, nombre: p.nombre ?? null, foto_url: p.foto_url ?? null, tipo: p.tipo ?? null }));
+	const postas = topPostas
+		.filter((t) => t.titulo.toLowerCase().includes(q))
+		.slice(0, limite);
+	return { personas, postas };
+}
