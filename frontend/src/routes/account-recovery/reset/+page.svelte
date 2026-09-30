@@ -68,7 +68,7 @@
 		volverTexto="← Volver al login"
 	>
 		{#snippet icono()}
-			<KeyRound size={30} class="shrink-0 text-brand" aria-hidden="true" />
+			<KeyRound size={24} strokeWidth={1.75} class="shrink-0 text-brand" aria-hidden="true" />
 		{/snippet}
 	</AuthHeader>
 
@@ -86,7 +86,7 @@
 				<ul class="mt-2 space-y-1 text-body">
 					{#each [['8 caracteres como mínimo', checks.len], ['1 mayúscula', checks.may], ['1 minúscula', checks.min], ['1 número', checks.dig], ['1 caracter especial', checks.esp]] as [texto, ok]}
 						<li class="flex items-center gap-2 {ok ? 'text-success' : 'text-ink-600'}">
-							{#if ok}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+							{#if ok}<CircleCheck size={16} strokeWidth={1.75} />{:else}<Circle size={16} strokeWidth={1.75} />{/if}
 							{texto}
 						</li>
 					{/each}

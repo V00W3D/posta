@@ -65,9 +65,9 @@ MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
 		aria-expanded={mostrarUbicacion}
 	>
 		{#if mostrarUbicacion}
-			<ChevronDown size={13} />
+			<ChevronDown size={16} strokeWidth={1.75} />
 		{:else}
-			<ChevronRight size={13} />
+			<ChevronRight size={16} strokeWidth={1.75} />
 		{/if}
 		02 — Ubicación (opcional)
 	</button>

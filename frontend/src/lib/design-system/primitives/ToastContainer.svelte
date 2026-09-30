@@ -37,7 +37,7 @@
 			in:fly={{ x: 24, duration: 160 }}
 			out:fade={{ duration: 120 }}
 		>
-			<Icon size={16} style="color: {accents[t.type]}; margin-top: 2px; flex-shrink: 0;" />
+			<Icon size={16} strokeWidth={1.75} style="color: {accents[t.type]}; margin-top: 2px; flex-shrink: 0;" />
 			<span class="line-clamp-2 flex-1 text-ink-900">{t.message}</span>
 			{#if t.accion}
 				<button
@@ -55,7 +55,7 @@
 				onclick={() => toast.dismiss(t.id)}
 				aria-label="Cerrar"
 			>
-				<X size={14} />
+				<X size={16} />
 			</button>
 		</div>
 	{/each}

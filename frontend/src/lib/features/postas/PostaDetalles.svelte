@@ -97,7 +97,7 @@
 									target="_blank"
 									rel="noopener noreferrer"
 								>
-									<MapPin size={13} /><span>ver en mapa</span>
+									<MapPin size={16} strokeWidth={1.75} /><span>ver en mapa</span>
 								</a>
 							{:else}
 								<span>—</span>

@@ -125,7 +125,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			<div class="hidden flex-1 justify-center sm:flex">
 				<div class="relative w-full max-w-[480px] xl:max-w-[640px]">
 					<span aria-hidden="true" class="absolute top-1/2 left-3 -translate-y-1/2 text-ink-500">
-						<Search size={18} />
+						<Search size={16} strokeWidth={1.75} />
 					</span>
 					<label for="buscador-global" class="sr-only">Buscá en la ciudad</label>
 					<input
@@ -147,14 +147,14 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 						onclick={publicar}
 						class="hidden h-10 items-center gap-2 rounded-md bg-senal px-4 font-semibold text-on-senal sm:inline-flex"
 					>
-						<Plus size={16} aria-hidden="true" /> Publicar
+						<Plus size={16} strokeWidth={1.75} aria-hidden="true" /> Publicar
 					</button>
 					<a
 						href="/notificaciones"
 						aria-label={sinLeer > 0 ? `Avisos, ${sinLeer} sin leer` : 'Avisos'}
 						class="relative flex h-10 w-10 items-center justify-center rounded-md text-ink-700 hover:bg-ink-100"
 					>
-						<Bell size={20} aria-hidden="true" />
+						<Bell size={20} strokeWidth={1.75} aria-hidden="true" />
 						{#if sinLeer > 0}
 							<span
 								aria-hidden="true"
@@ -248,7 +248,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 							{#if activo === d.clave}
 								<span aria-hidden="true" class="absolute top-0 left-0 h-full w-[3px] bg-brand"></span>
 							{/if}
-							<Icono size={24} aria-hidden="true" />
+							<Icono size={24} strokeWidth={1.75} aria-hidden="true" />
 							{d.etiqueta}
 						</a>
 					</li>
@@ -283,7 +283,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 							aria-label="Publicar"
 							class="absolute -top-3 flex h-14 w-14 items-center justify-center rounded-full bg-senal text-on-senal shadow-md"
 						>
-							<Plus size={24} aria-hidden="true" />
+							<Plus size={24} strokeWidth={1.75} aria-hidden="true" />
 						</button>
 					</li>
 				{:else}
@@ -300,7 +300,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 									? 'font-semibold text-brand'
 									: 'text-ink-700'}"
 							>
-								<Icono size={22} aria-hidden="true" />
+								<Icono size={20} strokeWidth={1.75} aria-hidden="true" />
 								{d.etiqueta}
 							</a>
 						{:else}
@@ -310,7 +310,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 								aria-label={d.etiqueta + ' (requiere cuenta)'}
 								class="flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] text-ink-700"
 							>
-								<Icono size={22} aria-hidden="true" />
+								<Icono size={20} strokeWidth={1.75} aria-hidden="true" />
 								{d.etiqueta}
 							</a>
 						{/if}

@@ -45,7 +45,7 @@ MAIN OPERATION: Renderizar portada institucional (logo, título, subtítulo, tab
 	<div class="doc-logos" aria-label="Tecnologías en uso">
 		{#each TECNOLOGIAS_EN_USO as t, i (i)}
 			<span class="doc-chip"
-				><TechIcon icono={t.icono} nombre={t.nombre} size={14} /> {t.nombre} {t.version}</span
+				><TechIcon icono={t.icono} nombre={t.nombre} size={16} /> {t.nombre} {t.version}</span
 			>
 		{/each}
 	</div>

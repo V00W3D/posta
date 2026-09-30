@@ -26,6 +26,6 @@ MAIN OPERATION: EmpresaBadge (badge accesible con title)
 		role="img"
 		aria-label="Cuenta empresa"
 	>
-		<BadgeCheck size={16} aria-hidden="true" />
+		<BadgeCheck size={16} strokeWidth={1.75} aria-hidden="true" />
 	</span>
 {/if}

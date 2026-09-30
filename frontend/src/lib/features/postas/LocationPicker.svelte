@@ -199,7 +199,7 @@
 		{@const Icono = fb.icono}
 		<div class="mt-2 flex items-center justify-between gap-2">
 			<span class="flex items-center gap-1 text-caption font-medium {fb.clase}">
-				<Icono size={14} class={fb.gira ? 'animate-spin' : ''} />
+				<Icono size={16} strokeWidth={1.75} class={fb.gira ? 'animate-spin' : ''} />
 				{fb.texto}
 				{#if estado === 'inside' && zonaNombre}
 					<span class="text-ink-600">— {zonaNombre}</span>

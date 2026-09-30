@@ -61,7 +61,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 									>{#if typeof celda === 'string'}{celda}{:else}{#if celda.icono}<TechIcon
 												icono={celda.icono}
 												nombre={celda.texto}
-												size={14}
+												size={16}
 											/>
 										{/if}{celda.texto}{/if}</td
 								>{/each}</tr

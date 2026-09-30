@@ -9,9 +9,8 @@
 	import { worldApi } from '$lib/features/world/api';
 	import { session } from '$lib/stores/session.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
-	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
-	import { Bookmark } from '@lucide/svelte';
+	import { VACIOS, ERRORES } from '$lib/voz/mensajes';
 	import type { Posta } from '$lib/domain/posta';
 
 	const LIMITE = 20;
@@ -35,8 +34,8 @@
 			const lote = await worldApi.guardados(LIMITE, offset);
 			lista = desdeCero ? lote : [...lista, ...lote];
 			hayMas = lote.length === LIMITE;
-		} catch (e) {
-			errorLista = e instanceof Error ? e.message : 'No se pudieron cargar los guardados';
+		} catch {
+			errorLista = ERRORES.carga;
 		} finally {
 			cargando = false;
 			trayendoMas = false;
@@ -81,20 +80,26 @@
 		<div class="w-[95%] rounded-none border-2 border-ink-700 bg-paper p-4 sm:w-[80%] sm:max-w-5xl">
 			<h1 class="px-1 font-display text-lg font-bold text-ink-900">Guardados</h1>
 			{#if !session.autenticado && !cargando}
-				<div class="rounded-none border border-ink-300 bg-paper-raised p-8 text-center">
-					<Bookmark size={28} aria-hidden="true" class="mx-auto mb-2 text-brand" />
-					<p class="font-display text-lg font-bold text-ink-900">Iniciá sesión para ver tus guardadas</p>
-					<div class="mt-4 flex justify-center">
-						<Button variant="brand" onclick={() => goto('/login')}>Iniciar sesión</Button>
-					</div>
-				</div>
+				<EstadoVista
+				cargando={false}
+				error={null}
+				vacio={true}
+				tituloVacio={VACIOS.guardados.titulo}
+				textoVacio={VACIOS.guardados.texto}
+				ilustracion="marcador"
+				etiquetaAccionVacio="Iniciar sesión"
+				onaccionVacio={() => goto('/login')}
+			>
+				<div></div>
+			</EstadoVista>
 			{:else}
 			<EstadoVista
 				cargando={cargando}
-				error={errorLista}
+				error={errorLista ?? null}
 				vacio={lista.length === 0}
-				tituloVacio="Todavía no guardaste nada"
-				textoVacio="Tocá Guardar en una posta y la vas a ver acá."
+				tituloVacio={VACIOS.guardados.titulo}
+				textoVacio={VACIOS.guardados.texto}
+				ilustracion="marcador"
 				etiquetaAccionVacio="Ir al feed"
 				onreintentar={() => cargar(true)}
 				onaccionVacio={() => goto('/feed')}

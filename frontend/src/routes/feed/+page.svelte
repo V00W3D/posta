@@ -278,7 +278,7 @@
 							: 'border-ink-300 bg-paper-raised text-ink-900 hover:border-brand'}"
 						onclick={() => irVista('todos')}
 					>
-						<LayoutList size={16} aria-hidden="true" />
+						<LayoutList size={16} strokeWidth={1.75} aria-hidden="true" />
 						<span>Todos</span>
 					</button>
 					<button
@@ -292,7 +292,7 @@
 							: 'border-ink-300 bg-paper-raised text-ink-900 hover:border-brand'}"
 						onclick={() => irVista('tienda')}
 					>
-						<Tag size={16} aria-hidden="true" />
+						<Tag size={16} strokeWidth={1.75} aria-hidden="true" />
 						<span>Tienda</span>
 					</button>
 				</div>

@@ -88,7 +88,7 @@
 		volverTexto="← Volver al mundo"
 	>
 		{#snippet icono()}
-			<LogIn size={30} class="shrink-0 text-brand" aria-hidden="true" />
+			<LogIn size={24} strokeWidth={1.75} class="shrink-0 text-brand" aria-hidden="true" />
 		{/snippet}
 	</AuthHeader>
 
@@ -123,7 +123,7 @@
 				{#snippet aviso()}
 					{#if auth.capsLock}
 						<span role="status" title="Tenés Bloq Mayús activado" class="text-warning">
-							<ArrowBigUp size={15} />
+							<ArrowBigUp size={16} strokeWidth={1.75} />
 						</span>
 					{/if}
 				{/snippet}

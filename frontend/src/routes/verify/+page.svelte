@@ -145,7 +145,7 @@
 		volverTexto="← Volver al mundo"
 	>
 		{#snippet icono()}
-			<ShieldCheck size={30} class="shrink-0 text-brand" aria-hidden="true" />
+			<ShieldCheck size={24} strokeWidth={1.75} class="shrink-0 text-brand" aria-hidden="true" />
 		{/snippet}
 	</AuthHeader>
 

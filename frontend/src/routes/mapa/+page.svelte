@@ -13,6 +13,7 @@
 	import { page } from '$app/state';
 	import { createResource } from '$lib/core/async.svelte';
 	import { worldApi, type Parcela } from '$lib/features/world/api';
+	import { ERRORES } from '$lib/voz/mensajes';
 	import { construirQueryVista, parsearVistaMapa } from '$lib/features/world/vistaMapa';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -379,7 +380,7 @@
 			{:else if ciudad.error}
 				<EstadoVista
 					cargando={false}
-					error={ciudad.error?.message ?? 'No pudimos cargar esto.'}
+					error={ciudad.error?.message ?? ERRORES.carga}
 					vacio={false}
 					tituloVacio=""
 					textoVacio=""
@@ -443,7 +444,7 @@
 	{:else if vista === 'mapa' && ciudad.error}
 		<EstadoVista
 			cargando={false}
-			error={ciudad.error?.message ?? 'No pudimos cargar esto.'}
+			error={ciudad.error?.message ?? ERRORES.carga}
 			vacio={false}
 			tituloVacio=""
 			textoVacio=""

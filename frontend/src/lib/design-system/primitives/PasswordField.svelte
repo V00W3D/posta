@@ -62,9 +62,9 @@
 					aria-pressed={mostrar}
 				>
 					{#if mostrar}
-						<EyeOff size={17} />
+						<EyeOff size={16} strokeWidth={1.75} />
 					{:else}
-						<Eye size={17} />
+						<Eye size={16} strokeWidth={1.75} />
 					{/if}
 				</button>
 			</div>

@@ -15,6 +15,7 @@
 	import { ETIQUETAS_VERBO, verboResolver, verbosDe } from '$lib/domain/posta';
 	import { session } from '$lib/stores/session.svelte';
 	import Papelito from '$lib/features/postas/Papelito.svelte';
+	import { ERRORES } from '$lib/voz/mensajes';
 	import ReportarModal from '$lib/features/postas/ReportarModal.svelte';
 	import { categorias } from '$lib/stores/categorias.svelte';
 	import { cargarLeaflet, iconoMarcador } from '$lib/features/mapa/leaflet';
@@ -198,7 +199,7 @@
 
 	<EstadoVista
 		cargando={detalle.loading}
-		error={detalle.error && detalle.error.status !== 404 ? (detalle.error.message ?? 'No pudimos cargar esto.') : null}
+		error={detalle.error && detalle.error.status !== 404 ? (detalle.error.message ?? ERRORES.carga) : null}
 		vacio={!posta}
 		tituloVacio="Este papelito ya no está clavado"
 		textoVacio="Capaz se borró o el enlace está mal."
@@ -265,7 +266,7 @@
 					target="_blank"
 					rel="noopener noreferrer"
 				>
-					<MapPin size={13} />
+					<MapPin size={16} strokeWidth={1.75} />
 					<span>abrir en mapa externo</span>
 				</a>
 			</section>

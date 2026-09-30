@@ -50,7 +50,7 @@
 			aria-hidden="true"
 			class="flex aspect-square w-full items-center justify-center bg-ink-200 text-ink-600"
 		>
-			<ImageOff size={28} />
+			<ImageOff size={24} strokeWidth={1.75} />
 		</span>
 	{/if}
 	<div class="flex min-w-0 flex-col gap-0.5 p-2">

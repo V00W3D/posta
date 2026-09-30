@@ -217,13 +217,13 @@
 		volverTexto="← Volver al mundo"
 	>
 		{#snippet icono()}
-			<UserPlus size={30} class="shrink-0 text-brand" aria-hidden="true" />
+			<UserPlus size={24} strokeWidth={1.75} class="shrink-0 text-brand" aria-hidden="true" />
 		{/snippet}
 	</AuthHeader>
 
 	{#if exito}
 		<div role="status" class="flex flex-col items-center gap-2 py-8 text-center">
-			<CircleCheck size={40} class="text-success" />
+			<CircleCheck size={24} strokeWidth={1.75} class="text-success" />
 			<p class="font-display text-2xl">¡Cuenta creada!</p>
 			<p class="text-body text-ink-600">Ahora entrá con tu usuario y contraseña…</p>
 		</div>
@@ -237,46 +237,46 @@
 				<div class="mt-6 min-h-12 text-body" aria-live="polite">
 					{#if foco === 'username'}
 						<p class="flex items-center gap-2 {okUsername ? 'text-success' : 'text-ink-600'}">
-							{#if okUsername}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+							{#if okUsername}<CircleCheck size={16} strokeWidth={1.75} />{:else}<Circle size={16} strokeWidth={1.75} />{/if}
 							De 3 a 30 caracteres, sin espacios.
 						</p>
 					{:else if foco === 'email'}
 						<p class="flex items-center gap-2 {okEmail ? 'text-success' : 'text-ink-600'}">
-							{#if okEmail}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+							{#if okEmail}<CircleCheck size={16} strokeWidth={1.75} />{:else}<Circle size={16} strokeWidth={1.75} />{/if}
 							Un email válido: te escribimos acá si hace falta verificar tu cuenta.
 						</p>
 					{:else if foco === 'password'}
 						<ul class="space-y-1">
 							{#each [['8 caracteres como mínimo', checks.len], ['1 mayúscula', checks.may], ['1 minúscula', checks.min], ['1 número', checks.dig], ['1 caracter especial', checks.esp]] as [texto, ok]}
 								<li class="flex items-center gap-2 {ok ? 'text-success' : 'text-ink-600'}">
-									{#if ok}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+									{#if ok}<CircleCheck size={16} strokeWidth={1.75} />{:else}<Circle size={16} strokeWidth={1.75} />{/if}
 									{texto}
 								</li>
 							{/each}
 						</ul>
 					{:else if foco === 'confirm'}
 						<p class="flex items-center gap-2 {okConfirm ? 'text-success' : 'text-ink-600'}">
-							{#if okConfirm}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+							{#if okConfirm}<CircleCheck size={16} strokeWidth={1.75} />{:else}<Circle size={16} strokeWidth={1.75} />{/if}
 							Igualita a la contraseña de arriba.
 						</p>
 					{:else if foco === 'firstName'}
 						<p class="flex items-center gap-2 {okFirst ? 'text-success' : 'text-ink-600'}">
-							{#if okFirst}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+							{#if okFirst}<CircleCheck size={16} strokeWidth={1.75} />{:else}<Circle size={16} strokeWidth={1.75} />{/if}
 							Tu nombre de pila, como querés que se vea.
 						</p>
 					{:else if foco === 'lastNames'}
 						<p class="flex items-center gap-2 {okLast ? 'text-success' : 'text-ink-600'}">
-							{#if okLast}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+							{#if okLast}<CircleCheck size={16} strokeWidth={1.75} />{:else}<Circle size={16} strokeWidth={1.75} />{/if}
 							Al menos un apellido; coma-separados si son varios.
 						</p>
 					{:else if foco === 'phone'}
 						<p class="flex items-center gap-2 {okPhone ? 'text-success' : 'text-ink-600'}">
-							{#if okPhone}<CircleCheck size={15} />{:else}<Circle size={15} />{/if}
+							{#if okPhone}<CircleCheck size={16} strokeWidth={1.75} />{:else}<Circle size={16} strokeWidth={1.75} />{/if}
 							Opcional: 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis.
 						</p>
 					{:else if foco === 'sex'}
 						<p class="flex items-center gap-2 text-ink-600">
-							<Circle size={15} />
+							<Circle size={16} strokeWidth={1.75} />
 							Elegí cómo registrar tu sexo; por defecto queda Otro.
 						</p>
 					{/if}
@@ -352,7 +352,7 @@
 								{#snippet aviso()}
 									{#if auth.capsLock}
 										<span role="status" title="Tenés Bloq Mayús activado" class="text-warning">
-											<ArrowBigUp size={15} />
+											<ArrowBigUp size={16} strokeWidth={1.75} />
 										</span>
 									{/if}
 								{/snippet}
@@ -434,7 +434,7 @@
 											? 'bg-brand text-on-brand'
 											: 'text-ink-600 hover:bg-ink-200 hover:text-ink-900'}"
 									>
-										<Icono size={18} />
+										<Icono size={16} strokeWidth={1.75} />
 										{etiqueta}
 									</button>
 								{/each}

@@ -51,7 +51,7 @@
 		volverTexto="← Volver al login"
 	>
 		{#snippet icono()}
-			<KeyRound size={30} class="shrink-0 text-brand" aria-hidden="true" />
+			<KeyRound size={24} strokeWidth={1.75} class="shrink-0 text-brand" aria-hidden="true" />
 		{/snippet}
 	</AuthHeader>
 

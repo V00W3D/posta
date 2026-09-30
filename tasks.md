@@ -2477,7 +2477,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### DIS-06 — Iconografía, ilustración y voz
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 2 · **Depende de:** DIS-01
+**Estado:** Done · **Alcance:** Ext · **Horas:** 2 · **Depende de:** DIS-01
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** iconos sueltos por componente; ninguna ilustración; los textos de error y vacío cambian de una pantalla a otra.
