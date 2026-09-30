@@ -487,6 +487,12 @@
 	text-align: right;
 	overflow: hidden;
 	text-overflow: ellipsis;
+	min-width: 0;
+	flex: 1 1 auto;
+}
+.doc-carpeta .doc-pagina-cabecera > span:first-child,
+.doc-carpeta .doc-pagina-pie > span {
+	flex-shrink: 0;
 }
 .doc-carpeta .doc-pagina-pie {
 	bottom: 8mm;
@@ -548,13 +554,27 @@
 		margin: 0;
 	}
 	/* Paged.js mide 297mm=1122.52px pero Chrome redondea a 1122.5: sin aire,
-	 * cada tanda suma 0.02px y abre página fantasma (18 en vez de 17). */
+	 * cada tanda suma 0.02px y abre página fantasma. Además Paged.js impone
+	 * en print `break-after: page` a TODAS las hojas (su CSS inline llega
+	 * después y no podemos quitarlo por orden): solo con especificidad +
+	 * !important evitamos la hoja fantasma final. */
 	.doc-carpeta .pagedjs_page,
 	.doc-carpeta .pagedjs_sheet {
 		height: 1122px;
 	}
-	.doc-carpeta .pagedjs_page:last-child {
-		break-after: auto;
+	.doc-carpeta .pagedjs_pages .pagedjs_page:last-child {
+		break-after: avoid !important;
+		page-break-after: avoid !important;
+	}
+	/* El layout de la app (main con px-4/pb-24 y contenedor max-w) vive
+	 * fuera de .doc-carpeta y suma 16px laterales + 96px abajo en print:
+	 * desplazaba todo +12pt (rompía márgenes) y abría la página fantasma.
+	 * Solo rige en /carpeta, único que carga esta hoja. */
+	main {
+		padding: 0 !important;
+	}
+	main .mx-auto {
+		max-width: none !important;
 	}
 	.doc-barra,
 	.no-print {
