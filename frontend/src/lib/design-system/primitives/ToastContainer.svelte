@@ -26,18 +26,30 @@
 	};
 </script>
 
-<div class="fixed top-4 right-4 z-100 flex w-full max-w-xs flex-col gap-2" aria-live="polite">
+<div class="fixed top-4 right-4 z-100 flex w-full flex-col gap-2" style="max-width: 360px;" aria-live="polite">
 	{#each toast.list as t (t.id)}
 		{@const Icon = icons[t.type]}
+		{@const rol = t.type === 'error' ? 'alert' : 'status'}
 		<div
 			class="flex items-start gap-3 border border-ink-300 bg-paper-raised py-3 pr-3 pl-4 text-body shadow-md"
-			style="border-left: 3px solid {accents[t.type]}; border-radius: var(--radius-sm);"
-			role="alert"
+			style="width: 360px; max-width: calc(100vw - 2rem); border-left: 3px solid {accents[t.type]}; border-radius: var(--radius-sm);"
+			role={rol}
 			in:fly={{ x: 24, duration: 160 }}
 			out:fade={{ duration: 120 }}
 		>
 			<Icon size={16} style="color: {accents[t.type]}; margin-top: 2px; flex-shrink: 0;" />
-			<span class="flex-1 text-ink-900">{t.message}</span>
+			<span class="line-clamp-2 flex-1 text-ink-900">{t.message}</span>
+			{#if t.accion}
+				<button
+					class="shrink-0 cursor-pointer text-body font-semibold text-brand hover:underline"
+					onclick={() => {
+						t.onaccion?.();
+						toast.dismiss(t.id);
+					}}
+				>
+					{t.accion}
+				</button>
+			{/if}
 			<button
 				class="mt-0.5 shrink-0 cursor-pointer text-ink-600 transition-colors hover:text-ink-900"
 				onclick={() => toast.dismiss(t.id)}

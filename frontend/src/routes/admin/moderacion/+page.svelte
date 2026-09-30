@@ -15,7 +15,7 @@
 	import { ApiError } from '$lib/core/http';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
-	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
+	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
 	import Masthead from '$lib/features/postas/Masthead.svelte';
 	import { fechaPortada } from '$lib/utils/format';
 
@@ -99,7 +99,9 @@
 	{:else if sinPermiso}
 		<p>Solo el admin ve esta cola.</p>
 	{:else if cargando}
-		<Skeleton variant="rect" height="2.5rem" />
+		<EstadoVista cargando={true} error={null} vacio={false} tituloVacio="" textoVacio="">
+			<span></span>
+		</EstadoVista>
 	{:else}
 		{#if error}
 			<ErrorBanner message={error} />

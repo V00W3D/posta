@@ -12,7 +12,7 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
+	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
 
 	let sesiones = $state<SesionActiva[]>([]);
 	let cargando = $state(true);
@@ -105,23 +105,14 @@
 		Los dispositivos donde tu cuenta está abierta. Si no reconocés alguno, cerralo.
 	</p>
 
-	{#if cargando}
-		<div class="mt-4 flex flex-col gap-3" aria-busy="true">
-			<Skeleton variant="rect" height="72px" />
-			<Skeleton variant="rect" height="72px" />
-		</div>
-	{:else if fallo}
-		<div class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-8 text-center">
-			<p class="font-display text-lg font-bold text-ink-900">No se pudieron cargar las sesiones</p>
-			<div class="mt-4 flex justify-center">
-				<Button variant="brand" onclick={() => cargar()}>Reintentar</Button>
-			</div>
-		</div>
-	{:else if sesiones.length === 0}
-		<p class="mt-4 rounded-md border border-dashed border-ink-300 bg-paper-raised p-6 text-center text-body text-ink-600">
-			No hay sesiones abiertas.
-		</p>
-	{:else}
+	<EstadoVista
+		cargando={cargando}
+		error={fallo ? 'No se pudieron cargar las sesiones.' : null}
+		vacio={sesiones.length === 0}
+		tituloVacio="Sin sesiones"
+		textoVacio="No hay sesiones abiertas."
+		onreintentar={() => cargar()}
+	>
 		{#if sesiones.filter((s) => !s.actual).length > 0}
 			<div class="mt-4 flex justify-end">
 				<Button variant="secondary" size="sm" loading={cerrando === 'todas'} onclick={() => void cerrarOtras()}>
@@ -156,5 +147,5 @@
 				</li>
 			{/each}
 		</ul>
-	{/if}
+	</EstadoVista>
 </main>

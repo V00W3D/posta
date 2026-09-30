@@ -17,7 +17,7 @@
 	import { DETALLE } from '$lib/design-system/tokens';
 	import { CHUNK, DEBOUNCE_MS, cargarRect } from '$lib/features/world/cargaZonas';
 	import { worldApi, type Parcela } from '$lib/features/world/api';
-	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
+	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
 	import { onMount } from 'svelte';
 	void CHUNK;
 
@@ -690,8 +690,10 @@
 		</div>
 	{/if}
 	{#if cargandoZona}
-		<div class="pointer-events-none absolute inset-x-0 top-6 mx-auto w-64" aria-busy="true">
-			<Skeleton variant="rect" height="24px" />
+		<div class="pointer-events-none absolute inset-x-0 top-6 mx-auto w-64" role="status" aria-busy="true">
+			<EstadoVista cargando={true} error={null} vacio={false} tituloVacio="" textoVacio="">
+				<span></span>
+			</EstadoVista>
 		</div>
 	{/if}
 	{#if errorZona}

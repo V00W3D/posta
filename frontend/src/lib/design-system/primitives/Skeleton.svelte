@@ -42,7 +42,8 @@
 			var(--color-ink-200) 70%
 		);
 		background-size: 200% 100%;
-		animation: shimmer 1.6s ease-in-out infinite;
+		opacity: 0.4;
+		animation: shimmer 1.4s ease-in-out infinite;
 	}
 
 	@keyframes shimmer {
@@ -51,6 +52,12 @@
 		}
 		100% {
 			background-position: -20% 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.skeleton-shimmer {
+			animation: none;
 		}
 	}
 </style>

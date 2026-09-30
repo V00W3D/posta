@@ -9,7 +9,7 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
+	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
 
 	let bloqueados: Array<{ username: string }> = $state([]);
 	let silenciados: Array<{ username: string }> = $state([]);
@@ -55,16 +55,14 @@
 
 <main class="mx-auto w-full max-w-xl px-3 py-4">
 	<h1 class="font-display text-xl font-bold text-ink-900">Bloqueados y silenciados</h1>
-	{#if cargando}
-		<div class="mt-3 flex flex-col gap-3" aria-busy="true">
-			<Skeleton variant="rect" height="60px" />
-			<Skeleton variant="rect" height="60px" />
-		</div>
-	{:else if fallo}
-		<p class="mt-3 text-body text-ink-600">
-			No se pudo cargar la lista. <Button variant="brand" onclick={() => cargar()}>Reintentar</Button>
-		</p>
-	{:else}
+	<EstadoVista
+		cargando={cargando}
+		error={fallo ? 'No se pudo cargar la lista.' : null}
+		vacio={bloqueados.length === 0 && silenciados.length === 0}
+		tituloVacio="Nada por acá"
+		textoVacio="No bloqueaste ni silenciaste a nadie."
+		onreintentar={() => cargar()}
+	>
 		<h2 class="mt-4 font-display text-lg font-bold text-ink-900">Bloqueados ({bloqueados.length})</h2>
 		{#if bloqueados.length === 0}
 			<p class="mt-1 text-body text-ink-600">No bloqueaste a nadie.</p>
@@ -91,5 +89,5 @@
 				{/each}
 			</ul>
 		{/if}
-	{/if}
+	</EstadoVista>
 </main>

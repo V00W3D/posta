@@ -18,7 +18,7 @@
 	import Masthead from '$lib/features/postas/Masthead.svelte';
 	import Badge from '$lib/design-system/primitives/Badge.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
+	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
 	import ZonaBadge from '$lib/features/postas/ZonaBadge.svelte';
 	import PostaDetalles from '$lib/features/postas/PostaDetalles.svelte';
 	import PostaCharla from '$lib/features/postas/PostaCharla.svelte';
@@ -104,32 +104,17 @@
 	<Button variant="ghost" size="sm" onclick={() => goto('/feed')}>← Volver al feed</Button
 	>
 
-	{#if detalle.loading}
-		<div class="mt-6 flex flex-col gap-3">
-			<Skeleton variant="text" width="30%" />
-			<Skeleton variant="text" width="80%" height="1.5rem" />
-			<Skeleton variant="rect" height="6rem" />
-		</div>
-	{:else if detalle.error}
-		{#if detalle.error.status === 404}
-			<div class="py-16 text-center">
-				<p class="mb-1 font-display text-display-sm text-ink-900">Esa posta no existe</p>
-				<p class="mb-4 text-body text-ink-600">Capaz se borró o el enlace está mal.</p>
-				<Button variant="secondary" onclick={() => goto('/feed')}>Volver al feed</Button>
-			</div>
-		{:else}
-			<div class="py-16 text-center">
-				<p class="mb-3 text-body text-danger">{detalle.error?.message}</p>
-				<Button variant="secondary" onclick={() => detalle.reload()}>Reintentar</Button>
-			</div>
-		{/if}
-	{:else if !posta}
-		<div class="py-16 text-center">
-			<p class="mb-1 font-display text-display-sm text-ink-900">Esa posta no existe</p>
-			<p class="mb-4 text-body text-ink-600">Capaz se borró o el enlace está mal.</p>
-			<Button variant="secondary" onclick={() => goto('/feed')}>Volver al feed</Button>
-		</div>
-	{:else}
+	<EstadoVista
+		cargando={detalle.loading}
+		error={detalle.error && detalle.error.status !== 404 ? (detalle.error.message ?? 'No pudimos cargar esto.') : null}
+		vacio={!posta}
+		tituloVacio="Este papelito ya no está clavado"
+		textoVacio="Capaz se borró o el enlace está mal."
+		etiquetaAccionVacio="Volver al feed"
+		onaccionVacio={() => goto('/feed')}
+		onreintentar={() => detalle.reload()}
+	>
+		{#if posta}
 		<article
 			class="mt-6 border border-ink-200 bg-paper-raised px-6 pt-6 pb-5"
 			style="border-top: 2px solid {accent}; border-radius: var(--radius-xs);"
@@ -198,5 +183,6 @@
 				</a>
 			</section>
 		{/if}
-	{/if}
+		{/if}
+	</EstadoVista>
 </main>

@@ -23,7 +23,7 @@
 	import Minimapa from '$lib/features/world/Minimapa.svelte';
 	import CasaCard from '$lib/features/world/CasaCard.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
+	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
 
 	const ciudad = createResource(worldApi.plots);
 
@@ -373,23 +373,40 @@
 				<CasaCard parcela={elegido} atributos={datosTerreno} vecinas={vecinas} oncerrar={cerrarCard} onsaltar={elegirTerreno} />
 			{/if}
 			{#if ciudad.loading}
-				<div class="flex flex-col gap-2" aria-busy="true">
-					<Skeleton variant="rect" height="56px" />
-					<Skeleton variant="rect" height="56px" />
-				</div>
+				<EstadoVista cargando={true} error={null} vacio={false} tituloVacio="" textoVacio="">
+					<span></span>
+				</EstadoVista>
 			{:else if ciudad.error}
-				<div class="mx-auto rounded-md border border-ink-300 bg-paper-raised p-8 text-center">
-					<p class="mb-3 text-body text-danger">{ciudad.error?.message}</p>
-					<Button variant="secondary" onclick={() => ciudad.reload()}>Reintentar</Button>
-				</div>
+				<EstadoVista
+					cargando={false}
+					error={ciudad.error?.message ?? 'No pudimos cargar esto.'}
+					vacio={false}
+					tituloVacio=""
+					textoVacio=""
+					onreintentar={() => ciudad.reload()}
+				>
+					<span></span>
+				</EstadoVista>
 			{:else if ordenadas.length === 0}
-				<p class="mx-auto mt-8 max-w-md rounded-md border border-ink-300 bg-paper-raised p-8 text-center text-body text-ink-700">
-					La ciudad recién se está trazando: todavía no hay cajas. Registrate y la tuya aparece acá.
-				</p>
+				<EstadoVista
+					cargando={false}
+					error={null}
+					vacio={true}
+					tituloVacio="Ciudad en trazado"
+					textoVacio="La ciudad recién se está trazando: todavía no hay cajas. Registrate y la tuya aparece acá."
+				>
+					<span></span>
+				</EstadoVista>
 			{:else if visibles.length === 0}
-				<p class="mx-auto mt-8 max-w-md rounded-md border border-ink-300 bg-paper-raised p-8 text-center text-body text-ink-700" role="status">
-					Sin resultados para «{busqueda}». Probá quitar el filtro.
-				</p>
+				<EstadoVista
+					cargando={false}
+					error={null}
+					vacio={true}
+					tituloVacio="Sin resultados"
+					textoVacio="Sin resultados para «{busqueda}». Probá quitar el filtro."
+				>
+					<span></span>
+				</EstadoVista>
 			{:else}
 				<p class="mb-2 text-caption text-ink-700" role="status">{visibles.length} {visibles.length === 1 ? 'caja' : 'cajas'} (flechas para moverte, Enter para abrir)</p>
 				<ul class="flex flex-col gap-2">
@@ -420,14 +437,20 @@
 	{/if}
 
 	{#if vista === 'mapa' && ciudad.loading}
-		<div class="relative z-10 mx-3 mt-4 flex flex-col gap-3" aria-busy="true">
-			<Skeleton variant="rect" height="120px" />
-		</div>
+		<EstadoVista cargando={true} error={null} vacio={false} tituloVacio="" textoVacio="">
+			<span></span>
+		</EstadoVista>
 	{:else if vista === 'mapa' && ciudad.error}
-		<div class="relative z-10 mx-auto mt-4 rounded-md border border-ink-300 bg-paper-raised p-8 text-center">
-			<p class="mb-3 text-body text-danger">{ciudad.error?.message}</p>
-			<Button variant="secondary" onclick={() => ciudad.reload()}>Reintentar</Button>
-		</div>
+		<EstadoVista
+			cargando={false}
+			error={ciudad.error?.message ?? 'No pudimos cargar esto.'}
+			vacio={false}
+			tituloVacio=""
+			textoVacio=""
+			onreintentar={() => ciudad.reload()}
+		>
+			<span></span>
+		</EstadoVista>
 	{:else}
 		<!-- Sin hint permanente: el mapa se explora tocando (la card explica sola). -->
 	{/if}

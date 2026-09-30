@@ -1,11 +1,27 @@
 <script lang="ts">
 	/**
 	 * @component DisenoPage
-	 * @description Referencia visual de DIS-01 (tokens y papelitos). Solo en
-	 *              desarrollo: en producción muestra "no existe".
+	 * @description Referencia visual de DIS-01 (tokens y papelitos) y DIS-03
+	 *              (componentes base y estados). Solo en desarrollo: en
+	 *              producción muestra "no existe".
 	 */
 	import { PAPELES_CATALOGO, papelDeCategoria } from '$lib/features/postas/papel';
 	import { THEME } from '$lib/design-system/tokens';
+	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Field from '$lib/design-system/primitives/Field.svelte';
+	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
+	import Chip from '$lib/design-system/primitives/Chip.svelte';
+	import Badge from '$lib/design-system/primitives/Badge.svelte';
+	import Tarjeta from '$lib/design-system/primitives/Tarjeta.svelte';
+	import Menu from '$lib/design-system/primitives/Menu.svelte';
+	import Hoja from '$lib/design-system/primitives/Hoja.svelte';
+	import Modal from '$lib/design-system/primitives/Modal.svelte';
+	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
+	import Tooltip from '$lib/design-system/primitives/Tooltip.svelte';
+	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
+	import ListaInfinita from '$lib/design-system/primitives/ListaInfinita.svelte';
+	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
+	import { toast } from '$lib/stores/toast.svelte';
 
 	const esDev = import.meta.env.DEV;
 	const pares: Array<[string, string]> = [
@@ -17,6 +33,12 @@
 		['senal', THEME.senal],
 		['disabled-bg', THEME.disabledBg]
 	];
+
+	let demoModal = $state(false);
+	let demoHoja = $state(false);
+	let demoTab = $state('uno');
+	let demoChip = $state(false);
+	let demoTexto = $state('hola');
 </script>
 
 <svelte:head>
@@ -33,7 +55,7 @@
 	</main>
 {:else}
 	<main class="mx-auto max-w-3xl px-4 py-8">
-		<h1 class="text-display-lg">Referencia visual (DIS-01)</h1>
+		<h1 class="text-display-lg">Referencia visual (DIS-01 + DIS-03)</h1>
 		<p class="type-kicker mt-1">Solo en desarrollo · no se publica</p>
 
 		<h2 class="mt-8 text-display-sm">Color base</h2>
@@ -76,21 +98,187 @@
 			<p class="text-micro">Micro 11 · versión y pie.</p>
 		</div>
 
-		<h2 class="mt-8 text-display-sm">Botones y estados</h2>
+		<h2 class="mt-8 text-display-sm">Botones: 4 variantes × 3 tamaños</h2>
+		<p class="mt-1 text-caption text-ink-600">
+			Principal = amarillo `senal`, uno por pantalla. Alturas 32 / 40 / 48.
+		</p>
 		<div class="mt-3 flex flex-wrap items-center gap-3 rounded-md border border-ink-200 bg-paper-raised p-4">
-			<button type="button" class="min-h-[44px] rounded-md bg-senal px-4 font-bold text-ink-900">
-				Publicar
-			</button>
-			<button type="button" class="min-h-[44px] rounded-md bg-brand px-4 font-bold text-white">
-				Primario
-			</button>
-			<button
-				type="button"
-				class="min-h-[44px] cursor-not-allowed rounded-md bg-disabled-bg px-4 font-bold text-disabled-ink"
-				disabled
+			{#each ['principal', 'brand', 'secondary', 'texto', 'danger'] as v}
+				<Button variant={v as 'principal'} size="md">{v}</Button>
+			{/each}
+		</div>
+		<div class="mt-3 flex flex-wrap items-center gap-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+			<Button variant="brand" size="sm">Chico 32</Button>
+			<Button variant="brand" size="md">Medio 40</Button>
+			<Button variant="brand" size="lg">Grande 48</Button>
+			<Button variant="brand" loading>Publicando</Button>
+			<Button variant="brand" disabled>Deshabilitado</Button>
+		</div>
+
+		<h2 class="mt-8 text-display-sm">Campo con error y contador</h2>
+		<div class="mt-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+			<Field
+				label="Nombre de usuario"
+				ayuda="3 a 30 caracteres, sin espacios."
+				error="Ese nombre de usuario ya existe"
+				max={30}
+				largo={24}
 			>
-				Deshabilitado
-			</button>
+				{#snippet children(id)}
+					<input
+						{id}
+						type="text"
+						value="juan_ya_existe"
+						class="field-control field-control-error"
+					/>
+				{/snippet}
+			</Field>
+			<div class="mt-3">
+				<Field label="Bio" ayuda="Contá quién sos." max={160} largo={140}>
+					{#snippet children(id)}
+						<input
+							{id}
+							type="text"
+							bind:value={demoTexto}
+							class="field-control"
+						/>
+					{/snippet}
+				</Field>
+			</div>
+		</div>
+
+		<h2 class="mt-8 text-display-sm">Avatar: 5 tamaños + insignias</h2>
+		<div class="mt-3 flex flex-wrap items-end gap-4 rounded-md border border-ink-200 bg-paper-raised p-4">
+			<Avatar username="ana" tamano={24} />
+			<Avatar username="beto" tamano={32} />
+			<Avatar username="cami" tamano={40} esPropio />
+			<Avatar username="dale" tamano={64} insignia="empresa" />
+			<Avatar username="emi" tamano={96} fotoUrl={null} insignia="grupo" />
+		</div>
+
+		<h2 class="mt-8 text-display-sm">Insignia (no interactiva) vs chip (filtro)</h2>
+		<div class="mt-3 flex flex-wrap items-center gap-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+			<Badge>Empresa</Badge>
+			<Badge>Resuelta</Badge>
+			<Chip seleccionado={demoChip} onclick={() => (demoChip = !demoChip)}>En venta</Chip>
+			<Chip>Con foto</Chip>
+		</div>
+
+		<h2 class="mt-8 text-display-sm">Tarjeta genérica</h2>
+		<div class="mt-3 rounded-md border border-ink-200 p-4">
+			<Tarjeta>
+				<p class="font-bold text-ink-900">Tarjeta simple</p>
+				<p class="text-body text-ink-600">paper-raised, hairline, radio md, 16/20.</p>
+			</Tarjeta>
+		</div>
+
+		<h2 class="mt-8 text-display-sm">Menú (220 px, hoja en celular)</h2>
+		<div class="mt-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+			<Menu
+				etiquetaBoton="⋯"
+				ariaLabel="Acciones de la posta"
+				items={[
+					{ etiqueta: 'Guardar', accion: () => toast.show('info', 'Guardada') },
+					{ etiqueta: 'Compartir', accion: () => toast.show('info', 'Enlace copiado') },
+					{ etiqueta: 'Reportar', peligro: true, accion: () => toast.show('error', 'Reportada') }
+				]}
+			/>
+		</div>
+
+		<h2 class="mt-8 text-display-sm">Hoja inferior (3 alturas, solo celular)</h2>
+		<div class="mt-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+			<Button variant="secondary" onclick={() => (demoHoja = true)}>Abrir hoja</Button>
+			<Hoja bind:abierta={demoHoja} altura="media" titulo="Filtros">
+				<p class="text-body text-ink-700">Contenido de la hoja: 96 px / 50 % / 90 %.</p>
+			</Hoja>
+		</div>
+
+		<h2 class="mt-8 text-display-sm">Modal 480 / 640, foco atrapado y devuelto</h2>
+		<div class="mt-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+			<Button variant="secondary" onclick={() => (demoModal = true)}>Abrir modal</Button>
+			<Modal bind:open={demoModal} title="Confirmar" ancho="normal">
+				<p class="text-body text-ink-700">El foco queda atrapado y vuelve al disparador.</p>
+				{#snippet pie()}
+					<Button variant="secondary" onclick={() => (demoModal = false)}>Cancelar</Button>
+					<Button variant="brand" onclick={() => (demoModal = false)}>Confirmar</Button>
+				{/snippet}
+			</Modal>
+		</div>
+
+		<h2 class="mt-8 text-display-sm">Toast 360 (`role=status`, error `alert`)</h2>
+		<div class="mt-3 flex flex-wrap gap-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+			<Button variant="secondary" onclick={() => toast.show('success', 'Guardado')}>Éxito</Button>
+			<Button variant="secondary" onclick={() => toast.show('error', 'No se pudo guardar')}>Error</Button>
+			<Button
+				variant="secondary"
+				onclick={() => toast.show('info', 'Posta borrada', 4000, 'Deshacer', () => {})}
+			>
+				Con Deshacer
+			</Button>
+		</div>
+
+		<h2 class="mt-8 text-display-sm">Pestañas</h2>
+		<div class="mt-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+			<Tabs
+				tabs={[
+					{ id: 'uno', etiqueta: 'Recientes' },
+					{ id: 'dos', etiqueta: 'Siguiendo' },
+					{ id: 'tres', etiqueta: 'Tienda' }
+				]}
+				bind:activa={demoTab}
+			/>
+			<p class="mt-2 text-body text-ink-700">Activa: {demoTab}</p>
+		</div>
+
+		<h2 class="mt-8 text-display-sm">EstadoVista: cargando / vacío / error / privado</h2>
+		<div class="mt-3 flex flex-col gap-3 rounded-md border border-ink-200 p-4">
+			<EstadoVista cargando={true} error={null} vacio={false} tituloVacio="" textoVacio="">
+				<span></span>
+			</EstadoVista>
+			<EstadoVista
+				cargando={false}
+				error={null}
+				vacio={true}
+				tituloVacio="Todavía no hay papelitos por acá"
+				textoVacio="¿Publicás el primero?"
+				etiquetaAccionVacio="Publicar"
+			>
+				<span></span>
+			</EstadoVista>
+			<EstadoVista
+				cargando={false}
+				error="Se cortó la conexión. Revisá tu internet y reintentá."
+				vacio={false}
+				tituloVacio=""
+				textoVacio=""
+				requestId="req_demo123"
+			>
+				<span></span>
+			</EstadoVista>
+			<EstadoVista
+				cargando={false}
+				error={null}
+				vacio={false}
+				tituloVacio=""
+				textoVacio=""
+				sinPermiso={true}
+			>
+				<span></span>
+			</EstadoVista>
+		</div>
+
+		<h2 class="mt-8 text-display-sm">Lista infinita + Skeleton 1.4 s</h2>
+		<div class="mt-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+			<ListaInfinita cargandoMas={false} hayMas={false} onmas={() => {}}>
+				<Skeleton variant="rect" height="48px" />
+			</ListaInfinita>
+		</div>
+
+		<h2 class="mt-8 text-display-sm">Tooltip (solo escritorio)</h2>
+		<div class="mt-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+			<Tooltip texto="12 postas en 5 cajas">
+				<button type="button" class="cursor-pointer underline">Ver resumen</button>
+			</Tooltip>
 		</div>
 
 		<h2 class="mt-8 text-display-sm">Elevación y capas</h2>

@@ -1,0 +1,87 @@
+<!--
+TYPE: Functional
+ROLE: Pestañas con subrayado brand y scroll horizontal
+RESPONSIBILITY: Navegación por pestañas con teclado (flechas) y aria-tablist
+MAIN OPERATION: Renderiza tabs; la activa lleva subrayado 3px brand
+-->
+<script lang="ts">
+	/**
+	 * @component Tabs
+	 * @description Etiquetas en `display-sm`; activa con subrayado 3 px
+	 *              `brand`. Desbordan con scroll horizontal sin barra visible.
+	 *              Flechas ←/→ mueven el foco y activan.
+	 */
+	import type { Snippet } from 'svelte';
+
+	export interface Tab {
+		id: string;
+		etiqueta: string;
+	}
+
+	interface Props {
+		tabs: Tab[];
+		activa: string;
+		oncambio?: (id: string) => void;
+		children?: Snippet<[string]>;
+	}
+
+	let { tabs, activa = $bindable(''), oncambio, children }: Props = $props();
+
+	function elegir(id: string) {
+		activa = id;
+		oncambio?.(id);
+	}
+
+	function onKey(e: KeyboardEvent) {
+		if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+		e.preventDefault();
+		const i = tabs.findIndex((t) => t.id === activa);
+		const sig =
+			e.key === 'ArrowRight'
+				? tabs[(i + 1) % tabs.length]
+				: tabs[(i - 1 + tabs.length) % tabs.length];
+		if (sig) {
+			const el = document.querySelector<HTMLElement>(`[data-tab="${sig.id}"]`);
+			el?.focus();
+			elegir(sig.id);
+		}
+	}
+</script>
+
+<div role="tablist" aria-label="Secciones" tabindex="-1" class="tabs-cinta" onkeydown={onKey}>
+	{#each tabs as t (t.id)}
+		<button
+			type="button"
+			role="tab"
+			data-tab={t.id}
+			aria-selected={t.id === activa}
+			tabindex={t.id === activa ? 0 : -1}
+			class="cursor-pointer px-3 py-2 font-display text-display-sm whitespace-nowrap {t.id === activa
+				? 'font-semibold text-ink-900'
+				: 'text-ink-600 hover:text-ink-900'}"
+			style={t.id === activa
+				? 'box-shadow: inset 0 -3px 0 var(--color-brand);'
+				: 'box-shadow: inset 0 -3px 0 transparent;'}
+			onclick={() => elegir(t.id)}
+		>
+			{t.etiqueta}
+		</button>
+	{/each}
+</div>
+
+{#if children}
+	{@render children(activa)}
+{/if}
+
+<style>
+	.tabs-cinta {
+		display: flex;
+		gap: 0.25rem;
+		overflow-x: auto;
+		scrollbar-width: none;
+		border-bottom: 1px solid var(--color-ink-300);
+	}
+	.tabs-cinta::-webkit-scrollbar {
+		display: none;
+	}
+</style>

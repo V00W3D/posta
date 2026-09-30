@@ -19,6 +19,9 @@ export interface Toast {
 	id: number;
 	type: 'info' | 'success' | 'error' | 'warning';
 	message: string;
+	/** Acción opcional ("Deshacer"): etiqueta + callback. */
+	accion?: string;
+	onaccion?: () => void;
 }
 
 let list = $state<Toast[]>([]);
@@ -58,14 +61,14 @@ export const toast = {
 	 * @param ttl - Tiempo de vida en ms (default: 4000).
 	 * @returns El id (útil para dismiss manual).
 	 */
-	show(type: Toast['type'], message: string, ttl: number = 4000): number {
+	show(type: Toast['type'], message: string, ttl: number = 4000, accion?: string, onaccion?: () => void): number {
 		const dup = list.find((t) => t.type === type && t.message === message);
 		if (dup) {
 			rearmar(dup.id, ttl);
 			return dup.id;
 		}
 		const id = nextId++;
-		list = [...list.slice(-(MAX_TOASTS - 1)), { id, type, message }];
+		list = [...list.slice(-(MAX_TOASTS - 1)), { id, type, message, accion, onaccion }];
 		rearmar(id, ttl);
 		return id;
 	},

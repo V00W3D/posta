@@ -23,6 +23,13 @@ MAIN OPERATION: Renderiza un estado según props; el contenido va en snippet
 		textoVacio: string;
 		etiquetaReintento?: string;
 		etiquetaAccionVacio?: string;
+		/** Estado sin permiso: candado + "Esto es privado" + acción. */
+		sinPermiso?: boolean;
+		textoSinPermiso?: string;
+		etiquetaAccionPermiso?: string;
+		onaccionPermiso?: () => void;
+		/** request_id del error (se muestra en micro). */
+		requestId?: string | null;
 		onreintentar?: () => void;
 		onaccionVacio?: () => void;
 		children: Snippet;
@@ -36,6 +43,11 @@ MAIN OPERATION: Renderiza un estado según props; el contenido va en snippet
 		textoVacio,
 		etiquetaReintento = 'Reintentar',
 		etiquetaAccionVacio,
+		sinPermiso = false,
+		textoSinPermiso = 'Esto es privado',
+		etiquetaAccionPermiso,
+		onaccionPermiso,
+		requestId = null,
 		onreintentar,
 		onaccionVacio,
 		children
@@ -50,9 +62,24 @@ MAIN OPERATION: Renderiza un estado según props; el contenido va en snippet
 	</div>
 {:else if error}
 	<div class="rounded-none border border-ink-300 bg-paper-raised py-10 text-center" role="alert">
-		<p class="mb-3 text-body text-danger">{error}</p>
+		<p class="mb-1 text-body text-ink-900">No pudimos cargar esto</p>
+		<p class="mb-3 text-caption text-ink-600">{error}</p>
 		{#if onreintentar}
 			<Button variant="secondary" onclick={onreintentar}>{etiquetaReintento}</Button>
+		{/if}
+		{#if requestId}
+			<p class="mt-3 text-micro text-ink-600 tabular-nums">{requestId}</p>
+		{/if}
+	</div>
+{:else if sinPermiso}
+	<div class="rounded-none border border-ink-300 bg-paper-raised p-8 text-center">
+		<p aria-hidden="true" class="text-display">🔒</p>
+		<p class="mt-2 font-display text-lg font-bold text-ink-900">Esto es privado</p>
+		<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">{textoSinPermiso}</p>
+		{#if etiquetaAccionPermiso && onaccionPermiso}
+			<div class="mt-4 flex justify-center">
+				<Button variant="brand" onclick={onaccionPermiso}>{etiquetaAccionPermiso}</Button>
+			</div>
 		{/if}
 	</div>
 {:else if vacio}

@@ -12,7 +12,7 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
+	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
 	import PerfilVista from '$lib/features/world/PerfilVista.svelte';
 	import SubirFoto from '$lib/features/medios/SubirFoto.svelte';
 	import ReportarModal from '$lib/features/postas/ReportarModal.svelte';
@@ -89,21 +89,17 @@
 	<button type="button" class="cursor-pointer text-caption font-bold underline hover:text-brand" onclick={() => goto('/mapa')}>
 		← Volver al mapa
 	</button>
-	{#if cargando}
-		<div class="mt-3 flex flex-col gap-3" aria-busy="true">
-			<Skeleton variant="rect" height="120px" />
-		</div>
-	{:else if falloRed}
-		<div class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-8 text-center">
-			<p class="font-display text-lg font-bold text-ink-900">No se pudo cargar el grupo</p>
-			<div class="mt-4 flex justify-center"><Button variant="brand" onclick={() => cargar()}>Reintentar</Button></div>
-		</div>
-	{:else if noExiste || !grupo}
-		<div class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-8 text-center">
-			<p class="font-display text-lg font-bold text-ink-900">Acá no hay ningún grupo</p>
-			<div class="mt-4 flex justify-center"><Button variant="brand" onclick={() => goto('/mapa')}>Recorrer el mapa</Button></div>
-		</div>
-	{:else}
+	<EstadoVista
+		cargando={cargando}
+		error={falloRed ? 'No se pudo cargar el grupo.' : null}
+		vacio={noExiste || !grupo}
+		tituloVacio="Acá no hay ningún grupo"
+		textoVacio="Revisá cómo está escrito o recorré el mapa."
+		etiquetaAccionVacio="Recorrer el mapa"
+		onaccionVacio={() => goto('/mapa')}
+		onreintentar={() => cargar()}
+	>
+		{#if grupo}
 		<PerfilVista
 			titulo={grupo.nombre}
 			subtitulo={grupo.slug}
@@ -190,5 +186,6 @@
 				titulo="Reportar grupo"
 			/>
 		{/if}
-	{/if}
+		{/if}
+	</EstadoVista>
 </main>

@@ -12,7 +12,7 @@
 	import type { Posta } from '$lib/domain/posta';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
+	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
 	import PerfilVista from '$lib/features/world/PerfilVista.svelte';
 	import BotonSeguir from '$lib/features/world/BotonSeguir.svelte';
 	import BotonBloquear from '$lib/features/world/BotonBloquear.svelte';
@@ -86,48 +86,40 @@
 		← Volver al mapa
 	</button>
 
-	{#if cargando}
-		<div class="mt-3 flex flex-col gap-3" aria-busy="true">
-			<Skeleton variant="rect" height="120px" />
-			<Skeleton variant="text" width="40%" />
-		</div>
-	{:else if falloRed}
-		<div class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-8 text-center">
-			<p class="font-display text-lg font-bold text-ink-900">No se pudo cargar el perfil</p>
-			<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">
-				Revisá tu conexión y probá de nuevo.
-			</p>
-			<div class="mt-4 flex justify-center">
-				<Button variant="brand" onclick={() => cargarPerfil()}>Reintentar</Button>
+	<EstadoVista
+		cargando={cargando}
+		error={falloRed ? 'No se pudo cargar el perfil. Revisá tu conexión y probá de nuevo.' : null}
+		vacio={noExiste || !perfil}
+		tituloVacio="Acá no hay ninguna casa"
+		textoVacio="Nadie publica con ese nombre en la ciudad. Revisá cómo está escrito o recorré el mapa para conocer a la gente."
+		etiquetaAccionVacio="Recorrer el mapa"
+		onaccionVacio={() => goto('/mapa')}
+		onreintentar={() => cargarPerfil()}
+	>
+		{#if perfil}
+		{#if perfil.privado}
+			<EstadoVista
+				cargando={false}
+				error={null}
+				vacio={false}
+				tituloVacio=""
+				textoVacio=""
+				sinPermiso={true}
+				textoSinPermiso="{perfil.username} decidió mostrar su casa solo a sus seguidores."
+			>
+				<span></span>
+			</EstadoVista>
+			<div class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-8 text-center">
+				<div class="mt-4 flex flex-col items-center gap-2">
+					<BotonSeguir username={perfil.username} />
+					<BotonBloquear username={perfil.username} />
+				</div>
 			</div>
-		</div>
-	{:else if noExiste || !perfil}
-		<div class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-8 text-center">
-			<p class="font-display text-lg font-bold text-ink-900">Acá no hay ninguna casa</p>
-			<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">
-				Nadie publica con ese nombre en la ciudad. Revisá cómo está escrito o recorré el
-				mapa para conocer a la gente.
-			</p>
-			<div class="mt-4 flex justify-center">
-				<Button variant="brand" onclick={() => goto('/mapa')}>Recorrer el mapa</Button>
-			</div>
-		</div>
-	{:else if perfil.privado}
-		<div class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-8 text-center">
-			<p class="font-display text-lg font-bold text-ink-900">🔒 Cuenta privada</p>
-			<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">
-				{perfil.username} decidió mostrar su casa solo a sus seguidores.
-			</p>
-			<div class="mt-4 flex flex-col items-center gap-2">
-				<BotonSeguir username={perfil.username} />
-				<BotonBloquear username={perfil.username} />
-			</div>
-		</div>
-	{:else}
-		<PerfilVista
-			titulo={perfil.username}
-			foto_url={perfil.foto_url}
-			bio={perfil.bio}
+		{:else}
+			<PerfilVista
+				titulo={perfil.username}
+				foto_url={perfil.foto_url}
+				bio={perfil.bio}
 			atributos={perfil.atributos}
 			insignia={perfil.tipo_cuenta}
 			verificado={Boolean(perfil.email_verificado || perfil.telefono_verificado)}
@@ -184,22 +176,19 @@
 		<h2 id="postas" class="mt-5 mb-2 font-display text-lg font-bold text-ink-900">
 			Postas de {perfil.username}
 		</h2>
-		{#if cargandoPostas}
-			<div class="flex flex-col gap-3" aria-busy="true">
-				<Skeleton variant="rect" height="120px" />
-				<Skeleton variant="rect" height="120px" />
-			</div>
-		{:else if postas.length === 0}
-			<p class="rounded-md border border-dashed border-ink-300 bg-paper-raised p-6 text-center text-body text-ink-600">
-				{perfil.username} todavía no publicó nada.
-			</p>
-		{:else}
+		<EstadoVista
+			cargando={cargandoPostas}
+			error={null}
+			vacio={postas.length === 0}
+			tituloVacio="Sin postas todavía"
+			textoVacio="{perfil.username} todavía no publicó nada."
+		>
 			<div class="flex flex-col gap-3">
 				{#each postas as p (p.id)}
 					<FeedCard posta={p} />
 				{/each}
 			</div>
-		{/if}
+		</EstadoVista>
 		{#if perfil && session.autenticado && session.username.toLowerCase() === perfil.username.toLowerCase()}
 			<div class="mt-5 flex flex-col gap-3">
 				<a
@@ -214,5 +203,7 @@
 				<EditarPerfil />
 			</div>
 		{/if}
-	{/if}
+		{/if}
+		{/if}
+	</EstadoVista>
 </main>

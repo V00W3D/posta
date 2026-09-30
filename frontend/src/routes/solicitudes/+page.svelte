@@ -8,7 +8,7 @@
 	import { goto } from '$app/navigation';
 	import { worldApi } from '$lib/features/world/api';
 	import { session } from '$lib/stores/session.svelte';
-	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
+	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 
 	let pendientes = $state<Array<{ username: string }>>([]);
@@ -40,23 +40,14 @@
 
 <main class="mx-auto w-full max-w-xl px-3 py-4">
 	<h1 class="font-display text-xl font-bold text-ink-900">Solicitudes de seguimiento</h1>
-	{#if cargando}
-		<div class="mt-3 flex flex-col gap-2" aria-busy="true">
-			<Skeleton variant="text" width="70%" />
-			<Skeleton variant="text" width="50%" />
-		</div>
-	{:else if fallo}
-		<div class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-6 text-center">
-			<p class="text-body text-ink-600">No se pudieron cargar las solicitudes.</p>
-			<div class="mt-3 flex justify-center">
-				<Button variant="brand" onclick={() => cargar()}>Reintentar</Button>
-			</div>
-		</div>
-	{:else if pendientes.length === 0}
-		<p class="mt-3 rounded-md border border-dashed border-ink-300 p-6 text-center text-body text-ink-600">
-			No tenés solicitudes pendientes. Cuando alguien quiera seguirte, va a aparecer acá.
-		</p>
-	{:else}
+	<EstadoVista
+		cargando={cargando}
+		error={fallo ? 'No se pudieron cargar las solicitudes.' : null}
+		vacio={pendientes.length === 0}
+		tituloVacio="Sin solicitudes"
+		textoVacio="No tenés solicitudes pendientes. Cuando alguien quiera seguirte, va a aparecer acá."
+		onreintentar={() => cargar()}
+	>
 		<ul class="mt-3 flex flex-col gap-2">
 			{#each pendientes as p (p.username)}
 				<li class="flex items-center gap-2 rounded-md border border-ink-300 bg-paper-raised p-2">
@@ -69,5 +60,5 @@
 				</li>
 			{/each}
 		</ul>
-	{/if}
+	</EstadoVista>
 </main>

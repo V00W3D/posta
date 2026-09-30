@@ -1,12 +1,7 @@
 <script lang="ts">
 	/**
 	 * @component FeedCard
-	 * @description Card del feed con identidad por categoría: franja de
-	 *              acento, verbos propios y adhesiones como toggle.
-	 *
-	 * @prop {Posta} posta - Posta del feed (GET /feed o /cuenta/guardados).
-	 * @prop {() => void} onresolver - Callback tras resolver con éxito.
-	 * @prop {() => void} onadherir - Callback tras cambiar una adhesión.
+	 * @description Tarjeta del feed: cabecera + FeedCardCuerpo + FeedCardVerbos.
 	 */
 	import { goto } from '$app/navigation';
 	import { postasApi, adhesionesApi } from '$lib/features/postas/api';
@@ -27,6 +22,8 @@
 	import type { Posta } from '$lib/domain/posta';
 	import ReportarModal from '$lib/features/postas/ReportarModal.svelte';
 	import EmpresaBadge from '$lib/features/world/EmpresaBadge.svelte';
+	import FeedCardCuerpo from '$lib/features/world/FeedCardCuerpo.svelte';
+	import FeedCardVerbos from '$lib/features/world/FeedCardVerbos.svelte';
 
 	// Propósito: el backend manda el nombre del icono de la categoría;
 	// acá se mapea al componente Lucide real (desconocido → sin icono).
@@ -84,24 +81,14 @@
 	function metricaDe(cat: string, p: Posta, c: Record<string, number>): string {
 		const vistas = `${p.vistas ?? 0} vistas`;
 		const g = (t: string) => c[t] ?? 0;
-		switch (cat) {
-			case 'venta_oferta':
-				return `${p.n_mensajes ?? 0} preguntas · ${g('interesa')} interesados · ${vistas}`;
-			case 'objetos_perdidos':
-				return `${g('lo_vi')} vistos · ${g('lo_tengo')} lo tienen · ${vistas}`;
-			case 'alerta_reporte':
-				return `${g('confirmo')} confirman · ${vistas}`;
-			case 'ayuda_mutua':
-				return `${g('puedo_ayudar')} ayudan · ${g('difundir')} difunden · ${vistas}`;
-			case 'propuesta':
-				return `${g('me_sumo')} sumados · ${vistas}`;
-			case 'servicio':
-				return `${g('pedir_turno')} turnos · ${g('recomendar')} recomiendan · ${vistas}`;
-			case 'lugares':
-				return `${g('voy')} van · ${vistas}`;
-			default:
-				return vistas;
-		}
+		if (cat === 'venta_oferta') return `${p.n_mensajes ?? 0} preguntas · ${g('interesa')} interesados · ${vistas}`;
+		if (cat === 'objetos_perdidos') return `${g('lo_vi')} vistos · ${g('lo_tengo')} lo tienen · ${vistas}`;
+		if (cat === 'alerta_reporte') return `${g('confirmo')} confirman · ${vistas}`;
+		if (cat === 'ayuda_mutua') return `${g('puedo_ayudar')} ayudan · ${g('difundir')} difunden · ${vistas}`;
+		if (cat === 'propuesta') return `${g('me_sumo')} sumados · ${vistas}`;
+		if (cat === 'servicio') return `${g('pedir_turno')} turnos · ${g('recomendar')} recomiendan · ${vistas}`;
+		if (cat === 'lugares') return `${g('voy')} van · ${vistas}`;
+		return vistas;
 	}
 
 	// Propósito: toggle de adhesión con sesión; sin sesión va a /login.
@@ -225,120 +212,33 @@
 			{/if}
 		</div>
 
-		<h2 class="mt-3 font-display text-display font-bold text-ink-900">{posta.titulo}</h2>
-		{#if posta.author_vive_en?.trim()}
-			<p class="mt-1 text-caption text-ink-600">Vive en {posta.author_vive_en}</p>
-		{/if}
-		{#if posta.cuerpo?.trim()}
-			<p class="mt-1 line-clamp-4 max-w-prose text-body leading-relaxed text-ink-700">
-				{posta.cuerpo}
-			</p>
-		{/if}
+		<FeedCardCuerpo
+			{posta}
+			{metrica}
+			{puedeVerLugar}
+			{esVenta}
+			{esFlex}
+			{noDisponible}
+			{esMia}
+			{cambiandoDisponible}
+			{n}
+			ondisponible={(v) => void cambiarDisponible(v)}
+		/>
 
-		{#if posta.categoria === 'venta_oferta'}
-			{#if posta.foto}
-				<img
-					src={posta.foto}
-					alt={`Foto de ${posta.titulo}`}
-					loading="lazy"
-					class="mt-3 aspect-video max-h-64 w-full border border-ink-200 object-cover"
-				/>
-			{/if}
-			{#if posta.precio}
-				<p class="mt-2 font-display text-display font-black text-ink-900">{posta.precio}</p>
-			{/if}
-			<div class="mt-1 flex flex-wrap items-center gap-2">
-				{#if esFlex}
-					<span class="bg-ink-900 px-2 py-1 text-caption font-bold text-white">Precio charlable</span>
-				{/if}
-				{#if noDisponible}
-					<span class="border border-ink-300 px-2 py-1 text-caption font-bold text-ink-600">No disponible</span>
-				{/if}
-				{#if esMia && !posta.resolved}
-					<label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 px-2 text-body font-semibold text-ink-700">
-						<input
-							type="checkbox"
-							checked={posta.disponible !== false}
-							disabled={cambiandoDisponible}
-							onchange={(e) => void cambiarDisponible((e.currentTarget as HTMLInputElement).checked)}
-							aria-label="Disponible para la venta"
-							class="h-5 w-5 accent-ink-900"
-						/>
-						Disponible
-					</label>
-				{/if}
-			</div>
-		{:else if posta.categoria === 'lugares'}
-			{#if posta.foto}
-				<img
-					src={posta.foto}
-					alt={`Foto de ${posta.titulo}`}
-					loading="lazy"
-					class="mt-3 aspect-video max-h-96 w-full border border-ink-200 object-cover"
-				/>
-			{/if}
-			{#if posta.lugar}
-				{#if puedeVerLugar}
-					<p class="mt-2 text-body font-bold text-ink-900">Lugar: {posta.lugar}</p>
-				{:else}
-					<p class="mt-2 text-body text-ink-600">Lugar privado · marcá Voy para verlo</p>
-				{/if}
-			{/if}
-		{:else if posta.categoria === 'objetos_perdidos' && posta.lugar}
-			<p class="mt-2 text-body font-bold text-ink-900">Perdido en: {posta.lugar}</p>
-		{/if}
-
-		{#if posta.categoria === 'alerta_reporte' && n('confirmo') >= 15}
-			<p class="mt-2 inline-block bg-ink-900 px-2 py-1 text-caption font-bold text-white">
-				Verificada por vecinos
-			</p>
-		{/if}
-		{#if posta.categoria === 'propuesta' && n('me_sumo') >= 10}
-			<p class="mt-2 inline-block bg-ink-900 px-2 py-1 text-caption font-bold text-white">
-				Con apoyo
-			</p>
-		{/if}
-
-		<p class="mt-2 text-caption text-ink-600" aria-label="Contadores">{metrica}</p>
-
-		{#if (posta.ultimos_mensajes?.length ?? 0) > 0 && ['venta_oferta', 'propuesta', 'servicio', 'lugares'].includes(posta.categoria)}
-			<ul class="mt-2 flex flex-col gap-1 border-t border-ink-200 pt-2" aria-label="Últimos mensajes">
-				{#each posta.ultimos_mensajes!.slice(0, 2) as m}
-					<li class="truncate text-body text-ink-700">
-						<span class="font-bold text-ink-900">{m.author_username}:</span>
-						{m.cuerpo}
-					</li>
-				{/each}
-			</ul>
-		{/if}
-
-		<div class="mt-1 flex flex-wrap items-center gap-2 border-t border-ink-200 pt-1">
-			{#each verbos as verbo}
-				{#if verbo === 'preguntar'}
-					<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" onclick={irChat}>{etiquetaVerbo(verbo)}</button>
-				{:else if verbo === 'ofrecer'}
-					<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" aria-pressed={tiene('ofrecer') ? 'true' : 'false'} disabled={actuando === 'ofrecer'} onclick={ofrecer}>
-						{tiene('ofrecer') ? `Ofrecido (${n('ofrecer')})` : etiquetaVerbo(verbo)}
-					</button>
-				{:else}
-					<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" aria-pressed={tiene(verbo) ? 'true' : 'false'} disabled={actuando === verbo} onclick={() => toggle(verbo)}>
-						{tiene(verbo) ? `${etiquetaVerbo(verbo)} (${n(verbo)})` : etiquetaVerbo(verbo)}
-					</button>
-				{/if}
-			{/each}
-			{#if verbos.length === 0}
-				<button type="button" class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand" onclick={irChat}>Comentar</button>
-			{/if}
-			{#if esMia && !posta.resolved}
-				<button
-					type="button"
-					class="min-h-[44px] cursor-pointer px-2 text-body font-semibold text-ink-700 underline underline-offset-4 hover:text-brand"
-					onclick={resolver}
-				>
-					{verboResolver(posta.categoria)}
-				</button>
-			{/if}
-		</div>
+		<FeedCardVerbos
+			{verbos}
+			{esMia}
+			resuelta={posta.resolved}
+			resolverLabel={verboResolver(posta.categoria)}
+			{tiene}
+			{n}
+			etiqueta={etiquetaVerbo}
+			{actuando}
+			ontoggle={(t) => void toggle(t)}
+			onofrecer={() => void ofrecer()}
+			onchat={irChat}
+			onresolver={() => void resolver()}
+		/>
 	</div>
 	<ReportarModal
 		bind:this={reportarRef}

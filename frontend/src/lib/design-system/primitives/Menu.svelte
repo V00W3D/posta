@@ -1,0 +1,117 @@
+<!--
+TYPE: Functional
+ROLE: Menú desplegable 220px (hoja inferior en celular)
+RESPONSIBILITY: Lista de acciones con Esc/foco-out, ítem peligroso al final
+MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
+-->
+<script lang="ts">
+	/**
+	 * @component Menu
+	 * @description 220 px, radio `md`, sombra `md`, ítems de 40 px con
+	 *              separadores hairline y peligroso al final en `danger`.
+	 *              Cierra con `Esc` y al perder el foco. En celular (<640 px)
+	 *              el panel se ancla abajo como hoja inferior.
+	 */
+	import type { Snippet } from 'svelte';
+
+	export interface ItemMenu {
+		etiqueta: string;
+		peligro?: boolean;
+		accion: () => void;
+	}
+
+	interface Props {
+		etiquetaBoton: string;
+		items: ItemMenu[];
+		ariaLabel?: string;
+	}
+
+	let { etiquetaBoton, items, ariaLabel }: Props = $props();
+	let abierto = $state(false);
+	let caja = $state<HTMLElement | null>(null);
+
+	// Propósito: cerrar al perder el foco o con Escape; devuelve foco al botón.
+	// Si falla (sin DOM en SSR), el menú simplemente no abre.
+	function cerrar() {
+		abierto = false;
+		caja?.querySelector<HTMLButtonElement>('[data-disparador]')?.focus();
+	}
+
+	function elegir(item: ItemMenu) {
+		abierto = false;
+		item.accion();
+	}
+
+	function onKey(e: KeyboardEvent) {
+		if (e.key === 'Escape') cerrar();
+	}
+</script>
+
+<div
+	bind:this={caja}
+	class="menu-caja"
+	role="presentation"
+	onkeydown={onKey} onfocusout={(e) => {
+	if (caja && e.relatedTarget instanceof Node && caja.contains(e.relatedTarget)) return;
+	abierto = false;
+}}>
+	<button
+		type="button"
+		data-disparador
+		class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-md text-ink-700 hover:bg-ink-200 hover:text-ink-900"
+		aria-haspopup="menu"
+		aria-expanded={abierto}
+		aria-label={ariaLabel ?? etiquetaBoton}
+		onclick={() => (abierto = !abierto)}
+	>
+		{etiquetaBoton}
+	</button>
+	{#if abierto}
+		<ul
+			role="menu"
+			class="menu-panel rounded-md border border-ink-300 bg-paper-raised py-1 shadow-md"
+		>
+			{#each items as item, i (i)}
+				<li role="none">
+					<button
+						type="button"
+						role="menuitem"
+						class="flex h-10 w-full cursor-pointer items-center px-4 text-left text-body {item.peligro
+							? 'font-semibold text-danger hover:bg-danger hover:text-white'
+							: 'text-ink-900 hover:bg-ink-200'}"
+						onclick={() => elegir(item)}
+					>
+						{item.etiqueta}
+					</button>
+					{#if i === items.length - 2 && items[items.length - 1]?.peligro}
+						<hr class="border-ink-300" aria-hidden="true" />
+					{/if}
+				</li>
+			{/each}
+		</ul>
+	{/if}
+</div>
+
+<style>
+	.menu-caja {
+		position: relative;
+		display: inline-block;
+	}
+	.menu-panel {
+		position: absolute;
+		right: 0;
+		z-index: var(--z-menu);
+		width: 220px;
+	}
+	@media (max-width: 639px) {
+		.menu-panel {
+			position: fixed;
+			right: 0;
+			bottom: 0;
+			left: 0;
+			width: auto;
+			border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+			z-index: var(--z-hoja);
+		}
+	}
+</style>

@@ -27,11 +27,16 @@
 	interface Props {
 		open: boolean;
 		title?: string;
+		/** normal 480 px · formulario 640 px. */
+		ancho?: 'normal' | 'formulario';
 		onclose?: () => void;
 		children: Snippet;
+		/** Pie con acciones (derecha; secundaria a la izquierda de la principal). */
+		pie?: Snippet;
 	}
 
-	let { open = $bindable(false), title, onclose, children }: Props = $props();
+	let { open = $bindable(false), title, ancho = 'normal', onclose, children, pie }: Props =
+		$props();
 	let panelEl = $state<HTMLElement | null>(null);
 	let telon: HTMLElement | null = $state(null);
 	let disparador: HTMLElement | null = null;
@@ -147,9 +152,10 @@
 			aria-modal="true"
 			aria-label={title ?? 'Diálogo'}
 			tabindex="-1"
-			class="flex max-h-[92vh] w-full max-w-lg flex-col border
+			class="flex max-h-[92vh] w-full flex-col border
 				border-ink-300 bg-paper-raised
-				shadow-md sm:max-h-[85vh]"
+				shadow-lg sm:max-h-[85vh]"
+			style="max-width: {ancho === 'formulario' ? '640px' : '480px'}; border-radius: var(--radius-lg);"
 			transition:fly={{ duration: 160, y: 12 }}
 		>
 			{#if title}
@@ -183,6 +189,13 @@
 			<div class="min-h-0 flex-1 overflow-y-auto px-6 py-5">
 				{@render children()}
 			</div>
+			{#if pie}
+				<div
+					class="flex shrink-0 items-center justify-end gap-2 border-t border-ink-300 px-6 py-4"
+				>
+					{@render pie()}
+				</div>
+			{/if}
 		</div>
 	</div>
 {/if}

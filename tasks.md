@@ -2361,7 +2361,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### DIS-03 — Componentes base y estados
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** DIS-01
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** DIS-01
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `Button`, `Field`, `Modal`, `Skeleton`, `Toast`, `ConfirmHost`, `EmpresaBadge`, `TiendaCard`, `FeedCard`, etc. Cada formulario y lista resuelve a su manera la carga, el error y el estado vacío; `PostaForm` (420 líneas), `FeedCard` (409) y `PostaCharla` (373) son demasiado grandes.

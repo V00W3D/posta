@@ -15,7 +15,7 @@
 	import Masthead from '$lib/features/postas/Masthead.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
-	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
+	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
 
 	const LIMITE = 20;
 
@@ -86,11 +86,9 @@
 			<a href="/mapa" class="text-caption underline hover:text-brand">Volver al mundo</a>
 		</div>
 	{:else if cargando && filas.length === 0}
-		<div class="mt-6 flex flex-col gap-3">
-			{#each Array(5) as _}
-				<Skeleton variant="rect" height="2.5rem" />
-			{/each}
-		</div>
+		<EstadoVista cargando={true} error={null} vacio={false} tituloVacio="" textoVacio="">
+			<span></span>
+		</EstadoVista>
 	{:else}
 		{#if error}
 			<div class="mt-6 flex flex-col gap-3">

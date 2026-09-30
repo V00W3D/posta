@@ -26,6 +26,18 @@ export const THEME = {
 	corcho: '#cfa96f',
 	marco: '#5d4126'
 } as const;
+// Paleta de 8 tintas apagadas para avatares (contraste AA con blanco).
+// Vive acá para que ningún componente tenga hex sueltos.
+export const AVATAR_TINTAS = [
+	'#5b6b8c',
+	'#6b7f5e',
+	'#8c6b5b',
+	'#5e7f7a',
+	'#7a6b8c',
+	'#8c7f5b',
+	'#5b8c84',
+	'#8c5b6b'
+] as const;
 // Detalle decorativo de papelitos (clip, café, tierra): ilustración, no
 // semántica. Vive acá para que ningún componente tenga hex sueltos.
 export const DETALLE = {

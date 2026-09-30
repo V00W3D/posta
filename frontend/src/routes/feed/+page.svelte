@@ -17,7 +17,8 @@
 	import PostaForm from '$lib/features/postas/PostaForm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
-	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
+	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
+	import ListaInfinita from '$lib/design-system/primitives/ListaInfinita.svelte';
 	import { LayoutList, MapPin, PenLine, Tag } from '@lucide/svelte';
 	import type { Posta } from '$lib/domain/posta';
 
@@ -318,76 +319,53 @@
 					<Button variant="brand" onclick={() => goto('/login?redirect=/feed?origen=siguiendo')}>Iniciar sesión</Button>
 				</div>
 			</div>
-		{:else if cargando}
-				<div class="flex flex-col gap-3" aria-busy="true">
-					<Skeleton variant="rect" height="120px" />
-					<Skeleton variant="rect" height="120px" />
-					<Skeleton variant="text" width="30%" />
-				</div>
-			{:else if errorFeed}
-				<div class="rounded-none border border-ink-300 bg-paper-raised py-10 text-center">
-					<p class="mb-3 text-body text-danger">{errorFeed}</p>
-					<Button variant="secondary" onclick={() => cargarFeed(true)}>Reintentar</Button>
-				</div>
-			{:else if feed.length === 0}
-				<div class="rounded-none border border-dashed border-ink-300 bg-paper-raised p-8 text-center">
-					<MapPin size={28} aria-hidden="true" class="mx-auto mb-2 text-brand" />
-					<p class="font-display text-lg font-bold text-ink-900">
-						{hayFiltros ? 'Nada con esos filtros' : origen === 'siguiendo' ? 'Todavía no seguís a nadie' : 'Todavía no hay nada por acá'}
-					</p>
-					<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">
-						{hayFiltros
-							? 'Probá quitar filtros o buscar otra palabra para ver más postas.'
-							: origen === 'siguiendo'
-								? 'Recorré el mapa, abrí una caja que te guste y seguila para ver sus postas acá.'
-								: 'Cuando la gente publique, lo vas a ver en tu feed. Si querés, arrancá vos con la primera.'}
-					</p>
-					<div class="mt-4 flex justify-center gap-2">
-						{#if origen === 'siguiendo' && !hayFiltros}
-							<Button variant="secondary" onclick={() => goto('/mapa')}>Explorar el mapa</Button>
-						{/if}
-						{#if hayFiltros}
-							<Button variant="secondary" onclick={() => goto('/feed')}>Quitar filtros</Button>
-						{/if}
-						<Button variant="brand" onclick={publicar}>
-							<PenLine size={15} aria-hidden="true" />
-							<span>Publicar la primera posta</span>
-						</Button>
-					</div>
-				</div>
-			{:else}
-				{#if vista === 'tienda'}
-					<div
-						role="tabpanel"
-						aria-label="Tienda"
-						class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6"
-					>
-						{#each feed as p (p.id)}
-							<TiendaCard posta={p} />
-						{/each}
-					</div>
-				{:else}
-				<div class="flex flex-col divide-y divide-ink-200">
-					{#each feed as p (p.id)}
-						<div class="py-3 first:pt-0 last:pb-0">
-							<FeedCard posta={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} />
+		{:else}
+			<EstadoVista
+				cargando={cargando}
+				error={errorFeed}
+				vacio={feed.length === 0}
+				tituloVacio={hayFiltros
+					? 'Nada con esos filtros'
+					: origen === 'siguiendo'
+						? 'Todavía no seguís a nadie'
+						: 'Todavía no hay nada por acá'}
+				textoVacio={hayFiltros
+					? 'Probá quitar filtros o buscar otra palabra para ver más postas.'
+					: origen === 'siguiendo'
+						? 'Recorré el mapa, abrí una caja que te guste y seguila para ver sus postas acá.'
+						: 'Cuando la gente publique, lo vas a ver en tu feed. Si querés, arrancá vos con la primera.'}
+				etiquetaAccionVacio="Publicar la primera posta"
+				onaccionVacio={publicar}
+				onreintentar={() => cargarFeed(true)}
+			>
+				<ListaInfinita
+					cargandoMas={trayendoMas}
+					hayMas={hayMas}
+					errorMas={null}
+					onmas={() => cargarFeed(false)}
+				>
+					{#if vista === 'tienda'}
+						<div
+							role="tabpanel"
+							aria-label="Tienda"
+							class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6"
+						>
+							{#each feed as p (p.id)}
+								<TiendaCard posta={p} />
+							{/each}
 						</div>
-					{/each}
-				</div>
-				{/if}
-					{#if hayMas}
-						<div bind:this={centinela} class="pt-2 text-center">
-							<button
-								type="button"
-								class="min-h-[44px] cursor-pointer px-4 py-3 text-body font-semibold text-ink-600 underline underline-offset-4 hover:text-brand"
-								onclick={() => cargarFeed(false)}
-								disabled={trayendoMas}
-							>
-								{trayendoMas ? 'Trayendo…' : 'Ver más'}
-							</button>
+					{:else}
+						<div class="flex flex-col divide-y divide-ink-200">
+							{#each feed as p (p.id)}
+								<div class="py-3 first:pt-0 last:pb-0">
+									<FeedCard posta={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} />
+								</div>
+							{/each}
 						</div>
 					{/if}
-			{/if}
+				</ListaInfinita>
+			</EstadoVista>
+		{/if}
 		</div>
 	</div>
 	<Modal bind:open={formAbierto} title="Nueva posta" onclose={cerrarForm}>
