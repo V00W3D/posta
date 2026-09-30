@@ -2631,7 +2631,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UI-03 — Ingreso (`/login`)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-03, AUTH-04, DIS-03
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-03, AUTH-04, DIS-03
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** formulario básico con "recuérdame"; mensaje genérico ante error; sin manejo visible de cuenta suspendida ni de límite de intentos.
@@ -2664,7 +2665,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UI-04 — Verificación (`/verify`)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-08, DIS-03
+**Estado:** Done · **Alcance:** TFI · **Horas:** 1 · **Depende de:** AUTH-08, DIS-03
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** pantalla con campo de código; sin reenvío visible ni temporizador; el canal real de envío no existe (INFRA-01).
