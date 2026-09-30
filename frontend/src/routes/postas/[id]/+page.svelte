@@ -47,7 +47,7 @@
 	// Propósito: espejar conteos/adhesiones de la posta cargada (mismo cableado que FeedCard).
 	$effect(() => {
 		if (posta) {
-			conteos = { ...(posta.adhesiones ?? {}) };
+			conteos = { ...posta.adhesiones };
 			mias = [...(posta.mis_adhesiones ?? [])];
 		}
 	});
