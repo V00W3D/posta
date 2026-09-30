@@ -2564,7 +2564,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UI-01 — Inicio para visitantes (`/`)
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** DIS-02, DIS-04, DIS-05, MAPA-02
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** DIS-02, DIS-04, DIS-05, MAPA-02
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** no hay portada: sin sesión, la raíz redirige o cae en el feed. Un visitante nuevo no entiende qué es Posta antes de crear una cuenta.
@@ -2930,7 +2931,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### UI-11 — Ajustes de la cuenta (`/ajustes`)
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** PERF-05, PRIV-02, PRIV-03, AUTH-10, AUTH-11, AUTH-12, SOC-02, DIS-03
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** PERF-05, PRIV-02, PRIV-03, AUTH-10, AUTH-11, AUTH-12, SOC-02, DIS-03
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** los datos de la cuenta se editan en lugares sueltos (`MisDatos`, foto y bio por endpoints propios, `/verify`); no hay un lugar único.

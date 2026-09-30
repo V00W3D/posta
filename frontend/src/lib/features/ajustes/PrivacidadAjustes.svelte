@@ -70,7 +70,7 @@
 	{:else if ajustes}
 		<div class="mt-3 flex flex-col gap-3 text-body">
 			<label class="flex items-center gap-2">
-				<input type="checkbox" bind:checked={ajustes.cuenta_privada} />
+				<input type="checkbox" role="switch" aria-checked={ajustes.cuenta_privada} bind:checked={ajustes.cuenta_privada} />
 				Cuenta privada (aprobar a quien te sigue)
 			</label>
 			<label class="flex flex-col gap-1">
@@ -82,15 +82,15 @@
 				</select>
 			</label>
 			<label class="flex items-center gap-2">
-				<input type="checkbox" bind:checked={ajustes.aparece_en_busqueda} />
+				<input type="checkbox" role="switch" aria-checked={ajustes.aparece_en_busqueda} bind:checked={ajustes.aparece_en_busqueda} />
 				Aparecer en la búsqueda del mapa
 			</label>
 			<label class="flex items-center gap-2">
-				<input type="checkbox" bind:checked={ajustes.mostrar_foto} />
+				<input type="checkbox" role="switch" aria-checked={ajustes.mostrar_foto} bind:checked={ajustes.mostrar_foto} />
 				Mostrar mi foto en la caja
 			</label>
 			<label class="flex items-center gap-2">
-				<input type="checkbox" bind:checked={ajustes.mostrar_bio} />
+				<input type="checkbox" role="switch" aria-checked={ajustes.mostrar_bio} bind:checked={ajustes.mostrar_bio} />
 				Mostrar mi bio en la caja
 			</label>
 			<label class="flex flex-col gap-1">
@@ -106,7 +106,7 @@
 				<legend class="font-bold">Avisos que recibís</legend>
 				{#each AVISOS_LABELS as [clave, titulo] (clave)}
 					<label class="flex items-center gap-2">
-						<input type="checkbox" bind:checked={ajustes.avisos[clave]} />
+						<input type="checkbox" role="switch" aria-checked={!!ajustes.avisos[clave]} bind:checked={ajustes.avisos[clave]} />
 						{titulo}
 					</label>
 				{/each}
