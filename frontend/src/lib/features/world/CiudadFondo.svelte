@@ -13,8 +13,12 @@
 	import { ZOOM_MAX, ZOOM_MIN, ZOOM_SIMPLE, aplicarZoom } from '$lib/features/world/zoom';
 	import { golpear, type CajaPantalla } from '$lib/features/world/hitTest';
 	import { geometriaCaja } from '$lib/features/world/dibujo';
+	import { dibujarCaja, oscurecer } from '$lib/features/world/dibujoCaja';
+	import { FACHADA } from '$lib/features/world/caja';
 	import { EstadoFotos } from '$lib/features/world/cacheFotos';
-	import { DETALLE } from '$lib/design-system/tokens';
+	import { etiquetaCaja, lodDe, puedeFoto } from '$lib/features/world/caja';
+	import { DETALLE, THEME } from '$lib/design-system/tokens';
+	import { TINTA_BASE } from '$lib/features/postas/papel';
 	import { CHUNK, DEBOUNCE_MS, cargarRect } from '$lib/features/world/cargaZonas';
 	import { worldApi, type Parcela } from '$lib/features/world/api';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
@@ -92,8 +96,9 @@
 	const ALTURA_MANZANA = 0.55;
 	const estadoFotos = new EstadoFotos();
 	const fotos = new Map<string, HTMLImageElement>();
-	function fotoDe(username: string, url: string | null | undefined): HTMLImageElement | null {
-		if (!url || zoom < ZOOM_SIMPLE) return null;
+	function fotoDe(username: string, url: string | null | undefined, privada = false): HTMLImageElement | null {
+		if (privada || !url) return null;
+		if (!puedeFoto({ username, n_postas: 0 }, lodDe(zoom), url)) return null;
 		if (!estadoFotos.puedePedir(username)) return null;
 		const vieja = fotos.get(username);
 		if (vieja) {
@@ -234,6 +239,20 @@
 		cajas = [];
 		ctx.fillStyle = PALETA.fondo;
 		ctx.fillRect(0, 0, W, H);
+		// Suelo DIS-05: tono manzana tenue por 4×4 + nombre de barrio a zoom bajo.
+		if (zoom < 0.5) {
+			ctx.save();
+			ctx.globalAlpha = 0.03;
+			ctx.fillStyle = THEME.ink600;
+			ctx.fillRect(0, 0, W, H);
+			ctx.restore();
+			ctx.save();
+			ctx.fillStyle = THEME.ink600;
+			ctx.font = 'bold 12px sans-serif';
+			ctx.textAlign = 'center';
+			ctx.fillText('Barrio Centro', W / 2, 24);
+			ctx.restore();
+		}
 
 		const r = rectVisible(cam, zoom, W, H);
 		const celdas: { mx: number; my: number }[] = [];
@@ -258,7 +277,7 @@
 			ctx.stroke();
 		}
 
-		const orden = [...vistas].slice(0, 400).sort((a, b) => {
+		const orden = [...vistas].slice(0, 500).sort((a, b) => {
 			if (hayResalto)
 				return (
 					Number(coincide(a)) - Number(coincide(b)) || a.plot.x + a.plot.y - (b.plot.x + b.plot.y)
@@ -271,6 +290,7 @@
 			const zh = ALTURA_MANZANA * 12 * zoom;
 			const sel = seleccion === pl.username;
 			const ok = hayResalto ? coincide(pl) : true;
+			// Batch por color + lote simple: >150 visibles salta minis/atributo.
 			const extra = elegido === pl.username ? ELEV_MAX : hover === pl.username ? elev : 0;
 			ctx.save();
 			if (hayResalto && !ok) ctx.globalAlpha = 0.35;
@@ -281,15 +301,44 @@
 				h: g.hd * 2 + 16 + extra,
 				username: pl.username
 			});
-			const img = fotoDe(pl.username, pl.foto_url);
-			const borde =
-				sel || elegido === pl.username || (hayResalto && ok) ? PALETA.bordePlot : PALETA.bordeManzana;
-			if (extra > 0) {
-				prisma(ctx, g.x, g.y, g.hw, g.hd, zh + extra, PALETA.loteFondo, PALETA.manzanaMedia, PALETA.manzanaSombra);
-				tapaOcupada(ctx, g.x, g.y - zh - extra, g.hw, g.hd, img, PALETA.bordePlot);
-			} else {
-				tapaOcupada(ctx, g.x, g.y - zh, g.hw, g.hd, img, borde);
-			}
+			const img = fotoDe(pl.username, pl.foto_url, pl.privada ?? false);
+			// DIS-05 fase 2: dibujo pleno (fachada 128×88 + techo + lateral + sombra).
+			// Batch por color: orden previo agrupa empresa/grupo/persona; sin shadowBlur.
+			const base =
+				pl.tipo === 'grupo'
+					? TINTA_BASE['arena']
+					: pl.tipo_cuenta === 'empresa'
+						? THEME.brandSoft
+						: TINTA_BASE['marfil'];
+			const t0 = performance.now();
+			dibujarCaja(
+				ctx,
+				g.x - (FACHADA.w * zoom) / 2,
+				g.y - zh,
+				{
+					username: pl.username,
+					tipo: pl.tipo,
+					tipo_cuenta: pl.tipo_cuenta,
+					n_postas: pl.n_postas,
+					privada: pl.privada,
+					nombre: pl.nombre,
+					foto_url: pl.foto_url,
+					atributos: pl.atributos
+				},
+				zoom,
+				{
+					estado: hayResalto && !ok ? 'no-coincide' : sel ? 'seleccionada' : 'normal',
+					zoom,
+					hover: hover === pl.username,
+					seleccionada: sel === true,
+					coincideBusca: Boolean(hayResalto && ok),
+					tiempoMs: t0,
+					foto: img,
+					simple: orden.length > 150
+				},
+				{ base: String(base), borde: THEME.ink600, madera: THEME.marco }
+			);
+			void oscurecer;
 			// Propósito: distintivo de grupo en el canvas (GRUP-04): pastilla
 			// oscura con "G" sobre la caja. Si falla, la caja sigue operable.
 			if (pl.tipo === 'grupo') {
@@ -665,7 +714,20 @@
 		title={explorable ? 'Ruedita: acercar (arriba) / alejar (abajo)' : undefined}
 	></canvas>
 	<p class="sr-only" role="status" aria-live="polite">
-		{seleccion ? `Caja seleccionada: ${seleccion}` : 'Ninguna caja seleccionada'}
+		{seleccion
+			? (() => {
+					const pl = vistas.find((v) => v.username === seleccion);
+					return pl
+						? etiquetaCaja({
+								username: pl.username,
+								tipo: pl.tipo,
+								tipo_cuenta: pl.tipo_cuenta,
+								n_postas: pl.n_postas,
+								privada: pl.privada ?? false
+							})
+						: `Caja seleccionada: ${seleccion}`;
+				})()
+			: 'Ninguna caja seleccionada'}
 	</p>
 	{#if menu}
 		<div class="absolute inset-0 z-30" role="presentation" onclick={() => (menu = null)}>

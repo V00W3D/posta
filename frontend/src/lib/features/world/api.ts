@@ -21,6 +21,7 @@ export interface Parcela {
 	tipo?: 'usuario' | 'grupo' | string | null;
 	slug?: string | null;
 	nombre?: string | null;
+	privada?: boolean;
 }
 
 /** Perfil público de un usuario (GET /usuarios/:username/perfil). */

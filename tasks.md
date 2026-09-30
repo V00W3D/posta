@@ -2437,7 +2437,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### DIS-05 — La caja del mapa (parcela)
 
-**Estado:** Backlog · **Alcance:** TFI · **Horas:** 2 · **Depende de:** DIS-01, MAPA-01, MAPA-04
+**Estado:** Done · **Alcance:** TFI · **Horas:** 2 · **Depende de:** DIS-01, MAPA-01, MAPA-04
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** `CasaCard.svelte` y el dibujo en canvas; `TiendaCard.svelte` para empresas; la foto se dibuja con `crossOrigin` y, si el origen no manda CORS, la caja queda con tinta plena. El estilo del "efecto 3D" está solo en el canvas.
