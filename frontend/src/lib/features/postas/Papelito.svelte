@@ -143,8 +143,10 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 			<!-- AC categoría + AD sello y menú ⋯. -->
 			<div class="fila-ac-ad">
 				<p class="ac-categoria" style:color={par.cinta}>
-					{@const IconoCat = posta.categoria_icon ? ICONOS[posta.categoria_icon] : undefined}
-					{#if IconoCat}<IconoCat size={16} aria-hidden="true" />{/if}
+					{#if posta.categoria_icon && ICONOS[posta.categoria_icon]}
+						{@const IconoCat = ICONOS[posta.categoria_icon]}
+						<IconoCat size={16} aria-hidden="true" />
+					{/if}
 					<span>{posta.categoria.toUpperCase()}</span>
 				</p>
 				<div class="ad-estado">
