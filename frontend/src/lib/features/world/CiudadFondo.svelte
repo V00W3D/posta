@@ -499,11 +499,32 @@
 			}
 		};
 		document.addEventListener('visibilitychange', alVolver);
+		// DIS-08: atajos de teclado +/−/0 del mapa (el listener vive acá
+		// porque zoom y cam son estado local del canvas).
+		const alZoomTeclado = (e: Event) => {
+			if (!explorable || !lienzo) return;
+			const r = lienzo.getBoundingClientRect();
+			const cx = r.width / 2;
+			const cy = r.height / 2;
+			const d = (e as CustomEvent<number>).detail ?? 0;
+			const r2 = aplicarZoom(cam, zoom, cx, cy, Math.max(300, r.width), Math.max(240, r.height), d > 0 ? 1.25 : 0.8);
+			cam = r2.cam;
+			zoom = r2.zoom;
+		};
+		const alEncuadrar = () => {
+			if (!explorable || vistas.length === 0) return;
+			const p = vistas[0];
+			cam = { x: p.plot.x + 0.5, y: p.plot.y + 0.5 };
+		};
+		window.addEventListener('mapa:zoom', alZoomTeclado);
+		window.addEventListener('mapa:encuadrar', alEncuadrar);
 		if (!deriva) return () => {
 			quitarRueda();
 			clearTimeout(debounceId);
 			abortZonas?.abort();
 			document.removeEventListener('visibilitychange', alVolver);
+			window.removeEventListener('mapa:zoom', alZoomTeclado);
+			window.removeEventListener('mapa:encuadrar', alEncuadrar);
 		};
 		const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 		dibujar();
@@ -522,6 +543,8 @@
 			abortZonas?.abort();
 			io.disconnect();
 			document.removeEventListener('visibilitychange', alVolver);
+			window.removeEventListener('mapa:zoom', alZoomTeclado);
+			window.removeEventListener('mapa:encuadrar', alEncuadrar);
 		};
 	});
 

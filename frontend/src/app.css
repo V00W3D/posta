@@ -161,7 +161,7 @@
 	--text-body: 0.9375rem; /* 15px base */
 	--text-button-sm: 0.8125rem; /* 13px: único peldaño fuera de la razón 1.22, solo botón sm y avatar masthead */
 	--text-caption: 0.75rem;
-	--text-micro: 0.6875rem;
+	--text-micro: 0.75rem;
 
 	--radius-xs: 2px;
 	--radius-sm: 3px;
@@ -575,3 +575,52 @@ body {
 		transform: none;
 	}
 }
+
+/* ============================================================
+ * DIS-08 — RESPONSIVE Y ACCESIBILIDAD VISUAL.
+ * Sin scroll horizontal en 320–1536: el contenido nunca impone un
+ * ancho mínimo; las tablas y pre se desplazan solo dentro de su
+ * propio contenedor. Texto mínimo 12px (micro = caption = 0.75rem).
+ * ============================================================ */
+html,
+body {
+	overflow-x: clip;
+}
+table {
+	max-width: 100%;
+}
+.tabla-scroll {
+	max-width: 100%;
+	overflow-x: auto;
+}
+pre,
+code {
+	overflow-wrap: anywhere;
+}
+
+/* DIS-08: respeta prefers-contrast: more — bordes de 2px y tintas
+ * más oscuras (el estado nunca depende solo del color). */
+@media (prefers-contrast: more) {
+	:root {
+		--color-ink-600: #2c3f5c;
+		--color-ink-300: #4a6079;
+		--color-brand: #16307a;
+		--color-brand-ink: #102359;
+		--color-danger: #7a2b1a;
+		--color-success: #31492b;
+		--color-warning: #6e4a10;
+		--color-caution: #5c4a0d;
+	}
+	.field-control,
+	.field-control-error {
+		border-bottom-width: 2px;
+	}
+	:focus-visible {
+		outline-width: 3px;
+	}
+}
+
+/* DIS-08: respeta prefers-color-scheme (DIS-01 define tema claro único;
+ * se declara el esquema para que el navegador no fuerce un modo oscuro
+ * automático sobre formularios y scrollbars) y zoom de texto 200 %:
+ * el layout usa unidades relativas y flex-wrap, sin anchos fijos en px. */

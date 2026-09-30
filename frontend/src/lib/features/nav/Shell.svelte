@@ -226,7 +226,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 					class="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-body focus:border-brand"
 				/>
 			{:else}
-				<h1 class="truncate text-center font-display text-lg font-bold">{titulo}</h1>
+				<p class="truncate text-center font-display text-lg font-bold">{titulo}</p>
 			{/if}
 		</div>
 		{#if navigating.to}

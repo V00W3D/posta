@@ -5,7 +5,8 @@
 	 *              lectura. Click/tap abre la card (foto, bio, visibles,
 	 *              postas) y de ahí se visita perfil o grupo; mantener
 	 *              presionado o click derecho visita directo. Teclado:
-	 *              flechas entre cajas, Enter abre, Esc cierra. Vista de
+	 *              flechas entre cajas, Enter abre, Esc cierra, +/− zoom,
+	 *              0 encuadra, / enfoca el buscador. Vista de
 	 *              lista con las mismas parcelas y filtros.
 	 */
 	import { onMount } from 'svelte';
@@ -263,7 +264,14 @@
 		}
 		const alTecla = (e: KeyboardEvent) => {
 			const tag = (e.target as HTMLElement | null)?.tagName;
-			if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+			const enCampo = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+			// DIS-08: "/" enfoca el buscador desde cualquier punto.
+			if (e.key === '/' && !enCampo) {
+				e.preventDefault();
+				document.getElementById('buscador-mapa-global')?.focus();
+				return;
+			}
+			if (enCampo) return;
 			if (e.key === 'Escape' && cardAbierta) cerrarCard();
 			else if (e.key === 'Enter' && indiceLista >= 0 && visibles[indiceLista]) {
 				elegirTerreno(visibles[indiceLista].username);
@@ -273,6 +281,13 @@
 			} else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
 				e.preventDefault();
 				elegirIndice(moverIndice(indiceLista, -1, visibles.length));
+			} else if (e.key === '+' || e.key === '=') {
+				// DIS-08: zoom acercar (la cámara lo aplica vía evento).
+				window.dispatchEvent(new CustomEvent('mapa:zoom', { detail: 1 }));
+			} else if (e.key === '-' || e.key === '_') {
+				window.dispatchEvent(new CustomEvent('mapa:zoom', { detail: -1 }));
+			} else if (e.key === '0') {
+				window.dispatchEvent(new CustomEvent('mapa:encuadrar'));
 			}
 		};
 		window.addEventListener('keydown', alTecla);
@@ -290,6 +305,7 @@
 		</div>
 		{#if vista === 'lista'}
 			<input
+				id="buscador-mapa-global"
 				type="search"
 				bind:value={busqueda}
 				placeholder="Buscar por nombre o bio…"

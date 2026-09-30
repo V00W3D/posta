@@ -2531,7 +2531,8 @@ Backlog → To-do → Doing → Done · Horas estimadas · Alcance: `TFI` (entre
 
 ### DIS-08 — Responsive y accesibilidad visual
 
-**Estado:** Backlog · **Alcance:** Ext · **Horas:** 3 · **Depende de:** DIS-02, DIS-03
+**Estado:** Done · **Alcance:** Ext · **Horas:** 3 · **Depende de:** DIS-02, DIS-03
+**Fechas:** Backlog 2026-09-29 · To-do 2026-09-29 · Doing 2026-09-29 · Done ____
 **Fechas:** Backlog 2026-09-29 · To-do ____ · Doing ____ · Done ____
 
 **En el repo hoy:** buen manejo de foco en `Modal` y algunos formularios; el mapa (canvas) no tiene alternativa accesible; sin pruebas automáticas de accesibilidad; varias vistas se rompen con textos largos.
