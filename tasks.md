@@ -4436,11 +4436,11 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [POST-13, POST-20]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -5340,11 +5340,11 @@ tipo: servicio
 alcance: Ext
 horas: 0.5
 depende_de: [POST-20, SOC-02]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -5381,8 +5381,8 @@ Es el filtro `origen=siguiendo` de la búsqueda de postas: incluye a quienes sig
 
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-08-01** · Test: solo aparecen postas de quienes sigo, sin silenciados. (CU-SOC-08-01)
-- [ ] **CA-SOC-08-02** · Test: una posta para cercanos aparece solo si estoy en la lista. (CU-SOC-08-01)
+- [x] **CA-SOC-08-01** · Test: solo aparecen postas de quienes sigo, sin silenciados. (CU-SOC-08-01) — evidencia: backend/tests/soc08-siguiendo.test.ts, prueba "CA-SOC-08-01" (seguidos sí, ajeno no; silenciado y bloqueado desaparecen; grupos miembro ya cubierto en soc04)
+- [x] **CA-SOC-08-02** · Test: una posta para cercanos aparece solo si estoy en la lista. (CU-SOC-08-01) — evidencia: backend/tests/soc08-siguiendo.test.ts, prueba "CA-SOC-08-02" (cercano la ve, seguidor no cercano no)
 
 <!-- CARD-END id=SOC-08 -->
 
