@@ -22,6 +22,12 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	import { DESTINOS, destinoActivo, destinosVisibles, type Destino } from './destinos';
 	import { session } from '$lib/stores/session.svelte';
 	import { avisos } from '$lib/stores/avisos.svelte';
+	import {
+		aplanarSugerencias,
+		pedirSugerencias,
+		urlAplicarSugerencia,
+		type SugerenciasQ
+	} from '$lib/features/buscador/sugerencias';
 
 	let { children, titulo = 'Posta' } = $props<{ children: unknown; titulo?: string }>();
 
@@ -66,6 +72,62 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		if (esMapa) return;
 		void goto(q ? `/mapa?q=${encodeURIComponent(q)}` : '/mapa');
 		(e.target as HTMLInputElement).blur();
+	}
+
+	// DIS-25: panel de sugerencias bajo el campo del header (GET /mapa/sugerencias?q=).
+	let sug: SugerenciasQ = $state({ atributos: [], cuentas: [], postas: [] });
+	let sugAbierto = $state(false);
+	let sugActivo = $state(0);
+	let sugTimer: ReturnType<typeof setTimeout> | null = null;
+	let sugCtl: AbortController | null = null;
+	let sugItems = $derived(aplanarSugerencias(sug));
+	function pedirSug(v: string) {
+		if (sugTimer) clearTimeout(sugTimer);
+		sugCtl?.abort();
+		const texto = v.trim();
+		if (!texto) {
+			sug = { atributos: [], cuentas: [], postas: [] };
+			sugAbierto = false;
+			return;
+		}
+		sugTimer = setTimeout(() => {
+			sugCtl = new AbortController();
+			void pedirSugerencias(texto, sugCtl.signal).then((r) => {
+				sug = r;
+				sugActivo = 0;
+				sugAbierto = aplanarSugerencias(r).length > 0;
+			});
+		}, 250);
+	}
+	function alTeclaSug(e: KeyboardEvent) {
+		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+			e.preventDefault();
+			if (!sugAbierto) {
+				if (sugItems.length > 0) sugAbierto = true;
+				return;
+			}
+			const n = sugItems.length;
+			if (!n) return;
+			sugActivo =
+				e.key === 'ArrowDown' ? (sugActivo + 1) % n : (sugActivo - 1 + n) % n;
+		} else if (e.key === 'Enter') {
+			if (sugAbierto && sugItems.length > 0) {
+				e.preventDefault();
+				const dest = urlAplicarSugerencia(sugItems[sugActivo], sug, busqueda);
+				sugAbierto = false;
+				(e.target as HTMLInputElement).blur();
+				void goto(dest);
+				return;
+			}
+			alEnter(e);
+		} else if (e.key === 'Escape') {
+			sugAbierto = false;
+		}
+	}
+	function elegirSug(i: number) {
+		const dest = urlAplicarSugerencia(sugItems[i] ?? null, sug, busqueda);
+		sugAbierto = false;
+		void goto(dest);
 	}
 
 	let menuAbierto = $state(false);
@@ -144,12 +206,88 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 						id="buscador-global"
 						type="search"
 						bind:value={busqueda}
-						oninput={alEscribir}
-						onkeydown={alEnter}
+						oninput={() => {
+							alEscribir();
+							pedirSug(busqueda);
+						}}
+						onkeydown={alTeclaSug}
+						onfocus={() => {
+							if (sugItems.length > 0) sugAbierto = true;
+						}}
+						onblur={() => {
+							setTimeout(() => (sugAbierto = false), 120);
+						}}
 						placeholder="Buscá en la ciudad: bici, peluquería, @maria"
 						autocomplete="off"
+						role="combobox"
+						aria-expanded={sugAbierto && sugItems.length > 0}
+						aria-controls="sugerencias-header"
 						class="h-10 w-full rounded-md border border-ink-300 bg-paper pr-3 pl-10 text-body placeholder:text-ink-500 focus:border-brand focus:ring-2 focus:ring-brand"
 					/>
+					{#if sugAbierto && sugItems.length > 0}
+						<div
+							id="sugerencias-header"
+							role="listbox"
+							aria-label="Sugerencias"
+							class="absolute inset-x-0 top-full z-menu mt-1 max-h-72 overflow-y-auto rounded-lg border border-ink-300 bg-paper-raised p-1 shadow-md"
+						>
+							{#if sug.atributos.length > 0}
+								<p class="px-2 pt-1 text-caption font-bold text-ink-700" aria-hidden="true">
+									Atributos
+								</p>
+							{/if}
+							{#each sug.atributos as a, i (`a-${i}`)}
+								{@const idx = i}
+								<button
+									type="button"
+									role="option"
+									aria-selected={sugItems[sugActivo]?.grupo === 'atributo' &&
+										sugItems[sugActivo]?.indice === i}
+									class="flex w-full cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-left text-body {sugItems[sugActivo]?.grupo === 'atributo' && sugItems[sugActivo]?.indice === i ? 'bg-brand-soft' : ''}"
+									onmouseenter={() => (sugActivo = idx)}
+									onclick={() => elegirSug(idx)}
+								>
+									<span class="truncate">{a.clave ? `${a.clave}: ` : ''}{a.valor}</span>
+								</button>
+							{/each}
+							{#if sug.cuentas.length > 0}
+								<p class="px-2 pt-1 text-caption font-bold text-ink-700" aria-hidden="true">
+									Cuentas y grupos
+								</p>
+							{/if}
+							{#each sug.cuentas as c, i (`c-${i}`)}
+								{@const idx = sug.atributos.length + i}
+								<button
+									type="button"
+									role="option"
+									aria-selected={sugItems[sugActivo]?.grupo === 'cuenta' &&
+										sugItems[sugActivo]?.indice === i}
+									class="flex w-full cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-left text-body {sugItems[sugActivo]?.grupo === 'cuenta' && sugItems[sugActivo]?.indice === i ? 'bg-brand-soft' : ''}"
+									onmouseenter={() => (sugActivo = idx)}
+									onclick={() => elegirSug(idx)}
+								>
+									<span class="truncate">{c.nombre ?? c.username} @{c.username}</span>
+								</button>
+							{/each}
+							{#if sug.postas.length > 0}
+								<p class="px-2 pt-1 text-caption font-bold text-ink-700" aria-hidden="true">Postas</p>
+							{/if}
+							{#each sug.postas as p, i (`p-${i}`)}
+								{@const idx = sug.atributos.length + sug.cuentas.length + i}
+								<button
+									type="button"
+									role="option"
+									aria-selected={sugItems[sugActivo]?.grupo === 'posta' &&
+										sugItems[sugActivo]?.indice === i}
+									class="flex w-full cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-left text-body {sugItems[sugActivo]?.grupo === 'posta' && sugItems[sugActivo]?.indice === i ? 'bg-brand-soft' : ''}"
+									onmouseenter={() => (sugActivo = idx)}
+									onclick={() => elegirSug(idx)}
+								>
+									<span class="truncate">{p.titulo}</span>
+								</button>
+							{/each}
+						</div>
+					{/if}
 				</div>
 			</div>
 			<div class="ml-auto flex shrink-0 items-center gap-2 sm:ml-0">

@@ -8578,11 +8578,11 @@ tipo: componente
 alcance: TFI
 horas: 1.5
 depende_de: [DIS-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -9101,11 +9101,11 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-06, MAPA-05]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -9148,7 +9148,7 @@ Panel bajo el buscador del header con tres grupos de hasta 4 filas: **Atributos*
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-25-01** · Test: el panel aparece bajo el campo del header y las flechas arriba/abajo, `Enter` y `Esc` funcionan. (CU-DIS-25-01)
+- [x] **CA-DIS-25-01** · Test: el panel aparece bajo el campo del header y las flechas arriba/abajo, `Enter` y `Esc` funcionan. (CU-DIS-25-01) — evidencia: frontend/src/tests/dis25-sugerencias.test.ts (4 tests: normaliza 3 grupos top-4, aplanar+flechas circulares, aplicar→/mapa?q=, panel en Shell con ArrowDown/Up/Escape); `bun run verify` en verde 01/10/2026
 
 <!-- CARD-END id=DIS-25 -->
 
