@@ -95,7 +95,16 @@ export async function editarPosta(
 	if (raw.flex_price !== undefined) cambios['flexPrice'] = coerceBool('flex_price', raw.flex_price);
 	if (raw.disponible !== undefined) cambios['disponible'] = coerceBool('disponible', raw.disponible);
 	// PRIV-01: cambio inmediato a lo ya publicado (el predicado lee la columna en cada consulta).
-	if (raw.visibilidad !== undefined) cambios['visibilidad'] = validarVisibilidad(raw.visibilidad);
+	// PRIV-03: pasar a grupo sin grupo asociado es 400 (solo se puede editar visibilidad, no el grupo).
+	if (raw.visibilidad !== undefined) {
+		const v = validarVisibilidad(raw.visibilidad);
+		if (v === 'grupo') {
+			const filas = await orm().select({ grupoId: postas.grupoId }).from(postas).where(and(eq(postas.id, id), eq(postas.deleted, false))).limit(1);
+			if (!filas[0]?.grupoId)
+				throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: grupo pide publicar en un grupo', cause: { field: 'visibilidad' } });
+		}
+		cambios['visibilidad'] = v;
+	}
 	if (estiloTxt !== null) cambios['estilo'] = sql`(${estiloTxt}::TEXT)::JSONB`;
 	cambios['updatedAt'] = sql`now()`;
 	const devueltas = await orm()

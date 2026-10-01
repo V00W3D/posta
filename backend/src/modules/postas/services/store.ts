@@ -394,7 +394,7 @@ export function validarVisibilidad(v: unknown): string {
 }
 
 // Núcleo del alta (sin HTTP): valida, inserta, difunde creada y devuelve la posta en formato feed.
-// PRIV-02: visibilidad ausente sale del ajuste visibilidad_default del autor.
+// PRIV-02: visibilidad ausente = publica (lo define PRIV-03; sin lectura de ajustes).
 // La usa POST /postas (con idempotencia y Location afuera).
 export async function crearPosta(
 	userId: string,
@@ -449,7 +449,12 @@ export async function crearPosta(
 	const lugar = validarPrecioLugar('lugar', raw.lugar);
 	const flexPrice = raw.flex_price === undefined ? false : coerceBool('flex_price', raw.flex_price);
 	const disponible = raw.disponible === undefined ? true : coerceBool('disponible', raw.disponible);
-	const visibilidad = (raw as Record<string, unknown>).visibilidad === undefined ? (await import('../../privacidad/ajustes.ts').then((m) => m.leerAjustes(userId)).then((a) => a.visibilidad_default).catch(() => 'publica')) : validarVisibilidad((raw as Record<string, unknown>).visibilidad);
+// PRIV-03: visibilidad ausente = publica (la card manda; PRIV-04 define el ajuste por defecto).
+	const visRaw = (raw as Record<string, unknown>).visibilidad;
+	const visibilidad = visRaw === undefined ? 'publica' : validarVisibilidad(visRaw);
+	// PRIV-03: grupo exige pertenecer a un grupo (grupo_id presente); si no, 400.
+	if (visibilidad === 'grupo' && !grupoId)
+		throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: grupo pide publicar en un grupo', cause: { field: 'visibilidad' } });
 	let zone = raw.zone?.trim() || null;
 	if (!zone && raw.lat != null && raw.lng != null) {
 		const bounds = await orm()

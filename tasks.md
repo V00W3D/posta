@@ -5889,7 +5889,7 @@ Al publicar o editar se elige quién puede ver la posta.
 
 ## Criterios de aceptación
 
-- [ ] **CA-PRIV-03-01** · Test: cambiar de `publica` a `seguidores` oculta la posta a desconocidos. (CU-PRIV-03-01)
+- [x] **CA-PRIV-03-01** · Test: cambiar de `publica` a `seguidores` oculta la posta a desconocidos. (CU-PRIV-03-01) — evidencia: backend/tests/priv03-visibilidad.test.ts ("CA-PRIV-03-01 cambiar de publica a seguidores…": ajeno 200→404 tras PATCH, anónimo 404, autor 200, fuera del feed ajeno; "default publica + 400…": default publica visible a ajeno, 400 inválida/grupo-sin-grupo con field=visibilidad, ajeno 403, anónimo 401)
 
 <!-- CARD-END id=PRIV-03 -->
 
