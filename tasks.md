@@ -7125,16 +7125,16 @@ tipo: infraestructura
 alcance: TFI
 horas: 0.5
 depende_de: [INFRA-08]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: ver-historia
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # INFRA-09 — Comando de verificación y hook pre-push
