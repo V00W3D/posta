@@ -6808,11 +6808,11 @@ tipo: infraestructura
 alcance: Ext
 horas: 1
 depende_de: [INFRA-01, INFRA-04]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -6964,11 +6964,11 @@ tipo: infraestructura
 alcance: Ext
 horas: 1.5
 depende_de: [FUND-11, FUND-06]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -7000,8 +7000,8 @@ Una interfaz `Contadores` con implementación en memoria (pruebas) y una compart
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-06-01** · Test: dos instancias comparten el conteo de una política. (CU-INFRA-06-01)
-- [ ] **CA-INFRA-06-02** · Test: una clave de idempotencia guardada por una instancia se reconoce en la otra. (CU-INFRA-06-01)
+- [x] **CA-INFRA-06-01** · Test: dos instancias comparten el conteo de una política. (CU-INFRA-06-01) — evidencia: backend/tests/infra06-contadores.test.ts, prueba "CA-INFRA-06-01" (dos ContadoresPg contra posta_test comparten cupo, 6 pass con TEST_PG_DB=posta_test)
+- [x] **CA-INFRA-06-02** · Test: una clave de idempotencia guardada por una instancia se reconoce en la otra. (CU-INFRA-06-01) — evidencia: backend/tests/infra06-contadores.test.ts, prueba "CA-INFRA-06-02" (idemGuardar en A, idemBuscar en B, 6 pass con TEST_PG_DB=posta_test)
 
 <!-- CARD-END id=INFRA-06 -->
 
