@@ -52,6 +52,8 @@
 	let movilEnChat = $state(false);
 	let hiloEl = $state<HTMLElement | null>(null);
 	let escribiendoTimer: ReturnType<typeof setTimeout> | null = null;
+	let editandoId = $state<string | null>(null);
+	let editandoTexto = $state('');
 
 	let activaConv = $derived(convs.find((c) => c.conversacion_id === activa) ?? null);
 	let otro = $derived(activaConv?.con?.username ?? page.url.searchParams.get('para') ?? '');
@@ -150,16 +152,23 @@
 	}
 
 	async function aceptar() {
-		solicitud = false;
-		solicitadaPorMi = true;
-		await tick();
-		document.getElementById('compositor')?.focus();
+		if (!activa) return;
+		try {
+			await mensajesApi.aceptarSolicitud(activa);
+			solicitud = false;
+			solicitadaPorMi = true;
+			await cargarBandeja();
+			await tick();
+			document.getElementById('compositor')?.focus();
+		} catch {
+			toast.show('error', caida('aceptar la solicitud.'));
+		}
 	}
 
 	async function rechazar() {
 		if (!activa) return;
 		try {
-			await mensajesApi.estado(activa, { oculta: true });
+			await mensajesApi.rechazarSolicitud(activa);
 			toast.show('success', 'Solicitud rechazada');
 			activa = null;
 			movilEnChat = false;
@@ -300,7 +309,7 @@
 		<section aria-label="Bandeja" class="flex min-h-0 flex-col rounded border border-ink-200 bg-paper-raised" class:hidden={movilEnChat} class:md:flex={true}>
 			<div class="flex items-center justify-between border-b border-ink-200 px-3 py-2">
 				<h1 class="text-title font-bold">MENSAJES</h1>
-				<Button variant="ghost" size="sm" onclick={() => (nuevoAbierto = true)} aria-label="Nuevo mensaje">✎ Nuevo</Button>
+				<Button variant="ghost" size="sm" onclick={() => (nuevoAbierto = true)} aria-label="Nuevo mensaje"><Icono nombre="Pencil" /> Nuevo</Button>
 			</div>
 			<div class="border-b border-ink-200 px-3 py-2">
 				<label class="sr-only" for="buscar-chats">Buscar chats</label>
@@ -357,7 +366,7 @@
 		<section aria-label="Conversación" class="min-h-0 flex-col rounded border border-ink-200 bg-paper-raised" class:hidden={!movilEnChat} class:flex={true} class:md:flex={true}>
 			{#if !activa && !para}
 				<div class="flex flex-1 items-center justify-center p-6 text-center text-body text-ink-600">
-					<p>Elegí un chat de la bandeja para empezar.</p>
+					<p>Elegí una conversación.</p>
 				</div>
 			{:else}
 				<!-- AC · cabecera -->

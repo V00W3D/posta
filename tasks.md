@@ -10607,11 +10607,11 @@ tipo: pantalla
 alcance: Ext
 horas: 1
 depende_de: [SOC-11, DIS-09]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -10658,7 +10658,7 @@ Lista de conversaciones con pestañas **Chats** y **Solicitudes**.
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-20-01** · Test: el contador de no leídos de la fila coincide con los mensajes sin leer. (CU-UI-20-01)
+- [x] **CA-UI-20-01** · Test: el contador de no leídos de la fila coincide con los mensajes sin leer. (CU-UI-20-01) — evidencia: frontend/src/tests/ui20-bandeja.test.ts, prueba "CA-UI-20-01" (totalNoLeidos suma no_leidos por fila + fuente pinta {c.no_leidos} en círculo bg-brand con negrita)
 
 <!-- CARD-END id=UI-20 -->
 
@@ -10671,11 +10671,11 @@ tipo: pantalla
 alcance: Ext
 horas: 1.5
 depende_de: [SOC-10, SOC-11, SOC-12]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:

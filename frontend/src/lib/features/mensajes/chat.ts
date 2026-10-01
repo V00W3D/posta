@@ -76,3 +76,25 @@ export function vistoUltimoPropio(msgs: MensajeDirecto[], miId: string): boolean
 export function horaCorta(iso: string): string {
 	return new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
 }
+
+/**
+ * Propósito: decide si el hilo baja solo al llegar un mensaje nuevo.
+ * Si la persona lee viejos (lejos del fondo), el scroll queda quieto (UI-21).
+ */
+export function debeBajarAlRecibir(cercaDelFondo: boolean): boolean {
+	return cercaDelFondo;
+}
+
+/** Propósito: anuncio de cada mensaje con autor y hora (UI-21, aria-label). */
+export function etiquetaMensaje(mio: boolean, otro: string, hora: string, cuerpo: string): string {
+	return `${mio ? 'Vos' : otro}, ${hora}: ${cuerpo}`;
+}
+
+/**
+ * Propósito: total de no leídos de la bandeja (suma de `no_leidos` por fila,
+ * tal cual lo devuelve GET /mensajes). La fila muestra ese mismo valor en el
+ * círculo `brand`; si falla (sin filas), el total es 0.
+ */
+export function totalNoLeidos(items: Conversacion[]): number {
+	return items.reduce((acc, c) => acc + (c.no_leidos > 0 ? c.no_leidos : 0), 0);
+}
