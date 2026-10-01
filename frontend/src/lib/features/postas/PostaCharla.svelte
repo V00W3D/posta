@@ -237,6 +237,7 @@
 					onedicionTexto={(v) => (edicionTexto = v)}
 					onguardarEdicion={() => void guardarEdicion(m, edicionTexto)}
 					onborrar={() => void borrar(m)}
+					onreintentar={() => void reintentar(m.id)}
 					onreportar={() => {
 						mensajeReportado = m.id;
 						reportarRef?.abrir();
@@ -249,7 +250,7 @@
 
 		{#if posta.resolved}
 			<p class="mt-3 border border-ink-200 bg-paper px-3 py-2 text-body text-ink-600" role="status">
-				Esta posta ya está resuelta — la conversación quedó cerrada.
+				Esta posta ya está resuelta
 			</p>
 		{:else}
 		<form
@@ -273,9 +274,13 @@
 				aria-describedby="contador-charla"
 			></textarea>
 			<div class="mt-1 flex items-center justify-between gap-2">
-				<span id="contador-charla" class="text-caption text-ink-600" aria-live="polite">
-					{texto.length}/{MENSAJE_LIMITS.cuerpo.max}
-				</span>
+				{#if texto.length >= 800}
+					<span id="contador-charla" class="text-caption text-ink-600" aria-live="polite">
+						{texto.length}/{MENSAJE_LIMITS.cuerpo.max}
+					</span>
+				{:else}
+					<span class="text-caption text-ink-600" aria-hidden="true"></span>
+				{/if}
 				<Button variant="brand" size="sm" loading={enviando} onclick={() => void enviar()}>
 					Enviar
 				</Button>

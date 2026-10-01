@@ -12049,9 +12049,9 @@ Agrega al detalle la conversación pública de la posta, las sugerencias del lec
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-44-01** · Test: el mensaje enviado aparece antes de la respuesta del servidor. (CU-UI-44-01)
-- [ ] **CA-UI-44-02** · Test: la conversación es una región `aria-live="polite"`. (CU-UI-44-01)
-- [ ] **CA-UI-44-03** · Test: **Aceptar** fija el encuentro y **Descartar** no cambia nada. (CU-UI-44-02)
+- [x] **CA-UI-44-01** · Test: el mensaje enviado aparece antes de la respuesta del servidor. (CU-UI-44-01) — evidencia: frontend/src/tests/ui44-conversacion.test.ts ("el mensaje optimista aparece antes", optimista pendiente + Reintentar cableado en PostaCharla)
+- [x] **CA-UI-44-02** · Test: la conversación es una región `aria-live="polite"`. (CU-UI-44-01) — evidencia: frontend/src/tests/ui44-conversacion.test.ts ("aria-live polite", `ol` de PostaCharla.svelte)
+- [x] **CA-UI-44-03** · Test: **Aceptar** fija el encuentro y **Descartar** no cambia nada. (CU-UI-44-02) — evidencia: frontend/src/tests/ui44-conversacion.test.ts (accionAceptar/descartarSugerencia + Aceptar→mensajesApi.encuentro, CD "Encuentro fijado" en +page.svelte)
 
 <!-- CARD-END id=UI-44 -->
 

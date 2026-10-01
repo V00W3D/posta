@@ -13,6 +13,7 @@
 	import { postasApi, adhesionesApi } from '$lib/features/postas/api';
 	import { ETIQUETAS_VERBO, verboResolver, verbosDe } from '$lib/domain/posta';
 	import { masDelAutor, migasDe, parecidas, redireccionLogin, filasAdhesion, armarAdhesionPayload } from '$lib/features/postas/detalle';
+	import { encuentroFijadoDe } from '$lib/features/postas/conversacion';
 	import { esVerboDeCategoria } from '$lib/domain/posta';
 	import { session } from '$lib/stores/session.svelte';
 	import Papelito from '$lib/features/postas/Papelito.svelte';
@@ -57,6 +58,8 @@
 	let etiquetaVerbo = $derived(
 		(t: string) => (ETIQUETAS_VERBO as Record<string, string>)[t] ?? t
 	);
+	// Propósito: encuentro fijado del CD (UI-44): sale de los items de la posta.
+	let encuentro = $derived(posta ? encuentroFijadoDe(posta.items ?? [], []) : null);
 
 	// Propósito: espejar conteos/adhesiones de la posta cargada (mismo cableado que FeedCard).
 	$effect(() => {
@@ -429,6 +432,13 @@
 							<Icono nombre="MapPin" />
 							<span>Ver en la ciudad</span>
 						</a>
+					</section>
+				{/if}
+
+				{#if encuentro}
+					<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Encuentro fijado">
+						<h2 class="font-display text-base font-semibold text-ink-900">Encuentro fijado</h2>
+						<p class="mt-1 text-body text-ink-700">{encuentro}</p>
 					</section>
 				{/if}
 
