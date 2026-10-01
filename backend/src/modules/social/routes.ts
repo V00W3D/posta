@@ -154,10 +154,20 @@ export function socialRoutes(): Hono {
 		if (!r[0]) throw new HTTPException(404, { message: 'No encontrado' });
 		return c.json({ ok: true }, 200);
 	} }));
+	app.post('/notificaciones/:id/leida', exigirOrigen, requerirSesion, ...handler({ params: UuidParam, handler: async (c, { params }) => {
+		const me = usuarioDe(c).userId;
+		const r = await orm().update(notificaciones).set({ leidaAt: sql`now()` }).where(and(eq(notificaciones.id, params.id), eq(notificaciones.userId, me))).returning({ id: notificaciones.id });
+		if (!r[0]) throw new HTTPException(404, { message: 'No encontrado' });
+		return c.json({ ok: true }, 200);
+	} })); // SOC-14: canónica de la card (alias de compat: PATCH /notificaciones/:id/leida).
 	app.post('/notificaciones/leer-todas', exigirOrigen, requerirSesion, ...handler({ handler: async (c) => {
 		await orm().update(notificaciones).set({ leidaAt: sql`now()` }).where(and(eq(notificaciones.userId, usuarioDe(c).userId), sql`${notificaciones.leidaAt} IS NULL`));
 		return c.json({ ok: true }, 200);
 	} }));
+	app.post('/notificaciones/leidas', exigirOrigen, requerirSesion, ...handler({ handler: async (c) => {
+		await orm().update(notificaciones).set({ leidaAt: sql`now()` }).where(and(eq(notificaciones.userId, usuarioDe(c).userId), sql`${notificaciones.leidaAt} IS NULL`));
+		return c.json({ ok: true }, 200);
+	} })); // SOC-14: canónica de la card (alias de compat: POST /notificaciones/leer-todas).
 	// SOC-05: directos. Bandeja con no leídos (cursor por fecha `antes`),
 	// chat paginado, envío desde el perfil, editar 15min/borrar propios
 	// (ajeno 404), marcar leído, silenciar y ocultar de la bandeja.

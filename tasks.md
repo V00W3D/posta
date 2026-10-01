@@ -5615,11 +5615,11 @@ tipo: servicio
 alcance: Ext
 horas: 1.5
 depende_de: [FUND-14]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -5680,11 +5680,11 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [SOC-13]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -5723,7 +5723,7 @@ Lista paginada, contador de no leídos y marcado individual o total.
 
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-14-01** · Test: marcar una, marcar todas y contador. (CU-SOC-14-01)
+- [x] **CA-SOC-14-01** · Test: marcar una, marcar todas y contador. (CU-SOC-14-01) — evidencia: backend/tests/soc14-avisos.test.ts, prueba "CA-SOC-14-01" (POST /notificaciones/:id/leida + POST /notificaciones/leidas canónicas de la card, contador 2→1→0, lista con X-Total-Count/X-Has-More, ajena 404)
 
 <!-- CARD-END id=SOC-14 -->
 
