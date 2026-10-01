@@ -596,11 +596,11 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-07]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -652,11 +652,11 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-07]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -689,7 +689,7 @@ Las escrituras con cookie solo se aceptan si el encabezado `Origin` coincide con
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-10-01** · Test: escritura con `Origin` ajeno da 403; con el propio pasa. (CU-FUND-10-01)
+- [x] **CA-FUND-10-01** · Test: escritura con `Origin` ajeno da 403; con el propio pasa. (CU-FUND-10-01) — evidencia: backend/tests/fund10-origen.test.ts, prueba "CA-FUND-10-01" (POST /postas con cookie: ajeno→403, propio→201, sin Origin→403; GET /postas con Origin ajeno exento→200)
 
 <!-- CARD-END id=FUND-10 -->
 
