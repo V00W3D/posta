@@ -2828,16 +2828,16 @@ tipo: cliente
 alcance: TFI
 horas: 1
 depende_de: [MAPA-03, MAPA-06]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 5a84473
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # MAPA-07 — Carga de zonas en el cliente
@@ -2879,16 +2879,16 @@ tipo: cliente
 alcance: TFI
 horas: 1
 depende_de: [DIS-16, MAPA-06]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 03e138a
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # MAPA-08 — Hover y selección de cubos
