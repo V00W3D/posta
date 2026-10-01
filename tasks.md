@@ -6147,11 +6147,11 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [MOD-02, MOD-05]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -6192,7 +6192,7 @@ Acciones: descartar, ocultar contenido, advertir, suspender, dar de baja, restau
 
 ## Criterios de aceptación
 
-- [ ] **CA-MOD-03-01** · Test: cada acción cambia el estado del objeto y de sus reportes. (CU-MOD-03-01)
+- [x] **CA-MOD-03-01** · Test: cada acción cambia el estado del objeto y de sus reportes. (CU-MOD-03-01) — evidencia: backend/tests/mod03-acciones.test.ts (PATCH /admin/reportes/:id con accion delega en actuar(); 7 pass con TEST_PG_DB=posta_test; ocultar/restaurar/advertir/descartar/suspender/baja + 400 sin motivo + 403 sobre admin + legacy estado)
 
 <!-- CARD-END id=MOD-03 -->
 
@@ -6318,11 +6318,11 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [FUND-08, FUND-05]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:

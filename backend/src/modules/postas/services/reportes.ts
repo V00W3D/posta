@@ -166,6 +166,18 @@ export async function listarReportes(
 	return { filas: filas as Record<string, unknown>[], total: String(conteo[0]?.total ?? '0') };
 }
 
+// Fila de reporte por id; ausente es 404. Lo usa PATCH /admin/reportes/:id
+// (MOD-03) para resolver el objeto antes de delegar en actuar().
+export async function obtenerReportePorId(id: string): Promise<{ objetoTipo: ObjetoReporte; objetoId: string }> {
+	const filas = await orm()
+		.select({ objetoTipo: reportes.objetoTipo, objetoId: reportes.objetoId })
+		.from(reportes)
+		.where(eq(reportes.id, id))
+		.limit(1);
+	if (!filas[0]) throw new HTTPException(404, { message: 'No encontrado' });
+	return filas[0] as { objetoTipo: ObjetoReporte; objetoId: string };
+}
+
 // Cambia el estado con allowlist; estado fuera de lista es 400, id ausente es 404.
 export async function cambiarEstadoReporte(
 	id: string,

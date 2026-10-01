@@ -124,8 +124,8 @@ export async function actuar(
 	if (r[0]?.rol === 'admin') throw new HTTPException(403, { message: 'Prohibido' });
 
 	const motivo = (opts?.motivo ?? '').trim().slice(0, MODERACION_LIMITS.motivo.max) || null;
-	if ((accion === 'suspender' || accion === 'advertir' || accion === 'baja') && !motivo)
-		throw new HTTPException(400, { message: 'Datos inválidos: el motivo es obligatorio' });
+	// MOD-03 CA-MOD-03-01: toda acción exige motivo (400 sin él).
+	if (!motivo) throw new HTTPException(400, { message: 'Datos inválidos: el motivo es obligatorio' });
 
 	if (accion === 'ocultar' && objetoTipo !== 'posta' && objetoTipo !== 'mensaje')
 		throw new HTTPException(400, { message: 'Datos inválidos: solo postas y mensajes se ocultan' });

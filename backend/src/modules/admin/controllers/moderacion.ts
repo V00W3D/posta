@@ -29,11 +29,13 @@ export const actuarHandler = handler({
 	body: ActuarInput,
 	handler: async (c, { body }) => {
 		const admin = usuarioDe(c);
+		let accionRaw = String(body.accion ?? '').trim();
+		if (accionRaw === 'dar_de_baja' || accionRaw === 'dar-baja' || accionRaw === 'dar de baja') accionRaw = 'baja';
 		if (!esObjetoReporte(body.objeto_tipo))
 			return c.json({ error: { code: 'VALIDATION', message: 'Datos inválidos: objeto desconocido', field: 'objeto_tipo' } }, 400);
-		if (!esAccionMod(body.accion))
+		if (!esAccionMod(accionRaw))
 			return c.json({ error: { code: 'VALIDATION', message: 'Datos inválidos: acción desconocida', field: 'accion' } }, 400);
-		const fila = await actuar(admin.userId, ipDe(c), body.objeto_tipo, body.objeto_id, body.accion, {
+		const fila = await actuar(admin.userId, ipDe(c), body.objeto_tipo, body.objeto_id, accionRaw, {
 			motivo: body.motivo,
 			dias: body.dias
 		});
