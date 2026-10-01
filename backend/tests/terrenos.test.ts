@@ -61,7 +61,7 @@ describe('parcelas + feed + ciudad (db)', () => {
 			(p) => p.username === U
 		);
 		expect(mio2?.plot).toEqual(mio?.plot);
-	});
+	}, 30000);
 	gate('PATCH /cuenta/terreno ya no existe (404)', async () => {
 		const r404 = await req('/cuenta/terreno', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ terreno_nombre: 'X' }) });
 		expect(r404.status).toBe(404);

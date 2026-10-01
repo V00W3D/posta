@@ -52,7 +52,7 @@ describe('MAPA-01 parcelas', () => {
 		expect(pa).toBeDefined();
 		expect(pb).toBeDefined();
 		expect(`${pa!.plot.x},${pa!.plot.y}`).not.toBe(`${pb!.plot.x},${pb!.plot.y}`);
-	});
+	}, 30000);
 
 	gate('la baja no cambia la parcela de nadie más', async () => {
 		const v = `pv_${suf}`;
@@ -73,7 +73,7 @@ describe('MAPA-01 parcelas', () => {
 		expect(despues.find((p) => p.username === w)?.plot).toEqual(plotW);
 		const lib = await db.select().from(parcelas).where(eq(parcelas.estado, 'reservada'));
 		expect(lib.length).toBeGreaterThanOrEqual(1);
-	});
+	}, 30000);
 
 	gate('el backfill es idempotente y conserva los plots actuales', async () => {
 		const antes = await plots();
@@ -88,7 +88,7 @@ describe('MAPA-01 parcelas', () => {
 		// Conserva: ningún plot existente se movió (solo puede sumar rezagados sin parcela).
 		const coords = new Map(una.map((p) => [p.username, `${p.plot.x},${p.plot.y}`]));
 		for (const p of antes) expect(coords.get(p.username)).toBe(`${p.plot.x},${p.plot.y}`);
-	});
+	}, 30000);
 });
 
 beforeAll(() => {

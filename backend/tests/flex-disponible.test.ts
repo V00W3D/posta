@@ -17,7 +17,11 @@ describe('coerceBool (pura, sin DB)', () => {
 		expect(coerceBool('flex_price', 1)).toBe(true);
 	});
 	test('resto es 400', () => {
-		for (const v of ['false', '0', 'sí', 0, 2, null, {}, []]) {
+		// Falsos explícitos válidos (sirven para apagar el flag).
+		for (const v of [false, 'false', '0', 0]) {
+			expect(coerceBool('flex_price', v)).toBe(false);
+		}
+		for (const v of ['sí', 2, null, {}, []]) {
 			let code = 0;
 			try {
 				coerceBool('flex_price', v);

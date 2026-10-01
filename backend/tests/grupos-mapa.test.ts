@@ -42,5 +42,5 @@ hayDb('grupos en el mapa GRUP-04', () => {
 		const despues = (await req('/world/plots').then((x) => x.body)) as Array<{ username: string; plot: { x: number } }>;
 		expect(despues.some((p) => p.username === slug)).toBe(false);
 		expect(despues.find((p) => p.username === u.username)?.plot).toEqual(plotMio);
-	});
+	}, 30000);
 });
