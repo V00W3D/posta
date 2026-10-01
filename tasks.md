@@ -639,7 +639,7 @@ Comprobación única de que un recurso pertenece al usuario (o a un grupo sobre 
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-09-01** · Test: recurso ajeno público da 403; ajeno privado da el mismo 404 que uno inexistente. (CU-FUND-09-01)
+- [x] **CA-FUND-09-01** · Test: recurso ajeno público da 403; ajeno privado da el mismo 404 que uno inexistente. (CU-FUND-09-01) — evidencia: backend/tests/fund09-propiedad.test.ts, prueba "CA-FUND-09-01" (posta/grupo ajeno→403, inexistente→404; sesión/directo/notificación ajena→404 idéntico a NUL sin request_id)
 
 <!-- CARD-END id=FUND-09 -->
 
