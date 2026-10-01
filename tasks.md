@@ -4547,16 +4547,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [SOC-09, FUND-09]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 908a50a
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # POST-16 — Conversación de la posta
@@ -4770,16 +4770,16 @@ tipo: servicio
 alcance: TFI
 horas: 1.5
 depende_de: [PRIV-02, FUND-05]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: df5e367
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # POST-20 — Búsqueda unificada de postas
