@@ -6362,7 +6362,7 @@ Lista paginada con búsqueda por usuario o email y filtros por rol, estado y tip
 
 ## Criterios de aceptación
 
-- [ ] **CA-ADM-01-01** · Test: buscador y filtros; la respuesta no trae campos sensibles. (CU-ADM-01-01)
+- [x] **CA-ADM-01-01** · Test: buscador y filtros; la respuesta no trae campos sensibles. (CU-ADM-01-01) — evidencia: backend/tests/adm01-admin.test.ts (buscador username/email, filtros rol/estado/tipo, headers X-Total-Count/X-Has-More, sin pass_hash/token_hash/phone; 403 no admin)
 
 <!-- CARD-END id=ADM-01 -->
 

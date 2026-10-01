@@ -30,13 +30,14 @@ async function esUltimoAdmin(id: string): Promise<boolean> {
 	return Number(r.propio) > 0 && Number(r.otros) + Number(r.propio) <= 1;
 }
 
-// Lista con buscador (q en username/email, case-insensitive) y filtros rol/estado.
+// Lista con buscador (q en username/email, case-insensitive) y filtros rol/estado/tipo.
 // Devuelve tipo_cuenta y deleted; jamás pass_hash/tokens/teléfonos sin verificar
 // (no se seleccionan: vphone/phone quedan fuera a propósito).
 export interface FiltrosAdmin {
 	q?: string;
 	rol?: string;
 	estado?: string;
+	tipo?: string;
 }
 export async function listarUsuarios(
 	limit: number,
@@ -50,6 +51,8 @@ export async function listarUsuarios(
 	}
 	if (filtros.rol === 'admin' || filtros.rol === 'user')
 		conds.push(eq(roles.name, filtros.rol) as unknown as ReturnType<typeof eq>);
+	if (filtros.tipo === 'persona' || filtros.tipo === 'empresa')
+		conds.push(eq(users.tipoCuenta, filtros.tipo) as unknown as ReturnType<typeof eq>);
 	if (filtros.estado === 'activo') conds.push(eq(users.deleted, false));
 	else if (filtros.estado === 'baja') conds.push(eq(users.deleted, true));
 	else conds.push(eq(users.deleted, false));

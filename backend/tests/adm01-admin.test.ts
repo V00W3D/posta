@@ -57,6 +57,16 @@ describe('ADM-01 admin usuarios', () => {
 		const fr = await ca.llamar('/admin/users?rol=user');
 		expect(fr.status).toBe(200);
 		expect((fr.body as Array<{ role: string }>).every((f) => f.role === 'user')).toBe(true);
+		expect(fr.headers.get('x-total-count')).not.toBeNull();
+		expect(fr.headers.get('x-has-more')).not.toBeNull();
+
+		// Filtro por tipo de cuenta (gap ADM-01: la card exige rol, estado y tipo).
+		const ft = await ca.llamar('/admin/users?tipo=persona');
+		expect(ft.status).toBe(200);
+		expect((ft.body as Array<{ tipo_cuenta: string }>).every((f) => f.tipo_cuenta === 'persona')).toBe(true);
+		// Buscador también matchea por email.
+		const be = await ca.llamar(`/admin/users?q=${otro.username}@`);
+		expect(be.status).toBe(200);
 
 		// Auto-quite del propio rol admin → 409.
 		const aq = await ca.llamar(`/admin/users/${adm.user_id}/rol`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ role: 'user' }) });
