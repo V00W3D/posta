@@ -4102,16 +4102,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [POST-03]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 90efc65
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # POST-08 — Resolver una posta
@@ -6906,16 +6906,16 @@ tipo: servicio
 alcance: TFI
 horas: 1
 depende_de: [FUND-01, FUND-14]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 1482773
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # INFRA-05 — Planificador de tareas
