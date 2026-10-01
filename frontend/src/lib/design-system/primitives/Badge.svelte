@@ -1,7 +1,13 @@
+<!--
+TYPE: Functional
+ROLE: Insignia no interactiva de DIS-09 (Empresa, Grupo, Admin, Resuelta…)
+RESPONSIBILITY: Etiqueta kicker editorial sin interacción ni foco
+MAIN OPERATION: Renderiza un span con trazo de acento y texto versalita
+-->
 <script lang="ts">
 	/**
-	 * @component Badge
-	 * @description Etiqueta de categoría estilo "kicker" editorial: pequeño
+	 * @component Badge — Insignia DIS-09
+	 * @description Etiqueta no interactiva («Empresa», «Grupo», «Admin»,
 	 *              trazo vertical de color + versalitas con tracking, sin
 	 *              fondo relleno ni forma de píldora. Se lee como la
 	 *              volanta de una sección de diario, no como un tag de SaaS.

@@ -41,14 +41,14 @@ export const THEME = {
 // Paleta de 8 tintas apagadas para avatares (contraste AA con blanco).
 // Vive acá para que ningún componente tenga hex sueltos.
 export const AVATAR_TINTAS = [
-	'#5b6b8c',
-	'#6b7f5e',
-	'#8c6b5b',
-	'#5e7f7a',
-	'#7a6b8c',
-	'#8c7f5b',
-	'#5b8c84',
-	'#8c5b6b'
+	'#4f5d78',
+	'#57684c',
+	'#75564a',
+	'#4c6b66',
+	'#655772',
+	'#74644a',
+	'#4a736d',
+	'#754959'
 ] as const;
 // Detalle decorativo de papelitos (clip, café, tierra): ilustración, no
 // semántica. Vive acá para que ningún componente tenga hex sueltos.
