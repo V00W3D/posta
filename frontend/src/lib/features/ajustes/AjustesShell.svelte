@@ -12,6 +12,7 @@
 	import { createResource } from '$lib/core/async.svelte';
 	import { worldApi } from '$lib/features/world/api';
 	import PrivacidadAjustes from '$lib/features/ajustes/PrivacidadAjustes.svelte';
+	import AvisosAjustes from '$lib/features/ajustes/AvisosAjustes.svelte';
 	import SeguridadResumen from '$lib/features/ajustes/SeguridadResumen.svelte';
 	import AparienciaAjustes from '$lib/features/ajustes/AparienciaAjustes.svelte';
 	import ExportarDatos from '$lib/features/ajustes/ExportarDatos.svelte';
@@ -156,11 +157,7 @@
 				{:else if seccion === 'privacidad'}
 					<PrivacidadAjustes />
 				{:else if seccion === 'avisos'}
-					<section class="rounded-md border border-ink-300 bg-paper-raised p-5" aria-label="Avisos">
-						<h2 class="font-display text-lg font-bold text-ink-900">Avisos</h2>
-						<p class="mt-1 text-body text-ink-600">Elegí qué avisos recibir en la sección Privacidad.</p>
-						<div class="mt-2"><a class="font-bold underline" href="/notificaciones">Ver mis avisos</a></div>
-					</section>
+					<AvisosAjustes />
 				{:else if seccion === 'bloqueados'}
 					<section class="rounded-md border border-ink-300 bg-paper-raised p-5" aria-label="Bloqueados">
 						<h2 class="font-display text-lg font-bold text-ink-900">Bloqueados y silenciados</h2>

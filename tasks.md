@@ -10415,7 +10415,7 @@ Tabla de tipos de aviso por canal (En la app, Email) con interruptores.
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-16-01** · Test: una preferencia apagada corta el aviso. (CU-UI-16-01)
+- [x] **CA-UI-16-01** · Test: una preferencia apagada corta el aviso. (CU-UI-16-01) — evidencia: frontend/src/tests/features/avisos-ajustes.test.ts, prueba "CA-UI-16-01" (PATCH /me/ajustes con `{avisos:{tipo:false}}`; el corte lo prueba el backend en SOC-13 CA-SOC-13-03)
 
 <!-- CARD-END id=UI-16 -->
 
