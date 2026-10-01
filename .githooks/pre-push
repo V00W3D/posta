@@ -1,0 +1,10 @@
+#!/bin/sh
+# TYPE: Functional
+# ROLE: Hook pre-push que exige CI verde antes de subir código (INFRA-09).
+# RESPONSIBILITY: Ejecutar `bun run ci` y abortar el push si algún paso falla.
+# MAIN OPERATION: pre-push sale 0 solo si `bun run ci` sale 0; si falla, el push se aborta.
+#
+# Instalación (una vez por clon): git config core.hooksPath .githooks
+# No usar --no-verify salvo emergencia documentada en el mensaje del commit.
+set -eu
+bun run ci

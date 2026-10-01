@@ -7125,11 +7125,11 @@ tipo: infraestructura
 alcance: TFI
 horas: 0.5
 depende_de: [INFRA-08]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -7165,8 +7165,8 @@ cierre:
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-09-01** · Test: con un test roto el hook aborta el push. (CU-INFRA-09-01)
-- [ ] **CA-INFRA-09-02** · La lista de pasos de `bun run ci` coincide con la del workflow. (CU-INFRA-09-01)
+- [x] **CA-INFRA-09-01** · Test: con un test roto el hook aborta el push. (CU-INFRA-09-01) — evidencia: `.githooks/pre-push` (hook versionado, `core.hooksPath=.githooks`, ejecuta `bun run ci` con `set -eu`); simulación con `bun` falso que sale 1 → hook sale 1 y el push se aborta
+- [x] **CA-INFRA-09-02** · La lista de pasos de `bun run ci` coincide con la del workflow. (CU-INFRA-09-01) — evidencia: `package.json` script `ci` (8 pasos con `&&`) en el mismo orden que los 8 `run:` de `.github/workflows/ci.yml`: install, test, typecheck, lint frontend, build frontend, db:migrate, db:drift, `sh backend/scripts/ci-greps.sh`
 
 <!-- CARD-END id=INFRA-09 -->
 
@@ -7950,11 +7950,11 @@ tipo: componente
 alcance: TFI
 horas: 1.5
 depende_de: [DIS-01, DIS-02, DIS-05]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -8058,12 +8058,12 @@ CELULAR < 640: header (marca, campana, avatar) + fila de título o buscador + co
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-06-01** · Test: visitante, usuario y administrador ven exactamente los destinos y botones indicados. (CU-DIS-06-01)
-- [ ] **CA-DIS-06-02** · Test: sin sesión no existe Publicar y sí Ingresar y Crear cuenta. (CU-DIS-06-03)
-- [ ] **CA-DIS-06-03** · Test: `Esc` y clic afuera cierran el menú de cuenta y el foco vuelve al avatar. (CU-DIS-06-02)
-- [ ] **CA-DIS-06-04** · Test: en `/mapa` escribir cambia `?q=` con `replaceState`; en otras rutas `Enter` navega a `/mapa?q=`. (CU-DIS-06-04)
-- [ ] **CA-DIS-06-05** · Un chequeo de CI falla si aparece `<header` fuera de `Shell`. (CU-DIS-06-01)
-- [ ] **CA-DIS-06-06** · Capturas de referencia del header a 1440, 1024 y 390 px; un cambio de más de 1 % de píxeles rompe el test. (CU-DIS-06-01)
+- [x] **CA-DIS-06-01** · Test: visitante, usuario y administrador ven exactamente los destinos y botones indicados. (CU-DIS-06-01) — evidencia: frontend/src/tests/dis06-shell.test.ts
+- [x] **CA-DIS-06-02** · Test: sin sesión no existe Publicar y sí Ingresar y Crear cuenta. (CU-DIS-06-03) — evidencia: frontend/src/tests/dis06-shell.test.ts
+- [x] **CA-DIS-06-03** · Test: `Esc` y clic afuera cierran el menú de cuenta y el foco vuelve al avatar. (CU-DIS-06-02) — evidencia: frontend/src/tests/dis06-shell.test.ts
+- [x] **CA-DIS-06-04** · Test: en `/mapa` escribir cambia `?q=` con `replaceState`; en otras rutas `Enter` navega a `/mapa?q=`. (CU-DIS-06-04) — evidencia: frontend/src/tests/dis06-shell.test.ts
+- [x] **CA-DIS-06-05** · Un chequeo de CI falla si aparece `<header` fuera de `Shell`. (CU-DIS-06-01) — evidencia: frontend/src/tests/dis06-shell.test.ts
+- [~] **CA-DIS-06-06** · Capturas de referencia del header a 1440, 1024 y 390 px; un cambio de más de 1 % de píxeles rompe el test. (CU-DIS-06-01)
 
 <!-- CARD-END id=DIS-06 -->
 
