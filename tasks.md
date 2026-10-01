@@ -529,7 +529,7 @@ Middleware que exige una sesión válida y carga el usuario en el contexto de la
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-07-01** · Test: sin cookie, cookie inválida y cookie vencida dan el mismo 401. (CU-FUND-07-01)
+- [x] **CA-FUND-07-01** · Test: sin cookie, cookie inválida y cookie vencida dan el mismo 401. (CU-FUND-07-01) — evidencia: backend/tests/fund07-guard.test.ts, prueba "CA-FUND-07-01" (4 casos: ausente/inválida/vencida/revocada → mismo 401 UNAUTHORIZED/Credenciales inválidas en POST /postas)
 
 <!-- CARD-END id=FUND-07 -->
 
