@@ -6857,11 +6857,11 @@ tipo: contenido
 alcance: Ext
 horas: 0.5
 depende_de: [INFRA-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -7486,11 +7486,11 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [AUTH-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -7526,7 +7526,7 @@ El registro exige aceptar Términos, Privacidad y Normas y guarda qué versión 
 
 ## Criterios de aceptación
 
-- [ ] **CA-LEG-01-01** · Test: registrarse sin aceptar da 400. (CU-LEG-01-01)
+- [x] **CA-LEG-01-01** · Test: registrarse sin aceptar da 400. (CU-LEG-01-01) — evidencia: backend/tests/leg01-legales.test.ts ("register sin acepta_terminos da 400 con el campo; sin mayor_13 también": /register sin acepta_terminos→400 con `acepta_terminos`, mayor_13=false→400 con `mayor_13`; + "register feliz guarda terminos_version+at" y docs públicos /terminos /privacidad /normas 200) + backend/tests/auth01-register-auth.test.ts ("acepta_terminos:false→400"); 11 pass con TEST_PG_DB=posta_test
 
 <!-- CARD-END id=LEG-01 -->
 
