@@ -4436,16 +4436,16 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [POST-13, POST-20]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: bcfc4b2
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # POST-14 — Listar mis guardados
@@ -5340,16 +5340,16 @@ tipo: servicio
 alcance: Ext
 horas: 0.5
 depende_de: [POST-20, SOC-02]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: ccc85c7
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # SOC-08 — Filtro «Siguiendo» del feed
