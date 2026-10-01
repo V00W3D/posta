@@ -167,6 +167,16 @@ export const atributoVisibilidadHandler = handler({
 	}
 });
 
+// PERF-06: PUT /me/tienda — datos de tienda solo para empresa (persona → 403).
+// Guarda rubro/dirección/horario/contacto como atributos visibles.
+export const tiendaHandler = handler({
+	body: v.record(v.string(), v.unknown()),
+	handler: async (c, { body }) => {
+		const { guardarTienda } = await import('./tienda.ts');
+		return c.json(await guardarTienda(usuarioDe(c).userId, body as Record<string, unknown>), 200);
+	}
+});
+
 // GET /usuarios/:username/atributos: público, solo visibles.
 export const atributosPublicosHandler = handler({
 	params: UsernameParam,

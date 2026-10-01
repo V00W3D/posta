@@ -23,6 +23,7 @@ import {
 	plotsHandler,
 	plotsResumenHandler,
 	sugerenciasHandler,
+	tiendaHandler,
 	vecinasHandler
 } from './controllers.ts';
 import { feedHandler } from './feed.ts';
@@ -58,5 +59,6 @@ export function worldRoutes(): Hono {
 	app.get('/mapa/claves', ...mapaClavesHandler);
 	app.get('/mapa/buscar', limitar('mapa_buscar'), ...mapaBuscarHandler);
 	app.get('/mapa/valores', limitar('mapa_buscar'), ...mapaValoresHandler);
+	app.put('/me/tienda', exigirOrigen, requerirSesion, ...tiendaHandler); // PERF-06: ruta canónica de la card.
 	return app;
 }

@@ -50,6 +50,7 @@ const RUTAS: Array<[string, string, string]> = [
 	['patch', '/me/atributos/{clave}/visibilidad', 'Cambia la visibilidad de un atributo propio (ruta canónica PERF-05)'],
 	['patch', '/cuenta/atributos/{clave}/visibilidad', 'Cambia la visibilidad de un atributo propio (alias de compat)'],
 	['get', '/usuarios/{username}/atributos', 'Atributos visibles de un usuario'],
+	['put', '/me/tienda', 'Guarda los datos de tienda (solo empresa, PERF-06)'],
 	['get', '/mapa/claves', 'Claves de atributos con conteo de parcelas'],
 	['get', '/mapa/buscar', 'Busca postas y personas agrupadas por caja (q, clave, valor, categoria, zona)'],
 	['get', '/mapa/valores', 'Valores de una clave con conteo'],
