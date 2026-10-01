@@ -5615,16 +5615,16 @@ tipo: servicio
 alcance: Ext
 horas: 1.5
 depende_de: [FUND-14]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: b2ee275
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # SOC-13 — Servicio de notificaciones
@@ -5680,16 +5680,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [SOC-13]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 9615272
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # SOC-14 — Listar y marcar avisos
