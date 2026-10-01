@@ -354,6 +354,11 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		height: 40px;
 		aspect-ratio: auto;
 	}
+	[data-tamano='mini'].papelito-zonas,
+	.papelito-zonas[data-tamano='mini'] {
+		max-width: 120px;
+		min-height: 96px;
+	}
 	.ci-foto-error {
 		display: flex;
 		align-items: center;

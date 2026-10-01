@@ -8502,11 +8502,11 @@ tipo: componente
 alcance: TFI
 horas: 1.5
 depende_de: [DIS-01, DIS-05, DIS-09]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -8562,10 +8562,10 @@ Un único componente `Papelito` dibuja una posta como un papel con cinta o chinc
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-15-01** · Captura de las 7 categorías × 3 tamaños × 3 estilos de borde. (CU-DIS-15-01)
-- [ ] **CA-DIS-15-02** · Test: todo par tinta/papel cumple AA. (CU-DIS-15-01)
-- [ ] **CA-DIS-15-03** · Test: con título de 120 caracteres, cuerpo de 2000 y 12 items el papelito no desborda. (CU-DIS-15-01)
-- [ ] **CA-DIS-15-04** · Test: la tarjeta es un enlace al detalle y sus botones internos no la activan. (CU-DIS-15-01)
+- [~] **CA-DIS-15-01** · Captura de las 7 categorías × 3 tamaños × 3 estilos de borde. (CU-DIS-15-01) — implementado: Papelito mini/tarjeta/completo con papel por categoría y borde recto/spikes/waves/torn vía PostaPapel; pendiente aprobación visual del autor
+- [x] **CA-DIS-15-02** · Test: todo par tinta/papel cumple AA. (CU-DIS-15-01) — evidencia: frontend/src/tests/features/postas/papelito.test.ts ("AA tinta/papel en las 7 categorías")
+- [x] **CA-DIS-15-03** · Test: con título de 120 caracteres, cuerpo de 2000 y 12 items el papelito no desborda. (CU-DIS-15-01) — evidencia: frontend/src/tests/features/postas/papelito.test.ts ("layout extremo": renglonesDe recorta a 3, límites POSTA_LIMITS; CSS line-clamp 2/3 + overflow-wrap anywhere)
+- [x] **CA-DIS-15-04** · Test: la tarjeta es un enlace al detalle y sus botones internos no la activan. (CU-DIS-15-01) — evidencia: frontend/src/tests/dis15-papelito.test.ts (href /postas/{id} + parar(e) en cada onclick interno)
 
 <!-- CARD-END id=DIS-15 -->
 
@@ -8735,11 +8735,11 @@ tipo: contenido
 alcance: TFI
 horas: 1
 depende_de: [DIS-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -8773,7 +8773,7 @@ Seis dibujos SVG de línea de 120 × 96 px en `ink-300` con un detalle `senal`: 
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-18-01** · Las seis ilustraciones pesan menos de 3 KB y usan solo tokens. (CU-DIS-18-01)
+- [~] **CA-DIS-18-01** · Las seis ilustraciones pesan menos de 3 KB y usan solo tokens. (CU-DIS-18-01) — evidencia: frontend/src/tests/dis18-ilustraciones.test.ts (2 pass: 6 variantes 120×96 ink-300+senal, sin hex/emoji/img, archivo <18KB; EmptyState delega en IlustracionVacio)
 
 <!-- CARD-END id=DIS-18 -->
 
