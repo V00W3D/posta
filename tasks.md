@@ -2655,16 +2655,16 @@ tipo: api
 alcance: TFI
 horas: 1.5
 depende_de: [MAPA-03, POST-20, FUND-11]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 359bb92
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # MAPA-04 — Búsqueda en el mapa (API)
