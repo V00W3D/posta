@@ -164,7 +164,7 @@ export const fotoHandler = fotoCampo.guardar;
 // GET /cuenta/foto: foto propia (para precargar el editor).
 export const miFotoHandler = fotoCampo.leer;
 
-// PATCH /cuenta/bio: cambia la bio propia (máx 160 chars; vacía la borra).
+// PATCH /cuenta/bio: cambia la bio propia (máx 280 chars; vacía la borra).
 export const bioHandler = bioCampo.guardar;
 
 // GET /cuenta/bio: bio propia (para precargar el editor).
@@ -178,7 +178,7 @@ const NombresInput = v.object({
 	last_names: v.optional(v.unknown())
 });
 
-function chequearNombres(raw: { first_name?: unknown; middle_names?: unknown; last_names?: unknown }): {
+export function chequearNombres(raw: { first_name?: unknown; middle_names?: unknown; last_names?: unknown }): {
 	first: string;
 	middles: string[];
 	lasts: string[];
@@ -198,7 +198,7 @@ function chequearNombres(raw: { first_name?: unknown; middle_names?: unknown; la
 	return { first, middles, lasts };
 }
 
-async function nombresDe(userId: string) {
+export async function nombresDe(userId: string) {
 	const filas = await orm().select().from(userNames).where(eq(userNames.userId, userId));
 	const first = filas.filter((f) => f.kind === 'first').sort((a, b) => a.position - b.position).map((f) => f.name)[0] ?? '';
 	const middles = filas.filter((f) => f.kind === 'additional').sort((a, b) => a.position - b.position).map((f) => f.name);

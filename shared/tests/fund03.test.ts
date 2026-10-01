@@ -50,7 +50,7 @@ describe('CA-FUND-03-02 · mismo valor inválido, mismo mensaje en cliente y ser
 	test('bio larga: chequearBio (servidor) usa el mensaje del esquema (cliente)', () => {
 		const larga = 'x'.repeat(CUENTA_LIMITS.bio.max + 1);
 		const cliente = mensajeDe(BioSchema, larga);
-		expect(cliente as string).toBe('como mucho 160 caracteres');
+		expect(cliente as string).toBe('como mucho 280 caracteres');
 		try {
 			chequearBio(larga);
 			throw new Error('no falló');

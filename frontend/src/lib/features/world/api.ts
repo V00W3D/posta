@@ -108,7 +108,7 @@ export const worldApi = {
 	miBio: (): Promise<{ bio: string | null }> =>
 		http.get<{ bio: string | null }>('/cuenta/bio').catch(() => ({ bio: null })),
 
-	/** Cambia mi bio (máx 160; vacía la borra; requiere sesión). */
+	/** Cambia mi bio (máx 280; vacía la borra; requiere sesión). */
 	guardarBio: (bio: string): Promise<{ bio: string | null }> =>
 		http.patch<{ bio: string | null }>('/cuenta/bio', { bio }),
 

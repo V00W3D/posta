@@ -75,7 +75,7 @@
 	// campo por su endpoint y avisa con toast. Si falla, muestra el 400 con campo.
 	async function guardar() {
 		errorFoto = foto.trim() && !esFotoOk(foto) ? 'tiene que ser una URL http/https o propia (/medios/…)' : null;
-		errorBio = bio.length > CUENTA_LIMITS.bio.max ? 'como mucho 160 caracteres' : null;
+		errorBio = bio.length > CUENTA_LIMITS.bio.max ? 'como mucho 280 caracteres' : null;
 		const lasts = apellidos
 			.split(',')
 			.map((s) => s.trim())

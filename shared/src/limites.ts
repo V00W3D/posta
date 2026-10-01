@@ -31,7 +31,7 @@ export const CUENTA_LIMITS = {
 	email: { max: 320 },
 	clave: { min: 8 },
 	telefono: { min: 7, max: 20 },
-	bio: { max: 160 },
+	bio: { max: 280 },
 	foto: { max: 500 },
 	nombre: { min: 1, max: 100 },
 	apellidos: { min: 1, max: 10 },

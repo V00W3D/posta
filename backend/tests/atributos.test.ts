@@ -25,13 +25,13 @@ describe('atributos (puro)', () => {
 		expect(() => chequearFoto('ftp://x.com/a.jpg')).toThrow();
 		expect(() => chequearFoto(123)).toThrow();
 	});
-	test('bio: vacía borra, 160 vale, 161 vuela, no-string vuela', () => {
+	test('bio: vacía borra, 280 vale, 281 vuela, no-string vuela', () => {
 		expect(chequearBio(null)).toBeNull();
 		expect(chequearBio('   ')).toBeNull();
 		expect(chequearBio('Hola, vendo guiso')).toBe('Hola, vendo guiso');
 		expect(chequearBio('  hola  ')).toBe('hola');
-		expect(chequearBio('x'.repeat(160))).toBe('x'.repeat(160));
-		expect(() => chequearBio('x'.repeat(161))).toThrow();
+		expect(chequearBio('x'.repeat(280))).toBe('x'.repeat(280));
+		expect(() => chequearBio('x'.repeat(281))).toThrow();
 		expect(() => chequearBio(123)).toThrow();
 	});
 });
@@ -91,7 +91,7 @@ describe('atributos (db)', () => {
 	});
 	gate('PATCH /cuenta/bio valida y persiste; perfil y plots la exponen', async () => {
 		const auth = { 'content-type': 'application/json', cookie };
-		const larga = await req('/cuenta/bio', { method: 'PATCH', headers: auth, body: JSON.stringify({ bio: 'x'.repeat(161) }) });
+		const larga = await req('/cuenta/bio', { method: 'PATCH', headers: auth, body: JSON.stringify({ bio: 'x'.repeat(281) }) });
 		expect(larga.status).toBe(400);
 		const mala = await req('/cuenta/bio', { method: 'PATCH', headers: auth, body: JSON.stringify({ bio: 123 }) });
 		expect(mala.status).toBe(400);

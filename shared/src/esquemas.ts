@@ -140,10 +140,10 @@ export const TipoCuentaSchema = v.picklist([...TIPO_CUENTA], 'el tipo de cuenta 
 // devuelven null); si hay algo, se valida con BioSchema/FotoUrlSchema.
 // Antes en backend/src/modules/world/service.ts (validarBio/validarFotoUrl).
 
-/** Bio ya recortada y no vacía: como mucho 160 caracteres. */
+/** Bio ya recortada y no vacía: como mucho 280 caracteres. */
 export const BioSchema = v.pipe(
 	v.string(),
-	v.maxLength(CUENTA_LIMITS.bio.max, 'como mucho 160 caracteres')
+	v.maxLength(CUENTA_LIMITS.bio.max, 'como mucho 280 caracteres')
 );
 
 /** URL http/https absoluta de como mucho 500 caracteres, o URL propia
@@ -172,7 +172,7 @@ export const FotoUrlSchema = v.pipe(
 	v.check(esUrlHttp, 'tiene que ser una URL http/https')
 );
 
-/** Valida la bio del PATCH: vacía/null la borra (null); si hay algo, 1–160 ya trimmeado. */
+/** Valida la bio del PATCH: vacía/null la borra (null); si hay algo, 1–280 ya trimmeado. */
 export function chequearBio(raw: unknown): string | null {
 	if (raw === null || raw === undefined) return null;
 	if (typeof raw !== 'string') throw new ErrorCampo('bio', 'tiene que ser un texto');

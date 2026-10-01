@@ -142,7 +142,7 @@ export function validateFoto(foto: string | undefined): string | null {
 
 /**
  * Valida la bio del perfil con el esquema compartido: vacía vale (borra);
- * si hay algo, como mucho 160 caracteres (mismo mensaje que la API).
+ * si hay algo, como mucho 280 caracteres (mismo mensaje que la API).
  *
  * @param bio - Bio ya recortada o sin recortar.
  * @returns `null` si es válida, string de error si no lo es.

@@ -160,15 +160,15 @@ describe('validatePhone', () => {
 });
 
 describe('validateBio', () => {
-	it('acepta vacía (borra) y hasta 160', () => {
+	it('acepta vacía (borra) y hasta 280', () => {
 		expect(validateBio(undefined)).toBeNull();
 		expect(validateBio('   ')).toBeNull();
 		expect(validateBio('Vendo guiso')).toBeNull();
-		expect(validateBio('x'.repeat(160))).toBeNull();
+		expect(validateBio('x'.repeat(280))).toBeNull();
 	});
 
-	it('rechaza más de 160 (mismo mensaje que la API)', () => {
-		expect(validateBio('x'.repeat(161))).toBe('como mucho 160 caracteres');
+	it('rechaza más de 280 (mismo mensaje que la API)', () => {
+		expect(validateBio('x'.repeat(281))).toBe('como mucho 280 caracteres');
 	});
 });
 

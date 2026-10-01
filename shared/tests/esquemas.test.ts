@@ -61,13 +61,13 @@ describe('cuenta', () => {
 });
 
 describe('perfil', () => {
-	test('bio: vacía borra, 160 vale, 161 vuela con campo bio', () => {
+	test('bio: vacía borra, 280 vale, 281 vuela con campo bio', () => {
 		expect(chequearBio(null)).toBeNull();
 		expect(chequearBio('   ')).toBeNull();
 		expect(chequearBio('  hola  ')).toBe('hola');
-		expect(chequearBio('x'.repeat(160))).toBe('x'.repeat(160));
+		expect(chequearBio('x'.repeat(280))).toBe('x'.repeat(280));
 		try {
-			chequearBio('x'.repeat(161));
+			chequearBio('x'.repeat(281));
 			throw new Error('no falló');
 		} catch (e) {
 			expect(e).toBeInstanceOf(ErrorCampo);
@@ -79,7 +79,7 @@ describe('perfil', () => {
 		} catch (e) {
 			expect((e as ErrorCampo).campo).toBe('bio');
 		}
-		expect(mensajeDe(BioSchema, 'x'.repeat(161))).toBe('como mucho 160 caracteres');
+		expect(mensajeDe(BioSchema, 'x'.repeat(281))).toBe('como mucho 280 caracteres');
 	});
 	test('foto: http/https vale, resto vuela con campo foto_url; vacía borra', () => {
 		expect(chequearFoto('https://ejemplo.com/yo.jpg')).toBe('https://ejemplo.com/yo.jpg');

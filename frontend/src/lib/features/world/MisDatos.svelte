@@ -1,7 +1,7 @@
 <script lang="ts">
 	/**
 	 * @component MisDatos
-	 * @description Editor de datos propios: foto, bio de 160 y pares
+	 * @description Editor de datos propios: foto, bio de 280 y pares
 	 *              clave/valor (el set completo va con PUT /cuenta/atributos).
 	 * @prop {boolean} open - Modal abierto.
 	 * @prop {() => void} onclose - Cierra sin guardar.
@@ -100,7 +100,7 @@
 		onDone: () => onguardado?.()
 	});
 
-	// Propósito: guarda solo la bio (PATCH /cuenta/bio, máx 160;
+	// Propósito: guarda solo la bio (PATCH /cuenta/bio, máx 280;
 	// vacía la borra). Si falla, la bio anterior queda intacta.
 	const guardarBio = createAction((texto: string) => worldApi.guardarBio(texto), {
 		ok: 'Tu bio quedó guardada',
@@ -160,7 +160,7 @@
 					class="field-control resize-y placeholder:text-ink-600/50 focus:border-b-2 focus:border-b-brand"
 				></textarea>
 				<div class="mt-1 flex items-center justify-between gap-2">
-					<p class="text-caption text-ink-600">{bioLargo}/160</p>
+					<p class="text-caption text-ink-600">{bioLargo}/280</p>
 					<Button
 						variant="secondary"
 						onclick={() => {

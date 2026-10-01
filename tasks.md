@@ -1614,11 +1614,11 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [FUND-02, INFRA-01, FUND-11]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -2184,11 +2184,11 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [PERF-01, FUND-07]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -2225,7 +2225,7 @@ La persona edita su biografía (hasta 280 caracteres) y sus nombres.
 
 ## Criterios de aceptación
 
-- [ ] **CA-PERF-02-01** · Test: biografía de 281 caracteres da 400. (CU-PERF-02-01)
+- [x] **CA-PERF-02-01** · Test: biografía de 281 caracteres da 400. (CU-PERF-02-01) — evidencia: backend/tests/perfil-editar.test.ts ("bio de 281 da 400 con campo vía /cuenta/bio y /me/perfil; 280 vale; /me/perfil edita bio+nombres juntos")
 
 <!-- CARD-END id=PERF-02 -->
 
