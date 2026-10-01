@@ -3881,11 +3881,11 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [PRIV-02, POST-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -3926,8 +3926,8 @@ Devuelve la posta completa con items, autor, conteos y, si hay sesión, las inte
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-04-01** · Test: borrada, vencida e inexistente dan el mismo 404. (CU-POST-04-01)
-- [ ] **CA-POST-04-02** · Test: sin sesión no hay `mis_adhesiones` ni `guardada`. (CU-POST-04-01)
+- [x] **CA-POST-04-01** · Test: borrada, vencida e inexistente dan el mismo 404. (CU-POST-04-01) — evidencia: backend/tests/post04-detalle.test.ts, prueba "CA-POST-04-01" (borrada/vencida/uuid-cero → cuerpos 404 idénticos sin request_id)
+- [x] **CA-POST-04-02** · Test: sin sesión no hay `mis_adhesiones` ni `guardada`. (CU-POST-04-01) — evidencia: backend/tests/post04-detalle.test.ts, prueba "CA-POST-04-02" (sin sesión []/false; con sesión me_sumo+guardada true; resuelta visible resolved true)
 
 <!-- CARD-END id=POST-04 -->
 
@@ -3940,11 +3940,11 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [POST-04]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
