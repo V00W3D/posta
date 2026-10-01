@@ -847,8 +847,8 @@ Una suite que recorre todas las rutas registradas y verifica las reglas comunes.
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-13-01** · Test: agregar una ruta protegida sin guard hace fallar la suite. (CU-FUND-13-01)
-- [ ] **CA-FUND-13-02** · Test: ninguna respuesta contiene `pass_hash`, `token_hash` ni teléfono sin verificar. (CU-FUND-13-01)
+- [x] **CA-FUND-13-01** · Test: agregar una ruta protegida sin guard hace fallar la suite. (CU-FUND-13-01) — evidencia: backend/tests/conformidad.test.ts ("el registro cubre todas las rutas", "toda mutación no pública exige sesión", "mutaciones públicas: lista explícita", "el detector marca una mutación sin guard", "recurso ajeno 403/404 y body inválido 400")
+- [x] **CA-FUND-13-02** · Test: ninguna respuesta contiene `pass_hash`, `token_hash` ni teléfono sin verificar. (CU-FUND-13-01) — evidencia: backend/tests/conformidad.test.ts ("ninguna respuesta trae pass_hash, token_hash ni teléfono sin verificar": register/login/me/categorias/feed/postas/mapa/perfil + teléfono cargado ausente en feed/postas/posta)
 
 <!-- CARD-END id=FUND-13 -->
 

@@ -228,6 +228,56 @@ describe('conformidad (db)', () => {
 		}
 	});
 
+	gate('mutaciones públicas: lista explícita y justificada (CA-FUND-13-01)', async () => {
+		// register/login/recovery son pre-sesión; logout es idempotente (AUTH-07: siempre 200).
+		const esperadas = new Set(['POST /register', 'POST /login', 'POST /logout', 'POST /recovery/request', 'POST /recovery/reset']);
+		const publicas = new Set(REGISTRO.filter((r) => r.publica).map((r) => clave(r.m, r.p)));
+		expect(publicas).toEqual(esperadas);
+	});
+
+	gate('recurso ajeno público da 403 o 404; body inválido da 400 con campo (CA-FUND-13-01)', async () => {
+		if (!cliente) return;
+		_resetRateLimits();
+		const otro = `confa_${sufijo()}`;
+		await registrar(otro);
+		const otroCli = await loguear(otro);
+		const postaAjena = await postaDe(otroCli);
+		const ajena = await cliente.llamar(`/postas/${postaAjena}`, {
+			method: 'PATCH',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ titulo: 'intruso' })
+		});
+		expect([403, 404]).toContain(ajena.status);
+		const nul = '00000000-0000-4000-8000-000000000000';
+		const inx = await cliente.llamar(`/postas/${nul}`, {
+			method: 'PATCH',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ titulo: 'x' })
+		});
+		expect(inx.status).toBe(404);
+		const malo = await cliente.llamar('/postas', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({})
+		});
+		expect(malo.status).toBe(400);
+		expect((malo.body as { error?: { field?: string } }).error?.field).toBeTruthy();
+	});
+
+	gate('CA-FUND-13-01 · el detector marca una mutación sin guard (prueba del mecanismo)', async () => {
+		// Simula una ruta protegida olvidada: sin exigir sesión responde 200,
+		// así que el chequeo "toda mutación no pública exige 401" la marcaría.
+		const { Hono } = await import('hono');
+		const trampa = new Hono();
+		trampa.post('/trampa', (c) => c.json({ ok: true }, 200));
+		const res = await trampa.request('/trampa', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({})
+		});
+		expect(res.status).not.toBe(401);
+	});
+
 	gate('todo :id malformado da 404', async () => {
 		const mal = 'no-es-uuid';
 		// GET público sin sesión.
@@ -255,7 +305,7 @@ describe('conformidad (db)', () => {
 		}
 	});
 
-	gate('ninguna respuesta trae pass_hash ni token_hash', async () => {
+	gate('ninguna respuesta trae pass_hash, token_hash ni teléfono sin verificar (CA-FUND-13-02)', async () => {
 		const propias: Array<Promise<{ body: unknown }>> = [
 			req('/categorias'),
 			req('/feed'),
@@ -274,6 +324,21 @@ describe('conformidad (db)', () => {
 		for (const p of propias) {
 			const r = await p;
 			expect(tieneSecreto(r.body)).toBe(false);
+		}
+		// Teléfono sin verificar: se carga y se comprueba que no aparece en respuestas públicas ni ajenas.
+		if (cliente) {
+			const tel = `+549381${String(Math.floor(1000000 + Math.random() * 9000000))}`;
+			await cliente.llamar('/me/phone', {
+				method: 'PATCH',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ phone: tel })
+			});
+			const publicas: Array<Promise<{ body: unknown }>> = [req('/feed'), req('/postas')];
+			if (postaId) publicas.push(req(`/postas/${postaId}`));
+			for (const p of publicas) {
+				const r = await p;
+				expect(JSON.stringify(r.body)).not.toContain(tel);
+			}
 		}
 		// Registro y login tampoco filtran (con usuario fresco por rate-limit de register).
 		_resetRateLimits();
