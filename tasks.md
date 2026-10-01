@@ -10919,7 +10919,7 @@ Formulario de nombre, `@slug` (con disponibilidad en vivo), descripción, foto, 
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-24-01** · Test: el `@slug` se valida en vivo y muestra sugerencia si está ocupado. (CU-UI-24-01)
+- [x] **CA-UI-24-01** · Test: el `@slug` se valida en vivo y muestra sugerencia si está ocupado. (CU-UI-24-01) — evidencia: frontend/src/routes/grupos/grupoUi.test.ts, bloque "CA-UI-24-01" (sugerirSlug + sugerenciaDeError del 409; `bun run verify` en verde 01/10/2026)
 
 <!-- CARD-END id=UI-24 -->
 

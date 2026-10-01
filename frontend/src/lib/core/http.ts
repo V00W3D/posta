@@ -24,20 +24,29 @@ import { browser } from '$app/environment';
 import { caida } from '$lib/voz/mensajes';
 import { session } from '$lib/stores/session.svelte';
 
-/** Error HTTP tipado: mensaje + status (0 = red) + código, campo y request-id del backend. */
+/** Error HTTP tipado: mensaje + status (0 = red) + código, campo, sugerencia y request-id del backend. */
 export class ApiError extends Error {
 	status: number;
 	code?: string;
 	field?: string;
+	sugerencia?: string;
 	requestId?: string;
 
-	constructor(message: string, status: number, code?: string, requestId?: string, field?: string) {
+	constructor(
+		message: string,
+		status: number,
+		code?: string,
+		requestId?: string,
+		field?: string,
+		sugerencia?: string
+	) {
 		super(message);
 		this.name = 'ApiError';
 		this.status = status;
 		if (code !== undefined) this.code = code;
 		if (requestId !== undefined) this.requestId = requestId;
 		if (field !== undefined) this.field = field;
+		if (sugerencia !== undefined) this.sugerencia = sugerencia;
 	}
 }
 
@@ -78,9 +87,16 @@ async function toApiError(res: Response): Promise<ApiError> {
 	let message = `Error del servidor (${res.status})`;
 	let code: string | undefined;
 	let field: string | undefined;
+	let sugerencia: string | undefined;
 	try {
 		const body = (await res.json()) as
-			| { error?: { message?: string; code?: string; field?: string } | string; field?: string; code?: string; message?: string }
+			| {
+					error?: { message?: string; code?: string; field?: string; sugerencia?: string } | string;
+					field?: string;
+					code?: string;
+					message?: string;
+					sugerencia?: string;
+			  }
 			| undefined;
 		const err = body?.error;
 		if (typeof err === 'string') {
@@ -89,10 +105,15 @@ async function toApiError(res: Response): Promise<ApiError> {
 			message = err.message;
 			code = err.code;
 			field = err.field;
+			// Propósito: el 409 de registro y grupos trae `sugerencia` libre
+			// en el envelope (cause del backend); viaja en el error para
+			// ofrecerla clicable sin otro pedido. Efecto: ApiError.sugerencia.
+			if (typeof err.sugerencia === 'string') sugerencia = err.sugerencia;
 		} else if (body && typeof body === 'object' && 'message' in body && typeof body.message === 'string') {
 			message = body.message;
 			if (typeof body.code === 'string') code = body.code;
 			if (typeof body.field === 'string') field = body.field;
+			if (typeof body.sugerencia === 'string') sugerencia = body.sugerencia;
 		}
 	} catch {
 		// Sin JSON: queda el mensaje genérico.
@@ -100,7 +121,7 @@ async function toApiError(res: Response): Promise<ApiError> {
 	// Request-id para correlacionar con los logs (reglas R6): el backend lo
 	// manda en header en cada respuesta, incluso en errores.
 	const requestId = res.headers.get('x-request-id') ?? undefined;
-	return new ApiError(message, res.status, code, requestId, field);
+	return new ApiError(message, res.status, code, requestId, field, sugerencia);
 }
 
 /** true mientras hay un redirect a /login en vuelo (evita ráfagas). */

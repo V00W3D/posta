@@ -1,8 +1,10 @@
 // TYPE: Functional
-// ROLE: Lógica pura de las pantallas de grupo (UI-15).
-// RESPONSIBILITY: Validar slug/nombre de grupo, etiquetar roles y decidir
+// ROLE: Lógica pura de las pantallas de grupo (UI-24 crear, UI-23 ver).
+// RESPONSIBILITY: Validar slug/nombre de grupo, sugerir slug libre,
+// extraer la sugerencia del 409, etiquetar roles y decidir
 // permisos de gestión y publicación sin tocar el DOM ni la red.
-// MAIN OPERATION: validarSlugGrupo + estadoDisponibilidad + etiquetaRol + puedeGestionar.
+// MAIN OPERATION: validarSlugGrupo + normalizarSlug + sugerirSlug +
+// sugerenciaDeError + etiquetaRol + puedeGestionar.
 
 import { GRUPO_LIMITS } from 'posta-shared';
 
@@ -31,6 +33,29 @@ export function validarSlugGrupo(slug: string): VeredictoSlug {
 /** Propósito: normalizar el slug antes de enviarlo (trim + minúsculas). */
 export function normalizarSlug(slug: string): string {
 	return slug.trim().toLowerCase();
+}
+
+/**
+ * Propósito: sugerencia local de slug libre cuando el @slug está ocupado
+ * (el vivo por GET no trae la del servidor; el 409 sí y tiene prioridad).
+ * Qué falla si: la sugerencia también está ocupada. Efecto: slug candidato.
+ */
+export function sugerirSlug(slug: string): string {
+	const base = normalizarSlug(slug).replace(/[^a-z0-9_-]/g, '') || 'grupo';
+	return `${base}-${Math.floor(100 + Math.random() * 900)}`;
+}
+
+/**
+ * Propósito: extraer la sugerencia de slug libre del 409 de POST /grupos
+ * (ApiError.sugerencia, del envelope del backend).
+ * Qué falla si: el error no es un 409 con sugerencia. Efecto: slug o null.
+ */
+export function sugerenciaDeError(e: unknown): string | null {
+	if (typeof e !== 'object' || e === null) return null;
+	const s = (e as { status?: unknown; sugerencia?: unknown }).sugerencia;
+	if ((e as { status?: unknown }).status !== 409 || typeof s !== 'string' || !s.trim())
+		return null;
+	return s.trim();
 }
 
 /**

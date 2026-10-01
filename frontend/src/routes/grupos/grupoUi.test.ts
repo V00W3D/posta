@@ -1,6 +1,7 @@
 // TYPE: Functional
-// ROLE: Tests de la lógica pura de grupo (UI-15).
-// RESPONSIBILITY: Solo grupoUi.ts: slug, roles, permisos y etiqueta del botón.
+// ROLE: Tests de la lógica pura de grupo (UI-24 crear, UI-23 ver).
+// RESPONSIBILITY: Solo grupoUi.ts: slug, sugerencia del 409, roles,
+// permisos y etiqueta del botón.
 // MAIN OPERATION: Vitest en entorno node, sin DOM ni red.
 
 import { describe, expect, it } from 'vitest';
@@ -10,6 +11,8 @@ import {
 	normalizarSlug,
 	puedeGestionar,
 	puedePublicar,
+	sugerenciaDeError,
+	sugerirSlug,
 	validarSlugGrupo
 } from './grupoUi';
 
@@ -64,6 +67,20 @@ describe('etiquetaAccionPrincipal', () => {
 		expect(etiquetaAccionPrincipal({ rol: 'miembro', estado: 'solicitud' })).toBe('Solicitud enviada');
 		expect(etiquetaAccionPrincipal({ rol: 'miembro', estado: 'invitado' })).toBe('Aceptar invitación');
 		expect(etiquetaAccionPrincipal({ rol: 'miembro', estado: 'activo' })).toBe('Miembro');
+	});
+});
+
+describe('CA-UI-24-01 · el @slug muestra sugerencia si está ocupado', () => {
+	it('sugerirSlug propone un candidato válido distinto de la base', () => {
+		const s = sugerirSlug('Vecinos del Norte');
+		expect(s).toMatch(/^vecinosdelnorte-\d{3}$/);
+		expect(validarSlugGrupo(s).ok).toBe(true);
+	});
+	it('sugerenciaDeError extrae la sugerencia del 409 y nada más', () => {
+		expect(sugerenciaDeError({ status: 409, sugerencia: 'vecinos123' })).toBe('vecinos123');
+		expect(sugerenciaDeError({ status: 409, message: 'El slug ya existe' })).toBe(null);
+		expect(sugerenciaDeError({ status: 400, sugerencia: 'vecinos123' })).toBe(null);
+		expect(sugerenciaDeError(new Error('red caída'))).toBe(null);
 	});
 });
 
