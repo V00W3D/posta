@@ -239,7 +239,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 
 <div class="mx-auto w-full max-w-6xl px-3 pb-24 lg:pb-8">
 	<!-- AI · AC · AD -->
-	<header class="flex flex-wrap items-end justify-between gap-3 pt-4">
+	<div data-cabecera-contenido class="flex flex-wrap items-end justify-between gap-3 pt-4">
 		<div>
 			<h1 class="font-display text-3xl font-black tracking-tight text-ink-900">FEED</h1>
 			<div class="masthead-regla mt-1 h-[3px] w-24 bg-brand" aria-hidden="true"></div>
@@ -288,7 +288,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 			</label>
 		</nav>
 		<Button variant="brand" onclick={publicar}>Publicar</Button>
-	</header>
+	</div>
 
 	<!-- Hoja Filtros en celular -->
 	<div class="mt-3 lg:hidden">

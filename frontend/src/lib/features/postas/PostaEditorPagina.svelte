@@ -129,7 +129,7 @@ MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante Ã
 		onaccionVacio={() => goto('/feed')}
 	>
 		<!-- AI / AC / AD -->
-		<header class="flex flex-wrap items-center justify-between gap-3 border-b border-ink-200 pb-4">
+		<div data-cabecera-contenido class="flex flex-wrap items-center justify-between gap-3 border-b border-ink-200 pb-4">
 			<div class="flex min-h-[44px] items-center gap-2" aria-label="Volver y cancelar">
 				<Button variant="ghost" size="sm" onclick={() => void salir()}><Icono nombre="ArrowLeft" /> Volver</Button>
 				<h1 class="font-display text-lg font-semibold text-ink-900">{tituloPagina}</h1>
@@ -155,7 +155,7 @@ MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante Ã
 					{modo === 'editar' ? 'Guardar' : 'Publicar'}
 				</Button>
 			</div>
-		</header>
+		</div>
 
 		<!-- CC / CD -->
 		<div class="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">

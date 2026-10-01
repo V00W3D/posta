@@ -69,8 +69,19 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	}
 
 	let menuAbierto = $state(false);
+	let botonAvatar: HTMLButtonElement | null = null;
+	function cerrarMenu(devolverFoco = false) {
+		menuAbierto = false;
+		if (devolverFoco) botonAvatar?.focus();
+	}
 	function alTeclaVentana(e: KeyboardEvent) {
-		if (e.key === 'Escape') menuAbierto = false;
+		if (e.key === 'Escape' && menuAbierto) cerrarMenu(true);
+	}
+	function alClicVentana(e: MouseEvent) {
+		if (!menuAbierto) return;
+		const el = e.target as HTMLElement | null;
+		if (el?.closest('[data-menu-cuenta]')) return;
+		cerrarMenu(false);
 	}
 
 	async function salir() {
@@ -103,7 +114,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	];
 </script>
 
-<svelte:window onkeydown={alTeclaVentana} />
+<svelte:window onkeydown={alTeclaVentana} onclick={alClicVentana} />
 
 <a
 	href="#contenido"
@@ -117,7 +128,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	<header class="print:hidden sticky top-0 z-nav border-b border-ink-200 bg-paper-raised">
 		<div class="mx-auto flex h-16 max-w-[72rem] items-center gap-3 px-4">
 			<a
-				href={session.autenticado ? '/mapa' : '/'}
+				href={session.autenticado ? '/mapa' : '/feed'}
 				aria-label="Posta, inicio"
 				class="flex h-14 w-14 shrink-0 items-center justify-center font-display text-[22px] font-black tracking-tight text-brand-ink uppercase"
 			>
@@ -167,10 +178,11 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 							{/key}
 						{/if}
 					</a>
-					<div class="relative">
+					<div class="relative" data-menu-cuenta>
 						<button
 							type="button"
-							onclick={() => (menuAbierto = !menuAbierto)}
+							bind:this={botonAvatar}
+							onclick={() => { if (menuAbierto) cerrarMenu(true); else menuAbierto = true; }}
 							aria-haspopup="menu"
 							aria-expanded={menuAbierto}
 							aria-label="Menú de cuenta"
@@ -183,11 +195,11 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 								aria-label="Cuenta"
 								class="absolute right-0 z-menu mt-2 w-[220px] rounded-md bg-paper-raised py-1 shadow-md"
 							>
-								<a href="/cuenta" onclick={() => (menuAbierto = false)} class="block px-4 py-2.5 hover:bg-ink-100">Mi perfil</a>
-								<a href="/guardados" onclick={() => (menuAbierto = false)} class="block px-4 py-2.5 hover:bg-ink-100">Guardados</a>
-								<a href="/ajustes" onclick={() => (menuAbierto = false)} class="block px-4 py-2.5 hover:bg-ink-100">Ajustes</a>
+								<a href="/cuenta" onclick={() => cerrarMenu(false)} class="block px-4 py-2.5 hover:bg-ink-100">Mi perfil</a>
+								<a href="/guardados" onclick={() => cerrarMenu(false)} class="block px-4 py-2.5 hover:bg-ink-100">Guardados</a>
+								<a href="/ajustes" onclick={() => cerrarMenu(false)} class="block px-4 py-2.5 hover:bg-ink-100">Ajustes</a>
 								{#if session.rol === 'admin'}
-									<a href="/admin" onclick={() => (menuAbierto = false)} class="block px-4 py-2.5 hover:bg-ink-100">Panel admin</a>
+									<a href="/admin" onclick={() => cerrarMenu(false)} class="block px-4 py-2.5 hover:bg-ink-100">Panel admin</a>
 								{/if}
 								<hr class="my-1 border-ink-200" />
 								<button

@@ -155,7 +155,7 @@
 	<div class="min-h-0 flex-1 overflow-y-auto">
 		<div class="mx-auto flex w-[95%] max-w-6xl flex-col gap-4 py-4">
 			<!-- AI · AC · AD: título+contador, chips de categoría, orden -->
-			<header class="rounded-none border-2 border-ink-700 bg-paper p-4">
+			<div data-cabecera-contenido class="rounded-none border-2 border-ink-700 bg-paper p-4">
 				<div class="flex flex-wrap items-center gap-3">
 					<h1 class="font-display text-lg font-bold text-ink-900">
 						GUARDADOS{#if session.autenticado && !cargando} ({lista.length}{hayMas ? '+' : ''}){/if}
@@ -191,7 +191,7 @@
 						</select>
 					</label>
 				</div>
-			</header>
+			</div>
 
 			{#if !session.autenticado && !cargando}
 				<EstadoVista

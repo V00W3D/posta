@@ -222,7 +222,7 @@
 
 <div class="grid min-h-dvh grid-rows-[auto_1fr_auto]">
 	<!-- AI · AC · AD -->
-	<header class="grid grid-cols-[1fr_auto_1fr] items-center px-4 py-3">
+	<div data-cabecera-contenido class="grid grid-cols-[1fr_auto_1fr] items-center px-4 py-3">
 		<div aria-label="Posta, inicio" class="justify-self-start font-display text-lg font-bold text-brand">posta</div>
 		<p aria-label="Paso 2 de 2" class="flex items-center gap-2 text-caption text-ink-600">
 			Paso 2 de 2
@@ -234,7 +234,7 @@
 		<div class="justify-self-end">
 			<Button variant="ghost" size="sm" onclick={salir} loading={cargandoSalir}>Cerrar sesión</Button>
 		</div>
-	</header>
+	</div>
 
 	<!-- CI · CC · CD -->
 	<main class="grid grid-cols-[1fr_auto_1fr] items-start px-4">

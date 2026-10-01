@@ -111,7 +111,7 @@
 	{@const d = doc.data}
 	<div class="legal">
 		<!-- AI · AC · AD -->
-		<header class="legal-cabecera">
+		<div data-cabecera-contenido class="legal-cabecera">
 			<a
 				href={session.autenticado ? '/mapa' : '/'}
 				aria-label="Posta, inicio"
@@ -131,7 +131,7 @@
 					<a href="/login" class="legal-boton legal-boton--fuerte">Ingresar</a>
 				{/if}
 			</div>
-		</header>
+		</div>
 
 		<!-- Acordeón móvil -->
 		<details class="legal-acordeon">

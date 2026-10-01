@@ -71,7 +71,7 @@
 
 <div class="mx-auto w-full max-w-6xl px-3 py-4">
 	<!-- AI · AC · AD -->
-	<header class="flex flex-wrap items-center gap-3">
+	<div data-cabecera-contenido class="flex flex-wrap items-center gap-3">
 		<h1 class="font-display text-xl font-bold text-ink-900">AJUSTES</h1>
 		<div class="mx-auto w-full max-w-sm sm:w-auto sm:flex-1">
 			<label class="sr-only" for="buscar-ajuste">Buscar un ajuste</label>
@@ -92,7 +92,7 @@
 				<span class="font-bold text-green-700"><Icono nombre="Check" /> Guardado</span>
 			{/if}
 		</div>
-	</header>
+	</div>
 
 	<div class="mt-4 flex items-start gap-6">
 		<!-- CI: menú 220px -->

@@ -228,12 +228,12 @@
 
 <div class="flex min-h-dvh flex-col bg-paper" use:swipeAuth={'/register'}>
 	<!-- AI / AC / AD -->
-	<header class="mx-auto grid w-full max-w-6xl grid-cols-[1fr_auto] items-center px-4 py-4">
+	<div data-cabecera-contenido class="mx-auto grid w-full max-w-6xl grid-cols-[1fr_auto] items-center px-4 py-4">
 		<a href="/" class="font-display text-2xl tracking-tight" aria-label="Posta, inicio">posta</a>
 		<p class="text-body text-ink-600">
 			¿Ya tenés cuenta? <a href="/login" class="font-semibold underline hover:text-brand">Ingresar</a>
 		</p>
-	</header>
+	</div>
 
 	<!-- CI / CC (CD vacía) -->
 	<main class="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 pb-8 lg:flex-row">
