@@ -7390,16 +7390,16 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-03]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: edb52aa
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # INFRA-14 — Variables de entorno validadas
@@ -12554,4 +12554,5 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`); el aut
 - [ ] **PREG-01** · FUND-05 dice "máximo `limit` de 50" pero el código usa topes por base (feed 20/50, cartelera 100/200, admin 20/100) con tests vigentes: ¿se enmienda la card a topes por base o se unifica todo a 50?
 - [ ] **PREG-02** · GRUP-06 lista el rol `moderador` pero el código solo tiene `owner/admin/miembro` (fundador=owner): ¿se agrega `moderador` con migración o se enmienda la card?
 - [ ] **PREG-03** · MOD-01 dice `objeto_tipo: usuario` pero el código/shared usan `perfil`: ¿se enmienda la card a `perfil` o se agrega alias `usuario`?
+- [ ] **PREG-04** · DIS-02 fija micro en 11px pero DIS-08 exige mínimo 12px (micro=caption=0.75rem=12px): ¿micro queda en 11px o en 12px?
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->
