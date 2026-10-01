@@ -11,7 +11,7 @@ import { users } from '../src/schema.ts';
 import { eq } from 'drizzle-orm';
 
 const j = (b: unknown) => JSON.stringify(b);
-const TEL = '+549381555000';
+const TEL = `+549381555${String(Math.floor(Math.random() * 900) + 100)}`;
 
 describe.skipIf(!HAS_DB)('AUTH-09 phone', () => {
 	test('CA-AUTH-09-01: ciclo completo de envío y confirmación por teléfono', async () => {
