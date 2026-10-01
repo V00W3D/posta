@@ -7,6 +7,8 @@ export interface IdemGuardada {
 	cuerpo: string;
 	location: string | null;
 	status: number;
+	/** Huella del body (sha-256 hex); ausente = key vieja, se reusa sin comparar. */
+	huella?: string | null;
 }
 
 // Un almacén cuenta ventanas de rate-limit y guarda respuestas idempotentes.
@@ -74,7 +76,8 @@ export function memIdemBuscar(userId: string, key: string): IdemGuardada | null 
 		memIdem.delete(`${userId}:${key}`);
 		return null;
 	}
-	return { cuerpo: e.cuerpo, location: e.location, status: e.status };
+	const sinHuella: IdemGuardada = { cuerpo: e.cuerpo, location: e.location, status: e.status };
+	return e.huella != null ? { ...sinHuella, huella: e.huella } : sinHuella;
 }
 
 export function memIdemGuardar(userId: string, key: string, v: IdemGuardada): void {
@@ -146,23 +149,25 @@ export class ContadoresPg implements Contadores {
 
 	async idemBuscar(userId: string, key: string): Promise<IdemGuardada | null> {
 		const { pool } = await import('../config/pgsql.ts');
-		const cur = await pool()`SELECT cuerpo, location, status, creada_ms FROM idem_claves WHERE user_id = ${userId} AND key = ${key}`;
-		const e = cur[0] as { cuerpo: string; location: string | null; status: number; creada_ms: string } | undefined;
+		const cur = await pool()`SELECT cuerpo, location, status, huella, creada_ms FROM idem_claves WHERE user_id = ${userId} AND key = ${key}`;
+		const e = cur[0] as { cuerpo: string; location: string | null; status: number; huella: string | null; creada_ms: string } | undefined;
 		if (!e) return null;
 		if (Date.now() - Number(e.creada_ms) >= IDEM_TTL_MS) {
 			await pool()`DELETE FROM idem_claves WHERE user_id = ${userId} AND key = ${key}`;
 			return null;
 		}
-		return { cuerpo: e.cuerpo, location: e.location, status: e.status };
+		const out: IdemGuardada = { cuerpo: e.cuerpo, location: e.location, status: e.status };
+		if (e.huella != null) out.huella = e.huella;
+		return out;
 	}
 
 	async idemGuardar(userId: string, key: string, v: IdemGuardada): Promise<void> {
 		const { pool } = await import('../config/pgsql.ts');
 		const ahora = Date.now();
 		await pool()`DELETE FROM idem_claves WHERE ${ahora} - creada_ms >= ${IDEM_TTL_MS}`;
-		await pool()`INSERT INTO idem_claves (user_id, key, cuerpo, location, status, creada_ms)
-			VALUES (${userId}, ${key}, ${v.cuerpo}, ${v.location}, ${v.status}, ${ahora})
-			ON CONFLICT (user_id, key) DO UPDATE SET cuerpo = ${v.cuerpo}, location = ${v.location}, status = ${v.status}, creada_ms = ${ahora}`;
+		await pool()`INSERT INTO idem_claves (user_id, key, cuerpo, location, status, huella, creada_ms)
+			VALUES (${userId}, ${key}, ${v.cuerpo}, ${v.location}, ${v.status}, ${v.huella ?? null}, ${ahora})
+			ON CONFLICT (user_id, key) DO UPDATE SET cuerpo = ${v.cuerpo}, location = ${v.location}, status = ${v.status}, huella = ${v.huella ?? null}, creada_ms = ${ahora}`;
 	}
 }
 

@@ -5,7 +5,7 @@
 
 import { RegisterInput } from '../contracts/register.ts';
 import { registrar } from '../services/register.ts';
-import { idempotente } from '../../../utils/idempotencia.ts';
+import { idempotente, huellaDe } from '../../../utils/idempotencia.ts';
 import { handler } from '../../../utils/handlers.ts';
 
 // Crea la cuenta (sin sesión); 201 {user_id} + Location: /admin/users/{id}.
@@ -14,10 +14,15 @@ import { handler } from '../../../utils/handlers.ts';
 export const registerHandler = handler({
 	body: RegisterInput,
 	handler: async (c, { body }) => {
-		return idempotente(c, 'register', async () => {
+		return idempotente(
+			c,
+			'register',
+			async () => {
 			const userId = await registrar(body);
 			const cuerpo = JSON.stringify({ user_id: userId });
 			return { cuerpo, location: `/admin/users/${userId}`, status: 201 };
-		});
+		},
+			huellaDe(body)
+		);
 	},
 });

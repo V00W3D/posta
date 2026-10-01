@@ -476,8 +476,8 @@ Una escritura enviada con `Idempotency-Key` produce un solo efecto aunque se rep
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-06-01** · Test: dos peticiones con la misma clave crean una sola posta. (CU-FUND-06-01)
-- [ ] **CA-FUND-06-02** · Test: misma clave con body distinto da 422. (CU-FUND-06-01)
+- [x] **CA-FUND-06-01** · Test: dos peticiones con la misma clave crean una sola posta. (CU-FUND-06-01) — evidencia: backend/tests/fund06-idempotencia.test.ts, prueba "CA-FUND-06-01" (mismo id + Location, una sola fila en feed)
+- [x] **CA-FUND-06-02** · Test: misma clave con body distinto da 422. (CU-FUND-06-01) — evidencia: backend/tests/fund06-idempotencia.test.ts, pruebas "CA-FUND-06-02" (POST /postas) y "CA-FUND-06-02 (register)" (POST /register)
 
 <!-- CARD-END id=FUND-06 -->
 

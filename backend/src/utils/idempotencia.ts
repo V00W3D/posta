@@ -1,10 +1,11 @@
 // TYPE: Functional
 // ROLE: Idempotencia genérica por Idempotency-Key (reintento seguro sin duplicar efectos).
 // RESPONSIBILITY: Normalizar la key, reusar la respuesta guardada y envolver cualquier producción.
-// MAIN OPERATION: idempotente(c, userId, producir) — sin key ejecuta directo; con key reusa el cuerpo+status.
+// MAIN OPERATION: idempotente(c, userId, producir, huella?) — sin key ejecuta directo; con key reusa o 422 si la huella cambió.
 
 import type { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
+import { createHash } from 'node:crypto';
 import { contadores, memIdemBuscar, memIdemGuardar, memReset } from './contadores.ts';
 
 // Registro en el almacén Contadores con TTL de 24 h (memoria por defecto,
@@ -28,8 +29,16 @@ export function claveIdempotente(raw: string | null | undefined): string | null 
 export function idemBuscar(
 	userId: string,
 	key: string
-): { cuerpo: string; location: string | null; status: number } | null {
-	return memIdemBuscar(userId, key);
+): { cuerpo: string; location: string | null; status: number; huella?: string } | null {
+	const e = memIdemBuscar(userId, key);
+	if (!e) return null;
+	const out: { cuerpo: string; location: string | null; status: number; huella?: string } = {
+		cuerpo: e.cuerpo,
+		location: e.location,
+		status: e.status
+	};
+	if (e.huella != null) out.huella = e.huella;
+	return out;
 }
 
 export function idemGuardar(
@@ -37,9 +46,10 @@ export function idemGuardar(
 	key: string,
 	cuerpo: string,
 	location: string | null,
-	status: number
+	status: number,
+	huella?: string
 ): void {
-	memIdemGuardar(userId, key, { cuerpo, location, status });
+	memIdemGuardar(userId, key, huella == null ? { cuerpo, location, status } : { cuerpo, location, status, huella });
 }
 
 /** Solo para tests. */
@@ -64,27 +74,43 @@ export async function idemGuardarAsync(
 	key: string,
 	cuerpo: string,
 	location: string | null,
-	status: number
+	status: number,
+	huella?: string
 ): Promise<void> {
 	try {
-		await contadores().idemGuardar(userId, key, { cuerpo, location, status });
+		await contadores().idemGuardar(
+			userId,
+			key,
+			huella == null ? { cuerpo, location, status } : { cuerpo, location, status, huella }
+		);
 	} catch {
 		// Sin almacén no se guarda el reintento; la respuesta ya se produjo.
 	}
 }
 
+/** Huella del body para detectar reintento con otro contenido (misma key = 422). */
+export function huellaDe(valor: unknown): string {
+	return createHash('sha256').update(JSON.stringify(valor) ?? 'null', 'utf8').digest('hex');
+}
+
 // Envuelve una producción con Idempotency-Key: sin key ejecuta directo; con key
 // el reintento devuelve el mismo status, cuerpo y Location sin repetir el efecto.
+// Misma key con huella distinta (body cambiado): 422 sin ejecutar.
 // `producir` devuelve el cuerpo ya serializado (para reusar byte a byte).
 export async function idempotente(
 	c: Context,
 	userId: string,
-	producir: () => Promise<{ cuerpo: string; location?: string | null; status?: number }>
+	producir: () => Promise<{ cuerpo: string; location?: string | null; status?: number }>,
+	huella?: string
 ): Promise<Response> {
 	const key = claveIdempotente(c.req.header('Idempotency-Key'));
 	if (key) {
 		const previa = await idemBuscarAsync(userId, key);
 		if (previa) {
+			if (huella != null && previa.huella != null && previa.huella !== huella)
+				throw new HTTPException(422, {
+					message: 'Datos inválidos: la Idempotency-Key ya se usó con otro contenido'
+				});
 			if (previa.location) c.header('Location', previa.location);
 			c.header('Content-Type', 'application/json');
 			return c.body(previa.cuerpo, previa.status as 200);
@@ -92,7 +118,15 @@ export async function idempotente(
 	}
 	const r = await producir();
 	const status = r.status ?? 200;
-	if (key) await idemGuardarAsync(userId, key, r.cuerpo, r.location ?? null, status);
+	if (key)
+		await idemGuardarAsync(
+			userId,
+			key,
+			r.cuerpo,
+			r.location ?? null,
+			status,
+			huella
+		);
 	if (r.location) c.header('Location', r.location);
 	c.header('Content-Type', 'application/json');
 	return c.body(r.cuerpo, status as 200);

@@ -511,6 +511,7 @@ export const idemClaves = pgTable('idem_claves', {
 	cuerpo: text('cuerpo').notNull(),
 	location: text('location'),
 	status: integer('status').notNull(),
+	huella: text('huella'),
 	creadaMs: bigint('creada_ms', { mode: 'number' }).notNull()
 });
 

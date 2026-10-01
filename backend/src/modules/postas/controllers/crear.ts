@@ -5,7 +5,7 @@
 
 import { usuarioDe } from '../../auth/guard.ts';
 import { CrearPostaInput } from 'posta-shared';
-import { idempotente } from '../../../utils/idempotencia.ts';
+import { idempotente, huellaDe } from '../../../utils/idempotencia.ts';
 import { publicarPosta } from '../services/crear.ts';
 import { handler } from '../../../utils/handlers.ts';
 
@@ -30,12 +30,18 @@ export const crear = handler({
 	body: CrearPostaInput,
 	handler: async (c, { body }) => {
 		const me = usuarioDe(c);
-		return idempotente(c, me.userId, async () => {
+		const huella = huellaDe(body);
+		return idempotente(
+			c,
+			me.userId,
+			async () => {
 			const { cuerpo, location } = await publicarPosta(me.userId, {
 				...(body as Record<string, unknown>),
 				...extraPrecioLugar(await c.req.json().catch(() => ({})))
 			} as unknown as Parameters<typeof publicarPosta>[1]);
 			return { cuerpo, location, status: 201 };
-		});
+		},
+			huella
+		);
 	},
 });
