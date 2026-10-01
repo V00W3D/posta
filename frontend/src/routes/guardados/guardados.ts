@@ -1,11 +1,14 @@
 // TYPE: Functional
-// ROLE: Lógica pura de /guardados (UI-14): filtro, orden y vencen-pronto.
+// ROLE: Lógica pura de /guardados (UI-22): filtro, orden, vencen-pronto y quitadas.
 // RESPONSIBILITY: Filtrar por categoría, ordenar y recortar las que vencen.
 // MAIN OPERATION: filtrarGuardados + ordenarGuardados + vencenPronto.
 
 import { porVencer, type Posta } from '$lib/domain/posta';
 
 export type OrdenGuardados = 'recientes' | 'vencen-pronto';
+
+/** Ventana de Deshacer tras quitar una guardada (CU-UI-22-01: 5 s). */
+export const DESHACER_MS = 5000;
 
 /** Filtra por categoría; 'todas' (o vacía) no filtra. Puro y testeable. */
 export function filtrarGuardados(lista: Posta[], categoria: string): Posta[] {
@@ -34,4 +37,27 @@ export function ordenarGuardados(lista: Posta[], orden: OrdenGuardados): Posta[]
 /** Guardadas que vencen en menos de 3 días (columna CD "Vencen pronto"). */
 export function vencenPronto(lista: Posta[]): Posta[] {
 	return lista.filter((p) => porVencer(p));
+}
+
+/** Saca una quitada de la lista y devuelve su índice (-1 si no estaba). Puro y testeable. */
+export function quitarDeLista(lista: Posta[], id: string): { resto: Posta[]; indice: number } {
+	const indice = lista.findIndex((x) => x.id === id);
+	if (indice < 0) return { resto: [...lista], indice: -1 };
+	return { resto: lista.filter((x) => x.id !== id), indice };
+}
+
+/** Repone una posta en su posición original (Deshacer). Puro y testeable. */
+export function reponerEnIndice(lista: Posta[], posta: Posta, indice: number): Posta[] {
+	const copia = [...lista];
+	copia.splice(Math.min(Math.max(indice, 0), copia.length), 0, posta);
+	return copia;
+}
+
+/**
+ * Tarjeta gris «Este papelito ya no está» (CU-UI-22-01): la posta borrada o
+ * no visible no llega del GET /cuenta/guardados; la que llega marcada como
+ * no disponible se pinta gris con Quitar en vez de papelito.
+ */
+export function esGris(p: Posta): boolean {
+	return p.disponible === false;
 }

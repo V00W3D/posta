@@ -2,7 +2,7 @@
 <script lang="ts">
 	/**
 	 * @component Page
-	 * @description Mis guardadas (UI-14): contador, chips por categoría,
+	 * @description Mis guardadas (UI-22): contador, chips por categoría,
 	 *              orden, rejilla de 2 columnas con Quitar visible y columna
 	 *              "Vencen pronto". Quitar ofrece Deshacer durante 5 s.
 	 */
@@ -19,10 +19,9 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import { ERRORES, caida } from '$lib/voz/mensajes';
 	import type { Posta } from '$lib/domain/posta';
-	import { filtrarGuardados, ordenarGuardados, vencenPronto, type OrdenGuardados } from './guardados';
+	import { filtrarGuardados, ordenarGuardados, vencenPronto, quitarDeLista, reponerEnIndice, esGris, DESHACER_MS, type OrdenGuardados } from './guardados';
 
 	const LIMITE = 20;
-	const DESHACER_MS = 5000;
 
 	interface Quitada {
 		posta: Posta;
@@ -81,9 +80,9 @@
 	// Propósito: la quitada sale de la lista pero se puede deshacer 5 s;
 	// pasado ese plazo queda invisible (borrada de la vista).
 	function registrarQuitada(p: Posta) {
-		const indice = lista.findIndex((x) => x.id === p.id);
+		const { resto, indice } = quitarDeLista(lista, p.id);
 		if (indice < 0) return;
-		lista = lista.filter((x) => x.id !== p.id);
+		lista = resto;
 		const timer = setTimeout(() => {
 			quitadas = quitadas.filter((q) => q.posta.id !== p.id);
 		}, DESHACER_MS);
@@ -117,9 +116,7 @@
 		try {
 			await postasApi.guardar(id);
 			const repuesta = { ...q.posta, guardada: true };
-			const copia = [...lista];
-			copia.splice(Math.min(q.indice, copia.length), 0, repuesta);
-			lista = copia;
+			lista = reponerEnIndice(lista, repuesta, q.indice);
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : caida('deshacer'));
 		}
@@ -222,7 +219,7 @@
 						<!-- CC: rejilla de papelitos, 2 columnas -->
 						<div class="grid min-w-0 flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
 							{#each visibles as p (p.id)}
-								{#if p.disponible === false}
+								{#if esGris(p)}
 									<div class="rounded-none border-2 border-ink-300 bg-ink-100 p-4" aria-label="Papelito no disponible">
 										<p class="text-body font-semibold text-ink-500">Este papelito ya no está</p>
 										<Button variant="ghost" onclick={() => void quitar(p)}>
@@ -271,7 +268,7 @@
 								{trayendoMas ? 'Trayendo…' : 'Ver más'}
 							</button>
 						{:else}
-							<p>Ya viste todo</p>
+							<p>Ya viste todo por hoy</p>
 						{/if}
 					</div>
 				{/if}

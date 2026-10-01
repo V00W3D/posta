@@ -1,10 +1,10 @@
 // TYPE: Functional
-// ROLE: Tests de la lógica de /guardados (UI-14).
-// RESPONSIBILITY: Cubrir filtro por categoría, orden y vencen-pronto sin DOM.
+// ROLE: Tests de la lógica de /guardados (UI-22).
+// RESPONSIBILITY: Cubrir filtro, orden, vencen-pronto, quitadas y tarjeta gris sin DOM.
 // MAIN OPERATION: Suite vitest de guardados.ts.
 
 import { describe, expect, it } from 'vitest';
-import { filtrarGuardados, ordenarGuardados, vencenPronto } from './guardados';
+import { filtrarGuardados, ordenarGuardados, vencenPronto, quitarDeLista, reponerEnIndice, esGris, DESHACER_MS } from './guardados';
 import type { Posta } from '$lib/domain/posta';
 
 function posta(parcial: Partial<Posta> & { id: string }): Posta {
@@ -65,5 +65,35 @@ describe('vencenPronto', () => {
 		const l = posta({ id: 'l', expires_at: new Date(Date.now() + 10 * 864e5).toISOString() });
 		const r = posta({ id: 'r', resolved: true, expires_at: new Date(Date.now() + 864e5).toISOString() });
 		expect(vencenPronto([p, l, r]).map((x) => x.id)).toEqual(['p']);
+	});
+});
+
+describe('quitadas (CA-UI-22-01)', () => {
+	it('la ventana de Deshacer dura 5 s', () => {
+		expect(DESHACER_MS).toBe(5000);
+	});
+	it('quitarDeLista saca y devuelve el índice original', () => {
+		const lista = [posta({ id: 'a' }), posta({ id: 'b' }), posta({ id: 'c' })];
+		const { resto, indice } = quitarDeLista(lista, 'b');
+		expect(indice).toBe(1);
+		expect(resto.map((p) => p.id)).toEqual(['a', 'c']);
+	});
+	it('quitarDeLista con id ausente no toca nada', () => {
+		const lista = [posta({ id: 'a' })];
+		const { resto, indice } = quitarDeLista(lista, 'z');
+		expect(indice).toBe(-1);
+		expect(resto.map((p) => p.id)).toEqual(['a']);
+	});
+	it('reponerEnIndice deshace en la posición original', () => {
+		const b = posta({ id: 'b' });
+		const resto = [posta({ id: 'a' }), posta({ id: 'c' })];
+		expect(reponerEnIndice(resto, b, 1).map((p) => p.id)).toEqual(['a', 'b', 'c']);
+	});
+});
+
+describe('tarjeta gris (CA-UI-22-02)', () => {
+	it('solo la no disponible va a gris; la borrada no llega del GET', () => {
+		expect(esGris(posta({ id: 'g', disponible: false }))).toBe(true);
+		expect(esGris(posta({ id: 'ok' }))).toBe(false);
 	});
 });
