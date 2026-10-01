@@ -9528,11 +9528,11 @@ tipo: pantalla
 alcance: TFI
 horas: 0.5
 depende_de: [AUTH-10, DIS-23, DIS-08]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -9577,7 +9577,7 @@ Formulario de un campo (email) que pide el enlace de recuperación.
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-05-01** · Test: el aviso es idéntico exista o no el email. (CU-UI-05-01)
+- [x] **CA-UI-05-01** · Test: el aviso es idéntico exista o no el email. (CU-UI-05-01) — evidencia: frontend/src/tests/recovery-ui.test.ts, prueba "CA-UI-05-01" (mock http.post 200 en ambos emails → misma ruta canónica `/account-recovery` + aviso fijo idéntico; `bun run verify` verde 01/10/2026)
 
 <!-- CARD-END id=UI-05 -->
 
@@ -9590,11 +9590,11 @@ tipo: pantalla
 alcance: TFI
 horas: 0.5
 depende_de: [AUTH-11, DIS-23, DIS-08]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
