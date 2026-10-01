@@ -60,6 +60,7 @@ export async function listarMensajes(
 			id: postaMensajes.id,
 			author_id: postaMensajes.authorId,
 			cuerpo: postaMensajes.cuerpo,
+			editado_at: postaMensajes.editadoAt,
 			created_at: postaMensajes.createdAt
 		})
 		.from(postaMensajes)
@@ -90,6 +91,7 @@ export async function crearMensaje(
 			id: postaMensajes.id,
 			author_id: postaMensajes.authorId,
 			cuerpo: postaMensajes.cuerpo,
+			editado_at: postaMensajes.editadoAt,
 			created_at: postaMensajes.createdAt
 		});
 	const msg = ins[0];

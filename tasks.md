@@ -4608,11 +4608,11 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [POST-16]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -4650,7 +4650,7 @@ El autor del mensaje puede editarlo durante 15 minutos y borrarlo siempre.
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-17-01** · Test: edición dentro y fuera de los 15 minutos; borrar ajeno da 403. (CU-POST-17-01)
+- [x] **CA-POST-17-01** · Test: edición dentro y fuera de los 15 minutos; borrar ajeno da 403. (CU-POST-17-01) — evidencia: backend/tests/post17-mensajes-editar.test.ts, prueba "CA-POST-17-01" (PATCH en ventana 200 con editado_at + listado con marca, ajeno 403, fuera de plazo 400, DELETE ajeno 403/propio 204; gap: listar/crear no exponían editado_at, corregido en services/mensajes.ts)
 
 <!-- CARD-END id=POST-17 -->
 
@@ -4828,11 +4828,11 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [POST-20]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
