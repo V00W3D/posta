@@ -104,6 +104,8 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'POST', p: '/solicitudes/:username/rechazar' },
 	{ m: 'POST', p: '/usuarios/:username/cercano' },
 	{ m: 'DELETE', p: '/usuarios/:username/cercano' },
+	{ m: 'PUT', p: '/me/cercanos/:username' },
+	{ m: 'DELETE', p: '/me/cercanos/:username' },
 	{ m: 'POST', p: '/usuarios/:username/bloquear' },
 	{ m: 'DELETE', p: '/usuarios/:username/bloquear' },
 	{ m: 'POST', p: '/usuarios/:username/silenciar' },

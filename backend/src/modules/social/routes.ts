@@ -85,6 +85,8 @@ export function socialRoutes(): Hono {
 	app.get('/usuarios/:username/vinculo', ...estadoHandler);
 	app.post('/usuarios/:username/cercano', exigirOrigen, requerirSesion, limitar('seguir'), ...cercanoHandler);
 	app.delete('/usuarios/:username/cercano', exigirOrigen, requerirSesion, ...quitarCercanoHandler);
+	app.put('/me/cercanos/:username', exigirOrigen, requerirSesion, limitar('seguir'), ...cercanoHandler); // SOC-04: canónica de la card.
+	app.delete('/me/cercanos/:username', exigirOrigen, requerirSesion, ...quitarCercanoHandler); // SOC-04: canónica de la card.
 	app.post('/usuarios/:username/bloquear', exigirOrigen, requerirSesion, ...handler({ params: UsernameParam, handler: async (c, { params }) => { await bloquear(usuarioDe(c).userId, params.username); return c.json({ estado: 'bloqueado' }, 200); } }));
 	app.delete('/usuarios/:username/bloquear', exigirOrigen, requerirSesion, ...handler({ params: UsernameParam, handler: async (c, { params }) => { await desbloquear(usuarioDe(c).userId, params.username); return c.body(null, 204); } }));
 	app.post('/usuarios/:username/silenciar', exigirOrigen, requerirSesion, ...handler({ params: UsernameParam, handler: async (c, { params }) => { await silenciar(usuarioDe(c).userId, params.username); return c.json({ estado: 'silenciado' }, 200); } }));

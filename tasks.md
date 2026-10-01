@@ -5116,11 +5116,11 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [SOC-02]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -5157,7 +5157,7 @@ Los cercanos son una lista de confianza privada: solo quien la arma la ve. Solo 
 
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-04-01** · Test: marcar sin seguir da 400 y no notifica. (CU-SOC-04-01)
+- [x] **CA-SOC-04-01** · Test: marcar sin seguir da 400 y no notifica. (CU-SOC-04-01) — evidencia: backend/tests/soc04-cercanos.test.ts, prueba "CA-SOC-04-01 marcar sin seguir da 400 y no notifica" (PUT /me/cercanos/:username sin seguir→400, destino sin notificaciones; con seguir→200 sin aviso tipo *cercan*; DELETE→204)
 
 <!-- CARD-END id=SOC-04 -->
 
