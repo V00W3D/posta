@@ -5447,11 +5447,11 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [SOC-09, SOC-05, PRIV-04, FUND-11]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -6551,11 +6551,11 @@ tipo: servicio
 alcance: Ext
 horas: 1
 depende_de: [MED-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -6587,7 +6587,7 @@ Reencoda a WebP, elimina metadatos EXIF (incluida la ubicación) y genera dos ta
 
 ## Criterios de aceptación
 
-- [ ] **CA-MED-02-01** · Test: el archivo guardado no conserva EXIF. (CU-MED-02-01)
+- [x] **CA-MED-02-01** · Test: el archivo guardado no conserva EXIF. (CU-MED-02-01) — evidencia: backend/tests/med02-procesado.test.ts, prueba "CA-MED-02-01" (JPEG 1600px con EXIF orientación+GPS → ambas variantes WebP RIFF sin exif/icc, mini ≤256, normal ≤1280)
 
 <!-- CARD-END id=MED-02 -->
 
