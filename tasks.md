@@ -1033,11 +1033,11 @@ tipo: api
 alcance: TFI
 horas: 1.5
 depende_de: [FUND-01, FUND-02, FUND-03, FUND-04, FUND-11, MAPA-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -1112,11 +1112,11 @@ tipo: api
 alcance: TFI
 horas: 1.5
 depende_de: [FUND-01, FUND-02, FUND-11]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -1173,10 +1173,10 @@ Verifica credenciales de usuario o email y contraseña, y abre una sesión en un
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-02-01** · Test: usuario inexistente y clave incorrecta dan el mismo 401 y tiempos comparables. (CU-AUTH-02-01)
-- [ ] **CA-AUTH-02-02** · Test: `recordarme` fija la duración de la cookie. (CU-AUTH-02-01)
-- [ ] **CA-AUTH-02-03** · Test: suspendida con clave correcta da 403; con incorrecta da 401. (CU-AUTH-02-01)
-- [ ] **CA-AUTH-02-04** · Test: el límite devuelve 429 con `Retry-After`. (CU-AUTH-02-01)
+- [x] **CA-AUTH-02-01** · Test: usuario inexistente y clave incorrecta dan el mismo 401 y tiempos comparables. (CU-AUTH-02-01) — evidencia: backend/tests/auth02-login.test.ts, prueba "CA-AUTH-02-01" (mismo code+message, sin oráculo, dummy Argon2 activo)
+- [x] **CA-AUTH-02-02** · Test: `recordarme` fija la duración de la cookie. (CU-AUTH-02-01) — evidencia: backend/tests/auth02-login.test.ts, prueba "CA-AUTH-02-02" (sin recordarme sin Max-Age, con recordarme Max-Age=2592000, canónica /auth/login + alias /login, 200 sin token con email_verificado)
+- [x] **CA-AUTH-02-03** · Test: suspendida con clave correcta da 403; con incorrecta da 401. (CU-AUTH-02-01) — evidencia: backend/tests/auth02-login.test.ts, prueba "CA-AUTH-02-03" (mala clave 401 genérico, buena 403 code suspendida con motivo)
+- [x] **CA-AUTH-02-04** · Test: el límite devuelve 429 con `Retry-After`. (CU-AUTH-02-01) — evidencia: backend/tests/auth02-login.test.ts, prueba "CA-AUTH-02-04" (política login agota a 429 con retry-after, libera con reset)
 
 <!-- CARD-END id=AUTH-02 -->
 

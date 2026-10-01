@@ -17,7 +17,9 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'GET', p: '/metricas' },
 	{ m: 'GET', p: '/openapi.json' },
 	{ m: 'POST', p: '/register', publica: true },
-	{ m: 'POST', p: '/login', publica: true },
+	{ m: 'POST', p: '/auth/register', publica: true }, // AUTH-01: canónica de la card (usuario+parcela+sesión).
+	{ m: 'POST', p: '/login', publica: true }, // alias de compat (canónica: /auth/login).
+	{ m: 'POST', p: '/auth/login', publica: true }, // AUTH-02: canónica de la card.
 	{ m: 'GET', p: '/auth/me' },
 	{ m: 'POST', p: '/logout', publica: true }, // AUTH-07: idempotente, siempre 200 (con o sin sesión).
 	{ m: 'POST', p: '/auth/verify/email/send' },
@@ -246,7 +248,7 @@ describe('conformidad (db)', () => {
 
 	gate('mutaciones públicas: lista explícita y justificada (CA-FUND-13-01)', async () => {
 		// register/login/recovery son pre-sesión; logout es idempotente (AUTH-07: siempre 200).
-		const esperadas = new Set(['POST /register', 'POST /login', 'POST /logout', 'POST /recovery/request', 'POST /account-recovery', 'POST /recovery/reset', 'POST /account-recovery/reset']);
+		const esperadas = new Set(['POST /register', 'POST /auth/register', 'POST /login', 'POST /auth/login', 'POST /logout', 'POST /recovery/request', 'POST /account-recovery', 'POST /recovery/reset', 'POST /account-recovery/reset']);
 		const publicas = new Set(REGISTRO.filter((r) => r.publica).map((r) => clave(r.m, r.p)));
 		expect(publicas).toEqual(esperadas);
 	});

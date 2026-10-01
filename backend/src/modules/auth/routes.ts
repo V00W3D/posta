@@ -10,6 +10,7 @@ import { perfilEditarHandler } from './controllers/perfil.ts';
 
 import { Hono } from 'hono';
 import { registerHandler } from './controllers/register.ts';
+import { registerAuthHandler } from './controllers/register-auth.ts';
 import { loginHandler } from './controllers/login.ts';
 import { logoutHandler } from './controllers/logout.ts';
 import { meHandler } from './controllers/me.ts';
@@ -24,7 +25,9 @@ import { datosDescargarHandler, datosPedirHandler } from '../privacidad/datos-ro
 export function authRoutes(): Hono {
 	const app = new Hono();
 	app.post('/register', exigirOrigen, limitar('register'), ...registerHandler);
-	app.post('/login', exigirOrigen, limitar('login'), ...loginHandler);
+	app.post('/auth/register', exigirOrigen, limitar('register'), ...registerAuthHandler);
+	app.post('/login', exigirOrigen, limitar('login'), ...loginHandler); // alias de compat: canónica /auth/login (AUTH-02).
+	app.post('/auth/login', exigirOrigen, limitar('login'), ...loginHandler); // AUTH-02: ruta canónica de la card.
 	app.get('/auth/me', requerirSesion, ...meHandler);
 	app.post('/logout', exigirOrigen, ...logoutHandler);
 	app.post(
