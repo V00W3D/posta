@@ -2828,11 +2828,11 @@ tipo: cliente
 alcance: TFI
 horas: 1
 depende_de: [MAPA-03, MAPA-06]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -2865,8 +2865,8 @@ El cliente pide solo los rectángulos que entran en pantalla, con caché y esper
 
 ## Criterios de aceptación
 
-- [ ] **CA-MAPA-07-01** · Test: una zona ya cargada no se vuelve a pedir. (CU-MAPA-07-01)
-- [ ] **CA-MAPA-07-02** · Test: el fallo de una zona muestra el aviso y no rompe el lienzo. (CU-MAPA-07-01)
+- [x] **CA-MAPA-07-01** · Test: una zona ya cargada no se vuelve a pedir. (CU-MAPA-07-01) — evidencia: frontend/src/tests/ciudad.test.ts "CA-MAPA-07-01" (DEBOUNCE_MS=150, 2da llamada mismo rect no repeate pedir)
+- [x] **CA-MAPA-07-02** · Test: el fallo de una zona muestra el aviso y no rompe el lienzo. (CU-MAPA-07-01) — evidencia: frontend/src/tests/ciudad.test.ts "CA-MAPA-07-02" (cargarRect propaga, CiudadFondo.svelte catch→errorZona con Reintentar, caché intacta)
 
 <!-- CARD-END id=MAPA-07 -->
 
@@ -2879,11 +2879,11 @@ tipo: cliente
 alcance: TFI
 horas: 1
 depende_de: [DIS-16, MAPA-06]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -2918,8 +2918,8 @@ Señalar un cubo lo levanta; hacer clic o tocar lo selecciona y abre su tarjeta.
 
 ## Criterios de aceptación
 
-- [ ] **CA-MAPA-08-01** · Test: clic selecciona y abre la tarjeta; clic en el suelo la cierra. (CU-MAPA-08-01)
-- [ ] **CA-MAPA-08-02** · Test: el área de clic incluye la elevación del cubo. (CU-MAPA-08-01)
+- [x] **CA-MAPA-08-01** · Test: clic selecciona y abre la tarjeta; clic en el suelo la cierra. (CU-MAPA-08-01) — evidencia: frontend/src/tests/mapa08-seleccion.test.ts ("CA-MAPA-08-01": golpear+seleccionarCubo sobre CiudadFondo.svelte alClick→onterreno/onvacio)
+- [x] **CA-MAPA-08-02** · Test: el área de clic incluye la elevación del cubo. (CU-MAPA-08-01) — evidencia: frontend/src/tests/mapa08-seleccion.test.ts ("CA-MAPA-08-02": areaClicCubo con elev 35 cubre franja que base no cubre)
 
 <!-- CARD-END id=MAPA-08 -->
 

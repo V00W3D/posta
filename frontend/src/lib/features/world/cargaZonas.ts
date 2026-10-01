@@ -7,7 +7,7 @@ import type { Rect } from '$lib/features/world/camara';
 import type { Parcela } from '$lib/features/world/api';
 
 export const CHUNK = 4;
-export const DEBOUNCE_MS = 250;
+export const DEBOUNCE_MS = 150;
 
 export function chunkDe(x: number, y: number): string {
 	return `${Math.floor(x / CHUNK)},${Math.floor(y / CHUNK)}`;

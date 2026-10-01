@@ -4,7 +4,7 @@ import { aplicarZoom, ZOOM_SIMPLE } from '$lib/features/world/zoom';
 import { golpear } from '$lib/features/world/hitTest';
 import { EstadoFotos } from '$lib/features/world/cacheFotos';
 import { geometriaCaja } from '$lib/features/world/dibujo';
-import { cargarRect, chunkDe, chunksDeRect } from '$lib/features/world/cargaZonas';
+import { cargarRect, chunkDe, chunksDeRect, DEBOUNCE_MS } from '$lib/features/world/cargaZonas';
 import { paneo, rectVisible } from '$lib/features/world/camara';
 
 describe('ciudad procedural', () => {
@@ -75,5 +75,26 @@ describe('ciudad procedural', () => {
 		const r = await cargarRect({ x0: 0, y0: 0, x1: 1, y1: 1 }, cache, pedir, null, c1.signal);
 		expect(r.abortada).toBe(true);
 		void c2;
+	});
+	it('CA-MAPA-07-01: zona cacheada no se vuelve a pedir', async () => {
+		expect(DEBOUNCE_MS).toBe(150);
+		const cache = new Map();
+		const pedir = vi.fn(async () => [{ username: 'ana', plot: { x: 0, y: 0 }, n_postas: 1 }]);
+		const ctrl = new AbortController();
+		const rect = { x0: 0, y0: 0, x1: 1, y1: 1 };
+		await cargarRect(rect, cache, pedir, null, ctrl.signal);
+		expect(pedir).toHaveBeenCalledTimes(1);
+		await cargarRect(rect, cache, pedir, null, new AbortController().signal);
+		expect(pedir).toHaveBeenCalledTimes(1);
+	});
+	it('CA-MAPA-07-02: fallo de zona se propaga sin romper caché', async () => {
+		const cache = new Map();
+		const pedir = vi.fn(async () => {
+			throw new Error('caida');
+		});
+		await expect(
+			cargarRect({ x0: 0, y0: 0, x1: 1, y1: 1 }, cache, pedir, null, new AbortController().signal)
+		).rejects.toThrow('caida');
+		expect(cache.size).toBe(0);
 	});
 });
