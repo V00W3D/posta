@@ -35,6 +35,7 @@ export interface PostaRow {
 	zone: string | null;
 	regla_resolucion: string;
 	resolved: boolean;
+	resolved_by: string | null;
 	estilo: string;
 	vistas: number;
 	created_at: string;
@@ -71,6 +72,7 @@ function columnasFeed() {
 		zone: postas.zone,
 		regla_resolucion: postas.reglaResolucion,
 		resolved: postas.resolved,
+		resolved_by: postas.resolvedBy,
 		estilo: sql<string>`${postas.estilo}::TEXT`.as('estilo'),
 		vistas: postas.vistas,
 		created_at: postas.createdAt,
@@ -195,6 +197,7 @@ export function postaJson(r: PostaRow, items: unknown[] = []): Record<string, un
 		zone: r.zone,
 		regla_resolucion: r.regla_resolucion,
 		resolved: r.resolved,
+		resolved_by: (r as PostaRow).resolved_by ?? null,
 		estilo,
 		vistas: r.vistas,
 		created_at: r.created_at,

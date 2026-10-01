@@ -4149,7 +4149,7 @@ El autor marca la posta como resuelta según su regla.
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-08-01** · Test: resolver por cada regla, idempotencia y ajena. (CU-POST-08-01)
+- [x] **CA-POST-08-01** · Test: resolver por cada regla, idempotencia y ajena. (CU-POST-08-01) — evidencia: backend/tests/post08-resolver.test.ts (4 reglas + idempotencia + ajena 403; claim resolved_by=adherido; aviso resuelta a adherido/guardador vía SOC-13) + backend/tests/post04-resolver.test.ts (vigencia)
 
 <!-- CARD-END id=POST-08 -->
 

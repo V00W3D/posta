@@ -3,14 +3,14 @@
 // RESPONSIBILITY: Marcar resuelta la posta y avisar a interesados, sin HTTP.
 // MAIN OPERATION: resolverPosta — resuelve (idempotente); falla si (400 expira, 404 inexistente).
 
-import { and, eq, gt, isNull, or } from 'drizzle-orm';
+import { and, asc, eq, gt, isNull, like, or } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
 import { postas } from '../../../schema.ts';
 import { postaDetallePorId, postaJson } from './store.ts';
 
-// SOC-06: avisa a adheridos y guardados (una vez por usuario, sin el autor).
+// SOC-13: avisa a adheridos y guardados (una vez por usuario, sin el autor).
 export async function notificarResuelta(postaId: string): Promise<void> {
 	try {
 		const { postaInteracciones, postas: tablaPostas } = await import('../../../schema.ts');
@@ -27,11 +27,8 @@ export async function notificarResuelta(postaId: string): Promise<void> {
 	} catch { /* resolver ya quedó; el aviso es secundario */ }
 }
 
-// INFRA-02 NO existe: la purga de vencidas la hará un job diario.
-// Por ahora las vencidas solo se ocultan (feed/mapa/búsqueda), no se borran.
-
-// PENDIENTE confirmar (POST-04): con `claim`, `resolved_by` debería ser el
-// interesado que se la lleva, no el autor. No se decide acá: se guarda el autor.
+// POST-08: con `claim`, `resolved_by` es la primera persona adherida que se la
+// lleva; sin adhesiones, el autor.
 
 // Marca resuelta la posta (el guard único soloAutor ya verificó autoría en la
 // ruta; acá no se re-chequea dueño). Expira se cierra sola: 400. Fija nunca
@@ -53,9 +50,20 @@ export async function resolverPosta(userId: string, id: string): Promise<Record<
 		throw new HTTPException(400, {
 			message: 'Datos inválidos: ' + 'la regla expira se cierra sola, no se marca'
 		});
+	let resolvedBy = userId;
+	if (est.reglaResolucion === 'claim') {
+		const { postaInteracciones: inter } = await import('../../../schema.ts');
+		const adh = await orm()
+			.select({ userId: inter.userId })
+			.from(inter)
+			.where(and(eq(inter.postaId, id), like(inter.tipo, 'adhesion:%')))
+			.orderBy(asc(inter.createdAt))
+			.limit(1);
+		if (adh[0]?.userId) resolvedBy = adh[0].userId;
+	}
 	await orm()
 		.update(postas)
-		.set({ resolved: true, resolvedBy: userId })
+		.set({ resolved: true, resolvedBy })
 		.where(
 			and(
 				eq(postas.id, id),
