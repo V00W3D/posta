@@ -1,8 +1,8 @@
 <!--
-TYPE: Declarative/Data
+TYPE: Functional
 ROLE: Página estática de mantenimiento
 RESPONSIBILITY: Avisar que la ciudad vuelve en un rato sin pedir nada
-DEFINES: Titular y texto fijos, sin estado ni red
+MAIN OPERATION: Renderiza el aviso fijo sin red ni estado remoto
 -->
 <script lang="ts">
 	/**
@@ -34,11 +34,4 @@ DEFINES: Titular y texto fijos, sin estado ni red
 		{TEXTO_MANTENIMIENTO.titular}
 	</h1>
 	<p class="mt-3 text-body text-ink-600">{TEXTO_MANTENIMIENTO.texto}</p>
-	<div class="mt-8 flex flex-wrap justify-center gap-3">
-		<a
-			href="/feed"
-			class="inline-flex items-center justify-center rounded-md bg-brand px-5 py-2.5 font-bold text-white shadow-sm"
-			>Ir al feed</a
-		>
-	</div>
 </main>

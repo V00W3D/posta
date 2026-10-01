@@ -11472,11 +11472,11 @@ tipo: pantalla
 alcance: Ext
 horas: 0.5
 depende_de: [UI-32]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -11519,11 +11519,11 @@ tipo: pantalla
 alcance: Ext
 horas: 0.5
 depende_de: [UI-32]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -11553,7 +11553,7 @@ Pantalla estática «Volvemos en un rato».
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-35-01** · La pantalla se sirve sin depender del backend. (CU-UI-35-01)
+- [x] **CA-UI-35-01** · La pantalla se sirve sin depender del backend. (CU-UI-35-01) — evidencia: frontend/src/tests/features/errores-ui35.test.ts ("UI-35 mantenimiento": aviso exacto + fuente sin core/http, createResource, fetch ni goto)
 
 <!-- CARD-END id=UI-35 -->
 
