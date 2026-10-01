@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Declarar la tabla categoría→verbos y sus predicados.
 // DEFINED: TIPOS_ADHESION, VERBOS_POR_CATEGORIA, ETIQUETAS_VERBO, esVerboDeCategoria, verbosDe, esMontoAdhesion.
 
-/** Los 13 verbos válidos (POST /postas/:id/adherir). No hay "me gusta" a propósito. */
+/** Los 13 verbos válidos (POST /postas/:id/adherir). Sin like genérico a propósito. */
 export const TIPOS_ADHESION = [
 	'me_sumo',
 	'voy',

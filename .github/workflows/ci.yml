@@ -56,3 +56,8 @@ jobs:
           # (auth/services/limites.ts) y los servicios de auth que afinan por
           # identificador (login/verify/recovery vía anotarAsync de limites).
           test -z "$(grep -rn --include='*.ts' -E 'memAnotar|anotarAsync|[^_]anotar\(' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'utils/contadores.ts' | grep -v 'modules/auth/services/limites.ts' | grep -v 'modules/auth/services/login.ts' | grep -v 'modules/auth/services/verify.ts' | grep -v 'modules/auth/services/recovery.ts' || true)"
+          # POST-12: el cliente no define verbos propios; la tabla única vive
+          # en shared (posta-shared). Solo vale re-exportar desde
+          # frontend/src/lib/domain/posta.ts. Tampoco hay «me gusta».
+          test -z "$(grep -rn --include='*.ts' -E 'VERBOS_POR_CATEGORIA\s*[:=]|TIPOS_ADHESION\s*=' frontend/src 2>/dev/null | grep -v '\.test\.' || true)"
+          test -z "$(grep -rni --include='*.ts' --include='*.svelte' -E 'me_gusta|me gusta' frontend/src backend/src shared/src 2>/dev/null | grep -v '\.test\.' || true)"

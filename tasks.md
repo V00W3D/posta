@@ -4364,7 +4364,7 @@ Existen 13 verbos: `me_sumo`, `voy`, `confirmo`, `ya_paso`, `puedo_ayudar`, `dif
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-12-01** · Un chequeo de CI falla si el cliente define verbos propios. (CU-POST-12-01)
+- [x] **CA-POST-12-01** · Un chequeo de CI falla si el cliente define verbos propios. (CU-POST-12-01) — evidencia: .github/workflows/ci.yml paso `grep-chequeos` (prohíbe `VERBOS_POR_CATEGORIA`/`TIPOS_ADHESION` definidos en frontend/src y `me_gusta`/`me gusta` en frontend/backend/shared; `grep` local en vacío) + shared/tests/verbos.test.ts ("CA-POST-12-01: el CI prohíbe verbos propios…", 4 pass); frontend solo re-exporta desde posta-shared (src/lib/domain/posta.ts), sin duplicar tabla ni «me gusta»
 
 <!-- CARD-END id=POST-12 -->
 
