@@ -238,7 +238,7 @@
 	</div>
 
 	<!-- CI · CC · CD -->
-	<main class="grid grid-cols-[1fr_auto_1fr] items-start px-4">
+	<main class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start px-4">
 		<div aria-hidden="true"></div>
 		<section
 			aria-label={titulo}
@@ -307,14 +307,14 @@
 
 				{#if pedido}
 					<div
-						class="mt-4 flex gap-2 {vibrar ? 'verify-vibra' : ''}"
+						class="mt-4 grid max-w-full grid-cols-6 gap-2 {vibrar ? 'verify-vibra' : ''}"
 						role="group"
 						aria-label="Código de 6 dígitos"
 					>
 						{#each digitos as d, i (i)}
 							<input
 								bind:this={celdas[i]}
-								class="h-[60px] w-[52px] border bg-paper text-center font-display text-xl font-bold text-ink-900 focus:border-brand focus:outline-none max-sm:h-[52px] max-sm:w-11 {estado ===
+								class="h-[60px] w-full min-w-0 border bg-paper text-center font-display text-xl font-bold text-ink-900 focus:border-brand focus:outline-none max-sm:h-[52px] {estado ===
 									'error' || estado === 'vencido'
 									? 'border-danger'
 									: 'border-ink-300'}"

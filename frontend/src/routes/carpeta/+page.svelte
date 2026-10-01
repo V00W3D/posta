@@ -170,7 +170,9 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 		padding: 0.35rem 0.6rem;
 		border: 1px solid var(--doc-filete, #c9c4b8);
 		border-radius: 2px;
-		min-width: 16rem;
+		width: 16rem;
+		max-width: 100%;
+		min-width: 0;
 	}
 	.doc-resultados {
 		font-size: 9.5pt;

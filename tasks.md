@@ -8895,11 +8895,11 @@ tipo: diseño
 alcance: Ext
 horas: 1.5
 depende_de: [DIS-06]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -8929,7 +8929,7 @@ Breakpoints: celular menor a 640, tablet de 640 a 1023, escritorio desde 1024, a
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-21-01** · Test: sin scroll horizontal en los siete anchos de prueba. (CU-DIS-21-01)
+- [~] **CA-DIS-21-01** · Test: sin scroll horizontal en los siete anchos de prueba. (CU-DIS-21-01) — evidencia: frontend/src/tests/dis21-adaptable.test.ts (5 pass: guardrail overflow-x clip, fila verify fluida grid-cols-6, minmax(0,1fr), barrido sin min-width fijo, tablas contenidas; fixes en verify/+page.svelte y carpeta/+page.svelte). Render real en 320/360/390/768/1024/1280/1536 pendiente de revisión visual del autor.
 
 <!-- CARD-END id=DIS-21 -->
 
@@ -8942,11 +8942,11 @@ tipo: diseño
 alcance: Ext
 horas: 1.5
 depende_de: [DIS-06]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
