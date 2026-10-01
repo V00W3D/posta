@@ -6808,16 +6808,16 @@ tipo: infraestructura
 alcance: Ext
 horas: 1
 depende_de: [INFRA-01, INFRA-04]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: e69989b
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # INFRA-03 — Envío de SMS
@@ -6964,16 +6964,16 @@ tipo: infraestructura
 alcance: Ext
 horas: 1.5
 depende_de: [FUND-11, FUND-06]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 9ac31fb
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # INFRA-06 — Contadores compartidos entre instancias
