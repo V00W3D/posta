@@ -13,7 +13,7 @@
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import type { Snippet } from 'svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
-	import { Eye, EyeOff } from '@lucide/svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
 	interface Props extends HTMLInputAttributes {
 		value: string;
@@ -62,9 +62,9 @@
 					aria-pressed={mostrar}
 				>
 					{#if mostrar}
-						<EyeOff size={16} strokeWidth={1.75} />
+						<Icono nombre="EyeOff" />
 					{:else}
-						<Eye size={16} strokeWidth={1.75} />
+						<Icono nombre="Eye" />
 					{/if}
 				</button>
 			</div>

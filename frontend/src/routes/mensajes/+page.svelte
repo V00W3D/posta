@@ -13,6 +13,7 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import { ApiError, BASE_URL } from '$lib/core/http';
 	import { mensajesApi, type Conversacion, type MensajeDirecto } from '$lib/features/mensajes/api';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import {
 		agruparPorDia,
 		etiquetaDia,
@@ -360,7 +361,7 @@
 			{:else}
 				<!-- AC · cabecera -->
 				<div class="flex items-center gap-2 border-b border-ink-200 px-3 py-2">
-					<button type="button" class="rounded px-2 py-1 md:hidden" aria-label="Volver a la bandeja" onclick={() => (movilEnChat = false)}>←</button>
+					<button type="button" class="rounded px-2 py-1 md:hidden" aria-label="Volver a la bandeja" onclick={() => (movilEnChat = false)}><Icono nombre="ArrowLeft" /></button>
 					<span aria-hidden="true" class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-soft font-bold text-brand-ink">{otro.slice(0, 1).toUpperCase()}</span>
 					<div class="min-w-0 flex-1">
 						<p class="truncate font-bold text-body">{otro || '…'}</p>
@@ -368,7 +369,7 @@
 					</div>
 					<!-- AD · ⋯ -->
 					<div class="relative">
-						<Button variant="ghost" size="sm" onclick={() => (menuAbierto = !menuAbierto)} aria-label="Opciones del chat" aria-expanded={menuAbierto}>⋯</Button>
+						<Button variant="ghost" size="sm" onclick={() => (menuAbierto = !menuAbierto)} aria-label="Opciones del chat" aria-expanded={menuAbierto}><Icono nombre="Ellipsis" /></Button>
 						{#if menuAbierto}
 							<ul class="absolute right-0 z-menu w-48 rounded border border-ink-200 bg-paper-raised py-1 shadow">
 								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={silenciar}>{activaConv?.silenciada ? 'Dejar de silenciar' : 'Silenciar chat'}</button></li>

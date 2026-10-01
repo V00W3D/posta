@@ -10,7 +10,7 @@ MAIN OPERATION: EmpresaBadge (badge accesible con title)
 	 *              No renderiza nada si el tipo no es empresa.
 	 * @prop {string | null} [tipo] - Tipo de cuenta del autor o perfil.
 	 */
-	import { BadgeCheck } from '@lucide/svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
 	interface Props {
 		tipo?: string | null;
@@ -26,6 +26,6 @@ MAIN OPERATION: EmpresaBadge (badge accesible con title)
 		role="img"
 		aria-label="Cuenta empresa"
 	>
-		<BadgeCheck size={16} strokeWidth={1.75} aria-hidden="true" />
+		<Icono nombre="BadgeCheck" />
 	</span>
 {/if}

@@ -19,6 +19,7 @@
 	import RedModal from '$lib/features/world/RedModal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import ReportarModal from '$lib/features/postas/ReportarModal.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -195,7 +196,7 @@
 						class="min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
 						onclick={() => goto('/mapa')}
 					>
-						← Volver
+						<Icono nombre="ArrowLeft" /> Volver
 					</button>
 					<div class="relative">
 						<button
@@ -205,7 +206,7 @@
 							aria-expanded={menuAbierto}
 							onclick={() => (menuAbierto = !menuAbierto)}
 						>
-							⋯
+							<Icono nombre="Ellipsis" />
 						</button>
 						{#if menuAbierto}
 							<div
@@ -235,7 +236,7 @@
 					<!-- Cuenta privada: cabecera + candado + solicitar. -->
 					<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-5 text-center" aria-label="Cuenta privada">
 						<h1 class="font-display text-2xl font-black text-ink-900">@{perfil.username}</h1>
-						<p class="mt-4 text-6xl" aria-hidden="true">🔒</p>
+						<p class="mt-4 text-6xl" aria-hidden="true"><Icono nombre="Lock" tamano={24} /></p>
 						<p class="mt-2 text-body text-ink-700">Esta cuenta es privada. Seguila para ver sus postas.</p>
 						<div class="mt-4 flex justify-center">
 							<BotonSeguir username={perfil.username} />
@@ -372,11 +373,11 @@
 										<p class="mt-3 text-center text-body text-ink-600">@{perfil.username} no contó nada todavía.</p>
 									{/if}
 									{#if esPropio && ocultos.length > 0}
-										<h2 class="mt-4 font-display text-lg font-bold text-ink-900">Solo vos los ves 🔒</h2>
+										<h2 class="mt-4 font-display text-lg font-bold text-ink-900">Solo vos los ves <Icono nombre="Lock" /></h2>
 										<dl class="mt-2 rounded-md border border-dashed border-ink-300 bg-paper p-4" aria-label="Datos ocultos">
 											{#each ocultos as a (a.clave)}
 												<div class="flex gap-2 border-b border-ink-200 py-2 last:border-0">
-													<dt class="w-32 shrink-0 font-bold break-words text-body text-ink-900">🔒 {a.clave}</dt>
+													<dt class="w-32 shrink-0 font-bold break-words text-body text-ink-900"><Icono nombre="Lock" /> {a.clave}</dt>
 													<dd class="min-w-0 flex-1 break-words text-body text-ink-700">{a.valor}</dd>
 												</div>
 											{/each}

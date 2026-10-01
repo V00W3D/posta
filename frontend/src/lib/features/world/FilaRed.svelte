@@ -8,6 +8,7 @@
 	import { worldApi, type RenglonRed } from '$lib/features/world/api';
 	import BotonSeguir from '$lib/features/world/BotonSeguir.svelte';
 	import EmpresaBadge from '$lib/features/world/EmpresaBadge.svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { session } from '$lib/stores/session.svelte';
 
@@ -108,7 +109,7 @@
 						aria-expanded={menu}
 						onclick={() => (menu = !menu)}
 					>
-						⋯
+						<Icono nombre="Ellipsis" />
 					</button>
 					{#if menu}
 						<div

@@ -198,11 +198,20 @@ export function dibujarCaja(
 			ctx.fillText((caja.username || '?')[0].toUpperCase(), fx + s / 2, fy + s / 2 + 1);
 			ctx.textAlign = 'left';
 		}
-		// Punto estado / candado privada.
+		// Punto estado / candado privada: rectángulo con arco, dibujado a mano.
 		if (privada) {
 			if (textoLegible(12, zoom)) {
-				ctx.font = `${12 * zoom}px sans-serif`;
-				ctx.fillText('🔒', fx + s + 4 * zoom, fy + 10 * zoom);
+				ctx.fillStyle = THEME.ink600;
+				const bx = fx + s + 4 * zoom;
+				const by = fy + 10 * zoom;
+				const w = 10 * zoom;
+				const h = 8 * zoom;
+				ctx.beginPath();
+				ctx.roundRect(bx, by, w, h, 2 * zoom);
+				ctx.fill();
+				ctx.beginPath();
+				ctx.arc(bx + w / 2, by, w / 4, Math.PI, 0);
+				ctx.stroke();
 			}
 		} else {
 			ctx.fillStyle = caja.n_postas > 0 ? THEME.brand : THEME.ink300;

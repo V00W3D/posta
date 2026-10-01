@@ -5,6 +5,7 @@
 	 */
 
 	import type { Snippet } from 'svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
 	interface Props {
 		titulo: string;
@@ -29,7 +30,7 @@
 
 {#if volverHref}
 	<p class="mb-4">
-		<a href={volverHref} class="text-caption underline hover:text-brand">{volverTexto}</a>
+		<a href={volverHref} class="text-caption underline hover:text-brand"><Icono nombre="ArrowLeft" /> {volverTexto}</a>
 	</p>
 {/if}
 <div class="masthead-rule {margen}">

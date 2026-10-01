@@ -15,6 +15,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	 *   en la auditoría. Se carga diferido: solo el admin recibe este bundle.
 	 */
 	import { onMount } from 'svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import { page } from '$app/stores';
 	import {
 		adminApi,
@@ -619,7 +620,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 				</p>
 				<nav aria-label="Paginación" class="flex items-center gap-1">
 					<Button variant="secondary" size="sm" disabled={pagina === 1 || cargando} onclick={() => { pagina = 1; cargar(); }}>«</Button>
-					<Button variant="secondary" size="sm" disabled={pagina === 1 || cargando} onclick={() => { pagina = Math.max(1, pagina - 1); cargar(); }}>‹</Button>
+					<Button variant="secondary" size="sm" aria-label="Página anterior" disabled={pagina === 1 || cargando} onclick={() => { pagina = Math.max(1, pagina - 1); cargar(); }}> <Icono nombre="ChevronLeft" /></Button>
 					{#if pagina > 1}
 						<Button variant="secondary" size="sm" disabled={cargando} onclick={() => { pagina = pagina - 1; cargar(); }}>{pagina - 1}</Button>
 					{/if}
@@ -627,7 +628,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					{#if hayMas}
 						<Button variant="secondary" size="sm" disabled={cargando} onclick={() => { pagina = pagina + 1; cargar(); }}>{pagina + 1}</Button>
 					{/if}
-					<Button variant="secondary" size="sm" disabled={!hayMas || cargando} onclick={() => { pagina = pagina + 1; cargar(); }}>›</Button>
+					<Button variant="secondary" size="sm" aria-label="Página siguiente" disabled={!hayMas || cargando} onclick={() => { pagina = pagina + 1; cargar(); }}> <Icono nombre="ChevronRight" /></Button>
 				</nav>
 				<label class="flex items-center gap-2 text-caption text-ink-600">
 					Filas

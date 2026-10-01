@@ -23,11 +23,11 @@
 	import Masthead from '$lib/features/postas/Masthead.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import PostaDetalles from '$lib/features/postas/PostaDetalles.svelte';
 	import PostaCharla from '$lib/features/postas/PostaCharla.svelte';
 	import BotonSeguir from '$lib/features/world/BotonSeguir.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
-	import { Bookmark, ChevronRight, MapPin } from '@lucide/svelte';
 	import { urlDeCompartir, copiarAlPortapapeles } from '$lib/features/postas/compartir';
 	import { toast } from '$lib/stores/toast.svelte';
 
@@ -250,12 +250,12 @@
 		<!-- AI / AD -->
 		<div class="flex flex-wrap items-center justify-between gap-2">
 			<nav class="flex min-h-[44px] flex-wrap items-center gap-2 text-body" aria-label="Migas de pan">
-				<Button variant="ghost" size="sm" onclick={() => history.back()}>← Volver</Button>
+				<Button variant="ghost" size="sm" onclick={() => history.back()}><Icono nombre="ArrowLeft" /> Volver</Button>
 				<span class="text-ink-600" aria-hidden="true">·</span>
 				{#each migas as miga, i}
 					{#if i < migas.length - 1}
 						<a class="text-ink-600 hover:text-ink-900" href="/feed">{miga}</a>
-						<ChevronRight size={16} strokeWidth={1.75} class="text-ink-400" aria-hidden="true" />
+						<Icono nombre="ChevronRight" clase="text-ink-400" />
 					{:else}
 						<span class="font-semibold text-ink-900" aria-current="page">{miga}</span>
 					{/if}
@@ -263,7 +263,7 @@
 			</nav>
 			<div class="flex items-center gap-2" aria-label="Acciones de la posta">
 				<Button variant="secondary" size="sm" onclick={() => void guardar()}>
-					{#if posta.guardada}<Bookmark size={16} strokeWidth={1.75} aria-hidden="true" />{/if}
+					{#if posta.guardada}<Icono nombre="Bookmark" />{/if}
 					{posta.guardada ? 'Guardada' : 'Guardar'}
 				</Button>
 				<Button variant="secondary" size="sm" onclick={() => void compartirNativo()}>Compartir</Button>
@@ -275,7 +275,7 @@
 						aria-expanded={menuMas}
 						onclick={() => (menuMas = !menuMas)}
 					>
-						⋯
+						<Icono nombre="Ellipsis" />
 					</Button>
 					{#if menuMas}
 						<ul
@@ -309,7 +309,7 @@
 				</button>
 			{/each}
 			<button type="button" class="min-h-[44px] shrink-0 border border-ink-200 px-3 py-1 text-body" onclick={() => void guardar()}>
-				{posta.guardada ? 'Guardada ✓' : 'Guardar'}
+				{posta.guardada ? 'Guardada' : 'Guardar'} {#if posta.guardada}<Icono nombre="Bookmark" />{/if}
 			</button>
 			<button type="button" class="min-h-[44px] shrink-0 border border-ink-200 px-3 py-1 text-body" onclick={() => void compartirNativo()}>
 				Compartir
@@ -399,7 +399,7 @@
 							class="mt-2 inline-flex min-h-[44px] items-center gap-1 text-body text-brand hover:underline"
 							href="/mapa?caja={encodeURIComponent(posta.author_username)}"
 						>
-							<MapPin size={16} strokeWidth={1.75} />
+							<Icono nombre="MapPin" />
 							<span>Ver en la ciudad</span>
 						</a>
 					</section>

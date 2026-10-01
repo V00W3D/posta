@@ -19,7 +19,7 @@
 		iconoMarcador,
 		type EstadoMarcador
 	} from '$lib/features/mapa/leaflet';
-	import { AlertTriangle, LoaderCircle, XCircle, CheckCircle2 } from '@lucide/svelte';
+	import Icono, { type NombreIcono } from '$lib/design-system/primitives/Icono.svelte';
 
 	interface Props {
 		/** Latitud del punto seleccionado. */
@@ -43,33 +43,33 @@
 	let cancelador: AbortController | null = null;
 	let revalidar: ReturnType<typeof setTimeout> | null = null;
 
-	/** Feedback por estado: ícono lucide + clase + texto. */
-	const ESTADOS = {
+	/** Feedback por estado: nombre de Icono + clase + texto. */
+	const ESTADOS: Record<string, { icono: NombreIcono; clase: string; texto: string; gira: boolean }> = {
 		loading: {
-			icono: LoaderCircle,
+			icono: 'LoaderCircle',
 			clase: 'text-ink-600',
 			texto: 'Verificando ubicación…',
 			gira: true
 		},
 		inside: {
-			icono: CheckCircle2,
+			icono: 'CircleCheck',
 			clase: 'text-success',
 			texto: 'Dentro del área verificada',
 			gira: false
 		},
 		outside: {
-			icono: XCircle,
+			icono: 'CircleX',
 			clase: 'text-danger',
 			texto: 'Fuera del área verificada',
 			gira: false
 		},
 		error: {
-			icono: AlertTriangle,
+			icono: 'TriangleAlert',
 			clase: 'text-warning',
 			texto: 'No se pudo verificar — revisá tu conexión',
 			gira: false
 		}
-	} as const;
+	};
 
 	/** Verifica el punto; cancela el vuelo anterior para evitar races. */
 	async function verificarPunto(latVal: number, lngVal: number): Promise<void> {
@@ -196,10 +196,9 @@
 	<!-- Feedback de verificación -->
 	{#if lat !== null && lng !== null}
 		{@const fb = ESTADOS[estado === 'idle' ? 'loading' : estado]}
-		{@const Icono = fb.icono}
 		<div class="mt-2 flex items-center justify-between gap-2">
 			<span class="flex items-center gap-1 text-caption font-medium {fb.clase}">
-				<Icono size={16} strokeWidth={1.75} class={fb.gira ? 'animate-spin' : ''} />
+				<Icono nombre={fb.icono} gira={fb.gira} />
 				{fb.texto}
 				{#if estado === 'inside' && zonaNombre}
 					<span class="text-ink-600">— {zonaNombre}</span>

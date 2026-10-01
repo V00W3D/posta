@@ -28,6 +28,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
 	import IlustracionVacio from '$lib/design-system/primitives/IlustracionVacio.svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import type { Posta } from '$lib/domain/posta';
 	import type { Parcela } from '$lib/features/world/api';
 	import { buildFeedQuery, contarFiltros, parseFeedQuery, zonasActivas } from './filtros';
@@ -281,7 +282,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 					onchange={(e) => irFeed({ orden: (e.currentTarget as HTMLSelectElement).value })}
 					class="min-h-[44px] border border-ink-300 bg-paper-raised px-2"
 				>
-					<option value="nuevas">Más nuevas ▾</option>
+					<option value="nuevas">Más nuevas</option>
 					<option value="vencen-pronto">Vencen pronto</option>
 				</select>
 			</label>
@@ -307,7 +308,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 						class="min-h-[44px] rounded-full bg-ink-900 px-4 font-bold text-white shadow"
 						aria-live="polite"
 					>
-						↑ {nuevas.length} {nuevas.length === 1 ? 'posta nueva' : 'postas nuevas'}
+						<Icono nombre="ArrowUp" /> {nuevas.length} {nuevas.length === 1 ? 'posta nueva' : 'postas nuevas'}
 					</button>
 				</div>
 			{/if}
@@ -526,7 +527,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 			aria-label="Volver arriba"
 			onclick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
 			class="fixed right-4 bottom-20 z-mapa-overlay flex h-11 w-11 items-center justify-center rounded-full bg-ink-900 text-xl font-black text-white shadow-lg lg:bottom-6"
-		>↑</button
+		><Icono nombre="ArrowUp" /></button
 		>
 	{/if}
 </div>

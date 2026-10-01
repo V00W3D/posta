@@ -64,5 +64,5 @@ export function etiquetaAccionPrincipal(membresia: { rol: string; estado: string
 	if (!membresia) return 'Unirme';
 	if (membresia.estado === 'solicitud') return 'Solicitud enviada';
 	if (membresia.estado === 'invitado') return 'Aceptar invitación';
-	return 'Miembro ✓';
+	return 'Miembro';
 }

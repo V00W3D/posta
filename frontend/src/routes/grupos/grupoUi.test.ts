@@ -63,6 +63,6 @@ describe('etiquetaAccionPrincipal', () => {
 		expect(etiquetaAccionPrincipal(null)).toBe('Unirme');
 		expect(etiquetaAccionPrincipal({ rol: 'miembro', estado: 'solicitud' })).toBe('Solicitud enviada');
 		expect(etiquetaAccionPrincipal({ rol: 'miembro', estado: 'invitado' })).toBe('Aceptar invitación');
-		expect(etiquetaAccionPrincipal({ rol: 'miembro', estado: 'activo' })).toBe('Miembro ✓');
+		expect(etiquetaAccionPrincipal({ rol: 'miembro', estado: 'activo' })).toBe('Miembro');
 	});
 });

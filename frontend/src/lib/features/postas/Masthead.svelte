@@ -13,7 +13,7 @@
 	import { avisos } from '$lib/stores/avisos.svelte';
 	import { authApi } from '$lib/features/auth/api';
 	import { toast } from '$lib/stores/toast.svelte';
-	import { LogOut, Bell } from '@lucide/svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import type { Snippet } from 'svelte';
 
 	interface Props {
@@ -49,7 +49,6 @@
 			</h1>
 			<p class="mt-2 flex items-center gap-2 text-caption tracking-wide text-ink-600">
 				<time class="bg-ink-900 px-2 py-0.5 font-semibold text-paper capitalize">{fecha}</time>
-				<span aria-hidden="true">✂ - - - - - - - - - - - - - - - -</span>
 				<span>Tu perfil en la ciudad</span>
 			</p>
 		</div>
@@ -72,13 +71,13 @@
 					class="relative text-caption underline hover:text-brand"
 					aria-label={avisos.sinLeer > 0 ? `${avisos.sinLeer} avisos sin leer` : 'Avisos'}
 				>
-					<Bell size={16} strokeWidth={1.75} />
+					<Icono nombre="Bell" />
 					{#if avisos.sinLeer > 0}
 						<span class="absolute -top-2 -right-2 bg-brand px-1 text-caption font-semibold text-on-brand">{avisos.sinLeer}</span>
 					{/if}
 				</a>
 				<Button variant="ghost" size="sm" onclick={salir} aria-label="Cerrar sesión">
-					<LogOut size={16} strokeWidth={1.75} />
+					<Icono nombre="LogOut" />
 					<span>Salir</span>
 				</Button>
 			{:else}

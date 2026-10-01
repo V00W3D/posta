@@ -12,7 +12,7 @@
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
 	import { validateEmail } from '$lib/utils/validation';
 	import { AVISO_ENLACE_ENVIADO, TITULO_PEDIR } from './recovery-ui';
-	import { KeyRound } from '@lucide/svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
 	let email = $state('');
 	let error = $state('');
@@ -72,7 +72,7 @@
 		class="w-full md:w-[400px] md:[grid-area:2/2] md:justify-self-center md:self-center md:border md:border-ink-300 md:bg-white md:p-8 md:shadow-sm max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:px-4"
 	>
 		<h1 class="flex items-center gap-2 font-display text-display">
-			<KeyRound size={24} strokeWidth={1.75} class="shrink-0 text-brand" aria-hidden="true" />
+			<Icono nombre="KeyRound" tamano={24} clase="shrink-0 text-brand" />
 			{TITULO_PEDIR}
 		</h1>
 		<p class="mt-1 text-body text-ink-600">

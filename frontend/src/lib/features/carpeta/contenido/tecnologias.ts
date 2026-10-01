@@ -255,7 +255,7 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		url: 'https://huggingface.co',
 		rol: 'Futuro vocabulario del modelo de transcripción.',
 		justificacion:
-			'El vocabulario debe acompañar a los pesos del modelo elegido; usar otro rompería la correspondencia token↔texto.'
+			'El vocabulario debe acompañar a los pesos del modelo elegido; usar otro rompería la correspondencia entre token y texto.'
 	}
 ];
 

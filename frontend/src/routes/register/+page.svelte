@@ -32,7 +32,7 @@
 		fuerzaRegistro,
 		sugerirUsuario
 	} from '$lib/features/auth/register';
-	import { ArrowBigUp } from '@lucide/svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import AuthHeader from '$lib/features/auth/AuthHeader.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
 
@@ -267,7 +267,7 @@
 					titulo="CREÁ TU CUENTA"
 					bajada="Tu caja queda fija en el mapa."
 					volverHref="/mapa"
-					volverTexto="← Volver al mundo"
+					volverTexto="Volver al mundo"
 				/>
 
 				{#if exito}
@@ -386,7 +386,7 @@
 								{#snippet aviso()}
 									{#if auth.capsLock}
 										<span role="status" title="Tenés Bloq Mayús activado" class="text-warning">
-											<ArrowBigUp size={16} strokeWidth={1.75} />
+											<Icono nombre="ArrowBigUp" />
 										</span>
 									{/if}
 								{/snippet}

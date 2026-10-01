@@ -13,6 +13,7 @@ MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
 	 *              el panel se ancla abajo como hoja inferior.
 	 */
 	import type { Snippet } from 'svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
 	export interface ItemMenu {
 		etiqueta: string;
@@ -64,7 +65,7 @@ MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
 		aria-label={ariaLabel ?? etiquetaBoton}
 		onclick={() => (abierto = !abierto)}
 	>
-		{etiquetaBoton}
+		<Icono nombre="Ellipsis" />
 	</button>
 	{#if abierto}
 		<ul

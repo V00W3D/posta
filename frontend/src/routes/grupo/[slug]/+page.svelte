@@ -19,6 +19,7 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Menu from '$lib/design-system/primitives/Menu.svelte';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import PostaForm from '$lib/features/postas/PostaForm.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
@@ -226,13 +227,13 @@
 						class="min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
 						onclick={() => goto('/mapa')}
 					>
-						← Volver
+						<Icono nombre="ArrowLeft" /> Volver
 					</button>
 					<div class="flex items-center gap-2">
 						{#if membresia?.estado === 'activo'}
 							<div class="relative">
 								<Button variant="secondary" disabled={accionando} onclick={() => (menuMiembro = !menuMiembro)} aria-expanded={menuMiembro}>
-									Miembro ✓ ▾
+									Miembro <Icono nombre="ChevronDown" />
 								</Button>
 								{#if menuMiembro}
 									<div class="absolute right-0 z-mapa-overlay mt-1 w-52 rounded-md border border-ink-300 bg-paper-raised p-1 shadow-lg" role="menu">
@@ -260,7 +261,7 @@
 							</Button>
 						{/if}
 						<Menu
-							etiquetaBoton="⋯"
+							etiquetaBoton="Opciones"
 							ariaLabel="Opciones del grupo"
 							items={[
 								{ etiqueta: 'Compartir', accion: compartir },
@@ -278,7 +279,7 @@
 					<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-5 text-center" aria-label="Grupo privado">
 						<h1 class="font-display text-2xl font-black text-ink-900">{grupo.nombre}</h1>
 						<p class="text-body text-ink-600">@{grupo.slug}</p>
-						<p class="mt-4 text-6xl" aria-hidden="true">🔒</p>
+						<p class="mt-4 text-6xl" aria-hidden="true"><Icono nombre="Lock" tamano={24} /></p>
 						<p class="mt-2 font-bold text-body text-ink-900">Grupo privado</p>
 						<p class="mt-1 text-body text-ink-700">Solo los miembros ven sus papelitos.</p>
 						<div class="mt-4 flex justify-center">
@@ -397,7 +398,7 @@
 													<span class="rounded-full bg-ink-100 px-2 py-0.5 text-caption font-bold text-ink-700">{etiquetaRol(m.rol)}</span>
 													{#if gestiono && m.username !== session.username && m.estado === 'activo'}
 														<Menu
-															etiquetaBoton="⋯"
+															etiquetaBoton="Opciones"
 															ariaLabel="Administrar a {m.username}"
 															items={[
 																...(membresia?.rol === 'owner' || session.rol === 'admin'

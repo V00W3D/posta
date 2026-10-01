@@ -12,6 +12,7 @@ MAIN OPERATION: Botón con aria-pressed; seleccionado = brand-soft + borde brand
 	 *              es no interactiva; el chip siempre es un filtro.
 	 */
 	import type { Snippet } from 'svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
 	interface Props {
 		seleccionado?: boolean;
@@ -37,6 +38,6 @@ MAIN OPERATION: Botón con aria-pressed; seleccionado = brand-soft + borde brand
 	{disabled}
 	{onclick}
 >
-	{#if seleccionado}<span aria-hidden="true">✓</span>{/if}
+	{#if seleccionado}<Icono nombre="Check" />{/if}
 	{@render children()}
 </button>

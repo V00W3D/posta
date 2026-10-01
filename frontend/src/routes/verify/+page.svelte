@@ -13,6 +13,7 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import { ApiError } from '$lib/core/http';
 	import { repartirPegado, codigoCompleto, formatoTiempo } from '$lib/features/auth/verify-codigo';
 	import { enmascararEmail, enmascararTelefono, intentosDe } from './verificacion';
@@ -251,7 +252,7 @@
 						? 'border-brand text-ink-900'
 						: 'border-transparent text-ink-500'}"
 				>
-					Email {emailOk ? '✓' : ''}
+					Email {#if emailOk}<Icono nombre="Check" />{/if}
 				</button>
 				<button
 					role="tab"
@@ -261,13 +262,13 @@
 						? 'border-brand text-ink-900'
 						: 'border-transparent text-ink-500'}"
 				>
-					Teléfono {telOk ? '✓' : ''}
+					Teléfono {#if telOk}<Icono nombre="Check" />{/if}
 				</button>
 			</div>
 
 			{#if estado === 'exito'}
 				<div class="py-6 text-center">
-					<p aria-hidden="true" class="text-5xl text-success">✓</p>
+					<p aria-hidden="true" class="text-5xl text-success"><Icono nombre="Check" tamano={24} /></p>
 					<h1 class="mt-2 font-display text-xl font-bold text-ink-900">
 						¡Listo, tu cuenta está verificada!
 					</h1>

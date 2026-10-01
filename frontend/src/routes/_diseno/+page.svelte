@@ -181,7 +181,7 @@
 		<h2 class="mt-8 text-display-sm">Menú (220 px, hoja en celular)</h2>
 		<div class="mt-3 rounded-md border border-ink-200 bg-paper-raised p-4">
 			<Menu
-				etiquetaBoton="⋯"
+				etiquetaBoton="Opciones"
 				ariaLabel="Acciones de la posta"
 				items={[
 					{ etiqueta: 'Guardar', accion: () => toast.show('info', 'Guardada') },

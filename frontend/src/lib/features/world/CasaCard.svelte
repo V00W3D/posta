@@ -13,6 +13,7 @@ import { onMount } from 'svelte';
 import { goto } from '$app/navigation';
 import EmpresaTienda from '$lib/features/world/EmpresaTienda.svelte';
 import BotonSeguir from '$lib/features/world/BotonSeguir.svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 import type { Parcela } from '$lib/features/world/api';
 import { urlSegura } from '$lib/utils/format';
 
@@ -84,7 +85,7 @@ onMount(() => btnCerrar?.focus());
 			aria-label="Cerrar tarjeta"
 			onclick={() => oncerrar?.()}
 		>
-			✕
+			<Icono nombre="X" />
 		</button>
 	</div>
 	{#if parcela.bio}

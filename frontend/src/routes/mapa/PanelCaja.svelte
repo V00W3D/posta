@@ -11,6 +11,7 @@ RESPONSIBILITY: Mostrar el detalle y emitir seguir/mensaje/perfil; sin fetch.
 	 * recientes y Ver perfil completo. Privada: candado + Solicitar seguir.
 	 */
 	import BotonSeguir from '$lib/features/world/BotonSeguir.svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
 	export interface Reciente {
 		id: string;
@@ -42,7 +43,7 @@ RESPONSIBILITY: Mostrar el detalle y emitir seguir/mensaje/perfil; sin fetch.
 			{#if foto_url && !privada}
 				<img src={foto_url} alt="Foto de {username}" class="h-24 w-24 rounded-xl object-cover" />
 			{:else}
-				<span aria-hidden="true" class="flex h-24 w-24 items-center justify-center rounded-xl bg-paper text-4xl">{privada ? '🔒' : '👤'}</span>
+				<span aria-hidden="true" class="flex h-24 w-24 items-center justify-center rounded-xl bg-paper text-4xl">{#if privada}<Icono nombre="Lock" tamano={24} />{:else}<Icono nombre="User" tamano={24} />{/if}</span>
 			{/if}
 			<div class="min-w-0">
 				<p class="truncate text-body font-bold">{nombre?.trim() ? nombre : username}</p>
@@ -50,7 +51,7 @@ RESPONSIBILITY: Mostrar el detalle y emitir seguir/mensaje/perfil; sin fetch.
 				{#if insignia}<p class="mt-0.5 inline-block rounded-full bg-ink-900 px-2 py-0.5 text-caption font-bold text-white">{insignia}</p>{/if}
 			</div>
 		</div>
-		<button type="button" aria-label="Cerrar panel de la caja" class="cursor-pointer rounded px-2 py-1 font-bold" onclick={oncerrar}>✕</button>
+		<button type="button" aria-label="Cerrar panel de la caja" class="cursor-pointer rounded px-2 py-1 font-bold" onclick={oncerrar}><Icono nombre="X" /></button>
 	</div>
 	{#if privada}
 		<div class="flex flex-col items-center gap-2 p-4 text-center" role="status">
@@ -83,7 +84,7 @@ RESPONSIBILITY: Mostrar el detalle y emitir seguir/mensaje/perfil; sin fetch.
 				<ul class="mt-1 flex flex-col gap-1">
 					{#each recientes.slice(0, 3) as r (r.id)}
 						<li>
-							<button type="button" class="w-full cursor-pointer truncate rounded-md bg-paper px-2 py-1.5 text-left text-body" onclick={() => onposta(r.id)}>📄 {r.titulo}</button>
+							<button type="button" class="w-full cursor-pointer truncate rounded-md bg-paper px-2 py-1.5 text-left text-body" onclick={() => onposta(r.id)}><Icono nombre="FileText" /> {r.titulo}</button>
 						</li>
 					{/each}
 				</ul>

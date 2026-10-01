@@ -11,6 +11,7 @@ RESPONSIBILITY: Emitir la búsqueda y la selección; el fetch lo hace la página
 	 * Categoría/Zona/Atributo. Teclado: ↑↓ navega, Enter elige, Esc cierra.
 	 */
 	import type { Segmento, SugerenciaPersona, SugerenciaPosta } from './vista';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
 	interface Props {
 		texto: string;
@@ -129,9 +130,9 @@ RESPONSIBILITY: Emitir la búsqueda y la selección; el fetch lo hace la página
 							else onelegirAtributo(it.clave, it.valor);
 						}}
 					>
-						{#if it.kind === 'persona'}<span aria-hidden="true">👤</span>{/if}
-						{#if it.kind === 'posta'}<span aria-hidden="true">📄</span>{/if}
-						{#if it.kind === 'attr'}<span aria-hidden="true">🏷️</span>{/if}
+						{#if it.kind === 'persona'}<span aria-hidden="true"><Icono nombre="User" /></span>{/if}
+						{#if it.kind === 'posta'}<span aria-hidden="true"><Icono nombre="FileText" /></span>{/if}
+						{#if it.kind === 'attr'}<span aria-hidden="true"><Icono nombre="Tag" /></span>{/if}
 						<span class="truncate">{it.label}</span>
 					</button>
 				{/each}
@@ -145,20 +146,20 @@ RESPONSIBILITY: Emitir la búsqueda y la selección; el fetch lo hace la página
 			{/each}
 		</div>
 		<select aria-label="Filtrar por categoría" class="cursor-pointer rounded-md border border-ink-300 bg-paper-raised px-2 py-1 text-caption shadow-md" value={categoria} onchange={(e) => oncategoria((e.target as HTMLSelectElement).value)}>
-			<option value="">Categoría ▾</option>
+			<option value="">Categoría</option>
 			{#each categorias as c (c.slug)}<option value={c.slug}>{c.nombre}</option>{/each}
 		</select>
 		<select aria-label="Filtrar por zona" class="cursor-pointer rounded-md border border-ink-300 bg-paper-raised px-2 py-1 text-caption shadow-md" value={zona} onchange={(e) => onzona((e.target as HTMLSelectElement).value)}>
-			<option value="">Zona ▾</option>
+			<option value="">Zona</option>
 			{#each zonas as z (z.code)}<option value={z.code}>{z.name}</option>{/each}
 		</select>
 		<select aria-label="Filtrar por atributo" class="cursor-pointer rounded-md border border-ink-300 bg-paper-raised px-2 py-1 text-caption shadow-md" value={attrClave} onchange={(e) => onattr((e.target as HTMLSelectElement).value, '')}>
-			<option value="">Atributo ▾</option>
+			<option value="">Atributo</option>
 			{#each claves as c (c.clave)}<option value={c.clave}>{c.clave} ({c.terrenos})</option>{/each}
 		</select>
 		{#if attrClave}
 			<select aria-label="Valor del atributo" class="cursor-pointer rounded-md border border-ink-300 bg-paper-raised px-2 py-1 text-caption shadow-md" value={attrValor} onchange={(e) => onattr(attrClave, (e.target as HTMLSelectElement).value)}>
-				<option value="">Valor ▾</option>
+				<option value="">Valor</option>
 				{#each valores as v (v.valor)}<option value={v.valor}>{v.valor} ({v.terrenos})</option>{/each}
 			</select>
 		{/if}

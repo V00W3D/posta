@@ -22,7 +22,7 @@
 		nombreDestino
 	} from './login-ui';
 	import { ApiError } from '$lib/core/http';
-	import { LogIn, ArrowBigUp } from '@lucide/svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
 	let identidad = $state('');
 	let password = $state('');
@@ -162,7 +162,7 @@
 		class="w-full md:w-[400px] md:[grid-area:2/2] md:justify-self-center md:self-center md:border md:border-ink-300 md:bg-white md:p-8 md:shadow-sm max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:px-4"
 	>
 		<h1 class="flex items-center gap-2 font-display text-display">
-			<LogIn size={24} strokeWidth={1.75} class="shrink-0 text-brand" aria-hidden="true" />
+			<Icono nombre="LogIn" tamano={24} clase="shrink-0 text-brand" />
 			INGRESÁ
 		</h1>
 		{#if destinoNombre !== null}
@@ -200,7 +200,7 @@
 						{#snippet aviso()}
 							{#if auth.capsLock}
 								<span role="status" class="flex items-center gap-1 text-warning">
-									<ArrowBigUp size={16} strokeWidth={1.75} aria-hidden="true" />
+									<Icono nombre="ArrowBigUp" />
 									Tenés Bloq Mayús activado
 								</span>
 							{/if}

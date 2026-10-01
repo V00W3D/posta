@@ -13,6 +13,7 @@
 	import AparienciaAjustes from '$lib/features/ajustes/AparienciaAjustes.svelte';
 	import ExportarDatos from '$lib/features/ajustes/ExportarDatos.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import {
 		AJUSTES_SECCIONES,
 		AYUDA_AJUSTES,
@@ -88,7 +89,7 @@
 				<Button variant="secondary" onclick={descartar}>Descartar</Button>
 				<a href="/cuenta" class="rounded-md bg-brand px-3 py-2 font-bold text-white">Guardar</a>
 			{:else}
-				<span class="font-bold text-green-700">Guardado ✓</span>
+				<span class="font-bold text-green-700"><Icono nombre="Check" /> Guardado</span>
 			{/if}
 		</div>
 	</header>
@@ -114,7 +115,7 @@
 							? 'border-brand bg-brand-soft text-ink-900'
 							: 'border-transparent text-ink-700'} {s.peligro ? 'mt-4 text-red-700' : ''}"
 					>
-						{s.titulo}<span aria-hidden="true">›</span>
+						{s.titulo}<Icono nombre="ChevronRight" />
 					</a>
 				{/each}
 				{#if visibles.length === 0}
@@ -125,7 +126,7 @@
 
 		<!-- CC: sección activa 560px -->
 		<div id="panel-ajuste" role="tabpanel" aria-label={seccion} class="w-full max-w-[560px] flex-1">
-			<a href="/ajustes" class="mb-2 inline-block font-bold underline lg:hidden">← Ajustes</a>
+			<a href="/ajustes" class="mb-2 inline-block font-bold underline lg:hidden"><Icono nombre="ArrowLeft" /> Ajustes</a>
 			<div class="flex flex-col gap-4">
 				{#if seccion === 'perfil'}
 					<section class="rounded-md border border-ink-300 bg-paper-raised p-5" aria-label="Perfil">

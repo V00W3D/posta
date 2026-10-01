@@ -10,7 +10,7 @@ MAIN OPERATION: VerificadoBadge (badge accesible con title)
 	 *              estado: solo se muestra si `mostrar` es true.
 	 * @prop {boolean} [mostrar] - Si el perfil tiene algún dato verificado.
 	 */
-	import { BadgeCheck } from '@lucide/svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
 	interface Props {
 		mostrar?: boolean;
@@ -27,6 +27,6 @@ MAIN OPERATION: VerificadoBadge (badge accesible con title)
 		role="img"
 		aria-label={texto}
 	>
-		<BadgeCheck size={16} strokeWidth={1.75} aria-hidden="true" />
+		<Icono nombre="BadgeCheck" />
 	</span>
 {/if}

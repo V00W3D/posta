@@ -9,13 +9,13 @@
 
 	import { toast } from '$lib/stores/toast.svelte';
 	import { fly, fade } from 'svelte/transition';
-	import { Info, CheckCircle2, XCircle, AlertTriangle, X } from '@lucide/svelte';
+	import Icono, { type NombreIcono } from '$lib/design-system/primitives/Icono.svelte';
 
-	const icons = {
-		info: Info,
-		success: CheckCircle2,
-		error: XCircle,
-		warning: AlertTriangle
+	const icons: Record<string, NombreIcono> = {
+		info: 'Info',
+		success: 'CircleCheck',
+		error: 'CircleX',
+		warning: 'TriangleAlert'
 	};
 
 	const accents: Record<string, string> = {
@@ -28,7 +28,6 @@
 
 <div class="fixed top-4 right-4 z-toast flex w-full flex-col gap-2" style="max-width: 360px;" aria-live="polite">
 	{#each toast.list as t (t.id)}
-		{@const Icon = icons[t.type]}
 		{@const rol = t.type === 'error' ? 'alert' : 'status'}
 		<div
 			class="flex items-start gap-3 border border-ink-300 bg-paper-raised py-3 pr-3 pl-4 text-body shadow-md"
@@ -37,7 +36,9 @@
 			in:fly={{ x: 24, duration: 160 }}
 			out:fade={{ duration: 120 }}
 		>
-			<Icon size={16} strokeWidth={1.75} style="color: {accents[t.type]}; margin-top: 2px; flex-shrink: 0;" />
+			<span style="color: {accents[t.type]}; margin-top: 2px; flex-shrink: 0; display: inline-flex;" aria-hidden="true">
+				<Icono nombre={icons[t.type]} />
+			</span>
 			<span class="line-clamp-2 flex-1 text-ink-900">{t.message}</span>
 			{#if t.accion}
 				<button
@@ -55,7 +56,7 @@
 				onclick={() => toast.dismiss(t.id)}
 				aria-label="Cerrar"
 			>
-				<X size={16} />
+				<Icono nombre="X" />
 			</button>
 		</div>
 	{/each}

@@ -13,6 +13,7 @@ MAIN OPERATION: Apertura como dialog con Esc y clic en scrim para cerrar
 	 */
 	import type { Snippet } from 'svelte';
 	import { fly } from 'svelte/transition';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
 	export type AlturaHoja = 'colapsada' | 'media' | 'completa';
 
@@ -70,7 +71,7 @@ MAIN OPERATION: Apertura como dialog con Esc y clic en scrim para cerrar
 						onclick={cerrar}
 						aria-label="Cerrar"
 					>
-						✕
+						<Icono nombre="X" />
 					</button>
 				</div>
 			{/if}

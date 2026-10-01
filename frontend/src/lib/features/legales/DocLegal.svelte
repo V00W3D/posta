@@ -13,6 +13,7 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
 	interface Props {
 		clave: 'terminos' | 'privacidad' | 'normas';
@@ -134,7 +135,7 @@
 
 		<!-- Acordeón móvil -->
 		<details class="legal-acordeon">
-			<summary>Contenido ▾</summary>
+			<summary>Contenido <Icono nombre="ChevronDown" /></summary>
 			<nav aria-label="Índice del documento">
 				<ol>
 					{#each partes.secciones as s (s.id)}
@@ -202,7 +203,7 @@
 		<footer class="legal-pie">
 			<div>
 				{#if anterior}
-					<a href={anterior.ruta} rel="prev">← {anterior.titulo}</a>
+					<a href={anterior.ruta} rel="prev"><Icono nombre="ArrowLeft" /> {anterior.titulo}</a>
 				{/if}
 			</div>
 			<nav aria-label="Documentos legales" class="legal-entre">

@@ -17,6 +17,7 @@ MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante √
 	import Papelito from '$lib/features/postas/Papelito.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { haceCuanto } from '$lib/features/postas/borrador';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -56,7 +57,7 @@ MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante √
 		return null;
 	}
 	let falta = $derived(faltaRazon(vista));
-	let borradorTexto = $derived(guardadoEn ? `Borrador guardado ${haceCuanto(guardadoEn, ahora)} ‚úì` : sucio ? 'Cambios sin guardar' : 'Sin cambios');
+	let borradorTexto = $derived(guardadoEn ? `Borrador guardado ${haceCuanto(guardadoEn, ahora)}` : sucio ? 'Cambios sin guardar' : 'Sin cambios');
 
 	// Prop√≥sito: refresca el "hace N s" sin re-render del formulario.
 	$effect(() => {
@@ -130,7 +131,7 @@ MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante √
 		<!-- AI / AC / AD -->
 		<header class="flex flex-wrap items-center justify-between gap-3 border-b border-ink-200 pb-4">
 			<div class="flex min-h-[44px] items-center gap-2" aria-label="Volver y cancelar">
-				<Button variant="ghost" size="sm" onclick={() => void salir()}>‚Üê Volver</Button>
+				<Button variant="ghost" size="sm" onclick={() => void salir()}><Icono nombre="ArrowLeft" /> Volver</Button>
 				<h1 class="font-display text-lg font-semibold text-ink-900">{tituloPagina}</h1>
 			</div>
 			<nav class="flex min-h-[44px] items-center gap-1 overflow-x-auto" aria-label="Pasos del formulario">

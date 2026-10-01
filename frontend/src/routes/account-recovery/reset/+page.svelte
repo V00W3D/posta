@@ -24,7 +24,7 @@
 		leerToken,
 		urlSinToken
 	} from '../recovery-ui';
-	import { CircleCheck, Circle, KeyRound, LockKeyhole } from '@lucide/svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
 	let token = $state('');
 	let clave = $state('');
@@ -119,7 +119,7 @@
 		class="w-full md:w-[400px] md:[grid-area:2/2] md:justify-self-center md:self-center md:border md:border-ink-300 md:bg-white md:p-8 md:shadow-sm max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:px-4"
 	>
 		{#if exito}
-			<p aria-hidden="true" class="text-5xl text-success">✓</p>
+			<p aria-hidden="true" class="text-5xl text-success"><Icono nombre="Check" tamano={24} /></p>
 			<h1 class="mt-2 font-display text-display">CONTRASEÑA CAMBIADA</h1>
 			<p role="status" class="mt-1 text-body text-ink-600">{MENSAJE_EXITO}</p>
 			<Button
@@ -132,12 +132,7 @@
 			</Button>
 		{:else if vencido}
 			<p class="flex items-center gap-2 font-display text-display">
-				<LockKeyhole
-					size={24}
-					strokeWidth={1.75}
-					class="shrink-0 text-ink-600"
-					aria-hidden="true"
-				/>
+				<Icono nombre="LockKeyhole" tamano={24} clase="shrink-0 text-ink-600" />
 				ENLACE VENCIDO
 			</p>
 			<p role="status" class="mt-1 text-body text-ink-600">{MENSAJE_ENLACE_VENCIDO}</p>
@@ -151,7 +146,7 @@
 			</Button>
 		{:else}
 			<h1 class="flex items-center gap-2 font-display text-display">
-				<KeyRound size={24} strokeWidth={1.75} class="shrink-0 text-brand" aria-hidden="true" />
+				<Icono nombre="KeyRound" tamano={24} clase="shrink-0 text-brand" />
 				{TITULO_ELEGIR}
 			</h1>
 
@@ -178,11 +173,7 @@
 							<ul class="mt-2 space-y-1 text-body">
 								{#each [['8 caracteres como mínimo', checks.len], ['1 mayúscula', checks.may], ['1 minúscula', checks.min], ['1 número', checks.dig], ['1 caracter especial', checks.esp]] as [texto, ok]}
 									<li class="flex items-center gap-2 {ok ? 'text-success' : 'text-ink-600'}">
-										{#if ok}<CircleCheck size={16} strokeWidth={1.75} aria-hidden="true" />{:else}<Circle
-												size={16}
-												strokeWidth={1.75}
-												aria-hidden="true"
-											/>{/if}
+										{#if ok}<Icono nombre="CircleCheck" />{:else}<Icono nombre="Circle" />{/if}
 										{texto}
 									</li>
 								{/each}

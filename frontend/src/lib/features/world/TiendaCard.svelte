@@ -11,7 +11,7 @@
 	 * @prop {Posta} posta - Posta de venta_oferta o servicio.
 	 */
 	import { goto } from '$app/navigation';
-	import { ImageOff } from '@lucide/svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import type { Posta } from '$lib/domain/posta';
 
 	interface Props {
@@ -50,7 +50,7 @@
 			aria-hidden="true"
 			class="flex aspect-square w-full items-center justify-center bg-ink-200 text-ink-600"
 		>
-			<ImageOff size={24} strokeWidth={1.75} />
+			<Icono nombre="ImageOff" tamano={24} />
 		</span>
 	{/if}
 	<div class="flex min-w-0 flex-col gap-0.5 p-2">

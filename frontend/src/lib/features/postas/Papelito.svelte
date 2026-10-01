@@ -19,29 +19,21 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	import PostaPapel from '$lib/features/postas/PostaPapel.svelte';
 	import { papelDeCategoria } from '$lib/features/postas/papel';
 	import { datoClaveDe, verbosVisibles, renglonesDe } from '$lib/features/postas/papelito';
-	import {
-		Tag,
-		Search,
-		TriangleAlert,
-		HandHeart,
-		Lightbulb,
-		Wrench,
-		MapPin
-	} from '@lucide/svelte';
+	import Icono, { type NombreIcono } from '$lib/design-system/primitives/Icono.svelte';
 	import { verboResolver, porVencer } from '$lib/domain/posta';
 	import { haceRelativo } from '$lib/utils/format';
 	import type { Posta } from '$lib/domain/posta';
 
 	// Propósito: el backend manda el nombre del icono de la categoría;
-	// acá se mapea al componente Lucide real (desconocido → sin icono).
-	const ICONOS: Record<string, typeof Tag> = {
-		tag: Tag,
-		search: Search,
-		'triangle-alert': TriangleAlert,
-		'hand-heart': HandHeart,
-		lightbulb: Lightbulb,
-		wrench: Wrench,
-		'map-pin': MapPin
+	// acá se mapea al nombre de Icono (desconocido → sin icono).
+	const ICONOS: Record<string, NombreIcono> = {
+		tag: 'Tag',
+		search: 'Search',
+		'triangle-alert': 'TriangleAlert',
+		'hand-heart': 'HandHeart',
+		lightbulb: 'Lightbulb',
+		wrench: 'Wrench',
+		'map-pin': 'MapPin'
 	};
 
 	interface Renglon {
@@ -140,12 +132,11 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 			{:else}
 				<span class="ai-cinta" style:background={par.cinta} aria-hidden="true"></span>
 			{/if}
-			<!-- AC categoría + AD sello y menú ⋯. -->
+			<!-- AC categoría + AD sello y menú. -->
 			<div class="fila-ac-ad">
 				<p class="ac-categoria" style:color={par.cinta}>
 					{#if posta.categoria_icon && ICONOS[posta.categoria_icon]}
-						{@const IconoCat = ICONOS[posta.categoria_icon]}
-						<IconoCat size={16} aria-hidden="true" />
+						<Icono nombre={ICONOS[posta.categoria_icon]} />
 					{/if}
 					<span>{posta.categoria.toUpperCase()}</span>
 				</p>
@@ -164,7 +155,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 								parar(e);
 								menuAbierto = !menuAbierto;
 							}}
-						>⋯</button>
+						><Icono nombre="Ellipsis" /></button>
 						{#if menuAbierto}
 							<div role="menu" aria-label="Opciones">
 								{#if onguardar}
@@ -208,7 +199,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 						height={tamano === 'mini' ? 40 : 300}
 					/>
 				{:else if posta.foto && errorImagen}
-					<div class="ci-foto-error" role="img" aria-label={`La imagen de «${posta.titulo}» no cargó`}>🖼</div>
+					<div class="ci-foto-error" role="img" aria-label={`La imagen de «${posta.titulo}» no cargó`}><Icono nombre="ImageOff" tamano={24} /></div>
 				{/if}
 				<div class="cc-texto">
 					<a class="cc-titulo" href={detalleUrl} aria-label={`Abrir «${posta.titulo}»`}>
@@ -252,9 +243,9 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 					{/key}
 					{#key Object.values(conteos).reduce((a, b) => a + (b ?? 0), 0)}
 					<p class="bd-conteos">
-						<span aria-label="Conversación">💬 {posta.n_mensajes ?? 0}</span>
-						<span class="dis07-rodillo">＋{Object.values(conteos).reduce((a, b) => a + (b ?? 0), 0)}</span>
-						{#if esMia}<span aria-label="Guardados">🔖 {posta.n_guardados ?? 0}</span>{/if}
+						<span class="bd-conteo"><Icono nombre="MessageCircle" /> {posta.n_mensajes ?? 0}</span>
+						<span class="dis07-rodillo">+{Object.values(conteos).reduce((a, b) => a + (b ?? 0), 0)}</span>
+						{#if esMia}<span class="bd-conteo"><Icono nombre="Bookmark" /> {posta.n_guardados ?? 0}</span>{/if}
 					</p>
 					{/key}
 				</div>
@@ -462,6 +453,11 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		gap: 0.6rem;
 		font-size: var(--font-caption);
 		font-variant-numeric: tabular-nums;
+	}
+	.bd-conteo {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
 	}
 	.papelito-esqueleto {
 		min-height: 180px;

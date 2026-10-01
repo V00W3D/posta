@@ -8,7 +8,7 @@
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { BookmarkX } from '@lucide/svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import { worldApi } from '$lib/features/world/api';
 	import { postasApi } from '$lib/features/postas/api';
 	import { session } from '$lib/stores/session.svelte';
@@ -226,14 +226,14 @@
 									<div class="rounded-none border-2 border-ink-300 bg-ink-100 p-4" aria-label="Papelito no disponible">
 										<p class="text-body font-semibold text-ink-500">Este papelito ya no está</p>
 										<Button variant="ghost" onclick={() => void quitar(p)}>
-											<BookmarkX size={16} aria-hidden="true" /> Quitar
+											<Icono nombre="BookmarkX" /> Quitar
 										</Button>
 									</div>
 								{:else}
 									<div class="dis07-tarjeta">
 										<FeedCard posta={{ ...p, guardada: true }} onresolver={() => cargar(true)} onguardar={() => trasGuardar(p)} />
 										<Button variant="ghost" onclick={() => void quitar(p)} aria-label="Quitar «{p.titulo}» de guardados">
-											<BookmarkX size={16} aria-hidden="true" /> Quitar
+											<Icono nombre="BookmarkX" /> Quitar
 										</Button>
 									</div>
 								{/if}

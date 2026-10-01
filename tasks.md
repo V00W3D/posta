@@ -7936,8 +7936,8 @@ Todo icono es de `@lucide/svelte`, trazo 1.75, color `currentColor`, tamaños 16
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-05-01** · Un test recorre `frontend/src` y falla ante `\p{Extended_Pictographic}` o cualquiera de esos caracteres fuera de comentarios. (CU-DIS-05-02)
-- [ ] **CA-DIS-05-02** · Todo botón que solo tiene icono tiene `aria-label`. (CU-DIS-05-01)
+- [x] **CA-DIS-05-01** · Un test recorre `frontend/src` y falla ante `\p{Extended_Pictographic}` o cualquiera de esos caracteres fuera de comentarios. (CU-DIS-05-02) — evidencia: frontend/src/tests/design-system/iconos.test.ts ("sin emojis ni pictogramas fuera de comentarios" + "solo Icono y Shell importan @lucide/svelte"); `Icono` en frontend/src/lib/design-system/primitives/Icono.svelte como única puerta Lucide (trazo 1.75, 16/20/24)
+- [x] **CA-DIS-05-02** · Todo botón que solo tiene icono tiene `aria-label`. (CU-DIS-05-01) — evidencia: frontend/src/tests/design-system/iconos.test.ts ("todo boton solo-icono tiene aria-label", cubre `<button>` y `<Button>`)
 
 <!-- CARD-END id=DIS-05 -->
 

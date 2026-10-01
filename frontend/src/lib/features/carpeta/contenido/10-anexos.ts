@@ -140,7 +140,7 @@ export const SECCION_ANEXOS: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Treinta tablas en cuatro dominios. Identidad: roles, sexes, users (con borrado lógico), user_names (nombres por kind y posición), user_atributos (clave, valor, visible), tokens (tabla única de sesión, verificación y recupero: kind, token_hash, family_id, persistente, payload, intentos) y parcelas (x, y, ocupante usuario o grupo, estado). Contenido: categorias (catálogo con slug único), plantillas (esquema de items por categoría), zones (polígono GeoJSON), postas (autor, categoría, grupo opcional, resolved/resolved_by, borrado lógico), posta_items, posta_mensajes, posta_interacciones (guardados, adhesiones y reacciones unificadas en FUND-08), posta_reportes, reportes, posta_vistas y medios. Social y grupos: grupos y grupo_miembros, vinculos, notificaciones, conversaciones con lecturas y estado. Soporte: user_ajustes, rate_contadores, idem_claves, auditoria y ciudad_seq. Las tablas de borradores (posta_borradores, posta_borrador_mensajes) se eliminaron en FUND-07. PK marcadas con * y FK con →, cardinalidad pata de gallo.'
+						'Treinta tablas en cuatro dominios. Identidad: roles, sexes, users (con borrado lógico), user_names (nombres por kind y posición), user_atributos (clave, valor, visible), tokens (tabla única de sesión, verificación y recupero: kind, token_hash, family_id, persistente, payload, intentos) y parcelas (x, y, ocupante usuario o grupo, estado). Contenido: categorias (catálogo con slug único), plantillas (esquema de items por categoría), zones (polígono GeoJSON), postas (autor, categoría, grupo opcional, resolved/resolved_by, borrado lógico), posta_items, posta_mensajes, posta_interacciones (guardados, adhesiones y reacciones unificadas en FUND-08), posta_reportes, reportes, posta_vistas y medios. Social y grupos: grupos y grupo_miembros, vinculos, notificaciones, conversaciones con lecturas y estado. Soporte: user_ajustes, rate_contadores, idem_claves, auditoria y ciudad_seq. Las tablas de borradores (posta_borradores, posta_borrador_mensajes) se eliminaron en FUND-07. PK marcadas con * y FK con flecha, cardinalidad pata de gallo.'
 				},
 				{
 					tipo: 'parrafo',
@@ -158,7 +158,7 @@ export const SECCION_ANEXOS: Seccion = {
 					tipo: 'figura',
 					id: 'fig-pipeline',
 					svg: 'pipeline',
-					leyenda: 'Pipeline de verificación: test → tipos → lint → build.',
+					leyenda: 'Pipeline de verificación: test, tipos, lint y build.',
 					fuente: 'Elaboración propia.'
 				}
 			]
@@ -243,7 +243,7 @@ export const SECCION_ANEXOS: Seccion = {
 					tipo: 'lista',
 					items: [
 						'Logos de tecnologías: Simple Icons, dominio público CC0; colores oficiales de cada marca.',
-						'Datos geográficos y tiles: © contribuidores de OpenStreetMap, licencia ODbL (openstreetmap.org/copyright); atribución visible en el mapa.',
+						'Datos geográficos y tiles: Atribución a los contribuidores de OpenStreetMap, licencia ODbL (openstreetmap.org/copyright); atribución visible en el mapa.',
 						'Logo UTN-FRT: marca de la Universidad Tecnológica Nacional, uso académico.',
 						'Tipografías Fraunces y Figtree: SIL Open Font License (Fontsource).'
 					]

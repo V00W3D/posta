@@ -23,6 +23,7 @@
 	import CiudadFondo from '$lib/features/world/CiudadFondo.svelte';
 	import Minimapa from '$lib/features/world/Minimapa.svelte';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import BuscadorMapa from './BuscadorMapa.svelte';
 	import PanelResultados from './PanelResultados.svelte';
 	import PanelCaja, { type Reciente } from './PanelCaja.svelte';
@@ -384,7 +385,7 @@
 	<div class="pointer-events-none absolute inset-x-0 top-0 z-nav flex items-start justify-between gap-2 p-2 md:p-3">
 		<!-- AI -->
 		<div class="pointer-events-auto" aria-label="Mi caja">
-			<button type="button" aria-label={session.autenticado ? 'Ir a mi caja' : 'Crear mi caja'} title={session.autenticado ? 'Mi caja' : 'Crear mi caja'} class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-ink-300 bg-paper-raised text-xl shadow-md" onclick={irAMiCaja}>🏠</button>
+			<button type="button" aria-label={session.autenticado ? 'Ir a mi caja' : 'Crear mi caja'} title={session.autenticado ? 'Mi caja' : 'Crear mi caja'} class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-ink-300 bg-paper-raised text-xl shadow-md" onclick={irAMiCaja}><Icono nombre="House" /></button>
 		</div>
 		<!-- AC -->
 		<div class="pointer-events-auto min-w-0 flex-1 justify-center {esCelular ? 'flex' : 'flex'}" aria-label="Buscador del mapa">

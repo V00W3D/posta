@@ -21,7 +21,23 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import { haceRelativo } from '$lib/utils/format';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
-	import { Bell, UserPlus, HandHeart, MessageCircle, BadgeCheck, Users, ShieldAlert, Settings } from '@lucide/svelte';
+	import Icono, { type NombreIcono } from '$lib/design-system/primitives/Icono.svelte';
+
+	// Propósito: iconoDe devuelve slugs ('user-plus'); Icono pide nombres
+	// PascalCase. Tabla local porque el slug es contrato del backend.
+	const ICONO_POR_SLUG: Record<string, NombreIcono> = {
+		'user-plus': 'UserPlus',
+		'hand-heart': 'HandHeart',
+		'message-circle': 'MessageCircle',
+		'badge-check': 'BadgeCheck',
+		users: 'Users',
+		'shield-alert': 'ShieldAlert',
+		bell: 'Bell'
+	};
+
+	function nombreIcono(slug: string): NombreIcono {
+		return ICONO_POR_SLUG[slug] ?? 'Bell';
+	}
 
 	const PAGE = 20;
 	const recurso = createResource(() => notificacionesApi.listar(PAGE, 0));
@@ -151,7 +167,7 @@
 				Marcar todo como leído
 			</button>
 			<a href="/ajustes?seccion=avisos" aria-label="Ajustes de avisos" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center">
-				<Settings size={20} />
+				<Icono nombre="Settings" tamano={20} />
 			</a>
 		</div>
 	</div>
@@ -159,7 +175,7 @@
 	{#if nuevos > 0}
 		<div class="mt-3 flex justify-center">
 			<button type="button" onclick={verNuevos} class="rounded-full bg-brand px-4 py-2 text-body text-on-brand" aria-live="polite">
-				↑ {nuevos} aviso{nuevos === 1 ? '' : 's'} nuevo{nuevos === 1 ? '' : 's'}
+				<Icono nombre="ArrowUp" /> {nuevos} aviso{nuevos === 1 ? '' : 's'} nuevo{nuevos === 1 ? '' : 's'}
 			</button>
 		</div>
 	{/if}
@@ -188,7 +204,7 @@
 								{n.actor_id ? n.actor_id.slice(0, 1).toUpperCase() : '·'}
 							</span>
 							<span class="absolute -right-1 -bottom-1 rounded-full bg-paper-raised p-0.5" aria-hidden="true">
-								{#if iconoDe(n.tipo) === 'user-plus'}<UserPlus size={14} />{:else if iconoDe(n.tipo) === 'hand-heart'}<HandHeart size={14} />{:else if iconoDe(n.tipo) === 'message-circle'}<MessageCircle size={14} />{:else if iconoDe(n.tipo) === 'badge-check'}<BadgeCheck size={14} />{:else if iconoDe(n.tipo) === 'users'}<Users size={14} />{:else if iconoDe(n.tipo) === 'shield-alert'}<ShieldAlert size={14} />{:else}<Bell size={14} />{/if}
+								<Icono nombre={nombreIcono(iconoDe(n.tipo))} />
 							</span>
 						</div>
 						<!-- CC: fila -->
@@ -207,7 +223,7 @@
 							<button type="button" class="min-h-[44px] shrink-0 rounded border border-ink-300 px-2 text-caption" onclick={() => abrir(n)}>Seguir también</button>
 						{/if}
 						<details class="relative shrink-0">
-							<summary class="flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center" aria-label="Más acciones">⋯</summary>
+							<summary class="flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center" aria-label="Más acciones"><Icono nombre="Ellipsis" /></summary>
 							<div class="absolute right-0 z-menu w-44 rounded border border-ink-200 bg-paper-raised p-1 shadow-md">
 								<button type="button" class="block min-h-[44px] w-full px-2 text-left text-body" onclick={() => marcarUna(n)}>Marcar como leída</button>
 								<a href="/ajustes?seccion=avisos" class="block px-2 py-2.5 text-left text-body">Silenciar este tipo</a>

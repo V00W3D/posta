@@ -8,7 +8,7 @@
 	import type { PostaItem } from '$lib/domain/posta';
 	import { precioMoneda, formatearPrecio } from '$lib/domain/posta';
 	import { formatoFechaSeguro, urlSegura } from '$lib/utils/format';
-	import { MapPin } from '@lucide/svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
 	interface Props {
 		items: PostaItem[];
@@ -97,7 +97,7 @@
 									target="_blank"
 									rel="noopener noreferrer"
 								>
-									<MapPin size={16} strokeWidth={1.75} /><span>ver en mapa</span>
+									<Icono nombre="MapPin" /><span>ver en mapa</span>
 								</a>
 							{:else}
 								<span>—</span>

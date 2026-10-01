@@ -13,7 +13,7 @@ export const GLOSARIO: Termino[] = [
 	{
 		termino: 'Posta (nombre propio) / posta (común)',
 		definicion:
-			'Posta es el sistema. Una posta, en minúscula, es la unidad de contenido: una publicación con título, categoría, ubicación opcional, regla de resolución y ciclo de vida (activa → resuelta → dada de baja).'
+			'Posta es el sistema. Una posta, en minúscula, es la unidad de contenido: una publicación con título, categoría, ubicación opcional, regla de resolución y ciclo de vida (activa, resuelta y dada de baja).'
 	},
 	{
 		termino: 'Cartelera hiperlocal verificada',

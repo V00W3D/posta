@@ -24,7 +24,7 @@ MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
 	import Select from '$lib/design-system/primitives/Select.svelte';
 	import LocationPicker from '$lib/features/postas/LocationPicker.svelte';
 	import PostaPapelPreview from '$lib/features/postas/PostaPapelPreview.svelte';
-	import { ChevronRight, ChevronDown } from '@lucide/svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
 	interface Props {
 		lat: number | null;
@@ -65,9 +65,9 @@ MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
 		aria-expanded={mostrarUbicacion}
 	>
 		{#if mostrarUbicacion}
-			<ChevronDown size={16} strokeWidth={1.75} />
+			<Icono nombre="ChevronDown" />
 		{:else}
-			<ChevronRight size={16} strokeWidth={1.75} />
+			<Icono nombre="ChevronRight" />
 		{/if}
 		02 — Ubicación (opcional)
 	</button>

@@ -17,6 +17,7 @@
 	import Select from '$lib/design-system/primitives/Select.svelte';
 	import SubirFoto from '$lib/features/medios/SubirFoto.svelte';
 	import { normalizarSlug, validarSlugGrupo } from '../grupoUi';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import { CUENTA_LIMITS, GRUPO_LIMITS } from 'posta-shared';
 
 	let nombre = $state('');
@@ -109,13 +110,13 @@
 		class="min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
 		onclick={() => goto('/mapa')}
 	>
-		← Volver
+		<Icono nombre="ArrowLeft" /> Volver
 	</button>
 
 	{#if creado}
 		<!-- Pantalla de éxito con su parcela. -->
 		<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-6 text-center" aria-label="Grupo creado">
-			<p class="text-6xl" aria-hidden="true">📦</p>
+			<p class="text-6xl" aria-hidden="true"><Icono nombre="Users" tamano={24} /></p>
 			<h1 class="mt-2 font-display text-2xl font-black text-ink-900">¡Ya tenés tu caja en el mapa!</h1>
 			<p class="mt-1 text-body text-ink-700">Tu grupo <strong>@{creado.slug}</strong> ya tiene su lugar en la ciudad.</p>
 			{#if creado.plot}
@@ -152,7 +153,7 @@
 					{:else if consultando}
 						<p class="mt-1 text-caption text-ink-600">Buscando…</p>
 					{:else if disponible === true}
-						<p class="mt-1 font-bold text-caption text-brand" role="status">Disponible ✓</p>
+						<p class="mt-1 font-bold text-caption text-brand" role="status"><Icono nombre="Check" /> Disponible</p>
 					{:else if disponible === false}
 						<p class="mt-1 text-caption text-danger" role="alert">
 							Ocupado. Probá con {normalizarSlug(slug)}-2 o {normalizarSlug(slug)}-ok.
