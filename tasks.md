@@ -4717,11 +4717,11 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [POST-18]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -4757,7 +4757,7 @@ Las partes fijan lugar y horario de entrega, visibles en la posta.
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-19-01** · Test: fijar un encuentro válido y rechazar uno inválido. (CU-POST-19-01)
+- [x] **CA-POST-19-01** · Test: fijar un encuentro válido y rechazar uno inválido. (CU-POST-19-01) — evidencia: backend/tests/post19-encuentro.test.ts, prueba "CA-POST-19-01" (201 + items date/attribute visibles en GET /postas/:id; lugar en blanco → 400 VALIDATION field=lugar)
 
 <!-- CARD-END id=POST-19 -->
 
@@ -4993,11 +4993,11 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [SOC-01, FUND-11]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:

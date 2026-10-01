@@ -9,7 +9,7 @@ import { HTTPException } from 'hono/http-exception';
 import { leerMensaje } from './lector.ts';
 import { validarCuerpo, editarConPlazo, borrarPropio } from '../../social/mensajeria.ts';
 import { postaItems, postaMensajes, postas } from '../../../schema.ts';
-import { MENSAJE_LIMITS } from 'posta-shared';
+import { MENSAJE_LIMITS, ErrorCampo } from 'posta-shared';
 
 function visible() {
 	return and(
@@ -150,9 +150,7 @@ export async function fijarEncuentro(
 	const lugar = lugarRaw.trim();
 	const cuando = cuandoRaw.trim();
 	if (!lugar || [...lugar].length > MENSAJE_LIMITS.encuentro.max || !cuando || [...cuando].length > MENSAJE_LIMITS.encuentro.max) {
-		throw new HTTPException(400, {
-			message: 'Datos inválidos: ' + 'lugar y cuándo miden 1 a 200 caracteres'
-		});
+		throw new ErrorCampo(!lugar ? 'lugar' : [...lugar].length > MENSAJE_LIMITS.encuentro.max ? 'lugar' : 'cuando', 'lugar y cuándo miden 1 a 200 caracteres');
 	}
 	const autorFilas = await orm()
 		.select({ authorId: postas.authorId })
