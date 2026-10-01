@@ -433,11 +433,11 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-04]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -1189,11 +1189,11 @@ tipo: servicio
 alcance: TFI
 horas: 1
 depende_de: [FUND-01, FUND-02]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -1231,8 +1231,8 @@ Cada petición con cookie se valida contra la tabla de tokens antes de llegar al
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-03-01** · Test: token vencido, revocado e inexistente dan el mismo 401. (CU-AUTH-03-01)
-- [ ] **CA-AUTH-03-02** · Test: `last_seen_at` no se escribe más de una vez por minuto. (CU-AUTH-03-01)
+- [x] **CA-AUTH-03-01** · Test: token vencido, revocado e inexistente dan el mismo 401. (CU-AUTH-03-01) — evidencia: backend/tests/auth03-sesion.test.ts, prueba "CA-AUTH-03-01" (sin cookie, inválida, vencida y revocada → mismo 401 UNAUTHORIZED/Credenciales inválidas)
+- [x] **CA-AUTH-03-02** · Test: `last_seen_at` no se escribe más de una vez por minuto. (CU-AUTH-03-01) — evidencia: backend/tests/auth03-sesion.test.ts, prueba "CA-AUTH-03-02" (2da inmediata sin rewrite; +61 s con rewrite)
 
 <!-- CARD-END id=AUTH-03 -->
 
