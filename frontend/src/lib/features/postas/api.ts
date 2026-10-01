@@ -27,7 +27,7 @@ export const postasApi = {
 	/** Lee el detalle público de una posta (404 si no existe, borrada o expiró). */
 	detalle: (id: string): Promise<Posta> => http.get<Posta>(`/postas/${id}`),
 
-	/** Crea un posta (requiere login con Bearer; clave = Idempotency-Key por intento). */
+	/** Crea una posta (sesión en cookie posta_sid; clave = Idempotency-Key por intento). */
 	crear: (input: PostaInput, clave?: string): Promise<Posta> =>
 		http.post<Posta>('/postas', input, { headers: cabezaIdempotencia(clave) }),
 

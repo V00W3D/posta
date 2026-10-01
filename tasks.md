@@ -9821,11 +9821,11 @@ tipo: pantalla
 alcance: TFI
 horas: 1.5
 depende_de: [POST-01, DIS-15, DIS-08, POST-02]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -9891,10 +9891,10 @@ Formulario por pasos para publicar una posta, con vista previa viva del papelito
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-09-01** · Test: la vista previa se actualiza en menos de 100 ms mientras se escribe. (CU-UI-09-01)
-- [ ] **CA-UI-09-02** · Test: salir con cambios sin guardar pide confirmación. (CU-UI-09-01)
-- [ ] **CA-UI-09-03** · Test: todos los renglones obligatorios de la plantilla se ven marcados antes de publicar. (CU-UI-09-01)
-- [ ] **CA-UI-09-04** · Test: el reintento usa la misma `Idempotency-Key`. (CU-UI-09-01)
+- [x] **CA-UI-09-01** · Test: la vista previa se actualiza en menos de 100 ms mientras se escribe. (CU-UI-09-01) — evidencia: frontend/src/tests/ui09-crear-posta.test.ts, prueba "CA-UI-09-01" (derivación síncrona 100 ciclos <100ms; preview viva vía oncambio en PostaForm/PostaEditorPagina)
+- [x] **CA-UI-09-02** · Test: salir con cambios sin guardar pide confirmación. (CU-UI-09-01) — evidencia: frontend/src/tests/ui09-crear-posta.test.ts, prueba "CA-UI-09-02" (borrador reapertura + flag sucio→confirmDialog en PostaEditorPagina.salir)
+- [x] **CA-UI-09-03** · Test: todos los renglones obligatorios de la plantilla se ven marcados antes de publicar. (CU-UI-09-01) — evidencia: frontend/src/tests/ui09-crear-posta.test.ts, prueba "CA-UI-09-03" (validarPlantilla exige required; required={renglon.required} en PostaFormContenido)
+- [x] **CA-UI-09-04** · Test: el reintento usa la misma `Idempotency-Key`. (CU-UI-09-01) — evidencia: frontend/src/tests/ui09-crear-posta.test.ts, prueba "CA-UI-09-04" (claveIntento ??= nuevaClave + cabezaIdempotencia en PostaForm)
 
 <!-- CARD-END id=UI-09 -->
 
@@ -11766,11 +11766,11 @@ tipo: pantalla
 alcance: Ext
 horas: 0.5
 depende_de: [LEG-02, DIS-23]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
