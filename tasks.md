@@ -6893,7 +6893,7 @@ Las plantillas de código, recuperación y avisos de seguridad viven en un solo 
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-04-01** · Test: cada plantilla produce texto con sus datos y sin marcadores sin reemplazar. (CU-INFRA-04-01)
+- [x] **CA-INFRA-04-01** · Test: cada plantilla produce texto con sus datos y sin marcadores sin reemplazar. (CU-INFRA-04-01) — evidencia: backend/tests/infra04-plantillas.test.ts (5 plantillas con datos + falta dato tira; renderPlantilla valida antes de interpolar y rechaza marcadores; tiempos 10/60 min coinciden con VERIFY_SECS/RECOVERY_SECS)
 
 <!-- CARD-END id=INFRA-04 -->
 
