@@ -3990,16 +3990,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [POST-01, FUND-09]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 44bc967
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # POST-06 — Editar una posta
@@ -4048,16 +4048,16 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [POST-01, FUND-09]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: fca7947
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # POST-07 — Borrar una posta
