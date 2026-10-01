@@ -21,6 +21,7 @@ import {
 	integer,
 	bigint,
 	index,
+	primaryKey,
 	uniqueIndex
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
@@ -248,7 +249,7 @@ export const conversacionLecturas = pgTable(
 		userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
 		leidoHasta: timestamp('leido_hasta', { withTimezone: true }).notNull().defaultNow()
 	},
-	(t) => []
+	(t) => [primaryKey({ columns: [t.conversacionId, t.userId] })]
 );
 
 export const conversacionEstado = pgTable(
@@ -259,7 +260,7 @@ export const conversacionEstado = pgTable(
 		silenciada: boolean('silenciada').notNull().default(false),
 		oculta: boolean('oculta').notNull().default(false)
 	},
-	(t) => []
+	(t) => [primaryKey({ columns: [t.conversacionId, t.userId] })]
 );
 
 // Interacciones unificadas (FUND-08): tipo `guardado` | `adhesion:<tipo>` |

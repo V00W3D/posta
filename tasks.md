@@ -5395,11 +5395,11 @@ tipo: modelo
 alcance: Ext
 horas: 1
 depende_de: [FUND-14]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -5434,7 +5434,7 @@ Una sola tabla guarda los mensajes de posta, directos y de grupo.
 
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-09-01** · Test: el par de una conversación es único sin importar el orden. (CU-SOC-09-01)
+- [x] **CA-SOC-09-01** · Test: el par de una conversación es único sin importar el orden. (CU-SOC-09-01) — evidencia: backend/tests/soc09-tabla.test.ts, prueba "CA-SOC-09-01" (orden invertido viola CHECK a_id<b_id, duplicado viola uq_conversaciones_par; schema.ts con PK compuesta en lecturas/estado)
 
 <!-- CARD-END id=SOC-09 -->
 
@@ -5736,11 +5736,11 @@ tipo: modelo
 alcance: Ext
 horas: 0.5
 depende_de: [FUND-14]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
