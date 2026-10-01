@@ -7014,16 +7014,16 @@ tipo: api
 alcance: Ext
 horas: 2
 depende_de: [SOC-13, SOC-09, INFRA-06]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: edde0e7
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # INFRA-07 — Canal de eventos en tiempo real
