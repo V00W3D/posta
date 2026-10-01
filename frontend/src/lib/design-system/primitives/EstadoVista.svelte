@@ -14,6 +14,7 @@ MAIN OPERATION: Renderiza un estado según props; el contenido va en snippet
 	import type { Snippet } from 'svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import IlustracionVacio from '$lib/design-system/primitives/IlustracionVacio.svelte';
 	import { ERRORES } from '$lib/voz/mensajes';
 
@@ -66,6 +67,7 @@ MAIN OPERATION: Renderiza un estado según props; el contenido va en snippet
 	</div>
 {:else if error}
 	<div class="rounded-none border border-ink-300 bg-paper-raised py-10 text-center" role="alert">
+		<Icono nombre="TriangleAlert" clase="mx-auto mb-2" />
 		<p class="mb-1 text-body text-ink-900">{ERRORES.carga}</p>
 		<p class="mb-3 text-caption text-ink-600">{error}</p>
 		{#if onreintentar}

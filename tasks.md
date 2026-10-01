@@ -8396,11 +8396,11 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-18, DIS-09]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -8438,8 +8438,8 @@ Un componente `EstadoVista` resuelve: **cargando** (esqueleto con la forma real 
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-13-01** · Un chequeo de CI falla si aparece `Skeleton` fuera de `EstadoVista` y de los componentes de tarjeta. (CU-DIS-13-01)
-- [ ] **CA-DIS-13-02** · Test: con `reduced-motion` el esqueleto no anima. (CU-DIS-13-01)
+- [x] **CA-DIS-13-01** · Un chequeo de CI falla si aparece `Skeleton` fuera de `EstadoVista` y de los componentes de tarjeta. (CU-DIS-13-01) — evidencia: frontend/src/tests/design-system/skeleton-grep.test.ts ("CA-DIS-13-01", 2 pass; PERMITIDOS: EstadoVista + tarjetas Papelito/PostaPapel + demo _diseno)
+- [x] **CA-DIS-13-02** · Test: con `reduced-motion` el esqueleto no anima. (CU-DIS-13-01) — evidencia: frontend/src/tests/design-system/skeleton-grep.test.ts ("CA-DIS-13-02", bloque prefers-reduced-motion con animation:none en Skeleton.svelte); `bun run verify` verde 01/10/2026
 
 <!-- CARD-END id=DIS-13 -->
 
@@ -8786,11 +8786,11 @@ tipo: contenido
 alcance: TFI
 horas: 0.5
 depende_de: []
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
