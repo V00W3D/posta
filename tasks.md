@@ -1892,7 +1892,7 @@ Cambia la contraseña pidiendo la actual.
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-14-01** · Test: actual incorrecta no cambia nada; correcta revoca las otras sesiones. (CU-AUTH-14-01)
+- [x] **CA-AUTH-14-01** · Test: actual incorrecta no cambia nada; correcta revoca las otras sesiones. (CU-AUTH-14-01) — evidencia: backend/tests/auth14-password.test.ts, prueba "CA-AUTH-14-01" (fallido→400 sin rotar clave ni revocar; correcto→200 conserva actual, revoca otra, login con nueva ok; 7 pass con auth-cuenta)
 
 <!-- CARD-END id=AUTH-14 -->
 
