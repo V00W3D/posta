@@ -30,7 +30,7 @@ import {
 	unirseGrupo
 } from './miembros.ts';
 
-const CrearInput = v.object({ slug: v.string(), nombre: v.string(), bio: v.optional(v.unknown()), foto_url: v.optional(v.unknown()), tipo: v.optional(v.unknown()) });
+const CrearInput = v.object({ slug: v.string(), nombre: v.string(), bio: v.optional(v.unknown()), foto_url: v.optional(v.unknown()), tipo: v.optional(v.unknown()), visibilidad: v.optional(v.unknown(), undefined) });
 const SlugParam = v.object({ slug: v.pipe(v.string(), v.minLength(1)) });
 const EditarInput = v.object({ nombre: v.optional(v.unknown()), bio: v.optional(v.unknown(), undefined), foto_url: v.optional(v.unknown(), undefined), visibilidad: v.optional(v.unknown(), undefined) });
 

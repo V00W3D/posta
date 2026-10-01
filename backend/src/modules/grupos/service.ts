@@ -19,7 +19,7 @@ function fotoGrupoOk(v: string): boolean {
 
 // Propósito: crear grupo + owner + parcela en una transacción; slug duplicado (case-insensitive) es 409.
 // Si falla el insert, no queda grupo sin parcela ni parcela sin grupo.
-export async function crearGrupo(userId: string, input: { slug: string; nombre: string; bio?: string | null; foto_url?: string | null; tipo?: string }): Promise<{ slug: string }> {
+export async function crearGrupo(userId: string, input: { slug: string; nombre: string; bio?: string | null; foto_url?: string | null; tipo?: string; visibilidad?: string }): Promise<{ slug: string }> {
 	const slug = input.slug.trim().toLowerCase();
 	// Interior del slug: el total es 3–30 con primer y último alfanuméricos.
 	const interiorMin = GRUPO_LIMITS.slug.min - 2;
@@ -29,10 +29,12 @@ export async function crearGrupo(userId: string, input: { slug: string; nombre: 
 	if (!nombre || nombre.length > GRUPO_LIMITS.nombre.max) throw new HTTPException(400, { message: 'Datos inválidos: nombre: 1 a 80 caracteres' });
 	if (input.bio != null && input.bio.length > CUENTA_LIMITS.bio.max) throw new HTTPException(400, { message: 'Datos inválidos: bio: hasta 280 caracteres' });
 	if (input.foto_url != null && input.foto_url !== '' && !fotoGrupoOk(input.foto_url)) throw new HTTPException(400, { message: 'Datos inválidos: foto_url: URL http/https o propia hasta 500' });
+	// UI-24: visibilidad inicial (por defecto publico; inválida es 400).
+	if (input.visibilidad !== undefined && input.visibilidad !== 'publico' && input.visibilidad !== 'privado') throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: publico o privado' });
 	const db = orm();
 	try {
 		await db.transaction(async (t) => {
-			const ins = await t.insert(grupos).values({ slug, nombre, bio: input.bio?.trim() ? input.bio.trim() : null, fotoUrl: input.foto_url?.trim() ? input.foto_url.trim() : null, tipo: (input.tipo ?? 'comunidad').trim() || 'comunidad', creadoPor: userId }).returning({ id: grupos.id });
+			const ins = await t.insert(grupos).values({ slug, nombre, bio: input.bio?.trim() ? input.bio.trim() : null, fotoUrl: input.foto_url?.trim() ? input.foto_url.trim() : null, tipo: (input.tipo ?? 'comunidad').trim() || 'comunidad', visibilidad: input.visibilidad === 'privado' ? 'privado' : 'publico', creadoPor: userId }).returning({ id: grupos.id });
 			const gid = ins[0]!.id;
 			await t.insert(grupoMiembros).values({ grupoId: gid, userId, rol: 'owner', estado: 'activo' });
 			await asignarParcela(t, gid, 'grupo');

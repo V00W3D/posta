@@ -38,6 +38,18 @@ hayDb('GRUP-01 crear grupo', () => {
 		expect(retry.status).toBe(201);
 	});
 
+	test('CU-GRUP-01-01 visibilidad inicial publico/privado (UI-24)', async () => {
+		const u = await registrar(`gc04${sufijo()}`);
+		const c = await loguear(u.username);
+		const slug = `priv-${sufijo()}`.toLowerCase();
+		const r = await c.llamar('/grupos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug, nombre: 'Privado', visibilidad: 'privado' }) });
+		expect(r.status).toBe(201);
+		const pub = await req(`/grupos/${slug}`);
+		expect((pub.body as { visibilidad: string }).visibilidad).toBe('privado');
+		const mala = await c.llamar('/grupos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: `mal-${sufijo()}`.toLowerCase(), nombre: 'Malo', visibilidad: 'secreto' }) });
+		expect(mala.status).toBe(400);
+	});
+
 	test('CU-GRUP-01-01 slug inválido da 400', async () => {
 		const u = await registrar(`gc03${sufijo()}`);
 		const c = await loguear(u.username);
