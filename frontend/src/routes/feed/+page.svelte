@@ -28,7 +28,6 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
-	import IlustracionVacio from '$lib/design-system/primitives/IlustracionVacio.svelte';
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import type { Posta } from '$lib/domain/posta';
 	import type { Parcela } from '$lib/features/world/api';
@@ -319,7 +318,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 				</div>
 			{:else if fq.origen === 'siguiendo' && !session.autenticado}
 				<div class="border border-ink-300 bg-paper-raised p-8 text-center">
-					<IlustracionVacio nombre="candado" />
+					<Icono nombre="Lock" tamano={24} />
 					<p class="mt-2 font-display text-lg font-bold text-ink-900">Ingresá para ver lo de tu gente.</p>
 					<div class="mt-4 flex justify-center">
 						<Button variant="brand" onclick={() => goto('/login?redirect=/feed?origen=siguiendo')}>Ingresar</Button>
@@ -356,7 +355,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 								{/each}
 							</div>
 							<div class="mb-4 flex justify-center">
-								<Button variant="ghost" onclick={() => goto('/mapa')}>Explorar el mapa</Button>
+								<Button variant="ghost" onclick={() => goto('/mapa')}>Ir al mapa</Button>
 							</div>
 						{/if}
 						{#if esTienda}
@@ -373,8 +372,8 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 									<FeedCard posta={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} />
 								</article>
 								{#if i === 4 && sugeridas.length}
-									<aside class="tablon-item sugerencias-movil" aria-label="Cajas para seguir">
-										<p class="mb-2 font-display font-bold text-ink-900">Cajas para seguir</p>
+									<aside class="tablon-item sugerencias-movil" aria-label="Cuentas para seguir">
+										<p class="mb-2 font-display font-bold text-ink-900">Cuentas para seguir</p>
 										{#each sugeridas as s (s.username)}
 											<div class="mb-2 flex items-center justify-between gap-2 border border-ink-300 bg-paper-raised p-2">
 												<span class="truncate text-body font-bold text-ink-900">@{s.username}</span>
@@ -471,7 +470,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 				{/if}
 			</section>
 			<section aria-labelledby="t-cajas" class="mt-4 border border-ink-300 bg-paper-raised p-4">
-				<h2 id="t-cajas" class="font-display font-bold text-ink-900">Cajas para seguir</h2>
+				<h2 id="t-cajas" class="font-display font-bold text-ink-900">Cuentas para seguir</h2>
 				{#if sugeridas.length}
 					<ul class="mt-2 flex flex-col gap-2">
 						{#each sugeridas as s (s.username)}

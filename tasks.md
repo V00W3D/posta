@@ -11817,11 +11817,11 @@ tipo: pantalla
 alcance: Ext
 horas: 1
 depende_de: [UI-07, SOC-08, SOC-02]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -11862,8 +11862,8 @@ Agrega al feed las pestañas **Todo · Siguiendo** y, en la columna lateral, **C
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-41-01** · Test: la pestaña Siguiendo muestra solo postas de cuentas seguidas. (CU-UI-41-01)
-- [ ] **CA-UI-41-02** · Test: el visitante ve la invitación a ingresar. (CU-UI-41-01)
+- [x] **CA-UI-41-01** · Test: la pestaña Siguiendo muestra solo postas de cuentas seguidas. (CU-UI-41-01) — evidencia: frontend/src/tests/ui41-siguiendo.test.ts "CA-UI-41-01" (?origen=siguiendo→backend + CD «Cuentas para seguir» + vacío «Todavía no seguís a nadie.» con «Ir al mapa», 2 pass) + filtros.test.ts (13 pass)
+- [x] **CA-UI-41-02** · Test: el visitante ve la invitación a ingresar. (CU-UI-41-01) — evidencia: frontend/src/tests/ui41-siguiendo.test.ts "CA-UI-41-02" ([icono: Lock] + «Ingresá para ver lo de tu gente.» + Ingresar→/login?redirect=/feed?origen=siguiendo, 1 pass)
 
 <!-- CARD-END id=UI-41 -->
 
@@ -11876,11 +11876,11 @@ tipo: pantalla
 alcance: Ext
 horas: 0.5
 depende_de: [UI-08, POST-13, POST-22, SOC-06, MOD-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
