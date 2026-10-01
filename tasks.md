@@ -2590,16 +2590,16 @@ tipo: api
 alcance: TFI
 horas: 1.5
 depende_de: [MAPA-01, PRIV-02]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: d9ee19a
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # MAPA-03 — Parcelas por rectángulo visible
