@@ -810,16 +810,16 @@ tipo: prueba
 alcance: TFI
 horas: 1
 depende_de: [FUND-12, FUND-07, FUND-08]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-09-30
   doing: 2026-09-30
-  done:
+  done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 00dde3f
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # FUND-13 — Suite de conformidad de rutas
@@ -1364,16 +1364,16 @@ tipo: cliente
 alcance: TFI
 horas: 1
 depende_de: [AUTH-05]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-09-30
   doing: 2026-09-30
-  done:
+  done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 12ece6e
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # AUTH-06 — Estado de sesión en el cliente
