@@ -2415,11 +2415,11 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [PERF-02]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -2461,8 +2461,8 @@ Una cuenta de empresa puede publicar rubro, dirección, horario y contacto.
 
 ## Criterios de aceptación
 
-- [ ] **CA-PERF-06-01** · Test: una persona no puede cargar datos de tienda. (CU-PERF-06-01)
-- [ ] **CA-PERF-06-02** · Test: el horario se valida por día y franja. (CU-PERF-06-01)
+- [x] **CA-PERF-06-01** · Test: una persona no puede cargar datos de tienda. (CU-PERF-06-01) — evidencia: backend/tests/tienda.test.ts, prueba "CA-PERF-06-01" (persona→403, empresa guarda y publica en atributos)
+- [x] **CA-PERF-06-02** · Test: el horario se valida por día y franja. (CU-PERF-06-01) — evidencia: backend/tests/tienda.test.ts, prueba "CA-PERF-06-02" (sin día o sin franja HH:MM-HH:MM→400, "sab 9:00-13:00"→200)
 
 <!-- CARD-END id=PERF-06 -->
 
@@ -2475,11 +2475,11 @@ tipo: modelo
 alcance: TFI
 horas: 1.5
 depende_de: [FUND-14]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -2525,8 +2525,8 @@ Cada cuenta (persona, empresa o grupo) ocupa una celda fija de la grilla infinit
 
 ## Criterios de aceptación
 
-- [ ] **CA-MAPA-01-01** · Test: 50 altas concurrentes producen 50 celdas distintas. (CU-MAPA-01-01)
-- [ ] **CA-MAPA-01-02** · Test: la posición de una cuenta no cambia cuando otra se da de baja. (CU-MAPA-01-01)
+- [x] **CA-MAPA-01-01** · Test: 50 altas concurrentes producen 50 celdas distintas. (CU-MAPA-01-01) — evidencia: backend/tests/mapa01-parcela.test.ts, prueba "CA-MAPA-01-01" (50 asignarParcela concurrentes en transacción con pg_advisory_xact_lock + UNIQUE(x,y), 50 distintas; más 2 altas HTTP con celdas distintas)
+- [x] **CA-MAPA-01-02** · Test: la posición de una cuenta no cambia cuando otra se da de baja. (CU-MAPA-01-01) — evidencia: backend/tests/mapa01-parcela.test.ts, prueba "CA-MAPA-01-02" (parcela de A idéntica antes/después de DELETE /me de B)
 
 <!-- CARD-END id=MAPA-01 -->
 
