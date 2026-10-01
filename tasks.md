@@ -1601,7 +1601,7 @@ Igual que la verificación de email, para el teléfono.
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-09-01** · Test: ciclo completo de envío y confirmación. (CU-AUTH-09-01)
+- [x] **CA-AUTH-09-01** · Test: ciclo completo de envío y confirmación. (CU-AUTH-09-01) — evidencia: backend/tests/auth09-phone.test.ts, prueba "CA-AUTH-09-01" (send 200 expires_in_secs=600, reenvío 429, confirm erróneo 400, confirm feliz 200 verified + vphone=TEL, reuso 400)
 
 <!-- CARD-END id=AUTH-09 -->
 
