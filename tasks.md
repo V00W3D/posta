@@ -542,11 +542,11 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-07]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -583,7 +583,7 @@ Middleware que exige que el usuario tenga un rol dado (por ejemplo `admin`).
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-08-01** · Test: un usuario común recibe 403 en cada ruta de `/admin/*`. (CU-FUND-08-01)
+- [x] **CA-FUND-08-01** · Test: un usuario común recibe 403 en cada ruta de `/admin/*`. (CU-FUND-08-01) — evidencia: backend/tests/fund08-rol.test.ts, prueba "CA-FUND-08-01" (12 rutas: 4 GET + 8 mutaciones → 403 con user, 401 sin sesión)
 
 <!-- CARD-END id=FUND-08 -->
 
@@ -702,11 +702,11 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-07]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
