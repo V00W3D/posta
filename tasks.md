@@ -9727,10 +9727,10 @@ Tablón de papelitos con las postas vigentes, más nuevas primero, filtrables po
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-07-01** · Test: los filtros y el orden se reflejan en la URL. (CU-UI-07-01)
-- [ ] **CA-UI-07-02** · Test: al volver desde un detalle el scroll se conserva. (CU-UI-07-02)
-- [ ] **CA-UI-07-03** · Test: sin scroll horizontal a 320 px. (CU-UI-07-01)
-- [ ] **CA-UI-07-04** · Test: los estados vacío, cargando y error usan `EstadoVista`. (CU-UI-07-01)
+- [x] **CA-UI-07-01** · Test: los filtros y el orden se reflejan en la URL. (CU-UI-07-01) — evidencia: frontend/src/routes/feed/filtros.test.ts, bloque "CA-UI-07-01" (build/parse round-trip ?cat&zona&orden; cambiar orden preserva filtros)
+- [x] **CA-UI-07-02** · Test: al volver desde un detalle el scroll se conserva. (CU-UI-07-02) — evidencia: frontend/src/routes/feed/filtros.test.ts, bloque "CA-UI-07-02" (guardarScroll/consumirScroll una sola lectura con limpieza); +page.svelte usa esos helpers en irDetalle/cargarFeed
+- [~] **CA-UI-07-03** · Test: sin scroll horizontal a 320 px. (CU-UI-07-01) — evidencia: frontend/src/routes/feed/filtros.test.ts, bloque "CA-UI-07-03" (sin w-[>320px], min-w-0 presente); pendiente aprobación visual del autor (§4.5/§6)
+- [x] **CA-UI-07-04** · Test: los estados vacío, cargando y error usan `EstadoVista`. (CU-UI-07-01) — evidencia: frontend/src/routes/feed/filtros.test.ts, bloque "CA-UI-07-04" (EstadoVista con onreintentar/tituloVacio + 4 esqueletos papelito con aria-busy; nota: la carga inicial usa esqueleto con forma real fuera de EstadoVista según §Estados, error/vacío sí van por EstadoVista)
 
 <!-- CARD-END id=UI-07 -->
 

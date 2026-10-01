@@ -32,10 +32,9 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import type { Posta } from '$lib/domain/posta';
 	import type { Parcela } from '$lib/features/world/api';
-	import { buildFeedQuery, contarFiltros, parseFeedQuery, zonasActivas } from './filtros';
+	import { buildFeedQuery, consumirScroll, contarFiltros, guardarScroll, parseFeedQuery, zonasActivas } from './filtros';
 
 	const LIMITE = 20;
-	const SCROLL_KEY = 'posta-feed-scroll';
 	// Tienda: vista compacta de ventas+servicios (grilla densa).
 	const TIENDA_CATS = ['venta_oferta', 'servicio'];
 
@@ -110,11 +109,10 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 			if (desdeCero) {
 				ultimoId = lote[0]?.id ?? null;
 				nuevas = [];
-				// Scroll preservado al volver desde un detalle.
-				const guardado = sessionStorage.getItem(SCROLL_KEY);
-				if (guardado) {
-					sessionStorage.removeItem(SCROLL_KEY);
-					requestAnimationFrame(() => window.scrollTo(0, Number(guardado) || 0));
+				// Scroll preservado al volver desde un detalle (CA-UI-07-02).
+				const guardado = consumirScroll(sessionStorage);
+				if (guardado !== null) {
+					requestAnimationFrame(() => window.scrollTo(0, guardado));
 				}
 			}
 		} catch (e) {
@@ -169,7 +167,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 
 	async function publicar() {
 		if (!session.autenticado) {
-			sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
+			guardarScroll(sessionStorage, window.scrollY);
 			await goto('/login?redirect=/feed');
 			return;
 		}
@@ -177,7 +175,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 	}
 
 	function irDetalle(id: string) {
-		sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
+		guardarScroll(sessionStorage, window.scrollY);
 		void goto(`/postas/${id}`);
 	}
 

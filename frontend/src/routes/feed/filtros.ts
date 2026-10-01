@@ -68,3 +68,20 @@ export function zonasActivas(
 		.slice(0, top)
 		.map(([zona, n]) => ({ zona, n }));
 }
+
+/** Clave de scroll del feed UI-07 (CA-UI-07-02). */
+export const SCROLL_KEY = 'posta-feed-scroll';
+
+/** Propósito: guardar la posición Y actual para restaurarla al volver del detalle. */
+export function guardarScroll(storage: Pick<Storage, 'setItem'>, y: number): void {
+	storage.setItem(SCROLL_KEY, String(Math.max(0, Math.round(y))));
+}
+
+/** Propósito: leer y consumir la posición guardada; null si no hay nada que restaurar. */
+export function consumirScroll(storage: Pick<Storage, 'getItem' | 'removeItem'>): number | null {
+	const crudo = storage.getItem(SCROLL_KEY);
+	if (crudo === null) return null;
+	storage.removeItem(SCROLL_KEY);
+	const y = Number(crudo);
+	return Number.isFinite(y) && y > 0 ? y : null;
+}

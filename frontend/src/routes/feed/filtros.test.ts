@@ -4,7 +4,7 @@
 // MAIN OPERATION: Suite vitest de filtros.ts.
 
 import { describe, expect, it } from 'vitest';
-import { buildFeedQuery, contarFiltros, parseFeedQuery, zonasActivas } from './filtros';
+import { buildFeedQuery, contarFiltros, consumirScroll, guardarScroll, parseFeedQuery, SCROLL_KEY, zonasActivas } from './filtros';
 
 describe('parseFeedQuery', () => {
 	it('lee cat múltiple, zona, q, orden y origen', () => {
@@ -57,5 +57,75 @@ describe('zonasActivas', () => {
 			{ zona: 'palermo', n: 2 },
 			{ zona: 'centro', n: 1 }
 		]);
+	});
+});
+
+describe('CA-UI-07-01 · filtros y orden en la URL', () => {
+	it('orden y filtros viajan en la query (?cat&zona&orden)', () => {
+		const url = buildFeedQuery(new URLSearchParams(), {
+			cat: 'venta_oferta,eventos',
+			zona: 'palermo',
+			orden: 'vencen-pronto'
+		});
+		expect(url).toBe('/feed?cat=venta_oferta%2Ceventos&zona=palermo&orden=vencen-pronto');
+		expect(parseFeedQuery(new URLSearchParams(url.split('?')[1] ?? ''))).toMatchObject({
+			zona: 'palermo',
+			orden: 'vencen-pronto'
+		});
+	});
+	it('cambiar el orden preserva los filtros activos', () => {
+		const url = buildFeedQuery(new URLSearchParams('cat=venta_oferta&zona=palermo&orden=nuevas'), {
+			orden: 'vencen-pronto'
+		});
+		expect(url).toContain('cat=venta_oferta');
+		expect(url).toContain('zona=palermo');
+		expect(url).toContain('orden=vencen-pronto');
+	});
+});
+
+describe('CA-UI-07-02 · scroll preservado al volver del detalle', () => {
+	function memoria() {
+		const mapa = new Map<string, string>();
+		return {
+			getItem: (k: string) => (mapa.has(k) ? (mapa.get(k) as string) : null),
+			setItem: (k: string, v: string) => void mapa.set(k, v),
+			removeItem: (k: string) => void mapa.delete(k)
+		};
+	}
+	it('guardar + consumir devuelve el Y y limpia la clave', () => {
+		const mem = memoria();
+		guardarScroll(mem, 480);
+		expect(consumirScroll(mem)).toBe(480);
+		expect(consumirScroll(mem)).toBeNull();
+	});
+	it('sin nada guardado no hay restauración', () => {
+		expect(consumirScroll(memoria())).toBeNull();
+	});
+	it('la clave es la usada por la página', () => {
+		expect(SCROLL_KEY).toBe('posta-feed-scroll');
+	});
+});
+
+describe('CA-UI-07-03 · sin scroll horizontal a 320 px', () => {
+	it('el layout no fija anchos mayores a 320 ni olvida min-w-0', async () => {
+		const fs = await import('node:fs');
+		const html = fs.readFileSync(new URL('./+page.svelte', import.meta.url), 'utf8');
+		expect(html).toContain('min-w-0');
+		const anchosFijos = [...html.matchAll(/w-\[(\d+)px\]/g)].map((m) => Number(m[1]));
+		expect(anchosFijos.filter((w) => w > 320)).toEqual([]);
+		expect(html).toContain('columns: 2 360px');
+	});
+});
+
+describe('CA-UI-07-04 · estados con EstadoVista', () => {
+	it('vacío, error usan EstadoVista y la carga muestra 4 esqueletos con forma real', async () => {
+		const fs = await import('node:fs');
+		const html = fs.readFileSync(new URL('./+page.svelte', import.meta.url), 'utf8');
+		expect(html).toContain('import EstadoVista');
+		expect(html).toContain('<EstadoVista');
+		expect(html).toContain('onreintentar');
+		expect(html).toContain('tituloVacio');
+		expect(html).toContain('{#each [0, 1, 2, 3] as i');
+		expect(html).toContain('aria-busy="true"');
 	});
 });
