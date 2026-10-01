@@ -8680,11 +8680,11 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-16, DIS-09]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -8721,8 +8721,8 @@ Tarjeta de 300 px anclada junto al cubo seleccionado (a la derecha si hay lugar,
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-17-01** · Test: la tarjeta no se sale de la pantalla y se cierra con `Esc`. (CU-DIS-17-01)
-- [ ] **CA-DIS-17-02** · Test: una cuenta privada no llama a endpoints que devuelvan sus datos. (CU-DIS-17-01)
+- [~] **CA-DIS-17-01** · Test: la tarjeta no se sale de la pantalla y se cierra con `Esc`. (CU-DIS-17-01) — evidencia: frontend/src/tests/dis17-tarjeta-cuenta.test.ts (lado/clamp `sujetarTarjeta`, marcas 300 px/sombra md/flecha 8 px/Esc+X, hoja 45 % con arrastre); pendiente aprobación visual del autor
+- [x] **CA-DIS-17-02** · Test: una cuenta privada no llama a endpoints que devuelvan sus datos. (CU-DIS-17-01) — evidencia: frontend/src/tests/dis17-tarjeta-cuenta.test.ts (`puedeTraerDatosCuenta` + marcas Lock/«Cuenta privada»); `elegirCaja` en frontend/src/routes/mapa/+page.svelte retorna antes de `perfilDe/atributosDe` si es privada
 
 <!-- CARD-END id=DIS-17 -->
 
@@ -8990,11 +8990,11 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-01, DIS-07, DIS-08, DIS-16]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:

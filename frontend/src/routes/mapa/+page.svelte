@@ -20,13 +20,14 @@
 	import { contadorBusqueda, type BusquedaMapa } from '$lib/features/world/busquedaMapa';
 	import { filtrarParcelas } from '$lib/features/world/navegacion';
 	import { elegirAlAzar } from '$lib/features/world/exploracion';
+	import { puedeTraerDatosCuenta } from '$lib/features/world/tarjetaCuenta';
 	import CiudadFondo from '$lib/features/world/CiudadFondo.svelte';
 	import Minimapa from '$lib/features/world/Minimapa.svelte';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
+	import TarjetaCuenta from '$lib/features/world/TarjetaCuenta.svelte';
 	import BuscadorMapa from './BuscadorMapa.svelte';
 	import PanelResultados from './PanelResultados.svelte';
-	import PanelCaja, { type Reciente } from './PanelCaja.svelte';
 	import ControlesMapa from './ControlesMapa.svelte';
 	import {
 		agruparSugerencias,
@@ -67,7 +68,6 @@
 	// Detalle de la caja seleccionada.
 	let perfil = $state<{ nombre: string | null; foto_url: string | null; bio: string | null; insignia: string | null; privada: boolean } | null>(null);
 	let atributos: Array<{ clave: string; valor: string }> = $state([]);
-	let recientes: Reciente[] = $state([]);
 	let vecinas: Parcela[] = $state([]);
 	let claves: Array<{ clave: string; terrenos: number }> = $state([]);
 	let valores: Array<{ valor: string; terrenos: number }> = $state([]);
@@ -88,11 +88,11 @@
 	);
 	let hayBusqueda = $derived(textoEnv !== '' || categoria !== '' || zonaSel !== '' || attrClave !== '');
 	let elegida = $derived(cajaSel ? (parcelas.find((p) => p.username === cajaSel) ?? null) : null);
-	let esPropia = $derived.by(() => {
-		if (cajaSel === null || !session.autenticado) return false;
-		const yo: string = session.username;
-		const caja: string = cajaSel;
-		return yo !== '' && yo.toLowerCase() === caja.toLowerCase();
+	// Propósito: la tarjeta va a la derecha si hay lugar, si no a la izquierda (DIS-17).
+	let ladoTarjetaSel = $derived.by(() => {
+		if (!elegida || !rectVista) return 'derecha' as const;
+		const cx = (rectVista.x0 + rectVista.x1) / 2;
+		return elegida.plot.x >= cx ? ('izquierda' as const) : ('derecha' as const);
 	});
 	let resultadosPanel = $derived(
 		(resultado?.resultados ?? []).map((r) => {
@@ -176,10 +176,9 @@
 		hojaAbierta = true;
 		perfil = null;
 		atributos = [];
-		recientes = [];
 		sincronizarUrl();
 		const p = parcelas.find((x) => x.username === username);
-		if (p?.privada) {
+		if (!puedeTraerDatosCuenta(p?.privada ?? false)) {
 			perfil = { nombre: null, foto_url: null, bio: null, insignia: 'Privada', privada: true };
 			return;
 		}
@@ -194,13 +193,9 @@
 				privada: !!perf.privado
 			};
 			if (perf.privado) return;
-			const [attrs, feed] = await Promise.all([
-				worldApi.atributosDe(username).catch(() => []),
-				worldApi.feed(3, 0, { autor: username }).catch(() => [])
-			]);
+			const attrs = await worldApi.atributosDe(username).catch(() => []);
 			if (cajaSel !== username) return;
 			atributos = attrs.filter((a) => a.visible !== false).map((a) => ({ clave: a.clave, valor: a.valor }));
-			recientes = feed.map((f) => ({ id: f.id, titulo: f.titulo }));
 		} catch {
 			if (cajaSel === username)
 				perfil = { nombre: null, foto_url: p?.foto_url ?? null, bio: p?.bio ?? null, insignia: null, privada: false };
@@ -260,14 +255,6 @@
 		const p = parcelas.find((x) => x.username.toLowerCase() === yo.toLowerCase());
 		if (p) viajarA(p.username);
 		else toast.show('error', 'Todavía no aparece tu caja en esta vista');
-	}
-
-	function irAMensaje() {
-		if (!session.autenticado || !cajaSel) {
-			goto(`/login?redirect=/mapa${construirQueryCompleta({ q: textoEnv || null, caja: cajaSel })}`);
-			return;
-		}
-		goto(`/mensajes?para=${encodeURIComponent(cajaSel)}`);
 	}
 
 	function irAPerfil() {
@@ -465,10 +452,10 @@
 			<p class="absolute top-16 left-1/2 z-mapa-overlay -translate-x-1/2 rounded bg-danger-soft px-2 py-1 text-caption shadow" role="alert">{errorBusqueda}</p>
 		{/if}
 
-		<!-- CD: panel de la caja -->
+		<!-- CD: tarjeta de la cuenta (DIS-17) -->
 		{#if cajaSel && perfil && !esCelular}
-			<div class="pointer-events-none absolute top-40 right-3 z-mapa-overlay md:top-36">
-				<PanelCaja
+			<div class="pointer-events-none absolute top-40 z-mapa-overlay md:top-36 {ladoTarjetaSel === 'izquierda' ? 'left-3' : 'right-3'}">
+				<TarjetaCuenta
 					username={cajaSel}
 					nombre={perfil.nombre ?? elegida?.nombre ?? null}
 					foto_url={perfil.foto_url}
@@ -476,14 +463,10 @@
 					insignia={perfil.insignia}
 					privada={perfil.privada}
 					atributos={atributos}
-					recientes={recientes}
-					esPropia={esPropia}
-					visitante={!session.autenticado}
+					n_postas={elegida?.n_postas ?? 0}
+					lado={ladoTarjetaSel}
 					oncerrar={cerrarCaja}
-					onmensaje={irAMensaje}
 					onperfil={irAPerfil}
-					onposta={(id) => goto(`/postas/${id}`)}
-					onsolicitar={irAMensaje}
 				/>
 			</div>
 		{/if}
@@ -558,7 +541,7 @@
 			{#if hojaAbierta}
 				<div class="max-h-[45dvh] overflow-y-auto px-3 pb-4">
 					{#if cajaSel && perfil}
-						<PanelCaja
+						<TarjetaCuenta
 							username={cajaSel}
 							nombre={perfil.nombre ?? elegida?.nombre ?? null}
 							foto_url={perfil.foto_url}
@@ -566,14 +549,10 @@
 							insignia={perfil.insignia}
 							privada={perfil.privada}
 							atributos={atributos}
-							recientes={recientes}
-							esPropia={esPropia}
-							visitante={!session.autenticado}
+							n_postas={elegida?.n_postas ?? 0}
+							lado="derecha"
 							oncerrar={cerrarCaja}
-							onmensaje={irAMensaje}
 							onperfil={irAPerfil}
-							onposta={(id) => goto(`/postas/${id}`)}
-							onsolicitar={irAMensaje}
 						/>
 					{:else}
 						<ul class="flex flex-col gap-1.5">
