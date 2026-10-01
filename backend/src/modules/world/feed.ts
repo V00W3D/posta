@@ -17,6 +17,7 @@ const FeedQuery = v.object({
 	q: v.optional(v.string()),
 	zona: v.optional(v.string()),
 	categoria: v.optional(v.string()),
+	categorias: v.optional(v.string()),
 	autor: v.optional(v.string()),
 	grupo: v.optional(v.string()),
 	desde: v.optional(v.string()),
@@ -33,7 +34,7 @@ export const feedHandler = handler({
 	query: FeedQuery,
 	handler: async (c, { query }) => {
 		const { limit, offset } = paginacion(query, 'feed');
-		const slugs = (query.categoria ?? '')
+		const slugs = `${query.categoria ?? ''},${query.categorias ?? ''}`
 			.split(',')
 			.map((s) => s.trim())
 			.filter((s) => s.length > 0 && s.length <= BUSQUEDA_LIMITS.slugCategoria.max);

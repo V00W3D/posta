@@ -30,6 +30,10 @@ describeDb('POST-20 búsqueda unificada', () => {
 		const rC = await req(`/feed?categorias=${encodeURIComponent(creada.categoria)}&limit=20`);
 		expect(rC.status).toBe(200);
 		expect((rC.body as Array<{ id: string }>).some((p) => p.id === id)).toBe(true);
+		// la categoría sí filtra: una inexistente excluye
+		const rCx = await req(`/feed?categorias=zzzsincol${s}&limit=20`);
+		expect(rCx.status).toBe(200);
+		expect((rCx.body as Array<{ id: string }>).every((p) => p.id !== id)).toBe(true);
 		// zona sola
 		const rZ0 = await cli.llamar(`/feed?autor=${u}&limit=1`);
 		const zona = (rZ0.body as Array<{ zone: string }>)?.[0]?.zone;
@@ -92,5 +96,6 @@ describeDb('POST-20 búsqueda unificada', () => {
 		const rS = await cliA.llamar(`/feed?autor=${a}&limit=20`);
 		const mia = (rS.body as Array<{ id: string; guardada?: boolean }>)?.find((p) => p.id === id);
 		expect(mia?.guardada).toBe(true);
+		expect(Array.isArray((mia as unknown as { mis_adhesiones?: unknown })?.mis_adhesiones)).toBe(true);
 	});
 });
