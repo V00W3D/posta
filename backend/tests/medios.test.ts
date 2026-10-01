@@ -63,6 +63,61 @@ describe('MED-01 subida', () => {
 		expect(pub.headers.get('content-type')).toContain('image/webp');
 		expect(pub.headers.get('access-control-allow-origin')).toBe('*');
 	});
+	test('CA-MED-01-01 · .exe renombrado a .jpg da 400 (CU-MED-01-01)', async () => {
+		if (!HAS_DB) return;
+		_resetRateLimits();
+		const nombre = `medx${sufijo()}`;
+		await registrar(nombre);
+		const c = await loguear(nombre);
+		const f = new FormData();
+		f.append('archivo', new File([new Uint8Array([0x4d, 0x5a, 0x90, 0x00, 0x01, 0x02])], 'mal.jpg', { type: 'image/jpeg' }));
+		const r = await c.llamar('/medios', { method: 'POST', body: f });
+		expect(r.status).toBe(400);
+	});
+	test('CA-MED-01-02 · mismo archivo dos veces guarda un solo objeto (CU-MED-01-01)', async () => {
+		if (!HAS_DB) return;
+		_resetRateLimits();
+		const nombre = `medd${sufijo()}`;
+		await registrar(nombre);
+		const c = await loguear(nombre);
+		const subir = () => {
+			const f = new FormData();
+			f.append('archivo', new File([PNG_1X1], 'a.png', { type: 'image/png' }));
+			return c.llamar('/medios', { method: 'POST', body: f });
+		};
+		const r1 = await subir();
+		_resetRateLimits();
+		const r2 = await subir();
+		expect(r1.status).toBe(201);
+		expect(r2.status).toBe(201);
+		expect((r2.body as { id: string }).id).toBe((r1.body as { id: string }).id);
+	});
+	test('mayor a 5 MB da 413; imagen corrupta da 400; GET inexistente da 404', async () => {
+		if (!HAS_DB) return;
+		_resetRateLimits();
+		const nombre = `medl${sufijo()}`;
+		await registrar(nombre);
+		const c = await loguear(nombre);
+		const subir = (bytes: Uint8Array, n: string, t: string) => {
+			const f = new FormData();
+			f.append('archivo', new File([bytes], n, { type: t }));
+			return c.llamar('/medios', { method: 'POST', body: f });
+		};
+		// >5 MB con firma PNG válida al inicio → 413.
+		const grande = new Uint8Array(5 * 1024 * 1024 + 1);
+		grande.set(new Uint8Array(PNG_1X1));
+		const r413 = await subir(grande, 'g.png', 'image/png');
+		expect(r413.status).toBe(413);
+		_resetRateLimits();
+		// Firma PNG válida pero contenido corrupto → 400.
+		const corrupta = new Uint8Array(100);
+		corrupta.set(new Uint8Array(PNG_1X1).slice(0, 8));
+		const r400 = await subir(corrupta, 'c.png', 'image/png');
+		expect(r400.status).toBe(400);
+		// GET inexistente → 404 idéntico.
+		const g = await req('/medios/00000000-0000-0000-0000-000000000000');
+		expect(g.status).toBe(404);
+	});
 	test('foto de perfil acepta URL propia y externa', async () => {
 		if (!HAS_DB) return;
 		_resetRateLimits();

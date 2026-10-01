@@ -6428,11 +6428,11 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [ADM-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -6482,11 +6482,11 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [FUND-07, FUND-11]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -6537,8 +6537,8 @@ Acepta JPEG, PNG y WebP de hasta 5 MB, valida el tipo por el contenido y devuelv
 
 ## Criterios de aceptación
 
-- [ ] **CA-MED-01-01** · Test: un `.exe` renombrado a `.jpg` da 400. (CU-MED-01-01)
-- [ ] **CA-MED-01-02** · Test: el mismo archivo dos veces guarda un solo objeto. (CU-MED-01-01)
+- [x] **CA-MED-01-01** · Test: un `.exe` renombrado a `.jpg` da 400. (CU-MED-01-01) — evidencia: backend/tests/medios.test.ts, prueba "CA-MED-01-01 · .exe renombrado a .jpg da 400" (firma mágica, no extensión; TEST_PG_DB=posta_test 8 pass)
+- [x] **CA-MED-01-02** · Test: el mismo archivo dos veces guarda un solo objeto. (CU-MED-01-01) — evidencia: backend/tests/medios.test.ts, prueba "CA-MED-01-02 · mismo archivo dos veces guarda un solo objeto" (mismo id por hash; +413/400/404 en "mayor a 5 MB…"; TEST_PG_DB=posta_test 8 pass)
 
 <!-- CARD-END id=MED-01 -->
 
