@@ -2075,16 +2075,16 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [AUTH-17]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: d10bb9e
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # AUTH-18 — Restaurar la cuenta durante el plazo
@@ -6755,16 +6755,16 @@ tipo: infraestructura
 alcance: Ext
 horas: 1
 depende_de: [INFRA-01, INFRA-04]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 8b4d152
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # INFRA-02 — Envío de email (SMTP)
