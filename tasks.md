@@ -7179,11 +7179,11 @@ tipo: infraestructura
 alcance: Ext
 horas: 2
 depende_de: [INFRA-08, INFRA-14]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -9054,11 +9054,11 @@ tipo: diseño
 alcance: Ext
 horas: 1.5
 depende_de: [DIS-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -9088,7 +9088,7 @@ Tema «plano nocturno»: fondo `#0f1a2b`, papel `#16243a`, tinta `#e8eef2`, azul
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-24-01** · Test: todos los pares de color del tema oscuro cumplen AA. (CU-DIS-24-01)
+- [x] **CA-DIS-24-01** · Test: todos los pares de color del tema oscuro cumplen AA. (CU-DIS-24-01) — evidencia: frontend/src/tests/dis24-oscuro.test.ts, 16 pares (16 pass)
 
 <!-- CARD-END id=DIS-24 -->
 

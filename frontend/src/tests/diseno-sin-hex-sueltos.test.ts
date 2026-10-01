@@ -20,6 +20,7 @@ const ARCHIVOS_TOKEN = new Set([
 	'routes/carpeta/+page.svelte',
 	'lib/features/carpeta/TechIcon.svelte',
 	'tests/diseno-tokens.test.ts',
+	'tests/dis24-oscuro.test.ts',
 	'tests/diseno-sin-hex-sueltos.test.ts',
 	'tests/features/postas/papel.test.ts',
 	'tests/features/carpeta/contenido.test.ts'

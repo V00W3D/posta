@@ -8,6 +8,15 @@
 		<link rel="manifest" href="/manifest.webmanifest" />
 		<meta property="og:image" content="/social.svg" />
 		<meta name="text-scale" content="scale" />
+		<script>
+			try {
+				var t = localStorage.getItem('posta-tema');
+				if (t !== 'claro' && t !== 'oscuro' && t !== 'auto') t = 'auto';
+				document.documentElement.dataset.tema = t;
+			} catch (e) {
+				document.documentElement.dataset.tema = 'auto';
+			}
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
