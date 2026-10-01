@@ -2590,11 +2590,11 @@ tipo: api
 alcance: TFI
 horas: 1.5
 depende_de: [MAPA-01, PRIV-02]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -2641,8 +2641,8 @@ Devuelve las parcelas ocupadas dentro de un rectángulo con los datos mínimos p
 
 ## Criterios de aceptación
 
-- [ ] **CA-MAPA-03-01** · Test: rectángulo mayor al máximo da 400. (CU-MAPA-03-01)
-- [ ] **CA-MAPA-03-02** · Test: una cuenta privada no expone foto, nombre ni atributos. (CU-MAPA-03-01)
+- [x] **CA-MAPA-03-01** · Test: rectángulo mayor al máximo da 400. (CU-MAPA-03-01) — evidencia: backend/tests/mapa03-rectangulo.test.ts, prueba "CA-MAPA-03-01" (101×101→400 field=rectangulo; parcial→400; 20×20=400→200)
+- [x] **CA-MAPA-03-02** · Test: una cuenta privada no expone foto, nombre ni atributos. (CU-MAPA-03-01) — evidencia: backend/tests/mapa03-rectangulo.test.ts, prueba "CA-MAPA-03-02" (privada con foto/bio/atributo → privado:true, foto/bio/nombre null, atributos []; Cache-Control: public, max-age=30)
 
 <!-- CARD-END id=MAPA-03 -->
 

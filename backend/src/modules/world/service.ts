@@ -258,7 +258,7 @@ async function proyectarCiudad(filas: FilaCiudad[], visorId: string | null = nul
 	}
 	return filas.map((f) => {
 		if (candado.get(f.id))
-			return { username: f.username, foto_url: null, bio: null, tipo_cuenta: f.tipoCuenta ?? 'persona', tipo: f.tipo, slug: f.slug, nombre: f.nombre, plot: { x: f.x, y: f.y }, n_postas: 0, atributos: [], privado: true } as Parcela & { privado: boolean };
+			return { username: f.username, foto_url: null, bio: null, tipo_cuenta: f.tipoCuenta ?? 'persona', tipo: f.tipo, slug: f.slug, nombre: null, plot: { x: f.x, y: f.y }, n_postas: 0, atributos: [], privado: true } as Parcela & { privado: boolean };
 		const aj = ajm.get(f.id);
 		return {
 		username: f.username,
@@ -317,7 +317,7 @@ export async function sugerenciasPara(visorId: string | null): Promise<Parcela[]
 export async function ciudadPorRectangulo(x0: number, y0: number, x1: number, y1: number, q?: string, visorId: string | null = null): Promise<Parcela[]> {
 	const f = { x0: Math.min(x0, x1), y0: Math.min(y0, y1), x1: Math.max(x0, x1), y1: Math.max(y0, y1) };
 	const area = (f.x1 - f.x0 + 1) * (f.y1 - f.y0 + 1);
-	if (area > MAPA_RECT_MAX_AREA) throw new HTTPException(400, { message: 'Datos inválidos: rectángulo: área mayor a 400 celdas' });
+	if (area > MAPA_RECT_MAX_AREA) throw new HTTPException(400, { message: 'Datos inválidos: rectangulo: área mayor a 400 celdas', cause: { field: 'rectangulo' } });
 	return proyectarCiudad(await filtrarBloqueados(await filasCiudad(f, q), visorId), visorId);
 }
 

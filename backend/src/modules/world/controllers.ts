@@ -56,12 +56,13 @@ export const plotsHandler = handler({
 			visor = (await usuarioOpcional(c))?.userId ?? null;
 		} catch { visor = null; }
 		const dados = [q.x0, q.y0, q.x1, q.y1].filter((n) => n !== undefined);
+		c.header('Cache-Control', 'public, max-age=30');
 		if (dados.length === 0) return c.json(await ciudad(texto, visor), 200);
 		if (dados.length !== 4)
-			throw new HTTPException(400, { message: 'Datos inválidos: rectángulo: x0, y0, x1, y1 requeridos' });
+			throw new HTTPException(400, { message: 'Datos inválidos: rectangulo: x0, y0, x1, y1 requeridos', cause: { field: 'rectangulo' } });
 		const nums = [q.x0, q.y0, q.x1, q.y1].map((n) => Number(n));
 		if (nums.some((n) => !Number.isInteger(n)))
-			throw new HTTPException(400, { message: 'Datos inválidos: rectángulo: coordenadas enteras requeridas' });
+			throw new HTTPException(400, { message: 'Datos inválidos: rectangulo: coordenadas enteras requeridas', cause: { field: 'rectangulo' } });
 		return c.json(await ciudadPorRectangulo(nums[0]!, nums[1]!, nums[2]!, nums[3]!, texto, visor), 200);
 	}
 });
