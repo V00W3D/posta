@@ -3102,16 +3102,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [MAPA-03]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 5815002
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # MAPA-12 — Cuentas vecinas de una parcela
@@ -3156,16 +3156,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [MAPA-04, SOC-05]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: ccf81b4
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # MAPA-13 — Sugerencias por atributos en común
