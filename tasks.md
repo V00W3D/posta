@@ -1679,11 +1679,11 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [AUTH-10]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -1722,8 +1722,8 @@ Consume el token de recuperación y fija una contraseña nueva.
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-11-01** · Test: reutilizar el enlace falla. (CU-AUTH-11-01)
-- [ ] **CA-AUTH-11-02** · Test: con «cerrar sesiones» todas las sesiones previas quedan revocadas. (CU-AUTH-11-01)
+- [x] **CA-AUTH-11-01** · Test: reutilizar el enlace falla. (CU-AUTH-11-01) — evidencia: backend/tests/auth11-reset.test.ts, prueba "CA-AUTH-11-01 · reutilizar el enlace falla con 400 genérico idéntico" (reset 200, reuso 400 idéntico a inválido, mensaje «Este enlace ya no sirve»)
+- [x] **CA-AUTH-11-02** · Test: con «cerrar sesiones» todas las sesiones previas quedan revocadas. (CU-AUTH-11-01) — evidencia: backend/tests/auth11-reset.test.ts, prueba "CA-AUTH-11-02 · con cerrar sesiones todas las previas quedan revocadas" (cerrar_sesiones:true → /me/sesiones 401; false → sigue 200)
 
 <!-- CARD-END id=AUTH-11 -->
 
@@ -2238,11 +2238,11 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [PERF-02]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -2283,7 +2283,7 @@ La foto de perfil se fija con una URL http o https de hasta 500 caracteres; pued
 
 ## Criterios de aceptación
 
-- [ ] **CA-PERF-03-01** · Test: `javascript:alert(1)` es rechazada. (CU-PERF-03-01)
+- [x] **CA-PERF-03-01** · Test: `javascript:alert(1)` es rechazada. (CU-PERF-03-01) — evidencia: backend/tests/perf03-foto.test.ts, prueba "CA-PERF-03-01" (javascript/data/ftp/>500→400 con campo; https feliz; '' borra; alias /cuenta/foto espeja). Auditoría de ruta: la card dice `PATCH /me/foto` y el código tenía `PATCH /cuenta/foto`; se agregó la canónica `PATCH+GET /me/foto` y se mantuvo `/cuenta/foto` como alias (patrón AUTH-10).
 
 <!-- CARD-END id=PERF-03 -->
 

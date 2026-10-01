@@ -35,7 +35,9 @@ export function worldRoutes(): Hono {
 	app.get('/world/plots', ...plotsHandler);
 	app.get('/mapa/sugerencias', ...sugerenciasHandler);
 	app.patch('/cuenta/foto', exigirOrigen, requerirSesion, ...fotoHandler);
+	app.patch('/me/foto', exigirOrigen, requerirSesion, ...fotoHandler); // PERF-03: ruta canónica de la card (alias de compat: /cuenta/foto).
 	app.get('/cuenta/foto', requerirSesion, ...miFotoHandler);
+	app.get('/me/foto', requerirSesion, ...miFotoHandler); // PERF-03: lectura canónica (alias: /cuenta/foto).
 	app.patch('/cuenta/bio', exigirOrigen, requerirSesion, ...bioHandler);
 	app.get('/cuenta/bio', requerirSesion, ...miBioHandler);
 	app.get('/cuenta/nombres', requerirSesion, ...misNombresHandler);
