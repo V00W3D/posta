@@ -3490,16 +3490,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [GRUP-04]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: c7b0d99
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # GRUP-06 — Roles dentro del grupo
@@ -12552,4 +12552,5 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`); el aut
 
 ## Preguntas surgidas durante la implementación
 - [ ] **PREG-01** · FUND-05 dice "máximo `limit` de 50" pero el código usa topes por base (feed 20/50, cartelera 100/200, admin 20/100) con tests vigentes: ¿se enmienda la card a topes por base o se unifica todo a 50?
+- [ ] **PREG-02** · GRUP-06 lista el rol `moderador` pero el código solo tiene `owner/admin/miembro` (fundador=owner): ¿se agrega `moderador` con migración o se enmienda la card?
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->
