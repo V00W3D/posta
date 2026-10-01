@@ -5,6 +5,7 @@
 
 const RUTAS: Array<[string, string, string]> = [
 	['post', '/register', 'Crea una cuenta (sin sesión)'],
+	['post', '/auth/register', 'Crea una cuenta con parcela y abre la sesión (ruta canónica AUTH-01, cookie posta_sid)'],
 	['post', '/login', 'Abre la sesión única con username o email más clave (alias de compat)'],
 	['post', '/auth/login', 'Abre la sesión única con username o email más clave (ruta canónica AUTH-02, cookie posta_sid)'],
 	['post', '/logout', 'Cierra la sesión revocando su familia y limpia la cookie'],

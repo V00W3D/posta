@@ -1096,10 +1096,10 @@ Crea una cuenta de persona o de empresa con usuario, email y contraseña, le asi
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-01-01** · Test: alta feliz de persona y de empresa. (CU-AUTH-01-01)
-- [ ] **CA-AUTH-01-02** · Test: usuario duplicado da 409 con sugerencia libre. (CU-AUTH-01-01)
-- [ ] **CA-AUTH-01-03** · Test: falla la parcela; no queda usuario huérfano. (CU-AUTH-01-01)
-- [ ] **CA-AUTH-01-04** · Test: la respuesta no contiene `pass_hash`. (CU-AUTH-01-01)
+- [x] **CA-AUTH-01-01** · Test: alta feliz de persona y de empresa. (CU-AUTH-01-01) — evidencia: backend/tests/auth01-register-auth.test.ts, prueba "CA-AUTH-01-01" (POST /auth/register persona+empresa → 201 usuario público + cookie posta_sid HttpOnly; cookie válida en GET /auth/me; parcela ocupada asignada)
+- [x] **CA-AUTH-01-02** · Test: usuario duplicado da 409 con sugerencia libre. (CU-AUTH-01-01) — evidencia: backend/tests/auth01-register-auth.test.ts, pruebas "CA-AUTH-01-02" (409 CONFLICT con `sugerencia`, y alta con la sugerencia → 201) y "CA-AUTH-01-02b" (la vieja /register también trae `sugerencia`)
+- [x] **CA-AUTH-01-03** · Test: falla la parcela; no queda usuario huérfano. (CU-AUTH-01-01) — evidencia: backend/tests/auth01-register-auth.test.ts, prueba "CA-AUTH-01-03" (trigger que rompe INSERT en parcelas → 500 y cero filas en users con ese email; trigger removido en finally)
+- [x] **CA-AUTH-01-04** · Test: la respuesta no contiene `pass_hash`. (CU-AUTH-01-01) — evidencia: backend/tests/auth01-register-auth.test.ts, prueba "CA-AUTH-01-04" (claves exactas {rol,terminos_aceptados,terminos_version,tipo_cuenta,user_id,username}; sin pass_hash/token/teléfono)
 
 <!-- CARD-END id=AUTH-01 -->
 

@@ -35,7 +35,20 @@ export async function registrar(input: RegisterInput): Promise<string> {
 			.from(users)
 			.where(sql`lower(${users.username}) = lower(${norm.username})`)
 			.limit(1);
-		if (chocaUser[0]) throw new HTTPException(409, { message: 'El username ya existe' });
+		if (chocaUser[0]) {
+			// AUTH-01: 409 con sugerencia de username libre (base + dígitos).
+			let sugerencia = `${norm.username}${Math.floor(100 + Math.random() * 900)}`;
+			for (let i = 0; i < 5; i++) {
+				const libre = await t
+					.select({ id: users.id })
+					.from(users)
+					.where(sql`lower(${users.username}) = lower(${sugerencia})`)
+					.limit(1);
+				if (!libre[0]) break;
+				sugerencia = `${norm.username}${Math.floor(1000 + Math.random() * 9000)}`;
+			}
+			throw new HTTPException(409, { message: 'El username ya existe', cause: { sugerencia } });
+		}
 		const chocaMail = await t
 			.select({ id: users.id })
 			.from(users)
