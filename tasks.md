@@ -190,9 +190,9 @@ fechas:
   doing:
   done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 7aa819b
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # FUND-02 — Emisión y consumo de tokens
@@ -266,9 +266,9 @@ fechas:
   doing:
   done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 11bae86
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # FUND-03 — Esquemas y límites compartidos
@@ -321,16 +321,16 @@ tipo: servicio
 alcance: TFI
 horas: 1
 depende_de: [FUND-03]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-09-30
   doing: 2026-09-30
-  done:
+  done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: dd74ec6
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # FUND-04 — Handler único de rutas
@@ -377,16 +377,16 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-04]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-09-30
   doing: 2026-09-30
-  done:
+  done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 07751fa
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # FUND-05 — Paginación común
