@@ -3597,11 +3597,11 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [GRUP-06, POST-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -3637,7 +3637,7 @@ Un miembro con permiso puede publicar una posta cuya autoría es el grupo.
 
 ## Criterios de aceptación
 
-- [ ] **CA-GRUP-08-01** · Test: sin permiso da 403; con permiso la posta queda a nombre del grupo. (CU-GRUP-08-01)
+- [x] **CA-GRUP-08-01** · Test: sin permiso da 403; con permiso la posta queda a nombre del grupo. (CU-GRUP-08-01) — evidencia: backend/tests/grup08-publicar-grupo.test.ts, prueba "CA-GRUP-08-01" (miembro raso→403; owner→201 con grupo_slug/nombre + author_username; detalle, editar 403/200, resolver y borrar con puedeActuarComo; 3 pass con TEST_PG_DB=posta_test)
 
 <!-- CARD-END id=GRUP-08 -->
 
