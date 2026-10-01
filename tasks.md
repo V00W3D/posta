@@ -5230,11 +5230,11 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [SOC-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -5269,7 +5269,7 @@ Silenciar oculta postas y avisos de alguien solo para quien silencia, sin romper
 
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-06-01** · Test: el silenciado no aparece en mi feed pero sí en el de otros. (CU-SOC-06-01)
+- [x] **CA-SOC-06-01** · Test: el silenciado no aparece en mi feed pero sí en el de otros. (CU-SOC-06-01) — evidencia: backend/tests/soc06-silenciar.test.ts, prueba "CA-SOC-06-01" (feed propio excluye + ajeno incluye + desilenciar restaura, sin aviso)
 
 <!-- CARD-END id=SOC-06 -->
 
