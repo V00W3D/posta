@@ -40,7 +40,7 @@
 	// Propósito: alturas 32/40/48, radio md, padding lateral 16; cargando con
 	// ancho fijo y aria-busy; active con translateY(1px). Si falla, es un botón.
 	const base =
-		'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-all duration-(--duration-fast) disabled:cursor-not-allowed disabled:bg-disabled-bg disabled:text-disabled-ink disabled:shadow-none disabled:border-transparent active:translate-y-[1px] cursor-pointer whitespace-nowrap';
+		'relative inline-flex items-center justify-center gap-2 rounded-md font-medium transition-all duration-(--duration-fast) disabled:cursor-not-allowed disabled:bg-disabled-bg disabled:text-disabled-ink disabled:shadow-none disabled:border-transparent active:translate-y-[1px] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand [&_svg]:size-4 [&_svg]:shrink-0 before:absolute before:-inset-2 before:content-[""] before:min-h-[44px] before:min-w-[44px]';
 
 	const variants: Record<ButtonVariant, string> = {
 		principal:
@@ -69,11 +69,11 @@
 	aria-busy={loading || undefined}
 	{...rest}
 >
-	{#if loading}
-		<span
-			class="h-4 w-4 animate-spin rounded-full border-[1.5px] border-current border-t-transparent"
-			aria-hidden="true"
-		></span>
-	{/if}
-	{@render children()}
+ 	{#if loading}
+ 		<span
+ 			class="h-4 w-4 shrink-0 animate-spin rounded-full border-[1.5px] border-current border-t-transparent"
+ 			aria-hidden="true"
+ 		></span>
+ 	{/if}
+ 	<span class="inline-flex min-w-0 items-center gap-2">{@render children()}</span>
 </button>

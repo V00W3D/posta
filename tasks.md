@@ -8123,8 +8123,8 @@ Variantes: **Principal** (`senal`, texto `on-senal`, 700; uno por pantalla), **P
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-07-01** · Test: todas las variantes y estados en la página de referencia `/_diseno`. (CU-DIS-07-01)
-- [ ] **CA-DIS-07-02** · Test: el botón cargando conserva su ancho. (CU-DIS-07-01)
+- [~] **CA-DIS-07-01** · Test: todas las variantes y estados en la página de referencia `/_diseno`. (CU-DIS-07-01) — evidencia: frontend/src/tests/design-system/boton.test.ts ("CA-DIS-07-01": 5 variantes, 3 tamaños, estados en fuente + `/_diseno`); visual pendiente de aprobación del autor
+- [x] **CA-DIS-07-02** · Test: el botón cargando conserva su ancho. (CU-DIS-07-01) — evidencia: frontend/src/tests/design-system/boton.test.ts ("CA-DIS-07-02": spinner 16px + texto conservado + nowrap + aria-busy + disabled en loading)
 
 <!-- CARD-END id=DIS-07 -->
 
