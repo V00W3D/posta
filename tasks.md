@@ -7014,11 +7014,11 @@ tipo: api
 alcance: Ext
 horas: 2
 depende_de: [SOC-13, SOC-09, INFRA-06]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -7060,9 +7060,9 @@ Un canal de Server-Sent Events autenticado por la cookie entrega avisos, mensaje
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-07-01** · Test: un usuario no recibe eventos de otro. (CU-INFRA-07-01)
-- [ ] **CA-INFRA-07-02** · Test: la reconexión con `Last-Event-ID` entrega lo perdido sin duplicar. (CU-INFRA-07-01)
-- [ ] **CA-INFRA-07-03** · Test: cerrar sesión corta el canal. (CU-INFRA-07-01)
+- [x] **CA-INFRA-07-01** · Test: un usuario no recibe eventos de otro. (CU-INFRA-07-01) — evidencia: backend/tests/infra07-eventos.test.ts "CA-INFRA-07-01" (suscripto A no recibe publicar(B); buffer propio vacío)
+- [x] **CA-INFRA-07-02** · Test: la reconexión con `Last-Event-ID` entrega lo perdido sin duplicar. (CU-INFRA-07-01) — evidencia: backend/tests/infra07-eventos.test.ts "CA-INFRA-07-02" (perdidosDesde '1'→[2,3], '3'→[]); ruta GET /eventos reenvía perdidosDesde(last-event-id) sin duplicar
+- [x] **CA-INFRA-07-03** · Test: cerrar sesión corta el canal. (CU-INFRA-07-01) — evidencia: backend/tests/infra07-eventos.test.ts "CA-INFRA-07-03/03b" (logout→/auth/me 401, /eventos con cookie vieja 401; latido revalida vigenteDeFamilia y cierra con evento error Sesión cerrada)
 
 <!-- CARD-END id=INFRA-07 -->
 
@@ -7878,11 +7878,11 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: []
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:

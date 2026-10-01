@@ -7,6 +7,7 @@ import { Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
 import { requerirSesion, usuarioDe } from '../auth/guard.ts';
 import { formatoSSE, perdidosDesde, publicar, suscribir } from './eventos.ts';
+import { vigenteDeFamilia } from '../auth/services/tokens.ts';
 
 const LATIDO_MS = 25_000;
 
@@ -37,11 +38,18 @@ export function eventosRoutes(): Hono {
 					cerrado = true;
 					desuscribir?.();
 				});
-				// Latido cada 25s; el cierre lo detecta onAbort (logout = cliente cierra).
+				// Latido cada 25s; el cierre lo detecta onAbort. Corte por logout:
+				// cada latido revalida la familia; revocada (logout/cierre) → se
+				// avisa por el canal y se cierra (CA-INFRA-07-03).
 				while (!cerrado) {
 					await stream.sleep(LATIDO_MS);
 					if (cerrado) break;
 					try {
+						const vigente = me.familyId ? await vigenteDeFamilia(me.familyId) : null;
+						if (!vigente) {
+							await stream.writeSSE({ event: 'error', data: JSON.stringify({ message: 'Sesión cerrada' }) });
+							break;
+						}
 						await stream.writeSSE({ event: 'ping', data: '1' });
 					} catch {
 						break;
