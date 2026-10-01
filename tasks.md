@@ -5831,8 +5831,8 @@ Una función `visiblePara(visor)` (fragmento SQL) y otra `puedeVer(visor, recurs
 
 ## Criterios de aceptación
 
-- [ ] **CA-PRIV-02-01** · Test: cada nivel × cada tipo de visor (anónimo, ajeno, seguidor, cercano, miembro, autor, administrador). (CU-PRIV-02-01)
-- [ ] **CA-PRIV-02-02** · Un chequeo de CI falla si aparece una comparación de visibilidad fuera del predicado. (CU-PRIV-02-01)
+- [x] **CA-PRIV-02-01** · Test: cada nivel × cada tipo de visor (anónimo, ajeno, seguidor, cercano, miembro, autor, administrador). (CU-PRIV-02-01) — evidencia: backend/tests/priv02-predicado.test.ts, prueba "CA-PRIV-02-01" (matriz 5 niveles × 7 visores en GET /postas/:id + feed/mapa-buscar/guardados/perfil/contadores/ciudad, 404 idéntico sin oráculo)
+- [x] **CA-PRIV-02-02** · Un chequeo de CI falla si aparece una comparación de visibilidad fuera del predicado. (CU-PRIV-02-01) — evidencia: .github/workflows/ci.yml paso `grep-chequeos` (prohíbe `==='privado|solo_yo|publica'` y comparaciones sobre la variable visibilidad fuera de modules/privacidad/visibilidad.ts) + backend/tests/priv02-predicado.test.ts, prueba "CA-PRIV-02-02"
 
 <!-- CARD-END id=PRIV-02 -->
 

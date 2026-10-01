@@ -61,3 +61,10 @@ jobs:
           # frontend/src/lib/domain/posta.ts. Tampoco hay «me gusta».
           test -z "$(grep -rn --include='*.ts' -E 'VERBOS_POR_CATEGORIA\s*[:=]|TIPOS_ADHESION\s*=' frontend/src 2>/dev/null | grep -v '\.test\.' || true)"
           test -z "$(grep -rni --include='*.ts' --include='*.svelte' -E 'me_gusta|me gusta' frontend/src backend/src shared/src 2>/dev/null | grep -v '\.test\.' || true)"
+          # PRIV-02: ninguna comparación de visibilidad fuera del predicado único
+          # (backend/src/modules/privacidad/visibilidad.ts). Vale chequear
+          # presencia (undefined) y validar el enum en el alta; lo prohibido es
+          # decidir por nivel ('privado'/'solo_yo'/'publica') o comparar la
+          # variable visibilidad fuera del predicado.
+          test -z "$(grep -rn --include='*.ts' -E \"=== *'(privado|solo_yo|publica)'|'(privado|solo_yo|publica)' *===\" backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'modules/privacidad/visibilidad.ts' || true)"
+          test -z "$(grep -rn --include='*.ts' -E 'visibilidad.{0,40}(===|!==)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'modules/privacidad/visibilidad.ts' | grep -v 'undefined' || true)"

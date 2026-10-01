@@ -249,10 +249,15 @@ async function proyectarCiudad(filas: FilaCiudad[], visorId: string | null = nul
 	const idsG = filas.filter((f) => f.tipo === 'grupo').map((f) => f.id);
 	const [visU, visG] = await Promise.all([visiblesPorUsuario(idsU), visiblesPorGrupo(idsG)]);
 	const sinVisible = (a: Atributo): { clave: string; valor: string } => ({ clave: a.clave, valor: a.valor });
-	// PRIV-01: caja privada → candado (sin foto/bio/atributos ni conteo); la caja se mantiene.
+	// PRIV-02: caja privada → candado vía predicado único (sin comparar visibilidad acá).
+	const { perfilVisiblePara } = await import('../privacidad/visibilidad.ts');
+	const candado = new Map<string, boolean>();
+	for (const f of filas) {
+		if (f.tipo !== 'usuario') continue;
+		if (!(await perfilVisiblePara(visorId, { id: f.id, visibilidad: f.visibilidad ?? 'publico' }))) candado.set(f.id, true);
+	}
 	return filas.map((f) => {
-		const privada = f.tipo === 'usuario' && (f.visibilidad ?? 'publico') === 'privado' && visorId !== f.id;
-		if (privada)
+		if (candado.get(f.id))
 			return { username: f.username, foto_url: null, bio: null, tipo_cuenta: f.tipoCuenta ?? 'persona', tipo: f.tipo, slug: f.slug, nombre: f.nombre, plot: { x: f.x, y: f.y }, n_postas: 0, atributos: [], privado: true } as Parcela & { privado: boolean };
 		const aj = ajm.get(f.id);
 		return {
