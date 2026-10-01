@@ -6,7 +6,7 @@
 import { Hono } from 'hono';
 import { UsernameSchema } from 'posta-shared';
 import * as v from 'valibot';
-import { handler, paginacion, PaginacionQuery, UuidParam } from '../../utils/handlers.ts';
+import { handler, paginacion, paginado, PaginacionQuery, UuidParam } from '../../utils/handlers.ts';
 import { eq, and, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../config/pgsql.ts';
@@ -99,7 +99,10 @@ export function socialRoutes(): Hono {
 		} catch {
 			visor = null;
 		}
-		return c.json(await listarRed(params.username, 'seguidores', visor, limit, offset), 200);
+		const filas = await listarRed(params.username, 'seguidores', visor, limit, offset);
+		const cont = await contarRed(params.username, visor);
+		paginado(c, cont.seguidores, limit, offset);
+		return c.json(filas, 200);
 	} }));
 	app.get('/usuarios/:username/seguidos', ...handler({ params: UsernameParam, query: PaginacionQuery, handler: async (c, { params, query }) => {
 		const { limit, offset } = paginacion(query);
@@ -109,7 +112,10 @@ export function socialRoutes(): Hono {
 		} catch {
 			visor = null;
 		}
-		return c.json(await listarRed(params.username, 'seguidos', visor, limit, offset), 200);
+		const filas = await listarRed(params.username, 'seguidos', visor, limit, offset);
+		const cont = await contarRed(params.username, visor);
+		paginado(c, cont.seguidos, limit, offset);
+		return c.json(filas, 200);
 	} }));
 	app.get('/usuarios/:username/contadores', ...handler({ params: UsernameParam, handler: async (c, { params }) => {
 		let visor: string | null = null;
@@ -127,7 +133,14 @@ export function socialRoutes(): Hono {
 	// SOC-06: lista paginada propia, contador y marcar leídas (ajena → 404).
 	app.get('/notificaciones', requerirSesion, ...handler({ query: PaginacionQuery, handler: async (c, { query }) => {
 		const { limit, offset } = paginacion(query);
-		return c.json(await listarNotifs(usuarioDe(c).userId, limit, offset), 200);
+		const me = usuarioDe(c).userId;
+		const filas = await listarNotifs(me, limit, offset);
+		const { orm } = await import('../../config/pgsql.ts');
+		const { notificaciones: nt } = await import('../../schema.ts');
+		const { eq: eqq, count: countq } = await import('drizzle-orm');
+		const t = await orm().select({ n: countq() }).from(nt).where(eqq(nt.userId, me));
+		paginado(c, Number(t[0]?.n ?? filas.length), limit, offset);
+		return c.json(filas, 200);
 	} }));
 	app.get('/notificaciones/contador', requerirSesion, ...handler({ handler: async (c) => c.json({ sin_leer: await contarSinLeer(usuarioDe(c).userId) }, 200) }));
 	app.patch('/notificaciones/:id/leida', exigirOrigen, requerirSesion, ...handler({ params: UuidParam, handler: async (c, { params }) => {

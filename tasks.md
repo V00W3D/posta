@@ -321,11 +321,11 @@ tipo: servicio
 alcance: TFI
 horas: 1
 depende_de: [FUND-03]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -377,11 +377,11 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-04]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -419,8 +419,8 @@ Todos los listados paginan igual con `limit` y `offset` acotados y devuelven enc
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-05-01** · Test: `limit=1000` se acota al máximo. (CU-FUND-05-01)
-- [ ] **CA-FUND-05-02** · Test: `X-Has-More` es falso en la última página. (CU-FUND-05-01)
+- [x] **CA-FUND-05-01** · Test: `limit=1000` se acota al máximo. (CU-FUND-05-01) — evidencia: backend/tests/fund05-paginacion.test.ts, prueba "CA-FUND-05-01" (feed ≤50 + headers)
+- [x] **CA-FUND-05-02** · Test: `X-Has-More` es falso en la última página. (CU-FUND-05-01) — evidencia: backend/tests/fund05-paginacion.test.ts ("CA-FUND-05-02", offset=total → 'false'; seguidores y notificaciones con headers)
 
 <!-- CARD-END id=FUND-05 -->
 

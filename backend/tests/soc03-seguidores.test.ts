@@ -23,7 +23,8 @@ describe('SOC-03 seguidores/seguidos', () => {
 		const seg = await req(`/usuarios/${a.username}/seguidos?limit=1&offset=1`);
 		expect(seg.status).toBe(200);
 		expect((seg.body as unknown[]).length).toBe(1);
-		expect(seg.headers.get('X-Total-Count')).toBeNull();
+		expect(seg.headers.get('X-Total-Count')).toBe('2');
+		expect(seg.headers.get('X-Has-More')).toBe('false');
 		const fans = await req(`/usuarios/${b.username}/seguidores`);
 		expect((fans.body as Array<{ username: string }>).map((f) => f.username)).toContain(a.username);
 	});
