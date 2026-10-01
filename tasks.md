@@ -6205,11 +6205,11 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [MOD-03, AUTH-02]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -6375,11 +6375,11 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [ADM-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -6415,7 +6415,7 @@ Cambia el rol entre `admin` y `user`; el sistema nunca se queda sin administrado
 
 ## Criterios de aceptación
 
-- [ ] **CA-ADM-02-01** · Test: el último administrador no puede perder el rol. (CU-ADM-02-01)
+- [x] **CA-ADM-02-01** · Test: el último administrador no puede perder el rol. (CU-ADM-02-01) — evidencia: backend/tests/adm02-rol.test.ts, prueba "CA-ADM-02-01" (feliz user→admin 200, rol inválido 400, inexistente 404, auto-quite 409, degradar segundo admin 200, último admin 409; TEST_PG_DB=posta_test 1 pass)
 
 <!-- CARD-END id=ADM-02 -->
 
