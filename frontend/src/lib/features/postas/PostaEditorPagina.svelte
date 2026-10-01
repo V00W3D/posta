@@ -57,6 +57,8 @@ MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante √
 		return null;
 	}
 	let falta = $derived(faltaRazon(vista));
+	// Prop√≥sito: en editar, sin cambios no se guarda (la card pide bot√≥n deshabilitado).
+	let deshabilitado = $derived(!!falta || (modo === 'editar' && !sucio));
 	let borradorTexto = $derived(guardadoEn ? `Borrador guardado ${haceCuanto(guardadoEn, ahora)}` : sucio ? 'Cambios sin guardar' : 'Sin cambios');
 
 	// Prop√≥sito: refresca el "hace N s" sin re-render del formulario.
@@ -151,7 +153,7 @@ MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante √
 			</nav>
 			<div class="flex min-h-[44px] items-center gap-2" aria-label="Borrador y publicar">
 				<p class="text-caption text-ink-600" role="status">{borradorTexto}</p>
-				<Button variant="brand" size="sm" disabled={!!falta} title={falta ?? 'Publicar el papelito'} onclick={publicar}>
+				<Button variant="brand" size="sm" disabled={deshabilitado} title={falta ?? 'Publicar el papelito'} onclick={publicar}>
 					{modo === 'editar' ? 'Guardar' : 'Publicar'}
 				</Button>
 			</div>
@@ -188,7 +190,7 @@ MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante √
 					<Button variant="secondary" onclick={pedirBorrador}>Guardar borrador</Button>
 					<div class="flex gap-2">
 						<Button variant="ghost" onclick={() => void salir()}>Cancelar</Button>
-						<Button variant="brand" disabled={!!falta} title={falta ?? 'Publicar el papelito'} onclick={publicar}>
+						<Button variant="brand" disabled={deshabilitado} title={falta ?? 'Publicar el papelito'} onclick={publicar}>
 							{modo === 'editar' ? 'Guardar cambios' : 'Publicar'}
 						</Button>
 					</div>

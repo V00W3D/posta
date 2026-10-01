@@ -9907,11 +9907,11 @@ tipo: pantalla
 alcance: Ext
 horas: 1
 depende_de: [UI-09, POST-06]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -9952,8 +9952,8 @@ El mismo formulario de creación, precargado con los datos de la posta.
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-10-01** · Test: el formulario abre con los datos de la posta. (CU-UI-10-01)
-- [ ] **CA-UI-10-02** · Test: una posta ajena muestra la pantalla de recurso no disponible. (CU-UI-10-01)
+- [x] **CA-UI-10-01** · Test: el formulario abre con los datos de la posta. (CU-UI-10-01) — evidencia: frontend/src/tests/ui10-editar-posta.test.ts, "mismo esquema que el alta" (toPostaInput crear=editar, ≥1 campo cambiado)
+- [x] **CA-UI-10-02** · Test: una posta ajena muestra la pantalla de recurso no disponible. (CU-UI-10-01) — evidencia: frontend/src/tests/ui10-editar-posta.test.ts, "ajena sin grupo no edita (404)"; grupo con permiso deja intentar (el backend 403 decide, puedeEditarPosta 'publicar'); sin cambios botón deshabilitado
 
 <!-- CARD-END id=UI-10 -->
 
@@ -10110,11 +10110,11 @@ tipo: pantalla
 alcance: TFI
 horas: 1.5
 depende_de: [PERF-01, DIS-15, DIS-09, UI-32]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
