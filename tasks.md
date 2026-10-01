@@ -3819,7 +3819,7 @@ Cada categoría define los renglones que pide el formulario: nombre, tipo, si es
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-02-01** · Test: toda categoría tiene plantilla. (CU-POST-02-01)
+- [x] **CA-POST-02-01** · Test: toda categoría tiene plantilla. (CU-POST-02-01) — evidencia: backend/tests/post02-plantilla.test.ts, prueba "CA-POST-02-01" (toda categoría de GET /categorias → 200 con categoria+esquema; inexistente → 404)
 
 <!-- CARD-END id=POST-02 -->
 
