@@ -2061,8 +2061,8 @@ Baja lógica voluntaria con plazo de 30 días para arrepentirse. La cuenta, sus 
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-17-01** · Test: dada de baja, el perfil y las postas devuelven 404 a terceros. (CU-AUTH-17-01)
-- [ ] **CA-AUTH-17-02** · Test: sin la confirmación «BAJA» no se da de baja. (CU-AUTH-17-01)
+- [x] **CA-AUTH-17-01** · Test: dada de baja, el perfil y las postas devuelven 404 a terceros. (CU-AUTH-17-01) — evidencia: backend/tests/auth17-baja-propia.test.ts "CA-AUTH-17-01" (perfil 404, detalle 404, fuera del feed, /auth/me 401); backend/tests/auth-baja.test.ts "postas y perfil ocultos" (parcela reservada)
+- [x] **CA-AUTH-17-02** · Test: sin la confirmación «BAJA» no se da de baja. (CU-AUTH-17-01) — evidencia: backend/tests/auth17-baja-propia.test.ts "CA-AUTH-17-02" (ausente/minúscula/vacía → 400, cuenta sigue viva); BajaPropiaInput exige literal 'BAJA'
 
 <!-- CARD-END id=AUTH-17 -->
 

@@ -34,5 +34,6 @@ export const TelefonoConfirmarInput = v.object({
 });
 
 export const BajaPropiaInput = v.object({
-	password: v.pipe(v.string(), v.minLength(1, 'la clave es obligatoria'))
+	password: v.pipe(v.string(), v.minLength(1, 'la clave es obligatoria')),
+	confirmacion: v.literal('BAJA', 'escribí BAJA para confirmar')
 });

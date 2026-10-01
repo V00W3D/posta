@@ -32,13 +32,13 @@ describe('AUTH-12 baja voluntaria (db)', () => {
 		const mal = await c.llamar('/me', {
 			method: 'DELETE',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ password: 'Malísima1!' })
+			body: JSON.stringify({ password: 'Malísima1!', confirmacion: "BAJA" })
 		});
 		expect(mal.status).toBe(400);
 		const bien = await c.llamar('/me', {
 			method: 'DELETE',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ password: CLAVE })
+			body: JSON.stringify({ password: CLAVE, confirmacion: "BAJA" })
 		});
 		expect(bien.status).toBe(200);
 		expect(bien.body).toMatchObject({ baja: true, dias_restaurar: 30 });
@@ -57,7 +57,7 @@ describe('AUTH-12 baja voluntaria (db)', () => {
 		const pid = await postaDe(ca);
 		const parA = await orm().select({ x: parcelas.x, y: parcelas.y }).from(parcelas).where(and(eq(parcelas.ocupanteId, a.user_id), eq(parcelas.ocupanteTipo, 'usuario'))).limit(1);
 		const parBantes = await orm().select({ x: parcelas.x, y: parcelas.y }).from(parcelas).where(and(eq(parcelas.ocupanteId, b.user_id), eq(parcelas.ocupanteTipo, 'usuario'))).limit(1);
-		const baja = await ca.llamar('/me', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: CLAVE }) });
+		const baja = await ca.llamar('/me', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: CLAVE, confirmacion: "BAJA" }) });
 		expect(baja.status).toBe(200);
 		expect(await estadoParcela(a.user_id)).toBe('reservada');
 		// La baja no mueve a nadie de caja.
@@ -79,7 +79,7 @@ describe('AUTH-12 baja voluntaria (db)', () => {
 		const u = await registrar(`bajaR_${s}`);
 		const c = await loguear(u.username);
 		await postaDe(c);
-		await c.llamar('/me', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: CLAVE }) });
+		await c.llamar('/me', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: CLAVE, confirmacion: "BAJA" }) });
 		_resetRateLimits();
 		const r = await req('/login', {
 			method: 'POST',
@@ -97,7 +97,7 @@ describe('AUTH-12 baja voluntaria (db)', () => {
 		const s = sufijo();
 		const u = await registrar(`bajaV_${s}`);
 		const c = await loguear(u.username);
-		await c.llamar('/me', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: CLAVE }) });
+		await c.llamar('/me', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: CLAVE, confirmacion: "BAJA" }) });
 		await orm().update(users).set({ deletedAt: sql`now() - interval '31 days'` }).where(eq(users.id, u.user_id));
 		_resetRateLimits();
 		const r = await req('/login', {
