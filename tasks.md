@@ -5563,11 +5563,11 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [SOC-10]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -6647,11 +6647,11 @@ tipo: proceso
 alcance: Ext
 horas: 0.5
 depende_de: [MED-01, INFRA-05]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -6684,7 +6684,7 @@ Una tarea diaria borra las imágenes sin uso con más de 24 horas.
 
 ## Criterios de aceptación
 
-- [ ] **CA-MED-04-01** · Test: borra las huérfanas y conserva las usadas. (CU-MED-04-01)
+- [x] **CA-MED-04-01** · Test: borra las huérfanas y conserva las usadas. (CU-MED-04-01) — evidencia: backend/tests/med04-limpieza.test.ts ("CA-MED-04-01 borra huérfanas >24h (fila+archivos) y conserva usadas y recientes": huérfana 25h borrada fila+2 archivos, usada 25h y huérfana reciente conservadas; tarea diaria 24h en TAREAS_INFRA05) + backend/tests/infra02-jobs.test.ts ("limpiarMedios borra huérfano 24h"); 9 pass con TEST_PG_DB=posta_test
 
 <!-- CARD-END id=MED-04 -->
 

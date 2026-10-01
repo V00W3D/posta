@@ -10,6 +10,7 @@ import { orm, type Db } from '../../config/pgsql.ts';
 import { medios, notificaciones, parcelas, postas, tokens, users } from '../../schema.ts';import { limpiar as limpiarTokensBase } from '../auth/services/tokens.ts';
 import { limpiarAuditoria as limpiarAuditoriaBase } from '../admin/services/auditoria.ts';
 import { DIR_MEDIOS } from '../medios/service.ts';
+import { log } from '../../config/logger.ts';
 
 type T = Omit<Db, 'transaction'> | Db;
 function db(externa?: T): T {
@@ -80,7 +81,7 @@ export async function purgarPostasVencidas(externa?: T): Promise<number> {
 }
 
 // Propósito: borra medios huérfanos (sin uso 24h): fila + archivos en disco.
-// Si falla, tira y el planificador lo aísla.
+// Falla por ítem (CU-MED-04-01 alternativo): se registra y se continúa con el resto.
 export async function limpiarMedios(externa?: T): Promise<number> {
 	const d = db(externa);
 	const huerfanos = await d
@@ -89,7 +90,12 @@ export async function limpiarMedios(externa?: T): Promise<number> {
 		.where(and(eq(medios.usadoPor, ''), lt(medios.createdAt, sql`now() - interval '24 hours'`)));
 	let n = 0;
 	for (const h of huerfanos) {
-		await d.delete(medios).where(eq(medios.id, h.id));
+		try {
+			await d.delete(medios).where(eq(medios.id, h.id));
+		} catch (e) {
+			log.error('job', { tarea: 'limpiarMedios', estado: 'item-fallo', id: h.id, causa: String((e as Error)?.message ?? e) });
+			continue;
+		}
 		for (const suf of ['.webp', '.mini.webp']) {
 			try {
 				await unlink(path.join(DIR_MEDIOS, `${h.id}${suf}`));
