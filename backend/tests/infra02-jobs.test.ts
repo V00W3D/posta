@@ -86,7 +86,7 @@ describe('INFRA-02 tareas', () => {
 		expect(filas.some((f) => f.id === b.user_id)).toBe(true);
 		expect(filas.some((f) => f.id === c.user_id)).toBe(true);
 		const parc = await orm().select().from(parcelas);
-		expect(parc.find((p) => p.ocupanteId === a.user_id)?.estado).toBe('libre');
+		expect(parc.some((p) => p.ocupanteId === a.user_id)).toBe(false);
 	});
 
 	test('dos instancias no ejecutan a la vez (segundo lock falla)', async () => {

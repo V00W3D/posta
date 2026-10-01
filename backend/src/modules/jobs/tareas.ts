@@ -29,7 +29,11 @@ export async function limpiarTokens(externa?: T): Promise<number> {
 }
 
 // Propósito: purga cuentas con baja voluntaria de más de 30 días: borra el
-// usuario (cascada) y libera su parcela a 'libre'. La baja de admin no se toca.
+// usuario (cascada) y borra su fila de parcela para que la celda quede
+// disponible en la espiral. La baja de admin no se toca.
+// DECISIÓN MAPA-02 (auditada): no existe columna reservada_hasta; el plazo se
+// mide con users.deleted_at + 30d (fuente de verdad). parcelas.liberada_at
+// solo marca cuándo se reservó/liberó, no define el vencimiento. No migrar.
 export async function purgarCuentas(externa?: T): Promise<number> {
 	const d = db(externa);
 	const vencidas = await d
@@ -45,9 +49,10 @@ export async function purgarCuentas(externa?: T): Promise<number> {
 	let n = 0;
 	for (const v of vencidas) {
 		await d.delete(users).where(eq(users.id, v.id));
+		// Borrar la fila (no marcar 'libre'): asignarParcela considera libre
+		// solo la celda sin fila; una fila 'libre' seguiría ocupando su (x,y).
 		await d
-			.update(parcelas)
-			.set({ estado: 'libre', liberadaAt: sql`now()` })
+			.delete(parcelas)
 			.where(and(eq(parcelas.ocupanteId, v.id), eq(parcelas.ocupanteTipo, 'usuario')));
 		n += 1;
 	}

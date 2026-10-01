@@ -2576,8 +2576,8 @@ La parcela de una cuenta dada de baja queda reservada 30 días y luego se libera
 
 ## Criterios de aceptación
 
-- [ ] **CA-MAPA-02-01** · Test: la celda se libera a los 30 días y no antes. (CU-MAPA-02-01)
-- [ ] **CA-MAPA-02-02** · Test: restaurar la cuenta dentro del plazo conserva la celda. (CU-MAPA-02-01)
+- [x] **CA-MAPA-02-01** · Test: la celda se libera a los 30 días y no antes. (CU-MAPA-02-01) — evidencia: backend/tests/mapa02-reserva.test.ts, prueba "CA-MAPA-02-01" (1d reservada, purga=0; 31d usuario+parcela borrados, coordenada sin fila, re-alta reutiliza)
+- [x] **CA-MAPA-02-02** · Test: restaurar la cuenta dentro del plazo conserva la celda. (CU-MAPA-02-01) — evidencia: backend/tests/mapa02-reserva.test.ts, prueba "CA-MAPA-02-02" (restaurar → ocupada mismas x,y; purga posterior=0)
 
 <!-- CARD-END id=MAPA-02 -->
 

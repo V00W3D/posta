@@ -58,7 +58,9 @@ export async function asignarParcela(
 
 // Propósito: liberar la parcela del ocupante sin mover a nadie más.
 // La fila pasa a 'reservada' (MAPA-02 decide la reutilización); nunca se borra
-// ni se reordena.
+// ni se reordena. DECISIÓN MAPA-02: no hay columna reservada_hasta; el plazo
+// de 30d se mide con users.deleted_at (ver purgarCuentas); liberada_at solo
+// registra el momento de la reserva.
 export async function liberarParcela(
 	t: Omit<Db, 'transaction'> | Db,
 	ocupanteId: string,

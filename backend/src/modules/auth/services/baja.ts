@@ -14,8 +14,9 @@ import { revocarUsuario } from './tokens.ts';
 // deleted+baja_motivo='voluntaria', deja la parcela 'reservada' 30 días
 // (liberarParcela) sin mover a nadie, y revoca todas las sesiones.
 // Falla si: clave incorrecta (400 con campo password), cuenta ya dada de baja (404).
-// NOTA: pasado el plazo la purga la haría el job de INFRA-02 (inexistente):
-// acá no se borra nada, la fila queda para auditoría.
+// NOTA MAPA-02: pasado el plazo la purga la hace purgarCuentas (jobs/tareas.ts,
+// INFRA-05, cada 24h): borra el usuario y su fila de parcela. Acá no se borra
+// nada, la fila queda para auditoría.
 export async function darDeBajaPropia(userId: string, password: string): Promise<void> {
 	const filas = await orm()
 		.select({ passHash: users.passHash })
