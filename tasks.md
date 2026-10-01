@@ -7235,11 +7235,11 @@ tipo: infraestructura
 alcance: Ext
 horas: 1
 depende_de: [INFRA-10]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -7269,7 +7269,7 @@ Respaldos diarios de la base con restauración verificada.
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-11-01** · Se restauró un respaldo en una base limpia y la app funcionó. (CU-INFRA-11-01)
+- [x] **CA-INFRA-11-01** · Se restauró un respaldo en una base limpia y la app funcionó. (CU-INFRA-11-01) — evidencia: `db:backup` de posta_test (7.8MB, 16929 users/5649 postas/48 cats) + `db:restore` en DB temporal posta_infra11_tmp con conteos idénticos + `TEST_PG_DB=posta_infra11_tmp bun test tests/fund15-seed.test.ts` 2 pass (seed idempotente, register+publicar); temporal eliminada, posta/postate_test intactas
 
 <!-- CARD-END id=INFRA-11 -->
 
@@ -12228,11 +12228,11 @@ tipo: contenido
 alcance: Ext
 horas: 1
 depende_de: [UI-11, UI-07, UI-09]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
