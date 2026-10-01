@@ -58,7 +58,7 @@
 	 * tinta del mismo color; activo = relleno suave + sombra de sello. */
 	.sello {
 		border: 2px solid var(--sello-color, var(--color-ink-900));
-		border-radius: 4px;
+		border-radius: var(--radius-md);
 		color: var(--sello-color, var(--color-ink-900));
 		background: transparent;
 	}

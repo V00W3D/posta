@@ -252,7 +252,7 @@ a {
 }
 ::-webkit-scrollbar-thumb {
 	background: var(--color-ink-300);
-	border-radius: 3px;
+	border-radius: var(--radius-sm);
 }
 
 /* Etiqueta de sección: frase normal, sin mayúsculas ni tracking

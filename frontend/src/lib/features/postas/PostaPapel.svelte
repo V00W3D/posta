@@ -158,7 +158,7 @@
 		position: absolute;
 		inset: 7px 6px;
 		border: 1px solid color-mix(in srgb, var(--color-ink-700) 60%, transparent);
-		border-radius: 2px;
+		border-radius: var(--radius-xs);
 	}
 	/* Cinta doble en esquinas superiores: dos tiritas traslúcidas. */
 	.cinta-esq {

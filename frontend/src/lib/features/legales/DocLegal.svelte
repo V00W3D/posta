@@ -248,7 +248,7 @@
 		width: 6px;
 		height: 6px;
 		margin-left: 2px;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		background: var(--color-senal);
 		vertical-align: super;
 	}
