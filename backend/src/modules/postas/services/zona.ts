@@ -73,6 +73,9 @@ export async function verificarZona(lat: number, lng: number): Promise<ZonaVerif
 		let poly: unknown = null;
 		try {
 			poly = JSON.parse(b.boundary);
+			// La semilla guardó el anillo con doble codificación (string dentro
+			// de jsonb): si sale string, se parsea una vez más. Malformado = skip.
+			if (typeof poly === 'string') poly = JSON.parse(poly);
 		} catch {
 			continue;
 		}

@@ -3779,11 +3779,11 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [POST-10]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -4268,11 +4268,11 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [FUND-15]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -4313,7 +4313,7 @@ Las zonas son polígonos; dado un punto se devuelve a qué zona pertenece.
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-11-01** · Test: punto dentro, fuera y en el borde; un polígono malformado no lanza excepción. (CU-POST-11-01)
+- [x] **CA-POST-11-01** · Test: punto dentro, fuera y en el borde; un polígono malformado no lanza excepción. (CU-POST-11-01) — evidencia: backend/tests/post11-zonas.test.ts, prueba "CA-POST-11-01" (dentro:true contra SMT vía HTTP tras fix doble-codificación en verificarZona; fuera→dentro:false; borde sin excepción; malformado puro→false; query inválida→400)
 
 <!-- CARD-END id=POST-11 -->
 
