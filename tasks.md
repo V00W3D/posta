@@ -909,8 +909,8 @@ El esquema de la base se define con migraciones versionadas y reversibles; una v
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-14-01** · Test: aplicar todas las migraciones en una base vacía funciona. (CU-FUND-14-01)
-- [ ] **CA-FUND-14-02** · `db:drift` falla si `schema.ts` y las migraciones difieren. (CU-FUND-14-02)
+- [x] **CA-FUND-14-01** · Test: aplicar todas las migraciones en una base vacía funciona. (CU-FUND-14-01) — evidencia: backend/tests/fund14-migraciones.test.ts, prueba "CA-FUND-14-01" (DB temporal posta_fund14_tmp, ≥30 tablas, re-correr idempotente)
+- [x] **CA-FUND-14-02** · `db:drift` falla si `schema.ts` y las migraciones difieren. (CU-FUND-14-02) — evidencia: backend/tests/fund14-migraciones.test.ts, prueba "CA-FUND-14-02" (db:drift sale 0 en limpio; columna sintética solo en schema.ts → sale 1 con la diferencia; restaurado → 0)
 
 <!-- CARD-END id=FUND-14 -->
 
