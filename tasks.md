@@ -2015,11 +2015,11 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [AUTH-03, MAPA-02]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -7539,11 +7539,11 @@ tipo: cliente
 alcance: Ext
 horas: 1
 depende_de: [LEG-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -7577,7 +7577,7 @@ Si cambia la versión de los términos, la persona debe volver a aceptarlos ante
 
 ## Criterios de aceptación
 
-- [ ] **CA-LEG-02-01** · Test: subir la versión obliga a aceptar de nuevo en el siguiente ingreso. (CU-LEG-02-01)
+- [x] **CA-LEG-02-01** · Test: subir la versión obliga a aceptar de nuevo en el siguiente ingreso. (CU-LEG-02-01) — evidencia: backend/tests/leg02-reaceptacion.test.ts ("CA-LEG-02-01": versión vieja en DB → login/me con terminos_aceptados=false y terminos_version=vigente; acepta_terminos=false→400; POST /me/terminos→200 actualiza versión+fecha); 5 pass con TEST_PG_DB=posta_test (leg02 + leg01)
 
 <!-- CARD-END id=LEG-02 -->
 
