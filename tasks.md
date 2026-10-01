@@ -12471,7 +12471,7 @@ La carpeta (`/carpeta`) y sus diagramas (auth, DER de identidad, contexto, casos
 
 ## Criterios de aceptación
 
-- [ ] **CA-DOC-02-01** · `bun run carpeta:verificar` pasa sobre el PDF regenerado. (CU-DOC-02-01)
+- [x] **CA-DOC-02-01** · `bun run carpeta:verificar` pasa sobre el PDF regenerado. (CU-DOC-02-01) — evidencia: 01/10/2026 `bun run carpeta:verificar` PASÓ (45 hojas pantalla = 45 páginas PDF, A4, contraste OK); cifras alineadas a DOC-01 (162 endpoints, 30 tablas, verify TTL 600s, rutas canónicas /auth/*) y `bun run test` 508 pass en frontend
 
 <!-- CARD-END id=DOC-02 -->
 
