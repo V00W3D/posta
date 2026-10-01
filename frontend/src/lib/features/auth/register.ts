@@ -8,6 +8,7 @@ import { caida } from '$lib/voz/mensajes';
 import { CUENTA_LIMITS } from 'posta-shared';
 import type { RegisterInput } from '$lib/features/auth/api';
 import { ApiError } from '$lib/core/http';
+import { carasCubo, tintaCubo } from '$lib/features/world/cubo';
 
 /** Valores crudos del formulario tal cual los escribe el visitante. */
 export interface RegistroCrudo {
@@ -117,4 +118,41 @@ export function fuerzaRegistro(password: string): FuerzaRegistro {
 	const nivel = Math.max(1, Math.min(4, grupos)) as FuerzaRegistro['nivel'];
 	const etiqueta = (['', 'Débil', 'Aceptable', 'Buena', 'Muy buena'] as const)[nivel] as FuerzaRegistro['etiqueta'];
 	return { nivel, etiqueta };
+}
+
+/** Retraso de la vista previa en vivo (CU-UI-02-02: 150 ms). */
+export const RETRASO_VISTA_PREVIA_MS = 150;
+
+/**
+ * Inicial de la vista previa: mayúscula del username saneado, o '?' si aún
+ * no es válido (el cubo sigue neutro). Sin DOM: la página la pinta con el
+ * mismo cubo del mapa.
+ *
+ * @param username - Lo que la persona escribió.
+ * @returns Inicial en mayúscula o '?'.
+ */
+export function inicialVistaPrevia(username: string): string {
+	const limpio = username.trim().replace(/^@+/, '');
+	if (!/^[A-Za-z0-9_]{3,30}$/.test(limpio)) return '?';
+	return limpio[0]!.toUpperCase();
+}
+
+/**
+ * Tinta de la vista previa: el mismo `tintaCubo` del mapa según el tipo
+ * de cuenta (empresa → tinta de empresa, persona → marfil).
+ *
+ * @param tipoCuenta - Selector Persona / Empresa o club.
+ * @returns Hex de la tinta base.
+ */
+export function tintaVistaPrevia(tipoCuenta: 'persona' | 'empresa'): string {
+	return tintaCubo({ username: '', tipo_cuenta: tipoCuenta, n_postas: 0 });
+}
+
+/** Caras (tapa/izquierda/derecha) de la vista previa, del mismo `carasCubo` del mapa. */
+export function carasVistaPrevia(tipoCuenta: 'persona' | 'empresa'): {
+	tapa: string;
+	izquierda: string;
+	derecha: string;
+} {
+	return carasCubo(tintaVistaPrevia(tipoCuenta));
 }

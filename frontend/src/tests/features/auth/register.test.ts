@@ -1,10 +1,16 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import {
 	armarRegistro,
+	carasVistaPrevia,
 	describirErrorRegistro,
 	fuerzaRegistro,
-	sugerirUsuario
+	inicialVistaPrevia,
+	RETRASO_VISTA_PREVIA_MS,
+	sugerirUsuario,
+	tintaVistaPrevia
 } from '$lib/features/auth/register';
+import { carasCubo, tintaCubo } from '$lib/features/world/cubo';
 import { ApiError } from '$lib/core/http';
 
 const crudo = {
@@ -100,5 +106,76 @@ describe('fuerzaRegistro', () => {
 
 	it('informa sin bloquear: una clave fuerte igual puede fallar el esquema', () => {
 		expect(fuerzaRegistro('abcdefH1!').nivel).toBe(4);
+	});
+});
+
+describe('vista previa en vivo (UI-02)', () => {
+	it('CA-UI-02-01: «maria» da inicial «M»; el retraso es 150 ms', () => {
+		expect(inicialVistaPrevia('maria')).toBe('M');
+		expect(RETRASO_VISTA_PREVIA_MS).toBe(150);
+	});
+
+	it('CA-UI-02-01: username aún no válido deja el cubo neutro con «?»', () => {
+		expect(inicialVistaPrevia('')).toBe('?');
+		expect(inicialVistaPrevia('ab')).toBe('?');
+		expect(inicialVistaPrevia('maria!')).toBe('?');
+	});
+
+	it('CA-UI-02-02: empresa cambia la tinta respecto de persona', () => {
+		expect(tintaVistaPrevia('empresa')).not.toBe(tintaVistaPrevia('persona'));
+	});
+
+	it('CA-UI-02-03: la vista previa usa el mismo dibujo del mapa (tintaCubo/carasCubo)', () => {
+		expect(tintaVistaPrevia('persona')).toBe(
+			tintaCubo({ username: '', tipo_cuenta: 'persona', n_postas: 0 })
+		);
+		expect(tintaVistaPrevia('empresa')).toBe(
+			tintaCubo({ username: '', tipo_cuenta: 'empresa', n_postas: 0 })
+		);
+		expect(carasVistaPrevia('persona')).toEqual(carasCubo(tintaVistaPrevia('persona')));
+	});
+
+	it('CA-UI-02-04: la página llama a la canónica /auth/register y ofrece la sugerencia clicable', () => {
+		const api = readFileSync(
+			new URL('../../../lib/features/auth/api.ts', import.meta.url),
+			'utf8'
+		);
+		expect(api).toContain("'/auth/register'");
+		const pagina = readFileSync(
+			new URL('../../../routes/register/+page.svelte', import.meta.url),
+			'utf8'
+		);
+		expect(pagina).toContain('sugerencia');
+		expect(pagina).toContain('@{sugerencia}');
+	});
+
+	it('CA-UI-02-05: describirErrorRegistro mapea field del servidor al campo', () => {
+		const r = describirErrorRegistro(new ApiError('x', 400, 'invalido', undefined, 'acepta_terminos'));
+		expect(r.campo).toBeNull();
+	});
+
+	it('CA-UI-02-06: el botón solo se deshabilita mientras envía', () => {
+		const pagina = readFileSync(
+			new URL('../../../routes/register/+page.svelte', import.meta.url),
+			'utf8'
+		);
+		expect(pagina).toMatch(/disabled=\{cargando\}/);
+		expect(pagina).not.toMatch(/disabled=\{[a-zA-Z]*error/i);
+	});
+
+	it('CA-UI-02-07: ORDEN_CAMPOS sigue el orden visual del formulario', () => {
+		const pagina = readFileSync(
+			new URL('../../../routes/register/+page.svelte', import.meta.url),
+			'utf8'
+		);
+		const orden = [...pagina.matchAll(/data-campo="(\w+)"/g)].map((m) => m[1]);
+		const esperados = ['username', 'email', 'phone', 'password', 'firstName', 'lastNames'];
+		let ultimo = -1;
+		for (const campo of esperados) {
+			const i = orden.indexOf(campo, ultimo + 1);
+			expect(i).toBeGreaterThan(ultimo);
+			ultimo = i;
+		}
+		expect(pagina).toContain('onsubmit={registrar}');
 	});
 });

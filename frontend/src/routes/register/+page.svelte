@@ -28,8 +28,11 @@
 	import { comaALista, desenfocar } from '$lib/utils/forms';
 	import {
 		armarRegistro,
+		carasVistaPrevia,
 		describirErrorRegistro,
 		fuerzaRegistro,
+		inicialVistaPrevia,
+		RETRASO_VISTA_PREVIA_MS,
 		sugerirUsuario
 	} from '$lib/features/auth/register';
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
@@ -52,6 +55,24 @@
 	let errorRed = $state(false);
 	let cargando = $state(false);
 	let exito = $state(false);
+	/** Sugerencia clicable ante un 409 de username (CU-UI-02-01). */
+	let sugerencia = $state('');
+	/** Username con 150 ms de retraso para la vista previa (CU-UI-02-02). */
+	let previoDeb = $state('');
+	let previoId: ReturnType<typeof setTimeout> | null = null;
+	$effect(() => {
+		const actual = username;
+		const cuenta = tipoCuenta;
+		void cuenta;
+		if (previoId !== null) clearTimeout(previoId);
+		previoId = setTimeout(() => (previoDeb = actual), RETRASO_VISTA_PREVIA_MS);
+		return () => {
+			if (previoId !== null) clearTimeout(previoId);
+		};
+	});
+	/** Cubo en vivo con el mismo dibujo del mapa (tinta por tipo + inicial). */
+	let previoInicial = $derived(inicialVistaPrevia(previoDeb));
+	let previoCaras = $derived(carasVistaPrevia(tipoCuenta));
 	/** Id del goto diferido tras el éxito (se limpia en onDestroy). */
 	let gotoId: ReturnType<typeof setTimeout> | null = null;
 	onDestroy(() => {
@@ -208,9 +229,12 @@
 			// El formulario conserva lo escrito: solo se marcan errores, nunca se limpia.
 			const r = describirErrorRegistro(e);
 			let mensaje = r.mensaje;
+			sugerencia = '';
 			if (r.campo && r.campo in errores) {
-				if (r.campo === 'username')
-					mensaje = `${r.mensaje} Probá con @${sugerirUsuario(username)}.`;
+				if (r.campo === 'username') {
+					sugerencia = sugerirUsuario(username);
+					mensaje = `${r.mensaje} Probá con @${sugerencia}.`;
+				}
 				errores[r.campo as keyof typeof errores] = mensaje;
 			}
 			error = mensaje;
@@ -236,19 +260,17 @@
 >
 	{#snippet vistaPrevia()}
 		<div
-			class="flex h-full min-h-105 flex-col items-center justify-center gap-4 border border-ink-300 bg-sand p-8 text-center"
+			class="flex h-full min-h-105 flex-col items-center justify-center gap-3 border border-ink-300 bg-sand p-8 text-center"
 		>
-			<div
-				class="flex h-32 w-32 items-center justify-center border-2 border-dashed border-ink-600 bg-paper"
-				role="img"
-				aria-label="Solar vacío: acá va tu caja"
-			>
-				<span class="font-display text-5xl text-ink-600" aria-hidden="true">+</span>
-			</div>
-			<p class="font-display text-xl">Acá va tu caja</p>
-			<p class="max-w-70 text-body text-ink-600">
-				Tu caja queda fija en el mapa. Ahí te encuentra la gente.
-			</p>
+			<p class="text-caption text-ink-600">Vista previa</p>
+			<svg width="200" height="170" viewBox="0 0 200 170" role="img" aria-label="Vista previa de tu cubo en el mapa">
+				<polygon points="100,20 180,60 100,100 20,60" fill={previoCaras.tapa} stroke="currentColor" stroke-width="1.5" />
+				<polygon points="20,60 100,100 100,150 20,110" fill={previoCaras.izquierda} />
+				<polygon points="180,60 100,100 100,150 180,110" fill={previoCaras.derecha} />
+				<text x="100" y="62" text-anchor="middle" dominant-baseline="middle" font-size="28" font-weight="700" fill="currentColor">{previoInicial}</text>
+			</svg>
+			<p class="text-body-lg font-semibold">@{previoDeb.trim().replace(/^@+/, '') || 'usuario'}</p>
+			<p class="text-body text-ink-600">{firstName.trim() || 'Tu nombre'}</p>
 		</div>
 	{/snippet}
 	<div use:swipeAuth={'/register'}>
@@ -309,6 +331,23 @@
 								</div>
 							{/snippet}
 						</Field>
+
+						{#if sugerencia}
+							<p class="text-body">
+								Ese nombre de usuario ya está ocupado. Probá con
+								<button
+									type="button"
+									class="font-semibold text-brand underline hover:text-brand-hover"
+									onclick={() => {
+										username = sugerencia;
+										sugerencia = '';
+										validarCampo('username');
+									}}
+								>
+									@{sugerencia}
+								</button>
+							</p>
+						{/if}
 
 						<Input
 							label="Email"

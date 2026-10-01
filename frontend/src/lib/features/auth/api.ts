@@ -54,9 +54,9 @@ export interface MeResult {
 
 /** Registro, login, identidad y logout contra la API real (sesión por cookie). */
 export const authApi = {
-	/** Crea la cuenta; el backend responde 201 con `{user_id}` (no loguea). */
+	/** Crea la cuenta (canónica AUTH-01); el backend responde 201 con `{user_id}` (no loguea). */
 	register: (input: RegisterInput): Promise<RegisterResult> =>
-		http.post<RegisterResult>('/register', input),
+		http.post<RegisterResult>('/auth/register', input),
 
 	/** Inicia sesión con username o email; 200 `{user_id,username,tipo_cuenta,rol}` + cookie. */
 	login: (identifier: string, password: string, recordarme: boolean): Promise<LoginResult> =>
