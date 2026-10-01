@@ -11920,7 +11920,7 @@ Agrega al detalle las acciones sociales sobre la posta.
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-42-01** · Test: el visitante es llevado a `/login?redirect=` al intentar guardar. (CU-UI-42-01)
+- [x] **CA-UI-42-01** · Test: el visitante es llevado a `/login?redirect=` al intentar guardar. (CU-UI-42-01) — evidencia: frontend/src/tests/ui42-detalle-acciones.test.ts (guardar exige sesión vía redireccionLogin + AD Guardar/Compartir/Ellipsis con Silenciar no-autor + capas Reportar/Compartir)
 
 <!-- CARD-END id=UI-42 -->
 

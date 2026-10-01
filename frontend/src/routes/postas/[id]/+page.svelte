@@ -31,6 +31,7 @@
 	import CompartirModal from '$lib/features/ventanas/CompartirModal.svelte';
 	import { urlDeCompartir } from '$lib/features/postas/compartir';
 	import { toast } from '$lib/stores/toast.svelte';
+	import { worldApi } from '$lib/features/world/api';
 
 	/** Id de la URL; la posta sale de GET /postas/:id (404 único: no existe, vencida o privada). */
 	let id = $derived(page.params.id ?? '');
@@ -180,6 +181,17 @@
 		}
 	}
 
+	// Propósito: silenciar al autor desde el detalle (no autores); sin sesión va a /login.
+	async function silenciarAutor() {
+		if (!posta || !(await exigirSesion())) return;
+		try {
+			await worldApi.silenciarA(posta.author_username);
+			toast.show('success', `Silenciaste a @${posta.author_username}`);
+		} catch (e) {
+			toast.show('error', e instanceof Error ? e.message : caida('silenciar.'));
+		}
+	}
+
 	// Propósito: abrir el menú nativo (celular); si no existe, abre la ventana UI-38.
 	async function compartirNativo() {
 		if (!posta) return;
@@ -279,6 +291,9 @@
 							{#if esMia}
 								<li><button role="menuitem" class="block w-full px-3 py-2 text-left text-body hover:bg-paper-raised" onclick={() => { menuMas = false; void goto(`/postas/${posta.id}/editar`); }}>Editar</button></li>
 								<li><button role="menuitem" class="block w-full px-3 py-2 text-left text-body text-danger hover:bg-paper-raised" onclick={() => { menuMas = false; void borrar(); }}>Borrar</button></li>
+							{/if}
+							{#if !esMia}
+								<li><button role="menuitem" class="block w-full px-3 py-2 text-left text-body hover:bg-paper-raised" onclick={() => { menuMas = false; void silenciarAutor(); }}>Silenciar</button></li>
 							{/if}
 							<li><button role="menuitem" class="block w-full px-3 py-2 text-left text-body hover:bg-paper-raised" onclick={() => { menuMas = false; reportarRef?.abrir(); }}>Reportar</button></li>
 						</ul>
