@@ -69,7 +69,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	}
 
 	let menuAbierto = $state(false);
-	let botonAvatar: HTMLButtonElement | null = null;
+	let botonAvatar = $state<HTMLButtonElement | null>(null);
 	function cerrarMenu(devolverFoco = false) {
 		menuAbierto = false;
 		if (devolverFoco) botonAvatar?.focus();
