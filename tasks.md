@@ -6147,16 +6147,16 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [MOD-02, MOD-05]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 0b94268
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # MOD-03 — Acciones de moderación
@@ -6318,16 +6318,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [FUND-08, FUND-05]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 55ff037
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # ADM-01 — Listar y buscar usuarios
