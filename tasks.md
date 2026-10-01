@@ -3544,11 +3544,11 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [GRUP-06]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -3584,7 +3584,7 @@ Un administrador puede expulsar; cualquier miembro puede salir. El fundador debe
 
 ## Criterios de aceptación
 
-- [ ] **CA-GRUP-07-01** · Test: el único fundador no puede salir. (CU-GRUP-07-01)
+- [x] **CA-GRUP-07-01** · Test: el único fundador no puede salir. (CU-GRUP-07-01) — evidencia: backend/tests/grup07-salir.test.ts, prueba "CA-GRUP-07-01 salir propio, expulsar por rol y fundador único 409" (salir propio 200, expulsar sin permiso 403/sin sesión 401, gestor 200, quitar único dueño 409, único fundador salir 409, tras transferir 200)
 
 <!-- CARD-END id=GRUP-07 -->
 
