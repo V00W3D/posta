@@ -1,10 +1,10 @@
 <script lang="ts">
 	/**
 	 * @component ToastContainer
-	 * @description Contenedor de notificaciones — tarjetas con fondo neutro y
-	 *              una barra de acento a la izquierda (no bloques de color
-	 *              sólido tipo alerta de sistema operativo). Se renderiza una
-	 *              vez en el layout y muestra los toasts activos del store.
+	 * @description Contenedor de avisos emergentes (DIS-12): abajo al centro,
+	 *              360 px, icono a la izquierda, hasta 2 líneas, acción
+	 *              opcional y cierre. Errores con role="alert", resto "status".
+	 *              Persisten mientras tienen el foco (pausa del auto-dismiss).
 	 */
 
 	import { toast } from '$lib/stores/toast.svelte';
@@ -26,14 +26,18 @@
 	};
 </script>
 
-<div class="fixed top-4 right-4 z-toast flex w-full flex-col gap-2" style="max-width: 360px;" aria-live="polite">
+<div class="pointer-events-none fixed inset-x-0 bottom-4 z-toast flex flex-col items-center gap-2" aria-live="polite">
 	{#each toast.list as t (t.id)}
 		{@const rol = t.type === 'error' ? 'alert' : 'status'}
 		<div
-			class="flex items-start gap-3 border border-ink-300 bg-paper-raised py-3 pr-3 pl-4 text-body shadow-md"
+			class="pointer-events-auto flex items-start gap-3 border border-ink-300 bg-paper-raised py-3 pr-3 pl-4 text-body shadow-md"
 			style="width: 360px; max-width: calc(100vw - 2rem); border-left: 3px solid {accents[t.type]}; border-radius: var(--radius-sm);"
 			role={rol}
-			in:fly={{ x: 24, duration: 160 }}
+			onfocusin={() => toast.pausar(t.id)}
+			onfocusout={() => toast.reanudar(t.id)}
+			onmouseenter={() => toast.pausar(t.id)}
+			onmouseleave={() => toast.reanudar(t.id)}
+			in:fly={{ y: 24, duration: 160 }}
 			out:fade={{ duration: 120 }}
 		>
 			<span style="color: {accents[t.type]}; margin-top: 2px; flex-shrink: 0; display: inline-flex;" aria-hidden="true">

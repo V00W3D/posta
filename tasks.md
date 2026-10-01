@@ -8297,11 +8297,11 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-04]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -8346,11 +8346,11 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-04, DIS-05]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -8383,7 +8383,7 @@ cierre:
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-12-01** · Test: los errores se anuncian con `role="alert"` y los demás con `role="status"`. (CU-DIS-12-01)
+- [x] **CA-DIS-12-01** · Test: los errores se anuncian con `role="alert"` y los demás con `role="status"`. (CU-DIS-12-01) — evidencia: frontend/src/tests/dis12-aviso.test.ts (roles, TTL 5 s/10 s, abajo-centro, foco), frontend/src/tests/stores/toast.test.ts (6 pass)
 
 <!-- CARD-END id=DIS-12 -->
 

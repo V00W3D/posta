@@ -260,7 +260,7 @@
 			<Button variant="secondary" onclick={() => toast.show('error', 'No se pudo guardar')}>Error</Button>
 			<Button
 				variant="secondary"
-				onclick={() => toast.show('info', 'Posta borrada', 4000, 'Deshacer', () => {})}
+				onclick={() => toast.show('info', 'Posta borrada', undefined, 'Deshacer', () => {})}
 			>
 				Con Deshacer
 			</Button>

@@ -3,6 +3,7 @@
  * @description Store de notificaciones toast — reemplaza window.alert/confirm
  *              con feedback no invasivo. Cada toast tiene id, tipo, mensaje y
  *              TTL; se apilan y se autoeliminan. Se expone como objeto.
+ *              TTL por defecto: 5 s sin acción, 10 s con acción (DIS-12).
  *
  * @example
  * ```svelte
@@ -22,6 +23,8 @@ export interface Toast {
 	/** Acción opcional ("Deshacer"): etiqueta + callback. */
 	accion?: string;
 	onaccion?: () => void;
+	/** TTL efectivo en ms (para reanudar tras pausa por foco). */
+	ttl: number;
 }
 
 let list = $state<Toast[]>([]);
@@ -55,22 +58,40 @@ export const toast = {
 	 *
 	 * Dedupe: mismo tipo + mensaje activo no duplica (renueva el TTL).
 	 * Cap: máximo 4 visibles; el más viejo sale al entrar uno nuevo.
+	 * TTL por defecto: 5 s sin acción, 10 s con acción (DIS-12).
 	 *
 	 * @param type - Tipo de notificación.
 	 * @param message - Mensaje visible.
-	 * @param ttl - Tiempo de vida en ms (default: 4000).
+	 * @param ttl - Tiempo de vida en ms (default: 5000, 10000 con acción).
 	 * @returns El id (útil para dismiss manual).
 	 */
-	show(type: Toast['type'], message: string, ttl: number = 4000, accion?: string, onaccion?: () => void): number {
+	show(type: Toast['type'], message: string, ttl?: number, accion?: string, onaccion?: () => void): number {
+		const efectivo = ttl ?? (accion ? 10_000 : 5_000);
 		const dup = list.find((t) => t.type === type && t.message === message);
 		if (dup) {
-			rearmar(dup.id, ttl);
+			dup.ttl = efectivo;
+			rearmar(dup.id, efectivo);
 			return dup.id;
 		}
 		const id = nextId++;
-		list = [...list.slice(-(MAX_TOASTS - 1)), { id, type, message, accion, onaccion }];
-		rearmar(id, ttl);
+		list = [...list.slice(-(MAX_TOASTS - 1)), { id, type, message, accion, onaccion, ttl: efectivo }];
+		rearmar(id, efectivo);
 		return id;
+	},
+
+	/** Pausa el auto-dismiss mientras el aviso tiene el foco (DIS-12). */
+	pausar(id: number): void {
+		const t = timers.get(id);
+		if (t !== undefined) {
+			clearTimeout(t);
+			timers.delete(id);
+		}
+	},
+
+	/** Reanuda el auto-dismiss al perder el foco (DIS-12). */
+	reanudar(id: number): void {
+		const item = list.find((t) => t.id === id);
+		if (item !== undefined && !timers.has(id)) rearmar(id, item.ttl);
 	},
 
 	/** Elimina un toast por id (cancela su autoeliminación). */
