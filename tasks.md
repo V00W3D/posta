@@ -761,11 +761,11 @@ tipo: prueba
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-04]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -1306,11 +1306,11 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [AUTH-03]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -1351,7 +1351,7 @@ Devuelve el usuario de la sesión o 401 si no hay sesión.
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-05-01** · Test: con sesión devuelve el usuario sin campos sensibles; sin sesión 401. (CU-AUTH-05-01)
+- [x] **CA-AUTH-05-01** · Test: con sesión devuelve el usuario sin campos sensibles; sin sesión 401. (CU-AUTH-05-01) — evidencia: backend/tests/auth05-me.test.ts, prueba "CA-AUTH-05-01" (200 con user_id/username/rol/tipo_cuenta/email_verificado, sin pass_hash/token/email/phone; sin cookie 401)
 
 <!-- CARD-END id=AUTH-05 -->
 
