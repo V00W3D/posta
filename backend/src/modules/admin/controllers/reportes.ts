@@ -7,14 +7,20 @@ import * as v from 'valibot';
 import { usuarioDe, ipDe } from '../../auth/guard.ts';
 import { cambiarEstadoReporte, listarReportes } from '../../postas/services/reportes.ts';
 import { auditar } from '../services/auditoria.ts';
-import { handler, PaginacionQuery, UuidParam, paginacion, paginado } from '../../../utils/handlers.ts';
+import { handler, paginacion, paginado, UuidParam } from '../../../utils/handlers.ts';
 
 // GET /admin/reportes: lista paginada con posta+reportero (X-Total-Count/X-Has-More).
+// ?estado filtra (pendiente|revisado|descartado); inválido es 400 con campo.
+const ReportesQuery = v.object({
+	limit: v.optional(v.string()),
+	offset: v.optional(v.string()),
+	estado: v.optional(v.string())
+});
 export const reportesListarHandler = handler({
-	query: PaginacionQuery,
+	query: ReportesQuery,
 	handler: async (c, { query }) => {
 		const { limit, offset } = paginacion(query, 'admin');
-		const { filas, total } = await listarReportes(limit, offset);
+		const { filas, total } = await listarReportes(limit, offset, query.estado);
 		paginado(c, total, limit, offset);
 		return c.json(filas, 200);
 	}

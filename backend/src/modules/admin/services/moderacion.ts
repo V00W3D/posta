@@ -138,7 +138,14 @@ export async function actuar(
 	}
 
 	await orm().transaction(async (t) => {
-		if (accion === 'ocultar') {
+		if (accion === 'descartar') {
+			// MOD-02 CA-MOD-02-01: descartar levanta el ocultamiento
+			// (preventivo o manual) del objeto reportado.
+			if (objetoTipo === 'posta')
+				await t.update(postas).set({ deleted: false, deletedAt: null }).where(eq(postas.id, objetoId));
+			else if (objetoTipo === 'mensaje')
+				await t.update(postaMensajes).set({ deleted: false, deletedAt: null }).where(eq(postaMensajes.id, objetoId));
+		} else if (accion === 'ocultar') {
 			if (objetoTipo === 'posta')
 				await t.update(postas).set({ deleted: true, deletedAt: sql`now()` }).where(eq(postas.id, objetoId));
 			else

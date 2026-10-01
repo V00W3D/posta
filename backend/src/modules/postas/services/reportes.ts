@@ -130,10 +130,19 @@ export async function reportarPosta(
 
 // Lista paginada de reportes de postas desde la tabla única (limit/offset ya
 // acotados por paginacion(), base admin). Forma igual que antes + detalle.
+// estado filtra por allowlist (pendiente|revisado|descartado); inválido es 400.
 export async function listarReportes(
 	limit: number,
-	offset: number
+	offset: number,
+	estado?: string
 ): Promise<{ filas: Record<string, unknown>[]; total: string }> {
+	const e = (estado ?? '').trim();
+	if (e && !esEstadoReporte(e))
+		throw new HTTPException(400, {
+			message: `Datos inválidos: estado vale ${ESTADOS_REPORTE.join(', ')}`
+		});
+	const conds = [eq(reportes.objetoTipo, 'posta')];
+	if (e) conds.push(eq(reportes.estado, e as EstadoReporte));
 	const filas = await orm()
 		.select({
 			id: reportes.id,
@@ -149,11 +158,11 @@ export async function listarReportes(
 		.from(reportes)
 		.innerJoin(postas, eq(postas.id, reportes.objetoId))
 		.innerJoin(users, eq(users.id, reportes.reporterId))
-		.where(eq(reportes.objetoTipo, 'posta'))
+		.where(and(...conds))
 		.orderBy(desc(reportes.createdAt))
 		.limit(limit)
 		.offset(offset);
-	const conteo = await orm().select({ total: sql<string>`COUNT(*)`.as('total') }).from(reportes).where(eq(reportes.objetoTipo, 'posta'));
+	const conteo = await orm().select({ total: sql<string>`COUNT(*)`.as('total') }).from(reportes).where(and(...conds));
 	return { filas: filas as Record<string, unknown>[], total: String(conteo[0]?.total ?? '0') };
 }
 

@@ -6134,7 +6134,7 @@ Lista los reportes pendientes agrupados por objeto, con contenido, motivo, canti
 
 ## Criterios de aceptación
 
-- [ ] **CA-MOD-02-01** · Test: el ocultamiento preventivo se levanta al descartar. (CU-MOD-02-01)
+- [x] **CA-MOD-02-01** · Test: el ocultamiento preventivo se levanta al descartar. (CU-MOD-02-01) — evidencia: backend/tests/mod02-cola.test.ts, 3 pruebas (solo admin 401/403, ?estado pendiente/descartado +400 inválido, headers X-Total-Count/X-Has-More, cola agrupada con cantidad e historial; ocultar→deleted=true, descartar→deleted=false)
 
 <!-- CARD-END id=MOD-02 -->
 
