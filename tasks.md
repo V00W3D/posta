@@ -5170,11 +5170,11 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [SOC-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -5216,8 +5216,8 @@ Bloquear corta los vínculos en ambos sentidos. Quien fue bloqueado no puede ver
 
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-05-01** · Test: tras bloquear, cada acción listada da 404 o 403 según corresponda. (CU-SOC-05-01)
-- [ ] **CA-SOC-05-02** · Test: bloquear borra `sigue` y `cercano` en ambos sentidos. (CU-SOC-05-01)
+- [x] **CA-SOC-05-01** · Test: tras bloquear, cada acción listada da 404 o 403 según corresponda. (CU-SOC-05-01) — evidencia: backend/tests/soc05-bloquear.test.ts, prueba "CA-SOC-05-01" (perfil/posta/seguir→404, adherir/mensajes/directo→404, invitar→403, buscar+mapa excluyen, sin aviso, idempotente 200)
+- [x] **CA-SOC-05-02** · Test: bloquear borra `sigue` y `cercano` en ambos sentidos. (CU-SOC-05-01) — evidencia: backend/tests/soc05-bloquear.test.ts, prueba "CA-SOC-05-02" (vinculo ninguno+cercano=false en ambos sentidos)
 
 <!-- CARD-END id=SOC-05 -->
 
