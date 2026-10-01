@@ -9653,11 +9653,11 @@ tipo: pantalla
 alcance: TFI
 horas: 1
 depende_de: [POST-21, DIS-15, DIS-13, DIS-14]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -11363,11 +11363,11 @@ tipo: pantalla
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-19]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -11410,8 +11410,8 @@ Pantalla única para recursos inexistentes, privados, borrados o bloqueados. Son
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-32-01** · Test: inexistente, privado y bloqueado producen la misma pantalla. (CU-UI-32-01)
-- [ ] **CA-UI-32-02** · Test: el foco cae en el titular al cargar. (CU-UI-32-01)
+- [x] **CA-UI-32-01** · Test: inexistente, privado y bloqueado producen la misma pantalla. (CU-UI-32-01) — evidencia: frontend/src/tests/features/errores-ui32.test.ts ("misma pantalla" + "titular y texto exactos", 2 pass); pantalla en frontend/src/routes/+error.svelte (rama `no-disponible`: papelitos + titular + texto + Ir al mapa/Ir al feed, sin request_id ni rutas)
+- [~] **CA-UI-32-02** · Test: el foco cae en el titular al cargar. (CU-UI-32-01) — implementado en frontend/src/routes/+error.svelte (`tabindex="-1"` + `$effect` con `queueMicrotask(() => titular?.focus())`); pendiente de aprobación visual del autor (§4.5/§6, sin DOM en vitest node)
 
 <!-- CARD-END id=UI-32 -->
 
