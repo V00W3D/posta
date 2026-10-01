@@ -23,11 +23,12 @@
 	import { onMount } from 'svelte';
 	import { fade, fly } from 'svelte/transition';
 	import type { Snippet } from 'svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
 	interface Props {
 		open: boolean;
 		title?: string;
-		/** normal 440 px (UI-20) · formulario 640 px. */
+		/** normal 480 px (DIS-10) · formulario 640 px. */
 		ancho?: 'normal' | 'formulario';
 		/** Si es true, Esc y clic en el fondo no cierran (p. ej. mientras se envía). */
 		bloqueante?: boolean;
@@ -110,10 +111,12 @@
 			if (abiertos === 1) document.body.style.overflow = 'hidden';
 			// Autofocus mínimo: primer foco posible dentro del panel.
 			queueMicrotask(() => {
-				const primero = panelEl?.querySelector<HTMLElement>(
-					'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-				);
-				(primero ?? panelEl)?.focus();
+				const selector =
+					'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+				const marcado = panelEl?.querySelector<HTMLElement>('[autofocus]');
+				const focos = [...(panelEl?.querySelectorAll<HTMLElement>(selector) ?? [])];
+				const seguro = focos.find((el) => !el.classList.contains('bg-danger')) ?? focos[0];
+				(marcado ?? seguro ?? panelEl)?.focus();
 			});
 		} else {
 			const i = pila.lastIndexOf(close);
@@ -159,7 +162,7 @@
 			class="flex max-h-[92vh] w-full flex-col border
 				border-ink-300 bg-paper-raised
 				shadow-lg sm:max-h-[85vh]"
-			style="max-width: {ancho === 'formulario' ? '640px' : '440px'}; border-radius: var(--radius-lg);"
+			style="max-width: {ancho === 'formulario' ? '640px' : '480px'}; border-radius: var(--radius-lg);"
 			transition:fly={{ duration: 220, y: 12 }}
 		>
 			{#if title}
@@ -175,17 +178,7 @@
 						onclick={close}
 						aria-label="Cerrar"
 					>
-						<svg
-							width="14"
-							height="14"
-							viewBox="0 0 14 14"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="1.8"
-							stroke-linecap="round"
-						>
-							<path d="M1 1l12 12M13 1L1 13" />
-						</svg>
+						<Icono nombre="X" />
 					</button>
 				</div>
 			{/if}

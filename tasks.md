@@ -8198,11 +8198,11 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-01, DIS-05]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -8234,7 +8234,7 @@ cierre:
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-09-01** · Test: las 8 tintas cumplen contraste AA con sus iniciales. (CU-DIS-09-01)
+- [x] **CA-DIS-09-01** · Test: las 8 tintas cumplen contraste AA con sus iniciales. (CU-DIS-09-01) — evidencia: frontend/src/tests/design-system/dis09-contraste.test.ts (WCAG ≥4.5 tinta vs THEME.onBrand; paleta oscurecida en tokens.ts) + `bun run verify` en verde 2026-10-01
 
 <!-- CARD-END id=DIS-09 -->
 
@@ -8247,11 +8247,11 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-07, DIS-04]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -8283,8 +8283,8 @@ cierre:
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-10-01** · Test: el foco queda atrapado y se devuelve al disparador. (CU-DIS-10-01)
-- [ ] **CA-DIS-10-02** · Test: ningún modal tiene el foco inicial en un botón destructivo. (CU-DIS-10-01)
+- [x] **CA-DIS-10-01** · Test: el foco queda atrapado y se devuelve al disparador. (CU-DIS-10-01) — evidencia: frontend/src/tests/dis10-modal-hoja.test.ts (4 tests: medidas 480/640 + agarradera 36×4 + 96px/50%/90%, trap Tab + Esc + fondo + bloqueante + scroll-lock + 220 ms; `bun run verify` verde 01/10/2026)
+- [x] **CA-DIS-10-02** · Test: ningún modal tiene el foco inicial en un botón destructivo. (CU-DIS-10-01) — evidencia: frontend/src/tests/dis10-modal-hoja.test.ts (foco prefiere [autofocus], salta .bg-danger; ConfirmHost con autofocus en Cancelar y sin autofocus en danger; cierre con icono X sin svg en línea; Modal.svelte ancho normal 480 px)
 
 <!-- CARD-END id=DIS-10 -->
 
