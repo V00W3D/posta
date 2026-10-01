@@ -67,6 +67,16 @@ describeDb('POST-20 búsqueda unificada', () => {
 		const rAt = await req(`/feed?atributo_clave=zzzsinclavezzz${s}&limit=20`);
 		expect(rAt.status).toBe(200);
 		expect((rAt.body as Array<{ id: string }>).every((p) => p.id !== id)).toBe(true);
+		// filtro grupo: creo grupo, publico a su nombre y filtro por slug
+		const gslug = `g20${s}`.toLowerCase();
+		const gcr = await cli.llamar('/grupos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: gslug, nombre: `Grupo ${s}` }) });
+		expect([200, 201].includes(gcr.status)).toBe(true);
+		const gid = await postaDe(cli, { titulo: `Grupal ${tag}`, extra: { grupo_slug: gslug } });
+		const rG = await req(`/feed?grupo=${encodeURIComponent(gslug)}&limit=20`);
+		expect(rG.status).toBe(200);
+		expect((rG.body as Array<{ id: string }>).some((p) => p.id === gid)).toBe(true);
+		const rGx = await req(`/feed?grupo=zzzsingrupo${s}&limit=20`);
+		expect((rGx.body as Array<{ id: string }>).every((p) => p.id === gid)).toBe(true);
 		// origen=siguiendo sin sesión devuelve vacío (el frontend invita a login)
 		const rOr = await req('/feed?origen=siguiendo&limit=20');
 		expect(rOr.status).toBe(200);
