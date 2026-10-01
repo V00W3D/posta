@@ -3102,11 +3102,11 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [MAPA-03]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -3143,7 +3143,7 @@ Devuelve las cuentas de las ocho celdas que rodean una parcela.
 
 ## Criterios de aceptación
 
-- [ ] **CA-MAPA-12-01** · Test: respeta bordes y celdas libres. (CU-MAPA-12-01)
+- [x] **CA-MAPA-12-01** · Test: respeta bordes y celdas libres. (CU-MAPA-12-01) — evidencia: backend/tests/mapa12-vecinas.test.ts, prueba "CA-MAPA-12-01 respeta bordes y celdas libres" (esquina lejana → []; adyacentes ≤8 sin central; sin x/y → 400)
 
 <!-- CARD-END id=MAPA-12 -->
 
@@ -3156,11 +3156,11 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [MAPA-04, SOC-05]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
