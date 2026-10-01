@@ -147,6 +147,18 @@ export function requerirRol(rol: string): (c: Context, next: Next) => Promise<Re
 /** Middleware: exige sesión + rol admin (atajo del guard único de rol). */
 export const requerirAdmin = requerirRol('admin');
 
+// Propósito: decir si un usuario es admin (para permisos dentro de servicios,
+// donde no hay middleware). false si no existe o está borrado.
+export async function usuarioEsAdmin(userId: string): Promise<boolean> {
+	const filas = await orm()
+		.select({ rol: roles.name })
+		.from(users)
+		.innerJoin(roles, eq(roles.id, users.roleId))
+		.where(and(eq(users.id, userId), eq(users.deleted, false)))
+		.limit(1);
+	return filas[0]?.rol === 'admin';
+}
+
 /** Resuelve el dueño de un recurso: el user_id dueño, o null si no existe.
  * Recibe el contexto (para leer :id u otro param) y el user_id de la sesión. */
 export type ResolverDueño = (c: Context, userId: string) => Promise<string | null>;

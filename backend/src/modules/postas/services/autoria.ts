@@ -45,11 +45,8 @@ export async function puedeEditarPosta(userId: string, id: string): Promise<bool
 	if (f.authorId === userId) return true;
 	if (!f.grupoId) return false;
 	const { puedeActuarComo } = await import('../../grupos/miembros.ts');
-	let esAdmin = false;
-	try {
-		const u = await orm().select({ rol: users.rol }).from(users).where(eq(users.id, userId)).limit(1);
-		esAdmin = (u[0]?.rol as string) === 'admin';
-	} catch { esAdmin = false; }
+	const { usuarioEsAdmin } = await import('../../auth/guard.ts');
+	const esAdmin = await usuarioEsAdmin(userId).catch(() => false);
 	return puedeActuarComo(userId, f.grupoId, 'publicar', esAdmin);
 }
 // GRUP-03: la posta de grupo se edita con puedeActuarComo('publicar'); la propia, el autor.
@@ -81,11 +78,8 @@ export function requerirAutorOPermisoGrupo() {
 		}
 		if (f.grupoId) {
 			const { puedeActuarComo } = await import('../../grupos/miembros.ts');
-			let esAdmin = false;
-			try {
-				const u = await orm().select({ rol: users.rol }).from(users).where(eq(users.id, me.userId)).limit(1);
-				esAdmin = (u[0]?.rol as string) === 'admin';
-			} catch { esAdmin = false; }
+			const { usuarioEsAdmin } = await import('../../auth/guard.ts');
+			const esAdmin = await usuarioEsAdmin(me.userId).catch(() => false);
 			if (await puedeActuarComo(me.userId, f.grupoId, 'publicar', esAdmin)) {
 				await next();
 				return;

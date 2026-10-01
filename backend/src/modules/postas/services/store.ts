@@ -428,14 +428,10 @@ export async function crearPosta(
 	if (grupoSlug) {
 		const { grupoIdPorSlug } = await import('../../grupos/service.ts');
 		const { puedeActuarComo } = await import('../../grupos/miembros.ts');
-		const { usuarioEsAdmin } = await import('../../auth/guard.ts').catch(() => ({ usuarioEsAdmin: null }));
+		const { usuarioEsAdmin } = await import('../../auth/guard.ts');
 		const gid = /^[0-9a-f-]{36}$/i.test(grupoSlug) ? grupoSlug : await grupoIdPorSlug(grupoSlug);
 		if (!gid) throw new HTTPException(404, { message: 'No encontrado' });
-		let esAdmin = false;
-		try {
-			const filas = await orm().select({ rol: users.rol }).from(users).where(eq(users.id, userId)).limit(1);
-			esAdmin = (filas[0]?.rol as string) === 'admin';
-		} catch { esAdmin = false; }
+		const esAdmin = await usuarioEsAdmin(userId).catch(() => false);
 		if (!(await puedeActuarComo(userId, gid, 'publicar', esAdmin)))
 			throw new HTTPException(403, { message: 'Prohibido' });
 		grupoId = gid;
