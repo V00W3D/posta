@@ -13,5 +13,5 @@ Proyecto: Posta, Trabajo Final Integrador
 Last update: 2026/09/20
 Language: Español (Argentina)
 Standards: HTML5, CSS3, REST sobre HTTP con JSON
-Components: Svelte 5, SvelteKit 2, Tailwind CSS 4, Vite 8, Leaflet, Axum 0.8, SQLx 0.9, PostgreSQL
-Software: Rust (edición 2024), TypeScript, Bun
+Components: Svelte 5, SvelteKit 2, Tailwind CSS 4, Vite, Leaflet, Hono, Drizzle, Valibot, PostgreSQL
+Software: TypeScript, Bun
