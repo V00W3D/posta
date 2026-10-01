@@ -449,9 +449,17 @@ export async function crearPosta(
 	const lugar = validarPrecioLugar('lugar', raw.lugar);
 	const flexPrice = raw.flex_price === undefined ? false : coerceBool('flex_price', raw.flex_price);
 	const disponible = raw.disponible === undefined ? true : coerceBool('disponible', raw.disponible);
-// PRIV-03: visibilidad ausente = publica (la card manda; PRIV-04 define el ajuste por defecto).
+// PRIV-04: visibilidad ausente = ajuste visibilidad_default (default publica).
 	const visRaw = (raw as Record<string, unknown>).visibilidad;
-	const visibilidad = visRaw === undefined ? 'publica' : validarVisibilidad(visRaw);
+	let visibilidad: string;
+	if (visRaw === undefined) {
+		let defecto = 'publica';
+		try {
+			const { leerAjustes } = await import('../../privacidad/ajustes.ts');
+			defecto = (await leerAjustes(userId)).visibilidad_default ?? 'publica';
+		} catch { /* sin ajustes = publica */ }
+		visibilidad = validarVisibilidad(defecto);
+	} else visibilidad = validarVisibilidad(visRaw);
 	// PRIV-03: grupo exige pertenecer a un grupo (grupo_id presente); si no, 400.
 	if (visibilidad === 'grupo' && !grupoId)
 		throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: grupo pide publicar en un grupo', cause: { field: 'visibilidad' } });

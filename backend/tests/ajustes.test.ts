@@ -57,6 +57,10 @@ describe('PRIV-02 ajustes', () => {
 		expect(b.status).toBe(200);
 		const res = (b.body as { resultados: Array<{ ocupante: string }> }).resultados;
 		expect(res.some((r) => r.ocupante.toLowerCase() === `by${s}`)).toBe(false);
+		// Sigue en el mapa: su parcela ocupada continúa listada en /world/plots.
+		const w = await bx.llamar('/world/plots');
+		expect(w.status).toBe(200);
+		expect(JSON.stringify(w.body).toLowerCase()).toContain(`by${s}`);
 	});
 
 	test.skipIf(SOLO_DB)('visibilidad_default se aplica al crear; avisos=false no notifica', async () => {

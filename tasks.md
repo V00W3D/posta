@@ -5902,11 +5902,11 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [FUND-14, FUND-07]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -5952,8 +5952,8 @@ Ajustes: cuenta privada, `mensajes_de` (`todos` | `seguidos` | `nadie`), aparece
 
 ## Criterios de aceptación
 
-- [ ] **CA-PRIV-04-01** · Test: un ajuste inválido da 400 con el campo. (CU-PRIV-04-01)
-- [ ] **CA-PRIV-04-02** · Test: `aparece_en_busqueda = false` saca la cuenta de los resultados pero no del mapa. (CU-PRIV-04-01)
+- [x] **CA-PRIV-04-01** · Test: un ajuste inválido da 400 con el campo. (CU-PRIV-04-01) — evidencia: backend/tests/ajustes.test.ts, prueba "GET ausente = defaults; PATCH inválido = 400 con campo" (clave desconocida y mensajes_de inválido → 400)
+- [x] **CA-PRIV-04-02** · Test: `aparece_en_busqueda = false` saca la cuenta de los resultados pero no del mapa. (CU-PRIV-04-01) — evidencia: backend/tests/ajustes.test.ts, prueba "rechazar borra la solicitud; aparece_en_busqueda=false la saca del buscar" (ausente en /mapa/buscar, presente en /world/plots)
 
 <!-- CARD-END id=PRIV-04 -->
 
@@ -6092,11 +6092,11 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [MOD-01, FUND-08]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
