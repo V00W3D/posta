@@ -2,7 +2,7 @@
 	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component AccountRecoveryResetPage
-	 * @description Pantalla 2 del recupero (UI-05): elige la clave nueva con el
+	 * @description Pantalla UI-06: elige la clave nueva con el
 	 *              token del enlace (?token=…, POST /account-recovery/reset). El token se
 	 *              limpia de la URL con replaceState. Vencido: candado + Pedir
 	 *              otro. Éxito: tilde + Ingresar. Cerrar-sesiones tildado por defecto
@@ -110,7 +110,7 @@
 			</Button>
 		{:else if vencido}
 			<p class="flex items-center gap-2 text-ink-600">
-				<Icono nombre="LockKeyhole" tamano={24} clase="shrink-0" />
+				<Icono nombre="Lock" tamano={24} clase="shrink-0" />
 			</p>
 			<p role="status" class="mt-1 text-body text-ink-600">{MENSAJE_ENLACE_VENCIDO}</p>
 			<Button

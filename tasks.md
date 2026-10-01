@@ -9639,8 +9639,8 @@ Formulario con contraseña nueva, repetirla y la casilla «Cerrar la sesión en 
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-06-01** · Test: el token se elimina de la URL tras leerlo. (CU-UI-06-01)
-- [ ] **CA-UI-06-02** · Test: con enlace usado se muestra «Este enlace ya no sirve.». (CU-UI-06-01)
+- [~] **CA-UI-06-01** · Test: el token se elimina de la URL tras leerlo. (CU-UI-06-01) — evidencia: frontend/src/tests/recovery-ui.test.ts, prueba "CA-UI-06-01" (urlSinToken limpia `token` y conserva el resto; +page.svelte lo aplica con replaceState)
+- [~] **CA-UI-06-02** · Test: con enlace usado se muestra «Este enlace ya no sirve.». (CU-UI-06-01) — evidencia: frontend/src/tests/recovery-ui.test.ts, prueba "CA-UI-06-02" (esEnlaceVencido + MENSAJE_ENLACE_VENCIDO; tarjeta con [icono: Lock] y botón Pedir otro)
 
 <!-- CARD-END id=UI-06 -->
 
