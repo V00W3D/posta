@@ -1,9 +1,9 @@
 // TYPE: Functional
-// ROLE: Lógica pura del layout del perfil (UI-10) sin Svelte ni DOM
-// RESPONSIBILITY: Recorte de bio y etiquetas de pestañas del perfil
+// ROLE: Lógica pura del layout del perfil (UI-12) sin Svelte ni DOM
+// RESPONSIBILITY: Recorte de bio, etiquetas de pestañas y fecha de alta del perfil
 // MAIN OPERATION: recortarBio (bio hasta N líneas con "Ver más")
 
-/** Cantidad de líneas visibles de la bio antes de "Ver más" (UI-10). */
+/** Cantidad de líneas visibles de la bio antes de "Ver más" (UI-12). */
 export const BIO_LINEAS = 3;
 
 /** Pestañas del perfil (Grupos llega con GRUP-01, fuera de TFI). */
@@ -23,4 +23,22 @@ export function recortarBio(bio: string | null): { visible: string | null; recor
 	const lineas = texto.split('\n');
 	if (lineas.length <= BIO_LINEAS) return { visible: texto, recortada: false };
 	return { visible: lineas.slice(0, BIO_LINEAS).join('\n'), recortada: true };
+}
+
+// Propósito: "Se unió en octubre de 2026" desde el alta ISO del perfil.
+// Qué falla si: alta nula o inválida. Efecto: null y la vista oculta la línea.
+export function formatearAlta(alta: string | null | undefined): string | null {
+	if (!alta) return null;
+	const d = new Date(alta);
+	if (Number.isNaN(d.getTime())) return null;
+	const mes = d.toLocaleString('es-AR', { month: 'long', timeZone: 'UTC' });
+	const anio = d.getUTCFullYear();
+	return `${mes} de ${anio}`;
+}
+
+// Propósito: el propio perfil ve Editar y sus ocultos con candado; el ajeno no.
+// Qué falla si: perfil nulo. Efecto: false, sin Editar ni ocultos.
+export function esPerfilPropio(perfilUsername: string | null, sesionUsername: string | null, autenticado: boolean): boolean {
+	if (!autenticado || !perfilUsername || !sesionUsername) return false;
+	return perfilUsername.toLowerCase() === sesionUsername.toLowerCase();
 }

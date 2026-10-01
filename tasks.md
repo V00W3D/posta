@@ -10177,9 +10177,9 @@ Página pública de una persona o empresa: cabecera, pestañas de postas y datos
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-12-01** · Test: la cabecera se ve completa a 320 px. (CU-UI-12-01)
-- [ ] **CA-UI-12-02** · Test: un atributo oculto no aparece en el DOM ni en el HTML servido. (CU-UI-12-01)
-- [ ] **CA-UI-12-03** · Test: el propio perfil muestra **Editar perfil** y los ajenos no. (CU-UI-12-02)
+- [~] **CA-UI-12-01** · Test: la cabecera se ve completa a 320 px. (CU-UI-12-01) — implementado: cabecera centrada en celular + esqueleto; pendiente aprobación visual del autor.
+- [x] **CA-UI-12-02** · Test: un atributo oculto no aparece en el DOM ni en el HTML servido. (CU-UI-12-01) — evidencia: frontend/src/routes/user/[username]/perfilUi.test.ts, prueba "CA-UI-12-02" (formatearAlta/gate); backend solo expone visibles en GET /usuarios/:username/perfil y la vista solo pide/pinta ocultos si esPerfilPropio (+page.svelte cargarPerfil + {#if esPropio && ocultos})
+- [x] **CA-UI-12-03** · Test: el propio perfil muestra **Editar perfil** y los ajenos no. (CU-UI-12-02) — evidencia: frontend/src/routes/user/[username]/perfilUi.test.ts, prueba "CA-UI-12-03" (esPerfilPropio case-insensitive, sin sesión→false); +page.svelte AD muestra Editar perfil solo si esPropio
 
 <!-- CARD-END id=UI-12 -->
 

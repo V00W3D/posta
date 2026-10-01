@@ -28,10 +28,12 @@ export interface Parcela {
 export interface PerfilPublico {
 	user_id: string;
 	username: string;
+	nombre?: string | null;
 	foto_url: string | null;
 	bio: string | null;
 	atributos: Array<{ clave: string; valor: string }>;
 	tipo_cuenta?: 'persona' | 'empresa' | string | null;
+	alta?: string | null;
 	email_verificado?: boolean;
 	telefono_verificado?: boolean;
 	privado?: boolean;

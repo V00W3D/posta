@@ -2,10 +2,10 @@
 	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component PerfilPage
-	 * @description Perfil por zonas (UI-10): AI Volver / AD ⋯, CI cabecera
-	 *              (avatar96+nombre+@+insignias+bio+contadores), CC pestañas
-	 *              Postas/Sobre mí, CD 320px (Seguir/Mensaje, Su caja,
-	 *              antigüedad), BC paginación. Celular centrado + tabs sticky.
+	 * @description Perfil por zonas (UI-12): AI Volver / AD Editar perfil
+	 *              (solo propio), CI cabecera (avatar96+nombre+@+bio+contadores),
+	 *              CC pestañas Postas/Sobre mí, CD Su lugar en el mapa + alta,
+	 *              BC paginación. Celular centrado + tabs sticky.
 	 */
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
@@ -26,7 +26,7 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { urlSegura } from '$lib/utils/format';
-	import { etiquetaPestana, recortarBio, type PestanaPerfil } from './perfilUi';
+	import { etiquetaPestana, formatearAlta, recortarBio, type PestanaPerfil } from './perfilUi';
 
 	const LOTE = 20;
 
@@ -58,6 +58,7 @@
 	let bio = $derived(recortarBio(perfil?.bio ?? null));
 	let bioVisible = $derived(bioAbierta || !bio.recortada ? (perfil?.bio?.trim() ?? null) : bio.visible);
 	let esEmpresa = $derived(perfil?.tipo_cuenta === 'empresa');
+	let altaTexto = $derived(formatearAlta(perfil?.alta));
 
 	// Propósito: un solo perfilPublicoDe decide 404 (no existe/borrada/bloqueo)
 	// vs reintento (red). Si es propio, trae además los atributos ocultos.
@@ -205,7 +206,11 @@
 					>
 						<Icono nombre="ArrowLeft" /> Volver
 					</button>
-					<div class="relative">
+						<div class="flex items-center gap-2">
+						{#if esPropio}
+							<Button variant="brand" onclick={() => goto('/ajustes')}>Editar perfil</Button>
+						{/if}
+						<div class="relative">
 						<button
 							type="button"
 							class="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full text-xl font-black hover:bg-ink-100"
@@ -236,7 +241,8 @@
 								<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer rounded px-3 py-2 text-left text-body hover:bg-ink-100" onclick={compartir}>Compartir perfil</button>
 							</div>
 						{/if}
-					</div>
+						</div>
+						</div>
 				</div>
 
 				{#if perfil.privado && !esPropio}
@@ -335,7 +341,7 @@
 										cargando={cargandoPostas}
 										error={null}
 										vacio={postas.length === 0}
-										tituloVacio="Sin postas todavía"
+										tituloVacio="Todavía no publicó nada."
 										textoVacio={esPropio ? 'Todavía no publicaste nada.' : `${perfil.username} todavía no publicó nada.`}
 									>
 										<div class="flex flex-col gap-3">
@@ -395,7 +401,7 @@
 						</div>
 
 						<!-- CD: columna de 320px -->
-						<aside class="mt-6 flex flex-col gap-3 lg:mt-0" aria-label="Acciones y caja">
+						<aside class="mt-6 flex flex-col gap-3 lg:mt-0" aria-label="Acciones y lugar en el mapa">
 							{#if esPropio}
 								<Button variant="brand" onclick={() => goto('/ajustes')}>Editar perfil</Button>
 							{:else}
@@ -404,8 +410,8 @@
 									<Button variant="ghost" onclick={() => goto(`/mensajes?para=${perfil?.username ?? ''}`)}>Mensaje</Button>
 								</div>
 							{/if}
-							<section class="rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="Su caja">
-								<h2 class="font-display text-lg font-bold text-ink-900">Su caja</h2>
+							<section class="rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="Su lugar en el mapa">
+								<h2 class="font-display text-lg font-bold text-ink-900">Su lugar en el mapa</h2>
 								{#if parcela}
 									<svg viewBox="0 0 320 200" class="mt-2 h-[200px] w-full rounded-md border border-ink-200 bg-paper" role="img" aria-label="Recorte del mapa con la caja de {perfil.username}">
 										{#each Array.from({ length: 40 }) as _, i}
@@ -420,10 +426,13 @@
 										class="mt-2 min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
 										onclick={() => goto(`/mapa?q=${encodeURIComponent(username)}`)}
 									>
-										Ver en la ciudad
+										Ver en el mapa
 									</button>
 								{:else}
-									<p class="mt-2 text-body text-ink-600">Todavía no tiene caja asignada.</p>
+									<p class="mt-2 text-body text-ink-600">Todavía no tiene lugar asignado.</p>
+								{/if}
+								{#if altaTexto}
+									<p class="mt-2 text-caption text-ink-600">Se unió en {altaTexto}</p>
 								{/if}
 							</section>
 						</aside>
