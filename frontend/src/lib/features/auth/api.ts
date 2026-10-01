@@ -141,9 +141,9 @@ export const cuentaApi = {
 	cambiarTelefono: (phone: string): Promise<{ phone: string }> =>
 		http.patch<{ phone: string }>('/me/phone', { phone }),
 
-	/** Baja voluntaria (AUTH-12): verifica la clave, revoca todo y reserva la caja 30 días. */
+	/** Baja voluntaria (AUTH-17): verifica la clave + confirmación BAJA, revoca todo y reserva la caja 30 días. */
 	darDeBaja: (password: string): Promise<{ baja: boolean; dias_restaurar: number }> =>
-		http.del<{ baja: boolean; dias_restaurar: number }>('/me', { password })
+		http.del<{ baja: boolean; dias_restaurar: number }>('/me', { password, confirmacion: 'BAJA' })
 };
 /** Salida del pedido de recovery: segundos hasta que vence (60 min = 3600). */
 export interface RecoveryRequestResult {
