@@ -300,7 +300,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 		<!-- CC: tablón -->
 		<main aria-label="Tablón del feed" class="min-w-0 flex-1">
 			{#if nuevas.length}
-				<div class="sticky top-2 z-10 mb-2 flex justify-center">
+				<div class="sticky top-2 z-mapa-overlay mb-2 flex justify-center">
 					<button
 						type="button"
 						onclick={verNuevas}
@@ -525,7 +525,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 			type="button"
 			aria-label="Volver arriba"
 			onclick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-			class="fixed right-4 bottom-20 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-ink-900 text-xl font-black text-white shadow-lg lg:bottom-6"
+			class="fixed right-4 bottom-20 z-mapa-overlay flex h-11 w-11 items-center justify-center rounded-full bg-ink-900 text-xl font-black text-white shadow-lg lg:bottom-6"
 		>↑</button
 		>
 	{/if}

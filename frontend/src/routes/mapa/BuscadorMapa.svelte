@@ -104,7 +104,7 @@ RESPONSIBILITY: Emitir la búsqueda y la selección; el fetch lo hace la página
 			onkeydown={alTecla}
 		/>
 		{#if abierto && items.length > 0}
-			<div id="sugerencias-mapa" role="listbox" aria-label="Sugerencias" class="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-lg border border-ink-300 bg-paper-raised p-1 shadow-xl">
+			<div id="sugerencias-mapa" role="listbox" aria-label="Sugerencias" class="absolute inset-x-0 top-full z-menu mt-1 max-h-72 overflow-y-auto rounded-lg border border-ink-300 bg-paper-raised p-1 shadow-xl">
 				{#if valores.length > 0}
 					<p class="px-2 pt-1 text-caption font-bold text-ink-700" aria-hidden="true">Atributos</p>
 				{/if}

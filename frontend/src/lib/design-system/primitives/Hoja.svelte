@@ -12,6 +12,7 @@ MAIN OPERATION: Apertura como dialog con Esc y clic en scrim para cerrar
 	 *              alturas: colapsada 96 px, media 50 %, completa 90 %.
 	 */
 	import type { Snippet } from 'svelte';
+	import { fly } from 'svelte/transition';
 
 	export type AlturaHoja = 'colapsada' | 'media' | 'completa';
 
@@ -36,7 +37,7 @@ MAIN OPERATION: Apertura como dialog con Esc y clic en scrim para cerrar
 {#if abierta}
 	<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
 	<div
-		class="fixed inset-0 z-50 sm:hidden"
+		class="fixed inset-0 z-hoja sm:hidden"
 		role="presentation"
 		style="background-color: var(--color-scrim);"
 		onclick={(e) => {
@@ -52,6 +53,7 @@ MAIN OPERATION: Apertura como dialog con Esc y clic en scrim para cerrar
 			aria-label={titulo ?? 'Panel inferior'}
 			class="absolute right-0 bottom-0 left-0 overflow-y-auto border-t border-ink-300 bg-paper-raised"
 			style="height: {alto}; border-radius: var(--radius-lg) var(--radius-lg) 0 0;"
+			transition:fly={{ duration: 220, y: 24 }}
 		>
 			<div class="flex justify-center pt-2" aria-hidden="true">
 				<span

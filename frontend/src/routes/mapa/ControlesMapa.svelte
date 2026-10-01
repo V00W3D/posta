@@ -22,7 +22,7 @@ RESPONSIBILITY: Emitir acciones; el zoom y el fullscreen los aplica la página.
 	const btn = 'flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-ink-300 bg-paper-raised text-xl font-bold shadow-md';
 </script>
 
-<div class="pointer-events-auto z-20 flex flex-col items-end gap-1.5" role="toolbar" aria-label="Controles del mapa">
+<div class="pointer-events-auto z-mapa-overlay flex flex-col items-end gap-1.5" role="toolbar" aria-label="Controles del mapa">
 	<p class="rounded bg-paper-raised px-1.5 py-0.5 text-caption shadow" aria-live="polite">×{zoom.toFixed(1)}</p>
 	{#if !compacto}
 		<button type="button" class={btn} aria-label="Acercar" onclick={() => onzoom(1)}>＋</button>

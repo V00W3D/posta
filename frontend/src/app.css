@@ -30,7 +30,7 @@
 :root {
 	color-scheme: light;
 
-	/* --- Capas (z-index, DIS-01 §8): nadie escribe un número suelto --- */
+	/* --- Capas (z-index, DIS-04): nadie escribe un número suelto --- */
 	--z-mapa: 0;
 	--z-mapa-overlay: 10;
 	--z-nav: 30;
@@ -62,6 +62,7 @@
 	 * "110ms cubic-bezier(...)" es un transition-duration inválido) --- */
 	--duration-fast: 110ms;
 	--duration-base: 180ms;
+	--duration-hoja: 220ms;
 	--duration-slow: 300ms;
 	--ease-out: cubic-bezier(0.4, 0, 0.2, 1);
 
@@ -285,7 +286,7 @@ a {
 }
 
 /* Link estirado: el título de la card es el único link, pero su área
- * cubre toda la card (los botones flotan con z-10 por encima). Misma
+ * cubre toda la card (los botones flotan con z-mapa-overlay por encima). Misma
  * navegación con mouse o teclado, sin HTML inválido. */
 @utility stretched-link {
 	&::after {
@@ -298,6 +299,31 @@ a {
 /* Números de contadores con ancho fijo (DIS-01 §4). */
 @utility tabular-nums {
 	font-variant-numeric: tabular-nums;
+}
+
+/* Capas de apilamiento (DIS-04): utilidades nominales sobre los tokens
+ * --z-*. Nada usa z-10/z-20/... sueltos: la escala fija es
+ * mapa 0, overlay 10, nav 30, menú 40, hoja/modal 50, aviso 60, tooltip 70. */
+@utility z-mapa {
+	z-index: var(--z-mapa);
+}
+@utility z-mapa-overlay {
+	z-index: var(--z-mapa-overlay);
+}
+@utility z-nav {
+	z-index: var(--z-nav);
+}
+@utility z-menu {
+	z-index: var(--z-menu);
+}
+@utility z-hoja {
+	z-index: var(--z-hoja);
+}
+@utility z-toast {
+	z-index: var(--z-toast);
+}
+@utility z-tooltip {
+	z-index: var(--z-tooltip);
 }
 
 /* Foco sobre fondos oscuros: anillo blanco + contorno ink-900 (DIS-01 §10). */

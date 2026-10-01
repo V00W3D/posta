@@ -43,7 +43,7 @@ onMount(() => btnCerrar?.focus());
 </script>
 
 <div
-	class="casa-card pointer-events-auto absolute top-3 left-3 z-20 w-64 rounded-xl border border-ink-300 bg-paper-raised p-3 shadow-lg max-sm:top-auto max-sm:right-3 max-sm:bottom-3 max-sm:left-3 max-sm:w-auto"
+	class="casa-card pointer-events-auto absolute top-3 left-3 z-mapa-overlay w-64 rounded-xl border border-ink-300 bg-paper-raised p-3 shadow-lg max-sm:top-auto max-sm:right-3 max-sm:bottom-3 max-sm:left-3 max-sm:w-auto"
 	role="dialog"
 	aria-modal="false"
 	aria-label={`Caja de ${titulo}${esEmpresa ? ', empresa' : ''}${esGrupo ? ', grupo' : ''}, caja seleccionada`}

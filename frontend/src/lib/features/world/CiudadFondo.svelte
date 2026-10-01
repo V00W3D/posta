@@ -789,7 +789,7 @@
 			: 'Ninguna caja seleccionada'}
 	</p>
 	{#if menu}
-		<div class="absolute inset-0 z-30" role="presentation" onclick={() => (menu = null)}>
+		<div class="absolute inset-0 z-nav" role="presentation" onclick={() => (menu = null)}>
 			<div
 				role="menu"
 				tabindex={-1}
@@ -818,7 +818,7 @@
 		</div>
 	{/if}
 	{#if errorZona}
-		<div class="absolute inset-x-0 top-6 z-10 mx-auto w-fit rounded-md border border-ink-300 bg-paper-raised p-3 text-center">
+		<div class="absolute inset-x-0 top-6 z-mapa-overlay mx-auto w-fit rounded-md border border-ink-300 bg-paper-raised p-3 text-center">
 			<p class="mb-2 text-body text-danger">{errorZona}</p>
 			<button type="button" class="cursor-pointer rounded-md px-3 py-1 font-bold" onclick={reintentarZona}>
 				Reintentar zona

@@ -114,7 +114,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 
 <div class="flex min-h-dvh flex-col bg-paper text-ink-900">
 	<!-- AI · AC · AD -->
-	<header class="print:hidden sticky top-0 z-40 border-b border-ink-200 bg-paper-raised">
+	<header class="print:hidden sticky top-0 z-nav border-b border-ink-200 bg-paper-raised">
 		<div class="mx-auto flex h-16 max-w-[72rem] items-center gap-3 px-4">
 			<a
 				href={session.autenticado ? '/mapa' : '/'}
@@ -181,7 +181,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 						{#if menuAbierto}
 							<nav
 								aria-label="Cuenta"
-								class="absolute right-0 z-50 mt-2 w-[220px] rounded-md bg-paper-raised py-1 shadow-md"
+								class="absolute right-0 z-menu mt-2 w-[220px] rounded-md bg-paper-raised py-1 shadow-md"
 							>
 								<a href="/cuenta" onclick={() => (menuAbierto = false)} class="block px-4 py-2.5 hover:bg-ink-100">Mi perfil</a>
 								<a href="/guardados" onclick={() => (menuAbierto = false)} class="block px-4 py-2.5 hover:bg-ink-100">Guardados</a>
@@ -276,7 +276,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	<!-- BC móvil: barra inferior Mapa · Feed · Publicar · Mensajes · Perfil -->
 	<nav
 		aria-label="Principal móvil"
-		class="print:hidden fixed inset-x-0 bottom-0 z-40 border-t border-ink-200 bg-paper-raised sm:hidden"
+		class="print:hidden fixed inset-x-0 bottom-0 z-nav border-t border-ink-200 bg-paper-raised sm:hidden"
 		style="padding-bottom: env(safe-area-inset-bottom);"
 	>
 		<ul class="grid h-14 grid-cols-5 items-stretch">

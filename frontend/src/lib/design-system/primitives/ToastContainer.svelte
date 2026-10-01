@@ -26,7 +26,7 @@
 	};
 </script>
 
-<div class="fixed top-4 right-4 z-100 flex w-full flex-col gap-2" style="max-width: 360px;" aria-live="polite">
+<div class="fixed top-4 right-4 z-toast flex w-full flex-col gap-2" style="max-width: 360px;" aria-live="polite">
 	{#each toast.list as t (t.id)}
 		{@const Icon = icons[t.type]}
 		{@const rol = t.type === 'error' ? 'alert' : 'status'}

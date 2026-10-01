@@ -7075,11 +7075,11 @@ tipo: infraestructura
 alcance: TFI
 horas: 1
 depende_de: [FUND-14]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -7818,11 +7818,11 @@ tipo: diseño
 alcance: TFI
 horas: 0.5
 depende_de: []
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -7865,7 +7865,7 @@ Escalas fijas de apilamiento y duración.
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-04-01** · Test: no hay `z-index` numérico fuera de los tokens. (CU-DIS-04-01)
+- [~] **CA-DIS-04-01** · Test: no hay `z-index` numérico fuera de los tokens. (CU-DIS-04-01) — evidencia: frontend/src/tests/dis04-capas-movimiento.test.ts (tokens --z-* 0/10/30/40/50/60/70, duraciones 110/180/220/300 + easing, hoja/modal 220 ms, fundido 1 ms con reduced-motion, barrido sin z-* numéricos); `bun run verify` en verde
 
 <!-- CARD-END id=DIS-04 -->
 

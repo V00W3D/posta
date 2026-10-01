@@ -370,7 +370,7 @@
 					<div class="relative">
 						<Button variant="ghost" size="sm" onclick={() => (menuAbierto = !menuAbierto)} aria-label="Opciones del chat" aria-expanded={menuAbierto}>⋯</Button>
 						{#if menuAbierto}
-							<ul class="absolute right-0 z-10 w-48 rounded border border-ink-200 bg-paper-raised py-1 shadow">
+							<ul class="absolute right-0 z-menu w-48 rounded border border-ink-200 bg-paper-raised py-1 shadow">
 								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={silenciar}>{activaConv?.silenciada ? 'Dejar de silenciar' : 'Silenciar chat'}</button></li>
 								<li><a class="block px-3 py-2 text-body hover:bg-paper" href={`/user/${otro}`}>Ver perfil</a></li>
 								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={bloquear}>Bloquear</button></li>
@@ -473,7 +473,7 @@
 	</div>
 
 	{#if nuevoAbierto}
-		<div role="dialog" aria-modal="true" aria-label="Nuevo mensaje" class="fixed inset-0 z-20 flex items-center justify-center bg-ink-900/50 p-4">
+		<div role="dialog" aria-modal="true" aria-label="Nuevo mensaje" class="fixed inset-0 z-hoja flex items-center justify-center bg-ink-900/50 p-4">
 			<form class="w-full max-w-sm rounded bg-paper-raised p-4" onsubmit={(e) => { e.preventDefault(); void crearNuevo(); }}>
 				<h2 class="font-bold text-title">Nuevo mensaje</h2>
 				<label class="mt-2 block text-body" for="nuevo-para">Para (@usuario)</label>

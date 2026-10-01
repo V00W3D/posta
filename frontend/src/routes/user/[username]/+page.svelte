@@ -209,7 +209,7 @@
 						</button>
 						{#if menuAbierto}
 							<div
-								class="absolute right-0 z-10 mt-1 w-52 rounded-md border border-ink-300 bg-paper-raised p-1 shadow-lg"
+								class="absolute right-0 z-mapa-overlay mt-1 w-52 rounded-md border border-ink-300 bg-paper-raised p-1 shadow-lg"
 								role="menu"
 							>
 								{#if esPropio}
@@ -305,7 +305,7 @@
 							{/if}
 
 							<!-- CC: pestañas pegajosas + contenido -->
-							<div class="sticky top-0 z-10 -mx-3 mt-4 border-y border-ink-200 bg-paper px-3" role="tablist" aria-label="Secciones del perfil">
+							<div class="sticky top-0 z-mapa-overlay -mx-3 mt-4 border-y border-ink-200 bg-paper px-3" role="tablist" aria-label="Secciones del perfil">
 								<div class="mx-auto flex max-w-[560px] gap-1">
 									{#each ['postas', 'sobre-mi'] as t}
 										<button

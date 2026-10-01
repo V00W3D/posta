@@ -375,13 +375,13 @@
 
 <div class="relative flex h-dvh flex-col overflow-hidden" aria-label="Mapa de la ciudad">
 	{#if zonaError}
-		<div class="z-40 flex items-center justify-center gap-2 bg-danger-soft px-3 py-1.5 text-body" role="alert">
+		<div class="z-nav flex items-center justify-center gap-2 bg-danger-soft px-3 py-1.5 text-body" role="alert">
 			<span>No pudimos cargar esta zona.</span>
 			<button type="button" class="cursor-pointer font-bold underline" onclick={() => { zonaError = null; ciudad.reload(); }}>Reintentar</button>
 		</div>
 	{/if}
 
-	<div class="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-2 md:p-3">
+	<div class="pointer-events-none absolute inset-x-0 top-0 z-nav flex items-start justify-between gap-2 p-2 md:p-3">
 		<!-- AI -->
 		<div class="pointer-events-auto" aria-label="Mi caja">
 			<button type="button" aria-label={session.autenticado ? 'Ir a mi caja' : 'Crear mi caja'} title={session.autenticado ? 'Mi caja' : 'Crear mi caja'} class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-ink-300 bg-paper-raised text-xl shadow-md" onclick={irAMiCaja}>🏠</button>
@@ -434,14 +434,14 @@
 		/>
 
 		{#if ciudad.loading}
-			<div class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-paper" role="status" aria-live="polite">
+			<div class="absolute inset-0 z-mapa-overlay flex flex-col items-center justify-center gap-2 bg-paper" role="status" aria-live="polite">
 				<p class="text-body">Armando la ciudad…</p>
 			</div>
 		{/if}
 
 		<!-- CI: panel de resultados -->
 		{#if hayBusqueda && !esCelular}
-			<div class="pointer-events-none absolute top-40 left-3 z-20 md:top-36" aria-label="Zona de resultados">
+			<div class="pointer-events-none absolute top-40 left-3 z-mapa-overlay md:top-36" aria-label="Zona de resultados">
 				<PanelResultados
 					total={resultado?.n_postas ?? 0}
 					nCajas={resultado?.n_cajas ?? 0}
@@ -458,15 +458,15 @@
 			</div>
 		{/if}
 		{#if buscando}
-			<p class="absolute top-16 left-1/2 z-20 -translate-x-1/2 rounded bg-paper-raised px-2 py-1 text-caption shadow" role="status">Buscando…</p>
+			<p class="absolute top-16 left-1/2 z-mapa-overlay -translate-x-1/2 rounded bg-paper-raised px-2 py-1 text-caption shadow" role="status">Buscando…</p>
 		{/if}
 		{#if errorBusqueda}
-			<p class="absolute top-16 left-1/2 z-20 -translate-x-1/2 rounded bg-danger-soft px-2 py-1 text-caption shadow" role="alert">{errorBusqueda}</p>
+			<p class="absolute top-16 left-1/2 z-mapa-overlay -translate-x-1/2 rounded bg-danger-soft px-2 py-1 text-caption shadow" role="alert">{errorBusqueda}</p>
 		{/if}
 
 		<!-- CD: panel de la caja -->
 		{#if cajaSel && perfil && !esCelular}
-			<div class="pointer-events-none absolute top-40 right-3 z-20 md:top-36">
+			<div class="pointer-events-none absolute top-40 right-3 z-mapa-overlay md:top-36">
 				<PanelCaja
 					username={cajaSel}
 					nombre={perfil.nombre ?? elegida?.nombre ?? null}
@@ -489,7 +489,7 @@
 
 		<!-- BI: minimapa + coordenadas -->
 		{#if !esCelular}
-			<div class="absolute bottom-3 left-3 z-20 flex flex-col gap-1" aria-label="Minimapa y posición">
+			<div class="absolute bottom-3 left-3 z-mapa-overlay flex flex-col gap-1" aria-label="Minimapa y posición">
 				<Minimapa parcelas={porSegmento} visible={rectVista} onviaje={(p) => (viaje = p)} />
 				{#if centroVista}
 					<p class="rounded bg-paper-raised px-1.5 py-0.5 text-caption shadow" aria-live="polite">x {centroVista.x} · y {centroVista.y}</p>
@@ -498,7 +498,7 @@
 		{/if}
 
 		<!-- BD: controles -->
-		<div class="absolute right-3 bottom-3 z-20" aria-label="Zona de controles">
+		<div class="absolute right-3 bottom-3 z-mapa-overlay" aria-label="Zona de controles">
 			<ControlesMapa
 				zoom={zoom}
 				compacto={esCelular}
@@ -511,7 +511,7 @@
 
 		<!-- Modo lista en escritorio -->
 		{#if vista === 'lista' && hayBusqueda && !esCelular}
-			<div class="absolute inset-x-[21rem] top-40 bottom-3 z-10 overflow-y-auto rounded-xl border border-ink-300 bg-paper p-2 md:top-36" role="tabpanel" aria-label="Lista de cajas">
+			<div class="absolute inset-x-[21rem] top-40 bottom-3 z-mapa-overlay overflow-y-auto rounded-xl border border-ink-300 bg-paper p-2 md:top-36" role="tabpanel" aria-label="Lista de cajas">
 				{#if visiblesLista.length === 0}
 					<div class="flex flex-col items-center gap-2 px-4 py-6 text-center" role="status">
 						<p class="font-bold">Sin resultados</p>
@@ -537,7 +537,7 @@
 	</div>
 
 	<!-- BC: barra de estado -->
-	<div class="z-30 border-t border-ink-300 bg-paper-raised" aria-label="Estado de la zona">
+	<div class="z-nav border-t border-ink-300 bg-paper-raised" aria-label="Estado de la zona">
 		{#if buscando}
 			<div class="h-0.5 animate-pulse bg-brand" aria-hidden="true"></div>
 			<p class="px-3 py-1 text-caption" role="status">Cargando zona…</p>
@@ -550,7 +550,7 @@
 
 	<!-- Celular: hoja inferior -->
 	{#if esCelular && (hayBusqueda || cajaSel)}
-		<div class="z-30 border-t border-ink-300 bg-paper-raised" aria-label="Hoja de resultados">
+		<div class="z-nav border-t border-ink-300 bg-paper-raised" aria-label="Hoja de resultados">
 			<button type="button" aria-expanded={hojaAbierta} aria-label={hojaAbierta ? 'Colapsar hoja' : 'Expandir hoja'} class="flex w-full cursor-pointer items-center justify-between px-4 py-2.5" onclick={() => (hojaAbierta = !hojaAbierta)}>
 				<span class="min-h-11 font-bold">{cajaSel ? `Caja de @${cajaSel}` : `${resultado?.n_postas ?? 0} resultados`} {hojaAbierta ? '▼' : '▲'}</span>
 			</button>
@@ -601,7 +601,7 @@
 
 	<!-- Capa: modal compartir vista -->
 	{#if compartirAbierto}
-		<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50" role="dialog" aria-modal="true" aria-label="Compartir vista">
+		<div class="fixed inset-0 z-hoja flex items-center justify-center bg-black/50" role="dialog" aria-modal="true" aria-label="Compartir vista">
 			<div class="w-80 rounded-xl bg-paper-raised p-4 shadow-xl">
 				<h2 class="font-bold">Compartir vista</h2>
 				<p class="break-all pt-2 text-caption">{enlaceVista}</p>

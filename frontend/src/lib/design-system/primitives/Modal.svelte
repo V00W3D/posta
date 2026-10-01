@@ -145,7 +145,7 @@
 	<div
 		bind:this={telon}
 		role="presentation"
-		class="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
+		class="fixed inset-0 z-hoja flex items-end justify-center sm:items-center"
 		style="background-color: var(--color-scrim); backdrop-filter: blur(2px);"
 		onclick={handleBackdrop}
 		transition:fade={{ duration: 140 }}
@@ -160,7 +160,7 @@
 				border-ink-300 bg-paper-raised
 				shadow-lg sm:max-h-[85vh]"
 			style="max-width: {ancho === 'formulario' ? '640px' : '440px'}; border-radius: var(--radius-lg);"
-			transition:fly={{ duration: 160, y: 12 }}
+			transition:fly={{ duration: 220, y: 12 }}
 		>
 			{#if title}
 				<div

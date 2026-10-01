@@ -281,7 +281,7 @@
 
 	<!-- Aviso de quitada con Deshacer (5 s) -->
 	{#if quitadas.length > 0}
-		<div class="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2" role="status" aria-live="polite">
+		<div class="pointer-events-none fixed inset-x-0 bottom-4 z-toast flex flex-col items-center gap-2" role="status" aria-live="polite">
 			{#each quitadas as q (q.posta.id)}
 				<div class="pointer-events-auto flex min-h-[44px] items-center gap-3 rounded-none border-2 border-ink-900 bg-ink-900 px-4 py-2 text-body text-paper">
 					<span>Quitada «{q.posta.titulo}»</span>

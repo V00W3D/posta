@@ -235,7 +235,7 @@
 									Miembro ✓ ▾
 								</Button>
 								{#if menuMiembro}
-									<div class="absolute right-0 z-10 mt-1 w-52 rounded-md border border-ink-300 bg-paper-raised p-1 shadow-lg" role="menu">
+									<div class="absolute right-0 z-mapa-overlay mt-1 w-52 rounded-md border border-ink-300 bg-paper-raised p-1 shadow-lg" role="menu">
 										<button
 											type="button"
 											role="menuitem"
@@ -326,7 +326,7 @@
 							</section>
 
 							<!-- CC: pestañas pegajosas -->
-							<div class="sticky top-0 z-10 -mx-3 mt-4 border-y border-ink-200 bg-paper px-3" role="tablist" aria-label="Secciones del grupo">
+							<div class="sticky top-0 z-mapa-overlay -mx-3 mt-4 border-y border-ink-200 bg-paper px-3" role="tablist" aria-label="Secciones del grupo">
 								<div class="mx-auto flex max-w-[560px] gap-1">
 									{#each [{ id: 'postas', etiqueta: 'Postas' }, { id: 'miembros', etiqueta: 'Miembros' }, { id: 'acerca', etiqueta: 'Acerca de' }] as t}
 										<button

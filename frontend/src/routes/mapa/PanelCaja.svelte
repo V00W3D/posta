@@ -36,7 +36,7 @@ RESPONSIBILITY: Mostrar el detalle y emitir seguir/mensaje/perfil; sin fetch.
 	let { username, nombre, foto_url, bio, insignia, privada, atributos, recientes, esPropia, visitante, oncerrar, onmensaje, onperfil, onposta, onsolicitar }: Props = $props();
 </script>
 
-<aside aria-label="Detalle de la caja de {username}" class="pointer-events-auto z-20 flex max-h-[70dvh] w-[22.5rem] max-w-[calc(100dvw-2rem)] flex-col overflow-y-auto rounded-xl border border-ink-300 bg-paper-raised shadow-xl">
+<aside aria-label="Detalle de la caja de {username}" class="pointer-events-auto z-mapa-overlay flex max-h-[70dvh] w-[22.5rem] max-w-[calc(100dvw-2rem)] flex-col overflow-y-auto rounded-xl border border-ink-300 bg-paper-raised shadow-xl">
 	<div class="flex items-start justify-between gap-2 p-3 pb-0">
 		<div class="flex min-w-0 items-center gap-3">
 			{#if foto_url && !privada}

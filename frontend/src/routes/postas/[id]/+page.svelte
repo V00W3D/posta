@@ -279,7 +279,7 @@
 					</Button>
 					{#if menuMas}
 						<ul
-							class="absolute right-0 z-20 mt-1 w-44 border border-ink-200 bg-paper py-1 shadow-lg"
+							class="absolute right-0 z-menu mt-1 w-44 border border-ink-200 bg-paper py-1 shadow-lg"
 							role="menu"
 						>
 							{#if esMia}
@@ -295,7 +295,7 @@
 
 		<!-- Barra pegajosa de celular: verbos + Guardar + Compartir -->
 		<div
-			class="sticky top-0 z-10 mt-3 flex items-center gap-2 overflow-x-auto border-y border-ink-200 bg-paper py-2 lg:hidden"
+			class="sticky top-0 z-mapa-overlay mt-3 flex items-center gap-2 overflow-x-auto border-y border-ink-200 bg-paper py-2 lg:hidden"
 			aria-label="Acciones rápidas"
 		>
 			{#each verbosDe(posta.categoria).slice(0, 2) as v}
@@ -468,7 +468,7 @@
 		{#if visorFoto && posta.foto}
 			<div
 				id="visor-foto"
-				class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
+				class="fixed inset-0 z-hoja flex items-center justify-center bg-black/90 p-4"
 				role="dialog"
 				aria-modal="true"
 				aria-label="Foto de {posta.titulo}"
@@ -480,7 +480,7 @@
 		{/if}
 
 		{#if hojaCompartir}
-			<div class="fixed inset-0 z-50 flex items-end justify-center bg-black/50" role="dialog" aria-modal="true" aria-label="Compartir esta posta">
+			<div class="fixed inset-0 z-hoja flex items-end justify-center bg-black/50" role="dialog" aria-modal="true" aria-label="Compartir esta posta">
 				<div class="w-full max-w-md border-t border-ink-200 bg-paper p-4">
 					<p class="text-body font-semibold text-ink-900">Compartir</p>
 					<p class="mt-1 break-all text-caption text-ink-600">{urlDeCompartir(posta.id)}</p>

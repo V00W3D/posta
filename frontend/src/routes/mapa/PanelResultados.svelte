@@ -33,9 +33,9 @@ RESPONSIBILITY: Listar resultados y avisar hover/selección; sin fetch propio.
 </script>
 
 {#if colapsado}
-	<button type="button" aria-label="Abrir panel de resultados" class="pointer-events-auto z-20 cursor-pointer rounded-r-lg border border-ink-300 bg-paper-raised px-1.5 py-3 font-bold shadow-md" onclick={() => oncolapsar(false)}>›</button>
+	<button type="button" aria-label="Abrir panel de resultados" class="pointer-events-auto z-mapa-overlay cursor-pointer rounded-r-lg border border-ink-300 bg-paper-raised px-1.5 py-3 font-bold shadow-md" onclick={() => oncolapsar(false)}>›</button>
 {:else}
-	<section aria-label="Resultados de la búsqueda" class="pointer-events-auto z-20 flex max-h-[60dvh] w-80 flex-col rounded-xl border border-ink-300 bg-paper-raised shadow-xl">
+	<section aria-label="Resultados de la búsqueda" class="pointer-events-auto z-mapa-overlay flex max-h-[60dvh] w-80 flex-col rounded-xl border border-ink-300 bg-paper-raised shadow-xl">
 		<div class="flex items-center justify-between gap-2 border-b border-ink-300 px-3 py-2">
 			<h2 class="text-body font-bold">{total === 1 ? '1 resultado' : `${total} resultados`} · {nCajas} {nCajas === 1 ? 'caja' : 'cajas'}</h2>
 			<button type="button" aria-label="Colapsar panel de resultados" class="cursor-pointer rounded px-1.5 font-bold" onclick={() => oncolapsar(true)}>‹</button>
