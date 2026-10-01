@@ -33,6 +33,7 @@
 		puedeGestionar,
 		puedePublicar
 	} from '../../grupos/grupoUi';
+	import { mensajeFundadorUnico, puedeHacer } from '../../grupos/adminGrupo';
 
 	const LOTE = 20;
 	type Pestana = 'postas' | 'miembros' | 'acerca';
@@ -59,6 +60,10 @@
 	let modalReporte = $state(false);
 	let reportarRef = $state<{ abrir: () => void } | null>(null);
 	let menuMiembro = $state(false);
+	let adminTab = $state<'datos' | 'miembros' | 'solicitudes' | 'invitaciones'>('datos');
+	let editNombre = $state('');
+	let editBio = $state('');
+	let bajaNombre = $state('');
 
 	let foto = $derived(urlSegura(grupo?.foto_url ?? null));
 	let inicial = $derived((grupo?.nombre ?? slug).trim().charAt(0).toUpperCase() || '?');
@@ -170,7 +175,30 @@
 			return correr(() => worldApi.salirGrupo(slug), 'Saliste del grupo', caida('salir'));
 	}
 
-	// Propósito: compartir copia el enlace; si falla, avisa sin romper nada.
+	// Propósito: salir con el error explicativo del único fundador (409).
+	async function salirConChequeo() {
+		accionando = true;
+		try {
+			await worldApi.salirGrupo(slug);
+			toast.show('success', 'Saliste del grupo');
+			await cargarMembresia();
+		} catch (e) {
+			if (e instanceof Error && 'status' in e && (e as { status: number }).status === 409)
+				toast.show('error', mensajeFundadorUnico());
+			else toast.show('error', caida('salir'));
+		} finally {
+			accionando = false;
+		}
+	}
+
+	// Propósito: abrir la gestión precargando el formulario de datos.
+	function abrirGestion() {
+		gestionando = !gestionando;
+		if (gestionando && grupo) {
+			editNombre = grupo.nombre ?? '';
+			editBio = (grupo as { bio?: string }).bio ?? '';
+		}
+	}
 	async function compartir() {
 		const url = `${window.location.origin}/grupo/${slug}`;
 		try {
@@ -268,7 +296,7 @@
 								{ etiqueta: 'Compartir', accion: compartir },
 								{ etiqueta: 'Reportar', accion: () => reportarRef?.abrir() },
 								...(gestiono
-									? [{ etiqueta: 'Administrar', accion: () => (gestionando = !gestionando) }]
+									? [{ etiqueta: 'Administrar', accion: abrirGestion }]
 									: [])
 							]}
 						/>
@@ -536,50 +564,176 @@
 					</div>
 				{/if}
 
-				<!-- Gestión: solo existe en el DOM con permiso. -->
+				<!-- Gestión UI-25: solo existe en el DOM con permiso. -->
 				{#if gestiono && gestionando}
-					<section class="mx-auto mt-6 max-w-[560px] rounded-md border border-ink-300 bg-paper p-4" aria-label="Gestionar miembros">
-						<h2 class="font-display text-lg font-bold text-ink-900">Gestionar miembros</h2>
-						<div class="mt-2">
-							<SubirFoto value={fotoGrupo} onchange={(u) => (fotoGrupo = u)} />
-							<div class="mt-2">
-								<Button variant="secondary" disabled={accionando} onclick={() => correr(() => worldApi.fotoGrupo(slug, fotoGrupo).then(() => cargar()), 'Foto del grupo guardada', caida('guardar la foto'))}>Guardar foto</Button>
-							</div>
+					{@const rolPropio = membresia?.rol ?? ''}
+					{@const solicitudes = miembros.filter((m) => m.estado === 'solicitud')}
+					{@const invitaciones = miembros.filter((m) => m.estado === 'invitado')}
+					{@const activos = miembros.filter((m) => m.estado === 'activo')}
+					<section class="mx-auto mt-6 max-w-[560px] rounded-md border border-ink-300 bg-paper p-4" aria-label="Administrar grupo">
+						<div class="flex min-h-[44px] flex-wrap items-center justify-between gap-2">
+							<button
+								type="button"
+								class="min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
+								onclick={() => goto(`/grupo/${slug}`)}
+							>
+								<Icono nombre="ArrowLeft" /> Grupo
+							</button>
+							{#if puedeHacer(rolPropio, 'editar')}
+								<Button
+									variant="brand"
+									disabled={accionando || !editNombre.trim()}
+									onclick={() =>
+										correr(
+											() =>
+												worldApi
+													.editarGrupo(slug, { nombre: editNombre.trim(), bio: editBio.trim() })
+													.then(() => cargar()),
+											'Cambios guardados',
+											caida('guardar los cambios')
+										)}
+								>
+									Guardar cambios
+								</Button>
+							{/if}
 						</div>
-						<form
-							class="mt-3 flex gap-2"
-							onsubmit={(e) => {
-								e.preventDefault();
-								const n = invitarNombre.trim();
-								if (n)
-									correr(
-										() =>
-											worldApi.invitarA(slug, n).then(() => {
-												invitarNombre = '';
-												return cargarMiembros();
-											}),
-										'Invitación enviada',
-										caida('invitar')
-									);
-							}}
-						>
-							<label class="sr-only" for="invitar-nombre">Nombre de usuarix a invitar</label>
-							<input id="invitar-nombre" class="min-w-0 flex-1 rounded-md border border-ink-300 bg-paper-raised px-2 py-1 text-body" placeholder="usuarix a invitar" bind:value={invitarNombre} />
-							<Button variant="secondary" disabled={accionando || !invitarNombre.trim()}>Invitar</Button>
-						</form>
-						{#if membresia?.rol === 'owner'}
+						<div class="mt-2 flex gap-1 border-b border-ink-200" role="tablist" aria-label="Administrar">
+							{#each [{ id: 'datos', etiqueta: 'Datos' }, { id: 'miembros', etiqueta: 'Miembros' }, { id: 'solicitudes', etiqueta: 'Solicitudes' }, { id: 'invitaciones', etiqueta: 'Invitaciones' }] as t}
+								<button
+									type="button"
+									role="tab"
+									aria-selected={adminTab === t.id}
+									class="min-h-[44px] flex-1 cursor-pointer border-b-2 px-2 text-body font-bold {adminTab === t.id ? 'border-brand text-brand' : 'border-transparent text-ink-600 hover:text-ink-900'}"
+									onclick={() => (adminTab = t.id as typeof adminTab)}
+								>
+									{t.etiqueta}
+								</button>
+							{/each}
+						</div>
+						{#if adminTab === 'datos'}
+							<div class="mt-3 flex flex-col gap-2">
+								<label class="text-body font-bold" for="admin-nombre">Nombre</label>
+								<input id="admin-nombre" class="rounded-md border border-ink-300 bg-paper-raised px-2 py-1 text-body" bind:value={editNombre} />
+								<label class="text-body font-bold" for="admin-bio">Descripción</label>
+								<textarea id="admin-bio" class="rounded-md border border-ink-300 bg-paper-raised px-2 py-1 text-body" rows={3} bind:value={editBio}></textarea>
+								<SubirFoto value={fotoGrupo} onchange={(u) => (fotoGrupo = u)} />
+								<div>
+									<Button variant="secondary" disabled={accionando} onclick={() => correr(() => worldApi.fotoGrupo(slug, fotoGrupo).then(() => cargar()), 'Foto del grupo guardada', caida('guardar la foto'))}>Guardar foto</Button>
+								</div>
+								{#if puedeHacer(rolPropio, 'transferir')}
+									<form
+										class="mt-2 flex gap-2"
+										onsubmit={(e) => {
+											e.preventDefault();
+											const n = transferirNombre.trim();
+											if (n) correr(() => worldApi.transferirGrupo(slug, n), 'Propiedad transferida', caida('transferir'));
+										}}
+									>
+										<label class="sr-only" for="transferir-nombre">Transferir propiedad a</label>
+										<input id="transferir-nombre" class="min-w-0 flex-1 rounded-md border border-ink-300 bg-paper-raised px-2 py-1 text-body" placeholder="transferir propiedad a…" bind:value={transferirNombre} />
+										<Button variant="secondary" disabled={accionando || !transferirNombre.trim()}>Transferir</Button>
+									</form>
+									<form
+										class="mt-2 flex gap-2"
+										onsubmit={(e) => {
+											e.preventDefault();
+											if (bajaNombre.trim() !== slug) {
+												toast.show('error', 'Escribí el @slug para confirmar la baja');
+												return;
+											}
+											correr(
+												() => worldApi.bajaGrupo(slug).then(() => goto('/mapa')),
+												'Grupo dado de baja',
+												caida('dar de baja')
+											);
+										}}
+									>
+										<label class="sr-only" for="baja-nombre">Confirmar baja con el @slug</label>
+										<input id="baja-nombre" class="min-w-0 flex-1 rounded-md border border-ink-300 bg-paper-raised px-2 py-1 text-body" placeholder="escribí el @slug para dar de baja" bind:value={bajaNombre} />
+										<Button variant="secondary" disabled={accionando || bajaNombre.trim() !== slug}>Dar de baja</Button>
+									</form>
+								{/if}
+								<div class="mt-2">
+									<Button variant="ghost" disabled={accionando} onclick={salirConChequeo}>Salir del grupo</Button>
+								</div>
+							</div>
+						{:else if adminTab === 'miembros'}
+							<ul class="mt-3 flex flex-col gap-2">
+								{#each activos as m (m.username)}
+									<li class="flex flex-wrap items-center gap-2 rounded-md border border-ink-200 bg-paper-raised px-3 py-2 text-body">
+										<span class="font-bold">{m.username}</span>
+										<span class="rounded-full bg-ink-100 px-2 py-0.5 text-caption font-bold text-ink-700">{etiquetaRol(m.rol)}</span>
+										{#if puedeHacer(rolPropio, 'cambiarRol') && m.username !== session.username}
+											<select
+												class="rounded-md border border-ink-300 bg-paper px-1 py-1 text-body"
+												aria-label="Rol de {m.username}"
+												disabled={accionando}
+												onchange={(e) => {
+													const r = (e.target as HTMLSelectElement).value;
+													correr(() => worldApi.rolDe(slug, m.username, r).then(() => cargarMiembros()), 'Rol cambiado', caida('cambiar el rol'));
+												}}
+											>
+												<option value="miembro" selected={m.rol === 'miembro'}>Miembro</option>
+												<option value="admin" selected={m.rol === 'admin'}>Admin</option>
+											</select>
+										{/if}
+										{#if m.username !== session.username}
+											<Menu
+												etiquetaBoton="Opciones"
+												ariaLabel="Administrar a {m.username}"
+												items={puedeHacer(rolPropio, 'expulsar')
+													? [{ etiqueta: 'Quitar del grupo', peligro: true, accion: () => correr(() => worldApi.quitarDe(slug, m.username).then(() => cargarMiembros()), 'Miembro quitadx', caida('quitar')) }]
+													: []}
+											/>
+										{/if}
+									</li>
+								{/each}
+							</ul>
+							{#if activos.length === 0}<p class="mt-3 text-center text-body text-ink-600">Todavía no hay miembros para mostrar.</p>{/if}
+						{:else if adminTab === 'solicitudes'}
+							<ul class="mt-3 flex flex-col gap-2">
+								{#each solicitudes as m (m.username)}
+									<li class="flex flex-wrap items-center gap-2 rounded-md border border-ink-200 bg-paper-raised px-3 py-2 text-body">
+										<span class="font-bold">{m.username}</span>
+										{#if puedeHacer(rolPropio, 'aceptarSolicitud')}
+											<Button variant="brand" disabled={accionando} onclick={() => correr(() => worldApi.aceptarA(slug, m.username).then(() => cargarMiembros()), 'Aceptado', caida('aceptar'))}>Aceptar</Button>
+											<Button variant="ghost" disabled={accionando} onclick={() => correr(() => worldApi.rechazarA(slug, m.username).then(() => cargarMiembros()), 'Rechazado', caida('rechazar'))}>Rechazar</Button>
+										{/if}
+									</li>
+								{/each}
+							</ul>
+							{#if solicitudes.length === 0}<p class="mt-3 text-center text-body text-ink-600">No hay solicitudes pendientes.</p>{/if}
+						{:else}
 							<form
 								class="mt-3 flex gap-2"
 								onsubmit={(e) => {
 									e.preventDefault();
-									const n = transferirNombre.trim();
-									if (n) correr(() => worldApi.transferirGrupo(slug, n), 'Propiedad transferida', caida('transferir'));
+									const n = invitarNombre.trim();
+									if (n)
+										correr(
+											() =>
+												worldApi.invitarA(slug, n).then(() => {
+													invitarNombre = '';
+													return cargarMiembros();
+												}),
+											'Invitación enviada',
+											caida('invitar')
+										);
 								}}
 							>
-								<label class="sr-only" for="transferir-nombre">Transferir propiedad a</label>
-								<input id="transferir-nombre" class="min-w-0 flex-1 rounded-md border border-ink-300 bg-paper-raised px-2 py-1 text-body" placeholder="transferir propiedad a…" bind:value={transferirNombre} />
-								<Button variant="secondary" disabled={accionando || !transferirNombre.trim()}>Transferir</Button>
+								<label class="sr-only" for="invitar-nombre">Nombre de usuarix a invitar</label>
+								<input id="invitar-nombre" class="min-w-0 flex-1 rounded-md border border-ink-300 bg-paper-raised px-2 py-1 text-body" placeholder="usuarix a invitar" bind:value={invitarNombre} />
+								<Button variant="secondary" disabled={accionando || !invitarNombre.trim()}>Invitar</Button>
 							</form>
+							<ul class="mt-3 flex flex-col gap-2">
+								{#each invitaciones as m (m.username)}
+									<li class="flex flex-wrap items-center gap-2 rounded-md border border-ink-200 bg-paper-raised px-3 py-2 text-body">
+										<span class="font-bold">{m.username}</span>
+										<span class="rounded-full bg-ink-100 px-2 py-0.5 text-caption font-bold text-ink-700">Invitado</span>
+									</li>
+								{/each}
+							</ul>
+							{#if invitaciones.length === 0}<p class="mt-3 text-center text-body text-ink-600">No hay invitaciones pendientes.</p>{/if}
 						{/if}
 					</section>
 				{/if}

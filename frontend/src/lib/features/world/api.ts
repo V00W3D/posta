@@ -243,6 +243,16 @@ export const worldApi = {
 	fotoGrupo: (slug: string, foto_url: string): Promise<{ ok: true }> =>
 		http.patch(`/grupos/${encodeURIComponent(slug)}`, { foto_url }),
 
+	/** Editar datos del grupo (solo gestores; nombre, bio, visibilidad). */
+	editarGrupo: (
+		slug: string,
+		input: { nombre?: string; bio?: string; visibilidad?: string; foto_url?: string }
+	): Promise<{ ok: true }> => http.patch(`/grupos/${encodeURIComponent(slug)}`, input),
+
+	/** Dar de baja el grupo (solo el fundador). */
+	bajaGrupo: (slug: string): Promise<{ ok: true }> =>
+		http.del(`/grupos/${encodeURIComponent(slug)}`),
+
 	/** Bloquear a un usuario (borra sigue+cercano ambos sentidos; sin notificar). */
 	bloquearA: (username: string): Promise<{ estado: string }> =>
 		http.post<{ estado: string }>(`/usuarios/${encodeURIComponent(username)}/bloquear`, {}),

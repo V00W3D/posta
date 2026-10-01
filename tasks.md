@@ -10874,11 +10874,11 @@ tipo: pantalla
 alcance: TFI
 horas: 0.5
 depende_de: [GRUP-01, DIS-08, UI-03]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -10932,11 +10932,11 @@ tipo: pantalla
 alcance: Ext
 horas: 1.5
 depende_de: [GRUP-02, GRUP-05, GRUP-06, GRUP-07]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -10977,7 +10977,7 @@ Edición del grupo, miembros, roles, solicitudes e invitaciones.
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-25-01** · Test: las acciones reflejan la matriz de permisos por rol. (CU-UI-25-01)
+- [x] **CA-UI-25-01** · Test: las acciones reflejan la matriz de permisos por rol. (CU-UI-25-01) — evidencia: frontend/src/routes/grupos/adminGrupo.test.ts, 4 pruebas (fundador todo, admin sin transferir/baja, miembro nada, error fundador)
 
 <!-- CARD-END id=UI-25 -->
 
