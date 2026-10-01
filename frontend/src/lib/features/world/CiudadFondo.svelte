@@ -10,15 +10,17 @@
 	 * @prop {boolean} deriva - Deriva ambiente (feed).
 	 */
 	import { ISO_TH, ISO_TW, MANZANA, PALETA, isoProyecta, manzanaCaja } from '$lib/features/world/ciudad';
-	import { avanzarInercia, paneo, rectVisible } from '$lib/features/world/camara';
+	import { avanzarInercia, rectVisible } from '$lib/features/world/camara';
 	import { ZOOM_MAX, ZOOM_MIN, ZOOM_SIMPLE, aplicarZoom } from '$lib/features/world/zoom';
 	import { golpear, type CajaPantalla } from '$lib/features/world/hitTest';
 	import { geometriaCaja } from '$lib/features/world/dibujo';
 	import { areaClicCubo, dibujarCubo, opacidadCubo } from '$lib/features/world/cubo';
 	import { EstadoFotos } from '$lib/features/world/cacheFotos';
 	import { etiquetaCaja, lodDe, puedeFoto } from '$lib/features/world/caja';
+	import { entradasListaAccesible, vecinoEnDireccion, type Direccion } from '$lib/features/world/tecladoMapa';
 	import { DETALLE, THEME } from '$lib/design-system/tokens';
 	import { DURACIONES_MS, MAPA_MOV, quiereMovimientoReducido } from '$lib/design-system/movimiento';
+	import { FACTOR_DOBLE_TOQUE, esDobleToque, factorPellizco, pellizcoVale, type Toque } from '$lib/features/world/gestos';
 	import { CHUNK, DEBOUNCE_MS, cargarRect } from '$lib/features/world/cargaZonas';
 	import { worldApi, type Parcela } from '$lib/features/world/api';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
@@ -79,6 +81,7 @@
 	let largoDisparo = false;
 	const punteros = new Map<number, { x: number; y: number }>();
 	let pellizcoDist = 0;
+	let ultimoToque: Toque | null = null;
 
 	// Carga por rectángulo visible: debounce + abort + caché por chunk.
 	let cacheZonas = new Map<string, Parcela[]>();
@@ -535,10 +538,20 @@
 			largoDisparo = false;
 			return;
 		}
+		const ahora = { x: e.clientX, y: e.clientY, t: performance.now() };
+		// Propósito: doble toque acerca (MAPA-10); el tap simple selecciona.
+		// Qué falla si: el segundo tap también selecciona. Efecto: zoom y sin selección.
+		if (esDobleToque(ultimoToque, ahora)) {
+			ultimoToque = null;
+			const r = lienzo.getBoundingClientRect();
+			aplicarZoomLocal(ahora.x - r.left, ahora.y - r.top, FACTOR_DOBLE_TOQUE);
+			return;
+		}
+		ultimoToque = ahora;
 		const mov = Math.hypot(e.clientX - inicioGesto.x, e.clientY - inicioGesto.y);
 		if (mov > 6) return;
-		const r = lienzo.getBoundingClientRect();
-		const u = golpear(cajas, e.clientX - r.left, e.clientY - r.top);
+		const rc = lienzo.getBoundingClientRect();
+		const u = golpear(cajas, e.clientX - rc.left, e.clientY - rc.top);
 		if (u) {
 			elegido = u;
 			onterreno?.(u);
@@ -601,8 +614,8 @@
 			const [a, b] = [...punteros.values()];
 			const d = Math.hypot(a.x - b.x, a.y - b.y);
 			const r = lienzo.getBoundingClientRect();
-			if (pellizcoDist > 0 && Math.abs(d - pellizcoDist) > 4) {
-				aplicarZoomLocal((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, d / pellizcoDist);
+			if (pellizcoVale(pellizcoDist, d)) {
+				aplicarZoomLocal((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, factorPellizco(pellizcoDist, d));
 				pellizcoDist = d;
 			}
 			return;
@@ -646,34 +659,49 @@
 		} else vel = { x: 0, y: 0 };
 	}
 
-	// Propósito: teclado sobre el canvas (flechas mueven cámara, +/- zoom).
-	// Qué falla si: interfiere con la card. Efecto: paneo/zoom sin mouse.
+	// Propósito: teclado sobre el canvas (MAPA-09: flechas eligen el cubo
+	// vecino más cercano, Enter abre, Esc cierra, +/- zoom).
+	// Qué falla si: interfiere con la card. Efecto: operación sin mouse.
 	function alTeclado(e: KeyboardEvent) {
 		if (!explorable) return;
-		const paso = 120 / zoom;
-		let movido = false;
-		if (e.key === 'ArrowLeft') {
-			cam = paneo(cam, -paso, 0);
-			movido = true;
-		} else if (e.key === 'ArrowRight') {
-			cam = paneo(cam, paso, 0);
-			movido = true;
-		} else if (e.key === 'ArrowUp') {
-			cam = paneo(cam, 0, -paso);
-			movido = true;
-		} else if (e.key === 'ArrowDown') {
-			cam = paneo(cam, 0, paso);
-			movido = true;
+		const puntos = vistas.map((p) => ({ username: p.username, x: p.plot.x, y: p.plot.y }));
+		const dir: Direccion | null =
+			e.key === 'ArrowLeft' ? 'izquierda'
+			: e.key === 'ArrowRight' ? 'derecha'
+			: e.key === 'ArrowUp' ? 'arriba'
+			: e.key === 'ArrowDown' ? 'abajo'
+			: null;
+		if (dir) {
+			const sig = vecinoEnDireccion(puntos, elegido ?? seleccion ?? null, dir);
+			if (sig && sig !== (elegido ?? seleccion)) {
+				elegido = sig;
+				onterreno?.(sig);
+			}
+			e.preventDefault();
+			return;
+		} else if (e.key === 'Enter') {
+			const sel = elegido ?? seleccion;
+			if (sel) {
+				onterreno?.(sel);
+				e.preventDefault();
+			}
+			return;
+		} else if (e.key === 'Escape') {
+			if (elegido ?? seleccion) {
+				elegido = null;
+				onvacio?.();
+				e.preventDefault();
+			}
+			return;
 		} else if (e.key === '+' || e.key === '=') {
 			const r = lienzo?.getBoundingClientRect();
 			aplicarZoomLocal((r?.width ?? 300) / 2, (r?.height ?? 240) / 2, 1.15);
-			movido = true;
+			e.preventDefault();
 		} else if (e.key === '-') {
 			const r = lienzo?.getBoundingClientRect();
 			aplicarZoomLocal((r?.width ?? 300) / 2, (r?.height ?? 240) / 2, 1 / 1.15);
-			movido = true;
+			e.preventDefault();
 		}
-		if (movido) e.preventDefault();
 	}
 
 	function aplicarZoomLocal(cursorX: number, cursorY: number, factor: number) {
@@ -739,6 +767,7 @@
 		class="block h-full w-full touch-none {explorable ? 'cursor-grab active:cursor-grabbing' : ''}"
 		tabindex={explorable ? 0 : -1}
 		role={explorable ? 'application' : 'img'}
+		aria-live={explorable ? 'polite' : undefined}
 		onclick={alClick}
 		oncontextmenu={alContexto}
 		onpointerdown={alDown}
@@ -767,6 +796,13 @@
 				})()
 			: 'Ninguna caja seleccionada'}
 	</p>
+	{#if explorable}
+		<ul class="sr-only" aria-label="Cajas de la ciudad">
+			{#each entradasListaAccesible(vistas) as e (e.username)}
+				<li><button type="button" onclick={() => onterreno?.(e.username)}>{e.etiqueta}</button></li>
+			{/each}
+		</ul>
+	{/if}
 	{#if menu}
 		<div class="absolute inset-0 z-nav" role="presentation" onclick={() => (menu = null)}>
 			<div

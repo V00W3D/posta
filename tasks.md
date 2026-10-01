@@ -2932,11 +2932,11 @@ tipo: cliente
 alcance: TFI
 horas: 1
 depende_de: [MAPA-08]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -2976,8 +2976,8 @@ El lienzo es operable con teclado y tiene una lista oculta visualmente con las c
 
 ## Criterios de aceptación
 
-- [ ] **CA-MAPA-09-01** · Test: las flechas seleccionan el cubo más cercano. (CU-MAPA-09-01)
-- [ ] **CA-MAPA-09-02** · Test: la lista oculta tiene los mismos cubos que el canvas y no expone cuentas privadas. (CU-MAPA-09-01)
+- [x] **CA-MAPA-09-01** · Test: las flechas seleccionan el cubo más cercano. (CU-MAPA-09-01) — evidencia: frontend/src/tests/mapa09-teclado.test.ts ("las flechas seleccionan el cubo más cercano"); cableado en CiudadFondo.svelte `alTeclado` (flechas→vecinoEnDireccion, Enter→abre, Esc→cierra, +/−→zoom; `0` y `/` ya en mapa/+page.svelte)
+- [x] **CA-MAPA-09-02** · Test: la lista oculta tiene los mismos cubos que el canvas y no expone cuentas privadas. (CU-MAPA-09-01) — evidencia: frontend/src/tests/mapa09-teclado.test.ts ("la lista oculta…"); `ul.sr-only` en CiudadFondo.svelte con entradasListaAccesible→etiquetaCaja (privada="Caja privada"); canvas con `role="application"` + `aria-live="polite"` y estado `role="status"`
 
 <!-- CARD-END id=MAPA-09 -->
 
@@ -2990,11 +2990,11 @@ tipo: cliente
 alcance: Ext
 horas: 1
 depende_de: [MAPA-06]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
