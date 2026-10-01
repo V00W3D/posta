@@ -596,16 +596,16 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-07]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-09-30
   doing: 2026-09-30
-  done:
+  done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 001139b
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # FUND-09 — Guard de propiedad
@@ -652,16 +652,16 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-07]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-09-30
   doing: 2026-09-30
-  done:
+  done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 1ed93f6
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # FUND-10 — Guard de origen
