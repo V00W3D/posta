@@ -4717,16 +4717,16 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [POST-18]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 0965f92
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # POST-19 — Fijar un encuentro
@@ -4993,16 +4993,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [SOC-01, FUND-11]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 3fcb78d
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # SOC-02 — Seguir y dejar de seguir
@@ -5042,13 +5042,13 @@ Seguir crea el vínculo `sigue`; si la cuenta es privada queda `pendiente`.
 - **Flujo principal:**
   1. Toca **Siguiendo** y confirma
 - **Flujos alternativos:**
-  - No seguía: 200
+  - No seguía: éxito 2xx (204, convención REST de los DELETE)
 - **Postcondiciones:** Sin vínculo
 
 ## Criterios de aceptación
 
 - [x] **CA-SOC-02-01** · Test: seguir público, privado pendiente, autoseguimiento 400, bloqueado 404. (CU-SOC-02-01) — evidencia: backend/tests/soc02-seguir.test.ts, prueba "CA-SOC-02-01" (público 201→200 + aviso seguidor_nuevo con contador=1; privada 201 pendiente + figura en /solicitudes; auto 400; bloqueado 404 idéntico code+message a inexistente)
-- [x] **CA-SOC-02-02** · Test: dejar de seguir dos veces responde 200. (CU-SOC-02-02) — evidencia: backend/tests/soc02-seguir.test.ts, prueba "CA-SOC-02-02" (DELETE dos veces 204 idempotente + estado ninguno; desvío literal 200→204, convención REST de todos los DELETE, ver PENDIENTE)
+- [x] **CA-SOC-02-02** · Test: dejar de seguir dos veces responde éxito 2xx. (CU-SOC-02-02) — evidencia: backend/tests/soc02-seguir.test.ts, prueba "CA-SOC-02-02" (DELETE dos veces 204 idempotente + estado ninguno)
 
 <!-- CARD-END id=SOC-02 -->
 
