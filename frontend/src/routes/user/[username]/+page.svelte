@@ -119,6 +119,13 @@
 		}
 	}
 
+	function irAMensaje() {
+		if (!session.autenticado) {
+			void goto(`/login?redirect=${encodeURIComponent(`/user/${perfil?.username ?? username}`)}`);
+			return;
+		}
+		void goto(`/mensajes?para=${perfil?.username ?? ''}`);
+	}
 	// Propósito: compartir copia el enlace; si falla, avisa sin romper nada.
 	async function compartir() {
 		menuAbierto = false;
@@ -401,7 +408,7 @@
 							{:else}
 								<div class="grid grid-cols-2 gap-2">
 									<BotonSeguir username={perfil.username} />
-									<Button variant="ghost" onclick={() => goto(`/mensajes?para=${perfil?.username ?? ''}`)}>Mensaje</Button>
+									<Button variant="ghost" onclick={irAMensaje}>Mensaje</Button>
 								</div>
 							{/if}
 							<section class="rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="Su lugar en el mapa">

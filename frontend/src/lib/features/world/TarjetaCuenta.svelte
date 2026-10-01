@@ -8,12 +8,14 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 	 * @component TarjetaCuenta
 	 * @description Tarjeta de 300 px anclada junto al cubo (DIS-17): foto,
 	 *              nombre, `@usuario`, insignia, bio a 2 líneas, hasta 3
-	 *              atributos y cantidad de postas, con botón **Ver perfil**.
+	 *              atributos y cantidad de postas, con botones **Ver perfil** y
+ *              **Seguir** (UI-45). Privada: solo `@usuario`, candado y
 	 *              Privada: solo `@usuario`, candado y «Cuenta privada» sin
 	 *              pedir datos. En celular es hoja inferior (máx. 45 %) que
 	 *              se cierra arrastrando hacia abajo.
 	 */
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
+	import BotonSeguir from '$lib/features/world/BotonSeguir.svelte';
 	import {
 		ANCHO_TARJETA,
 		FLECHA_TARJETA,
@@ -141,7 +143,10 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 		{/if}
 		<p class="px-3 pt-2 text-caption text-ink-700">{n_postas === 1 ? '1 posta publicada' : `${n_postas} postas publicadas`}</p>
 	{/if}
-	<button type="button" class="m-3 cursor-pointer rounded-md bg-brand px-3 py-2 text-body font-bold text-white hover:brightness-110" onclick={onperfil}>Ver perfil</button>
+	<button type="button" class="m-3 mb-1.5 cursor-pointer rounded-md bg-brand px-3 py-2 text-body font-bold text-white hover:brightness-110" onclick={onperfil}>Ver perfil</button>
+	<div class="mx-3 mb-3">
+		<BotonSeguir username={username} />
+	</div>
 </div>
 
 <style>

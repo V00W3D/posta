@@ -12064,11 +12064,11 @@ tipo: pantalla
 alcance: Ext
 horas: 1
 depende_de: [UI-12, DIS-17, SOC-02, SOC-05, SOC-06, SOC-10]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -12110,7 +12110,7 @@ Agrega al perfil y a la tarjeta del mapa los botones de relación con la cuenta.
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-45-01** · Test: el botón refleja el estado real del vínculo. (CU-UI-45-01)
+- [~] **CA-UI-45-01** · Test: el botón refleja el estado real del vínculo. (CU-UI-45-01) — evidencia: frontend/src/tests/ui45-relacion.test.ts (3 pass: etiquetaVinculo ninguno/sigue/pendiente + perfil con Seguir/Mensaje/menú + tarjeta con Seguir junto a Ver perfil)
 
 <!-- CARD-END id=UI-45 -->
 
@@ -12123,11 +12123,11 @@ tipo: pantalla
 alcance: Ext
 horas: 1
 depende_de: [UI-12, PERF-06, SOC-07]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:

@@ -1,11 +1,14 @@
 <script lang="ts">
 /**
  * @component BotonSeguir
- * @description Botón Seguir/Seguido/Solicitado + Dejar de seguir para un perfil.
+ * @description Botón Seguir/Siguiendo/Solicitado + Dejar de seguir para un perfil.
  * @prop {string} username - Dueño del perfil.
  */
 import { onMount } from 'svelte';
+import { goto } from '$app/navigation';
+import { page } from '$app/state';
 import { worldApi } from '$lib/features/world/api';
+import { etiquetaVinculo } from '$lib/features/world/vinculo';
 import { session } from '$lib/stores/session.svelte';
 import Button from '$lib/design-system/primitives/Button.svelte';
 
@@ -20,9 +23,16 @@ let cargando = $state(true);
 let enviando = $state(false);
 
 let esPropio = $derived(session.autenticado && session.username.toLowerCase() === username.toLowerCase());
-let etiqueta = $derived(estado === 'sigue' ? 'Seguido' : estado === 'pendiente' ? 'Solicitado' : 'Seguir');
+let etiqueta = $derived(etiquetaVinculo(estado));
 
-// Propósito: el estado sale de GET vinculo; sin sesión no se muestra.
+// Propósito: visitante va a /login con retorno (CU-UI-45-01); el resto
+// sigue el vínculo real de GET vinculo (azul siempre: es la acción primaria).
+function irALogin() {
+	const destino = page.url.pathname + page.url.search;
+	goto(`/login?redirect=${encodeURIComponent(destino)}`);
+}
+
+// Propósito: el estado sale de GET vinculo; visitante ve Seguir y va a login.
 // Si falla, queda en ninguno y el click reintenta.
 async function cargar() {
 	if (!session.autenticado || esPropio) {
@@ -59,11 +69,13 @@ async function alternar() {
 onMount(() => void cargar());
 </script>
 
-{#if session.autenticado && !esPropio}
-	{#if cargando}
-		<Button variant="ghost" disabled>Cargando…</Button>
+{#if !esPropio}
+	{#if !session.autenticado}
+		<Button variant="brand" onclick={irALogin}>Seguir</Button>
+	{:else if cargando}
+		<Button variant="brand" disabled>Cargando…</Button>
 	{:else}
-		<Button variant={estado === 'ninguno' ? 'brand' : 'ghost'} disabled={enviando} onclick={alternar}>
+		<Button variant="brand" disabled={enviando} onclick={alternar}>
 			{enviando ? 'Guardando…' : etiqueta}
 		</Button>
 	{/if}
