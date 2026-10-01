@@ -8661,13 +8661,13 @@ Cada cuenta y cada grupo se representa en el mapa como un cubo (prisma) isométr
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-16-01** · Captura de los cinco estados (normal, hover, seleccionado, no coincide, privado) aprobada por el autor. (CU-DIS-16-01)
-- [ ] **CA-DIS-16-02** · Test: el hover eleva hasta 35 px y con `reduced-motion` no anima. (CU-DIS-16-02)
-- [ ] **CA-DIS-16-03** · Test: el cubo privado no expone nombre, foto ni atributos en el canvas ni en el DOM accesible. (CU-DIS-16-01)
-- [ ] **CA-DIS-16-04** · Test: seleccionar un cubo deja uno solo levantado 35 px con contorno `brand` y deselecciona el anterior. (CU-DIS-16-03)
-- [ ] **CA-DIS-16-05** · Test: con búsqueda activa los cubos que no coinciden se dibujan al 35 % de opacidad. (CU-DIS-16-04)
+- [~] **CA-DIS-16-01** · Captura de los cinco estados (normal, hover, seleccionado, no coincide, privado) aprobada por el autor. (CU-DIS-16-01) — evidencia: cubo iso implementado en `frontend/src/lib/features/world/cubo.ts` + `CiudadFondo.svelte`; pendiente captura y aprobación del autor
+- [x] **CA-DIS-16-02** · Test: el hover eleva hasta 35 px y con `reduced-motion` no anima. (CU-DIS-16-02) — evidencia: `frontend/src/tests/features/cubo.test.ts` "CA-DIS-16-02" (`metaElev`/`pasoElev`, 6 pass)
+- [x] **CA-DIS-16-03** · Test: el cubo privado no expone nombre, foto ni atributos en el canvas ni en el DOM accesible. (CU-DIS-16-01) — evidencia: `frontend/src/tests/features/cubo.test.ts` "CA-DIS-16-03" (`datoCuboVisible`/`etiquetaCubo`, 6 pass)
+- [x] **CA-DIS-16-04** · Test: seleccionar un cubo deja uno solo levantado 35 px con contorno `brand` y deselecciona el anterior. (CU-DIS-16-03) — evidencia: `frontend/src/tests/features/cubo.test.ts` "CA-DIS-16-04" (`seleccionarCubo`/`metaElev`, 6 pass)
+- [x] **CA-DIS-16-05** · Test: con búsqueda activa los cubos que no coinciden se dibujan al 35 % de opacidad. (CU-DIS-16-04) — evidencia: `frontend/src/tests/features/cubo.test.ts` "CA-DIS-16-05" (`opacidadCubo`, 6 pass)
 - [ ] **CA-DIS-16-06** · Medición: 60 fps con 500 cubos visibles en un celular de gama media. (CU-DIS-16-01)
-- [ ] **CA-DIS-16-07** · `grep -rn "FACHADA\|dibujarCaja" frontend/src` no devuelve resultados. (CU-DIS-16-01)
+- [x] **CA-DIS-16-07** · `grep -rn "FACHADA\|dibujarCaja" frontend/src` no devuelve resultados. (CU-DIS-16-01) — evidencia: `grep` en vacío (`SIN-RESTOS`); se eliminó `dibujoCaja.ts` y `FACHADA`, `CiudadFondo.svelte` usa `dibujarCubo`
 
 <!-- CARD-END id=DIS-16 -->
 

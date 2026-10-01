@@ -8,8 +8,8 @@ export const PARCELA = 160;
 export const CALLE = 16;
 export const AVENIDA = 32;
 export const AVENIDA_CADA = 8;
-/** Fachada 128×88; techo 128×28 (oscurecido 12%); lateral 20 (22%); sombra 32 al 18%. */
-export const FACHADA = { w: 128, h: 88 } as const;
+/** Lado del cubo iso en px de mundo a zoom 1 (reemplaza la medida anterior). */
+export const LADO_CUBO = 128;
 export const TECHO = { w: 128, h: 28, oscurecer: 0.12 } as const;
 export const LATERAL = { w: 20, oscurecer: 0.22 } as const;
 export const SOMBRA = { largo: 32, alfa: 0.18 } as const;

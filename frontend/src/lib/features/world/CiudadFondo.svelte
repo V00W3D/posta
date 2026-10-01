@@ -14,13 +14,11 @@
 	import { ZOOM_MAX, ZOOM_MIN, ZOOM_SIMPLE, aplicarZoom } from '$lib/features/world/zoom';
 	import { golpear, type CajaPantalla } from '$lib/features/world/hitTest';
 	import { geometriaCaja } from '$lib/features/world/dibujo';
-	import { dibujarCaja, oscurecer } from '$lib/features/world/dibujoCaja';
-	import { FACHADA } from '$lib/features/world/caja';
+	import { areaClicCubo, dibujarCubo, opacidadCubo } from '$lib/features/world/cubo';
 	import { EstadoFotos } from '$lib/features/world/cacheFotos';
 	import { etiquetaCaja, lodDe, puedeFoto } from '$lib/features/world/caja';
 	import { DETALLE, THEME } from '$lib/design-system/tokens';
 	import { DURACIONES_MS, MAPA_MOV, quiereMovimientoReducido } from '$lib/design-system/movimiento';
-	import { TINTA_BASE } from '$lib/features/postas/papel';
 	import { CHUNK, DEBOUNCE_MS, cargarRect } from '$lib/features/world/cargaZonas';
 	import { worldApi, type Parcela } from '$lib/features/world/api';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
@@ -291,32 +289,20 @@
 			if (g.x < -160 || g.x > W + 160 || g.y < -160 || g.y > H + 160) continue;
 			const zh = ALTURA_MANZANA * 12 * zoom;
 			const sel = seleccion === pl.username;
-			const ok = hayResalto ? coincide(pl) : true;
+			const buscaActiva = Boolean(hayResalto);
+			const ok = buscaActiva ? coincide(pl) : true;
 			// Batch por color + lote simple: >150 visibles salta minis/atributo.
 			const extra = elegido === pl.username ? ELEV_MAX : hover === pl.username ? elev : 0;
-			ctx.save();
-			if (hayResalto && !ok) ctx.globalAlpha = 0.35;
-			cajas.push({
-				x: g.x - g.hw - 8,
-				y: g.y - zh - g.hd - 8 - extra,
-				w: g.hw * 2 + 16,
-				h: g.hd * 2 + 16 + extra,
-				username: pl.username
-			});
+			const area = areaClicCubo(g.x, g.y, g.hw, g.hd, zh, extra);
+			cajas.push({ x: area.x, y: area.y, w: area.w, h: area.h, username: pl.username });
 			const img = fotoDe(pl.username, pl.foto_url, pl.privada ?? false);
-			// DIS-05 fase 2: dibujo pleno (fachada 128×88 + techo + lateral + sombra).
-			// Batch por color: orden previo agrupa empresa/grupo/persona; sin shadowBlur.
-			const base =
-				pl.tipo === 'grupo'
-					? TINTA_BASE['arena']
-					: pl.tipo_cuenta === 'empresa'
-						? THEME.brandSoft
-						: TINTA_BASE['marfil'];
-			const t0 = performance.now();
-			dibujarCaja(
+			// DIS-16: cubo iso (tapa+izquierda+derecha) con tinta por tipo y elevación.
+			dibujarCubo(
 				ctx,
-				g.x - (FACHADA.w * zoom) / 2,
-				g.y - zh,
+				g.x,
+				g.y,
+				g.hw,
+				g.hd,
 				{
 					username: pl.username,
 					tipo: pl.tipo,
@@ -324,23 +310,18 @@
 					n_postas: pl.n_postas,
 					privada: pl.privada,
 					nombre: pl.nombre,
-					foto_url: pl.foto_url,
-					atributos: pl.atributos
+					foto_url: pl.foto_url
 				},
-				zoom,
 				{
-					estado: hayResalto && !ok ? 'no-coincide' : sel ? 'seleccionada' : 'normal',
-					zoom,
-					hover: hover === pl.username,
-					seleccionada: sel === true,
-					coincideBusca: Boolean(hayResalto && ok),
-					tiempoMs: t0,
+					altura: zh,
+					elev: extra,
+					seleccionado: sel === true,
+					opacidad: opacidadCubo(buscaActiva, ok),
 					foto: img,
+					zoom,
 					simple: orden.length > 150
-				},
-				{ base: String(base), borde: THEME.ink600, madera: THEME.marco }
+				}
 			);
-			void oscurecer;
 			// Propósito: distintivo de grupo en el canvas (GRUP-04): pastilla
 			// oscura con "G" sobre la caja. Si falla, la caja sigue operable.
 			if (pl.tipo === 'grupo') {
@@ -363,7 +344,6 @@
 				ctx.arc(g.x - g.hw + 10, g.y - zh - g.hd - 12, 5 * Math.max(0.7, zoom), 0, Math.PI * 2);
 				ctx.fill();
 			}
-			ctx.restore();
 		}
 	}
 
