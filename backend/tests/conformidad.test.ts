@@ -164,6 +164,7 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'GET', p: '/mensajes' },
 	{ m: 'GET', p: '/mensajes/directos/:id', id: true },
 	{ m: 'POST', p: '/mensajes/directos/:username' },
+	{ m: 'POST', p: '/mensajes' },
 	{ m: 'PATCH', p: '/mensajes/:id', id: true },
 	{ m: 'DELETE', p: '/mensajes/:id', id: true },
 	{ m: 'POST', p: '/mensajes/directos/:id/leido', id: true },

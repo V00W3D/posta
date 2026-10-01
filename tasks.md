@@ -5550,7 +5550,7 @@ La bandeja lista conversaciones con último mensaje y no leídos; el hilo se pag
 
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-11-01** · Test: el contador de no leídos baja al marcar leído. (CU-SOC-11-01)
+- [x] **CA-SOC-11-01** · Test: el contador de no leídos baja al marcar leído. (CU-SOC-11-01) — evidencia: backend/tests/soc11-bandeja.test.ts, prueba "CA-SOC-11-01" (bandeja 1 no leído → abrir hilo deja 0 sin POST explícito; nuevo mensaje → POST leído deja 0; ajena 404; rutas reales GET /mensajes, GET /mensajes/directos/:id, POST /mensajes/directos/:id/leido)
 
 <!-- CARD-END id=SOC-11 -->
 

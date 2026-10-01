@@ -250,6 +250,15 @@ export async function listarChat(userId: string, convId: string, limit = 50, ant
 		.limit(lim + 1);
 	const fila = await orm().select().from(conversaciones).where(eq(conversaciones.id, convId)).limit(1);
 	const sol = (fila[0] as unknown as { solicitadaPor?: string | null } | undefined)?.solicitadaPor ?? null;
+	// SOC-11 CU-SOC-11-01 postcondición: abrir el hilo deja los mensajes leídos.
+	await orm()
+		.insert(conversacionLecturas)
+		.values({ conversacionId: convId, userId, leidoHasta: sql`now()` })
+		.onConflictDoNothing();
+	await orm()
+		.update(conversacionLecturas)
+		.set({ leidoHasta: sql`now()` })
+		.where(and(eq(conversacionLecturas.conversacionId, convId), eq(conversacionLecturas.userId, userId)));
 	return { mensajes: filas.slice(0, lim) as Record<string, unknown>[], tiene_mas: filas.length > lim, solicitud: sol != null, solicitada_por_mi: sol === userId, con: otroId };
 }
 
