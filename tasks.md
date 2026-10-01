@@ -440,9 +440,9 @@ fechas:
   doing: 2026-09-30
   done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 01c0bec
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # FUND-06 — Idempotencia de escrituras
@@ -1196,9 +1196,9 @@ fechas:
   doing: 2026-09-30
   done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: d2dc868
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # AUTH-03 — Validar la sesión en cada petición
