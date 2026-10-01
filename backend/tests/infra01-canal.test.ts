@@ -59,20 +59,27 @@ describe('INFRA-01 canal', () => {
 		expect(n).toBe(2);
 	});
 
-	test('en prod el código no aparece en los logs', async () => {
+	test('en prod ni código ni enlace aparecen en los logs', async () => {
 		const prevNode = process.env.NODE_ENV;
 		process.env.NODE_ENV = 'production';
 		const lineas: string[] = [];
 		const origOut = process.stdout.write.bind(process.stdout);
-		(process.stdout as { write: unknown }).write = ((c: string) => {
+		const origErr = process.stderr.write.bind(process.stderr);
+		const capturo = (c: string) => {
 			lineas.push(String(c));
 			return true;
-		}) as typeof process.stdout.write;
+		};
+		(process.stdout as { write: unknown }).write = capturo as typeof process.stdout.write;
+		(process.stderr as { write: unknown }).write = capturo as typeof process.stderr.write;
 		try {
 			await enviarConReintentos(canalLog(), { destino: 'ana@posta.test', plantilla: 'verificar_email', datos: { codigo: '999999' } }, sinEspera);
-			expect(lineas.join('\n')).not.toContain('999999');
+			await enviarConReintentos(canalLog(), { destino: 'ana@posta.test', plantilla: 'recovery', datos: { enlace: '/account-recovery/reset?token=SECRETO123' } }, sinEspera);
+			const todo = lineas.join('\n');
+			expect(todo).not.toContain('999999');
+			expect(todo).not.toContain('SECRETO123');
 		} finally {
 			(process.stdout as { write: unknown }).write = origOut as unknown;
+			(process.stderr as { write: unknown }).write = origErr as unknown;
 			process.env.NODE_ENV = prevNode;
 		}
 	});

@@ -6741,8 +6741,8 @@ Una interfaz `Canal` con `enviar({destino, plantilla, datos})` y tres implementa
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-01-01** · Test: el canal `log` no escribe nada en producción. (CU-INFRA-01-01)
-- [ ] **CA-INFRA-01-02** · Test: una falla de `smtp` reintenta y no devuelve 500 al usuario. (CU-INFRA-01-01)
+- [x] **CA-INFRA-01-01** · Test: el canal `log` no escribe nada en producción. (CU-INFRA-01-01) — evidencia: backend/tests/infra01-canal.test.ts, prueba "en prod ni código ni enlace aparecen en los logs" (stdout+stderr capturados con NODE_ENV=production, sin 999999 ni token; verify/recovery usan `notificar` vía Canal con destino enmascarado, sin log directo de secretos)
+- [x] **CA-INFRA-01-02** · Test: una falla de `smtp` reintenta y no devuelve 500 al usuario. (CU-INFRA-01-01) — evidencia: backend/tests/infra01-canal.test.ts, pruebas "falla smtp reintenta 3 veces y no tira" (3 intentos, devuelve 'fallido') y "notificar nunca tira aunque el proveedor falle" (verify.ts/recovery.ts llaman `void notificar`, fire-and-forget)
 
 <!-- CARD-END id=INFRA-01 -->
 
