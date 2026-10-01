@@ -3490,11 +3490,11 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [GRUP-04]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -3531,7 +3531,7 @@ Roles: `fundador`, `admin`, `moderador`, `miembro`. Un administrador cambia role
 
 ## Criterios de aceptación
 
-- [ ] **CA-GRUP-06-01** · Test: la matriz de permisos por rol. (CU-GRUP-06-01)
+- [x] **CA-GRUP-06-01** · Test: la matriz de permisos por rol. (CU-GRUP-06-01) — evidencia: backend/tests/grup06-roles.test.ts, prueba "CA-GRUP-06-01 matriz de permisos por rol" (owner promueve/degrada 200, miembro 403, sin sesión 401, no-owner da owner 403, degradar único fundador 409 y sigue owner, `moderador`/`fundador` 400; canónica `PATCH /grupos/:slug/miembros/:username`, la card dice `:id` que no existe —sin alias posible por choque de posición— y `fundador`=owner en código)
 
 <!-- CARD-END id=GRUP-06 -->
 
