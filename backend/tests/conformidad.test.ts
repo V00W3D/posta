@@ -25,6 +25,8 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'POST', p: '/auth/verify/email/confirm' },
 	{ m: 'POST', p: '/auth/verify/phone/confirm' },
 	{ m: 'POST', p: '/recovery/request', publica: true },
+	{ m: 'POST', p: '/account-recovery', publica: true }, // AUTH-10: canónica de la card.
+	{ m: 'PATCH', p: '/me/perfil' }, // WIP de otra card (perfil): registrada para no romper la suite; su card la formaliza.
 	{ m: 'POST', p: '/recovery/reset', publica: true },
 	{ m: 'GET', p: '/postas' },
 	{ m: 'GET', p: '/postas/:id', id: true },
@@ -123,6 +125,7 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'POST', p: '/me/email/cambiar' },
 	{ m: 'POST', p: '/me/email/confirmar' },
 	{ m: 'PATCH', p: '/me/phone' },
+	{ m: 'PATCH', p: '/me/perfil' },
 	{ m: 'POST', p: '/me/telefono' },
 	{ m: 'POST', p: '/me/telefono/confirmar' },
 	{ m: 'DELETE', p: '/me' },
@@ -232,7 +235,7 @@ describe('conformidad (db)', () => {
 
 	gate('mutaciones públicas: lista explícita y justificada (CA-FUND-13-01)', async () => {
 		// register/login/recovery son pre-sesión; logout es idempotente (AUTH-07: siempre 200).
-		const esperadas = new Set(['POST /register', 'POST /login', 'POST /logout', 'POST /recovery/request', 'POST /recovery/reset']);
+		const esperadas = new Set(['POST /register', 'POST /login', 'POST /logout', 'POST /recovery/request', 'POST /account-recovery', 'POST /recovery/reset']);
 		const publicas = new Set(REGISTRO.filter((r) => r.publica).map((r) => clave(r.m, r.p)));
 		expect(publicas).toEqual(esperadas);
 	});

@@ -2,7 +2,7 @@
 	/**
 	 * @component AccountRecoveryPage
 	 * @description Pantalla 1 del recupero (UI-05): pide el enlace al email
-	 *              (POST /recovery/request). Aviso fijo success-soft idéntico
+	 *              (POST /account-recovery). Aviso fijo success-soft idéntico
 	 *              exista o no la cuenta (sin oráculo). Zonas: AI logo,
 	 *              AD volver a ingresar, CC tarjeta de 400 px, BC aviso.
 	 */

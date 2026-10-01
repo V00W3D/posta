@@ -1665,8 +1665,8 @@ Envía al email un enlace de un solo uso para elegir una contraseña nueva. La r
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-10-01** · Test: la respuesta es idéntica con email existente e inexistente. (CU-AUTH-10-01)
-- [ ] **CA-AUTH-10-02** · Test: el token emitido es de un solo uso. (CU-AUTH-10-01)
+- [x] **CA-AUTH-10-01** · Test: la respuesta es idéntica con email existente e inexistente. (CU-AUTH-10-01) — evidencia: backend/tests/auth10-recovery.test.ts, prueba "CA-AUTH-10-01" (POST /account-recovery, mismo cuerpo, expires_in_secs=3600)
+- [x] **CA-AUTH-10-02** · Test: el token emitido es de un solo uso. (CU-AUTH-10-01) — evidencia: backend/tests/auth10-recovery.test.ts, prueba "CA-AUTH-10-02" (reset 200, reuso 400 idéntico a inválido)
 
 <!-- CARD-END id=AUTH-10 -->
 

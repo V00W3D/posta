@@ -160,7 +160,7 @@ export interface RecoveryResetResult {
 export const recoveryApi = {
 	/** Pide token de recovery para el email (200, `{expires_in_secs}`). */
 	pedir: (email: string): Promise<RecoveryRequestResult> =>
-		http.post<RecoveryRequestResult>('/recovery/request', { email }),
+		http.post<RecoveryRequestResult>('/account-recovery', { email }),
 
 	/** Resetea la clave con el token (200, `{reset}`); clave fuerte como en registro. */
 	resetear: (token: string, new_password: string): Promise<RecoveryResetResult> =>
