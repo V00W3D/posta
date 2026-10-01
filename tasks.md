@@ -4162,16 +4162,16 @@ tipo: proceso
 alcance: TFI
 horas: 0.5
 depende_de: [POST-03, INFRA-05]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: cd75001
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # POST-09 — Vencimiento de postas
@@ -4377,16 +4377,16 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [FUND-16]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: b1e39ba
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # POST-13 — Guardar y quitar una posta

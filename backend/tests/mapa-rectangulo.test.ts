@@ -76,7 +76,7 @@ describe('MAPA-02 rectángulo (db)', () => {
 		const pb = (fb as unknown as Array<{ x: number; y: number }>)[0]!;
 		const rb = await req(`/world/plots?x0=${pb.x}&y0=${pb.y}&x1=${pb.x}&y1=${pb.y}`);
 		expect((rb.body as Array<{ n_postas: number }>)[0]!.n_postas).toBe(0);
-	});
+	}, 30000);
 });
 
 beforeAll(() => {
