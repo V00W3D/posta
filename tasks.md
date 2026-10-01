@@ -5665,9 +5665,9 @@ Un único servicio `notificar({destinatario, tipo, actor, objeto})` crea avisos.
 
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-13-01** · Test: cada evento crea su aviso una sola vez. (CU-SOC-13-01)
-- [ ] **CA-SOC-13-02** · Test: no se notifica a uno mismo ni a un bloqueado. (CU-SOC-13-01)
-- [ ] **CA-SOC-13-03** · Test: una preferencia desactivada corta el aviso. (CU-SOC-13-01)
+- [x] **CA-SOC-13-01** · Test: cada evento crea su aviso una sola vez. (CU-SOC-13-01) — evidencia: backend/tests/soc13-notificaciones.test.ts, prueba "CA-SOC-13-01" (seguir 2× → sin_leer=1; 3 pass con TEST_PG_DB=posta_test)
+- [x] **CA-SOC-13-02** · Test: no se notifica a uno mismo ni a un bloqueado. (CU-SOC-13-01) — evidencia: backend/tests/soc13-notificaciones.test.ts, prueba "CA-SOC-13-02" (seguir tras bloquear → sin_leer=0)
+- [x] **CA-SOC-13-03** · Test: una preferencia desactivada corta el aviso. (CU-SOC-13-01) — evidencia: backend/tests/soc13-notificaciones.test.ts, prueba "CA-SOC-13-03" (avisos.seguidor_nuevo=false → sin_leer=0)
 
 <!-- CARD-END id=SOC-13 -->
 
