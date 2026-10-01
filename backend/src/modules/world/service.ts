@@ -319,9 +319,11 @@ export async function vecinasDe(x: number, y: number, visorId: string | null = n
 }
 
 // MAPA-07: sugerencias por atributos visibles (misma vive_en). Excluye
-// bloqueados (cualquier sentido), fuera de búsqueda (aparece_en_busqueda=false)
+// bloqueados (cualquier sentido, vía ciudad), silenciados (cualquier
+// sentido), fuera de búsqueda (aparece_en_busqueda=false)
 // y la propia caja. Sin sesión o sin vive_en visible → lista vacía.
 // PENDIENTE (decisión abierta MAPA-07): mudanza de parcela; no implementada.
+// MAPA-13: CA-MAPA-13-01 excluye silenciadas además de bloqueadas.
 export async function sugerenciasPara(visorId: string | null): Promise<Parcela[]> {
 	if (!visorId) return [];
 	const { visiblesPorUsuario } = await import('./atributos.ts');
@@ -345,8 +347,27 @@ export async function sugerenciasPara(visorId: string | null): Promise<Parcela[]
 		const nombreDeId = new Map([...porNombre.entries()].map(([n, id]) => [id, n]));
 		for (const [id, a] of ajm) if (!a.aparece_en_busqueda && nombreDeId.get(id)) fuera.add(nombreDeId.get(id)!);
 	} catch { /* sin ajustes = aparece */ }
+	// MAPA-13: excluye también silenciados en cualquier sentido.
+	let sil = new Set<string>();
+	if (candidatas.length > 0) try {
+		const { vinculos: vinc } = await import('../../schema.ts');
+		const { silenciadosDe } = await import('../social/vinculos.ts');
+		const rev = await orm().select({ origenId: vinc.origenId })
+			.from(vinc)
+			.where(and(eq(vinc.destinoId, visorId as string), eq(vinc.tipo, 'silencio')))
+			.limit(5000);
+		sil = await silenciadosDe(visorId as string);
+		for (const r of rev) sil.add(r.origenId);
+	} catch { /* sin vínculos = nada que excluir */ }
+	// Mapea usernames candidatos a ids para aplicar el filtro de silencio.
+	let idPorNombre = new Map<string, string>();
+	if (sil.size > 0) try {
+		const filas = await orm().select({ id: users.id, username: users.username }).from(users)
+			.where(sql`lower(${users.username}) IN (${sql.join(candidatas.map((p) => sql`lower(${p.username})`), sql`, `)})`);
+		idPorNombre = new Map(filas.map((r) => [r.username.toLowerCase(), r.id]));
+	} catch { /* sin mapeo = no se filtra por silencio */ }
 	void fuera;
-	return candidatas.filter((p) => p.username.toLowerCase() !== yoNombre && !fuera.has(p.username.toLowerCase())).slice(0, 12);
+	return candidatas.filter((p) => p.username.toLowerCase() !== yoNombre && !fuera.has(p.username.toLowerCase()) && !sil.has(idPorNombre.get(p.username.toLowerCase()) ?? '')).slice(0, 12);
 }
 export async function ciudadPorRectangulo(x0: number, y0: number, x1: number, y1: number, q?: string, visorId: string | null = null): Promise<Parcela[]> {
 	const f = { x0: Math.min(x0, x1), y0: Math.min(y0, y1), x1: Math.max(x0, x1), y1: Math.max(y0, y1) };

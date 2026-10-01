@@ -3192,7 +3192,7 @@ Si la cuenta seleccionada comparte un atributo visible con la del visor, la tarj
 
 ## Criterios de aceptación
 
-- [ ] **CA-MAPA-13-01** · Test: excluye cuentas bloqueadas o silenciadas. (CU-MAPA-13-01)
+- [x] **CA-MAPA-13-01** · Test: excluye cuentas bloqueadas o silenciadas. (CU-MAPA-13-01) — evidencia: backend/tests/mapa13-sugerencias.test.ts, prueba "CA-MAPA-13-01" (mismo vive_en: base trae a ambas; tras silenciar desaparece B y queda C; tras bloquear desaparece C)
 
 <!-- CARD-END id=MAPA-13 -->
 
