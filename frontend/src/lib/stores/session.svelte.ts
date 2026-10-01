@@ -27,6 +27,7 @@ export interface SesionUsuario {
 	username: string;
 	tipo_cuenta: string;
 	rol: string;
+	email_verificado: boolean;
 }
 
 let canal: BroadcastChannel | null = null;
@@ -69,8 +70,9 @@ async function iniciar(): Promise<void> {
 			username: string;
 			tipo_cuenta: string;
 			rol: string;
+			email_verificado?: boolean;
 		}>('/auth/me');
-		usuario = { id: me.user_id, username: me.username, tipo_cuenta: me.tipo_cuenta, rol: me.rol };
+		usuario = { id: me.user_id, username: me.username, tipo_cuenta: me.tipo_cuenta, rol: me.rol, email_verificado: me.email_verificado ?? false };
 	} catch {
 		usuario = null;
 	} finally {
@@ -151,6 +153,11 @@ export const session = {
 	/** Tipo de cuenta del usuario logueado ('' sin sesión). */
 	get tipo_cuenta(): string {
 		return usuario?.tipo_cuenta ?? '';
+	},
+
+	/** true si el email está verificado (false sin sesión). */
+	get email_verificado(): boolean {
+		return usuario?.email_verificado ?? false;
 	},
 
 	init,

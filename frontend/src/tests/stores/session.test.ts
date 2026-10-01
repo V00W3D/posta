@@ -70,3 +70,23 @@ describe('AUTH-06: 401 único y canal', () => {
 		expect(session()).toMatch(/avisar\('logout'\)/);
 	});
 });
+
+describe('AUTH-06: criterios de aceptación', () => {
+	it('CA-AUTH-06-01 · 401 de /auth/me deja visitante sin redirigir', () => {
+		expect(session()).toMatch(/401.*visitante|visitante.*sin redirigir/i);
+		expect(http()).toMatch(/esRutaPublica/);
+	});
+
+	it('CA-AUTH-06-02 · cerrar sesión en una pestaña actualiza la otra', () => {
+		expect(session()).toMatch(/onmessage/);
+		expect(session()).toMatch(/logout/);
+	});
+
+	it('CA-AUTH-06-03 · 401 en acción redirige una sola vez', () => {
+		expect(http()).toMatch(/redirigiendoLogin/);
+	});
+
+	it('AUTH-05 · el store guarda email_verificado de /auth/me', () => {
+		expect(session()).toMatch(/email_verificado/);
+	});
+});

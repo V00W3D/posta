@@ -47,6 +47,7 @@ export interface MeResult {
 	username: string;
 	tipo_cuenta: string;
 	rol: string;
+	email_verificado?: boolean;
 	terminos_aceptados: boolean;
 	terminos_version: string;
 }

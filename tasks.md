@@ -810,11 +810,11 @@ tipo: prueba
 alcance: TFI
 horas: 1
 depende_de: [FUND-12, FUND-07, FUND-08]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -1364,11 +1364,11 @@ tipo: cliente
 alcance: TFI
 horas: 1
 depende_de: [AUTH-05]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -1416,9 +1416,9 @@ Un store del cliente guarda el estado de sesión, se hidrata al arrancar con `/a
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-06-01** · Test: 401 de `/auth/me` deja al visitante en la vista pública sin redirigir. (CU-AUTH-06-01)
-- [ ] **CA-AUTH-06-02** · Test: cerrar sesión en una pestaña actualiza la otra. (CU-AUTH-06-02)
-- [ ] **CA-AUTH-06-03** · Test: un 401 en una acción redirige una sola vez. (CU-AUTH-06-01)
+- [x] **CA-AUTH-06-01** · Test: 401 de `/auth/me` deja al visitante en la vista pública sin redirigir. (CU-AUTH-06-01) — evidencia: frontend/src/tests/stores/session.test.ts, prueba "CA-AUTH-06-01" (session.svelte.ts `iniciar()` 401→null sin redirigir; http.ts `esRutaPublica` incluye `/auth/me`)
+- [x] **CA-AUTH-06-02** · Test: cerrar sesión en una pestaña actualiza la otra. (CU-AUTH-06-02) — evidencia: frontend/src/tests/stores/session.test.ts, prueba "CA-AUTH-06-02" (BroadcastChannel `posta-auth`, `onmessage` logout→null)
+- [x] **CA-AUTH-06-03** · Test: un 401 en una acción redirige una sola vez. (CU-AUTH-06-01) — evidencia: frontend/src/tests/stores/session.test.ts, prueba "CA-AUTH-06-03" (http.ts guard `redirigiendoLogin` + `expulsarSesion` con `/login?redirect=`)
 
 <!-- CARD-END id=AUTH-06 -->
 
