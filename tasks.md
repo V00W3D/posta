@@ -1791,11 +1791,11 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [AUTH-12]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -1833,7 +1833,7 @@ Revoca una sesión concreta o todas las demás.
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-13-01** · Test: cerrar una sesión ajena a otra cuenta da 404. (CU-AUTH-13-01)
+- [x] **CA-AUTH-13-01** · Test: cerrar una sesión ajena a otra cuenta da 404. (CU-AUTH-13-01) — evidencia: backend/tests/auth13-cerrar.test.ts, prueba "CA-AUTH-13-01" (ajena→404 y sigue viva; actual→200 actual:true con cookie limpia y 401 después; DELETE /me/sesiones conserva actual)
 
 <!-- CARD-END id=AUTH-13 -->
 
@@ -1846,11 +1846,11 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [AUTH-03]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
