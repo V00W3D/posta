@@ -26,9 +26,11 @@ describe('POST-22 compartir una posta', () => {
 			titulo: `Título compartible ${s}`,
 			extra: { foto: 'https://example.com/foto.jpg' }
 		});
+		const antes = await cu.llamar(`/postas/${id}`);
 		const r = await htmlDe(`/compartir/postas/${id}`, { 'user-agent': 'Twitterbot/1.0' });
 		expect(r.status).toBe(200);
-		expect(r.html).toContain('og:title');
+		const despues = await cu.llamar(`/postas/${id}`);
+		expect((despues.body as { vistas?: number }).vistas).toBe((antes.body as { vistas?: number }).vistas);		expect(r.html).toContain('og:title');
 		expect(r.html).toContain(`Título compartible ${s}`);
 		expect(r.html).toContain('og:image');
 		expect(r.html).toContain('https://example.com/foto.jpg');
