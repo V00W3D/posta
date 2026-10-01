@@ -3700,11 +3700,11 @@ tipo: api
 alcance: TFI
 horas: 1.5
 depende_de: [FUND-04, FUND-06, FUND-07, FUND-11, POST-02, POST-10, POST-11]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -4939,11 +4939,11 @@ tipo: modelo
 alcance: Ext
 horas: 1
 depende_de: [FUND-14]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -4979,8 +4979,8 @@ Una sola tabla modela toda relación entre cuentas: seguir, cercano, bloqueo y s
 
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-01-01** · Test: no se puede crear un vínculo de una cuenta consigo misma. (CU-SOC-01-01)
-- [ ] **CA-SOC-01-02** · Test: el par `(origen, destino, tipo)` es único. (CU-SOC-01-01)
+- [x] **CA-SOC-01-01** · Test: no se puede crear un vínculo de una cuenta consigo misma. (CU-SOC-01-01) — evidencia: backend/tests/soc01-vinculos-tabla.test.ts, prueba "CA-SOC-01-01" (INSERT directo origen=destino → CHECK vinculos_no_autoseguimiento; 2 pass con TEST_PG_DB=posta_test)
+- [x] **CA-SOC-01-02** · Test: el par `(origen, destino, tipo)` es único. (CU-SOC-01-01) — evidencia: backend/tests/soc01-vinculos-tabla.test.ts, prueba "CA-SOC-01-02" (duplicado falla por uq_vinculos_origen_destino_tipo; otro tipo pasa; 2 pass con TEST_PG_DB=posta_test)
 
 <!-- CARD-END id=SOC-01 -->
 
