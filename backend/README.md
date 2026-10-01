@@ -42,7 +42,7 @@ src/config/                  env Valibot + app Hono + pool postgres
 src/modules/health/          GET / (liveness) + GET /lista (readiness) + /openapi.json
 src/modules/auth/            registro, login, logout, me, verify×4, recovery×2, sesiones, cuenta (/me/*), baja (sin refresh: sesión única en cookie, FUND-01)
 src/modules/postas/          23 rutas + catálogos (controllers/services por endpoint)
-src/modules/admin/           12 rutas (users, reportes, moderación, categorías, auditoría)
+src/modules/admin/           13 rutas (users, reportes, moderación, categorías, auditoría)
 src/schema.ts                fuente de verdad Drizzle (30 tablas; DDL vía drizzle/ + db:migrate)
 tests/auth.test.ts           rate-limit, cookies, CSRF (sin DB)
 tests/health.test.ts         liveness, 404, register 400 (sin DB) + /lista con DB

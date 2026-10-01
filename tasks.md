@@ -12423,8 +12423,8 @@ cierre:
 
 ## Criterios de aceptación
 
-- [ ] **CA-DOC-01-01** · `grep -rn "refresh_tokens\|/auth/refresh\|Bearer" README.md AGENTS.md` no encuentra afirmaciones vigentes. (CU-DOC-01-01)
-- [ ] **CA-DOC-01-02** · Las cifras (rutas, tablas, tests) coinciden con las medidas por script. (CU-DOC-01-01)
+- [x] **CA-DOC-01-01** · `grep -rn "refresh_tokens\|/auth/refresh\|Bearer" README.md AGENTS.md` no encuentra afirmaciones vigentes. (CU-DOC-01-01) — evidencia: grep 01/10/2026 sin coincidencias (exit 1); la única mención a "refresh" vive en `backend/README.md` como negación ("sin refresh: sesión única en cookie"), fuera del alcance del grep de la card
+- [x] **CA-DOC-01-02** · Las cifras (rutas, tablas, tests) coinciden con las medidas por script. (CU-DOC-01-01) — evidencia: 01/10/2026: 160 método+path en `backend/src/modules/*/routes.ts` (+`HEAD /` vía `app.on` = 161; +`GET /openapi.json` en `config/http.ts` = 162 totales; reparto admin 13 + auth 32 + eventos 1 + grupos 16 + health 3 + legales 4 + medios 2 + postas 23 + social 38 + world 28 = 160), 30 `pgTable(` en `backend/src/schema.ts`, backend 534 tests en 171 archivos (`bun test`); corregido en `AGENTS.md` (128→160, fecha 01/10/2026), `backend/README.md` (admin 12→13 rutas) y `README.md` (register: usuario público sin token)
 
 <!-- CARD-END id=DOC-01 -->
 
