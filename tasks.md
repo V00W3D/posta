@@ -4925,8 +4925,8 @@ Devuelve HTML mínimo con etiquetas Open Graph para rastreadores y redirige al c
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-22-01** · Test: el HTML trae `og:title`, `og:image` y `og:url` de una posta pública. (CU-POST-22-01)
-- [ ] **CA-POST-22-02** · Test: una posta privada no filtra su título. (CU-POST-22-01)
+- [x] **CA-POST-22-01** · Test: el HTML trae `og:title`, `og:image` y `og:url` de una posta pública. (CU-POST-22-01) — evidencia: backend/tests/post22-compartir.test.ts, prueba "CA-POST-22-01 pública trae og:title, og:image y og:url" (2 pass con TEST_PG_DB=posta_test)
+- [x] **CA-POST-22-02** · Test: una posta privada no filtra su título. (CU-POST-22-01) — evidencia: backend/tests/post22-compartir.test.ts, prueba "CA-POST-22-02 privada no filtra su título (genérica con 404)" (solo_yo → 404 genérica sin título; fix en backend/src/modules/postas/controllers/compartir.ts: gate visibilidad!=='publica' + fallback og:image a /social.svg)
 
 <!-- CARD-END id=POST-22 -->
 

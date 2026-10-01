@@ -25,7 +25,7 @@ function tarjeta(
 	foto: string | null,
 	estado: 200 | 404
 ): { html: string; estado: 200 | 404 } {
-	const imagen = foto ? `<meta property="og:image" content="${esc(foto)}" />` : '';
+	const imagen = `<meta property="og:image" content="${esc(foto ?? `${new URL(url).origin}/social.svg`)}" />`;
 	const html =
 		'<!DOCTYPE html><html lang="es"><head><meta charset="utf-8" />' +
 		`<title>${esc(titulo)}</title>` +
@@ -49,7 +49,10 @@ export const compartirHandler = handler({
 		const url = `${base.origin}/compartir/postas/${params.id}`;
 		const destino = `/postas/${params.id}`;
 		const r = await postaDetallePorId(params.id);
-		if (!r) {
+		// CA-POST-22-02: solo la posta pública muestra su título; cualquier
+		// visibilidad restringida (seguidores, cercanos, grupo, solo_yo) da la
+		// tarjeta genérica sin filtrar nada, igual que borrada/vencida.
+		if (!r || (r as { visibilidad?: string }).visibilidad !== 'publica') {
 			const t = tarjeta(url, destino, 'Posta', 'Esa posta no existe o ya no está vigente.', null, 404);
 			c.header('Cache-Control', 'public, max-age=60');
 			return c.html(t.html, 404);
