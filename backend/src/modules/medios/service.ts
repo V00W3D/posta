@@ -109,6 +109,32 @@ export async function procesarMedio(raw: Uint8Array, ownerId: string): Promise<M
 
 // Marca un medio como usado (lo adopta una foto de perfil/posta/grupo) para
 // que el job de huérfanos (INFRA-02) no lo borre.
+export interface Almacen {
+	readonly nombre: string;
+	guardar(bytes: Uint8Array, ownerId: string): Promise<MedioGuardado>;
+	leer(id: string, mini: boolean): Promise<Uint8Array | null>;
+}
+
+// Propósito: abstrae el almacenamiento (MED-03): disco local en desarrollo,
+// objetos en producción. Los servicios usan esta interfaz, no rutas de disco.
+// Decisión que toma: dónde persiste cada variante WebP. Falla si: el id no
+// existe o el archivo se perdió (devuelve null, la ruta responde 404).
+export const AlmacenDisco: Almacen = {
+	nombre: 'disco',
+	async guardar(bytes: Uint8Array, ownerId: string): Promise<MedioGuardado> {
+		return procesarMedio(bytes, ownerId);
+	},
+	async leer(id: string, mini: boolean): Promise<Uint8Array | null> {
+		try {
+			const { readFile } = await import('node:fs/promises');
+			const data = await readFile(path.join(DIR_MEDIOS, mini ? `${id}.mini.webp` : `${id}.webp`));
+			return new Uint8Array(data);
+		} catch {
+			return null;
+		}
+	}
+};
+
 export async function marcarUsoMedio(id: string, por: string): Promise<void> {
 	const filas = await orm().select().from(medios).where(eq(medios.id, id)).limit(1);
 	if (!filas[0]) return;

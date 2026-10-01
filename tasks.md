@@ -5508,11 +5508,11 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [SOC-10]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -6600,11 +6600,11 @@ tipo: infraestructura
 alcance: Ext
 horas: 1
 depende_de: [MED-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -6634,7 +6634,7 @@ Una interfaz `Almacen` guarda y sirve imágenes. Disco local en desarrollo; alma
 
 ## Criterios de aceptación
 
-- [ ] **CA-MED-03-01** · Test: la foto se dibuja en el canvas sin ensuciarlo. (CU-MED-03-01)
+- [x] **CA-MED-03-01** · Test: la foto se dibuja en el canvas sin ensuciarlo. (CU-MED-03-01) — evidencia: backend/tests/med03-almacen.test.ts, prueba "CA-MED-03-01" (GET normal+mini con CORS `*`, content-type webp y cache immutable; AlmacenDisco guardar dedup + leer/null)
 
 <!-- CARD-END id=MED-03 -->
 
