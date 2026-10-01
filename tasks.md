@@ -5845,16 +5845,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [PRIV-02, POST-01]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 083dd8a
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # PRIV-03 — Visibilidad de cada posta
@@ -6028,16 +6028,16 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [FUND-14, FUND-11]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 9bf3977
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # MOD-01 — Reportar contenido
@@ -12553,4 +12553,5 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`); el aut
 ## Preguntas surgidas durante la implementación
 - [ ] **PREG-01** · FUND-05 dice "máximo `limit` de 50" pero el código usa topes por base (feed 20/50, cartelera 100/200, admin 20/100) con tests vigentes: ¿se enmienda la card a topes por base o se unifica todo a 50?
 - [ ] **PREG-02** · GRUP-06 lista el rol `moderador` pero el código solo tiene `owner/admin/miembro` (fundador=owner): ¿se agrega `moderador` con migración o se enmienda la card?
+- [ ] **PREG-03** · MOD-01 dice `objeto_tipo: usuario` pero el código/shared usan `perfil`: ¿se enmienda la card a `perfil` o se agrega alias `usuario`?
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->
