@@ -12166,7 +12166,7 @@ Agrega al perfil los contadores de seguidores y seguidos y, para empresas, la ta
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-46-01** · Test: los contadores coinciden con lo que el visor puede ver. (CU-UI-46-01)
+- [x] **CA-UI-46-01** · Test: los contadores coinciden con lo que el visor puede ver. (CU-UI-46-01) — evidencia: frontend/src/tests/ui46-tienda.test.ts (9 pass: textoContadores "42 postas · 318 seguidores · 120 seguidos", perfil muestra n_seguidores/n_seguidos de contarRed con visor, clicables abren RedModal/UI-26; EmpresaTienda resalta línea de hoy y dirección enlaza a /mapa?q=)
 
 <!-- CARD-END id=UI-46 -->
 
