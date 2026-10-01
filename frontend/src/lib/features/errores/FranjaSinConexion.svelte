@@ -11,6 +11,7 @@ MAIN OPERATION: Escucha online/offline y recarga al recuperar la red
 	 *              Reintenta sola al volver la conexión.
 	 */
 	import { browser } from '$app/environment';
+	import { TEXTO_SIN_CONEXION, transicionRed, type EstadoRed } from './sinConexion';
 
 	let sinConexion = $state(browser ? !navigator.onLine : false);
 
@@ -24,10 +25,16 @@ MAIN OPERATION: Escucha online/offline y recarga al recuperar la red
 
 	$effect(() => {
 		if (!browser) return;
-		const off = () => (sinConexion = true);
+		const off = () => {
+			sinConexion = transicionRed(
+				sinConexion ? 'sin-conexion' : 'en-linea',
+				'offline'
+			).estado === 'sin-conexion';
+		};
 		const on = () => {
-			sinConexion = false;
-			reintentar();
+			const r = transicionRed(sinConexion ? 'sin-conexion' : 'en-linea', 'online');
+			sinConexion = r.estado === 'sin-conexion';
+			if (r.reintentar) reintentar();
 		};
 		window.addEventListener('offline', off);
 		window.addEventListener('online', on);
@@ -41,8 +48,8 @@ MAIN OPERATION: Escucha online/offline y recarga al recuperar la red
 {#if sinConexion}
 	<div
 		role="alert"
-		class="sticky top-0 z-nav border-b border-amber-300 bg-amber-100 px-4 py-2 text-center text-body text-amber-900"
+		class="sticky top-16 z-nav border-b border-warning bg-warning-soft px-4 py-2 text-center text-body text-ink-900"
 	>
-		Sin conexión. Mostrando lo último que viste.
+		{TEXTO_SIN_CONEXION}
 	</div>
 {/if}

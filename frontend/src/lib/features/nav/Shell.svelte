@@ -20,6 +20,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		ShieldCheck
 	} from '@lucide/svelte';
 	import { DESTINOS, destinoActivo, destinosVisibles, type Destino } from './destinos';
+	import FranjaSinConexion from '$lib/features/errores/FranjaSinConexion.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { avisos } from '$lib/stores/avisos.svelte';
 	import {
@@ -383,6 +384,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			<div class="dis07-barra w-full" role="progressbar" aria-label="Cargando página"></div>
 		{/if}
 	</header>
+	<FranjaSinConexion />
 
 	<div class="mx-auto flex w-full max-w-[72rem] flex-1">
 		<!-- CI -->

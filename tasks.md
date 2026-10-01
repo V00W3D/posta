@@ -11506,7 +11506,7 @@ Franja `warning-soft` fija bajo el header: «Sin conexión. Mostrando lo último
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-34-01** · Test: la franja aparece sin red y desaparece al recuperarla. (CU-UI-34-01)
+- [~] **CA-UI-34-01** · Test: la franja aparece sin red y desaparece al recuperarla. (CU-UI-34-01) — evidencia: frontend/src/tests/features/errores-ui34.test.ts (3 pass: texto exacto, transición offline/online con reintento solo al volver, franja warning-soft con alert bajo el header)
 
 <!-- CARD-END id=UI-34 -->
 
