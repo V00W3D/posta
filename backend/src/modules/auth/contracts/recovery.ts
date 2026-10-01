@@ -14,5 +14,6 @@ export const RecoveryRequestInput = v.object({
 
 export const RecoveryResetInput = v.object({
 	token: str(1, 128, 'el token no puede estar vacío'),
-	new_password: ClaveSchema
+	new_password: ClaveSchema,
+	cerrar_sesiones: v.optional(v.boolean(), true)
 });

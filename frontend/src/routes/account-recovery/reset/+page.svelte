@@ -2,10 +2,10 @@
 	/**
 	 * @component AccountRecoveryResetPage
 	 * @description Pantalla 2 del recupero (UI-05): elige la clave nueva con el
-	 *              token del enlace (?token=…, POST /recovery/reset). El token se
+	 *              token del enlace (?token=…, POST /account-recovery/reset). El token se
 	 *              limpia de la URL con replaceState. Vencido: candado + Pedir
-	 *              otro. Éxito: tilde + Ingresar. Cerrar-sesiones siempre tildado
-	 *              (el backend revoca todo al resetear, AUTH-09).
+	 *              otro. Éxito: tilde + Ingresar. Cerrar-sesiones tildado por defecto
+	 *              (se envía como `cerrar_sesiones`, AUTH-11).
 	 */
 	import { goto } from '$app/navigation';
 	import { recoveryApi } from '$lib/features/auth/api';
@@ -70,7 +70,7 @@
 		cargando = true;
 		error = '';
 		try {
-			await recoveryApi.resetear(token, clave);
+			await recoveryApi.resetear(token, clave, cerrarSesiones);
 			token = '';
 			exito = true;
 			toast.show('success', MENSAJE_EXITO);
@@ -202,7 +202,6 @@
 					<input
 						type="checkbox"
 						bind:checked={cerrarSesiones}
-						disabled
 						class="h-3.5 w-3.5 accent-(--color-brand)"
 					/>
 					Cerrar la sesión en todos mis dispositivos

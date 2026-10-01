@@ -10,7 +10,7 @@ import { handler } from '../../../utils/handlers.ts';
 export const recoveryResetHandler = handler({
 	body: RecoveryResetInput,
 	handler: async (c, { body }) => {
-		await resetearRecovery(body.token, body.new_password);
+		await resetearRecovery(body.token, body.new_password, body.cerrar_sesiones ?? true);
 		return c.json({ reset: true }, 200);
 	},
 });

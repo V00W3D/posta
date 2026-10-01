@@ -163,6 +163,14 @@ export const recoveryApi = {
 		http.post<RecoveryRequestResult>('/account-recovery', { email }),
 
 	/** Resetea la clave con el token (200, `{reset}`); clave fuerte como en registro. */
-	resetear: (token: string, new_password: string): Promise<RecoveryResetResult> =>
-		http.post<RecoveryResetResult>('/recovery/reset', { token, new_password })
+	resetear: (
+		token: string,
+		new_password: string,
+		cerrarSesiones = true
+	): Promise<RecoveryResetResult> =>
+		http.post<RecoveryResetResult>('/account-recovery/reset', {
+			token,
+			new_password,
+			cerrar_sesiones: cerrarSesiones
+		})
 };

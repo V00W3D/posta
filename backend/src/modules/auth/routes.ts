@@ -57,6 +57,7 @@ export function authRoutes(): Hono {
 	);
 	app.post('/recovery/request', exigirOrigen, limitar('recovery'), ...recoveryRequestHandler);
 	app.post('/account-recovery', exigirOrigen, limitar('recovery'), ...recoveryRequestHandler); // AUTH-10: ruta canónica de la card (alias de compat: /recovery/request).
+	app.post('/account-recovery/reset', exigirOrigen, limitar('recovery'), ...recoveryResetHandler); // AUTH-11: ruta canónica de la card (alias de compat: /recovery/reset).
 	app.post('/recovery/reset', exigirOrigen, limitar('recovery'), ...recoveryResetHandler);
 	app.get('/me/sesiones', requerirSesion, ...sesionesListarHandler);
 	app.delete('/me/sesiones', exigirOrigen, requerirSesion, ...sesionesCerrarOtrasHandler);

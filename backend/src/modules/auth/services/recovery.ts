@@ -22,8 +22,9 @@ const RECOVERY_SECS = 3600;
 
 // Error único del reset: 400 con el mismo mensaje para token inválido,
 // vencido o reutilizado (sin oráculo; distinto del 401 de sesión).
+// Mensaje canónico de la card AUTH-11: «Este enlace ya no sirve».
 function resetInvalido(): HTTPException {
-	return new HTTPException(400, { message: 'El enlace es inválido o venció' });
+	return new HTTPException(400, { message: 'Este enlace ya no sirve' });
 }
 
 // Trabajo ficticio para igualar el tiempo cuando el email no existe:
@@ -71,9 +72,14 @@ export async function pedirRecovery(email: string, ip: string): Promise<number> 
 	return RECOVERY_SECS;
 }
 
-// Resetea la clave con el token (un solo uso) y revoca todas las sesiones.
-// La clave se valida en el contrato (RecoveryResetInput, esquema compartido).
-export async function resetearRecovery(token: string, newPassword: string): Promise<void> {
+// Resetea la clave con el token (un solo uso). Revoca todas las sesiones
+// solo si se pidió (cerrarSesiones, por defecto true: la casilla del
+// formulario viene tildada). La clave se valida en el contrato.
+export async function resetearRecovery(
+	token: string,
+	newPassword: string,
+	cerrarSesiones = true
+): Promise<void> {
 	let row;
 	try {
 		row = await buscarLargo(token);
@@ -90,6 +96,6 @@ export async function resetearRecovery(token: string, newPassword: string): Prom
 	}
 	const passHash = await hashPassword(newPassword);
 	await orm().update(users).set({ passHash }).where(eq(users.id, row.userId));
-	await revocarUsuario(row.userId, 'session');
+	if (cerrarSesiones) await revocarUsuario(row.userId, 'session');
 	log.info(JSON.stringify({ evento: 'clave reseteada por recovery', ...{ userId: row.userId } }));
 }
