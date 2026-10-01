@@ -75,6 +75,49 @@ describe('SOC-03 seguidores/seguidos', () => {
 		expect(r.body).toMatchObject({ estado: 'aceptado', pendientes: [] });
 	});
 
+	test('CA-SOC-03-01: aceptar y rechazar actualizan el vínculo (canónica /me + alias, 404 ajena, aviso)', async () => {
+		if (!hayDb) return;
+		const s = sufijo();
+		const priv = await registrar(`s3p${s}`);
+		const a = await registrar(`s3a${s}`);
+		const b = await registrar(`s3b${s}`);
+		const otro = await registrar(`s3o${s}`);
+		const cliPriv = await loguear(priv.username);
+		const cliA = await loguear(a.username);
+		const cliB = await loguear(b.username);
+		const cliOtro = await loguear(otro.username);
+		const aj = await cliPriv.llamar('/me/ajustes', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cuenta_privada: true }) });
+		expect(aj.status).toBe(200);
+		await cliA.llamar(`/usuarios/${priv.username}/seguir`, { method: 'POST' });
+		await cliB.llamar(`/usuarios/${priv.username}/seguir`, { method: 'POST' });
+		// Lista canónica y alias coinciden.
+		const solMe = await cliPriv.llamar('/me/solicitudes');
+		const solAlias = await cliPriv.llamar('/solicitudes');
+		expect(solMe.status).toBe(200);
+		expect(JSON.stringify(solMe.body)).toContain(a.username);
+		expect(JSON.stringify(solMe.body)).toContain(b.username);
+		expect(solAlias.body).toEqual(solMe.body);
+		// Solicitud ajena (de un tercero): 404 idéntico a inexistente.
+		const ajena = await cliOtro.llamar(`/me/solicitudes/${a.username}/aceptar`, { method: 'POST' });
+		expect(ajena.status).toBe(404);
+		const no = await cliOtro.llamar('/me/solicitudes/nadieexiste12345/aceptar', { method: 'POST' });
+		expect(no.status).toBe(404);
+		// Aceptar (canónica) → vínculo aceptado + aviso al solicitante.
+		const ac = await cliPriv.llamar(`/me/solicitudes/${a.username}/aceptar`, { method: 'POST' });
+		expect(ac.status).toBe(200);
+		const estA = await cliA.llamar(`/usuarios/${priv.username}/vinculo`);
+		expect((estA.body as { estado: string }).estado).toBe('sigue');
+		const contA = await cliA.llamar('/notificaciones/contador');
+		expect((contA.body as { sin_leer: number }).sin_leer).toBeGreaterThanOrEqual(1);
+		// Rechazar (alias) → vínculo borrado.
+		const re = await cliPriv.llamar(`/solicitudes/${b.username}/rechazar`, { method: 'POST' });
+		expect([200, 204]).toContain(re.status);
+		const estB = await cliB.llamar(`/usuarios/${priv.username}/vinculo`);
+		expect((estB.body as { estado: string }).estado).toBe('ninguno');
+		const sol2 = await cliPriv.llamar('/me/solicitudes');
+		expect(JSON.stringify(sol2.body)).not.toContain(b.username);
+	});
+
 	test('perfil trae contadores', async () => {
 		if (!hayDb) return;
 		const s = sufijo();

@@ -127,8 +127,11 @@ export function socialRoutes(): Hono {
 		return c.json(await contarRed(params.username, visor), 200);
 	} }));
 	app.get('/solicitudes', requerirSesion, ...handler({ handler: async (c) => c.json({ estado: 'aceptado', pendientes: await solicitudesRecibidas(usuarioDe(c).userId) }, 200) }));
+	app.get('/me/solicitudes', requerirSesion, ...handler({ handler: async (c) => c.json({ estado: 'aceptado', pendientes: await solicitudesRecibidas(usuarioDe(c).userId) }, 200) })); // SOC-03: canónica de la card (alias de compat: /solicitudes).
 	app.post('/solicitudes/:username/aceptar', exigirOrigen, requerirSesion, ...handler({ params: UsernameParam, handler: async (c, { params }) => { await aceptarSolicitud(usuarioDe(c).userId, params.username); return c.json({ estado: 'sigue' }, 200); } }));
 	app.post('/solicitudes/:username/rechazar', exigirOrigen, requerirSesion, ...handler({ params: UsernameParam, handler: async (c, { params }) => { await rechazarSolicitud(usuarioDe(c).userId, params.username); return c.body(null, 204); } }));
+	app.post('/me/solicitudes/:username/aceptar', exigirOrigen, requerirSesion, ...handler({ params: UsernameParam, handler: async (c, { params }) => { await aceptarSolicitud(usuarioDe(c).userId, params.username); return c.json({ estado: 'sigue' }, 200); } })); // SOC-03: canónica (:id = username solicitante; una pendiente por par).
+	app.post('/me/solicitudes/:username/rechazar', exigirOrigen, requerirSesion, ...handler({ params: UsernameParam, handler: async (c, { params }) => { await rechazarSolicitud(usuarioDe(c).userId, params.username); return c.body(null, 204); } })); // SOC-03: canónica (alias: /solicitudes/:username/rechazar).
 	app.get('/cuenta/silenciados', requerirSesion, ...handler({ handler: async (c) => c.json(await silenciadosUsernames(usuarioDe(c).userId), 200) }));
 	// SOC-06: lista paginada propia, contador y marcar leídas (ajena → 404).
 	app.get('/notificaciones', requerirSesion, ...handler({ query: PaginacionQuery, handler: async (c, { query }) => {

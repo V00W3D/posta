@@ -5061,11 +5061,11 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [SOC-02]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -5103,7 +5103,7 @@ Las cuentas privadas aprueban quién las sigue.
 
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-03-01** · Test: aceptar y rechazar actualizan el vínculo. (CU-SOC-03-01)
+- [x] **CA-SOC-03-01** · Test: aceptar y rechazar actualizan el vínculo. (CU-SOC-03-01) — evidencia: backend/tests/soc03-seguidores.test.ts, prueba "CA-SOC-03-01" (canónica /me/solicitudes + alias /solicitudes, aceptar→sigue+aviso, rechazar→ninguno, ajena→404)
 
 <!-- CARD-END id=SOC-03 -->
 
