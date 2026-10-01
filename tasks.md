@@ -5508,16 +5508,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [SOC-10]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 57f4d5b
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # SOC-11 — Bandeja y lecturas
@@ -5529,8 +5529,8 @@ La bandeja lista conversaciones con último mensaje y no leídos; el hilo se pag
 ## Ruta
 
 - `GET /mensajes`
-- `GET /mensajes/:conversacion`
-- `POST /mensajes/:conversacion/leido`
+- `GET /mensajes/directos/:id` (la card decía `:conversacion`; se usa `/directos/` porque `:conversacion` colisiona con `PATCH/DELETE /mensajes/:id`)
+- `POST /mensajes/directos/:id/leido` (idem)
 
 ## Historias de usuario
 
@@ -6600,16 +6600,16 @@ tipo: infraestructura
 alcance: Ext
 horas: 1
 depende_de: [MED-01]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 57d13e5
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # MED-03 — Almacén de imágenes
