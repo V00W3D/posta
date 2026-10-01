@@ -1910,11 +1910,11 @@ fechas:
   backlog: 2026-09-30
   todo:
   doing:
-  done:
+  done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 9e08154
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # AUTH-15 — Cambiar el email
@@ -1966,11 +1966,11 @@ fechas:
   backlog: 2026-09-30
   todo:
   doing:
-  done:
+  done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: a4e41b8
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # AUTH-16 — Cambiar el teléfono
