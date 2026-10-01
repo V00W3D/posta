@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component LoginPage
 	 * @description Ingreso por zonas (UI-03): AI logo, AD crear cuenta, CC tarjeta
@@ -102,7 +103,7 @@
 				await goto(`/terminos?pendiente=1&redirect=${encodeURIComponent(destinoSeguro(redirect))}`);
 				return;
 			}
-			toast.show('success', r.restaurada ? '¡Bienvenidx de vuelta! Tu cuenta se restauró.' : `Hola, ${r.username}`);
+			toast.show('success', r.restaurada ? '¡Bienvenido de vuelta! Tu cuenta se restauró.' : `Hola, ${r.username}`);
 			await goto(destinoSeguro(redirect));
 		} catch (e) {
 			if (e instanceof ApiError && e.status === 429) {
@@ -120,7 +121,7 @@
 				error = 'Falta verificar tu email.';
 			} else if (e instanceof ApiError && e.status === 0) {
 				estado = 'credenciales';
-				error = 'No se pudo conectar con el servidor, probá de nuevo.';
+				error = caida('conectar con el servidor, probá de nuevo.');
 			} else {
 				estado = 'credenciales';
 				error = 'Usuario o contraseña incorrectos.';

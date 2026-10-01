@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component PerfilPage
 	 * @description Perfil por zonas (UI-10): AI Volver / AD ⋯, CI cabecera
@@ -122,7 +123,7 @@
 			await navigator.clipboard.writeText(url);
 			toast.show('success', 'Enlace copiado');
 		} catch {
-			toast.show('error', 'No se pudo copiar el enlace');
+			toast.show('error', caida('copiar el enlace'));
 		}
 	}
 
@@ -142,7 +143,7 @@
 				toast.show('success', `Bloqueaste a @${username}`);
 			}
 		} catch {
-			toast.show('error', 'No se pudo completar la acción. Reintentá.');
+			toast.show('error', caida('completar la acción. Reintentá.'));
 		}
 	}
 
@@ -179,7 +180,7 @@
 {:else}
 	<EstadoVista
 		cargando={false}
-		error={falloRed ? 'No se pudo cargar el perfil. Revisá tu conexión y probá de nuevo.' : null}
+		error={falloRed ? caida('cargar el perfil. Revisá tu conexión y probá de nuevo.') : null}
 		vacio={noExiste || !perfil}
 		tituloVacio="Acá no hay ninguna casa"
 		textoVacio="Nadie publica con ese nombre en la ciudad. Revisá cómo está escrito o recorré el mapa para conocer a la gente."

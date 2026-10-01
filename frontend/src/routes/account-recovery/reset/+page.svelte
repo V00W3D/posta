@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component AccountRecoveryResetPage
 	 * @description Pantalla 2 del recupero (UI-05): elige la clave nueva con el
@@ -80,7 +81,7 @@
 			} else if (e instanceof ApiError && e.status === 400) {
 				error = e.message;
 			} else {
-				error = 'No se pudo guardar, probá de nuevo.';
+				error = caida('guardar, probá de nuevo.');
 			}
 		} finally {
 			cargando = false;

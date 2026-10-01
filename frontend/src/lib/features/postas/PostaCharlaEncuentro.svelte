@@ -5,6 +5,7 @@ RESPONSIBILITY: Acciones IA-propuestas (encuentro, precio, cierre) de una venta
 MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 -->
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component PostaCharlaEncuentro
 	 * @description Acciones de la charla en ventas (encuentro, precio, cierre).
@@ -73,7 +74,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 			cuando = '';
 			onchange?.();
 		} catch (e) {
-			errorEncuentro = e instanceof Error ? e.message : 'No se pudo fijar el encuentro';
+			errorEncuentro = e instanceof Error ? e.message : caida('fijar el encuentro');
 		} finally {
 			fijando = false;
 		}
@@ -116,7 +117,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 			onmensaje(out.mensaje, out.detecciones ?? []);
 			monto = '';
 		} catch (e) {
-			errorMonto = e instanceof Error ? e.message : 'No se pudo enviar la oferta';
+			errorMonto = e instanceof Error ? e.message : caida('enviar la oferta');
 		} finally {
 			enviandoMonto = false;
 		}
@@ -139,7 +140,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 			detecciones = detecciones.filter((d) => d.accion !== 'proponer_cierre');
 			onchange?.();
 		} catch (e) {
-			errorCierre = e instanceof Error ? e.message : 'No se pudo cerrar';
+			errorCierre = e instanceof Error ? e.message : caida('cerrar');
 		} finally {
 			cerrando = false;
 		}

@@ -12,7 +12,7 @@
 	import { page } from '$app/state';
 	import { createResource } from '$lib/core/async.svelte';
 	import { worldApi, type Parcela } from '$lib/features/world/api';
-	import { ERRORES } from '$lib/voz/mensajes';
+	import { ERRORES, caida } from '$lib/voz/mensajes';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { categorias } from '$lib/stores/categorias.svelte';
@@ -139,7 +139,7 @@
 				void marca;
 			}
 		} catch (e) {
-			errorBusqueda = e instanceof Error ? e.message : 'No se pudo buscar.';
+			errorBusqueda = e instanceof Error ? e.message : caida('buscar.');
 		} finally {
 			buscando = false;
 		}
@@ -289,7 +289,7 @@
 			toast.show('success', 'Enlace copiado');
 			compartirAbierto = false;
 		} catch {
-			toast.show('error', 'No se pudo copiar el enlace');
+			toast.show('error', caida('copiar el enlace'));
 		}
 	}
 
@@ -377,7 +377,7 @@
 <div class="relative flex h-dvh flex-col overflow-hidden" aria-label="Mapa de la ciudad">
 	{#if zonaError}
 		<div class="z-nav flex items-center justify-center gap-2 bg-danger-soft px-3 py-1.5 text-body" role="alert">
-			<span>No pudimos cargar esta zona.</span>
+			<span>{caida('cargar esta zona')}</span>
 			<button type="button" class="cursor-pointer font-bold underline" onclick={() => { zonaError = null; ciudad.reload(); }}>Reintentar</button>
 		</div>
 	{/if}
@@ -506,7 +506,7 @@
 				onzoom={(d) => { zoom = Math.min(2.5, Math.max(0.5, zoom + d * 0.2)); window.dispatchEvent(new CustomEvent('mapa:zoom', { detail: d })); }}
 				oncentrar={irAMiCaja}
 				onexplorar={explorar}
-				onfullscreen={() => document.querySelector('[aria-label="Mapa de la ciudad"]')?.requestFullscreen?.().catch(() => toast.show('error', 'No se pudo abrir pantalla completa'))}
+				onfullscreen={() => document.querySelector('[aria-label="Mapa de la ciudad"]')?.requestFullscreen?.().catch(() => toast.show('error', caida('abrir pantalla completa')))}
 			/>
 		</div>
 

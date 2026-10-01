@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component DisenoPage
 	 * @description Referencia visual de DIS-01 (tokens y papelitos) y DIS-03
@@ -257,7 +258,7 @@
 		<h2 class="mt-8 text-display-sm">Toast 360 (`role=status`, error `alert`)</h2>
 		<div class="mt-3 flex flex-wrap gap-3 rounded-md border border-ink-200 bg-paper-raised p-4">
 			<Button variant="secondary" onclick={() => toast.show('success', 'Guardado')}>Éxito</Button>
-			<Button variant="secondary" onclick={() => toast.show('error', 'No se pudo guardar')}>Error</Button>
+			<Button variant="secondary" onclick={() => toast.show('error', caida('guardar'))}>Error</Button>
 			<Button
 				variant="secondary"
 				onclick={() => toast.show('info', 'Posta borrada', undefined, 'Deshacer', () => {})}

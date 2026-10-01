@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component DocLegal
 	 * @description Documento legal legible (UI-18): cabecera AI/AC/AD, índice sticky
@@ -72,7 +73,7 @@
 			await navigator.clipboard.writeText(url);
 			toast.show('success', 'Enlace al apartado copiado.');
 		} catch {
-			toast.show('error', 'No se pudo copiar el enlace.');
+			toast.show('error', caida('copiar el enlace.'));
 		}
 		history.replaceState(null, '', `#${id}`);
 	}
@@ -93,7 +94,7 @@
 			toast.show('success', '¡Gracias! Ya aceptaste los términos vigentes.');
 			await goto(destino);
 		} catch {
-			toast.show('error', 'No se pudo guardar tu aceptación. Reintentá.');
+			toast.show('error', caida('guardar tu aceptación. Reintentá.'));
 		} finally {
 			aceptando = false;
 		}
@@ -104,7 +105,7 @@
 	<p role="status" class="mx-auto max-w-2xl px-4 py-8">Cargando…</p>
 {:else if doc.error}
 	<p role="alert" class="mx-auto max-w-2xl px-4 py-8">
-		No se pudo cargar el documento.
+		{caida('cargar el documento')}
 		<button class="underline" onclick={() => doc.reload()}>Reintentá</button>
 	</p>
 {:else if doc.data}

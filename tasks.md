@@ -8828,7 +8828,7 @@ Español rioplatense, voseo, frases cortas y verbos en los botones. Los errores 
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-19-01** · Test: ningún componente escribe un texto de error a mano; todos salen del archivo de mensajes. (CU-DIS-19-01)
+- [x] **CA-DIS-19-01** · Test: ningún componente escribe un texto de error a mano; todos salen del archivo de mensajes. (CU-DIS-19-01) — evidencia: frontend/src/tests/dis06-voz.test.ts («ningún componente escribe "Error 500" ni "No se pudo" a mano» + «caida() frasea con la voz de la app»); catálogo frontend/src/lib/voz/mensajes.ts (`caida()`/`ERROR_SERVIDOR`); `bun run verify` en verde (65 archivos, 442 tests)
 
 <!-- CARD-END id=DIS-19 -->
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component PrivacidadAjustes
 	 * @description Sección Privacidad de /ajustes (PRIV-02): cuenta privada, mensajes,
@@ -56,7 +57,7 @@
 			ajustes = await http.patch<Ajustes>('/me/ajustes', $state.snapshot(ajustes));
 			toast.show('success', 'Ajustes guardados');
 		} catch (e) {
-			error = e instanceof Error ? e.message : 'No se pudo guardar. Reintentá.';
+			error = e instanceof Error ? e.message : caida('guardar. Reintentá.');
 		} finally {
 			guardando = false;
 		}

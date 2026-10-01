@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component BloqueadosPage
 	 * @description Listas propias de bloqueados y silenciados con deshacer y toast.
@@ -57,7 +58,7 @@
 	<h1 class="font-display text-xl font-bold text-ink-900">Bloqueados y silenciados</h1>
 	<EstadoVista
 		cargando={cargando}
-		error={fallo ? 'No se pudo cargar la lista.' : null}
+		error={fallo ? caida('cargar la lista.') : null}
 		vacio={bloqueados.length === 0 && silenciados.length === 0}
 		tituloVacio="Nada por acá"
 		textoVacio="No bloqueaste ni silenciaste a nadie."

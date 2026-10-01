@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component CuentaPage
 	 * @description Ajustes mínimos de la cuenta (AUTH-11 + AUTH-12): cambiar clave, email,
@@ -31,7 +32,7 @@
 			actual = '';
 			nueva = '';
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'No se pudo cambiar la clave');
+			toast.show('error', e instanceof Error ? e.message : caida('cambiar la clave'));
 		} finally {
 			enviando = null;
 		}
@@ -44,7 +45,7 @@
 			pasoEmail = 'confirmar';
 			toast.show('success', 'Te enviamos un código al email nuevo');
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'No se pudo pedir el cambio');
+			toast.show('error', e instanceof Error ? e.message : caida('pedir el cambio'));
 		} finally {
 			enviando = null;
 		}
@@ -73,7 +74,7 @@
 			toast.show('success', 'Teléfono cambiado');
 			telefono = '';
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'No se pudo cambiar el teléfono');
+			toast.show('error', e instanceof Error ? e.message : caida('cambiar el teléfono'));
 		} finally {
 			enviando = null;
 		}
@@ -100,7 +101,7 @@
 			toast.show('success', 'Tu cuenta se elimina en 30 días. Si volvés a entrar, se restaura.');
 			await goto('/feed');
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'No se pudo dar de baja');
+			toast.show('error', e instanceof Error ? e.message : caida('dar de baja'));
 		} finally {
 			enviando = null;
 		}

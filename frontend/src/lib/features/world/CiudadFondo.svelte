@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component CiudadFondo
 	 * @description Capa fina sobre camara/zoom/hitTest/dibujo/cacheFotos/cargaZonas:
@@ -391,7 +392,7 @@
 				const base = new Set(parcelas.map((p) => p.username));
 				extraZonas = todas.filter((p) => !base.has(p.username));
 			} catch {
-				if (!ctrl.signal.aborted) errorZona = 'No se pudo cargar esta zona.';
+				if (!ctrl.signal.aborted) errorZona = caida('cargar esta zona.');
 			} finally {
 				if (!ctrl.signal.aborted) cargandoZona = false;
 			}

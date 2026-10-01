@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component MisDatos
 	 * @description Editor de datos propios: foto, bio de 280 y pares
@@ -96,7 +97,7 @@
 	// la dibuja. Si falla, la foto anterior queda intacta en el backend.
 	const guardarFoto = createAction((url: string) => worldApi.guardarFoto(url), {
 		ok: 'Tu foto quedó guardada',
-		fallback: 'No se pudo guardar tu foto',
+		fallback: caida('guardar tu foto'),
 		onDone: () => onguardado?.()
 	});
 
@@ -104,7 +105,7 @@
 	// vacía la borra). Si falla, la bio anterior queda intacta.
 	const guardarBio = createAction((texto: string) => worldApi.guardarBio(texto), {
 		ok: 'Tu bio quedó guardada',
-		fallback: 'No se pudo guardar tu bio',
+		fallback: caida('guardar tu bio'),
 		onDone: () => onguardado?.()
 	});
 </script>

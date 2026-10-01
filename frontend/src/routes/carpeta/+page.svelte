@@ -4,6 +4,7 @@ RESPONSIBILITY: Orquestar portada, índice, secciones y búsqueda local con pagi
 MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga PDF.
 -->
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	import { onMount } from 'svelte';
 	import { browser } from '$app/environment';
 	import { SECCIONES } from '$lib/features/carpeta/contenido';
@@ -137,7 +138,7 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 	</p>
 	{#if fallo}
 		<p role="alert" class="doc-aviso">
-			No se pudo paginar el documento: la impresión está deshabilitada. Reintentá cargar /carpeta.
+			{caida('paginar el documento: la impresión está deshabilitada. Reintentá cargar /carpeta')}
 		</p>
 	{/if}
 	<div id="carpeta-origen" hidden={paginado}>

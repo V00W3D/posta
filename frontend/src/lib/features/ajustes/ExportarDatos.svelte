@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component ExportarDatos
 	 * @description Sección Datos de /ajustes (PRIV-03): pide la copia de datos
@@ -27,7 +28,7 @@
 			if (e instanceof ApiError && e.status === 403) error = 'La contraseña no coincide.';
 			else if (e instanceof ApiError && e.status === 429)
 				error = 'Ya pediste tu copia hoy. Volvé mañana.';
-			else error = 'No se pudo generar tu copia. Reintentá.';
+			else error = caida('generar tu copia. Reintentá.');
 		} finally {
 			pidiendo = false;
 		}

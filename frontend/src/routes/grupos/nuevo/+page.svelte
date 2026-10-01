@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component GruposNuevoPage
 	 * @description Crear grupo (UI-15): tarjeta central de 560 px (nombre,
@@ -95,7 +96,7 @@
 			creado = { slug: r.slug, plot };
 			toast.show('success', 'Grupo creado');
 		} catch (e) {
-			error = e instanceof Error ? e.message : 'No se pudo crear el grupo. Reintentá.';
+			error = e instanceof Error ? e.message : caida('crear el grupo. Reintentá.');
 		} finally {
 			creando = false;
 		}

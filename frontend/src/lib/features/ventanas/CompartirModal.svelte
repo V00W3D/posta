@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component CompartirModal
 	 * @description Ventana de compartir (UI-20): vista previa del papelito,
@@ -32,7 +33,7 @@
 	// Si falla, el usuario igual ve el campo para copiarlo a mano.
 	async function copiar() {
 		const ok = await copiarAlPortapapeles(enlace);
-		toast.show(ok ? 'success' : 'error', ok ? 'Enlace copiado' : 'No se pudo copiar');
+		toast.show(ok ? 'success' : 'error', ok ? 'Enlace copiado' : caida('copiar'));
 	}
 
 	// Propósito: abre el menú nativo (celular); si falla o se cancela, no avisa.

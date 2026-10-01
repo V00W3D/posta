@@ -20,6 +20,19 @@ export const VACIOS = {
 } as const;
 export type ClaveVacio = keyof typeof VACIOS;
 export const ERRORES = { red: ERROR_RED, carga: ERROR_CARGA, noEncontrado: VACIO_404 } as const;
+/** Error genérico de red del cliente HTTP: sin tecnicismos, con voseo. */
+export const ERROR_SERVIDOR = 'No se pudo conectar con el servidor';
+/**
+ * Propósito: frasear cualquier fallo de acción con la voz de la app.
+ * Decide el texto ("No se pudo <accion>") para que ningún componente
+ * escriba el prefijo a mano; si la redacción cambia, cambia acá.
+ * Si falla (acción vacía), devuelve el genérico de carga.
+ */
+export function caida(accion: string): string {
+	const a = accion.trim();
+	if (!a) return ERROR_CARGA;
+	return `No se pudo ${a}`;
+}
 /** Mensaje de error para login/registro según status; nunca incluye "Error 500". */
 export function mensajeErrorAuth(status: number): string {
 	if (status === 429) return 'Demasiados intentos, esperá e intentá de nuevo.';

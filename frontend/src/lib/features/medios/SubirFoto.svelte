@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component SubirFoto
 	 * @description Elige un archivo, lo recorta en vista previa cuadrada,
@@ -44,7 +45,7 @@
 			onchange(m.url);
 			toast.show('success', 'Foto subida');
 		} catch (err) {
-			toast.show('error', err instanceof ApiError ? err.message : 'No se pudo subir');
+			toast.show('error', err instanceof ApiError ? err.message : caida('subir'));
 		} finally {
 			subiendo = false;
 			if (input) input.value = '';

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component VerifyPage
 	 * @description Verificación en 2 pasos (UI-04): tarjeta 440px con 6 casillas,
@@ -126,7 +127,7 @@
 				cooldown = 60;
 				error = 'Demasiados intentos. Esperá e intentá de nuevo.';
 			} else {
-				marcarError(err instanceof Error ? err.message : 'No se pudo pedir el código, reintentá.');
+				marcarError(err instanceof Error ? err.message : caida('pedir el código, reintentá.'));
 			}
 		} finally {
 			cargandoPedir = false;

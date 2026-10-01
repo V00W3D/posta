@@ -21,6 +21,7 @@
  */
 
 import { browser } from '$app/environment';
+import { caida } from '$lib/voz/mensajes';
 import { session } from '$lib/stores/session.svelte';
 
 /** Error HTTP tipado: mensaje + status (0 = red) + código, campo y request-id del backend. */
@@ -192,10 +193,10 @@ async function request<T>(path: string, init: RequestOptions = {}, body?: unknow
 			try {
 				res = await doFetch(path, init, body);
 			} catch {
-				throw new ApiError('No se pudo conectar con el servidor', 0);
+				throw new ApiError(caida('conectar con el servidor'), 0);
 			}
 		} else {
-			throw new ApiError('No se pudo conectar con el servidor', 0);
+			throw new ApiError(caida('conectar con el servidor'), 0);
 		}
 	}
 	// Reintento transitorio GET (R15/R16): 503 con 300ms; 429 solo con Retry-After.
@@ -204,7 +205,7 @@ async function request<T>(path: string, init: RequestOptions = {}, body?: unknow
 		try {
 			res = await doFetch(path, init, body);
 		} catch {
-			throw new ApiError('No se pudo conectar con el servidor', 0);
+			throw new ApiError(caida('conectar con el servidor'), 0);
 		}
 	} else if ((init.method ?? 'GET').toUpperCase() === 'GET' && res.status === 429) {
 		const retardo = retardoReintento429(res.headers.get('Retry-After'));
@@ -213,7 +214,7 @@ async function request<T>(path: string, init: RequestOptions = {}, body?: unknow
 			try {
 				res = await doFetch(path, init, body);
 			} catch {
-				throw new ApiError('No se pudo conectar con el servidor', 0);
+				throw new ApiError(caida('conectar con el servidor'), 0);
 			}
 		}
 	}
@@ -254,7 +255,7 @@ export const http = {
 				credentials: 'include'
 			});
 		} catch {
-			throw new ApiError('No se pudo conectar con el servidor', 0);
+			throw new ApiError(caida('conectar con el servidor'), 0);
 		}
 		if (!res.ok) {
 			const err = await toApiError(res);

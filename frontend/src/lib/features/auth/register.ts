@@ -4,6 +4,7 @@
 // MAIN OPERATION: armarRegistro + describirErrorRegistro (sin DOM ni fetch).
 
 import { comaALista } from '$lib/utils/forms';
+import { caida } from '$lib/voz/mensajes';
 import { CUENTA_LIMITS } from 'posta-shared';
 import type { RegisterInput } from '$lib/features/auth/api';
 import { ApiError } from '$lib/core/http';
@@ -69,14 +70,14 @@ export function describirErrorRegistro(e: unknown): ErrorRegistro {
 			return { campo, mensaje: 'Ese nombre de usuario ya está ocupado.' };
 		if (campo === 'email')
 			return { campo, mensaje: 'Ese email ya tiene cuenta. Probá con otro o iniciá sesión.' };
-		const mensaje = e instanceof Error ? e.message : 'No se pudo crear tu cuenta.';
+		const mensaje = e instanceof Error ? e.message : caida('crear tu cuenta.');
 		return { campo, mensaje };
 	}
 	if (e instanceof ApiError && e.status === 400 && e.field) {
 		const campo = normalizarCampo(e.field);
 		return { campo, mensaje: e.message };
 	}
-	const mensaje = e instanceof Error ? e.message : 'No se pudo crear tu cuenta.';
+	const mensaje = e instanceof Error ? e.message : caida('crear tu cuenta.');
 	return { campo: null, mensaje };
 }
 

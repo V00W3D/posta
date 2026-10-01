@@ -5,6 +5,7 @@ RESPONSIBILITY: Lógica de adhesiones/guardado/reporte y delega el dibujo a Pape
 MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 -->
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component FeedCard
 	 * @description Adaptador fino: estado y acciones del feed sobre `Papelito`.
@@ -96,7 +97,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 			}
 			onadherir?.();
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'No se pudo registrar');
+			toast.show('error', e instanceof Error ? e.message : caida('registrar'));
 		}
 	}
 
@@ -127,7 +128,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 			toast.show('success', valor ? 'Marcada disponible' : 'Marcada no disponible');
 			onadherir?.();
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'No se pudo cambiar');
+			toast.show('error', e instanceof Error ? e.message : caida('cambiar'));
 		} finally {
 			cambiandoDisponible = false;
 		}
@@ -140,7 +141,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 			toast.show('success', 'Posta resuelta');
 			onresolver?.();
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'No se pudo resolver');
+			toast.show('error', e instanceof Error ? e.message : caida('resolver'));
 		}
 	}
 
@@ -156,7 +157,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 			posta.guardada = !posta.guardada;
 			onguardar?.();
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'No se pudo guardar');
+			toast.show('error', e instanceof Error ? e.message : caida('guardar'));
 		}
 	}
 
@@ -166,7 +167,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 		try {
 			if (typeof navigator.share === 'function') await navigator.share({ url });
 			else if (await copiarAlPortapapeles(url)) toast.show('success', 'Enlace copiado');
-			else toast.show('error', 'No se pudo copiar el enlace');
+			else toast.show('error', caida('copiar el enlace'));
 		} catch {
 			// El usuario cerró el diálogo: no es un error.
 		}
@@ -182,7 +183,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 			onresolver?.();
 		} catch (e) {
 			borrandose = false;
-			toast.show('error', e instanceof Error ? e.message : 'No se pudo borrar');
+			toast.show('error', e instanceof Error ? e.message : caida('borrar'));
 		}
 	}
 

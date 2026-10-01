@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component Page
 	 * @description Pantalla de avisos por zonas (UI-12): AI título, AC pestañas,
@@ -77,7 +78,7 @@
 				await avisos.actualizar();
 				await recurso.reload();
 			} catch {
-				toast.show('error', 'No se pudo marcar como leída');
+				toast.show('error', caida('marcar como leída'));
 			}
 		}
 		await goto(destinoAviso(n));
@@ -89,7 +90,7 @@
 			await avisos.actualizar();
 			await recurso.reload();
 		} catch {
-			toast.show('error', 'No se pudo marcar todo como leído');
+			toast.show('error', caida('marcar todo como leído'));
 		}
 	}
 
@@ -99,7 +100,7 @@
 			await avisos.actualizar();
 			await recurso.reload();
 		} catch {
-			toast.show('error', 'No se pudo marcar como leída');
+			toast.show('error', caida('marcar como leída'));
 		}
 	}
 

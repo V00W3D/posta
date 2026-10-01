@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component SesionesPage
 	 * @description Sesiones activas del usuario agrupadas por familia: navegador/SO,
@@ -48,7 +49,7 @@
 			if (r.actual) salirComoLogout();
 			else sesiones = sesiones.filter((x) => x.family_id !== s.family_id);
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'No se pudo cerrar la sesión');
+			toast.show('error', e instanceof Error ? e.message : caida('cerrar la sesión'));
 		} finally {
 			cerrando = null;
 		}

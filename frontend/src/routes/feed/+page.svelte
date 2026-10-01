@@ -5,6 +5,7 @@ RESPONSIBILITY: Layout del feed: masthead, tabs+orden, tablón masonry 2×360px,
 MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserva el scroll
 -->
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component Page
 	 * @description Feed UI-07: AI título+regla, AC Todo·Siguiendo+orden, AD
@@ -117,7 +118,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 				}
 			}
 		} catch (e) {
-			errorFeed = e instanceof Error ? e.message : 'No se pudo cargar el feed';
+			errorFeed = e instanceof Error ? e.message : caida('cargar el feed');
 		} finally {
 			cargando = false;
 			trayendoMas = false;
@@ -190,7 +191,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 			toast.show('success', `Ahora seguís a @${username}`);
 			sugeridas = sugeridas.filter((s) => s.username !== username);
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'No se pudo seguir');
+			toast.show('error', e instanceof Error ? e.message : caida('seguir'));
 		}
 	}
 

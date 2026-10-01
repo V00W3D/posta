@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component AccountRecoveryPage
 	 * @description Pantalla 1 del recupero (UI-05): pide el enlace al email
@@ -34,7 +35,7 @@
 			await recoveryApi.pedir(email.trim());
 			enviado = true;
 		} catch {
-			error = 'No se pudo pedir el enlace, probá de nuevo.';
+			error = caida('pedir el enlace, probá de nuevo.');
 		} finally {
 			cargando = false;
 		}

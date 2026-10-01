@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Subir un archivo y devolver {id, url, url_mini}.
 // MAIN OPERATION: subirMedio envía el FormData con credentials.
 import { ApiError, BASE_URL } from '$lib/core/http';
+import { caida } from '$lib/voz/mensajes';
 
 export interface MedioSubido {
 	id: string;
@@ -22,7 +23,7 @@ export async function subirMedio(archivo: File): Promise<MedioSubido> {
 	try {
 		res = await fetch(`${BASE_URL}/medios`, { method: 'POST', body: form, credentials: 'include' });
 	} catch {
-		throw new ApiError('No se pudo conectar con el servidor', 0);
+		throw new ApiError(caida('conectar con el servidor'), 0);
 	}
 	if (!res.ok) {
 		let message = `Error del servidor (${res.status})`;

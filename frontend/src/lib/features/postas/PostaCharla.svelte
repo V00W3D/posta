@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component PostaCharla
 	 * @description Sección "Charla" del detalle: feed cronológico de mensajes
@@ -59,7 +60,7 @@
 			total = mensajes.length;
 			errorCarga = '';
 		} catch (e) {
-			errorCarga = e instanceof Error ? e.message : 'No se pudo cargar la charla';
+			errorCarga = e instanceof Error ? e.message : caida('cargar la charla');
 		} finally {
 			cargando = false;
 		}
@@ -76,7 +77,7 @@
 			mensajes = [...prev, ...mensajes];
 			hayMas = prev.length >= PAGE;
 		} catch (e) {
-			errorCarga = e instanceof Error ? e.message : 'No se pudo cargar la charla';
+			errorCarga = e instanceof Error ? e.message : caida('cargar la charla');
 		}
 	}
 
@@ -89,7 +90,7 @@
 			mensajes = mensajes.map((x) => (x.id === m.id ? upd : x));
 			editandoId = null;
 		} catch (e) {
-			errorEnvio = e instanceof Error ? e.message : 'No se pudo editar';
+			errorEnvio = e instanceof Error ? e.message : caida('editar');
 		}
 	}
 
@@ -110,7 +111,7 @@
 			await mensajesApi.borrar(posta.id, m.id);
 			mensajes = mensajes.filter((x) => x.id !== m.id);
 		} catch (e) {
-			errorEnvio = e instanceof Error ? e.message : 'No se pudo borrar';
+			errorEnvio = e instanceof Error ? e.message : caida('borrar');
 		}
 	}
 
@@ -147,7 +148,7 @@
 				m.id === optimista.id ? { ...m, pendiente: false, fallo: true } : m
 			);
 			texto = cuerpo;
-			errorEnvio = e instanceof Error ? e.message : 'No se pudo enviar';
+			errorEnvio = e instanceof Error ? e.message : caida('enviar');
 		} finally {
 			enviando = false;
 		}

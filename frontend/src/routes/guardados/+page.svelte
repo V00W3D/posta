@@ -17,7 +17,7 @@
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import { ERRORES } from '$lib/voz/mensajes';
+	import { ERRORES, caida } from '$lib/voz/mensajes';
 	import type { Posta } from '$lib/domain/posta';
 	import { filtrarGuardados, ordenarGuardados, vencenPronto, type OrdenGuardados } from './guardados';
 
@@ -97,7 +97,7 @@
 			await postasApi.desguardar(p.id);
 			registrarQuitada({ ...p, guardada: false });
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'No se pudo quitar');
+			toast.show('error', e instanceof Error ? e.message : caida('quitar'));
 		}
 	}
 
@@ -121,7 +121,7 @@
 			copia.splice(Math.min(q.indice, copia.length), 0, repuesta);
 			lista = copia;
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'No se pudo deshacer');
+			toast.show('error', e instanceof Error ? e.message : caida('deshacer'));
 		}
 	}
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component GrupoPage
 	 * @description Grupo por zonas (UI-15): AI Volver / AD unirse+⋯, CI
@@ -162,11 +163,11 @@
 			return;
 		}
 		if (!membresia)
-			return correr(() => worldApi.solicitarGrupo(slug), 'Solicitud enviada', 'No se pudo enviar la solicitud');
+			return correr(() => worldApi.solicitarGrupo(slug), 'Solicitud enviada', caida('enviar la solicitud'));
 		if (membresia.estado === 'invitado')
-			return correr(() => worldApi.aceptarInvitacion(slug), 'Bienvenidx al grupo', 'No se pudo aceptar');
+			return correr(() => worldApi.aceptarInvitacion(slug), 'Ya sos parte del grupo', caida('aceptar'));
 		if (membresia.estado === 'activo')
-			return correr(() => worldApi.salirGrupo(slug), 'Saliste del grupo', 'No se pudo salir');
+			return correr(() => worldApi.salirGrupo(slug), 'Saliste del grupo', caida('salir'));
 	}
 
 	// Propósito: compartir copia el enlace; si falla, avisa sin romper nada.
@@ -176,7 +177,7 @@
 			await navigator.clipboard.writeText(url);
 			toast.show('success', 'Enlace copiado');
 		} catch {
-			toast.show('error', 'No se pudo copiar el enlace');
+			toast.show('error', caida('copiar el enlace'));
 		}
 	}
 
@@ -210,7 +211,7 @@
 {:else}
 	<EstadoVista
 		cargando={false}
-		error={falloRed ? 'No se pudo cargar el grupo. Revisá tu conexión y probá de nuevo.' : null}
+		error={falloRed ? caida('cargar el grupo. Revisá tu conexión y probá de nuevo.') : null}
 		vacio={noExiste || !grupo}
 		tituloVacio="Acá no hay ningún grupo"
 		textoVacio="Puede que lo hayan dado de baja o que esté mal escrito. Revisá el nombre o recorré el mapa."
@@ -243,7 +244,7 @@
 											class="block min-h-[44px] w-full cursor-pointer rounded px-3 py-2 text-left text-body font-semibold text-danger hover:bg-danger hover:text-white"
 											onclick={() => {
 												menuMiembro = false;
-												correr(() => worldApi.salirGrupo(slug), 'Saliste del grupo', 'No se pudo salir');
+												correr(() => worldApi.salirGrupo(slug), 'Saliste del grupo', caida('salir'));
 											}}
 										>
 											Salir del grupo
@@ -412,7 +413,7 @@
 																								.rolDe(slug, m.username, m.rol === 'admin' ? 'miembro' : 'admin')
 																								.then(() => cargarMiembros()),
 																						'Rol cambiado',
-																						'No se pudo cambiar el rol'
+																						caida('cambiar el rol')
 																					)
 																			}
 																		]
@@ -424,7 +425,7 @@
 																		correr(
 																			() => worldApi.quitarDe(slug, m.username).then(() => cargarMiembros()),
 																			'Miembro quitadx',
-																			'No se pudo quitar'
+																			caida('quitar')
 																		)
 																}
 															]}
@@ -434,14 +435,14 @@
 														<Button
 															variant="brand"
 															disabled={accionando}
-															onclick={() => correr(() => worldApi.aceptarA(slug, m.username).then(() => cargarMiembros()), 'Aceptadx', 'No se pudo aceptar')}
+															onclick={() => correr(() => worldApi.aceptarA(slug, m.username).then(() => cargarMiembros()), 'Aceptado', caida('aceptar'))}
 														>
 															Aceptar
 														</Button>
 														<Button
 															variant="ghost"
 															disabled={accionando}
-															onclick={() => correr(() => worldApi.rechazarA(slug, m.username).then(() => cargarMiembros()), 'Rechazadx', 'No se pudo rechazar')}
+															onclick={() => correr(() => worldApi.rechazarA(slug, m.username).then(() => cargarMiembros()), 'Rechazado', caida('rechazar'))}
 														>
 															Rechazar
 														</Button>
@@ -531,7 +532,7 @@
 						<div class="mt-2">
 							<SubirFoto value={fotoGrupo} onchange={(u) => (fotoGrupo = u)} />
 							<div class="mt-2">
-								<Button variant="secondary" disabled={accionando} onclick={() => correr(() => worldApi.fotoGrupo(slug, fotoGrupo).then(() => cargar()), 'Foto del grupo guardada', 'No se pudo guardar la foto')}>Guardar foto</Button>
+								<Button variant="secondary" disabled={accionando} onclick={() => correr(() => worldApi.fotoGrupo(slug, fotoGrupo).then(() => cargar()), 'Foto del grupo guardada', caida('guardar la foto'))}>Guardar foto</Button>
 							</div>
 						</div>
 						<form
@@ -547,7 +548,7 @@
 												return cargarMiembros();
 											}),
 										'Invitación enviada',
-										'No se pudo invitar'
+										caida('invitar')
 									);
 							}}
 						>
@@ -561,7 +562,7 @@
 								onsubmit={(e) => {
 									e.preventDefault();
 									const n = transferirNombre.trim();
-									if (n) correr(() => worldApi.transferirGrupo(slug, n), 'Propiedad transferida', 'No se pudo transferir');
+									if (n) correr(() => worldApi.transferirGrupo(slug, n), 'Propiedad transferida', caida('transferir'));
 								}}
 							>
 								<label class="sr-only" for="transferir-nombre">Transferir propiedad a</label>

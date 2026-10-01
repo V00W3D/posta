@@ -28,7 +28,7 @@ describe('DIS-06: voz única en archivo de mensajes', () => {
 		expect(ERROR_CARGA).toBe('No pudimos cargar esto');
 		expect(Object.keys(VACIOS)).toEqual(['feed', 'mapa', 'mensajes', 'avisos', 'guardados', 'privado']);
 	});
-	it('ningún componente escribe "Error 500" a mano', () => {
+	it('ningún componente escribe "Error 500" ni "No se pudo" a mano', () => {
 		const raiz = join(process.cwd(), 'src');
 		const archivos = listar(raiz).filter((p) => !p.includes('tests/') && !p.includes('voz/mensajes'));
 		const malos: string[] = [];
@@ -37,8 +37,17 @@ describe('DIS-06: voz única en archivo de mensajes', () => {
 			if (/Error 500/.test(t)) malos.push(p);
 			if (/No pudimos cargar esto/.test(t) && !p.endsWith('EstadoVista.svelte') && !p.includes('voz/mensajes'))
 				malos.push(p + ' (literal de error a mano)');
+			const sinCaida = t.replace(/caida\('[^']*'\)/g, '');
+			const m = sinCaida.match(/['"`]No se pudo [^'"`]+['"`]|No pudimos [a-záéíóúñ]+/);
+			if (m) malos.push(`${p} (literal a mano: ${m[0].slice(0, 60)})`);
+			if (/Bienvenidx|Aceptadx|Rechazadx/.test(t)) malos.push(`${p} (lenguaje con x, no rioplatense)`);
 		}
 		expect(malos).toEqual([]);
+	});
+	it('caida() frasea con la voz de la app', async () => {
+		const { caida } = await import('$lib/voz/mensajes');
+		expect(caida('cargar la lista')).toBe('No se pudo cargar la lista');
+		expect(caida('  ')).toBe('No pudimos cargar esto');
 	});
 	it('marca presente y sin COMPLETAR', () => {
 		for (const f of ['static/favicon.svg', 'static/apple-touch-icon.svg', 'static/manifest.webmanifest', 'static/social.svg', 'static/icon-192.svg', 'static/icon-512.svg']) {

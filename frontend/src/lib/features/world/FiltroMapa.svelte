@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component FiltroMapa
 	 * @description Filtro SOLO del mapa: selector de clave (GET /mapa/claves)
@@ -36,7 +37,7 @@
 			const lote = await worldApi.valoresMapa(clave);
 			if (claveElegida === clave) valores = lote;
 		} catch (e) {
-			if (claveElegida === clave) errorValores = e instanceof Error ? e.message : 'No se pudo cargar';
+			if (claveElegida === clave) errorValores = e instanceof Error ? e.message : caida('cargar');
 		} finally {
 			if (claveElegida === clave) trayendoValores = false;
 		}

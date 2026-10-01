@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component EditarPerfil
 	 * @description Editor de foto, bio y nombres propios con vista previa,
@@ -65,7 +66,7 @@
 				apellidos = (n.last_names ?? []).join(', ');
 			}
 		} catch {
-			toast.show('error', 'No se pudo cargar tu perfil');
+			toast.show('error', caida('cargar tu perfil'));
 		} finally {
 			cargando = false;
 		}
@@ -100,7 +101,7 @@
 			});
 			toast.show('success', 'Perfil guardado');
 		} catch (e) {
-			toast.show('error', e instanceof ApiError ? e.message : 'No se pudo guardar');
+			toast.show('error', e instanceof ApiError ? e.message : caida('guardar'));
 		} finally {
 			guardando = false;
 		}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component ReportarModal
 	 * @description Modal único de reporte (UI-20): radios de motivo con una
@@ -67,7 +68,7 @@
 			await reportesApi.reportar(objetoTipo, objetoId, motivo, detalle.trim() || undefined);
 			exito = true;
 		} catch (e) {
-			error = e instanceof Error ? e.message : 'No se pudo enviar el reporte.';
+			error = e instanceof Error ? e.message : caida('enviar el reporte.');
 			toast.show('error', error);
 		} finally {
 			enviando = false;

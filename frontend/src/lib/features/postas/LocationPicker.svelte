@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component LocationPicker
 	 * @description Mapa para seleccionar ubicación: click → marcador → verificación
@@ -66,7 +67,7 @@
 		error: {
 			icono: 'TriangleAlert',
 			clase: 'text-warning',
-			texto: 'No se pudo verificar — revisá tu conexión',
+			texto: caida('verificar — revisá tu conexión'),
 			gira: false
 		}
 	};

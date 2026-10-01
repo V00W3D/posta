@@ -15,7 +15,7 @@
 	import { masDelAutor, migasDe, parecidas, redireccionLogin } from '$lib/features/postas/detalle';
 	import { session } from '$lib/stores/session.svelte';
 	import Papelito from '$lib/features/postas/Papelito.svelte';
-	import { ERRORES } from '$lib/voz/mensajes';
+	import { ERRORES, caida } from '$lib/voz/mensajes';
 	import ReportarModal from '$lib/features/postas/ReportarModal.svelte';
 	import { categorias } from '$lib/stores/categorias.svelte';
 	import { cargarLeaflet, iconoMarcador } from '$lib/features/mapa/leaflet';
@@ -120,7 +120,7 @@
 				conteos = { ...conteos, [tipo]: (conteos[tipo] ?? 0) + 1 };
 			}
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'No se pudo registrar');
+			toast.show('error', e instanceof Error ? e.message : caida('registrar'));
 		}
 	}
 
@@ -140,7 +140,7 @@
 			else await postasApi.guardar(posta.id);
 			posta.guardada = !posta.guardada;
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'No se pudo guardar');
+			toast.show('error', e instanceof Error ? e.message : caida('guardar'));
 		}
 	}
 
@@ -152,7 +152,7 @@
 			toast.show('success', `${verboResolver(posta.categoria)} — listo`);
 			await detalle.reload();
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'No se pudo resolver');
+			toast.show('error', e instanceof Error ? e.message : caida('resolver'));
 		}
 	}
 
@@ -174,7 +174,7 @@
 			await goto('/feed');
 		} catch (e) {
 			borrandose = false;
-			toast.show('error', e instanceof Error ? e.message : 'No se pudo borrar');
+			toast.show('error', e instanceof Error ? e.message : caida('borrar'));
 		}
 	}
 
@@ -182,7 +182,7 @@
 	async function copiarEnlace() {
 		if (!posta) return;
 		const ok = await copiarAlPortapapeles(urlDeCompartir(posta.id));
-		toast.show(ok ? 'success' : 'error', ok ? 'Enlace copiado' : 'No se pudo copiar el enlace');
+		toast.show(ok ? 'success' : 'error', ok ? 'Enlace copiado' : caida('copiar el enlace'));
 	}
 
 	// Propósito: abrir el menú nativo (celular); si no existe, cae al copiado.

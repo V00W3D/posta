@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component MensajesPage
 	 * @description Bandeja + hilo de directos (UI-13/SOC-05): buscador,
@@ -133,7 +134,7 @@
 			if (e instanceof ApiError && e.status === 403) noAcepta = true;
 			else {
 				fallidos = [...fallidos, { cuerpo: texto }];
-				toast.show('error', 'No se pudo enviar. Reintentá.');
+				toast.show('error', caida('enviar. Reintentá.'));
 			}
 		} finally {
 			enviando = false;
@@ -164,7 +165,7 @@
 			movilEnChat = false;
 			await cargarBandeja();
 		} catch {
-			toast.show('error', 'No se pudo rechazar');
+			toast.show('error', caida('rechazar'));
 		}
 	}
 
@@ -179,7 +180,7 @@
 			menuAbierto = false;
 			await cargarBandeja();
 		} catch {
-			toast.show('error', 'No se pudo bloquear');
+			toast.show('error', caida('bloquear'));
 		}
 	}
 
@@ -190,7 +191,7 @@
 			menuAbierto = false;
 			await cargarBandeja();
 		} catch {
-			toast.show('error', 'No se pudo silenciar');
+			toast.show('error', caida('silenciar'));
 		}
 	}
 
@@ -204,7 +205,7 @@
 			menuAbierto = false;
 			await cargarBandeja();
 		} catch {
-			toast.show('error', 'No se pudo borrar');
+			toast.show('error', caida('borrar'));
 		}
 	}
 
@@ -223,7 +224,7 @@
 		} catch (e) {
 			if (e instanceof ApiError && e.status === 403) toast.show('error', 'No podés enviar mensajes a esta persona.');
 			else if (e instanceof ApiError && e.status === 404) toast.show('error', 'Esa cuenta no existe.');
-			else toast.show('error', 'No se pudo enviar. Reintentá.');
+			else toast.show('error', caida('enviar. Reintentá.'));
 		} finally {
 			enviando = false;
 		}
@@ -312,7 +313,7 @@
 			<div class="min-h-0 flex-1 overflow-y-auto">
 				<EstadoVista
 					cargando={cargando}
-					error={falloCarga ? 'No se pudo cargar la bandeja.' : null}
+					error={falloCarga ? caida('cargar la bandeja.') : null}
 					vacio={visibles.length === 0}
 					tituloVacio={pestana === 'solicitudes' ? 'Sin solicitudes' : 'Todavía no hablaste con nadie.'}
 					textoVacio={pestana === 'solicitudes' ? 'Cuando alguien nuevo te escriba, aparece acá.' : 'Tocá Nuevo para empezar una conversación.'}

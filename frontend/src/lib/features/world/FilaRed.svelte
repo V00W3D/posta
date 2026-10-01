@@ -5,6 +5,7 @@
   silenciar, bloquear).
 -->
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	import { worldApi, type RenglonRed } from '$lib/features/world/api';
 	import BotonSeguir from '$lib/features/world/BotonSeguir.svelte';
 	import EmpresaBadge from '$lib/features/world/EmpresaBadge.svelte';
@@ -52,7 +53,7 @@
 			else await worldApi.rechazarSolicitud(fila.username);
 			onresuelta?.(fila.username, aceptada);
 		} catch {
-			toast.show('error', 'No se pudo responder la solicitud. Reintentá.');
+			toast.show('error', caida('responder la solicitud. Reintentá.'));
 		} finally {
 			enviando = false;
 		}
@@ -124,7 +125,7 @@
 									accionar(
 										() => worldApi.marcarCercano(fila.username),
 										`${fila.username} es cercano.`,
-										'No se pudo marcar como cercano.'
+										caida('marcar como cercano.')
 									)}>Marcar como cercano</button
 							>
 							<button
@@ -135,7 +136,7 @@
 									accionar(
 										() => worldApi.silenciarA(fila.username),
 										`Silenciaste a ${fila.username}.`,
-										'No se pudo silenciar.'
+										caida('silenciar.')
 									)}>Silenciar</button
 							>
 							<button
@@ -146,7 +147,7 @@
 									accionar(
 										() => worldApi.bloquearA(fila.username),
 										`Bloqueaste a ${fila.username}.`,
-										'No se pudo bloquear.'
+										caida('bloquear.')
 									)}>Bloquear</button
 							>
 						</div>

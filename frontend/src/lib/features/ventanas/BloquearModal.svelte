@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component BloquearModal
 	 * @description Ventana de bloqueo (UI-20): avatar y @usuario, lo que pasa
@@ -39,7 +40,7 @@
 			open = false;
 			toast.show('success', `Bloqueaste a @${username}`);
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'No se pudo bloquear.');
+			toast.show('error', e instanceof Error ? e.message : caida('bloquear.'));
 		} finally {
 			enviando = false;
 		}
@@ -55,7 +56,7 @@
 			open = false;
 			toast.show('success', `Silenciaste a @${username}`);
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'No se pudo silenciar.');
+			toast.show('error', e instanceof Error ? e.message : caida('silenciar.'));
 		} finally {
 			enviando = false;
 		}

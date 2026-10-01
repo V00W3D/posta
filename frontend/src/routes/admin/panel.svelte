@@ -5,6 +5,7 @@ RESPONSIBILITY: Una sola pantalla densa con tabs, filtros, tabla, detalle y acci
 MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+motivo
 -->
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component Panel
 	 * @description Panel admin sobrio (UI-17): AI título+tabs+buscador, CI filtros
@@ -204,7 +205,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 			modal = null;
 			await cargar();
 		} catch (e) {
-			errorModal = e instanceof Error ? e.message : 'No se pudo aplicar la acción';
+			errorModal = e instanceof Error ? e.message : caida('aplicar la acción');
 		} finally {
 			actuando = false;
 		}

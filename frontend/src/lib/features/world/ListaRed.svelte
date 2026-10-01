@@ -5,6 +5,7 @@
   candado ante lista privada ajena y vacío por pestaña.
 -->
 <script lang="ts">
+	import { caida } from '$lib/voz/mensajes';
 	import { worldApi, type RenglonRed } from '$lib/features/world/api';
 	import { filtrarRed, textoBuscadorRed } from '$lib/features/world/red';
 	import FilaRed from '$lib/features/world/FilaRed.svelte';
@@ -104,7 +105,7 @@
 	</div>
 	<EstadoVista
 		cargando={cargando && filas.length === 0}
-		error={fallo && filas.length === 0 ? 'No se pudo cargar la lista.' : null}
+		error={fallo && filas.length === 0 ? caida('cargar la lista.') : null}
 		vacio={filas.length === 0 && !cargando && !fallo}
 		tituloVacio="Lista vacía"
 		textoVacio={esPropia
