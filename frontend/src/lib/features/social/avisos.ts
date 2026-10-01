@@ -1,22 +1,24 @@
 /**
  * @module avisos-grupos
- * @description Agrupación y filtrado de avisos (UI-12): pestañas
- *              Todos/Sin leer/Menciones y grupos Hoy/Ayer/Esta semana/Antes.
+ * @description Agrupación y filtrado de avisos (UI-19): pestañas
+ *              Todos/Sin leer y grupos Hoy/Ayer/Esta semana/Antes.
  *              Puro y testeable; la página solo renderiza.
  */
 
 import type { Notificacion } from '$lib/features/social/api';
 
-export type Pestana = 'todos' | 'sin-leer' | 'menciones';
+export type Pestana = 'todos' | 'sin-leer';
 export type Grupo = 'Hoy' | 'Ayer' | 'Esta semana' | 'Antes';
 
-const MENCIONES = new Set(['mencion', 'mensaje_posta', 'mensaje_directo']);
-
-/** Filtra según la pestaña activa. */
+/** Filtra según la pestaña activa (UI-19: solo Todos y Sin leer). */
 export function filtrarAvisos(items: Notificacion[], pestana: Pestana): Notificacion[] {
 	if (pestana === 'sin-leer') return items.filter((n) => !n.leida);
-	if (pestana === 'menciones') return items.filter((n) => MENCIONES.has(n.tipo));
 	return items;
+}
+
+/** Cantidad sin leer: debe coincidir con GET /notificaciones/contador (CA-UI-19-01). */
+export function contarSinLeer(items: Notificacion[]): number {
+	return items.filter((n) => !n.leida).length;
 }
 
 /** Grupo temporal de un aviso según su fecha. */

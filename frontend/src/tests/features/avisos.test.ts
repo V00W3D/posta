@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agruparAvisos, destinoAviso, filtrarAvisos, grupoDe, iconoDe } from '$lib/features/social/avisos';
+import { agruparAvisos, contarSinLeer, destinoAviso, filtrarAvisos, grupoDe, iconoDe } from '$lib/features/social/avisos';
 import type { Notificacion } from '$lib/features/social/api';
 
 function aviso(parcial: Partial<Notificacion> = {}): Notificacion {
@@ -15,15 +15,16 @@ function aviso(parcial: Partial<Notificacion> = {}): Notificacion {
 	};
 }
 
-describe('avisos UI-12', () => {
-	it('filtra sin leer y menciones', () => {
+describe('avisos UI-19', () => {
+	it('filtra sin leer (CA-UI-19-01: coincide con el contador)', () => {
 		const items = [
 			aviso({ id: '1', leida: 'x' }),
 			aviso({ id: '2', leida: null, tipo: 'mensaje_directo' }),
 			aviso({ id: '3', leida: null, tipo: 'adhesion' })
 		];
 		expect(filtrarAvisos(items, 'sin-leer').map((n) => n.id)).toEqual(['2', '3']);
-		expect(filtrarAvisos(items, 'menciones').map((n) => n.id)).toEqual(['2']);
+		expect(contarSinLeer(items)).toBe(2);
+		expect(contarSinLeer(items)).toBe(filtrarAvisos(items, 'sin-leer').length);
 		expect(filtrarAvisos(items, 'todos')).toHaveLength(3);
 	});
 

@@ -2,9 +2,10 @@
 	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component Page
-	 * @description Pantalla de avisos por zonas (UI-12): AI título, AC pestañas,
-	 *              AD marcar todo + engranaje; CI avatar+icono, CC filas 72px
-	 *              agrupadas, CD acciones; BC carga; estados vacío/error/en-vivo.
+	 * @description Pantalla de avisos por zonas (UI-19): AI título, AC pestañas
+	 *              Todos/Sin leer, AD marcar todo + engranaje; CI avatar+icono,
+	 *              CC filas 72px agrupadas, CD acciones; BC carga de más;
+	 *              estados vacío/error/en-vivo.
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -45,8 +46,11 @@
 	let pestana = $state<Pestana>('todos');
 	let nuevos = $state(0);
 	let referencia = $state(0);
+	let items = $state<Notificacion[]>([]);
+	let hayMas = $state(false);
+	let cargandoMas = $state(false);
 
-	const filtrados = $derived(filtrarAvisos(recurso.data ?? [], pestana));
+	const filtrados = $derived(filtrarAvisos(items, pestana));
 	const grupos = $derived(agruparAvisos(filtrados));
 
 	onMount(() => {
@@ -66,8 +70,25 @@
 
 	async function cargar(): Promise<void> {
 		await recurso.load();
-		referencia = (recurso.data ?? []).length;
+		items = recurso.data ?? [];
+		hayMas = items.length >= PAGE;
+		referencia = items.length;
 		nuevos = 0;
+	}
+
+	async function cargarMas(): Promise<void> {
+		if (cargandoMas || !hayMas) return;
+		cargandoMas = true;
+		try {
+			const pagina = await notificacionesApi.listar(PAGE, items.length);
+			items = [...items, ...pagina];
+			hayMas = pagina.length >= PAGE;
+			referencia = items.length;
+		} catch {
+			toast.show('error', caida('cargar más avisos'));
+		} finally {
+			cargandoMas = false;
+		}
 	}
 
 	// Propósito: el aviso lleva al objeto y queda leído; si falla el marcado igual navega.
@@ -76,7 +97,7 @@
 			try {
 				await notificacionesApi.marcarLeida(n.id);
 				await avisos.actualizar();
-				await recurso.reload();
+				await cargar();
 			} catch {
 				toast.show('error', caida('marcar como leída'));
 			}
@@ -88,7 +109,7 @@
 		try {
 			await notificacionesApi.marcarTodas();
 			await avisos.actualizar();
-			await recurso.reload();
+			await cargar();
 		} catch {
 			toast.show('error', caida('marcar todo como leído'));
 		}
@@ -98,7 +119,7 @@
 		try {
 			await notificacionesApi.marcarLeida(n.id);
 			await avisos.actualizar();
-			await recurso.reload();
+			await cargar();
 		} catch {
 			toast.show('error', caida('marcar como leída'));
 		}
@@ -106,9 +127,7 @@
 
 	function verNuevos(): void {
 		nuevos = 0;
-		void recurso.reload().then(() => {
-			referencia = (recurso.data ?? []).length;
-		});
+		void cargar();
 	}
 
 	function titulo(n: Notificacion): string {
@@ -151,7 +170,7 @@
 	<div class="masthead-rule flex flex-wrap items-center gap-3">
 		<h1 class="text-display font-bold">Avisos</h1>
 		<nav aria-label="Filtrar avisos" class="mx-auto flex gap-1">
-			{#each [['todos', 'Todos'], ['sin-leer', 'Sin leer'], ['menciones', 'Menciones']] as [id, etiqueta]}
+			{#each [['todos', 'Todos'], ['sin-leer', 'Sin leer']] as [id, etiqueta]}
 				<button
 					type="button"
 					aria-pressed={pestana === id}
@@ -235,9 +254,14 @@
 			</ul>
 		{/each}
 		<!-- BC -->
-		<p class="mt-6 text-center text-caption text-ink-600">
-			{(recurso.data ?? []).length >= PAGE ? 'Hay más avisos' : 'No hay más avisos'}
-			({referencia} cargados)
-		</p>
+		{#if hayMas}
+			<div class="mt-6 text-center">
+				<button type="button" onclick={cargarMas} disabled={cargandoMas} class="min-h-[44px] rounded border border-ink-300 px-4 text-body">
+					{cargandoMas ? 'Cargando…' : 'Cargar más'}
+				</button>
+			</div>
+		{:else}
+			<p class="mt-6 text-center text-caption text-ink-600">No hay más avisos ({referencia} cargados)</p>
+		{/if}
 	</EstadoVista>
 </main>

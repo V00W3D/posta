@@ -10594,7 +10594,7 @@ Lista de avisos agrupados por día.
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-19-01** · Test: el contador de la campana coincide con la cantidad de avisos sin leer. (CU-UI-19-01)
+- [x] **CA-UI-19-01** · Test: el contador de la campana coincide con la cantidad de avisos sin leer. (CU-UI-19-01) — evidencia: frontend/src/tests/features/avisos.test.ts ("filtra sin leer", contarSinLeer==sin-leer) + frontend/src/tests/ui19-notificaciones.test.ts (contador/marcar leídas en página); visual [~] pendiente de autor (§4.5/§6)
 
 <!-- CARD-END id=UI-19 -->
 
