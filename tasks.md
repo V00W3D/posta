@@ -11566,11 +11566,11 @@ tipo: componente
 alcance: Ext
 horas: 0.5
 depende_de: [MOD-01, DIS-10]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -11602,7 +11602,7 @@ Modal de 440 px (hoja inferior en celular) con título «REPORTAR», lista de mo
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-36-01** · Test: sin motivo el botón está deshabilitado. (CU-UI-36-01)
+- [x] **CA-UI-36-01** · Test: sin motivo el botón está deshabilitado. (CU-UI-36-01) — evidencia: frontend/src/tests/features/ventanas/ventanas.test.ts "CA-UI-36-01" (puedeEnviarReporte('',false)=false; ReportarModal deshabilita con !puedeEnviarReporte)
 
 <!-- CARD-END id=UI-36 -->
 
@@ -11615,11 +11615,11 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-10]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:

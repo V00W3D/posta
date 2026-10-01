@@ -50,6 +50,12 @@ export function validarReporte(motivo: string, detalle: string): string | null {
 	return null;
 }
 
+/** El botón Enviar reporte solo habilita con motivo elegido y sin envío en curso (CA-UI-36-01). */
+export function puedeEnviarReporte(motivo: string, enviando: boolean): boolean {
+	if (enviando) return false;
+	return (MOTIVO_REPORTE as readonly string[]).includes(motivo);
+}
+
 /** El texto de confirmación coincide (comparación exacta, con trim). */
 export function textoConfirmacionOk(esperado: string | null, escrito: string): boolean {
 	if (!esperado) return true;

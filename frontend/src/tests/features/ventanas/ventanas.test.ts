@@ -9,6 +9,7 @@ import {
 	DETALLE_REPORTE_MAX,
 	motivosCubrenContrato,
 	validarReporte,
+	puedeEnviarReporte,
 	textoConfirmacionOk
 } from '$lib/features/ventanas/ventanas';
 
@@ -30,6 +31,13 @@ describe('ventanas UI-20', () => {
 		expect(validarReporte('spam', 'x'.repeat(DETALLE_REPORTE_MAX + 1))).not.toBeNull();
 		expect(validarReporte('spam', '')).toBeNull();
 		expect(validarReporte('otro', 'detalle')).toBeNull();
+	});
+
+	test('CA-UI-36-01: sin motivo el botón está deshabilitado', () => {
+		expect(puedeEnviarReporte('', false)).toBe(false);
+		expect(puedeEnviarReporte('spam', false)).toBe(true);
+		expect(puedeEnviarReporte('spam', true)).toBe(false);
+		expect(puedeEnviarReporte('invalido', false)).toBe(false);
 	});
 
 	test('textoConfirmacionOk: sin texto esperado siempre habilita', () => {

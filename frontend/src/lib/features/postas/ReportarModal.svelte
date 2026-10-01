@@ -19,7 +19,8 @@
 	import {
 		MOTIVOS_REPORTE_UI,
 		DETALLE_REPORTE_MAX,
-		validarReporte
+		validarReporte,
+		puedeEnviarReporte
 	} from '$lib/features/ventanas/ventanas';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -138,7 +139,7 @@
 				<Button variant="secondary" size="sm" type="button" disabled={enviando} onclick={cerrar}>
 					Cancelar
 				</Button>
-				<Button variant="brand" size="sm" type="submit" loading={enviando} disabled={enviando}>
+				<Button variant="brand" size="sm" type="submit" loading={enviando} disabled={!puedeEnviarReporte(motivo, enviando)}>
 					{enviando ? 'Enviando…' : 'Enviar reporte'}
 				</Button>
 			</div>
