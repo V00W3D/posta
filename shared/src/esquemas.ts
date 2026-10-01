@@ -71,6 +71,11 @@ export const EditarPostaInput = v.object({
 	zone: v.optional(v.string()),
 	lat: v.optional(rango(POSTA_LIMITS.lat.min, POSTA_LIMITS.lat.max, 'lat fuera de rango')),
 	lng: v.optional(rango(POSTA_LIMITS.lng.min, POSTA_LIMITS.lng.max, 'lng fuera de rango')),
+	precio: v.optional(v.pipe(v.string(), v.maxLength(POSTA_LIMITS.titulo.max, 'precio mide 1 a 120 caracteres'))),
+	lugar: v.optional(v.pipe(v.string(), v.maxLength(POSTA_LIMITS.titulo.max, 'lugar mide 1 a 120 caracteres'))),
+	flex_price: v.optional(v.unknown()),
+	disponible: v.optional(v.unknown()),
+	visibilidad: v.optional(v.string()),
 	estilo: v.optional(v.unknown())
 });
 

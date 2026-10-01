@@ -4035,7 +4035,7 @@ El autor (o quien actúa por el grupo) edita título, cuerpo, etiqueta, foto, pr
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-06-01** · Test: editar cada campo; sin cambios da 400; ajena da 403. (CU-POST-06-01)
+- [x] **CA-POST-06-01** · Test: editar cada campo; sin cambios da 400; ajena da 403. (CU-POST-06-01) — evidencia: backend/tests/post03-editar-borrar.test.ts, pruebas "edita cada campo, sin cambios 400, expone editada y updated_at" y "ajena da 403 al editar y al borrar" (TEST_PG_DB=posta_test, 4 pass)
 
 <!-- CARD-END id=POST-06 -->
 
