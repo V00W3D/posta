@@ -973,11 +973,11 @@ tipo: servicio
 alcance: Ext
 horas: 1.5
 depende_de: [FUND-03]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -1019,8 +1019,8 @@ Un servicio único registra y quita interacciones de un usuario sobre una posta 
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-16-01** · Test: interactuar dos veces crea una sola fila. (CU-FUND-16-01)
-- [ ] **CA-FUND-16-02** · Test: los conteos de 20 postas se calculan con una consulta. (CU-FUND-16-01)
+- [x] **CA-FUND-16-01** · Test: interactuar dos veces crea una sola fila. (CU-FUND-16-01) — evidencia: backend/tests/fund16-interacciones.test.ts, prueba "CA-FUND-16-01" (true/false + COUNT(*)=1)
+- [x] **CA-FUND-16-02** · Test: los conteos de 20 postas se calculan con una consulta. (CU-FUND-16-01) — evidencia: backend/tests/fund16-interacciones.test.ts, prueba "CA-FUND-16-02" (un conteosDe→20 entradas + un solo .select( en conteosDe)
 
 <!-- CARD-END id=FUND-16 -->
 
@@ -1495,11 +1495,11 @@ tipo: api
 alcance: TFI
 horas: 1.5
 depende_de: [FUND-02, INFRA-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
