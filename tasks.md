@@ -2703,8 +2703,8 @@ Busca por nombre, `@usuario`, valor de atributo visible y título de posta. Devu
 
 ## Criterios de aceptación
 
-- [ ] **CA-MAPA-04-01** · Test: una búsqueda por atributo visible encuentra la cuenta; por atributo oculto no. (CU-MAPA-04-01)
-- [ ] **CA-MAPA-04-02** · Test: una cuenta privada no aparece por su contenido. (CU-MAPA-04-01)
+- [x] **CA-MAPA-04-01** · Test: una búsqueda por atributo visible encuentra la cuenta; por atributo oculto no. (CU-MAPA-04-01) — evidencia: backend/tests/mapa04-buscar.test.ts, prueba "CA-MAPA-04-01" (attr=oficio:valor y alias clave+valor encuentran; attr=hobby:oculto no; attr sin `:`→400 field=attr)
+- [x] **CA-MAPA-04-02** · Test: una cuenta privada no aparece por su contenido. (CU-MAPA-04-01) — evidencia: backend/tests/mapa04-buscar.test.ts, prueba "CA-MAPA-04-02" (cuenta_privada=true: anónimo no la ve por título, la dueña sí; filtro en backend/src/modules/world/buscar-mapa.ts salvo sí mismo o seguidor)
 
 <!-- CARD-END id=MAPA-04 -->
 

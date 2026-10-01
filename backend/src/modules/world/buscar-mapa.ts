@@ -17,6 +17,7 @@ import { ATRIBUTO_LIMITS, BUSQUEDA_LIMITS, CUENTA_LIMITS } from 'posta-shared';
 const MapaBuscarQuery = v.object({
 	...EntradasPaginacion,
 	q: v.optional(v.pipe(v.string(), v.maxLength(BUSQUEDA_LIMITS.q.max, 'q: hasta 80 caracteres'))),
+	attr: v.optional(v.pipe(v.string(), v.maxLength(61, 'attr: formato clave:valor'))),
 	clave: v.optional(v.pipe(v.string(), v.maxLength(ATRIBUTO_LIMITS.clave.max, 'clave: hasta 30'))),
 	valor: v.optional(v.pipe(v.string(), v.maxLength(ATRIBUTO_LIMITS.valor.max, 'valor: hasta 30'))),
 	categoria: v.optional(v.string()),
@@ -35,8 +36,29 @@ export const mapaBuscarHandler = handler({
 	handler: async (c, { query }) => {
 		const { limit, offset } = paginacion(query, 'feed');
 		const texto = (query.q ?? '').trim() || null;
-		const clave = (query.clave ?? '').trim() || null;
-		const valor = (query.valor ?? '').trim() || null;
+		// Card MAPA-04: attr=clave:valor (forma canónica); clave+valor quedan como alias.
+		let clave = (query.clave ?? '').trim() || null;
+		let valor = (query.valor ?? '').trim() || null;
+		const crudoAttr = (query.attr ?? '').trim();
+		if (crudoAttr) {
+			const idx = crudoAttr.indexOf(':');
+			if (idx <= 0) {
+				const { HTTPException } = await import('hono/http-exception');
+				throw new HTTPException(400, {
+					message: 'Datos inválidos: attr: formato clave:valor',
+					cause: { field: 'attr' }
+				});
+			}
+			clave = crudoAttr.slice(0, idx).trim() || null;
+			valor = crudoAttr.slice(idx + 1).trim() || null;
+			if (!clave || clave.length > ATRIBUTO_LIMITS.clave.max || (valor && valor.length > ATRIBUTO_LIMITS.valor.max)) {
+				const { HTTPException } = await import('hono/http-exception');
+				throw new HTTPException(400, {
+					message: 'Datos inválidos: attr: formato clave:valor',
+					cause: { field: 'attr' }
+				});
+			}
+		}
 		const slugs = (query.categoria ?? '')
 			.split(',')
 			.map((s) => s.trim())
@@ -57,10 +79,20 @@ export const mapaBuscarHandler = handler({
 		);
 		const lista = filas as unknown as FilaPosta[];
 		// PRIV-02: aparece_en_busqueda=false saca la caja de los resultados (sin sacarla del mapa).
+		// MAPA-04 CA-02: cuenta_privada=true (ajuste) oculta sus postas ante
+		// terceros — solo la ve ella misma o un seguidor aceptado (igual que
+		// puedeVer para publica+perfil privado). visiblePara no mira el ajuste.
 		try {
 			const { leerAjustesDe } = await import('../privacidad/ajustes.ts');
+			const { esSeguidor } = await import('../privacidad/visibilidad.ts');
 			const ajm = await leerAjustesDe([...new Set(lista.map((p) => p.author_id))]);
 			const fuera = new Set([...ajm.entries()].filter(([, a]) => !a.aparece_en_busqueda).map(([id]) => id));
+			for (const [id, a] of ajm.entries()) {
+				if (!a.cuenta_privada || fuera.has(id)) continue;
+				if (me?.userId === id) continue;
+				if (me?.userId && (await esSeguidor(me.userId, id))) continue;
+				fuera.add(id);
+			}
 			if (fuera.size > 0) for (let i = lista.length - 1; i >= 0; i--) if (fuera.has(lista[i]!.author_id)) lista.splice(i, 1);
 		} catch { /* sin ajustes = aparece */ }
 		const porAutor = new Map<string, FilaPosta[]>();
@@ -103,9 +135,15 @@ export const mapaBuscarHandler = handler({
 						oculto = await bloqueadoEntre(me.userId, u.id);
 					}
 					// PRIV-02: username directo tampoco aparece si no quiere salir en la búsqueda (salvo sí mismo).
+					// MAPA-04 CA-02: cuenta privada tampoco (salvo sí mismo o seguidor).
 					if (!oculto && me?.userId !== u.id) {
 						const { leerAjustes } = await import('../privacidad/ajustes.ts');
-						oculto = !(await leerAjustes(u.id)).aparece_en_busqueda;
+						const aj = await leerAjustes(u.id);
+						oculto = !aj.aparece_en_busqueda;
+						if (!oculto && aj.cuenta_privada && me?.userId) {
+							const { esSeguidor } = await import('../privacidad/visibilidad.ts');
+							oculto = !(await esSeguidor(me.userId, u.id));
+						} else if (!oculto && aj.cuenta_privada) oculto = true;
 					}
 					if (!oculto) {
 					const [par] = await orm()
