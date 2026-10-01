@@ -22,6 +22,7 @@
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import ReportarModal from '$lib/features/postas/ReportarModal.svelte';
+	import BloquearModal from '$lib/features/ventanas/BloquearModal.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { urlSegura } from '$lib/utils/format';
@@ -42,6 +43,7 @@
 	let bioAbierta = $state(false);
 	let menuAbierto = $state(false);
 	let modalReporte = $state(false);
+	let modalBloqueo = $state(false);
 	let reportarRef = $state<{ abrir: () => void } | null>(null);
 	let parcela: Parcela | null = $state(null);
 	let ocultos: Atributo[] = $state([]);
@@ -127,21 +129,25 @@
 		}
 	}
 
-	// Propósito: silenciar/bloquear desde el ⋯ con el mismo contrato que el resto.
+	// Propósito: silenciar directo desde el ⋯; bloquear pasa por la
+	// ventana UI-39 (BloquearModal) para decidir con información.
 	async function accionar(tipo: 'silenciar' | 'bloquear') {
 		menuAbierto = false;
+		if (tipo === 'bloquear') {
+			if (!session.autenticado) {
+				void goto('/login');
+				return;
+			}
+			modalBloqueo = true;
+			return;
+		}
 		if (!session.autenticado) {
 			void goto('/login');
 			return;
 		}
 		try {
-			if (tipo === 'silenciar') {
-				await worldApi.silenciarA(username);
-				toast.show('success', `Silenciaste a @${username}`);
-			} else {
-				await worldApi.bloquearA(username);
-				toast.show('success', `Bloqueaste a @${username}`);
-			}
+			await worldApi.silenciarA(username);
+			toast.show('success', `Silenciaste a @${username}`);
 		} catch {
 			toast.show('error', caida('completar la acción. Reintentá.'));
 		}
@@ -430,6 +436,13 @@
 					objetoTipo="perfil"
 					objetoId={perfil.user_id}
 					titulo="Reportar perfil"
+				/>
+				<BloquearModal
+					bind:open={modalBloqueo}
+					username={perfil.username}
+					fotoUrl={foto}
+					onbloquear={() => worldApi.bloquearA(perfil!.username)}
+					onsilenciar={() => worldApi.silenciarA(perfil!.username)}
 				/>
 			</main>
 		{/if}

@@ -11669,11 +11669,11 @@ tipo: componente
 alcance: Ext
 horas: 0.5
 depende_de: [POST-22, DIS-10]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -11703,7 +11703,7 @@ Muestra el papelito en vista previa, un campo con el enlace y **Copiar**; en cel
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-38-01** · Test: el enlace copiado es el de `/compartir/postas/:id`. (CU-UI-38-01)
+- [x] **CA-UI-38-01** · Test: el enlace copiado es el de `/compartir/postas/:id`. (CU-UI-38-01) — evidencia: frontend/src/tests/features/postas/compartir.test.ts, prueba "CA-UI-38-01" (urlDeCompartir + copiarAlPortapapeles con clipboard mockeado; CompartirModal con vista previa + Copiar + nativo usado en /postas/[id])
 
 <!-- CARD-END id=UI-38 -->
 
@@ -11716,11 +11716,11 @@ tipo: componente
 alcance: Ext
 horas: 0.5
 depende_de: [SOC-05, DIS-10]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -11753,7 +11753,7 @@ Avatar y `@usuario`; tres viñetas («No podrá ver tus postas ni escribirte», 
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-39-01** · Test: «Mejor silenciar» crea un silencio y no un bloqueo. (CU-UI-39-01)
+- [x] **CA-UI-39-01** · Test: «Mejor silenciar» crea un silencio y no un bloqueo. (CU-UI-39-01) — evidencia: frontend/src/tests/ui39-bloquear.test.ts (4 tests: viñetas+avatar, Cancelar autofocus sin danger, silenciar→onsilenciar sin onbloquear, perfil usa BloquearModal; `bun run test src/tests/ui39-bloquear.test.ts` 4 pass 01/10/2026)
 
 <!-- CARD-END id=UI-39 -->
 

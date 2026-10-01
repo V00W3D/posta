@@ -2,7 +2,7 @@
 	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component CompartirModal
-	 * @description Ventana de compartir (UI-20): vista previa del papelito,
+	 * @description Ventana de compartir (UI-38): vista previa del papelito,
 	 *              campo con el enlace y Copiar, menú nativo en celular
 	 *              y toast "Enlace copiado". Reutiliza Modal.
 	 *

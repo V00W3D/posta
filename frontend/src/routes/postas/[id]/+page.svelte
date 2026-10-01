@@ -28,7 +28,8 @@
 	import PostaCharla from '$lib/features/postas/PostaCharla.svelte';
 	import BotonSeguir from '$lib/features/world/BotonSeguir.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
-	import { urlDeCompartir, copiarAlPortapapeles } from '$lib/features/postas/compartir';
+	import CompartirModal from '$lib/features/ventanas/CompartirModal.svelte';
+	import { urlDeCompartir } from '$lib/features/postas/compartir';
 	import { toast } from '$lib/stores/toast.svelte';
 
 	/** Id de la URL; la posta sale de GET /postas/:id (404 único: no existe, vencida o privada). */
@@ -179,14 +180,7 @@
 		}
 	}
 
-	// Propósito: copiar el enlace compartible (tarjeta OG) y avisar con toast.
-	async function copiarEnlace() {
-		if (!posta) return;
-		const ok = await copiarAlPortapapeles(urlDeCompartir(posta.id));
-		toast.show(ok ? 'success' : 'error', ok ? 'Enlace copiado' : caida('copiar el enlace'));
-	}
-
-	// Propósito: abrir el menú nativo (celular); si no existe, cae al copiado.
+	// Propósito: abrir el menú nativo (celular); si no existe, abre la ventana UI-38.
 	async function compartirNativo() {
 		if (!posta) return;
 		const url = urlDeCompartir(posta.id);
@@ -364,7 +358,7 @@
 			<div class="mx-auto flex w-full max-w-[520px] flex-col" aria-label="Conversación y compartir">
 				<PostaCharla {posta} onchange={() => detalle.reload()} />
 				<section aria-label="Compartir esta posta" class="mt-3 flex flex-wrap gap-2">
-					<Button variant="secondary" size="sm" onclick={() => void copiarEnlace()}>Copiar enlace</Button>
+					<Button variant="secondary" size="sm" onclick={() => (hojaCompartir = true)}>Copiar enlace</Button>
 					<Button variant="secondary" size="sm" onclick={() => void compartirNativo()}>Compartir</Button>
 				</section>
 			</div>
@@ -479,17 +473,13 @@
 			</div>
 		{/if}
 
-		{#if hojaCompartir}
-			<div class="fixed inset-0 z-hoja flex items-end justify-center bg-black/50" role="dialog" aria-modal="true" aria-label="Compartir esta posta">
-				<div class="w-full max-w-md border-t border-ink-200 bg-paper p-4">
-					<p class="text-body font-semibold text-ink-900">Compartir</p>
-					<p class="mt-1 break-all text-caption text-ink-600">{urlDeCompartir(posta.id)}</p>
-					<div class="mt-3 flex justify-end gap-2">
-						<Button variant="ghost" size="sm" onclick={() => (hojaCompartir = false)}>Cerrar</Button>
-						<Button variant="brand" size="sm" onclick={() => { hojaCompartir = false; void copiarEnlace(); }}>Copiar enlace</Button>
-					</div>
-				</div>
-			</div>
+		{#if posta}
+			<CompartirModal
+				bind:open={hojaCompartir}
+				titulo={posta.titulo}
+				cuerpo={posta.cuerpo}
+				enlace={urlDeCompartir(posta.id)}
+			/>
 		{/if}
 	{/if}
 	</EstadoVista>
