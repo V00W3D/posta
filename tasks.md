@@ -7082,7 +7082,7 @@ fechas:
   doing: 2026-10-01
   done: 2026-10-01
 cierre:
-  commit: ver-historia
+  commit: 70e0789
   ci_verde: si
   no_verificado: nada
 ---
