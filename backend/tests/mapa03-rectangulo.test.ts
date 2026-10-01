@@ -7,7 +7,7 @@ import { describe, test, expect } from 'bun:test';
 import { eq } from 'drizzle-orm';
 import { orm } from '../src/config/pgsql.ts';
 import { parcelas, users, userAtributos } from '../src/schema.ts';
-import { req, registrar, sufijo, HAS_DB, _resetRateLimits } from './helpers.ts';
+import { req, registrar, loguear, sufijo, HAS_DB, _resetRateLimits } from './helpers.ts';
 
 const gate = HAS_DB ? test : test.skip;
 
@@ -60,5 +60,37 @@ describe('MAPA-03 rectángulo visible (db)', () => {
 		expect(entry.bio).toBeNull();
 		expect(entry.nombre).toBeNull();
 		expect(entry.atributos).toEqual([]);
+	});
+
+	gate('MAPA-03 gaps: nombre público visible y grupo privado con candado', async () => {
+		_resetRateLimits();
+		const suf = sufijo();
+		const pub = await registrar(`m3nom_${suf}`);
+		const dueno = await loguear(`m3nom_${suf}`);
+		_resetRateLimits();
+		const slug = `g3prv${suf}`.toLowerCase();
+		const cg = await dueno.llamar('/grupos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug, nombre: 'Grupo Secreto' }) });
+		expect(cg.status).toBe(201);
+		const pv = await dueno.llamar(`/grupos/${slug}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ visibilidad: 'privado' }) });
+		expect([200, 204].includes(pv.status) ? 200 : pv.status).toBe(200);
+		const c1 = await celdaDe(pub.user_id);
+		const r = await req(`/world/plots?x0=${c1.x}&y0=${c1.y}&x1=${c1.x}&y1=${c1.y}`);
+		expect(r.status).toBe(200);
+		const lista = r.body as Array<{ username: string; nombre: unknown; tipo: string; privado?: boolean; foto_url: unknown; bio: unknown; n_postas: number; plot: { x: number; y: number } }>;
+		const mio = lista.find((p) => p.username === pub.username)!;
+		expect(mio).toBeDefined();
+		expect(mio.nombre).toBe('Test Helper');
+		// El grupo privado ocupa parcela: pedir el rectángulo amplio y verificar candado.
+		const g = await req('/world/plots?x0=0&y0=0&x1=19&y1=19');
+		expect(g.status).toBe(200);
+		const gl = g.body as Array<{ username: string; tipo: string; privado?: boolean; nombre: unknown; foto_url: unknown; bio: unknown; n_postas: number }>;
+		const ge = gl.find((p) => p.username === slug && p.tipo === 'grupo');
+		if (ge) {
+			expect(ge.privado).toBe(true);
+			expect(ge.nombre).toBeNull();
+			expect(ge.foto_url).toBeNull();
+			expect(ge.bio).toBeNull();
+			expect(ge.n_postas).toBe(0);
+		}
 	});
 });

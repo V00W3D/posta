@@ -6,7 +6,7 @@
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../config/pgsql.ts';
-import { grupos, parcelas, postas, userNames, users } from '../../schema.ts';
+import { grupos, grupoMiembros, parcelas, postas, roles, userNames, users } from '../../schema.ts';
 import { vigente } from '../postas/services/store.ts';
 import { visiblesPorUsuario, type Atributo } from './atributos.ts';
 import { visiblesPorGrupo } from '../grupos/atributos-grupo.ts';
@@ -250,11 +250,45 @@ async function proyectarCiudad(filas: FilaCiudad[], visorId: string | null = nul
 	const [visU, visG] = await Promise.all([visiblesPorUsuario(idsU), visiblesPorGrupo(idsG)]);
 	const sinVisible = (a: Atributo): { clave: string; valor: string } => ({ clave: a.clave, valor: a.valor });
 	// PRIV-02: caja privada → candado vía predicado único (sin comparar visibilidad acá).
+	// MAPA-03: grupo privado → candado para no miembros (foto/bio/nombre/atributos ocultos).
 	const { perfilVisiblePara } = await import('../privacidad/visibilidad.ts');
 	const candado = new Map<string, boolean>();
 	for (const f of filas) {
 		if (f.tipo !== 'usuario') continue;
 		if (!(await perfilVisiblePara(visorId, { id: f.id, visibilidad: f.visibilidad ?? 'publico' }))) candado.set(f.id, true);
+	}
+	const gruposPriv = filas.filter((f) => f.tipo === 'grupo' && (f.visibilidad ?? 'publico') === 'privado');
+	if (gruposPriv.length > 0) {
+		let esAdmin = false;
+		let miembroDe = new Set<string>();
+		if (visorId) {
+			const adm = await orm().select({ nombre: roles.name }).from(users)
+				.innerJoin(roles, eq(roles.id, users.roleId)).where(eq(users.id, visorId)).limit(1);
+			esAdmin = adm[0]?.nombre === 'admin';
+			if (!esAdmin) {
+				const mem = await orm().select({ grupoId: grupoMiembros.grupoId }).from(grupoMiembros)
+					.where(and(eq(grupoMiembros.userId, visorId), eq(grupoMiembros.estado, 'activo')));
+				miembroDe = new Set(mem.map((m) => m.grupoId));
+			}
+		}
+		for (const g of gruposPriv) if (!esAdmin && !miembroDe.has(g.id)) candado.set(g.id, true);
+	}
+	// MAPA-03: nombre visible de usuarios desde user_names (una sola lectura).
+	const nombres = new Map<string, string>();
+	if (idsU.length > 0) {
+		const nom = await orm().select({ userId: userNames.userId, kind: userNames.kind, name: userNames.name, position: userNames.position })
+			.from(userNames).where(sql`${userNames.userId} IN (${sql.join(idsU.map((id) => sql`${id}::uuid`), sql`, `)})`);
+		const porU = new Map<string, Array<{ kind: string; name: string; position: number }>>();
+		for (const n of nom) {
+			const l = porU.get(n.userId) ?? [];
+			l.push({ kind: n.kind, name: n.name, position: n.position });
+			porU.set(n.userId, l);
+		}
+		for (const [id, partes] of porU) {
+			const ord = (k: string) => partes.filter((p) => p.kind === k).sort((a, b) => a.position - b.position).map((p) => p.name);
+			const nombre = [ord('first')[0] ?? '', ...ord('additional'), ...ord('last')].filter(Boolean).join(' ') || null;
+			if (nombre) nombres.set(id, nombre);
+		}
 	}
 	return filas.map((f) => {
 		if (candado.get(f.id))
@@ -267,7 +301,7 @@ async function proyectarCiudad(filas: FilaCiudad[], visorId: string | null = nul
 		tipo_cuenta: f.tipoCuenta ?? 'persona',
 		tipo: f.tipo,
 		slug: f.slug,
-		nombre: f.nombre,
+		nombre: f.tipo === 'grupo' ? f.nombre : (nombres.get(f.id) ?? null),
 		plot: { x: f.x, y: f.y },
 		n_postas: porAutor.get(f.id) ?? 0,
 		atributos: ((f.tipo === 'grupo' ? visG.get(f.id) : visU.get(f.id)) ?? []).map(sinVisible)
