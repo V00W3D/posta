@@ -57,3 +57,38 @@ export function pestanaDesdeParam(tab: string | null): PestanaAdmin {
 export function debeCargarPanel(autenticado: boolean, rol: string | null | undefined): boolean {
 	return autenticado && rol === 'admin';
 }
+
+/** Acciones de moderación sobre un reporte (CU-UI-29-01, flujo principal paso 3). */
+export type AccionReporte = 'descartar' | 'ocultar' | 'restaurar' | 'advertir' | 'suspender' | 'baja';
+
+export const ACCIONES_REPORTE: AccionReporte[] = ['descartar', 'ocultar', 'restaurar', 'advertir', 'suspender', 'baja'];
+
+const ETIQUETAS_REPORTE: Record<AccionReporte, string> = {
+	descartar: 'Descartar',
+	ocultar: 'Ocultar contenido',
+	restaurar: 'Restaurar',
+	advertir: 'Advertir',
+	suspender: 'Suspender',
+	baja: 'Dar de baja'
+};
+
+/** Propósito: etiqueta visible de cada acción de moderación de reportes. */
+export function etiquetaAccionReporte(a: AccionReporte): string {
+	return ETIQUETAS_REPORTE[a];
+}
+
+/**
+ * Propósito: dice si la acción pide motivo obligatorio (toda acción
+ * destructiva; sin motivo no se envía — CU-UI-29-01 alternativo).
+ */
+export function accionRequiereMotivo(a: AccionReporte): boolean {
+	return a !== 'descartar' && a !== 'restaurar';
+}
+
+/**
+ * Propósito: texto del modal que muestra quién quedará registrado en la
+ * auditoría (CA-UI-29-01: toda acción lo muestra).
+ */
+export function textoAuditoria(actor: string): string {
+	return `Se registra en la auditoría como ${actor}.`;
+}

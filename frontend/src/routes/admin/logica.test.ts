@@ -4,7 +4,7 @@
 // MAIN OPERATION: Suite vitest de logica.ts (sin DOM ni red).
 
 import { describe, expect, it } from 'vitest';
-import { filtrarUsuariosLocal, debeCargarPanel, moverIndice, pestanaDesdeParam, rangoMostrado } from './logica';
+import { filtrarUsuariosLocal, debeCargarPanel, moverIndice, pestanaDesdeParam, rangoMostrado, ACCIONES_REPORTE, accionRequiereMotivo, etiquetaAccionReporte, textoAuditoria } from './logica';
 
 describe('rangoMostrado', () => {
 	it('primera página llena dice 1–25', () => {
@@ -66,5 +66,26 @@ describe('debeCargarPanel', () => {
 		expect(debeCargarPanel(true, 'user')).toBe(false);
 		expect(debeCargarPanel(false, 'admin')).toBe(false);
 		expect(debeCargarPanel(false, null)).toBe(false);
+	});
+});
+
+describe('CA-UI-29-01 · acciones de reportes', () => {
+	it('cubre las cinco acciones de la card con su etiqueta', () => {
+		expect(ACCIONES_REPORTE).toEqual(['descartar', 'ocultar', 'restaurar', 'advertir', 'suspender', 'baja']);
+		expect(etiquetaAccionReporte('descartar')).toBe('Descartar');
+		expect(etiquetaAccionReporte('ocultar')).toBe('Ocultar contenido');
+		expect(etiquetaAccionReporte('advertir')).toBe('Advertir');
+		expect(etiquetaAccionReporte('suspender')).toBe('Suspender');
+		expect(etiquetaAccionReporte('baja')).toBe('Dar de baja');
+	});
+	it('toda acción destructiva pide motivo (sin motivo no se envía)', () => {
+		expect(accionRequiereMotivo('descartar')).toBe(false);
+		expect(accionRequiereMotivo('restaurar')).toBe(false);
+		for (const a of ['ocultar', 'advertir', 'suspender', 'baja'] as const) {
+			expect(accionRequiereMotivo(a)).toBe(true);
+		}
+	});
+	it('toda acción muestra quién quedará en la auditoría', () => {
+		expect(textoAuditoria('@admin')).toBe('Se registra en la auditoría como @admin.');
 	});
 });

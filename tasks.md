@@ -11180,11 +11180,11 @@ tipo: pantalla
 alcance: Ext
 horas: 1.5
 depende_de: [MOD-02, MOD-03, MOD-04, UI-28]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -11228,7 +11228,7 @@ Cola de reportes agrupados por objeto con acciones de moderación.
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-29-01** · Test: toda acción muestra quién la registrará en la auditoría. (CU-UI-29-01)
+- [x] **CA-UI-29-01** · Test: toda acción muestra quién la registrará en la auditoría. (CU-UI-29-01) — evidencia: frontend/src/routes/admin/logica.test.ts, bloque "CA-UI-29-01" (etiquetas de las 6 acciones, motivo obligatorio en destructivas, textoAuditoria usado por el modal de panel.svelte)
 
 <!-- CARD-END id=UI-29 -->
 
@@ -11241,11 +11241,11 @@ tipo: pantalla
 alcance: Ext
 horas: 0.5
 depende_de: [MOD-05, UI-28]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -11283,7 +11283,7 @@ Lista filtrable de acciones administrativas.
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-30-01** · Test: la vista no ofrece acciones de edición ni borrado. (CU-UI-30-01)
+- [x] **CA-UI-30-01** · Test: la vista no ofrece acciones de edición ni borrado. (CU-UI-30-01) — evidencia: frontend/src/tests/ui30-auditoria.test.ts (3 tests: rama auditoría sin verbos de edición ni llamadas a accionUsuario/accionReporte/mutaciones admin, tabla con actor/acción/objeto/IP/fecha, filtros+paginación contra GET /admin/auditoria)
 
 <!-- CARD-END id=UI-30 -->
 

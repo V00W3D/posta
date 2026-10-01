@@ -37,7 +37,9 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import {
 		FILTROS_LOCALES_VACIOS,
+		etiquetaAccionReporte,
 		filtrarUsuariosLocal,
+		textoAuditoria,
 		moverIndice,
 		pestanaDesdeParam,
 		rangoMostrado,
@@ -246,20 +248,13 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	}
 
 	function accionReporte(g: GrupoModeracion, accion: AccionModeracion) {
-		const etiquetas: Record<AccionModeracion, string> = {
-			descartar: 'Descartar',
-			ocultar: 'Ocultar contenido',
-			restaurar: 'Restaurar',
-			advertir: 'Advertir',
-			suspender: 'Suspender',
-			baja: 'Dar de baja'
-		};
 		const destructiva = accion !== 'descartar' && accion !== 'restaurar';
+		const etiqueta = etiquetaAccionReporte(accion);
 		pedirAccion({
-			titulo: `${etiquetas[accion]} — ${g.objeto_tipo}`,
+			titulo: `${etiqueta} — ${g.objeto_tipo}`,
 			consecuencia: `Se cierran los ${g.n_reportes} reportes de este objeto. Motivos: ${g.motivos.join(', ')}.`,
 			pideMotivo: destructiva,
-			okLabel: etiquetas[accion],
+			okLabel: etiqueta,
 			danger: destructiva,
 			muestraDias: accion === 'suspender',
 			ejecutar: async (m, d) => {
@@ -703,6 +698,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 						<Button variant="secondary" size="sm" onclick={() => g && accionReporte(g, 'ocultar')}>Ocultar contenido</Button>
 						<Button variant="secondary" size="sm" onclick={() => g && accionReporte(g, 'advertir')}>Advertir</Button>
 						<Button variant="danger" size="sm" onclick={() => g && accionReporte(g, 'suspender')}>Suspender</Button>
+						<Button variant="danger" size="sm" onclick={() => g && accionReporte(g, 'baja')}>Dar de baja</Button>
 					</div>
 				{:else if detalleAuditoria}
 					{@const a = detalleAuditoria}
@@ -725,7 +721,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 <!-- Modal de acción destructiva con motivo obligatorio -->
 <Modal open={modal !== null} title={modal?.titulo ?? ''} onclose={() => (modal = null)}>
 	<p class="text-body text-ink-700">{modal?.consecuencia}</p>
-	<p class="mt-2 text-caption text-ink-600">Se registra en la auditoría como {actorAuditoria}.</p>
+	<p class="mt-2 text-caption text-ink-600">{textoAuditoria(actorAuditoria)}</p>
 	{#if modal?.muestraDias}
 		<label class="mt-3 flex flex-col gap-1 text-caption text-ink-600">
 			Días de suspensión
