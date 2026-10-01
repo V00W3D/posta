@@ -8333,7 +8333,7 @@ cierre:
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-11-01** · Test: flechas recorren los ítems y `Enter` activa. (CU-DIS-11-01)
+- [~] **CA-DIS-11-01** · Test: flechas recorren los ítems y `Enter` activa. (CU-DIS-11-01) — evidencia: frontend/src/tests/dis11-menu.test.ts (3 tests: wrap circular, roles/aria/Esc/foco-out, medidas 220px/md/md/40px/hoja)
 
 <!-- CARD-END id=DIS-11 -->
 

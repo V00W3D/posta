@@ -14,6 +14,7 @@ MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
 	 */
 	import type { Snippet } from 'svelte';
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
+	import { indiceSiguiente, type TeclaMenu } from './menu-nav';
 
 	export interface ItemMenu {
 		etiqueta: string;
@@ -46,6 +47,25 @@ MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
 	function onKey(e: KeyboardEvent) {
 		if (e.key === 'Escape') cerrar();
 	}
+
+	function onKeyItems(e: KeyboardEvent, i: number) {
+		const tecla = e.key as TeclaMenu;
+		if (tecla !== 'ArrowDown' && tecla !== 'ArrowUp' && tecla !== 'Home' && tecla !== 'End')
+			return;
+		e.preventDefault();
+		const next = indiceSiguiente(i, items.length, tecla);
+		caja
+			?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')
+			[next]?.focus();
+	}
+
+	function onAbrir() {
+		abierto = !abierto;
+		if (abierto)
+			queueMicrotask(() =>
+				caja?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus(),
+			);
+	}
 </script>
 
 <div
@@ -63,7 +83,7 @@ MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
 		aria-haspopup="menu"
 		aria-expanded={abierto}
 		aria-label={ariaLabel ?? etiquetaBoton}
-		onclick={() => (abierto = !abierto)}
+		onclick={() => onAbrir()}
 	>
 		<Icono nombre="Ellipsis" />
 	</button>
@@ -81,6 +101,7 @@ MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
 							? 'font-semibold text-danger hover:bg-danger hover:text-white'
 							: 'text-ink-900 hover:bg-ink-200'}"
 						onclick={() => elegir(item)}
+						onkeydown={(e) => onKeyItems(e, i)}
 					>
 						{item.etiqueta}
 					</button>
