@@ -1560,11 +1560,11 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [AUTH-08]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -1736,11 +1736,11 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [AUTH-03]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -1778,7 +1778,7 @@ Lista los dispositivos con sesión abierta, agrupando tokens `session` por `fami
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-12-01** · Test: la lista agrupa por familia y marca la actual. (CU-AUTH-12-01)
+- [x] **CA-AUTH-12-01** · Test: la lista agrupa por familia y marca la actual. (CU-AUTH-12-01) — evidencia: backend/tests/auth12-sesiones.test.ts, prueba "CA-AUTH-12-01 agrupa por familia, marca la actual e IP nunca completa" (2 familias, 1 actual, IP enmascarada /24; aproximarIp unitario)
 
 <!-- CARD-END id=AUTH-12 -->
 

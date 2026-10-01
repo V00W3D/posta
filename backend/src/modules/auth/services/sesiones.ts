@@ -12,6 +12,7 @@ import { ahoraMs, revocarFamilia } from './tokens.ts';
 
 export interface SesionActiva {
 	family_id: string;
+	dispositivo: string;
 	navegador: string;
 	sistema: string;
 	ip: string | null;
@@ -39,6 +40,21 @@ function parsearAgente(ua: string | null): { navegador: string; sistema: string 
 	return { navegador, sistema };
 }
 
+// IP aproximada: nunca se expone completa (AUTH-12 El sistema 1). IPv4
+// conserva /24, IPv6 los primeros 4 grupos, resto enmascarado; si no
+// parsea, devuelve null en vez de la original.
+// Propósito: dar zona aproximada sin permitir identificar el origen exacto.
+export function aproximarIp(ip: string | null): string | null {
+	if (!ip) return null;
+	if (ip.includes('.')) {
+		const p = ip.split('.');
+		if (p.length !== 4 || p.some((x) => !/^\d{1,3}$/.test(x))) return null;
+		return `${p[0]}.${p[1]}.${p[2]}.0`;
+	}
+	if (ip.includes(':')) return `${ip.split(':').slice(0, 4).join(':')}::`;
+	return null;
+}
+
 // Familias session vigentes del usuario (no revocadas, no usadas, no vencidas),
 // una fila por family_id con el token más reciente (ip/UA/último uso).
 export async function listarSesiones(userId: string, familiaActual: string | null): Promise<SesionActiva[]> {
@@ -62,9 +78,10 @@ export async function listarSesiones(userId: string, familiaActual: string | nul
 		const { navegador, sistema } = parsearAgente(r.userAgent);
 		return {
 			family_id: r.familyId!,
+			dispositivo: sistema,
 			navegador,
 			sistema,
-			ip: r.ip ?? null,
+			ip: aproximarIp(r.ip ?? null),
 			last_seen_at: new Date(r.lastSeenAt!).toISOString(),
 			actual: r.familyId === familiaActual,
 			creada_at: new Date(r.createdAt!).toISOString()
