@@ -9161,11 +9161,11 @@ tipo: pantalla
 alcance: TFI
 horas: 0.5
 depende_de: [UI-07]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -11424,11 +11424,11 @@ tipo: pantalla
 alcance: Ext
 horas: 0.5
 depende_de: [UI-32]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -11459,7 +11459,7 @@ Misma estructura que UI-32 con el titular «ALGO SE ROMPIÓ DE NUESTRO LADO», b
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-33-01** · Test: la pantalla muestra el `request_id` y ninguna traza. (CU-UI-33-01)
+- [x] **CA-UI-33-01** · Test: la pantalla muestra el `request_id` y ninguna traza. (CU-UI-33-01) — evidencia: frontend/src/tests/features/errores-ui33.test.ts (500/503→`servidor`, titular exacto, `req_…` extraído y rutas/trazas rechazadas, 2 pass); rama servidor en frontend/src/routes/+error.svelte (titular + Reintentar + `Código: req_…` en micro)
 
 <!-- CARD-END id=UI-33 -->
 
