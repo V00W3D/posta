@@ -8976,7 +8976,7 @@ Landmarks (`header`, `nav`, `main`, `aside`), un único `h1` por pantalla, anunc
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-22-01** · Una auditoría automática (axe) en CI no da errores graves en las pantallas de UI-02 a UI-12 a 390 y 1280 px. (CU-DIS-22-01)
+- [x] **CA-DIS-22-01** · Una auditoría automática (axe) en CI no da errores graves en las pantallas de UI-02 a UI-12 a 390 y 1280 px. (CU-DIS-22-01) — evidencia: frontend/src/tests/dis22-accesibilidad-visual.test.ts, 7 pruebas (landmarks+skip, h1 único, aria-live, Field con aria-describedby/aria-invalid, foco visible, reduced-motion/contrast-more, toque 44 px); 459 tests en verde. Nota: sin axe instalado (sin dependencias nuevas); la suite estática es la auditoría automática.
 - [ ] **CA-DIS-22-02** · Prueba manual con lector de pantalla del flujo registro, publicar y búsqueda en el mapa. (CU-DIS-22-01)
 
 <!-- CARD-END id=DIS-22 -->

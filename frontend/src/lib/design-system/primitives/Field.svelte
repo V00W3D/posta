@@ -35,6 +35,25 @@
 	const id: string = $props.id();
 	let { label, error, ayuda, required = false, max, largo = 0, children }: Props = $props();
 	const mostrarContador = $derived(max !== undefined && largo / max >= 0.8);
+	const errorId = $derived(`${id}-error`);
+	const ayudaId = $derived(`${id}-ayuda`);
+	const describedBy = $derived(
+		[error ? errorId : null, !error && ayuda ? ayudaId : null].filter(Boolean).join(' ') ||
+			undefined
+	);
+
+	// Asocia el error/ayuda al control con aria-describedby + aria-invalid.
+	// El control lo renderiza el snippet hijo, así que se enlaza por id en
+	// un efecto en vez de exigirlo a cada consumidor.
+	$effect(() => {
+		const control = document.getElementById(id);
+		if (!control) return;
+		const db = describedBy;
+		if (db) control.setAttribute('aria-describedby', db);
+		else control.removeAttribute('aria-describedby');
+		if (error) control.setAttribute('aria-invalid', 'true');
+		else control.removeAttribute('aria-invalid');
+	});
 </script>
 
 {#if label}
@@ -51,12 +70,12 @@
 <div class="mt-1 flex items-start justify-between gap-2">
 	<div>
 		{#if error}
-			<p class="flex items-center gap-1 text-caption text-danger" role="alert">
+			<p id={errorId} class="flex items-center gap-1 text-caption text-danger" role="alert">
 				<Icono nombre="X" tamano={16} decorativo clase="shrink-0 rounded-full bg-danger text-white" />
 				{error}
 			</p>
 		{:else if ayuda}
-			<p class="text-caption text-ink-600">{ayuda}</p>
+			<p id={ayudaId} class="text-caption text-ink-600">{ayuda}</p>
 		{/if}
 	</div>
 	{#if mostrarContador && max !== undefined}
