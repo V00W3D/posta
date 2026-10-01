@@ -136,6 +136,19 @@ export function grupoEsPrivado(visibilidad: string | null | undefined): boolean 
 	return (visibilidad ?? 'publico') === 'privado';
 }
 
+// Normaliza la visibilidad de grupo a 'publico'|'privado' (default publico).
+// Usar al crear/editar grupo en vez de comparar el nivel a mano (PRIV-02).
+export function normalizarVisibilidadGrupo(visibilidad: unknown): 'publico' | 'privado' {
+	return visibilidad === 'privado' ? 'privado' : 'publico';
+}
+
+// Valida la visibilidad de grupo: solo 'publico'|'privado', resto es Error
+// (el llamador lo convierte a 400 con campo). Usar en vez de comparar a mano.
+export function validarVisibilidadGrupo(visibilidad: unknown): 'publico' | 'privado' {
+	if (visibilidad !== 'publico' && visibilidad !== 'privado') throw new Error('visibilidad: publico o privado');
+	return visibilidad;
+}
+
 // Posta pública: solo 'publica' muestra título en la tarjeta de compartir
 // (POST-22) y es visible sin sesión. Centraliza la comparación (PRIV-02).
 export function postaEsPublica(visibilidad: string | null | undefined): boolean {
