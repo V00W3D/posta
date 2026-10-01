@@ -163,7 +163,8 @@
 			.request({
 				title: 'Borrar posta',
 				message: `¿Borrar «${posta.titulo}»? Esta acción no se puede deshacer.`,
-				okLabel: 'Borrar'
+				okLabel: 'Borrar',
+				danger: true
 			})
 			.catch(() => false);
 		if (!ok) return;

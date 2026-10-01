@@ -101,7 +101,8 @@
 			ok = await confirmDialog.request({
 				title: 'Borrar mensaje',
 				message: '¿Borrar tu mensaje de la charla?',
-				okLabel: 'Borrar'
+				okLabel: 'Borrar',
+				danger: true
 			});
 		} catch {
 			return;

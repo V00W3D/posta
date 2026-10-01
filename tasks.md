@@ -11656,7 +11656,7 @@ Título en forma de pregunta («¿Borrar este papelito?»), consecuencia en una 
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-37-01** · Test: el foco inicial está en **Cancelar**. (CU-UI-37-01)
+- [x] **CA-UI-37-01** · Test: el foco inicial está en **Cancelar**. (CU-UI-37-01) — evidencia: frontend/src/tests/ui37-confirmar-destructiva.test.ts (4 tests: autofocus en Cancelar/nunca en danger, host Cancelar+danger, Esc/fondo=cancel, borrados con ConfirmHost danger sin confirm nativo; `bun run verify` verde 01/10/2026)
 
 <!-- CARD-END id=UI-37 -->
 

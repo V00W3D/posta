@@ -19,6 +19,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	import type { Posta } from '$lib/domain/posta';
 	import Papelito from '$lib/features/postas/Papelito.svelte';
 	import ReportarModal from '$lib/features/postas/ReportarModal.svelte';
+	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 
 	interface Props {
 		posta: Posta;
@@ -173,9 +174,17 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 		}
 	}
 
-	// Propósito: borrar pide confirmación y pliega la tarjeta 180 ms.
+	// Propósito: borrar pide confirmación destructiva (UI-37) y pliega la tarjeta 180 ms.
 	async function borrar() {
-		if (!confirm(`¿Borrar «${posta.titulo}»?`)) return;
+		const ok = await confirmDialog
+			.request({
+				title: '¿Borrar este papelito?',
+				message: 'Deja de verse para todos. No se puede deshacer.',
+				okLabel: 'Borrar',
+				danger: true
+			})
+			.catch(() => false);
+		if (!ok) return;
 		borrandose = true;
 		try {
 			await postasApi.borrar(posta.id);
