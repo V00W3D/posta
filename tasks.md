@@ -3832,11 +3832,11 @@ tipo: modelo
 alcance: TFI
 horas: 0.5
 depende_de: [POST-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -3868,7 +3868,7 @@ Cada posta tiene una regla: `consenso` (se resuelve entre las partes), `claim` (
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-03-01** · Test: las cuatro reglas son aceptadas y cualquier otra da 400. (CU-POST-03-01)
+- [x] **CA-POST-03-01** · Test: las cuatro reglas son aceptadas y cualquier otra da 400. (CU-POST-03-01) — evidencia: backend/tests/post03-regla.test.ts, prueba "las cuatro reglas son aceptadas y cualquier otra da 400" (201 + regla_resolucion en GET /postas/:id ×4; 'sorteo'→400 {error.field: regla_resolucion})
 
 <!-- CARD-END id=POST-03 -->
 
@@ -4326,11 +4326,11 @@ tipo: contrato
 alcance: TFI
 horas: 0.5
 depende_de: [POST-10]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
