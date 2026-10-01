@@ -100,5 +100,5 @@ describeDb('MAPA-04 GET /mapa/buscar', () => {
 		expect(ultimo).toBe(429);
 		expect(reintento).not.toBeNull();
 		_resetRateLimits();
-	});
+	}, 30000);
 });

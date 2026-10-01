@@ -66,7 +66,7 @@ describe('MAPA-01 parcela persistente (db)', () => {
 		const baja = await cb.llamar('/me', {
 			method: 'DELETE',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ password: CLAVE })
+			body: JSON.stringify({ password: CLAVE, confirmacion: 'BAJA' })
 		});
 		expect(baja.status).toBe(200);
 		const despues = await orm()

@@ -50,7 +50,7 @@ describe('PERF-01 perfil público', () => {
 		_resetRateLimits();
 		const l = await req('/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ identifier: v, password: P }) });
 		const cookie = (l.headers.get('set-cookie') ?? '').split(';')[0];
-		await req('/me', { method: 'DELETE', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify({ password: P }) });
+		await req('/me', { method: 'DELETE', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify({ password: P, confirmacion: 'BAJA' }) });
 		const baja = await req(`/users/${v}`);
 		expect(baja.status).toBe(404);
 		expect(strip(baja.body)).toEqual(strip(a.body));
