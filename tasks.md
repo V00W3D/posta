@@ -4487,11 +4487,11 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [POST-12, FUND-16]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -4534,7 +4534,7 @@ Una adhesión es la respuesta de una persona a una posta con un verbo válido pa
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-15-01** · Test: verbo válido e inválido por categoría; monto solo con `ofrecer`. (CU-POST-15-01)
+- [x] **CA-POST-15-01** · Test: verbo válido e inválido por categoría; monto solo con `ofrecer`. (CU-POST-15-01) — evidencia: backend/tests/post15-adherir.test.ts "CA-POST-15-01" (válido 201, `voy` en propuesta 400, monto sin ofrecer 400, bloqueado 404, aviso agrupado; 13 pass con adhesiones/soc02/soc06, TEST_PG_DB=posta_test)
 
 <!-- CARD-END id=POST-15 -->
 
@@ -5787,11 +5787,11 @@ tipo: servicio
 alcance: TFI
 horas: 1.5
 depende_de: [FUND-14]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:

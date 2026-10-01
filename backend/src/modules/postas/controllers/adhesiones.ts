@@ -43,7 +43,7 @@ export const adherirHandler = handler({
 		if (!esMontoAdhesion(body.monto))
 			throw new HTTPException(400, { message: 'Datos inválidos: monto decimal positivo de hasta 2 decimales' });
 		const { bloqueadoEntre } = await import('../../social/vinculos.ts');
-		if (activa.author_id !== me.userId && (await bloqueadoEntre(me.userId, activa.author_id))) throw new HTTPException(403, { message: 'Prohibido' });
+		if (activa.author_id !== me.userId && (await bloqueadoEntre(me.userId, activa.author_id))) throw new HTTPException(404, { message: 'No encontrado' });
 		const nuevo = await adherir(me.userId, params.id, body.tipo, body.monto);
 		if (nuevo && activa.author_id !== me.userId) {
 			try {
