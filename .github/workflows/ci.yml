@@ -40,5 +40,10 @@ jobs:
       - run: bun --filter 'posta-backend' db:drift
       - name: grep-chequeos (límites y consultas fuera de su fuente)
         run: |
-          test -z "$(grep -rn --include='*.ts' --include='*.svelte' -E '\b(30|160|20|500)\b' backend/src/modules frontend/src/lib 2>/dev/null | grep -v limites | grep -v test | grep -v spec || true)"
+          # FUND-03: ningún límite de validación fuera de shared (salvo
+          # minLength(1 de no-vacío). Replica shared/tests/fund03.test.ts.
+          test -z "$(grep -rn --include='*.ts' -E 'v\.(maxLength|minLength|maxValue|minValue)\([0-9]' backend/src frontend/src 2>/dev/null | grep -v '/shared/' | grep -v '\.test\.' | grep -vE 'minLength\(1[,)]' || true)"
+          # FUND-03: sin .length contra números de límite (caja/detalle
+          # recortan muestra, env es secreto operativo: no validan).
+          test -z "$(grep -rn --include='*.ts' -E '\.length\s*(>=?|<=?|===?)\s*(2[0-9]|[3-9][0-9]|[0-9]{3,})\b' backend/src frontend/src 2>/dev/null | grep -v '/shared/' | grep -v '\.test\.' | grep -v 'features/world/caja.ts' | grep -v 'features/postas/detalle.ts' | grep -v 'config/env.ts' || true)"
           test -z "$(grep -rln 'c\.req\.query' backend/src/modules || true)"

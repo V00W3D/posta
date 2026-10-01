@@ -7,6 +7,7 @@ import { eq } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
 import { categorias } from '../../../schema.ts';
+import { CATEGORIA_LIMITS } from 'posta-shared';
 
 export interface NuevaCategoria {
 	slug: string;
@@ -20,10 +21,10 @@ export interface NuevaCategoria {
 // Propósito: el admin agrega sin tocar catálogos por SQL ni migraciones.
 export async function crearCategoria(raw: NuevaCategoria): Promise<Record<string, unknown>> {
 	const slug = raw.slug.trim().toLowerCase();
-	if (!/^[a-z0-9_]{2,40}$/.test(slug))
+	if (!new RegExp(`^[a-z0-9_]{${CATEGORIA_LIMITS.slug.min},${CATEGORIA_LIMITS.slug.max}}$`).test(slug))
 		throw new HTTPException(400, { message: 'Datos inválidos: slug vale [a-z0-9_] de 2 a 40' });
 	const labelEs = raw.label_es.trim();
-	if (labelEs.length < 2 || labelEs.length > 60)
+	if (labelEs.length < CATEGORIA_LIMITS.label.min || labelEs.length > CATEGORIA_LIMITS.label.max)
 		throw new HTTPException(400, { message: 'Datos inválidos: label_es mide 2 a 60 caracteres' });
 	try {
 		const filas = await orm()

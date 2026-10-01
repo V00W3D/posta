@@ -3,6 +3,8 @@
 // RESPONSIBILITY: Parsear y construir los parámetros de vista del mapa.
 // MAIN OPERATION: parsearVistaMapa / construirQueryVista
 
+import { BUSQUEDA_LIMITS, CUENTA_LIMITS } from 'posta-shared';
+
 /** Vista pedida por URL: caja de usuario, de grupo, coordenada o búsqueda. */
 export interface VistaMapa {
 	u: string | null;
@@ -12,7 +14,7 @@ export interface VistaMapa {
 	q: string | null;
 }
 
-const NOMBRE_RE = /^[a-zA-Z0-9_.-]{3,30}$/;
+const NOMBRE_RE = new RegExp(`^[a-zA-Z0-9_.-]{${CUENTA_LIMITS.username.min},${CUENTA_LIMITS.username.max}}$`);
 
 function nombreValido(v: string | null): string | null {
 	if (!v) return null;
@@ -38,7 +40,7 @@ export function parsearVistaMapa(search: URLSearchParams | Record<string, string
 		return v ?? null;
 	};
 	const qCruda = leer('q');
-	const q = qCruda && qCruda.trim() ? qCruda.trim().slice(0, 200) : null;
+	const q = qCruda && qCruda.trim() ? qCruda.trim().slice(0, BUSQUEDA_LIMITS.q.max) : null;
 	return {
 		u: nombreValido(leer('u')),
 		g: nombreValido(leer('g')),
@@ -62,7 +64,7 @@ export function construirQueryVista(v: {
 	if (nombreValido(v.g ?? null)) p.set('g', (v.g as string).trim());
 	if (typeof v.x === 'number' && Number.isFinite(v.x)) p.set('x', String(Math.round(v.x)));
 	if (typeof v.y === 'number' && Number.isFinite(v.y)) p.set('y', String(Math.round(v.y)));
-	if (v.q && v.q.trim()) p.set('q', v.q.trim().slice(0, 200));
+	if (v.q && v.q.trim()) p.set('q', v.q.trim().slice(0, BUSQUEDA_LIMITS.q.max));
 	const s = p.toString();
 	return s ? `?${s}` : '';
 }

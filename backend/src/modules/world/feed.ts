@@ -7,6 +7,7 @@ import * as v from 'valibot';
 import { buscarPostas } from '../postas/services/buscar.ts';
 import { usuarioOpcional } from '../auth/guard.ts';
 import { handler, EntradasPaginacion, paginacion, paginado } from '../../utils/handlers.ts';
+import { BUSQUEDA_LIMITS } from 'posta-shared';
 
 // Query del feed: paginado común más filtros de buscarPostas y orden
 // nuevas|vencen-pronto. MAPA-03 NO existe: el mapa sigue con claves/valores;
@@ -35,7 +36,7 @@ export const feedHandler = handler({
 		const slugs = (query.categoria ?? '')
 			.split(',')
 			.map((s) => s.trim())
-			.filter((s) => s.length > 0 && s.length <= 30);
+			.filter((s) => s.length > 0 && s.length <= BUSQUEDA_LIMITS.slugCategoria.max);
 		const me = await usuarioOpcional(c);
 		const { filas, total } = await buscarPostas(
 			{

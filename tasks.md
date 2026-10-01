@@ -307,8 +307,8 @@ Los esquemas de validación (Valibot) y las constantes de límites (largos, rang
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-03-01** · Un chequeo de CI falla si aparece un literal de límite fuera de `shared`. (CU-FUND-03-01)
-- [ ] **CA-FUND-03-02** · Test: el mismo valor inválido produce el mismo mensaje en cliente y servidor. (CU-FUND-03-01)
+- [x] **CA-FUND-03-01** · Un chequeo de CI falla si aparece un literal de límite fuera de `shared`. (CU-FUND-03-01) — evidencia: shared/tests/fund03.test.ts ("sin valibot con número literal", "sin .length contra números de límite") + .github/workflows/ci.yml paso `grep-chequeos` reescrito (el anterior matcheaba `30 días`/`500` y nunca podía pasar)
+- [x] **CA-FUND-03-02** · Test: el mismo valor inválido produce el mismo mensaje en cliente y servidor. (CU-FUND-03-01) — evidencia: shared/tests/fund03.test.ts (username/bio/atributo/teléfono cliente=mensajeDe vs servidor=ErrorCampo; campo desconocido→400 con field; forma {code,field,message})
 
 <!-- CARD-END id=FUND-03 -->
 

@@ -4,6 +4,7 @@
 // MAIN OPERATION: armarRegistro + describirErrorRegistro (sin DOM ni fetch).
 
 import { comaALista } from '$lib/utils/forms';
+import { CUENTA_LIMITS } from 'posta-shared';
 import type { RegisterInput } from '$lib/features/auth/api';
 import { ApiError } from '$lib/core/http';
 
@@ -89,9 +90,9 @@ export function describirErrorRegistro(e: unknown): ErrorRegistro {
  */
 export function sugerirUsuario(base: string): string {
 	const limpio = base.replace(/^@+/, '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '_').replace(/_+/g, '_').replace(/^_+|_+$/g, '');
-	const raiz = (limpio || 'usuario').slice(0, 27);
+	const raiz = (limpio || 'usuario').slice(0, CUENTA_LIMITS.username.max - 3);
 	const m = raiz.match(/_(\d+)$/);
-	if (m) return `${raiz.slice(0, raiz.length - m[0].length)}_${Number(m[1]) + 1}`.slice(0, 30);
+	if (m) return `${raiz.slice(0, raiz.length - m[0].length)}_${Number(m[1]) + 1}`.slice(0, CUENTA_LIMITS.username.max);
 	return `${raiz}_2`;
 }
 

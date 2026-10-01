@@ -9,7 +9,7 @@ import { orm } from '../../config/pgsql.ts';
 import { grupoMiembros, grupos, parcelas } from '../../schema.ts';
 import { asignarParcela, liberarParcela } from '../world/parcelas.ts';
 import { visiblesPorGrupo } from './atributos-grupo.ts';
-import { esUrlHttp } from 'posta-shared';
+import { esUrlHttp, CUENTA_LIMITS, GRUPO_LIMITS } from 'posta-shared';
 
 // MED-01: la foto del grupo acepta URL externa o propia (/medios/<uuid>);
 // las externas se siguen aceptando para no romper fotos existentes.
@@ -21,10 +21,13 @@ function fotoGrupoOk(v: string): boolean {
 // Si falla el insert, no queda grupo sin parcela ni parcela sin grupo.
 export async function crearGrupo(userId: string, input: { slug: string; nombre: string; bio?: string | null; foto_url?: string | null; tipo?: string }): Promise<{ slug: string }> {
 	const slug = input.slug.trim().toLowerCase();
-	if (!/^[a-z0-9][a-z0-9_-]{1,28}[a-z0-9]$/.test(slug)) throw new HTTPException(400, { message: 'Datos inválidos: slug: 3 a 30, minúsculas, números, - y _' });
+	// Interior del slug: el total es 3–30 con primer y último alfanuméricos.
+	const interiorMin = GRUPO_LIMITS.slug.min - 2;
+	const interiorMax = GRUPO_LIMITS.slug.max - 2;
+	if (!new RegExp(`^[a-z0-9][a-z0-9_-]{${interiorMin},${interiorMax}}[a-z0-9]$`).test(slug)) throw new HTTPException(400, { message: 'Datos inválidos: slug: 3 a 30, minúsculas, números, - y _' });
 	const nombre = (input.nombre ?? '').trim();
-	if (!nombre || nombre.length > 80) throw new HTTPException(400, { message: 'Datos inválidos: nombre: 1 a 80 caracteres' });
-	if (input.bio != null && input.bio.length > 160) throw new HTTPException(400, { message: 'Datos inválidos: bio: hasta 160 caracteres' });
+	if (!nombre || nombre.length > GRUPO_LIMITS.nombre.max) throw new HTTPException(400, { message: 'Datos inválidos: nombre: 1 a 80 caracteres' });
+	if (input.bio != null && input.bio.length > CUENTA_LIMITS.bio.max) throw new HTTPException(400, { message: 'Datos inválidos: bio: hasta 160 caracteres' });
 	if (input.foto_url != null && input.foto_url !== '' && !fotoGrupoOk(input.foto_url)) throw new HTTPException(400, { message: 'Datos inválidos: foto_url: URL http/https o propia hasta 500' });
 	const db = orm();
 	try {
@@ -69,8 +72,8 @@ export async function grupoIdPorSlug(slug: string): Promise<string | null> {
 // Propósito: editar nombre/bio/foto de un grupo vigente. Inexistente o borrado es 404.
 export async function editarGrupo(grupoId: string, input: { nombre?: string; bio?: string | null; foto_url?: string | null }): Promise<void> {
 	const set: Record<string, unknown> = { updatedAt: sql`now()` };
-	if (input.nombre !== undefined) { const n = input.nombre.trim(); if (!n || n.length > 80) throw new HTTPException(400, { message: 'Datos inválidos: nombre: 1 a 80 caracteres' }); set['nombre'] = n; }
-	if (input.bio !== undefined) { if (input.bio != null && input.bio.length > 160) throw new HTTPException(400, { message: 'Datos inválidos: bio: hasta 160 caracteres' }); set['bio'] = input.bio?.trim() ? input.bio.trim() : null; }
+	if (input.nombre !== undefined) { const n = input.nombre.trim(); if (!n || n.length > GRUPO_LIMITS.nombre.max) throw new HTTPException(400, { message: 'Datos inválidos: nombre: 1 a 80 caracteres' }); set['nombre'] = n; }
+	if (input.bio !== undefined) { if (input.bio != null && input.bio.length > CUENTA_LIMITS.bio.max) throw new HTTPException(400, { message: 'Datos inválidos: bio: hasta 160 caracteres' }); set['bio'] = input.bio?.trim() ? input.bio.trim() : null; }
 	if (input.foto_url !== undefined) { if (input.foto_url != null && input.foto_url !== '' && !fotoGrupoOk(input.foto_url)) throw new HTTPException(400, { message: 'Datos inválidos: foto_url: URL http/https o propia hasta 500' }); set['fotoUrl'] = input.foto_url?.trim() ? input.foto_url.trim() : null; }
 	await orm().update(grupos).set(set).where(and(eq(grupos.id, grupoId), eq(grupos.deleted, false)));
 }

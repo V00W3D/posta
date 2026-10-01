@@ -11,6 +11,7 @@ import { grupos, postaMensajes, postas, reportes, roles, users } from '../../../
 import { revocarUsuario } from '../../auth/services/tokens.ts';
 import { auditar } from '../services/auditoria.ts';
 import type { ObjetoReporte } from '../../postas/services/reportes.ts';
+import { MODERACION_LIMITS } from 'posta-shared';
 
 export const ACCIONES_MOD = [
 	'descartar',
@@ -122,7 +123,7 @@ export async function actuar(
 		.limit(1);
 	if (r[0]?.rol === 'admin') throw new HTTPException(403, { message: 'Prohibido' });
 
-	const motivo = (opts?.motivo ?? '').trim().slice(0, 200) || null;
+	const motivo = (opts?.motivo ?? '').trim().slice(0, MODERACION_LIMITS.motivo.max) || null;
 	if ((accion === 'suspender' || accion === 'advertir' || accion === 'baja') && !motivo)
 		throw new HTTPException(400, { message: 'Datos inválidos: el motivo es obligatorio' });
 

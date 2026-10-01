@@ -6,10 +6,11 @@
 import * as v from 'valibot';
 import { listarUsuarios } from '../services/admin.ts';
 import { handler, EntradasPaginacion, paginacion, paginado } from '../../../utils/handlers.ts';
+import { BUSQUEDA_LIMITS } from 'posta-shared';
 
 const AdminUsersQuery = v.object({
 	...EntradasPaginacion,
-	q: v.optional(v.pipe(v.string(), v.maxLength(100, 'la búsqueda es muy larga')), undefined),
+	q: v.optional(v.pipe(v.string(), v.maxLength(BUSQUEDA_LIMITS.qAdmin.max, 'la búsqueda es muy larga')), undefined),
 	rol: v.optional(v.picklist(['admin', 'user'], 'rol vale admin o user'), undefined),
 	estado: v.optional(v.picklist(['activo', 'baja'], 'estado vale activo o baja'), undefined)
 });

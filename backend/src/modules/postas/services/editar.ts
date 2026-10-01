@@ -8,6 +8,7 @@ import { and, eq } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
+import { POSTA_LIMITS } from 'posta-shared';
 import { normalizarEstilo } from './estilo.ts';
 import { categorias, postas } from '../../../schema.ts';
 import { coerceBool, postaDetallePorId, postaJson, validarVisibilidad } from './store.ts';
@@ -17,7 +18,7 @@ function texto120(nombre: string, v: unknown): string | null {
 	if (v === undefined || v === null) return null;
 	const t = String(v).trim();
 	if (!t) return null;
-	if (t.length > 120)
+	if (t.length > POSTA_LIMITS.titulo.max)
 		throw new HTTPException(400, { message: 'Datos inválidos: ' + `${nombre} mide 1 a 120 caracteres` });
 	return t;
 }

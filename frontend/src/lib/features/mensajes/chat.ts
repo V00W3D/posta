@@ -6,9 +6,10 @@
  */
 
 import type { Conversacion, MensajeDirecto } from './api';
+import { MENSAJE_LIMITS } from 'posta-shared';
 
-/** Límite del cuerpo (MENSAJE_LIMITS del backend): 1–1000; el contador avisa desde 800. */
-export const MENSAJE_MAX = 1000;
+/** Límite del cuerpo (único en MENSAJE_LIMITS): 1–1000; el contador avisa desde 800. */
+export const MENSAJE_MAX = MENSAJE_LIMITS.cuerpo.max;
 export const MENSAJE_AVISO = 800;
 
 export type Pestana = 'chats' | 'solicitudes';

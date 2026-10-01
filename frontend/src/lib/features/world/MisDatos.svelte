@@ -12,7 +12,7 @@
 	import { urlSegura } from '$lib/utils/format';
 	import { validateBio, validateFoto } from '$lib/utils/validation';
 	import { MAX_ATRIBUTOS, type AtributoEdit } from '$lib/features/world/atributos';
-	import { chequearAtributosSet, ErrorCampo } from 'posta-shared';
+	import { chequearAtributosSet, CUENTA_LIMITS, ATRIBUTO_LIMITS, ErrorCampo } from 'posta-shared';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -121,7 +121,7 @@
 				<Input
 					label="Mi foto (URL)"
 					bind:value={foto}
-					maxlength={500}
+					maxlength={CUENTA_LIMITS.foto.max}
 					placeholder="https://…"
 					inputmode="url"
 				/>
@@ -154,7 +154,7 @@
 				<textarea
 					id="misdatos-bio"
 					bind:value={bio}
-					maxlength={160}
+					maxlength={CUENTA_LIMITS.bio.max}
 					rows={3}
 					placeholder="Contá quién sos en una línea…"
 					class="field-control resize-y placeholder:text-ink-600/50 focus:border-b-2 focus:border-b-brand"
@@ -186,8 +186,8 @@
 				<fieldset class="rounded-md border border-ink-300 p-2">
 					<legend class="px-1 text-caption font-bold text-ink-700">Dato {i + 1}</legend>
 					<div class="grid grid-cols-2 gap-2">
-						<Input label="Clave" bind:value={f.clave} maxlength={30} required placeholder="Ej.: comida favorita" />
-						<Input label="Valor" bind:value={f.valor} maxlength={30} required placeholder="Ej.: guiso" />
+						<Input label="Clave" bind:value={f.clave} maxlength={ATRIBUTO_LIMITS.clave.max} required placeholder="Ej.: comida favorita" />
+						<Input label="Valor" bind:value={f.valor} maxlength={ATRIBUTO_LIMITS.valor.max} required placeholder="Ej.: guiso" />
 					</div>
 					<p class="mt-1 text-caption text-ink-600">{f.clave.trim().length}/30 · {f.valor.trim().length}/30</p>
 					<label class="mt-2 flex min-h-[44px] cursor-pointer items-center gap-2 text-body text-ink-700">

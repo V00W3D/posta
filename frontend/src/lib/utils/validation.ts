@@ -13,6 +13,7 @@ import {
 	chequearBio,
 	chequearFoto,
 	ClaveSchema,
+	CUENTA_LIMITS,
 	EmailSchema,
 	ErrorCampo,
 	mensajeDe,
@@ -176,7 +177,7 @@ export interface FortalezaPassword {
  * @returns Reglas individuales, puntaje, etiqueta y color de barra.
  */
 export function passwordChecks(password: string): FortalezaPassword {
-	const len = password.length >= 8;
+	const len = password.length >= CUENTA_LIMITS.clave.min;
 	const may = /[A-Z]/.test(password);
 	const min = /[a-z]/.test(password);
 	const dig = /\d/.test(password);

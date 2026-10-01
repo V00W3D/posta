@@ -4,6 +4,7 @@
 // MAIN OPERATION: parsearVistaCompleta / construirQueryCompleta / filtrarPorSegmento
 
 import type { Parcela } from '$lib/features/world/api';
+import { BUSQUEDA_LIMITS, CUENTA_LIMITS } from 'posta-shared';
 
 export type Segmento = 'todo' | 'personas' | 'grupos' | 'postas';
 
@@ -17,7 +18,7 @@ export interface VistaCompleta {
 	g: string | null;
 }
 
-const NOMBRE_RE = /^[a-zA-Z0-9_.-]{3,30}$/;
+const NOMBRE_RE = new RegExp(`^[a-zA-Z0-9_.-]{${CUENTA_LIMITS.username.min},${CUENTA_LIMITS.username.max}}$`);
 
 function nombreValido(v: string | null): string | null {
 	if (!v) return null;
@@ -44,7 +45,7 @@ export function parsearVistaCompleta(
 		return ((search as Record<string, string | null | undefined>)[k] ?? null) as string | null;
 	};
 	const qCruda = leer('q');
-	const q = qCruda && qCruda.trim() ? qCruda.trim().slice(0, 200) : null;
+	const q = qCruda && qCruda.trim() ? qCruda.trim().slice(0, BUSQUEDA_LIMITS.q.max) : null;
 	const caja = nombreValido(leer('caja')) ?? nombreValido(leer('u')) ?? nombreValido(leer('g'));
 	return {
 		x: numeroValido(leer('x'), 100000),
@@ -71,7 +72,7 @@ export function construirQueryCompleta(v: {
 	if (typeof v.y === 'number' && Number.isFinite(v.y)) p.set('y', String(Math.round(v.y)));
 	if (typeof v.z === 'number' && Number.isFinite(v.z) && v.z > 0)
 		p.set('z', String(Math.round(v.z * 10) / 10));
-	if (v.q && v.q.trim()) p.set('q', v.q.trim().slice(0, 200));
+	if (v.q && v.q.trim()) p.set('q', v.q.trim().slice(0, BUSQUEDA_LIMITS.q.max));
 	if (nombreValido(v.caja ?? null)) p.set('caja', (v.caja as string).trim());
 	const s = p.toString();
 	return s ? `?${s}` : '';

@@ -4,6 +4,8 @@
 // permisos de gestión y publicación sin tocar el DOM ni la red.
 // MAIN OPERATION: validarSlugGrupo + estadoDisponibilidad + etiquetaRol + puedeGestionar.
 
+import { GRUPO_LIMITS } from 'posta-shared';
+
 /** Resultado de validar el slug en el formulario de crear grupo. */
 export interface VeredictoSlug {
 	ok: boolean;
@@ -18,7 +20,10 @@ export interface VeredictoSlug {
 export function validarSlugGrupo(slug: string): VeredictoSlug {
 	const v = slug.trim().toLowerCase();
 	if (!v) return { ok: false, mensaje: 'Elegí un @slug para tu grupo.' };
-	if (!/^[a-z0-9][a-z0-9_-]{1,28}[a-z0-9]$/.test(v))
+	// Interior del slug: el total es 3–30 con primer y último alfanuméricos.
+	const interiorMin = GRUPO_LIMITS.slug.min - 2;
+	const interiorMax = GRUPO_LIMITS.slug.max - 2;
+	if (!new RegExp(`^[a-z0-9][a-z0-9_-]{${interiorMin},${interiorMax}}[a-z0-9]$`).test(v))
 		return { ok: false, mensaje: 'De 3 a 30: minúsculas, números, - y _.' };
 	return { ok: true, mensaje: null };
 }

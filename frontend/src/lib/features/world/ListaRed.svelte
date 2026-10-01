@@ -12,6 +12,7 @@
 	import ListaInfinita from '$lib/design-system/primitives/ListaInfinita.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { untrack } from 'svelte';
+	import { PAGINACION_LIMITS } from 'posta-shared';
 
 	interface Props {
 		username: string;
@@ -25,7 +26,7 @@
 	let fallo = $state(false);
 	let offset = $state(0);
 	let consulta = $state('');
-	const LIMITE = 20;
+	const LIMITE = PAGINACION_LIMITS.feed.defecto;
 	let hayMas = $state(true);
 
 	let visibles = $derived(filtrarRed(filas, consulta));

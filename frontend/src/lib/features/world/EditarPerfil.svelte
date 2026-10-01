@@ -15,6 +15,7 @@
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Textarea from '$lib/design-system/primitives/Textarea.svelte';
 	import { onMount } from 'svelte';
+	import { CUENTA_LIMITS } from 'posta-shared';
 
 	let foto = $state('');
 	let bio = $state('');
@@ -28,7 +29,7 @@
 	let errorNombres = $state<string | null>(null);
 
 	let vistaPrevia = $derived(urlFotoMostrable(foto.trim() ? foto.trim() : null));
-	let restantes = $derived(160 - bio.length);
+	let restantes = $derived(CUENTA_LIMITS.bio.max - bio.length);
 	let inicial = $derived(nombre.trim().charAt(0).toUpperCase() || '?');
 
 	function esFotoOk(u: string): boolean {
@@ -74,7 +75,7 @@
 	// campo por su endpoint y avisa con toast. Si falla, muestra el 400 con campo.
 	async function guardar() {
 		errorFoto = foto.trim() && !esFotoOk(foto) ? 'tiene que ser una URL http/https o propia (/medios/…)' : null;
-		errorBio = bio.length > 160 ? 'como mucho 160 caracteres' : null;
+		errorBio = bio.length > CUENTA_LIMITS.bio.max ? 'como mucho 160 caracteres' : null;
 		const lasts = apellidos
 			.split(',')
 			.map((s) => s.trim())
@@ -131,7 +132,7 @@
 			</Field>
 			<Field label="Bio" error={errorBio ?? undefined}>
 				{#snippet children(id)}
-					<Textarea id={id} bind:value={bio} maxlength={160} placeholder="Contá quién sos…" />
+					<Textarea id={id} bind:value={bio} maxlength={CUENTA_LIMITS.bio.max} placeholder="Contá quién sos…" />
 				{/snippet}
 			</Field>
 			<p class="text-caption text-ink-600" aria-live="polite">{restantes} caracteres libres</p>

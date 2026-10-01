@@ -9,7 +9,7 @@ import { orm } from '../../../config/pgsql.ts';
 import { HTTPException } from 'hono/http-exception';
 import { decidirZona } from './zona.ts';
 import { normalizarEstilo } from './estilo.ts';
-import { LatSchema, LngSchema, FotoUrlSchema, MONEDAS } from 'posta-shared';
+import { LatSchema, LngSchema, FotoUrlSchema, MONEDAS, POSTA_LIMITS } from 'posta-shared';
 import * as v from 'valibot';
 import { categorias, plantillas, postaInteracciones, postaItems, postaMensajes, postas, users, zones, grupos } from '../../../schema.ts';
 import { TIPO_GUARDADO } from './interacciones.ts';
@@ -360,7 +360,7 @@ function validarPrecioLugar(nombre: string, v: unknown): string | null {
 	if (v === undefined || v === null) return null;
 	const t = String(v).trim();
 	if (!t) return null;
-	if (t.length > 120)
+	if (t.length > POSTA_LIMITS.titulo.max)
 		throw new HTTPException(400, { message: 'Datos inválidos: ' + `${nombre} mide 1 a 120 caracteres` });
 	return t;
 }

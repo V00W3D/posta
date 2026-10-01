@@ -1,7 +1,7 @@
 // TYPE: Contract
 // ROLE: Esquemas valibot del dominio compartidos por backend y frontend.
 // RESPONSIBILITY: Declarar los esquemas de cuenta, perfil, atributos, coordenadas y paginación con su mensaje único.
-// DEFINED: UsernameSchema, EmailSchema, ClaveSchema, TelefonoValorSchema, BioSchema, FotoUrlSchema, AtributoItemSchema, chequearAtributosSet, chequearFoto, chequearBio, LatSchema, LngSchema, normalizarPaginacion, ErrorCampo.
+// DEFINED: UsernameSchema, EmailSchema, ClaveSchema, TelefonoValorSchema, BioSchema, FotoUrlSchema, AtributoItemSchema, chequearAtributosSet, chequearFoto, chequearBio, LatSchema, LngSchema, normalizarPaginacion, ErrorCampo, aErrorValidacion, chequearSinExtras.
 
 // Fuente única de las reglas hoy duplicadas: backend/src/modules/auth/contracts
 // (username 3–30, email, clave fuerte, teléfono), backend/src/modules/world/
@@ -12,7 +12,8 @@
 // frontend los adopta para no contradecir al backend.
 
 import * as v from 'valibot';
-import { POSTA_LIMITS, MENSAJE_LIMITS, CUENTA_LIMITS, ATRIBUTO_LIMITS, PAGINACION_LIMITS } from './limites.ts';
+import { POSTA_LIMITS, MENSAJE_LIMITS, CUENTA_LIMITS, ATRIBUTO_LIMITS, PAGINACION_LIMITS, BUSQUEDA_LIMITS } from './limites.ts';
+import { errorValidacion, type ErrorValidacion } from './errores.ts';
 import { TIPO_CUENTA, SEXO } from './enums.ts';
 
 /** Error de regla con campo: el backend lo envuelve en HTTPException 400
@@ -299,3 +300,28 @@ export function mensajeDe(esquema: v.GenericSchema, valor: unknown): string | nu
 	const r = v.safeParse(esquema, valor);
 	return r.success ? null : (r.issues[0]?.message ?? 'valor inválido');
 }
+
+// Coincidencia cliente/servidor (FUND-03, CU-FUND-03-01): el formulario usa
+// mensajeDe (mismo texto) y el servidor envuelve el ErrorCampo en 400 con la
+// forma {code, field, message}. Campo desconocido en el body: 400 (lo aplica
+// el handler único de FUND-04 llamando a chequearSinExtras antes de validar).
+
+/** Convierte un ErrorCampo a la forma `{code, field, message}` del cable. */
+export function aErrorValidacion(e: ErrorCampo): ErrorValidacion {
+	return errorValidacion(e.campo, e.message);
+}
+
+/** Rechaza claves fuera de la lista: la primera extra es 400 con su nombre
+ *  en `field` (el handler la envuelve con aErrorValidacion). */
+export function chequearSinExtras(permitidas: readonly string[], valor: unknown, objeto = 'cuerpo'): void {
+	if (typeof valor !== 'object' || valor === null || Array.isArray(valor)) return;
+	for (const k of Object.keys(valor)) {
+		if (!permitidas.includes(k)) throw new ErrorCampo(k, `campo desconocido en ${objeto}`);
+	}
+}
+
+/** Texto q de la búsqueda del mapa/feed: hasta 80 (BUSQUEDA_LIMITS). */
+export const TextoBusquedaSchema = v.pipe(
+	v.string(),
+	v.maxLength(BUSQUEDA_LIMITS.q.max, 'la búsqueda mide 80 como máximo')
+);

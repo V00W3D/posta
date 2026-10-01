@@ -11,6 +11,7 @@ import {
 	chequearBio,
 	chequearFoto,
 	CUENTA_LIMITS,
+	BUSQUEDA_LIMITS,
 	ErrorCampo,
 	UsernameSchema
 } from 'posta-shared';
@@ -39,7 +40,7 @@ const PlotsQuery = v.object({
 	y0: EnteroRect('y0'),
 	x1: EnteroRect('x1'),
 	y1: EnteroRect('y1'),
-	q: v.optional(v.pipe(v.string(), v.maxLength(80, 'q: hasta 80 caracteres')), undefined)
+	q: v.optional(v.pipe(v.string(), v.maxLength(BUSQUEDA_LIMITS.q.max, 'q: hasta 80 caracteres')), undefined)
 });
 
 export const plotsHandler = handler({

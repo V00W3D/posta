@@ -8,7 +8,7 @@ import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../config/pgsql.ts';
 import { grupos, postaMensajes, postaReportes, postas, reportes, users } from '../../../schema.ts';
 
-import { ESTADO_REPORTE, MOTIVO_REPORTE, OBJETO_REPORTE, type EstadoReporte, type MotivoReporte, type ObjetoReporte } from 'posta-shared';
+import { ESTADO_REPORTE, MOTIVO_REPORTE, OBJETO_REPORTE, REPORTE_LIMITS, type EstadoReporte, type MotivoReporte, type ObjetoReporte } from 'posta-shared';
 
 export const ESTADOS_REPORTE = ESTADO_REPORTE;
 export const MOTIVOS_REPORTE = MOTIVO_REPORTE;
@@ -43,7 +43,7 @@ export function validarDetalle(raw: unknown): string | null {
 	if (raw === undefined || raw === null || raw === '') return null;
 	const t = typeof raw === 'string' ? raw.trim() : '';
 	if (!t) return null;
-	if (t.length > 200)
+	if (t.length > REPORTE_LIMITS.detalle.max)
 		throw new HTTPException(400, {
 			message: 'Datos inválidos: detalle mide hasta 200 caracteres'
 		});
@@ -100,7 +100,7 @@ export async function reportar(
 // Motivo texto libre 1–200 recortado; vacío o largo es 400.
 export function validarMotivo(raw: unknown): string {
 	const t = typeof raw === 'string' ? raw.trim() : '';
-	if (!t || t.length > 200)
+	if (!t || t.length > REPORTE_LIMITS.motivo.max)
 		throw new HTTPException(400, {
 			message: 'Datos inválidos: motivo mide 1 a 200 caracteres'
 		});

@@ -10,14 +10,15 @@ import { grupos, parcelas, users } from '../../schema.ts';
 import { buscarPostas } from '../postas/services/buscar.ts';
 import { usuarioOpcional } from '../auth/guard.ts';
 import { handler, EntradasPaginacion, paginacion, paginado } from '../../utils/handlers.ts';
+import { ATRIBUTO_LIMITS, BUSQUEDA_LIMITS, CUENTA_LIMITS } from 'posta-shared';
 
 // Propósito: mismos filtros que el feed pero agrupados por caja.
 // Qué falla si: el username directo no aparece. Efecto: incluye ocupante exacto.
 const MapaBuscarQuery = v.object({
 	...EntradasPaginacion,
-	q: v.optional(v.pipe(v.string(), v.maxLength(80, 'q: hasta 80 caracteres'))),
-	clave: v.optional(v.pipe(v.string(), v.maxLength(30, 'clave: hasta 30'))),
-	valor: v.optional(v.pipe(v.string(), v.maxLength(30, 'valor: hasta 30'))),
+	q: v.optional(v.pipe(v.string(), v.maxLength(BUSQUEDA_LIMITS.q.max, 'q: hasta 80 caracteres'))),
+	clave: v.optional(v.pipe(v.string(), v.maxLength(ATRIBUTO_LIMITS.clave.max, 'clave: hasta 30'))),
+	valor: v.optional(v.pipe(v.string(), v.maxLength(ATRIBUTO_LIMITS.valor.max, 'valor: hasta 30'))),
 	categoria: v.optional(v.string()),
 	zona: v.optional(v.string())
 });
@@ -39,7 +40,7 @@ export const mapaBuscarHandler = handler({
 		const slugs = (query.categoria ?? '')
 			.split(',')
 			.map((s) => s.trim())
-			.filter((s) => s.length > 0 && s.length <= 30);
+			.filter((s) => s.length > 0 && s.length <= BUSQUEDA_LIMITS.slugCategoria.max);
 		const me = await usuarioOpcional(c);
 		const { filas, total } = await buscarPostas(
 			{
@@ -87,7 +88,7 @@ export const mapaBuscarHandler = handler({
 		}));
 		// Username directo: si q es un username (o slug de grupo) exacto y no
 		// está entre los resultados, se agrega con 0 coincidencias y su plot.
-		if (texto && /^[a-zA-Z0-9_.-]{3,30}$/.test(texto)) {
+		if (texto && new RegExp(`^[a-zA-Z0-9_.-]{${CUENTA_LIMITS.username.min},${CUENTA_LIMITS.username.max}}$`).test(texto)) {
 			const ya = new Set(resultados.map((r) => r.ocupante.toLowerCase()));
 			if (!ya.has(texto.toLowerCase())) {
 				const [u] = await orm()

@@ -17,6 +17,7 @@
 	import Select from '$lib/design-system/primitives/Select.svelte';
 	import SubirFoto from '$lib/features/medios/SubirFoto.svelte';
 	import { normalizarSlug, validarSlugGrupo } from '../grupoUi';
+	import { CUENTA_LIMITS, GRUPO_LIMITS } from 'posta-shared';
 
 	let nombre = $state('');
 	let slug = $state('');
@@ -137,7 +138,7 @@
 			<h1 class="font-display text-2xl font-black text-ink-900">Crear grupo</h1>
 			<p class="mt-1 text-body text-ink-600">Tu comunidad con su propia caja en el mapa.</p>
 			<form class="mt-4 flex flex-col gap-4" onsubmit={crear}>
-				<Input label="Nombre" bind:value={nombre} placeholder="Ej.: Vecinos del Norte" maxlength={80} required />
+				<Input label="Nombre" bind:value={nombre} placeholder="Ej.: Vecinos del Norte" maxlength={GRUPO_LIMITS.nombre.max} required />
 				<div>
 					<Input
 						label="@slug"
@@ -158,7 +159,7 @@
 						</p>
 					{/if}
 				</div>
-				<Textarea label="Descripción" bind:value={bio} maxlength={160} rows={3} placeholder="De qué se trata el grupo…" />
+				<Textarea label="Descripción" bind:value={bio} maxlength={CUENTA_LIMITS.bio.max} rows={3} placeholder="De qué se trata el grupo…" />
 				<div>
 					<span class="mb-1 block text-body font-bold text-ink-900" id="foto-label">Foto</span>
 					<SubirFoto value={foto} onchange={(u) => (foto = u)} />
