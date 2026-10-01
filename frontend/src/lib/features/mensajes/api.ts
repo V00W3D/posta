@@ -51,6 +51,12 @@ export const mensajesApi = {
 	estado(id: string, parche: { silenciada?: boolean; oculta?: boolean }): Promise<{ ok: boolean }> {
 		return http.patch<{ ok: boolean }>(`/mensajes/directos/${id}/estado`, parche);
 	},
+	aceptarSolicitud(convId: string): Promise<{ ok: boolean }> {
+		return http.post<{ ok: boolean }>(`/mensajes/${convId}/aceptar`, {});
+	},
+	rechazarSolicitud(convId: string): Promise<void> {
+		return http.post<void>(`/mensajes/${convId}/rechazar`, {});
+	},
 	bloquear(username: string): Promise<{ estado: string }> {
 		return http.post<{ estado: string }>(`/usuarios/${username}/bloquear`, {});
 	}

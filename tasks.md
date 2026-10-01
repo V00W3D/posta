@@ -10727,8 +10727,8 @@ Hilo de mensajes privados con compositor fijo.
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-21-01** · Test: los mensajes nuevos aparecen sin recargar y el hilo mantiene el scroll si se leen mensajes viejos. (CU-UI-21-01)
-- [ ] **CA-UI-21-02** · Test: cada mensaje se anuncia con autor y hora. (CU-UI-21-01)
+- [x] **CA-UI-21-01** · Test: los mensajes nuevos aparecen sin recargar y el hilo mantiene el scroll si se leen mensajes viejos. (CU-UI-21-01) — evidencia: frontend/src/tests/ui21-conversacion.test.ts ("baja solo si estaba cerca del fondo"); SSE en +page.svelte recarga el hilo y baja solo si debeBajarAlRecibir
+- [x] **CA-UI-21-02** · Test: cada mensaje se anuncia con autor y hora. (CU-UI-21-01) — evidencia: frontend/src/tests/ui21-conversacion.test.ts ("se anuncia con autor y hora", etiquetaMensaje usado en el aria-label de cada burbuja)
 
 <!-- CARD-END id=UI-21 -->
 

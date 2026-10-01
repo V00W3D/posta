@@ -17,7 +17,9 @@
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import {
 		agruparPorDia,
+		debeBajarAlRecibir,
 		etiquetaDia,
+		etiquetaMensaje,
 		filtrarBandeja,
 		horaCorta,
 		MENSAJE_AVISO,
@@ -151,6 +153,33 @@
 		void enviar();
 	}
 
+	// Propósito: editar/borrar mensajes propios del hilo (SOC-11); ajeno da 404 idéntico.
+	function empezarEdicion(m: MensajeDirecto) {
+		editandoId = m.id;
+		editandoTexto = m.cuerpo;
+	}
+
+	async function guardarEdicion() {
+		if (!editandoId || !editandoTexto.trim()) return;
+		try {
+			await mensajesApi.editar(editandoId, editandoTexto.trim());
+			editandoId = null;
+			editandoTexto = '';
+			if (activa) await abrir(activa);
+		} catch {
+			toast.show('error', caida('editar el mensaje.'));
+		}
+	}
+
+	async function borrarMensaje(id: string) {
+		try {
+			await mensajesApi.borrar(id);
+			if (activa) await abrir(activa);
+		} catch {
+			toast.show('error', caida('borrar el mensaje.'));
+		}
+	}
+
 	async function aceptar() {
 		if (!activa) return;
 		try {
@@ -275,7 +304,7 @@
 					} else if (p.tipo === 'mensaje' && typeof p.datos?.conversacion_id === 'string') {
 						const cid = p.datos.conversacion_id as string;
 						if (cid === activa) {
-							const baja = cercaDelFondo();
+							const baja = debeBajarAlRecibir(cercaDelFondo());
 							void mensajesApi.chat(cid, 50).then((r) => {
 								msgs = r.mensajes;
 								void mensajesApi.marcarLeido(cid).catch(() => {});
@@ -427,7 +456,7 @@
 									<li class="flex" class:justify-end={mio} class:justify-start={!mio}>
 										<div
 											role="article"
-											aria-label={`${mio ? 'Vos' : otro}, ${horaCorta(m.created_at)}: ${m.cuerpo}`}
+											aria-label={etiquetaMensaje(mio, otro, horaCorta(m.created_at), m.cuerpo)}
 											class="max-w-[75%] rounded-2xl px-3 py-1.5 text-body"
 											class:bg-brand={mio}
 											class:text-white={mio}
@@ -436,6 +465,20 @@
 										>
 											<p class="break-words">{m.cuerpo}</p>
 											<p class="text-right text-micro opacity-70">{horaCorta(m.created_at)}{m.editado_at ? ' · editado' : ''}</p>
+											{#if mio}
+												{#if editandoId === m.id}
+													<div class="mt-1 flex gap-1">
+														<input bind:value={editandoTexto} maxlength={MENSAJE_MAX} aria-label="Editar mensaje" class="w-full rounded bg-white/20 px-1 text-body" />
+														<button type="button" class="font-bold underline" onclick={guardarEdicion}>Guardar</button>
+														<button type="button" class="underline" onclick={() => (editandoId = null)}>Cancelar</button>
+													</div>
+												{:else}
+													<p class="mt-0.5 flex justify-end gap-2 text-micro opacity-80">
+														<button type="button" class="underline" onclick={() => empezarEdicion(m)}>Editar</button>
+														<button type="button" class="underline" onclick={() => borrarMensaje(m.id)}>Borrar</button>
+													</p>
+												{/if}
+											{/if}
 										</div>
 									</li>
 								{/each}
@@ -475,7 +518,7 @@
 							{:else}
 								<span></span>
 							{/if}
-							<Button type="submit" variant="brand" size="sm" disabled={!cuerpo.trim() || enviando || !aceptada}>{enviando ? 'Enviando…' : 'Enviar'}</Button>
+							<Button type="submit" variant="brand" size="sm" disabled={!cuerpo.trim() || enviando || !aceptada}><Icono nombre="Send" /> {enviando ? 'Enviando…' : 'Enviar'}</Button>
 						</div>
 					</form>
 				{/if}
