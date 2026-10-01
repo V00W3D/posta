@@ -50,11 +50,12 @@ export function validarDetalle(raw: unknown): string | null {
 	return t;
 }
 
-// Dueño de cada objeto para el anti-autorreporte: posta su autor, perfil el
-// propio usuario, grupo su creador, mensaje su autor. Ausente es null (404).
+// Dueño de cada objeto para el anti-autorreporte: posta su autor (no
+// borrada), perfil el propio usuario (no dado de baja), grupo su creador
+// (no borrado), mensaje su autor (no borrado). Ausente o borrado es null (404 sin oráculo).
 async function duenoDe(objetoTipo: ObjetoReporte, objetoId: string): Promise<string | null> {
 	if (objetoTipo === 'posta') {
-		const f = await orm().select({ a: postas.authorId }).from(postas).where(eq(postas.id, objetoId)).limit(1);
+		const f = await orm().select({ a: postas.authorId }).from(postas).where(and(eq(postas.id, objetoId), eq(postas.deleted, false))).limit(1);
 		return f[0]?.a ?? null;
 	}
 	if (objetoTipo === 'perfil') {
@@ -65,7 +66,7 @@ async function duenoDe(objetoTipo: ObjetoReporte, objetoId: string): Promise<str
 		const f = await orm().select({ a: grupos.creadoPor }).from(grupos).where(and(eq(grupos.id, objetoId), eq(grupos.deleted, false))).limit(1);
 		return f[0]?.a ?? null;
 	}
-	const f = await orm().select({ a: postaMensajes.authorId }).from(postaMensajes).where(eq(postaMensajes.id, objetoId)).limit(1);
+	const f = await orm().select({ a: postaMensajes.authorId }).from(postaMensajes).where(and(eq(postaMensajes.id, objetoId), eq(postaMensajes.deleted, false))).limit(1);
 	return f[0]?.a ?? null;
 }
 
@@ -90,11 +91,12 @@ export async function reportar(
 		.where(and(eq(reportes.objetoTipo, objetoTipo), eq(reportes.objetoId, objetoId), eq(reportes.reporterId, reporterId)))
 		.limit(1);
 	if (existe[0]) return false;
-	await orm()
+	const ins = await orm()
 		.insert(reportes)
 		.values({ objetoTipo, objetoId, reporterId, motivo, detalle })
-		.onConflictDoNothing();
-	return true;
+		.onConflictDoNothing()
+		.returning({ id: reportes.id });
+	return ins.length > 0;
 }
 
 // Motivo texto libre 1–200 recortado; vacío o largo es 400.

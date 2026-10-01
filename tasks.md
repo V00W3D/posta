@@ -5845,11 +5845,11 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [PRIV-02, POST-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -6028,11 +6028,11 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [FUND-14, FUND-11]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -6079,7 +6079,7 @@ Motivos: `spam`, `estafa`, `acoso`, `contenido_sexual`, `violencia`, `datos_pers
 
 ## Criterios de aceptación
 
-- [ ] **CA-MOD-01-01** · Test: reportar cada tipo de objeto, idempotencia, autorreporte 400. (CU-MOD-01-01)
+- [x] **CA-MOD-01-01** · Test: reportar cada tipo de objeto, idempotencia, autorreporte 400. (CU-MOD-01-01) — evidencia: backend/tests/mod01-reportes.test.ts, 5 pruebas (4 tipos 201 + re-reporte 200, autorreporte/motivo/detalle/tipo 400, ausente+borrado 404 sin oráculo, 429 con Retry-After tras 10, cola admin)
 
 <!-- CARD-END id=MOD-01 -->
 

@@ -101,6 +101,31 @@ describe('MOD-01 reportes únicos (db)', () => {
 		});
 		expect(tipo.status).toBe(400);
 	});
+	gate('429 tras agotar reportar y 404 ante borrado (sin oráculo)', async () => {
+		_resetRateLimits();
+		for (let i = 0; i < 10; i++)
+			await req('/reportes', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json', cookie: b },
+				body: JSON.stringify({ objeto_tipo: 'posta', objeto_id: '00000000-0000-0000-0000-00000000000' + i, motivo: 'spam' })
+			});
+		const lim = await req('/reportes', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json', cookie: b },
+			body: JSON.stringify({ objeto_tipo: 'posta', objeto_id: '00000000-0000-0000-0000-000000000099', motivo: 'spam' })
+		});
+		expect(lim.status).toBe(429);
+		expect(lim.headers.get('retry-after')).toBeTruthy();
+		_resetRateLimits();
+		await orm().update(users).set({ deleted: true }).where(eq(users.id, idA));
+		const borrado = await req('/reportes', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json', cookie: b },
+			body: JSON.stringify({ objeto_tipo: 'perfil', objeto_id: idA, motivo: 'spam' })
+		});
+		expect(borrado.status).toBe(404);
+		await orm().update(users).set({ deleted: false }).where(eq(users.id, idA));
+	});
 	gate('el endpoint viejo sigue igual y alimenta la cola admin', async () => {
 		_resetRateLimits();
 		const v = await req(`/postas/${postaId}/reportar`, {
