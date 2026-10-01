@@ -3319,11 +3319,11 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [GRUP-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -3359,7 +3359,7 @@ Solo el fundador puede dar de baja el grupo; la parcela queda reservada y las po
 
 ## Criterios de aceptación
 
-- [ ] **CA-GRUP-03-01** · Test: solo el fundador puede. (CU-GRUP-03-01)
+- [x] **CA-GRUP-03-01** · Test: solo el fundador puede. (CU-GRUP-03-01) — evidencia: backend/tests/grup03-baja.test.ts, pruebas "CA-GRUP-03-01" (owner 200; admin/miembro/ajeno 403; inexistente 404; sin sesión 401) y "CA-GRUP-03-01b" (parcela reservada + postas ocultas en detalle 404 y feed)
 
 <!-- CARD-END id=GRUP-03 -->
 

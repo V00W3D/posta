@@ -88,8 +88,9 @@ export async function editarGrupo(grupoId: string, input: { nombre?: string; bio
 	await orm().update(grupos).set(set).where(and(eq(grupos.id, grupoId), eq(grupos.deleted, false)));
 }
 
-// Propósito: baja lógica del grupo: marca deleted y libera la parcela sin mover a nadie.
-// Las postas de grupo no existen (GRUP-03 pendiente): no hay nada que ocultar todavía.
+// Propósito: baja lógica del grupo: marca deleted y reserva la parcela (liberarParcela la
+// pasa a 'reservada', no la borra). Las postas del grupo se ocultan por filtro: vigente() y
+// postaDetallePorId excluyen postas cuyo grupo está borrado (GRUP-03).
 export async function bajaGrupo(grupoId: string): Promise<void> {
 	const db = orm();
 	await db.transaction(async (t) => {
