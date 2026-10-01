@@ -37,6 +37,17 @@ function extraerDetras(norm: string, claves: string[]): string | null {
 	return null;
 }
 
+const tieneHora = (norm: string): boolean =>
+	/\d{1,2}:\d{2}/.test(norm) ||
+	/\b\d{1,2}\s?hs?\b/.test(norm) ||
+	tiene(norm, ['a las ']);
+
+const tieneDia = (norm: string): boolean =>
+	tiene(norm, ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo', 'manana', 'pasado manana', 'hoy']);
+
+const tieneLugar = (norm: string): boolean =>
+	tiene(norm, ['plaza', 'parque', 'esquina', 'estacion', 'shopping', 'bar ', 'cafe', 'local', 'puerta', 'entrada', 'salida', 'casa', 'laburo', 'trabajo', 'facultad', 'escuela', 'colegio', 'club', 'cancha', 'iglesia', 'plazoleta', 'avenida', 'av ', 'calle ']);
+
 /** Lee un mensaje y propone detecciones (vacío si no ve nada). */
 export function leerMensaje(cuerpo: string): Deteccion[] {
 	const norm = sinTildes(cuerpo);
@@ -58,7 +69,8 @@ export function leerMensaje(cuerpo: string): Deteccion[] {
 			'a las',
 			'paso a buscar',
 			'te espero'
-		])
+		]) ||
+		(tieneHora(norm) && (tieneDia(norm) || tieneLugar(norm)))
 	) {
 		const detalle = extraerDetras(norm, ['nos vemos en ', 'nos vemos ', 'en ', 'a las ']);
 		out.push({

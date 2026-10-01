@@ -4663,11 +4663,11 @@ tipo: servicio
 alcance: Ext
 horas: 1
 depende_de: [POST-16]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -4704,7 +4704,7 @@ Un detector por reglas (palabras clave, sin modelos de lenguaje) propone acuerdo
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-18-01** · Test: el lector propone y no cambia datos por sí solo. (CU-POST-18-01)
+- [x] **CA-POST-18-01** · Test: el lector propone y no cambia datos por sí solo. (CU-POST-18-01) — evidencia: backend/tests/post18-lector.test.ts, pruebas "CA-POST-18-01" (lugar+hora "Plaza Italia sábado 18:00"→acuerdo/fijar_encuentro; pureza misma entrada=mismo resultado sin mutar; charla común→[])
 
 <!-- CARD-END id=POST-18 -->
 
@@ -4885,11 +4885,11 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [POST-04]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
