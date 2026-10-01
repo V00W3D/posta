@@ -10313,7 +10313,7 @@ Contraseña, email y teléfono (con estado verificado) y la lista de sesiones ab
 ## Criterios de aceptación
 
 - [x] **CA-UI-14-01** · Test: la sesión actual se marca y no puede cerrarse desde la lista. (CU-UI-14-01) — evidencia: frontend/src/tests/features/seguridad.test.ts ("CA-UI-14-01") + src/routes/sesiones/+page.svelte (botón actual deshabilitado "Sesión actual", cerrarUna rechaza actual)
-- [ ] **CA-UI-14-02** · Ningún cambio sensible se hace sin pedir la contraseña actual. (CU-UI-14-02)
+- [x] **CA-UI-14-02** · Ningún cambio sensible se hace sin pedir la contraseña actual. (CU-UI-14-02) — evidencia: cuenta/+page.svelte (clave, email y teléfono piden clave actual; baja pide clave+BAJA; teléfono migrado de PATCH /me/phone a POST /me/telefono+confirmar con clave)
 
 <!-- CARD-END id=UI-14 -->
 
