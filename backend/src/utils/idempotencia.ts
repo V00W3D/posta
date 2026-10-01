@@ -20,7 +20,8 @@ export function claveIdempotente(raw: string | null | undefined): string | null 
 	const v = raw.trim();
 	if (!UUID_V4.test(v))
 		throw new HTTPException(400, {
-			message: 'Datos inválidos: ' + 'Idempotency-Key inválida: mandá un uuid v4'
+			message: 'Datos inválidos: ' + 'Idempotency-Key inválida: mandá un uuid v4',
+			cause: { field: 'Idempotency-Key' }
 		});
 	return v.toLowerCase();
 }

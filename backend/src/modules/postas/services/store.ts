@@ -218,7 +218,8 @@ const ITEM_KINDS = ['location', 'date', 'url', 'image', 'attribute'];
 // (FUND-02): Lat/Lng/FotoUrl de posta-shared, no rangos a mano.
 function campo(i: number, sub: string, motivo: string): never {
 	throw new HTTPException(400, {
-		message: 'Datos inválidos: ' + `items[${i}].data.${sub}: ${motivo}`
+		message: 'Datos inválidos: ' + `items[${i}].data.${sub}: ${motivo}`,
+		cause: { field: `items[${i}].data.${sub}` }
 	});
 }
 
@@ -236,7 +237,8 @@ export function validarItems(
 		const it = items[i]!;
 		if (!ITEM_KINDS.includes(it.kind))
 			throw new HTTPException(400, {
-				message: 'Datos inválidos: ' + `items[${i}].kind: kind desconocido: ${it.kind}`
+				message: 'Datos inválidos: ' + `items[${i}].kind: kind desconocido: ${it.kind}`,
+				cause: { field: `items[${i}].kind` }
 			});
 		const d = (it.data !== null && typeof it.data === 'object' ? it.data : {}) as Record<
 			string,
@@ -250,8 +252,12 @@ export function validarItems(
 			const key = (d['key'] as string).trim();
 			const val = String(d['value']).trim();
 			if (key === 'precio') {
-				const n = Number(val.replace(/\./g, '').replace(',', '.'));
-				if (!Number.isFinite(n) || n <= 0) campo(i, 'value', 'el precio tiene que ser un número mayor a 0');
+				const normalizado = val.replace(/\s/g, '').replace(/\./g, '').replace(',', '.');
+				if (!/^\d+(\.\d{1,2})?$/.test(normalizado)) campo(i, 'value', 'el precio es decimal positivo de hasta 2 decimales');
+				else {
+					const n = Number(normalizado);
+					if (!Number.isFinite(n) || n <= 0) campo(i, 'value', 'el precio tiene que ser un número mayor a 0');
+				}
 			}
 			if (key === 'moneda') {
 				if (!(MONEDAS as readonly string[]).includes(val))
@@ -286,7 +292,8 @@ export function validarItems(
 				: items.some((it) => it.kind === req.kind);
 		if (!tiene) {
 			throw new HTTPException(400, {
-				message: 'Datos inválidos: ' + `items: falta el renglón obligatorio ${req.key} (${req.kind})`
+				message: 'Datos inválidos: ' + `items: falta el renglón obligatorio ${req.key} (${req.kind})`,
+				cause: { field: 'items' }
 			});
 		}
 	}
@@ -298,11 +305,13 @@ export function validarItems(
 		);
 		if (!claves.has('precio'))
 			throw new HTTPException(400, {
-				message: 'Datos inválidos: items: la venta pide el renglón precio'
+				message: 'Datos inválidos: items: la venta pide el renglón precio',
+				cause: { field: 'items' }
 			});
 		if (!claves.has('moneda'))
 			throw new HTTPException(400, {
-				message: 'Datos inválidos: items: la venta pide el renglón moneda'
+				message: 'Datos inválidos: items: la venta pide el renglón moneda',
+				cause: { field: 'items' }
 			});
 	}
 }
@@ -329,9 +338,10 @@ export async function esquemaDe(
 // Coerce estricta a boolean: true/false, "true"/"1" y 1; resto es 400.
 export function coerceBool(nombre: string, v: unknown): boolean {
 	if (v === true || v === 'true' || v === '1' || v === 1) return true;
-	if (v === false) return false;
+	if (v === false || v === 'false' || v === '0' || v === 0) return false;
 	throw new HTTPException(400, {
-		message: 'Datos inválidos: ' + `${nombre} vale true o false`
+		message: 'Datos inválidos: ' + `${nombre} vale true o false`,
+		cause: { field: nombre }
 	});
 }
 
@@ -361,7 +371,7 @@ function validarPrecioLugar(nombre: string, v: unknown): string | null {
 	const t = String(v).trim();
 	if (!t) return null;
 	if (t.length > POSTA_LIMITS.titulo.max)
-		throw new HTTPException(400, { message: 'Datos inválidos: ' + `${nombre} mide 1 a 120 caracteres` });
+		throw new HTTPException(400, { message: 'Datos inválidos: ' + `${nombre} mide 1 a 120 caracteres`, cause: { field: nombre } });
 	return t;
 }
 
@@ -373,7 +383,7 @@ export const VISIBILIDADES = ['publica', 'seguidores', 'cercanos', 'grupo', 'sol
 export function validarVisibilidad(v: unknown): string {
 	const s = typeof v === 'string' ? v.trim() : '';
 	if (!(VISIBILIDADES as readonly string[]).includes(s))
-		throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: vale publica, seguidores, cercanos, grupo o solo_yo' });
+		throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: vale publica, seguidores, cercanos, grupo o solo_yo', cause: { field: 'visibilidad' } });
 	return s;
 }
 
@@ -392,12 +402,14 @@ export async function crearPosta(
 	const regla = raw.regla_resolucion?.trim() || 'expira';
 	if (!['consenso', 'claim', 'expira', 'fija'].includes(regla)) {
 		throw new HTTPException(400, {
-			message: 'Datos inválidos: ' + 'regla_resolucion: vale consenso, claim, expira o fija'
+			message: 'Datos inválidos: ' + 'regla_resolucion: vale consenso, claim, expira o fija',
+			cause: { field: 'regla_resolucion' }
 		});
 	}
 	if ((raw.lat != null) !== (raw.lng != null))
 		throw new HTTPException(400, {
-			message: 'Datos inválidos: ' + 'lat y lng van juntos o no van'
+			message: 'Datos inválidos: ' + 'lat y lng van juntos o no van',
+			cause: { field: 'lat' }
 		});
 	const catFilas = await orm()
 		.select({ id: categorias.id })
@@ -406,7 +418,7 @@ export async function crearPosta(
 		.limit(1);
 	const cat = catFilas[0];
 	if (!cat)
-		throw new HTTPException(400, { message: 'Datos inválidos: ' + 'categoría desconocida' });
+		throw new HTTPException(400, { message: 'Datos inválidos: ' + 'categoria: categoría desconocida', cause: { field: 'categoria' } });
 	// GRUP-03: autoría en nombre del grupo. PRIV-01 inexistente: sin filtro extra (comentario).
 	let grupoId: string | null = null;
 	const grupoSlug = (raw.grupo_slug ?? '').toString().trim() || (raw.grupo_id ?? '').toString().trim() ? ((raw.grupo_slug ?? raw.grupo_id ?? '') as string).trim() : '';
@@ -456,10 +468,11 @@ export async function crearPosta(
 	}
 	if (categoria === 'venta_oferta') {
 		if (!foto)
-			throw new HTTPException(400, { message: 'Datos inválidos: ' + 'la venta pide foto' });
+			throw new HTTPException(400, { message: 'Datos inválidos: foto: la venta pide foto', cause: { field: 'foto' } });
 		if (!zone)
 			throw new HTTPException(400, {
-				message: 'Datos inválidos: ' + 'la venta pide zona verificada o escrita'
+				message: 'Datos inválidos: zone: la venta pide zona verificada o escrita',
+				cause: { field: 'zone' }
 			});
 	}
 	const ins = await orm().transaction(async (tx) => {
@@ -514,7 +527,7 @@ export async function crearPosta(
 	}
 	const activa = await postaActivaPorId((fila as { id: string }).id);
 	if (!activa) throw new HTTPException(404, { message: 'No encontrado' });
-	return postaJson(activa);
+	return { ...postaJson(activa, await itemsDe((fila as { id: string }).id)), adhesiones: {}, mis_adhesiones: [], guardada: false };
 }
 
 /** Lista activa paginada (ordenada por creada desc). */

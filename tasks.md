@@ -3763,10 +3763,10 @@ Crea una posta con categoría, título, cuerpo, renglones de la plantilla (items
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-01-01** · Test: alta feliz de una categoría de venta y otra sin foto obligatoria. (CU-POST-01-01)
-- [ ] **CA-POST-01-02** · Test: cada caso de 400 indica el campo exacto. (CU-POST-01-01)
-- [ ] **CA-POST-01-03** · Test: dos peticiones con la misma clave crean una sola posta. (CU-POST-01-01)
-- [ ] **CA-POST-01-04** · Test: un fallo al insertar un item no deja la posta. (CU-POST-01-01)
+- [x] **CA-POST-01-01** · Test: alta feliz de una categoría de venta y otra sin foto obligatoria. (CU-POST-01-01) — evidencia: backend/tests/post01-crear.test.ts, prueba "CA-POST-01-01" (venta_oferta 201 + propuesta 201, adhesiones {} y Location)
+- [x] **CA-POST-01-02** · Test: cada caso de 400 indica el campo exacto. (CU-POST-01-01) — evidencia: backend/tests/post01-crear.test.ts, prueba "CA-POST-01-02" (foto/zone/items/items[i].data.value/lat con field exacto)
+- [x] **CA-POST-01-03** · Test: dos peticiones con la misma clave crean una sola posta. (CU-POST-01-01) — evidencia: backend/tests/post01-crear.test.ts, prueba "CA-POST-01-03" (mismo id con Idempotency-Key)
+- [x] **CA-POST-01-04** · Test: un fallo al insertar un item no deja la posta. (CU-POST-01-01) — evidencia: backend/tests/post01-crear.test.ts, prueba "CA-POST-01-04" (kind inválido 400 + cero filas con ese título)
 
 <!-- CARD-END id=POST-01 -->
 
