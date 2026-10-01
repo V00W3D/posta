@@ -1905,11 +1905,11 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [AUTH-08]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done: 2026-09-30
 cierre:
   commit: 9e08154
@@ -1948,7 +1948,7 @@ Cambia el email tras confirmar un código enviado al nuevo.
 
 ## Criterios de aceptación
 
-- [x] **CA-AUTH-15-01** · Test: el email anterior sigue vigente hasta confirmar el código. (CU-AUTH-15-01) — evidencia: backend/tests/auth15-email.test.ts, prueba "CA-AUTH-15-01" (pedir→email anterior intacto + payload=nuevo; código incorrecto→400 sin cambio; 409 duplicado; confirmar→email nuevo sin verificar)
+- [x] **CA-AUTH-15-01** · Test: el email anterior sigue vigente hasta confirmar el código. (CU-AUTH-15-01) — evidencia: backend/tests/auth15-email.test.ts, prueba "CA-AUTH-15-01" (pedir→email anterior intacto + payload=nuevo; código incorrecto→400 sin cambio; 409 duplicado; confirmar→email nuevo sin verificar); canónica `POST /me/email` alias de `/me/email/cambiar` (mismo handler, routes.ts; conformidad REGISTRO cubre ambas)
 
 <!-- CARD-END id=AUTH-15 -->
 
@@ -2296,11 +2296,11 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [PERF-02]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
