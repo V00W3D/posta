@@ -35,11 +35,15 @@ SOLO_DB('SOC-11 bandeja y lecturas', () => {
 		const item2 = ((band2.body as { conversaciones: Array<{ conversacion_id: string; no_leidos: number }> }).conversaciones).find((i) => i.conversacion_id === convId);
 		expect(item2?.no_leidos).toBe(0);
 		// Nuevo mensaje vuelve a subir; POST leído lo baja.
-		await ca.llamar(`/mensajes/directos/${b.username}`, {
+		// (SOC-12: con solicitud pendiente el 2.º mensaje da 403; B acepta primero.)
+		const acp = await cb.llamar(`/mensajes/${convId}/aceptar`, { method: 'POST' });
+		expect(acp.status).toBe(200);
+		const env2 = await ca.llamar(`/mensajes/directos/${b.username}`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ cuerpo: 'segundo pendiente' })
 		});
+		expect(env2.status).toBe(201);
 		const band3 = await cb.llamar('/mensajes');
 		expect(((band3.body as { conversaciones: Array<{ conversacion_id: string; no_leidos: number }> }).conversaciones).find((i) => i.conversacion_id === convId)?.no_leidos).toBe(1);
 		const lei = await cb.llamar(`/mensajes/directos/${convId}/leido`, { method: 'POST' });
