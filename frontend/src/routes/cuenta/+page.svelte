@@ -14,6 +14,7 @@
 	import Field from '$lib/design-system/primitives/Field.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { bajaConfirmada } from '$lib/features/ajustes/seguridad';
+	import { puedeDarDeBaja } from '$lib/features/ajustes/datos';
 
 	let actual = $state('');
 	let nueva = $state('');
@@ -191,7 +192,7 @@
 		<div class="mt-2 flex flex-col gap-2">
 			<Field label="Confirmá con tu clave"><input type="password" bind:value={claveBaja} autocomplete="current-password" /></Field>
 			<Field label="Escribí BAJA en mayúsculas"><input bind:value={textoBaja} autocomplete="off" placeholder="BAJA" /></Field>
-			<Button variant="danger" loading={enviando === 'baja'} onclick={() => void darDeBaja()}>Dar de baja</Button>
+			<Button variant="danger" disabled={!puedeDarDeBaja(claveBaja, textoBaja) || enviando === 'baja'} loading={enviando === 'baja'} onclick={() => void darDeBaja()}>Dar de baja</Button>
 		</div>
 	</section>
 </div>

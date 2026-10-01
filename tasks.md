@@ -10475,11 +10475,11 @@ tipo: pantalla
 alcance: Ext
 horas: 1
 depende_de: [PRIV-05, AUTH-17]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -10524,8 +10524,8 @@ Descarga de mis datos con estado de la solicitud y, en zona peligrosa, darse de 
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-18-01** · Test: la baja exige contraseña y el texto «BAJA». (CU-UI-18-01)
-- [ ] **CA-UI-18-02** · Test: un segundo pedido de datos el mismo día muestra el aviso y no crea otra solicitud. (CU-UI-18-02)
+- [x] **CA-UI-18-01** · Test: la baja exige contraseña y el texto «BAJA». (CU-UI-18-01) — evidencia: frontend/src/tests/ui18-datos-baja.test.ts ("CA-UI-18-01": puedeDarDeBaja exige clave no vacía + BAJA exacto; /cuenta deshabilita el botón danger sin confirmación)
+- [x] **CA-UI-18-02** · Test: un segundo pedido de datos el mismo día muestra el aviso y no crea otra solicitud. (CU-UI-18-02) — evidencia: frontend/src/tests/ui18-datos-baja.test.ts ("CA-UI-18-02": AVISO_COPIA_DIARIA «Podés pedir una copia por día.» ante 429 en ExportarDatos; botón «Pedir mis datos»)
 
 <!-- CARD-END id=UI-18 -->
 
@@ -10538,11 +10538,11 @@ tipo: pantalla
 alcance: Ext
 horas: 1
 depende_de: [SOC-14, DIS-09]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:

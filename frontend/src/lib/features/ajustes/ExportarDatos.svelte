@@ -8,6 +8,7 @@
 	 */
 	import { http, BASE_URL, ApiError } from '$lib/core/http';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import { AVISO_COPIA_DIARIA, esLimiteDiarioDeDatos } from '$lib/features/ajustes/datos';
 
 	let password = $state('');
 	let enlace = $state<string | null>(null);
@@ -26,8 +27,8 @@
 			password = '';
 		} catch (e) {
 			if (e instanceof ApiError && e.status === 403) error = 'La contraseña no coincide.';
-			else if (e instanceof ApiError && e.status === 429)
-				error = 'Ya pediste tu copia hoy. Volvé mañana.';
+			else if (e instanceof ApiError && esLimiteDiarioDeDatos(e.status))
+				error = AVISO_COPIA_DIARIA;
 			else error = caida('generar tu copia. Reintentá.');
 		} finally {
 			pidiendo = false;
@@ -72,7 +73,7 @@
 			{/if}
 			<div>
 				<Button type="submit" disabled={!password || pidiendo}>
-					{pidiendo ? 'Generando…' : 'Generar mi copia'}
+					{pidiendo ? 'Generando…' : 'Pedir mis datos'}
 				</Button>
 			</div>
 		</form>
