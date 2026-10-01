@@ -96,6 +96,14 @@ export const worldApi = {
 	guardarAtributos: (atributos: AtributoEdit[]): Promise<Atributo[]> =>
 		http.put<Atributo[]>('/cuenta/atributos', { atributos }),
 
+	/** Crea o edita un dato propio por clave (ruta canónica PERF-04). */
+	guardarAtributo: (clave: string, valor: string, visible?: boolean): Promise<Atributo> =>
+		http.put<Atributo>(`/me/atributos/${encodeURIComponent(clave)}`, { valor, ...(visible === undefined ? {} : { visible }) }),
+
+	/** Quita un dato propio por clave (idempotente, inexistente → 200). */
+	quitarAtributo: (clave: string): Promise<{ ok: true }> =>
+		http.del<{ ok: true }>(`/me/atributos/${encodeURIComponent(clave)}`),
+
 	/** Mi foto de perfil (URL http/https externa; vacía la borra). */
 	miFoto: (): Promise<{ foto_url: string | null }> =>
 		http.get<{ foto_url: string | null }>('/cuenta/foto').catch(() => ({ foto_url: null })),

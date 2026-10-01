@@ -26,6 +26,8 @@ import {
 	atributosPublicos,
 	campo400,
 	clavesDelMapa,
+	guardarAtributo,
+	quitarAtributo,
 	reemplazarAtributos,
 	valoresDelMapa
 } from './atributos.ts';
@@ -128,6 +130,29 @@ export const atributosReemplazoHandler = handler({
 			throw e;
 		}
 		return c.json(await reemplazarAtributos(usuarioDe(c).userId, items), 200);
+	}
+});
+
+// PERF-04: PUT /me/atributos/:clave — alta o edición de un par (duplicada
+// actualiza; 400 ante clave/valor fuera de límites). La ruta la pone routes.ts.
+const AtributoUnicoInput = v.object({ valor: v.unknown(), visible: v.optional(v.unknown()) });
+const ClaveParam = v.object({ clave: v.pipe(v.string(), v.minLength(1, 'clave: requerida')) });
+
+// Guarda el atributo de la clave (upsert del dueño con sesión).
+export const atributoPutHandler = handler({
+	params: ClaveParam,
+	body: AtributoUnicoInput,
+	handler: async (c, { params, body }) => {
+		return c.json(await guardarAtributo(usuarioDe(c).userId, params.clave, body as { valor?: unknown; visible?: unknown }), 200);
+	}
+});
+
+// PERF-04: DELETE /me/atributos/:clave — baja idempotente (inexistente → 200).
+// Quita el atributo del dueño sin fallar si no existe.
+export const atributoDeleteHandler = handler({
+	params: ClaveParam,
+	handler: async (c, { params }) => {
+		return c.json(await quitarAtributo(usuarioDe(c).userId, params.clave), 200);
 	}
 });
 

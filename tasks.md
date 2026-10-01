@@ -2349,9 +2349,9 @@ Un atributo es un par clave-valor libre (por ejemplo `vive_en: Palermo`) con un 
 
 ## Criterios de aceptación
 
-- [ ] **CA-PERF-04-01** · Test: alta, edición y baja de un atributo. (CU-PERF-04-01)
-- [ ] **CA-PERF-04-02** · Test: clave duplicada actualiza en lugar de duplicar. (CU-PERF-04-01)
-- [ ] **CA-PERF-04-03** · Test: quitar un atributo inexistente responde 200. (CU-PERF-04-02)
+- [x] **CA-PERF-04-01** · Test: alta, edición y baja de un atributo. (CU-PERF-04-01) — evidencia: backend/tests/perf04-atributos.test.ts "CA-PERF-04-01"
+- [x] **CA-PERF-04-02** · Test: clave duplicada actualiza en lugar de duplicar. (CU-PERF-04-01) — evidencia: backend/tests/perf04-atributos.test.ts "CA-PERF-04-02"
+- [x] **CA-PERF-04-03** · Test: quitar un atributo inexistente responde 200. (CU-PERF-04-02) — evidencia: backend/tests/perf04-atributos.test.ts "CA-PERF-04-03"
 
 <!-- CARD-END id=PERF-04 -->
 
