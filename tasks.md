@@ -6795,7 +6795,7 @@ Implementación SMTP del canal, con registro de rebotes y quejas. No se reenvía
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-02-01** · Test: un rebote evita reenvíos a ese destino. (CU-INFRA-02-01)
+- [x] **CA-INFRA-02-01** · Test: un rebote evita reenvíos a ese destino. (CU-INFRA-02-01) — evidencia: backend/tests/infra02-smtp.test.ts ("CA-INFRA-02-01": rebote registrado → 'omitido', 0 llamadas al transporte fake; + reintentos 3× backoff [1000,4000] sin tirar, SMTP_URL/SMTP_DESDE por entorno, canal log en dev)
 
 <!-- CARD-END id=INFRA-02 -->
 
