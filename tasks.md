@@ -4487,16 +4487,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [POST-12, FUND-16]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 4342df9
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # POST-15 — Adherir a una posta con un verbo
@@ -5787,16 +5787,16 @@ tipo: servicio
 alcance: TFI
 horas: 1.5
 depende_de: [FUND-14]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 2f7cdff
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # PRIV-02 — Predicado único de visibilidad
