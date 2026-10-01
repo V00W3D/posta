@@ -3700,16 +3700,16 @@ tipo: api
 alcance: TFI
 horas: 1.5
 depende_de: [FUND-04, FUND-06, FUND-07, FUND-11, POST-02, POST-10, POST-11]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-09-30
   doing: 2026-09-30
-  done:
+  done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 93a5d2d
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # POST-01 — Crear una posta (API)
@@ -4939,16 +4939,16 @@ tipo: modelo
 alcance: Ext
 horas: 1
 depende_de: [FUND-14]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-09-30
   doing: 2026-09-30
-  done:
+  done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 4930af9
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # SOC-01 — Tabla de vínculos
