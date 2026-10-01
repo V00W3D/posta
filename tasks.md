@@ -3041,11 +3041,11 @@ tipo: cliente
 alcance: Ext
 horas: 1
 depende_de: [MAPA-06, MAPA-04]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -3088,8 +3088,8 @@ La URL refleja `x`, `y`, `z`, `q`, `attr` y `caja`; abrir una URL reproduce la v
 
 ## Criterios de aceptación
 
-- [ ] **CA-MAPA-11-01** · Test: cada parámetro ubica la cámara; uno inválido se ignora. (CU-MAPA-11-01)
-- [ ] **CA-MAPA-11-02** · Test: mover el mapa no agrega entradas al historial. (CU-MAPA-11-01)
+- [x] **CA-MAPA-11-01** · Test: cada parámetro ubica la cámara; uno inválido se ignora. (CU-MAPA-11-01) — evidencia: frontend/src/routes/mapa/vista.test.ts (parsear x/y/z/q/attr/caja, inválido→null sin romper, ida y vuelta; aplicarVistaInicial consume attr=x, pushState en elegirCaja)
+- [x] **CA-MAPA-11-02** · Test: mover el mapa no agrega entradas al historial. (CU-MAPA-11-01) — evidencia: frontend/src/routes/mapa/vista.test.ts (tipoActualizacionUrl: mover→replace, seleccionar→push); +page.svelte sincronizarUrl usa replaceState salvo selección con pushState
 
 <!-- CARD-END id=MAPA-11 -->
 
@@ -12385,11 +12385,11 @@ tipo: documento
 alcance: TFI
 horas: 1
 depende_de: [AUTH-07]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:

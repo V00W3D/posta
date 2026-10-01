@@ -8,7 +8,8 @@ import {
 	agruparSugerencias,
 	construirQueryCompleta,
 	filtrarPorSegmento,
-	parsearVistaCompleta
+	parsearVistaCompleta,
+	tipoActualizacionUrl
 } from './vista';
 import type { Parcela } from '$lib/features/world/api';
 
@@ -19,17 +20,21 @@ const parcelas: Parcela[] = [
 ];
 
 describe('parsearVistaCompleta', () => {
-	it('lee x, y, z, q y caja', () => {
-		const v = parsearVistaCompleta(new URLSearchParams('x=12&y=-4&z=1.4&q=bici&caja=maria'));
-		expect(v).toMatchObject({ x: 12, y: -4, z: 1.4, q: 'bici', caja: 'maria' });
+	it('lee x, y, z, q, attr y caja', () => {
+		const v = parsearVistaCompleta(new URLSearchParams('x=12&y=-4&z=1.4&q=bici&attr=rodado:28&caja=maria'));
+		expect(v).toMatchObject({ x: 12, y: -4, z: 1.4, q: 'bici', attr: 'rodado:28', caja: 'maria' });
 	});
 
-	it('ignora basura sin romper', () => {
-		const v = parsearVistaCompleta(new URLSearchParams('x=abc&z=99&q=%20%20&caja=!!'));
+	it('cada parámetro inválido se ignora sin romper los demás', () => {
+		const v = parsearVistaCompleta(new URLSearchParams('x=abc&y=no&z=99&q=%20%20&attr=!!&caja=!!'));
 		expect(v.x).toBeNull();
+		expect(v.y).toBeNull();
 		expect(v.z).toBeNull();
 		expect(v.q).toBeNull();
+		expect(v.attr).toBeNull();
 		expect(v.caja).toBeNull();
+		const ok = parsearVistaCompleta(new URLSearchParams('x=abc&y=7&z=1&q=bici&attr=rodado&caja=maria'));
+		expect(ok).toMatchObject({ x: null, y: 7, z: 1, q: 'bici', attr: 'rodado', caja: 'maria' });
 	});
 
 	it('acepta u/g legado como caja', () => {
@@ -40,13 +45,27 @@ describe('parsearVistaCompleta', () => {
 
 describe('construirQueryCompleta', () => {
 	it('construye el enlace compartible', () => {
-		expect(construirQueryCompleta({ x: 12, y: -4, z: 1.4, q: 'bici', caja: 'maria' })).toBe(
-			'?x=12&y=-4&z=1.4&q=bici&caja=maria'
+		expect(construirQueryCompleta({ x: 12, y: -4, z: 1.4, q: 'bici', attr: 'rodado:28', caja: 'maria' })).toBe(
+			'?x=12&y=-4&z=1.4&q=bici&attr=rodado%3A28&caja=maria'
 		);
+	});
+
+	it('ida y vuelta reproduce la vista', () => {
+		const q = construirQueryCompleta({ x: 12, y: -4, z: 1.4, q: 'bici', attr: 'rodado:28', caja: 'maria' });
+		expect(parsearVistaCompleta(new URLSearchParams(q))).toMatchObject({
+			x: 12, y: -4, z: 1.4, q: 'bici', attr: 'rodado:28', caja: 'maria'
+		});
 	});
 
 	it('omite lo vacío', () => {
 		expect(construirQueryCompleta({})).toBe('');
+	});
+});
+
+describe('tipoActualizacionUrl', () => {
+	it('mover el mapa reemplaza; seleccionar empuja (Atrás cierra)', () => {
+		expect(tipoActualizacionUrl(false)).toBe('replace');
+		expect(tipoActualizacionUrl(true)).toBe('push');
 	});
 });
 

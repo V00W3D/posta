@@ -8,7 +8,7 @@
 	 *              con coordenadas, controles de zoom y hoja inferior en celular.
 	 */
 	import { onMount } from 'svelte';
-	import { goto, replaceState } from '$app/navigation';
+	import { goto, pushState, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { createResource } from '$lib/core/async.svelte';
 	import { worldApi, type Parcela } from '$lib/features/world/api';
@@ -59,8 +59,6 @@
 	let rectVista = $state<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
 	let zoom = $state(1);
 	let zonaError: string | null = $state(null);
-	let compartirAbierto = $state(false);
-	let enlaceVista = $state('');
 	let urlLista = $state(false);
 	let esCelular = $state(false);
 	let buscarTimer: ReturnType<typeof setTimeout> | undefined;
@@ -107,10 +105,13 @@
 		})
 	);
 
-	// Propósito: URL ?x&y&z&q&caja compartible sin llenar el historial.
-	function sincronizarUrl() {
+	// Propósito: URL ?x&y&z&q&attr&caja compartible sin llenar el historial.
+	function sincronizarUrl(esSeleccion = false) {
 		if (!urlLista) return;
-		replaceState(`/mapa${construirQueryCompleta({ x: viaje?.x ?? centroVista?.x ?? null, y: viaje?.y ?? centroVista?.y ?? null, z: zoom, q: textoEnv || null, caja: cajaSel })}`, {});
+		const attr = attrClave ? (attrValor ? `${attrClave}:${attrValor}` : attrClave) : null;
+		const url = `/mapa${construirQueryCompleta({ x: viaje?.x ?? centroVista?.x ?? null, y: viaje?.y ?? centroVista?.y ?? null, z: zoom, q: textoEnv || null, attr, caja: cajaSel })}`;
+		if (esSeleccion) pushState(url, {});
+		else replaceState(url, {});
 	}
 
 	// Propósito: buscar agrupado por caja con debounce y cancelación blanda.
@@ -176,7 +177,7 @@
 		hojaAbierta = true;
 		perfil = null;
 		atributos = [];
-		sincronizarUrl();
+		sincronizarUrl(true);
 		const p = parcelas.find((x) => x.username === username);
 		if (!puedeTraerDatosCuenta(p?.privada ?? false)) {
 			perfil = { nombre: null, foto_url: null, bio: null, insignia: 'Privada', privada: true };
@@ -263,27 +264,20 @@
 		goto(p?.tipo === 'grupo' ? `/grupo/${p.slug ?? cajaSel}` : `/user/${cajaSel}`);
 	}
 
-	function abrirCompartir() {
-		sincronizarUrl();
-		enlaceVista = window.location.href;
-		compartirAbierto = true;
-	}
-
-	// Propósito: copiar el enlace de la vista actual (?x&y&z&q&caja).
-	async function copiarEnlace() {
-		try {
-			await navigator.clipboard.writeText(enlaceVista || window.location.href);
-			toast.show('success', 'Enlace copiado');
-			compartirAbierto = false;
-		} catch {
-			toast.show('error', caida('copiar el enlace'));
-		}
-	}
-
 	function aplicarVistaInicial() {
 		const v = parsearVistaCompleta(page.url.searchParams);
+		if (v.attr) {
+			const [c, ...resto] = v.attr.split(':');
+			attrClave = c ?? '';
+			attrValor = resto.length ? resto.join(':') : '';
+			if (attrClave) void worldApi.valoresMapa(attrClave).then((l) => (valores = l)).catch(() => (valores = []));
+		}
 		if (v.q) {
 			texto = v.q;
+			void buscar(true);
+		} else if (v.attr) {
+			texto = '';
+			textoEnv = attrClave || 'filtro';
 			void buscar(true);
 		}
 		if (v.caja) {
@@ -337,8 +331,7 @@
 			}
 			if (enCampo) return;
 			if (e.key === 'Escape') {
-				if (compartirAbierto) compartirAbierto = false;
-				else if (cajaSel) cerrarCaja();
+				if (cajaSel) cerrarCaja();
 			} else if (e.key === 'Enter' && indiceLista >= 0 && visiblesLista[indiceLista]) {
 				viajarA(visiblesLista[indiceLista].username);
 			} else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
@@ -402,9 +395,7 @@
 			/>
 		</div>
 		<!-- AD -->
-		<div class="pointer-events-auto flex gap-1.5" aria-label="Acciones de vista">
-			<button type="button" aria-label="Compartir esta vista" class="cursor-pointer rounded-lg border border-ink-300 bg-paper-raised px-3 py-2 text-body font-bold shadow-md" onclick={abrirCompartir}>Compartir</button>
-		</div>
+		<div class="pointer-events-auto flex gap-1.5" aria-label="Acciones de vista"></div>
 	</div>
 
 	<div class="relative flex-1">
@@ -579,17 +570,4 @@
 		</div>
 	{/if}
 
-	<!-- Capa: modal compartir vista -->
-	{#if compartirAbierto}
-		<div class="fixed inset-0 z-hoja flex items-center justify-center bg-black/50" role="dialog" aria-modal="true" aria-label="Compartir vista">
-			<div class="w-80 rounded-xl bg-paper-raised p-4 shadow-xl">
-				<h2 class="font-bold">Compartir vista</h2>
-				<p class="break-all pt-2 text-caption">{enlaceVista}</p>
-				<div class="flex justify-end gap-2 pt-3">
-					<button type="button" class="cursor-pointer rounded-md border border-ink-300 px-3 py-1.5" onclick={() => (compartirAbierto = false)}>Cerrar</button>
-					<button type="button" class="cursor-pointer rounded-md bg-brand px-3 py-1.5 font-bold text-white" onclick={copiarEnlace}>Copiar enlace</button>
-				</div>
-			</div>
-		</div>
-	{/if}
 </div>

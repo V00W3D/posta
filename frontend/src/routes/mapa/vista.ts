@@ -4,7 +4,7 @@
 // MAIN OPERATION: parsearVistaCompleta / construirQueryCompleta / filtrarPorSegmento
 
 import type { Parcela } from '$lib/features/world/api';
-import { BUSQUEDA_LIMITS, CUENTA_LIMITS } from 'posta-shared';
+import { ATRIBUTO_LIMITS, BUSQUEDA_LIMITS, CUENTA_LIMITS } from 'posta-shared';
 
 export type Segmento = 'todo' | 'personas' | 'grupos' | 'postas';
 
@@ -13,6 +13,7 @@ export interface VistaCompleta {
 	y: number | null;
 	z: number | null;
 	q: string | null;
+	attr: string | null;
 	caja: string | null;
 	u: string | null;
 	g: string | null;
@@ -26,13 +27,15 @@ function nombreValido(v: string | null): string | null {
 	return NOMBRE_RE.test(t) ? t : null;
 }
 
+const ATTR_RE = /^[a-zA-Z0-9_.:-]{1,61}$/;
+
 function numeroValido(v: string | null, max: number): number | null {
 	if (v === null || v === undefined || v === '') return null;
 	const n = Number(v);
 	return Number.isFinite(n) && Math.abs(n) <= max ? n : null;
 }
 
-// Propósito: leer ?x&y&z&q&caja(&u&g legado) sin romper ante basura.
+// Propósito: leer ?x&y&z&q&attr&caja(&u&g legado) sin romper ante basura.
 // Qué falla si: un valor inválido se acepta. Efecto: null en ese campo.
 export function parsearVistaCompleta(
 	search: URLSearchParams | Record<string, string | null | undefined>
@@ -46,12 +49,17 @@ export function parsearVistaCompleta(
 	};
 	const qCruda = leer('q');
 	const q = qCruda && qCruda.trim() ? qCruda.trim().slice(0, BUSQUEDA_LIMITS.q.max) : null;
+	const attrCruda = leer('attr');
+	const attr =
+		attrCruda && ATTR_RE.test(attrCruda.trim()) ? attrCruda.trim().slice(0, 61) : null;
+	void ATRIBUTO_LIMITS;
 	const caja = nombreValido(leer('caja')) ?? nombreValido(leer('u')) ?? nombreValido(leer('g'));
 	return {
 		x: numeroValido(leer('x'), 100000),
 		y: numeroValido(leer('y'), 100000),
 		z: numeroValido(leer('z'), 10),
 		q,
+		attr,
 		caja,
 		u: nombreValido(leer('u')),
 		g: nombreValido(leer('g'))
@@ -65,6 +73,7 @@ export function construirQueryCompleta(v: {
 	y?: number | null;
 	z?: number | null;
 	q?: string | null;
+	attr?: string | null;
 	caja?: string | null;
 }): string {
 	const p = new URLSearchParams();
@@ -73,9 +82,16 @@ export function construirQueryCompleta(v: {
 	if (typeof v.z === 'number' && Number.isFinite(v.z) && v.z > 0)
 		p.set('z', String(Math.round(v.z * 10) / 10));
 	if (v.q && v.q.trim()) p.set('q', v.q.trim().slice(0, BUSQUEDA_LIMITS.q.max));
+	if (v.attr && ATTR_RE.test(v.attr.trim())) p.set('attr', v.attr.trim());
 	if (nombreValido(v.caja ?? null)) p.set('caja', (v.caja as string).trim());
 	const s = p.toString();
 	return s ? `?${s}` : '';
+}
+
+// Propósito: decidir si el cambio de URL empuja historial (selección) o lo reemplaza (movimiento).
+// Qué falla si: un movimiento empuja. Efecto: Atrás se llena de pasos del mapa.
+export function tipoActualizacionUrl(esSeleccion: boolean): 'push' | 'replace' {
+	return esSeleccion ? 'push' : 'replace';
 }
 
 // Propósito: filtrar parcelas por segmento Todo/Personas/Grupos/Postas.
