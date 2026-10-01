@@ -256,7 +256,9 @@
 				{/each}
 			</nav>
 			<div>
-				<button type="button" class="legal-boton" onclick={arriba}>Volver arriba</button>
+				<button type="button" class="legal-boton" onclick={arriba}
+					><Icono nombre="ArrowUp" /> Volver arriba</button
+				>
 			</div>
 		</footer>
 	</div>
