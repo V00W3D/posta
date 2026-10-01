@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Validar borde HTTP y permisos (dueño o admin edita; solo dueño da de baja;
 // gestores administran miembros; cada uno ve y mueve lo propio).
 // MAIN OPERATION: gruposRoutes monta POST /grupos, GET/PATCH/DELETE /grupos/:slug y
-// las rutas de membresía (solicitar/invitar/aceptar/rechazar/salir/miembros/transferir/membresia).
+// las rutas de membresía (solicitar/invitar+invitaciones/aceptar/rechazar/salir/miembros/transferir/membresia).
 
 import { eq } from 'drizzle-orm';
 import * as v from 'valibot';
@@ -249,6 +249,7 @@ export function gruposRoutes(): Hono {
 	app.post('/grupos/:slug/solicitar', exigirOrigen, requerirSesion, ...solicitarHandler);
 	app.post('/grupos/:slug/miembros', exigirOrigen, requerirSesion, ...unirseAliasHandler);
 	app.post('/grupos/:slug/invitar', exigirOrigen, requerirSesion, ...invitarHandler);
+	app.post('/grupos/:slug/invitaciones', exigirOrigen, requerirSesion, ...invitarHandler);
 	app.post('/grupos/:slug/aceptar', exigirOrigen, requerirSesion, ...aceptarHandler);
 	app.post('/grupos/:slug/rechazar', exigirOrigen, requerirSesion, ...rechazarHandler);
 	app.delete('/grupos/:slug/salir', exigirOrigen, requerirSesion, ...salirHandler);

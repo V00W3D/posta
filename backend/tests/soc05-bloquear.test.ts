@@ -29,7 +29,7 @@ db('SOC-05 bloquear', () => {
 		expect((await cb.llamar(`/postas/${pid}/adherir`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tipo: 'me_sumo' }) })).status).toSatisfy((n) => [403, 404].includes(n));
 		expect((await cb.llamar(`/postas/${pid}/mensajes`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cuerpo: 'hola' }) })).status).toSatisfy((n) => [403, 404].includes(n));
 		expect((await cb.llamar(`/mensajes/directos/${a.username}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cuerpo: 'hola' }) })).status).toSatisfy((n) => [403, 404].includes(n));
-		expect((await ca.llamar(`/grupos/${slug}/invitar`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: b.username }) })).status).toBe(403);
+		expect((await ca.llamar(`/grupos/${slug}/invitar`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: b.username }) })).status).toBe(404);
 		const bus = await cb.llamar(`/postas?autor=${a.username}&limit=20`);
 		expect(JSON.stringify(bus.body)).not.toContain(pid);
 		const mapa = await cb.llamar(`/mapa/buscar?q=${a.username}&limit=20`);

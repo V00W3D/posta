@@ -128,6 +128,7 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'DELETE', p: '/grupos/:slug' },
 	{ m: 'POST', p: '/grupos/:slug/solicitar' },
 	{ m: 'POST', p: '/grupos/:slug/miembros' },
+	{ m: 'POST', p: '/grupos/:slug/invitaciones' },
 	{ m: 'POST', p: '/grupos/:slug/invitar' },
 	{ m: 'POST', p: '/grupos/:slug/aceptar' },
 	{ m: 'POST', p: '/grupos/:slug/rechazar' },

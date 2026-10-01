@@ -107,12 +107,13 @@ export async function solicitarEntrar(grupoId: string, userId: string): Promise<
 }
 
 // Propósito: un admin/owner invita por username; crea fila en estado invitado. Repetir es 409.
-// SOC-02: si hay bloqueo entre quien invita y el invitado → 403 sin revelar causa.
+// GRUP-05: bloqueo entre quien invita y el invitado → 404 sin oráculo (EX-02);
+// el aviso (notificacion invitacion_grupo) lo envía la ruta tras crear la fila.
 export async function invitarMiembro(grupoId: string, username: string, inviterId?: string): Promise<void> {
 	const uid = await idPorUsername(username);
 	if (inviterId && inviterId !== uid) {
 		const { bloqueadoEntre } = await import('../social/vinculos.ts');
-		if (await bloqueadoEntre(inviterId, uid)) throw new HTTPException(403, { message: 'Prohibido' });
+		if (await bloqueadoEntre(inviterId, uid)) throw new HTTPException(404, { message: 'No encontrado' });
 	}
 	if (await filaDe(grupoId, uid)) throw new HTTPException(409, { message: 'Ya tiene un vínculo con este grupo' });
 	await orm().insert(grupoMiembros).values({ grupoId, userId: uid, rol: 'miembro', estado: 'invitado' });

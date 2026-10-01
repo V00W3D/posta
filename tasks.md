@@ -3437,11 +3437,11 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [GRUP-04]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -3477,7 +3477,7 @@ Un administrador invita a una cuenta; la invitación se acepta o se rechaza.
 
 ## Criterios de aceptación
 
-- [ ] **CA-GRUP-05-01** · Test: invitar a una cuenta bloqueada da 404. (CU-GRUP-05-01)
+- [x] **CA-GRUP-05-01** · Test: invitar a una cuenta bloqueada da 404. (CU-GRUP-05-01) — evidencia: backend/tests/grup05-invitar.test.ts "CA-GRUP-05-01" (canónica POST /grupos/:slug/invitaciones + alias /invitar → 201; sin permiso 403; bloqueada 404 idéntica a inexistente; aviso invitacion_grupo en /notificaciones; TEST_PG_DB=posta_test 15 pass en 4 suites)
 
 <!-- CARD-END id=GRUP-05 -->
 
