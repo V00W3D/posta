@@ -17,6 +17,7 @@ import type { TokenKind as TokenKindBase } from 'posta-shared';
 export type TokenKind =
 	| TokenKindBase
 	| 'email_change'
+	| 'phone_change'
 	| 'datos_export';
 
 // Kinds de un solo uso: emitir uno nuevo invalida los vigentes del mismo (user, kind).
@@ -24,7 +25,8 @@ const UN_SOLO_USO: ReadonlySet<TokenKind> = new Set([
 	'email_verify',
 	'phone_verify',
 	'recovery',
-	'email_change'
+	'email_change',
+	'phone_change'
 ]);
 
 // Fallos tolerados antes de bloquear un código de 6 dígitos.

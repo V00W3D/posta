@@ -58,6 +58,8 @@ const RUTAS: Array<[string, string, string]> = [
 	['post', '/me/email/cambiar', 'Pide el cambio de email con clave actual (código al email nuevo)'],
 	['post', '/me/email/confirmar', 'Confirma el cambio de email con el código'],
 	['patch', '/me/phone', 'Cambia el teléfono (queda sin verificar)'],
+	['post', '/me/telefono', 'Pide el cambio de teléfono con clave actual (código al número nuevo)'],
+	['post', '/me/telefono/confirmar', 'Confirma el cambio de teléfono con el código'],
 	['delete', '/me', 'Baja voluntaria de la cuenta con clave (restaurable 30 días)'],
 	['get', '/me/ajustes', 'Ajustes propios (privacidad, avisos, encuentro)'],
 	['patch', '/me/ajustes', 'Actualiza los ajustes propios'],

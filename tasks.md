@@ -2002,7 +2002,7 @@ Cambia el teléfono tras confirmar un código enviado al nuevo.
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-16-01** · Test: el teléfono anterior sigue vigente hasta confirmar. (CU-AUTH-16-01)
+- [x] **CA-AUTH-16-01** · Test: el teléfono anterior sigue vigente hasta confirmar. (CU-AUTH-16-01) — evidencia: backend/tests/auth16-telefono.test.ts, prueba "CA-AUTH-16-01" (pedir 200 sin tocar phone, payload atado al nuevo, clave mal 400, código mal 400, duplicado 409, confirmar feliz 200 + vphone null; suite completa 355 pass con TEST_PG_DB=posta_test)
 
 <!-- CARD-END id=AUTH-16 -->
 

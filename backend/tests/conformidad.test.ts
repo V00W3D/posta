@@ -123,6 +123,8 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'POST', p: '/me/email/cambiar' },
 	{ m: 'POST', p: '/me/email/confirmar' },
 	{ m: 'PATCH', p: '/me/phone' },
+	{ m: 'POST', p: '/me/telefono' },
+	{ m: 'POST', p: '/me/telefono/confirmar' },
 	{ m: 'DELETE', p: '/me' },
 	{ m: 'GET', p: '/me/ajustes' },
 	{ m: 'PATCH', p: '/me/ajustes' },
