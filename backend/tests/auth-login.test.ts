@@ -3,7 +3,7 @@
 // TYPE: Functional — tests de aceptación AUTH-03 contra DB real (skip sin TEST_PG_DB).
 import { describe, test, expect } from 'bun:test';
 import { eq } from 'drizzle-orm';
-import { req, HAS_DB, sufijo, _resetRateLimits } from './helpers.ts';
+import { req, HAS_DB, sufijo, registrar, _resetRateLimits } from './helpers.ts';
 import { orm } from '../src/config/pgsql.ts';
 import { users } from '../src/schema.ts';
 
@@ -24,12 +24,7 @@ function login(identifier: string, password: string, recordarme?: boolean) {
 describe('AUTH-03 login (db)', () => {
 	gate('alta del usuario de prueba', async () => {
 		_resetRateLimits();
-		const r = await req('/register', {
-			method: 'POST',
-			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ username: U, email: E, password: P, first_name: 'Log', last_names: ['In'] , acepta_terminos: true, mayor_13: true})
-		});
-		expect(r.status).toBe(201);
+		await registrar(U, { email: E, password: P });
 	});
 
 	gate('login por username y por email (ci), 200 con 4 campos y sin token', async () => {

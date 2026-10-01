@@ -797,7 +797,7 @@ Funciones compartidas para pruebas: crear usuario, iniciar sesión, hacer una pe
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-12-01** · Los tests de auth usan los helpers y no arman cookies a mano. (CU-FUND-12-01)
+- [x] **CA-FUND-12-01** · Los tests de auth usan los helpers y no arman cookies a mano. (CU-FUND-12-01) — evidencia: backend/tests/auth-login.test.ts (alta vía registrar), auth-cuenta.test.ts (loguear+CLAVE), auth-sesiones.test.ts (imports tope, sin armar cookie); suites auth-*/fund07 en verde con TEST_PG_DB=posta_test (13+25 pass)
 
 <!-- CARD-END id=FUND-12 -->
 

@@ -1,7 +1,7 @@
 // Criterios AUTH-10 contra DB real: lista propia, 404 ajena, cerrar demás conserva actual.
 // TYPE: Functional — tests de aceptación de sesiones activas contra DB real.
 import { describe, test, expect } from 'bun:test';
-import { HAS_DB, registrar, loguear, cookieDe } from './helpers.ts';
+import { HAS_DB, req, registrar, loguear, cookieDe, CLAVE, _resetRateLimits } from './helpers.ts';
 
 const gate = HAS_DB ? test : test.skip;
 
@@ -44,13 +44,11 @@ describe('AUTH-10 sesiones activas (db)', () => {
 		await registrar(a);
 		const c1 = await loguear(a);
 		// Segunda sesión: otro login = otra familia (User-Agent distinto para distinguir).
-		const { req } = await import('./helpers.ts');
-		const { _resetRateLimits } = await import('./helpers.ts');
 		_resetRateLimits();
 		const r2 = await req('/login', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json', 'user-agent': 'OtroNavegador/1.0' },
-			body: JSON.stringify({ identifier: a, password: 'Clave1234!' })
+			body: JSON.stringify({ identifier: a, password: CLAVE })
 		});
 		expect(r2.status).toBe(200);
 		const lista = (await c1.llamar('/me/sesiones')).body as Array<{ family_id: string }>;

@@ -4,7 +4,7 @@
 // MAIN OPERATION: cambiar clave/email/teléfono — falla si (401 sin sesión, 400 clave, 409 email).
 
 import { describe, expect, test } from 'bun:test';
-import { HAS_DB, req, registrar, loguear, sufijo, cookieDe, _resetRateLimits } from './helpers.ts';
+import { HAS_DB, req, registrar, loguear, sufijo, cookieDe, CLAVE, _resetRateLimits } from './helpers.ts';
 import { orm } from '../src/config/pgsql.ts';
 import { users, tokens } from '../src/schema.ts';
 import { eq } from 'drizzle-orm';
@@ -21,7 +21,7 @@ DB('AUTH-11 cuenta propia', () => {
 		const r = await c1.llamar('/me/password', {
 			method: 'PATCH',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ actual: 'Clave1234!', nueva: 'Nueva1234!' })
+			body: JSON.stringify({ actual: CLAVE, nueva: 'Nueva1234!' })
 		});
 		expect(r.status).toBe(200);
 		// la actual sigue viva
@@ -32,12 +32,9 @@ DB('AUTH-11 cuenta propia', () => {
 		expect(otra.status).toBe(401);
 		// login con la nueva funciona
 		_resetRateLimits();
-		const login = await req('/login', {
-			method: 'POST',
-			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ identifier: u.username, password: 'Nueva1234!' })
-		});
-		expect(login.status).toBe(200);
+		const cNueva = await loguear(u.username, 'Nueva1234!');
+		const meNueva = await cNueva.llamar('/auth/me');
+		expect(meNueva.status).toBe(200);
 	});
 
 	test('clave actual incorrecta da 400', async () => {
@@ -60,7 +57,7 @@ DB('AUTH-11 cuenta propia', () => {
 		const r = await ca.llamar('/me/email/cambiar', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ password: 'Clave1234!', email: b.email })
+			body: JSON.stringify({ password: CLAVE, email: b.email })
 		});
 		expect(r.status).toBe(409);
 	});
@@ -73,7 +70,7 @@ DB('AUTH-11 cuenta propia', () => {
 		const pedido = await c.llamar('/me/email/cambiar', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ password: 'Clave1234!', email: `nuevo${s}@ejemplo.com` })
+			body: JSON.stringify({ password: CLAVE, email: `nuevo${s}@ejemplo.com` })
 		});
 		expect(pedido.status).toBe(200);
 		const filas = await orm().select().from(tokens).where(eq(tokens.userId, u.user_id));
@@ -99,7 +96,7 @@ DB('AUTH-11 cuenta propia', () => {
 		await c.llamar('/me/email/cambiar', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ password: 'Clave1234!', email: `venc${s}@ejemplo.com` })
+			body: JSON.stringify({ password: CLAVE, email: `venc${s}@ejemplo.com` })
 		});
 		const r = await c.llamar('/me/email/confirmar', {
 			method: 'POST',
