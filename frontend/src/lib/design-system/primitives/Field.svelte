@@ -13,6 +13,7 @@
 	 */
 
 	import type { Snippet } from 'svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
 	interface Props {
 		/** Texto del label visible. */
@@ -51,12 +52,7 @@
 	<div>
 		{#if error}
 			<p class="flex items-center gap-1 text-caption text-danger" role="alert">
-				<span
-					aria-hidden="true"
-					class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-danger text-micro font-bold text-white"
-				>
-					!
-				</span>
+				<Icono nombre="X" tamano={16} decorativo clase="shrink-0 rounded-full bg-danger text-white" />
 				{error}
 			</p>
 		{:else if ayuda}

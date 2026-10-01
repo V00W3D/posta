@@ -8076,11 +8076,11 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-01, DIS-02, DIS-05]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -8137,11 +8137,11 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-01, DIS-02, DIS-05]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -8184,8 +8184,8 @@ Etiqueta arriba (`body`, 600), ayuda debajo (`caption`, `ink-600`), campo de 44 
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-08-01** · Test: el error aparece al salir del campo y el foco va al primer error al enviar. (CU-DIS-08-01)
-- [ ] **CA-DIS-08-02** · Test: el interruptor anuncia su estado a lectores de pantalla. (CU-DIS-08-01)
+- [x] **CA-DIS-08-01** · Test: el error aparece al salir del campo y el foco va al primer error al enviar. (CU-DIS-08-01) — evidencia: frontend/src/tests/dis08-campo.test.ts (debeValidar solo blur/submit, primerCampoConError, variantes Input/PasswordField/Textarea-auto8/Select/Casilla/Interruptor/CodigoCampo; error Field con [icono: X] role=alert)
+- [~] **CA-DIS-08-02** · Test: el interruptor anuncia su estado a lectores de pantalla. (CU-DIS-08-01) — evidencia: frontend/src/tests/dis08-campo.test.ts (Interruptor role=switch + aria-checked, 44px); anuncio real con lector pendiente de aprobación del autor (§4.5/§6). Micro=caption=0.75rem (12px) según DIS-08; contradicción con DIS-02 (micro 11px) NO resuelta, ver PREG-04.
 
 <!-- CARD-END id=DIS-08 -->
 
