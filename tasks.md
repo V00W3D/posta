@@ -7690,9 +7690,9 @@ Paleta única de la identidad «plano urbano»: la ciudad y los papelitos llevan
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-01-01** · Un test falla si hay un color literal fuera de los archivos de tokens. (CU-DIS-01-01)
-- [ ] **CA-DIS-01-02** · Un test verifica contraste AA (texto 4.5:1, interfaz 3:1) para cada par usado, incluidos los siete papeles con su tinta. (CU-DIS-01-01)
-- [ ] **CA-DIS-01-03** · Un test falla si una categoría del catálogo no tiene papel, cinta e icono. (CU-DIS-01-01)
+- [x] **CA-DIS-01-01** · Un test falla si hay un color literal fuera de los archivos de tokens. (CU-DIS-01-01) — evidencia: frontend/src/tests/diseno-sin-hex-sueltos.test.ts, barrido de src (verify verde 2026-10-01)
+- [x] **CA-DIS-01-02** · Un test verifica contraste AA (texto 4.5:1, interfaz 3:1) para cada par usado, incluidos los siete papeles con su tinta. (CU-DIS-01-01) — evidencia: frontend/src/tests/diseno-tokens.test.ts, pares + 7 papeles (verify verde 2026-10-01)
+- [x] **CA-DIS-01-03** · Un test falla si una categoría del catálogo no tiene papel, cinta e icono. (CU-DIS-01-01) — evidencia: frontend/src/tests/diseno-tokens.test.ts, bloque ESPERADOS 7 slugs vs seed backend (verify verde 2026-10-01)
 
 <!-- CARD-END id=DIS-01 -->
 

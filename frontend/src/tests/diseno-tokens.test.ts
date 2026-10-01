@@ -43,6 +43,26 @@ describe('papeles del catálogo (7 categorías)', () => {
 	it('son exactamente 7', () => {
 		expect(slugs).toHaveLength(7);
 	});
+	// CA-DIS-01-03: cada slug del catálogo del backend (seed `categorias`)
+	// tiene papel, cinta e icono no vacíos.
+	const ESPERADOS = [
+		'venta_oferta',
+		'objetos_perdidos',
+		'alerta_reporte',
+		'ayuda_mutua',
+		'propuesta',
+		'servicio',
+		'lugares'
+	];
+	for (const slug of ESPERADOS) {
+		it(`${slug}: papel, cinta e icono presentes`, () => {
+			const par = PAPELES_CATALOGO[slug];
+			expect(par, `falta ${slug} en PAPELES_CATALOGO`).toBeDefined();
+			expect(par!.papel).toMatch(/^#[0-9a-fA-F]{6}$/);
+			expect(par!.cinta).toMatch(/^#[0-9a-fA-F]{6}$/);
+			expect(par!.icono.length).toBeGreaterThan(0);
+		});
+	}
 	for (const [slug, par] of Object.entries(PAPELES_CATALOGO)) {
 		it(`${slug}: tinta AA (≥4.5) sobre su papel`, () => {
 			expect(contraste(PAPEL_INK_OSCURO, par.papel)).toBeGreaterThanOrEqual(4.5);
