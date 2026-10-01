@@ -363,8 +363,8 @@ Función que envuelve cada ruta: valida parámetros de ruta, query y body con es
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-04-01** · Test: `:id` mal formado da 404 y query inválida da 400 con el campo. (CU-FUND-04-01)
-- [ ] **CA-FUND-04-02** · Un chequeo de CI falla si `c.req.query` aparece fuera del handler. (CU-FUND-04-01)
+- [x] **CA-FUND-04-01** · Test: `:id` mal formado da 404 y query inválida da 400 con el campo. (CU-FUND-04-01) — evidencia: backend/tests/fund04-handler.test.ts, 4 pruebas (GET /postas/no-es-uuid→404 NOT_FOUND idéntico a inexistente; GET /postas?limit=abc→400 VALIDATION field=limit; POST /register body {}→400 con field; ErrorCampo sin envolver→400 field=bio vía onError real)
+- [x] **CA-FUND-04-02** · Un chequeo de CI falla si `c.req.query` aparece fuera del handler. (CU-FUND-04-01) — evidencia: .github/workflows/ci.yml paso `grep-chequeos` (c.req.query prohibido en modules + c.req.param prohibido salvo postas/services/autoria.ts, guards pre-validación; 6 controladores migrados a params tipados; `grep` local en vacío)
 
 <!-- CARD-END id=FUND-04 -->
 

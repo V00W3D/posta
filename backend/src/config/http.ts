@@ -31,6 +31,7 @@ function fromDbError(e: unknown): HTTPException {
 	return new HTTPException(500, { message: 'Error interno del servidor' });
 }
 import { loadConfig, isCorsOpen } from './index.ts';
+import { ErrorCampo } from 'posta-shared';
 import { registrar } from './metricas.ts';
 import { healthRoutes } from '../modules/health/routes.ts';
 import { openApiDoc } from '../modules/health/contracts/openapi.ts';
@@ -140,6 +141,12 @@ export function createApp(): Hono<{ Variables: { requestId: string } }> {
 	// Borde único de errores: todo HTTPException va al envelope; lo demás es 500 genérico.
 	app.onError((e, c) => {
 		const rid = c.get('requestId') as string | undefined;
+		// ErrorCampo (FUND-03) sin envolver en el controlador: 400 EX-03 con field.
+		if (e instanceof ErrorCampo)
+			return c.json(
+				{ error: { code: 'VALIDATION', field: e.campo, message: e.message, request_id: rid } },
+				400
+			);
 		if (e instanceof HTTPException) {
 			const codigo = codigoDe(e.status);
 			if (e.status >= 500) log.error('app error 5xx', { code: codigo, request_id: rid });

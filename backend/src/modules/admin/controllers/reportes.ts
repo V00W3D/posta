@@ -7,7 +7,7 @@ import * as v from 'valibot';
 import { usuarioDe, ipDe } from '../../auth/guard.ts';
 import { cambiarEstadoReporte, listarReportes } from '../../postas/services/reportes.ts';
 import { auditar } from '../services/auditoria.ts';
-import { handler, PaginacionQuery, paginacion, paginado } from '../../../utils/handlers.ts';
+import { handler, PaginacionQuery, UuidParam, paginacion, paginado } from '../../../utils/handlers.ts';
 
 // GET /admin/reportes: lista paginada con posta+reportero (X-Total-Count/X-Has-More).
 export const reportesListarHandler = handler({
@@ -24,10 +24,11 @@ const EstadoInput = v.object({ estado: v.string() });
 
 // PATCH /admin/reportes/:id: cambia estado (pendiente|revisado|descartado).
 export const reporteEstadoHandler = handler({
+	params: UuidParam,
 	body: EstadoInput,
-	handler: async (c, { body }) => {
+	handler: async (c, { params, body }) => {
 		const admin = usuarioDe(c);
-		const id = c.req.param('id') as string;
+		const id = params.id;
 		const fila = await cambiarEstadoReporte(id, body.estado);
 		await auditar(admin.userId, 'reporte_resuelto', { tipo: 'reporte', id }, { estado: body.estado }, ipDe(c));
 		return c.json(fila, 200);

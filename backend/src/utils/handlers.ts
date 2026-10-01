@@ -21,6 +21,9 @@ type Resultado = {
 // 400 VALIDATION con el mismo detalle que el parseo manual (campo: motivo; etiqueta si no hay ruta).
 // El envelope final es {error:{code:'VALIDATION',message}} (lo arma config/http.ts);
 // el campo viaja dentro del message ("Datos inválidos: limit: ..."), igual que el resto del backend.
+// 400 VALIDATION EX-03/FUND-03: el envelope final es
+// {error:{code:'VALIDATION',field,message}} (http.ts propaga cause.field);
+// el campo también viaja dentro del message ("Datos inválidos: limit: ...").
 function detalle(r: Resultado, etiqueta: string): string {
 	return (r.issues ?? [])
 		.map((i) => {
@@ -34,8 +37,21 @@ function detalle(r: Resultado, etiqueta: string): string {
 		.join('; ');
 }
 
+// Primer campo con issue (para `field` del envelope); cae a la etiqueta.
+function campoDe(r: Resultado, etiqueta: string): string {
+	return (
+		(r.issues ?? [])
+			.map((i) => (i.path ?? []).map((p) => String(p.key ?? '')).filter(Boolean).join('.'))
+			.find(Boolean) || etiqueta
+	);
+}
+
 const gancho400 = (etiqueta: string) => (r: Resultado) => {
-	if (!r.success) throw new HTTPException(400, { message: `Datos inválidos: ${detalle(r, etiqueta)}` });
+	if (!r.success)
+		throw new HTTPException(400, {
+			message: `Datos inválidos: ${detalle(r, etiqueta)}`,
+			cause: { field: campoDe(r, etiqueta) }
+		});
 };
 
 const ganchoId404 = (r: Resultado) => {
@@ -72,7 +88,10 @@ export function paginacion(
 		if (raw === undefined || raw === null || raw === '') return defecto;
 		const n = typeof raw === 'number' ? raw : Number(String(raw).trim());
 		if (!Number.isFinite(n) || !Number.isInteger(n))
-			throw new HTTPException(400, { message: `Datos inválidos: ${campo}: ${campo} no es entero` });
+			throw new HTTPException(400, {
+				message: `Datos inválidos: ${campo}: ${campo} no es entero`,
+				cause: { field: campo }
+			});
 		return n;
 	};
 	const nLimit = entero(q.limit, 'limit', cfg.defecto);

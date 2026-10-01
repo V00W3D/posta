@@ -47,3 +47,7 @@ jobs:
           # recortan muestra, env es secreto operativo: no validan).
           test -z "$(grep -rn --include='*.ts' -E '\.length\s*(>=?|<=?|===?)\s*(2[0-9]|[3-9][0-9]|[0-9]{3,})\b' backend/src frontend/src 2>/dev/null | grep -v '/shared/' | grep -v '\.test\.' | grep -v 'features/world/caja.ts' | grep -v 'features/postas/detalle.ts' | grep -v 'config/env.ts' || true)"
           test -z "$(grep -rln 'c\.req\.query' backend/src/modules || true)"
+          # FUND-04: nada lee params a mano fuera del handler. Excepción:
+          # postas/services/autoria.ts (guards de propiedad pre-validación que
+          # resuelven el dueño antes de que corran los vValidator del handler).
+          test -z "$(grep -rn --include='*.ts' 'c\.req\.param' backend/src/modules 2>/dev/null | grep -v 'postas/services/autoria.ts' | grep -v '\.test\.' || true)"

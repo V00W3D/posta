@@ -10,9 +10,9 @@ import { handler, UuidParam } from '../../../utils/handlers.ts';
 
 export const restaurarHandler = handler({
 	params: UuidParam,
-	handler: async (c) => {
+	handler: async (c, { params }) => {
 		const admin = usuarioDe(c);
-		const id = c.req.param('id') as string;
+		const id = params.id;
 		const fila = await restaurar(id);
 		await auditar(admin.userId, 'usuario_restaurado', { tipo: 'usuario', id }, null, ipDe(c));
 		return c.json(fila, 200);
