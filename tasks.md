@@ -10428,11 +10428,11 @@ tipo: pantalla
 alcance: Ext
 horas: 0.5
 depende_de: [SOC-05, SOC-06]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -10462,7 +10462,7 @@ Dos listas (bloqueados y silenciados) con avatar, nombre y botón **Deshacer**.
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-17-01** · Test: deshacer quita el vínculo. (CU-UI-17-01)
+- [x] **CA-UI-17-01** · Test: deshacer quita el vínculo. (CU-UI-17-01) — evidencia: frontend/src/tests/ui17-bloqueados.test.ts ("CA-UI-17-01", quita de la lista + DELETE /bloquear y /silenciar; listas GET /cuenta/bloqueados y /cuenta/silenciados)
 
 <!-- CARD-END id=UI-17 -->
 
@@ -12179,11 +12179,11 @@ tipo: componente
 alcance: Ext
 horas: 0.5
 depende_de: [UI-09, PRIV-03]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
