@@ -93,15 +93,21 @@ export const vecinasHandler = handler({
 	}
 });
 
-// GET /mapa/sugerencias: cajas con mi misma vive_en visible (máx 12;
-// excluye bloqueados y fuera de búsqueda; sin sesión → []).
+// GET /mapa/sugerencias: MAPA-05 con ?q= devuelve tres grupos de máx 4
+// ({atributos, cuentas, postas}); sin q mantiene el legado MAPA-07 (array).
 export const sugerenciasHandler = handler({
-	handler: async (c) => {
+	query: v.object({ q: v.optional(v.pipe(v.string(), v.maxLength(80, 'q: hasta 80 caracteres'))) }),
+	handler: async (c, { query }) => {
 		let visor: string | null = null;
 		try {
 			const { usuarioOpcional } = await import('../auth/guard.ts');
 			visor = (await usuarioOpcional(c))?.userId ?? null;
 		} catch { visor = null; }
+		const q = (query.q ?? '').trim();
+		if (q) {
+			const { sugerenciasMapa } = await import('./sugerencias.ts');
+			return c.json(await sugerenciasMapa(q, visor), 200);
+		}
 		return c.json(await sugerenciasPara(visor), 200);
 	}
 });

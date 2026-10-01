@@ -2717,11 +2717,11 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [MAPA-04]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -2758,7 +2758,7 @@ Devuelve hasta 4 sugerencias por grupo (atributos, cuentas y grupos, postas) par
 
 ## Criterios de aceptación
 
-- [ ] **CA-MAPA-05-01** · Test: cada grupo trae como máximo 4 elementos. (CU-MAPA-05-01)
+- [x] **CA-MAPA-05-01** · Test: cada grupo trae como máximo 4 elementos. (CU-MAPA-05-01) — evidencia: backend/tests/mapa05-sugerencias.test.ts, prueba "CA-MAPA-05-01" (6 usuarios/postas sembrados, grupos {atributos,cuentas,postas} ≤4; sin coincidencias → grupos vacíos; sin q → legado MAPA-07 array)
 
 <!-- CARD-END id=MAPA-05 -->
 
