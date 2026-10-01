@@ -139,3 +139,59 @@ describeDb('PRIV-01 matriz visiblePara/puedeVer', () => {
 		expect(r.status).toBe(400);
 	});
 });
+
+describe('PRIV-01 checks de columna (CA-PRIV-01-01, migración 0029)', () => {
+	const t = HAS_DB ? test : test.skip;
+	const USER_ID = '00000000-0000-4000-8000-00000000a101';
+
+	t('users.visibilidad admite solo publico|seguidores|privado', async () => {
+		await orm().execute(sql`DELETE FROM users WHERE id = ${USER_ID}::uuid`);
+		await orm().execute(
+			sql`INSERT INTO users (id, username, email, pass_hash, role_id) VALUES (${USER_ID}::uuid, 'priv01chk', 'priv01chk@ejemplo.com', 'x', (SELECT id FROM roles WHERE name = 'user' LIMIT 1))`
+		);
+		for (const v of ['publico', 'seguidores', 'privado']) {
+			await orm().execute(sql`UPDATE users SET visibilidad = ${v} WHERE id = ${USER_ID}::uuid`);
+		}
+		let fallo = false;
+		try {
+			await orm().execute(sql`UPDATE users SET visibilidad = 'todos' WHERE id = ${USER_ID}::uuid`);
+		} catch {
+			fallo = true;
+		}
+		expect(fallo).toBe(true);
+		await orm().execute(sql`UPDATE users SET visibilidad = 'publico' WHERE id = ${USER_ID}::uuid`);
+	});
+
+	t('grupos.visibilidad admite solo publico|privado', async () => {
+		const gid = '00000000-0000-4000-8000-00000000a102';
+		await orm().execute(sql`DELETE FROM grupos WHERE id = ${gid}::uuid`);
+		await orm().execute(
+			sql`INSERT INTO grupos (id, slug, nombre, visibilidad) VALUES (${gid}::uuid, 'priv01-g', 'Priv01', 'publico')`
+		);
+		let fallo = false;
+		try {
+			await orm().execute(sql`UPDATE grupos SET visibilidad = 'seguidores' WHERE id = ${gid}::uuid`);
+		} catch {
+			fallo = true;
+		}
+		expect(fallo).toBe(true);
+		await orm().execute(sql`DELETE FROM grupos WHERE id = ${gid}::uuid`);
+	});
+
+	t('postas.visibilidad admite solo los 5 niveles', async () => {
+		const pid = '00000000-0000-4000-8000-00000000a103';
+		await orm().execute(sql`DELETE FROM postas WHERE id = ${pid}::uuid`);
+		await orm().execute(
+			sql`INSERT INTO postas (id, author_id, categoria_id, titulo, cuerpo, visibilidad) VALUES (${pid}::uuid, ${USER_ID}::uuid, (SELECT id FROM categorias LIMIT 1), 'Priv01', 'cuerpo', 'publica')`
+		);
+		let fallo = false;
+		try {
+			await orm().execute(sql`UPDATE postas SET visibilidad = 'publico' WHERE id = ${pid}::uuid`);
+		} catch {
+			fallo = true;
+		}
+		expect(fallo).toBe(true);
+		await orm().execute(sql`DELETE FROM postas WHERE id = ${pid}::uuid`);
+		await orm().execute(sql`DELETE FROM users WHERE id = ${USER_ID}::uuid`);
+	});
+});

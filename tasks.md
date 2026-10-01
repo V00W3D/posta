@@ -5774,7 +5774,7 @@ Define qué ve un visor de una cuenta o grupo.
 
 ## Criterios de aceptación
 
-- [ ] **CA-PRIV-01-01** · Test: la columna admite solo los valores listados. (CU-PRIV-01-01)
+- [x] **CA-PRIV-01-01** · Test: la columna admite solo los valores listados. (CU-PRIV-01-01) — evidencia: backend/tests/priv01-visibilidad.test.ts 6 pass (matriz nivel×visor + perfil privado→{privado:true} sin foto/bio + 3 checks DB 0029)
 
 <!-- CARD-END id=PRIV-01 -->
 
