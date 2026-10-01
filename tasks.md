@@ -3990,11 +3990,11 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [POST-01, FUND-09]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -4048,11 +4048,11 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [POST-01, FUND-09]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -4089,7 +4089,7 @@ Baja lógica: la posta desaparece del feed, del mapa, de guardados y de la búsq
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-07-01** · Test: tras borrar no aparece en feed, mapa ni guardados; borrar dos veces da 200. (CU-POST-07-01)
+- [x] **CA-POST-07-01** · Test: tras borrar no aparece en feed, mapa ni guardados; borrar dos veces da 200. (CU-POST-07-01) — evidencia: backend/tests/post03-editar-borrar.test.ts ("borrar es lógico, idempotente 200 y saca de feed y guardados": DELETE×2→200, GET detalle→404, ausente en /postas y /cuenta/guardados; ajena→403) + backend/src/modules/postas/services/buscar.ts (buscarPostas con vigente() deleted=false, usado por feed, /mapa/buscar vía buscar-mapa.ts y /cuenta/guardados) — verificado TEST_PG_DB=posta_test: post03 4 pass, post09+mapa-buscar 5 pass
 
 <!-- CARD-END id=POST-07 -->
 
