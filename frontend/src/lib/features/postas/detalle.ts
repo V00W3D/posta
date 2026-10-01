@@ -34,3 +34,26 @@ export function parecidas(todas: Posta[], actual: Posta): Posta[] {
 export function redireccionLogin(id: string): string {
 	return `/login?redirect=${encodeURIComponent(`/postas/${id}`)}`;
 }
+
+/** Filas de la sección Adhesiones (UI-43): solo los verbos de la categoría, con su conteo. */
+export function filasAdhesion(
+	categoria: string,
+	conteos: Record<string, number>,
+	verbos: (categoria: string) => readonly string[]
+): Array<{ tipo: string; conteo: number }> {
+	return verbos(categoria).map((tipo) => ({ tipo, conteo: conteos[tipo] ?? 0 }));
+}
+
+/** Arma el payload de adhesión: verbo válido de la categoría; monto solo con `ofrecer`. */
+export function armarAdhesionPayload(
+	tipo: string,
+	categoria: string,
+	monto: string | undefined,
+	esVerbo: (categoria: string, tipo: string) => boolean
+): { tipo: string; monto?: string } | { error: string } {
+	if (!esVerbo(categoria, tipo)) return { error: `«${tipo}» no vale para esta posta` };
+	const m = (monto ?? '').trim();
+	if (tipo !== 'ofrecer' && m) return { error: 'El monto solo vale con ofrecer' };
+	if (tipo === 'ofrecer' && !m) return { tipo };
+	return m ? { tipo, monto: m } : { tipo };
+}

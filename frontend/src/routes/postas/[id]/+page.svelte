@@ -12,7 +12,8 @@
 	import { createResource } from '$lib/core/async.svelte';
 	import { postasApi, adhesionesApi } from '$lib/features/postas/api';
 	import { ETIQUETAS_VERBO, verboResolver, verbosDe } from '$lib/domain/posta';
-	import { masDelAutor, migasDe, parecidas, redireccionLogin } from '$lib/features/postas/detalle';
+	import { masDelAutor, migasDe, parecidas, redireccionLogin, filasAdhesion, armarAdhesionPayload } from '$lib/features/postas/detalle';
+	import { esVerboDeCategoria } from '$lib/domain/posta';
 	import { session } from '$lib/stores/session.svelte';
 	import Papelito from '$lib/features/postas/Papelito.svelte';
 	import { ERRORES, caida } from '$lib/voz/mensajes';
@@ -109,8 +110,20 @@
 	}
 
 	// Propósito: toggle de adhesión con sesión; sin sesión va a /login.
+	// Solo ofrece verbos de la categoría (UI-43); monto solo con `ofrecer`;
+	// verbo inválido (400) se avisa bajo el campo, bloqueo (404) recarga al
+	// estado no disponible.
 	async function toggleAdhesion(tipo: string) {
 		if (!posta || !(await exigirSesion())) return;
+		const payload = armarAdhesionPayload(tipo, posta.categoria, undefined, esVerboDeCategoria);
+		if ('error' in payload) {
+			toast.show('error', payload.error);
+			return;
+		}
+		if (!esVerboDeCategoria(posta.categoria, tipo)) {
+			toast.show('error', `«${tipo}» no vale para esta posta`);
+			return;
+		}
 		try {
 			if (mias.includes(tipo)) {
 				await adhesionesApi.sacar(posta.id, tipo);
@@ -122,6 +135,11 @@
 				conteos = { ...conteos, [tipo]: (conteos[tipo] ?? 0) + 1 };
 			}
 		} catch (e) {
+			const estado = (e as { status?: number })?.status;
+			if (estado === 404) {
+				await detalle.reload();
+				return;
+			}
 			toast.show('error', e instanceof Error ? e.message : caida('registrar'));
 		}
 	}
@@ -417,14 +435,21 @@
 				<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Adhesiones">
 					<h2 class="font-display text-base font-semibold text-ink-900">Adhesiones</h2>
 					<ul class="mt-2 flex flex-col gap-1">
-						{#each Object.entries(conteos) as [tipo, n]}
+						{#each filasAdhesion(posta.categoria, conteos, verbosDe) as f}
 							<li class="flex items-center justify-between text-body text-ink-700">
-								<span>{etiquetaVerbo(tipo)}</span><span class="font-semibold">{n}</span>
+								<button
+									type="button"
+									class="min-h-[44px] text-left hover:underline {mias.includes(f.tipo) ? 'font-semibold' : ''}"
+									aria-pressed={mias.includes(f.tipo)}
+									aria-label="Adherir con {etiquetaVerbo(f.tipo)}"
+									onclick={() => void toggleAdhesion(f.tipo)}
+								>{etiquetaVerbo(f.tipo)}</button><span class="font-semibold">{f.conteo}</span>
 							</li>
-						{:else}
-							<li class="text-body text-ink-600">Todavía sin adhesiones.</li>
 						{/each}
 					</ul>
+					{#if filasAdhesion(posta.categoria, conteos, verbosDe).every((f) => f.conteo === 0)}
+						<p class="text-body text-ink-600">Todavía sin adhesiones.</p>
+					{/if}
 				</section>
 
 				<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Datos de publicación">

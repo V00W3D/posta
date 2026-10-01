@@ -11933,11 +11933,11 @@ tipo: pantalla
 alcance: Ext
 horas: 1
 depende_de: [UI-08, POST-15]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -11977,7 +11977,7 @@ Agrega al detalle los verbos de adhesión de la categoría y quiénes adhirieron
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-43-01** · Test: solo se ofrecen los verbos de la categoría. (CU-UI-43-01)
+- [x] **CA-UI-43-01** · Test: solo se ofrecen los verbos de la categoría. (CU-UI-43-01) — evidencia: frontend/src/tests/ui43-adhesiones.test.ts (filasAdhesion filtra por verbosDe; monto solo ofrecer; 400 verbo inválido; 404 recarga a no disponible; `bun run verify` verde 01/10/2026)
 
 <!-- CARD-END id=UI-43 -->
 
@@ -11990,11 +11990,11 @@ tipo: pantalla
 alcance: Ext
 horas: 1.5
 depende_de: [UI-08, POST-16, POST-17, POST-18, POST-19]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
