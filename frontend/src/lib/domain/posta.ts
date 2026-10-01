@@ -335,6 +335,8 @@ export interface PostaInput {
 	lng?: number;
 	regla_resolucion?: ReglaResolucion;
 	items?: PostaItemInput[];
+	/** Nivel PRIV-03 (se omite si es `publica`, el default del backend). */
+	visibilidad?: string;
 	/** Precio charlable (solo venta, lo manda el autor). */
 	flex_price?: boolean;
 	/** Disponibilidad (solo venta, la cambia el autor). */
@@ -354,6 +356,8 @@ export interface PostaFormState {
 	lat: number | null;
 	lng: number | null;
 	regla: ReglaResolucion;
+	/** Nivel PRIV-03 elegido en el paso 4 (`publica` por defecto). */
+	visibilidad?: string;
 	/** Slug del grupo en cuyo nombre se publica (vacío = a nombre propio). */
 	grupo_slug?: string;
 	/** true = precio charlable (solo se manda en venta). */
@@ -391,6 +395,8 @@ export function toPostaInput(s: PostaFormState, esquema: PlantillaItem[] = []): 
 	}
 	const grupoSlug = (s.grupo_slug ?? '').trim();
 	if (grupoSlug) (input as unknown as Record<string, unknown>).grupo_slug = grupoSlug;
+	const visibilidad = (s.visibilidad ?? '').trim();
+	if (visibilidad && visibilidad !== 'publica') input.visibilidad = visibilidad;
 	const items = armarItems(s, esquema);
 	if (items.length > 0) input.items = items;
 	if (esVenta(s.categoria) && s.flexPrecio === true) input.flex_price = true;

@@ -12215,7 +12215,7 @@ Agrega al paso 4 del formulario el selector de visibilidad (Pública, Seguidores
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-47-01** · Test: el valor por defecto sale de los ajustes de privacidad. (CU-UI-47-01)
+- [x] **CA-UI-47-01** · Test: el valor por defecto sale de los ajustes de privacidad. (CU-UI-47-01) — evidencia: frontend/src/tests/ui47-visibilidad.test.ts, prueba "CA-UI-47-01" (defaultVisibilidad: ajustes→nivel, `grupo`/raro/nulo→`publica`; alta precarga GET /me/ajustes en PostaForm)
 
 <!-- CARD-END id=UI-47 -->
 

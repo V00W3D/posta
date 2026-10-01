@@ -31,6 +31,7 @@
 		type ReglaResolucion
 	} from '$lib/domain/posta';
 	import { categorias } from '$lib/stores/categorias.svelte';
+	import { http } from '$lib/core/http';
 	import { toast } from '$lib/stores/toast.svelte';
 	import {
 		validateTitulo,
@@ -43,6 +44,11 @@
 	import PostaFormEstilo from '$lib/features/postas/PostaFormEstilo.svelte';
 	import { onMount } from 'svelte';
 	import { claveBorrador, guardarBorrador, leerBorrador, limpiarBorrador } from '$lib/features/postas/borrador';
+	import {
+		defaultVisibilidad,
+		validarVisibilidad,
+		type VisibilidadPosta
+	} from '$lib/features/postas/visibilidad';
 
 	interface Props {
 		/** Callback al crear la posta exitosamente. */
@@ -81,6 +87,7 @@
 	let lng = $state<number | null>(null);
 	let regla: ReglaResolucion = $state(REGLA_DEFAULT);
 	let grupoSlug = $state('');
+	let visibilidad: VisibilidadPosta = $state('publica');
 	let borde: PostaBorde = $state(ESTILO_DEFAULT.borde);
 	let intensidad: 1 | 2 | 3 = $state(ESTILO_DEFAULT.intensidad);
 	let textura: PostaTextura = $state(ESTILO_DEFAULT.textura);
@@ -132,6 +139,14 @@
 			}
 		}
 		window.addEventListener('posta-guardar-borrador', guardarYa);
+		if (modo === 'crear') {
+			http
+				.get<{ visibilidad_default?: unknown }>('/me/ajustes')
+				.then((a) => {
+					if (visibilidad === 'publica') visibilidad = defaultVisibilidad(a);
+				})
+				.catch(() => {});
+		}
 		void categorias.load().then(() => {
 			if (!categoria && categorias.list.length > 0) {
 				categoria = modo === 'editar' && inicial ? inicial.categoria : categorias.list[0].slug;
@@ -155,6 +170,7 @@
 		lng = p.lng;
 		regla = p.regla_resolucion;
 		grupoSlug = p.grupo_slug ?? '';
+		visibilidad = (p.visibilidad as VisibilidadPosta) ?? 'publica';
 		flexPrecio = p.flex_price ?? false;
 		borde = p.estilo?.borde ?? ESTILO_DEFAULT.borde;
 		intensidad = p.estilo?.intensidad ?? ESTILO_DEFAULT.intensidad;
@@ -206,6 +222,7 @@
 			expires_at: null,
 			items: [],
 			estilo: { borde, intensidad, textura, fuente, tinta },
+			visibilidad,
 			precio: (extras.precio ?? '').trim() || null,
 			lugar: zona || null
 		};
@@ -328,6 +345,7 @@
 			lng,
 			regla,
 			grupo_slug: grupoSlug.trim(),
+			visibilidad,
 			flexPrecio,
 			extras,
 			estilo: { borde, intensidad, textura, fuente, tinta }
@@ -340,6 +358,11 @@
 		const faltaVenta = validarVenta(estado);
 		if (faltaVenta) {
 			falla(faltaVenta);
+			return;
+		}
+		const faltaVisibilidad = validarVisibilidad(visibilidad, grupoSlug);
+		if (faltaVisibilidad) {
+			falla(faltaVisibilidad);
 			return;
 		}
 		// Ubicación opcional: solo un punto fuera del área o sin verificar bloquea.
@@ -389,6 +412,8 @@
 		bind:intensidad
 		{titulo}
 		{opcionesRegla}
+		bind:visibilidad
+		tengoGrupo={(grupoFijo ?? grupoSlug).trim() !== ''}
 	/>
 
 	<!-- Acciones -->

@@ -21,6 +21,7 @@ MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
 		type PostaTinta,
 		type ReglaResolucion
 	} from '$lib/domain/posta';
+	import { opcionesVisibilidad, conCandado, type VisibilidadPosta } from '$lib/features/postas/visibilidad';
 	import Select from '$lib/design-system/primitives/Select.svelte';
 	import LocationPicker from '$lib/features/postas/LocationPicker.svelte';
 	import PostaPapelPreview from '$lib/features/postas/PostaPapelPreview.svelte';
@@ -38,6 +39,8 @@ MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
 		intensidad: 1 | 2 | 3;
 		titulo: string;
 		opcionesRegla: Array<{ value: string; label: string }>;
+		visibilidad: VisibilidadPosta;
+		tengoGrupo: boolean;
 	}
 
 	let {
@@ -51,7 +54,9 @@ MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
 		tinta = $bindable(),
 		intensidad = $bindable(2 as 1 | 2 | 3),
 		titulo,
-		opcionesRegla
+		opcionesRegla,
+		visibilidad = $bindable('publica' as VisibilidadPosta),
+		tengoGrupo = false
 	}: Props = $props();
 	let mostrarUbicacion = $state(false);
 </script>
@@ -87,7 +92,17 @@ MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
 
 <!-- Sección: Estilo del papelito -->
 <div class="mt-6 border-t border-ink-200 pt-4" id="paso-4">
-	<p class="type-kicker mb-3">04 — Estilo del papelito</p>
+	<p class="type-kicker mb-3">04 — Estilo y visibilidad</p>
+	<Select
+		label="Quién puede verla"
+		bind:value={visibilidad}
+		options={opcionesVisibilidad(tengoGrupo).map((o) => ({ value: o.value, label: o.label }))}
+	/>
+	{#if conCandado(visibilidad)}
+		<p class="mt-1 flex items-center gap-1 text-caption text-ink-600">
+			<Icono nombre="Lock" /> Solo la ve quien corresponde
+		</p>
+	{/if}
 	<div class="grid grid-cols-2 gap-3">
 		<Select
 			label="Borde"
