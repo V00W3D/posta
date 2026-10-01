@@ -231,21 +231,24 @@ export async function contarRed(username: string, visorId: string | null = null)
 	const obj = await objetivoVivo(username);
 	await redVisiblePara(visorId, obj);
 	const excluidos = visorId ? await bloqueadosCon(visorId) : new Set<string>();
-	// Una sola consulta trae pares (origen, destino) del vínculo sigue/aceptado;
-	// la agrupación en seguidores/seguidos es un conteo sobre esos pares, sin traer filas de usuarios.
-	const pares = await orm()
-		.select({ origenId: vinculos.origenId, destinoId: vinculos.destinoId })
+	const excl = [...excluidos];
+	// Un solo round-trip: dos conteos agrupados sobre sigue/aceptado con el otro
+	// extremo vivo (deleted=false) y fuera de bloqueados del visor.
+	const base = [eq(vinculos.tipo, 'sigue'), eq(vinculos.estado, 'aceptado'), eq(users.deleted, false)] as const;
+	const condSeguidores = excl.length > 0
+		? and(...base, eq(vinculos.destinoId, obj.id), eq(users.id, vinculos.origenId), sql`${users.id} NOT IN (${sql.join(excl.map((e) => sql`${e}`), sql`, `)})`)
+		: and(...base, eq(vinculos.destinoId, obj.id), eq(users.id, vinculos.origenId));
+	const condSeguidos = excl.length > 0
+		? and(...base, eq(vinculos.origenId, obj.id), eq(users.id, vinculos.destinoId), sql`${users.id} NOT IN (${sql.join(excl.map((e) => sql`${e}`), sql`, `)})`)
+		: and(...base, eq(vinculos.origenId, obj.id), eq(users.id, vinculos.destinoId));
+	const filas = await orm()
+		.select({ seguidores: sql<number>`count(*) filter (where ${vinculos.destinoId} = ${obj.id})`, seguidos: sql<number>`count(*) filter (where ${vinculos.origenId} = ${obj.id})` })
 		.from(vinculos)
-		.where(and(eq(vinculos.tipo, 'sigue'), eq(vinculos.estado, 'aceptado'), or(eq(vinculos.destinoId, obj.id), eq(vinculos.origenId, obj.id))))
-		.limit(5000);
-	const out = { seguidores: 0, seguidos: 0 };
-	for (const p of pares) {
-		const otro = p.destinoId === obj.id ? p.origenId : p.destinoId;
-		if (excluidos.has(otro)) continue;
-		if (p.destinoId === obj.id) out.seguidores += 1;
-		else out.seguidos += 1;
-	}
-	return out;
+		.innerJoin(users, sql`${users.id} = case when ${vinculos.destinoId} = ${obj.id} then ${vinculos.origenId} else ${vinculos.destinoId} end`)
+		.where(or(condSeguidores, condSeguidos))
+		.limit(1);
+	const f = filas[0];
+	return { seguidores: Number(f?.seguidores ?? 0), seguidos: Number(f?.seguidos ?? 0) };
 }
 
 export async function listarRed(
@@ -258,29 +261,21 @@ export async function listarRed(
 	const obj = await objetivoVivo(username);
 	await redVisiblePara(visorId, obj);
 	const excluidos = visorId ? await bloqueadosCon(visorId) : new Set<string>();
+	const excl = [...excluidos];
 	const col = lado === 'seguidores' ? vinculos.origenId : vinculos.destinoId;
 	const fija = lado === 'seguidores' ? vinculos.destinoId : vinculos.origenId;
+	// Filtro en SQL (bajas + bloqueados) antes de paginar: total y página coherentes, orden estable.
+	const conds = [eq(vinculos.tipo, 'sigue'), eq(vinculos.estado, 'aceptado'), eq(fija, obj.id), eq(users.id, col), eq(users.deleted, false)];
+	if (excl.length > 0) conds.push(sql`${users.id} NOT IN (${sql.join(excl.map((e) => sql`${e}`), sql`, `)})`);
 	const filas = await orm()
-		.select({ username: users.username })
+		.select({ username: users.username, fotoUrl: users.fotoUrl, bio: users.bio, tipoCuenta: users.tipoCuenta })
 		.from(vinculos)
 		.innerJoin(users, eq(users.id, col))
-		.where(and(eq(vinculos.tipo, 'sigue'), eq(vinculos.estado, 'aceptado'), eq(fija, obj.id), eq(users.deleted, false)))
+		.where(and(...conds))
+		.orderBy(users.username)
 		.limit(limit)
 		.offset(offset);
-	const { perfilPublicoDe } = await import('../world/service.ts');
-	const out = [];
-	for (const f of filas) {
-		if (excluidos.size > 0) {
-			const idR = await orm().select({ id: users.id }).from(users).where(sql`lower(${users.username}) = lower(${f.username})`).limit(1);
-			if (idR[0] && excluidos.has(idR[0].id)) continue;
-		}
-		try {
-			const p = await perfilPublicoDe(f.username, visorId);
-			out.push({ username: p.username, foto_url: p.foto_url, bio: p.bio, tipo_cuenta: p.tipo_cuenta });
-		} catch {
-			continue;
-		}
-	}
+	const out = filas.map((f) => ({ username: f.username, foto_url: f.fotoUrl, bio: f.bio, tipo_cuenta: f.tipoCuenta }));
 	return out;
 }
 

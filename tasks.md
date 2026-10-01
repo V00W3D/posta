@@ -2539,11 +2539,11 @@ tipo: proceso
 alcance: Ext
 horas: 1
 depende_de: [MAPA-01, INFRA-05]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -5282,11 +5282,11 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [SOC-02, PRIV-02]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -5327,7 +5327,7 @@ Listas paginadas y contadores calculados con una consulta agrupada.
 
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-07-01** · Test: paginación, contador correcto y bloqueados excluidos. (CU-SOC-07-01)
+- [x] **CA-SOC-07-01** · Test: paginación, contador correcto y bloqueados excluidos. (CU-SOC-07-01) — evidencia: backend/tests/soc07-listas.test.ts ("CA-SOC-07-01" paginación+headers, visor con bloqueo ve 2/3; "CA-SOC-07-01b" privada 404 en listas+contadores, baja excluida del conteo)
 
 <!-- CARD-END id=SOC-07 -->
 
