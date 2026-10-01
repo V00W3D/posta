@@ -64,6 +64,7 @@ export function authRoutes(): Hono {
 	app.delete('/me/sesiones/:familia', exigirOrigen, requerirSesion, ...sesionCerrarUnaHandler);
 	app.patch('/me/password', exigirOrigen, requerirSesion, ...passwordCambiarHandler);
 	app.post('/me/email/cambiar', exigirOrigen, requerirSesion, ...emailCambiarHandler);
+	app.post('/me/email', exigirOrigen, requerirSesion, ...emailCambiarHandler); // AUTH-15: ruta canónica de la card (alias de compat: /me/email/cambiar).
 	app.post('/me/email/confirmar', exigirOrigen, requerirSesion, ...emailConfirmarHandler);
 	app.patch('/me/phone', exigirOrigen, requerirSesion, ...phoneCambiarHandler);
 	app.patch('/me/perfil', exigirOrigen, requerirSesion, ...perfilEditarHandler);

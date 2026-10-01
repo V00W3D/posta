@@ -125,6 +125,7 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'DELETE', p: '/me/sesiones' },
 	{ m: 'DELETE', p: '/me/sesiones/:familia', id: true },
 	{ m: 'PATCH', p: '/me/password' },
+	{ m: 'POST', p: '/me/email' },
 	{ m: 'POST', p: '/me/email/cambiar' },
 	{ m: 'POST', p: '/me/email/confirmar' },
 	{ m: 'PATCH', p: '/me/phone' },
