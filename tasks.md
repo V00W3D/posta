@@ -5170,16 +5170,16 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [SOC-01]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 4f7b9ca
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # SOC-05 — Bloquear
