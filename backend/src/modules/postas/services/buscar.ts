@@ -28,7 +28,7 @@ export interface FiltrosPostas {
 	hasta?: string | null;
 	atributoClave?: string | null;
 	atributoValor?: string | null;
-	orden?: 'nuevas' | 'vencen-pronto';
+	orden?: 'nuevas' | 'vencen-pronto' | 'vencen_pronto';
 	guardadasPor?: string | null;
 	origen?: 'siguiendo' | null;
 }
@@ -99,7 +99,7 @@ export async function buscarPostas(
 		) as typeof q;
 	// Filtro por atributo visible del autor: EXISTS sobre user_atributos.
 	const tieneFiltroAtributo = !!(f.atributoClave?.trim());
-	const ordenVencen = f.orden === 'vencen-pronto';
+	const ordenVencen = f.orden === 'vencen-pronto' || f.orden === 'vencen_pronto';
 	const ordenSql =
 		ordenVencen
 			? sql`"postas"."expires_at" ASC NULLS LAST, "postas"."created_at" DESC`

@@ -4872,7 +4872,7 @@ Lista paginada de postas vigentes, más nuevas primero, con filtros de categorí
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-21-01** · Test: filtros por categoría y zona, y el orden `vencen_pronto`. (CU-POST-21-01)
+- [x] **CA-POST-21-01** · Test: filtros por categoría y zona, y el orden `vencen_pronto`. (CU-POST-21-01) — evidencia: backend/tests/post21-feed.test.ts, prueba "CA-POST-21-01" (categoria/zona/orden guion+subrayado idénticos, headers X-Total-Count/X-Has-More, vacía [] con total 0)
 
 <!-- CARD-END id=POST-21 -->
 

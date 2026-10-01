@@ -23,7 +23,7 @@ const FeedQuery = v.object({
 	hasta: v.optional(v.string()),
 	atributo_clave: v.optional(v.string()),
 	atributo_valor: v.optional(v.string()),
-	orden: v.optional(v.picklist(['nuevas', 'vencen-pronto'])),
+	orden: v.optional(v.picklist(['nuevas', 'vencen-pronto', 'vencen_pronto'])),
 	origen: v.optional(v.picklist(['siguiendo']))
 });
 
@@ -49,7 +49,7 @@ export const feedHandler = handler({
 				hasta: query.hasta?.trim() || null,
 				atributoClave: query.atributo_clave?.trim() || null,
 				atributoValor: query.atributo_valor?.trim() || null,
-				orden: query.orden ?? 'nuevas',
+				orden: query.orden === 'vencen_pronto' ? 'vencen-pronto' : (query.orden ?? 'nuevas'),
 				origen: query.origen ?? null
 			},
 			me?.userId ?? null,
