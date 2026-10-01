@@ -54,8 +54,9 @@ export async function purgarCuentas(externa?: T): Promise<number> {
 	return n;
 }
 
-// Propósito: marca deleted las postas con expires_at vencido (purga lógica;
-// las filas se conservan para auditoría y las consultas ya las ocultan).
+// Propósito: marca deleted las postas vencidas hace más de 90 días (POST-09; purga
+// lógica, las filas se conservan para auditoría y las consultas ya las ocultan
+// desde el vencimiento vía vigente()). Una vencida reciente (<90d) no se toca.
 export async function purgarPostasVencidas(externa?: T): Promise<number> {
 	const d = db(externa);
 	const filas = await d
@@ -64,8 +65,8 @@ export async function purgarPostasVencidas(externa?: T): Promise<number> {
 		.where(
 			and(
 				eq(postas.deleted, false),
-				lt(postas.expiresAt, sql`now()`),
-				// expires_at null nunca vence; el lt con null ya es falso, esto es cinturón.
+				lt(postas.expiresAt, sql`now() - interval '90 days'`),
+				// expires_at null (fija) nunca vence; el lt con null ya es falso, esto es cinturón.
 				sql`${postas.expiresAt} IS NOT NULL`
 			)
 		)

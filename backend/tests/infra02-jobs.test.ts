@@ -30,17 +30,20 @@ describe('INFRA-02 tareas', () => {
 		expect(filas.some((f) => f.id === v.id)).toBe(true);
 	});
 
-	test('purgarPostasVencidas marca vencida y conserva vigente', async () => {
+	test('purgarPostasVencidas purga vencida +90d y conserva reciente y vigente (POST-09)', async () => {
 		if (saltar) return;
 		const u = await registrar(`job${sufijo()}`);
 		const c = await loguear(u.username);
 		const id = await postaDe(c);
-		await orm().execute(sql`UPDATE postas SET expires_at = now() - interval '1 hour' WHERE id = ${id}::uuid`);
+		await orm().execute(sql`UPDATE postas SET expires_at = now() - interval '91 days' WHERE id = ${id}::uuid`);
+		const idReciente = await postaDe(c);
+		await orm().execute(sql`UPDATE postas SET expires_at = now() - interval '1 hour' WHERE id = ${idReciente}::uuid`);
 		const id2 = await postaDe(c);
 		const n = await purgarPostasVencidas();
 		expect(n).toBeGreaterThanOrEqual(1);
 		const rows = await orm().select().from(postas);
 		expect(rows.find((r) => r.id === id)?.deleted).toBe(true);
+		expect(rows.find((r) => r.id === idReciente)?.deleted).toBe(false);
 		expect(rows.find((r) => r.id === id2)?.deleted).toBe(false);
 	});
 

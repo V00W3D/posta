@@ -4199,8 +4199,8 @@ Una posta con regla distinta de `fija` vence a los 30 días y sale del feed, del
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-09-01** · Test: una posta vencida no aparece en feed, mapa ni búsqueda. (CU-POST-09-01)
-- [ ] **CA-POST-09-02** · Test: `fija` sigue visible pasados 30 días. (CU-POST-09-01)
+- [x] **CA-POST-09-01** · Test: una posta vencida no aparece en feed, mapa ni búsqueda. (CU-POST-09-01) — evidencia: backend/tests/post09-vencimiento.test.ts, prueba "CA-POST-09-01" (vencida 1h: fuera de /feed y /mapa/buscar, detalle 404, n_postas=0 en /world/plots; purga conserva <90d y marca deleted a 91d)
+- [x] **CA-POST-09-02** · Test: `fija` sigue visible pasados 30 días. (CU-POST-09-01) — evidencia: backend/tests/post09-vencimiento.test.ts, prueba "CA-POST-09-02" (expires_at null tras 31d: detalle 200, en /mapa/buscar, purga no la toca)
 
 <!-- CARD-END id=POST-09 -->
 
