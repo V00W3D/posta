@@ -5966,16 +5966,16 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [PRIV-02, INFRA-05]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: e2eed55
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # PRIV-05 — Exportar mis datos
@@ -6258,16 +6258,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [FUND-08]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 2c7702a
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # MOD-05 — Auditoría de acciones administrativas
