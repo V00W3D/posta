@@ -3205,16 +3205,16 @@ tipo: api
 alcance: TFI
 horas: 1.5
 depende_de: [MAPA-01, FUND-07]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-09-30
   doing: 2026-09-30
-  done:
+  done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 96983cb
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # GRUP-01 — Crear un grupo
@@ -4213,16 +4213,16 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-15]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-09-30
   doing: 2026-09-30
-  done:
+  done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: bb949c6
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # POST-10 — Catálogo de categorías
