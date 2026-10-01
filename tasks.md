@@ -6245,7 +6245,7 @@ Una cuenta suspendida no puede iniciar sesión hasta el plazo; sus sesiones se r
 
 ## Criterios de aceptación
 
-- [ ] **CA-MOD-04-01** · Test: el suspendido no inicia sesión ni conserva sesiones; al vencer vuelve a entrar. (CU-MOD-04-01)
+- [x] **CA-MOD-04-01** · Test: el suspendido no inicia sesión ni conserva sesiones; al vencer vuelve a entrar. (CU-MOD-04-01) — evidencia: backend/tests/mod04-suspension.test.ts "CA-MOD-04-01" (suspender→401 en /auth/me + 403 suspendida en /login; levantar→login 200; vencimiento simulado→login 200)
 
 <!-- CARD-END id=MOD-04 -->
 
