@@ -10192,11 +10192,11 @@ tipo: pantalla
 alcance: Ext
 horas: 1.5
 depende_de: [PERF-02, PERF-03, PERF-04, PERF-05, PERF-06, MED-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -10259,11 +10259,11 @@ tipo: pantalla
 alcance: Ext
 horas: 1.5
 depende_de: [AUTH-12, AUTH-13, AUTH-14, AUTH-15, AUTH-16]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -10312,7 +10312,7 @@ Contraseña, email y teléfono (con estado verificado) y la lista de sesiones ab
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-14-01** · Test: la sesión actual se marca y no puede cerrarse desde la lista. (CU-UI-14-01)
+- [x] **CA-UI-14-01** · Test: la sesión actual se marca y no puede cerrarse desde la lista. (CU-UI-14-01) — evidencia: frontend/src/tests/features/seguridad.test.ts ("CA-UI-14-01") + src/routes/sesiones/+page.svelte (botón actual deshabilitado "Sesión actual", cerrarUna rechaza actual)
 - [ ] **CA-UI-14-02** · Ningún cambio sensible se hace sin pedir la contraseña actual. (CU-UI-14-02)
 
 <!-- CARD-END id=UI-14 -->

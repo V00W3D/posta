@@ -6,6 +6,8 @@
 	 */
 	import { onMount } from 'svelte';
 	import { sesionesApi, type SesionActiva } from '$lib/features/auth/api';
+	import { session } from '$lib/stores/session.svelte';
+	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -52,6 +54,24 @@
 		}
 	}
 </script>
+
+<section class="rounded-md border border-ink-300 bg-paper-raised p-5" aria-label="Contraseña">
+	<h2 class="font-display text-lg font-bold text-ink-900">Contraseña</h2>
+	<p class="mt-1 text-body text-ink-600"><a class="font-bold underline" href="/cuenta">Cambiar</a> — te pide la clave actual.</p>
+</section>
+
+<section class="rounded-md border border-ink-300 bg-paper-raised p-5" aria-label="Email">
+	<h2 class="font-display text-lg font-bold text-ink-900">Email</h2>
+	<p class="mt-1 text-body text-ink-600">
+		{#if session.email_verificado}<span class="font-bold text-green-700"><Icono nombre="Check" /> Verificado</span>{:else}<a class="font-bold underline" href="/verify">Sin verificar: verificar</a>{/if}
+		· <a class="font-bold underline" href="/cuenta">Cambiar</a> — te pide la clave actual.
+	</p>
+</section>
+
+<section class="rounded-md border border-ink-300 bg-paper-raised p-5" aria-label="Teléfono">
+	<h2 class="font-display text-lg font-bold text-ink-900">Teléfono</h2>
+	<p class="mt-1 text-body text-ink-600"><a class="font-bold underline" href="/verify">Verificar en /verify</a> · <a class="font-bold underline" href="/cuenta">Cambiar</a></p>
+</section>
 
 <section class="rounded-md border border-ink-300 bg-paper-raised p-5" aria-label="Seguridad">
 	<h2 class="font-display text-lg font-bold text-ink-900">Seguridad</h2>

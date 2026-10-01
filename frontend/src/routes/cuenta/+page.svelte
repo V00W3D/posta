@@ -13,6 +13,7 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
+	import { bajaConfirmada } from '$lib/features/ajustes/seguridad';
 
 	let actual = $state('');
 	let nueva = $state('');
@@ -22,6 +23,7 @@
 	let pasoEmail = $state<'pedir' | 'confirmar'>('pedir');
 	let telefono = $state('');
 	let claveBaja = $state('');
+	let textoBaja = $state('');
 	let enviando = $state<string | null>(null);
 
 	async function cambiarClave() {
@@ -85,6 +87,10 @@
 	async function darDeBaja() {
 		if (!claveBaja) {
 			toast.show('error', 'Escribí tu clave para confirmar la baja');
+			return;
+		}
+		if (!bajaConfirmada(textoBaja)) {
+			toast.show('error', 'Escribí BAJA en mayúsculas para confirmar');
 			return;
 		}
 		const ok = await confirmDialog.request({
@@ -157,6 +163,7 @@
 		</p>
 		<div class="mt-2 flex flex-col gap-2">
 			<Field label="Confirmá con tu clave"><input type="password" bind:value={claveBaja} autocomplete="current-password" /></Field>
+			<Field label="Escribí BAJA en mayúsculas"><input bind:value={textoBaja} autocomplete="off" placeholder="BAJA" /></Field>
 			<Button variant="danger" loading={enviando === 'baja'} onclick={() => void darDeBaja()}>Dar de baja</Button>
 		</div>
 	</section>

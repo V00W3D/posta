@@ -9,6 +9,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { sesionesApi, type SesionActiva } from '$lib/features/auth/api';
+	import { puedeCerrarSesion } from '$lib/features/ajustes/seguridad';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
@@ -35,19 +36,18 @@
 		}
 	}
 
-	function salirComoLogout() {
-		session.logout();
-		void goto('/feed');
-	}
-
-	// Propósito: cerrar puntual con toast; si era la actual, sale como en el logout.
+	// Propósito: cerrar puntual con toast; la actual no se cierra desde la lista
+	// (CA-UI-14-01): se sale con Cerrar sesión del masthead, no desde acá.
 	async function cerrarUna(s: SesionActiva) {
+		if (!puedeCerrarSesion(s.actual)) {
+			toast.show('error', 'Esa es tu sesión actual. Usá Cerrar sesión para salir.');
+			return;
+		}
 		cerrando = s.family_id;
 		try {
-			const r = await sesionesApi.cerrarUna(s.family_id);
+			await sesionesApi.cerrarUna(s.family_id);
 			toast.show('success', 'Sesión cerrada');
-			if (r.actual) salirComoLogout();
-			else sesiones = sesiones.filter((x) => x.family_id !== s.family_id);
+			sesiones = sesiones.filter((x) => x.family_id !== s.family_id);
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : caida('cerrar la sesión'));
 		} finally {
@@ -140,9 +140,11 @@
 							variant="secondary"
 							size="sm"
 							loading={cerrando === s.family_id}
+							disabled={!puedeCerrarSesion(s.actual) || cerrando !== null}
+							title={s.actual ? 'Es tu sesión actual: usá Cerrar sesión para salir' : 'Cerrar esta sesión'}
 							onclick={() => void cerrarUna(s)}
 						>
-							{s.actual ? 'Cerrar y salir' : 'Cerrar'}
+							{s.actual ? 'Sesión actual' : 'Cerrar'}
 						</Button>
 					</div>
 				</li>
