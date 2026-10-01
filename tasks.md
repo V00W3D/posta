@@ -3977,7 +3977,7 @@ Cada visitante (usuario o IP con hash) suma como máximo una vista por posta cad
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-05-01** · Test: recargar cinco veces cuenta una sola vista; el autor no suma. (CU-POST-05-01)
+- [x] **CA-POST-05-01** · Test: recargar cinco veces cuenta una sola vista; el autor no suma. (CU-POST-05-01) — evidencia: backend/tests/posta-detalle.test.ts ("5 recargas del mismo visitante cuentan 1 vista", "el autor no suma vistas", 4 pass con TEST_PG_DB=posta_test)
 
 <!-- CARD-END id=POST-05 -->
 
