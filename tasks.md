@@ -490,11 +490,11 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [AUTH-03]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -1245,11 +1245,11 @@ tipo: servicio
 alcance: TFI
 horas: 1
 depende_de: [AUTH-03]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -1292,8 +1292,8 @@ El token de sesión rota cada 15 minutos. El token anterior sigue valiendo 30 se
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-04-01** · Test: un token rotado vale durante la gracia. (CU-AUTH-04-01)
-- [ ] **CA-AUTH-04-02** · Test: reuso pasada la gracia revoca la familia entera. (CU-AUTH-04-02)
+- [x] **CA-AUTH-04-01** · Test: un token rotado vale durante la gracia. (CU-AUTH-04-01) — evidencia: backend/tests/auth-sesion.test.ts, prueba "el token viejo vale dentro de la gracia y no después" (reuso a +10 s → 200)
+- [x] **CA-AUTH-04-02** · Test: reuso pasada la gracia revoca la familia entera. (CU-AUTH-04-02) — evidencia: backend/tests/auth-sesion.test.ts, misma prueba (reuso a +60 s → 401 con cookie borrada; token nuevo también 401)
 
 <!-- CARD-END id=AUTH-04 -->
 
