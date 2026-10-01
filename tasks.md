@@ -5966,11 +5966,11 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [PRIV-02, INFRA-05]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -6258,11 +6258,11 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [FUND-08]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -6304,8 +6304,8 @@ Todo servicio administrativo registra sus acciones con un helper `auditar(c, acc
 
 ## Criterios de aceptación
 
-- [ ] **CA-MOD-05-01** · Test: cambiar rol, baja, suspender y resolver reporte dejan registro. (CU-MOD-05-01)
-- [ ] **CA-MOD-05-02** · Test: ningún endpoint modifica `auditoria`. (CU-MOD-05-01)
+- [x] **CA-MOD-05-01** · Test: cambiar rol, baja, suspender y resolver reporte dejan registro. (CU-MOD-05-01) — evidencia: backend/tests/mod05-auditoria.test.ts, prueba "CA-MOD-05-01" (rol_cambiado, usuario_baja, moderacion_suspender, reporte_resuelto + filtros accion/actor y headers de paginación)
+- [x] **CA-MOD-05-02** · Test: ningún endpoint modifica `auditoria`. (CU-MOD-05-01) — evidencia: backend/tests/mod05-auditoria.test.ts, prueba "CA-MOD-05-02" (user común 403; POST/PUT/PATCH/DELETE → 404)
 
 <!-- CARD-END id=MOD-05 -->
 
