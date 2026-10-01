@@ -38,7 +38,7 @@ describe('ciudad procedural', () => {
 	it('zoom fijo bajo el cursor y acotado', () => {
 		const cam = { x: 1, y: 2 };
 		const antes = aplicarZoom(cam, 5, 100, 100, 800, 600, 1);
-		expect(antes.zoom).toBe(2.5);
+		expect(antes.zoom).toBe(4);
 		const r = aplicarZoom(cam, 1, 400, 300, 800, 600, 1.12);
 		expect(r.zoom).toBeCloseTo(1.12, 10);
 		expect(ZOOM_SIMPLE).toBeLessThan(1);

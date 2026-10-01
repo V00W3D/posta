@@ -49,3 +49,20 @@ export function paneo(cam: Camara, dx: number, dy: number): Camara {
 	const wy = syc / ISO_TH - dx / ISO_TW;
 	return { x: cam.x - wx, y: cam.y - wy };
 }
+
+/** Umbral bajo el cual la inercia se considera frenada (mundo/cuadro). */
+export const UMBRAL_INERCIA = 0.002;
+
+/** Propósito: un cuadro de inercia tras soltar; con movimiento reducido frena en seco. Qué falla si: la cámara deriva tras un click. Efecto: cámara y velocidad nuevas; `activa=false` frena. */
+export function avanzarInercia(
+	cam: Camara,
+	vel: { x: number; y: number },
+	friccion: number,
+	reducido: boolean
+): { cam: Camara; vel: { x: number; y: number }; activa: boolean } {
+	if (reducido) return { cam, vel: { x: 0, y: 0 }, activa: false };
+	const v = { x: vel.x * friccion, y: vel.y * friccion };
+	if (Math.abs(v.x) < UMBRAL_INERCIA && Math.abs(v.y) < UMBRAL_INERCIA)
+		return { cam, vel: { x: 0, y: 0 }, activa: false };
+	return { cam: { x: cam.x + v.x, y: cam.y + v.y }, vel: v, activa: true };
+}

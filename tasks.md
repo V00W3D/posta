@@ -2813,9 +2813,9 @@ El lienzo tiene una cámara con posición y zoom, con límites, paneo con inerci
 
 ## Criterios de aceptación
 
-- [ ] **CA-MAPA-06-01** · Test: el zoom se acota a los límites. (CU-MAPA-06-01)
-- [ ] **CA-MAPA-06-02** · Test: con `reduced-motion` el desplazamiento es inmediato. (CU-MAPA-06-01)
-- [ ] **CA-MAPA-06-03** · Medición: 60 fps con 500 cubos visibles en un celular de gama media. (CU-MAPA-06-01)
+- [x] **CA-MAPA-06-01** · Test: el zoom se acota a los límites. (CU-MAPA-06-01) — evidencia: `frontend/src/tests/mapa06-camara.test.ts` "CA-MAPA-06-01" (`acotarZoom`/`aplicarZoom` 0.3–4, punto fijo bajo puntero, 4 pass); límites corregidos en `frontend/src/lib/features/world/zoom.ts` (`ZOOM_MIN 0.3`, `ZOOM_MAX 4`)
+- [x] **CA-MAPA-06-02** · Test: con `reduced-motion` el desplazamiento es inmediato. (CU-MAPA-06-01) — evidencia: `frontend/src/tests/mapa06-camara.test.ts` "CA-MAPA-06-02" (`avanzarInercia` frena en seco con reducido, decae sin reducido; zoom directo en `CiudadFondo.svelte:aplicarZoomLocal` + sin inercia en `alUp`, 4 pass)
+- [ ] **CA-MAPA-06-03** · Medición: 60 fps con 500 cubos visibles en un celular de gama media. (CU-MAPA-06-01) — pendiente: sin dispositivo de gama media disponible; mismo pendiente que CA-DIS-16-06
 
 <!-- CARD-END id=MAPA-06 -->
 

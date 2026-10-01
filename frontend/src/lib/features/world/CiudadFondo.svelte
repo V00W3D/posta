@@ -10,7 +10,7 @@
 	 * @prop {boolean} deriva - Deriva ambiente (feed).
 	 */
 	import { ISO_TH, ISO_TW, MANZANA, PALETA, isoProyecta, manzanaCaja } from '$lib/features/world/ciudad';
-	import { paneo, rectVisible } from '$lib/features/world/camara';
+	import { avanzarInercia, paneo, rectVisible } from '$lib/features/world/camara';
 	import { ZOOM_MAX, ZOOM_MIN, ZOOM_SIMPLE, aplicarZoom } from '$lib/features/world/zoom';
 	import { golpear, type CajaPantalla } from '$lib/features/world/hitTest';
 	import { geometriaCaja } from '$lib/features/world/dibujo';
@@ -69,7 +69,7 @@
 	let elev = $state(0);
 	const ELEV_MAX = 35;
 	let elegido = $state<string | null>(null);
-	// Propósito: zoom con ruedita centrado en cursor (0.5–2.5, simple bajo 0.8).
+	// Propósito: zoom con ruedita centrado en cursor (0.3–4 de MAPA-06, simple bajo 0.8).
 	// Qué falla si: diverge de dibujo/hit-test. Efecto: escala + cámara fijada.
 	let zoom = $state(1);
 	let zoomPendiente: { cursorX: number; cursorY: number; factor: number } | null = null;
@@ -632,16 +632,14 @@
 		clearTimeout(largoId);
 		if (e) punteros.delete(e.pointerId);
 		if (punteros.size < 2) pellizcoDist = 0;
-		// Inercia: decae con MAPA_MOV.friccion hasta frenar (<0.002).
+		// Inercia: decae con MAPA_MOV.friccion hasta frenar (<0.002); ver avanzarInercia.
 		if (explorable && !deriva && !quiereMovimientoReducido() && (Math.abs(vel.x) > 0.002 || Math.abs(vel.y) > 0.002)) {
 			cancelAnimationFrame(inerciaId);
 			const paso = () => {
-				vel = { x: vel.x * MAPA_MOV.friccion, y: vel.y * MAPA_MOV.friccion };
-				if (Math.abs(vel.x) < 0.002 && Math.abs(vel.y) < 0.002) {
-					vel = { x: 0, y: 0 };
-					return;
-				}
-				cam = { x: cam.x + vel.x, y: cam.y + vel.y };
+				const r = avanzarInercia(cam, vel, MAPA_MOV.friccion, false);
+				vel = r.vel;
+				cam = r.cam;
+				if (!r.activa) return;
 				inerciaId = requestAnimationFrame(paso);
 			};
 			inerciaId = requestAnimationFrame(paso);
