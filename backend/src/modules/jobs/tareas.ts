@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Tareas de limpieza y purga del backend (INFRA-02).
+// ROLE: Tareas de limpieza y purga del backend (INFRA-05).
 // RESPONSIBILITY: Seis purgas puras e independientes sobre la base.
 // MAIN OPERATION: limpiarTokens/purgarCuentas/purgarPostasVencidas/limpiarMedios/limpiarNotificaciones/limpiarAuditoria devuelven filas afectadas.
 
@@ -112,7 +112,7 @@ export async function limpiarAuditoria(externa?: T): Promise<number> {
 	return limpiarAuditoriaBase(externa);
 }
 
-export const TAREAS_INFRA02 = [
+export const TAREAS_INFRA05 = [
 	{ nombre: 'limpiarTokens', cadaMs: 60 * 60 * 1000, fn: limpiarTokens },
 	{ nombre: 'purgarCuentas', cadaMs: 24 * 60 * 60 * 1000, fn: purgarCuentas },
 	{ nombre: 'purgarPostasVencidas', cadaMs: 24 * 60 * 60 * 1000, fn: purgarPostasVencidas },
@@ -120,3 +120,6 @@ export const TAREAS_INFRA02 = [
 	{ nombre: 'limpiarNotificaciones', cadaMs: 24 * 60 * 60 * 1000, fn: limpiarNotificaciones },
 	{ nombre: 'limpiarAuditoria', cadaMs: 24 * 60 * 60 * 1000, fn: limpiarAuditoria }
 ] as const;
+
+/** Alias histórico (INFRA-02): no usar en código nuevo. */
+export const TAREAS_INFRA02 = TAREAS_INFRA05;

@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Planificador simple dentro del proceso (INFRA-02).
+// ROLE: Planificador simple dentro del proceso (INFRA-05).
 // RESPONSIBILITY: Registrar tareas con intervalo y correrlas con lock único entre instancias.
 // MAIN OPERATION: programar registra; iniciarJobs agenda con setInterval y pg_advisory_lock.
 

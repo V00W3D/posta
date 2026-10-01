@@ -4102,11 +4102,11 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [POST-03]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -6906,11 +6906,11 @@ tipo: servicio
 alcance: TFI
 horas: 1
 depende_de: [FUND-01, FUND-14]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -6949,9 +6949,9 @@ Un planificador dentro del proceso ejecuta tareas con `programar({nombre, cada, 
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-05-01** · Test: cada tarea borra lo vencido y conserva lo vigente. (CU-INFRA-05-01)
-- [ ] **CA-INFRA-05-02** · Test: dos instancias no ejecutan la misma tarea a la vez. (CU-INFRA-05-01)
-- [ ] **CA-INFRA-05-03** · Test: una tarea que lanza no detiene a las otras. (CU-INFRA-05-01)
+- [x] **CA-INFRA-05-01** · Test: cada tarea borra lo vencido y conserva lo vigente. (CU-INFRA-05-01) — evidencia: backend/tests/infra05-planificador.test.ts "CA-INFRA-05-01" + backend/tests/infra02-jobs.test.ts (5 purgas vencido/vigente, intervalos hora/diarias)
+- [x] **CA-INFRA-05-02** · Test: dos instancias no ejecutan la misma tarea a la vez. (CU-INFRA-05-01) — evidencia: backend/tests/infra05-planificador.test.ts "CA-INFRA-05-02" (dos conexiones reserve: 2da pg_try_advisory_lock=false; tras unlock la 2da lo toma)
+- [x] **CA-INFRA-05-03** · Test: una tarea que lanza no detiene a las otras. (CU-INFRA-05-01) — evidencia: backend/tests/infra05-planificador.test.ts "CA-INFRA-05-03" (['fallo','ok'], sana corre; log error+info con duración)
 
 <!-- CARD-END id=INFRA-05 -->
 
