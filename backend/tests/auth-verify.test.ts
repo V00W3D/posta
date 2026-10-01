@@ -11,7 +11,7 @@ import { eq } from 'drizzle-orm';
 const j = (b: unknown) => JSON.stringify(b);
 
 async function pedir(cli: { llamar: Function; email?: string }, canal: string, value: string) {
-	return (cli as any).llamar(`/verify/${canal}/request`, {
+	return (cli as any).llamar(`/auth/verify/${canal}/send`, {
 		method: 'POST',
 		headers: { 'content-type': 'application/json' },
 		body: j({ value })
@@ -28,7 +28,7 @@ describe.skipIf(!HAS_DB)('AUTH-08 verify', () => {
 		let r = await pedir(cli, 'email', u.email);
 		expect(r.status).toBe(200);
 		// código real desde DB es hash; confirm con basura da 400 mismo mensaje
-		let c1 = await (cli as any).llamar('/verify/email/confirm', {
+		let c1 = await (cli as any).llamar('/auth/verify/email/confirm', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: j({ code: '000000' })
@@ -40,7 +40,7 @@ describe.skipIf(!HAS_DB)('AUTH-08 verify', () => {
 		_resetRateLimits();
 		await pedir(cli, 'email', u.email);
 		const filas = await orm().select().from(tokens).where(eq(tokens.userId, cli.user_id));
-		const vivos = filas.filter((t) => t.kind === 'verify_email' && !t.revokedAt && !t.usedAt);
+		const vivos = filas.filter((t) => t.kind === 'email_verify' && !t.revokedAt && !t.usedAt);
 		expect(vivos.length).toBe(1);
 		// bloqueo tras 5 fallos → 429
 		_resetRateLimits();
@@ -48,7 +48,7 @@ describe.skipIf(!HAS_DB)('AUTH-08 verify', () => {
 		for (let i = 0; i < 6; i++) {
 			_resetRateLimits();
 			// no reseteamos intentos: solo rate-limit; el 5to fallo del código da 429
-			const c = await (cli as any).llamar('/verify/email/confirm', {
+			const c = await (cli as any).llamar('/auth/verify/email/confirm', {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
 				body: j({ code: '000001' })

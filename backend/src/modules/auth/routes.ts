@@ -27,32 +27,32 @@ export function authRoutes(): Hono {
 	app.get('/auth/me', requerirSesion, ...meHandler);
 	app.post('/logout', exigirOrigen, ...logoutHandler);
 	app.post(
-		'/verify/email/request',
+		'/auth/verify/email/send',
 		exigirOrigen,
 		requerirSesion,
 		limitar('verify'),
-		...verifyRequest('verify_email')
+		...verifyRequest('email_verify')
 	);
 	app.post(
-		'/verify/phone/request',
+		'/auth/verify/phone/send',
 		exigirOrigen,
 		requerirSesion,
 		limitar('verify'),
-		...verifyRequest('verify_phone')
+		...verifyRequest('phone_verify')
 	);
 	app.post(
-		'/verify/email/confirm',
+		'/auth/verify/email/confirm',
 		exigirOrigen,
 		requerirSesion,
 		limitar('verify'),
-		...verifyConfirm('verify_email', 'vemail')
+		...verifyConfirm('email_verify', 'vemail')
 	);
 	app.post(
-		'/verify/phone/confirm',
+		'/auth/verify/phone/confirm',
 		exigirOrigen,
 		requerirSesion,
 		limitar('verify'),
-		...verifyConfirm('verify_phone', 'vphone')
+		...verifyConfirm('phone_verify', 'vphone')
 	);
 	app.post('/recovery/request', exigirOrigen, limitar('recovery'), ...recoveryRequestHandler);
 	app.post('/recovery/reset', exigirOrigen, limitar('recovery'), ...recoveryResetHandler);

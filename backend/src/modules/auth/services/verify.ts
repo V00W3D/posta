@@ -16,7 +16,7 @@ import { notificar } from '../../notificar/canal.ts';
 const VERIFY_SECS = 600;
 const REENVIO_SECS = 60;
 
-export type VerifyKind = 'verify_email' | 'verify_phone';
+export type VerifyKind = 'email_verify' | 'phone_verify';
 
 function error400(msg: string): HTTPException {
 	return new HTTPException(400, { message: msg });
@@ -30,12 +30,12 @@ export async function pedirVerificacion(
 	kind: VerifyKind,
 	value: string
 ): Promise<number> {
-	const dest = kind === 'verify_email' ? value.trim().toLowerCase() : value.trim();
+	const dest = kind === 'email_verify' ? value.trim().toLowerCase() : value.trim();
 	if (!dest) throw error400('Datos inválidos: el destino no puede estar vacío');
-	if (kind === 'verify_email' && (!dest.includes('@') || !dest.includes('.'))) {
+	if (kind === 'email_verify' && (!dest.includes('@') || !dest.includes('.'))) {
 		throw error400('Datos inválidos: dirección inválida');
 	}
-	if (kind === 'verify_phone' && dest.length < 6) {
+	if (kind === 'phone_verify' && dest.length < 6) {
 		throw error400('Datos inválidos: el teléfono es muy corto');
 	}
 	const filas = await orm()
@@ -45,7 +45,7 @@ export async function pedirVerificacion(
 		.limit(1);
 	const u = filas[0];
 	if (!u) throw error400('Datos inválidos: usuario inexistente');
-	if (kind === 'verify_email') {
+	if (kind === 'email_verify') {
 		if (!u.email) throw error400('Datos inválidos: no cargaste ningún email');
 		if (u.vemail) throw error400('Datos inválidos: el email ya está verificado');
 	} else {
@@ -93,7 +93,7 @@ export async function pedirVerificacion(
 	);
 	void notificar({
 		destino: dest,
-		plantilla: kind === 'verify_email' ? 'verificar_email' : 'verificar_telefono',
+		plantilla: kind === 'email_verify' ? 'verificar_email' : 'verificar_telefono',
 		datos: { codigo: code }
 	});
 	return VERIFY_SECS;

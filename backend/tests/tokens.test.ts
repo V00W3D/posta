@@ -103,27 +103,27 @@ describe('tokens (db)', () => {
 	});
 
 	gate('código: camino feliz, nuevo invalida el anterior, 5 intentos bloquean', async () => {
-		const uno = await emitir({ userId: USER_ID, kind: 'verify_email', ttlSecs: 900, payload: 'a@x.com', codigo: '111111' });
-		const dos = await emitir({ userId: USER_ID, kind: 'verify_email', ttlSecs: 900, payload: 'a@x.com', codigo: '222222' });
+		const uno = await emitir({ userId: USER_ID, kind: 'email_verify', ttlSecs: 900, payload: 'a@x.com', codigo: '111111' });
+		const dos = await emitir({ userId: USER_ID, kind: 'email_verify', ttlSecs: 900, payload: 'a@x.com', codigo: '222222' });
 		// El anterior quedó invalidado: ni el correcto pasa.
 		let viejoOk = true;
 		try {
-			await buscarCodigo(USER_ID, 'verify_email', '111111');
+			await buscarCodigo(USER_ID, 'email_verify', '111111');
 		} catch {
 			viejoOk = false;
 		}
 		expect(viejoOk).toBe(false);
-		const row = await buscarCodigo(USER_ID, 'verify_email', '222222');
+		const row = await buscarCodigo(USER_ID, 'email_verify', '222222');
 		expect(row.id).toBe(dos.id);
 		await consumir(row.id);
 		expect(uno.crudo).toBe('111111');
 
 		// Bloqueo tras 5 intentos fallidos.
-		await emitir({ userId: USER_ID, kind: 'verify_phone', ttlSecs: 900, payload: '123456', codigo: '333333' });
+		await emitir({ userId: USER_ID, kind: 'phone_verify', ttlSecs: 900, payload: '123456', codigo: '333333' });
 		let ultimo = 0;
 		for (let i = 0; i < 5; i++) {
 			try {
-				await buscarCodigo(USER_ID, 'verify_phone', '000000');
+				await buscarCodigo(USER_ID, 'phone_verify', '000000');
 			} catch (err) {
 				ultimo = (err as { status?: number }).status ?? 401;
 			}
@@ -132,7 +132,7 @@ describe('tokens (db)', () => {
 		// Bloqueado: ni el correcto pasa.
 		let bloqueadoOk = true;
 		try {
-			await buscarCodigo(USER_ID, 'verify_phone', '333333');
+			await buscarCodigo(USER_ID, 'phone_verify', '333333');
 		} catch {
 			bloqueadoOk = false;
 		}
@@ -142,7 +142,7 @@ describe('tokens (db)', () => {
 	gate('un token nunca aparece en claro en la base', async () => {
 		const e = await emitir({ userId: USER_ID, kind: 'recovery', ttlSecs: 3600 });
 		expect(await crudoEnDb(e.crudo)).toBe(false);
-		const c = await emitir({ userId: USER_ID, kind: 'verify_email', ttlSecs: 900, payload: 'b@x.com', codigo: '444444' });
+		const c = await emitir({ userId: USER_ID, kind: 'email_verify', ttlSecs: 900, payload: 'b@x.com', codigo: '444444' });
 		expect(await crudoEnDb('444444')).toBe(false);
 		expect(c.crudo).toBe('444444');
 	});

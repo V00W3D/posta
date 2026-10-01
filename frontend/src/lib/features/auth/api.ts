@@ -108,19 +108,19 @@ export interface VerifyConfirmResult {
 export const verifyApi = {
 	/** Pide código para el email (200, `{expires_in_secs}`). */
 	pedirEmail: (value: string): Promise<VerifyRequestResult> =>
-		http.post<VerifyRequestResult>('/verify/email/request', { value }),
+		http.post<VerifyRequestResult>('/auth/verify/email/send', { value }),
 
 	/** Confirma el código del email (200, `{verified}`). */
 	confirmarEmail: (code: string): Promise<VerifyConfirmResult> =>
-		http.post<VerifyConfirmResult>('/verify/email/confirm', { code }),
+		http.post<VerifyConfirmResult>('/auth/verify/email/confirm', { code }),
 
 	/** Pide código para el teléfono (200, `{expires_in_secs}`). */
 	pedirTelefono: (value: string): Promise<VerifyRequestResult> =>
-		http.post<VerifyRequestResult>('/verify/phone/request', { value }),
+		http.post<VerifyRequestResult>('/auth/verify/phone/send', { value }),
 
 	/** Confirma el código del teléfono (200, `{verified}`). */
 	confirmarTelefono: (code: string): Promise<VerifyConfirmResult> =>
-		http.post<VerifyConfirmResult>('/verify/phone/confirm', { code })
+		http.post<VerifyConfirmResult>('/auth/verify/phone/confirm', { code })
 };
 
 /** Cuenta propia: cambio de clave, email y teléfono (AUTH-11). */
