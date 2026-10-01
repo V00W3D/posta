@@ -16,7 +16,10 @@
 
 /* Sin fuentes empaquetadas (DIS-01, decisión abierta: NO empaquetar):
  * grotesca condensada de sistema para titulares + sans neutra para UI.
- * Cero dependencias de fuentes; en Android puede caer a sans-serif normal. */
+ * Cero dependencias de fuentes; en Android puede caer a sans-serif normal.
+ * GANCHO DEC-01 (99-PREGUNTAS-ABIERTAS, ABIERTA — no decidir): para empaquetar
+ * una grotesca propia basta con agregar @font-face + cambiar --font-display
+ * en @theme; nada más referencia familias literales. */
 
 /* Tema claro único (DIS-01): hasta que exista el "plano nocturno" (Ext),
  * la app fuerza `color-scheme: light`.
@@ -161,7 +164,7 @@
 	--text-body: 0.9375rem; /* 15px base */
 	--text-button-sm: 0.8125rem; /* 13px: único peldaño fuera de la razón 1.22, solo botón sm y avatar masthead */
 	--text-caption: 0.75rem;
-	--text-micro: 0.75rem;
+	--text-micro: 0.75rem; /* = caption hasta que el autor resuelva DIS-02 (micro 11) vs DIS-08 (mínimo 12): ver PENDIENTE */
 
 	--radius-xs: 2px;
 	--radius-sm: 3px;

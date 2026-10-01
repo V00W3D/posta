@@ -7748,7 +7748,7 @@ Dos familias: `--font-display` (grotesca condensada, mayúsculas, `letter-spacin
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-02-01** · Test: ningún tamaño de fuente fuera de la escala. (CU-DIS-02-01)
+- [~] **CA-DIS-02-01** · Test: ningún tamaño de fuente fuera de la escala. (CU-DIS-02-01) — evidencia: frontend/src/tests/diseno-tipografia.test.ts, 9 peldaños + barrido design-system/app.css (verify verde 2026-10-01; micro queda en 0.75rem por contradicción con DIS-08, ver PENDIENTE)
 
 <!-- CARD-END id=DIS-02 -->
 

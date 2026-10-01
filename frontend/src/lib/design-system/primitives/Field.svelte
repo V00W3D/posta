@@ -53,7 +53,7 @@
 			<p class="flex items-center gap-1 text-caption text-danger" role="alert">
 				<span
 					aria-hidden="true"
-					class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-danger text-[10px] font-bold text-white"
+					class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-danger text-micro font-bold text-white"
 				>
 					!
 				</span>
