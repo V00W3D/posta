@@ -6469,7 +6469,7 @@ La baja administrativa revoca sesiones y oculta perfil, postas y cubo; se puede 
 
 ## Criterios de aceptación
 
-- [ ] **CA-ADM-03-01** · Test: la baja revoca sesiones y oculta el perfil. (CU-ADM-03-01)
+- [x] **CA-ADM-03-01** · Test: la baja revoca sesiones y oculta el perfil. (CU-ADM-03-01) — evidencia: backend/tests/adm03-baja.test.ts ("CA-ADM-03-01": DELETE→204, /auth/me 401, perfil 404, posta fuera del feed, parcela no ocupada, restaurar por POST→200 con perfil visible; 404 en baja/restaurar inexistente y doble baja)
 
 <!-- CARD-END id=ADM-03 -->
 

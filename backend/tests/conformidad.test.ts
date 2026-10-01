@@ -58,6 +58,7 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'PATCH', p: '/admin/users/:id/rol', id: true, admin: true },
 	{ m: 'DELETE', p: '/admin/users/:id', id: true, admin: true },
 	{ m: 'PATCH', p: '/admin/users/:id/restaurar', id: true, admin: true },
+	{ m: 'POST', p: '/admin/users/:id/restaurar', id: true, admin: true },
 	{ m: 'GET', p: '/admin/reportes', admin: true },
 	{ m: 'PATCH', p: '/admin/reportes/:id', id: true, admin: true },
 	{ m: 'GET', p: '/admin/moderacion', admin: true },

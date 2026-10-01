@@ -24,6 +24,7 @@ export function adminRoutes(): Hono {
 	app.patch('/admin/users/:id/rol', exigirOrigen, soloAdmin, ...cambiarRolHandler);
 	app.delete('/admin/users/:id', exigirOrigen, soloAdmin, ...bajaHandler);
 	app.patch('/admin/users/:id/restaurar', exigirOrigen, soloAdmin, ...restaurarHandler);
+	app.post('/admin/users/:id/restaurar', exigirOrigen, soloAdmin, ...restaurarHandler);
 	app.get('/admin/reportes', soloAdmin, ...reportesListarHandler);
 	app.patch('/admin/reportes/:id', exigirOrigen, soloAdmin, ...reporteEstadoHandler);
 	app.get('/admin/moderacion', soloAdmin, ...colaHandler);
