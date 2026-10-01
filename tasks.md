@@ -6428,16 +6428,16 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [ADM-01]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 6f3ca56
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # ADM-03 — Dar de baja o restaurar un usuario
@@ -6482,16 +6482,16 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [FUND-07, FUND-11]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 2d1caee
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # MED-01 — Subir una imagen
