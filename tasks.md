@@ -3266,11 +3266,11 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [GRUP-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -3306,7 +3306,7 @@ Un administrador del grupo edita nombre, descripción, foto y visibilidad.
 
 ## Criterios de aceptación
 
-- [ ] **CA-GRUP-02-01** · Test: un miembro común recibe 403. (CU-GRUP-02-01)
+- [x] **CA-GRUP-02-01** · Test: un miembro común recibe 403. (CU-GRUP-02-01) — evidencia: backend/tests/grup02-editar.test.ts, prueba "CA-GRUP-02-01" (miembro activo rol miembro→403; promovido a admin→200 con visibilidad privado; visibilidad inválida→400)
 
 <!-- CARD-END id=GRUP-02 -->
 

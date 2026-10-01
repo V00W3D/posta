@@ -63,7 +63,7 @@ export async function grupoPublico(slug: string) {
 	if (!row) throw new HTTPException(404, { message: 'No encontrado' });
 	const vis = await visiblesPorGrupo([row.id]);
 	const par = await db.select({ x: parcelas.x, y: parcelas.y }).from(parcelas).where(and(eq(parcelas.ocupanteTipo, 'grupo'), eq(parcelas.ocupanteId, row.id), eq(parcelas.estado, 'ocupada'))).limit(1);
-	return { id: row.id, slug: row.slug, nombre: row.nombre, bio: row.bio ?? null, foto_url: row.fotoUrl ?? null, tipo: row.tipo, plot: par[0] ? { x: par[0].x, y: par[0].y } : null, atributos: (vis.get(row.id) ?? []).map((a) => ({ clave: a.clave, valor: a.valor })) };
+	return { id: row.id, slug: row.slug, nombre: row.nombre, bio: row.bio ?? null, foto_url: row.fotoUrl ?? null, tipo: row.tipo, visibilidad: row.visibilidad, plot: par[0] ? { x: par[0].x, y: par[0].y } : null, atributos: (vis.get(row.id) ?? []).map((a) => ({ clave: a.clave, valor: a.valor })) };
 }
 
 // Propósito: decidir si un usuario puede editar (owner o admin del grupo, o admin del sitio).
@@ -78,12 +78,13 @@ export async function grupoIdPorSlug(slug: string): Promise<string | null> {
 	return g[0]?.id ?? null;
 }
 
-// Propósito: editar nombre/bio/foto de un grupo vigente. Inexistente o borrado es 404.
-export async function editarGrupo(grupoId: string, input: { nombre?: string; bio?: string | null; foto_url?: string | null }): Promise<void> {
+// Propósito: editar nombre/bio/foto/visibilidad de un grupo vigente. Inexistente o borrado es 404.
+export async function editarGrupo(grupoId: string, input: { nombre?: string; bio?: string | null; foto_url?: string | null; visibilidad?: string }): Promise<void> {
 	const set: Record<string, unknown> = { updatedAt: sql`now()` };
 	if (input.nombre !== undefined) { const n = input.nombre.trim(); if (!n || n.length > GRUPO_LIMITS.nombre.max) throw new HTTPException(400, { message: 'Datos inválidos: nombre: 1 a 80 caracteres' }); set['nombre'] = n; }
 	if (input.bio !== undefined) { if (input.bio != null && input.bio.length > CUENTA_LIMITS.bio.max) throw new HTTPException(400, { message: 'Datos inválidos: bio: hasta 280 caracteres' }); set['bio'] = input.bio?.trim() ? input.bio.trim() : null; }
 	if (input.foto_url !== undefined) { if (input.foto_url != null && input.foto_url !== '' && !fotoGrupoOk(input.foto_url)) throw new HTTPException(400, { message: 'Datos inválidos: foto_url: URL http/https o propia hasta 500' }); set['fotoUrl'] = input.foto_url?.trim() ? input.foto_url.trim() : null; }
+	if (input.visibilidad !== undefined) { if (input.visibilidad !== 'publico' && input.visibilidad !== 'privado') throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: publico o privado' }); set['visibilidad'] = input.visibilidad; }
 	await orm().update(grupos).set(set).where(and(eq(grupos.id, grupoId), eq(grupos.deleted, false)));
 }
 

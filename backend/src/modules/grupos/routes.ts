@@ -31,7 +31,7 @@ import {
 
 const CrearInput = v.object({ slug: v.string(), nombre: v.string(), bio: v.optional(v.unknown()), foto_url: v.optional(v.unknown()), tipo: v.optional(v.unknown()) });
 const SlugParam = v.object({ slug: v.pipe(v.string(), v.minLength(1)) });
-const EditarInput = v.object({ nombre: v.optional(v.unknown()), bio: v.optional(v.unknown(), undefined), foto_url: v.optional(v.unknown(), undefined) });
+const EditarInput = v.object({ nombre: v.optional(v.unknown()), bio: v.optional(v.unknown(), undefined), foto_url: v.optional(v.unknown(), undefined), visibilidad: v.optional(v.unknown(), undefined) });
 
 async function esAdmin(userId: string): Promise<boolean> {
 	const f = await orm().select({ rol: roles.name }).from(users).innerJoin(roles, eq(roles.id, users.roleId)).where(eq(users.id, userId)).limit(1);
@@ -59,7 +59,7 @@ const editarHandler = handler({
 		const gid = await grupoIdPorSlug(params.slug);
 		if (!gid) throw new HTTPException(404, { message: 'No encontrado' });
 		if (!(await puedeEditarGrupo(me.userId, gid, await esAdmin(me.userId)))) throw new HTTPException(403, { message: 'Prohibido' });
-		await editarGrupo(gid, body as { nombre?: string; bio?: string | null; foto_url?: string | null });
+		await editarGrupo(gid, body as { nombre?: string; bio?: string | null; foto_url?: string | null; visibilidad?: string });
 		return c.json(await grupoPublico(params.slug), 200);
 	}
 });
