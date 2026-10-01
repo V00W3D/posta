@@ -529,21 +529,15 @@ export async function crearPosta(
 	return { ...postaJson(activa, await itemsDe((fila as { id: string }).id)), adhesiones: {}, mis_adhesiones: [], guardada: false };
 }
 
-/** Lista activa paginada (ordenada por creada desc). */
+/** Lista activa paginada (ordenada por creada desc). POST-20: delega en
+ * buscarPostas, única consulta de listado (sin consulta propia). */
 export async function listarActivas(
 	limit: number,
 	offset: number
 ): Promise<{ filas: PostaRow[]; total: string }> {
-	const filas = await baseFeed()
-		.where(vigente())
-		.orderBy(sql`"postas"."created_at" DESC`)
-		.limit(limit)
-		.offset(offset);
-	const conteo = await orm().select({ total: sql<string>`COUNT(*)`.as('total') }).from(postas).innerJoin(users, eq(users.id, postas.authorId)).where(vigente());
-	return {
-		filas: (filas as Record<string, unknown>[]).map(normalizarFila),
-		total: String(conteo[0]?.total ?? '0')
-	};
+	const { buscarPostas } = await import('./buscar.ts');
+	const { filas, total } = await buscarPostas({}, null, limit, offset);
+	return { filas: filas as unknown as PostaRow[], total };
 }
 
 /** Items de una posta ordenados por posición, con data parseada. */

@@ -4813,9 +4813,9 @@ Una sola función `buscarPostas(filtros, visor)` alimenta el feed, los guardados
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-20-01** · Test: cada filtro solo y combinados. (CU-POST-20-01)
-- [ ] **CA-POST-20-02** · Test: una posta no visible para el visor no aparece. (CU-POST-20-01)
-- [ ] **CA-POST-20-03** · Un chequeo de CI falla si otra consulta lista postas. (CU-POST-20-01)
+- [x] **CA-POST-20-01** · Test: cada filtro solo y combinados. (CU-POST-20-01) — evidencia: backend/tests/post20-busqueda.test.ts, prueba "CA-POST-20-01" (texto/autor/categoria/zona/fechas/atributo/origen + combinados que incluyen y excluyen, headers X-Total-Count/X-Has-More)
+- [x] **CA-POST-20-02** · Test: una posta no visible para el visor no aparece. (CU-POST-20-01) — evidencia: backend/tests/post20-busqueda.test.ts, prueba "CA-POST-20-02" (B bloquea a A: feed de B sin la posta de A, A sí la ve; con sesión trae guardada)
+- [x] **CA-POST-20-03** · Un chequeo de CI falla si otra consulta lista postas. (CU-POST-20-01) — evidencia: .github/workflows/ci.yml paso `grep-chequeos` (prohíbe `.from(postas)` fuera de buscar.ts con allowlist: accesos por id, conteos del mapa, datos propios, baseFeed; `listarActivas` delega en buscarPostas; `grep` local en vacío)
 
 <!-- CARD-END id=POST-20 -->
 
