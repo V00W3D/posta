@@ -139,6 +139,8 @@ const RUTAS: Array<[string, string, string]> = [
 	['delete', '/mensajes/{id}', 'Borra un directo propio'],
 	['post', '/mensajes/directos/{id}/leido', 'Marca una conversación como leída'],
 	['patch', '/mensajes/directos/{id}/estado', 'Silencia u oculta una conversación'],
+	['post', '/mensajes/{conversacion}/aceptar', 'Acepta una solicitud de mensaje (SOC-12)'],
+	['post', '/mensajes/{conversacion}/rechazar', 'Rechaza una solicitud de mensaje (SOC-12)'],
 	['get', '/admin/moderacion', 'Cola de moderación'],
 	['post', '/admin/moderacion/actuar', 'Aplica una acción de moderación'],
 	['post', '/admin/moderacion/levantar', 'Levanta una sanción'],

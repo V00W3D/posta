@@ -15,7 +15,7 @@ import { contarSinLeer, listarNotifs } from './notificaciones.ts';
 import { exigirOrigen, requerirSesion, usuarioDe, usuarioOpcional } from '../auth/guard.ts';
 import { limitar } from '../auth/services/limites.ts';
 import { bloquear, desbloquear, desilenciar, desvincular, contarRed, estadoDe, listarRed, silenciar, silenciadosDe, silenciadosUsernames, bloqueadosDe, solicitudesRecibidas, vincular, aceptarSolicitud, rechazarSolicitud } from './vinculos.ts';
-import { listaBandeja, listarChat, enviarDirecto, editarDirecto, borrarDirecto, marcarLeido, estadoConversacion } from './directos.ts';
+import { listaBandeja, listarChat, enviarDirecto, editarDirecto, borrarDirecto, marcarLeido, estadoConversacion, aceptarSolicitudConv, rechazarSolicitudConv } from './directos.ts';
 import { CrearMensajeInput } from 'posta-shared';
 
 const UsernameParam = v.object({ username: UsernameSchema });
@@ -194,6 +194,16 @@ export function socialRoutes(): Hono {
 	app.patch('/mensajes/directos/:id/estado', exigirOrigen, requerirSesion, ...handler({ params: ConvParam, body: v.object({ silenciada: v.optional(v.boolean()), oculta: v.optional(v.boolean()) }), handler: async (c, { params, body }) => {
 		await estadoConversacion(usuarioDe(c).userId, params.id, body as { silenciada?: boolean; oculta?: boolean });
 		return c.json({ ok: true }, 200);
+	} }));
+	// SOC-12: aceptar/rechazar la solicitud de mensaje (rutas de la card).
+	const SolicitudParam = v.object({ conversacion: v.pipe(v.string(), v.uuid()) });
+	app.post('/mensajes/:conversacion/aceptar', exigirOrigen, requerirSesion, ...handler({ params: SolicitudParam, handler: async (c, { params }) => {
+		await aceptarSolicitudConv(usuarioDe(c).userId, params.conversacion);
+		return c.json({ ok: true }, 200);
+	} }));
+	app.post('/mensajes/:conversacion/rechazar', exigirOrigen, requerirSesion, ...handler({ params: SolicitudParam, handler: async (c, { params }) => {
+		await rechazarSolicitudConv(usuarioDe(c).userId, params.conversacion);
+		return c.body(null, 204);
 	} }));
 	return app;
 }

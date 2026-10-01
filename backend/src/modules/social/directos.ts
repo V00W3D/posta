@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Servicio único de mensajes directos entre dos usuarios (contexto directo).
 // RESPONSIBILITY: Conversar en privado con bandeja, lecturas, edición y borrado propios.
-// MAIN OPERATION: enviar/listaBandeja/listarChat/marcarLeido/editar/borrar/ocultar/silenciar; ajeno siempre 404.
+// MAIN OPERATION: enviar/listaBandeja/listarChat/aceptarSolicitudConv/rechazarSolicitudConv/marcarLeido/editar/borrar/ocultar/silenciar; ajeno siempre 404.
 
 import { and, asc, desc, eq, gt, lt, or, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
@@ -97,6 +97,14 @@ export async function enviarDirecto(origenId: string, username: string, cuerpoRa
 	const dest = await idVivoPorUsername(username);
 	if (!(await puedeEscribir(origenId, dest.id)))
 		throw new HTTPException(403, { message: 'Esta cuenta no acepta mensajes' });
+	// SOC-12: hasta aceptar, el remitente no puede escribir más de un mensaje.
+	const previa = await conversacionDe(origenId, dest.id);
+	if (previa) {
+		const pf = await orm().select().from(conversaciones).where(eq(conversaciones.id, previa.id)).limit(1);
+		const sol = (pf[0] as unknown as { solicitadaPor?: string | null } | undefined)?.solicitadaPor ?? null;
+		if (sol === origenId)
+			throw new HTTPException(403, { message: 'La solicitud sigue pendiente: esperá la respuesta para seguir escribiendo' });
+	}
 	const cuerpo = validarCuerpoLocal(cuerpoRaw);
 	const conv = await conversacionOCrear(origenId, dest.id);
 	// Solicitud: si el destino no sigue al origen y el destino nunca respondió
@@ -262,8 +270,7 @@ export async function listarChat(userId: string, convId: string, limit = 50, ant
 	return { mensajes: filas.slice(0, lim) as Record<string, unknown>[], tiene_mas: filas.length > lim, solicitud: sol != null, solicitada_por_mi: sol === userId, con: otroId };
 }
 
-export async function marcarLeido(userId: string, convId: string): Promise<void> {
-	await exigirPropia(convId, userId);
+export async function marcarLeido(userId: string, convId: string): Promise<void> {	await exigirPropia(convId, userId);
 	await orm()
 		.insert(conversacionLecturas)
 		.values({ conversacionId: convId, userId, leidoHasta: sql`now()` })
@@ -288,6 +295,30 @@ export async function borrarDirecto(userId: string, mensajeId: string): Promise<
 	if (!m || m.contextoTipo !== 'directo' || m.deletedAt) throw new HTTPException(404, { message: 'No encontrado' });
 	await exigirPropia(m.contextoId, userId);
 	return borrarPropio(mensajeId, userId, { contexto: 'directo', ajeno: 404 });
+}
+
+// Acepta la solicitud pendiente: solo quien la recibió (solicitadaPor != me).
+// Limpia solicitadaPor; el remitente puede volver a escribir.
+export async function aceptarSolicitudConv(userId: string, convId: string): Promise<void> {
+	const { otroId } = await exigirPropia(convId, userId);
+	void otroId;
+	const fila = await orm().select().from(conversaciones).where(eq(conversaciones.id, convId)).limit(1);
+	const sol = (fila[0] as unknown as { solicitadaPor?: string | null } | undefined)?.solicitadaPor ?? null;
+	if (!sol) throw new HTTPException(404, { message: 'No encontrado' });
+	if (sol === userId) throw new HTTPException(409, { message: 'No podés aceptar tu propia solicitud' });
+	await orm().update(conversaciones).set({ solicitadaPor: null }).where(eq(conversaciones.id, convId));
+}
+
+// Rechaza la solicitud: la descarta y la oculta de la bandeja de quien rechaza.
+export async function rechazarSolicitudConv(userId: string, convId: string): Promise<void> {
+	const { otroId } = await exigirPropia(convId, userId);
+	void otroId;
+	const fila = await orm().select().from(conversaciones).where(eq(conversaciones.id, convId)).limit(1);
+	const sol = (fila[0] as unknown as { solicitadaPor?: string | null } | undefined)?.solicitadaPor ?? null;
+	if (!sol) throw new HTTPException(404, { message: 'No encontrado' });
+	if (sol === userId) throw new HTTPException(409, { message: 'No podés rechazar tu propia solicitud' });
+	await orm().update(conversaciones).set({ solicitadaPor: null }).where(eq(conversaciones.id, convId));
+	await estadoConversacion(userId, convId, { oculta: true });
 }
 
 export async function estadoConversacion(userId: string, convId: string, parche: { silenciada?: boolean; oculta?: boolean }): Promise<void> {

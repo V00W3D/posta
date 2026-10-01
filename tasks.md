@@ -5602,7 +5602,7 @@ Un primer mensaje de alguien que no sigo queda como solicitud hasta que respondo
 
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-12-01** · Test: hasta aceptar, el remitente no puede escribir más de un mensaje. (CU-SOC-12-01)
+- [x] **CA-SOC-12-01** · Test: hasta aceptar, el remitente no puede escribir más de un mensaje. (CU-SOC-12-01) — evidencia: backend/tests/soc12-solicitudes.test.ts, pruebas "CA-SOC-12-01" (2.º envío→403, aceptar→200, 3.º→201) y "CA-SOC-12-01b" (rechazar→204 y sale de la bandeja)
 
 <!-- CARD-END id=SOC-12 -->
 
