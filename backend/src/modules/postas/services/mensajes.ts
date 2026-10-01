@@ -70,7 +70,7 @@ export async function listarMensajes(
 	return { mensajes: filas as Record<string, unknown>[], total };
 }
 
-// Chat: publica un mensaje con detecciones del lector (SOC-02: bloqueado → 403 sin revelar causa).
+// Chat: publica un mensaje con detecciones del lector (POST-16: bloqueado → 404 sin oráculo).
 export async function crearMensaje(
 	userId: string,
 	id: string,
@@ -80,7 +80,7 @@ export async function crearMensaje(
 	const autor = await autorDePosta(id);
 	if (autor && autor !== userId) {
 		const { bloqueadoEntre } = await import('../../social/vinculos.ts');
-		if (await bloqueadoEntre(userId, autor)) throw new HTTPException(403, { message: 'Prohibido' });
+		if (await bloqueadoEntre(userId, autor)) throw new HTTPException(404, { message: 'No encontrado' });
 	}
 	const cuerpo = validarCuerpo(cuerpoRaw);
 	const ins = await orm()

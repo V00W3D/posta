@@ -4547,11 +4547,11 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [SOC-09, FUND-09]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -4595,7 +4595,7 @@ Cada posta tiene una conversación pública para quien la ve. Mensajes de 1 a 10
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-16-01** · Test: publicar, listar paginado y límites de largo. (CU-POST-16-01)
+- [x] **CA-POST-16-01** · Test: publicar, listar paginado y límites de largo. (CU-POST-16-01) — evidencia: backend/tests/post16-conversacion.test.ts, prueba "CA-POST-16-01" (publicar 201, paginado asc nuevos-al-final con X-Total-Count/X-Has-More, vacío y 1001→400, 1000→201, aviso mensaje_posta al autor vía notificar SOC-13, bloqueado POST+GET→404 idéntico a inexistente, contexto=posta; fix: crearMensaje bloqueado 403→404; 1 pass + post08/soc02/conformidad 11 pass con TEST_PG_DB=posta_test)
 
 <!-- CARD-END id=POST-16 -->
 
@@ -4770,11 +4770,11 @@ tipo: servicio
 alcance: TFI
 horas: 1.5
 depende_de: [PRIV-02, FUND-05]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
