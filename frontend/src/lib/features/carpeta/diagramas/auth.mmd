@@ -2,7 +2,7 @@ sequenceDiagram
     participant C as Cliente
     participant API as API Hono
     participant DB as PostgreSQL
-    C->>API: POST /login {identifier, password}
+    C->>API: POST /auth/login {identifier, password}
     API->>DB: SELECT users por username o email
     DB-->>API: fila (o nada)
     API->>API: Argon2id verify (dummy si no existe)

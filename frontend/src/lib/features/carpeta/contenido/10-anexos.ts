@@ -34,16 +34,16 @@ export const SECCION_ANEXOS: Seccion = {
 					cabeza: ['Método', 'Ruta', 'Acceso', 'Éxito', 'Errores'],
 					leyenda: 'Contrato vigente de la API.',
 					filas: [
-											['POST', '/register', 'Público', '201 + {user_id}', '400, 409, 429'],
-						['POST', '/login', 'Público', '200 + {user_id, username, tipo_cuenta, rol} + cookie posta_sid', '401, 429'],
-						['POST', '/logout', 'Público', '200 (idempotente, borra cookie)', '—'],
+											['POST', '/auth/register', 'Público', '201 + {user_id}', '400, 409, 429'],
+						['POST', '/auth/login', 'Público', '200 + {user_id, username, tipo_cuenta, rol} + cookie posta_sid', '401, 429'],
+						['POST', '/auth/logout', 'Público', '200 (idempotente, borra cookie)', '—'],
 						['GET', '/auth/me', 'Sesión', '200 + identidad', '401'],
-						['POST', '/verify/email/request', 'Sesión', '200', '400, 401, 429'],
-						['POST', '/verify/email/confirm', 'Sesión', '200', '400, 401, 429'],
-						['POST', '/verify/phone/request', 'Sesión', '200', '400, 401, 429'],
-						['POST', '/verify/phone/confirm', 'Sesión', '200', '400, 401, 429'],
-						['POST', '/recovery/request', 'Público', '200 (uniforme, exista o no)', '429'],
-						['POST', '/recovery/reset', 'Público', '200', '400, 429'],
+						['POST', '/auth/verify/email/request', 'Sesión', '200 + {expires_in_secs: 600}', '400, 401, 429'],
+						['POST', '/auth/verify/email/confirm', 'Sesión', '200', '400, 401, 429'],
+						['POST', '/auth/verify/phone/request', 'Sesión', '200 + {expires_in_secs: 600}', '400, 401, 429'],
+						['POST', '/auth/verify/phone/confirm', 'Sesión', '200', '400, 401, 429'],
+						['POST', '/auth/recovery/request', 'Público', '200 (uniforme, exista o no)', '429'],
+						['POST', '/auth/recovery/reset', 'Público', '200', '400, 429'],
 						['GET', '/postas', 'Público', '200 + lista', '—'],
 						['POST', '/postas', 'Sesión', '201 + posta', '400, 401, 429'],
 						['GET', '/postas/{id}', 'Público', '200 + posta (+1 vista)', '404'],
@@ -140,7 +140,7 @@ export const SECCION_ANEXOS: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Treinta tablas en cuatro dominios. Identidad: roles, sexes, users (con borrado lógico), user_names (nombres por kind y posición), user_atributos (clave, valor, visible), tokens (tabla única de sesión, verificación y recupero: kind, token_hash, family_id, persistente, payload, intentos) y parcelas (x, y, ocupante usuario o grupo, estado). Contenido: categorias (catálogo con slug único), plantillas (esquema de items por categoría), zones (polígono GeoJSON), postas (autor, categoría, grupo opcional, resolved/resolved_by, borrado lógico), posta_items, posta_mensajes, posta_interacciones (guardados, adhesiones y reacciones unificadas en FUND-08), posta_reportes, reportes, posta_vistas y medios. Social y grupos: grupos y grupo_miembros, vinculos, notificaciones, conversaciones con lecturas y estado. Soporte: user_ajustes, rate_contadores, idem_claves, auditoria y ciudad_seq. Las tablas de borradores (posta_borradores, posta_borrador_mensajes) se eliminaron en FUND-07. PK marcadas con * y FK con flecha, cardinalidad pata de gallo.'
+						'Treinta tablas en cuatro dominios. Identidad: roles, sexes, users (con borrado lógico), user_names (nombres por kind y posición), user_atributos (clave, valor, visible), tokens (tabla única de sesión, verificación y recupero: kind, token_hash, family_id, persistente, payload, intentos) y parcelas (x, y, ocupante usuario o grupo, estado). Contenido: categorias (catálogo con slug único), plantillas (esquema de items por categoría), zones (polígono GeoJSON), postas (autor, categoría, grupo opcional, resolved/resolved_by, borrado lógico), posta_items, posta_mensajes, posta_interacciones (guardados, adhesiones y reacciones unificadas), posta_reportes, reportes, posta_vistas y medios. Social y grupos: grupos y grupo_miembros, vinculos, notificaciones, conversaciones con lecturas y estado. Soporte: user_ajustes, rate_contadores, idem_claves, auditoria y ciudad_seq. Sin tablas de borradores (posta_borradores, posta_borrador_mensajes) ni endpoints de borradores o voz. PK marcadas con * y FK con flecha, cardinalidad pata de gallo.'
 				},
 				{
 					tipo: 'parrafo',
