@@ -1,7 +1,10 @@
 <script lang="ts">
 	import favicon from '$lib/assets/favicon.svg';
 	import { browser } from '$app/environment';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { session } from '$lib/stores/session.svelte';
+	import { exigeTerminos, urlAceptacionTerminos } from '$lib/features/legales/terminos';
 	import { avisos } from '$lib/stores/avisos.svelte';
 	import '../app.css';
 	import Shell from '$lib/features/nav/Shell.svelte';
@@ -12,9 +15,30 @@
 
 	// Propósito: validar la sesión por cookie al arrancar (401 = visitante,
 	// sin redirigir); el canal entre pestañas queda suscripto en init.
+	// UI-40: con sesión y términos sin aceptar, toda ruta protegida
+	// redirige a /terminos?pendiente=1 hasta aceptar o salir.
 	if (browser) {
 		session.init();
-		void session.iniciar().then(() => avisos.iniciar());
+		void session.iniciar().then(() => {
+			void avisos.iniciar();
+			if (
+				session.autenticado &&
+				session.terminos_aceptados === false &&
+				exigeTerminos(page.url.pathname, false)
+			) {
+				void goto(urlAceptacionTerminos(page.url.pathname));
+			}
+		});
+		$effect(() => {
+			if (
+				session.listo &&
+				session.autenticado &&
+				session.terminos_aceptados === false &&
+				exigeTerminos(page.url.pathname, false)
+			) {
+				void goto(urlAceptacionTerminos(page.url.pathname));
+			}
+		});
 	}
 </script>
 

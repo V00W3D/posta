@@ -28,6 +28,8 @@ export interface SesionUsuario {
 	tipo_cuenta: string;
 	rol: string;
 	email_verificado: boolean;
+	/** UI-40: false cuando subió la versión y hay que reaceptar. */
+	terminos_aceptados?: boolean;
 }
 
 let canal: BroadcastChannel | null = null;
@@ -71,8 +73,9 @@ async function iniciar(): Promise<void> {
 			tipo_cuenta: string;
 			rol: string;
 			email_verificado?: boolean;
+			terminos_aceptados?: boolean;
 		}>('/auth/me');
-		usuario = { id: me.user_id, username: me.username, tipo_cuenta: me.tipo_cuenta, rol: me.rol, email_verificado: me.email_verificado ?? false };
+		usuario = { id: me.user_id, username: me.username, tipo_cuenta: me.tipo_cuenta, rol: me.rol, email_verificado: me.email_verificado ?? false, terminos_aceptados: me.terminos_aceptados };
 	} catch {
 		usuario = null;
 	} finally {
@@ -153,6 +156,16 @@ export const session = {
 	/** Tipo de cuenta del usuario logueado ('' sin sesión). */
 	get tipo_cuenta(): string {
 		return usuario?.tipo_cuenta ?? '';
+	},
+
+	/** UI-40: false cuando hay que reaceptar términos (undefined = sin dato). */
+	get terminos_aceptados(): boolean | undefined {
+		return usuario?.terminos_aceptados;
+	},
+
+	/** UI-40: marca los términos como aceptados tras POST /me/terminos. */
+	marcarTerminos(): void {
+		if (usuario) usuario.terminos_aceptados = true;
 	},
 
 	/** true si el email está verificado (false sin sesión). */

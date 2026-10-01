@@ -9,6 +9,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { legalesApi, type DocLegal } from '$lib/features/legales/api';
+	import { authApi } from '$lib/features/auth/api';
 	import { seccionarLegal } from '$lib/features/legales/secciones';
 	import { createResource } from '$lib/core/async.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -43,6 +44,9 @@
 	);
 	let activa = $state('');
 	let aceptando = $state(false);
+	// UI-40: la aceptación exige marcar la casilla antes de tocar Aceptar.
+	let lei = $state(false);
+	let saliendo = $state(false);
 
 	// Propósito: resalta el apartado visible en el índice; si falla, queda sin resaltar.
 	$effect(() => {
@@ -87,16 +91,34 @@
 	}
 
 	// Propósito: guarda la aceptación vigente y sigue al destino; falla con toast.
+	// UI-40: sin casilla marcada no se envía (el botón ya viene deshabilitado).
 	async function aceptar(): Promise<void> {
+		if (!lei || aceptando) return;
 		aceptando = true;
 		try {
 			await legalesApi.aceptar();
+			session.marcarTerminos();
 			toast.show('success', '¡Gracias! Ya aceptaste los términos vigentes.');
 			await goto(destino);
 		} catch {
 			toast.show('error', caida('guardar tu aceptación. Reintentá.'));
 		} finally {
 			aceptando = false;
+		}
+	}
+
+	// Propósito: UI-40, alternativa a no aceptar — cerrar sesión y salir al login.
+	async function salir(): Promise<void> {
+		if (saliendo) return;
+		saliendo = true;
+		try {
+			await authApi.logout();
+		} catch {
+			// Sin sesión válida igual se sale al login.
+		} finally {
+			session.logout();
+			saliendo = false;
+			await goto('/login');
 		}
 	}
 </script>
@@ -182,16 +204,32 @@
 				{/each}
 				{#if pendiente}
 					<div class="legal-aceptar">
-						<Button
-							variant="brand"
-							size="md"
-							loading={aceptando}
-							disabled={aceptando}
-							onclick={aceptar}
-							class="min-h-[44px]"
-						>
-							{aceptando ? 'Guardando…' : 'Acepto los términos vigentes'}
-						</Button>
+						<label class="legal-casilla">
+							<input type="checkbox" bind:checked={lei} />
+							Leí los Términos, la Política de privacidad y las Normas
+						</label>
+						<div class="legal-aceptar-fila">
+							<Button
+								variant="brand"
+								size="md"
+								loading={aceptando}
+								disabled={!lei || aceptando}
+								onclick={aceptar}
+								class="min-h-[44px]"
+							>
+								{aceptando ? 'Guardando…' : 'Aceptar'}
+							</Button>
+							<Button
+								variant="ghost"
+								size="md"
+								loading={saliendo}
+								disabled={saliendo}
+								onclick={salir}
+								class="min-h-[44px]"
+							>
+								{saliendo ? 'Saliendo…' : 'Cerrar sesión'}
+							</Button>
+						</div>
 					</div>
 				{/if}
 			</article>
@@ -353,6 +391,23 @@
 	}
 	.legal-aceptar {
 		margin-top: 2rem;
+		display: grid;
+		gap: 0.75rem;
+	}
+	.legal-casilla {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		cursor: pointer;
+	}
+	.legal-casilla input {
+		width: 1.1rem;
+		height: 1.1rem;
+	}
+	.legal-aceptar-fila {
+		display: flex;
+		gap: 0.75rem;
+		flex-wrap: wrap;
 	}
 	.legal-derecha {
 		min-width: 0;

@@ -11804,7 +11804,7 @@ Pantalla que bloquea el uso de la app hasta aceptar la versión vigente, con enl
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-40-01** · Test: sin aceptar no se accede a ninguna ruta protegida. (CU-UI-40-01)
+- [x] **CA-UI-40-01** · Test: sin aceptar no se accede a ninguna ruta protegida. (CU-UI-40-01) — evidencia: frontend/src/tests/features/legales/terminos.test.ts (exigeTerminos bloquea /mapa /feed /postas/:id /admin /cuenta; +layout.svelte redirige a /terminos?pendiente=1; DocLegal exige casilla + Aceptar/Cerrar sesión)
 
 <!-- CARD-END id=UI-40 -->
 
