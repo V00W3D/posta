@@ -93,3 +93,42 @@ describe('agruparSugerencias', () => {
 		expect(agruparSugerencias('  ', parcelas, [])).toEqual({ personas: [], postas: [] });
 	});
 });
+
+describe('UI-11 mapa', () => {
+	it('CA-UI-11-03: sin minimapa, explorar, pantalla completa ni indicador de zoom', async () => {
+		const { readFile } = await import('node:fs/promises');
+		const pag = await readFile('src/routes/mapa/+page.svelte', 'utf8');
+		const ctl = await readFile('src/routes/mapa/ControlesMapa.svelte', 'utf8');
+		for (const s of ["<Minimapa", "BuscadorMapa", "onexplorar", "onfullscreen", "centroVista"]) {
+			expect(pag.includes(s), `+page.svelte contiene ${s}`).toBe(false);
+		}
+		for (const s of ['onexplorar', 'onfullscreen', 'Explorar', 'Pantalla completa', 'Compacto', 'compacto']) {
+			expect(ctl.includes(s), `ControlesMapa contiene ${s}`).toBe(false);
+		}
+		expect(ctl.includes('Ir a mi cubo')).toBe(true);
+	});
+	it('CA-UI-11-05: privada no trae datos', async () => {
+		const { puedeTraerDatosCuenta } = await import('$lib/features/world/tarjetaCuenta');
+		expect(puedeTraerDatosCuenta(true)).toBe(false);
+		expect(puedeTraerDatosCuenta(false, true)).toBe(false);
+		expect(puedeTraerDatosCuenta(false, false)).toBe(true);
+	});
+	it('CA-UI-11-07: mi cubo solo con sesión y fuera de pantalla', async () => {
+		const { mostrarMiCubo } = await import('./vista');
+		expect(mostrarMiCubo(false, { x: 0, y: 0 }, null)).toBe(false);
+		expect(mostrarMiCubo(true, null, null)).toBe(false);
+		expect(mostrarMiCubo(true, { x: 0, y: 0 }, { x0: -5, y0: -5, x1: 5, y1: 5 })).toBe(false);
+		expect(mostrarMiCubo(true, { x: 50, y: 50 }, { x0: -5, y0: -5, x1: 5, y1: 5 })).toBe(true);
+	});
+	it('CA-UI-11-01/02: columna 320px en flujo y lienzo 100%-320px', async () => {
+		const { readFile } = await import('node:fs/promises');
+		const pag = await readFile('src/routes/mapa/+page.svelte', 'utf8');
+		const pan = await readFile('src/routes/mapa/PanelResultados.svelte', 'utf8');
+		expect(pan.includes('w-80')).toBe(true);
+		expect(pag.includes('calc(100% - 320px)')).toBe(true);
+		expect(pan.includes('Quitar búsqueda')).toBe(true);
+		expect(pan.includes('VACIOS.mapa')).toBe(true);
+		const { VACIOS } = await import('$lib/voz/mensajes');
+		expect(VACIOS.mapa.texto).toBe('No encontramos nada con eso. Probá con otra palabra.');
+	});
+});

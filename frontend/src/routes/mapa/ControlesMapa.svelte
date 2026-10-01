@@ -1,37 +1,28 @@
 <!--
 TYPE: Functional
-ROLE: Controles del mapa (UI-06 BD): zoom, centrar, explorar, fullscreen.
-RESPONSIBILITY: Emitir acciones; el zoom y el fullscreen los aplica la página.
+ROLE: Controles del mapa (UI-11 BD): acercar, alejar e ir a mi cubo.
+RESPONSIBILITY: Emitir zoom y centrado; sin explorar, pantalla completa ni indicador.
 -->
 <script lang="ts">
 	/**
 	 * @component ControlesMapa
-	 * @description Pila vertical de 44 px (＋ − Centrar Explorar Fullscreen) con
-	 * indicador de zoom. En celular solo se muestra si `compacto` es falso;
-	 * la página decide qué botones deja (Mi caja + Explorar).
+	 * @description Grupo vertical de 40 px (Plus, Minus y LocateFixed
+	 * condicional) con aria-label y title.
 	 */
 	interface Props {
-		zoom: number;
-		compacto: boolean;
+		mostrarMiCubo: boolean;
 		onzoom: (delta: 1 | -1) => void;
 		oncentrar: () => void;
-		onexplorar: () => void;
-		onfullscreen: () => void;
 	}
-	let { zoom, compacto, onzoom, oncentrar, onexplorar, onfullscreen }: Props = $props();
+	let { mostrarMiCubo, onzoom, oncentrar }: Props = $props();
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
-	const btn = 'flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-ink-300 bg-paper-raised text-xl font-bold shadow-md';
+	const btn = 'flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border border-ink-300 bg-paper-raised shadow-sm';
 </script>
 
-<div class="pointer-events-auto z-mapa-overlay flex flex-col items-end gap-1.5" role="toolbar" aria-label="Controles del mapa">
-	<p class="rounded bg-paper-raised px-1.5 py-0.5 text-caption shadow" aria-live="polite">×{zoom.toFixed(1)}</p>
-	{#if !compacto}
-		<button type="button" class={btn} aria-label="Acercar" onclick={() => onzoom(1)}><Icono nombre="Plus" /></button>
-		<button type="button" class={btn} aria-label="Alejar" onclick={() => onzoom(-1)}><Icono nombre="Minus" /></button>
-		<button type="button" class={btn} aria-label="Centrar en mi caja" title="Centrar en mi caja" onclick={oncentrar}><Icono nombre="LocateFixed" /></button>
-	{/if}
-	<button type="button" class={btn} aria-label="Explorar una caja al azar" title="Explorar" onclick={onexplorar}><Icono nombre="Dices" /></button>
-	{#if !compacto}
-		<button type="button" class={btn} aria-label="Pantalla completa" title="Pantalla completa" onclick={onfullscreen}><Icono nombre="Maximize" /></button>
+<div class="pointer-events-auto z-mapa-overlay flex flex-col gap-1" role="toolbar" aria-label="Controles del mapa">
+	<button type="button" class={btn} aria-label="Acercar" title="Acercar" onclick={() => onzoom(1)}><Icono nombre="Plus" /></button>
+	<button type="button" class={btn} aria-label="Alejar" title="Alejar" onclick={() => onzoom(-1)}><Icono nombre="Minus" /></button>
+	{#if mostrarMiCubo}
+		<button type="button" class={btn} aria-label="Ir a mi cubo" title="Ir a mi cubo" onclick={oncentrar}><Icono nombre="LocateFixed" /></button>
 	{/if}
 </div>

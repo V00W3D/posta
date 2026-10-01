@@ -89,7 +89,8 @@ describe('DIS-08 invariantes', () => {
 		expect(mapa).toContain("'/'");
 		expect(mapa).toContain('mapa:zoom');
 		expect(mapa).toContain('mapa:encuadrar');
-		expect(mapa).toContain("vista: 'mapa' | 'lista'");
+		// UI-11 prohíbe el conmutador Mapa/Lista: sin lista equivalente en el mapa.
+		expect(mapa).not.toContain("vista: 'mapa' | 'lista'");
 		expect(ciudad).toContain('mapa:zoom');
 		expect(ciudad).toContain('mapa:encuadrar');
 	});

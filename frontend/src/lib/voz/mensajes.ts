@@ -9,6 +9,7 @@ export const VACIO_FEED = {
 } as const;
 export const ERROR_RED = 'Se cortó la conexión. Revisá tu internet y reintentá.';
 export const ERROR_CARGA = 'No pudimos cargar esto';
+export const ERROR_ZONA_MAPA = 'No pudimos cargar esta zona';
 export const VACIO_404 = 'Este papelito ya no está clavado.';
 export const VACIOS = {
 	feed: VACIO_FEED,
@@ -19,7 +20,7 @@ export const VACIOS = {
 	privado: { titulo: 'Esto es privado', texto: 'No podés ver esto con tu cuenta actual.' }
 } as const;
 export type ClaveVacio = keyof typeof VACIOS;
-export const ERRORES = { red: ERROR_RED, carga: ERROR_CARGA, noEncontrado: VACIO_404 } as const;
+export const ERRORES = { red: ERROR_RED, carga: ERROR_CARGA, zonaMapa: ERROR_ZONA_MAPA, noEncontrado: VACIO_404 } as const;
 /** Error genérico de red del cliente HTTP: sin tecnicismos, con voseo. */
 export const ERROR_SERVIDOR = 'No se pudo conectar con el servidor';
 /**

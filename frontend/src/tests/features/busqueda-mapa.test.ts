@@ -37,7 +37,12 @@ describe('busquedaMapa', () => {
 		);
 		expect(api).toContain('/mapa/buscar');
 		expect(pagina).toContain('buscarMapa');
-		expect(pagina).toContain('Sin resultados');
-		expect(pagina).toContain('quitar el filtro');
+		// UI-11: el vacío vive en PanelResultados con VACIOS.mapa + «Quitar búsqueda».
+		const panel = readFileSync(
+			fileURLToPath(new URL('../../routes/mapa/PanelResultados.svelte', import.meta.url)),
+			'utf8'
+		);
+		expect(panel).toContain('VACIOS.mapa');
+		expect(panel).toContain('Quitar búsqueda');
 	});
 });

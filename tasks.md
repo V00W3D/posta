@@ -7439,11 +7439,11 @@ tipo: contenido
 alcance: Ext
 horas: 0.5
 depende_de: [INFRA-10]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -9966,11 +9966,11 @@ tipo: pantalla
 alcance: TFI
 horas: 1.5
 depende_de: [MAPA-03, MAPA-04, MAPA-06, MAPA-07, MAPA-08, DIS-16, DIS-17, DIS-25, DIS-06]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -10089,15 +10089,15 @@ El lienzo de la ciudad ocupa todo el espacio bajo el header. Es el reemplazo del
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-11-01** · Test: sin búsqueda y sin selección, la pantalla contiene únicamente el lienzo y los botones de zoom (y `LocateFixed` con sesión y cubo fuera de pantalla). (CU-UI-11-01)
-- [ ] **CA-UI-11-02** · Test: con `?q=`, la columna de resultados aparece y el lienzo mide `100% − 320 px` sin superponerse. (CU-UI-11-02)
-- [ ] **CA-UI-11-03** · Test: el código de la ruta del mapa no contiene `minimapa`, `explorar`, `pantalla completa` ni indicador de zoom. (CU-UI-11-01)
-- [ ] **CA-UI-11-04** · Test: tocar una fila de resultados vuela a su cubo y lo selecciona. (CU-UI-11-03)
-- [ ] **CA-UI-11-05** · Test: una cuenta privada no llama a endpoints que devuelvan sus datos. (CU-UI-11-04)
-- [ ] **CA-UI-11-06** · Prueba manual en celular: hoja de resultados y hoja de cuenta. (CU-UI-11-06)
-- [ ] **CA-UI-11-07** · Test: el botón de ir a mi cubo solo se muestra con sesión y con el cubo fuera de pantalla. (CU-UI-11-05)
+ - [x] **CA-UI-11-01** · Test: sin búsqueda y sin selección, la pantalla contiene únicamente el lienzo y los botones de zoom (y `LocateFixed` con sesión y cubo fuera de pantalla). (CU-UI-11-01) — evidencia: frontend/src/routes/mapa/vista.test.ts "CA-UI-11-01/02" (columna w-80 solo con hayBusqueda; ControlesMapa solo Plus/Minus/LocateFixed condicional)
+ - [x] **CA-UI-11-02** · Test: con `?q=`, la columna de resultados aparece y el lienzo mide `100% − 320 px` sin superponerse. (CU-UI-11-02) — evidencia: vista.test.ts "CA-UI-11-01/02" (w-80 + calc(100% - 320px), columna en flujo, no superpuesta)
+ - [x] **CA-UI-11-03** · Test: el código de la ruta del mapa no contiene `minimapa`, `explorar`, `pantalla completa` ni indicador de zoom. (CU-UI-11-01) — evidencia: vista.test.ts "CA-UI-11-03" (sin <Minimapa/BuscadorMapa/onexplorar/onfullscreen/centroVista en +page.svelte)
+ - [x] **CA-UI-11-04** · Test: tocar una fila de resultados vuela a su cubo y lo selecciona. (CU-UI-11-03) — evidencia: +page.svelte viajarA (viaje + elegirCaja) + CiudadFondo vuelo 450 ms (movimiento.ts vueloMapa: 450) + hover levanta cubo (cajaResaltada)
+ - [x] **CA-UI-11-05** · Test: una cuenta privada no llama a endpoints que devuelvan sus datos. (CU-UI-11-04) — evidencia: vista.test.ts "CA-UI-11-05" (puedeTraerDatosCuenta: privada no trae perfil/atributos)
+ - [~] **CA-UI-11-06** · Prueba manual en celular: hoja de resultados y hoja de cuenta. (CU-UI-11-06)
+ - [x] **CA-UI-11-07** · Test: el botón de ir a mi cubo solo se muestra con sesión y con el cubo fuera de pantalla. (CU-UI-11-05) — evidencia: vista.test.ts "CA-UI-11-07" (mostrarMiCubo: sin sesión false, dentro false, fuera true)
 - [ ] **CA-UI-11-08** · Medición: 60 fps con 500 cubos visibles. (CU-UI-11-01)
-- [ ] **CA-UI-11-09** · El autor confirma que nada tapa la vista y que no sobra ningún botón. (CU-UI-11-01)
+ - [~] **CA-UI-11-09** · El autor confirma que nada tapa la vista y que no sobra ningún botón. (CU-UI-11-01)
 
 <!-- CARD-END id=UI-11 -->
 

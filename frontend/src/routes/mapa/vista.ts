@@ -142,3 +142,18 @@ export function agruparSugerencias(
 		.slice(0, limite);
 	return { personas, postas };
 }
+
+// Propósito: LocateFixed solo con sesión y cubo propio fuera de pantalla (CU-UI-11-05).
+// Qué falla si: se muestra sin sesión. Efecto: visible=false.
+export function cuboFueraDeVista(plot: { x: number; y: number } | null, rect: { x0: number; y0: number; x1: number; y1: number } | null): boolean {
+	if (!plot || !rect) return true;
+	return plot.x < rect.x0 || plot.x > rect.x1 || plot.y < rect.y0 || plot.y > rect.y1;
+}
+
+// Propósito: decidir si se muestra Ir a mi cubo.
+// Qué falla si: visitante lo ve. Efecto: false sin sesión.
+export function mostrarMiCubo(autenticado: boolean, plot: { x: number; y: number } | null, rect: { x0: number; y0: number; x1: number; y1: number } | null): boolean {
+	if (!autenticado || !plot) return false;
+	if (!rect) return true;
+	return cuboFueraDeVista(plot, rect);
+}
