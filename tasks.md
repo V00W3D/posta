@@ -747,8 +747,8 @@ Los límites de uso se declaran como políticas con nombre en un solo archivo y 
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-11-01** · Test: la política `login` bloquea tras N intentos y libera pasada la ventana. (CU-FUND-11-01)
-- [ ] **CA-FUND-11-02** · Un chequeo de CI falla si un controlador cuenta intentos por su cuenta. (CU-FUND-11-01)
+- [x] **CA-FUND-11-01** · Test: la política `login` bloquea tras N intentos y libera pasada la ventana. (CU-FUND-11-01) — evidencia: backend/tests/fund11-limites.test.ts, pruebas "CA-FUND-11-01" (anotar bloquea tras max=10 con espera≤ventana y libera a +ventana+1s; /login excedido→429 con Retry-After)
+- [x] **CA-FUND-11-02** · Un chequeo de CI falla si un controlador cuenta intentos por su cuenta. (CU-FUND-11-01) — evidencia: .github/workflows/ci.yml paso `grep-chequeos` (prohíbe memAnotar/anotarAsync/anotar fuera de contadores.ts, limites.ts y servicios login/verify/recovery; `grep` local en vacío)
 
 <!-- CARD-END id=FUND-11 -->
 

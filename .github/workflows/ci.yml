@@ -51,3 +51,8 @@ jobs:
           # postas/services/autoria.ts (guards de propiedad pre-validación que
           # resuelven el dueño antes de que corran los vValidator del handler).
           test -z "$(grep -rn --include='*.ts' 'c\.req\.param' backend/src/modules 2>/dev/null | grep -v 'postas/services/autoria.ts' | grep -v '\.test\.' || true)"
+          # FUND-11: ningún controlador cuenta intentos por su cuenta. Solo
+          # pueden anotar el almacén (utils/contadores.ts), el middleware
+          # (auth/services/limites.ts) y los servicios de auth que afinan por
+          # identificador (login/verify/recovery vía anotarAsync de limites).
+          test -z "$(grep -rn --include='*.ts' -E 'memAnotar|anotarAsync|[^_]anotar\(' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'utils/contadores.ts' | grep -v 'modules/auth/services/limites.ts' | grep -v 'modules/auth/services/login.ts' | grep -v 'modules/auth/services/verify.ts' | grep -v 'modules/auth/services/recovery.ts' || true)"
