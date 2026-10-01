@@ -183,12 +183,12 @@ tipo: servicio
 alcance: TFI
 horas: 1
 depende_de: [FUND-01]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo:
   doing:
-  done:
+  done: 2026-09-30
 cierre:
   commit:
   ci_verde:
@@ -259,12 +259,12 @@ tipo: contrato
 alcance: TFI
 horas: 1
 depende_de: []
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo:
   doing:
-  done:
+  done: 2026-09-30
 cierre:
   commit:
   ci_verde:
