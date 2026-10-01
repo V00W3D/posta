@@ -89,6 +89,7 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'PUT', p: '/me/tienda' },
 	{ m: 'GET', p: '/usuarios/:username/atributos' },
 	{ m: 'GET', p: '/usuarios/:username/perfil' },
+	{ m: 'GET', p: '/users/:username' },
 	{ m: 'POST', p: '/usuarios/:username/seguir' },
 	{ m: 'DELETE', p: '/usuarios/:username/seguir' },
 	{ m: 'GET', p: '/usuarios/:username/vinculo' },

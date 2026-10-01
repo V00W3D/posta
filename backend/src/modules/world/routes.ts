@@ -56,6 +56,7 @@ export function worldRoutes(): Hono {
 	app.patch('/cuenta/atributos/:clave/visibilidad', exigirOrigen, requerirSesion, ...atributoVisibilidadHandler);
 	app.get('/usuarios/:username/atributos', ...atributosPublicosHandler);
 	app.get('/usuarios/:username/perfil', ...perfilPublicoHandler);
+	app.get('/users/:username', ...perfilPublicoHandler); // PERF-01: ruta canónica de la card (alias de compat: /usuarios/:username/perfil).
 	app.get('/mapa/claves', ...mapaClavesHandler);
 	app.get('/mapa/buscar', limitar('mapa_buscar'), ...mapaBuscarHandler);
 	app.get('/mapa/valores', limitar('mapa_buscar'), ...mapaValoresHandler);

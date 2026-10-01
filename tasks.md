@@ -2125,11 +2125,11 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [FUND-09, AUTH-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -2170,8 +2170,8 @@ Devuelve los datos públicos de una cuenta (persona o empresa) que el visor pued
 
 ## Criterios de aceptación
 
-- [ ] **CA-PERF-01-01** · Test: los atributos ocultos y el email no aparecen. (CU-PERF-01-01)
-- [ ] **CA-PERF-01-02** · Test: cuenta inexistente y cuenta de baja dan el mismo 404. (CU-PERF-01-01)
+- [x] **CA-PERF-01-01** · Test: los atributos ocultos y el email no aparecen. (CU-PERF-01-01) — evidencia: backend/tests/perf01-perfil.test.ts, prueba "CA-PERF-01-01" (canónica GET /users/:username + alias idéntico, nombre/alta/contadores presentes, email/phone/pass_hash/token_hash/sexo ausentes, solo visibles)
+- [x] **CA-PERF-01-02** · Test: cuenta inexistente y cuenta de baja dan el mismo 404. (CU-PERF-01-01) — evidencia: backend/tests/perf01-perfil.test.ts, prueba "CA-PERF-01-02" (dos inexistentes + baja voluntaria → mismo 404 sin oráculo salvo request_id)
 
 <!-- CARD-END id=PERF-01 -->
 

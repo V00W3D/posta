@@ -6,7 +6,7 @@
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../config/pgsql.ts';
-import { grupos, parcelas, postas, users } from '../../schema.ts';
+import { grupos, parcelas, postas, userNames, users } from '../../schema.ts';
 import { vigente } from '../postas/services/store.ts';
 import { visiblesPorUsuario, type Atributo } from './atributos.ts';
 import { visiblesPorGrupo } from '../grupos/atributos-grupo.ts';
@@ -37,9 +37,11 @@ export interface Parcela {
 export interface PerfilPublico {
 	user_id: string;
 	username: string;
+	nombre: string | null;
 	foto_url: string | null;
 	bio: string | null;
 	tipo_cuenta: string;
+	alta: string | null;
 	email_verificado: boolean;
 	telefono_verificado: boolean;
 	atributos: Array<{ clave: string; valor: string }>;
@@ -62,7 +64,8 @@ export async function perfilPublicoDe(username: string, visorId: string | null =
 			tipoCuenta: users.tipoCuenta,
 			vemail: users.vemail,
 			vphone: users.vphone,
-			visibilidad: users.visibilidad
+			visibilidad: users.visibilidad,
+			createdAt: users.createdAt
 		})
 		.from(users)
 		.where(sql`lower(${users.username}) = lower(${username}) AND ${users.deleted} = false`)
@@ -76,20 +79,27 @@ export async function perfilPublicoDe(username: string, visorId: string | null =
 	const { perfilVisiblePara } = await import('../privacidad/visibilidad.ts');
 	if (!(await perfilVisiblePara(visorId, { id: row.id, visibilidad: (row as Record<string, string>).visibilidad ?? 'publico' }))) {
 		return {
-			user_id: row.id, username: row.username, foto_url: null, bio: null, tipo_cuenta: row.tipoCuenta ?? 'persona',
-			email_verificado: false, telefono_verificado: false, atributos: [], privado: true,
+			user_id: row.id, username: row.username, nombre: null, foto_url: null, bio: null, tipo_cuenta: row.tipoCuenta ?? 'persona',
+			alta: null, email_verificado: false, telefono_verificado: false, atributos: [], privado: true,
 			n_seguidores: 0, n_seguidos: 0
 		};
 	}
 	const visibles = await visiblesPorUsuario([row.id]);
 	const { contarRed } = await import('../social/vinculos.ts');
 	const cont = await contarRed(username, visorId).catch(() => ({ seguidores: 0, seguidos: 0 }));
+	const nomFilas = await db.select().from(userNames).where(eq(userNames.userId, row.id));
+	const first = nomFilas.filter((f) => f.kind === 'first').sort((a, b) => a.position - b.position).map((f) => f.name)[0] ?? '';
+	const middles = nomFilas.filter((f) => f.kind === 'additional').sort((a, b) => a.position - b.position).map((f) => f.name);
+	const lasts = nomFilas.filter((f) => f.kind === 'last').sort((a, b) => a.position - b.position).map((f) => f.name);
+	const nombre = [first, ...middles, ...lasts].filter(Boolean).join(' ') || null;
 	return {
 		user_id: row.id,
 		username: row.username,
+		nombre,
 		foto_url: row.fotoUrl ?? null,
 		bio: row.bio ?? null,
 		tipo_cuenta: row.tipoCuenta ?? 'persona',
+		alta: row.createdAt ? (row.createdAt as Date).toISOString() : null,
 		email_verificado: row.vemail != null,
 		telefono_verificado: row.vphone != null,
 		atributos: (visibles.get(row.id) ?? []).map((a) => ({ clave: a.clave, valor: a.valor })),
