@@ -5902,16 +5902,16 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [FUND-14, FUND-07]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: ce33801
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # PRIV-04 — Ajustes de privacidad y avisos
@@ -6092,16 +6092,16 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [MOD-01, FUND-08]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 018e166
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # MOD-02 — Cola de moderación
