@@ -8881,8 +8881,8 @@ Guardar rebota el marcador 220 ms; adherir rellena con un sello que se expande d
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-20-01** · Test: con `prefers-reduced-motion` no hay movimiento no esencial. (CU-DIS-20-01)
-- [ ] **CA-DIS-20-02** · Ninguna animación dura más de 450 ms. (CU-DIS-20-01)
+- [x] **CA-DIS-20-01** · Test: con `prefers-reduced-motion` no hay movimiento no esencial. (CU-DIS-20-01) — evidencia: frontend/src/tests/dis20-microinteracciones.test.ts, prueba "CA-DIS-20-01" (bloque global 0.01ms + degradación dis07 a fundido/opacidad en src/app.css)
+- [x] **CA-DIS-20-02** · Ninguna animación dura más de 450 ms. (CU-DIS-20-01) — evidencia: frontend/src/tests/dis20-microinteracciones.test.ts, prueba "CA-DIS-20-02" (DURACIONES_MS ≤450 vía duracionesValidas + barrido de literales animation/transition en src/app.css)
 
 <!-- CARD-END id=DIS-20 -->
 
