@@ -87,6 +87,20 @@ async function idPorUsername(username: string): Promise<string> {
 }
 
 // Propósito: pedir entrar; crea fila en estado solicitud. Repetir es 409.
+// GRUP-04: unirse según visibilidad — público entra directo (activo),
+// privado queda en solicitud. Miembro activo que repite: 200 idempotente ('ya').
+export async function unirseGrupo(grupoId: string, userId: string, visibilidad: string): Promise<{ estado: string; ya: boolean }> {
+	const f = await filaDe(grupoId, userId);
+	if (f) {
+		if (f.estado === 'activo') return { estado: 'activo', ya: true };
+		throw new HTTPException(409, { message: 'Ya tenés un vínculo con este grupo' });
+	}
+	const estado = visibilidad === 'privado' ? 'solicitud' : 'activo';
+	await orm().insert(grupoMiembros).values({ grupoId, userId, rol: 'miembro', estado });
+	return { estado, ya: false };
+}
+
+// Propósito: pedir entrar; crea fila en estado solicitud. Repetir es 409.
 export async function solicitarEntrar(grupoId: string, userId: string): Promise<void> {
 	if (await filaDe(grupoId, userId)) throw new HTTPException(409, { message: 'Ya tenés un vínculo con este grupo' });
 	await orm().insert(grupoMiembros).values({ grupoId, userId, rol: 'miembro', estado: 'solicitud' });

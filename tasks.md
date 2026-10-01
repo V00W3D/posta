@@ -3372,11 +3372,11 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [GRUP-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -3423,8 +3423,8 @@ En un grupo público se ingresa directo; en uno privado se envía una solicitud 
 
 ## Criterios de aceptación
 
-- [ ] **CA-GRUP-04-01** · Test: grupo público admite directo; privado deja pendiente. (CU-GRUP-04-01)
-- [ ] **CA-GRUP-04-02** · Test: aceptar crea el miembro. (CU-GRUP-04-02)
+- [x] **CA-GRUP-04-01** · Test: grupo público admite directo; privado deja pendiente. (CU-GRUP-04-01) — evidencia: backend/tests/grup04-unirse.test.ts, prueba "CA-GRUP-04-01" (POST /grupos/:slug/miembros público→201 activo, privado→201 solicitud; ya-miembro→200)
+- [x] **CA-GRUP-04-02** · Test: aceptar crea el miembro. (CU-GRUP-04-02) — evidencia: backend/tests/grup04-unirse.test.ts, prueba "CA-GRUP-04-02" (pendiente repetida 409, sin permiso 403, admin acepta→200 + membresia activa)
 
 <!-- CARD-END id=GRUP-04 -->
 

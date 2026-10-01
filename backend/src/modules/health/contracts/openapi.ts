@@ -95,6 +95,7 @@ const RUTAS: Array<[string, string, string]> = [
 	['patch', '/grupos/{slug}', 'Edita el grupo (roles altos)'],
 	['delete', '/grupos/{slug}', 'Da de baja el grupo'],
 	['post', '/grupos/{slug}/solicitar', 'Pide unirse al grupo'],
+	['post', '/grupos/{slug}/miembros', 'Unirse al grupo (canónica GRUP-04: público directo, privado pendiente)'],
 	['post', '/grupos/{slug}/invitar', 'Invita un usuario al grupo'],
 	['post', '/grupos/{slug}/aceptar', 'Acepta solicitud o invitación pendiente'],
 	['post', '/grupos/{slug}/rechazar', 'Rechaza solicitud o invitación pendiente'],

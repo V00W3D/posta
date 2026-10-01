@@ -26,7 +26,8 @@ import {
 	rechazarMiembro,
 	salirGrupo,
 	solicitarEntrar,
-	transferirGrupo
+	transferirGrupo,
+	unirseGrupo
 } from './miembros.ts';
 
 const CrearInput = v.object({ slug: v.string(), nombre: v.string(), bio: v.optional(v.unknown()), foto_url: v.optional(v.unknown()), tipo: v.optional(v.unknown()) });
@@ -87,12 +88,16 @@ const RolInput = v.object({ rol: v.picklist(['owner', 'admin', 'miembro']) });
 // Contexto de permiso del actor sobre el grupo vigente (404 si no existe).
 async function contextoGrupo(slug: string, userId: string) {
 	const gid = await grupoVigenteId(slug);
+	const { grupos } = await import('../../schema.ts');
+	const { eq: eq3 } = await import('drizzle-orm');
+	const gv = await orm().select({ visibilidad: grupos.visibilidad }).from(grupos).where(eq3(grupos.id, gid)).limit(1);
+	const visibilidad = (gv[0]?.visibilidad ?? 'publico') as string;
 	const admin = await esAdmin(userId);
 	const gestor = await puedeActuarComo(userId, gid, 'gestionar', admin);
 	const { grupoMiembros } = await import('../../schema.ts');
 	const { and, eq: eq2 } = await import('drizzle-orm');
 	const m = await orm().select({ rol: grupoMiembros.rol, estado: grupoMiembros.estado }).from(grupoMiembros).where(and(eq2(grupoMiembros.grupoId, gid), eq2(grupoMiembros.userId, userId))).limit(1);
-	return { gid, admin, gestor, propio: m[0] ?? null };
+	return { gid, admin, gestor, propio: m[0] ?? null, visibilidad };
 }
 
 const solicitarHandler = handler({
@@ -114,6 +119,17 @@ const solicitarHandler = handler({
 			}
 		} catch { /* la solicitud ya quedó */ }
 		return c.json({ ok: true }, 201);
+	}
+});
+
+// GRUP-04: alias de la ruta de la card (POST /grupos/:slug/miembros = unirse).
+const unirseAliasHandler = handler({
+	params: SlugParam,
+	handler: async (c, { params }) => {
+		const me = usuarioDe(c);
+		const { gid, visibilidad } = await contextoGrupo(params.slug, me.userId);
+		const r = await unirseGrupo(gid, me.userId, visibilidad);
+		return c.json({ ok: true, estado: r.estado }, r.ya ? 200 : 201);
 	}
 });
 
@@ -231,6 +247,7 @@ export function gruposRoutes(): Hono {
 	app.patch('/grupos/:slug', exigirOrigen, requerirSesion, ...editarHandler);
 	app.delete('/grupos/:slug', exigirOrigen, requerirSesion, ...bajaHandler);
 	app.post('/grupos/:slug/solicitar', exigirOrigen, requerirSesion, ...solicitarHandler);
+	app.post('/grupos/:slug/miembros', exigirOrigen, requerirSesion, ...unirseAliasHandler);
 	app.post('/grupos/:slug/invitar', exigirOrigen, requerirSesion, ...invitarHandler);
 	app.post('/grupos/:slug/aceptar', exigirOrigen, requerirSesion, ...aceptarHandler);
 	app.post('/grupos/:slug/rechazar', exigirOrigen, requerirSesion, ...rechazarHandler);
