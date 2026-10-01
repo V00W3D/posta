@@ -1961,11 +1961,11 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [AUTH-09]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done: 2026-09-30
 cierre:
   commit: a4e41b8
@@ -2364,11 +2364,11 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [PERF-04]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -2402,7 +2402,7 @@ Cada atributo puede marcarse visible u oculto para terceros.
 
 ## Criterios de aceptación
 
-- [ ] **CA-PERF-05-01** · Test: oculto no aparece en `GET /users/:username` ni en la búsqueda del mapa. (CU-PERF-05-01)
+- [x] **CA-PERF-05-01** · Test: oculto no aparece en `GET /users/:username` ni en la búsqueda del mapa. (CU-PERF-05-01) — evidencia: backend/tests/perf05-visibilidad.test.ts, prueba "CA-PERF-05-01" (PATCH canónico + alias, pública sin clave, /mapa/buscar sin ocupante, 404/400/401, re-mostrar visible)
 
 <!-- CARD-END id=PERF-05 -->
 

@@ -156,6 +156,17 @@ export const atributoDeleteHandler = handler({
 	}
 });
 
+// PERF-05: PATCH /me/atributos/:clave/visibilidad — cambia solo visible.
+// Cambia el flag sin reenviar el valor; inexistente → 404.
+export const atributoVisibilidadHandler = handler({
+	params: ClaveParam,
+	body: v.object({ visible: v.unknown() }),
+	handler: async (c, { params, body }) => {
+		const { cambiarVisibilidadAtributo } = await import('./atributos.ts');
+		return c.json(await cambiarVisibilidadAtributo(usuarioDe(c).userId, params.clave, (body as { visible?: unknown }).visible), 200);
+	}
+});
+
 // GET /usuarios/:username/atributos: público, solo visibles.
 export const atributosPublicosHandler = handler({
 	params: UsernameParam,

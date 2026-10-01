@@ -7,6 +7,7 @@ import { Hono } from 'hono';
 import {
 	atributoDeleteHandler,
 	atributoPutHandler,
+	atributoVisibilidadHandler,
 	atributosPropiosHandler,
 	atributosPublicosHandler,
 	atributosReemplazoHandler,
@@ -50,6 +51,8 @@ export function worldRoutes(): Hono {
 	app.put('/cuenta/atributos/:clave', exigirOrigen, requerirSesion, ...atributoPutHandler);
 	app.delete('/me/atributos/:clave', exigirOrigen, requerirSesion, ...atributoDeleteHandler); // PERF-04: baja idempotente (alias: /cuenta/atributos/:clave).
 	app.delete('/cuenta/atributos/:clave', exigirOrigen, requerirSesion, ...atributoDeleteHandler);
+	app.patch('/me/atributos/:clave/visibilidad', exigirOrigen, requerirSesion, ...atributoVisibilidadHandler); // PERF-05: ruta canónica de la card (alias de compat: /cuenta/atributos/:clave/visibilidad).
+	app.patch('/cuenta/atributos/:clave/visibilidad', exigirOrigen, requerirSesion, ...atributoVisibilidadHandler);
 	app.get('/usuarios/:username/atributos', ...atributosPublicosHandler);
 	app.get('/usuarios/:username/perfil', ...perfilPublicoHandler);
 	app.get('/mapa/claves', ...mapaClavesHandler);

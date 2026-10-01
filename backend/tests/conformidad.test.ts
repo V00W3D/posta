@@ -82,6 +82,8 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'PUT', p: '/cuenta/atributos/:clave' },
 	{ m: 'DELETE', p: '/me/atributos/:clave' },
 	{ m: 'DELETE', p: '/cuenta/atributos/:clave' },
+	{ m: 'PATCH', p: '/me/atributos/:clave/visibilidad' },
+	{ m: 'PATCH', p: '/cuenta/atributos/:clave/visibilidad' },
 	{ m: 'GET', p: '/usuarios/:username/atributos' },
 	{ m: 'GET', p: '/usuarios/:username/perfil' },
 	{ m: 'POST', p: '/usuarios/:username/seguir' },

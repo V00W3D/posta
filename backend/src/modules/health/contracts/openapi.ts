@@ -47,6 +47,8 @@ const RUTAS: Array<[string, string, string]> = [
 	['put', '/cuenta/atributos/{clave}', 'Crea o edita un atributo propio (alias de compat)'],
 	['delete', '/me/atributos/{clave}', 'Quita un atributo propio, inexistente → 200 (ruta canónica PERF-04)'],
 	['delete', '/cuenta/atributos/{clave}', 'Quita un atributo propio (alias de compat)'],
+	['patch', '/me/atributos/{clave}/visibilidad', 'Cambia la visibilidad de un atributo propio (ruta canónica PERF-05)'],
+	['patch', '/cuenta/atributos/{clave}/visibilidad', 'Cambia la visibilidad de un atributo propio (alias de compat)'],
 	['get', '/usuarios/{username}/atributos', 'Atributos visibles de un usuario'],
 	['get', '/mapa/claves', 'Claves de atributos con conteo de parcelas'],
 	['get', '/mapa/buscar', 'Busca postas y personas agrupadas por caja (q, clave, valor, categoria, zona)'],

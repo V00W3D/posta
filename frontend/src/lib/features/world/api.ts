@@ -104,6 +104,10 @@ export const worldApi = {
 	quitarAtributo: (clave: string): Promise<{ ok: true }> =>
 		http.del<{ ok: true }>(`/me/atributos/${encodeURIComponent(clave)}`),
 
+	/** Cambia la visibilidad de un dato propio sin reenviar el valor (ruta canónica PERF-05). */
+	cambiarVisibilidadAtributo: (clave: string, visible: boolean): Promise<Atributo> =>
+		http.patch<Atributo>(`/me/atributos/${encodeURIComponent(clave)}/visibilidad`, { visible }),
+
 	/** Mi foto de perfil (URL http/https externa; vacía la borra). */
 	miFoto: (): Promise<{ foto_url: string | null }> =>
 		http.get<{ foto_url: string | null }>('/cuenta/foto').catch(() => ({ foto_url: null })),

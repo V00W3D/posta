@@ -112,6 +112,34 @@ export async function quitarAtributo(userId: string, claveCruda: unknown): Promi
 	return { ok: true };
 }
 
+// PERF-05: cambia solo el flag visible de un atributo propio (inexistente → 404).
+// Propósito: ocultar/mostrar sin reenviar el valor.
+// Falla con 404 si la clave no existe; con 400 si visible no es booleano.
+export async function cambiarVisibilidadAtributo(
+	userId: string,
+	claveCruda: unknown,
+	visible: unknown
+): Promise<Atributo> {
+	let clave: string;
+	try {
+		if (typeof claveCruda !== 'string') throw new ErrorCampo('clave', 'de 1 a 30 caracteres');
+		clave = chequearClaveMapa(claveCruda);
+	} catch (e) {
+		campo400(e);
+	}
+	if (typeof visible !== 'boolean')
+		throw new HTTPException(400, { message: 'Datos inválidos: visible: booleano requerido' });
+	const filas = await orm()
+		.select({ clave: userAtributos.clave, valor: userAtributos.valor })
+		.from(userAtributos)
+		.where(and(eq(userAtributos.userId, userId), eq(userAtributos.clave, clave!)))
+		.limit(1);
+	const ya = filas[0];
+	if (!ya) throw new HTTPException(404, { message: 'No encontrado' });
+	await orm().update(userAtributos).set({ visible }).where(and(eq(userAtributos.userId, userId), eq(userAtributos.clave, clave!)));
+	return { clave: clave!, valor: ya.valor, visible };
+}
+
 /** Atributos del dueño (todos, incluidos privados), ordenados por clave. */
 export async function atributosPropios(userId: string): Promise<Atributo[]> {
 	const filas = await orm()
