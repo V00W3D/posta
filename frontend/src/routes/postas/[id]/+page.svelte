@@ -27,7 +27,7 @@
 	import PostaCharla from '$lib/features/postas/PostaCharla.svelte';
 	import BotonSeguir from '$lib/features/world/BotonSeguir.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
-	import { MapPin } from '@lucide/svelte';
+	import { Bookmark, ChevronRight, MapPin } from '@lucide/svelte';
 	import { urlDeCompartir, copiarAlPortapapeles } from '$lib/features/postas/compartir';
 	import { toast } from '$lib/stores/toast.svelte';
 
@@ -255,7 +255,7 @@
 				{#each migas as miga, i}
 					{#if i < migas.length - 1}
 						<a class="text-ink-600 hover:text-ink-900" href="/feed">{miga}</a>
-						<span class="text-ink-400" aria-hidden="true">›</span>
+						<ChevronRight size={16} strokeWidth={1.75} class="text-ink-400" aria-hidden="true" />
 					{:else}
 						<span class="font-semibold text-ink-900" aria-current="page">{miga}</span>
 					{/if}
@@ -263,7 +263,8 @@
 			</nav>
 			<div class="flex items-center gap-2" aria-label="Acciones de la posta">
 				<Button variant="secondary" size="sm" onclick={() => void guardar()}>
-					{posta.guardada ? 'Guardada ✓' : 'Guardar'}
+					{#if posta.guardada}<Bookmark size={16} strokeWidth={1.75} aria-hidden="true" />{/if}
+					{posta.guardada ? 'Guardada' : 'Guardar'}
 				</Button>
 				<Button variant="secondary" size="sm" onclick={() => void compartirNativo()}>Compartir</Button>
 				<div class="relative">

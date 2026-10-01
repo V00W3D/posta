@@ -3881,16 +3881,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [PRIV-02, POST-01]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 6a4115d
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # POST-04 — Detalle de una posta (API)
@@ -3940,16 +3940,16 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [POST-04]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 22d30bd
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # POST-05 — Contar vistas de una posta
