@@ -84,7 +84,7 @@ DB('AUTH-16 cambio de teléfono', () => {
 			body: JSON.stringify({ code: '123456' })
 		});
 		expect(ok.status).toBe(200);
-		expect(ok.body.phone).toBe(nuevo);
+		expect((ok.body as { phone: string }).phone).toBe(nuevo);
 		const perf = await orm()
 			.select({ phone: users.phone, vphone: users.vphone })
 			.from(users)

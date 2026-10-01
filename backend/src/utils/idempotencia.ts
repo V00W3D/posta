@@ -7,6 +7,7 @@ import type { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { createHash } from 'node:crypto';
 import { contadores, memIdemBuscar, memIdemGuardar, memReset } from './contadores.ts';
+import type { IdemGuardada } from './contadores.ts';
 
 // Registro en el almacén Contadores con TTL de 24 h (memoria por defecto,
 // PG compartida con CONTADORES=pg: una key guardada por una instancia se
@@ -62,7 +63,7 @@ export function _resetIdem(): void {
 export async function idemBuscarAsync(
 	userId: string,
 	key: string
-): Promise<{ cuerpo: string; location: string | null; status: number } | null> {
+): Promise<IdemGuardada | null> {
 	try {
 		return await contadores().idemBuscar(userId, key);
 	} catch {

@@ -77,7 +77,7 @@ export async function perfilPublicoDe(username: string, visorId: string | null =
 		if (await bloqueadoEntre(visorId, row.id)) throw new HTTPException(404, { message: 'No encontrado' });
 	}
 	const { perfilVisiblePara } = await import('../privacidad/visibilidad.ts');
-	if (!(await perfilVisiblePara(visorId, { id: row.id, visibilidad: (row as Record<string, string>).visibilidad ?? 'publico' }))) {
+	if (!(await perfilVisiblePara(visorId, { id: row.id, visibilidad: (row as unknown as Record<string, string>).visibilidad ?? 'publico' }))) {
 		return {
 			user_id: row.id, username: row.username, nombre: null, foto_url: null, bio: null, tipo_cuenta: row.tipoCuenta ?? 'persona',
 			alta: null, email_verificado: false, telefono_verificado: false, atributos: [], privado: true,
@@ -199,8 +199,8 @@ async function filasCiudad(f?: { x0: number; y0: number; x1: number; y1: number 
 		condsG.push(sql`(lower(${grupos.slug}) LIKE ${'%' + filtro.q + '%'} OR lower(${grupos.nombre}) LIKE ${'%' + filtro.q + '%'})`);
 	const gs = await baseG.where(and(...condsG)).orderBy(asc(parcelas.y), asc(parcelas.x));
 	const filas: FilaCiudad[] = [
-		...us.map((r) => ({ tipo: 'usuario' as const, username: r.username, fotoUrl: r.fotoUrl, bio: r.bio, tipoCuenta: r.tipoCuenta, slug: null, nombre: null, id: r.id, x: r.x, y: r.y, visibilidad: (r as Record<string, string | null>).visibilidad ?? 'publico' })),
-		...gs.map((r) => ({ tipo: 'grupo' as const, username: r.slug, fotoUrl: r.fotoUrl, bio: r.bio, tipoCuenta: 'grupo', slug: r.slug, nombre: r.nombre, id: r.id, x: r.x, y: r.y, visibilidad: (r as Record<string, string | null>).visibilidad ?? 'publico' }))
+		...us.map((r) => ({ tipo: 'usuario' as const, username: r.username, fotoUrl: r.fotoUrl, bio: r.bio, tipoCuenta: r.tipoCuenta, slug: null, nombre: null, id: r.id, x: r.x, y: r.y, visibilidad: (r as unknown as Record<string, string | null>).visibilidad ?? 'publico' })),
+		...gs.map((r) => ({ tipo: 'grupo' as const, username: r.slug, fotoUrl: r.fotoUrl, bio: r.bio, tipoCuenta: 'grupo', slug: r.slug, nombre: r.nombre, id: r.id, x: r.x, y: r.y, visibilidad: (r as unknown as Record<string, string | null>).visibilidad ?? 'publico' }))
 	];
 	filas.sort((a, b) => a.y - b.y || a.x - b.x);
 	return filas;

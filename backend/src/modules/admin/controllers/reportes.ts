@@ -55,7 +55,7 @@ export const reporteEstadoHandler = handler({
 			});
 			return c.json(fila, 200);
 		}
-		const fila = await cambiarEstadoReporte(id, body.estado);
+		const fila = await cambiarEstadoReporte(id, body.estado ?? '');
 		await auditar(admin.userId, 'reporte_resuelto', { tipo: 'reporte', id }, { estado: body.estado }, ipDe(c));
 		return c.json(fila, 200);
 	}

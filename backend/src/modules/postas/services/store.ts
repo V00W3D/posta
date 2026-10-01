@@ -19,7 +19,7 @@ export const COLUMNAS =
 
 export interface PostaRow {
 	id: string;
-	autor_id: string;
+	author_id: string;
 	author_username: string;
 	author_tipo_cuenta: string;
 	grupo_id: string | null;
@@ -450,7 +450,7 @@ export async function crearPosta(
 	const flexPrice = raw.flex_price === undefined ? false : coerceBool('flex_price', raw.flex_price);
 	const disponible = raw.disponible === undefined ? true : coerceBool('disponible', raw.disponible);
 // PRIV-04: visibilidad ausente = ajuste visibilidad_default (default publica).
-	const visRaw = (raw as Record<string, unknown>).visibilidad;
+	const visRaw = (raw as unknown as Record<string, unknown>).visibilidad;
 	let visibilidad: string;
 	if (visRaw === undefined) {
 		let defecto = 'publica';

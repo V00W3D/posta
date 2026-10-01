@@ -109,7 +109,10 @@ export const mapaBuscarHandler = handler({
 				.select({ ocupanteId: parcelas.ocupanteId, x: parcelas.x, y: parcelas.y })
 				.from(parcelas)
 				.where(and(eq(parcelas.estado, 'ocupada'), sql`${parcelas.ocupanteId} IN (${inSql})`));
-			for (const f of filasP) plots.set(f.ocupanteId, { x: f.x, y: f.y });
+			for (const f of filasP) {
+				if (f.ocupanteId == null) continue;
+				plots.set(f.ocupanteId, { x: f.x, y: f.y });
+			}
 		}
 		type Grupo = { plot: { x: number; y: number } | null; ocupante: string; n_coincidencias: number; top_postas: Array<{ id: string; titulo: string }> };
 		const resultados: Grupo[] = [...porAutor.entries()].map(([autorId, ps]) => ({

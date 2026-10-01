@@ -20,7 +20,7 @@ export const guardarHandler = handler({
 		if (!r) throw new HTTPException(404, { message: 'No encontrado' });
 		const { puedeVer } = await import('../../privacidad/visibilidad.ts');
 		const row = r as unknown as Record<string, string | null>;
-		const ok = await puedeVer({ id: me.userId, rol: me.rol }, {
+		const ok = await puedeVer(me.userId, {
 			authorId: String(row.author_id),
 			visibilidad: (row.visibilidad as string) ?? 'publica',
 			grupoId: (row.grupo_id as string) ?? null,

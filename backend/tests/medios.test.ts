@@ -41,7 +41,7 @@ describe('MED-01 subida', () => {
 		const c = await loguear(nombre);
 		const subir = (bytes: Uint8Array, nombreArc: string, tipo: string) => {
 			const f = new FormData();
-			f.append('archivo', new File([bytes], nombreArc, { type: tipo }));
+			f.append('archivo', new File([bytes as unknown as BlobPart], nombreArc, { type: tipo }));
 			return c.llamar('/medios', { method: 'POST', body: f });
 		};
 		const r1 = await subir(new Uint8Array(PNG_1X1), 'a.png', 'image/png');
@@ -100,7 +100,7 @@ describe('MED-01 subida', () => {
 		const c = await loguear(nombre);
 		const subir = (bytes: Uint8Array, n: string, t: string) => {
 			const f = new FormData();
-			f.append('archivo', new File([bytes], n, { type: t }));
+			f.append('archivo', new File([bytes as unknown as BlobPart], n, { type: t }));
 			return c.llamar('/medios', { method: 'POST', body: f });
 		};
 		// >5 MB con firma PNG válida al inicio → 413.

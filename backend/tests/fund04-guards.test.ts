@@ -2,6 +2,7 @@
 // TYPE: Functional — tests de los guards únicos (origen/dueño/rol, admin y posta ajena).
 import { describe, test, expect } from 'bun:test';
 import { Hono } from 'hono';
+import type { Context } from 'hono';
 import { exigirOrigen, requerirDueño, requerirRol } from '../src/modules/auth/guard.ts';
 
 // App mínima para probar exigirOrigen sin DB.
@@ -36,10 +37,10 @@ describe('exigirOrigen (middleware único de mutación)', () => {
 
 describe('requerirDueño (puro, sin DB)', () => {
 	function appDueño(
-		resolver: (c: never, uid: string) => Promise<string | null>,
+		resolver: (c: Context, uid: string) => Promise<string | null>,
 		privado?: boolean
-	): Hono {
-		const app = new Hono();
+	): Hono<any, any, any> {
+		const app = new Hono<{ Variables: { user: { userId: string; sessionId: string; familyId: string | null } } }>();
 		app.patch('/r/:id', (c, next) => {
 			c.set('user', { userId: 'yo', sessionId: 's', familyId: null });
 			return next();
@@ -80,7 +81,7 @@ const HAS_DB = Boolean(process.env.TEST_PG_DB ?? process.env.PG_DB);
 const ORIGIN = 'http://localhost:1420';
 
 async function clienteConCookie(
-	app: Hono,
+	app: Hono<any, any, any>,
 	cookie: string,
 	path: string,
 	init?: RequestInit

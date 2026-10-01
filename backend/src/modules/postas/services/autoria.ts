@@ -15,7 +15,7 @@ import { usuarioDe } from '../../auth/guard.ts';
 export async function dueñoDePosta(c: Context, _userId: string): Promise<string | null> {
 	let id: string;
 	try {
-		id = c.req.param('id');
+		id = c.req.param('id') ?? '';
 	} catch {
 		return null;
 	}
@@ -56,7 +56,7 @@ export function requerirAutorOPermisoGrupo() {
 		const me = usuarioDe(c);
 		let id: string;
 		try {
-			id = c.req.param('id');
+			id = c.req.param('id') ?? '';
 		} catch {
 			throw new HTTPException(404, { message: 'No encontrado' });
 		}

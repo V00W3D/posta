@@ -66,7 +66,7 @@ DB('AUTH-15 cambio de email', () => {
 			body: JSON.stringify({ code: '123456' })
 		});
 		expect(ok.status).toBe(200);
-		expect(ok.body.email).toBe(nuevo);
+		expect((ok.body as { email: string }).email).toBe(nuevo);
 		const perf = await orm()
 			.select({ email: users.email, vemail: users.vemail })
 			.from(users)
