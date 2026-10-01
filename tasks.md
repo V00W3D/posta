@@ -12551,5 +12551,5 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`); el aut
 - [ ] **DEC-11** · Redacción de los textos legales (la revisa una persona, no el código). (LEG-01, UI-31)
 
 ## Preguntas surgidas durante la implementación
-_(vacío)_
+- [ ] **PREG-01** · FUND-05 dice "máximo `limit` de 50" pero el código usa topes por base (feed 20/50, cartelera 100/200, admin 20/100) con tests vigentes: ¿se enmienda la card a topes por base o se unifica todo a 50?
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->
