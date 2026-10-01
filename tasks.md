@@ -6844,7 +6844,7 @@ Implementación SMS del canal para códigos de verificación.
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-03-01** · Test: el mensaje cabe en un SMS y no incluye datos sensibles además del código. (CU-INFRA-03-01)
+- [x] **CA-INFRA-03-01** · Test: el mensaje cabe en un SMS y no incluye datos sensibles además del código. (CU-INFRA-03-01) — evidencia: backend/tests/infra03-sms.test.ts ("CA-INFRA-03-01": verificar_telefono ≤160 con código y sin enlace/email/token; + reintentos 3× backoff [1000,4000] sin tirar, SMS_URL/SMS_DESDE por entorno, canal sms en canalDesdeEnv)
 
 <!-- CARD-END id=INFRA-03 -->
 
