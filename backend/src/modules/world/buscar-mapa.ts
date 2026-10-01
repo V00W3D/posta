@@ -17,7 +17,7 @@ import { ATRIBUTO_LIMITS, BUSQUEDA_LIMITS, CUENTA_LIMITS } from 'posta-shared';
 const MapaBuscarQuery = v.object({
 	...EntradasPaginacion,
 	q: v.optional(v.pipe(v.string(), v.maxLength(BUSQUEDA_LIMITS.q.max, 'q: hasta 80 caracteres'))),
-	attr: v.optional(v.pipe(v.string(), v.maxLength(61, 'attr: formato clave:valor'))),
+	attr: v.optional(v.pipe(v.string(), v.maxLength(ATRIBUTO_LIMITS.clave.max + 1 + ATRIBUTO_LIMITS.valor.max, 'attr: formato clave:valor'))),
 	clave: v.optional(v.pipe(v.string(), v.maxLength(ATRIBUTO_LIMITS.clave.max, 'clave: hasta 30'))),
 	valor: v.optional(v.pipe(v.string(), v.maxLength(ATRIBUTO_LIMITS.valor.max, 'valor: hasta 30'))),
 	categoria: v.optional(v.string()),

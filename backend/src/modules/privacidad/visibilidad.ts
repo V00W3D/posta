@@ -129,6 +129,13 @@ export async function esCercano(visorId: string, autorId: string): Promise<boole
 	return Boolean(filas[0]);
 }
 
+// Grupo privado: solo el nivel 'privado' pide solicitud al unirse; el resto
+// entra directo. Centraliza la comparación para que ningún módulo decida
+// por nivel de grupo por su cuenta (PRIV-02).
+export function grupoEsPrivado(visibilidad: string | null | undefined): boolean {
+	return (visibilidad ?? 'publico') === 'privado';
+}
+
 // Perfil visible: publico siempre; seguidores solo seguidores/autor/admin; privado solo autor/admin.
 export async function perfilVisiblePara(visor: Visor | string | null, perfil: { id: string; visibilidad?: string | null }): Promise<boolean> {
 	const id = visorId(visor);

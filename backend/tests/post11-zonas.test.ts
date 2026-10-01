@@ -19,7 +19,7 @@ describe('POST-11 zonas y verificación de un punto', () => {
 		const zs = await req('/zonas');
 		expect(zs.status).toBe(200);
 		expect(Array.isArray(zs.body)).toBe(true);
-		expect(zs.body.some((z: { code: string }) => z.code === 'SMT')).toBe(true);
+		expect((zs.body as Array<{ code: string }>).some((z: { code: string }) => z.code === 'SMT')).toBe(true);
 
 		// Punto dentro: primer vértice del polígono SMT desplazado al interior
 		// (se busca un punto que contiene() confirme, sin suponer el centroide).
@@ -57,7 +57,7 @@ describe('POST-11 zonas y verificación de un punto', () => {
 		expect(() => contiene(poly, bla, bln)).not.toThrow();
 		const rBorde = await req(`/zona/verificar?lat=${bla}&lng=${bln}`);
 		expect(rBorde.status).toBe(200);
-		expect(typeof rBorde.body.dentro).toBe('boolean');
+		expect(typeof (rBorde.body as { dentro: unknown }).dentro).toBe('boolean');
 
 		// Polígono malformado: contiene puro devuelve false sin excepción.
 		expect(contiene('no-es-array' as never, -26.8, -65.2)).toBe(false);

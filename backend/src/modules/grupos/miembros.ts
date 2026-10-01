@@ -7,6 +7,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../config/pgsql.ts';
 import { grupoMiembros, grupos, users } from '../../schema.ts';
+import { grupoEsPrivado } from '../privacidad/visibilidad.ts';
 
 export type RolGrupo = 'owner' | 'admin' | 'miembro';
 export type EstadoMiembro = 'activo' | 'invitado' | 'solicitud';
@@ -95,7 +96,7 @@ export async function unirseGrupo(grupoId: string, userId: string, visibilidad: 
 		if (f.estado === 'activo') return { estado: 'activo', ya: true };
 		throw new HTTPException(409, { message: 'Ya tenés un vínculo con este grupo' });
 	}
-	const estado = visibilidad === 'privado' ? 'solicitud' : 'activo';
+	const estado = grupoEsPrivado(visibilidad) ? 'solicitud' : 'activo';
 	await orm().insert(grupoMiembros).values({ grupoId, userId, rol: 'miembro', estado });
 	return { estado, ya: false };
 }

@@ -96,7 +96,7 @@ export const vecinasHandler = handler({
 // GET /mapa/sugerencias: MAPA-05 con ?q= devuelve tres grupos de máx 4
 // ({atributos, cuentas, postas}); sin q mantiene el legado MAPA-07 (array).
 export const sugerenciasHandler = handler({
-	query: v.object({ q: v.optional(v.pipe(v.string(), v.maxLength(80, 'q: hasta 80 caracteres'))) }),
+	query: v.object({ q: v.optional(v.pipe(v.string(), v.maxLength(BUSQUEDA_LIMITS.q.max, 'q: hasta 80 caracteres'))) }),
 	handler: async (c, { query }) => {
 		let visor: string | null = null;
 		try {

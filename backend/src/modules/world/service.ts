@@ -251,13 +251,13 @@ async function proyectarCiudad(filas: FilaCiudad[], visorId: string | null = nul
 	const sinVisible = (a: Atributo): { clave: string; valor: string } => ({ clave: a.clave, valor: a.valor });
 	// PRIV-02: caja privada → candado vía predicado único (sin comparar visibilidad acá).
 	// MAPA-03: grupo privado → candado para no miembros (foto/bio/nombre/atributos ocultos).
-	const { perfilVisiblePara } = await import('../privacidad/visibilidad.ts');
+	const { perfilVisiblePara, grupoEsPrivado } = await import('../privacidad/visibilidad.ts');
 	const candado = new Map<string, boolean>();
 	for (const f of filas) {
 		if (f.tipo !== 'usuario') continue;
 		if (!(await perfilVisiblePara(visorId, { id: f.id, visibilidad: f.visibilidad ?? 'publico' }))) candado.set(f.id, true);
 	}
-	const gruposPriv = filas.filter((f) => f.tipo === 'grupo' && (f.visibilidad ?? 'publico') === 'privado');
+	const gruposPriv = filas.filter((f) => f.tipo === 'grupo' && grupoEsPrivado(f.visibilidad));
 	if (gruposPriv.length > 0) {
 		let esAdmin = false;
 		let miembroDe = new Set<string>();

@@ -7111,8 +7111,8 @@ Un workflow de GitHub Actions corre en cada pull request y en la rama principal:
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-08-01** · Un pull request con un test roto no se puede mezclar. (CU-INFRA-08-01)
-- [ ] **CA-INFRA-08-02** · El workflow y `bun run ci` ejecutan exactamente los mismos pasos. (CU-INFRA-08-01)
+- [x] **CA-INFRA-08-01** · Un pull request con un test roto no se puede mezclar. (CU-INFRA-08-01) — evidencia: .github/workflows/ci.yml corre en `pull_request` sin `continue-on-error`; backend/tests/infra08-ci.test.ts prueba "CA-INFRA-08-01"
+- [x] **CA-INFRA-08-02** · El workflow y `bun run ci` ejecutan exactamente los mismos pasos. (CU-INFRA-08-01) — evidencia: backend/tests/infra08-ci.test.ts prueba "CA-INFRA-08-02" (instalación, tests, tipos, lint, build, migraciones, db:drift, ci-greps.sh en ambos); greps extraídos a backend/scripts/ci-greps.sh invocado desde ci.yml y `bun run ci`
 
 <!-- CARD-END id=INFRA-08 -->
 
