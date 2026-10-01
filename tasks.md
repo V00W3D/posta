@@ -7075,16 +7075,16 @@ tipo: infraestructura
 alcance: TFI
 horas: 1
 depende_de: [FUND-14]
-estado: Done
+estado: Doing
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done: 2026-10-01
+  done:
 cierre:
-  commit: ver-historia
-  ci_verde: no
-  no_verificado: typecheck con 27 errores preexistentes
+  commit:
+  ci_verde:
+  no_verificado:
 ---
 
 # INFRA-08 — Pipeline de integración continua
