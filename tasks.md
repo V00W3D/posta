@@ -3041,16 +3041,16 @@ tipo: cliente
 alcance: Ext
 horas: 1
 depende_de: [MAPA-06, MAPA-04]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: ae7fc5f
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # MAPA-11 — Estado del mapa en la URL
@@ -12385,16 +12385,16 @@ tipo: documento
 alcance: TFI
 horas: 1
 depende_de: [AUTH-07]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: ecf9ab0
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # DOC-01 — README y AGENTS alineados
