@@ -3205,11 +3205,11 @@ tipo: api
 alcance: TFI
 horas: 1.5
 depende_de: [MAPA-01, FUND-07]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -4213,11 +4213,11 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-15]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -4255,7 +4255,7 @@ Las categorías son siete, con `slug`, nombre, color, icono y estado. Se pueden 
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-10-01** · Test: el catálogo trae color e icono de las siete categorías. (CU-POST-10-01)
+- [x] **CA-POST-10-01** · Test: el catálogo trae color e icono de las siete categorías. (CU-POST-10-01) — evidencia: backend/tests/post10-catalogo.test.ts, prueba "CA-POST-10-01" (7 con slug/label_es/accent_hex/icon/active; desactivadalugares excluida→6 y reactivada)
 
 <!-- CARD-END id=POST-10 -->
 

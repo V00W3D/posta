@@ -13,7 +13,9 @@ export async function listarCategorias(): Promise<Record<string, unknown>[]> {
 		.select({
 			slug: categorias.slug,
 			label_es: categorias.labelEs,
-			accent_hex: categorias.accentHex
+			accent_hex: categorias.accentHex,
+			icon: categorias.icon,
+			active: categorias.active
 		})
 		.from(categorias)
 		.where(eq(categorias.active, true))
