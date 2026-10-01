@@ -3597,16 +3597,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [GRUP-06, POST-01]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: e9a513b
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # GRUP-08 — Publicar en nombre de un grupo
