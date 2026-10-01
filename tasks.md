@@ -2771,11 +2771,11 @@ tipo: cliente
 alcance: TFI
 horas: 1.5
 depende_de: [DIS-16]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -7335,11 +7335,11 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [INFRA-12]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -7377,7 +7377,7 @@ cierre:
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-13-01** · Test: `/lista` devuelve 503 sin base de datos. (CU-INFRA-13-01)
+- [x] **CA-INFRA-13-01** · Test: `/lista` devuelve 503 sin base de datos. (CU-INFRA-13-01) — evidencia: backend/tests/infra13-salud.test.ts, prueba "CA-INFRA-13-01" (PG_URL a puerto cerrado → estadoReadiness 503 degraded + GET /lista HTTP 503; TEST_PG_DB=posta_test, 3 pass)
 
 <!-- CARD-END id=INFRA-13 -->
 
