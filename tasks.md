@@ -5395,16 +5395,16 @@ tipo: modelo
 alcance: Ext
 horas: 1
 depende_de: [FUND-14]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: b66bdd2
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # SOC-09 — Tabla única de mensajes
@@ -5736,16 +5736,16 @@ tipo: modelo
 alcance: Ext
 horas: 0.5
 depende_de: [FUND-14]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 40b1322
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # PRIV-01 — Visibilidad de una cuenta
