@@ -5494,8 +5494,8 @@ Se envía un mensaje privado a otra cuenta, respetando `mensajes_de` y los bloqu
 
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-10-01** · Test: `mensajes_de = nadie` y bloqueo devuelven la misma respuesta. (CU-SOC-10-01)
-- [ ] **CA-SOC-10-02** · Test: un chat ajeno devuelve 404. (CU-SOC-10-01)
+- [x] **CA-SOC-10-01** · Test: `mensajes_de = nadie` y bloqueo devuelven la misma respuesta. (CU-SOC-10-01) — evidencia: backend/tests/soc10-directos.test.ts, prueba "CA-SOC-10-01" (canónica POST /mensajes, mismo 403 mismo texto; 400 cuerpo vacío/>1000, solicitud=true y aviso mensaje_directo)
+- [x] **CA-SOC-10-02** · Test: un chat ajeno devuelve 404. (CU-SOC-10-01) — evidencia: backend/tests/soc10-directos.test.ts, prueba "CA-SOC-10-02" (GET /mensajes/directos/:id ajeno → 404)
 
 <!-- CARD-END id=SOC-10 -->
 

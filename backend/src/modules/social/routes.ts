@@ -174,6 +174,12 @@ export function socialRoutes(): Hono {
 	app.post('/mensajes/directos/:username', exigirOrigen, requerirSesion, limitar('mensaje'), ...handler({ params: UsernameParam, body: CrearMensajeInput, handler: async (c, { params, body }) => {
 		return c.json(await enviarDirecto(usuarioDe(c).userId, params.username, (body as { cuerpo: string }).cuerpo), 201);
 	} }));
+	// SOC-10: canónica de la card (alias de compat: /mensajes/directos/:username).
+	const EnviarDirectoBody = v.object({ destinatario: v.pipe(v.string(), v.minLength(1)), cuerpo: v.pipe(v.string(), v.minLength(1)) });
+	app.post('/mensajes', exigirOrigen, requerirSesion, limitar('mensaje'), ...handler({ body: EnviarDirectoBody, handler: async (c, { body }) => {
+		const b = body as { destinatario: string; cuerpo: string };
+		return c.json(await enviarDirecto(usuarioDe(c).userId, b.destinatario, b.cuerpo), 201);
+	} }));
 	app.patch('/mensajes/:id', exigirOrigen, requerirSesion, ...handler({ params: UuidParam, body: CrearMensajeInput, handler: async (c, { params, body }) => {
 		return c.json(await editarDirecto(usuarioDe(c).userId, params.id, (body as { cuerpo: string }).cuerpo), 200);
 	} }));
