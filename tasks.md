@@ -6205,16 +6205,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [MOD-03, AUTH-02]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 9cd7ca8
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # MOD-04 — Suspender una cuenta
@@ -6375,16 +6375,16 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [ADM-01]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: b1c42b7
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # ADM-02 — Cambiar el rol de un usuario
