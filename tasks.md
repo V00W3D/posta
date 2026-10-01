@@ -10326,11 +10326,11 @@ tipo: pantalla
 alcance: Ext
 horas: 1
 depende_de: [PRIV-04]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -10368,7 +10368,7 @@ Interruptores y selectores en lenguaje llano.
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-15-01** · Test: los interruptores anuncian su estado. (CU-UI-15-01)
+- [x] **CA-UI-15-01** · Test: los interruptores anuncian su estado. (CU-UI-15-01) — evidencia: frontend/src/tests/features/ajustes.test.ts, prueba "CA-UI-15-01" (4 switches con role + aria-checked; selectores mensajes_de/visibilidad_default; sin "caja")
 
 <!-- CARD-END id=UI-15 -->
 
@@ -10381,11 +10381,11 @@ tipo: pantalla
 alcance: Ext
 horas: 0.5
 depende_de: [PRIV-04, SOC-13]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:

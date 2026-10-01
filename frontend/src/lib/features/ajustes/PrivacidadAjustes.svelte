@@ -2,8 +2,9 @@
 	import { caida } from '$lib/voz/mensajes';
 	/**
 	 * @component PrivacidadAjustes
-	 * @description Sección Privacidad de /ajustes (PRIV-02): cuenta privada, mensajes,
-	 *              búsqueda, foto/bio en caja, visibilidad default y avisos. Guarda en PATCH /me/ajustes.
+	 * @description Sección Privacidad de /ajustes (UI-15 sobre PRIV-04): cuenta privada,
+	 *              quién puede escribirme, búsqueda del mapa, foto/bio en el cubo y
+	 *              visibilidad por defecto. Guarda en PATCH /me/ajustes.
 	 */
 	import { onMount } from 'svelte';
 	import { http } from '$lib/core/http';
@@ -75,10 +76,10 @@
 				Cuenta privada (aprobar a quien te sigue)
 			</label>
 			<label class="flex flex-col gap-1">
-				¿Quién puede escribirte?
+				¿Quién puede escribirme? (Todos, Gente que sigo, Nadie)
 				<select class="rounded border px-2 py-1" bind:value={ajustes.mensajes_de}>
 					<option value="todos">Todos</option>
-					<option value="seguidos">Solo seguidos</option>
+					<option value="seguidos">Gente que sigo</option>
 					<option value="nadie">Nadie</option>
 				</select>
 			</label>
@@ -88,14 +89,14 @@
 			</label>
 			<label class="flex items-center gap-2">
 				<input type="checkbox" role="switch" aria-checked={ajustes.mostrar_foto} bind:checked={ajustes.mostrar_foto} />
-				Mostrar mi foto en la caja
+				Mostrar mi foto en mi cubo
 			</label>
 			<label class="flex items-center gap-2">
 				<input type="checkbox" role="switch" aria-checked={ajustes.mostrar_bio} bind:checked={ajustes.mostrar_bio} />
-				Mostrar mi bio en la caja
+				Mostrar mi bio en mi cubo
 			</label>
 			<label class="flex flex-col gap-1">
-				Visibilidad de mis postas nuevas
+				Visibilidad por defecto de mis postas
 				<select class="rounded border px-2 py-1" bind:value={ajustes.visibilidad_default}>
 					<option value="publica">Pública</option>
 					<option value="seguidores">Seguidores</option>

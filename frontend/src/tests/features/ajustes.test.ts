@@ -55,4 +55,19 @@ describe('ajustes', () => {
 		expect(perfil).toContain('$lib/features/world/ListaAtributos.svelte');
 		expect(shell).not.toMatch(/<dl[^>]*aria-label="Sobre mí"/);
 	});
+	it('CA-UI-15-01 · los interruptores de privacidad anuncian su estado', () => {
+		const src = readFileSync('src/lib/features/ajustes/PrivacidadAjustes.svelte', 'utf8');
+		for (const campo of ['cuenta_privada', 'aparece_en_busqueda', 'mostrar_foto', 'mostrar_bio']) {
+			expect(src).toContain(`aria-checked={ajustes.${campo}}`);
+			expect(src).toContain(`bind:checked={ajustes.${campo}}`);
+		}
+		expect(src).toContain('role="switch"');
+		expect(src).toContain('bind:value={ajustes.mensajes_de}');
+		expect(src).toContain('Gente que sigo');
+		expect(src).toContain('bind:value={ajustes.visibilidad_default}');
+		for (const v of ['publica', 'seguidores', 'cercanos', 'solo_yo']) {
+			expect(src).toContain(`value="${v}"`);
+		}
+		expect(src).not.toMatch(/caja/);
+	});
 });
