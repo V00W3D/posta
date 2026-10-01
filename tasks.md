@@ -1948,7 +1948,7 @@ Cambia el email tras confirmar un código enviado al nuevo.
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-15-01** · Test: el email anterior sigue vigente hasta confirmar el código. (CU-AUTH-15-01)
+- [x] **CA-AUTH-15-01** · Test: el email anterior sigue vigente hasta confirmar el código. (CU-AUTH-15-01) — evidencia: backend/tests/auth15-email.test.ts, prueba "CA-AUTH-15-01" (pedir→email anterior intacto + payload=nuevo; código incorrecto→400 sin cambio; 409 duplicado; confirmar→email nuevo sin verificar)
 
 <!-- CARD-END id=AUTH-15 -->
 
