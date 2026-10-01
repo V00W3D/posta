@@ -5563,16 +5563,16 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [SOC-10]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 86930c5
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # SOC-12 — Solicitudes de mensaje
@@ -6647,16 +6647,16 @@ tipo: proceso
 alcance: Ext
 horas: 0.5
 depende_de: [MED-01, INFRA-05]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: f1cbc32
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # MED-04 — Limpieza de imágenes huérfanas
