@@ -43,6 +43,8 @@ describe('POST-21 feed (db)', () => {
 		expect(fc.headers.get('x-total-count')).toBeTruthy();
 		expect(fc.headers.get('x-has-more')).toBeTruthy();
 		expect(Array.isArray(fc.body)).toBe(true);
+		expect((fc.body as Array<{ categoria: string }>).length).toBeGreaterThan(0);
+		expect((fc.body as Array<{ categoria: string }>).every((i) => i.categoria === 'propuesta')).toBe(true);
 		// filtro zona
 		const fz = await req(`/feed?zona=${encodeURIComponent(Z)}&limit=5&offset=0`);
 		expect(fz.status).toBe(200);
@@ -53,9 +55,16 @@ describe('POST-21 feed (db)', () => {
 		const o2 = await req('/feed?orden=vencen-pronto&limit=5&offset=0');
 		expect(o2.status).toBe(200);
 		expect(JSON.stringify(o1.body)).toBe(JSON.stringify(o2.body));
+		// orden real: vencen_pronto por expires_at asc, nuevas por created_at desc
+		const esOrd = (a: { expires_at: string | null; created_at: string }) =>
+			`${a.expires_at ?? 'zzzz'}|${a.created_at}`;
+		const vo = o1.body as Array<{ expires_at: string | null; created_at: string }>;
+		expect([...vo].sort((x, y) => (esOrd(x) < esOrd(y) ? -1 : 1))).toEqual(vo);
 		// orden por defecto = nuevas
 		const d = await req('/feed?limit=5&offset=0');
 		expect(d.status).toBe(200);
+		const dn = d.body as Array<{ created_at: string }>;
+		expect([...dn].sort((x, y) => (x.created_at < y.created_at ? 1 : -1))).toEqual(dn);
 		// sin resultados: lista vacía con headers
 		const v = await req(`/feed?zona=${encodeURIComponent('Zona inexistente ' + suf)}`);
 		expect(v.status).toBe(200);

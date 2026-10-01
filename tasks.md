@@ -2655,11 +2655,11 @@ tipo: api
 alcance: TFI
 horas: 1.5
 depende_de: [MAPA-03, POST-20, FUND-11]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -4872,7 +4872,7 @@ Lista paginada de postas vigentes, más nuevas primero, con filtros de categorí
 
 ## Criterios de aceptación
 
-- [x] **CA-POST-21-01** · Test: filtros por categoría y zona, y el orden `vencen_pronto`. (CU-POST-21-01) — evidencia: backend/tests/post21-feed.test.ts, prueba "CA-POST-21-01" (categoria/zona/orden guion+subrayado idénticos, headers X-Total-Count/X-Has-More, vacía [] con total 0)
+- [x] **CA-POST-21-01** · Test: filtros por categoría y zona, y el orden `vencen_pronto`. (CU-POST-21-01) — evidencia: backend/tests/post21-feed.test.ts, prueba "CA-POST-21-01" (categoria solo propuesta, zona exacta, alias guion+subrayado idénticos, vencen ordenado por expires_at asc, nuevas por created_at desc, headers X-Total-Count/X-Has-More, vacía [] con total 0 — 1 pass, 22 expects con TEST_PG_DB=posta_test)
 
 <!-- CARD-END id=POST-21 -->
 
