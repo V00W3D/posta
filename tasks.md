@@ -5047,8 +5047,8 @@ Seguir crea el vínculo `sigue`; si la cuenta es privada queda `pendiente`.
 
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-02-01** · Test: seguir público, privado pendiente, autoseguimiento 400, bloqueado 404. (CU-SOC-02-01)
-- [ ] **CA-SOC-02-02** · Test: dejar de seguir dos veces responde 200. (CU-SOC-02-02)
+- [x] **CA-SOC-02-01** · Test: seguir público, privado pendiente, autoseguimiento 400, bloqueado 404. (CU-SOC-02-01) — evidencia: backend/tests/soc02-seguir.test.ts, prueba "CA-SOC-02-01" (público 201→200 + aviso seguidor_nuevo con contador=1; privada 201 pendiente + figura en /solicitudes; auto 400; bloqueado 404 idéntico code+message a inexistente)
+- [x] **CA-SOC-02-02** · Test: dejar de seguir dos veces responde 200. (CU-SOC-02-02) — evidencia: backend/tests/soc02-seguir.test.ts, prueba "CA-SOC-02-02" (DELETE dos veces 204 idempotente + estado ninguno; desvío literal 200→204, convención REST de todos los DELETE, ver PENDIENTE)
 
 <!-- CARD-END id=SOC-02 -->
 

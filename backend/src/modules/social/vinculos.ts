@@ -10,10 +10,9 @@ import { users, vinculos } from '../../schema.ts';
 
 // Propósito: seguir y marcar cercano con las mismas reglas; cercano exige
 // seguir previo y no notifica. Si falla, el vínculo no existe.
-// PRIV-02 NO existe: todas las cuentas son públicas → sigue siempre aceptado.
-// TODO(PRIV-02): cuenta privada → estado pendiente + aceptar/rechazar.
-// SOC-06 NO existe: sin notificaciones (comentario, no inserto).
-// SOC-02: predicado único bloqueadoEntre + bloquear/silenciar (sin notificar).
+// SOC-02: cuenta privada (ajustes.cuenta_privada) → estado pendiente +
+// aceptar/rechazar + aviso solicitud_seguimiento; pública → sigue + aviso
+// seguidor_nuevo. Predicado único bloqueadoEntre + bloquear/silenciar (sin notificar).
 
 async function destinoPorUsername(username: string): Promise<{ id: string; deleted: boolean }> {
 	const filas = await orm()
