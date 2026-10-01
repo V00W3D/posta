@@ -33,7 +33,7 @@
 		sugerirUsuario
 	} from '$lib/features/auth/register';
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
-	import AuthHeader from '$lib/features/auth/AuthHeader.svelte';
+	import AuthLayout from '$lib/features/auth/AuthLayout.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
 
 	let username = $state('');
@@ -226,49 +226,33 @@
 
 <svelte:head><title>Registrate — Posta</title></svelte:head>
 
-<div class="flex min-h-dvh flex-col bg-paper" use:swipeAuth={'/register'}>
-	<!-- AI / AC / AD -->
-	<div data-cabecera-contenido class="mx-auto grid w-full max-w-6xl grid-cols-[1fr_auto] items-center px-4 py-4">
-		<a href="/" class="font-display text-2xl tracking-tight" aria-label="Posta, inicio">posta</a>
-		<p class="text-body text-ink-600">
-			¿Ya tenés cuenta? <a href="/login" class="font-semibold underline hover:text-brand">Ingresar</a>
-		</p>
-	</div>
-
-	<!-- CI / CC (CD vacía) -->
-	<main class="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 pb-8 lg:flex-row">
-		<aside
-			class="hidden shrink-0 lg:block lg:w-[40%]"
-			aria-label="Tu caja en la ciudad"
+<AuthLayout
+	titulo="CREÁ TU CUENTA"
+	ancho="registro"
+	pregunta="¿Ya tenés cuenta?"
+	enlaceTexto="Ingresar"
+	enlaceHref="/login"
+	nota="Al registrarte recibirás un código para verificar tu email."
+>
+	{#snippet vistaPrevia()}
+		<div
+			class="flex h-full min-h-105 flex-col items-center justify-center gap-4 border border-ink-300 bg-sand p-8 text-center"
 		>
 			<div
-				class="flex h-full min-h-105 flex-col items-center justify-center gap-4 border border-ink-300 bg-sand p-8 text-center"
+				class="flex h-32 w-32 items-center justify-center border-2 border-dashed border-ink-600 bg-paper"
+				role="img"
+				aria-label="Solar vacío: acá va tu caja"
 			>
-				<div
-					class="flex h-32 w-32 items-center justify-center border-2 border-dashed border-ink-600 bg-paper"
-					role="img"
-					aria-label="Solar vacío: acá va tu caja"
-				>
-					<span class="font-display text-5xl text-ink-600" aria-hidden="true">+</span>
-				</div>
-				<p class="font-display text-xl">Acá va tu caja</p>
-				<p class="max-w-70 text-body text-ink-600">
-					Tu caja queda fija en el mapa. Ahí te encuentra la gente.
-				</p>
+				<span class="font-display text-5xl text-ink-600" aria-hidden="true">+</span>
 			</div>
-		</aside>
-
-		<div class="flex flex-1 justify-center">
-			<section
-				class="w-full max-w-110 border border-ink-300 bg-paper p-6 shadow-[4px_4px_0_var(--color-ink-900)] sm:p-8"
-				aria-labelledby="titulo-registro"
-			>
-				<AuthHeader
-					titulo="CREÁ TU CUENTA"
-					bajada="Tu caja queda fija en el mapa."
-					volverHref="/mapa"
-					volverTexto="Volver al mundo"
-				/>
+			<p class="font-display text-xl">Acá va tu caja</p>
+			<p class="max-w-70 text-body text-ink-600">
+				Tu caja queda fija en el mapa. Ahí te encuentra la gente.
+			</p>
+		</div>
+	{/snippet}
+	<div use:swipeAuth={'/register'}>
+		<p class="mt-1 text-body text-ink-600">Tu caja queda fija en el mapa.</p>
 
 				{#if exito}
 					<div role="status" class="flex flex-col items-center gap-2 py-8 text-center">
@@ -547,15 +531,5 @@
 						</div>
 					</form>
 				{/if}
-			</section>
-		</div>
-	</main>
-
-	<!-- BI / BC (BD vacía) -->
-	<footer class="mx-auto grid w-full max-w-6xl grid-cols-1 gap-2 px-4 pb-6 sm:grid-cols-[1fr_auto]">
-		<a href="/ayuda" class="text-body text-ink-600 underline hover:text-brand">Ayuda</a>
-		<p class="text-caption text-ink-600">
-			Al registrarte recibirás un código para verificar tu email.
-		</p>
-	</footer>
-</div>
+	</div>
+</AuthLayout>

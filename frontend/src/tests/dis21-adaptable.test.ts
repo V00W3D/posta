@@ -9,6 +9,11 @@ import { describe, expect, it } from 'vitest';
 
 const css = readFileSync(new URL('../app.css', import.meta.url), 'utf8');
 const verify = readFileSync(new URL('../routes/verify/+page.svelte', import.meta.url), 'utf8');
+// DIS-23: la grilla centrada vive en AuthLayout (verify la usa).
+const marco = readFileSync(
+	new URL('../lib/features/auth/AuthLayout.svelte', import.meta.url),
+	'utf8'
+);
 
 function fuentes(): string[] {
 	const rutas = globSync('src/**/*.{svelte,css}', { cwd: new URL('../..', import.meta.url) });
@@ -32,7 +37,9 @@ describe('DIS-21 diseño adaptable', () => {
 	});
 
 	it('verify: la grilla centrada usa minmax(0,·) para no forzar ancho mínimo', () => {
-		expect(verify).toContain('minmax(0,1fr)');
+		// La grilla vive en AuthLayout desde DIS-23; verify la usa.
+		expect(verify).toContain('AuthLayout');
+		expect(marco).toMatch(/minmax\(0,\s*1fr\)/);
 	});
 
 	it('barrido: ningún svelte impone min-width fijo en px ni grilla 1fr sin minmax con contenido fijo', () => {

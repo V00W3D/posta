@@ -24,6 +24,7 @@
 	} from './login-ui';
 	import { ApiError } from '$lib/core/http';
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
+	import AuthLayout from '$lib/features/auth/AuthLayout.svelte';
 
 	let identidad = $state('');
 	let password = $state('');
@@ -136,36 +137,14 @@
 
 <svelte:head><title>Iniciá sesión — Posta</title></svelte:head>
 
-<main
-	class="mx-auto grid w-full max-w-5xl grid-cols-1 gap-6 px-4 py-6 md:grid-cols-[1fr_auto_1fr] md:grid-rows-[auto_1fr_auto] md:gap-0 md:px-8 md:py-8"
-	use:swipeAuth={'/login'}
+<AuthLayout
+	titulo="INGRESÁ"
+	pregunta="¿No tenés cuenta?"
+	enlaceTexto="Crear cuenta"
+	enlaceHref="/register"
+	nota="Si entrás desde una computadora compartida, no marques Recordarme."
 >
-	<!-- AI: logotipo -->
-	<div class="flex items-center md:[grid-area:1/1]">
-		<a href="/" class="font-display text-display-lg text-brand" aria-label="Posta, inicio">posta·</a>
-	</div>
-
-	<!-- AC: vacía -->
-	<div class="hidden md:block md:[grid-area:1/2]" aria-hidden="true"></div>
-
-	<!-- AD: crear cuenta -->
-	<p class="text-caption text-ink-600 max-md:-mt-2 md:[grid-area:1/3] md:justify-self-end md:self-center">
-		¿No tenés cuenta?
-		<a href="/register" class="font-bold text-brand underline hover:text-brand-hover">Crear cuenta</a>
-	</p>
-
-	<!-- CI: vacía -->
-	<div class="hidden md:block md:[grid-area:2/1]" aria-hidden="true"></div>
-
-	<!-- CC: tarjeta INGRESÁ de 400 px -->
-	<section
-		aria-label="Ingresá a tu cuenta"
-		class="w-full md:w-[400px] md:[grid-area:2/2] md:justify-self-center md:self-center md:border md:border-ink-300 md:bg-white md:p-8 md:shadow-sm max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:px-4"
-	>
-		<h1 class="flex items-center gap-2 font-display text-display">
-			<Icono nombre="LogIn" tamano={24} clase="shrink-0 text-brand" />
-			INGRESÁ
-		</h1>
+	<div use:swipeAuth={'/login'}>
 		{#if destinoNombre !== null}
 			<p class="mt-1 text-caption text-ink-600">Ingresá para continuar en <em>{destinoNombre}</em>.</p>
 		{/if}
@@ -246,19 +225,5 @@
 				</Button>
 			</form>
 		{/if}
-	</section>
-
-	<!-- CD: vacía -->
-	<div class="hidden md:block md:[grid-area:2/3]" aria-hidden="true"></div>
-
-	<!-- BI: vacía -->
-	<div class="hidden md:block md:[grid-area:3/1]" aria-hidden="true"></div>
-
-	<!-- BC: consejo compartida -->
-	<p class="text-center text-caption text-ink-600 md:[grid-area:3/2] md:pt-6">
-		Si entrás desde una computadora compartida, no marques <em>Recordarme</em>.
-	</p>
-
-	<!-- BD: vacía -->
-	<div class="hidden md:block md:[grid-area:3/3]" aria-hidden="true"></div>
-</main>
+	</div>
+</AuthLayout>

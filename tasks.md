@@ -9040,8 +9040,8 @@ Un único componente `AuthLayout` enmarca login, registro, verificación y recup
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-23-01** · Login, registro, verificación y recuperación usan `AuthLayout` y ninguna define su propio marco. (CU-DIS-23-01)
-- [ ] **CA-DIS-23-02** · Contraste AA del texto sobre el fondo con la ciudad. (CU-DIS-23-01)
+- [x] **CA-DIS-23-01** · Login, registro, verificación y recuperación usan `AuthLayout` y ninguna define su propio marco. (CU-DIS-23-01) — evidencia: frontend/src/tests/dis23-marco.test.ts, 4 pruebas (las 5 pantallas usan AuthLayout, tarjeta 400/440, cinta 56×18 −4°, fondo 35 % + reduced-motion + celular; 492 pass)
+- [x] **CA-DIS-23-02** · Contraste AA del texto sobre el fondo con la ciudad. (CU-DIS-23-01) — evidencia: frontend/src/tests/dis23-marco.test.ts (contraste ink-600 sobre paper-raised ≥ 4.5, hex leídos de app.css; la tarjeta es opaca así que la ciudad no degrada el texto)
 
 <!-- CARD-END id=DIS-23 -->
 

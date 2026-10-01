@@ -25,6 +25,7 @@
 		leerToken,
 		urlSinToken
 	} from '../recovery-ui';
+	import AuthLayout from '$lib/features/auth/AuthLayout.svelte';
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
 	let token = $state('');
@@ -91,37 +92,13 @@
 
 <svelte:head><title>Elegí tu contraseña nueva — Posta</title></svelte:head>
 
-<main
-	class="mx-auto grid w-full max-w-5xl grid-cols-1 gap-6 px-4 py-6 md:grid-cols-[1fr_auto_1fr] md:grid-rows-[auto_1fr_auto] md:gap-0 md:px-8 md:py-8"
+<AuthLayout
+	titulo={exito ? 'CONTRASEÑA CAMBIADA' : vencido ? 'ENLACE VENCIDO' : TITULO_ELEGIR}
+	enlaceTexto="Volver a ingresar"
+	enlaceHref="/login"
 >
-	<!-- AI: logotipo -->
-	<div class="flex items-center md:[grid-area:1/1]">
-		<a href="/" class="font-display text-display-lg text-brand" aria-label="Posta, inicio">posta·</a>
-	</div>
-
-	<!-- AC: vacía -->
-	<div class="hidden md:block md:[grid-area:1/2]" aria-hidden="true"></div>
-
-	<!-- AD: volver a ingresar -->
-	<p
-		class="text-caption text-ink-600 max-md:-mt-2 md:[grid-area:1/3] md:justify-self-end md:self-center"
-	>
-		<a href="/login" class="font-bold text-brand underline hover:text-brand-hover"
-			>Volver a ingresar</a
-		>
-	</p>
-
-	<!-- CI: vacía -->
-	<div class="hidden md:block md:[grid-area:2/1]" aria-hidden="true"></div>
-
-	<!-- CC: tarjeta de 400 px -->
-	<section
-		aria-label="Elegí una contraseña nueva"
-		class="w-full md:w-[400px] md:[grid-area:2/2] md:justify-self-center md:self-center md:border md:border-ink-300 md:bg-white md:p-8 md:shadow-sm max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:px-4"
-	>
 		{#if exito}
 			<p aria-hidden="true" class="text-5xl text-success"><Icono nombre="Check" tamano={24} /></p>
-			<h1 class="mt-2 font-display text-display">CONTRASEÑA CAMBIADA</h1>
 			<p role="status" class="mt-1 text-body text-ink-600">{MENSAJE_EXITO}</p>
 			<Button
 				variant="brand"
@@ -132,9 +109,8 @@
 				Ingresar
 			</Button>
 		{:else if vencido}
-			<p class="flex items-center gap-2 font-display text-display">
-				<Icono nombre="LockKeyhole" tamano={24} clase="shrink-0 text-ink-600" />
-				ENLACE VENCIDO
+			<p class="flex items-center gap-2 text-ink-600">
+				<Icono nombre="LockKeyhole" tamano={24} clase="shrink-0" />
 			</p>
 			<p role="status" class="mt-1 text-body text-ink-600">{MENSAJE_ENLACE_VENCIDO}</p>
 			<Button
@@ -146,10 +122,9 @@
 				Pedir otro
 			</Button>
 		{:else}
-			<h1 class="flex items-center gap-2 font-display text-display">
-				<Icono nombre="KeyRound" tamano={24} clase="shrink-0 text-brand" />
-				{TITULO_ELEGIR}
-			</h1>
+			<p class="flex items-center gap-2 text-brand">
+				<Icono nombre="KeyRound" tamano={24} clase="shrink-0" />
+			</p>
 
 			<form onsubmit={guardar} class="mt-4 space-y-4" novalidate>
 				<div>
@@ -211,13 +186,4 @@
 				</Button>
 			</form>
 		{/if}
-	</section>
-
-	<!-- CD: vacía -->
-	<div class="hidden md:block md:[grid-area:2/3]" aria-hidden="true"></div>
-
-	<!-- BI / BC / BD: vacías -->
-	<div class="hidden md:block md:[grid-area:3/1]" aria-hidden="true"></div>
-	<div class="hidden md:block md:[grid-area:3/2]" aria-hidden="true"></div>
-	<div class="hidden md:block md:[grid-area:3/3]" aria-hidden="true"></div>
-</main>
+</AuthLayout>

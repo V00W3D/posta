@@ -18,6 +18,7 @@
 	import { ApiError } from '$lib/core/http';
 	import { repartirPegado, codigoCompleto, formatoTiempo } from '$lib/features/auth/verify-codigo';
 	import { enmascararEmail, enmascararTelefono, intentosDe } from './verificacion';
+	import AuthLayout from '$lib/features/auth/AuthLayout.svelte';
 
 	type Canal = 'email' | 'phone';
 
@@ -221,30 +222,13 @@
 
 <svelte:head><title>Verificá tu cuenta — Posta</title></svelte:head>
 
-<div class="grid min-h-dvh grid-rows-[auto_1fr_auto]">
-	<!-- AI · AC · AD -->
-	<div data-cabecera-contenido class="grid grid-cols-[1fr_auto_1fr] items-center px-4 py-3">
-		<div aria-label="Posta, inicio" class="justify-self-start font-display text-lg font-bold text-brand">posta</div>
-		<p aria-label="Paso 2 de 2" class="flex items-center gap-2 text-caption text-ink-600">
-			Paso 2 de 2
-			<span class="flex gap-1" aria-hidden="true">
-				<span class="h-1.5 w-4 rounded-full bg-brand"></span>
-				<span class="h-1.5 w-4 rounded-full bg-brand"></span>
-			</span>
-		</p>
-		<div class="justify-self-end">
-			<Button variant="ghost" size="sm" onclick={salir} loading={cargandoSalir}>Cerrar sesión</Button>
-		</div>
-	</div>
-
-	<!-- CI · CC · CD -->
-	<main class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start px-4">
-		<div aria-hidden="true"></div>
-		<section
-			aria-label={titulo}
-			class="w-[440px] max-w-full border border-ink-200 bg-paper-raised p-6"
-		>
-			<div class="flex gap-2" role="tablist" aria-label="Canal de verificación">
+<AuthLayout
+	titulo={titulo}
+	enlaceTexto="Volver al inicio"
+	enlaceHref="/"
+	nota="¿No te llegó? Revisá spam."
+>
+		<div class="flex gap-2" role="tablist" aria-label="Canal de verificación">
 				<button
 					role="tab"
 					aria-selected={canal === 'email'}
@@ -278,7 +262,7 @@
 					>
 				</div>
 			{:else}
-				<h1 class="mt-3 font-display text-xl font-bold text-ink-900">{titulo}</h1>
+				<h1 class="sr-only">{titulo}</h1>
 				{#if pedido && destinoMascara}
 					<p class="mt-1 text-body text-ink-700">
 						Te enviamos un código de 6 dígitos a <strong>{destinoMascara}</strong>
@@ -377,17 +361,12 @@
 					</p>
 				{/if}
 			{/if}
-		</section>
-		<div aria-hidden="true"></div>
-	</main>
-
-	<!-- BI · BC · BD -->
-	<footer class="grid grid-cols-[1fr_auto_1fr] px-4 py-4">
-		<div aria-hidden="true"></div>
-		<p class="text-caption text-ink-600">¿No te llegó? Revisá spam.</p>
-		<div aria-hidden="true"></div>
-	</footer>
-</div>
+			<div class="mt-4">
+				<Button variant="ghost" size="sm" onclick={salir} loading={cargandoSalir}
+					>Cerrar sesión</Button
+				>
+			</div>
+</AuthLayout>
 
 <style>
 	@media (prefers-reduced-motion: no-preference) {
