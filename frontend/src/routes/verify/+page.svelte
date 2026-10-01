@@ -16,7 +16,7 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import { ApiError } from '$lib/core/http';
-	import { repartirPegado, codigoCompleto, formatoTiempo } from '$lib/features/auth/verify-codigo';
+	import { repartirPegado, codigoCompleto, formatoTiempo, focoTrasBackspace } from '$lib/features/auth/verify-codigo';
 	import { enmascararEmail, enmascararTelefono, intentosDe } from './verificacion';
 	import AuthLayout from '$lib/features/auth/AuthLayout.svelte';
 
@@ -154,7 +154,7 @@
 				if (canal === 'email') emailOk = true;
 				else telOk = true;
 				toast.show('success', '¡Listo, tu cuenta está verificada!');
-				exitoTimer = setTimeout(() => void goto('/mapa'), 1500);
+				exitoTimer = setTimeout(() => void goto('/feed'), 1500);
 			}
 		} catch (err) {
 			if (err instanceof ApiError && err.status === 429) {
@@ -203,7 +203,9 @@
 	}
 
 	function alTecla(i: number, e: KeyboardEvent) {
-		if (e.key === 'Backspace' && !digitos[i] && i > 0) celdas[i - 1]?.focus();
+		if (e.key !== 'Backspace') return;
+		const destino = focoTrasBackspace(i, digitos);
+		if (destino >= 0) celdas[destino]?.focus();
 	}
 
 	async function salir() {
@@ -257,7 +259,7 @@
 					<h1 class="mt-2 font-display text-xl font-bold text-ink-900">
 						¡Listo, tu cuenta está verificada!
 					</h1>
-					<Button variant="brand" size="sm" onclick={() => void goto('/mapa')} class="mt-4"
+					<Button variant="brand" size="sm" onclick={() => void goto('/feed')} class="mt-4"
 						>Ir ahora</Button
 					>
 				</div>

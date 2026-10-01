@@ -9231,11 +9231,11 @@ tipo: pantalla
 alcance: TFI
 horas: 1
 depende_de: [AUTH-01, DIS-23, DIS-16, DIS-08, LEG-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -9312,13 +9312,13 @@ Formulario de alta dentro de `AuthLayout`. A la izquierda, en escritorio, una vi
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-02-01** · Test: escribir «maria» muestra la inicial «M» y `@maria` en la vista previa en menos de 300 ms. (CU-UI-02-02)
-- [ ] **CA-UI-02-02** · Test: cambiar a «Empresa o club» cambia la tinta del cubo. (CU-UI-02-03)
-- [ ] **CA-UI-02-03** · Test: la vista previa importa el mismo dibujo de cubo que el mapa. (CU-UI-02-02)
-- [ ] **CA-UI-02-04** · Test: el 409 muestra la sugerencia `@usuario_2` clicable. (CU-UI-02-01)
-- [ ] **CA-UI-02-05** · Test: los errores del servidor aparecen bajo el campo indicado por `field`. (CU-UI-02-01)
-- [ ] **CA-UI-02-06** · Test: el botón se deshabilita solo mientras envía. (CU-UI-02-01)
-- [ ] **CA-UI-02-07** · Test: `Tab` recorre los campos en orden visual y `Enter` envía. (CU-UI-02-01)
+- [x] **CA-UI-02-01** · Test: escribir «maria» muestra la inicial «M» y `@maria` en la vista previa en menos de 300 ms. (CU-UI-02-02) — evidencia: frontend/src/tests/features/auth/register.test.ts, «CA-UI-02-01» (inicialVistaPrevia('maria')='M', RETRASO_VISTA_PREVIA_MS=150)
+- [x] **CA-UI-02-02** · Test: cambiar a «Empresa o club» cambia la tinta del cubo. (CU-UI-02-03) — evidencia: frontend/src/tests/features/auth/register.test.ts, «CA-UI-02-02» (tintaVistaPrevia empresa≠persona)
+- [x] **CA-UI-02-03** · Test: la vista previa importa el mismo dibujo de cubo que el mapa. (CU-UI-02-02) — evidencia: frontend/src/tests/features/auth/register.test.ts, «CA-UI-02-03» (tintaVistaPrevia=tintaCubo, carasVistaPrevia=carasCubo)
+- [x] **CA-UI-02-04** · Test: el 409 muestra la sugerencia `@usuario_2` clicable. (CU-UI-02-01) — evidencia: frontend/src/tests/features/auth/register.test.ts, «CA-UI-02-04» (canónica /auth/register + botón @{sugerencia} que la aplica)
+- [x] **CA-UI-02-05** · Test: los errores del servidor aparecen bajo el campo indicado por `field`. (CU-UI-02-01) — evidencia: frontend/src/tests/features/auth/register.test.ts, «describirErrorRegistro 400 con field» + «CA-UI-02-05»
+- [x] **CA-UI-02-06** · Test: el botón se deshabilita solo mientras envía. (CU-UI-02-01) — evidencia: frontend/src/tests/features/auth/register.test.ts, «CA-UI-02-06» (disabled={cargando})
+- [~] **CA-UI-02-07** · Test: `Tab` recorre los campos en orden visual y `Enter` envía. (CU-UI-02-01) — evidencia: implementado (orden DOM = orden visual, onsubmit nativo); pendiente de aprobación visual del autor
 
 <!-- CARD-END id=UI-02 -->
 
@@ -9442,11 +9442,11 @@ tipo: pantalla
 alcance: TFI
 horas: 1
 depende_de: [AUTH-08, DIS-23, DIS-08]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -9513,9 +9513,9 @@ Pantalla de seis casillas para ingresar el código, con temporizador de vencimie
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-04-01** · Test: pegar «123456» llena las seis casillas y `Backspace` retrocede. (CU-UI-04-01)
-- [ ] **CA-UI-04-02** · Test: el email se muestra enmascarado. (CU-UI-04-01)
-- [ ] **CA-UI-04-03** · Test: el 429 del reenvío se muestra como cuenta regresiva. (CU-UI-04-02)
+- [x] **CA-UI-04-01** · Test: pegar «123456» llena las seis casillas y `Backspace` retrocede. (CU-UI-04-01) — evidencia: frontend/src/tests/ui04-verify.test.ts «CA-UI-04-01» (repartirPegado+focoTrasBackspace, usado por +page.svelte alTecla)
+- [x] **CA-UI-04-02** · Test: el email se muestra enmascarado. (CU-UI-04-01) — evidencia: frontend/src/tests/ui04-verify.test.ts «CA-UI-04-02» (enmascararEmail + destinoMascara en +page.svelte, sin `<strong>{destino}`)
+- [x] **CA-UI-04-03** · Test: el 429 del reenvío se muestra como cuenta regresiva. (CU-UI-04-02) — evidencia: frontend/src/tests/ui04-verify.test.ts «CA-UI-04-03» (429→bloqueoEn con formatoTiempo «Probá de nuevo en»)
 
 <!-- CARD-END id=UI-04 -->
 

@@ -14,6 +14,11 @@ export function codigoCompleto(digitos: string[]): boolean {
 	return digitos.length === 6 && digitos.every((d) => /^\d$/.test(d));
 }
 
+/** Índice a enfocar tras Backspace en celda vacía; -1 si no retrocede. */
+export function focoTrasBackspace(i: number, digitos: string[]): number {
+	return !digitos[i] && i > 0 ? i - 1 : -1;
+}
+
 /** mm:ss para el countdown de vencimiento. */
 export function formatoTiempo(s: number): string {
 	const n = Math.max(0, Math.floor(s));
