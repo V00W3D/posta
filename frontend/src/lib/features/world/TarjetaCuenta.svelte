@@ -84,7 +84,7 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 
 <svelte:window onkeydown={alTecla} />
 
-<aside
+<div
 	aria-label={privada ? `Cuenta privada de @${username}` : `Tarjeta de @${username}`}
 	role="dialog"
 	aria-modal="false"
@@ -142,7 +142,7 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 		<p class="px-3 pt-2 text-caption text-ink-700">{n_postas === 1 ? '1 posta publicada' : `${n_postas} postas publicadas`}</p>
 	{/if}
 	<button type="button" class="m-3 cursor-pointer rounded-md bg-brand px-3 py-2 text-body font-bold text-white hover:brightness-110" onclick={onperfil}>Ver perfil</button>
-</aside>
+</div>
 
 <style>
 	@media (max-width: 639px) {
