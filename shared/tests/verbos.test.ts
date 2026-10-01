@@ -36,7 +36,7 @@ describe('verbos por categoría', () => {
 		expect(esMontoAdhesion('abc')).toBe(false);
 	});
 	test('CA-POST-12-01: el CI prohíbe verbos propios en el cliente y «me gusta»', async () => {
-		const ci = await Bun.file(new URL('../../.github/workflows/ci.yml', import.meta.url)).text();
+		const ci = await Bun.file(new URL('../../backend/scripts/ci-greps.sh', import.meta.url)).text();
 		expect(ci).toContain('VERBOS_POR_CATEGORIA');
 		expect(ci).toContain('me_gusta');
 	});
