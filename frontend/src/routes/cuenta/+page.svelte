@@ -22,6 +22,9 @@
 	let codigo = $state('');
 	let pasoEmail = $state<'pedir' | 'confirmar'>('pedir');
 	let telefono = $state('');
+	let telefonoClave = $state('');
+	let codigoTel = $state('');
+	let pasoTel = $state<'pedir' | 'confirmar'>('pedir');
 	let claveBaja = $state('');
 	let textoBaja = $state('');
 	let enviando = $state<string | null>(null);
@@ -69,14 +72,30 @@
 		}
 	}
 
-	async function cambiarTelefono() {
+	async function pedirTelefono() {
 		enviando = 'tel';
 		try {
-			await cuentaApi.cambiarTelefono(telefono);
-			toast.show('success', 'Teléfono cambiado');
-			telefono = '';
+			await cuentaApi.pedirTelefono(telefonoClave, telefono);
+			pasoTel = 'confirmar';
+			toast.show('success', 'Te enviamos un código al número nuevo');
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : caida('cambiar el teléfono'));
+		} finally {
+			enviando = null;
+		}
+	}
+
+	async function confirmarTelefono() {
+		enviando = 'tel2';
+		try {
+			await cuentaApi.confirmarTelefono(codigoTel);
+			toast.show('success', 'Teléfono cambiado');
+			pasoTel = 'pedir';
+			telefono = '';
+			telefonoClave = '';
+			codigoTel = '';
+		} catch (e) {
+			toast.show('error', e instanceof Error ? e.message : 'Código inválido');
 		} finally {
 			enviando = null;
 		}
@@ -150,10 +169,18 @@
 
 	<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-4">
 		<h2 class="font-bold text-ink-900">Cambiar teléfono</h2>
-		<div class="mt-2 flex flex-col gap-2">
-			<Field label="Teléfono nuevo"><input type="tel" bind:value={telefono} autocomplete="tel" /></Field>
-			<Button variant="brand" loading={enviando === 'tel'} onclick={() => void cambiarTelefono()}>Cambiar teléfono</Button>
-		</div>
+		{#if pasoTel === 'pedir'}
+			<div class="mt-2 flex flex-col gap-2">
+				<Field label="Teléfono nuevo"><input type="tel" bind:value={telefono} autocomplete="tel" /></Field>
+				<Field label="Clave actual"><input type="password" bind:value={telefonoClave} autocomplete="current-password" /></Field>
+				<Button variant="brand" loading={enviando === 'tel'} onclick={() => void pedirTelefono()}>Enviar código</Button>
+			</div>
+		{:else}
+			<div class="mt-2 flex flex-col gap-2">
+				<Field label="Código de 6 dígitos"><input bind:value={codigoTel} inputmode="numeric" maxlength="6" /></Field>
+				<Button variant="brand" loading={enviando === 'tel2'} onclick={() => void confirmarTelefono()}>Confirmar</Button>
+			</div>
+		{/if}
 	</section>
 
 	<section class="mt-4 rounded-md border border-danger bg-paper-raised p-4">

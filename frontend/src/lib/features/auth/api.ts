@@ -137,9 +137,13 @@ export const cuentaApi = {
 	confirmarEmail: (code: string): Promise<{ email: string }> =>
 		http.post<{ email: string }>('/me/email/confirmar', { code }),
 
-	/** Cambia el teléfono; queda sin verificar. */
-	cambiarTelefono: (phone: string): Promise<{ phone: string }> =>
-		http.patch<{ phone: string }>('/me/phone', { phone }),
+	/** Pide el cambio de teléfono: pide clave actual, código al número nuevo. */
+	pedirTelefono: (password: string, phone: string): Promise<VerifyRequestResult> =>
+		http.post<VerifyRequestResult>('/me/telefono', { password, phone }),
+
+	/** Confirma el cambio de teléfono con el código. */
+	confirmarTelefono: (code: string): Promise<{ phone: string }> =>
+		http.post<{ phone: string }>('/me/telefono/confirmar', { code }),
 
 	/** Baja voluntaria (AUTH-17): verifica la clave + confirmación BAJA, revoca todo y reserva la caja 30 días. */
 	darDeBaja: (password: string): Promise<{ baja: boolean; dias_restaurar: number }> =>
