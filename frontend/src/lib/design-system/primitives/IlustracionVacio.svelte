@@ -1,7 +1,7 @@
 <!--
 TYPE: Functional
 ROLE: Ilustraciones de estado vacío de la app
-RESPONSIBILITY: Dibujar las 6 ilustraciones inline de 120x96 de DIS-06
+RESPONSIBILITY: Dibujar las 6 ilustraciones inline de 120x96 de DIS-18
 MAIN OPERATION: Renderiza un SVG de línea según la prop `nombre`
 -->
 <script lang="ts">
