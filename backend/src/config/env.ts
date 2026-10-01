@@ -1,7 +1,7 @@
 // TYPE: Contract
 // ROLE: Esquema Valibot del entorno y única fuente de configuración.
 // RESPONSIBILITY: Parsear el entorno una vez y exponer la const tipada env + PG_URL.
-// DEFINED: EnvSchema, parseEnv, env, PG_URL.
+// DEFINED: EnvSchema, parseEnv, env, PG_URL + alias SESSION_SECRET.
 
 /**
  * Única fuente de configuración del backend.
@@ -34,6 +34,7 @@ const BaseSchema = v.object({
 	POOL_MAX: entero('5'),
 	LOG_LEVEL: v.optional(v.string(), 'info'),
 	TOKEN_SECRET: v.optional(v.string(), 'posta-dev-secret'),
+	SESSION_SECRET: v.optional(v.string(), ''),
 	METRICS_TOKEN: v.optional(v.string(), '')
 });
 
@@ -94,6 +95,7 @@ export function parseEnv(crudo: Record<string, string | undefined>): Env {
 			POOL_MAX: crudo.POOL_MAX,
 			LOG_LEVEL: crudo.LOG_LEVEL,
 			TOKEN_SECRET: crudo.TOKEN_SECRET,
+			SESSION_SECRET: crudo.SESSION_SECRET,
 			METRICS_TOKEN: crudo.METRICS_TOKEN
 		});
 	} catch (e) {
@@ -108,10 +110,11 @@ export function parseEnv(crudo: Record<string, string | undefined>): Env {
 		throw new Error('Entorno inválido: FRONTEND_URL debe empezar con http:// o https://');
 	}
 	const finalFrontend = frontend || 'http://localhost:1420';
-	const secretoCrudo = (crudo.TOKEN_SECRET ?? '').trim();
-	if (modo === 'prod' && secretoCrudo.length < 32)
+	const secretoCrudo = ((crudo.SESSION_SECRET ?? '') !== '' ? crudo.SESSION_SECRET : crudo.TOKEN_SECRET) ?? '';
+	const secretoCrudoLimpio = secretoCrudo.trim();
+	if (modo === 'prod' && secretoCrudoLimpio.length < 32)
 		throw new Error(
-			'Entorno inválido: TOKEN_SECRET es requerido en prod con 32+ caracteres (sin secreto no arranca)'
+			'Entorno inválido: SESSION_SECRET/TOKEN_SECRET es requerido en prod con 32+ caracteres (sin secreto no arranca)'
 		);
 	const secureCrudo = (base.COOKIE_SECURE ?? '').trim().toLowerCase();
 	const secure = secureCrudo === '' ? modo === 'prod' : secureCrudo === '1' || secureCrudo === 'true';
@@ -128,7 +131,7 @@ export function parseEnv(crudo: Record<string, string | undefined>): Env {
 		COOKIE_SECURE: secure,
 		POOL_MAX: base.POOL_MAX,
 		LOG_LEVEL: base.LOG_LEVEL,
-		TOKEN_SECRET: secretoCrudo || (base.TOKEN_SECRET ?? 'posta-dev-secret'),
+		TOKEN_SECRET: secretoCrudoLimpio || (base.TOKEN_SECRET ?? 'posta-dev-secret'),
 		METRICS_TOKEN: (crudo.METRICS_TOKEN ?? '').trim(),
 		PG_URL: `postgres://${encodeURIComponent(base.PG_USER)}${pass}@${base.PG_HOST}:${base.PG_PORT}/${base.PG_DB}`
 	};

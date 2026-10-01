@@ -7390,11 +7390,11 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-03]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -7426,7 +7426,7 @@ Al arrancar se validan las variables de entorno con un esquema; la aplicación n
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-14-01** · Test: el backend no arranca sin `SESSION_SECRET`. (CU-INFRA-14-01)
+- [x] **CA-INFRA-14-01** · Test: el backend no arranca sin `SESSION_SECRET`. (CU-INFRA-14-01) — evidencia: backend/tests/infra14-session-secret.test.ts, 4 pruebas (sin secreto y corto fallan en prod con mensaje SESSION_SECRET; SESSION_SECRET y TOKEN_SECRET largos arrancan)
 
 <!-- CARD-END id=INFRA-14 -->
 
@@ -7705,11 +7705,11 @@ tipo: diseño
 alcance: TFI
 horas: 0.5
 depende_de: []
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
