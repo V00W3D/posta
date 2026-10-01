@@ -7282,11 +7282,11 @@ tipo: servicio
 alcance: Ext
 horas: 1
 depende_de: [FUND-04]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -7320,9 +7320,9 @@ Un único logger emite eventos estructurados (`nivel`, `evento`, `request_id`, `
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-12-01** · Test: un login con contraseña incorrecta no deja la contraseña en el registro. (CU-INFRA-12-01)
-- [ ] **CA-INFRA-12-02** · Test: todo error trae el `request_id` del encabezado. (CU-INFRA-12-01)
-- [ ] **CA-INFRA-12-03** · Una regla de lint prohíbe `console.*`. (CU-INFRA-12-01)
+- [x] **CA-INFRA-12-01** · Test: un login con contraseña incorrecta no deja la contraseña en el registro. (CU-INFRA-12-01) — evidencia: backend/tests/infra12-registro.test.ts, prueba "CA-INFRA-12-01" (captura stdout/stderr, sin clave; cada línea JSON con nivel+evento)
+- [x] **CA-INFRA-12-02** · Test: todo error trae el `request_id` del encabezado. (CU-INFRA-12-01) — evidencia: backend/tests/infra12-registro.test.ts, prueba "CA-INFRA-12-02" (404 propaga X-Request-Id a header+cuerpo; línea `request` con request_id, user_id y duracion_ms)
+- [x] **CA-INFRA-12-03** · Una regla de lint prohíbe `console.*`. (CU-INFRA-12-01) — evidencia: backend/tests/infra12-registro.test.ts, prueba "CA-INFRA-12-03" (recorre src, cero console.* fuera de config/logger.ts)
 
 <!-- CARD-END id=INFRA-12 -->
 
@@ -7761,11 +7761,11 @@ tipo: diseño
 alcance: TFI
 horas: 0.5
 depende_de: []
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -7805,7 +7805,7 @@ Escalas fijas de espacio, radio y sombra.
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-03-01** · Test: no hay valores de radio ni sombra fuera de los tokens. (CU-DIS-03-01)
+- [x] **CA-DIS-03-01** · Test: no hay valores de radio ni sombra fuera de los tokens. (CU-DIS-03-01) — evidencia: frontend/src/tests/dis03-espaciado.test.ts (5 pruebas: escalas en app.css + greps de border-radius/box-shadow con excepciones justificadas en el test)
 
 <!-- CARD-END id=DIS-03 -->
 

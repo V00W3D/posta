@@ -110,6 +110,6 @@ export async function registrar(input: RegisterInput): Promise<string> {
 		await asignarParcela(t, u.id);
 		return u.id as string;
 	});
-	log.info(JSON.stringify({ evento: 'usuario registrado', ...{ userId } }));
+	log.info('usuario registrado', { user_id: userId });
 	return userId;
 }

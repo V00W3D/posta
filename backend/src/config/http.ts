@@ -98,12 +98,22 @@ export function createApp(): Hono<{ Variables: { requestId: string } }> {
 		await next();
 		const ms = Date.now() - t0;
 		const rid = c.get('requestId') as string | undefined;
+		let userId: unknown;
+		try {
+			userId = (c.get as (k: string) => unknown)('user') as { userId?: unknown; id?: unknown } | undefined;
+			if (userId && typeof userId === 'object')
+				userId = (userId as { userId?: unknown; id?: unknown }).userId ?? (userId as { id?: unknown }).id;
+			else if (typeof userId !== 'string') userId = undefined;
+		} catch {
+			userId = undefined;
+		}
 		log.info('request', {
 			method: c.req.method,
 			path: c.req.path,
 			status: c.res.status,
 			duracion_ms: ms,
-			request_id: rid
+			request_id: rid,
+			user_id: userId ?? null
 		});
 		registrar(c.req.path, c.req.method, c.res.status, ms);
 	});
