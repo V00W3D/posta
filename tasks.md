@@ -12437,11 +12437,11 @@ tipo: documento
 alcance: TFI
 horas: 1
 depende_de: [DOC-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -12484,11 +12484,11 @@ tipo: documento
 alcance: Ext
 horas: 1
 depende_de: [DOC-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -12522,7 +12522,7 @@ El contrato OpenAPI refleja todas las rutas con sus ejemplos de error uniformes.
 
 ## Criterios de aceptación
 
-- [ ] **CA-DOC-03-01** · Test: toda ruta registrada figura en el contrato. (CU-DOC-03-01)
+- [x] **CA-DOC-03-01** · Test: toda ruta registrada figura en el contrato. (CU-DOC-03-01) — evidencia: backend/tests/doc03-openapi.test.ts "CA-DOC-03-01" (GET /openapi.json vs app.routes, sin faltantes ni extras; gaps cerrados: HEAD /, POST /admin/users/:id/restaurar, POST /mensajes)
 
 <!-- CARD-END id=DOC-03 -->
 

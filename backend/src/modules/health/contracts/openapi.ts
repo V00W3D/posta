@@ -4,6 +4,7 @@
 // DEFINED: RUTAS y openApiDoc con método+resumen por ruta migrada.
 
 const RUTAS: Array<[string, string, string]> = [
+	['head', '/', 'Liveness por HEAD: mismo proceso vivo sin cuerpo'],
 	['post', '/register', 'Crea una cuenta (sin sesión)'],
 	['post', '/auth/register', 'Crea una cuenta con parcela y abre la sesión (ruta canónica AUTH-01, cookie posta_sid)'],
 	['post', '/login', 'Abre la sesión única con username o email más clave (alias de compat)'],
@@ -61,6 +62,7 @@ const RUTAS: Array<[string, string, string]> = [
 	['patch', '/admin/reportes/{id}', 'Modera el reporte (pendiente|revisado|descartado)'],
 	['patch', '/admin/users/{id}/rol', 'Cambia el rol'],
 	['patch', '/admin/users/{id}/restaurar', 'Restaura una cuenta dada de baja'],
+	['post', '/admin/users/{id}/restaurar', 'Restaura una cuenta dada de baja (alias POST de compat)'],
 	['delete', '/admin/users/{id}', 'Baja lógica de usuario'],
 	['get', '/me/sesiones', 'Sesiones abiertas agrupadas por familia (con cuál es la actual)'],
 	['delete', '/me/sesiones', 'Cierra todas las sesiones menos la actual'],
@@ -135,6 +137,7 @@ const RUTAS: Array<[string, string, string]> = [
 	['post', '/notificaciones/leidas', 'Marca todas como leídas (canónica SOC-14)'],
 	['post', '/notificaciones/leer-todas', 'Marca todas como leídas (alias de compat)'],
 	['get', '/mensajes', 'Bandeja de directos (último por conversación)'],
+	['post', '/mensajes', 'Envía un directo con {destinatario, cuerpo} (canónica SOC-10)'],
 	['get', '/mensajes/directos/{id}', 'Directos de una conversación'],
 	['post', '/mensajes/directos/{username}', 'Envía un directo a un usuario'],
 	['patch', '/mensajes/{id}', 'Edita un directo propio'],
