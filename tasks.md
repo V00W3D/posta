@@ -2415,16 +2415,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [PERF-02]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-09-30
   doing: 2026-09-30
-  done:
+  done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 7afefb3
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # PERF-06 — Datos de tienda de una empresa
@@ -2475,16 +2475,16 @@ tipo: modelo
 alcance: TFI
 horas: 1.5
 depende_de: [FUND-14]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-09-30
   doing: 2026-09-30
-  done:
+  done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 1bec97c
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # MAPA-01 — Parcela persistente de cada cuenta
