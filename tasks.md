@@ -9215,9 +9215,9 @@ La ruta `/` no tiene contenido: redirige a `/feed` para todas las personas, con 
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-01-01** · Test: el `load` de `/` lanza `redirect` a `/feed` con y sin sesión. (CU-UI-01-01)
-- [ ] **CA-UI-01-02** · Test: Atrás desde `/feed` no vuelve a `/`. (CU-UI-01-01)
-- [ ] **CA-UI-01-03** · Test: `/postas/:id` y `/mapa` abren sin pasar por `/`. (CU-UI-01-02)
+- [x] **CA-UI-01-01** · Test: el `load` de `/` lanza `redirect` a `/feed` con y sin sesión. (CU-UI-01-01) — evidencia: frontend/src/tests/raiz.test.ts, prueba "CA-UI-01-01" (load de `src/routes/+page.ts` lanza 307 a `/feed` sin leer sesión ni query)
+- [x] **CA-UI-01-02** · Test: Atrás desde `/feed` no vuelve a `/`. (CU-UI-01-01) — evidencia: frontend/src/tests/raiz.test.ts, prueba "CA-UI-01-02" (el redirect sale del `load` de `+page.ts`, que el router aplica con replaceState sin crear entrada; `+page.svelte` sin `goto`)
+- [x] **CA-UI-01-03** · Test: `/postas/:id` y `/mapa` abren sin pasar por `/`. (CU-UI-01-02) — evidencia: frontend/src/tests/raiz.test.ts, prueba "CA-UI-01-03" (rutas propias existentes; `+layout.svelte` sin redirecciones)
 - [ ] **CA-UI-01-04** · `grep -rn "portada\|MapaVivo" frontend/src` no devuelve resultados. (CU-UI-01-01)
 
 <!-- CARD-END id=UI-01 -->
