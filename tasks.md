@@ -8452,11 +8452,11 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-13]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -8489,7 +8489,7 @@ Carga la página siguiente a 600 px del final; al terminar muestra «Ya viste to
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-14-01** · Test: pide la página siguiente a 600 px del final y no antes. (CU-DIS-14-01)
+- [x] **CA-DIS-14-01** · Test: pide la página siguiente a 600 px del final y no antes. (CU-DIS-14-01) — evidencia: src/tests/dis14-lista.test.ts (umbral 600, no antes; sin más/cargando/error no pide; fin por X-Total-Count)
 
 <!-- CARD-END id=DIS-14 -->
 
@@ -8841,11 +8841,11 @@ tipo: diseño
 alcance: Ext
 horas: 1
 depende_de: [DIS-04]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:

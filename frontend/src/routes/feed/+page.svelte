@@ -215,7 +215,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 					void cargarFeed(false);
 				}
 			},
-			{ rootMargin: '320px' }
+			{ rootMargin: '600px' }
 		);
 		if (centinela) observador.observe(centinela);
 		intervalo = setInterval(() => void revisarNuevas(), 60000);
