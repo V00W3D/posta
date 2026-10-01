@@ -52,7 +52,8 @@ export const compartirHandler = handler({
 		// CA-POST-22-02: solo la posta pública muestra su título; cualquier
 		// visibilidad restringida (seguidores, cercanos, grupo, solo_yo) da la
 		// tarjeta genérica sin filtrar nada, igual que borrada/vencida.
-		if (!r || (r as { visibilidad?: string }).visibilidad !== 'publica') {
+		const { postaEsPublica } = await import('../../privacidad/visibilidad.ts');
+		if (!r || !postaEsPublica((r as { visibilidad?: string }).visibilidad)) {
 			const t = tarjeta(url, destino, 'Posta', 'Esa posta no existe o ya no está vigente.', null, 404);
 			c.header('Cache-Control', 'public, max-age=60');
 			return c.html(t.html, 404);

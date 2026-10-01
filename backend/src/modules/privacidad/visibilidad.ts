@@ -136,6 +136,18 @@ export function grupoEsPrivado(visibilidad: string | null | undefined): boolean 
 	return (visibilidad ?? 'publico') === 'privado';
 }
 
+// Posta pública: solo 'publica' muestra título en la tarjeta de compartir
+// (POST-22) y es visible sin sesión. Centraliza la comparación (PRIV-02).
+export function postaEsPublica(visibilidad: string | null | undefined): boolean {
+	return (visibilidad ?? 'publica') === 'publica';
+}
+
+// Posta de grupo: el nivel 'grupo' exige publicar con grupo_id presente.
+// Centraliza la comparación para validar al crear/editar (PRIV-03).
+export function postaEsDeGrupo(visibilidad: string | null | undefined): boolean {
+	return visibilidad === 'grupo';
+}
+
 // Perfil visible: publico siempre; seguidores solo seguidores/autor/admin; privado solo autor/admin.
 export async function perfilVisiblePara(visor: Visor | string | null, perfil: { id: string; visibilidad?: string | null }): Promise<boolean> {
 	const id = visorId(visor);

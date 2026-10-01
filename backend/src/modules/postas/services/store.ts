@@ -461,7 +461,8 @@ export async function crearPosta(
 		visibilidad = validarVisibilidad(defecto);
 	} else visibilidad = validarVisibilidad(visRaw);
 	// PRIV-03: grupo exige pertenecer a un grupo (grupo_id presente); si no, 400.
-	if (visibilidad === 'grupo' && !grupoId)
+	const { postaEsDeGrupo } = await import('../../privacidad/visibilidad.ts');
+	if (postaEsDeGrupo(visibilidad) && !grupoId)
 		throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: grupo pide publicar en un grupo', cause: { field: 'visibilidad' } });
 	let zone = raw.zone?.trim() || null;
 	if (!zone && raw.lat != null && raw.lng != null) {

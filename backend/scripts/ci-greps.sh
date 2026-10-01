@@ -39,10 +39,10 @@ test -z "$(grep -rn --include='*.ts' -E "=== *'(privado|solo_yo|publica)'|'(priv
 test -z "$(grep -rn --include='*.ts' -E 'visibilidad.{0,40}(===|!==)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'modules/privacidad/visibilidad.ts' | grep -v 'undefined' || true)"
 # POST-20: ningún listado de postas fuera de buscarPostas. Solo
 # buscar.ts lista (SELECT de filas + COUNT); el resto son accesos por
-# id (detalle, mensajes, resolver, borrar, reportes, moderación,
+# id (detalle, mensajes, resolver, borrar, editar, reportes, moderación,
 # autoria), conteos agregados del mapa (world/service.ts), exportación
 # de datos propios (privacidad/datos.ts), sugerencias de autocompletado
 # (world/sugerencias.ts: título top-4, sin paginado ni conteos),
 # base compartida del feed
 # (postas/services/store.ts: baseFeed la usa buscar.ts) e items de una posta.
-test -z "$(grep -rn --include='*.ts' '\.from(postas)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'modules/postas/services/buscar.ts' | grep -v 'modules/world/service.ts' | grep -v 'modules/privacidad/datos.ts' | grep -v 'modules/postas/services/autoria.ts' | grep -v 'modules/postas/services/resolver.ts' | grep -v 'modules/postas/services/reportes.ts' | grep -v 'modules/postas/services/mensajes.ts' | grep -v 'modules/postas/services/borrar.ts' | grep -v 'modules/admin/services/moderacion.ts' | grep -v 'modules/postas/services/store.ts' | grep -v 'modules/world/sugerencias.ts' | grep -v '\.from(postaItems)' || true)"
+test -z "$(grep -rn --include='*.ts' '\.from(postas)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'modules/postas/services/buscar.ts' | grep -v 'modules/world/service.ts' | grep -v 'modules/privacidad/datos.ts' | grep -v 'modules/postas/services/autoria.ts' | grep -v 'modules/postas/services/resolver.ts' | grep -v 'modules/postas/services/reportes.ts' | grep -v 'modules/postas/services/mensajes.ts' | grep -v 'modules/postas/services/editar.ts' | grep -v 'modules/postas/services/borrar.ts' | grep -v 'modules/admin/services/moderacion.ts' | grep -v 'modules/postas/services/store.ts' | grep -v 'modules/world/sugerencias.ts' | grep -v '\.from(postaItems)' || true)"
