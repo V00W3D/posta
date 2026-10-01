@@ -2539,16 +2539,16 @@ tipo: proceso
 alcance: Ext
 horas: 1
 depende_de: [MAPA-01, INFRA-05]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 90a9acc
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # MAPA-02 — Reserva y liberación de parcela
@@ -5282,16 +5282,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [SOC-02, PRIV-02]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 4fbd3c8
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # SOC-07 — Seguidores, seguidos y contadores
