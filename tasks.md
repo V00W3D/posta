@@ -12557,4 +12557,5 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`); el aut
 - [ ] **PREG-04** · DIS-02 fija micro en 11px pero DIS-08 exige mínimo 12px (micro=caption=0.75rem=12px): ¿micro queda en 11px o en 12px?
 - [ ] **PREG-05** · MAPA-06 dice "la cámara no sale de los límites de la grilla" pero la grilla procedural es infinita (sin tamaño definido): ¿qué límites acotan la cámara?
 - [ ] **PREG-06** · CA-UI-01-04 (`grep portada|MapaVivo` vacío) nunca puede pasar mientras exista la carátula de la carpeta académica (`features/carpeta/...portada...`, concepto distinto a la portada de visitantes ya eliminada): ¿se excluye `features/carpeta` del grep o se renombra el concepto de la carpeta?
+- [ ] **PREG-07** · UI-16 pide tabla de avisos por canal (app + email) pero el backend solo guarda un booleano por tipo y no hay envío por email: ¿se extiende el esquema de ajustes con preferencias por canal o la columna Email queda deshabilitada?
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->

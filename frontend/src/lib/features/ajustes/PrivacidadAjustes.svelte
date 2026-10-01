@@ -11,7 +11,6 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 
-	interface Avisos extends Record<string, boolean> {}
 	interface Ajustes {
 		cuenta_privada: boolean;
 		mensajes_de: 'todos' | 'seguidos' | 'nadie';
@@ -19,21 +18,8 @@
 		mostrar_foto: boolean;
 		mostrar_bio: boolean;
 		visibilidad_default: 'publica' | 'seguidores' | 'cercanos' | 'solo_yo';
-		avisos: Avisos;
-	}
-
-	const AVISOS_LABELS: Array<[string, string]> = [
-		['seguidor_nuevo', 'Nuevo seguidor'],
-		['solicitud_seguimiento', 'Solicitud de seguimiento'],
-		['solicitud_aceptada', 'Solicitud aceptada'],
-		['adhesion', 'Adhesiones'],
-		['mensaje_posta', 'Mensajes en mis postas'],
-		['mensaje_directo', 'Mensajes directos'],
-		['resuelta', 'Posta resuelta'],
-		['invitacion_grupo', 'Invitación a grupo'],
-		['solicitud_grupo', 'Solicitud de grupo'],
-		['moderacion', 'Moderación']
-	];
+		avisos: Record<string, boolean>;
+	};
 
 	let ajustes = $state<Ajustes | null>(null);
 	let cargando = $state(true);
@@ -104,15 +90,7 @@
 					<option value="solo_yo">Solo yo</option>
 				</select>
 			</label>
-			<fieldset class="flex flex-col gap-1">
-				<legend class="font-bold">Avisos que recibís</legend>
-				{#each AVISOS_LABELS as [clave, titulo] (clave)}
-					<label class="flex items-center gap-2">
-						<input type="checkbox" role="switch" aria-checked={!!ajustes.avisos[clave]} bind:checked={ajustes.avisos[clave]} />
-						{titulo}
-					</label>
-				{/each}
-			</fieldset>
+			<p class="text-body text-ink-600">Los avisos se configuran en <a class="underline" href="/ajustes/avisos">Avisos</a>.</p>
 			{#if error}<p role="alert" class="text-body text-red-700">{error}</p>{/if}
 			<div><Button onclick={guardar} disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar'}</Button></div>
 		</div>
