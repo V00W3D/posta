@@ -861,16 +861,16 @@ tipo: infraestructura
 alcance: TFI
 horas: 1
 depende_de: []
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-09-30
   doing: 2026-09-30
-  done:
+  done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 3e348e1
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # FUND-14 — Migraciones y control de drift
@@ -1431,16 +1431,16 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [AUTH-03]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-09-30
   doing: 2026-09-30
-  done:
+  done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 13c22ec
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # AUTH-07 — Cerrar sesión
