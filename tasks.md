@@ -7335,16 +7335,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [INFRA-12]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 2871350
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # INFRA-13 — Métricas y salud
@@ -12555,4 +12555,5 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`); el aut
 - [ ] **PREG-02** · GRUP-06 lista el rol `moderador` pero el código solo tiene `owner/admin/miembro` (fundador=owner): ¿se agrega `moderador` con migración o se enmienda la card?
 - [ ] **PREG-03** · MOD-01 dice `objeto_tipo: usuario` pero el código/shared usan `perfil`: ¿se enmienda la card a `perfil` o se agrega alias `usuario`?
 - [ ] **PREG-04** · DIS-02 fija micro en 11px pero DIS-08 exige mínimo 12px (micro=caption=0.75rem=12px): ¿micro queda en 11px o en 12px?
+- [ ] **PREG-05** · MAPA-06 dice "la cámara no sale de los límites de la grilla" pero la grilla procedural es infinita (sin tamaño definido): ¿qué límites acotan la cámara?
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->
