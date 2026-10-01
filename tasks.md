@@ -1905,7 +1905,7 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [AUTH-08]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-09-30
@@ -2296,16 +2296,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [PERF-02]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-09-30
   doing: 2026-09-30
-  done:
+  done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 5d5f044
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # PERF-04 — Atributos del perfil
