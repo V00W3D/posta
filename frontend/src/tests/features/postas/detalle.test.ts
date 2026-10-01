@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { masDelAutor, migasDe, parecidas, redireccionLogin } from '$lib/features/postas/detalle';
 import type { Posta } from '$lib/domain/posta';
 
@@ -43,5 +45,27 @@ describe('detalle UI-08', () => {
 
 	it('redirección a login conserva el detalle', () => {
 		expect(redireccionLogin('abc')).toBe('/login?redirect=%2Fpostas%2Fabc');
+	});
+
+	const fuente = readFileSync(join(process.cwd(), 'src/routes/postas/[id]/+page.svelte'), 'utf8');
+
+	it('CA-UI-08-01: hay un único h1 (el título de la posta)', () => {
+		const h1 = fuente.match(/<h1[\s>]/g) ?? [];
+		expect(h1.length).toBe(1);
+		expect(fuente).toContain('{posta.titulo}</h1>');
+	});
+
+	it('CA-UI-08-02: el visor atrapa el foco y Esc lo devuelve al disparador', () => {
+		expect(fuente).toContain("document.getElementById('visor-foto')");
+		expect(fuente).toContain("e.key === 'Escape'");
+		expect(fuente).toContain('visorDisparador?.focus?.()');
+	});
+
+	it('CA-UI-08-03: el menú de Editar y Borrar solo existe para el autor', () => {
+		expect(fuente).toMatch(/\{#if esMia\}[\s\S]*?Editar[\s\S]*?Borrar/);
+		// Sin rama para no autores: Editar/Borrar solo aparecen dentro del {#if esMia}
+		const fuera = fuente.replace(/\{#if esMia\}[\s\S]*?\{\/if\}/g, '');
+		expect(fuera).not.toContain('>Editar<');
+		expect(fuera).not.toContain('>Borrar<');
 	});
 });

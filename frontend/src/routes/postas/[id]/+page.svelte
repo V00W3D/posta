@@ -251,7 +251,6 @@
 		<div class="flex flex-wrap items-center justify-between gap-2">
 			<nav class="flex min-h-[44px] flex-wrap items-center gap-2 text-body" aria-label="Migas de pan">
 				<Button variant="ghost" size="sm" onclick={() => history.back()}><Icono nombre="ArrowLeft" /> Volver</Button>
-				<span class="text-ink-600" aria-hidden="true">·</span>
 				{#each migas as miga, i}
 					{#if i < migas.length - 1}
 						<a class="text-ink-600 hover:text-ink-900" href="/feed">{miga}</a>
@@ -438,7 +437,7 @@
 				{:else}
 					<ul class="mt-2 flex flex-col gap-2">
 						{#each masAutor as r}
-							<li><a class="block border border-ink-200 bg-paper p-3 text-body hover:border-brand" href="/postas/{r.id}">{r.titulo}</a></li>
+							<li><a class="block" href="/postas/{r.id}" aria-label="Ver {r.titulo}"><Papelito posta={r} tamano="mini" /></a></li>
 						{/each}
 					</ul>
 				{/if}
@@ -450,7 +449,7 @@
 				{:else}
 					<ul class="mt-2 flex flex-col gap-2">
 						{#each similares as r}
-							<li><a class="block border border-ink-200 bg-paper p-3 text-body hover:border-brand" href="/postas/{r.id}">{r.titulo}</a></li>
+							<li><a class="block" href="/postas/{r.id}" aria-label="Ver {r.titulo}"><Papelito posta={r} tamano="mini" /></a></li>
 						{/each}
 					</ul>
 				{/if}

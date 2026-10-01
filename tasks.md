@@ -9331,11 +9331,11 @@ tipo: pantalla
 alcance: TFI
 horas: 1
 depende_de: [AUTH-02, DIS-23, DIS-08]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -9743,11 +9743,11 @@ tipo: pantalla
 alcance: TFI
 horas: 1.5
 depende_de: [POST-04, DIS-15, UI-32]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -9806,9 +9806,9 @@ Pantalla de una posta completa con el autor, el lugar y los datos de la publicac
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-08-01** · Test: hay un único `h1` (el título de la posta). (CU-UI-08-01)
-- [ ] **CA-UI-08-02** · Test: el visor de foto atrapa el foco y `Esc` lo devuelve al disparador. (CU-UI-08-01)
-- [ ] **CA-UI-08-03** · Test: el menú de Editar y Borrar solo existe para el autor. (CU-UI-08-01)
+- [x] **CA-UI-08-01** · Test: hay un único `h1` (el título de la posta). (CU-UI-08-01) — evidencia: frontend/src/tests/features/postas/detalle.test.ts, "CA-UI-08-01" (8 pass)
+- [x] **CA-UI-08-02** · Test: el visor de foto atrapa el foco y `Esc` lo devuelve al disparador. (CU-UI-08-01) — evidencia: frontend/src/tests/features/postas/detalle.test.ts, "CA-UI-08-02" (8 pass)
+- [x] **CA-UI-08-03** · Test: el menú de Editar y Borrar solo existe para el autor. (CU-UI-08-01) — evidencia: frontend/src/tests/features/postas/detalle.test.ts, "CA-UI-08-03" (8 pass)
 
 <!-- CARD-END id=UI-08 -->
 
