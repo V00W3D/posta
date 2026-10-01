@@ -2015,16 +2015,16 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [AUTH-03, MAPA-02]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: f526f63
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # AUTH-17 — Dar de baja mi cuenta
@@ -7539,16 +7539,16 @@ tipo: cliente
 alcance: Ext
 horas: 1
 depende_de: [LEG-01]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-10-01
   doing: 2026-10-01
-  done:
+  done: 2026-10-01
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: a7cac28
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # LEG-02 — Reaceptación ante una versión nueva
