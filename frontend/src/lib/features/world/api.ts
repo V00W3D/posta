@@ -295,17 +295,17 @@ export const worldApi = {
 			`/usuarios/${encodeURIComponent(username)}/contadores`
 		),
 
-	/** Mis solicitudes de seguimiento pendientes (sin PRIV-02: vacía estable). */
+	/** Mis solicitudes de seguimiento pendientes (ruta canónica SOC-03: GET /me/solicitudes). */
 	misSolicitudes: (): Promise<{ estado: string; pendientes: Array<{ username: string }> }> =>
-		http.get<{ estado: string; pendientes: Array<{ username: string }> }>('/solicitudes'),
+		http.get<{ estado: string; pendientes: Array<{ username: string }> }>('/me/solicitudes'),
 
 	/** Aceptar una solicitud de seguimiento (solo yo; actualiza contadores). */
 	aceptarSolicitud: (username: string): Promise<{ estado: string }> =>
-		http.post<{ estado: string }>(`/solicitudes/${encodeURIComponent(username)}/aceptar`, {}),
+		http.post<{ estado: string }>(`/me/solicitudes/${encodeURIComponent(username)}/aceptar`, {}),
 
 	/** Rechazar una solicitud de seguimiento (solo yo; idempotente). */
 	rechazarSolicitud: (username: string): Promise<void> =>
-		http.post(`/solicitudes/${encodeURIComponent(username)}/rechazar`, {}),
+		http.post(`/me/solicitudes/${encodeURIComponent(username)}/rechazar`, {}),
 
 	/** Marcar a un usuario como cercano (requiere seguirlo). */
 	marcarCercano: (username: string): Promise<{ estado: string; cercano: boolean }> =>

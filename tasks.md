@@ -11097,7 +11097,7 @@ Lista de personas que quieren seguirme con **Aceptar** y **Rechazar**.
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-27-01** · Test: aceptar y rechazar actualizan el contador sin recargar. (CU-UI-27-01)
+- [x] **CA-UI-27-01** · Test: aceptar y rechazar actualizan el contador sin recargar. (CU-UI-27-01) — evidencia: frontend/src/tests/ui27-solicitudes.test.ts (4 tests: quitarResuelta baja el total, canónica GET+POST /me/solicitudes, onconteo sin recargar, botones Aceptar/Rechazar)
 
 <!-- CARD-END id=UI-27 -->
 

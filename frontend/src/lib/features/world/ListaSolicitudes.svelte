@@ -6,6 +6,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { worldApi } from '$lib/features/world/api';
+	import { quitarResuelta } from '$lib/features/world/solicitudes';
 	import FilaRed from '$lib/features/world/FilaRed.svelte';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
 
@@ -35,7 +36,7 @@
 	}
 
 	function resuelta(username: string) {
-		pendientes = pendientes.filter((u) => u !== username);
+		pendientes = quitarResuelta(pendientes, username);
 		onconteo?.(pendientes.length);
 	}
 

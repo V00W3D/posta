@@ -20,7 +20,7 @@
 
 <main class="mx-auto w-full max-w-xl px-3 py-4">
 	<h1 class="font-display text-xl font-bold text-ink-900">
-		Solicitudes{#if total > 0} ({total}){/if}
+		SOLICITUDES{#if total > 0} ({total}){/if}
 	</h1>
 	<div class="mt-3">
 		<ListaSolicitudes onconteo={(n) => (total = n)} />
