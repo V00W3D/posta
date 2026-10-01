@@ -4474,7 +4474,7 @@ Lista paginada, más recientes primero, omitiendo postas borradas, vencidas o no
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-14-01** · Test: una posta borrada no aparece en la lista. (CU-POST-14-01)
+- [x] **CA-POST-14-01** · Test: una posta borrada no aparece en la lista. (CU-POST-14-01) — evidencia: backend/tests/post14-guardados.test.ts "CA-POST-14-01" (borrada/vencida/no-visible fuera, solo propias, orden por guardado desc, paginado con headers; 1 pass con TEST_PG_DB=posta_test)
 
 <!-- CARD-END id=POST-14 -->
 

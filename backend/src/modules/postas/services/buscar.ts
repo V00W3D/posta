@@ -101,9 +101,11 @@ export async function buscarPostas(
 	const tieneFiltroAtributo = !!(f.atributoClave?.trim());
 	const ordenVencen = f.orden === 'vencen-pronto' || f.orden === 'vencen_pronto';
 	const ordenSql =
-		ordenVencen
-			? sql`"postas"."expires_at" ASC NULLS LAST, "postas"."created_at" DESC`
-			: sql`"postas"."created_at" DESC`;
+		f.guardadasPor
+			? sql`"posta_interacciones"."created_at" DESC`
+			: ordenVencen
+				? sql`"postas"."expires_at" ASC NULLS LAST, "postas"."created_at" DESC`
+				: sql`"postas"."created_at" DESC`;
 	const condsFinal = [filtro];
 	if (f.guardadasPor) condsFinal.push(eq(postaInteracciones.userId, f.guardadasPor));
 	if (tieneFiltroAtributo) {
