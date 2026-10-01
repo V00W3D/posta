@@ -10,12 +10,24 @@ import { guardarPosta, quitarGuardado } from '../services/guardados.ts';
 import { buscarPostas } from '../services/buscar.ts';
 import { postaActivaPorId } from '../services/store.ts';
 
-// POST /postas/:id/guardar: idempotente (201 nuevo, 200 ya guardada); 404 si la posta no está.
+// POST /postas/:id/guardar: idempotente (201 nuevo, 200 ya guardada); 404 si la posta no está
+// o no es visible (PRIV-01: puedeVer; sin oráculo). No notifica al autor.
 export const guardarHandler = handler({
 	params: UuidParam,
 	handler: async (c, { params }) => {
 		const me = usuarioDe(c);
-		if (!(await postaActivaPorId(params.id))) throw new HTTPException(404, { message: 'No encontrado' });
+		const r = await postaActivaPorId(params.id);
+		if (!r) throw new HTTPException(404, { message: 'No encontrado' });
+		const { puedeVer } = await import('../../privacidad/visibilidad.ts');
+		const row = r as unknown as Record<string, string | null>;
+		const ok = await puedeVer({ id: me.userId, rol: me.rol }, {
+			authorId: String(row.author_id),
+			visibilidad: (row.visibilidad as string) ?? 'publica',
+			grupoId: (row.grupo_id as string) ?? null,
+			autorVisibilidad: (row.autor_visibilidad as string) ?? 'publico',
+			grupoVisibilidad: (row.grupo_visibilidad as string) ?? 'publico'
+		});
+		if (!ok) throw new HTTPException(404, { message: 'No encontrado' });
 		const nuevo = await guardarPosta(me.userId, params.id);
 		return c.json({ guardada: true }, nuevo ? 201 : 200);
 	}

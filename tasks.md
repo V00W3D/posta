@@ -4162,11 +4162,11 @@ tipo: proceso
 alcance: TFI
 horas: 0.5
 depende_de: [POST-03, INFRA-05]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -4377,11 +4377,11 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [FUND-16]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -4423,7 +4423,7 @@ Guardar es una interacción privada: no avisa al autor.
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-13-01** · Test: idempotencia y conteo visible solo al autor. (CU-POST-13-01)
+- [x] **CA-POST-13-01** · Test: idempotencia y conteo visible solo al autor. (CU-POST-13-01) — evidencia: backend/tests/post13-guardar.test.ts, prueba "CA-POST-13-01" (201/200, DELETE 204×2, feed n_guardados 1 autor/0 resto, solo_yo→404 idéntico a inexistente sin request_id, cero notificaciones; fix: guardarHandler ahora chequea puedeVer en backend/src/modules/postas/controllers/guardados.ts)
 
 <!-- CARD-END id=POST-13 -->
 
