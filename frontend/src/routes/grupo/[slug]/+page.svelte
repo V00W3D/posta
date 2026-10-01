@@ -380,7 +380,7 @@
 													{cargandoMas ? 'Cargando…' : 'Ver más papelitos'}
 												</Button>
 											{:else}
-												<p class="text-caption text-ink-600">Ya viste todo</p>
+												<p class="text-caption text-ink-600">Ya viste todo por hoy</p>
 											{/if}
 										</div>
 									{/if}
@@ -395,6 +395,9 @@
 										<ul class="flex flex-col gap-2">
 											{#each miembros as m (m.username)}
 												<li class="flex flex-wrap items-center gap-2 rounded-md border border-ink-200 bg-paper-raised px-3 py-2 text-body">
+													<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink-900 font-bold text-caption text-white" aria-hidden="true">
+														{m.username.trim().charAt(0).toUpperCase()}
+													</span>
 													<span class="font-bold">{m.username}</span>
 													<span class="rounded-full bg-ink-100 px-2 py-0.5 text-caption font-bold text-ink-700">{etiquetaRol(m.rol)}</span>
 													{#if gestiono && m.username !== session.username && m.estado === 'activo'}
@@ -481,7 +484,7 @@
 						<!-- CD: caja del grupo + destacados -->
 						<aside class="mt-6 flex flex-col gap-3 lg:mt-0" aria-label="Caja y datos del grupo">
 							<section class="rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="La caja del grupo">
-								<h2 class="font-display text-lg font-bold text-ink-900">La caja del grupo</h2>
+								<h2 class="font-display text-lg font-bold text-ink-900">Su lugar en el mapa</h2>
 								{#if grupo.plot}
 									<svg viewBox="0 0 320 200" class="mt-2 h-[200px] w-full rounded-md border border-ink-200 bg-paper" role="img" aria-label="Recorte del mapa con la caja de {grupo.nombre}">
 										{#each Array.from({ length: 40 }) as _, i}
@@ -496,12 +499,20 @@
 										class="mt-2 min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
 										onclick={() => goto(`/mapa?q=${encodeURIComponent(grupo?.slug ?? slug)}`)}
 									>
-										Ver en la ciudad
+										Ver en el mapa
 									</button>
 								{:else}
 									<p class="mt-2 text-body text-ink-600">Todavía no tiene caja asignada.</p>
 								{/if}
 							</section>
+							{#if (grupo.atributos ?? []).some((a) => a.clave.toLowerCase() === 'reglas' && a.valor.trim())}
+								<section class="rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="Reglas del grupo">
+									<h2 class="font-display text-lg font-bold text-ink-900">Reglas</h2>
+									<p class="mt-1 text-body break-words whitespace-pre-line text-ink-700">
+										{(grupo.atributos ?? []).find((a) => a.clave.toLowerCase() === 'reglas')?.valor.trim()}
+									</p>
+								</section>
+							{/if}
 							{#if destacados.length > 0}
 								<section class="rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="Miembros destacados">
 									<h2 class="font-display text-lg font-bold text-ink-900">Miembros</h2>

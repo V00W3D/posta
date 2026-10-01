@@ -10741,11 +10741,11 @@ tipo: pantalla
 alcance: Ext
 horas: 1
 depende_de: [POST-14, DIS-15]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -10792,8 +10792,8 @@ Rejilla de papelitos guardados con filtro por categoría.
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-22-01** · Test: quitar muestra «Deshacer» durante 5 s. (CU-UI-22-01)
-- [ ] **CA-UI-22-02** · Test: las postas borradas o no visibles no aparecen, salvo la tarjeta gris. (CU-UI-22-01)
+- [x] **CA-UI-22-01** · Test: quitar muestra «Deshacer» durante 5 s. (CU-UI-22-01) — evidencia: frontend/src/routes/guardados/guardados.test.ts, bloque "quitadas" (DESHACER_MS=5000, quitarDeLista, reponerEnIndice); aviso con Deshacer en +page.svelte
+- [x] **CA-UI-22-02** · Test: las postas borradas o no visibles no aparecen, salvo la tarjeta gris. (CU-UI-22-01) — evidencia: frontend/src/routes/guardados/guardados.test.ts, bloque "tarjeta gris" (esGris); tarjeta gris «Este papelito ya no está» con Quitar en +page.svelte
 
 <!-- CARD-END id=UI-22 -->
 
@@ -10806,11 +10806,11 @@ tipo: pantalla
 alcance: TFI
 horas: 1
 depende_de: [GRUP-01, GRUP-04, GRUP-08, DIS-15, DIS-09, UI-32]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -10861,7 +10861,7 @@ Página de un grupo con cabecera, pestañas de postas y miembros, y su lugar en 
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-23-01** · Test: los botones de administración no existen para quien no tiene permiso. (CU-UI-23-01)
+- [x] **CA-UI-23-01** · Test: los botones de administración no existen para quien no tiene permiso. (CU-UI-23-01) — evidencia: frontend/src/routes/grupos/grupoUi.test.ts, bloque "CA-UI-23-01" (puedeGestionar falso para null/miembro/moderador/solicitud/invitado; la página monta Administrar/gestión solo bajo {#if gestiono}); `bun run verify` en verde 01/10/2026
 
 <!-- CARD-END id=UI-23 -->
 

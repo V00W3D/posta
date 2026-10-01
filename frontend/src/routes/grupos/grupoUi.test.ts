@@ -66,3 +66,17 @@ describe('etiquetaAccionPrincipal', () => {
 		expect(etiquetaAccionPrincipal({ rol: 'miembro', estado: 'activo' })).toBe('Miembro');
 	});
 });
+
+describe('CA-UI-23-01 · sin permiso no hay gestión en el DOM', () => {
+	it('el predicado que monta la gestión es falso para todo vínculo sin permiso', () => {
+		// La página monta "Administrar"/gestión solo bajo {#if gestiono}
+		// donde gestiono = puedeGestionar(membresia, esAdminSitio).
+		expect(puedeGestionar(null, false)).toBe(false);
+		expect(puedeGestionar({ rol: 'miembro', estado: 'activo' }, false)).toBe(false);
+		expect(puedeGestionar({ rol: 'moderador', estado: 'activo' }, false)).toBe(false);
+		expect(puedeGestionar({ rol: 'owner', estado: 'solicitud' }, false)).toBe(false);
+		expect(puedeGestionar({ rol: 'owner', estado: 'invitado' }, false)).toBe(false);
+		expect(puedeGestionar({ rol: 'owner', estado: 'activo' }, false)).toBe(true);
+		expect(puedeGestionar({ rol: 'admin', estado: 'activo' }, false)).toBe(true);
+	});
+});
