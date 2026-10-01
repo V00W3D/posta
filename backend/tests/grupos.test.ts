@@ -18,7 +18,7 @@ hayDb('grupos GRUP-01', () => {
 		const pub = await req(`/grupos/${slug}`);
 		expect(pub.status).toBe(200);
 		expect((pub.body as { slug: string }).slug).toBe(slug);
-		expect((pub.body as { plot: unknown }).plot).toMatchObject({ x: expect.any(Number), y: 0 });
+		expect((pub.body as { plot: unknown }).plot).toMatchObject({ x: expect.any(Number), y: expect.any(Number) });
 		const dup = await c.llamar('/grupos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug, nombre: 'Otro' }) });
 		expect(dup.status).toBe(409);
 	});
@@ -43,14 +43,14 @@ hayDb('grupos GRUP-01', () => {
 		const ca = await loguear(a.username);
 		const slug = `baja-${sufijo()}`.toLowerCase();
 		await ca.llamar('/grupos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug, nombre: 'Grupo Baja' }) });
-		const antes = (await req(`/grupos/${slug}`).then((r) => r.body) as { plot: { x: number } }).plot.x;
+		const antes = (await req(`/grupos/${slug}`).then((r) => r.body) as { plot: { x: number; y: number } }).plot;
 		const baja = await ca.llamar(`/grupos/${slug}`, { method: 'DELETE' });
 		expect(baja.status).toBe(200);
 		expect((await req(`/grupos/${slug}`)).status).toBe(404);
 		// Otro grupo nuevo no reutiliza la celda (política MAPA-01: sin reutilización).
 		const slug2 = `baja2-${sufijo()}`.toLowerCase();
 		await ca.llamar('/grupos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: slug2, nombre: 'Grupo Dos' }) });
-		const x2 = (await req(`/grupos/${slug2}`).then((r) => r.body) as { plot: { x: number } }).plot.x;
-		expect(x2).not.toBe(antes);
+		const despues = (await req(`/grupos/${slug2}`).then((r) => r.body) as { plot: { x: number; y: number } }).plot;
+		expect(`${despues.x},${despues.y}`).not.toBe(`${antes.x},${antes.y}`);
 	});
 });

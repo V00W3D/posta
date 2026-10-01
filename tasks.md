@@ -1033,16 +1033,16 @@ tipo: api
 alcance: TFI
 horas: 1.5
 depende_de: [FUND-01, FUND-02, FUND-03, FUND-04, FUND-11, MAPA-01]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-09-30
   doing: 2026-09-30
-  done:
+  done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 017b77b
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # AUTH-01 — Registrar una cuenta (API)
@@ -1112,16 +1112,16 @@ tipo: api
 alcance: TFI
 horas: 1.5
 depende_de: [FUND-01, FUND-02, FUND-11]
-estado: Doing
+estado: Done
 fechas:
   backlog: 2026-09-30
   todo: 2026-09-30
   doing: 2026-09-30
-  done:
+  done: 2026-09-30
 cierre:
-  commit:
-  ci_verde:
-  no_verificado:
+  commit: 83447c9
+  ci_verde: si
+  no_verificado: nada
 ---
 
 # AUTH-02 — Iniciar sesión (API y cookie)
