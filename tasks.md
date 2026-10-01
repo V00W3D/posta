@@ -2075,11 +2075,11 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [AUTH-17]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -2112,7 +2112,7 @@ Si la persona inicia sesión dentro de los 30 días posteriores a la baja volunt
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-18-01** · Test: dentro del plazo restaura; pasado el plazo no. (CU-AUTH-18-01)
+- [x] **CA-AUTH-18-01** · Test: dentro del plazo restaura; pasado el plazo no. (CU-AUTH-18-01) — evidencia: backend/tests/auth18-restaurar.test.ts "CA-AUTH-18-01" (dentro: login 200 + restaurada:true + deleted=false + perfil 200; fuera 31d: 401 genérico + sigue deleted; 2 pass con TEST_PG_DB=posta_test)
 
 <!-- CARD-END id=AUTH-18 -->
 
@@ -6755,11 +6755,11 @@ tipo: infraestructura
 alcance: Ext
 horas: 1
 depende_de: [INFRA-01, INFRA-04]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
