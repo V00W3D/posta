@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AJUSTES_SECCIONES, moverSeccion, redirectLogin, filtrarSecciones } from '$lib/features/ajustes/secciones';
+import { readFileSync } from 'node:fs';
+import { AJUSTES_SECCIONES, moverSeccion, redirectLogin, filtrarSecciones, urlSeccion } from '$lib/features/ajustes/secciones';
 
 describe('ajustes', () => {
 	it('tiene las ocho secciones en orden con zona peligrosa última', () => {
@@ -32,5 +33,26 @@ describe('ajustes', () => {
 		expect(filtrarSecciones('telefono').map((s) => s.id)).toContain('seguridad');
 		expect(filtrarSecciones('baja').map((s) => s.id)).toContain('peligrosa');
 		expect(filtrarSecciones('zzz')).toEqual([]);
+	});
+	it('CA-UI-13-01 · cada sección es una URL enlazable', () => {
+		expect(AJUSTES_SECCIONES.map((s) => urlSeccion(s.id))).toEqual([
+			'/ajustes',
+			'/ajustes/seguridad',
+			'/ajustes/privacidad',
+			'/ajustes/avisos',
+			'/ajustes/bloqueados',
+			'/ajustes/apariencia',
+			'/ajustes/datos',
+			'/ajustes/peligrosa'
+		]);
+		const shell = readFileSync('src/lib/features/ajustes/AjustesShell.svelte', 'utf8');
+		expect(shell).toContain('urlSeccion');
+	});
+	it('CA-UI-13-02 · ajustes y perfil usan el mismo ListaAtributos, no una copia', () => {
+		const shell = readFileSync('src/lib/features/ajustes/AjustesShell.svelte', 'utf8');
+		const perfil = readFileSync('src/routes/user/[username]/+page.svelte', 'utf8');
+		expect(shell).toContain('$lib/features/world/ListaAtributos.svelte');
+		expect(perfil).toContain('$lib/features/world/ListaAtributos.svelte');
+		expect(shell).not.toMatch(/<dl[^>]*aria-label="Sobre mí"/);
 	});
 });

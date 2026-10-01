@@ -1,7 +1,7 @@
 // TYPE: Contract
 // ROLE: Secciones y reglas de navegación de /ajustes
 // RESPONSIBILITY: Catálogo único de secciones de ajustes y su movimiento por teclado
-// DEFINED: AJUSTES_SECCIONES, moverSeccion, redirectLogin, filtrarSecciones, AYUDA_AJUSTES, APP_VERSION
+// DEFINED: AJUSTES_SECCIONES, moverSeccion, redirectLogin, urlSeccion, filtrarSecciones, AYUDA_AJUSTES, APP_VERSION
 
 /** Sección de /ajustes. Id coincide con la URL (/ajustes/privacidad). */
 export interface AjusteSeccion {
@@ -58,6 +58,11 @@ export function moverSeccion(actual: number, delta: 1 | -1, total: number): numb
 export function redirectLogin(listo: boolean, autenticado: boolean, destino = '/ajustes'): string | null {
 	if (!listo) return null;
 	return autenticado ? null : `/login?redirect=${destino}`;
+}
+
+/** Propósito: URL enlazable de cada sección (/ajustes o /ajustes/:id). */
+export function urlSeccion(id: AjusteSeccionId): string {
+	return id === 'perfil' ? '/ajustes' : `/ajustes/${id}`;
 }
 
 /** Propósito: filtra secciones por el buscador (título + claves, sin tildes). */

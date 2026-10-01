@@ -8,6 +8,9 @@
 	import { browser } from '$app/environment';
 	import EditarPerfil from '$lib/features/world/EditarPerfil.svelte';
 	import MisDatos from '$lib/features/world/MisDatos.svelte';
+	import ListaAtributos from '$lib/features/world/ListaAtributos.svelte';
+	import { createResource } from '$lib/core/async.svelte';
+	import { worldApi } from '$lib/features/world/api';
 	import PrivacidadAjustes from '$lib/features/ajustes/PrivacidadAjustes.svelte';
 	import SeguridadResumen from '$lib/features/ajustes/SeguridadResumen.svelte';
 	import AparienciaAjustes from '$lib/features/ajustes/AparienciaAjustes.svelte';
@@ -20,6 +23,7 @@
 		APP_VERSION,
 		filtrarSecciones,
 		moverSeccion,
+		urlSeccion,
 		type AjusteSeccionId
 	} from '$lib/features/ajustes/secciones';
 
@@ -28,13 +32,15 @@
 	let q = $state('');
 	let datosAbiertos = $state(false);
 	let sucio = $derived(datosAbiertos);
+	// Vista previa de lectura: usa el mismo ListaAtributos que el perfil (UI-13).
+	const previos = createResource(worldApi.misAtributos);
 
 	const visibles = $derived(filtrarSecciones(q));
 	const ayuda = $derived(AYUDA_AJUSTES[seccion]);
 	const indice = $derived(AJUSTES_SECCIONES.findIndex((s) => s.id === seccion));
 
 	function ir(id: AjusteSeccionId) {
-		void goto(id === 'perfil' ? '/ajustes' : `/ajustes/${id}`);
+		void goto(urlSeccion(id));
 	}
 
 	// Propósito: teclado entre secciones (←/→ e Inicio/Fin) sin salir del tablist.
@@ -110,7 +116,7 @@
 						role="tab"
 						aria-selected={seccion === s.id}
 						aria-controls="panel-ajuste"
-						href={s.id === 'perfil' ? '/ajustes' : `/ajustes/${s.id}`}
+						href={urlSeccion(s.id)}
 						class="flex min-h-[56px] items-center justify-between rounded-md border-l-[3px] px-3 py-2 text-body font-bold {seccion === s.id
 							? 'border-brand bg-brand-soft text-ink-900'
 							: 'border-transparent text-ink-700'} {s.peligro ? 'mt-4 text-red-700' : ''}"
@@ -137,8 +143,12 @@
 						<h2 class="font-display text-lg font-bold text-ink-900">Mis datos del mapa</h2>
 						<p class="mt-1 text-body text-ink-600">Tus pares clave–valor visibles en el mapa.</p>
 						<div class="mt-2">
-							<Button variant="secondary" onclick={() => (datosAbiertos = true)}>Editar mis datos</Button>
+							<Button variant="secondary" onclick={() => { datosAbiertos = true; previos.load(); }}>Editar mis datos</Button>
 						</div>
+						{#if previos.data && previos.data.filter((a) => a.visible).length > 0}
+							<h3 class="mt-4 font-display text-base font-bold text-ink-900">Cómo se ve</h3>
+							<div class="mt-2"><ListaAtributos atributos={previos.data.filter((a) => a.visible)} etiqueta="Vista previa de tus datos" /></div>
+						{/if}
 					</section>
 					<MisDatos open={datosAbiertos} onclose={() => (datosAbiertos = false)} onguardado={() => (datosAbiertos = false)} />
 				{:else if seccion === 'seguridad'}

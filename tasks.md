@@ -10245,8 +10245,8 @@ Edición de foto, biografía (contador /280), nombres y atributos con interrupto
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-13-01** · Test: cada sección es una URL enlazable. (CU-UI-13-01)
-- [ ] **CA-UI-13-02** · Test: la sección de atributos usa el mismo componente que el perfil, no una copia. (CU-UI-13-01)
+- [x] **CA-UI-13-01** · Test: cada sección es una URL enlazable. (CU-UI-13-01) — evidencia: frontend/src/tests/features/ajustes.test.ts, prueba "CA-UI-13-01" (urlSeccion cubre las 8 secciones; AjustesShell usa urlSeccion en menú y navegación)
+- [x] **CA-UI-13-02** · Test: la sección de atributos usa el mismo componente que el perfil, no una copia. (CU-UI-13-01) — evidencia: frontend/src/tests/features/ajustes.test.ts, prueba "CA-UI-13-02" (AjustesShell y /user/[username] importan ListaAtributos; vista previa "Cómo se ve" en ajustes)
 
 <!-- CARD-END id=UI-13 -->
 

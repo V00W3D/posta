@@ -15,6 +15,7 @@
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import EmpresaBadge from '$lib/features/world/EmpresaBadge.svelte';
 	import EmpresaTienda from '$lib/features/world/EmpresaTienda.svelte';
+	import ListaAtributos from '$lib/features/world/ListaAtributos.svelte';
 	import VerificadoBadge from '$lib/features/world/VerificadoBadge.svelte';
 	import BotonSeguir from '$lib/features/world/BotonSeguir.svelte';
 	import RedModal from '$lib/features/world/RedModal.svelte';
@@ -374,14 +375,7 @@
 										<EmpresaTienda atributos={perfil.atributos} />
 									{/if}
 									{#if perfil.atributos.length > 0}
-										<dl class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="Sobre mí">
-											{#each perfil.atributos as a (a.clave)}
-												<div class="flex gap-2 border-b border-ink-200 py-2 last:border-0">
-													<dt class="w-32 shrink-0 font-bold break-words text-body text-ink-900">{a.clave}</dt>
-													<dd class="min-w-0 flex-1 break-words text-body text-ink-700">{a.valor}</dd>
-												</div>
-											{/each}
-										</dl>
+										<div class="mt-3"><ListaAtributos atributos={perfil.atributos} /></div>
 									{:else if !esEmpresa}
 										<p class="mt-3 text-center text-body text-ink-600">@{perfil.username} no contó nada todavía.</p>
 									{/if}
