@@ -1,6 +1,6 @@
 // TYPE: Functional
-// ROLE: Exportación de datos propios (PRIV-03): armar el JSON descargable.
-// RESPONSIBILITY: Pedir la copia con clave y servirla por enlace de 24 h atado al usuario.
+// ROLE: Exportación de datos propios (PRIV-05): armar el JSON descargable.
+// RESPONSIBILITY: Pedir la copia con clave, avisar que está lista y servirla por enlace de 24 h de un solo uso atado al usuario.
 // MAIN OPERATION: pedirDatos verifica clave y emite token datos_export; descargarDatos valida y devuelve el JSON.
 
 import { and, desc, eq, gt, sql } from 'drizzle-orm';
@@ -16,7 +16,7 @@ import {
 	users,
 	vinculos
 } from '../../schema.ts';
-import { buscarLargo, emitir } from '../auth/services/tokens.ts';
+import { buscarLargo, consumir, emitir } from '../auth/services/tokens.ts';
 
 const DIA_SECS = 24 * 60 * 60;
 
@@ -56,11 +56,18 @@ export async function pedirDatos(userId: string, password: string): Promise<{ to
 		ttlSecs: DIA_SECS,
 		payload: JSON.stringify(datos)
 	});
+	// PRIV-05 paso 2 del flujo: la copia queda lista al momento y se avisa
+	// en la bandeja propia (best-effort: si el aviso falla, el enlace vale igual).
+	try {
+		const { notificar } = await import('../social/notificaciones.ts');
+		await notificar({ destinatario: userId, tipo: 'datos_listos' });
+	} catch { /* el enlace ya quedó */ }
 	return { token: emitido.crudo, expiraEnSecs: DIA_SECS };
 }
 
 // Sirve la copia: el token debe ser datos_export vigente del mismo usuario
-// (sesión exigida en la ruta). Vencido, ajeno o inexistente → 404 sin oráculo.
+// (sesión exigida en la ruta). Enlace de un solo uso: al descargar se marca
+// usado y un segundo intento da 404. Vencido, usado, ajeno o inexistente → 404 sin oráculo.
 export async function descargarDatos(userId: string, crudo: string): Promise<Record<string, unknown>> {
 	let row;
 	try {
@@ -73,7 +80,9 @@ export async function descargarDatos(userId: string, crudo: string): Promise<Rec
 	if (row.kind !== 'datos_export' || row.userId !== userId)
 		throw new HTTPException(404, { message: 'No encontrado' });
 	if (!row.payload) throw new HTTPException(404, { message: 'No encontrado' });
-	return JSON.parse(row.payload) as Record<string, unknown>;
+	const datos = JSON.parse(row.payload) as Record<string, unknown>;
+	await consumir(row.id);
+	return datos;
 }
 
 // Arma la copia: perfil, atributos, postas, mensajes propios, vínculos y

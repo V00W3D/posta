@@ -1,7 +1,7 @@
 // TYPE: Functional
-// ROLE: Endpoints POST+GET /me/datos (PRIV-03): pedir la copia y descargarla.
+// ROLE: Endpoints PRIV-05 (rutas canónicas POST/GET /me/exportar): pedir la copia y descargarla.
 // RESPONSIBILITY: Validar clave y token de descarga y delegar a datos.ts sin SQL propio.
-// MAIN OPERATION: datosPedirHandler pide con contraseña (403/429); datosDescargarHandler sirve el JSON (404 ajeno).
+// MAIN OPERATION: datosPedirHandler pide con contraseña (403/429); datosDescargarHandler sirve el JSON una sola vez (404 ajeno o reusado).
 
 import * as v from 'valibot';
 import { handler } from '../../utils/handlers.ts';
@@ -23,12 +23,24 @@ export const datosPedirHandler = handler({
 });
 
 // Descarga la copia: exige sesión del mismo usuario del enlace.
-// Si falla (vencido, ajeno, inexistente), 404 sin oráculo.
+// Si falla (vencido, usado, ajeno, inexistente), 404 sin oráculo.
 export const datosDescargarHandler = handler({
 	query: TokenQuery,
 	handler: async (c, { query }) => {
 		const me = usuarioDe(c);
 		const datos = await descargarDatos(me.userId, (query as { token: string }).token);
+		c.header('Content-Disposition', 'attachment; filename="mis-datos.json"');
+		return c.json(datos, 200);
+	}
+});
+
+// Descarga por id de enlace (ruta canónica PRIV-05 GET /me/exportar/:id).
+// Si falla (vencido, usado, ajeno, inexistente), 404 sin oráculo.
+export const datosDescargarPorIdHandler = handler({
+	params: v.object({ id: v.pipe(v.string(), v.minLength(1)) }),
+	handler: async (c, { params }) => {
+		const me = usuarioDe(c);
+		const datos = await descargarDatos(me.userId, (params as { id: string }).id);
 		c.header('Content-Disposition', 'attachment; filename="mis-datos.json"');
 		return c.json(datos, 200);
 	}

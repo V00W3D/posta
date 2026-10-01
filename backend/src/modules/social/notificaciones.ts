@@ -22,7 +22,8 @@ export const TIPOS_NOTIF = [
 	'resuelta',
 	'invitacion_grupo',
 	'solicitud_grupo',
-	'moderacion'
+	'moderacion',
+	'datos_listos'
 ] as const;
 
 export type TipoNotif = (typeof TIPOS_NOTIF)[number];

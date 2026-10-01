@@ -6014,8 +6014,8 @@ Genera en segundo plano un archivo JSON con los datos propios y un enlace de des
 
 ## Criterios de aceptación
 
-- [ ] **CA-PRIV-05-01** · Test: el archivo no contiene `pass_hash`, `token_hash` ni datos de otra cuenta. (CU-PRIV-05-01)
-- [ ] **CA-PRIV-05-02** · Test: un segundo pedido el mismo día da 429. (CU-PRIV-05-01)
+- [x] **CA-PRIV-05-01** · Test: el archivo no contiene `pass_hash`, `token_hash` ni datos de otra cuenta. (CU-PRIV-05-01) — evidencia: backend/tests/priv05-exportar.test.ts, prueba "CA-PRIV-05-01" (rutas canónicas POST /me/exportar + GET /me/exportar/:id, sin secretos, sin username ajeno, reuso del enlace→404, aviso datos_listos en /notificaciones)
+- [x] **CA-PRIV-05-02** · Test: un segundo pedido el mismo día da 429. (CU-PRIV-05-01) — evidencia: backend/tests/priv05-exportar.test.ts, prueba "CA-PRIV-05-02" (segundo POST→429 con Retry-After; clave incorrecta→403)
 
 <!-- CARD-END id=PRIV-05 -->
 

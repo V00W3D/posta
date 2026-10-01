@@ -151,8 +151,10 @@ const RUTAS: Array<[string, string, string]> = [
 	['get', '/privacidad', 'Política de privacidad vigente'],
 	['get', '/normas', 'Normas de la comunidad'],
 	['get', '/eventos', 'Eventos en vivo por SSE (requiere sesión)'],
-	['post', '/me/datos', 'Pide la copia de datos propios con contraseña (enlace 24 h)'],
-	['get', '/me/datos', 'Descarga la copia propia con el token del enlace (?token=)']
+	['post', '/me/exportar', 'Pide la copia de datos propios con contraseña (enlace 24 h, un solo uso)'],
+	['get', '/me/exportar/{id}', 'Descarga la copia propia con el id del enlace'],
+	['post', '/me/datos', 'Alias de compat de POST /me/exportar'],
+	['get', '/me/datos', 'Alias de compat de GET /me/exportar/{id} (?token=)']
 ];
 
 /** OpenAPI mínima manual: no se pudre porque lista solo lo implementado. */

@@ -154,6 +154,8 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'PATCH', p: '/me/ajustes' },
 	{ m: 'POST', p: '/me/datos' },
 	{ m: 'GET', p: '/me/datos' },
+	{ m: 'POST', p: '/me/exportar' },
+	{ m: 'GET', p: '/me/exportar/:id' },
 	{ m: 'GET', p: '/terminos' },
 	{ m: 'GET', p: '/privacidad' },
 	{ m: 'GET', p: '/normas' },
