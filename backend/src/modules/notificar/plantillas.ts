@@ -22,12 +22,12 @@ type Plantilla = {
 export const PLANTILLAS: Record<PlantillaClave, Plantilla> = {
 	verificar_email: {
 		asunto: 'Tu código de Posta',
-		cuerpo: (d) => `Tu código de verificación es ${d.codigo}. Vence en 15 minutos.`,
+		cuerpo: (d) => `Tu código de verificación es ${d.codigo}. Vence en 10 minutos.`,
 		secreto: 'codigo'
 	},
 	verificar_telefono: {
 		asunto: 'Tu código de Posta',
-		cuerpo: (d) => `Tu código de verificación es ${d.codigo}. Vence en 15 minutos.`,
+		cuerpo: (d) => `Tu código de verificación es ${d.codigo}. Vence en 10 minutos.`,
 		secreto: 'codigo'
 	},
 	recovery: {

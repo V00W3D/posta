@@ -4,16 +4,17 @@
 // MAIN OPERATION: pedir/confirmarVerificacion — emite y valida; falla si (400 destino, 401 código, 429 reintentos).
 
 import { log } from '../../../config/logger.ts';
-import { eq } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
-import { users } from '../../../schema.ts';
+import { tokens, users } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
 import { anotarAsync, limpiarAsync } from './limites.ts';
 import { buscarCodigo, consumir, emitir, type TokenKind } from './tokens.ts';
 import { codigo6, enmascarar } from './codigos.ts';
 import { notificar } from '../../notificar/canal.ts';
 
-const VERIFY_SECS = 900;
+const VERIFY_SECS = 600;
+const REENVIO_SECS = 60;
 
 export type VerifyKind = 'verify_email' | 'verify_phone';
 
@@ -50,6 +51,31 @@ export async function pedirVerificacion(
 	} else {
 		if (!u.phone) throw error400('Datos inválidos: no cargaste ningún teléfono');
 		if (u.vphone) throw error400('Datos inválidos: el teléfono ya está verificado');
+	}
+	// Reenvío: si el último código vigente se emitió hace menos de 60 s → 429.
+	const previos = await orm()
+		.select({ createdAt: tokens.createdAt })
+		.from(tokens)
+		.where(
+			and(
+				eq(tokens.userId, userId),
+				eq(tokens.kind, kind as TokenKind),
+				isNull(tokens.usedAt),
+				isNull(tokens.revokedAt),
+				gt(tokens.expiresAt, sql`now()`)
+			)
+		)
+		.orderBy(desc(tokens.createdAt))
+		.limit(1);
+	if (previos[0]) {
+		const haceSecs = (Date.now() - new Date(previos[0].createdAt).getTime()) / 1000;
+		if (haceSecs < REENVIO_SECS) {
+			const espera = Math.ceil(REENVIO_SECS - haceSecs);
+			throw new HTTPException(429, {
+				message: 'Esperá antes de pedir otro código',
+				cause: { retryAfterSecs: espera }
+			});
+		}
 	}
 	const code = codigo6();
 	await emitir({

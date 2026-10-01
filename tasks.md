@@ -1545,9 +1545,9 @@ Se emite un código de 6 dígitos para el email y se confirma con él. Los códi
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-08-01** · Test: código correcto verifica; incorrecto cuenta intento; al quinto se bloquea. (CU-AUTH-08-01)
-- [ ] **CA-AUTH-08-02** · Test: dos usuarios con el mismo código no chocan. (CU-AUTH-08-01)
-- [ ] **CA-AUTH-08-03** · Test: reenvío antes de 60 s da 429. (CU-AUTH-08-01)
+- [x] **CA-AUTH-08-01** · Test: código correcto verifica; incorrecto cuenta intento; al quinto se bloquea. (CU-AUTH-08-01) — evidencia: backend/tests/auth08-codigos.test.ts, prueba "CA-AUTH-08-01" (feliz HMAC user_id|kind|código→vemail; 4×400 y 5to→429)
+- [x] **CA-AUTH-08-02** · Test: dos usuarios con el mismo código no chocan. (CU-AUTH-08-01) — evidencia: backend/tests/auth08-codigos.test.ts, prueba "CA-AUTH-08-02" (mismo '777777' en 2 usuarios, ambos verifican)
+- [x] **CA-AUTH-08-03** · Test: reenvío antes de 60 s da 429. (CU-AUTH-08-01) — evidencia: backend/tests/auth08-codigos.test.ts, prueba "CA-AUTH-08-03" (2do request→429 con Retry-After; expires_in_secs=600)
 
 <!-- CARD-END id=AUTH-08 -->
 
