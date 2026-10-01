@@ -9425,11 +9425,11 @@ Formulario de ingreso dentro de `AuthLayout`: usuario o email, contraseña, «Re
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-03-01** · Test: 401, 429 con cuenta regresiva, sin verificar y suspendida muestran cada franja o pantalla. (CU-UI-03-02, CU-UI-03-03, CU-UI-03-04, CU-UI-03-05)
-- [ ] **CA-UI-03-02** · Test: el texto del 401 es idéntico con usuario inexistente y con clave incorrecta. (CU-UI-03-02)
-- [ ] **CA-UI-03-03** · Test: un `redirect` externo o con `//` se ignora; uno interno se respeta. (CU-UI-03-01)
-- [ ] **CA-UI-03-04** · Test: los atributos `autocomplete` permiten al gestor de contraseñas completar usuario y clave. (CU-UI-03-01)
-- [ ] **CA-UI-03-05** · Test: el foco inicial está en el primer campo y `Enter` envía. (CU-UI-03-01)
+- [x] **CA-UI-03-01** · Test: 401, 429 con cuenta regresiva, sin verificar y suspendida muestran cada franja o pantalla. (CU-UI-03-02, CU-UI-03-03, CU-UI-03-04, CU-UI-03-05) — evidencia: frontend/src/tests/features/auth/login.test.ts "CA-UI-03-01" (9 pass) + frontend/src/routes/login/+page.svelte (estados 401/429/suspendida/sin verificar)
+- [x] **CA-UI-03-02** · Test: el texto del 401 es idéntico con usuario inexistente y con clave incorrecta. (CU-UI-03-02) — evidencia: frontend/src/tests/features/auth/login.test.ts "CA-UI-03-02" (mensaje genérico, solo vacía password con foco)
+- [x] **CA-UI-03-03** · Test: un `redirect` externo o con `//` se ignora; uno interno se respeta. (CU-UI-03-01) — evidencia: frontend/src/tests/features/auth/login.test.ts "CA-UI-03-03" (destinoSeguro: /guardados→sí, https:// y //→/mapa)
+- [x] **CA-UI-03-04** · Test: los atributos `autocomplete` permiten al gestor de contraseñas completar usuario y clave. (CU-UI-03-01) — evidencia: frontend/src/tests/features/auth/login.test.ts "CA-UI-03-04" (username + current-password en +page.svelte)
+- [x] **CA-UI-03-05** · Test: el foco inicial está en el primer campo y `Enter` envía. (CU-UI-03-01) — evidencia: frontend/src/tests/features/auth/login.test.ts "CA-UI-03-05" (autofocus + form onsubmit con submit)
 
 <!-- CARD-END id=UI-03 -->
 

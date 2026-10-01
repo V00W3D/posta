@@ -126,6 +126,9 @@
 			} else {
 				estado = 'credenciales';
 				error = 'Usuario o contraseña incorrectos.';
+				// CU-UI-03-02: solo la contraseña se vacía y el foco vuelve a ella.
+				password = '';
+				document.querySelector<HTMLInputElement>('input[name="password"]')?.focus();
 			}
 			toast.show('error', error);
 			auth.agitar();
@@ -166,6 +169,7 @@
 					placeholder="Ej.: juan_perez"
 					required
 					autocomplete="username"
+					autofocus
 					onfocus={limpiarError}
 				/>
 				<div>
