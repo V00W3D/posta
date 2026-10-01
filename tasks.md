@@ -3252,8 +3252,8 @@ Un grupo es una cuenta colectiva con `slug`, nombre, descripción, foto, visibil
 
 ## Criterios de aceptación
 
-- [ ] **CA-GRUP-01-01** · Test: alta con parcela y fundador. (CU-GRUP-01-01)
-- [ ] **CA-GRUP-01-02** · Test: `slug` duplicado da 409 con sugerencia. (CU-GRUP-01-01)
+- [x] **CA-GRUP-01-01** · Test: alta con parcela y fundador. (CU-GRUP-01-01) — evidencia: backend/tests/grup01-crear.test.ts, prueba "CA-GRUP-01-01 alta con parcela y fundador" (201 + plot{x,y} + membresia owner/activo)
+- [x] **CA-GRUP-01-02** · Test: `slug` duplicado da 409 con sugerencia. (CU-GRUP-01-01) — evidencia: backend/tests/grup01-crear.test.ts, prueba "CA-GRUP-01-02 slug duplicado da 409 con sugerencia libre" (409 error.sugerencia + alta con sugerencia → 201); slug inválido → 400 en "CU-GRUP-01-01 slug inválido da 400"
 
 <!-- CARD-END id=GRUP-01 -->
 

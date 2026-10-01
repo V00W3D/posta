@@ -39,7 +39,16 @@ export async function crearGrupo(userId: string, input: { slug: string; nombre: 
 		});
 	} catch (e) {
 		const code = (e as { code?: string })?.code ?? (e as { cause?: { code?: string } })?.cause?.code;
-		if (code === '23505') throw new HTTPException(409, { message: 'El slug ya existe' });
+		if (code === '23505') {
+			// GRUP-01: 409 con sugerencia de slug libre (base + dígitos), como AUTH-01.
+			let sugerencia = `${slug}${Math.floor(100 + Math.random() * 900)}`;
+			for (let i = 0; i < 5; i++) {
+				const libre = await db.select({ id: grupos.id }).from(grupos).where(sql`lower(${grupos.slug}) = lower(${sugerencia})`).limit(1);
+				if (!libre[0]) break;
+				sugerencia = `${slug}${Math.floor(1000 + Math.random() * 9000)}`;
+			}
+			throw new HTTPException(409, { message: 'El slug ya existe', cause: { sugerencia } });
+		}
 		throw e;
 	}
 	return { slug };
