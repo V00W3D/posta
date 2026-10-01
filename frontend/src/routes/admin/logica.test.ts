@@ -4,7 +4,7 @@
 // MAIN OPERATION: Suite vitest de logica.ts (sin DOM ni red).
 
 import { describe, expect, it } from 'vitest';
-import { filtrarUsuariosLocal, moverIndice, pestanaDesdeParam, rangoMostrado } from './logica';
+import { filtrarUsuariosLocal, debeCargarPanel, moverIndice, pestanaDesdeParam, rangoMostrado } from './logica';
 
 describe('rangoMostrado', () => {
 	it('primera página llena dice 1–25', () => {
@@ -57,5 +57,14 @@ describe('pestanaDesdeParam', () => {
 		expect(pestanaDesdeParam('auditoria')).toBe('auditoria');
 		expect(pestanaDesdeParam(null)).toBe('usuarios');
 		expect(pestanaDesdeParam('root')).toBe('usuarios');
+	});
+});
+
+describe('debeCargarPanel', () => {
+	it('solo el admin autenticado recibe el bundle', () => {
+		expect(debeCargarPanel(true, 'admin')).toBe(true);
+		expect(debeCargarPanel(true, 'user')).toBe(false);
+		expect(debeCargarPanel(false, 'admin')).toBe(false);
+		expect(debeCargarPanel(false, null)).toBe(false);
 	});
 });

@@ -9,6 +9,7 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { fechaPortada } from '$lib/utils/format';
 	import Masthead from '$lib/features/postas/Masthead.svelte';
+	import { debeCargarPanel } from './logica';
 
 	const fecha = fechaPortada();
 	let Panel = $state<Component | null>(null);
@@ -17,7 +18,7 @@
 	// Reactivo (no solo al montar): en una recarga directa la sesión se valida
 	// después del primer render y hay que importar cuando llegue el rol.
 	$effect(() => {
-		if (session.autenticado && session.rol === 'admin' && !Panel) {
+		if (debeCargarPanel(session.autenticado, session.rol) && !Panel) {
 			void import('./panel.svelte').then((m) => {
 				Panel = m.default;
 			});

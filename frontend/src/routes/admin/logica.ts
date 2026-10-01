@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: Lógica pura del panel admin (sin Svelte ni fetch, testeable en node).
 // RESPONSIBILITY: Paginación, filtros de cliente y navegación por teclado del panel.
-// MAIN OPERATION: rangoMostrado, filtrarUsuariosLocal, moverIndice, pestanaDesdeParam.
+// MAIN OPERATION: rangoMostrado, filtrarUsuariosLocal, moverIndice, pestanaDesdeParam, debeCargarPanel.
 
 /** Pestañas del panel (AC): usuarios, reportes con conteo, auditoría. */
 export type PestanaAdmin = 'usuarios' | 'reportes' | 'auditoria';
@@ -51,4 +51,9 @@ export function moverIndice(actual: number, delta: 1 | -1, total: number): numbe
 export function pestanaDesdeParam(tab: string | null): PestanaAdmin {
 	if (tab === 'reportes' || tab === 'auditoria') return tab;
 	return 'usuarios';
+}
+
+/** Propósito: solo el admin autenticado recibe el bundle del panel (carga diferida). */
+export function debeCargarPanel(autenticado: boolean, rol: string | null | undefined): boolean {
+	return autenticado && rol === 'admin';
 }

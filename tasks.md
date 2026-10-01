@@ -11110,11 +11110,11 @@ tipo: pantalla
 alcance: TFI
 horas: 1
 depende_de: [ADM-01, ADM-02, ADM-03, DIS-09, UI-37, UI-32]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -11166,8 +11166,8 @@ Tabla densa y sobria (sin papelitos ni texturas) de usuarios con buscador, filtr
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-28-01** · Test: la tabla se opera con teclado (flechas y `Enter` abre el detalle). (CU-UI-28-01)
-- [ ] **CA-UI-28-02** · Test: un usuario sin rol admin no recibe el código del panel (carga diferida). (CU-UI-28-01)
+- [x] **CA-UI-28-01** · Test: la tabla se opera con teclado (flechas y `Enter` abre el detalle). (CU-UI-28-01) — evidencia: frontend/src/routes/admin/logica.test.ts, suite "moverIndice"; frontend/src/routes/admin/panel.svelte `teclaTabla` (flechas mueven foco, Enter abre detalle)
+- [~] **CA-UI-28-02** · Test: un usuario sin rol admin no recibe el código del panel (carga diferida). (CU-UI-28-01) — evidencia: frontend/src/routes/admin/logica.test.ts, suite "debeCargarPanel"; frontend/src/routes/admin/+page.svelte importa `./panel.svelte` solo si `debeCargarPanel` (visual: pendiente aprobación del autor)
 
 <!-- CARD-END id=UI-28 -->
 
@@ -11296,11 +11296,11 @@ tipo: pantalla
 alcance: Ext
 horas: 1
 depende_de: [LEG-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -11350,7 +11350,7 @@ Tres documentos con la misma plantilla, versión visible y texto legible.
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-31-01** · Test: los documentos se leen sin sesión y se imprimen limpios. (CU-UI-31-01)
+- [x] **CA-UI-31-01** · Test: los documentos se leen sin sesión y se imprimen limpios. (CU-UI-31-01) — evidencia: frontend/src/tests/features/legales/ui31-documentos.test.ts (4 tests: seccionado con anclas, endpoints públicos /terminos|/privacidad|/normas sin Authorization, rutas sin guard, print limpio + ArrowUp en BD)
 
 <!-- CARD-END id=UI-31 -->
 
