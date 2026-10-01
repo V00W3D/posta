@@ -10990,11 +10990,11 @@ tipo: pantalla
 alcance: Ext
 horas: 1
 depende_de: [SOC-07, DIS-09]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -11042,7 +11042,7 @@ Ventana de 480 px sobre el perfil con pestañas **Seguidores / Seguidos**.
 
 ## Criterios de aceptación
 
-- [ ] **CA-UI-26-01** · Test: el botón de cada fila refleja el vínculo real (`ninguno`, `sigue`, `pendiente`). (CU-UI-26-01)
+- [x] **CA-UI-26-01** · Test: el botón de cada fila refleja el vínculo real (`ninguno`, `sigue`, `pendiente`). (CU-UI-26-01) — evidencia: frontend/src/tests/ui26-seguidores.test.ts (etiquetaVinculo por estado + FilaRed delega en BotonSeguir con GET vinculo)
 
 <!-- CARD-END id=UI-26 -->
 
@@ -11055,11 +11055,11 @@ tipo: pantalla
 alcance: Ext
 horas: 0.5
 depende_de: [SOC-03]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
