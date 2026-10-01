@@ -7590,11 +7590,11 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [AUTH-01]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
@@ -7626,7 +7626,7 @@ El registro rechaza a menores de la edad mínima que el autor defina (valor a de
 
 ## Criterios de aceptación
 
-- [ ] **CA-LEG-03-01** · Test: una fecha por debajo del mínimo es rechazada. (CU-LEG-03-01)
+- [x] **CA-LEG-03-01** · Test: una fecha por debajo del mínimo es rechazada. (CU-LEG-03-01) — evidencia: backend/tests/leg03-edad.test.ts, prueba "CA-LEG-03-01" (mayor_13=false → 400 con field mayor_13 en /register y /auth/register, cero filas en users)
 
 <!-- CARD-END id=LEG-03 -->
 
@@ -7639,11 +7639,11 @@ tipo: diseño
 alcance: TFI
 horas: 1
 depende_de: []
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-10-01
+  doing: 2026-10-01
   done:
 cierre:
   commit:
