@@ -923,11 +923,11 @@ tipo: infraestructura
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-14]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
@@ -959,8 +959,8 @@ Un comando idempotente deja cargados los catálogos: roles, sexos, categorías, 
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-15-01** · Test: correr `db:seed` dos veces deja los mismos datos. (CU-FUND-15-01)
-- [ ] **CA-FUND-15-02** · Una base vacía sembrada permite registrar un usuario y publicar una posta. (CU-FUND-15-01)
+- [x] **CA-FUND-15-01** · Test: correr `db:seed` dos veces deja los mismos datos. (CU-FUND-15-01) — evidencia: backend/tests/fund15-seed.test.ts, prueba "CA-FUND-15-01" (seed(sql) 2× contra posta_test, foto JSON de roles/sexes/categorias/zones/plantillas idéntica; device_types no se siembra: tabla eliminada en migración 0010, sembrarla sería drift)
+- [x] **CA-FUND-15-02** · Una base vacía sembrada permite registrar un usuario y publicar una posta. (CU-FUND-15-01) — evidencia: backend/tests/fund15-seed.test.ts, prueba "CA-FUND-15-02" (seed + POST /register 201 + POST /postas propuesta 201 con TEST_PG_DB=posta_test, 2 pass)
 
 <!-- CARD-END id=FUND-15 -->
 
@@ -6697,11 +6697,11 @@ tipo: servicio
 alcance: TFI
 horas: 1
 depende_de: [FUND-03]
-estado: Backlog
+estado: Doing
 fechas:
   backlog: 2026-09-30
-  todo:
-  doing:
+  todo: 2026-09-30
+  doing: 2026-09-30
   done:
 cierre:
   commit:
