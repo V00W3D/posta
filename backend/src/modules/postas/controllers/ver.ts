@@ -5,7 +5,7 @@
 
 import { verPosta } from '../services/detalle.ts';
 import { ipDe, usuarioOpcional } from '../../auth/guard.ts';
-import { handler, UuidParam } from '../../../api/validation.ts';
+import { handler, UuidParam } from '../../../api/legacy.ts';
 
 // Detalle público (vigente aunque resuelta); 404 sin oráculo.
 export const verHandler = handler({

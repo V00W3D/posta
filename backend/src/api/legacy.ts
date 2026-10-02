@@ -1,6 +1,7 @@
 // TYPE: Functional
-// ROLE: Fábrica de handlers con validación Valibot (404 params / 400 query-body) y paginación común.
-// RESPONSIBILITY: Concentrar validación params/query/body, paginacion() y paginado() en un solo lugar.
+// ROLE: LEGACY — fábrica vieja de handlers (rutas sin migrar al patrón api/*).
+// RESPONSIBILITY: Sostener validación params/query/body + paginación común
+// hasta que el último routes.ts migre a defineEndpoint; entonces se borra.
 // MAIN OPERATION: handler valida params/query/body y llama handler(c, input) tipado.
 
 import type { Context, MiddlewareHandler, Handler } from 'hono';
@@ -9,7 +10,7 @@ import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
 import { PAGINACION_LIMITS, type BasePaginacion } from 'posta-shared';
 // Traductor único de issues a español (toda la 400 sale de acá).
-import { issuesToError, type IssueEntrada } from '../api/errors/valiboterrors.ts';
+import { issuesToError, type IssueEntrada } from './errors/valiboterrors.ts';
 
 // `:id` malformado es 404 sin oráculo (igual que inexistente): el contrato
 // no distingue "uuid inválido" de "no está", así nadie enumera nada.

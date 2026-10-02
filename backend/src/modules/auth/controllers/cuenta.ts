@@ -13,7 +13,7 @@ import {
 	TelefonoConfirmarInput
 } from '../contracts/cuenta.ts';
 import { cambiarPassword, pedirCambioEmail, confirmarCambioEmail, cambiarTelefono, pedirCambioTelefono, confirmarCambioTelefono } from '../services/cuenta.ts';
-import { handler } from '../../../api/validation.ts';
+import { handler } from '../../../api/legacy.ts';
 
 // Cambia la clave verificando la actual; conserva la sesión actual.
 export const passwordCambiarHandler = handler({

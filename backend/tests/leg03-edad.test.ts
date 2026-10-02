@@ -8,7 +8,7 @@ import { eq } from 'drizzle-orm';
 import { req, HAS_DB, sufijo, _resetRateLimits } from './helpers.ts';
 import { orm } from '../src/config/pgsql.ts';
 import { users } from '../src/schema.ts';
-import { _resetIdem } from '../src/api/idempotency.ts';
+import { resetSaved } from '../src/api/idempotency.ts';
 
 const gate = HAS_DB ? test : test.skip;
 
@@ -25,7 +25,7 @@ const base = (suf: string) => ({
 describe('LEG-03 edad mínima (db)', () => {
 	gate('CA-LEG-03-01 una fecha por debajo del mínimo es rechazada sin crear cuenta', async () => {
 		_resetRateLimits();
-		_resetIdem();
+		resetSaved();
 		for (const ruta of ['/register', '/auth/register']) {
 			const suf = sufijo();
 			const body = { ...base(suf), username: `edad_${suf}`, email: `edad_${suf}@ejemplo.com` };

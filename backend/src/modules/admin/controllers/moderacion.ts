@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { usuarioDe, ipDe } from '../../auth/guard.ts';
-import { handler } from '../../../api/validation.ts';
+import { handler } from '../../../api/legacy.ts';
 import { actuar, cola, esAccionMod, levantarSuspension } from '../services/moderacion.ts';
 import { esObjetoReporte } from '../../postas/services/reportes.ts';
 

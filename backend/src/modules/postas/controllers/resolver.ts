@@ -5,7 +5,7 @@
 
 import { usuarioDe } from '../../auth/guard.ts';
 import { resolverPosta } from '../services/resolver.ts';
-import { handler, UuidParam } from '../../../api/validation.ts';
+import { handler, UuidParam } from '../../../api/legacy.ts';
 
 // Marca la posta propia como resuelta (expira se cierra sola: 400).
 export const resolverHandler = handler({

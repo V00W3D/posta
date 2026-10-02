@@ -5,7 +5,7 @@
 
 import { listarPostas } from '../services/listar.ts';
 import { usuarioOpcional } from '../../auth/guard.ts';
-import { handler, PaginacionQuery, paginacion, paginado } from '../../../api/validation.ts';
+import { handler, PaginacionQuery, paginacion, paginado } from '../../../api/legacy.ts';
 
 // Cartelera activa con paginado en headers (topes de PAGINACION_LIMITS.cartelera).
 export const listarHandler = handler({

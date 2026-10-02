@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { verPlantilla } from '../services/plantilla.ts';
-import { handler } from '../../../api/validation.ts';
+import { handler } from '../../../api/legacy.ts';
 
 const CategoriaParam = v.object({ categoria: v.pipe(v.string(), v.minLength(1)) });
 

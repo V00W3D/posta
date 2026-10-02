@@ -6,7 +6,7 @@
 import { usuarioDe, ipDe } from '../../auth/guard.ts';
 import { restaurar } from '../services/admin.ts';
 import { auditar } from '../services/auditoria.ts';
-import { handler, UuidParam } from '../../../api/validation.ts';
+import { handler, UuidParam } from '../../../api/legacy.ts';
 
 export const restaurarHandler = handler({
 	params: UuidParam,

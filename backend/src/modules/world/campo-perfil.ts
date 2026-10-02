@@ -9,7 +9,7 @@ import { ErrorCampo } from 'posta-shared';
 import { orm } from '../../config/pgsql.ts';
 import { users } from '../../schema.ts';
 import { usuarioDe } from '../auth/guard.ts';
-import { handler } from '../../api/validation.ts';
+import { handler } from '../../api/legacy.ts';
 import { campo400 } from './atributos.ts';
 
 // Decisión MED-01: la foto acepta URL externa (http/https) o propia

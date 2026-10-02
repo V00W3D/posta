@@ -10,7 +10,7 @@ import { req, HAS_DB, sufijo, _resetRateLimits, cookieDe } from './helpers.ts';
 import { orm } from '../src/config/pgsql.ts';
 import { users } from '../src/schema.ts';
 import { LEGALES_VERSION, LEGALES_AVISO } from '../src/modules/legales/contenido.ts';
-import { _resetIdem } from '../src/api/idempotency.ts';
+import { resetSaved } from '../src/api/idempotency.ts';
 
 const gate = HAS_DB ? test : test.skip;
 
@@ -40,7 +40,7 @@ describe('LEG-01 legales y consentimiento (db)', () => {
 
 	gate('register sin acepta_terminos da 400 con el campo; sin mayor_13 también', async () => {
 		_resetRateLimits();
-		_resetIdem();
+		resetSaved();
 		const { acepta_terminos: _a, ...sinAceptar } = base(sufijo());
 		const r1 = await req('/register', {
 			method: 'POST',
@@ -61,7 +61,7 @@ describe('LEG-01 legales y consentimiento (db)', () => {
 
 	gate('register feliz guarda terminos_version+at; login dice aceptados=true', async () => {
 		_resetRateLimits();
-		_resetIdem();
+		resetSaved();
 		const suf = sufijo();
 		const r = await req('/register', {
 			method: 'POST',
@@ -85,7 +85,7 @@ describe('LEG-01 legales y consentimiento (db)', () => {
 
 	gate('versión vieja en DB → login/me dicen aceptados=false; POST /me/terminos lo corrige', async () => {
 		_resetRateLimits();
-		_resetIdem();
+		resetSaved();
 		const suf = sufijo();
 		const r = await req('/register', {
 			method: 'POST',

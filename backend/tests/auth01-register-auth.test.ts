@@ -9,7 +9,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { req, HAS_DB, sufijo, cookieDe, _resetRateLimits } from './helpers.ts';
 import { orm } from '../src/config/pgsql.ts';
 import { parcelas, users } from '../src/schema.ts';
-import { _resetIdem } from '../src/api/idempotency.ts';
+import { resetSaved } from '../src/api/idempotency.ts';
 
 const gate = HAS_DB ? test : test.skip;
 
@@ -26,7 +26,7 @@ const base = (suf: string, extra?: Record<string, unknown>) => ({
 
 afterEach(() => {
 	_resetRateLimits();
-	_resetIdem();
+	resetSaved();
 });
 
 describe('AUTH-01 POST /auth/register (db)', () => {

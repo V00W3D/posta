@@ -4,23 +4,23 @@
 import { describe, test, expect, afterEach } from 'bun:test';
 import { HTTPException } from 'hono/http-exception';
 import {
-	ContadoresMemoria,
-	ContadoresPg,
-	usarContadores,
-	resetContadores,
-	type Contadores
+	memoryCounters,
+	pgCounters,
+	useCounters,
+	resetCounters,
+	type Counters
 } from '../src/config/counters.ts';
 import { anotarAsync, limpiarAsync, POLITICAS } from '../src/modules/auth/services/limites.ts';
-import { idemBuscarAsync, idemGuardarAsync } from '../src/api/idempotency.ts';
+import { findSavedAsync, saveSavedAsync } from '../src/api/idempotency.ts';
 import { HAS_DB } from './helpers.ts';
 
 afterEach(async () => {
-	await resetContadores();
+	await resetCounters();
 });
 
 describe('INFRA-03 memoria', () => {
 	test('cuenta hasta agotar y perdona con limpiar', async () => {
-		usarContadores(new ContadoresMemoria());
+		useCounters(memoryCounters());
 		const { ventanaSecs, max } = POLITICAS.recovery;
 		for (let i = 0; i < max; i++) {
 			expect(await anotarAsync('recovery', 'mail:x')).toBeNull();
@@ -34,17 +34,17 @@ describe('INFRA-03 memoria', () => {
 describe('INFRA-03 PG compartida', () => {
 	test('dos instancias comparten el conteo de una política', async () => {
 		if (!HAS_DB) return;
-		const a = new ContadoresPg();
-		const b = new ContadoresPg();
+		const a = pgCounters();
+		const b = pgCounters();
 		await a.reset();
 		const pol = 'mapa_buscar';
 		const { ventanaSecs, max } = POLITICAS[pol];
 		const mitad = Math.floor(max / 2);
-		for (let i = 0; i < mitad; i++) expect(await a.anotar(pol, 'ip:1', ventanaSecs, max)).toBeNull();
+		for (let i = 0; i < mitad; i++) expect(await a.count(pol, 'ip:1', ventanaSecs, max)).toBeNull();
 		// La instancia B ve lo contado por A: entre las dos agotan el cupo.
 		let cortado: number | null = null;
 		for (let i = 0; i < max; i++) {
-			cortado = await b.anotar(pol, 'ip:1', ventanaSecs, max);
+			cortado = await b.count(pol, 'ip:1', ventanaSecs, max);
 			if (cortado != null) break;
 		}
 		expect(cortado).not.toBeNull();
@@ -53,31 +53,31 @@ describe('INFRA-03 PG compartida', () => {
 
 	test('una idempotency-key guardada por una instancia se reconoce en la otra', async () => {
 		if (!HAS_DB) return;
-		const a = new ContadoresPg();
-		const b = new ContadoresPg();
+		const a = pgCounters();
+		const b = pgCounters();
 		await a.reset();
-		await a.idemGuardar('u1', 'k1', { cuerpo: '{"id":"p1"}', location: '/p1', status: 201 });
-		expect(await b.idemBuscar('u1', 'k1')).toEqual({ cuerpo: '{"id":"p1"}', location: '/p1', status: 201 });
+		await a.saveAnswer('u1', 'k1', { body: '{"id":"p1"}', location: '/p1', status: 201 });
+		expect(await b.findAnswer('u1', 'k1')).toEqual({ body: '{"id":"p1"}', location: '/p1', status: 201 });
 		await a.reset();
 	});
 
 	test('caída del almacén: auth falla cerrada (429), el resto sigue', async () => {
-		const rota: Contadores = {
-			anotar: async () => {
+		const rota: Counters = {
+			count: async () => {
 				throw new Error('db caída');
 			},
-			limpiar: async () => {
+			clear: async () => {
 				throw new Error('db caída');
 			},
 			reset: async () => {},
-			idemBuscar: async () => {
+			findAnswer: async () => {
 				throw new Error('db caída');
 			},
-			idemGuardar: async () => {
+			saveAnswer: async () => {
 				throw new Error('db caída');
 			}
 		};
-		usarContadores(rota);
+		useCounters(rota);
 		let auth429 = false;
 		try {
 			await anotarAsync('login', 'ip:caida');
@@ -88,7 +88,7 @@ describe('INFRA-03 PG compartida', () => {
 		// Resto (mapa_buscar) sigue: devuelve null en vez de tirar.
 		expect(await anotarAsync('mapa_buscar', 'ip:caida')).toBeNull();
 		// Idempotencia fail-open: lee null y guarda sin tirar.
-		expect(await idemBuscarAsync('u', 'k')).toBeNull();
-		await idemGuardarAsync('u', 'k', '{}', null, 200);
+		expect(await findSavedAsync('u', 'k')).toBeNull();
+		await saveSavedAsync('u', 'k', '{}', null, 200);
 	});
 });

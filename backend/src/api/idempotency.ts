@@ -1,22 +1,23 @@
 // TYPE: Functional
-// ROLE: Idempotencia genérica por Idempotency-Key (reintento seguro sin duplicar efectos).
-// RESPONSIBILITY: Normalizar la key, reusar la respuesta guardada y envolver cualquier producción.
-// MAIN OPERATION: idempotente(c, userId, producir, huella?) — sin key ejecuta directo; con key reusa o 422 si la huella cambió.
+// ROLE: Generic idempotency by Idempotency-Key (safe retry without duplicated effects).
+// RESPONSIBILITY: Normalizing the key, reusing the stored answer and wrapping any production.
+// MAIN OPERATION: runIdempotent(c, owner, body, produce) — no key runs direct; with key reuses or 422 on hash change.
 
 import type { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { createHash } from 'node:crypto';
-import { contadores, memIdemBuscar, memIdemGuardar, memReset } from '../config/counters.ts';
-import type { IdemGuardada } from '../config/counters.ts';
+import { memFindAnswer, memReset, memSaveAnswer } from '../config/counters.ts';
+import { counters } from '../config/counters.ts';
+import type { StoredAnswer } from '../config/counters.ts';
 
-// Registro en el almacén Contadores con TTL de 24 h (memoria por defecto,
-// PG compartida con CONTADORES=pg: una key guardada por una instancia se
-// reconoce en la otra). Si el almacén cae, la idempotencia se salta y se
-// ejecuta directo (fail-open: no es auth).
+// Registry in the Counters store with 24 h TTL (memory by default,
+// shared PG with CONTADORES=pg: a key saved by one instance is
+// recognized by the other). If the store falls, idempotency is skipped and
+// it runs direct (fail-open: not auth).
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-/** Normaliza la Idempotency-Key: ausente = null; inválida (no uuid v4) = 400. */
-export function claveIdempotente(raw: string | null | undefined): string | null {
+/** Normalizes the Idempotency-Key: missing = null; invalid (not uuid v4) = 400. */
+export const normalizeKey = (raw: string | null | undefined): string | null => {
 	if (raw == null) return null;
 	const v = raw.trim();
 	if (!UUID_V4.test(v))
@@ -25,111 +26,124 @@ export function claveIdempotente(raw: string | null | undefined): string | null 
 			cause: { field: 'Idempotency-Key' }
 		});
 	return v.toLowerCase();
-}
+};
 
-// Compat sync (tests viejos): memoria del proceso.
-export function idemBuscar(
-	userId: string,
-	key: string
-): { cuerpo: string; location: string | null; status: number; huella?: string } | null {
-	const e = memIdemBuscar(userId, key);
+// Sync compat (old tests): process memory.
+export const findSaved = (userId: string, key: string): { body: string; location: string | null; status: number; hash?: string } | null => {
+	const e = memFindAnswer(userId, key);
 	if (!e) return null;
-	const out: { cuerpo: string; location: string | null; status: number; huella?: string } = {
-		cuerpo: e.cuerpo,
+	const out: { body: string; location: string | null; status: number; hash?: string } = {
+		body: e.body,
 		location: e.location,
 		status: e.status
 	};
-	if (e.huella != null) out.huella = e.huella;
+	if (e.hash != null) out.hash = e.hash;
 	return out;
-}
+};
 
-export function idemGuardar(
-	userId: string,
-	key: string,
-	cuerpo: string,
-	location: string | null,
-	status: number,
-	huella?: string
-): void {
-	memIdemGuardar(userId, key, huella == null ? { cuerpo, location, status } : { cuerpo, location, status, huella });
-}
+export const saveSaved = (userId: string, key: string, body: string, location: string | null, status: number, hash?: string): void => {
+	memSaveAnswer(userId, key, hash == null ? { body, location, status } : { body, location, status, hash });
+};
 
-/** Solo para tests. */
-export function _resetIdem(): void {
+/** Tests only. */
+export const resetSaved = (): void => {
 	memReset();
-}
+};
 
-// Vía real async sobre el almacén activo (caída = ejecuta directo, fail-open).
-export async function idemBuscarAsync(
-	userId: string,
-	key: string
-): Promise<IdemGuardada | null> {
+// Real async path over the active store (fall = run direct, fail-open).
+export const findSavedAsync = async (userId: string, key: string): Promise<StoredAnswer | null> => {
 	try {
-		return await contadores().idemBuscar(userId, key);
+		return await counters().findAnswer(userId, key);
 	} catch {
 		return null;
 	}
-}
+};
 
-export async function idemGuardarAsync(
+export const saveSavedAsync = async (
 	userId: string,
 	key: string,
-	cuerpo: string,
+	body: string,
 	location: string | null,
 	status: number,
-	huella?: string
-): Promise<void> {
+	hash?: string
+): Promise<void> => {
 	try {
-		await contadores().idemGuardar(
+		await counters().saveAnswer(
 			userId,
 			key,
-			huella == null ? { cuerpo, location, status } : { cuerpo, location, status, huella }
+			hash == null ? { body, location, status } : { body, location, status, hash }
 		);
 	} catch {
-		// Sin almacén no se guarda el reintento; la respuesta ya se produjo.
+		// Without a store the retry is not saved; the answer was already produced.
 	}
-}
+};
 
-/** Huella del body para detectar reintento con otro contenido (misma key = 422). */
-export function huellaDe(valor: unknown): string {
-	return createHash('sha256').update(JSON.stringify(valor) ?? 'null', 'utf8').digest('hex');
-}
+/** Body hash to detect retry with other content (same key = 422). */
+export const bodyHash = (value: unknown): string => {
+	return createHash('sha256').update(JSON.stringify(value) ?? 'null', 'utf8').digest('hex');
+};
 
-// Envuelve una producción con Idempotency-Key: sin key ejecuta directo; con key
-// el reintento devuelve el mismo status, cuerpo y Location sin repetir el efecto.
-// Misma key con huella distinta (body cambiado): 422 sin ejecutar.
-// `producir` devuelve el cuerpo ya serializado (para reusar byte a byte).
-export async function idempotente(
+// Wraps a production with Idempotency-Key: no key runs direct; with key
+// the retry answers the same status, body and Location without repeating.
+// Same key with another hash (changed body): 422 without running.
+// `produce` answers the already serialized body (byte-for-byte reuse).
+export const idempotent = async (
 	c: Context,
 	userId: string,
-	producir: () => Promise<{ cuerpo: string; location?: string | null; status?: number }>,
-	huella?: string
-): Promise<Response> {
-	const key = claveIdempotente(c.req.header('Idempotency-Key'));
+	produce: () => Promise<{ body: string; location?: string | null; status?: number }>,
+	hash?: string
+): Promise<Response> => {
+	const key = normalizeKey(c.req.header('Idempotency-Key'));
 	if (key) {
-		const previa = await idemBuscarAsync(userId, key);
-		if (previa) {
-			if (huella != null && previa.huella != null && previa.huella !== huella)
+		const prev = await findSavedAsync(userId, key);
+		if (prev) {
+			if (hash != null && prev.hash != null && prev.hash !== hash)
 				throw new HTTPException(422, {
 					message: 'Datos inválidos: la Idempotency-Key ya se usó con otro contenido'
 				});
-			if (previa.location) c.header('Location', previa.location);
+			if (prev.location) c.header('Location', prev.location);
 			c.header('Content-Type', 'application/json');
-			return c.body(previa.cuerpo, previa.status as 200);
+			return c.body(prev.body, prev.status as 200);
 		}
 	}
-	const r = await producir();
+	const r = await produce();
 	const status = r.status ?? 200;
-	if (key)
-		await idemGuardarAsync(
-			userId,
-			key,
-			r.cuerpo,
-			r.location ?? null,
-			status,
-			huella
-		);
+	if (key) await saveSavedAsync(userId, key, r.body, r.location ?? null, status, hash);
 	if (r.location) c.header('Location', r.location);
 	c.header('Content-Type', 'application/json');
-	return c.body(r.cuerpo, status as 200);
-}
+	return c.body(r.body, status as 200);
+};
+
+/**
+ * Runs produce() once per key and replays the stored answer on retry.
+ * - No key: runs directly (same as before, no behavior change).
+ * - Same key + same body hash: answers the stored status, body and Location
+ *   without running the effect again.
+ * - Same key + different body: 422 without running anything.
+ * Storage fails open (the answer was already produced).
+ */
+export const runIdempotent = async (
+	c: Context,
+	owner: string,
+	body: unknown,
+	produce: () => Promise<Response>
+): Promise<Response> => {
+	// Malformed key fails here with 400 carrying the header as field.
+	const key = normalizeKey(c.req.header('Idempotency-Key'));
+	if (!key) return produce();
+	// Same body hash as the stored one: otherwise someone reuses keys.
+	const hash = bodyHash(body);
+	const prev = await findSavedAsync(owner, key);
+	if (prev) {
+		if (prev.hash != null && prev.hash !== hash)
+			throw new HTTPException(422, { message: 'Datos inválidos: la Idempotency-Key ya se usó con otro contenido' });
+		if (prev.location) c.header('Location', prev.location);
+		c.header('Content-Type', 'application/json');
+		return c.body(prev.body, prev.status as 200);
+	}
+	// First time: run, then store a clone (status + body + Location + hash).
+	const res = await produce();
+	const stored = res.clone();
+	await saveSavedAsync(owner, key, await stored.text(), res.headers.get('location'), res.status, hash);
+	return res;
+};

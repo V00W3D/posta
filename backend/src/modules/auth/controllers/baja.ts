@@ -7,7 +7,7 @@ import { log } from '../../../config/logger.ts';
 import { usuarioDe, clearSessionCookie, ipDe } from '../guard.ts';
 import { darDeBajaPropia } from '../services/baja.ts';
 import { BajaPropiaInput } from '../contracts/cuenta.ts';
-import { handler } from '../../../api/validation.ts';
+import { handler } from '../../../api/legacy.ts';
 
 // Da de baja la cuenta propia; limpia la cookie porque las sesiones quedan revocadas.
 export const bajaPropiaHandler = handler({

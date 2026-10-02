@@ -5,7 +5,7 @@
 
 import { HTTPException } from 'hono/http-exception';
 import { usuarioDe } from '../../auth/guard.ts';
-import { handler } from '../../../api/validation.ts';
+import { handler } from '../../../api/legacy.ts';
 import { esObjetoReporte, reportar, validarDetalle, validarMotivoNuevo, type ObjetoReporte } from '../services/reportes.ts';
 import * as v from 'valibot';
 

@@ -5,11 +5,11 @@ import { leerMensaje } from '../src/modules/postas/services/lector.ts';
 import { contiene, decidirZona } from '../src/modules/postas/services/zona.ts';
 import { normalizarEstilo } from '../src/modules/postas/services/estilo.ts';
 import {
-	claveIdempotente,
-	idemBuscar,
-	idemGuardar,
-	_resetIdem
-} from '../src/modules/postas/services/idempotencia.ts';
+	normalizeKey,
+	findSaved,
+	saveSaved,
+	resetSaved
+} from '../src/api/idempotency.ts';
 
 describe('lector', () => {
 	test('acuerdo básico con tildes y mayúsculas', () => {
@@ -83,23 +83,23 @@ describe('estilo', () => {
 
 describe('idempotencia', () => {
 	test('key inválida es 400 y uuid v4 pasa', () => {
-		expect(claveIdempotente(null)).toBeNull();
+		expect(normalizeKey(null)).toBeNull();
 		const k = crypto.randomUUID();
-		expect(claveIdempotente(k)).toBe(k);
+		expect(normalizeKey(k)).toBe(k);
 		let code = 0;
 		try {
-			claveIdempotente('no-uuid');
+			normalizeKey('no-uuid');
 		} catch (err) {
 			code = (err as { status: number }).status;
 		}
 		expect(code).toBe(400);
 	});
 	test('guardar y reusar no crea otra', () => {
-		_resetIdem();
+		resetSaved();
 		const k = crypto.randomUUID();
-		expect(idemBuscar('u1', k)).toBeNull();
-		idemGuardar('u1', k, '{"id":1}', '/postas/1', 201);
-		expect(idemBuscar('u1', k)).toEqual({ cuerpo: '{"id":1}', location: '/postas/1', status: 201 });
-		expect(idemBuscar('otro', k)).toBeNull();
+		expect(findSaved('u1', k)).toBeNull();
+		saveSaved('u1', k, '{"id":1}', '/postas/1', 201);
+		expect(findSaved('u1', k)).toEqual({ body: '{"id":1}', location: '/postas/1', status: 201 });
+		expect(findSaved('otro', k)).toBeNull();
 	});
 });

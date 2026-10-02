@@ -8,7 +8,7 @@ import { orm } from '../../../config/pgsql.ts';
 import { roles, users } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
 import { usuarioDe } from '../guard.ts';
-import { handler } from '../../../api/validation.ts';
+import { handler } from '../../../api/legacy.ts';
 import { LEGALES_VERSION } from '../../legales/contenido.ts';
 
 // Identidad de la sesión vigente; sin sesión el guard ya devolvió 401.

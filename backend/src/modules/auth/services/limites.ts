@@ -6,7 +6,7 @@
 import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { ipDe, usuarioDe } from '../guard.ts';
-import { contadores, memAnotar, memLimpiar, memReset } from '../../../config/counters.ts';
+import { counters, memCount, memClear, memReset } from '../../../config/counters.ts';
 
 // Clave de conteo según política: ip, usuario (con fallback a ip) o identificador.
 export type PoliticaPor = 'ip' | 'usuario' | 'identificador';
@@ -57,7 +57,7 @@ export function fallaCerrada(nombre: string): boolean {
 // Compat sync (tests viejos): cuenta en la memoria del proceso.
 export function anotar(nombre: string, clave: string, ahoraMs = Date.now()): number | null {
 	const pol = politicaDe(nombre);
-	return memAnotar(nombre, clave, pol.ventanaSecs, pol.max, ahoraMs);
+	return memCount(nombre, clave, pol.ventanaSecs, pol.max, ahoraMs);
 }
 
 // Vía real (multi-instancia): cuenta en el almacén activo. Si el almacén cae,
@@ -65,7 +65,7 @@ export function anotar(nombre: string, clave: string, ahoraMs = Date.now()): num
 export async function anotarAsync(nombre: string, clave: string): Promise<number | null> {
 	const pol = politicaDe(nombre);
 	try {
-		return await contadores().anotar(nombre, clave, pol.ventanaSecs, pol.max);
+		return await counters().count(nombre, clave, pol.ventanaSecs, pol.max);
 	} catch {
 		if (fallaCerrada(nombre)) throw new HTTPException(429, { message: 'Demasiados intentos' });
 		return null;
@@ -74,13 +74,13 @@ export async function anotarAsync(nombre: string, clave: string): Promise<number
 
 /** Limpia el cupo de la clave (el acierto perdona los fallos previos). */
 export function limpiar(nombre: string, clave: string): void {
-	memLimpiar(nombre, clave);
+	memClear(nombre, clave);
 }
 
 /** Vía real: limpia en el almacén activo (caída = sigue, salvo auth que tira 429). */
 export async function limpiarAsync(nombre: string, clave: string): Promise<void> {
 	try {
-		await contadores().limpiar(nombre, clave);
+		await counters().clear(nombre, clave);
 	} catch {
 		if (fallaCerrada(nombre)) throw new HTTPException(429, { message: 'Demasiados intentos' });
 	}

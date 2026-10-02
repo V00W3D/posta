@@ -10,7 +10,7 @@ import { chequearBio } from 'posta-shared';
 import { orm } from '../../../config/pgsql.ts';
 import { userNames, users } from '../../../schema.ts';
 import { usuarioDe } from '../guard.ts';
-import { handler } from '../../../api/validation.ts';
+import { handler } from '../../../api/legacy.ts';
 import { campo400 } from '../../world/atributos.ts';
 import { chequearNombres, nombresDe } from '../../world/controllers.ts';
 

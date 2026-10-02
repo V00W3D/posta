@@ -6,7 +6,7 @@
 import { ipDe } from '../guard.ts';
 import { RecoveryRequestInput } from '../contracts/recovery.ts';
 import { pedirRecovery } from '../services/recovery.ts';
-import { handler } from '../../../api/validation.ts';
+import { handler } from '../../../api/legacy.ts';
 
 // Recovery: siempre 200 sin oráculo (429 con 5 pedidos/email/15min); reset revoca todo.
 export const recoveryRequestHandler = handler({

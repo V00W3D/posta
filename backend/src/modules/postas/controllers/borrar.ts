@@ -5,7 +5,7 @@
 
 import { usuarioDe } from '../../auth/guard.ts';
 import { borrarPosta } from '../services/borrar.ts';
-import { handler, UuidParam } from '../../../api/validation.ts';
+import { handler, UuidParam } from '../../../api/legacy.ts';
 
 // Archiva la posta propia (baja lógica); 200 idempotente (reintento también 200).
 export const borrarHandler = handler({

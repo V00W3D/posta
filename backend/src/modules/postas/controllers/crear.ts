@@ -5,9 +5,9 @@
 
 import { usuarioDe } from '../../auth/guard.ts';
 import { CrearPostaInput } from 'posta-shared';
-import { idempotente, huellaDe } from '../../../api/idempotency.ts';
+import { idempotent, bodyHash } from '../../../api/idempotency.ts';
 import { publicarPosta } from '../services/crear.ts';
-import { handler } from '../../../api/validation.ts';
+import { handler } from '../../../api/legacy.ts';
 
 // precio/lugar/flex_price/disponible/grupo_slug no están en el esquema shared (límite: solo backend): se leen del crudo.
 function extraPrecioLugar(raw: unknown): Record<string, unknown> {
@@ -30,16 +30,16 @@ export const crear = handler({
 	body: CrearPostaInput,
 	handler: async (c, { body }) => {
 		const me = usuarioDe(c);
-		const huella = huellaDe(body);
-		return idempotente(
+		const huella = bodyHash(body);
+		return idempotent(
 			c,
 			me.userId,
 			async () => {
-			const { cuerpo, location } = await publicarPosta(me.userId, {
+			const { cuerpo: payload, location } = await publicarPosta(me.userId, {
 				...(body as Record<string, unknown>),
 				...extraPrecioLugar(await c.req.json().catch(() => ({})))
 			} as unknown as Parameters<typeof publicarPosta>[1]);
-			return { cuerpo, location, status: 201 };
+			return { body: payload, location, status: 201 };
 		},
 			huella
 		);

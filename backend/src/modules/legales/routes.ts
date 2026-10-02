@@ -8,7 +8,7 @@ import * as v from 'valibot';
 import { eq } from 'drizzle-orm';
 import { orm } from '../../config/pgsql.ts';
 import { users } from '../../schema.ts';
-import { handler } from '../../api/validation.ts';
+import { handler } from '../../api/legacy.ts';
 import { requerirSesion, usuarioDe, exigirOrigen } from '../auth/guard.ts';
 import { LEGALES_VERSION, LEGALES_VIGENCIA, LEGALES_AVISO, docLegal } from './contenido.ts';
 

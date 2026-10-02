@@ -6,7 +6,7 @@
 import { usuarioDe } from '../../auth/guard.ts';
 import { EncuentroInput } from 'posta-shared';
 import { fijarEncuentro } from '../services/mensajes.ts';
-import { handler, UuidParam } from '../../../api/validation.ts';
+import { handler, UuidParam } from '../../../api/legacy.ts';
 
 // Fija el encuentro (solo participantes): items date+attribute y constancia en el chat; 201.
 export const encuentroHandler = handler({

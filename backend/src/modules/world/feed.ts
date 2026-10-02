@@ -6,7 +6,7 @@
 import * as v from 'valibot';
 import { buscarPostas } from '../postas/services/buscar.ts';
 import { usuarioOpcional } from '../auth/guard.ts';
-import { handler, EntradasPaginacion, paginacion, paginado } from '../../api/validation.ts';
+import { handler, EntradasPaginacion, paginacion, paginado } from '../../api/legacy.ts';
 import { BUSQUEDA_LIMITS } from 'posta-shared';
 
 // Query del feed: paginado común más filtros de buscarPostas y orden

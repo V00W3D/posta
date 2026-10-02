@@ -9,7 +9,7 @@ import { orm } from '../../config/pgsql.ts';
 import { grupos, parcelas, users } from '../../schema.ts';
 import { buscarPostas } from '../postas/services/buscar.ts';
 import { usuarioOpcional } from '../auth/guard.ts';
-import { handler, EntradasPaginacion, paginacion, paginado } from '../../api/validation.ts';
+import { handler, EntradasPaginacion, paginacion, paginado } from '../../api/legacy.ts';
 import { ATRIBUTO_LIMITS, BUSQUEDA_LIMITS, CUENTA_LIMITS } from 'posta-shared';
 
 // Propósito: mismos filtros que el feed pero agrupados por caja.

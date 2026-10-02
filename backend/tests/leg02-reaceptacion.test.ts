@@ -9,7 +9,7 @@ import { req, HAS_DB, sufijo, _resetRateLimits, cookieDe } from './helpers.ts';
 import { orm } from '../src/config/pgsql.ts';
 import { users } from '../src/schema.ts';
 import { LEGALES_VERSION } from '../src/modules/legales/contenido.ts';
-import { _resetIdem } from '../src/api/idempotency.ts';
+import { resetSaved } from '../src/api/idempotency.ts';
 
 const gate = HAS_DB ? test : test.skip;
 
@@ -26,7 +26,7 @@ const base = (suf: string) => ({
 describe('LEG-02 reaceptación ante versión nueva (db)', () => {
 	gate('CA-LEG-02-01: subir la versión obliga a aceptar de nuevo en el siguiente ingreso', async () => {
 		_resetRateLimits();
-		_resetIdem();
+		resetSaved();
 		const suf = sufijo();
 		const r = await req('/register', {
 			method: 'POST',

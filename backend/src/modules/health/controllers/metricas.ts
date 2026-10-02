@@ -13,7 +13,7 @@ import { HTTPException } from 'hono/http-exception';
 import { env } from '../../../config/env.ts';
 import { loadConfig } from '../../../config/index.ts';
 import { snapshot } from '../../../config/metricas.ts';
-import { handler } from '../../../api/validation.ts';
+import { handler } from '../../../api/legacy.ts';
 
 function esLoopback(ip: string): boolean {
 	const v = (ip ?? '').trim();

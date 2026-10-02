@@ -3,28 +3,28 @@
 // RESPONSIBILITY: Verificar que dos instancias PG comparten rate-limit e idempotencia.
 // MAIN OPERATION: CA-INFRA-06-01 comparte conteo; CA-INFRA-06-02 reconoce idem-key cross-instancia.
 import { describe, test, expect, afterEach } from 'bun:test';
-import { ContadoresPg } from '../src/config/counters.ts';
+import { pgCounters } from '../src/config/counters.ts';
 import { POLITICAS } from '../src/modules/auth/services/limites.ts';
 import { HAS_DB } from './helpers.ts';
 
 afterEach(async () => {
-	const c = new ContadoresPg();
+	const c = pgCounters();
 	if (HAS_DB) await c.reset().catch(() => {});
 });
 
 describe('INFRA-06 contadores compartidos', () => {
 	test('CA-INFRA-06-01 dos instancias comparten el conteo de una política', async () => {
 		if (!HAS_DB) return;
-		const a = new ContadoresPg();
-		const b = new ContadoresPg();
+		const a = pgCounters();
+		const b = pgCounters();
 		await a.reset();
 		const pol = 'mapa_buscar';
 		const { ventanaSecs, max } = POLITICAS[pol];
 		const mitad = Math.floor(max / 2);
-		for (let i = 0; i < mitad; i++) expect(await a.anotar(pol, 'ip:infra06-1', ventanaSecs, max)).toBeNull();
+		for (let i = 0; i < mitad; i++) expect(await a.count(pol, 'ip:infra06-1', ventanaSecs, max)).toBeNull();
 		let cortado: number | null = null;
 		for (let i = 0; i < max; i++) {
-			cortado = await b.anotar(pol, 'ip:infra06-1', ventanaSecs, max);
+			cortado = await b.count(pol, 'ip:infra06-1', ventanaSecs, max);
 			if (cortado != null) break;
 		}
 		expect(cortado).not.toBeNull();
@@ -33,11 +33,11 @@ describe('INFRA-06 contadores compartidos', () => {
 
 	test('CA-INFRA-06-02 una clave de idempotencia guardada por una instancia se reconoce en la otra', async () => {
 		if (!HAS_DB) return;
-		const a = new ContadoresPg();
-		const b = new ContadoresPg();
+		const a = pgCounters();
+		const b = pgCounters();
 		await a.reset();
-		await a.idemGuardar('u-infra06', 'k-infra06', { cuerpo: '{"id":"p1"}', location: '/p1', status: 201 });
-		expect(await b.idemBuscar('u-infra06', 'k-infra06')).toEqual({ cuerpo: '{"id":"p1"}', location: '/p1', status: 201 });
+		await a.saveAnswer('u-infra06', 'k-infra06', { body: '{"id":"p1"}', location: '/p1', status: 201 });
+		expect(await b.findAnswer('u-infra06', 'k-infra06')).toEqual({ body: '{"id":"p1"}', location: '/p1', status: 201 });
 		await a.reset();
 	});
 });

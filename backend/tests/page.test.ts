@@ -4,7 +4,7 @@
 // MAIN OPERATION: bun test page (puro, sin DB).
 
 import { describe, expect, test } from 'bun:test';
-import { answerCursor, answerOffset, parseCursor, parseOffset } from '../src/api/page.ts';
+import { answerCursor, answerOffset, parseCursor, parseOffset } from '../src/api/contract.ts';
 
 describe('page', () => {
 	test('offset: def por omisión, tope máximo y 400 ante basura', () => {

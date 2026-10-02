@@ -4,8 +4,8 @@
 // MAIN OPERATION: suite CA-POST-01-01..04 contra DB real (gated por TEST_PG_DB).
 import { describe, test, expect } from 'bun:test';
 import { HAS_DB, sufijo, registrar, loguear, _resetRateLimits } from './helpers.ts';
-import { _resetIdem } from '../src/api/idempotency.ts';
-import { resetContadores } from '../src/config/counters.ts';
+import { resetSaved } from '../src/api/idempotency.ts';
+import { resetCounters } from '../src/config/counters.ts';
 import { orm } from '../src/config/pgsql.ts';
 import { postas } from '../src/schema.ts';
 import { eq } from 'drizzle-orm';
@@ -72,8 +72,8 @@ describe('POST-01 crear posta (db)', () => {
 
 	gate('CA-POST-01-03: misma key crea una sola', async () => {
 		_resetRateLimits();
-		_resetIdem();
-		await resetContadores();
+		resetSaved();
+		await resetCounters();
 		const u = `p1_${sufijo()}`;
 		await registrar(u);
 		const c = await loguear(u);

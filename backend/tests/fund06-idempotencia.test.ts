@@ -2,16 +2,16 @@
 // TYPE: Functional — aceptación contra DB real (gated por TEST_PG_DB).
 import { describe, test, expect } from 'bun:test';
 import { req, HAS_DB, sufijo, registrar, loguear, _resetRateLimits } from './helpers.ts';
-import { _resetIdem } from '../src/api/idempotency.ts';
-import { resetContadores } from '../src/config/counters.ts';
+import { resetSaved } from '../src/api/idempotency.ts';
+import { resetCounters } from '../src/config/counters.ts';
 
 const gate = HAS_DB ? test : test.skip;
 
 describe('FUND-06 idempotencia de escrituras (db)', () => {
 	gate('CA-FUND-06-01: dos POST /postas con la misma key crean una sola posta', async () => {
 		_resetRateLimits();
-		_resetIdem();
-		await resetContadores();
+		resetSaved();
+		await resetCounters();
 		const u = `f6_${sufijo()}`;
 		await registrar(u);
 		const c = await loguear(u);
@@ -35,8 +35,8 @@ describe('FUND-06 idempotencia de escrituras (db)', () => {
 
 	gate('CA-FUND-06-02: misma key con body distinto da 422 y no crea otra posta', async () => {
 		_resetRateLimits();
-		_resetIdem();
-		await resetContadores();
+		resetSaved();
+		await resetCounters();
 		const u = `f6_${sufijo()}`;
 		await registrar(u);
 		const c = await loguear(u);
@@ -60,8 +60,8 @@ describe('FUND-06 idempotencia de escrituras (db)', () => {
 
 	gate('CA-FUND-06-02 (register): misma key con body distinto da 422', async () => {
 		_resetRateLimits();
-		_resetIdem();
-		await resetContadores();
+		resetSaved();
+		await resetCounters();
 		const suf = sufijo();
 		const key = crypto.randomUUID();
 		const base = {

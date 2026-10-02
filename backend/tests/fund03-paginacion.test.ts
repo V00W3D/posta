@@ -1,5 +1,5 @@
 // FUND-03: handler único con query validada, paginación común e idempotencia generalizada.
-// TYPE: Functional — tests de paginacion()/paginado(), query 400 y idempotente() sin y con DB.
+// TYPE: Functional — tests de paginacion()/paginado(), query 400 y idempotent() sin y con DB.
 import { describe, test, expect } from 'bun:test';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
@@ -9,8 +9,8 @@ import {
 	PaginacionQuery,
 	paginacion,
 	paginado
-} from '../src/api/validation.ts';
-import { idempotente, _resetIdem } from '../src/api/idempotency.ts';
+} from '../src/api/legacy.ts';
+import { idempotent, resetSaved } from '../src/api/idempotency.ts';
 
 const HAS_DB = Boolean(process.env.TEST_PG_DB);
 const gate = HAS_DB ? test : test.skip;
@@ -89,19 +89,19 @@ describe('paginacion() acota y falla con campo', () => {
 	});
 });
 
-// idempotente(): reintento con la misma key reusa cuerpo+status sin repetir el efecto.
-describe('idempotente() generalizado (en memoria por instancia)', () => {
+// idempotent(): reintento con la misma key reusa cuerpo+status sin repetir el efecto.
+describe('idempotent() generalizado (en memoria por instancia)', () => {
 	test('misma key = misma respuesta, fn una sola vez; key inválida = 400', async () => {
-		_resetIdem();
+		resetSaved();
 		let llamadas = 0;
 		const app = new Hono();
 		app.post(
 			'/t',
 			...handler({
 				handler: (c) =>
-					idempotente(c, 'u1', async () => {
+					idempotent(c, 'u1', async () => {
 						llamadas++;
-						return { cuerpo: JSON.stringify({ n: llamadas }), status: 201 };
+						return { body: JSON.stringify({ n: llamadas }), status: 201 };
 					})
 			})
 		);

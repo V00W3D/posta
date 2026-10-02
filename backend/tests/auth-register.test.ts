@@ -9,7 +9,7 @@ import { eq, sql } from 'drizzle-orm';
 import { req, HAS_DB, sufijo, _resetRateLimits } from './helpers.ts';
 import { orm } from '../src/config/pgsql.ts';
 import { users } from '../src/schema.ts';
-import { _resetIdem } from '../src/api/idempotency.ts';
+import { resetSaved } from '../src/api/idempotency.ts';
 
 const gate = HAS_DB ? test : test.skip;
 
@@ -30,7 +30,7 @@ function cuerpo(r: { body: unknown }): { error?: { code?: string; message?: stri
 describe('AUTH-01 register (db)', () => {
 	gate('201 con hash Argon2, rol user y deleted=false; sin Set-Cookie ni token', async () => {
 		_resetRateLimits();
-		_resetIdem();
+		resetSaved();
 		const suf = sufijo();
 		const { status, body, headers } = await req('/register', {
 			method: 'POST',
@@ -59,7 +59,7 @@ describe('AUTH-01 register (db)', () => {
 
 	gate('409 por username con otra capitalización y por email', async () => {
 		_resetRateLimits();
-		_resetIdem();
+		resetSaved();
 		const suf = sufijo();
 		const primero = await req('/register', {
 			method: 'POST',
@@ -87,7 +87,7 @@ describe('AUTH-01 register (db)', () => {
 
 	gate('400 por cada regla de clave incumplida (con campo)', async () => {
 		_resetRateLimits();
-		_resetIdem();
+		resetSaved();
 		const malas = ['corta1!a', 'clave1234!', 'CLAVE1234!', 'ClaveABCD!', 'Clave1234a'];
 		for (const [i, password] of malas.entries()) {
 			const r = await req('/register', {
@@ -103,7 +103,7 @@ describe('AUTH-01 register (db)', () => {
 
 	gate('idempotencia: reintento con la misma key reusa el 201 sin crear otro', async () => {
 		_resetRateLimits();
-		_resetIdem();
+		resetSaved();
 		const key = crypto.randomUUID();
 		const payload = base(sufijo());
 		const h = { 'content-type': 'application/json', 'Idempotency-Key': key };
@@ -121,7 +121,7 @@ describe('AUTH-01 register (db)', () => {
 
 	gate('carrera: dos altas iguales concurrentes → un 201 y un 409 (no 500)', async () => {
 		_resetRateLimits();
-		_resetIdem();
+		resetSaved();
 		const suf = sufijo();
 		const a = base(suf);
 		// Distinta capitalización: el pre-check concurrente puede no ver al
@@ -146,7 +146,7 @@ describe('AUTH-01 register (db)', () => {
 
 	gate('429 si excede la política register', async () => {
 		_resetRateLimits();
-		_resetIdem();
+		resetSaved();
 		let visto429 = false;
 		for (let i = 0; i < 40; i++) {
 			const r = await req('/register', {

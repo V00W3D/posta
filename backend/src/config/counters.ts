@@ -1,153 +1,144 @@
 // TYPE: Functional
-// ROLE: Almacén de contadores detrás de una interfaz (memoria para test, PG compartida para prod).
-// RESPONSIBILITY: Contar rate-limits e idempotency-keys con la misma API en cualquier instancia.
-// MAIN OPERATION: contadores() devuelve el almacén activo (CONTADORES=pg o memoria); Pg usa upsert con lock de fila.
+// ROLE: Store behind one interface (memory for tests, shared PG for prod).
+// RESPONSIBILITY: Counting rate-limit windows and idempotency keys with the
+// same API on any instance. DB columns keep their names (no migration);
+// only the code speaks English.
+// MAIN OPERATION: counters() answers the active store (CONTADORES=pg or memory).
 
-export interface IdemGuardada {
-	cuerpo: string;
+/** A stored idempotent answer. DB columns stay Spanish; this shape does not. */
+export type StoredAnswer = {
+	body: string;
 	location: string | null;
 	status: number;
-	/** Huella del body (sha-256 hex); ausente = key vieja, se reusa sin comparar. */
-	huella?: string | null;
-}
+	/** Body hash (sha-256 hex); missing = old key, reused without comparing. */
+	hash?: string | null;
+};
 
-// Un almacén cuenta ventanas de rate-limit y guarda respuestas idempotentes.
-// La memoria es por proceso (tests/dev de una instancia); PG es compartida.
-export interface Contadores {
-	anotar(nombre: string, clave: string, ventanaSecs: number, max: number, ahoraMs?: number): Promise<number | null>;
-	limpiar(nombre: string, clave: string): Promise<void>;
+// A store counts rate-limit windows and keeps idempotent answers.
+// Memory is per process (tests/single-instance dev); PG is shared.
+export type Counters = {
+	count(name: string, key: string, windowSecs: number, max: number, nowMs?: number): Promise<number | null>;
+	clear(name: string, key: string): Promise<void>;
 	reset(): Promise<void>;
-	idemBuscar(userId: string, key: string): Promise<IdemGuardada | null>;
-	idemGuardar(userId: string, key: string, v: IdemGuardada): Promise<void>;
-}
+	findAnswer(userId: string, key: string): Promise<StoredAnswer | null>;
+	saveAnswer(userId: string, key: string, v: StoredAnswer): Promise<void>;
+};
 
 export const IDEM_TTL_MS = 24 * 60 * 60 * 1000;
 
-// Memoria por proceso: la usan los tests y el default de una sola instancia.
-// Dos instancias con memoria NO comparten (documentado); para compartir, CONTADORES=pg.
-// Memoria por proceso: la usan los tests y el default de una sola instancia.
-// Dos instancias con memoria NO comparten entre procesos (documentado); para
-// compartir, CONTADORES=pg. Los mapas son estáticos: todas las memorias del
-// mismo proceso ven lo mismo (igual que antes con los mapas por módulo).
-const memTasas = new Map<string, Map<string, { n: number; inicio: number }>>();
-const memIdem = new Map<string, IdemGuardada & { creada: number }>();
+// Per-process memory: used by tests and the single-instance default.
+// Two memory instances do NOT share across processes (documented); to share,
+// CONTADORES=pg. Maps are static: every memory of the same process sees the
+// same (as before with per-module maps).
+const memRates = new Map<string, Map<string, { n: number; start: number }>>();
+const memSaved = new Map<string, StoredAnswer & { created: number }>();
 
-function memMapa(nombre: string): Map<string, { n: number; inicio: number }> {
-	let m = memTasas.get(nombre);
+const memMap = (name: string): Map<string, { n: number; start: number }> => {
+	let m = memRates.get(name);
 	if (!m) {
 		m = new Map();
-		memTasas.set(nombre, m);
+		memRates.set(name, m);
 	}
 	return m;
-}
+};
 
-/** Núcleo sync de memoria (compat con la API vieja de limites/idempotencia). */
-export function memAnotar(nombre: string, clave: string, ventanaSecs: number, max: number, ahoraMs = Date.now()): number | null {
-	const ventanaMs = ventanaSecs * 1000;
-	const m = memMapa(nombre);
+/** Sync memory core (kept for the old limites/idempotency API). */
+export const memCount = (name: string, key: string, windowSecs: number, max: number, nowMs = Date.now()): number | null => {
+	const windowMs = windowSecs * 1000;
+	const m = memMap(name);
 	for (const [k, v] of m) {
-		if (ahoraMs - v.inicio >= ventanaMs) m.delete(k);
+		if (nowMs - v.start >= windowMs) m.delete(k);
 	}
-	const e = m.get(clave);
+	const e = m.get(key);
 	if (!e) {
-		m.set(clave, { n: 1, inicio: ahoraMs });
+		m.set(key, { n: 1, start: nowMs });
 		return null;
 	}
 	e.n += 1;
 	if (e.n > max) {
-		return Math.max(1, Math.ceil((ventanaMs - (ahoraMs - e.inicio)) / 1000));
+		return Math.max(1, Math.ceil((windowMs - (nowMs - e.start)) / 1000));
 	}
 	return null;
-}
+};
 
-export function memLimpiar(nombre: string, clave: string): void {
-	memTasas.get(nombre)?.delete(clave);
-}
+export const memClear = (name: string, key: string): void => {
+	memRates.get(name)?.delete(key);
+};
 
-export function memReset(): void {
-	memTasas.clear();
-	memIdem.clear();
-}
+export const memReset = (): void => {
+	memRates.clear();
+	memSaved.clear();
+};
 
-export function memIdemBuscar(userId: string, key: string): IdemGuardada | null {
-	const e = memIdem.get(`${userId}:${key}`);
+export const memFindAnswer = (userId: string, key: string): StoredAnswer | null => {
+	const e = memSaved.get(`${userId}:${key}`);
 	if (!e) return null;
-	if (Date.now() - e.creada >= IDEM_TTL_MS) {
-		memIdem.delete(`${userId}:${key}`);
+	if (Date.now() - e.created >= IDEM_TTL_MS) {
+		memSaved.delete(`${userId}:${key}`);
 		return null;
 	}
-	const sinHuella: IdemGuardada = { cuerpo: e.cuerpo, location: e.location, status: e.status };
-	return e.huella != null ? { ...sinHuella, huella: e.huella } : sinHuella;
-}
+	const base: StoredAnswer = { body: e.body, location: e.location, status: e.status };
+	return e.hash != null ? { ...base, hash: e.hash } : base;
+};
 
-export function memIdemGuardar(userId: string, key: string, v: IdemGuardada): void {
-	for (const [k, e] of memIdem) {
-		if (Date.now() - e.creada >= IDEM_TTL_MS) memIdem.delete(k);
+export const memSaveAnswer = (userId: string, key: string, v: StoredAnswer): void => {
+	for (const [k, e] of memSaved) {
+		if (Date.now() - e.created >= IDEM_TTL_MS) memSaved.delete(k);
 	}
-	memIdem.set(`${userId}:${key}`, { ...v, creada: Date.now() });
-}
+	memSaved.set(`${userId}:${key}`, { ...v, created: Date.now() });
+};
 
-export class ContadoresMemoria implements Contadores {
-	// Cuenta un evento; al agotar el cupo devuelve los segundos de espera.
-	async anotar(nombre: string, clave: string, ventanaSecs: number, max: number, ahoraMs = Date.now()): Promise<number | null> {
-		return memAnotar(nombre, clave, ventanaSecs, max, ahoraMs);
-	}
-
-	async limpiar(nombre: string, clave: string): Promise<void> {
-		memLimpiar(nombre, clave);
-	}
-
-	async reset(): Promise<void> {
+/** In-process store: counts and answers from the maps above. */
+export const memoryCounters = (): Counters => ({
+	// Counts one event; over quota answers the seconds to wait.
+	count: async (name, key, windowSecs, max, nowMs = Date.now()) => memCount(name, key, windowSecs, max, nowMs),
+	clear: async (name, key) => {
+		memClear(name, key);
+	},
+	reset: async () => {
 		memReset();
+	},
+	findAnswer: async (userId, key) => memFindAnswer(userId, key),
+	saveAnswer: async (userId, key, v) => {
+		memSaveAnswer(userId, key, v);
 	}
+});
 
-	async idemBuscar(userId: string, key: string): Promise<IdemGuardada | null> {
-		return memIdemBuscar(userId, key);
-	}
-
-	async idemGuardar(userId: string, key: string, v: IdemGuardada): Promise<void> {
-		memIdemGuardar(userId, key, v);
-	}
-}
-
-// PG compartida: dos instancias contra la misma base comparten el conteo
-// (upsert atómico con lock de fila; sin Redis por YAGNI). Tablas rate_contadores
-// e idem_claves (migración 0024). Si la base cae, los métodos tiran y el
-// llamador decide: auth falla cerrado (429), el resto sigue (fail-open).
-export class ContadoresPg implements Contadores {
-	async anotar(nombre: string, clave: string, ventanaSecs: number, max: number, ahoraMs = Date.now()): Promise<number | null> {
+// Shared PG: two instances on the same base share counting (atomic upsert
+// with row lock; no Redis per YAGNI). Tables rate_contadores and idem_claves
+// (migration 0024). If the base falls, methods throw and the caller decides:
+// auth fails closed (429), the rest carries on (fail-open).
+export const pgCounters = (): Counters => ({
+	count: async (name, key, windowSecs, max, nowMs = Date.now()) => {
 		const { pool } = await import('../config/pgsql.ts');
-		const ventanaMs = ventanaSecs * 1000;
-		const filas = await pool().begin(async (tx) => {
-			const cur = await tx`SELECT n, inicio_ms FROM rate_contadores WHERE nombre = ${nombre} AND clave = ${clave} FOR UPDATE`;
+		const windowMs = windowSecs * 1000;
+		const rows = await pool().begin(async (tx) => {
+			const cur = await tx`SELECT n, inicio_ms FROM rate_contadores WHERE nombre = ${name} AND clave = ${key} FOR UPDATE`;
 			const e = cur[0] as { n: number; inicio_ms: string } | undefined;
-			if (!e || ahoraMs - Number(e.inicio_ms) >= ventanaMs) {
-				await tx`INSERT INTO rate_contadores (nombre, clave, n, inicio_ms) VALUES (${nombre}, ${clave}, 1, ${ahoraMs})
-					ON CONFLICT (nombre, clave) DO UPDATE SET n = 1, inicio_ms = ${ahoraMs}`;
+			if (!e || nowMs - Number(e.inicio_ms) >= windowMs) {
+				await tx`INSERT INTO rate_contadores (nombre, clave, n, inicio_ms) VALUES (${name}, ${key}, 1, ${nowMs})
+					ON CONFLICT (nombre, clave) DO UPDATE SET n = 1, inicio_ms = ${nowMs}`;
 				return [];
 			}
 			const n = Number(e.n) + 1;
-			await tx`UPDATE rate_contadores SET n = ${n} WHERE nombre = ${nombre} AND clave = ${clave}`;
+			await tx`UPDATE rate_contadores SET n = ${n} WHERE nombre = ${name} AND clave = ${key}`;
 			if (n > max) {
-				return [{ espera: Math.max(1, Math.ceil((ventanaMs - (ahoraMs - Number(e.inicio_ms))) / 1000)) }];
+				return [{ wait: Math.max(1, Math.ceil((windowMs - (nowMs - Number(e.inicio_ms))) / 1000)) }];
 			}
 			return [];
 		});
-		return (filas[0] as { espera: number } | undefined)?.espera ?? null;
-	}
-
-	async limpiar(nombre: string, clave: string): Promise<void> {
+		return (rows[0] as { wait: number } | undefined)?.wait ?? null;
+	},
+	clear: async (name, key) => {
 		const { pool } = await import('../config/pgsql.ts');
-		await pool()`DELETE FROM rate_contadores WHERE nombre = ${nombre} AND clave = ${clave}`;
-	}
-
-	async reset(): Promise<void> {
+		await pool()`DELETE FROM rate_contadores WHERE nombre = ${name} AND clave = ${key}`;
+	},
+	reset: async () => {
 		const { pool } = await import('../config/pgsql.ts');
 		await pool()`DELETE FROM rate_contadores`;
 		await pool()`DELETE FROM idem_claves`;
-	}
-
-	async idemBuscar(userId: string, key: string): Promise<IdemGuardada | null> {
+	},
+	findAnswer: async (userId, key) => {
 		const { pool } = await import('../config/pgsql.ts');
 		const cur = await pool()`SELECT cuerpo, location, status, huella, creada_ms FROM idem_claves WHERE user_id = ${userId} AND key = ${key}`;
 		const e = cur[0] as { cuerpo: string; location: string | null; status: number; huella: string | null; creada_ms: string } | undefined;
@@ -156,40 +147,42 @@ export class ContadoresPg implements Contadores {
 			await pool()`DELETE FROM idem_claves WHERE user_id = ${userId} AND key = ${key}`;
 			return null;
 		}
-		const out: IdemGuardada = { cuerpo: e.cuerpo, location: e.location, status: e.status };
-		if (e.huella != null) out.huella = e.huella;
+		const out: StoredAnswer = { body: e.cuerpo, location: e.location, status: e.status };
+		if (e.huella != null) out.hash = e.huella;
 		return out;
-	}
-
-	async idemGuardar(userId: string, key: string, v: IdemGuardada): Promise<void> {
+	},
+	saveAnswer: async (userId, key, v) => {
 		const { pool } = await import('../config/pgsql.ts');
-		const ahora = Date.now();
-		await pool()`DELETE FROM idem_claves WHERE ${ahora} - creada_ms >= ${IDEM_TTL_MS}`;
+		const now = Date.now();
+		await pool()`DELETE FROM idem_claves WHERE ${now} - creada_ms >= ${IDEM_TTL_MS}`;
 		await pool()`INSERT INTO idem_claves (user_id, key, cuerpo, location, status, huella, creada_ms)
-			VALUES (${userId}, ${key}, ${v.cuerpo}, ${v.location}, ${v.status}, ${v.huella ?? null}, ${ahora})
-			ON CONFLICT (user_id, key) DO UPDATE SET cuerpo = ${v.cuerpo}, location = ${v.location}, status = ${v.status}, huella = ${v.huella ?? null}, creada_ms = ${ahora}`;
+			VALUES (${userId}, ${key}, ${v.body}, ${v.location}, ${v.status}, ${v.hash ?? null}, ${now})
+			ON CONFLICT (user_id, key) DO UPDATE SET cuerpo = ${v.body}, location = ${v.location}, status = ${v.status}, huella = ${v.hash ?? null}, creada_ms = ${now}`;
 	}
-}
+});
 
-// Registro del almacén activo: memoria por defecto; CONTADORES=pg en producción
-// multi-instancia. Los tests inyectan con usarContadores() (dos "instancias"
-// contra el mismo Pg comparten; dos memorias no).
-let activo: Contadores = new ContadoresMemoria();
+// Active store registry: memory by default; CONTADORES=pg in multi-instance
+// production. Tests inject with useCounters() (two "instances" on the same Pg
+// share; two memories do not).
+let active: Counters = memoryCounters();
 
-/** Almacén activo (por configuración, sin tocar las políticas). */
-export function contadores(): Contadores {
-	if (process.env.CONTADORES === 'pg' && !(activo instanceof ContadoresPg)) {
-		activo = new ContadoresPg();
+/** Active store (by configuration, without touching the policies). */
+export const counters = (): Counters => {
+	if (process.env.CONTADORES === 'pg' && active !== pgStore) {
+		active = pgStore;
 	}
-	return activo;
-}
+	return active;
+};
 
-/** Solo para tests: inyecta el almacén (simula 1 o N instancias). */
-export function usarContadores(c: Contadores): void {
-	activo = c;
-}
+// Single shared PG store: one object so identity checks stay meaningful.
+const pgStore: Counters = pgCounters();
 
-/** Solo para tests: vuelve a memoria vacía. */
-export async function resetContadores(): Promise<void> {
-	activo = new ContadoresMemoria();
-}
+/** Tests only: injects the store (simulates 1 or N instances). */
+export const useCounters = (c: Counters): void => {
+	active = c;
+};
+
+/** Tests only: back to empty memory. */
+export const resetCounters = async (): Promise<void> => {
+	active = memoryCounters();
+};
