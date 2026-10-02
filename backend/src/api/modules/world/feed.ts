@@ -1,0 +1,77 @@
+// TYPE: Functional
+// ROLE: Endpoint GET /feed (global board with offset pagination).
+// RESPONSIBILITY: Declaring its contract and listing the feed via buscarPostas.
+// MAIN OPERATION: feed is a ready Hono app answering the contract.
+
+import * as v from 'valibot';
+import { buscarPostas } from '../../../modules/postas/services/buscar.ts';
+import { usuarioOpcional } from '../../../modules/auth/guard.ts';
+import { defineEndpoint } from '../../mount.ts';
+import type { Contract, OffsetPage } from '../../contract.ts';
+
+const FeedQuery = v.object({
+	q: v.optional(v.string()),
+	zona: v.optional(v.string()),
+	categoria: v.optional(v.string()),
+	categorias: v.optional(v.string()),
+	autor: v.optional(v.string()),
+	grupo: v.optional(v.string()),
+	desde: v.optional(v.string()),
+	hasta: v.optional(v.string()),
+	atributo_clave: v.optional(v.string()),
+	atributo_valor: v.optional(v.string()),
+	orden: v.optional(v.picklist(['nuevas', 'vencen-pronto', 'vencen_pronto'])),
+	origen: v.optional(v.picklist(['siguiendo']))
+});
+
+/**
+ * The contract removes all doubt: public feed, offset page (feed caps
+ * 20/50), same filters as the legacy handler, headers carry the total.
+ */
+export const FeedContract = {
+	path: '/feed',
+	method: 'GET',
+	summary: 'List the global feed with filters.',
+	tags: ['world'],
+	guards: [],
+	page: { kind: 'offset', def: 20, max: 50 },
+	I: [{ from: 'query', schema: FeedQuery }],
+	O: v.array(v.unknown()),
+	outcomes: { 200: 'OK' },
+	examples: [{ title: 'primer feed', answers: [{ id: '0f3b2a1e-...' }], code: 200 }]
+} satisfies Contract;
+
+/**
+ * Ready Hono app answering GET /feed.
+ * Mount it with `app.route('/', feed)`.
+ */
+export const feed = defineEndpoint(FeedContract, async (ctx, c) => {
+	// Llamador opcional: el feed es público, el servicio personaliza si lo conoce.
+	const page = ctx.page as OffsetPage;
+	const q = ctx.query as Record<string, string | undefined>;
+	const { BUSQUEDA_LIMITS } = await import('posta-shared');
+	const slugs = `${q['categoria'] ?? ''},${q['categorias'] ?? ''}`.split(',').map((s) => s.trim()).filter((s) => s.length > 0 && s.length <= BUSQUEDA_LIMITS.slugCategoria.max);
+	const me = await usuarioOpcional(c);
+	const { filas, total } = await buscarPostas(
+		{
+			texto: q['q']?.trim() || null,
+			categorias: slugs,
+			zona: q['zona']?.trim() || null,
+			autor: q['autor']?.trim() || null,
+			grupo: q['grupo']?.trim() || null,
+			desde: q['desde']?.trim() || null,
+			hasta: q['hasta']?.trim() || null,
+			atributoClave: q['atributo_clave']?.trim() || null,
+			atributoValor: q['atributo_valor']?.trim() || null,
+			orden: q['orden'] === 'vencen_pronto' ? 'vencen-pronto' : ((q['orden'] as 'nuevas' | 'vencen-pronto' | undefined) ?? 'nuevas'),
+			origen: (q['origen'] as 'siguiendo' | undefined) ?? null
+		},
+		me?.userId ?? null,
+		page.limit,
+		page.offset
+	);
+	// Mismos headers que el paginado() viejo: total más si queda más.
+	c.header('X-Total-Count', String(total));
+	c.header('X-Has-More', String(page.offset + page.limit < Number(total)));
+	return filas;
+});

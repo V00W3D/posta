@@ -48,6 +48,69 @@ import { ChangeRoleContract, changeRole } from './modules/grupos/change-role.ts'
 import { TransferGroupContract, transferGroup } from './modules/grupos/transfer-group.ts';
 import { ListMembersContract, listMembers } from './modules/grupos/list-members.ts';
 import { GetMembershipContract, getMembership } from './modules/grupos/get-membership.ts';
+import { RegisterContract, register, RegisterWithSessionContract, registerWithSession } from './modules/auth/register.ts';
+import { LoginContract, login, LoginAliasContract, loginAlias } from './modules/auth/login.ts';
+import { LogoutContract, logout, SessionMeContract, sessionMe } from './modules/auth/session.ts';
+import {
+	RequestEmailVerifyContract,
+	requestEmailVerify,
+	RequestPhoneVerifyContract,
+	requestPhoneVerify,
+	ConfirmEmailVerifyContract,
+	confirmEmailVerify,
+	ConfirmPhoneVerifyContract,
+	confirmPhoneVerify
+} from './modules/auth/verify.ts';
+import {
+	RequestRecoveryContract,
+	requestRecovery,
+	RequestAccountRecoveryContract,
+	requestAccountRecovery,
+	ResetAccountRecoveryContract,
+	resetAccountRecovery,
+	ResetRecoveryContract,
+	resetRecovery
+} from './modules/auth/recovery.ts';
+import { ListSessionsContract, listSessions, CloseSessionContract, closeSession, CloseOtherSessionsContract, closeOtherSessions } from './modules/auth/sessions.ts';
+import {
+	ChangePasswordContract,
+	changePassword,
+	RequestEmailChangeContract,
+	requestEmailChange,
+	RequestEmailChangeAliasContract,
+	requestEmailChangeAlias,
+	ConfirmEmailChangeContract,
+	confirmEmailChange,
+	ChangePhoneContract,
+	changePhone,
+	RequestPhoneChangeContract,
+	requestPhoneChange,
+	ConfirmPhoneChangeContract,
+	confirmPhoneChange,
+	SelfDeleteContract,
+	selfDelete
+} from './modules/auth/account.ts';
+import { UpdateProfileContract, updateProfile } from './modules/auth/profile.ts';
+import {
+	ReadSettingsContract,
+	readSettings,
+	WriteSettingsContract,
+	writeSettings,
+	RequestExportContract,
+	requestExport,
+	DownloadExportContract,
+	downloadExport,
+	RequestDataAliasContract,
+	requestDataAlias,
+	DownloadDataAliasContract,
+	downloadDataAlias
+} from './modules/auth/privacy.ts';
+import { FeedContract, feed } from './modules/world/feed.ts';
+import { PlotsContract, plots, PlotsSummaryContract, plotsSummary, PlotNeighboursContract, plotNeighbours, MapSuggestionsContract, mapSuggestions } from './modules/world/plots.ts';
+import { SearchMapContract, searchMap, MapKeysContract, mapKeys, MapValuesContract, mapValues } from './modules/world/map-search.ts';
+import { UpdatePhotoContract, updatePhoto, UpdatePhotoAliasContract, updatePhotoAlias, ReadPhotoContract, readPhoto, ReadPhotoAliasContract, readPhotoAlias, UpdateBioContract, updateBio, ReadBioContract, readBio, ReadNamesContract, readNames, UpdateNamesContract, updateNames } from './modules/world/profile-fields.ts';
+import { ListOwnAttributesContract, listOwnAttributes, ReplaceAttributesContract, replaceAttributes, UpsertAttributeContract, upsertAttribute, UpsertAttributeAliasContract, upsertAttributeAlias, DeleteAttributeContract, deleteAttribute, DeleteAttributeAliasContract, deleteAttributeAlias, SetAttributeVisibilityContract, setAttributeVisibility, SetAttributeVisibilityAliasContract, setAttributeVisibilityAlias, ListPublicAttributesContract, listPublicAttributes, GetPublicProfileContract, getPublicProfile, GetPublicProfileAliasContract, getPublicProfileAlias } from './modules/world/attributes.ts';
+import { UpdateStoreContract, updateStore } from './modules/world/update-store.ts';
 
 /** Every migrated endpoint: its contract (for docs) and its app (for mount). */
 export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
@@ -93,7 +156,67 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: ChangeRoleContract, app: changeRole },
 	{ contract: TransferGroupContract, app: transferGroup },
 	{ contract: ListMembersContract, app: listMembers },
-	{ contract: GetMembershipContract, app: getMembership }
+	{ contract: GetMembershipContract, app: getMembership },
+	{ contract: RegisterContract, app: register },
+	{ contract: RegisterWithSessionContract, app: registerWithSession },
+	{ contract: LoginContract, app: login },
+	{ contract: LoginAliasContract, app: loginAlias },
+	{ contract: LogoutContract, app: logout },
+	{ contract: SessionMeContract, app: sessionMe },
+	{ contract: RequestEmailVerifyContract, app: requestEmailVerify },
+	{ contract: RequestPhoneVerifyContract, app: requestPhoneVerify },
+	{ contract: ConfirmEmailVerifyContract, app: confirmEmailVerify },
+	{ contract: ConfirmPhoneVerifyContract, app: confirmPhoneVerify },
+	{ contract: RequestRecoveryContract, app: requestRecovery },
+	{ contract: RequestAccountRecoveryContract, app: requestAccountRecovery },
+	{ contract: ResetAccountRecoveryContract, app: resetAccountRecovery },
+	{ contract: ResetRecoveryContract, app: resetRecovery },
+	{ contract: ListSessionsContract, app: listSessions },
+	{ contract: CloseSessionContract, app: closeSession },
+	{ contract: CloseOtherSessionsContract, app: closeOtherSessions },
+	{ contract: ChangePasswordContract, app: changePassword },
+	{ contract: RequestEmailChangeContract, app: requestEmailChange },
+	{ contract: RequestEmailChangeAliasContract, app: requestEmailChangeAlias },
+	{ contract: ConfirmEmailChangeContract, app: confirmEmailChange },
+	{ contract: ChangePhoneContract, app: changePhone },
+	{ contract: RequestPhoneChangeContract, app: requestPhoneChange },
+	{ contract: ConfirmPhoneChangeContract, app: confirmPhoneChange },
+	{ contract: SelfDeleteContract, app: selfDelete },
+	{ contract: UpdateProfileContract, app: updateProfile },
+	{ contract: ReadSettingsContract, app: readSettings },
+	{ contract: WriteSettingsContract, app: writeSettings },
+	{ contract: RequestExportContract, app: requestExport },
+	{ contract: DownloadExportContract, app: downloadExport },
+	{ contract: RequestDataAliasContract, app: requestDataAlias },
+	{ contract: DownloadDataAliasContract, app: downloadDataAlias },
+	{ contract: FeedContract, app: feed },
+	{ contract: PlotsContract, app: plots },
+	{ contract: PlotsSummaryContract, app: plotsSummary },
+	{ contract: PlotNeighboursContract, app: plotNeighbours },
+	{ contract: MapSuggestionsContract, app: mapSuggestions },
+	{ contract: SearchMapContract, app: searchMap },
+	{ contract: MapKeysContract, app: mapKeys },
+	{ contract: MapValuesContract, app: mapValues },
+	{ contract: UpdatePhotoContract, app: updatePhoto },
+	{ contract: UpdatePhotoAliasContract, app: updatePhotoAlias },
+	{ contract: ReadPhotoContract, app: readPhoto },
+	{ contract: ReadPhotoAliasContract, app: readPhotoAlias },
+	{ contract: UpdateBioContract, app: updateBio },
+	{ contract: ReadBioContract, app: readBio },
+	{ contract: ReadNamesContract, app: readNames },
+	{ contract: UpdateNamesContract, app: updateNames },
+	{ contract: ListOwnAttributesContract, app: listOwnAttributes },
+	{ contract: ReplaceAttributesContract, app: replaceAttributes },
+	{ contract: UpsertAttributeContract, app: upsertAttribute },
+	{ contract: UpsertAttributeAliasContract, app: upsertAttributeAlias },
+	{ contract: DeleteAttributeContract, app: deleteAttribute },
+	{ contract: DeleteAttributeAliasContract, app: deleteAttributeAlias },
+	{ contract: SetAttributeVisibilityContract, app: setAttributeVisibility },
+	{ contract: SetAttributeVisibilityAliasContract, app: setAttributeVisibilityAlias },
+	{ contract: ListPublicAttributesContract, app: listPublicAttributes },
+	{ contract: GetPublicProfileContract, app: getPublicProfile },
+	{ contract: GetPublicProfileAliasContract, app: getPublicProfileAlias },
+	{ contract: UpdateStoreContract, app: updateStore }
 ];
 
 /** Mounts all api/* endpoints on the main app. Paths come from contracts. */
