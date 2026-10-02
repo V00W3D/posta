@@ -6,7 +6,7 @@
 import { Hono } from 'hono';
 import { listarHandler } from './controllers/listar.ts';
 import { verHandler } from './controllers/ver.ts';
-import { crear } from './controllers/crear.ts';
+import { createPost } from '../../api/modules/postas/create-post.ts';
 import { editarHandler } from './controllers/editar.ts';
 import { resolverHandler } from './controllers/resolver.ts';
 import { borrarHandler } from './controllers/borrar.ts';
@@ -36,7 +36,7 @@ export function postasRoutes(): Hono {
 	const app = new Hono();
 	app.get('/postas', ...listarHandler);
 	app.get('/postas/:id', ...verHandler);
-	app.post('/postas', exigirOrigen, requerirSesion, limitar('posta_crear'), ...crear);
+	app.route('/', createPost);
 	app.patch('/postas/:id', exigirOrigen, requerirSesion, soloAutor, ...editarHandler);
 	app.patch(
 		'/postas/:id/resolver',
