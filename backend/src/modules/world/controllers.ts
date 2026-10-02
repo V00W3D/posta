@@ -18,7 +18,7 @@ import {
 import { orm } from '../../config/pgsql.ts';
 import { userNames, users } from '../../schema.ts';
 import { usuarioDe } from '../auth/guard.ts';
-import { handler } from '../../api/legacy.ts';
+import { handler } from '../../api/middleware/legacy.ts';
 import { campoPerfil } from './campo-perfil.ts';
 import { ciudad, ciudadPorRectangulo, perfilPublicoDe, resumenCiudad, sugerenciasPara, vecinasDe } from './service.ts';
 import {

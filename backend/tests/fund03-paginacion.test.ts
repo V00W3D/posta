@@ -9,7 +9,7 @@ import {
 	PaginacionQuery,
 	paginacion,
 	paginado
-} from '../src/api/legacy.ts';
+} from '../src/api/middleware/legacy.ts';
 import { idempotent, resetSaved } from '../src/api/idempotency.ts';
 
 const HAS_DB = Boolean(process.env.TEST_PG_DB);

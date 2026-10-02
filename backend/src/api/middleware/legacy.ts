@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: LEGACY — fábrica vieja de handlers (rutas sin migrar al patrón api/*).
+// ROLE: LEGACY — soporte de las rutas viejas (muere con la última sin migrar).
 // RESPONSIBILITY: Sostener validación params/query/body + paginación común
 // hasta que el último routes.ts migre a defineEndpoint; entonces se borra.
 // MAIN OPERATION: handler valida params/query/body y llama handler(c, input) tipado.
@@ -10,7 +10,7 @@ import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
 import { PAGINACION_LIMITS, type BasePaginacion } from 'posta-shared';
 // Traductor único de issues a español (toda la 400 sale de acá).
-import { issuesToError, type IssueEntrada } from './errors/valiboterrors.ts';
+import { issuesToError, type IssueEntrada } from '../errors/valiboterrors.ts';
 
 // `:id` malformado es 404 sin oráculo (igual que inexistente): el contrato
 // no distingue "uuid inválido" de "no está", así nadie enumera nada.

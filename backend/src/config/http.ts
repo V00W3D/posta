@@ -13,17 +13,7 @@ import { apiOpenApi } from '../api/openapi.ts';
 import { mountApi } from '../api/index.ts';
 import { apiReference } from '@scalar/hono-api-reference';
 import { loadConfig, isCorsOpen } from './index.ts';
-import { healthRoutes } from '../modules/health/routes.ts';
 import { openApiDoc } from '../modules/health/contracts/openapi.ts';
-import { authRoutes } from '../modules/auth/routes.ts';
-import { postasRoutes } from '../modules/postas/routes.ts';
-import { worldRoutes } from '../modules/world/routes.ts';
-import { adminRoutes } from '../modules/admin/routes.ts';
-import { gruposRoutes } from '../modules/grupos/routes.ts';
-import { socialRoutes } from '../modules/social/routes.ts';
-import { legalesRoutes } from '../modules/legales/routes.ts';
-import { mediosRoutes } from '../modules/medios/routes.ts';
-import { eventosRoutes } from '../modules/eventos/routes.ts';
 
 
 export function createApp(): Hono<{ Variables: { requestId: string } }> {
@@ -79,16 +69,8 @@ export function createApp(): Hono<{ Variables: { requestId: string } }> {
 		c.header('Referrer-Policy', 'no-referrer');
 	});
 
-	app.route('/', healthRoutes());
-	app.route('/', authRoutes());
-	app.route('/', postasRoutes());
-	app.route('/', worldRoutes());
-	app.route('/', adminRoutes());
-	app.route('/', gruposRoutes());
-	app.route('/', socialRoutes());
-	app.route('/', mediosRoutes());
-	app.route('/', legalesRoutes());
-	app.route('/', eventosRoutes());
+	// Migrated endpoints mount from the single registry (one mount only).
+	mountApi(app);
 	app.get('/openapi.json', (c) => {
 		c.header('Cache-Control', 'no-store');
 		return c.json(openApiDoc());

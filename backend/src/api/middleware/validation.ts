@@ -6,7 +6,7 @@
 
 import type { Context, MiddlewareHandler } from 'hono';
 import { vValidator } from '@hono/valibot-validator';
-import { badRequestHook, idNotFoundHook } from '../../api/legacy.ts';
+import { badRequestHook, idNotFoundHook } from '../../api/middleware/legacy.ts';
 import type { ContractInput } from '../contract.ts';
 import type { Ctx } from '../mount.ts';
 
