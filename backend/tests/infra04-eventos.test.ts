@@ -39,6 +39,7 @@ describe('INFRA-04 hub', () => {
 		expect(() => suscribir('u', () => {})).toThrow('Demasiadas conexiones');
 		_resetEventos();
 	});
+});
 
 describe('INFRA-04 ruta', () => {
 	test('GET /eventos sin sesión da 401', async () => {

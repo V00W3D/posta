@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Leer la ciudad desde la tabla parcelas y listar con conteo de postas.
 // MAIN OPERATION: ciudad lista ocupantes con su parcela persistente; plotDe solo backfill.
 
-import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../config/pgsql.ts';
 import { grupos, grupoMiembros, parcelas, postas, roles, userNames, users } from '../../schema.ts';
@@ -146,14 +146,21 @@ interface FilaCiudad {
 interface FiltroCiudad {
 	rect?: { x0: number; y0: number; x1: number; y1: number };
 	q?: string;
+	// Subconjunto de usuarios (sugerencias): evita escanear la ciudad entera.
+	ids?: string[];
 }
 
 // Propósito: una sola lectura de ocupantes por tipo (usuarios vivos +
 // grupos vigentes) sobre la misma tabla parcelas. Si falla un lado, falla
 // todo (sin ciudad a medias). El texto q filtra por nombre (ilike).
-async function filasCiudad(f?: { x0: number; y0: number; x1: number; y1: number }, q?: string): Promise<FilaCiudad[]> {
+async function filasCiudad(
+	f?: { x0: number; y0: number; x1: number; y1: number },
+	q?: string,
+	ids?: string[]
+): Promise<FilaCiudad[]> {
 	const filtro: FiltroCiudad = {};
 	if (f) filtro.rect = f;
+	if (ids) filtro.ids = ids;
 	const t = (q ?? '').trim().toLowerCase();
 	if (t) filtro.q = t;
 	const condsRect = (alias: typeof parcelas) => {
@@ -180,6 +187,7 @@ async function filasCiudad(f?: { x0: number; y0: number; x1: number; y1: number 
 		.innerJoin(users, and(eq(users.id, parcelas.ocupanteId), eq(parcelas.ocupanteTipo, 'usuario')));
 	const condsU = [eq(users.deleted, false), eq(parcelas.estado, 'ocupada'), ...condsRect(parcelas)];
 	if (filtro.q) condsU.push(sql`lower(${users.username}) LIKE ${'%' + filtro.q + '%'}`);
+	if (filtro.ids) condsU.push(filtro.ids.length === 0 ? sql`false` : inArray(users.id, filtro.ids));
 	const us = await baseU.where(and(...condsU)).orderBy(asc(parcelas.y), asc(parcelas.x));
 	const baseG = orm()
 		.select({
@@ -195,6 +203,8 @@ async function filasCiudad(f?: { x0: number; y0: number; x1: number; y1: number 
 		.from(parcelas)
 		.innerJoin(grupos, and(eq(grupos.id, parcelas.ocupanteId), eq(parcelas.ocupanteTipo, 'grupo')));
 	const condsG = [eq(grupos.deleted, false), eq(parcelas.estado, 'ocupada'), ...condsRect(parcelas)];
+	// Con subconjunto de usuarios no hay grupos que traer (las sugerencias son de cuentas).
+	if (filtro.ids) condsG.push(sql`false`);
 	if (filtro.q)
 		condsG.push(sql`(lower(${grupos.slug}) LIKE ${'%' + filtro.q + '%'} OR lower(${grupos.nombre}) LIKE ${'%' + filtro.q + '%'})`);
 	const gs = await baseG.where(and(...condsG)).orderBy(asc(parcelas.y), asc(parcelas.x));
@@ -330,7 +340,17 @@ export async function sugerenciasPara(visorId: string | null): Promise<Parcela[]
 	const mias = await visiblesPorUsuario([visorId]);
 	const mia = (mias.get(visorId) ?? []).find((a) => a.clave === 'vive_en');
 	if (!mia) return [];
-	const todas = await ciudad(undefined, visorId);
+	// Candidatos en SQL (mismo vive_en visible): sin escanear la ciudad entera.
+	// Acotado a 500: la respuesta se recorta a 12 de todos modos.
+	const { userAtributos } = await import('../../schema.ts');
+	const match = await orm()
+		.select({ userId: userAtributos.userId })
+		.from(userAtributos)
+		.where(and(eq(userAtributos.clave, 'vive_en'), eq(userAtributos.valor, mia.valor), eq(userAtributos.visible, true)))
+		.limit(500);
+	const ids = [...new Set(match.map((m) => m.userId))].filter((id) => id !== visorId);
+	if (ids.length === 0) return [];
+	const todas = await proyectarCiudad(await filtrarBloqueados(await filasCiudad(undefined, undefined, ids), visorId), visorId);
 	const candidatas = todas.filter(
 		(p) => p.tipo === 'usuario' && (p.atributos ?? []).some((a) => a.clave === 'vive_en' && a.valor === mia.valor)
 	);

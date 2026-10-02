@@ -23,7 +23,8 @@ SOLO_DB('canal WS /eventos', () => {
 			const c = await loguear(u.username);
 			const cookie = (c as unknown as { cookie: string }).cookie;
 			const userId = (u as unknown as { user_id: string }).user_id;
-			const ws = new WebSocket(base, { headers: { cookie } });
+			// Bun acepta `headers` en el cliente WS aunque sus tipos aún no lo declaren.
+			const ws = new WebSocket(base, { headers: { cookie } } as unknown as string[]);
 			const frames: string[] = [];
 			ws.onmessage = (e) => {
 				frames.push(String(e.data));
