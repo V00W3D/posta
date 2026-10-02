@@ -86,10 +86,19 @@ const pathItemOf = (contract: Contract): Record<string, unknown> => {
 /**
  * Answers the whole OpenAPI 3.1 document from the registered contracts.
  * One source of truth: adding an endpoint file to the registry documents it.
+ * The three doc-serving routes ride static (they serve docs, not resources).
  */
 export const apiOpenApi = (): Record<string, unknown> => {
-	const paths: Record<string, unknown> = {};
-	for (const { contract } of apiRoutes) paths[contract.path] = { ...((paths[contract.path] ?? {}) as object), ...pathItemOf(contract) };
+	const paths: Record<string, unknown> = {
+		'/openapi.json': { get: { summary: 'Spec OpenAPI', tags: ['docs'], responses: { 200: { description: 'Spec.' } } } },
+		'/api-openapi.json': { get: { summary: 'Spec OpenAPI (generated)', tags: ['docs'], responses: { 200: { description: 'Spec.' } } } },
+		'/docs': { get: { summary: 'Scalar docs', tags: ['docs'], responses: { 200: { description: 'HTML.' } } } }
+	};
+	for (const { contract } of apiRoutes) {
+		// OpenAPI nombra params {id}; los contratos usan :id de Hono.
+		const key = contract.path.replace(/:([A-Za-z_]+)/g, '{$1}');
+		paths[key] = { ...((paths[key] ?? {}) as object), ...pathItemOf(contract) };
+	}
 	return {
 		openapi: '3.1.0',
 		info: { title: 'Posta', version: '1.0.0' },

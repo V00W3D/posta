@@ -13,7 +13,7 @@ import { apiOpenApi } from '../api/openapi.ts';
 import { mountApi } from '../api/index.ts';
 import { apiReference } from '@scalar/hono-api-reference';
 import { loadConfig, isCorsOpen } from './index.ts';
-import { openApiDoc } from '../api/openapi-legacy.ts';
+import { apiOpenApi as openApiDoc } from '../api/openapi.ts';
 
 
 export function createApp(): Hono<{ Variables: { requestId: string } }> {
@@ -73,16 +73,15 @@ export function createApp(): Hono<{ Variables: { requestId: string } }> {
 	mountApi(app);
 	app.get('/openapi.json', (c) => {
 		c.header('Cache-Control', 'no-store');
-		return c.json(openApiDoc());
+		return c.json(openApiDoc() as object);
 	});
-	// Docs vivas del patrón nuevo: se generan de los contratos (api/*) y se
-	// ven en Scalar. Cuando migren todas las rutas, reemplazan a /openapi.json.
-	mountApi(app);
+	// Docs vivas generadas de los contratos (api/*), visibles en Scalar.
 	app.get('/api-openapi.json', (c) => {
 		c.header('Cache-Control', 'no-store');
-		return c.json(apiOpenApi());
+		return c.json(apiOpenApi() as object);
 	});
-	app.get('/docs', apiReference({ spec: { url: '/api-openapi.json' } }));
+	// Scalar pide Env pelado; el cast vive acá y solo acá (documentado).
+	app.get('/docs', apiReference({ spec: { url: '/api-openapi.json' } }) as never);
 
 	app.notFound(handleNotFound);
 
