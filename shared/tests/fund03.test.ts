@@ -141,7 +141,7 @@ describe('CA-FUND-03-01 · ningún límite fuera de shared (barrido del repo)', 
 		// Solo presentación está permitida y con allowlist explícita acá:
 		// caja.ts y detalle.ts recortan muestra (nunca validan), env.ts es
 		// secreto operativo y medios/bytes y zona/geometría no son el dominio.
-		const PERMITIDOS = ['features/world/caja.ts', 'features/postas/detalle.ts', 'config/env.ts'];
+		const PERMITIDOS = ['features/world/caja.ts', 'features/postas/detalle.ts', 'src/env.ts'];
 		const mal: string[] = [];
 		for (const f of await archivos()) {
 			if (PERMITIDOS.some((p) => f.endsWith(p))) continue;
