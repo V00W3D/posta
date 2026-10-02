@@ -7,12 +7,9 @@ import { log } from './logger.ts';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { timeout } from 'hono/timeout';
-import { HTTPException } from 'hono/http-exception';
-// Traductor único de errores de base (lógica de QART, sin POO): clases
-// SQLSTATE a HTTP en español, sin filtrar detalles internos.
-import { fromDbError } from '../api/errors/pgerrors.ts';
+// Borde único de errores (onError + notFound de Hono): vive en api/errors.
+import { handleError, handleNotFound } from '../api/errors/on-error.ts';
 import { loadConfig, isCorsOpen } from './index.ts';
-import { ErrorCampo } from 'posta-shared';
 import { registrar } from './metricas.ts';
 import { healthRoutes } from '../modules/health/routes.ts';
 import { openApiDoc } from '../modules/health/contracts/openapi.ts';
@@ -27,28 +24,6 @@ import { mediosRoutes } from '../modules/medios/routes.ts';
 import { eventosRoutes } from '../modules/eventos/routes.ts';
 
 
-function codigoDe(status: number): string {
-	switch (status) {
-		case 400:
-			return 'VALIDATION';
-		case 401:
-			return 'UNAUTHORIZED';
-		case 403:
-			return 'FORBIDDEN';
-		case 404:
-			return 'NOT_FOUND';
-		case 409:
-			return 'CONFLICT';
-		case 413:
-			return 'PAYLOAD_TOO_LARGE';
-		case 429:
-			return 'TOO_MANY_REQUESTS';
-		case 503:
-			return 'UNAVAILABLE';
-		default:
-			return status >= 500 ? 'INTERNAL' : 'VALIDATION';
-	}
-}
 export function createApp(): Hono<{ Variables: { requestId: string } }> {
 	const cfg = loadConfig();
 	const app = new Hono<{ Variables: { requestId: string } }>();
@@ -122,54 +97,10 @@ export function createApp(): Hono<{ Variables: { requestId: string } }> {
 		return c.json(openApiDoc());
 	});
 
-	app.notFound((c) => {
-		const rid = c.get('requestId') as string | undefined;
-		return c.json({ error: { code: 'NOT_FOUND', message: 'No encontrado', request_id: rid } }, 404);
-	});
+	app.notFound(handleNotFound);
 
-	// Mapea cada estado HTTP al código del envelope (mismos códigos que el AppError anterior).
-
-	// Borde único de errores: todo HTTPException va al envelope; lo demás es 500 genérico.
-	app.onError((e, c) => {
-		const rid = c.get('requestId') as string | undefined;
-		// ErrorCampo (FUND-03) sin envolver en el controlador: 400 EX-03 con field.
-		if (e instanceof ErrorCampo)
-			return c.json(
-				{ error: { code: 'VALIDATION', field: e.campo, message: e.message, request_id: rid } },
-				400
-			);
-		if (e instanceof HTTPException) {
-			const codigo = codigoDe(e.status);
-			if (e.status >= 500) log.error('app error 5xx', { code: codigo, request_id: rid });
-			else if (e.status === 429) log.warn('app error 429', { code: codigo, request_id: rid });
-			else log.info('app error 4xx', { code: codigo, request_id: rid });
-			// El validador nativo habla inglés ante JSON roto: se normaliza al mensaje rioplatense.
-			const mensaje =
-				e.status === 400 && e.message === 'Malformed JSON in request body'
-					? 'Datos inválidos: json inválido'
-					: e.message;
-			const espera = (e.cause as { retryAfterSecs?: unknown } | undefined)?.retryAfterSecs;
-			if (typeof espera === 'number') c.header('Retry-After', String(espera));
-			// MOD-02: la causa puede traer campos propios del contrato (p. ej.
-			// {code:'suspendida', hasta, motivo} del login suspendido); viajan
-			// en el envelope y pisan el code genérico.
-			const extra =
-				e.cause && typeof e.cause === 'object' && !Array.isArray(e.cause)
-					? (e.cause as Record<string, unknown>)
-					: {};
-			const { retryAfterSecs: _r, ...resto } = extra;
-			return c.json({ error: { code: codigo, message: mensaje, request_id: rid, ...resto } }, e.status as 400);
-		}
-		log.error('app error 5xx', {
-			code: 'INTERNAL',
-			causa: String((e as Error)?.message ?? e),
-			request_id: rid
-		});
-		// Borde Drizzle: el error crudo de Postgres llega envuelto (cause); si mapea a 4xx se responde eso.
-		const mapeado = fromDbError(e);
-		if (mapeado.status >= 400 && mapeado.status < 500) throw mapeado;
-		return c.json({ error: { code: 'INTERNAL', message: 'Error interno del servidor', request_id: rid } }, 500);
-	});
+	// Borde único de errores: vive en api/errors (onError + notFound de Hono).
+	app.onError(handleError);
 
 	return app;
 }
