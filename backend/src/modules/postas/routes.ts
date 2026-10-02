@@ -1,15 +1,12 @@
 // TYPE: Functional
-// ROLE: Legacy postas routes (only HTML compartir; the 21 JSON ones ride mountApi).
+// ROLE: Legacy postas routes (empty: all 22 migrated to api/*).
 // RESPONSIBILITY: Keeping the mount point stable; mountApi() serves the endpoints.
-// MAIN OPERATION: postasRoutes answers compartir legacy (mountApi does the rest).
+// MAIN OPERATION: postasRoutes answers an empty app (mountApi does the work).
 
 import { Hono } from 'hono';
-import { compartirHandler } from './controllers/compartir.ts';
 
-export function postasRoutes(): Hono {
+/** Empty by design: migrated endpoints mount through mountApi(), not here. */
+export const postasRoutes = (): Hono => {
 	const app = new Hono();
-	// PENDIENTE: /compartir/postas/:id sirve HTML (og:* + meta refresh), no
-	// entra al patrón JSON de defineEndpoint; queda legacy hasta que E. decida.
-	app.get('/compartir/postas/:id', ...compartirHandler);
 	return app;
-}
+};

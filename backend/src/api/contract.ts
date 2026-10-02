@@ -15,7 +15,7 @@ import type * as v from 'valibot';
  * Where an input travels. Declared upfront so body, query and params never
  * mix: each source is validated with its own schema before reaching the code.
  */
-export type InputSource = 'params' | 'query' | 'body' | 'headers' | 'cookies';
+export type InputSource = 'params' | 'query' | 'body' | 'form' | 'headers' | 'cookies';
 
 /**
  * A single declared input: where it comes from plus the Valibot schema that

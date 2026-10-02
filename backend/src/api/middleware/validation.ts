@@ -12,13 +12,14 @@ import type { Ctx } from '../mount.ts';
 
 /**
  * Hono validator target for each declared source.
- * Params fail with 404 without oracle (same as missing); the rest fail
- * with 400 carrying the exact field.
+ * Params fail with 404 without oracle (same as missing); forms fail like
+ * bodies (400 with field); the rest fail with 400 carrying the exact field.
  */
 const targetOf = (from: ContractInput['from']) => {
 	if (from === 'params') return 'param' as const;
 	if (from === 'query') return 'query' as const;
 	if (from === 'body') return 'json' as const;
+	if (from === 'form') return 'form' as const;
 	if (from === 'headers') return 'header' as const;
 	return 'cookie' as const;
 };
@@ -44,7 +45,7 @@ export const validatorsFor = (I: ContractInput[]): MiddlewareHandler[] =>
  */
 export const readInputs = async (c: Context, I: ContractInput[]): Promise<Omit<Ctx, 'user' | 'page'>> => {
 	// The source names match the Ctx keys on purpose, so no mapping table is needed.
-	const out: Record<string, Record<string, unknown>> = { params: {}, query: {}, body: {}, headers: {}, cookies: {} };
+	const out: Record<string, Record<string, unknown>> = { params: {}, query: {}, body: {}, form: {}, headers: {}, cookies: {} };
 	for (const input of I) {
 		// Hono types valid() per literal target; the union needs one cast here.
 		out[input.from] = (await c.req.valid(targetOf(input.from) as never)) as Record<string, unknown>;

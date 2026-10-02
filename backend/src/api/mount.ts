@@ -28,6 +28,8 @@ export type Ctx = {
 	query: Record<string, unknown>;
 	/** Validated JSON body. `{}` when undeclared. */
 	body: Record<string, unknown>;
+	/** Validated multipart form (files travel as File). `{}` when undeclared. */
+	form: Record<string, unknown>;
 	/** Validated request headers. `{}` when undeclared. */
 	headers: Record<string, unknown>;
 	/** Validated cookies. `{}` when undeclared. */
@@ -48,8 +50,14 @@ export type Ctx = {
  *   common case; most endpoints just `return` what they selected.
  * - Explicit shape: `{ status, body?, headers? }` for anything that is not a
  *   plain 200+JSON (201 with Location, 204 with no body, redirects).
+ * - HTML shape: `{ status, html, headers? }` for server-rendered pages
+ *   (share cards with og:*). Raw bytes travel as `body: Uint8Array`
+ *   (images, exports) with the content type in `headers`.
  */
-export type Out<T = unknown> = T | { status: number; body?: T; headers?: Record<string, string> };
+export type Out<T = unknown> =
+	| T
+	| { status: number; body?: T; headers?: Record<string, string> }
+	| { status: number; html: string; headers?: Record<string, string> };
 
 /**
  * Detects the explicit shape: an object whose `status` is a NUMBER.
@@ -60,6 +68,13 @@ const isShaped = <T>(out: Out<T>): out is { status: number; body?: T; headers?: 
 	out !== null &&
 	typeof out === 'object' &&
 	typeof (out as Record<string, unknown>)['status'] === 'number';
+
+/**
+ * Detects the HTML shape: an explicit shape carrying `html` instead of data.
+ * Used by server-rendered pages (share cards); never by JSON endpoints.
+ */
+const isHtml = <T>(out: Out<T>): out is { status: number; html: string; headers?: Record<string, string> } =>
+	isShaped(out) && typeof (out as Record<string, unknown>)['html'] === 'string';
 
 /**
  * Self-policing contract (dev/test only): when the contract declares `O`,
@@ -86,10 +101,21 @@ const checkOutput = (contract: Contract, out: unknown): void => {
 const answer = async <T>(c: Context, contract: Contract, out: Out<T>): Promise<Response> => {
 	// Cache first: it applies to every answer shape of this endpoint.
 	if (contract.cache) c.header('Cache-Control', contract.cache);
+	// HTML shape: server-rendered page (share cards with og:*).
+	if (isHtml(out)) {
+		if (out.headers) for (const [k, v] of Object.entries(out.headers)) c.header(k, v);
+		return c.html(out.html, out.status as 200);
+	}
 	// Explicit shape: the function decided status and headers itself.
 	if (isShaped(out)) {
 		// Custom headers first so they can never be swallowed by c.json.
 		if (out.headers) for (const [k, v] of Object.entries(out.headers)) c.header(k, v);
+		// Raw bytes (images, exports): the content type travels in headers.
+		// The exact view window (never the whole backing buffer).
+		if (out.body instanceof Uint8Array) {
+			const window = out.body.buffer.slice(out.body.byteOffset, out.body.byteOffset + out.body.byteLength) as ArrayBuffer;
+			return c.body(window, out.status as 200);
+		}
 		// 204 means "no content": answering with a body would break the contract.
 		if (out.status === 204 || out.body === undefined) return c.body(null, out.status as 204);
 		return c.json(out.body, out.status as 200);

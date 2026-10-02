@@ -29,6 +29,9 @@ import { CreateReportContract, createReport } from './modules/postas/create-repo
 import { GetTemplateContract, getTemplate } from './modules/postas/get-template.ts';
 import { ListZonesContract, listZones } from './modules/postas/list-zones.ts';
 import { VerifyZoneContract, verifyZone } from './modules/postas/verify-zone.ts';
+import { ShareCardContract, shareCard } from './modules/postas/share-card.ts';
+import { UploadMediaContract, uploadMedia } from './modules/medios/upload-media.ts';
+import { ReadMediaContract, readMedia } from './modules/medios/read-media.ts';
 import { GetTermsContract, getTerms } from './modules/legales/get-terms.ts';
 import { GetPrivacyContract, getPrivacy } from './modules/legales/get-privacy.ts';
 import { GetRulesContract, getRules } from './modules/legales/get-rules.ts';
@@ -199,6 +202,9 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: GetTemplateContract, app: getTemplate },
 	{ contract: ListZonesContract, app: listZones },
 	{ contract: VerifyZoneContract, app: verifyZone },
+	{ contract: ShareCardContract, app: shareCard },
+	{ contract: UploadMediaContract, app: uploadMedia },
+	{ contract: ReadMediaContract, app: readMedia },
 	{ contract: GetTermsContract, app: getTerms },
 	{ contract: GetPrivacyContract, app: getPrivacy },
 	{ contract: GetRulesContract, app: getRules },

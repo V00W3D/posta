@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Convertir un upload en dos WebP (256 + 1280) con dedup por hash.
 // MAIN OPERATION: procesarMedio(bytes, ownerId) valida, reencoda, deduplica y persiste.
 import { createHash } from 'node:crypto';
+import { HTTPException } from 'hono/http-exception';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -48,22 +49,13 @@ export interface MedioGuardado {
 	bytes: number;
 }
 
-export class MedioInvalido extends Error {
-	readonly status: number;
-	constructor(message: string, status = 400) {
-		super(message);
-		this.name = 'MedioInvalido';
-		this.status = status;
-	}
-}
-
 // Propósito: valida firma y tamaño, reencoda a WebP sin EXIF en dos tamaños y
 // deduplica por hash (mismo archivo dos veces = un solo objeto). Si falla, error con motivo.
 export async function procesarMedio(raw: Uint8Array, ownerId: string): Promise<MedioGuardado> {
 	if (raw.length > MAX_MEDIO_BYTES)
-		throw new MedioInvalido('la imagen supera los 5 MB', 413);
+		throw new HTTPException(413, { message: 'la imagen supera los 5 MB' });
 	const tipo = tipoPorFirma(raw);
-	if (!tipo) throw new MedioInvalido('el archivo no es una imagen JPEG, PNG ni WebP válida');
+	if (!tipo) throw new HTTPException(400, { message: 'el archivo no es una imagen JPEG, PNG ni WebP válida' });
 	const hash = hashMedio(raw);
 	const previas = await orm().select().from(medios).where(eq(medios.hash, hash)).limit(1);
 	// Si la fila existe pero los archivos se perdieron, se regeneran abajo.
@@ -82,7 +74,7 @@ export async function procesarMedio(raw: Uint8Array, ownerId: string): Promise<M
 		normal = await sharp(Buffer.from(raw)).rotate().resize({ width: 1280, withoutEnlargement: true }).webp({ quality: 82 }).toBuffer();
 		mini = await sharp(Buffer.from(raw)).rotate().resize({ width: 256, withoutEnlargement: true }).webp({ quality: 72 }).toBuffer();
 	} catch {
-		throw new MedioInvalido('la imagen está corrupta o no se pudo leer');
+		throw new HTTPException(400, { message: 'la imagen está corrupta o no se pudo leer' });
 	}
 	if (!existsSync(DIR_MEDIOS)) await mkdir(DIR_MEDIOS, { recursive: true });
 	const filas = await orm()
