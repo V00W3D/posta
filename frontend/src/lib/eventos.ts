@@ -1,6 +1,6 @@
 /**
  * @module eventos
- * @description Cliente SSE de /eventos con reconnect creciente y fallback a polling.
+ * @description Cliente WS de /eventos con reconnect creciente y fallback a polling.
  */
 import { browser } from '$app/environment';
 
@@ -12,8 +12,16 @@ export interface EventoRecibido {
 
 const ESPERAS = [1000, 2000, 5000, 10000, 30000];
 
+/** ws(s):// del http(s):// base (mismo origen, la cookie viaja sola). */
+const wsUrl = (base: string, desde: string | null): string => {
+	const u = new URL('/eventos', base);
+	u.protocol = u.protocol === 'https:' ? 'wss:' : 'ws:';
+	if (desde) u.searchParams.set('desde', desde);
+	return u.toString();
+};
+
 export class EventosCliente {
-	private src: EventSource | null = null;
+	private ws: WebSocket | null = null;
 	private intento = 0;
 	private ultimoId: string | null = null;
 	private polling: ReturnType<typeof setInterval> | null = null;
@@ -22,44 +30,60 @@ export class EventosCliente {
 	onFallback: () => void = () => {};
 
 	conectar(base: string): void {
-		if (!browser || this.src) return;
+		if (!browser || this.ws) return;
 		this.cerrado = false;
-		const url = this.ultimoId ? `${base}/eventos?lastEventId=${encodeURIComponent(this.ultimoId)}` : `${base}/eventos`;
+		let sock: WebSocket;
 		try {
-			this.src = new EventSource(url, { withCredentials: true });
+			sock = new WebSocket(wsUrl(base, this.ultimoId));
 		} catch {
 			this.aPolling();
 			return;
 		}
-		this.src.onmessage = (ev: MessageEvent) => {
+		this.ws = sock;
+		sock.onmessage = (ev: MessageEvent) => {
 			this.intento = 0;
-			if (ev.lastEventId) this.ultimoId = ev.lastEventId;
 			try {
-				const p = JSON.parse(ev.data) as { tipo: string; datos?: Record<string, unknown> };
-				this.onEvento({ tipo: p.tipo, datos: p.datos ?? {}, id: ev.lastEventId });
+				const p = JSON.parse(String(ev.data)) as { id?: number; tipo: string; datos?: Record<string, unknown> };
+				// Latido y errores del canal no son eventos de negocio.
+				if (p.tipo === 'ping' || p.tipo === 'pong') return;
+				if (p.tipo === 'error') {
+					this.reconectar(base);
+					return;
+				}
+				if (p.id != null) this.ultimoId = String(p.id);
+				this.onEvento({ tipo: p.tipo, datos: p.datos ?? {}, id: this.ultimoId ?? '' });
 			} catch {
 				// Payload roto se ignora.
 			}
 		};
-		this.src.onerror = () => {
-			this.cerrarFuente();
+		sock.onclose = (ev: CloseEvent) => {
+			this.ws = null;
 			if (this.cerrado) return;
-			const espera = ESPERAS[Math.min(this.intento, ESPERAS.length - 1)] ?? 30000;
-			this.intento++;
-			if (this.intento >= 3) this.aPolling();
-			setTimeout(() => {
-				if (!this.cerrado) this.conectar(base);
-			}, espera);
+			// 4401 = sesión cerrada: no reconectar, la app hace logout.
+			if (ev.code === 4401) {
+				this.aPolling();
+				return;
+			}
+			this.reconectar(base);
+		};
+		sock.onerror = () => {
+			try {
+				sock.close();
+			} catch {
+				// Cerrar nunca tira.
+			}
 		};
 	}
 
-	private cerrarFuente(): void {
-		try {
-			this.src?.close();
-		} catch {
-			// Cerrar nunca tira.
-		}
-		this.src = null;
+	private reconectar(base: string): void {
+		this.ws = null;
+		if (this.cerrado) return;
+		const espera = ESPERAS[Math.min(this.intento, ESPERAS.length - 1)] ?? 30000;
+		this.intento++;
+		if (this.intento >= 3) this.aPolling();
+		setTimeout(() => {
+			if (!this.cerrado) this.conectar(base);
+		}, espera);
 	}
 
 	private aPolling(): void {
@@ -68,10 +92,15 @@ export class EventosCliente {
 		this.onFallback();
 	}
 
-	/** Corta el canal (logout): cierra SSE y polling. */
+	/** Corta el canal (logout): cierra el socket y el polling. */
 	cerrar(): void {
 		this.cerrado = true;
-		this.cerrarFuente();
+		try {
+			this.ws?.close();
+		} catch {
+			// Cerrar nunca tira.
+		}
+		this.ws = null;
 		if (this.polling) {
 			clearInterval(this.polling);
 			this.polling = null;

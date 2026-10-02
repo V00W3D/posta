@@ -293,12 +293,15 @@
 			nuevoPara = para;
 			nuevoTexto = '';
 		}
-		let fuente: EventSource | null = null;
+		let fuente: WebSocket | null = null;
 		try {
-			fuente = new EventSource(`${BASE_URL}/eventos`, { withCredentials: true });
+			const u = new URL('/eventos', BASE_URL);
+			u.protocol = u.protocol === 'https:' ? 'wss:' : 'ws:';
+			fuente = new WebSocket(u.toString());
 			fuente.onmessage = (ev: MessageEvent) => {
 				try {
-					const p = JSON.parse(ev.data) as { tipo: string; datos?: Record<string, unknown> };
+					const p = JSON.parse(String(ev.data)) as { tipo: string; datos?: Record<string, unknown> };
+					if (p.tipo === 'ping' || p.tipo === 'pong') return;
 					if (p.tipo === 'escribiendo' && typeof p.datos?.conversacion_id === 'string' && p.datos.conversacion_id === activa) {
 						avisarEscribiendo();
 					} else if (p.tipo === 'mensaje' && typeof p.datos?.conversacion_id === 'string') {
