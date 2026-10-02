@@ -4,7 +4,7 @@
 // MAIN OPERATION: logoutHandler cierra sesión exigiendo origen (la ruta la pone routes.ts).
 
 import { log } from '../../../config/logger.ts';
-import { clearSessionCookie, sesionDeCookieCruda, ipDe } from '../guard.ts';
+import { clearSessionCookie, rawSessionCookie, ipDe } from '../guard.ts';
 import { buscarSesionCruda, revocarFamilia } from '../services/tokens.ts';
 import { handler } from '../../../utils/handlers.ts';
 
@@ -12,7 +12,7 @@ import { handler } from '../../../utils/handlers.ts';
 // vencida o revocada también responde 200 {revoked:true} y limpia la cookie.
 export const logoutHandler = handler({
 	handler: async (c) => {
-		const crudo = sesionDeCookieCruda(c);
+		const crudo = rawSessionCookie(c);
 		if (crudo) {
 			try {
 				const row = await buscarSesionCruda(crudo);
@@ -22,7 +22,7 @@ export const logoutHandler = handler({
 				// Idempotente: cookie ausente, vencida o revocada igual sale con 200.
 			}
 		}
-		c.header('Set-Cookie', clearSessionCookie());
+		clearSessionCookie(c);
 		return c.json({ revoked: true }, 200);
 	}
 });

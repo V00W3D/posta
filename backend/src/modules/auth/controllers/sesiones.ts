@@ -30,7 +30,7 @@ export const sesionCerrarUnaHandler = handler({
 		const esActual = me.familyId === datos.params.familia;
 		if (esActual) {
 			await revocarFamilia(datos.params.familia);
-			c.header('Set-Cookie', clearSessionCookie());
+			clearSessionCookie(c);
 			return c.json({ cerrada: true, actual: true }, 200);
 		}
 		await revocarFamiliaAjena(datos.params.familia, me.userId);

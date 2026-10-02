@@ -16,6 +16,7 @@ export const bajaPropiaHandler = handler({
 		const me = usuarioDe(c);
 		await darDeBajaPropia(me.userId, body.password);
 		log.info(JSON.stringify({ evento: 'baja voluntaria', ...{ userId: me.userId, ip: ipDe(c) } }));
-		return c.json({ baja: true, dias_restaurar: 30 }, 200, { 'Set-Cookie': clearSessionCookie() });
+		clearSessionCookie(c);
+		return c.json({ baja: true, dias_restaurar: 30 }, 200);
 	}
 });

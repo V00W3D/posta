@@ -12,7 +12,7 @@ import {
 import {
 	setSessionCookie,
 	clearSessionCookie,
-	sesionDeCookieCruda,
+	rawSessionCookie,
 	SESSION_COOKIE
 } from '../src/modules/auth/guard.ts';
 import { origenPermitido, DEFAULT_ORIGINS } from '../src/config/index.ts';
@@ -58,24 +58,46 @@ describe('rate-limit', () => {
 });
 
 describe('cookie de sesión', () => {
-	test('set lleva flags y sin Secure en dev; persistente lleva Max-Age', () => {
-		const c = setSessionCookie('abc', false);
-		expect(c.startsWith(`${SESSION_COOKIE}=abc`)).toBe(true);
-		expect(c).toContain('HttpOnly');
-		expect(c).toContain('SameSite=Lax');
-		expect(c).toContain('Path=/');
-		expect(c).not.toContain('Max-Age');
-		expect(c).not.toContain('Secure');
-		expect(setSessionCookie('abc', true)).toContain(`Max-Age=${30 * 24 * 60 * 60}`);
+	test('set lleva flags y sin Secure en dev; persistente lleva Max-Age', async () => {
+		const { Hono } = await import('hono');
+		const app = new Hono();
+		app.get('/set', (c) => {
+			setSessionCookie(c, 'abc', false);
+			return c.text('ok');
+		});
+		app.get('/set-persist', (c) => {
+			setSessionCookie(c, 'abc', true);
+			return c.text('ok');
+		});
+		const r = await app.request('/set');
+		const h = r.headers.get('set-cookie') ?? '';
+		expect(h.startsWith(`${SESSION_COOKIE}=abc`)).toBe(true);
+		expect(h).toContain('HttpOnly');
+		expect(h).toContain('SameSite=Lax');
+		expect(h).toContain('Path=/');
+		expect(h).not.toContain('Max-Age');
+		expect(h).not.toContain('Secure');
+		const rp = await app.request('/set-persist');
+		expect(rp.headers.get('set-cookie') ?? '').toContain(`Max-Age=${30 * 24 * 60 * 60}`);
 	});
-	test('clear expira la cookie', () => {
-		expect(clearSessionCookie()).toContain('Max-Age=0');
+	test('clear expira la cookie', async () => {
+		const { Hono } = await import('hono');
+		const app = new Hono();
+		app.get('/clear', (c) => {
+			clearSessionCookie(c);
+			return c.text('ok');
+		});
+		const r = await app.request('/clear');
+		expect(r.headers.get('set-cookie') ?? '').toContain('Max-Age=0');
 	});
-	test('lee posta_sid del header Cookie', () => {
-		const c = { req: { header: () => 'otra=1; posta_sid=tok123; x=2' } };
-		expect(sesionDeCookieCruda(c as never)).toBe('tok123');
-		const vacia = { req: { header: () => '' } };
-		expect(sesionDeCookieCruda(vacia as never)).toBeNull();
+	test('lee posta_sid del header Cookie', async () => {
+		const { Hono } = await import('hono');
+		const app = new Hono();
+		app.get('/leer', (c) => c.text(rawSessionCookie(c) ?? 'nula'));
+		const r = await app.request('/leer', { headers: { cookie: 'otra=1; posta_sid=tok123; x=2' } });
+		expect(await r.text()).toBe('tok123');
+		const rv = await app.request('/leer');
+		expect(await rv.text()).toBe('nula');
 	});
 });
 

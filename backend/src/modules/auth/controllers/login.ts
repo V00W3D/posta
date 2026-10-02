@@ -19,7 +19,7 @@ export const loginHandler = handler({
 			ipDe(c),
 			body.recordarme ?? false
 		);
-		c.header('Set-Cookie', setSessionCookie(out.crudo, out.persistente));
+		setSessionCookie(c, out.crudo, out.persistente);
 		return c.json({ user_id: out.userId, username: out.username, tipo_cuenta: out.tipoCuenta, rol: out.rol, email_verificado: out.emailVerificado, terminos_aceptados: out.terminosAceptados, terminos_version: out.terminosVersion, ...(out.restaurada ? { restaurada: true } : {}) }, 200);
 	},
 });

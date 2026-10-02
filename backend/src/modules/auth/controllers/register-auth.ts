@@ -25,7 +25,7 @@ export const registerAuthHandler = handler({
 			ipDe(c),
 			false
 		);
-		c.header('Set-Cookie', setSessionCookie(out.crudo, out.persistente));
+		setSessionCookie(c, out.crudo, out.persistente);
 		return c.json(
 			{
 				user_id: out.userId,
