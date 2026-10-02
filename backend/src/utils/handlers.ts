@@ -23,14 +23,14 @@ type Validation = {
 // 400 VALIDATION con mensaje en español y campo exacto (api/errors/).
 // El envelope final es {error:{code:'VALIDATION',field,message}} (http.ts
 // propaga cause.field); el campo también viaja dentro del message.
-const badRequestHook = (label: string) => (r: Validation) => {
+export const badRequestHook = (label: string) => (r: Validation) => {
 	if (!r.success) {
 		const { message, field } = issuesToError((r.issues ?? []) as IssueEntrada[], label);
 		throw new HTTPException(400, { message, cause: { field } });
 	}
 };
 
-const idNotFoundHook = (r: Validation) => {
+export const idNotFoundHook = (r: Validation) => {
 	if (!r.success) throw new HTTPException(404, { message: 'No encontrado' });
 };
 

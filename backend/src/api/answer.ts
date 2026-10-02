@@ -5,7 +5,7 @@
 // MAIN OPERATION: answer(c, contract, out) responde según la forma.
 
 import type { Context } from 'hono';
-import type { Contract } from 'posta-shared';
+import type { Contract } from './contract.ts';
 
 /**
  * What the anonymous function may answer.
