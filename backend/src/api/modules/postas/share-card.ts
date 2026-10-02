@@ -5,7 +5,7 @@
 // MAIN OPERATION: shareCard is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { isPublicPost } from '../../../modules/privacidad/visibilidad.ts';
+import { isPublicPost } from '../../visibility.ts';
 import { postaDetallePorId } from '../../../modules/postas/services/store.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';

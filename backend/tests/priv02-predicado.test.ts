@@ -5,7 +5,7 @@
 
 import { describe, expect, test } from 'bun:test';
 import { HAS_DB, loguear, postaDe, registrar, req, sufijo, _resetRateLimits } from './helpers.ts';
-import { puedeVer, visiblePara } from '../src/modules/privacidad/visibilidad.ts';
+import { puedeVer, visiblePara } from '../src/api/visibility.ts';
 import { orm } from '../src/config/pgsql.ts';
 import { sql } from 'drizzle-orm';
 
@@ -114,7 +114,7 @@ describeDb('PRIV-02 predicado único', () => {
 	test('CA-PRIV-02-02 el predicado es la única fuente (chequeo CI)', async () => {
 		const { readFileSync } = await import('node:fs');
 		const ci = readFileSync('../backend/scripts/ci-greps.sh', 'utf8');
-		expect(ci).toContain('modules/privacidad/visibilidad.ts');
+		expect(ci).toContain('api/visibility.ts');
 		expect(ci).toContain("'(privado|solo_yo|publica)'");
 	});
 });

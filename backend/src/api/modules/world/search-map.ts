@@ -71,8 +71,8 @@ export const searchMap = defineEndpoint(SearchMapContract, async (ctx, c) => {
 	);
 	const lista = filas as unknown as FilaPosta[];
 	try {
-		const { leerAjustesDe } = await import('../../../modules/privacidad/ajustes.ts');
-		const { esSeguidor } = await import('../../../modules/privacidad/visibilidad.ts');
+		const { leerAjustesDe } = await import('../auth/settings.ts');
+		const { esSeguidor } = await import('../../visibility.ts');
 		const ajm = await leerAjustesDe([...new Set(lista.map((p) => p.author_id))]);
 		const fuera = new Set([...ajm.entries()].filter(([, a]) => !a.aparece_en_busqueda).map(([id]) => id));
 		for (const [id, a] of ajm.entries()) {
@@ -117,11 +117,11 @@ export const searchMap = defineEndpoint(SearchMapContract, async (ctx, c) => {
 					oculto = await bloqueadoEntre(me.userId, u.id);
 				}
 				if (!oculto && me?.userId !== u.id) {
-					const { leerAjustes } = await import('../../../modules/privacidad/ajustes.ts');
+					const { leerAjustes } = await import('../auth/settings.ts');
 					const aj = await leerAjustes(u.id);
 					oculto = !aj.aparece_en_busqueda;
 					if (!oculto && aj.cuenta_privada && me?.userId) {
-						const { esSeguidor } = await import('../../../modules/privacidad/visibilidad.ts');
+						const { esSeguidor } = await import('../../visibility.ts');
 						oculto = !(await esSeguidor(me.userId, u.id));
 					} else if (!oculto && aj.cuenta_privada) oculto = true;
 				}

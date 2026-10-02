@@ -58,7 +58,7 @@ export async function sugerenciasMapa(qCrudo: string, visorId: string | null): P
 	// Respeta bloqueos y aparece_en_busqueda=false (solo usuarios; grupos siempre visibles).
 	try {
 		const ids = filasU.map((f) => f.id);
-		const { leerAjustesDe } = await import('../privacidad/ajustes.ts');
+		const { leerAjustesDe } = await import('../../api/modules/auth/settings.ts');
 		const ajm = ids.length > 0 ? await leerAjustesDe(ids) : new Map();
 		const fuera = new Set([...ajm.entries()].filter(([, a]) => !a.aparece_en_busqueda).map(([id]) => id));
 		const porId = new Map(filasU.map((f) => [f.id, f.username]));
@@ -90,7 +90,7 @@ export async function sugerenciasMapa(qCrudo: string, visorId: string | null): P
 		.limit(4);
 	// Filtra postas de autores fuera de búsqueda (salvo propias).
 	try {
-		const { leerAjustesDe } = await import('../privacidad/ajustes.ts');
+		const { leerAjustesDe } = await import('../../api/modules/auth/settings.ts');
 		const ajm = await leerAjustesDe([...new Set(filasP.map((f) => f.authorId))]);
 		const fuera = new Set([...ajm.entries()].filter(([, a]) => !a.aparece_en_busqueda).map(([id]) => id));
 		var postasFiltradas = filasP.filter((f) => !fuera.has(f.authorId) || f.authorId === visorId);

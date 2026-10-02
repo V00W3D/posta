@@ -11,8 +11,8 @@ import { chequearAjustesPatch, ErrorCampo } from 'posta-shared';
 import { orm } from '../../../config/pgsql.ts';
 import { userAjustes } from '../../../schema.ts';
 import { exigirOrigen, requerirSesion } from '../../../modules/auth/guard.ts';
-import { leerAjustes } from '../../../modules/privacidad/ajustes.ts';
-import { pedirDatos, descargarDatos } from '../../../modules/privacidad/datos.ts';
+import { leerAjustes } from '../auth/settings.ts';
+import { pedirDatos, descargarDatos } from '../auth/export-data.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

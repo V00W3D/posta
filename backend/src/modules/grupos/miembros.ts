@@ -7,7 +7,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../config/pgsql.ts';
 import { grupoMiembros, grupos, users } from '../../schema.ts';
-import { isGroupPrivate } from '../privacidad/visibilidad.ts';
+import { isGroupPrivate } from '../../api/visibility.ts';
 
 export type RolGrupo = 'owner' | 'admin' | 'miembro';
 export type EstadoMiembro = 'activo' | 'invitado' | 'solicitud';

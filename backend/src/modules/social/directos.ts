@@ -35,7 +35,7 @@ export async function puedeEscribir(origenId: string, destinoId: string): Promis
 	if (origenId === destinoId) return false;
 	const { bloqueadoEntre } = await import('./vinculos.ts');
 	if (await bloqueadoEntre(origenId, destinoId)) return false;
-	const { leerAjustes } = await import('../privacidad/ajustes.ts');
+	const { leerAjustes } = await import('../../api/modules/auth/settings.ts');
 	const aj = await leerAjustes(destinoId);
 	if (aj.mensajes_de === 'nadie') return false;
 	if (aj.mensajes_de === 'seguidos') {

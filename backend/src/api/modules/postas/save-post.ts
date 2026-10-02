@@ -36,7 +36,7 @@ export const savePost = defineEndpoint(SavePostContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const r = await postaActivaPorId(String(ctx.params['id']));
 	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
-	const { puedeVer } = await import('../../../modules/privacidad/visibilidad.ts');
+	const { puedeVer } = await import('../../visibility.ts');
 	const row = r as unknown as Record<string, string | null>;
 	const ok = await puedeVer(ctx.user.userId, {
 		authorId: String(row['author_id']),

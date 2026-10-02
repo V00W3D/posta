@@ -76,7 +76,7 @@ export async function perfilPublicoDe(username: string, visorId: string | null =
 		const { bloqueadoEntre } = await import('../social/vinculos.ts');
 		if (await bloqueadoEntre(visorId, row.id)) throw new HTTPException(404, { message: 'No encontrado' });
 	}
-	const { perfilVisiblePara } = await import('../privacidad/visibilidad.ts');
+	const { perfilVisiblePara } = await import('../../api/visibility.ts');
 	if (!(await perfilVisiblePara(visorId, { id: row.id, visibilidad: (row as unknown as Record<string, string>).visibilidad ?? 'publico' }))) {
 		return {
 			user_id: row.id, username: row.username, nombre: null, foto_url: null, bio: null, tipo_cuenta: row.tipoCuenta ?? 'persona',
@@ -224,7 +224,7 @@ async function filasCiudad(
 async function conteosDe(ids: string[], visorId: string | null = null): Promise<Map<string, number>> {
 	const por = new Map<string, number>();
 	if (ids.length === 0) return por;
-	const { visiblePara } = await import('../privacidad/visibilidad.ts');
+	const { visiblePara } = await import('../../api/visibility.ts');
 	const vis = visiblePara(visorId);
 	const inSql = sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `);
 	const porAutor = await orm()
@@ -251,7 +251,7 @@ async function proyectarCiudad(filas: FilaCiudad[], visorId: string | null = nul
 	// PRIV-02: la caja respeta mostrar_foto/mostrar_bio (filtra lo que el dueño oculta).
 	let ajm = new Map<string, { mostrar_foto: boolean; mostrar_bio: boolean }>();
 	try {
-		const { leerAjustesDe } = await import('../privacidad/ajustes.ts');
+		const { leerAjustesDe } = await import('../../api/modules/auth/settings.ts');
 		const todos = await leerAjustesDe(filas.filter((f) => f.tipo === 'usuario').map((f) => f.id));
 		for (const [id, a] of todos) ajm.set(id, a);
 	} catch { /* defaults = mostrar */ }
@@ -261,7 +261,7 @@ async function proyectarCiudad(filas: FilaCiudad[], visorId: string | null = nul
 	const sinVisible = (a: Atributo): { clave: string; valor: string } => ({ clave: a.clave, valor: a.valor });
 	// PRIV-02: caja privada → candado vía predicado único (sin comparar visibilidad acá).
 	// MAPA-03: grupo privado → candado para no miembros (foto/bio/nombre/atributos ocultos).
-	const { perfilVisiblePara, isGroupPrivate } = await import('../privacidad/visibilidad.ts');
+	const { perfilVisiblePara, isGroupPrivate } = await import('../../api/visibility.ts');
 	const candado = new Map<string, boolean>();
 	for (const f of filas) {
 		if (f.tipo !== 'usuario') continue;
@@ -359,7 +359,7 @@ export async function sugerenciasPara(visorId: string | null): Promise<Parcela[]
 	const yoNombre = (filasYo[0]?.username ?? '').toLowerCase();
 	let fuera = new Set<string>();
 	if (candidatas.length > 0) try {
-		const { leerAjustesDe } = await import('../privacidad/ajustes.ts');
+		const { leerAjustesDe } = await import('../../api/modules/auth/settings.ts');
 		const ids = await orm().select({ id: users.id, username: users.username }).from(users)
 			.where(sql`lower(${users.username}) IN (${sql.join(candidatas.map((p) => sql`lower(${p.username})`), sql`, `)})`);
 		const porNombre = new Map(ids.map((r) => [r.username.toLowerCase(), r.id]));

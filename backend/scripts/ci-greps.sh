@@ -31,18 +31,18 @@ test -z "$(grep -rn --include='*.ts' -E 'memAnotar|anotarAsync|[^_]anotar\(' bac
 test -z "$(grep -rn --include='*.ts' -E 'VERBOS_POR_CATEGORIA\s*[:=]|TIPOS_ADHESION\s*=' frontend/src 2>/dev/null | grep -v '\.test\.' || true)"
 test -z "$(grep -rni --include='*.ts' --include='*.svelte' -E 'me_gusta|me gusta' frontend/src backend/src shared/src 2>/dev/null | grep -v '\.test\.' || true)"
 # PRIV-02: ninguna comparación de visibilidad fuera del predicado único
-# (backend/src/modules/privacidad/visibilidad.ts). Vale chequear
+# (backend/src/api/visibility.ts). Vale chequear
 # presencia (undefined) y validar el enum en el alta; lo prohibido es
 # decidir por nivel ('privado'/'solo_yo'/'publica') o comparar la
 # variable visibilidad fuera del predicado.
-test -z "$(grep -rn --include='*.ts' -E "=== *'(privado|solo_yo|publica)'|'(privado|solo_yo|publica)' *===" backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'modules/privacidad/visibilidad.ts' || true)"
-test -z "$(grep -rn --include='*.ts' -E 'visibilidad.{0,40}(===|!==)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'modules/privacidad/visibilidad.ts' | grep -v 'undefined' || true)"
+test -z "$(grep -rn --include='*.ts' -E "=== *'(privado|solo_yo|publica)'|'(privado|solo_yo|publica)' *===" backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'api/visibility.ts' || true)"
+test -z "$(grep -rn --include='*.ts' -E 'visibilidad.{0,40}(===|!==)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'api/visibility.ts' | grep -v 'undefined' || true)"
 # POST-20: ningún listado de postas fuera de buscarPostas. Solo
 # buscar.ts lista (SELECT de filas + COUNT); el resto son accesos por
 # id (detalle, mensajes, resolver, borrar, editar, reportes, moderación,
 # autoria), conteos agregados del mapa (world/service.ts), exportación
-# de datos propios (privacidad/datos.ts), sugerencias de autocompletado
+# de datos propios (api/modules/auth/export-data.ts), sugerencias de autocompletado
 # (world/sugerencias.ts: título top-4, sin paginado ni conteos),
 # base compartida del feed
 # (postas/services/store.ts: baseFeed la usa buscar.ts) e items de una posta.
-test -z "$(grep -rn --include='*.ts' '\.from(postas)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'modules/postas/services/buscar.ts' | grep -v 'modules/world/service.ts' | grep -v 'modules/privacidad/datos.ts' | grep -v 'modules/postas/services/autoria.ts' | grep -v 'modules/postas/services/resolver.ts' | grep -v 'modules/postas/services/reportes.ts' | grep -v 'modules/postas/services/mensajes.ts' | grep -v 'modules/postas/services/editar.ts' | grep -v 'modules/postas/services/borrar.ts' | grep -v 'modules/admin/services/moderacion.ts' | grep -v 'modules/postas/services/store.ts' | grep -v 'modules/world/sugerencias.ts' | grep -v '\.from(postaItems)' || true)"
+test -z "$(grep -rn --include='*.ts' '\.from(postas)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'modules/postas/services/buscar.ts' | grep -v 'modules/world/service.ts' | grep -v 'api/modules/auth/export-data.ts' | grep -v 'modules/postas/services/autoria.ts' | grep -v 'modules/postas/services/resolver.ts' | grep -v 'modules/postas/services/reportes.ts' | grep -v 'modules/postas/services/mensajes.ts' | grep -v 'modules/postas/services/editar.ts' | grep -v 'modules/postas/services/borrar.ts' | grep -v 'modules/admin/services/moderacion.ts' | grep -v 'modules/postas/services/store.ts' | grep -v 'modules/world/sugerencias.ts' | grep -v '\.from(postaItems)' || true)"

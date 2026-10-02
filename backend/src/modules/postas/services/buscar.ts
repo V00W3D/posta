@@ -14,7 +14,7 @@ import {
 	users
 } from '../../../schema.ts';
 import { baseFeedFilas, extrasDelFeed, normalizarFilaExport, postaJson, vigente, type PostaRow } from './store.ts';
-import { visiblePara } from '../../privacidad/visibilidad.ts';
+import { visiblePara } from '../../../api/visibility.ts';
 import { enriquecerSocial } from './adhesiones.ts';
 import { guardadasDe, TIPO_GUARDADO } from './interacciones.ts';
 

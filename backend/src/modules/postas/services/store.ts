@@ -455,13 +455,13 @@ export async function crearPosta(
 	if (visRaw === undefined) {
 		let defecto = 'publica';
 		try {
-			const { leerAjustes } = await import('../../privacidad/ajustes.ts');
+			const { leerAjustes } = await import('../../../api/modules/auth/settings.ts');
 			defecto = (await leerAjustes(userId)).visibilidad_default ?? 'publica';
 		} catch { /* sin ajustes = publica */ }
 		visibilidad = validarVisibilidad(defecto);
 	} else visibilidad = validarVisibilidad(visRaw);
 	// PRIV-03: grupo exige pertenecer a un grupo (grupo_id presente); si no, 400.
-	const { isGroupPost } = await import('../../privacidad/visibilidad.ts');
+	const { isGroupPost } = await import('../../../api/visibility.ts');
 	if (isGroupPost(visibilidad) && !grupoId)
 		throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: grupo pide publicar en un grupo', cause: { field: 'visibilidad' } });
 	let zone = raw.zone?.trim() || null;

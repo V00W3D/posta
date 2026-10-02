@@ -8,7 +8,7 @@ import { guardadasDe } from './interacciones.ts';
 import { itemsDe, postaDetallePorId, postaJson } from './store.ts';
 import { conteosDe, miasDe, viveEnDe } from './adhesiones.ts';
 import { registrarVista } from './vistas.ts';
-import type { Visor } from '../../privacidad/visibilidad.ts';
+import type { Visor } from '../../../api/visibility.ts';
 
 // PRIV-02: el detalle resuelve el visor con su rol (el admin siempre ve).
 // userId string = compat (rol se lee una vez); Visor = ya resuelto.
@@ -38,7 +38,7 @@ export async function verPosta(
 ): Promise<Record<string, unknown>> {
 	const r = await postaDetallePorId(id);
 	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
-	const { puedeVer } = await import('../../privacidad/visibilidad.ts');
+	const { puedeVer } = await import('../../../api/visibility.ts');
 	const visor = await visorDe(userId);
 	const ok = await puedeVer(visor, {
 		authorId: (r as unknown as Record<string, string>).author_id,

@@ -51,7 +51,7 @@ export async function notificar(inp: NotificarInput): Promise<{ id: string } | n
 	if (inp.objetoTipo === 'posta' && inp.objetoId) {
 		try {
 			const { postaDetallePorId } = await import('../postas/services/store.ts');
-			const { puedeVer } = await import('../privacidad/visibilidad.ts');
+			const { puedeVer } = await import('../../api/visibility.ts');
 			const r = await postaDetallePorId(inp.objetoId);
 			if (!r) return null;
 			const ok = await puedeVer(inp.destinatario, {
@@ -65,7 +65,7 @@ export async function notificar(inp: NotificarInput): Promise<{ id: string } | n
 		} catch { return null; }
 	}
 	// PRIV-02: respeta la preferencia de avisos del destinatario (false = no avisar).
-	const { leerAjustes } = await import('../privacidad/ajustes.ts');
+	const { leerAjustes } = await import('../../api/modules/auth/settings.ts');
 	try {
 		const aj = await leerAjustes(inp.destinatario);
 		if (aj.avisos[inp.tipo as keyof typeof aj.avisos] === false) return null;

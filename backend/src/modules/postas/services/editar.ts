@@ -98,7 +98,7 @@ export async function editarPosta(
 	// PRIV-03: pasar a grupo sin grupo asociado es 400 (solo se puede editar visibilidad, no el grupo).
 	if (raw.visibilidad !== undefined) {
 		const v = validarVisibilidad(raw.visibilidad);
-		const { isGroupPost } = await import('../../privacidad/visibilidad.ts');
+		const { isGroupPost } = await import('../../../api/visibility.ts');
 		if (isGroupPost(v)) {
 			const filas = await orm().select({ grupoId: postas.grupoId }).from(postas).where(and(eq(postas.id, id), eq(postas.deleted, false))).limit(1);
 			if (!filas[0]?.grupoId)

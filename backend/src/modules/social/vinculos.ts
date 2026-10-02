@@ -41,7 +41,7 @@ export async function vincular(origenId: string, username: string, tipo: 'sigue'
 		return { estado: 'sigue', cercano: true };
 	}
 	await orm().insert(vinculos).values({ origenId, destinoId: dest.id, tipo: 'sigue', estado: 'aceptado' }).onConflictDoNothing();
-	const { leerAjustes } = await import('../privacidad/ajustes.ts');
+	const { leerAjustes } = await import('../../api/modules/auth/settings.ts');
 	const aj = await leerAjustes(dest.id);
 	if (aj.cuenta_privada) {
 		await orm()
@@ -222,7 +222,7 @@ async function redVisiblePara(visorId: string | null, objetivo: { id: string; vi
 		if (await bloqueadoEntre(visorId, objetivo.id)) throw new HTTPException(404, { message: 'No encontrado' });
 	}
 	if (visorId === objetivo.id) return;
-	const { perfilVisiblePara } = await import('../privacidad/visibilidad.ts');
+	const { perfilVisiblePara } = await import('../../api/visibility.ts');
 	if (!(await perfilVisiblePara(visorId, { id: objetivo.id, visibilidad: objetivo.visibilidad })))
 		throw new HTTPException(404, { message: 'No encontrado' });
 }
