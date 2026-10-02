@@ -10,5 +10,5 @@ export * from './posta.ts';
 export * from './verbos.ts';
 export * from './esquemas.ts';
 export * from './ajustes.ts';
-export * from './contratos.ts';
-export * from './contratos/catalogos.ts';
+export * from './contracts.ts';
+export * from './contracts/list-categories.contract.ts';

@@ -18,7 +18,7 @@ import { guardarHandler, guardadosListarHandler, quitarGuardadoHandler } from '.
 import { reportarHandler } from './controllers/reportes.ts';
 import { crearReporteHandler } from './controllers/reportes-nuevo.ts';
 import { adherirHandler, quitarAdhesionHandler } from './controllers/adhesiones.ts';
-import { montarCategorias } from '../../endpoints/categorias-listar.ts';
+import { mountListCategories } from '../../api/list-categories.ts';
 import { plantillaHandler } from './controllers/plantilla.ts';
 import { zonasHandler } from './controllers/zonas.ts';
 import { zonaVerificarHandler } from './controllers/zona-verificar.ts';
@@ -63,7 +63,7 @@ export function postasRoutes(): Hono {
 	app.post('/reportes', exigirOrigen, requerirSesion, limitar('reportar'), ...crearReporteHandler);
 	app.delete('/postas/:id/guardar', exigirOrigen, requerirSesion, ...quitarGuardadoHandler);
 	app.get('/cuenta/guardados', requerirSesion, ...guardadosListarHandler);
-	montarCategorias(app);
+	mountListCategories(app);
 	app.get('/plantillas/:categoria', ...plantillaHandler);
 	app.get('/zonas', ...zonasHandler);
 	app.get('/zona/verificar', ...zonaVerificarHandler);
