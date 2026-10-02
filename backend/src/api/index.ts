@@ -8,6 +8,26 @@ import type { Env, Hono } from 'hono';
 import type { Contract } from './contract.ts';
 import { ListCategoriesContract, listCategories } from './modules/postas/list-categories.ts';
 import { CreatePostaContract, createPost } from './modules/postas/create-post.ts';
+import { ListPostsContract, listPosts } from './modules/postas/list-posts.ts';
+import { GetPostContract, getPost } from './modules/postas/get-post.ts';
+import { UpdatePostContract, updatePost } from './modules/postas/update-post.ts';
+import { ResolvePostContract, resolvePost } from './modules/postas/resolve-post.ts';
+import { DeletePostContract, deletePost } from './modules/postas/delete-post.ts';
+import { ListMessagesContract, listMessages } from './modules/postas/list-messages.ts';
+import { CreateMessageContract, createMessage } from './modules/postas/create-message.ts';
+import { UpdateMessageContract, updateMessage } from './modules/postas/update-message.ts';
+import { DeleteMessageContract, deleteMessage } from './modules/postas/delete-message.ts';
+import { SetMeetupContract, setMeetup } from './modules/postas/set-meetup.ts';
+import { JoinPostContract, joinPost } from './modules/postas/join-post.ts';
+import { LeaveJoinContract, leaveJoin } from './modules/postas/leave-join.ts';
+import { SavePostContract, savePost } from './modules/postas/save-post.ts';
+import { UnsavePostContract, unsavePost } from './modules/postas/unsave-post.ts';
+import { ListSavedContract, listSaved } from './modules/postas/list-saved.ts';
+import { ReportPostContract, reportPost } from './modules/postas/report-post.ts';
+import { CreateReportContract, createReport } from './modules/postas/create-report.ts';
+import { GetTemplateContract, getTemplate } from './modules/postas/get-template.ts';
+import { ListZonesContract, listZones } from './modules/postas/list-zones.ts';
+import { VerifyZoneContract, verifyZone } from './modules/postas/verify-zone.ts';
 import { GetTermsContract, getTerms } from './modules/legales/get-terms.ts';
 import { GetPrivacyContract, getPrivacy } from './modules/legales/get-privacy.ts';
 import { GetRulesContract, getRules } from './modules/legales/get-rules.ts';
@@ -32,6 +52,26 @@ import { GetMembershipContract, getMembership } from './modules/grupos/get-membe
 export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: ListCategoriesContract, app: listCategories },
 	{ contract: CreatePostaContract, app: createPost },
+	{ contract: ListPostsContract, app: listPosts },
+	{ contract: GetPostContract, app: getPost },
+	{ contract: UpdatePostContract, app: updatePost },
+	{ contract: ResolvePostContract, app: resolvePost },
+	{ contract: DeletePostContract, app: deletePost },
+	{ contract: ListMessagesContract, app: listMessages },
+	{ contract: CreateMessageContract, app: createMessage },
+	{ contract: UpdateMessageContract, app: updateMessage },
+	{ contract: DeleteMessageContract, app: deleteMessage },
+	{ contract: SetMeetupContract, app: setMeetup },
+	{ contract: JoinPostContract, app: joinPost },
+	{ contract: LeaveJoinContract, app: leaveJoin },
+	{ contract: SavePostContract, app: savePost },
+	{ contract: UnsavePostContract, app: unsavePost },
+	{ contract: ListSavedContract, app: listSaved },
+	{ contract: ReportPostContract, app: reportPost },
+	{ contract: CreateReportContract, app: createReport },
+	{ contract: GetTemplateContract, app: getTemplate },
+	{ contract: ListZonesContract, app: listZones },
+	{ contract: VerifyZoneContract, app: verifyZone },
 	{ contract: GetTermsContract, app: getTerms },
 	{ contract: GetPrivacyContract, app: getPrivacy },
 	{ contract: GetRulesContract, app: getRules },
