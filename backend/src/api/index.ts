@@ -157,6 +157,22 @@ import { MarkConversationReadContract, markConversationRead } from './modules/so
 import { UpdateConversationStateContract, updateConversationState } from './modules/social/update-conversation-state.ts';
 import { AcceptConversationContract, acceptConversation } from './modules/social/accept-conversation.ts';
 import { RejectConversationContract, rejectConversation } from './modules/social/reject-conversation.ts';
+import { GetRootContract, getRoot } from './modules/health/get-root.ts';
+import { HeadRootContract, headRoot } from './modules/health/head-root.ts';
+import { GetReadinessContract, getReadiness } from './modules/health/get-readiness.ts';
+import { GetMetricsContract, getMetrics } from './modules/health/get-metrics.ts';
+import { ListUsersContract, listUsers } from './modules/admin/list-users.ts';
+import { ChangeUserRoleContract, changeUserRole } from './modules/admin/change-user-role.ts';
+import { DeleteUserContract, deleteUser } from './modules/admin/delete-user.ts';
+import { RestoreUserContract, restoreUser, RestoreUserAliasContract, restoreUserAlias } from './modules/admin/restore-user.ts';
+import { ListReportsContract, listReports } from './modules/admin/list-reports.ts';
+import { UpdateReportContract, updateReport } from './modules/admin/update-report.ts';
+import { ListQueueContract, listQueue } from './modules/admin/list-queue.ts';
+import { ModerateActContract, moderateAct } from './modules/admin/moderate-act.ts';
+import { LiftSuspensionContract, liftSuspension } from './modules/admin/lift-suspension.ts';
+import { CreateCategoryContract, createCategory } from './modules/admin/create-category.ts';
+import { DeactivateCategoryContract, deactivateCategory } from './modules/admin/deactivate-category.ts';
+import { ListAuditContract, listAudit } from './modules/admin/list-audit.ts';
 
 /** Every migrated endpoint: its contract (for docs) and its app (for mount). */
 export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
@@ -300,7 +316,24 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: MarkConversationReadContract, app: markConversationRead },
 	{ contract: UpdateConversationStateContract, app: updateConversationState },
 	{ contract: AcceptConversationContract, app: acceptConversation },
-	{ contract: RejectConversationContract, app: rejectConversation }
+	{ contract: RejectConversationContract, app: rejectConversation },
+	{ contract: GetRootContract, app: getRoot },
+	{ contract: HeadRootContract, app: headRoot },
+	{ contract: GetReadinessContract, app: getReadiness },
+	{ contract: GetMetricsContract, app: getMetrics },
+	{ contract: ListUsersContract, app: listUsers },
+	{ contract: ChangeUserRoleContract, app: changeUserRole },
+	{ contract: DeleteUserContract, app: deleteUser },
+	{ contract: RestoreUserContract, app: restoreUser },
+	{ contract: RestoreUserAliasContract, app: restoreUserAlias },
+	{ contract: ListReportsContract, app: listReports },
+	{ contract: UpdateReportContract, app: updateReport },
+	{ contract: ListQueueContract, app: listQueue },
+	{ contract: ModerateActContract, app: moderateAct },
+	{ contract: LiftSuspensionContract, app: liftSuspension },
+	{ contract: CreateCategoryContract, app: createCategory },
+	{ contract: DeactivateCategoryContract, app: deactivateCategory },
+	{ contract: ListAuditContract, app: listAudit }
 ];
 
 /** Mounts all api/* endpoints on the main app. Paths come from contracts. */
