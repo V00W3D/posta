@@ -48,6 +48,9 @@ export const handleNotFound = (c: Context): Response => {
 
 /**
  * Answers a thrown HTTPException as envelope.
+ * - Empty message (bare `throw new HTTPException(404)`): voiced with the
+ *   contract `outcomes` of this route when declared; generic fallback else.
+ * - Own message always wins: specific errors keep their exact words.
  * - Broken native JSON speaks English: normalized to rioplatense.
  * - `cause.retryAfterSecs` travels as Retry-After header (rate limits).
  * - Contract-owned cause fields (e.g. `{code:'suspendida', hasta, motivo}`
@@ -59,9 +62,13 @@ const answerHttp = (e: HTTPException, c: Context, rid: string | undefined): Resp
 	if (e.status >= 500) log.error('app error 5xx', { code: codigo, request_id: rid });
 	else if (e.status === 429) log.warn('app error 429', { code: codigo, request_id: rid });
 	else log.info('app error 4xx', { code: codigo, request_id: rid });
+	// Contract voice: bare throws answer with the declared human message.
+	const outcomes = (c.get as (k: string) => unknown)('outcomes') as Record<number, string> | undefined;
+	const voiced = e.message === '' ? outcomes?.[e.status] : undefined;
 	// Native validator message for broken JSON: normalize to rioplatense.
 	const mensaje =
-		e.status === 400 && e.message === 'Malformed JSON in request body' ? 'Datos inválidos: json inválido' : e.message;
+		voiced ??
+		(e.status === 400 && e.message === 'Malformed JSON in request body' ? 'Datos inválidos: json inválido' : e.message);
 	// Rate-limit wait time travels as a header, not in the body.
 	const espera = (e.cause as { retryAfterSecs?: unknown } | undefined)?.retryAfterSecs;
 	if (typeof espera === 'number') c.header('Retry-After', String(espera));

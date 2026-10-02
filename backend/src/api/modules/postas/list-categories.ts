@@ -33,8 +33,7 @@ export const ListCategoriesContract = {
 	I: [],
 	O: v.array(CategoryOutput),
 	cache: 'public, max-age=300',
-	codes: [200],
-	messages: ['OK'],
+	outcomes: { 200: 'OK' },
 	examples: [
 		{
 			title: 'catalog with the 7 categories',

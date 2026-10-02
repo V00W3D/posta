@@ -45,16 +45,15 @@ export const CreatePostaContract = {
 	idempotent: true,
 	I: [{ from: 'body', schema: CreatePostaBody }],
 	O: v.looseObject({ id: v.string() }),
-	codes: [201, 400, 401, 403, 409, 422, 429],
-	messages: [
-		'Creada',
-		'Datos inválidos',
-		'Sin sesión',
-		'Sin permiso',
-		'Duplicada',
-		'Idempotency-Key reusada con otro contenido',
-		'Cupo agotado'
-	],
+	outcomes: {
+		201: 'Creada',
+		400: 'Datos inválidos',
+		401: 'Sin sesión',
+		403: 'Sin permiso',
+		409: 'Duplicada',
+		422: 'Idempotency-Key reusada con otro contenido',
+		429: 'Cupo agotado'
+	},
 	examples: [
 		{
 			title: 'aviso simple',

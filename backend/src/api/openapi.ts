@@ -1,7 +1,7 @@
 // TYPE: Functional
 // ROLE: OpenAPI document generated straight from the endpoint contracts.
 // RESPONSIBILITY: Turning every registered Contract (path, method, summary,
-// tags, inputs, output, codes, examples) into an OpenAPI 3.1 path item, with
+// tags, inputs, output, outcomes, examples) into an OpenAPI 3.1 path item, with
 // Valibot schemas converted to JSON Schema. No hand-written paths.
 // MAIN OPERATION: apiOpenApi() answers the full document for Scalar.
 
@@ -44,14 +44,15 @@ const parametersOf = (contract: Contract): Array<Record<string, unknown>> => {
 
 /**
  * Builds one OpenAPI path item from a contract.
- * 2xx comes from `O` (or an empty object when undeclared); every code in
- * `codes` gets its message; examples ride the 2xx response.
+ * 2xx comes from `O` (or an empty object when undeclared); every outcome
+ * code gets its message; examples ride the 2xx response.
  */
 const pathItemOf = (contract: Contract): Record<string, unknown> => {
-	const ok = contract.codes.find((x) => x >= 200 && x < 300) ?? 200;
+	const codes = Object.keys(contract.outcomes).map(Number);
+	const ok = codes.find((x) => x >= 200 && x < 300) ?? 200;
 	const responses: Record<string, unknown> = {};
-	for (const code of contract.codes) {
-		const msg = contract.messages[contract.codes.indexOf(code)] ?? (code < 400 ? 'OK' : 'Error');
+	for (const code of codes) {
+		const msg = contract.outcomes[code] ?? (code < 400 ? 'OK' : 'Error');
 		if (code === ok) {
 			responses[String(code)] = {
 				description: msg,

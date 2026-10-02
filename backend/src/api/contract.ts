@@ -55,8 +55,13 @@ export type Contract = {
 	O?: v.GenericSchema;
 	/** Literal Cache-Control for public responses (catalogs, share cards). */
 	cache?: string;
-	codes: number[];
-	messages: string[];
+	/**
+	 * Every outcome: HTTP code → human message in rioplatense.
+	 * Documents the contract (OpenAPI) AND answers automatically: throwing a
+	 * bare status (e.g. `throw new HTTPException(404)`) responds with the
+	 * message declared here; passing your own message always wins.
+	 */
+	outcomes: Record<number, string>;
 	examples?: Array<{ title: string; sends?: unknown; answers: unknown; code: number }>;
 };
 
