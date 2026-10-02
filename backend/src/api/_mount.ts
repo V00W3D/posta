@@ -1,14 +1,16 @@
 // TYPE: Functional
 // ROLE: The only way to create endpoints: contract + anonymous function.
-// RESPONSIBILITY: Translating a posta-shared Contract into Hono middlewares
-// (validation, access, limit, cache) and mounting the route with no boilerplate.
-// MAIN OPERATION: mount(app, contract, fn) registers method+path fully wired.
+// RESPONSIBILITY: Translating a posta-shared Contract into a Hono sub-app
+// (validation, access, limit, cache, auto-catch) with zero boilerplate.
+// MAIN OPERATION: defineEndpoint(contract, fn) answers a ready Hono app.
 
-import type { Context, Hono } from 'hono';
+import { Hono, type Context } from 'hono';
+import { HTTPException } from 'hono/http-exception';
 import { handler } from '../utils/handlers.ts';
 import { exigirOrigen, requerirRol, requerirSesion, usuarioDe, type AuthUser } from '../modules/auth/guard.ts';
 import { limitar } from '../modules/auth/services/limites.ts';
-import type { Contract } from 'posta-shared';
+import { ErrorCampo, type Contract } from 'posta-shared';
+import { fromDbError } from './_db-errors.ts';
 
 /**
  * What the anonymous function receives: validated inputs plus the caller.
@@ -57,16 +59,26 @@ const answer = async <T>(c: Context, contract: Contract, out: Out<T>): Promise<R
 };
 
 /**
- * Mounts a whole endpoint from its contract.
+ * Normalizes any throw from the anonymous function (automatic catch).
+ * HTTPException and ErrorCampo pass through; database errors map by SQLSTATE
+ * class; anything else becomes a generic 500 with no leaked details.
+ */
+const normalizeThrow = (e: unknown): never => {
+	if (e instanceof HTTPException || e instanceof ErrorCampo) throw e;
+	throw fromDbError(e);
+};
+
+/**
+ * Defines a whole endpoint from its contract and answers a ready Hono app.
  * It decides: param/query/body validation from the contract, middlewares from
  * `access` (public: none; session: session (+origin on writes); private:
- * admin), the `rate` limit policy and `cache`. Effect: method+path on the app.
+ * admin), the `rate` limit policy and `cache`. Mount it with `app.route()`.
  */
-export const mount = <P, Q, B, T>(
-	app: Hono,
+export const defineEndpoint = <P, Q, B, T>(
 	contract: Contract,
 	fn: (ctx: Ctx<P, Q, B>, c: Context) => Out<T> | Promise<Out<T>>
-): void => {
+): Hono => {
+	const app = new Hono();
 	const I = (contract as { I?: { params?: never; query?: never; body?: never } }).I ?? {};
 	const steps: Array<(c: Context, next: () => Promise<void>) => Promise<Response | void>> = [
 		...writeGuards(contract.access, contract.method),
@@ -86,14 +98,21 @@ export const mount = <P, Q, B, T>(
 					user = null;
 				}
 			}
-			const out = await fn(
-				{ params: (datos.params ?? {}) as P, query: (datos.query ?? {}) as Q, body: (datos.body ?? {}) as B, user },
-				c
-			);
-			return answer<T>(c, contract, out);
+			let out: Out<T>;
+			try {
+				out = await fn(
+					{ params: (datos.params ?? {}) as P, query: (datos.query ?? {}) as Q, body: (datos.body ?? {}) as B, user },
+					c
+				);
+				return answer<T>(c, contract, out);
+			} catch (e) {
+				normalizeThrow(e);
+				throw e;
+			}
 		}
 	});
 	steps.push(...(validators as unknown as never[]));
 	const method = contract.method.toLowerCase() as 'get' | 'post' | 'patch' | 'put' | 'delete';
 	(app as unknown as Record<string, (...a: unknown[]) => void>)[method](contract.path, ...steps);
+	return app;
 };

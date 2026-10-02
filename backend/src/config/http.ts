@@ -8,28 +8,9 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { timeout } from 'hono/timeout';
 import { HTTPException } from 'hono/http-exception';
-// Mapea errores de postgres una sola vez: unique → 409, check/FK → 400.
-// Desenvuelve Drizzle (el code real vive en cause) hasta 3 niveles.
-function fromDbError(e: unknown): HTTPException {
-	let cur: unknown = e;
-	for (let i = 0; i < 3 && cur; i++) {
-		const err = cur as { code?: string; constraint_name?: string; message?: string };
-		const code = err?.code ?? '';
-		if (code === '23505') {
-			const c = err.constraint_name ?? '';
-			if (c.includes('username')) return new HTTPException(409, { message: 'El username ya existe' });
-			if (c.includes('email')) return new HTTPException(409, { message: 'El email ya existe' });
-			return new HTTPException(409, { message: 'El recurso ya existe' });
-		}
-		if (code === '23503' || code === '23502' || code === '23514') {
-			return new HTTPException(400, {
-				message: `Datos inválidos: dato inválido (${err.constraint_name ?? code})`
-			});
-		}
-		cur = (cur as { cause?: unknown })?.cause;
-	}
-	return new HTTPException(500, { message: 'Error interno del servidor' });
-}
+// Traductor único de errores de base (lógica de QART, sin POO): clases
+// SQLSTATE a HTTP en español, sin filtrar detalles internos.
+import { fromDbError } from '../api/_db-errors.ts';
 import { loadConfig, isCorsOpen } from './index.ts';
 import { ErrorCampo } from 'posta-shared';
 import { registrar } from './metricas.ts';
