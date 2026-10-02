@@ -7,11 +7,11 @@
 import { Hono, type Context } from 'hono';
 import type * as v from 'valibot';
 import { handler } from '../utils/handlers.ts';
-import { exigirOrigen, requerirRol, requerirSesion, usuarioDe, type AuthUser } from '../modules/auth/guard.ts';
-import { limitar } from '../modules/auth/services/limites.ts';
+import { usuarioDe, type AuthUser } from '../modules/auth/guard.ts';
 import type { Contract } from 'posta-shared';
 import { answer, type Out } from './answer.ts';
 import { normalizeThrow } from './errors/throws.ts';
+import { guardsFor } from './middlewares/guards.ts';
 
 /**
  * What the anonymous function receives: validated inputs plus the caller.
@@ -33,37 +33,14 @@ export type Ctx<P = never, Q = never, B = never> = {
 type AnyInputs = { params?: v.GenericSchema; query?: v.GenericSchema; body?: v.GenericSchema };
 
 /**
- * Middleware chain for writes with a session.
- * Writes (POST/PATCH/PUT/DELETE) carrying a cookie need an explicit Origin
- * (CSRF protection); reads (GET/HEAD) and public routes never do.
- * This mirrors the rule routes.ts always followed, now in one place.
- */
-const writeGuards = (access: Contract['access'], method: Contract['method']) =>
-	access !== 'public' && method !== 'GET' && method !== 'HEAD' ? [exigirOrigen] : [];
-
-/**
- * Middleware chain for the contract access level.
- * - `public`: nobody is asked anything; the function runs anonymous.
- * - `session`: the caller needs an open session (cookie `posta_sid`); without
- *   it Hono answers 401 before the function ever runs.
- * - `private`: session plus the admin role; non-admins get 403.
- */
-const accessGuards = (access: Contract['access']) => {
-	if (access === 'private') return [requerirSesion, requerirRol('admin')];
-	if (access === 'session') return [requerirSesion];
-	return [];
-};
-
-/**
  * Defines a whole endpoint from its contract and answers a ready Hono app.
  * It decides, in this order:
- * 1. Origin guard on writes with a session (CSRF).
- * 2. Access guards (session and/or admin role).
- * 3. The `rate` limit policy, when the contract declares one.
- * 4. Param/query/body validation from the contract `I` (malformed `:id`
+ * 1. The middleware chain from middlewares/guards.ts (origin on writes,
+ *    session/admin access, `rate` limit policy).
+ * 2. Param/query/body validation from the contract `I` (malformed `:id`
  *    is 404 without oracle; bad query/body is 400 with the field).
- * 5. The anonymous function with validated inputs plus the caller.
- * 6. The JSON answer with the contract's code and cache.
+ * 3. The anonymous function with validated inputs plus the caller.
+ * 4. The JSON answer with the contract's code and cache.
  * Mount it with `app.route('/', myEndpoint)`: the contract already owns
  * the method and the path, so nothing is repeated.
  */
@@ -76,13 +53,8 @@ export const defineEndpoint = <P, Q, B, T>(
 	// Only the declared parts are validated, so a GET without query and a
 	// POST with body share this same line with no special cases.
 	const I = (contract as { I?: AnyInputs }).I ?? {};
-	// Guards run before validation: no point validating an anonymous caller.
-	const steps: Array<(c: Context, next: () => Promise<void>) => Promise<Response | void>> = [
-		...writeGuards(contract.access, contract.method),
-		...accessGuards(contract.access)
-	];
-	// Rate limit after identity: abuse is counted per caller, not per IP noise.
-	if (contract.rate) steps.push(limitar(contract.rate as Parameters<typeof limitar>[0]));
+	// The full middleware chain comes composed from middlewares/guards.ts.
+	const steps: Array<(c: Context, next: () => Promise<void>) => Promise<Response | void>> = [...guardsFor(contract)];
 	// Validation from the contract I, then the function with its caller.
 	const validators = handler({
 		...(I.params ? { params: I.params } : {}),
