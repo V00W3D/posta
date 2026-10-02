@@ -1,60 +1,36 @@
 // TYPE: Functional
 // ROLE: Fábrica de handlers con validación Valibot (404 params / 400 query-body) y paginación común.
 // RESPONSIBILITY: Concentrar validación params/query/body, paginacion() y paginado() en un solo lugar.
-// MAIN OPERATION: handler valida params/query/body y llama handler(c, datos) tipado.
+// MAIN OPERATION: handler valida params/query/body y llama handler(c, input) tipado.
 
 import type { Context, MiddlewareHandler, Handler } from 'hono';
 import { vValidator } from '@hono/valibot-validator';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
 import { PAGINACION_LIMITS, type BasePaginacion } from 'posta-shared';
+// Traductor único de issues a español (toda la 400 sale de acá).
+import { issuesToError, type IssueEntrada } from '../api/errors/valiboterrors.ts';
 
 // `:id` malformado es 404 sin oráculo (igual que inexistente): el contrato
 // no distingue "uuid inválido" de "no está", así nadie enumera nada.
 export const UuidParam = v.object({ id: v.pipe(v.string(), v.uuid()) });
 
-type Resultado = {
+type Validation = {
 	success: boolean;
-	issues?: Array<{ message: string; path?: Array<{ key?: unknown }> }>;
+	issues?: Array<{ message: string; type?: string; expected?: unknown; path?: Array<{ key?: unknown }> }>;
 };
 
-// 400 VALIDATION con el mismo detalle que el parseo manual (campo: motivo; etiqueta si no hay ruta).
-// El envelope final es {error:{code:'VALIDATION',message}} (lo arma config/http.ts);
-// el campo viaja dentro del message ("Datos inválidos: limit: ..."), igual que el resto del backend.
-// 400 VALIDATION EX-03/FUND-03: el envelope final es
-// {error:{code:'VALIDATION',field,message}} (http.ts propaga cause.field);
-// el campo también viaja dentro del message ("Datos inválidos: limit: ...").
-function detalle(r: Resultado, etiqueta: string): string {
-	return (r.issues ?? [])
-		.map((i) => {
-			const path =
-				(i.path ?? [])
-					.map((p) => String(p.key ?? ''))
-					.filter(Boolean)
-					.join('.') || etiqueta;
-			return `${path}: ${i.message}`;
-		})
-		.join('; ');
-}
-
-// Primer campo con issue (para `field` del envelope); cae a la etiqueta.
-function campoDe(r: Resultado, etiqueta: string): string {
-	return (
-		(r.issues ?? [])
-			.map((i) => (i.path ?? []).map((p) => String(p.key ?? '')).filter(Boolean).join('.'))
-			.find(Boolean) || etiqueta
-	);
-}
-
-const gancho400 = (etiqueta: string) => (r: Resultado) => {
-	if (!r.success)
-		throw new HTTPException(400, {
-			message: `Datos inválidos: ${detalle(r, etiqueta)}`,
-			cause: { field: campoDe(r, etiqueta) }
-		});
+// 400 VALIDATION con mensaje en español y campo exacto (api/errors/).
+// El envelope final es {error:{code:'VALIDATION',field,message}} (http.ts
+// propaga cause.field); el campo también viaja dentro del message.
+const badRequestHook = (label: string) => (r: Validation) => {
+	if (!r.success) {
+		const { message, field } = issuesToError((r.issues ?? []) as IssueEntrada[], label);
+		throw new HTTPException(400, { message, cause: { field } });
+	}
 };
 
-const ganchoId404 = (r: Resultado) => {
+const idNotFoundHook = (r: Validation) => {
 	if (!r.success) throw new HTTPException(404, { message: 'No encontrado' });
 };
 
@@ -106,12 +82,12 @@ export function paginado(c: Context, total: number | string, limit: number, offs
 }
 
 // Fábrica: valida params (404), query (400 con campo) y body (400 con campo) con
-// los mismos ganchos de siempre, y llama handler(c, datos) con lo ya parseado.
+// los mismos ganchos de siempre, y llama handler(c, input) con lo ya parseado.
 // Sin esquemas es pasamanos. Devuelve tupla para que routes.ts la desparrame.
 // Los `as never` en c.req.valid son solo nivel de tipos: hono exige el
 // entorno genérico de la ruta para tipar valid(); en runtime el dato viene
 // del vValidator que la propia fábrica montó, así que el cast no toca valores.
-type Datos<P, Q, B> = { params: P; query: Q; body: B };
+type Validated<P, Q, B> = { params: P; query: Q; body: B };
 export function handler<
 	P extends v.GenericSchema,
 	Q extends v.GenericSchema,
@@ -120,54 +96,54 @@ export function handler<
 	params: P;
 	query: Q;
 	body: B;
-	handler: (c: Context, datos: Datos<v.InferOutput<P>, v.InferOutput<Q>, v.InferOutput<B>>) => Response | Promise<Response>;
+	handler: (c: Context, input: Validated<v.InferOutput<P>, v.InferOutput<Q>, v.InferOutput<B>>) => Response | Promise<Response>;
 }): [MiddlewareHandler, MiddlewareHandler, MiddlewareHandler, Handler];
 export function handler<P extends v.GenericSchema, Q extends v.GenericSchema>(opciones: {
 	params: P;
 	query: Q;
-	handler: (c: Context, datos: Datos<v.InferOutput<P>, v.InferOutput<Q>, never>) => Response | Promise<Response>;
+	handler: (c: Context, input: Validated<v.InferOutput<P>, v.InferOutput<Q>, never>) => Response | Promise<Response>;
 }): [MiddlewareHandler, MiddlewareHandler, Handler];
 export function handler<Q extends v.GenericSchema, B extends v.GenericSchema>(opciones: {
 	query: Q;
 	body: B;
-	handler: (c: Context, datos: Datos<never, v.InferOutput<Q>, v.InferOutput<B>>) => Response | Promise<Response>;
+	handler: (c: Context, input: Validated<never, v.InferOutput<Q>, v.InferOutput<B>>) => Response | Promise<Response>;
 }): [MiddlewareHandler, MiddlewareHandler, Handler];
 export function handler<Q extends v.GenericSchema>(opciones: {
 	query: Q;
-	handler: (c: Context, datos: Datos<never, v.InferOutput<Q>, never>) => Response | Promise<Response>;
+	handler: (c: Context, input: Validated<never, v.InferOutput<Q>, never>) => Response | Promise<Response>;
 }): [MiddlewareHandler, Handler];
 export function handler<P extends v.GenericSchema, B extends v.GenericSchema>(opciones: {
 	params: P;
 	body: B;
-	handler: (c: Context, datos: Datos<v.InferOutput<P>, never, v.InferOutput<B>>) => Response | Promise<Response>;
+	handler: (c: Context, input: Validated<v.InferOutput<P>, never, v.InferOutput<B>>) => Response | Promise<Response>;
 }): [MiddlewareHandler, MiddlewareHandler, Handler];
 export function handler<P extends v.GenericSchema>(opciones: {
 	params: P;
-	handler: (c: Context, datos: Datos<v.InferOutput<P>, never, never>) => Response | Promise<Response>;
+	handler: (c: Context, input: Validated<v.InferOutput<P>, never, never>) => Response | Promise<Response>;
 }): [MiddlewareHandler, Handler];
 export function handler<B extends v.GenericSchema>(opciones: {
 	body: B;
-	handler: (c: Context, datos: Datos<never, never, v.InferOutput<B>>) => Response | Promise<Response>;
+	handler: (c: Context, input: Validated<never, never, v.InferOutput<B>>) => Response | Promise<Response>;
 }): [MiddlewareHandler, Handler];
 export function handler(opciones: {
-	handler: (c: Context, datos: Datos<never, never, never>) => Response | Promise<Response>;
+	handler: (c: Context, input: Validated<never, never, never>) => Response | Promise<Response>;
 }): [Handler];
 export function handler(opciones: {
 	params?: v.GenericSchema;
 	query?: v.GenericSchema;
 	body?: v.GenericSchema;
-	handler: (c: Context, datos: Datos<never, never, never>) => Response | Promise<Response>;
+	handler: (c: Context, input: Validated<never, never, never>) => Response | Promise<Response>;
 }): Array<MiddlewareHandler | Handler> {
 	const pasos: Array<MiddlewareHandler | Handler> = [];
-	if (opciones.params) pasos.push(vValidator('param', opciones.params, ganchoId404));
-	if (opciones.query) pasos.push(vValidator('query', opciones.query, gancho400('query')));
-	if (opciones.body) pasos.push(vValidator('json', opciones.body, gancho400('body')));
+	if (opciones.params) pasos.push(vValidator('param', opciones.params, idNotFoundHook));
+	if (opciones.query) pasos.push(vValidator('query', opciones.query, badRequestHook('query')));
+	if (opciones.body) pasos.push(vValidator('json', opciones.body, badRequestHook('body')));
 	pasos.push((async (c: Context) => {
-		const datos = {} as Datos<never, never, never>;
-		if (opciones.params) (datos as { params: unknown }).params = c.req.valid('param' as never);
-		if (opciones.query) (datos as { query: unknown }).query = c.req.valid('query' as never);
-		if (opciones.body) (datos as { body: unknown }).body = c.req.valid('json' as never);
-		return opciones.handler(c, datos);
+		const input = {} as Validated<never, never, never>;
+		if (opciones.params) (input as { params: unknown }).params = c.req.valid('param' as never);
+		if (opciones.query) (input as { query: unknown }).query = c.req.valid('query' as never);
+		if (opciones.body) (input as { body: unknown }).body = c.req.valid('json' as never);
+		return opciones.handler(c, input);
 	}) as Handler);
 	return pasos;
 }

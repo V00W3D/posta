@@ -133,7 +133,7 @@ export const defineEndpoint = <P, Q, B, T>(
 		...(I.params ? { params: I.params } : {}),
 		...(I.query ? { query: I.query } : {}),
 		...(I.body ? { body: I.body } : {}),
-		handler: async (c: Context, datos: { params?: P; query?: Q; body?: B }) => {
+		handler: async (c: Context, input: { params?: P; query?: Q; body?: B }) => {
 			// The caller is resolved once, here, so the function never touches cookies.
 			let user: AuthUser | null = null;
 			if (contract.access !== 'public') {
@@ -147,7 +147,7 @@ export const defineEndpoint = <P, Q, B, T>(
 			// normalized (4xx with meaning or generic 500), never raw.
 			try {
 				const out = await fn(
-					{ params: (datos.params ?? {}) as P, query: (datos.query ?? {}) as Q, body: (datos.body ?? {}) as B, user },
+					{ params: (input.params ?? {}) as P, query: (input.query ?? {}) as Q, body: (input.body ?? {}) as B, user },
 					c
 				);
 				return answer<T>(c, contract, out);

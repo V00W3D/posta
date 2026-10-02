@@ -85,19 +85,14 @@ describeDb('MAPA-04 GET /mapa/buscar', () => {
 		const vacia = await req(`/mapa/buscar?q=zzzsinresultadoszzz${sufijo()}&limit=20`);
 		expect(vacia.status).toBe(200);
 		expect((vacia.body as Cuerpo).resultados).toEqual([]);
-		// Agotar la política mapa_buscar (120/min por IP).
+		// Agotar la política mapa_buscar (120/min por IP): se anota directo
+		// (120 upserts, sin 120 vueltas HTTP) y el 121 sale por HTTP.
 		_resetRateLimits();
-		let ultimo = 0;
-		let reintento: string | null = null;
-		for (let i = 0; i < 130; i++) {
-			const r = await req('/mapa/buscar?q=a&limit=1');
-			ultimo = r.status;
-			if (r.status === 429) {
-				reintento = r.headers.get('retry-after');
-				break;
-			}
-		}
-		expect(ultimo).toBe(429);
+		const { anotarAsync } = await import('../src/modules/auth/services/limites.ts');
+		for (let i = 0; i < 120; i++) await anotarAsync('mapa_buscar', 'mapa_buscar:ip:unknown');
+		const r429 = await req('/mapa/buscar?q=a&limit=1');
+		expect(r429.status).toBe(429);
+		const reintento = r429.headers.get('retry-after');
 		expect(reintento).not.toBeNull();
 		_resetRateLimits();
 	}, 30000);

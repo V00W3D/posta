@@ -30,10 +30,10 @@ export async function crearGrupo(userId: string, input: { slug: string; nombre: 
 	if (input.bio != null && input.bio.length > CUENTA_LIMITS.bio.max) throw new HTTPException(400, { message: 'Datos inválidos: bio: hasta 280 caracteres' });
 	if (input.foto_url != null && input.foto_url !== '' && !fotoGrupoOk(input.foto_url)) throw new HTTPException(400, { message: 'Datos inválidos: foto_url: URL http/https o propia hasta 500' });
 	// UI-24: visibilidad inicial (por defecto publico; inválida es 400).
-	const { normalizarVisibilidadGrupo, validarVisibilidadGrupo } = await import('../privacidad/visibilidad.ts');
+	const { normalizeGroupVisibility, validateGroupVisibility } = await import('../privacidad/visibilidad.ts');
 	if (input.visibilidad !== undefined) {
 		try {
-			validarVisibilidadGrupo(input.visibilidad);
+			validateGroupVisibility(input.visibilidad);
 		} catch {
 			throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: publico o privado' });
 		}
@@ -41,7 +41,7 @@ export async function crearGrupo(userId: string, input: { slug: string; nombre: 
 	const db = orm();
 	try {
 		await db.transaction(async (t) => {
-			const ins = await t.insert(grupos).values({ slug, nombre, bio: input.bio?.trim() ? input.bio.trim() : null, fotoUrl: input.foto_url?.trim() ? input.foto_url.trim() : null, tipo: (input.tipo ?? 'comunidad').trim() || 'comunidad', visibilidad: normalizarVisibilidadGrupo(input.visibilidad), creadoPor: userId }).returning({ id: grupos.id });
+			const ins = await t.insert(grupos).values({ slug, nombre, bio: input.bio?.trim() ? input.bio.trim() : null, fotoUrl: input.foto_url?.trim() ? input.foto_url.trim() : null, tipo: (input.tipo ?? 'comunidad').trim() || 'comunidad', visibilidad: normalizeGroupVisibility(input.visibilidad), creadoPor: userId }).returning({ id: grupos.id });
 			const gid = ins[0]!.id;
 			await t.insert(grupoMiembros).values({ grupoId: gid, userId, rol: 'owner', estado: 'activo' });
 			await asignarParcela(t, gid, 'grupo');
@@ -94,9 +94,9 @@ export async function editarGrupo(grupoId: string, input: { nombre?: string; bio
 	if (input.bio !== undefined) { if (input.bio != null && input.bio.length > CUENTA_LIMITS.bio.max) throw new HTTPException(400, { message: 'Datos inválidos: bio: hasta 280 caracteres' }); set['bio'] = input.bio?.trim() ? input.bio.trim() : null; }
 	if (input.foto_url !== undefined) { if (input.foto_url != null && input.foto_url !== '' && !fotoGrupoOk(input.foto_url)) throw new HTTPException(400, { message: 'Datos inválidos: foto_url: URL http/https o propia hasta 500' }); set['fotoUrl'] = input.foto_url?.trim() ? input.foto_url.trim() : null; }
 	if (input.visibilidad !== undefined) {
-		const { validarVisibilidadGrupo } = await import('../privacidad/visibilidad.ts');
+		const { validateGroupVisibility } = await import('../privacidad/visibilidad.ts');
 		try {
-			set['visibilidad'] = validarVisibilidadGrupo(input.visibilidad);
+			set['visibilidad'] = validateGroupVisibility(input.visibilidad);
 		} catch {
 			throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: publico o privado' });
 		}

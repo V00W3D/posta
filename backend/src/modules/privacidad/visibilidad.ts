@@ -132,32 +132,32 @@ export async function esCercano(visorId: string, autorId: string): Promise<boole
 // Grupo privado: solo el nivel 'privado' pide solicitud al unirse; el resto
 // entra directo. Centraliza la comparación para que ningún módulo decida
 // por nivel de grupo por su cuenta (PRIV-02).
-export function grupoEsPrivado(visibilidad: string | null | undefined): boolean {
+export function isGroupPrivate(visibilidad: string | null | undefined): boolean {
 	return (visibilidad ?? 'publico') === 'privado';
 }
 
 // Normaliza la visibilidad de grupo a 'publico'|'privado' (default publico).
 // Usar al crear/editar grupo en vez de comparar el nivel a mano (PRIV-02).
-export function normalizarVisibilidadGrupo(visibilidad: unknown): 'publico' | 'privado' {
+export function normalizeGroupVisibility(visibilidad: unknown): 'publico' | 'privado' {
 	return visibilidad === 'privado' ? 'privado' : 'publico';
 }
 
 // Valida la visibilidad de grupo: solo 'publico'|'privado', resto es Error
 // (el llamador lo convierte a 400 con campo). Usar en vez de comparar a mano.
-export function validarVisibilidadGrupo(visibilidad: unknown): 'publico' | 'privado' {
+export function validateGroupVisibility(visibilidad: unknown): 'publico' | 'privado' {
 	if (visibilidad !== 'publico' && visibilidad !== 'privado') throw new Error('visibilidad: publico o privado');
 	return visibilidad;
 }
 
 // Posta pública: solo 'publica' muestra título en la tarjeta de compartir
 // (POST-22) y es visible sin sesión. Centraliza la comparación (PRIV-02).
-export function postaEsPublica(visibilidad: string | null | undefined): boolean {
+export function isPublicPost(visibilidad: string | null | undefined): boolean {
 	return (visibilidad ?? 'publica') === 'publica';
 }
 
 // Posta de grupo: el nivel 'grupo' exige publicar con grupo_id presente.
 // Centraliza la comparación para validar al crear/editar (PRIV-03).
-export function postaEsDeGrupo(visibilidad: string | null | undefined): boolean {
+export function isGroupPost(visibilidad: string | null | undefined): boolean {
 	return visibilidad === 'grupo';
 }
 

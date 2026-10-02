@@ -168,19 +168,15 @@ describe('AUTH-01 POST /auth/register (db)', () => {
 	});
 
 	gate('429 con Retry-After si excede la política register', async () => {
-		let visto429 = false;
-		for (let i = 0; i < 60; i++) {
-			const r = await req('/auth/register', {
-				method: 'POST',
-				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ ...base(`${sufijo()}${i}`), username: `rr${sufijo()}${i}` })
-			});
-			if (r.status === 429) {
-				visto429 = true;
-				expect(r.headers.get('retry-after')).not.toBeNull();
-				break;
-			}
-		}
-		expect(visto429).toBe(true);
+		// 20 anotaciones directas (sin 20 Argon2 por HTTP) y el 21 sale por HTTP.
+		const { anotarAsync } = await import('../src/modules/auth/services/limites.ts');
+		for (let i = 0; i < 20; i++) await anotarAsync('register', 'register:ip:unknown');
+		const r = await req('/auth/register', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ ...base(`${sufijo()}x`), username: `rr${sufijo()}x` })
+		});
+		expect(r.status).toBe(429);
+		expect(r.headers.get('retry-after')).not.toBeNull();
 	}, 30000);
 });
