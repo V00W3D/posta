@@ -10,7 +10,7 @@ import { sql } from 'drizzle-orm';
 import { HAS_DB, registrar, sufijo } from './helpers.ts';
 import { orm } from '../src/config/pgsql.ts';
 import { medios } from '../src/schema.ts';
-import { limpiarMedios, TAREAS_INFRA05 } from '../src/modules/jobs/tareas.ts';
+import { limpiarMedios, TAREAS_INFRA05 } from '../src/api/jobs/tasks.ts';
 import { DIR_MEDIOS } from '../src/modules/medios/service.ts';
 
 const saltar = !HAS_DB;

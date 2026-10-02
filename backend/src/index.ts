@@ -6,8 +6,8 @@
 import { createApp } from './config/http.ts';
 import { websocket } from 'hono/bun';
 import { env } from './config/env.ts';
-import { programar, iniciarJobs } from './modules/jobs/planificador.ts';
-import { TAREAS_INFRA05 } from './modules/jobs/tareas.ts';
+import { programar, iniciarJobs } from './api/jobs/scheduler.ts';
+import { TAREAS_INFRA05 } from './api/jobs/tasks.ts';
 
 for (const t of TAREAS_INFRA05) programar({ nombre: t.nombre, cadaMs: t.cadaMs, fn: t.fn });
 if (process.env.JOBS_OFF !== '1') iniciarJobs();

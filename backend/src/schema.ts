@@ -517,7 +517,7 @@ export const idemClaves = pgTable('idem_claves', {
 });
 
 // Auditoría de acciones administrativas (MOD-03): solo inserción, sin
-// endpoint de edición/borrado. Retención mínima 1 año (limpiarAuditoria en jobs/tareas.ts).
+// endpoint de edición/borrado. Retención mínima 1 año (limpiarAuditoria en api/jobs/tasks.ts).
 export const auditoria = pgTable(
 	'auditoria',
 	{

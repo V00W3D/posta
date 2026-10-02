@@ -10,8 +10,8 @@ import {
 	enviarConReintentos,
 	notificar,
 	transporteSms
-} from '../src/modules/notificar/canal.ts';
-import { renderPlantilla } from '../src/modules/notificar/plantillas.ts';
+} from '../src/api/notify/channel.ts';
+import { renderPlantilla } from '../src/api/notify/templates.ts';
 
 const sinEspera = async (_ms: number) => {};
 

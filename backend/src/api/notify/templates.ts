@@ -46,7 +46,7 @@ export const PLANTILLAS: Record<PlantillaClave, Plantilla> = {
 };
 
 /** Rellena la plantilla; tira si falta un dato requerido. */
-export function renderPlantilla(clave: PlantillaClave, datos: PlantillaDatos): { asunto: string; texto: string } {
+export const renderPlantilla = (clave: PlantillaClave, datos: PlantillaDatos): { asunto: string; texto: string } => {
 	const p = PLANTILLAS[clave];
 	if (!p) throw new Error(`Plantilla desconocida: ${clave}`);
 	if (p.secreto === 'codigo' && !datos.codigo) throw new Error(`Plantilla ${clave}: falta «codigo»`);
@@ -54,4 +54,4 @@ export function renderPlantilla(clave: PlantillaClave, datos: PlantillaDatos): {
 	const texto = p.cuerpo(datos);
 	if (/\{\{|\}\}|\$\{|undefined|null/.test(texto)) throw new Error(`Plantilla ${clave}: marcador sin reemplazar`);
 	return { asunto: p.asunto, texto };
-}
+};

@@ -14,8 +14,8 @@ import {
 	limpiarRebotes,
 	notificar,
 	registrarRebote
-} from '../src/modules/notificar/canal.ts';
-import { PLANTILLAS, renderPlantilla } from '../src/modules/notificar/plantillas.ts';
+} from '../src/api/notify/channel.ts';
+import { PLANTILLAS, renderPlantilla } from '../src/api/notify/templates.ts';
 
 const sinEspera = async (_ms: number) => {};
 

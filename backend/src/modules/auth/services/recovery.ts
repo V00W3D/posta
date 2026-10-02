@@ -11,7 +11,7 @@ import { users } from '../../../schema.ts';
 import { HTTPException } from 'hono/http-exception';
 import { anotarAsync } from './limites.ts';
 import { buscarLargo, consumir, emitir, revocarUsuario } from './tokens.ts';
-import { notificar } from '../../notificar/canal.ts';
+import { notificar } from '../../../api/notify/channel.ts';
 
 // Hashea una clave con Argon2id (Bun nativo).
 async function hashPassword(plain: string): Promise<string> {

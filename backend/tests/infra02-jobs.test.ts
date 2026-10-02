@@ -10,8 +10,8 @@ import { orm } from '../src/config/pgsql.ts';
 import { tokens, users, postas, notificaciones, medios, parcelas } from '../src/schema.ts';
 import {
 	limpiarTokens, purgarCuentas, purgarPostasVencidas, limpiarMedios, limpiarNotificaciones
-} from '../src/modules/jobs/tareas.ts';
-import { programar, correrTarea, _resetJobs, _registroJobs } from '../src/modules/jobs/planificador.ts';
+} from '../src/api/jobs/tasks.ts';
+import { programar, correrTarea, _resetJobs, _registroJobs } from '../src/api/jobs/scheduler.ts';
 import { emitir } from '../src/modules/auth/services/tokens.ts';
 
 const saltar = !HAS_DB;
@@ -91,7 +91,7 @@ describe('INFRA-02 tareas', () => {
 
 	test('dos instancias no ejecutan a la vez (segundo lock falla)', async () => {
 		if (saltar) return;
-		const { tomarLock, soltarLock } = await import('../src/modules/jobs/planificador.ts');
+		const { tomarLock, soltarLock } = await import('../src/api/jobs/scheduler.ts');
 		expect(await tomarLock('infra02:prueba-lock')).toBe(true);
 		// pg_advisory_lock es por sesión: la misma sesión lo retiene; otra sesión no lo toma.
 		const { pool } = await import('../src/config/pgsql.ts');

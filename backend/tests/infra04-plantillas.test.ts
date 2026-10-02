@@ -4,7 +4,7 @@
 // MAIN OPERATION: cada plantilla renderiza y sin marcadores; falta dato tira.
 
 import { describe, expect, test } from 'bun:test';
-import { PLANTILLAS, renderPlantilla, type PlantillaClave } from '../src/modules/notificar/plantillas.ts';
+import { PLANTILLAS, renderPlantilla, type PlantillaClave } from '../src/api/notify/templates.ts';
 
 const DATOS: Record<PlantillaClave, Record<string, string>> = {
 	verificar_email: { codigo: '123456' },

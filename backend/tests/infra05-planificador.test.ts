@@ -11,8 +11,8 @@ import { tokens } from '../src/schema.ts';
 import {
 	limpiarTokens, purgarCuentas, purgarPostasVencidas, limpiarMedios, limpiarNotificaciones,
 	TAREAS_INFRA05,
-} from '../src/modules/jobs/tareas.ts';
-import { programar, correrTarea, tomarLock, soltarLock, _resetJobs } from '../src/modules/jobs/planificador.ts';
+} from '../src/api/jobs/tasks.ts';
+import { programar, correrTarea, tomarLock, soltarLock, _resetJobs } from '../src/api/jobs/scheduler.ts';
 import { emitir } from '../src/modules/auth/services/tokens.ts';
 
 const saltar = !HAS_DB;
@@ -81,7 +81,7 @@ describe('INFRA-05 planificador', () => {
 		let corrio = false;
 		programar({ nombre: 'i05-falla', cadaMs: 60000, fn: async () => { throw new Error('boom-i05'); } });
 		programar({ nombre: 'i05-sana', cadaMs: 60000, fn: async () => { corrio = true; } });
-		const { _registroJobs } = await import('../src/modules/jobs/planificador.ts');
+		const { _registroJobs } = await import('../src/api/jobs/scheduler.ts');
 		const resultados: string[] = [];
 		for (const t of _registroJobs()) {
 			if (saltar) {

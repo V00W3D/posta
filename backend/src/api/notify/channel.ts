@@ -8,31 +8,32 @@
 // completar SMTP_URL/SMTP_DESDE/SMS_URL/SMS_DESDE por entorno (ver .env.example).
 
 import { log } from '../../config/logger.ts';
-import { enmascarar } from '../auth/services/codigos.ts';
-import { PLANTILLAS, renderPlantilla, type PlantillaClave, type PlantillaDatos } from './plantillas.ts';
+import { enmascarar } from '../../modules/auth/services/codigos.ts';
+import { PLANTILLAS, renderPlantilla, type PlantillaClave, type PlantillaDatos } from './templates.ts';
 
+/** Pedido de envío: destino + plantilla con sus datos. */
 export type Envio = { destino: string; plantilla: PlantillaClave; datos: PlantillaDatos };
 
-export interface Canal {
+export type Canal = {
 	readonly nombre: 'log' | 'smtp' | 'sms';
-	enviar(e: Envio): Promise<void>;
-}
+	enviar: (e: Envio) => Promise<void>;
+};
 
 export type Transporte = (e: Envio & { asunto: string; texto: string }) => Promise<void>;
 
-function esProd(): boolean {
+const esProd = (): boolean => {
 	return process.env.NODE_ENV === 'production' || process.env.BUN_MODE === 'prod';
-}
+};
 
-function secretoDe(e: Envio): string | null {
+const secretoDe = (e: Envio): string | null => {
 	const p = PLANTILLAS[e.plantilla];
 	if (p?.secreto === 'codigo') return e.datos.codigo ?? null;
 	if (p?.secreto === 'enlace') return e.datos.enlace ?? null;
 	return null;
-}
+};
 
 /** Canal log: conserva el comportamiento actual (código al log) salvo en prod. */
-export function canalLog(): Canal {
+export const canalLog = (): Canal => {
 	return {
 		nombre: 'log',
 		async enviar(e) {
@@ -45,9 +46,9 @@ export function canalLog(): Canal {
 			log.canal('notificacion', { destino: enmascarar(e.destino), plantilla: e.plantilla, asunto, texto });
 		}
 	};
-}
+};
 
-function canalConTransporte(nombre: 'smtp' | 'sms', transportar: Transporte): Canal {
+const canalConTransporte = (nombre: 'smtp' | 'sms', transportar: Transporte): Canal => {
 	return {
 		nombre,
 		async enviar(e) {
@@ -57,10 +58,10 @@ function canalConTransporte(nombre: 'smtp' | 'sms', transportar: Transporte): Ca
 			else log.info(JSON.stringify({ evento: `notificación ${nombre}`, destino: enmascarar(e.destino), plantilla: e.plantilla }));
 		}
 	};
-}
+};
 
 /** Transporte SMTP por entorno (sin credenciales reales): POST a SMTP_URL con el mensaje. */
-export function transporteSmtp(fetchFn: typeof fetch = fetch): Transporte {
+export const transporteSmtp = (fetchFn: typeof fetch = fetch): Transporte => {
 	return async (e) => {
 		const url = process.env.SMTP_URL ?? '';
 		if (!url) throw new Error('SMTP_URL no configurada (PENDIENTE proveedor/dominio/SPF)');
@@ -71,10 +72,10 @@ export function transporteSmtp(fetchFn: typeof fetch = fetch): Transporte {
 		});
 		if (!r.ok) throw new Error(`SMTP falló: ${r.status}`);
 	};
-}
+};
 
 /** Transporte SMS por entorno (sin credenciales reales): POST a SMS_URL con el mensaje. */
-export function transporteSms(fetchFn: typeof fetch = fetch): Transporte {
+export const transporteSms = (fetchFn: typeof fetch = fetch): Transporte => {
 	return async (e) => {
 		const url = process.env.SMS_URL ?? '';
 		if (!url) throw new Error('SMS_URL no configurada (PENDIENTE proveedor)');
@@ -85,18 +86,18 @@ export function transporteSms(fetchFn: typeof fetch = fetch): Transporte {
 		});
 		if (!r.ok) throw new Error(`SMS falló: ${r.status}`);
 	};
-}
+};
 
-export function canalSmtp(t: Transporte = transporteSmtp()): Canal {
+export const canalSmtp = (t: Transporte = transporteSmtp()): Canal => {
 	return canalConTransporte('smtp', t);
-}
+};
 
-export function canalSms(t: Transporte = transporteSms()): Canal {
+export const canalSms = (t: Transporte = transporteSms()): Canal => {
 	return canalConTransporte('sms', t);
-}
+};
 
 /** Elige por entorno: CANAL=email|sms; sin CANAL o en test/dev, log. Acepta canal ya armado o transporte. */
-export function canalDesdeEnv(o: { smtp?: Canal | Transporte; sms?: Canal | Transporte } = {}): Canal {
+export const canalDesdeEnv = (o: { smtp?: Canal | Transporte; sms?: Canal | Transporte } = {}): Canal => {
 	const c = (process.env.CANAL ?? '').trim().toLowerCase();
 	const como = (x: Canal | Transporte | undefined, nombre: 'smtp' | 'sms'): Canal | null => {
 		if (!x) return null;
@@ -106,30 +107,30 @@ export function canalDesdeEnv(o: { smtp?: Canal | Transporte; sms?: Canal | Tran
 	if (c === 'smtp' || c === 'email') return como(o.smtp, 'smtp') ?? canalSmtp();
 	if (c === 'sms') return como(o.sms, 'sms') ?? canalSms();
 	return canalLog();
-}
+};
 
 // Rebotes: destinos que rebotaron no se reenvían (en proceso; sin servicio externo).
 const rebotes = new Set<string>();
 
 /** Registra un rebote o queja para no reenviar a ese destino. */
-export function registrarRebote(destino: string): void {
+export const registrarRebote = (destino: string): void => {
 	rebotes.add(destino.trim().toLowerCase());
-}
+};
 
-export function hayRebote(destino: string): boolean {
+export const hayRebote = (destino: string): boolean => {
 	return rebotes.has(destino.trim().toLowerCase());
-}
+};
 
 /** Solo tests: limpia el registro en proceso. */
-export function limpiarRebotes(): void {
+export const limpiarRebotes = (): void => {
 	rebotes.clear();
-}
+};
 
 const ESPERAS_MS = [0, 1000, 4000];
 const MAX_INTENTOS = ESPERAS_MS.length;
 
 /** Envía con reintentos y espera creciente; nunca tira (no rompe la petición). */
-export async function enviarConReintentos(canal: Canal, e: Envio, espera: (ms: number) => Promise<void> = Bun.sleep): Promise<'enviado' | 'omitido' | 'fallido'> {
+export const enviarConReintentos = async (canal: Canal, e: Envio, espera: (ms: number) => Promise<void> = Bun.sleep): Promise<'enviado' | 'omitido' | 'fallido'> => {
 	if (!e.destino.trim()) return 'omitido';
 	if (hayRebote(e.destino)) {
 		log.info(JSON.stringify({ evento: 'notificación omitida por rebote', destino: enmascarar(e.destino) }));
@@ -145,15 +146,17 @@ export async function enviarConReintentos(canal: Canal, e: Envio, espera: (ms: n
 		}
 	}
 	return 'fallido';
-}
+};
 
-// Propósito: punto único de envío; encola en proceso sin bloquear ni tirar.
-// Falla si: nunca tira; una falla del proveedor queda en warn y devuelve 'fallido'.
-export function notificar(e: Envio, canal: Canal = canalDesdeEnv(), espera?: (ms: number) => Promise<void>): Promise<'enviado' | 'omitido' | 'fallido'> {
+/**
+ * Punto único de envío; encola en proceso sin bloquear ni tirar.
+ * Falla si: nunca tira; una falla del proveedor queda en warn y devuelve 'fallido'.
+ */
+export const notificar = (e: Envio, canal: Canal = canalDesdeEnv(), espera?: (ms: number) => Promise<void>): Promise<'enviado' | 'omitido' | 'fallido'> => {
 	const p = enviarConReintentos(canal, e, espera);
 	// Sin romper la petición: el llamante no espera al proveedor.
 	void p.catch(() => {});
 	return p;
-}
+};
 
 export { secretoDe };

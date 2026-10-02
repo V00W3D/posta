@@ -11,7 +11,7 @@ import { HTTPException } from 'hono/http-exception';
 import { anotarAsync, limpiarAsync } from './limites.ts';
 import { buscarCodigo, consumir, emitir, type TokenKind } from './tokens.ts';
 import { codigo6, enmascarar } from './codigos.ts';
-import { notificar } from '../../notificar/canal.ts';
+import { notificar } from '../../../api/notify/channel.ts';
 
 const VERIFY_SECS = 600;
 const REENVIO_SECS = 60;
