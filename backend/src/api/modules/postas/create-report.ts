@@ -13,7 +13,7 @@ import {
 	validarDetalle,
 	validarMotivoNuevo,
 	type ObjetoReporte
-} from '../../../modules/postas/services/reportes.ts';
+} from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

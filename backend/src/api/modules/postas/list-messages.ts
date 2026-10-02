@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { requerirSesion } from '../../middleware/auth.ts';
-import { listarMensajes } from '../../../modules/postas/services/mensajes.ts';
+import { listarMensajes } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 import type { OffsetPage } from '../../contract.ts';

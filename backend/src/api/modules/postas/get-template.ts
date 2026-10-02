@@ -4,7 +4,7 @@
 // MAIN OPERATION: getTemplate is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { verPlantilla } from '../../../modules/postas/services/plantilla.ts';
+import { verPlantilla } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

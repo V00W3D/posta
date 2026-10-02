@@ -4,7 +4,7 @@
 // MAIN OPERATION: listZones is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { listarZonas } from '../../../modules/postas/services/zona.ts';
+import { listarZonas } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

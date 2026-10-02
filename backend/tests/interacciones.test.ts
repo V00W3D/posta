@@ -2,7 +2,7 @@
 // TYPE: Functional — tests de idempotencia, conteos, único por tipo y tipos a futuro.
 import { describe, test, expect, beforeAll } from 'bun:test';
 import { req, HAS_DB, sufijo, registrar, loguear, postaDe } from './helpers.ts';
-import { interactuar, desinteractuar, conteosDe, tipoReaccion } from '../src/modules/postas/services/interacciones.ts';
+import { interactuar, desinteractuar, conteosDe, tipoReaccion } from '../src/api/modules/postas/common.ts';
 
 const gate = HAS_DB ? test : test.skip;
 const suf = sufijo();

@@ -6,8 +6,8 @@
 import * as v from 'valibot';
 import { safeParse as safeParseZona } from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { ZonaQuery } from '../../../modules/postas/contracts/zona.ts';
-import { verificarZona } from '../../../modules/postas/services/zona.ts';
+import { ZonaQuery } from './common.ts';
+import { verificarZona } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

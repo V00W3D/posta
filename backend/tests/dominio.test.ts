@@ -1,9 +1,9 @@
 // Lógica pura de postas (sin DB).
 // TYPE: Functional — tests deterministas del motor (lector, zona, estilo, idempotencia).
 import { describe, test, expect } from 'bun:test';
-import { leerMensaje } from '../src/modules/postas/services/lector.ts';
-import { contiene, decidirZona } from '../src/modules/postas/services/zona.ts';
-import { normalizarEstilo } from '../src/modules/postas/services/estilo.ts';
+import { leerMensaje } from '../src/api/modules/postas/common.ts';
+import { contiene, decidirZona } from '../src/api/modules/postas/common.ts';
+import { normalizarEstilo } from '../src/api/modules/postas/common.ts';
 import {
 	normalizeKey,
 	findSaved,

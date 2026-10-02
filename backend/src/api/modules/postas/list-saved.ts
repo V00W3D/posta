@@ -6,7 +6,7 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { requerirSesion } from '../../middleware/auth.ts';
-import { buscarPostas } from '../../../modules/postas/services/buscar.ts';
+import { buscarPostas } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 import type { OffsetPage } from '../../contract.ts';

@@ -6,7 +6,7 @@
 
 import * as v from 'valibot';
 import { isPublicPost } from '../../visibility.ts';
-import { postaDetallePorId } from '../../../modules/postas/services/store.ts';
+import { postaDetallePorId } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

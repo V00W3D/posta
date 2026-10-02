@@ -7,7 +7,7 @@ import { sql } from 'drizzle-orm';
 import { orm } from '../src/config/pgsql.ts';
 import { postaInteracciones } from '../src/schema.ts';
 import { req, HAS_DB, sufijo, registrar, loguear, postaDe } from './helpers.ts';
-import { interactuar, conteosDe, tipoGuardado } from '../src/modules/postas/services/interacciones.ts';
+import { interactuar, conteosDe, tipoGuardado } from '../src/api/modules/postas/common.ts';
 
 const gate = HAS_DB ? test : test.skip;
 const suf = sufijo();
@@ -52,7 +52,7 @@ describe('FUND-16 servicio de interacciones', () => {
 		expect(Object.keys(conteos)).toHaveLength(20);
 		for (const id of ids) expect(conteos[id]![tipoGuardado()]).toBe(1);
 		// Estático: conteosDe emite un solo select (sin N+1).
-		const fuente = await Bun.file(new URL('../src/modules/postas/services/interacciones.ts', import.meta.url)).text();
+		const fuente = await Bun.file(new URL('../src/api/modules/postas/common.ts', import.meta.url)).text();
 		const cuerpo = fuente.slice(fuente.indexOf('export async function conteosDe'));
 		const cuerpoCorto = cuerpo.slice(0, cuerpo.indexOf('export async function miasDe'));
 		expect(cuerpoCorto.match(/\.select\(/g)?.length ?? 0).toBe(1);

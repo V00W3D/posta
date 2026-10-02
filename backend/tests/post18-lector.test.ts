@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Verificar que el lector propone y no cambia datos.
 // MAIN OPERATION: leerMensaje sobre casos de la card.
 import { describe, test, expect } from 'bun:test';
-import { leerMensaje } from '../src/modules/postas/services/lector.ts';
+import { leerMensaje } from '../src/api/modules/postas/common.ts';
 
 describe('POST-18 lector de acuerdos', () => {
 	test('CA-POST-18-01 propone ante lugar y hora', () => {

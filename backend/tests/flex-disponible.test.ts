@@ -2,7 +2,7 @@
 // TYPE: Functional — tests de defaults, toggle por autor, 403 ajena y coerción.
 import { describe, test, expect, beforeAll } from 'bun:test';
 import { req, cookieDe as cookieOf, HAS_DB, sufijo } from './helpers.ts';
-import { coerceBool } from '../src/modules/postas/services/store.ts';
+import { coerceBool } from '../src/api/modules/postas/common.ts';
 
 const gate = HAS_DB ? test : test.skip;
 const suf = sufijo();

@@ -6,8 +6,8 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { requerirAutorOPermisoGrupo } from '../../../modules/postas/services/autoria.ts';
-import { borrarPosta } from '../../../modules/postas/services/borrar.ts';
+import { requerirAutorOPermisoGrupo } from './common.ts';
+import { borrarPosta } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

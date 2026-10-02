@@ -2,7 +2,7 @@
 // TYPE: Functional — aceptación del alta contra DB real (gated por TEST_PG_DB).
 import { describe, test, expect } from 'bun:test';
 import { req, HAS_DB, sufijo, registrar, loguear, _resetRateLimits } from './helpers.ts';
-import { validarItems } from '../src/modules/postas/services/store.ts';
+import { validarItems } from '../src/api/modules/postas/common.ts';
 
 const gate = HAS_DB ? test : test.skip;
 
