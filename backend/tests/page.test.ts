@@ -13,7 +13,7 @@ describe('page', () => {
 		expect(parseOffset({ limit: '5', offset: '40' }, 20, 50)).toEqual({ limit: 5, offset: 40 });
 		try {
 			parseOffset({ limit: 'abc' }, 20, 50);
-			expect.unreached();
+			throw new Error('debió fallar');
 		} catch (e) {
 			expect((e as { status: number }).status).toBe(400);
 		}
@@ -23,7 +23,7 @@ describe('page', () => {
 		expect(parseCursor({ limit: '1000', cursor: 'abc' }, 50)).toEqual({ limit: 50, cursor: 'abc' });
 		try {
 			parseCursor({ limit: 'x' }, 50);
-			expect.unreached();
+			throw new Error('debió fallar');
 		} catch (e) {
 			expect((e as { status: number }).status).toBe(400);
 		}
