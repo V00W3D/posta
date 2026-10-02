@@ -9,7 +9,7 @@ import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../config/pgsql.ts';
 import { grupoMiembros, grupos } from '../../../schema.ts';
 import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { solicitarEntrar } from '../../../modules/grupos/miembros.ts';
+import { solicitarEntrar } from './common.ts';
 import { groupContext } from './group-context.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
@@ -41,7 +41,7 @@ export const requestJoin = defineEndpoint(RequestJoinContract, async (ctx) => {
 	const { gid } = await groupContext(slug, ctx.user.userId);
 	await solicitarEntrar(gid, ctx.user.userId);
 	try {
-		const { notificar } = await import('../../../modules/social/notificaciones.ts');
+		const { notificar } = await import('../social/common.ts');
 		const g = await orm().select({ slug: grupos.slug }).from(grupos).where(eq(grupos.id, gid)).limit(1);
 		const gest = await orm().select({ userId: grupoMiembros.userId, rol: grupoMiembros.rol }).from(grupoMiembros).where(and(eq(grupoMiembros.grupoId, gid), eq(grupoMiembros.estado, 'activo')));
 		for (const m of gest) {

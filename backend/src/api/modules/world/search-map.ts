@@ -7,7 +7,7 @@ import * as v from 'valibot';
 import { and, eq, sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
 import { grupos, parcelas, users } from '../../../schema.ts';
-import { buscarPostas } from '../../../modules/postas/services/buscar.ts';
+import { buscarPostas } from '../postas/common.ts';
 import { limitar } from '../../middleware/limits.ts';
 import { usuarioOpcional } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
@@ -113,7 +113,7 @@ export const searchMap = defineEndpoint(SearchMapContract, async (ctx, c) => {
 			if (u) {
 				let oculto = false;
 				if (me?.userId && me.userId !== u.id) {
-					const { bloqueadoEntre } = await import('../../../modules/social/vinculos.ts');
+					const { bloqueadoEntre } = await import('../social/common.ts');
 					oculto = await bloqueadoEntre(me.userId, u.id);
 				}
 				if (!oculto && me?.userId !== u.id) {

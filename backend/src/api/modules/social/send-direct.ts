@@ -8,7 +8,7 @@ import { HTTPException } from 'hono/http-exception';
 import { CrearMensajeInput, UsernameSchema } from 'posta-shared';
 import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
 import { limitar } from '../../middleware/limits.ts';
-import { enviarDirecto } from '../../../modules/social/directos.ts';
+import { enviarDirecto } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

@@ -13,8 +13,8 @@ import {
 	esTipoAdhesion,
 	esVerboDeCategoria,
 	TIPOS_ADHESION
-} from '../../../modules/postas/services/adhesiones.ts';
-import { postaActivaPorId } from '../../../modules/postas/services/store.ts';
+} from './common.ts';
+import { postaActivaPorId } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -76,14 +76,14 @@ export const joinPost = defineEndpoint(JoinPostContract, async (ctx) => {
 		throw new HTTPException(400, { message: 'Datos inválidos: monto solo vale con ofrecer' });
 	if (!esMontoAdhesion(monto))
 		throw new HTTPException(400, { message: 'Datos inválidos: monto decimal positivo de hasta 2 decimales' });
-	const { bloqueadoEntre } = await import('../../../modules/social/vinculos.ts');
+	const { bloqueadoEntre } = await import('../social/common.ts');
 	if (activa.author_id !== me && (await bloqueadoEntre(me, activa.author_id)))
 		throw new HTTPException(404, { message: 'No encontrado' });
 	const id = String(ctx.params['id']);
 	const nuevo = await adherir(me, id, tipo, monto);
 	if (nuevo && activa.author_id !== me) {
 		try {
-			const { notificar } = await import('../../../modules/social/notificaciones.ts');
+			const { notificar } = await import('../social/common.ts');
 			await notificar({
 				destinatario: activa.author_id,
 				tipo: 'adhesion',

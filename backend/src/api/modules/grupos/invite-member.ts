@@ -9,7 +9,7 @@ import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../config/pgsql.ts';
 import { users } from '../../../schema.ts';
 import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { invitarMiembro } from '../../../modules/grupos/miembros.ts';
+import { invitarMiembro } from './common.ts';
 import { groupContext } from './group-context.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
@@ -53,7 +53,7 @@ export const runInvite = async (slug: string, actorId: string, rawUsername: stri
 	const username = rawUsername.trim();
 	await invitarMiembro(gid, username, actorId);
 	try {
-		const { notificar } = await import('../../../modules/social/notificaciones.ts');
+		const { notificar } = await import('../social/common.ts');
 		const f = await orm().select({ id: users.id }).from(users).where(sql`lower(${users.username}) = lower(${username})`).limit(1);
 		if (f[0]) await notificar({ destinatario: f[0].id, tipo: 'invitacion_grupo', actor: actorId, objetoTipo: 'grupo', objetoId: slug, agrupaClave: `invitacion:${gid}:${f[0].id}` });
 	} catch { /* la invitación ya quedó */ }

@@ -7,7 +7,7 @@ import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { UsernameSchema } from 'posta-shared';
 import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { desilenciar } from '../../../modules/social/vinculos.ts';
+import { desilenciar } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

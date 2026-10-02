@@ -59,7 +59,7 @@ export const pedirDatos = async (userId: string, password: string): Promise<{ to
 	// PRIV-05 paso 2 del flujo: la copia queda lista al momento y se avisa
 	// en la bandeja propia (best-effort: si el aviso falla, el enlace vale igual).
 	try {
-		const { notificar } = await import('../../../modules/social/notificaciones.ts');
+		const { notificar } = await import('../social/common.ts');
 		await notificar({ destinatario: userId, tipo: 'datos_listos' });
 	} catch { /* el enlace ya quedó */ }
 	return { token: emitido.crudo, expiraEnSecs: DIA_SECS };

@@ -11,8 +11,7 @@ import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
 import { limitar } from '../../middleware/limits.ts';
 import { orm } from '../../../config/pgsql.ts';
 import { users } from '../../../schema.ts';
-import { estadoDe, vincular } from '../../../modules/social/vinculos.ts';
-import { notificar } from '../../../modules/social/notificaciones.ts';
+import { estadoDe, notificar, vincular } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
