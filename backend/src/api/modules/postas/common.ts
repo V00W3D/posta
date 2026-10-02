@@ -1655,7 +1655,7 @@ export async function crearMensaje(
 			await notificar({ destinatario: d, tipo: 'mensaje_posta', actor: userId, objetoTipo: 'posta', objetoId: id, agrupaClave: `msg:${id}` });
 		// INFRA-04: el cuerpo del mensaje de posta también viaja (el aviso ya publicó).
 		try {
-			const { publicar } = await import('../../../modules/eventos/eventos.ts');
+			const { publicar } = await import('../../../api/modules/eventos/hub.ts');
 			for (const d of destinos)
 				await publicar(d, { tipo: 'mensaje_posta', datos: { posta_id: id, mensaje_id: msg.id, cuerpo: msg.cuerpo } });
 		} catch { /* el mensaje ya quedó */ }

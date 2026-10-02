@@ -4,7 +4,7 @@
 // MAIN OPERATION: CA-01 aislamiento, CA-02 replay sin duplicar, CA-03 logout revoca.
 
 import { describe, expect, test } from 'bun:test';
-import { _resetEventos, perdidosDesde, publicar, suscribir } from '../src/modules/eventos/eventos.ts';
+import { _resetEventos, perdidosDesde, publicar, suscribir } from '../src/api/modules/eventos/hub.ts';
 import { HAS_DB, cookieDe, req, registrar, loguear } from './helpers.ts';
 import { vigenteDeFamilia } from '../src/api/modules/auth/common.ts';
 import { usuarioDe } from '../src/api/middleware/auth.ts';

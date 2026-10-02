@@ -14,7 +14,7 @@ import { exigirOrigen, setSessionCookie, ipDe } from '../../middleware/auth.ts';
 import { limitar } from '../../middleware/limits.ts';
 import { abrirSesion } from './common.ts';
 import { asignarParcela } from '../world/common.ts';
-import { LEGALES_VERSION } from '../../../modules/legales/contenido.ts';
+import { LEGALES_VERSION } from '../../../api/modules/legales/content.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 // Contrato del alta (validación + normalización), antes en contracts/register.ts.

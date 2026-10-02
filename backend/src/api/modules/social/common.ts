@@ -153,7 +153,7 @@ export const notificar = async (inp: NotificarInput): Promise<{ id: string } | n
 	const row = ins[0];
 	// INFRA-04: tiempo real best-effort (nunca rompe el aviso).
 	try {
-		const { publicar } = await import('../../../modules/eventos/eventos.ts');
+		const { publicar } = await import('../../../api/modules/eventos/hub.ts');
 		await publicar(inp.destinatario, { tipo: 'aviso', datos: { aviso_id: row?.id ?? null, tipo: inp.tipo, actor: inp.actor ?? null, objeto_tipo: inp.objetoTipo ?? null, objeto_id: inp.objetoId ?? null } });
 	} catch { /* el aviso ya quedó */ }
 	return row ? { id: row.id } : null;
@@ -635,7 +635,7 @@ export const enviarDirecto = async (origenId: string, username: string, cuerpoRa
 	} catch { /* el mensaje ya quedó */ }
 	// INFRA-04: el aviso ya publica; el cuerpo del mensaje va directo también.
 	try {
-		const { publicar } = await import('../../../modules/eventos/eventos.ts');
+		const { publicar } = await import('../../../api/modules/eventos/hub.ts');
 		await publicar(dest.id, { tipo: 'mensaje', datos: { conversacion_id: conv.id, mensaje_id: msg.id, cuerpo: msg.cuerpo } });
 		// "escribiendo…" lo manda el cliente por HTTP normal (queda en el canal como tipo aparte si se usa).
 	} catch { /* el mensaje ya quedó */ }

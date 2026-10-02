@@ -12,7 +12,7 @@ import { roles, users } from '../../../schema.ts';
 import { log } from '../../../config/logger.ts';
 import { exigirOrigen, requerirSesion, clearSessionCookie, rawSessionCookie, ipDe } from '../../middleware/auth.ts';
 import { buscarSesionCruda, revocarFamilia } from './common.ts';
-import { LEGALES_VERSION } from '../../../modules/legales/contenido.ts';
+import { LEGALES_VERSION } from '../../../api/modules/legales/content.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

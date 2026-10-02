@@ -5,7 +5,7 @@
 // MAIN OPERATION: getTerms is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { LEGALES_AVISO, LEGALES_VERSION, LEGALES_VIGENCIA, docLegal } from '../../../modules/legales/contenido.ts';
+import { LEGALES_AVISO, LEGALES_VERSION, LEGALES_VIGENCIA, docLegal } from '../../../api/modules/legales/content.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

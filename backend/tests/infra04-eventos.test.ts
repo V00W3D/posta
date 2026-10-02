@@ -4,7 +4,7 @@
 // MAIN OPERATION: casos hub puros; ruta sin cookie 401 y con cookie ajena aislada (DB).
 
 import { describe, expect, test } from 'bun:test';
-import { _resetEventos, perdidosDesde, publicar, suscribir } from '../src/modules/eventos/eventos.ts';
+import { _resetEventos, perdidosDesde, publicar, suscribir } from '../src/api/modules/eventos/hub.ts';
 
 describe('INFRA-04 hub', () => {
 	test('aislamiento: un usuario no recibe eventos de otro', async () => {

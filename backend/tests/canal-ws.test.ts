@@ -6,7 +6,7 @@
 import { describe, expect, test } from 'bun:test';
 import { createApp } from '../src/config/http.ts';
 import { websocket } from 'hono/bun';
-import { _resetEventos, publicar } from '../src/modules/eventos/eventos.ts';
+import { _resetEventos, publicar } from '../src/api/modules/eventos/hub.ts';
 import { HAS_DB, registrar, loguear } from './helpers.ts';
 import { closePool } from '../src/config/pgsql.ts';
 

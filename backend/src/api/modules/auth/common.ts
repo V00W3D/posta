@@ -12,7 +12,7 @@ import { env } from '../../../config/env.ts';
 import { roles, tokens, users } from '../../../schema.ts';
 import type { TokenKind as TokenKindBase } from 'posta-shared';
 import { anotarAsync, limpiarAsync } from '../../middleware/limits.ts';
-import { LEGALES_VERSION } from '../../../modules/legales/contenido.ts';
+import { LEGALES_VERSION } from '../../../api/modules/legales/content.ts';
 
 // Tokens: único lugar donde viven (sesión, verificación, recovery).
 // Núcleo FUND-01 (vive en shared: session|email_verify|phone_verify|recovery);

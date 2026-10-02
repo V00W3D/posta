@@ -10,7 +10,7 @@ import { upgradeWebSocket } from 'hono/bun';
 import type { WSContext } from 'hono/ws';
 import { requerirSesion, usuarioDe } from '../../middleware/auth.ts';
 import { vigenteDeFamilia } from '../auth/common.ts';
-import { perdidosDesde, suscribir } from '../../../modules/eventos/eventos.ts';
+import { perdidosDesde, suscribir } from '../../../api/modules/eventos/hub.ts';
 import type { Contract } from '../../contract.ts';
 
 /**
