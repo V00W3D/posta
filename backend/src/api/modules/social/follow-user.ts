@@ -9,7 +9,7 @@ import { HTTPException } from 'hono/http-exception';
 import { UsernameSchema } from 'posta-shared';
 import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
 import { limitar } from '../../middleware/limits.ts';
-import { orm } from '../../../config/pgsql.ts';
+import { orm } from '../../../db.ts';
 import { users } from '../../../schema.ts';
 import { estadoDe, notificar, vincular } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';

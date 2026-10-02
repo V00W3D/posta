@@ -7,7 +7,7 @@
 import { describe, expect, test } from 'bun:test';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import { createApp } from '../src/config/http.ts';
+import { createApp } from '../src/app.ts';
 import { defineEndpoint } from '../src/api/mount.ts';
 
 const appOf = () => {

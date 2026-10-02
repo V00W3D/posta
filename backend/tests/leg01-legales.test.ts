@@ -7,7 +7,7 @@
 import { describe, test, expect } from 'bun:test';
 import { eq } from 'drizzle-orm';
 import { req, HAS_DB, sufijo, _resetRateLimits, cookieDe } from './helpers.ts';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { users } from '../src/schema.ts';
 import { LEGALES_VERSION, LEGALES_AVISO } from '../src/api/modules/legales/content.ts';
 import { resetSaved } from '../src/api/idempotency.ts';

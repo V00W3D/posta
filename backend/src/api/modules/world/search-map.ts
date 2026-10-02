@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { and, eq, sql } from 'drizzle-orm';
-import { orm } from '../../../config/pgsql.ts';
+import { orm } from '../../../db.ts';
 import { grupos, parcelas, users } from '../../../schema.ts';
 import { buscarPostas } from '../postas/common.ts';
 import { limitar } from '../../middleware/limits.ts';

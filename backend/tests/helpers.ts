@@ -2,7 +2,7 @@
 // ROLE: Ayudas compartidas de los tests HTTP del backend.
 // RESPONSIBILITY: Exponer req/registrar/loguear/postaDe únicos contra la app real.
 // MAIN OPERATION: req pega a createApp con Origin válido; loguear devuelve cliente con cookie posta_sid.
-import { createApp } from '../src/config/http.ts';
+import { createApp } from '../src/app.ts';
 import { _resetRateLimits } from '../src/api/middleware/limits.ts';
 
 // Corre contra TEST_PG_DB=posta_test; sin ella los tests con DB se saltean.

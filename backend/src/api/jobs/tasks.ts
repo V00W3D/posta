@@ -6,12 +6,12 @@
 import { and, eq, lt, sql } from 'drizzle-orm';
 import { unlink } from 'node:fs/promises';
 import path from 'node:path';
-import { orm, type Db } from '../../config/pgsql.ts';
+import { orm, type Db } from '../../db.ts';
 import { medios, notificaciones, parcelas, postas, tokens, users } from '../../schema.ts';
 import { limpiar as limpiarTokensBase } from '../modules/auth/common.ts';
 import { limpiarAuditoria as limpiarAuditoriaBase } from '../modules/admin/common.ts';
 import { DIR_MEDIOS } from '../modules/medios/common.ts';
-import { log } from '../../config/logger.ts';
+import { log } from '../../api/telemetry.ts';
 
 type T = Omit<Db, 'transaction'> | Db;
 

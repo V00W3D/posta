@@ -6,9 +6,9 @@
 import { and, eq, gt, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import { HTTPException } from 'hono/http-exception';
-import { log } from '../../../config/logger.ts';
-import { orm } from '../../../config/pgsql.ts';
-import { env } from '../../../config/env.ts';
+import { log } from '../../../api/telemetry.ts';
+import { orm } from '../../../db.ts';
+import { env } from '../../../env.ts';
 import { roles, tokens, users } from '../../../schema.ts';
 import type { TokenKind as TokenKindBase } from 'posta-shared';
 import { anotarAsync, limpiarAsync } from '../../middleware/limits.ts';

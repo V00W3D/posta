@@ -3,7 +3,7 @@
 // TYPE: Functional — tests de aceptación de sesión/rotación/robo contra DB real.
 import { describe, test, expect, afterEach } from 'bun:test';
 import { sql } from 'drizzle-orm';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { fijarReloj, restablecerReloj } from '../src/api/modules/auth/common.ts';
 import { HAS_DB, req, cookieDe, registrar, loguear, _resetRateLimits } from './helpers.ts';
 

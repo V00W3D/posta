@@ -4,7 +4,7 @@
 // MAIN OPERATION: suite bun:test contra TEST_PG_DB=posta_test con helpers req/registrar/loguear.
 
 import { describe, expect, test } from 'bun:test';
-import { createApp } from '../src/config/http.ts';
+import { createApp } from '../src/app.ts';
 import { HAS_DB, req, registrar, loguear, postaDe, sufijo, _resetRateLimits, ORIGEN } from './helpers.ts';
 
 const gate = HAS_DB ? test : test.skip;

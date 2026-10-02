@@ -4,11 +4,11 @@
 // MAIN OPERATION: bun test canal-ws (levanta Bun.serve en puerto efímero).
 
 import { describe, expect, test } from 'bun:test';
-import { createApp } from '../src/config/http.ts';
+import { createApp } from '../src/app.ts';
 import { websocket } from 'hono/bun';
 import { _resetEventos, publicar } from '../src/api/modules/eventos/hub.ts';
 import { HAS_DB, registrar, loguear } from './helpers.ts';
-import { closePool } from '../src/config/pgsql.ts';
+import { closePool } from '../src/db.ts';
 
 const SOLO_DB = HAS_DB ? describe : describe.skip;
 

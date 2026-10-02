@@ -9,10 +9,10 @@ import { HTTPException } from 'hono/http-exception';
 // firmar la sesión y borrarla con atributos correctos.
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { and, eq } from 'drizzle-orm';
-import { orm } from '../../config/pgsql.ts';
+import { orm } from '../../db.ts';
 import { roles, users } from '../../schema.ts';
-import { loadConfig, origenPermitido } from '../../config/index.ts';
-import { env } from '../../config/env.ts';
+import { loadConfig, origenPermitido } from '../../env.ts';
+import { env } from '../../env.ts';
 import { buscarSesionCruda, marcarVisto, vigenteDeFamilia, rotarSesion, revocarFamilia, ahoraMs, ROTACION_SEGS, GRACIA_SEGS } from '../modules/auth/common.ts';
 
 export type AuthUser = {

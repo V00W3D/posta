@@ -4,7 +4,7 @@
 // MAIN OPERATION: suite CA-FUND-07-01 (sin cookie, inválida, vencida, revocada → mismo 401).
 import { describe, test, expect } from 'bun:test';
 import { sql } from 'drizzle-orm';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { HAS_DB, req, registrar, loguear, cookieDe, CLAVE, _resetRateLimits } from './helpers.ts';
 
 const gate = HAS_DB ? test : test.skip;

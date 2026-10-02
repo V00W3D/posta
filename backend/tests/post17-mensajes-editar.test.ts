@@ -4,7 +4,7 @@
 // MAIN OPERATION: CA-POST-17-01 sin DB real no corre.
 import { describe, expect, test } from 'bun:test';
 import { sql } from 'drizzle-orm';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { HAS_DB, loguear, postaDe, registrar, sufijo } from './helpers.ts';
 
 describe('POST-17 editar/borrar mensaje', () => {

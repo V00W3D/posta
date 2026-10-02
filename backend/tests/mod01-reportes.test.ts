@@ -2,7 +2,7 @@
 // TYPE: Functional — tests de POST /reportes por tipo, idempotencia, autorreporte y migración.
 import { describe, test, expect } from 'bun:test';
 import { eq } from 'drizzle-orm';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { roles, users, grupos } from '../src/schema.ts';
 import { req, registrar, loguear, _resetRateLimits, HAS_DB, sufijo } from './helpers.ts';
 

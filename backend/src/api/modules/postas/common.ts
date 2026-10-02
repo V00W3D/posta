@@ -3,10 +3,10 @@
 // RESPONSIBILITY: Hogar único de lo que era modules/postas: consultas Drizzle y reglas sin HTTP.
 // MAIN OPERATION: Ninguna propia; los endpoints de api/modules/postas y mundo/admin la usan.
 
-import { log } from '../../../config/logger.ts';
+import { log } from '../../../api/telemetry.ts';
 import { and, asc, desc, eq, gt, gte, ilike, inArray, isNotNull, isNull, like, lt, lte, or, sql } from 'drizzle-orm';
-import { orm } from '../../../config/pgsql.ts';
-import { env } from '../../../config/env.ts';
+import { orm } from '../../../db.ts';
+import { env } from '../../../env.ts';
 import { createHmac } from 'node:crypto';
 import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
@@ -1235,7 +1235,7 @@ export function requerirAutorOPermisoGrupo() {
 // userId string = compat (rol se lee una vez); Visor = ya resuelto.
 async function visorDe(userId: string | Visor | null): Promise<string | Visor> {
 	if (!userId || typeof userId !== 'string') return userId;
-	const { orm } = await import('../../../config/pgsql.ts');
+	const { orm } = await import('../../../db.ts');
 	const { roles, users } = await import('../../../schema.ts');
 	const { and, eq } = await import('drizzle-orm');
 	const filas = await orm()

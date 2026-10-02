@@ -7,7 +7,7 @@ import * as v from 'valibot';
 import { count, eq } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { requerirSesion } from '../../middleware/auth.ts';
-import { orm } from '../../../config/pgsql.ts';
+import { orm } from '../../../db.ts';
 import { notificaciones } from '../../../schema.ts';
 import { listarNotifs } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';

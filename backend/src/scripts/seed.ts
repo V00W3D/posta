@@ -3,9 +3,9 @@
 // RESPONSIBILITY: Insertar o actualizar roles, sexes, categorias, zones y plantillas sin duplicar.
 // MAIN OPERATION: seed() aplica upserts por clave natural; correr dos veces deja los mismos datos.
 
-import { log } from '../config/logger.ts';
+import { log } from '../api/telemetry.ts';
 import postgres from 'postgres';
-import { env } from '../config/env.ts';
+import { env } from '../env.ts';
 import { SMT_BOUNDARY } from './seed-data/smt.ts';
 
 // Upsert genérico por clave natural: inserta o actualiza columnas de datos.

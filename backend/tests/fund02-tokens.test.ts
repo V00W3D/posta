@@ -3,7 +3,7 @@
 // TYPE: Functional — tests de aceptación de FUND-02 (emisión y consumo).
 import { describe, test, expect, beforeAll, afterEach } from 'bun:test';
 import { sql } from 'drizzle-orm';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import {
 	consumirLargo,
 	emitir,

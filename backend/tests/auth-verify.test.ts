@@ -4,7 +4,7 @@
 // MAIN OPERATION: camino feliz + errores con mismo 400 por canal.
 import { describe, expect, test } from 'bun:test';
 import { HAS_DB, _resetRateLimits, loguear, registrar, req, sufijo } from './helpers.ts';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { tokens } from '../src/schema.ts';
 import { eq } from 'drizzle-orm';
 

@@ -6,7 +6,7 @@
 // Propósito: CA-INFRA-14-01 exige que sin SESSION_SECRET no arranque.
 // Falla si prod acepta secreto ausente o corto; efecto: arranque abortado.
 import { describe, expect, test } from 'bun:test';
-import { parseEnv } from '../src/config/env.ts';
+import { parseEnv } from '../src/env.ts';
 
 const BASE = { PG_USER: 'u', PG_DB: 'd', FRONTEND_URL: 'https://app.example.com' };
 

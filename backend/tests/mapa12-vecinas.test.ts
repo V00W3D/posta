@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Verificar bordes y celdas libres en GET /world/plots/vecinas.
 // MAIN OPERATION: suite contra TEST_PG_DB que pide vecinas en una esquina lejana y junto a la propia parcela.
 import { describe, test, expect, beforeAll } from 'bun:test';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { parcelas } from '../src/schema.ts';
 import { eq } from 'drizzle-orm';
 import { req, registrar, HAS_DB, sufijo, _resetRateLimits } from './helpers.ts';

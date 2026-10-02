@@ -4,7 +4,7 @@
 // MAIN OPERATION: CA-FUND-16-01 doble interactuar una fila; CA-FUND-16-02 conteos de 20 postas en un llamado.
 import { describe, test, expect, beforeAll } from 'bun:test';
 import { sql } from 'drizzle-orm';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { postaInteracciones } from '../src/schema.ts';
 import { req, HAS_DB, sufijo, registrar, loguear, postaDe } from './helpers.ts';
 import { interactuar, conteosDe, tipoGuardado } from '../src/api/modules/postas/common.ts';

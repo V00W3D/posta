@@ -6,7 +6,7 @@
 // Propósito: INFRA-05 exige que sin secreto no arranque. Falla si prod
 // acepta secreto ausente o corto; efecto: despliegue sin secreto aborta.
 import { describe, expect, test } from 'bun:test';
-import { parseEnv } from '../src/config/env.ts';
+import { parseEnv } from '../src/env.ts';
 
 const BASE = { PG_USER: 'u', PG_DB: 'd', FRONTEND_URL: 'https://app.example.com' };
 

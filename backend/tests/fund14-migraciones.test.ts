@@ -29,7 +29,7 @@ describe('FUND-14: migraciones y drift', () => {
 			await admin.end();
 		}
 		try {
-			execFileSync('bun', ['run', 'src/config/pgsql.ts'], {
+			execFileSync('bun', ['run', 'src/db.ts'], {
 				cwd: RAIZ,
 				env: { ...process.env, PG_USER: 'posta', PG_DB: TMP_DB },
 				stdio: 'pipe',
@@ -41,7 +41,7 @@ describe('FUND-14: migraciones y drift', () => {
 					await tmp`select count(*)::int as n from information_schema.tables where table_schema='public' and table_type='BASE TABLE'`;
 				expect(tablas[0].n).toBeGreaterThanOrEqual(30);
 				// Re-correr es idempotente (el migrador registra lo aplicado).
-				execFileSync('bun', ['run', 'src/config/pgsql.ts'], {
+				execFileSync('bun', ['run', 'src/db.ts'], {
 					cwd: RAIZ,
 					env: { ...process.env, PG_USER: 'posta', PG_DB: TMP_DB },
 					stdio: 'pipe',

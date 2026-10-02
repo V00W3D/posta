@@ -55,7 +55,7 @@ describe('SOC-03 seguidores/seguidos', () => {
 		const x = await registrar(`soc3x${s}`);
 		const cx = await loguear(x.username);
 		// Marca el perfil como privado directo en la base (PRIV-02 aún no expone ajuste).
-		const { orm } = await import('../src/config/pgsql.ts');
+		const { orm } = await import('../src/db.ts');
 		const { users } = await import('../src/schema.ts');
 		const { eq } = await import('drizzle-orm');
 		await orm().update(users).set({ visibilidad: 'privado' }).where(eq(users.id, p.user_id));

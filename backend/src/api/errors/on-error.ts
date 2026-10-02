@@ -6,7 +6,7 @@
 
 import type { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import { log } from '../../config/logger.ts';
+import { log } from '../../api/telemetry.ts';
 import { ErrorCampo } from 'posta-shared';
 import { fromDbError } from './pgerrors.ts';
 

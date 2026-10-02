@@ -3,7 +3,7 @@
 // TYPE: Functional — tests de GET /admin/reportes y POST /admin/moderacion/actuar descartar.
 import { describe, test, expect } from 'bun:test';
 import { eq } from 'drizzle-orm';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { postas, roles, users } from '../src/schema.ts';
 import { req, registrar, loguear, _resetRateLimits, HAS_DB, sufijo } from './helpers.ts';
 

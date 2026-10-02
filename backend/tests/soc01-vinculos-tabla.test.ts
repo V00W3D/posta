@@ -4,7 +4,7 @@
 // MAIN OPERATION: soc01 corre dos inserts directos contra TEST_PG_DB.
 import { describe, expect, test, beforeAll } from 'bun:test';
 import { sql } from 'drizzle-orm';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 
 const HAS_DB = Boolean(process.env.TEST_PG_DB);
 const gate = HAS_DB ? test : test.skip;

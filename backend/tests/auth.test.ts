@@ -15,7 +15,7 @@ import {
 	rawSessionCookie,
 	SESSION_COOKIE
 } from '../src/api/middleware/auth.ts';
-import { origenPermitido, DEFAULT_ORIGINS } from '../src/config/index.ts';
+import { origenPermitido, DEFAULT_ORIGINS } from '../src/env.ts';
 
 describe('rate-limit', () => {
 	test('hasta el cupo pasa y al exceder es 429 con espera', () => {
@@ -111,7 +111,7 @@ describe('csrf por origen', () => {
 
 describe('GET /auth/me', () => {
 	test('sin cookie es 401 sin decir cuál', async () => {
-		const { createApp } = await import('../src/config/http.ts');
+		const { createApp } = await import('../src/app.ts');
 		const res = await createApp().request('/auth/me');
 		expect(res.status).toBe(401);
 		const body = (await res.json()) as { error?: { message?: string } };

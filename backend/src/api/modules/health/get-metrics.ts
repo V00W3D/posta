@@ -5,9 +5,9 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { env } from '../../../config/env.ts';
-import { loadConfig } from '../../../config/index.ts';
-import { metricsSnapshot } from '../../../config/logger.ts';
+import { env } from '../../../env.ts';
+import { loadConfig } from '../../../env.ts';
+import { metricsSnapshot } from '../../../api/telemetry.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Context } from 'hono';
 import type { Contract } from '../../contract.ts';

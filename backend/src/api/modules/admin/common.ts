@@ -6,8 +6,8 @@
 import { and, desc, eq, lt, ne, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
-import { log } from '../../../config/logger.ts';
-import { orm, type Db } from '../../../config/pgsql.ts';
+import { log } from '../../../api/telemetry.ts';
+import { orm, type Db } from '../../../db.ts';
 import { auditoria, categorias, grupos, postaMensajes, postas, parcelas, reportes, roles, users } from '../../../schema.ts';
 import { CATEGORIA_LIMITS, MODERACION_LIMITS, ROL } from 'posta-shared';
 import { revocarUsuario } from '../auth/common.ts';

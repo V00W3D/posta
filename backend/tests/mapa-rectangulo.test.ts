@@ -4,7 +4,7 @@
 // MAIN OPERATION: suite contra TEST_PG_DB que crea usuarios/postas y pide /world/plots.
 
 import { describe, test, expect, beforeAll } from 'bun:test';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { parcelas } from '../src/schema.ts';
 import { eq, sql } from 'drizzle-orm';
 import { req, registrar, loguear, postaDe, HAS_DB, sufijo, _resetRateLimits } from './helpers.ts';

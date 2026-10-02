@@ -3,8 +3,8 @@
 // RESPONSIBILITY: Migrar drizzle/ en una DB temporal y comparar sus tablas/columnas con schema.ts; falla con código 1 si difieren.
 // MAIN OPERATION: checkDrift() crea posta_drift_tmp, aplica el migrador, difumina information_schema vs getTableConfig y borra la temporal.
 
-import { log } from '../config/logger.ts';
-import { env } from '../config/env.ts';
+import { log } from '../api/telemetry.ts';
+import { env } from '../env.ts';
 import * as schema from '../schema.ts';
 import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
@@ -15,7 +15,7 @@ import { PgTable } from 'drizzle-orm/pg-core';
 
 const TMP_DB = 'posta_drift_tmp';
 
-// URL base (misma fuente que el pool: config/env.ts, por partes).
+// URL base (misma fuente que el pool: env.ts, por partes).
 function urlBase(): string {
 	const pass = env.PG_PASS ? `:${encodeURIComponent(env.PG_PASS)}` : '';
 	return `postgres://${encodeURIComponent(env.PG_USER)}${pass}@${env.PG_HOST}:${env.PG_PORT}`;

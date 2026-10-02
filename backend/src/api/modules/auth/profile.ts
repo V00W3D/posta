@@ -8,7 +8,7 @@ import { eq } from 'drizzle-orm';
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { chequearBio } from 'posta-shared';
-import { orm } from '../../../config/pgsql.ts';
+import { orm } from '../../../db.ts';
 import { userNames, users } from '../../../schema.ts';
 import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
 import { campo400 } from '../world/common.ts';

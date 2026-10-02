@@ -9,7 +9,7 @@ import {
 	useCounters,
 	resetCounters,
 	type Counters
-} from '../src/config/counters.ts';
+} from '../src/api/stores/counters.ts';
 import { anotarAsync, limpiarAsync, POLITICAS } from '../src/api/middleware/limits.ts';
 import { findSavedAsync, saveSavedAsync } from '../src/api/idempotency.ts';
 import { HAS_DB } from './helpers.ts';

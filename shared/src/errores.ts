@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Declarar el código y la forma del envelope de error.
 // DEFINED: ErrorCode, ErrorEnvelope, CODIGOS_ERROR, ErrorValidacion, errorValidacion.
 
-// Fuente única: el backend lo construye en src/config/http.ts (codigoDe +
+// Fuente única: el backend lo construye en src/api/errors/on-error.ts (codeOf +
 // notFound/onError) y el frontend lo parseaba en $lib/core/http.ts
 // (toApiError). Mismos códigos, sin cambiar el cable.
 // ErrorValidacion es la forma EX-03/400 de la card FUND-03: el backend la

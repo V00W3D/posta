@@ -3,7 +3,7 @@
 // TYPE: Functional — tests de aceptación de FUND-01 (tabla única de tokens).
 import { describe, test, expect, beforeAll } from 'bun:test';
 import { eq, sql } from 'drizzle-orm';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { tokens } from '../src/schema.ts';
 import { TOKEN_KIND } from 'posta-shared';
 

@@ -3,8 +3,8 @@
 // RESPONSIBILITY: Registrar tareas con intervalo y correrlas con lock único entre instancias.
 // MAIN OPERATION: programar registra; iniciarJobs agenda con setInterval y pg_advisory_lock.
 
-import { log } from '../../config/logger.ts';
-import { pool } from '../../config/pgsql.ts';
+import { log } from '../../api/telemetry.ts';
+import { pool } from '../../db.ts';
 
 /** Tarea registrada en el planificador con su intervalo en ms. */
 export type TareaProg = {

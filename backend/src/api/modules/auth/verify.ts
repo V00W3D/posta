@@ -6,9 +6,9 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { log } from '../../../config/logger.ts';
+import { log } from '../../../api/telemetry.ts';
 import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
-import { orm } from '../../../config/pgsql.ts';
+import { orm } from '../../../db.ts';
 import { tokens, users } from '../../../schema.ts';
 import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
 import { anotarAsync, limpiarAsync, limitar } from '../../middleware/limits.ts';

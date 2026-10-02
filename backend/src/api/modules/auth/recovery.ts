@@ -7,9 +7,9 @@
 import * as v from 'valibot';
 import { createHash, randomBytes } from 'node:crypto';
 import { HTTPException } from 'hono/http-exception';
-import { log } from '../../../config/logger.ts';
+import { log } from '../../../api/telemetry.ts';
 import { and, eq } from 'drizzle-orm';
-import { orm } from '../../../config/pgsql.ts';
+import { orm } from '../../../db.ts';
 import { users } from '../../../schema.ts';
 import { ClaveSchema, EmailSchema } from 'posta-shared';
 import { exigirOrigen, ipDe } from '../../middleware/auth.ts';

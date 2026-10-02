@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Verificar limit=1000 acotado y X-Has-More falso en última página.
 // MAIN OPERATION: CA-FUND-05-01 y CA-FUND-05-02 contra /feed y /notificaciones con DB.
 import { describe, test, expect } from 'bun:test';
-import { createApp } from '../src/config/http.ts';
+import { createApp } from '../src/app.ts';
 
 const HAS_DB = Boolean(process.env.TEST_PG_DB);
 const gate = HAS_DB ? test : test.skip;

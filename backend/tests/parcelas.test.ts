@@ -2,7 +2,7 @@
 // TYPE: Functional — tests de aceptación de parcelas contra DB real (skip sin TEST_PG_DB).
 import { describe, test, expect, beforeAll } from 'bun:test';
 import { eq, sql } from 'drizzle-orm';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { parcelas, users } from '../src/schema.ts';
 import { liberarParcela } from '../src/api/modules/world/common.ts';
 import { req, HAS_DB, sufijo, _resetRateLimits } from './helpers.ts';

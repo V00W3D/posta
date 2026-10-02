@@ -7,7 +7,7 @@
 // Elegir proveedor de email y SMS y dominio remitente con SPF/DKIM;
 // completar SMTP_URL/SMTP_DESDE/SMS_URL/SMS_DESDE por entorno (ver .env.example).
 
-import { log } from '../../config/logger.ts';
+import { log } from '../../api/telemetry.ts';
 import { enmascarar } from '../modules/auth/common.ts';
 import { PLANTILLAS, renderPlantilla, type PlantillaClave, type PlantillaDatos } from './templates.ts';
 

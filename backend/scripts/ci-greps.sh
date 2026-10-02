@@ -14,17 +14,19 @@ set -eu
 test -z "$(grep -rn --include='*.ts' -E 'v\.(maxLength|minLength|maxValue|minValue)\([0-9]' backend/src frontend/src 2>/dev/null | grep -v '/shared/' | grep -v '\.test\.' | grep -vE 'minLength\(1[,)]' || true)"
 # FUND-03: sin .length contra números de límite (caja/detalle
 # recortan muestra, env es secreto operativo: no validan).
-test -z "$(grep -rn --include='*.ts' -E '\.length\s*(>=?|<=?|===?)\s*(2[0-9]|[3-9][0-9]|[0-9]{3,})\b' backend/src frontend/src 2>/dev/null | grep -v '/shared/' | grep -v '\.test\.' | grep -v 'features/world/caja.ts' | grep -v 'features/postas/detalle.ts' | grep -v 'config/env.ts' || true)"
-test -z "$(grep -rln 'c\.req\.query' backend/src/api/modules backend/src/config 2>/dev/null || true)"
+test -z "$(grep -rn --include='*.ts' -E '\.length\s*(>=?|<=?|===?)\s*(2[0-9]|[3-9][0-9]|[0-9]{3,})\b' backend/src frontend/src 2>/dev/null | grep -v '/shared/' | grep -v '\.test\.' | grep -v 'features/world/caja.ts' | grep -v 'features/postas/detalle.ts' | grep -v 'src/env.ts' || true)"
+test -z "$(grep -rln 'c\.req\.query' backend/src/api backend/src/db.ts backend/src/env.ts backend/src/app.ts 2>/dev/null | grep -v 'api/mount.ts' || true)"
+# (Excepción: api/mount.ts lee la query cruda solo para paginación, que valida
+# a mano con 400+campo vía parseOffset/parseCursor.)
 # FUND-04: nada lee params a mano fuera del handler. Excepción:
 # api/modules/postas/common.ts (guards de propiedad pre-validación que
 # resuelven el dueño antes de que corran los vValidator del handler).
 test -z "$(grep -rn --include='*.ts' 'c\.req\.param' backend/src 2>/dev/null | grep -v 'api/modules/postas/common.ts' | grep -v '\.test\.' || true)"
 # FUND-11: ningún controlador cuenta intentos por su cuenta. Solo
-# pueden anotar el almacén (config/counters.ts), el middleware
+# pueden anotar el almacén (api/stores/counters.ts), el middleware
 # (api/middleware/limits.ts) y la lógica de auth que afina por
 # identificador (common/recovery/verify vía anotarAsync de limits).
-test -z "$(grep -rn --include='*.ts' -E 'memAnotar|anotarAsync|[^_]anotar\(' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'config/counters.ts' | grep -v 'api/middleware/limits.ts' | grep -v 'api/modules/auth/common.ts' | grep -v 'api/modules/auth/verify.ts' | grep -v 'api/modules/auth/recovery.ts' | grep -v 'api/modules/auth/login.ts' || true)"
+test -z "$(grep -rn --include='*.ts' -E 'memAnotar|anotarAsync|[^_]anotar\(' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'api/stores/counters.ts' | grep -v 'api/middleware/limits.ts' | grep -v 'api/modules/auth/common.ts' | grep -v 'api/modules/auth/verify.ts' | grep -v 'api/modules/auth/recovery.ts' | grep -v 'api/modules/auth/login.ts' || true)"
 # POST-12: el cliente no define verbos propios; la tabla única vive
 # en shared (posta-shared). Solo vale re-exportar desde
 # frontend/src/lib/domain/posta.ts. Tampoco hay «me gusta».

@@ -95,8 +95,8 @@ async function clienteConCookie(
 describe('guards en rutas reales (db)', () => {
 	test('admin/* con user común → 403 en todas; mutación sin Origin → 403', async () => {
 		if (!HAS_DB) return;
-		const { createApp } = await import('../src/config/http.ts');
-		const { orm } = await import('../src/config/pgsql.ts');
+		const { createApp } = await import('../src/app.ts');
+		const { orm } = await import('../src/db.ts');
 		const { users } = await import('../src/schema.ts');
 		const { eq } = await import('drizzle-orm');
 		const app = createApp();
@@ -162,8 +162,8 @@ describe('guards en rutas reales (db)', () => {
 
 	test('posta ajena → 403 en editar/borrar/resolver (un solo guard)', async () => {
 		if (!HAS_DB) return;
-		const { createApp } = await import('../src/config/http.ts');
-		const { orm } = await import('../src/config/pgsql.ts');
+		const { createApp } = await import('../src/app.ts');
+		const { orm } = await import('../src/db.ts');
 		const { users } = await import('../src/schema.ts');
 		const { eq } = await import('drizzle-orm');
 		const app = createApp();

@@ -2,7 +2,7 @@
 // 429 con Retry-After; las 9 políticas de la card existen con esos nombres.
 // TYPE: Functional — tests de la política login y del middleware limitar().
 import { describe, test, expect } from 'bun:test';
-import { createApp } from '../src/config/http.ts';
+import { createApp } from '../src/app.ts';
 import { anotar, _resetRateLimits, POLITICAS } from '../src/api/middleware/limits.ts';
 
 const ORIGIN = 'http://localhost:1420';

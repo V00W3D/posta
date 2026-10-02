@@ -6,7 +6,7 @@
 import { describe, test, expect } from 'bun:test';
 import { eq } from 'drizzle-orm';
 import { req, HAS_DB, sufijo, _resetRateLimits } from './helpers.ts';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { users } from '../src/schema.ts';
 import { resetSaved } from '../src/api/idempotency.ts';
 

@@ -4,7 +4,7 @@
 // MAIN OPERATION: CA-POST-13-01 cubre guardar×2, quitar×2, feed y notificaciones.
 import { describe, test, expect } from 'bun:test';
 import { sql } from 'drizzle-orm';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { notificaciones } from '../src/schema.ts';
 import { HAS_DB, sufijo, registrar, loguear, postaDe } from './helpers.ts';
 

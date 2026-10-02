@@ -4,7 +4,7 @@
 // MAIN OPERATION: groupContext is the permission context over a live group.
 
 import { and, eq } from 'drizzle-orm';
-import { orm } from '../../../config/pgsql.ts';
+import { orm } from '../../../db.ts';
 import { grupoMiembros, grupos, roles, users } from '../../../schema.ts';
 import { grupoVigenteId, puedeActuarComo } from './common.ts';
 

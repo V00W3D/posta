@@ -54,7 +54,7 @@ gate('CA-POST-14-01 · guardados omite borrada, vencida y no visible; propios y 
 
 	// Vencida desaparece (expira en el pasado vía PATCH del autor si lo permite, sino cae por filtro vigente).
 	// Se fuerza expiración tocando expires_at directo solo como preparación del dato.
-	const { orm } = await import('../src/config/pgsql.ts');
+	const { orm } = await import('../src/db.ts');
 	const { postas } = await import('../src/schema.ts');
 	const { eq } = await import('drizzle-orm');
 	await orm().update(postas).set({ expiresAt: new Date(Date.now() - 1000) }).where(eq(postas.id, p2));

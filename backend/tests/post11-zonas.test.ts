@@ -5,7 +5,7 @@
 
 import { describe, expect, test } from 'bun:test';
 import { isNotNull, sql } from 'drizzle-orm';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { zones } from '../src/schema.ts';
 import { contiene } from '../src/api/modules/postas/common.ts';
 import { HAS_DB, req, _resetRateLimits } from './helpers.ts';

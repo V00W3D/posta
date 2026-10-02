@@ -4,8 +4,8 @@
 import { describe, test, expect } from 'bun:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { createApp } from '../src/config/http.ts';
-import { sanear, log } from '../src/config/logger.ts';
+import { createApp } from '../src/app.ts';
+import { sanear, log } from '../src/api/telemetry.ts';
 import { registrar, req, sufijo, _resetRateLimits, HAS_DB } from './helpers.ts';
 
 const app = createApp();
@@ -37,10 +37,10 @@ describe('INFRA-06 logging', () => {
 			expect(s[k]).toBe('[oculto]');
 	});
 
-	test('ningún console.* fuera de src/config/logger.ts', () => {
+	test('ningún console.* fuera de src/api/telemetry.ts', () => {
 		const raiz = join(import.meta.dir, '..', 'src');
 		const malos = archivosTs(raiz).filter(
-			(f) => !f.endsWith('src/config/logger.ts') && /console\.(log|info|warn|error|debug)/.test(readFileSync(f, 'utf8'))
+			(f) => !f.endsWith('src/api/telemetry.ts') && /console\.(log|info|warn|error|debug)/.test(readFileSync(f, 'utf8'))
 		);
 		expect(malos).toEqual([]);
 	});

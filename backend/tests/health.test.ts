@@ -1,6 +1,6 @@
 // Harness contra DB real: usa TEST_PG_* (preload las promueve a PG_*); skip si ausente.
 import { describe, test, expect } from 'bun:test';
-import { createApp } from '../src/config/http.ts';
+import { createApp } from '../src/app.ts';
 
 const app = createApp();
 const HAS_DB = Boolean(process.env.TEST_PG_DB ?? process.env.PG_DB);

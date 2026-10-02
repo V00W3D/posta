@@ -70,7 +70,7 @@ export const puedeVer = async (
 		if (recurso.esMiembro === true) return true;
 		if (recurso.esMiembro === false) return false;
 		if (!id) return false;
-		const { orm } = await import('../config/pgsql.ts');
+		const { orm } = await import('../db.ts');
 		const { grupoMiembros } = await import('../schema.ts');
 		const { and, eq } = await import('drizzle-orm');
 		const filas = await orm()
@@ -88,7 +88,7 @@ export const puedeVer = async (
 		}
 		if (recurso.grupoId && (recurso.grupoVisibilidad ?? 'publico') === 'privado') {
 			if (!id) return false;
-			const { orm } = await import('../config/pgsql.ts');
+			const { orm } = await import('../db.ts');
 			const { grupoMiembros } = await import('../schema.ts');
 			const { and, eq } = await import('drizzle-orm');
 			const filas = await orm()
@@ -108,7 +108,7 @@ export const puedeVer = async (
 
 export const esSeguidor = async (visorId: string, autorId: string): Promise<boolean> => {
 	if (visorId === autorId) return true;
-	const { orm } = await import('../config/pgsql.ts');
+	const { orm } = await import('../db.ts');
 	const { vinculos } = await import('../schema.ts');
 	const { and, eq } = await import('drizzle-orm');
 	const filas = await orm()
@@ -121,7 +121,7 @@ export const esSeguidor = async (visorId: string, autorId: string): Promise<bool
 
 export const esCercano = async (visorId: string, autorId: string): Promise<boolean> => {
 	if (visorId === autorId) return true;
-	const { orm } = await import('../config/pgsql.ts');
+	const { orm } = await import('../db.ts');
 	const { vinculos } = await import('../schema.ts');
 	const { and, eq } = await import('drizzle-orm');
 	const filas = await orm()

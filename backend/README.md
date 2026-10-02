@@ -38,11 +38,12 @@ revisar el SQL → commitear `drizzle/` + `src/schema.ts` juntos.
 
 ```text
 src/index.ts                 arranque (puerto 8081)
-src/config/                  env Valibot + app Hono + pool postgres
-src/modules/health/          GET / (liveness) + GET /lista (readiness) + /openapi.json
-src/modules/auth/            registro, login, logout, me, verify×4, recovery×2, sesiones, cuenta (/me/*), baja (sin refresh: sesión única en cookie, FUND-01)
-src/modules/postas/          23 rutas + catálogos (controllers/services por endpoint)
-src/modules/admin/           13 rutas (users, reportes, moderación, categorías, auditoría)
+src/app.ts                   app Hono: montaje único + bordes de error
+src/env.ts                   env Valibot (PG_URL, PORT, CORS)
+src/db.ts                    pool postgres + Drizzle + db:migrate
+src/api/                     1 archivo por endpoint (contrato adentro)
+src/api/errors/              códigos SQLSTATE/Valibot + borde onError
+src/api/middleware/          guards de acceso + validación por fuente
 src/schema.ts                fuente de verdad Drizzle (30 tablas; DDL vía drizzle/ + db:migrate)
 tests/auth.test.ts           rate-limit, cookies, CSRF (sin DB)
 tests/health.test.ts         liveness, 404, register 400 (sin DB) + /lista con DB
@@ -52,7 +53,7 @@ tests/contrato-db.test.ts    harness contra DB real (TEST_PG_*; skip si ausente)
 
 ## Observabilidad (INFRA-06)
 
-- Logger único `src/config/logger.ts` (`nivel`, `evento`, `request_id`, `user_id`,
+- Logger único `src/api/telemetry.ts` (`nivel`, `evento`, `request_id`, `user_id`,
   `duracion_ms`): todo `src` lo usa; `console.*` fuera de él hace fallar
   `tests/infra06-logging.test.ts`. Jamás registra contraseña, token, código,
   cookie ni `Authorization` (los sanea a `[oculto]`).

@@ -5,7 +5,7 @@
 
 import { describe, expect, test } from 'bun:test';
 import { sql } from 'drizzle-orm';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { HAS_DB, loguear, postaDe, registrar, req, sufijo } from './helpers.ts';
 
 const db = HAS_DB ? describe : describe.skip;

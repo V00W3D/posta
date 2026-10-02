@@ -7,9 +7,9 @@
 import { and, eq } from 'drizzle-orm';
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { orm } from '../../../config/pgsql.ts';
+import { orm } from '../../../db.ts';
 import { roles, users } from '../../../schema.ts';
-import { log } from '../../../config/logger.ts';
+import { log } from '../../../api/telemetry.ts';
 import { exigirOrigen, requerirSesion, clearSessionCookie, rawSessionCookie, ipDe } from '../../middleware/auth.ts';
 import { buscarSesionCruda, revocarFamilia } from './common.ts';
 import { LEGALES_VERSION } from '../../../api/modules/legales/content.ts';

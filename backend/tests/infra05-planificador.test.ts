@@ -6,7 +6,7 @@
 import { describe, test, expect } from 'bun:test';
 import { sql } from 'drizzle-orm';
 import { HAS_DB, registrar, sufijo } from './helpers.ts';
-import { orm, pool } from '../src/config/pgsql.ts';
+import { orm, pool } from '../src/db.ts';
 import { tokens } from '../src/schema.ts';
 import {
 	limpiarTokens, purgarCuentas, purgarPostasVencidas, limpiarMedios, limpiarNotificaciones,

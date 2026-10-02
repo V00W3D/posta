@@ -15,7 +15,7 @@ import { runIdempotent } from './idempotency.ts';
 import { readInputs, validatorsFor } from './middleware/validation.ts';
 import type { CursorPage, OffsetPage } from './contract.ts';
 import { parseCursor, parseOffset } from './contract.ts';
-import { env } from '../config/env.ts';
+import { env } from '../env.ts';
 
 /**
  * What the anonymous function receives: validated inputs plus the caller.

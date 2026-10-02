@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Calcular el estado de las sondas sin nada de HTTP.
 // MAIN OPERATION: estadoLiveness y estadoReadiness devuelven el cuerpo y el status de cada sonda.
 
-import { pool } from '../../../config/pgsql.ts';
+import { pool } from '../../../db.ts';
 
 export const SERVICE = 'posta-backend';
 export const VERSION = '0.1.0';

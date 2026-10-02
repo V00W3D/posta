@@ -16,7 +16,7 @@ import {
 	type Atributo
 } from 'posta-shared';
 import * as v from 'valibot';
-import { orm, type Db } from '../../../config/pgsql.ts';
+import { orm, type Db } from '../../../db.ts';
 import { grupoMiembros, grupos, parcelas, postas, roles, userAtributos, userNames, users } from '../../../schema.ts';
 import { vigente } from '../postas/common.ts';
 import { visiblesPorGrupo } from '../grupos/common.ts';

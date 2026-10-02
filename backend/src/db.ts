@@ -5,9 +5,9 @@
 
 import postgres, { type Sql } from 'postgres';
 import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
-import * as schema from '../schema.ts';
+import * as schema from './schema.ts';
 import { env } from './env.ts';
-import { log } from './logger.ts';
+import { log } from './api/telemetry.ts';
 
 let sql: Sql | undefined;
 let ormDb: PostgresJsDatabase<typeof schema> | undefined;
@@ -15,7 +15,7 @@ let ormDb: PostgresJsDatabase<typeof schema> | undefined;
 export type Db = PostgresJsDatabase<typeof schema>;
 
 /**
- * Pool perezoso contra PG_URL (única fuente: config/env.ts; de ahí nunca
+ * Pool perezoso contra PG_URL (única fuente: env.ts; de ahí nunca
  * más sale la URL). Se crea al primer uso.
  */
 export const pool = (): Sql => {

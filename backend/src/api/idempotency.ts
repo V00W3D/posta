@@ -6,9 +6,9 @@
 import type { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { createHash } from 'node:crypto';
-import { memFindAnswer, memReset, memSaveAnswer } from '../config/counters.ts';
-import { counters } from '../config/counters.ts';
-import type { StoredAnswer } from '../config/counters.ts';
+import { memFindAnswer, memReset, memSaveAnswer } from '../api/stores/counters.ts';
+import { counters } from '../api/stores/counters.ts';
+import type { StoredAnswer } from '../api/stores/counters.ts';
 
 // Registry in the Counters store with 24 h TTL (memory by default,
 // shared PG with CONTADORES=pg: a key saved by one instance is

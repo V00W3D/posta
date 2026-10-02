@@ -6,7 +6,7 @@
 import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { ipDe, usuarioDe } from './auth.ts';
-import { counters, memCount, memClear, memReset } from '../../config/counters.ts';
+import { counters, memCount, memClear, memReset } from '../../api/stores/counters.ts';
 
 // Clave de conteo según política: ip, usuario (con fallback a ip) o identificador.
 export type PoliticaPor = 'ip' | 'usuario' | 'identificador';

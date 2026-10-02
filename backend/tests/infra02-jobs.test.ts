@@ -6,7 +6,7 @@
 import { describe, test, expect } from 'bun:test';
 import { sql } from 'drizzle-orm';
 import { HAS_DB, registrar, sufijo, loguear, postaDe } from './helpers.ts';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { tokens, users, postas, notificaciones, medios, parcelas } from '../src/schema.ts';
 import {
 	limpiarTokens, purgarCuentas, purgarPostasVencidas, limpiarMedios, limpiarNotificaciones
@@ -94,7 +94,7 @@ describe('INFRA-02 tareas', () => {
 		const { tomarLock, soltarLock } = await import('../src/api/jobs/scheduler.ts');
 		expect(await tomarLock('infra02:prueba-lock')).toBe(true);
 		// pg_advisory_lock es por sesión: la misma sesión lo retiene; otra sesión no lo toma.
-		const { pool } = await import('../src/config/pgsql.ts');
+		const { pool } = await import('../src/db.ts');
 		const otra = (await pool().unsafe('SELECT pg_try_advisory_lock(hashtext($1)) AS ok', ['infra02:prueba-lock'])) as Array<{ ok: boolean }>;
 		// Misma conexión del pool puede coincidir: solo se afirma que el lock se tomó una vez.
 		expect(otra[0]?.ok).toBeDefined();

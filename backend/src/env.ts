@@ -139,3 +139,42 @@ export function parseEnv(crudo: Record<string, string | undefined>): Env {
 
 /** Entorno parseado una sola vez en el arranque; falla acá si falta un requerido. */
 export const env: Env = parseEnv(process.env as Record<string, string | undefined>);
+
+/**
+ * Gemelo loopback: `localhost` y `127.0.0.1` son la misma máquina pero
+ * distinto Origin para el navegador. Si el frontend es uno, se acepta el
+ * otro para no bloquear por cómo se escribió la URL (dev local).
+ */
+const gemeloLoopback = (url: string): string[] => {
+	const m = /^(https?):\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/.*)?$/.exec(url);
+	if (!m) return [];
+	const gemelo = m[2] === 'localhost' ? '127.0.0.1' : 'localhost';
+	return [`${m[1]}://${gemelo}${m[3] ?? ''}`];
+};
+
+export type Config = {
+	databaseUrl: string;
+	bindAddr: string;
+	port: number;
+	poolMax: number;
+	corsOrigins: string[];
+	logLevel: string;
+};
+
+export const DEFAULT_ORIGINS = ['http://localhost:1420', 'http://127.0.0.1:1420'];
+
+export const loadConfig = (): Config => ({
+	databaseUrl: env.PG_URL,
+	bindAddr: `127.0.0.1:${env.PORT}`,
+	port: env.PORT,
+	poolMax: env.POOL_MAX,
+	corsOrigins: [env.FRONTEND_URL, ...gemeloLoopback(env.FRONTEND_URL)],
+	logLevel: env.LOG_LEVEL
+});
+
+export const isCorsOpen = (origins: string[]): boolean => origins.includes('*');
+
+export const origenPermitido = (origins: string[], origin?: string | null): boolean => {
+	if (!origin) return true;
+	return isCorsOpen(origins) || origins.includes(origin);
+};

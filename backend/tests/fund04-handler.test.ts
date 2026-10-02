@@ -6,7 +6,7 @@
 import { describe, test, expect } from 'bun:test';
 import { Hono } from 'hono';
 import { ErrorCampo } from 'posta-shared';
-import { createApp } from '../src/config/http.ts';
+import { createApp } from '../src/app.ts';
 
 const app = createApp();
 

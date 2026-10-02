@@ -6,7 +6,7 @@
 import { describe, test, expect } from 'bun:test';
 import { and, eq, sql } from 'drizzle-orm';
 import { HAS_DB, registrar, sufijo } from './helpers.ts';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { parcelas, users } from '../src/schema.ts';
 import { purgarCuentas } from '../src/api/jobs/tasks.ts';
 import { restaurar } from '../src/api/modules/admin/common.ts';

@@ -2,7 +2,7 @@
 // TYPE: Functional — contraste de cobertura del contrato contra app.routes.
 // Sin DB: no toca datos, solo el documento y el registro de rutas.
 import { describe, test, expect } from 'bun:test';
-import { createApp } from '../src/config/http.ts';
+import { createApp } from '../src/app.ts';
 
 describe('doc03-openapi (sin db)', () => {
 	test('CA-DOC-03-01 · toda ruta registrada figura en el contrato', async () => {

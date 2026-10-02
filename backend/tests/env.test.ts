@@ -1,7 +1,7 @@
 // Tests puros del schema de entorno (sin DB): parseEnv válido/inválido.
 // TYPE: Functional — tests del contrato de configuración.
 import { describe, test, expect } from 'bun:test';
-import { parseEnv } from '../src/config/env.ts';
+import { parseEnv } from '../src/env.ts';
 
 const BASE = { PG_USER: 'posta', PG_PASS: 'posta_dev_2026', PG_DB: 'posta' };
 

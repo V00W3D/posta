@@ -4,7 +4,7 @@
 // MAIN OPERATION: suite CA-AUTH-03-01 (401 ×4) y CA-AUTH-03-02 (visto máx 1/min).
 import { describe, test, expect, afterEach } from 'bun:test';
 import { sql } from 'drizzle-orm';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { fijarReloj, restablecerReloj } from '../src/api/modules/auth/common.ts';
 import { HAS_DB, req, registrar, loguear, _resetRateLimits } from './helpers.ts';
 

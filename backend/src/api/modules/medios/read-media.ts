@@ -9,7 +9,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { HTTPException } from 'hono/http-exception';
 import { eq } from 'drizzle-orm';
-import { orm } from '../../../config/pgsql.ts';
+import { orm } from '../../../db.ts';
 import { medios } from '../../../schema.ts';
 import { DIR_MEDIOS } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';

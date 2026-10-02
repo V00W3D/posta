@@ -6,7 +6,7 @@ import { describe, expect, test } from 'bun:test';
 import { HAS_DB, _resetRateLimits, loguear, registrar } from './helpers.ts';
 import { confirmarVerificacion } from '../src/api/modules/auth/verify.ts';
 import { emitir } from '../src/api/modules/auth/common.ts';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { users } from '../src/schema.ts';
 import { eq } from 'drizzle-orm';
 

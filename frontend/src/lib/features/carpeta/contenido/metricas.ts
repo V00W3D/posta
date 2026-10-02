@@ -2,8 +2,7 @@
 // ROLE: Cifras medidas del repo — única fuente para números en la carpeta.
 // RESPONSIBILITY: Centralizar cada cifra con su fecha de medición. Nada de
 //                  números hardcodeados repetidos en las secciones.
-//                  Endpoints = registros únicos de ruta método+path en
-//                  backend/src/modules/*/routes.ts + backend/src/config/http.ts
+//                  Endpoints = contratos registrados en backend/src/api/index.ts
 //                  (medidos el 01/10/2026, ver DOC-01):
 //                  160 en modules (admin 13 + auth 32 + eventos 1 + grupos 16
 //                  + health 3 + legales 4 + medios 2 + postas 23 + social 38
@@ -30,8 +29,8 @@ export const METRICAS_SISTEMA: Record<string, Metrica> = {
 
 /** Cifras verificadas en el repo el 01/10/2026 (ver DOC-01). Si cambian, se cambian acá. */
 // Backend: 534 tests en 171 archivos (*.test.ts) en backend/tests; frontend: 52
-// archivos *.test.ts en frontend/src. Conteo de rutas: 160 registros
-// únicos método+path en backend/src/modules/*/routes.ts
+// archivos *.test.ts en frontend/src. Conteo de rutas: 160 contratos
+// registrados en backend/src/api/index.ts
 // + HEAD / = 161 + GET /openapi.json = 162. Tablas: 30 exports pgTable
 // en backend/src/schema.ts.
 export const METRICAS = {

@@ -2,7 +2,7 @@
 // Solo contra TEST_PG_DB=posta_test (skip documentado sin ella).
 // TYPE: Functional — suite parametrizada sobre el registro de rutas (sesión/origen/:id/secretos).
 import { describe, test, expect, beforeAll } from 'bun:test';
-import { createApp } from '../src/config/http.ts';
+import { createApp } from '../src/app.ts';
 import { req, crudo, registrar, loguear, postaDe, sufijo, _resetRateLimits, type Cliente } from './helpers.ts';
 
 const HAS_DB = Boolean(process.env.TEST_PG_DB);
@@ -229,7 +229,7 @@ describe('conformidad (db)', () => {
 
 	// Sin DB igual corre: el registro se contrasta contra la app, no contra datos.
 	test('el registro cubre todas las rutas de la app (una ruta nueva hace fallar)', async () => {
-		const { createApp: crear } = await import('../src/config/http.ts');
+		const { createApp: crear } = await import('../src/app.ts');
 		const reales = rutasDe(crear());
 		const registradas = new Set(REGISTRO.map((r) => clave(r.m, r.p)));
 		const fuera: string[] = [...reales].filter((r) => !registradas.has(r));

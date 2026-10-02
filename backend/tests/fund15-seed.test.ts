@@ -4,7 +4,7 @@
 // MAIN OPERATION: bun test tests/fund15-seed.test.ts con TEST_PG_DB=posta_test.
 import { describe, expect, test } from 'bun:test';
 import postgres from 'postgres';
-import { env } from '../src/config/env.ts';
+import { env } from '../src/env.ts';
 import { seed } from '../src/scripts/seed.ts';
 import { HAS_DB, loguear, registrar, sufijo, _resetRateLimits } from './helpers.ts';
 

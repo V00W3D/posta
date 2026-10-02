@@ -4,7 +4,7 @@
 // MAIN OPERATION: suite con TEST_PG_DB=posta_test; sin ella se saltea.
 import { describe, test, expect } from 'bun:test';
 import { req, registrar, sufijo, _resetRateLimits, CLAVE } from './helpers.ts';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { users } from '../src/schema.ts';
 import { eq } from 'drizzle-orm';
 

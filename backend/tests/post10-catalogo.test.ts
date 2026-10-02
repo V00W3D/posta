@@ -5,7 +5,7 @@
 
 import { describe, expect, test } from 'bun:test';
 import { eq } from 'drizzle-orm';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { categorias } from '../src/schema.ts';
 import { HAS_DB, req, _resetRateLimits } from './helpers.ts';
 

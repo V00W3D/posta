@@ -3,17 +3,17 @@
 // RESPONSIBILITY: Armar la app con request-id, logger único, métricas y envelope.
 // MAIN OPERATION: createApp compone middlewares + salud + dominios + OpenAPI.
 
-import { log } from './logger.ts';
+import { log } from './api/telemetry.ts';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { timeout } from 'hono/timeout';
 // Borde único de errores (onError + notFound de Hono): vive en api/errors.
-import { handleError, handleNotFound } from '../api/errors/on-error.ts';
-import { apiOpenApi } from '../api/openapi.ts';
-import { mountApi } from '../api/index.ts';
+import { handleError, handleNotFound } from './api/errors/on-error.ts';
+import { apiOpenApi } from './api/openapi.ts';
+import { mountApi } from './api/index.ts';
 import { apiReference } from '@scalar/hono-api-reference';
-import { loadConfig, isCorsOpen } from './index.ts';
-import { apiOpenApi as openApiDoc } from '../api/openapi.ts';
+import { loadConfig, isCorsOpen } from './env.ts';
+import { apiOpenApi as openApiDoc } from './api/openapi.ts';
 
 
 export function createApp(): Hono<{ Variables: { requestId: string } }> {

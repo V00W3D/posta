@@ -1,7 +1,7 @@
 // Rate-limit por políticas FUND-05: exceder → 429 con Retry-After y cuerpo uniforme.
 // TYPE: Functional — tests HTTP del middleware limitar() contra la app real.
 import { describe, test, expect } from 'bun:test';
-import { createApp } from '../src/config/http.ts';
+import { createApp } from '../src/app.ts';
 import { POLITICAS, _resetRateLimits } from '../src/api/middleware/limits.ts';
 
 const ORIGIN = 'http://localhost:1420';

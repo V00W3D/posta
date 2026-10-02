@@ -110,7 +110,7 @@ export const memoryCounters = (): Counters => ({
 // auth fails closed (429), the rest carries on (fail-open).
 export const pgCounters = (): Counters => ({
 	count: async (name, key, windowSecs, max, nowMs = Date.now()) => {
-		const { pool } = await import('../config/pgsql.ts');
+		const { pool } = await import('../../db.ts');
 		const windowMs = windowSecs * 1000;
 		const rows = await pool().begin(async (tx) => {
 			const cur = await tx`SELECT n, inicio_ms FROM rate_contadores WHERE nombre = ${name} AND clave = ${key} FOR UPDATE`;
@@ -130,16 +130,16 @@ export const pgCounters = (): Counters => ({
 		return (rows[0] as { wait: number } | undefined)?.wait ?? null;
 	},
 	clear: async (name, key) => {
-		const { pool } = await import('../config/pgsql.ts');
+		const { pool } = await import('../../db.ts');
 		await pool()`DELETE FROM rate_contadores WHERE nombre = ${name} AND clave = ${key}`;
 	},
 	reset: async () => {
-		const { pool } = await import('../config/pgsql.ts');
+		const { pool } = await import('../../db.ts');
 		await pool()`DELETE FROM rate_contadores`;
 		await pool()`DELETE FROM idem_claves`;
 	},
 	findAnswer: async (userId, key) => {
-		const { pool } = await import('../config/pgsql.ts');
+		const { pool } = await import('../../db.ts');
 		const cur = await pool()`SELECT cuerpo, location, status, huella, creada_ms FROM idem_claves WHERE user_id = ${userId} AND key = ${key}`;
 		const e = cur[0] as { cuerpo: string; location: string | null; status: number; huella: string | null; creada_ms: string } | undefined;
 		if (!e) return null;
@@ -152,7 +152,7 @@ export const pgCounters = (): Counters => ({
 		return out;
 	},
 	saveAnswer: async (userId, key, v) => {
-		const { pool } = await import('../config/pgsql.ts');
+		const { pool } = await import('../../db.ts');
 		const now = Date.now();
 		await pool()`DELETE FROM idem_claves WHERE ${now} - creada_ms >= ${IDEM_TTL_MS}`;
 		await pool()`INSERT INTO idem_claves (user_id, key, cuerpo, location, status, huella, creada_ms)

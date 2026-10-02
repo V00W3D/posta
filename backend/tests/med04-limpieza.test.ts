@@ -8,7 +8,7 @@ import { mkdir, writeFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { sql } from 'drizzle-orm';
 import { HAS_DB, registrar, sufijo } from './helpers.ts';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { medios } from '../src/schema.ts';
 import { limpiarMedios, TAREAS_INFRA05 } from '../src/api/jobs/tasks.ts';
 import { DIR_MEDIOS } from '../src/api/modules/medios/common.ts';

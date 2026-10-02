@@ -3,7 +3,7 @@
 import { describe, test, expect } from 'bun:test';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import { createApp } from '../src/config/http.ts';
+import { createApp } from '../src/app.ts';
 import {
 	handler,
 	PaginacionQuery,

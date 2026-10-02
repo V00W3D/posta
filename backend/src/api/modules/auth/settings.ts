@@ -4,7 +4,7 @@
 // MAIN OPERATION: leerAjustes devuelve Ajustes fusionados; nadie lee el jsonb por su cuenta.
 
 import { eq } from 'drizzle-orm';
-import { orm } from '../../../config/pgsql.ts';
+import { orm } from '../../../db.ts';
 import { userAjustes } from '../../../schema.ts';
 import { AJUSTES_DEFAULT, conDefaults, type Ajustes } from 'posta-shared';
 

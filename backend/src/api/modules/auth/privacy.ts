@@ -8,7 +8,7 @@ import { sql } from 'drizzle-orm';
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { chequearAjustesPatch, ErrorCampo } from 'posta-shared';
-import { orm } from '../../../config/pgsql.ts';
+import { orm } from '../../../db.ts';
 import { userAjustes } from '../../../schema.ts';
 import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
 import { leerAjustes } from '../auth/settings.ts';

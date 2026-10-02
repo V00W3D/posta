@@ -3,7 +3,7 @@
 import { describe, test, expect } from 'bun:test';
 import { req, HAS_DB, sufijo, registrar, loguear, _resetRateLimits } from './helpers.ts';
 import { resetSaved } from '../src/api/idempotency.ts';
-import { resetCounters } from '../src/config/counters.ts';
+import { resetCounters } from '../src/api/stores/counters.ts';
 
 const gate = HAS_DB ? test : test.skip;
 

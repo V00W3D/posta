@@ -64,7 +64,7 @@ async function asegurarListen(): Promise<void> {
 	if (listenArranque) return;
 	listenArranque = true;
 	try {
-		const { pool } = await import('../../../config/pgsql.ts');
+		const { pool } = await import('../../../db.ts');
 		const sql = pool();
 		await sql`LISTEN posta_eventos`;
 		// postgres.js emite notificaciones via sql.listen en versiones nuevas;
@@ -108,7 +108,7 @@ export async function publicar(userId: string, evento: Evento): Promise<number> 
 	entregarLocal(userId, g);
 	// Multi-instancia: NOTIFY best-effort (nunca rompe la petición).
 	try {
-		const { pool } = await import('../../../config/pgsql.ts');
+		const { pool } = await import('../../../db.ts');
 		await pool()`SELECT pg_notify('posta_eventos', ${JSON.stringify({ userId, evento: g })})`;
 	} catch {
 		// Sin PG o fallo de red: el local ya se entregó.

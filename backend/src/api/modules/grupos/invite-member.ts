@@ -6,7 +6,7 @@
 import { sql } from 'drizzle-orm';
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { orm } from '../../../config/pgsql.ts';
+import { orm } from '../../../db.ts';
 import { users } from '../../../schema.ts';
 import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
 import { invitarMiembro } from './common.ts';

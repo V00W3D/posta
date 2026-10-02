@@ -6,7 +6,7 @@
 
 import * as v from 'valibot';
 import { asc, eq } from 'drizzle-orm';
-import { orm } from '../../../config/pgsql.ts';
+import { orm } from '../../../db.ts';
 import { categorias } from '../../../schema.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';

@@ -88,7 +88,7 @@ describe('INFRA-12 registro estructurado', () => {
 	test('CA-INFRA-12-03: regla de lint prohíbe console.* (test como regla)', () => {
 		const raiz = join(import.meta.dir, '..', 'src');
 		const malos = archivosTs(raiz).filter(
-			(f) => !f.endsWith('src/config/logger.ts') && /console\.(log|info|warn|error|debug)/.test(readFileSync(f, 'utf8'))
+			(f) => !f.endsWith('src/api/telemetry.ts') && /console\.(log|info|warn|error|debug)/.test(readFileSync(f, 'utf8'))
 		);
 		expect(malos).toEqual([]);
 	});

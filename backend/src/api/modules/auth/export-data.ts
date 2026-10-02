@@ -5,7 +5,7 @@
 
 import { and, desc, eq, gt, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
-import { orm } from '../../../config/pgsql.ts';
+import { orm } from '../../../db.ts';
 import {
 	postas,
 	postaInteracciones,

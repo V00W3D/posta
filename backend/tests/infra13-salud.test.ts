@@ -4,11 +4,11 @@
 // MAIN OPERATION: Tres pruebas CA contra app real y estadoReadiness con DB caída.
 
 import { describe, test, expect } from 'bun:test';
-import { createApp } from '../src/config/http.ts';
+import { createApp } from '../src/app.ts';
 import { estadoReadiness } from '../src/api/modules/health/common.ts';
-import { env } from '../src/config/env.ts';
-import { closePool } from '../src/config/pgsql.ts';
-import { resetMetrics } from '../src/config/logger.ts';
+import { env } from '../src/env.ts';
+import { closePool } from '../src/db.ts';
+import { resetMetrics } from '../src/api/telemetry.ts';
 
 const app = createApp();
 

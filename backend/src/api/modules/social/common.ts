@@ -6,7 +6,7 @@
 import { and, asc, count, desc, eq, gt, isNull, lt, or, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { MENSAJE_LIMITS } from "posta-shared";
-import { orm } from "../../../config/pgsql.ts";
+import { orm } from "../../../db.ts";
 import { conversaciones, conversacionEstado, conversacionLecturas, notificaciones, postaMensajes, users, vinculos } from "../../../schema.ts";
 
 // Propósito: una sola regla de cuerpo/edición/borrado para los tres contextos;

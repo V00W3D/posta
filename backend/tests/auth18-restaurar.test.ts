@@ -5,7 +5,7 @@
 import { describe, test, expect } from 'bun:test';
 import { eq, sql } from 'drizzle-orm';
 import { req, HAS_DB, registrar, loguear, sufijo, _resetRateLimits, CLAVE } from './helpers.ts';
-import { orm } from '../src/config/pgsql.ts';
+import { orm } from '../src/db.ts';
 import { users } from '../src/schema.ts';
 
 const gate = HAS_DB ? test : test.skip;

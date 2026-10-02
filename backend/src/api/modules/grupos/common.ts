@@ -5,7 +5,7 @@
 
 import { and, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
-import { orm } from '../../../config/pgsql.ts';
+import { orm } from '../../../db.ts';
 import { grupoMiembros, grupos, parcelas, userAtributos, users } from '../../../schema.ts';
 import { esUrlHttp, CUENTA_LIMITS, GRUPO_LIMITS } from 'posta-shared';
 import { isGroupPrivate, normalizeGroupVisibility, validateGroupVisibility } from '../../visibility.ts';

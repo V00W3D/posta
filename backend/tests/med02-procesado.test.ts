@@ -4,7 +4,7 @@
 // MAIN OPERATION: suite bun test con DB (TEST_PG_DB): sube JPEG con EXIF y lee ambas variantes.
 import { describe, expect, test } from 'bun:test';
 import sharp from 'sharp';
-import { createApp } from '../src/config/http.ts';
+import { createApp } from '../src/app.ts';
 import { HAS_DB, ORIGEN, _resetRateLimits, loguear, registrar, sufijo } from './helpers.ts';
 const app = createApp();
 async function binario(url: string): Promise<{ status: number; headers: Headers; buf: Buffer }> {
