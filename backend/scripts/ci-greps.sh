@@ -22,9 +22,9 @@ test -z "$(grep -rln 'c\.req\.query' backend/src/modules || true)"
 test -z "$(grep -rn --include='*.ts' 'c\.req\.param' backend/src/modules 2>/dev/null | grep -v 'postas/services/autoria.ts' | grep -v '\.test\.' || true)"
 # FUND-11: ningún controlador cuenta intentos por su cuenta. Solo
 # pueden anotar el almacén (config/counters.ts), el middleware
-# (auth/services/limites.ts) y los servicios de auth que afinan por
-# identificador (login/verify/recovery vía anotarAsync de limites).
-test -z "$(grep -rn --include='*.ts' -E 'memAnotar|anotarAsync|[^_]anotar\(' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'config/counters.ts' | grep -v 'modules/auth/services/limites.ts' | grep -v 'modules/auth/services/login.ts' | grep -v 'modules/auth/services/verify.ts' | grep -v 'modules/auth/services/recovery.ts' || true)"
+# (api/middleware/limits.ts) y la lógica de auth que afina por
+# identificador (common/recovery/verify vía anotarAsync de limits).
+test -z "$(grep -rn --include='*.ts' -E 'memAnotar|anotarAsync|[^_]anotar\(' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'config/counters.ts' | grep -v 'api/middleware/limits.ts' | grep -v 'api/modules/auth/common.ts' | grep -v 'api/modules/auth/verify.ts' | grep -v 'api/modules/auth/recovery.ts' | grep -v 'api/modules/auth/login.ts' || true)"
 # POST-12: el cliente no define verbos propios; la tabla única vive
 # en shared (posta-shared). Solo vale re-exportar desde
 # frontend/src/lib/domain/posta.ts. Tampoco hay «me gusta».
