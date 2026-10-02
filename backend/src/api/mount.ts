@@ -12,6 +12,8 @@ import { usuarioDe, type AuthUser } from '../modules/auth/guard.ts';
 import type { Contract, ContractInput } from './contract.ts';
 import { answer, type Out } from './answer.ts';
 import { normalizeThrow } from './errors/throws.ts';
+import type { CursorPage, OffsetPage } from './page.ts';
+import { parseCursor, parseOffset } from './page.ts';
 
 /**
  * What the anonymous function receives: validated inputs plus the caller.
@@ -28,6 +30,12 @@ export type Ctx = {
 	headers: Record<string, unknown>;
 	/** Validated cookies. `{}` when undeclared. */
 	cookies: Record<string, unknown>;
+	/**
+	 * Parsed page when the contract declares `page` (GETs only).
+	 * Offset shape carries limit+offset; cursor shape limit+cursor (null first).
+	 * Null when the endpoint is not paginated.
+	 */
+	page: OffsetPage | CursorPage | null;
 	/** The caller resolved from the session cookie. Null without session. */
 	user: AuthUser | null;
 };
@@ -118,7 +126,15 @@ export const defineEndpoint = <T>(
 		// normalized (4xx with meaning or generic 500), never raw.
 		try {
 			const entered = await readInputs(c, contract.I);
-			return answer<T>(c, contract, await fn({ ...entered, user }, c));
+			// Pagination parses the raw query (no validator: manual parse gives
+			// 400 with field and never fights the endpoint's own query schema).
+			const raw = c.req.query() as Record<string, unknown>;
+			const page = !contract.page
+				? null
+				: contract.page.kind === 'offset'
+					? parseOffset(raw, contract.page.def, contract.page.max)
+					: parseCursor(raw, contract.page.max);
+			return answer<T>(c, contract, await fn({ ...entered, page, user }, c));
 		} catch (e) {
 			normalizeThrow(e);
 			throw e;

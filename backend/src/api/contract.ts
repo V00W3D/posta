@@ -7,6 +7,7 @@
 
 import type { MiddlewareHandler } from 'hono';
 import type * as v from 'valibot';
+import type { PageSpec } from './page.ts';
 
 /**
  * Where an input travels. Declared upfront so body, query and params never
@@ -41,6 +42,8 @@ export type Contract = {
 	guards: MiddlewareHandler[];
 	/** Every input with its source. Empty means nothing enters. */
 	I: ContractInput[];
+	/** Pagination mode (GETs only): offset with total or cursor without. */
+	page?: PageSpec;
 	/** Schema of the 2xx response (documents today, validates tomorrow). */
 	O?: v.GenericSchema;
 	/** Literal Cache-Control for public responses (catalogs, share cards). */
