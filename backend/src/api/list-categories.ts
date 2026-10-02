@@ -7,7 +7,7 @@ import { asc, eq } from 'drizzle-orm';
 import { ListCategoriesContract } from 'posta-shared';
 import { orm } from '../config/pgsql.ts';
 import { categorias } from '../schema.ts';
-import { defineEndpoint } from './_mount.ts';
+import { defineEndpoint } from './mount.ts';
 
 /**
  * Ready Hono app answering GET /categorias. Public: no session, no limit.

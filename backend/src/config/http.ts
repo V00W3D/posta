@@ -10,7 +10,7 @@ import { timeout } from 'hono/timeout';
 import { HTTPException } from 'hono/http-exception';
 // Traductor único de errores de base (lógica de QART, sin POO): clases
 // SQLSTATE a HTTP en español, sin filtrar detalles internos.
-import { fromDbError } from '../api/_db-errors.ts';
+import { fromDbError } from '../api/errors/pgerrors.ts';
 import { loadConfig, isCorsOpen } from './index.ts';
 import { ErrorCampo } from 'posta-shared';
 import { registrar } from './metricas.ts';
