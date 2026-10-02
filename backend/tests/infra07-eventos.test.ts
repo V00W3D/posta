@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Tests de INFRA-07 (canal SSE: aislamiento, replay, corte por logout).
+// ROLE: Tests de INFRA-07 (canal WS: aislamiento, replay, corte por logout).
 // RESPONSIBILITY: Verificar los tres CA de la card contra hub y rutas reales.
 // MAIN OPERATION: CA-01 aislamiento, CA-02 replay sin duplicar, CA-03 logout revoca.
 

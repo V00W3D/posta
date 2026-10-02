@@ -6,6 +6,7 @@
 
 import type { Env, Hono } from 'hono';
 import type { Contract } from './contract.ts';
+import { EventosContract, canalEventos } from './modules/eventos/websocket.ts';
 import { ListCategoriesContract, listCategories } from './modules/postas/list-categories.ts';
 import { CreatePostaContract, createPost } from './modules/postas/create-post.ts';
 import { ListPostsContract, listPosts } from './modules/postas/list-posts.ts';
@@ -50,6 +51,7 @@ import { GetMembershipContract, getMembership } from './modules/grupos/get-membe
 
 /** Every migrated endpoint: its contract (for docs) and its app (for mount). */
 export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
+	{ contract: EventosContract, app: canalEventos },
 	{ contract: ListCategoriesContract, app: listCategories },
 	{ contract: CreatePostaContract, app: createPost },
 	{ contract: ListPostsContract, app: listPosts },

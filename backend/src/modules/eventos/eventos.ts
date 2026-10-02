@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Hub de eventos en tiempo real (SSE) con fan-out local y LISTEN/NOTIFY.
+// ROLE: Hub de eventos en tiempo real (WS) con fan-out local y LISTEN/NOTIFY.
 // RESPONSIBILITY: Publicar eventos propios por usuario con buffer para reconnect.
 // MAIN OPERATION: publicar(userId, evento) entrega local + NOTIFY; falla si nada (best-effort).
 
@@ -124,9 +124,4 @@ export function perdidosDesde(userId: string, lastId: string | null): Guardado[]
 	const n = Number(lastId);
 	if (!Number.isFinite(n)) return [...buf];
 	return buf.filter((g) => g.id > n);
-}
-
-/** Formatea un evento SSE con id. */
-export function formatoSSE(e: Guardado): string {
-	return `id: ${e.id}\ndata: ${JSON.stringify({ tipo: e.tipo, datos: e.datos ?? {} })}\n\n`;
 }

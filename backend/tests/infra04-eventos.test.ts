@@ -4,7 +4,7 @@
 // MAIN OPERATION: casos hub puros; ruta sin cookie 401 y con cookie ajena aislada (DB).
 
 import { describe, expect, test } from 'bun:test';
-import { _resetEventos, formatoSSE, perdidosDesde, publicar, suscribir } from '../src/modules/eventos/eventos.ts';
+import { _resetEventos, perdidosDesde, publicar, suscribir } from '../src/modules/eventos/eventos.ts';
 
 describe('INFRA-04 hub', () => {
 	test('aislamiento: un usuario no recibe eventos de otro', async () => {
@@ -39,16 +39,6 @@ describe('INFRA-04 hub', () => {
 		expect(() => suscribir('u', () => {})).toThrow('Demasiadas conexiones');
 		_resetEventos();
 	});
-
-	test('formato SSE lleva id y data', async () => {
-		_resetEventos();
-		const id = await publicar('u', { tipo: 'aviso', datos: { x: 1 } });
-		const s = formatoSSE({ tipo: 'aviso', datos: { x: 1 }, id });
-		expect(s).toContain(`id: ${id}`);
-		expect(s).toContain('data: ');
-		_resetEventos();
-	});
-});
 
 describe('INFRA-04 ruta', () => {
 	test('GET /eventos sin sesión da 401', async () => {
