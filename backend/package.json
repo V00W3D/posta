@@ -21,7 +21,7 @@
     "@scalar/hono-api-reference": "^0.12.9",
     "@valibot/to-json-schema": "^1.8.0",
     "drizzle-orm": "^0.45.3",
-    "hono": "^4.13.9",
+    "hono": "^4.13.12",
     "posta-shared": "workspace:*",
     "postgres": "^3.4.9",
     "sharp": "^0.35.5",
@@ -29,7 +29,7 @@
   },
   "devDependencies": {
     "@types/bun": "1.4.2",
-    "@types/node": "^26.6.3",
+    "@types/node": "^26.6.4",
     "drizzle-kit": "^0.31.11",
     "typescript": "^7.0.2"
   },
