@@ -13,7 +13,6 @@ import { apiOpenApi } from '../api/openapi.ts';
 import { mountApi } from '../api/index.ts';
 import { apiReference } from '@scalar/hono-api-reference';
 import { loadConfig, isCorsOpen } from './index.ts';
-import { registrar } from './metricas.ts';
 import { healthRoutes } from '../modules/health/routes.ts';
 import { openApiDoc } from '../modules/health/contracts/openapi.ts';
 import { authRoutes } from '../modules/auth/routes.ts';
@@ -66,15 +65,10 @@ export function createApp(): Hono<{ Variables: { requestId: string } }> {
 		} catch {
 			userId = undefined;
 		}
-		log.info('request', {
-			method: c.req.method,
-			path: c.req.path,
-			status: c.res.status,
-			duracion_ms: ms,
+		log.request(c.req.path, c.req.method, c.res.status, ms, {
 			request_id: rid,
 			user_id: userId ?? null
 		});
-		registrar(c.req.path, c.req.method, c.res.status, ms);
 	});
 
 	app.use('*', async (c, next) => {

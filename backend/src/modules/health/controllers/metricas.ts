@@ -12,7 +12,7 @@
 import { HTTPException } from 'hono/http-exception';
 import { env } from '../../../config/env.ts';
 import { loadConfig } from '../../../config/index.ts';
-import { snapshot } from '../../../config/metricas.ts';
+import { metricsSnapshot } from '../../../config/logger.ts';
 import { handler } from '../../../api/legacy.ts';
 
 function esLoopback(ip: string): boolean {
@@ -38,6 +38,6 @@ export const metricasHandler = handler({
 		if (!esLoopback(ipDe(c)) && !okToken) {
 			throw new HTTPException(403, { message: 'Prohibido' });
 		}
-		return c.json(snapshot(cfg.poolMax));
+		return c.json(metricsSnapshot(cfg.poolMax));
 	}
 });

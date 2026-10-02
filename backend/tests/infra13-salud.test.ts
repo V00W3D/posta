@@ -8,7 +8,7 @@ import { createApp } from '../src/config/http.ts';
 import { estadoReadiness } from '../src/modules/health/services/salud.ts';
 import { env } from '../src/config/env.ts';
 import { closePool } from '../src/config/pgsql.ts';
-import { limpiarMetricas } from '../src/config/metricas.ts';
+import { resetMetrics } from '../src/config/logger.ts';
 
 const app = createApp();
 
@@ -40,7 +40,7 @@ describe('INFRA-13 salud y métricas', () => {
 	});
 
 	test('GET /metricas: solo red interna, trae ruta×estado, latencia, 5xx y pool', async () => {
-		limpiarMetricas();
+		resetMetrics();
 		await app.request('/');
 		const ok = await app.request('/metricas');
 		expect(ok.status).toBe(200);

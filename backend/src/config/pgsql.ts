@@ -7,6 +7,7 @@ import postgres, { type Sql } from 'postgres';
 import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import * as schema from '../schema.ts';
 import { env } from './env.ts';
+import { log } from './logger.ts';
 
 let sql: Sql | undefined;
 let ormDb: PostgresJsDatabase<typeof schema> | undefined;
@@ -17,26 +18,51 @@ export type Db = PostgresJsDatabase<typeof schema>;
  * Pool perezoso contra PG_URL (única fuente: config/env.ts; de ahí nunca
  * más sale la URL). Se crea al primer uso.
  */
-export function pool(): Sql {
+export const pool = (): Sql => {
 	if (!sql) {
 		sql = postgres(env.PG_URL, { max: env.POOL_MAX });
 	}
 	return sql;
-}
+};
 
 /** Drizzle relacional sobre el mismo pool (única vía de queries salvo salud SELECT 1). */
-export function orm(): Db {
+export const orm = (): Db => {
 	if (!ormDb) ormDb = drizzle(pool(), { schema });
 	return ormDb;
-}
+};
 
 /** Cierra el pool (tests). Con timeout: un LISTEN permanente (eventos) no puede frenar el cierre. */
-export async function closePool(): Promise<void> {
+export const closePool = async (): Promise<void> => {
 	if (sql) {
-		const vivo = sql;
+		const alive = sql;
 		sql = undefined;
 		ormDb = undefined;
 		// postgres.js espera conexiones reservadas (LISTEN); 2 s y se fuerza.
-		await vivo.end({ timeout: 2 }).catch(() => undefined);
+		await alive.end({ timeout: 2 }).catch(() => undefined);
 	}
-}
+};
+
+/**
+ * Aplica las migraciones pendientes (drizzle/ → Postgres).
+ * Conexión propia de una sola ranura, separada del pool: migrar nunca roba
+ * conexiones a la app. Falla con código 1 y cierra su conexión siempre.
+ */
+export const migrateDb = async (): Promise<void> => {
+	const { default: postgres } = await import('postgres');
+	const { drizzle } = await import('drizzle-orm/postgres-js');
+	const { migrate } = await import('drizzle-orm/postgres-js/migrator');
+	// Lee PG_URL de env (misma fuente que el pool; nunca hardcodear).
+	const one = postgres(env.PG_URL, { max: 1 });
+	try {
+		await migrate(drizzle(one), { migrationsFolder: './drizzle' });
+		log.info('migraciones aplicadas');
+	} catch (err) {
+		log.error('falló db:migrate', { causa: err instanceof Error ? err.message : String(err) });
+		process.exitCode = 1;
+	} finally {
+		await one.end();
+	}
+};
+
+// Entry de `bun run db:migrate`: corre solo cuando este archivo es el programa.
+if (import.meta.main) await migrateDb();
