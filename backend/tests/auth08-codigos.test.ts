@@ -4,8 +4,8 @@
 // MAIN OPERATION: CA-AUTH-08-0{1,2,3} — feliz+5to bloqueo, mismo código en 2 usuarios, reenvío <60s→429.
 import { describe, expect, test } from 'bun:test';
 import { HAS_DB, _resetRateLimits, loguear, registrar } from './helpers.ts';
-import { confirmarVerificacion, pedirVerificacion } from '../src/modules/auth/services/verify.ts';
-import { emitir } from '../src/modules/auth/services/tokens.ts';
+import { confirmarVerificacion, pedirVerificacion } from '../src/api/modules/auth/verify.ts';
+import { emitir } from '../src/api/modules/auth/common.ts';
 import { orm } from '../src/config/pgsql.ts';
 import { users } from '../src/schema.ts';
 import { eq } from 'drizzle-orm';

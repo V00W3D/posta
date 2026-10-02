@@ -10,7 +10,7 @@ import { HTTPException } from 'hono/http-exception';
 import { chequearAjustesPatch, ErrorCampo } from 'posta-shared';
 import { orm } from '../../../config/pgsql.ts';
 import { userAjustes } from '../../../schema.ts';
-import { exigirOrigen, requerirSesion } from '../../../modules/auth/guard.ts';
+import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
 import { leerAjustes } from '../auth/settings.ts';
 import { pedirDatos, descargarDatos } from '../auth/export-data.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';

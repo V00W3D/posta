@@ -2,7 +2,7 @@
 // TYPE: Functional — tests de aceptación AUTH-12 (skip sin TEST_PG_DB).
 import { describe, test, expect } from 'bun:test';
 import { HAS_DB, req, registrar, loguear, CLAVE, cookieDe, _resetRateLimits } from './helpers.ts';
-import { aproximarIp } from '../src/modules/auth/services/sesiones.ts';
+import { aproximarIp } from '../src/api/modules/auth/common.ts';
 
 const gate = HAS_DB ? test : test.skip;
 

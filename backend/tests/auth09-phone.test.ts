@@ -4,8 +4,8 @@
 // MAIN OPERATION: CA-AUTH-09-01 — send 200, reenvío 429, confirm erróneo 400, confirm feliz verifica vphone.
 import { describe, expect, test } from 'bun:test';
 import { HAS_DB, _resetRateLimits, loguear, registrar } from './helpers.ts';
-import { confirmarVerificacion } from '../src/modules/auth/services/verify.ts';
-import { emitir } from '../src/modules/auth/services/tokens.ts';
+import { confirmarVerificacion } from '../src/api/modules/auth/verify.ts';
+import { emitir } from '../src/api/modules/auth/common.ts';
 import { orm } from '../src/config/pgsql.ts';
 import { users } from '../src/schema.ts';
 import { eq } from 'drizzle-orm';

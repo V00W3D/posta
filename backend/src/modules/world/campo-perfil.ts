@@ -8,7 +8,7 @@ import * as v from 'valibot';
 import { ErrorCampo } from 'posta-shared';
 import { orm } from '../../config/pgsql.ts';
 import { users } from '../../schema.ts';
-import { usuarioDe } from '../auth/guard.ts';
+import { usuarioDe } from '../../api/middleware/auth.ts';
 import { handler } from '../../api/middleware/legacy.ts';
 import { campo400 } from './atributos.ts';
 

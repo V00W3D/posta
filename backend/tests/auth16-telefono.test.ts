@@ -8,7 +8,7 @@ import { HAS_DB, loguear, registrar, sufijo, CLAVE } from './helpers.ts';
 import { orm } from '../src/config/pgsql.ts';
 import { users, tokens } from '../src/schema.ts';
 import { and, eq, isNull } from 'drizzle-orm';
-import { emitir } from '../src/modules/auth/services/tokens.ts';
+import { emitir } from '../src/api/modules/auth/common.ts';
 
 const DB = HAS_DB ? describe : describe.skip;
 

@@ -16,7 +16,7 @@ import {
 	users,
 	vinculos
 } from '../../../schema.ts';
-import { buscarLargo, consumir, emitir } from '../../../modules/auth/services/tokens.ts';
+import { buscarLargo, consumir, emitir } from './common.ts';
 
 const DIA_SECS = 24 * 60 * 60;
 

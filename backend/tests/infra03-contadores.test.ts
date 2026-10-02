@@ -10,7 +10,7 @@ import {
 	resetCounters,
 	type Counters
 } from '../src/config/counters.ts';
-import { anotarAsync, limpiarAsync, POLITICAS } from '../src/modules/auth/services/limites.ts';
+import { anotarAsync, limpiarAsync, POLITICAS } from '../src/api/middleware/limits.ts';
 import { findSavedAsync, saveSavedAsync } from '../src/api/idempotency.ts';
 import { HAS_DB } from './helpers.ts';
 

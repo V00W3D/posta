@@ -4,7 +4,7 @@
 // MAIN OPERATION: pedido 200 sin oráculo + reset de un solo uso con 400 uniforme.
 import { describe, expect, test } from 'bun:test';
 import { HAS_DB, _resetRateLimits, cookieDe, loguear, registrar, req, sufijo } from './helpers.ts';
-import { fijarReloj, restablecerReloj } from '../src/modules/auth/services/tokens.ts';
+import { fijarReloj, restablecerReloj } from '../src/api/modules/auth/common.ts';
 
 const j = (b: unknown) => JSON.stringify(b);
 const post = (path: string, body: unknown) =>

@@ -8,7 +8,7 @@
 import { Hono, type Context, type Env, type MiddlewareHandler } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
-import { ipDe, usuarioDe, type AuthUser } from '../modules/auth/guard.ts';
+import { ipDe, usuarioDe, type AuthUser } from './middleware/auth.ts';
 import type { Contract } from './contract.ts';
 import { normalizeThrow } from './errors/throws.ts';
 import { runIdempotent } from './idempotency.ts';

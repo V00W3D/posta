@@ -13,7 +13,7 @@ import {
 	revocarFamilia,
 	revocarUsuario,
 	limpiar
-} from '../src/modules/auth/services/tokens.ts';
+} from '../src/api/modules/auth/common.ts';
 
 // El preload ya promovió TEST_PG_* a PG_* antes de que env.ts se evaluara.
 const HAS_DB = Boolean(process.env.TEST_PG_DB);

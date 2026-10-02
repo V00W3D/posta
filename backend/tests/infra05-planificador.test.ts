@@ -13,7 +13,7 @@ import {
 	TAREAS_INFRA05,
 } from '../src/api/jobs/tasks.ts';
 import { programar, correrTarea, tomarLock, soltarLock, _resetJobs } from '../src/api/jobs/scheduler.ts';
-import { emitir } from '../src/modules/auth/services/tokens.ts';
+import { emitir } from '../src/api/modules/auth/common.ts';
 
 const saltar = !HAS_DB;
 if (saltar) console.warn('sin TEST_PG_DB: se saltean tests de INFRA-05 con DB');

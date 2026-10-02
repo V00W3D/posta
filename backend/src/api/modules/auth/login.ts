@@ -1,17 +1,30 @@
 // TYPE: Functional
 // ROLE: Endpoints POST /login + POST /auth/login (apertura de sesión única).
-// RESPONSIBILITY: Declarar ambos contratos y abrir la sesión vía el service,
-// dejando la cookie posta_sid.
+// RESPONSIBILITY: Declarar ambos contratos y abrir la sesión con el esquema en
+// este archivo, dejando la cookie posta_sid.
 // MAIN OPERATION: login (+ loginAlias) are ready Hono apps.
 
 import * as v from 'valibot';
-import { LoginInput } from '../../../modules/auth/contracts/login.ts';
-import { exigirOrigen, setSessionCookie, ipDe } from '../../../modules/auth/guard.ts';
-import { limitar } from '../../../modules/auth/services/limites.ts';
-import { abrirSesion } from '../../../modules/auth/services/login.ts';
+import { CUENTA_LIMITS } from 'posta-shared';
+import { exigirOrigen, setSessionCookie, ipDe } from '../../middleware/auth.ts';
+import { limitar } from '../../middleware/limits.ts';
+import { abrirSesion } from './common.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
 import type { Context } from 'hono';
 import type { Contract } from '../../contract.ts';
+// Contrato del login (identificador + clave), antes en contracts/login.ts.
+
+export const LoginInput = v.object({
+	identifier: v.pipe(
+		v.string(),
+		v.minLength(1, 'la identidad no puede estar vacía'),
+		v.maxLength(CUENTA_LIMITS.email.max, 'la identidad no puede estar vacía')
+	),
+	password: v.pipe(v.string(), v.minLength(1, 'la clave no puede estar vacía')),
+	recordarme: v.optional(v.boolean(), false)
+});
+
+export type LoginInput = v.InferInput<typeof LoginInput>;
 
 /**
  * Canonical login: opens the single session and sets the cookie.
@@ -51,7 +64,7 @@ export const LoginAliasContract = {
 
 /**
  * Shared login: opens the session and writes the cookie on the raw context.
- * The endpoint only declares the door; the service owns the lookup rules.
+ * Shared login: opens the session with the lookup logic below.
  */
 export const runLogin = async (ctx: Ctx, c: Context): Promise<Record<string, unknown>> => {
 	const body = ctx.body as { identifier: string; password: string; recordarme?: boolean };
@@ -86,3 +99,4 @@ export const login = defineEndpoint(LoginContract, async (ctx, c) => runLogin(ct
  * Mount it with `app.route('/', loginAlias)`.
  */
 export const loginAlias = defineEndpoint(LoginAliasContract, async (ctx, c) => runLogin(ctx, c));
+

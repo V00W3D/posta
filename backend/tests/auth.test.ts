@@ -8,13 +8,13 @@ import {
 	POLITICAS,
 	VENTANA_SEGS,
 	MAX_INTENTOS
-} from '../src/modules/auth/services/limites.ts';
+} from '../src/api/middleware/limits.ts';
 import {
 	setSessionCookie,
 	clearSessionCookie,
 	rawSessionCookie,
 	SESSION_COOKIE
-} from '../src/modules/auth/guard.ts';
+} from '../src/api/middleware/auth.ts';
 import { origenPermitido, DEFAULT_ORIGINS } from '../src/config/index.ts';
 
 describe('rate-limit', () => {

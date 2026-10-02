@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Exponer req/registrar/loguear/postaDe únicos contra la app real.
 // MAIN OPERATION: req pega a createApp con Origin válido; loguear devuelve cliente con cookie posta_sid.
 import { createApp } from '../src/config/http.ts';
-import { _resetRateLimits } from '../src/modules/auth/services/limites.ts';
+import { _resetRateLimits } from '../src/api/middleware/limits.ts';
 
 // Corre contra TEST_PG_DB=posta_test; sin ella los tests con DB se saltean.
 export const HAS_DB = Boolean(process.env.TEST_PG_DB);

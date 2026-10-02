@@ -13,7 +13,7 @@ import { orm } from '../../config/pgsql.ts';
 import { roles, users } from '../../schema.ts';
 import { loadConfig, origenPermitido } from '../../config/index.ts';
 import { env } from '../../config/env.ts';
-import { buscarSesionCruda, marcarVisto, vigenteDeFamilia, rotarSesion, revocarFamilia, ahoraMs, ROTACION_SEGS, GRACIA_SEGS } from './services/tokens.ts';
+import { buscarSesionCruda, marcarVisto, vigenteDeFamilia, rotarSesion, revocarFamilia, ahoraMs, ROTACION_SEGS, GRACIA_SEGS } from '../modules/auth/common.ts';
 
 export type AuthUser = {
 	userId: string;

@@ -10,7 +10,7 @@ import { roles, users } from '../../../schema.ts';
 
 import { ROL } from 'posta-shared';
 import { liberarParcela } from '../../world/parcelas.ts';
-import { revocarUsuario } from '../../auth/services/tokens.ts';
+import { revocarUsuario } from '../../../api/modules/auth/common.ts';
 import { parcelas } from '../../../schema.ts';
 
 // Texto único del contrato para rol inválido (lo usan la validación previa y el resguardo post-lookup).

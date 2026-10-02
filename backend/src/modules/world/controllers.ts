@@ -17,7 +17,7 @@ import {
 } from 'posta-shared';
 import { orm } from '../../config/pgsql.ts';
 import { userNames, users } from '../../schema.ts';
-import { usuarioDe } from '../auth/guard.ts';
+import { usuarioDe } from '../../api/middleware/auth.ts';
 import { handler } from '../../api/middleware/legacy.ts';
 import { campoPerfil } from './campo-perfil.ts';
 import { ciudad, ciudadPorRectangulo, perfilPublicoDe, resumenCiudad, sugerenciasPara, vecinasDe } from './service.ts';
@@ -52,7 +52,7 @@ export const plotsHandler = handler({
 		const texto = (q.q ?? '').trim() || undefined;
 		let visor: string | null = null;
 		try {
-			const { usuarioOpcional } = await import('../auth/guard.ts');
+			const { usuarioOpcional } = await import('../../api/middleware/auth.ts');
 			visor = (await usuarioOpcional(c))?.userId ?? null;
 		} catch { visor = null; }
 		const dados = [q.x0, q.y0, q.x1, q.y1].filter((n) => n !== undefined);
@@ -86,7 +86,7 @@ export const vecinasHandler = handler({
 	handler: async (c, { query }) => {
 		let visor: string | null = null;
 		try {
-			const { usuarioOpcional } = await import('../auth/guard.ts');
+			const { usuarioOpcional } = await import('../../api/middleware/auth.ts');
 			visor = (await usuarioOpcional(c))?.userId ?? null;
 		} catch { visor = null; }
 		return c.json(await vecinasDe(Number(query.x), Number(query.y), visor), 200);
@@ -100,7 +100,7 @@ export const sugerenciasHandler = handler({
 	handler: async (c, { query }) => {
 		let visor: string | null = null;
 		try {
-			const { usuarioOpcional } = await import('../auth/guard.ts');
+			const { usuarioOpcional } = await import('../../api/middleware/auth.ts');
 			visor = (await usuarioOpcional(c))?.userId ?? null;
 		} catch { visor = null; }
 		const q = (query.q ?? '').trim();
@@ -198,7 +198,7 @@ export const perfilPublicoHandler = handler({
 	handler: async (c, { params }) => {
 		let visor: string | null = null;
 		try {
-			const { usuarioOpcional } = await import('../auth/guard.ts');
+			const { usuarioOpcional } = await import('../../api/middleware/auth.ts');
 			visor = (await usuarioOpcional(c))?.userId ?? null;
 		} catch { visor = null; }
 		return c.json(await perfilPublicoDe(params.username, visor), 200);

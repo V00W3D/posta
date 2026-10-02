@@ -2,7 +2,7 @@
 // TYPE: Functional — tests HTTP del middleware limitar() contra la app real.
 import { describe, test, expect } from 'bun:test';
 import { createApp } from '../src/config/http.ts';
-import { POLITICAS, _resetRateLimits } from '../src/modules/auth/services/limites.ts';
+import { POLITICAS, _resetRateLimits } from '../src/api/middleware/limits.ts';
 
 const ORIGIN = 'http://localhost:1420';
 

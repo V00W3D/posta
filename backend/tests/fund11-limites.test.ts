@@ -3,7 +3,7 @@
 // TYPE: Functional — tests de la política login y del middleware limitar().
 import { describe, test, expect } from 'bun:test';
 import { createApp } from '../src/config/http.ts';
-import { anotar, _resetRateLimits, POLITICAS } from '../src/modules/auth/services/limites.ts';
+import { anotar, _resetRateLimits, POLITICAS } from '../src/api/middleware/limits.ts';
 
 const ORIGIN = 'http://localhost:1420';
 

@@ -88,7 +88,7 @@ describeDb('MAPA-04 GET /mapa/buscar', () => {
 		// Agotar la política mapa_buscar (120/min por IP): se anota directo
 		// (120 upserts, sin 120 vueltas HTTP) y el 121 sale por HTTP.
 		_resetRateLimits();
-		const { anotarAsync } = await import('../src/modules/auth/services/limites.ts');
+		const { anotarAsync } = await import('../src/api/middleware/limits.ts');
 		for (let i = 0; i < 120; i++) await anotarAsync('mapa_buscar', 'mapa_buscar:ip:unknown');
 		const r429 = await req('/mapa/buscar?q=a&limit=1');
 		expect(r429.status).toBe(429);

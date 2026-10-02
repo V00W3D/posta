@@ -8,7 +8,7 @@ import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../config/pgsql.ts';
 import { postas, users } from '../../../schema.ts';
-import { usuarioDe } from '../../auth/guard.ts';
+import { usuarioDe } from '../../../api/middleware/auth.ts';
 
 // Resuelve el dueño de la posta del :id para requerirDueño (pública: ajena es
 // 403). Borrada o inexistente es null (404); el :id malformado también es null.
@@ -45,7 +45,7 @@ export async function puedeEditarPosta(userId: string, id: string): Promise<bool
 	if (f.authorId === userId) return true;
 	if (!f.grupoId) return false;
 	const { puedeActuarComo } = await import('../../grupos/miembros.ts');
-	const { usuarioEsAdmin } = await import('../../auth/guard.ts');
+	const { usuarioEsAdmin } = await import('../../../api/middleware/auth.ts');
 	const esAdmin = await usuarioEsAdmin(userId).catch(() => false);
 	return puedeActuarComo(userId, f.grupoId, 'publicar', esAdmin);
 }
@@ -78,7 +78,7 @@ export function requerirAutorOPermisoGrupo() {
 		}
 		if (f.grupoId) {
 			const { puedeActuarComo } = await import('../../grupos/miembros.ts');
-			const { usuarioEsAdmin } = await import('../../auth/guard.ts');
+			const { usuarioEsAdmin } = await import('../../../api/middleware/auth.ts');
 			const esAdmin = await usuarioEsAdmin(me.userId).catch(() => false);
 			if (await puedeActuarComo(me.userId, f.grupoId, 'publicar', esAdmin)) {
 				await next();

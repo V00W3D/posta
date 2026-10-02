@@ -1,14 +1,14 @@
 // TYPE: Functional
 // ROLE: Endpoints GET/DELETE /me/sesiones (familias de sesión vigentes).
-// RESPONSIBILITY: Declarar los tres contratos y delegar el listado y los
-// cierres a los services de sesiones y tokens.
+// RESPONSIBILITY: Declarar los tres contratos y resolver el listado y los
+// cierres con la lógica compartida de common.
 // MAIN OPERATION: listSessions (+ closeSession, closeOtherSessions) are ready Hono apps.
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, requerirSesion, clearSessionCookie } from '../../../modules/auth/guard.ts';
-import { listarSesiones, revocarFamiliaAjena, revocarTodasMenos } from '../../../modules/auth/services/sesiones.ts';
-import { revocarFamilia } from '../../../modules/auth/services/tokens.ts';
+import { exigirOrigen, requerirSesion, clearSessionCookie } from '../../middleware/auth.ts';
+import { listarSesiones, revocarFamiliaAjena, revocarTodasMenos } from './common.ts';
+import { revocarFamilia } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

@@ -6,8 +6,8 @@
 import { describe, expect, test } from 'bun:test';
 import { _resetEventos, perdidosDesde, publicar, suscribir } from '../src/modules/eventos/eventos.ts';
 import { HAS_DB, cookieDe, req, registrar, loguear } from './helpers.ts';
-import { vigenteDeFamilia } from '../src/modules/auth/services/tokens.ts';
-import { usuarioDe } from '../src/modules/auth/guard.ts';
+import { vigenteDeFamilia } from '../src/api/modules/auth/common.ts';
+import { usuarioDe } from '../src/api/middleware/auth.ts';
 
 describe('INFRA-07 canal', () => {
 	test('CA-INFRA-07-01: un usuario no recibe eventos de otro', async () => {

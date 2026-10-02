@@ -8,7 +8,7 @@
 // completar SMTP_URL/SMTP_DESDE/SMS_URL/SMS_DESDE por entorno (ver .env.example).
 
 import { log } from '../../config/logger.ts';
-import { enmascarar } from '../../modules/auth/services/codigos.ts';
+import { enmascarar } from '../modules/auth/common.ts';
 import { PLANTILLAS, renderPlantilla, type PlantillaClave, type PlantillaDatos } from './templates.ts';
 
 /** Pedido de envío: destino + plantilla con sus datos. */

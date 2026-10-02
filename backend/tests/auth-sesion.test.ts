@@ -4,7 +4,7 @@
 import { describe, test, expect, afterEach } from 'bun:test';
 import { sql } from 'drizzle-orm';
 import { orm } from '../src/config/pgsql.ts';
-import { fijarReloj, restablecerReloj } from '../src/modules/auth/services/tokens.ts';
+import { fijarReloj, restablecerReloj } from '../src/api/modules/auth/common.ts';
 import { HAS_DB, req, cookieDe, registrar, loguear, _resetRateLimits } from './helpers.ts';
 
 const gate = HAS_DB ? test : test.skip;
@@ -96,7 +96,7 @@ describe('AUTH-05 sesión/rotación/robo (db)', () => {
 			body: '{}'
 		});
 		expect(r.status).toBe(404);
-		const g = await import('../src/modules/auth/guard.ts');
+		const g = await import('../src/api/middleware/auth.ts');
 		expect('refreshDeCookie' in g).toBe(false);
 		expect('setRefreshCookie' in g).toBe(false);
 	});
@@ -105,7 +105,7 @@ describe('AUTH-05 sesión/rotación/robo (db)', () => {
 describe('AUTH-05 reloj inyectable (sin db)', () => {
 	test('fijar/restablecer el reloj altera ahoraMs', async () => {
 		const { ahoraMs, fijarReloj, restablecerReloj } = await import(
-			'../src/modules/auth/services/tokens.ts'
+			'../src/api/modules/auth/common.ts'
 		);
 		fijarReloj(() => 1234567890000);
 		expect(ahoraMs()).toBe(1234567890000);

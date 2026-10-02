@@ -3,7 +3,7 @@
 import { describe, test, expect } from 'bun:test';
 import { Hono } from 'hono';
 import type { Context } from 'hono';
-import { exigirOrigen, requerirDueño, requerirRol } from '../src/modules/auth/guard.ts';
+import { exigirOrigen, requerirDueño, requerirRol } from '../src/api/middleware/auth.ts';
 
 // App mínima para probar exigirOrigen sin DB.
 function appOrigen(): Hono {

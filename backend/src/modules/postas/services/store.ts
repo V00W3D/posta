@@ -431,7 +431,7 @@ export async function crearPosta(
 	if (grupoSlug) {
 		const { grupoIdPorSlug } = await import('../../grupos/service.ts');
 		const { puedeActuarComo } = await import('../../grupos/miembros.ts');
-		const { usuarioEsAdmin } = await import('../../auth/guard.ts');
+		const { usuarioEsAdmin } = await import('../../../api/middleware/auth.ts');
 		const gid = /^[0-9a-f-]{36}$/i.test(grupoSlug) ? grupoSlug : await grupoIdPorSlug(grupoSlug);
 		if (!gid) throw new HTTPException(404, { message: 'No encontrado' });
 		const esAdmin = await usuarioEsAdmin(userId).catch(() => false);

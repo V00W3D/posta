@@ -5,7 +5,7 @@
 import { describe, test, expect, afterEach } from 'bun:test';
 import { sql } from 'drizzle-orm';
 import { orm } from '../src/config/pgsql.ts';
-import { fijarReloj, restablecerReloj } from '../src/modules/auth/services/tokens.ts';
+import { fijarReloj, restablecerReloj } from '../src/api/modules/auth/common.ts';
 import { HAS_DB, req, registrar, loguear, _resetRateLimits } from './helpers.ts';
 
 const gate = HAS_DB ? test : test.skip;

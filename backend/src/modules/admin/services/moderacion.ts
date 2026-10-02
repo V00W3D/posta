@@ -8,7 +8,7 @@ import { and, desc, eq, ne, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../config/pgsql.ts';
 import { grupos, postaMensajes, postas, reportes, roles, users } from '../../../schema.ts';
-import { revocarUsuario } from '../../auth/services/tokens.ts';
+import { revocarUsuario } from '../../../api/modules/auth/common.ts';
 import { auditar } from '../services/auditoria.ts';
 import type { ObjetoReporte } from '../../postas/services/reportes.ts';
 import { MODERACION_LIMITS } from 'posta-shared';

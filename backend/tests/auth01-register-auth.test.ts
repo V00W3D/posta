@@ -169,7 +169,7 @@ describe('AUTH-01 POST /auth/register (db)', () => {
 
 	gate('429 con Retry-After si excede la política register', async () => {
 		// 20 anotaciones directas (sin 20 Argon2 por HTTP) y el 21 sale por HTTP.
-		const { anotarAsync } = await import('../src/modules/auth/services/limites.ts');
+		const { anotarAsync } = await import('../src/api/middleware/limits.ts');
 		for (let i = 0; i < 20; i++) await anotarAsync('register', 'register:ip:unknown');
 		const r = await req('/auth/register', {
 			method: 'POST',

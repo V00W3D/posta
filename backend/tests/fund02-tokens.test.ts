@@ -11,7 +11,7 @@ import {
 	restablecerReloj,
 	revocarFamilia,
 	buscarLargo
-} from '../src/modules/auth/services/tokens.ts';
+} from '../src/api/modules/auth/common.ts';
 
 const HAS_DB = Boolean(process.env.TEST_PG_DB);
 const gate = HAS_DB ? test : test.skip;

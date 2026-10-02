@@ -10,7 +10,7 @@ import { HTTPException } from 'hono/http-exception';
 import { chequearBio } from 'posta-shared';
 import { orm } from '../../../config/pgsql.ts';
 import { userNames, users } from '../../../schema.ts';
-import { exigirOrigen, requerirSesion } from '../../../modules/auth/guard.ts';
+import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
 import { campo400 } from '../../../modules/world/atributos.ts';
 import { chequearNombres, nombresDe } from '../../../modules/world/controllers.ts';
 import { defineEndpoint } from '../../mount.ts';
