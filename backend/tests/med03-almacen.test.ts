@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Verificar guardar/leer/dedup del Almacen y cabeceras CORS del GET.
 // MAIN OPERATION: suite bun test con DB (TEST_PG_DB) subida una vez y GET normal+mini.
 import { describe, expect, test } from 'bun:test';
-import { AlmacenDisco } from '../src/modules/medios/service.ts';
+import { AlmacenDisco } from '../src/api/modules/medios/common.ts';
 import { HAS_DB, _resetRateLimits, loguear, registrar, req, sufijo } from './helpers.ts';
 
 const PNG_1X1 = Buffer.from(

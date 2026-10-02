@@ -6,7 +6,7 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { transferirGrupo } from '../../../modules/grupos/miembros.ts';
+import { transferirGrupo } from './common.ts';
 import { groupContext } from './group-context.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';

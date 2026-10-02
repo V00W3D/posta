@@ -13,7 +13,7 @@ import { apiOpenApi } from '../api/openapi.ts';
 import { mountApi } from '../api/index.ts';
 import { apiReference } from '@scalar/hono-api-reference';
 import { loadConfig, isCorsOpen } from './index.ts';
-import { openApiDoc } from '../modules/health/contracts/openapi.ts';
+import { openApiDoc } from '../api/openapi-legacy.ts';
 
 
 export function createApp(): Hono<{ Variables: { requestId: string } }> {

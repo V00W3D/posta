@@ -6,7 +6,7 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { requerirSesion } from '../../middleware/auth.ts';
-import { grupoVigenteId, miMembresia } from '../../../modules/grupos/miembros.ts';
+import { grupoVigenteId, miMembresia } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

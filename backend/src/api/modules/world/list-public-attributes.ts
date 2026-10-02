@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { UsernameSchema } from 'posta-shared';
-import { atributosPublicos } from '../../../modules/world/atributos.ts';
+import { atributosPublicos } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

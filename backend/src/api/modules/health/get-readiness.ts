@@ -4,7 +4,7 @@
 // MAIN OPERATION: getReadiness is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { estadoReadiness } from '../../../modules/health/services/salud.ts';
+import { estadoReadiness } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

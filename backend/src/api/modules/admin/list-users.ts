@@ -6,7 +6,7 @@
 import * as v from 'valibot';
 import { BUSQUEDA_LIMITS } from 'posta-shared';
 import { requerirRol } from '../../middleware/auth.ts';
-import { listarUsuarios } from '../../../modules/admin/services/admin.ts';
+import { listarUsuarios } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 import type { OffsetPage } from '../../contract.ts';

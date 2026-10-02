@@ -6,9 +6,9 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { exigirOrigen, ipDe, requerirRol } from '../../middleware/auth.ts';
-import { CambiarRolInput } from '../../../modules/admin/contracts/admin.ts';
-import { cambiarRol } from '../../../modules/admin/services/admin.ts';
-import { auditar } from '../../../modules/admin/services/auditoria.ts';
+import { CambiarRolInput } from './common.ts';
+import { cambiarRol } from './common.ts';
+import { auditar } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

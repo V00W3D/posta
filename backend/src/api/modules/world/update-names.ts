@@ -9,8 +9,8 @@ import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../config/pgsql.ts';
 import { userNames } from '../../../schema.ts';
 import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { campo400 } from '../../../modules/world/atributos.ts';
-import { chequearNombres } from '../../../modules/world/controllers.ts';
+import { campo400 } from './common.ts';
+import { chequearNombres } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

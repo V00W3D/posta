@@ -4,7 +4,7 @@
 // MAIN OPERATION: plotsSummary is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { resumenCiudad } from '../../../modules/world/service.ts';
+import { resumenCiudad } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

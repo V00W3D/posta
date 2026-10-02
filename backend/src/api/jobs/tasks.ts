@@ -9,8 +9,8 @@ import path from 'node:path';
 import { orm, type Db } from '../../config/pgsql.ts';
 import { medios, notificaciones, parcelas, postas, tokens, users } from '../../schema.ts';
 import { limpiar as limpiarTokensBase } from '../modules/auth/common.ts';
-import { limpiarAuditoria as limpiarAuditoriaBase } from '../../modules/admin/services/auditoria.ts';
-import { DIR_MEDIOS } from '../../modules/medios/service.ts';
+import { limpiarAuditoria as limpiarAuditoriaBase } from '../modules/admin/common.ts';
+import { DIR_MEDIOS } from '../modules/medios/common.ts';
 import { log } from '../../config/logger.ts';
 
 type T = Omit<Db, 'transaction'> | Db;

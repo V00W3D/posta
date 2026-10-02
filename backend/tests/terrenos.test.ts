@@ -1,7 +1,7 @@
 // Parcelas + feed + ciudad: plot determinista (puro) y contratos con DB (skip sin TEST_PG_DB).
 // TYPE: Functional — tests del modelo de parcelas (plotDe puro + endpoints con DB real).
 import { describe, test, expect, beforeAll } from 'bun:test';
-import { plotDe, COLUMNAS_CIUDAD } from '../src/modules/world/service.ts';
+import { plotDe, COLUMNAS_CIUDAD } from '../src/api/modules/world/common.ts';
 import { req, cookieDe as cookieOf, HAS_DB, sufijo } from './helpers.ts';
 
 const gate = HAS_DB ? test : test.skip;

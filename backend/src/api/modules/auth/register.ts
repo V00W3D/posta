@@ -13,7 +13,7 @@ import { roles, sexes, userNames, users } from '../../../schema.ts';
 import { exigirOrigen, setSessionCookie, ipDe } from '../../middleware/auth.ts';
 import { limitar } from '../../middleware/limits.ts';
 import { abrirSesion } from './common.ts';
-import { asignarParcela } from '../../../modules/world/parcelas.ts';
+import { asignarParcela } from '../world/common.ts';
 import { LEGALES_VERSION } from '../../../modules/legales/contenido.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';

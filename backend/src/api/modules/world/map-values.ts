@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { limitar } from '../../middleware/limits.ts';
-import { valoresDelMapa } from '../../../modules/world/atributos.ts';
+import { valoresDelMapa } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

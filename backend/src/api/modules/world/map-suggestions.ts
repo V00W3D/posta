@@ -6,7 +6,7 @@
 import * as v from 'valibot';
 import { BUSQUEDA_LIMITS } from 'posta-shared';
 import { usuarioOpcional } from '../../middleware/auth.ts';
-import { sugerenciasPara } from '../../../modules/world/service.ts';
+import { sugerenciasPara } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -39,7 +39,7 @@ export const mapSuggestions = defineEndpoint(MapSuggestionsContract, async (ctx,
 	try { viewer = (await usuarioOpcional(c))?.userId ?? null; } catch { viewer = null; }
 	const q = String(ctx.query['q'] ?? '').trim();
 	if (q) {
-		const { sugerenciasMapa } = await import('../../../modules/world/sugerencias.ts');
+		const { sugerenciasMapa } = await import('./common.ts');
 		return sugerenciasMapa(q, viewer);
 	}
 	return sugerenciasPara(viewer);

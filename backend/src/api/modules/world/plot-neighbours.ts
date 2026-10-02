@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { usuarioOpcional } from '../../middleware/auth.ts';
-import { vecinasDe } from '../../../modules/world/service.ts';
+import { vecinasDe } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

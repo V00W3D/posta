@@ -4,7 +4,7 @@ import { describe, test, expect, beforeAll } from 'bun:test';
 import { eq, sql } from 'drizzle-orm';
 import { orm } from '../src/config/pgsql.ts';
 import { parcelas, users } from '../src/schema.ts';
-import { liberarParcela } from '../src/modules/world/parcelas.ts';
+import { liberarParcela } from '../src/api/modules/world/common.ts';
 import { req, HAS_DB, sufijo, _resetRateLimits } from './helpers.ts';
 
 const gate = HAS_DB ? test : test.skip;

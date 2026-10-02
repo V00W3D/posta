@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Verificar que POST /medios acepta JPEG/PNG/WebP, rechaza el .exe y deduplica.
 // MAIN OPERATION: suite bun test con DB (TEST_PG_DB) para subida y dedup; firma pura sin DB.
 import { describe, expect, test } from 'bun:test';
-import { tipoPorFirma } from '../src/modules/medios/service.ts';
+import { tipoPorFirma } from '../src/api/modules/medios/common.ts';
 import { HAS_DB, _resetRateLimits, loguear, registrar, req, sufijo } from './helpers.ts';
 
 // PNG 1x1 sin EXIF (firma válida).

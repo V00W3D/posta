@@ -15,7 +15,7 @@ const suf = sufijo();
 describe('MAPA-01 parcela persistente (db)', () => {
 	gate('CA-MAPA-01-01: 50 altas concurrentes producen 50 celdas distintas en espiral', async () => {
 		const { randomUUID } = await import('node:crypto');
-		const { asignarParcela } = await import('../src/modules/world/parcelas.ts');
+		const { asignarParcela } = await import('../src/api/modules/world/common.ts');
 		const ids = Array.from({ length: 50 }, () => randomUUID());
 		// Concurrencia real a nivel de asignación (el nivel HTTP aplica
 		// rate-limit register por diseño, FUND-11; acá se prueba el bloqueo).
@@ -30,7 +30,7 @@ describe('MAPA-01 parcela persistente (db)', () => {
 		}
 		// Limpieza: liberar las 50 de prueba sin mover a nadie real.
 		for (const id of ids) {
-			const { liberarParcela } = await import('../src/modules/world/parcelas.ts');
+			const { liberarParcela } = await import('../src/api/modules/world/common.ts');
 			await orm().transaction((t) => liberarParcela(t, id));
 		}
 		// Además: dos altas HTTP reales reciben celdas distintas (punta a punta).

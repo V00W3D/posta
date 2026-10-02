@@ -5,7 +5,7 @@
 
 import { describe, test, expect } from 'bun:test';
 import { createApp } from '../src/config/http.ts';
-import { estadoReadiness } from '../src/modules/health/services/salud.ts';
+import { estadoReadiness } from '../src/api/modules/health/common.ts';
 import { env } from '../src/config/env.ts';
 import { closePool } from '../src/config/pgsql.ts';
 import { resetMetrics } from '../src/config/logger.ts';

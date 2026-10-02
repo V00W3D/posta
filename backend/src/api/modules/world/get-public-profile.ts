@@ -6,7 +6,7 @@
 import * as v from 'valibot';
 import { UsernameSchema } from 'posta-shared';
 import { usuarioOpcional } from '../../middleware/auth.ts';
-import { perfilPublicoDe } from '../../../modules/world/service.ts';
+import { perfilPublicoDe } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

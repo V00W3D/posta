@@ -11,7 +11,7 @@ import { HAS_DB, registrar, sufijo } from './helpers.ts';
 import { orm } from '../src/config/pgsql.ts';
 import { medios } from '../src/schema.ts';
 import { limpiarMedios, TAREAS_INFRA05 } from '../src/api/jobs/tasks.ts';
-import { DIR_MEDIOS } from '../src/modules/medios/service.ts';
+import { DIR_MEDIOS } from '../src/api/modules/medios/common.ts';
 
 const saltar = !HAS_DB;
 if (saltar) console.warn('sin TEST_PG_DB: se saltean tests de MED-04');

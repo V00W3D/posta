@@ -6,7 +6,7 @@
 import { and, eq } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
 import { grupoMiembros, grupos, roles, users } from '../../../schema.ts';
-import { grupoVigenteId, puedeActuarComo } from '../../../modules/grupos/miembros.ts';
+import { grupoVigenteId, puedeActuarComo } from './common.ts';
 
 /** Admin role of a user (true only for site admins). */
 export type GroupContext = {

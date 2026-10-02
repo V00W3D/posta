@@ -6,8 +6,8 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { exigirOrigen, ipDe, requerirRol } from '../../middleware/auth.ts';
-import { actuar, esAccionMod } from '../../../modules/admin/services/moderacion.ts';
-import { esObjetoReporte } from '../../../modules/postas/services/reportes.ts';
+import { actuar, esAccionMod } from './common.ts';
+import { esObjetoReporte } from '../postas/common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

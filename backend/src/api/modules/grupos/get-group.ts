@@ -4,7 +4,7 @@
 // MAIN OPERATION: getGroup is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { grupoPublico } from '../../../modules/grupos/service.ts';
+import { grupoPublico } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

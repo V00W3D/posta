@@ -9,8 +9,8 @@ import { HAS_DB, registrar, sufijo } from './helpers.ts';
 import { orm } from '../src/config/pgsql.ts';
 import { parcelas, users } from '../src/schema.ts';
 import { purgarCuentas } from '../src/api/jobs/tasks.ts';
-import { restaurar } from '../src/modules/admin/services/admin.ts';
-import { asignarParcela } from '../src/modules/world/parcelas.ts';
+import { restaurar } from '../src/api/modules/admin/common.ts';
+import { asignarParcela } from '../src/api/modules/world/common.ts';
 
 const saltar = !HAS_DB;
 if (saltar) console.warn('sin TEST_PG_DB: se saltean tests MAPA-02');

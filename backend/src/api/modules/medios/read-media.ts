@@ -11,7 +11,7 @@ import { HTTPException } from 'hono/http-exception';
 import { eq } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
 import { medios } from '../../../schema.ts';
-import { DIR_MEDIOS } from '../../../modules/medios/service.ts';
+import { DIR_MEDIOS } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 

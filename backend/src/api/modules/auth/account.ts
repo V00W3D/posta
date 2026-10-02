@@ -21,7 +21,7 @@ import {
 	codigo6,
 	enmascarar
 } from './common.ts';
-import { liberarParcela } from '../../../modules/world/parcelas.ts';
+import { liberarParcela } from '../world/common.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 // Contratos de credenciales propias, antes en contracts/cuenta.ts.

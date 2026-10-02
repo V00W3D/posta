@@ -33,7 +33,7 @@ export const SetAttributeVisibilityContract = {
  */
 export const setAttributeVisibility = defineEndpoint(SetAttributeVisibilityContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const { cambiarVisibilidadAtributo } = await import('../../../modules/world/atributos.ts');
+	const { cambiarVisibilidadAtributo } = await import('./common.ts');
 	return cambiarVisibilidadAtributo(ctx.user.userId, String(ctx.params['clave']), (ctx.body as { visible?: unknown }).visible);
 });
 
@@ -46,6 +46,6 @@ export const SetAttributeVisibilityAliasContract = { ...SetAttributeVisibilityCo
  */
 export const setAttributeVisibilityAlias = defineEndpoint(SetAttributeVisibilityAliasContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const { cambiarVisibilidadAtributo } = await import('../../../modules/world/atributos.ts');
+	const { cambiarVisibilidadAtributo } = await import('./common.ts');
 	return cambiarVisibilidadAtributo(ctx.user.userId, String(ctx.params['clave']), (ctx.body as { visible?: unknown }).visible);
 });
