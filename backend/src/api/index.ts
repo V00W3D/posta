@@ -111,6 +111,36 @@ import { SearchMapContract, searchMap, MapKeysContract, mapKeys, MapValuesContra
 import { UpdatePhotoContract, updatePhoto, UpdatePhotoAliasContract, updatePhotoAlias, ReadPhotoContract, readPhoto, ReadPhotoAliasContract, readPhotoAlias, UpdateBioContract, updateBio, ReadBioContract, readBio, ReadNamesContract, readNames, UpdateNamesContract, updateNames } from './modules/world/profile-fields.ts';
 import { ListOwnAttributesContract, listOwnAttributes, ReplaceAttributesContract, replaceAttributes, UpsertAttributeContract, upsertAttribute, UpsertAttributeAliasContract, upsertAttributeAlias, DeleteAttributeContract, deleteAttribute, DeleteAttributeAliasContract, deleteAttributeAlias, SetAttributeVisibilityContract, setAttributeVisibility, SetAttributeVisibilityAliasContract, setAttributeVisibilityAlias, ListPublicAttributesContract, listPublicAttributes, GetPublicProfileContract, getPublicProfile, GetPublicProfileAliasContract, getPublicProfileAlias } from './modules/world/attributes.ts';
 import { UpdateStoreContract, updateStore } from './modules/world/update-store.ts';
+import { FollowUserContract, followUser } from './modules/social/follow-user.ts';
+import { UnfollowUserContract, unfollowUser } from './modules/social/unfollow-user.ts';
+import { GetTieContract, getTie } from './modules/social/get-tie.ts';
+import { AddCloseContract, addClose, AddCloseAliasContract, addCloseAlias } from './modules/social/add-close.ts';
+import { RemoveCloseContract, removeClose, RemoveCloseAliasContract, removeCloseAlias } from './modules/social/remove-close.ts';
+import { BlockUserContract, blockUser } from './modules/social/block-user.ts';
+import { UnblockUserContract, unblockUser } from './modules/social/unblock-user.ts';
+import { MuteUserContract, muteUser } from './modules/social/mute-user.ts';
+import { UnmuteUserContract, unmuteUser } from './modules/social/unmute-user.ts';
+import { ListBlockedContract, listBlocked } from './modules/social/list-blocked.ts';
+import { ListMutedContract, listMuted } from './modules/social/list-muted.ts';
+import { ListFollowersContract, listFollowers } from './modules/social/list-followers.ts';
+import { ListFollowingContract, listFollowing } from './modules/social/list-following.ts';
+import { GetCountersContract, getCounters } from './modules/social/get-counters.ts';
+import { ListRequestsContract, listRequests, ListRequestsAliasContract, listRequestsAlias } from './modules/social/list-requests.ts';
+import { AcceptRequestContract, acceptRequest, AcceptRequestAliasContract, acceptRequestAlias } from './modules/social/accept-request.ts';
+import { RejectRequestContract, rejectRequest, RejectRequestAliasContract, rejectRequestAlias } from './modules/social/reject-request.ts';
+import { ListNotificationsContract, listNotifications } from './modules/social/list-notifications.ts';
+import { GetUnreadCountContract, getUnreadCount } from './modules/social/get-unread-count.ts';
+import { MarkNotificationReadContract, markNotificationRead, MarkNotificationReadAliasContract, markNotificationReadAlias } from './modules/social/mark-notification-read.ts';
+import { MarkAllReadContract, markAllRead, MarkAllReadAliasContract, markAllReadAlias } from './modules/social/mark-all-read.ts';
+import { ListInboxContract, listInbox } from './modules/social/list-inbox.ts';
+import { ReadChatContract, readChat } from './modules/social/read-chat.ts';
+import { SendDirectContract, sendDirect, SendDirectAliasContract, sendDirectAlias } from './modules/social/send-direct.ts';
+import { EditDirectContract, editDirect } from './modules/social/edit-direct.ts';
+import { DeleteDirectContract, deleteDirect } from './modules/social/delete-direct.ts';
+import { MarkConversationReadContract, markConversationRead } from './modules/social/mark-conversation-read.ts';
+import { UpdateConversationStateContract, updateConversationState } from './modules/social/update-conversation-state.ts';
+import { AcceptConversationContract, acceptConversation } from './modules/social/accept-conversation.ts';
+import { RejectConversationContract, rejectConversation } from './modules/social/reject-conversation.ts';
 
 /** Every migrated endpoint: its contract (for docs) and its app (for mount). */
 export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
@@ -216,7 +246,45 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: ListPublicAttributesContract, app: listPublicAttributes },
 	{ contract: GetPublicProfileContract, app: getPublicProfile },
 	{ contract: GetPublicProfileAliasContract, app: getPublicProfileAlias },
-	{ contract: UpdateStoreContract, app: updateStore }
+	{ contract: UpdateStoreContract, app: updateStore },
+	{ contract: FollowUserContract, app: followUser },
+	{ contract: UnfollowUserContract, app: unfollowUser },
+	{ contract: GetTieContract, app: getTie },
+	{ contract: AddCloseContract, app: addClose },
+	{ contract: AddCloseAliasContract, app: addCloseAlias },
+	{ contract: RemoveCloseContract, app: removeClose },
+	{ contract: RemoveCloseAliasContract, app: removeCloseAlias },
+	{ contract: BlockUserContract, app: blockUser },
+	{ contract: UnblockUserContract, app: unblockUser },
+	{ contract: MuteUserContract, app: muteUser },
+	{ contract: UnmuteUserContract, app: unmuteUser },
+	{ contract: ListBlockedContract, app: listBlocked },
+	{ contract: ListMutedContract, app: listMuted },
+	{ contract: ListFollowersContract, app: listFollowers },
+	{ contract: ListFollowingContract, app: listFollowing },
+	{ contract: GetCountersContract, app: getCounters },
+	{ contract: ListRequestsContract, app: listRequests },
+	{ contract: ListRequestsAliasContract, app: listRequestsAlias },
+	{ contract: AcceptRequestContract, app: acceptRequest },
+	{ contract: AcceptRequestAliasContract, app: acceptRequestAlias },
+	{ contract: RejectRequestContract, app: rejectRequest },
+	{ contract: RejectRequestAliasContract, app: rejectRequestAlias },
+	{ contract: ListNotificationsContract, app: listNotifications },
+	{ contract: GetUnreadCountContract, app: getUnreadCount },
+	{ contract: MarkNotificationReadContract, app: markNotificationRead },
+	{ contract: MarkNotificationReadAliasContract, app: markNotificationReadAlias },
+	{ contract: MarkAllReadContract, app: markAllRead },
+	{ contract: MarkAllReadAliasContract, app: markAllReadAlias },
+	{ contract: ListInboxContract, app: listInbox },
+	{ contract: ReadChatContract, app: readChat },
+	{ contract: SendDirectContract, app: sendDirect },
+	{ contract: SendDirectAliasContract, app: sendDirectAlias },
+	{ contract: EditDirectContract, app: editDirect },
+	{ contract: DeleteDirectContract, app: deleteDirect },
+	{ contract: MarkConversationReadContract, app: markConversationRead },
+	{ contract: UpdateConversationStateContract, app: updateConversationState },
+	{ contract: AcceptConversationContract, app: acceptConversation },
+	{ contract: RejectConversationContract, app: rejectConversation }
 ];
 
 /** Mounts all api/* endpoints on the main app. Paths come from contracts. */
