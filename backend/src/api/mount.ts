@@ -5,7 +5,7 @@
 // left: everything the code needs is declared in the contract.
 // MAIN OPERATION: defineEndpoint(contract, fn) answers a ready Hono app.
 
-import { Hono, type Context } from 'hono';
+import { Hono, type Context, type MiddlewareHandler } from 'hono';
 import { vValidator } from '@hono/valibot-validator';
 import { badRequestHook, idNotFoundHook } from '../utils/handlers.ts';
 import { usuarioDe, type AuthUser } from '../modules/auth/guard.ts';
@@ -50,7 +50,7 @@ const targetOf = (from: ContractInput['from']) => {
  * Each source is checked with its own schema before the function runs,
  * so body, query and params can never mix or arrive untyped.
  */
-const validatorsFor = (I: ContractInput[]) =>
+const validatorsFor = (I: ContractInput[]): MiddlewareHandler[] =>
 	I.map((input) =>
 		vValidator(
 			targetOf(input.from),
@@ -65,14 +65,27 @@ const validatorsFor = (I: ContractInput[]) =>
  * did not declare, which is exactly the point of the contract.
  */
 const readInputs = async (c: Context, I: ContractInput[]): Promise<Omit<Ctx, 'user'>> => {
-	const out: Omit<Ctx, 'user'> = { params: {}, query: {}, body: {}, headers: {}, cookies: {} };
-	for (const input of I) {
-		const value = await c.req.valid(targetOf(input.from) as never);
-		(out as Record<string, unknown>)[input.from] = value;
-	}
-	return out;
+	// The source names match the Ctx keys on purpose, so no mapping table is needed.
+	const out: Record<string, Record<string, unknown>> = { params: {}, query: {}, body: {}, headers: {}, cookies: {} };
+	for (const input of I) out[input.from] = (await c.req.valid(targetOf(input.from) as never)) as Record<string, unknown>;
+	return out as unknown as Omit<Ctx, 'user'>;
 };
 
+/**
+ * Registers the route on the sub-app.
+ * Hono types routes with literal paths, so dynamic registration from a
+ * contract string needs this single cast: it lives here (and only here),
+ * so endpoint files never cast anything.
+ */
+const register = (app: Hono, method: string, path: string, handlers: MiddlewareHandler[]): void => {
+	// HEAD has no shortcut in Hono: it goes through `on` like the old routes did.
+	if (method === 'head') {
+		app.on(['HEAD'], [path], ...handlers);
+		return;
+	}
+	const anyApp = app as unknown as Record<string, (path: string, ...h: MiddlewareHandler[]) => void>;
+	anyApp[method](path, ...handlers);
+};
 /**
  * Defines a whole endpoint from its contract and answers a ready Hono app.
  * It runs, in this order:
@@ -90,13 +103,10 @@ export const defineEndpoint = <T>(
 	// A fresh sub-app per endpoint: it owns exactly one route (the contract's).
 	const app = new Hono();
 	// Guards first: no point validating a caller the contract rejects.
-	const steps: Array<(c: Context, next: () => Promise<void>) => Promise<Response | void>> = [
-		...(contract.guards as Array<(c: Context, next: () => Promise<void>) => Promise<Response | void>>)
-	];
-	// Then one validator per declared input, in contract order.
-	steps.push(...(validatorsFor(contract.I) as never[]));
+	// A handler taking no `next` still fits MiddlewareHandler (fewer params).
+	const steps: MiddlewareHandler[] = [...contract.guards, ...validatorsFor(contract.I)];
 	// Finally the function: validated inputs, resolved caller, JSON answer.
-	steps.push((async (c: Context) => {
+	const run: MiddlewareHandler = async (c: Context) => {
 		// The caller is resolved once, here, so the function never touches cookies.
 		let user: AuthUser | null = null;
 		try {
@@ -113,9 +123,8 @@ export const defineEndpoint = <T>(
 			normalizeThrow(e);
 			throw e;
 		}
-	}) as never);
-	// The method comes from the contract, lowercased for Hono (get/post/...).
-	const method = contract.method.toLowerCase() as 'get' | 'post' | 'patch' | 'put' | 'delete';
-	(app as unknown as Record<string, (...a: unknown[]) => void>)[method](contract.path, ...steps);
+	};
+	// One documented cast for the dynamic method: Hono wants literal paths.
+	register(app, contract.method.toLowerCase(), contract.path, [...steps, run]);
 	return app;
 };
