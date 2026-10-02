@@ -22,7 +22,7 @@ export const editarConPlazo = async (
 	mensajeId: string,
 	userId: string,
 	cuerpoRaw: string,
-	op: { contexto?: 'posta' | 'directo' | 'grupo'; contextoId?: string; ajeno?: 403 | 404 } = {}
+	op: { contexto?: 'posta' | 'directo' | 'grupo'; contextoId?: string; ajeno?: 403 | 404; admin?: boolean } = {}
 ): Promise<Record<string, unknown>> => {
 	const cuerpo = validarCuerpo(cuerpoRaw);
 	const f = await orm().select().from(postaMensajes).where(eq(postaMensajes.id, mensajeId)).limit(1);
@@ -31,8 +31,9 @@ export const editarConPlazo = async (
 	if (!m || m.deletedAt) throw new HTTPException(404, { message: 'No encontrado' });
 	if (op.contexto && m.contextoTipo !== op.contexto) throw new HTTPException(404, { message: 'No encontrado' });
 	if (op.contextoId && m.contextoId !== op.contextoId) throw new HTTPException(404, { message: 'No encontrado' });
-	if (m.authorId !== userId) throw new HTTPException(codigo, { message: codigo === 404 ? 'No encontrado' : 'Prohibido' });
-	if (Date.now() - new Date(m.createdAt).getTime() > 15 * 60 * 1000)
+	// Moderación (admin): edita ajeno sin plazo; el resto respeta autoría y 15 minutos.
+	if (m.authorId !== userId && !op.admin) throw new HTTPException(codigo, { message: codigo === 404 ? 'No encontrado' : 'Prohibido' });
+	if (!op.admin && Date.now() - new Date(m.createdAt).getTime() > 15 * 60 * 1000)
 		throw new HTTPException(400, { message: 'Datos inválidos: fuera del plazo de edición (15 minutos)' });
 	const upd = await orm()
 		.update(postaMensajes)
@@ -45,7 +46,7 @@ export const editarConPlazo = async (
 export const borrarPropio = async (
 	mensajeId: string,
 	userId: string,
-	op: { contexto?: 'posta' | 'directo' | 'grupo'; contextoId?: string; ajeno?: 403 | 404; fisico?: boolean } = {}
+	op: { contexto?: 'posta' | 'directo' | 'grupo'; contextoId?: string; ajeno?: 403 | 404; fisico?: boolean; admin?: boolean } = {}
 ): Promise<void> => {
 	const f = await orm().select().from(postaMensajes).where(eq(postaMensajes.id, mensajeId)).limit(1);
 	const m = f[0];
@@ -53,7 +54,8 @@ export const borrarPropio = async (
 	if (!m || m.deletedAt) throw new HTTPException(404, { message: 'No encontrado' });
 	if (op.contexto && m.contextoTipo !== op.contexto) throw new HTTPException(404, { message: 'No encontrado' });
 	if (op.contextoId && m.contextoId !== op.contextoId) throw new HTTPException(404, { message: 'No encontrado' });
-	if (m.authorId !== userId) throw new HTTPException(codigo, { message: codigo === 404 ? 'No encontrado' : 'Prohibido' });
+	// Moderación (admin): borra ajeno; el resto solo lo propio.
+	if (m.authorId !== userId && !op.admin) throw new HTTPException(codigo, { message: codigo === 404 ? 'No encontrado' : 'Prohibido' });
 	if (op.fisico)
 		await orm().delete(postaMensajes).where(eq(postaMensajes.id, mensajeId));
 	else

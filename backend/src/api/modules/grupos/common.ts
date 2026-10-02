@@ -122,9 +122,6 @@ export type EstadoMiembro = 'activo' | 'invitado' | 'solicitud';
 // Propósito: único chequeo de permiso del grupo. El admin del sitio puede todo;
 // el miembro activo puede publicar si es owner/admin (GRUP-03 lo usa), y solo
 // owner/admin gestiona miembros. Sin fila activa, nada.
-// SOC-02 no existe: no hay tabla de bloqueos; cuando exista, acá se rechaza
-// solicitar/invitar de bloqueados. TODO(SOC-02): filtrar bloqueados acá.
-// SOC-06 no existe: sin notificaciones; el cambio de estado se lee por API. TODO(SOC-06): notificar.
 export async function puedeActuarComo(
 	userId: string,
 	grupoId: string,
@@ -209,8 +206,17 @@ export async function unirseGrupo(grupoId: string, userId: string, visibilidad: 
 }
 
 // Propósito: pedir entrar; crea fila en estado solicitud. Repetir es 409.
+// Bloqueo con la gestión (owner/admin) → 404 sin oráculo: nadie enumera grupos.
 export async function solicitarEntrar(grupoId: string, userId: string): Promise<void> {
 	if (await filaDe(grupoId, userId)) throw new HTTPException(409, { message: 'Ya tenés un vínculo con este grupo' });
+	const { bloqueadoEntre } = await import('../social/common.ts');
+	const gestores = await orm()
+		.select({ userId: grupoMiembros.userId })
+		.from(grupoMiembros)
+		.where(and(eq(grupoMiembros.grupoId, grupoId), eq(grupoMiembros.estado, 'activo'), sql`rol IN ('owner','admin')`));
+	for (const g of gestores) {
+		if (await bloqueadoEntre(g.userId, userId)) throw new HTTPException(404, { message: 'No encontrado' });
+	}
 	await orm().insert(grupoMiembros).values({ grupoId, userId, rol: 'miembro', estado: 'solicitud' });
 }
 

@@ -1577,8 +1577,8 @@ async function autorDePosta(id: string): Promise<string | null> {
 }
 
 // Chat: lista paginada (más nuevos al final; limit/offset cargan hacia atrás).
-// SOC-02: bloqueado → 404. Cabecera política: los mensajes son públicos para
-// quien ve la posta; MOD-02/SOC-05 no existen → ocultar ajeno queda TODO.
+// Bloqueado con el autor → 404 sin oráculo. Los mensajes son públicos para
+// quien ve la posta.
 export async function listarMensajes(
 	id: string,
 	userId: string | null = null,
@@ -1664,8 +1664,7 @@ export async function crearMensaje(
 }
 
 // Edita el propio mensaje dentro de los 15 minutos; ajeno → 403 (sin oráculo:
-// el recurso es público para quien ve la posta). MOD-02 no existe → editar
-// ajeno por moderación queda TODO.
+// el recurso es público para quien ve la posta). El admin modera sin plazo.
 export async function editarMensaje(
 	userId: string,
 	id: string,
@@ -1673,15 +1672,18 @@ export async function editarMensaje(
 	cuerpoRaw: string
 ): Promise<Record<string, unknown>> {
 	await exigirVisible(id);
-	// Política única (mensajeria.ts): 15 minutos, ajeno 403 en contexto público.
-	return editarConPlazo(mensajeId, userId, cuerpoRaw, { contexto: 'posta', contextoId: id, ajeno: 403 });
+	const { usuarioEsAdmin } = await import('../../middleware/auth.ts');
+	const admin = await usuarioEsAdmin(userId).catch(() => false);
+	return editarConPlazo(mensajeId, userId, cuerpoRaw, { contexto: 'posta', contextoId: id, ajeno: 403, admin });
 }
 
 // Borra el propio mensaje (baja física: sin columnas de borrado en el schema);
-// ajeno → 403. MOD-02/SOC-05 no existen → ocultar ajeno queda TODO.
+// ajeno → 403, salvo admin que modera.
 export async function borrarMensaje(userId: string, id: string, mensajeId: string): Promise<void> {
 	await exigirVisible(id);
-	return borrarPropio(mensajeId, userId, { contexto: 'posta', contextoId: id, ajeno: 403, fisico: true });
+	const { usuarioEsAdmin } = await import('../../middleware/auth.ts');
+	const admin = await usuarioEsAdmin(userId).catch(() => false);
+	return borrarPropio(mensajeId, userId, { contexto: 'posta', contextoId: id, ajeno: 403, fisico: true, admin });
 }
 
 // Fija el encuentro (solo participantes): items date+attribute y constancia en el chat.
