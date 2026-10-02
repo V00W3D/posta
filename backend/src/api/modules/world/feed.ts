@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { buscarPostas } from '../../../modules/postas/services/buscar.ts';
-import { usuarioOpcional } from '../../../modules/auth/guard.ts';
+import { usuarioOpcional } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract, OffsetPage } from '../../contract.ts';
 

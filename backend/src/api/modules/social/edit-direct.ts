@@ -6,7 +6,7 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { CrearMensajeInput } from 'posta-shared';
-import { exigirOrigen, requerirSesion } from '../../../modules/auth/guard.ts';
+import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
 import { editarDirecto } from '../../../modules/social/directos.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';

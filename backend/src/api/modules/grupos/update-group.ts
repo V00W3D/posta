@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, requerirSesion } from '../../../modules/auth/guard.ts';
+import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
 import { editarGrupo, grupoIdPorSlug, grupoPublico, puedeEditarGrupo } from '../../../modules/grupos/service.ts';
 import { isAdmin } from './group-context.ts';
 import { defineEndpoint } from '../../mount.ts';

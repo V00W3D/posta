@@ -8,7 +8,7 @@ import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../config/pgsql.ts';
 import { grupoMiembros } from '../../../schema.ts';
-import { exigirOrigen, requerirSesion } from '../../../modules/auth/guard.ts';
+import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
 import { bajaGrupo, grupoIdPorSlug } from '../../../modules/grupos/service.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';

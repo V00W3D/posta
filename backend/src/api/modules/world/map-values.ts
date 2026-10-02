@@ -4,7 +4,7 @@
 // MAIN OPERATION: mapValues is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { limitar } from '../../../modules/auth/services/limites.ts';
+import { limitar } from '../../middleware/limits.ts';
 import { valoresDelMapa } from '../../../modules/world/atributos.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';

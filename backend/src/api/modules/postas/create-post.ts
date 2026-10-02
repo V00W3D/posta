@@ -8,8 +8,8 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { CrearPostaInput } from 'posta-shared';
-import { exigirOrigen, requerirSesion } from '../../../modules/auth/guard.ts';
-import { limitar } from '../../../modules/auth/services/limites.ts';
+import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
+import { limitar } from '../../middleware/limits.ts';
 import { crearPosta } from '../../../modules/postas/services/store.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';

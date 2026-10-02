@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, ipDe, requerirRol } from '../../../modules/auth/guard.ts';
+import { exigirOrigen, ipDe, requerirRol } from '../../middleware/auth.ts';
 import { levantarSuspension } from '../../../modules/admin/services/moderacion.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';

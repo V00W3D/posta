@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { UsernameSchema } from 'posta-shared';
-import { usuarioOpcional } from '../../../modules/auth/guard.ts';
+import { usuarioOpcional } from '../../middleware/auth.ts';
 import { contarRed } from '../../../modules/social/vinculos.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';

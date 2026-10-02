@@ -4,7 +4,7 @@
 // MAIN OPERATION: listMessages is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { requerirSesion } from '../../../modules/auth/guard.ts';
+import { requerirSesion } from '../../middleware/auth.ts';
 import { listarMensajes } from '../../../modules/postas/services/mensajes.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';

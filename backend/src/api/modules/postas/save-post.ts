@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, requerirSesion } from '../../../modules/auth/guard.ts';
+import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
 import { guardarPosta } from '../../../modules/postas/services/guardados.ts';
 import { postaActivaPorId } from '../../../modules/postas/services/store.ts';
 import { defineEndpoint } from '../../mount.ts';

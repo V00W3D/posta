@@ -8,7 +8,7 @@ import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../config/pgsql.ts';
 import { userNames } from '../../../schema.ts';
-import { exigirOrigen, requerirSesion } from '../../../modules/auth/guard.ts';
+import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
 import { campo400 } from '../../../modules/world/atributos.ts';
 import { chequearNombres } from '../../../modules/world/controllers.ts';
 import { defineEndpoint } from '../../mount.ts';
