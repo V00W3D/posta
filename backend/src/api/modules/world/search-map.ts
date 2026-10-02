@@ -1,7 +1,7 @@
 // TYPE: Functional
-// ROLE: Endpoints GET /mapa/buscar + /mapa/claves + /mapa/valores.
-// RESPONSIBILITY: Declaring each map-search contract and answering via services.
-// MAIN OPERATION: searchMap (+mapKeys, mapValues) are ready Hono apps.
+// ROLE: Endpoint GET /mapa/buscar (grouped map search by occupant box).
+// RESPONSIBILITY: Declaring its contract and answering via buscarPostas grouped by author.
+// MAIN OPERATION: searchMap is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
 import { and, eq, sql } from 'drizzle-orm';
@@ -10,7 +10,6 @@ import { grupos, parcelas, users } from '../../../schema.ts';
 import { buscarPostas } from '../../../modules/postas/services/buscar.ts';
 import { limitar } from '../../../modules/auth/services/limites.ts';
 import { usuarioOpcional } from '../../../modules/auth/guard.ts';
-import { clavesDelMapa, valoresDelMapa } from '../../../modules/world/atributos.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract, OffsetPage } from '../../contract.ts';
 import { ATRIBUTO_LIMITS, BUSQUEDA_LIMITS, CUENTA_LIMITS } from 'posta-shared';
@@ -147,47 +146,3 @@ export const searchMap = defineEndpoint(SearchMapContract, async (ctx, c) => {
 	c.header('X-Has-More', String(page.offset + page.limit < Number(total)));
 	return { resultados, n_postas: nPostas, n_cajas: resultados.length };
 });
-
-/**
- * The contract removes all doubt: public key catalog with plot counts.
- */
-export const MapKeysContract = {
-	path: '/mapa/claves',
-	method: 'GET',
-	summary: 'List distinct map keys with plot counts.',
-	tags: ['world'],
-	guards: [],
-	I: [],
-	O: v.unknown(),
-	outcomes: { 200: 'OK' },
-	examples: [{ title: 'claves', answers: [], code: 200 }]
-} satisfies Contract;
-
-/**
- * Ready Hono app answering GET /mapa/claves.
- * Mount it with `app.route('/', mapKeys)`.
- */
-export const mapKeys = defineEndpoint(MapKeysContract, async () => clavesDelMapa());
-
-const MapValuesQuery = v.object({ clave: v.pipe(v.string(), v.minLength(1, 'clave: requerida')) });
-
-/**
- * The contract removes all doubt: public values per key (rate-limited).
- */
-export const MapValuesContract = {
-	path: '/mapa/valores',
-	method: 'GET',
-	summary: 'List values with counts for a map key.',
-	tags: ['world'],
-	guards: [limitar('mapa_buscar')],
-	I: [{ from: 'query', schema: MapValuesQuery }],
-	O: v.unknown(),
-	outcomes: { 200: 'OK', 400: 'Datos inválidos', 429: 'Cupo agotado' },
-	examples: [{ title: 'valores', answers: [], code: 200 }]
-} satisfies Contract;
-
-/**
- * Ready Hono app answering GET /mapa/valores.
- * Mount it with `app.route('/', mapValues)`.
- */
-export const mapValues = defineEndpoint(MapValuesContract, async (ctx) => valoresDelMapa(String(ctx.query['clave'])));
