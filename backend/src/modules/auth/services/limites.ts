@@ -6,7 +6,7 @@
 import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { ipDe, usuarioDe } from '../guard.ts';
-import { contadores, memAnotar, memLimpiar, memReset } from '../../../utils/contadores.ts';
+import { contadores, memAnotar, memLimpiar, memReset } from '../../../config/counters.ts';
 
 // Clave de conteo según política: ip, usuario (con fallback a ip) o identificador.
 export type PoliticaPor = 'ip' | 'usuario' | 'identificador';

@@ -6,7 +6,7 @@
 import { Hono } from 'hono';
 import { UsernameSchema } from 'posta-shared';
 import * as v from 'valibot';
-import { handler, paginacion, paginado, PaginacionQuery, UuidParam } from '../../utils/handlers.ts';
+import { handler, paginacion, paginado, PaginacionQuery, UuidParam } from '../../api/validation.ts';
 import { eq, and, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../config/pgsql.ts';

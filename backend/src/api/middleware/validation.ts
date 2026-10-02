@@ -1,0 +1,53 @@
+// TYPE: Functional
+// ROLE: La única validación de entradas por fuente.
+// RESPONSIBILITY: Construir un validador por cada input declarado y leer
+// las fuentes ya validadas, para que mount.ts solo orqueste.
+// MAIN OPERATION: validatorsFor(I) arma middlewares; readInputs(c, I) lee.
+
+import type { Context, MiddlewareHandler } from 'hono';
+import { vValidator } from '@hono/valibot-validator';
+import { badRequestHook, idNotFoundHook } from '../../api/validation.ts';
+import type { ContractInput } from '../contract.ts';
+import type { Ctx } from '../mount.ts';
+
+/**
+ * Hono validator target for each declared source.
+ * Params fail with 404 without oracle (same as missing); the rest fail
+ * with 400 carrying the exact field.
+ */
+const targetOf = (from: ContractInput['from']) => {
+	if (from === 'params') return 'param' as const;
+	if (from === 'query') return 'query' as const;
+	if (from === 'body') return 'json' as const;
+	if (from === 'headers') return 'header' as const;
+	return 'cookie' as const;
+};
+
+/**
+ * Builds one validation middleware per declared input.
+ * Each source is checked with its own schema before the function runs,
+ * so body, query and params can never mix or arrive untyped.
+ */
+export const validatorsFor = (I: ContractInput[]): MiddlewareHandler[] =>
+	I.map((input) =>
+		vValidator(
+			targetOf(input.from),
+			input.schema,
+			input.from === 'params' ? idNotFoundHook : badRequestHook(input.from)
+		)
+	);
+
+/**
+ * Reads back every validated source after the middlewares ran.
+ * Undeclared sources stay `{}`: the function cannot see what the contract
+ * did not declare, which is exactly the point of the contract.
+ */
+export const readInputs = async (c: Context, I: ContractInput[]): Promise<Omit<Ctx, 'user' | 'page'>> => {
+	// The source names match the Ctx keys on purpose, so no mapping table is needed.
+	const out: Record<string, Record<string, unknown>> = { params: {}, query: {}, body: {}, headers: {}, cookies: {} };
+	for (const input of I) {
+		// Hono types valid() per literal target; the union needs one cast here.
+		out[input.from] = (await c.req.valid(targetOf(input.from) as never)) as Record<string, unknown>;
+	}
+	return out as unknown as Omit<Ctx, 'user' | 'page'>;
+};

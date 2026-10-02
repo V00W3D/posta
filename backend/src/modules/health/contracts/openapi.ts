@@ -193,6 +193,12 @@ export function openApiDoc(): Record<string, unknown> {
 		},
 		'/openapi.json': {
 			get: { summary: 'Spec OpenAPI', responses: { '200': { description: 'Spec.' } } }
+		},
+		'/api-openapi.json': {
+			get: { summary: 'Spec OpenAPI del patrón nuevo', responses: { '200': { description: 'Spec.' } } }
+		},
+		'/docs': {
+			get: { summary: 'Documentación Scalar', responses: { '200': { description: 'HTML.' } } }
 		}
 	};
 	for (const [method, path, summary] of RUTAS) {

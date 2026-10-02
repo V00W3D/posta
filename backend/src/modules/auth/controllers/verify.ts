@@ -6,7 +6,7 @@
 import { usuarioDe } from '../guard.ts';
 import { VerifyRequestInput, VerifyConfirmInput } from '../contracts/verify.ts';
 import { pedirVerificacion, confirmarVerificacion, type VerifyKind } from '../services/verify.ts';
-import { handler } from '../../../utils/handlers.ts';
+import { handler } from '../../../api/validation.ts';
 
 // Pide el código de verificación para el kind dado; 200 {expires_in_secs}.
 export const verifyRequest = (kind: VerifyKind) =>

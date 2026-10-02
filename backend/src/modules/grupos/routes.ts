@@ -12,7 +12,7 @@ import { Hono } from 'hono';
 import { orm } from '../../config/pgsql.ts';
 import { roles, users } from '../../schema.ts';
 import { exigirOrigen, requerirSesion, usuarioDe } from '../auth/guard.ts';
-import { handler } from '../../utils/handlers.ts';
+import { handler } from '../../api/validation.ts';
 import { bajaGrupo, crearGrupo, editarGrupo, grupoIdPorSlug, grupoPublico, puedeEditarGrupo } from './service.ts';
 import {
 	aceptarMiembro,

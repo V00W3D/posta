@@ -8,7 +8,7 @@ import { HTTPException } from 'hono/http-exception';
 import { clearSessionCookie, usuarioDe } from '../guard.ts';
 import { listarSesiones, revocarFamiliaAjena, revocarTodasMenos } from '../services/sesiones.ts';
 import { revocarFamilia } from '../services/tokens.ts';
-import { handler } from '../../../utils/handlers.ts';
+import { handler } from '../../../api/validation.ts';
 
 // Lista las familias session vigentes del usuario (la actual marcada).
 export const sesionesListarHandler = handler({

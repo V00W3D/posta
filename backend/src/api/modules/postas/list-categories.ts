@@ -6,10 +6,10 @@
 
 import * as v from 'valibot';
 import { asc, eq } from 'drizzle-orm';
-import { orm } from '../config/pgsql.ts';
-import { categorias } from '../schema.ts';
-import { defineEndpoint } from './mount.ts';
-import type { Contract } from './contract.ts';
+import { orm } from '../../../config/pgsql.ts';
+import { categorias } from '../../../schema.ts';
+import { defineEndpoint } from '../../mount.ts';
+import type { Contract } from '../../contract.ts';
 
 /** A single catalog category as returned by the GET. */
 const CategoryOutput = v.object({

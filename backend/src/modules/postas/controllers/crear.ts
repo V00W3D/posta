@@ -5,9 +5,9 @@
 
 import { usuarioDe } from '../../auth/guard.ts';
 import { CrearPostaInput } from 'posta-shared';
-import { idempotente, huellaDe } from '../../../utils/idempotencia.ts';
+import { idempotente, huellaDe } from '../../../api/idempotency.ts';
 import { publicarPosta } from '../services/crear.ts';
-import { handler } from '../../../utils/handlers.ts';
+import { handler } from '../../../api/validation.ts';
 
 // precio/lugar/flex_price/disponible/grupo_slug no están en el esquema shared (límite: solo backend): se leen del crudo.
 function extraPrecioLugar(raw: unknown): Record<string, unknown> {

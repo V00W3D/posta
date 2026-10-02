@@ -18,7 +18,7 @@ import { guardarHandler, guardadosListarHandler, quitarGuardadoHandler } from '.
 import { reportarHandler } from './controllers/reportes.ts';
 import { crearReporteHandler } from './controllers/reportes-nuevo.ts';
 import { adherirHandler, quitarAdhesionHandler } from './controllers/adhesiones.ts';
-import { listCategories } from '../../api/list-categories.ts';
+import { listCategories } from '../../api/modules/postas/list-categories.ts';
 import { plantillaHandler } from './controllers/plantilla.ts';
 import { zonasHandler } from './controllers/zonas.ts';
 import { zonaVerificarHandler } from './controllers/zona-verificar.ts';

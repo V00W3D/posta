@@ -11,7 +11,7 @@ import {
 	huellaDe,
 	idemBuscarAsync,
 	idemGuardarAsync
-} from '../utils/idempotencia.ts';
+} from '../api/idempotency.ts';
 
 /**
  * Runs produce() once per key and replays the stored answer on retry.

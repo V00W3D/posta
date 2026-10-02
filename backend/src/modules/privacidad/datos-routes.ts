@@ -4,7 +4,7 @@
 // MAIN OPERATION: datosPedirHandler pide con contraseña (403/429); datosDescargarHandler sirve el JSON una sola vez (404 ajeno o reusado).
 
 import * as v from 'valibot';
-import { handler } from '../../utils/handlers.ts';
+import { handler } from '../../api/validation.ts';
 import { usuarioDe } from '../auth/guard.ts';
 import { descargarDatos, pedirDatos } from './datos.ts';
 

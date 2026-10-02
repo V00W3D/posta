@@ -8,7 +8,7 @@ import { safeParse as safeParseZona } from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { ZonaQuery } from '../contracts/zona.ts';
 import { verificarZona } from '../services/zona.ts';
-import { handler } from '../../../utils/handlers.ts';
+import { handler } from '../../../api/validation.ts';
 
 // La query viaja como strings: presencia validada acá, rango con ZonaQuery (400 con campo).
 const ZonaQueryStr = v.object({ lat: v.string(), lng: v.string() });

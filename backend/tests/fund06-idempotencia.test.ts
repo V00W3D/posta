@@ -2,8 +2,8 @@
 // TYPE: Functional — aceptación contra DB real (gated por TEST_PG_DB).
 import { describe, test, expect } from 'bun:test';
 import { req, HAS_DB, sufijo, registrar, loguear, _resetRateLimits } from './helpers.ts';
-import { _resetIdem } from '../src/utils/idempotencia.ts';
-import { resetContadores } from '../src/utils/contadores.ts';
+import { _resetIdem } from '../src/api/idempotency.ts';
+import { resetContadores } from '../src/config/counters.ts';
 
 const gate = HAS_DB ? test : test.skip;
 

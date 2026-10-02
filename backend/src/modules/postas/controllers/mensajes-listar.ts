@@ -5,7 +5,7 @@
 
 import { listarMensajes } from '../services/mensajes.ts';
 import { usuarioOpcional } from '../../auth/guard.ts';
-import { handler, PaginacionQuery, paginacion, paginado, UuidParam } from '../../../utils/handlers.ts';
+import { handler, PaginacionQuery, paginacion, paginado, UuidParam } from '../../../api/validation.ts';
 
 export const mensajesListarHandler = handler({
 	params: UuidParam,

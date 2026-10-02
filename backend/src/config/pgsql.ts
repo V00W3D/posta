@@ -30,11 +30,13 @@ export function orm(): Db {
 	return ormDb;
 }
 
-/** Cierra el pool (tests). */
+/** Cierra el pool (tests). Con timeout: un LISTEN permanente (eventos) no puede frenar el cierre. */
 export async function closePool(): Promise<void> {
 	if (sql) {
-		await sql.end();
+		const vivo = sql;
 		sql = undefined;
 		ormDb = undefined;
+		// postgres.js espera conexiones reservadas (LISTEN); 2 s y se fuerza.
+		await vivo.end({ timeout: 2 }).catch(() => undefined);
 	}
 }

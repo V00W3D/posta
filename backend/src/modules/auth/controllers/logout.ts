@@ -6,7 +6,7 @@
 import { log } from '../../../config/logger.ts';
 import { clearSessionCookie, rawSessionCookie, ipDe } from '../guard.ts';
 import { buscarSesionCruda, revocarFamilia } from '../services/tokens.ts';
-import { handler } from '../../../utils/handlers.ts';
+import { handler } from '../../../api/validation.ts';
 
 // Cierra la sesión revocando su familia si hay cookie válida; sin cookie,
 // vencida o revocada también responde 200 {revoked:true} y limpia la cookie.

@@ -7,7 +7,7 @@ import { RegisterInput, normalizarRegister } from '../contracts/register.ts';
 import { registrar } from '../services/register.ts';
 import { abrirSesion } from '../services/login.ts';
 import { setSessionCookie, ipDe } from '../guard.ts';
-import { handler } from '../../../utils/handlers.ts';
+import { handler } from '../../../api/validation.ts';
 
 // Canónica AUTH-01: misma validación y transacción usuario+parcela que
 // /register (vía registrar), pero además abre sesión. 201 con el usuario

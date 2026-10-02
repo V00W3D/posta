@@ -9,9 +9,9 @@ import {
 	usarContadores,
 	resetContadores,
 	type Contadores
-} from '../src/utils/contadores.ts';
+} from '../src/config/counters.ts';
 import { anotarAsync, limpiarAsync, POLITICAS } from '../src/modules/auth/services/limites.ts';
-import { idemBuscarAsync, idemGuardarAsync } from '../src/utils/idempotencia.ts';
+import { idemBuscarAsync, idemGuardarAsync } from '../src/api/idempotency.ts';
 import { HAS_DB } from './helpers.ts';
 
 afterEach(async () => {

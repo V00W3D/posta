@@ -8,7 +8,7 @@ import { usuarioDe, ipDe } from '../../auth/guard.ts';
 import { cambiarEstadoReporte, listarReportes, obtenerReportePorId } from '../../postas/services/reportes.ts';
 import { actuar, esAccionMod } from '../services/moderacion.ts';
 import { auditar } from '../services/auditoria.ts';
-import { handler, paginacion, paginado, UuidParam } from '../../../utils/handlers.ts';
+import { handler, paginacion, paginado, UuidParam } from '../../../api/validation.ts';
 
 // GET /admin/reportes: lista paginada con posta+reportero (X-Total-Count/X-Has-More).
 // ?estado filtra (pendiente|revisado|descartado); inválido es 400 con campo.

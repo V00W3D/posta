@@ -9,8 +9,8 @@ import {
 	PaginacionQuery,
 	paginacion,
 	paginado
-} from '../src/utils/handlers.ts';
-import { idempotente, _resetIdem } from '../src/utils/idempotencia.ts';
+} from '../src/api/validation.ts';
+import { idempotente, _resetIdem } from '../src/api/idempotency.ts';
 
 const HAS_DB = Boolean(process.env.TEST_PG_DB);
 const gate = HAS_DB ? test : test.skip;

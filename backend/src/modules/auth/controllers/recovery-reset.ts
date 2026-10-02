@@ -5,7 +5,7 @@
 
 import { RecoveryResetInput } from '../contracts/recovery.ts';
 import { resetearRecovery } from '../services/recovery.ts';
-import { handler } from '../../../utils/handlers.ts';
+import { handler } from '../../../api/validation.ts';
 
 export const recoveryResetHandler = handler({
 	body: RecoveryResetInput,

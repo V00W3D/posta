@@ -6,7 +6,7 @@
 import { usuarioDe } from '../../auth/guard.ts';
 import { EditarPostaInput } from 'posta-shared';
 import { editarPosta } from '../services/editar.ts';
-import { handler, UuidParam } from '../../../utils/handlers.ts';
+import { handler, UuidParam } from '../../../api/validation.ts';
 
 // Edita la posta (la autoría la exige el guard único: ajena es 403).
 // El esquema shared ya valida precio/lugar/disponibilidad/estilo (mismo alta).

@@ -6,7 +6,7 @@
 import { setSessionCookie, ipDe } from '../guard.ts';
 import { LoginInput } from '../contracts/login.ts';
 import { abrirSesion } from '../services/login.ts';
-import { handler } from '../../../utils/handlers.ts';
+import { handler } from '../../../api/validation.ts';
 
 // Abre la sesión única y la deja en la cookie posta_sid; el body no trae ningún token.
 export const loginHandler = handler({

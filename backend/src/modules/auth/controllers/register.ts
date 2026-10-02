@@ -5,8 +5,8 @@
 
 import { RegisterInput } from '../contracts/register.ts';
 import { registrar } from '../services/register.ts';
-import { idempotente, huellaDe } from '../../../utils/idempotencia.ts';
-import { handler } from '../../../utils/handlers.ts';
+import { idempotente, huellaDe } from '../../../api/idempotency.ts';
+import { handler } from '../../../api/validation.ts';
 
 // Crea la cuenta (sin sesión); 201 {user_id} + Location: /admin/users/{id}.
 // Idempotency-Key uuid v4 opcional (FUND-03): el reintento con la misma key

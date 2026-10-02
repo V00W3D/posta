@@ -4,7 +4,7 @@
 // MAIN OPERATION: compartirHandler sirve la tarjeta (la ruta la pone routes.ts).
 
 import { postaDetallePorId } from '../services/store.ts';
-import { handler, UuidParam } from '../../../utils/handlers.ts';
+import { handler, UuidParam } from '../../../api/validation.ts';
 
 // Escapa texto para atributo/contenido HTML (la tarjeta refleja título y cuerpo del autor).
 function esc(s: string): string {

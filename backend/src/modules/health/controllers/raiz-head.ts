@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Responder HEAD / con 200 vacío y Cache-Control: no-store.
 // MAIN OPERATION: raizHeadHandler responde HEAD vacío (la ruta la pone routes.ts).
 
-import { handler } from '../../../utils/handlers.ts';
+import { handler } from '../../../api/validation.ts';
 
 export const raizHeadHandler = handler({
 	handler: (c) => {

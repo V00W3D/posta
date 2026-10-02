@@ -7,7 +7,7 @@ import * as v from 'valibot';
 import { desactivarCategoria } from '../services/categorias.ts';
 import { usuarioDe, ipDe } from '../../auth/guard.ts';
 import { auditar } from '../services/auditoria.ts';
-import { handler } from '../../../utils/handlers.ts';
+import { handler } from '../../../api/validation.ts';
 
 const SlugParam = v.object({ slug: v.pipe(v.string(), v.minLength(1)) });
 

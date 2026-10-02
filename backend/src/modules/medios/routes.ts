@@ -12,7 +12,7 @@ import { orm } from '../../config/pgsql.ts';
 import { medios } from '../../schema.ts';
 import { exigirOrigen, requerirSesion, usuarioDe } from '../auth/guard.ts';
 import { limitar } from '../auth/services/limites.ts';
-import { handler, UuidParam } from '../../utils/handlers.ts';
+import { handler, UuidParam } from '../../api/validation.ts';
 import { DIR_MEDIOS, MedioInvalido, procesarMedio } from './service.ts';
 
 const TamanioQuery = v.object({ t: v.optional(v.picklist(['mini'])) });

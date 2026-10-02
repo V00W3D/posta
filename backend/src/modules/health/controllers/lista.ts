@@ -4,7 +4,7 @@
 // MAIN OPERATION: listaHandler responde readiness (la ruta la pone routes.ts).
 
 import { estadoReadiness } from '../services/salud.ts';
-import { handler } from '../../../utils/handlers.ts';
+import { handler } from '../../../api/validation.ts';
 
 export const listaHandler = handler({
 	handler: async (c) => {

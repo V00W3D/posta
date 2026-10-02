@@ -6,7 +6,7 @@
 import { usuarioDe } from '../../auth/guard.ts';
 import { CrearMensajeInput } from 'posta-shared';
 import { borrarMensaje, editarMensaje } from '../services/mensajes.ts';
-import { handler, UuidParam } from '../../../utils/handlers.ts';
+import { handler, UuidParam } from '../../../api/validation.ts';
 import * as v from 'valibot';
 
 const MensajeParam = v.object({ id: UuidParam.entries.id, mensajeId: UuidParam.entries.id });

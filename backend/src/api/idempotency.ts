@@ -6,8 +6,8 @@
 import type { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { createHash } from 'node:crypto';
-import { contadores, memIdemBuscar, memIdemGuardar, memReset } from './contadores.ts';
-import type { IdemGuardada } from './contadores.ts';
+import { contadores, memIdemBuscar, memIdemGuardar, memReset } from '../config/counters.ts';
+import type { IdemGuardada } from '../config/counters.ts';
 
 // Registro en el almacén Contadores con TTL de 24 h (memoria por defecto,
 // PG compartida con CONTADORES=pg: una key guardada por una instancia se

@@ -4,7 +4,7 @@
 // MAIN OPERATION: raizHandler responde liveness (la ruta la pone routes.ts).
 
 import { estadoLiveness } from '../services/salud.ts';
-import { handler } from '../../../utils/handlers.ts';
+import { handler } from '../../../api/validation.ts';
 
 export const raizHandler = handler({
 	handler: (c) => {

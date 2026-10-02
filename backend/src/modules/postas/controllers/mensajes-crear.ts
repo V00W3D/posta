@@ -6,7 +6,7 @@
 import { usuarioDe } from '../../auth/guard.ts';
 import { CrearMensajeInput } from 'posta-shared';
 import { crearMensaje } from '../services/mensajes.ts';
-import { handler, UuidParam } from '../../../utils/handlers.ts';
+import { handler, UuidParam } from '../../../api/validation.ts';
 
 export const mensajesCrearHandler = handler({
 	params: UuidParam,

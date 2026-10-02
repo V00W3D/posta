@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Verificar que dos instancias PG comparten rate-limit e idempotencia.
 // MAIN OPERATION: CA-INFRA-06-01 comparte conteo; CA-INFRA-06-02 reconoce idem-key cross-instancia.
 import { describe, test, expect, afterEach } from 'bun:test';
-import { ContadoresPg } from '../src/utils/contadores.ts';
+import { ContadoresPg } from '../src/config/counters.ts';
 import { POLITICAS } from '../src/modules/auth/services/limites.ts';
 import { HAS_DB } from './helpers.ts';
 

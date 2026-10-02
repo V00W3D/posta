@@ -6,7 +6,7 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { usuarioDe } from '../../auth/guard.ts';
-import { handler, UuidParam } from '../../../utils/handlers.ts';
+import { handler, UuidParam } from '../../../api/validation.ts';
 import { adherir, esMontoAdhesion, esTipoAdhesion, esVerboDeCategoria, quitarAdhesion, TIPOS_ADHESION } from '../services/adhesiones.ts';
 import { postaActivaPorId } from '../services/store.ts';
 

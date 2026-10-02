@@ -7,7 +7,7 @@ import * as v from 'valibot';
 import { and, desc, eq, gte, lte, sql } from 'drizzle-orm';
 import { orm } from '../../../config/pgsql.ts';
 import { auditoria } from '../../../schema.ts';
-import { handler, PaginacionQuery, paginacion, paginado } from '../../../utils/handlers.ts';
+import { handler, PaginacionQuery, paginacion, paginado } from '../../../api/validation.ts';
 
 const FiltrosQuery = v.object({
 	...PaginacionQuery.entries,

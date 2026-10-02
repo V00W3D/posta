@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { listarUsuarios } from '../services/admin.ts';
-import { handler, EntradasPaginacion, paginacion, paginado } from '../../../utils/handlers.ts';
+import { handler, EntradasPaginacion, paginacion, paginado } from '../../../api/validation.ts';
 import { BUSQUEDA_LIMITS } from 'posta-shared';
 
 const AdminUsersQuery = v.object({

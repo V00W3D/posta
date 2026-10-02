@@ -7,7 +7,7 @@ import { usuarioDe, ipDe } from '../../auth/guard.ts';
 import { CambiarRolInput } from '../contracts/admin.ts';
 import { cambiarRol } from '../services/admin.ts';
 import { auditar } from '../services/auditoria.ts';
-import { handler, UuidParam } from '../../../utils/handlers.ts';
+import { handler, UuidParam } from '../../../api/validation.ts';
 
 export const cambiarRolHandler = handler({
 	params: UuidParam,

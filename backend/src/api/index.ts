@@ -6,7 +6,7 @@
 
 import type { Env, Hono } from 'hono';
 import type { Contract } from './contract.ts';
-import { ListCategoriesContract, listCategories } from './list-categories.ts';
+import { ListCategoriesContract, listCategories } from './modules/postas/list-categories.ts';
 
 /** Every migrated endpoint: its contract (for docs) and its app (for mount). */
 export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [{ contract: ListCategoriesContract, app: listCategories }];

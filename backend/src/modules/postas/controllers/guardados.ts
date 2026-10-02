@@ -5,7 +5,7 @@
 
 import { HTTPException } from 'hono/http-exception';
 import { usuarioDe } from '../../auth/guard.ts';
-import { handler, UuidParam, PaginacionQuery, paginacion, paginado } from '../../../utils/handlers.ts';
+import { handler, UuidParam, PaginacionQuery, paginacion, paginado } from '../../../api/validation.ts';
 import { guardarPosta, quitarGuardado } from '../services/guardados.ts';
 import { buscarPostas } from '../services/buscar.ts';
 import { postaActivaPorId } from '../services/store.ts';

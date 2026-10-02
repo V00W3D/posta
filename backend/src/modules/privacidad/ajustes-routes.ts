@@ -8,7 +8,7 @@ import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../config/pgsql.ts';
 import { userAjustes } from '../../schema.ts';
 import { chequearAjustesPatch, ErrorCampo } from 'posta-shared';
-import { handler } from '../../utils/handlers.ts';
+import { handler } from '../../api/validation.ts';
 import { usuarioDe } from '../auth/guard.ts';
 import { leerAjustes } from './ajustes.ts';
 

@@ -7,7 +7,7 @@ import { crearCategoria } from '../services/categorias.ts';
 import { NuevaCategoriaInput } from '../contracts/categorias.ts';
 import { usuarioDe, ipDe } from '../../auth/guard.ts';
 import { auditar } from '../services/auditoria.ts';
-import { handler } from '../../../utils/handlers.ts';
+import { handler } from '../../../api/validation.ts';
 
 export const crearCategoriaHandler = handler({
 		body: NuevaCategoriaInput,

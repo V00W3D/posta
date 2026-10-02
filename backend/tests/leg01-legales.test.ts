@@ -10,7 +10,7 @@ import { req, HAS_DB, sufijo, _resetRateLimits, cookieDe } from './helpers.ts';
 import { orm } from '../src/config/pgsql.ts';
 import { users } from '../src/schema.ts';
 import { LEGALES_VERSION, LEGALES_AVISO } from '../src/modules/legales/contenido.ts';
-import { _resetIdem } from '../src/utils/idempotencia.ts';
+import { _resetIdem } from '../src/api/idempotency.ts';
 
 const gate = HAS_DB ? test : test.skip;
 
