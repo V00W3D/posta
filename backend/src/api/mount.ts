@@ -52,11 +52,14 @@ export type Ctx = {
 export type Out<T = unknown> = T | { status: number; body?: T; headers?: Record<string, string> };
 
 /**
- * Detects the explicit shape (an object with its own `status`).
- * Anything else is plain data, even objects without `status`.
+ * Detects the explicit shape: an object whose `status` is a NUMBER.
+ * Plain data may carry a `status` key too (liveness answers `status:'ok'`),
+ * so only a numeric status counts as explicit. Anything else is plain data.
  */
 const isShaped = <T>(out: Out<T>): out is { status: number; body?: T; headers?: Record<string, string> } =>
-	out !== null && typeof out === 'object' && 'status' in (out as Record<string, unknown>);
+	out !== null &&
+	typeof out === 'object' &&
+	typeof (out as Record<string, unknown>)['status'] === 'number';
 
 /**
  * Self-policing contract (dev/test only): when the contract declares `O`,
