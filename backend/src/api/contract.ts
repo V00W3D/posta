@@ -42,6 +42,11 @@ export type Contract = {
 	guards: MiddlewareHandler[];
 	/** Every input with its source. Empty means nothing enters. */
 	I: ContractInput[];
+	/**
+	 * Idempotent write (POST/PATCH/PUT/DELETE only): declares Idempotency-Key
+	 * handling (uuid v4, 24h, same key + other body → 422) without code.
+	 */
+	idempotent?: boolean;
 	/** Pagination mode (GETs only): offset with total or cursor without. */
 	page?: PageSpec;
 	/** Schema of the 2xx response (documents today, validates tomorrow). */

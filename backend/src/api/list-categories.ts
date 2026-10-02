@@ -24,7 +24,7 @@ const CategoryOutput = v.object({
  * The contract removes all doubt: public (no guards at all), nothing enters
  * (empty I), answers a category array, only 200 is possible.
  */
-const ListCategoriesContract = {
+export const ListCategoriesContract = {
 	path: '/categorias',
 	method: 'GET',
 	summary: 'List the active categories of the catalog.',

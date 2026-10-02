@@ -9,6 +9,9 @@ import { cors } from 'hono/cors';
 import { timeout } from 'hono/timeout';
 // Borde único de errores (onError + notFound de Hono): vive en api/errors.
 import { handleError, handleNotFound } from '../api/errors/on-error.ts';
+import { apiOpenApi } from '../api/openapi.ts';
+import { mountApi } from '../api/index.ts';
+import { apiReference } from '@scalar/hono-api-reference';
 import { loadConfig, isCorsOpen } from './index.ts';
 import { registrar } from './metricas.ts';
 import { healthRoutes } from '../modules/health/routes.ts';
@@ -96,6 +99,14 @@ export function createApp(): Hono<{ Variables: { requestId: string } }> {
 		c.header('Cache-Control', 'no-store');
 		return c.json(openApiDoc());
 	});
+	// Docs vivas del patrón nuevo: se generan de los contratos (api/*) y se
+	// ven en Scalar. Cuando migren todas las rutas, reemplazan a /openapi.json.
+	mountApi(app);
+	app.get('/api-openapi.json', (c) => {
+		c.header('Cache-Control', 'no-store');
+		return c.json(apiOpenApi());
+	});
+	app.get('/docs', apiReference({ spec: { url: '/api-openapi.json' } }));
 
 	app.notFound(handleNotFound);
 

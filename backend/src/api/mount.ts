@@ -5,13 +5,14 @@
 // left: everything the code needs is declared in the contract.
 // MAIN OPERATION: defineEndpoint(contract, fn) answers a ready Hono app.
 
-import { Hono, type Context, type MiddlewareHandler } from 'hono';
+import { Hono, type Context, type Env, type MiddlewareHandler } from 'hono';
 import { vValidator } from '@hono/valibot-validator';
 import { badRequestHook, idNotFoundHook } from '../utils/handlers.ts';
-import { usuarioDe, type AuthUser } from '../modules/auth/guard.ts';
+import { ipDe, usuarioDe, type AuthUser } from '../modules/auth/guard.ts';
 import type { Contract, ContractInput } from './contract.ts';
 import { answer, type Out } from './answer.ts';
 import { normalizeThrow } from './errors/throws.ts';
+import { runIdempotent } from './idem.ts';
 import type { CursorPage, OffsetPage } from './page.ts';
 import { parseCursor, parseOffset } from './page.ts';
 
@@ -107,7 +108,7 @@ const register = (app: Hono, method: string, path: string, handlers: MiddlewareH
 export const defineEndpoint = <T>(
 	contract: Contract,
 	fn: (ctx: Ctx, c: Context) => Out<T> | Promise<Out<T>>
-): Hono => {
+): Hono<Env> => {
 	// A fresh sub-app per endpoint: it owns exactly one route (the contract's).
 	const app = new Hono();
 	// Guards first: no point validating a caller the contract rejects.
@@ -134,7 +135,12 @@ export const defineEndpoint = <T>(
 				: contract.page.kind === 'offset'
 					? parseOffset(raw, contract.page.def, contract.page.max)
 					: parseCursor(raw, contract.page.max);
-			return answer<T>(c, contract, await fn({ ...entered, page, user }, c));
+			const ctx = { ...entered, page, user };
+		 // Idempotent writes replay the stored answer instead of rerunning.
+			// Scope is the caller (or the IP on public ones, same as limits).
+			if (!contract.idempotent) return answer<T>(c, contract, await fn(ctx, c));
+			const owner = user?.userId ?? `ip:${ipDe(c)}`;
+			return runIdempotent(c, owner, entered.body, async () => answer<T>(c, contract, await fn(ctx, c)));
 		} catch (e) {
 			normalizeThrow(e);
 			throw e;

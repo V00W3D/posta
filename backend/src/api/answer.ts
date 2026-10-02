@@ -5,7 +5,10 @@
 // MAIN OPERATION: answer(c, contract, out) responde según la forma.
 
 import type { Context } from 'hono';
+import { HTTPException } from 'hono/http-exception';
+import * as v from 'valibot';
 import type { Contract } from './contract.ts';
+import { env } from '../config/env.ts';
 
 /**
  * What the anonymous function may answer.
@@ -23,6 +26,19 @@ export type Out<T = unknown> = T | { status: number; body?: T; headers?: Record<
 const isShaped = <T>(out: Out<T>): out is { status: number; body?: T; headers?: Record<string, string> } =>
 	out !== null && typeof out === 'object' && 'status' in (out as Record<string, unknown>);
 
+/**
+ * Self-policing contract (dev/test only): when the contract declares `O`,
+ * the plain-data answer is checked against it. A lying endpoint fails fast
+ * with 500 instead of shipping a shape the docs deny. Off in prod for speed.
+ */
+const checkOutput = (contract: Contract, out: unknown): void => {
+	if (!contract.O || env.BUN_MODE === 'prod') return;
+	const r = v.safeParse(contract.O, out);
+	if (!r.success)
+		throw new HTTPException(500, {
+			message: `Contrato roto: ${contract.method} ${contract.path} responde fuera de O (${r.issues.map((i) => i.message).join('; ')})`
+		});
+};
 /**
  * Answers the request from what the function returned.
  * - The contract `cache` always applies when declared (public catalogs).
@@ -43,6 +59,8 @@ export const answer = async <T>(c: Context, contract: Contract, out: Out<T>): Pr
 		return c.json(out.body, out.status as 200);
 	}
 	// Plain data: the happy path. The code comes from the contract, not from the function.
+	// Self-policing: in dev/test the shape is checked against O before answering.
+	checkOutput(contract, out);
 	const code = (contract.codes.find((x) => x >= 200 && x < 300) ?? 200) as 200;
 	return c.json(out as T, code);
 };

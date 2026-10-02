@@ -16,6 +16,8 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 	{ m: 'GET', p: '/lista' },
 	{ m: 'GET', p: '/metricas' },
 	{ m: 'GET', p: '/openapi.json' },
+	{ m: 'GET', p: '/api-openapi.json' },
+	{ m: 'GET', p: '/docs' },
 	{ m: 'POST', p: '/register', publica: true },
 	{ m: 'POST', p: '/auth/register', publica: true }, // AUTH-01: canónica de la card (usuario+parcela+sesión).
 	{ m: 'POST', p: '/login', publica: true }, // alias de compat (canónica: /auth/login).
