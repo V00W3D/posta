@@ -5,8 +5,8 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { borrarDirecto } from './common.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { deleteDirectMessage } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -19,7 +19,7 @@ export const DeleteDirectContract = {
 	method: 'DELETE',
 	summary: 'Delete my direct message.',
 	tags: ['social'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
 	outcomes: { 204: 'Borrado', 401: 'Sin sesión', 404: 'No encontrado' },
 	examples: [{ title: 'borra', answers: null, code: 204 }]
@@ -32,6 +32,6 @@ export const DeleteDirectContract = {
 export const deleteDirect = defineEndpoint(DeleteDirectContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await borrarDirecto(ctx.user.userId, String(ctx.params['id']));
+	await deleteDirectMessage(ctx.user.userId, String(ctx.params['id']));
 	return { status: 204 };
 });

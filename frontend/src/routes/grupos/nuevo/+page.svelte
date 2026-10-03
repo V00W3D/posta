@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component GruposNuevoPage
 	 * @description Crear grupo (UI-24): tarjeta central de 560 px (nombre,
@@ -16,10 +16,10 @@
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Textarea from '$lib/design-system/primitives/Textarea.svelte';
 	import Select from '$lib/design-system/primitives/Select.svelte';
-	import SubirFoto from '$lib/features/medios/SubirFoto.svelte';
+	import SubirFoto from '$lib/features/media/SubirFoto.svelte';
 	import { normalizarSlug, sugerenciaDeError, sugerirSlug, validarSlugGrupo } from '../grupoUi';
-	import Icono from '$lib/design-system/primitives/Icono.svelte';
-	import { CUENTA_LIMITS, GRUPO_LIMITS } from 'posta-shared';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import { ACCOUNT_LIMITS, GROUP_LIMITS } from 'posta-shared';
 
 	let nombre = $state('');
 	let slug = $state('');
@@ -128,7 +128,7 @@
 			class="min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
 			onclick={() => goto('/mapa')}
 		>
-			<Icono nombre="ArrowLeft" /> Cancelar
+			<Icon nombre="ArrowLeft" /> Cancelar
 		</button>
 		<p class="text-caption font-black tracking-widest text-ink-600">CREAR UN GRUPO</p>
 	</div>
@@ -136,7 +136,7 @@
 	{#if creado}
 		<!-- Pantalla de éxito con su parcela. -->
 		<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-6 text-center" aria-label="Grupo creado">
-			<p class="text-6xl" aria-hidden="true"><Icono nombre="Users" tamano={24} /></p>
+			<p class="text-6xl" aria-hidden="true"><Icon nombre="Users" tamano={24} /></p>
 			<h1 class="mt-2 font-display text-2xl font-black text-ink-900">¡Ya tenés tu grupo en el mapa!</h1>
 			<p class="mt-1 text-body text-ink-700">Tu grupo <strong>@{creado.slug}</strong> ya tiene su cubo en la ciudad.</p>
 			{#if creado.plot}
@@ -158,7 +158,7 @@
 			<h1 class="font-display text-2xl font-black text-ink-900">Crear grupo</h1>
 			<p class="mt-1 text-body text-ink-600">Tu comunidad con su propio cubo en el mapa.</p>
 			<form class="mt-4 flex flex-col gap-4" onsubmit={crear}>
-				<Input label="Nombre" bind:value={nombre} placeholder="Ej.: Vecinos del Norte" maxlength={GRUPO_LIMITS.nombre.max} required />
+				<Input label="Nombre" bind:value={nombre} placeholder="Ej.: Vecinos del Norte" maxlength={GROUP_LIMITS.nombre.max} required />
 				<div>
 					<Input
 						label="@slug"
@@ -172,14 +172,14 @@
 					{:else if consultando}
 						<p class="mt-1 text-caption text-ink-600">Buscando…</p>
 					{:else if disponible === true}
-						<p class="mt-1 font-bold text-caption text-brand" role="status"><Icono nombre="Check" /> Disponible</p>
+						<p class="mt-1 font-bold text-caption text-brand" role="status"><Icon nombre="Check" /> Disponible</p>
 					{:else if disponible === false}
 						<p class="mt-1 text-caption text-danger" role="alert">
 							Ocupado. Probá con @{sugerirSlug(slug)}.
 						</p>
 					{/if}
 				</div>
-				<Textarea label="Descripción" bind:value={bio} maxlength={CUENTA_LIMITS.bio.max} rows={3} placeholder="De qué se trata el grupo…" />
+				<Textarea label="Descripción" bind:value={bio} maxlength={ACCOUNT_LIMITS.bio.max} rows={3} placeholder="De qué se trata el grupo…" />
 				<div>
 					<span class="mb-1 block text-body font-bold text-ink-900" id="foto-label">Foto</span>
 					<SubirFoto value={foto} onchange={(u) => (foto = u)} />

@@ -1,34 +1,34 @@
 // TYPE: Functional
 // ROLE: Lectura única de ajustes de privacidad y avisos (PRIV-02).
 // RESPONSIBILITY: Leer user_ajustes por una sola función con defaults si falta la fila.
-// MAIN OPERATION: leerAjustes devuelve Ajustes fusionados; nadie lee el jsonb por su cuenta.
+// MAIN OPERATION: fetchSettings devuelve Ajustes fusionados; nadie lee el jsonb por su cuenta.
 
 import { eq } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
-import { userAjustes } from '../../../schema.ts';
-import { AJUSTES_DEFAULT, conDefaults, type Ajustes } from 'posta-shared';
+import { userSettings } from '../../../schema.ts';
+import { SETTINGS_DEFAULT, withDefaults, type Settings } from 'posta-shared';
 
 // Propósito: una sola lectura para servicios (seguir, mensajes, buscar, crear, avisos).
 // Si falla, devuelve defaults (fila ausente = defaults).
-export const leerAjustes = async (userId: string): Promise<Ajustes> => {
+export const fetchSettings = async (userId: string): Promise<Settings> => {
 	try {
-		const filas = await orm().select({ valores: userAjustes.valores }).from(userAjustes).where(eq(userAjustes.userId, userId)).limit(1);
-		if (!filas[0]) return structuredClone(AJUSTES_DEFAULT);
-		return conDefaults(filas[0].valores as unknown);
+		const rows = await orm().select({ values: userSettings.valores }).from(userSettings).where(eq(userSettings.userId, userId)).limit(1);
+		if (!rows[0]) return structuredClone(SETTINGS_DEFAULT);
+		return withDefaults(rows[0].values as unknown);
 	} catch {
-		return structuredClone(AJUSTES_DEFAULT);
+		return structuredClone(SETTINGS_DEFAULT);
 	}
 }
 
 /** Mapa de ajustes por lote (evita N+1 en listados). */
-export const leerAjustesDe = async (ids: string[]): Promise<Map<string, Ajustes>> => {
-	const out = new Map<string, Ajustes>();
+export const fetchSettingsFor = async (ids: string[]): Promise<Map<string, Settings>> => {
+	const out = new Map<string, Settings>();
 	if (!ids.length) return out;
 	try {
 		const { inArray } = await import('drizzle-orm');
-		const filas = await orm().select({ userId: userAjustes.userId, valores: userAjustes.valores }).from(userAjustes).where(inArray(userAjustes.userId, ids));
-		for (const f of filas) out.set(f.userId, conDefaults(f.valores as unknown));
+		const rows = await orm().select({ userId: userSettings.userId, values: userSettings.valores }).from(userSettings).where(inArray(userSettings.userId, ids));
+		for (const entry of rows) out.set(entry.userId, withDefaults(entry.values as unknown));
 	} catch { /* defaults abajo */ }
-	for (const id of ids) if (!out.has(id)) out.set(id, structuredClone(AJUSTES_DEFAULT));
+	for (const id of ids) if (!out.has(id)) out.set(id, structuredClone(SETTINGS_DEFAULT));
 	return out;
 }

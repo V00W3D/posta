@@ -13,9 +13,9 @@ export type CajaPantalla = {
 }
 
 /** Propósito: click en terreno = la caja superior bajo el punto. Qué falla si: abre otro terreno. Efecto: username o null. */
-export const golpear = (cajas: CajaPantalla[], px: number, py: number): string | null => {
-	for (let i = cajas.length - 1; i >= 0; i--) {
-		const c = cajas[i];
+export const golpear = (boxes: CajaPantalla[], px: number, py: number): string | null => {
+	for (let i = boxes.length - 1; i >= 0; i--) {
+		const c = boxes[i];
 		if (px >= c.x && px <= c.x + c.w && py >= c.y && py <= c.y + c.h) return c.username;
 	}
 	return null;

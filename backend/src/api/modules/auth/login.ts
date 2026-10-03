@@ -5,10 +5,10 @@
 // MAIN OPERATION: login (+ loginAlias) are ready Hono apps.
 
 import * as v from 'valibot';
-import { CUENTA_LIMITS } from 'posta-shared';
-import { exigirOrigen, setSessionCookie, ipDe } from '../../middleware/auth.ts';
-import { limitar } from '../../middleware/limits.ts';
-import { abrirSesion } from './common.ts';
+import { ACCOUNT_LIMITS } from 'posta-shared';
+import { enforceOrigin, setSessionCookie, ipOf } from '../../middleware/auth.ts';
+import { limit } from '../../middleware/limits.ts';
+import { openSession } from './common.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
 import type { Context } from 'hono';
 import type { Contract } from '../../contract.ts';
@@ -18,7 +18,7 @@ export const LoginInput = v.object({
 	identifier: v.pipe(
 		v.string(),
 		v.minLength(1, 'la identidad no puede estar vacía'),
-		v.maxLength(CUENTA_LIMITS.email.max, 'la identidad no puede estar vacía')
+		v.maxLength(ACCOUNT_LIMITS.email.max, 'la identidad no puede estar vacía')
 	),
 	password: v.pipe(v.string(), v.minLength(1, 'la clave no puede estar vacía')),
 	recordarme: v.optional(v.boolean(), false)
@@ -35,7 +35,7 @@ export const LoginContract = {
 	method: 'POST',
 	summary: 'Open a session as an existing user.',
 	tags: ['auth'],
-	guards: [exigirOrigen, limitar('login')],
+	guards: [enforceOrigin, limit('login')],
 	I: [{ from: 'body', schema: LoginInput }],
 	O: v.looseObject({ user_id: v.string(), username: v.string() }),
 	outcomes: {
@@ -68,23 +68,23 @@ export const LoginAliasContract = {
  */
 export const runLogin = async (ctx: Ctx, c: Context): Promise<Record<string, unknown>> => {
 	const body = ctx.body as { identifier: string; password: string; recordarme?: boolean };
-	const out = await abrirSesion(
+	const out = await openSession(
 		body.identifier,
 		body.password,
 		c.req.header('user-agent') ?? '',
-		ipDe(c),
+		ipOf(c),
 		body.recordarme ?? false
 	);
-	setSessionCookie(c, out.crudo, out.persistente);
+	setSessionCookie(c, out.raw, out.persistente);
 	return {
 		user_id: out.userId,
 		username: out.username,
 		tipo_cuenta: out.tipoCuenta,
 		rol: out.rol,
-		email_verificado: out.emailVerificado,
-		terminos_aceptados: out.terminosAceptados,
+		email_verificado: out.emailVerified,
+		terminos_aceptados: out.termsAccepted,
 		terminos_version: out.terminosVersion,
-		...(out.restaurada ? { restaurada: true } : {})
+		...(out.restored ? { restaurada: true } : {})
 	};
 };
 

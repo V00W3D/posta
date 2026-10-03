@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Filtrar por categoría, ordenar y recortar las que vencen.
 // MAIN OPERATION: filtrarGuardados + ordenarGuardados + vencenPronto.
 
-import { porVencer, type Posta } from '$lib/domain/posta';
+import { porVencer, type Post } from '$lib/domain/post';
 
 export type OrdenGuardados = 'recientes' | 'vencen-pronto';
 
@@ -11,9 +11,9 @@ export type OrdenGuardados = 'recientes' | 'vencen-pronto';
 export const DESHACER_MS = 5000;
 
 /** Filtra por categoría; 'todas' (o vacía) no filtra. Puro y testeable. */
-export const filtrarGuardados = (lista: Posta[], categoria: string): Posta[] => {
-	if (!categoria || categoria === 'todas') return [...lista];
-	return lista.filter((p) => p.categoria === categoria);
+export const filtrarGuardados = (list: Post[], category: string): Post[] => {
+	if (!category || category === 'todas') return [...list];
+	return list.filter((p) => p.categoria === category);
 }
 
 /**
@@ -21,9 +21,9 @@ export const filtrarGuardados = (lista: Posta[], categoria: string): Posta[] => 
  * devuelve recientes primero); `vencen-pronto` sube las que vencen en
  * menos de 3 días, por fecha de expiración ascendente.
  */
-export const ordenarGuardados = (lista: Posta[], orden: OrdenGuardados): Posta[] => {
-	if (orden !== 'vencen-pronto') return [...lista];
-	return [...lista].sort((a, b) => {
+export const ordenarGuardados = (list: Post[], sort: OrdenGuardados): Post[] => {
+	if (sort !== 'vencen-pronto') return [...list];
+	return [...list].sort((a, b) => {
 		const pa = porVencer(a) ? 0 : 1;
 		const pb = porVencer(b) ? 0 : 1;
 		if (pa !== pb) return pa - pb;
@@ -35,21 +35,21 @@ export const ordenarGuardados = (lista: Posta[], orden: OrdenGuardados): Posta[]
 }
 
 /** Guardadas que vencen en menos de 3 días (columna CD "Vencen pronto"). */
-export const vencenPronto = (lista: Posta[]): Posta[] => {
-	return lista.filter((p) => porVencer(p));
+export const vencenPronto = (list: Post[]): Post[] => {
+	return list.filter((p) => porVencer(p));
 }
 
 /** Saca una quitada de la lista y devuelve su índice (-1 si no estaba). Puro y testeable. */
-export const quitarDeLista = (lista: Posta[], id: string): { resto: Posta[]; indice: number } => {
-	const indice = lista.findIndex((x) => x.id === id);
-	if (indice < 0) return { resto: [...lista], indice: -1 };
-	return { resto: lista.filter((x) => x.id !== id), indice };
+export const quitarDeLista = (list: Post[], id: string): { resto: Post[]; indice: number } => {
+	const indice = list.findIndex((x) => x.id === id);
+	if (indice < 0) return { resto: [...list], indice: -1 };
+	return { resto: list.filter((x) => x.id !== id), indice };
 }
 
 /** Repone una posta en su posición original (Deshacer). Puro y testeable. */
-export const reponerEnIndice = (lista: Posta[], posta: Posta, indice: number): Posta[] => {
-	const copia = [...lista];
-	copia.splice(Math.min(Math.max(indice, 0), copia.length), 0, posta);
+export const reponerEnIndice = (list: Post[], post: Post, indice: number): Post[] => {
+	const copia = [...list];
+	copia.splice(Math.min(Math.max(indice, 0), copia.length), 0, post);
 	return copia;
 }
 
@@ -58,6 +58,6 @@ export const reponerEnIndice = (lista: Posta[], posta: Posta, indice: number): P
  * no visible no llega del GET /cuenta/guardados; la que llega marcada como
  * no disponible se pinta gris con Quitar en vez de papelito.
  */
-export const esGris = (p: Posta): boolean => {
+export const esGris = (p: Post): boolean => {
 	return p.disponible === false;
 }

@@ -5,7 +5,7 @@
 	import { page } from '$app/state';
 	import { session } from '$lib/stores/session.svelte';
 	import { exigeTerminos, urlAceptacionTerminos } from '$lib/features/legales/terminos';
-	import { avisos } from '$lib/stores/avisos.svelte';
+	import { avisos } from '$lib/stores/notifications.svelte';
 	import '../app.css';
 	import Shell from '$lib/features/nav/Shell.svelte';
 	import ToastContainer from '$lib/design-system/primitives/ToastContainer.svelte';

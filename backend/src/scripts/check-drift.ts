@@ -16,96 +16,96 @@ import { PgTable } from 'drizzle-orm/pg-core';
 const TMP_DB = 'posta_drift_tmp';
 
 // URL base (misma fuente que el pool: env.ts, por partes).
-const urlBase = (): string => {
+const baseUrl = (): string => {
 	const pass = env.PG_PASS ? `:${encodeURIComponent(env.PG_PASS)}` : '';
 	return `postgres://${encodeURIComponent(env.PG_USER)}${pass}@${env.PG_HOST}:${env.PG_PORT}`;
 }
 
 // Normaliza tipos SQL para comparar lo declarado con information_schema.
-const normalizar = (tipo: string): string => {
+const normalize = (tipo: string): string => {
 	return tipo.toLowerCase().replace(/\(\d+(,\d+)?\)/g, '').replace(/\s+/g, ' ').trim();
 }
 
 // Declarado en schema.ts: tabla → (columna → tipo).
-const declarado = (): Map<string, Map<string, string>> => {
-	const tablas = new Map<string, Map<string, string>>();
+const declared = (): Map<string, Map<string, string>> => {
+	const tables = new Map<string, Map<string, string>>();
 	for (const valor of Object.values(schema)) {
 		if (!is(valor, PgTable)) continue;
 		const cfg = getTableConfig(valor);
-		const columnas = new Map<string, string>();
+		const columns = new Map<string, string>();
 		for (const col of Object.values(cfg.columns)) {
-			columnas.set(col.name, normalizar(col.getSQLType()));
+			columns.set(col.name, normalize(col.getSQLType()));
 		}
-		tablas.set(cfg.name, columnas);
+		tables.set(cfg.name, columns);
 	}
-	return tablas;
+	return tables;
 }
 
 // Compara lo migrado con lo declarado; devuelve la lista de diferencias.
 export const checkDrift = async (): Promise<string[]> => {
-	const admin = postgres(`${urlBase()}/postgres`, { max: 1 });
+	const admin = postgres(`${baseUrl()}/postgres`, { max: 1 });
 	try {
 		await admin.unsafe(`DROP DATABASE IF EXISTS ${TMP_DB}`);
 		await admin.unsafe(`CREATE DATABASE ${TMP_DB} OWNER ${env.PG_USER}`);
 	} finally {
 		await admin.end();
 	}
-	const diferencias: string[] = [];
-	const tmp = postgres(`${urlBase()}/${TMP_DB}`, { max: 1 });
+	const differences: string[] = [];
+	const tmp = postgres(`${baseUrl()}/${TMP_DB}`, { max: 1 });
 	try {
 		const db = drizzle(tmp);
 		await migrate(db, { migrationsFolder: './drizzle' });
-		const filas = await tmp<{ table: string; column: string; tipo: string }[]>`
+		const rows = await tmp<{ table: string; column: string; tipo: string }[]>`
 			select table_name as table, column_name as column,
 				case when data_type = 'USER-DEFINED' then udt_name else data_type end as tipo
 			from information_schema.columns
 			where table_schema = 'public'`;
-		const migrado = new Map<string, Map<string, string>>();
-		for (const f of filas) {
-			let cols = migrado.get(f.table);
+		const migrated = new Map<string, Map<string, string>>();
+		for (const f of rows) {
+			let cols = migrated.get(f.table);
 			if (!cols) {
 				cols = new Map();
-				migrado.set(f.table, cols);
+				migrated.set(f.table, cols);
 			}
-			cols.set(f.column, normalizar(f.tipo));
+			cols.set(f.column, normalize(f.tipo));
 		}
-		const decl = declarado();
-		for (const [tabla, cols] of decl) {
-			const mig = migrado.get(tabla);
+		const decl = declared();
+		for (const [table, cols] of decl) {
+			const mig = migrated.get(table);
 			if (!mig) {
-				diferencias.push(`tabla solo en schema.ts: ${tabla}`);
+				differences.push(`tabla solo en schema.ts: ${table}`);
 				continue;
 			}
 			for (const [col, tipo] of cols) {
 				const tm = mig.get(col);
-				if (tm === undefined) diferencias.push(`columna solo en schema.ts: ${tabla}.${col}`);
-				else if (tm !== tipo) diferencias.push(`tipo distinto en ${tabla}.${col}: schema=${tipo} migracion=${tm}`);
+				if (tm === undefined) differences.push(`columna solo en schema.ts: ${table}.${col}`);
+				else if (tm !== tipo) differences.push(`tipo distinto en ${table}.${col}: schema=${ tipo} migracion=${tm}`);
 			}
 			for (const col of mig.keys()) {
-				if (!cols.has(col)) diferencias.push(`columna solo en migraciones: ${tabla}.${col}`);
+				if (!cols.has(col)) differences.push(`columna solo en migraciones: ${table}.${col}`);
 			}
 		}
-		for (const tabla of migrado.keys()) {
-			if (tabla === '__drizzle_migrations') continue;
-			if (!decl.has(tabla)) diferencias.push(`tabla solo en migraciones: ${tabla}`);
+		for (const table of migrated.keys()) {
+			if (table === '__drizzle_migrations') continue;
+			if (!decl.has(table)) differences.push(`tabla solo en migraciones: ${table}`);
 		}
 	} finally {
 		await tmp.end();
-		const admin2 = postgres(`${urlBase()}/postgres`, { max: 1 });
+		const admin2 = postgres(`${baseUrl()}/postgres`, { max: 1 });
 		try {
 			await admin2.unsafe(`DROP DATABASE IF EXISTS ${TMP_DB}`);
 		} finally {
 			await admin2.end();
 		}
 	}
-	return diferencias;
+	return differences;
 }
 
 if (import.meta.main) {
 	try {
-		const diferencias = await checkDrift();
-		if (diferencias.length > 0) {
-			log.error('drift: schema.ts difiere de drizzle/', { diferencias });
+		const differences = await checkDrift();
+		if (differences.length > 0) {
+			log.error('drift: schema.ts difiere de drizzle/', { differences });
 			process.exitCode = 1;
 		} else {
 			log.info('sin drift: schema.ts coincide con drizzle/');

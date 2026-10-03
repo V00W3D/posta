@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component GrupoPage
 	 * @description Grupo por zonas (UI-15): AI Volver / AD unirse+⋯, CI
@@ -14,18 +14,18 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { worldApi } from '$lib/features/world/api';
-	import type { Posta } from '$lib/domain/posta';
+	import type { Post } from '$lib/domain/post';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Menu from '$lib/design-system/primitives/Menu.svelte';
-	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
-	import Icono from '$lib/design-system/primitives/Icono.svelte';
+	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
-	import PostaForm from '$lib/features/postas/PostaForm.svelte';
+	import PostaForm from '$lib/features/posts/PostaForm.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
-	import SubirFoto from '$lib/features/medios/SubirFoto.svelte';
-	import ReportarModal from '$lib/features/postas/ReportarModal.svelte';
+	import SubirFoto from '$lib/features/media/SubirFoto.svelte';
+	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
 	import { urlSegura } from '$lib/utils/format';
 	import {
 		etiquetaAccionPrincipal,
@@ -46,7 +46,7 @@
 	let membresia = $state<{ rol: string; estado: string } | null>(null);
 	let miembros = $state<Array<{ username: string; rol: string; estado: string }>>([]);
 	let miembrosDenegado = $state(false);
-	let postas: Posta[] = $state([]);
+	let postas: Post[] = $state([]);
 	let cargandoPostas = $state(true);
 	let hayMas = $state(true);
 	let cargandoMas = $state(false);
@@ -256,13 +256,13 @@
 						class="min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
 						onclick={() => goto('/mapa')}
 					>
-						<Icono nombre="ArrowLeft" /> Volver
+						<Icon nombre="ArrowLeft" /> Volver
 					</button>
 					<div class="flex items-center gap-2">
 						{#if membresia?.estado === 'activo'}
 							<div class="relative">
 								<Button variant="secondary" disabled={accionando} onclick={() => (menuMiembro = !menuMiembro)} aria-expanded={menuMiembro}>
-									Miembro <Icono nombre="ChevronDown" />
+									Miembro <Icon nombre="ChevronDown" />
 								</Button>
 								{#if menuMiembro}
 									<div class="absolute right-0 z-mapa-overlay mt-1 w-52 rounded-md border border-ink-300 bg-paper-raised p-1 shadow-lg" role="menu">
@@ -308,7 +308,7 @@
 					<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-5 text-center" aria-label="Grupo privado">
 						<h1 class="font-display text-2xl font-black text-ink-900">{grupo.nombre}</h1>
 						<p class="text-body text-ink-600">@{grupo.slug}</p>
-						<p class="mt-4 text-6xl" aria-hidden="true"><Icono nombre="Lock" tamano={24} /></p>
+						<p class="mt-4 text-6xl" aria-hidden="true"><Icon nombre="Lock" tamano={24} /></p>
 						<p class="mt-2 font-bold text-body text-ink-900">Grupo privado</p>
 						<p class="mt-1 text-body text-ink-700">Solo los miembros ven sus papelitos.</p>
 						<div class="mt-4 flex justify-center">
@@ -577,7 +577,7 @@
 								class="min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
 								onclick={() => goto(`/grupo/${slug}`)}
 							>
-								<Icono nombre="ArrowLeft" /> Grupo
+								<Icon nombre="ArrowLeft" /> Grupo
 							</button>
 							{#if puedeHacer(rolPropio, 'editar')}
 								<Button

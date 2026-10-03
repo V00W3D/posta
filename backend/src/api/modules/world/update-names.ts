@@ -8,9 +8,9 @@ import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../db.ts';
 import { userNames } from '../../../schema.ts';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { campo400 } from './common.ts';
-import { chequearNombres } from './common.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { field400 } from './common.ts';
+import { checkNames } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -28,7 +28,7 @@ export const UpdateNamesContract = {
 	method: 'PATCH',
 	summary: 'Replace the owner names.',
 	tags: ['world'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: NamesBody }],
 	O: v.unknown(),
 	outcomes: { 200: 'OK', 400: 'Datos inválidos', 401: 'Sin sesión' },
@@ -44,9 +44,9 @@ export const updateNames = defineEndpoint(UpdateNamesContract, async (ctx) => {
 	const me = ctx.user.userId;
 	let n: { first: string; middles: string[]; lasts: string[] };
 	try {
-		n = chequearNombres(ctx.body as Record<string, unknown>);
+		n = checkNames(ctx.body as Record<string, unknown>);
 	} catch (e) {
-		campo400(e);
+		field400(e);
 	}
 	await orm().transaction(async (t) => {
 		await t.delete(userNames).where(eq(userNames.userId, me));

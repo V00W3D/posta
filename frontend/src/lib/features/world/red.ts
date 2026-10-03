@@ -7,10 +7,10 @@ import type { RenglonRed } from '$lib/features/world/api';
 
 /** Propósito: filtro local del buscador fijo; compara username y bio sin
  *  distinguir mayúsculas. Vacío devuelve todo. Si falla, muestra todo. */
-export const filtrarRed = (filas: RenglonRed[], consulta: string): RenglonRed[] => {
+export const filtrarRed = (rows: RenglonRed[], consulta: string): RenglonRed[] => {
 	const q = consulta.trim().toLowerCase();
-	if (!q) return filas;
-	return filas.filter(
+	if (!q) return rows;
+	return rows.filter(
 		(f) =>
 			f.username.toLowerCase().includes(q) || (f.bio ?? '').toLowerCase().includes(q)
 	);

@@ -33,9 +33,9 @@ export const formatearCuentaRegresiva = (segundos: number): string => {
 }
 
 /** ISO de `hasta` → "12 de octubre" rioplatense; null si no se puede leer. */
-export const formatearFechaSuspension = (hasta: string | null | undefined): string | null => {
-	if (hasta == null || hasta === '') return null;
-	const fecha = new Date(hasta);
+export const formatearFechaSuspension = (until: string | null | undefined): string | null => {
+	if (until == null || until === '') return null;
+	const fecha = new Date(until);
 	if (Number.isNaN(fecha.getTime())) return null;
 	return fecha.toLocaleDateString('es-AR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 }

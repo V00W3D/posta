@@ -7,13 +7,13 @@
 export const TEXTO_SIN_CONEXION =
 	'Sin conexión. Mostrando lo último que viste.' as const;
 
-export type EstadoRed = 'en-linea' | 'sin-conexion';
+export type NetworkStatus = 'en-linea' | 'sin-conexion';
 
 /** `offline` muestra la franja; `online` la oculta y pide reintentar. */
-export const transicionRed = (estado: EstadoRed, evento: 'offline' | 'online'): {
-	estado: EstadoRed;
-	reintentar: boolean;
+export const networkTransition = (status: NetworkStatus, evento: 'offline' | 'online'): {
+	status: NetworkStatus;
+	retry: boolean;
 } => {
-	if (evento === 'offline') return { estado: 'sin-conexion', reintentar: false };
-	return { estado: 'en-linea', reintentar: estado === 'sin-conexion' };
+	if (evento === 'offline') return { status: 'sin-conexion', retry: false };
+	return { status: 'en-linea', retry: status === 'sin-conexion' };
 }

@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component DisenoPage
 	 * @description Referencia visual de DIS-01 (tokens y papelitos) y DIS-03
 	 *              (componentes base y estados). Solo en desarrollo: en
 	 *              producción muestra "no existe".
 	 */
-	import { PAPELES_CATALOGO, papelDeCategoria } from '$lib/features/postas/papel';
+	import { PAPELES_CATALOGO, papelDeCategoria } from '$lib/features/posts/note-palette';
 	import { THEME } from '$lib/design-system/tokens';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
@@ -20,10 +20,10 @@
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import CompartirModal from '$lib/features/ventanas/CompartirModal.svelte';
 	import BloquearModal from '$lib/features/ventanas/BloquearModal.svelte';
-	import { urlDeCompartir } from '$lib/features/postas/compartir';
+	import { urlDeCompartir } from '$lib/features/posts/share';
 	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 	import Tooltip from '$lib/design-system/primitives/Tooltip.svelte';
-	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
+	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import ListaInfinita from '$lib/design-system/primitives/ListaInfinita.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
 	import { toast } from '$lib/stores/toast.svelte';

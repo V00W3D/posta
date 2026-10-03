@@ -5,8 +5,8 @@
 
 import * as v from 'valibot';
 import { UsernameSchema } from 'posta-shared';
-import { usuarioOpcional } from '../../middleware/auth.ts';
-import { estadoDe } from './common.ts';
+import { optionalUser } from '../../middleware/auth.ts';
+import { followState } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -34,9 +34,9 @@ export const getTie = defineEndpoint(GetTieContract, async (ctx, c) => {
 	// Lectura pública: sin sesión se responde el estado neutro.
 	let origen: string | null = null;
 	try {
-		origen = (await usuarioOpcional(c))?.userId ?? null;
+		origen = (await optionalUser(c))?.userId ?? null;
 	} catch {
 		origen = null;
 	}
-	return estadoDe(origen, String(ctx.params['username']));
+	return followState(origen, String(ctx.params['username']));
 });

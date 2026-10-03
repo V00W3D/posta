@@ -1,11 +1,11 @@
 // TYPE: Functional
 // ROLE: Endpoint GET /feed (global board with offset pagination).
-// RESPONSIBILITY: Declaring its contract and listing the feed via buscarPostas.
+// RESPONSIBILITY: Declaring its contract and listing the feed via searchPosts.
 // MAIN OPERATION: feed is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { buscarPostas } from '../postas/common.ts';
-import { usuarioOpcional } from '../../middleware/auth.ts';
+import { searchPosts } from '../posts/common.ts';
+import { optionalUser } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract, OffsetPage } from '../../contract.ts';
 
@@ -49,13 +49,13 @@ export const feed = defineEndpoint(FeedContract, async (ctx, c) => {
 	// Llamador opcional: el feed es público, el servicio personaliza si lo conoce.
 	const page = ctx.page as OffsetPage;
 	const q = ctx.query as Record<string, string | undefined>;
-	const { BUSQUEDA_LIMITS } = await import('posta-shared');
-	const slugs = `${q['categoria'] ?? ''},${q['categorias'] ?? ''}`.split(',').map((s) => s.trim()).filter((s) => s.length > 0 && s.length <= BUSQUEDA_LIMITS.slugCategoria.max);
-	const me = await usuarioOpcional(c);
-	const { filas, total } = await buscarPostas(
+	const { SEARCH_LIMITS } = await import('posta-shared');
+	const slugs = `${q['categoria'] ?? ''},${q['categorias'] ?? ''}`.split(',').map((s) => s.trim()).filter((s) => s.length > 0 && s.length <= SEARCH_LIMITS.slugCategoria.max);
+	const me = await optionalUser(c);
+	const { filas, total } = await searchPosts(
 		{
 			texto: q['q']?.trim() || null,
-			categorias: slugs,
+			categories: slugs,
 			zona: q['zona']?.trim() || null,
 			autor: q['autor']?.trim() || null,
 			grupo: q['grupo']?.trim() || null,

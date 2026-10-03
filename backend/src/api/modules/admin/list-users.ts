@@ -4,16 +4,16 @@
 // MAIN OPERATION: listUsers is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { BUSQUEDA_LIMITS } from 'posta-shared';
-import { requerirRol } from '../../middleware/auth.ts';
-import { listarUsuarios } from './common.ts';
+import { SEARCH_LIMITS } from 'posta-shared';
+import { requireRole } from '../../middleware/auth.ts';
+import { listUsersAdmin } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 import type { OffsetPage } from '../../contract.ts';
 import { HTTPException } from 'hono/http-exception';
 
 const ListUsersQuery = v.object({
-	q: v.optional(v.pipe(v.string(), v.maxLength(BUSQUEDA_LIMITS.qAdmin.max, 'la búsqueda es muy larga')), undefined),
+	q: v.optional(v.pipe(v.string(), v.maxLength(SEARCH_LIMITS.qAdmin.max, 'la búsqueda es muy larga')), undefined),
 	rol: v.optional(v.picklist(['admin', 'user'], 'rol vale admin o user'), undefined),
 	estado: v.optional(v.picklist(['activo', 'baja'], 'estado vale activo o baja'), undefined),
 	tipo: v.optional(v.picklist(['persona', 'empresa'], 'tipo vale persona o empresa'), undefined)
@@ -29,7 +29,7 @@ export const ListUsersContract = {
 	method: 'GET',
 	summary: 'List users with search and filters (admin).',
 	tags: ['admin'],
-	guards: [requerirRol('admin')],
+	guards: [requireRole('admin')],
 	page: { kind: 'offset', def: 20, max: 100 },
 	I: [{ from: 'query', schema: ListUsersQuery }],
 	O: v.array(v.unknown()),
@@ -50,7 +50,7 @@ export const listUsers = defineEndpoint(ListUsersContract, async (ctx, c) => {
 	// Admin guard ran before: without an admin this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const page = ctx.page as OffsetPage;
-	const { filas, total } = await listarUsuarios(page.limit, page.offset, {
+	const { filas: rows, total } = await listUsersAdmin(page.limit, page.offset, {
 		q: ctx.query['q'] as string | undefined,
 		rol: ctx.query['rol'] as 'admin' | 'user' | undefined,
 		estado: ctx.query['estado'] as 'activo' | 'baja' | undefined,
@@ -59,5 +59,5 @@ export const listUsers = defineEndpoint(ListUsersContract, async (ctx, c) => {
 	// Same headers the legacy paginado() set: total plus whether more remains.
 	c.header('X-Total-Count', String(total));
 	c.header('X-Has-More', String(page.offset + page.limit < Number(total)));
-	return filas;
+	return rows;
 });

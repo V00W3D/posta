@@ -4,7 +4,7 @@
 // MAIN OPERATION: dibujarCubo (tapa+izquierda+derecha con tinta por tipo y elevación).
 
 import { DETALLE, THEME } from '$lib/design-system/tokens';
-import { TINTA_BASE } from '$lib/features/postas/papel';
+import { TINTA_BASE } from '$lib/features/posts/note-palette';
 
 /** Elevación máxima por hover o selección; opacidad de no coincidentes; topes de lote. */
 export const ELEV_MAX = 35;
@@ -27,10 +27,10 @@ export type DatoCubo = {
 }
 
 /** Propósito: tinta base por tipo DIS-16. Decide el color del cubo. Falla si: privada muestra tinta de tipo. */
-export const tintaCubo = (caja: DatoCubo): string => {
-	if (caja.privada || caja.baja || caja.libre) return DETALLE.plataClaro;
-	if (caja.tipo === 'grupo') return String(TINTA_BASE['arena']);
-	if ((caja.tipo_cuenta ?? '') === 'empresa') return THEME.brandSoft;
+export const tintaCubo = (box: DatoCubo): string => {
+	if (box.privada || box.baja || box.libre) return DETALLE.plataClaro;
+	if (box.tipo === 'grupo') return String(TINTA_BASE['arena']);
+	if ((box.tipo_cuenta ?? '') === 'empresa') return THEME.brandSoft;
 	return String(TINTA_BASE['marfil']);
 }
 
@@ -78,20 +78,20 @@ export const opacidadCubo = (buscaActiva: boolean, coincide: boolean): number =>
 
 /** Propósito: qué dato puede ver canvas/DOM. Privada/baja/libre nunca exponen nombre, foto ni atributos. */
 export const datoCuboVisible = <T extends { foto_url?: unknown; nombre?: unknown; atributos?: unknown; bio?: unknown }>(
-	caja: DatoCubo,
+	box: DatoCubo,
 	dato: T
 ): T | Record<string, never> => {
-	if (caja.privada || caja.baja || caja.libre) return {};
+	if (box.privada || box.baja || box.libre) return {};
 	return dato;
 }
 
 /** Propósito: etiqueta accesible sin filtrar datos privados. */
-export const etiquetaCubo = (caja: DatoCubo): string => {
-	if (caja.libre) return 'Solar libre';
-	if (caja.baja) return 'Cubo dado de baja';
-	if (caja.privada) return 'Cubo privado';
-	const tipo = caja.tipo === 'grupo' ? 'grupo' : caja.tipo_cuenta === 'empresa' ? 'empresa' : 'persona';
-	return `Cubo de @${caja.username}, ${tipo}, con ${caja.n_postas} postas`;
+export const etiquetaCubo = (box: DatoCubo): string => {
+	if (box.libre) return 'Solar libre';
+	if (box.baja) return 'Cubo dado de baja';
+	if (box.privada) return 'Cubo privado';
+	const type = box.tipo === 'grupo' ? 'grupo' : box.tipo_cuenta === 'empresa' ? 'empresa' : 'persona';
+	return `Cubo de @${box.username}, ${type}, con ${box.n_postas} postas`;
 }
 
 export type VerticesCubo = {
@@ -152,12 +152,12 @@ export const dibujarCubo = (
 	cyBase: number,
 	hw: number,
 	hd: number,
-	caja: DatoCubo,
+	box: DatoCubo,
 	opts: CuboDibujoOpts
 ): void => {
-	const base = tintaCubo(caja);
+	const base = tintaCubo(box);
 	const caras = carasCubo(base);
-	const privada = !!caja.privada || !!caja.baja || !!caja.libre;
+	const is_private = !!box.privada || !!box.baja || !!box.libre;
 	const v = verticesCubo(cx, cyBase, hw, hd, opts.altura, opts.elev);
 	ctx.save();
 	ctx.globalAlpha = opts.opacidad;
@@ -167,7 +167,7 @@ export const dibujarCubo = (
 	ctx.fillStyle = caras.derecha;
 	trazar(ctx, v.derecha);
 	ctx.fill();
-	if (caja.libre) {
+	if (box.libre) {
 		ctx.save();
 		ctx.setLineDash([5 * opts.zoom, 4 * opts.zoom]);
 		ctx.strokeStyle = THEME.ink600;
@@ -185,9 +185,9 @@ export const dibujarCubo = (
 	ctx.lineWidth = opts.seleccionado ? 2 : 1.5;
 	trazar(ctx, v.tapa);
 	ctx.stroke();
-	const vis = datoCuboVisible(caja, { nombre: caja.nombre, foto_url: caja.foto_url });
-	const fotoOk = !privada && opts.foto && opts.foto.complete && opts.foto.naturalWidth > 0;
-	const sinFoto = !privada && (!opts.foto || !fotoOk);
+	const vis = datoCuboVisible(box, { nombre: box.nombre, foto_url: box.foto_url });
+	const fotoOk = !is_private && opts.foto && opts.foto.complete && opts.foto.naturalWidth > 0;
+	const sinFoto = !is_private && (!opts.foto || !fotoOk);
 	if (fotoOk || sinFoto) {
 		ctx.save();
 		trazar(ctx, v.tapa);
@@ -204,7 +204,7 @@ export const dibujarCubo = (
 			ctx.font = `bold ${px}px sans-serif`;
 			ctx.textAlign = 'center';
 			ctx.textBaseline = 'middle';
-			ctx.fillText((caja.username || '?')[0]!.toUpperCase(), cx, cyBase - opts.altura - opts.elev);
+			ctx.fillText((box.username || '?')[0]!.toUpperCase(), cx, cyBase - opts.altura - opts.elev);
 			ctx.textAlign = 'left';
 		} else if (!opts.simple && typeof vis.nombre === 'string' && vis.nombre) {
 			ctx.fillStyle = THEME.ink600;

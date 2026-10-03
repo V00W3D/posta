@@ -4,22 +4,22 @@
 // MAIN OPERATION: enmascararEmail, enmascararTelefono, intentosDe — puras.
 
 /** Muestra m***@dominio: primera letra + asteriscos, nunca el email completo. */
-export const enmascararEmail = (email: string): string => {
-	const [local, dominio] = email.split('@');
-	if (!dominio || !local) return '***@***';
-	const cabeza = local.charAt(0) || '*';
-	return `${cabeza}***@${dominio}`;
+export const maskEmail = (email: string): string => {
+	const [localPart, domain] = email.split('@');
+	if (!domain || !localPart) return '***@***';
+	const head = localPart.charAt(0) || '*';
+	return `${head}***@${domain}`;
 }
 
 /** Muestra solo los últimos 2 dígitos del teléfono. */
-export const enmascararTelefono = (tel: string): string => {
-	const digitos = tel.replace(/\D/g, '');
-	if (digitos.length < 2) return '***';
-	return `***${digitos.slice(-2)}`;
+export const maskPhone = (phone: string): string => {
+	const digits = phone.replace(/\D/g, '');
+	if (digits.length < 2) return '***';
+	return `***${digits.slice(-2)}`;
 }
 
 /** Lee "quedan N intentos" del mensaje del backend; null si no lo dice. */
-export const intentosDe = (mensaje: string): number | null => {
-	const m = mensaje.match(/(\d+)\s+intentos?/i);
-	return m ? Number(m[1]) : null;
+export const intentosDe = (message: string): number | null => {
+	const match = message.match(/(\d+)\s+intentos?/i);
+	return match ? Number(match[1]) : null;
 }

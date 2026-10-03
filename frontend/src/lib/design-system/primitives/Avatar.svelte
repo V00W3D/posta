@@ -12,7 +12,7 @@ MAIN OPERATION: Renderiza foto o iniciales sobre tinta derivada del username
 	 *              insignia de empresa/grupo (40 % del tamaño, abajo-derecha).
 	 */
 	import { colorDeAvatar, inicialesDe } from '$lib/design-system/avatar-color';
-	import Icono from '$lib/design-system/primitives/Icono.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 
 	type Props = {
 		username: string;
@@ -61,7 +61,7 @@ MAIN OPERATION: Renderiza foto o iniciales sobre tinta derivada del username
 				tamano * 0.4
 			)}px; height: {Math.round(tamano * 0.4)}px; border: 1px solid var(--color-ink-300);"
 		>
-			<Icono nombre={insignia === 'empresa' ? 'BadgeCheck' : 'Users'} tamano={16} decorativo />
+			<Icon nombre={insignia === 'empresa' ? 'BadgeCheck' : 'Users'} tamano={16} decorativo />
 		</span>
 	{/if}
 </span>

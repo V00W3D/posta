@@ -1,14 +1,14 @@
 // TYPE: Functional
-// ROLE: Endpoint GET /admin/auditoria (paginated audit log with filters, admin only).
+// ROLE: Endpoint GET /admin/auditLog (paginated audit log with filters, admin only).
 // RESPONSIBILITY: Declaring its own contract and reading via drizzle directly.
 // MAIN OPERATION: listAudit is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { and, desc, eq, gte, lte, sql } from 'drizzle-orm';
-import { requerirRol } from '../../middleware/auth.ts';
+import { requireRole } from '../../middleware/auth.ts';
 import { orm } from '../../../db.ts';
-import { auditoria } from '../../../schema.ts';
+import { auditLog } from '../../../schema.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 import type { OffsetPage } from '../../contract.ts';
@@ -30,7 +30,7 @@ export const ListAuditContract = {
 	method: 'GET',
 	summary: 'List audit records with filters (admin).',
 	tags: ['admin'],
-	guards: [requerirRol('admin')],
+	guards: [requireRole('admin')],
 	page: { kind: 'offset', def: 20, max: 100 },
 	I: [{ from: 'query', schema: AuditQuery }],
 	O: v.array(v.unknown()),
@@ -44,7 +44,7 @@ export const ListAuditContract = {
 } satisfies Contract;
 
 /**
- * Ready Hono app answering GET /admin/auditoria.
+ * Ready Hono app answering GET /admin/auditLog.
  * Mount it with `app.route('/', listAudit)`.
  */
 export const listAudit = defineEndpoint(ListAuditContract, async (ctx, c) => {
@@ -52,50 +52,50 @@ export const listAudit = defineEndpoint(ListAuditContract, async (ctx, c) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const page = ctx.page as OffsetPage;
 	const q = ctx.query as { accion?: string; actor?: string; desde?: string; hasta?: string };
-	const conds = [];
-	if (q.accion?.trim()) conds.push(eq(auditoria.accion, q.accion.trim()));
-	if (q.actor?.trim()) conds.push(eq(auditoria.actorId, q.actor.trim()));
+	const conditions = [];
+	if (q.accion?.trim()) conditions.push(eq(auditLog.action, q.accion.trim()));
+	if (q.actor?.trim()) conditions.push(eq(auditLog.actorId, q.actor.trim()));
 	if (q.desde?.trim()) {
-		const d = new Date(q.desde.trim());
-		if (Number.isNaN(d.getTime()))
+		const startDate = new Date(q.desde.trim());
+		if (Number.isNaN(startDate.getTime()))
 			throw new HTTPException(400, {
 				message: 'Datos inválidos: desde no es fecha',
 				cause: { field: 'desde' }
 			});
-		conds.push(gte(auditoria.createdAt, d));
+		conditions.push(gte(auditLog.createdAt, startDate));
 	}
 	if (q.hasta?.trim()) {
-		const h = new Date(q.hasta.trim());
-		if (Number.isNaN(h.getTime()))
+		const endDate = new Date(q.hasta.trim());
+		if (Number.isNaN(endDate.getTime()))
 			throw new HTTPException(400, {
 				message: 'Datos inválidos: hasta no es fecha',
 				cause: { field: 'hasta' }
 			});
-		conds.push(lte(auditoria.createdAt, h));
+		conditions.push(lte(auditLog.createdAt, endDate));
 	}
-	const donde = conds.length > 0 ? and(...conds) : undefined;
-	const filas = await orm()
+	const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+	const rows = await orm()
 		.select({
-			id: auditoria.id,
-			actor_id: auditoria.actorId,
-			accion: auditoria.accion,
-			objeto_tipo: auditoria.objetoTipo,
-			objeto_id: auditoria.objetoId,
-			detalle: auditoria.detalle,
-			ip: auditoria.ip,
-			created_at: auditoria.createdAt
+			id: auditLog.id,
+			actor_id: auditLog.actorId,
+			accion: auditLog.action,
+			objeto_tipo: auditLog.objectType,
+			objeto_id: auditLog.objectId,
+			detalle: auditLog.detail,
+			ip: auditLog.ip,
+			created_at: auditLog.createdAt
 		})
-		.from(auditoria)
-		.where(donde)
-		.orderBy(desc(auditoria.createdAt))
+		.from(auditLog)
+		.where(whereClause)
+		.orderBy(desc(auditLog.createdAt))
 		.limit(page.limit)
 		.offset(page.offset);
 	const total = await orm()
 		.select({ n: sql<string>`COUNT(*)`.as('n') })
-		.from(auditoria)
-		.where(donde);
+		.from(auditLog)
+		.where(whereClause);
 	// Same headers the legacy paginado() set: total plus whether more remains.
-	c.header('X-Total-Count', String(total[0]?.n ?? filas.length));
-	c.header('X-Has-More', String(page.offset + page.limit < Number(total[0]?.n ?? filas.length)));
-	return filas;
+	c.header('X-Total-Count', String(total[0]?.n ?? rows.length));
+	c.header('X-Has-More', String(page.offset + page.limit < Number(total[0]?.n ?? rows.length)));
+	return rows;
 });

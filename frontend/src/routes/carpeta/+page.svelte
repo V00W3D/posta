@@ -4,7 +4,7 @@ RESPONSIBILITY: Orquestar portada, índice, secciones y búsqueda local con pagi
 MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga PDF.
 -->
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	import { onMount } from 'svelte';
 	import { browser } from '$app/environment';
 	import { SECCIONES } from '$lib/features/carpeta/contenido';
@@ -12,7 +12,7 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 	import { loadPaged, esperarLista, AT_PAGE_CARPETA } from '$lib/features/carpeta/paged';
 	import '$lib/features/carpeta/documento.css';
 	import Portada from '$lib/features/carpeta/Portada.svelte';
-	import Icono from '$lib/design-system/primitives/Icono.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import Indice from '$lib/features/carpeta/Indice.svelte';
 	import Seccion from '$lib/features/carpeta/Seccion.svelte';
 
@@ -99,7 +99,7 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 
 <div class="doc-carpeta">
 	<div class="doc-barra no-print">
-		<a href="/mapa"><Icono nombre="ArrowLeft" /> Volver al mundo</a>
+		<a href="/mapa"><Icon nombre="ArrowLeft" /> Volver al mundo</a>
 		<label class="doc-buscar"
 			>Buscar en la carpeta
 			<input

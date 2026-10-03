@@ -7,30 +7,30 @@ import { and, eq, lt, sql } from 'drizzle-orm';
 import { unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { orm, type Db } from '../../db.ts';
-import { medios, notificaciones, parcelas, postas, tokens, users } from '../../schema.ts';
-import { limpiar as limpiarTokensBase } from '../modules/auth/common.ts';
-import { limpiarAuditoria as limpiarAuditoriaBase } from '../modules/admin/common.ts';
-import { DIR_MEDIOS } from '../modules/medios/common.ts';
+import { media, notifications, plots, posts, tokens, users } from '../../schema.ts';
+import { cleanTokens as cleanTokensBase } from '../modules/auth/common.ts';
+import { cleanAudit as cleanAuditBase } from '../modules/admin/common.ts';
+import { MEDIA_DIR } from '../modules/media/common.ts';
 import { log } from '../../api/telemetry.ts';
 
 type T = Omit<Db, 'transaction'> | Db;
 
-const db = (externa?: T): T => {
-	return (externa ?? orm()) as T;
+const db = (external?: T): T => {
+	return (external ?? orm()) as T;
 };
 
 /**
- * Borra tokens vencidos/usados/revocados; delega en tokens.limpiar.
+ * Borra tokens vencidos/usados/revocados; delega en tokens.clear.
  * Si falla, tira y el planificador lo aísla sin frenar las demás.
  */
-export const limpiarTokens = async (externa?: T): Promise<number> => {
-	if (externa) {
-		const filas = await (externa as Db).execute(
+export const cleanTokens = async (external?: T): Promise<number> => {
+	if (external) {
+		const rows = await (external as Db).execute(
 			sql`DELETE FROM tokens WHERE expires_at < now() OR used_at IS NOT NULL OR revoked_at IS NOT NULL`
 		);
-		return (filas as unknown as { rowCount?: number }).rowCount ?? 0;
+		return (rows as unknown as { rowCount?: number }).rowCount ?? 0;
 	}
-	return limpiarTokensBase();
+	return cleanTokensBase();
 };
 
 /**
@@ -38,77 +38,77 @@ export const limpiarTokens = async (externa?: T): Promise<number> => {
  * usuario (cascada) y borra su fila de parcela para que la celda quede
  * disponible en la espiral. La baja de admin no se toca.
  * DECISIÓN MAPA-02 (auditada): no existe columna reservada_hasta; el plazo se
- * mide con users.deleted_at + 30d (fuente de verdad). parcelas.liberada_at
+ * mide con users.deleted_at + 30d (fuente de verdad). plots.liberada_at
  * solo marca cuándo se reservó/liberó, no define el vencimiento. No migrar.
  */
-export const purgarCuentas = async (externa?: T): Promise<number> => {
-	const d = db(externa);
-	const vencidas = await d
+export const purgeAccounts = async (external?: T): Promise<number> => {
+	const d = db(external);
+	const expired = await d
 		.select({ id: users.id })
 		.from(users)
 		.where(
 			and(
 				eq(users.deleted, true),
-				eq(users.bajaMotivo, 'voluntaria'),
+				eq(users.deactivationReason, 'voluntaria'),
 				lt(users.deletedAt, sql`now() - interval '30 days'`)
 			)
 		);
 	let n = 0;
-	for (const v of vencidas) {
+	for (const v of expired) {
 		await d.delete(users).where(eq(users.id, v.id));
 		// Borrar la fila (no marcar 'libre'): asignarParcela considera libre
 		// solo la celda sin fila; una fila 'libre' seguiría ocupando su (x,y).
 		await d
-			.delete(parcelas)
-			.where(and(eq(parcelas.ocupanteId, v.id), eq(parcelas.ocupanteTipo, 'usuario')));
+			.delete(plots)
+			.where(and(eq(plots.occupantId, v.id), eq(plots.occupantType, 'usuario')));
 		n += 1;
 	}
 	return n;
 };
 
 /**
- * Marca deleted las postas vencidas hace más de 90 días (POST-09; purga
- * lógica, las filas se conservan para auditoría y las consultas ya las ocultan
+ * Marca deleted las posts expired hace más de 90 días (POST-09; purga
+ * lógica, las rows se conservan para auditoría y las consultas ya las ocultan
  * desde el vencimiento vía vigente()). Una vencida reciente (<90d) no se toca.
  */
-export const purgarPostasVencidas = async (externa?: T): Promise<number> => {
-	const d = db(externa);
-	const filas = await d
-		.update(postas)
+export const purgeExpiredPosts = async (external?: T): Promise<number> => {
+	const d = db(external);
+	const rows = await d
+		.update(posts)
 		.set({ deleted: true, deletedAt: sql`now()` })
 		.where(
 			and(
-				eq(postas.deleted, false),
-				lt(postas.expiresAt, sql`now() - interval '90 days'`),
+				eq(posts.deleted, false),
+				lt(posts.expiresAt, sql`now() - interval '90 days'`),
 				// expires_at null (fija) nunca vence; el lt con null ya es falso, esto es cinturón.
-				sql`${postas.expiresAt} IS NOT NULL`
+				sql`${posts.expiresAt} IS NOT NULL`
 			)
 		)
-		.returning({ id: postas.id });
-	return filas.length;
+		.returning({ id: posts.id });
+	return rows.length;
 };
 
 /**
- * Borra medios huérfanos (sin uso 24h): fila + archivos en disco.
+ * Borra media huérfanos (sin uso 24h): fila + archivos en disco.
  * Falla por ítem (CU-MED-04-01 alternativo): se registra y se continúa con el resto.
  */
-export const limpiarMedios = async (externa?: T): Promise<number> => {
-	const d = db(externa);
-	const huerfanos = await d
-		.select({ id: medios.id })
-		.from(medios)
-		.where(and(eq(medios.usadoPor, ''), lt(medios.createdAt, sql`now() - interval '24 hours'`)));
+export const cleanMedia = async (external?: T): Promise<number> => {
+	const d = db(external);
+	const orphans = await d
+		.select({ id: media.id })
+		.from(media)
+		.where(and(eq(media.usedBy, ''), lt(media.createdAt, sql`now() - interval '24 hours'`)));
 	let n = 0;
-	for (const h of huerfanos) {
+	for (const h of orphans) {
 		try {
-			await d.delete(medios).where(eq(medios.id, h.id));
+			await d.delete(media).where(eq(media.id, h.id));
 		} catch (e) {
 			log.error('job', { tarea: 'limpiarMedios', estado: 'item-fallo', id: h.id, causa: String((e as Error)?.message ?? e) });
 			continue;
 		}
 		for (const suf of ['.webp', '.mini.webp']) {
 			try {
-				await unlink(path.join(DIR_MEDIOS, `${h.id}${suf}`));
+				await unlink(path.join(MEDIA_DIR, `${h.id}${suf}`));
 			} catch {
 				// El archivo puede no existir (carrera o disco limpio): se sigue.
 			}
@@ -118,32 +118,32 @@ export const limpiarMedios = async (externa?: T): Promise<number> => {
 	return n;
 };
 
-/** Borra notificaciones con más de 90 días (SOC-06). */
-export const limpiarNotificaciones = async (externa?: T): Promise<number> => {
-	const d = db(externa);
-	const filas = await d
-		.delete(notificaciones)
-		.where(lt(notificaciones.createdAt, sql`now() - interval '90 days'`))
-		.returning({ id: notificaciones.id });
-	return filas.length;
+/** Borra notifications con más de 90 días (SOC-06). */
+export const cleanNotifications = async (external?: T): Promise<number> => {
+	const d = db(external);
+	const rows = await d
+		.delete(notifications)
+		.where(lt(notifications.createdAt, sql`now() - interval '90 days'`))
+		.returning({ id: notifications.id });
+	return rows.length;
 };
 
 /**
  * Purga auditoría con más de 1 año (MOD-03: retención mínima).
  * Delega en el helper de auditoría; si falla, tira y el planificador lo aísla.
  */
-export const limpiarAuditoria = async (externa?: T): Promise<number> => {
-	return limpiarAuditoriaBase(externa);
+export const cleanAudit = async (external?: T): Promise<number> => {
+	return cleanAuditBase(external);
 };
 
-export const TAREAS_INFRA05 = [
-	{ nombre: 'limpiarTokens', cadaMs: 60 * 60 * 1000, fn: limpiarTokens },
-	{ nombre: 'purgarCuentas', cadaMs: 24 * 60 * 60 * 1000, fn: purgarCuentas },
-	{ nombre: 'purgarPostasVencidas', cadaMs: 24 * 60 * 60 * 1000, fn: purgarPostasVencidas },
-	{ nombre: 'limpiarMedios', cadaMs: 24 * 60 * 60 * 1000, fn: limpiarMedios },
-	{ nombre: 'limpiarNotificaciones', cadaMs: 24 * 60 * 60 * 1000, fn: limpiarNotificaciones },
-	{ nombre: 'limpiarAuditoria', cadaMs: 24 * 60 * 60 * 1000, fn: limpiarAuditoria }
+export const TASKS_INFRA05 = [
+	{ nombre: 'limpiarTokens', everyMs: 60 * 60 * 1000, fn: cleanTokens },
+	{ nombre: 'purgarCuentas', everyMs: 24 * 60 * 60 * 1000, fn: purgeAccounts },
+	{ nombre: 'purgarPostasVencidas', everyMs: 24 * 60 * 60 * 1000, fn: purgeExpiredPosts },
+	{ nombre: 'limpiarMedios', everyMs: 24 * 60 * 60 * 1000, fn: cleanMedia },
+	{ nombre: 'limpiarNotificaciones', everyMs: 24 * 60 * 60 * 1000, fn: cleanNotifications },
+	{ nombre: 'limpiarAuditoria', everyMs: 24 * 60 * 60 * 1000, fn: cleanAudit }
 ] as const;
 
 /** Alias histórico (INFRA-02): no usar en código nuevo. */
-export const TAREAS_INFRA02 = TAREAS_INFRA05;
+export const TASKS_INFRA02 = TASKS_INFRA05;

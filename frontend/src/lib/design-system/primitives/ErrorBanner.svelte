@@ -3,7 +3,7 @@
 	 * @component ErrorBanner
 	 * @description Banner de error de formularios auth: borde danger + icono con role=alert.
 	 */
-	import Icono from '$lib/design-system/primitives/Icono.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 
 	type Props = {
 		message: string;
@@ -16,6 +16,6 @@
 	role="alert"
 	class="flex items-start gap-2 border border-danger px-3 py-2 text-caption text-danger"
 >
-	<Icono nombre="TriangleAlert" clase="mt-0.5 shrink-0" />
+	<Icon nombre="TriangleAlert" clase="mt-0.5 shrink-0" />
 	{message}
 </p>

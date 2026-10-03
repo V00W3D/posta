@@ -1,13 +1,13 @@
 // TYPE: Functional
-// ROLE: Endpoint PATCH /admin/categorias/:slug/desactivar (deactivate, admin only).
+// ROLE: Endpoint PATCH /admin/categories/:slug/desactivar (deactivate, admin only).
 // RESPONSIBILITY: Declaring its own contract and deactivating via the service.
 // MAIN OPERATION: deactivateCategory is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, ipDe, requerirRol } from '../../middleware/auth.ts';
-import { desactivarCategoria } from './common.ts';
-import { auditar } from './common.ts';
+import { enforceOrigin, ipOf, requireRole } from '../../middleware/auth.ts';
+import { deactivateCategoryRecord } from './common.ts';
+import { audit } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -15,14 +15,14 @@ const SlugParams = v.object({ slug: v.pipe(v.string(), v.minLength(1)) });
 
 /**
  * The contract removes all doubt: admin-only write, slug param, deactivates
- * in 200 without deleting its postas.
+ * in 200 without deleting its posts.
  */
 export const DeactivateCategoryContract = {
 	path: '/admin/categorias/:slug/desactivar',
 	method: 'PATCH',
 	summary: 'Deactivate a category (admin).',
 	tags: ['admin'],
-	guards: [exigirOrigen, requerirRol('admin')],
+	guards: [enforceOrigin, requireRole('admin')],
 	I: [{ from: 'params', schema: SlugParams }],
 	O: v.unknown(),
 	outcomes: {
@@ -36,19 +36,19 @@ export const DeactivateCategoryContract = {
 } satisfies Contract;
 
 /**
- * Ready Hono app answering PATCH /admin/categorias/:slug/desactivar.
+ * Ready Hono app answering PATCH /admin/categories/:slug/desactivar.
  * Mount it with `app.route('/', deactivateCategory)`.
  */
 export const deactivateCategory = defineEndpoint(DeactivateCategoryContract, async (ctx, c) => {
 	// Admin guard ran before: without an admin this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const fila = await desactivarCategoria(String(ctx.params['slug']));
-	await auditar(
+	const row = await deactivateCategoryRecord(String(ctx.params['slug']));
+	await audit(
 		ctx.user.userId,
 		'categoria_desactivada',
-		{ tipo: 'categoria', id: (fila as { slug: string }).slug },
+		{ tipo: 'categoria', id: (row as { slug: string }).slug },
 		null,
-		ipDe(c)
+		ipOf(c)
 	);
-	return fila;
+	return row;
 });

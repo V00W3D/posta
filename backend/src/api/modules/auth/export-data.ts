@@ -1,38 +1,38 @@
 // TYPE: Functional
-// ROLE: Exportación de datos propios (PRIV-05): armar el JSON descargable.
+// ROLE: Exportación de data propios (PRIV-05): armar el JSON descargable.
 // RESPONSIBILITY: Pedir la copia con clave, avisar que está lista y servirla por enlace de 24 h de un solo uso atado al usuario.
-// MAIN OPERATION: pedirDatos verifica clave y emite token datos_export; descargarDatos valida y devuelve el JSON.
+// MAIN OPERATION: requestDataCopy verifica clave y emite token datos_export; downloadDataCopy valida y devuelve el JSON.
 
 import { and, desc, eq, gt, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../db.ts';
 import {
-	postas,
-	postaInteracciones,
-	postaMensajes,
+	posts,
+	postInteractions,
+	postMessages,
 	tokens,
-	userAtributos,
+	userAttributes,
 	userNames,
 	users,
-	vinculos
+	links
 } from '../../../schema.ts';
-import { buscarLargo, consumir, emitir } from './common.ts';
+import { searchLong, consume, emit } from './common.ts';
 
-const DIA_SECS = 24 * 60 * 60;
+const DAY_SECS = 24 * 60 * 60;
 
 // Pide la copia: verifica la clave actual, limita a una por día y genera el
 // JSON al momento (sin job pesado: el enlace es la respuesta y vence en 24 h).
 // Falla si: clave incorrecta (403), ya pidió una hoy (429 con Retry-After).
-export const pedirDatos = async (userId: string, password: string): Promise<{ token: string; expiraEnSecs: number }> => {
-	const filas = await orm()
+export const requestDataCopy = async (userId: string, password: string): Promise<{ token: string; expiresInSecs: number }> => {
+	const rows = await orm()
 		.select({ passHash: users.passHash })
 		.from(users)
 		.where(and(eq(users.id, userId), eq(users.deleted, false)))
 		.limit(1);
-	const u = filas[0];
+	const u = rows[0];
 	const ok = u ? await Bun.password.verify(password, u.passHash) : false;
 	if (!ok) throw new HTTPException(403, { message: 'la contraseña no coincide' });
-	const previas = await orm()
+	const previous = await orm()
 		.select({ createdAt: tokens.createdAt })
 		.from(tokens)
 		.where(
@@ -44,34 +44,34 @@ export const pedirDatos = async (userId: string, password: string): Promise<{ to
 		)
 		.orderBy(desc(tokens.createdAt))
 		.limit(1);
-	const previa = previas[0]?.createdAt;
-	if (previa) {
-		const espera = Math.max(1, Math.ceil((previa.getTime() + DIA_SECS * 1000 - Date.now()) / 1000));
-		throw new HTTPException(429, { message: 'ya pediste tu copia hoy', cause: { retryAfterSecs: espera } });
+	const previousOne = previous[0]?.createdAt;
+	if (previousOne) {
+		const waitSecs = Math.max(1, Math.ceil((previousOne.getTime() + DAY_SECS * 1000 - Date.now()) / 1000));
+		throw new HTTPException(429, { message: 'ya pediste tu copia hoy', cause: { retryAfterSecs: waitSecs } });
 	}
-	const datos = await armarExportacion(userId);
-	const emitido = await emitir({
+	const data = await buildExport(userId);
+	const issued = await emit({
 		userId,
 		kind: 'datos_export',
-		ttlSecs: DIA_SECS,
-		payload: JSON.stringify(datos)
+		ttlSecs: DAY_SECS,
+		payload: JSON.stringify(data)
 	});
 	// PRIV-05 paso 2 del flujo: la copia queda lista al momento y se avisa
 	// en la bandeja propia (best-effort: si el aviso falla, el enlace vale igual).
 	try {
-		const { notificar } = await import('../social/common.ts');
-		await notificar({ destinatario: userId, tipo: 'datos_listos' });
+		const { notify } = await import('../social/common.ts');
+		await notify({ destinatario: userId, type: 'datos_listos' });
 	} catch { /* el enlace ya quedó */ }
-	return { token: emitido.crudo, expiraEnSecs: DIA_SECS };
+	return { token: issued.raw, expiresInSecs: DAY_SECS };
 }
 
 // Sirve la copia: el token debe ser datos_export vigente del mismo usuario
 // (sesión exigida en la ruta). Enlace de un solo uso: al descargar se marca
 // usado y un segundo intento da 404. Vencido, usado, ajeno o inexistente → 404 sin oráculo.
-export const descargarDatos = async (userId: string, crudo: string): Promise<Record<string, unknown>> => {
+export const downloadDataCopy = async (userId: string, raw: string): Promise<Record<string, unknown>> => {
 	let row;
 	try {
-		row = await buscarLargo(crudo);
+		row = await searchLong(raw);
 	} catch (e) {
 		if (e instanceof HTTPException && e.status === 401)
 			throw new HTTPException(404, { message: 'No encontrado' });
@@ -80,25 +80,25 @@ export const descargarDatos = async (userId: string, crudo: string): Promise<Rec
 	if (row.kind !== 'datos_export' || row.userId !== userId)
 		throw new HTTPException(404, { message: 'No encontrado' });
 	if (!row.payload) throw new HTTPException(404, { message: 'No encontrado' });
-	const datos = JSON.parse(row.payload) as Record<string, unknown>;
-	await consumir(row.id);
-	return datos;
+	const data = JSON.parse(row.payload) as Record<string, unknown>;
+	await consume(row.id);
+	return data;
 }
 
-// Arma la copia: perfil, atributos, postas, mensajes propios, vínculos y
-// guardados. Nunca incluye hashes, tokens ni datos de terceros (los vínculos
+// Arma la copia: perfil, atributos, posts, mensajes propios, vínculos y
+// guardados. Nunca incluye hashes, tokens ni data de terceros (los vínculos
 // solo llevan usernames, los mensajes solo los que escribió el dueño).
-const armarExportacion = async (userId: string): Promise<Record<string, unknown>> => {
+const buildExport = async (userId: string): Promise<Record<string, unknown>> => {
 	const db = orm();
 	const perfil = await db
 		.select({
 			username: users.username,
 			email: users.email,
 			phone: users.phone,
-			fotoUrl: users.fotoUrl,
+			fotoUrl: users.photoUrl,
 			bio: users.bio,
-			tipoCuenta: users.tipoCuenta,
-			visibilidad: users.visibilidad,
+			tipoCuenta: users.accountType,
+			visibilidad: users.visibility,
 			createdAt: users.createdAt
 		})
 		.from(users)
@@ -109,53 +109,61 @@ const armarExportacion = async (userId: string): Promise<Record<string, unknown>
 		.from(userNames)
 		.where(eq(userNames.userId, userId));
 	const atributos = await db
-		.select({ clave: userAtributos.clave, valor: userAtributos.valor, visible: userAtributos.visible })
-		.from(userAtributos)
-		.where(eq(userAtributos.userId, userId));
-	const misPostas = await db
+		.select({ clave: userAttributes.key, valor: userAttributes.value, visible: userAttributes.visible })
+		.from(userAttributes)
+		.where(eq(userAttributes.userId, userId));
+	const myPostas = await db
 		.select({
-			id: postas.id,
-			titulo: postas.titulo,
-			cuerpo: postas.cuerpo,
-			categoriaId: postas.categoriaId,
-			visibilidad: postas.visibilidad,
-			resolved: postas.resolved,
-			createdAt: postas.createdAt
+			id: posts.id,
+			titulo: posts.title,
+			cuerpo: posts.body,
+			categoriaId: posts.categoryId,
+			visibilidad: posts.visibility,
+			resolved: posts.resolved,
+			createdAt: posts.createdAt
 		})
-		.from(postas)
-		.where(eq(postas.authorId, userId));
-	const misMensajes = await db
+		.from(posts)
+		.where(eq(posts.authorId, userId));
+	const myMessages = await db
 		.select({
-			id: postaMensajes.id,
-			contextoTipo: postaMensajes.contextoTipo,
-			contextoId: postaMensajes.contextoId,
-			cuerpo: postaMensajes.cuerpo,
-			createdAt: postaMensajes.createdAt
+			id: postMessages.id,
+			contextoTipo: postMessages.contextType,
+			contextoId: postMessages.contextId,
+			cuerpo: postMessages.body,
+			createdAt: postMessages.createdAt
 		})
-		.from(postaMensajes)
-		.where(eq(postaMensajes.authorId, userId));
-	const vinc = await db.select().from(vinculos).where(sql`${vinculos.origenId} = ${userId} OR ${vinculos.destinoId} = ${userId}`);
-	const contrapartes = [...new Set(vinc.flatMap((v) => [v.origenId, v.destinoId]).filter((id) => id !== userId))];
-	const nombresAjenos = contrapartes.length
-		? await db.select({ id: users.id, username: users.username }).from(users).where(sql`${users.id} IN (${sql.join(contrapartes.map((id) => sql`${id}`), sql`, `)})`)
+		.from(postMessages)
+		.where(eq(postMessages.authorId, userId));
+	const userLinks = await db.select().from(links).where(sql`${links.originId} = ${userId} OR ${links.destinationId} = ${userId}`);
+	const counterparts = [...new Set(userLinks.flatMap((v) => [v.originId, v.destinationId]).filter((id) => id !== userId))];
+	const otherNames = counterparts.length
+		? await db.select({ id: users.id, username: users.username }).from(users).where(sql`${users.id} IN (${sql.join(counterparts.map((id) => sql`${id}`), sql`, `)})`)
 		: [];
-	const nombreDe = new Map(nombresAjenos.map((n) => [n.id, n.username] as const));
+	const nameOf = new Map(otherNames.map((n) => [n.id, n.username] as const));
 	const guardados = await db
-		.select({ postaId: postaInteracciones.postaId, tipo: postaInteracciones.tipo, createdAt: postaInteracciones.createdAt })
-		.from(postaInteracciones)
-		.where(and(eq(postaInteracciones.userId, userId), eq(postaInteracciones.tipo, 'guardado')));
+		.select({ postaId: postInteractions.postId, tipo: postInteractions.type, createdAt: postInteractions.createdAt })
+		.from(postInteractions)
+		.where(and(eq(postInteractions.userId, userId), eq(postInteractions.type, 'guardado')));
 	return {
 		version: 1,
 		perfil: perfil[0] ?? null,
 		nombres,
 		atributos,
-		postas: misPostas,
-		mensajes_propios: misMensajes,
-		vinculos: vinc.map((v) => ({
-			tipo: v.tipo,
-			estado: v.estado,
-			origen: v.origenId === userId ? 'yo' : (nombreDe.get(v.origenId) ?? '?'),
-			destino: v.destinoId === userId ? 'yo' : (nombreDe.get(v.destinoId) ?? '?'),
+		postas: myPostas,
+		posts: myPostas,
+		mensajes_propios: myMessages,
+		vinculos: userLinks.map((v) => ({
+			type: v.type,
+			estado: v.status,
+			origen: v.originId === userId ? 'yo' : (nameOf.get(v.originId) ?? '?'),
+			destino: v.destinationId === userId ? 'yo' : (nameOf.get(v.destinationId) ?? '?'),
+			createdAt: v.createdAt
+		})),
+		links: userLinks.map((v) => ({
+			type: v.type,
+			estado: v.status,
+			origen: v.originId === userId ? 'yo' : (nameOf.get(v.originId) ?? '?'),
+			destino: v.destinationId === userId ? 'yo' : (nameOf.get(v.destinationId) ?? '?'),
 			createdAt: v.createdAt
 		})),
 		guardados

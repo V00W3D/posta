@@ -27,8 +27,8 @@ export const lodDe = (zoom: number): Lod => {
 
 export type ZonaCaja = 'AI' | 'AC' | 'AD' | 'CI' | 'CC' | 'CD' | 'BI' | 'BC' | 'BD';
 /** Propósito: zonas visibles por LOD. Falla si: muestra papelitos o texto a zoom bajo. */
-export const zonasVisibles = (lod: Lod, privada: boolean): ZonaCaja[] => {
-	if (privada) {
+export const visibleZones = (lod: Lod, is_private: boolean): ZonaCaja[] => {
+	if (is_private) {
 		if (lod === 'techo') return ['AC'];
 		return ['AC', 'AD', 'BC', 'BD'];
 	}
@@ -45,17 +45,17 @@ export const zonasVisibles = (lod: Lod, privada: boolean): ZonaCaja[] => {
 }
 
 /** Paso de grilla con calles y avenidas (px de mundo a zoom 1). */
-export const pasoParcela = (indice: number): number => {
+export const plotStep = (indice: number): number => {
 	const avenidaAntes = Math.floor(indice / AVENIDA_CADA) * AVENIDA;
 	return indice * (PARCELA + CALLE) + avenidaAntes;
 }
 
 /** Propósito: esquina de suelo de la parcela. Falla si: diverge del hit-test. */
-export const geometriaParcela = (x: number, y: number): { sx: number; sy: number; lado: number } => {
-	return { sx: pasoParcela(x), sy: pasoParcela(y), lado: PARCELA };
+export const plotGeometry = (x: number, y: number): { sx: number; sy: number; lado: number } => {
+	return { sx: plotStep(x), sy: plotStep(y), lado: PARCELA };
 }
 
-export type EstadoCaja =
+export type BoxStatus =
 	| 'normal'
 	| 'hover'
 	| 'seleccionada'
@@ -68,33 +68,33 @@ export type EstadoCaja =
 	| 'baja';
 
 /** Propósito: opacidad/atenuación por estado. No-coincide atenúa al 35%. */
-export const alfaEstado = (estado: EstadoCaja): number => {
-	if (estado === 'no-coincide') return 0.35;
+export const statusAlpha = (status: BoxStatus): number => {
+	if (status === 'no-coincide') return 0.35;
 	return 1;
 }
 
 /** Texto efectivo en px; nunca dibujar bajo 9px. */
-export const textoLegible = (pxBase: number, zoom: number): boolean => {
+export const legibleText = (pxBase: number, zoom: number): boolean => {
 	return pxBase * zoom >= TEXTO_MIN_PX;
 }
 
 /** Recorta nombre a 14 caracteres + … y atributo a 20. */
-export const recortarNombre = (nombre: string): string => {
-	const t = nombre.trim();
+export const truncateName = (name: string): string => {
+	const t = name.trim();
 	return t.length > 14 ? t.slice(0, 14) + '…' : t;
 }
-export const recortarAtributo = (valor: string): string => {
-	const t = valor.trim();
+export const truncateAttribute = (value: string): string => {
+	const t = value.trim();
 	return t.length > 20 ? t.slice(0, 20) + '…' : t;
 }
 
 /** Papelitos mini: hasta 3 + cuarto "+N". */
-export const minisPostas = (n: number): { minis: number; resto: number } => {
+export const miniPosts = (n: number): { minis: number; resto: number } => {
 	if (n <= 3) return { minis: Math.max(0, n), resto: 0 };
 	return { minis: 3, resto: n - 3 };
 }
 
-export type DatoCaja = {
+export type BoxData = {
 	username: string;
 	tipo?: string | null;
 	tipo_cuenta?: string | null;
@@ -105,26 +105,26 @@ export type DatoCaja = {
 }
 
 /** Propósito: qué dato puede ver canvas/DOM. Privada/baja/libre nunca exponen nombre, foto ni atributos. */
-export const datoVisible = <T extends { foto_url?: unknown; bio?: unknown; atributos?: unknown; nombre?: unknown }>(
-	caja: DatoCaja,
-	dato: T
+export const visibleData = <T extends { foto_url?: unknown; bio?: unknown; atributos?: unknown; nombre?: unknown }>(
+	box: BoxData,
+	data: T
 ): T | Record<string, never> => {
-	if (caja.privada || caja.baja || caja.libre) return {};
-	return dato;
+	if (box.privada || box.baja || box.libre) return {};
+	return data;
 }
 
 /** Propósito: foto solo si hay LOD con foto, hay URL y no es privada/baja/libre. Con CORS anónimo (MED-01). */
-export const puedeFoto = (caja: DatoCaja, lod: Lod, fotoUrl: string | null | undefined): boolean => {
-	if (!fotoUrl) return false;
-	if (caja.privada || caja.baja || caja.libre) return false;
+export const canShowPhoto = (box: BoxData, lod: Lod, photoUrl: string | null | undefined): boolean => {
+	if (!photoUrl) return false;
+	if (box.privada || box.baja || box.libre) return false;
 	return lod === 'foto' || lod === 'texto' || lod === 'completa';
 }
 
 /** Propósito: etiqueta accesible sin filtrar datos privados. */
-export const etiquetaCaja = (caja: DatoCaja): string => {
-	if (caja.libre) return 'Solar libre';
-	if (caja.baja) return 'Caja dada de baja';
-	if (caja.privada) return 'Caja privada';
-	const tipo = caja.tipo === 'grupo' ? 'grupo' : caja.tipo_cuenta === 'empresa' ? 'empresa' : 'persona';
-	return `Caja de @${caja.username}, ${tipo}, con ${caja.n_postas} postas`;
+export const etiquetaCaja = (box: BoxData): string => {
+	if (box.libre) return 'Solar libre';
+	if (box.baja) return 'Caja dada de baja';
+	if (box.privada) return 'Caja privada';
+	const type = box.tipo === 'grupo' ? 'grupo' : box.tipo_cuenta === 'empresa' ? 'empresa' : 'persona';
+	return `Caja de @${box.username}, ${type}, con ${box.n_postas} postas`;
 }

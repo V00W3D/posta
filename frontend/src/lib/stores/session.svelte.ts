@@ -55,7 +55,7 @@ const avisar = (tipo: 'login' | 'logout'): void => {
  * Import dinámico para no ciclar session ↔ categorias en el grafo estático.
  */
 const recargarRecursos = (): void => {
-	void import('$lib/stores/categorias.svelte').then((m) => m.categorias.reload());
+	void import('$lib/stores/categories.svelte').then((m) => m.categorias.reload());
 }
 
 /**
@@ -116,7 +116,7 @@ const login = (next: SesionUsuario): void => {
 const logout = (): void => {
 	usuario = null;
 	// INFRA-04: al cerrar sesión se corta el canal SSE.
-	if (browser) void import('$lib/eventos').then((m) => m.eventos.cerrar());
+	if (browser) void import('$lib/events').then((m) => m.eventos.cerrar());
 	avisar('logout');
 	recargarRecursos();
 }

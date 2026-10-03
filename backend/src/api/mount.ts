@@ -8,7 +8,7 @@
 import { Hono, type Context, type Env, type MiddlewareHandler } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
-import { ipDe, usuarioDe, type AuthUser } from './middleware/auth.ts';
+import { ipOf, userOf, type AuthUser } from './middleware/auth.ts';
 import type { Contract } from './contract.ts';
 import { normalizeThrow } from './errors/throws.ts';
 import { runIdempotent } from './idempotency.ts';
@@ -168,7 +168,7 @@ export const defineEndpoint = <T>(
 		// The caller is resolved once, here, so the function never touches cookies.
 		let user: AuthUser | null = null;
 		try {
-			user = usuarioDe(c);
+			user = userOf(c);
 		} catch {
 			user = null;
 		}
@@ -189,7 +189,7 @@ export const defineEndpoint = <T>(
 		 // Idempotent writes replay the stored answer instead of rerunning.
 			// Scope is the caller (or the IP on public ones, same as limits).
 			if (!contract.idempotent) return answer<T>(c, contract, await fn(ctx, c));
-			const owner = user?.userId ?? `ip:${ipDe(c)}`;
+			const owner = user?.userId ?? `ip:${ipOf(c)}`;
 			return runIdempotent(c, owner, entered.body, async () => answer<T>(c, contract, await fn(ctx, c)));
 		} catch (e) {
 			normalizeThrow(e);

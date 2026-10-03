@@ -5,8 +5,8 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { requerirSesion } from '../../middleware/auth.ts';
-import { bloqueadosDe } from './common.ts';
+import { requireSession } from '../../middleware/auth.ts';
+import { blockedUsernames } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -18,7 +18,7 @@ export const ListBlockedContract = {
 	method: 'GET',
 	summary: 'List the users I blocked.',
 	tags: ['social'],
-	guards: [requerirSesion],
+	guards: [requireSession],
 	I: [],
 	O: v.unknown(),
 	outcomes: { 200: 'OK', 401: 'Sin sesión' },
@@ -32,5 +32,5 @@ export const ListBlockedContract = {
 export const listBlocked = defineEndpoint(ListBlockedContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return bloqueadosDe(ctx.user.userId);
+	return blockedUsernames(ctx.user.userId);
 });

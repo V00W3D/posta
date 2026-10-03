@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 import { runUpsert } from './common.ts';
@@ -21,7 +21,7 @@ export const UpsertAttributeContract = {
 	method: 'PUT',
 	summary: 'Upsert one owner attribute.',
 	tags: ['world'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: AttrKeyParams }, { from: 'body', schema: AttrOneBody }],
 	O: v.unknown(),
 	outcomes: { 200: 'OK', 400: 'Datos inválidos', 401: 'Sin sesión' },

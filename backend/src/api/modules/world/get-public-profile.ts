@@ -5,8 +5,8 @@
 
 import * as v from 'valibot';
 import { UsernameSchema } from 'posta-shared';
-import { usuarioOpcional } from '../../middleware/auth.ts';
-import { perfilPublicoDe } from './common.ts';
+import { optionalUser } from '../../middleware/auth.ts';
+import { publicProfileOf } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -33,8 +33,8 @@ export const GetPublicProfileContract = {
  */
 export const getPublicProfile = defineEndpoint(GetPublicProfileContract, async (ctx, c) => {
 	let viewer: string | null = null;
-	try { viewer = (await usuarioOpcional(c))?.userId ?? null; } catch { viewer = null; }
-	return perfilPublicoDe(String(ctx.params['username']), viewer);
+	try { viewer = (await optionalUser(c))?.userId ?? null; } catch { viewer = null; }
+	return publicProfileOf(String(ctx.params['username']), viewer);
 });
 
 /** Same profile under the canonical /users path. */
@@ -46,6 +46,6 @@ export const GetPublicProfileAliasContract = { ...GetPublicProfileContract, path
  */
 export const getPublicProfileAlias = defineEndpoint(GetPublicProfileAliasContract, async (ctx, c) => {
 	let viewer: string | null = null;
-	try { viewer = (await usuarioOpcional(c))?.userId ?? null; } catch { viewer = null; }
-	return perfilPublicoDe(String(ctx.params['username']), viewer);
+	try { viewer = (await optionalUser(c))?.userId ?? null; } catch { viewer = null; }
+	return publicProfileOf(String(ctx.params['username']), viewer);
 });

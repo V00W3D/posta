@@ -10,14 +10,14 @@ import { log } from '../../../api/telemetry.ts';
 import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
 import { tokens, users } from '../../../schema.ts';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { anotarAsync, limpiarAsync, limitar } from '../../middleware/limits.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { recordAsync, clearAsync, limit } from '../../middleware/limits.ts';
 import {
-	buscarCodigo,
-	consumir,
-	emitir,
-	codigo6,
-	enmascarar,
+	searchCode,
+	consume,
+	emit,
+	code6,
+	mask,
 	type TokenKind
 } from './common.ts';
 import { notificar } from '../../notify/channel.ts';
@@ -45,7 +45,7 @@ const sendContract = (path: string, summary: string): Contract => ({
 	method: 'POST',
 	summary,
 	tags: ['auth'],
-	guards: [exigirOrigen, requerirSesion, limitar('verify')],
+	guards: [enforceOrigin, requireSession, limit('verify')],
 	I: [{ from: 'body', schema: VerifyRequestInput }],
 	O: v.looseObject({ expires_in_secs: v.number() }),
 	outcomes: { 200: 'Código enviado', 400: 'Datos inválidos', 401: 'Sin sesión', 429: 'Demasiados intentos' },
@@ -61,7 +61,7 @@ const confirmContract = (path: string, summary: string): Contract => ({
 	method: 'POST',
 	summary,
 	tags: ['auth'],
-	guards: [exigirOrigen, requerirSesion, limitar('verify')],
+	guards: [enforceOrigin, requireSession, limit('verify')],
 	I: [{ from: 'body', schema: VerifyConfirmInput }],
 	O: v.looseObject({ verified: v.boolean() }),
 	outcomes: {
@@ -89,7 +89,7 @@ export const ConfirmPhoneVerifyContract = confirmContract('/auth/verify/phone/co
 export const runVerifyRequest = async (ctx: Ctx, kind: VerifyKind): Promise<{ expires_in_secs: number }> => {
 	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const secs = await pedirVerificacion(ctx.user.userId, kind, String(ctx.body['value']));
+	const secs = await requestVerification(ctx.user.userId, kind, String(ctx.body['value']));
 	return { expires_in_secs: secs };
 };
 
@@ -104,7 +104,7 @@ export const runVerifyConfirm = async (
 ): Promise<{ verified: boolean }> => {
 	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await confirmarVerificacion(ctx.user.userId, kind, column, String(ctx.body['code']));
+	await confirmVerification(ctx.user.userId, kind, column, String(ctx.body['code']));
 	return { verified: true };
 };
 
@@ -143,7 +143,7 @@ export const confirmPhoneVerify = defineEndpoint(ConfirmPhoneVerifyContract, asy
 // Verificación de email/teléfono, antes en services/verify.ts.
 
 const VERIFY_SECS = 600;
-const REENVIO_SECS = 60;
+const RESEND_SECS = 60;
 
 export type VerifyKind = 'email_verify' | 'phone_verify';
 
@@ -154,25 +154,25 @@ const error400 = (msg: string): HTTPException => {
 // Verificación por canal: pide un código y lo envía por la interfaz Canal.
 // Propósito: emitir un código solo si el dato existe y aún no está verificado.
 // Falla si: falta el dato en el perfil (400), ya verificado (400), formato inválido (400).
-export const pedirVerificacion = async (
+export const requestVerification = async (
 	userId: string,
 	kind: VerifyKind,
 	value: string
 ): Promise<number> => {
-	const dest = kind === 'email_verify' ? value.trim().toLowerCase() : value.trim();
-	if (!dest) throw error400('Datos inválidos: el destino no puede estar vacío');
-	if (kind === 'email_verify' && (!dest.includes('@') || !dest.includes('.'))) {
+	const target = kind === 'email_verify' ? value.trim().toLowerCase() : value.trim();
+	if (!target) throw error400('Datos inválidos: el destino no puede estar vacío');
+	if (kind === 'email_verify' && (!target.includes('@') || !target.includes('.'))) {
 		throw error400('Datos inválidos: dirección inválida');
 	}
-	if (kind === 'phone_verify' && dest.length < 6) {
+	if (kind === 'phone_verify' && target.length < 6) {
 		throw error400('Datos inválidos: el teléfono es muy corto');
 	}
-	const filas = await orm()
+	const rows = await orm()
 		.select({ email: users.email, phone: users.phone, vemail: users.vemail, vphone: users.vphone })
 		.from(users)
 		.where(eq(users.id, userId))
 		.limit(1);
-	const u = filas[0];
+	const u = rows[0];
 	if (!u) throw error400('Datos inválidos: usuario inexistente');
 	if (kind === 'email_verify') {
 		if (!u.email) throw error400('Datos inválidos: no cargaste ningún email');
@@ -182,7 +182,7 @@ export const pedirVerificacion = async (
 		if (u.vphone) throw error400('Datos inválidos: el teléfono ya está verificado');
 	}
 	// Reenvío: si el último código vigente se emitió hace menos de 60 s → 429.
-	const previos = await orm()
+	const previous = await orm()
 		.select({ createdAt: tokens.createdAt })
 		.from(tokens)
 		.where(
@@ -196,32 +196,32 @@ export const pedirVerificacion = async (
 		)
 		.orderBy(desc(tokens.createdAt))
 		.limit(1);
-	if (previos[0]) {
-		const haceSecs = (Date.now() - new Date(previos[0].createdAt).getTime()) / 1000;
-		if (haceSecs < REENVIO_SECS) {
-			const espera = Math.ceil(REENVIO_SECS - haceSecs);
+	if (previous[0]) {
+		const elapsedSecs = (Date.now() - new Date(previous[0].createdAt).getTime()) / 1000;
+		if (elapsedSecs < RESEND_SECS) {
+			const waitSecs = Math.ceil(RESEND_SECS - elapsedSecs);
 			throw new HTTPException(429, {
 				message: 'Esperá antes de pedir otro código',
-				cause: { retryAfterSecs: espera }
+				cause: { retryAfterSecs: waitSecs }
 			});
 		}
 	}
-	const code = codigo6();
-	await emitir({
+	const code = code6();
+	await emit({
 		userId,
 		kind: kind as TokenKind,
 		ttlSecs: VERIFY_SECS,
-		payload: dest,
-		codigo: code
+		payload: target,
+		code
 	});
 	log.info(
 		JSON.stringify({
 			evento: 'código de verificación enviado (sin SMTP/SMS real)',
-			destino: enmascarar(dest)
+			destino: mask(target)
 		})
 	);
 	void notificar({
-		destino: dest,
+		destino: target,
 		plantilla: kind === 'email_verify' ? 'verificar_email' : 'verificar_telefono',
 		datos: { codigo: code }
 	});
@@ -231,30 +231,30 @@ export const pedirVerificacion = async (
 // Confirma el código en un solo uso; al 5to fallo queda bloqueado (429).
 // Propósito: validar el código sin oráculo; inválido, vencido o reutilizado dan el mismo 400.
 // Falla si: código erróneo/ausente/vencido/reusado (400), bloqueado por intentos o rate-limit (429).
-export const confirmarVerificacion = async (
+export const confirmVerification = async (
 	userId: string,
 	kind: VerifyKind,
-	columna: 'vemail' | 'vphone',
+	column: 'vemail' | 'vphone',
 	code: string
 ): Promise<void> => {
-	const espera = await anotarAsync('verify', `${userId}:${kind}`);
-	if (espera != null)
+	const waitSecs = await recordAsync('verify', `${userId}:${kind}`);
+	if (waitSecs != null)
 		throw new HTTPException(429, {
 			message: 'Demasiados intentos',
-			cause: { retryAfterSecs: espera }
+			cause: { retryAfterSecs: waitSecs }
 		});
 	let row;
 	try {
-		row = await buscarCodigo(userId, kind as TokenKind, code);
+		row = await searchCode(userId, kind as TokenKind, code);
 	} catch (e) {
 		if (e instanceof HTTPException && e.status === 401)
 			throw error400('Datos inválidos: código inválido o vencido');
 		throw e;
 	}
-	await limpiarAsync('verify', `${userId}:${kind}`);
-	await consumir(row.id);
+	await clearAsync('verify', `${userId}:${kind}`);
+	await consume(row.id);
 	await orm()
 		.update(users)
-		.set(columna === 'vemail' ? { vemail: row.payload ?? '' } : { vphone: row.payload ?? '' })
+		.set(column === 'vemail' ? { vemail: row.payload ?? '' } : { vphone: row.payload ?? '' })
 		.where(eq(users.id, userId));
 }

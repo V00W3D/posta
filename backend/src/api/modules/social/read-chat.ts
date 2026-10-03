@@ -5,8 +5,8 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { requerirSesion } from '../../middleware/auth.ts';
-import { listarChat } from './common.ts';
+import { requireSession } from '../../middleware/auth.ts';
+import { fetchChat } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -24,7 +24,7 @@ export const ReadChatContract = {
 	method: 'GET',
 	summary: 'List one direct chat.',
 	tags: ['social'],
-	guards: [requerirSesion],
+	guards: [requireSession],
 	I: [
 		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
 		{ from: 'query', schema: ChatQuery }
@@ -43,5 +43,5 @@ export const readChat = defineEndpoint(ReadChatContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const antes = ctx.query['antes'] === undefined ? null : String(ctx.query['antes']);
 	const limit = ctx.query['limit'] === undefined ? 50 : Number(ctx.query['limit']) || 50;
-	return listarChat(ctx.user.userId, String(ctx.params['id']), limit, antes);
+	return fetchChat(ctx.user.userId, String(ctx.params['id']), limit, antes);
 });

@@ -22,7 +22,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	import { DESTINOS, destinoActivo, destinosVisibles, type Destino } from './destinos';
 	import FranjaSinConexion from '$lib/features/errores/FranjaSinConexion.svelte';
 	import { session } from '$lib/stores/session.svelte';
-	import { avisos } from '$lib/stores/avisos.svelte';
+	import { avisos } from '$lib/stores/notifications.svelte';
 	import {
 		aplanarSugerencias,
 		pedirSugerencias,
@@ -394,7 +394,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		>
 			<ul class="flex flex-col">
 				{#each destinos as d (d.clave)}
-					{@const Icono = ICONOS[d.clave]}
+					{@const Icon = ICONOS[d.clave]}
 					<li>
 						<a
 							href={d.ruta}
@@ -406,7 +406,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 							{#if activo === d.clave}
 								<span aria-hidden="true" class="absolute top-0 left-0 h-full w-[3px] bg-brand"></span>
 							{/if}
-							<Icono size={24} strokeWidth={1.75} aria-hidden="true" />
+							<Icon size={24} strokeWidth={1.75} aria-hidden="true" />
 							{d.etiqueta}
 						</a>
 					</li>
@@ -446,7 +446,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 					</li>
 				{:else}
 					{@const d = destinos.find((x) => x.clave === celda.clave) ?? DESTINOS.find((x) => x.clave === celda.clave)!}
-					{@const Icono = ICONOS[d.clave]}
+					{@const Icon = ICONOS[d.clave]}
 					{@const visible = destinos.some((x) => x.clave === d.clave)}
 					<li class="flex items-stretch">
 						{#if visible}
@@ -458,7 +458,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 									? 'font-semibold text-brand'
 									: 'text-ink-700'}"
 							>
-								<Icono size={20} strokeWidth={1.75} aria-hidden="true" />
+								<Icon size={20} strokeWidth={1.75} aria-hidden="true" />
 								{d.etiqueta}
 							</a>
 						{:else}
@@ -468,7 +468,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 								aria-label={d.etiqueta + ' (requiere cuenta)'}
 								class="flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] text-ink-700"
 							>
-								<Icono size={20} strokeWidth={1.75} aria-hidden="true" />
+								<Icon size={20} strokeWidth={1.75} aria-hidden="true" />
 								{d.etiqueta}
 							</a>
 						{/if}

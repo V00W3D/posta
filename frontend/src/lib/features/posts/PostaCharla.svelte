@@ -1,0 +1,299 @@
+<script lang="ts">
+	import { caida } from '$lib/voz/messages';
+	/**
+	 * @component PostaCharla
+	 * @description Sección "Charla" del detalle: feed cronológico de mensajes
+	 *              con polling simple cada 10 s (solo pestaña visible, sin
+	 *              realtime), aviso de monitoreo IA, envío con pending y error
+	 *              inline, y panel de detecciones con acciones propuestas.
+	 */
+	import { onMount, onDestroy } from 'svelte';
+	import { mensajesApi } from '$lib/features/posts/api';
+	import { session } from '$lib/stores/session.svelte';
+	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
+	import { MESSAGE_LIMITS, type Detection, type Post, type PostMessage } from '$lib/domain/post';
+	import Button from '$lib/design-system/primitives/Button.svelte';
+	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
+	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
+	import PostaCharlaEncuentro from '$lib/features/posts/PostaCharlaEncuentro.svelte';
+	import PostaCharlaMensaje from '$lib/features/posts/PostaCharlaMensaje.svelte';
+
+	type Props = {
+		posta: Post;
+		onchange?: () => void;
+	};
+
+	let { posta, onchange }: Props = $props();
+
+	let messages = $state<PostMessage[]>([]);
+	let cargando = $state(true);
+	let errorCarga = $state('');
+	let total = $state(0);
+	let hayMas = $state(false);
+	const PAGE = 50;
+	let texto = $state('');
+	let enviando = $state(false);
+	let errorEnvio = $state('');
+	let zonaCharla = $state<HTMLElement | null>(null);
+	let field = $state<HTMLTextAreaElement | null>(null);
+	let detecciones = $state<Detection[]>([]);
+	let cancelConstancia = $state(false);
+	let encuentroAbierto = $state(false);
+	let timer: ReturnType<typeof setInterval> | null = null;
+	let editingId = $state<string | null>(null);
+	let editText = $state('');
+	let reportedMessage = $state('');
+	let reportModal = $state(false);
+	let reportRef = $state<{ abrir: () => void } | null>(null);
+
+	/** Mensaje nuevo desde el encuentro/precio: se suma y se actualizan detecciones. */
+	const alRecibirMensaje = (m: PostMessage, d: Detection[]) => {
+		messages = [...messages, m];
+		detecciones = d;
+	}
+
+	// Propósito: refresca el feed sin pisar el input; decide si hubo error de carga.
+	const refrescar = async () => {
+		try {
+			messages = await mensajesApi.listar(posta.id, PAGE, 0);
+			hayMas = messages.length >= PAGE;
+			total = messages.length;
+			errorCarga = '';
+		} catch (e) {
+			errorCarga = e instanceof Error ? e.message : caida('cargar la charla');
+		} finally {
+			cargando = false;
+		}
+	}
+
+	// Propósito: carga los anteriores (hacia atrás) anteponiéndolos al feed.
+	const cargarAnteriores = async () => {
+		try {
+			const prev = await mensajesApi.listar(posta.id, PAGE, messages.length);
+			if (prev.length === 0) {
+				hayMas = false;
+				return;
+			}
+			messages = [...prev, ...messages];
+			hayMas = prev.length >= PAGE;
+		} catch (e) {
+			errorCarga = e instanceof Error ? e.message : caida('cargar la charla');
+		}
+	}
+
+	// Propósito: edita el propio mensaje en ventana; si falla, error inline.
+	const saveEdit = async (m: PostMessage, body: string) => {
+		const c = body.trim();
+		if (!c) return;
+		try {
+			const upd = await mensajesApi.editar(posta.id, m.id, c);
+			messages = messages.map((x) => (x.id === m.id ? upd : x));
+			editingId = null;
+		} catch (e) {
+			errorEnvio = e instanceof Error ? e.message : caida('editar');
+		}
+	}
+
+	// Propósito: borra el propio mensaje con confirmación (ajeno → 403 del backend).
+	const borrar = async (m: PostMessage) => {
+		let ok = false;
+		try {
+			ok = await confirmDialog.request({
+				title: 'Borrar mensaje',
+				message: '¿Borrar tu mensaje de la charla?',
+				okLabel: 'Borrar',
+				danger: true
+			});
+		} catch {
+			return;
+		}
+		if (!ok) return;
+		try {
+			await mensajesApi.borrar(posta.id, m.id);
+			messages = messages.filter((x) => x.id !== m.id);
+		} catch (e) {
+			errorEnvio = e instanceof Error ? e.message : caida('borrar');
+		}
+	}
+
+	// Propósito: envío optimista — el mensaje aparece de inmediato y si falla
+	// queda marcado "enviando" con reintento, sin perder lo escrito.
+	const enviar = async () => {
+		const body = texto.trim();
+		if (!body || enviando || posta.resolved) return;
+		enviando = true;
+		errorEnvio = '';
+		const optimista: PostMessage = {
+			id: `tmp-${Date.now()}`,
+			posta_id: posta.id,
+			author_id: session.getAutenticado() ? (session.getUserId() ?? 'yo') : 'yo',
+			cuerpo: body,
+			created_at: new Date().toISOString(),
+			editado: false,
+			pendiente: true
+		} as PostMessage;
+		messages = [...messages, optimista];
+		texto = '';
+		ajustarCampo();
+		try {
+			const out = await mensajesApi.crear(posta.id, body);
+			messages = messages.map((m) => (m.id === optimista.id ? out.mensaje : m));
+			detecciones = out.detecciones ?? [];
+			cancelConstancia = (out.detecciones ?? []).some((d) => d.accion === 'registrar_cancelacion');
+			for (const d of detecciones) {
+				if (d.accion === 'fijar_encuentro') encuentroAbierto = true;
+			}
+			texto = '';
+		} catch (e) {
+			messages = messages.map((m) =>
+				m.id === optimista.id ? { ...m, pendiente: false, fallo: true } : m
+			);
+			texto = body;
+			errorEnvio = e instanceof Error ? e.message : caida('enviar');
+		} finally {
+			enviando = false;
+		}
+	}
+
+	// Propósito: reintenta un mensaje que quedó en "fallo" sin duplicar el feed.
+	const reintentar = async (id: string) => {
+		const m = messages.find((x) => x.id === id);
+		if (!m || enviando) return;
+		messages = messages.filter((x) => x.id !== id);
+		texto = m.cuerpo;
+		await enviar();
+	}
+
+	// Propósito: el campo crece con el texto (máx. 5 renglones) y avisa el resto.
+	const ajustarCampo = () => {
+		if (!field) return;
+		field.style.height = 'auto';
+		const max = 5 * 24;
+		field.style.height = `${Math.min(field.scrollHeight, max)}px`;
+	}
+
+
+	onMount(() => {
+		void refrescar();
+		// Polling simple cada 10 s, solo con pestaña visible (no hay realtime).
+		timer = setInterval(() => {
+			if (document.visibilityState === 'visible') void refrescar();
+		}, 10_000);
+	});
+
+	onDestroy(() => {
+		if (timer) clearInterval(timer);
+	});
+</script>
+
+<section
+	aria-label="Conversación de la posta"
+	bind:this={zonaCharla}
+	class="flex min-h-0 flex-col border border-ink-200 bg-paper-raised px-4 py-3"
+	style="border-radius: var(--radius-xs);"
+>
+	<h2 class="font-display text-lg font-semibold text-ink-900">
+		Conversación · {total}
+	</h2>
+	<p class="mt-0.5 text-caption text-ink-600">Conversación monitoreada por IA — propone, no decide</p>
+
+	<PostaCharlaEncuentro
+		{posta}
+		bind:detecciones
+		bind:encuentroAbierto
+		onmensaje={alRecibirMensaje}
+		{onchange}
+	/>
+	{#if cancelConstancia}
+		<p class="mt-3 border border-caution px-3 py-2 text-body text-ink-900">
+			Quedó constancia de la cancelación en la charla. Si sos el autor, podés resolver o borrar
+			la posta desde el feed.
+		</p>
+	{/if}
+
+	{#if !session.getAutenticado()}
+		<p class="mt-3 text-body text-ink-700">
+			Tenés que <a href="/login" class="text-brand hover:underline">entrar</a> para participar en la charla.
+		</p>
+	{:else if cargando}
+		<p class="mt-3 text-body text-ink-600">Cargando charla…</p>
+	{:else}
+		{#if errorCarga}<div class="mt-3"><ErrorBanner message={errorCarga} /></div>{/if}
+		{#if hayMas}
+			<Button variant="ghost" size="sm" onclick={() => void cargarAnteriores()}>
+				Cargar anteriores
+			</Button>
+		{/if}
+		<ol class="mt-3 flex min-h-0 flex-col gap-2 overflow-y-auto" aria-live="polite" aria-label="Mensajes de la conversación">
+			{#each messages as m (m.id)}
+				<PostaCharlaMensaje
+					{m}
+					editando={editingId === m.id}
+					{editText}
+					onempezarEdicion={() => {
+						editingId = m.id;
+						editText = m.cuerpo;
+					}}
+					onedicionTexto={(v) => (editText = v)}
+					onguardarEdicion={() => void saveEdit(m, editText)}
+					onborrar={() => void borrar(m)}
+					onreintentar={() => void reintentar(m.id)}
+					onreportar={() => {
+						reportedMessage = m.id;
+						reportRef?.abrir();
+					}}
+				/>
+			{:else}
+				<li class="text-body text-ink-600">Todavía no hay mensajes. Rompé el hielo.</li>
+			{/each}
+		</ol>
+
+		{#if posta.resolved}
+			<p class="mt-3 border border-ink-200 bg-paper px-3 py-2 text-body text-ink-600" role="status">
+				Esta posta ya está resuelta
+			</p>
+		{:else}
+		<form
+			class="sticky bottom-0 mt-3 border-t border-ink-200 bg-paper-raised pt-2"
+			onsubmit={(e) => {
+				e.preventDefault();
+				void enviar();
+			}}
+		>
+			<label class="sr-only" for="campo-charla">Escribí tu mensaje</label>
+			<textarea
+				id="campo-charla"
+				bind:this={field}
+				class="max-h-[120px] min-h-[44px] w-full resize-none border border-ink-200 bg-paper px-3 py-2 text-body text-ink-900"
+				bind:value={texto}
+				oninput={() => ajustarCampo()}
+				rows="2"
+				maxlength={MESSAGE_LIMITS.cuerpo.max}
+				placeholder="Escribí tu mensaje…"
+				aria-label="Mensaje"
+				aria-describedby="contador-charla"
+			></textarea>
+			<div class="mt-1 flex items-center justify-between gap-2">
+				{#if texto.length >= 800}
+					<span id="contador-charla" class="text-caption text-ink-600" aria-live="polite">
+						{texto.length}/{MESSAGE_LIMITS.cuerpo.max}
+					</span>
+				{:else}
+					<span class="text-caption text-ink-600" aria-hidden="true"></span>
+				{/if}
+				<Button variant="brand" size="sm" loading={enviando} onclick={() => void enviar()}>
+					Enviar
+				</Button>
+			</div>
+		</form>
+		{/if}
+		{#if errorEnvio}<div class="mt-2"><ErrorBanner message={errorEnvio} /></div>{/if}
+	{/if}
+	<ReportarModal
+		bind:this={reportRef}
+		bind:open={reportModal}
+		objetoTipo="mensaje"
+		objetoId={reportedMessage}
+		titulo="Reportar mensaje"
+	 />
+</section>

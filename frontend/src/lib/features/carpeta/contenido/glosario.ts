@@ -21,7 +21,7 @@ export const GLOSARIO: Termino[] = [
 			'Única denominación del producto: el listado de postas activas de una comunidad, donde cada ubicación publicada fue validada contra una zona del catálogo.'
 	},
 	{
-		termino: 'Zona verificada',
+		termino: 'Zone verificada',
 		definicion:
 			'Área geográfica publicada contra la que se valida la ubicación de una posta. El piloto usa el límite del departamento Capital (relación OSM 3486117).'
 	},

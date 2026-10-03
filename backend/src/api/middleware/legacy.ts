@@ -8,7 +8,7 @@ import type { Context, MiddlewareHandler, Handler } from 'hono';
 import { vValidator } from '@hono/valibot-validator';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
-import { PAGINACION_LIMITS, type BasePaginacion } from 'posta-shared';
+import { PAGINATION_LIMITS, type BasePaginacion } from 'posta-shared';
 // Traductor único de issues a español (toda la 400 sale de acá).
 import { issuesToError, type IssueEntrada } from '../errors/valiboterrors.ts';
 
@@ -54,13 +54,13 @@ export const EntradasPaginacion = {
 export const PaginacionQuery = v.object({ ...EntradasPaginacion });
 
 // Paginación común: convierte limit/offset ya validados, acota al máximo de la
-// base (PAGINACION_LIMITS de posta-shared) y offset a ≥ 0. Basura no numérica =
+// base (PAGINATION_LIMITS de posta-shared) y offset a ≥ 0. Basura no numérica =
 // 400 VALIDATION con campo; fuera de rango se acota, no falla.
 export const paginacion = (
 	q: { limit?: unknown; offset?: unknown },
 	base: BasePaginacion = 'feed'
 ): { limit: number; offset: number } => {
-	const cfg = PAGINACION_LIMITS[base];
+	const cfg = PAGINATION_LIMITS[base];
 	const entero = (raw: unknown, campo: string, defecto: number): number => {
 		if (raw === undefined || raw === null || raw === '') return defecto;
 		const n = typeof raw === 'number' ? raw : Number(String(raw).trim());
@@ -77,7 +77,7 @@ export const paginacion = (
 };
 
 // Headers de paginado en todos los listados (el total lo trae el servicio).
-export const paginado = (c: Context, total: number | string, limit: number, offset: number): void => {
+export const paged = (c: Context, total: number | string, limit: number, offset: number): void => {
 	c.header('X-Total-Count', String(total));
 	c.header('X-Has-More', String(offset + limit < Number(total)));
 };

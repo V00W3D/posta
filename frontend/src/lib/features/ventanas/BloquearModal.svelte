@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component BloquearModal
 	 * @description Ventana de bloqueo (UI-20): avatar y @usuario, lo que pasa

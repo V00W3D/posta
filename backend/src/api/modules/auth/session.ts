@@ -10,9 +10,9 @@ import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../db.ts';
 import { roles, users } from '../../../schema.ts';
 import { log } from '../../../api/telemetry.ts';
-import { exigirOrigen, requerirSesion, clearSessionCookie, rawSessionCookie, ipDe } from '../../middleware/auth.ts';
-import { buscarSesionCruda, revocarFamilia } from './common.ts';
-import { LEGALES_VERSION } from '../../../api/modules/legales/content.ts';
+import { enforceOrigin, requireSession, clearSessionCookie, rawSessionCookie, ipOf } from '../../middleware/auth.ts';
+import { searchRawSession, revokeFamily } from './common.ts';
+import { LEGAL_VERSION } from '../../../api/modules/legales/content.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -25,7 +25,7 @@ export const LogoutContract = {
 	method: 'POST',
 	summary: 'Close the current session.',
 	tags: ['auth'],
-	guards: [exigirOrigen],
+	guards: [enforceOrigin],
 	I: [],
 	O: v.looseObject({ revoked: v.boolean() }),
 	outcomes: { 200: 'Sesión cerrada' },
@@ -41,7 +41,7 @@ export const SessionMeContract = {
 	method: 'GET',
 	summary: 'Read the current session identity.',
 	tags: ['auth'],
-	guards: [requerirSesion],
+	guards: [requireSession],
 	I: [],
 	O: v.looseObject({ user_id: v.string(), username: v.string() }),
 	outcomes: { 200: 'Identidad', 401: 'Sin sesión' },
@@ -63,9 +63,9 @@ export const logout = defineEndpoint(LogoutContract, async (_ctx, c) => {
 	const raw = rawSessionCookie(c);
 	if (raw) {
 		try {
-			const row = await buscarSesionCruda(raw);
-			if (row.familyId) await revocarFamilia(row.familyId);
-			log.info(JSON.stringify({ evento: 'sesión cerrada', userId: row.userId, ip: ipDe(c) }));
+			const row = await searchRawSession(raw);
+			if (row.familyId) await revokeFamily(row.familyId);
+			log.info(JSON.stringify({ evento: 'sesión cerrada', userId: row.userId, ip: ipOf(c) }));
 		} catch {
 			// Idempotente: cookie ausente, vencida o revocada igual sale con 200.
 		}
@@ -85,10 +85,10 @@ export const sessionMe = defineEndpoint(SessionMeContract, async (ctx) => {
 		.select({
 			userId: users.id,
 			username: users.username,
-			tipoCuenta: users.tipoCuenta,
+			tipoCuenta: users.accountType,
 			rol: roles.name,
-			vemail: users.vemail,
-			terminosVersion: users.terminosVersion
+			emailVerifiedAt: users.vemail,
+			terminosVersion: users.termsVersion
 		})
 		.from(users)
 		.innerJoin(roles, eq(roles.id, users.roleId))
@@ -101,8 +101,8 @@ export const sessionMe = defineEndpoint(SessionMeContract, async (ctx) => {
 		username: row.username,
 		tipo_cuenta: row.tipoCuenta,
 		rol: row.rol,
-		email_verificado: row.vemail != null,
-		terminos_aceptados: row.terminosVersion === LEGALES_VERSION,
-		terminos_version: LEGALES_VERSION
+		email_verificado: row.emailVerifiedAt != null,
+		terminos_aceptados: row.terminosVersion === LEGAL_VERSION,
+		terminos_version: LEGAL_VERSION
 	};
 });

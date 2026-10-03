@@ -5,9 +5,9 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, ipDe, requerirRol } from '../../middleware/auth.ts';
-import { darDeBaja } from './common.ts';
-import { auditar } from './common.ts';
+import { enforceOrigin, ipOf, requireRole } from '../../middleware/auth.ts';
+import { deactivateUser } from './common.ts';
+import { audit } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -22,7 +22,7 @@ export const DeleteUserContract = {
 	method: 'DELETE',
 	summary: 'Delete a user (logical, admin).',
 	tags: ['admin'],
-	guards: [exigirOrigen, requerirRol('admin')],
+	guards: [enforceOrigin, requireRole('admin')],
 	I: [{ from: 'params', schema: UserIdParams }],
 	O: v.unknown(),
 	outcomes: {
@@ -42,7 +42,7 @@ export const deleteUser = defineEndpoint(DeleteUserContract, async (ctx, c) => {
 	// Admin guard ran before: without an admin this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const id = String(ctx.params['id']);
-	await darDeBaja(id);
-	await auditar(ctx.user.userId, 'usuario_baja', { tipo: 'usuario', id }, null, ipDe(c));
+	await deactivateUser(id);
+	await audit(ctx.user.userId, 'usuario_baja', { tipo: 'usuario', id }, null, ipOf(c));
 	return { status: 204 };
 });

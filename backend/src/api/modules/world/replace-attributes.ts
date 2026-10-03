@@ -5,9 +5,9 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { esErrorCampo } from 'posta-shared';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { reemplazarAtributos } from './common.ts';
+import { isFieldError } from 'posta-shared';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { replaceAttributeSet } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -21,7 +21,7 @@ export const ReplaceAttributesContract = {
 	method: 'PUT',
 	summary: 'Replace the owner attribute set.',
 	tags: ['world'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: AttrSetBody }],
 	O: v.unknown(),
 	outcomes: { 200: 'OK', 400: 'Datos inválidos', 401: 'Sin sesión' },
@@ -34,13 +34,13 @@ export const ReplaceAttributesContract = {
  */
 export const replaceAttributes = defineEndpoint(ReplaceAttributesContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const { chequearAtributosSet } = await import('posta-shared');
+	const { checkAttributeSet } = await import('posta-shared');
 	let items;
 	try {
-		items = chequearAtributosSet((ctx.body as { atributos: unknown[] }).atributos);
+		items = checkAttributeSet((ctx.body as { atributos: unknown[] }).atributos);
 	} catch (e) {
-		if (esErrorCampo(e)) throw new HTTPException(400, { message: `Datos inválidos: ${e.campo}: ${e.message}` });
+		if (isFieldError(e)) throw new HTTPException(400, { message: `Datos inválidos: ${e.campo}: ${e.message}` });
 		throw e;
 	}
-	return reemplazarAtributos(ctx.user.userId, items);
+	return replaceAttributeSet(ctx.user.userId, items);
 });

@@ -14,17 +14,17 @@ const uptime = (): number => {
 }
 
 /** Liveness puro: proceso vivo, siempre 200 sin tocar la base. */
-export const estadoLiveness = (): { status: number; cuerpo: Record<string, unknown> } => {
+export const livenessState = (): { status: number; body: Record<string, unknown> } => {
 	return {
 		status: 200,
-		cuerpo: { status: 'ok', service: SERVICE, version: VERSION, uptime_s: uptime() }
+		body: { status: 'ok', service: SERVICE, version: VERSION, uptime_s: uptime() } // WIRE: claves JSON de la sonda, no renombrar.
 	};
 }
 
 // Readiness: 200 ok o 503 degraded, mismo objeto para diagnosticar.
-export const estadoReadiness = async (): Promise<{
+export const readinessState = async (): Promise<{
 	status: number;
-	cuerpo: Record<string, unknown>;
+	body: Record<string, unknown>;
 }> => {
 	const start = Date.now();
 	let dbStatus: { status: string; latency_ms: number | null; error: string | null };
@@ -46,7 +46,7 @@ export const estadoReadiness = async (): Promise<{
 	const ok = dbStatus.status === 'ok';
 	return {
 		status: ok ? 200 : 503,
-		cuerpo: {
+		body: {
 			status: ok ? 'ok' : 'degraded',
 			service: SERVICE,
 			version: VERSION,

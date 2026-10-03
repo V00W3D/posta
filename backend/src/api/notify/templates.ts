@@ -1,6 +1,6 @@
 // TYPE: Declarative/Data
 // ROLE: Catálogo único de mensajes de notificación en español.
-// RESPONSIBILITY: Declara las plantillas ES por clave, con la misma redacción en todos los canales.
+// RESPONSIBILITY: Declara las templates ES por clave, con la misma redacción en todos los canales.
 // DEFINES: PLANTILLAS (verificar_email, verificar_telefono, recovery, email_cambiado, sesion_nueva) y renderPlantilla.
 
 export type PlantillaClave =
@@ -12,14 +12,14 @@ export type PlantillaClave =
 
 export type PlantillaDatos = Record<string, string>;
 
-type Plantilla = {
+type Template = {
 	asunto: string;
 	cuerpo: (d: PlantillaDatos) => string;
 	/** Si lleva secreto (código/enlace): jamás va al log en prod. */
 	secreto?: 'codigo' | 'enlace';
 };
 
-export const PLANTILLAS: Record<PlantillaClave, Plantilla> = {
+export const PLANTILLAS: Record<PlantillaClave, Template> = {
 	verificar_email: {
 		asunto: 'Tu código de Posta',
 		cuerpo: (d) => `Tu código de verificación es ${d.codigo}. Vence en 10 minutos.`,
@@ -48,10 +48,10 @@ export const PLANTILLAS: Record<PlantillaClave, Plantilla> = {
 /** Rellena la plantilla; tira si falta un dato requerido. */
 export const renderPlantilla = (clave: PlantillaClave, datos: PlantillaDatos): { asunto: string; texto: string } => {
 	const p = PLANTILLAS[clave];
-	if (!p) throw new Error(`Plantilla desconocida: ${clave}`);
-	if (p.secreto === 'codigo' && !datos.codigo) throw new Error(`Plantilla ${clave}: falta «codigo»`);
-	if (p.secreto === 'enlace' && !datos.enlace) throw new Error(`Plantilla ${clave}: falta «enlace»`);
+	if (!p) throw new Error(`Template desconocida: ${ clave}`);
+	if (p.secreto === 'codigo' && !datos.codigo) throw new Error(`Template ${ clave}: falta «codigo»`);
+	if (p.secreto === 'enlace' && !datos.enlace) throw new Error(`Template ${ clave}: falta «enlace»`);
 	const texto = p.cuerpo(datos);
-	if (/\{\{|\}\}|\$\{|undefined|null/.test(texto)) throw new Error(`Plantilla ${clave}: marcador sin reemplazar`);
+	if (/\{\{|\}\}|\$\{|undefined|null/.test(texto)) throw new Error(`Template ${ clave}: marcador sin reemplazar`);
 	return { asunto: p.asunto, texto };
 };

@@ -14,8 +14,8 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 	 *              pedir datos. En celular es hoja inferior (máx. 45 %) que
 	 *              se cierra arrastrando hacia abajo.
 	 */
-	import Icono from '$lib/design-system/primitives/Icono.svelte';
-	import BotonSeguir from '$lib/features/world/BotonSeguir.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import BotonSeguir from '$lib/features/world/FollowButton.svelte';
 	import {
 		ANCHO_TARJETA,
 		FLECHA_TARJETA,
@@ -119,7 +119,7 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 				<img src={foto_url} alt="Foto de {titulo}" class="h-10 w-10 shrink-0 rounded-full border border-ink-300 object-cover" loading="lazy" />
 			{:else}
 				<span aria-hidden="true" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-paper">
-					{#if privada}<Icono nombre="Lock" />{:else}<Icono nombre="User" />{/if}
+					{#if privada}<Icon nombre="Lock" />{:else}<Icon nombre="User" />{/if}
 				</span>
 			{/if}
 			<div class="min-w-0">
@@ -128,7 +128,7 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 				{#if insignia && !privada}<p class="mt-0.5 inline-block rounded-full bg-ink-900 px-2 py-0.5 text-caption font-bold text-white">{insignia}</p>{/if}
 			</div>
 		</div>
-		<button type="button" aria-label="Cerrar tarjeta" class="cursor-pointer rounded px-2 py-1 font-bold" onclick={oncerrar}><Icono nombre="X" /></button>
+		<button type="button" aria-label="Cerrar tarjeta" class="cursor-pointer rounded px-2 py-1 font-bold" onclick={oncerrar}><Icon nombre="X" /></button>
 	</div>
 	{#if privada}
 		<p class="p-3 pt-2 text-body font-bold" role="status">Cuenta privada</p>

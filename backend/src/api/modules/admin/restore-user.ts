@@ -5,9 +5,9 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, ipDe, requerirRol } from '../../middleware/auth.ts';
-import { restaurar } from './common.ts';
-import { auditar } from './common.ts';
+import { enforceOrigin, ipOf, requireRole } from '../../middleware/auth.ts';
+import { restoreDeletedUser } from './common.ts';
+import { audit } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Ctx } from '../../mount.ts';
 import type { Context } from 'hono';
@@ -24,7 +24,7 @@ export const RestoreUserContract = {
 	method: 'PATCH',
 	summary: 'Restore a deleted user (admin).',
 	tags: ['admin'],
-	guards: [exigirOrigen, requerirRol('admin')],
+	guards: [enforceOrigin, requireRole('admin')],
 	I: [{ from: 'params', schema: UserIdParams }],
 	O: v.unknown(),
 	outcomes: {
@@ -50,9 +50,9 @@ export const RestoreUserAliasContract = {
 const restore = async (ctx: Ctx, c: Context) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const id = String(ctx.params['id']);
-	const fila = await restaurar(id);
-	await auditar(ctx.user.userId, 'usuario_restaurado', { tipo: 'usuario', id }, null, ipDe(c));
-	return fila;
+	const row = await restoreDeletedUser(id);
+	await audit(ctx.user.userId, 'usuario_restaurado', { tipo: 'usuario', id }, null, ipOf(c));
+	return row;
 };
 
 /**

@@ -38,15 +38,15 @@ export type Punto = {
 export const sujetarTarjeta = (
 	ancla: Punto,
 	lado: LadoTarjeta,
-	vista: { ancho: number; alto: number },
+	view: { ancho: number; alto: number },
 	altoEstimado = 320
 ): Punto => {
-	const anchoVista = Math.max(0, vista.ancho);
-	const altoVista = Math.max(0, vista.alto);
+	const viewWidth = Math.max(0, view.ancho);
+	const viewHeight = Math.max(0, view.alto);
 	let x = lado === 'derecha' ? ancla.x + FLECHA_TARJETA : ancla.x - ANCHO_TARJETA - FLECHA_TARJETA;
-	x = Math.min(Math.max(0, x), Math.max(0, anchoVista - ANCHO_TARJETA));
+	x = Math.min(Math.max(0, x), Math.max(0, viewWidth - ANCHO_TARJETA));
 	let y = ancla.y - altoEstimado / 2;
-	y = Math.min(Math.max(0, y), Math.max(0, altoVista - altoEstimado));
+	y = Math.min(Math.max(0, y), Math.max(0, viewHeight - altoEstimado));
 	return { x: Math.round(x), y: Math.round(y) };
 }
 
@@ -56,14 +56,14 @@ export const sujetarTarjeta = (
  * la marcan privada. De una privada solo se muestra `@usuario` (UI-11 §2).
  * Si falla (duda), no trae nada: mostrar de menos es seguro.
  */
-export const puedeTraerDatosCuenta = (parcelaPrivada: boolean, perfilPrivado = false): boolean => {
-	return !parcelaPrivada && !perfilPrivado;
+export const puedeTraerDatosCuenta = (privatePlot: boolean, privateProfile = false): boolean => {
+	return !privatePlot && !privateProfile;
 }
 
 /**
  * Propósito: recortar los atributos visibles a los 3 que la card permite.
  * Decide: conserva el orden y corta en MAX_ATRIBUTOS_TARJETA.
  */
-export const atributosTarjeta = <T>(atributos: T[]): T[] => {
-	return atributos.slice(0, MAX_ATRIBUTOS_TARJETA);
+export const atributosTarjeta = <T>(attributes: T[]): T[] => {
+	return attributes.slice(0, MAX_ATRIBUTOS_TARJETA);
 }

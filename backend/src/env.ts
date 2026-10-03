@@ -79,24 +79,24 @@ const detalleValibot = (e: unknown): string => {
 }
 
 /** Parsea un entorno crudo (puro: sin DB, testeable). Falla con mensaje claro si falta un requerido. */
-export const parseEnv = (crudo: Record<string, string | undefined>): Env => {
+export const parseEnv = (raw: Record<string, string | undefined>): Env => {
 	let base;
 	try {
 		base = v.parse(BaseSchema, {
-			PG_HOST: crudo.PG_HOST,
-			PG_PORT: crudo.PG_PORT,
-			PG_USER: crudo.PG_USER,
-			PG_PASS: crudo.PG_PASS,
-			PG_DB: crudo.PG_DB,
-			BUN_MODE: crudo.BUN_MODE,
-			PORT: crudo.PORT,
-			FRONTEND_URL: crudo.FRONTEND_URL,
-			COOKIE_SECURE: crudo.COOKIE_SECURE,
-			POOL_MAX: crudo.POOL_MAX,
-			LOG_LEVEL: crudo.LOG_LEVEL,
-			TOKEN_SECRET: crudo.TOKEN_SECRET,
-			SESSION_SECRET: crudo.SESSION_SECRET,
-			METRICS_TOKEN: crudo.METRICS_TOKEN
+			PG_HOST: raw.PG_HOST,
+			PG_PORT: raw.PG_PORT,
+			PG_USER: raw.PG_USER,
+			PG_PASS: raw.PG_PASS,
+			PG_DB: raw.PG_DB,
+			BUN_MODE: raw.BUN_MODE,
+			PORT: raw.PORT,
+			FRONTEND_URL: raw.FRONTEND_URL,
+			COOKIE_SECURE: raw.COOKIE_SECURE,
+			POOL_MAX: raw.POOL_MAX,
+			LOG_LEVEL: raw.LOG_LEVEL,
+			TOKEN_SECRET: raw.TOKEN_SECRET,
+			SESSION_SECRET: raw.SESSION_SECRET,
+			METRICS_TOKEN: raw.METRICS_TOKEN
 		});
 	} catch (e) {
 		throw new Error(`Entorno inválido: ${detalleValibot(e)}`);
@@ -110,8 +110,8 @@ export const parseEnv = (crudo: Record<string, string | undefined>): Env => {
 		throw new Error('Entorno inválido: FRONTEND_URL debe empezar con http:// o https://');
 	}
 	const finalFrontend = frontend || 'http://localhost:1420';
-	const secretoCrudo = ((crudo.SESSION_SECRET ?? '') !== '' ? crudo.SESSION_SECRET : crudo.TOKEN_SECRET) ?? '';
-	const secretoCrudoLimpio = secretoCrudo.trim();
+	const rawSecret = ((raw.SESSION_SECRET ?? '') !== '' ? raw.SESSION_SECRET : raw.TOKEN_SECRET) ?? '';
+	const secretoCrudoLimpio = rawSecret.trim();
 	if (modo === 'prod' && secretoCrudoLimpio.length < 32)
 		throw new Error(
 			'Entorno inválido: SESSION_SECRET/TOKEN_SECRET es requerido en prod con 32+ caracteres (sin secreto no arranca)'
@@ -132,7 +132,7 @@ export const parseEnv = (crudo: Record<string, string | undefined>): Env => {
 		POOL_MAX: base.POOL_MAX,
 		LOG_LEVEL: base.LOG_LEVEL,
 		TOKEN_SECRET: secretoCrudoLimpio || (base.TOKEN_SECRET ?? 'posta-dev-secret'),
-		METRICS_TOKEN: (crudo.METRICS_TOKEN ?? '').trim(),
+		METRICS_TOKEN: (raw.METRICS_TOKEN ?? '').trim(),
 		PG_URL: `postgres://${encodeURIComponent(base.PG_USER)}${pass}@${base.PG_HOST}:${base.PG_PORT}/${base.PG_DB}`
 	};
 }
@@ -174,7 +174,7 @@ export const loadConfig = (): Config => ({
 
 export const isCorsOpen = (origins: string[]): boolean => origins.includes('*');
 
-export const origenPermitido = (origins: string[], origin?: string | null): boolean => {
+export const allowedOrigin = (origins: string[], origin?: string | null): boolean => {
 	if (!origin) return true;
 	return isCorsOpen(origins) || origins.includes(origin);
 };

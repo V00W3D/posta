@@ -11,9 +11,9 @@
  */
 import { onMount } from 'svelte';
 import { goto } from '$app/navigation';
-import EmpresaTienda from '$lib/features/world/EmpresaTienda.svelte';
-import BotonSeguir from '$lib/features/world/BotonSeguir.svelte';
-	import Icono from '$lib/design-system/primitives/Icono.svelte';
+import EmpresaTienda from '$lib/features/world/BusinessStore.svelte';
+import BotonSeguir from '$lib/features/world/FollowButton.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 import type { Parcela } from '$lib/features/world/api';
 import { urlSegura } from '$lib/utils/format';
 
@@ -29,10 +29,10 @@ let { parcela, atributos = [], vecinas = [], oncerrar, onsaltar }: Props = $prop
 
 let titulo = $derived(parcela.tipo === 'grupo' ? (parcela.nombre?.trim() ? parcela.nombre : parcela.username) : parcela.username);
 let inicial = $derived(titulo.trim().charAt(0).toUpperCase() || 'V');
-let foto = $derived(urlSegura(parcela.foto_url ?? null));
+let photo = $derived(urlSegura(parcela.foto_url ?? null));
 let esEmpresa = $derived(parcela.tipo_cuenta === 'empresa');
 let esGrupo = $derived(parcela.tipo === 'grupo');
-let destino = $derived(esGrupo ? `/grupo/${parcela.slug ?? parcela.username}` : `/user/${parcela.username}`);
+let target = $derived(esGrupo ? `/grupo/${parcela.slug ?? parcela.username}` : `/user/${parcela.username}`);
 // La ficha EmpresaTienda ya muestra rubro/dirección/horario/contacto.
 const RESERVADAS = ['rubro', 'direccion', 'dirección', 'horario', 'contacto'];
 let chips = $derived(esEmpresa && !esGrupo ? atributos.filter((a) => !RESERVADAS.includes(a.clave)) : atributos);
@@ -51,9 +51,9 @@ onMount(() => btnCerrar?.focus());
 >
 	<div class="flex items-start justify-between gap-2">
 		<div class="flex items-center gap-2">
-			{#if foto}
+			{#if photo}
 				<img
-					src={foto}
+					src={photo}
 					alt={`Foto de ${titulo}`}
 					class="dis07-foto-mapa h-10 w-10 shrink-0 rounded-full border border-ink-300 object-cover"
 					loading="lazy"
@@ -85,7 +85,7 @@ onMount(() => btnCerrar?.focus());
 			aria-label="Cerrar tarjeta"
 			onclick={() => oncerrar?.()}
 		>
-			<Icono nombre="X" />
+			<Icon nombre="X" />
 		</button>
 	</div>
 	{#if parcela.bio}
@@ -110,7 +110,7 @@ onMount(() => btnCerrar?.focus());
 		<button
 			type="button"
 			class="flex-1 cursor-pointer rounded-md bg-brand px-3 py-2 text-body font-bold text-white hover:brightness-110"
-			onclick={() => goto(destino)}
+			onclick={() => goto(target)}
 		>
 			{esGrupo ? 'Visitar grupo' : 'Visitar perfil'}
 		</button>

@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Solo decidir qué se dibuja por coordenada de manzana.
 // MAIN OPERATION: manzanaCaja (caja de manzana) + isoProyecta (mundo a pantalla).
 import { THEME } from '$lib/design-system/tokens';
-import { TINTA_BASE } from '$lib/features/postas/papel';
+import { TINTA_BASE } from '$lib/features/posts/note-palette';
 
 /** Grilla base de manzana en px de mundo. */
 export const MANZANA = 450;
@@ -31,12 +31,12 @@ export const ISO_TH = 65;
 export const ISO_ZH = 24;
 
 /** Mundo → pantalla (relativo al origen, sin cámara). */
-export const isoProyecta = (wx: number, wy: number, wz = 0): { x: number; y: number } => {
+export const isoProject = (wx: number, wy: number, wz = 0): { x: number; y: number } => {
 	return { x: ((wx - wy) * ISO_TW) / 2, y: ((wx + wy) * ISO_TH) / 2 - wz * ISO_ZH };
 }
 
 /** Pantalla (relativa al origen) → mundo. Inversa exacta de isoProyecta. */
-export const isoInversa = (sx: number, sy: number, wz = 0): { x: number; y: number } => {
+export const isoInverse = (sx: number, sy: number, wz = 0): { x: number; y: number } => {
 	const syc = sy + wz * ISO_ZH;
 	return { x: syc / ISO_TH + sx / ISO_TW, y: syc / ISO_TH - sx / ISO_TW };
 }

@@ -6,51 +6,51 @@
 
 import type { Env, Hono } from 'hono';
 import type { Contract } from './contract.ts';
-import { EventosContract, canalEventos } from './modules/eventos/websocket.ts';
-import { ListCategoriesContract, listCategories } from './modules/postas/list-categories.ts';
-import { CreatePostaContract, createPost } from './modules/postas/create-post.ts';
-import { ListPostsContract, listPosts } from './modules/postas/list-posts.ts';
-import { GetPostContract, getPost } from './modules/postas/get-post.ts';
-import { UpdatePostContract, updatePost } from './modules/postas/update-post.ts';
-import { ResolvePostContract, resolvePost } from './modules/postas/resolve-post.ts';
-import { DeletePostContract, deletePost } from './modules/postas/delete-post.ts';
-import { ListMessagesContract, listMessages } from './modules/postas/list-messages.ts';
-import { CreateMessageContract, createMessage } from './modules/postas/create-message.ts';
-import { UpdateMessageContract, updateMessage } from './modules/postas/update-message.ts';
-import { DeleteMessageContract, deleteMessage } from './modules/postas/delete-message.ts';
-import { SetMeetupContract, setMeetup } from './modules/postas/set-meetup.ts';
-import { JoinPostContract, joinPost } from './modules/postas/join-post.ts';
-import { LeaveJoinContract, leaveJoin } from './modules/postas/leave-join.ts';
-import { SavePostContract, savePost } from './modules/postas/save-post.ts';
-import { UnsavePostContract, unsavePost } from './modules/postas/unsave-post.ts';
-import { ListSavedContract, listSaved } from './modules/postas/list-saved.ts';
-import { ReportPostContract, reportPost } from './modules/postas/report-post.ts';
-import { CreateReportContract, createReport } from './modules/postas/create-report.ts';
-import { GetTemplateContract, getTemplate } from './modules/postas/get-template.ts';
-import { ListZonesContract, listZones } from './modules/postas/list-zones.ts';
-import { VerifyZoneContract, verifyZone } from './modules/postas/verify-zone.ts';
-import { ShareCardContract, shareCard } from './modules/postas/share-card.ts';
-import { UploadMediaContract, uploadMedia } from './modules/medios/upload-media.ts';
-import { ReadMediaContract, readMedia } from './modules/medios/read-media.ts';
+import { EventsContract, eventChannel } from './modules/events/websocket.ts';
+import { ListCategoriesContract, listCategories } from './modules/posts/list-categories.ts';
+import { CreatePostContract, createPost } from './modules/posts/create-post.ts';
+import { ListPostsContract, listPosts } from './modules/posts/list-posts.ts';
+import { GetPostContract, getPost } from './modules/posts/get-post.ts';
+import { UpdatePostContract, updatePost } from './modules/posts/update-post.ts';
+import { ResolvePostContract, resolvePost } from './modules/posts/resolve-post.ts';
+import { DeletePostContract, deletePost } from './modules/posts/delete-post.ts';
+import { ListMessagesContract, listMessages } from './modules/posts/list-messages.ts';
+import { CreateMessageContract, createMessage } from './modules/posts/create-message.ts';
+import { UpdateMessageContract, updateMessage } from './modules/posts/update-message.ts';
+import { DeleteMessageContract, deleteMessage } from './modules/posts/delete-message.ts';
+import { SetMeetupContract, setMeetup } from './modules/posts/set-meetup.ts';
+import { JoinPostContract, joinPost } from './modules/posts/join-post.ts';
+import { LeaveJoinContract, leaveJoin } from './modules/posts/leave-join.ts';
+import { SavePostContract, savePost } from './modules/posts/save-post.ts';
+import { UnsavePostContract, unsavePost } from './modules/posts/unsave-post.ts';
+import { ListSavedContract, listSaved } from './modules/posts/list-saved.ts';
+import { ReportPostContract, reportPost } from './modules/posts/report-post.ts';
+import { CreateReportContract, createReport } from './modules/posts/create-report.ts';
+import { GetTemplateContract, getTemplate } from './modules/posts/get-template.ts';
+import { ListZonesContract, listZones } from './modules/posts/list-zones.ts';
+import { VerifyZoneContract, verifyZone } from './modules/posts/verify-zone.ts';
+import { ShareCardContract, shareCard } from './modules/posts/share-card.ts';
+import { UploadMediaContract, uploadMedia } from './modules/media/upload-media.ts';
+import { ReadMediaContract, readMedia } from './modules/media/read-media.ts';
 import { GetTermsContract, getTerms } from './modules/legales/get-terms.ts';
 import { GetPrivacyContract, getPrivacy } from './modules/legales/get-privacy.ts';
 import { GetRulesContract, getRules } from './modules/legales/get-rules.ts';
 import { AcceptTermsContract, acceptTerms } from './modules/legales/accept-terms.ts';
-import { CreateGroupContract, createGroup } from './modules/grupos/create-group.ts';
-import { GetGroupContract, getGroup } from './modules/grupos/get-group.ts';
-import { UpdateGroupContract, updateGroup } from './modules/grupos/update-group.ts';
-import { DeleteGroupContract, deleteGroup } from './modules/grupos/delete-group.ts';
-import { RequestJoinContract, requestJoin } from './modules/grupos/request-join.ts';
-import { JoinGroupContract, joinGroup } from './modules/grupos/join-group.ts';
-import { InviteMemberContract, inviteMember, InviteMemberAliasContract, inviteMemberAlias } from './modules/grupos/invite-member.ts';
-import { AcceptMemberContract, acceptMember } from './modules/grupos/accept-member.ts';
-import { RejectMemberContract, rejectMember } from './modules/grupos/reject-member.ts';
-import { LeaveGroupContract, leaveGroup } from './modules/grupos/leave-group.ts';
-import { RemoveMemberContract, removeMember } from './modules/grupos/remove-member.ts';
-import { ChangeRoleContract, changeRole } from './modules/grupos/change-role.ts';
-import { TransferGroupContract, transferGroup } from './modules/grupos/transfer-group.ts';
-import { ListMembersContract, listMembers } from './modules/grupos/list-members.ts';
-import { GetMembershipContract, getMembership } from './modules/grupos/get-membership.ts';
+import { CreateGroupContract, createGroup } from './modules/groups/create-group.ts';
+import { GetGroupContract, getGroup } from './modules/groups/get-group.ts';
+import { UpdateGroupContract, updateGroup } from './modules/groups/update-group.ts';
+import { DeleteGroupContract, deleteGroup } from './modules/groups/delete-group.ts';
+import { RequestJoinContract, requestJoin } from './modules/groups/request-join.ts';
+import { JoinGroupContract, joinGroup } from './modules/groups/join-group.ts';
+import { InviteMemberContract, inviteMember, InviteMemberAliasContract, inviteMemberAlias } from './modules/groups/invite-member.ts';
+import { AcceptMemberContract, acceptMember } from './modules/groups/accept-member.ts';
+import { RejectMemberContract, rejectMember } from './modules/groups/reject-member.ts';
+import { LeaveGroupContract, leaveGroup } from './modules/groups/leave-group.ts';
+import { RemoveMemberContract, removeMember } from './modules/groups/remove-member.ts';
+import { ChangeRoleContract, changeRole } from './modules/groups/change-role.ts';
+import { TransferGroupContract, transferGroup } from './modules/groups/transfer-group.ts';
+import { ListMembersContract, listMembers } from './modules/groups/list-members.ts';
+import { GetMembershipContract, getMembership } from './modules/groups/get-membership.ts';
 import { RegisterContract, register, RegisterWithSessionContract, registerWithSession } from './modules/auth/register.ts';
 import { LoginContract, login, LoginAliasContract, loginAlias } from './modules/auth/login.ts';
 import { LogoutContract, logout, SessionMeContract, sessionMe } from './modules/auth/session.ts';
@@ -179,9 +179,9 @@ import { ListAuditContract, listAudit } from './modules/admin/list-audit.ts';
 
 /** Every migrated endpoint: its contract (for docs) and its app (for mount). */
 export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
-	{ contract: EventosContract, app: canalEventos },
+	{ contract: EventsContract, app: eventChannel },
 	{ contract: ListCategoriesContract, app: listCategories },
-	{ contract: CreatePostaContract, app: createPost },
+	{ contract: CreatePostContract, app: createPost },
 	{ contract: ListPostsContract, app: listPosts },
 	{ contract: GetPostContract, app: getPost },
 	{ contract: UpdatePostContract, app: updatePost },

@@ -6,8 +6,8 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { UsernameSchema } from 'posta-shared';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { desbloquear } from './common.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { unblock } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -19,7 +19,7 @@ export const UnblockUserContract = {
 	method: 'DELETE',
 	summary: 'Unblock a user.',
 	tags: ['social'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ username: UsernameSchema }) }],
 	outcomes: { 204: 'Desbloqueado', 401: 'Sin sesión', 404: 'No encontrado' },
 	examples: [{ title: 'desbloquea', answers: null, code: 204 }]
@@ -32,6 +32,6 @@ export const UnblockUserContract = {
 export const unblockUser = defineEndpoint(UnblockUserContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await desbloquear(ctx.user.userId, String(ctx.params['username']));
+	await unblock(ctx.user.userId, String(ctx.params['username']));
 	return { status: 204 };
 });

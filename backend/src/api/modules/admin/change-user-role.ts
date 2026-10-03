@@ -5,10 +5,10 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, ipDe, requerirRol } from '../../middleware/auth.ts';
-import { CambiarRolInput } from './common.ts';
-import { cambiarRol } from './common.ts';
-import { auditar } from './common.ts';
+import { enforceOrigin, ipOf, requireRole } from '../../middleware/auth.ts';
+import { ChangeRoleInput } from './common.ts';
+import { updateUserRole } from './common.ts';
+import { audit } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -23,10 +23,10 @@ export const ChangeUserRoleContract = {
 	method: 'PATCH',
 	summary: 'Change a user role (admin).',
 	tags: ['admin'],
-	guards: [exigirOrigen, requerirRol('admin')],
+	guards: [enforceOrigin, requireRole('admin')],
 	I: [
 		{ from: 'params', schema: UserIdParams },
-		{ from: 'body', schema: CambiarRolInput }
+		{ from: 'body', schema: ChangeRoleInput }
 	],
 	O: v.unknown(),
 	outcomes: {
@@ -48,8 +48,8 @@ export const changeUserRole = defineEndpoint(ChangeUserRoleContract, async (ctx,
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const id = String(ctx.params['id']);
 	const body = ctx.body as { role: string };
-	const fila = await cambiarRol(id, body.role, ctx.user.userId);
+	const row = await updateUserRole(id, body.role, ctx.user.userId);
 	// La auditoría es registro, no parte de la respuesta: ya quedó el cambio.
-	await auditar(ctx.user.userId, 'rol_cambiado', { tipo: 'usuario', id }, { rol: body.role }, ipDe(c));
-	return fila;
+	await audit(ctx.user.userId, 'rol_cambiado', { tipo: 'usuario', id }, { role: body.role }, ipOf(c));
+	return row;
 });

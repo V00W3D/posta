@@ -11,11 +11,11 @@ MAIN OPERATION: Escucha online/offline y recarga al recuperar la red
 	 *              Reintenta sola al volver la conexión.
 	 */
 	import { browser } from '$app/environment';
-	import { TEXTO_SIN_CONEXION, transicionRed, type EstadoRed } from './sinConexion';
+	import { TEXTO_SIN_CONEXION, networkTransition, type NetworkStatus } from './sinConexion';
 
-	let sinConexion = $state(browser ? !navigator.onLine : false);
+	let isOffline = $state(browser ? !navigator.onLine : false);
 
-	const reintentar = (): void => {
+	const retry = (): void => {
 		try {
 			window.location.reload();
 		} catch {
@@ -26,15 +26,15 @@ MAIN OPERATION: Escucha online/offline y recarga al recuperar la red
 	$effect(() => {
 		if (!browser) return;
 		const off = () => {
-			sinConexion = transicionRed(
-				sinConexion ? 'sin-conexion' : 'en-linea',
+			isOffline = networkTransition(
+				isOffline ? 'sin-conexion' : 'en-linea',
 				'offline'
-			).estado === 'sin-conexion';
+			).status === 'sin-conexion';
 		};
 		const on = () => {
-			const r = transicionRed(sinConexion ? 'sin-conexion' : 'en-linea', 'online');
-			sinConexion = r.estado === 'sin-conexion';
-			if (r.reintentar) reintentar();
+			const r = networkTransition(isOffline ? 'sin-conexion' : 'en-linea', 'online');
+			isOffline = r.status === 'sin-conexion';
+			if (r.retry) retry();
 		};
 		window.addEventListener('offline', off);
 		window.addEventListener('online', on);
@@ -45,7 +45,7 @@ MAIN OPERATION: Escucha online/offline y recarga al recuperar la red
 	});
 </script>
 
-{#if sinConexion}
+{#if isOffline}
 	<div
 		role="alert"
 		class="sticky top-16 z-nav border-b border-warning bg-warning-soft px-4 py-2 text-center text-body text-ink-900"

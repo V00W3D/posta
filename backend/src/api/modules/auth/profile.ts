@@ -7,12 +7,12 @@
 import { eq } from 'drizzle-orm';
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { chequearBio } from 'posta-shared';
+import { checkBio } from 'posta-shared';
 import { orm } from '../../../db.ts';
 import { userNames, users } from '../../../schema.ts';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { campo400 } from '../world/common.ts';
-import { chequearNombres, nombresDe } from '../world/common.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { field400 } from '../world/common.ts';
+import { checkNames, namesOf } from '../world/common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -33,7 +33,7 @@ export const UpdateProfileContract = {
 	method: 'PATCH',
 	summary: 'Edit my bio and names.',
 	tags: ['auth'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: ProfileBody }],
 	O: v.looseObject({}),
 	outcomes: { 200: 'Perfil', 400: 'Datos inválidos', 401: 'Sin sesión' },
@@ -57,9 +57,9 @@ export const updateProfile = defineEndpoint(UpdateProfileContract, async (ctx) =
 	let bio: string | null | undefined;
 	if (bringsBio) {
 		try {
-			bio = chequearBio(raw['bio']);
+			bio = checkBio(raw['bio']);
 		} catch (e) {
-			campo400(e);
+			field400(e);
 		}
 		await orm()
 			.update(users)
@@ -75,9 +75,9 @@ export const updateProfile = defineEndpoint(UpdateProfileContract, async (ctx) =
 		}
 		let parsed: { first: string; middles: string[]; lasts: string[] };
 		try {
-			parsed = chequearNombres(raw as { first_name?: unknown; middle_names?: unknown; last_names?: unknown });
+			parsed = checkNames(raw as { first_name?: unknown; middle_names?: unknown; last_names?: unknown });
 		} catch (e) {
-			campo400(e);
+			field400(e);
 			throw e;
 		}
 		const snapshot = parsed!;
@@ -95,6 +95,6 @@ export const updateProfile = defineEndpoint(UpdateProfileContract, async (ctx) =
 	const out: Record<string, unknown> = {};
 	if (bringsBio) out['bio'] = bio;
 	if (bringsNames) Object.assign(out, names);
-	else if (bringsBio) Object.assign(out, await nombresDe(callerId));
+	else if (bringsBio) Object.assign(out, await namesOf(callerId));
 	return out;
 });

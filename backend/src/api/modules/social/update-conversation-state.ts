@@ -5,8 +5,8 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { estadoConversacion } from './common.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { setConversationState } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -18,7 +18,7 @@ export const UpdateConversationStateContract = {
 	method: 'PATCH',
 	summary: 'Mute or hide a direct chat.',
 	tags: ['social'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [
 		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
 		{ from: 'body', schema: v.object({ silenciada: v.optional(v.boolean()), oculta: v.optional(v.boolean()) }) }
@@ -35,6 +35,6 @@ export const UpdateConversationStateContract = {
 export const updateConversationState = defineEndpoint(UpdateConversationStateContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await estadoConversacion(ctx.user.userId, String(ctx.params['id']), ctx.body as { silenciada?: boolean; oculta?: boolean });
+	await setConversationState(ctx.user.userId, String(ctx.params['id']), ctx.body as { silenciada?: boolean; oculta?: boolean });
 	return { ok: true };
 });

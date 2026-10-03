@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component AccountRecoveryResetPage
 	 * @description Pantalla UI-06: elige la clave nueva con el
@@ -26,7 +26,7 @@
 		urlSinToken
 	} from '../recovery-ui';
 	import AuthLayout from '$lib/features/auth/AuthLayout.svelte';
-	import Icono from '$lib/design-system/primitives/Icono.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 
 	let token = $state('');
 	let clave = $state('');
@@ -98,7 +98,7 @@
 	enlaceHref="/login"
 >
 		{#if exito}
-			<p aria-hidden="true" class="text-5xl text-success"><Icono nombre="Check" tamano={24} /></p>
+			<p aria-hidden="true" class="text-5xl text-success"><Icon nombre="Check" tamano={24} /></p>
 			<p role="status" class="mt-1 text-body text-ink-600">{MENSAJE_EXITO}</p>
 			<Button
 				variant="brand"
@@ -110,7 +110,7 @@
 			</Button>
 		{:else if vencido}
 			<p class="flex items-center gap-2 text-ink-600">
-				<Icono nombre="Lock" tamano={24} clase="shrink-0" />
+				<Icon nombre="Lock" tamano={24} clase="shrink-0" />
 			</p>
 			<p role="status" class="mt-1 text-body text-ink-600">{MENSAJE_ENLACE_VENCIDO}</p>
 			<Button
@@ -123,7 +123,7 @@
 			</Button>
 		{:else}
 			<p class="flex items-center gap-2 text-brand">
-				<Icono nombre="KeyRound" tamano={24} clase="shrink-0" />
+				<Icon nombre="KeyRound" tamano={24} clase="shrink-0" />
 			</p>
 
 			<form onsubmit={guardar} class="mt-4 space-y-4" novalidate>
@@ -149,7 +149,7 @@
 							<ul class="mt-2 space-y-1 text-body">
 								{#each [['8 caracteres como mínimo', checks.len], ['1 mayúscula', checks.may], ['1 minúscula', checks.min], ['1 número', checks.dig], ['1 caracter especial', checks.esp]] as [texto, ok]}
 									<li class="flex items-center gap-2 {ok ? 'text-success' : 'text-ink-600'}">
-										{#if ok}<Icono nombre="CircleCheck" />{:else}<Icono nombre="Circle" />{/if}
+										{#if ok}<Icon nombre="CircleCheck" />{:else}<Icon nombre="Circle" />{/if}
 										{texto}
 									</li>
 								{/each}

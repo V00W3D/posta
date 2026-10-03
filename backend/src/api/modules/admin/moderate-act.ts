@@ -5,9 +5,9 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, ipDe, requerirRol } from '../../middleware/auth.ts';
-import { actuar, esAccionMod } from './common.ts';
-import { esObjetoReporte } from '../postas/common.ts';
+import { enforceOrigin, ipOf, requireRole } from '../../middleware/auth.ts';
+import { applyModeration, isModAction } from './common.ts';
+import { isReportObject } from '../posts/common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -38,7 +38,7 @@ export const ModerateActContract = {
 	method: 'POST',
 	summary: 'Apply a moderation action on an object (admin).',
 	tags: ['admin'],
-	guards: [exigirOrigen, requerirRol('admin')],
+	guards: [enforceOrigin, requireRole('admin')],
 	I: [{ from: 'body', schema: ActuarBody }],
 	O: v.unknown(),
 	outcomes: {
@@ -66,18 +66,18 @@ export const moderateAct = defineEndpoint(ModerateActContract, async (ctx, c) =>
 	// Admin guard ran before: without an admin this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const body = ctx.body as { objeto_tipo: string; objeto_id: string; accion: string; motivo?: string; dias?: number };
-	if (!esObjetoReporte(body.objeto_tipo))
+	if (!isReportObject(body.objeto_tipo))
 		throw new HTTPException(400, {
 			message: 'Datos inválidos: objeto desconocido',
 			cause: { field: 'objeto_tipo' }
 		});
 	const accion = normalizeAction(body.accion);
-	if (!esAccionMod(accion))
+	if (!isModAction(accion))
 		throw new HTTPException(400, {
 			message: 'Datos inválidos: acción desconocida',
 			cause: { field: 'accion' }
 		});
-	return actuar(ctx.user.userId, ipDe(c), body.objeto_tipo, body.objeto_id, accion, {
+	return applyModeration(ctx.user.userId, ipOf(c), body.objeto_tipo, body.objeto_id, accion, {
 		motivo: body.motivo,
 		dias: body.dias
 	});

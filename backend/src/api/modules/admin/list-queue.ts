@@ -5,8 +5,8 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { requerirRol } from '../../middleware/auth.ts';
-import { cola } from './common.ts';
+import { requireRole } from '../../middleware/auth.ts';
+import { fetchQueue } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -19,7 +19,7 @@ export const ListQueueContract = {
 	method: 'GET',
 	summary: 'Pending moderation queue grouped by object (admin).',
 	tags: ['admin'],
-	guards: [requerirRol('admin')],
+	guards: [requireRole('admin')],
 	I: [],
 	O: v.array(v.unknown()),
 	outcomes: {
@@ -37,5 +37,5 @@ export const ListQueueContract = {
 export const listQueue = defineEndpoint(ListQueueContract, async (ctx) => {
 	// Admin guard ran before: without an admin this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return cola();
+	return fetchQueue();
 });

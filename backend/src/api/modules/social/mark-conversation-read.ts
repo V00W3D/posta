@@ -5,8 +5,8 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { marcarLeido } from './common.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { markRead } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -18,7 +18,7 @@ export const MarkConversationReadContract = {
 	method: 'POST',
 	summary: 'Mark a direct chat as read.',
 	tags: ['social'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) }],
 	O: v.unknown(),
 	outcomes: { 200: 'Leído', 401: 'Sin sesión', 404: 'No encontrado' },
@@ -32,6 +32,6 @@ export const MarkConversationReadContract = {
 export const markConversationRead = defineEndpoint(MarkConversationReadContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await marcarLeido(ctx.user.userId, String(ctx.params['id']));
+	await markRead(ctx.user.userId, String(ctx.params['id']));
 	return { ok: true };
 });

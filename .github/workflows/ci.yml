@@ -42,3 +42,5 @@ jobs:
         run: sh backend/scripts/ci-greps.sh
       - name: estilo funcional (RC-01/RC-02/RC-03)
         run: bun scripts/check-style.ts
+      - name: idioma del código (RC-04)
+        run: bun scripts/check-language.ts

@@ -4,8 +4,8 @@
 // MAIN OPERATION: plots is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { BUSQUEDA_LIMITS } from 'posta-shared';
-import { usuarioOpcional } from '../../middleware/auth.ts';
+import { SEARCH_LIMITS } from 'posta-shared';
+import { optionalUser } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 import { runPlots } from './common.ts';
@@ -15,7 +15,7 @@ const PlotsQuery = v.object({
 	y0: v.optional(v.pipe(v.string(), v.regex(/^-?\d+$/, 'y0 no es entero')), undefined),
 	x1: v.optional(v.pipe(v.string(), v.regex(/^-?\d+$/, 'x1 no es entero')), undefined),
 	y1: v.optional(v.pipe(v.string(), v.regex(/^-?\d+$/, 'y1 no es entero')), undefined),
-	q: v.optional(v.pipe(v.string(), v.maxLength(BUSQUEDA_LIMITS.q.max, 'q: hasta 80 caracteres')), undefined)
+	q: v.optional(v.pipe(v.string(), v.maxLength(SEARCH_LIMITS.q.max, 'q: hasta 80 caracteres')), undefined)
 });
 
 /**
@@ -42,6 +42,6 @@ export const PlotsContract = {
 export const plots = defineEndpoint(PlotsContract, async (ctx, c) => {
 	// Visor opcional: la ciudad es pública, el servicio filtra bloqueados si lo conoce.
 	let viewer: string | null = null;
-	try { viewer = (await usuarioOpcional(c))?.userId ?? null; } catch { viewer = null; }
+	try { viewer = (await optionalUser(c))?.userId ?? null; } catch { viewer = null; }
 	return runPlots(ctx.query as Record<string, string | undefined>, viewer);
 });

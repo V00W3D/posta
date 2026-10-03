@@ -6,8 +6,8 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { UsernameSchema } from 'posta-shared';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { desilenciar } from './common.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { unmute } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -19,7 +19,7 @@ export const UnmuteUserContract = {
 	method: 'DELETE',
 	summary: 'Unmute a user.',
 	tags: ['social'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ username: UsernameSchema }) }],
 	outcomes: { 204: 'Desilenciado', 401: 'Sin sesión', 404: 'No encontrado' },
 	examples: [{ title: 'desilencia', answers: null, code: 204 }]
@@ -32,6 +32,6 @@ export const UnmuteUserContract = {
 export const unmuteUser = defineEndpoint(UnmuteUserContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await desilenciar(ctx.user.userId, String(ctx.params['username']));
+	await unmute(ctx.user.userId, String(ctx.params['username']));
 	return { status: 204 };
 });

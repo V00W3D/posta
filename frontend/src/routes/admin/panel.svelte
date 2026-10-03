@@ -5,7 +5,7 @@ RESPONSIBILITY: Una sola pantalla densa con tabs, filtros, tabla, detalle y acci
 MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+motivo
 -->
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component Panel
 	 * @description Panel admin sobrio (UI-17): AI título+tabs+buscador, CI filtros
@@ -16,7 +16,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	 *   en la auditoría. Se carga diferido: solo el admin recibe este bundle.
 	 */
 	import { onMount } from 'svelte';
-	import Icono from '$lib/design-system/primitives/Icono.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { page } from '$app/stores';
 	import {
 		adminApi,
@@ -29,10 +29,10 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	import { session } from '$lib/stores/session.svelte';
 	import { formatoFechaSeguro } from '$lib/utils/format';
 	import { fechaPortada } from '$lib/utils/format';
-	import Masthead from '$lib/features/postas/Masthead.svelte';
+	import Masthead from '$lib/features/posts/Masthead.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
-	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
+	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import {
 		FILTROS_LOCALES_VACIOS,
@@ -615,7 +615,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 				</p>
 				<nav aria-label="Paginación" class="flex items-center gap-1">
 					<Button variant="secondary" size="sm" disabled={pagina === 1 || cargando} onclick={() => { pagina = 1; cargar(); }}>«</Button>
-					<Button variant="secondary" size="sm" aria-label="Página anterior" disabled={pagina === 1 || cargando} onclick={() => { pagina = Math.max(1, pagina - 1); cargar(); }}> <Icono nombre="ChevronLeft" /></Button>
+					<Button variant="secondary" size="sm" aria-label="Página anterior" disabled={pagina === 1 || cargando} onclick={() => { pagina = Math.max(1, pagina - 1); cargar(); }}> <Icon nombre="ChevronLeft" /></Button>
 					{#if pagina > 1}
 						<Button variant="secondary" size="sm" disabled={cargando} onclick={() => { pagina = pagina - 1; cargar(); }}>{pagina - 1}</Button>
 					{/if}
@@ -623,7 +623,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					{#if hayMas}
 						<Button variant="secondary" size="sm" disabled={cargando} onclick={() => { pagina = pagina + 1; cargar(); }}>{pagina + 1}</Button>
 					{/if}
-					<Button variant="secondary" size="sm" aria-label="Página siguiente" disabled={!hayMas || cargando} onclick={() => { pagina = pagina + 1; cargar(); }}> <Icono nombre="ChevronRight" /></Button>
+					<Button variant="secondary" size="sm" aria-label="Página siguiente" disabled={!hayMas || cargando} onclick={() => { pagina = pagina + 1; cargar(); }}> <Icon nombre="ChevronRight" /></Button>
 				</nav>
 				<label class="flex items-center gap-2 text-caption text-ink-600">
 					Filas

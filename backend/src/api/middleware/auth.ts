@@ -11,9 +11,9 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { and, eq } from 'drizzle-orm';
 import { orm } from '../../db.ts';
 import { roles, users } from '../../schema.ts';
-import { loadConfig, origenPermitido } from '../../env.ts';
+import { loadConfig, allowedOrigin } from '../../env.ts';
 import { env } from '../../env.ts';
-import { buscarSesionCruda, marcarVisto, vigenteDeFamilia, rotarSesion, revocarFamilia, ahoraMs, ROTACION_SEGS, GRACIA_SEGS } from '../modules/auth/common.ts';
+import { searchRawSession, markSeen, validInFamily, rotateSession, revokeFamily, nowMs, ROTATION_SECS, GRACE_SECS } from '../modules/auth/common.ts';
 
 export type AuthUser = {
 	userId: string;
@@ -32,12 +32,12 @@ export type AuthUser = {
 // El Set-Cookie de rotación se escribe al rotar; el robo responde 401
 // directo con la cookie borrada (un throw perdería el header en el borde).
 // Si falla, sesión válida que no rota o robo sin revocar: 401 igual, sin oráculo.
-const sesionDeCookie = async (c: Context, opts?: { rotar?: boolean }): Promise<AuthUser> => {
-	const crudo = rawSessionCookie(c);
-	if (!crudo) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+const sessionOfCookie = async (c: Context, opts?: { rotate?: boolean }): Promise<AuthUser> => {
+	const raw = rawSessionCookie(c);
+	if (!raw) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	let row;
 	try {
-		row = await buscarSesionCruda(crudo);
+		row = await searchRawSession(raw);
 	} catch {
 		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	}
@@ -45,72 +45,72 @@ const sesionDeCookie = async (c: Context, opts?: { rotar?: boolean }): Promise<A
 	// Token ya rotado: dentro de la gracia se resuelve al reemplazo vigente;
 	// fuera de ella es robo: se revoca la familia y 401 con cookie borrada.
 	if (row.usedAt != null) {
-		const edadUso = ahoraMs() - new Date(row.usedAt).getTime();
-		if (edadUso <= GRACIA_SEGS * 1000) {
-			const reemplazo = row.familyId ? await vigenteDeFamilia(row.familyId) : null;
-			if (!reemplazo || reemplazo.kind !== 'session')
+		const usageAge = nowMs() - new Date(row.usedAt).getTime();
+		if (usageAge <= GRACE_SECS * 1000) {
+			const replacement = row.familyId ? await validInFamily(row.familyId) : null;
+			if (!replacement || replacement.kind !== 'session')
 				throw new HTTPException(401, { message: 'Credenciales inválidas' });
-			row = reemplazo;
+			row = replacement;
 		} else {
-			if (row.familyId) await revocarFamilia(row.familyId);
+			if (row.familyId) await revokeFamily(row.familyId);
 			clearSessionCookie(c);
-			throw marcarRobo(new Error('robo'));
+			throw markTheft(new Error('robo'));
 		}
 	}
-	if (row.revokedAt != null || new Date(row.expiresAt).getTime() <= ahoraMs())
+	if (row.revokedAt != null || new Date(row.expiresAt).getTime() <= nowMs())
 		throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const filas = await orm()
-		.select({ userId: users.id, suspendidoHasta: users.suspendidoHasta })
+	const rows = await orm()
+		.select({ userId: users.id, suspendidoHasta: users.suspendedUntil })
 		.from(users)
 		.where(and(eq(users.id, row.userId), eq(users.deleted, false)))
 		.limit(1);
-	if (!filas[0]) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	if (!rows[0]) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	// MOD-02: suspendido con plazo vigente pierde la sesión viva (401 genérico,
 	// igual que borrado; el motivo solo se muestra al intentar entrar con clave).
-	const hasta = filas[0].suspendidoHasta ? new Date(filas[0].suspendidoHasta).getTime() : NaN;
-	if (!Number.isNaN(hasta) && hasta > Date.now())
+	const until = rows[0].suspendidoHasta ? new Date(rows[0].suspendidoHasta).getTime() : NaN;
+	if (!Number.isNaN(until) && until > Date.now())
 		throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	// Rotación transparente: solo si el token tiene más de 15 min (tokens
 	// frescos de los tests no rotan y las 88+ suites no se enteran).
-	const edad = ahoraMs() - new Date(row.createdAt!).getTime();
-	if (edad > ROTACION_SEGS * 1000 && row.familyId && opts?.rotar !== false) {
+	const age = nowMs() - new Date(row.createdAt!).getTime();
+	if (age > ROTATION_SECS * 1000 && row.familyId && opts?.rotate !== false) {
 		const ttlSecs = Math.max(
 			60,
-			Math.floor((new Date(row.expiresAt).getTime() - ahoraMs()) / 1000)
+			Math.floor((new Date(row.expiresAt).getTime() - nowMs()) / 1000)
 		);
-		const nuevo = await rotarSesion(row, ttlSecs);
+		const fresh = await rotateSession(row, ttlSecs);
 		// La rotación escribe el Set-Cookie ya: el header viaja en la respuesta
 		// aunque el handler falle después (antes esperaba en una variable).
-		setSessionCookie(c, nuevo.crudo, row.persistente ?? false);
-		const viva = await vigenteDeFamilia(row.familyId);
-		if (viva) {
-			await marcarVisto(viva.id, viva.lastSeenAt);
-			return { userId: viva.userId, sessionId: viva.id, familyId: viva.familyId };
+		setSessionCookie(c, fresh.raw, row.persistent ?? false);
+		const live = await validInFamily(row.familyId);
+		if (live) {
+			await markSeen(live.id, live.lastSeenAt);
+			return { userId: live.userId, sessionId: live.id, familyId: live.familyId };
 		}
 	}
-	await marcarVisto(row.id, row.lastSeenAt);
+	await markSeen(row.id, row.lastSeenAt);
 	return { userId: row.userId, sessionId: row.id, familyId: row.familyId };
 };
 
 // Señal interna de robo: un Error marcado (sin class) que el middleware
 // convierte en 401 con cookie borrada.
-const ROBO = 'esRoboSesion';
-const marcarRobo = (e: Error): Error => Object.assign(e, { [ROBO]: true });
-const esRobo = (e: unknown): boolean =>
-	e instanceof Error && (e as unknown as Record<string, unknown>)[ROBO] === true;
+const THEFT = 'esRoboSesion';
+const markTheft = (e: Error): Error => Object.assign(e, { [THEFT]: true });
+const isTheft = (e: unknown): boolean =>
+	e instanceof Error && (e as unknown as Record<string, unknown>)[THEFT] === true;
 
 /** 401 uniforme con la cookie de sesión borrada (robo detectado). */
-const robo401 = (c: Context) => {
+const theft401 = (c: Context) => {
 	clearSessionCookie(c);
 	return c.json({ error: { code: 'UNAUTHORIZED', message: 'Credenciales inválidas' } }, 401);
 };
 
 /** Middleware: exige sesión por cookie y deja el usuario en c.get("user"). */
-export const requerirSesion = async (c: Context, next: Next): Promise<Response | void> => {
+export const requireSession = async (c: Context, next: Next): Promise<Response | void> => {
 	try {
-		c.set('user', await sesionDeCookie(c));
+		c.set('user', await sessionOfCookie(c));
 	} catch (e) {
-		if (esRobo(e)) return robo401(c);
+		if (isTheft(e)) return theft401(c);
 		throw e;
 	}
 	await next();
@@ -118,24 +118,24 @@ export const requerirSesion = async (c: Context, next: Next): Promise<Response |
 
 // Exige además el rol dado (sesión válida sin rol es 403). Único guard de rol.
 /** Middleware fábrica: exige sesión + rol dado y deja el usuario en c.get("user"). */
-export const requerirRol = (rol: string): ((c: Context, next: Next) => Promise<Response | void>) => {
+export const requireRole = (rol: string): ((c: Context, next: Next) => Promise<Response | void>) => {
 	return async (
 		c: Context,
 		next: Next
 	): Promise<Response | void> => {
 		let me: AuthUser;
 		try {
-			me = await sesionDeCookie(c);
+			me = await sessionOfCookie(c);
 		} catch (e) {
-			if (esRobo(e)) return robo401(c);
+			if (isTheft(e)) return theft401(c);
 			throw e;
 		}
-		const filas = await orm()			.select({ rol: roles.name })
+		const rows = await orm()			.select({ rol: roles.name })
 			.from(users)
 			.innerJoin(roles, eq(roles.id, users.roleId))
 			.where(and(eq(users.id, me.userId), eq(users.deleted, false)))
 			.limit(1);
-		const row = filas[0];
+		const row = rows[0];
 		if (!row || row.rol !== rol) throw new HTTPException(403, { message: 'Prohibido' });
 		c.set('user', me);
 		await next();
@@ -143,45 +143,45 @@ export const requerirRol = (rol: string): ((c: Context, next: Next) => Promise<R
 };
 
 /** Middleware: exige sesión + rol admin (atajo del guard único de rol). */
-export const requerirAdmin = requerirRol('admin');
+export const requireAdmin = requireRole('admin');
 
 // Propósito: decir si un usuario es admin (para permisos dentro de servicios,
 // donde no hay middleware). false si no existe o está borrado.
-export const usuarioEsAdmin = async (userId: string): Promise<boolean> => {
-	const filas = await orm()
+export const userIsAdmin = async (userId: string): Promise<boolean> => {
+	const rows = await orm()
 		.select({ rol: roles.name })
 		.from(users)
 		.innerJoin(roles, eq(roles.id, users.roleId))
 		.where(and(eq(users.id, userId), eq(users.deleted, false)))
 		.limit(1);
-	return filas[0]?.rol === 'admin';
+	return rows[0]?.rol === 'admin';
 };
 
-/** Resuelve el dueño de un recurso: el user_id dueño, o null si no existe.
+/** Resuelve el owner de un recurso: el user_id owner, o null si no existe.
  * Recibe el contexto (para leer :id u otro param) y el user_id de la sesión. */
-export type ResolverDueño = (c: Context, userId: string) => Promise<string | null>;
+export type OwnerResolver = (c: Context, userId: string) => Promise<string | null>;
 
 // Exige autoría sobre un recurso (va después de requerirSesion en la cadena):
-// inexistente es 404; ajeno es 403 en recursos públicos (postas, grupos: la
+// inexistente es 404; ajeno es 403 en recursos públicos (posts, groups: la
 // existencia ya es visible) y 404 en privados (sin oráculo).
-/** Middleware fábrica: exige ser dueño del recurso (404 inexistente, 403/404 ajeno). */
-export const requerirDueño = (
-	resolver: ResolverDueño,
+/** Middleware fábrica: exige ser owner del recurso (404 inexistente, 403/404 ajeno). */
+export const requireOwner = (
+	resolver: OwnerResolver,
 	opts?: { privado?: boolean }
 ): ((c: Context, next: Next) => Promise<Response | void>) => {
 	return async (
 		c: Context,
 		next: Next
 	): Promise<Response | void> => {
-		const me = usuarioDe(c);
-		let dueño: string | null;
+		const me = userOf(c);
+		let owner: string | null;
 		try {
-			dueño = await resolver(c, me.userId);
+			owner = await resolver(c, me.userId);
 		} catch {
 			throw new HTTPException(404, { message: 'No encontrado' });
 		}
-		if (!dueño) throw new HTTPException(404, { message: 'No encontrado' });
-		if (dueño !== me.userId)
+		if (!owner) throw new HTTPException(404, { message: 'No encontrado' });
+		if (owner !== me.userId)
 			throw new HTTPException(opts?.privado ? 404 : 403, {
 				message: opts?.privado ? 'No encontrado' : 'Prohibido'
 			});
@@ -190,16 +190,16 @@ export const requerirDueño = (
 };
 
 /** Lee el usuario que dejó el middleware de sesión/admin. */
-export const usuarioDe = (c: Context): AuthUser => {
+export const userOf = (c: Context): AuthUser => {
 	return c.get('user') as AuthUser;
 };
 
 // Sesión opcional para enriquecer feed/detalle (sin sesión devuelve null, sin 401).
 // No rota: sin handler que devuelva la cookie nueva, rotar dejaría al cliente
 // con el token viejo y el reuso tardío parecería robo.
-export const usuarioOpcional = async (c: Context): Promise<AuthUser | null> => {
+export const optionalUser = async (c: Context): Promise<AuthUser | null> => {
 	try {
-		return await sesionDeCookie(c, { rotar: false });
+		return await sessionOfCookie(c, { rotate: false });
 	} catch {
 		return null;
 	}
@@ -240,15 +240,15 @@ export const rawSessionCookie = (c: Context): string | null => getCookie(c, SESS
 // Middleware único para toda ruta POST/PUT/PATCH/DELETE; reemplaza los
 // chequeos sueltos que solo tenían /logout (y el viejo /auth/refresh).
 /** Middleware: exige Origin presente y permitido (403 si falta o no coincide). */
-export const exigirOrigen = async (c: Context, next: Next): Promise<Response | void> => {
+export const enforceOrigin = async (c: Context, next: Next): Promise<Response | void> => {
 	const origin = c.req.header('origin');
-	if (!origin || !origenPermitido(loadConfig().corsOrigins, origin)) {
+	if (!origin || !allowedOrigin(loadConfig().corsOrigins, origin)) {
 		throw new HTTPException(403, { message: 'Prohibido' });
 	}
 	await next();
 };
 
 /** IP remota vista por el proxy (para rate-limit y auditoría). */
-export const ipDe = (c: Context): string => {
+export const ipOf = (c: Context): string => {
 	return c.req.header('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
 };

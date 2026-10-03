@@ -1,15 +1,15 @@
 // TYPE: Contract
 // ROLE: Esquema compartido de ajustes de privacidad y avisos (PRIV-02).
 // RESPONSIBILITY: Declarar defaults y validación de user_ajustes para back+front.
-// DEFINED: AJUSTES_DEFAULT, chequearAjustesPatch, Ajustes.
+// DEFINED: SETTINGS_DEFAULT, checkSettingsPatch, Settings.
 
-import { errorCampo } from './esquemas.ts';
+import { fieldError } from './esquemas.ts';
 
-export const MENSAJES_DE = ['todos', 'seguidos', 'nadie'] as const;
-export type MensajesDe = (typeof MENSAJES_DE)[number];
-export const VISIBILIDAD_DEFAULT = ['publica', 'seguidores', 'cercanos', 'solo_yo'] as const;
-export type VisibilidadDefault = (typeof VISIBILIDAD_DEFAULT)[number];
-export const AVISOS_CLAVES = [
+export const MESSAGES_FROM = ['todos', 'seguidos', 'nadie'] as const;
+export type MessagesFrom = (typeof MESSAGES_FROM)[number];
+export const DEFAULT_VISIBILITY = ['publica', 'seguidores', 'cercanos', 'solo_yo'] as const;
+export type DefaultVisibility = (typeof DEFAULT_VISIBILITY)[number];
+export const NOTICE_KEYS = [
 	'seguidor_nuevo',
 	'solicitud_seguimiento',
 	'solicitud_aceptada',
@@ -21,19 +21,19 @@ export const AVISOS_CLAVES = [
 	'solicitud_grupo',
 	'moderacion'
 ] as const;
-export type AvisoClave = (typeof AVISOS_CLAVES)[number];
+export type NoticeKey = (typeof NOTICE_KEYS)[number];
 
-export type Ajustes = {
+export type Settings = {
 	cuenta_privada: boolean;
-	mensajes_de: MensajesDe;
+	mensajes_de: MessagesFrom;
 	aparece_en_busqueda: boolean;
 	mostrar_foto: boolean;
 	mostrar_bio: boolean;
-	visibilidad_default: VisibilidadDefault;
-	avisos: Record<AvisoClave, boolean>;
+	visibilidad_default: DefaultVisibility;
+	avisos: Record<NoticeKey, boolean>;
 };
 
-export const AJUSTES_DEFAULT: Ajustes = {
+export const SETTINGS_DEFAULT: Settings = {
 	cuenta_privada: false,
 	mensajes_de: 'todos',
 	aparece_en_busqueda: true,
@@ -68,53 +68,53 @@ const esBool = (v: unknown): v is boolean => {
 	return typeof v === 'boolean';
 }
 
-/** Valida un PATCH parcial: claves desconocidas o valores inválidos → ErrorCampo. */
-export const chequearAjustesPatch = (raw: unknown): Partial<Ajustes> => {
-	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw errorCampo('ajustes', 'objeto requerido');
+/** Valida un PATCH parcial: claves desconocidas o valores inválidos → FieldError. */
+export const checkSettingsPatch = (raw: unknown): Partial<Settings> => {
+	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw fieldError('ajustes', 'objeto requerido');
 	const r = raw as Record<string, unknown>;
-	for (const k of Object.keys(r)) if (!CLAVES_TOP.has(k)) throw errorCampo(k, 'campo desconocido');
-	const out: Partial<Ajustes> = {};
+	for (const k of Object.keys(r)) if (!CLAVES_TOP.has(k)) throw fieldError(k, 'campo desconocido');
+	const out: Partial<Settings> = {};
 	if (r.cuenta_privada !== undefined) {
-		if (!esBool(r.cuenta_privada)) throw errorCampo('cuenta_privada', 'vale true o false');
+		if (!esBool(r.cuenta_privada)) throw fieldError('cuenta_privada', 'vale true o false');
 		out.cuenta_privada = r.cuenta_privada;
 	}
 	if (r.mensajes_de !== undefined) {
-		if (!(MENSAJES_DE as readonly string[]).includes(String(r.mensajes_de)))
-			throw errorCampo('mensajes_de', 'vale todos, seguidos o nadie');
-		out.mensajes_de = r.mensajes_de as MensajesDe;
+		if (!(MESSAGES_FROM as readonly string[]).includes(String(r.mensajes_de)))
+			throw fieldError('mensajes_de', 'vale todos, seguidos o nadie');
+		out.mensajes_de = r.mensajes_de as MessagesFrom;
 	}
 	for (const k of ['aparece_en_busqueda', 'mostrar_foto', 'mostrar_bio'] as const) {
 		if (r[k] !== undefined) {
-			if (!esBool(r[k])) throw errorCampo(k, 'vale true o false');
+			if (!esBool(r[k])) throw fieldError(k, 'vale true o false');
 			(out as Record<string, boolean>)[k] = r[k] as boolean;
 		}
 	}
 	if (r.visibilidad_default !== undefined) {
-		if (!(VISIBILIDAD_DEFAULT as readonly string[]).includes(String(r.visibilidad_default)))
-			throw errorCampo('visibilidad_default', 'vale publica, seguidores, cercanos o solo_yo');
-		out.visibilidad_default = r.visibilidad_default as VisibilidadDefault;
+		if (!(DEFAULT_VISIBILITY as readonly string[]).includes(String(r.visibilidad_default)))
+			throw fieldError('visibilidad_default', 'vale publica, seguidores, cercanos o solo_yo');
+		out.visibilidad_default = r.visibilidad_default as DefaultVisibility;
 	}
 	if (r.avisos !== undefined) {
 		if (!r.avisos || typeof r.avisos !== 'object' || Array.isArray(r.avisos))
-			throw errorCampo('avisos', 'objeto requerido');
+			throw fieldError('avisos', 'objeto requerido');
 		const a = r.avisos as Record<string, unknown>;
-		const nav: Partial<Record<AvisoClave, boolean>> = {};
+		const nav: Partial<Record<NoticeKey, boolean>> = {};
 		for (const k of Object.keys(a)) {
-			if (!(AVISOS_CLAVES as readonly string[]).includes(k)) throw errorCampo(`avisos.${k}`, 'aviso desconocido');
-			if (!esBool(a[k])) throw errorCampo(`avisos.${k}`, 'vale true o false');
-			nav[k as AvisoClave] = a[k] as boolean;
+			if (!(NOTICE_KEYS as readonly string[]).includes(k)) throw fieldError(`avisos.${k}`, 'aviso desconocido');
+			if (!esBool(a[k])) throw fieldError(`avisos.${k}`, 'vale true o false');
+			nav[k as NoticeKey] = a[k] as boolean;
 		}
-		out.avisos = nav as Partial<Ajustes>['avisos'];
+		out.avisos = nav as Partial<Settings>['avisos'];
 	}
 	return out;
 }
 
 /** Fusiona fila ausente/parcial con defaults (ausente = defaults). */
-export const conDefaults = (valores: unknown): Ajustes => {
-	const base = structuredClone(AJUSTES_DEFAULT);
+export const withDefaults = (valores: unknown): Settings => {
+	const base = structuredClone(SETTINGS_DEFAULT);
 	if (!valores || typeof valores !== 'object' || Array.isArray(valores)) return base;
 	const v = valores as Record<string, unknown>;
-	const out = { ...base, ...(v as Partial<Ajustes>) };
+	const out = { ...base, ...(v as Partial<Settings>) };
 	out.avisos = { ...base.avisos, ...((v.avisos as object) ?? {}) };
-	return out as Ajustes;
+	return out as Settings;
 }

@@ -4,7 +4,7 @@
 // MAIN OPERATION: getReadiness is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { estadoReadiness } from './common.ts';
+import { readinessState } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -34,6 +34,6 @@ export const GetReadinessContract = {
  */
 export const getReadiness = defineEndpoint(GetReadinessContract, async () => {
 	// El servicio decide el código: ok → 200, caída → 503 con el mismo objeto.
-	const { status, cuerpo } = await estadoReadiness();
-	return { status, body: cuerpo };
+	const { status, body } = await readinessState();
+	return { status, body };
 });

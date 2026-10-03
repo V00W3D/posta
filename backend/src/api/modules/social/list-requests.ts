@@ -5,8 +5,8 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { requerirSesion } from '../../middleware/auth.ts';
-import { solicitudesRecibidas } from './common.ts';
+import { requireSession } from '../../middleware/auth.ts';
+import { fetchReceivedRequests } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -19,7 +19,7 @@ export const ListRequestsContract = {
 	method: 'GET',
 	summary: 'List my pending follow requests.',
 	tags: ['social'],
-	guards: [requerirSesion],
+	guards: [requireSession],
 	I: [],
 	O: v.unknown(),
 	outcomes: { 200: 'OK', 401: 'Sin sesión' },
@@ -39,7 +39,7 @@ export const ListRequestsAliasContract = {
  */
 export const runListRequests = async (userId: string): Promise<{ estado: string; pendientes: unknown }> => ({
 	estado: 'aceptado',
-	pendientes: await solicitudesRecibidas(userId)
+	pendientes: await fetchReceivedRequests(userId)
 });
 
 /**

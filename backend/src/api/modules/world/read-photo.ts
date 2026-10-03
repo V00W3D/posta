@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { requerirSesion } from '../../middleware/auth.ts';
+import { requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 import { photoDef, runReadField } from './common.ts';
@@ -18,7 +18,7 @@ export const ReadPhotoContract = {
 	method: 'GET',
 	summary: 'Read the owner photo.',
 	tags: ['world'],
-	guards: [requerirSesion],
+	guards: [requireSession],
 	I: [],
 	O: v.unknown(),
 	outcomes: { 200: 'OK', 401: 'Sin sesión' },

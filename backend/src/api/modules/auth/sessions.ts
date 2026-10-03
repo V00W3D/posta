@@ -6,9 +6,9 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, requerirSesion, clearSessionCookie } from '../../middleware/auth.ts';
-import { listarSesiones, revocarFamiliaAjena, revocarTodasMenos } from './common.ts';
-import { revocarFamilia } from './common.ts';
+import { enforceOrigin, requireSession, clearSessionCookie } from '../../middleware/auth.ts';
+import { listSessions as fetchSessions, revokeOtherFamily, revokeAllExcept } from './common.ts';
+import { revokeFamily } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -24,7 +24,7 @@ export const ListSessionsContract = {
 	method: 'GET',
 	summary: 'List my live session families.',
 	tags: ['auth'],
-	guards: [requerirSesion],
+	guards: [requireSession],
 	I: [],
 	O: v.array(v.looseObject({})),
 	outcomes: { 200: 'Sesiones', 401: 'Sin sesión' },
@@ -40,7 +40,7 @@ export const CloseSessionContract = {
 	method: 'DELETE',
 	summary: 'Close one of my session families.',
 	tags: ['auth'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: FamilyParams }],
 	O: v.looseObject({ cerrada: v.boolean(), actual: v.boolean() }),
 	outcomes: { 200: 'Cerrada', 401: 'Sin sesión', 404: 'No encontrada' },
@@ -53,7 +53,7 @@ export const CloseOtherSessionsContract = {
 	method: 'DELETE',
 	summary: 'Close every session family except the current one.',
 	tags: ['auth'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [],
 	O: v.looseObject({ cerradas: v.number() }),
 	outcomes: { 200: 'Cerradas', 401: 'Sin sesión' },
@@ -67,7 +67,7 @@ export const CloseOtherSessionsContract = {
 export const listSessions = defineEndpoint(ListSessionsContract, async (ctx) => {
 	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return listarSesiones(ctx.user.userId, ctx.user.familyId);
+	return fetchSessions(ctx.user.userId, ctx.user.familyId);
 });
 
 /**
@@ -79,11 +79,11 @@ export const closeSession = defineEndpoint(CloseSessionContract, async (ctx, c) 
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const family = String(ctx.params['familia']);
 	if (ctx.user.familyId === family) {
-		await revocarFamilia(family);
+		await revokeFamily(family);
 		clearSessionCookie(c);
 		return { cerrada: true, actual: true };
 	}
-	await revocarFamiliaAjena(family, ctx.user.userId);
+	await revokeOtherFamily(family, ctx.user.userId);
 	return { cerrada: true, actual: false };
 });
 
@@ -95,6 +95,6 @@ export const closeOtherSessions = defineEndpoint(CloseOtherSessionsContract, asy
 	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	if (!ctx.user.familyId) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const closed = await revocarTodasMenos(ctx.user.userId, ctx.user.familyId);
+	const closed = await revokeAllExcept(ctx.user.userId, ctx.user.familyId);
 	return { cerradas: closed };
 });

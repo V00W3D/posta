@@ -5,9 +5,9 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { CrearMensajeInput } from 'posta-shared';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { editarDirecto } from './common.ts';
+import { CreateMessageInput } from 'posta-shared';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { editDirectMessage } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -20,10 +20,10 @@ export const EditDirectContract = {
 	method: 'PATCH',
 	summary: 'Edit my direct message.',
 	tags: ['social'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [
 		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
-		{ from: 'body', schema: CrearMensajeInput }
+		{ from: 'body', schema: CreateMessageInput }
 	],
 	O: v.unknown(),
 	outcomes: { 200: 'Editado', 400: 'Datos inválidos', 401: 'Sin sesión', 404: 'No encontrado' },
@@ -37,5 +37,5 @@ export const EditDirectContract = {
 export const editDirect = defineEndpoint(EditDirectContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return editarDirecto(ctx.user.userId, String(ctx.params['id']), String(ctx.body['cuerpo']));
+	return editDirectMessage(ctx.user.userId, String(ctx.params['id']), String(ctx.body['cuerpo']));
 });

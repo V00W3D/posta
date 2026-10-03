@@ -35,7 +35,7 @@
 		RETRASO_VISTA_PREVIA_MS,
 		sugerirUsuario
 	} from '$lib/features/auth/register';
-	import Icono from '$lib/design-system/primitives/Icono.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import AuthLayout from '$lib/features/auth/AuthLayout.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
 
@@ -409,7 +409,7 @@
 								{#snippet aviso()}
 									{#if auth.getCapsLock()}
 										<span role="status" title="Tenés Bloq Mayús activado" class="text-warning">
-											<Icono nombre="ArrowBigUp" />
+											<Icon nombre="ArrowBigUp" />
 										</span>
 									{/if}
 								{/snippet}

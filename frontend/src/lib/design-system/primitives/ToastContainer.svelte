@@ -9,9 +9,9 @@
 
 	import { toast } from '$lib/stores/toast.svelte';
 	import { fly, fade } from 'svelte/transition';
-	import Icono, { type NombreIcono } from '$lib/design-system/primitives/Icono.svelte';
+	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
 
-	const icons: Record<string, NombreIcono> = {
+	const icons: Record<string, IconName> = {
 		info: 'Info',
 		success: 'CircleCheck',
 		error: 'CircleX',
@@ -41,7 +41,7 @@
 			out:fade={{ duration: 120 }}
 		>
 			<span style="color: {accents[t.type]}; margin-top: 2px; flex-shrink: 0; display: inline-flex;" aria-hidden="true">
-				<Icono nombre={icons[t.type]} />
+				<Icon nombre={icons[t.type]} />
 			</span>
 			<span class="line-clamp-2 flex-1 text-ink-900">{t.message}</span>
 			{#if t.accion}
@@ -60,7 +60,7 @@
 				onclick={() => toast.dismiss(t.id)}
 				aria-label="Cerrar"
 			>
-				<Icono nombre="X" />
+				<Icon nombre="X" />
 			</button>
 		</div>
 	{/each}

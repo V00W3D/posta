@@ -5,8 +5,8 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { rechazarSolicitudConv } from './common.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { rejectConversationRequest } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -18,7 +18,7 @@ export const RejectConversationContract = {
 	method: 'POST',
 	summary: 'Reject a direct chat request.',
 	tags: ['social'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ conversacion: v.pipe(v.string(), v.uuid()) }) }],
 	outcomes: { 204: 'Rechazada', 401: 'Sin sesión', 404: 'No encontrado' },
 	examples: [{ title: 'rechaza chat', answers: null, code: 204 }]
@@ -31,6 +31,6 @@ export const RejectConversationContract = {
 export const rejectConversation = defineEndpoint(RejectConversationContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await rechazarSolicitudConv(ctx.user.userId, String(ctx.params['conversacion']));
+	await rejectConversationRequest(ctx.user.userId, String(ctx.params['conversacion']));
 	return { status: 204 };
 });

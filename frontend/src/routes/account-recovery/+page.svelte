@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component AccountRecoveryPage
 	 * @description Pantalla 1 del recupero (UI-05): pide el enlace al email

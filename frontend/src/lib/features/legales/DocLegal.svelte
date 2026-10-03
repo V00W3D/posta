@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component DocLegal
 	 * @description Documento legal legible (UI-18): cabecera AI/AC/AD, índice sticky
@@ -15,7 +15,7 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import Icono from '$lib/design-system/primitives/Icono.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 
 	type Props = {
 		clave: 'terminos' | 'privacidad' | 'normas';
@@ -159,7 +159,7 @@
 
 		<!-- Acordeón móvil -->
 		<details class="legal-acordeon">
-			<summary>Contenido <Icono nombre="ChevronDown" /></summary>
+			<summary>Contenido <Icon nombre="ChevronDown" /></summary>
 			<nav aria-label="Índice del documento">
 				<ol>
 					{#each partes.secciones as s (s.id)}
@@ -243,7 +243,7 @@
 		<footer class="legal-pie">
 			<div>
 				{#if anterior}
-					<a href={anterior.ruta} rel="prev"><Icono nombre="ArrowLeft" /> {anterior.titulo}</a>
+					<a href={anterior.ruta} rel="prev"><Icon nombre="ArrowLeft" /> {anterior.titulo}</a>
 				{/if}
 			</div>
 			<nav aria-label="Documentos legales" class="legal-entre">
@@ -258,7 +258,7 @@
 			</nav>
 			<div>
 				<button type="button" class="legal-boton" onclick={arriba}
-					><Icono nombre="ArrowUp" /> Volver arriba</button
+					><Icon nombre="ArrowUp" /> Volver arriba</button
 				>
 			</div>
 		</footer>

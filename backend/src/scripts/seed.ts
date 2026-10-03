@@ -1,6 +1,6 @@
 // TYPE: Functional
 // ROLE: Semilla idempotente de catálogos (deja una base vacía funcional).
-// RESPONSIBILITY: Insertar o actualizar roles, sexes, categorias, zones y plantillas sin duplicar.
+// RESPONSIBILITY: Insertar o actualizar roles, sexes, categories, zones y templates sin duplicar.
 // MAIN OPERATION: seed() aplica upserts por clave natural; correr dos veces deja los mismos datos.
 
 import { log } from '../api/telemetry.ts';
@@ -13,24 +13,24 @@ const upsert = async (
 	sql: postgres.Sql,
 	tabla: string,
 	clave: string,
-	filas: Array<Record<string, unknown>>
+	rows: Array<Record<string, unknown>>
 ): Promise<void> => {
-	if (filas.length === 0) return;
-	const cols = Object.keys(filas[0]!);
-	const datos = cols.filter((c) => c !== clave);
-	for (const f of filas) {
-		if (datos.length === 0) {
+	if (rows.length === 0) return;
+	const cols = Object.keys(rows[0]!);
+	const data = cols.filter((c) => c !== clave);
+	for (const row of rows) {
+		if (data.length === 0) {
 			await sql`
-				INSERT INTO ${sql(tabla)} ${sql(f as Record<string, postgres.SerializableParameter>)}
+				INSERT INTO ${sql(tabla)} ${sql(row as Record<string, postgres.SerializableParameter>)}
 				ON CONFLICT (${sql(clave)}) DO NOTHING
 			`;
 			continue;
 		}
-		const set = datos
-			.map((c) => sql`${sql(c)} = ${f[c] as postgres.SerializableParameter}`)
+		const set = data
+			.map((c) => sql`${sql(c)} = ${row[c] as postgres.SerializableParameter}`)
 			.reduce((a, b) => sql`${a}, ${b}`);
 		await sql`
-			INSERT INTO ${sql(tabla)} ${sql(f as Record<string, postgres.SerializableParameter>)}
+			INSERT INTO ${sql(tabla)} ${sql(row as Record<string, postgres.SerializableParameter>)}
 			ON CONFLICT (${sql(clave)}) DO UPDATE SET ${set}
 		`;
 	}

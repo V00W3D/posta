@@ -6,15 +6,15 @@
 import type { Parcela } from '$lib/features/world/api';
 
 /** Propósito: orden estable por username para teclado y lista. Qué falla si: el canvas y la lista difieren. Efecto: mismo orden en ambos. */
-export const ordenarParcelas = (parcelas: Parcela[]): Parcela[] => {
-	return [...parcelas].sort((a, b) => a.username.localeCompare(b.username, 'es'));
+export const ordenarParcelas = (plots: Parcela[]): Parcela[] => {
+	return [...plots].sort((a, b) => a.username.localeCompare(b.username, 'es'));
 }
 
 /** Propósito: filtrar la lista por texto (username, slug/nombre de grupo o bio). Qué falla si: oculta todo sin aviso. Efecto: subconjunto que coincide. */
-export const filtrarParcelas = (parcelas: Parcela[], q: string): Parcela[] => {
+export const filtrarParcelas = (plots: Parcela[], q: string): Parcela[] => {
 	const t = q.trim().toLowerCase();
-	if (!t) return ordenarParcelas(parcelas);
-	return ordenarParcelas(parcelas).filter(
+	if (!t) return ordenarParcelas(plots);
+	return ordenarParcelas(plots).filter(
 		(p) =>
 			p.username.toLowerCase().includes(t) ||
 			(p.slug ?? '').toLowerCase().includes(t) ||

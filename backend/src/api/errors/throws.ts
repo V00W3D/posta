@@ -1,16 +1,16 @@
 // TYPE: Functional
 // ROLE: Normalizador único de throws de los endpoints (catch automático).
-// RESPONSIBILITY: Dejar pasar lo que ya trae estado (HTTPException, ErrorCampo)
+// RESPONSIBILITY: Dejar pasar lo que ya trae estado (HTTPException, FieldError)
 // y traducir lo demás (base por SQLSTATE, resto 500 genérico).
 // MAIN OPERATION: normalizeThrow(e) nunca vuelve: tira lo normalizado.
 
 import { HTTPException } from 'hono/http-exception';
-import { esErrorCampo } from 'posta-shared';
+import { isFieldError } from 'posta-shared';
 import { fromDbError } from './pgerrors.ts';
 
 /**
  * Normalizes any throw from an anonymous endpoint function.
- * - HTTPException and ErrorCampo pass through untouched: they already carry
+ * - HTTPException and FieldError pass through untouched: they already carry
  *   the exact status, code and field the client must see.
  * - Database errors map by SQLSTATE class (unique→409, bad data→400,
  *   connection down→503); internals never leak to the client.
@@ -19,6 +19,6 @@ import { fromDbError } from './pgerrors.ts';
  * normalization even when the sub-app runs outside createApp (tests).
  */
 export const normalizeThrow = (e: unknown): never => {
-	if (e instanceof HTTPException || esErrorCampo(e)) throw e;
+	if (e instanceof HTTPException || isFieldError(e)) throw e;
 	throw fromDbError(e);
 };

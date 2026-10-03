@@ -1,14 +1,14 @@
 // TYPE: Functional
-// ROLE: Endpoints POST /notificaciones/leer-todas + POST /notificaciones/leidas.
+// ROLE: Endpoints POST /notifications/leer-todas + POST /notifications/leidas.
 // RESPONSIBILITY: Declaring both contracts and marking all read via drizzle.
 // MAIN OPERATION: markAllRead (+ markAllReadAlias) are ready Hono apps.
 
 import * as v from 'valibot';
 import { and, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { orm } from '../../../db.ts';
-import { notificaciones } from '../../../schema.ts';
+import { notifications } from '../../../schema.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -20,7 +20,7 @@ export const MarkAllReadContract = {
 	method: 'POST',
 	summary: 'Mark all my notifications as read.',
 	tags: ['social'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [],
 	O: v.unknown(),
 	outcomes: { 200: 'Leídas', 401: 'Sin sesión' },
@@ -39,12 +39,12 @@ export const MarkAllReadAliasContract = {
  * The endpoint only declares the door; drizzle owns the stamp.
  */
 export const runMarkAllRead = async (userId: string): Promise<{ ok: boolean }> => {
-	await orm().update(notificaciones).set({ leidaAt: sql`now()` }).where(and(eq(notificaciones.userId, userId), sql`${notificaciones.leidaAt} IS NULL`));
+	await orm().update(notifications).set({ readAt: sql`now()` }).where(and(eq(notifications.userId, userId), sql`${notifications.readAt} IS NULL`));
 	return { ok: true };
 };
 
 /**
- * Ready Hono app answering POST /notificaciones/leer-todas.
+ * Ready Hono app answering POST /notifications/leer-todas.
  * Mount it with `app.route('/', markAllRead)`.
  */
 export const markAllRead = defineEndpoint(MarkAllReadContract, async (ctx) => {
@@ -54,7 +54,7 @@ export const markAllRead = defineEndpoint(MarkAllReadContract, async (ctx) => {
 });
 
 /**
- * Ready Hono app answering POST /notificaciones/leidas.
+ * Ready Hono app answering POST /notifications/leidas.
  * Mount it with `app.route('/', markAllReadAlias)`.
  */
 export const markAllReadAlias = defineEndpoint(MarkAllReadAliasContract, async (ctx) => {

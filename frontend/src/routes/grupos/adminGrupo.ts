@@ -22,15 +22,15 @@ export type AccionAdmin =
  * gestiona nada). Qué falla si: un botón visible llama a un endpoint que
  * responde 403. Efecto: booleano para montar/ocultar la acción.
  */
-export const puedeHacer = (rol: RolAdmin, accion: AccionAdmin): boolean => {
-	if (rol === 'owner') return true;
-	if (rol === 'admin')
+export const puedeHacer = (role: RolAdmin, action: AccionAdmin): boolean => {
+	if (role === 'owner') return true;
+	if (role === 'admin')
 		return (
-			accion === 'editar' ||
-			accion === 'cambiarRol' ||
-			accion === 'expulsar' ||
-			accion === 'aceptarSolicitud' ||
-			accion === 'invitar'
+			action === 'editar' ||
+			action === 'cambiarRol' ||
+			action === 'expulsar' ||
+			action === 'aceptarSolicitud' ||
+			action === 'invitar'
 		);
 	return false;
 }

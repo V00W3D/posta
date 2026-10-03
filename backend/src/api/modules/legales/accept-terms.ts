@@ -9,8 +9,8 @@ import { HTTPException } from 'hono/http-exception';
 import { eq } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
 import { users } from '../../../schema.ts';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { LEGALES_VERSION } from '../../../api/modules/legales/content.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { LEGAL_VERSION } from '../../../api/modules/legales/content.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -38,7 +38,7 @@ export const AcceptTermsContract = {
 	method: 'POST',
 	summary: 'Accept the current terms version for the session user.',
 	tags: ['legales'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: AcceptTermsBody }],
 	O: AcceptTermsOutput,
 	outcomes: { 200: 'Aceptados', 400: 'Datos inválidos', 401: 'Sin sesión', 403: 'Sin permiso' },
@@ -62,7 +62,7 @@ export const acceptTerms = defineEndpoint(AcceptTermsContract, async (ctx) => {
 	// Drizzle nativo: sella versión vigente + fecha sobre el usuario de la sesión.
 	await orm()
 		.update(users)
-		.set({ terminosVersion: LEGALES_VERSION, terminosAt: new Date() })
+		.set({ termsVersion: LEGAL_VERSION, termsAt: new Date() })
 		.where(eq(users.id, ctx.user.userId));
-	return { aceptado: true, version: LEGALES_VERSION };
+	return { aceptado: true, version: LEGAL_VERSION };
 });

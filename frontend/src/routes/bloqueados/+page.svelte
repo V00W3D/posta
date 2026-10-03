@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component BloqueadosPage
 	 * @description Listas propias de bloqueados y silenciados con deshacer y toast.
@@ -10,7 +10,7 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
+	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 
 	let bloqueados: Array<{ username: string }> = $state([]);
 	let silenciados: Array<{ username: string }> = $state([]);

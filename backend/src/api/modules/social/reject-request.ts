@@ -6,8 +6,8 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { UsernameSchema } from 'posta-shared';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { rechazarSolicitud } from './common.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { rejectFollowRequest } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -21,7 +21,7 @@ export const RejectRequestContract = {
 	method: 'POST',
 	summary: 'Reject a pending follow request.',
 	tags: ['social'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: RejectParams }],
 	outcomes: { 204: 'Rechazada', 401: 'Sin sesión', 404: 'No encontrado' },
 	examples: [{ title: 'rechaza', answers: null, code: 204 }]
@@ -41,7 +41,7 @@ export const RejectRequestAliasContract = {
 export const rejectRequest = defineEndpoint(RejectRequestContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await rechazarSolicitud(ctx.user.userId, String(ctx.params['username']));
+	await rejectFollowRequest(ctx.user.userId, String(ctx.params['username']));
 	return { status: 204 };
 });
 
@@ -52,6 +52,6 @@ export const rejectRequest = defineEndpoint(RejectRequestContract, async (ctx) =
 export const rejectRequestAlias = defineEndpoint(RejectRequestAliasContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await rechazarSolicitud(ctx.user.userId, String(ctx.params['username']));
+	await rejectFollowRequest(ctx.user.userId, String(ctx.params['username']));
 	return { status: 204 };
 });

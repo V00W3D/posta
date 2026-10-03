@@ -1,14 +1,14 @@
 // TYPE: Functional
-// ROLE: Endpoints PATCH + POST /notificaciones/:id/leida (mark one read).
+// ROLE: Endpoints PATCH + POST /notifications/:id/leida (mark one read).
 // RESPONSIBILITY: Declaring both contracts and marking read via drizzle.
 // MAIN OPERATION: markNotificationRead (+ markNotificationReadAlias) are ready Hono apps.
 
 import * as v from 'valibot';
 import { and, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { orm } from '../../../db.ts';
-import { notificaciones } from '../../../schema.ts';
+import { notifications } from '../../../schema.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -22,7 +22,7 @@ export const MarkNotificationReadContract = {
 	method: 'PATCH',
 	summary: 'Mark one notification as read.',
 	tags: ['social'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: ReadParams }],
 	O: v.unknown(),
 	outcomes: { 200: 'Leída', 401: 'Sin sesión', 404: 'No encontrado' },
@@ -41,14 +41,14 @@ export const MarkNotificationReadAliasContract = {
  * The endpoint only declares the door; drizzle owns the stamp.
  */
 export const runMarkRead = async (userId: string, id: string): Promise<{ ok: boolean }> => {
-	const r = await orm().update(notificaciones).set({ leidaAt: sql`now()` }).where(and(eq(notificaciones.id, id), eq(notificaciones.userId, userId))).returning({ id: notificaciones.id });
+	const r = await orm().update(notifications).set({ readAt: sql`now()` }).where(and(eq(notifications.id, id), eq(notifications.userId, userId))).returning({ id: notifications.id });
 	// Ajena o inexistente: 404 sin oráculo, igual que la ruta vieja.
 	if (!r[0]) throw new HTTPException(404, { message: 'No encontrado' });
 	return { ok: true };
 };
 
 /**
- * Ready Hono app answering PATCH /notificaciones/:id/leida.
+ * Ready Hono app answering PATCH /notifications/:id/leida.
  * Mount it with `app.route('/', markNotificationRead)`.
  */
 export const markNotificationRead = defineEndpoint(MarkNotificationReadContract, async (ctx) => {
@@ -58,7 +58,7 @@ export const markNotificationRead = defineEndpoint(MarkNotificationReadContract,
 });
 
 /**
- * Ready Hono app answering POST /notificaciones/:id/leida.
+ * Ready Hono app answering POST /notifications/:id/leida.
  * Mount it with `app.route('/', markNotificationReadAlias)`.
  */
 export const markNotificationReadAlias = defineEndpoint(MarkNotificationReadAliasContract, async (ctx) => {

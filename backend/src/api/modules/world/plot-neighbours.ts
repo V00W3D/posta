@@ -4,8 +4,8 @@
 // MAIN OPERATION: plotNeighbours is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { usuarioOpcional } from '../../middleware/auth.ts';
-import { vecinasDe } from './common.ts';
+import { optionalUser } from '../../middleware/auth.ts';
+import { neighborsOf } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -36,6 +36,6 @@ export const PlotNeighboursContract = {
 export const plotNeighbours = defineEndpoint(PlotNeighboursContract, async (ctx, c) => {
 	// Visor opcional: mismo esquema plots con PRIV-01 aplicado.
 	let viewer: string | null = null;
-	try { viewer = (await usuarioOpcional(c))?.userId ?? null; } catch { viewer = null; }
-	return vecinasDe(Number(ctx.query['x']), Number(ctx.query['y']), viewer);
+	try { viewer = (await optionalUser(c))?.userId ?? null; } catch { viewer = null; }
+	return neighborsOf(Number(ctx.query['x']), Number(ctx.query['y']), viewer);
 });

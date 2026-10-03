@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Interfaz Canal de notificaciones (log/smtp/sms) con cola, reintentos y rebotes.
+// ROLE: Interfaz Canal de notifications (log/smtp/sms) con cola, reintentos y rebotes.
 // RESPONSIBILITY: Enviar por plantilla sin romper la petición, con backoff en proceso y sin secretos en logs prod.
 // MAIN OPERATION: enviar/notificar — encola con reintentos; falla si (destino vacío o rebotado se omite).
 
@@ -8,7 +8,7 @@
 // completar SMTP_URL/SMTP_DESDE/SMS_URL/SMS_DESDE por entorno (ver .env.example).
 
 import { log } from '../../api/telemetry.ts';
-import { enmascarar } from '../modules/auth/common.ts';
+import { mask } from '../modules/auth/common.ts';
 import { PLANTILLAS, renderPlantilla, type PlantillaClave, type PlantillaDatos } from './templates.ts';
 
 /** Pedido de envío: destino + plantilla con sus datos. */
@@ -38,12 +38,12 @@ export const canalLog = (): Canal => {
 		nombre: 'log',
 		enviar: async (e) => {
 			if (esProd()) {
-				log.info(JSON.stringify({ evento: 'notificación', destino: enmascarar(e.destino), plantilla: e.plantilla }));
+				log.info(JSON.stringify({ evento: 'notificación', destino: mask(e.destino), plantilla: e.plantilla }));
 				return;
 			}
 			const { asunto, texto } = renderPlantilla(e.plantilla, e.datos);
 			// Excepcion FUND-01: sin SMTP/SMS real, el codigo viaja al log en no-prod.
-			log.canal('notificacion', { destino: enmascarar(e.destino), plantilla: e.plantilla, asunto, texto });
+			log.canal('notificacion', { destino: mask(e.destino), plantilla: e.plantilla, asunto, texto });
 		}
 	};
 };
@@ -54,8 +54,8 @@ const canalConTransporte = (nombre: 'smtp' | 'sms', transportar: Transporte): Ca
 		enviar: async (e) => {
 			const { asunto, texto } = renderPlantilla(e.plantilla, e.datos);
 			await transportar({ ...e, asunto, texto });
-			if (!esProd()) log.info(JSON.stringify({ evento: `notificación ${nombre}`, destino: enmascarar(e.destino), plantilla: e.plantilla }));
-			else log.info(JSON.stringify({ evento: `notificación ${nombre}`, destino: enmascarar(e.destino), plantilla: e.plantilla }));
+			if (!esProd()) log.info(JSON.stringify({ evento: `notificación ${ nombre}`, destino: mask(e.destino), plantilla: e.plantilla }));
+			else log.info(JSON.stringify({ evento: `notificación ${ nombre}`, destino: mask(e.destino), plantilla: e.plantilla }));
 		}
 	};
 };
@@ -127,16 +127,16 @@ export const limpiarRebotes = (): void => {
 };
 
 const ESPERAS_MS = [0, 1000, 4000];
-const MAX_INTENTOS = ESPERAS_MS.length;
+const MAX_ATTEMPTS = ESPERAS_MS.length;
 
 /** Envía con reintentos y espera creciente; nunca tira (no rompe la petición). */
 export const enviarConReintentos = async (canal: Canal, e: Envio, espera: (ms: number) => Promise<void> = Bun.sleep): Promise<'enviado' | 'omitido' | 'fallido'> => {
 	if (!e.destino.trim()) return 'omitido';
 	if (hayRebote(e.destino)) {
-		log.info(JSON.stringify({ evento: 'notificación omitida por rebote', destino: enmascarar(e.destino) }));
+		log.info(JSON.stringify({ evento: 'notificación omitida por rebote', destino: mask(e.destino) }));
 		return 'omitido';
 	}
-	for (let i = 0; i < MAX_INTENTOS; i++) {
+	for (let i = 0; i < MAX_ATTEMPTS; i++) {
 		if (ESPERAS_MS[i]! > 0) await espera(ESPERAS_MS[i]!);
 		try {
 			await canal.enviar(e);

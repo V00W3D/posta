@@ -8,44 +8,44 @@
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import Icono from '$lib/design-system/primitives/Icono.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { worldApi } from '$lib/features/world/api';
-	import { postasApi } from '$lib/features/postas/api';
+	import { postasApi } from '$lib/features/posts/api';
 	import { session } from '$lib/stores/session.svelte';
-	import { categorias } from '$lib/stores/categorias.svelte';
+	import { categorias } from '$lib/stores/categories.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
-	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
+	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import { ERRORES, caida } from '$lib/voz/mensajes';
-	import type { Posta } from '$lib/domain/posta';
+	import { ERRORES, caida } from '$lib/voz/messages';
+	import type { Post } from '$lib/domain/post';
 	import { filtrarGuardados, ordenarGuardados, vencenPronto, quitarDeLista, reponerEnIndice, esGris, DESHACER_MS, type OrdenGuardados } from './guardados';
 
 	const LIMITE = 20;
 
 	type Quitada = {
-		posta: Posta;
+		posta: Post;
 		indice: number;
 		timer: ReturnType<typeof setTimeout>;
 	};
 
-	let lista: Posta[] = $state([]);
+	let list: Post[] = $state([]);
 	let cargando = $state(true);
 	let trayendoMas = $state(false);
 	let hayMas = $state(true);
-	let errorLista: string | null = $state(null);
-	let categoria = $state('todas');
-	let orden: OrdenGuardados = $state('recientes');
+	let listError: string | null = $state(null);
+	let category = $state('todas');
+	let sort: OrdenGuardados = $state('recientes');
 	let quitadas: Quitada[] = $state([]);
 	let centinela: HTMLDivElement | null = $state(null);
-	let sesionLista = $state(false);
+	let sessionReady = $state(false);
 
 	// Propósito: esperar a session.iniciar() del layout antes de decidir
 	// entre "anónimo" y cargar; si no, un refresh con sesión válida
 	// parpadea a "iniciar sesión" y nunca trae los guardados.
 	$effect(() => {
-		if (!session.getCargando() && !sesionLista) {
-			sesionLista = true;
+		if (!session.getCargando() && !sessionReady) {
+			sessionReady = true;
 			if (session.getAutenticado()) void cargar(true);
 			else cargando = false;
 		}
@@ -53,24 +53,24 @@
 
 	// Propósito: vista filtrada+ordenada de lo ya traído; el filtro y el
 	// orden son de cliente (un guardado es un conjunto chico y personal).
-	let visibles = $derived(ordenarGuardados(filtrarGuardados(lista, categoria), orden));
-	let pronto = $derived(vencenPronto(lista));
-	let catsPresentes = $derived([...new Set(lista.map((p) => p.categoria))]);
+	let visibles = $derived(ordenarGuardados(filtrarGuardados(list, category), sort));
+	let pronto = $derived(vencenPronto(list));
+	let catsPresentes = $derived([...new Set(list.map((p) => p.categoria))]);
 
 	// Propósito: lote paginado de /cuenta/guardados; hay más mientras el
 	// lote venga lleno (igual que el feed, sin total en el body).
 	const cargar = async (desdeCero = false) => {
-		const offset = desdeCero ? 0 : lista.length;
+		const offset = desdeCero ? 0 : list.length;
 		if (desdeCero) {
 			cargando = true;
-			errorLista = null;
+			listError = null;
 		} else trayendoMas = true;
 		try {
 			const lote = await worldApi.guardados(LIMITE, offset);
-			lista = desdeCero ? lote : [...lista, ...lote];
+			list = desdeCero ? lote : [...list, ...lote];
 			hayMas = lote.length === LIMITE;
 		} catch {
-			errorLista = ERRORES.carga;
+			listError = ERRORES.carga;
 		} finally {
 			cargando = false;
 			trayendoMas = false;
@@ -79,10 +79,10 @@
 
 	// Propósito: la quitada sale de la lista pero se puede deshacer 5 s;
 	// pasado ese plazo queda invisible (borrada de la vista).
-	const registrarQuitada = (p: Posta) => {
-		const { resto, indice } = quitarDeLista(lista, p.id);
+	const registrarQuitada = (p: Post) => {
+		const { resto, indice } = quitarDeLista(list, p.id);
 		if (indice < 0) return;
-		lista = resto;
+		list = resto;
 		const timer = setTimeout(() => {
 			quitadas = quitadas.filter((q) => q.posta.id !== p.id);
 		}, DESHACER_MS);
@@ -91,7 +91,7 @@
 
 	// Propósito: Quitar visible de cada papelito; desguarda en el servidor
 	// y registra la ventana de Deshacer.
-	const quitar = async (p: Posta) => {
+	const quitar = async (p: Post) => {
 		try {
 			await postasApi.desguardar(p.id);
 			registrarQuitada({ ...p, guardada: false });
@@ -102,7 +102,7 @@
 
 	// Propósito: la card también puede desguardar desde su menú; el toggle
 	// ya pasó en el servidor, así que solo se registra la ventana local.
-	const trasGuardar = (p: Posta) => {
+	const trasGuardar = (p: Post) => {
 		if (!p.guardada) registrarQuitada(p);
 	}
 
@@ -116,7 +116,7 @@
 		try {
 			await postasApi.guardar(id);
 			const repuesta = { ...q.posta, guardada: true };
-			lista = reponerEnIndice(lista, repuesta, q.indice);
+			list = reponerEnIndice(list, repuesta, q.indice);
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : caida('deshacer'));
 		}
@@ -128,7 +128,7 @@
 		void categorias.load();
 		observador = new IntersectionObserver(
 			(entradas) => {
-				if (entradas[0]?.isIntersecting && hayMas && !cargando && !trayendoMas && !errorLista) {
+				if (entradas[0]?.isIntersecting && hayMas && !cargando && !trayendoMas && !listError) {
 					void cargar(false);
 				}
 			},
@@ -155,23 +155,23 @@
 			<div data-cabecera-contenido class="rounded-none border-2 border-ink-700 bg-paper p-4">
 				<div class="flex flex-wrap items-center gap-3">
 					<h1 class="font-display text-lg font-bold text-ink-900">
-						GUARDADOS{#if session.getAutenticado() && !cargando} ({lista.length}{hayMas ? '+' : ''}){/if}
+						GUARDADOS{#if session.getAutenticado() && !cargando} ({list.length}{hayMas ? '+' : ''}){/if}
 					</h1>
 					<div class="mx-auto flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Filtrar por categoría">
 						<button
 							type="button"
-							class="min-h-[44px] rounded-full border-2 px-3 py-1 text-body font-semibold {categoria === 'todas' ? 'border-ink-900 bg-ink-900 text-paper' : 'border-ink-300 bg-paper text-ink-700'}"
-							aria-pressed={categoria === 'todas'}
-							onclick={() => (categoria = 'todas')}
+							class="min-h-[44px] rounded-full border-2 px-3 py-1 text-body font-semibold {category === 'todas' ? 'border-ink-900 bg-ink-900 text-paper' : 'border-ink-300 bg-paper text-ink-700'}"
+							aria-pressed={category === 'todas'}
+							onclick={() => (category = 'todas')}
 						>
 							Todas
 						</button>
 						{#each catsPresentes as cat (cat)}
 							<button
 								type="button"
-								class="min-h-[44px] rounded-full border-2 px-3 py-1 text-body font-semibold {categoria === cat ? 'border-ink-900 bg-ink-900 text-paper' : 'border-ink-300 bg-paper text-ink-700'}"
-								aria-pressed={categoria === cat}
-								onclick={() => (categoria = categoria === cat ? 'todas' : cat)}
+								class="min-h-[44px] rounded-full border-2 px-3 py-1 text-body font-semibold {category === cat ? 'border-ink-900 bg-ink-900 text-paper' : 'border-ink-300 bg-paper text-ink-700'}"
+								aria-pressed={category === cat}
+								onclick={() => (category = category === cat ? 'todas' : cat)}
 							>
 								{categorias.etiquetaDe(cat)}
 							</button>
@@ -180,7 +180,7 @@
 					<label class="ml-auto inline-flex min-h-[44px] items-center gap-2 text-body font-semibold text-ink-700">
 						Orden
 						<select
-							bind:value={orden}
+							bind:value={sort}
 							class="min-h-[44px] rounded-none border-2 border-ink-300 bg-paper px-2 py-1 text-body text-ink-900"
 						>
 							<option value="recientes">Guardadas recientemente</option>
@@ -206,7 +206,7 @@
 			{:else}
 				<EstadoVista
 					cargando={cargando}
-					error={errorLista ?? null}
+					error={listError ?? null}
 					vacio={visibles.length === 0}
 					tituloVacio="Todavía no guardaste nada"
 					textoVacio="Guardá papelitos para encontrarlos después."
@@ -223,14 +223,14 @@
 									<div class="rounded-none border-2 border-ink-300 bg-ink-100 p-4" aria-label="Papelito no disponible">
 										<p class="text-body font-semibold text-ink-500">Este papelito ya no está</p>
 										<Button variant="ghost" onclick={() => void quitar(p)}>
-											<Icono nombre="BookmarkX" /> Quitar
+											<Icon nombre="BookmarkX" /> Quitar
 										</Button>
 									</div>
 								{:else}
 									<div class="dis07-tarjeta">
 										<FeedCard posta={{ ...p, guardada: true }} onresolver={() => cargar(true)} onguardar={() => trasGuardar(p)} />
 										<Button variant="ghost" onclick={() => void quitar(p)} aria-label="Quitar «{p.titulo}» de guardados">
-											<Icono nombre="BookmarkX" /> Quitar
+											<Icon nombre="BookmarkX" /> Quitar
 										</Button>
 									</div>
 								{/if}
@@ -256,7 +256,7 @@
 					</div>
 				</EstadoVista>
 				<!-- BC: carga de más / fin -->
-				{#if lista.length > 0}
+				{#if list.length > 0}
 					<div bind:this={centinela} class="pb-2 text-center text-body text-ink-600">
 						{#if hayMas}
 							<button

@@ -5,8 +5,8 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { requerirSesion } from '../../middleware/auth.ts';
-import { atributosPropios } from './common.ts';
+import { requireSession } from '../../middleware/auth.ts';
+import { ownAttributes } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -18,7 +18,7 @@ export const ListOwnAttributesContract = {
 	method: 'GET',
 	summary: 'List the owner attribute set.',
 	tags: ['world'],
-	guards: [requerirSesion],
+	guards: [requireSession],
 	I: [],
 	O: v.unknown(),
 	outcomes: { 200: 'OK', 401: 'Sin sesión' },
@@ -31,5 +31,5 @@ export const ListOwnAttributesContract = {
  */
 export const listOwnAttributes = defineEndpoint(ListOwnAttributesContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return atributosPropios(ctx.user.userId);
+	return ownAttributes(ctx.user.userId);
 });

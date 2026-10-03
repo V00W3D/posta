@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component LoginPage
 	 * @description Ingreso por zonas (UI-03): AI logo, AD crear cuenta, CC tarjeta
@@ -23,7 +23,7 @@
 		nombreDestino
 	} from './login-ui';
 	import { esApiError } from '$lib/core/http';
-	import Icono from '$lib/design-system/primitives/Icono.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import AuthLayout from '$lib/features/auth/AuthLayout.svelte';
 
 	let identidad = $state('');
@@ -35,7 +35,7 @@
 	/** Estado visible del formulario: idle, credenciales (401), límite (429 con
 	    cuenta regresiva), suspendida (403) o sin verificar (defensivo). */
 	type EstadoLogin = 'idle' | 'credenciales' | 'limite' | 'suspendida' | 'sin_verificar';
-	let estado = $state<EstadoLogin>('idle');
+	let status = $state<EstadoLogin>('idle');
 	let segundosRestantes = $state(0);
 	let suspendidaHasta = $state<string | null>(null);
 	let temporizador: ReturnType<typeof setInterval> | null = null;
@@ -65,7 +65,7 @@
 	    trabajo al atacante (los hints viven en /register). */
 	const limpiarError = (): void => {
 		auth.limpiarError((v) => (error = v));
-		if (estado !== 'suspendida') estado = 'idle';
+		if (status !== 'suspendida') status = 'idle';
 	}
 
 	/** Quien ya tiene sesión no entra al form: vuelve al destino o a /mapa. */
@@ -87,13 +87,13 @@
 	const entrar = async (event: SubmitEvent) => {
 		event.preventDefault();
 		if (!identidad.trim() || !password) {
-			estado = 'credenciales';
+			status = 'credenciales';
 			error = 'Completá tu identidad y tu contraseña.';
 			return;
 		}
 		cargando = true;
 		error = '';
-		estado = 'idle';
+		status = 'idle';
 		try {
 			const r = await authApi.login(identidad.trim(), password, recordar);
 			const me = await authApi.me();
@@ -108,23 +108,23 @@
 			await goto(destinoSeguro(redirect));
 		} catch (e) {
 			if (esApiError(e) && e.status === 429) {
-				estado = 'limite';
+				status = 'limite';
 				error = 'Demasiados intentos. Esperá 4 minutos e intentá de nuevo.';
 				arrancarCuentaRegresiva();
 			} else if (esApiError(e) && e.status === 403 && e.code === 'suspendida') {
-				estado = 'suspendida';
+				status = 'suspendida';
 				// http.ts solo expone code, no `hasta` ni `motivo` del envelope:
 				// la fecha exacta llega como PENDIENTE (requiere tocar core/http).
 				suspendidaHasta = null;
 				error = 'Tu cuenta está suspendida.';
 			} else if (esApiError(e) && e.code !== undefined && /verif/.test(e.code)) {
-				estado = 'sin_verificar';
+				status = 'sin_verificar';
 				error = 'Falta verificar tu email.';
 			} else if (esApiError(e) && e.status === 0) {
-				estado = 'credenciales';
+				status = 'credenciales';
 				error = caida('conectar con el servidor, probá de nuevo.');
 			} else {
-				estado = 'credenciales';
+				status = 'credenciales';
 				error = 'Usuario o contraseña incorrectos.';
 				// CU-UI-03-02: solo la contraseña se vacía y el foco vuelve a ella.
 				password = '';
@@ -152,7 +152,7 @@
 			<p class="mt-1 text-caption text-ink-600">Ingresá para continuar en <em>{destinoNombre}</em>.</p>
 		{/if}
 
-		{#if estado === 'suspendida'}
+		{#if status === 'suspendida'}
 			<div role="alert" class="mt-4 border border-warning bg-warning-soft px-3 py-2 text-caption">
 				<p class="font-bold">
 					Tu cuenta está suspendida{#if suspendidaHasta !== null}
@@ -184,7 +184,7 @@
 						{#snippet aviso()}
 							{#if auth.getCapsLock()}
 								<span role="status" class="flex items-center gap-1 text-warning">
-									<Icono nombre="ArrowBigUp" />
+									<Icon nombre="ArrowBigUp" />
 									Tenés Bloq Mayús activado
 								</span>
 							{/if}
@@ -202,15 +202,15 @@
 					Recordarme en este dispositivo
 				</label>
 
-				{#if estado === 'credenciales' && error}
+				{#if status === 'credenciales' && error}
 					<p role="alert" class="border border-danger bg-danger-soft px-3 py-2 text-caption text-danger">
 						{error}
 					</p>
-				{:else if estado === 'limite'}
+				{:else if status === 'limite'}
 					<p role="alert" class="border border-warning bg-warning-soft px-3 py-2 text-caption">
 						Demasiados intentos. Esperá {formatearCuentaRegresiva(segundosRestantes)} e intentá de nuevo.
 					</p>
-				{:else if estado === 'sin_verificar'}
+				{:else if status === 'sin_verificar'}
 					<p role="alert" class="border border-brand bg-brand-soft px-3 py-2 text-caption">
 						Falta verificar tu email.
 						<a href="/verify" class="font-bold underline hover:text-brand">Verificar ahora</a>
@@ -222,7 +222,7 @@
 					size="md"
 					type="submit"
 					loading={cargando}
-					disabled={cargando || (estado === 'limite' && segundosRestantes > 0)}
+					disabled={cargando || (status === 'limite' && segundosRestantes > 0)}
 					class="min-h-[44px] w-full"
 				>
 					{cargando ? 'Entrando…' : 'Ingresar'}

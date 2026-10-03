@@ -5,8 +5,8 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { requerirSesion } from '../../middleware/auth.ts';
-import { nombresDe } from './common.ts';
+import { requireSession } from '../../middleware/auth.ts';
+import { namesOf } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -18,7 +18,7 @@ export const ReadNamesContract = {
 	method: 'GET',
 	summary: 'Read the owner names.',
 	tags: ['world'],
-	guards: [requerirSesion],
+	guards: [requireSession],
 	I: [],
 	O: v.unknown(),
 	outcomes: { 200: 'OK', 401: 'Sin sesión' },
@@ -31,5 +31,5 @@ export const ReadNamesContract = {
  */
 export const readNames = defineEndpoint(ReadNamesContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return nombresDe(ctx.user.userId);
+	return namesOf(ctx.user.userId);
 });

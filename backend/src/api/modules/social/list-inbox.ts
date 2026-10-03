@@ -5,8 +5,8 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { requerirSesion } from '../../middleware/auth.ts';
-import { listaBandeja } from './common.ts';
+import { requireSession } from '../../middleware/auth.ts';
+import { fetchInbox } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -24,7 +24,7 @@ export const ListInboxContract = {
 	method: 'GET',
 	summary: 'List my direct inbox.',
 	tags: ['social'],
-	guards: [requerirSesion],
+	guards: [requireSession],
 	I: [{ from: 'query', schema: InboxQuery }],
 	O: v.unknown(),
 	outcomes: { 200: 'OK', 400: 'Datos inválidos', 401: 'Sin sesión' },
@@ -40,5 +40,5 @@ export const listInbox = defineEndpoint(ListInboxContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const antes = ctx.query['antes'] === undefined ? null : String(ctx.query['antes']);
 	const limit = ctx.query['limit'] === undefined ? 20 : Number(ctx.query['limit']) || 20;
-	return listaBandeja(ctx.user.userId, limit, antes);
+	return fetchInbox(ctx.user.userId, limit, antes);
 });

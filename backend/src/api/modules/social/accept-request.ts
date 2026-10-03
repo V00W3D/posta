@@ -6,8 +6,8 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { UsernameSchema } from 'posta-shared';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { aceptarSolicitud } from './common.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { acceptFollowRequest } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -21,7 +21,7 @@ export const AcceptRequestContract = {
 	method: 'POST',
 	summary: 'Accept a pending follow request.',
 	tags: ['social'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: AcceptParams }],
 	O: v.unknown(),
 	outcomes: { 200: 'Aceptada', 401: 'Sin sesión', 404: 'No encontrado' },
@@ -42,7 +42,7 @@ export const AcceptRequestAliasContract = {
 export const acceptRequest = defineEndpoint(AcceptRequestContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await aceptarSolicitud(ctx.user.userId, String(ctx.params['username']));
+	await acceptFollowRequest(ctx.user.userId, String(ctx.params['username']));
 	return { estado: 'sigue' };
 });
 
@@ -53,6 +53,6 @@ export const acceptRequest = defineEndpoint(AcceptRequestContract, async (ctx) =
 export const acceptRequestAlias = defineEndpoint(AcceptRequestAliasContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await aceptarSolicitud(ctx.user.userId, String(ctx.params['username']));
+	await acceptFollowRequest(ctx.user.userId, String(ctx.params['username']));
 	return { estado: 'sigue' };
 });

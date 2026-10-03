@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component Page
 	 * @description Pantalla de avisos por zonas (UI-19): AI título, AC pestañas
@@ -17,17 +17,17 @@
 		filtrarAvisos,
 		iconoDe,
 		type Pestana
-	} from '$lib/features/social/avisos';
-	import { avisos } from '$lib/stores/avisos.svelte';
+	} from '$lib/features/social/notifications';
+	import { avisos } from '$lib/stores/notifications.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { haceRelativo } from '$lib/utils/format';
-	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
-	import Icono, { type NombreIcono } from '$lib/design-system/primitives/Icono.svelte';
+	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
+	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
 
 	// Propósito: iconoDe devuelve slugs ('user-plus'); Icono pide nombres
 	// PascalCase. Tabla local porque el slug es contrato del backend.
-	const ICONO_POR_SLUG: Record<string, NombreIcono> = {
+	const ICONO_POR_SLUG: Record<string, IconName> = {
 		'user-plus': 'UserPlus',
 		'hand-heart': 'HandHeart',
 		'message-circle': 'MessageCircle',
@@ -37,7 +37,7 @@
 		bell: 'Bell'
 	};
 
-	const nombreIcono = (slug: string): NombreIcono => {
+	const nombreIcono = (slug: string): IconName => {
 		return ICONO_POR_SLUG[slug] ?? 'Bell';
 	}
 
@@ -60,7 +60,7 @@
 		}
 		void cargar();
 		// En vivo: si llegan avisos nuevos se muestra la píldora sin mover la lista.
-		void import('$lib/eventos').then(({ eventos }) => {
+		void import('$lib/events').then(({ eventos }) => {
 			eventos.onEvento = () => {
 				nuevos += 1;
 				void avisos.actualizar();
@@ -187,7 +187,7 @@
 				Marcar todo como leído
 			</button>
 			<a href="/ajustes?seccion=avisos" aria-label="Ajustes de avisos" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center">
-				<Icono nombre="Settings" tamano={20} />
+				<Icon nombre="Settings" tamano={20} />
 			</a>
 		</div>
 	</div>
@@ -195,7 +195,7 @@
 	{#if nuevos > 0}
 		<div class="mt-3 flex justify-center">
 			<button type="button" onclick={verNuevos} class="rounded-full bg-brand px-4 py-2 text-body text-on-brand" aria-live="polite">
-				<Icono nombre="ArrowUp" /> {nuevos} aviso{nuevos === 1 ? '' : 's'} nuevo{nuevos === 1 ? '' : 's'}
+				<Icon nombre="ArrowUp" /> {nuevos} aviso{nuevos === 1 ? '' : 's'} nuevo{nuevos === 1 ? '' : 's'}
 			</button>
 		</div>
 	{/if}
@@ -224,7 +224,7 @@
 								{n.actor_id ? n.actor_id.slice(0, 1).toUpperCase() : '·'}
 							</span>
 							<span class="absolute -right-1 -bottom-1 rounded-full bg-paper-raised p-0.5" aria-hidden="true">
-								<Icono nombre={nombreIcono(iconoDe(n.tipo))} />
+								<Icon nombre={nombreIcono(iconoDe(n.tipo))} />
 							</span>
 						</div>
 						<!-- CC: fila -->
@@ -243,7 +243,7 @@
 							<button type="button" class="min-h-[44px] shrink-0 rounded border border-ink-300 px-2 text-caption" onclick={() => abrir(n)}>Seguir también</button>
 						{/if}
 						<details class="relative shrink-0">
-							<summary class="flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center" aria-label="Más acciones"><Icono nombre="Ellipsis" /></summary>
+							<summary class="flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center" aria-label="Más acciones"><Icon nombre="Ellipsis" /></summary>
 							<div class="absolute right-0 z-menu w-44 rounded border border-ink-200 bg-paper-raised p-1 shadow-md">
 								<button type="button" class="block min-h-[44px] w-full px-2 text-left text-body" onclick={() => marcarUna(n)}>Marcar como leída</button>
 								<a href="/ajustes?seccion=avisos" class="block px-2 py-2.5 text-left text-body">Silenciar este tipo</a>

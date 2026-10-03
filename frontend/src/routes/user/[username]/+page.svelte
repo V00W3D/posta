@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component PerfilPage
 	 * @description Perfil por zonas (UI-12): AI Volver / AD Editar perfil
@@ -10,19 +10,19 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { worldApi, type Atributo, type Parcela, type PerfilPublico } from '$lib/features/world/api';
-	import type { Posta } from '$lib/domain/posta';
+	import { worldApi, type Attribute, type Parcela, type PerfilPublico } from '$lib/features/world/api';
+	import type { Post } from '$lib/domain/post';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
-	import EmpresaBadge from '$lib/features/world/EmpresaBadge.svelte';
-	import EmpresaTienda from '$lib/features/world/EmpresaTienda.svelte';
+	import EmpresaBadge from '$lib/features/world/BusinessBadge.svelte';
+	import EmpresaTienda from '$lib/features/world/BusinessStore.svelte';
 	import ListaAtributos from '$lib/features/world/ListaAtributos.svelte';
-	import VerificadoBadge from '$lib/features/world/VerificadoBadge.svelte';
-	import BotonSeguir from '$lib/features/world/BotonSeguir.svelte';
+	import VerificadoBadge from '$lib/features/world/VerifiedBadge.svelte';
+	import BotonSeguir from '$lib/features/world/FollowButton.svelte';
 	import RedModal from '$lib/features/world/RedModal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
-	import Icono from '$lib/design-system/primitives/Icono.svelte';
-	import ReportarModal from '$lib/features/postas/ReportarModal.svelte';
+	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
 	import BloquearModal from '$lib/features/ventanas/BloquearModal.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -36,7 +36,7 @@
 	let cargando = $state(true);
 	let noExiste = $state(false);
 	let falloRed = $state(false);
-	let postas: Posta[] = $state([]);
+	let postas: Post[] = $state([]);
 	let cargandoPostas = $state(true);
 	let hayMas = $state(true);
 	let cargandoMas = $state(false);
@@ -47,7 +47,7 @@
 	let modalBloqueo = $state(false);
 	let reportarRef = $state<{ abrir: () => void } | null>(null);
 	let parcela: Parcela | null = $state(null);
-	let ocultos: Atributo[] = $state([]);
+	let ocultos: Attribute[] = $state([]);
 	let redAbierta: 'seguidores' | 'seguidos' | null = $state(null);
 
 	let esPropio = $derived(
@@ -212,7 +212,7 @@
 						class="min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
 						onclick={() => goto('/mapa')}
 					>
-						<Icono nombre="ArrowLeft" /> Volver
+						<Icon nombre="ArrowLeft" /> Volver
 					</button>
 						<div class="flex items-center gap-2">
 						{#if esPropio}
@@ -226,7 +226,7 @@
 							aria-expanded={menuAbierto}
 							onclick={() => (menuAbierto = !menuAbierto)}
 						>
-							<Icono nombre="Ellipsis" />
+							<Icon nombre="Ellipsis" />
 						</button>
 						{#if menuAbierto}
 							<div
@@ -257,7 +257,7 @@
 					<!-- Cuenta privada: cabecera + candado + solicitar. -->
 					<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-5 text-center" aria-label="Cuenta privada">
 						<h1 class="font-display text-2xl font-black text-ink-900">@{perfil.username}</h1>
-						<p class="mt-4 text-6xl" aria-hidden="true"><Icono nombre="Lock" tamano={24} /></p>
+						<p class="mt-4 text-6xl" aria-hidden="true"><Icon nombre="Lock" tamano={24} /></p>
 						<p class="mt-2 text-body text-ink-700">Esta cuenta es privada. Seguila para ver sus postas.</p>
 						<div class="mt-4 flex justify-center">
 							<BotonSeguir username={perfil.username} />
@@ -387,11 +387,11 @@
 										<p class="mt-3 text-center text-body text-ink-600">@{perfil.username} no contó nada todavía.</p>
 									{/if}
 									{#if esPropio && ocultos.length > 0}
-										<h2 class="mt-4 font-display text-lg font-bold text-ink-900">Solo vos los ves <Icono nombre="Lock" /></h2>
+										<h2 class="mt-4 font-display text-lg font-bold text-ink-900">Solo vos los ves <Icon nombre="Lock" /></h2>
 										<dl class="mt-2 rounded-md border border-dashed border-ink-300 bg-paper p-4" aria-label="Datos ocultos">
 											{#each ocultos as a (a.clave)}
 												<div class="flex gap-2 border-b border-ink-200 py-2 last:border-0">
-													<dt class="w-32 shrink-0 font-bold break-words text-body text-ink-900"><Icono nombre="Lock" /> {a.clave}</dt>
+													<dt class="w-32 shrink-0 font-bold break-words text-body text-ink-900"><Icon nombre="Lock" /> {a.clave}</dt>
 													<dd class="min-w-0 flex-1 break-words text-body text-ink-700">{a.valor}</dd>
 												</div>
 											{/each}

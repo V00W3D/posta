@@ -4,11 +4,11 @@
 // MAIN OPERATION: etiquetaVinculo — estado → Seguir/Siguiendo/Solicitado.
 
 /** Estado que devuelve GET /usuarios/:username/vinculo. */
-export type EstadoVinculo = 'sigue' | 'pendiente' | 'ninguno' | string;
+export type RelationshipStatus = 'sigue' | 'pendiente' | 'ninguno' | string;
 
 /** Etiqueta del botón según el estado real del vínculo (UI-45 CD). */
-export const etiquetaVinculo = (estado: EstadoVinculo): 'Seguir' | 'Siguiendo' | 'Solicitado' => {
-	if (estado === 'sigue') return 'Siguiendo';
-	if (estado === 'pendiente') return 'Solicitado';
+export const etiquetaVinculo = (status: RelationshipStatus): 'Seguir' | 'Siguiendo' | 'Solicitado' => {
+	if (status === 'sigue') return 'Siguiendo';
+	if (status === 'pendiente') return 'Solicitado';
 	return 'Seguir';
 }

@@ -10,28 +10,28 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { createResource } from '$lib/core/async.svelte';
-	import { postasApi, adhesionesApi } from '$lib/features/postas/api';
-	import { ETIQUETAS_VERBO, verboResolver, verbosDe } from '$lib/domain/posta';
-	import { masDelAutor, migasDe, parecidas, redireccionLogin, filasAdhesion, armarAdhesionPayload } from '$lib/features/postas/detalle';
-	import { encuentroFijadoDe } from '$lib/features/postas/conversacion';
-	import { esVerboDeCategoria } from '$lib/domain/posta';
+	import { postasApi, adhesionesApi } from '$lib/features/posts/api';
+	import { VERB_LABELS, verboResolver, verbsOf } from '$lib/domain/post';
+	import { moreFromAuthor, crumbsOf, similarPosts, loginRedirect, responseRows, buildResponsePayload } from '$lib/features/posts/detail';
+	import { encuentroFijadoDe } from '$lib/features/posts/conversation';
+	import { isCategoryVerb } from '$lib/domain/post';
 	import { session } from '$lib/stores/session.svelte';
-	import Papelito from '$lib/features/postas/Papelito.svelte';
-	import { ERRORES, caida } from '$lib/voz/mensajes';
-	import ReportarModal from '$lib/features/postas/ReportarModal.svelte';
-	import { categorias } from '$lib/stores/categorias.svelte';
-	import { cargarLeaflet, iconoMarcador } from '$lib/features/mapa/leaflet';
+	import PostNote from '$lib/features/posts/PostNote.svelte';
+	import { ERRORES, caida } from '$lib/voz/messages';
+	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
+	import { categorias } from '$lib/stores/categories.svelte';
+	import { cargarLeaflet, iconoMarcador } from '$lib/features/map/leaflet';
 	import { fechaPortada, formatoFechaSeguro } from '$lib/utils/format';
-	import Masthead from '$lib/features/postas/Masthead.svelte';
+	import Masthead from '$lib/features/posts/Masthead.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
-	import Icono from '$lib/design-system/primitives/Icono.svelte';
-	import PostaDetalles from '$lib/features/postas/PostaDetalles.svelte';
-	import PostaCharla from '$lib/features/postas/PostaCharla.svelte';
-	import BotonSeguir from '$lib/features/world/BotonSeguir.svelte';
+	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import PostaDetalles from '$lib/features/posts/PostaDetalles.svelte';
+	import PostaCharla from '$lib/features/posts/PostaCharla.svelte';
+	import BotonSeguir from '$lib/features/world/FollowButton.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import CompartirModal from '$lib/features/ventanas/CompartirModal.svelte';
-	import { urlDeCompartir } from '$lib/features/postas/compartir';
+	import { urlDeCompartir } from '$lib/features/posts/share';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { worldApi } from '$lib/features/world/api';
 
@@ -41,33 +41,33 @@
 	const feed = createResource(() => postasApi.listar());
 
 	let posta = $derived(detalle.getData());
-	let migas = $derived(posta ? migasDe(posta) : []);
+	let migas = $derived(posta ? crumbsOf(posta) : []);
 	let feedData = $derived(feed.getData());
 	let detalleError = $derived(detalle.getError());
-	let masAutor = $derived(posta && feedData ? masDelAutor(feedData, posta) : []);
-	let similares = $derived(posta && feedData ? parecidas(feedData, posta) : []);
+	let masAutor = $derived(posta && feedData ? moreFromAuthor(feedData, posta) : []);
+	let similares = $derived(posta && feedData ? similarPosts(feedData, posta) : []);
 
-	let conteos = $state<Record<string, number>>({});
-	let mias = $state<string[]>([]);
+	let counts = $state<Record<string, number>>({});
+	let myResponses = $state<string[]>([]);
 	let reportarRef = $state<{ abrir: () => void } | null>(null);
 	let modalReporte = $state(false);
-	let borrandose = $state(false);
+	let deleting = $state(false);
 	let menuMas = $state(false);
 	let visorFoto = $state(false);
 	let visorDisparador: HTMLElement | null = null;
 	let hojaCompartir = $state(false);
-	let esMia = $derived(posta ? session.esAutor(posta.author_id) : false);
+	let isMine = $derived(posta ? session.esAutor(posta.author_id) : false);
 	let etiquetaVerbo = $derived(
-		(t: string) => (ETIQUETAS_VERBO as Record<string, string>)[t] ?? t
+		(t: string) => (VERB_LABELS as Record<string, string>)[t] ?? t
 	);
 	// Propósito: encuentro fijado del CD (UI-44): sale de los items de la posta.
 	let encuentro = $derived(posta ? encuentroFijadoDe(posta.items ?? [], []) : null);
 
-	// Propósito: espejar conteos/adhesiones de la posta cargada (mismo cableado que FeedCard).
+	// Propósito: espejar counts/adhesiones de la posta cargada (mismo cableado que FeedCard).
 	$effect(() => {
 		if (posta) {
-			conteos = { ...posta.adhesiones };
-			mias = [...(posta.mis_adhesiones ?? [])];
+			counts = { ...posta.adhesiones };
+			myResponses = [...(posta.mis_adhesiones ?? [])];
 		}
 	});
 
@@ -108,9 +108,9 @@
 	onDestroy(() => mapa?.remove());
 
 	// Propósito: exige sesión para actuar; sin sesión va a /login con redirect.
-	const exigirSesion = async (): Promise<boolean> => {
+	const requireSession = async (): Promise<boolean> => {
 		if (session.getAutenticado() || !posta) return true;
-		await goto(redireccionLogin(posta.id));
+		await goto(loginRedirect(posta.id));
 		return false;
 	}
 
@@ -118,30 +118,30 @@
 	// Solo ofrece verbos de la categoría (UI-43); monto solo con `ofrecer`;
 	// verbo inválido (400) se avisa bajo el campo, bloqueo (404) recarga al
 	// estado no disponible.
-	const toggleAdhesion = async (tipo: string) => {
-		if (!posta || !(await exigirSesion())) return;
-		const payload = armarAdhesionPayload(tipo, posta.categoria, undefined, esVerboDeCategoria);
+	const toggleResponse = async (tipo: string) => {
+		if (!posta || !(await requireSession())) return;
+		const payload = buildResponsePayload(tipo, posta.categoria, undefined, isCategoryVerb);
 		if ('error' in payload) {
 			toast.show('error', payload.error);
 			return;
 		}
-		if (!esVerboDeCategoria(posta.categoria, tipo)) {
+		if (!isCategoryVerb(posta.categoria, tipo)) {
 			toast.show('error', `«${tipo}» no vale para esta posta`);
 			return;
 		}
 		try {
-			if (mias.includes(tipo)) {
+			if (myResponses.includes(tipo)) {
 				await adhesionesApi.sacar(posta.id, tipo);
-				mias = mias.filter((x) => x !== tipo);
-				conteos = { ...conteos, [tipo]: Math.max(0, (conteos[tipo] ?? 0) - 1) };
+				myResponses = myResponses.filter((x) => x !== tipo);
+				counts = { ...counts, [tipo]: Math.max(0, (counts[tipo] ?? 0) - 1) };
 			} else {
 				await adhesionesApi.adherir(posta.id, tipo);
-				mias = [...mias, tipo];
-				conteos = { ...conteos, [tipo]: (conteos[tipo] ?? 0) + 1 };
+				myResponses = [...myResponses, tipo];
+				counts = { ...counts, [tipo]: (counts[tipo] ?? 0) + 1 };
 			}
 		} catch (e) {
-			const estado = (e as { status?: number })?.status;
-			if (estado === 404) {
+			const status = (e as { status?: number })?.status;
+			if (status === 404) {
 				await detalle.reload();
 				return;
 			}
@@ -152,14 +152,14 @@
 	// Propósito: `mas` abre el verbo extra cuando hay más de 2 (igual que FeedCard).
 	const masVerbos = () => {
 		if (!posta) return;
-		const extras = verbosDe(posta.categoria).slice(2);
-		if (extras.length > 0) void toggleAdhesion(extras[0]);
+		const extras = verbsOf(posta.categoria).slice(2);
+		if (extras.length > 0) void toggleResponse(extras[0]);
 		else void goto(`/postas/${posta.id}`);
 	}
 
 	// Propósito: guardar idempotente con sesión.
-	const guardar = async () => {
-		if (!posta || !(await exigirSesion())) return;
+	const savePost = async () => {
+		if (!posta || !(await requireSession())) return;
 		try {
 			if (posta.guardada) await postasApi.desguardar(posta.id);
 			else await postasApi.guardar(posta.id);
@@ -170,7 +170,7 @@
 	}
 
 	// Propósito: resolver idempotente del autor; ante éxito recarga el detalle.
-	const resolver = async () => {
+	const resolvePost = async () => {
 		if (!posta) return;
 		try {
 			await postasApi.resolver(posta.id);
@@ -182,7 +182,7 @@
 	}
 
 	// Propósito: borrar con confirmación modal y vuelta al feed (solo autor).
-	const borrar = async () => {
+	const deletePost = async () => {
 		if (!posta) return;
 		const ok = await confirmDialog
 			.request({
@@ -193,20 +193,20 @@
 			})
 			.catch(() => false);
 		if (!ok) return;
-		borrandose = true;
+		deleting = true;
 		try {
 			await postasApi.borrar(posta.id);
 			toast.show('success', 'Posta borrada');
 			await goto('/feed');
 		} catch (e) {
-			borrandose = false;
+			deleting = false;
 			toast.show('error', e instanceof Error ? e.message : caida('borrar'));
 		}
 	}
 
 	// Propósito: silenciar al autor desde el detalle (no autores); sin sesión va a /login.
-	const silenciarAutor = async () => {
-		if (!posta || !(await exigirSesion())) return;
+	const muteAuthor = async () => {
+		if (!posta || !(await requireSession())) return;
 		try {
 			await worldApi.silenciarA(posta.author_username);
 			toast.show('success', `Silenciaste a @${posta.author_username}`);
@@ -216,7 +216,7 @@
 	}
 
 	// Propósito: abrir el menú nativo (celular); si no existe, abre la ventana UI-38.
-	const compartirNativo = async () => {
+	const shareNative = async () => {
 		if (!posta) return;
 		const url = urlDeCompartir(posta.id);
 		if (typeof navigator.share === 'function') {
@@ -280,22 +280,22 @@
 		<!-- AI / AD -->
 		<div class="flex flex-wrap items-center justify-between gap-2">
 			<nav class="flex min-h-[44px] flex-wrap items-center gap-2 text-body" aria-label="Migas de pan">
-				<Button variant="ghost" size="sm" onclick={() => history.back()}><Icono nombre="ArrowLeft" /> Volver</Button>
+				<Button variant="ghost" size="sm" onclick={() => history.back()}><Icon nombre="ArrowLeft" /> Volver</Button>
 				{#each migas as miga, i}
 					{#if i < migas.length - 1}
 						<a class="text-ink-600 hover:text-ink-900" href="/feed">{miga}</a>
-						<Icono nombre="ChevronRight" clase="text-ink-400" />
+						<Icon nombre="ChevronRight" clase="text-ink-400" />
 					{:else}
 						<span class="font-semibold text-ink-900" aria-current="page">{miga}</span>
 					{/if}
 				{/each}
 			</nav>
 			<div class="flex items-center gap-2" aria-label="Acciones de la posta">
-				<Button variant="secondary" size="sm" onclick={() => void guardar()}>
-					{#if posta.guardada}<Icono nombre="Bookmark" />{/if}
+				<Button variant="secondary" size="sm" onclick={() => void savePost()}>
+					{#if posta.guardada}<Icon nombre="Bookmark" />{/if}
 					{posta.guardada ? 'Guardada' : 'Guardar'}
 				</Button>
-				<Button variant="secondary" size="sm" onclick={() => void compartirNativo()}>Compartir</Button>
+				<Button variant="secondary" size="sm" onclick={() => void shareNative()}>Compartir</Button>
 				<div class="relative">
 					<Button
 						variant="ghost"
@@ -304,19 +304,19 @@
 						aria-expanded={menuMas}
 						onclick={() => (menuMas = !menuMas)}
 					>
-						<Icono nombre="Ellipsis" />
+						<Icon nombre="Ellipsis" />
 					</Button>
 					{#if menuMas}
 						<ul
 							class="absolute right-0 z-menu mt-1 w-44 border border-ink-200 bg-paper py-1 shadow-lg"
 							role="menu"
 						>
-							{#if esMia}
+							{#if isMine}
 								<li><button role="menuitem" class="block w-full px-3 py-2 text-left text-body hover:bg-paper-raised" onclick={() => { menuMas = false; void goto(`/postas/${posta.id}/editar`); }}>Editar</button></li>
-								<li><button role="menuitem" class="block w-full px-3 py-2 text-left text-body text-danger hover:bg-paper-raised" onclick={() => { menuMas = false; void borrar(); }}>Borrar</button></li>
+								<li><button role="menuitem" class="block w-full px-3 py-2 text-left text-body text-danger hover:bg-paper-raised" onclick={() => { menuMas = false; void deletePost(); }}>Borrar</button></li>
 							{/if}
-							{#if !esMia}
-								<li><button role="menuitem" class="block w-full px-3 py-2 text-left text-body hover:bg-paper-raised" onclick={() => { menuMas = false; void silenciarAutor(); }}>Silenciar</button></li>
+							{#if !isMine}
+								<li><button role="menuitem" class="block w-full px-3 py-2 text-left text-body hover:bg-paper-raised" onclick={() => { menuMas = false; void muteAuthor(); }}>Silenciar</button></li>
 							{/if}
 							<li><button role="menuitem" class="block w-full px-3 py-2 text-left text-body hover:bg-paper-raised" onclick={() => { menuMas = false; reportarRef?.abrir(); }}>Reportar</button></li>
 						</ul>
@@ -330,20 +330,20 @@
 			class="sticky top-0 z-mapa-overlay mt-3 flex items-center gap-2 overflow-x-auto border-y border-ink-200 bg-paper py-2 lg:hidden"
 			aria-label="Acciones rápidas"
 		>
-			{#each verbosDe(posta.categoria).slice(0, 2) as v}
+			{#each verbsOf(posta.categoria).slice(0, 2) as v}
 				<button
 					type="button"
-					class="min-h-[44px] shrink-0 border px-3 py-1 text-body {mias.includes(v) ? 'border-brand bg-brand-soft font-semibold' : 'border-ink-200'}"
-					aria-pressed={mias.includes(v)}
-					onclick={() => void toggleAdhesion(v)}
+					class="min-h-[44px] shrink-0 border px-3 py-1 text-body {myResponses.includes(v) ? 'border-brand bg-brand-soft font-semibold' : 'border-ink-200'}"
+					aria-pressed={myResponses.includes(v)}
+					onclick={() => void toggleResponse(v)}
 				>
-					{etiquetaVerbo(v)}{conteos[v] ? ` · ${conteos[v]}` : ''}
+					{etiquetaVerbo(v)}{counts[v] ? ` · ${counts[v]}` : ''}
 				</button>
 			{/each}
-			<button type="button" class="min-h-[44px] shrink-0 border border-ink-200 px-3 py-1 text-body" onclick={() => void guardar()}>
-				{posta.guardada ? 'Guardada' : 'Guardar'} {#if posta.guardada}<Icono nombre="Bookmark" />{/if}
+			<button type="button" class="min-h-[44px] shrink-0 border border-ink-200 px-3 py-1 text-body" onclick={() => void savePost()}>
+				{posta.guardada ? 'Guardada' : 'Guardar'} {#if posta.guardada}<Icon nombre="Bookmark" />{/if}
 			</button>
-			<button type="button" class="min-h-[44px] shrink-0 border border-ink-200 px-3 py-1 text-body" onclick={() => void compartirNativo()}>
+			<button type="button" class="min-h-[44px] shrink-0 border border-ink-200 px-3 py-1 text-body" onclick={() => void shareNative()}>
 				Compartir
 			</button>
 		</div>
@@ -351,23 +351,23 @@
 		<!-- CI / CC / CD -->
 		<div class="mt-4 grid gap-6 lg:grid-cols-[minmax(0,560px)_minmax(0,520px)_minmax(0,320px)] lg:justify-center lg:items-start">
 			<article class="mx-auto w-full max-w-[560px]" aria-label="Papelito completo">
-				<Papelito
-					{posta}
-					tamano="completo"
-					guardada={posta.guardada}
-					{borrandose}
-					{esMia}
-					misAdhesiones={mias}
-					{conteos}
-					verbosEtiqueta={etiquetaVerbo}
-					onadherir={(t) => void toggleAdhesion(t)}
-					onmas={masVerbos}
-					onguardar={() => void guardar()}
-					oncompartir={() => void compartirNativo()}
-					onreportar={() => reportarRef?.abrir()}
-					oneditar={() => void goto(`/postas/${posta.id}/editar`)}
-					onborrar={() => void borrar()}
-					onautor={() => void goto(`/user/${posta.author_username}`)}
+				<PostNote
+					post={posta}
+					size="completo"
+					saved={posta.guardada}
+					isDeleting={deleting}
+					isMine={isMine}
+					myResponses={myResponses}
+					counts={counts}
+					verbLabels={etiquetaVerbo}
+					onRespond={(t) => void toggleResponse(t)}
+					onMore={masVerbos}
+					onSave={() => void savePost()}
+					onShare={() => void shareNative()}
+					onReport={() => reportarRef?.abrir()}
+					onEdit={() => void goto(`/postas/${posta.id}/editar`)}
+					onDelete={() => void deletePost()}
+					onAuthor={() => void goto(`/user/${posta.author_username}`)}
 				/>
 				{#if posta.foto}
 					<button
@@ -380,11 +380,11 @@
 					</button>
 				{/if}
 				<h1 class="sr-only">{posta.titulo}</h1>
-				{#if esMia && !posta.resolved}
+				{#if isMine && !posta.resolved}
 					<button
 						type="button"
 						class="mt-2 inline-flex min-h-[44px] items-center px-3 text-body font-semibold text-ink-700"
-						onclick={() => void resolver()}
+						onclick={() => void resolvePost()}
 						aria-label={`${verboResolver(posta.categoria)} la posta «${posta.titulo}»`}
 					>
 						{verboResolver(posta.categoria)}
@@ -397,7 +397,7 @@
 				<PostaCharla {posta} onchange={() => detalle.reload()} />
 				<section aria-label="Compartir esta posta" class="mt-3 flex flex-wrap gap-2">
 					<Button variant="secondary" size="sm" onclick={() => (hojaCompartir = true)}>Copiar enlace</Button>
-					<Button variant="secondary" size="sm" onclick={() => void compartirNativo()}>Compartir</Button>
+					<Button variant="secondary" size="sm" onclick={() => void shareNative()}>Compartir</Button>
 				</section>
 			</div>
 
@@ -413,7 +413,7 @@
 							{#if posta.author_vive_en}<p class="text-caption text-ink-600">{posta.author_vive_en}</p>{/if}
 						</div>
 					</div>
-					{#if !esMia}
+					{#if !isMine}
 						<div class="mt-2 flex gap-2">
 							<BotonSeguir username={posta.author_username} />
 							<Button variant="secondary" size="sm" onclick={() => void goto(`/login?redirect=${encodeURIComponent(`/postas/${posta.id}`)}`)}>
@@ -431,7 +431,7 @@
 							class="mt-2 inline-flex min-h-[44px] items-center gap-1 text-body text-brand hover:underline"
 							href="/mapa?caja={encodeURIComponent(posta.author_username)}"
 						>
-							<Icono nombre="MapPin" />
+							<Icon nombre="MapPin" />
 							<span>Ver en la ciudad</span>
 						</a>
 					</section>
@@ -447,19 +447,19 @@
 				<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Adhesiones">
 					<h2 class="font-display text-base font-semibold text-ink-900">Adhesiones</h2>
 					<ul class="mt-2 flex flex-col gap-1">
-						{#each filasAdhesion(posta.categoria, conteos, verbosDe) as f}
+						{#each responseRows(posta.categoria, counts, verbsOf) as f}
 							<li class="flex items-center justify-between text-body text-ink-700">
 								<button
 									type="button"
-									class="min-h-[44px] text-left hover:underline {mias.includes(f.tipo) ? 'font-semibold' : ''}"
-									aria-pressed={mias.includes(f.tipo)}
+									class="min-h-[44px] text-left hover:underline {myResponses.includes(f.tipo) ? 'font-semibold' : ''}"
+									aria-pressed={myResponses.includes(f.tipo)}
 									aria-label="Adherir con {etiquetaVerbo(f.tipo)}"
-									onclick={() => void toggleAdhesion(f.tipo)}
+									onclick={() => void toggleResponse(f.tipo)}
 								>{etiquetaVerbo(f.tipo)}</button><span class="font-semibold">{f.conteo}</span>
 							</li>
 						{/each}
 					</ul>
-					{#if filasAdhesion(posta.categoria, conteos, verbosDe).every((f) => f.conteo === 0)}
+					{#if responseRows(posta.categoria, counts, verbsOf).every((f) => f.conteo === 0)}
 						<p class="text-body text-ink-600">Todavía sin adhesiones.</p>
 					{/if}
 				</section>
@@ -484,7 +484,7 @@
 				{:else}
 					<ul class="mt-2 flex flex-col gap-2">
 						{#each masAutor as r}
-							<li><a class="block" href="/postas/{r.id}" aria-label="Ver {r.titulo}"><Papelito posta={r} tamano="mini" /></a></li>
+							<li><a class="block" href="/postas/{r.id}" aria-label="Ver {r.titulo}"><PostNote post={r} size="mini" /></a></li>
 						{/each}
 					</ul>
 				{/if}
@@ -496,7 +496,7 @@
 				{:else}
 					<ul class="mt-2 flex flex-col gap-2">
 						{#each similares as r}
-							<li><a class="block" href="/postas/{r.id}" aria-label="Ver {r.titulo}"><Papelito posta={r} tamano="mini" /></a></li>
+							<li><a class="block" href="/postas/{r.id}" aria-label="Ver {r.titulo}"><PostNote post={r} size="mini" /></a></li>
 						{/each}
 					</ul>
 				{/if}

@@ -6,11 +6,11 @@
 import { createApp } from './app.ts';
 import { websocket } from 'hono/bun';
 import { env } from './env.ts';
-import { programar, iniciarJobs } from './api/jobs/scheduler.ts';
-import { TAREAS_INFRA05 } from './api/jobs/tasks.ts';
+import { schedule, startJobs } from './api/jobs/scheduler.ts';
+import { TASKS_INFRA05 } from './api/jobs/tasks.ts';
 
-for (const t of TAREAS_INFRA05) programar({ nombre: t.nombre, cadaMs: t.cadaMs, fn: t.fn });
-if (process.env.JOBS_OFF !== '1') iniciarJobs();
+for (const t of TASKS_INFRA05) schedule({ nombre: t.nombre, everyMs: t.everyMs, fn: t.fn });
+if (process.env.JOBS_OFF !== '1') startJobs();
 
 export default {
 	port: env.PORT,

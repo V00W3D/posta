@@ -15,22 +15,22 @@ MAIN OPERATION: Clasifica el status y muestra el papelito o el error propio
 	import IlustracionVacio from '$lib/design-system/primitives/IlustracionVacio.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import {
-		clasificarError,
-		extraerRequestId,
+		classifyError,
+		extractRequestId,
 		TEXTO_NO_DISPONIBLE,
 		TEXTO_SERVIDOR
 	} from '$lib/features/errores/clasificar';
 
-	const estado = $derived(page.status);
-	const categoria = $derived(clasificarError(estado));
-	const requestId = $derived(extraerRequestId((page.error as { message?: unknown } | null)?.message));
+	const status = $derived(page.status);
+	const category = $derived(classifyError(status));
+	const requestId = $derived(extractRequestId((page.error as { message?: unknown } | null)?.message));
 
 	let titular: HTMLElement | null = $state(null);
 
 	// Propósito: el lector de pantalla anuncia el error al cargar.
 	// Falla si: el h1 no existe aún; efecto: queda sin anuncio inicial.
 	$effect(() => {
-		void categoria;
+		void category;
 		// Espera al próximo tick para que el h1 ya esté montado.
 		queueMicrotask(() => titular?.focus());
 	});
@@ -45,12 +45,12 @@ MAIN OPERATION: Clasifica el status y muestra el papelito o el error propio
 </script>
 
 <svelte:head>
-	<title>{categoria === 'no-disponible' ? '404' : estado} — Posta</title>
+	<title>{category === 'no-disponible' ? '404' : status} — Posta</title>
 </svelte:head>
 
 <main class="mx-auto flex max-w-xl flex-col items-center px-6 py-16 text-center">
 	<IlustracionVacio nombre="papelitos" />
-	{#if categoria === 'no-disponible'}
+	{#if category === 'no-disponible'}
 		<h1
 			bind:this={titular}
 			tabindex="-1"

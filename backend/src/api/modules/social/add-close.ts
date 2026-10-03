@@ -6,8 +6,8 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { UsernameSchema } from 'posta-shared';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { limitar } from '../../middleware/limits.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { limit } from '../../middleware/limits.ts';
 import { vincular } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
@@ -23,7 +23,7 @@ export const AddCloseContract = {
 	method: 'POST',
 	summary: 'Mark a user as close.',
 	tags: ['social'],
-	guards: [exigirOrigen, requerirSesion, limitar('seguir')],
+	guards: [enforceOrigin, requireSession, limit('seguir')],
 	I: [{ from: 'params', schema: CloseParams }],
 	O: v.unknown(),
 	outcomes: { 200: 'OK', 401: 'Sin sesión', 404: 'No encontrado', 429: 'Cupo agotado' },

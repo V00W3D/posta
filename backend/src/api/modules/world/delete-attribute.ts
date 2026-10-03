@@ -5,8 +5,8 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { quitarAtributo } from './common.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { removeAttribute } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -20,7 +20,7 @@ export const DeleteAttributeContract = {
 	method: 'DELETE',
 	summary: 'Delete one owner attribute (idempotent).',
 	tags: ['world'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: AttrKeyParams }],
 	O: v.unknown(),
 	outcomes: { 200: 'OK', 401: 'Sin sesión' },
@@ -33,7 +33,7 @@ export const DeleteAttributeContract = {
  */
 export const deleteAttribute = defineEndpoint(DeleteAttributeContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return quitarAtributo(ctx.user.userId, String(ctx.params['clave']));
+	return removeAttribute(ctx.user.userId, String(ctx.params['clave']));
 });
 
 /** Same delete under the canonical /me path. */
@@ -45,5 +45,5 @@ export const DeleteAttributeAliasContract = { ...DeleteAttributeContract, path: 
  */
 export const deleteAttributeAlias = defineEndpoint(DeleteAttributeAliasContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return quitarAtributo(ctx.user.userId, String(ctx.params['clave']));
+	return removeAttribute(ctx.user.userId, String(ctx.params['clave']));
 });

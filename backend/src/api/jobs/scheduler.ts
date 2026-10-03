@@ -7,52 +7,67 @@ import { log } from '../../api/telemetry.ts';
 import { pool } from '../../db.ts';
 
 /** Tarea registrada en el planificador con su intervalo en ms. */
-export type TareaProg = {
+export type ScheduledTask = {
 	nombre: string;
-	cadaMs: number;
+	everyMs: number;
 	fn: () => Promise<unknown>;
 };
 
-const REGISTRO: TareaProg[] = [];
-const INTERVALOS: Array<ReturnType<typeof setInterval>> = [];
+const REGISTRY: ScheduledTask[] = [];
+const INTERVALS: Array<ReturnType<typeof setInterval>> = [];
 
 /**
  * Registra una tarea en el único registro; valida intervalo positivo.
  * Tira antes de agendar (error de programación, no de corrida).
  */
-export const programar = (t: TareaProg): void => {
+export const schedule = (t: ScheduledTask): void => {
 	if (!t.nombre.trim()) throw new Error('la tarea necesita nombre');
-	if (!Number.isFinite(t.cadaMs) || t.cadaMs <= 0) throw new Error('cadaMs debe ser positivo');
-	if (REGISTRO.some((r) => r.nombre === t.nombre)) throw new Error(`tarea duplicada: ${t.nombre}`);
-	REGISTRO.push(t);
+	if (!Number.isFinite(t.everyMs) || t.everyMs <= 0) throw new Error('everyMs debe ser positivo');
+	if (REGISTRY.some((r) => r.nombre === t.nombre)) throw new Error(`tarea duplicada: ${t.nombre}`);
+	REGISTRY.push(t);
 };
 
 // Una sola conexión dedicada para todos los locks de este proceso +
 // mutex en proceso: las tareas corren de a una (el pool es chico y cada
 // reserva + las queries de la tarea lo agotarían si corrieran en paralelo).
 // El lock de sesión da la exclusión entre instancias; el mutex, dentro de esta.
-type CxReservada = Awaited<ReturnType<ReturnType<typeof pool>['reserve']>>;
+type ReservedConn = Awaited<ReturnType<ReturnType<typeof pool>['reserve']>>;
 
-let CX_LOCKS: CxReservada | null = null;
-let TURNO: Promise<void> = Promise.resolve();
+let LOCK_CONN: ReservedConn | null = null;
+let TURN: Promise<void> = Promise.resolve();
 
-const cxLocks = async (): Promise<CxReservada> => {
-	if (!CX_LOCKS) CX_LOCKS = await pool().reserve();
-	return CX_LOCKS;
+const lockConn = async (): Promise<ReservedConn> => {
+	// Una conexión reservada muerta (corte de red, reinicio de PG) dejaba al
+	// planificador clavado para siempre; se valida y se re-reserva si falló.
+	if (LOCK_CONN) {
+		try {
+			await LOCK_CONN.unsafe('SELECT 1');
+			return LOCK_CONN;
+		} catch {
+			try {
+				await LOCK_CONN.release();
+			} catch {
+				// Ya estaba muerta; se sigue a re-reservar.
+			}
+			LOCK_CONN = null;
+		}
+	}
+	LOCK_CONN = await pool().reserve();
+	return LOCK_CONN;
 };
 
 /** Intenta tomar el advisory lock de la tarea; false = otra instancia la corre. */
-export const tomarLock = async (nombre: string): Promise<boolean> => {
-	const cx = await cxLocks();
-	const tomada = (await cx.unsafe('SELECT pg_try_advisory_lock(hashtext($1)) AS ok', [nombre])) as Array<{
+export const acquireLock = async (nombre: string): Promise<boolean> => {
+	const cx = await lockConn();
+	const taken = (await cx.unsafe('SELECT pg_try_advisory_lock(hashtext($1)) AS ok', [nombre])) as Array<{
 		ok: boolean;
 	}>;
-	return tomada[0]?.ok === true;
+	return taken[0]?.ok === true;
 };
 
 /** Libera el advisory lock de la tarea (siempre en finally). */
-export const soltarLock = async (nombre: string): Promise<void> => {
-	const cx = await cxLocks();
+export const releaseLock = async (nombre: string): Promise<void> => {
+	const cx = await lockConn();
 	await cx.unsafe('SELECT pg_advisory_unlock(hashtext($1))', [nombre]);
 };
 
@@ -63,22 +78,22 @@ export const soltarLock = async (nombre: string): Promise<void> => {
  * en el mismo lugar (del pool saldrían conexiones distintas).
  * Devuelve 'ok'|'saltada'|'fallo'.
  */
-export const correrTarea = async (t: TareaProg): Promise<'ok' | 'saltada' | 'fallo'> => {
+export const runTask = async (t: ScheduledTask): Promise<'ok' | 'saltada' | 'fallo'> => {
 	// Mutex en proceso: las tareas corren de a una para no agotar el pool.
-	const anterior = TURNO;
-	let liberar!: () => void;
-	TURNO = new Promise<void>((r) => (liberar = r));
-	await anterior;
+	const previous = TURN;
+	let release!: () => void;
+	TURN = new Promise<void>((r) => (release = r));
+	await previous;
 	try {
-		return await correrConLock(t);
+		return await runWithLock(t);
 	} finally {
-		liberar();
+		release();
 	}
 };
 
-const correrConLock = async (t: TareaProg): Promise<'ok' | 'saltada' | 'fallo'> => {
+const runWithLock = async (t: ScheduledTask): Promise<'ok' | 'saltada' | 'fallo'> => {
 	const t0 = Date.now();
-	if (!(await tomarLock(`infra02:${t.nombre}`))) return 'saltada';
+	if (!(await acquireLock(`infra02:${t.nombre}`))) return 'saltada';
 	try {
 		await t.fn();
 		log.info('job', { tarea: t.nombre, estado: 'ok', ms: Date.now() - t0 });
@@ -87,7 +102,7 @@ const correrConLock = async (t: TareaProg): Promise<'ok' | 'saltada' | 'fallo'> 
 		log.error('job', { tarea: t.nombre, estado: 'fallo', causa: String((e as Error)?.message ?? e) });
 		return 'fallo';
 	} finally {
-		await soltarLock(`infra02:${t.nombre}`);
+		await releaseLock(`infra02:${t.nombre}`);
 	}
 };
 
@@ -95,20 +110,20 @@ const correrConLock = async (t: TareaProg): Promise<'ok' | 'saltada' | 'fallo'> 
  * Agenda todas las registradas con su intervalo y corre la primera
  * pasada sin bloquear el arranque. Sin tareas registradas no hace nada.
  */
-export const iniciarJobs = (): void => {
-	for (const t of REGISTRO) {
-		void correrTarea(t);
-		INTERVALOS.push(setInterval(() => void correrTarea(t), t.cadaMs));
+export const startJobs = (): void => {
+	for (const t of REGISTRY) {
+		void runTask(t);
+		INTERVALS.push(setInterval(() => void runTask(t), t.everyMs));
 	}
 };
 
 /** Solo tests: limpia el registro y frena intervalos. */
 export const _resetJobs = (): void => {
-	for (const i of INTERVALOS) clearInterval(i);
-	INTERVALOS.length = 0;
-	REGISTRO.length = 0;
+	for (const i of INTERVALS) clearInterval(i);
+	INTERVALS.length = 0;
+	REGISTRY.length = 0;
 };
 
-export const _registroJobs = (): readonly TareaProg[] => {
-	return REGISTRO;
+export const _jobRegistry = (): readonly ScheduledTask[] => {
+	return REGISTRY;
 };

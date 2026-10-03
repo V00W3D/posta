@@ -23,7 +23,7 @@
 	import { onMount } from 'svelte';
 	import { fade, fly } from 'svelte/transition';
 	import type { Snippet } from 'svelte';
-	import Icono from '$lib/design-system/primitives/Icono.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 
 	type Props = {
 		open: boolean;
@@ -178,7 +178,7 @@
 						onclick={close}
 						aria-label="Cerrar"
 					>
-						<Icono nombre="X" />
+						<Icon nombre="X" />
 					</button>
 				</div>
 			{/if}

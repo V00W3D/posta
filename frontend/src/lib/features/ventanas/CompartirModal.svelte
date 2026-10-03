@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component CompartirModal
 	 * @description Ventana de compartir (UI-38): vista previa del papelito,
@@ -11,7 +11,7 @@
 	 * @prop {string} cuerpo - Cuerpo de la posta (vista previa).
 	 * @prop {string} enlace - Enlace compartible ya armado.
 	 */
-	import { copiarAlPortapapeles } from '$lib/features/postas/compartir';
+	import { copiarAlPortapapeles } from '$lib/features/posts/share';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';

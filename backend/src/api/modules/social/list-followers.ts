@@ -5,15 +5,15 @@
 
 import * as v from 'valibot';
 import { UsernameSchema } from 'posta-shared';
-import { usuarioOpcional } from '../../middleware/auth.ts';
-import { contarRed, listarRed } from './common.ts';
+import { optionalUser } from '../../middleware/auth.ts';
+import { countNetwork, listNetwork } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract, OffsetPage } from '../../contract.ts';
 
 /**
  * The contract removes all doubt: public read, offset page from the
  * feed caps (def 20, max 50), answers the row array with
- * X-Total-Count/X-Has-More headers like the legacy paginado().
+ * X-Total-Count/X-Has-More headers like the legacy paged().
  */
 export const ListFollowersContract = {
 	path: '/usuarios/:username/seguidores',
@@ -37,12 +37,12 @@ export const listFollowers = defineEndpoint(ListFollowersContract, async (ctx, c
 	const page = ctx.page as OffsetPage;
 	let visor: string | null = null;
 	try {
-		visor = (await usuarioOpcional(c))?.userId ?? null;
+		visor = (await optionalUser(c))?.userId ?? null;
 	} catch {
 		visor = null;
 	}
-	const filas = await listarRed(String(ctx.params['username']), 'seguidores', visor, page.limit, page.offset);
-	const cont = await contarRed(String(ctx.params['username']), visor);
+	const filas = await listNetwork(String(ctx.params['username']), 'seguidores', visor, page.limit, page.offset);
+	const cont = await countNetwork(String(ctx.params['username']), visor);
 	// Mismos headers que el paginado() viejo: total más si queda más.
 	c.header('X-Total-Count', String(cont.seguidores));
 	c.header('X-Has-More', String(page.offset + page.limit < Number(cont.seguidores)));

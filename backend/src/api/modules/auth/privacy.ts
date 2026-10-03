@@ -7,12 +7,12 @@
 import { sql } from 'drizzle-orm';
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { chequearAjustesPatch, esErrorCampo } from 'posta-shared';
+import { checkSettingsPatch, isFieldError } from 'posta-shared';
 import { orm } from '../../../db.ts';
-import { userAjustes } from '../../../schema.ts';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { leerAjustes } from '../auth/settings.ts';
-import { pedirDatos, descargarDatos } from '../auth/export-data.ts';
+import { userSettings } from '../../../schema.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { fetchSettings as fetchStoredSettings } from '../auth/settings.ts';
+import { requestDataCopy, downloadDataCopy } from '../auth/export-data.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -29,7 +29,7 @@ export const ReadSettingsContract = {
 	method: 'GET',
 	summary: 'Read my settings.',
 	tags: ['auth'],
-	guards: [requerirSesion],
+	guards: [requireSession],
 	I: [],
 	O: v.looseObject({}),
 	outcomes: { 200: 'Ajustes', 401: 'Sin sesión' },
@@ -45,7 +45,7 @@ export const WriteSettingsContract = {
 	method: 'PATCH',
 	summary: 'Save my settings patch.',
 	tags: ['auth'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: v.looseObject({}) }],
 	O: v.looseObject({}),
 	outcomes: { 200: 'Guardados', 400: 'Datos inválidos', 401: 'Sin sesión' },
@@ -58,7 +58,7 @@ export const RequestExportContract = {
 	method: 'POST',
 	summary: 'Ask for a copy of my data (canonical).',
 	tags: ['auth'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: PasswordBody }],
 	O: v.looseObject({ descarga_url: v.string(), expira_en_secs: v.number() }),
 	outcomes: { 200: 'Pedido tomado', 400: 'Datos inválidos', 401: 'Sin sesión', 403: 'Clave incorrecta', 429: 'Ya pedida hoy' },
@@ -71,7 +71,7 @@ export const DownloadExportContract = {
 	method: 'GET',
 	summary: 'Download my data copy (canonical).',
 	tags: ['auth'],
-	guards: [requerirSesion],
+	guards: [requireSession],
 	I: [{ from: 'params', schema: LinkParams }],
 	O: v.looseObject({}),
 	outcomes: { 200: 'Copia', 401: 'Sin sesión', 404: 'No encontrada' },
@@ -91,7 +91,7 @@ export const DownloadDataAliasContract = {
 	method: 'GET',
 	summary: 'Download my data copy.',
 	tags: ['auth'],
-	guards: [requerirSesion],
+	guards: [requireSession],
 	I: [{ from: 'query', schema: TokenQuery }],
 	O: v.looseObject({}),
 	outcomes: { 200: 'Copia', 401: 'Sin sesión', 404: 'No encontrada' },
@@ -105,8 +105,8 @@ export const DownloadDataAliasContract = {
 export const runExportRequest = async (ctx: Ctx): Promise<{ descarga_url: string; expira_en_secs: number }> => {
 	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const out = await pedirDatos(ctx.user.userId, String(ctx.body['password']));
-	return { descarga_url: `/me/datos?token=${out.token}`, expira_en_secs: out.expiraEnSecs };
+	const out = await requestDataCopy(ctx.user.userId, String(ctx.body['password']));
+	return { descarga_url: `/me/datos?token=${out.token}`, expira_en_secs: out.expiresInSecs };
 };
 
 /**
@@ -116,7 +116,7 @@ export const runExportRequest = async (ctx: Ctx): Promise<{ descarga_url: string
 export const readSettings = defineEndpoint(ReadSettingsContract, async (ctx) => {
 	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return leerAjustes(ctx.user.userId);
+	return fetchStoredSettings(ctx.user.userId);
 });
 
 /**
@@ -126,19 +126,19 @@ export const readSettings = defineEndpoint(ReadSettingsContract, async (ctx) => 
 export const writeSettings = defineEndpoint(WriteSettingsContract, async (ctx) => {
 	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	let patch: ReturnType<typeof chequearAjustesPatch>;
+	let patch: ReturnType<typeof checkSettingsPatch>;
 	try {
-		patch = chequearAjustesPatch(ctx.body);
+		patch = checkSettingsPatch(ctx.body);
 	} catch (e) {
-		if (esErrorCampo(e)) throw new HTTPException(400, { message: `Datos inválidos: ${e.campo}: ${e.message}` });
+		if (isFieldError(e)) throw new HTTPException(400, { message: `Datos inválidos: ${e.campo}: ${e.message}` });
 		throw e;
 	}
-	const current = await leerAjustes(ctx.user.userId);
+	const current = await fetchStoredSettings(ctx.user.userId);
 	const next = { ...current, ...patch, avisos: { ...current.avisos, ...((patch as { avisos?: object }).avisos ?? {}) } };
 	await orm()
-		.insert(userAjustes)
+		.insert(userSettings)
 		.values({ userId: ctx.user.userId, valores: next as never })
-		.onConflictDoUpdate({ target: userAjustes.userId, set: { valores: next as never, updatedAt: sql`now()` } });
+		.onConflictDoUpdate({ target: userSettings.userId, set: { valores: next as never, updatedAt: sql`now()` } });
 	return next;
 });
 
@@ -155,7 +155,7 @@ export const requestExport = defineEndpoint(RequestExportContract, async (ctx) =
 export const downloadExport = defineEndpoint(DownloadExportContract, async (ctx, c) => {
 	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const data = await descargarDatos(ctx.user.userId, String(ctx.params['id']));
+	const data = await downloadDataCopy(ctx.user.userId, String(ctx.params['id']));
 	c.header('Content-Disposition', 'attachment; filename="mis-datos.json"');
 	return data;
 });
@@ -173,7 +173,7 @@ export const requestDataAlias = defineEndpoint(RequestDataAliasContract, async (
 export const downloadDataAlias = defineEndpoint(DownloadDataAliasContract, async (ctx, c) => {
 	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const data = await descargarDatos(ctx.user.userId, String(ctx.query['token']));
+	const data = await downloadDataCopy(ctx.user.userId, String(ctx.query['token']));
 	c.header('Content-Disposition', 'attachment; filename="mis-datos.json"');
 	return data;
 });

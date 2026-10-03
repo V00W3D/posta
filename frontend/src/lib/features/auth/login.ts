@@ -15,4 +15,4 @@ export const mensajeErrorLogin = (status: number | undefined): string => {
 	if (status === 0) return caida('conectar con el servidor, probá de nuevo.');
 	return 'Usuario o contraseña incorrectos.';
 }
-import { caida } from '$lib/voz/mensajes';
+import { caida } from '$lib/voz/messages';

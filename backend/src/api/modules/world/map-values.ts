@@ -4,8 +4,8 @@
 // MAIN OPERATION: mapValues is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { limitar } from '../../middleware/limits.ts';
-import { valoresDelMapa } from './common.ts';
+import { limit } from '../../middleware/limits.ts';
+import { mapValuesList } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -19,7 +19,7 @@ export const MapValuesContract = {
 	method: 'GET',
 	summary: 'List values with counts for a map key.',
 	tags: ['world'],
-	guards: [limitar('mapa_buscar')],
+	guards: [limit('mapa_buscar')],
 	I: [{ from: 'query', schema: MapValuesQuery }],
 	O: v.unknown(),
 	outcomes: { 200: 'OK', 400: 'Datos inválidos', 429: 'Cupo agotado' },
@@ -30,4 +30,4 @@ export const MapValuesContract = {
  * Ready Hono app answering GET /mapa/valores.
  * Mount it with `app.route('/', mapValues)`.
  */
-export const mapValues = defineEndpoint(MapValuesContract, async (ctx) => valoresDelMapa(String(ctx.query['clave'])));
+export const mapValues = defineEndpoint(MapValuesContract, async (ctx) => mapValuesList(String(ctx.query['clave'])));

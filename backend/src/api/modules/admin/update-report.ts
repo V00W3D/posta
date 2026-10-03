@@ -1,14 +1,14 @@
 // TYPE: Functional
-// ROLE: Endpoint PATCH /admin/reportes/:id (change state or moderate, admin only).
+// ROLE: Endpoint PATCH /admin/reports/:id (change state or moderate, admin only).
 // RESPONSIBILITY: Declaring its own contract and resolving via the services.
 // MAIN OPERATION: updateReport is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, ipDe, requerirRol } from '../../middleware/auth.ts';
-import { cambiarEstadoReporte, obtenerReportePorId } from '../postas/common.ts';
-import { actuar, esAccionMod } from './common.ts';
-import { auditar } from './common.ts';
+import { enforceOrigin, ipOf, requireRole } from '../../middleware/auth.ts';
+import { changeReportStatus, reportById } from '../posts/common.ts';
+import { applyModeration, isModAction } from './common.ts';
+import { audit } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -41,7 +41,7 @@ export const UpdateReportContract = {
 	method: 'PATCH',
 	summary: 'Change a report state or moderate its object (admin).',
 	tags: ['admin'],
-	guards: [exigirOrigen, requerirRol('admin')],
+	guards: [enforceOrigin, requireRole('admin')],
 	I: [
 		{ from: 'params', schema: ReportIdParams },
 		{ from: 'body', schema: ReportEstadoBody }
@@ -58,7 +58,7 @@ export const UpdateReportContract = {
 } satisfies Contract;
 
 /**
- * Ready Hono app answering PATCH /admin/reportes/:id.
+ * Ready Hono app answering PATCH /admin/reports/:id.
  * Mount it with `app.route('/', updateReport)`.
  */
 export const updateReport = defineEndpoint(UpdateReportContract, async (ctx, c) => {
@@ -68,18 +68,18 @@ export const updateReport = defineEndpoint(UpdateReportContract, async (ctx, c) 
 	const body = ctx.body as { estado?: string; accion?: string; motivo?: string; dias?: number };
 	if (body.accion !== undefined) {
 		const accion = normalizeAction(body.accion);
-		if (!esAccionMod(accion))
+		if (!isModAction(accion))
 			throw new HTTPException(400, {
 				message: 'Datos inválidos: acción desconocida',
 				cause: { field: 'accion' }
 			});
-		const rep = await obtenerReportePorId(id);
-		return actuar(ctx.user.userId, ipDe(c), rep.objetoTipo, rep.objetoId, accion, {
+		const rep = await reportById(id);
+		return applyModeration(ctx.user.userId, ipOf(c), rep.objetoTipo, rep.objetoId, accion, {
 			motivo: body.motivo,
 			dias: body.dias
 		});
 	}
-	const fila = await cambiarEstadoReporte(id, body.estado ?? '');
-	await auditar(ctx.user.userId, 'reporte_resuelto', { tipo: 'reporte', id }, { estado: body.estado }, ipDe(c));
-	return fila;
+	const row = await changeReportStatus(id, body.estado ?? '');
+	await audit(ctx.user.userId, 'reporte_resuelto', { tipo: 'reporte', id }, { estado: body.estado }, ipOf(c));
+	return row;
 });

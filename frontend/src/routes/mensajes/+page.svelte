@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component MensajesPage
 	 * @description Bandeja + hilo de directos (UI-13/SOC-05): buscador,
@@ -13,8 +13,8 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { esApiError, BASE_URL } from '$lib/core/http';
-	import { mensajesApi, type Conversacion, type MensajeDirecto } from '$lib/features/mensajes/api';
-	import Icono from '$lib/design-system/primitives/Icono.svelte';
+	import { mensajesApi, type Conversacion, type MensajeDirecto } from '$lib/features/messages/api';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import {
 		agruparPorDia,
 		debeBajarAlRecibir,
@@ -25,9 +25,9 @@
 		MENSAJE_AVISO,
 		MENSAJE_MAX,
 		vistoUltimoPropio
-	} from '$lib/features/mensajes/chat';
+	} from '$lib/features/messages/chat';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
+	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 
 	let convs = $state<Conversacion[]>([]);
 	let cargando = $state(true);
@@ -341,7 +341,7 @@
 		<section aria-label="Bandeja" class="flex min-h-0 flex-col rounded border border-ink-200 bg-paper-raised" class:hidden={movilEnChat} class:md:flex={true}>
 			<div class="flex items-center justify-between border-b border-ink-200 px-3 py-2">
 				<h1 class="text-title font-bold">MENSAJES</h1>
-				<Button variant="ghost" size="sm" onclick={() => (nuevoAbierto = true)} aria-label="Nuevo mensaje"><Icono nombre="Pencil" /> Nuevo</Button>
+				<Button variant="ghost" size="sm" onclick={() => (nuevoAbierto = true)} aria-label="Nuevo mensaje"><Icon nombre="Pencil" /> Nuevo</Button>
 			</div>
 			<div class="border-b border-ink-200 px-3 py-2">
 				<label class="sr-only" for="buscar-chats">Buscar chats</label>
@@ -403,7 +403,7 @@
 			{:else}
 				<!-- AC · cabecera -->
 				<div class="flex items-center gap-2 border-b border-ink-200 px-3 py-2">
-					<button type="button" class="rounded px-2 py-1 md:hidden" aria-label="Volver a la bandeja" onclick={() => (movilEnChat = false)}><Icono nombre="ArrowLeft" /></button>
+					<button type="button" class="rounded px-2 py-1 md:hidden" aria-label="Volver a la bandeja" onclick={() => (movilEnChat = false)}><Icon nombre="ArrowLeft" /></button>
 					<span aria-hidden="true" class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-soft font-bold text-brand-ink">{otro.slice(0, 1).toUpperCase()}</span>
 					<div class="min-w-0 flex-1">
 						<p class="truncate font-bold text-body">{otro || '…'}</p>
@@ -411,7 +411,7 @@
 					</div>
 					<!-- AD · ⋯ -->
 					<div class="relative">
-						<Button variant="ghost" size="sm" onclick={() => (menuAbierto = !menuAbierto)} aria-label="Opciones del chat" aria-expanded={menuAbierto}><Icono nombre="Ellipsis" /></Button>
+						<Button variant="ghost" size="sm" onclick={() => (menuAbierto = !menuAbierto)} aria-label="Opciones del chat" aria-expanded={menuAbierto}><Icon nombre="Ellipsis" /></Button>
 						{#if menuAbierto}
 							<ul class="absolute right-0 z-menu w-48 rounded border border-ink-200 bg-paper-raised py-1 shadow">
 								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={silenciar}>{activaConv?.silenciada ? 'Dejar de silenciar' : 'Silenciar chat'}</button></li>
@@ -521,7 +521,7 @@
 							{:else}
 								<span></span>
 							{/if}
-							<Button type="submit" variant="brand" size="sm" disabled={!cuerpo.trim() || enviando || !aceptada}><Icono nombre="Send" /> {enviando ? 'Enviando…' : 'Enviar'}</Button>
+							<Button type="submit" variant="brand" size="sm" disabled={!cuerpo.trim() || enviando || !aceptada}><Icon nombre="Send" /> {enviando ? 'Enviando…' : 'Enviar'}</Button>
 						</div>
 					</form>
 				{/if}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component VerifyPage
 	 * @description Verificación en 2 pasos (UI-04): tarjeta 440px con 6 casillas,
@@ -14,10 +14,10 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import Icono from '$lib/design-system/primitives/Icono.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { esApiError } from '$lib/core/http';
 	import { repartirPegado, codigoCompleto, formatoTiempo, focoTrasBackspace } from '$lib/features/auth/verify-codigo';
-	import { enmascararEmail, enmascararTelefono, intentosDe } from './verificacion';
+	import { maskEmail, maskPhone, intentosDe } from './verificacion';
 	import AuthLayout from '$lib/features/auth/AuthLayout.svelte';
 
 	type Canal = 'email' | 'phone';
@@ -26,7 +26,7 @@
 	let destino = $state(page.url.searchParams.get('email') ?? '');
 	let digitos = $state<string[]>(['', '', '', '', '', '']);
 	let pedido = $state(false);
-	let estado = $state<'idle' | 'error' | 'vencido' | 'bloqueo' | 'exito'>('idle');
+	let status = $state<'idle' | 'error' | 'vencido' | 'bloqueo' | 'exito'>('idle');
 	let error = $state('');
 	let intentos = $state<number | null>(null);
 	let emailOk = $state(false);
@@ -44,9 +44,9 @@
 
 	let codigo = $derived(digitos.join(''));
 	let destinoMascara = $derived(
-		!destino ? '' : canal === 'email' ? enmascararEmail(destino) : enmascararTelefono(destino)
+		!destino ? '' : canal === 'email' ? maskEmail(destino) : maskPhone(destino)
 	);
-	let titulo = $derived(canal === 'email' ? 'REVISÁ TU EMAIL' : 'REVISÁ TU TELÉFONO');
+	let title = $derived(canal === 'email' ? 'REVISÁ TU EMAIL' : 'REVISÁ TU TELÉFONO');
 
 	const cambiarCanal = (c: Canal) => {
 		if (c === canal) return;
@@ -54,7 +54,7 @@
 		destino = '';
 		digitos = ['', '', '', '', '', ''];
 		pedido = false;
-		estado = 'idle';
+		status = 'idle';
 		error = '';
 		intentos = null;
 		cooldown = 0;
@@ -62,7 +62,7 @@
 	}
 
 	const marcarError = (msg: string, nIntentos: number | null = null) => {
-		estado = 'error';
+		status = 'error';
 		error = msg;
 		if (nIntentos !== null) intentos = nIntentos;
 		else if (intentos !== null && intentos > 0) intentos -= 1;
@@ -84,15 +84,15 @@
 			if (cooldown > 0) cooldown -= 1;
 			if (venceEn > 0) {
 				venceEn -= 1;
-				if (venceEn === 0 && pedido && estado === 'idle') {
-					estado = 'vencido';
+				if (venceEn === 0 && pedido && status === 'idle') {
+					status = 'vencido';
 					error = 'Ese código venció. Pedí uno nuevo.';
 				}
 			}
 			if (bloqueoEn > 0) {
 				bloqueoEn -= 1;
-				if (bloqueoEn === 0 && estado === 'bloqueo') {
-					estado = 'idle';
+				if (bloqueoEn === 0 && status === 'bloqueo') {
+					status = 'idle';
 					error = '';
 				}
 			}
@@ -107,10 +107,10 @@
 	// Propósito: pide el código y arranca cooldown 60s + countdown de 15 min.
 	// Falla si: sin dato o ya verificado (400), rate-limit (429 → bloqueo visible).
 	const pedir = async () => {
-		if (!destino.trim() || cooldown > 0 || cargandoPedir || estado === 'bloqueo') return;
+		if (!destino.trim() || cooldown > 0 || cargandoPedir || status === 'bloqueo') return;
 		cargandoPedir = true;
 		error = '';
-		estado = 'idle';
+		status = 'idle';
 		try {
 			const r =
 				canal === 'email'
@@ -123,7 +123,7 @@
 			celdas[0]?.focus();
 		} catch (err) {
 			if (esApiError(err) && err.status === 429) {
-				estado = 'bloqueo';
+				status = 'bloqueo';
 				bloqueoEn = 60;
 				cooldown = 60;
 				error = 'Demasiados intentos. Esperá e intentá de nuevo.';
@@ -138,7 +138,7 @@
 	// Propósito: confirma los 6 dígitos; éxito muestra tilde y redirige en 1.5s.
 	// Falla si: inválido/vencido/reusado (400 mismo mensaje), bloqueo (429).
 	const confirmar = async () => {
-		if (codigo.length !== 6 || cargandoConfirmar || estado === 'bloqueo' || estado === 'exito') {
+		if (codigo.length !== 6 || cargandoConfirmar || status === 'bloqueo' || status === 'exito') {
 			if (codigo.length !== 6) marcarError('El código mide 6 dígitos.');
 			return;
 		}
@@ -149,7 +149,7 @@
 					? await verifyApi.confirmarEmail(codigo)
 					: await verifyApi.confirmarTelefono(codigo);
 			if (r.verified) {
-				estado = 'exito';
+				status = 'exito';
 				error = '';
 				if (canal === 'email') emailOk = true;
 				else telOk = true;
@@ -158,14 +158,14 @@
 			}
 		} catch (err) {
 			if (esApiError(err) && err.status === 429) {
-				estado = 'bloqueo';
+				status = 'bloqueo';
 				bloqueoEn = 60;
 				error = 'Demasiados intentos. Esperá e intentá de nuevo.';
 			} else {
 				const msg = err instanceof Error ? err.message : 'Ese código no es válido.';
 				const n = intentosDe(msg);
 				if (/venci/i.test(msg)) {
-					estado = 'vencido';
+					status = 'vencido';
 					error = 'Ese código venció. Pedí uno nuevo.';
 				} else {
 					marcarError(
@@ -182,9 +182,9 @@
 	const alDigitar = (i: number, v: string) => {
 		const d = v.replace(/\D/g, '').slice(-1);
 		digitos[i] = d;
-		if (estado === 'error') {
-			estado = pedido ? 'idle' : estado;
-			if (estado === 'idle') error = '';
+		if (status === 'error') {
+			status = pedido ? 'idle' : status;
+			if (status === 'idle') error = '';
 		}
 		if (d && i < 5) celdas[i + 1]?.focus();
 		if (codigoCompleto(digitos)) void confirmar();
@@ -196,7 +196,7 @@
 			e.preventDefault();
 			digitos = r;
 			error = '';
-			if (estado === 'error') estado = 'idle';
+			if (status === 'error') status = 'idle';
 			celdas[5]?.focus();
 			void confirmar();
 		}
@@ -225,7 +225,7 @@
 <svelte:head><title>Verificá tu cuenta — Posta</title></svelte:head>
 
 <AuthLayout
-	titulo={titulo}
+	titulo={title}
 	enlaceTexto="Volver al inicio"
 	enlaceHref="/"
 	nota="¿No te llegó? Revisá spam."
@@ -239,7 +239,7 @@
 						? 'border-brand text-ink-900'
 						: 'border-transparent text-ink-500'}"
 				>
-					Email {#if emailOk}<Icono nombre="Check" />{/if}
+					Email {#if emailOk}<Icon nombre="Check" />{/if}
 				</button>
 				<button
 					role="tab"
@@ -249,13 +249,13 @@
 						? 'border-brand text-ink-900'
 						: 'border-transparent text-ink-500'}"
 				>
-					Teléfono {#if telOk}<Icono nombre="Check" />{/if}
+					Teléfono {#if telOk}<Icon nombre="Check" />{/if}
 				</button>
 			</div>
 
-			{#if estado === 'exito'}
+			{#if status === 'exito'}
 				<div class="py-6 text-center">
-					<p aria-hidden="true" class="text-5xl text-success"><Icono nombre="Check" tamano={24} /></p>
+					<p aria-hidden="true" class="text-5xl text-success"><Icon nombre="Check" tamano={24} /></p>
 					<h1 class="mt-2 font-display text-xl font-bold text-ink-900">
 						¡Listo, tu cuenta está verificada!
 					</h1>
@@ -264,7 +264,7 @@
 					>
 				</div>
 			{:else}
-				<h1 class="sr-only">{titulo}</h1>
+				<h1 class="sr-only">{title}</h1>
 				{#if pedido && destinoMascara}
 					<p class="mt-1 text-body text-ink-700">
 						Te enviamos un código de 6 dígitos a <strong>{destinoMascara}</strong>
@@ -300,8 +300,8 @@
 						{#each digitos as d, i (i)}
 							<input
 								bind:this={celdas[i]}
-								class="h-[60px] w-full min-w-0 border bg-paper text-center font-display text-xl font-bold text-ink-900 focus:border-brand focus:outline-none max-sm:h-[52px] {estado ===
-									'error' || estado === 'vencido'
+								class="h-[60px] w-full min-w-0 border bg-paper text-center font-display text-xl font-bold text-ink-900 focus:border-brand focus:outline-none max-sm:h-[52px] {status ===
+									'error' || status === 'vencido'
 									? 'border-danger'
 									: 'border-ink-300'}"
 								inputmode="numeric"
@@ -327,7 +327,7 @@
 							variant="brand"
 							onclick={confirmar}
 							loading={cargandoConfirmar}
-							disabled={cargandoConfirmar || estado === 'bloqueo'}>Verificar</Button
+							disabled={cargandoConfirmar || status === 'bloqueo'}>Verificar</Button
 						>
 						{#if cooldown > 0}
 							<p class="text-caption text-ink-600" aria-live="polite">
@@ -336,7 +336,7 @@
 						{:else}
 							<button
 								onclick={pedir}
-								disabled={cargandoPedir || estado === 'bloqueo'}
+								disabled={cargandoPedir || status === 'bloqueo'}
 								class="text-body text-brand underline disabled:text-ink-400"
 							>
 								{cargandoPedir ? 'Enviando…' : 'Reenviar código'}
@@ -353,7 +353,7 @@
 					>
 				{/if}
 
-				{#if estado === 'bloqueo'}
+				{#if status === 'bloqueo'}
 					<p role="alert" class="mt-3 border border-warning bg-warning-soft p-2 text-body">
 						Demasiados intentos. Probá de nuevo en {formatoTiempo(bloqueoEn)}.
 					</p>

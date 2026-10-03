@@ -1,29 +1,29 @@
 // TYPE: Functional
-// ROLE: Endpoint GET /notificaciones (own notification page).
+// ROLE: Endpoint GET /notifications (own notification page).
 // RESPONSIBILITY: Declaring its own contract and paging notifications via drizzle.
 // MAIN OPERATION: listNotifications is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
 import { count, eq } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
-import { requerirSesion } from '../../middleware/auth.ts';
+import { requireSession } from '../../middleware/auth.ts';
 import { orm } from '../../../db.ts';
-import { notificaciones } from '../../../schema.ts';
-import { listarNotifs } from './common.ts';
+import { notifications } from '../../../schema.ts';
+import { fetchNotifications } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract, OffsetPage } from '../../contract.ts';
 
 /**
  * The contract removes all doubt: own session read, offset page from the
  * feed caps (def 20, max 50), answers the row array with
- * X-Total-Count/X-Has-More headers like the legacy paginado().
+ * X-Total-Count/X-Has-More headers like the legacy paged().
  */
 export const ListNotificationsContract = {
 	path: '/notificaciones',
 	method: 'GET',
 	summary: 'List my notifications.',
 	tags: ['social'],
-	guards: [requerirSesion],
+	guards: [requireSession],
 	page: { kind: 'offset', def: 20, max: 50 },
 	I: [],
 	O: v.unknown(),
@@ -32,7 +32,7 @@ export const ListNotificationsContract = {
 } satisfies Contract;
 
 /**
- * Ready Hono app answering GET /notificaciones.
+ * Ready Hono app answering GET /notifications.
  * Mount it with `app.route('/', listNotifications)`.
  */
 export const listNotifications = defineEndpoint(ListNotificationsContract, async (ctx, c) => {
@@ -40,9 +40,9 @@ export const listNotifications = defineEndpoint(ListNotificationsContract, async
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const page = ctx.page as OffsetPage;
 	const me = ctx.user.userId;
-	const filas = await listarNotifs(me, page.limit, page.offset);
+	const filas = await fetchNotifications(me, page.limit, page.offset);
 	// Conteo propio para el total: la bandeja ajena nunca se cuenta acá.
-	const t = await orm().select({ n: count() }).from(notificaciones).where(eq(notificaciones.userId, me));
+	const t = await orm().select({ n: count() }).from(notifications).where(eq(notifications.userId, me));
 	const total = Number(t[0]?.n ?? filas.length);
 	// Mismos headers que el paginado() viejo: total más si queda más.
 	c.header('X-Total-Count', String(total));

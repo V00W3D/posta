@@ -5,8 +5,8 @@
 
 import * as v from 'valibot';
 import { UsernameSchema } from 'posta-shared';
-import { usuarioOpcional } from '../../middleware/auth.ts';
-import { contarRed } from './common.ts';
+import { optionalUser } from '../../middleware/auth.ts';
+import { countNetwork } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -33,9 +33,9 @@ export const getCounters = defineEndpoint(GetCountersContract, async (ctx, c) =>
 	// Lectura pública: sin sesión el servicio aplica la vista neutra.
 	let visor: string | null = null;
 	try {
-		visor = (await usuarioOpcional(c))?.userId ?? null;
+		visor = (await optionalUser(c))?.userId ?? null;
 	} catch {
 		visor = null;
 	}
-	return contarRed(String(ctx.params['username']), visor);
+	return countNetwork(String(ctx.params['username']), visor);
 });

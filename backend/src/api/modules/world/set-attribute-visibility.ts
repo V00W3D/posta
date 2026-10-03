@@ -1,11 +1,11 @@
 // TYPE: Functional
-// ROLE: Endpoints PATCH /cuenta/atributos/:clave/visibilidad + alias /me/... (visibility flip).
+// ROLE: Endpoints PATCH /cuenta/atributos/:clave/visibilidad + alias /me/... (visibilidad flip).
 // RESPONSIBILITY: Declaring both visibility contracts and answering via cambiarVisibilidadAtributo.
 // MAIN OPERATION: setAttributeVisibility (+setAttributeVisibilityAlias) are ready Hono apps.
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -20,7 +20,7 @@ export const SetAttributeVisibilityContract = {
 	method: 'PATCH',
 	summary: 'Change only the visibility flag.',
 	tags: ['world'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: AttrKeyParams }, { from: 'body', schema: AttrVisibleBody }],
 	O: v.unknown(),
 	outcomes: { 200: 'OK', 401: 'Sin sesión', 404: 'No encontrado' },
@@ -33,12 +33,12 @@ export const SetAttributeVisibilityContract = {
  */
 export const setAttributeVisibility = defineEndpoint(SetAttributeVisibilityContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const { cambiarVisibilidadAtributo } = await import('./common.ts');
-	return cambiarVisibilidadAtributo(ctx.user.userId, String(ctx.params['clave']), (ctx.body as { visible?: unknown }).visible);
+	const { changeAttributeVisibility } = await import('./common.ts');
+	return changeAttributeVisibility(ctx.user.userId, String(ctx.params['clave']), (ctx.body as { visible?: unknown }).visible);
 });
 
 /** Same visibility flip under the canonical /me path. */
-export const SetAttributeVisibilityAliasContract = { ...SetAttributeVisibilityContract, path: '/me/atributos/:clave/visibilidad', summary: 'Change only the visibility flag (alias).' } satisfies Contract;
+export const SetAttributeVisibilityAliasContract = { ...SetAttributeVisibilityContract, path: '/me/atributos/:clave/visibilidad', summary: 'Change only the visibilidad flag (alias).' } satisfies Contract;
 
 /**
  * Ready Hono app answering PATCH /me/atributos/:clave/visibilidad.
@@ -46,6 +46,6 @@ export const SetAttributeVisibilityAliasContract = { ...SetAttributeVisibilityCo
  */
 export const setAttributeVisibilityAlias = defineEndpoint(SetAttributeVisibilityAliasContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const { cambiarVisibilidadAtributo } = await import('./common.ts');
-	return cambiarVisibilidadAtributo(ctx.user.userId, String(ctx.params['clave']), (ctx.body as { visible?: unknown }).visible);
+	const { changeAttributeVisibility } = await import('./common.ts');
+	return changeAttributeVisibility(ctx.user.userId, String(ctx.params['clave']), (ctx.body as { visible?: unknown }).visible);
 });

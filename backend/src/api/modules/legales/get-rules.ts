@@ -5,7 +5,7 @@
 // MAIN OPERATION: getRules is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { LEGALES_AVISO, LEGALES_VERSION, LEGALES_VIGENCIA, docLegal } from '../../../api/modules/legales/content.ts';
+import { LEGAL_NOTICE, LEGAL_VERSION, LEGAL_EFFECTIVE_DATE, legalDoc } from '../../../api/modules/legales/content.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -53,11 +53,11 @@ export const GetRulesContract = {
  */
 export const getRules = defineEndpoint(GetRulesContract, async () => {
 	// Contenido versionado único: la única fuente de verdad del texto legal.
-	const doc = docLegal('normas')!;
+	const doc = legalDoc('normas')!;
 	return {
-		version: LEGALES_VERSION,
-		vigencia: LEGALES_VIGENCIA,
-		aviso: LEGALES_AVISO,
+		version: LEGAL_VERSION,
+		vigencia: LEGAL_EFFECTIVE_DATE,
+		aviso: LEGAL_NOTICE,
 		titulo: doc.titulo,
 		cuerpo: doc.cuerpo
 	};

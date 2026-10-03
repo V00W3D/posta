@@ -8,7 +8,7 @@
 	import type { Component } from 'svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { fechaPortada } from '$lib/utils/format';
-	import Masthead from '$lib/features/postas/Masthead.svelte';
+	import Masthead from '$lib/features/posts/Masthead.svelte';
 	import { debeCargarPanel } from './logica';
 
 	const fecha = fechaPortada();

@@ -10,50 +10,50 @@ import { log } from '../../../api/telemetry.ts';
 import { and, eq, sql } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
 import { users } from '../../../schema.ts';
-import { ClaveSchema, EmailSchema, TelefonoValorSchema } from 'posta-shared';
-import { exigirOrigen, requerirSesion, clearSessionCookie, ipDe } from '../../middleware/auth.ts';
+import { PasswordSchema, EmailSchema, PhoneValueSchema } from 'posta-shared';
+import { enforceOrigin, requireSession, clearSessionCookie, ipOf } from '../../middleware/auth.ts';
 import {
-	buscarCodigo,
-	consumir,
-	emitir,
-	revocarTodasMenos,
-	revocarUsuario,
-	codigo6,
-	enmascarar
+	searchCode,
+	consume,
+	emit,
+	revokeAllExcept,
+	revokeUser,
+	code6,
+	mask
 } from './common.ts';
-import { liberarParcela } from '../world/common.ts';
+import { releasePlot } from '../world/common.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 // Contratos de credenciales propias, antes en contracts/cuenta.ts.
 
-export const PasswordCambiarInput = v.object({
+export const ChangePasswordInput = v.object({
 	actual: v.pipe(v.string(), v.minLength(1, 'la clave actual es obligatoria')),
-	nueva: ClaveSchema
+	nueva: PasswordSchema
 });
 
-export const EmailCambiarInput = v.object({
+export const EmailChangeRequestInput = v.object({
 	password: v.pipe(v.string(), v.minLength(1, 'la clave actual es obligatoria')),
 	email: EmailSchema
 });
 
-export const EmailConfirmarInput = v.object({
+export const ConfirmEmailChangeInput = v.object({
 	code: v.pipe(v.string(), v.length(6, 'el código mide 6 dígitos'))
 });
 
-export const TelefonoCambiarInput = v.object({
-	phone: TelefonoValorSchema
+export const ChangePhoneInput = v.object({
+	phone: PhoneValueSchema
 });
 
-export const TelefonoPedirInput = v.object({
+export const PhoneChangeRequestInput = v.object({
 	password: v.pipe(v.string(), v.minLength(1, 'la clave actual es obligatoria')),
-	phone: TelefonoValorSchema
+	phone: PhoneValueSchema
 });
 
-export const TelefonoConfirmarInput = v.object({
+export const ConfirmPhoneChangeInput = v.object({
 	code: v.pipe(v.string(), v.length(6, 'el código mide 6 dígitos'))
 });
 
-export const BajaPropiaInput = v.object({
+export const SelfDeleteInput = v.object({
 	password: v.pipe(v.string(), v.minLength(1, 'la clave es obligatoria')),
 	confirmacion: v.literal('BAJA', 'escribí BAJA para confirmar')
 });
@@ -75,7 +75,7 @@ const accountContract = (
 	method,
 	summary,
 	tags: ['auth'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema }],
 	O: answers,
 	outcomes: { 200: okMessage, 400: 'Datos inválidos', 401: 'Sin sesión', 409: 'En uso', 429: 'Demasiados intentos' },
@@ -87,7 +87,7 @@ export const ChangePasswordContract = accountContract(
 	'/me/password',
 	'PATCH',
 	'Change my password.',
-	PasswordCambiarInput,
+	ChangePasswordInput,
 	v.looseObject({ cambiada: v.boolean(), cerradas: v.number() }),
 	'Cambiada'
 );
@@ -97,7 +97,7 @@ export const RequestEmailChangeContract = accountContract(
 	'/me/email/cambiar',
 	'POST',
 	'Ask to change my email.',
-	EmailCambiarInput,
+	EmailChangeRequestInput,
 	v.looseObject({ expires_in_secs: v.number() }),
 	'Código enviado'
 );
@@ -107,7 +107,7 @@ export const RequestEmailChangeAliasContract = accountContract(
 	'/me/email',
 	'POST',
 	'Ask to change my email (canonical).',
-	EmailCambiarInput,
+	EmailChangeRequestInput,
 	v.looseObject({ expires_in_secs: v.number() }),
 	'Código enviado'
 );
@@ -117,7 +117,7 @@ export const ConfirmEmailChangeContract = accountContract(
 	'/me/email/confirmar',
 	'POST',
 	'Confirm my email change.',
-	EmailConfirmarInput,
+	ConfirmEmailChangeInput,
 	v.looseObject({ email: v.string() }),
 	'Confirmado'
 );
@@ -127,7 +127,7 @@ export const ChangePhoneContract = accountContract(
 	'/me/phone',
 	'PATCH',
 	'Change my phone.',
-	TelefonoCambiarInput,
+	ChangePhoneInput,
 	v.looseObject({ phone: v.string() }),
 	'Cambiado'
 );
@@ -137,7 +137,7 @@ export const RequestPhoneChangeContract = accountContract(
 	'/me/telefono',
 	'POST',
 	'Ask to change my phone.',
-	TelefonoPedirInput,
+	PhoneChangeRequestInput,
 	v.looseObject({ expires_in_secs: v.number() }),
 	'Código enviado'
 );
@@ -147,7 +147,7 @@ export const ConfirmPhoneChangeContract = accountContract(
 	'/me/telefono/confirmar',
 	'POST',
 	'Confirm my phone change.',
-	TelefonoConfirmarInput,
+	ConfirmPhoneChangeInput,
 	v.looseObject({ phone: v.string() }),
 	'Confirmado'
 );
@@ -157,7 +157,7 @@ export const SelfDeleteContract = accountContract(
 	'/me',
 	'DELETE',
 	'Delete my own account.',
-	BajaPropiaInput,
+	SelfDeleteInput,
 	v.looseObject({ baja: v.boolean(), dias_restaurar: v.number() }),
 	'De baja'
 );
@@ -170,7 +170,7 @@ export const runEmailChangeRequest = async (ctx: Ctx): Promise<{ expires_in_secs
 	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const body = ctx.body as { password: string; email: string };
-	const secs = await pedirCambioEmail(ctx.user.userId, body.password, body.email);
+	const secs = await requestEmailChangeCode(ctx.user.userId, body.password, body.email);
 	return { expires_in_secs: secs };
 };
 
@@ -182,7 +182,7 @@ export const changePassword = defineEndpoint(ChangePasswordContract, async (ctx)
 	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const body = ctx.body as { actual: string; nueva: string };
-	const closed = await cambiarPassword(ctx.user.userId, ctx.user.familyId, body.actual, body.nueva);
+	const closed = await changePasswordCredential(ctx.user.userId, ctx.user.familyId, body.actual, body.nueva);
 	return { cambiada: true, cerradas: closed };
 });
 
@@ -207,7 +207,7 @@ export const requestEmailChangeAlias = defineEndpoint(RequestEmailChangeAliasCon
 export const confirmEmailChange = defineEndpoint(ConfirmEmailChangeContract, async (ctx) => {
 	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const email = await confirmarCambioEmail(ctx.user.userId, String(ctx.body['code']));
+	const email = await confirmEmailChangeCode(ctx.user.userId, String(ctx.body['code']));
 	return { email };
 });
 
@@ -218,7 +218,7 @@ export const confirmEmailChange = defineEndpoint(ConfirmEmailChangeContract, asy
 export const changePhone = defineEndpoint(ChangePhoneContract, async (ctx) => {
 	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const phone = await cambiarTelefono(ctx.user.userId, String(ctx.body['phone']));
+	const phone = await updatePhoneDirect(ctx.user.userId, String(ctx.body['phone']));
 	return { phone };
 });
 
@@ -230,7 +230,7 @@ export const requestPhoneChange = defineEndpoint(RequestPhoneChangeContract, asy
 	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const body = ctx.body as { password: string; phone: string };
-	const secs = await pedirCambioTelefono(ctx.user.userId, body.password, body.phone);
+	const secs = await requestPhoneChangeCode(ctx.user.userId, body.password, body.phone);
 	return { expires_in_secs: secs };
 });
 
@@ -241,7 +241,7 @@ export const requestPhoneChange = defineEndpoint(RequestPhoneChangeContract, asy
 export const confirmPhoneChange = defineEndpoint(ConfirmPhoneChangeContract, async (ctx) => {
 	// El guard ya resolvió la sesión: sin caller esta línea nunca ejecuta.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const phone = await confirmarCambioTelefono(ctx.user.userId, String(ctx.body['code']));
+	const phone = await confirmPhoneChangeCode(ctx.user.userId, String(ctx.body['code']));
 	return { phone };
 });
 
@@ -252,8 +252,8 @@ export const confirmPhoneChange = defineEndpoint(ConfirmPhoneChangeContract, asy
 export const selfDelete = defineEndpoint(SelfDeleteContract, async (ctx, c) => {
 	// Da de baja la cuenta propia; limpia la cookie porque las sesiones quedan revocadas.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await darDeBajaPropia(ctx.user.userId, String(ctx.body['password']));
-	log.info(JSON.stringify({ evento: 'baja voluntaria', userId: ctx.user.userId, ip: ipDe(c) }));
+	await deleteOwnAccount(ctx.user.userId, String(ctx.body['password']));
+	log.info(JSON.stringify({ evento: 'baja voluntaria', userId: ctx.user.userId, ip: ipOf(c) }));
 	clearSessionCookie(c);
 	return { baja: true, dias_restaurar: 30 };
 });
@@ -274,50 +274,50 @@ const hashPassword = async (plain: string): Promise<string> => {
 // Cambia la clave: verifica la actual con Argon2 y revoca las otras sesiones.
 // Propósito: rotar la credencial sin cerrar la sesión actual.
 // Falla si: clave actual incorrecta (400 con campo actual).
-export const cambiarPassword = async (
+export const changePasswordCredential = async (
 	userId: string,
-	familiaActual: string | null,
-	actual: string,
-	nueva: string
+	currentFamily: string | null,
+	currentPassword: string,
+	newPassword: string
 ): Promise<number> => {
-	const filas = await orm()
+	const rows = await orm()
 		.select({ passHash: users.passHash })
 		.from(users)
 		.where(and(eq(users.id, userId), eq(users.deleted, false)))
 		.limit(1);
-	const u = filas[0];
-	const ok = u ? await Bun.password.verify(actual, u.passHash) : false;
+	const found = rows[0];
+	const ok = found ? await Bun.password.verify(currentPassword, found.passHash) : false;
 	if (!ok) throw new HTTPException(400, { message: 'la clave actual no coincide', cause: { field: 'actual' } });
-	await orm().update(users).set({ passHash: await hashPassword(nueva) }).where(eq(users.id, userId));
-	return revocarTodasMenos(userId, familiaActual);
+	await orm().update(users).set({ passHash: await hashPassword(newPassword) }).where(eq(users.id, userId));
+	return revokeAllExcept(userId, currentFamily);
 }
 
 // Pide el cambio de email: verifica clave, exige unicidad y emite email_change.
 // Propósito: atar el email nuevo a un código enviado al destino nuevo.
 // Falla si: clave incorrecta (400), email duplicado (409).
-export const pedirCambioEmail = async (userId: string, password: string, email: string): Promise<number> => {
-	const nuevo = email.trim().toLowerCase();
-	const filas = await orm()
+export const requestEmailChangeCode = async (userId: string, password: string, email: string): Promise<number> => {
+	const next = email.trim().toLowerCase();
+	const rows = await orm()
 		.select({ passHash: users.passHash })
 		.from(users)
 		.where(and(eq(users.id, userId), eq(users.deleted, false)))
 		.limit(1);
-	const u = filas[0];
-	const ok = u ? await Bun.password.verify(password, u.passHash) : false;
+	const found = rows[0];
+	const ok = found ? await Bun.password.verify(password, found.passHash) : false;
 	if (!ok) throw new HTTPException(400, { message: 'la clave actual no coincide', cause: { field: 'password' } });
-	const choque = await orm()
+	const clash = await orm()
 		.select({ id: users.id })
 		.from(users)
-		.where(sql`lower(${users.email}) = ${nuevo}`)
+		.where(sql`lower(${users.email}) = ${next}`)
 		.limit(1);
-	if (choque[0] && choque[0].id !== userId)
+	if (clash[0] && clash[0].id !== userId)
 		throw new HTTPException(409, { message: 'ese email ya está en uso', cause: { field: 'email' } });
-	if (choque[0] && choque[0].id === userId)
+	if (clash[0] && clash[0].id === userId)
 		throw error400('Datos inválidos: es tu email actual');
-	const code = codigo6();
-	await emitir({ userId, kind: 'email_change', ttlSecs: EMAIL_CHANGE_SECS, payload: nuevo, codigo: code });
+	const code = code6();
+	await emit({ userId, kind: 'email_change', ttlSecs: EMAIL_CHANGE_SECS, payload: next, code });
 	log.info(
-		JSON.stringify({ evento: 'código de cambio de email (sin SMTP real)', destino: enmascarar(nuevo), codigo: code })
+		JSON.stringify({ evento: 'código de cambio de email (sin SMTP real)', destino: mask(next), codigo: code })
 	);
 	return EMAIL_CHANGE_SECS;
 }
@@ -325,10 +325,10 @@ export const pedirCambioEmail = async (userId: string, password: string, email: 
 // Confirma el cambio de email: consume el código, aplica y limpia vemail.
 // Propósito: activar el email nuevo como no verificado avisando al anterior.
 // Falla si: código inválido/vencido/reusado (400), email tomado en carrera (409).
-export const confirmarCambioEmail = async (userId: string, code: string): Promise<string> => {
+export const confirmEmailChangeCode = async (userId: string, code: string): Promise<string> => {
 	let row;
 	try {
-		row = await buscarCodigo(userId, 'email_change', code);
+		row = await searchCode(userId, 'email_change', code);
 	} catch (e) {
 		if (e instanceof HTTPException && (e.status === 401 || e.status === 429)) {
 			if (e.status === 429) throw e;
@@ -336,58 +336,58 @@ export const confirmarCambioEmail = async (userId: string, code: string): Promis
 		}
 		throw e;
 	}
-	const nuevo = (row.payload ?? '').trim().toLowerCase();
-	if (!nuevo) throw error400('Datos inválidos: el pedido no trae email nuevo');
-	const prev = await orm().select({ email: users.email }).from(users).where(eq(users.id, userId)).limit(1);
-	const anterior = prev[0]?.email ?? '';
+	const next = (row.payload ?? '').trim().toLowerCase();
+	if (!next) throw error400('Datos inválidos: el pedido no trae email nuevo');
+	const previous = await orm().select({ email: users.email }).from(users).where(eq(users.id, userId)).limit(1);
+	const previousEmail = previous[0]?.email ?? '';
 	try {
-		await consumir(row.id);
+		await consume(row.id);
 	} catch (e) {
 		if (e instanceof HTTPException && e.status === 401) throw error400('Datos inválidos: código inválido o vencido');
 		throw e;
 	}
 	try {
-		await orm().update(users).set({ email: nuevo, vemail: null }).where(eq(users.id, userId));
+		await orm().update(users).set({ email: next, vemail: null }).where(eq(users.id, userId));
 	} catch {
 		throw new HTTPException(409, { message: 'ese email ya está en uso', cause: { field: 'email' } });
 	}
-	log.info(JSON.stringify({ evento: 'email cambiado, avisar al anterior (sin SMTP real)', destino: enmascarar(anterior) }));
-	return nuevo;
+	log.info(JSON.stringify({ evento: 'email cambiado, avisar al anterior (sin SMTP real)', destino: mask(previousEmail) }));
+	return next;
 }
 
 // Cambia el teléfono y lo deja sin verificar.
 // Propósito: actualizar el contacto; la verificación se hace en /verify.
 // Falla si: usuario inexistente (400).
-export const cambiarTelefono = async (userId: string, phone: string): Promise<string> => {
-	const tel = phone.trim();
-	const filas = await orm().select({ id: users.id }).from(users).where(eq(users.id, userId)).limit(1);
-	if (!filas[0]) throw error400('Datos inválidos: usuario inexistente');
-	await orm().update(users).set({ phone: tel, vphone: null }).where(eq(users.id, userId));
-	return tel;
+export const updatePhoneDirect = async (userId: string, phone: string): Promise<string> => {
+	const phoneNumber = phone.trim();
+	const rows = await orm().select({ id: users.id }).from(users).where(eq(users.id, userId)).limit(1);
+	if (!rows[0]) throw error400('Datos inválidos: usuario inexistente');
+	await orm().update(users).set({ phone: phoneNumber, vphone: null }).where(eq(users.id, userId));
+	return phoneNumber;
 }
 
 // Pide el cambio de teléfono: verifica clave y emite phone_change al número nuevo.
 // Propósito: atar el teléfono nuevo a un código sin tocar el anterior hasta confirmar.
 // Falla si: clave incorrecta (400 con campo password), teléfono duplicado (409).
-export const pedirCambioTelefono = async (userId: string, password: string, phone: string): Promise<number> => {
-	const nuevo = phone.trim();
-	const filas = await orm()
+export const requestPhoneChangeCode = async (userId: string, password: string, phone: string): Promise<number> => {
+	const next = phone.trim();
+	const rows = await orm()
 		.select({ passHash: users.passHash })
 		.from(users)
 		.where(and(eq(users.id, userId), eq(users.deleted, false)))
 		.limit(1);
-	const u = filas[0];
-	const ok = u ? await Bun.password.verify(password, u.passHash) : false;
+	const found = rows[0];
+	const ok = found ? await Bun.password.verify(password, found.passHash) : false;
 	if (!ok) throw new HTTPException(400, { message: 'la clave actual no coincide', cause: { field: 'password' } });
-	const choque = await orm().select({ id: users.id }).from(users).where(eq(users.phone, nuevo)).limit(1);
-	if (choque[0] && choque[0].id !== userId)
+	const clash = await orm().select({ id: users.id }).from(users).where(eq(users.phone, next)).limit(1);
+	if (clash[0] && clash[0].id !== userId)
 		throw new HTTPException(409, { message: 'ese teléfono ya está en uso', cause: { field: 'phone' } });
-	if (choque[0] && choque[0].id === userId)
+	if (clash[0] && clash[0].id === userId)
 		throw error400('Datos inválidos: es tu teléfono actual');
-	const code = codigo6();
-	await emitir({ userId, kind: 'phone_change', ttlSecs: PHONE_CHANGE_SECS, payload: nuevo, codigo: code });
+	const code = code6();
+	await emit({ userId, kind: 'phone_change', ttlSecs: PHONE_CHANGE_SECS, payload: next, code });
 	log.info(
-		JSON.stringify({ evento: 'código de cambio de teléfono (sin SMS real)', destino: enmascarar(nuevo), codigo: code })
+		JSON.stringify({ evento: 'código de cambio de teléfono (sin SMS real)', destino: mask(next), codigo: code })
 	);
 	return PHONE_CHANGE_SECS;
 }
@@ -395,10 +395,10 @@ export const pedirCambioTelefono = async (userId: string, password: string, phon
 // Confirma el cambio de teléfono: consume el código y aplica el nuevo sin verificar.
 // Propósito: el anterior sigue vigente hasta que el código del nuevo se confirma.
 // Falla si: código inválido/vencido/reusado (400), teléfono tomado en carrera (409).
-export const confirmarCambioTelefono = async (userId: string, code: string): Promise<string> => {
+export const confirmPhoneChangeCode = async (userId: string, code: string): Promise<string> => {
 	let row;
 	try {
-		row = await buscarCodigo(userId, 'phone_change', code);
+		row = await searchCode(userId, 'phone_change', code);
 	} catch (e) {
 		if (e instanceof HTTPException && (e.status === 401 || e.status === 429)) {
 			if (e.status === 429) throw e;
@@ -406,20 +406,20 @@ export const confirmarCambioTelefono = async (userId: string, code: string): Pro
 		}
 		throw e;
 	}
-	const nuevo = (row.payload ?? '').trim();
-	if (!nuevo) throw error400('Datos inválidos: el pedido no trae teléfono nuevo');
+	const next = (row.payload ?? '').trim();
+	if (!next) throw error400('Datos inválidos: el pedido no trae teléfono nuevo');
 	try {
-		await consumir(row.id);
+		await consume(row.id);
 	} catch (e) {
 		if (e instanceof HTTPException && e.status === 401) throw error400('Datos inválidos: código inválido o vencido');
 		throw e;
 	}
 	try {
-		await orm().update(users).set({ phone: nuevo, vphone: null }).where(eq(users.id, userId));
+		await orm().update(users).set({ phone: next, vphone: null }).where(eq(users.id, userId));
 	} catch {
 		throw new HTTPException(409, { message: 'ese teléfono ya está en uso', cause: { field: 'phone' } });
 	}
-	return nuevo;
+	return next;
 }
 
 // Baja voluntaria propia, antes en services/baja.ts.
@@ -431,23 +431,23 @@ export const confirmarCambioTelefono = async (userId: string, code: string): Pro
 // NOTA MAPA-02: pasado el plazo la purga la hace purgarCuentas (api/jobs/tasks.ts,
 // INFRA-05, cada 24h): borra el usuario y su fila de parcela. Acá no se borra
 // nada, la fila queda para auditoría.
-export const darDeBajaPropia = async (userId: string, password: string): Promise<void> => {
-	const filas = await orm()
+export const deleteOwnAccount = async (userId: string, password: string): Promise<void> => {
+	const rows = await orm()
 		.select({ passHash: users.passHash })
 		.from(users)
 		.where(and(eq(users.id, userId), eq(users.deleted, false)))
 		.limit(1);
-	const u = filas[0];
-	const ok = u ? await Bun.password.verify(password, u.passHash) : false;
+	const found = rows[0];
+	const ok = found ? await Bun.password.verify(password, found.passHash) : false;
 	if (!ok) throw new HTTPException(400, { message: 'la clave no coincide', cause: { field: 'password' } });
 	await orm().transaction(async (t) => {
-		const devueltas = await t
+		const returned = await t
 			.update(users)
-			.set({ deleted: true, deletedAt: sql`now()`, bajaMotivo: 'voluntaria' })
+			.set({ deleted: true, deletedAt: sql`now()`, deactivationReason: 'voluntaria' })
 			.where(and(eq(users.id, userId), eq(users.deleted, false)))
 			.returning({ id: users.id });
-		if (devueltas.length === 0) throw new HTTPException(404, { message: 'No encontrado' });
-		await liberarParcela(t, userId);
+		if (returned.length === 0) throw new HTTPException(404, { message: 'No encontrado' });
+		await releasePlot(t, userId);
 	});
-	await revocarUsuario(userId, 'session');
+	await revokeUser(userId, 'session');
 }

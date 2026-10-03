@@ -6,8 +6,8 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { session } from '$lib/stores/session.svelte';
-	import { redirectLogin } from '$lib/features/ajustes/secciones';
-	import AjustesShell from '$lib/features/ajustes/AjustesShell.svelte';
+	import { redirectLogin } from '$lib/features/settings/secciones';
+	import AjustesShell from '$lib/features/settings/SettingsShell.svelte';
 
 	onMount(() => {
 		const r = redirectLogin(session.getListo(), session.getAutenticado(), '/ajustes');

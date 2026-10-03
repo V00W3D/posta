@@ -1,17 +1,17 @@
 // TYPE: Contract
 // ROLE: Envelope de error `{error:{code,message}}` compartido back+front.
 // RESPONSIBILITY: Declarar el código y la forma del envelope de error.
-// DEFINED: ErrorCode, ErrorEnvelope, CODIGOS_ERROR, ErrorValidacion, errorValidacion.
+// DEFINED: ErrorCode, ErrorEnvelope, ERROR_CODES, ValidationError, validationError.
 
 // Fuente única: el backend lo construye en src/api/errors/on-error.ts (codeOf +
 // notFound/onError) y el frontend lo parseaba en $lib/core/http.ts
 // (toApiError). Mismos códigos, sin cambiar el cable.
-// ErrorValidacion es la forma EX-03/400 de la card FUND-03: el backend la
+// ValidationError es la forma EX-03/400 de la card FUND-03: el backend la
 // envuelve en HTTPException 400 y el frontend lee `field` para el foco y
 // `message` bajo el campo.
 
 /** Códigos del envelope, espejo de `codigoDe` del backend. */
-export const CODIGOS_ERROR = [
+export const ERROR_CODES = [
 	'VALIDATION',
 	'UNAUTHORIZED',
 	'FORBIDDEN',
@@ -23,7 +23,7 @@ export const CODIGOS_ERROR = [
 	'INTERNAL'
 ] as const;
 
-export type ErrorCode = (typeof CODIGOS_ERROR)[number];
+export type ErrorCode = (typeof ERROR_CODES)[number];
 
 /** Envelope que viaja por el cable: `{error:{code,message}}`. */
 export type ErrorEnvelope = {
@@ -32,13 +32,13 @@ export type ErrorEnvelope = {
 
 /** Error de validación EX-03 (FUND-03): forma `{code, field, message}` que
  *  producen cliente y servidor con el mismo mensaje de `posta-shared`. */
-export type ErrorValidacion = {
+export type ValidationError = {
 	code: 'VALIDATION';
 	field: string;
 	message: string;
 };
 
 /** Construye un `{code, field, message}` de validación. */
-export const errorValidacion = (field: string, message: string): ErrorValidacion => {
+export const validationError = (field: string, message: string): ValidationError => {
 	return { code: 'VALIDATION', field, message };
 }

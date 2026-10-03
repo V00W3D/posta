@@ -188,29 +188,104 @@ Aplica RC-04: el código está en inglés. Las cards ya citan los identificadore
 | Español (no usar en el código) | Inglés               |
 | ------------------------------ | -------------------- |
 | `altura`                       | `height`             |
+| `aceptar`                      | `accept`             |
+| `actual`                       | `current`            |
+| `adherir`                      | `respond`            |
+| `anterior`                     | `previous`           |
 | `auditar`                      | `audit`              |
+| `baja`                         | `delete`             |
+| `bandeja`                      | `inbox`              |
+| `bloquear`                     | `block`              |
 | `bloqueadoEntre`               | `blockedBetween`     |
+| `borrador`                     | `draft`              |
+| `borrar`                       | `delete`             |
 | `buscarPostas`                 | `searchPosts`        |
+| `caja`                         | `box`                |
+| `cambiar`                      | `change`             |
 | `capturar`                     | `capture`            |
+| `cargando`                     | `loading`            |
+| `carpeta`                      | `folder`             |
+| `charla`                       | `chat`               |
+| `chequear`                     | `check`              |
+| `ciudad`                       | `city`               |
+| `cola`                         | `queue`              |
+| `confirmar`                    | `confirm`            |
+| `consumir`                     | `consume`            |
+| `contar`                       | `count`              |
+| `conteos`                      | `counts`             |
+| `crear`                        | `create`             |
+| `de`                           | `of`                 |
 | `destinatario`                 | `recipient`          |
+| `devolver`                     | `return`             |
+| `editar`                       | `edit`               |
+| `emitir`                       | `emit`               |
+| `enmascarar`                   | `mask`               |
 | `enviar`                       | `send`               |
+| `esAdmin`                      | `isAdmin`            |
+| `espiral`                      | `spiral`             |
+| `familia`                      | `family`             |
+| `fila`                         | `row`                |
+| `filas`                        | `rows`               |
 | `filtros`                      | `filters`            |
+| `gestor`                       | `manager`            |
+| `grupo`                        | `group`              |
+| `grupos`                       | `groups`             |
 | `interactuar`                  | `interact`           |
+| `invitar`                      | `invite`             |
+| `lector`                       | `reader`             |
+| `leer`                         | `read`               |
+| `legales`                      | `legal`              |
+| `liberar`                      | `release`            |
+| `limpiar`                      | `clean`              |
 | `limpiarMedios`                | `cleanMedia`         |
 | `limpiarNotificaciones`        | `cleanNotifications` |
 | `limpiarTokens`                | `cleanTokens`        |
+| `lista`                        | `list`               |
+| `listar`                       | `list`               |
+| `miembro`                      | `member`             |
+| `normalizar`                   | `normalize`          |
 | `notificar`                    | `notify`             |
+| `nuevo`                        | `new`                |
+| `pedir`                        | `request`            |
+| `pestana`                      | `tab`                |
+| `planificador`                 | `scheduler`          |
 | `plantilla`                    | `template`           |
 | `plantillas`                   | `templates`          |
 | `programar`                    | `schedule`           |
+| `propia`                       | `own`                |
+| `propio`                       | `own`                |
 | `publicar`                     | `publish`            |
 | `puedeActuarComo`              | `canActAs`           |
 | `puedeVer`                     | `canSee`             |
+| `purgar`                       | `purge`              |
 | `purgarCuentas`                | `purgeAccounts`      |
 | `purgarPostasVencidas`         | `purgeExpiredPosts`  |
+| `quitar`                       | `remove`             |
+| `rechazar`                     | `reject`             |
+| `registro`                     | `registry`           |
+| `reloj`                        | `clock`              |
+| `reserva`                      | `reservation`        |
+| `revocar`                      | `revoke`             |
+| `salir`                        | `leave`              |
+| `salud`                        | `health`             |
+| `seguir`                       | `follow`             |
+| `silenciar`                    | `mute`               |
+| `solicitar`                    | `request`            |
+| `soltar`                       | `release`            |
+| `tarea`                        | `task`               |
+| `tarjeta`                      | `card`               |
+| `teclado`                      | `keyboard`           |
+| `tomar`                        | `acquire`            |
+| `transferir`                   | `transfer`           |
+| `unirse`                       | `join`               |
+| `vecinas`                      | `neighbors`          |
+| `vencimiento`                  | `expiry`             |
 | `verificar`                    | `verify`             |
+| `vigente`                      | `active`             |
+| `vinculos`                     | `links`              |
 | `visiblePara`                  | `visibleTo`          |
 | `visor`                        | `viewer`             |
+| `voz`                          | `voice`              |
 
 ## Tablas y columnas
 
@@ -224,15 +299,18 @@ Aplica RC-04: el código está en inglés. Las cards ya citan los identificadore
 | `alto`                         | `height`             |
 | `ancho`                        | `width`              |
 | `aparece_en_busqueda`          | `appears_in_search`  |
+| `atributo`                     | `attribute`          |
 | `atributos`                    | `attributes`         |
 | `auditoria`                    | `audit_log`          |
 | `autor_id`                     | `author_id`          |
+| `aviso`                        | `notice`             |
 | `avisos`                       | `notifications`      |
 | `caja`                         | `selected`           |
 | `cat`                          | `category`           |
 | `categoria`                    | `category`           |
 | `categorias`                   | `categories`         |
 | `clave`                        | `key`                |
+| `codigo`                       | `code`               |
 | `completo`                     | `full`               |
 | `contexto`                     | `context`            |
 | `contexto_id`                  | `context_id`         |
@@ -248,10 +326,12 @@ Aplica RC-04: el código está en inglés. Las cards ya citan los identificadore
 | `destino`                      | `target`             |
 | `destino_id`                   | `target_id`          |
 | `detalle`                      | `detail`             |
+| `deteccion`                    | `detection`          |
 | `duracion_ms`                  | `duration_ms`        |
 | `editado_at`                   | `edited_at`          |
 | `editar`                       | `edit`               |
 | `email_verificado`             | `email_verified`     |
+| `estilo`                       | `style`              |
 | `estado`                       | `status`             |
 | `evento`                       | `event`              |
 | `eventos`                      | `events`             |
@@ -280,6 +360,7 @@ Aplica RC-04: el código está en inglés. Las cards ya citan los identificadore
 | `miembros`                     | `members`            |
 | `minimapa`                     | `minimap`            |
 | `mis_adhesiones`               | `my_responses`       |
+| `moneda`                       | `currency`           |
 | `monocromo`                    | `monochrome`         |
 | `motivo`                       | `reason`             |
 | `movil`                        | `mobile`             |
@@ -300,6 +381,7 @@ Aplica RC-04: el código está en inglés. Las cards ya citan los identificadore
 | `origen`                       | `source`             |
 | `origen_id`                    | `source_id`          |
 | `pantalla completa`            | `fullscreen`         |
+| `paginacion`                   | `pagination`         |
 | `parcela`                      | `plot`               |
 | `parcelas`                     | `plots`              |
 | `perfil`                       | `profile`            |
@@ -309,6 +391,7 @@ Aplica RC-04: el código está en inglés. Las cards ya citan los identificadore
 | `privacidad`                   | `privacy`            |
 | `privada`                      | `is_private`         |
 | `recordarme`                   | `remember_me`        |
+| `regla`                        | `rule`               |
 | `reportero_id`                 | `reporter_id`        |
 | `reportes`                     | `reports`            |
 | `reservada_hasta`              | `reserved_until`     |
@@ -334,6 +417,7 @@ Aplica RC-04: el código está en inglés. Las cards ya citan los identificadore
 | `ultimo_mensaje_at`            | `last_message_at`    |
 | `usado_por`                    | `used_by`            |
 | `user_ajustes`                 | `user_settings`      |
+| `usuario`                      | `user`               |
 | `usuarios`                     | `users`              |
 | `valor`                        | `value`              |
 | `valores`                      | `values`             |
@@ -8617,11 +8701,11 @@ tipo: calidad
 alcance: TFI
 horas: 0.5
 depende_de: [INFRA-16]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
+doing: 2026-10-03
 done:
 cierre:
 commit:
@@ -16348,5 +16432,5 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`) usando 
 
 ## Preguntas surgidas durante la implementación
 
-_(vacío)_
+- [x] **Q-01** · ¿Se borran todos los tests ahora? (transversal) — Decisión del dueño (2026-10-03): sí, se eliminan todos los `*.test.ts` + helpers de test; los tests se reescriben en la fase de pulido final. Quedan solo `scripts/check-*.test.ts` (autotests de los verificadores, ms sin DB). `bun run test` y `bun run ci` actualizados. Las cards con CA de tests quedan pendientes de verificación hasta esa fase.
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->

@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -18,7 +18,7 @@ export const UpdateStoreContract = {
 	method: 'PUT',
 	summary: 'Save the company store data.',
 	tags: ['world'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'body', schema: v.record(v.string(), v.unknown()) }],
 	O: v.unknown(),
 	outcomes: { 200: 'OK', 400: 'Datos inválidos', 401: 'Sin sesión', 403: 'Prohibido' },
@@ -33,6 +33,6 @@ export const updateStore = defineEndpoint(UpdateStoreContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	// La regla empresa-vs-persona vive en el servicio a propósito: requiere juicio, no declaración.
-	const { guardarTienda } = await import('./common.ts');
-	return guardarTienda(ctx.user.userId, ctx.body as Record<string, unknown>);
+	const { saveStore } = await import('./common.ts');
+	return saveStore(ctx.user.userId, ctx.body as Record<string, unknown>);
 });

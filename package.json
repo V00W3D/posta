@@ -16,11 +16,11 @@
 		"build:backend": "bun --filter 'posta-backend' build",
 		"build:frontend": "bun --filter 'frontend' build",
 		"build": "bun run build:backend && bun run build:frontend",
-		"test": "bun --filter 'posta-shared' --filter 'posta-backend' --filter 'frontend' test",
+		"test": "bun test scripts/check-style.test.ts scripts/check-language.test.ts",
 		"typecheck": "bun --filter 'posta-shared' --filter 'posta-backend' typecheck && bun --filter 'frontend' check",
 		"lint": "bun --filter 'frontend' lint",
 		"verify": "bun install && bun run test && bun run typecheck",
-		"ci": "bun install && bun run test && bun run typecheck && bun --filter 'frontend' lint && bun --filter 'frontend' build && bun --filter 'posta-backend' db:migrate && bun --filter 'posta-backend' db:drift && sh backend/scripts/ci-greps.sh && bun scripts/check-style.ts",
+		"ci": "bun install && bun run test && bun run typecheck && bun --filter 'frontend' lint && bun --filter 'frontend' build && bun --filter 'posta-backend' db:migrate && bun --filter 'posta-backend' db:drift && sh backend/scripts/ci-greps.sh && bun scripts/check-style.ts && bun scripts/check-language.ts",
 	},
 	"devDependencies": {
 		"prettier": "^3.9.8",

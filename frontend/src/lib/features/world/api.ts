@@ -5,9 +5,9 @@
 // MAIN OPERATION: worldApi (plots, feed, atributos, mapa).
 
 import { http } from '$lib/core/http';
-import type { BusquedaMapa } from '$lib/features/world/busquedaMapa';
-import type { Posta } from '$lib/domain/posta';
-import type { AtributoEdit } from '$lib/features/world/atributos';
+import type { BusquedaMapa } from '$lib/features/world/mapSearch';
+import type { Post } from '$lib/domain/post';
+import type { AtributoEdit } from '$lib/features/world/attributes';
 
 /** Una parcela de la ciudad pública (GET /world/plots). */
 export type Parcela = {
@@ -51,7 +51,7 @@ export type RenglonRed = {
 }
 
 /** Un atributo del perfil (GET/PUT /cuenta/atributos). */
-export type Atributo = {
+export type Attribute = {
 	clave: string;
 	valor: string;
 	visible: boolean;
@@ -69,7 +69,7 @@ export const worldApi = {
 	feed: (
 		limit = 20,
 		offset = 0,
-		filtros?: {
+		filters?: {
 			zona?: string;
 			categoria?: string;
 			q?: string;
@@ -82,33 +82,33 @@ export const worldApi = {
 			orden?: 'nuevas' | 'vencen-pronto';
 			origen?: 'siguiendo';
 		}
-	): Promise<Posta[]> =>
-		http.get<Posta[]>('/feed', {
-			query: { limit, offset, ...filtros }
+	): Promise<Post[]> =>
+		http.get<Post[]>('/feed', {
+			query: { limit, offset, ...filters }
 		}),
 
 	/** Mis guardadas, paginadas igual que el feed (requiere sesión). */
-	guardados: (limit = 20, offset = 0): Promise<Posta[]> =>
-		http.get<Posta[]>('/cuenta/guardados', { query: { limit, offset } }),
+	guardados: (limit = 20, offset = 0): Promise<Post[]> =>
+		http.get<Post[]>('/cuenta/guardados', { query: { limit, offset } }),
 
 	/** Mis datos (todos, incluidos privados; requiere sesión). */
-	misAtributos: (): Promise<Atributo[]> => http.get<Atributo[]>('/cuenta/atributos'),
+	misAtributos: (): Promise<Attribute[]> => http.get<Attribute[]>('/cuenta/atributos'),
 
 	/** Reemplaza mis datos con el set completo (máx 20, 1–30 c/u). */
-	guardarAtributos: (atributos: AtributoEdit[]): Promise<Atributo[]> =>
-		http.put<Atributo[]>('/cuenta/atributos', { atributos }),
+	guardarAtributos: (atributos: AtributoEdit[]): Promise<Attribute[]> =>
+		http.put<Attribute[]>('/cuenta/atributos', { atributos }),
 
 	/** Crea o edita un dato propio por clave (ruta canónica PERF-04). */
-	guardarAtributo: (clave: string, valor: string, visible?: boolean): Promise<Atributo> =>
-		http.put<Atributo>(`/me/atributos/${encodeURIComponent(clave)}`, { valor, ...(visible === undefined ? {} : { visible }) }),
+	guardarAtributo: (clave: string, valor: string, visible?: boolean): Promise<Attribute> =>
+		http.put<Attribute>(`/me/atributos/${encodeURIComponent(clave)}`, { valor, ...(visible === undefined ? {} : { visible }) }),
 
 	/** Quita un dato propio por clave (idempotente, inexistente → 200). */
 	quitarAtributo: (clave: string): Promise<{ ok: true }> =>
 		http.del<{ ok: true }>(`/me/atributos/${encodeURIComponent(clave)}`),
 
 	/** Cambia la visibilidad de un dato propio sin reenviar el valor (ruta canónica PERF-05). */
-	cambiarVisibilidadAtributo: (clave: string, visible: boolean): Promise<Atributo> =>
-		http.patch<Atributo>(`/me/atributos/${encodeURIComponent(clave)}/visibilidad`, { visible }),
+	cambiarVisibilidadAtributo: (clave: string, visible: boolean): Promise<Attribute> =>
+		http.patch<Attribute>(`/me/atributos/${encodeURIComponent(clave)}/visibilidad`, { visible }),
 
 	/** Mi foto de perfil (URL http/https externa; vacía la borra). */
 	miFoto: (): Promise<{ foto_url: string | null }> =>
@@ -151,8 +151,8 @@ export const worldApi = {
 		http.del(`/usuarios/${encodeURIComponent(username)}/seguir`),
 
 	/** Datos visibles de un usuario (para el seleccionado del mapa). */
-	atributosDe: (username: string): Promise<Atributo[]> =>
-		http.get<Atributo[]>(`/usuarios/${encodeURIComponent(username)}/atributos`),
+	atributosDe: (username: string): Promise<Attribute[]> =>
+		http.get<Attribute[]>(`/usuarios/${encodeURIComponent(username)}/atributos`),
 
 	/** Claves del mapa con conteo de terrenos. */
 	clavesMapa: (): Promise<Array<{ clave: string; terrenos: number }>> =>

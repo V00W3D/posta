@@ -4,7 +4,7 @@
 // MAIN OPERATION: plotsSummary is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { resumenCiudad } from './common.ts';
+import { citySummary } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -27,4 +27,4 @@ export const PlotsSummaryContract = {
  * Ready Hono app answering GET /world/plots/resumen.
  * Mount it with `app.route('/', plotsSummary)`.
  */
-export const plotsSummary = defineEndpoint(PlotsSummaryContract, async () => resumenCiudad());
+export const plotsSummary = defineEndpoint(PlotsSummaryContract, async () => citySummary());

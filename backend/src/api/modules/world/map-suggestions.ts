@@ -4,14 +4,14 @@
 // MAIN OPERATION: mapSuggestions is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { BUSQUEDA_LIMITS } from 'posta-shared';
-import { usuarioOpcional } from '../../middleware/auth.ts';
-import { sugerenciasPara } from './common.ts';
+import { SEARCH_LIMITS } from 'posta-shared';
+import { optionalUser } from '../../middleware/auth.ts';
+import { suggestionsFor } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
 const SuggestionsQuery = v.object({
-	q: v.optional(v.pipe(v.string(), v.maxLength(BUSQUEDA_LIMITS.q.max, 'q: hasta 80 caracteres')))
+	q: v.optional(v.pipe(v.string(), v.maxLength(SEARCH_LIMITS.q.max, 'q: hasta 80 caracteres')))
 });
 
 /**
@@ -36,11 +36,11 @@ export const MapSuggestionsContract = {
 export const mapSuggestions = defineEndpoint(MapSuggestionsContract, async (ctx, c) => {
 	// Visor opcional: sin sesión las sugerencias quedan vacías.
 	let viewer: string | null = null;
-	try { viewer = (await usuarioOpcional(c))?.userId ?? null; } catch { viewer = null; }
+	try { viewer = (await optionalUser(c))?.userId ?? null; } catch { viewer = null; }
 	const q = String(ctx.query['q'] ?? '').trim();
 	if (q) {
-		const { sugerenciasMapa } = await import('./common.ts');
-		return sugerenciasMapa(q, viewer);
+		const { mapSuggestionGroups } = await import('./common.ts');
+		return mapSuggestionGroups(q, viewer);
 	}
-	return sugerenciasPara(viewer);
+	return suggestionsFor(viewer);
 });

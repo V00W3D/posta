@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component MisDatos
 	 * @description Editor de datos propios: foto, bio de 280 y pares
@@ -12,8 +12,8 @@
 	import { worldApi } from '$lib/features/world/api';
 	import { urlSegura } from '$lib/utils/format';
 	import { validateBio, validateFoto } from '$lib/utils/validation';
-	import { MAX_ATRIBUTOS, type AtributoEdit } from '$lib/features/world/atributos';
-	import { chequearAtributosSet, CUENTA_LIMITS, ATRIBUTO_LIMITS, esErrorCampo } from 'posta-shared';
+	import { MAX_ATRIBUTOS, type AtributoEdit } from '$lib/features/world/attributes';
+	import { checkAttributeSet, ACCOUNT_LIMITS, ATTRIBUTE_LIMITS, isFieldError } from 'posta-shared';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -88,9 +88,9 @@
 		}
 		// Valida con el esquema compartido (misma regla y campo que la API).
 		try {
-			chequearAtributosSet(filas);
+			checkAttributeSet(filas);
 		} catch (err) {
-			toast.show('error', esErrorCampo(err) ? `${err.campo}: ${err.message}` : 'Revisá tus datos');
+			toast.show('error', isFieldError(err) ? `${err.campo}: ${err.message}` : 'Revisá tus datos');
 			return;
 		}
 		guardar.run(filas);
@@ -125,7 +125,7 @@
 				<Input
 					label="Mi foto (URL)"
 					bind:value={foto}
-					maxlength={CUENTA_LIMITS.foto.max}
+					maxlength={ACCOUNT_LIMITS.foto.max}
 					placeholder="https://…"
 					inputmode="url"
 				/>
@@ -158,7 +158,7 @@
 				<textarea
 					id="misdatos-bio"
 					bind:value={bio}
-					maxlength={CUENTA_LIMITS.bio.max}
+					maxlength={ACCOUNT_LIMITS.bio.max}
 					rows={3}
 					placeholder="Contá quién sos en una línea…"
 					class="field-control resize-y placeholder:text-ink-600/50 focus:border-b-2 focus:border-b-brand"
@@ -190,8 +190,8 @@
 				<fieldset class="rounded-md border border-ink-300 p-2">
 					<legend class="px-1 text-caption font-bold text-ink-700">Dato {i + 1}</legend>
 					<div class="grid grid-cols-2 gap-2">
-						<Input label="Clave" bind:value={f.clave} maxlength={ATRIBUTO_LIMITS.clave.max} required placeholder="Ej.: comida favorita" />
-						<Input label="Valor" bind:value={f.valor} maxlength={ATRIBUTO_LIMITS.valor.max} required placeholder="Ej.: guiso" />
+						<Input label="Clave" bind:value={f.clave} maxlength={ATTRIBUTE_LIMITS.clave.max} required placeholder="Ej.: comida favorita" />
+						<Input label="Valor" bind:value={f.valor} maxlength={ATTRIBUTE_LIMITS.valor.max} required placeholder="Ej.: guiso" />
 					</div>
 					<p class="mt-1 text-caption text-ink-600">{f.clave.trim().length}/30 · {f.valor.trim().length}/30</p>
 					<label class="mt-2 flex min-h-[44px] cursor-pointer items-center gap-2 text-body text-ink-700">

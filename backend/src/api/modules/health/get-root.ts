@@ -4,7 +4,7 @@
 // MAIN OPERATION: getRoot is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { estadoLiveness } from './common.ts';
+import { livenessState } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -32,6 +32,6 @@ export const getRoot = defineEndpoint(GetRootContract, async () => {
 	// Liveness puro: el servicio nunca toca la base, siempre 200.
 	// Forma explícita a propósito: el cuerpo trae clave `status` ('ok') y el
 	// mount la confundiría con su forma {status, body} si se devuelve plano.
-	const { cuerpo } = estadoLiveness();
-	return { status: 200, body: cuerpo };
+	const { body } = livenessState();
+	return { status: 200, body };
 });

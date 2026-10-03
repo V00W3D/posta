@@ -5,15 +5,15 @@
   candado ante lista privada ajena y vacío por pestaña.
 -->
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	import { worldApi, type RenglonRed } from '$lib/features/world/api';
 	import { filtrarRed, textoBuscadorRed } from '$lib/features/world/red';
 	import FilaRed from '$lib/features/world/FilaRed.svelte';
-	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
+	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import ListaInfinita from '$lib/design-system/primitives/ListaInfinita.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { untrack } from 'svelte';
-	import { PAGINACION_LIMITS } from 'posta-shared';
+	import { PAGINATION_LIMITS } from 'posta-shared';
 
 	type Props = {
 		username: string;
@@ -27,7 +27,7 @@
 	let fallo = $state(false);
 	let offset = $state(0);
 	let consulta = $state('');
-	const LIMITE = PAGINACION_LIMITS.feed.defecto;
+	const LIMITE = PAGINATION_LIMITS.feed.defecto;
 	let hayMas = $state(true);
 
 	let visibles = $derived(filtrarRed(filas, consulta));

@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { UsernameSchema } from 'posta-shared';
-import { atributosPublicos } from './common.ts';
+import { publicAttributes } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -30,4 +30,4 @@ export const ListPublicAttributesContract = {
  * Ready Hono app answering GET /usuarios/:username/atributos.
  * Mount it with `app.route('/', listPublicAttributes)`.
  */
-export const listPublicAttributes = defineEndpoint(ListPublicAttributesContract, async (ctx) => atributosPublicos(String(ctx.params['username'])));
+export const listPublicAttributes = defineEndpoint(ListPublicAttributesContract, async (ctx) => publicAttributes(String(ctx.params['username'])));

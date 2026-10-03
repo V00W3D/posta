@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component CuentaPage
 	 * @description Ajustes mínimos de la cuenta (AUTH-11 + AUTH-12): cambiar clave, email,
@@ -13,8 +13,8 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
-	import { bajaConfirmada } from '$lib/features/ajustes/seguridad';
-	import { puedeDarDeBaja } from '$lib/features/ajustes/datos';
+	import { bajaConfirmada } from '$lib/features/settings/seguridad';
+	import { puedeDarDeBaja } from '$lib/features/settings/datos';
 
 	let actual = $state('');
 	let nueva = $state('');

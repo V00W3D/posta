@@ -15,16 +15,16 @@ MAIN OPERATION: GET /postas/:id + session.esAutor; éxito o 404 van al detalle/f
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { createResource } from '$lib/core/async.svelte';
-	import { postasApi } from '$lib/features/postas/api';
-	import PostaEditorPagina from '$lib/features/postas/PostaEditorPagina.svelte';
+	import { postasApi } from '$lib/features/posts/api';
+	import PostaEditorPagina from '$lib/features/posts/PostaEditorPagina.svelte';
 	import { session } from '$lib/stores/session.svelte';
-	import { puedeEditarEnCliente } from '$lib/features/postas/permisoEdicion';
-	import type { Posta } from '$lib/domain/posta';
+	import { puedeEditarEnCliente } from '$lib/features/posts/permisoEdicion';
+	import type { Post } from '$lib/domain/post';
 
 	let id = $derived(page.params.id ?? '');
 	const detalle = createResource(() => postasApi.detalle(id));
 
-	let posta = $derived(detalle.getData() as Posta | null);
+	let posta = $derived(detalle.getData() as Post | null);
 	// Propósito: 404 único — no existe, vencida o sin permiso (sin oráculo).
 	// Con grupo el backend decide: el cliente deja intentar el editor.
 	let sinPermiso = $derived(

@@ -6,9 +6,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { worldApi } from '$lib/features/world/api';
-	import { quitarResuelta } from '$lib/features/world/solicitudes';
+	import { quitarResuelta } from '$lib/features/world/requests';
 	import FilaRed from '$lib/features/world/FilaRed.svelte';
-	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
+	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 
 	type Props = {
 		onconteo?: (n: number) => void;

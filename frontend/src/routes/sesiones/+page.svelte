@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component SesionesPage
 	 * @description Sesiones activas del usuario agrupadas por familia: navegador/SO,
@@ -9,12 +9,12 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { sesionesApi, type SesionActiva } from '$lib/features/auth/api';
-	import { puedeCerrarSesion } from '$lib/features/ajustes/seguridad';
+	import { puedeCerrarSesion } from '$lib/features/settings/seguridad';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
+	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 
 	let sesiones = $state<SesionActiva[]>([]);
 	let cargando = $state(true);

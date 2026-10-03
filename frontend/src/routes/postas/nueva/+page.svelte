@@ -13,8 +13,8 @@ MAIN OPERATION: Redirige a /login?redirect=/postas/nueva sin sesión
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import PostaEditorPagina from '$lib/features/postas/PostaEditorPagina.svelte';
-	import { claveBorrador } from '$lib/features/postas/borrador';
+	import PostaEditorPagina from '$lib/features/posts/PostaEditorPagina.svelte';
+	import { claveBorrador } from '$lib/features/posts/borrador';
 	import { session } from '$lib/stores/session.svelte';
 
 	const BORRADOR = claveBorrador('crear');

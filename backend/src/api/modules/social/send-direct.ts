@@ -5,10 +5,10 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { CrearMensajeInput, UsernameSchema } from 'posta-shared';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { limitar } from '../../middleware/limits.ts';
-import { enviarDirecto } from './common.ts';
+import { CreateMessageInput, UsernameSchema } from 'posta-shared';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { limit } from '../../middleware/limits.ts';
+import { sendDirectMessage } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -21,10 +21,10 @@ export const SendDirectContract = {
 	method: 'POST',
 	summary: 'Send a direct message to a user.',
 	tags: ['social'],
-	guards: [exigirOrigen, requerirSesion, limitar('mensaje')],
+	guards: [enforceOrigin, requireSession, limit('mensaje')],
 	I: [
 		{ from: 'params', schema: v.object({ username: UsernameSchema }) },
-		{ from: 'body', schema: CrearMensajeInput }
+		{ from: 'body', schema: CreateMessageInput }
 	],
 	O: v.unknown(),
 	outcomes: {
@@ -44,7 +44,7 @@ export const SendDirectAliasContract = {
 	method: 'POST',
 	summary: 'Send a direct message (alias).',
 	tags: ['social'],
-	guards: [exigirOrigen, requerirSesion, limitar('mensaje')],
+	guards: [enforceOrigin, requireSession, limit('mensaje')],
 	I: [
 		{ from: 'body', schema: v.object({ destinatario: v.pipe(v.string(), v.minLength(1)), cuerpo: v.pipe(v.string(), v.minLength(1)) }) }
 	],
@@ -67,7 +67,7 @@ export const SendDirectAliasContract = {
 export const sendDirect = defineEndpoint(SendDirectContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const out = await enviarDirecto(ctx.user.userId, String(ctx.params['username']), String(ctx.body['cuerpo']));
+	const out = await sendDirectMessage(ctx.user.userId, String(ctx.params['username']), String(ctx.body['cuerpo']));
 	return { status: 201, body: out };
 });
 
@@ -78,6 +78,6 @@ export const sendDirect = defineEndpoint(SendDirectContract, async (ctx) => {
 export const sendDirectAlias = defineEndpoint(SendDirectAliasContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const out = await enviarDirecto(ctx.user.userId, String(ctx.body['destinatario']), String(ctx.body['cuerpo']));
+	const out = await sendDirectMessage(ctx.user.userId, String(ctx.body['destinatario']), String(ctx.body['cuerpo']));
 	return { status: 201, body: out };
 });

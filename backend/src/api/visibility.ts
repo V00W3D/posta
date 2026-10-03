@@ -1,19 +1,19 @@
 // TYPE: Functional
-// ROLE: Single visibility predicate for postas, profiles and groups (PRIV-01).
+// ROLE: Single visibility predicate for posts, profiles and groups (PRIV-01).
 // RESPONSIBILITY: Decide what each viewer sees with one SQL fragment and one unit check.
 // MAIN OPERATION: visiblePara builds the WHERE; puedeVer decides over a loaded resource.
 
 /** Viewer identity: id plus optional role (admin bypasses everything). */
-export type Visor = { id: string; rol?: string } | null;
+export type Viewer = { id: string; rol?: string } | null;
 
 /** Extracts the viewer id (null when anonymous). */
-const visorId = (v: Visor | string | null): string | null => {
+const viewerId = (v: Viewer | string | null): string | null => {
 	if (!v) return null;
 	return typeof v === 'string' ? v : (v.id ?? null);
 };
 
 /** True when the viewer carries the admin role. */
-const esAdmin = (v: Visor | string | null): boolean => {
+const isAdmin = (v: Viewer | string | null): boolean => {
 	if (!v || typeof v === 'string') return false;
 	return v.rol === 'admin';
 };
@@ -27,13 +27,13 @@ const esAdmin = (v: Visor | string | null): boolean => {
 
 import { sql, type SQL } from 'drizzle-orm';
 
-// Fragmento SQL para listados sobre postas + autor (users) + grupo.
+// Fragmento SQL para listados sobre posts + autor (users) + grupo.
 // Uso: .where(and(vigente(), visiblePara(visor))) — no comparar visibilidad fuera de acá.
-export const visiblePara = (visor: Visor | string | null): SQL => {
-	const id = visorId(visor);
-	if (!id || esAdmin(visor)) {
-		if (esAdmin(visor)) return sql`TRUE`;
-		// Anónimo: solo postas publicas de perfiles no privados y grupos no privados.
+export const visibleTo = (viewer: Viewer | string | null): SQL => {
+	const id = viewerId(viewer);
+	if (!id || isAdmin(viewer)) {
+		if (isAdmin(viewer)) return sql`TRUE`;
+		// Anónimo: solo posts publicas de perfiles no privados y groups no privados.
 		return sql`("postas"."visibilidad" = 'publica' AND COALESCE("users"."visibilidad",'publico') = 'publico' AND ("postas"."grupo_id" IS NULL OR COALESCE("grupos"."visibilidad",'publico') = 'publico'))`;
 	}
 	const v = sql`${id}::uuid`;
@@ -49,9 +49,9 @@ export const visiblePara = (visor: Visor | string | null): SQL => {
 
 // Chequeo unitario para un recurso ya cargado (detalle, perfil, notificación).
 // recurso: { authorId, visibilidad, grupoId?, autorVisibilidad?, grupoVisibilidad?, esMiembro? }
-export const puedeVer = async (
-	visor: Visor | string | null,
-	recurso: {
+export const canSee = async (
+	viewer: Viewer | string | null,
+	resource: {
 		authorId: string;
 		visibilidad: string;
 		grupoId?: string | null;
@@ -60,76 +60,76 @@ export const puedeVer = async (
 		esMiembro?: boolean;
 	}
 ): Promise<boolean> => {
-	const id = visorId(visor);
-	if (esAdmin(visor)) return true;
-	if (id && id === recurso.authorId) return true;
-	const vis = recurso.visibilidad ?? 'publica';
-	if (vis === 'solo_yo') return false;
-	if (vis === 'grupo') {
-		if (!recurso.grupoId) return false;
-		if (recurso.esMiembro === true) return true;
-		if (recurso.esMiembro === false) return false;
+	const id = viewerId(viewer);
+	if (isAdmin(viewer)) return true;
+	if (id && id === resource.authorId) return true;
+	const visibilidad = resource.visibilidad ?? 'publica';
+	if (visibilidad === 'solo_yo') return false;
+	if (visibilidad === 'grupo') {
+		if (!resource.grupoId) return false;
+		if (resource.esMiembro === true) return true;
+		if (resource.esMiembro === false) return false;
 		if (!id) return false;
 		const { orm } = await import('../db.ts');
-		const { grupoMiembros } = await import('../schema.ts');
+		const { groupMembers } = await import('../schema.ts');
 		const { and, eq } = await import('drizzle-orm');
-		const filas = await orm()
-			.select({ id: grupoMiembros.id })
-			.from(grupoMiembros)
-			.where(and(eq(grupoMiembros.grupoId, recurso.grupoId), eq(grupoMiembros.userId, id), eq(grupoMiembros.estado, 'activo')))
+		const rows = await orm()
+			.select({ id: groupMembers.id })
+			.from(groupMembers)
+			.where(and(eq(groupMembers.groupId, resource.grupoId), eq(groupMembers.userId, id), eq(groupMembers.status, 'activo')))
 			.limit(1);
-		return Boolean(filas[0]);
+		return Boolean(rows[0]);
 	}
-	if (vis === 'publica') {
-		if ((recurso.autorVisibilidad ?? 'publico') === 'privado' && (!id || id !== recurso.authorId)) {
+	if (visibilidad === 'publica') {
+		if ((resource.autorVisibilidad ?? 'publico') === 'privado' && (!id || id !== resource.authorId)) {
 			// Perfil privado oculta hasta lo público salvo seguidores.
 			if (!id) return false;
-			return await esSeguidor(id, recurso.authorId);
+			return await isFollower(id, resource.authorId);
 		}
-		if (recurso.grupoId && (recurso.grupoVisibilidad ?? 'publico') === 'privado') {
+		if (resource.grupoId && (resource.grupoVisibilidad ?? 'publico') === 'privado') {
 			if (!id) return false;
 			const { orm } = await import('../db.ts');
-			const { grupoMiembros } = await import('../schema.ts');
+			const { groupMembers } = await import('../schema.ts');
 			const { and, eq } = await import('drizzle-orm');
-			const filas = await orm()
-				.select({ id: grupoMiembros.id })
-				.from(grupoMiembros)
-				.where(and(eq(grupoMiembros.grupoId, recurso.grupoId), eq(grupoMiembros.userId, id), eq(grupoMiembros.estado, 'activo')))
+			const rows = await orm()
+				.select({ id: groupMembers.id })
+				.from(groupMembers)
+				.where(and(eq(groupMembers.groupId, resource.grupoId), eq(groupMembers.userId, id), eq(groupMembers.status, 'activo')))
 				.limit(1);
-			return Boolean(filas[0]);
+			return Boolean(rows[0]);
 		}
 		return true;
 	}
 	if (!id) return false;
-	if (vis === 'seguidores') return await esSeguidor(id, recurso.authorId);
-	if (vis === 'cercanos') return await esCercano(id, recurso.authorId);
+	if (visibilidad === 'seguidores') return await isFollower(id, resource.authorId);
+	if (visibilidad === 'cercanos') return await isClose(id, resource.authorId);
 	return false;
 }
 
-export const esSeguidor = async (visorId: string, autorId: string): Promise<boolean> => {
-	if (visorId === autorId) return true;
+export const isFollower = async (viewerId: string, authorId: string): Promise<boolean> => {
+	if (viewerId === authorId) return true;
 	const { orm } = await import('../db.ts');
-	const { vinculos } = await import('../schema.ts');
+	const { links } = await import('../schema.ts');
 	const { and, eq } = await import('drizzle-orm');
-	const filas = await orm()
-		.select({ id: vinculos.id })
-		.from(vinculos)
-		.where(and(eq(vinculos.origenId, visorId), eq(vinculos.destinoId, autorId), eq(vinculos.tipo, 'sigue'), eq(vinculos.estado, 'aceptado')))
+	const rows = await orm()
+		.select({ id: links.id })
+		.from(links)
+		.where(and(eq(links.originId, viewerId), eq(links.destinationId, authorId), eq(links.type, 'sigue'), eq(links.status, 'aceptado')))
 		.limit(1);
-	return Boolean(filas[0]);
+	return Boolean(rows[0]);
 }
 
-export const esCercano = async (visorId: string, autorId: string): Promise<boolean> => {
-	if (visorId === autorId) return true;
+export const isClose = async (viewerId: string, authorId: string): Promise<boolean> => {
+	if (viewerId === authorId) return true;
 	const { orm } = await import('../db.ts');
-	const { vinculos } = await import('../schema.ts');
+	const { links } = await import('../schema.ts');
 	const { and, eq } = await import('drizzle-orm');
-	const filas = await orm()
-		.select({ id: vinculos.id })
-		.from(vinculos)
-		.where(and(eq(vinculos.origenId, visorId), eq(vinculos.destinoId, autorId), eq(vinculos.tipo, 'cercano')))
+	const rows = await orm()
+		.select({ id: links.id })
+		.from(links)
+		.where(and(eq(links.originId, viewerId), eq(links.destinationId, authorId), eq(links.type, 'cercano')))
 		.limit(1);
-	return Boolean(filas[0]);
+	return Boolean(rows[0]);
 }
 
 // Grupo privado: solo el nivel 'privado' pide solicitud al unirse; el resto
@@ -165,13 +165,13 @@ export const isGroupPost = (visibilidad: string | null | undefined): boolean => 
 }
 
 // Perfil visible: publico siempre; seguidores solo seguidores/autor/admin; privado solo autor/admin.
-export const perfilVisiblePara = async (visor: Visor | string | null, perfil: { id: string; visibilidad?: string | null }): Promise<boolean> => {
-	const id = visorId(visor);
-	if (esAdmin(visor)) return true;
-	if (id && id === perfil.id) return true;
-	const v = perfil.visibilidad ?? 'publico';
+export const profileVisibleTo = async (viewer: Viewer | string | null, profile: { id: string; visibilidad?: string | null }): Promise<boolean> => {
+	const id = viewerId(viewer);
+	if (isAdmin(viewer)) return true;
+	if (id && id === profile.id) return true;
+	const v = profile.visibilidad ?? 'publico';
 	if (v === 'publico') return true;
 	if (!id) return false;
 	if (v === 'privado') return false;
-	return await esSeguidor(id, perfil.id);
+	return await isFollower(id, profile.id);
 }

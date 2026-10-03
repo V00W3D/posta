@@ -7,11 +7,11 @@ import * as v from 'valibot';
 import { sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { UsernameSchema } from 'posta-shared';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { limitar } from '../../middleware/limits.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { limit } from '../../middleware/limits.ts';
 import { orm } from '../../../db.ts';
 import { users } from '../../../schema.ts';
-import { estadoDe, notificar, vincular } from './common.ts';
+import { followState, notify, vincular } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -26,7 +26,7 @@ export const FollowUserContract = {
 	method: 'POST',
 	summary: 'Follow a user (or request it when private).',
 	tags: ['social'],
-	guards: [exigirOrigen, requerirSesion, limitar('seguir')],
+	guards: [enforceOrigin, requireSession, limit('seguir')],
 	I: [{ from: 'params', schema: FollowParams }],
 	O: v.unknown(),
 	outcomes: {
@@ -48,13 +48,13 @@ export const followUser = defineEndpoint(FollowUserContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const username = String(ctx.params['username']);
-	const antes = await estadoDe(ctx.user.userId, username);
+	const antes = await followState(ctx.user.userId, username);
 	const r = await vincular(ctx.user.userId, username, 'sigue');
 	if (r.estado === 'sigue' && antes.estado !== 'sigue') {
 		try {
 			// El aviso es secundario: el vínculo ya quedó aunque esto falle.
 			const f = await orm().select({ id: users.id }).from(users).where(sql`lower(${users.username}) = lower(${username})`).limit(1);
-			if (f[0]) await notificar({ destinatario: f[0].id, tipo: 'seguidor_nuevo', actor: ctx.user.userId, agrupaClave: `seg:${f[0].id}` });
+			if (f[0]) await notify({ destinatario: f[0].id, type: 'seguidor_nuevo', actor: ctx.user.userId, agrupaClave: `seg:${f[0].id}` });
 		} catch { /* el vínculo ya quedó; el aviso es secundario */ }
 	}
 	const code = antes.estado === 'sigue' || (r.estado === 'pendiente' && antes.estado === 'pendiente') ? 200 : 201;

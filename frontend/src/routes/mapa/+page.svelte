@@ -18,8 +18,8 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 	import { worldApi, type Parcela } from '$lib/features/world/api';
 	import { session } from '$lib/stores/session.svelte';
 	import { puedeTraerDatosCuenta } from '$lib/features/world/tarjetaCuenta';
-	import { ERRORES } from '$lib/voz/mensajes';
-	import type { BusquedaMapa, ResultadoCaja } from '$lib/features/world/busquedaMapa';
+	import { ERRORES } from '$lib/voz/messages';
+	import type { BusquedaMapa, ResultadoCaja } from '$lib/features/world/mapSearch';
 	import CiudadFondo from '$lib/features/world/CiudadFondo.svelte';
 	import TarjetaCuenta from '$lib/features/world/TarjetaCuenta.svelte';
 	import PanelResultados from './PanelResultados.svelte';
@@ -249,7 +249,7 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 	{:else}
 			<div class="flex min-h-0 flex-1">
 				{#if hayBusqueda && !esCelular}
-					<div class="w-80 shrink-0 overflow-y-auto" aria-label="Zona de resultados">
+					<div class="w-80 shrink-0 overflow-y-auto" aria-label="Zone de resultados">
 						<PanelResultados
 							total={resultado?.n_postas ?? 0}
 							resultados={resultadosPanel}
@@ -291,7 +291,7 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 							/>
 						</div>
 					{/if}
-					<div class="absolute right-3 bottom-3 z-mapa-overlay" aria-label="Zona de controles">
+					<div class="absolute right-3 bottom-3 z-mapa-overlay" aria-label="Zone de controles">
 						<ControlesMapa
 							mostrarMiCubo={verMiCubo}
 							onzoom={(d) => { zoom = Math.min(2.5, Math.max(0.5, zoom + d * 0.2)); window.dispatchEvent(new CustomEvent('mapa:zoom', { detail: d })); }}

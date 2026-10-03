@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component CiudadFondo
 	 * @description Capa fina sobre camara/zoom/hitTest/dibujo/cacheFotos/cargaZonas:
@@ -9,21 +9,21 @@
 	 * @prop {boolean} explorable - Interactiva con pan/zoom/hit-test.
 	 * @prop {boolean} deriva - Deriva ambiente (feed).
 	 */
-	import { ISO_TH, ISO_TW, MANZANA, PALETA, isoProyecta, manzanaCaja } from '$lib/features/world/ciudad';
+	import { ISO_TH, ISO_TW, MANZANA, PALETA, isoProject, manzanaCaja } from '$lib/features/world/ciudad';
 	import { avanzarInercia, rectVisible } from '$lib/features/world/camara';
-	import { ZOOM_MAX, ZOOM_MIN, ZOOM_SIMPLE, aplicarZoom } from '$lib/features/world/zoom';
+	import { ZOOM_MAX, ZOOM_MIN, ZOOM_SIMPLE, applyZoom } from '$lib/features/world/zoom';
 	import { golpear, type CajaPantalla } from '$lib/features/world/hitTest';
 	import { geometriaCaja } from '$lib/features/world/dibujo';
 	import { areaClicCubo, dibujarCubo, opacidadCubo } from '$lib/features/world/cubo';
-	import { crearEstadoFotos } from '$lib/features/world/cacheFotos';
-	import { etiquetaCaja, lodDe, puedeFoto } from '$lib/features/world/caja';
+	import { crearEstadoFotos } from '$lib/features/world/photoCache';
+	import { etiquetaCaja, lodDe, canShowPhoto } from '$lib/features/world/caja';
 	import { entradasListaAccesible, vecinoEnDireccion, type Direccion } from '$lib/features/world/tecladoMapa';
 	import { DETALLE, THEME } from '$lib/design-system/tokens';
 	import { DURACIONES_MS, MAPA_MOV, quiereMovimientoReducido } from '$lib/design-system/movimiento';
 	import { FACTOR_DOBLE_TOQUE, esDobleToque, factorPellizco, pellizcoVale, type Toque } from '$lib/features/world/gestos';
 	import { CHUNK, DEBOUNCE_MS, cargarRect } from '$lib/features/world/cargaZonas';
 	import { worldApi, type Parcela } from '$lib/features/world/api';
-	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
+	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import { onMount } from 'svelte';
 	void CHUNK;
 
@@ -101,7 +101,7 @@
 	const fotos = new Map<string, HTMLImageElement>();
 	const fotoDe = (username: string, url: string | null | undefined, privada = false): HTMLImageElement | null => {
 		if (privada || !url) return null;
-		if (!puedeFoto({ username, n_postas: 0 }, lodDe(zoom), url)) return null;
+		if (!canShowPhoto({ username, n_postas: 0 }, lodDe(zoom), url)) return null;
 		if (!estadoFotos.puedePedir(username)) return null;
 		const vieja = fotos.get(username);
 		if (vieja) {
@@ -492,7 +492,7 @@
 			const cx = r.width / 2;
 			const cy = r.height / 2;
 			const d = (e as CustomEvent<number>).detail ?? 0;
-			const r2 = aplicarZoom(cam, zoom, cx, cy, Math.max(300, r.width), Math.max(240, r.height), d > 0 ? 1.25 : 0.8);
+			const r2 = applyZoom(cam, zoom, cx, cy, Math.max(300, r.width), Math.max(240, r.height), d > 0 ? 1.25 : 0.8);
 			cam = r2.cam;
 			zoom = r2.zoom;
 		};
@@ -545,7 +545,7 @@
 		if (esDobleToque(ultimoToque, ahora)) {
 			ultimoToque = null;
 			const r = lienzo.getBoundingClientRect();
-			aplicarZoomLocal(ahora.x - r.left, ahora.y - r.top, FACTOR_DOBLE_TOQUE);
+			applyZoomLocal(ahora.x - r.left, ahora.y - r.top, FACTOR_DOBLE_TOQUE);
 			return;
 		}
 		ultimoToque = ahora;
@@ -616,7 +616,7 @@
 			const d = Math.hypot(a.x - b.x, a.y - b.y);
 			const r = lienzo.getBoundingClientRect();
 			if (pellizcoVale(pellizcoDist, d)) {
-				aplicarZoomLocal((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, factorPellizco(pellizcoDist, d));
+				applyZoomLocal((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, factorPellizco(pellizcoDist, d));
 				pellizcoDist = d;
 			}
 			return;
@@ -696,25 +696,25 @@
 			return;
 		} else if (e.key === '+' || e.key === '=') {
 			const r = lienzo?.getBoundingClientRect();
-			aplicarZoomLocal((r?.width ?? 300) / 2, (r?.height ?? 240) / 2, 1.15);
+			applyZoomLocal((r?.width ?? 300) / 2, (r?.height ?? 240) / 2, 1.15);
 			e.preventDefault();
 		} else if (e.key === '-') {
 			const r = lienzo?.getBoundingClientRect();
-			aplicarZoomLocal((r?.width ?? 300) / 2, (r?.height ?? 240) / 2, 1 / 1.15);
+			applyZoomLocal((r?.width ?? 300) / 2, (r?.height ?? 240) / 2, 1 / 1.15);
 			e.preventDefault();
 		}
 	}
 
-	const aplicarZoomLocal = (cursorX: number, cursorY: number, factor: number) => {
+	const applyZoomLocal = (cursorX: number, cursorY: number, factor: number) => {
 		const r = lienzo?.getBoundingClientRect();
 		const W = r?.width ?? 300;
 		const H = r?.height ?? 240;
 		const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 		const meta = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom * factor));
 		if (meta === zoom) return;
-		const antes = aplicarZoom(cam, zoom, cursorX, cursorY, W, H, 1);
-		void antes;
-		const res = aplicarZoom(cam, zoom, cursorX, cursorY, W, H, factor);
+		const before = applyZoom(cam, zoom, cursorX, cursorY, W, H, 1);
+		void before;
+		const res = applyZoom(cam, zoom, cursorX, cursorY, W, H, factor);
 		if (reduce) {
 			zoom = res.zoom;
 			cam = res.cam;
@@ -727,7 +727,7 @@
 			const t = Math.min(1, (ahora - t0) / DURACIONES_MS.zoomMapa);
 			const z = desde + (res.zoom - desde) * t;
 			zoom = z;
-			const inv = aplicarZoom(camDesde, desde, cursorX, cursorY, W, H, z / desde);
+			const inv = applyZoom(camDesde, desde, cursorX, cursorY, W, H, z / desde);
 			cam = inv.cam;
 			if (t < 1) requestAnimationFrame(paso);
 		};
@@ -749,7 +749,7 @@
 			if (!zoomPendiente) return;
 			const { cursorX, cursorY, factor } = zoomPendiente;
 			zoomPendiente = null;
-			aplicarZoomLocal(cursorX, cursorY, factor);
+			applyZoomLocal(cursorX, cursorY, factor);
 		});
 	}
 </script>

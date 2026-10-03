@@ -5,7 +5,7 @@ RESPONSIBILITY: Layout del feed: masthead, tabs+orden, tablón masonry 2×360px,
 MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserva el scroll
 -->
 <script lang="ts">
-	import { caida } from '$lib/voz/mensajes';
+	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component Page
 	 * @description Feed UI-07: AI título+regla, AC Todo·Siguiendo+orden, AD
@@ -20,16 +20,16 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 	import { worldApi } from '$lib/features/world/api';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
-	import { categorias } from '$lib/stores/categorias.svelte';
-	import { zonas } from '$lib/stores/zonas.svelte';
+	import { categorias } from '$lib/stores/categories.svelte';
+	import { zonas } from '$lib/stores/zones.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
-	import TiendaCard from '$lib/features/world/TiendaCard.svelte';
-	import PostaForm from '$lib/features/postas/PostaForm.svelte';
+	import TiendaCard from '$lib/features/world/StoreCard.svelte';
+	import PostaForm from '$lib/features/posts/PostaForm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
-	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
-	import Icono from '$lib/design-system/primitives/Icono.svelte';
-	import type { Posta } from '$lib/domain/posta';
+	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import type { Post } from '$lib/domain/post';
 	import type { Parcela } from '$lib/features/world/api';
 	import { buildFeedQuery, consumirScroll, contarFiltros, guardarScroll, parseFeedQuery, zonasActivas } from './filtros';
 
@@ -37,7 +37,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 	// Tienda: vista compacta de ventas+servicios (grilla densa).
 	const TIENDA_CATS = ['venta_oferta', 'servicio'];
 
-	let feed: Posta[] = $state([]);
+	let feed: Post[] = $state([]);
 	let cargando = $state(true);
 	let trayendoMas = $state(false);
 	let hayMas = $state(true);
@@ -45,7 +45,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 	let formAbierto = $state(false);
 	let hojaFiltros = $state(false);
 	let mostrarArriba = $state(false);
-	let nuevas = $state<Posta[]>([]);
+	let nuevas = $state<Post[]>([]);
 	let sugeridas: Parcela[] = $state([]);
 	let ultimoId: string | null = $state(null);
 	let centinela: HTMLDivElement | null = $state(null);
@@ -306,7 +306,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 						class="min-h-[44px] rounded-full bg-ink-900 px-4 font-bold text-white shadow"
 						aria-live="polite"
 					>
-						<Icono nombre="ArrowUp" /> {nuevas.length} {nuevas.length === 1 ? 'posta nueva' : 'postas nuevas'}
+						<Icon nombre="ArrowUp" /> {nuevas.length} {nuevas.length === 1 ? 'posta nueva' : 'postas nuevas'}
 					</button>
 				</div>
 			{/if}
@@ -318,7 +318,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 				</div>
 			{:else if fq.origen === 'siguiendo' && !session.getAutenticado()}
 				<div class="border border-ink-300 bg-paper-raised p-8 text-center">
-					<Icono nombre="Lock" tamano={24} />
+					<Icon nombre="Lock" tamano={24} />
 					<p class="mt-2 font-display text-lg font-bold text-ink-900">Ingresá para ver lo de tu gente.</p>
 					<div class="mt-4 flex justify-center">
 						<Button variant="brand" onclick={() => goto('/login?redirect=/feed?origen=siguiendo')}>Ingresar</Button>
@@ -440,7 +440,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 						</div>
 					</div>
 					<label class="flex flex-col gap-1 text-body font-bold text-ink-900">
-						Zona
+						Zone
 						<input type="search" name="zona" value={fq.zona} list="zonas-feed" placeholder="Buscar zona…" class="min-h-[44px] border border-ink-300 bg-paper px-3 font-normal" />
 						<datalist id="zonas-feed">
 							{#each zonas.getList() as z (z.code)}<option value={z.code}>{z.name}</option>{/each}
@@ -502,7 +502,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 			}}
 		>
 			<label class="flex flex-col gap-1 font-bold">Buscar<input type="search" name="q" value={fq.q} class="min-h-[44px] border border-ink-300 px-3 font-normal" /></label>
-			<label class="flex flex-col gap-1 font-bold">Zona<input type="search" name="zona" value={fq.zona} class="min-h-[44px] border border-ink-300 px-3 font-normal" /></label>
+			<label class="flex flex-col gap-1 font-bold">Zone<input type="search" name="zona" value={fq.zona} class="min-h-[44px] border border-ink-300 px-3 font-normal" /></label>
 			<div class="flex flex-wrap gap-1">
 				{#each categorias.getList() as c (c.slug)}
 					<button type="button" aria-pressed={fq.cats.includes(c.slug) ? 'true' : 'false'} onclick={() => toggleCat(c.slug)} class="min-h-[44px] border px-2 {fq.cats.includes(c.slug) ? 'border-ink-900 bg-ink-900 text-white' : 'border-ink-300'}">{c.label_es}</button>
@@ -525,7 +525,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 			aria-label="Volver arriba"
 			onclick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
 			class="fixed right-4 bottom-20 z-mapa-overlay flex h-11 w-11 items-center justify-center rounded-full bg-ink-900 text-xl font-black text-white shadow-lg lg:bottom-6"
-		><Icono nombre="ArrowUp" /></button
+		><Icon nombre="ArrowUp" /></button
 		>
 	{/if}
 </div>

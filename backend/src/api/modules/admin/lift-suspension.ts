@@ -5,8 +5,8 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { exigirOrigen, ipDe, requerirRol } from '../../middleware/auth.ts';
-import { levantarSuspension } from './common.ts';
+import { enforceOrigin, ipOf, requireRole } from '../../middleware/auth.ts';
+import { liftUserSuspension } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -21,7 +21,7 @@ export const LiftSuspensionContract = {
 	method: 'POST',
 	summary: 'Lift a suspension before its term (admin).',
 	tags: ['admin'],
-	guards: [exigirOrigen, requerirRol('admin')],
+	guards: [enforceOrigin, requireRole('admin')],
 	I: [{ from: 'body', schema: LevantarBody }],
 	O: v.unknown(),
 	outcomes: {
@@ -41,5 +41,5 @@ export const LiftSuspensionContract = {
 export const liftSuspension = defineEndpoint(LiftSuspensionContract, async (ctx, c) => {
 	// Admin guard ran before: without an admin this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return levantarSuspension(ctx.user.userId, ipDe(c), String(ctx.body['user_id']));
+	return liftUserSuspension(ctx.user.userId, ipOf(c), String(ctx.body['user_id']));
 });

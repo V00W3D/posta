@@ -6,8 +6,8 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { UsernameSchema } from 'posta-shared';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
-import { bloquear } from './common.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
+import { block } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -19,7 +19,7 @@ export const BlockUserContract = {
 	method: 'POST',
 	summary: 'Block a user.',
 	tags: ['social'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ username: UsernameSchema }) }],
 	O: v.unknown(),
 	outcomes: { 200: 'Bloqueado', 401: 'Sin sesión', 404: 'No encontrado' },
@@ -33,6 +33,6 @@ export const BlockUserContract = {
 export const blockUser = defineEndpoint(BlockUserContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	await bloquear(ctx.user.userId, String(ctx.params['username']));
+	await block(ctx.user.userId, String(ctx.params['username']));
 	return { estado: 'bloqueado' };
 });

@@ -1,12 +1,12 @@
 // TYPE: Functional
-// ROLE: Endpoint GET /notificaciones/contador (unread count).
+// ROLE: Endpoint GET /notifications/contador (unread count).
 // RESPONSIBILITY: Declaring its own contract and counting via the service.
 // MAIN OPERATION: getUnreadCount is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { requerirSesion } from '../../middleware/auth.ts';
-import { contarSinLeer } from './common.ts';
+import { requireSession } from '../../middleware/auth.ts';
+import { countUnread } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
@@ -18,7 +18,7 @@ export const GetUnreadCountContract = {
 	method: 'GET',
 	summary: 'Count my unread notifications.',
 	tags: ['social'],
-	guards: [requerirSesion],
+	guards: [requireSession],
 	I: [],
 	O: v.unknown(),
 	outcomes: { 200: 'OK', 401: 'Sin sesión' },
@@ -26,11 +26,11 @@ export const GetUnreadCountContract = {
 } satisfies Contract;
 
 /**
- * Ready Hono app answering GET /notificaciones/contador.
+ * Ready Hono app answering GET /notifications/contador.
  * Mount it with `app.route('/', getUnreadCount)`.
  */
 export const getUnreadCount = defineEndpoint(GetUnreadCountContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	return { sin_leer: await contarSinLeer(ctx.user.userId) };
+	return { sin_leer: await countUnread(ctx.user.userId) };
 });

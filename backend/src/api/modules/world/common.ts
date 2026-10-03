@@ -6,42 +6,42 @@
 import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import {
-	ATRIBUTO_LIMITS,
-	CUENTA_LIMITS,
-	esErrorCampo,
-	errorCampo,
-	chequearBio,
-	chequearClaveMapa,
-	chequearFoto,
-	ValorAtributoSchema,
-	type Atributo
+	ATTRIBUTE_LIMITS,
+	ACCOUNT_LIMITS,
+	isFieldError,
+	fieldError,
+	checkBio,
+	checkMapKey,
+	checkPhoto,
+	AttributeValueSchema,
+	type Attribute
 } from 'posta-shared';
 import * as v from 'valibot';
 import { orm, type Db } from '../../../db.ts';
-import { grupoMiembros, grupos, parcelas, postas, roles, userAtributos, userNames, users } from '../../../schema.ts';
-import { vigente } from '../postas/common.ts';
-import { visiblesPorGrupo } from '../grupos/common.ts';
-import { marcarUsoMedio } from '../medios/common.ts';
+import { groupMembers, groups, plots, posts, roles, userAttributes, userNames, users } from '../../../schema.ts';
+import { vigente } from '../posts/common.ts';
+import { visibleAttributesByGroup } from '../groups/common.ts';
+import { markMediaUsage } from '../media/common.ts';
 
 
-export type FieldDef = { column: 'fotoUrl' | 'bio'; bodyKey: string; respKey: string; check: (raw: unknown) => string | null };
+export type FieldDef = { column: 'photoUrl' | 'bio'; bodyKey: string; respKey: string; check: (raw: unknown) => string | null };
 
 /** Shared city read: optional viewer, full city or rectangle (max 400 cells). */
 export const runPlots = async (raw: Record<string, string | undefined>, viewer: string | null): Promise<unknown> => {
 	const texto = (raw['q'] ?? '').trim() || undefined;
 	const dados = [raw['x0'], raw['y0'], raw['x1'], raw['y1']].filter((n) => n !== undefined);
-	if (dados.length === 0) return ciudad(texto, viewer);
+	if (dados.length === 0) return city(texto, viewer);
 	if (dados.length !== 4)
 		throw new HTTPException(400, { message: 'Datos inválidos: rectangulo: x0, y0, x1, y1 requeridos', cause: { field: 'rectangulo' } });
 	const nums = [raw['x0'], raw['y0'], raw['x1'], raw['y1']].map((n) => Number(n));
 	if (nums.some((n) => !Number.isInteger(n)))
 		throw new HTTPException(400, { message: 'Datos inválidos: rectangulo: coordenadas enteras requeridas', cause: { field: 'rectangulo' } });
-	return ciudadPorRectangulo(nums[0]!, nums[1]!, nums[2]!, nums[3]!, texto, viewer);
+	return cityByRectangle(nums[0]!, nums[1]!, nums[2]!, nums[3]!, texto, viewer);
 };
 
 /** Shared upsert: creates or updates one owner pair. */
 export const runUpsert = async (userId: string, key: string, body: Record<string, unknown>): Promise<unknown> =>
-	guardarAtributo(userId, key, body as { valor?: unknown; visible?: unknown });
+	saveAttribute(userId, key, body as { valor?: unknown; visible?: unknown });
 
 /** Shared field write: validates, clears on empty, marks own-media usage for photos. */
 export const runSaveField = async (userId: string, def: FieldDef, raw: unknown): Promise<Record<string, string | null>> => {
@@ -49,14 +49,14 @@ export const runSaveField = async (userId: string, def: FieldDef, raw: unknown):
 	try {
 		value = def.check(raw);
 	} catch (e) {
-		if (esErrorCampo(e)) campo400(e);
+		if (isFieldError(e)) field400(e);
 		throw e;
 	}
 	await orm().update(users).set({ [def.column]: value } as Partial<typeof users.$inferInsert>).where(eq(users.id, userId));
-	if (def.column === 'fotoUrl' && value) {
-		const m = /^https?:\/\/[^/]+(\/medios\/[0-9a-f-]{36})/i.exec(value) ?? /^(\/medios\/[0-9a-f-]{36})/i.exec(value);
+	if (def.column === 'photoUrl' && value) {
+		const m = /^https?:\/\/[^/]+(\/media\/[0-9a-f-]{36})/i.exec(value) ?? /^(\/media\/[0-9a-f-]{36})/i.exec(value);
 		if (m) {
-			await marcarUsoMedio(m[1]!.split('?')[0]!.split('/').pop()!, `perfil:${userId}`);
+			await markMediaUsage(m[1]!.split('?')[0]!.split('/').pop()!, `perfil:${userId}`);
 		}
 	}
 	return { [def.respKey]: value };
@@ -68,21 +68,22 @@ export const runReadField = async (userId: string, def: FieldDef): Promise<Recor
 	return { [def.respKey]: (u[0] as Record<string, string | null> | undefined)?.[def.column] ?? null };
 };
 
-export const photoDef: FieldDef = { column: 'fotoUrl', bodyKey: 'foto_url', respKey: 'foto_url', check: chequearFoto };
-export const bioDef: FieldDef = { column: 'bio', bodyKey: 'bio', respKey: 'bio', check: chequearBio };
+export const photoDef: FieldDef = { column: 'photoUrl', bodyKey: 'foto_url', respKey: 'foto_url', check: checkPhoto };
+export const bioDef: FieldDef = { column: 'bio', bodyKey: 'bio', respKey: 'bio', check: checkBio };
 // Claves libres, visibilidad por dato, filtros solo en mapa (decisión del dueño):
 // la clave se guarda normalizada (trim + minúsculas) para agrupar "Guiso"/"guiso".
 
 // Claves reservadas de empresa (PERF-04): rubro, dirección, horario y
 // contacto solo valen si tipo_cuenta = empresa (400 si no). Sin columnas
 // nuevas: viven como atributos. PENDIENTE: una empresa no puede pasar a
-// persona con postas de venta publicadas (sin decidir).
-export const CLAVES_EMPRESA = ['rubro', 'direccion', 'horario', 'contacto'] as const;
-export type { Atributo };
+// persona con posts de venta publicadas (sin decidir).
+export const BUSINESS_KEYS = ['rubro', 'direccion', 'horario', 'contacto'] as const;
+// Wire: Attribute mirrors posta-shared (external contract, kept as-is).
+export type { Attribute };
 
-/** Mapea ErrorCampo del esquema compartido a 400 con el formato del borde. */
-export const campo400 = (e: unknown): never => {
-	if (esErrorCampo(e)) throw new HTTPException(400, { message: `Datos inválidos: ${e.campo}: ${e.message}` });
+/** Mapea FieldError del esquema compartido a 400 con el formato del borde. */
+export const field400 = (e: unknown): never => {
+	if (isFieldError(e)) throw new HTTPException(400, { message: `Datos inválidos: ${e.campo}: ${e.message}` });
 	throw e;
 }
 
@@ -91,17 +92,17 @@ export const campo400 = (e: unknown): never => {
 // Propósito: valida el set y rechaza claves de empresa en cuentas persona.
 // Falla con 400 si el set trae rubro/dirección/horario/contacto y la
 // cuenta no es empresa; si falla, nada se persiste (transacción).
-export const reemplazarAtributos = async (userId: string, items: Atributo[]): Promise<Atributo[]> => {
+export const replaceAttributeSet = async (userId: string, items: Attribute[]): Promise<Attribute[]> => {
 	const db = orm();
-	const me = await db.select({ tipo: users.tipoCuenta }).from(users).where(eq(users.id, userId)).limit(1);
+	const me = await db.select({ tipo: users.accountType }).from(users).where(eq(users.id, userId)).limit(1);
 	const tipo = (me[0]?.tipo as string | undefined) ?? 'persona';
-	const reservada = items.find((a) => (CLAVES_EMPRESA as readonly string[]).includes(a.clave) || a.clave === 'dirección');
+	const reservada = items.find((a) => (BUSINESS_KEYS as readonly string[]).includes(a.clave) || a.clave === 'dirección');
 	if (reservada && tipo !== 'empresa')
 		throw new HTTPException(400, { message: `Datos inválidos: atributos: la clave '${reservada.clave}' es solo para cuentas empresa` });
 	await db.transaction(async (t) => {
-		await t.delete(userAtributos).where(eq(userAtributos.userId, userId));
+		await t.delete(userAttributes).where(eq(userAttributes.userId, userId));
 		if (items.length > 0)
-			await t.insert(userAtributos).values(items.map((a) => ({ userId, ...a })));
+			await t.insert(userAttributes).values(items.map((a) => ({ userId, key: a.clave, value: a.valor, visible: a.visible })));
 	});
 	return items;
 }
@@ -112,150 +113,150 @@ export const reemplazarAtributos = async (userId: string, items: Atributo[]): Pr
 // cuenta persona; si falla, nada se persiste.
 // Propósito: valida clave+valor+visibilidad y persiste el par normalizado.
 // Falla con 400 ante dato inválido; si falla, nada se persiste.
-export const guardarAtributo = async (
+export const saveAttribute = async (
 	userId: string,
 	claveCruda: unknown,
 	raw: { valor?: unknown; visible?: unknown }
-): Promise<Atributo> => {
+): Promise<Attribute> => {
 	// `!`: campo400 no retorna nunca (lanza 400 o relanza); la
 	// const-flecha pierde el estrechamiento `never` de `function`.
 	let clave!: string;
 	try {
-		if (typeof claveCruda !== 'string') throw errorCampo('clave', 'de 1 a 30 caracteres');
-		clave = chequearClaveMapa(claveCruda);
+		if (typeof claveCruda !== 'string') throw fieldError('clave', 'de 1 a 30 caracteres');
+		clave = checkMapKey(claveCruda);
 	} catch (e) {
-		campo400(e);
+		field400(e);
 	}
 	if (typeof raw.valor !== 'string')
 		throw new HTTPException(400, { message: 'Datos inválidos: valor: texto requerido' });
 	const valor = raw.valor.trim();
-	const rv = v.safeParse(ValorAtributoSchema, valor);
+	const rv = v.safeParse(AttributeValueSchema, valor);
 	if (!rv.success)
 		throw new HTTPException(400, { message: `Datos inválidos: valor: ${rv.issues[0]?.message ?? 'valor inválido'}` });
 	if (raw.visible !== undefined && typeof raw.visible !== 'boolean')
 		throw new HTTPException(400, { message: 'Datos inválidos: visible: booleano requerido' });
 	const visible = (raw.visible as boolean | undefined) ?? true;
 	const db = orm();
-	const me = await db.select({ tipo: users.tipoCuenta }).from(users).where(eq(users.id, userId)).limit(1);
+	const me = await db.select({ tipo: users.accountType }).from(users).where(eq(users.id, userId)).limit(1);
 	const tipo = (me[0]?.tipo as string | undefined) ?? 'persona';
-	if ((CLAVES_EMPRESA as readonly string[]).includes(clave!) || clave! === 'dirección')
+	if ((BUSINESS_KEYS as readonly string[]).includes(clave!) || clave! === 'dirección')
 		if (tipo !== 'empresa')
-			throw new HTTPException(400, { message: `Datos inválidos: atributos: la clave '${clave}' es solo para cuentas empresa` });
-	const existentes = await db.select({ clave: userAtributos.clave }).from(userAtributos).where(eq(userAtributos.userId, userId));
-	if (!existentes.some((f) => f.clave === clave) && existentes.length >= ATRIBUTO_LIMITS.set.max)
-		throw new HTTPException(400, { message: `Datos inválidos: atributos: máximo ${ATRIBUTO_LIMITS.set.max} por usuario` });
+			throw new HTTPException(400, { message: `Datos inválidos: atributos: la clave '${ clave}' es solo para cuentas empresa` });
+	const existentes = await db.select({ clave: userAttributes.key }).from(userAttributes).where(eq(userAttributes.userId, userId));
+	if (!existentes.some((f) => f.clave === clave) && existentes.length >= ATTRIBUTE_LIMITS.set.max)
+		throw new HTTPException(400, { message: `Datos inválidos: atributos: máximo ${ATTRIBUTE_LIMITS.set.max} por usuario` });
 	const ya = existentes.some((f) => f.clave === clave);
 	if (ya)
-		await db.update(userAtributos).set({ valor, visible }).where(and(eq(userAtributos.userId, userId), eq(userAtributos.clave, clave!)));
-	else await db.insert(userAtributos).values({ userId, clave: clave!, valor, visible });
+		await db.update(userAttributes).set({ value: valor, visible }).where(and(eq(userAttributes.userId, userId), eq(userAttributes.key, clave!)));
+	else await db.insert(userAttributes).values({ userId, key: clave!, value: valor, visible });
 	return { clave: clave!, valor, visible };
 }
 
 // PERF-04: baja idempotente por clave (inexistente → 200 sin error).
 // Propósito: quitar un par sin que repetir el borrado falle.
 // Falla con 400 si la clave es inválida; nunca con 404.
-export const quitarAtributo = async (userId: string, claveCruda: unknown): Promise<{ ok: true }> => {
+export const removeAttribute = async (userId: string, claveCruda: unknown): Promise<{ ok: true }> => {
 	let clave: string;
 	try {
-		if (typeof claveCruda !== 'string') throw errorCampo('clave', 'de 1 a 30 caracteres');
-		clave = chequearClaveMapa(claveCruda);
+		if (typeof claveCruda !== 'string') throw fieldError('clave', 'de 1 a 30 caracteres');
+		clave = checkMapKey(claveCruda);
 	} catch (e) {
-		campo400(e);
+		field400(e);
 	}
-	await orm().delete(userAtributos).where(and(eq(userAtributos.userId, userId), eq(userAtributos.clave, clave!)));
+	await orm().delete(userAttributes).where(and(eq(userAttributes.userId, userId), eq(userAttributes.key, clave!)));
 	return { ok: true };
 }
 
 // PERF-05: cambia solo el flag visible de un atributo propio (inexistente → 404).
 // Propósito: ocultar/mostrar sin reenviar el valor.
 // Falla con 404 si la clave no existe; con 400 si visible no es booleano.
-export const cambiarVisibilidadAtributo = async (
+export const changeAttributeVisibility = async (
 	userId: string,
 	claveCruda: unknown,
 	visible: unknown
-): Promise<Atributo> => {
+): Promise<Attribute> => {
 	let clave: string;
 	try {
-		if (typeof claveCruda !== 'string') throw errorCampo('clave', 'de 1 a 30 caracteres');
-		clave = chequearClaveMapa(claveCruda);
+		if (typeof claveCruda !== 'string') throw fieldError('clave', 'de 1 a 30 caracteres');
+		clave = checkMapKey(claveCruda);
 	} catch (e) {
-		campo400(e);
+		field400(e);
 	}
 	if (typeof visible !== 'boolean')
 		throw new HTTPException(400, { message: 'Datos inválidos: visible: booleano requerido' });
 	const filas = await orm()
-		.select({ clave: userAtributos.clave, valor: userAtributos.valor })
-		.from(userAtributos)
-		.where(and(eq(userAtributos.userId, userId), eq(userAtributos.clave, clave!)))
+		.select({ clave: userAttributes.key, valor: userAttributes.value })
+		.from(userAttributes)
+		.where(and(eq(userAttributes.userId, userId), eq(userAttributes.key, clave!)))
 		.limit(1);
 	const ya = filas[0];
 	if (!ya) throw new HTTPException(404, { message: 'No encontrado' });
-	await orm().update(userAtributos).set({ visible }).where(and(eq(userAtributos.userId, userId), eq(userAtributos.clave, clave!)));
+	await orm().update(userAttributes).set({ visible }).where(and(eq(userAttributes.userId, userId), eq(userAttributes.key, clave!)));
 	return { clave: clave!, valor: ya.valor, visible };
 }
 
 /** Atributos del dueño (todos, incluidos privados), ordenados por clave. */
-export const atributosPropios = async (userId: string): Promise<Atributo[]> => {
+export const ownAttributes = async (userId: string): Promise<Attribute[]> => {
 	const filas = await orm()
-		.select({ clave: userAtributos.clave, valor: userAtributos.valor, visible: userAtributos.visible })
-		.from(userAtributos)
-		.where(eq(userAtributos.userId, userId))
-		.orderBy(userAtributos.clave);
+		.select({ clave: userAttributes.key, valor: userAttributes.value, visible: userAttributes.visible })
+		.from(userAttributes)
+		.where(eq(userAttributes.userId, userId))
+		.orderBy(userAttributes.key);
 	return filas;
 }
 
 /** Atributos públicos de un username (solo visibles; case-insensitive); inexistente o borrado → 404. */
-export const atributosPublicos = async (username: string): Promise<Atributo[]> => {
+export const publicAttributes = async (username: string): Promise<Attribute[]> => {
 	const u = await orm().select({ id: users.id }).from(users).where(sql`lower(${users.username}) = lower(${username}) AND ${users.deleted} = false`).limit(1);
 	const row = u[0];
 	if (!row) throw new HTTPException(404, { message: 'No encontrado' });
 	return orm()
-		.select({ clave: userAtributos.clave, valor: userAtributos.valor, visible: userAtributos.visible })
-		.from(userAtributos)
-		.where(and(eq(userAtributos.userId, row.id), eq(userAtributos.visible, true)))
-		.orderBy(userAtributos.clave);
+		.select({ clave: userAttributes.key, valor: userAttributes.value, visible: userAttributes.visible })
+		.from(userAttributes)
+		.where(and(eq(userAttributes.userId, row.id), eq(userAttributes.visible, true)))
+		.orderBy(userAttributes.key);
 }
 
-/** Claves distintas con conteo de parcelas que la muestran (solo visibles). */
-export const clavesDelMapa = async (): Promise<Array<{ clave: string; terrenos: number }>> => {
+/** Claves distintas con conteo de plots que la muestran (solo visibles). */
+export const mapKeysList = async (): Promise<Array<{ clave: string; terrenos: number }>> => {
 	const filas = await orm()
-		.select({ clave: userAtributos.clave, terrenos: sql<string>`COUNT(DISTINCT ${userAtributos.userId})`.as('terrenos') })
-		.from(userAtributos)
-		.innerJoin(users, eq(users.id, userAtributos.userId))
-		.where(and(eq(userAtributos.visible, true), eq(users.deleted, false)))
-		.groupBy(userAtributos.clave)
-		.orderBy(userAtributos.clave);
+		.select({ clave: userAttributes.key, terrenos: sql<string>`COUNT(DISTINCT ${userAttributes.userId})`.as('terrenos') })
+		.from(userAttributes)
+		.innerJoin(users, eq(users.id, userAttributes.userId))
+		.where(and(eq(userAttributes.visible, true), eq(users.deleted, false)))
+		.groupBy(userAttributes.key)
+		.orderBy(userAttributes.key);
 	return filas.map((f) => ({ clave: f.clave, terrenos: Number(f.terrenos) }));
 }
 
-/** Valores con conteo de parcelas para una clave (solo visibles; métricas y chips del filtro). */
-export const valoresDelMapa = async (clave: string): Promise<Array<{ valor: string; terrenos: number }>> => {
+/** Valores con conteo de plots para una clave (solo visibles; métricas y chips del filtro). */
+export const mapValuesList = async (clave: string): Promise<Array<{ valor: string; terrenos: number }>> => {
 	// `!`: ver arriba, campo400 no retorna nunca.
 	let c!: string;
 	try {
-		c = chequearClaveMapa(clave);
+		c = checkMapKey(clave);
 	} catch (e) {
-		campo400(e);
+		field400(e);
 	}
 	const filas = await orm()
-		.select({ valor: userAtributos.valor, terrenos: sql<string>`COUNT(DISTINCT ${userAtributos.userId})`.as('terrenos') })
-		.from(userAtributos)
-		.innerJoin(users, eq(users.id, userAtributos.userId))
-		.where(and(eq(userAtributos.clave, c), eq(userAtributos.visible, true), eq(users.deleted, false)))
-		.groupBy(userAtributos.valor)
-		.orderBy(userAtributos.valor);
+		.select({ valor: userAttributes.value, terrenos: sql<string>`COUNT(DISTINCT ${userAttributes.userId})`.as('terrenos') })
+		.from(userAttributes)
+		.innerJoin(users, eq(users.id, userAttributes.userId))
+		.where(and(eq(userAttributes.key, c), eq(userAttributes.visible, true), eq(users.deleted, false)))
+		.groupBy(userAttributes.value)
+		.orderBy(userAttributes.value);
 	return filas.map((f) => ({ valor: f.valor, terrenos: Number(f.terrenos) }));
 }
 
-/** Visibles por usuario para el mapa: userId → [{clave, valor}]. */
-export const visiblesPorUsuario = async (userIds: string[]): Promise<Map<string, Atributo[]>> => {
-	const por = new Map<string, Atributo[]>();
+/** Visibles por usuario para el mapa: userId → [{ clave, valor}]. */
+export const visibleAttributesByUser = async (userIds: string[]): Promise<Map<string, Attribute[]>> => {
+	const por = new Map<string, Attribute[]>();
 	if (userIds.length === 0) return por;
 	const filas = await orm()
-		.select({ userId: userAtributos.userId, clave: userAtributos.clave, valor: userAtributos.valor })
-		.from(userAtributos)
-		.where(and(eq(userAtributos.visible, true), sql`${userAtributos.userId} IN (${sql.join(userIds.map((id) => sql`${id}::uuid`), sql`, `)})`))
-		.orderBy(userAtributos.clave);
+		.select({ userId: userAttributes.userId, clave: userAttributes.key, valor: userAttributes.value })
+		.from(userAttributes)
+		.where(and(eq(userAttributes.visible, true), sql`${userAttributes.userId} IN (${sql.join(userIds.map((id) => sql`${id}::uuid`), sql`, `)})`))
+		.orderBy(userAttributes.key);
 	for (const f of filas) {
 		const l = por.get(f.userId) ?? [];
 		l.push({ clave: f.clave, valor: f.valor, visible: true });
@@ -266,10 +267,10 @@ export const visiblesPorUsuario = async (userIds: string[]): Promise<Map<string,
 
 // Propósito: primera celda libre en espiral cuadrada desde (0,0), con bloqueo
 // de transacción. El pg_advisory_xact_lock serializa altas concurrentes dentro
-// de la transacción de alta (register/grupos); el UNIQUE (x,y) es la red de
+// de la transacción de alta (register/groups); el UNIQUE (x,y) es la red de
 // seguridad ante carreras. Las celdas liberadas (estado != 'ocupada') se
 // reutilizan por ser las primeras libres de la espiral. Nunca se mueve a nadie.
-const crearEspiral = (): { siguiente: () => { x: number; y: number } } => {
+const createSpiral = (): { siguiente: () => { x: number; y: number } } => {
 	let x = 0;
 	let y = 0;
 	let paso = 1;
@@ -294,7 +295,7 @@ const crearEspiral = (): { siguiente: () => { x: number; y: number } } => {
 	return { siguiente };
 };
 
-export const asignarParcela = async (
+export const assignPlot = async (
 	t: Omit<Db, 'transaction'> | Db,
 	ocupanteId: string,
 	ocupanteTipo = 'usuario'
@@ -305,16 +306,16 @@ export const asignarParcela = async (
 		// Todas las filas (ocupadas y reservadas): una reservada sigue
 		// ocupando su (x,y) hasta que MAPA-02 la libere; reutilizarla
 		// sería robar la gracia de 30 días. Solo una celda sin fila es libre.
-		const ocupadas = await t.select({ x: parcelas.x, y: parcelas.y }).from(parcelas);
+		const ocupadas = await t.select({ x: plots.x, y: plots.y }).from(plots);
 		const vistas = new Set(ocupadas.map((c) => `${c.x},${c.y}`));
 		let celda = { x: 0, y: 0 };
-		const it = crearEspiral();
+		const it = createSpiral();
 		for (;;) {
 			const c = it.siguiente();
 			if (!vistas.has(`${c.x},${c.y}`)) { celda = c; break; }
 		}
 		try {
-			await t.insert(parcelas).values({ x: celda.x, y: celda.y, ocupanteTipo, ocupanteId, estado: 'ocupada' });
+			await t.insert(plots).values({ x: celda.x, y: celda.y, occupantType: ocupanteTipo, occupantId: ocupanteId, status: 'ocupada' });
 			return celda;
 		} catch (e) {
 			// Carrera residual (snapshot concurrente): reintentar con el mapa fresco.
@@ -331,28 +332,28 @@ export const asignarParcela = async (
 // ni se reordena. DECISIÓN MAPA-02: no hay columna reservada_hasta; el plazo
 // de 30d se mide con users.deleted_at (ver purgarCuentas); liberada_at solo
 // registra el momento de la reserva.
-export const liberarParcela = async (
+export const releasePlot = async (
 	t: Omit<Db, 'transaction'> | Db,
 	ocupanteId: string,
 	ocupanteTipo = 'usuario'
 ): Promise<void> => {
 	await t
-		.update(parcelas)
-		.set({ estado: 'reservada', liberadaAt: sql`now()` })
-		.where(and(eq(parcelas.ocupanteId, ocupanteId), eq(parcelas.ocupanteTipo, ocupanteTipo), eq(parcelas.estado, 'ocupada')));
+		.update(plots)
+		.set({ status: 'reservada', releasedAt: sql`now()` })
+		.where(and(eq(plots.occupantId, ocupanteId), eq(plots.occupantType, ocupanteTipo), eq(plots.status, 'ocupada')));
 }
 
 // Ancho histórico de la grilla (solo backfill de la migración 0003; ya no es
-// fuente de verdad: la ciudad se lee de la tabla parcelas, sin ancho fijo).
-export const COLUMNAS_CIUDAD = 32;
+// fuente de verdad: la ciudad se lee de la tabla plots, sin ancho fijo).
+export const CITY_COLUMNS = 32;
 
 // Deriva el plot determinista de un índice (puro, sin colisiones: cada índice da un par único).
-export const plotDe = (indice: number): { x: number; y: number } => {
+export const plotOf = (indice: number): { x: number; y: number } => {
 	const i = Math.max(0, Math.floor(indice));
-	return { x: i % COLUMNAS_CIUDAD, y: Math.floor(i / COLUMNAS_CIUDAD) };
+	return { x: i % CITY_COLUMNS, y: Math.floor(i / CITY_COLUMNS) };
 }
 
-export type Parcela = {
+export type Plot = {
 	username: string;
 	foto_url: string | null;
 	bio: string | null;
@@ -365,7 +366,7 @@ export type Parcela = {
 	atributos: Array<{ clave: string; valor: string }>;
 }
 
-export type PerfilPublico = {
+export type PublicProfile = {
 	user_id: string;
 	username: string;
 	nombre: string | null;
@@ -382,20 +383,20 @@ export type PerfilPublico = {
 
 // Propósito: única fuente del perfil público (perfil, tarjeta del mapa y
 // listado la usan). Busca case-insensitive, excluye borradas y jamás expone
-// email/teléfono/sexo/ocultos. SOC-02: bloqueadoEntre → 404 sin oráculo.
+// email/teléfono/sexo/ocultos. SOC-02: blockedBetween → 404 sin oráculo.
 // PRIV-01: perfil no visible → 200 con candado ({privado:true}, sin foto/bio/atributos).
-export const perfilPublicoDe = async (username: string, visorId: string | null = null): Promise<PerfilPublico & { privado?: boolean }> => {
+export const publicProfileOf = async (username: string, viewerId: string | null = null): Promise<PublicProfile & { privado?: boolean }> => {
 	const db = orm();
 	const u = await db
 		.select({
 			id: users.id,
 			username: users.username,
-			fotoUrl: users.fotoUrl,
+			fotoUrl: users.photoUrl,
 			bio: users.bio,
-			tipoCuenta: users.tipoCuenta,
+			tipoCuenta: users.accountType,
 			vemail: users.vemail,
 			vphone: users.vphone,
-			visibilidad: users.visibilidad,
+			visibilidad: users.visibility,
 			createdAt: users.createdAt
 		})
 		.from(users)
@@ -403,21 +404,21 @@ export const perfilPublicoDe = async (username: string, visorId: string | null =
 		.limit(1);
 	const row = u[0];
 	if (!row) throw new HTTPException(404, { message: 'No encontrado' });
-	if (visorId && visorId !== row.id) {
-		const { bloqueadoEntre } = await import('../social/common.ts');
-		if (await bloqueadoEntre(visorId, row.id)) throw new HTTPException(404, { message: 'No encontrado' });
+	if (viewerId && viewerId !== row.id) {
+		const { blockedBetween } = await import('../social/common.ts');
+		if (await blockedBetween(viewerId, row.id)) throw new HTTPException(404, { message: 'No encontrado' });
 	}
-	const { perfilVisiblePara } = await import('../../visibility.ts');
-	if (!(await perfilVisiblePara(visorId, { id: row.id, visibilidad: (row as unknown as Record<string, string>).visibilidad ?? 'publico' }))) {
+	const { profileVisibleTo } = await import('../../visibility.ts');
+	if (!(await profileVisibleTo(viewerId, { id: row.id, visibilidad: (row as unknown as Record<string, string>).visibilidad ?? 'publico' }))) {
 		return {
 			user_id: row.id, username: row.username, nombre: null, foto_url: null, bio: null, tipo_cuenta: row.tipoCuenta ?? 'persona',
 			alta: null, email_verificado: false, telefono_verificado: false, atributos: [], privado: true,
 			n_seguidores: 0, n_seguidos: 0
 		};
 	}
-	const visibles = await visiblesPorUsuario([row.id]);
-	const { contarRed } = await import('../social/common.ts');
-	const cont = await contarRed(username, visorId).catch(() => ({ seguidores: 0, seguidos: 0 }));
+	const visibles = await visibleAttributesByUser([row.id]);
+	const { countNetwork } = await import('../social/common.ts');
+	const cont = await countNetwork(username, viewerId).catch(() => ({ seguidores: 0, seguidos: 0 }));
 	const nomFilas = await db.select().from(userNames).where(eq(userNames.userId, row.id));
 	const first = nomFilas.filter((f) => f.kind === 'first').sort((a, b) => a.position - b.position).map((f) => f.name)[0] ?? '';
 	const middles = nomFilas.filter((f) => f.kind === 'additional').sort((a, b) => a.position - b.position).map((f) => f.name);
@@ -439,29 +440,29 @@ export const perfilPublicoDe = async (username: string, visorId: string | null =
 	};
 }
 
-// Ciudad desde parcelas persistentes: nadie se mueve ante altas/bajas ajenas.
+// Ciudad desde plots persistentes: nadie se mueve ante altas/bajas ajenas.
 // Reusa la proyección pública (foto, bio, visibles) sin copiar el select.
 // PRIV-01 inexistente: sin filtro extra de visibilidad (comentario, no rama).
-// GRUP-04: usuarios y grupos conviven como ocupantes; cada fila trae su tipo.
+// GRUP-04: usuarios y groups conviven como ocupantes; cada fila trae su tipo.
 // SOC-02: visorId opcional filtra ocupantes bloqueados en cualquier sentido (la caja sigue existiendo, pero el bloqueado no la abre ni la encuentra).
-export const ciudad = async (q?: string, visorId: string | null = null): Promise<Parcela[]> => {
-	const filas = await filasCiudad(undefined, q);
-	return proyectarCiudad(await filtrarBloqueados(filas, visorId), visorId);
+export const city = async (q?: string, viewerId: string | null = null): Promise<Plot[]> => {
+	const filas = await cityRows(undefined, q);
+	return projectCity(await filterBlocked(filas, viewerId), viewerId);
 }
 
-const filtrarBloqueados = async (filas: FilaCiudad[], visorId: string | null): Promise<FilaCiudad[]> => {
-	if (!visorId || filas.length === 0) return filas;
-	const { bloqueadosCon } = await import('../social/common.ts');
-	const b = await bloqueadosCon(visorId);
+const filterBlocked = async (filas: CityRow[], viewerId: string | null): Promise<CityRow[]> => {
+	if (!viewerId || filas.length === 0) return filas;
+	const { blockedWith } = await import('../social/common.ts');
+	const b = await blockedWith(viewerId);
 	if (b.size === 0) return filas;
 	return filas.filter((f) => !b.has(f.id));
 }
 
 // Área máxima del rectángulo visible (MAPA-02): 400 celdas.
-export const MAPA_RECT_MAX_AREA = 400;
+export const MAP_RECT_MAX_AREA = 400;
 
-type FilaCiudad = {
-	tipo: 'usuario' | 'grupo';
+type CityRow = {
+	type: 'usuario' | 'grupo';
 	username: string;
 	fotoUrl: string | null;
 	bio: string | null;
@@ -474,7 +475,7 @@ type FilaCiudad = {
 	visibilidad: string | null;
 }
 
-type FiltroCiudad = {
+type CityFilter = {
 	rect?: { x0: number; y0: number; x1: number; y1: number };
 	q?: string;
 	// Subconjunto de usuarios (sugerencias): evita escanear la ciudad entera.
@@ -482,19 +483,19 @@ type FiltroCiudad = {
 }
 
 // Propósito: una sola lectura de ocupantes por tipo (usuarios vivos +
-// grupos vigentes) sobre la misma tabla parcelas. Si falla un lado, falla
+// groups vigentes) sobre la misma tabla plots. Si falla un lado, falla
 // todo (sin ciudad a medias). El texto q filtra por nombre (ilike).
-const filasCiudad = async (
+const cityRows = async (
 	f?: { x0: number; y0: number; x1: number; y1: number },
 	q?: string,
 	ids?: string[]
-): Promise<FilaCiudad[]> => {
-	const filtro: FiltroCiudad = {};
+): Promise<CityRow[]> => {
+	const filtro: CityFilter = {};
 	if (f) filtro.rect = f;
 	if (ids) filtro.ids = ids;
 	const t = (q ?? '').trim().toLowerCase();
 	if (t) filtro.q = t;
-	const condsRect = (alias: typeof parcelas) => {
+	const condsRect = (alias: typeof plots) => {
 		const c = [];
 		if (filtro.rect) {
 			const f2 = filtro.rect;
@@ -506,42 +507,42 @@ const filasCiudad = async (
 	const baseU = orm()
 		.select({
 			username: users.username,
-			fotoUrl: users.fotoUrl,
+			fotoUrl: users.photoUrl,
 			bio: users.bio,
-			tipoCuenta: users.tipoCuenta,
+			tipoCuenta: users.accountType,
 			id: users.id,
-			visibilidad: users.visibilidad,
-			x: parcelas.x,
-			y: parcelas.y
+			visibilidad: users.visibility,
+			x: plots.x,
+			y: plots.y
 		})
-		.from(parcelas)
-		.innerJoin(users, and(eq(users.id, parcelas.ocupanteId), eq(parcelas.ocupanteTipo, 'usuario')));
-	const condsU = [eq(users.deleted, false), eq(parcelas.estado, 'ocupada'), ...condsRect(parcelas)];
+		.from(plots)
+		.innerJoin(users, and(eq(users.id, plots.occupantId), eq(plots.occupantType, 'usuario')));
+	const condsU = [eq(users.deleted, false), eq(plots.status, 'ocupada'), ...condsRect(plots)];
 	if (filtro.q) condsU.push(sql`lower(${users.username}) LIKE ${'%' + filtro.q + '%'}`);
 	if (filtro.ids) condsU.push(filtro.ids.length === 0 ? sql`false` : inArray(users.id, filtro.ids));
-	const us = await baseU.where(and(...condsU)).orderBy(asc(parcelas.y), asc(parcelas.x));
+	const us = await baseU.where(and(...condsU)).orderBy(asc(plots.y), asc(plots.x));
 	const baseG = orm()
 		.select({
-			slug: grupos.slug,
-			nombre: grupos.nombre,
-			fotoUrl: grupos.fotoUrl,
-			bio: grupos.bio,
-			id: grupos.id,
-			visibilidad: grupos.visibilidad,
-			x: parcelas.x,
-			y: parcelas.y
+			slug: groups.slug,
+			nombre: groups.name,
+			fotoUrl: groups.photoUrl,
+			bio: groups.bio,
+			id: groups.id,
+			visibilidad: groups.visibility,
+			x: plots.x,
+			y: plots.y
 		})
-		.from(parcelas)
-		.innerJoin(grupos, and(eq(grupos.id, parcelas.ocupanteId), eq(parcelas.ocupanteTipo, 'grupo')));
-	const condsG = [eq(grupos.deleted, false), eq(parcelas.estado, 'ocupada'), ...condsRect(parcelas)];
-	// Con subconjunto de usuarios no hay grupos que traer (las sugerencias son de cuentas).
+		.from(plots)
+		.innerJoin(groups, and(eq(groups.id, plots.occupantId), eq(plots.occupantType, 'grupo')));
+	const condsG = [eq(groups.deleted, false), eq(plots.status, 'ocupada'), ...condsRect(plots)];
+	// Con subconjunto de usuarios no hay groups que traer (las sugerencias son de cuentas).
 	if (filtro.ids) condsG.push(sql`false`);
 	if (filtro.q)
-		condsG.push(sql`(lower(${grupos.slug}) LIKE ${'%' + filtro.q + '%'} OR lower(${grupos.nombre}) LIKE ${'%' + filtro.q + '%'})`);
-	const gs = await baseG.where(and(...condsG)).orderBy(asc(parcelas.y), asc(parcelas.x));
-	const filas: FilaCiudad[] = [
-		...us.map((r) => ({ tipo: 'usuario' as const, username: r.username, fotoUrl: r.fotoUrl, bio: r.bio, tipoCuenta: r.tipoCuenta, slug: null, nombre: null, id: r.id, x: r.x, y: r.y, visibilidad: (r as unknown as Record<string, string | null>).visibilidad ?? 'publico' })),
-		...gs.map((r) => ({ tipo: 'grupo' as const, username: r.slug, fotoUrl: r.fotoUrl, bio: r.bio, tipoCuenta: 'grupo', slug: r.slug, nombre: r.nombre, id: r.id, x: r.x, y: r.y, visibilidad: (r as unknown as Record<string, string | null>).visibilidad ?? 'publico' }))
+		condsG.push(sql`(lower(${groups.slug}) LIKE ${'%' + filtro.q + '%'} OR lower(${groups.name}) LIKE ${'%' + filtro.q + '%'})`);
+	const gs = await baseG.where(and(...condsG)).orderBy(asc(plots.y), asc(plots.x));
+	const filas: CityRow[] = [
+		...us.map((r) => ({ type: 'usuario' as const, username: r.username, fotoUrl: r.fotoUrl, bio: r.bio, tipoCuenta: r.tipoCuenta, slug: null, nombre: null, id: r.id, x: r.x, y: r.y, visibilidad: (r as unknown as Record<string, string | null>).visibilidad ?? 'publico' })),
+		...gs.map((r) => ({ type: 'grupo' as const, username: r.slug, fotoUrl: r.fotoUrl, bio: r.bio, tipoCuenta: 'grupo', slug: r.slug, nombre: r.nombre, id: r.id, x: r.x, y: r.y, visibilidad: (r as unknown as Record<string, string | null>).visibilidad ?? 'publico' }))
 	];
 	filas.sort((a, b) => a.y - b.y || a.x - b.x);
 	return filas;
@@ -552,63 +553,63 @@ const filasCiudad = async (
 // PRIV-01: cuenta solo lo que el visor puede ver (publica + propia +
 // seguidores/cercanos/miembro según vínculos; admin todo).
 // GRUP-03: la posta de grupo cuenta en la caja del grupo (por grupo_id), no en la del autor.
-const conteosDe = async (ids: string[], visorId: string | null = null): Promise<Map<string, number>> => {
+const countsOf = async (ids: string[], viewerId: string | null = null): Promise<Map<string, number>> => {
 	const por = new Map<string, number>();
 	if (ids.length === 0) return por;
-	const { visiblePara } = await import('../../visibility.ts');
-	const vis = visiblePara(visorId);
+	const { visibleTo } = await import('../../visibility.ts');
+	const vis = visibleTo(viewerId);
 	const inSql = sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `);
 	const porAutor = await orm()
-		.select({ clave: postas.authorId, n: sql<string>`COUNT(*)`.as('n') })
-		.from(postas)
-		.innerJoin(users, eq(users.id, postas.authorId))
-		.leftJoin(grupos, eq(grupos.id, postas.grupoId))
-		.where(and(vigente(), vis, sql`${postas.authorId} IN (${inSql})`, isNull(postas.grupoId)))
-		.groupBy(postas.authorId);
+		.select({ clave: posts.authorId, n: sql<string>`COUNT(*)`.as('n') })
+		.from(posts)
+		.innerJoin(users, eq(users.id, posts.authorId))
+		.leftJoin(groups, eq(groups.id, posts.groupId))
+		.where(and(vigente(), vis, sql`${posts.authorId} IN (${inSql})`, isNull(posts.groupId)))
+		.groupBy(posts.authorId);
 	for (const c of porAutor) por.set(c.clave, (por.get(c.clave) ?? 0) + Number(c.n));
 	const porGrupo = await orm()
-		.select({ clave: postas.grupoId, n: sql<string>`COUNT(*)`.as('n') })
-		.from(postas)
-		.innerJoin(users, eq(users.id, postas.authorId))
-		.leftJoin(grupos, eq(grupos.id, postas.grupoId))
-		.where(and(vigente(), vis, sql`${postas.grupoId} IN (${inSql})`))
-		.groupBy(postas.grupoId);
+		.select({ clave: posts.groupId, n: sql<string>`COUNT(*)`.as('n') })
+		.from(posts)
+		.innerJoin(users, eq(users.id, posts.authorId))
+		.leftJoin(groups, eq(groups.id, posts.groupId))
+		.where(and(vigente(), vis, sql`${posts.groupId} IN (${inSql})`))
+		.groupBy(posts.groupId);
 	for (const c of porGrupo) if (c.clave) por.set(c.clave, (por.get(c.clave) ?? 0) + Number(c.n));
 	return por;
 }
 
-const proyectarCiudad = async (filas: FilaCiudad[], visorId: string | null = null): Promise<Parcela[]> => {
-	const porAutor = await conteosDe(filas.map((f) => f.id), visorId);
+const projectCity = async (filas: CityRow[], viewerId: string | null = null): Promise<Plot[]> => {
+	const porAutor = await countsOf(filas.map((f) => f.id), viewerId);
 	// PRIV-02: la caja respeta mostrar_foto/mostrar_bio (filtra lo que el dueño oculta).
 	let ajm = new Map<string, { mostrar_foto: boolean; mostrar_bio: boolean }>();
 	try {
-		const { leerAjustesDe } = await import('../auth/settings.ts');
-		const todos = await leerAjustesDe(filas.filter((f) => f.tipo === 'usuario').map((f) => f.id));
+		const { fetchSettingsFor } = await import('../auth/settings.ts');
+		const todos = await fetchSettingsFor(filas.filter((f) => f.type === 'usuario').map((f) => f.id));
 		for (const [id, a] of todos) ajm.set(id, a);
 	} catch { /* defaults = mostrar */ }
-	const idsU = filas.filter((f) => f.tipo === 'usuario').map((f) => f.id);
-	const idsG = filas.filter((f) => f.tipo === 'grupo').map((f) => f.id);
-	const [visU, visG] = await Promise.all([visiblesPorUsuario(idsU), visiblesPorGrupo(idsG)]);
-	const sinVisible = (a: Atributo): { clave: string; valor: string } => ({ clave: a.clave, valor: a.valor });
+	const idsU = filas.filter((f) => f.type === 'usuario').map((f) => f.id);
+	const idsG = filas.filter((f) => f.type === 'grupo').map((f) => f.id);
+	const [visU, visG] = await Promise.all([visibleAttributesByUser(idsU), visibleAttributesByGroup(idsG)]);
+	const sinVisible = (a: Attribute): { clave: string; valor: string } => ({ clave: a.clave, valor: a.valor });
 	// PRIV-02: caja privada → candado vía predicado único (sin comparar visibilidad acá).
 	// MAPA-03: grupo privado → candado para no miembros (foto/bio/nombre/atributos ocultos).
-	const { perfilVisiblePara, isGroupPrivate } = await import('../../visibility.ts');
+	const { profileVisibleTo, isGroupPrivate } = await import('../../visibility.ts');
 	const candado = new Map<string, boolean>();
 	for (const f of filas) {
-		if (f.tipo !== 'usuario') continue;
-		if (!(await perfilVisiblePara(visorId, { id: f.id, visibilidad: f.visibilidad ?? 'publico' }))) candado.set(f.id, true);
+		if (f.type !== 'usuario') continue;
+		if (!(await profileVisibleTo(viewerId, { id: f.id, visibilidad: f.visibilidad ?? 'publico' }))) candado.set(f.id, true);
 	}
-	const gruposPriv = filas.filter((f) => f.tipo === 'grupo' && isGroupPrivate(f.visibilidad));
+	const gruposPriv = filas.filter((f) => f.type === 'grupo' && isGroupPrivate(f.visibilidad));
 	if (gruposPriv.length > 0) {
 		let esAdmin = false;
 		let miembroDe = new Set<string>();
-		if (visorId) {
+		if (viewerId) {
 			const adm = await orm().select({ nombre: roles.name }).from(users)
-				.innerJoin(roles, eq(roles.id, users.roleId)).where(eq(users.id, visorId)).limit(1);
+				.innerJoin(roles, eq(roles.id, users.roleId)).where(eq(users.id, viewerId)).limit(1);
 			esAdmin = adm[0]?.nombre === 'admin';
 			if (!esAdmin) {
-				const mem = await orm().select({ grupoId: grupoMiembros.grupoId }).from(grupoMiembros)
-					.where(and(eq(grupoMiembros.userId, visorId), eq(grupoMiembros.estado, 'activo')));
+				const mem = await orm().select({ grupoId: groupMembers.groupId }).from(groupMembers)
+					.where(and(eq(groupMembers.userId, viewerId), eq(groupMembers.status, 'activo')));
 				miembroDe = new Set(mem.map((m) => m.grupoId));
 			}
 		}
@@ -633,19 +634,19 @@ const proyectarCiudad = async (filas: FilaCiudad[], visorId: string | null = nul
 	}
 	return filas.map((f) => {
 		if (candado.get(f.id))
-			return { username: f.username, foto_url: null, bio: null, tipo_cuenta: f.tipoCuenta ?? 'persona', tipo: f.tipo, slug: f.slug, nombre: null, plot: { x: f.x, y: f.y }, n_postas: 0, atributos: [], privado: true } as Parcela & { privado: boolean };
+			return { username: f.username, foto_url: null, bio: null, tipo_cuenta: f.tipoCuenta ?? 'persona', tipo: f.type, slug: f.slug, nombre: null, plot: { x: f.x, y: f.y }, n_postas: 0, atributos: [], privado: true } as Plot & { privado: boolean };
 		const aj = ajm.get(f.id);
 		return {
 		username: f.username,
 		foto_url: aj && !aj.mostrar_foto ? null : (f.fotoUrl ?? null),
 		bio: aj && !aj.mostrar_bio ? null : (f.bio ?? null),
 		tipo_cuenta: f.tipoCuenta ?? 'persona',
-		tipo: f.tipo,
+		tipo: f.type,
 		slug: f.slug,
-		nombre: f.tipo === 'grupo' ? f.nombre : (nombres.get(f.id) ?? null),
+		nombre: f.type === 'grupo' ? f.nombre : (nombres.get(f.id) ?? null),
 		plot: { x: f.x, y: f.y },
 		n_postas: porAutor.get(f.id) ?? 0,
-		atributos: ((f.tipo === 'grupo' ? visG.get(f.id) : visU.get(f.id)) ?? []).map(sinVisible)
+		atributos: ((f.type === 'grupo' ? visG.get(f.id) : visU.get(f.id)) ?? []).map(sinVisible)
 	};
 	});
 }
@@ -654,8 +655,8 @@ const proyectarCiudad = async (filas: FilaCiudad[], visorId: string | null = nul
 // q opcional filtra por nombre (username de usuario, slug/nombre de grupo).
 // MAPA-07: vecinasDe devuelve las 8 celdas de alrededor (mismo esquema
 // plots, PRIV-01 aplicado); respeta bordes y celdas libres (solo ocupadas).
-export const vecinasDe = async (x: number, y: number, visorId: string | null = null): Promise<Parcela[]> => {
-	const todas = await ciudadPorRectangulo(x - 1, y - 1, x + 1, y + 1, undefined, visorId);
+export const neighborsOf = async (x: number, y: number, viewerId: string | null = null): Promise<Plot[]> => {
+	const todas = await cityByRectangle(x - 1, y - 1, x + 1, y + 1, undefined, viewerId);
 	return todas.filter((p) => !(p.plot.x === x && p.plot.y === y));
 }
 
@@ -665,49 +666,49 @@ export const vecinasDe = async (x: number, y: number, visorId: string | null = n
 // y la propia caja. Sin sesión o sin vive_en visible → lista vacía.
 // PENDIENTE (decisión abierta MAPA-07): mudanza de parcela; no implementada.
 // MAPA-13: CA-MAPA-13-01 excluye silenciadas además de bloqueadas.
-export const sugerenciasPara = async (visorId: string | null): Promise<Parcela[]> => {
-	if (!visorId) return [];
-	const mias = await visiblesPorUsuario([visorId]);
-	const mia = (mias.get(visorId) ?? []).find((a) => a.clave === 'vive_en');
+export const suggestionsFor = async (viewerId: string | null): Promise<Plot[]> => {
+	if (!viewerId) return [];
+	const mias = await visibleAttributesByUser([viewerId]);
+	const mia = (mias.get(viewerId) ?? []).find((a) => a.clave === 'vive_en');
 	if (!mia) return [];
 	// Candidatos en SQL (mismo vive_en visible): sin escanear la ciudad entera.
 	// Acotado a 500: la respuesta se recorta a 12 de todos modos.
-	const { userAtributos } = await import('../../../schema.ts');
+	const { userAttributes } = await import('../../../schema.ts');
 	const match = await orm()
-		.select({ userId: userAtributos.userId })
-		.from(userAtributos)
-		.where(and(eq(userAtributos.clave, 'vive_en'), eq(userAtributos.valor, mia.valor), eq(userAtributos.visible, true)))
+		.select({ userId: userAttributes.userId })
+		.from(userAttributes)
+		.where(and(eq(userAttributes.key, 'vive_en'), eq(userAttributes.value, mia.valor), eq(userAttributes.visible, true)))
 		.limit(500);
-	const ids = [...new Set(match.map((m) => m.userId))].filter((id) => id !== visorId);
+	const ids = [...new Set(match.map((m) => m.userId))].filter((id) => id !== viewerId);
 	if (ids.length === 0) return [];
-	const todas = await proyectarCiudad(await filtrarBloqueados(await filasCiudad(undefined, undefined, ids), visorId), visorId);
+	const todas = await projectCity(await filterBlocked(await cityRows(undefined, undefined, ids), viewerId), viewerId);
 	const candidatas = todas.filter(
 		(p) => p.tipo === 'usuario' && (p.atributos ?? []).some((a) => a.clave === 'vive_en' && a.valor === mia.valor)
 	);
 	// Excluye la propia caja (por username del visor) y fuera de búsqueda.
-	const filasYo = await orm().select({ username: users.username }).from(users).where(eq(users.id, visorId as string)).limit(1);
+	const filasYo = await orm().select({ username: users.username }).from(users).where(eq(users.id, viewerId as string)).limit(1);
 	const yoNombre = (filasYo[0]?.username ?? '').toLowerCase();
 	let fuera = new Set<string>();
 	if (candidatas.length > 0) try {
-		const { leerAjustesDe } = await import('../auth/settings.ts');
+		const { fetchSettingsFor } = await import('../auth/settings.ts');
 		const ids = await orm().select({ id: users.id, username: users.username }).from(users)
 			.where(sql`lower(${users.username}) IN (${sql.join(candidatas.map((p) => sql`lower(${p.username})`), sql`, `)})`);
 		const porNombre = new Map(ids.map((r) => [r.username.toLowerCase(), r.id]));
-		const ajm = await leerAjustesDe([...porNombre.values()]);
+		const ajm = await fetchSettingsFor([...porNombre.values()]);
 		const nombreDeId = new Map([...porNombre.entries()].map(([n, id]) => [id, n]));
 		for (const [id, a] of ajm) if (!a.aparece_en_busqueda && nombreDeId.get(id)) fuera.add(nombreDeId.get(id)!);
 	} catch { /* sin ajustes = aparece */ }
 	// MAPA-13: excluye también silenciados en cualquier sentido.
 	let sil = new Set<string>();
 	if (candidatas.length > 0) try {
-		const { vinculos: vinc } = await import('../../../schema.ts');
-		const { silenciadosDe } = await import('../social/common.ts');
-		const rev = await orm().select({ origenId: vinc.origenId })
+		const { links: vinc } = await import('../../../schema.ts');
+		const { mutedIds } = await import('../social/common.ts');
+		const rev = await orm().select({ originId: vinc.originId })
 			.from(vinc)
-			.where(and(eq(vinc.destinoId, visorId as string), eq(vinc.tipo, 'silencio')))
+			.where(and(eq(vinc.destinationId, viewerId as string), eq(vinc.type, 'silencio')))
 			.limit(5000);
-		sil = await silenciadosDe(visorId as string);
-		for (const r of rev) sil.add(r.origenId);
+		sil = await mutedIds(viewerId as string);
+		for (const r of rev) sil.add(r.originId);
 	} catch { /* sin vínculos = nada que excluir */ }
 	// Mapea usernames candidatos a ids para aplicar el filtro de silencio.
 	let idPorNombre = new Map<string, string>();
@@ -719,15 +720,15 @@ export const sugerenciasPara = async (visorId: string | null): Promise<Parcela[]
 	void fuera;
 	return candidatas.filter((p) => p.username.toLowerCase() !== yoNombre && !fuera.has(p.username.toLowerCase()) && !sil.has(idPorNombre.get(p.username.toLowerCase()) ?? '')).slice(0, 12);
 }
-export const ciudadPorRectangulo = async (x0: number, y0: number, x1: number, y1: number, q?: string, visorId: string | null = null): Promise<Parcela[]> => {
+export const cityByRectangle = async (x0: number, y0: number, x1: number, y1: number, q?: string, viewerId: string | null = null): Promise<Plot[]> => {
 	const f = { x0: Math.min(x0, x1), y0: Math.min(y0, y1), x1: Math.max(x0, x1), y1: Math.max(y0, y1) };
 	const area = (f.x1 - f.x0 + 1) * (f.y1 - f.y0 + 1);
-	if (area > MAPA_RECT_MAX_AREA) throw new HTTPException(400, { message: 'Datos inválidos: rectangulo: área mayor a 400 celdas', cause: { field: 'rectangulo' } });
-	return proyectarCiudad(await filtrarBloqueados(await filasCiudad(f, q), visorId), visorId);
+	if (area > MAP_RECT_MAX_AREA) throw new HTTPException(400, { message: 'Datos inválidos: rectangulo: área mayor a 400 celdas', cause: { field: 'rectangulo' } });
+	return projectCity(await filterBlocked(await cityRows(f, q), viewerId), viewerId);
 }
 
 // Resumen de la ciudad: totales, extensión ocupada y celdas libres del envolvente.
-export const resumenCiudad = async (): Promise<{
+export const citySummary = async (): Promise<{
 	total_parcelas: number;
 	x_min: number | null;
 	y_min: number | null;
@@ -738,13 +739,13 @@ export const resumenCiudad = async (): Promise<{
 	const filas = await orm()
 		.select({
 			total: sql<string>`COUNT(*)`.as('total'),
-			xMin: sql<number | null>`MIN(${parcelas.x})`.as('x_min'),
-			yMin: sql<number | null>`MIN(${parcelas.y})`.as('y_min'),
-			xMax: sql<number | null>`MAX(${parcelas.x})`.as('x_max'),
-			yMax: sql<number | null>`MAX(${parcelas.y})`.as('y_max')
+			xMin: sql<number | null>`MIN(${plots.x})`.as('x_min'),
+			yMin: sql<number | null>`MIN(${plots.y})`.as('y_min'),
+			xMax: sql<number | null>`MAX(${plots.x})`.as('x_max'),
+			yMax: sql<number | null>`MAX(${plots.y})`.as('y_max')
 		})
-		.from(parcelas)
-		.where(eq(parcelas.estado, 'ocupada'));
+		.from(plots)
+		.where(eq(plots.status, 'ocupada'));
 	const r = filas[0];
 	const total = Number(r?.total ?? 0);
 	if (total === 0 || r?.xMin == null || r?.yMin == null || r?.xMax == null || r?.yMax == null)
@@ -760,36 +761,36 @@ export const resumenCiudad = async (): Promise<{
 	};
 }
 
-export type SugerenciaAtributo = { clave: string; valor: string }
-export type SugerenciaCuenta = { tipo: 'usuario' | 'grupo'; nombre: string }
-export type SugerenciaPosta = { id: string; titulo: string; ocupante: string }
+export type SuggestionAttribute = { clave: string; valor: string }
+export type SuggestionAccount = { type: 'usuario' | 'grupo'; nombre: string }
+export type SuggestionPost = { id: string; titulo: string; ocupante: string }
 
-export type SugerenciasMapa = {
-	atributos: SugerenciaAtributo[];
-	cuentas: SugerenciaCuenta[];
-	postas: SugerenciaPosta[];
+export type MapSuggestionGroups = {
+	atributos: SuggestionAttribute[];
+	cuentas: SuggestionAccount[];
+	posts: SuggestionPost[];
 }
 
-// Propósito: tres grupos de hasta 4 para el panel bajo el buscador.
-// Qué falla si: q vacío o sin coincidencias. Efecto: grupos vacíos.
-export const sugerenciasMapa = async (qCrudo: string, visorId: string | null): Promise<SugerenciasMapa> => {
+// Propósito: tres groups de hasta 4 para el panel bajo el buscador.
+// Qué falla si: q vacío o sin coincidencias. Efecto: groups vacíos.
+export const mapSuggestionGroups = async (qCrudo: string, viewerId: string | null): Promise<MapSuggestionGroups> => {
 	const q = qCrudo.trim().slice(0, 80);
-	if (!q) return { atributos: [], cuentas: [], postas: [] };
+	if (!q) return { atributos: [], cuentas: [], posts: [] };
 	const patron = `%${q}%`;
 	const coincide = (col: unknown) => sql`lower(${col as never}) LIKE lower(${patron})`;
 
 	// Grupo 1: atributos visibles cuyo clave o valor matchea.
 	const filasA = await orm()
-		.select({ clave: userAtributos.clave, valor: userAtributos.valor })
-		.from(userAtributos)
-		.innerJoin(users, eq(users.id, userAtributos.userId))
-		.where(and(eq(userAtributos.visible, true), eq(users.deleted, false), sql`(${coincide(userAtributos.clave)} OR ${coincide(userAtributos.valor)})`))
-		.groupBy(userAtributos.clave, userAtributos.valor)
-		.orderBy(userAtributos.clave, userAtributos.valor)
+		.select({ clave: userAttributes.key, valor: userAttributes.value })
+		.from(userAttributes)
+		.innerJoin(users, eq(users.id, userAttributes.userId))
+		.where(and(eq(userAttributes.visible, true), eq(users.deleted, false), sql`(${coincide(userAttributes.key)} OR ${coincide(userAttributes.value)})`))
+		.groupBy(userAttributes.key, userAttributes.value)
+		.orderBy(userAttributes.key, userAttributes.value)
 		.limit(4);
 	const atributos = filasA.map((f) => ({ clave: f.clave, valor: f.valor }));
 
-	// Grupo 2: cuentas y grupos por username/slug (máx 4 combinados).
+	// Grupo 2: cuentas y groups por username/slug (máx 4 combinados).
 	const filasU = await orm()
 		.select({ username: users.username, id: users.id })
 		.from(users)
@@ -797,73 +798,73 @@ export const sugerenciasMapa = async (qCrudo: string, visorId: string | null): P
 		.orderBy(users.username)
 		.limit(4);
 	const filasG = await orm()
-		.select({ slug: grupos.slug })
-		.from(grupos)
-		.where(and(eq(grupos.deleted, false), coincide(grupos.slug)))
-		.orderBy(grupos.slug)
+		.select({ slug: groups.slug })
+		.from(groups)
+		.where(and(eq(groups.deleted, false), coincide(groups.slug)))
+		.orderBy(groups.slug)
 		.limit(4);
-	let cuentas: SugerenciaCuenta[] = [
-		...filasU.map((f) => ({ tipo: 'usuario' as const, nombre: f.username, id: f.id })),
-		...filasG.map((f) => ({ tipo: 'grupo' as const, nombre: f.slug, id: null as string | null }))
+	let cuentas: SuggestionAccount[] = [
+		...filasU.map((f) => ({ type: 'usuario' as const, nombre: f.username, id: f.id })),
+		...filasG.map((f) => ({ type: 'grupo' as const, nombre: f.slug, id: null as string | null }))
 	]
 		.sort((a, b) => a.nombre.localeCompare(b.nombre))
 		.slice(0, 4);
-	// Respeta bloqueos y aparece_en_busqueda=false (solo usuarios; grupos siempre visibles).
+	// Respeta bloqueos y aparece_en_busqueda=false (solo usuarios; groups siempre visibles).
 	try {
 		const ids = filasU.map((f) => f.id);
-		const { leerAjustesDe } = await import('../auth/settings.ts');
-		const ajm = ids.length > 0 ? await leerAjustesDe(ids) : new Map();
+		const { fetchSettingsFor } = await import('../auth/settings.ts');
+		const ajm = ids.length > 0 ? await fetchSettingsFor(ids) : new Map();
 		const fuera = new Set([...ajm.entries()].filter(([, a]) => !a.aparece_en_busqueda).map(([id]) => id));
 		const porId = new Map(filasU.map((f) => [f.id, f.username]));
 		let bloqueados = new Set<string>();
-		if (visorId) {
-			const { bloqueadoEntre } = await import('../social/common.ts');
+		if (viewerId) {
+			const { blockedBetween } = await import('../social/common.ts');
 			for (const f of filasU) {
-				if (await bloqueadoEntre(visorId, f.id)) bloqueados.add(f.id);
+				if (await blockedBetween(viewerId, f.id)) bloqueados.add(f.id);
 			}
 		}
 		cuentas = cuentas.filter((c) => {
-			if (c.tipo === 'grupo') return c.nombre.toLowerCase().includes(q.toLowerCase());
+			if (c.type === 'grupo') return c.nombre.toLowerCase().includes(q.toLowerCase());
 			const id = [...porId.entries()].find(([, n]) => n === c.nombre)?.[0];
 			if (!id) return true;
-			if (fuera.has(id) && id !== visorId) return false;
+			if (fuera.has(id) && id !== viewerId) return false;
 			if (bloqueados.has(id)) return false;
 			return true;
 		});
 	} catch { /* sin ajustes = aparece */ }
-	cuentas = cuentas.map(({ tipo, nombre }) => ({ tipo, nombre }));
+	cuentas = cuentas.map(({ type, nombre }) => ({ type, nombre }));
 
-	// Grupo 3: postas por título (máx 4; solo no borradas).
+	// Grupo 3: posts por título (máx 4; solo no borradas).
 	const filasP = await orm()
-		.select({ id: postas.id, titulo: postas.titulo, authorUsername: users.username, authorId: postas.authorId })
-		.from(postas)
-		.innerJoin(users, eq(users.id, postas.authorId))
-		.where(and(eq(postas.deleted, false), eq(users.deleted, false), coincide(postas.titulo)))
-		.orderBy(postas.titulo)
+		.select({ id: posts.id, titulo: posts.title, authorUsername: users.username, authorId: posts.authorId })
+		.from(posts)
+		.innerJoin(users, eq(users.id, posts.authorId))
+		.where(and(eq(posts.deleted, false), eq(users.deleted, false), coincide(posts.title)))
+		.orderBy(posts.title)
 		.limit(4);
-	// Filtra postas de autores fuera de búsqueda (salvo propias).
+	// Filtra posts de autores fuera de búsqueda (salvo propias).
 	try {
-		const { leerAjustesDe } = await import('../auth/settings.ts');
-		const ajm = await leerAjustesDe([...new Set(filasP.map((f) => f.authorId))]);
+		const { fetchSettingsFor } = await import('../auth/settings.ts');
+		const ajm = await fetchSettingsFor([...new Set(filasP.map((f) => f.authorId))]);
 		const fuera = new Set([...ajm.entries()].filter(([, a]) => !a.aparece_en_busqueda).map(([id]) => id));
-		var postasFiltradas = filasP.filter((f) => !fuera.has(f.authorId) || f.authorId === visorId);
+		var postasFiltradas = filasP.filter((f) => !fuera.has(f.authorId) || f.authorId === viewerId);
 	} catch {
 		var postasFiltradas = filasP;
 	}
 	const postasOut = postasFiltradas.slice(0, 4).map((f) => ({ id: f.id, titulo: f.titulo, ocupante: f.authorUsername }));
 
-	return { atributos, cuentas, postas: postasOut };
+	return { atributos, cuentas, posts: postasOut };
 }
 
-export type Tienda = { rubro: string | null; direccion: string | null; horario: string | null; contacto: string | null };
+export type Store = { rubro: string | null; direccion: string | null; horario: string | null; contacto: string | null };
 
 // Propósito: aceptar horarios "día franja" legibles sin imponer un formato rígido.
 // Decisión que toma: exige al menos un día (lun..dom) y una franja HH:MM-HH:MM.
 // Falla con false si falta día o franja; si falla, el PUT responde 400 sin persistir.
-// Los valores viven en user_atributos: rige ATRIBUTO_LIMITS.valor (1–30).
-export const horarioValido = (raw: string): boolean => {
+// Los valores viven en user_atributos: rige ATTRIBUTE_LIMITS.valor (1–30).
+export const horarioValid = (raw: string): boolean => {
 	const v = raw.trim().toLowerCase();
-	if (v.length < ATRIBUTO_LIMITS.valor.min || v.length > ATRIBUTO_LIMITS.valor.max) return false;
+	if (v.length < ATTRIBUTE_LIMITS.valor.min || v.length > ATTRIBUTE_LIMITS.valor.max) return false;
 	const dias = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'];
 	if (!dias.some((d) => v.includes(d))) return false;
 	const m = v.match(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/);
@@ -876,54 +877,54 @@ export const horarioValido = (raw: string): boolean => {
 
 // Guarda la tienda del dueño: solo empresa (persona → 403); horario inválido → 400.
 // Efecto: hace upsert de las claves provistas como atributos visibles.
-export const guardarTienda = async (userId: string, body: Record<string, unknown>): Promise<Tienda> => {
+export const saveStore = async (userId: string, body: Record<string, unknown>): Promise<Store> => {
 	const db = orm();
-	const me = await db.select({ tipo: users.tipoCuenta }).from(users).where(eq(users.id, userId)).limit(1);
+	const me = await db.select({ tipo: users.accountType }).from(users).where(eq(users.id, userId)).limit(1);
 	const tipo = (me[0]?.tipo as string | undefined) ?? 'persona';
 	if (tipo !== 'empresa') throw new HTTPException(403, { message: 'No tenés permiso para eso' });
 	const campos: Array<'rubro' | 'direccion' | 'horario' | 'contacto'> = ['rubro', 'direccion', 'horario', 'contacto'];
 	for (const k of campos) {
 		const v = body[k];
 		if (v === undefined) continue;
-		if (typeof v !== 'string' || v.trim().length < ATRIBUTO_LIMITS.valor.min || v.trim().length > ATRIBUTO_LIMITS.valor.max)
+		if (typeof v !== 'string' || v.trim().length < ATTRIBUTE_LIMITS.valor.min || v.trim().length > ATTRIBUTE_LIMITS.valor.max)
 			throw new HTTPException(400, { message: `Datos inválidos: ${k}: texto de 1 a 30 caracteres` });
-		if (k === 'horario' && !horarioValido(v))
+		if (k === 'horario' && !horarioValid(v))
 			throw new HTTPException(400, { message: 'Datos inválidos: horario: día y franja HH:MM-HH:MM requeridos' });
 	}
 	for (const k of campos) {
 		const v = body[k];
 		if (v === undefined) continue;
-		await guardarAtributo(userId, k, { valor: (v as string).trim(), visible: true });
+		await saveAttribute(userId, k, { valor: (v as string).trim(), visible: true });
 	}
 	const filas = await db
-		.select({ clave: userAtributos.clave, valor: userAtributos.valor })
-		.from(userAtributos)
-		.where(eq(userAtributos.userId, userId));
+		.select({ clave: userAttributes.key, valor: userAttributes.value })
+		.from(userAttributes)
+		.where(eq(userAttributes.userId, userId));
 	const get = (k: string) => filas.find((f) => f.clave === k)?.valor ?? null;
 	return { rubro: get('rubro'), direccion: get('direccion'), horario: get('horario'), contacto: get('contacto') };
 }
 
-export const chequearNombres = (raw: { first_name?: unknown; middle_names?: unknown; last_names?: unknown }): {
+export const checkNames = (raw: { first_name?: unknown; middle_names?: unknown; last_names?: unknown }): {
 	first: string;
 	middles: string[];
 	lasts: string[];
 } => {
-	if (typeof raw.first_name !== 'string' || !raw.first_name.trim() || raw.first_name.trim().length > CUENTA_LIMITS.nombre.max)
-		throw errorCampo('first_name', 'el nombre mide 1 a 100 caracteres');
+	if (typeof raw.first_name !== 'string' || !raw.first_name.trim() || raw.first_name.trim().length > ACCOUNT_LIMITS.nombre.max)
+		throw fieldError('first_name', 'el nombre mide 1 a 100 caracteres');
 	const midsRaw = raw.middle_names ?? [];
-	if (!Array.isArray(midsRaw) || midsRaw.length > CUENTA_LIMITS.segundosNombres.max)
-		throw errorCampo('middle_names', 'como mucho 10 segundos nombres');
+	if (!Array.isArray(midsRaw) || midsRaw.length > ACCOUNT_LIMITS.segundosNombres.max)
+		throw fieldError('middle_names', 'como mucho 10 segundos nombres');
 	const lastsRaw = raw.last_names;
-	if (!Array.isArray(lastsRaw) || lastsRaw.length < CUENTA_LIMITS.apellidos.min || lastsRaw.length > CUENTA_LIMITS.apellidos.max)
-		throw errorCampo('last_names', 'de 1 a 10 apellidos');
+	if (!Array.isArray(lastsRaw) || lastsRaw.length < ACCOUNT_LIMITS.apellidos.min || lastsRaw.length > ACCOUNT_LIMITS.apellidos.max)
+		throw fieldError('last_names', 'de 1 a 10 apellidos');
 	const first = raw.first_name.trim();
-	const middles = midsRaw.map((m) => { if (typeof m !== 'string') throw errorCampo('middle_names', 'texto requerido'); return m.trim(); }).filter(Boolean);
-	const lasts = (lastsRaw as unknown[]).map((a) => { if (typeof a !== 'string' || !a.trim()) throw errorCampo('last_names', 'apellido no vacío requerido'); return (a as string).trim(); });
-	if (lasts.length === 0) throw errorCampo('last_names', 'de 1 a 10 apellidos');
+	const middles = midsRaw.map((m) => { if (typeof m !== 'string') throw fieldError('middle_names', 'texto requerido'); return m.trim(); }).filter(Boolean);
+	const lasts = (lastsRaw as unknown[]).map((a) => { if (typeof a !== 'string' || !a.trim()) throw fieldError('last_names', 'apellido no vacío requerido'); return (a as string).trim(); });
+	if (lasts.length === 0) throw fieldError('last_names', 'de 1 a 10 apellidos');
 	return { first, middles, lasts };
 }
 
-export const nombresDe = async (userId: string) => {
+export const namesOf = async (userId: string) => {
 	const filas = await orm().select().from(userNames).where(eq(userNames.userId, userId));
 	const first = filas.filter((f) => f.kind === 'first').sort((a, b) => a.position - b.position).map((f) => f.name)[0] ?? '';
 	const middles = filas.filter((f) => f.kind === 'additional').sort((a, b) => a.position - b.position).map((f) => f.name);

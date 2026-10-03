@@ -6,7 +6,7 @@
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { UsernameSchema } from 'posta-shared';
-import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
+import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { desvincular } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
@@ -19,7 +19,7 @@ export const UnfollowUserContract = {
 	method: 'DELETE',
 	summary: 'Unfollow a user.',
 	tags: ['social'],
-	guards: [exigirOrigen, requerirSesion],
+	guards: [enforceOrigin, requireSession],
 	I: [{ from: 'params', schema: v.object({ username: UsernameSchema }) }],
 	outcomes: { 204: 'Dejado de seguir', 401: 'Sin sesión', 404: 'No encontrado' },
 	examples: [{ title: 'deja', answers: null, code: 204 }]

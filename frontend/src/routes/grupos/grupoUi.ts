@@ -6,7 +6,7 @@
 // MAIN OPERATION: validarSlugGrupo + normalizarSlug + sugerirSlug +
 // sugerenciaDeError + etiquetaRol + puedeGestionar.
 
-import { GRUPO_LIMITS } from 'posta-shared';
+import { GROUP_LIMITS } from 'posta-shared';
 
 /** Resultado de validar el slug en el formulario de crear grupo. */
 export type VeredictoSlug = {
@@ -20,12 +20,12 @@ export type VeredictoSlug = {
  * Qué falla si: el backend responde 400/409 al crear. Efecto: veredicto.
  */
 export const validarSlugGrupo = (slug: string): VeredictoSlug => {
-	const v = slug.trim().toLowerCase();
-	if (!v) return { ok: false, mensaje: 'Elegí un @slug para tu grupo.' };
+	const value = slug.trim().toLowerCase();
+	if (!value) return { ok: false, mensaje: 'Elegí un @slug para tu grupo.' };
 	// Interior del slug: el total es 3–30 con primer y último alfanuméricos.
-	const interiorMin = GRUPO_LIMITS.slug.min - 2;
-	const interiorMax = GRUPO_LIMITS.slug.max - 2;
-	if (!new RegExp(`^[a-z0-9][a-z0-9_-]{${interiorMin},${interiorMax}}[a-z0-9]$`).test(v))
+	const innerMin = GROUP_LIMITS.slug.min - 2;
+	const innerMax = GROUP_LIMITS.slug.max - 2;
+	if (!new RegExp(`^[a-z0-9][a-z0-9_-]{${innerMin},${innerMax}}[a-z0-9]$`).test(value))
 		return { ok: false, mensaje: 'De 3 a 30: minúsculas, números, - y _.' };
 	return { ok: true, mensaje: null };
 }
@@ -50,44 +50,44 @@ export const sugerirSlug = (slug: string): string => {
  * (ApiError.sugerencia, del envelope del backend).
  * Qué falla si: el error no es un 409 con sugerencia. Efecto: slug o null.
  */
-export const sugerenciaDeError = (e: unknown): string | null => {
-	if (typeof e !== 'object' || e === null) return null;
-	const s = (e as { status?: unknown; sugerencia?: unknown }).sugerencia;
-	if ((e as { status?: unknown }).status !== 409 || typeof s !== 'string' || !s.trim())
+export const sugerenciaDeError = (error: unknown): string | null => {
+	if (typeof error !== 'object' || error === null) return null;
+	const suggestion = (error as { status?: unknown; sugerencia?: unknown }).sugerencia;
+	if ((error as { status?: unknown }).status !== 409 || typeof suggestion !== 'string' || !suggestion.trim())
 		return null;
-	return s.trim();
+	return suggestion.trim();
 }
 
 /**
  * Propósito: traducir el rol del backend a la insignia visible.
  * Qué falla si: un rol nuevo muestra su crudo. Efecto: etiqueta en español.
  */
-export const etiquetaRol = (rol: string): string => {
-	if (rol === 'owner') return 'Fundador';
-	if (rol === 'admin') return 'Admin';
-	if (rol === 'moderador') return 'Moderador';
+export const etiquetaRol = (role: string): string => {
+	if (role === 'owner') return 'Fundador';
+	if (role === 'admin') return 'Admin';
+	if (role === 'moderador') return 'Moderador';
 	return 'Miembro';
 }
 
 /** Propósito: solo owner/admin (o admin del sitio) ven y usan la gestión. */
 export const puedeGestionar = (
-	membresia: { rol: string; estado: string } | null,
-	esAdminSitio: boolean
+	membership: { rol: string; estado: string } | null,
+	isSiteAdmin: boolean
 ): boolean => {
-	if (esAdminSitio) return true;
-	if (!membresia || membresia.estado !== 'activo') return false;
-	return membresia.rol === 'owner' || membresia.rol === 'admin';
+	if (isSiteAdmin) return true;
+	if (!membership || membership.estado !== 'activo') return false;
+	return membership.rol === 'owner' || membership.rol === 'admin';
 }
 
 /** Propósito: solo miembros activos publican como grupo. */
-export const puedePublicar = (membresia: { rol: string; estado: string } | null): boolean => {
-	return membresia?.estado === 'activo';
+export const puedePublicar = (membership: { rol: string; estado: string } | null): boolean => {
+	return membership?.estado === 'activo';
 }
 
 /** Propósito: texto del botón principal según el vínculo propio. */
-export const etiquetaAccionPrincipal = (membresia: { rol: string; estado: string } | null): string => {
-	if (!membresia) return 'Unirme';
-	if (membresia.estado === 'solicitud') return 'Solicitud enviada';
-	if (membresia.estado === 'invitado') return 'Aceptar invitación';
+export const etiquetaAccionPrincipal = (membership: { rol: string; estado: string } | null): string => {
+	if (!membership) return 'Unirme';
+	if (membership.estado === 'solicitud') return 'Solicitud enviada';
+	if (membership.estado === 'invitado') return 'Aceptar invitación';
 	return 'Miembro';
 }
