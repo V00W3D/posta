@@ -4407,16 +4407,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [GRUP-04]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # GRUP-05 — Invitar a un grupo
@@ -4446,9 +4446,13 @@ Un administrador invita a una cuenta; la invitación se acepta o se rechaza.
   - Cuenta que bloqueó al grupo: 404
 - **Postcondiciones:** El invitado recibe un aviso
 
+## Enmienda 2026-10-03
+
+Ruta real `POST /grupos/:slug/invitar` (+ `aceptar`/`rechazar`); aviso `invitacion_grupo`.
+
 ## Criterios de aceptación
 
-- [ ] **CA-GRUP-05-01** · Test: invitar a una cuenta bloqueada da 404. (CU-GRUP-05-01)
+- [x] **CA-GRUP-05-01** · Test: invitar a una cuenta bloqueada da 404. (CU-GRUP-05-01) — Evidencia: bloqueada 404, normal 201 + aviso + aceptar OK.
 
 <!-- CARD-END id=GRUP-05 -->
 
