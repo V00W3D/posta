@@ -1552,16 +1552,16 @@ tipo: infraestructura
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-14]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # FUND-15 — Semilla de catálogos
@@ -1589,8 +1589,8 @@ Un comando idempotente deja cargados los catálogos: roles, sexos, categorías, 
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-15-01** · Test: correr `db:seed` dos veces deja los mismos datos. (CU-FUND-15-01)
-- [ ] **CA-FUND-15-02** · Una base vacía sembrada permite registrar un usuario y publicar una posta. (CU-FUND-15-01)
+- [x] **CA-FUND-15-01** · Test: correr `db:seed` dos veces deja los mismos datos. (CU-FUND-15-01) — Evidencia: 3 corridas seguidas, snapshots byte-idénticos (roles 2, sexes 3, categorias 7 slugs, plantillas 7).
+- [x] **CA-FUND-15-02** · Una base vacía sembrada permite registrar un usuario y publicar una posta. (CU-FUND-15-01) — Evidencia: register 201 + login 200 + POST /postas 201 vía app.request.
 
 <!-- CARD-END id=FUND-15 -->
 
