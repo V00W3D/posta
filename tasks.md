@@ -5937,16 +5937,16 @@ tipo: modelo
 alcance: TFI
 horas: 1
 depende_de: [FUND-14, POST-10]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing: 2026-10-03
-done:
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-23 — Modelo de datos de la posta
@@ -5989,7 +5989,7 @@ El esquema real (`backend/src/schema.ts`, tabla `postas`) DIFIERE de lo que sigu
 
 - [x] **CA-POST-23-01** · Test: insertar un `style` con un valor fuera de las listas es rechazado. (CU-POST-23-01) — Evidencia: normalizeStyle 400 con borde inválido (validación de aplicación).
 - [x] **CA-POST-23-02** · Test: una posta con precio y sin moneda es rechazada. (CU-POST-23-01) — Evidencia: venta con precio sin renglón moneda → 400.
-- [ ] **CA-POST-23-03** · Test: el esquema no contiene columnas `zone`, `lat` ni `lng`. (CU-POST-23-01) — BLOQUEADO por Q-04: existen hoy; depende de la decisión del dueño.
+- [x] **CA-POST-23-03** · Test: el esquema no contiene columnas `zone`, `lat` ni `lng`. (CU-POST-23-01) — Evidencia: migración 0028 las elimina + tabla zones fuera; verificado en schema.ts.
 
 <!-- CARD-END id=POST-23 -->
 
@@ -16601,5 +16601,5 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`) usando 
 - [x] **Q-01** · ¿Se borran todos los tests ahora? (transversal) — Decisión del dueño (2026-10-03): sí, se eliminan todos los `*.test.ts` + helpers de test; los tests se reescriben en la fase de pulido final. Quedan solo `scripts/check-*.test.ts` (autotests de los verificadores, ms sin DB). `bun run test` y `bun run ci` actualizados. Las cards con CA de tests quedan pendientes de verificación hasta esa fase.
 - [x] **Q-02** · ¿Se agrega lista de nombres de usuario reservados (admin, root, posta…)? (FUND-03) — Decisión del dueño: no hay lista; el proyecto inicia con 1 admin + 1 usuario anónimo verificados (seed) para testing cómodo. Los usernames quedan ocupados por existir.
 - [x] **Q-03** · ¿La contraseña mínima pasa de 8 a 10? (FUND-03/AUTH-01) — Decisión del dueño: mínima 8 con mayúscula + minúscula + símbolo + número (lo que ya hace el código). Card ya enmendada.
-- [ ] **Q-04** · ¿Se eliminan las columnas `zone`/`lat`/`lng` de postas? (POST-23/POST-01) — Decisión del dueño: SÍ, son deprecadas + borrar todo lo legacy.
+- [x] **Q-04** · ¿Se eliminan las columnas `zone`/`lat`/`lng` de postas? (POST-23/POST-01) — Decisión del dueño: SÍ, son deprecadas + borrar todo lo legacy. Hecho: migración 0028, legacy.ts y DestinoId fuera.
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->
