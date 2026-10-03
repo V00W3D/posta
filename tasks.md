@@ -974,16 +974,16 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-04]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # FUND-05 — Paginación común
@@ -1017,8 +1017,8 @@ Todos los listados paginan igual con `limit` y `offset` acotados y devuelven enc
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-05-01** · Test: `limit=1000` se acota al máximo. (CU-FUND-05-01)
-- [ ] **CA-FUND-05-02** · Test: `X-Has-More` es falso en la última página. (CU-FUND-05-01)
+- [x] **CA-FUND-05-01** · Test: `limit=1000` se acota al máximo. (CU-FUND-05-01) — Evidencia: /feed?limit=1000 → 50 items (máx 50).
+- [x] **CA-FUND-05-02** · Test: `X-Has-More` es falso en la última página. (CU-FUND-05-01) — Evidencia: offset=total → count 0, X-Has-More=false.
 
 <!-- CARD-END id=FUND-05 -->
 
