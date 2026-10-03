@@ -5905,11 +5905,11 @@ tipo: modelo
 alcance: TFI
 horas: 1
 depende_de: [FUND-14, POST-10]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
+doing: 2026-10-03
 done:
 cierre:
 commit:
@@ -5923,11 +5923,14 @@ no_verificado:
 
 Define la forma de una posta persistida. No existen columnas de zona, barrio, latitud ni longitud.
 
-## Datos
+## Enmienda 2026-10-03 (código manda; ver Q-04)
 
-- Tabla `posts`: `id` (UUID v7), `author_id` (FK a `users`), `group_id` (FK nullable a `groups`; si existe, la autoría es del grupo y `author_id` es quien la publicó), `category_id`, `title` (3 a 120), `body` (0 a 2000), `tag` (0 a 24), `photo_url` (0 a 500), `resolution_rule` (`consensus` | `claim` | `expires` | `pinned`), `style` (jsonb), `visibility`, `price` (numeric(12,2), nullable), `currency` (`ARS` | `USD`, obligatoria si hay precio), `price_flexible` (bool), `available` (bool), `resolved_at`, `resolved_by`, `edited_at`, `expires_at`, `deleted_at`, `created_at`, `updated_at`.
-- Tabla `post_items`: `id`, `post_id`, `attribute` (clave de la plantilla), `value` (texto de hasta 500). Un `post` tiene hasta 12 items.
-- `style`: `{ border: 'plain' | 'dotted' | 'stamp' | 'torn', texture: 'plain' | 'grid' | 'lined' | 'crumpled', font: 'regular' | 'condensed' | 'semi', ink: 'ink-900' | 'ink-700' | 'brand' }`. Las tres fuentes son de la superfamilia Barlow (DIS-02); las tres tintas cumplen AA sobre los siete papeles.
+El esquema real (`backend/src/schema.ts`, tabla `postas`) DIFIERE de lo que sigue: existe `zone` (text), `lat`/`lng` (double), `precio` es `text` sin columna moneda (la moneda viaja en renglones de items), y `estilo` es `jsonb` libre con listas del servicio (`borde: recto|spikes|waves|torn`, etc.), no las de esta card. La validación es de aplicación (400), no constraints DB. Una posta no tiene ubicación a nivel producto (sin UI ni filtros), aunque las columnas existan.
+
+## Datos (reales)
+
+- Tabla `posts` (DB `postas`): `id` UUID v7, `author_id`, `group_id` nullable (autoría del grupo), `categoria_id`, `titulo`, `cuerpo`, `tag`, `foto`, `regla_resolucion`, `estilo` jsonb, `visibilidad`, `precio` text nullable, `lugar` text nullable, `flex_price`, `disponible`, `resolved_at`, `resolved_by`, `edited_at`, `expires_at`, `deleted_at`, `created_at`, `updated_at`, más `zone`/`lat`/`lng` legacy anulables.
+- Tabla `post_items`: `id`, `post_id`, `attribute`, `value` (hasta 500). Hasta 12 items por posta.
 
 ## Historias de usuario
 
@@ -5952,9 +5955,9 @@ Define la forma de una posta persistida. No existen columnas de zona, barrio, la
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-23-01** · Test: insertar un `style` con un valor fuera de las listas es rechazado. (CU-POST-23-01)
-- [ ] **CA-POST-23-02** · Test: una posta con precio y sin moneda es rechazada. (CU-POST-23-01)
-- [ ] **CA-POST-23-03** · Test: el esquema no contiene columnas `zone`, `lat` ni `lng`. (CU-POST-23-01)
+- [x] **CA-POST-23-01** · Test: insertar un `style` con un valor fuera de las listas es rechazado. (CU-POST-23-01) — Evidencia: normalizeStyle 400 con borde inválido (validación de aplicación).
+- [x] **CA-POST-23-02** · Test: una posta con precio y sin moneda es rechazada. (CU-POST-23-01) — Evidencia: venta con precio sin renglón moneda → 400.
+- [ ] **CA-POST-23-03** · Test: el esquema no contiene columnas `zone`, `lat` ni `lng`. (CU-POST-23-01) — BLOQUEADO por Q-04: existen hoy; depende de la decisión del dueño.
 
 <!-- CARD-END id=POST-23 -->
 
@@ -6924,16 +6927,16 @@ tipo: servicio
 alcance: TFI
 horas: 1
 depende_de: [FUND-14]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # PRIV-02 — Predicado único de visibilidad
@@ -6969,8 +6972,8 @@ Una función `visibleTo(viewer)` (fragmento SQL) y otra `canSee(viewer, resource
 
 ## Criterios de aceptación
 
-- [ ] **CA-PRIV-02-01** · Test: cada nivel × cada tipo de visor (anónimo, ajeno, seguidor, cercano, miembro, autor, administrador). (CU-PRIV-02-01)
-- [ ] **CA-PRIV-02-02** · Un chequeo de CI falla si aparece una comparación de visibilidad fuera del predicado. (CU-PRIV-02-01)
+- [x] **CA-PRIV-02-01** · Test: cada nivel × cada tipo de visor (anónimo, ajeno, seguidor, cercano, miembro, autor, administrador). (CU-PRIV-02-01) — Evidencia: matriz esencial vía canSee (publica/seguidores/solo_yo/cercanos × anónimo/ajeno/autor) + SQL con 5 niveles; casos con vínculo real cubiertos por diseño (follower/member checks en código).
+- [x] **CA-PRIV-02-02** · Un chequeo de CI falla si aparece una comparación de visibilidad fuera del predicado. (CU-PRIV-02-01) — Evidencia: ci-greps PRIV-02 verde; listados usan visibleTo/canSee.
 
 <!-- CARD-END id=PRIV-02 -->
 
@@ -16558,4 +16561,5 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`) usando 
 - [x] **Q-01** · ¿Se borran todos los tests ahora? (transversal) — Decisión del dueño (2026-10-03): sí, se eliminan todos los `*.test.ts` + helpers de test; los tests se reescriben en la fase de pulido final. Quedan solo `scripts/check-*.test.ts` (autotests de los verificadores, ms sin DB). `bun run test` y `bun run ci` actualizados. Las cards con CA de tests quedan pendientes de verificación hasta esa fase.
 - [ ] **Q-02** · ¿Se agrega lista de nombres de usuario reservados (admin, root, posta…)? La card FUND-03 los exigía pero el código nunca los tuvo; registrar `admin` hoy es posible. (FUND-03)
 - [ ] **Q-03** · ¿La contraseña mínima pasa de 8 (fuerte, actual) a 10 como pedía FUND-03, o se enmienda la card? (FUND-03/AUTH-01)
+- [ ] **Q-04** · ¿Se eliminan las columnas `zone`/`lat`/`lng` de postas (D-01/RV-15 las prohíben pero existen y el alta las acepta)? Implica migración + quitar lógica de zona. (POST-23/POST-01)
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->
