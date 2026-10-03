@@ -5742,16 +5742,16 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [POST-18]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-19 — Fijar un encuentro
@@ -5781,9 +5781,13 @@ Las partes fijan lugar y horario de entrega, visibles en la posta.
   - Dato inválido: 400
 - **Postcondiciones:** Encuentro visible en la posta
 
+## Enmienda 2026-10-03
+
+Ruta real `POST /postas/:id/encuentro`; encuentro como items fecha+lugar.
+
 ## Criterios de aceptación
 
-- [ ] **CA-POST-19-01** · Test: fijar un encuentro válido y rechazar uno inválido. (CU-POST-19-01)
+- [x] **CA-POST-19-01** · Test: fijar un encuentro válido y rechazar uno inválido. (CU-POST-19-01) — Evidencia: válido 201 visible en detalle; sin lugar/fecha 400.
 
 <!-- CARD-END id=POST-19 -->
 
