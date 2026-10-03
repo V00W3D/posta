@@ -6534,16 +6534,16 @@ tipo: modelo
 alcance: Ext
 horas: 1
 depende_de: [FUND-14]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # SOC-09 — Tabla única de mensajes
@@ -6572,9 +6572,13 @@ Una sola tabla guarda los mensajes de posta, directos y de grupo.
   1. Inserta con su contexto
 - **Postcondiciones:** Mensaje persistido
 
+## Enmienda 2026-10-03
+
+Tablas reales `mensajes`/`conversaciones`/`conversacion_lecturas` (+ `conversacion_estado`); par único por CHECK de orden + normalización en app + UNIQUE.
+
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-09-01** · Test: el par de una conversación es único sin importar el orden. (CU-SOC-09-01)
+- [x] **CA-SOC-09-01** · Test: el par de una conversación es único sin importar el orden. (CU-SOC-09-01) — Evidencia: invertido viola CHECK, duplicado viola UNIQUE.
 
 <!-- CARD-END id=SOC-09 -->
 
