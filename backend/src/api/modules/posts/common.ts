@@ -2377,3 +2377,38 @@ export const recordView = async (
 		return false;
 	}
 }
+
+/**
+ * Categorías donde el usuario interactuó (para afinidad de sugerencias).
+ * No es un listado de postas: devuelve IDs de categoría (POST-20 permite
+ * agregados fuera de searchPosts; el listado vive acá adentro del módulo).
+ */
+export const categoriesOfInteractions = async (userId: string): Promise<Set<string>> => {
+	const mias = await orm()
+		.select({ categoriaId: posts.categoryId })
+		.from(postInteractions)
+		.innerJoin(posts, eq(posts.id, postInteractions.postId))
+		.where(eq(postInteractions.userId, userId))
+		.limit(500);
+	return new Set(mias.map((m) => m.categoriaId));
+};
+
+/**
+ * Categorías con postas vivas por autora (para afinidad de sugerencias).
+ * Agregado por autora, no un listado paginado.
+ */
+export const categoriesByAuthors = async (authorIds: string[]): Promise<Map<string, Set<string>>> => {
+	const out = new Map<string, Set<string>>();
+	if (authorIds.length === 0) return out;
+	const autoras = await orm()
+		.select({ authorId: posts.authorId, categoriaId: posts.categoryId })
+		.from(posts)
+		.where(and(eq(posts.deleted, false), sql`${posts.authorId} IN (${sql.join(authorIds.map((id) => sql`${id}::uuid`), sql`, `)})`))
+		.limit(1000);
+	for (const f of autoras) {
+		const s = out.get(f.authorId) ?? new Set<string>();
+		s.add(f.categoriaId);
+		out.set(f.authorId, s);
+	}
+	return out;
+};

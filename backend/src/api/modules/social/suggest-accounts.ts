@@ -4,7 +4,7 @@
 // MAIN OPERATION: suggestAccounts is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { and, eq, ne, sql } from 'drizzle-orm';
+import { and, eq, ne } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { requireSession } from '../../middleware/auth.ts';
 import { blockedWith, mutedIds } from './common.ts';
@@ -12,7 +12,7 @@ import { visibleAttributesByUser } from '../world/common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 import { orm } from '../../../db.ts';
-import { categories, links, postInteractions, posts, users } from '../../../schema.ts';
+import { categories, links, users } from '../../../schema.ts';
 
 /**
  * El contrato no deja dudas: lectura con sesión, sin paginado,
@@ -65,30 +65,15 @@ const rankSuggestions = async (meId: string): Promise<Suggestion[]> => {
 	} catch { /* sin ajustes = aparece */ }
 	const visibles = vivas.filter((c) => !ocultas.has(c.id));
 	if (visibles.length === 0) return [];
-	// Mis categorías: donde guardé, adherí o reaccioné (vía postas, no enganche).
-	const mias = await orm()
-		.select({ categoriaId: posts.categoryId })
-		.from(postInteractions)
-		.innerJoin(posts, eq(posts.id, postInteractions.postId))
-		.where(eq(postInteractions.userId, meId))
-		.limit(500);
-	const misCategorias = new Set(mias.map((m) => m.categoriaId));
+	// Mis categorías: donde guardé, adherí o reaccioné (agregado en posts/common, no listado).
+	const { categoriesOfInteractions, categoriesByAuthors } = await import('../posts/common.ts');
+	const misCategorias = await categoriesOfInteractions(meId);
 	const ids = [meId, ...visibles.map((c) => c.id)];
 	const porUsuario = await visibleAttributesByUser(ids);
 	const misAtributos = porUsuario.get(meId) ?? [];
 	const misPares = new Set(misAtributos.map((a) => `${a.clave}:${a.valor}`));
 	// Categorías por candidata (sus postas vivas) para el segundo criterio.
-	const autoras = await orm()
-		.select({ authorId: posts.authorId, categoriaId: posts.categoryId })
-		.from(posts)
-		.where(and(eq(posts.deleted, false), sql`${posts.authorId} IN (${sql.join(visibles.map((c) => sql`${c.id}::uuid`), sql`, `)})`))
-		.limit(1000);
-	const catPorAutora = new Map<string, Set<string>>();
-	for (const f of autoras) {
-		const s = catPorAutora.get(f.authorId) ?? new Set<string>();
-		s.add(f.categoriaId);
-		catPorAutora.set(f.authorId, s);
-	}
+	const catPorAutora = await categoriesByAuthors(visibles.map((c) => c.id));
 	const slugs = new Map<string, string>();
 	try {
 		const cats = await orm().select({ id: categories.id, slug: categories.slug }).from(categories);
