@@ -5123,16 +5123,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [POST-03]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-08 — Resolver una posta
@@ -5171,7 +5171,7 @@ El autor marca la posta como resuelta según su regla.
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-08-01** · Test: resolver por cada regla, idempotencia y ajena. (CU-POST-08-01)
+- [x] **CA-POST-08-01** · Test: resolver por cada regla, idempotencia y ajena. (CU-POST-08-01) — Evidencia: consenso/claim/fija 200×2, expira 400, ajena 403.
 
 <!-- CARD-END id=POST-08 -->
 
