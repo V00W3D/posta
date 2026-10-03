@@ -6593,16 +6593,16 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [SOC-09, SOC-05, PRIV-04, FUND-11]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # SOC-10 — Enviar un mensaje directo
@@ -6639,10 +6639,14 @@ Se envía un mensaje privado a otra cuenta, respetando `messages_from` y los blo
 
 - Revelar si el rechazo fue por bloqueo o por configuración
 
+## Enmienda 2026-10-03
+
+Ruta real `POST /mensajes/directos/:username` (+ alias `POST /mensajes`).
+
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-10-01** · Test: `messages_from = nobody` y bloqueo devuelven la misma respuesta. (CU-SOC-10-01)
-- [ ] **CA-SOC-10-02** · Test: un chat ajeno devuelve 404. (CU-SOC-10-01)
+- [x] **CA-SOC-10-01** · Test: `messages_from = nobody` y bloqueo devuelven la misma respuesta. (CU-SOC-10-01) — Evidencia: misma 403 mismo texto.
+- [x] **CA-SOC-10-02** · Test: un chat ajeno devuelve 404. (CU-SOC-10-01) — Evidencia: ajeno 404.
 
 <!-- CARD-END id=SOC-10 -->
 
