@@ -5062,16 +5062,16 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [POST-01, FUND-09]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-07 — Borrar una posta
@@ -5102,9 +5102,13 @@ Baja lógica: la posta desaparece del feed, del mapa, de guardados y de la búsq
   - Ajena: 403
 - **Postcondiciones:** La posta deja de verse
 
+## Enmienda 2026-10-03
+
+Ruta real `DELETE /postas/:id` (no `/posts/:id`).
+
 ## Criterios de aceptación
 
-- [ ] **CA-POST-07-01** · Test: tras borrar no aparece en feed, mapa ni guardados; borrar dos veces da 200. (CU-POST-07-01)
+- [x] **CA-POST-07-01** · Test: tras borrar no aparece en feed, mapa ni guardados; borrar dos veces da 200. (CU-POST-07-01) — Evidencia: ausente en listados, 2º 200, ajena 403.
 
 <!-- CARD-END id=POST-07 -->
 
