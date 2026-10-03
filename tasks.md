@@ -5774,16 +5774,16 @@ tipo: servicio
 alcance: TFI
 horas: 1
 depende_de: [PRIV-02, FUND-05]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-20 — Búsqueda unificada de postas
@@ -5818,9 +5818,9 @@ Una sola función `searchPosts(filters, viewer)` alimenta el feed, los guardados
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-20-01** · Test: cada filtro solo y combinados. (CU-POST-20-01)
-- [ ] **CA-POST-20-02** · Test: una posta no visible para el visor no aparece. (CU-POST-20-01)
-- [ ] **CA-POST-20-03** · Un chequeo de CI falla si otra consulta lista postas. (CU-POST-20-01)
+- [x] **CA-POST-20-01** · Test: cada filtro solo y combinados. (CU-POST-20-01) — Evidencia: texto/categoría/autor solos y combinados OK.
+- [x] **CA-POST-20-02** · Test: una posta no visible para el visor no aparece. (CU-POST-20-01) — Evidencia: solo_yo ajena ausente.
+- [x] **CA-POST-20-03** · Un chequeo de CI falla si otra consulta lista postas. (CU-POST-20-01) — Evidencia: ci-greps POST-20 verde + negativa dispara.
 
 <!-- CARD-END id=POST-20 -->
 
