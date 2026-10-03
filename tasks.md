@@ -2631,16 +2631,16 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [AUTH-12]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # AUTH-13 — Cerrar una sesión de otro dispositivo
@@ -2672,9 +2672,13 @@ Revoca una sesión concreta o todas las demás.
   - Sesión ajena: 404
 - **Postcondiciones:** La sesión elegida queda revocada
 
+## Enmienda 2026-10-03
+
+Rutas reales `DELETE /me/sesiones/:familia` y `DELETE /me/sesiones` (no `/me/sessions`).
+
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-13-01** · Test: cerrar una sesión ajena a otra cuenta da 404. (CU-AUTH-13-01)
+- [x] **CA-AUTH-13-01** · Test: cerrar una sesión ajena a otra cuenta da 404. (CU-AUTH-13-01) — Evidencia: otra propia revocada (401 después); ajena 404, cuenta intacta.
 
 <!-- CARD-END id=AUTH-13 -->
 
