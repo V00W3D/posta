@@ -5192,16 +5192,16 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-15]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-10 — Catálogo de categorías
@@ -5233,9 +5233,13 @@ Las categorías son siete, con `slug`, nombre, color, icono y estado. Se pueden 
 
 1. Una categoría desactivada no se ofrece al publicar pero sus postas siguen visibles.
 
+## Enmienda 2026-10-03
+
+Ruta real `GET /categorias` (no `/categories`) por wire; keys `slug, label_es, accent_hex, icon, active`.
+
 ## Criterios de aceptación
 
-- [ ] **CA-POST-10-01** · Test: el catálogo trae color e icono de las siete categorías. (CU-POST-10-01)
+- [x] **CA-POST-10-01** · Test: el catálogo trae color e icono de las siete categorías. (CU-POST-10-01) — Evidencia: 7 filas con accent_hex e icon; inactivas filtradas al publicar, visibles en listados.
 
 <!-- CARD-END id=POST-10 -->
 
