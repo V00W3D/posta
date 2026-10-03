@@ -4122,16 +4122,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [MAPA-01, FUND-07]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # GRUP-01 — Crear un grupo
@@ -4168,10 +4168,14 @@ Un grupo es una cuenta colectiva con `slug`, nombre, descripción, foto, visibil
 
 1. Un grupo nunca existe sin parcela.
 
+## Enmienda 2026-10-03
+
+Ruta real `POST /grupos` (no `/groups`) por wire; rol interno del creador `owner`.
+
 ## Criterios de aceptación
 
-- [ ] **CA-GRUP-01-01** · Test: alta con parcela y fundador. (CU-GRUP-01-01)
-- [ ] **CA-GRUP-01-02** · Test: `slug` duplicado da 409 con sugerencia. (CU-GRUP-01-01)
+- [x] **CA-GRUP-01-01** · Test: alta con parcela y fundador. (CU-GRUP-01-01) — Evidencia: 201 + plot + membresía owner/activo.
+- [x] **CA-GRUP-01-02** · Test: `slug` duplicado da 409 con sugerencia. (CU-GRUP-01-01) — Evidencia: 409 con sugerencia; slug inválido 400.
 
 <!-- CARD-END id=GRUP-01 -->
 
