@@ -1033,16 +1033,16 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-04]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # FUND-06 — Idempotencia de escrituras
@@ -1077,8 +1077,8 @@ Una escritura enviada con `Idempotency-Key` produce un solo efecto aunque se rep
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-06-01** · Test: dos peticiones con la misma clave crean una sola posta. (CU-FUND-06-01)
-- [ ] **CA-FUND-06-02** · Test: misma clave con body distinto da 422. (CU-FUND-06-01)
+- [x] **CA-FUND-06-01** · Test: dos peticiones con la misma clave crean una sola posta. (CU-FUND-06-01) — Evidencia: 2× misma key → mismo id y Location.
+- [x] **CA-FUND-06-02** · Test: misma clave con body distinto da 422. (CU-FUND-06-01) — Evidencia: 422 con mensaje de clave reutilizada.
 
 <!-- CARD-END id=FUND-06 -->
 
