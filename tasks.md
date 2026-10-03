@@ -3167,16 +3167,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [PERF-02]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # PERF-04 — Atributos del perfil
@@ -3220,11 +3220,15 @@ Un atributo es un par clave-valor libre (por ejemplo `vive_en: Palermo`) con un 
   - Inexistente: 200
 - **Postcondiciones:** Ya no figura
 
+## Enmienda 2026-10-03
+
+Rutas reales `PUT /cuenta/atributos/:clave` y `DELETE /cuenta/atributos/:clave` (+ alias `/me/atributos/:clave`).
+
 ## Criterios de aceptación
 
-- [ ] **CA-PERF-04-01** · Test: alta, edición y baja de un atributo. (CU-PERF-04-01)
-- [ ] **CA-PERF-04-02** · Test: clave duplicada actualiza en lugar de duplicar. (CU-PERF-04-01)
-- [ ] **CA-PERF-04-03** · Test: quitar un atributo inexistente responde 200. (CU-PERF-04-02)
+- [x] **CA-PERF-04-01** · Test: alta, edición y baja de un atributo. (CU-PERF-04-01) — Evidencia: PUT/GET/PUT/GET/DELETE/GET OK + alias.
+- [x] **CA-PERF-04-02** · Test: clave duplicada actualiza en lugar de duplicar. (CU-PERF-04-01) — Evidencia: 1 fila con valor nuevo.
+- [x] **CA-PERF-04-03** · Test: quitar un atributo inexistente responde 200. (CU-PERF-04-02) — Evidencia: DELETE inexistente 200 {ok:true}.
 
 <!-- CARD-END id=PERF-04 -->
 
