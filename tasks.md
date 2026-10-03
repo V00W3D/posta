@@ -5001,16 +5001,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [POST-01, FUND-09, POST-23]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-06 — Editar una posta
@@ -5047,7 +5047,7 @@ El autor (o quien actúa por el grupo) edita título, cuerpo, etiqueta, foto, re
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-06-01** · Test: editar cada campo; sin cambios da 400; ajena da 403. (CU-POST-06-01)
+- [x] **CA-POST-06-01** · Test: editar cada campo; sin cambios da 400; ajena da 403. (CU-POST-06-01) — Evidencia: campos aplicados, {} → 400, ajena 403, editada:true, fechas conservadas.
 
 <!-- CARD-END id=POST-06 -->
 
