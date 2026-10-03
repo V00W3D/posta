@@ -2759,16 +2759,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [AUTH-08]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # AUTH-15 — Cambiar el email
@@ -2803,7 +2803,7 @@ Cambia el email tras confirmar un código enviado al nuevo.
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-15-01** · Test: el email anterior sigue vigente hasta confirmar el código. (CU-AUTH-15-01)
+- [x] **CA-AUTH-15-01** · Test: el email anterior sigue vigente hasta confirmar el código. (CU-AUTH-15-01) — Evidencia: anterior vigente tras pedir; confirma y cambia; duplicado 409.
 
 <!-- CARD-END id=AUTH-15 -->
 
