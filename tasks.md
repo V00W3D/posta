@@ -4948,16 +4948,16 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [POST-04]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-05 — Contar vistas de una posta
@@ -4986,7 +4986,7 @@ Cada visitante (usuario o IP con hash) suma como máximo una vista por posta cad
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-05-01** · Test: recargar cinco veces cuenta una sola vista; el autor no suma. (CU-POST-05-01)
+- [x] **CA-POST-05-01** · Test: recargar cinco veces cuenta una sola vista; el autor no suma. (CU-POST-05-01) — Evidencia: 5× mismo visitante → 1; autor no suma.
 
 <!-- CARD-END id=POST-05 -->
 
