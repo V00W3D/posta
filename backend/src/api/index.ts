@@ -27,8 +27,6 @@ import { ListSavedContract, listSaved } from './modules/posts/list-saved.ts';
 import { ReportPostContract, reportPost } from './modules/posts/report-post.ts';
 import { CreateReportContract, createReport } from './modules/posts/create-report.ts';
 import { GetTemplateContract, getTemplate } from './modules/posts/get-template.ts';
-import { ListZonesContract, listZones } from './modules/posts/list-zones.ts';
-import { VerifyZoneContract, verifyZone } from './modules/posts/verify-zone.ts';
 import { ShareCardContract, shareCard } from './modules/posts/share-card.ts';
 import { UploadMediaContract, uploadMedia } from './modules/media/upload-media.ts';
 import { ReadMediaContract, readMedia } from './modules/media/read-media.ts';
@@ -200,8 +198,6 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: ReportPostContract, app: reportPost },
 	{ contract: CreateReportContract, app: createReport },
 	{ contract: GetTemplateContract, app: getTemplate },
-	{ contract: ListZonesContract, app: listZones },
-	{ contract: VerifyZoneContract, app: verifyZone },
 	{ contract: ShareCardContract, app: shareCard },
 	{ contract: UploadMediaContract, app: uploadMedia },
 	{ contract: ReadMediaContract, app: readMedia },

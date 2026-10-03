@@ -37,9 +37,6 @@ export const DESTINOS: readonly Destino[] = [
 	{ clave: 'admin', ruta: '/admin', icono: 'ShieldCheck', etiqueta: 'Admin', visiblePara: 'admin', prefijos: ['/admin'] }
 ];
 
-/** @deprecated Usar `Destino['clave']`. Se conserva por compatibilidad con tests previos. */
-export type DestinoId = Destino['clave'] | 'notificaciones';
-
 export type ContextoSesion = {
 	autenticado: boolean;
 	rol: string;

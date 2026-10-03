@@ -1,12 +1,11 @@
 // TYPE: Declarative/Data
 // ROLE: Schema Drizzle fuente de verdad de las tablas (DDL vía drizzle/ + db:migrate).
 // RESPONSIBILITY: Declarar las 15 tablas del dominio para tipar queries y generar migraciones.
-// DEFINES: roles, sexes, categorias, zones, users, user_names, user_atributos, tokens, parcelas, grupos, grupo_miembros, postas, posta_items, posta_mensajes, posta_interacciones, posta_reportes, reportes, plantillas, rate_contadores, idem_claves.
+// DEFINES: roles, sexes, categorias, users, user_names, user_atributos, tokens, parcelas, grupos, grupo_miembros, postas, posta_items, posta_mensajes, posta_interacciones, posta_reportes, reportes, plantillas, rate_contadores, idem_claves.
 // NOTA FUND-07: posta_borradores y posta_borrador_mensajes se eliminaron (sin uso, sin asistente de IA);
 // NOTA POST-03: pos_x/pos_y de postas se eliminaron con PATCH /postas/:id/posicion (legado del tablero).
 // NOTA FUND-08: posta_guardados y posta_adhesiones se unificaron en posta_interacciones (0011).
-// NOTA FUND-07: posta_borradores y posta_borrador_mensajes se eliminaron (sin uso, sin asistente de IA);
-// NOTA POST-03: pos_x/pos_y de postas se eliminaron con PATCH /postas/:id/posicion (legado del tablero).
+// NOTA Q-04: lat/lng/zone de postas y la tabla zones se eliminaron (sin filtros geográficos).
 
 import {
 	pgTable,
@@ -15,7 +14,6 @@ import {
 	boolean,
 	timestamp,
 	jsonb,
-	doublePrecision,
 	numeric,
 	smallint,
 	integer,
@@ -59,20 +57,6 @@ export const categories = pgTable('categorias', {
 	icon: text('icon').notNull(),
 	sortOrder: smallint('sort_order').notNull().default(0),
 	active: boolean('active').notNull().default(true),
-	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
-});
-
-/**
- * Zonas con polígono para verificación geográfica.
- */
-export const zones = pgTable('zones', {
-	id: uuid('id').primaryKey().default(sql`uuidv7()`),
-	code: text('code').notNull().unique(),
-	name: text('name').notNull().unique(),
-	kind: text('kind').notNull().default('ciudad'),
-	country: text('country').notNull().default('AR'),
-	boundary: jsonb('boundary'),
-	source: text('source').notNull(),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
 
@@ -187,7 +171,7 @@ export const tokens = pgTable(
 
 // Postas y contenidos (0001).
 /**
- * Postas publicadas (autor, categoría, contenido, zona, resolución, visibilidad).
+ * Postas publicadas (autor, categoría, contenido, resolución, visibilidad).
  */
 export const posts = pgTable(
 	'postas',
@@ -203,9 +187,6 @@ export const posts = pgTable(
 		body: text('cuerpo').notNull().default(''),
 		tag: text('tag'),
 		photo: text('foto'),
-		lat: doublePrecision('lat'),
-		lng: doublePrecision('lng'),
-		zone: text('zone'),
 		resolutionRule: text('regla_resolucion').notNull().default('expira'),
 		resolved: boolean('resolved').notNull().default(false),
 		resolvedBy: uuid('resolved_by').references(() => users.id, { onDelete: 'set null' }),

@@ -15,7 +15,18 @@ import type { Contract } from '../../contract.ts';
 /**
  * The contract removes all doubt: session write, authorship owned by the
  * single guard (foreign is 403), body validated by the shared schema.
+ * Q-04: zone/lat/lng se eliminaron; si llegan son 400 (campo desconocido).
  */
+const CampoEliminado = (nombre: string) =>
+	v.optional(v.pipe(v.unknown(), v.check((x) => x === undefined, `campo desconocido: ${nombre}`)));
+
+const EditPostaBody = v.object({
+	...EditPostInput.entries,
+	zone: CampoEliminado('zone'),
+	lat: CampoEliminado('lat'),
+	lng: CampoEliminado('lng')
+});
+
 export const UpdatePostContract = {
 	path: '/postas/:id',
 	method: 'PATCH',
@@ -24,7 +35,7 @@ export const UpdatePostContract = {
 	guards: [enforceOrigin, requireSession, requireAuthorOrGroupRole()],
 	I: [
 		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
-		{ from: 'body', schema: EditPostInput }
+		{ from: 'body', schema: EditPostaBody }
 	],
 	O: v.unknown(),
 	outcomes: { 200: 'OK', 400: 'Datos inválidos', 401: 'Sin sesión', 403: 'Sin permiso', 404: 'No encontrado' },

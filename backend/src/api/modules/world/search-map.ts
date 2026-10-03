@@ -19,8 +19,7 @@ const MapSearchQuery = v.object({
 	attr: v.optional(v.pipe(v.string(), v.maxLength(ATTRIBUTE_LIMITS.clave.max + 1 + ATTRIBUTE_LIMITS.valor.max, 'attr: formato clave:valor'))),
 	clave: v.optional(v.pipe(v.string(), v.maxLength(ATTRIBUTE_LIMITS.clave.max, 'clave: hasta 30'))),
 	valor: v.optional(v.pipe(v.string(), v.maxLength(ATTRIBUTE_LIMITS.valor.max, 'valor: hasta 30'))),
-	categoria: v.optional(v.string()),
-	zona: v.optional(v.string())
+	categoria: v.optional(v.string())
 });
 
 type FilaPosta = { id: string; titulo: string; author_id: string; author_username: string };
@@ -66,7 +65,7 @@ export const searchMap = defineEndpoint(SearchMapContract, async (ctx, c) => {
 	const slugs = (query['categoria'] ?? '').split(',').map((s) => s.trim()).filter((s) => s.length > 0 && s.length <= SEARCH_LIMITS.slugCategoria.max);
 	const me = await optionalUser(c);
 	const { rows, total } = await searchPosts(
-		{ text, categories: slugs, zona: (query['zona'] ?? '').trim() || null, atributoKey: key, atributoValor: valor, orden: 'nuevas' },
+		{ text, categories: slugs, atributoKey: key, atributoValor: valor, orden: 'nuevas' },
 		me?.userId ?? null, page.limit, page.offset
 	);
 	const list = rows as unknown as FilaPosta[];

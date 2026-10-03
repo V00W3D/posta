@@ -1,10 +1,10 @@
 // TYPE: Functional
-// ROLE: Lógica compartida de posts (feed, alta, adhesiones, mensajes, reports, zona).
+// ROLE: Lógica compartida de posts (feed, alta, adhesiones, mensajes, reports).
 // RESPONSIBILITY: Hogar único de lo que era modules/posts: consultas Drizzle y reglas sin HTTP.
 // MAIN OPERATION: Ninguna propia; los endpoints de api/modules/posts y mundo/admin la usan.
 
 import { log } from '../../../api/telemetry.ts';
-import { and, asc, desc, eq, gt, gte, ilike, inArray, isNotNull, isNull, like, lt, lte, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, gte, ilike, inArray, isNull, like, lt, lte, or, sql } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
 import { env } from '../../../env.ts';
 import { createHmac } from 'node:crypto';
@@ -12,7 +12,7 @@ import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
 import { LatSchema, LngSchema, PhotoUrlSchema, CURRENCIES, POST_LIMITS, MESSAGE_LIMITS, fieldError, REPORT_STATUS, REPORT_REASON, REPORT_OBJECT, REPORT_LIMITS, RESPONSE_TYPES, VERBS_BY_CATEGORY, VERB_LABELS, isResponseType, isCategoryVerb, verbsOf, isResponseAmount, type ResponseType, type ReportStatus, type ReportReason, type ReportObject } from 'posta-shared';
-import { categories, groups, templates, postInteractions, postItems, postMessages, postReports, postViews, posts, reports, roles, userAttributes, users, zones, type InteractionType } from '../../../schema.ts';
+import { categories, groups, templates, postInteractions, postItems, postMessages, postReports, postViews, posts, reports, roles, userAttributes, users, type InteractionType } from '../../../schema.ts';
 import { validateBody, editWithDeadline, deleteOwn } from '../social/common.ts';
 export { RESPONSE_TYPES, VERBS_BY_CATEGORY, VERB_LABELS, isResponseType, isCategoryVerb, verbsOf, isResponseAmount } from 'posta-shared';
 import { userOf } from '../../middleware/auth.ts';
@@ -52,121 +52,6 @@ export const normalizeStyle = (v: unknown): Record<string, unknown> => {
 	}
 	return { borde, intensidad, textura, fuente, tinta };
 }
-
-// ---- zona (era services/zona.ts + contracts/zona.ts) ----
-
-// PENDIENTE POST-05 (decisión del dueño): pasar a PostGIS si el catálogo de
-// zonas crece; hoy es ray-casting en memoria sin excepción ante polígono malformado.
-
-/**
- * Anillo de polígono como pares [lat, lng].
- */
-export type Boundary = Array<[number, number]>;
-
-/** Ray-casting: true si el punto cae dentro del anillo. Malformado = false, sin excepciones. */
-export const containsPoint = (boundary: unknown, lat: number, lng: number): boolean => {
-	if (!Array.isArray(boundary)) return false;
-	const ring: Array<[number, number]> = [];
-	for (const p of boundary) {
-		if (!Array.isArray(p) || p.length < 2 || typeof p[0] !== 'number' || typeof p[1] !== 'number')
-			continue;
-		ring.push([p[0], p[1]]);
-	}
-	if (ring.length < 3) return false;
-	let inside = false;
-	let j = ring.length - 1;
-	for (let i = 0; i < ring.length; i++) {
-		const [yi, xi] = ring[i]!;
-		const [yj, xj] = ring[j]!;
-		if (yi > lat !== yj > lat && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
-		j = i;
-	}
-	return inside;
-}
-
-/** Regla del alta: zona escrita se respeta; si no, se auto-resuelve por punto. */
-/**
- * Decide la zona del alta: respeta la declarada o auto-resuelve por punto.
- * @param declared Zona escrita o null.
- * @param lat Latitud o null.
- * @param lng Longitud o null.
- * @param boundaries Zonas con polígono para buscar.
- * @returns Nombre de zona o null.
- */
-/** Símbolo exportado `decideZone`. */
-export const decideZone = (
-	declared: string | null | undefined,
-	lat: number | null | undefined,
-	lng: number | null | undefined,
-	boundaries: Array<{ name: string; boundary: unknown }>
-): string | null => {
-	if (declared) return declared;
-	if (lat == null || lng == null) return null;
-	return boundaries.find((b) => containsPoint(b.boundary, lat, lng))?.name ?? null;
-}
-
-/**
- * Lista las zonas publicadas (código, nombre, país) ordenadas por código.
- * @returns Filas de zona.
- */
-export const listZoneRows = async (): Promise<Record<string, unknown>[]> => {
-	return orm()
-		.select({ code: zones.code, name: zones.name, country: zones.country })
-		.from(zones)
-		.orderBy(asc(zones.code));
-}
-
-/**
- * Resultado de verificar un punto (dentro + zona, código y país).
- */
-export type VerifiedZone = {
-	dentro: boolean;
-	zona: string | null;
-	code: string | null;
-	country: string | null;
-}
-
-// Verifica un punto contra los polígonos publicados.
-/**
- * Verifica un punto contra los polígonos de zona publicados.
- * @param lat Latitud.
- * @param lng Longitud.
- * @returns Si está dentro y qué zona/código/país.
- */
-/** Símbolo exportado `checkZonePoint`. */
-export const checkZonePoint = async (lat: number, lng: number): Promise<VerifiedZone> => {
-	const bounds = await orm()
-		.select({
-			name: zones.name,
-			code: zones.code,
-			country: zones.country,
-			boundary: sql<string>`${zones.boundary}::TEXT`.as('boundary')
-		})
-		.from(zones)
-		.where(isNotNull(zones.boundary));
-	for (const b of bounds) {
-		let poly: unknown = null;
-		try {
-			poly = JSON.parse(b.boundary);
-			// La semilla guardó el anillo con doble codificación (string dentro
-			// de jsonb): si sale string, se parsea una vez más. Malformado = skip.
-			if (typeof poly === 'string') poly = JSON.parse(poly);
-		} catch {
-			continue;
-		}
-		if (containsPoint(poly, lat, lng)) {
-			return { dentro: true, zona: b.name, code: b.code, country: b.country };
-		}
-	}
-	return { dentro: false, zona: null, code: null, country: null };
-}
-
-// Contrato de zona: punto a verificar (era contracts/zona.ts).
-const zoneRange = (min: number, max: number, msg: string) => v.pipe(v.number(), v.minValue(min, msg), v.maxValue(max, msg));
-/**
- * Esquema del punto a verificar (lat/lng en rango).
- */
-export const ZoneQuery = v.object({ lat: zoneRange(-90, 90, 'lat fuera de rango'), lng: zoneRange(-180, 180, 'lng fuera de rango') });
 
 // ---- interacciones (era services/interacciones.ts) ----
 
@@ -495,7 +380,7 @@ export const enrichSocial = async (
  * Columnas del select de postas del feed.
  */
 export const COLUMNAS =
-	'id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, regla_resolucion, resolved, estilo, vistas, created_at, updated_at, expires_at, precio, lugar, flex_price, disponible, categoria_accent, categoria_icon';
+	'id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, regla_resolucion, resolved, estilo, vistas, created_at, updated_at, expires_at, precio, lugar, flex_price, disponible, categoria_accent, categoria_icon';
 
 /**
  * Fila de posta del feed (proyección pública con autor, grupo y categoría).
@@ -513,9 +398,6 @@ export type PostRow = {
 	cuerpo: string;
 	tag: string | null;
 	foto: string | null;
-	lat: number | null;
-	lng: number | null;
-	zone: string | null;
 	regla_resolucion: string;
 	resolved: boolean;
 	resolved_by: string | null;
@@ -550,9 +432,6 @@ const feedColumns = () => {
 		cuerpo: posts.body,
 		tag: posts.tag,
 		foto: posts.photo,
-		lat: posts.lat,
-		lng: posts.lng,
-		zone: posts.zone,
 		regla_resolucion: posts.resolutionRule,
 		resolved: posts.resolved,
 		resolved_by: posts.resolvedBy,
@@ -685,9 +564,6 @@ export const postJson = (r: PostRow, items: unknown[] = []): Record<string, unkn
 		cuerpo: r.cuerpo,
 		tag: r.tag,
 		foto: r.foto,
-		lat: r.lat,
-		lng: r.lng,
-		zone: r.zone,
 		regla_resolucion: r.regla_resolucion,
 		resolved: r.resolved,
 		resolved_by: (r as PostRow).resolved_by ?? null,
@@ -873,9 +749,6 @@ export type CreatePostRaw = {
 	cuerpo?: string | null;
 	tag?: string | null;
 	foto?: string | null;
-	zone?: string | null;
-	lat?: number | null;
-	lng?: number | null;
 	regla_resolucion?: string | null;
 	precio?: string | null;
 	lugar?: string | null;
@@ -946,11 +819,6 @@ export const createPostRow = async (
 			cause: { field: 'regla_resolucion' }
 		});
 	}
-	if ((raw.lat != null) !== (raw.lng != null))
-		throw new HTTPException(400, {
-			message: 'Datos inválidos: ' + 'lat y lng van juntos o no van',
-			cause: { field: 'lat' }
-		});
 	const catRows = await orm()
 		.select({ id: categories.id })
 		.from(categories)
@@ -998,32 +866,9 @@ export const createPostRow = async (
 	const { isGroupPost } = await import('../../visibility.ts');
 	if (isGroupPost(visibilidad) && !groupId)
 		throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: grupo pide publicar en un grupo', cause: { field: 'visibilidad' } });
-	let zone = raw.zone?.trim() || null;
-	if (!zone && raw.lat != null && raw.lng != null) {
-		const bounds = await orm()
-			.select({
-				name: zones.name,
-				boundary: sql<string>`${zones.boundary}::TEXT`.as('boundary')
-			})
-			.from(zones)
-			.where(isNotNull(zones.boundary));
-		const polys = bounds.flatMap((b) => {
-			try {
-				return [{ name: b.name, boundary: JSON.parse(b.boundary) as unknown }];
-			} catch {
-				return [];
-			}
-		});
-		zone = decideZone(null, raw.lat, raw.lng, polys);
-	}
 	if (categoria === 'venta_oferta') {
 		if (!photo)
 			throw new HTTPException(400, { message: 'Datos inválidos: foto: la venta pide foto', cause: { field: 'foto' } });
-		if (!zone)
-			throw new HTTPException(400, {
-				message: 'Datos inválidos: zone: la venta pide zona verificada o escrita',
-				cause: { field: 'zone' }
-			});
 	}
 	const ins = await orm().transaction(async (tx) => {
 		const head = await tx
@@ -1036,9 +881,6 @@ export const createPostRow = async (
 				body: cuerpo,
 				tag,
 				photo,
-				zone,
-				lat: raw.lat ?? null,
-				lng: raw.lng ?? null,
 				resolutionRule: regla,
 				expiresAt: regla === 'fija' ? null : sql`now() + interval '30 days'`,
 				price: precio,
@@ -1106,16 +948,15 @@ export const itemsOf = async (postId: string): Promise<Record<string, unknown>[]
 }
 
 /** Feed global paged: solo vigentes (sin borrada, resuelta ni vencida). */
-// Si zona viene no vacía filtra por posts.zone exacto; si categories trae
-// slugs (coma-separados) filtra por categoria. Delega en searchPosts (POST-09).
+// POST-21 (Q-04): sin filtros geográficos; categories filtra por categoria.
+// Delega en searchPosts (POST-09).
 export const listFeed = async (
 	limit: number,
 	offset: number,
-	zona?: string | null,
 	categoriaSlugs?: string[]
 ): Promise<{ rows: PostRow[]; total: string }> => {
 	const { rows, total } = await searchPosts(
-		{ zona: zona ?? null, categories: categoriaSlugs ?? [] },
+		{ categories: categoriaSlugs ?? [] },
 		null,
 		limit,
 		offset
@@ -1173,12 +1014,11 @@ export const feedExtras = async (ids: string[]): Promise<Record<string, Record<s
 // ---- buscar (era services/buscar.ts) ----
 
 /**
- * Filtros de búsqueda de postas (texto, categorías, zona, autor, grupo, fechas, atributo, orden, origen).
+ * Filtros de búsqueda de postas (texto, categorías, autor, grupo, fechas, atributo, orden, origen).
  */
 export type PostFilters = {
 	text?: string | null;
 	categories?: string[];
-	zona?: string | null;
 	autor?: string | null;
 	grupo?: string | null;
 	desde?: string | null;
@@ -1230,7 +1070,6 @@ export const searchPosts = async (
 		}
 	}
 	const f = filtros ?? {};
-	if (f.zona) conds.push(eq(posts.zone, f.zona));
 	if (f.categories?.length) conds.push(inArray(categories.slug, f.categories));
 	if (f.autor) conds.push(sql`lower(${users.username}) = lower(${f.autor})`);
 	if (f.grupo) conds.push(sql`(lower(${groups.slug}) = lower(${f.grupo}))`);
@@ -1553,9 +1392,6 @@ export const editPost = async (
 		cuerpo?: string;
 		tag?: string | null;
 		foto?: string | null;
-		zone?: string | null;
-		lat?: number | null;
-		lng?: number | null;
 		precio?: string | null;
 		lugar?: string | null;
 		flex_price?: unknown;
@@ -1570,9 +1406,6 @@ export const editPost = async (
 		'cuerpo',
 		'tag',
 		'foto',
-		'zone',
-		'lat',
-		'lng',
 		'precio',
 		'lugar',
 		'flex_price',
@@ -1582,10 +1415,6 @@ export const editPost = async (
 	] as const;
 	if (keys.every((k) => raw[k] === undefined))
 		throw new HTTPException(400, { message: 'Datos inválidos: ' + 'nada para editar' });
-	if ((raw.lat != null) !== (raw.lng != null))
-		throw new HTTPException(400, {
-			message: 'Datos inválidos: ' + 'lat y lng van juntos o no van'
-		});
 	let categoriaId: string | null = null;
 	if (raw.categoria !== undefined) {
 		const rows = await orm()
@@ -1607,9 +1436,6 @@ export const editPost = async (
 	if (raw.cuerpo !== undefined) cambios['body'] = raw.cuerpo.trim();
 	if (raw.tag !== undefined) cambios['tag'] = raw.tag?.trim() || null;
 	if (raw.foto !== undefined) cambios['photo'] = raw.foto?.trim() || null;
-	if (raw.zone !== undefined) cambios['zone'] = raw.zone?.trim() || null;
-	if (raw.lat !== undefined) cambios['lat'] = raw.lat;
-	if (raw.lng !== undefined) cambios['lng'] = raw.lng;
 	if (raw.precio !== undefined) cambios['price'] = text120('precio', raw.precio);
 	if (raw.lugar !== undefined) cambios['place'] = text120('lugar', raw.lugar);
 	if (raw.flex_price !== undefined) cambios['flexPrice'] = coerceBoolean('flex_price', raw.flex_price);

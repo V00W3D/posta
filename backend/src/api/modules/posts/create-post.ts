@@ -18,9 +18,16 @@ import type { Contract } from '../../contract.ts';
  * Full body: the shared schema plus the backend-only extras the service
  * validates strictly (price/place/flags/group/visibility). Declared here so
  * nothing arrives through the raw-JSON back door anymore.
+ * Q-04: zone/lat/lng se eliminaron; si llegan son 400 (campo desconocido).
  */
+const CampoEliminado = (nombre: string) =>
+	v.optional(v.pipe(v.unknown(), v.check((x) => x === undefined, `campo desconocido: ${nombre}`)));
+
 const CreatePostaBody = v.object({
 	...CreatePostInput.entries,
+	zone: CampoEliminado('zone'),
+	lat: CampoEliminado('lat'),
+	lng: CampoEliminado('lng'),
 	precio: v.optional(v.unknown()),
 	lugar: v.optional(v.unknown()),
 	flex_price: v.optional(v.unknown()),
@@ -72,7 +79,7 @@ export const CreatePostContract = {
 export const createPost = defineEndpoint(CreatePostContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	// The service owns the business rules (validated shapes, zone, group,
+	// The service owns the business rules (validated shapes, group,
 	// items, transaction); the endpoint only declares the door and answers.
 	// Validated body into the service raw shape: the service revalidates
 	// every business rule with 400+field, so this cast only changes the type.

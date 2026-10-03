@@ -11,7 +11,6 @@ import type { Contract, OffsetPage } from '../../contract.ts';
 
 const FeedQuery = v.object({
 	q: v.optional(v.string()),
-	zona: v.optional(v.string()),
 	categoria: v.optional(v.string()),
 	categorias: v.optional(v.string()),
 	autor: v.optional(v.string()),
@@ -56,7 +55,6 @@ export const feed = defineEndpoint(FeedContract, async (ctx, c) => {
 		{
 			text: q['q']?.trim() || null,
 			categories: slugs,
-			zona: q['zona']?.trim() || null,
 			autor: q['autor']?.trim() || null,
 			grupo: q['grupo']?.trim() || null,
 			desde: q['desde']?.trim() || null,

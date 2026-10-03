@@ -5,10 +5,29 @@
 // MAIN OPERATION: validatorsFor(I) arma middlewares; readInputs(c, I) lee.
 
 import type { Context, MiddlewareHandler } from 'hono';
+import { HTTPException } from 'hono/http-exception';
 import { vValidator } from '@hono/valibot-validator';
-import { badRequestHook, idNotFoundHook } from '../../api/middleware/legacy.ts';
+import { issuesToError, type IssueEntrada } from '../errors/valiboterrors.ts';
 import type { ContractInput } from '../contract.ts';
 import type { Ctx } from '../mount.ts';
+
+type Validation = {
+	success: boolean;
+	issues?: Array<{ message: string; type?: string; expected?: unknown; path?: Array<{ key?: unknown }> }>;
+};
+
+// 400 VALIDATION con mensaje en español y campo exacto (api/errors/).
+const badRequestHook = (label: string) => (r: Validation) => {
+	if (!r.success) {
+		const { message, field } = issuesToError((r.issues ?? []) as IssueEntrada[], label);
+		throw new HTTPException(400, { message, cause: { field } });
+	}
+};
+
+// `:id` malformado es 404 sin oráculo (igual que inexistente).
+const idNotFoundHook = (r: Validation) => {
+	if (!r.success) throw new HTTPException(404, { message: 'No encontrado' });
+};
 
 /**
  * Hono validator target for each declared source.

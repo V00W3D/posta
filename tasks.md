@@ -16599,7 +16599,7 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`) usando 
 ## Preguntas surgidas durante la implementación
 
 - [x] **Q-01** · ¿Se borran todos los tests ahora? (transversal) — Decisión del dueño (2026-10-03): sí, se eliminan todos los `*.test.ts` + helpers de test; los tests se reescriben en la fase de pulido final. Quedan solo `scripts/check-*.test.ts` (autotests de los verificadores, ms sin DB). `bun run test` y `bun run ci` actualizados. Las cards con CA de tests quedan pendientes de verificación hasta esa fase.
-- [ ] **Q-02** · ¿Se agrega lista de nombres de usuario reservados (admin, root, posta…)? La card FUND-03 los exigía pero el código nunca los tuvo; registrar `admin` hoy es posible. (FUND-03)
-- [ ] **Q-03** · ¿La contraseña mínima pasa de 8 (fuerte, actual) a 10 como pedía FUND-03, o se enmienda la card? (FUND-03/AUTH-01)
-- [ ] **Q-04** · ¿Se eliminan las columnas `zone`/`lat`/`lng` de postas (D-01/RV-15 las prohíben pero existen y el alta las acepta)? Implica migración + quitar lógica de zona. (POST-23/POST-01)
+- [x] **Q-02** · ¿Se agrega lista de nombres de usuario reservados (admin, root, posta…)? (FUND-03) — Decisión del dueño: no hay lista; el proyecto inicia con 1 admin + 1 usuario anónimo verificados (seed) para testing cómodo. Los usernames quedan ocupados por existir.
+- [x] **Q-03** · ¿La contraseña mínima pasa de 8 a 10? (FUND-03/AUTH-01) — Decisión del dueño: mínima 8 con mayúscula + minúscula + símbolo + número (lo que ya hace el código). Card ya enmendada.
+- [ ] **Q-04** · ¿Se eliminan las columnas `zone`/`lat`/`lng` de postas? (POST-23/POST-01) — Decisión del dueño: SÍ, son deprecadas + borrar todo lo legacy.
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->
