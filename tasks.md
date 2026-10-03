@@ -4882,16 +4882,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [PRIV-02, POST-01, POST-23]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-04 — Detalle de una posta (API)
@@ -4926,10 +4926,14 @@ Devuelve la posta completa con items, autor, conteos y, si hay sesión, las inte
 1. Una posta resuelta sigue visible, marcada como resuelta.
 2. Con sesión agrega `my_responses` y `saved`; sin sesión van vacías.
 
+## Enmienda 2026-10-03
+
+Claves reales `mis_adhesiones`/`guardada` (no `my_responses`/`saved`).
+
 ## Criterios de aceptación
 
-- [ ] **CA-POST-04-01** · Test: borrada, vencida e inexistente dan el mismo 404. (CU-POST-04-01)
-- [ ] **CA-POST-04-02** · Test: sin sesión no hay `my_responses` ni `saved`. (CU-POST-04-01)
+- [x] **CA-POST-04-01** · Test: borrada, vencida e inexistente dan el mismo 404. (CU-POST-04-01) — Evidencia: 3×404 idénticos.
+- [x] **CA-POST-04-02** · Test: sin sesión no hay `my_responses` ni `saved`. (CU-POST-04-01) — Evidencia: vacíos sin sesión, presentes con sesión.
 
 <!-- CARD-END id=POST-04 -->
 
