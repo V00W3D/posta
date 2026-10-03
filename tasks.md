@@ -4734,16 +4734,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [POST-10]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-02 — Plantilla de cada categoría
@@ -4773,9 +4773,13 @@ Cada categoría define los renglones que pide el formulario: nombre, tipo, si es
   - Categoría inexistente: 404
 - **Postcondiciones:** El formulario arma sus campos
 
+## Enmienda 2026-10-03
+
+Ruta real `GET /plantillas/:categoria`; renglones con `key/label_es/kind/required/hint`. Notas: `esquema` viaja como string JSON (el cliente parsea); `alerta_reporte` y `ayuda_mutua` tienen plantilla vacía (sin renglones obligatorios).
+
 ## Criterios de aceptación
 
-- [ ] **CA-POST-02-01** · Test: toda categoría tiene plantilla. (CU-POST-02-01)
+- [x] **CA-POST-02-01** · Test: toda categoría tiene plantilla. (CU-POST-02-01) — Evidencia: 7×200 + inexistente 404.
 
 <!-- CARD-END id=POST-02 -->
 
