@@ -4447,16 +4447,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [GRUP-04]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # GRUP-06 — Roles dentro del grupo
@@ -4487,9 +4487,13 @@ Roles: `founder`, `admin`, `moderator`, `member`. Un administrador cambia roles 
   - Sin permiso: 403
 - **Postcondiciones:** Rol actualizado
 
+## Enmienda 2026-10-03
+
+Roles reales: `owner` (fundador), `admin`, `miembro` (sin `moderator`; picklist del contrato). Ruta `PATCH /grupos/:slug/miembros/:username`. Degradar al último dueño → 409.
+
 ## Criterios de aceptación
 
-- [ ] **CA-GRUP-06-01** · Test: la matriz de permisos por rol. (CU-GRUP-06-01)
+- [x] **CA-GRUP-06-01** · Test: la matriz de permisos por rol. (CU-GRUP-06-01) — Evidencia: admin cambia (200), miembro 403, último dueño 409; canActAs decide.
 
 <!-- CARD-END id=GRUP-06 -->
 
