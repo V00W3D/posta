@@ -5619,16 +5619,16 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [POST-16]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-17 — Editar y borrar un mensaje de la posta
@@ -5660,9 +5660,13 @@ El autor del mensaje puede editarlo durante 15 minutos y borrarlo siempre.
   - Ajeno: 403
 - **Postcondiciones:** Mensaje con marca «editado»
 
+## Enmienda 2026-10-03
+
+Borrar propio responde 204 (no 200) por contrato; editar marca `editado_at`.
+
 ## Criterios de aceptación
 
-- [ ] **CA-POST-17-01** · Test: edición dentro y fuera de los 15 minutos; borrar ajeno da 403. (CU-POST-17-01)
+- [x] **CA-POST-17-01** · Test: edición dentro y fuera de los 15 minutos; borrar ajeno da 403. (CU-POST-17-01) — Evidencia: edición 200 con marca, 20min 400, ajenos 403, borrado 204.
 
 <!-- CARD-END id=POST-17 -->
 
