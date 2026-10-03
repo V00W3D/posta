@@ -1969,16 +1969,16 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-01, FUND-02]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # AUTH-03 — Validar la sesión en cada petición
@@ -2014,10 +2014,14 @@ Cada petición con cookie se valida contra la tabla de tokens antes de llegar al
 
 1. Actualiza `last_seen_at` como máximo una vez por minuto.
 
+## Enmienda 2026-10-03
+
+No hay chequeo literal de "90 días absolutos": la rotación conserva el TTL restante sin extenderlo, así que el tope efectivo es 30 días desde el login (más estricto que la card). Se documenta el comportamiento real en vez de agregar un chequeo redundante.
+
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-03-01** · Test: token vencido, revocado e inexistente dan el mismo 401. (CU-AUTH-03-01)
-- [ ] **CA-AUTH-03-02** · Test: `last_seen_at` no se escribe más de una vez por minuto. (CU-AUTH-03-01)
+- [x] **CA-AUTH-03-01** · Test: token vencido, revocado e inexistente dan el mismo 401. (CU-AUTH-03-01) — Evidencia: 4 casos → mismo código y mensaje (solo difiere request_id).
+- [x] **CA-AUTH-03-02** · Test: `last_seen_at` no se escribe más de una vez por minuto. (CU-AUTH-03-01) — Evidencia: 2 GET seguidos sin reescritura; con visto hace 2 min sí.
 
 <!-- CARD-END id=AUTH-03 -->
 
