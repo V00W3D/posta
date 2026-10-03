@@ -24,7 +24,6 @@ import { LeaveJoinContract, leaveJoin } from './modules/posts/leave-join.ts';
 import { SavePostContract, savePost } from './modules/posts/save-post.ts';
 import { UnsavePostContract, unsavePost } from './modules/posts/unsave-post.ts';
 import { ListSavedContract, listSaved } from './modules/posts/list-saved.ts';
-import { ReportPostContract, reportPost } from './modules/posts/report-post.ts';
 import { CreateReportContract, createReport } from './modules/posts/create-report.ts';
 import { GetTemplateContract, getTemplate } from './modules/posts/get-template.ts';
 import { ShareCardContract, shareCard } from './modules/posts/share-card.ts';
@@ -196,7 +195,6 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: SavePostContract, app: savePost },
 	{ contract: UnsavePostContract, app: unsavePost },
 	{ contract: ListSavedContract, app: listSaved },
-	{ contract: ReportPostContract, app: reportPost },
 	{ contract: CreateReportContract, app: createReport },
 	{ contract: GetTemplateContract, app: getTemplate },
 	{ contract: ShareCardContract, app: shareCard },

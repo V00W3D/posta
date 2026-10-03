@@ -45,11 +45,7 @@ export const postsApi = {
 	guardar: (id: string): Promise<void> => http.post<void>(`/postas/${id}/guardar`),
 
 	/** Saca una posta de guardadas (204; requiere sesión). */
-	desguardar: (id: string): Promise<void> => http.del<void>(`/postas/${id}/guardar`),
-
-	/** Reporta una posta (201/200; motivo 1–200; requiere sesión). */
-	reportar: (id: string, motivo: string): Promise<void> =>
-		http.post<void>(`/postas/${id}/reportar`, { motivo })
+	desguardar: (id: string): Promise<void> => http.del<void>(`/postas/${id}/guardar`)
 };
 
 /** Reportes únicos MOD-01: posta|perfil|grupo|mensaje con motivo de lista. */

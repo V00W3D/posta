@@ -12,7 +12,7 @@ import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
 import { LatSchema, LngSchema, PhotoUrlSchema, CURRENCIES, POST_LIMITS, MESSAGE_LIMITS, fieldError, REPORT_STATUS, REPORT_REASON, REPORT_OBJECT, REPORT_LIMITS, RESPONSE_TYPES, VERBS_BY_CATEGORY, VERB_LABELS, isResponseType, isCategoryVerb, verbsOf, isResponseAmount, type ResponseType, type ReportStatus, type ReportReason, type ReportObject } from 'posta-shared';
-import { categories, groups, templates, postInteractions, postItems, postMessages, postReports, postViews, posts, reports, roles, userAttributes, users, type InteractionType } from '../../../schema.ts';
+import { categories, groups, templates, postInteractions, postItems, postMessages, postViews, posts, reports, roles, userAttributes, users, type InteractionType } from '../../../schema.ts';
 import { validateBody, editWithDeadline, deleteOwn } from '../social/common.ts';
 export { RESPONSE_TYPES, VERBS_BY_CATEGORY, VERB_LABELS, isResponseType, isCategoryVerb, verbsOf, isResponseAmount } from 'posta-shared';
 import { userOf } from '../../middleware/auth.ts';
@@ -2195,33 +2195,6 @@ export const validateReason = (raw: unknown): string => {
 			message: 'Datos inválidos: motivo mide 1 a 200 caracteres'
 		});
 	return t;
-}
-
-// Reporta idempotente: si ya reportó devuelve false (200), si no true (201).
-/**
- * Reporta una posta (idempotente: ya reportada → false).
- * @param reporterId Quien reporta.
- * @param postId Posta.
- * @param motivo Motivo.
- * @returns True si se creó, false si ya existía.
- */
-/** Símbolo exportado `reportPostRow`. */
-export const reportPostRow = async (
-	reporterId: string,
-	postId: string,
-	motivo: string
-): Promise<boolean> => {
-	const existe = await orm()
-		.select({ id: postReports.id })
-		.from(postReports)
-		.where(and(eq(postReports.postId, postId), eq(postReports.reporterId, reporterId)))
-		.limit(1);
-	if (existe[0]) return false;
-	await orm()
-		.insert(postReports)
-		.values({ postId, reporterId, reason: motivo })
-		.onConflictDoNothing();
-	return true;
 }
 
 // Lista paginada de reports de posts desde la tabla única (limit/offset ya

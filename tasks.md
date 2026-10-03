@@ -7344,16 +7344,16 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [FUND-14, FUND-11]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # MOD-01 — Reportar contenido
@@ -7394,9 +7394,13 @@ Motivos: `spam`, `scam`, `harassment`, `sexual_content`, `violence`, `personal_d
 
 - Revelar al reportado quién lo reportó
 
+## Enmienda 2026-10-03
+
+Ruta única `POST /reportes` (la legacy `/postas/:id/reportar` se eliminó: sin autorreporte); motivos en español.
+
 ## Criterios de aceptación
 
-- [ ] **CA-MOD-01-01** · Test: reportar cada tipo de objeto, idempotencia, autorreporte 400. (CU-MOD-01-01)
+- [x] **CA-MOD-01-01** · Test: reportar cada tipo de objeto, idempotencia, autorreporte 400. (CU-MOD-01-01) — Evidencia: posta/perfil 201+200, propia 400, motivos ES, límite 429.
 
 <!-- CARD-END id=MOD-01 -->
 
