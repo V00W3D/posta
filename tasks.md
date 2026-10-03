@@ -4826,16 +4826,16 @@ tipo: modelo
 alcance: TFI
 horas: 0.5
 depende_de: [POST-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-03 — Regla de resolución de una posta
@@ -4861,9 +4861,13 @@ Cada posta tiene una regla: `consensus` (se resuelve entre las partes), `claim` 
   - Valor inválido: 400
 - **Postcondiciones:** La posta queda con esa regla
 
+## Enmienda 2026-10-03
+
+Valores reales en español: `consenso` | `claim` | `expira` | `fija` (no `consensus/expires/pinned`).
+
 ## Criterios de aceptación
 
-- [ ] **CA-POST-03-01** · Test: las cuatro reglas son aceptadas y cualquier otra da 400. (CU-POST-03-01)
+- [x] **CA-POST-03-01** · Test: las cuatro reglas son aceptadas y cualquier otra da 400. (CU-POST-03-01) — Evidencia: 4×201 + inválida 400.
 
 <!-- CARD-END id=POST-03 -->
 
