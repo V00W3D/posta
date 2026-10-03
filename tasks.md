@@ -2101,16 +2101,16 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [AUTH-03]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # AUTH-05 — Consultar la sesión propia
@@ -2143,11 +2143,15 @@ Devuelve el usuario de la sesión o 401 si no hay sesión.
 
 ## Se envía al usuario
 
-- 200 `{id, username, role, account_type, email_verified, ...}` sin datos sensibles. 401 si no hay sesión.
+- 200 `{user_id, username, tipo_cuenta, rol, email_verificado, ...}` sin datos sensibles (claves en español por wire; ver enmienda INFRA-17). 401 si no hay sesión.
+
+## Enmienda 2026-10-03
+
+Las claves de respuesta están en español (`user_id`, `tipo_cuenta`, `rol`, `email_verificado`, `terminos_aceptados`, `terminos_version`) por wire; la card citaba formas inglesas.
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-05-01** · Test: con sesión devuelve el usuario sin campos sensibles; sin sesión 401. (CU-AUTH-05-01)
+- [x] **CA-AUTH-05-01** · Test: con sesión devuelve el usuario sin campos sensibles; sin sesión 401. (CU-AUTH-05-01) — Evidencia: 200 con 7 claves públicas, 0 sensibles; 401 sin sesión.
 
 <!-- CARD-END id=AUTH-05 -->
 
