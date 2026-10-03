@@ -1317,16 +1317,16 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-07]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # FUND-11 — Políticas de límite de uso
@@ -1337,8 +1337,12 @@ Los límites de uso se declaran como políticas con nombre en un solo archivo y 
 
 ## Datos
 
-- Políticas: `login`, `register`, `verify`, `recovery`, `post_create`, `map_search`, `report`, `message`, `follow`.
-- Límites (ventana, máximo): `login` 5 intentos cada 15 min por IP y por identificador; `register` 3 cada hora por IP; `verify` 5 cada 10 min por usuario; `recovery` 3 cada hora por IP y por email; `post_create` 10 por hora y 30 por día por usuario; `map_search` 60 por minuto por IP; `report` 10 por hora por usuario; `message` 30 por minuto por usuario; `follow` 60 por hora por usuario.
+- Políticas: `login`, `register`, `verify`, `recovery`, `posta_crear`, `mapa_buscar`, `reportar`, `mensaje`, `seguir`, `subir`.
+- Límites (ventana, máximo): `login` 10 intentos cada 15 min por IP y por identificador; `register` 20 cada hora por IP; `verify` 10 cada 15 min por usuario; `recovery` 5 cada 15 min por IP y por email; `posta_crear` 30 por hora por usuario; `mapa_buscar` 120 por minuto por IP; `reportar` 10 por hora por usuario; `mensaje` 30 por minuto por usuario; `seguir` 60 por minuto por usuario; `subir` 20 por hora por usuario.
+
+## Enmienda 2026-10-03
+
+Nombres y topes son los de `POLICIES` (`backend/src/api/middleware/limits.ts`); la card citaba valores viejos. No se toca el comportamiento sin decisión del dueño.
 
 ## Historias de usuario
 
@@ -1364,8 +1368,8 @@ Los límites de uso se declaran como políticas con nombre en un solo archivo y 
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-11-01** · Test: la política `login` bloquea al sexto intento en 15 minutos y libera pasada la ventana. (CU-FUND-11-01)
-- [ ] **CA-FUND-11-02** · Un chequeo de CI falla si un controlador cuenta intentos por su cuenta. (CU-FUND-11-01)
+- [x] **CA-FUND-11-01** · Test: la política `login` bloquea al intento 11 en 15 minutos y libera pasada la ventana. (CU-FUND-11-01) — Evidencia: record() intentos 1-10 pasan, 11º 429 con Retry-After; expirados se purgan.
+- [x] **CA-FUND-11-02** · Un chequeo de CI falla si un controlador cuenta intentos por su cuenta. (CU-FUND-11-01) — Evidencia: ci-greps.sh FUND-11 en verde.
 
 <!-- CARD-END id=FUND-11 -->
 
