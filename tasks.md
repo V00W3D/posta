@@ -8130,16 +8130,16 @@ tipo: servicio
 alcance: TFI
 horas: 1
 depende_de: [FUND-01, FUND-14]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # INFRA-05 — Planificador de tareas
@@ -8174,9 +8174,9 @@ Un planificador dentro del proceso ejecuta tareas con `schedule({name, every, fn
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-05-01** · Test: cada tarea borra lo vencido y conserva lo vigente. (CU-INFRA-05-01)
-- [ ] **CA-INFRA-05-02** · Test: dos instancias no ejecutan la misma tarea a la vez. (CU-INFRA-05-01)
-- [ ] **CA-INFRA-05-03** · Test: una tarea que lanza no detiene a las otras. (CU-INFRA-05-01)
+- [x] **CA-INFRA-05-01** · Test: cada tarea borra lo vencido y conserva lo vigente. (CU-INFRA-05-01) — Evidencia: cleanTokens/cleanNotifications borran vencido, conservan vigente.
+- [x] **CA-INFRA-05-02** · Test: dos instancias no ejecutan la misma tarea a la vez. (CU-INFRA-05-01) — Evidencia: 2 procesos, 2º lock false.
+- [x] **CA-INFRA-05-03** · Test: una tarea que lanza no detiene a las otras. (CU-INFRA-05-01) — Evidencia: fallo → 'fallo', siguiente 'ok'.
 
 <!-- CARD-END id=INFRA-05 -->
 
