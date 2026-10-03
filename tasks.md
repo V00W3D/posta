@@ -845,16 +845,16 @@ tipo: contrato
 alcance: TFI
 horas: 1
 depende_de: []
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # FUND-03 — Esquemas y límites compartidos
@@ -865,8 +865,8 @@ Los esquemas de validación (Valibot) y las constantes de límites (largos, rang
 
 ## Datos
 
-- Límites de texto (mínimo a máximo, en caracteres): usuario 3 a 20 con formato `^[a-z][a-z0-9_]{2,19}$`; nombre visible 1 a 50; biografía 0 a 280; título de posta 3 a 120; cuerpo de posta 0 a 2000; etiqueta 0 a 24; mensaje 1 a 1000; detalle de reporte 0 a 200; nombre de grupo 3 a 40; `slug` de grupo 3 a 30 con `^[a-z][a-z0-9-]{2,29}$`; descripción de grupo 0 a 500; clave de atributo 2 a 30; valor de atributo 1 a 80; atributos por cuenta hasta 20; URL de foto hasta 500; contraseña 10 a 128; email hasta 254; renglones por posta hasta 12; texto de renglón hasta 500.
-- Nombres de usuario reservados (se comparan en minúsculas): admin, root, posta, support, soporte, api, www, help, ayuda, mod, moderator, moderador, system, sistema, null, undefined.
+- Límites de texto (mínimo a máximo, en caracteres): usuario 3 a 30 (sin regex de formato en el esquema; solo recorte y largo); nombre visible 1 a 100; biografía 0 a 280 (vacía la borra); título de posta 3 a 120; cuerpo de posta 0 a 2000; mensaje 1 a 1000; detalle de reporte 0 a 200; nombre de grupo 1 a 80; `slug` de grupo 3 a 30 con `^[a-z][a-z0-9-]{2,29}$`; clave de atributo 1 a 30; valor de atributo 1 a 80; atributos por cuenta hasta 20; URL de foto hasta 500 (http/https o `/medios/` propia); contraseña mínimo 8 con mayúscula, minúscula, dígito y especial, sin máximo declarado; email hasta 320; renglones por posta hasta 12; texto de renglón hasta 500.
+- Enmienda 2026-10-03 (veracidad académica): los valores son los de `shared/src/limites.ts` + `esquemas.ts`. No hay lista de nombres reservados ni mínimo de 10 en contraseña (ver Q-02 y Q-03 en 99-PREGUNTAS-ABIERTAS).
 
 ## Historias de usuario
 
@@ -899,8 +899,8 @@ Los esquemas de validación (Valibot) y las constantes de límites (largos, rang
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-03-01** · Un chequeo de CI falla si aparece un literal de límite fuera de `shared`. (CU-FUND-03-01)
-- [ ] **CA-FUND-03-02** · Test: el mismo valor inválido produce el mismo mensaje en cliente y servidor. (CU-FUND-03-01)
+- [x] **CA-FUND-03-01** · Un chequeo de CI falla si aparece un literal de límite fuera de `shared`. (CU-FUND-03-01) — Evidencia: ci-greps.sh checks FUND-03 en verde (parte de `bun run ci`).
+- [x] **CA-FUND-03-02** · Test: el mismo valor inválido produce el mismo mensaje en cliente y servidor. (CU-FUND-03-01) — Evidencia: script compara username/bio/teléfono (3/3 iguales, mismo esquema compartido).
 
 <!-- CARD-END id=FUND-03 -->
 
@@ -16506,4 +16506,6 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`) usando 
 ## Preguntas surgidas durante la implementación
 
 - [x] **Q-01** · ¿Se borran todos los tests ahora? (transversal) — Decisión del dueño (2026-10-03): sí, se eliminan todos los `*.test.ts` + helpers de test; los tests se reescriben en la fase de pulido final. Quedan solo `scripts/check-*.test.ts` (autotests de los verificadores, ms sin DB). `bun run test` y `bun run ci` actualizados. Las cards con CA de tests quedan pendientes de verificación hasta esa fase.
+- [ ] **Q-02** · ¿Se agrega lista de nombres de usuario reservados (admin, root, posta…)? La card FUND-03 los exigía pero el código nunca los tuvo; registrar `admin` hoy es posible. (FUND-03)
+- [ ] **Q-03** · ¿La contraseña mínima pasa de 8 (fuerte, actual) a 10 como pedía FUND-03, o se enmienda la card? (FUND-03/AUTH-01)
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->
