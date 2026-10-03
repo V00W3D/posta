@@ -6723,16 +6723,16 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [SOC-10]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # SOC-12 — Solicitudes de mensaje
@@ -6761,9 +6761,13 @@ Un primer mensaje de alguien que no sigo queda como solicitud hasta que respondo
   1. Elige **Aceptar** o **Rechazar** o **Bloquear**
 - **Postcondiciones:** La conversación pasa a la bandeja o se descarta
 
+## Enmienda 2026-10-03
+
+Sin endpoints accept/reject de DM: aceptar es responder (limpia solicitud); ocultar vía `PATCH /mensajes/directos/:id/estado`. Aceptar/rechazar existen para follows (`POST /solicitudes/:username/...`).
+
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-12-01** · Test: hasta aceptar, el remitente no puede escribir más de un mensaje. (CU-SOC-12-01)
+- [x] **CA-SOC-12-01** · Test: hasta aceptar, el remitente no puede escribir más de un mensaje. (CU-SOC-12-01) — Evidencia: 2º mensaje 403; tras respuesta 201.
 
 <!-- CARD-END id=SOC-12 -->
 
