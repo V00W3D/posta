@@ -2304,16 +2304,16 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-02, INFRA-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # AUTH-08 — Verificar el email con un código
@@ -2355,9 +2355,9 @@ Se emite un código de 6 dígitos para el email y se confirma con él. Los códi
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-08-01** · Test: código correcto verifica; incorrecto cuenta intento; al quinto se bloquea. (CU-AUTH-08-01)
-- [ ] **CA-AUTH-08-02** · Test: dos usuarios con el mismo código no chocan. (CU-AUTH-08-01)
-- [ ] **CA-AUTH-08-03** · Test: reenvío antes de 60 s da 429. (CU-AUTH-08-01)
+- [x] **CA-AUTH-08-01** · Test: código correcto verifica; incorrecto cuenta intento; al quinto se bloquea. (CU-AUTH-08-01) — Evidencia: 4×400, 5º 429; correcto en fresco 200.
+- [x] **CA-AUTH-08-02** · Test: dos usuarios con el mismo código no chocan. (CU-AUTH-08-01) — Evidencia: mismo código en 2 usuarios → 200 y 200 (HMAC por user_id).
+- [x] **CA-AUTH-08-03** · Test: reenvío antes de 60 s da 429. (CU-AUTH-08-01) — Evidencia: send, send → 200 luego 429.
 
 <!-- CARD-END id=AUTH-08 -->
 
