@@ -3243,16 +3243,16 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [PERF-04]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # PERF-05 — Visibilidad de un atributo
@@ -3282,7 +3282,7 @@ Cada atributo puede marcarse visible u oculto para terceros.
 
 ## Criterios de aceptación
 
-- [ ] **CA-PERF-05-01** · Test: oculto no aparece en `GET /users/:username` ni en la búsqueda del mapa. (CU-PERF-05-01)
+- [x] **CA-PERF-05-01** · Test: oculto no aparece en `GET /users/:username` ni en la búsqueda del mapa. (CU-PERF-05-01) — Evidencia: perfil/atributos/buscar/sugerencias sin leak tras ocultar.
 
 <!-- CARD-END id=PERF-05 -->
 
