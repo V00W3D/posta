@@ -5681,16 +5681,16 @@ tipo: servicio
 alcance: Ext
 horas: 1
 depende_de: [POST-16]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-18 — Lector de acuerdos
@@ -5721,9 +5721,13 @@ Un detector por reglas (palabras clave, sin modelos de lenguaje) propone acuerdo
 
 - Ejecutar una acción sin confirmación del usuario · usar modelos de lenguaje
 
+## Enmienda 2026-10-03
+
+Lector puro `readMessage` (sin LLMs); sugerencias en `detecciones` de la respuesta, no persisten.
+
 ## Criterios de aceptación
 
-- [ ] **CA-POST-18-01** · Test: el lector propone y no cambia datos por sí solo. (CU-POST-18-01)
+- [x] **CA-POST-18-01** · Test: el lector propone y no cambia datos por sí solo. (CU-POST-18-01) — Evidencia: lugar+hora → fijar_encuentro; común → []; sin items creados.
 
 <!-- CARD-END id=POST-18 -->
 
