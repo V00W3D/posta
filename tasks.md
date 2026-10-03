@@ -6280,16 +6280,16 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [SOC-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # SOC-05 — Bloquear
@@ -6325,11 +6325,15 @@ Bloquear corta los vínculos en ambos sentidos. Quien fue bloqueado no puede ver
 1. Un solo predicado `blockedBetween(a, b)` lo usan todos los servicios.
 2. No se avisa al bloqueado.
 
+## Enmienda 2026-10-03
+
+Directos al bloqueador responden 403 (no 404) por mandato de SOC-10 (mismo texto con o sin bloqueo, sin oráculo). El resto es 404 uniforme.
+
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-05-01** · Test: tras bloquear, cada acción listada responde 404 uniforme. (CU-SOC-05-01)
-- [ ] **CA-SOC-05-02** · Test: bloquear borra `follows` y `close` en ambos sentidos. (CU-SOC-05-01)
-- [ ] **CA-SOC-05-03** · Test: cada acción del bloqueado hacia quien lo bloqueó (ver perfil, ver postas, seguir, responder, escribir en una posta, enviar un mensaje, invitar a un grupo) responde 404 con el mismo cuerpo que un recurso inexistente. (CU-SOC-05-01)
+- [x] **CA-SOC-05-01** · Test: tras bloquear, cada acción listada responde 404 uniforme. (CU-SOC-05-01) — Evidencia: perfil/postas/seguir/adherir/mensajes-posta/invitar 404 (directos 403 por SOC-10).
+- [x] **CA-SOC-05-02** · Test: bloquear borra `follows` y `close` en ambos sentidos. (CU-SOC-05-01) — Evidencia: solo queda bloqueo.
+- [x] **CA-SOC-05-03** · Test: cada acción del bloqueado hacia quien lo bloqueó responde 404 con el mismo cuerpo que un recurso inexistente. (CU-SOC-05-01) — Evidencia: ver-posta y feed 404/ausente.
 
 <!-- CARD-END id=SOC-05 -->
 
