@@ -6028,16 +6028,16 @@ tipo: modelo
 alcance: Ext
 horas: 1
 depende_de: [FUND-14]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # SOC-01 — Tabla de vínculos
@@ -6067,10 +6067,14 @@ Una sola tabla modela toda relación entre cuentas: seguir, cercano, bloqueo y s
   - Par repetido: no duplica
 - **Postcondiciones:** Vínculo persistido
 
+## Enmienda 2026-10-03
+
+Tabla real `vinculos` con `origen_id/destino_id/tipo/estado`; valores `sigue|cercano|bloqueo|silencio`, `pendiente|aceptado` (no los ingleses de la card).
+
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-01-01** · Test: no se puede crear un vínculo de una cuenta consigo misma. (CU-SOC-01-01)
-- [ ] **CA-SOC-01-02** · Test: el par `(source, target, type)` es único. (CU-SOC-01-01)
+- [x] **CA-SOC-01-01** · Test: no se puede crear un vínculo de una cuenta consigo misma. (CU-SOC-01-01) — Evidencia: CHECK lo impide.
+- [x] **CA-SOC-01-02** · Test: el par `(source, target, type)` es único. (CU-SOC-01-01) — Evidencia: 2º insert unique_violation.
 
 <!-- CARD-END id=SOC-01 -->
 
