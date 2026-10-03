@@ -6782,16 +6782,16 @@ tipo: servicio
 alcance: Ext
 horas: 1.5
 depende_de: [FUND-14]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # SOC-13 — Servicio de notificaciones
@@ -6833,9 +6833,9 @@ Un único servicio `notify({recipient, type, actor, object})` crea avisos. Tipos
 
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-13-01** · Test: cada evento crea su aviso una sola vez. (CU-SOC-13-01)
-- [ ] **CA-SOC-13-02** · Test: no se notifica a uno mismo ni a un bloqueado. (CU-SOC-13-01)
-- [ ] **CA-SOC-13-03** · Test: una preferencia desactivada corta el aviso. (CU-SOC-13-01)
+- [x] **CA-SOC-13-01** · Test: cada evento crea su aviso una sola vez. (CU-SOC-13-01) — Evidencia: misma agrupaKey → mismo id, count 1.
+- [x] **CA-SOC-13-02** · Test: no se notifica a uno mismo ni a un bloqueado. (CU-SOC-13-01) — Evidencia: ambos null.
+- [x] **CA-SOC-13-03** · Test: una preferencia desactivada corta el aviso. (CU-SOC-13-01) — Evidencia: off → null.
 
 <!-- CARD-END id=SOC-13 -->
 
