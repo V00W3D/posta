@@ -2863,16 +2863,16 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [AUTH-03, MAPA-02]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # AUTH-17 — Dar de baja mi cuenta
@@ -2910,8 +2910,8 @@ Baja lógica voluntaria con plazo de 30 días para arrepentirse. La cuenta, sus 
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-17-01** · Test: dada de baja, el perfil y las postas devuelven 404 a terceros. (CU-AUTH-17-01)
-- [ ] **CA-AUTH-17-02** · Test: sin la confirmación «BAJA» no se da de baja. (CU-AUTH-17-01)
+- [x] **CA-AUTH-17-01** · Test: dada de baja, el perfil y las postas devuelven 404 a terceros. (CU-AUTH-17-01) — Evidencia: baja 200 + perfil/postas 404 + sesión 401.
+- [x] **CA-AUTH-17-02** · Test: sin la confirmación «BAJA» no se da de baja. (CU-AUTH-17-01) — Evidencia: confirmación mal/ausente 400, cuenta viva.
 
 <!-- CARD-END id=AUTH-17 -->
 
