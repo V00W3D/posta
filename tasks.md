@@ -4190,16 +4190,16 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [GRUP-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # GRUP-02 — Editar un grupo
@@ -4229,9 +4229,13 @@ Un administrador del grupo edita nombre, descripción, foto y visibilidad.
   - Sin permiso: 403
 - **Postcondiciones:** Grupo actualizado
 
+## Enmienda 2026-10-03
+
+Ruta real `PATCH /grupos/:slug` (no `/groups/:slug`) por wire.
+
 ## Criterios de aceptación
 
-- [ ] **CA-GRUP-02-01** · Test: un miembro común recibe 403. (CU-GRUP-02-01)
+- [x] **CA-GRUP-02-01** · Test: un miembro común recibe 403. (CU-GRUP-02-01) — Evidencia: B 403, A 200 con cambio confirmado.
 
 <!-- CARD-END id=GRUP-02 -->
 
