@@ -4274,16 +4274,16 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [GRUP-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # GRUP-03 — Dar de baja un grupo
@@ -4313,9 +4313,13 @@ Solo el fundador puede dar de baja el grupo; la parcela queda reservada y las po
   - Otro rol: 403
 - **Postcondiciones:** Grupo oculto
 
+## Enmienda 2026-10-03
+
+Ruta real `DELETE /grupos/:slug` (no `/groups/:slug`); solo rol `owner` puede.
+
 ## Criterios de aceptación
 
-- [ ] **CA-GRUP-03-01** · Test: solo el fundador puede. (CU-GRUP-03-01)
+- [x] **CA-GRUP-03-01** · Test: solo el fundador puede. (CU-GRUP-03-01) — Evidencia: miembro 403, fundador 200, parcela reservada, grupo 404.
 
 <!-- CARD-END id=GRUP-03 -->
 
