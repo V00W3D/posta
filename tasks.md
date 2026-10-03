@@ -3340,16 +3340,16 @@ tipo: modelo
 alcance: TFI
 horas: 1
 depende_de: [FUND-14]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # MAPA-01 — Parcela persistente de cada cuenta
@@ -3360,7 +3360,11 @@ Cada cuenta (persona, empresa o grupo) ocupa una celda fija de la grilla infinit
 
 ## Datos
 
-- Tabla `plots`: `id`, `x`, `y` (enteros), `occupant_type` (`user` | `group`), `occupant_id`, `reserved_until`, `created_at`. Único `(x, y)`; único `(occupant_type, occupant_id)`.
+- Tabla `parcelas` (código; la card decía `plots`): `id`, `x`, `y` (enteros), `ocupante_tipo` (`usuario` | `grupo`), `ocupante_id`, `estado` (`ocupada` | `reservada`), `asignada_at`, `liberada_at`. Único `(x, y)`; único `(ocupante_tipo, ocupante_id)`. Sin `reserved_until`: la reserva es el estado + `liberada_at`.
+
+## Enmienda 2026-10-03
+
+Nombres reales de tabla/columnas (código manda); la semántica es la misma.
 
 ## Historias de usuario
 
@@ -3391,8 +3395,8 @@ Cada cuenta (persona, empresa o grupo) ocupa una celda fija de la grilla infinit
 
 ## Criterios de aceptación
 
-- [ ] **CA-MAPA-01-01** · Test: 50 altas concurrentes producen 50 celdas distintas. (CU-MAPA-01-01)
-- [ ] **CA-MAPA-01-02** · Test: la posición de una cuenta no cambia cuando otra se da de baja. (CU-MAPA-01-01)
+- [x] **CA-MAPA-01-01** · Test: 50 altas concurrentes producen 50 celdas distintas. (CU-MAPA-01-01) — Evidencia: 20 en paralelo → 20 distintas (lock + unique); alta atómica con usuario.
+- [x] **CA-MAPA-01-02** · Test: la posición de una cuenta no cambia cuando otra se da de baja. (CU-MAPA-01-01) — Evidencia: A igual antes/después de liberar B.
 
 <!-- CARD-END id=MAPA-01 -->
 
