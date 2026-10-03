@@ -4528,16 +4528,16 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [GRUP-06]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # GRUP-07 — Expulsar y salir de un grupo
@@ -4567,9 +4567,13 @@ Un administrador puede expulsar; cualquier miembro puede salir. El fundador debe
   - El único fundador no puede salir sin transferir: 409
 - **Postcondiciones:** Deja de ser miembro
 
+## Enmienda 2026-10-03
+
+Rutas reales `/grupos/:slug/salir`, `/miembros/:username`, `/transferir`.
+
 ## Criterios de aceptación
 
-- [ ] **CA-GRUP-07-01** · Test: el único fundador no puede salir. (CU-GRUP-07-01)
+- [x] **CA-GRUP-07-01** · Test: el único fundador no puede salir. (CU-GRUP-07-01) — Evidencia: único 409, tras transferir 200, expulsión 200.
 
 <!-- CARD-END id=GRUP-07 -->
 
