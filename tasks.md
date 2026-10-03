@@ -9372,16 +9372,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [AUTH-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # LEG-01 — Aceptación de términos al registrarse
@@ -9414,7 +9414,7 @@ El registro exige aceptar Términos, Privacidad y Normas y guarda qué versión 
 
 ## Criterios de aceptación
 
-- [ ] **CA-LEG-01-01** · Test: registrarse sin aceptar da 400. (CU-LEG-01-01)
+- [x] **CA-LEG-01-01** · Test: registrarse sin aceptar da 400. (CU-LEG-01-01) — Evidencia: sin/falso → 400 campo acepta_terminos; con aceptar → 201 con versión y fecha.
 
 <!-- CARD-END id=LEG-01 -->
 
