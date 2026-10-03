@@ -6661,16 +6661,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [SOC-10]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # SOC-11 — Bandeja y lecturas
@@ -6702,9 +6702,13 @@ La bandeja lista conversaciones con último mensaje y no leídos; el hilo se pag
   - Conversación ajena: 404
 - **Postcondiciones:** Los mensajes quedan leídos
 
+## Enmienda 2026-10-03
+
+Rutas reales `/mensajes`, `/mensajes/directos/:id`, `/mensajes/directos/:id/leido`.
+
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-11-01** · Test: el contador de no leídos baja al marcar leído. (CU-SOC-11-01)
+- [x] **CA-SOC-11-01** · Test: el contador de no leídos baja al marcar leído. (CU-SOC-11-01) — Evidencia: 1→0 al marcar; ajena 404.
 
 <!-- CARD-END id=SOC-11 -->
 
