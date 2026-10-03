@@ -6850,16 +6850,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [SOC-13]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # SOC-14 — Listar y marcar avisos
@@ -6892,9 +6892,13 @@ Lista paginada, contador de no leídos y marcado individual o total.
   - Aviso ajeno: 404
 - **Postcondiciones:** Aviso leído y contador actualizado
 
+## Enmienda 2026-10-03
+
+Rutas reales `/notificaciones`, `/notificaciones/contador`, `PATCH /:id/leida`, `POST /leer-todas`.
+
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-14-01** · Test: marcar una, marcar todas y contador. (CU-SOC-14-01)
+- [x] **CA-SOC-14-01** · Test: marcar una, marcar todas y contador. (CU-SOC-14-01) — Evidencia: 2→1→0, ajeno 404.
 
 <!-- CARD-END id=SOC-14 -->
 
