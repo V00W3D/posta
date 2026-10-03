@@ -5484,16 +5484,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [POST-12, FUND-16]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-15 — Adherir a una posta con un verbo
@@ -5530,9 +5530,13 @@ Una adhesión es la respuesta de una persona a una posta con un verbo válido pa
 
 1. Varias adhesiones seguidas se agrupan en un solo aviso (SOC-13).
 
+## Enmienda 2026-10-03
+
+Ruta real `POST /postas/:id/adherir` (+ `DELETE /adherir/:tipo`); verbos en español por categoría.
+
 ## Criterios de aceptación
 
-- [ ] **CA-POST-15-01** · Test: verbo válido e inválido por categoría; monto solo con `offer`. (CU-POST-15-01)
+- [x] **CA-POST-15-01** · Test: verbo válido e inválido por categoría; monto solo con `offer`. (CU-POST-15-01) — Evidencia: válido 201, ajeno 400, monto solo con ofrecer, bloqueado 404.
 
 <!-- CARD-END id=POST-15 -->
 
