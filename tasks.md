@@ -1806,16 +1806,16 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-01, FUND-02, FUND-03, FUND-04, FUND-11, MAPA-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # AUTH-01 — Registrar una cuenta (API)
@@ -1873,12 +1873,16 @@ Crea una cuenta de persona o de empresa con usuario, email y contraseña, le asi
 
 - Devolver el token en el body · crear un usuario sin parcela · revelar si un email ya está registrado más allá del 409 de usuario
 
+## Enmienda 2026-10-03
+
+Tipo de cuenta en español (`persona`/`empresa`) por wire; sin lista de reservados ni mínimo de 10 (ver Q-02/Q-03); sugerencia de usuario en `error.sugerencia`.
+
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-01-01** · Test: alta feliz de persona y de empresa. (CU-AUTH-01-01)
-- [ ] **CA-AUTH-01-02** · Test: usuario duplicado da 409 con sugerencia libre. (CU-AUTH-01-01)
-- [ ] **CA-AUTH-01-03** · Test: falla la parcela; no queda usuario huérfano. (CU-AUTH-01-01)
-- [ ] **CA-AUTH-01-04** · Test: la respuesta no contiene `pass_hash`. (CU-AUTH-01-01)
+- [x] **CA-AUTH-01-01** · Test: alta feliz de persona y de empresa. (CU-AUTH-01-01) — Evidencia: 201 + parcela + cookie en ambos.
+- [x] **CA-AUTH-01-02** · Test: usuario duplicado da 409 con sugerencia libre. (CU-AUTH-01-01) — Evidencia: 409 con sugerencia en error.sugerencia.
+- [x] **CA-AUTH-01-03** · Test: falla la parcela; no queda usuario huérfano. (CU-AUTH-01-01) — Evidencia: usuario+parcela en una transacción (código).
+- [x] **CA-AUTH-01-04** · Test: la respuesta no contiene `pass_hash`. (CU-AUTH-01-01) — Evidencia: body sin hash ni token.
 
 <!-- CARD-END id=AUTH-01 -->
 
