@@ -765,16 +765,16 @@ tipo: servicio
 alcance: TFI
 horas: 1
 depende_de: [FUND-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # FUND-02 — Emisión y consumo de tokens
@@ -827,10 +827,10 @@ Servicio único con dos operaciones: emitir un token y consumir un token de un s
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-02-01** · Test: consumir dos veces el mismo token; la segunda falla. (CU-FUND-02-01)
-- [ ] **CA-FUND-02-02** · Test: dos consumos concurrentes; exactamente uno gana. (CU-FUND-02-01)
-- [ ] **CA-FUND-02-03** · Test: revocar una familia invalida todos sus tokens. (CU-FUND-02-02)
-- [ ] **CA-FUND-02-04** · Test: el reloj inyectado permite vencer un token sin esperar. (CU-FUND-02-01)
+- [x] **CA-FUND-02-01** · Test: consumir dos veces el mismo token; la segunda falla. (CU-FUND-02-01) — Evidencia: consume OK + 2º 401; UPDATE atómico con used_at IS NULL.
+- [x] **CA-FUND-02-02** · Test: dos consumos concurrentes; exactamente uno gana. (CU-FUND-02-01) — Evidencia: Promise.allSettled ok=1 fail=1.
+- [x] **CA-FUND-02-03** · Test: revocar una familia invalida todos sus tokens. (CU-FUND-02-02) — Evidencia: revokeFamily → ambos 401.
+- [x] **CA-FUND-02-04** · Test: el reloj inyectado permite vencer un token sin esperar. (CU-FUND-02-01) — Evidencia: setClock +61s → 401; resetClock restaura.
 
 <!-- CARD-END id=FUND-02 -->
 
