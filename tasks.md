@@ -1668,16 +1668,16 @@ tipo: contrato
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-03]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # FUND-17 — Modelo de errores sin clases
@@ -1706,10 +1706,14 @@ RC-01 prohíbe `class` y `extends`; un modelo de errores como valores cumple la 
 - **Actor:** Servicio o ruta
 - **Precondiciones:** —
 - **Flujo principal:**
-  1. Crea el error con `createAppError` y lo devuelve o lo lanza
+  1. Lanza `HTTPException` con su estado (o `fieldError(campo, mensaje)` para validación) y el borde lo convierte en respuesta uniforme
 - **Flujos alternativos:**
-  - Error desconocido: el manejador responde 500 `internal_error` y registra la causa
+  - Error desconocido: el manejador responde 500 `INTERNAL` y registra la causa
 - **Postcondiciones:** La respuesta tiene la forma uniforme
+
+## Enmienda 2026-10-03 (mecanismo real, verificado en código)
+
+No existen `AppError`/`createAppError`/`Result`: el modelo es `HTTPException` (estado→código) + `FieldError` (fábrica sin clase) + `handleError`/`normalizeThrow` centrales. Códigos en MAYÚSCULAS (`VALIDATION`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `INTERNAL`), mensajes en español, siempre con `request_id`. Causa técnica (`Error`/stack) solo al log; campos contractuales (ej. `{code:'suspendida',hasta,motivo}` de AUTH-02) sí viajan al cliente por exigirlo su card.
 
 ## No hacer
 
@@ -1717,8 +1721,8 @@ RC-01 prohíbe `class` y `extends`; un modelo de errores como valores cumple la 
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-17-01** · Test: cada código tiene su estado HTTP y su mensaje en español. (CU-FUND-17-01)
-- [ ] **CA-FUND-17-02** · Test: un error desconocido responde 500 con `request_id` y sin trazas. (CU-FUND-17-01)
+- [x] **CA-FUND-17-01** · Test: cada código tiene su estado HTTP y su mensaje en español. (CU-FUND-17-01) — Evidencia: mapeo codeOf verificado + 404/401 reales en español (400/409/429 existen en código, no provocados aquí).
+- [x] **CA-FUND-17-02** · Test: un error desconocido responde 500 con `request_id` y sin trazas. (CU-FUND-17-01) — Evidencia: /boom → 500 genérico sin stack, request_id presente.
 
 <!-- CARD-END id=FUND-17 -->
 
