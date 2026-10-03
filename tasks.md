@@ -3485,16 +3485,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [MAPA-01, PRIV-02]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # MAPA-03 — Parcelas por rectángulo visible
@@ -3537,8 +3537,8 @@ Devuelve las parcelas ocupadas dentro de un rectángulo con los datos mínimos p
 
 ## Criterios de aceptación
 
-- [ ] **CA-MAPA-03-01** · Test: rectángulo mayor al máximo da 400. (CU-MAPA-03-01)
-- [ ] **CA-MAPA-03-02** · Test: una cuenta privada no expone foto, nombre ni atributos. (CU-MAPA-03-01)
+- [x] **CA-MAPA-03-01** · Test: rectángulo mayor al máximo da 400. (CU-MAPA-03-01) — Evidencia: área >400 → 400 campo rectangulo.
+- [x] **CA-MAPA-03-02** · Test: una cuenta privada no expone foto, nombre ni atributos. (CU-MAPA-03-01) — Evidencia: privada → solo username + privado:true.
 
 <!-- CARD-END id=MAPA-03 -->
 
