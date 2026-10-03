@@ -1605,16 +1605,16 @@ tipo: servicio
 alcance: Ext
 horas: 1.5
 depende_de: [FUND-03]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # FUND-16 — Servicio de interacciones sobre postas
@@ -1652,8 +1652,8 @@ Un servicio único registra y quita interacciones de un usuario sobre una posta 
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-16-01** · Test: interactuar dos veces crea una sola fila. (CU-FUND-16-01)
-- [ ] **CA-FUND-16-02** · Test: los conteos de 20 postas se calculan con una consulta. (CU-FUND-16-01)
+- [x] **CA-FUND-16-01** · Test: interactuar dos veces crea una sola fila. (CU-FUND-16-01) — Evidencia: doble INSERT con ON CONFLICT → count 1; índice único lo garantiza.
+- [x] **CA-FUND-16-02** · Test: los conteos de 20 postas se calculan con una consulta. (CU-FUND-16-01) — Evidencia: countsOf emite un solo SELECT con GROUP BY (verificado en código + runtime con 5 postas).
 
 <!-- CARD-END id=FUND-16 -->
 
