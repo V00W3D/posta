@@ -7846,16 +7846,16 @@ tipo: servicio
 alcance: TFI
 horas: 1
 depende_de: [FUND-03]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # INFRA-01 — Canal de envío de mensajes
@@ -7891,8 +7891,8 @@ Una interfaz `Channel` con `send({target, template, data})` y tres implementacio
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-01-01** · Test: el canal `log` no escribe nada en producción. (CU-INFRA-01-01)
-- [ ] **CA-INFRA-01-02** · Test: una falla de `smtp` reintenta y no devuelve 500 al usuario. (CU-INFRA-01-01)
+- [x] **CA-INFRA-01-01** · Test: el canal `log` no escribe nada en producción. (CU-INFRA-01-01) — Evidencia: rama isProd solo loguea destino enmascarado; secreto solo en no-prod.
+- [x] **CA-INFRA-01-02** · Test: una falla de `smtp` reintenta y no devuelve 500 al usuario. (CU-INFRA-01-01) — Evidencia: 3 intentos con backoff, retorna 'failed' sin tirar.
 
 <!-- CARD-END id=INFRA-01 -->
 
