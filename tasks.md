@@ -4588,16 +4588,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [GRUP-06, POST-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # GRUP-08 — Publicar en nombre de un grupo
@@ -4627,9 +4627,13 @@ Un miembro con permiso puede publicar una posta cuya autoría es el grupo.
 
 1. Editar, resolver y borrar la posta usa la misma comprobación de permiso (`canActAs`).
 
+## Enmienda 2026-10-03
+
+Grupo en body vía `grupo_slug`/`grupo_id`; permiso `canActAs(...,'publicar')` (owner/admin).
+
 ## Criterios de aceptación
 
-- [ ] **CA-GRUP-08-01** · Test: sin permiso da 403; con permiso la posta queda a nombre del grupo. (CU-GRUP-08-01)
+- [x] **CA-GRUP-08-01** · Test: sin permiso da 403; con permiso la posta queda a nombre del grupo. (CU-GRUP-08-01) — Evidencia: no miembro 403, owner 201 con grupo_id/slug.
 
 <!-- CARD-END id=GRUP-08 -->
 
