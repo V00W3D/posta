@@ -23,6 +23,7 @@ import type { Contract } from '../../contract.ts';
  * fit the category, amount only rides along with `ofrecer`, idempotent
  * (201 new, 200 already joined), blocked authors hide as 404.
  */
+/** Símbolo exportado `JoinPostContract`. */
 export const JoinPostContract = {
 	path: '/postas/:id/adherir',
 	method: 'POST',

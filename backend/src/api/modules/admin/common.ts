@@ -14,10 +14,12 @@ import { revokeUser } from '../auth/common.ts';
 import { releasePlot } from '../world/common.ts';
 import type { ReportObject } from '../posts/common.ts';
 
+/** Entrada para cambiar el rol de un usuario (`admin` o `user`). */
 export const ChangeRoleInput = v.object({
 	role: v.pipe(v.string(), v.minLength(1, 'el rol es obligatorio'))
 });
 
+/** Entrada para dar de alta una categoría. */
 export const NewCategoryInput = v.object({
 	slug: v.pipe(v.string(), v.minLength(1, 'el slug es obligatorio')),
 	label_es: v.pipe(v.string(), v.minLength(1, 'el nombre es obligatorio')),
@@ -46,12 +48,21 @@ const isLastAdmin = async (id: string): Promise<boolean> => {
 // Lista con buscador (q en username/email, case-insensitive) y filtros rol/estado/tipo.
 // Devuelve tipo_cuenta y deleted; jamás pass_hash/tokens/teléfonos sin verificar
 // (no se seleccionan: vphone/phone quedan fuera a propósito).
+/** Filtros del listado de usuarios (buscador por username/email, rol, estado y tipo). */
 export type AdminFilters = {
 	q?: string;
 	rol?: string;
 	estado?: string;
 	tipo?: string;
 }
+/**
+ * Lista usuarios con buscador y filtros, sin exponer hashes ni tokens.
+ * @param limit - Cantidad máxima de filas.
+ * @param offset - Desplazamiento para paginar.
+ * @param filters - Buscador y filtros de rol, estado y tipo.
+ * @returns Filas y total como claves del contrato.
+ */
+/** Símbolo exportado `listUsersAdmin`. */
 export const listUsersAdmin = async (
 	limit: number,
 	offset: number,
@@ -96,6 +107,15 @@ export const listUsersAdmin = async (
 
 // Cambia el rol (admin|user); al último admin es 409, y auto-quite también es 409.
 // Propósito: frena dejar el sistema sin admin y que un admin se saque el rol a sí mismo por error.
+/**
+ * Cambia el rol de un usuario cuidando no dejar el sistema sin admin.
+ * @param id - Usuario afectado.
+ * @param rawRole - Rol nuevo (`admin` o `user`).
+ * @param actorId - Admin que actúa (no puede quitarse su propio rol).
+ * @returns Fila actualizada del usuario.
+ * @throws HTTPException 400 si el rol es inválido; 404 si no existe; 409 si es el último admin.
+ */
+/** Símbolo exportado `updateUserRole`. */
 export const updateUserRole = async (
 	id: string,
 	rawRole: string,
@@ -148,6 +168,12 @@ export const updateUserRole = async (
 // Baja lógica por admin; al último admin es 409. Libera la parcela sin mover
 // a nadie, revoca las sesiones (tokens) y oculta perfil/posts/caja.
 // AUTH-12: motivo 'admin' — el login no la restaura sola (solo la voluntaria).
+/**
+ * Da de baja un usuario: marca borrado, reserva su parcela y revoca sus sesiones.
+ * @param id - Usuario a dar de baja.
+ * @throws HTTPException 404 si no existe; 409 si es el último admin.
+ */
+/** Símbolo exportado `deactivateUser`. */
 export const deactivateUser = async (id: string): Promise<void> => {
 	if (await isLastAdmin(id)) {
 		throw new HTTPException(409, {
@@ -168,6 +194,13 @@ export const deactivateUser = async (id: string): Promise<void> => {
 
 // Restaura una baja lógica (mínimo ADM-01: no existía restaurar).
 // Propósito: vuelve deleted=false y la parcela reservada a ocupada.
+/**
+ * Restaura una baja lógica y reocupa su parcela reservada.
+ * @param id - Usuario a restaurar.
+ * @returns Fila actualizada del usuario.
+ * @throws HTTPException 404 si no existe.
+ */
+/** Símbolo exportado `restoreDeletedUser`. */
 export const restoreDeletedUser = async (id: string): Promise<Record<string, unknown>> => {
 	const updated = await orm()
 		.update(users)
@@ -196,6 +229,7 @@ export const restoreDeletedUser = async (id: string): Promise<Record<string, unk
 	return rows[0] as Record<string, unknown>;
 }
 
+/** Objeto afectado por una acción auditada (tipo e id). */
 export type AuditedObject = {
 	tipo?: string | null;
 	id?: string | null;
@@ -208,6 +242,16 @@ const db = (external?: T): T => {
 
 // Propósito: deja constancia inalterable de una acción admin. Si la
 // inserción falla, lo lleva al log sin romper la acción principal.
+/**
+ * Deja constancia inalterable de una acción admin; si falla, lo lleva al log sin romper la acción.
+ * @param actorId - Admin que actúa (o `null`).
+ * @param action - Nombre de la acción.
+ * @param object - Objeto afectado (tipo e id).
+ * @param details - Detalle extra a guardar.
+ * @param ip - IP del actor.
+ * @param external - Conexión externa para usar dentro de una transacción.
+ */
+/** Símbolo exportado `audit`. */
 export const audit = async (
 	actorId: string | null,
 	action: string,
@@ -233,6 +277,12 @@ export const audit = async (
 }
 
 // Propósito: purga registros con más de 1 año (retención mínima MOD-03).
+/**
+ * Purga los registros de auditoría con más de un año (retención mínima).
+ * @param external - Conexión externa opcional.
+ * @returns Cantidad de registros purgados.
+ */
+/** Símbolo exportado `cleanAudit`. */
 export const cleanAudit = async (external?: T): Promise<number> => {
 	const d = db(external);
 	const rows = await d
@@ -242,6 +292,7 @@ export const cleanAudit = async (external?: T): Promise<number> => {
 	return rows.length;
 }
 
+/** Datos para dar de alta una categoría. */
 export type NewCategory = {
 	slug: string;
 	label_es: string;
@@ -252,6 +303,13 @@ export type NewCategory = {
 
 // Da de alta una categoría activa; slug único (minúsculas, sin espacios).
 // Propósito: el admin agrega sin tocar catálogos por SQL ni migraciones.
+/**
+ * Da de alta una categoría activa con slug único.
+ * @param raw - Slug y etiquetas de la categoría.
+ * @returns Fila creada (slug, etiqueta y estado).
+ * @throws HTTPException 400 si los datos son inválidos; 409 si ya existe.
+ */
+/** Símbolo exportado `createCategoryRecord`. */
 export const createCategoryRecord = async (raw: NewCategory): Promise<Record<string, unknown>> => {
 	const slug = raw.slug.trim().toLowerCase();
 	if (!new RegExp(`^[a-z0-9_]{${CATEGORY_LIMITS.slug.min},${CATEGORY_LIMITS.slug.max}}$`).test(slug))
@@ -278,6 +336,13 @@ export const createCategoryRecord = async (raw: NewCategory): Promise<Record<str
 
 // Desactiva sin borrar: deja de ofrecerse en el alta pero sus posts siguen visibles.
 // Propósito: una categoría con posts no se elimina (POST-05).
+/**
+ * Desactiva una categoría sin borrarla: sus posts siguen visibles.
+ * @param slug - Slug de la categoría.
+ * @returns Fila actualizada (slug y estado).
+ * @throws HTTPException 404 si no existe.
+ */
+/** Símbolo exportado `deactivateCategoryRecord`. */
 export const deactivateCategoryRecord = async (slug: string): Promise<Record<string, unknown>> => {
 	const rows = await orm()
 		.update(categories)
@@ -288,6 +353,7 @@ export const deactivateCategoryRecord = async (slug: string): Promise<Record<str
 	return rows[0] as Record<string, unknown>;
 }
 
+/** Acciones de moderación disponibles sobre un objeto reportado. */
 export const MOD_ACTIONS = [
 	'descartar',
 	'ocultar',
@@ -297,8 +363,15 @@ export const MOD_ACTIONS = [
 	'baja'
 ] as const;
 
+/** Acción de moderación válida (un valor de `MOD_ACTIONS`). */
 export type ModAction = (typeof MOD_ACTIONS)[number];
 
+/**
+ * Dice si un valor es una acción de moderación válida.
+ * @param a - Valor a evaluar.
+ * @returns `true` si es una `ModAction`.
+ */
+/** Símbolo exportado `isModAction`. */
 export const isModAction = (a: unknown): a is ModAction => {
 	return typeof a === 'string' && (MOD_ACTIONS as readonly string[]).includes(a);
 }
@@ -325,6 +398,10 @@ const ownerOf = async (objectType: ReportObject, objectId: string): Promise<stri
 // La cola agrupa reports pendientes por objeto: contenido, motivos, cantidad
 // y autor con su historial (reports previos contra él y suspensiones).
 // Propósito: el admin decide con contexto en una sola llamada.
+/**
+ * Arma la cola de moderación: reports pendientes agrupados por objeto, con autor e historial.
+ * @returns Entradas por objeto con cantidad, motivos y contexto del autor.
+ */
 export const fetchQueue = async (): Promise<Record<string, unknown>[]> => {
 	const rows = await orm()
 		.select({
@@ -379,6 +456,18 @@ export const fetchQueue = async (): Promise<Record<string, unknown>[]> => {
 // quién, cuándo y qué. Si falla, nada se cerró (transacción única).
 // Advertir y suspender notifican al afectado (SOC-06 tipo moderacion).
 // Un admin no actúa sobre sí mismo ni sobre otro admin (403).
+/**
+ * Aplica una acción de moderación sobre el objeto y cierra sus reports pendientes en una transacción.
+ * @param adminId - Admin que actúa.
+ * @param ip - IP del admin para la auditoría.
+ * @param objectType - Tipo de objeto reportado.
+ * @param objectId - Id del objeto reportado.
+ * @param action - Acción a aplicar.
+ * @param opts - Motivo obligatorio y días (para suspender).
+ * @returns Tipo, id y autor del objeto más la acción aplicada.
+ * @throws HTTPException 400 si el motivo falta o la acción no vale para el tipo; 403 si actúa sobre sí mismo u otro admin; 404 si no existe.
+ */
+/** Símbolo exportado `applyModeration`. */
 export const applyModeration = async (
 	adminId: string,
 	ip: string,
@@ -469,6 +558,15 @@ export const applyModeration = async (
 }
 
 // Levanta una suspensión antes del plazo (restaurar también lo hace).
+/**
+ * Levanta la suspensión de un usuario antes del plazo.
+ * @param adminId - Admin que actúa.
+ * @param ip - IP del admin para la auditoría.
+ * @param userId - Usuario suspendido.
+ * @returns Id del usuario y acción aplicada.
+ * @throws HTTPException 403 si actúa sobre sí mismo; 404 si no existe.
+ */
+/** Símbolo exportado `liftUserSuspension`. */
 export const liftUserSuspension = async (adminId: string, ip: string, userId: string): Promise<Record<string, unknown>> => {
 	if (userId === adminId) throw new HTTPException(403, { message: 'Prohibido' });
 	const updated = await orm()
@@ -482,6 +580,12 @@ export const liftUserSuspension = async (adminId: string, ip: string, userId: st
 }
 
 // ¿Suspensión vigente? null = puede pasar; el hasta = bloqueado.
+/**
+ * Dice si una suspensión sigue vigente.
+ * @param until - Fin de la suspensión (fecha o texto).
+ * @returns La fecha si bloquea, o `null` si ya pasó o es inválida.
+ */
+/** Símbolo exportado `activeSuspension`. */
 export const activeSuspension = (until: Date | string | null): Date | null => {
 	if (!until) return null;
 	const h = until instanceof Date ? until : new Date(until);

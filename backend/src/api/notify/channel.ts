@@ -14,11 +14,13 @@ import { PLANTILLAS, renderPlantilla, type PlantillaKey, type PlantillaDatos } f
 /** Pedido de envío: to + template con sus data. */
 export type Delivery = { to: string; template: PlantillaKey; data: PlantillaDatos };
 
+/** Canal de envío (log, smtp o sms) con su nombre y función de envío. */
 export type Channel = {
 	readonly name: 'log' | 'smtp' | 'sms';
 	send: (e: Delivery) => Promise<void>;
 };
 
+/** Transporte crudo: envía asunto y texto ya renderizados. */
 export type Transport = (e: Delivery & { subject: string; text: string }) => Promise<void>;
 
 const isProd = (): boolean => {
@@ -89,10 +91,18 @@ export const smsTransport = (fetchFn: typeof fetch = fetch): Transport => {
 	};
 };
 
+/**
+ * Arma un canal SMTP sobre un transporte dado.
+ * @param t Transporte a usar (por defecto el de entorno). @returns Canal smtp.
+ */
 export const smtpChannel = (t: Transport = smtpTransport()): Channel => {
 	return channelWithTransport('smtp', t);
 };
 
+/**
+ * Arma un canal SMS sobre un transporte dado.
+ * @param t Transporte a usar (por defecto el de entorno). @returns Canal sms.
+ */
 export const smsChannel = (t: Transport = smsTransport()): Channel => {
 	return channelWithTransport('sms', t);
 };
@@ -118,6 +128,10 @@ export const registerBounce = (to: string): void => {
 	bounces.add(to.trim().toLowerCase());
 };
 
+/**
+ * Dice si el destino rebotó (para no reenviarle).
+ * @param to Destino a consultar. @returns True si tiene rebote registrado.
+ */
 export const hasBounce = (to: string): boolean => {
 	return bounces.has(to.trim().toLowerCase());
 };

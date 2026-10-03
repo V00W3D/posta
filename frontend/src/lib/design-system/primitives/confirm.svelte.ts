@@ -13,6 +13,7 @@
  * ```
  */
 
+/** Pedido de confirmación: título, mensaje y textos/estilo opcionales del diálogo. */
 export type ConfirmRequest = {
 	title: string;
 	message: string;

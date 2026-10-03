@@ -27,10 +27,12 @@ import type { Contract } from '../../contract.ts';
 const str = (min: number, max: number, msg: string) =>
 	v.pipe(v.string(), v.minLength(min, msg), v.maxLength(max, msg));
 
+/** Símbolo exportado `VerifyRequestInput`. */
 export const VerifyRequestInput = v.object({
 	value: str(3, 320, 'el destino no puede estar vacío')
 });
 
+/** Símbolo exportado `VerifyConfirmInput`. */
 export const VerifyConfirmInput = v.object({
 	code: v.pipe(v.string(), v.length(6, 'el código mide 6 dígitos'))
 });
@@ -145,6 +147,7 @@ export const confirmPhoneVerify = defineEndpoint(ConfirmPhoneVerifyContract, asy
 const VERIFY_SECS = 600;
 const RESEND_SECS = 60;
 
+/** Símbolo exportado `VerifyKind`. */
 export type VerifyKind = 'email_verify' | 'phone_verify';
 
 const error400 = (msg: string): HTTPException => {
@@ -154,6 +157,7 @@ const error400 = (msg: string): HTTPException => {
 // Verificación por canal: pide un código y lo envía por la interfaz Canal.
 // Propósito: emitir un código solo si el dato existe y aún no está verificado.
 // Falla si: falta el dato en el perfil (400), ya verificado (400), formato inválido (400).
+/** Símbolo exportado `requestVerification`. */
 export const requestVerification = async (
 	userId: string,
 	kind: VerifyKind,
@@ -231,6 +235,7 @@ export const requestVerification = async (
 // Confirma el código en un solo uso; al 5to fallo queda bloqueado (429).
 // Propósito: validar el código sin oráculo; inválido, vencido o reutilizado dan el mismo 400.
 // Falla si: código erróneo/ausente/vencido/reusado (400), bloqueado por intentos o rate-limit (429).
+/** Símbolo exportado `confirmVerification`. */
 export const confirmVerification = async (
 	userId: string,
 	kind: VerifyKind,

@@ -20,6 +20,7 @@ export type AjusteSeccion = {
 	peligro?: boolean;
 }
 
+/** Catálogo de secciones de /ajustes con sus claves de búsqueda. */
 export const AJUSTES_SECCIONES: AjusteSeccion[] = [
 	{ id: 'perfil', titulo: 'Perfil', keys: 'perfil foto bio nombres atributos datos mapa empresa' },
 	{ id: 'seguridad', titulo: 'Seguridad', keys: 'seguridad contraseña clave email teléfono sesiones verificación verificar' },
@@ -31,6 +32,7 @@ export const AJUSTES_SECCIONES: AjusteSeccion[] = [
 	{ id: 'peligrosa', titulo: 'Zone peligrosa', keys: 'baja peligro eliminar cuenta sesiones', peligro: true }
 ];
 
+/** Id de sección de ajustes (coincide con la URL). */
 export type AjusteSeccionId = AjusteSeccion['id'];
 
 /** Ayuda contextual (CD 280px) por sección: 2 líneas + enlace. */
@@ -48,31 +50,60 @@ export const AYUDA_AJUSTES: Record<AjusteSeccionId, { titulo: string; texto: str
 /** Versión visible en BI. Fuente única: package.json en build; acá el fallback. */
 export const APP_VERSION = '0.1.0 — TFI';
 
-/** Propósito: mueve el índice de sección con reborde (teclado ←/→). */
+/**
+ * Mueve el índice de sección con reborde (teclado ←/→).
+ * @param actual - Índice actual.
+ * @param delta - Dirección del movimiento (1 o -1).
+ * @param total - Cantidad de secciones.
+ * @returns Nuevo índice con reborde.
+ */
+/** Símbolo exportado `moverSeccion`. */
 export const moverSeccion = (actual: number, delta: 1 | -1, total: number): number => {
 	if (total <= 0) return -1;
 	return (actual + delta + total) % total;
 }
 
-/** Propósito: decide si un visitante va a login con redirect a /ajustes. */
+/**
+ * Decide si un visitante va a login con redirect a /ajustes.
+ * @param listo - True si la sesión ya cargó.
+ * @param autenticado - True si hay sesión.
+ * @param destino - Destino del redirect tras login.
+ * @returns URL de login o null si no hay que redirigir.
+ */
+/** Símbolo exportado `redirectLogin`. */
 export const redirectLogin = (listo: boolean, autenticado: boolean, destino = '/ajustes'): string | null => {
 	if (!listo) return null;
 	return autenticado ? null : `/login?redirect=${destino}`;
 }
 
-/** Propósito: URL enlazable de cada sección (/ajustes o /ajustes/:id). */
+/**
+ * URL enlazable de cada sección (/ajustes o /ajustes/:id).
+ * @param id - Id de la sección.
+ * @returns URL de la sección.
+ */
+/** Símbolo exportado `urlSeccion`. */
 export const urlSeccion = (id: AjusteSeccionId): string => {
 	return id === 'perfil' ? '/ajustes' : `/ajustes/${id}`;
 }
 
-/** Propósito: filtra secciones por el buscador (título + claves, sin tildes). */
+/**
+ * Filtra secciones por el buscador (título + claves, sin tildes).
+ * @param q - Texto del buscador.
+ * @returns Secciones que coinciden.
+ */
+/** Símbolo exportado `filtrarSecciones`. */
 export const filtrarSecciones = (q: string): AjusteSeccion[] => {
 	const n = normalizar(q.trim());
 	if (!n) return AJUSTES_SECCIONES;
 	return AJUSTES_SECCIONES.filter((s) => normalizar(`${s.titulo} ${s.keys}`).includes(n));
 }
 
-/** Propósito: normaliza tildes y mayúsculas para el buscador. */
+/**
+ * Normaliza tildes y mayúsculas para el buscador.
+ * @param s - Texto a normalizar.
+ * @returns Texto sin tildes en minúsculas.
+ */
+/** Símbolo exportado `normalizar`. */
 export const normalizar = (s: string): string => {
 	return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }

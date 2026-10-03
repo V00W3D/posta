@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Exponer el Previewer y la espera de recursos listos.
 // MAIN OPERATION: Cargar Paged.js y esperar fuentes, imágenes y bandera lista.
 
+/** Símbolo exportado `PagedPreviewer`. */
 export type PagedPreviewer = {
 	preview(content: Element, css: unknown[], target: Element): Promise<void>;
 }
@@ -12,6 +13,7 @@ export type PagedPreviewer = {
  *  Las cajas de margen nativas van anuladas (Chromium las ubica fuera del
  *  área de texto y su contenido no es extraíble); el encabezado/pie real es
  *  DOM inyectado por hoja. El test compara size + márgenes (no-frágil). */
+/** Símbolo exportado `AT_PAGE_CARPETA`. */
 export const AT_PAGE_CARPETA =
 	'@page{size:A4;margin:24mm 16mm 20mm 16mm;@top-left{content:none;border:none}@top-center{content:none;border:none}@top-right{content:none;border:none}@bottom-left{content:none;border:none}@bottom-right{content:none;border:none}} @page portada{margin:20mm 16mm 20mm 16mm;@top-left{content:none;border:none}@top-center{content:none;border:none}@top-right{content:none;border:none}@bottom-left{content:none;border:none}@bottom-right{content:none;border:none}} .doc-portada{page:portada;break-after:page} .doc-seccion{break-before:page} .doc-indice{break-after:page} h2{string-set:titulo-corriente content()}';
 

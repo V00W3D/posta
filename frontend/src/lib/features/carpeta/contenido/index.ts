@@ -16,6 +16,7 @@ import { SECCION_RESULTADOS } from './08-resultados';
 import { SECCION_REFERENCIAS } from './09-referencias';
 import { SECCION_ANEXOS } from './10-anexos';
 
+/** Símbolo exportado `SECCIONES`. */
 export const SECCIONES: Seccion[] = [
 	SECCION_RESUMEN,
 	SECCION_INTRODUCCION,

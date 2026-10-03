@@ -27,6 +27,7 @@ export type Destino = {
  * de cuenta vive fuera de acá. Orden de la barra: Mapa · Feed · Guardados ·
  * Mensajes · Perfil; Admin al final si corresponde.
  */
+/** Símbolo exportado `DESTINOS`. */
 export const DESTINOS: readonly Destino[] = [
 	{ clave: 'mapa', ruta: '/mapa', icono: 'Map', etiqueta: 'Mapa', visiblePara: 'visitante', prefijos: ['/mapa'] },
 	{ clave: 'feed', ruta: '/feed', icono: 'Newspaper', etiqueta: 'Feed', visiblePara: 'visitante', prefijos: ['/feed', '/postas'] },

@@ -16,7 +16,12 @@ export const nuevaKey = (): string => {
 	return `${r.slice(0, 8)}-${r.slice(8, 12)}-4${r.slice(13, 16)}-${((parseInt(r[16], 16) & 0x3) | 0x8).toString(16)}${r.slice(17, 20)}-${r.slice(20, 32)}`;
 }
 
-// Propósito: arma el header; clave vacía = sin header (no se manda basura).
+/**
+ * Arma el header de idempotencia; clave vacía = sin header.
+ * @param key - Clave del intento de alta.
+ * @returns Headers con Idempotency-Key o vacío.
+ */
+/** Símbolo exportado `cabezaIdempotencia`. */
 export const cabezaIdempotencia = (key: string | null | undefined): Record<string, string> => {
 	const k = (key ?? '').trim();
 	return k ? { 'Idempotency-Key': k } : {};

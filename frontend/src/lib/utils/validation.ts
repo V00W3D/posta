@@ -33,6 +33,7 @@ import {
  * validateTitulo('Bici'); // null
  * ```
  */
+/** Símbolo exportado `validateTitulo`. */
 export const validateTitulo = (titulo: string): string | null => {
 	const trimmed = titulo.trim();
 	const { min, max } = POST_LIMITS.title;
@@ -48,6 +49,7 @@ export const validateTitulo = (titulo: string): string | null => {
  * @param cuerpo - Cuerpo a validar (opcional).
  * @returns `null` si es válido, string de error si no lo es.
  */
+/** Símbolo exportado `validateCuerpo`. */
 export const validateCuerpo = (cuerpo: string | undefined): string | null => {
 	if (!cuerpo) return null;
 	const v = cuerpo.trim();
@@ -64,6 +66,7 @@ export const validateCuerpo = (cuerpo: string | undefined): string | null => {
  * @param lng - Longitud (-180 a 180).
  * @returns `null` si es válido, string de error si no lo es.
  */
+/** Símbolo exportado `validateCoords`. */
 export const validateCoords = (lat: number | null, lng: number | null): string | null => {
 	if (lat === null && lng === null) return null;
 	if (lat === null || lng === null) return 'Latitud y longitud deben ir juntas';
@@ -81,6 +84,7 @@ export const validateCoords = (lat: number | null, lng: number | null): string |
  * @param username - Nombre de usuario ya recortado o sin recortar.
  * @returns `null` si es válido, string de error si no lo es.
  */
+/** Símbolo exportado `validateUsername`. */
 export const validateUsername = (username: string): string | null => {
 	return messageOf(UsernameSchema, username);
 }
@@ -91,6 +95,7 @@ export const validateUsername = (username: string): string | null => {
  * @param email - Email ya recortado o sin recortar.
  * @returns `null` si es válido, string de error si no lo es.
  */
+/** Símbolo exportado `validateEmail`. */
 export const validateEmail = (email: string): string | null => {
 	return messageOf(EmailSchema, email);
 }
@@ -102,6 +107,7 @@ export const validateEmail = (email: string): string | null => {
  * @param password - Contraseña sin recortar (los espacios valen).
  * @returns `null` si es válida, string de error si no lo es.
  */
+/** Símbolo exportado `validatePassword`. */
 export const validatePassword = (password: string): string | null => {
 	return messageOf(PasswordSchema, password);
 }
@@ -113,6 +119,7 @@ export const validatePassword = (password: string): string | null => {
  * @param phone - Teléfono ya recortado o sin recortar.
  * @returns `null` si es válido, string de error si no lo es.
  */
+/** Símbolo exportado `validatePhone`. */
 export const validatePhone = (phone: string): string | null => {
 	const v = phone.trim();
 	if (!v) return null;
@@ -128,6 +135,7 @@ export const validatePhone = (phone: string): string | null => {
  * @param foto - URL ya recortada o sin recortar.
  * @returns `null` si es válida, string de error si no lo es.
  */
+/** Símbolo exportado `validateFoto`. */
 export const validateFoto = (foto: string | undefined): string | null => {
 	if (!foto) return null;
 	if (!foto.trim()) return null;
@@ -147,6 +155,7 @@ export const validateFoto = (foto: string | undefined): string | null => {
  * @param bio - Bio ya recortada o sin recortar.
  * @returns `null` si es válida, string de error si no lo es.
  */
+/** Símbolo exportado `validateBio`. */
 export const validateBio = (bio: string | undefined | null): string | null => {
 	try {
 		checkBio(bio);
@@ -176,6 +185,7 @@ export type FortalezaPassword = {
  * @param password - Contraseña a medir.
  * @returns Reglas individuales, puntaje, etiqueta y color de barra.
  */
+/** Símbolo exportado `passwordChecks`. */
 export const passwordChecks = (password: string): FortalezaPassword => {
 	const len = password.length >= ACCOUNT_LIMITS.clave.min;
 	const may = /[A-Z]/.test(password);

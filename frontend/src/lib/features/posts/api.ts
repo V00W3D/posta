@@ -131,6 +131,7 @@ export const zonasApi = {
  * if (r.dentro) console.log(`Dentro de: ${r.zona}`);
  * ```
  */
+/** Símbolo exportado `zonaApi`. */
 export const zonaApi = {
 	verificar: (lat: number, lng: number, signal?: AbortSignal): Promise<VerifyZoneResult> =>
 		http.get<VerifyZoneResult>('/zona/verificar', { query: { lat, lng }, signal })

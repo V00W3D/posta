@@ -11,6 +11,13 @@ import { conversations, conversationState, conversationReads, notifications, pos
 
 // Propósito: una sola regla de cuerpo/edición/borrado para los tres contextos;
 // cambia el contexto, no la lógica. Si falla, nada se guarda.
+/**
+ * Valida el cuerpo de un mensaje (trim + largo permitido).
+ * @param raw Texto crudo recibido.
+ * @returns Cuerpo normalizado listo para guardar.
+ * @throws HTTPException 400 si el largo no cumple el límite.
+ */
+/** Símbolo exportado `validateBody`. */
 export const validateBody = (raw: string): string => {
 	const cuerpo = raw.trim();
 	if (!cuerpo || [...cuerpo].length < MESSAGE_LIMITS.cuerpo.min || [...cuerpo].length > MESSAGE_LIMITS.cuerpo.max)
@@ -18,6 +25,16 @@ export const validateBody = (raw: string): string => {
 	return cuerpo;
 }
 
+/**
+ * Edita un mensaje propio dentro del plazo de 15 minutos (admin salta plazo y autoría).
+ * @param mensajeId Id del mensaje.
+ * @param userId Autor que edita (o admin con op.admin).
+ * @param cuerpoRaw Nuevo texto crudo.
+ * @param op Contexto esperado, código para ajeno y flags admin/físico.
+ * @returns Fila actualizada (id, cuerpo, editado_at, created_at).
+ * @throws HTTPException 400 fuera de plazo, 403/404 si no corresponde.
+ */
+/** Símbolo exportado `editWithDeadline`. */
 export const editWithDeadline = async (
 	mensajeId: string,
 	userId: string,
@@ -43,6 +60,14 @@ export const editWithDeadline = async (
 	return upd[0] as Record<string, unknown>;
 }
 
+/**
+ * Borra un mensaje propio (lógico por defecto; físico con op.fisico, admin borra ajeno).
+ * @param mensajeId Id del mensaje.
+ * @param userId Quien borra.
+ * @param op Contexto esperado, código para ajeno y flags admin/físico.
+ * @throws HTTPException 403/404 si no corresponde.
+ */
+/** Símbolo exportado `deleteOwn`. */
 export const deleteOwn = async (
 	mensajeId: string,
 	userId: string,
@@ -67,6 +92,9 @@ export const deleteOwn = async (
 // PRIV-02 NO existe: sin user_ajustes → se respeta solo si la tabla existe
 // (comentario, no rama). MOD-02 NO existe: tipo moderacion se omite emitir.
 // INFRA-02 NO existe: retención 90d la hará un job (pendiente).
+/**
+ * Tipos de notificación soportados por la app.
+ */
 export const NOTIFICATION_TYPES = [
 	'seguidor_nuevo',
 	'solicitud_seguimiento',
@@ -81,8 +109,14 @@ export const NOTIFICATION_TYPES = [
 	'datos_listos'
 ] as const;
 
+/**
+ * Tipo de notificación (un valor de NOTIFICATION_TYPES).
+ */
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
+/**
+ * Entrada para crear una notificación (destinatario, tipo, actor y objeto opcional).
+ */
 export type NotifyInput = {
 	destinatario: string;
 	type: NotificationType;
@@ -92,6 +126,12 @@ export type NotifyInput = {
 	agrupaKey?: string | null;
 }
 
+/**
+ * Crea una notificación si corresponde (respeta bloqueo, silencio, visibilidad y ajustes).
+ * @param inp Destinatario, tipo, actor y objeto/agrupación.
+ * @returns Id creado o existente por agrupa_key; null si se omite.
+ */
+/** Símbolo exportado `notify`. */
 export const notify = async (inp: NotifyInput): Promise<{ id: string } | null> => {
 	// No uno mismo.
 	if (inp.actor && inp.actor === inp.destinatario) return null;
@@ -161,6 +201,12 @@ export const notify = async (inp: NotifyInput): Promise<{ id: string } | null> =
 	return row ? { id: row.id } : null;
 }
 
+/**
+ * Cuenta las notificaciones sin leer del usuario.
+ * @param userId Dueño de las notificaciones.
+ * @returns Cantidad de no leídas.
+ */
+/** Símbolo exportado `countUnread`. */
 export const countUnread = async (userId: string): Promise<number> => {
 	const r = await orm()
 		.select({ n: count() })
@@ -169,6 +215,14 @@ export const countUnread = async (userId: string): Promise<number> => {
 	return Number(r[0]?.n ?? 0);
 }
 
+/**
+ * Trae la página de notificaciones propias (más nuevas primero).
+ * @param userId Dueño.
+ * @param limit Cuántas traer.
+ * @param offset Desde dónde.
+ * @returns Filas con id, tipo, actor, objeto, leída y fecha.
+ */
+/** Símbolo exportado `fetchNotifications`. */
 export const fetchNotifications = async (userId: string, limit: number, offset: number) => {
 	return orm()
 		.select({
@@ -205,6 +259,15 @@ const targetByUsername = async (username: string): Promise<{ id: string; deleted
 	return { id: row.id, deleted: row.deleted };
 }
 
+/**
+ * Crea el vínculo sigue/cercano (cuenta privada → pendiente + aviso; cercana exige seguir previo).
+ * @param originId Quien sigue.
+ * @param username Destino por nombre.
+ * @param type Tipo de vínculo.
+ * @returns Estado (sigue|pendiente) y flag cercano.
+ * @throws HTTPException 400 si es uno mismo o falta seguir previo; 404 si hay bloqueo o no existe.
+ */
+/** Símbolo exportado `vincular`. */
 export const vincular = async (originId: string, username: string, type: 'sigue' | 'cercano'): Promise<{ estado: string; cercano: boolean }> => {
 	const target = await targetByUsername(username);
 	if (target.id === originId) throw new HTTPException(400, { message: 'Datos inválidos: no podés seguirte a vos mismo' });
@@ -235,6 +298,14 @@ export const vincular = async (originId: string, username: string, type: 'sigue'
 	return { estado: 'sigue', cercano: await isClose(originId, target.id) };
 }
 
+/**
+ * Borra el vínculo sigue/cercano (dejar de seguir también cae el cercano).
+ * @param originId Quien se desvincula.
+ * @param username Destino por nombre.
+ * @param type Qué vínculo borrar.
+ * @throws HTTPException 404 si el destino no existe.
+ */
+/** Símbolo exportado `desvincular`. */
 export const desvincular = async (originId: string, username: string, type: 'sigue' | 'cercano'): Promise<void> => {
 	const rows = await orm()
 		.select({ id: users.id })
@@ -262,6 +333,14 @@ const isClose = async (originId: string, destinationId: string): Promise<boolean
 
 // Estado visible: sigue|pendiente|ninguno + flag cercano. Sin sesión o con
 // cuenta borrada → ninguno (baja oculta vínculos, sin borrar hasta la purga).
+/**
+ * Estado visible del vínculo (sigue|pendiente|ninguno + cercano); sin sesión → ninguno.
+ * @param originId Visor o null.
+ * @param username Perfil objetivo.
+ * @returns Estado y flag cercano.
+ * @throws HTTPException 404 si el objetivo no existe o está dado de baja.
+ */
+/** Símbolo exportado `followState`. */
 export const followState = async (originId: string | null, username: string): Promise<{ estado: string; cercano: boolean }> => {
 	const rows = await orm()
 		.select({ id: users.id, deleted: users.deleted })
@@ -285,6 +364,13 @@ export const followState = async (originId: string | null, username: string): Pr
 }
 
 // Política seguir: quién puede seguir a quién (hoy todos, salvo uno mismo y borrados).
+/**
+ * Dice si el origen puede seguir al destino (distintos y destino válido).
+ * @param originId Quien sigue.
+ * @param destinationId Destino.
+ * @returns True si se permite.
+ */
+/** Símbolo exportado `canFollow`. */
 export const canFollow = (originId: string, destinationId: string): boolean => {
 	return originId !== destinationId && Boolean(destinationId);
 }
@@ -292,6 +378,13 @@ export const canFollow = (originId: string, destinationId: string): boolean => {
 // Predicado único de bloqueo (SOC-02): true si hay vínculo bloqueo en
 // cualquier sentido entre a y b. Lo usan perfil/posts/adherir/mensajes/
 // invitar/seguir/buscar/mapa; nadie reescribe la comparación.
+/**
+ * Predicado único de bloqueo: true si hay vínculo bloqueo en cualquier sentido.
+ * @param a Un extremo.
+ * @param b Otro extremo.
+ * @returns True si hay bloqueo entre ambos.
+ */
+/** Símbolo exportado `blockedBetween`. */
 export const blockedBetween = async (a: string, b: string): Promise<boolean> => {
 	if (a === b) return false;
 	const todas = await orm()
@@ -306,6 +399,12 @@ export const blockedBetween = async (a: string, b: string): Promise<boolean> => 
 }
 
 // Ids silenciados por el visor (para filtrar feed/avisos propios).
+/**
+ * Ids silenciados por el usuario (para filtrar feed y avisos).
+ * @param userId Visor.
+ * @returns Conjunto de ids silenciados.
+ */
+/** Símbolo exportado `mutedIds`. */
 export const mutedIds = async (userId: string): Promise<Set<string>> => {
 	const rows = await orm()
 		.select({ destinationId: links.destinationId })
@@ -314,6 +413,12 @@ export const mutedIds = async (userId: string): Promise<Set<string>> => {
 	return new Set(rows.map((f) => f.destinationId));
 }
 
+/**
+ * Nombres silenciados por el usuario (lista propia).
+ * @param userId Visor.
+ * @returns Filas con username.
+ */
+/** Símbolo exportado `mutedUsernames`. */
 export const mutedUsernames = async (userId: string): Promise<Array<{ username: string }>> => {
 	const rows = await orm()
 		.select({ username: users.username })
@@ -324,6 +429,12 @@ export const mutedUsernames = async (userId: string): Promise<Array<{ username: 
 }
 
 // Ids bloqueados por el visor (para listas propias y filtrado).
+/**
+ * Nombres bloqueados por el usuario (lista propia).
+ * @param userId Visor.
+ * @returns Filas con username.
+ */
+/** Símbolo exportado `blockedUsernames`. */
 export const blockedUsernames = async (userId: string): Promise<Array<{ username: string }>> => {
 	const rows = await orm()
 		.select({ username: users.username })
@@ -334,6 +445,12 @@ export const blockedUsernames = async (userId: string): Promise<Array<{ username
 }
 
 // Autores bloqueados en cualquier sentido (para excluir sus posts del visor).
+/**
+ * Ids bloqueados en cualquier sentido (para excluir sus posts del visor).
+ * @param userId Visor.
+ * @returns Conjunto de ids bloqueados.
+ */
+/** Símbolo exportado `blockedWith`. */
 export const blockedWith = async (userId: string): Promise<Set<string>> => {
 	const rows = await orm()
 		.select({ originId: links.originId, destinationId: links.destinationId })
@@ -351,6 +468,13 @@ const liveIdByUsername = async (username: string): Promise<string> => {
 }
 
 // Bloquear: borra sigue+cercano en ambos sentidos e inserta bloqueo. Idempotente, sin notify.
+/**
+ * Bloquea al destino (borra sigue+cercano en ambos sentidos; idempotente, sin aviso).
+ * @param originId Quien bloquea.
+ * @param username Destino por nombre.
+ * @throws HTTPException 400 si es uno mismo; 404 si no existe.
+ */
+/** Símbolo exportado `block`. */
 export const block = async (originId: string, username: string): Promise<void> => {
 	const targetId = await liveIdByUsername(username);
 	if (targetId === originId) throw new HTTPException(400, { message: 'Datos inválidos: no podés bloquearte a vos mismo' });
@@ -360,18 +484,39 @@ export const block = async (originId: string, username: string): Promise<void> =
 	await orm().insert(links).values({ originId: originId, destinationId: targetId, type: 'bloqueo', status: 'aceptado' }).onConflictDoNothing();
 }
 
+/**
+ * Desbloquea al destino (borra el vínculo bloqueo).
+ * @param originId Quien desbloquea.
+ * @param username Destino por nombre.
+ * @throws HTTPException 404 si no existe.
+ */
+/** Símbolo exportado `unblock`. */
 export const unblock = async (originId: string, username: string): Promise<void> => {
 	const rows = await orm().select({ id: users.id }).from(users).where(sql`lower(${users.username}) = lower(${username})`).limit(1);
 	if (!rows[0]) throw new HTTPException(404, { message: 'No encontrado' });
 	await orm().delete(links).where(and(eq(links.originId, originId), eq(links.destinationId, rows[0].id), eq(links.type, 'bloqueo')));
 }
 
+/**
+ * Silencia al destino (idempotente, sin aviso).
+ * @param originId Quien silencia.
+ * @param username Destino por nombre.
+ * @throws HTTPException 400 si es uno mismo; 404 si no existe.
+ */
+/** Símbolo exportado `mute`. */
 export const mute = async (originId: string, username: string): Promise<void> => {
 	const targetId = await liveIdByUsername(username);
 	if (targetId === originId) throw new HTTPException(400, { message: 'Datos inválidos: no podés silenciarte a vos mismo' });
 	await orm().insert(links).values({ originId: originId, destinationId: targetId, type: 'silencio', status: 'aceptado' }).onConflictDoNothing();
 }
 
+/**
+ * Quita el silencio al destino.
+ * @param originId Quien quita el silencio.
+ * @param username Destino por nombre.
+ * @throws HTTPException 404 si no existe.
+ */
+/** Símbolo exportado `unmute`. */
 export const unmute = async (originId: string, username: string): Promise<void> => {
 	const rows = await orm().select({ id: users.id }).from(users).where(sql`lower(${users.username}) = lower(${username})`).limit(1);
 	if (!rows[0]) throw new HTTPException(404, { message: 'No encontrado' });
@@ -405,6 +550,14 @@ const redVisiblePara = async (viewerId: string | null, objetivo: { id: string; v
 		throw new HTTPException(404, { message: 'No encontrado' });
 }
 
+/**
+ * Cuenta seguidores y seguidos visibles para el visor (excluye bloqueados y respeta privacidad).
+ * @param username Objetivo.
+ * @param viewerId Visor o null.
+ * @returns Conteos {seguidores, seguidos}.
+ * @throws HTTPException 404 si no visible.
+ */
+/** Símbolo exportado `countNetwork`. */
 export const countNetwork = async (username: string, viewerId: string | null = null): Promise<{ seguidores: number; seguidos: number }> => {
 	const obj = await objetivoVivo(username);
 	await redVisiblePara(viewerId, obj);
@@ -429,6 +582,17 @@ export const countNetwork = async (username: string, viewerId: string | null = n
 	return { seguidores: Number(f?.seguidores ?? 0), seguidos: Number(f?.seguidos ?? 0) };
 }
 
+/**
+ * Lista un lado de la red (seguidores|seguidos) con paginado y filtros de privacidad/bloqueo.
+ * @param username Objetivo.
+ * @param lado Qué lado listar.
+ * @param viewerId Visor o null.
+ * @param limit Cuántos traer.
+ * @param offset Desde dónde.
+ * @returns Perfiles públicos de cada renglón.
+ * @throws HTTPException 404 si no visible.
+ */
+/** Símbolo exportado `listNetwork`. */
 export const listNetwork = async (
 	username: string,
 	lado: 'seguidores' | 'seguidos',
@@ -458,6 +622,12 @@ export const listNetwork = async (
 }
 
 // Solicitudes recibidas pendientes (cuenta privada: quien pide seguir espera aprobación).
+/**
+ * Solicitudes de seguimiento pendientes recibidas por el usuario.
+ * @param userId Destino de las solicitudes.
+ * @returns Filas con username de quien pide.
+ */
+/** Símbolo exportado `fetchReceivedRequests`. */
 export const fetchReceivedRequests = async (userId: string): Promise<Array<{ username: string }>> => {
 	const rows = await orm()
 		.select({ username: users.username })
@@ -468,6 +638,13 @@ export const fetchReceivedRequests = async (userId: string): Promise<Array<{ use
 }
 
 // Acepta una solicitud pendiente (solo el destino): pendiente → aceptado + avisa.
+/**
+ * Acepta una solicitud de seguimiento pendiente y avisa al solicitante.
+ * @param ownerId Dueño que acepta.
+ * @param username Solicitante por nombre.
+ * @throws HTTPException 404 si no hay pendiente.
+ */
+/** Símbolo exportado `acceptFollowRequest`. */
 export const acceptFollowRequest = async (ownerId: string, username: string): Promise<void> => {
 	const target = await targetByUsername(username);
 	const r = await orm()
@@ -482,6 +659,13 @@ export const acceptFollowRequest = async (ownerId: string, username: string): Pr
 }
 
 // Rechaza una solicitud pendiente (solo el destino): la borra.
+/**
+ * Rechaza una solicitud de seguimiento pendiente (la borra).
+ * @param ownerId Dueño que rechaza.
+ * @param username Solicitante por nombre.
+ * @throws HTTPException 404 si no hay pendiente.
+ */
+/** Símbolo exportado `rejectFollowRequest`. */
 export const rejectFollowRequest = async (ownerId: string, username: string): Promise<void> => {
 	const target = await targetByUsername(username);
 	const r = await orm()
@@ -513,6 +697,13 @@ const idVivoPorUsername = async (username: string): Promise<{ id: string }> => {
 // PRIV-02 + SOC-02: ¿puede `origen` escribirle a `destino`? Bloqueo en cualquier
 // sentido o mensajes_de=nadie → no. seguidos → solo si destino sigue a origen
 // (aceptado). Mismo 403 genérico sin decir la causa.
+/**
+ * Dice si el origen puede escribirle un directo al destino (bloqueo y ajuste mensajes_de).
+ * @param originId Quien escribe.
+ * @param destinationId Destino.
+ * @returns True si puede escribir.
+ */
+/** Símbolo exportado `canWrite`. */
 export const canWrite = async (originId: string, destinationId: string): Promise<boolean> => {
 	if (originId === destinationId) return false;
 	if (await blockedBetween(originId, destinationId)) return false;
@@ -574,6 +765,15 @@ const validarCuerpoLocal = (raw: string): string => {
 	return validateBody(raw);
 }
 
+/**
+ * Envía un directo (crea la conversación si falta, marca solicitud si aplica, notifica y publica).
+ * @param originId Quien envía.
+ * @param username Destino por nombre.
+ * @param cuerpoRaw Texto crudo.
+ * @returns Id de conversación más el mensaje creado.
+ * @throws HTTPException 403 si no puede escribir o la solicitud sigue pendiente; 404 si no existe.
+ */
+/** Símbolo exportado `sendDirectMessage`. */
 export const sendDirectMessage = async (originId: string, username: string, cuerpoRaw: string) => {
 	const target = await idVivoPorUsername(username);
 	if (!(await canWrite(originId, target.id)))
@@ -646,6 +846,14 @@ export const sendDirectMessage = async (originId: string, username: string, cuer
 
 // Bandeja propia: última actividad primero, con último mensaje y no leídos.
 // Cursor por fecha: `antes` (ISO) trae conversations con actividad anterior.
+/**
+ * Bandeja propia con último mensaje y no leídos (cursor por fecha en `antes`).
+ * @param userId Dueño.
+ * @param limit Cuántas traer (máx 50).
+ * @param antes ISO opcional para paginar.
+ * @returns Conversaciones con interlocutor, último mensaje y flags.
+ */
+/** Símbolo exportado `fetchInbox`. */
 export const fetchInbox = async (userId: string, limit = 20, antes?: string | null) => {
 	const lim = Math.min(50, Math.max(1, limit));
 	const cond = antes
@@ -715,6 +923,16 @@ export const fetchInbox = async (userId: string, limit = 20, antes?: string | nu
 }
 
 // Chat de una conversación: cursor por fecha (`antes`), más nuevos al final.
+/**
+ * Chat de una conversación (cursor por fecha; abrirla la deja leída).
+ * @param userId Miembro que lee.
+ * @param convId Conversación.
+ * @param limit Cuántos traer (máx 100).
+ * @param antes ISO opcional para paginar.
+ * @returns Mensajes, tiene_mas y estado de solicitud.
+ * @throws HTTPException 404 si no pertenece.
+ */
+/** Símbolo exportado `fetchChat`. */
 export const fetchChat = async (userId: string, convId: string, limit = 50, antes?: string | null) => {
 	const { otroId } = await exigirPropia(convId, userId);
 	const lim = Math.min(100, Math.max(1, limit));
@@ -750,6 +968,13 @@ export const fetchChat = async (userId: string, convId: string, limit = 50, ante
 	return { mensajes: rows.slice(0, lim) as Record<string, unknown>[], tiene_mas: rows.length > lim, solicitud: sol != null, solicitada_por_mi: sol === userId, con: otroId };
 }
 
+/**
+ * Marca una conversación como leída hasta ahora.
+ * @param userId Miembro.
+ * @param convId Conversación.
+ * @throws HTTPException 404 si no pertenece.
+ */
+/** Símbolo exportado `markRead`. */
 export const markRead = async (userId: string, convId: string): Promise<void> => {
 	await exigirPropia(convId, userId);
 	await orm()
@@ -762,6 +987,15 @@ export const markRead = async (userId: string, convId: string): Promise<void> =>
 		.where(and(eq(conversationReads.conversationId, convId), eq(conversationReads.userId, userId)));
 }
 
+/**
+ * Edita un directo propio dentro del plazo de 15 minutos.
+ * @param userId Autor.
+ * @param mensajeId Mensaje directo.
+ * @param cuerpoRaw Nuevo texto.
+ * @returns Fila actualizada.
+ * @throws HTTPException 404 si no existe o no pertenece; 400 fuera de plazo.
+ */
+/** Símbolo exportado `editDirectMessage`. */
 export const editDirectMessage = async (userId: string, mensajeId: string, cuerpoRaw: string) => {
 	const f = await orm().select().from(postMessages).where(eq(postMessages.id, mensajeId)).limit(1);
 	const m = f[0];
@@ -770,6 +1004,13 @@ export const editDirectMessage = async (userId: string, mensajeId: string, cuerp
 	return editWithDeadline(mensajeId, userId, cuerpoRaw, { contexto: 'directo', ajeno: 404 });
 }
 
+/**
+ * Borra (lógico) un directo propio.
+ * @param userId Autor.
+ * @param mensajeId Mensaje directo.
+ * @throws HTTPException 404 si no existe o no pertenece.
+ */
+/** Símbolo exportado `deleteDirectMessage`. */
 export const deleteDirectMessage = async (userId: string, mensajeId: string): Promise<void> => {
 	const f = await orm().select().from(postMessages).where(eq(postMessages.id, mensajeId)).limit(1);
 	const m = f[0];
@@ -780,6 +1021,13 @@ export const deleteDirectMessage = async (userId: string, mensajeId: string): Pr
 
 // Acepta la solicitud pendiente: solo quien la recibió (solicitadaPor != me).
 // Limpia solicitadaPor; el remitente puede volver a escribir.
+/**
+ * Acepta la solicitud de conversación pendiente (solo quien la recibió).
+ * @param userId Quien acepta.
+ * @param convId Conversación.
+ * @throws HTTPException 404 sin pendiente; 409 si es propia.
+ */
+/** Símbolo exportado `acceptConversationRequest`. */
 export const acceptConversationRequest = async (userId: string, convId: string): Promise<void> => {
 	const { otroId } = await exigirPropia(convId, userId);
 	void otroId;
@@ -791,6 +1039,13 @@ export const acceptConversationRequest = async (userId: string, convId: string):
 }
 
 // Rechaza la solicitud: la descarta y la oculta de la bandeja de quien rechaza.
+/**
+ * Rechaza la solicitud de conversación y la oculta de la bandeja propia.
+ * @param userId Quien rechaza.
+ * @param convId Conversación.
+ * @throws HTTPException 404 sin pendiente; 409 si es propia.
+ */
+/** Símbolo exportado `rejectConversationRequest`. */
 export const rejectConversationRequest = async (userId: string, convId: string): Promise<void> => {
 	const { otroId } = await exigirPropia(convId, userId);
 	void otroId;
@@ -802,6 +1057,14 @@ export const rejectConversationRequest = async (userId: string, convId: string):
 	await setConversationState(userId, convId, { oculta: true });
 }
 
+/**
+ * Guarda el estado propio de la conversación (silenciada y/u oculta).
+ * @param userId Dueño del estado.
+ * @param convId Conversación.
+ * @param parche Flags a aplicar.
+ * @throws HTTPException 404 si no pertenece.
+ */
+/** Símbolo exportado `setConversationState`. */
 export const setConversationState = async (userId: string, convId: string, parche: { silenciada?: boolean; oculta?: boolean }): Promise<void> => {
 	await exigirPropia(convId, userId);
 	await orm()

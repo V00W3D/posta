@@ -2,6 +2,7 @@
 
 import type { Seccion } from './tipos';
 
+/** Símbolo exportado `SECCION_INTRODUCCION`. */
 export const SECCION_INTRODUCCION: Seccion = {
 	id: 'introduccion',
 	numero: '2',

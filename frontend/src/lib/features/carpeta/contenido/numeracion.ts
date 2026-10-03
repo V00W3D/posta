@@ -22,6 +22,7 @@ const enOrden = (): Bloque[] => {
 
 let memo: { tablas: Map<string, number>; figuras: Map<string, number> } | null = null;
 
+/** Símbolo exportado `mapaNumeracion`. */
 export const mapaNumeracion = (): { tablas: Map<string, number>; figuras: Map<string, number> } => {
 	if (memo) return memo;
 	const tablas = new Map<string, number>();
@@ -35,6 +36,7 @@ export const mapaNumeracion = (): { tablas: Map<string, number>; figuras: Map<st
 	return memo;
 }
 
+/** Símbolo exportado `labelTabla`. */
 export const labelTabla = (id: string): string => {
 	const { tablas } = mapaNumeracion();
 	const n = tablas.get(id);
@@ -42,6 +44,7 @@ export const labelTabla = (id: string): string => {
 	return `Tabla ${n}`;
 }
 
+/** Símbolo exportado `labelFigura`. */
 export const labelFigura = (id: string): string => {
 	const { figuras } = mapaNumeracion();
 	const n = figuras.get(id);

@@ -33,6 +33,7 @@ export const aleatorio = (seed: number): () => number => {
  * frecuencia crecen con la intensidad (1–3); `torn` mete jitter con el
  * PRNG semillado por id, así cada posta es única pero estable.
  */
+/** Símbolo exportado `clipPapel`. */
 export const clipPapel = (borde: string, intensidad: number, id: string): string | null => {
 	if (borde === 'recto') return null;
 	const n = 6 + intensidad * 4;
@@ -113,6 +114,7 @@ export const contraste = (a: string, b: string): number => {
  * claros (L≈0.8–0.9) así que siempre gana la tinta oscura. Si un pastel
  * futuro oscurece, la rama clara lo cubre sin cambiar el contrato.
  */
+/** Símbolo exportado `tintaTextoFondo`. */
 export const tintaTextoFondo = (fondo: string): string => {
 	return contraste(fondo, PAPEL_INK_OSCURO) >= 4.5 ? PAPEL_INK_OSCURO : PAPEL_INK_CLARO;
 }
@@ -171,6 +173,7 @@ const ALIAS_CATEGORIA: Record<string, string> = {
 	avisos: 'lugares',
 	aviso: 'lugares'
 };
+/** Símbolo exportado `PAPEL_POR_CATEGORIA`. */
 export const PAPEL_POR_CATEGORIA: Record<string, { tinta: string; cinta: string }> = Object.fromEntries(
 	Object.entries({ ...PAPELES_CATALOGO, ...Object.fromEntries(Object.entries(ALIAS_CATEGORIA).map(([a, c]) => [a, PAPELES_CATALOGO[c]!])) }).map(([k, v]) => [k, { tinta: v.papel, cinta: v.cinta }])
 );

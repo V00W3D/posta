@@ -17,6 +17,7 @@ import derContenido from '$lib/assets/carpeta/diagramas/der-contenido.svg?raw';
 import gantt from '$lib/assets/carpeta/diagramas/gantt.svg?raw';
 import pipeline from '$lib/assets/carpeta/diagramas/pipeline.svg?raw';
 
+/** Símbolo exportado `FIGURAS`. */
 export const FIGURAS: Record<string, string> = {
 	contexto,
 	contenedores,

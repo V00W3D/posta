@@ -78,6 +78,7 @@ export const releaseLock = async (name: string): Promise<void> => {
  * en el mismo lugar (del pool saldrían conexiones distintas).
  * Devuelve 'ok'|'saltada'|'fallo'.
  */
+/** Símbolo exportado `runTask`. */
 export const runTask = async (t: ScheduledTask): Promise<'ok' | 'saltada' | 'fallo'> => {
 	// Mutex en proceso: las tareas corren de a una para no agotar el pool.
 	const previous = TURN;
@@ -124,6 +125,7 @@ export const _resetJobs = (): void => {
 	REGISTRY.length = 0;
 };
 
+/** Solo tests: expone el registro de tareas planificadas (solo lectura). */
 export const _jobRegistry = (): readonly ScheduledTask[] => {
 	return REGISTRY;
 };

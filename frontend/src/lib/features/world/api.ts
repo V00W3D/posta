@@ -56,6 +56,7 @@ export type Attribute = {
 	valor: string;
 	visible: boolean;
 }
+/** Cliente de la feature world: ciudad pública, feed, guardados y datos propios. */
 export const worldApi = {
 	/** Ciudad pública: parcelas del rectángulo (?x0&y0&x1&y1) o todas sin query. */
 	plots: (rect?: { x0: number; y0: number; x1: number; y1: number }, signal?: AbortSignal): Promise<Parcela[]> =>

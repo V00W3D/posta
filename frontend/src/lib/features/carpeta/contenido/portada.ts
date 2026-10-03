@@ -6,6 +6,7 @@
 
 import type { Portada } from './tipos';
 
+/** Símbolo exportado `PORTADA`. */
 export const PORTADA: Portada = {
 	proyecto: 'Posta — Cartelera hiperlocal verificada',
 	autor: 'Navarro, Victor Leandro — Legajo 61550',

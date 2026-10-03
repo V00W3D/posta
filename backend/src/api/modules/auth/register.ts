@@ -34,6 +34,7 @@ import {
 const str = (min: number, max: number, msg: string) =>
 	v.pipe(v.string(), v.minLength(min, msg), v.maxLength(max, msg));
 
+/** Símbolo exportado `RegisterInput`. */
 export const RegisterInput = v.object({
 	username: UsernameSchema,
 	email: EmailSchema,
@@ -63,6 +64,7 @@ export const RegisterInput = v.object({
 	tipo_cuenta: v.optional(AccountTypeSchema, 'persona')
 });
 
+/** Símbolo exportado `RegisterInput`. */
 export type RegisterInput = v.InferInput<typeof RegisterInput>;
 
 /** Normaliza el register (recorta, email en minúsculas, listas limpias). */
@@ -182,6 +184,7 @@ export const registerWithSession = defineEndpoint(RegisterWithSessionContract, a
 // celda libre con bloqueo; ver world/plots.ts).
 
 // Crea la cuenta (sin sesión) y su parcela; devuelve el user_id.
+/** Símbolo exportado `registerAccount`. */
 export const registerAccount = async (input: RegisterInput): Promise<string> => {
 	const norm = normalizeRegister(input);
 	if (norm.last_names.length === 0)

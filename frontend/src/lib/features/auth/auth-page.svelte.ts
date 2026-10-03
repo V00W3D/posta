@@ -17,6 +17,9 @@ import { vigilarCaps } from '$lib/features/auth/auth-caps';
  *
  * @param ruta - Página actual, para la navegación vecino.
  */
+/**
+ * Estado compartido de una página de auth (navegación, Bloq Mayús, shake).
+ */
 export type AuthPage = {
 	/** true si Bloq Mayús está activo (aviso junto al password). */
 	getCapsLock: () => boolean;
@@ -34,6 +37,10 @@ export type AuthPage = {
 	destruir: () => void;
 };
 
+/**
+ * Crea el estado compartido de login/register (navegación + Bloq Mayús + shake).
+ * @param ruta - Página actual, para la navegación vecina.
+ */
 export const crearAuthPage = (ruta: '/login' | '/register'): AuthPage => {
 	let capsLock = $state(false);
 	let sacudir = $state(false);

@@ -38,6 +38,7 @@ const BaseSchema = v.object({
 	METRICS_TOKEN: v.optional(v.string(), '')
 });
 
+/** Entorno validado del backend (puertos, PG, cookies, CORS, secretos). */
 export type Env = {
 	PG_HOST: string;
 	PG_PORT: number;
@@ -58,6 +59,7 @@ export type Env = {
 	PG_URL: string;
 };
 
+/** Esquema Valibot del entorno (requeridos y defaults). */
 export const EnvSchema = BaseSchema;
 
 /** Detalle con nombre de campo: `PG_USER: ...` en vez del genérico de Valibot. */
@@ -152,6 +154,7 @@ const gemeloLoopback = (url: string): string[] => {
 	return [`${m[1]}://${gemelo}${m[3] ?? ''}`];
 };
 
+/** Config derivada del entorno para el arranque (URLs, bind, CORS, nivel de log). */
 export type Config = {
 	databaseUrl: string;
 	bindAddr: string;
@@ -161,8 +164,13 @@ export type Config = {
 	logLevel: string;
 };
 
+/** Orígenes CORS de desarrollo (frontend local). */
 export const DEFAULT_ORIGINS = ['http://localhost:1420', 'http://127.0.0.1:1420'];
 
+/**
+ * Arma la config desde el entorno parseado.
+ * @returns Config lista para el arranque. @example loadConfig()
+ */
 export const loadConfig = (): Config => ({
 	databaseUrl: env.PG_URL,
 	bindAddr: `127.0.0.1:${env.PORT}`,
@@ -172,8 +180,16 @@ export const loadConfig = (): Config => ({
 	logLevel: env.LOG_LEVEL
 });
 
+/**
+ * Dice si el CORS está abierto a todos.
+ * @param origins Orígenes permitidos. @returns True si incluye '*'.
+ */
 export const isCorsOpen = (origins: string[]): boolean => origins.includes('*');
 
+/**
+ * Dice si un origen está permitido (abierto o en la lista; sin origen = true).
+ * @param origins Orígenes permitidos. @param origin Origen entrante. @returns True si pasa el CORS.
+ */
 export const allowedOrigin = (origins: string[], origin?: string | null): boolean => {
 	if (!origin) return true;
 	return isCorsOpen(origins) || origins.includes(origin);

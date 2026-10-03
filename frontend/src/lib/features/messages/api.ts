@@ -27,6 +27,7 @@ export type MensajeDirecto = {
 	created_at: string;
 }
 
+/** Cliente de mensajes directos: bandeja, chat, envío, leído y estado. */
 export const mensajesApi = {
 	bandeja(limit = 20, antes?: string | null): Promise<{ conversaciones: Conversacion[]; tiene_mas: boolean }> {
 		return http.get<{ conversaciones: Conversacion[]; tiene_mas: boolean }>('/mensajes', {

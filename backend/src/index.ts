@@ -12,6 +12,7 @@ import { TASKS_INFRA05 } from './api/jobs/tasks.ts';
 for (const t of TASKS_INFRA05) schedule({ nombre: t.nombre, everyMs: t.everyMs, fn: t.fn });
 if (process.env.JOBS_OFF !== '1') startJobs();
 
+/** Entrada del servidor Bun: puerto, fetch de la app y websocket de eventos. */
 export default {
 	port: env.PORT,
 	fetch: createApp().fetch,

@@ -15,6 +15,7 @@ export { AVATAR_TINTAS };
  * Decide: hash simple del username → índice de la paleta.
  * Si falla (vacío): devuelve la primera tinta.
  */
+/** Símbolo exportado `colorDeAvatar`. */
 export const colorDeAvatar = (username: string): string => {
 	if (!username) return AVATAR_TINTAS[0];
 	let h = 0;

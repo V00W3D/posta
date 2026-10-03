@@ -88,6 +88,7 @@ const pathItemOf = (contract: Contract): Record<string, unknown> => {
  * One source of truth: adding an endpoint file to the registry documents it.
  * The three doc-serving routes ride static (they serve docs, not resources).
  */
+/** Símbolo exportado `apiOpenApi`. */
 export const apiOpenApi = (): Record<string, unknown> => {
 	const paths: Record<string, unknown> = {
 		'/openapi.json': { get: { summary: 'Spec OpenAPI', tags: ['docs'], responses: { 200: { description: 'Spec.' } } } },

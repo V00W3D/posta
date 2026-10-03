@@ -5,6 +5,7 @@
  *              Sin rutas ni trazas: solo la categoría y textos fijos.
  */
 
+/** Categoría de la pantalla de error única: no disponible o servidor. */
 export type ErrorCategory = 'no-disponible' | 'servidor';
 
 /** 404, 401, 403 y 410 son el mismo papelito: no distingue inexistente de privado. */
@@ -13,16 +14,19 @@ export const classifyError = (status: number): ErrorCategory => {
 	return 'servidor';
 }
 
+/** Textos del papelito ya no clavado (404/401/403/410 comparten pantalla). */
 export const TEXTO_NO_DISPONIBLE = {
 	titular: 'ESTE PAPELITO YA NO ESTÁ CLAVADO',
 	texto: 'Puede que lo hayan borrado o que ya no puedas verlo.'
 } as const;
 
+/** Textos cuando algo se rompió del lado del servidor (500/503). */
 export const TEXTO_SERVIDOR = {
 	titular: 'ALGO SE ROMPIÓ DE NUESTRO LADO',
 	texto: 'Probá de nuevo en un rato. Si sigue pasando, pasanos el código de abajo.'
 } as const;
 
+/** Textos de la pantalla de mantenimiento (volvemos en un rato). */
 export const TEXTO_MANTENIMIENTO = {
 	titular: 'VOLVEMOS EN UN RATO',
 	texto: 'Estamos acomodando la ciudad. Probá de nuevo en unos minutos.'

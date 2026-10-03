@@ -44,3 +44,5 @@ jobs:
         run: bun scripts/check-style.ts
       - name: idioma del código (RC-04)
         run: bun scripts/check-language.ts
+      - name: referencia del código (RC-05)
+        run: bun run docs:code

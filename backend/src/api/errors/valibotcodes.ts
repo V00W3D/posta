@@ -10,6 +10,7 @@
  * Los esquemas (`string`, `object`) fallan por tipo recibido;
  * las acciones (`min_length`, `regex`) fallan por requisito incumplido.
  */
+/** Símbolo exportado `VALIBOT_CODES`. */
 export const VALIBOT_CODES = {
 	// Esquemas: el valor no es del tipo pedido.
 	string: 'texto',

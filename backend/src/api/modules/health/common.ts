@@ -5,7 +5,13 @@
 
 import { pool } from '../../../db.ts';
 
+/**
+ * Nombre del servicio en las sondas de salud.
+ */
 export const SERVICE = 'posta-backend';
+/**
+ * Versión del servicio en las sondas de salud.
+ */
 export const VERSION = '0.1.0';
 const START = Date.now();
 
@@ -22,6 +28,10 @@ export const livenessState = (): { status: number; body: Record<string, unknown>
 }
 
 // Readiness: 200 ok o 503 degraded, mismo objeto para diagnosticar.
+/**
+ * Readiness con chequeo de DB (SELECT 1 con timeout): 200 ok o 503 degraded.
+ * @returns Status HTTP y cuerpo de diagnóstico (db con latencia o error).
+ */
 export const readinessState = async (): Promise<{
 	status: number;
 	body: Record<string, unknown>;

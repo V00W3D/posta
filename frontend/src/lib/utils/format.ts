@@ -20,6 +20,7 @@
  * formatoFecha('2026-01-01T00:00:00Z', 'en-US'); // "1/1/2026"
  * ```
  */
+/** Símbolo exportado `formatoFecha`. */
 export const formatoFecha = (iso: string, locale: string = 'es-AR'): string => {
 	const date = new Date(iso);
 	if (isNaN(date.getTime())) throw new RangeError(`Fecha ISO inválida: ${iso}`);
@@ -40,6 +41,7 @@ export const formatoFecha = (iso: string, locale: string = 'es-AR'): string => {
  * formatoFechaSeguro('basura'); // "fecha desconocida"
  * ```
  */
+/** Símbolo exportado `formatoFechaSeguro`. */
 export const formatoFechaSeguro = (
 	iso: string | null | undefined,
 	locale: string = 'es-AR',
@@ -60,6 +62,7 @@ export const formatoFechaSeguro = (
  * @param texto - Texto libre del campo "cuándo" (ej. "Mañana 18 h").
  * @returns true si hay referencia de día y algún número de hora.
  */
+/** Símbolo exportado `tieneFechaHoraMinima`. */
 export const tieneFechaHoraMinima = (text: string): boolean => {
 	const v = text.toLowerCase().trim();
 	if (!v) return false;
@@ -82,6 +85,7 @@ export const tieneFechaHoraMinima = (text: string): boolean => {
  * @param url - URL cruda del item.
  * @returns La URL recortada si es segura, `null` si hay que omitirla.
  */
+/** Símbolo exportado `urlSegura`. */
 export const urlSegura = (url: unknown): string | null => {
 	if (typeof url !== 'string') return null;
 	const v = url.trim();
@@ -128,6 +132,7 @@ export const urlSegura = (url: unknown): string | null => {
  * fechaPortada(new Date('2026-09-18')); // "viernes 18 de septiembre de 2026"
  * ```
  */
+/** Símbolo exportado `fechaPortada`. */
 export const fechaPortada = (date: Date = new Date(), locale: string = 'es-AR'): string => {
 	return date.toLocaleDateString(locale, {
 		weekday: 'long',

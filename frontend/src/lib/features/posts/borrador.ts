@@ -20,8 +20,13 @@ export const keyBorrador = (modo: 'crear' | 'editar', id?: string): string => {
 	return modo === 'editar' && id ? `posta-borrador-editar:${id}` : 'posta-borrador-nueva';
 }
 
-// Propósito: serializa solo campos de texto (sin lat/lng ni estilo) para no
-// prometer una restauración total que el editor no cumple.
+/**
+ * Guarda el borrador solo con campos de texto (sin lat/lng ni estilo).
+ * @param key - Clave del borrador (alta o edición).
+ * @param b - Snapshot del formulario sin fecha.
+ * @returns Snapshot guardado con fecha.
+ */
+/** Símbolo exportado `guardarBorrador`. */
 export const guardarBorrador = (key: string, b: Omit<BorradorPosta, 'guardadoEn'>): BorradorPosta => {
 	const snap: BorradorPosta = { ...b, guardadoEn: Date.now() };
 	try {

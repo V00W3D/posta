@@ -15,6 +15,7 @@ MAIN OPERATION: Apertura como dialog con Esc y clic en scrim para cerrar
 	import { fly } from 'svelte/transition';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 
+	/** Símbolo `AlturaHoja` del componente. */
 	export type AlturaHoja = 'colapsada' | 'media' | 'completa';
 
 	type Props = {

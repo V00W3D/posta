@@ -8,6 +8,7 @@ DEFINED: THEME (paleta base) y DETALLE (ilustración decorativa de papelitos)
 // custom properties en tests (node) ni conviene leerlas por frame, así que
 // los valores viven acá como constantes; si cambia app.css hay que cambiar
 // acá (el test anti-hex solo permite hex en este archivo y en papel.ts).
+/** Espejo de los tokens de `app.css` para canvas y JS que no leen CSS. */
 export const THEME = {
 	paper: '#e8eef2',
 	paperRaised: '#ffffff',
@@ -40,6 +41,7 @@ export const THEME = {
 } as const;
 // Paleta de 8 tintas apagadas para avatares (contraste AA con blanco).
 // Vive acá para que ningún componente tenga hex sueltos.
+/** 8 tintas apagadas de avatar con contraste AA sobre blanco (ver DIS-03). */
 export const AVATAR_TINTAS = [
 	'#4f5d78',
 	'#57684c',
@@ -52,6 +54,7 @@ export const AVATAR_TINTAS = [
 ] as const;
 // Detalle decorativo de papelitos (clip, café, tierra): ilustración, no
 // semántica. Vive acá para que ningún componente tenga hex sueltos.
+/** Detalle decorativo de papelitos (ilustración, sin valor semántico). */
 export const DETALLE = {
 	tierra: '#1c1917',
 	blanco: '#ffffff',

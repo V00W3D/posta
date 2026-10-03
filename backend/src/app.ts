@@ -16,6 +16,7 @@ import { loadConfig, isCorsOpen } from './env.ts';
 import { apiOpenApi as openApiDoc } from './api/openapi.ts';
 
 
+/** Arma la app Hono con middlewares, rutas y borde de errores. */
 export const createApp = (): Hono<{ Variables: { requestId: string } }> => {
 	const cfg = loadConfig();
 	const app = new Hono<{ Variables: { requestId: string } }>();

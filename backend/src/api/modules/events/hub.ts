@@ -3,6 +3,9 @@
 // RESPONSIBILITY: Publicar eventos propios por usuario con buffer para reconnect.
 // MAIN OPERATION: publicar(userId, evento) entrega local + NOTIFY; falla si nada (best-effort).
 
+/**
+ * Evento del hub dirigido a un solo usuario (tipo + datos del frame WS).
+ */
 export type HubEvent = {
 	type: string; // WIRE: clave JSON del frame WS/SSE, no renombrar.
 	datos?: Record<string, unknown>; // WIRE: clave JSON del frame, no renombrar.
@@ -29,6 +32,12 @@ export const _resetEvents = (): void => {
 	seq.clear();
 }
 
+/**
+ * Buffer en memoria de eventos del usuario (solo tests e inspección).
+ * @param userId Dueño del buffer.
+ * @returns Eventos guardados para reconnect.
+ */
+/** Símbolo exportado `_bufferOf`. */
 export const _bufferOf = (userId: string): StoredEvent[] => {
 	return buffers.get(userId) ?? [];
 }

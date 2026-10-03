@@ -3,6 +3,7 @@
 
 import type { Seccion } from './tipos';
 
+/** Símbolo exportado `SECCION_ESTADO`. */
 export const SECCION_ESTADO: Seccion = {
 	id: 'estado',
 	numero: '3',

@@ -10,6 +10,7 @@ const filaTech = (t: (typeof TECNOLOGIAS_EN_USO)[number]) => [
 	t.rol
 ];
 
+/** Símbolo exportado `SECCION_METODOLOGIA`. */
 export const SECCION_METODOLOGIA: Seccion = {
 	id: 'metodologia',
 	numero: '5',

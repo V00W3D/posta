@@ -7,11 +7,13 @@
  */
 import { http } from '$lib/core/http';
 
+/** Símbolo exportado `SugerenciaAtributo`. */
 export type SugerenciaAtributo = {
 	clave: string;
 	valor: string;
 }
 
+/** Símbolo exportado `SugerenciaCuenta`. */
 export type SugerenciaCuenta = {
 	username: string;
 	nombre: string | null;
@@ -19,18 +21,21 @@ export type SugerenciaCuenta = {
 	tipo: string | null;
 }
 
+/** Símbolo exportado `SugerenciaPostQ`. */
 export type SugerenciaPostQ = {
 	id: string;
 	titulo: string;
 	categoria: string | null;
 }
 
+/** Símbolo exportado `SugerenciasQ`. */
 export type SugerenciasQ = {
 	atributos: SugerenciaAtributo[];
 	cuentas: SugerenciaCuenta[];
 	posts: SugerenciaPostQ[];
 }
 
+/** Símbolo exportado `ItemSugerencia`. */
 export type ItemSugerencia = {
 	grupo: 'atributo' | 'cuenta' | 'posta';
 	indice: number;

@@ -1,0 +1,13 @@
+{
+	"$schema": "https://typedoc.org/schema.json",
+	"entryPoints": ["backend/src", "shared/src", "frontend/src/lib"],
+	"out": "docs/api-code",
+	"name": "Posta — referencia del código",
+	"entryPointStrategy": "expand",
+	"blockTags": ["@description", "@module", "@packageDocumentation", "@component", "@theme", "@param", "@returns", "@throws", "@example", "@remarks", "@see", "@since", "@deprecated", "@internal"],
+	"highlightLanguages": ["svelte", "typescript", "bash", "json"],
+	"tsconfig": "tsconfig.typedoc.json",
+	"skipErrorChecking": true,
+	"validation": { "notExported": true },
+	"treatWarningsAsErrors": true
+}

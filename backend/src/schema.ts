@@ -27,12 +27,18 @@ import {
 import { sql } from 'drizzle-orm';
 
 // Catálogos base (0001).
+/**
+ * Roles de cuenta (admin, user).
+ */
 export const roles = pgTable('roles', {
 	id: uuid('id').primaryKey().defaultRandom(),
 	name: text('name').notNull().unique(),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
 
+/**
+ * Sexos del catálogo base.
+ */
 export const sexes = pgTable('sexes', {
 	id: uuid('id').primaryKey().defaultRandom(),
 	name: text('name').notNull().unique(),
@@ -41,6 +47,9 @@ export const sexes = pgTable('sexes', {
 
 // Catálogos base (0001; device_types se eliminó en 0010: ip/user_agent viven en tokens).
 
+/**
+ * Categorías de postas (slug, etiquetas ES/EN, acento, icono, orden, activa).
+ */
 export const categories = pgTable('categorias', {
 	id: uuid('id').primaryKey().defaultRandom(),
 	slug: text('slug').notNull().unique(),
@@ -53,6 +62,9 @@ export const categories = pgTable('categorias', {
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
 
+/**
+ * Zonas con polígono para verificación geográfica.
+ */
 export const zones = pgTable('zones', {
 	id: uuid('id').primaryKey().defaultRandom(),
 	code: text('code').notNull().unique(),
@@ -68,6 +80,9 @@ export const zones = pgTable('zones', {
 // Unicidad case-insensitive (AUTH-01): además del UNIQUE exacto, índices
 // únicos sobre lower(username) y lower(email) para que la carrera con
 // distinta capitalización termine en 409, no en 500.
+/**
+ * Usuarios (credenciales con hash, perfil, visibilidad, baja y suspensión).
+ */
 export const users = pgTable('users', {
 	id: uuid('id').primaryKey().defaultRandom(),
 	username: text('username').notNull().unique(),
@@ -103,6 +118,9 @@ export const users = pgTable('users', {
 	uniqueIndex('uq_users_email_ci').on(sql`lower(${t.email})`)
 ]);
 
+/**
+ * Nombres del usuario por partes (first/additional/last con posición).
+ */
 export const userNames = pgTable('user_names', {
 	id: uuid('id').primaryKey().defaultRandom(),
 	userId: uuid('user_id')
@@ -113,6 +131,9 @@ export const userNames = pgTable('user_names', {
 	position: smallint('position').notNull()
 });
 
+/**
+ * Atributos libres del usuario (clave/valor/visible, única por usuario+clave).
+ */
 export const userAttributes = pgTable(
 	'user_atributos',
 	{
@@ -132,6 +153,9 @@ export const userAttributes = pgTable(
 );
 
 // Sesiones, verificación y recovery en una sola tabla (0010).
+/**
+ * Sesiones, verificación y recovery en una sola tabla (por kind + hash).
+ */
 export const tokens = pgTable(
 	'tokens',
 	{
@@ -162,6 +186,9 @@ export const tokens = pgTable(
 );
 
 // Postas y contenidos (0001).
+/**
+ * Postas publicadas (autor, categoría, contenido, zona, resolución, visibilidad).
+ */
 export const posts = pgTable(
 	'postas',
 	{
@@ -200,6 +227,9 @@ export const posts = pgTable(
 	(t) => [index('idx_postas_author').on(t.authorId), index('idx_postas_grupo').on(t.groupId)]
 );
 
+/**
+ * Renglones de la posta (attribute/location/date/image con posición).
+ */
 export const postItems = pgTable('posta_items', {
 	id: uuid('id').primaryKey().defaultRandom(),
 	postId: uuid('posta_id')
@@ -212,6 +242,9 @@ export const postItems = pgTable('posta_items', {
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
 
+/**
+ * Mensajes de posta, directos y grupos en tabla única (por contexto_tipo+contexto_id).
+ */
 export const postMessages = pgTable('mensajes', {
 	id: uuid('id').primaryKey().defaultRandom(),
 	contextType: text('contexto_tipo').notNull().default('posta'),
@@ -229,6 +262,9 @@ export const postMessages = pgTable('mensajes', {
 }, (t) => [index('idx_mensajes_ctx_created').on(t.contextType, t.contextId, t.createdAt, t.id)]);
 
 // SOC-05: directos entre dos usuarios (par ordenado a_id<b_id, único).
+/**
+ * Conversaciones de directos entre dos usuarios (par ordenado único).
+ */
 export const conversations = pgTable(
 	'conversaciones',
 	{
@@ -242,6 +278,9 @@ export const conversations = pgTable(
 	(t) => [uniqueIndex('uq_conversaciones_par').on(t.aId, t.bId)]
 );
 
+/**
+ * Lecturas de conversación por usuario (leído_hasta).
+ */
 export const conversationReads = pgTable(
 	'conversacion_lecturas',
 	{
@@ -252,6 +291,9 @@ export const conversationReads = pgTable(
 	(t) => [primaryKey({ columns: [t.conversationId, t.userId] })]
 );
 
+/**
+ * Estado propio de conversación (silenciada/oculta por usuario).
+ */
 export const conversationState = pgTable(
 	'conversacion_estado',
 	{
@@ -265,8 +307,14 @@ export const conversationState = pgTable(
 
 // Interacciones unificadas (FUND-08): tipo `guardado` | `adhesion:<tipo>` |
 // `reaccion:<tipo>`; monto solo con adhesion:ofrecer; único (posta, usuario, tipo).
+/**
+ * Tipo de interacción (`guardado` | `adhesion:<tipo>` | `reaccion:<tipo>`).
+ */
 export type InteractionType = string;
 
+/**
+ * Interacciones unificadas de postas (guardado/adhesión/reacción, únicas por posta+usuario+tipo).
+ */
 export const postInteractions = pgTable(
 	'posta_interacciones',
 	{
@@ -284,6 +332,9 @@ export const postInteractions = pgTable(
 	(t) => [uniqueIndex('uq_posta_interacciones_posta_user_tipo').on(t.postId, t.userId, t.type)]
 );
 
+/**
+ * Reportes de postas (endpoint viejo; único por posta+reportero).
+ */
 export const postReports = pgTable(
 	'posta_reportes',
 	{
@@ -306,6 +357,9 @@ export const postReports = pgTable(
 // reportero_id el denunciante; motivo del enum compartido; detalle opcional ≤200;
 // único (objeto_tipo, objeto_id, reportero_id). posta_reportes se conserva para
 // el endpoint viejo hasta migrar el cliente.
+/**
+ * Tabla única de reportes (posta|perfil|grupo|mensaje, única por objeto+reportero).
+ */
 export const reports = pgTable(
 	'reportes',
 	{
@@ -329,6 +383,9 @@ export const reports = pgTable(
 
 // POST-02: una fila por visitante cada 24h (visitante = u:<userId> o ip:<hmac>;
 // la IP jamás va en claro). Si insertar falla por único, la vista ya contó.
+/**
+ * Vistas de postas (una fila por visitante cada 24h; IP jamás en claro).
+ */
 export const postViews = pgTable(
 	'posta_vistas',
 	{
@@ -342,6 +399,9 @@ export const postViews = pgTable(
 	(t) => [uniqueIndex('uq_posta_vistas_posta_visitante').on(t.postId, t.visitor)]
 );
 
+/**
+ * Plantillas de renglones por categoría (esquema JSON).
+ */
 export const templates = pgTable('plantillas', {
 	id: uuid('id').primaryKey().defaultRandom(),
 	categoryId: uuid('categoria_id')
@@ -354,6 +414,9 @@ export const templates = pgTable('plantillas', {
 
 // Parcelas persistentes de la ciudad (MAPA-01): cada caja aloja un ocupante.
 // Grilla sin ancho fijo: x/y crecen sin tope (sin COLUMNAS fijas en DB).
+/**
+ * Parcelas persistentes de la ciudad (cada caja aloja un ocupante usuario o grupo).
+ */
 export const plots = pgTable(
 	'parcelas',
 	{
@@ -378,6 +441,9 @@ export const plots = pgTable(
 // Contador de la grilla (MAPA-01): una sola fila (id=1); proximo = próximo x
 // libre de la fila y=0. El UPDATE ... RETURNING serializa altas concurrentes
 // con el lock de fila (sin asesora ni LOCK TABLE).
+/**
+ * Contador legacy de la grilla (una sola fila; hoy asigna por espiral).
+ */
 export const citySeq = pgTable('ciudad_seq', {
 	id: smallint('id').primaryKey().default(1),
 	nextIndex: integer('proximo').notNull().default(0)
@@ -386,6 +452,9 @@ export const citySeq = pgTable('ciudad_seq', {
 // Grupos con caja propia (GRUP-01): el nombre sí es visible (comentario,
 // decisión del dueño: a diferencia de las cajas de usuarios). PRIV-01 no
 // existe: sin columna de visibilidad (comentario, no rama).
+/**
+ * Grupos con caja propia en la ciudad.
+ */
 export const groups = pgTable(
 	'grupos',
 	{
@@ -408,6 +477,9 @@ export const groups = pgTable(
 
 // Miembros del grupo (GRUP-02: rol owner|admin|miembro, estado activo|invitado|solicitud;
 // único (grupo_id, user_id); checks en migración 0006).
+/**
+ * Miembros del grupo (rol owner|admin|miembro, estado activo|invitado|solicitud).
+ */
 export const groupMembers = pgTable(
 	'grupo_miembros',
 	{
@@ -427,6 +499,9 @@ export const groupMembers = pgTable(
 );
 
 // Ajustes de privacidad y avisos (PRIV-02): user_id PK, valores jsonb (esquema en shared/ajustes.ts).
+/**
+ * Ajustes de privacidad y avisos por usuario (valores jsonb).
+ */
 export const userSettings = pgTable('user_ajustes', {
 	userId: uuid('user_id').primaryKey().references(() => users.id, { onDelete: 'cascade' }),
 	valores: jsonb('valores').notNull().default({}),
@@ -436,6 +511,9 @@ export const userSettings = pgTable('user_ajustes', {
 
 // Vínculos entre usuarios (SOC-01): sigue|cercano|bloqueo|silencio,
 // pendiente|aceptado; único (origen, destino, tipo); CHECK sin autoseguimiento.
+/**
+ * Vínculos entre usuarios (sigue|cercano|bloqueo|silencio, pendiente|aceptado).
+ */
 export const links = pgTable(
 	'vinculos',
 	{
@@ -459,6 +537,9 @@ export const links = pgTable(
 // Notificaciones (SOC-06): un aviso por destinatario con actor y objeto
 // opcionales; agrupa_clave junta avisos parecidos ("3 se sumaron").
 // Retención 90 días: la purga la hará el job de INFRA-02 (pendiente).
+/**
+ * Notificaciones por destinatario (con actor, objeto y clave de agrupación).
+ */
 export const notifications = pgTable(
 	'notificaciones',
 	{
@@ -480,6 +561,9 @@ export const notifications = pgTable(
 // Medios subidos (MED-01): fotos propias reencodadas a WebP sin EXIF.
 // hash sha256 del original deduplica; usado_por marca consumo; huérfanos
 // (>24h sin uso) los purga el job de INFRA-02 (pendiente).
+/**
+ * Medios subidos (WebP sin EXIF, dedup por hash, marca de uso).
+ */
 export const media = pgTable(
 	'medios',
 	{
@@ -499,6 +583,9 @@ export const media = pgTable(
 
 // Contadores compartidos (INFRA-03, 0024): rate-limit e idempotencia entre instancias.
 // rate_contadores cuenta ventanas (nombre+clave); idem_claves guarda respuestas (user+key, 24h).
+/**
+ * Contadores de rate-limit por ventana (nombre+clave).
+ */
 export const rateCounters = pgTable('rate_contadores', {
 	name: text('nombre').notNull(),
 	key: text('clave').notNull(),
@@ -506,6 +593,9 @@ export const rateCounters = pgTable('rate_contadores', {
 	windowStartMs: bigint('inicio_ms', { mode: 'number' }).notNull()
 });
 
+/**
+ * Claves de idempotencia con respuesta guardada (usuario+clave, 24h).
+ */
 export const idemKeys = pgTable('idem_claves', {
 	userId: text('user_id').notNull(),
 	key: text('key').notNull(),
@@ -518,6 +608,9 @@ export const idemKeys = pgTable('idem_claves', {
 
 // Auditoría de acciones administrativas (MOD-03): solo inserción, sin
 // endpoint de edición/borrado. Retención mínima 1 año (limpiarAuditoria en api/jobs/tasks.ts).
+/**
+ * Auditoría de acciones administrativas (solo inserción).
+ */
 export const auditLog = pgTable(
 	'auditoria',
 	{

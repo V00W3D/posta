@@ -23,6 +23,14 @@ const DAY_SECS = 24 * 60 * 60;
 // Pide la copia: verifica la clave actual, limita a una por día y genera el
 // JSON al momento (sin job pesado: el enlace es la respuesta y vence en 24 h).
 // Falla si: clave incorrecta (403), ya pidió una hoy (429 con Retry-After).
+/**
+ * Pide la copia de datos propios: verifica la clave y emite un enlace de un solo uso válido 24 h.
+ * @param userId - Id del dueño que pide su copia.
+ * @param password - Clave actual en claro para verificar identidad.
+ * @returns Token de descarga y segundos hasta el vencimiento.
+ * @throws HTTPException 403 si la clave no coincide; 429 si ya pidió una hoy.
+ */
+/** Símbolo exportado `requestDataCopy`. */
 export const requestDataCopy = async (userId: string, password: string): Promise<{ token: string; expiresInSecs: number }> => {
 	const rows = await orm()
 		.select({ passHash: users.passHash })
@@ -68,6 +76,14 @@ export const requestDataCopy = async (userId: string, password: string): Promise
 // Sirve la copia: el token debe ser datos_export vigente del mismo usuario
 // (sesión exigida en la ruta). Enlace de un solo uso: al descargar se marca
 // usado y un segundo intento da 404. Vencido, usado, ajeno o inexistente → 404 sin oráculo.
+/**
+ * Sirve la copia pedida: valida el token y lo consume (un solo uso).
+ * @param userId - Id del dueño; debe coincidir con el del token.
+ * @param raw - Token de descarga emitido por `requestDataCopy`.
+ * @returns JSON con perfil, postas, mensajes propios, vínculos y guardados.
+ * @throws HTTPException 404 si el token venció, ya se usó, es ajeno o no existe.
+ */
+/** Símbolo exportado `downloadDataCopy`. */
 export const downloadDataCopy = async (userId: string, raw: string): Promise<Record<string, unknown>> => {
 	let row;
 	try {

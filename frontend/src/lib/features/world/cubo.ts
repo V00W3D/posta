@@ -10,10 +10,13 @@ import { TINTA_BASE } from '$lib/features/posts/note-palette';
 export const ELEV_MAX = 35;
 export const OPACIDAD_NO_COINCIDE = 0.35;
 export const MAX_CUBOS = 500;
+/** Cantidad de cubos a partir de la cual se usa dibujo simplificado. */
 export const UMBRAL_SIMPLE = 150;
 
+/** Clase de cubo iso: cuenta persona/empresa, grupo o parcela privada. */
 export type TipoCubo = 'persona' | 'empresa' | 'grupo' | 'privada';
 
+/** Datos mínimos de un cubo para tinta, elevación y etiqueta. */
 export type DatoCubo = {
 	username: string;
 	tipo?: string | null;
@@ -94,6 +97,7 @@ export const labelCubo = (box: DatoCubo): string => {
 	return `Cubo de @${box.username}, ${type}, con ${box.n_posts} postas`;
 }
 
+/** Vértices del prisma iso: tapa rombo y dos caras laterales. */
 export type VerticesCubo = {
 	tapa: Array<{ x: number; y: number }>;
 	izquierda: Array<{ x: number; y: number }>;
@@ -135,6 +139,7 @@ const trazar = (ctx: CanvasRenderingContext2D, pts: Array<{ x: number; y: number
 	ctx.closePath();
 }
 
+/** Opciones de dibujo del cubo iso (altura, elevación, selección, foto y zoom). */
 export type CuboDibujoOpts = {
 	altura: number;
 	elev: number;

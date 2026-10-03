@@ -4,6 +4,7 @@ import type { Seccion } from './tipos';
 import { METRICAS } from './metricas';
 import { TECNOLOGIAS_EN_USO } from './tecnologias';
 
+/** Símbolo exportado `SECCION_RESUMEN`. */
 export const SECCION_RESUMEN: Seccion = {
 	id: 'resumen',
 	numero: '1',

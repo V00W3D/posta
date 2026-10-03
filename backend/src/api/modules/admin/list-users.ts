@@ -24,6 +24,7 @@ const ListUsersQuery = v.object({
  * admin caps (def 20, max 100), filters validated with field, answers the
  * row array with X-Total-Count/X-Has-More headers.
  */
+/** Símbolo exportado `ListUsersContract`. */
 export const ListUsersContract = {
 	path: '/admin/users',
 	method: 'GET',

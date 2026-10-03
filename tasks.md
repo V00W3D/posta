@@ -8775,7 +8775,7 @@ todo:
 doing: 2026-10-03
 done: 2026-10-03
 cierre:
-commit:
+commit: 01ac69c
 ci_verde: si
 no_verificado: nada
 ---
@@ -8853,16 +8853,16 @@ tipo: calidad
 alcance: TFI
 horas: 0.5
 depende_de: [INFRA-16]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # INFRA-18 — Documentación JSDoc y referencia con TypeDoc
@@ -8903,8 +8903,8 @@ La documentación junto al código es la que se mantiene; JSDoc con TypeDoc prod
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-18-01** · Test: un símbolo exportado sin JSDoc hace fallar `bun run docs:code`. (CU-INFRA-18-01)
-- [ ] **CA-INFRA-18-02** · `bun run docs:code` termina sin advertencias y `bun run ci` lo ejecuta. (CU-INFRA-18-01)
+- [x] **CA-INFRA-18-01** · Test: un símbolo exportado sin JSDoc hace fallar `bun run docs:code`. (CU-INFRA-18-01) — Evidencia: scripts/check-jsdoc.test.ts (fixtures con/sin JSDoc), verde; `bun run docs:code` corre el checker primero.
+- [x] **CA-INFRA-18-02** · `bun run docs:code` termina sin advertencias y `bun run ci` lo ejecuta. (CU-INFRA-18-01) — Evidencia: `bun run docs:code` EXIT=0, html en docs/api-code/ (ignorado por git, se regenera); paso en ci de raíz y en workflow.
 
 <!-- CARD-END id=INFRA-18 -->
 

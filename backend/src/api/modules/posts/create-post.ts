@@ -36,6 +36,7 @@ const CreatePostaBody = v.object({
  * Business rules (sale needs photo, price shape, group permission) live in
  * the service on purpose: they need judgment, not declaration.
  */
+/** Símbolo exportado `CreatePostContract`. */
 export const CreatePostContract = {
 	path: '/postas',
 	method: 'POST',

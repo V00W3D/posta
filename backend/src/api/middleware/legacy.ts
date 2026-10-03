@@ -14,6 +14,7 @@ import { issuesToError, type IssueEntrada } from '../errors/valiboterrors.ts';
 
 // `:id` malformado es 404 sin oráculo (igual que inexistente): el contrato
 // no distingue "uuid inválido" de "no está", así nadie enumera nada.
+/** Símbolo exportado `UuidParam`. */
 export const UuidParam = v.object({ id: v.pipe(v.string(), v.uuid()) });
 
 type Validation = {
@@ -24,6 +25,7 @@ type Validation = {
 // 400 VALIDATION con mensaje en español y campo exacto (api/errors/).
 // El envelope final es {error:{code:'VALIDATION',field,message}} (http.ts
 // propaga cause.field); el campo también viaja dentro del message.
+/** Símbolo exportado `badRequestHook`. */
 export const badRequestHook = (label: string) => (r: Validation) => {
 	if (!r.success) {
 		const { message, field } = issuesToError((r.issues ?? []) as IssueEntrada[], label);
@@ -31,6 +33,10 @@ export const badRequestHook = (label: string) => (r: Validation) => {
 	}
 };
 
+/**
+ * Hook de validación de uuid en params: 404 si el id no es uuid válido.
+ * @param r Resultado de la validación. @throws HTTPException 404 si falla.
+ */
 export const idNotFoundHook = (r: Validation) => {
 	if (!r.success) throw new HTTPException(404, { message: 'No encontrado' });
 };
@@ -56,6 +62,7 @@ export const PaginacionQuery = v.object({ ...EntradasPaginacion });
 // Paginación común: convierte limit/offset ya validados, acota al máximo de la
 // base (PAGINATION_LIMITS de posta-shared) y offset a ≥ 0. Basura no numérica =
 // 400 VALIDATION con campo; fuera de rango se acota, no falla.
+/** Símbolo exportado `paginacion`. */
 export const paginacion = (
 	q: { limit?: unknown; offset?: unknown },
 	base: BasePagination = 'feed'
@@ -77,6 +84,7 @@ export const paginacion = (
 };
 
 // Headers de paginado en todos los listados (el total lo trae el servicio).
+/** Símbolo exportado `paged`. */
 export const paged = (c: Context, total: number | string, limit: number, offset: number): void => {
 	c.header('X-Total-Count', String(total));
 	c.header('X-Has-More', String(offset + limit < Number(total)));
@@ -89,6 +97,10 @@ export const paged = (c: Context, total: number | string, limit: number, offset:
 // entorno genérico de la ruta para tipar valid(); en runtime el dato viene
 // del vValidator que la propia fábrica montó, así que el cast no toca valores.
 type Validated<P, Q, B> = { params: P; query: Q; body: B };
+/**
+ * Fábrica legacy de handlers con validación de params/query/body (solo rutas no migradas).
+ * @example handler({ params, query, body, handler: (c, input) => ... })
+ */
 export const handler: {
 	<P extends v.GenericSchema, Q extends v.GenericSchema, B extends v.GenericSchema>(opciones: {
 		params: P;

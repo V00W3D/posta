@@ -5,10 +5,15 @@
 
 import { fieldError } from './esquemas.ts';
 
+/** Quiénes pueden escribir mensajes directos a la cuenta. */
 export const MESSAGES_FROM = ['todos', 'seguidos', 'nadie'] as const;
+/** Origen permitido de mensajes directos. */
 export type MessagesFrom = (typeof MESSAGES_FROM)[number];
+/** Visibilidad por defecto de las postas nuevas. */
 export const DEFAULT_VISIBILITY = ['publica', 'seguidores', 'cercanos', 'solo_yo'] as const;
+/** Visibilidad por defecto de las postas nuevas. */
 export type DefaultVisibility = (typeof DEFAULT_VISIBILITY)[number];
+/** Claves de avisos configurables de la cuenta. */
 export const NOTICE_KEYS = [
 	'seguidor_nuevo',
 	'solicitud_seguimiento',
@@ -21,8 +26,10 @@ export const NOTICE_KEYS = [
 	'solicitud_grupo',
 	'moderacion'
 ] as const;
+/** Clave de un aviso configurable de la cuenta. */
 export type NoticeKey = (typeof NOTICE_KEYS)[number];
 
+/** Ajustes de privacidad y avisos de la cuenta. */
 export type Settings = {
 	cuenta_privada: boolean;
 	mensajes_de: MessagesFrom;
@@ -33,6 +40,7 @@ export type Settings = {
 	avisos: Record<NoticeKey, boolean>;
 };
 
+/** Ajustes con los que arranca una cuenta nueva. */
 export const SETTINGS_DEFAULT: Settings = {
 	cuenta_privada: false,
 	mensajes_de: 'todos',

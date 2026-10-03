@@ -15,3 +15,6 @@ dump.md.obsidian/
 
 # Volcado de auditoría local (dump.sh lo regenera; no se versiona)
 dump.md
+
+# Referencia generada por TypeDoc (bun run docs:code la regenera; no se versiona)
+docs/api-code/

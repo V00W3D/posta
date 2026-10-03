@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Decir si el cliente muestra el editor o el 404 sin oráculo
 // MAIN OPERATION: puedeEditarEnCliente — autor sí; con grupo deja intentar (el backend 403 decide)
 
+/** Mínimo de la posta para decidir edición en cliente (autor o grupo). */
 export type PostEditableMin = {
 	author_id: string;
 	grupo_slug?: string | null;
@@ -15,6 +16,7 @@ export type PostEditableMin = {
  * Lo que falla si miente: un editor de grupo vería "no disponible" (falso
  * 404) o un ajeno vería el formulario (oráculo). Efecto: booleano puro.
  */
+/** Símbolo exportado `puedeEditarEnCliente`. */
 export const puedeEditarEnCliente = (
 	post: PostEditableMin | null | undefined,
 	userId: string

@@ -12,6 +12,7 @@ import { log } from './api/telemetry.ts';
 let sql: Sql | undefined;
 let ormDb: PostgresJsDatabase<typeof schema> | undefined;
 
+/** Drizzle relacional sobre el pool (única vía de queries salvo salud). */
 export type Db = PostgresJsDatabase<typeof schema>;
 
 /**
@@ -47,6 +48,7 @@ export const closePool = async (): Promise<void> => {
  * Conexión propia de una sola ranura, separada del pool: migrar nunca roba
  * conexiones a la app. Falla con código 1 y cierra su conexión siempre.
  */
+/** Símbolo exportado `migrateDb`. */
 export const migrateDb = async (): Promise<void> => {
 	const { default: postgres } = await import('postgres');
 	const { drizzle } = await import('drizzle-orm/postgres-js');

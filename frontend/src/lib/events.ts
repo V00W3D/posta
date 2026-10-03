@@ -4,6 +4,7 @@
  */
 import { browser } from '$app/environment';
 
+/** Símbolo exportado `EventoRecibido`. */
 export type EventoRecibido = {
 	tipo: string;
 	datos: Record<string, unknown>;
@@ -20,6 +21,7 @@ const wsUrl = (base: string, desde: string | null): string => {
 	return u.toString();
 };
 
+/** Símbolo exportado `EventosCliente`. */
 export type EventosCliente = {
 	conectar: (base: string) => void;
 	cerrar: () => void;
@@ -27,6 +29,7 @@ export type EventosCliente = {
 	onFallback: () => void;
 };
 
+/** Símbolo exportado `crearEventosCliente`. */
 export const crearEventosCliente = (): EventosCliente => {
 	let ws: WebSocket | null = null;
 	let intento = 0;
@@ -120,4 +123,5 @@ export const crearEventosCliente = (): EventosCliente => {
 	return cliente;
 };
 
+/** Símbolo exportado `eventos`. */
 export const eventos = crearEventosCliente();

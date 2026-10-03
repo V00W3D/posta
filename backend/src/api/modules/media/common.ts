@@ -12,13 +12,28 @@ import { and, eq } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
 import { media } from '../../../schema.ts';
 
+/**
+ * Límite de subida de medios (5 MB).
+ */
 export const MAX_MEDIA_BYTES = 5 * 1024 * 1024;
+/**
+ * Directorio de medios en disco (var de entorno MEDIOS_DIR).
+ */
 export const MEDIA_DIR = process.env.MEDIOS_DIR ?? './uploads/media'; // WIRE: var de entorno MEDIOS_DIR, no renombrar.
 
+/**
+ * Tipo de imagen aceptado por firma mágica.
+ */
 export type MediaType = 'jpeg' | 'png' | 'webp';
 
 // Valida el tipo por firma mágica, no por extensión ni Content-Type.
 // Propósito: frenar el .exe renombrado a .jpg. Si la firma no cierra, 400.
+/**
+ * Detecta el tipo de imagen por firma mágica (no por extensión).
+ * @param b Bytes del archivo.
+ * @returns Tipo detectado o null si la firma no cierra.
+ */
+/** Símbolo exportado `typeFromSignature`. */
 export const typeFromSignature = (b: Uint8Array): MediaType | null => {
 	if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpeg';
 	if (
@@ -36,10 +51,19 @@ export const typeFromSignature = (b: Uint8Array): MediaType | null => {
 	return null;
 }
 
+/**
+ * Hash SHA-256 del archivo (clave de dedup).
+ * @param b Bytes del archivo.
+ * @returns Hex del hash.
+ */
+/** Símbolo exportado `hashMedia`. */
 export const hashMedia = (b: Uint8Array): string => {
 	return createHash('sha256').update(b).digest('hex');
 }
 
+/**
+ * Medio guardado (id, URLs normal/mini y dimensiones).
+ */
 export type SavedMedia = {
 	id: string;
 	url: string;
@@ -51,6 +75,14 @@ export type SavedMedia = {
 
 // Propósito: valida firma y tamaño, reencoda a WebP sin EXIF en dos tamaños y
 // deduplica por hash (mismo archivo dos veces = un solo objeto). Si falla, error con motivo.
+/**
+ * Valida, reencoda a WebP (256 + 1280, sin EXIF) y persiste con dedup por hash.
+ * @param raw Bytes del upload.
+ * @param ownerId Dueño del medio.
+ * @returns Medio guardado.
+ * @throws HTTPException 400 si no es imagen válida; 413 si supera 5 MB.
+ */
+/** Símbolo exportado `processMedia`. */
 export const processMedia = async (raw: Uint8Array, ownerId: string): Promise<SavedMedia> => {
 	if (raw.length > MAX_MEDIA_BYTES)
 		throw new HTTPException(413, { message: 'la imagen supera los 5 MB' });
@@ -101,6 +133,9 @@ export const processMedia = async (raw: Uint8Array, ownerId: string): Promise<Sa
 
 // Marca un medio como usado (lo adopta una foto de perfil/posta/grupo) para
 // que el job de huérfanos (INFRA-02) no lo borre.
+/**
+ * Interfaz de almacenamiento de medios (disco local u objetos según entorno).
+ */
 export type MediaStore = {
 	readonly nombre: string;
 	save(bytes: Uint8Array, ownerId: string): Promise<SavedMedia>;
@@ -111,6 +146,9 @@ export type MediaStore = {
 // objetos en producción. Los servicios usan esta interfaz, no rutas de disco.
 // Decisión que toma: dónde persiste cada variante WebP. Falla si: el id no
 // existe o el archivo se perdió (devuelve null, la ruta responde 404).
+/**
+ * Almacén en disco local (guarda y lee las variantes WebP).
+ */
 export const DiskStore: MediaStore = {
 	nombre: 'disco',
 	async save(bytes: Uint8Array, ownerId: string): Promise<SavedMedia> {
@@ -127,6 +165,12 @@ export const DiskStore: MediaStore = {
 	}
 };
 
+/**
+ * Marca un medio como usado por un perfil/posta/grupo (evita el job de huérfanos).
+ * @param id Id del medio.
+ * @param by Quién lo usa (p. ej. `perfil:<userId>`).
+ */
+/** Símbolo exportado `markMediaUsage`. */
 export const markMediaUsage = async (id: string, by: string): Promise<void> => {
 	const rows = await orm().select().from(media).where(eq(media.id, id)).limit(1);
 	if (!rows[0]) return;

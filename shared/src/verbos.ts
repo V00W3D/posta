@@ -20,6 +20,7 @@ export const RESPONSE_TYPES = [
 	'preguntar'
 ] as const;
 
+/** Verbo de adhesión a una posta (sin like genérico). */
 export type ResponseType = (typeof RESPONSE_TYPES)[number];
 
 /** Etiqueta en español de cada verbo (botón de adhesión). */

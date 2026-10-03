@@ -10,6 +10,7 @@ import { session } from '$lib/stores/session.svelte';
 
 const INTERVALO = 30_000;
 
+/** Store del contador de avisos: getters, arranque del vivo y refresco manual. */
 export type AvisosStore = {
 	getSinLeer: () => number;
 	setSinLeer: (v: number) => void;
@@ -67,4 +68,5 @@ const crearAvisos = (): AvisosStore => {
 	};
 };
 
+/** Instancia única del contador de avisos sin leer. */
 export const avisos = crearAvisos();

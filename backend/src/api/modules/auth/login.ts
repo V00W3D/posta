@@ -14,6 +14,7 @@ import type { Context } from 'hono';
 import type { Contract } from '../../contract.ts';
 // Contrato del login (identificador + clave), antes en contracts/login.ts.
 
+/** Símbolo exportado `LoginInput`. */
 export const LoginInput = v.object({
 	identifier: v.pipe(
 		v.string(),
@@ -24,6 +25,7 @@ export const LoginInput = v.object({
 	recordarme: v.optional(v.boolean(), false)
 });
 
+/** Símbolo exportado `LoginInput`. */
 export type LoginInput = v.InferInput<typeof LoginInput>;
 
 /**

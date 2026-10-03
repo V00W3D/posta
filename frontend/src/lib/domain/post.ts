@@ -23,6 +23,7 @@ export const RULES = [
 	{ value: 'fija', label: 'Fija', hint: 'no expira, solo el autor la baja' }
 ] as const;
 
+/** Regla de resolución vigente: uno de los valores de RULES. */
 export type ResolutionRule = (typeof RULES)[number]['value'];
 
 /** Regla por defecto al abrir el form. */
@@ -40,6 +41,7 @@ export type Currency = (typeof CURRENCIES)[number];
  * `data.key === 'precio'` y `data.key === 'moneda'`. Tolerante: sin
  * moneda (ventas viejas) devuelve solo precio; sin precio devuelve null.
  */
+/** Símbolo exportado `precioMoneda`. */
 export const precioMoneda = (items: PostItem[]): { precio: string; moneda: string | null } | null => {
 	const valor = (key: string): string | null => {
 		for (const it of items) {
@@ -71,6 +73,7 @@ export const esVenta = (categoria: string): boolean => {
  * obligatoria, zona escrita o punto con coords, y renglones precio+moneda
  * con moneda del catálogo. Mensaje o null.
  */
+/** Símbolo exportado `validarVenta`. */
 export const validarVenta = (s: PostFormState): string | null => {
 	if (!esVenta(s.categoria)) return null;
 	if (!(s.foto ?? '').trim()) return 'La venta pide foto: pegá la URL de la imagen';
@@ -92,12 +95,14 @@ export const validarVenta = (s: PostFormState): string | null => {
 // El frontend NO hardcodea la lista: se carga una vez y se guarda en
 // stores/categories. `slug` es la clave estable de negocio que viaja
 // en Posta.categoria / PostInput.categoria.
+/** Categoría del catálogo: slug estable de negocio más etiqueta y acento. */
 export type Category = {
 	slug: string;
 	label_es: string;
 	accent_hex: string;
 };
 
+/** Kinds de item estructurado que trae el detalle de una posta. */
 export type PostItemKind = 'attribute' | 'url' | 'image' | 'date' | 'location';
 
 /** Un item estructurado del detalle (GET /postas/:id → `items`). */
@@ -112,8 +117,10 @@ export type PostItem = {
 export type PostBorder = 'recto' | 'spikes' | 'waves' | 'torn';
 export type PostTexture = 'papel' | 'kraft' | 'cuadriculado';
 export type PostFont = 'display' | 'texto' | 'mono';
+/** Tintas del papelito: `auto` hereda el acento de la categoría. */
 export type PostInk = 'auto' | 'marfil' | 'arena' | 'celeste' | 'menta' | 'rosa' | 'lila';
 
+/** Estilo visual del papelito: borde, intensidad, textura, fuente y tinta. */
 export type PostStyle = {
 	borde: PostBorder;
 	intensidad: 1 | 2 | 3;
@@ -131,6 +138,7 @@ export const STYLE_DEFAULT: PostStyle = {
 	tinta: 'auto'
 };
 
+/** Opciones de borde del papelito para el selector de estilo. */
 export const BORDES: { value: PostBorder; label: string }[] = [
 	{ value: 'recto', label: 'Recto' },
 	{ value: 'spikes', label: 'Picos' },
@@ -138,18 +146,21 @@ export const BORDES: { value: PostBorder; label: string }[] = [
 	{ value: 'torn', label: 'Rasgado' }
 ];
 
+/** Opciones de textura del papelito para el selector de estilo. */
 export const TEXTURAS: { value: PostTexture; label: string }[] = [
 	{ value: 'papel', label: 'Papel' },
 	{ value: 'kraft', label: 'Kraft' },
 	{ value: 'cuadriculado', label: 'Cuadriculado' }
 ];
 
+/** Opciones de fuente del papelito para el selector de estilo. */
 export const FUENTES_ESTILO: { value: PostFont; label: string }[] = [
 	{ value: 'display', label: 'Titular' },
 	{ value: 'texto', label: 'Texto' },
 	{ value: 'mono', label: 'Mono' }
 ];
 
+/** Opciones de tinta del papelito para el selector de estilo. */
 export const TINTAS: { value: PostInk; label: string }[] = [
 	{ value: 'auto', label: 'Auto' },
 	{ value: 'marfil', label: 'Marfil' },
@@ -216,12 +227,14 @@ export const byExpiring = (p: { resolved: boolean; expires_at: string | null }):
 	const ms = Date.parse(p.expires_at) - Date.now();
 	return ms > 0 && ms <= 3 * 24 * 3600 * 1000;
 }
+/** Último mensaje del preview inline del chat (máx 2, ascendente). */
 export type UltimoMensaje = {
 	author_username: string;
 	cuerpo: string;
 	created_at: string;
 };
 
+/** Posta tal como la devuelve la API: identidad, contenido, geo y contadores sociales. */
 export type Post = {
 	id: string;
 	author_id: string;
@@ -322,6 +335,7 @@ export type Zone = {
 	country: string;
 };
 
+/** Payload de alta/edición de posta: sale de `toPostInput`, nunca se arma a mano. */
 export type PostInput = {
 	/** Slug de categoría del catálogo de /categorias. */
 	categoria: string;
@@ -375,6 +389,7 @@ export type PostFormState = {
  * @param s - Estado crudo del form.
  * @param esquema - Renglones de la plantilla vigente (para armar `items`).
  */
+/** Símbolo exportado `toPostInput`. */
 export const toPostInput = (s: PostFormState, esquema: TemplateItem[] = []): PostInput => {
 	const input: PostInput = {
 		categoria: s.categoria,
@@ -410,6 +425,7 @@ export const toPostInput = (s: PostFormState, esquema: TemplateItem[] = []): Pos
  * location → `{key, lat, lng}` del punto elegido en el mapa. Omite renglones
  * vacíos (el `required` se valida en el form y en el backend).
  */
+/** Símbolo exportado `armarItems`. */
 export const armarItems = (s: PostFormState, esquema: TemplateItem[]): PostItemInput[] => {
 	const items: PostItemInput[] = [];
 	for (const r of esquema) {

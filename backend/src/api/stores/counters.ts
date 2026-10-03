@@ -16,6 +16,7 @@ export type StoredAnswer = {
 
 // A store counts rate-limit windows and keeps idempotent answers.
 // Memory is per process (tests/single-instance dev); PG is shared.
+/** Símbolo exportado `Counters`. */
 export type Counters = {
 	count(name: string, key: string, windowSecs: number, max: number, nowMs?: number): Promise<number | null>;
 	clear(name: string, key: string): Promise<void>;
@@ -24,6 +25,7 @@ export type Counters = {
 	saveAnswer(userId: string, key: string, v: StoredAnswer): Promise<void>;
 };
 
+/** TTL de la clave de idempotencia guardada: 24 h en ms. */
 export const IDEM_TTL_MS = 24 * 60 * 60 * 1000;
 
 // Per-process memory: used by tests and the single-instance default.
@@ -61,15 +63,24 @@ export const memCount = (name: string, key: string, windowSecs: number, max: num
 	return null;
 };
 
+/**
+ * Limpia la ventana de conteo en memoria (núcleo sincrónico).
+ * @param name Política. @param key Clave de conteo.
+ */
 export const memClear = (name: string, key: string): void => {
 	memRates.get(name)?.delete(key);
 };
 
+/** Vacía conteos y respuestas en memoria (solo tests). */
 export const memReset = (): void => {
 	memRates.clear();
 	memSaved.clear();
 };
 
+/**
+ * Busca la respuesta idempotente en memoria (expira a las 24 h).
+ * @param userId Dueño de la clave. @param key Clave. @returns Respuesta o null.
+ */
 export const memFindAnswer = (userId: string, key: string): StoredAnswer | null => {
 	const e = memSaved.get(`${userId}:${key}`);
 	if (!e) return null;
@@ -81,6 +92,10 @@ export const memFindAnswer = (userId: string, key: string): StoredAnswer | null 
 	return e.hash != null ? { ...base, hash: e.hash } : base;
 };
 
+/**
+ * Guarda la respuesta idempotente en memoria con timestamp de creación.
+ * @param userId Dueño de la clave. @param key Clave. @param v Respuesta a guardar.
+ */
 export const memSaveAnswer = (userId: string, key: string, v: StoredAnswer): void => {
 	for (const [k, e] of memSaved) {
 		if (Date.now() - e.created >= IDEM_TTL_MS) memSaved.delete(k);
@@ -108,6 +123,7 @@ export const memoryCounters = (): Counters => ({
 // with row lock; no Redis per YAGNI). Tables rate_contadores and idem_claves
 // (migration 0024). If the base falls, methods throw and the caller decides:
 // auth fails closed (429), the rest carries on (fail-open).
+/** Símbolo exportado `pgCounters`. */
 export const pgCounters = (): Counters => ({
 	count: async (name, key, windowSecs, max, nowMs = Date.now()) => {
 		const { pool } = await import('../../db.ts');

@@ -29,6 +29,7 @@ const targetOf = (from: ContractInput['from']) => {
  * Each source is checked with its own schema before the function runs,
  * so body, query and params can never mix or arrive untyped.
  */
+/** Símbolo exportado `validatorsFor`. */
 export const validatorsFor = (I: ContractInput[]): MiddlewareHandler[] =>
 	I.map((input) =>
 		vValidator(
@@ -43,6 +44,7 @@ export const validatorsFor = (I: ContractInput[]): MiddlewareHandler[] =>
  * Undeclared sources stay `{}`: the function cannot see what the contract
  * did not declare, which is exactly the point of the contract.
  */
+/** Símbolo exportado `readInputs`. */
 export const readInputs = async (c: Context, I: ContractInput[]): Promise<Omit<Ctx, 'user' | 'page'>> => {
 	// The source names match the Ctx keys on purpose, so no mapping table is needed.
 	const out: Record<string, Record<string, unknown>> = { params: {}, query: {}, body: {}, form: {}, headers: {}, cookies: {} };

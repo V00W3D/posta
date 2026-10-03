@@ -13,6 +13,7 @@ MAIN OPERATION: Renderiza tabs; la activa lleva subrayado 3px brand
 	 */
 	import type { Snippet } from 'svelte';
 
+	/** Símbolo `Tab` del componente. */
 	export type Tab = {
 		id: string;
 		etiqueta: string;

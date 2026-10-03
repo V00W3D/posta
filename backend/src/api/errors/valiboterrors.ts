@@ -38,6 +38,7 @@ const fillTemplate = (code: ValibotCode, expected: unknown): string => {
  * Mensaje propio en español: se respeta. Default inglés: se traduce por tipo.
  * Tipo desconocido: se usa el mensaje original como última red.
  */
+/** Símbolo exportado `reasonOf`. */
 export const reasonOf = (issue: IssueEntrada): string => {
 	const message = issue.message ?? 'valor inválido';
 	if (!isDefaultEnglish(message)) return message;

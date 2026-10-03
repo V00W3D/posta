@@ -18,6 +18,7 @@ import { fromDbError } from './pgerrors.ts';
  * The global onError then renders the envelope; this catch guarantees the
  * normalization even when the sub-app runs outside createApp (tests).
  */
+/** Símbolo exportado `normalizeThrow`. */
 export const normalizeThrow = (e: unknown): never => {
 	if (e instanceof HTTPException || isFieldError(e)) throw e;
 	throw fromDbError(e);

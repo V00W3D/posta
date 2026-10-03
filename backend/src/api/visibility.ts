@@ -29,6 +29,10 @@ import { sql, type SQL } from 'drizzle-orm';
 
 // Fragmento SQL para listados sobre posts + autor (users) + grupo.
 // Uso: .where(and(vigente(), visiblePara(visor))) — no comparar visibilidad fuera de acá.
+/**
+ * Fragmento SQL de visibilidad para listados (lo invisible no sale).
+ * @param viewer Visor (id, objeto o null anónimo). @returns Fragmento SQL para el WHERE.
+ */
 export const visibleTo = (viewer: Viewer | string | null): SQL => {
 	const id = viewerId(viewer);
 	if (!id || isAdmin(viewer)) {
@@ -51,6 +55,10 @@ export const visibleTo = (viewer: Viewer | string | null): SQL => {
 // recurso: { authorId, visibilidad, grupoId?, autorVisibilidad?, grupoVisibilidad?, esMiembro? }
 // WIRE: los campos del recurso (visibilidad, grupoId, autorVisibilidad,
 // grupoVisibilidad, esMiembro) y Viewer.rol replican columnas/contrato; se mantienen.
+/**
+ * Chequeo unitario para un recurso ya cargado (detalle, perfil, notificación).
+ * @param viewer Visor (id, objeto o null anónimo). @param resource Recurso con autor y niveles de visibilidad. @returns True si puede verlo.
+ */
 export const canSee = async (
 	viewer: Viewer | string | null,
 	resource: {
@@ -108,6 +116,10 @@ export const canSee = async (
 	return false;
 }
 
+/**
+ * Dice si el visor sigue al autor (vínculo sigue aceptado).
+ * @param viewerId Id del visor. @param authorId Id del autor. @returns True si lo sigue (o es él mismo).
+ */
 export const isFollower = async (viewerId: string, authorId: string): Promise<boolean> => {
 	if (viewerId === authorId) return true;
 	const { orm } = await import('../db.ts');
@@ -121,6 +133,10 @@ export const isFollower = async (viewerId: string, authorId: string): Promise<bo
 	return Boolean(rows[0]);
 }
 
+/**
+ * Dice si el visor es cercano del autor (vínculo cercano).
+ * @param viewerId Id del visor. @param authorId Id del autor. @returns True si es cercano (o él mismo).
+ */
 export const isClose = async (viewerId: string, authorId: string): Promise<boolean> => {
 	if (viewerId === authorId) return true;
 	const { orm } = await import('../db.ts');
@@ -137,18 +153,30 @@ export const isClose = async (viewerId: string, authorId: string): Promise<boole
 // Grupo privado: solo el nivel 'privado' pide solicitud al unirse; el resto
 // entra directo. Centraliza la comparación para que ningún módulo decida
 // por nivel de grupo por su cuenta (PRIV-02).
+/**
+ * Dice si el grupo es privado (solo 'privado' pide solicitud al unirse).
+ * @param visibility Visibilidad del grupo. @returns True si es privado.
+ */
 export const isGroupPrivate = (visibility: string | null | undefined): boolean => {
 	return (visibility ?? 'publico') === 'privado';
 }
 
 // Normaliza la visibilidad de grupo a 'publico'|'privado' (default publico).
 // Usar al crear/editar grupo en vez de comparar el nivel a mano (PRIV-02).
+/**
+ * Normaliza la visibilidad de grupo a 'publico'|'privado' (default publico).
+ * @param visibility Valor crudo. @returns Visibilidad normalizada.
+ */
 export const normalizeGroupVisibility = (visibility: unknown): 'publico' | 'privado' => {
 	return visibility === 'privado' ? 'privado' : 'publico';
 }
 
 // Valida la visibilidad de grupo: solo 'publico'|'privado', resto es Error
 // (el llamador lo convierte a 400 con campo). Usar en vez de comparar a mano.
+/**
+ * Valida la visibilidad de grupo: solo 'publico'|'privado'.
+ * @param visibility Valor crudo. @returns Visibilidad válida. @throws Error si no es válida.
+ */
 export const validateGroupVisibility = (visibility: unknown): 'publico' | 'privado' => {
 	if (visibility !== 'publico' && visibility !== 'privado') throw new Error('visibilidad: publico o privado');
 	return visibility;
@@ -156,17 +184,29 @@ export const validateGroupVisibility = (visibility: unknown): 'publico' | 'priva
 
 // Posta pública: solo 'publica' muestra título en la tarjeta de compartir
 // (POST-22) y es visible sin sesión. Centraliza la comparación (PRIV-02).
+/**
+ * Dice si la posta es pública (muestra título al compartir, visible sin sesión).
+ * @param visibility Visibilidad de la posta. @returns True si es publica.
+ */
 export const isPublicPost = (visibility: string | null | undefined): boolean => {
 	return (visibility ?? 'publica') === 'publica';
 }
 
 // Posta de grupo: el nivel 'grupo' exige publicar con grupo_id presente.
 // Centraliza la comparación para validar al crear/editar (PRIV-03).
+/**
+ * Dice si la posta es de grupo (nivel 'grupo' exige grupo_id presente).
+ * @param visibility Visibilidad de la posta. @returns True si es de grupo.
+ */
 export const isGroupPost = (visibility: string | null | undefined): boolean => {
 	return visibility === 'grupo';
 }
 
 // Perfil visible: publico siempre; seguidores solo seguidores/autor/admin; privado solo autor/admin.
+/**
+ * Dice si el perfil es visible para el visor según su nivel.
+ * @param viewer Visor (id, objeto o null anónimo). @param profile Perfil con id y visibilidad. @returns True si puede verlo.
+ */
 export const profileVisibleTo = async (viewer: Viewer | string | null, profile: { id: string; visibilidad?: string | null }): Promise<boolean> => {
 	const id = viewerId(viewer);
 	if (isAdmin(viewer)) return true;

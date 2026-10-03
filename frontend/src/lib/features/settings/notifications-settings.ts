@@ -7,6 +7,7 @@
  *              se muestra deshabilitada. Puro y testeable; el .svelte solo renderiza.
  */
 
+/** Tipo de aviso con clave del backend y título rioplatense. */
 export type TipoAviso = {
 	clave: string;
 	titulo: string;
@@ -26,14 +27,29 @@ export const TIPOS_AVISO: TipoAviso[] = [
 	{ clave: 'moderacion', titulo: 'Moderación' }
 ];
 
+/** Mapa de avisos: clave del tipo → habilitado o no. */
 export type MapaAvisos = Record<string, boolean>;
 
-/** Propósito: aplica un interruptor sin mutar el mapa original. */
+/**
+ * Aplica un interruptor sin mutar el mapa original.
+ * @param avisos - Mapa actual de avisos.
+ * @param key - Clave del tipo a cambiar.
+ * @param valor - Nuevo valor del interruptor.
+ * @returns Mapa nuevo con el cambio aplicado.
+ */
+/** Símbolo exportado `alternarAviso`. */
 export const alternarAviso = (avisos: MapaAvisos, key: string, valor: boolean): MapaAvisos => {
 	return { ...avisos, [key]: valor };
 }
 
-/** Propósito: arma el body del PATCH /me/ajustes para un interruptor. */
+/**
+ * Arma el body del PATCH /me/ajustes para un interruptor.
+ * @param avisos - Mapa actual de avisos.
+ * @param key - Clave del tipo a cambiar.
+ * @param valor - Nuevo valor del interruptor.
+ * @returns Body con el mapa actualizado.
+ */
+/** Símbolo exportado `patchAvisos`. */
 export const patchAvisos = (avisos: MapaAvisos, key: string, valor: boolean): { avisos: MapaAvisos } => {
 	return { avisos: alternarAviso(avisos, key, valor) };
 }

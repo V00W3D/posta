@@ -26,8 +26,12 @@ export type RegistroCrudo = {
 	mayor13: boolean;
 }
 
-// Propósito: convierte el texto del formulario al payload de POST /register.
-// Decide el recorte, qué opcionales viajan y los apellidos como arreglo sin vacíos.
+/**
+ * Convierte el formulario al payload de POST /register.
+ * @param v - Valores crudos del formulario.
+ * @returns Payload listo para la API.
+ */
+/** Símbolo exportado `armarRegistro`. */
 export const armarRegistro = (v: RegistroCrudo): RegisterInput => {
 	const phone = v.phone.trim();
 	return {
@@ -60,8 +64,12 @@ const normalizarCampo = (field: string | undefined): ErrorRegistro['campo'] => {
 	return null;
 }
 
-// Propósito: traduce el fallo de POST /register a mensaje junto al campo.
-// Decide 409→campo que choca (conserva formulario), 429→reintento, resto→banner.
+/**
+ * Traduce el fallo de POST /register a mensaje junto al campo.
+ * @param e - Error HTTP de la API.
+ * @returns Campo afectado y mensaje a mostrar.
+ */
+/** Símbolo exportado `describirErrorRegistro`. */
 export const describirErrorRegistro = (e: unknown): ErrorRegistro => {
 	if (esApiError(e) && e.status === 429)
 		return { campo: null, mensaje: 'Demasiados intentos: esperá e intentá de nuevo.' };
@@ -90,6 +98,7 @@ export const describirErrorRegistro = (e: unknown): ErrorRegistro => {
  * @param base - Username que chocó (puede traer @ o mayúsculas).
  * @returns Sugerencia válida de 3–30 caracteres.
  */
+/** Símbolo exportado `sugerirUsuario`. */
 export const sugerirUsuario = (base: string): string => {
 	const limpio = base.replace(/^@+/, '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '_').replace(/_+/g, '_').replace(/^_+|_+$/g, '');
 	const raiz = (limpio || 'usuario').slice(0, ACCOUNT_LIMITS.username.max - 3);
@@ -112,6 +121,7 @@ export type FuerzaRegistro = {
  * @param password - Contraseña a medir.
  * @returns Nivel 0–4 y su etiqueta.
  */
+/** Símbolo exportado `fuerzaRegistro`. */
 export const fuerzaRegistro = (password: string): FuerzaRegistro => {
 	if (password.length < 8) return { nivel: 0, etiqueta: '' };
 	const groups = [/[A-Z]/, /[a-z]/, /\d/, /[^A-Za-z0-9]/].filter((re) => re.test(password)).length;
@@ -131,6 +141,7 @@ export const RETRASO_VISTA_PREVIA_MS = 150;
  * @param username - Lo que la persona escribió.
  * @returns Inicial en mayúscula o '?'.
  */
+/** Símbolo exportado `inicialVistaPrevia`. */
 export const inicialVistaPrevia = (username: string): string => {
 	const limpio = username.trim().replace(/^@+/, '');
 	if (!/^[A-Za-z0-9_]{3,30}$/.test(limpio)) return '?';
@@ -144,6 +155,7 @@ export const inicialVistaPrevia = (username: string): string => {
  * @param tipoCuenta - Selector Persona / Empresa o club.
  * @returns Hex de la tinta base.
  */
+/** Símbolo exportado `tintaVistaPrevia`. */
 export const tintaVistaPrevia = (accountType: 'persona' | 'empresa'): string => {
 	return tintaCubo({ username: '', tipo_cuenta: accountType, n_posts: 0 });
 }

@@ -83,6 +83,10 @@ const TEMPLATES: Record<string, unknown[]> = {
 };
 
 // Siembra los catálogos con upserts: seguro correr dos veces seguidas.
+/**
+ * Siembra catálogos idempotentes (roles, sexos, categorías, zonas, plantillas).
+ * @param sql Conexión postgres.
+ */
 export const seed = async (sql: postgres.Sql): Promise<void> => {
 	await upsert(sql, 'roles', 'name', [{ name: 'admin' }, { name: 'user' }]);
 	await upsert(sql, 'sexes', 'name', [{ name: 'masculino' }, { name: 'femenino' }, { name: 'otro' }]);

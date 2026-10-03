@@ -22,6 +22,13 @@ import { visibleTo, type Viewer } from '../../visibility.ts';
 
 
 // Normaliza el papelito con defaults; fuera de lista es 400.
+/**
+ * Normaliza el estilo del papelito con defaults (borde, intensidad, textura, fuente, tinta).
+ * @param v Valor crudo a normalizar.
+ * @returns Estilo normalizado.
+ * @throws HTTPException 400 si algún campo está fuera de lista.
+ */
+/** Símbolo exportado `normalizeStyle`. */
 export const normalizeStyle = (v: unknown): Record<string, unknown> => {
 	const badField = (c: string): HTTPException =>
 		new HTTPException(400, { message: 'Datos inválidos: ' + `estilo.${c} inválido` });
@@ -51,6 +58,9 @@ export const normalizeStyle = (v: unknown): Record<string, unknown> => {
 // PENDIENTE POST-05 (decisión del dueño): pasar a PostGIS si el catálogo de
 // zonas crece; hoy es ray-casting en memoria sin excepción ante polígono malformado.
 
+/**
+ * Anillo de polígono como pares [lat, lng].
+ */
 export type Boundary = Array<[number, number]>;
 
 /** Ray-casting: true si el punto cae dentro del anillo. Malformado = false, sin excepciones. */
@@ -75,6 +85,15 @@ export const containsPoint = (boundary: unknown, lat: number, lng: number): bool
 }
 
 /** Regla del alta: zona escrita se respeta; si no, se auto-resuelve por punto. */
+/**
+ * Decide la zona del alta: respeta la declarada o auto-resuelve por punto.
+ * @param declared Zona escrita o null.
+ * @param lat Latitud o null.
+ * @param lng Longitud o null.
+ * @param boundaries Zonas con polígono para buscar.
+ * @returns Nombre de zona o null.
+ */
+/** Símbolo exportado `decideZone`. */
 export const decideZone = (
 	declared: string | null | undefined,
 	lat: number | null | undefined,
@@ -86,6 +105,10 @@ export const decideZone = (
 	return boundaries.find((b) => containsPoint(b.boundary, lat, lng))?.name ?? null;
 }
 
+/**
+ * Lista las zonas publicadas (código, nombre, país) ordenadas por código.
+ * @returns Filas de zona.
+ */
 export const listZoneRows = async (): Promise<Record<string, unknown>[]> => {
 	return orm()
 		.select({ code: zones.code, name: zones.name, country: zones.country })
@@ -93,6 +116,9 @@ export const listZoneRows = async (): Promise<Record<string, unknown>[]> => {
 		.orderBy(asc(zones.code));
 }
 
+/**
+ * Resultado de verificar un punto (dentro + zona, código y país).
+ */
 export type VerifiedZone = {
 	dentro: boolean;
 	zona: string | null;
@@ -101,6 +127,13 @@ export type VerifiedZone = {
 }
 
 // Verifica un punto contra los polígonos publicados.
+/**
+ * Verifica un punto contra los polígonos de zona publicados.
+ * @param lat Latitud.
+ * @param lng Longitud.
+ * @returns Si está dentro y qué zona/código/país.
+ */
+/** Símbolo exportado `checkZonePoint`. */
 export const checkZonePoint = async (lat: number, lng: number): Promise<VerifiedZone> => {
 	const bounds = await orm()
 		.select({
@@ -130,6 +163,9 @@ export const checkZonePoint = async (lat: number, lng: number): Promise<Verified
 
 // Contrato de zona: punto a verificar (era contracts/zona.ts).
 const zoneRange = (min: number, max: number, msg: string) => v.pipe(v.number(), v.minValue(min, msg), v.maxValue(max, msg));
+/**
+ * Esquema del punto a verificar (lat/lng en rango).
+ */
 export const ZoneQuery = v.object({ lat: zoneRange(-90, 90, 'lat fuera de rango'), lng: zoneRange(-180, 180, 'lng fuera de rango') });
 
 // ---- interacciones (era services/interacciones.ts) ----
@@ -139,16 +175,35 @@ export const ZoneQuery = v.object({ lat: zoneRange(-90, 90, 'lat fuera de rango'
 // Propósito: un solo vocabulario para guardar/adherir/reaccionar; el tipo
 // distingue la intención y el único (posta, usuario, tipo) la idempotencia.
 // Si falla, la fila no existe y el conteo no la incluye.
+/**
+ * Tipo de interacción para guardados.
+ */
 export const SAVED_TYPE = 'guardado' as const;
 
+/**
+ * Tipo de interacción guardado.
+ * @returns El tipo guardado.
+ */
 export const savedType = (): InteractionType => {
 	return SAVED_TYPE;
 }
 
+/**
+ * Tipo de interacción para una adhesión.
+ * @param type Tipo de respuesta.
+ * @returns El tipo de interacción.
+ */
+/** Símbolo exportado `respondType`. */
 export const respondType = (type: ResponseType): InteractionType => {
 	return `adhesion:${ type}`;
 }
 
+/**
+ * Tipo de interacción para una reacción.
+ * @param type Reacción.
+ * @returns El tipo de interacción.
+ */
+/** Símbolo exportado `reactionType`. */
 export const reactionType = (type: string): InteractionType => {
 	return `reaccion:${ type}`;
 }
@@ -165,6 +220,15 @@ const amountFor = (type: InteractionType, monto: unknown): string | null => {
 
 // Interactúa idempotente: si ya está devuelve false, si no true.
 // No tira ante reintentos: el único (posta, usuario, tipo) lo garantiza.
+/**
+ * Crea una interacción idempotente (si ya está devuelve false).
+ * @param postId Posta.
+ * @param userId Usuario.
+ * @param type Tipo de interacción.
+ * @param monto Monto opcional (solo vale con ofrecer).
+ * @returns True si se creó, false si ya existía.
+ */
+/** Símbolo exportado `interact`. */
 export const interact = async (
 	postId: string,
 	userId: string,
@@ -191,6 +255,13 @@ export const interact = async (
 }
 
 // Desinteractúa idempotente: siempre resuelve aunque no existiera.
+/**
+ * Borra una interacción (idempotente, no falla si no existía).
+ * @param postId Posta.
+ * @param userId Usuario.
+ * @param type Tipo de interacción.
+ */
+/** Símbolo exportado `uninteract`. */
 export const uninteract = async (
 	postId: string,
 	userId: string,
@@ -208,6 +279,12 @@ export const uninteract = async (
 }
 
 // Conteos por lote: {postaId: { tipo: count}} (un solo GROUP BY, sin N+1).
+/**
+ * Conteos de interacciones por lote en una sola query.
+ * @param ids Ids de postas.
+ * @returns Mapa postaId → tipo → conteo.
+ */
+/** Símbolo exportado `countsOf`. */
 export const countsOf = async (ids: string[]): Promise<Record<string, Record<string, number>>> => {
 	const out: Record<string, Record<string, number>> = {};
 	for (const id of ids) out[id] = {};
@@ -226,6 +303,13 @@ export const countsOf = async (ids: string[]): Promise<Record<string, Record<str
 }
 
 // Tipos propios por lote: {postaId: [tipos]} (una sola query, sin N+1).
+/**
+ * Tipos de interacción propios por lote en una sola query.
+ * @param userId Usuario.
+ * @param ids Ids de postas.
+ * @returns Mapa postaId → tipos propios.
+ */
+/** Símbolo exportado `mineOf`. */
 export const mineOf = async (
 	userId: string,
 	ids: string[]
@@ -242,6 +326,13 @@ export const mineOf = async (
 }
 
 // Postas guardadas por lote: {postaId: true} (una sola query, sin N+1).
+/**
+ * Postas guardadas del usuario por lote en una sola query.
+ * @param userId Usuario.
+ * @param ids Ids de postas.
+ * @returns Conjunto de ids guardados.
+ */
+/** Símbolo exportado `savedSetOf`. */
 export const savedSetOf = async (
 	userId: string,
 	ids: string[]
@@ -267,6 +358,15 @@ export const savedSetOf = async (
 
 
 // Adhiere idempotente: si ya está devuelve false (200), si no true (201).
+/**
+ * Adhiere a una posta (idempotente: existente → false).
+ * @param userId Usuario.
+ * @param postId Posta.
+ * @param type Tipo de respuesta.
+ * @param monto Monto opcional.
+ * @returns True si se creó, false si ya existía.
+ */
+/** Símbolo exportado `respond`. */
 export const respond = async (
 	userId: string,
 	postId: string,
@@ -277,6 +377,13 @@ export const respond = async (
 }
 
 // Quita idempotente: siempre 204 aunque no existiera.
+/**
+ * Quita la adhesión (idempotente).
+ * @param userId Usuario.
+ * @param postId Posta.
+ * @param type Tipo de respuesta.
+ */
+/** Símbolo exportado `unrespond`. */
 export const unrespond = async (
 	userId: string,
 	postId: string,
@@ -287,6 +394,12 @@ export const unrespond = async (
 
 // Conteos por lote: {postaId: { tipo: count}} con tipos pelados (sin prefijo),
 // solo adhesiones (un solo GROUP BY, sin N+1).
+/**
+ * Conteos de adhesiones por lote con tipos pelados (sin prefijo).
+ * @param ids Ids de postas.
+ * @returns Mapa postaId → tipo → conteo.
+ */
+/** Símbolo exportado `respondCounts`. */
 export const respondCounts = async (ids: string[]): Promise<Record<string, Record<string, number>>> => {
 	const rawCounts = await countsOf(ids);
 	const out: Record<string, Record<string, number>> = {};
@@ -300,6 +413,13 @@ export const respondCounts = async (ids: string[]): Promise<Record<string, Recor
 }
 
 // Tipos propios por lote: {postaId: [tipos]} pelados (una sola query, sin N+1).
+/**
+ * Adhesiones propias por lote con tipos pelados.
+ * @param userId Usuario.
+ * @param ids Ids de postas.
+ * @returns Mapa postaId → tipos propios.
+ */
+/** Símbolo exportado `mineResponds`. */
 export const mineResponds = async (
 	userId: string,
 	ids: string[]
@@ -316,6 +436,12 @@ export const mineResponds = async (
 }
 
 // vive_en visible por lote: {authorId: valor|null} (una sola query, sin N+1).
+/**
+ * Vive_en visible por lote de autores.
+ * @param ids Ids de autores.
+ * @returns Mapa autorId → valor o null.
+ */
+/** Símbolo exportado `homeOf`. */
 export const homeOf = async (ids: string[]): Promise<Record<string, string | null>> => {
 	const out: Record<string, string | null> = {};
 	for (const id of ids) out[id] = null;
@@ -335,6 +461,13 @@ export const homeOf = async (ids: string[]): Promise<Record<string, string | nul
 }
 
 // Enriquece filas del feed con adhesiones, mías y vive_en (todo por lote, sin N+1).
+/**
+ * Enriquece filas del feed con adhesiones, propias y vive_en (por lote).
+ * @param rows Filas con id y author_id.
+ * @param userId Visor o null.
+ * @returns Mapa postaId → extras sociales.
+ */
+/** Símbolo exportado `enrichSocial`. */
 export const enrichSocial = async (
 	rows: Array<{ id: string; author_id: string }>,
 	userId: string | null
@@ -358,10 +491,15 @@ export const enrichSocial = async (
 
 // ---- store/feed (era services/store.ts) ----
 
-
+/**
+ * Columnas del select de postas del feed.
+ */
 export const COLUMNAS =
 	'id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, regla_resolucion, resolved, estilo, vistas, created_at, updated_at, expires_at, precio, lugar, flex_price, disponible, categoria_accent, categoria_icon';
 
+/**
+ * Fila de posta del feed (proyección pública con autor, grupo y categoría).
+ */
 export type PostRow = {
 	id: string;
 	author_id: string;
@@ -520,6 +658,13 @@ export const postDetailById = async (id: string): Promise<PostRow | null> => {
 
 // POSTA_DETALLE crudo eliminado: el detalle usa postDetailById (Drizzle, misma semántica).
 
+/**
+ * Serializa una fila de posta al JSON del feed (con items y estilo parseado).
+ * @param r Fila normalizada.
+ * @param items Items de la posta.
+ * @returns Objeto JSON de respuesta.
+ */
+/** Símbolo exportado `postJson`. */
 export const postJson = (r: PostRow, items: unknown[] = []): Record<string, unknown> => {
 	let estilo: unknown = {};
 	try {
@@ -579,6 +724,14 @@ const isValidHttpUrl = (url: string): boolean => {
 	return r.success;
 }
 
+/**
+ * Valida los items contra el esquema de la plantilla (kinds, precio/moneda, requeridos).
+ * @param items Renglones a validar.
+ * @param esquema Esquema de la plantilla.
+ * @param categoria Categoría (venta_oferta exige precio y moneda).
+ * @throws HTTPException 400 si algo no cumple.
+ */
+/** Símbolo exportado `validateItems`. */
 export const validateItems = (
 	items: Array<{ kind: string; data: unknown }>,
 	esquema: Array<{ kind: string; key: string; required: boolean }>,
@@ -667,6 +820,13 @@ export const validateItems = (
 	}
 }
 
+/**
+ * Esquema de plantilla de una categoría (renglones con kind, key y required).
+ * @param categoria Slug de categoría.
+ * @returns Esquema (vacío si no hay plantilla).
+ * @throws HTTPException 500 si el esquema guardado está corrupto.
+ */
+/** Símbolo exportado `templateSchemaOf`. */
 export const templateSchemaOf = async (
 	categoria: string
 ): Promise<Array<{ kind: string; key: string; required: boolean }>> => {
@@ -687,6 +847,14 @@ export const templateSchemaOf = async (
 }
 
 // Coerce estricta a boolean: true/false, "true"/"1" y 1; resto es 400.
+/**
+ * Coerce estricta a booleano (true/false, "true"/"1"/1 y sus falsos).
+ * @param nombre Campo (para el error).
+ * @param v Valor crudo.
+ * @returns Booleano.
+ * @throws HTTPException 400 si no es convertible.
+ */
+/** Símbolo exportado `coerceBoolean`. */
 export const coerceBoolean = (nombre: string, v: unknown): boolean => {
 	if (v === true || v === 'true' || v === '1' || v === 1) return true;
 	if (v === false || v === 'false' || v === '0' || v === 0) return false;
@@ -696,6 +864,9 @@ export const coerceBoolean = (nombre: string, v: unknown): boolean => {
 	});
 }
 
+/**
+ * Entrada cruda para crear una posta (sin HTTP).
+ */
 export type CreatePostRaw = {
 	categoria: string;
 	titulo: string;
@@ -727,10 +898,20 @@ const validatePricePlace = (nombre: string, v: unknown): string | null => {
 }
 
 // Niveles PRIV-01 (única lista: el predicado y los servicios la usan, nadie la copia).
+/**
+ * Niveles de visibilidad de postas (lista única de PRIV-01).
+ */
 export const VISIBILIDADES = ['publica', 'seguidores', 'cercanos', 'grupo', 'solo_yo'] as const;
 
 // Propósito: validar el nivel al crear/editar; si falla, 400 con campo.
 // PRIV-02 no existe: sin ajustes → default publica (comentario, no lectura).
+/**
+ * Valida el nivel de visibilidad al crear/editar.
+ * @param v Valor crudo.
+ * @returns Nivel válido.
+ * @throws HTTPException 400 si no es un nivel conocido.
+ */
+/** Símbolo exportado `validateVisibility`. */
 export const validateVisibility = (v: unknown): string => {
 	const s = typeof v === 'string' ? v.trim() : '';
 	if (!(VISIBILIDADES as readonly string[]).includes(s))
@@ -741,6 +922,14 @@ export const validateVisibility = (v: unknown): string => {
 // Núcleo del alta (sin HTTP): valida, inserta, difunde creada y devuelve la posta en formato feed.
 // PRIV-02: visibilidad ausente = publica (lo define PRIV-03; sin lectura de ajustes).
 // La usa POST /posts (con idempotencia y Location afuera).
+/**
+ * Núcleo del alta: valida, inserta, difunde creada y devuelve la posta en formato feed.
+ * @param userId Autor.
+ * @param raw Entrada cruda del alta.
+ * @returns Posta creada en formato feed.
+ * @throws HTTPException 400 si los datos no cumplen.
+ */
+/** Símbolo exportado `createPostRow`. */
 export const createPostRow = async (
 	userId: string,
 	raw: CreatePostRaw
@@ -935,6 +1124,12 @@ export const listFeed = async (
 }
 
 // Extras del feed por lote (sin N+1): n_mensajes, ultimos_mensajes (máx 2 asc) y n_guardados.
+/**
+ * Extras del feed por lote (n_mensajes, últimos 2 mensajes y n_guardados).
+ * @param ids Ids de postas.
+ * @returns Mapa postaId → extras.
+ */
+/** Símbolo exportado `feedExtras`. */
 export const feedExtras = async (ids: string[]): Promise<Record<string, Record<string, unknown>>> => {
 	const out: Record<string, Record<string, unknown>> = {};
 	for (const id of ids) out[id] = { n_mensajes: 0, ultimos_mensajes: [], n_guardados: 0 };
@@ -977,7 +1172,9 @@ export const feedExtras = async (ids: string[]): Promise<Record<string, Record<s
 
 // ---- buscar (era services/buscar.ts) ----
 
-
+/**
+ * Filtros de búsqueda de postas (texto, categorías, zona, autor, grupo, fechas, atributo, orden, origen).
+ */
 export type PostFilters = {
 	text?: string | null;
 	categories?: string[];
@@ -1000,6 +1197,15 @@ export type PostFilters = {
 // activo; sin visor devuelve vacío (el frontend invita a login). La
 // visibilidad (PRIV-01) y la exclusión de silenciados/bloqueados se aplican
 // igual que en el feed global.
+/**
+ * Única consulta de listado (feed, buscar, guardados, perfiles): solo vigentes, con visibilidad y exclusión de bloqueados/silenciados.
+ * @param filtros Filtros de búsqueda.
+ * @param visor Visor o null.
+ * @param limit Cuántas traer.
+ * @param offset Desde dónde.
+ * @returns Filas y total.
+ */
+/** Símbolo exportado `searchPosts`. */
 export const searchPosts = async (
 	filtros: PostFilters,
 	visor: string | null,
@@ -1146,9 +1352,13 @@ export const searchPosts = async (
 
 // ---- autoria (era services/autoria.ts) ----
 
-
-// Resuelve el dueño de la posta del :id para requerirDueño (pública: ajena es
-// 403). Borrada o inexistente es null (404); el :id malformado también es null.
+/**
+ * Dueño de la posta del :id para el guard (borrada/inexistente → null).
+ * @param c Contexto Hono.
+ * @param _userId No usado (compat).
+ * @returns authorId o null.
+ */
+/** Símbolo exportado `postOwnerOf`. */
 export const postOwnerOf = async (c: Context, _userId: string): Promise<string | null> => {
 	let id: string;
 	try {
@@ -1166,6 +1376,13 @@ export const postOwnerOf = async (c: Context, _userId: string): Promise<string |
 }
 
 // Propósito: autor o quien puede publicar por el grupo (GRUP-03).
+/**
+ * Dice si el usuario puede editar la posta (autor o rol publicar del grupo).
+ * @param userId Usuario.
+ * @param id Posta.
+ * @returns True si puede editar.
+ */
+/** Símbolo exportado `canEditPost`. */
 export const canEditPost = async (userId: string, id: string): Promise<boolean> => {
 	let f: { authorId: string; groupId: string | null } | undefined;
 	try {
@@ -1188,6 +1405,10 @@ export const canEditPost = async (userId: string, id: string): Promise<boolean> 
 }
 // GRUP-03: la posta de grupo se edita con puedeActuarComo('publicar'); la propia, el autor.
 // PRIV-01 inexistente: sin filtro extra (comentario).
+/**
+ * Guard de autoría: deja pasar al autor o a quien puede publicar por el grupo.
+ * @returns Middleware Hono (ajena → 403, borrada/inexistente → 404).
+ */
 export const requireAuthorOrGroupRole = () => {
 	return async (c: Context, next: Next): Promise<Response | void> => {
 		const me = userOf(c);
@@ -1252,6 +1473,15 @@ const viewerOf = async (userId: string | Viewer | null): Promise<string | Viewer
 // La vista cuenta 1 vez por visitante cada 24h (nunca el autor); la lectura
 // sale primero y la escritura no la bloquea (se suma después de leer).
 // userId opcional: sin sesión mis_adhesiones es [] y guardada es false.
+/**
+ * Detalle público de la posta (vigente aunque resuelta; cuenta la vista 1 vez por visitante cada 24h).
+ * @param id Posta.
+ * @param userId Visor (id, Viewer o null).
+ * @param ip IP para dedup de vistas.
+ * @returns Detalle con adhesiones, guardada y vive_en del autor.
+ * @throws HTTPException 404 único si no existe, borrada, vencida o invisible.
+ */
+/** Símbolo exportado `viewPost`. */
 export const viewPost = async (
 	id: string,
 	userId: string | Viewer | null = null,
@@ -1305,6 +1535,15 @@ const text120 = (nombre: string, v: unknown): string | null => {
 }
 
 // Edita la posta (la autoría la exige el guard único: ajena es 403).
+/**
+ * Edita la posta (solo claves enviadas; autoría ya exigida por el guard).
+ * @param userId Autor.
+ * @param id Posta.
+ * @param raw Campos a editar.
+ * @returns Posta editada en formato feed.
+ * @throws HTTPException 400 sin nada para editar o dato inválido; 404 si no existe.
+ */
+/** Símbolo exportado `editPost`. */
 export const editPost = async (
 	userId: string,
 	id: string,
@@ -1407,6 +1646,13 @@ export const editPost = async (
 // Archiva la posta propia o la del grupo con permiso (GRUP-03).
 // Propósito: baja lógica idempotente; qué falla si: segunda vez era 404.
 // Efecto: borrada desaparece del feed/mapa/guardados/búsqueda, 200 siempre al dueño.
+/**
+ * Archiva la posta (baja lógica idempotente; ya borrada con permiso → 200).
+ * @param userId Dueño o con permiso.
+ * @param id Posta.
+ * @throws HTTPException 404 si inexistente/ajena.
+ */
+/** Símbolo exportado `deletePostRow`. */
 export const deletePostRow = async (userId: string, id: string): Promise<void> => {
 	// El guard único ya exigió autoría (FUND-04); acá no se revalida.
 	const devueltas = await orm()
@@ -1434,6 +1680,10 @@ export const deletePostRow = async (userId: string, id: string): Promise<void> =
 
 
 // SOC-13: avisa a adheridos y guardados (una vez por usuario, sin el autor).
+/**
+ * Avisa la resolución a adheridos y guardados (una vez por usuario, sin el autor; best-effort).
+ * @param postId Posta resuelta.
+ */
 export const notifyResolved = async (postId: string): Promise<void> => {
 	try {
 		const { postInteractions, posts: tablaPostas } = await import('../../../schema.ts');
@@ -1456,6 +1706,14 @@ export const notifyResolved = async (postId: string): Promise<void> => {
 // Marca resuelta la posta (el guard único soloAutor ya verificó autoría en la
 // ruta; acá no se re-chequea dueño). Expira se cierra sola: 400. Fija nunca
 // vence (expires_at null). Idempotente: resuelta dos veces responde 200.
+/**
+ * Marca resuelta la posta (claim → resolved_by es el primer adherido; expira no se marca).
+ * @param userId Quien resuelve.
+ * @param id Posta.
+ * @returns Posta en formato feed.
+ * @throws HTTPException 400 si la regla expira se cierra sola; 404 si no existe.
+ */
+/** Símbolo exportado `resolvePostRow`. */
 export const resolvePostRow = async (userId: string, id: string): Promise<Record<string, unknown>> => {
 	const rows = await orm()
 		.select({ reglaResolucion: posts.resolutionRule, resolved: posts.resolved })
@@ -1505,6 +1763,14 @@ export const resolvePostRow = async (userId: string, id: string): Promise<Record
 
 
 // Cartelera activa con paginado (limit/offset ya acotados por paginacion()).
+/**
+ * Cartelera activa paginada (delega en searchPosts).
+ * @param limit Cuántas traer.
+ * @param offset Desde dónde.
+ * @param userId Visor o null.
+ * @returns Filas y total.
+ */
+/** Símbolo exportado `listPostsPage`. */
 export const listPostsPage = async (
 	limit: number,
 	offset: number,
@@ -1517,16 +1783,37 @@ export const listPostsPage = async (
 
 
 // Guarda idempotente: si ya está devuelve false (el handler responde 200), si no true (201).
+/**
+ * Guarda una posta (idempotente: existente → false).
+ * @param userId Usuario.
+ * @param postId Posta.
+ * @returns True si se creó, false si ya estaba.
+ */
+/** Símbolo exportado `markSaved`. */
 export const markSaved = async (userId: string, postId: string): Promise<boolean> => {
 	return interact(postId, userId, SAVED_TYPE);
 }
 
 // Quita idempotente: siempre 204 aunque no existiera.
+/**
+ * Quita el guardado (idempotente).
+ * @param userId Usuario.
+ * @param postId Posta.
+ */
+/** Símbolo exportado `unmarkSaved`. */
 export const unmarkSaved = async (userId: string, postId: string): Promise<void> => {
 	await uninteract(postId, userId, SAVED_TYPE);
 }
 
 // Lista propia paginada con forma de feed (orden guardado desc).
+/**
+ * Postas guardadas propias paginadas con forma de feed (orden guardado desc).
+ * @param userId Dueño.
+ * @param limit Cuántas traer.
+ * @param offset Desde dónde.
+ * @returns Filas y total.
+ */
+/** Símbolo exportado `savedPageOf`. */
 export const savedPageOf = async (
 	userId: string,
 	limit: number,
@@ -1579,6 +1866,15 @@ const postAuthorOf = async (id: string): Promise<string | null> => {
 // Chat: lista paginada (más nuevos al final; limit/offset cargan hacia atrás).
 // Bloqueado con el autor → 404 sin oráculo. Los mensajes son públicos para
 // quien ve la posta.
+/**
+ * Chat de la posta paginado (más nuevos al final; bloqueado con el autor → 404).
+ * @param id Posta.
+ * @param userId Visor o null.
+ * @param page Límite y offset.
+ * @returns Mensajes y total.
+ * @throws HTTPException 404 si la posta no es visible o hay bloqueo.
+ */
+/** Símbolo exportado `listMessageRows`. */
 export const listMessageRows = async (
 	id: string,
 	userId: string | null = null,
@@ -1616,6 +1912,15 @@ export const listMessageRows = async (
 }
 
 // Chat: publica un mensaje con detecciones del lector (POST-16: bloqueado → 404 sin oráculo).
+/**
+ * Publica un mensaje en el chat de la posta (avisa a autor y participantes, publica evento).
+ * @param userId Autor del mensaje.
+ * @param id Posta.
+ * @param cuerpoRaw Texto crudo.
+ * @returns Mensaje creado y detecciones del lector.
+ * @throws HTTPException 404 si la posta no es visible o hay bloqueo.
+ */
+/** Símbolo exportado `createMessageRow`. */
 export const createMessageRow = async (
 	userId: string,
 	id: string,
@@ -1665,6 +1970,16 @@ export const createMessageRow = async (
 
 // Edita el propio mensaje dentro de los 15 minutos; ajeno → 403 (sin oráculo:
 // el recurso es público para quien ve la posta). El admin modera sin plazo.
+/**
+ * Edita el propio mensaje del chat dentro de 15 minutos (admin modera sin plazo).
+ * @param userId Autor.
+ * @param id Posta.
+ * @param mensajeId Mensaje.
+ * @param cuerpoRaw Nuevo texto.
+ * @returns Fila actualizada.
+ * @throws HTTPException 403 si es ajeno; 404 si no visible.
+ */
+/** Símbolo exportado `editMessageRow`. */
 export const editMessageRow = async (
 	userId: string,
 	id: string,
@@ -1679,6 +1994,14 @@ export const editMessageRow = async (
 
 // Borra el propio mensaje (baja física: sin columnas de borrado en el schema);
 // ajeno → 403, salvo admin que modera.
+/**
+ * Borra un mensaje del chat (baja física; admin borra ajeno).
+ * @param userId Quien borra.
+ * @param id Posta.
+ * @param mensajeId Mensaje.
+ * @throws HTTPException 403 si es ajeno; 404 si no visible.
+ */
+/** Símbolo exportado `deleteMessageRow`. */
 export const deleteMessageRow = async (userId: string, id: string, mensajeId: string): Promise<void> => {
 	await requireVisiblePost(id);
 	const { userIsAdmin } = await import('../../middleware/auth.ts');
@@ -1687,6 +2010,16 @@ export const deleteMessageRow = async (userId: string, id: string, mensajeId: st
 }
 
 // Fija el encuentro (solo participantes): items date+attribute y constancia en el chat.
+/**
+ * Fija el encuentro (solo autor o participantes): agrega items y deja constancia en el chat.
+ * @param userId Quien lo fija.
+ * @param id Posta.
+ * @param lugarRaw Lugar crudo.
+ * @param cuandoRaw Cuándo crudo.
+ * @returns Mensaje de constancia creado.
+ * @throws HTTPException 400 si lugar/cuándo no miden 1–200; 404 si no participa o no existe.
+ */
+/** Símbolo exportado `setMeetupRow`. */
 export const setMeetupRow = async (
 	userId: string,
 	id: string,
@@ -1752,6 +2085,9 @@ export const setMeetupRow = async (
 
 // ---- lector (era services/lector.ts) ----
 
+/**
+ * Detección del lector sobre un mensaje (tipo, resumen y acción).
+ */
 export type Detection = {
 	type: string;
 	resumen: string;
@@ -1850,7 +2186,13 @@ export const readMessage = (cuerpo: string): Detection[] => {
 
 // ---- plantilla (era services/plantilla.ts) ----
 
-
+/**
+ * Plantilla de una categoría (categoría + esquema parseado).
+ * @param slug Slug de categoría.
+ * @returns Categoría y esquema.
+ * @throws HTTPException 404 si no existe o está inactiva.
+ */
+/** Símbolo exportado `viewTemplate`. */
 export const viewTemplate = async (slug: string): Promise<{ categoria: string; esquema: unknown }> => {
 	const rows = await orm()
 		.select({
@@ -1868,27 +2210,62 @@ export const viewTemplate = async (slug: string): Promise<{ categoria: string; e
 
 // ---- reports (era services/reports.ts) ----
 
-
-
+/**
+ * Estados de reporte (pendiente|revisado|descartado).
+ */
 export const REPORT_STATES = REPORT_STATUS;
+/**
+ * Motivos de reporte (lista cerrada).
+ */
 export const REPORT_REASONS = REPORT_REASON;
+/**
+ * Objetos reportables (posta|perfil|grupo|mensaje).
+ */
 export const REPORT_OBJECTS = REPORT_OBJECT;
 
+/**
+ * Tipos de reporte re-exportados de posta-shared.
+ */
 export type { ReportStatus, ReportReason, ReportObject };
 
+/**
+ * Dice si el valor es un estado de reporte válido.
+ * @param e Valor crudo.
+ * @returns True si es estado válido.
+ */
+/** Símbolo exportado `isReportState`. */
 export const isReportState = (e: unknown): e is ReportStatus => {
 	return typeof e === 'string' && (REPORT_STATES as readonly string[]).includes(e);
 }
 
+/**
+ * Dice si el valor es un motivo de reporte válido.
+ * @param e Valor crudo.
+ * @returns True si es motivo válido.
+ */
+/** Símbolo exportado `isReportReason`. */
 export const isReportReason = (e: unknown): e is ReportReason => {
 	return typeof e === 'string' && (REPORT_REASONS as readonly string[]).includes(e);
 }
 
+/**
+ * Dice si el valor es un objeto reportable válido.
+ * @param e Valor crudo.
+ * @returns True si es objeto válido.
+ */
+/** Símbolo exportado `isReportObject`. */
 export const isReportObject = (e: unknown): e is ReportObject => {
 	return typeof e === 'string' && (REPORT_OBJECTS as readonly string[]).includes(e);
 }
 
 // Motivo de la lista cerrada; fuera de lista es 400 con campo.
+/**
+ * Valida el motivo contra la lista cerrada.
+ * @param raw Valor crudo.
+ * @returns Motivo válido.
+ * @throws HTTPException 400 si está fuera de lista.
+ */
+/** Símbolo exportado `validateNewReason`. */
 export const validateNewReason = (raw: unknown): ReportReason => {
 	const t = typeof raw === 'string' ? raw.trim() : '';
 	if (!isReportReason(t))
@@ -1899,6 +2276,13 @@ export const validateNewReason = (raw: unknown): ReportReason => {
 }
 
 // Detalle opcional de hasta 200 caracteres; más largo es 400 con campo.
+/**
+ * Valida el detalle opcional del reporte (hasta 200 caracteres).
+ * @param raw Valor crudo.
+ * @returns Detalle o null si vacío.
+ * @throws HTTPException 400 si excede el largo.
+ */
+/** Símbolo exportado `validateDetail`. */
 export const validateDetail = (raw: unknown): string | null => {
 	if (raw === undefined || raw === null || raw === '') return null;
 	const t = typeof raw === 'string' ? raw.trim() : '';
@@ -1934,6 +2318,17 @@ const reportOwnerOf = async (objectType: ReportObject, objectId: string): Promis
 // si no true (201). Lo propio es 400; objeto ausente es 404.
 // PENDIENTE (MOD-01): N de reports distintos que oculta preventivo hasta
 // revisión, sin decidir — no se oculta nada automáticamente.
+/**
+ * Reporta un objeto en la tabla única (idempotente: ya reportado → false).
+ * @param reporterId Quien reporta.
+ * @param objectType Tipo de objeto.
+ * @param objectId Id del objeto.
+ * @param motivo Motivo de lista cerrada.
+ * @param detalle Detalle opcional.
+ * @returns True si se creó, false si ya había reportado.
+ * @throws HTTPException 400 si es lo propio; 404 si el objeto no existe.
+ */
+/** Símbolo exportado `reportObject`. */
 export const reportObject = async (
 	reporterId: string,
 	objectType: ReportObject,
@@ -1960,6 +2355,13 @@ export const reportObject = async (
 }
 
 // Motivo texto libre 1–200 recortado; vacío o largo es 400.
+/**
+ * Valida el motivo de reporte de posta (texto libre 1–200).
+ * @param raw Valor crudo.
+ * @returns Motivo recortado.
+ * @throws HTTPException 400 si vacío o largo.
+ */
+/** Símbolo exportado `validateReason`. */
 export const validateReason = (raw: unknown): string => {
 	const t = typeof raw === 'string' ? raw.trim() : '';
 	if (!t || t.length > REPORT_LIMITS.motivo.max)
@@ -1970,6 +2372,14 @@ export const validateReason = (raw: unknown): string => {
 }
 
 // Reporta idempotente: si ya reportó devuelve false (200), si no true (201).
+/**
+ * Reporta una posta (idempotente: ya reportada → false).
+ * @param reporterId Quien reporta.
+ * @param postId Posta.
+ * @param motivo Motivo.
+ * @returns True si se creó, false si ya existía.
+ */
+/** Símbolo exportado `reportPostRow`. */
 export const reportPostRow = async (
 	reporterId: string,
 	postId: string,
@@ -1991,6 +2401,15 @@ export const reportPostRow = async (
 // Lista paginada de reports de posts desde la tabla única (limit/offset ya
 // acotados por paginacion(), base admin). Forma igual que antes + detalle.
 // estado filtra por allowlist (pendiente|revisado|descartado); inválido es 400.
+/**
+ * Lista paginada de reportes de postas (filtro de estado por allowlist).
+ * @param limit Cuántas traer.
+ * @param offset Desde dónde.
+ * @param estado Estado opcional.
+ * @returns Filas y total.
+ * @throws HTTPException 400 si el estado es inválido.
+ */
+/** Símbolo exportado `listReportRows`. */
 export const listReportRows = async (
 	limit: number,
 	offset: number,
@@ -2028,6 +2447,13 @@ export const listReportRows = async (
 
 // Fila de reporte por id; ausente es 404. Lo usa PATCH /admin/reports/:id
 // (MOD-03) para resolver el objeto antes de delegar en actuar().
+/**
+ * Fila de reporte por id (tipo y objeto).
+ * @param id Reporte.
+ * @returns Tipo de objeto y su id.
+ * @throws HTTPException 404 si no existe.
+ */
+/** Símbolo exportado `reportById`. */
 export const reportById = async (id: string): Promise<{ objectType: ReportObject; objectId: string }> => {
 	const rows = await orm()
 		.select({ objectType: reports.objectType, objectId: reports.objectId })
@@ -2039,6 +2465,14 @@ export const reportById = async (id: string): Promise<{ objectType: ReportObject
 }
 
 // Cambia el estado con allowlist; estado fuera de lista es 400, id ausente es 404.
+/**
+ * Cambia el estado de un reporte (allowlist).
+ * @param id Reporte.
+ * @param estadoRaw Estado crudo.
+ * @returns Fila actualizada.
+ * @throws HTTPException 400 si el estado es inválido; 404 si no existe.
+ */
+/** Símbolo exportado `changeReportStatus`. */
 export const changeReportStatus = async (
 	id: string,
 	estadoRaw: string
@@ -2076,6 +2510,15 @@ export const changeReportStatus = async (
 // Intención: un visitante cuenta una vez cada 24h; el autor nunca.
 // Decide la clave (usuario o IP hasheada), purga la ventana vencida e
 // inserta; si ya existe, no suma. Falla si: la base falla (se ignora afuera).
+/**
+ * Registra una vista (un visitante cuenta una vez cada 24h; el autor nunca; errores → false).
+ * @param postId Posta.
+ * @param authorId Autor.
+ * @param userId Visitante o null (anónimo por IP hasheada).
+ * @param ip IP para visitantes anónimos.
+ * @returns True si sumó la vista.
+ */
+/** Símbolo exportado `recordView`. */
 export const recordView = async (
 	postId: string,
 	authorId: string,

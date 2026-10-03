@@ -16,6 +16,7 @@ MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { indiceSiguiente, type TeclaMenu } from './menu-nav';
 
+	/** Símbolo `ItemMenu` del componente. */
 	export type ItemMenu = {
 		etiqueta: string;
 		peligro?: boolean;

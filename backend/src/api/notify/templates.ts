@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Declara las templates ES por clave, con la misma redacción en todos los canales.
 // DEFINES: PLANTILLAS (verificar_email, verificar_telefono, recovery, email_cambiado, sesion_nueva) y renderPlantilla.
 
+/** Clave de plantilla de notificación (verificación, recupero y avisos). */
 export type PlantillaKey =
 	| 'verificar_email'
 	| 'verificar_telefono'
@@ -10,6 +11,7 @@ export type PlantillaKey =
 	| 'email_cambiado'
 	| 'sesion_nueva';
 
+/** Datos para rellenar una plantilla (todo string). */
 export type PlantillaDatos = Record<string, string>;
 
 type Template = {
@@ -19,6 +21,7 @@ type Template = {
 	secreto?: 'codigo' | 'enlace';
 };
 
+/** Catálogo de plantillas en español, una por clave. */
 export const PLANTILLAS: Record<PlantillaKey, Template> = {
 	verificar_email: {
 		asunto: 'Tu código de Posta',

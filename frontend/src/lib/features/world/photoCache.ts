@@ -14,6 +14,10 @@ export type EstadoFotos = {
 	cantidad: () => number;
 };
 
+/**
+ * Crea el estado de caché de fotos (fallidas no se reintentan, tope LRU de 200).
+ * @returns Estado de fotos con puedePedir/ver/registrarFallo/cantidad.
+ */
 export const crearEstadoFotos = (): EstadoFotos => {
 	const fallidas = new Set<string>();
 	const conocidas = new Map<string, string>();

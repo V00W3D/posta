@@ -3,6 +3,7 @@
 import type { Seccion } from './tipos';
 import { METRICAS } from './metricas';
 
+/** Símbolo exportado `SECCION_RESULTADOS`. */
 export const SECCION_RESULTADOS: Seccion = {
 	id: 'resultados',
 	numero: '8',

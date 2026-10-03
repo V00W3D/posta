@@ -34,6 +34,17 @@ export type ApiError = Error & {
 	requestId?: string;
 	[MARCA_API]: true;
 };
+/**
+ * Construye un ApiError tipado con estado, código, campo, sugerencia y request-id.
+ * @param message - Mensaje visible del error.
+ * @param status - Estado HTTP (0 = fallo de red).
+ * @param code - Código de negocio del backend, si lo mandó.
+ * @param requestId - Id de correlación con los logs, si lo mandó.
+ * @param field - Campo del form al que apunta el error, si aplica.
+ * @param sugerencia - Sugerencia clicable del 409, si la trae.
+ * @returns Error con la marca de ApiError.
+ */
+/** Símbolo exportado `apiError`. */
 export const apiError = (
 	message: string,
 	status: number,
@@ -51,6 +62,12 @@ export const apiError = (
 		...(sugerencia !== undefined ? { sugerencia } : {}),
 		[MARCA_API]: true as const
 	});
+/**
+ * Type guard de ApiError por marca interna (no por mensaje).
+ * @param e - Valor desconocido a comprobar.
+ * @returns `true` si es un ApiError construido por este módulo.
+ */
+/** Símbolo exportado `esApiError`. */
 export const esApiError = (e: unknown): e is ApiError =>
 	e instanceof Error && (e as unknown as Record<string, unknown>)[MARCA_API] === true;
 
@@ -58,6 +75,7 @@ export const esApiError = (e: unknown): e is ApiError =>
  *  Vite por `import.meta.env`); fallback al backend local. */
 export const BASE_URL: string = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8081';
 
+/** Opciones de request: init de fetch más query serializada y control del 401. */
 export type RequestOptions = RequestInit & {
 	/** Params serializados con URLSearchParams (números incluidos). */
 	query?: Record<string, string | number | boolean | null | undefined>;
@@ -170,6 +188,7 @@ const REINTENTO_TRANSITORIO_MS = 300;
  * `retardoReintento429` (solo si el servidor manda `Retry-After`); el resto
  * de 4xx y los métodos no idempotentes nunca se reintentan.
  */
+/** Símbolo exportado `esReintentableTransitorio`. */
 export const esReintentableTransitorio = (metodo: string, status: number | null): boolean => {
 	if (metodo.toUpperCase() !== 'GET') return false;
 	return status === null || status === 0 || status === 503;

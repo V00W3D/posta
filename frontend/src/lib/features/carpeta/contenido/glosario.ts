@@ -4,11 +4,13 @@
 //                  distinto en otra sección, el glosario manda.
 // DEFINES: GLOSARIO.
 
+/** Símbolo exportado `Termino`. */
 export type Termino = {
 	termino: string;
 	definicion: string;
 }
 
+/** Símbolo exportado `GLOSARIO`. */
 export const GLOSARIO: Termino[] = [
 	{
 		termino: 'Posta (nombre propio) / posta (común)',

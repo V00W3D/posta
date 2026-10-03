@@ -10,13 +10,19 @@
 // tablas usan estos valores sin redefinirlos.
 
 // En uso hoy: users.tipo_cuenta, catálogo sexes, catálogo roles.
+/** Tipos de cuenta del alta (persona o empresa). */
 export const ACCOUNT_TYPE = ['persona', 'empresa'] as const;
+/** Tipo de cuenta del alta. */
 export type AccountType = (typeof ACCOUNT_TYPE)[number];
 
+/** Sexos admitidos en el alta. */
 export const SEX = ['masculino', 'femenino', 'otro'] as const;
+/** Sexo declarado en el alta. */
 export type Sex = (typeof SEX)[number];
 
+/** Roles de usuario (admin o user). */
 export const ROLE = ['admin', 'user'] as const;
+/** Rol de usuario. */
 export type Role = (typeof ROLE)[number];
 
 /** Estados de un reporte (posta_reportes.estado; hoy pendiente|revisado|descartado). */
@@ -31,7 +37,9 @@ export type Visibility = (typeof VISIBILITY)[number];
 export const RELATIONSHIP_TYPE = ['amistad', 'seguimiento', 'bloqueo', 'silencio'] as const;
 export type RelationshipType = (typeof RELATIONSHIP_TYPE)[number];
 
+/** Estados del vínculo entre dos usuarios. */
 export const RELATIONSHIP_STATUS = ['pendiente', 'aceptado', 'rechazado'] as const;
+/** Estado del vínculo entre dos usuarios. */
 export type RelationshipStatus = (typeof RELATIONSHIP_STATUS)[number];
 
 /** Contrato a futuro: quién ocupa una parcela (MAPA-01: usuario o grupo). */

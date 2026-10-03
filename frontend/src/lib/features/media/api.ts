@@ -5,6 +5,7 @@
 import { apiError, BASE_URL } from '$lib/core/http';
 import { caida } from '$lib/voz/messages';
 
+/** Símbolo exportado `MedioSubido`. */
 export type MedioSubido = {
 	id: string;
 	url: string;
@@ -16,6 +17,7 @@ export type MedioSubido = {
 
 // Propósito: sube el archivo con FormData (el navegador pone el boundary;
 // no se fuerza Content-Type). Misma cookie y 401 que el resto.
+/** Símbolo exportado `subirMedio`. */
 export const subirMedio = async (archivo: File): Promise<MedioSubido> => {
 	const form = new FormData();
 	form.append('archivo', archivo);
@@ -39,6 +41,7 @@ export const subirMedio = async (archivo: File): Promise<MedioSubido> => {
 }
 
 // URL absoluta para mostrar una foto propia o externa (la relativa cuelga de la API).
+/** Símbolo exportado `urlFotoMostrable`. */
 export const urlFotoMostrable = (url: string | null | undefined): string | null => {
 	if (!url) return null;
 	const t = url.trim();

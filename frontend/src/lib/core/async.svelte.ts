@@ -17,12 +17,14 @@
 import { toast } from '$lib/stores/toast.svelte';
 import { esApiError } from '$lib/core/http';
 
+/** Error normalizado de un recurso: mensaje visible más estado y código. */
 export type ResourceError = {
 	message: string;
 	status: number;
 	code?: string;
 };
 
+/** Recurso async con getters reactivos y carga load-once con dedupe. */
 export type Resource<T> = {
 	/** Últimos datos cargados (`null` si todavía no). */
 	getData: () => T | null;
@@ -43,6 +45,7 @@ export type Resource<T> = {
  * hay un request en vuelo los llamados concurrentes comparten su promesa
  * en vez de disparar N requests (el bug de `/categorias` × N+2).
  */
+/** Símbolo exportado `createResource`. */
 export const createResource = <T,>(fetcher: () => Promise<T>): Resource<T> => {
 	let data = $state<T | null>(null);
 	let loading = $state(false);
@@ -96,6 +99,7 @@ export const createResource = <T,>(fetcher: () => Promise<T>): Resource<T> => {
 	};
 }
 
+/** Opciones de una acción: toast de éxito, fallback de error y callback. */
 export type ActionOptions<T> = {
 	/** Mensaje de toast success (opcional). */
 	ok?: string;
@@ -105,6 +109,7 @@ export type ActionOptions<T> = {
 	onDone?: (value: T) => void;
 };
 
+/** Acción async con pending propio, toast de error y anti-reentradas. */
 export type Action<TArgs extends unknown[], T> = {
 	/** `true` mientras corre (propio por acción, no compartido). */
 	getPending: () => boolean;

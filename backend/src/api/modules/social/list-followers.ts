@@ -15,6 +15,7 @@ import type { Contract, OffsetPage } from '../../contract.ts';
  * feed caps (def 20, max 50), answers the row array with
  * X-Total-Count/X-Has-More headers like the legacy paged().
  */
+/** Símbolo exportado `ListFollowersContract`. */
 export const ListFollowersContract = {
 	path: '/usuarios/:username/seguidores',
 	method: 'GET',

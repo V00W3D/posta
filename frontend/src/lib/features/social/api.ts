@@ -17,6 +17,7 @@ export type Notificacion = {
 	created_at: string;
 }
 
+/** Cliente de avisos: lista, contador y marcar leídas (SOC-06). */
 export const notificacionesApi = {
 	listar(limit = 20, offset = 0): Promise<Notificacion[]> {
 		return http.get<Notificacion[]>('/notificaciones', { query: { limit, offset } });

@@ -9,8 +9,10 @@ import { ipOf, userOf } from './auth.ts';
 import { counters, memCount, memClear, memReset } from '../../api/stores/counters.ts';
 
 // Clave de conteo según política: ip, usuario (con fallback a ip) o identificador.
+/** Símbolo exportado `PolicyBy`. */
 export type PolicyBy = 'ip' | 'usuario' | 'identificador';
 
+/** Política de rate-limit: ventana, tope y por qué clave se cuenta. */
 export type Policy = {
 	windowSecs: number;
 	max: number;
@@ -22,6 +24,7 @@ export type Policy = {
 // almacén Contadores (memoria por defecto, PG compartida con CONTADORES=pg).
 // WIRE: las claves de POLICIES y los valores de PolicyBy son contrato con las
 // rutas (guards limit('...')); se mantienen en ES. Solo params internos en EN.
+/** Símbolo exportado `POLICIES`. */
 export const POLICIES = {
 	login: { windowSecs: 15 * 60, max: 10, by: 'identificador' },
 	register: { windowSecs: 60 * 60, max: 20, by: 'ip' },
@@ -35,10 +38,13 @@ export const POLICIES = {
 	subir: { windowSecs: 60 * 60, max: 20, by: 'usuario' }
 } as const satisfies Record<string, Policy>;
 
+/** Nombre de política válida (clave de POLICIES). */
 export type PolicyName = keyof typeof POLICIES;
 
 // Compat: los tests viejos usan estos nombres contra anotar().
+/** Símbolo exportado `WINDOW_SECS`. */
 export const WINDOW_SECS = 15 * 60;
+/** Tope de intentos por ventana (compat con tests viejos). */
 export const MAX_ATTEMPTS = 5;
 
 const DEFAULT_POLICY: Policy = { windowSecs: WINDOW_SECS, max: MAX_ATTEMPTS, by: 'ip' };
@@ -57,6 +63,7 @@ export const failsClosed = (name: string): boolean => {
 
 // Anota un evento para la clave; al agotar el cupo devuelve los segundos de espera.
 // Compat sync (tests viejos): cuenta en la memoria del proceso.
+/** Símbolo exportado `record`. */
 export const record = (name: string, key: string, nowMs = Date.now()): number | null => {
 	const pol = policyOf(name);
 	return memCount(name, key, pol.windowSecs, pol.max, nowMs);
@@ -64,6 +71,7 @@ export const record = (name: string, key: string, nowMs = Date.now()): number | 
 
 // Vía real (multi-instancia): cuenta en el almacén activo. Si el almacén cae,
 // auth tira 429 (falla cerrada) y el resto devuelve null (sigue, fail-open).
+/** Símbolo exportado `recordAsync`. */
 export const recordAsync = async (name: string, key: string): Promise<number | null> => {
 	const pol = policyOf(name);
 	try {

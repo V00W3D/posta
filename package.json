@@ -16,15 +16,20 @@
 		"build:backend": "bun --filter 'posta-backend' build",
 		"build:frontend": "bun --filter 'frontend' build",
 		"build": "bun run build:backend && bun run build:frontend",
-		"test": "bun test scripts/check-style.test.ts scripts/check-language.test.ts",
+		"test": "bun test scripts/check-style.test.ts scripts/check-language.test.ts scripts/check-jsdoc.test.ts",
 		"typecheck": "bun --filter 'posta-shared' --filter 'posta-backend' typecheck && bun --filter 'frontend' check",
 		"lint": "bun --filter 'frontend' lint",
 		"verify": "bun install && bun run test && bun run typecheck",
-		"ci": "bun install && bun run test && bun run typecheck && bun --filter 'frontend' lint && bun --filter 'frontend' build && bun --filter 'posta-backend' db:migrate && bun --filter 'posta-backend' db:drift && sh backend/scripts/ci-greps.sh && bun scripts/check-style.ts && bun scripts/check-language.ts",
+		"docs:code": "bun scripts/check-jsdoc.ts && bunx typedoc",
+		"ci": "bun install && bun run test && bun run typecheck && bun --filter 'frontend' lint && bun --filter 'frontend' build && bun --filter 'posta-backend' db:migrate && bun --filter 'posta-backend' db:drift && sh backend/scripts/ci-greps.sh && bun scripts/check-style.ts && bun scripts/check-language.ts && bun run docs:code",
 	},
 	"devDependencies": {
+		"typedoc": "^0.28.0",
 		"prettier": "^3.9.8",
 		"prettier-plugin-svelte": "^4.1.1",
 		"prettier-plugin-tailwindcss": "^0.8.1"
+	},
+	"overrides": {
+		"typedoc>typescript": "5.9.3"
 	}
 }

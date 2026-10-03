@@ -6,7 +6,9 @@
 import { isoInverse } from '$lib/features/world/ciudad';
 import type { Camara } from '$lib/features/world/camara';
 
+/** Zoom mínimo del mapa iso (MAPA-06). */
 export const ZOOM_MIN = 0.3;
+/** Zoom máximo del mapa iso (MAPA-06). */
 export const ZOOM_MAX = 4;
 /** Zoom bajo el cual se dibujan cajas sin foto ni texto. */
 export const ZOOM_SIMPLE = 0.8;

@@ -15,6 +15,7 @@ export const RULES = [
 	{ value: 'fija', label: 'Fija', hint: 'no expira, solo el autor la baja' }
 ] as const;
 
+/** Cómo se resuelve la posta (valor de API de RULES). */
 export type ResolutionRule = (typeof RULES)[number]['value'];
 
 /** Regla por defecto al abrir el form. */
@@ -27,12 +28,14 @@ export const CURRENCIES = ['ARS', 'USD', 'UYU', 'CLP', 'PEN', 'MXN', 'BRL', 'EUR
 
 export type Currency = (typeof CURRENCIES)[number];
 
+/** Categoría del catálogo de GET /categorias. */
 export type Category = {
 	slug: string;
 	label_es: string;
 	accent_hex: string;
 };
 
+/** Clase de item estructurado del detalle de la posta. */
 export type PostItemKind = 'attribute' | 'url' | 'image' | 'date' | 'location';
 
 /** Un item estructurado del detalle (GET /postas/:id → `items`). */
@@ -47,8 +50,10 @@ export type PostItem = {
 export type PostBorder = 'recto' | 'spikes' | 'waves' | 'torn';
 export type PostTexture = 'papel' | 'kraft' | 'cuadriculado';
 export type PostFont = 'display' | 'texto' | 'mono';
+/** Tinta del papelito (auto usa la de la categoría). */
 export type PostInk = 'auto' | 'marfil' | 'arena' | 'celeste' | 'menta' | 'rosa' | 'lila';
 
+/** Estilo visual del papelito (columna estilo del backend). */
 export type PostStyle = {
 	borde: PostBorder;
 	intensidad: 1 | 2 | 3;
@@ -66,6 +71,7 @@ export const STYLE_DEFAULT: PostStyle = {
 	tinta: 'auto'
 };
 
+/** Posta de la cartelera tal como la devuelve la API. */
 export type Post = {
 	id: string;
 	author_id: string;
@@ -126,6 +132,7 @@ export type Zone = {
 	country: string;
 };
 
+/** Datos para crear o editar una posta (el backend valida con esquemas). */
 export type PostInput = {
 	/** Slug de categoría del catálogo de /categorias. */
 	categoria: string;

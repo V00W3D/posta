@@ -30,6 +30,7 @@ const svg = (brandIcon: { path: string; hex: string }): IconBrand => ({
 });
 const texto = (text: string): IconBrand => ({ tipo: 'texto', texto: text });
 
+/** Símbolo exportado `Tecnologia`. */
 export type Tecnologia = {
 	id: string;
 	nombre: string;
@@ -41,6 +42,7 @@ export type Tecnologia = {
 	justificacion: string;
 }
 
+/** Símbolo exportado `TECNOLOGIAS`. */
 export const TECNOLOGIAS: Tecnologia[] = [
 	{
 		id: 'hono',

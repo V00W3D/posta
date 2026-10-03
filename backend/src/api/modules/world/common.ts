@@ -24,6 +24,9 @@ import { visibleAttributesByGroup } from '../groups/common.ts';
 import { markMediaUsage } from '../media/common.ts';
 
 
+/**
+ * Definición de campo simple de perfil (columna, claves de body/respuesta y validador).
+ */
 export type FieldDef = { column: 'photoUrl' | 'bio'; bodyKey: string; respKey: string; check: (raw: unknown) => string | null };
 
 /** Shared city read: optional viewer, full city or rectangle (max 400 cells). */
@@ -68,7 +71,13 @@ export const runReadField = async (userId: string, def: FieldDef): Promise<Recor
 	return { [def.respKey]: (u[0] as Record<string, string | null> | undefined)?.[def.column] ?? null };
 };
 
+/**
+ * Definición del campo foto de perfil.
+ */
 export const photoDef: FieldDef = { column: 'photoUrl', bodyKey: 'foto_url', respKey: 'foto_url', check: checkPhoto };
+/**
+ * Definición del campo bio de perfil.
+ */
 export const bioDef: FieldDef = { column: 'bio', bodyKey: 'bio', respKey: 'bio', check: checkBio };
 // Claves libres, visibilidad por dato, filtros solo en mapa (decisión del dueño):
 // la clave se guarda normalizada (trim + minúsculas) para agrupar "Guiso"/"guiso".
@@ -77,8 +86,14 @@ export const bioDef: FieldDef = { column: 'bio', bodyKey: 'bio', respKey: 'bio',
 // contacto solo valen si tipo_cuenta = empresa (400 si no). Sin columnas
 // nuevas: viven como atributos. PENDIENTE: una empresa no puede pasar a
 // persona con posts de venta publicadas (sin decidir).
+/**
+ * Claves de atributo reservadas a cuentas empresa (rubro, dirección, horario, contacto).
+ */
 export const BUSINESS_KEYS = ['rubro', 'direccion', 'horario', 'contacto'] as const;
 // Wire: Attribute mirrors posta-shared (external contract, kept as-is).
+/**
+ * Atributo de perfil (clave, valor, visible); espeja el contrato de posta-shared.
+ */
 export type { Attribute };
 
 /** Mapea FieldError del esquema compartido a 400 con el formato del borde. */
@@ -92,6 +107,14 @@ export const field400 = (e: unknown): never => {
 // Propósito: valida el set y rechaza claves de empresa en cuentas persona.
 // Falla con 400 si el set trae rubro/dirección/horario/contacto y la
 // cuenta no es empresa; si falla, nada se persiste (transacción).
+/**
+ * Reemplaza el set completo de atributos del dueño en transacción.
+ * @param userId Dueño.
+ * @param items Set nuevo a persistir.
+ * @returns Los items guardados.
+ * @throws HTTPException 400 si hay clave de empresa en cuenta persona.
+ */
+/** Símbolo exportado `replaceAttributeSet`. */
 export const replaceAttributeSet = async (userId: string, items: Attribute[]): Promise<Attribute[]> => {
 	const db = orm();
 	const me = await db.select({ tipo: users.accountType }).from(users).where(eq(users.id, userId)).limit(1);
@@ -113,6 +136,15 @@ export const replaceAttributeSet = async (userId: string, items: Attribute[]): P
 // cuenta persona; si falla, nada se persiste.
 // Propósito: valida clave+valor+visibilidad y persiste el par normalizado.
 // Falla con 400 ante dato inválido; si falla, nada se persiste.
+/**
+ * Crea o actualiza un atributo por clave (upsert idempotente).
+ * @param userId Dueño.
+ * @param rawKey Clave cruda a normalizar.
+ * @param raw Valor y visibilidad.
+ * @returns El atributo guardado.
+ * @throws HTTPException 400 ante dato inválido o clave de empresa en cuenta persona.
+ */
+/** Símbolo exportado `saveAttribute`. */
 export const saveAttribute = async (
 	userId: string,
 	rawKey: unknown,
@@ -155,6 +187,14 @@ export const saveAttribute = async (
 // PERF-04: baja idempotente por clave (inexistente → 200 sin error).
 // Propósito: quitar un par sin que repetir el borrado falle.
 // Falla con 400 si la clave es inválida; nunca con 404.
+/**
+ * Borra un atributo por clave (idempotente: inexistente → ok).
+ * @param userId Dueño.
+ * @param rawKey Clave cruda.
+ * @returns Confirmación.
+ * @throws HTTPException 400 si la clave es inválida.
+ */
+/** Símbolo exportado `removeAttribute`. */
 export const removeAttribute = async (userId: string, rawKey: unknown): Promise<{ ok: true }> => {
 	let key: string;
 	try {
@@ -170,6 +210,15 @@ export const removeAttribute = async (userId: string, rawKey: unknown): Promise<
 // PERF-05: cambia solo el flag visible de un atributo propio (inexistente → 404).
 // Propósito: ocultar/mostrar sin reenviar el valor.
 // Falla con 404 si la clave no existe; con 400 si visible no es booleano.
+/**
+ * Cambia solo la visibilidad de un atributo propio.
+ * @param userId Dueño.
+ * @param rawKey Clave cruda.
+ * @param visible Nuevo flag.
+ * @returns El atributo actualizado.
+ * @throws HTTPException 404 si no existe; 400 si visible no es booleano.
+ */
+/** Símbolo exportado `changeAttributeVisibility`. */
 export const changeAttributeVisibility = async (
 	userId: string,
 	rawKey: unknown,
@@ -295,6 +344,15 @@ const createSpiral = (): { siguiente: () => { x: number; y: number } } => {
 	return { siguiente };
 };
 
+/**
+ * Asigna la primera celda libre en espiral desde (0,0) al ocupante (con lock de transacción).
+ * @param t Transacción o DB.
+ * @param ocupanteId Id del ocupante.
+ * @param ocupanteTipo Tipo de ocupante.
+ * @returns Coordenadas asignadas.
+ * @throws Error si no hay celda libre tras reintentos.
+ */
+/** Símbolo exportado `assignPlot`. */
 export const assignPlot = async (
 	t: Omit<Db, 'transaction'> | Db,
 	ocupanteId: string,
@@ -332,6 +390,13 @@ export const assignPlot = async (
 // ni se reordena. DECISIÓN MAPA-02: no hay columna reservada_hasta; el plazo
 // de 30d se mide con users.deleted_at (ver purgarCuentas); liberada_at solo
 // registra el momento de la reserva.
+/**
+ * Libera la parcela del ocupante (pasa a reservada, sin mover a nadie).
+ * @param t Transacción o DB.
+ * @param ocupanteId Id del ocupante.
+ * @param ocupanteTipo Tipo de ocupante.
+ */
+/** Símbolo exportado `releasePlot`. */
 export const releasePlot = async (
 	t: Omit<Db, 'transaction'> | Db,
 	ocupanteId: string,
@@ -345,14 +410,26 @@ export const releasePlot = async (
 
 // Ancho histórico de la grilla (solo backfill de la migración 0003; ya no es
 // fuente de verdad: la ciudad se lee de la tabla plots, sin ancho fijo).
+/**
+ * Ancho histórico de la grilla (solo backfill de la migración 0003).
+ */
 export const CITY_COLUMNS = 32;
 
 // Deriva el plot determinista de un índice (puro, sin colisiones: cada índice da un par único).
+/**
+ * Deriva el plot determinista de un índice (puro, sin DB).
+ * @param indice Índice no negativo.
+ * @returns Coordenadas {x, y}.
+ */
+/** Símbolo exportado `plotOf`. */
 export const plotOf = (indice: number): { x: number; y: number } => {
 	const i = Math.max(0, Math.floor(indice));
 	return { x: i % CITY_COLUMNS, y: Math.floor(i / CITY_COLUMNS) };
 }
 
+/**
+ * Parcela de la ciudad (ocupante, coords, conteo y atributos visibles).
+ */
 export type Plot = {
 	username: string;
 	foto_url: string | null;
@@ -366,6 +443,9 @@ export type Plot = {
 	atributos: Array<{ clave: string; valor: string }>;
 }
 
+/**
+ * Perfil público (sin email/teléfono/sexo ni atributos ocultos).
+ */
 export type PublicProfile = {
 	user_id: string;
 	username: string;
@@ -385,6 +465,14 @@ export type PublicProfile = {
 // listado la usan). Busca case-insensitive, excluye borradas y jamás expone
 // email/teléfono/sexo/ocultos. SOC-02: blockedBetween → 404 sin oráculo.
 // PRIV-01: perfil no visible → 200 con locked ({privado:true}, sin foto/bio/atributos).
+/**
+ * Única fuente del perfil público (perfil, tarjeta del mapa y listado).
+ * @param username Nombre buscado (case-insensitive).
+ * @param viewerId Visor o null.
+ * @returns Perfil público; si no visible, versión locked con privado:true.
+ * @throws HTTPException 404 si no existe, está borrado o hay bloqueo.
+ */
+/** Símbolo exportado `publicProfileOf`. */
 export const publicProfileOf = async (username: string, viewerId: string | null = null): Promise<PublicProfile & { privado?: boolean }> => {
 	const db = orm();
 	const u = await db
@@ -445,6 +533,13 @@ export const publicProfileOf = async (username: string, viewerId: string | null 
 // PRIV-01 inexistente: sin filtro extra de visibilidad (comentario, no rama).
 // GRUP-04: usuarios y groups conviven como ocupantes; cada fila trae su tipo.
 // SOC-02: visorId opcional filtra ocupantes bloqueados en cualquier sentido (la caja sigue existiendo, pero el bloqueado no la abre ni la encuentra).
+/**
+ * Ciudad completa desde plots persistentes (con filtro de texto y bloqueo del visor).
+ * @param q Texto opcional para filtrar por nombre.
+ * @param viewerId Visor o null.
+ * @returns Parcelas proyectadas al formato público.
+ */
+/** Símbolo exportado `city`. */
 export const city = async (q?: string, viewerId: string | null = null): Promise<Plot[]> => {
 	const rows = await cityRows(undefined, q);
 	return projectCity(await filterBlocked(rows, viewerId), viewerId);
@@ -459,6 +554,9 @@ const filterBlocked = async (rows: CityRow[], viewerId: string | null): Promise<
 }
 
 // Área máxima del rectángulo visible (MAPA-02): 400 celdas.
+/**
+ * Área máxima del rectángulo visible en el mapa (400 celdas).
+ */
 export const MAP_RECT_MAX_AREA = 400;
 
 type CityRow = {
@@ -655,6 +753,14 @@ const projectCity = async (rows: CityRow[], viewerId: string | null = null): Pro
 // q opcional filtra por nombre (username de usuario, slug/nombre de grupo).
 // MAPA-07: vecinasDe devuelve las 8 celdas de alrededor (mismo esquema
 // plots, PRIV-01 aplicado); respeta bordes y celdas libres (solo ocupadas).
+/**
+ * Las 8 celdas vecinas ocupadas alrededor de (x, y).
+ * @param x Columna central.
+ * @param y Fila central.
+ * @param viewerId Visor o null.
+ * @returns Parcelas vecinas (sin la central).
+ */
+/** Símbolo exportado `neighborsOf`. */
 export const neighborsOf = async (x: number, y: number, viewerId: string | null = null): Promise<Plot[]> => {
 	const todas = await cityByRectangle(x - 1, y - 1, x + 1, y + 1, undefined, viewerId);
 	return todas.filter((p) => !(p.plot.x === x && p.plot.y === y));
@@ -666,6 +772,12 @@ export const neighborsOf = async (x: number, y: number, viewerId: string | null 
 // y la propia caja. Sin sesión o sin vive_en visible → lista vacía.
 // PENDIENTE (decisión abierta MAPA-07): mudanza de parcela; no implementada.
 // MAPA-13: CA-MAPA-13-01 excluye silenciadas además de bloqueadas.
+/**
+ * Cajas sugeridas por mismo vive_en visible (excluye bloqueados, silenciados y fuera de búsqueda).
+ * @param viewerId Visor (sin sesión → vacía).
+ * @returns Hasta 12 parcelas sugeridas.
+ */
+/** Símbolo exportado `suggestionsFor`. */
 export const suggestionsFor = async (viewerId: string | null): Promise<Plot[]> => {
 	if (!viewerId) return [];
 	const mias = await visibleAttributesByUser([viewerId]);
@@ -720,6 +832,18 @@ export const suggestionsFor = async (viewerId: string | null): Promise<Plot[]> =
 	void fuera;
 	return candidatas.filter((p) => p.username.toLowerCase() !== myName && !fuera.has(p.username.toLowerCase()) && !muted.has(idPorName.get(p.username.toLowerCase()) ?? '')).slice(0, 12);
 }
+/**
+ * Ciudad por rectángulo (normaliza orden; área mayor a 400 → 400).
+ * @param x0 Columna inicial.
+ * @param y0 Fila inicial.
+ * @param x1 Columna final.
+ * @param y1 Fila final.
+ * @param q Filtro de texto opcional.
+ * @param viewerId Visor o null.
+ * @returns Parcelas del rectángulo.
+ * @throws HTTPException 400 si el área supera 400 celdas.
+ */
+/** Símbolo exportado `cityByRectangle`. */
 export const cityByRectangle = async (x0: number, y0: number, x1: number, y1: number, q?: string, viewerId: string | null = null): Promise<Plot[]> => {
 	const f = { x0: Math.min(x0, x1), y0: Math.min(y0, y1), x1: Math.max(x0, x1), y1: Math.max(y0, y1) };
 	const area = (f.x1 - f.x0 + 1) * (f.y1 - f.y0 + 1);
@@ -728,6 +852,10 @@ export const cityByRectangle = async (x0: number, y0: number, x1: number, y1: nu
 }
 
 // Resumen de la ciudad: totales, extensión ocupada y celdas libres del envolvente.
+/**
+ * Resume la ciudad (totales, extensión ocupada y celdas libres del envolvente).
+ * @returns Totales y bordes del envolvente.
+ */
 export const citySummary = async (): Promise<{
 	total_parcelas: number;
 	x_min: number | null;
@@ -761,10 +889,22 @@ export const citySummary = async (): Promise<{
 	};
 }
 
+/**
+ * Sugerencia de atributo del mapa (clave + valor).
+ */
 export type SuggestionAttribute = { clave: string; valor: string }
+/**
+ * Sugerencia de cuenta del mapa (tipo + nombre).
+ */
 export type SuggestionAccount = { type: 'usuario' | 'grupo'; nombre: string }
+/**
+ * Sugerencia de posta del mapa (id + título + ocupante).
+ */
 export type SuggestionPost = { id: string; titulo: string; ocupante: string }
 
+/**
+ * Tres grupos de sugerencias del buscador del mapa (atributos, cuentas, posts).
+ */
 export type MapSuggestionGroups = {
 	atributos: SuggestionAttribute[];
 	cuentas: SuggestionAccount[];
@@ -773,6 +913,13 @@ export type MapSuggestionGroups = {
 
 // Propósito: tres groups de hasta 4 para el panel bajo el buscador.
 // Qué falla si: q vacío o sin coincidencias. Efecto: groups vacíos.
+/**
+ * Tres grupos de hasta 4 sugerencias para el buscador (q vacío → grupos vacíos).
+ * @param qCrudo Texto buscado.
+ * @param viewerId Visor o null.
+ * @returns Grupos de atributos, cuentas y posts.
+ */
+/** Símbolo exportado `mapSuggestionGroups`. */
 export const mapSuggestionGroups = async (qCrudo: string, viewerId: string | null): Promise<MapSuggestionGroups> => {
 	const q = qCrudo.trim().slice(0, 80);
 	if (!q) return { atributos: [], cuentas: [], posts: [] };
@@ -856,12 +1003,21 @@ export const mapSuggestionGroups = async (qCrudo: string, viewerId: string | nul
 	return { atributos, cuentas, posts: postsOut };
 }
 
+/**
+ * Tienda del dueño (rubro, dirección, horario, contacto; viven como atributos).
+ */
 export type Store = { rubro: string | null; direccion: string | null; horario: string | null; contacto: string | null };
 
 // Propósito: aceptar horarios "día franja" legibles sin imponer un formato rígido.
 // Decisión que toma: exige al menos un día (lun..dom) y una franja HH:MM-HH:MM.
 // Falla con false si falta día o franja; si falla, el PUT responde 400 sin persistir.
 // Los valores viven en user_atributos: rige ATTRIBUTE_LIMITS.valor (1–30).
+/**
+ * Valida un horario "día + franja" (exige día lun..dom y franja HH:MM-HH:MM válida).
+ * @param raw Texto crudo.
+ * @returns True si es válido.
+ */
+/** Símbolo exportado `horarioValid`. */
 export const horarioValid = (raw: string): boolean => {
 	const v = raw.trim().toLowerCase();
 	if (v.length < ATTRIBUTE_LIMITS.valor.min || v.length > ATTRIBUTE_LIMITS.valor.max) return false;
@@ -877,6 +1033,14 @@ export const horarioValid = (raw: string): boolean => {
 
 // Guarda la tienda del dueño: solo empresa (persona → 403); horario inválido → 400.
 // Efecto: hace upsert de las claves provistas como atributos visibles.
+/**
+ * Guarda la tienda del dueño como atributos visibles (solo empresa).
+ * @param userId Dueño.
+ * @param body Campos a guardar.
+ * @returns La tienda resultante.
+ * @throws HTTPException 403 si no es empresa; 400 si el horario u otro campo es inválido.
+ */
+/** Símbolo exportado `saveStore`. */
 export const saveStore = async (userId: string, body: Record<string, unknown>): Promise<Store> => {
 	const db = orm();
 	const me = await db.select({ tipo: users.accountType }).from(users).where(eq(users.id, userId)).limit(1);
@@ -904,6 +1068,13 @@ export const saveStore = async (userId: string, body: Record<string, unknown>): 
 	return { rubro: get('rubro'), direccion: get('direccion'), horario: get('horario'), contacto: get('contacto') };
 }
 
+/**
+ * Valida el nombre (nombre + segundos + apellidos) según límites de cuenta.
+ * @param raw Cuerpo crudo con first_name, middle_names y last_names.
+ * @returns Partes normalizadas.
+ * @throws FieldError si alguna parte no cumple.
+ */
+/** Símbolo exportado `checkNames`. */
 export const checkNames = (raw: { first_name?: unknown; middle_names?: unknown; last_names?: unknown }): {
 	first: string;
 	middles: string[];
@@ -924,6 +1095,12 @@ export const checkNames = (raw: { first_name?: unknown; middle_names?: unknown; 
 	return { first, middles, lasts };
 }
 
+/**
+ * Lee el nombre del usuario desde user_names (partes ordenadas).
+ * @param userId Dueño.
+ * @returns Nombre en partes (first, middles, lasts).
+ */
+/** Símbolo exportado `namesOf`. */
 export const namesOf = async (userId: string) => {
 	const rows = await orm().select().from(userNames).where(eq(userNames.userId, userId));
 	const first = rows.filter((f) => f.kind === 'first').sort((a, b) => a.position - b.position).map((f) => f.name)[0] ?? '';

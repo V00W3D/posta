@@ -21,8 +21,15 @@ import { ACCOUNT_TYPE, SEX } from './enums.ts';
  *  Sin clase: fábrica + predicado (misma identidad por marca propia). */
 export type FieldError = Error & { field: string };
 const FIELD_MARK = 'isFieldError';
+/** Crea un error de regla con su campo.
+ * @param field campo que falló.
+ * @param message motivo en rioplatense.
+ * @returns el FieldError listo para envolver en 400. */
 export const fieldError = (field: string, message: string): FieldError =>
 	Object.assign(new Error(message), { name: 'FieldError', field, [FIELD_MARK]: true });
+/** Dice si el valor es un FieldError de `fieldError`.
+ * @param e valor a revisar.
+ * @returns true si lleva la marca propia de FieldError. */
 export const isFieldError = (e: unknown): e is FieldError =>
 	e instanceof Error && (e as unknown as Record<string, unknown>)[FIELD_MARK] === true;
 
@@ -58,6 +65,7 @@ const PostItemInputSchema = v.object({
 	data: v.optional(v.unknown(), {})
 });
 
+/** Entrada validada para crear una posta. */
 export const CreatePostInput = v.object({
 	categoria: v.pipe(v.string(), v.minLength(1, 'la categoría es obligatoria')),
 	titulo: str(
@@ -78,6 +86,7 @@ export const CreatePostInput = v.object({
 	estilo: v.optional(v.unknown())
 });
 
+/** Entrada validada para editar una posta (todo opcional). */
 export const EditPostInput = v.object({
 	categoria: v.optional(v.pipe(v.string(), v.minLength(1, 'la categoría es obligatoria'))),
 	titulo: v.optional(
@@ -99,6 +108,7 @@ export const EditPostInput = v.object({
 	estilo: v.optional(v.unknown())
 });
 
+/** Entrada validada para un mensaje del chat (cuerpo 1–1000). */
 export const CreateMessageInput = v.object({
 	cuerpo: str(
 		MESSAGE_LIMITS.cuerpo.min,
@@ -107,6 +117,7 @@ export const CreateMessageInput = v.object({
 	)
 });
 
+/** Entrada validada para proponer un encuentro (lugar y cuándo). */
 export const MeetupInput = v.object({
 	lugar: str(
 		MESSAGE_LIMITS.meetup.min,
@@ -205,6 +216,7 @@ export const checkPhoto = (raw: unknown): string | null => {
 // backend/src/modules/world/atributos.ts. Ahora una sola: el controlador
 // recibe el array crudo y checkAttributeSet lo valida y normaliza.
 
+/** Atributo libre del perfil ya normalizado (clave en minúsculas). */
 export type Attribute = {
 	clave: string;
 	valor: string;
@@ -283,6 +295,7 @@ export const LngSchema = v.pipe(
 	v.maxValue(POST_LIMITS.lng.max, 'lng fuera de rango')
 );
 
+/** Listado con topes propios en PAGINATION_LIMITS (feed, cartelera, admin). */
 export type BasePagination = keyof typeof PAGINATION_LIMITS;
 
 /** Acota limit/offset de un listado: enteros, limit 1–máximo, offset ≥ 0. */

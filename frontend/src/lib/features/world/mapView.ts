@@ -28,8 +28,12 @@ const numeroValido = (v: string | null): number | null => {
 	return Number.isFinite(n) && Math.abs(n) <= 100000 ? n : null;
 }
 
-// Propósito: leer ?u=&g=&x=&y=&q= sin romper ante basura.
-// Qué falla si: un valor inválido se acepta. Efecto: null en ese campo.
+/**
+ * Lee ?u=&g=&x=&y=&q= sin romper ante valores basura (devuelve null en ese campo).
+ * @param search Parámetros de la URL o mapa de claves.
+ * @returns Vista de mapa normalizada.
+ */
+/** Símbolo exportado `parsearVistaMapa`. */
 export const parsearVistaMapa = (search: URLSearchParams | Record<string, string | null | undefined>): VistaMapa => {
 	const read = (k: string): string | null => {
 		if (typeof (search as URLSearchParams).get === 'function') {
@@ -50,8 +54,12 @@ export const parsearVistaMapa = (search: URLSearchParams | Record<string, string
 	};
 }
 
-// Propósito: construir la query a sincronizar en la URL (sin historial).
-// Qué falla si: incluye basura. Efecto: query mínima con lo válido.
+/**
+ * Construye la query mínima a sincronizar en la URL (sin historial), solo con valores válidos.
+ * @param v Vista parcial (usuario, grupo, coords, búsqueda).
+ * @returns Query tipo "?u=…&x=…" o cadena vacía.
+ */
+/** Símbolo exportado `construirQueryVista`. */
 export const construirQueryVista = (v: {
 	u?: string | null;
 	g?: string | null;

@@ -7,15 +7,20 @@
 export const PARCELA = 160;
 export const CALLE = 16;
 export const AVENIDA = 32;
+/** Cada cuántas parcelas aparece una avenida de 32 px. */
 export const AVENIDA_CADA = 8;
 /** Lado del cubo iso en px de mundo a zoom 1 (reemplaza la medida anterior). */
 export const LADO_CUBO = 128;
 export const TECHO = { w: 128, h: 28, oscurecer: 0.12 } as const;
 export const LATERAL = { w: 20, oscurecer: 0.22 } as const;
+/** Sombra de la caja: largo en px y opacidad. */
 export const SOMBRA = { largo: 32, alfa: 0.18 } as const;
+/** Ancho del marco de foto en la caja (px de mundo a zoom 1). */
 export const FOTO_MARCO = 44;
+/** Tamaño mínimo legible de texto en px; bajo esto no se dibuja texto. */
 export const TEXTO_MIN_PX = 9;
 
+/** Nivel de detalle de la caja según zoom (DIS-05). */
 export type Lod = 'techo' | 'foto' | 'texto' | 'completa';
 /** Propósito: zoom → nivel de detalle DIS-05. Decide qué zonas existen. Falla si: dibuja texto <9px. */
 export const lodDe = (zoom: number): Lod => {
@@ -25,6 +30,7 @@ export const lodDe = (zoom: number): Lod => {
 	return 'completa';
 }
 
+/** Zona de la grilla 3×3 de la caja (arriba/izq/centro/der/abajo). */
 export type ZonaCaja = 'AI' | 'AC' | 'AD' | 'CI' | 'CC' | 'CD' | 'BI' | 'BC' | 'BD';
 /** Propósito: zonas visibles por LOD. Falla si: muestra papelitos o texto a zoom bajo. */
 export const visibleZones = (lod: Lod, is_private: boolean): ZonaCaja[] => {
@@ -55,6 +61,7 @@ export const plotGeometry = (x: number, y: number): { sx: number; sy: number; la
 	return { sx: plotStep(x), sy: plotStep(y), lado: PARCELA };
 }
 
+/** Estado visual de la caja (hover, selección, búsqueda, privada, etc.). */
 export type BoxStatus =
 	| 'normal'
 	| 'hover'
@@ -83,6 +90,12 @@ export const truncateName = (name: string): string => {
 	const t = name.trim();
 	return t.length > 14 ? t.slice(0, 14) + '…' : t;
 }
+/**
+ * Recorta un valor de atributo a 20 caracteres + ….
+ * @param value Valor a recortar.
+ * @returns Valor recortado.
+ */
+/** Símbolo exportado `truncateAttribute`. */
 export const truncateAttribute = (value: string): string => {
 	const t = value.trim();
 	return t.length > 20 ? t.slice(0, 20) + '…' : t;
@@ -94,6 +107,7 @@ export const miniPosts = (n: number): { minis: number; resto: number } => {
 	return { minis: 3, resto: n - 3 };
 }
 
+/** Datos mínimos de una caja para decidir geometría y visibilidad. */
 export type BoxData = {
 	username: string;
 	tipo?: string | null;

@@ -42,6 +42,10 @@ const declared = (): Map<string, Map<string, string>> => {
 }
 
 // Compara lo migrado con lo declarado; devuelve la lista de diferencias.
+/**
+ * Compara drizzle/ migrado contra schema.ts declarado.
+ * @returns Lista de diferencias (vacía si coinciden).
+ */
 export const checkDrift = async (): Promise<string[]> => {
 	const admin = postgres(`${baseUrl()}/postgres`, { max: 1 });
 	try {

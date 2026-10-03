@@ -18,6 +18,7 @@ import { LEGAL_VERSION } from '../../../api/modules/legales/content.ts';
 // Núcleo FUND-01 (vive en shared: session|email_verify|phone_verify|recovery);
 // los kinds de otras cards (email_change de AUTH, datos_export de PRIV)
 // extienden sin redefinir.
+/** Símbolo exportado `TokenKind`. */
 export type TokenKind =
 	| TokenKindBase
 	| 'email_change'
@@ -34,6 +35,7 @@ const SINGLE_USE: ReadonlySet<TokenKind> = new Set([
 ]);
 
 // Fallos tolerados antes de bloquear un código de 6 dígitos.
+/** Símbolo exportado `MAX_CODE_ATTEMPTS`. */
 export const MAX_CODE_ATTEMPTS = 5;
 
 // AUTH-05: rotación tras 15 min de vida, gracia de 30 s para el token viejo
@@ -54,8 +56,11 @@ export const resetClock = (): void => {
 export const nowMs = (): number => {
 	return clock();
 }
+/** Símbolo exportado `ROTATION_SECS`. */
 export const ROTATION_SECS = 15 * 60;
+/** Símbolo exportado `GRACE_SECS`. */
 export const GRACE_SECS = 30;
+/** Símbolo exportado `SEEN_MS`. */
 export const SEEN_MS = 60_000;
 
 // Error único para inexistente, vencido, usado o revocado (sin oráculo).
@@ -85,6 +90,7 @@ const hashCode = (userId: string, kind: TokenKind, code: string): string => {
 		.digest('hex');
 }
 
+/** Símbolo exportado `EmitDto`. */
 export type EmitDto = {
 	userId: string;
 	kind: TokenKind;
@@ -99,6 +105,7 @@ export type EmitDto = {
 	code?: string | null;
 }
 
+/** Símbolo exportado `EmittedToken`. */
 export type EmittedToken = {
 	id: string;
 	/** Valor en claro: se devuelve una sola vez, jamás se guarda ni se loguea. */
@@ -108,6 +115,7 @@ export type EmittedToken = {
 
 // Emite un token de cualquier kind; en kinds de un solo uso invalida los vigentes
 // del mismo (user, kind). Devuelve el crudo una sola vez.
+/** Símbolo exportado `emit`. */
 export const emit = async (dto: EmitDto): Promise<EmittedToken> => {
 	const ahora = sql`now()`;
 	if (SINGLE_USE.has(dto.kind)) {
@@ -149,10 +157,12 @@ export const emit = async (dto: EmitDto): Promise<EmittedToken> => {
 	return { id: rows[0]!.id, raw, familyId };
 }
 
+/** Símbolo exportado `TokenRow`. */
 export type TokenRow = typeof tokens.$inferSelect;
 
 // Busca un token largo por su valor en claro (se hashea internamente) y verifica
 // vigencia: inexistente, vencido, usado o revocado dan el mismo 401.
+/** Símbolo exportado `searchLong`. */
 export const searchLong = async (raw: string): Promise<TokenRow> => {
 	const digest = hashLong(raw.trim());
 	const rows = await orm()
@@ -169,6 +179,7 @@ export const searchLong = async (raw: string): Promise<TokenRow> => {
 // constante. Cada fallo suma un intento; al 5to el código queda bloqueado (429).
 // Inexistente, vencido, usado, revocado o bloqueado dan el mismo error que un
 // código erróneo, salvo el bloqueo que es 429.
+/** Símbolo exportado `searchCode`. */
 export const searchCode = async (
 	userId: string,
 	kind: TokenKind,
@@ -214,6 +225,7 @@ const isValid = (row: TokenRow): boolean => {
 }
 
 // Consume un token de un solo uso (marca used_at); el segundo uso falla con 401.
+/** Símbolo exportado `consume`. */
 export const consume = async (id: string): Promise<void> => {
 	const rows = await orm()
 		.update(tokens)
@@ -227,6 +239,7 @@ export const consume = async (id: string): Promise<void> => {
 // hash → verifica vigencia con el reloj inyectable → marca used_at solo si
 // sigue sin usar. Vencido, usado, revocado o inexistente: mismo error
 // genérico. Dos consumos concurrentes: solo uno marca used_at.
+/** Símbolo exportado `consumeLong`. */
 export const consumeLong = async (kind: TokenKind, raw: string): Promise<TokenRow> => {
 	const digest = hashLong(raw.trim());
 	const rows = await orm()
@@ -246,6 +259,7 @@ export const consumeLong = async (kind: TokenKind, raw: string): Promise<TokenRo
 }
 
 // Revoca un token puntual por su id.
+/** Símbolo exportado `revokeById`. */
 export const revokeById = async (id: string): Promise<void> => {
 	await orm()
 		.update(tokens)
@@ -254,6 +268,7 @@ export const revokeById = async (id: string): Promise<void> => {
 }
 
 // Revoca una familia entera (cadena de rotación de una sesión).
+/** Símbolo exportado `revokeFamily`. */
 export const revokeFamily = async (familyId: string): Promise<void> => {
 	await orm()
 		.update(tokens)
@@ -262,6 +277,7 @@ export const revokeFamily = async (familyId: string): Promise<void> => {
 }
 
 // Revoca todos los tokens de un usuario, opcionalmente de un solo kind.
+/** Símbolo exportado `revokeUser`. */
 export const revokeUser = async (userId: string, kind?: TokenKind): Promise<void> => {
 	const conds = [eq(tokens.userId, userId), isNull(tokens.revokedAt)];
 	if (kind) conds.push(eq(tokens.kind, kind));
@@ -272,6 +288,7 @@ export const revokeUser = async (userId: string, kind?: TokenKind): Promise<void
 }
 
 // Limpia tokens vencidos (la llama un job); devuelve cuántos borró.
+/** Símbolo exportado `cleanTokens`. */
 export const cleanTokens = async (): Promise<number> => {
 	const rows = await orm()
 		.delete(tokens)
@@ -281,6 +298,7 @@ export const cleanTokens = async (): Promise<number> => {
 }
 
 // Refresca last_seen_at como máximo una vez por minuto (sesiones).
+/** Símbolo exportado `markSeen`. */
 export const markSeen = async (id: string, seen: Date | null): Promise<void> => {
 	if (seen && nowMs() - new Date(seen).getTime() < SEEN_MS) return;
 	await orm().update(tokens).set({ lastSeenAt: sql`now()` }).where(eq(tokens.id, id));
@@ -288,6 +306,7 @@ export const markSeen = async (id: string, seen: Date | null): Promise<void> => 
 
 // Busca una sesión por su crudo sin exigir vigencia: devuelve la fila aunque
 // esté usada (para gracia/robo). Inexistente da el mismo 401 sin oráculo.
+/** Símbolo exportado `searchRawSession`. */
 export const searchRawSession = async (raw: string): Promise<TokenRow> => {
 	const digest = hashLong(raw.trim());
 	const rows = await orm()
@@ -301,6 +320,7 @@ export const searchRawSession = async (raw: string): Promise<TokenRow> => {
 }
 
 // Token vigente más nuevo de una familia (el reemplazo tras rotar).
+/** Símbolo exportado `validInFamily`. */
 export const validInFamily = async (familyId: string): Promise<TokenRow | null> => {
 	const rows = await orm()
 		.select()
@@ -314,6 +334,7 @@ export const validInFamily = async (familyId: string): Promise<TokenRow | null> 
 
 // Rota una sesión: emite un token nuevo de la misma familia y marca el viejo
 // con used_at (gracia de 30 s para pestañas en paralelo). Devuelve el crudo nuevo.
+/** Símbolo exportado `rotateSession`. */
 export const rotateSession = async (row: TokenRow, ttlSecs: number): Promise<EmittedToken> => {
 	const issued = await emit({
 		userId: row.userId,
@@ -332,10 +353,12 @@ export const rotateSession = async (row: TokenRow, ttlSecs: number): Promise<Emi
 }
 
 // Códigos de un solo uso: generar el código de 6 dígitos y enmascarar destinos.
+/** Símbolo exportado `code6`. */
 export const code6 = (): string => {
 	return String(randomInt(100000, 1000000));
 }
 
+/** Símbolo exportado `mask`. */
 export const mask = (target: string): string => {
 	const at = target.indexOf('@');
 	if (at >= 0) return `${target[0] ?? ''}***@${target.slice(at + 1)}`;
@@ -343,12 +366,15 @@ export const mask = (target: string): string => {
 }
 
 // Tiempos de vida de la sesión única (cookie posta_sid).
+/** Símbolo exportado `SESSION_HOURS`. */
 export const SESSION_HOURS = 24;
+/** Símbolo exportado `SESSION_DAYS`. */
 export const SESSION_DAYS = 30;
 
 // Sesiones activas por familia: listar y revocar.
 
 // WIRE: las claves de SesionActiva viajan tal cual al JSON de GET /me/sesiones.
+/** Símbolo exportado `ActiveSession`. */
 export type ActiveSession = {
 	family_id: string;
 	dispositivo: string;
@@ -383,6 +409,7 @@ const parseAgent = (ua: string | null): { navegador: string; sistema: string } =
 // conserva /24, IPv6 los primeros 4 groups, resto enmascarado; si no
 // parsea, devuelve null en vez de la original.
 // Propósito: dar zona aproximada sin permitir identificar el origen exacto.
+/** Símbolo exportado `approximateIp`. */
 export const approximateIp = (ip: string | null): string | null => {
 	if (!ip) return null;
 	if (ip.includes('.')) {
@@ -396,6 +423,7 @@ export const approximateIp = (ip: string | null): string | null => {
 
 // Familias session vigentes del usuario (no revocadas, no usadas, no vencidas),
 // una fila por family_id con el token más reciente (ip/UA/último uso).
+/** Símbolo exportado `listSessions`. */
 export const listSessions = async (userId: string, currentFamily: string | null): Promise<ActiveSession[]> => {
 	const rows = await orm()
 		.select()
@@ -430,6 +458,7 @@ export const listSessions = async (userId: string, currentFamily: string | null)
 
 // Dueño de una familia (user_id del token session vigente), o null si no existe.
 // Propósito: el DELETE puntual distingue ajeno (404) de propio sin oráculo.
+/** Símbolo exportado `familyOf`. */
 export const familyOf = async (familyId: string): Promise<string | null> => {
 	const rows = await orm()
 		.select({ userId: tokens.userId })
@@ -448,6 +477,7 @@ export const familyOf = async (familyId: string): Promise<string | null> => {
 }
 
 // Revoca una familia solo si es del usuario; ajena o inexistente es 404.
+/** Símbolo exportado `revokeOtherFamily`. */
 export const revokeOtherFamily = async (familyId: string, userId: string): Promise<void> => {
 	const owner = await familyOf(familyId);
 	if (!owner || owner !== userId)
@@ -456,6 +486,7 @@ export const revokeOtherFamily = async (familyId: string, userId: string): Promi
 }
 
 // Revoca todas las familias del usuario menos la actual; devuelve cuántas cerró.
+/** Símbolo exportado `revokeAllExcept`. */
 export const revokeAllExcept = async (userId: string, currentFamily: string | null): Promise<number> => {
 	const conds = [
 		eq(tokens.userId, userId),
@@ -507,6 +538,7 @@ const verifyDummy = async (plain: string): Promise<boolean> => {
 // MOD-02: suspendido con clave correcta recibe 403 {code:'suspendida',hasta}
 // con el motivo; con clave incorrecta ya salió 401 arriba (sin oráculo).
 // Suspendida y vencida (plazo pasado) entra igual que una cuenta normal.
+/** Símbolo exportado `openSession`. */
 export const openSession = async (
 	identifier: string,
 	password: string,

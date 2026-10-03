@@ -42,6 +42,7 @@
 
 	// Propósito: abrir exige sesión; sin ella manda a /login y no muestra nada.
 	// Efecto: resetea motivo, detalle, error y éxito en cada apertura.
+	/** Símbolo `abrir` del componente. */
 	export const abrir = () => {
 		if (!session.getAutenticado()) {
 			void goto('/login');

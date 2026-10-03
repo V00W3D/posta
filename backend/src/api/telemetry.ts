@@ -36,6 +36,10 @@ const esSecreta = (key: string): boolean => {
 }
 
 // Sanea un valor: reemplaza secretos por '[oculto]'. Puro y testeable.
+/**
+ * Sanea un valor para logs: reemplaza secretos por '[oculto]'.
+ * @param valor Valor a sanear. @returns Valor saneado. @example sanear({ clave: 'x' })
+ */
 export const sanear = (valor: unknown): unknown => {
 	if (Array.isArray(valor)) return valor.map(sanear);
 	if (valor && typeof valor === 'object') {
@@ -90,10 +94,12 @@ const escribir = (nivel: 'debug' | 'info' | 'warn' | 'error', evento: string, ca
 	}
 }
 
+/** Campos extra del log (sin PII: solo ids, nunca secretos). */
 export type CamposLog = Record<string, unknown>;
 
 // Propósito: única vía de log; acepta objeto o string ya serializado.
 // Qué falla si: nunca tira; si el nivel está bajo el mínimo, no emite.
+/** Símbolo exportado `log`. */
 export const log = {
 	debug(evento: string, campos: CamposLog = {}): void {
 		escribir('debug', evento, campos);
@@ -135,7 +141,9 @@ export const log = {
 // - db_no_disponible: la informa GET /lista (readiness), no este módulo.
 // Umbrales: TASA_5XX_UMBRAL = 0.05, TASA_5XX_MIN_MUESTRAS = 20.
 
+/** Umbral de tasa 5xx para alertar (5 %). */
 export const HIGH_5XX_RATE = 0.05;
+/** Muestra mínima para evaluar la tasa 5xx. */
 export const MIN_5XX_SAMPLES = 20;
 
 /** Alias viejos (tests): el JSON manda, los nombres internos ya son ingleses. */
@@ -152,6 +160,7 @@ const cellKey = (route: string, method: string): string => `${method} ${route}`;
 
 // Propósito: anotar una respuesta; la latencia la mide el middleware de http.ts.
 // Qué falla si: nunca tira; una ruta ausente se agrupa como 'desconocida'.
+/** Símbolo exportado `recordMetric`. */
 export const recordMetric = (route: string, method: string, status: number, ms: number): void => {
 	try {
 		const k = cellKey(route || 'desconocida', method || '?');
@@ -172,6 +181,7 @@ export const recordMetric = (route: string, method: string, status: number, ms: 
 	}
 };
 
+/** Foto de métricas para GET /metricas (totales, tasa 5xx y por ruta). */
 export type MetricsSnapshot = {
 	total: number;
 	cincoxx: number;
@@ -187,6 +197,7 @@ export type Snapshot = MetricsSnapshot;
 // Propósito: foto actual para GET /metricas, con la señal de alerta calculada.
 // Qué falla si: nunca tira; con cero peticiones la tasa es 0.
 // Las claves del JSON se conservan en español (contrato wire de /metricas).
+/** Símbolo exportado `metricsSnapshot`. */
 export const metricsSnapshot = (poolMax: number): MetricsSnapshot => {
 	const byRoute: MetricsSnapshot['byRoute'] = {};
 	for (const [k, c] of cells) {
@@ -213,6 +224,7 @@ export const metricsSnapshot = (poolMax: number): MetricsSnapshot => {
 };
 
 // Solo tests: vacía la ventana en memoria.
+/** Símbolo exportado `resetMetrics`. */
 export const resetMetrics = (): void => {
 	cells.clear();
 	fivexx = 0;

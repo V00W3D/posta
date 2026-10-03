@@ -25,6 +25,7 @@ export const esVisibilidad = (v: unknown): v is VisibilidadPosta => {
  * `solo_yo` y cía se respetan; `grupo` no puede ser default (exige grupo
  * elegido) y cualquier valor raro cae a `publica` (default de PRIV-03).
  */
+/** Símbolo exportado `defaultVisibilidad`. */
 export const defaultVisibilidad = (settings: { visibilidad_default?: unknown } | null): VisibilidadPosta => {
 	const v = settings?.visibilidad_default;
 	if (v === 'grupo') return 'publica';

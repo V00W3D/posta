@@ -4,7 +4,9 @@
 // MAIN OPERATION: vecinoEnDireccion (flechas) + entradasListaAccesible (lista oculta sin datos privados).
 import { labelCaja, type BoxData } from '$lib/features/world/caja';
 
+/** Dirección de navegación por flechas en el lienzo del mapa. */
 export type Direccion = 'izquierda' | 'derecha' | 'arriba' | 'abajo';
+/** Cubo candidato para navegación por teclado (usuario + coords de parcela). */
 export type Punto = { username: string; x: number; y: number }
 
 /** Propósito: flecha elige el vecino más cercano en esa dirección. Falla si: salta lejos. Efecto: selección sin mouse. */
@@ -38,6 +40,7 @@ export const vecinoEnDireccion = (
 	return mejor?.username ?? actual;
 }
 
+/** Entrada de la lista oculta para lector de pantalla (mismos cubos del canvas). */
 export type EntradaAccesible = { username: string; etiqueta: string }
 
 /** Propósito: lista oculta con los mismos cubos del canvas. Falla si: filtra un dato privado. Efecto: lector de pantalla equivalente. */

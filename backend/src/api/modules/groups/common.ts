@@ -20,6 +20,14 @@ const groupPhotoOk = (v: string): boolean => {
 
 // Propósito: crear grupo + owner + parcela en una transacción; slug duplicado (case-insensitive) es 409.
 // Si falla el insert, no queda grupo sin parcela ni parcela sin grupo.
+/**
+ * Crea el grupo con su dueño y su parcela en una transacción.
+ * @param userId - Creador, queda como `owner`.
+ * @param input - Slug, nombre, bio, foto, tipo y visibilidad inicial.
+ * @returns Slug normalizado del grupo creado.
+ * @throws HTTPException 400 si los datos son inválidos; 409 si el slug ya existe.
+ */
+/** Símbolo exportado `createGroupRecord`. */
 export const createGroupRecord = async (userId: string, input: { slug: string; nombre: string; bio?: string | null; foto_url?: string | null; tipo?: string; visibilidad?: string }): Promise<{ slug: string }> => {
 	const slug = input.slug.trim().toLowerCase();
 	// Interior del slug: el total es 3–30 con primer y último alfanuméricos.
@@ -66,6 +74,13 @@ export const createGroupRecord = async (userId: string, input: { slug: string; n
 
 // Propósito: lectura pública del grupo con visibles y parcela. PRIV-01 no existe: sin filtro extra.
 // Borrado o inexistente es 404 sin oráculo.
+/**
+ * Lee un grupo vigente con sus atributos visibles y su parcela.
+ * @param slug - Slug del grupo (insensible a mayúsculas).
+ * @returns Ficha pública del grupo.
+ * @throws HTTPException 404 si no existe o está borrado.
+ */
+/** Símbolo exportado `publicGroup`. */
 export const publicGroup = async (slug: string) => {
 	const db = orm();
 	const g = await db.select().from(groups).where(and(sql`lower(${groups.slug}) = lower(${slug})`, eq(groups.deleted, false))).limit(1);
@@ -78,17 +93,38 @@ export const publicGroup = async (slug: string) => {
 
 // Propósito: decidir si un usuario puede editar (owner o admin del grupo, o admin del sitio).
 // Delega en canActAs (GRUP-02): un solo chequeo para editar, gestionar y publicar.
+/**
+ * Decide si un usuario puede editar el grupo (owner/admin o admin del sitio).
+ * @param userId - Usuario a evaluar.
+ * @param groupId - Id del grupo.
+ * @param siteAdmin - Si es admin del sitio, puede todo.
+ * @returns `true` si puede editar.
+ */
+/** Símbolo exportado `canEditGroup`. */
 export const canEditGroup = async (userId: string, groupId: string, siteAdmin: boolean): Promise<boolean> => {
 	
 	return canActAs(userId, groupId, 'editar', siteAdmin);
 }
 
+/**
+ * Resuelve el id de un grupo vigente por su slug.
+ * @param slug - Slug del grupo (insensible a mayúsculas).
+ * @returns Id del grupo o `null` si no existe o está borrado.
+ */
+/** Símbolo exportado `groupIdBySlug`. */
 export const groupIdBySlug = async (slug: string): Promise<string | null> => {
 	const g = await orm().select({ id: groups.id }).from(groups).where(and(sql`lower(${groups.slug}) = lower(${slug})`, eq(groups.deleted, false))).limit(1);
 	return g[0]?.id ?? null;
 }
 
 // Propósito: editar nombre/bio/foto/visibilidad de un grupo vigente. Inexistente o borrado es 404.
+/**
+ * Edita nombre, bio, foto o visibilidad de un grupo vigente.
+ * @param groupId - Id del grupo a editar.
+ * @param input - Campos a cambiar (solo los presentes).
+ * @throws HTTPException 400 si algún campo es inválido.
+ */
+/** Símbolo exportado `editGroup`. */
 export const editGroup = async (groupId: string, input: { nombre?: string; bio?: string | null; foto_url?: string | null; visibilidad?: string }): Promise<void> => {
 	const set: Record<string, unknown> = { updatedAt: sql`now()` };
 	if (input.nombre !== undefined) { const n = input.nombre.trim(); if (!n || n.length > GROUP_LIMITS.nombre.max) throw new HTTPException(400, { message: 'Datos inválidos: nombre: 1 a 80 caracteres' }); set['name'] = n; }
@@ -108,6 +144,10 @@ export const editGroup = async (groupId: string, input: { nombre?: string; bio?:
 // Propósito: baja lógica del grupo: marca deleted y reserva la parcela (liberarParcela la
 // pasa a 'reservada', no la borra). Las posts del grupo se ocultan por filtro: vigente() y
 // postDetailById excluyen posts cuyo grupo está borrado (GRUP-03).
+/**
+ * Da de baja un grupo: lo marca borrado y reserva su parcela.
+ * @param groupId - Id del grupo a dar de baja.
+ */
 export const deactivateGroup = async (groupId: string): Promise<void> => {
 	const db = orm();
 	await db.transaction(async (t) => {
@@ -116,12 +156,23 @@ export const deactivateGroup = async (groupId: string): Promise<void> => {
 	});
 }
 
+/** Roles posibles de un miembro dentro del grupo. */
 export type GroupRole = 'owner' | 'admin' | 'miembro';
+/** Estados posibles del vínculo de un usuario con el grupo. */
 export type MemberStatus = 'activo' | 'invitado' | 'solicitud';
 
 // Propósito: único chequeo de permiso del grupo. El admin del sitio puede todo;
 // el miembro activo puede publicar si es owner/admin (GRUP-03 lo usa), y solo
 // owner/admin gestiona miembros. Sin fila activa, nada.
+/**
+ * Único chequeo de permiso del grupo: el admin del sitio puede todo; si no, solo owner/admin activos.
+ * @param userId - Usuario a evaluar.
+ * @param groupId - Id del grupo.
+ * @param action - Acción pretendida (`editar`, `gestionar` o `publicar`).
+ * @param siteAdmin - Si es admin del sitio, autoriza sin mirar membresía.
+ * @returns `true` si puede actuar.
+ */
+/** Símbolo exportado `canActAs`. */
 export const canActAs = async (
 	userId: string,
 	groupId: string,
@@ -148,6 +199,13 @@ export const canActAs = async (
 }
 
 // Propósito: exigir grupo vigente o 404 sin oráculo.
+/**
+ * Exige grupo vigente y devuelve su id.
+ * @param slug - Slug del grupo (insensible a mayúsculas).
+ * @returns Id del grupo vigente.
+ * @throws HTTPException 404 si no existe o está borrado.
+ */
+/** Símbolo exportado `activeGroupId`. */
 export const activeGroupId = async (slug: string): Promise<string> => {
 	const g = await orm()
 		.select({ id: groups.id })
@@ -194,6 +252,15 @@ const idByUsername = async (username: string): Promise<string> => {
 // Propósito: pedir entrar; crea fila en estado solicitud. Repetir es 409.
 // GRUP-04: unirse según visibilidad — público entra directo (activo),
 // privado queda en solicitud. Miembro activo que repite: 200 idempotente ('ya').
+/**
+ * Une a un usuario: en grupo público entra directo, en privado queda en solicitud.
+ * @param groupId - Id del grupo.
+ * @param userId - Usuario que se une.
+ * @param visibility - Visibilidad del grupo.
+ * @returns Estado resultante y si ya era miembro.
+ * @throws HTTPException 409 si ya tiene un vínculo pendiente.
+ */
+/** Símbolo exportado `joinGroupMember`. */
 export const joinGroupMember = async (groupId: string, userId: string, visibility: string): Promise<{ estado: string; already: boolean }> => {
 	const f = await rowOf(groupId, userId);
 	if (f) {
@@ -207,6 +274,13 @@ export const joinGroupMember = async (groupId: string, userId: string, visibilit
 
 // Propósito: pedir entrar; crea fila en estado solicitud. Repetir es 409.
 // Bloqueo con la gestión (owner/admin) → 404 sin oráculo: nadie enumera groups.
+/**
+ * Pide entrar a un grupo: crea la fila en estado solicitud.
+ * @param groupId - Id del grupo.
+ * @param userId - Usuario que solicita.
+ * @throws HTTPException 404 si hay bloqueo con la gestión; 409 si ya tiene vínculo.
+ */
+/** Símbolo exportado `requestGroupEntry`. */
 export const requestGroupEntry = async (groupId: string, userId: string): Promise<void> => {
 	if (await rowOf(groupId, userId)) throw new HTTPException(409, { message: 'Ya tenés un vínculo con este grupo' });
 	const { blockedBetween } = await import('../social/common.ts');
@@ -223,6 +297,14 @@ export const requestGroupEntry = async (groupId: string, userId: string): Promis
 // Propósito: un admin/owner invita por username; crea fila en estado invitado. Repetir es 409.
 // GRUP-05: bloqueo entre quien invita y el invitado → 404 sin oráculo (EX-02);
 // el aviso (notificacion invitacion_grupo) lo envía la ruta tras crear la fila.
+/**
+ * Invita a un usuario por username: crea la fila en estado invitado.
+ * @param groupId - Id del grupo.
+ * @param username - Invitado.
+ * @param inviterId - Quien invita (para chequear bloqueo).
+ * @throws HTTPException 404 si hay bloqueo o el usuario no existe; 409 si ya tiene vínculo.
+ */
+/** Símbolo exportado `inviteGroupMember`. */
 export const inviteGroupMember = async (groupId: string, username: string, inviterId?: string): Promise<void> => {
 	const uid = await idByUsername(username);
 	if (inviterId && inviterId !== uid) {
@@ -235,6 +317,15 @@ export const inviteGroupMember = async (groupId: string, username: string, invit
 
 // Propósito: aceptar un vínculo pendiente y activarlo como miembro.
 // El admin acepta solicitudes (username) o invitaciones; el invitado acepta la propia (sin username).
+/**
+ * Acepta un vínculo pendiente y lo activa como miembro.
+ * @param groupId - Id del grupo.
+ * @param actorId - Quien acepta (el invitado si no hay username).
+ * @param username - Solicitud/invitación a aceptar; ausente acepta la propia.
+ * @param isManager - Si el actor gestiona el grupo.
+ * @throws HTTPException 403/404/409 según permiso, existencia y estado.
+ */
+/** Símbolo exportado `acceptGroupMember`. */
 export const acceptGroupMember = async (groupId: string, actorId: string, username: string | undefined, isManager: boolean): Promise<void> => {
 	const uid = username ? await idByUsername(username) : actorId;
 	if (username && !isManager) throw new HTTPException(403, { message: 'Prohibido' });
@@ -252,6 +343,15 @@ export const acceptGroupMember = async (groupId: string, actorId: string, userna
 
 // Propósito: rechazar (borrar) un vínculo pendiente. El admin rechaza cualquiera;
 // el aludido rechaza el own. Activo no se rechaza: se quita o se sale.
+/**
+ * Rechaza (borra) un vínculo pendiente; un activo no se rechaza, se quita o se sale.
+ * @param groupId - Id del grupo.
+ * @param actorId - Quien rechaza.
+ * @param username - Vínculo a rechazar; ausente rechaza el propio.
+ * @param isManager - Si el actor gestiona el grupo.
+ * @throws HTTPException 403/404/409 según permiso, existencia y estado.
+ */
+/** Símbolo exportado `rejectGroupMember`. */
 export const rejectGroupMember = async (groupId: string, actorId: string, username: string | undefined, isManager: boolean): Promise<void> => {
 	const uid = username ? await idByUsername(username) : actorId;
 	if (username && !isManager) throw new HTTPException(403, { message: 'Prohibido' });
@@ -264,6 +364,13 @@ export const rejectGroupMember = async (groupId: string, actorId: string, userna
 }
 
 // Propósito: salir del grupo. El último owner activo no puede: transfiere antes (409).
+/**
+ * Saca al propio usuario del grupo.
+ * @param groupId - Id del grupo.
+ * @param userId - Usuario que sale.
+ * @throws HTTPException 404 si no es miembro activo; 409 si es el único dueño.
+ */
+/** Símbolo exportado `leaveGroupMembership`. */
 export const leaveGroupMembership = async (groupId: string, userId: string): Promise<void> => {
 	const f = await rowOf(groupId, userId);
 	if (!f || f.status !== 'activo') throw new HTTPException(404, { message: 'No encontrado' });
@@ -275,6 +382,13 @@ export const leaveGroupMembership = async (groupId: string, userId: string): Pro
 }
 
 // Propósito: quitar a un miembro activo (managers). Al último owner no se lo quita (409).
+/**
+ * Quita a un miembro activo del grupo.
+ * @param groupId - Id del grupo.
+ * @param username - Miembro a quitar.
+ * @throws HTTPException 404 si no es miembro activo; 409 si es el único dueño.
+ */
+/** Símbolo exportado `removeActiveMember`. */
 export const removeActiveMember = async (groupId: string, username: string): Promise<void> => {
 	const uid = await idByUsername(username);
 	const f = await rowOf(groupId, uid);
@@ -287,6 +401,16 @@ export const removeActiveMember = async (groupId: string, username: string): Pro
 }
 
 // Propósito: cambiar rol de un miembro activo (managers). Dar owner solo lo hace un owner.
+/**
+ * Cambia el rol de un miembro activo; dar `owner` solo lo hace un owner.
+ * @param groupId - Id del grupo.
+ * @param actorId - Quien cambia el rol.
+ * @param username - Miembro afectado.
+ * @param rol - Nuevo rol.
+ * @param actorIsOwner - Si el actor es dueño.
+ * @throws HTTPException 403/404/409 según permiso, existencia y último dueño.
+ */
+/** Símbolo exportado `changeGroupRole`. */
 export const changeGroupRole = async (groupId: string, actorId: string, username: string, rol: GroupRole, actorIsOwner: boolean): Promise<void> => {
 	if (rol === 'owner' && !actorIsOwner) throw new HTTPException(403, { message: 'Prohibido' });
 	const uid = await idByUsername(username);
@@ -302,6 +426,14 @@ export const changeGroupRole = async (groupId: string, actorId: string, username
 
 // Propósito: el dueño pasa la propiedad a un miembro activo y queda admin.
 // Si no es el único dueño igual funciona: el actor deja de ser owner.
+/**
+ * Transfiere la propiedad a un miembro activo; el dueño actual queda admin.
+ * @param groupId - Id del grupo.
+ * @param actorId - Dueño actual.
+ * @param username - Nuevo dueño (miembro activo).
+ * @throws HTTPException 404 si no es miembro activo; 409 si ya es el dueño.
+ */
+/** Símbolo exportado `transferGroupOwner`. */
 export const transferGroupOwner = async (groupId: string, actorId: string, username: string): Promise<void> => {
 	const uid = await idByUsername(username);
 	if (uid === actorId) throw new HTTPException(409, { message: 'Ya sos el dueño' });
@@ -321,6 +453,12 @@ export const transferGroupOwner = async (groupId: string, actorId: string, usern
 }
 
 // Propósito: listar miembros para los managers; el estado own lo ve cada uno por /mimbresia.
+/**
+ * Lista los miembros del grupo con rol y estado.
+ * @param groupId - Id del grupo.
+ * @returns Filas con username, rol y estado.
+ */
+/** Símbolo exportado `listGroupMembers`. */
 export const listGroupMembers = async (groupId: string) => {
 	return orm()
 		.select({ username: users.username, rol: groupMembers.role, estado: groupMembers.status })
@@ -330,12 +468,25 @@ export const listGroupMembers = async (groupId: string) => {
 }
 
 // Propósito: estado del vínculo own (o null) para pintar unirse/salir/gestionar.
+/**
+ * Devuelve el vínculo propio con el grupo (rol y estado) o `null` si no hay.
+ * @param groupId - Id del grupo.
+ * @param userId - Usuario a consultar.
+ * @returns Rol y estado, o `null` sin vínculo.
+ */
+/** Símbolo exportado `myMembership`. */
 export const myMembership = async (groupId: string, userId: string) => {
 	const f = await rowOf(groupId, userId);
 	return f ? { rol: f.role, estado: f.status } : null;
 }
 
 // Propósito: misma tabla que usuarios (PERF-03) con owner_tipo='grupo'; sin tablas paralelas.
+/**
+ * Atributos visibles de varios grupos, agrupados por grupo.
+ * @param groupIds - Ids de los grupos a consultar.
+ * @returns Mapa de id de grupo a sus atributos visibles.
+ */
+/** Símbolo exportado `visibleAttributesByGroup`. */
 export const visibleAttributesByGroup = async (groupIds: string[]): Promise<Map<string, Attribute[]>> => {
 	const byOwner = new Map<string, Attribute[]>();
 	if (groupIds.length === 0) return byOwner;

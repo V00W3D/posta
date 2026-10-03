@@ -23,10 +23,12 @@ import type { Contract } from '../../contract.ts';
 const str = (min: number, max: number, msg: string) =>
 	v.pipe(v.string(), v.minLength(min, msg), v.maxLength(max, msg));
 
+/** Símbolo exportado `RecoveryRequestInput`. */
 export const RecoveryRequestInput = v.object({
 	email: EmailSchema
 });
 
+/** Símbolo exportado `RecoveryResetInput`. */
 export const RecoveryResetInput = v.object({
 	token: str(1, 128, 'el token no puede estar vacío'),
 	new_password: PasswordSchema,
@@ -160,6 +162,7 @@ const equalizeTiming = async (): Promise<void> => {
 
 // Recovery: siempre 200 sin oráculo (429 con 5 pedidos/email/15min).
 // El enlace viaja por la interfaz Canal (log en dev/test, smtp/sms por entorno).
+/** Símbolo exportado `requestRecoveryService`. */
 export const requestRecoveryService = async (email: string, ip: string): Promise<number> => {
 	const mail = email.trim().toLowerCase();
 	const espera = await recordAsync('recovery', mail);
@@ -198,6 +201,7 @@ export const requestRecoveryService = async (email: string, ip: string): Promise
 // Resetea la clave con el token (un solo uso). Revoca todas las sesiones
 // solo si se pidió (closeSessions, por defecto true: la casilla del
 // formulario viene tildada). La clave se valida en el contrato.
+/** Símbolo exportado `resetRecoveryService`. */
 export const resetRecoveryService = async (
 	token: string,
 	newPassword: string,

@@ -16,6 +16,7 @@
  * ```
  */
 
+/** Un aviso toast: id, tipo, mensaje, acción opcional y TTL efectivo en ms. */
 export type Toast = {
 	id: number;
 	type: 'info' | 'success' | 'error' | 'warning';

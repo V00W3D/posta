@@ -17,6 +17,7 @@ import type { Contract } from '../../contract.ts';
  * form with an `archivo` File, 201 with urls on success. Size and kind fail
  * in the service with 413/400 (they need judgment, not declaration).
  */
+/** Símbolo exportado `UploadMediaContract`. */
 export const UploadMediaContract = {
 	path: '/medios',
 	method: 'POST',

@@ -12,6 +12,7 @@ import { MESSAGE_LIMITS } from 'posta-shared';
 export const MENSAJE_MAX = MESSAGE_LIMITS.cuerpo.max;
 export const MENSAJE_AVISO = 800;
 
+/** Pestaña de la bandeja: chats o solicitudes. */
 export type Pestana = 'chats' | 'solicitudes';
 
 /** Propósito: la bandeja filtra por nombre o último mensaje y separa solicitudes. */
@@ -58,10 +59,12 @@ export const groupByDay = (msgs: MensajeDirecto[]): { dia: string; items: Mensaj
 }
 
 /**
- * Propósito: "Visto" bajo el último propio solo si el otro escribió después
- * (única señal de lectura que expone la API: su actividad posterior).
- * Si falla (sin mensajes), no se muestra nada.
+ * "Visto" bajo el último propio si el otro escribió después.
+ * @param msgs - Mensajes del hilo en orden.
+ * @param miId - Id del usuario actual.
+ * @returns True si el otro ya vio el último propio.
  */
+/** Símbolo exportado `vistoUltimoPropio`. */
 export const vistoUltimoPropio = (msgs: MensajeDirecto[], miId: string): boolean => {
 	if (!msgs.length) return false;
 	let ultimoPropio = -1;
@@ -78,9 +81,11 @@ export const horaCorta = (iso: string): string => {
 }
 
 /**
- * Propósito: decide si el hilo baja solo al llegar un mensaje nuevo.
- * Si la persona lee viejos (lejos del fondo), el scroll queda quieto (UI-21).
+ * Decide si el hilo baja solo al llegar un mensaje nuevo.
+ * @param cercaDelFondo - True si la persona está al fondo del hilo.
+ * @returns True si hay que bajar al recibir.
  */
+/** Símbolo exportado `debeBajarAlRecibir`. */
 export const debeBajarAlRecibir = (cercaDelFondo: boolean): boolean => {
 	return cercaDelFondo;
 }
@@ -91,10 +96,11 @@ export const labelMessage = (mio: boolean, otro: string, hora: string, cuerpo: s
 }
 
 /**
- * Propósito: total de no leídos de la bandeja (suma de `no_leidos` por fila,
- * tal cual lo devuelve GET /mensajes). La fila muestra ese mismo valor en el
- * círculo `brand`; si falla (sin filas), el total es 0.
+ * Total de no leídos de la bandeja (suma de `no_leidos` por fila).
+ * @param items - Filas de la bandeja.
+ * @returns Total de mensajes sin leer.
  */
+/** Símbolo exportado `totalNoLeidos`. */
 export const totalNoLeidos = (items: Conversacion[]): number => {
 	return items.reduce((acc, c) => acc + (c.no_leidos > 0 ? c.no_leidos : 0), 0);
 }

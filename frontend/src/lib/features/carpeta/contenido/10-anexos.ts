@@ -3,6 +3,7 @@
 import type { Seccion } from './tipos';
 import { GLOSARIO } from './glosario';
 
+/** Símbolo exportado `SECCION_ANEXOS`. */
 export const SECCION_ANEXOS: Seccion = {
 	id: 'anexos',
 	numero: '10',

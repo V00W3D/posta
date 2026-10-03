@@ -3,6 +3,7 @@
 // RESPONSIBILITY: Partir el cuerpo plano en intro y secciones numeradas con anclas.
 // MAIN OPERATION: seccionarLegal — cuerpo → { intro, secciones }.
 
+/** Símbolo exportado `SeccionLegal`. */
 export type SeccionLegal = {
 	id: string;
 	titulo: string;

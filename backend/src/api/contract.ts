@@ -12,26 +12,22 @@ import { HTTPException } from 'hono/http-exception';
 import type * as v from 'valibot';
 
 /**
- * Where an input travels. Declared upfront so body, query and params never
- * mix: each source is validated with its own schema before reaching the code.
+ * De dónde viene una entrada. Se declara por adelantado para que body, query y params nunca se mezclen.
  */
 export type InputSource = 'params' | 'query' | 'body' | 'form' | 'headers' | 'cookies';
 
 /**
- * A single declared input: where it comes from plus the Valibot schema that
- * validates exactly that source. Undeclared sources never reach the function.
+ * Una entrada declarada: de dónde viene más el esquema Valibot que valida justo esa fuente.
  */
 export type ContractInput = {
-	/** The transport the input travels in. */
+	/** Transporte por el que viaja la entrada. */
 	from: InputSource;
-	/** Valibot schema validating exactly that source. */
+	/** Esquema Valibot que valida justo esa fuente. */
 	schema: v.GenericSchema;
 };
 
 /**
- * A full endpoint contract. It calls its guards directly (no access strings
- * to interpret: what you read is what runs), declares every input with its
- * source, and documents codes, messages and examples for OpenAPI/Scalar.
+ * Contrato completo de un endpoint. Llama a sus guards en orden, declara cada entrada con su origen y documenta códigos, mensajes y ejemplos.
  */
 export type Contract = {
 	path: string;
@@ -72,20 +68,23 @@ export type Contract = {
  * - `cursor`: keyset on the `by` column (infinite scroll). One query, constant
  *   time, no total: the client follows `next` instead of counting.
  */
+/** Símbolo exportado `PageSpec`. */
 export type PageSpec =
 	| { kind: 'offset'; def: number; max: number }
 	| { kind: 'cursor'; by: string; max: number };
 
-/** Parsed offset page: ready to use in `limit()`/`offset()`. */
+/** Página offset parseada: lista para usar en `limit()`/`offset()`. */
 export type OffsetPage = { limit: number; offset: number };
 
-/** Parsed cursor page: `cursor` null means "first page". */
+/** Página por cursor parseada: `cursor` null significa primera página. */
 export type CursorPage = { limit: number; cursor: string | null };
 
 /**
- * Parses limit/offset from the query, capped to the contract maximum.
- * Garbage fails with 400 carrying the field (same rule as paginacion()).
+ * Parsea limit/offset del query, topado al máximo del contrato.
+ * @param query Query crudo. @param def Límite por defecto. @param max Máximo permitido.
+ * @returns Página offset lista para Drizzle. @throws HTTPException 400 si hay basura.
  */
+/** Símbolo exportado `parseOffset`. */
 export const parseOffset = (query: Record<string, unknown>, def: number, max: number): OffsetPage => {
 	const toInt = (v: unknown, name: string): number | undefined => {
 		if (v === undefined) return undefined;
@@ -99,10 +98,11 @@ export const parseOffset = (query: Record<string, unknown>, def: number, max: nu
 };
 
 /**
- * Parses limit/cursor from the query, capped to the contract maximum.
- * The cursor is opaque to the server shape: the endpoint decides its encoding
- * (usually the last seen `by` value); here it only travels through.
+ * Parsea limit/cursor del query, topado al máximo del contrato.
+ * @param query Query crudo. @param max Máximo permitido.
+ * @returns Página por cursor (cursor null = primera). @throws HTTPException 400 si hay basura.
  */
+/** Símbolo exportado `parseCursor`. */
 export const parseCursor = (query: Record<string, unknown>, max: number): CursorPage => {
 	const raw = query['limit'];
 	let limit = max;
@@ -118,9 +118,11 @@ export const parseCursor = (query: Record<string, unknown>, max: number): Cursor
 };
 
 /**
- * Answers an offset page: items plus total headers.
- * `X-Has-More` is false on the last page so the client stops asking.
+ * Responde una página offset: ítems más headers de total.
+ * @param c Contexto Hono. @param items Ítems de la página. @param total Total del conteo. @param page Página parseada.
+ * @returns Respuesta JSON 200 con `X-Total-Count` y `X-Has-More`.
  */
+/** Símbolo exportado `answerOffset`. */
 export const answerOffset = <T>(c: Context, items: T[], total: number, page: OffsetPage): Response => {
 	c.header('X-Total-Count', String(total));
 	c.header('X-Has-More', String(page.offset + items.length < total));
@@ -128,10 +130,11 @@ export const answerOffset = <T>(c: Context, items: T[], total: number, page: Off
 };
 
 /**
- * Answers a cursor page: items plus the next cursor (null = last page).
- * Ask for `limit + 1` rows: the extra row proves there is more without a
- * COUNT, and it never travels to the client. `take` picks the `by` value.
+ * Responde una página por cursor: ítems más próximo cursor (null = última).
+ * @param c Contexto Hono. @param rows Filas (limit+1 para detectar más). @param limit Límite pedido. @param take Extrae el valor `by` del ítem.
+ * @returns Respuesta JSON 200 con `{ items, next }`.
  */
+/** Símbolo exportado `answerCursor`. */
 export const answerCursor = <T>(c: Context, rows: T[], limit: number, take: (item: T) => string): Response => {
 	const hasMore = rows.length > limit;
 	const items = hasMore ? rows.slice(0, limit) : rows;

@@ -36,6 +36,7 @@ const normalizeAction = (raw: unknown): string => {
  * 404 without oracle); with accion it moderates the reported object, without
  * it only changes the state from the allowlist.
  */
+/** Símbolo exportado `UpdateReportContract`. */
 export const UpdateReportContract = {
 	path: '/admin/reportes/:id',
 	method: 'PATCH',

@@ -54,6 +54,7 @@ export type Ctx = {
  *   (share cards with og:*). Raw bytes travel as `body: Uint8Array`
  *   (images, exports) with the content type in `headers`.
  */
+/** Símbolo exportado `Out`. */
 export type Out<T = unknown> =
 	| T
 	| { status: number; body?: T; headers?: Record<string, string> }
@@ -152,6 +153,7 @@ const register = (app: Hono, method: string, path: string, handlers: MiddlewareH
  * Mount it with `app.route('/', myEndpoint)`: the contract already owns
  * the method and the path, so nothing is repeated.
  */
+/** Símbolo exportado `defineEndpoint`. */
 export const defineEndpoint = <T>(
 	contract: Contract,
 	fn: (ctx: Ctx, c: Context) => Out<T> | Promise<Out<T>>

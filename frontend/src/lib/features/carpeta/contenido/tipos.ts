@@ -25,6 +25,7 @@ export type Bloque =
 	| { tipo: 'cita'; texto: string; fuente: string }
 	| { tipo: 'salto' };
 
+/** Símbolo exportado `Subseccion`. */
 export type Subseccion = {
 	id: string;
 	numero: string;
@@ -32,6 +33,7 @@ export type Subseccion = {
 	bloques: Bloque[];
 }
 
+/** Símbolo exportado `Seccion`. */
 export type Seccion = {
 	id: string;
 	numero: string;
@@ -40,6 +42,7 @@ export type Seccion = {
 	subsecciones?: Subseccion[];
 }
 
+/** Símbolo exportado `Portada`. */
 export type Portada = {
 	proyecto: string;
 	autor: string;

@@ -10,6 +10,7 @@ import { SETTINGS_DEFAULT, withDefaults, type Settings } from 'posta-shared';
 
 // Propósito: una sola lectura para servicios (seguir, mensajes, buscar, crear, avisos).
 // Si falla, devuelve defaults (fila ausente = defaults).
+/** Símbolo exportado `fetchSettings`. */
 export const fetchSettings = async (userId: string): Promise<Settings> => {
 	try {
 		const rows = await orm().select({ values: userSettings.valores }).from(userSettings).where(eq(userSettings.userId, userId)).limit(1);

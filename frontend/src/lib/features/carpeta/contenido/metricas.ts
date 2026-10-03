@@ -15,7 +15,9 @@
 //                  sin endpoints de borradores ni de voz).
 // DEFINES: METRICAS y METRICAS_SISTEMA (medido el 01/10/2026).
 
+/** Símbolo exportado `Metrica`. */
 export type Metrica = { valor: number; etiqueta: string; unidad?: string };
+/** Símbolo exportado `METRICAS_SISTEMA`. */
 export const METRICAS_SISTEMA: Record<string, Metrica> = {
 	testsFrontend: { valor: 185, etiqueta: 'Tests frontend', unidad: '' },
 	testsFrontendArchivos: { valor: 21, etiqueta: 'Archivos de test FE' },
@@ -33,6 +35,7 @@ export const METRICAS_SISTEMA: Record<string, Metrica> = {
 // registrados en backend/src/api/index.ts
 // + HEAD / = 161 + GET /openapi.json = 162. Tablas: 30 exports pgTable
 // en backend/src/schema.ts.
+/** Símbolo exportado `METRICAS`. */
 export const METRICAS = {
 	fechaMedicion: '01/10/2026',
 	testsFrontend: METRICAS_SISTEMA.testsFrontend.valor,

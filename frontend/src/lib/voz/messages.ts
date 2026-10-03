@@ -7,10 +7,15 @@ export const VACIO_FEED = {
 	titulo: 'Todavía no hay papelitos por acá',
 	texto: '¿Publicás el primero?'
 } as const;
+/** Símbolo exportado `ERROR_RED`. */
 export const ERROR_RED = 'Se cortó la conexión. Revisá tu internet y reintentá.';
+/** Símbolo exportado `ERROR_CARGA`. */
 export const ERROR_CARGA = 'No pudimos cargar esto';
+/** Símbolo exportado `ERROR_ZONA_MAPA`. */
 export const ERROR_ZONA_MAPA = 'No pudimos cargar esta zona';
+/** Símbolo exportado `VACIO_404`. */
 export const VACIO_404 = 'Este papelito ya no está clavado.';
+/** Símbolo exportado `VACIOS`. */
 export const VACIOS = {
 	feed: VACIO_FEED,
 	mapa: { titulo: 'Sin resultados', texto: 'No encontramos nada con eso. Probá con otra palabra.' },
@@ -19,7 +24,9 @@ export const VACIOS = {
 	guardados: { titulo: 'Todavía no guardaste nada', texto: 'Tocá el marcador en una posta y la ves acá.' },
 	privado: { titulo: 'Esto es privado', texto: 'No podés ver esto con tu cuenta actual.' }
 } as const;
+/** Símbolo exportado `KeyVacio`. */
 export type KeyVacio = keyof typeof VACIOS;
+/** Símbolo exportado `ERRORES`. */
 export const ERRORES = { red: ERROR_RED, carga: ERROR_CARGA, zonaMapa: ERROR_ZONA_MAPA, noEncontrado: VACIO_404 } as const;
 /** Error genérico de red del cliente HTTP: sin tecnicismos, con voseo. */
 export const ERROR_SERVIDOR = 'No se pudo conectar con el servidor';
@@ -29,6 +36,7 @@ export const ERROR_SERVIDOR = 'No se pudo conectar con el servidor';
  * escriba el prefijo a mano; si la redacción cambia, cambia acá.
  * Si falla (acción vacía), devuelve el genérico de carga.
  */
+/** Símbolo exportado `caida`. */
 export const caida = (action: string): string => {
 	const a = action.trim();
 	if (!a) return ERROR_CARGA;

@@ -111,6 +111,7 @@ const app = new Hono();
  * The upgrade handler carries Hono's ws output format: one cast for the whole
  * chain (guards keep their types; only the registration bends).
  */
+/** Símbolo exportado `eventChannel`. */
 export const eventChannel = app;
 // The upgrade handler carries Hono's ws output format, so this registration
 // bends once (documented): guards keep their types everywhere else.

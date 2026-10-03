@@ -37,6 +37,7 @@ const sqlStateOf = (e: unknown): string => {
  * - 53/57/58 (recursos/sistema): 503, problema del servidor, no del cliente.
  * - Resto o sin código: 500 genérico sin detalles (nunca filtrar internals).
  */
+/** Símbolo exportado `fromDbError`. */
 export const fromDbError = (e: unknown): HTTPException => {
 	// Sin SQLSTATE no se sabe qué pasó: 500 genérico, como manda la regla.
 	const code = sqlStateOf(e);

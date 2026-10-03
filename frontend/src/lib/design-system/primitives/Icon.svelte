@@ -27,6 +27,7 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		'LoaderCircle', 'House', 'Dices', 'Maximize'
 	] as const;
 
+	/** Símbolo `IconName` del componente. */
 	export type IconName = (typeof NAMES_ICONO)[number];
 </script>
 <script lang="ts">

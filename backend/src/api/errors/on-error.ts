@@ -66,7 +66,7 @@ const answerHttp = (e: HTTPException, c: Context, rid: string | undefined): Resp
 	const outcomes = (c.get as (k: string) => unknown)('outcomes') as Record<number, string> | undefined;
 	const voiced = e.message === '' ? outcomes?.[e.status] : undefined;
 	// Native validator message for broken JSON: normalize to rioplatense.
-	const mensaje =
+	const message =
 		voiced ??
 		(e.status === 400 && e.message === 'Malformed JSON in request body' ? 'Datos inválidos: json inválido' : e.message);
 	// Rate-limit wait time travels as a header, not in the body.
@@ -75,7 +75,7 @@ const answerHttp = (e: HTTPException, c: Context, rid: string | undefined): Resp
 	// Extra cause fields belong to the contract: they ride the envelope.
 	const extra = e.cause && typeof e.cause === 'object' && !Array.isArray(e.cause) ? (e.cause as Record<string, unknown>) : {};
 	const { retryAfterSecs: _ignored, ...resto } = extra;
-	return c.json({ error: { code: codigo, message: mensaje, request_id: rid, ...resto } }, e.status as 400);
+	return c.json({ error: { code: codigo, message: message, request_id: rid, ...resto } }, e.status as 400);
 };
 
 /**

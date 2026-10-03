@@ -7,7 +7,9 @@
 
 import type { Notificacion } from '$lib/features/social/api';
 
+/** Pestaña de avisos: todos o solo sin leer. */
 export type Pestana = 'todos' | 'sin-leer';
+/** Grupo temporal de un aviso según su fecha. */
 export type Group = 'Hoy' | 'Ayer' | 'Esta semana' | 'Antes';
 
 /** Filtra según la pestaña activa (UI-19: solo Todos y Sin leer). */

@@ -15,6 +15,7 @@ import { loadConfig, allowedOrigin } from '../../env.ts';
 import { env } from '../../env.ts';
 import { searchRawSession, markSeen, validInFamily, rotateSession, revokeFamily, nowMs, ROTATION_SECS, GRACE_SECS } from '../modules/auth/common.ts';
 
+/** Usuario autenticado de la sesión (ids de usuario, sesión y familia). */
 export type AuthUser = {
 	userId: string;
 	sessionId: string;
@@ -147,6 +148,7 @@ export const requireAdmin = requireRole('admin');
 
 // Propósito: decir si un usuario es admin (para permisos dentro de servicios,
 // donde no hay middleware). false si no existe o está borrado.
+/** Símbolo exportado `userIsAdmin`. */
 export const userIsAdmin = async (userId: string): Promise<boolean> => {
 	const rows = await orm()
 		.select({ rol: roles.name })
@@ -197,6 +199,7 @@ export const userOf = (c: Context): AuthUser => {
 // Sesión opcional para enriquecer feed/detalle (sin sesión devuelve null, sin 401).
 // No rota: sin handler que devuelva la cookie nueva, rotar dejaría al cliente
 // con el token viejo y el reuso tardío parecería robo.
+/** Símbolo exportado `optionalUser`. */
 export const optionalUser = async (c: Context): Promise<AuthUser | null> => {
 	try {
 		return await sessionOfCookie(c, { rotate: false });
@@ -205,6 +208,7 @@ export const optionalUser = async (c: Context): Promise<AuthUser | null> => {
 	}
 };
 
+/** Nombre de la cookie de sesión. */
 export const SESSION_COOKIE = 'posta_sid';
 
 /** Set-Cookie de sesión: HttpOnly + Path=/; SameSite y Secure según entorno

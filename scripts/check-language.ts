@@ -145,6 +145,8 @@ export const checkSource = (file: string, raw: string, dict: Dict): Violation[] 
         continue;
       }
       const low = ident.toLowerCase();
+      // `import.meta` es sintaxis del lenguaje, no español.
+      if (/import\.$/.test(prev) && low === "meta") continue;
       if (isProp && (WIRE_FIELDS.has(low) || (dict.has(low) && ident.includes("_")))) continue;
       const bad = segments(ident).find((s) => {
         const k = s.toLowerCase();

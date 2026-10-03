@@ -23,6 +23,7 @@ export const ERROR_CODES = [
 	'INTERNAL'
 ] as const;
 
+/** Código de error del envelope `{error:{code,message}}`. */
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
 /** Envelope que viaja por el cable: `{error:{code,message}}`. */

@@ -20,11 +20,13 @@ export type LadoTarjeta = 'derecha' | 'izquierda';
  * Decide: derecha si entran los 300 px, si no izquierda.
  * Si falla (número inválido), devuelve izquierda para no tapar el cubo.
  */
+/** Símbolo exportado `ladoTarjeta`. */
 export const ladoTarjeta = (espacioDerechaPx: number): LadoTarjeta => {
 	if (!Number.isFinite(espacioDerechaPx)) return 'izquierda';
 	return espacioDerechaPx >= ANCHO_TARJETA ? 'derecha' : 'izquierda';
 }
 
+/** Punto 2D en px de pantalla para anclar la tarjeta de cuenta. */
 export type Punto = {
 	x: number;
 	y: number;
@@ -35,6 +37,7 @@ export type Punto = {
  * Decide: recorta left/top para que los 300 px nunca se salgan.
  * Si falla, devuelve {x:0,y:0} antes que una posición fuera de pantalla.
  */
+/** Símbolo exportado `sujetarTarjeta`. */
 export const sujetarTarjeta = (
 	ancla: Punto,
 	lado: LadoTarjeta,
@@ -56,6 +59,7 @@ export const sujetarTarjeta = (
  * la marcan privada. De una privada solo se muestra `@usuario` (UI-11 §2).
  * Si falla (duda), no trae nada: mostrar de menos es seguro.
  */
+/** Símbolo exportado `puedeTraerDatosCuenta`. */
 export const puedeTraerDatosCuenta = (privatePlot: boolean, privateProfile = false): boolean => {
 	return !privatePlot && !privateProfile;
 }

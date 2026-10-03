@@ -36,6 +36,7 @@ const isLoopback = (ip: string): boolean => {
  * matching METRICS_TOKEN; without a configured token only loopback enters),
  * 403 without oracle otherwise, no-store always.
  */
+/** Símbolo exportado `GetMetricsContract`. */
 export const GetMetricsContract = {
 	path: '/metricas',
 	method: 'GET',

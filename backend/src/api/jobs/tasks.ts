@@ -41,6 +41,7 @@ export const cleanTokens = async (external?: T): Promise<number> => {
  * mide con users.deleted_at + 30d (fuente de verdad). plots.liberada_at
  * solo marca cuándo se reservó/liberó, no define el vencimiento. No migrar.
  */
+/** Símbolo exportado `purgeAccounts`. */
 export const purgeAccounts = async (external?: T): Promise<number> => {
 	const d = db(external);
 	const expired = await d
@@ -71,6 +72,7 @@ export const purgeAccounts = async (external?: T): Promise<number> => {
  * lógica, las rows se conservan para auditoría y las consultas ya las ocultan
  * desde el vencimiento vía vigente()). Una vencida reciente (<90d) no se toca.
  */
+/** Símbolo exportado `purgeExpiredPosts`. */
 export const purgeExpiredPosts = async (external?: T): Promise<number> => {
 	const d = db(external);
 	const rows = await d
@@ -136,6 +138,7 @@ export const cleanAudit = async (external?: T): Promise<number> => {
 	return cleanAuditBase(external);
 };
 
+/** Tareas periódicas de infraestructura (limpieza y purga) con su intervalo. */
 export const TASKS_INFRA05 = [
 	{ nombre: 'limpiarTokens', everyMs: 60 * 60 * 1000, fn: cleanTokens },
 	{ nombre: 'purgarCuentas', everyMs: 24 * 60 * 60 * 1000, fn: purgeAccounts },

@@ -5,8 +5,17 @@
 // Textos BASE simples provisorios pendientes de revisión profesional: el
 // código NO inventa asesoría legal; el aviso viaja en cada respuesta.
 
+/**
+ * Versión de los textos legales (viaja en cada respuesta).
+ */
 export const LEGAL_VERSION = '1.0.0';
+/**
+ * Fecha de vigencia de los textos legales.
+ */
 export const LEGAL_EFFECTIVE_DATE = '2026-09-29';
+/**
+ * Aviso de provisoriedad: textos base pendientes de revisión profesional.
+ */
 export const LEGAL_NOTICE =
 	'Textos provisorios pendientes de revisión profesional: no constituyen asesoría legal.';
 
@@ -40,18 +49,30 @@ const BODY_RULES = `Normas de la comunidad de Posta (texto base provisorio).
 6. Si ves algo que rompe estas normas, reportalo desde la posta.
 7. Romperlas puede llevar a quitar el contenido o suspender la cuenta.`;
 
+/**
+ * Documento legal versionado (clave, título y cuerpo).
+ */
 export type LegalDoc = {
 	clave: 'terminos' | 'privacidad' | 'normas'; // WIRE: claves de doc en ruta/contenido, no renombrar.
 	titulo: string; // WIRE: clave JSON de respuesta, no renombrar.
 	cuerpo: string; // WIRE: clave JSON de respuesta, no renombrar.
 }
 
+/**
+ * Los tres documentos legales base (términos, privacidad, normas).
+ */
 export const LEGAL_DOCS: LegalDoc[] = [
 	{ clave: 'terminos', titulo: 'Términos de uso', cuerpo: BODY_TERMS },
 	{ clave: 'privacidad', titulo: 'Política de privacidad', cuerpo: BODY_PRIVACY },
 	{ clave: 'normas', titulo: 'Normas de la comunidad', cuerpo: BODY_RULES }
 ];
 
+/**
+ * Busca un documento legal por clave.
+ * @param key Clave del documento (terminos|privacidad|normas).
+ * @returns El documento o undefined si no existe.
+ */
+/** Símbolo exportado `legalDoc`. */
 export const legalDoc = (key: LegalDoc['clave']): LegalDoc | undefined => {
 	return LEGAL_DOCS.find((d) => d.clave === key);
 }

@@ -25,6 +25,7 @@ const AuditQuery = v.object({
  * admin caps (def 20, max 100), filters by action/actor/date; a bad date
  * is 400 with field. Read-only: no write ever touches the audit log.
  */
+/** Símbolo exportado `ListAuditContract`. */
 export const ListAuditContract = {
 	path: '/admin/auditoria',
 	method: 'GET',

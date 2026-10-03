@@ -26,33 +26,40 @@ import { defineEndpoint, type Ctx } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 // Contratos de credenciales propias, antes en contracts/cuenta.ts.
 
+/** Símbolo exportado `ChangePasswordInput`. */
 export const ChangePasswordInput = v.object({
 	actual: v.pipe(v.string(), v.minLength(1, 'la clave actual es obligatoria')),
 	nueva: PasswordSchema
 });
 
+/** Símbolo exportado `EmailChangeRequestInput`. */
 export const EmailChangeRequestInput = v.object({
 	password: v.pipe(v.string(), v.minLength(1, 'la clave actual es obligatoria')),
 	email: EmailSchema
 });
 
+/** Símbolo exportado `ConfirmEmailChangeInput`. */
 export const ConfirmEmailChangeInput = v.object({
 	code: v.pipe(v.string(), v.length(6, 'el código mide 6 dígitos'))
 });
 
+/** Símbolo exportado `ChangePhoneInput`. */
 export const ChangePhoneInput = v.object({
 	phone: PhoneValueSchema
 });
 
+/** Símbolo exportado `PhoneChangeRequestInput`. */
 export const PhoneChangeRequestInput = v.object({
 	password: v.pipe(v.string(), v.minLength(1, 'la clave actual es obligatoria')),
 	phone: PhoneValueSchema
 });
 
+/** Símbolo exportado `ConfirmPhoneChangeInput`. */
 export const ConfirmPhoneChangeInput = v.object({
 	code: v.pipe(v.string(), v.length(6, 'el código mide 6 dígitos'))
 });
 
+/** Símbolo exportado `SelfDeleteInput`. */
 export const SelfDeleteInput = v.object({
 	password: v.pipe(v.string(), v.minLength(1, 'la clave es obligatoria')),
 	confirmacion: v.literal('BAJA', 'escribí BAJA para confirmar')
@@ -274,6 +281,7 @@ const hashPassword = async (plain: string): Promise<string> => {
 // Cambia la clave: verifica la actual con Argon2 y revoca las otras sesiones.
 // Propósito: rotar la credencial sin cerrar la sesión actual.
 // Falla si: clave actual incorrecta (400 con campo actual).
+/** Símbolo exportado `changePasswordCredential`. */
 export const changePasswordCredential = async (
 	userId: string,
 	currentFamily: string | null,
@@ -295,6 +303,7 @@ export const changePasswordCredential = async (
 // Pide el cambio de email: verifica clave, exige unicidad y emite email_change.
 // Propósito: atar el email nuevo a un código enviado al destino nuevo.
 // Falla si: clave incorrecta (400), email duplicado (409).
+/** Símbolo exportado `requestEmailChangeCode`. */
 export const requestEmailChangeCode = async (userId: string, password: string, email: string): Promise<number> => {
 	const next = email.trim().toLowerCase();
 	const rows = await orm()
@@ -325,6 +334,7 @@ export const requestEmailChangeCode = async (userId: string, password: string, e
 // Confirma el cambio de email: consume el código, aplica y limpia vemail.
 // Propósito: activar el email nuevo como no verificado avisando al anterior.
 // Falla si: código inválido/vencido/reusado (400), email tomado en carrera (409).
+/** Símbolo exportado `confirmEmailChangeCode`. */
 export const confirmEmailChangeCode = async (userId: string, code: string): Promise<string> => {
 	let row;
 	try {
@@ -358,6 +368,7 @@ export const confirmEmailChangeCode = async (userId: string, code: string): Prom
 // Cambia el teléfono y lo deja sin verificar.
 // Propósito: actualizar el contacto; la verificación se hace en /verify.
 // Falla si: usuario inexistente (400).
+/** Símbolo exportado `updatePhoneDirect`. */
 export const updatePhoneDirect = async (userId: string, phone: string): Promise<string> => {
 	const phoneNumber = phone.trim();
 	const rows = await orm().select({ id: users.id }).from(users).where(eq(users.id, userId)).limit(1);
@@ -369,6 +380,7 @@ export const updatePhoneDirect = async (userId: string, phone: string): Promise<
 // Pide el cambio de teléfono: verifica clave y emite phone_change al número nuevo.
 // Propósito: atar el teléfono nuevo a un código sin tocar el anterior hasta confirmar.
 // Falla si: clave incorrecta (400 con campo password), teléfono duplicado (409).
+/** Símbolo exportado `requestPhoneChangeCode`. */
 export const requestPhoneChangeCode = async (userId: string, password: string, phone: string): Promise<number> => {
 	const next = phone.trim();
 	const rows = await orm()
@@ -395,6 +407,7 @@ export const requestPhoneChangeCode = async (userId: string, password: string, p
 // Confirma el cambio de teléfono: consume el código y aplica el nuevo sin verificar.
 // Propósito: el anterior sigue vigente hasta que el código del nuevo se confirma.
 // Falla si: código inválido/vencido/reusado (400), teléfono tomado en carrera (409).
+/** Símbolo exportado `confirmPhoneChangeCode`. */
 export const confirmPhoneChangeCode = async (userId: string, code: string): Promise<string> => {
 	let row;
 	try {
@@ -431,6 +444,7 @@ export const confirmPhoneChangeCode = async (userId: string, code: string): Prom
 // NOTA MAPA-02: pasado el plazo la purga la hace purgarCuentas (api/jobs/tasks.ts,
 // INFRA-05, cada 24h): borra el usuario y su fila de parcela. Acá no se borra
 // nada, la fila queda para auditoría.
+/** Símbolo exportado `deleteOwnAccount`. */
 export const deleteOwnAccount = async (userId: string, password: string): Promise<void> => {
 	const rows = await orm()
 		.select({ passHash: users.passHash })

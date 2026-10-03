@@ -6,9 +6,18 @@
 import type { Rect } from '$lib/features/world/camara';
 import type { Parcela } from '$lib/features/world/api';
 
+/** Lado del chunk de caché de parcelas (4×4 parcelas por chunk). */
 export const CHUNK = 4;
+/** Espera en ms antes de pedir parcelas al mover el mapa. */
 export const DEBOUNCE_MS = 150;
 
+/**
+ * Clave de chunk "cx,cy" para una parcela.
+ * @param x Coordenada x de la parcela.
+ * @param y Coordenada y de la parcela.
+ * @returns Clave del chunk.
+ */
+/** Símbolo exportado `chunkDe`. */
 export const chunkDe = (x: number, y: number): string => {
 	return `${Math.floor(x / CHUNK)},${Math.floor(y / CHUNK)}`;
 }

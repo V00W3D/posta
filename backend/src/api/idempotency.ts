@@ -16,7 +16,10 @@ import type { StoredAnswer } from '../api/stores/counters.ts';
 // it runs direct (fail-open: not auth).
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-/** Normalizes the Idempotency-Key: missing = null; invalid (not uuid v4) = 400. */
+/**
+ * Normaliza la Idempotency-Key: ausente = null; inválida (no uuid v4) = 400.
+ * @param raw Header crudo. @returns Clave en minúsculas o null. @throws HTTPException 400 si es inválida.
+ */
 export const normalizeKey = (raw: string | null | undefined): string | null => {
 	if (raw == null) return null;
 	const v = raw.trim();
@@ -28,7 +31,11 @@ export const normalizeKey = (raw: string | null | undefined): string | null => {
 	return v.toLowerCase();
 };
 
-// Sync compat (old tests): process memory.
+// Compat sincrónica (tests viejos): memoria del proceso.
+/**
+ * Busca la respuesta guardada en memoria (solo compat de tests viejos).
+ * @param userId Dueño de la clave. @param key Clave de idempotencia. @returns Respuesta guardada o null.
+ */
 export const findSaved = (userId: string, key: string): { body: string; location: string | null; status: number; hash?: string } | null => {
 	const e = memFindAnswer(userId, key);
 	if (!e) return null;
@@ -41,16 +48,24 @@ export const findSaved = (userId: string, key: string): { body: string; location
 	return out;
 };
 
+/**
+ * Guarda la respuesta en memoria (solo compat de tests viejos).
+ * @param userId Dueño de la clave. @param key Clave. @param body Cuerpo serializado. @param location Location o null. @param status Estado HTTP. @param hash Hash del body.
+ */
 export const saveSaved = (userId: string, key: string, body: string, location: string | null, status: number, hash?: string): void => {
 	memSaveAnswer(userId, key, hash == null ? { body, location, status } : { body, location, status, hash });
 };
 
-/** Tests only. */
+/** Solo tests: limpia la memoria de idempotencia. */
 export const resetSaved = (): void => {
 	memReset();
 };
 
-// Real async path over the active store (fall = run direct, fail-open).
+// Camino asincrónico real sobre el store activo (caída = corre directo, fail-open).
+/**
+ * Busca la respuesta guardada en el store activo; null si no hay o si el store cae.
+ * @param userId Dueño de la clave. @param key Clave de idempotencia. @returns Respuesta guardada o null.
+ */
 export const findSavedAsync = async (userId: string, key: string): Promise<StoredAnswer | null> => {
 	try {
 		return await counters().findAnswer(userId, key);
@@ -59,6 +74,10 @@ export const findSavedAsync = async (userId: string, key: string): Promise<Store
 	}
 };
 
+/**
+ * Guarda la respuesta en el store activo; si el store cae no hace nada.
+ * @param userId Dueño de la clave. @param key Clave. @param body Cuerpo serializado. @param location Location o null. @param status Estado HTTP. @param hash Hash del body.
+ */
 export const saveSavedAsync = async (
 	userId: string,
 	key: string,
@@ -78,15 +97,21 @@ export const saveSavedAsync = async (
 	}
 };
 
-/** Body hash to detect retry with other content (same key = 422). */
+/** Hash del body para detectar reintento con otro contenido (misma clave = 422). @param value Body a hashear. @returns Hex sha256. */
 export const bodyHash = (value: unknown): string => {
 	return createHash('sha256').update(JSON.stringify(value) ?? 'null', 'utf8').digest('hex');
 };
 
-// Wraps a production with Idempotency-Key: no key runs direct; with key
-// the retry answers the same status, body and Location without repeating.
-// Same key with another hash (changed body): 422 without running.
-// `produce` answers the already serialized body (byte-for-byte reuse).
+// Envuelve una producción con Idempotency-Key: sin clave corre directo; con clave
+// el reintento responde mismo estado, body y Location sin repetir el efecto.
+// Misma clave con otro hash (body cambiado): 422 sin correr.
+// `produce` responde el body ya serializado (reuso byte por byte).
+/**
+ * Ejecuta `produce` con idempotencia por header (reintento seguro sin duplicar efectos).
+ * @param c Contexto Hono. @param userId Dueño de la clave. @param produce Fabrica la respuesta. @param hash Hash del body actual.
+ * @returns Respuesta nueva o repetida. @throws HTTPException 400/422 según clave.
+ */
+/** Símbolo exportado `idempotent`. */
 export const idempotent = async (
 	c: Context,
 	userId: string,
@@ -115,13 +140,14 @@ export const idempotent = async (
 };
 
 /**
- * Runs produce() once per key and replays the stored answer on retry.
+ * Corre produce() una vez por clave y repite la respuesta guardada.
  * - No key: runs directly (same as before, no behavior change).
  * - Same key + same body hash: answers the stored status, body and Location
  *   without running the effect again.
  * - Same key + different body: 422 without running anything.
  * Storage fails open (the answer was already produced).
  */
+/** Símbolo exportado `runIdempotent`. */
 export const runIdempotent = async (
 	c: Context,
 	owner: string,
