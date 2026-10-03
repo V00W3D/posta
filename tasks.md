@@ -1486,16 +1486,16 @@ tipo: infraestructura
 alcance: TFI
 horas: 1
 depende_de: []
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # FUND-14 — Migraciones y control de drift
@@ -1536,8 +1536,8 @@ El esquema de la base se define con migraciones versionadas y reversibles; una v
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-14-01** · Test: aplicar todas las migraciones en una base vacía funciona. (CU-FUND-14-01)
-- [ ] **CA-FUND-14-02** · `db:drift` falla si `schema.ts` y las migraciones difieren. (CU-FUND-14-02)
+- [x] **CA-FUND-14-01** · Test: aplicar todas las migraciones en una base vacía funciona. (CU-FUND-14-01) — Evidencia: base posta_fund14 creada vacía, db:migrate OK, 30 tablas (borrada después).
+- [x] **CA-FUND-14-02** · `db:drift` falla si `schema.ts` y las migraciones difieren. (CU-FUND-14-02) — Evidencia: drift limpio en repo + negativo en copia /tmp (columna fantasma → exit 1 con mensaje).
 
 <!-- CARD-END id=FUND-14 -->
 
@@ -8860,7 +8860,7 @@ todo:
 doing: 2026-10-03
 done: 2026-10-03
 cierre:
-commit:
+commit: 4c7ac6e
 ci_verde: si
 no_verificado: nada
 ---
