@@ -3102,16 +3102,16 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [PERF-02]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # PERF-03 — Foto de perfil por URL
@@ -3146,9 +3146,13 @@ La foto de perfil se fija con una URL http o https de hasta 500 caracteres; pued
 
 - Aceptar `javascript:`, `data:` u otros esquemas
 
+## Enmienda 2026-10-03
+
+Ruta real `PATCH /cuenta/foto` (+ alias `/me/foto`).
+
 ## Criterios de aceptación
 
-- [ ] **CA-PERF-03-01** · Test: `javascript:alert(1)` es rechazada. (CU-PERF-03-01)
+- [x] **CA-PERF-03-01** · Test: `javascript:alert(1)` es rechazada. (CU-PERF-03-01) — Evidencia: javascript:/data: → 400; https/http 200; null/vacía borra.
 
 <!-- CARD-END id=PERF-03 -->
 
