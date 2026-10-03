@@ -2926,16 +2926,16 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [AUTH-17]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # AUTH-18 — Restaurar la cuenta durante el plazo
@@ -2964,7 +2964,7 @@ Si la persona inicia sesión dentro de los 30 días posteriores a la baja volunt
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-18-01** · Test: dentro del plazo restaura; pasado el plazo no. (CU-AUTH-18-01)
+- [x] **CA-AUTH-18-01** · Test: dentro del plazo restaura; pasado el plazo no. (CU-AUTH-18-01) — Evidencia: login restaura (restaurada:true); 31 días 401.
 
 <!-- CARD-END id=AUTH-18 -->
 
