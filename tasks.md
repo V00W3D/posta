@@ -6873,16 +6873,16 @@ tipo: modelo
 alcance: Ext
 horas: 0.5
 depende_de: [FUND-14]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # PRIV-01 — Visibilidad de una cuenta
@@ -6891,9 +6891,13 @@ no_verificado:
 
 Define qué ve un visor de una cuenta o grupo.
 
+## Enmienda 2026-10-03
+
+Valores reales en español (DB + código): `users.visibilidad` (`publico` | `seguidores` | `privado`), `groups.visibilidad` (`publico` | `privado`), impuestos por CHECK 0029 + validación en código.
+
 ## Datos
 
-- Columna `visibility` en `users` (`public` | `followers` | `private`) y en `groups` (`public` | `private`).
+- Columna `visibilidad` en `users` (`publico` | `seguidores` | `privado`) y en `groups` (`publico` | `privado`).
 
 ## Historias de usuario
 
@@ -6912,7 +6916,7 @@ Define qué ve un visor de una cuenta o grupo.
 
 ## Criterios de aceptación
 
-- [ ] **CA-PRIV-01-01** · Test: la columna admite solo los valores listados. (CU-PRIV-01-01)
+- [x] **CA-PRIV-01-01** · Test: la columna admite solo los valores listados. (CU-PRIV-01-01) — Evidencia: CHECK 0029 + insert inválido rechazado.
 
 <!-- CARD-END id=PRIV-01 -->
 
