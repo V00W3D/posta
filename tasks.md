@@ -6165,16 +6165,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [SOC-02]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # SOC-03 — Resolver solicitudes de seguimiento
@@ -6206,9 +6206,13 @@ Las cuentas privadas aprueban quién las sigue.
   - Solicitud ajena: 404
 - **Postcondiciones:** El vínculo pasa a `accepted` y se avisa a la otra persona
 
+## Enmienda 2026-10-03
+
+Rutas reales `/solicitudes`, `/me/solicitudes`, `/solicitudes/:username/aceptar|rechazar`.
+
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-03-01** · Test: aceptar y rechazar actualizan el vínculo. (CU-SOC-03-01)
+- [x] **CA-SOC-03-01** · Test: aceptar y rechazar actualizan el vínculo. (CU-SOC-03-01) — Evidencia: aceptar→sigue, rechazar→ninguno, ajena 404.
 
 <!-- CARD-END id=SOC-03 -->
 
