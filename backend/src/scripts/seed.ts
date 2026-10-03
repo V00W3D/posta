@@ -88,6 +88,69 @@ export const seed = async (sql: postgres.Sql): Promise<void> => {
 			ON CONFLICT (categoria_id) DO UPDATE SET esquema = EXCLUDED.esquema
 		`;
 	}
+	await seedDemoUsers(sql);
+}
+
+// Usuarios demo solo para desarrollo/testing (decisión Q-02 del dueño).
+// Opt-in explícito: solo si SEED_DEMO_USERS === '1'. Con '0' o ausente no se
+// crea nada, así en prod no aparecen salvo pedido. Passwords por env con
+// default de DEV (no usar en prod): SEED_ADMIN_PASSWORD / SEED_ANONIMO_PASSWORD.
+// Idempotente: si el username ya existe no se toca.
+const seedDemoUsers = async (sql: postgres.Sql): Promise<void> => {
+	if (process.env.SEED_DEMO_USERS !== '1') return;
+	const demos = [
+		{
+			username: 'admin',
+			rol: 'admin',
+			email: 'admin@posta.local',
+			password: process.env.SEED_ADMIN_PASSWORD ?? 'Admin1234!',
+		},
+		{
+			username: 'anonimo',
+			rol: 'user',
+			email: 'anonimo@posta.local',
+			password: process.env.SEED_ANONIMO_PASSWORD ?? 'Anonimo1234!',
+		},
+	];
+	for (const d of demos) {
+		const existe = await sql`SELECT id FROM users WHERE lower(username) = lower(${d.username}) LIMIT 1`;
+		if (existe.length > 0) continue;
+		const passHash = await Bun.password.hash(d.password, { algorithm: 'argon2id' });
+		await sql.begin(async (t) => {
+			const rol = await t`SELECT id FROM roles WHERE name = ${d.rol} LIMIT 1`;
+			const rolId = (rol[0] as { id: string } | undefined)?.id;
+			if (!rolId) throw new Error(`sin rol ${d.rol}`);
+			const ins = await t`
+				INSERT INTO users (username, pass_hash, email, vemail, role_id, tipo_cuenta, deleted, terminos_version, terminos_at)
+				VALUES (${d.username}, ${passHash}, ${d.email}, ${d.email}, ${rolId}, 'persona', false, '1.0.0', now())
+				ON CONFLICT DO NOTHING
+				RETURNING id
+			`;
+			const userId = (ins[0] as { id: string } | undefined)?.id;
+			if (!userId) return;
+			await t`INSERT INTO user_names (user_id, kind, name, position) VALUES (${userId}, 'first', ${d.username}, 1) ON CONFLICT DO NOTHING`;
+			await t`INSERT INTO user_names (user_id, kind, name, position) VALUES (${userId}, 'last', ${d.username}, 1) ON CONFLICT DO NOTHING`;
+			// Parcela: primera celda libre de la espiral (mismo orden que world/common).
+			const ocupadas = await t`SELECT x, y FROM parcelas`;
+			const vistas = new Set(((ocupadas as unknown) as Array<{ x: number; y: number }>).map((c) => `${c.x},${c.y}`));
+			let x = 0, y = 0, paso = 1, dir = 0, restantes = 0, primero = true;
+			let celda = { x: 0, y: 0 };
+			for (;;) {
+				if (primero) { primero = false; }
+				else {
+					if (restantes === 0) restantes = dir < 2 ? paso : paso + 1;
+					if (dir === 0) x += 1;
+					else if (dir === 1) y += 1;
+					else if (dir === 2) x -= 1;
+					else y -= 1;
+					restantes -= 1;
+					if (restantes === 0) { dir = (dir + 1) % 4; if (dir === 0) paso += 2; }
+				}
+				if (!vistas.has(`${x},${y}`)) { celda = { x, y }; break; }
+			}
+			await t`INSERT INTO parcelas (x, y, ocupante_tipo, ocupante_id, estado) VALUES (${celda.x}, ${celda.y}, 'usuario', ${userId}, 'ocupada') ON CONFLICT DO NOTHING`;
+		});
+	}
 }
 
 if (import.meta.main) {
