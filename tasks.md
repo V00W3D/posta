@@ -5900,16 +5900,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [POST-04]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-22 — Compartir una posta
@@ -5939,10 +5939,14 @@ Devuelve HTML mínimo con etiquetas Open Graph para rastreadores y redirige al c
   - Posta no pública: tarjeta genérica sin título
 - **Postcondiciones:** El enlace muestra vista previa
 
+## Enmienda 2026-10-03
+
+Ruta real `GET /compartir/postas/:id`.
+
 ## Criterios de aceptación
 
-- [ ] **CA-POST-22-01** · Test: el HTML trae `og:title`, `og:image` y `og:url` de una posta pública. (CU-POST-22-01)
-- [ ] **CA-POST-22-02** · Test: una posta privada no filtra su título. (CU-POST-22-01)
+- [x] **CA-POST-22-01** · Test: el HTML trae `og:title`, `og:image` y `og:url` de una posta pública. (CU-POST-22-01) — Evidencia: HTML con las 3 + título.
+- [x] **CA-POST-22-02** · Test: una posta privada no filtra su título. (CU-POST-22-01) — Evidencia: 404 genérica con título "Posta".
 
 <!-- CARD-END id=POST-22 -->
 
