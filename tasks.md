@@ -2237,16 +2237,16 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [AUTH-03]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # AUTH-07 — Cerrar sesión
@@ -2288,8 +2288,8 @@ Revoca la sesión actual y limpia la cookie y el estado del cliente. Es idempote
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-07-01** · Test: después de cerrar, el token no sirve. (CU-AUTH-07-01)
-- [ ] **CA-AUTH-07-02** · Test: cerrar dos veces responde 200 las dos. (CU-AUTH-07-01)
+- [x] **CA-AUTH-07-01** · Test: después de cerrar, el token no sirve. (CU-AUTH-07-01) — Evidencia: logout 200 {revoked:true} → /auth/me 401.
+- [x] **CA-AUTH-07-02** · Test: cerrar dos veces responde 200 las dos. (CU-AUTH-07-01) — Evidencia: 2º logout 200, sin sesión 200.
 
 <!-- CARD-END id=AUTH-07 -->
 
