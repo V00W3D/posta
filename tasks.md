@@ -1897,16 +1897,16 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-01, FUND-02, FUND-11]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # AUTH-02 — Iniciar sesión (API y cookie)
@@ -1957,12 +1957,16 @@ Verifica credenciales de usuario o email y contraseña, y abre una sesión en un
 
 - Distinguir en el mensaje usuario inexistente de clave incorrecta · devolver el token en el body
 
+## Enmienda 2026-10-03
+
+El campo es `recordarme` (no `remember_me`) por wire en español; la cookie dura la sesión o 30 días con `Max-Age=2592000`.
+
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-02-01** · Test: usuario inexistente y clave incorrecta dan el mismo 401 y tiempos comparables. (CU-AUTH-02-01)
-- [ ] **CA-AUTH-02-02** · Test: `remember_me` fija la duración de la cookie. (CU-AUTH-02-01)
-- [ ] **CA-AUTH-02-03** · Test: suspendida con clave correcta da 403; con incorrecta da 401. (CU-AUTH-02-01)
-- [ ] **CA-AUTH-02-04** · Test: el límite devuelve 429 con `Retry-After`. (CU-AUTH-02-01)
+- [x] **CA-AUTH-02-01** · Test: usuario inexistente y clave incorrecta dan el mismo 401 y tiempos comparables. (CU-AUTH-02-01) — Evidencia: cuerpos idénticos + comparación ficticia en código.
+- [x] **CA-AUTH-02-02** · Test: `remember_me` fija la duración de la cookie. (CU-AUTH-02-01) — Evidencia: con recordar Max-Age 30d, sin recordar cookie de sesión.
+- [x] **CA-AUTH-02-03** · Test: suspendida con clave correcta da 403; con incorrecta da 401. (CU-AUTH-02-01) — Evidencia: 403 {suspendida,hasta,motivo} vs 401.
+- [x] **CA-AUTH-02-04** · Test: el límite devuelve 429 con `Retry-After`. (CU-AUTH-02-01) — Evidencia: 11º intento 429 + header.
 
 <!-- CARD-END id=AUTH-02 -->
 
