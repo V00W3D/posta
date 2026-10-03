@@ -5186,16 +5186,16 @@ tipo: proceso
 alcance: TFI
 horas: 0.5
 depende_de: [POST-03, INFRA-05]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-09 — Vencimiento de postas
@@ -5224,8 +5224,8 @@ Una posta con regla distinta de `pinned` vence a los 30 días y sale del feed, d
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-09-01** · Test: una posta vencida no aparece en feed, mapa ni búsqueda. (CU-POST-09-01)
-- [ ] **CA-POST-09-02** · Test: `pinned` sigue visible pasados 30 días. (CU-POST-09-01)
+- [x] **CA-POST-09-01** · Test: una posta vencida no aparece en feed, mapa ni búsqueda. (CU-POST-09-01) — Evidencia: vencida ausente en los 3; filtro vigente() único.
+- [x] **CA-POST-09-02** · Test: `pinned` sigue visible pasados 30 días. (CU-POST-09-01) — Evidencia: fija de 31 días visible (fija = expires_at NULL).
 
 <!-- CARD-END id=POST-09 -->
 
