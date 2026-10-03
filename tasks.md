@@ -3431,16 +3431,16 @@ tipo: proceso
 alcance: Ext
 horas: 1
 depende_de: [MAPA-01, INFRA-05]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # MAPA-02 — Reserva y liberación de parcela
@@ -3469,8 +3469,8 @@ La parcela de una cuenta dada de baja queda reservada 30 días y luego se libera
 
 ## Criterios de aceptación
 
-- [ ] **CA-MAPA-02-01** · Test: la celda se libera a los 30 días y no antes. (CU-MAPA-02-01)
-- [ ] **CA-MAPA-02-02** · Test: restaurar la cuenta dentro del plazo conserva la celda. (CU-MAPA-02-01)
+- [x] **CA-MAPA-02-01** · Test: la celda se libera a los 30 días y no antes. (CU-MAPA-02-01) — Evidencia: 1 día intacta (n=0), 31 días liberada (n=1).
+- [x] **CA-MAPA-02-02** · Test: restaurar la cuenta dentro del plazo conserva la celda. (CU-MAPA-02-01) — Evidencia: restaurada en misma celda ocupada.
 
 <!-- CARD-END id=MAPA-02 -->
 
