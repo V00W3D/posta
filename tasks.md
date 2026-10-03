@@ -2036,16 +2036,16 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [AUTH-03]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # AUTH-04 — Rotación de la sesión y detección de robo
@@ -2085,8 +2085,8 @@ El token de sesión rota cada 15 minutos. El token anterior sigue valiendo 30 se
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-04-01** · Test: un token rotado vale durante la gracia. (CU-AUTH-04-01)
-- [ ] **CA-AUTH-04-02** · Test: reuso pasada la gracia revoca la familia entera. (CU-AUTH-04-02)
+- [x] **CA-AUTH-04-01** · Test: un token rotado vale durante la gracia. (CU-AUTH-04-01) — Evidencia: viejo a +10s OK; rotación automática por HTTP emite C2 distinta.
+- [x] **CA-AUTH-04-02** · Test: reuso pasada la gracia revoca la familia entera. (CU-AUTH-04-02) — Evidencia: a +61s revoca; token nuevo también 401.
 
 <!-- CARD-END id=AUTH-04 -->
 
