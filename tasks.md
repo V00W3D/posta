@@ -6407,16 +6407,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [SOC-02, PRIV-02]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # SOC-07 — Seguidores, seguidos y contadores
@@ -6451,9 +6451,13 @@ Listas paginadas y contadores calculados con una consulta agrupada.
 
 1. Excluye cuentas dadas de baja y las bloqueadas por el visor.
 
+## Enmienda 2026-10-03
+
+Rutas reales `/usuarios/:username/seguidores|seguidos|contadores`. Nivel `privado` oculta hasta a seguidores (diseño PRIV-01); el comportamiento "404 a no-seguidor" rige en nivel `seguidores`.
+
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-07-01** · Test: paginación, contador correcto y bloqueados excluidos. (CU-SOC-07-01)
+- [x] **CA-SOC-07-01** · Test: paginación, contador correcto y bloqueados excluidos. (CU-SOC-07-01) — Evidencia: paginado + contadores + bajas/bloqueados fuera + privada 404.
 
 <!-- CARD-END id=SOC-07 -->
 
