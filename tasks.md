@@ -6472,16 +6472,16 @@ tipo: servicio
 alcance: Ext
 horas: 0.5
 depende_de: [POST-20, SOC-02]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # SOC-08 — Filtro «Siguiendo» del feed
@@ -6512,10 +6512,14 @@ Es el filtro `source=following` de la búsqueda de postas: incluye a quienes sig
 
 - Escribir una consulta aparte
 
+## Enmienda 2026-10-03
+
+Parámetro real `origen=siguiendo` (no `source=following`).
+
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-08-01** · Test: solo aparecen postas de quienes sigo, sin silenciados. (CU-SOC-08-01)
-- [ ] **CA-SOC-08-02** · Test: una posta para cercanos aparece solo si estoy en la lista. (CU-SOC-08-01)
+- [x] **CA-SOC-08-01** · Test: solo aparecen postas de quienes sigo, sin silenciados. (CU-SOC-08-01) — Evidencia: solo B, sin C ni D.
+- [x] **CA-SOC-08-02** · Test: una posta para cercanos aparece solo si estoy en la lista. (CU-SOC-08-01) — Evidencia: A la ve, D no.
 
 <!-- CARD-END id=SOC-08 -->
 
