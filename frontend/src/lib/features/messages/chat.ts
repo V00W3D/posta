@@ -15,19 +15,19 @@ export const MENSAJE_AVISO = 800;
 export type Pestana = 'chats' | 'solicitudes';
 
 /** Propósito: la bandeja filtra por nombre o último mensaje y separa solicitudes. */
-export const filtrarBandeja = (items: Conversacion[], texto: string, pestana: Pestana): Conversacion[] => {
-	const q = texto.trim().toLowerCase();
+export const filtrarBandeja = (items: Conversacion[], text: string, pestana: Pestana): Conversacion[] => {
+	const q = text.trim().toLowerCase();
 	return items.filter((c) => {
 		if (pestana === 'solicitudes' ? !c.solicitud : c.solicitud) return false;
 		if (!q) return true;
-		const nombre = c.con?.username.toLowerCase() ?? '';
+		const name = c.con?.username.toLowerCase() ?? '';
 		const ultimo = c.ultimo_mensaje?.cuerpo.toLowerCase() ?? '';
-		return nombre.includes(q) || ultimo.includes(q);
+		return name.includes(q) || ultimo.includes(q);
 	});
 }
 
 /** Etiqueta del separador de día: Hoy / Ayer / fecha corta es-AR. */
-export const etiquetaDia = (iso: string, ahora: number = Date.now()): string => {
+export const labelDia = (iso: string, ahora: number = Date.now()): string => {
 	const d = new Date(iso);
 	const hoy = new Date(ahora);
 	const inicioHoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime();
@@ -38,23 +38,23 @@ export const etiquetaDia = (iso: string, ahora: number = Date.now()): string => 
 	return d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
 }
 
-const claveDia = (iso: string): string => {
+const keyDia = (iso: string): string => {
 	const d = new Date(iso);
 	return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 }
 
 /** Propósito: agrupa mensajes por día calendario manteniendo el orden. */
-export const agruparPorDia = (msgs: MensajeDirecto[]): { dia: string; items: MensajeDirecto[] }[] => {
-	const grupos: { dia: string; items: MensajeDirecto[] }[] = [];
+export const groupByDay = (msgs: MensajeDirecto[]): { dia: string; items: MensajeDirecto[] }[] => {
+	const groups: { dia: string; items: MensajeDirecto[] }[] = [];
 	for (const m of msgs) {
-		const ultimo = grupos[grupos.length - 1];
-		if (ultimo && claveDia(ultimo.items[0]?.created_at ?? '') === claveDia(m.created_at)) {
+		const ultimo = groups[groups.length - 1];
+		if (ultimo && keyDia(ultimo.items[0]?.created_at ?? '') === keyDia(m.created_at)) {
 			ultimo.items.push(m);
 		} else {
-			grupos.push({ dia: m.created_at, items: [m] });
+			groups.push({ dia: m.created_at, items: [m] });
 		}
 	}
-	return grupos;
+	return groups;
 }
 
 /**
@@ -86,7 +86,7 @@ export const debeBajarAlRecibir = (cercaDelFondo: boolean): boolean => {
 }
 
 /** Propósito: anuncio de cada mensaje con autor y hora (UI-21, aria-label). */
-export const etiquetaMensaje = (mio: boolean, otro: string, hora: string, cuerpo: string): string => {
+export const labelMessage = (mio: boolean, otro: string, hora: string, cuerpo: string): string => {
 	return `${mio ? 'Vos' : otro}, ${hora}: ${cuerpo}`;
 }
 

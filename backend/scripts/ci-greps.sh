@@ -14,23 +14,23 @@ set -eu
 test -z "$(grep -rn --include='*.ts' -E 'v\.(maxLength|minLength|maxValue|minValue)\([0-9]' backend/src frontend/src 2>/dev/null | grep -v '/shared/' | grep -v '\.test\.' | grep -vE 'minLength\(1[,)]' || true)"
 # FUND-03: sin .length contra números de límite (caja/detalle
 # recortan muestra, env es secreto operativo: no validan).
-test -z "$(grep -rn --include='*.ts' -E '\.length\s*(>=?|<=?|===?)\s*(2[0-9]|[3-9][0-9]|[0-9]{3,})\b' backend/src frontend/src 2>/dev/null | grep -v '/shared/' | grep -v '\.test\.' | grep -v 'features/world/caja.ts' | grep -v 'features/postas/detalle.ts' | grep -v 'src/env.ts' || true)"
+test -z "$(grep -rn --include='*.ts' -E '\.length\s*(>=?|<=?|===?)\s*(2[0-9]|[3-9][0-9]|[0-9]{3,})\b' backend/src frontend/src 2>/dev/null | grep -v '/shared/' | grep -v '\.test\.' | grep -v 'features/world/caja.ts' | grep -v 'features/posts/detail.ts' | grep -v 'src/env.ts' || true)"
 test -z "$(grep -rln 'c\.req\.query' backend/src/api backend/src/db.ts backend/src/env.ts backend/src/app.ts 2>/dev/null | grep -v 'api/mount.ts' || true)"
 # (Excepción: api/mount.ts lee la query cruda solo para paginación, que valida
 # a mano con 400+campo vía parseOffset/parseCursor.)
 # FUND-04: nada lee params a mano fuera del handler. Excepción:
-# api/modules/postas/common.ts (guards de propiedad pre-validación que
+# api/modules/posts/common.ts (guards de propiedad pre-validación que
 # resuelven el dueño antes de que corran los vValidator del handler).
-test -z "$(grep -rn --include='*.ts' 'c\.req\.param' backend/src 2>/dev/null | grep -v 'api/modules/postas/common.ts' | grep -v '\.test\.' || true)"
+test -z "$(grep -rn --include='*.ts' 'c\.req\.param' backend/src 2>/dev/null | grep -v 'api/modules/posts/common.ts' | grep -v '\.test\.' || true)"
 # FUND-11: ningún controlador cuenta intentos por su cuenta. Solo
 # pueden anotar el almacén (api/stores/counters.ts), el middleware
 # (api/middleware/limits.ts) y la lógica de auth que afina por
-# identificador (common/recovery/verify vía anotarAsync de limits).
-test -z "$(grep -rn --include='*.ts' -E 'memAnotar|anotarAsync|[^_]anotar\(' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'api/stores/counters.ts' | grep -v 'api/middleware/limits.ts' | grep -v 'api/modules/auth/common.ts' | grep -v 'api/modules/auth/verify.ts' | grep -v 'api/modules/auth/recovery.ts' | grep -v 'api/modules/auth/login.ts' || true)"
+# identificador (common/recovery/verify vía recordAsync de limits).
+test -z "$(grep -rn --include='*.ts' -E 'memCount|memClear|recordAsync|[^_]record\(' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'v\.record(' | grep -v 'api/stores/counters.ts' | grep -v 'api/middleware/limits.ts' | grep -v 'api/modules/auth/common.ts' | grep -v 'api/modules/auth/verify.ts' | grep -v 'api/modules/auth/recovery.ts' | grep -v 'api/modules/auth/login.ts' || true)"
 # POST-12: el cliente no define verbos propios; la tabla única vive
 # en shared (posta-shared). Solo vale re-exportar desde
-# frontend/src/lib/domain/posta.ts. Tampoco hay «me gusta».
-test -z "$(grep -rn --include='*.ts' -E 'VERBOS_POR_CATEGORIA\s*[:=]|TIPOS_ADHESION\s*=' frontend/src 2>/dev/null | grep -v '\.test\.' || true)"
+# frontend/src/lib/domain/post.ts. Tampoco hay «me gusta».
+test -z "$(grep -rn --include='*.ts' -E 'VERBS_BY_CATEGORY\s*[:=]|RESPONSE_TYPES\s*=' frontend/src 2>/dev/null | grep -v '\.test\.' || true)"
 test -z "$(grep -rni --include='*.ts' --include='*.svelte' -E 'me_gusta|me gusta' frontend/src backend/src shared/src 2>/dev/null | grep -v '\.test\.' || true)"
 # PRIV-02: ninguna comparación de visibilidad fuera del predicado único
 # (backend/src/api/visibility.ts). Vale chequear
@@ -39,11 +39,11 @@ test -z "$(grep -rni --include='*.ts' --include='*.svelte' -E 'me_gusta|me gusta
 # variable visibilidad fuera del predicado.
 test -z "$(grep -rn --include='*.ts' -E "=== *'(privado|solo_yo|publica)'|'(privado|solo_yo|publica)' *===" backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'api/visibility.ts' || true)"
 test -z "$(grep -rn --include='*.ts' -E 'visibilidad.{0,40}(===|!==)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'api/visibility.ts' | grep -v 'undefined' || true)"
-# POST-20: ningún listado de postas fuera de buscarPostas. Solo
-# common.ts de postas lista (buscarPostas: SELECT de filas + COUNT); el resto
+# POST-20: ningún listado de posts fuera de searchPosts. Solo
+# common.ts de posts lista (searchPosts: SELECT de filas + COUNT); el resto
 # son accesos por id (detalle, mensajes, resolver, borrar, editar, reportes,
 # moderación, autoria), conteos agregados del mapa (world/common.ts),
 # exportación de datos propios (api/modules/auth/export-data.ts), sugerencias
 # de autocompletado (world/common.ts: título top-4, sin paginado ni conteos)
 # e items de una posta.
-test -z "$(grep -rn --include='*.ts' '\.from(postas)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'api/modules/postas/common.ts' | grep -v 'api/modules/world/common.ts' | grep -v 'api/modules/auth/export-data.ts' | grep -v 'api/modules/admin/common.ts' | grep -v '\.from(postaItems)' || true)"
+test -z "$(grep -rn --include='*.ts' '\.from(posts)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'api/modules/posts/common.ts' | grep -v 'api/modules/world/common.ts' | grep -v 'api/modules/auth/export-data.ts' | grep -v 'api/modules/admin/common.ts' | grep -v '\.from(postItems)' || true)"

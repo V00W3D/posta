@@ -41,10 +41,10 @@ export const listFollowing = defineEndpoint(ListFollowingContract, async (ctx, c
 	} catch {
 		visor = null;
 	}
-	const filas = await listNetwork(String(ctx.params['username']), 'seguidos', visor, page.limit, page.offset);
+	const rows = await listNetwork(String(ctx.params['username']), 'seguidos', visor, page.limit, page.offset);
 	const cont = await countNetwork(String(ctx.params['username']), visor);
 	// Mismos headers que el paginado() viejo: total más si queda más.
 	c.header('X-Total-Count', String(cont.seguidos));
 	c.header('X-Has-More', String(page.offset + page.limit < Number(cont.seguidos)));
-	return filas;
+	return rows;
 });

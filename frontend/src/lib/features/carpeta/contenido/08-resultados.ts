@@ -6,7 +6,7 @@ import { METRICAS } from './metricas';
 export const SECCION_RESULTADOS: Seccion = {
 	id: 'resultados',
 	numero: '8',
-	titulo: 'Resultados',
+	title: 'Resultados',
 	bloques: [
 		{
 			tipo: 'parrafo',
@@ -17,7 +17,7 @@ export const SECCION_RESULTADOS: Seccion = {
 			id: 'objetivos-verificados',
 			cabeza: ['Objetivo', 'Evidencia', 'Estado'],
 			leyenda: 'Objetivos verificados.',
-			filas: [
+			rows: [
 				[
 					'OE-01 API con auth y CRUD',
 					`${METRICAS.endpoints} endpoints Hono (auth, postas, admin, salud, OpenAPI)`,
@@ -50,7 +50,7 @@ export const SECCION_RESULTADOS: Seccion = {
 		{
 			id: 'riesgos-futuro',
 			numero: '8.1',
-			titulo: 'Riesgos, limitaciones y trabajo futuro',
+			title: 'Riesgos, limitaciones y trabajo futuro',
 			bloques: [
 				{
 					tipo: 'lista',

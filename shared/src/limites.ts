@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Declarar los límites de postas, mensajes, cuenta, atributos, grupos, categorías, reportes, búsqueda y paginación como fuente única.
 // DEFINED: POST_LIMITS, MESSAGE_LIMITS, ACCOUNT_LIMITS, ATTRIBUTE_LIMITS, GROUP_LIMITS, CATEGORY_LIMITS, REPORT_LIMITS, SEARCH_LIMITS, PAGINATION_LIMITS.
 
-// Fuente única: antes vivían duplicados en frontend/src/lib/domain/posta.ts
+// Fuente única: antes vivían duplicados en frontend/src/lib/domain/post.ts
 // (POST_LIMITS, MESSAGE_LIMITS), hardcodeados en los esquemas valibot del
 // backend (3/30/160/500/20), en backend/src/modules/world/{atributos,service}.ts,
 // en grupos/service.ts (80/160), categorias.ts (2/40/60), reportes.ts (200),
@@ -13,7 +13,7 @@
 
 /** Límites del dominio (backend: CHECK + valibot; frontend: atributos HTML). */
 export const POST_LIMITS = {
-	titulo: { min: 3, max: 120 },
+	title: { min: 3, max: 120 },
 	cuerpo: { max: 2000 },
 	lat: { min: -90, max: 90 },
 	lng: { min: -180, max: 180 }
@@ -22,7 +22,7 @@ export const POST_LIMITS = {
 /** Límites del chat (backend: valibot; encuentro 1–200 cada campo). */
 export const MESSAGE_LIMITS = {
 	cuerpo: { min: 1, max: 1000 },
-	encuentro: { min: 1, max: 200 }
+	meetup: { min: 1, max: 200 }
 } as const;
 
 /** Límites de la cuenta (register, login, foto y bio del perfil). */
@@ -35,7 +35,7 @@ export const ACCOUNT_LIMITS = {
 	foto: { max: 500 },
 	nombre: { min: 1, max: 100 },
 	apellidos: { min: 1, max: 10 },
-	segundosNombres: { max: 10 }
+	segundosNames: { max: 10 }
 } as const;
 
 /** Límites de los atributos libres del perfil (PUT /cuenta/atributos). */

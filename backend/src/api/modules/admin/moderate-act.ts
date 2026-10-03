@@ -71,13 +71,13 @@ export const moderateAct = defineEndpoint(ModerateActContract, async (ctx, c) =>
 			message: 'Datos inválidos: objeto desconocido',
 			cause: { field: 'objeto_tipo' }
 		});
-	const accion = normalizeAction(body.accion);
-	if (!isModAction(accion))
+	const action = normalizeAction(body.accion);
+	if (!isModAction(action))
 		throw new HTTPException(400, {
 			message: 'Datos inválidos: acción desconocida',
 			cause: { field: 'accion' }
 		});
-	return applyModeration(ctx.user.userId, ipOf(c), body.objeto_tipo, body.objeto_id, accion, {
+	return applyModeration(ctx.user.userId, ipOf(c), body.objeto_tipo, body.objeto_id, action, {
 		motivo: body.motivo,
 		dias: body.dias
 	});

@@ -10,7 +10,7 @@
 	import { goto } from '$app/navigation';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { worldApi } from '$lib/features/world/api';
-	import { postasApi } from '$lib/features/posts/api';
+	import { postsApi } from '$lib/features/posts/api';
 	import { session } from '$lib/stores/session.svelte';
 	import { categorias } from '$lib/stores/categories.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -24,14 +24,14 @@
 	const LIMITE = 20;
 
 	type Quitada = {
-		posta: Post;
+		post: Post;
 		indice: number;
 		timer: ReturnType<typeof setTimeout>;
 	};
 
 	let list: Post[] = $state([]);
-	let cargando = $state(true);
-	let trayendoMas = $state(false);
+	let loading = $state(true);
+	let fetchingMore = $state(false);
 	let hayMas = $state(true);
 	let listError: string | null = $state(null);
 	let category = $state('todas');
@@ -47,7 +47,7 @@
 		if (!session.getCargando() && !sessionReady) {
 			sessionReady = true;
 			if (session.getAutenticado()) void cargar(true);
-			else cargando = false;
+			else loading = false;
 		}
 	});
 
@@ -62,9 +62,9 @@
 	const cargar = async (desdeCero = false) => {
 		const offset = desdeCero ? 0 : list.length;
 		if (desdeCero) {
-			cargando = true;
+			loading = true;
 			listError = null;
-		} else trayendoMas = true;
+		} else fetchingMore = true;
 		try {
 			const lote = await worldApi.guardados(LIMITE, offset);
 			list = desdeCero ? lote : [...list, ...lote];
@@ -72,8 +72,8 @@
 		} catch {
 			listError = ERRORES.carga;
 		} finally {
-			cargando = false;
-			trayendoMas = false;
+			loading = false;
+			fetchingMore = false;
 		}
 	}
 
@@ -84,16 +84,16 @@
 		if (indice < 0) return;
 		list = resto;
 		const timer = setTimeout(() => {
-			quitadas = quitadas.filter((q) => q.posta.id !== p.id);
+			quitadas = quitadas.filter((q) => q.post.id !== p.id);
 		}, DESHACER_MS);
-		quitadas = [...quitadas.filter((q) => q.posta.id !== p.id), { posta: p, indice, timer }];
+		quitadas = [...quitadas.filter((q) => q.post.id !== p.id), { post: p, indice, timer }];
 	}
 
 	// Propósito: Quitar visible de cada papelito; desguarda en el servidor
 	// y registra la ventana de Deshacer.
 	const quitar = async (p: Post) => {
 		try {
-			await postasApi.desguardar(p.id);
+			await postsApi.desguardar(p.id);
 			registrarQuitada({ ...p, guardada: false });
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : caida('quitar'));
@@ -109,13 +109,13 @@
 	// Propósito: Deshacer vuelve a guardar en el servidor y repone la
 	// card en su posición original de la lista.
 	const deshacer = async (id: string) => {
-		const q = quitadas.find((x) => x.posta.id === id);
+		const q = quitadas.find((x) => x.post.id === id);
 		if (!q) return;
 		clearTimeout(q.timer);
-		quitadas = quitadas.filter((x) => x.posta.id !== id);
+		quitadas = quitadas.filter((x) => x.post.id !== id);
 		try {
-			await postasApi.guardar(id);
-			const repuesta = { ...q.posta, guardada: true };
+			await postsApi.guardar(id);
+			const repuesta = { ...q.post, guardada: true };
 			list = reponerEnIndice(list, repuesta, q.indice);
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : caida('deshacer'));
@@ -128,7 +128,7 @@
 		void categorias.load();
 		observador = new IntersectionObserver(
 			(entradas) => {
-				if (entradas[0]?.isIntersecting && hayMas && !cargando && !trayendoMas && !listError) {
+				if (entradas[0]?.isIntersecting && hayMas && !loading && !fetchingMore && !listError) {
 					void cargar(false);
 				}
 			},
@@ -155,7 +155,7 @@
 			<div data-cabecera-contenido class="rounded-none border-2 border-ink-700 bg-paper p-4">
 				<div class="flex flex-wrap items-center gap-3">
 					<h1 class="font-display text-lg font-bold text-ink-900">
-						GUARDADOS{#if session.getAutenticado() && !cargando} ({list.length}{hayMas ? '+' : ''}){/if}
+						GUARDADOS{#if session.getAutenticado() && !loading} ({list.length}{hayMas ? '+' : ''}){/if}
 					</h1>
 					<div class="mx-auto flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Filtrar por categoría">
 						<button
@@ -190,30 +190,30 @@
 				</div>
 			</div>
 
-			{#if !session.getAutenticado() && !cargando}
+			{#if !session.getAutenticado() && !loading}
 				<EstadoVista
 					cargando={false}
 					error={null}
 					vacio={true}
-					tituloVacio="Todavía no guardaste nada"
-					textoVacio="Guardá papelitos para encontrarlos después."
+					titleVacio="Todavía no guardaste nada"
+					textVacio="Guardá papelitos para encontrarlos después."
 					ilustracion="marcador"
-					etiquetaAccionVacio="Iniciar sesión"
-					onaccionVacio={() => goto('/login')}
+					etiquetaActionVacio="Iniciar sesión"
+					onactionVacio={() => goto('/login')}
 				>
 					<div></div>
 				</EstadoVista>
 			{:else}
 				<EstadoVista
-					cargando={cargando}
+					cargando={loading}
 					error={listError ?? null}
 					vacio={visibles.length === 0}
-					tituloVacio="Todavía no guardaste nada"
-					textoVacio="Guardá papelitos para encontrarlos después."
+					titleVacio="Todavía no guardaste nada"
+					textVacio="Guardá papelitos para encontrarlos después."
 					ilustracion="marcador"
-					etiquetaAccionVacio="Ir al feed"
+					etiquetaActionVacio="Ir al feed"
 					onreintentar={() => cargar(true)}
-					onaccionVacio={() => goto('/feed')}
+					onactionVacio={() => goto('/feed')}
 				>
 					<div class="flex flex-col gap-4 lg:flex-row lg:items-start">
 						<!-- CC: rejilla de papelitos, 2 columnas -->
@@ -223,14 +223,14 @@
 									<div class="rounded-none border-2 border-ink-300 bg-ink-100 p-4" aria-label="Papelito no disponible">
 										<p class="text-body font-semibold text-ink-500">Este papelito ya no está</p>
 										<Button variant="ghost" onclick={() => void quitar(p)}>
-											<Icon nombre="BookmarkX" /> Quitar
+											<Icon name="BookmarkX" /> Quitar
 										</Button>
 									</div>
 								{:else}
 									<div class="dis07-tarjeta">
-										<FeedCard posta={{ ...p, guardada: true }} onresolver={() => cargar(true)} onguardar={() => trasGuardar(p)} />
+										<FeedCard post={{ ...p, guardada: true }} onresolver={() => cargar(true)} onguardar={() => trasGuardar(p)} />
 										<Button variant="ghost" onclick={() => void quitar(p)} aria-label="Quitar «{p.titulo}» de guardados">
-											<Icon nombre="BookmarkX" /> Quitar
+											<Icon name="BookmarkX" /> Quitar
 										</Button>
 									</div>
 								{/if}
@@ -263,9 +263,9 @@
 								type="button"
 								class="min-h-[44px] cursor-pointer px-4 py-3 font-semibold text-ink-600 underline underline-offset-4 hover:text-brand"
 								onclick={() => cargar(false)}
-								disabled={trayendoMas}
+								disabled={fetchingMore}
 							>
-								{trayendoMas ? 'Trayendo…' : 'Ver más'}
+								{fetchingMore ? 'Trayendo…' : 'Ver más'}
 							</button>
 						{:else}
 							<p>Ya viste todo por hoy</p>
@@ -279,13 +279,13 @@
 	<!-- Aviso de quitada con Deshacer (5 s) -->
 	{#if quitadas.length > 0}
 		<div class="pointer-events-none fixed inset-x-0 bottom-4 z-toast flex flex-col items-center gap-2" role="status" aria-live="polite">
-			{#each quitadas as q (q.posta.id)}
+			{#each quitadas as q (q.post.id)}
 				<div class="pointer-events-auto flex min-h-[44px] items-center gap-3 rounded-none border-2 border-ink-900 bg-ink-900 px-4 py-2 text-body text-paper">
-					<span>Quitada «{q.posta.titulo}»</span>
+					<span>Quitada «{q.post.titulo}»</span>
 					<button
 						type="button"
 						class="min-h-[44px] cursor-pointer px-2 font-bold underline underline-offset-4"
-						onclick={() => void deshacer(q.posta.id)}
+						onclick={() => void deshacer(q.post.id)}
 					>
 						Deshacer
 					</button>

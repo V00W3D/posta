@@ -1,7 +1,7 @@
 <!--
 TYPE: Functional
 ROLE: Alta de posta UI-09 en ruta propia
-RESPONSIBILITY: Pide sesión y monta el editor en modo crear con borrador local
+RESPONSIBILITY: Pide sesión y monta el editor en mode crear con borrador local
 MAIN OPERATION: Redirige a /login?redirect=/postas/nueva sin sesión
 -->
 <script lang="ts">
@@ -13,11 +13,11 @@ MAIN OPERATION: Redirige a /login?redirect=/postas/nueva sin sesión
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import PostaEditorPagina from '$lib/features/posts/PostaEditorPagina.svelte';
-	import { claveBorrador } from '$lib/features/posts/borrador';
+	import PostEditorPage from '$lib/features/posts/PostEditorPage.svelte';
+	import { keyBorrador } from '$lib/features/posts/borrador';
 	import { session } from '$lib/stores/session.svelte';
 
-	const BORRADOR = claveBorrador('crear');
+	const BORRADOR = keyBorrador('crear');
 	let listo = $state(false);
 
 	// Propósito: solo con sesión; el visitante va a login y vuelve acá.
@@ -29,5 +29,5 @@ MAIN OPERATION: Redirige a /login?redirect=/postas/nueva sin sesión
 </script>
 
 {#if listo}
-	<PostaEditorPagina modo="crear" borradorKey={BORRADOR} />
+	<PostEditorPage mode="crear" borradorKey={BORRADOR} />
 {/if}

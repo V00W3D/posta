@@ -1,6 +1,6 @@
 <script lang="ts">
 	/**
-	 * @component PostaPapel
+	 * @component PostPaper
 	 * @description Envoltorio papelito de la posta: giro leve determinista
 	 *              por id (±2°, anulado con reduced-motion), pin/chincheta
 	 *              arriba con el acento de la categoría, recorte de borde

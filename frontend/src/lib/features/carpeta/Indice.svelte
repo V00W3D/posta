@@ -19,13 +19,13 @@ MAIN OPERATION: Renderizar índice con puntos guía y target-counter para págin
 	<ol>
 		{#each secciones as s (s.id)}
 			<li>
-				<a href="#{s.id}"><span>{s.numero}. {s.titulo}</span><span class="doc-puntos"></span></a>
+				<a href="#{s.id}"><span>{s.numero}. {s.title}</span><span class="doc-puntos"></span></a>
 				{#if s.subsecciones}
 					<ol>
 						{#each s.subsecciones as sub (sub.id)}
 							<li>
 								<a href="#{sub.id}"
-									><span>{sub.numero} {sub.titulo}</span><span class="doc-puntos"></span></a
+									><span>{sub.numero} {sub.title}</span><span class="doc-puntos"></span></a
 								>
 							</li>
 						{/each}

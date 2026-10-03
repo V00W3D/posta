@@ -6,7 +6,7 @@ import type { Seccion } from './tipos';
 export const SECCION_REFERENCIAS: Seccion = {
 	id: 'referencias',
 	numero: '9',
-	titulo: 'Referencias',
+	title: 'Referencias',
 	bloques: [
 		{
 			tipo: 'lista',

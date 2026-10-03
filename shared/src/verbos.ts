@@ -4,7 +4,7 @@
 // DEFINED: ADHESION_TYPES, VERBS_BY_CATEGORY, VERB_LABELS, isCategoryVerb, verbsOf, isAdhesionAmount.
 
 /** Los 13 verbos válidos (POST /postas/:id/adherir). Sin like genérico a propósito. */
-export const ADHESION_TYPES = [
+export const RESPONSE_TYPES = [
 	'me_sumo',
 	'voy',
 	'confirmo',
@@ -20,10 +20,10 @@ export const ADHESION_TYPES = [
 	'preguntar'
 ] as const;
 
-export type AdhesionType = (typeof ADHESION_TYPES)[number];
+export type ResponseType = (typeof RESPONSE_TYPES)[number];
 
 /** Etiqueta en español de cada verbo (botón de adhesión). */
-export const VERB_LABELS: Record<AdhesionType, string> = {
+export const VERB_LABELS: Record<ResponseType, string> = {
 	me_sumo: 'Me sumo',
 	voy: 'Voy',
 	confirmo: 'Confirmar',
@@ -40,7 +40,7 @@ export const VERB_LABELS: Record<AdhesionType, string> = {
 };
 
 /** Tabla única categoría → verbos. Backend y frontend la usan; nadie la duplica. */
-export const VERBS_BY_CATEGORY: Record<string, readonly AdhesionType[]> = {
+export const VERBS_BY_CATEGORY: Record<string, readonly ResponseType[]> = {
 	venta_oferta: ['interesa', 'ofrecer', 'preguntar'],
 	objetos_perdidos: ['lo_vi', 'lo_tengo', 'difundir'],
 	alerta_reporte: ['confirmo', 'ya_paso', 'difundir'],
@@ -51,22 +51,22 @@ export const VERBS_BY_CATEGORY: Record<string, readonly AdhesionType[]> = {
 };
 
 /** Verbos de una categoría (vacío si la categoría es desconocida). */
-export const verbsOf = (categoria: string): readonly AdhesionType[] => {
-	return VERBS_BY_CATEGORY[categoria] ?? [];
+export const verbsOf = (category: string): readonly ResponseType[] => {
+	return VERBS_BY_CATEGORY[category] ?? [];
 }
 
 /** true si el verbo vale para esa categoría. */
-export const isCategoryVerb = (categoria: string, tipo: unknown): tipo is AdhesionType => {
-	return typeof tipo === 'string' && (verbsOf(categoria) as readonly string[]).includes(tipo);
+export const isCategoryVerb = (category: string, type: unknown): type is ResponseType => {
+	return typeof type === 'string' && (verbsOf(category) as readonly string[]).includes(type);
 }
 
 /** true si el valor es un verbo conocido (de cualquier categoría). */
-export const isAdhesionType = (t: unknown): t is AdhesionType => {
-	return typeof t === 'string' && (ADHESION_TYPES as readonly string[]).includes(t);
+export const isResponseType = (t: unknown): t is ResponseType => {
+	return typeof t === 'string' && (RESPONSE_TYPES as readonly string[]).includes(t);
 }
 
 /** true si el monto es decimal positivo de hasta 2 decimales (solo `ofrecer`). */
-export const isAdhesionAmount = (monto: unknown): boolean => {
+export const isResponseAmount = (monto: unknown): boolean => {
 	if (monto === undefined || monto === null) return true;
 	const s = String(monto).trim();
 	if (!/^\d+(\.\d{1,2})?$/.test(s)) return false;

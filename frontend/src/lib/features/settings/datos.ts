@@ -7,8 +7,8 @@
 export const AVISO_COPIA_DIARIA = 'Podés pedir una copia por día.';
 
 /** Propósito: la baja solo se habilita con clave no vacía y BAJA exacto. */
-export const puedeDarDeBaja = (clave: string, texto: string): boolean => {
-	return clave.trim().length > 0 && texto.trim() === 'BAJA';
+export const puedeDarDeBaja = (key: string, text: string): boolean => {
+	return key.trim().length > 0 && text.trim() === 'BAJA';
 }
 
 /** Propósito: un 429 al pedir la copia es el límite diario, no un error genérico. */

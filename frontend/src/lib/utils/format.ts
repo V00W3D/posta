@@ -60,8 +60,8 @@ export const formatoFechaSeguro = (
  * @param texto - Texto libre del campo "cuándo" (ej. "Mañana 18 h").
  * @returns true si hay referencia de día y algún número de hora.
  */
-export const tieneFechaHoraMinima = (texto: string): boolean => {
-	const v = texto.toLowerCase().trim();
+export const tieneFechaHoraMinima = (text: string): boolean => {
+	const v = text.toLowerCase().trim();
 	if (!v) return false;
 	const dia =
 		/hoy|mañana|pasado|lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado|domingo|\d{1,2}\/\d{1,2}|\d{1,2}-\d{1,2}|\d{4}-\d{2}-\d{2}/.test(

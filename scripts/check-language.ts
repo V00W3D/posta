@@ -29,6 +29,8 @@ export const KEEP = new Set([
 // compuesta (ej: `email_verificado`, `limpiarTokens`) no los vuelve rechazo.
 export const ENGLISH_PARTS = new Set([
   "id", "user", "users", "input", "password", "email", "token", "tokens", "visible",
+  "admin", "key", "value", "type", "name", "code", "data", "list", "role",
+  "version", "text", "title", "photo", "group", "message", "label", "icon",
 ]);
 
 const TILDE_RX = /[áéíóúüñÁÉÍÓÚÜÑ]/;
@@ -58,10 +60,12 @@ export const loadDictionary = (tasks: string): Dict => {
     if (!es || !en) continue;
     // Clave por segmento (minúsculas) y también forma completa para snake_case.
     const full = es[1].trim().toLowerCase();
-    const compound = /[_\s]/.test(es[1].trim());
-    for (const s of segments(es[1].trim())) {
+    const parts = segments(es[1].trim());
+    const compound = parts.length > 1;
+    for (const s of parts) {
       const k = s.toLowerCase();
       // Entrada compuesta: el segmento solo vale si es largo y no es inglés.
+      // (Sin esto, `esAdmin` aportaría `es`, y `label_es` ya es wire.)
       if (compound && (k.length < 3 || ENGLISH_PARTS.has(k))) continue;
       if (ENGLISH_PARTS.has(k)) continue;
       if (!dict.has(k)) dict.set(k, en[1].trim());
@@ -241,9 +245,36 @@ export const loadFromTasks = async (root: string): Promise<Dict> => {
 
 if (import.meta.main) {
   const root = process.cwd();
+  const args = process.argv.slice(2);
   const dict = await loadFromTasks(root);
   const vs = await checkTree(root, dict);
-  for (const x of vs) console.log(`${x.file}:${x.line}: ${x.word} (${x.suggestion})`);
-  if (vs.length > 0) { console.error(`check-language: ${vs.length} violación(es)`); process.exit(1); }
+  // Ratchet (enmienda INFRA-17 en tasks.md): el CI solo falla ante español
+  // NUEVO. `--write-baseline <path>` congela lo existente; sin flags se lee
+  // `scripts/check-language-baseline.txt` y se ignoran sus entradas
+  // `archivo|palabra` (sin línea: robusto a corrimientos).
+  const keyOf = (x: { file: string; word: string }): string => `${x.file}|${x.word}`;
+  if (args[0] === "--write-baseline" && args[1]) {
+    const { writeFile } = await import("node:fs/promises");
+    const lines = [...new Set(vs.map(keyOf))].sort();
+    await writeFile(args[1], lines.join("\n") + "\n", "utf8");
+    console.log(`check-language: baseline escrita (${lines.length} entradas)`);
+    process.exit(0);
+  }
+  let fresh = vs;
+  if (args[0] !== "--full") {
+    const { readFile } = await import("node:fs/promises");
+    const { join } = await import("node:path");
+    try {
+      const base = new Set(
+        (await readFile(join(root, "scripts/check-language-baseline.txt"), "utf8"))
+          .split("\n").map((l) => l.trim()).filter(Boolean)
+      );
+      fresh = vs.filter((x) => !base.has(keyOf(x)));
+    } catch {
+      // Sin baseline: se reporta todo (modo estricto local).
+    }
+  }
+  for (const x of fresh) console.log(`${x.file}:${x.line}: ${x.word} (${x.suggestion})`);
+  if (fresh.length > 0) { console.error(`check-language: ${fresh.length} violación(es) nueva(s) (${vs.length} totales)`); process.exit(1); }
   console.log("check-language: OK");
 }

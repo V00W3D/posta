@@ -55,7 +55,7 @@ export const runInvite = async (slug: string, actorId: string, rawUsername: stri
 	try {
 		const { notify } = await import('../social/common.ts');
 		const f = await orm().select({ id: users.id }).from(users).where(sql`lower(${users.username}) = lower(${username})`).limit(1);
-		if (f[0]) await notify({ destinatario: f[0].id, type: 'invitacion_grupo', actor: actorId, objetoTipo: 'grupo', objetoId: slug, agrupaClave: `invitacion:${groupId}:${f[0].id}` });
+		if (f[0]) await notify({ destinatario: f[0].id, type: 'invitacion_grupo', actor: actorId, objectType: 'grupo', objectId: slug, agrupaKey: `invitacion:${groupId}:${f[0].id}` });
 	} catch { /* la invitación ya quedó */ }
 	return { ok: true };
 };

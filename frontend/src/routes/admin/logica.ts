@@ -73,7 +73,7 @@ const REPORT_LABELS: Record<AccionReporte, string> = {
 };
 
 /** Propósito: etiqueta visible de cada acción de moderación de reportes. */
-export const etiquetaAccionReporte = (action: AccionReporte): string => {
+export const labelAccionReporte = (action: AccionReporte): string => {
 	return REPORT_LABELS[action];
 }
 
@@ -81,7 +81,7 @@ export const etiquetaAccionReporte = (action: AccionReporte): string => {
  * Propósito: dice si la acción pide motivo obligatorio (toda acción
  * destructiva; sin motivo no se envía — CU-UI-29-01 alternativo).
  */
-export const accionRequiereMotivo = (action: AccionReporte): boolean => {
+export const actionRequiereMotivo = (action: AccionReporte): boolean => {
 	return action !== 'descartar' && action !== 'restaurar';
 }
 

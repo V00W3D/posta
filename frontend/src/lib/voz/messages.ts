@@ -19,7 +19,7 @@ export const VACIOS = {
 	guardados: { titulo: 'Todavía no guardaste nada', texto: 'Tocá el marcador en una posta y la ves acá.' },
 	privado: { titulo: 'Esto es privado', texto: 'No podés ver esto con tu cuenta actual.' }
 } as const;
-export type ClaveVacio = keyof typeof VACIOS;
+export type KeyVacio = keyof typeof VACIOS;
 export const ERRORES = { red: ERROR_RED, carga: ERROR_CARGA, zonaMapa: ERROR_ZONA_MAPA, noEncontrado: VACIO_404 } as const;
 /** Error genérico de red del cliente HTTP: sin tecnicismos, con voseo. */
 export const ERROR_SERVIDOR = 'No se pudo conectar con el servidor';

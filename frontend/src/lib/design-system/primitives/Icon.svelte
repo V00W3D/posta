@@ -1,14 +1,14 @@
 <!--
 TYPE: Functional
 ROLE: Único punto de acceso a iconos Lucide de la interfaz
-RESPONSIBILITY: Resolver un nombre de icono al SVG Lucide con trazo 1.75 y currentColor
+RESPONSIBILITY: Resolver un name de icono al SVG Lucide con trazo 1.75 y currentColor
 MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesible que corresponda
 -->
 <script lang="ts" module>
 	/**
 	 * @module Icon — nombres válidos de icono (vocabulario DIS-05).
 	 */
-	export const NOMBRES_ICONO = [
+	export const NAMES_ICONO = [
 		'Check', 'X', 'Ellipsis',
 		'ChevronDown', 'ChevronLeft', 'ChevronRight',
 		'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowBigUp',
@@ -27,7 +27,7 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		'LoaderCircle', 'House', 'Dices', 'Maximize'
 	] as const;
 
-	export type IconName = (typeof NOMBRES_ICONO)[number];
+	export type IconName = (typeof NAMES_ICONO)[number];
 </script>
 <script lang="ts">
 	/**
@@ -36,7 +36,7 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 	 *              color currentColor, tamaños 16/20/24. Ningún otro
 	 *              componente importa Lucide directamente (salvo Shell).
 	 *
-	 * @prop {string} nombre - Nombre del icono en la tabla de equivalencias.
+	 * @prop {string} name - Nombre del icono en la tabla de equivalencias.
 	 * @prop {16|20|24} tamano - Tamaño en px.
 	 * @prop {string} etiqueta - Si comunica sin texto, aria-label.
 	 */
@@ -159,7 +159,7 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 	} as const;
 
 	type Props = {
-		nombre: IconName;
+		name: IconName;
 		tamano?: 16 | 20 | 24;
 		etiqueta?: string;
 		decorativo?: boolean;
@@ -167,11 +167,11 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		gira?: boolean;
 	};
 
-	let { nombre, tamano = 16, etiqueta, decorativo, clase = '', gira = false }: Props = $props();
+	let { name, tamano = 16, etiqueta, decorativo, clase = '', gira = false }: Props = $props();
 
 	// Propósito: el icono comunica solo si lleva etiqueta; sin texto visible
 	// nunca queda sin nombre accesible. Si falla, no se dibuja nada.
-	let Comp = $derived(MAPA[nombre]);
+	let Comp = $derived(MAPA[name]);
 	let soloAdorno = $derived(decorativo ?? !etiqueta);
 </script>
 

@@ -34,7 +34,7 @@ RESPONSIBILITY: Listar filas de 56 px y avisar hover/selección; sin fetch propi
 <section aria-label="Resultados de la búsqueda" class="w-80 border-r border-ink-300 bg-paper-raised">
 	<div class="flex items-center justify-between gap-2 px-3 py-2">
 		<h2 class="text-body font-semibold">{total === 1 ? '1 resultado' : `${total} resultados`}</h2>
-		<button type="button" aria-label="Quitar búsqueda" title="Quitar búsqueda" class="cursor-pointer rounded px-1.5" onclick={oncerrar}><Icon nombre="X" /></button>
+		<button type="button" aria-label="Quitar búsqueda" title="Quitar búsqueda" class="cursor-pointer rounded px-1.5" onclick={oncerrar}><Icon name="X" /></button>
 	</div>
 	{#if sinResultados}
 		<div class="flex flex-col items-center gap-2 px-4 py-6 text-center" role="status">
@@ -58,7 +58,7 @@ RESPONSIBILITY: Listar filas de 56 px y avisar hover/selección; sin fetch propi
 						{#if r.foto_url}
 							<img src={r.foto_url} alt="" class="h-8 w-8 rounded-full object-cover" loading="lazy" />
 						{:else}
-							<span aria-hidden="true" class="flex h-8 w-8 items-center justify-center rounded-full bg-paper text-body"><Icon nombre="User" /></span>
+							<span aria-hidden="true" class="flex h-8 w-8 items-center justify-center rounded-full bg-paper text-body"><Icon name="User" /></span>
 						{/if}
 						<span class="min-w-0 flex-1">
 							<span class="block truncate font-bold">{r.ocupante}</span>

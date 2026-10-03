@@ -40,7 +40,7 @@ export const RegisterInput = v.object({
 	password: PasswordSchema,
 	first_name: str(ACCOUNT_LIMITS.nombre.min, ACCOUNT_LIMITS.nombre.max, 'el nombre mide 1 a 100 caracteres'),
 	middle_names: v.optional(
-		v.pipe(v.array(v.string()), v.maxLength(ACCOUNT_LIMITS.segundosNombres.max, 'como mucho 10 segundos names')),
+		v.pipe(v.array(v.string()), v.maxLength(ACCOUNT_LIMITS.segundosNames.max, 'como mucho 10 segundos names')),
 		[]
 	),
 	last_names: v.pipe(
@@ -165,7 +165,7 @@ export const registerWithSession = defineEndpoint(RegisterWithSessionContract, a
 		body: {
 			user_id: out.userId,
 			username: out.username,
-			tipo_cuenta: out.tipoCuenta,
+			tipo_cuenta: out.accountType,
 			rol: out.rol,
 			terminos_aceptados: out.termsAccepted,
 			terminos_version: out.terminosVersion

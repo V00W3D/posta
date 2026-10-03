@@ -85,7 +85,7 @@ export const sessionMe = defineEndpoint(SessionMeContract, async (ctx) => {
 		.select({
 			userId: users.id,
 			username: users.username,
-			tipoCuenta: users.accountType,
+			accountType: users.accountType,
 			rol: roles.name,
 			emailVerifiedAt: users.vemail,
 			terminosVersion: users.termsVersion
@@ -99,7 +99,7 @@ export const sessionMe = defineEndpoint(SessionMeContract, async (ctx) => {
 	return {
 		user_id: row.userId,
 		username: row.username,
-		tipo_cuenta: row.tipoCuenta,
+		tipo_cuenta: row.accountType,
 		rol: row.rol,
 		email_verificado: row.emailVerifiedAt != null,
 		terminos_aceptados: row.terminosVersion === LEGAL_VERSION,

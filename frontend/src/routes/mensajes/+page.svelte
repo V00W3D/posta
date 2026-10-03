@@ -16,10 +16,10 @@
 	import { mensajesApi, type Conversacion, type MensajeDirecto } from '$lib/features/messages/api';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import {
-		agruparPorDia,
+		groupByDay,
 		debeBajarAlRecibir,
-		etiquetaDia,
-		etiquetaMensaje,
+		labelDia,
+		labelMessage,
 		filtrarBandeja,
 		horaCorta,
 		MENSAJE_AVISO,
@@ -29,42 +29,42 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 
-	let convs = $state<Conversacion[]>([]);
-	let cargando = $state(true);
+	let conversations = $state<Conversacion[]>([]);
+	let loading = $state(true);
 	let falloCarga = $state(false);
 	let activa = $state<string | null>(null);
-	let msgs = $state<MensajeDirecto[]>([]);
-	let cargandoHilo = $state(false);
+	let messages = $state<MensajeDirecto[]>([]);
+	let loadingThread = $state(false);
 	let falloHilo = $state(false);
 	let hiloAjeno = $state(false);
-	let cuerpo = $state('');
+	let body = $state('');
 	let enviando = $state(false);
 	let noAcepta = $state(false);
 	let solicitud = $state(false);
-	let solicitadaPorMi = $state(false);
+	let requestedByMe = $state(false);
 	let textoBusqueda = $state('');
-	let pestana = $state<'chats' | 'solicitudes'>('chats');
+	let tab = $state<'chats' | 'solicitudes'>('chats');
 	let menuAbierto = $state(false);
 	let nuevoAbierto = $state(false);
 	let nuevoPara = $state('');
 	let nuevoTexto = $state('');
 	let escribiendo = $state(false);
 	let sinConexion = $state(false);
-	let fallidos = $state<{ cuerpo: string }[]>([]);
-	let movilEnChat = $state(false);
+	let fallidos = $state<{ body: string }[]>([]);
+	let mobileInChat = $state(false);
 	let hiloEl = $state<HTMLElement | null>(null);
 	let escribiendoTimer: ReturnType<typeof setTimeout> | null = null;
-	let editandoId = $state<string | null>(null);
-	let editandoTexto = $state('');
+	let editingId = $state<string | null>(null);
+	let editingText = $state('');
 
-	let activaConv = $derived(convs.find((c) => c.conversacion_id === activa) ?? null);
+	let activaConv = $derived(conversations.find((c) => c.conversacion_id === activa) ?? null);
 	let otro = $derived(activaConv?.con?.username ?? page.url.searchParams.get('para') ?? '');
-	let visibles = $derived(filtrarBandeja(convs, textoBusqueda, pestana));
-	let nSolicitudes = $derived(convs.filter((c) => c.solicitud).length);
-	let grupos = $derived(agruparPorDia(msgs));
-	let visto = $derived(vistoUltimoPropio(msgs, session.getUserId() ?? ''));
-	let ultimoPropioId = $derived([...msgs].reverse().find((m) => m.author_id === session.getUserId())?.id);
-	let aceptada = $derived(!solicitud || solicitadaPorMi);
+	let visibles = $derived(filtrarBandeja(conversations, textoBusqueda, tab));
+	let nSolicitudes = $derived(conversations.filter((c) => c.solicitud).length);
+	let groups = $derived(groupByDay(messages));
+	let visto = $derived(vistoUltimoPropio(messages, session.getUserId() ?? ''));
+	let ultimoPropioId = $derived([...messages].reverse().find((m) => m.author_id === session.getUserId())?.id);
+	let aceptada = $derived(!solicitud || requestedByMe);
 	let para = $derived(page.url.searchParams.get('para') ?? '');
 
 	// Propósito: decide si el hilo baja solo; si el usuario lee viejos, el scroll queda quieto.
@@ -78,16 +78,16 @@
 		hiloEl?.scrollTo({ top: hiloEl.scrollHeight });
 	}
 
-	const cargarBandeja = async () => {
+	const loadInbox = async () => {
 		falloCarga = false;
 		try {
 			const r = await mensajesApi.bandeja(50);
-			convs = r.conversaciones;
-			if (nSolicitudes > 0 && pestana === 'solicitudes') return;
+			conversations = r.conversaciones;
+			if (nSolicitudes > 0 && tab === 'solicitudes') return;
 		} catch {
-			if (!convs.length) falloCarga = true;
+			if (!conversations.length) falloCarga = true;
 		} finally {
-			cargando = false;
+			loading = false;
 		}
 	}
 
@@ -97,28 +97,28 @@
 		falloHilo = false;
 		hiloAjeno = false;
 		noAcepta = false;
-		cargandoHilo = true;
-		msgs = [];
-		movilEnChat = true;
+		loadingThread = true;
+		messages = [];
+		mobileInChat = true;
 		try {
 			const r = await mensajesApi.chat(id, 50);
-			msgs = r.mensajes;
+			messages = r.mensajes;
 			solicitud = r.solicitud;
-			solicitadaPorMi = r.solicitada_por_mi;
+			requestedByMe = r.solicitada_por_mi;
 			void mensajesApi.marcarLeido(id).catch(() => {});
-			void cargarBandeja();
+			void loadInbox();
 			void bajar();
 		} catch (e) {
 			if (esApiError(e) && e.status === 404) hiloAjeno = true;
 			else falloHilo = true;
 		} finally {
-			cargandoHilo = false;
+			loadingThread = false;
 		}
 	}
 
 	// Propósito: envía al chat activo o inicia uno desde ?para=/Nuevo; el texto se conserva si falla.
-	const enviar = async () => {
-		const texto = cuerpo.trim();
+	const send = async () => {
+		const texto = body.trim();
 		if (!texto || enviando) return;
 		if (!otro) return;
 		enviando = true;
@@ -126,9 +126,9 @@
 		const bajarSi = cercaDelFondo();
 		try {
 			const r = await mensajesApi.enviar(otro, texto);
-			cuerpo = '';
+			body = '';
 			if (!activa) {
-				await cargarBandeja();
+				await loadInbox();
 				await abrir(r.conversacion_id);
 			} else {
 				await abrir(activa);
@@ -137,7 +137,7 @@
 		} catch (e) {
 			if (esApiError(e) && e.status === 403) noAcepta = true;
 			else {
-				fallidos = [...fallidos, { cuerpo: texto }];
+				fallidos = [...fallidos, { body: texto }];
 				toast.show('error', caida('enviar. Reintentá.'));
 			}
 		} finally {
@@ -149,29 +149,29 @@
 		const f = fallidos[i];
 		if (!f) return;
 		fallidos = fallidos.filter((_, j) => j !== i);
-		cuerpo = f.cuerpo;
-		void enviar();
+		body = f.body;
+		void send();
 	}
 
 	// Propósito: editar/borrar mensajes propios del hilo (SOC-11); ajeno da 404 idéntico.
-	const empezarEdicion = (m: MensajeDirecto) => {
-		editandoId = m.id;
-		editandoTexto = m.cuerpo;
+	const startEditing = (m: MensajeDirecto) => {
+		editingId = m.id;
+		editingText = m.cuerpo;
 	}
 
-	const guardarEdicion = async () => {
-		if (!editandoId || !editandoTexto.trim()) return;
+	const saveEdit = async () => {
+		if (!editingId || !editingText.trim()) return;
 		try {
-			await mensajesApi.editar(editandoId, editandoTexto.trim());
-			editandoId = null;
-			editandoTexto = '';
+			await mensajesApi.editar(editingId, editingText.trim());
+			editingId = null;
+			editingText = '';
 			if (activa) await abrir(activa);
 		} catch {
 			toast.show('error', caida('editar el mensaje.'));
 		}
 	}
 
-	const borrarMensaje = async (id: string) => {
+	const deleteMessage = async (id: string) => {
 		try {
 			await mensajesApi.borrar(id);
 			if (activa) await abrir(activa);
@@ -180,13 +180,13 @@
 		}
 	}
 
-	const aceptar = async () => {
+	const accept = async () => {
 		if (!activa) return;
 		try {
 			await mensajesApi.aceptarSolicitud(activa);
 			solicitud = false;
-			solicitadaPorMi = true;
-			await cargarBandeja();
+			requestedByMe = true;
+			await loadInbox();
 			await tick();
 			document.getElementById('compositor')?.focus();
 		} catch {
@@ -194,60 +194,60 @@
 		}
 	}
 
-	const rechazar = async () => {
+	const reject = async () => {
 		if (!activa) return;
 		try {
 			await mensajesApi.rechazarSolicitud(activa);
 			toast.show('success', 'Solicitud rechazada');
 			activa = null;
-			movilEnChat = false;
-			await cargarBandeja();
+			mobileInChat = false;
+			await loadInbox();
 		} catch {
 			toast.show('error', caida('rechazar'));
 		}
 	}
 
-	const bloquear = async () => {
+	const block = async () => {
 		if (!otro) return;
 		try {
 			await mensajesApi.bloquear(otro);
 			if (activa) await mensajesApi.estado(activa, { oculta: true }).catch(() => {});
 			toast.show('success', 'Cuenta bloqueada');
 			activa = null;
-			movilEnChat = false;
+			mobileInChat = false;
 			menuAbierto = false;
-			await cargarBandeja();
+			await loadInbox();
 		} catch {
 			toast.show('error', caida('bloquear'));
 		}
 	}
 
-	const silenciar = async () => {
+	const mute = async () => {
 		if (!activa) return;
 		try {
 			await mensajesApi.estado(activa, { silenciada: !(activaConv?.silenciada ?? false) });
 			menuAbierto = false;
-			await cargarBandeja();
+			await loadInbox();
 		} catch {
 			toast.show('error', caida('silenciar'));
 		}
 	}
 
-	const borrarConversacion = async () => {
+	const deleteConversation = async () => {
 		if (!activa) return;
 		try {
 			await mensajesApi.estado(activa, { oculta: true });
 			toast.show('success', 'Conversación borrada');
 			activa = null;
-			movilEnChat = false;
+			mobileInChat = false;
 			menuAbierto = false;
-			await cargarBandeja();
+			await loadInbox();
 		} catch {
 			toast.show('error', caida('borrar'));
 		}
 	}
 
-	const crearNuevo = async () => {
+	const createNew = async () => {
 		const dest = nuevoPara.trim().replace(/^@/, '');
 		const texto = nuevoTexto.trim();
 		if (!dest || !texto) return;
@@ -257,7 +257,7 @@
 			nuevoAbierto = false;
 			nuevoPara = '';
 			nuevoTexto = '';
-			await cargarBandeja();
+			await loadInbox();
 			await abrir(r.conversacion_id);
 		} catch (e) {
 			if (esApiError(e) && e.status === 403) toast.show('error', 'No podés enviar mensajes a esta persona.');
@@ -271,7 +271,7 @@
 	const alTeclear = (e: KeyboardEvent) => {
 		if (e.key === 'Enter' && !e.shiftKey) {
 			e.preventDefault();
-			void enviar();
+			void send();
 		}
 	}
 
@@ -286,9 +286,9 @@
 			void goto('/login?redirect=/mensajes');
 			return;
 		}
-		void cargarBandeja();
-		const conv = page.url.searchParams.get('conv');
-		if (conv) void abrir(conv);
+		void loadInbox();
+		const conversation = page.url.searchParams.get('conv');
+		if (conversation) void abrir(conversation);
 		else if (para) {
 			nuevoPara = para;
 			nuevoTexto = '';
@@ -309,12 +309,12 @@
 						if (cid === activa) {
 							const baja = debeBajarAlRecibir(cercaDelFondo());
 							void mensajesApi.chat(cid, 50).then((r) => {
-								msgs = r.mensajes;
+								messages = r.mensajes;
 								void mensajesApi.marcarLeido(cid).catch(() => {});
 								if (baja) void bajar();
 							}).catch(() => {});
 						}
-						void cargarBandeja();
+						void loadInbox();
 					}
 				} catch {
 					// Payload roto se ignora.
@@ -338,27 +338,27 @@
 	{/if}
 	<div class="grid min-h-0 flex-1 gap-2 md:grid-cols-[340px_1fr]">
 		<!-- CI · bandeja -->
-		<section aria-label="Bandeja" class="flex min-h-0 flex-col rounded border border-ink-200 bg-paper-raised" class:hidden={movilEnChat} class:md:flex={true}>
+		<section aria-label="Bandeja" class="flex min-h-0 flex-col rounded border border-ink-200 bg-paper-raised" class:hidden={mobileInChat} class:md:flex={true}>
 			<div class="flex items-center justify-between border-b border-ink-200 px-3 py-2">
 				<h1 class="text-title font-bold">MENSAJES</h1>
-				<Button variant="ghost" size="sm" onclick={() => (nuevoAbierto = true)} aria-label="Nuevo mensaje"><Icon nombre="Pencil" /> Nuevo</Button>
+				<Button variant="ghost" size="sm" onclick={() => (nuevoAbierto = true)} aria-label="Nuevo mensaje"><Icon name="Pencil" /> Nuevo</Button>
 			</div>
 			<div class="border-b border-ink-200 px-3 py-2">
 				<label class="sr-only" for="buscar-chats">Buscar chats</label>
 				<input id="buscar-chats" type="search" placeholder="Buscar…" bind:value={textoBusqueda} class="w-full rounded border border-ink-200 bg-paper px-2 py-1 text-body" />
 				<div role="tablist" aria-label="Chats y solicitudes" class="mt-2 flex gap-1">
-					<button role="tab" aria-selected={pestana === 'chats'} onclick={() => (pestana = 'chats')} class="rounded px-2 py-1 text-body" class:font-bold={pestana === 'chats'}>Chats</button>
-					<button role="tab" aria-selected={pestana === 'solicitudes'} onclick={() => (pestana = 'solicitudes')} class="rounded px-2 py-1 text-body" class:font-bold={pestana === 'solicitudes'}>Solicitudes{#if nSolicitudes > 0} ({nSolicitudes}){/if}</button>
+					<button role="tab" aria-selected={tab === 'chats'} onclick={() => (tab = 'chats')} class="rounded px-2 py-1 text-body" class:font-bold={tab === 'chats'}>Chats</button>
+					<button role="tab" aria-selected={tab === 'solicitudes'} onclick={() => (tab = 'solicitudes')} class="rounded px-2 py-1 text-body" class:font-bold={tab === 'solicitudes'}>Solicitudes{#if nSolicitudes > 0} ({nSolicitudes}){/if}</button>
 				</div>
 			</div>
 			<div class="min-h-0 flex-1 overflow-y-auto">
 				<EstadoVista
-					cargando={cargando}
+					cargando={loading}
 					error={falloCarga ? caida('cargar la bandeja.') : null}
 					vacio={visibles.length === 0}
-					tituloVacio={pestana === 'solicitudes' ? 'Sin solicitudes' : 'Todavía no hablaste con nadie.'}
-					textoVacio={pestana === 'solicitudes' ? 'Cuando alguien nuevo te escriba, aparece acá.' : 'Tocá Nuevo para empezar una conversación.'}
-					onreintentar={() => cargarBandeja()}
+					titleVacio={tab === 'solicitudes' ? 'Sin solicitudes' : 'Todavía no hablaste con nadie.'}
+					textVacio={tab === 'solicitudes' ? 'Cuando alguien nuevo te escriba, aparece acá.' : 'Tocá Nuevo para empezar una conversación.'}
+					onreintentar={() => loadInbox()}
 				>
 					<ul>
 						{#each visibles as c (c.conversacion_id)}
@@ -395,7 +395,7 @@
 		</section>
 
 		<!-- CC · hilo -->
-		<section aria-label="Conversación" class="min-h-0 flex-col rounded border border-ink-200 bg-paper-raised" class:hidden={!movilEnChat} class:flex={true} class:md:flex={true}>
+		<section aria-label="Conversación" class="min-h-0 flex-col rounded border border-ink-200 bg-paper-raised" class:hidden={!mobileInChat} class:flex={true} class:md:flex={true}>
 			{#if !activa && !para}
 				<div class="flex flex-1 items-center justify-center p-6 text-center text-body text-ink-600">
 					<p>Elegí una conversación.</p>
@@ -403,7 +403,7 @@
 			{:else}
 				<!-- AC · cabecera -->
 				<div class="flex items-center gap-2 border-b border-ink-200 px-3 py-2">
-					<button type="button" class="rounded px-2 py-1 md:hidden" aria-label="Volver a la bandeja" onclick={() => (movilEnChat = false)}><Icon nombre="ArrowLeft" /></button>
+					<button type="button" class="rounded px-2 py-1 md:hidden" aria-label="Volver a la bandeja" onclick={() => (mobileInChat = false)}><Icon name="ArrowLeft" /></button>
 					<span aria-hidden="true" class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-soft font-bold text-brand-ink">{otro.slice(0, 1).toUpperCase()}</span>
 					<div class="min-w-0 flex-1">
 						<p class="truncate font-bold text-body">{otro || '…'}</p>
@@ -411,13 +411,13 @@
 					</div>
 					<!-- AD · ⋯ -->
 					<div class="relative">
-						<Button variant="ghost" size="sm" onclick={() => (menuAbierto = !menuAbierto)} aria-label="Opciones del chat" aria-expanded={menuAbierto}><Icon nombre="Ellipsis" /></Button>
+						<Button variant="ghost" size="sm" onclick={() => (menuAbierto = !menuAbierto)} aria-label="Opciones del chat" aria-expanded={menuAbierto}><Icon name="Ellipsis" /></Button>
 						{#if menuAbierto}
 							<ul class="absolute right-0 z-menu w-48 rounded border border-ink-200 bg-paper-raised py-1 shadow">
-								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={silenciar}>{activaConv?.silenciada ? 'Dejar de silenciar' : 'Silenciar chat'}</button></li>
+								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={mute}>{activaConv?.silenciada ? 'Dejar de silenciar' : 'Silenciar chat'}</button></li>
 								<li><a class="block px-3 py-2 text-body hover:bg-paper" href={`/user/${otro}`}>Ver perfil</a></li>
-								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={bloquear}>Bloquear</button></li>
-								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={borrarConversacion}>Borrar conversación</button></li>
+								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={block}>Bloquear</button></li>
+								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={deleteConversation}>Borrar conversación</button></li>
 							</ul>
 						{/if}
 					</div>
@@ -427,9 +427,9 @@
 					<div class="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
 						<p class="font-bold">No encontrado</p>
 						<p class="text-body text-ink-600">Ese chat no existe o no es tuyo.</p>
-						<Button variant="secondary" size="sm" onclick={() => { activa = null; movilEnChat = false; }}>Volver</Button>
+						<Button variant="secondary" size="sm" onclick={() => { activa = null; mobileInChat = false; }}>Volver</Button>
 					</div>
-				{:else if cargandoHilo}
+				{:else if loadingThread}
 					<p class="flex-1 p-4 text-body text-ink-600">Cargando…</p>
 				{:else if falloHilo}
 					<div class="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
@@ -437,29 +437,29 @@
 						<Button variant="secondary" size="sm" onclick={() => activa && abrir(activa)}>Reintentar</Button>
 					</div>
 				{:else}
-					{#if solicitud && !solicitadaPorMi}
+					{#if solicitud && !requestedByMe}
 						<div class="border-b border-ink-200 bg-brand-soft px-3 py-2 text-body">
 							<p>@{otro} no te sigue. ¿Querés hablar con esta persona?</p>
 							<div class="mt-1 flex gap-2">
-								<Button variant="brand" size="sm" onclick={aceptar}>Aceptar</Button>
-								<Button variant="secondary" size="sm" onclick={rechazar}>Rechazar</Button>
-								<Button variant="ghost" size="sm" onclick={bloquear}>Bloquear</Button>
+								<Button variant="brand" size="sm" onclick={accept}>Aceptar</Button>
+								<Button variant="secondary" size="sm" onclick={reject}>Rechazar</Button>
+								<Button variant="ghost" size="sm" onclick={block}>Bloquear</Button>
 							</div>
 						</div>
 					{/if}
 					{#if noAcepta}
-						<p role="alert" class="border-b border-ink-200 px-3 py-2 text-body">No podés enviar mensajes a esta persona.</p>
+						<p role="alert" class="border-b border-ink-200 px-3 py-2 text-body">No podés send mensajes a esta persona.</p>
 					{/if}
 					<div bind:this={hiloEl} role="log" aria-live="polite" aria-label={`Mensajes con ${otro}`} class="min-h-0 flex-1 overflow-y-auto px-3 py-2">
-						{#each grupos as g (g.dia + g.items[0]?.id)}
-							<p class="my-2 text-center text-micro text-ink-600">{etiquetaDia(g.dia)}</p>
+						{#each groups as g (g.dia + g.items[0]?.id)}
+							<p class="my-2 text-center text-micro text-ink-600">{labelDia(g.dia)}</p>
 							<ul class="flex flex-col gap-1">
 								{#each g.items as m (m.id)}
 									{@const mio = m.author_id === session.getUserId()}
 									<li class="flex" class:justify-end={mio} class:justify-start={!mio}>
 										<div
 											role="article"
-											aria-label={etiquetaMensaje(mio, otro, horaCorta(m.created_at), m.cuerpo)}
+											aria-label={labelMessage(mio, otro, horaCorta(m.created_at), m.cuerpo)}
 											class="max-w-[75%] rounded-2xl px-3 py-1.5 text-body"
 											class:bg-brand={mio}
 											class:text-white={mio}
@@ -469,16 +469,16 @@
 											<p class="break-words">{m.cuerpo}</p>
 											<p class="text-right text-micro opacity-70">{horaCorta(m.created_at)}{m.editado_at ? ' · editado' : ''}</p>
 											{#if mio}
-												{#if editandoId === m.id}
+												{#if editingId === m.id}
 													<div class="mt-1 flex gap-1">
-														<input bind:value={editandoTexto} maxlength={MENSAJE_MAX} aria-label="Editar mensaje" class="w-full rounded bg-white/20 px-1 text-body" />
-														<button type="button" class="font-bold underline" onclick={guardarEdicion}>Guardar</button>
-														<button type="button" class="underline" onclick={() => (editandoId = null)}>Cancelar</button>
+														<input bind:value={editingText} maxlength={MENSAJE_MAX} aria-label="Editar mensaje" class="w-full rounded bg-white/20 px-1 text-body" />
+														<button type="button" class="font-bold underline" onclick={saveEdit}>Guardar</button>
+														<button type="button" class="underline" onclick={() => (editingId = null)}>Cancelar</button>
 													</div>
 												{:else}
 													<p class="mt-0.5 flex justify-end gap-2 text-micro opacity-80">
-														<button type="button" class="underline" onclick={() => empezarEdicion(m)}>Editar</button>
-														<button type="button" class="underline" onclick={() => borrarMensaje(m.id)}>Borrar</button>
+														<button type="button" class="underline" onclick={() => startEditing(m)}>Editar</button>
+														<button type="button" class="underline" onclick={() => deleteMessage(m.id)}>Borrar</button>
 													</p>
 												{/if}
 											{/if}
@@ -492,10 +492,10 @@
 						{/if}
 						{#each fallidos as f, i}
 							<p role="alert" class="mt-1 rounded border border-red-700 bg-paper px-2 py-1 text-body text-red-700">
-								No se envió: {f.cuerpo} <button type="button" class="font-bold underline" onclick={() => reintentarFallido(i)}>Reintentar</button>
+								No se envió: {f.body} <button type="button" class="font-bold underline" onclick={() => reintentarFallido(i)}>Reintentar</button>
 							</p>
 						{/each}
-						{#if msgs.length === 0 && fallidos.length === 0}
+						{#if messages.length === 0 && fallidos.length === 0}
 							<p class="mt-4 text-center text-body text-ink-600">Todavía no hay mensajes. Escribí el primero abajo.</p>
 						{/if}
 					</div>
@@ -503,25 +503,25 @@
 						<p aria-live="polite" class="px-3 text-caption text-ink-600">@{otro} está escribiendo…</p>
 					{/if}
 					<!-- BC · compositor -->
-					<form class="sticky bottom-0 border-t border-ink-200 bg-paper-raised px-3 py-2" onsubmit={(e) => { e.preventDefault(); void enviar(); }}>
+					<form class="sticky bottom-0 border-t border-ink-200 bg-paper-raised px-3 py-2" onsubmit={(e) => { e.preventDefault(); void send(); }}>
 						<label class="sr-only" for="compositor">Escribí tu mensaje</label>
 						<textarea
 							id="compositor"
-							bind:value={cuerpo}
+							bind:value={body}
 							onkeydown={alTeclear}
-							rows={Math.min(6, Math.max(1, cuerpo.split('\n').length))}
+							rows={Math.min(6, Math.max(1, body.split('\n').length))}
 							maxlength={MENSAJE_MAX}
 							disabled={!aceptada || enviando}
 							placeholder={aceptada ? 'Escribí tu mensaje… (Enter envía)' : 'Aceptá la solicitud para responder'}
 							class="max-h-36 w-full resize-none rounded border border-ink-200 bg-paper px-2 py-1 text-body disabled:opacity-50"
 						></textarea>
 						<div class="mt-1 flex items-center justify-between">
-							{#if cuerpo.length >= MENSAJE_AVISO}
-								<span class="text-micro text-ink-600">{cuerpo.length}/{MENSAJE_MAX}</span>
+							{#if body.length >= MENSAJE_AVISO}
+								<span class="text-micro text-ink-600">{body.length}/{MENSAJE_MAX}</span>
 							{:else}
 								<span></span>
 							{/if}
-							<Button type="submit" variant="brand" size="sm" disabled={!cuerpo.trim() || enviando || !aceptada}><Icon nombre="Send" /> {enviando ? 'Enviando…' : 'Enviar'}</Button>
+							<Button type="submit" variant="brand" size="sm" disabled={!body.trim() || enviando || !aceptada}><Icon name="Send" /> {enviando ? 'Enviando…' : 'Enviar'}</Button>
 						</div>
 					</form>
 				{/if}
@@ -531,7 +531,7 @@
 
 	{#if nuevoAbierto}
 		<div role="dialog" aria-modal="true" aria-label="Nuevo mensaje" class="fixed inset-0 z-hoja flex items-center justify-center bg-ink-900/50 p-4">
-			<form class="w-full max-w-sm rounded bg-paper-raised p-4" onsubmit={(e) => { e.preventDefault(); void crearNuevo(); }}>
+			<form class="w-full max-w-sm rounded bg-paper-raised p-4" onsubmit={(e) => { e.preventDefault(); void createNew(); }}>
 				<h2 class="font-bold text-title">Nuevo mensaje</h2>
 				<label class="mt-2 block text-body" for="nuevo-para">Para (@usuario)</label>
 				<input id="nuevo-para" bind:value={nuevoPara} autocomplete="off" class="mt-1 w-full rounded border border-ink-200 bg-paper px-2 py-1 text-body" />

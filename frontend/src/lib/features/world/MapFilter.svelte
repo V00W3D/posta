@@ -11,12 +11,12 @@
 	import { worldApi } from '$lib/features/world/api';
 
 	type Props = {
-		onfiltro?: (clave: string | null, valor: string | null) => void;
+		onfiltro?: (key: string | null, valor: string | null) => void;
 	};
 
 	let { onfiltro }: Props = $props();
 
-	const keys = createResource(worldApi.clavesMapa);
+	const keys = createResource(worldApi.keysMapa);
 	let selectedKey: string | null = $state(null);
 	let selectedValue: string | null = $state(null);
 	let values: Array<{ valor: string; terrenos: number }> = $state([]);
@@ -25,21 +25,21 @@
 
 	// Propósito: trae conteos de valores solo cuando hay clave elegida.
 	// Falla si: la clave se limpia a mitad del fetch (se ignora el lote).
-	const selectKey = async (clave: string | null) => {
-		selectedKey = clave;
+	const selectKey = async (key: string | null) => {
+		selectedKey = key;
 		selectedValue = null;
 		values = [];
 		errorValores = null;
 		onfiltro?.(null, null);
-		if (!clave) return;
+		if (!key) return;
 		trayendoValores = true;
 		try {
-			const lote = await worldApi.valoresMapa(clave);
-			if (selectedKey === clave) values = lote;
+			const lote = await worldApi.valoresMapa(key);
+			if (selectedKey === key) values = lote;
 		} catch (e) {
-			if (selectedKey === clave) errorValores = e instanceof Error ? e.message : caida('cargar');
+			if (selectedKey === key) errorValores = e instanceof Error ? e.message : caida('cargar');
 		} finally {
-			if (selectedKey === clave) trayendoValores = false;
+			if (selectedKey === key) trayendoValores = false;
 		}
 	}
 
@@ -64,7 +64,7 @@
 	<h2 class="font-display text-base font-bold text-ink-900">Filtro del mapa</h2>
 	<p class="text-caption text-ink-600">Solo reordena la ciudad, no el feed.</p>
 	{#if keys.getLoading()}
-		<p class="mt-2 text-body text-ink-600" aria-busy="true">Trayendo claves…</p>
+		<p class="mt-2 text-body text-ink-600" aria-busy="true">Trayendo keys…</p>
 	{:else if keys.getError()}
 		<p class="mt-2 text-body text-danger">{keys.getError()}</p>
 	{:else if ((keys.getData() ?? []).length === 0)}
@@ -102,7 +102,7 @@
 						{v.valor} · {v.terrenos}
 					</button>
 				{:else}
-					<p class="text-body text-ink-600">Esa clave no tiene valores visibles.</p>
+					<p class="text-body text-ink-600">Esa key no tiene valores visibles.</p>
 				{/each}
 			</div>
 			<button

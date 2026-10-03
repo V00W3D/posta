@@ -19,13 +19,13 @@ export const urlDeCompartir = (id: string, base: string = BASE_URL): string => {
 }
 
 /** Copia un texto al portapapeles, con fallback para navegadores sin Clipboard API. */
-export const copiarAlPortapapeles = async (texto: string): Promise<boolean> => {
+export const copiarAlPortapapeles = async (text: string): Promise<boolean> => {
 	try {
-		await navigator.clipboard.writeText(texto);
+		await navigator.clipboard.writeText(text);
 		return true;
 	} catch {
 		const area = document.createElement('textarea');
-		area.value = texto;
+		area.value = text;
 		area.setAttribute('readonly', '');
 		area.style.position = 'fixed';
 		area.style.opacity = '0';

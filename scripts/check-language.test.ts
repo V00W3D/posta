@@ -64,6 +64,18 @@ describe("check-language", () => {
   });
   test("posta_sid y contrato wire no se reportan", () => {
     const src = "const posta_sid = c.req.header('cookie');\nobj.categoria;";
-    expect(checkSource("a.ts", src, dict)).toEqual([]);
+    expect(checkSource("a.test.ts", src, dict)).toEqual([]);
+  });
+  test("CA-17-06: ratchet — la baseline perdona lo existente, no lo nuevo", () => {
+    // Clave `archivo|palabra` (sin línea): robusta a corrimientos.
+    const keyOf = (x: { file: string; word: string }): string => `${x.file}|${x.word}`;
+    const todasViejas = checkSource("viejo.ts", "const buscarPostas = () => {};", dict);
+    expect(todasViejas.length).toBeGreaterThan(0);
+    const base = new Set(todasViejas.map(keyOf));
+    const viejas = todasViejas.filter((x) => !base.has(keyOf(x)));
+    expect(viejas).toEqual([]);
+    const nuevas = checkSource("nuevo.ts", "const buscarPostas = () => {};", dict)
+      .filter((x) => !base.has(keyOf(x)));
+    expect(nuevas.length).toBeGreaterThan(0);
   });
 });

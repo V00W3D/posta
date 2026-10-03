@@ -20,7 +20,7 @@ export type RegistroCrudo = {
 	lastNames: string;
 	phone: string;
 	sex: string;
-	tipoCuenta: 'persona' | 'empresa';
+	accountType: 'persona' | 'empresa';
 	/** LEG-01: casilla de términos (obligatoria) y declaración de 13+ (obligatoria). */
 	aceptaTerminos: boolean;
 	mayor13: boolean;
@@ -39,7 +39,7 @@ export const armarRegistro = (v: RegistroCrudo): RegisterInput => {
 		last_names: comaALista(v.lastNames),
 		...(phone ? { phone } : {}),
 		sex: v.sex,
-		tipo_cuenta: v.tipoCuenta,
+		tipo_cuenta: v.accountType,
 		acepta_terminos: v.aceptaTerminos,
 		mayor_13: v.mayor13
 	};
@@ -114,8 +114,8 @@ export type FuerzaRegistro = {
  */
 export const fuerzaRegistro = (password: string): FuerzaRegistro => {
 	if (password.length < 8) return { nivel: 0, etiqueta: '' };
-	const grupos = [/[A-Z]/, /[a-z]/, /\d/, /[^A-Za-z0-9]/].filter((re) => re.test(password)).length;
-	const nivel = Math.max(1, Math.min(4, grupos)) as FuerzaRegistro['nivel'];
+	const groups = [/[A-Z]/, /[a-z]/, /\d/, /[^A-Za-z0-9]/].filter((re) => re.test(password)).length;
+	const nivel = Math.max(1, Math.min(4, groups)) as FuerzaRegistro['nivel'];
 	const etiqueta = (['', 'Débil', 'Aceptable', 'Buena', 'Muy buena'] as const)[nivel] as FuerzaRegistro['etiqueta'];
 	return { nivel, etiqueta };
 }
@@ -144,15 +144,15 @@ export const inicialVistaPrevia = (username: string): string => {
  * @param tipoCuenta - Selector Persona / Empresa o club.
  * @returns Hex de la tinta base.
  */
-export const tintaVistaPrevia = (tipoCuenta: 'persona' | 'empresa'): string => {
-	return tintaCubo({ username: '', tipo_cuenta: tipoCuenta, n_postas: 0 });
+export const tintaVistaPrevia = (accountType: 'persona' | 'empresa'): string => {
+	return tintaCubo({ username: '', tipo_cuenta: accountType, n_posts: 0 });
 }
 
 /** Caras (tapa/izquierda/derecha) de la vista previa, del mismo `carasCubo` del mapa. */
-export const carasVistaPrevia = (tipoCuenta: 'persona' | 'empresa'): {
+export const carasVistaPrevia = (accountType: 'persona' | 'empresa'): {
 	tapa: string;
 	izquierda: string;
 	derecha: string;
 } => {
-	return carasCubo(tintaVistaPrevia(tipoCuenta));
+	return carasCubo(tintaVistaPrevia(accountType));
 }

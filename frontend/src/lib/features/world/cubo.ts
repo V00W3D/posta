@@ -18,7 +18,7 @@ export type DatoCubo = {
 	username: string;
 	tipo?: string | null;
 	tipo_cuenta?: string | null;
-	n_postas: number;
+	n_posts: number;
 	privada?: boolean;
 	baja?: boolean;
 	libre?: boolean;
@@ -86,12 +86,12 @@ export const datoCuboVisible = <T extends { foto_url?: unknown; nombre?: unknown
 }
 
 /** Propósito: etiqueta accesible sin filtrar datos privados. */
-export const etiquetaCubo = (box: DatoCubo): string => {
+export const labelCubo = (box: DatoCubo): string => {
 	if (box.libre) return 'Solar libre';
 	if (box.baja) return 'Cubo dado de baja';
 	if (box.privada) return 'Cubo privado';
 	const type = box.tipo === 'grupo' ? 'grupo' : box.tipo_cuenta === 'empresa' ? 'empresa' : 'persona';
-	return `Cubo de @${box.username}, ${type}, con ${box.n_postas} postas`;
+	return `Cubo de @${box.username}, ${type}, con ${box.n_posts} postas`;
 }
 
 export type VerticesCubo = {
@@ -140,7 +140,7 @@ export type CuboDibujoOpts = {
 	elev: number;
 	seleccionado: boolean;
 	opacidad: number;
-	foto: HTMLImageElement | null;
+	photo: HTMLImageElement | null;
 	zoom: number;
 	simple?: boolean;
 }
@@ -186,14 +186,14 @@ export const dibujarCubo = (
 	trazar(ctx, v.tapa);
 	ctx.stroke();
 	const vis = datoCuboVisible(box, { nombre: box.nombre, foto_url: box.foto_url });
-	const fotoOk = !is_private && opts.foto && opts.foto.complete && opts.foto.naturalWidth > 0;
-	const sinFoto = !is_private && (!opts.foto || !fotoOk);
-	if (fotoOk || sinFoto) {
+	const photoOk = !is_private && opts.photo && opts.photo.complete && opts.photo.naturalWidth > 0;
+	const noPhoto = !is_private && (!opts.photo || !photoOk);
+	if (photoOk || noPhoto) {
 		ctx.save();
 		trazar(ctx, v.tapa);
 		ctx.clip();
-		if (fotoOk && opts.foto) {
-			const img = opts.foto;
+		if (photoOk && opts.photo) {
+			const img = opts.photo;
 			const bw = hw * 2;
 			const bh = hd * 2;
 			const s = Math.max(bw / img.naturalWidth, bh / img.naturalHeight);

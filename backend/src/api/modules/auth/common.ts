@@ -513,11 +513,11 @@ export const openSession = async (
 	userAgent: string,
 	ip: string,
 	remember = false
-): Promise<{ raw: string; userId: string; username: string; tipoCuenta: string; rol: string; persistente: boolean; restored: boolean; termsAccepted: boolean; terminosVersion: string; emailVerified: boolean }> => {
+): Promise<{ raw: string; userId: string; username: string; accountType: string; rol: string; persistente: boolean; restored: boolean; termsAccepted: boolean; terminosVersion: string; emailVerified: boolean }> => {
 	const lookup = identifier.includes('@') ? identifier.trim().toLowerCase() : identifier.trim();
 	const ua = (userAgent ?? '').trim() || 'unknown';
 	const rows = await orm()
-		.select({ id: users.id, passHash: users.passHash, username: users.username, tipoCuenta: users.accountType, rol: roles.name, vemail: users.vemail, deleted: users.deleted, deletedAt: users.deletedAt, bajaMotivo: users.deactivationReason, terminosVersion: users.termsVersion, suspendidoHasta: users.suspendedUntil, suspensionMotivo: users.suspensionReason })
+		.select({ id: users.id, passHash: users.passHash, username: users.username, accountType: users.accountType, rol: roles.name, vemail: users.vemail, deleted: users.deleted, deletedAt: users.deletedAt, bajaMotivo: users.deactivationReason, terminosVersion: users.termsVersion, suspendidoHasta: users.suspendedUntil, suspensionMotivo: users.suspensionReason })
 		.from(users)
 		.innerJoin(roles, eq(roles.id, users.roleId))
 		.where(
@@ -588,5 +588,5 @@ export const openSession = async (
 	});
 	log.info(JSON.stringify({ evento: 'sesión abierta', ...{ userId: found.id, ip } }));
 	const termsAccepted = found.terminosVersion === LEGAL_VERSION;
-	return { raw: issued.raw, userId: found.id, username: found.username, tipoCuenta: found.tipoCuenta, rol: found.rol, persistente: remember, restored, termsAccepted, terminosVersion: LEGAL_VERSION, emailVerified: found.vemail != null };
+	return { raw: issued.raw, userId: found.id, username: found.username, accountType: found.accountType, rol: found.rol, persistente: remember, restored, termsAccepted, terminosVersion: LEGAL_VERSION, emailVerified: found.vemail != null };
 }

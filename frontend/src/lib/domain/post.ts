@@ -7,8 +7,8 @@
  *
  * @example
  * ```ts
- * import { toPostaInput, RULES } from '$lib/domain/post';
- * const input = toPostaInput({ categoria, titulo, cuerpo, ... });
+ * import { toPostInput, RULES } from '$lib/domain/post';
+ * const input = toPostInput({ categoria, titulo, cuerpo, ... });
  * ```
  */
 
@@ -71,7 +71,7 @@ export const esVenta = (categoria: string): boolean => {
  * obligatoria, zona escrita o punto con coords, y renglones precio+moneda
  * con moneda del catálogo. Mensaje o null.
  */
-export const validarVenta = (s: PostaFormState): string | null => {
+export const validarVenta = (s: PostFormState): string | null => {
 	if (!esVenta(s.categoria)) return null;
 	if (!(s.foto ?? '').trim()) return 'La venta pide foto: pegá la URL de la imagen';
 	const zona = s.zona.trim();
@@ -193,14 +193,14 @@ export const normalizarEstilo = (raw: unknown): PostStyle => {
 
 /** Tipos de adhesión y tabla categoría→verbos: fuente única en posta-shared. */
 export {
-	ADHESION_TYPES,
+	RESPONSE_TYPES,
 	VERBS_BY_CATEGORY,
 	VERB_LABELS,
-	isAdhesionType,
+	isResponseType,
 	isCategoryVerb,
 	verbsOf,
-	isAdhesionAmount,
-	type AdhesionType
+	isResponseAmount,
+	type ResponseType
 } from 'posta-shared';
 
 /** Verbo de resolución por categoría (etiqueta del botón del autor). */
@@ -211,7 +211,7 @@ export const verboResolver = (categoria: string): string => {
 }
 
 /** true si vence dentro de 3 días (no resuelta, con expires_at). */
-export const porVencer = (p: { resolved: boolean; expires_at: string | null }): boolean => {
+export const byExpiring = (p: { resolved: boolean; expires_at: string | null }): boolean => {
 	if (p.resolved || !p.expires_at) return false;
 	const ms = Date.parse(p.expires_at) - Date.now();
 	return ms > 0 && ms <= 3 * 24 * 3600 * 1000;
@@ -256,7 +256,7 @@ export type Post = {
 	/** Grupo en cuyo nombre se publicó (null = a nombre propio). */
 	grupo_id?: string | null;
 	grupo_slug?: string | null;
-	grupo_nombre?: string | null;
+	grupo_name?: string | null;
 	/** true si la guardé yo (con sesión). */
 	guardada?: boolean;
 	/** Nivel PRIV-01 (publica por defecto; el candado se muestra si no es publica). */
@@ -346,7 +346,7 @@ export type PostInput = {
 };
 
 /** Estado crudo del form, ya con nombres de la API. */
-export type PostaFormState = {
+export type PostFormState = {
 	categoria: string;
 	titulo: string;
 	cuerpo: string;
@@ -375,7 +375,7 @@ export type PostaFormState = {
  * @param s - Estado crudo del form.
  * @param esquema - Renglones de la plantilla vigente (para armar `items`).
  */
-export const toPostaInput = (s: PostaFormState, esquema: TemplateItem[] = []): PostInput => {
+export const toPostInput = (s: PostFormState, esquema: TemplateItem[] = []): PostInput => {
 	const input: PostInput = {
 		categoria: s.categoria,
 		titulo: s.titulo.trim(),
@@ -393,8 +393,8 @@ export const toPostaInput = (s: PostaFormState, esquema: TemplateItem[] = []): P
 		input.lat = s.lat;
 		input.lng = s.lng;
 	}
-	const grupoSlug = (s.grupo_slug ?? '').trim();
-	if (grupoSlug) (input as unknown as Record<string, unknown>).grupo_slug = grupoSlug;
+	const groupSlug = (s.grupo_slug ?? '').trim();
+	if (groupSlug) (input as unknown as Record<string, unknown>).grupo_slug = groupSlug;
 	const visibilidad = (s.visibilidad ?? '').trim();
 	if (visibilidad && visibilidad !== 'publica') input.visibilidad = visibilidad;
 	const items = armarItems(s, esquema);
@@ -410,7 +410,7 @@ export const toPostaInput = (s: PostaFormState, esquema: TemplateItem[] = []): P
  * location → `{key, lat, lng}` del punto elegido en el mapa. Omite renglones
  * vacíos (el `required` se valida en el form y en el backend).
  */
-export const armarItems = (s: PostaFormState, esquema: TemplateItem[]): PostItemInput[] => {
+export const armarItems = (s: PostFormState, esquema: TemplateItem[]): PostItemInput[] => {
 	const items: PostItemInput[] = [];
 	for (const r of esquema) {
 		if (r.kind === 'location') {
@@ -440,7 +440,7 @@ export const armarItems = (s: PostaFormState, esquema: TemplateItem[]): PostItem
  * Valida los renglones requeridos de la plantilla (mismo mensaje que el
  * backend: `falta item {kind} ({key})`). Devuelve el mensaje o null.
  */
-export const validarPlantilla = (s: PostaFormState, esquema: TemplateItem[]): string | null => {
+export const validarPlantilla = (s: PostFormState, esquema: TemplateItem[]): string | null => {
 	for (const r of esquema.filter((x) => x.required)) {
 		if (r.kind === 'location') {
 			if (s.lat === null || s.lng === null) return `falta item ${r.kind} (${r.key})`;

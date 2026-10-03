@@ -71,7 +71,7 @@ MAIN OPERATION: Apertura como dialog con Esc y clic en scrim para cerrar
 						onclick={cerrar}
 						aria-label="Cerrar"
 					>
-						<Icon nombre="X" />
+						<Icon name="X" />
 					</button>
 				</div>
 			{/if}

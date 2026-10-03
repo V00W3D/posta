@@ -11,7 +11,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	 * @description Adaptador fino: estado y acciones del feed sobre `Papelito`.
 	 */
 	import { goto } from '$app/navigation';
-	import { postasApi, adhesionesApi } from '$lib/features/posts/api';
+	import { postsApi, adhesionesApi } from '$lib/features/posts/api';
 	import { urlDeCompartir, copiarAlPortapapeles } from '$lib/features/posts/share';
 	import { verboResolver, verbsOf, VERB_LABELS } from '$lib/domain/post';
 	import { session } from '$lib/stores/session.svelte';
@@ -22,13 +22,13 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 
 	type Props = {
-		posta: Post;
+		post: Post;
 		onresolver?: () => void;
 		onadherir?: () => void;
 		onguardar?: () => void;
 	};
 
-	let { posta, onresolver, onadherir, onguardar }: Props = $props();
+	let { post, onresolver, onadherir, onguardar }: Props = $props();
 
 	let counts = $state<Record<string, number>>({});
 	let myResponses = $state<string[]>([]);
@@ -38,42 +38,42 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	let isDeleting = $state(false);
 
 	$effect(() => {
-		counts = { ...posta.adhesiones };
-		myResponses = [...(posta.mis_adhesiones ?? [])];
+		counts = { ...post.adhesiones };
+		myResponses = [...(post.mis_adhesiones ?? [])];
 	});
 
 	const tiene = (t: string) => myResponses.includes(t);
 	const n = (t: string) => counts[t] ?? 0;
-	let isMine = $derived(session.esAutor(posta.author_id));
+	let isMine = $derived(session.esAutor(post.author_id));
 	let etiquetaVerbo = $derived((t: string) => (VERB_LABELS as Record<string, string>)[t] ?? t);
 	// Propósito: el lugar exacto de un evento solo lo ven el autor y
 	// quienes marcaron Voy; al resto se les pide marcar Voy primero.
-	let puedeVerLugar = $derived(
-		posta.categoria !== 'lugares' || isMine || myResponses.includes('voy')
+	let canSeePlace = $derived(
+		post.categoria !== 'lugares' || isMine || myResponses.includes('voy')
 	);
-	let esVenta = $derived(posta.categoria === 'venta_oferta');
+	let esVenta = $derived(post.categoria === 'venta_oferta');
 
 	// Propósito: renglones CC de la plantilla con datos reales de la posta.
 	// Efecto: hasta 3 pares etiqueta/valor; Papelito los recorta si sobran.
 	let rows = $derived.by(() => {
 		const entries: Array<{ label: string; value: string }> = [];
-		if (esVenta && posta.precio) {
+		if (esVenta && post.precio) {
 			entries.push({
 				label: 'Precio',
-				value: `${posta.precio}${posta.flex_price ? ' (charlable)' : ''}`
+				value: `${post.precio}${post.flex_price ? ' (charlable)' : ''}`
 			});
-			if (posta.disponible === false) entries.push({ label: 'Estado', value: 'No disponible' });
+			if (post.disponible === false) entries.push({ label: 'Estado', value: 'No disponible' });
 		}
-		if (posta.lugar) {
+		if (post.lugar) {
 			const et =
-				posta.categoria === 'objetos_perdidos'
+				post.categoria === 'objetos_perdidos'
 					? 'Perdido en'
-					: posta.categoria === 'lugares' && !puedeVerLugar
+					: post.categoria === 'lugares' && !canSeePlace
 						? 'Lugar'
 						: 'Lugar';
 			entries.push({
 				label: et,
-				value: posta.categoria === 'lugares' && !puedeVerLugar ? 'Privado · marcá Voy para verlo' : posta.lugar
+				value: post.categoria === 'lugares' && !canSeePlace ? 'Privado · marcá Voy para verlo' : post.lugar
 			});
 		}
 		return entries.slice(0, 3);
@@ -81,20 +81,20 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 
 	// Propósito: toggle de adhesión con sesión; sin sesión va a /login.
 	// Efecto: actualiza el conteo local y avisa al padre.
-	const toggle = async (tipo: string, montoVal?: string) => {
+	const toggle = async (type: string, montoVal?: string) => {
 		if (!session.getAutenticado()) {
 			await goto('/login');
 			return;
 		}
 		try {
-			if (tiene(tipo)) {
-				await adhesionesApi.sacar(posta.id, tipo);
-				myResponses = myResponses.filter((x) => x !== tipo);
-				counts = { ...counts, [tipo]: Math.max(0, n(tipo) - 1) };
+			if (tiene(type)) {
+				await adhesionesApi.sacar(post.id, type);
+				myResponses = myResponses.filter((x) => x !== type);
+				counts = { ...counts, [type]: Math.max(0, n(type) - 1) };
 			} else {
-				await adhesionesApi.adherir(posta.id, tipo, montoVal);
-				myResponses = [...myResponses, tipo];
-				counts = { ...counts, [tipo]: n(tipo) + 1 };
+				await adhesionesApi.adherir(post.id, type, montoVal);
+				myResponses = [...myResponses, type];
+				counts = { ...counts, [type]: n(type) + 1 };
 			}
 			onadherir?.();
 		} catch (e) {
@@ -112,21 +112,21 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	}
 
 	const irChat = () => {
-		void goto(`/postas/${posta.id}`);
+		void goto(`/postas/${post.id}`);
 	}
 
 	const irAutor = () => {
-		void goto(`/user/${posta.author_username}`);
+		void goto(`/user/${post.author_username}`);
 	}
 
 	// Propósito: el autor marca Disponible/No disponible (PATCH editar).
 	// Efecto: actualiza la posta local y avisa al padre para recargar.
-	const cambiarDisponible = async (valor: boolean) => {
+	const cambiarDisponible = async (value: boolean) => {
 		cambiandoDisponible = true;
 		try {
-			const actualizada = await postasApi.editar(posta.id, { disponible: valor });
-			posta.disponible = actualizada.disponible;
-			toast.show('success', valor ? 'Marcada disponible' : 'Marcada no disponible');
+			const actualizada = await postsApi.editar(post.id, { disponible: value });
+			post.disponible = actualizada.disponible;
+			toast.show('success', value ? 'Marcada disponible' : 'Marcada no disponible');
 			onadherir?.();
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : caida('cambiar'));
@@ -138,7 +138,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	// Propósito: resolver es idempotente; ante éxito avisa al padre.
 	const resolvePost = async () => {
 		try {
-			await postasApi.resolver(posta.id);
+			await postsApi.resolver(post.id);
 			toast.show('success', 'Posta resuelta');
 			onresolver?.();
 		} catch (e) {
@@ -153,9 +153,9 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 			return;
 		}
 		try {
-			if (posta.guardada) await postasApi.desguardar(posta.id);
-			else await postasApi.guardar(posta.id);
-			posta.guardada = !posta.guardada;
+			if (post.guardada) await postsApi.desguardar(post.id);
+			else await postsApi.guardar(post.id);
+			post.guardada = !post.guardada;
 			onguardar?.();
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : caida('guardar'));
@@ -164,7 +164,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 
 	// Propósito: compartir copia el enlace canónico; si hay Web Share la usa.
 	const sharePost = async () => {
-		const url = urlDeCompartir(posta.id);
+		const url = urlDeCompartir(post.id);
 		try {
 			if (typeof navigator.share === 'function') await navigator.share({ url });
 			else if (await copiarAlPortapapeles(url)) toast.show('success', 'Enlace copiado');
@@ -187,7 +187,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 		if (!ok) return;
 		isDeleting = true;
 		try {
-			await postasApi.borrar(posta.id);
+			await postsApi.borrar(post.id);
 			toast.show('success', 'Posta borrada');
 			onresolver?.();
 		} catch (e) {
@@ -197,21 +197,21 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	}
 
 	const editPost = () => {
-		void goto(`/postas/${posta.id}/editar`);
+		void goto(`/postas/${post.id}/editar`);
 	}
 
 	// Propósito: `mas` abre el verbo extra cuando hay más de 2 (hoy: ofrecer o ir al chat).
 	const mas = () => {
-		const extras = verbsOf(posta.categoria).slice(2);
+		const extras = verbsOf(post.categoria).slice(2);
 		if (extras.includes('ofrecer')) void offerAmount();
 		else irChat();
 	}
 </script>
 
 <PostNote
-	post={posta}
+	post={post}
 	size="tarjeta"
-	saved={posta.guardada}
+	saved={post.guardada}
 	isDeleting={isDeleting}
 	isMine={isMine}
 	myResponses={myResponses}
@@ -227,11 +227,11 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	onDelete={() => void deletePost()}
 	onAuthor={irAutor}
 />
-{#if esVenta && isMine && !posta.resolved}
+{#if esVenta && isMine && !post.resolved}
 	<label class="mt-2 inline-flex min-h-[44px] cursor-pointer items-center gap-2 px-2 text-body font-semibold text-ink-700">
 		<input
 			type="checkbox"
-			checked={posta.disponible !== false}
+			checked={post.disponible !== false}
 			disabled={cambiandoDisponible}
 			onchange={(e) => void cambiarDisponible((e.currentTarget as HTMLInputElement).checked)}
 			aria-label="Disponible para la venta"
@@ -240,20 +240,20 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 		Disponible
 	</label>
 {/if}
-{#if isMine && !posta.resolved}
+{#if isMine && !post.resolved}
 	<button
 		type="button"
 		class="mt-2 inline-flex min-h-[44px] items-center px-3 text-body font-semibold text-ink-700"
 		onclick={() => void resolvePost()}
-		aria-label={`${verboResolver(posta.categoria)} la posta «${posta.titulo}»`}
+		aria-label={`${verboResolver(post.categoria)} la posta «${post.titulo}»`}
 	>
-		{verboResolver(posta.categoria)}
+		{verboResolver(post.categoria)}
 	</button>
 {/if}
 <ReportarModal
 	bind:this={reportRef}
 	bind:open={reportModal}
-	objetoTipo="posta"
-	objetoId={posta.id}
+	objectType="posta"
+	objectId={post.id}
 	titulo="Reportar posta"
 />

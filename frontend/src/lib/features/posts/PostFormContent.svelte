@@ -6,10 +6,10 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 -->
 <script lang="ts">
 	/**
-	 * @component PostaFormContenido
+	 * @component PostFormContent
 	 * @description Sección 01 del alta: categoría, título, cuerpo, etiqueta,
 	 *              zona, foto y campos extra de la plantilla. Todo el estado
-	 *              vive en `PostaForm` vía `bind:`; acá solo se dibuja.
+	 *              vive en `PostForm` vía `bind:`; acá solo se dibuja.
 	 */
 	import { POST_LIMITS, CURRENCIES, type TemplateItem } from '$lib/domain/post';
 	import Input from '$lib/design-system/primitives/Input.svelte';
@@ -18,36 +18,36 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 	import SubirFoto from '$lib/features/media/SubirFoto.svelte';
 
 	type Props = {
-		categoria: string;
-		titulo: string;
-		cuerpo: string;
-		etiqueta: string;
-		foto: string;
-		zona: string;
-		grupoSlug: string;
+		category: string;
+		title: string;
+		body: string;
+		label: string;
+		photo: string;
+		zone: string;
+		groupSlug: string;
 		flexPrecio: boolean;
 		extras: Record<string, string>;
 		esquema: TemplateItem[];
 		opcionesCategoria: Array<{ value: string; label: string }>;
-		oncategoria: (slug: string) => void;
+		onCategory: (slug: string) => void;
 		/** Grupo fijo (publicar como grupo): muestra leyenda en vez del input. */
-		grupoFijo?: string | null;
+		groupFixed?: string | null;
 	};
 
 	let {
-		categoria = $bindable(''),
-		titulo = $bindable(''),
-		cuerpo = $bindable(''),
-		etiqueta = $bindable(''),
-		foto = $bindable(''),
-		zona = $bindable(''),
-		grupoSlug = $bindable(''),
+		category = $bindable(''),
+		title = $bindable(''),
+		body = $bindable(''),
+		label = $bindable(''),
+		photo = $bindable(''),
+		zone = $bindable(''),
+		groupSlug = $bindable(''),
 		flexPrecio = $bindable(false),
 		extras = $bindable({}),
 		esquema,
 		opcionesCategoria,
-		oncategoria,
-		grupoFijo = null
+		onCategory,
+		groupFixed = null
 	}: Props = $props();
 
 	/** Tipo de input HTML según el kind de la plantilla. */
@@ -63,59 +63,59 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 <div class="space-y-4" id="paso-2">
 	<Select
 		label="Categoría"
-		bind:value={categoria}
+		bind:value={category}
 		options={opcionesCategoria}
 		required
 		onchange={(e) => {
 			const v = (e.currentTarget as HTMLSelectElement | null)?.value ?? '';
-			if (v) oncategoria(v);
+			if (v) onCategory(v);
 		}}
 	/>
 
 	<Input
 		label="Título"
-		bind:value={titulo}
+		bind:value={title}
 		placeholder="Ej.: Bicicleta perdida en la plaza"
-		minlength={POST_LIMITS.titulo.min}
-		maxlength={POST_LIMITS.titulo.max}
+		minlength={POST_LIMITS.title.min}
+		maxlength={POST_LIMITS.title.max}
 		required
 	/>
 
-	{#if grupoFijo}
+	{#if groupFixed}
 		<p class="rounded-md bg-ink-100 px-3 py-2 text-body font-bold text-ink-900">
-			Se publica como @{grupoFijo}
+			Se publica como @{groupFixed}
 		</p>
 	{:else}
 		<Input
 			label="Publicar como (grupo, opcional)"
-			bind:value={grupoSlug}
+			bind:value={groupSlug}
 			placeholder="slug-del-grupo (vacío = a mi nombre)"
 		/>
 	{/if}
 
 	<Textarea
 		label="Cuerpo (opcional)"
-		bind:value={cuerpo}
+		bind:value={body}
 		maxlength={POST_LIMITS.cuerpo.max}
 		rows={4}
 		placeholder="Contá los detalles…"
 	/>
 
 	<div class="grid grid-cols-2 gap-3">
-		<Input label="Tag (opcional)" bind:value={etiqueta} placeholder="Ej.: urgente" />
-		<Input label="Zone" bind:value={zona} placeholder="Ej.: Barrio Sur" />
+		<Input label="Tag (opcional)" bind:value={label} placeholder="Ej.: urgente" />
+		<Input label="Zone" bind:value={zone} placeholder="Ej.: Barrio Sur" />
 	</div>
 
 	<Input
 		label="Foto URL (opcional, externa o propia /medios/…)"
-		bind:value={foto}
+		bind:value={photo}
 		type="text"
 		inputmode="url"
 		placeholder="https://… o /medios/…"
 	/>
-	<SubirFoto value={foto} onchange={(u) => (foto = u)} />
+	<SubirFoto value={photo} onchange={(u) => (photo = u)} />
 
-	{#if categoria === 'venta_oferta'}
+	{#if category === 'venta_oferta'}
 		<label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-body text-ink-900">
 			<input type="checkbox" bind:checked={flexPrecio} class="h-5 w-5 accent-ink-900" />
 			Precio charlable

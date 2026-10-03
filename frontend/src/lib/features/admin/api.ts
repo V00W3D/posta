@@ -78,7 +78,7 @@ export const adminApi = {
 	actuarModeracion: (input: {
 		objeto_tipo: string;
 		objeto_id: string;
-		accion: AccionModeracion;
+		accion: ActionModeracion;
 		motivo?: string;
 		dias?: number;
 	}): Promise<{ objeto_tipo: string; objeto_id: string; accion: string }> =>
@@ -94,7 +94,7 @@ export const adminApi = {
 };
 
 /** Acción de `POST /admin/moderacion/actuar` (otra es 400). */
-export type AccionModeracion =
+export type ActionModeracion =
 	| 'descartar'
 	| 'ocultar'
 	| 'restaurar'

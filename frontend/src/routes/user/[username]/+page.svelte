@@ -27,19 +27,19 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { urlSegura } from '$lib/utils/format';
-	import { etiquetaPestana, formatearAlta, recortarBio, type PestanaPerfil } from './perfilUi';
+	import { labelPestana, formatearAlta, recortarBio, type PestanaPerfil } from './perfilUi';
 
 	const LOTE = 20;
 
 	let username = $derived(page.params.username ?? '');
 	let perfil = $state<PerfilPublico | null>(null);
-	let cargando = $state(true);
+	let loading = $state(true);
 	let noExiste = $state(false);
 	let falloRed = $state(false);
-	let postas: Post[] = $state([]);
-	let cargandoPostas = $state(true);
+	let posts: Post[] = $state([]);
+	let loadingPosts = $state(true);
 	let hayMas = $state(true);
-	let cargandoMas = $state(false);
+	let loadingMore = $state(false);
 	let pestana: PestanaPerfil = $state('postas');
 	let bioAbierta = $state(false);
 	let menuAbierto = $state(false);
@@ -64,7 +64,7 @@
 	// Propósito: un solo perfilPublicoDe decide 404 (no existe/borrada/bloqueo)
 	// vs reintento (red). Si es propio, trae además los atributos ocultos.
 	const cargarPerfil = async () => {
-		cargando = true;
+		loading = true;
 		noExiste = false;
 		falloRed = false;
 		try {
@@ -78,34 +78,34 @@
 			if (e instanceof Error && 'status' in e && (e as { status: number }).status === 404) noExiste = true;
 			else falloRed = true;
 		} finally {
-			cargando = false;
+			loading = false;
 		}
 	}
 
 	// Propósito: las postas del autor salen de buscarPostas (?autor=) paginado.
-	const cargarPostas = async () => {
-		cargandoPostas = true;
+	const loadPosts = async () => {
+		loadingPosts = true;
 		try {
-			postas = await worldApi.feed(LOTE, 0, { autor: username });
-			hayMas = postas.length === LOTE;
+			posts = await worldApi.feed(LOTE, 0, { autor: username });
+			hayMas = posts.length === LOTE;
 		} catch {
-			postas = [];
+			posts = [];
 			hayMas = false;
 		} finally {
-			cargandoPostas = false;
+			loadingPosts = false;
 		}
 	}
 
 	// Propósito: trae la página siguiente sin duplicar; BC muestra el fin.
 	const cargarMas = async () => {
-		if (cargandoMas || !hayMas) return;
-		cargandoMas = true;
+		if (loadingMore || !hayMas) return;
+		loadingMore = true;
 		try {
-			const lote = await worldApi.feed(LOTE, postas.length, { autor: username });
-			postas = [...postas, ...lote];
+			const lote = await worldApi.feed(LOTE, posts.length, { autor: username });
+			posts = [...posts, ...lote];
 			hayMas = lote.length === LOTE;
 		} finally {
-			cargandoMas = false;
+			loadingMore = false;
 		}
 	}
 
@@ -140,9 +140,9 @@
 
 	// Propósito: silenciar directo desde el ⋯; bloquear pasa por la
 	// ventana UI-39 (BloquearModal) para decidir con información.
-	const accionar = async (tipo: 'silenciar' | 'bloquear') => {
+	const actionar = async (action: 'silenciar' | 'bloquear') => {
 		menuAbierto = false;
-		if (tipo === 'bloquear') {
+		if (action === 'bloquear') {
 			if (!session.getAutenticado()) {
 				void goto('/login');
 				return;
@@ -164,15 +164,15 @@
 
 	onMount(() => {
 		void cargarPerfil().then(() => {
-			if (perfil && !perfil.privado) void cargarPostas();
-			else cargandoPostas = false;
+			if (perfil && !perfil.privado) void loadPosts();
+			else loadingPosts = false;
 		});
 	});
 </script>
 
 <svelte:head><title>{username} — Posta</title></svelte:head>
 
-{#if cargando}
+{#if loading}
 	<!-- Esqueleto de cabecera + 2 tarjetas (UI-10). -->
 	<main class="mx-auto w-full max-w-5xl animate-pulse px-3 py-4" aria-label="Cargando perfil">
 		<div class="flex items-center justify-between">
@@ -197,10 +197,10 @@
 		cargando={false}
 		error={falloRed ? caida('cargar el perfil. Revisá tu conexión y probá de nuevo.') : null}
 		vacio={noExiste || !perfil}
-		tituloVacio="Acá no hay ninguna casa"
-		textoVacio="Nadie publica con ese nombre en la ciudad. Revisá cómo está escrito o recorré el mapa para conocer a la gente."
-		etiquetaAccionVacio="Recorrer el mapa"
-		onaccionVacio={() => goto('/mapa')}
+		titleVacio="Acá no hay ninguna casa"
+		textVacio="Nadie publica con ese nombre en la ciudad. Revisá cómo está escrito o recorré el mapa para conocer a la gente."
+		etiquetaActionVacio="Recorrer el mapa"
+		onactionVacio={() => goto('/mapa')}
 		onreintentar={() => cargarPerfil()}
 	>
 		{#if perfil}
@@ -212,7 +212,7 @@
 						class="min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
 						onclick={() => goto('/mapa')}
 					>
-						<Icon nombre="ArrowLeft" /> Volver
+						<Icon name="ArrowLeft" /> Volver
 					</button>
 						<div class="flex items-center gap-2">
 						{#if esPropio}
@@ -226,7 +226,7 @@
 							aria-expanded={menuAbierto}
 							onclick={() => (menuAbierto = !menuAbierto)}
 						>
-							<Icon nombre="Ellipsis" />
+							<Icon name="Ellipsis" />
 						</button>
 						{#if menuAbierto}
 							<div
@@ -242,8 +242,8 @@
 										Editar perfil
 									</a>
 								{:else}
-									<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer rounded px-3 py-2 text-left text-body hover:bg-ink-100" onclick={() => accionar('silenciar')}>Silenciar</button>
-									<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer rounded px-3 py-2 text-left text-body hover:bg-ink-100" onclick={() => accionar('bloquear')}>Bloquear</button>
+									<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer rounded px-3 py-2 text-left text-body hover:bg-ink-100" onclick={() => actionar('silenciar')}>Silenciar</button>
+									<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer rounded px-3 py-2 text-left text-body hover:bg-ink-100" onclick={() => actionar('bloquear')}>Bloquear</button>
 									<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer rounded px-3 py-2 text-left text-body hover:bg-ink-100" onclick={() => { menuAbierto = false; reportarRef?.abrir(); }}>Reportar</button>
 								{/if}
 								<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer rounded px-3 py-2 text-left text-body hover:bg-ink-100" onclick={compartir}>Compartir perfil</button>
@@ -257,7 +257,7 @@
 					<!-- Cuenta privada: cabecera + candado + solicitar. -->
 					<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-5 text-center" aria-label="Cuenta privada">
 						<h1 class="font-display text-2xl font-black text-ink-900">@{perfil.username}</h1>
-						<p class="mt-4 text-6xl" aria-hidden="true"><Icon nombre="Lock" tamano={24} /></p>
+						<p class="mt-4 text-6xl" aria-hidden="true"><Icon name="Lock" tamano={24} /></p>
 						<p class="mt-2 text-body text-ink-700">Esta cuenta es privada. Seguila para ver sus postas.</p>
 						<div class="mt-4 flex justify-center">
 							<BotonSeguir username={perfil.username} />
@@ -303,7 +303,7 @@
 									{/if}
 									<div class="mt-2 flex items-center justify-center gap-1 text-body sm:justify-start" role="group" aria-label="Contadores">
 										<button type="button" class="cursor-pointer rounded px-1 font-bold hover:text-brand" onclick={() => { pestana = 'postas'; document.getElementById('postas')?.scrollIntoView(); }}>
-											{postas.length} postas
+											{posts.length} postas
 										</button>
 										<span aria-hidden="true">·</span>
 										<button type="button" class="cursor-pointer rounded px-1 hover:text-brand" onclick={() => (redAbierta = 'seguidores')}>
@@ -337,7 +337,7 @@
 											class="min-h-[44px] flex-1 cursor-pointer border-b-2 px-3 text-body font-bold {pestana === t ? 'border-brand text-brand' : 'border-transparent text-ink-600 hover:text-ink-900'}"
 											onclick={() => (pestana = t as PestanaPerfil)}
 										>
-											{etiquetaPestana(t as PestanaPerfil)}
+											{labelPestana(t as PestanaPerfil)}
 										</button>
 									{/each}
 								</div>
@@ -346,29 +346,29 @@
 							{#if pestana === 'postas'}
 								<div id="postas" class="mx-auto mt-4 max-w-[560px]">
 									<EstadoVista
-										cargando={cargandoPostas}
+										cargando={loadingPosts}
 										error={null}
-										vacio={postas.length === 0}
-										tituloVacio="Todavía no publicó nada."
-										textoVacio={esPropio ? 'Todavía no publicaste nada.' : `${perfil.username} todavía no publicó nada.`}
+										vacio={posts.length === 0}
+										titleVacio="Todavía no publicó nada."
+										textVacio={esPropio ? 'Todavía no publicaste nada.' : `${perfil.username} todavía no publicó nada.`}
 									>
 										<div class="flex flex-col gap-3">
-											{#each postas as p (p.id)}
-												<FeedCard posta={p} />
+											{#each posts as p (p.id)}
+												<FeedCard post={p} />
 											{/each}
 										</div>
 									</EstadoVista>
-									{#if !cargandoPostas && postas.length === 0 && esPropio}
+									{#if !loadingPosts && posts.length === 0 && esPropio}
 										<div class="mt-3 text-center">
 											<Button variant="brand" onclick={() => goto('/feed')}>Publicá tu primer papelito</Button>
 										</div>
 									{/if}
 									<!-- BC: paginación -->
-									{#if !cargandoPostas && postas.length > 0}
+									{#if !loadingPosts && posts.length > 0}
 										<div class="mt-4 text-center">
 											{#if hayMas}
-												<Button variant="ghost" disabled={cargandoMas} onclick={cargarMas}>
-													{cargandoMas ? 'Cargando…' : 'Ver más postas'}
+												<Button variant="ghost" disabled={loadingMore} onclick={cargarMas}>
+													{loadingMore ? 'Cargando…' : 'Ver más postas'}
 												</Button>
 											{:else}
 												<p class="text-caption text-ink-600">Ya viste todas sus postas</p>
@@ -387,11 +387,11 @@
 										<p class="mt-3 text-center text-body text-ink-600">@{perfil.username} no contó nada todavía.</p>
 									{/if}
 									{#if esPropio && ocultos.length > 0}
-										<h2 class="mt-4 font-display text-lg font-bold text-ink-900">Solo vos los ves <Icon nombre="Lock" /></h2>
+										<h2 class="mt-4 font-display text-lg font-bold text-ink-900">Solo vos los ves <Icon name="Lock" /></h2>
 										<dl class="mt-2 rounded-md border border-dashed border-ink-300 bg-paper p-4" aria-label="Datos ocultos">
 											{#each ocultos as a (a.clave)}
 												<div class="flex gap-2 border-b border-ink-200 py-2 last:border-0">
-													<dt class="w-32 shrink-0 font-bold break-words text-body text-ink-900"><Icon nombre="Lock" /> {a.clave}</dt>
+													<dt class="w-32 shrink-0 font-bold break-words text-body text-ink-900"><Icon name="Lock" /> {a.clave}</dt>
 													<dd class="min-w-0 flex-1 break-words text-body text-ink-700">{a.valor}</dd>
 												</div>
 											{/each}
@@ -443,8 +443,8 @@
 				<ReportarModal
 					bind:this={reportarRef}
 					bind:open={modalReporte}
-					objetoTipo="perfil"
-					objetoId={perfil.user_id}
+					objectType="perfil"
+					objectId={perfil.user_id}
 					titulo="Reportar perfil"
 				/>
 				<BloquearModal

@@ -11,7 +11,7 @@
 <svelte:head><title>Términos de uso — Posta</title></svelte:head>
 
 <DocLegal
-	clave="terminos"
+	key="terminos"
 	pendiente={page.url.searchParams.get('pendiente') === '1'}
 	destino={destinoSeguro(page.url.searchParams.get('redirect'))}
 />

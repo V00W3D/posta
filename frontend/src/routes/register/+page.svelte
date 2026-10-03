@@ -48,12 +48,12 @@
 	let lastNames = $state('');
 	let phone = $state('');
 	let sex = $state('otro');
-	let tipoCuenta = $state<'persona' | 'empresa'>('persona');
+	let accountType = $state<'persona' | 'empresa'>('persona');
 	let aceptaTerminos = $state(false);
 	let mayor13 = $state(false);
 	let error = $state('');
 	let errorRed = $state(false);
-	let cargando = $state(false);
+	let loading = $state(false);
 	let exito = $state(false);
 	/** Sugerencia clicable ante un 409 de username (CU-UI-02-01). */
 	let sugerencia = $state('');
@@ -62,7 +62,7 @@
 	let previoId: ReturnType<typeof setTimeout> | null = null;
 	$effect(() => {
 		const actual = username;
-		const cuenta = tipoCuenta;
+		const cuenta = accountType;
 		void cuenta;
 		if (previoId !== null) clearTimeout(previoId);
 		previoId = setTimeout(() => (previoDeb = actual), RETRASO_VISTA_PREVIA_MS);
@@ -72,7 +72,7 @@
 	});
 	/** Cubo en vivo con el mismo dibujo del mapa (tinta por tipo + inicial). */
 	let previoInicial = $derived(inicialVistaPrevia(previoDeb));
-	let previoCaras = $derived(carasVistaPrevia(tipoCuenta));
+	let previoCaras = $derived(carasVistaPrevia(accountType));
 	/** Id del goto diferido tras el éxito (se limpia en onDestroy). */
 	let gotoId: ReturnType<typeof setTimeout> | null = null;
 	onDestroy(() => {
@@ -184,7 +184,7 @@
 	// Propósito: valida, registra, muestra toast y manda a /verify sin guardar sesión.
 	const registrar = async (event?: SubmitEvent) => {
 		event?.preventDefault();
-		if (cargando) return;
+		if (loading) return;
 		if (hayErrores()) {
 			error = 'Revisá los campos marcados.';
 			errorRed = false;
@@ -202,7 +202,7 @@
 			return;
 		}
 		errores.legales = '';
-		cargando = true;
+		loading = true;
 		error = '';
 		errorRed = false;
 		try {
@@ -216,7 +216,7 @@
 					lastNames,
 					phone,
 					sex,
-					tipoCuenta,
+					accountType,
 					aceptaTerminos,
 					mayor13
 				})
@@ -243,7 +243,7 @@
 			auth.agitar();
 			enfocarPrimero();
 		} finally {
-			cargando = false;
+			loading = false;
 		}
 	}
 </script>
@@ -334,7 +334,7 @@
 
 						{#if sugerencia}
 							<p class="text-body">
-								Ese nombre de usuario ya está ocupado. Probá con
+								Ese name de usuario ya está ocupado. Probá con
 								<button
 									type="button"
 									class="font-semibold text-brand underline hover:text-brand-hover"
@@ -409,7 +409,7 @@
 								{#snippet aviso()}
 									{#if auth.getCapsLock()}
 										<span role="status" title="Tenés Bloq Mayús activado" class="text-warning">
-											<Icon nombre="ArrowBigUp" />
+											<Icon name="ArrowBigUp" />
 										</span>
 									{/if}
 								{/snippet}
@@ -515,11 +515,11 @@
 									<button
 										type="button"
 										role="radio"
-										aria-checked={tipoCuenta === v}
+										aria-checked={accountType === v}
 										onclick={() => {
-											tipoCuenta = v as 'persona' | 'empresa';
+											accountType = v as 'persona' | 'empresa';
 										}}
-										class="min-h-[44px] cursor-pointer border px-3 py-2.5 text-left transition-colors {tipoCuenta ===
+										class="min-h-[44px] cursor-pointer border px-3 py-2.5 text-left transition-colors {accountType ===
 										v
 											? 'border-ink-900 bg-brand text-on-brand'
 											: 'border-ink-300 text-ink-600 hover:border-ink-600'}"
@@ -561,11 +561,11 @@
 								variant="brand"
 								size="md"
 								type="submit"
-								loading={cargando}
-								disabled={cargando}
+								loading={loading}
+								disabled={loading}
 								class="min-h-[44px] w-full"
 							>
-								{cargando ? 'Creando…' : 'Crear cuenta'}
+								{loading ? 'Creando…' : 'Crear cuenta'}
 							</Button>
 						</div>
 					</form>

@@ -7,7 +7,7 @@ import { TECNOLOGIAS_EN_USO } from './tecnologias';
 export const SECCION_RESUMEN: Seccion = {
 	id: 'resumen',
 	numero: '1',
-	titulo: 'Resumen Ejecutivo',
+	title: 'Resumen Ejecutivo',
 	bloques: [
 		{
 			tipo: 'parrafo',

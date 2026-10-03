@@ -8,8 +8,8 @@
 	 *              postas, perfiles, grupos y mensajes con el mismo contrato.
 	 *
 	 * @prop {boolean} open - Apertura (bindeable).
-	 * @prop {'posta'|'perfil'|'grupo'|'mensaje'} objetoTipo - Qué se reporta.
-	 * @prop {string} objetoId - Id del objeto reportado.
+	 * @prop {'posta'|'perfil'|'grupo'|'mensaje'} objectType - Qué se reporta.
+	 * @prop {string} objectId - Id del objeto reportado.
 	 * @prop {string} titulo - Título del modal.
 	 */
 	import { goto } from '$app/navigation';
@@ -27,12 +27,12 @@
 
 	type Props = {
 		open: boolean;
-		objetoTipo: 'posta' | 'perfil' | 'grupo' | 'mensaje';
-		objetoId: string;
+		objectType: 'posta' | 'perfil' | 'grupo' | 'mensaje';
+		objectId: string;
 		titulo: string;
 	};
 
-	let { open = $bindable(false), objetoTipo, objetoId, titulo }: Props = $props();
+	let { open = $bindable(false), objectType, objectId, titulo }: Props = $props();
 
 	let motivo = $state('');
 	let detalle = $state('');
@@ -66,7 +66,7 @@
 		enviando = true;
 		error = '';
 		try {
-			await reportesApi.reportar(objetoTipo, objetoId, motivo, detalle.trim() || undefined);
+			await reportesApi.reportar(objectType, objectId, motivo, detalle.trim() || undefined);
 			exito = true;
 		} catch (e) {
 			error = e instanceof Error ? e.message : caida('enviar el reporte.');

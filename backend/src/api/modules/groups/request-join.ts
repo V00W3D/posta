@@ -46,7 +46,7 @@ export const requestJoin = defineEndpoint(RequestJoinContract, async (ctx) => {
 		const mgrs = await orm().select({ userId: groupMembers.userId, rol: groupMembers.role }).from(groupMembers).where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.status, 'activo')));
 		for (const m of mgrs) {
 			if (!['owner', 'admin'].includes(m.rol)) continue;
-			await notify({ destinatario: m.userId, type: 'solicitud_grupo', actor: ctx.user.userId, objetoTipo: 'grupo', objetoId: g[0]?.slug ?? groupId, agrupaClave: `solicitud:${groupId}` });
+			await notify({ destinatario: m.userId, type: 'solicitud_grupo', actor: ctx.user.userId, objectType: 'grupo', objectId: g[0]?.slug ?? groupId, agrupaKey: `solicitud:${groupId}` });
 		}
 	} catch { /* la solicitud ya quedó */ }
 	return { status: 201, body: { ok: true } };

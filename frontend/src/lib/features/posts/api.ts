@@ -20,7 +20,7 @@ import type {
 
 /** CRUD de postas sobre core/http (la entidad es posta; `postasApi`
  *  conserva el nombre histórico del módulo en el frontend). */
-export const postasApi = {
+export const postsApi = {
 	/** Lista las postas activas del feed. */
 	listar: (): Promise<Post[]> => http.get<Post[]>('/postas'),
 
@@ -67,12 +67,12 @@ export const reportesApi = {
 /** Adhesiones por posta: toggles con sesión (sin sesión → /login). */
 export const adhesionesApi = {
 	/** Adhiere (201/200; `monto` solo para `ofrecer`). */
-	adherir: (id: string, tipo: string, monto?: string): Promise<void> =>
-		http.post<void>(`/postas/${id}/adherir`, monto ? { tipo, monto } : { tipo }),
+	adherir: (id: string, type: string, monto?: string): Promise<void> =>
+		http.post<void>(`/postas/${id}/adherir`, monto ? { tipo: type, monto } : { tipo: type }),
 
 	/** Saca la adhesión (204). */
-	sacar: (id: string, tipo: string): Promise<void> =>
-		http.del<void>(`/postas/${id}/adherir/${encodeURIComponent(tipo)}`)
+	sacar: (id: string, type: string): Promise<void> =>
+		http.del<void>(`/postas/${id}/adherir/${encodeURIComponent(type)}`)
 };
 
 /** Chat por posta: feed cronológico, alta con detecciones y encuentro. */
@@ -108,7 +108,7 @@ export const categoriasApi = {
 /** Template de una categoría: qué items estructurados pide el alta. */
 export const plantillasApi = {
 	/** Esquema de la categoría (404 si no tiene plantilla → texto libre). */
-	porCategoria: (category: string): Promise<Template> =>
+	byCategory: (category: string): Promise<Template> =>
 		http.get<Template>(`/plantillas/${category}`)
 };
 

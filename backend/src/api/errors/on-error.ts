@@ -86,7 +86,7 @@ export const handleError = (e: Error, c: Context): Response => {
 	const rid = c.get('requestId') as string | undefined;
 	// FieldError without controller wrapping: 400 with field (FUND-03).
 	if (isFieldError(e))
-		return c.json({ error: { code: 'VALIDATION', field: e.campo, message: e.message, request_id: rid } }, 400);
+		return c.json({ error: { code: 'VALIDATION', field: e.field, message: e.message, request_id: rid } }, 400);
 	// Expected errors: envelope with their status, logged once by level.
 	if (e instanceof HTTPException) return answerHttp(e, c, rid);
 	// Unexpected: log with cause, then check the raw Drizzle error underneath;

@@ -15,7 +15,7 @@ export type Parcela = {
 	foto_url?: string | null;
 	bio?: string | null;
 	plot: { x: number; y: number };
-	n_postas: number;
+	n_posts: number;
 	atributos?: Array<{ clave: string; valor: string }>;
 	tipo_cuenta?: 'persona' | 'empresa' | string | null;
 	tipo?: 'usuario' | 'grupo' | string | null;
@@ -77,7 +77,7 @@ export const worldApi = {
 			grupo?: string;
 			desde?: string;
 			hasta?: string;
-			atributo_clave?: string;
+			atributo_key?: string;
 			atributo_valor?: string;
 			orden?: 'nuevas' | 'vencen-pronto';
 			origen?: 'siguiendo';
@@ -99,16 +99,16 @@ export const worldApi = {
 		http.put<Attribute[]>('/cuenta/atributos', { atributos }),
 
 	/** Crea o edita un dato propio por clave (ruta canónica PERF-04). */
-	guardarAtributo: (clave: string, valor: string, visible?: boolean): Promise<Attribute> =>
-		http.put<Attribute>(`/me/atributos/${encodeURIComponent(clave)}`, { valor, ...(visible === undefined ? {} : { visible }) }),
+	guardarAtributo: (key: string, value: string, visible?: boolean): Promise<Attribute> =>
+		http.put<Attribute>(`/me/atributos/${encodeURIComponent(key)}`, { valor: value, ...(visible === undefined ? {} : { visible }) }),
 
 	/** Quita un dato propio por clave (idempotente, inexistente → 200). */
-	quitarAtributo: (clave: string): Promise<{ ok: true }> =>
-		http.del<{ ok: true }>(`/me/atributos/${encodeURIComponent(clave)}`),
+	quitarAtributo: (key: string): Promise<{ ok: true }> =>
+		http.del<{ ok: true }>(`/me/atributos/${encodeURIComponent(key)}`),
 
 	/** Cambia la visibilidad de un dato propio sin reenviar el valor (ruta canónica PERF-05). */
-	cambiarVisibilidadAtributo: (clave: string, visible: boolean): Promise<Attribute> =>
-		http.patch<Attribute>(`/me/atributos/${encodeURIComponent(clave)}/visibilidad`, { visible }),
+	cambiarVisibilidadAtributo: (key: string, visible: boolean): Promise<Attribute> =>
+		http.patch<Attribute>(`/me/atributos/${encodeURIComponent(key)}/visibilidad`, { visible }),
 
 	/** Mi foto de perfil (URL http/https externa; vacía la borra). */
 	miFoto: (): Promise<{ foto_url: string | null }> =>
@@ -127,11 +127,11 @@ export const worldApi = {
 		http.patch<{ bio: string | null }>('/cuenta/bio', { bio }),
 
 	/** Mis nombres (requiere sesión). */
-	misNombres: (): Promise<{ first_name: string; middle_names: string[]; last_names: string[] }> =>
+	misNames: (): Promise<{ first_name: string; middle_names: string[]; last_names: string[] }> =>
 		http.get<{ first_name: string; middle_names: string[]; last_names: string[] }>('/cuenta/nombres'),
 
 	/** Cambia mis nombres (requiere sesión). */
-	guardarNombres: (n: { first_name: string; middle_names: string[]; last_names: string[] }): Promise<unknown> =>
+	guardarNames: (n: { first_name: string; middle_names: string[]; last_names: string[] }): Promise<unknown> =>
 		http.patch('/cuenta/nombres', n),
 
 	/** Perfil público de un usuario (foto y visibles). */
@@ -155,15 +155,15 @@ export const worldApi = {
 		http.get<Attribute[]>(`/usuarios/${encodeURIComponent(username)}/atributos`),
 
 	/** Claves del mapa con conteo de terrenos. */
-	clavesMapa: (): Promise<Array<{ clave: string; terrenos: number }>> =>
+	keysMapa: (): Promise<Array<{ clave: string; terrenos: number }>> =>
 		http.get<Array<{ clave: string; terrenos: number }>>('/mapa/claves'),
 
 	/** Valores de una clave con conteo (chips del filtro). */
-	valoresMapa: (clave: string): Promise<Array<{ valor: string; terrenos: number }>> =>
-		http.get<Array<{ valor: string; terrenos: number }>>('/mapa/valores', { query: { clave } }),
+	valoresMapa: (key: string): Promise<Array<{ valor: string; terrenos: number }>> =>
+		http.get<Array<{ valor: string; terrenos: number }>>('/mapa/valores', { query: { clave: key } }),
 
 	/** Búsqueda del mapa agrupada por caja (q, clave, valor, categoria, zona). */
-	buscarMapa: (f: {
+	buscarMapa: (filters: {
 		q?: string;
 		clave?: string;
 		valor?: string;
@@ -171,7 +171,7 @@ export const worldApi = {
 		zona?: string;
 		limit?: number;
 		offset?: number;
-	}): Promise<BusquedaMapa> => http.get<BusquedaMapa>('/mapa/buscar', { query: { limit: 20, ...f } }),
+	}): Promise<BusquedaMapa> => http.get<BusquedaMapa>('/mapa/buscar', { query: { limit: 20, ...filters } }),
 
 	/** Vecinas de una celda (?x&y, 8 celdas, mismo esquema plots). */
 	vecinas: (x: number, y: number): Promise<Parcela[]> =>
@@ -192,7 +192,7 @@ export const worldApi = {
 	}): Promise<{ slug: string }> => http.post<{ slug: string }>('/grupos', input),
 
 	/** Grupo público por slug (reusa la vista de perfil). */
-	grupoDe: (slug: string): Promise<PerfilPublico & { id?: string; slug: string; nombre: string; tipo?: string; visibilidad?: string; plot?: { x: number; y: number } | null }> =>
+	groupOf: (slug: string): Promise<PerfilPublico & { id?: string; slug: string; nombre: string; tipo?: string; visibilidad?: string; plot?: { x: number; y: number } | null }> =>
 		http.get(`/grupos/${encodeURIComponent(slug)}`),
 
 	/** Mi vínculo con el grupo (requiere sesión; null = sin vínculo). */

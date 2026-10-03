@@ -199,7 +199,7 @@
 		{@const fb = STATUS_FEEDBACK[status === 'idle' ? 'loading' : status]}
 		<div class="mt-2 flex items-center justify-between gap-2">
 			<span class="flex items-center gap-1 text-caption font-medium {fb.clase}">
-				<Icon nombre={fb.icono} gira={fb.gira} />
+				<Icon name={fb.icono} gira={fb.gira} />
 				{fb.texto}
 				{#if status === 'inside' && zoneName}
 					<span class="text-ink-600">— {zoneName}</span>

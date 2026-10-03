@@ -6,20 +6,20 @@ import type { Seccion } from './tipos';
 export const SECCION_DESCRIPCION: Seccion = {
 	id: 'descripcion',
 	numero: '4',
-	titulo: 'Descripción del Proyecto',
+	title: 'Descripción del Proyecto',
 	bloques: [],
 	subsecciones: [
 		{
 			id: 'requerimientos',
 			numero: '4.1',
-			titulo: 'Requerimientos funcionales y no funcionales',
+			title: 'Requerimientos funcionales y no funcionales',
 			bloques: [
 				{
 					tipo: 'tabla',
 					id: 'req-funcionales',
 					cabeza: ['ID', 'Requerimiento', 'Estado'],
 					leyenda: 'Requerimientos funcionales.',
-					filas: [
+					rows: [
 						['RF-01', 'Registro de usuarios con validación', 'Cumple'],
 						['RF-02', 'Login con sesión por dispositivo', 'Cumple'],
 						['RF-03', 'Logout con revocación de sesión', 'Cumple'],
@@ -38,7 +38,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 					id: 'req-no-funcionales',
 					cabeza: ['ID', 'Requerimiento', 'Estado'],
 					leyenda: 'Requerimientos no funcionales.',
-					filas: [
+					rows: [
 						['RNF-01', 'Mutaciones solo con sesión válida', 'Cumple'],
 						['RNF-02', 'Validación en cliente y servidor', 'Cumple'],
 						['RNF-03', 'Passwords con Argon2id, nunca en claro', 'Cumple'],
@@ -53,7 +53,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 		{
 			id: 'actores-casos',
 			numero: '4.2',
-			titulo: 'Actores y casos de uso',
+			title: 'Actores y casos de uso',
 			bloques: [
 				{
 					tipo: 'parrafo',
@@ -83,7 +83,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 		{
 			id: 'alcance',
 			numero: '4.3',
-			titulo: 'Alcance y limitaciones',
+			title: 'Alcance y limitaciones',
 			bloques: [
 				{
 					tipo: 'parrafo',
@@ -95,7 +95,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 		{
 			id: 'cumplimiento',
 			numero: '4.4',
-			titulo: 'Matriz de cumplimiento de requisitos del TFI',
+			title: 'Matriz de cumplimiento de requisitos del TFI',
 			bloques: [
 				{
 					tipo: 'parrafo',
@@ -107,7 +107,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 					id: 'matriz-cumplimiento',
 					cabeza: ['Requisito', 'Evidencia', 'Estado'],
 					leyenda: 'Matriz de cumplimiento.',
-					filas: [
+					rows: [
 						['Sistema real y ejecutable', 'API + cliente + base en este repo', 'Cumple'],
 						[
 							'ABM de usuarios',
@@ -134,7 +134,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 		{
 			id: 'diseno',
 			numero: '4.5',
-			titulo: 'Diseño y arquitectura',
+			title: 'Diseño y arquitectura',
 			bloques: [
 				{
 					tipo: 'parrafo',
@@ -210,7 +210,7 @@ export const SECCION_DESCRIPCION: Seccion = {
 		{
 			id: 'modelo-resumen',
 			numero: '4.6',
-			titulo: 'Modelo de datos (resumen)',
+			title: 'Modelo de datos (resumen)',
 			bloques: [
 				{
 					tipo: 'parrafo',

@@ -13,7 +13,7 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 
 	let sesiones = $state<SesionActiva[]>([]);
-	let cargando = $state(true);
+	let loading = $state(true);
 	let error = $state<string | null>(null);
 	let cerrando = $state(false);
 
@@ -23,7 +23,7 @@
 		} catch {
 			error = 'No se pudieron cargar las sesiones.';
 		} finally {
-			cargando = false;
+			loading = false;
 		}
 	});
 
@@ -57,14 +57,14 @@
 
 <section class="rounded-md border border-ink-300 bg-paper-raised p-5" aria-label="Contraseña">
 	<h2 class="font-display text-lg font-bold text-ink-900">Contraseña</h2>
-	<p class="mt-1 text-body text-ink-600"><a class="font-bold underline" href="/cuenta">Cambiar</a> — te pide la clave actual.</p>
+	<p class="mt-1 text-body text-ink-600"><a class="font-bold underline" href="/cuenta">Cambiar</a> — te pide la key actual.</p>
 </section>
 
 <section class="rounded-md border border-ink-300 bg-paper-raised p-5" aria-label="Email">
 	<h2 class="font-display text-lg font-bold text-ink-900">Email</h2>
 	<p class="mt-1 text-body text-ink-600">
-		{#if session.getEmailVerificado()}<span class="font-bold text-green-700"><Icon nombre="Check" /> Verificado</span>{:else}<a class="font-bold underline" href="/verify">Sin verificar: verificar</a>{/if}
-		· <a class="font-bold underline" href="/cuenta">Cambiar</a> — te pide la clave actual.
+		{#if session.getEmailVerificado()}<span class="font-bold text-green-700"><Icon name="Check" /> Verificado</span>{:else}<a class="font-bold underline" href="/verify">Sin verificar: verificar</a>{/if}
+		· <a class="font-bold underline" href="/cuenta">Cambiar</a> — te pide la key actual.
 	</p>
 </section>
 
@@ -76,11 +76,11 @@
 <section class="rounded-md border border-ink-300 bg-paper-raised p-5" aria-label="Seguridad">
 	<h2 class="font-display text-lg font-bold text-ink-900">Seguridad</h2>
 	<ul class="mt-2 flex flex-col gap-2 text-body">
-		<li><a class="font-bold underline" href="/cuenta">Cambiar contraseña, email y teléfono</a> — te pide la clave actual.</li>
+		<li><a class="font-bold underline" href="/cuenta">Cambiar contraseña, email y teléfono</a> — te pide la key actual.</li>
 		<li><a class="font-bold underline" href="/verify">Verificar email y teléfono</a> — códigos de 6 dígitos.</li>
 	</ul>
 	<h3 class="mt-4 font-display text-base font-bold text-ink-900">Sesiones abiertas</h3>
-	{#if cargando}
+	{#if loading}
 		<p class="mt-1 text-body text-ink-600">Cargando sesiones…</p>
 	{:else if error}
 		<p role="alert" class="mt-1 text-body text-red-700">{error} <a class="font-bold underline" href="/sesiones">Abrir sesiones</a></p>

@@ -27,17 +27,17 @@
 		)
 	);
 
-	const etiqueta = (clave: string): string => {
-		if (clave === 'direccion' || clave === 'dirección') return 'Dirección';
-		return clave.charAt(0).toUpperCase() + clave.slice(1);
+	const etiqueta = (key: string): string => {
+		if (key === 'direccion' || key === 'dirección') return 'Dirección';
+		return key.charAt(0).toUpperCase() + key.slice(1);
 	}
 
-	const esDireccion = (clave: string): boolean => {
-		return clave === 'direccion' || clave === 'dirección';
+	const esDireccion = (key: string): boolean => {
+		return key === 'direccion' || key === 'dirección';
 	}
 
-	const esHorario = (clave: string): boolean => {
-		return clave === 'horario';
+	const esHorario = (key: string): boolean => {
+		return key === 'horario';
 	}
 
 	// Propósito: la tarjeta resalta solo la línea del horario de hoy (UI-46).

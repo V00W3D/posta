@@ -38,6 +38,6 @@ MAIN OPERATION: Botón con aria-pressed; seleccionado = brand-soft + borde brand
 	{disabled}
 	{onclick}
 >
-	{#if seleccionado}<Icon nombre="Check" />{/if}
+	{#if seleccionado}<Icon name="Check" />{/if}
 	{@render children()}
 </button>

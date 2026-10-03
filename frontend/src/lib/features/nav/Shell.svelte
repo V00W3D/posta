@@ -12,7 +12,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		Bell,
 		Bookmark,
 		CircleUserRound,
-		Map as IconoMapa,
+		Map as IconMap,
 		MessagesSquare,
 		Newspaper,
 		Plus,
@@ -32,8 +32,8 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 
 	let { children, titulo = 'Posta' } = $props<{ children: unknown; titulo?: string }>();
 
-	const ICONOS: Record<Destino['clave'], typeof IconoMapa> = {
-		mapa: IconoMapa,
+	const ICONOS: Record<Destino['clave'], typeof IconMap> = {
+		mapa: IconMap,
 		feed: Newspaper,
 		guardados: Bookmark,
 		mensajes: MessagesSquare,
@@ -76,7 +76,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	}
 
 	// DIS-25: panel de sugerencias bajo el campo del header (GET /mapa/sugerencias?q=).
-	let sug: SugerenciasQ = $state({ atributos: [], cuentas: [], postas: [] });
+	let sug: SugerenciasQ = $state({ atributos: [], cuentas: [], posts: [] });
 	let sugAbierto = $state(false);
 	let sugActivo = $state(0);
 	let sugTimer: ReturnType<typeof setTimeout> | null = null;
@@ -87,7 +87,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		sugCtl?.abort();
 		const texto = v.trim();
 		if (!texto) {
-			sug = { atributos: [], cuentas: [], postas: [] };
+			sug = { atributos: [], cuentas: [], posts: [] };
 			sugAbierto = false;
 			return;
 		}
@@ -163,8 +163,8 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		void goto('/feed?publicar=1');
 	}
 
-	const iniciales = (nombre: string): string => {
-		return (nombre.trim().slice(0, 1) || '?').toUpperCase();
+	const iniciales = (name: string): string => {
+		return (name.trim().slice(0, 1) || '?').toUpperCase();
 	}
 
 	/** Pestañas móviles: Mapa · Feed · Publicar · Mensajes · Perfil. */
@@ -270,10 +270,10 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 									<span class="truncate">{c.nombre ?? c.username} @{c.username}</span>
 								</button>
 							{/each}
-							{#if sug.postas.length > 0}
+							{#if sug.posts.length > 0}
 								<p class="px-2 pt-1 text-caption font-bold text-ink-700" aria-hidden="true">Postas</p>
 							{/if}
-							{#each sug.postas as p, i (`p-${i}`)}
+							{#each sug.posts as p, i (`p-${i}`)}
 								{@const idx = sug.atributos.length + sug.cuentas.length + i}
 								<button
 									type="button"

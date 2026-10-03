@@ -97,14 +97,14 @@ const buildExport = async (userId: string): Promise<Record<string, unknown>> => 
 			phone: users.phone,
 			fotoUrl: users.photoUrl,
 			bio: users.bio,
-			tipoCuenta: users.accountType,
+			accountType: users.accountType,
 			visibilidad: users.visibility,
 			createdAt: users.createdAt
 		})
 		.from(users)
 		.where(eq(users.id, userId))
 		.limit(1);
-	const nombres = await db
+	const names = await db
 		.select({ kind: userNames.kind, name: userNames.name, position: userNames.position })
 		.from(userNames)
 		.where(eq(userNames.userId, userId));
@@ -141,13 +141,13 @@ const buildExport = async (userId: string): Promise<Record<string, unknown>> => 
 		: [];
 	const nameOf = new Map(otherNames.map((n) => [n.id, n.username] as const));
 	const guardados = await db
-		.select({ postaId: postInteractions.postId, tipo: postInteractions.type, createdAt: postInteractions.createdAt })
+		.select({ postId: postInteractions.postId, tipo: postInteractions.type, createdAt: postInteractions.createdAt })
 		.from(postInteractions)
 		.where(and(eq(postInteractions.userId, userId), eq(postInteractions.type, 'guardado')));
 	return {
 		version: 1,
 		perfil: perfil[0] ?? null,
-		nombres,
+		names,
 		atributos,
 		postas: myPostas,
 		posts: myPostas,

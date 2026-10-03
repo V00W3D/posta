@@ -8,4 +8,4 @@
 
 <svelte:head><title>Política de privacidad — Posta</title></svelte:head>
 
-<DocLegal clave="privacidad" />
+<DocLegal key="privacidad" />

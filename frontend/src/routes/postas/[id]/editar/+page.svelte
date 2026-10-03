@@ -15,20 +15,20 @@ MAIN OPERATION: GET /postas/:id + session.esAutor; éxito o 404 van al detalle/f
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { createResource } from '$lib/core/async.svelte';
-	import { postasApi } from '$lib/features/posts/api';
-	import PostaEditorPagina from '$lib/features/posts/PostaEditorPagina.svelte';
+	import { postsApi } from '$lib/features/posts/api';
+	import PostEditorPage from '$lib/features/posts/PostEditorPage.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { puedeEditarEnCliente } from '$lib/features/posts/permisoEdicion';
 	import type { Post } from '$lib/domain/post';
 
 	let id = $derived(page.params.id ?? '');
-	const detalle = createResource(() => postasApi.detalle(id));
+	const detalle = createResource(() => postsApi.detalle(id));
 
-	let posta = $derived(detalle.getData() as Post | null);
+	let post = $derived(detalle.getData() as Post | null);
 	// Propósito: 404 único — no existe, vencida o sin permiso (sin oráculo).
 	// Con grupo el backend decide: el cliente deja intentar el editor.
 	let sinPermiso = $derived(
-		!detalle.getLoading() && (!posta || (posta && session.getAutenticado() && !puedeEditarEnCliente(posta, session.getUserId())))
+		!detalle.getLoading() && (!post || (post && session.getAutenticado() && !puedeEditarEnCliente(post, session.getUserId())))
 	);
 
 	// Propósito: sesión primero (para esAutor), después el detalle.
@@ -42,10 +42,10 @@ MAIN OPERATION: GET /postas/:id + session.esAutor; éxito o 404 van al detalle/f
 	});
 </script>
 
-<PostaEditorPagina
-	modo="editar"
-	inicial={posta}
-	cargando={detalle.getLoading()}
+<PostEditorPage
+	mode="editar"
+	initial={post}
+	loading={detalle.getLoading()}
 	{sinPermiso}
 	borradorKey={null}
 />

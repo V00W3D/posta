@@ -29,17 +29,17 @@
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 
 	let token = $state('');
-	let clave = $state('');
+	let key = $state('');
 	let confirm = $state('');
 	let cerrarSesiones = $state(true);
 	let error = $state('');
 	let errorToken = $state(false);
-	let cargando = $state(false);
+	let loading = $state(false);
 	let exito = $state(false);
 
-	let checks = $derived(passwordChecks(clave));
+	let checks = $derived(passwordChecks(key));
 	let fortaleza = $derived(checks.score);
-	let coinciden = $derived(!confirm || clave === confirm);
+	let coinciden = $derived(!confirm || key === confirm);
 	let vencido = $derived(!exito && esEnlaceVencido(token, errorToken));
 
 	// Propósito: lee ?token= una vez y lo borra del historial (replaceState),
@@ -60,19 +60,19 @@
 			errorToken = true;
 			return;
 		}
-		const malClave = validatePassword(clave);
-		if (malClave) {
-			error = malClave;
+		const malKey = validatePassword(key);
+		if (malKey) {
+			error = malKey;
 			return;
 		}
-		if (clave !== confirm) {
+		if (key !== confirm) {
 			error = 'La confirmación no coincide con la clave nueva.';
 			return;
 		}
-		cargando = true;
+		loading = true;
 		error = '';
 		try {
-			await recoveryApi.resetear(token, clave, cerrarSesiones);
+			await recoveryApi.resetear(token, key, cerrarSesiones);
 			token = '';
 			exito = true;
 			toast.show('success', MENSAJE_EXITO);
@@ -85,7 +85,7 @@
 				error = caida('guardar, probá de nuevo.');
 			}
 		} finally {
-			cargando = false;
+			loading = false;
 		}
 	}
 </script>
@@ -98,7 +98,7 @@
 	enlaceHref="/login"
 >
 		{#if exito}
-			<p aria-hidden="true" class="text-5xl text-success"><Icon nombre="Check" tamano={24} /></p>
+			<p aria-hidden="true" class="text-5xl text-success"><Icon name="Check" tamano={24} /></p>
 			<p role="status" class="mt-1 text-body text-ink-600">{MENSAJE_EXITO}</p>
 			<Button
 				variant="brand"
@@ -110,7 +110,7 @@
 			</Button>
 		{:else if vencido}
 			<p class="flex items-center gap-2 text-ink-600">
-				<Icon nombre="Lock" tamano={24} clase="shrink-0" />
+				<Icon name="Lock" tamano={24} clase="shrink-0" />
 			</p>
 			<p role="status" class="mt-1 text-body text-ink-600">{MENSAJE_ENLACE_VENCIDO}</p>
 			<Button
@@ -123,20 +123,20 @@
 			</Button>
 		{:else}
 			<p class="flex items-center gap-2 text-brand">
-				<Icon nombre="KeyRound" tamano={24} clase="shrink-0" />
+				<Icon name="KeyRound" tamano={24} clase="shrink-0" />
 			</p>
 
 			<form onsubmit={guardar} class="mt-4 space-y-4" novalidate>
 				<div>
 					<PasswordField
 						label="Contraseña nueva"
-						bind:value={clave}
+						bind:value={key}
 						name="new-password"
 						required
 						autocomplete="new-password"
 						aria-describedby="fuerza-clave"
 					/>
-					{#if clave}
+					{#if key}
 						<div id="fuerza-clave" role="status" aria-live="polite" class="mt-1.5">
 							<div class="flex items-center gap-1.5">
 								{#each [1, 2, 3, 4, 5] as nivel}
@@ -149,7 +149,7 @@
 							<ul class="mt-2 space-y-1 text-body">
 								{#each [['8 caracteres como mínimo', checks.len], ['1 mayúscula', checks.may], ['1 minúscula', checks.min], ['1 número', checks.dig], ['1 caracter especial', checks.esp]] as [texto, ok]}
 									<li class="flex items-center gap-2 {ok ? 'text-success' : 'text-ink-600'}">
-										{#if ok}<Icon nombre="CircleCheck" />{:else}<Icon nombre="Circle" />{/if}
+										{#if ok}<Icon name="CircleCheck" />{:else}<Icon name="Circle" />{/if}
 										{texto}
 									</li>
 								{/each}
@@ -178,11 +178,11 @@
 					variant="brand"
 					size="md"
 					type="submit"
-					loading={cargando}
-					disabled={cargando}
+					loading={loading}
+					disabled={loading}
 					class="min-h-[44px] w-full"
 				>
-					{cargando ? 'Guardando…' : 'Guardar contraseña'}
+					{loading ? 'Guardando…' : 'Guardar contraseña'}
 				</Button>
 			</form>
 		{/if}

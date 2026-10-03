@@ -18,23 +18,23 @@
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 
 	type Props = {
-		clave: 'terminos' | 'privacidad' | 'normas';
+		key: 'terminos' | 'privacidad' | 'normas';
 		pendiente?: boolean;
 		destino?: string;
 	};
 
-	let { clave, pendiente = false, destino = '/mapa' }: Props = $props();
+	let { key, pendiente = false, destino = '/mapa' }: Props = $props();
 
 	const ORDEN = [
 		{ clave: 'terminos', titulo: 'Términos de uso', ruta: '/terminos' },
 		{ clave: 'privacidad', titulo: 'Política de privacidad', ruta: '/privacidad' },
 		{ clave: 'normas', titulo: 'Normas de la comunidad', ruta: '/normas' }
 	] as const;
-	const idx = ORDEN.findIndex((d) => d.clave === clave);
+	const idx = ORDEN.findIndex((d) => d.clave === key);
 	const anterior = idx > 0 ? ORDEN[idx - 1] : null;
 
 	// Propósito: baja el doc de la fuente única (backend versionado), sin texto propio.
-	const doc = createResource<DocLegal>(() => legalesApi.doc(clave));
+	const doc = createResource<DocLegal>(() => legalesApi.doc(key));
 	$effect(() => {
 		void doc.load();
 	});
@@ -159,7 +159,7 @@
 
 		<!-- Acordeón móvil -->
 		<details class="legal-acordeon">
-			<summary>Contenido <Icon nombre="ChevronDown" /></summary>
+			<summary>Contenido <Icon name="ChevronDown" /></summary>
 			<nav aria-label="Índice del documento">
 				<ol>
 					{#each partes.secciones as s (s.id)}
@@ -243,14 +243,14 @@
 		<footer class="legal-pie">
 			<div>
 				{#if anterior}
-					<a href={anterior.ruta} rel="prev"><Icon nombre="ArrowLeft" /> {anterior.titulo}</a>
+					<a href={anterior.ruta} rel="prev"><Icon name="ArrowLeft" /> {anterior.titulo}</a>
 				{/if}
 			</div>
 			<nav aria-label="Documentos legales" class="legal-entre">
 				{#each ORDEN as o (o.clave)}
 					<a
 						href={o.ruta}
-						aria-current={o.clave === clave ? 'page' : undefined}
+						aria-current={o.clave === key ? 'page' : undefined}
 					>
 						{o.titulo}
 					</a>
@@ -258,7 +258,7 @@
 			</nav>
 			<div>
 				<button type="button" class="legal-boton" onclick={arriba}
-					><Icon nombre="ArrowUp" /> Volver arriba</button
+					><Icon name="ArrowUp" /> Volver arriba</button
 				>
 			</div>
 		</footer>
@@ -307,7 +307,7 @@
 		font-size: var(--text-caption);
 		color: var(--color-ink-600);
 	}
-	.legal-acciones {
+	.legal-actiones {
 		justify-self: end;
 		display: flex;
 		gap: 0.5rem;
@@ -442,7 +442,7 @@
 			text-align: center;
 		}
 		.legal-logo,
-		.legal-acciones {
+		.legal-actiones {
 			justify-self: center;
 		}
 		.legal-acordeon {
@@ -464,7 +464,7 @@
 		}
 	}
 	@media print {
-		.legal-cabecera :is(.legal-acciones),
+		.legal-cabecera :is(.legal-actiones),
 		.legal-acordeon,
 		.legal-indice,
 		.legal-pie,

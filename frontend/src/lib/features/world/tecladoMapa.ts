@@ -2,7 +2,7 @@
 // ROLE: Navegación por teclado del lienzo del mapa (MAPA-09).
 // RESPONSIBILITY: Elegir el cubo vecino más cercano en una dirección y la lista accesible.
 // MAIN OPERATION: vecinoEnDireccion (flechas) + entradasListaAccesible (lista oculta sin datos privados).
-import { etiquetaCaja, type BoxData } from '$lib/features/world/caja';
+import { labelCaja, type BoxData } from '$lib/features/world/caja';
 
 export type Direccion = 'izquierda' | 'derecha' | 'arriba' | 'abajo';
 export type Punto = { username: string; x: number; y: number }
@@ -41,6 +41,6 @@ export const vecinoEnDireccion = (
 export type EntradaAccesible = { username: string; etiqueta: string }
 
 /** Propósito: lista oculta con los mismos cubos del canvas. Falla si: filtra un dato privado. Efecto: lector de pantalla equivalente. */
-export const entradasListaAccesible = (boxes: Array<{ username: string; privada?: boolean | null; tipo?: string | null; tipo_cuenta?: string | null; n_postas?: number }>): EntradaAccesible[] => {
-	return boxes.map((c) => ({ username: c.username, etiqueta: etiquetaCaja({ username: c.username, tipo: c.tipo ?? null, tipo_cuenta: c.tipo_cuenta ?? null, n_postas: c.n_postas ?? 0, privada: c.privada ?? false }) }));
+export const entradasListaAccesible = (boxes: Array<{ username: string; privada?: boolean | null; tipo?: string | null; tipo_cuenta?: string | null; n_posts?: number }>): EntradaAccesible[] => {
+	return boxes.map((c) => ({ username: c.username, etiqueta: labelCaja({ username: c.username, tipo: c.tipo ?? null, tipo_cuenta: c.tipo_cuenta ?? null, n_posts: c.n_posts ?? 0, privada: c.privada ?? false }) }));
 }

@@ -18,7 +18,7 @@ let { username }: Props = $props();
 
 let bloqueado = $state(false);
 let silenciado = $state(false);
-let cargando = $state(true);
+let loading = $state(true);
 let enviando = $state(false);
 
 let esPropio = $derived(
@@ -29,10 +29,10 @@ let esPropio = $derived(
 // Si falla, se asume no bloqueado y cada acción reintenta.
 const cargar = async () => {
 	if (!session.getAutenticado() || esPropio) {
-		cargando = false;
+		loading = false;
 		return;
 	}
-	cargando = true;
+	loading = true;
 	try {
 		const [b, s] = await Promise.all([worldApi.misBloqueados(), worldApi.misSilenciados()]);
 		const n = username.toLowerCase();
@@ -42,7 +42,7 @@ const cargar = async () => {
 		bloqueado = false;
 		silenciado = false;
 	} finally {
-		cargando = false;
+		loading = false;
 	}
 }
 
@@ -85,7 +85,7 @@ const alternarSilencio = async () => {
 onMount(() => void cargar());
 </script>
 
-{#if session.getAutenticado() && !esPropio && !cargando}
+{#if session.getAutenticado() && !esPropio && !loading}
 	<div class="flex flex-wrap gap-2">
 		<Button variant="ghost" disabled={enviando} onclick={alternarBloqueo}>
 			{enviando ? 'Guardando…' : bloqueado ? 'Desbloquear' : 'Bloquear'}

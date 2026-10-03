@@ -98,14 +98,14 @@ export type BoxData = {
 	username: string;
 	tipo?: string | null;
 	tipo_cuenta?: string | null;
-	n_postas: number;
+	n_posts: number;
 	privada?: boolean;
 	baja?: boolean;
 	libre?: boolean;
 }
 
 /** Propósito: qué dato puede ver canvas/DOM. Privada/baja/libre nunca exponen nombre, foto ni atributos. */
-export const visibleData = <T extends { foto_url?: unknown; bio?: unknown; atributos?: unknown; nombre?: unknown }>(
+export const visibleData = <T extends { foto_url?: unknown; bio?: unknown; atributos?: unknown; name?: unknown }>(
 	box: BoxData,
 	data: T
 ): T | Record<string, never> => {
@@ -121,10 +121,10 @@ export const canShowPhoto = (box: BoxData, lod: Lod, photoUrl: string | null | u
 }
 
 /** Propósito: etiqueta accesible sin filtrar datos privados. */
-export const etiquetaCaja = (box: BoxData): string => {
+export const labelCaja = (box: BoxData): string => {
 	if (box.libre) return 'Solar libre';
 	if (box.baja) return 'Caja dada de baja';
 	if (box.privada) return 'Caja privada';
 	const type = box.tipo === 'grupo' ? 'grupo' : box.tipo_cuenta === 'empresa' ? 'empresa' : 'persona';
-	return `Caja de @${box.username}, ${type}, con ${box.n_postas} postas`;
+	return `Caja de @${box.username}, ${type}, con ${box.n_posts} postas`;
 }

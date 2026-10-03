@@ -20,7 +20,7 @@ import {
 	mask,
 	type TokenKind
 } from './common.ts';
-import { notificar } from '../../notify/channel.ts';
+import { notify } from '../../notify/channel.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 // Contratos de verificación, antes en contracts/verify.ts.
@@ -220,10 +220,10 @@ export const requestVerification = async (
 			destino: mask(target)
 		})
 	);
-	void notificar({
-		destino: target,
-		plantilla: kind === 'email_verify' ? 'verificar_email' : 'verificar_telefono',
-		datos: { codigo: code }
+	void notify({
+		to: target,
+		template: kind === 'email_verify' ? 'verificar_email' : 'verificar_telefono',
+		data: { codigo: code }
 	});
 	return VERIFY_SECS;
 }

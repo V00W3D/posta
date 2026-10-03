@@ -17,7 +17,7 @@ export const filtrarRed = (rows: RenglonRed[], consulta: string): RenglonRed[] =
 }
 
 /** Propósito: texto del buscador con el total ya cargado ("Buscar entre N …"). */
-export const textoBuscadorRed = (lado: 'seguidores' | 'seguidos', total: number): string => {
+export const textBuscadorRed = (lado: 'seguidores' | 'seguidos', total: number): string => {
 	const qué = lado === 'seguidores' ? 'seguidores' : 'seguidos';
 	return total > 0 ? `Buscar entre ${total} ${qué}` : `Buscar ${qué}`;
 }

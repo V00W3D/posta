@@ -21,8 +21,8 @@ export type Toast = {
 	type: 'info' | 'success' | 'error' | 'warning';
 	message: string;
 	/** Acción opcional ("Deshacer"): etiqueta + callback. */
-	accion?: string;
-	onaccion?: () => void;
+	action?: string;
+	onaction?: () => void;
 	/** TTL efectivo en ms (para reanudar tras pausa por foco). */
 	ttl: number;
 };
@@ -63,8 +63,8 @@ export const toast = {
 	 * @param ttl - Tiempo de vida en ms (default: 5000, 10000 con acción).
 	 * @returns El id (útil para dismiss manual).
 	 */
-	show(type: Toast['type'], message: string, ttl?: number, accion?: string, onaccion?: () => void): number {
-		const efectivo = ttl ?? (accion ? 10_000 : 5_000);
+	show(type: Toast['type'], message: string, ttl?: number, action?: string, onaction?: () => void): number {
+		const efectivo = ttl ?? (action ? 10_000 : 5_000);
 		const dup = list.find((t) => t.type === type && t.message === message);
 		if (dup) {
 			dup.ttl = efectivo;
@@ -72,7 +72,7 @@ export const toast = {
 			return dup.id;
 		}
 		const id = nextId++;
-		list = [...list.slice(-(MAX_TOASTS - 1)), { id, type, message, accion, onaccion, ttl: efectivo }];
+		list = [...list.slice(-(MAX_TOASTS - 1)), { id, type, message, action, onaction, ttl: efectivo }];
 		rearmar(id, efectivo);
 		return id;
 	},

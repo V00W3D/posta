@@ -67,14 +67,14 @@ export const updateReport = defineEndpoint(UpdateReportContract, async (ctx, c) 
 	const id = String(ctx.params['id']);
 	const body = ctx.body as { estado?: string; accion?: string; motivo?: string; dias?: number };
 	if (body.accion !== undefined) {
-		const accion = normalizeAction(body.accion);
-		if (!isModAction(accion))
+		const action = normalizeAction(body.accion);
+		if (!isModAction(action))
 			throw new HTTPException(400, {
 				message: 'Datos inválidos: acción desconocida',
 				cause: { field: 'accion' }
 			});
 		const rep = await reportById(id);
-		return applyModeration(ctx.user.userId, ipOf(c), rep.objetoTipo, rep.objetoId, accion, {
+		return applyModeration(ctx.user.userId, ipOf(c), rep.objectType, rep.objectId, action, {
 			motivo: body.motivo,
 			dias: body.dias
 		});

@@ -187,11 +187,17 @@ Aplica RC-04: el código está en inglés. Las cards ya citan los identificadore
 
 | Español (no usar en el código) | Inglés               |
 | ------------------------------ | -------------------- |
+| `abortada`                     | `aborted`            |
+| `acotar`                       | `clamp`              |
+| `activa`                       | `active`             |
+| `alfa`                         | `alpha`              |
 | `altura`                       | `height`             |
 | `aceptar`                      | `accept`             |
 | `actual`                       | `current`            |
 | `adherir`                      | `respond`            |
 | `anterior`                     | `previous`           |
+| `ancla`                        | `anchor`             |
+| `aplicar`                      | `apply`              |
 | `auditar`                      | `audit`              |
 | `baja`                         | `delete`             |
 | `bandeja`                      | `inbox`              |
@@ -202,12 +208,17 @@ Aplica RC-04: el código está en inglés. Las cards ya citan los identificadore
 | `buscarPostas`                 | `searchPosts`        |
 | `caja`                         | `box`                |
 | `cambiar`                      | `change`             |
+| `cambio`                       | `change`             |
 | `capturar`                     | `capture`            |
 | `cargando`                     | `loading`            |
+| `cargar`                       | `load`               |
 | `carpeta`                      | `folder`             |
+| `cerrar`                       | `close`              |
 | `charla`                       | `chat`               |
 | `chequear`                     | `check`              |
 | `ciudad`                       | `city`               |
+| `clasificar`                   | `classify`           |
+| `clic`                         | `click`              |
 | `cola`                         | `queue`              |
 | `confirmar`                    | `confirm`            |
 | `consumir`                     | `consume`            |
@@ -217,19 +228,41 @@ Aplica RC-04: el código está en inglés. Las cards ya citan los identificadore
 | `de`                           | `of`                 |
 | `destinatario`                 | `recipient`          |
 | `devolver`                     | `return`             |
+| `direccion`                    | `direction`          |
+| `disparador`                   | `trigger`            |
 | `editar`                       | `edit`               |
 | `emitir`                       | `emit`               |
 | `enmascarar`                   | `mask`               |
 | `enviar`                       | `send`               |
 | `esAdmin`                      | `isAdmin`            |
+| `espacio`                      | `space`              |
 | `espiral`                      | `spiral`             |
+| `etiqueta`                     | `label`              |
+| `extraer`                      | `extract`            |
+| `fallidas`                     | `failed`             |
+| `faltan`                       | `missing`            |
+| `fecha`                        | `date`               |
+| `fijo`                         | `fixed`              |
+| `fondo`                        | `background`         |
+| `friccion`                     | `friction`           |
+| `fuente`                       | `source`             |
+| `fuera`                        | `outside`            |
 | `familia`                      | `family`             |
 | `fila`                         | `row`                |
 | `filas`                        | `rows`               |
 | `filtros`                      | `filters`            |
 | `gestor`                       | `manager`            |
+| `geometria`                    | `geometry`           |
+| `grados`                       | `degrees`            |
 | `grupo`                        | `group`              |
 | `grupos`                       | `groups`             |
+| `hilo`                         | `thread`             |
+| `hoy`                          | `today`              |
+| `indice`                       | `index`              |
+| `inicio`                       | `start`              |
+| `intensidad`                   | `intensity`          |
+| `inversa`                      | `inverse`            |
+| `izquierda`                    | `left`               |
 | `interactuar`                  | `interact`           |
 | `invitar`                      | `invite`             |
 | `lector`                       | `reader`             |
@@ -242,10 +275,36 @@ Aplica RC-04: el código está en inglés. Las cards ya citan los identificadore
 | `limpiarTokens`                | `cleanTokens`        |
 | `lista`                        | `list`               |
 | `listar`                       | `list`               |
+| `lote`                         | `batch`              |
+| `manzana`                      | `block`              |
+| `margen`                       | `margin`             |
+| `mejor`                        | `best`               |
+| `meta`                         | `goal`               |
 | `miembro`                      | `member`             |
+| `montar`                       | `mount`              |
+| `mover`                        | `move`               |
+| `empezar`                      | `start`              |
+| `lado`                         | `side`               |
 | `normalizar`                   | `normalize`          |
 | `notificar`                    | `notify`             |
 | `nuevo`                        | `new`                |
+| `numero`                       | `number`             |
+| `opciones`                     | `options`            |
+| `paso`                         | `step`               |
+| `pendiente`                    | `pending`            |
+| `previa`                       | `previous`           |
+| `primera`                      | `first`              |
+| `primer`                       | `first`              |
+| `profundidad`                  | `depth`              |
+| `consulta`                     | `query`              |
+| `dato`                         | `data`               |
+| `intento`                      | `attempt`            |
+| `lineas`                       | `lines`              |
+| `conocidas`                    | `known`              |
+| `conocido`                     | `known`              |
+| `reducido`                     | `reduced`            |
+| `valido`                       | `valid`              |
+| `visibles`                     | `visible`            |
 | `pedir`                        | `request`            |
 | `pestana`                      | `tab`                |
 | `planificador`                 | `scheduler`          |
@@ -265,17 +324,25 @@ Aplica RC-04: el código está en inglés. Las cards ya citan los identificadore
 | `registro`                     | `registry`           |
 | `reloj`                        | `clock`              |
 | `reserva`                      | `reservation`        |
+| `resto`                        | `rest`               |
 | `revocar`                      | `revoke`             |
+| `red`                          | `network`            |
 | `salir`                        | `leave`              |
 | `salud`                        | `health`             |
 | `seguir`                       | `follow`             |
+| `segundos`                     | `seconds`            |
 | `silenciar`                    | `mute`               |
-| `solicitar`                    | `request`            |
+| `solicitud`                    | `request`            |
 | `soltar`                       | `release`            |
+| `sucio`                        | `dirty`              |
 | `tarea`                        | `task`               |
 | `tarjeta`                      | `card`               |
 | `teclado`                      | `keyboard`           |
+| `texto`                        | `text`               |
+| `tiene`                        | `has`                |
+| `titulo`                       | `title`              |
 | `tomar`                        | `acquire`            |
+| `trazar`                       | `trace`              |
 | `transferir`                   | `transfer`           |
 | `unirse`                       | `join`               |
 | `vecinas`                      | `neighbors`          |
@@ -8701,16 +8768,16 @@ tipo: calidad
 alcance: TFI
 horas: 0.5
 depende_de: [INFRA-16]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing: 2026-10-03
-done:
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # INFRA-17 — Verificación de idioma del código
@@ -8760,12 +8827,18 @@ Mezclar idiomas en el código multiplica los nombres posibles de una misma cosa 
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-17-01** · Test: `const searchPosts = () => {}` falla y sugiere `searchPosts`. (CU-INFRA-17-01)
-- [ ] **CA-INFRA-17-02** · Test: un archivo `messages.ts` falla y sugiere `messages.ts`. (CU-INFRA-17-01)
-- [ ] **CA-INFRA-17-03** · Test: un texto, un comentario y un nombre de prueba en español pasan. (CU-INFRA-17-01)
-- [ ] **CA-INFRA-17-04** · Test: un identificador con tilde o `ñ` falla. (CU-INFRA-17-01)
-- [ ] **CA-INFRA-17-05** · Test: agregar una fila al documento 97 y regenerar la lista hace que la palabra nueva sea rechazada. (CU-INFRA-17-02)
-- [ ] **CA-INFRA-17-06** · `bun run ci` ejecuta esta verificación. (CU-INFRA-17-01)
+- [x] **CA-INFRA-17-01** · Test: `const searchPosts = () => {}` falla y sugiere `searchPosts`. (CU-INFRA-17-01) — Evidencia: scripts/check-language.test.ts «CA-17-01», verde.
+- [x] **CA-INFRA-17-02** · Test: un archivo `messages.ts` falla y sugiere `messages.ts`. (CU-INFRA-17-01) — Evidencia: mismo archivo, test «CA-17-02», verde.
+- [x] **CA-INFRA-17-03** · Test: un texto, un comentario y un nombre de prueba en español pasan. (CU-INFRA-17-01) — Evidencia: test «CA-17-03», verde.
+- [x] **CA-INFRA-17-04** · Test: un identificador con tilde o `ñ` falla. (CU-INFRA-17-01) — Evidencia: test «CA-17-04», verde.
+- [x] **CA-INFRA-17-05** · Test: agregar una fila al documento 97 y regenerar la lista hace que la palabra nueva sea rechazada. (CU-INFRA-17-02) — Evidencia: test «CA-17-05» (el checker parsea el bloque 97 de tasks.md en vivo), verde.
+- [x] **CA-INFRA-17-06** · `bun run ci` ejecuta esta verificación. (CU-INFRA-17-01) — Evidencia: script `ci` en package.json + paso «idioma del código (RC-04)» en .github/workflows/ci.yml; test «CA-17-06» del ratchet, verde.
+
+## Enmienda (decisión del dueño 2026-10-03, vale como excepción documentada)
+
+1. **Ratchet con baseline**: el árbol arrastra miles de identificadores españoles históricos (muchos son wire: claves JSON, columnas, rutas, slugs). `scripts/check-language-baseline.txt` congela lo existente (`archivo|palabra`); el CI solo falla ante español NUEVO. Regenerar la baseline sin migrar el código que la vacía está prohibido (sería debilitar el chequeo).
+2. **Wire en español**: rutas URL, claves JSON, columnas/tablas DB, slugs, valores de enums y textos visibles quedan en español. Solo identificadores de código migran.
+3. **Comentarios siempre en español**; código 100% en inglés para lo nuevo.
 
 <!-- CARD-END id=INFRA-17 -->
 

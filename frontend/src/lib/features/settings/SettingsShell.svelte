@@ -97,7 +97,7 @@
 				<Button variant="secondary" onclick={descartar}>Descartar</Button>
 				<a href="/cuenta" class="rounded-md bg-brand px-3 py-2 font-bold text-white">Guardar</a>
 			{:else}
-				<span class="font-bold text-green-700"><Icon nombre="Check" /> Guardado</span>
+				<span class="font-bold text-green-700"><Icon name="Check" /> Guardado</span>
 			{/if}
 		</div>
 	</div>
@@ -123,7 +123,7 @@
 							? 'border-brand bg-brand-soft text-ink-900'
 							: 'border-transparent text-ink-700'} {s.peligro ? 'mt-4 text-red-700' : ''}"
 					>
-						{s.titulo}<Icon nombre="ChevronRight" />
+						{s.titulo}<Icon name="ChevronRight" />
 					</a>
 				{/each}
 				{#if visibles.length === 0}
@@ -134,7 +134,7 @@
 
 		<!-- CC: sección activa 560px -->
 		<div id="panel-ajuste" role="tabpanel" aria-label={seccion} class="w-full max-w-[560px] flex-1">
-			<a href="/ajustes" class="mb-2 inline-block font-bold underline lg:hidden"><Icon nombre="ArrowLeft" /> Ajustes</a>
+			<a href="/ajustes" class="mb-2 inline-block font-bold underline lg:hidden"><Icon name="ArrowLeft" /> Ajustes</a>
 			<div class="flex flex-col gap-4">
 				{#if seccion === 'perfil'}
 					<section class="rounded-md border border-ink-300 bg-paper-raised p-5" aria-label="Perfil">
@@ -143,7 +143,7 @@
 					</section>
 					<section class="rounded-md border border-ink-300 bg-paper-raised p-5" aria-label="Mis datos">
 						<h2 class="font-display text-lg font-bold text-ink-900">Mis datos del mapa</h2>
-						<p class="mt-1 text-body text-ink-600">Tus pares clave–valor visibles en el mapa.</p>
+						<p class="mt-1 text-body text-ink-600">Tus pares key–valor visibles en el mapa.</p>
 						<div class="mt-2">
 							<Button variant="secondary" onclick={() => { datosAbiertos = true; previos.load(); }}>Editar mis datos</Button>
 						</div>
@@ -171,14 +171,14 @@
 					<ExportarDatos />
 					<section class="rounded-md border border-ink-300 bg-paper-raised p-5" aria-label="Mi cuenta">
 						<h2 class="font-display text-lg font-bold text-ink-900">Mi cuenta</h2>
-						<p class="mt-1 text-body text-ink-600"><a class="font-bold underline" href="/cuenta">Mi cuenta</a> — clave, email, teléfono y verificación en <a class="font-bold underline" href="/verify">/verify</a>.</p>
+						<p class="mt-1 text-body text-ink-600"><a class="font-bold underline" href="/cuenta">Mi cuenta</a> — key, email, teléfono y verificación en <a class="font-bold underline" href="/verify">/verify</a>.</p>
 					</section>
 				{:else}
 					<section class="rounded-md border border-red-700 bg-paper-raised p-5" aria-label="Zone peligrosa">
 						<h2 class="font-display text-lg font-bold text-red-700">Zone peligrosa</h2>
 						<ul class="mt-2 flex flex-col gap-2 text-body">
 							<li><a class="font-bold underline" href="/sesiones">Cerrar todas las sesiones</a> — pide confirmación.</li>
-							<li><a class="font-bold underline" href="/cuenta">Dar de baja mi cuenta</a> — explica los 30 días, pide clave y «BAJA».</li>
+							<li><a class="font-bold underline" href="/cuenta">Dar de baja mi cuenta</a> — explica los 30 días, pide key y «BAJA».</li>
 						</ul>
 					</section>
 				{/if}

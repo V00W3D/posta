@@ -22,7 +22,7 @@
 </script>
 
 <div class="flex flex-col items-center py-20 text-center">
-	<IlustracionVacio nombre={ilustracion} />
+	<IlustracionVacio name={ilustracion} />
 	<p class="mb-1 font-display text-display-sm text-ink-900">{title}</p>
 	<p class="text-body text-ink-600">{subtitle}</p>
 </div>

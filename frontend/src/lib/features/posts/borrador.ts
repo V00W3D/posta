@@ -11,12 +11,12 @@ export type BorradorPosta = {
 	etiqueta: string;
 	foto: string;
 	zona: string;
-	grupoSlug: string;
+	groupSlug: string;
 	guardadoEn: number;
 }
 
 /** Clave del borrador de alta (el de edición vive bajo `posta-borrador-editar:<id>`). */
-export const claveBorrador = (modo: 'crear' | 'editar', id?: string): string => {
+export const keyBorrador = (modo: 'crear' | 'editar', id?: string): string => {
 	return modo === 'editar' && id ? `posta-borrador-editar:${id}` : 'posta-borrador-nueva';
 }
 
@@ -51,7 +51,7 @@ export const leerBorrador = (key: string): BorradorPosta | null => {
 			etiqueta: typeof o.etiqueta === 'string' ? o.etiqueta : '',
 			foto: typeof o.foto === 'string' ? o.foto : '',
 			zona: typeof o.zona === 'string' ? o.zona : '',
-			grupoSlug: typeof o.grupoSlug === 'string' ? o.grupoSlug : '',
+			groupSlug: typeof o.groupSlug === 'string' ? o.groupSlug : '',
 			guardadoEn: typeof o.guardadoEn === 'number' ? o.guardadoEn : 0
 		};
 	} catch {

@@ -79,7 +79,7 @@ export const runLogin = async (ctx: Ctx, c: Context): Promise<Record<string, unk
 	return {
 		user_id: out.userId,
 		username: out.username,
-		tipo_cuenta: out.tipoCuenta,
+		tipo_cuenta: out.accountType,
 		rol: out.rol,
 		email_verificado: out.emailVerified,
 		terminos_aceptados: out.termsAccepted,

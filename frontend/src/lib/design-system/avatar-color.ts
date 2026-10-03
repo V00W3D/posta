@@ -25,8 +25,8 @@ export const colorDeAvatar = (username: string): string => {
 }
 
 /** Iniciales (máx. 2 letras) desde un username o nombre. */
-export const inicialesDe = (nombre: string): string => {
-	const limpio = nombre.replace(/^@/, '').trim();
+export const inicialesDe = (name: string): string => {
+	const limpio = name.replace(/^@/, '').trim();
 	if (!limpio) return '?';
 	const partes = limpio.split(/[\s._-]+/).filter(Boolean);
 	if (partes.length >= 2) return (partes[0][0] + partes[1][0]).toUpperCase();

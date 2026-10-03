@@ -16,11 +16,11 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	 * @prop {'mini'|'tarjeta'|'completo'} tamano - Nivel de detalle.
 	 */
 
-	import PostaPapel from '$lib/features/posts/PostaPapel.svelte';
+	import PostPaper from '$lib/features/posts/PostPaper.svelte';
 	import { papelDeCategoria } from '$lib/features/posts/note-palette';
 	import { keyDetailOf, visibleVerbs, rowsOf } from '$lib/features/posts/post-note';
 	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
-	import { verboResolver, porVencer } from '$lib/domain/post';
+	import { verboResolver, byExpiring } from '$lib/domain/post';
 	import { haceRelativo } from '$lib/utils/format';
 	import type { Post } from '$lib/domain/post';
 
@@ -89,7 +89,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		onAuthor
 	}: Props = $props();
 
-	// Propósito: el papel manda el color de cinta/pin; la tinta AA la resuelve PostaPapel.
+	// Propósito: el papel manda el color de cinta/pin; la tinta AA la resuelve PostPaper.
 	// Si falla, se usa la tinta base y el papel nunca queda ilegible.
 	let par = $derived(papelDeCategoria(post.categoria));
 	let esChinche = $derived((post.estilo as { borde?: string } | null)?.borde === 'chinche');
@@ -105,7 +105,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	);
 	let menuAbierto = $state(false);
 	let detalleUrl = $derived(`/postas/${post.id}`);
-	let sello = $derived(post.resolved ? verboResolver(post.categoria).toUpperCase() : porVencer(post) ? 'VENCE EN 3 DÍAS' : null);
+	let sello = $derived(post.resolved ? verboResolver(post.categoria).toUpperCase() : byExpiring(post) ? 'VENCE EN 3 DÍAS' : null);
 
 	const parar = (e: Event): void => {
 		e.stopPropagation();
@@ -120,7 +120,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		<span class="sr-only">Cargando…</span>
 	</div>
 {:else}
-	<PostaPapel id={post.id} estilo={post.estilo} pin={par.cinta} categoria={post.categoria}>
+	<PostPaper id={post.id} estilo={post.estilo} pin={par.cinta} categoria={post.categoria}>
 		<article
 			aria-label={`Posta de ${post.author_username}: ${post.titulo}`}
 			data-size={size}
@@ -136,7 +136,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 			<div class="fila-ac-ad">
 				<p class="ac-categoria" style:color={par.cinta}>
 					{#if post.categoria_icon && ICONOS[post.categoria_icon]}
-						<Icon nombre={ICONOS[post.categoria_icon]} />
+						<Icon name={ICONOS[post.categoria_icon]} />
 					{/if}
 					<span>{post.categoria.toUpperCase()}</span>
 				</p>
@@ -155,7 +155,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 								parar(e);
 								menuAbierto = !menuAbierto;
 							}}
-						><Icon nombre="Ellipsis" /></button>
+						><Icon name="Ellipsis" /></button>
 						{#if menuAbierto}
 							<div role="menu" aria-label="Opciones">
 								{#if onSave}
@@ -187,7 +187,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 					{/if}
 				</div>
 			</div>
-			<!-- CI foto 4:3 (mini 40×40) + CC texto + CD dato clave. -->
+			<!-- CI foto 4:3 (mini 40×40) + CC texto + CD dato key. -->
 			<div class="fila-centro">
 				{#if post.foto && !imageError}
 					<img
@@ -199,7 +199,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 						height={size === 'mini' ? 40 : 300}
 					/>
 				{:else if post.foto && imageError}
-					<div class="ci-foto-error" role="img" aria-label={`La imagen de «${post.titulo}» no cargó`}><Icon nombre="ImageOff" tamano={24} /></div>
+					<div class="ci-foto-error" role="img" aria-label={`La imagen de «${post.titulo}» no cargó`}><Icon name="ImageOff" tamano={24} /></div>
 				{/if}
 				<div class="cc-texto">
 					<a class="cc-titulo" href={detalleUrl} aria-label={`Abrir «${post.titulo}»`}>
@@ -243,15 +243,15 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 					{/key}
 					{#key Object.values(counts).reduce((a, b) => a + (b ?? 0), 0)}
 					<p class="bd-conteos">
-						<span class="bd-conteo"><Icon nombre="MessageCircle" /> {post.n_mensajes ?? 0}</span>
+						<span class="bd-conteo"><Icon name="MessageCircle" /> {post.n_mensajes ?? 0}</span>
 						<span class="dis07-rodillo">+{Object.values(counts).reduce((a, b) => a + (b ?? 0), 0)}</span>
-						{#if isMine}<span class="bd-conteo"><Icon nombre="Bookmark" /> {post.n_guardados ?? 0}</span>{/if}
+						{#if isMine}<span class="bd-conteo"><Icon name="Bookmark" /> {post.n_guardados ?? 0}</span>{/if}
 					</p>
 					{/key}
 				</div>
 			{/if}
 		</article>
-	</PostaPapel>
+	</PostPaper>
 {/if}
 
 <style>
@@ -405,12 +405,12 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		padding: 0.05rem 0.5rem;
 		font-size: var(--font-caption);
 	}
-	.cd-clave {
+	.cd-key {
 		font-weight: 800;
 		text-align: right;
 		white-space: nowrap;
 	}
-	.cd-clave[data-kind='fecha'] {
+	.cd-key[data-kind='fecha'] {
 		border: 1px solid currentColor;
 		padding: 0.25rem 0.5rem;
 	}

@@ -18,22 +18,22 @@
 	import { onMount } from 'svelte';
 	import { ACCOUNT_LIMITS } from 'posta-shared';
 
-	let foto = $state('');
+	let photo = $state('');
 	let bio = $state('');
-	let nombre = $state('');
+	let name = $state('');
 	let segundos = $state('');
 	let apellidos = $state('');
-	let cargando = $state(true);
+	let loading = $state(true);
 	let guardando = $state(false);
-	let errorFoto = $state<string | null>(null);
+	let errorPhoto = $state<string | null>(null);
 	let errorBio = $state<string | null>(null);
-	let errorNombres = $state<string | null>(null);
+	let errorNames = $state<string | null>(null);
 
-	let vistaPrevia = $derived(urlFotoMostrable(foto.trim() ? foto.trim() : null));
+	let vistaPrevia = $derived(urlFotoMostrable(photo.trim() ? photo.trim() : null));
 	let restantes = $derived(ACCOUNT_LIMITS.bio.max - bio.length);
-	let inicial = $derived(nombre.trim().charAt(0).toUpperCase() || '?');
+	let inicial = $derived(name.trim().charAt(0).toUpperCase() || '?');
 
-	const esFotoOk = (u: string): boolean => {
+	const esPhotoOk = (u: string): boolean => {
 		const t = u.trim();
 		if (!t) return true;
 		if (t.startsWith('/medios/')) return true;
@@ -54,45 +54,45 @@
 	}
 
 	const cargar = async () => {
-		cargando = true;
+		loading = true;
 		try {
 			const [f, b] = await Promise.all([worldApi.miFoto(), worldApi.miBio()]);
-			foto = f.foto_url ?? '';
+			photo = f.foto_url ?? '';
 			bio = b.bio ?? '';
-			const n = await worldApi.misNombres().catch(() => null);
+			const n = await worldApi.misNames().catch(() => null);
 			if (n) {
-				nombre = n.first_name ?? '';
+				name = n.first_name ?? '';
 				segundos = (n.middle_names ?? []).join(' ');
 				apellidos = (n.last_names ?? []).join(', ');
 			}
 		} catch {
 			toast.show('error', caida('cargar tu perfil'));
 		} finally {
-			cargando = false;
+			loading = false;
 		}
 	}
 
 	// Propósito: valida inline con las mismas reglas del backend, guarda cada
 	// campo por su endpoint y avisa con toast. Si falla, muestra el 400 con campo.
 	const guardar = async () => {
-		errorFoto = foto.trim() && !esFotoOk(foto) ? 'tiene que ser una URL http/https o propia (/medios/…)' : null;
+		errorPhoto = photo.trim() && !esPhotoOk(photo) ? 'tiene que ser una URL http/https o propia (/medios/…)' : null;
 		errorBio = bio.length > ACCOUNT_LIMITS.bio.max ? 'como mucho 280 caracteres' : null;
 		const lasts = apellidos
 			.split(',')
 			.map((s) => s.trim())
 			.filter(Boolean);
-		errorNombres = !nombre.trim()
+		errorNames = !name.trim()
 			? 'el nombre mide 1 a 100 caracteres'
 			: lasts.length === 0
 				? 'de 1 a 10 apellidos'
 				: null;
-		if (errorFoto || errorBio || errorNombres) return;
+		if (errorPhoto || errorBio || errorNames) return;
 		guardando = true;
 		try {
-			await worldApi.guardarFoto(foto.trim());
+			await worldApi.guardarFoto(photo.trim());
 			await worldApi.guardarBio(bio.trim());
-			await worldApi.guardarNombres({
-				first_name: nombre.trim(),
+			await worldApi.guardarNames({
+				first_name: name.trim(),
 				middle_names: segundos
 					.split(/\s+/)
 					.map((s) => s.trim())
@@ -112,7 +112,7 @@
 
 <section aria-label="Editar mi perfil" class="rounded-md border border-ink-300 bg-paper-raised p-5">
 	<h2 class="font-display text-lg font-bold text-ink-900">Mi perfil</h2>
-	{#if cargando}
+	{#if loading}
 		<p class="mt-2 text-body text-ink-600">Cargando…</p>
 	{:else}
 		<div class="mt-3 flex items-center gap-3">
@@ -124,10 +124,10 @@
 			<p class="text-caption text-ink-600">Vista previa de cómo queda tu caja.</p>
 		</div>
 		<div class="mt-3 flex flex-col gap-3">
-			<Field label="Foto (subí un archivo o pegá una URL; vacía la borra)" error={errorFoto ?? undefined}>
+			<Field label="Foto (subí un archivo o pegá una URL; vacía la borra)" error={errorPhoto ?? undefined}>
 				{#snippet children(id)}
 					<span id={id}>
-						<SubirFoto value={foto} onchange={(u) => (foto = u)} />
+						<SubirFoto value={photo} onchange={(u) => (photo = u)} />
 					</span>
 				{/snippet}
 			</Field>
@@ -137,9 +137,9 @@
 				{/snippet}
 			</Field>
 			<p class="text-caption text-ink-600" aria-live="polite">{restantes} caracteres libres</p>
-			<Field label="Nombre" error={errorNombres ?? undefined}>
+			<Field label="Nombre" error={errorNames ?? undefined}>
 				{#snippet children(id)}
-					<Input id={id} bind:value={nombre} placeholder="Tu nombre" />
+					<Input id={id} bind:value={name} placeholder="Tu nombre" />
 				{/snippet}
 			</Field>
 			<Field label="Segundos nombres (separados por espacio)">

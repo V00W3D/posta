@@ -49,7 +49,7 @@ MAIN OPERATION: Clasifica el status y muestra el papelito o el error propio
 </svelte:head>
 
 <main class="mx-auto flex max-w-xl flex-col items-center px-6 py-16 text-center">
-	<IlustracionVacio nombre="papelitos" />
+	<IlustracionVacio name="papelitos" />
 	{#if category === 'no-disponible'}
 		<h1
 			bind:this={titular}

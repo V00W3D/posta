@@ -35,14 +35,14 @@ export const mapaNumeracion = (): { tablas: Map<string, number>; figuras: Map<st
 	return memo;
 }
 
-export const etiquetaTabla = (id: string): string => {
+export const labelTabla = (id: string): string => {
 	const { tablas } = mapaNumeracion();
 	const n = tablas.get(id);
 	if (n === undefined) throw new Error(`Referencia a tabla inexistente: ${id}`);
 	return `Tabla ${n}`;
 }
 
-export const etiquetaFigura = (id: string): string => {
+export const labelFigura = (id: string): string => {
 	const { figuras } = mapaNumeracion();
 	const n = figuras.get(id);
 	if (n === undefined) throw new Error(`Referencia a figura inexistente: ${id}`);
@@ -52,8 +52,8 @@ export const etiquetaFigura = (id: string): string => {
 /** Resuelve {{tabla:id}} y {{figura:id}} dentro de un texto; lanza si falta el destino. */
 export const resolverTexto = (texto: string): string => {
 	return texto
-		.replace(/\{\{tabla:([\w-]+)\}\}/g, (_, id: string) => etiquetaTabla(id))
-		.replace(/\{\{figura:([\w-]+)\}\}/g, (_, id: string) => etiquetaFigura(id));
+		.replace(/\{\{tabla:([\w-]+)\}\}/g, (_, id: string) => labelTabla(id))
+		.replace(/\{\{figura:([\w-]+)\}\}/g, (_, id: string) => labelFigura(id));
 }
 
 /** Todos los destinos {{...}} y bloques ref declarados en el documento. */

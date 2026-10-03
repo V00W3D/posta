@@ -6,7 +6,7 @@ import { METRICAS } from './metricas';
 export const SECCION_PLAN: Seccion = {
 	id: 'plan',
 	numero: '7',
-	titulo: 'Plan de Trabajo',
+	title: 'Plan de Trabajo',
 	bloques: [
 		{
 			tipo: 'parrafo',
@@ -18,7 +18,7 @@ export const SECCION_PLAN: Seccion = {
 			id: 'cronograma',
 			cabeza: ['Etapa', 'Fechas (actividad en git)', 'Entregable', 'Horas (estimación pendiente)'],
 			leyenda: 'Cronograma real por etapas (estimación del autor, pendiente de confirmar).',
-			filas: [
+			rows: [
 				[
 					'1. Modelo y base',
 					'16–17/09/2026',

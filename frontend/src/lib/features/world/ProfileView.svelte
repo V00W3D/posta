@@ -5,8 +5,8 @@
  *              título, bio y atributos visibles. Lo propio de cada uno
  *              (membresía del grupo, editor propio) lo compone la ruta.
  *
- * @prop {string} titulo - Username o nombre del grupo.
- * @prop {string|null} subtitulo - /slug del grupo o null en usuarios.
+ * @prop {string} title - Username o nombre del grupo.
+ * @prop {string|null} subtitle - /slug del grupo o null en usuarios.
  * @prop {string|null} foto - URL segura o null (inicial como reserva).
  * @prop {string|null} bio - Bio o null.
  * @prop {Attribute[]} atributos - Datos visibles.
@@ -19,8 +19,8 @@ import VerificadoBadge from '$lib/features/world/VerifiedBadge.svelte';
 import { urlSegura } from '$lib/utils/format';
 
 type Props = {
-	titulo: string;
-	subtitulo?: string | null;
+	title: string;
+	subtitle?: string | null;
 	foto_url?: string | null;
 	bio?: string | null;
 	atributos?: Array<{ clave: string; valor: string }>;
@@ -29,8 +29,8 @@ type Props = {
 };
 
 let {
-	titulo,
-	subtitulo = null,
+	title,
+	subtitle = null,
 	foto_url = null,
 	bio = null,
 	atributos = [],
@@ -39,7 +39,7 @@ let {
 }: Props = $props();
 
 let foto = $derived(urlSegura(foto_url ?? null));
-let inicial = $derived(titulo.trim().charAt(0).toUpperCase() || '?');
+let inicial = $derived(title.trim().charAt(0).toUpperCase() || '?');
 let textoBio = $derived(bio?.trim() ? bio.trim() : null);
 let esGrupo = $derived(insignia === 'grupo');
 let esEmpresa = $derived(!esGrupo && insignia === 'empresa');
@@ -49,12 +49,12 @@ const RESERVADAS = ['rubro', 'direccion', 'dirección', 'horario', 'contacto'];
 let chips = $derived(esEmpresa ? atributos.filter((a) => !RESERVADAS.includes(a.clave)) : atributos);
 </script>
 
-<section class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-5" aria-label={esGrupo ? `Grupo ${titulo}` : `Casa de ${titulo}`}>
+<section class="mt-3 rounded-md border border-ink-300 bg-paper-raised p-5" aria-label={esGrupo ? `Grupo ${title}` : `Casa de ${title}`}>
 	<div class="flex items-center gap-3">
 		{#if foto}
 			<img
 				src={foto}
-				alt={esGrupo ? `Foto de ${titulo}` : `Foto de ${titulo}`}
+				alt={esGrupo ? `Foto de ${title}` : `Foto de ${title}`}
 				class="h-14 w-14 shrink-0 rounded-full border border-ink-300 object-cover"
 			/>
 		{:else}
@@ -67,7 +67,7 @@ let chips = $derived(esEmpresa ? atributos.filter((a) => !RESERVADAS.includes(a.
 		{/if}
 		<div class="min-w-0">
 			<h1 class="flex items-center gap-1.5 truncate font-display text-2xl font-black text-ink-900">
-				{titulo}
+				{title}
 				<EmpresaBadge tipo={esGrupo ? 'persona' : insignia} />
 				{#if esGrupo}
 					<span class="rounded-full bg-ink-900 px-1.5 py-0.5 text-caption font-bold text-white" title="Grupo">Grupo</span>
@@ -76,8 +76,8 @@ let chips = $derived(esEmpresa ? atributos.filter((a) => !RESERVADAS.includes(a.
 					<VerificadoBadge mostrar={verificado} />
 				{/if}
 			</h1>
-			{#if subtitulo}
-				<p class="text-caption text-ink-600">/{subtitulo}</p>
+			{#if subtitle}
+				<p class="text-caption text-ink-600">/{subtitle}</p>
 			{/if}
 		</div>
 	</div>

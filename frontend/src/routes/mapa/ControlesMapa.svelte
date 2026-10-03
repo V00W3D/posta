@@ -20,9 +20,9 @@ RESPONSIBILITY: Emitir zoom y centrado; sin explorar, pantalla completa ni indic
 </script>
 
 <div class="pointer-events-auto z-mapa-overlay flex flex-col gap-1" role="toolbar" aria-label="Controles del mapa">
-	<button type="button" class={btn} aria-label="Acercar" title="Acercar" onclick={() => onzoom(1)}><Icon nombre="Plus" /></button>
-	<button type="button" class={btn} aria-label="Alejar" title="Alejar" onclick={() => onzoom(-1)}><Icon nombre="Minus" /></button>
+	<button type="button" class={btn} aria-label="Acercar" title="Acercar" onclick={() => onzoom(1)}><Icon name="Plus" /></button>
+	<button type="button" class={btn} aria-label="Alejar" title="Alejar" onclick={() => onzoom(-1)}><Icon name="Minus" /></button>
 	{#if mostrarMiCubo}
-		<button type="button" class={btn} aria-label="Ir a mi cubo" title="Ir a mi cubo" onclick={oncentrar}><Icon nombre="LocateFixed" /></button>
+		<button type="button" class={btn} aria-label="Ir a mi cubo" title="Ir a mi cubo" onclick={oncentrar}><Icon name="LocateFixed" /></button>
 	{/if}
 </div>

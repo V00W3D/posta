@@ -40,12 +40,12 @@ export const listNotifications = defineEndpoint(ListNotificationsContract, async
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const page = ctx.page as OffsetPage;
 	const me = ctx.user.userId;
-	const filas = await fetchNotifications(me, page.limit, page.offset);
+	const rows = await fetchNotifications(me, page.limit, page.offset);
 	// Conteo propio para el total: la bandeja ajena nunca se cuenta acá.
 	const t = await orm().select({ n: count() }).from(notifications).where(eq(notifications.userId, me));
-	const total = Number(t[0]?.n ?? filas.length);
+	const total = Number(t[0]?.n ?? rows.length);
 	// Mismos headers que el paginado() viejo: total más si queda más.
 	c.header('X-Total-Count', String(total));
 	c.header('X-Has-More', String(page.offset + page.limit < total));
-	return filas;
+	return rows;
 });

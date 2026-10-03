@@ -178,7 +178,7 @@
 						onclick={close}
 						aria-label="Cerrar"
 					>
-						<Icon nombre="X" />
+						<Icon name="X" />
 					</button>
 				</div>
 			{/if}

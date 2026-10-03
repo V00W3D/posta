@@ -4,7 +4,7 @@
 // MAIN OPERATION: nuevaClave, cabezaIdempotencia.
 
 /** Genera un uuid v4 (crypto.randomUUID con fallback a Math.random). */
-export const nuevaClave = (): string => {
+export const nuevaKey = (): string => {
 	if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
 		return crypto.randomUUID();
 	}

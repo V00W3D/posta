@@ -1,16 +1,16 @@
 <!--
 TYPE: Functional
 ROLE: Panel de encuentro, precio y detecciones de la charla
-RESPONSIBILITY: Acciones IA-propuestas (encuentro, precio, cierre) de una venta
+RESPONSIBILITY: Actiones IA-propuestas (encuentro, precio, cierre) de una venta
 MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 -->
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
 	/**
-	 * @component PostaCharlaEncuentro
+	 * @component PostChatMeetup
 	 * @description Acciones de la charla en ventas (encuentro, precio, cierre).
 	 */
-	import { mensajesApi, postasApi } from '$lib/features/posts/api';
+	import { mensajesApi, postsApi } from '$lib/features/posts/api';
 	import { session } from '$lib/stores/session.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import {
@@ -24,7 +24,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
 
 	type Props = {
-		posta: Post;
+		post: Post;
 		detecciones: Detection[];
 		encuentroAbierto: boolean;
 		onmensaje: (m: PostMessage, d: Detection[]) => void;
@@ -32,7 +32,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 	};
 
 	let {
-		posta,
+		post,
 		detecciones = $bindable([]),
 		encuentroAbierto = $bindable(false),
 		onmensaje,
@@ -51,10 +51,10 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 	let confirmando = $state(false);
 	let preguntando = $state(false);
 
-	let esVenta = $derived(posta.categoria === 'venta_oferta');
-	let soyAutor = $derived(session.esAutor(posta.author_id));
-	let disponible = $derived(posta.disponible !== false);
-	let esFlex = $derived(posta.flex_price === true);
+	let esVenta = $derived(post.categoria === 'venta_oferta');
+	let soyAutor = $derived(session.esAutor(post.author_id));
+	let disponible = $derived(post.disponible !== false);
+	let esFlex = $derived(post.flex_price === true);
 	let puedeOfertar = $derived(esVenta && !soyAutor && disponible && esFlex);
 
 	// Fija el encuentro con constancia en el feed.
@@ -67,7 +67,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 		fijando = true;
 		errorEncuentro = '';
 		try {
-			const m = await mensajesApi.encuentro(posta.id, lugar.trim(), cuando.trim());
+			const m = await mensajesApi.encuentro(post.id, lugar.trim(), cuando.trim());
 			onmensaje(m, detecciones.filter((d) => d.accion !== 'fijar_encuentro'));
 			encuentroAbierto = false;
 			lugar = '';
@@ -85,7 +85,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 		if (preguntando) return;
 		preguntando = true;
 		try {
-			const out = await mensajesApi.crear(posta.id, '¿Está disponible?');
+			const out = await mensajesApi.crear(post.id, '¿Está disponible?');
 			onmensaje(out.mensaje, out.detecciones ?? []);
 		} finally {
 			preguntando = false;
@@ -97,8 +97,8 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 		if (confirmando) return;
 		confirmando = true;
 		try {
-			await postasApi.editar(posta.id, { disponible: true });
-			const out = await mensajesApi.crear(posta.id, 'Sí, disponible');
+			await postsApi.editar(post.id, { disponible: true });
+			const out = await mensajesApi.crear(post.id, 'Sí, disponible');
 			onmensaje(out.mensaje, out.detecciones ?? []);
 			onchange?.();
 		} finally {
@@ -113,7 +113,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 		enviandoMonto = true;
 		errorMonto = '';
 		try {
-			const out = await mensajesApi.crear(posta.id, `Te ofrezco $${m}`);
+			const out = await mensajesApi.crear(post.id, `Te ofrezco $${m}`);
 			onmensaje(out.mensaje, out.detecciones ?? []);
 			monto = '';
 		} catch (e) {
@@ -128,7 +128,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 		const ok = await confirmDialog
 			.request({
 				title: 'Marcar completada',
-				message: `¿Dar por completa «${posta.titulo}»?`,
+				message: `¿Dar por completa «${post.titulo}»?`,
 				okLabel: 'Marcar completada'
 			})
 			.catch(() => false);
@@ -136,7 +136,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 		cerrando = true;
 		errorCierre = '';
 		try {
-			await postasApi.resolver(posta.id);
+			await postsApi.resolver(post.id);
 			detecciones = detecciones.filter((d) => d.accion !== 'proponer_cierre');
 			onchange?.();
 		} catch (e) {
@@ -217,7 +217,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 			<input
 				class="border border-ink-200 bg-paper px-3 py-2 text-body text-ink-900"
 				bind:value={lugar}
-				maxlength={MESSAGE_LIMITS.encuentro.max}
+				maxlength={MESSAGE_LIMITS.meetup.max}
 				placeholder="Plaza central"
 			/>
 		</label>
@@ -226,7 +226,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 			<input
 				class="border border-ink-200 bg-paper px-3 py-2 text-body text-ink-900"
 				bind:value={cuando}
-				maxlength={MESSAGE_LIMITS.encuentro.max}
+				maxlength={MESSAGE_LIMITS.meetup.max}
 				placeholder="Mañana 18 h"
 			/>
 		</label>

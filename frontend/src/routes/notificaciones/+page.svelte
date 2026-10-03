@@ -15,7 +15,7 @@
 		agruparAvisos,
 		destinoAviso,
 		filtrarAvisos,
-		iconoDe,
+		iconFor,
 		type Pestana
 	} from '$lib/features/social/notifications';
 	import { avisos } from '$lib/stores/notifications.svelte';
@@ -25,7 +25,7 @@
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
 
-	// Propósito: iconoDe devuelve slugs ('user-plus'); Icono pide nombres
+	// Propósito: iconFor devuelve slugs ('user-plus'); Icono pide nombres
 	// PascalCase. Tabla local porque el slug es contrato del backend.
 	const ICONO_POR_SLUG: Record<string, IconName> = {
 		'user-plus': 'UserPlus',
@@ -37,7 +37,7 @@
 		bell: 'Bell'
 	};
 
-	const nombreIcono = (slug: string): IconName => {
+	const nameIcono = (slug: string): IconName => {
 		return ICONO_POR_SLUG[slug] ?? 'Bell';
 	}
 
@@ -48,10 +48,10 @@
 	let referencia = $state(0);
 	let items = $state<Notificacion[]>([]);
 	let hayMas = $state(false);
-	let cargandoMas = $state(false);
+	let loadingMore = $state(false);
 
 	const filtrados = $derived(filtrarAvisos(items, pestana));
-	const grupos = $derived(agruparAvisos(filtrados));
+	const groups = $derived(agruparAvisos(filtrados));
 
 	onMount(() => {
 		if (!session.getAutenticado() && !session.getCargando()) {
@@ -77,8 +77,8 @@
 	}
 
 	const cargarMas = async (): Promise<void> => {
-		if (cargandoMas || !hayMas) return;
-		cargandoMas = true;
+		if (loadingMore || !hayMas) return;
+		loadingMore = true;
 		try {
 			const pagina = await notificacionesApi.listar(PAGE, items.length);
 			items = [...items, ...pagina];
@@ -87,7 +87,7 @@
 		} catch {
 			toast.show('error', caida('cargar más avisos'));
 		} finally {
-			cargandoMas = false;
+			loadingMore = false;
 		}
 	}
 
@@ -158,7 +158,7 @@
 		}
 	}
 
-	const accion = (n: Notificacion): 'solicitud' | 'seguir' | null => {
+	const action = (n: Notificacion): 'solicitud' | 'seguir' | null => {
 		if (n.tipo === 'solicitud_seguimiento' || n.tipo === 'solicitud_grupo' || n.tipo === 'invitacion_grupo') return 'solicitud';
 		if (n.tipo === 'seguidor_nuevo') return 'seguir';
 		return null;
@@ -187,7 +187,7 @@
 				Marcar todo como leído
 			</button>
 			<a href="/ajustes?seccion=avisos" aria-label="Ajustes de avisos" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center">
-				<Icon nombre="Settings" tamano={20} />
+				<Icon name="Settings" tamano={20} />
 			</a>
 		</div>
 	</div>
@@ -195,7 +195,7 @@
 	{#if nuevos > 0}
 		<div class="mt-3 flex justify-center">
 			<button type="button" onclick={verNuevos} class="rounded-full bg-brand px-4 py-2 text-body text-on-brand" aria-live="polite">
-				<Icon nombre="ArrowUp" /> {nuevos} aviso{nuevos === 1 ? '' : 's'} nuevo{nuevos === 1 ? '' : 's'}
+				<Icon name="ArrowUp" /> {nuevos} aviso{nuevos === 1 ? '' : 's'} nuevo{nuevos === 1 ? '' : 's'}
 			</button>
 		</div>
 	{/if}
@@ -205,13 +205,13 @@
 		error={recurso.getError()?.message ?? null}
 		vacio={filtrados.length === 0}
 		ilustracion="campana"
-		tituloVacio="No tenés avisos"
-		textoVacio="Cuando pase algo, lo vas a ver acá."
+		titleVacio="No tenés avisos"
+		textVacio="Cuando pase algo, lo vas a ver acá."
 		onreintentar={() => recurso.reload()}
 	>
 		<!-- CC: grupos Hoy/Ayer/Semana/Antes -->
-		{#each grupos as g (g.grupo)}
-			<h2 class="mt-6 mb-2 text-caption font-bold text-ink-600">{g.grupo}</h2>
+		{#each groups as g (g.group)}
+			<h2 class="mt-6 mb-2 text-caption font-bold text-ink-600">{g.group}</h2>
 			<ul class="space-y-2">
 				{#each g.items as n (n.id)}
 					<li
@@ -224,7 +224,7 @@
 								{n.actor_id ? n.actor_id.slice(0, 1).toUpperCase() : '·'}
 							</span>
 							<span class="absolute -right-1 -bottom-1 rounded-full bg-paper-raised p-0.5" aria-hidden="true">
-								<Icon nombre={nombreIcono(iconoDe(n.tipo))} />
+								<Icon name={nameIcono(iconFor(n.tipo))} />
 							</span>
 						</div>
 						<!-- CC: fila -->
@@ -233,17 +233,17 @@
 							<span class="block text-caption text-ink-600">{haceRelativo(n.created_at)}</span>
 						</button>
 						{#if !n.leida}<span class="h-2 w-2 shrink-0 rounded-full bg-brand" aria-label="Sin leer"></span>{/if}
-						<!-- CD: acciones -->
-						{#if accion(n) === 'solicitud'}
+						<!-- CD: actiones -->
+						{#if action(n) === 'solicitud'}
 							<span class="flex shrink-0 gap-1">
 								<button type="button" class="min-h-[44px] rounded bg-brand px-2 text-caption text-on-brand" onclick={() => abrir(n)}>Aceptar</button>
 								<button type="button" class="min-h-[44px] rounded border border-ink-300 px-2 text-caption" onclick={() => marcarUna(n)}>Rechazar</button>
 							</span>
-						{:else if accion(n) === 'seguir'}
+						{:else if action(n) === 'seguir'}
 							<button type="button" class="min-h-[44px] shrink-0 rounded border border-ink-300 px-2 text-caption" onclick={() => abrir(n)}>Seguir también</button>
 						{/if}
 						<details class="relative shrink-0">
-							<summary class="flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center" aria-label="Más acciones"><Icon nombre="Ellipsis" /></summary>
+							<summary class="flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center" aria-label="Más acciones"><Icon name="Ellipsis" /></summary>
 							<div class="absolute right-0 z-menu w-44 rounded border border-ink-200 bg-paper-raised p-1 shadow-md">
 								<button type="button" class="block min-h-[44px] w-full px-2 text-left text-body" onclick={() => marcarUna(n)}>Marcar como leída</button>
 								<a href="/ajustes?seccion=avisos" class="block px-2 py-2.5 text-left text-body">Silenciar este tipo</a>
@@ -256,8 +256,8 @@
 		<!-- BC -->
 		{#if hayMas}
 			<div class="mt-6 text-center">
-				<button type="button" onclick={cargarMas} disabled={cargandoMas} class="min-h-[44px] rounded border border-ink-300 px-4 text-body">
-					{cargandoMas ? 'Cargando…' : 'Cargar más'}
+				<button type="button" onclick={cargarMas} disabled={loadingMore} class="min-h-[44px] rounded border border-ink-300 px-4 text-body">
+					{loadingMore ? 'Cargando…' : 'Cargar más'}
 				</button>
 			</div>
 		{:else}

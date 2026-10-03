@@ -39,7 +39,7 @@ export const replaceAttributes = defineEndpoint(ReplaceAttributesContract, async
 	try {
 		items = checkAttributeSet((ctx.body as { atributos: unknown[] }).atributos);
 	} catch (e) {
-		if (isFieldError(e)) throw new HTTPException(400, { message: `Datos inválidos: ${e.campo}: ${e.message}` });
+		if (isFieldError(e)) throw new HTTPException(400, { message: `Datos inválidos: ${e.field}: ${e.message}` });
 		throw e;
 	}
 	return replaceAttributeSet(ctx.user.userId, items);

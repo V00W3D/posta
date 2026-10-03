@@ -19,7 +19,7 @@ export type SugerenciaCuenta = {
 	tipo: string | null;
 }
 
-export type SugerenciaPostaQ = {
+export type SugerenciaPostQ = {
 	id: string;
 	titulo: string;
 	categoria: string | null;
@@ -28,7 +28,7 @@ export type SugerenciaPostaQ = {
 export type SugerenciasQ = {
 	atributos: SugerenciaAtributo[];
 	cuentas: SugerenciaCuenta[];
-	postas: SugerenciaPostaQ[];
+	posts: SugerenciaPostQ[];
 }
 
 export type ItemSugerencia = {
@@ -42,7 +42,7 @@ type Crudo = unknown;
 /** Propósito: normalizar la respuesta del endpoint a 3 grupos de hasta 4 filas. */
 // Qué falla si: el backend manda basura. Efecto: grupos vacíos.
 export const normalizarSugerencias = (crudo: Crudo): SugerenciasQ => {
-	const vacio: SugerenciasQ = { atributos: [], cuentas: [], postas: [] };
+	const vacio: SugerenciasQ = { atributos: [], cuentas: [], posts: [] };
 	if (!crudo || Array.isArray(crudo)) return vacio;
 	const g = crudo as Record<string, unknown>;
 	const toma = (v: unknown): unknown[] => (Array.isArray(v) ? v.slice(0, 4) : []);
@@ -62,7 +62,7 @@ export const normalizarSugerencias = (crudo: Crudo): SugerenciasQ => {
 			foto_url: typeof x['foto_url'] === 'string' ? (x['foto_url'] as string) : null,
 			tipo: typeof x['tipo'] === 'string' ? (x['tipo'] as string) : null
 		}));
-	const postas = toma(g['postas'])
+	const posts = toma(g['postas'])
 		.filter((x): x is Record<string, unknown> => !!x && typeof x === 'object')
 		.filter((x) => typeof x['titulo'] === 'string')
 		.map((x, i) => ({
@@ -70,7 +70,7 @@ export const normalizarSugerencias = (crudo: Crudo): SugerenciasQ => {
 			titulo: x['titulo'] as string,
 			categoria: typeof x['categoria'] === 'string' ? (x['categoria'] as string) : null
 		}));
-	return { atributos, cuentas, postas };
+	return { atributos, cuentas, posts };
 }
 
 /** Propósito: aplanar los 3 grupos en orden Atributos → Cuentas → Postas. */
@@ -79,7 +79,7 @@ export const aplanarSugerencias = (s: SugerenciasQ): ItemSugerencia[] => {
 	return [
 		...s.atributos.map((_, indice) => ({ grupo: 'atributo' as const, indice })),
 		...s.cuentas.map((_, indice) => ({ grupo: 'cuenta' as const, indice })),
-		...s.postas.map((_, indice) => ({ grupo: 'posta' as const, indice }))
+		...s.posts.map((_, indice) => ({ grupo: 'posta' as const, indice }))
 	];
 }
 
@@ -95,10 +95,10 @@ export const moverActivo = (actual: number, delta: 1 | -1, total: number): numbe
 export const urlAplicarSugerencia = (
 	item: ItemSugerencia | null,
 	s: SugerenciasQ,
-	texto: string
+	text: string
 ): string => {
 	if (!item) {
-		const q = texto.trim();
+		const q = text.trim();
 		return q ? `/mapa?q=${encodeURIComponent(q)}` : '/mapa';
 	}
 	if (item.grupo === 'cuenta') {
@@ -106,7 +106,7 @@ export const urlAplicarSugerencia = (
 		return c ? `/mapa?q=${encodeURIComponent(c.username)}` : '/mapa';
 	}
 	if (item.grupo === 'posta') {
-		const p = s.postas[item.indice];
+		const p = s.posts[item.indice];
 		return p ? `/mapa?q=${encodeURIComponent(p.titulo)}` : '/mapa';
 	}
 	const a = s.atributos[item.indice];
@@ -116,16 +116,16 @@ export const urlAplicarSugerencia = (
 /** Propósito: pedir los 3 grupos al backend (debounce lo hace el componente). */
 // Qué falla si: q vacío o red caída. Efecto: grupos vacíos, sin throw.
 export const pedirSugerencias = async (q: string, signal?: AbortSignal): Promise<SugerenciasQ> => {
-	const texto = q.trim();
-	if (!texto) return { atributos: [], cuentas: [], postas: [] };
+	const text = q.trim();
+	if (!text) return { atributos: [], cuentas: [], posts: [] };
 	try {
 		const crudo = await http.get<Crudo>('/mapa/sugerencias', {
-			query: { q: texto.slice(0, 80) },
+			query: { q: text.slice(0, 80) },
 			sinExpulsar: true,
 			signal
 		});
 		return normalizarSugerencias(crudo);
 	} catch {
-		return { atributos: [], cuentas: [], postas: [] };
+		return { atributos: [], cuentas: [], posts: [] };
 	}
 }

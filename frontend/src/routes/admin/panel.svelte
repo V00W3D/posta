@@ -1,7 +1,7 @@
 <!--
 TYPE: Functional
 ROLE: Panel de administración — usuarios, reportes y auditoría en una pantalla
-RESPONSIBILITY: Una sola pantalla densa con tabs, filtros, tabla, detalle y acciones
+RESPONSIBILITY: Una sola pantalla densa con tabs, filtros, tabla, detalle y actiones
 MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+motivo
 -->
 <script lang="ts">
@@ -20,7 +20,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	import { page } from '$app/stores';
 	import {
 		adminApi,
-		type AccionModeracion,
+		type ActionModeracion,
 		type AdminRole,
 		type AdminUserRow,
 		type AuditoriaRow,
@@ -36,7 +36,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import {
 		FILTROS_LOCALES_VACIOS,
-		etiquetaAccionReporte,
+		labelAccionReporte,
 		filtrarUsuariosLocal,
 		textoAuditoria,
 		moverIndice,
@@ -58,20 +58,20 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	let filtroEstado = $state<'' | 'activo' | 'baja'>('');
 	let filtrosLocales = $state<FiltrosLocales>({ ...FILTROS_LOCALES_VACIOS });
 	// Filtros auditoría.
-	let filtroAccion = $state('');
+	let filtroAction = $state('');
 	let filtroActor = $state('');
 	let filtroDesde = $state('');
 	let filtroHasta = $state('');
 
 	// Paginación (BC+BD): página 1-based + filas por página 25/50/100.
 	let pagina = $state(1);
-	let porPagina = $state(25);
+	let byPage = $state(25);
 	let hayMas = $state(false);
 
 	let usuarios = $state<AdminUserRow[]>([]);
-	let grupos = $state<GrupoModeracion[]>([]);
+	let groups = $state<GrupoModeracion[]>([]);
 	let auditoria = $state<AuditoriaRow[]>([]);
-	let cargando = $state(false);
+	let loading = $state(false);
 	let error = $state<string | null>(null);
 
 	// Selección: índice con foco (teclado), fila en detalle (CD) y multiselección (CC).
@@ -99,31 +99,31 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	);
 	const detalleUsuario = $derived(usuarios.find((u) => u.id === detalleId) ?? null);
 	const detalleGrupo = $derived(
-		grupos.find((g) => `${g.objeto_tipo}:${g.objeto_id}` === detalleId) ?? null
+		groups.find((g) => `${g.objeto_tipo}:${g.objeto_id}` === detalleId) ?? null
 	);
 	const detalleAuditoria = $derived(auditoria.find((a) => a.id === detalleId) ?? null);
-	const offset = $derived((pagina - 1) * porPagina);
+	const offset = $derived((pagina - 1) * byPage);
 
 	// Propósito: lista la pestaña activa; 403 no llega acá (el gate ya filtró rol).
 	const cargar = async () => {
 		if (!session.getAutenticado()) return;
-		cargando = true;
+		loading = true;
 		error = null;
 		foco = -1;
 		detalleId = null;
 		seleccion = new Set();
 		try {
 			if (pestana === 'usuarios') {
-				usuarios = await adminApi.listar(porPagina, offset, {
+				usuarios = await adminApi.listar(byPage, offset, {
 					...(q.trim() ? { q: q.trim() } : {}),
 					...(filtroRol ? { rol: filtroRol } : {}),
 					...(filtroEstado ? { estado: filtroEstado } : {})
 				});
-				hayMas = usuarios.length === porPagina;
+				hayMas = usuarios.length === byPage;
 			} else if (pestana === 'reportes') {
 				const todos = await adminApi.colaModeracion();
 				const query = q.trim().toLowerCase();
-				grupos = query
+				groups = query
 					? todos.filter(
 							(g) =>
 								g.objeto_id.toLowerCase().includes(query) ||
@@ -133,18 +133,18 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					: todos;
 				hayMas = false;
 			} else {
-				auditoria = await adminApi.listarAuditoria(porPagina, offset, {
-					...(filtroAccion.trim() ? { accion: filtroAccion.trim() } : {}),
+				auditoria = await adminApi.listarAuditoria(byPage, offset, {
+					...(filtroAction.trim() ? { accion: filtroAction.trim() } : {}),
 					...(filtroActor.trim() ? { actor: filtroActor.trim() } : {}),
 					...(filtroDesde ? { desde: filtroDesde } : {}),
 					...(filtroHasta ? { hasta: filtroHasta } : {})
 				});
-				hayMas = auditoria.length === porPagina;
+				hayMas = auditoria.length === byPage;
 			}
 		} catch (e) {
 			error = e instanceof Error ? e.message : 'Error inesperado';
 		} finally {
-			cargando = false;
+			loading = false;
 		}
 	}
 
@@ -163,7 +163,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		filtroRol = '';
 		filtroEstado = '';
 		filtrosLocales = { ...FILTROS_LOCALES_VACIOS };
-		filtroAccion = '';
+		filtroAction = '';
 		filtroActor = '';
 		filtroDesde = '';
 		filtroHasta = '';
@@ -172,7 +172,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	}
 
 	// Propósito: abre el modal de una acción; el motivo es obligatorio si se pide.
-	const pedirAccion = (input: {
+	const pedirAction = (input: {
 		titulo: string;
 		consecuencia: string;
 		pideMotivo?: boolean;
@@ -212,10 +212,10 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		}
 	}
 
-	const accionUsuario = (u: AdminUserRow, cual: 'rol' | 'baja' | 'restaurar') => {
+	const actionUsuario = (u: AdminUserRow, cual: 'rol' | 'baja' | 'restaurar') => {
 		if (cual === 'rol') {
 			const nuevo: AdminRole = u.role === 'admin' ? 'user' : 'admin';
-			pedirAccion({
+			pedirAction({
 				titulo: 'Cambiar rol',
 				consecuencia: `«@${u.username}» pasa a rol ${nuevo}.`,
 				okLabel: `Pasar a ${nuevo}`,
@@ -224,7 +224,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 				}
 			});
 		} else if (cual === 'baja') {
-			pedirAccion({
+			pedirAction({
 				titulo: 'Dar de baja',
 				consecuencia: `«@${u.username}» no va a poder entrar más. Su caja queda reservada.`,
 				pideMotivo: true,
@@ -235,7 +235,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 				}
 			});
 		} else {
-			pedirAccion({
+			pedirAction({
 				titulo: 'Restaurar',
 				consecuencia: `«@${u.username}» vuelve a entrar y recupera su caja.`,
 				okLabel: 'Restaurar',
@@ -246,23 +246,23 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		}
 	}
 
-	const accionReporte = (g: GrupoModeracion, accion: AccionModeracion) => {
-		const destructiva = accion !== 'descartar' && accion !== 'restaurar';
-		const etiqueta = etiquetaAccionReporte(accion);
-		pedirAccion({
+	const actionReporte = (g: GrupoModeracion, action: ActionModeracion) => {
+		const destructiva = action !== 'descartar' && action !== 'restaurar';
+		const etiqueta = labelAccionReporte(action);
+		pedirAction({
 			titulo: `${etiqueta} — ${g.objeto_tipo}`,
 			consecuencia: `Se cierran los ${g.n_reportes} reportes de este objeto. Motivos: ${g.motivos.join(', ')}.`,
 			pideMotivo: destructiva,
 			okLabel: etiqueta,
 			danger: destructiva,
-			muestraDias: accion === 'suspender',
+			muestraDias: action === 'suspender',
 			ejecutar: async (m, d) => {
 				await adminApi.actuarModeracion({
 					objeto_tipo: g.objeto_tipo,
 					objeto_id: g.objeto_id,
-					accion,
+					accion: action,
 					motivo: m || undefined,
-					dias: accion === 'suspender' ? d : undefined
+					dias: action === 'suspender' ? d : undefined
 				});
 			}
 		});
@@ -321,7 +321,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 				class="px-3 py-1.5 text-body {pestana === 'reportes'
 					? 'bg-ink-900 text-paper'
 					: 'text-ink-700 hover:bg-ink-100'}"
-				onclick={() => irAPestana('reportes')}>Reportes ({grupos.length})</button
+				onclick={() => irAPestana('reportes')}>Reportes ({groups.length})</button
 			>
 			<button
 				type="button"
@@ -388,7 +388,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 				{:else if pestana === 'auditoria'}
 					<label class="flex flex-col gap-1 text-caption text-ink-600">
 						Acción
-						<input type="text" bind:value={filtroAccion} placeholder="rol_cambiado…" class="border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900" />
+						<input type="text" bind:value={filtroAction} placeholder="rol_cambiado…" class="border border-ink-300 bg-paper px-2 py-1.5 text-body text-ink-900" />
 					</label>
 					<label class="flex flex-col gap-1 text-caption text-ink-600">
 						Actor (id)
@@ -414,7 +414,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 
 		<!-- CC: tabla central -->
 		<div class="min-w-0 flex-1">
-			{#if cargando && usuarios.length === 0 && grupos.length === 0 && auditoria.length === 0}
+			{#if loading && usuarios.length === 0 && groups.length === 0 && auditoria.length === 0}
 				<div class="flex flex-col gap-2" aria-busy="true" aria-label="Cargando">
 					{#each Array(6) as _, i (i)}
 						<div class="h-12 animate-pulse bg-ink-100" aria-hidden="true"></div>
@@ -430,8 +430,8 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					cargando={false}
 					error={null}
 					vacio={visibles.length === 0}
-					tituloVacio="Nada que revisar. Buen trabajo."
-					textoVacio="No hay usuarios con esos filtros."
+					titleVacio="Nada que revisar. Buen trabajo."
+					textVacio="No hay usuarios con esos filtros."
 				>
 					<div class="hidden overflow-x-auto border border-ink-200 bg-paper-raised md:block">
 						<table class="w-full border-collapse text-left text-body" aria-label="Usuarios">
@@ -444,7 +444,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 									<th class="px-3 py-2 font-medium">Tipo</th>
 									<th class="px-3 py-2 font-medium">Estado</th>
 									<th class="px-3 py-2 font-medium">Alta</th>
-									<th class="px-3 py-2 font-medium"><span class="sr-only">Acciones</span></th>
+									<th class="px-3 py-2 font-medium"><span class="sr-only">Actiones</span></th>
 								</tr>
 							</thead>
 							<tbody>
@@ -504,9 +504,9 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 				<EstadoVista
 					cargando={false}
 					error={null}
-					vacio={grupos.length === 0}
-					tituloVacio="Nada que revisar. Buen trabajo."
-					textoVacio="No hay reportes pendientes."
+					vacio={groups.length === 0}
+					titleVacio="Nada que revisar. Buen trabajo."
+					textVacio="No hay reportes pendientes."
 				>
 					<div class="hidden overflow-x-auto border border-ink-200 bg-paper-raised md:block">
 						<table class="w-full border-collapse text-left text-body" aria-label="Reportes">
@@ -520,13 +520,13 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 								</tr>
 							</thead>
 							<tbody>
-								{#each grupos as g, i (`${g.objeto_tipo}:${g.objeto_id}`)}
+								{#each groups as g, i (`${g.objeto_tipo}:${g.objeto_id}`)}
 									<tr
 										id={`fila-admin-${i}`}
 										tabindex="0"
 										class="h-12 cursor-pointer border-b border-ink-200 last:border-0 hover:bg-ink-100"
 										onclick={() => (detalleId = `${g.objeto_tipo}:${g.objeto_id}`)}
-										onkeydown={(e) => teclaTabla(e, grupos.length)}
+										onkeydown={(e) => teclaTabla(e, groups.length)}
 									>
 										<td class="px-3 py-2 text-ink-900">{g.objeto_tipo} · {g.objeto_id.slice(0, 8)}</td>
 										<td class="px-3 py-2 text-ink-700">{g.reportes[0]?.detalle ?? g.reportes[0]?.motivo ?? '—'}</td>
@@ -539,7 +539,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 						</table>
 					</div>
 					<ul class="flex flex-col gap-3 md:hidden">
-						{#each grupos as g (`${g.objeto_tipo}:${g.objeto_id}`)}
+						{#each groups as g (`${g.objeto_tipo}:${g.objeto_id}`)}
 							<li>
 								<button
 									type="button"
@@ -558,8 +558,8 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					cargando={false}
 					error={null}
 					vacio={auditoria.length === 0}
-					tituloVacio="Nada que revisar. Buen trabajo."
-					textoVacio="No hay registros de auditoría con esos filtros."
+					titleVacio="Nada que revisar. Buen trabajo."
+					textVacio="No hay registros de auditoría con esos filtros."
 				>
 					<div class="hidden overflow-x-auto border border-ink-200 bg-paper-raised md:block">
 						<table class="w-full border-collapse text-left text-body" aria-label="Auditoría">
@@ -611,24 +611,24 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 			<!-- BI+BC+BD: conteo, paginación y filas por página -->
 			<div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 				<p class="text-caption text-ink-600" role="status">
-					{rangoMostrado(offset, pestana === 'usuarios' ? visibles.length : pestana === 'reportes' ? grupos.length : auditoria.length)}{hayMas ? '…' : ''}
+					{rangoMostrado(offset, pestana === 'usuarios' ? visibles.length : pestana === 'reportes' ? groups.length : auditoria.length)}{hayMas ? '…' : ''}
 				</p>
 				<nav aria-label="Paginación" class="flex items-center gap-1">
-					<Button variant="secondary" size="sm" disabled={pagina === 1 || cargando} onclick={() => { pagina = 1; cargar(); }}>«</Button>
-					<Button variant="secondary" size="sm" aria-label="Página anterior" disabled={pagina === 1 || cargando} onclick={() => { pagina = Math.max(1, pagina - 1); cargar(); }}> <Icon nombre="ChevronLeft" /></Button>
+					<Button variant="secondary" size="sm" disabled={pagina === 1 || loading} onclick={() => { pagina = 1; cargar(); }}>«</Button>
+					<Button variant="secondary" size="sm" aria-label="Página anterior" disabled={pagina === 1 || loading} onclick={() => { pagina = Math.max(1, pagina - 1); cargar(); }}> <Icon name="ChevronLeft" /></Button>
 					{#if pagina > 1}
-						<Button variant="secondary" size="sm" disabled={cargando} onclick={() => { pagina = pagina - 1; cargar(); }}>{pagina - 1}</Button>
+						<Button variant="secondary" size="sm" disabled={loading} onclick={() => { pagina = pagina - 1; cargar(); }}>{pagina - 1}</Button>
 					{/if}
 					<span aria-current="page" class="bg-ink-900 px-2.5 py-1 text-caption text-paper">{pagina}</span>
 					{#if hayMas}
-						<Button variant="secondary" size="sm" disabled={cargando} onclick={() => { pagina = pagina + 1; cargar(); }}>{pagina + 1}</Button>
+						<Button variant="secondary" size="sm" disabled={loading} onclick={() => { pagina = pagina + 1; cargar(); }}>{pagina + 1}</Button>
 					{/if}
-					<Button variant="secondary" size="sm" aria-label="Página siguiente" disabled={!hayMas || cargando} onclick={() => { pagina = pagina + 1; cargar(); }}> <Icon nombre="ChevronRight" /></Button>
+					<Button variant="secondary" size="sm" aria-label="Página siguiente" disabled={!hayMas || loading} onclick={() => { pagina = pagina + 1; cargar(); }}> <Icon name="ChevronRight" /></Button>
 				</nav>
 				<label class="flex items-center gap-2 text-caption text-ink-600">
 					Filas
 					<select
-						bind:value={porPagina}
+						bind:value={byPage}
 						onchange={() => {
 							pagina = 1;
 							cargar();
@@ -666,13 +666,13 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 						<div class="flex justify-between"><dt>Alta</dt><dd>{formatoFechaSeguro(u.created_at)}</dd></div>
 					</dl>
 					<div class="mt-4 flex flex-col gap-2">
-						<Button variant="secondary" size="sm" onclick={() => accionUsuario(u, 'rol')}>
+						<Button variant="secondary" size="sm" onclick={() => actionUsuario(u, 'rol')}>
 							{u.role === 'admin' ? 'Pasar a user' : 'Cambiar rol a admin'}
 						</Button>
 						{#if u.deleted}
-							<Button variant="secondary" size="sm" onclick={() => accionUsuario(u, 'restaurar')}>Restaurar</Button>
+							<Button variant="secondary" size="sm" onclick={() => actionUsuario(u, 'restaurar')}>Restaurar</Button>
 						{:else}
-							<Button variant="danger" size="sm" onclick={() => accionUsuario(u, 'baja')}>Dar de baja</Button>
+							<Button variant="danger" size="sm" onclick={() => actionUsuario(u, 'baja')}>Dar de baja</Button>
 						{/if}
 					</div>
 				{:else if detalleGrupo}
@@ -693,11 +693,11 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 						{/each}
 					</ul>
 					<div class="mt-4 flex flex-col gap-2">
-						<Button variant="secondary" size="sm" onclick={() => g && accionReporte(g, 'descartar')}>Descartar</Button>
-						<Button variant="secondary" size="sm" onclick={() => g && accionReporte(g, 'ocultar')}>Ocultar contenido</Button>
-						<Button variant="secondary" size="sm" onclick={() => g && accionReporte(g, 'advertir')}>Advertir</Button>
-						<Button variant="danger" size="sm" onclick={() => g && accionReporte(g, 'suspender')}>Suspender</Button>
-						<Button variant="danger" size="sm" onclick={() => g && accionReporte(g, 'baja')}>Dar de baja</Button>
+						<Button variant="secondary" size="sm" onclick={() => g && actionReporte(g, 'descartar')}>Descartar</Button>
+						<Button variant="secondary" size="sm" onclick={() => g && actionReporte(g, 'ocultar')}>Ocultar contenido</Button>
+						<Button variant="secondary" size="sm" onclick={() => g && actionReporte(g, 'advertir')}>Advertir</Button>
+						<Button variant="danger" size="sm" onclick={() => g && actionReporte(g, 'suspender')}>Suspender</Button>
+						<Button variant="danger" size="sm" onclick={() => g && actionReporte(g, 'baja')}>Dar de baja</Button>
 					</div>
 				{:else if detalleAuditoria}
 					{@const a = detalleAuditoria}

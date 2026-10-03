@@ -14,11 +14,11 @@ MAIN OPERATION: Envuelve un disparador; muestra texto al hover/foco tras 700ms
 	import type { Snippet } from 'svelte';
 
 	type Props = {
-		texto: string;
+		text: string;
 		children: Snippet;
 	};
 
-	let { texto, children }: Props = $props();
+	let { text, children }: Props = $props();
 	let visible = $state(false);
 	let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -45,7 +45,7 @@ MAIN OPERATION: Envuelve un disparador; muestra texto al hover/foco tras 700ms
 >
 	{@render children()}
 	{#if visible}
-		<span role="tooltip" class="tooltip-globo text-micro">{texto}</span>
+		<span role="tooltip" class="tooltip-globo text-micro">{text}</span>
 	{/if}
 </span>
 

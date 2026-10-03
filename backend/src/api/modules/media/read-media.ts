@@ -41,8 +41,8 @@ export const readMedia = defineEndpoint(ReadMediaContract, async (ctx) => {
 	const id = String(ctx.params['id']);
 	const mini = (ctx.query as Record<string, unknown>)['t'] === 'mini';
 	// Missing row and missing file answer the same 404: no oracle on existence.
-	const filas = await orm().select().from(media).where(eq(media.id, id)).limit(1);
-	if (!filas[0]) throw new HTTPException(404);
+	const rows = await orm().select().from(media).where(eq(media.id, id)).limit(1);
+	if (!rows[0]) throw new HTTPException(404);
 	let data: Uint8Array;
 	try {
 		data = new Uint8Array(await readFile(path.join(MEDIA_DIR, mini ? `${id}.mini.webp` : `${id}.webp`)));

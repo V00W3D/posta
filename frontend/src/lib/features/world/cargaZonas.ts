@@ -36,14 +36,14 @@ export const cargarRect = async (
 		if (senialNueva.aborted) return { parcelas: [], abortada: true };
 		for (const k of faltan) cache.set(k, []);
 		// Reparte lo recibido por chunk para reutilizar al mover poco.
-		const porChunk = new Map<string, Parcela[]>();
+		const byChunk = new Map<string, Parcela[]>();
 		for (const pl of lote) {
 			const k = chunkDe(pl.plot.x, pl.plot.y);
-			const arr = porChunk.get(k) ?? [];
+			const arr = byChunk.get(k) ?? [];
 			arr.push(pl);
-			porChunk.set(k, arr);
+			byChunk.set(k, arr);
 		}
-		for (const [k, v] of porChunk) cache.set(k, v);
+		for (const [k, v] of byChunk) cache.set(k, v);
 		return { parcelas: [...cache.values()].flat(), abortada: false };
 	} catch (e) {
 		if (e instanceof DOMException && e.name === 'AbortError') return { parcelas: [], abortada: true };

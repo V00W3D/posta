@@ -6,9 +6,9 @@ MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
 -->
 <script lang="ts">
 	/**
-	 * @component PostaFormEstilo
+	 * @component PostFormStyle
 	 * @description Secciones 02 (Ubicación colapsable), 03 (Resolución) y 04
-	 *              (Estilo del papelito con preview). Estado en `PostaForm`.
+	 *              (Estilo del papelito con preview). Estado en `PostForm`.
 	 */
 	import {
 		BORDES,
@@ -24,7 +24,7 @@ MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
 	import { opcionesVisibilidad, conCandado, type VisibilidadPosta } from '$lib/features/posts/visibility';
 	import Select from '$lib/design-system/primitives/Select.svelte';
 	import LocationPicker from '$lib/features/posts/LocationPicker.svelte';
-	import PostaPapelPreview from '$lib/features/posts/PostaPapelPreview.svelte';
+	import PostPaperPreview from '$lib/features/posts/PostPaperPreview.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 
 	type Props = {
@@ -37,7 +37,7 @@ MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
 		fuente: PostFont;
 		tinta: PostInk;
 		intensidad: 1 | 2 | 3;
-		titulo: string;
+		title: string;
 		opcionesRegla: Array<{ value: string; label: string }>;
 		visibilidad: VisibilidadPosta;
 		tengoGrupo: boolean;
@@ -53,7 +53,7 @@ MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
 		fuente = $bindable(),
 		tinta = $bindable(),
 		intensidad = $bindable(2 as 1 | 2 | 3),
-		titulo,
+		title,
 		opcionesRegla,
 		visibilidad = $bindable('publica' as VisibilidadPosta),
 		tengoGrupo = false
@@ -70,9 +70,9 @@ MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
 		aria-expanded={mostrarUbicacion}
 	>
 		{#if mostrarUbicacion}
-			<Icon nombre="ChevronDown" />
+			<Icon name="ChevronDown" />
 		{:else}
-			<Icon nombre="ChevronRight" />
+			<Icon name="ChevronRight" />
 		{/if}
 		02 — Ubicación (opcional)
 	</button>
@@ -100,7 +100,7 @@ MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
 	/>
 	{#if conCandado(visibilidad)}
 		<p class="mt-1 flex items-center gap-1 text-caption text-ink-600">
-			<Icon nombre="Lock" /> Solo la ve quien corresponde
+			<Icon name="Lock" /> Solo la ve quien corresponde
 		</p>
 	{/if}
 	<div class="grid grid-cols-2 gap-3">
@@ -141,5 +141,5 @@ MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
 			/>
 		</label>
 	</div>
-	<PostaPapelPreview {borde} {intensidad} {textura} {fuente} {tinta} {titulo} />
+	<PostPaperPreview {borde} {intensidad} {textura} {fuente} {tinta} titulo={title} />
 </div>

@@ -6,7 +6,7 @@ MAIN OPERATION: Renderiza la burbuja; edita/borra vía callbacks
 -->
 <script lang="ts">
 	/**
-	 * @component PostaCharlaMensaje
+	 * @component PostChatMessage
 	 * @description Una burbuja del feed: propio a la derecha (tinta plena),
 	 *              ajeno a la izquierda. Editar (ventana 15 min), borrar y
 	 *              reportar salen por callbacks al padre.

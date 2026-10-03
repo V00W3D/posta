@@ -22,7 +22,7 @@ import { browser } from '$app/environment';
 export const AUTH_CHANNEL = 'posta-auth';
 
 /** Usuario en memoria: lo que devuelve GET /auth/me. */
-export type SesionUsuario = {
+export type SessionUser = {
 	id: string;
 	username: string;
 	tipo_cuenta: string;
@@ -32,19 +32,19 @@ export type SesionUsuario = {
 	terminos_aceptados?: boolean;
 };
 
-let canal: BroadcastChannel | null = null;
+let channel: BroadcastChannel | null = null;
 
 /** Usuario actual (null = visitante o aún sin validar). */
-let usuario = $state<SesionUsuario | null>(null);
+let user = $state<SessionUser | null>(null);
 
 /** true cuando ya se resolvió el /auth/me inicial (aunque sea 401). */
-let listo = $state(false);
+let ready = $state(false);
 
-const avisar = (tipo: 'login' | 'logout'): void => {
+const notify = (type: 'login' | 'logout'): void => {
 	if (!browser) return;
 	try {
-		canal ??= new BroadcastChannel(AUTH_CHANNEL);
-		canal.postMessage({ tipo });
+		channel ??= new BroadcastChannel(AUTH_CHANNEL);
+		channel.postMessage({ type });
 	} catch {
 		// Sin BroadcastChannel no hay a quién avisar.
 	}
@@ -75,11 +75,11 @@ const iniciar = async (): Promise<void> => {
 			email_verificado?: boolean;
 			terminos_aceptados?: boolean;
 		}>('/auth/me');
-		usuario = { id: me.user_id, username: me.username, tipo_cuenta: me.tipo_cuenta, rol: me.rol, email_verificado: me.email_verificado ?? false, terminos_aceptados: me.terminos_aceptados };
+		user = { id: me.user_id, username: me.username, tipo_cuenta: me.tipo_cuenta, rol: me.rol, email_verificado: me.email_verificado ?? false, terminos_aceptados: me.terminos_aceptados };
 	} catch {
-		usuario = null;
+		user = null;
 	} finally {
-		listo = true;
+		ready = true;
 	}
 }
 
@@ -90,12 +90,12 @@ const iniciar = async (): Promise<void> => {
 const init = (): void => {
 	if (!browser || typeof window === 'undefined') return;
 	try {
-		canal ??= new BroadcastChannel(AUTH_CHANNEL);
-		canal.onmessage = (ev: MessageEvent<{ tipo?: string }>) => {
-			if (ev.data?.tipo === 'logout') {
-				usuario = null;
+		channel ??= new BroadcastChannel(AUTH_CHANNEL);
+		channel.onmessage = (ev: MessageEvent<{ type?: string }>) => {
+			if (ev.data?.type === 'logout') {
+				user = null;
 				recargarRecursos();
-			} else if (ev.data?.tipo === 'login') {
+			} else if (ev.data?.type === 'login') {
 				void iniciar().then(() => recargarRecursos());
 			}
 		};
@@ -105,55 +105,55 @@ const init = (): void => {
 }
 
 /** Guarda el usuario tras login (ya validado contra el backend). */
-const login = (next: SesionUsuario): void => {
-	usuario = next;
-	listo = true;
-	avisar('login');
+const login = (next: SessionUser): void => {
+	user = next;
+	ready = true;
+	notify('login');
 	recargarRecursos();
 }
 
 /** Limpia la sesión en memoria y avisa a las otras pestañas. */
 const logout = (): void => {
-	usuario = null;
+	user = null;
 	// INFRA-04: al cerrar sesión se corta el canal SSE.
 	if (browser) void import('$lib/events').then((m) => m.eventos.cerrar());
-	avisar('logout');
+	notify('logout');
 	recargarRecursos();
 }
 
 /** Sesión actual: identidad en memoria y ownership. */
 export const session = {
 	/** Id del usuario logueado ('' sin sesión validada). */
-	getUserId: (): string => usuario?.id ?? '',
+	getUserId: (): string => user?.id ?? '',
 
 	/** true si hay usuario validado en memoria. */
-	getAutenticado: (): boolean => usuario !== null,
+	getAutenticado: (): boolean => user !== null,
 
 	/** true cuando ya se resolvió el /auth/me inicial. */
-	getListo: (): boolean => listo,
+	getListo: (): boolean => ready,
 
-	/** true mientras /auth/me inicial no responde (alias de !listo, anti-parpadeo). */
-	getCargando: (): boolean => !listo,
+	/** true mientras /auth/me inicial no responde (alias de !ready, anti-parpadeo). */
+	getCargando: (): boolean => !ready,
 
 	/** Nombre del usuario logueado ('' sin sesión). */
-	getUsername: (): string => usuario?.username ?? '',
+	getUsername: (): string => user?.username ?? '',
 
 	/** Rol del usuario logueado ('' sin sesión). */
-	getRol: (): string => usuario?.rol ?? '',
+	getRol: (): string => user?.rol ?? '',
 
 	/** Tipo de cuenta del usuario logueado ('' sin sesión). */
-	getTipoCuenta: (): string => usuario?.tipo_cuenta ?? '',
+	getTipoCuenta: (): string => user?.tipo_cuenta ?? '',
 
 	/** UI-40: false cuando hay que reaceptar términos (undefined = sin dato). */
-	getTerminosAceptados: (): boolean | undefined => usuario?.terminos_aceptados,
+	getTerminosAceptados: (): boolean | undefined => user?.terminos_aceptados,
 
 	/** UI-40: marca los términos como aceptados tras POST /me/terminos. */
 	marcarTerminos(): void {
-		if (usuario) usuario.terminos_aceptados = true;
+		if (user) user.terminos_aceptados = true;
 	},
 
 	/** true si el email está verificado (false sin sesión). */
-	getEmailVerificado: (): boolean => usuario?.email_verificado ?? false,
+	getEmailVerificado: (): boolean => user?.email_verificado ?? false,
 
 	init,
 	iniciar,
@@ -162,6 +162,6 @@ export const session = {
 
 	/** ¿Este author_id es el usuario validado? Sin usuario cargado, nunca. */
 	esAutor(authorId: string): boolean {
-		return usuario !== null && usuario.id !== '' && authorId === usuario.id;
+		return user !== null && user.id !== '' && authorId === user.id;
 	}
 };

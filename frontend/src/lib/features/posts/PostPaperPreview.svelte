@@ -1,6 +1,6 @@
 <script lang="ts">
 	/**
-	 * @component PostaPapelPreview
+	 * @component PostPaperPreview
 	 * @description Mini-preview vivo del estilo elegido en el form: un
 	 *              papelito chico con el mismo recorte, tinta, textura y letra
 	 *              que va a tener la posta publicada.

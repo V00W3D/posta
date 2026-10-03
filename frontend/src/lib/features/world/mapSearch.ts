@@ -11,13 +11,13 @@ export type ResultadoCaja = {
 	plot: { x: number; y: number } | null;
 	ocupante: string;
 	n_coincidencias: number;
-	top_postas: Array<{ id: string; titulo: string }>;
+	top_posts: Array<{ id: string; titulo: string }>;
 }
 
 /** Respuesta de GET /mapa/buscar. */
 export type BusquedaMapa = {
 	resultados: ResultadoCaja[];
-	n_postas: number;
+	n_posts: number;
 	n_cajas: number;
 }
 
@@ -35,8 +35,8 @@ export const centroMundo = (plot: { x: number; y: number }): { sx: number; sy: n
 }
 
 /** Contador «12 postas en 5 cajas» (singulares incluidos). */
-export const contadorBusqueda = (nPostas: number, nCajas: number): string => {
-	const p = nPostas === 1 ? '1 posta' : `${nPostas} postas`;
+export const contadorBusqueda = (nPosts: number, nCajas: number): string => {
+	const p = nPosts === 1 ? '1 posta' : `${nPosts} postas`;
 	const c = nCajas === 1 ? '1 caja' : `${nCajas} cajas`;
 	return `${p} en ${c}`;
 }

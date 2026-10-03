@@ -41,18 +41,18 @@
 			out:fade={{ duration: 120 }}
 		>
 			<span style="color: {accents[t.type]}; margin-top: 2px; flex-shrink: 0; display: inline-flex;" aria-hidden="true">
-				<Icon nombre={icons[t.type]} />
+				<Icon name={icons[t.type]} />
 			</span>
 			<span class="line-clamp-2 flex-1 text-ink-900">{t.message}</span>
-			{#if t.accion}
+			{#if t.action}
 				<button
 					class="shrink-0 cursor-pointer text-body font-semibold text-brand hover:underline"
 					onclick={() => {
-						t.onaccion?.();
+						t.onaction?.();
 						toast.dismiss(t.id);
 					}}
 				>
-					{t.accion}
+					{t.action}
 				</button>
 			{/if}
 			<button
@@ -60,7 +60,7 @@
 				onclick={() => toast.dismiss(t.id)}
 				aria-label="Cerrar"
 			>
-				<Icon nombre="X" />
+				<Icon name="X" />
 			</button>
 		</div>
 	{/each}

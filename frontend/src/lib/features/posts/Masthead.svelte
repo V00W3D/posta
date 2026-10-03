@@ -71,13 +71,13 @@
 					class="relative text-caption underline hover:text-brand"
 					aria-label={avisos.getSinLeer() > 0 ? `${avisos.getSinLeer()} avisos sin leer` : 'Avisos'}
 				>
-					<Icon nombre="Bell" />
+					<Icon name="Bell" />
 					{#if avisos.getSinLeer() > 0}
 						<span class="absolute -top-2 -right-2 bg-brand px-1 text-caption font-semibold text-on-brand">{avisos.getSinLeer()}</span>
 					{/if}
 				</a>
 				<Button variant="ghost" size="sm" onclick={salir} aria-label="Cerrar sesión">
-					<Icon nombre="LogOut" />
+					<Icon name="LogOut" />
 					<span>Salir</span>
 				</Button>
 			{:else}

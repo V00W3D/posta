@@ -11,7 +11,7 @@ import type { Category } from '$lib/domain/post';
 const resource = createResource<Category[]>(categoriasApi.listar);
 
 /** Mapa slug → categoría, derivado una sola vez (O(1) real por render). */
-const porSlug = $derived(new Map((resource.getData() ?? []).map((c) => [c.slug, c])));
+const bySlug = $derived(new Map((resource.getData() ?? []).map((c) => [c.slug, c])));
 
 /**
  * Color de acento con fallback neutro del tema claro único
@@ -35,11 +35,11 @@ export const categorias = {
 
 	/** Etiqueta en español para un slug (fallback: el slug crudo). */
 	etiquetaDe(slug: string): string {
-		return porSlug.get(slug)?.label_es ?? slug;
+		return bySlug.get(slug)?.label_es ?? slug;
 	},
 
 	/** Color de acento para un slug (fallback neutro del tema claro). */
 	acentoDe(slug: string): string {
-		return porSlug.get(slug)?.accent_hex ?? ACCENT_FALLBACK;
+		return bySlug.get(slug)?.accent_hex ?? ACCENT_FALLBACK;
 	}
 };

@@ -13,7 +13,7 @@ const filaTech = (t: (typeof TECNOLOGIAS_EN_USO)[number]) => [
 export const SECCION_METODOLOGIA: Seccion = {
 	id: 'metodologia',
 	numero: '5',
-	titulo: 'Metodología',
+	title: 'Metodología',
 	bloques: [
 		{
 			tipo: 'parrafo',
@@ -30,7 +30,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 		{
 			id: 'tecnologias',
 			numero: '5.1',
-			titulo: 'Tecnologías y herramientas',
+			title: 'Tecnologías y herramientas',
 			bloques: [
 				{
 					tipo: 'parrafo',
@@ -42,7 +42,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 					id: 'tecnologias-en-uso',
 					cabeza: ['Tecnología', 'Versión', 'Rol en Posta'],
 					leyenda: 'Tecnologías en uso.',
-					filas: TECNOLOGIAS_EN_USO.filter(
+					rows: TECNOLOGIAS_EN_USO.filter(
 						(t) => t.id !== 'git' && t.id !== 'bun' && t.id !== 'prettier'
 					).map(filaTech)
 				},
@@ -56,14 +56,14 @@ export const SECCION_METODOLOGIA: Seccion = {
 					id: 'tecnologias-previstas',
 					cabeza: ['Tecnología', 'Versión', 'Rol previsto'],
 					leyenda: 'Tecnologías previstas (trabajo futuro).',
-					filas: TECNOLOGIAS_PREVISTAS.map(filaTech)
+					rows: TECNOLOGIAS_PREVISTAS.map(filaTech)
 				}
 			]
 		},
 		{
 			id: 'verificacion',
 			numero: '5.2',
-			titulo: 'Verificación y pruebas',
+			title: 'Verificación y pruebas',
 			bloques: [
 				{
 					tipo: 'parrafo',

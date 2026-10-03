@@ -14,7 +14,7 @@ export const DURACIONES_MS = {
 	marcador: 220,
 	papelito: 300,
 	pagina: 150,
-	fotoMapa: 120,
+	photoMapa: 120,
 	rodillo: 120,
 	zoomMapa: 180,
 	vueloMapa: 450,
@@ -34,8 +34,8 @@ export const EASINGS = {
 /** Parámetros de cámara del mapa (DIS-07 §4). */
 export const MAPA_MOV = {
 	friccion: 0.92,
-	zoomMinFoto: 0.4,
-	zoomMaxFoto: 0.8
+	zoomMinPhoto: 0.4,
+	zoomMaxPhoto: 0.8
 } as const;
 
 /** Entrada escalonada de listas: 30 ms por tarjeta, máximo 6. */

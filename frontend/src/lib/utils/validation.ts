@@ -35,7 +35,7 @@ import {
  */
 export const validateTitulo = (titulo: string): string | null => {
 	const trimmed = titulo.trim();
-	const { min, max } = POST_LIMITS.titulo;
+	const { min, max } = POST_LIMITS.title;
 	if (trimmed.length === 0) return 'El título es obligatorio';
 	if (trimmed.length < min) return `El título debe tener al menos ${min} caracteres`;
 	if (trimmed.length > max) return `El título no puede superar ${max} caracteres`;

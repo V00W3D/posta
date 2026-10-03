@@ -11,7 +11,7 @@ export const PESTANAS = ['postas', 'sobre-mi'] as const;
 export type PestanaPerfil = (typeof PESTANAS)[number];
 
 /** Etiqueta visible de cada pestaña. */
-export const etiquetaPestana = (tab: PestanaPerfil): string => {
+export const labelPestana = (tab: PestanaPerfil): string => {
 	return tab === 'postas' ? 'Postas' : 'Sobre mí';
 }
 

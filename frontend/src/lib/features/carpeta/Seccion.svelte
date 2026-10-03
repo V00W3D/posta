@@ -11,8 +11,8 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 	import {
 		mapaNumeracion,
 		resolverTexto,
-		etiquetaTabla,
-		etiquetaFigura
+		labelTabla,
+		labelFigura
 	} from '$lib/features/carpeta/contenido/numeracion';
 	import TechIcon from '$lib/features/carpeta/TechIcon.svelte';
 	type Props = {
@@ -49,18 +49,18 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 					><tr
 						>{#each bloque.cabeza as col, ci (ci)}<th
 								scope="col"
-								data-align={/^\d/.test(String(bloque.filas[0]?.[ci] ?? '')) ? 'num' : 'text'}
+								data-align={/^\d/.test(String(bloque.rows[0]?.[ci] ?? '')) ? 'num' : 'text'}
 								>{col}</th
 							>{/each}</tr
 					></thead
 				>
 				<tbody
-					>{#each bloque.filas as fila, fi (fi)}<tr
+					>{#each bloque.rows as fila, fi (fi)}<tr
 							>{#each fila as celda, ci2 (ci2)}<td
 									data-align={typeof celda === 'string' && /^\d/.test(celda) ? 'num' : 'text'}
 									>{#if typeof celda === 'string'}{celda}{:else}{#if celda.icono}<TechIcon
 												icono={celda.icono}
-												nombre={celda.texto}
+												name={celda.texto}
 												size={16}
 											/>
 										{/if}{celda.texto}{/if}</td
@@ -92,7 +92,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 			</figure>
 		{:else if bloque.tipo === 'ref'}
 			{@const isTabla = numeros.tablas.has(bloque.destino)}
-			{@const label = isTabla ? etiquetaTabla(bloque.destino) : etiquetaFigura(bloque.destino)}
+			{@const label = isTabla ? labelTabla(bloque.destino) : labelFigura(bloque.destino)}
 			<a href="#{bloque.destino}">{label}</a>
 		{:else if bloque.tipo === 'codigo'}<pre><code data-lenguaje={bloque.lenguaje}
 					>{bloque.texto}</code
@@ -110,7 +110,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 <section id={seccion.id} class="doc-seccion">
 	<div class="doc-apertura">
 		<p class="doc-kicker" aria-hidden="true">{seccion.numero}</p>
-		<h2><span class="doc-num">{seccion.numero}</span> {seccion.titulo}</h2>
+		<h2><span class="doc-num">{seccion.numero}</span> {seccion.title}</h2>
 	</div>
 	{@render bloques(seccion.bloques)}
 	{#if seccion.id === 'resultados'}
@@ -123,7 +123,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 	{#if seccion.id === 'recursos'}
 		<div class="doc-tecgrid">
 			{#each TECNOLOGIAS as t, ti (ti)}<div class="doc-tec">
-					<TechIcon icono={t.icono} nombre={t.nombre} size={16} /><span
+					<TechIcon icono={t.icono} name={t.nombre} size={16} /><span
 						><b>{t.nombre}</b>
 						<span class="doc-chip">{t.estado === 'en-uso' ? t.version : t.estado}</span><br
 						/>{t.rol}</span
@@ -134,7 +134,7 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 	{#if seccion.subsecciones}
 		{#each seccion.subsecciones as sub, si (si)}
 			<section id={sub.id}>
-				<h3>{sub.numero} {sub.titulo}</h3>
+				<h3>{sub.numero} {sub.title}</h3>
 				{@render bloques(sub.bloques)}
 			</section>
 		{/each}

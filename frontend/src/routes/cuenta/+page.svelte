@@ -19,21 +19,21 @@
 	let actual = $state('');
 	let nueva = $state('');
 	let emailNuevo = $state('');
-	let emailClave = $state('');
+	let emailKey = $state('');
 	let codigo = $state('');
 	let pasoEmail = $state<'pedir' | 'confirmar'>('pedir');
 	let telefono = $state('');
-	let telefonoClave = $state('');
+	let telefonoKey = $state('');
 	let codigoTel = $state('');
 	let pasoTel = $state<'pedir' | 'confirmar'>('pedir');
-	let claveBaja = $state('');
+	let keyBaja = $state('');
 	let textoBaja = $state('');
 	let enviando = $state<string | null>(null);
 
-	const cambiarClave = async () => {
+	const cambiarKey = async () => {
 		enviando = 'clave';
 		try {
-			await cuentaApi.cambiarClave(actual, nueva);
+			await cuentaApi.cambiarKey(actual, nueva);
 			toast.show('success', 'Clave cambiada');
 			actual = '';
 			nueva = '';
@@ -47,7 +47,7 @@
 	const pedirEmail = async () => {
 		enviando = 'email';
 		try {
-			await cuentaApi.pedirEmail(emailClave, emailNuevo);
+			await cuentaApi.pedirEmail(emailKey, emailNuevo);
 			pasoEmail = 'confirmar';
 			toast.show('success', 'Te enviamos un código al email nuevo');
 		} catch (e) {
@@ -64,7 +64,7 @@
 			toast.show('success', 'Email cambiado');
 			pasoEmail = 'pedir';
 			emailNuevo = '';
-			emailClave = '';
+			emailKey = '';
 			codigo = '';
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : 'Código inválido');
@@ -76,7 +76,7 @@
 	const pedirTelefono = async () => {
 		enviando = 'tel';
 		try {
-			await cuentaApi.pedirTelefono(telefonoClave, telefono);
+			await cuentaApi.pedirTelefono(telefonoKey, telefono);
 			pasoTel = 'confirmar';
 			toast.show('success', 'Te enviamos un código al número nuevo');
 		} catch (e) {
@@ -93,7 +93,7 @@
 			toast.show('success', 'Teléfono cambiado');
 			pasoTel = 'pedir';
 			telefono = '';
-			telefonoClave = '';
+			telefonoKey = '';
 			codigoTel = '';
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : 'Código inválido');
@@ -105,7 +105,7 @@
 	// Baja voluntaria (AUTH-12): confirma con diálogo, verifica la clave,
 	// sale de la sesión y avisa los 30 días de restauración.
 	const darDeBaja = async () => {
-		if (!claveBaja) {
+		if (!keyBaja) {
 			toast.show('error', 'Escribí tu clave para confirmar la baja');
 			return;
 		}
@@ -122,7 +122,7 @@
 		if (!ok) return;
 		enviando = 'baja';
 		try {
-			await cuentaApi.darDeBaja(claveBaja);
+			await cuentaApi.darDeBaja(keyBaja);
 			session.logout();
 			toast.show('success', 'Tu cuenta se elimina en 30 días. Si volvés a entrar, se restaura.');
 			await goto('/feed');
@@ -144,11 +144,11 @@
 	<h1 class="font-display text-xl font-bold text-ink-900">Mi cuenta</h1>
 
 	<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-4">
-		<h2 class="font-bold text-ink-900">Cambiar clave</h2>
+		<h2 class="font-bold text-ink-900">Cambiar key</h2>
 		<div class="mt-2 flex flex-col gap-2">
 			<Field label="Clave actual"><input type="password" bind:value={actual} autocomplete="current-password" /></Field>
 			<Field label="Clave nueva"><input type="password" bind:value={nueva} autocomplete="new-password" /></Field>
-			<Button variant="brand" loading={enviando === 'clave'} onclick={() => void cambiarClave()}>Cambiar clave</Button>
+			<Button variant="brand" loading={enviando === 'clave'} onclick={() => void cambiarKey()}>Cambiar key</Button>
 		</div>
 	</section>
 
@@ -157,7 +157,7 @@
 		{#if pasoEmail === 'pedir'}
 			<div class="mt-2 flex flex-col gap-2">
 				<Field label="Email nuevo"><input type="email" bind:value={emailNuevo} autocomplete="email" /></Field>
-				<Field label="Clave actual"><input type="password" bind:value={emailClave} autocomplete="current-password" /></Field>
+				<Field label="Clave actual"><input type="password" bind:value={emailKey} autocomplete="current-password" /></Field>
 				<Button variant="brand" loading={enviando === 'email'} onclick={() => void pedirEmail()}>Enviar código</Button>
 			</div>
 		{:else}
@@ -173,7 +173,7 @@
 		{#if pasoTel === 'pedir'}
 			<div class="mt-2 flex flex-col gap-2">
 				<Field label="Teléfono nuevo"><input type="tel" bind:value={telefono} autocomplete="tel" /></Field>
-				<Field label="Clave actual"><input type="password" bind:value={telefonoClave} autocomplete="current-password" /></Field>
+				<Field label="Clave actual"><input type="password" bind:value={telefonoKey} autocomplete="current-password" /></Field>
 				<Button variant="brand" loading={enviando === 'tel'} onclick={() => void pedirTelefono()}>Enviar código</Button>
 			</div>
 		{:else}
@@ -190,9 +190,9 @@
 			Tu cuenta se elimina en 30 días. Si volvés a entrar, se restaura.
 		</p>
 		<div class="mt-2 flex flex-col gap-2">
-			<Field label="Confirmá con tu clave"><input type="password" bind:value={claveBaja} autocomplete="current-password" /></Field>
+			<Field label="Confirmá con tu clave"><input type="password" bind:value={keyBaja} autocomplete="current-password" /></Field>
 			<Field label="Escribí BAJA en mayúsculas"><input bind:value={textoBaja} autocomplete="off" placeholder="BAJA" /></Field>
-			<Button variant="danger" disabled={!puedeDarDeBaja(claveBaja, textoBaja) || enviando === 'baja'} loading={enviando === 'baja'} onclick={() => void darDeBaja()}>Dar de baja</Button>
+			<Button variant="danger" disabled={!puedeDarDeBaja(keyBaja, textoBaja) || enviando === 'baja'} loading={enviando === 'baja'} onclick={() => void darDeBaja()}>Dar de baja</Button>
 		</div>
 	</section>
 </div>

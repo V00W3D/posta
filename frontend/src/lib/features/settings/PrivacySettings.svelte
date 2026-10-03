@@ -22,7 +22,7 @@
 	};;
 
 	let ajustes = $state<Ajustes | null>(null);
-	let cargando = $state(true);
+	let loading = $state(true);
 	let guardando = $state(false);
 	let error = $state<string | null>(null);
 
@@ -32,7 +32,7 @@
 		} catch {
 			error = 'No se pudieron cargar tus ajustes. Reintentá.';
 		} finally {
-			cargando = false;
+			loading = false;
 		}
 	});
 
@@ -53,7 +53,7 @@
 
 <section class="rounded-md border border-ink-300 bg-paper-raised p-5" aria-label="Privacidad">
 	<h2 class="font-display text-lg font-bold text-ink-900">Privacidad</h2>
-	{#if cargando}
+	{#if loading}
 		<p class="mt-1 text-body text-ink-600">Cargando tus ajustes…</p>
 	{:else if ajustes}
 		<div class="mt-3 flex flex-col gap-3 text-body">

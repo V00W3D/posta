@@ -6,7 +6,7 @@ import { METRICAS } from './metricas';
 export const SECCION_RECURSOS: Seccion = {
 	id: 'recursos',
 	numero: '6',
-	titulo: 'Recursos Necesarios',
+	title: 'Recursos Necesarios',
 	bloques: [
 		{
 			tipo: 'lista',

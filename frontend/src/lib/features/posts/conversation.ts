@@ -17,7 +17,7 @@ export const mostrarContador = (len: number, max: number = 1000): boolean => {
 }
 
 /** Aceptar abre el formulario de encuentro; las demás acciones no abren nada. */
-export const accionAceptar = (d: Pick<Detection, 'accion'>): 'abrir-encuentro' | 'nada' => {
+export const actionAceptar = (d: Pick<Detection, 'accion'>): 'abrir-encuentro' | 'nada' => {
 	return d.accion === 'fijar_encuentro' ? 'abrir-encuentro' : 'nada';
 }
 

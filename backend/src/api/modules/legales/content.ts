@@ -52,6 +52,6 @@ export const LEGAL_DOCS: LegalDoc[] = [
 	{ clave: 'normas', titulo: 'Normas de la comunidad', cuerpo: BODY_RULES }
 ];
 
-export const legalDoc = (clave: LegalDoc['clave']): LegalDoc | undefined => {
-	return LEGAL_DOCS.find((d) => d.clave === clave);
+export const legalDoc = (key: LegalDoc['clave']): LegalDoc | undefined => {
+	return LEGAL_DOCS.find((d) => d.clave === key);
 }

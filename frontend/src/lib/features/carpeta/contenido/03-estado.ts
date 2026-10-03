@@ -6,7 +6,7 @@ import type { Seccion } from './tipos';
 export const SECCION_ESTADO: Seccion = {
 	id: 'estado',
 	numero: '3',
-	titulo: 'Estado del Arte',
+	title: 'Estado del Arte',
 	bloques: [
 		{
 			tipo: 'parrafo',
@@ -61,7 +61,7 @@ export const SECCION_ESTADO: Seccion = {
 			id: 'comparativa-soluciones',
 			cabeza: ['Solución', 'Estructura', 'Hiperlocal', 'Verificación', 'Estado', 'Resolución'],
 			leyenda: 'Comparativa de soluciones según los criterios definidos.',
-			filas: [
+			rows: [
 				['Grupos de mensajería', 'No', 'Sí', 'No', 'No', 'No'],
 				['Mercado Libre', 'Sí', 'No', 'No', 'Parcial', 'Parcial'],
 				['Facebook Marketplace', 'Parcial', 'Parcial', 'No', 'No', 'No'],

@@ -62,7 +62,7 @@ export const sugerenciaDeError = (error: unknown): string | null => {
  * Propósito: traducir el rol del backend a la insignia visible.
  * Qué falla si: un rol nuevo muestra su crudo. Efecto: etiqueta en español.
  */
-export const etiquetaRol = (role: string): string => {
+export const labelRol = (role: string): string => {
 	if (role === 'owner') return 'Fundador';
 	if (role === 'admin') return 'Admin';
 	if (role === 'moderador') return 'Moderador';
@@ -85,7 +85,7 @@ export const puedePublicar = (membership: { rol: string; estado: string } | null
 }
 
 /** Propósito: texto del botón principal según el vínculo propio. */
-export const etiquetaAccionPrincipal = (membership: { rol: string; estado: string } | null): string => {
+export const labelActionPrincipal = (membership: { rol: string; estado: string } | null): string => {
 	if (!membership) return 'Unirme';
 	if (membership.estado === 'solicitud') return 'Solicitud enviada';
 	if (membership.estado === 'invitado') return 'Aceptar invitación';

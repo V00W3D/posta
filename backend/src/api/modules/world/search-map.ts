@@ -50,30 +50,30 @@ export const searchMap = defineEndpoint(SearchMapContract, async (ctx, c) => {
 	// Lógica idéntica al handler viejo: filtra, agrupa por autor y pagina.
 	const page = ctx.page as OffsetPage;
 	const query = ctx.query as Record<string, string | undefined>;
-	const texto = (query['q'] ?? '').trim() || null;
-	let clave = (query['clave'] ?? '').trim() || null;
+	const text = (query['q'] ?? '').trim() || null;
+	let key = (query['clave'] ?? '').trim() || null;
 	let valor = (query['valor'] ?? '').trim() || null;
 	const crudoAttr = (query['attr'] ?? '').trim();
 	if (crudoAttr) {
 		const { HTTPException } = await import('hono/http-exception');
 		const idx = crudoAttr.indexOf(':');
 		if (idx <= 0) throw new HTTPException(400, { message: 'Datos inválidos: attr: formato clave:valor', cause: { field: 'attr' } });
-		clave = crudoAttr.slice(0, idx).trim() || null;
+		key = crudoAttr.slice(0, idx).trim() || null;
 		valor = crudoAttr.slice(idx + 1).trim() || null;
-		if (!clave || clave.length > ATTRIBUTE_LIMITS.clave.max || (valor && valor.length > ATTRIBUTE_LIMITS.valor.max))
+		if (!key || key.length > ATTRIBUTE_LIMITS.clave.max || (valor && valor.length > ATTRIBUTE_LIMITS.valor.max))
 			throw new HTTPException(400, { message: 'Datos inválidos: attr: formato clave:valor', cause: { field: 'attr' } });
 	}
 	const slugs = (query['categoria'] ?? '').split(',').map((s) => s.trim()).filter((s) => s.length > 0 && s.length <= SEARCH_LIMITS.slugCategoria.max);
 	const me = await optionalUser(c);
-	const { filas, total } = await searchPosts(
-		{ texto, categories: slugs, zona: (query['zona'] ?? '').trim() || null, atributoClave: clave, atributoValor: valor, orden: 'nuevas' },
+	const { rows, total } = await searchPosts(
+		{ text, categories: slugs, zona: (query['zona'] ?? '').trim() || null, atributoKey: key, atributoValor: valor, orden: 'nuevas' },
 		me?.userId ?? null, page.limit, page.offset
 	);
-	const lista = filas as unknown as FilaPosta[];
+	const list = rows as unknown as FilaPosta[];
 	try {
 		const { fetchSettingsFor } = await import('../auth/settings.ts');
 		const { isFollower } = await import('../../visibility.ts');
-		const ajm = await fetchSettingsFor([...new Set(lista.map((p) => p.author_id))]);
+		const ajm = await fetchSettingsFor([...new Set(list.map((p) => p.author_id))]);
 		const fuera = new Set([...ajm.entries()].filter(([, a]) => !a.aparece_en_busqueda).map(([id]) => id));
 		for (const [id, a] of ajm.entries()) {
 			if (!a.cuenta_privada || fuera.has(id)) continue;
@@ -81,10 +81,10 @@ export const searchMap = defineEndpoint(SearchMapContract, async (ctx, c) => {
 			if (me?.userId && (await isFollower(me.userId, id))) continue;
 			fuera.add(id);
 		}
-		if (fuera.size > 0) for (let i = lista.length - 1; i >= 0; i--) if (fuera.has(lista[i]!.author_id)) lista.splice(i, 1);
+		if (fuera.size > 0) for (let i = list.length - 1; i >= 0; i--) if (fuera.has(list[i]!.author_id)) list.splice(i, 1);
 	} catch { /* sin ajustes = aparece */ }
 	const porAutor = new Map<string, FilaPosta[]>();
-	for (const p of lista) {
+	for (const p of list) {
 		const g = porAutor.get(p.author_id);
 		if (g) g.push(p);
 		else porAutor.set(p.author_id, [p]);
@@ -93,23 +93,23 @@ export const searchMap = defineEndpoint(SearchMapContract, async (ctx, c) => {
 	const plotByAuthor = new Map<string, { x: number; y: number }>();
 	if (ids.length > 0) {
 		const inSql = sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `);
-		const filasP = await orm().select({ ocupanteId: plots.occupantId, x: plots.x, y: plots.y }).from(plots)
+		const rowsP = await orm().select({ ocupanteId: plots.occupantId, x: plots.x, y: plots.y }).from(plots)
 			.where(and(eq(plots.status, 'ocupada'), sql`${plots.occupantId} IN (${inSql})`));
-		for (const f of filasP) {
+		for (const f of rowsP) {
 			if (f.ocupanteId == null) continue;
 			plotByAuthor.set(f.ocupanteId, { x: f.x, y: f.y });
 		}
 	}
-	type Grupo = { plot: { x: number; y: number } | null; ocupante: string; n_coincidencias: number; top_postas: Array<{ id: string; titulo: string }> };
+	type Grupo = { plot: { x: number; y: number } | null; ocupante: string; n_coincidencias: number; top_posts: Array<{ id: string; titulo: string }> };
 	const resultados: Grupo[] = [...porAutor.entries()].map(([autorId, ps]) => ({
 		plot: plotByAuthor.get(autorId) ?? null, ocupante: ps[0]!.author_username, n_coincidencias: ps.length,
-		top_postas: ps.slice(0, 3).map((p) => ({ id: p.id, titulo: p.titulo }))
+		top_posts: ps.slice(0, 3).map((p) => ({ id: p.id, titulo: p.titulo }))
 	}));
-	if (texto && new RegExp(`^[a-zA-Z0-9_.-]{${ACCOUNT_LIMITS.username.min},${ACCOUNT_LIMITS.username.max}}$`).test(texto)) {
+	if (text && new RegExp(`^[a-zA-Z0-9_.-]{${ACCOUNT_LIMITS.username.min},${ACCOUNT_LIMITS.username.max}}$`).test(text)) {
 		const ya = new Set(resultados.map((r) => r.ocupante.toLowerCase()));
-		if (!ya.has(texto.toLowerCase())) {
+		if (!ya.has(text.toLowerCase())) {
 			const [u] = await orm().select({ id: users.id, username: users.username }).from(users)
-				.where(sql`lower(${users.username}) = lower(${texto}) AND ${users.deleted} = false`).limit(1);
+				.where(sql`lower(${users.username}) = lower(${text}) AND ${users.deleted} = false`).limit(1);
 			if (u) {
 				let oculto = false;
 				if (me?.userId && me.userId !== u.id) {
@@ -128,21 +128,21 @@ export const searchMap = defineEndpoint(SearchMapContract, async (ctx, c) => {
 				if (!oculto) {
 					const [par] = await orm().select({ x: plots.x, y: plots.y }).from(plots)
 						.where(and(eq(plots.occupantId, u.id), eq(plots.status, 'ocupada'))).limit(1);
-					resultados.unshift({ plot: par ? { x: par.x, y: par.y } : null, ocupante: u.username, n_coincidencias: 0, top_postas: [] });
+					resultados.unshift({ plot: par ? { x: par.x, y: par.y } : null, ocupante: u.username, n_coincidencias: 0, top_posts: [] });
 				}
 			} else {
 				const [g] = await orm().select({ id: groups.id, slug: groups.slug }).from(groups)
-					.where(sql`lower(${groups.slug}) = lower(${texto}) AND ${groups.deleted} = false`).limit(1);
+					.where(sql`lower(${groups.slug}) = lower(${text}) AND ${groups.deleted} = false`).limit(1);
 				if (g) {
 					const [par] = await orm().select({ x: plots.x, y: plots.y }).from(plots)
 						.where(and(eq(plots.occupantId, g.id), eq(plots.status, 'ocupada'))).limit(1);
-					resultados.unshift({ plot: par ? { x: par.x, y: par.y } : null, ocupante: g.slug, n_coincidencias: 0, top_postas: [] });
+					resultados.unshift({ plot: par ? { x: par.x, y: par.y } : null, ocupante: g.slug, n_coincidencias: 0, top_posts: [] });
 				}
 			}
 		}
 	}
-	const nPostas = lista.length;
+	const nPosts = list.length;
 	c.header('X-Total-Count', String(total));
 	c.header('X-Has-More', String(page.offset + page.limit < Number(total)));
-	return { resultados, n_postas: nPostas, n_cajas: resultados.length };
+	return { resultados, n_posts: nPosts, n_cajas: resultados.length };
 });

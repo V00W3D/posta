@@ -40,20 +40,20 @@ export const responseRows = (
 	category: string,
 	counts: Record<string, number>,
 	verbos: (category: string) => readonly string[]
-): Array<{ tipo: string; conteo: number }> => {
-	return verbos(category).map((tipo) => ({ tipo, conteo: counts[tipo] ?? 0 }));
+): Array<{ type: string; count: number }> => {
+	return verbos(category).map((type) => ({ type, count: counts[type] ?? 0 }));
 }
 
 /** Arma el payload de adhesión: verbo válido de la categoría; monto solo con `ofrecer`. */
 export const buildResponsePayload = (
-	tipo: string,
+	type: string,
 	category: string,
 	monto: string | undefined,
 	esVerbo: (category: string, tipo: string) => boolean
 ): { tipo: string; monto?: string } | { error: string } => {
-	if (!esVerbo(category, tipo)) return { error: `«${tipo}» no vale para esta posta` };
+	if (!esVerbo(category, type)) return { error: `«${type}» no vale para esta posta` };
 	const m = (monto ?? '').trim();
-	if (tipo !== 'ofrecer' && m) return { error: 'El monto solo vale con ofrecer' };
-	if (tipo === 'ofrecer' && !m) return { tipo };
-	return m ? { tipo, monto: m } : { tipo };
+	if (type !== 'ofrecer' && m) return { error: 'El monto solo vale con ofrecer' };
+	if (type === 'ofrecer' && !m) return { tipo: type };
+	return m ? { tipo: type, monto: m } : { tipo: type };
 }

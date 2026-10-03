@@ -1,6 +1,6 @@
 <script lang="ts">
 	/**
-	 * @component PostaDetalles
+	 * @component PostDetails
 	 * @description Sección "Detalles" del detalle: un renglón por item según kind
 	 *              (attribute fila clave-valor, image foto, url enlace externo,
 	 *              date fecha, location coordenadas con ver en mapa). Estilo diario.
@@ -39,9 +39,9 @@
 				{:else if item.kind === 'attribute'}
 					{@const esPrecio = item.data['key'] === 'precio'}
 					{@const pm = esPrecio ? precioMoneda(items) : null}
-					{@const clave = texto(item.data['key'])}
+					{@const key = texto(item.data['key'])}
 					<div class="flex items-baseline justify-between gap-4 py-2">
-						<dt class="text-caption text-ink-600">{item.label || clave}</dt>
+						<dt class="text-caption text-ink-600">{item.label || key}</dt>
 						<dd class="text-right text-body text-ink-900">
 							{pm ? formatearPrecio(pm.precio, pm.moneda) : texto(item.data['value'])}
 						</dd>
@@ -97,7 +97,7 @@
 									target="_blank"
 									rel="noopener noreferrer"
 								>
-									<Icon nombre="MapPin" /><span>ver en mapa</span>
+									<Icon name="MapPin" /><span>ver en mapa</span>
 								</a>
 							{:else}
 								<span>—</span>

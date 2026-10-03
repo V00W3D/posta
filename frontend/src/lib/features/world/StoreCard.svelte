@@ -15,13 +15,13 @@
 	import type { Post } from '$lib/domain/post';
 
 	type Props = {
-		posta: Post;
+		post: Post;
 	};
 
-	let { posta }: Props = $props();
+	let { post }: Props = $props();
 
 	const ir = () => {
-		void goto(`/postas/${posta.id}`);
+		void goto(`/postas/${post.id}`);
 	}
 </script>
 
@@ -29,7 +29,7 @@
 	class="flex cursor-pointer flex-col overflow-hidden border border-ink-300 bg-paper-raised hover:border-brand"
 	role="button"
 	tabindex="0"
-	aria-label={`${posta.titulo}${posta.precio ? `, ${posta.precio}` : ''}`}
+	aria-label={`${post.titulo}${post.precio ? `, ${post.precio}` : ''}`}
 	onclick={ir}
 	onkeydown={(e) => {
 		if (e.key === 'Enter' || e.key === ' ') {
@@ -38,10 +38,10 @@
 		}
 	}}
 >
-	{#if posta.foto}
+	{#if post.foto}
 		<img
-			src={posta.foto}
-			alt={`Foto de ${posta.titulo}`}
+			src={post.foto}
+			alt={`Foto de ${post.titulo}`}
 			loading="lazy"
 			class="aspect-square w-full object-cover"
 		/>
@@ -50,13 +50,13 @@
 			aria-hidden="true"
 			class="flex aspect-square w-full items-center justify-center bg-ink-200 text-ink-600"
 		>
-			<Icon nombre="ImageOff" tamano={24} />
+			<Icon name="ImageOff" tamano={24} />
 		</span>
 	{/if}
 	<div class="flex min-w-0 flex-col gap-0.5 p-2">
-		{#if posta.precio}
-			<p class="truncate font-display text-body font-black text-ink-900">{posta.precio}</p>
+		{#if post.precio}
+			<p class="truncate font-display text-body font-black text-ink-900">{post.precio}</p>
 		{/if}
-		<p class="truncate text-body text-ink-700">{posta.titulo}</p>
+		<p class="truncate text-body text-ink-700">{post.titulo}</p>
 	</div>
 </div>

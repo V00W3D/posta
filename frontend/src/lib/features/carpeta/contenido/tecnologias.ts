@@ -21,21 +21,21 @@ import {
 	siVite,
 	siVitest
 } from 'simple-icons';
-import type { IconoMarca } from './tipos';
+import type { IconBrand } from './tipos';
 
-const svg = (icono: { path: string; hex: string }): IconoMarca => ({
+const svg = (brandIcon: { path: string; hex: string }): IconBrand => ({
 	tipo: 'svg',
-	path: icono.path,
-	hex: icono.hex
+	path: brandIcon.path,
+	hex: brandIcon.hex
 });
-const texto = (texto: string): IconoMarca => ({ tipo: 'texto', texto });
+const texto = (text: string): IconBrand => ({ tipo: 'texto', texto: text });
 
 export type Tecnologia = {
 	id: string;
 	nombre: string;
 	version: string;
 	estado: 'en-uso' | 'prevista';
-	icono: IconoMarca;
+	icono: IconBrand;
 	url: string;
 	rol: string;
 	justificacion: string;

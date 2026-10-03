@@ -27,6 +27,6 @@ MAIN OPERATION: VerificadoBadge (badge accesible con title)
 		role="img"
 		aria-label={texto}
 	>
-		<Icon nombre="BadgeCheck" />
+		<Icon name="BadgeCheck" />
 	</span>
 {/if}

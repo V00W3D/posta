@@ -28,7 +28,7 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 		return SECCIONES.filter((s) => JSON.stringify(s).toLowerCase().includes(q)).map((s) => ({
 			id: s.id,
 			numero: s.numero,
-			titulo: s.titulo
+			title: s.title
 		}));
 	});
 
@@ -99,7 +99,7 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 
 <div class="doc-carpeta">
 	<div class="doc-barra no-print">
-		<a href="/mapa"><Icon nombre="ArrowLeft" /> Volver al mundo</a>
+		<a href="/mapa"><Icon name="ArrowLeft" /> Volver al mundo</a>
 		<label class="doc-buscar"
 			>Buscar en la carpeta
 			<input
@@ -127,7 +127,7 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 				</p>
 				<ul>
 					{#each resultados as r (r.id)}
-						<li><a href="#{r.id}">{r.numero} — {r.titulo}</a></li>
+						<li><a href="#{r.id}">{r.numero} — {r.title}</a></li>
 					{/each}
 				</ul>
 			{/if}

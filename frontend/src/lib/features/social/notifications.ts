@@ -8,7 +8,7 @@
 import type { Notificacion } from '$lib/features/social/api';
 
 export type Pestana = 'todos' | 'sin-leer';
-export type Grupo = 'Hoy' | 'Ayer' | 'Esta semana' | 'Antes';
+export type Group = 'Hoy' | 'Ayer' | 'Esta semana' | 'Antes';
 
 /** Filtra según la pestaña activa (UI-19: solo Todos y Sin leer). */
 export const filtrarAvisos = (items: Notificacion[], pestana: Pestana): Notificacion[] => {
@@ -22,7 +22,7 @@ export const contarSinLeer = (items: Notificacion[]): number => {
 }
 
 /** Grupo temporal de un aviso según su fecha. */
-export const grupoDe = (iso: string, ahora: number = Date.now()): Grupo => {
+export const groupOf = (iso: string, ahora: number = Date.now()): Group => {
 	const t = new Date(iso).getTime();
 	if (isNaN(t)) return 'Antes';
 	const d = new Date(t);
@@ -37,15 +37,15 @@ export const grupoDe = (iso: string, ahora: number = Date.now()): Grupo => {
 }
 
 /** Agrupa manteniendo el orden Hoy/Ayer/Semana/Antes. */
-export const agruparAvisos = (items: Notificacion[], ahora: number = Date.now()): { grupo: Grupo; items: Notificacion[] }[] => {
-	const orden: Grupo[] = ['Hoy', 'Ayer', 'Esta semana', 'Antes'];
-	const mapa = new Map<Grupo, Notificacion[]>();
+export const agruparAvisos = (items: Notificacion[], ahora: number = Date.now()): { group: Group; items: Notificacion[] }[] => {
+	const orden: Group[] = ['Hoy', 'Ayer', 'Esta semana', 'Antes'];
+	const mapa = new Map<Group, Notificacion[]>();
 	for (const n of items) {
-		const g = grupoDe(n.created_at, ahora);
+		const g = groupOf(n.created_at, ahora);
 		if (!mapa.has(g)) mapa.set(g, []);
 		mapa.get(g)!.push(n);
 	}
-	return orden.filter((g) => mapa.has(g)).map((g) => ({ grupo: g, items: mapa.get(g)! }));
+	return orden.filter((g) => mapa.has(g)).map((g) => ({ group: g, items: mapa.get(g)! }));
 }
 
 /** Destino del aviso al tocarlo. */
@@ -56,8 +56,8 @@ export const destinoAviso = (n: Notificacion): string => {
 }
 
 /** Icono lucide por tipo de aviso. */
-export const iconoDe = (tipo: string): string => {
-	switch (tipo) {
+export const iconFor = (type: string): string => {
+	switch (type) {
 		case 'seguidor_nuevo':
 		case 'solicitud_seguimiento':
 		case 'solicitud_aceptada':

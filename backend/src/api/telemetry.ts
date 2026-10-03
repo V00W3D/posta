@@ -7,7 +7,7 @@
 // prohibido `console.*` (lo verifica tests/infra06-logging.test.ts).
 // Los secretos jamás se registran: sanear() los reemplaza por '[oculto]'.
 
-const CLAVES_SECRETAS = [
+const KEYS_SECRETAS = [
 	'password',
 	'clave',
 	'pass',
@@ -30,9 +30,9 @@ const nivelMinimo = (): number => {
 	return NIVELES[n] ?? 20;
 }
 
-const esSecreta = (clave: string): boolean => {
-	const k = clave.toLowerCase();
-	return CLAVES_SECRETAS.some((s) => k.includes(s));
+const esSecreta = (key: string): boolean => {
+	const k = key.toLowerCase();
+	return KEYS_SECRETAS.some((s) => k.includes(s));
 }
 
 // Sanea un valor: reemplaza secretos por '[oculto]'. Puro y testeable.
@@ -66,14 +66,14 @@ const escribir = (nivel: 'debug' | 'info' | 'warn' | 'error', evento: string, ca
 	// Compat: llamadas viejas que mandan todo serializado en `evento`
 	// (`log.info(JSON.stringify({evento, ...}))`); se desarma para no
 	// emitir JSON escapado dentro de JSON.
-	let nombre = evento;
+	let name = evento;
 	let extra: Record<string, unknown> = {};
 	const t = evento.trim();
 	if (t.startsWith('{')) {
 		try {
 			const obj = JSON.parse(t) as Record<string, unknown>;
 			if (typeof obj.evento === 'string') {
-				nombre = obj.evento;
+				name = obj.evento;
 				const { evento: _, ...resto } = obj;
 				extra = resto;
 			}
@@ -81,7 +81,7 @@ const escribir = (nivel: 'debug' | 'info' | 'warn' | 'error', evento: string, ca
 			// No era JSON: se emite tal cual.
 		}
 	}
-	const linea = JSON.stringify({ nivel, evento: nombre, ...(sanear({ ...extra, ...campos }) as Record<string, unknown>) });
+	const linea = JSON.stringify({ nivel, evento: name, ...(sanear({ ...extra, ...campos }) as Record<string, unknown>) });
 	try {
 		if (nivel === 'error' || nivel === 'warn') process.stderr.write(linea + '\n');
 		else process.stdout.write(linea + '\n');
@@ -176,7 +176,7 @@ export type MetricsSnapshot = {
 	total: number;
 	cincoxx: number;
 	tasa5xx: number;
-	porRuta: Record<string, { total: number; latenciaMediaMs: number; latenciaMaxMs: number; porStatus: Record<string, number> }>;
+	byRoute: Record<string, { total: number; latenciaMediaMs: number; latenciaMaxMs: number; porStatus: Record<string, number> }>;
 	pool: { max: number };
 	alertas: { tasa5xxAlta: boolean; umbral5xx: number; muestrasMinimas: number };
 };
@@ -188,9 +188,9 @@ export type Snapshot = MetricsSnapshot;
 // Qué falla si: nunca tira; con cero peticiones la tasa es 0.
 // Las claves del JSON se conservan en español (contrato wire de /metricas).
 export const metricsSnapshot = (poolMax: number): MetricsSnapshot => {
-	const porRuta: MetricsSnapshot['porRuta'] = {};
+	const byRoute: MetricsSnapshot['byRoute'] = {};
 	for (const [k, c] of cells) {
-		porRuta[k] = {
+		byRoute[k] = {
 			total: c.total,
 			latenciaMediaMs: c.total ? Math.round((c.msTotal / c.total) * 10) / 10 : 0,
 			latenciaMaxMs: c.msMax,
@@ -202,7 +202,7 @@ export const metricsSnapshot = (poolMax: number): MetricsSnapshot => {
 		total,
 		cincoxx: fivexx,
 		tasa5xx: Math.round(tasa * 10000) / 10000,
-		porRuta,
+		byRoute,
 		pool: { max: poolMax },
 		alertas: {
 			tasa5xxAlta: total >= MIN_5XX_SAMPLES && tasa >= HIGH_5XX_RATE,

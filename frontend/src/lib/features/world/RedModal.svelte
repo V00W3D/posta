@@ -22,7 +22,7 @@
 	let esPropia = $derived(
 		session.getAutenticado() && session.getUsername().toLowerCase() === username.toLowerCase()
 	);
-	let titulo = $derived(
+	let title = $derived(
 		pestana === 'seguidores' ? 'SEGUIDORES' : pestana === 'seguidos' ? 'SEGUIDOS' : 'SOLICITUDES'
 	);
 
@@ -33,7 +33,7 @@
 	});
 </script>
 
-<Modal {open} title={titulo} onclose={() => onclose?.()}>
+<Modal {open} title={title} onclose={() => onclose?.()}>
 	<div class="mb-2 flex gap-1 border-b border-ink-200" role="tablist" aria-label="Secciones de la red">
 		{#each [{ id: 'seguidores', t: 'Seguidores' }, { id: 'seguidos', t: 'Seguidos' }, ...(esPropia ? [{ id: 'solicitudes', t: 'Solicitudes' }] : [])] as p (p.id)}
 			<button

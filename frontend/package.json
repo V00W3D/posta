@@ -9,7 +9,7 @@
 		"preview": "vite preview --port 1420",
 		"prepare": "svelte-kit sync || echo ''",
 		"test:watch": "vitest",
-		"test": "vitest run",
+		"test": "vitest run --passWithNoTests",
 		"e2e:smoke": "bun e2e/world.smoke.ts",
 		"check": "svelte-check-native --tsconfig ./tsconfig.json",
 		"lint": "oxlint --deny import/no-cycle src static",

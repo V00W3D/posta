@@ -5,7 +5,7 @@ import type { Seccion } from './tipos';
 export const SECCION_INTRODUCCION: Seccion = {
 	id: 'introduccion',
 	numero: '2',
-	titulo: 'Introducción',
+	title: 'Introducción',
 	bloques: [
 		{
 			tipo: 'parrafo',

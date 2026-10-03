@@ -62,9 +62,9 @@
 					aria-pressed={mostrar}
 				>
 					{#if mostrar}
-						<Icon nombre="EyeOff" />
+						<Icon name="EyeOff" />
 					{:else}
-						<Icon nombre="Eye" />
+						<Icon name="Eye" />
 					{/if}
 				</button>
 			</div>

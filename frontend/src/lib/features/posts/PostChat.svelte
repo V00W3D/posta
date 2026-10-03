@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
 	/**
-	 * @component PostaCharla
+	 * @component PostChat
 	 * @description Sección "Charla" del detalle: feed cronológico de mensajes
 	 *              con polling simple cada 10 s (solo pestaña visible, sin
 	 *              realtime), aviso de monitoreo IA, envío con pending y error
@@ -15,18 +15,18 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
-	import PostaCharlaEncuentro from '$lib/features/posts/PostaCharlaEncuentro.svelte';
-	import PostaCharlaMensaje from '$lib/features/posts/PostaCharlaMensaje.svelte';
+	import PostChatMeetup from '$lib/features/posts/PostChatMeetup.svelte';
+	import PostChatMessage from '$lib/features/posts/PostChatMessage.svelte';
 
 	type Props = {
-		posta: Post;
+		post: Post;
 		onchange?: () => void;
 	};
 
-	let { posta, onchange }: Props = $props();
+	let { post, onchange }: Props = $props();
 
 	let messages = $state<PostMessage[]>([]);
-	let cargando = $state(true);
+	let loading = $state(true);
 	let errorCarga = $state('');
 	let total = $state(0);
 	let hayMas = $state(false);
@@ -55,21 +55,21 @@
 	// Propósito: refresca el feed sin pisar el input; decide si hubo error de carga.
 	const refrescar = async () => {
 		try {
-			messages = await mensajesApi.listar(posta.id, PAGE, 0);
+			messages = await mensajesApi.listar(post.id, PAGE, 0);
 			hayMas = messages.length >= PAGE;
 			total = messages.length;
 			errorCarga = '';
 		} catch (e) {
 			errorCarga = e instanceof Error ? e.message : caida('cargar la charla');
 		} finally {
-			cargando = false;
+			loading = false;
 		}
 	}
 
 	// Propósito: carga los anteriores (hacia atrás) anteponiéndolos al feed.
 	const cargarAnteriores = async () => {
 		try {
-			const prev = await mensajesApi.listar(posta.id, PAGE, messages.length);
+			const prev = await mensajesApi.listar(post.id, PAGE, messages.length);
 			if (prev.length === 0) {
 				hayMas = false;
 				return;
@@ -86,7 +86,7 @@
 		const c = body.trim();
 		if (!c) return;
 		try {
-			const upd = await mensajesApi.editar(posta.id, m.id, c);
+			const upd = await mensajesApi.editar(post.id, m.id, c);
 			messages = messages.map((x) => (x.id === m.id ? upd : x));
 			editingId = null;
 		} catch (e) {
@@ -109,7 +109,7 @@
 		}
 		if (!ok) return;
 		try {
-			await mensajesApi.borrar(posta.id, m.id);
+			await mensajesApi.borrar(post.id, m.id);
 			messages = messages.filter((x) => x.id !== m.id);
 		} catch (e) {
 			errorEnvio = e instanceof Error ? e.message : caida('borrar');
@@ -120,12 +120,12 @@
 	// queda marcado "enviando" con reintento, sin perder lo escrito.
 	const enviar = async () => {
 		const body = texto.trim();
-		if (!body || enviando || posta.resolved) return;
+		if (!body || enviando || post.resolved) return;
 		enviando = true;
 		errorEnvio = '';
 		const optimista: PostMessage = {
 			id: `tmp-${Date.now()}`,
-			posta_id: posta.id,
+			posta_id: post.id,
 			author_id: session.getAutenticado() ? (session.getUserId() ?? 'yo') : 'yo',
 			cuerpo: body,
 			created_at: new Date().toISOString(),
@@ -136,7 +136,7 @@
 		texto = '';
 		ajustarCampo();
 		try {
-			const out = await mensajesApi.crear(posta.id, body);
+			const out = await mensajesApi.crear(post.id, body);
 			messages = messages.map((m) => (m.id === optimista.id ? out.mensaje : m));
 			detecciones = out.detecciones ?? [];
 			cancelConstancia = (out.detecciones ?? []).some((d) => d.accion === 'registrar_cancelacion');
@@ -197,8 +197,8 @@
 	</h2>
 	<p class="mt-0.5 text-caption text-ink-600">Conversación monitoreada por IA — propone, no decide</p>
 
-	<PostaCharlaEncuentro
-		{posta}
+	<PostChatMeetup
+		{post}
 		bind:detecciones
 		bind:encuentroAbierto
 		onmensaje={alRecibirMensaje}
@@ -215,7 +215,7 @@
 		<p class="mt-3 text-body text-ink-700">
 			Tenés que <a href="/login" class="text-brand hover:underline">entrar</a> para participar en la charla.
 		</p>
-	{:else if cargando}
+	{:else if loading}
 		<p class="mt-3 text-body text-ink-600">Cargando charla…</p>
 	{:else}
 		{#if errorCarga}<div class="mt-3"><ErrorBanner message={errorCarga} /></div>{/if}
@@ -226,7 +226,7 @@
 		{/if}
 		<ol class="mt-3 flex min-h-0 flex-col gap-2 overflow-y-auto" aria-live="polite" aria-label="Mensajes de la conversación">
 			{#each messages as m (m.id)}
-				<PostaCharlaMensaje
+				<PostChatMessage
 					{m}
 					editando={editingId === m.id}
 					{editText}
@@ -248,7 +248,7 @@
 			{/each}
 		</ol>
 
-		{#if posta.resolved}
+		{#if post.resolved}
 			<p class="mt-3 border border-ink-200 bg-paper px-3 py-2 text-body text-ink-600" role="status">
 				Esta posta ya está resuelta
 			</p>
@@ -292,8 +292,8 @@
 	<ReportarModal
 		bind:this={reportRef}
 		bind:open={reportModal}
-		objetoTipo="mensaje"
-		objetoId={reportedMessage}
+		objectType="mensaje"
+		objectId={reportedMessage}
 		titulo="Reportar mensaje"
 	 />
 </section>

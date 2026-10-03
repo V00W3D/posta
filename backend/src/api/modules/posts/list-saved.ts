@@ -36,8 +36,8 @@ export const listSaved = defineEndpoint(ListSavedContract, async (ctx, c) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const page = ctx.page as OffsetPage;
-	const { filas, total } = await searchPosts({ guardadasPor: ctx.user.userId }, ctx.user.userId, page.limit, page.offset);
+	const { rows, total } = await searchPosts({ guardadasPor: ctx.user.userId }, ctx.user.userId, page.limit, page.offset);
 	c.header('X-Total-Count', String(total));
 	c.header('X-Has-More', String(page.offset + page.limit < Number(total)));
-	return filas;
+	return rows;
 });

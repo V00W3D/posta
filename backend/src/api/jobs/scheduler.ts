@@ -57,18 +57,18 @@ const lockConn = async (): Promise<ReservedConn> => {
 };
 
 /** Intenta tomar el advisory lock de la tarea; false = otra instancia la corre. */
-export const acquireLock = async (nombre: string): Promise<boolean> => {
+export const acquireLock = async (name: string): Promise<boolean> => {
 	const cx = await lockConn();
-	const taken = (await cx.unsafe('SELECT pg_try_advisory_lock(hashtext($1)) AS ok', [nombre])) as Array<{
+	const taken = (await cx.unsafe('SELECT pg_try_advisory_lock(hashtext($1)) AS ok', [name])) as Array<{
 		ok: boolean;
 	}>;
 	return taken[0]?.ok === true;
 };
 
 /** Libera el advisory lock de la tarea (siempre en finally). */
-export const releaseLock = async (nombre: string): Promise<void> => {
+export const releaseLock = async (name: string): Promise<void> => {
 	const cx = await lockConn();
-	await cx.unsafe('SELECT pg_advisory_unlock(hashtext($1))', [nombre]);
+	await cx.unsafe('SELECT pg_advisory_unlock(hashtext($1))', [name]);
 };
 
 /**

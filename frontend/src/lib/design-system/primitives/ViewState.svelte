@@ -22,20 +22,20 @@ MAIN OPERATION: Renderiza un estado según props; el contenido va en snippet
 		cargando: boolean;
 		error: string | null;
 		vacio: boolean;
-		tituloVacio: string;
-		textoVacio: string;
+		titleVacio: string;
+		textVacio: string;
 		etiquetaReintento?: string;
-		etiquetaAccionVacio?: string;
+		etiquetaActionVacio?: string;
 		ilustracion?: 'ciudad' | 'papelitos' | 'buzon' | 'campana' | 'marcador' | 'candado';
 		/** Estado sin permiso: candado + "Esto es privado" + acción. */
 		sinPermiso?: boolean;
-		textoSinPermiso?: string;
-		etiquetaAccionPermiso?: string;
-		onaccionPermiso?: () => void;
+		textSinPermiso?: string;
+		etiquetaActionPermiso?: string;
+		onactionPermiso?: () => void;
 		/** request_id del error (se muestra en micro). */
 		requestId?: string | null;
 		onreintentar?: () => void;
-		onaccionVacio?: () => void;
+		onactionVacio?: () => void;
 		children: Snippet;
 	};
 
@@ -43,18 +43,18 @@ MAIN OPERATION: Renderiza un estado según props; el contenido va en snippet
 		cargando,
 		error,
 		vacio,
-		tituloVacio,
-		textoVacio,
+		titleVacio,
+		textVacio,
 		etiquetaReintento = 'Reintentar',
-		etiquetaAccionVacio,
+		etiquetaActionVacio,
 		ilustracion = 'papelitos',
 		sinPermiso = false,
-		textoSinPermiso = 'Esto es privado',
-		etiquetaAccionPermiso,
-		onaccionPermiso,
+		textSinPermiso = 'Esto es privado',
+		etiquetaActionPermiso,
+		onactionPermiso,
 		requestId = null,
 		onreintentar,
-		onaccionVacio,
+		onactionVacio,
 		children
 	}: Props = $props();
 </script>
@@ -67,7 +67,7 @@ MAIN OPERATION: Renderiza un estado según props; el contenido va en snippet
 	</div>
 {:else if error}
 	<div class="rounded-none border border-ink-300 bg-paper-raised py-10 text-center" role="alert">
-		<Icon nombre="TriangleAlert" clase="mx-auto mb-2" />
+		<Icon name="TriangleAlert" clase="mx-auto mb-2" />
 		<p class="mb-1 text-body text-ink-900">{ERRORES.carga}</p>
 		<p class="mb-3 text-caption text-ink-600">{error}</p>
 		{#if onreintentar}
@@ -79,23 +79,23 @@ MAIN OPERATION: Renderiza un estado según props; el contenido va en snippet
 	</div>
 {:else if sinPermiso}
 	<div class="rounded-none border border-ink-300 bg-paper-raised p-8 text-center">
-		<IlustracionVacio nombre="candado" />
+		<IlustracionVacio name="candado" />
 		<p class="mt-2 font-display text-lg font-bold text-ink-900">Esto es privado</p>
-		<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">{textoSinPermiso}</p>
-		{#if etiquetaAccionPermiso && onaccionPermiso}
+		<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">{textSinPermiso}</p>
+		{#if etiquetaActionPermiso && onactionPermiso}
 			<div class="mt-4 flex justify-center">
-				<Button variant="brand" onclick={onaccionPermiso}>{etiquetaAccionPermiso}</Button>
+				<Button variant="brand" onclick={onactionPermiso}>{etiquetaActionPermiso}</Button>
 			</div>
 		{/if}
 	</div>
 {:else if vacio}
 	<div class="rounded-none border border-dashed border-ink-300 bg-paper-raised p-8 text-center">
-		<IlustracionVacio nombre={ilustracion} />
-		<p class="font-display text-lg font-bold text-ink-900">{tituloVacio}</p>
-		<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">{textoVacio}</p>
-		{#if etiquetaAccionVacio && onaccionVacio}
+		<IlustracionVacio name={ilustracion} />
+		<p class="font-display text-lg font-bold text-ink-900">{titleVacio}</p>
+		<p class="mx-auto mt-1 max-w-sm text-body text-ink-600">{textVacio}</p>
+		{#if etiquetaActionVacio && onactionVacio}
 			<div class="mt-4 flex justify-center">
-				<Button variant="brand" onclick={onaccionVacio}>{etiquetaAccionVacio}</Button>
+				<Button variant="brand" onclick={onactionVacio}>{etiquetaActionVacio}</Button>
 			</div>
 		{/if}
 	</div>

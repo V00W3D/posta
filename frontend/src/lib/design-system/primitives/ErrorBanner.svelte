@@ -16,6 +16,6 @@
 	role="alert"
 	class="flex items-start gap-2 border border-danger px-3 py-2 text-caption text-danger"
 >
-	<Icon nombre="TriangleAlert" clase="mt-0.5 shrink-0" />
+	<Icon name="TriangleAlert" clase="mt-0.5 shrink-0" />
 	{message}
 </p>

@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Declara las templates ES por clave, con la misma redacción en todos los canales.
 // DEFINES: PLANTILLAS (verificar_email, verificar_telefono, recovery, email_cambiado, sesion_nueva) y renderPlantilla.
 
-export type PlantillaClave =
+export type PlantillaKey =
 	| 'verificar_email'
 	| 'verificar_telefono'
 	| 'recovery'
@@ -19,7 +19,7 @@ type Template = {
 	secreto?: 'codigo' | 'enlace';
 };
 
-export const PLANTILLAS: Record<PlantillaClave, Template> = {
+export const PLANTILLAS: Record<PlantillaKey, Template> = {
 	verificar_email: {
 		asunto: 'Tu código de Posta',
 		cuerpo: (d) => `Tu código de verificación es ${d.codigo}. Vence en 10 minutos.`,
@@ -46,12 +46,12 @@ export const PLANTILLAS: Record<PlantillaClave, Template> = {
 };
 
 /** Rellena la plantilla; tira si falta un dato requerido. */
-export const renderPlantilla = (clave: PlantillaClave, datos: PlantillaDatos): { asunto: string; texto: string } => {
-	const p = PLANTILLAS[clave];
-	if (!p) throw new Error(`Template desconocida: ${ clave}`);
-	if (p.secreto === 'codigo' && !datos.codigo) throw new Error(`Template ${ clave}: falta «codigo»`);
-	if (p.secreto === 'enlace' && !datos.enlace) throw new Error(`Template ${ clave}: falta «enlace»`);
-	const texto = p.cuerpo(datos);
-	if (/\{\{|\}\}|\$\{|undefined|null/.test(texto)) throw new Error(`Template ${ clave}: marcador sin reemplazar`);
-	return { asunto: p.asunto, texto };
+export const renderPlantilla = (key: PlantillaKey, datos: PlantillaDatos): { asunto: string; text: string } => {
+	const p = PLANTILLAS[key];
+	if (!p) throw new Error(`Template desconocida: ${key}`);
+	if (p.secreto === 'codigo' && !datos.codigo) throw new Error(`Template ${key}: falta «codigo»`);
+	if (p.secreto === 'enlace' && !datos.enlace) throw new Error(`Template ${key}: falta «enlace»`);
+	const text = p.cuerpo(datos);
+	if (/\{\{|\}\}|\$\{|undefined|null/.test(text)) throw new Error(`Template ${key}: marcador sin reemplazar`);
+	return { asunto: p.asunto, text };
 };

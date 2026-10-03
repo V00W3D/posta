@@ -21,7 +21,7 @@
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { ACCOUNT_LIMITS, GROUP_LIMITS } from 'posta-shared';
 
-	let nombre = $state('');
+	let name = $state('');
 	let slug = $state('');
 	let bio = $state('');
 	let foto = $state('');
@@ -47,7 +47,7 @@
 		debounce = setTimeout(async () => {
 			consultando = true;
 			try {
-				await worldApi.grupoDe(s);
+				await worldApi.groupOf(s);
 				disponible = false;
 			} catch (e) {
 				if (e instanceof Error && 'status' in e && (e as { status: number }).status === 404)
@@ -71,7 +71,7 @@
 			return;
 		}
 		const v = validarSlugGrupo(slug);
-		if (!v.ok || !nombre.trim()) {
+		if (!v.ok || !name.trim()) {
 			error = v.mensaje ?? 'Ponéle un nombre a tu grupo.';
 			return;
 		}
@@ -84,7 +84,7 @@
 			const s = normalizarSlug(slug);
 			const r = await worldApi.crearGrupo({
 				slug: s,
-				nombre: nombre.trim(),
+				nombre: name.trim(),
 				bio: bio.trim() ? bio.trim() : undefined,
 				foto_url: foto.trim() ? foto.trim() : undefined,
 				tipo: 'comunidad'
@@ -98,7 +98,7 @@
 			}
 			let plot: { x: number; y: number } | null = null;
 			try {
-				const g = await worldApi.grupoDe(r.slug);
+				const g = await worldApi.groupOf(r.slug);
 				plot = g.plot ?? null;
 			} catch {
 				plot = null;
@@ -128,7 +128,7 @@
 			class="min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
 			onclick={() => goto('/mapa')}
 		>
-			<Icon nombre="ArrowLeft" /> Cancelar
+			<Icon name="ArrowLeft" /> Cancelar
 		</button>
 		<p class="text-caption font-black tracking-widest text-ink-600">CREAR UN GRUPO</p>
 	</div>
@@ -136,7 +136,7 @@
 	{#if creado}
 		<!-- Pantalla de éxito con su parcela. -->
 		<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-6 text-center" aria-label="Grupo creado">
-			<p class="text-6xl" aria-hidden="true"><Icon nombre="Users" tamano={24} /></p>
+			<p class="text-6xl" aria-hidden="true"><Icon name="Users" tamano={24} /></p>
 			<h1 class="mt-2 font-display text-2xl font-black text-ink-900">¡Ya tenés tu grupo en el mapa!</h1>
 			<p class="mt-1 text-body text-ink-700">Tu grupo <strong>@{creado.slug}</strong> ya tiene su cubo en la ciudad.</p>
 			{#if creado.plot}
@@ -158,7 +158,7 @@
 			<h1 class="font-display text-2xl font-black text-ink-900">Crear grupo</h1>
 			<p class="mt-1 text-body text-ink-600">Tu comunidad con su propio cubo en el mapa.</p>
 			<form class="mt-4 flex flex-col gap-4" onsubmit={crear}>
-				<Input label="Nombre" bind:value={nombre} placeholder="Ej.: Vecinos del Norte" maxlength={GROUP_LIMITS.nombre.max} required />
+				<Input label="Nombre" bind:value={name} placeholder="Ej.: Vecinos del Norte" maxlength={GROUP_LIMITS.nombre.max} required />
 				<div>
 					<Input
 						label="@slug"
@@ -172,7 +172,7 @@
 					{:else if consultando}
 						<p class="mt-1 text-caption text-ink-600">Buscando…</p>
 					{:else if disponible === true}
-						<p class="mt-1 font-bold text-caption text-brand" role="status"><Icon nombre="Check" /> Disponible</p>
+						<p class="mt-1 font-bold text-caption text-brand" role="status"><Icon name="Check" /> Disponible</p>
 					{:else if disponible === false}
 						<p class="mt-1 text-caption text-danger" role="alert">
 							Ocupado. Probá con @{sugerirSlug(slug)}.
@@ -194,7 +194,7 @@
 				/>
 				<Textarea label="Reglas (opcional)" bind:value={reglas} maxlength={500} rows={3} placeholder="Ej.: nada de spam, avisá si ya no está disponible…" />
 				{#if reglas.trim()}
-					<p class="text-caption text-ink-600">Las reglas viajan con el grupo cuando la API las soporte; hoy se crean nombre, @slug, descripción, foto y tipo.</p>
+					<p class="text-caption text-ink-600">Las reglas viajan con el grupo cuando la API las soporte; hoy se crean name, @slug, descripción, foto y tipo.</p>
 				{/if}
 				{#if sugerencia}
 					<p class="mt-2">
@@ -215,7 +215,7 @@
 				{#if error}
 					<p class="text-body text-danger" role="alert">{error}</p>
 				{/if}
-				<Button variant="brand" type="submit" loading={creando} disabled={!nombre.trim() || !veredicto.ok}>
+				<Button variant="brand" type="submit" loading={creando} disabled={!name.trim() || !veredicto.ok}>
 					{creando ? 'Creando…' : 'Crear grupo'}
 				</Button>
 			</form>

@@ -130,7 +130,7 @@ export const writeSettings = defineEndpoint(WriteSettingsContract, async (ctx) =
 	try {
 		patch = checkSettingsPatch(ctx.body);
 	} catch (e) {
-		if (isFieldError(e)) throw new HTTPException(400, { message: `Datos inválidos: ${e.campo}: ${e.message}` });
+		if (isFieldError(e)) throw new HTTPException(400, { message: `Datos inválidos: ${e.field}: ${e.message}` });
 		throw e;
 	}
 	const current = await fetchStoredSettings(ctx.user.userId);

@@ -8,10 +8,10 @@ export const UMBRAL_CARGA_PX = 600;
 export const debeCargarMas = (
 	distanciaAlFinalPx: number,
 	hayMas: boolean,
-	cargando: boolean,
+	loading: boolean,
 	hayError: boolean
 ): boolean => {
-	if (!hayMas || cargando || hayError) return false;
+	if (!hayMas || loading || hayError) return false;
 	return distanciaAlFinalPx <= UMBRAL_CARGA_PX;
 }
 

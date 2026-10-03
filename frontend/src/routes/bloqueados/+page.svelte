@@ -14,7 +14,7 @@
 
 	let bloqueados: Array<{ username: string }> = $state([]);
 	let silenciados: Array<{ username: string }> = $state([]);
-	let cargando = $state(true);
+	let loading = $state(true);
 	let fallo = $state(false);
 
 	// Propósito: trae ambas listas con sesión; sin sesión redirige a login.
@@ -24,7 +24,7 @@
 			await goto('/login?redirect=/bloqueados');
 			return;
 		}
-		cargando = true;
+		loading = true;
 		fallo = false;
 		try {
 			const [b, s] = await Promise.all([worldApi.misBloqueados(), worldApi.misSilenciados()]);
@@ -33,7 +33,7 @@
 		} catch {
 			fallo = true;
 		} finally {
-			cargando = false;
+			loading = false;
 		}
 	}
 
@@ -57,11 +57,11 @@
 <main class="mx-auto w-full max-w-xl px-3 py-4">
 	<h1 class="font-display text-xl font-bold text-ink-900">Bloqueados y silenciados</h1>
 	<EstadoVista
-		cargando={cargando}
+		cargando={loading}
 		error={fallo ? caida('cargar la lista.') : null}
 		vacio={bloqueados.length === 0 && silenciados.length === 0}
-		tituloVacio="Nada por acá"
-		textoVacio="No bloqueaste ni silenciaste a nadie."
+		titleVacio="Nada por acá"
+		textVacio="No bloqueaste ni silenciaste a nadie."
 		onreintentar={() => cargar()}
 	>
 		<h2 class="mt-4 font-display text-lg font-bold text-ink-900">Bloqueados ({bloqueados.length})</h2>

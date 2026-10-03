@@ -1,7 +1,7 @@
 // TYPE: Functional
-// ROLE: Interfaz Canal de notifications (log/smtp/sms) con cola, reintentos y rebotes.
-// RESPONSIBILITY: Enviar por plantilla sin romper la petición, con backoff en proceso y sin secretos en logs prod.
-// MAIN OPERATION: enviar/notificar — encola con reintentos; falla si (destino vacío o rebotado se omite).
+// ROLE: Interfaz Channel de notifications (log/smtp/sms) con cola, reintentos y bounces.
+// RESPONSIBILITY: Enviar por template sin romper la petición, con backoff en proceso y sin secretos en logs prod.
+// MAIN OPERATION: send/notify — encola con reintentos; falla si (destino vacío o rebotado se omite).
 
 // PENDIENTE proveedor/dominio/SPF: sin credenciales reales.
 // Elegir proveedor de email y SMS y dominio remitente con SPF/DKIM;
@@ -9,154 +9,155 @@
 
 import { log } from '../../api/telemetry.ts';
 import { mask } from '../modules/auth/common.ts';
-import { PLANTILLAS, renderPlantilla, type PlantillaClave, type PlantillaDatos } from './templates.ts';
+import { PLANTILLAS, renderPlantilla, type PlantillaKey, type PlantillaDatos } from './templates.ts';
 
-/** Pedido de envío: destino + plantilla con sus datos. */
-export type Envio = { destino: string; plantilla: PlantillaClave; datos: PlantillaDatos };
+/** Pedido de envío: to + template con sus data. */
+export type Delivery = { to: string; template: PlantillaKey; data: PlantillaDatos };
 
-export type Canal = {
-	readonly nombre: 'log' | 'smtp' | 'sms';
-	enviar: (e: Envio) => Promise<void>;
+export type Channel = {
+	readonly name: 'log' | 'smtp' | 'sms';
+	send: (e: Delivery) => Promise<void>;
 };
 
-export type Transporte = (e: Envio & { asunto: string; texto: string }) => Promise<void>;
+export type Transport = (e: Delivery & { subject: string; text: string }) => Promise<void>;
 
-const esProd = (): boolean => {
+const isProd = (): boolean => {
 	return process.env.NODE_ENV === 'production' || process.env.BUN_MODE === 'prod';
 };
 
-const secretoDe = (e: Envio): string | null => {
-	const p = PLANTILLAS[e.plantilla];
-	if (p?.secreto === 'codigo') return e.datos.codigo ?? null;
-	if (p?.secreto === 'enlace') return e.datos.enlace ?? null;
+const secretOf = (e: Delivery): string | null => {
+	const p = PLANTILLAS[e.template];
+	if (p?.secreto === 'codigo') return e.data.codigo ?? null;
+	if (p?.secreto === 'enlace') return e.data.enlace ?? null;
 	return null;
 };
 
-/** Canal log: conserva el comportamiento actual (código al log) salvo en prod. */
-export const canalLog = (): Canal => {
+/** Channel log: conserva el comportamiento actual (código al log) salvo en prod. */
+export const logChannel = (): Channel => {
 	return {
-		nombre: 'log',
-		enviar: async (e) => {
-			if (esProd()) {
-				log.info(JSON.stringify({ evento: 'notificación', destino: mask(e.destino), plantilla: e.plantilla }));
+		name: 'log',
+		send: async (e) => {
+			if (isProd()) {
+				log.info(JSON.stringify({ evento: 'notificación', destino: mask(e.to), plantilla: e.template }));
 				return;
 			}
-			const { asunto, texto } = renderPlantilla(e.plantilla, e.datos);
+			const { asunto: subject, text } = renderPlantilla(e.template, e.data);
 			// Excepcion FUND-01: sin SMTP/SMS real, el codigo viaja al log en no-prod.
-			log.canal('notificacion', { destino: mask(e.destino), plantilla: e.plantilla, asunto, texto });
+			log.canal('notificacion', { destino: mask(e.to), plantilla: e.template, asunto: subject, text });
 		}
 	};
 };
 
-const canalConTransporte = (nombre: 'smtp' | 'sms', transportar: Transporte): Canal => {
+const channelWithTransport = (name: 'smtp' | 'sms', transport: Transport): Channel => {
 	return {
-		nombre,
-		enviar: async (e) => {
-			const { asunto, texto } = renderPlantilla(e.plantilla, e.datos);
-			await transportar({ ...e, asunto, texto });
-			if (!esProd()) log.info(JSON.stringify({ evento: `notificación ${ nombre}`, destino: mask(e.destino), plantilla: e.plantilla }));
-			else log.info(JSON.stringify({ evento: `notificación ${ nombre}`, destino: mask(e.destino), plantilla: e.plantilla }));
+		name,
+		send: async (e) => {
+			const { asunto: subject, text } = renderPlantilla(e.template, e.data);
+			await transport({ ...e, subject, text });
+			if (!isProd()) log.info(JSON.stringify({ evento: `notificación ${name}`, destino: mask(e.to), plantilla: e.template }));
+			else log.info(JSON.stringify({ evento: `notificación ${name}`, destino: mask(e.to), plantilla: e.template }));
 		}
 	};
 };
 
-/** Transporte SMTP por entorno (sin credenciales reales): POST a SMTP_URL con el mensaje. */
-export const transporteSmtp = (fetchFn: typeof fetch = fetch): Transporte => {
+/** Transport SMTP por entorno (sin credenciales reales): POST a SMTP_URL con el mensaje. */
+export const smtpTransport = (fetchFn: typeof fetch = fetch): Transport => {
 	return async (e) => {
 		const url = process.env.SMTP_URL ?? '';
 		if (!url) throw new Error('SMTP_URL no configurada (PENDIENTE proveedor/dominio/SPF)');
 		const r = await fetchFn(url, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ desde: process.env.SMTP_DESDE ?? 'posta@localhost', para: e.destino, asunto: e.asunto, texto: e.texto })
+			// Clave wire `texto` mantenida: el transporte SMTP espera ese nombre (no renombrar).
+			body: JSON.stringify({ desde: process.env.SMTP_DESDE ?? 'posta@localhost', para: e.to, asunto: e.subject, texto: e.text })
 		});
 		if (!r.ok) throw new Error(`SMTP falló: ${r.status}`);
 	};
 };
 
-/** Transporte SMS por entorno (sin credenciales reales): POST a SMS_URL con el mensaje. */
-export const transporteSms = (fetchFn: typeof fetch = fetch): Transporte => {
+/** Transport SMS por entorno (sin credenciales reales): POST a SMS_URL con el mensaje. */
+export const smsTransport = (fetchFn: typeof fetch = fetch): Transport => {
 	return async (e) => {
 		const url = process.env.SMS_URL ?? '';
 		if (!url) throw new Error('SMS_URL no configurada (PENDIENTE proveedor)');
 		const r = await fetchFn(url, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ desde: process.env.SMS_DESDE ?? 'Posta', para: e.destino, texto: e.texto })
+			body: JSON.stringify({ desde: process.env.SMS_DESDE ?? 'Posta', para: e.to, text: e.text })
 		});
 		if (!r.ok) throw new Error(`SMS falló: ${r.status}`);
 	};
 };
 
-export const canalSmtp = (t: Transporte = transporteSmtp()): Canal => {
-	return canalConTransporte('smtp', t);
+export const smtpChannel = (t: Transport = smtpTransport()): Channel => {
+	return channelWithTransport('smtp', t);
 };
 
-export const canalSms = (t: Transporte = transporteSms()): Canal => {
-	return canalConTransporte('sms', t);
+export const smsChannel = (t: Transport = smsTransport()): Channel => {
+	return channelWithTransport('sms', t);
 };
 
 /** Elige por entorno: CANAL=email|sms; sin CANAL o en test/dev, log. Acepta canal ya armado o transporte. */
-export const canalDesdeEnv = (o: { smtp?: Canal | Transporte; sms?: Canal | Transporte } = {}): Canal => {
+export const channelFromEnv = (o: { smtp?: Channel | Transport; sms?: Channel | Transport } = {}): Channel => {
 	const c = (process.env.CANAL ?? '').trim().toLowerCase();
-	const como = (x: Canal | Transporte | undefined, nombre: 'smtp' | 'sms'): Canal | null => {
+	const wrapChannel = (x: Channel | Transport | undefined, name: 'smtp' | 'sms'): Channel | null => {
 		if (!x) return null;
-		if (typeof (x as Canal).enviar === 'function') return x as Canal;
-		return canalConTransporte(nombre, x as Transporte);
+		if (typeof (x as Channel).send === 'function') return x as Channel;
+		return channelWithTransport(name, x as Transport);
 	};
-	if (c === 'smtp' || c === 'email') return como(o.smtp, 'smtp') ?? canalSmtp();
-	if (c === 'sms') return como(o.sms, 'sms') ?? canalSms();
-	return canalLog();
+	if (c === 'smtp' || c === 'email') return wrapChannel(o.smtp, 'smtp') ?? smtpChannel();
+	if (c === 'sms') return wrapChannel(o.sms, 'sms') ?? smsChannel();
+	return logChannel();
 };
 
 // Rebotes: destinos que rebotaron no se reenvían (en proceso; sin servicio externo).
-const rebotes = new Set<string>();
+const bounces = new Set<string>();
 
 /** Registra un rebote o queja para no reenviar a ese destino. */
-export const registrarRebote = (destino: string): void => {
-	rebotes.add(destino.trim().toLowerCase());
+export const registerBounce = (to: string): void => {
+	bounces.add(to.trim().toLowerCase());
 };
 
-export const hayRebote = (destino: string): boolean => {
-	return rebotes.has(destino.trim().toLowerCase());
+export const hasBounce = (to: string): boolean => {
+	return bounces.has(to.trim().toLowerCase());
 };
 
 /** Solo tests: limpia el registro en proceso. */
-export const limpiarRebotes = (): void => {
-	rebotes.clear();
+export const clearBounces = (): void => {
+	bounces.clear();
 };
 
-const ESPERAS_MS = [0, 1000, 4000];
-const MAX_ATTEMPTS = ESPERAS_MS.length;
+const BACKOFF_MS = [0, 1000, 4000];
+const MAX_ATTEMPTS = BACKOFF_MS.length;
 
 /** Envía con reintentos y espera creciente; nunca tira (no rompe la petición). */
-export const enviarConReintentos = async (canal: Canal, e: Envio, espera: (ms: number) => Promise<void> = Bun.sleep): Promise<'enviado' | 'omitido' | 'fallido'> => {
-	if (!e.destino.trim()) return 'omitido';
-	if (hayRebote(e.destino)) {
-		log.info(JSON.stringify({ evento: 'notificación omitida por rebote', destino: mask(e.destino) }));
-		return 'omitido';
+export const sendWithRetries = async (channel: Channel, e: Delivery, wait: (ms: number) => Promise<void> = Bun.sleep): Promise<'sent' | 'skipped' | 'failed'> => {
+	if (!e.to.trim()) return 'skipped';
+	if (hasBounce(e.to)) {
+		log.info(JSON.stringify({ evento: 'notificación omitida por rebote', destino: mask(e.to) }));
+		return 'skipped';
 	}
 	for (let i = 0; i < MAX_ATTEMPTS; i++) {
-		if (ESPERAS_MS[i]! > 0) await espera(ESPERAS_MS[i]!);
+		if (BACKOFF_MS[i]! > 0) await wait(BACKOFF_MS[i]!);
 		try {
-			await canal.enviar(e);
-			return 'enviado';
+			await channel.send(e);
+			return 'sent';
 		} catch (err) {
-			log.warn(JSON.stringify({ evento: 'reintento de notificación', intento: i + 1, plantilla: e.plantilla, error: err instanceof Error ? err.message : String(err) }));
+			log.warn(JSON.stringify({ evento: 'reintento de notificación', intento: i + 1, plantilla: e.template, error: err instanceof Error ? err.message : String(err) }));
 		}
 	}
-	return 'fallido';
+	return 'failed';
 };
 
 /**
  * Punto único de envío; encola en proceso sin bloquear ni tirar.
- * Falla si: nunca tira; una falla del proveedor queda en warn y devuelve 'fallido'.
+ * Falla si: nunca tira; una falla del proveedor queda en warn y devuelve 'failed'.
  */
-export const notificar = (e: Envio, canal: Canal = canalDesdeEnv(), espera?: (ms: number) => Promise<void>): Promise<'enviado' | 'omitido' | 'fallido'> => {
-	const p = enviarConReintentos(canal, e, espera);
+export const notify = (e: Delivery, channel: Channel = channelFromEnv(), wait?: (ms: number) => Promise<void>): Promise<'sent' | 'skipped' | 'failed'> => {
+	const p = sendWithRetries(channel, e, wait);
 	// Sin romper la petición: el llamante no espera al proveedor.
 	void p.catch(() => {});
 	return p;
 };
 
-export { secretoDe };
+export { secretOf };

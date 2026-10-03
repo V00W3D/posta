@@ -53,7 +53,7 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 			return {
 				ocupante: r.ocupante,
 				n_coincidencias: r.n_coincidencias,
-				titulo: r.top_postas[0]?.titulo ?? null,
+				titulo: r.top_posts[0]?.titulo ?? null,
 				contexto: p?.bio ? p.bio.slice(0, 60) : null,
 				foto_url: p?.foto_url ?? null
 			};
@@ -80,7 +80,7 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 	}
 
 	// Propósito: buscar lo que pide la URL (el header escribe ?q=) sin campo propio.
-	const buscarPorUrl = async () => {
+	const searchByUrl = async () => {
 		if (!hayBusqueda) {
 			resultado = null;
 			return;
@@ -167,10 +167,10 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 
 	let ultimaQ = $state('');
 	$effect(() => {
-		const clave = `${q}|${attr}`;
-		if (urlLista && clave !== ultimaQ) {
-			ultimaQ = clave;
-			void buscarPorUrl();
+		const key = `${q}|${attr}`;
+		if (urlLista && key !== ultimaQ) {
+			ultimaQ = key;
+			void searchByUrl();
 		}
 	});
 	$effect(() => {
@@ -225,7 +225,7 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 			.finally(() => {
 				urlLista = true;
 				ultimaQ = `${q}|${attr}`;
-				void buscarPorUrl();
+				void searchByUrl();
 				sincronizarUrl();
 			});
 		return () => {
@@ -251,7 +251,7 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 				{#if hayBusqueda && !esCelular}
 					<div class="w-80 shrink-0 overflow-y-auto" aria-label="Zone de resultados">
 						<PanelResultados
-							total={resultado?.n_postas ?? 0}
+							total={resultado?.n_posts ?? 0}
 							resultados={resultadosPanel}
 							cajaResaltada={cajaResaltada}
 							sinResultados={resultado !== null && resultadosPanel.length === 0}
@@ -278,13 +278,13 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 						<div class="pointer-events-none absolute top-3 z-mapa-overlay {ladoTarjetaSel === 'izquierda' ? 'left-3' : 'right-3'}">
 							<TarjetaCuenta
 								username={cajaSel}
-								nombre={perfil.nombre ?? elegida?.nombre ?? null}
+								name={perfil.nombre ?? elegida?.nombre ?? null}
 								foto_url={perfil.foto_url}
 								bio={perfil.bio}
 								insignia={perfil.insignia}
 								privada={perfil.privada}
 								atributos={[]}
-								n_postas={elegida?.n_postas ?? 0}
+								n_posts={elegida?.n_posts ?? 0}
 								lado={ladoTarjetaSel}
 								oncerrar={cerrarCaja}
 								onperfil={() => cajaSel && irAPerfil(cajaSel)}
@@ -304,12 +304,12 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 
 	{#if esCelular && hayBusqueda}
 		<button type="button" aria-label="Ver resultados" class="z-nav mx-auto -mt-12 mb-2 w-fit cursor-pointer rounded-full bg-paper-raised px-4 py-2 shadow-md" onclick={() => (hojaAbierta = !hojaAbierta)}>
-			{resultado?.n_postas ?? 0} resultados
+			{resultado?.n_posts ?? 0} resultados
 		</button>
 		{#if hojaAbierta}
 			<div class="z-nav max-h-[60dvh] overflow-y-auto border-t border-ink-300 bg-paper-raised" role="dialog" aria-label="Resultados">
 				<PanelResultados
-					total={resultado?.n_postas ?? 0}
+					total={resultado?.n_posts ?? 0}
 					resultados={resultadosPanel}
 					cajaResaltada={cajaResaltada}
 					sinResultados={resultado !== null && resultadosPanel.length === 0}
@@ -324,13 +324,13 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 		<div class="z-nav max-h-[45dvh] overflow-y-auto border-t border-ink-300 bg-paper-raised" role="dialog" aria-label="Cuenta">
 			<TarjetaCuenta
 				username={cajaSel}
-				nombre={perfil.nombre ?? elegida?.nombre ?? null}
+				name={perfil.nombre ?? elegida?.nombre ?? null}
 				foto_url={perfil.foto_url}
 				bio={perfil.bio}
 				insignia={perfil.insignia}
 				privada={perfil.privada}
 				atributos={[]}
-				n_postas={elegida?.n_postas ?? 0}
+				n_posts={elegida?.n_posts ?? 0}
 				lado="derecha"
 				oncerrar={cerrarCaja}
 				onperfil={() => cajaSel && irAPerfil(cajaSel)}

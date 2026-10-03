@@ -8,7 +8,7 @@ import { onMount } from 'svelte';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import { worldApi } from '$lib/features/world/api';
-import { etiquetaVinculo } from '$lib/features/world/vinculo';
+import { labelVinculo } from '$lib/features/world/vinculo';
 import { session } from '$lib/stores/session.svelte';
 import Button from '$lib/design-system/primitives/Button.svelte';
 
@@ -19,11 +19,11 @@ type Props = {
 let { username }: Props = $props();
 
 let status = $state('ninguno');
-let cargando = $state(true);
+let loading = $state(true);
 let enviando = $state(false);
 
 let esPropio = $derived(session.getAutenticado() && session.getUsername().toLowerCase() === username.toLowerCase());
-let etiqueta = $derived(etiquetaVinculo(status));
+let etiqueta = $derived(labelVinculo(status));
 
 // Propósito: visitante va a /login con retorno (CU-UI-45-01); el resto
 // sigue el vínculo real de GET vinculo (azul siempre: es la acción primaria).
@@ -36,17 +36,17 @@ const irALogin = () => {
 // Si falla, queda en ninguno y el click reintenta.
 const cargar = async () => {
 	if (!session.getAutenticado() || esPropio) {
-		cargando = false;
+		loading = false;
 		return;
 	}
-	cargando = true;
+	loading = true;
 	try {
 		const v = await worldApi.vinculoDe(username);
 		status = v.estado;
 	} catch {
 		status = 'ninguno';
 	} finally {
-		cargando = false;
+		loading = false;
 	}
 }
 
@@ -72,7 +72,7 @@ onMount(() => void cargar());
 {#if !esPropio}
 	{#if !session.getAutenticado()}
 		<Button variant="brand" onclick={irALogin}>Seguir</Button>
-	{:else if cargando}
+	{:else if loading}
 		<Button variant="brand" disabled>Cargando…</Button>
 	{:else}
 		<Button variant="brand" disabled={enviando} onclick={alternar}>

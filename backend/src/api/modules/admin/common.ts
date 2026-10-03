@@ -210,9 +210,9 @@ const db = (external?: T): T => {
 // inserción falla, lo lleva al log sin romper la acción principal.
 export const audit = async (
 	actorId: string | null,
-	accion: string,
+	action: string,
 	object?: AuditedObject,
-	detalle?: Record<string, unknown> | null,
+	details?: Record<string, unknown> | null,
 	ip?: string | null,
 	external?: T
 ): Promise<void> => {
@@ -221,14 +221,14 @@ export const audit = async (
 			.insert(auditLog)
 			.values({
 				actorId,
-				action: accion,
+				action: action,
 				objectType: object?.tipo ?? null,
 				objectId: object?.id ? String(object.id) : null,
-				detail: (detalle ?? null) as never,
+				detail: (details ?? null) as never,
 				ip: ip ?? null
 			} as never);
 	} catch (e) {
-		log.info(JSON.stringify({ evento: 'auditoría falló', accion: accion, error: String(e) }));
+		log.info(JSON.stringify({ evento: 'auditoría falló', accion: action, error: String(e) }));
 	}
 }
 
@@ -305,20 +305,20 @@ export const isModAction = (a: unknown): a is ModAction => {
 
 // Dueño del objeto: a quién afecta la acción (posta su autor, perfil el
 // propio usuario, grupo su creador, mensaje su autor). Ausente es null.
-const ownerOf = async (objetoTipo: ReportObject, objetoId: string): Promise<string | null> => {
-	if (objetoTipo === 'posta') {
-		const f = await orm().select({ a: posts.authorId }).from(posts).where(eq(posts.id, objetoId)).limit(1);
+const ownerOf = async (objectType: ReportObject, objectId: string): Promise<string | null> => {
+	if (objectType === 'posta') {
+		const f = await orm().select({ a: posts.authorId }).from(posts).where(eq(posts.id, objectId)).limit(1);
 		return f[0]?.a ?? null;
 	}
-	if (objetoTipo === 'perfil') {
-		const f = await orm().select({ a: users.id }).from(users).where(eq(users.id, objetoId)).limit(1);
+	if (objectType === 'perfil') {
+		const f = await orm().select({ a: users.id }).from(users).where(eq(users.id, objectId)).limit(1);
 		return f[0]?.a ?? null;
 	}
-	if (objetoTipo === 'grupo') {
-		const f = await orm().select({ a: groups.createdBy }).from(groups).where(eq(groups.id, objetoId)).limit(1);
+	if (objectType === 'grupo') {
+		const f = await orm().select({ a: groups.createdBy }).from(groups).where(eq(groups.id, objectId)).limit(1);
 		return f[0]?.a ?? null;
 	}
-	const f = await orm().select({ a: postMessages.authorId }).from(postMessages).where(eq(postMessages.id, objetoId)).limit(1);
+	const f = await orm().select({ a: postMessages.authorId }).from(postMessages).where(eq(postMessages.id, objectId)).limit(1);
 	return f[0]?.a ?? null;
 }
 
@@ -328,10 +328,10 @@ const ownerOf = async (objetoTipo: ReportObject, objetoId: string): Promise<stri
 export const fetchQueue = async (): Promise<Record<string, unknown>[]> => {
 	const rows = await orm()
 		.select({
-			objetoTipo: reports.objectType,
-			objetoId: reports.objectId,
+			objectType: reports.objectType,
+			objectId: reports.objectId,
 			motivo: reports.reason,
-			detalle: reports.detail,
+			details: reports.detail,
 			reporterId: reports.reporterId,
 			createdAt: reports.createdAt
 		})
@@ -340,15 +340,15 @@ export const fetchQueue = async (): Promise<Record<string, unknown>[]> => {
 		.orderBy(desc(reports.createdAt));
 	const byObject = new Map<string, (typeof rows)[number][]>();
 	for (const r of rows) {
-		const k = `${r.objetoTipo}:${r.objetoId}`;
+		const k = `${r.objectType}:${r.objectId}`;
 		const group = byObject.get(k);
 		if (group) group.push(r);
 		else byObject.set(k, [r]);
 	}
 	const output: Record<string, unknown>[] = [];
-	for (const [clave, entries] of byObject) {
-		const [objetoTipo, objetoId] = clave.split(':') as [ReportObject, string];
-		const owner = await ownerOf(objetoTipo, objetoId);
+	for (const [key, entries] of byObject) {
+		const [objectType, objectId] = key.split(':') as [ReportObject, string];
+		const owner = await ownerOf(objectType, objectId);
 		let history: Record<string, unknown> = { reportes_previos: 0, suspendido_hasta: null };
 		if (owner) {
 			const previous = await orm()
@@ -363,8 +363,8 @@ export const fetchQueue = async (): Promise<Record<string, unknown>[]> => {
 			history = { reportes_previos: Number(previous[0]?.n ?? 0), suspendido_hasta: userRows[0]?.h ?? null, motivo: userRows[0]?.m ?? null };
 		}
 		output.push({
-			objeto_tipo: objetoTipo,
-			objeto_id: objetoId,
+			objeto_tipo: objectType,
+			objeto_id: objectId,
 			n_reportes: entries.length,
 			motivos: [...new Set(entries.map((r) => r.motivo))],
 			reports: entries,
@@ -382,12 +382,12 @@ export const fetchQueue = async (): Promise<Record<string, unknown>[]> => {
 export const applyModeration = async (
 	adminId: string,
 	ip: string,
-	objetoTipo: ReportObject,
-	objetoId: string,
-	accion: ModAction,
+	objectType: ReportObject,
+	objectId: string,
+	action: ModAction,
 	opts?: { motivo?: string; dias?: number }
 ): Promise<Record<string, unknown>> => {
-	const owner = await ownerOf(objetoTipo, objetoId);
+	const owner = await ownerOf(objectType, objectId);
 	if (!owner) throw new HTTPException(404, { message: 'No encontrado' });
 	if (owner === adminId) throw new HTTPException(403, { message: 'Prohibido' });
 	const r = await orm()
@@ -398,44 +398,44 @@ export const applyModeration = async (
 		.limit(1);
 	if (r[0]?.rol === 'admin') throw new HTTPException(403, { message: 'Prohibido' });
 
-	const motivo = (opts?.motivo ?? '').trim().slice(0, MODERATION_LIMITS.motivo.max) || null;
+	const reason = (opts?.motivo ?? '').trim().slice(0, MODERATION_LIMITS.motivo.max) || null;
 	// MOD-03 CA-MOD-03-01: toda acción exige motivo (400 sin él).
-	if (!motivo) throw new HTTPException(400, { message: 'Datos inválidos: el motivo es obligatorio' });
+	if (!reason) throw new HTTPException(400, { message: 'Datos inválidos: el motivo es obligatorio' });
 
-	if (accion === 'ocultar' && objetoTipo !== 'posta' && objetoTipo !== 'mensaje')
+	if (action === 'ocultar' && objectType !== 'posta' && objectType !== 'mensaje')
 		throw new HTTPException(400, { message: 'Datos inválidos: solo posts y mensajes se ocultan' });
-	if (accion === 'restaurar' && objetoTipo !== 'posta' && objetoTipo !== 'mensaje')
+	if (action === 'restaurar' && objectType !== 'posta' && objectType !== 'mensaje')
 		throw new HTTPException(400, { message: 'Datos inválidos: solo posts y mensajes se restauran' });
-	if (accion === 'suspender') {
+	if (action === 'suspender') {
 		const days = opts?.dias ?? 7;
 		if (!Number.isInteger(days) || days < 1 || days > 365)
 			throw new HTTPException(400, { message: 'Datos inválidos: los días van de 1 a 365' });
 	}
 
 	await orm().transaction(async (t) => {
-		if (accion === 'descartar') {
+		if (action === 'descartar') {
 			// MOD-02 CA-MOD-02-01: descartar levanta el ocultamiento
 			// (preventivo o manual) del objeto reportado.
-			if (objetoTipo === 'posta')
-				await t.update(posts).set({ deleted: false, deletedAt: null }).where(eq(posts.id, objetoId));
-			else if (objetoTipo === 'mensaje')
-				await t.update(postMessages).set({ deleted: false, deletedAt: null }).where(eq(postMessages.id, objetoId));
-		} else if (accion === 'ocultar') {
-			if (objetoTipo === 'posta')
-				await t.update(posts).set({ deleted: true, deletedAt: sql`now()` }).where(eq(posts.id, objetoId));
+			if (objectType === 'posta')
+				await t.update(posts).set({ deleted: false, deletedAt: null }).where(eq(posts.id, objectId));
+			else if (objectType === 'mensaje')
+				await t.update(postMessages).set({ deleted: false, deletedAt: null }).where(eq(postMessages.id, objectId));
+		} else if (action === 'ocultar') {
+			if (objectType === 'posta')
+				await t.update(posts).set({ deleted: true, deletedAt: sql`now()` }).where(eq(posts.id, objectId));
 			else
-				await t.update(postMessages).set({ deleted: true, deletedAt: sql`now()` }).where(eq(postMessages.id, objetoId));
-		} else if (accion === 'restaurar') {
-			if (objetoTipo === 'posta')
-				await t.update(posts).set({ deleted: false, deletedAt: null }).where(eq(posts.id, objetoId));
+				await t.update(postMessages).set({ deleted: true, deletedAt: sql`now()` }).where(eq(postMessages.id, objectId));
+		} else if (action === 'restaurar') {
+			if (objectType === 'posta')
+				await t.update(posts).set({ deleted: false, deletedAt: null }).where(eq(posts.id, objectId));
 			else
-				await t.update(postMessages).set({ deleted: false, deletedAt: null }).where(eq(postMessages.id, objetoId));
+				await t.update(postMessages).set({ deleted: false, deletedAt: null }).where(eq(postMessages.id, objectId));
 			await t.update(users).set({ suspendedUntil: null, suspensionReason: null }).where(eq(users.id, owner));
-		} else if (accion === 'suspender') {
+		} else if (action === 'suspender') {
 			const days = opts?.dias ?? 7;
 			const until = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
-			await t.update(users).set({ suspendedUntil: until, suspensionReason: motivo }).where(eq(users.id, owner));
-		} else if (accion === 'baja') {
+			await t.update(users).set({ suspendedUntil: until, suspensionReason: reason }).where(eq(users.id, owner));
+		} else if (action === 'baja') {
 			await t
 				.update(users)
 				.set({ deleted: true, deletedAt: sql`now()`, deactivationReason: 'admin', suspendedUntil: null, suspensionReason: null })
@@ -443,29 +443,29 @@ export const applyModeration = async (
 		}
 		await t
 			.update(reports)
-			.set({ status: accion === 'descartar' ? 'descartado' : 'revisado', resolvedBy: adminId, resolvedAt: sql`now()`, action: accion })
-			.where(and(eq(reports.objectType, objetoTipo), eq(reports.objectId, objetoId), eq(reports.status, 'pendiente')));
+			.set({ status: action === 'descartar' ? 'descartado' : 'revisado', resolvedBy: adminId, resolvedAt: sql`now()`, action: action })
+			.where(and(eq(reports.objectType, objectType), eq(reports.objectId, objectId), eq(reports.status, 'pendiente')));
 	});
 	// Fuera de la transacción: revocar sesiones y notify (si fallan, la
 	// acción igual quedó; se reintenta o se registra en el log).
-	if (accion === 'suspender' || accion === 'baja') {
+	if (action === 'suspender' || action === 'baja') {
 		try {
 			await revokeUser(owner, 'session');
 		} catch (e) {
-			log.info(JSON.stringify({ evento: 'revocar sesiones falló tras moderación', userId: owner, accion: accion, error: String(e) }));
+			log.info(JSON.stringify({ evento: 'revocar sesiones falló tras moderación', userId: owner, accion: action, error: String(e) }));
 		}
 	}
-	if (accion === 'advertir' || accion === 'suspender') {
+	if (action === 'advertir' || action === 'suspender') {
 		try {
 			const { notify } = await import('../social/common.ts');
-			await notify({ destinatario: owner, type: 'moderacion', actor: adminId, objetoTipo, objetoId: owner, agrupaClave: `moderacion:${accion}:${owner}` });
+			await notify({ destinatario: owner, type: 'moderacion', actor: adminId, objectType: objectType, objectId: owner, agrupaKey: `moderacion:${action}:${owner}` });
 		} catch (e) {
-			log.info(JSON.stringify({ evento: 'notify moderación falló', userId: owner, accion: accion, error: String(e) }));
+			log.info(JSON.stringify({ evento: 'notify moderación falló', userId: owner, accion: action, error: String(e) }));
 		}
 	}
 	// MOD-03: constancia inalterable de la acción (reemplaza el log suelto).
-	await audit(adminId, `moderacion_${accion}`, { tipo: objetoTipo, id: objetoId }, { motivo: motivo, dias: opts?.dias ?? null }, ip);
-	return { objeto_tipo: objetoTipo, objeto_id: objetoId, accion: accion, autor_id: owner };
+	await audit(adminId, `moderacion_${action}`, { tipo: objectType, id: objectId }, { motivo: reason, dias: opts?.dias ?? null }, ip);
+	return { objeto_tipo: objectType, objeto_id: objectId, action: action, autor_id: owner };
 }
 
 // Levanta una suspensión antes del plazo (restaurar también lo hace).
@@ -478,7 +478,7 @@ export const liftUserSuspension = async (adminId: string, ip: string, userId: st
 		.returning({ id: users.id });
 	if (!updated[0]) throw new HTTPException(404, { message: 'No encontrado' });
 	await audit(adminId, 'moderacion_levantar_suspension', { tipo: 'usuario', id: userId }, null, ip);
-	return { user_id: userId, accion: 'levantar-suspension' };
+	return { user_id: userId, action: 'levantar-suspension' };
 }
 
 // ¿Suspensión vigente? null = puede pasar; el hasta = bloqueado.

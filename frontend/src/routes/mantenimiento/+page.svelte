@@ -25,7 +25,7 @@ MAIN OPERATION: Renderiza el aviso fijo sin red ni estado remoto
 </svelte:head>
 
 <main class="mx-auto flex max-w-xl flex-col items-center px-6 py-16 text-center">
-	<IlustracionVacio nombre="papelitos" />
+	<IlustracionVacio name="papelitos" />
 	<h1
 		bind:this={titular}
 		tabindex="-1"

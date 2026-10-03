@@ -9,20 +9,21 @@ import { env } from '../env.ts';
 import { SMT_BOUNDARY } from './seed-data/smt.ts';
 
 // Upsert genérico por clave natural: inserta o actualiza columnas de datos.
+// WIRE: tabla/clave son identificadores SQL; se mantienen en ES.
 const upsert = async (
 	sql: postgres.Sql,
 	tabla: string,
-	clave: string,
+	key: string,
 	rows: Array<Record<string, unknown>>
 ): Promise<void> => {
 	if (rows.length === 0) return;
 	const cols = Object.keys(rows[0]!);
-	const data = cols.filter((c) => c !== clave);
+	const data = cols.filter((c) => c !== key);
 	for (const row of rows) {
 		if (data.length === 0) {
 			await sql`
 				INSERT INTO ${sql(tabla)} ${sql(row as Record<string, postgres.SerializableParameter>)}
-				ON CONFLICT (${sql(clave)}) DO NOTHING
+				ON CONFLICT (${sql(key)}) DO NOTHING
 			`;
 			continue;
 		}
@@ -31,12 +32,12 @@ const upsert = async (
 			.reduce((a, b) => sql`${a}, ${b}`);
 		await sql`
 			INSERT INTO ${sql(tabla)} ${sql(row as Record<string, postgres.SerializableParameter>)}
-			ON CONFLICT (${sql(clave)}) DO UPDATE SET ${set}
+			ON CONFLICT (${sql(key)}) DO UPDATE SET ${set}
 		`;
 	}
 }
 
-const CATEGORIAS = [
+const CATEGORIES = [
 	{ slug: 'venta_oferta', label_es: 'Venta/Oferta', label_en: 'For sale / Offer', accent_hex: '#B7791F', icon: 'tag', sort_order: 1, active: true },
 	{ slug: 'objetos_perdidos', label_es: 'Objetos perdidos', label_en: 'Lost & found', accent_hex: '#3B6E8F', icon: 'search', sort_order: 2, active: true },
 	{ slug: 'alerta_reporte', label_es: 'Alerta/Reporte', label_en: 'Alert / Report', accent_hex: '#B4432A', icon: 'triangle-alert', sort_order: 3, active: true },
@@ -46,7 +47,7 @@ const CATEGORIAS = [
 	{ slug: 'lugares', label_es: 'Lugares', label_en: 'Places', accent_hex: '#8A6D3B', icon: 'map-pin', sort_order: 7, active: true }
 ];
 
-const ZONES_SIN_POLIGONO = [
+const ZONES_WITHOUT_POLYGON = [
 	{ code: 'MAD', name: 'Madrid', kind: 'ciudad', country: 'ES', source: 'Catálogo global sin polígono — verificar por nombre no aplica' },
 	{ code: 'CDMX', name: 'Ciudad de México', kind: 'ciudad', country: 'MX', source: 'Catálogo global sin polígono — verificar por nombre no aplica' },
 	{ code: 'LIM', name: 'Lima', kind: 'ciudad', country: 'PE', source: 'Catálogo global sin polígono — verificar por nombre no aplica' },
@@ -58,7 +59,7 @@ const ZONES_SIN_POLIGONO = [
 	{ code: 'STG', name: 'Santiago', kind: 'ciudad', country: 'CL', source: 'Catálogo global sin polígono — verificar por nombre no aplica' }
 ];
 
-const PLANTILLAS: Record<string, unknown[]> = {
+const TEMPLATES: Record<string, unknown[]> = {
 	alerta_reporte: [],
 	ayuda_mutua: [],
 	lugares: [
@@ -85,8 +86,8 @@ const PLANTILLAS: Record<string, unknown[]> = {
 export const seed = async (sql: postgres.Sql): Promise<void> => {
 	await upsert(sql, 'roles', 'name', [{ name: 'admin' }, { name: 'user' }]);
 	await upsert(sql, 'sexes', 'name', [{ name: 'masculino' }, { name: 'femenino' }, { name: 'otro' }]);
-	await upsert(sql, 'categorias', 'slug', CATEGORIAS);
-	await upsert(sql, 'zones', 'code', ZONES_SIN_POLIGONO);
+	await upsert(sql, 'categorias', 'slug', CATEGORIES);
+	await upsert(sql, 'zones', 'code', ZONES_WITHOUT_POLYGON);
 	await sql`
 		INSERT INTO zones (code, name, kind, country, boundary, source)
 		VALUES ('SMT', 'San Miguel de Tucumán', 'ciudad', 'AR', ${JSON.stringify(SMT_BOUNDARY)}::jsonb, 'OSM relation 3486117 (ODbL) — descargado 2026-09-16')
@@ -94,13 +95,13 @@ export const seed = async (sql: postgres.Sql): Promise<void> => {
 			name = EXCLUDED.name, kind = EXCLUDED.kind, country = EXCLUDED.country,
 			boundary = EXCLUDED.boundary, source = EXCLUDED.source
 	`;
-	const cats = await sql`SELECT id, slug FROM categorias`;
-	for (const c of cats) {
-		const esquema = PLANTILLAS[c.slug as string];
-		if (esquema === undefined) continue;
+	const categories = await sql`SELECT id, slug FROM categorias`;
+	for (const c of categories) {
+		const schema = TEMPLATES[c.slug as string];
+		if (schema === undefined) continue;
 		await sql`
 			INSERT INTO plantillas (categoria_id, esquema)
-			VALUES (${c.id as string}, ${JSON.stringify(esquema)}::jsonb)
+			VALUES (${c.id as string}, ${JSON.stringify(schema)}::jsonb)
 			ON CONFLICT (categoria_id) DO UPDATE SET esquema = EXCLUDED.esquema
 		`;
 	}

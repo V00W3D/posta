@@ -1,7 +1,7 @@
 <!--
 TYPE: Functional
 ROLE: Menú desplegable 220px (hoja inferior en celular)
-RESPONSIBILITY: Lista de acciones con Esc/foco-out, ítem peligroso al final
+RESPONSIBILITY: Lista de actiones con Esc/foco-out, ítem peligroso al final
 MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
 -->
 <script lang="ts">
@@ -19,7 +19,7 @@ MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
 	export type ItemMenu = {
 		etiqueta: string;
 		peligro?: boolean;
-		accion: () => void;
+		action: () => void;
 	};
 
 	type Props = {
@@ -41,7 +41,7 @@ MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
 
 	const elegir = (item: ItemMenu) => {
 		abierto = false;
-		item.accion();
+		item.action();
 	}
 
 	const onKey = (e: KeyboardEvent) => {
@@ -85,7 +85,7 @@ MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
 		aria-label={ariaLabel ?? etiquetaBoton}
 		onclick={() => onAbrir()}
 	>
-		<Icon nombre="Ellipsis" />
+		<Icon name="Ellipsis" />
 	</button>
 	{#if abierto}
 		<ul

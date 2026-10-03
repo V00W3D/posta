@@ -24,7 +24,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 	import { zonas } from '$lib/stores/zones.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import TiendaCard from '$lib/features/world/StoreCard.svelte';
-	import PostaForm from '$lib/features/posts/PostaForm.svelte';
+	import PostForm from '$lib/features/posts/PostForm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
@@ -38,8 +38,8 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 	const TIENDA_CATS = ['venta_oferta', 'servicio'];
 
 	let feed: Post[] = $state([]);
-	let cargando = $state(true);
-	let trayendoMas = $state(false);
+	let loading = $state(true);
+	let fetchingMore = $state(false);
 	let hayMas = $state(true);
 	let errorFeed: string | null = $state(null);
 	let formAbierto = $state(false);
@@ -92,9 +92,9 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 	const cargarFeed = async (desdeCero = false) => {
 		const offset = desdeCero ? 0 : feed.length;
 		if (desdeCero) {
-			cargando = true;
+			loading = true;
 			errorFeed = null;
-		} else trayendoMas = true;
+		} else fetchingMore = true;
 		try {
 			const lote = await worldApi.feed(LIMITE, offset, {
 				...(fq.zona ? { zona: fq.zona } : {}),
@@ -117,15 +117,15 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 		} catch (e) {
 			errorFeed = e instanceof Error ? e.message : caida('cargar el feed');
 		} finally {
-			cargando = false;
-			trayendoMas = false;
+			loading = false;
+			fetchingMore = false;
 		}
 	}
 
 	// Propósito: píldora "↑ N postas nuevas" sin mover la lista; al tocarla
 	// se anteponen. Falla si: el intervalo sigue con la pestaña oculta.
 	const revisarNuevas = async () => {
-		if (document.hidden || cargando || !ultimoId) return;
+		if (document.hidden || loading || !ultimoId) return;
 		try {
 			const lote = await worldApi.feed(5, 0, {
 				...(fq.zona ? { zona: fq.zona } : {}),
@@ -208,7 +208,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 		window.addEventListener('scroll', alScroll, { passive: true });
 		observador = new IntersectionObserver(
 			(entradas) => {
-				if (entradas[0]?.isIntersecting && hayMas && !cargando && !trayendoMas && !errorFeed) {
+				if (entradas[0]?.isIntersecting && hayMas && !loading && !fetchingMore && !errorFeed) {
 					void cargarFeed(false);
 				}
 			},
@@ -306,11 +306,11 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 						class="min-h-[44px] rounded-full bg-ink-900 px-4 font-bold text-white shadow"
 						aria-live="polite"
 					>
-						<Icon nombre="ArrowUp" /> {nuevas.length} {nuevas.length === 1 ? 'posta nueva' : 'postas nuevas'}
+						<Icon name="ArrowUp" /> {nuevas.length} {nuevas.length === 1 ? 'posta nueva' : 'postas nuevas'}
 					</button>
 				</div>
 			{/if}
-			{#if cargando}
+			{#if loading}
 				<div class="tablon" aria-busy="true" aria-label="Cargando postas">
 					{#each [0, 1, 2, 3] as i (i)}
 						<div class="papelito-skel" aria-hidden="true"><div class="skel-foto"></div><div class="skel-lin"></div><div class="skel-lin corta"></div></div>
@@ -318,7 +318,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 				</div>
 			{:else if fq.origen === 'siguiendo' && !session.getAutenticado()}
 				<div class="border border-ink-300 bg-paper-raised p-8 text-center">
-					<Icon nombre="Lock" tamano={24} />
+					<Icon name="Lock" tamano={24} />
 					<p class="mt-2 font-display text-lg font-bold text-ink-900">Ingresá para ver lo de tu gente.</p>
 					<div class="mt-4 flex justify-center">
 						<Button variant="brand" onclick={() => goto('/login?redirect=/feed?origen=siguiendo')}>Ingresar</Button>
@@ -330,18 +330,18 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 					error={errorFeed}
 					vacio={feed.length === 0}
 					ilustracion="papelitos"
-					tituloVacio={hayFiltros
+					titleVacio={hayFiltros
 						? 'Nada con esos filtros.'
 						: fq.origen === 'siguiendo'
 							? 'Todavía no seguís a nadie.'
 							: 'Todavía no hay papelitos por acá. ¿Publicás el primero?'}
-					textoVacio={hayFiltros
+					textVacio={hayFiltros
 						? 'Probá quitar filtros o buscar otra palabra.'
 						: fq.origen === 'siguiendo'
 							? 'Seguí cajas para ver sus postas acá.'
 							: 'Cuando la gente publique, lo vas a ver en tu tablón.'}
-					etiquetaAccionVacio={hayFiltros ? 'Quitar filtros' : 'Publicar'}
-					onaccionVacio={hayFiltros ? limpiarFiltros : publicar}
+					etiquetaActionVacio={hayFiltros ? 'Quitar filtros' : 'Publicar'}
+					onactionVacio={hayFiltros ? limpiarFiltros : publicar}
 					onreintentar={() => cargarFeed(true)}
 				>
 					{#snippet children()}
@@ -361,7 +361,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 						{#if esTienda}
 							<div class="tienda-grid">
 								{#each feed as p (p.id)}
-									<TiendaCard posta={p} />
+									<TiendaCard post={p} />
 								{/each}
 							</div>
 						{:else}
@@ -369,7 +369,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 							{#each feed as p, i (p.id)}
 								<article class="tablon-item">
 									<button type="button" class="sr-only" onclick={() => irDetalle(p.id)}>Abrir «{p.titulo}»</button>
-									<FeedCard posta={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} />
+									<FeedCard post={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} />
 								</article>
 								{#if i === 4 && sugeridas.length}
 									<aside class="tablon-item sugerencias-movil" aria-label="Cuentas para seguir">
@@ -387,7 +387,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 						{/if}
 						<!-- BC -->
 						<div class="mt-6 text-center" aria-live="polite">
-							{#if trayendoMas}
+							{#if fetchingMore}
 								<p class="text-body text-ink-600" role="status">Cargando más papelitos…</p>
 							{:else if !hayMas && feed.length}
 								<p class="text-body text-ink-600">Ya viste todo por hoy</p>
@@ -459,7 +459,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 						{#each zonasTop as z (z.zona)}
 							<li>
 								<button type="button" onclick={() => irFeed({ zona: z.zona })} class="flex min-h-[44px] w-full items-center justify-between gap-2 px-2 text-left text-body hover:bg-paper">
-									<span class="font-bold text-ink-900">{zonas.nombreDe(z.zona) ?? z.zona}</span>
+									<span class="font-bold text-ink-900">{zonas.nameDe(z.zona) ?? z.zona}</span>
 									<span class="text-ink-600 tabular-nums">{z.n} hoy</span>
 								</button>
 							</li>
@@ -516,7 +516,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 	</Modal>
 
 	<Modal bind:open={formAbierto} title="Nueva posta" onclose={cerrarForm}>
-		<PostaForm oncreated={trasCrear} oncancel={cerrarForm} />
+		<PostForm onCreated={trasCrear} onCancel={cerrarForm} />
 	</Modal>
 
 	{#if mostrarArriba}
@@ -525,7 +525,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 			aria-label="Volver arriba"
 			onclick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
 			class="fixed right-4 bottom-20 z-mapa-overlay flex h-11 w-11 items-center justify-center rounded-full bg-ink-900 text-xl font-black text-white shadow-lg lg:bottom-6"
-		><Icon nombre="ArrowUp" /></button
+		><Icon name="ArrowUp" /></button
 		>
 	{/if}
 </div>

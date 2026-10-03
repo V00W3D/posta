@@ -50,12 +50,12 @@ export const reasonOf = (issue: IssueEntrada): string => {
  * Ruta del issue (`a.0.b`) o la etiqueta cuando el esquema no dice dónde.
  * Es el `field` del envelope para que el cliente ponga el foco en el campo.
  */
-export const fieldOfIssue = (issue: IssueEntrada, etiqueta: string): string => {
+export const fieldOfIssue = (issue: IssueEntrada, label: string): string => {
 	const ruta = (issue.path ?? [])
 		.map((p) => String(p.key ?? ''))
 		.filter(Boolean)
 		.join('.');
-	return ruta || etiqueta;
+	return ruta || label;
 };
 
 /**
@@ -64,14 +64,14 @@ export const fieldOfIssue = (issue: IssueEntrada, etiqueta: string): string => {
  */
 export const issuesToError = (
 	issues: IssueEntrada[],
-	etiqueta: string
+	label: string
 ): { message: string; field: string } => {
 	const detalle = issues
 		.map((i) => {
-			const ruta = (i.path ?? []).map((p) => String(p.key ?? '')).filter(Boolean).join('.') || etiqueta;
+			const ruta = (i.path ?? []).map((p) => String(p.key ?? '')).filter(Boolean).join('.') || label;
 			return `${ruta}: ${reasonOf(i)}`;
 		})
 		.join('; ');
-	const field = issues.map((i) => fieldOfIssue(i, etiqueta)).find(Boolean) || etiqueta;
+	const field = issues.map((i) => fieldOfIssue(i, label)).find(Boolean) || label;
 	return { message: `Datos inválidos: ${detalle}`, field };
 };

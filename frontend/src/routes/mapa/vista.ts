@@ -96,13 +96,13 @@ export const tipoActualizacionUrl = (isSelection: boolean): 'push' | 'replace' =
 
 // Propósito: filtrar parcelas por segmento Todo/Personas/Grupos/Postas.
 // Qué falla si: el tipo viene ausente. Efecto: se trata como usuario.
-export const filtrarPorSegmento = (plots: Parcela[], segment: Segmento): Parcela[] => {
+export const filterBySegment = (plots: Parcela[], segment: Segmento): Parcela[] => {
 	if (segment === 'todo') return plots;
 	if (segment === 'grupos') return plots.filter((plot) => plot.tipo === 'grupo');
 	if (segment === 'personas')
 		return plots.filter((plot) => plot.tipo !== 'grupo' && plot.tipo_cuenta !== 'empresa');
 	return plots.filter(
-		(plot) => plot.tipo !== 'grupo' && (plot.tipo_cuenta === 'empresa' || (plot.n_postas ?? 0) > 0)
+		(plot) => plot.tipo !== 'grupo' && (plot.tipo_cuenta === 'empresa' || (plot.n_posts ?? 0) > 0)
 	);
 }
 
@@ -113,7 +113,7 @@ export type SugerenciaPersona = {
 	tipo: string | null;
 };
 
-export type SugerenciaPosta = {
+export type SugerenciaPost = {
 	ocupante: string;
 	titulo: string;
 };
@@ -125,9 +125,9 @@ export const agruparSugerencias = (
 	plots: Parcela[],
 	topPosts: Array<{ ocupante: string; titulo: string }>,
 	limit = 5
-): { personas: SugerenciaPersona[]; postas: SugerenciaPosta[] } => {
+): { personas: SugerenciaPersona[]; posts: SugerenciaPost[] } => {
 	const query = text.trim().toLowerCase();
-	if (!query) return { personas: [], postas: [] };
+	if (!query) return { personas: [], posts: [] };
 	const people = plots
 		.filter(
 			(plot) =>
@@ -137,10 +137,10 @@ export const agruparSugerencias = (
 		)
 		.slice(0, limit)
 		.map((plot) => ({ username: plot.username, nombre: plot.nombre ?? null, foto_url: plot.foto_url ?? null, tipo: plot.tipo ?? null }));
-	const postas = topPosts
+	const posts = topPosts
 		.filter((entry) => entry.titulo.toLowerCase().includes(query))
 		.slice(0, limit);
-	return { personas: people, postas };
+	return { personas: people, posts };
 }
 
 // Propósito: LocateFixed solo con sesión y cubo propio fuera de pantalla (CU-UI-11-05).

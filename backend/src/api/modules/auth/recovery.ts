@@ -15,7 +15,7 @@ import { PasswordSchema, EmailSchema } from 'posta-shared';
 import { enforceOrigin, ipOf } from '../../middleware/auth.ts';
 import { recordAsync, limit } from '../../middleware/limits.ts';
 import { searchLong, consume, emit, revokeUser } from './common.ts';
-import { notificar } from '../../notify/channel.ts';
+import { notify } from '../../notify/channel.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
 import type { Context } from 'hono';
 import type { Contract } from '../../contract.ts';
@@ -183,10 +183,10 @@ export const requestRecoveryService = async (email: string, ip: string): Promise
 			ip
 		});
 		await equalizeTiming();
-		void notificar({
-			destino: mail,
-			plantilla: 'recovery',
-			datos: { enlace: `/account-recovery/reset?token=${issued.raw}` }
+		void notify({
+			to: mail,
+			template: 'recovery',
+			data: { enlace: `/account-recovery/reset?token=${issued.raw}` }
 		});
 	} else {
 		await equalizeTiming();

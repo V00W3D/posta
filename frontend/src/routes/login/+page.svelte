@@ -20,7 +20,7 @@
 	import {
 		formatearCuentaRegresiva,
 		formatearFechaSuspension,
-		nombreDestino
+		nameDestino
 	} from './login-ui';
 	import { esApiError } from '$lib/core/http';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
@@ -30,7 +30,7 @@
 	let password = $state('');
 	let recordar = $state(true);
 	let error = $state('');
-	let cargando = $state(false);
+	let loading = $state(false);
 
 	/** Estado visible del formulario: idle, credenciales (401), límite (429 con
 	    cuenta regresiva), suspendida (403) o sin verificar (defensivo). */
@@ -44,7 +44,7 @@
 	const auth = crearAuthPage('/login');
 
 	const redirect = $derived(page.url.searchParams.get('redirect'));
-	const destinoNombre = $derived(nombreDestino(redirect));
+	const destinoName = $derived(nameDestino(redirect));
 
 	/** Cuenta regresiva del 429: el backend manda Retry-After pero http.ts no lo
 	    expone en ApiError, así que se cuenta desde 4 minutos (lo que dice el task). */
@@ -91,7 +91,7 @@
 			error = 'Completá tu identidad y tu contraseña.';
 			return;
 		}
-		cargando = true;
+		loading = true;
 		error = '';
 		status = 'idle';
 		try {
@@ -133,7 +133,7 @@
 			toast.show('error', error);
 			auth.agitar();
 		} finally {
-			cargando = false;
+			loading = false;
 		}
 	}
 </script>
@@ -148,8 +148,8 @@
 	nota="Si entrás desde una computadora compartida, no marques Recordarme."
 >
 	<div use:swipeAuth={'/login'}>
-		{#if destinoNombre !== null}
-			<p class="mt-1 text-caption text-ink-600">Ingresá para continuar en <em>{destinoNombre}</em>.</p>
+		{#if destinoName !== null}
+			<p class="mt-1 text-caption text-ink-600">Ingresá para continuar en <em>{destinoName}</em>.</p>
 		{/if}
 
 		{#if status === 'suspendida'}
@@ -184,7 +184,7 @@
 						{#snippet aviso()}
 							{#if auth.getCapsLock()}
 								<span role="status" class="flex items-center gap-1 text-warning">
-									<Icon nombre="ArrowBigUp" />
+									<Icon name="ArrowBigUp" />
 									Tenés Bloq Mayús activado
 								</span>
 							{/if}
@@ -221,11 +221,11 @@
 					variant="brand"
 					size="md"
 					type="submit"
-					loading={cargando}
-					disabled={cargando || (status === 'limite' && segundosRestantes > 0)}
+					loading={loading}
+					disabled={loading || (status === 'limite' && segundosRestantes > 0)}
 					class="min-h-[44px] w-full"
 				>
-					{cargando ? 'Entrando…' : 'Ingresar'}
+					{loading ? 'Entrando…' : 'Ingresar'}
 				</Button>
 			</form>
 		{/if}

@@ -7,7 +7,7 @@
 export type RelationshipStatus = 'sigue' | 'pendiente' | 'ninguno' | string;
 
 /** Etiqueta del botón según el estado real del vínculo (UI-45 CD). */
-export const etiquetaVinculo = (status: RelationshipStatus): 'Seguir' | 'Siguiendo' | 'Solicitado' => {
+export const labelVinculo = (status: RelationshipStatus): 'Seguir' | 'Siguiendo' | 'Solicitado' => {
 	if (status === 'sigue') return 'Siguiendo';
 	if (status === 'pendiente') return 'Solicitado';
 	return 'Seguir';

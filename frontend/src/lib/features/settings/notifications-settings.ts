@@ -29,11 +29,11 @@ export const TIPOS_AVISO: TipoAviso[] = [
 export type MapaAvisos = Record<string, boolean>;
 
 /** Propósito: aplica un interruptor sin mutar el mapa original. */
-export const alternarAviso = (avisos: MapaAvisos, clave: string, valor: boolean): MapaAvisos => {
-	return { ...avisos, [clave]: valor };
+export const alternarAviso = (avisos: MapaAvisos, key: string, valor: boolean): MapaAvisos => {
+	return { ...avisos, [key]: valor };
 }
 
 /** Propósito: arma el body del PATCH /me/ajustes para un interruptor. */
-export const patchAvisos = (avisos: MapaAvisos, clave: string, valor: boolean): { avisos: MapaAvisos } => {
-	return { avisos: alternarAviso(avisos, clave, valor) };
+export const patchAvisos = (avisos: MapaAvisos, key: string, valor: boolean): { avisos: MapaAvisos } => {
+	return { avisos: alternarAviso(avisos, key, valor) };
 }

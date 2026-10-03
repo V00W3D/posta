@@ -2,18 +2,18 @@
 TYPE: Functional
 ROLE: Editor de postas UI-09 — chrome de 2 columnas con preview viva
 RESPONSIBILITY: Cabecera AI/AC/AD, pasos clicables, preview sticky Feed|Mapa|Detalle y estados
-MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante éxito
+MAIN OPERATION: Envuelve PostForm (crear o editar) y redirige al detalle ante éxito
 -->
 <script lang="ts">
 	/**
-	 * @component PostaEditorPagina
+	 * @component PostEditorPage
 	 * @description Chrome UI-09: AI Volver+Cancelar/título, AC pasos clicables,
-	 *              AD borrador+Publicar; CC PostaForm; CD preview viva sticky
+	 *              AD borrador+Publicar; CC PostForm; CD preview viva sticky
 	 *              (Papelito tarjeta/mini/completo); BI borrador, BD Publicar.
 	 *              Celular: pasos en fila + preview en desplegable.
 	 */
 	import { goto } from '$app/navigation';
-	import PostaForm from '$lib/features/posts/PostaForm.svelte';
+	import PostForm from '$lib/features/posts/PostForm.svelte';
 	import PostNote from '$lib/features/posts/PostNote.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
@@ -24,14 +24,14 @@ MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante �
 	import type { Post } from '$lib/domain/post';
 
 	type Props = {
-		modo: 'crear' | 'editar';
-		inicial?: Post | null;
-		cargando?: boolean;
+		mode: 'crear' | 'editar';
+		initial?: Post | null;
+		loading?: boolean;
 		sinPermiso?: boolean;
 		borradorKey?: string | null;
 	};
 
-	let { modo, inicial = null, cargando = false, sinPermiso = false, borradorKey = null }: Props = $props();
+	let { mode, initial = null, loading = false, sinPermiso = false, borradorKey = null }: Props = $props();
 
 	let vista: Post | null = $state(null);
 	let sucio = $state(false);
@@ -47,9 +47,9 @@ MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante �
 		{ n: 4, nombre: 'Estilo y publicar', ancla: 'paso-4' }
 	];
 
-	const tituloPagina = $derived(modo === 'editar' ? 'EDITAR PAPELITO' : 'PUBLICAR UN PAPELITO');
+	const tituloPagina = $derived(mode === 'editar' ? 'EDITAR PAPELITO' : 'PUBLICAR UN PAPELITO');
 	// Propósito: el Publicar de cabecera se habilita con lo mínimo (categoría+título);
-	// la validación completa vive en PostaForm y avisa por campo.
+	// la validación completa vive en PostForm y avisa por campo.
 	const faltaRazon = (v: Post | null): string | null => {
 		if (!v || !v.categoria) return 'Falta la categoría';
 		const t = v.titulo.trim();
@@ -58,7 +58,7 @@ MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante �
 	}
 	let falta = $derived(faltaRazon(vista));
 	// Propósito: en editar, sin cambios no se guarda (la card pide botón deshabilitado).
-	let deshabilitado = $derived(!!falta || (modo === 'editar' && !sucio));
+	let deshabilitado = $derived(!!falta || (mode === 'editar' && !sucio));
 	let borradorTexto = $derived(guardadoEn ? `Borrador guardado ${haceCuanto(guardadoEn, ahora)}` : sucio ? 'Cambios sin guardar' : 'Sin cambios');
 
 	// Propósito: refresca el "hace N s" sin re-render del formulario.
@@ -103,7 +103,7 @@ MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante �
 				.catch(() => false);
 			if (!ok) return;
 		}
-		if (modo === 'editar' && inicial) await goto(`/postas/${inicial.id}`);
+		if (mode === 'editar' && initial) await goto(`/postas/${initial.id}`);
 		else await goto('/feed');
 	}
 
@@ -122,18 +122,18 @@ MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante �
 
 <main class="mx-auto max-w-7xl px-4 py-6">
 	<EstadoVista
-		{cargando}
+		cargando={loading}
 		error={null}
 		vacio={sinPermiso}
-		tituloVacio="Este papelito ya no está clavado"
-		textoVacio="Capaz se borró, venció o no tenés permiso para editarlo."
-		etiquetaAccionVacio="Volver al feed"
-		onaccionVacio={() => goto('/feed')}
+		titleVacio="Este papelito ya no está clavado"
+		textVacio="Capaz se borró, venció o no tenés permiso para editarlo."
+		etiquetaActionVacio="Volver al feed"
+		onactionVacio={() => goto('/feed')}
 	>
 		<!-- AI / AC / AD -->
 		<div data-cabecera-contenido class="flex flex-wrap items-center justify-between gap-3 border-b border-ink-200 pb-4">
 			<div class="flex min-h-[44px] items-center gap-2" aria-label="Volver y cancelar">
-				<Button variant="ghost" size="sm" onclick={() => void salir()}><Icon nombre="ArrowLeft" /> Volver</Button>
+				<Button variant="ghost" size="sm" onclick={() => void salir()}><Icon name="ArrowLeft" /> Volver</Button>
 				<h1 class="font-display text-lg font-semibold text-ink-900">{tituloPagina}</h1>
 			</div>
 			<nav class="flex min-h-[44px] items-center gap-1 overflow-x-auto" aria-label="Pasos del formulario">
@@ -154,7 +154,7 @@ MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante �
 			<div class="flex min-h-[44px] items-center gap-2" aria-label="Borrador y publicar">
 				<p class="text-caption text-ink-600" role="status">{borradorTexto}</p>
 				<Button variant="brand" size="sm" disabled={deshabilitado} title={falta ?? 'Publicar el papelito'} onclick={publicar}>
-					{modo === 'editar' ? 'Guardar' : 'Publicar'}
+					{mode === 'editar' ? 'Guardar' : 'Publicar'}
 				</Button>
 			</div>
 		</div>
@@ -162,26 +162,26 @@ MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante �
 		<!-- CC / CD -->
 		<div class="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
 			<div class="mx-auto w-full max-w-[640px]" aria-label="Formulario">
-				{#if modo === 'editar' && inicial}
-					<PostaForm
-						modo="editar"
-						{inicial}
-						oncambio={(v) => (vista = v)}
-						onmodificado={(s) => (sucio = s)}
-						oninvalido={alInvalido}
-						oncreated={alExito}
-						oneditado={alExito}
-						oncancel={() => void salir()}
+				{#if mode === 'editar' && initial}
+					<PostForm
+						mode="editar"
+						{initial}
+						onChange={(v) => (vista = v)}
+						onModified={(s) => (sucio = s)}
+						onInvalid={alInvalido}
+						onCreated={alExito}
+						onEdited={alExito}
+						onCancel={() => void salir()}
 					/>
 				{:else}
-					<PostaForm
+					<PostForm
 						{borradorKey}
-						oncambio={(v) => (vista = v)}
-						onmodificado={(s) => (sucio = s)}
-						onguardado={(en) => (guardadoEn = en)}
-						oninvalido={alInvalido}
-						oncreated={alExito}
-						oncancel={() => void salir()}
+						onChange={(v) => (vista = v)}
+						onModified={(s) => (sucio = s)}
+						onSaved={(en) => (guardadoEn = en)}
+						onInvalid={alInvalido}
+						onCreated={alExito}
+						onCancel={() => void salir()}
 					/>
 				{/if}
 
@@ -191,7 +191,7 @@ MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante �
 					<div class="flex gap-2">
 						<Button variant="ghost" onclick={() => void salir()}>Cancelar</Button>
 						<Button variant="brand" disabled={deshabilitado} title={falta ?? 'Publicar el papelito'} onclick={publicar}>
-							{modo === 'editar' ? 'Guardar cambios' : 'Publicar'}
+							{mode === 'editar' ? 'Guardar cambios' : 'Publicar'}
 						</Button>
 					</div>
 				</div>

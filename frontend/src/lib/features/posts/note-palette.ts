@@ -118,7 +118,7 @@ export const tintaTextoFondo = (fondo: string): string => {
 }
 /** Rotación del papelito en grados (±2°), determinista por id.
  *  El jitter sale del seed FNV del id; respeta reduced-motion en CSS
- *  (PostaPapel anula la transform con la media query). */
+ *  (PostPaper anula la transform con la media query). */
 export const rotacionPapel = (id: string): number => {
 	const r = aleatorio(seedDeId(`giro:${id}`))();
 	return Math.round((r * 4 - 2) * 10) / 10;

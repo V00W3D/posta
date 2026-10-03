@@ -42,9 +42,9 @@ export const listPosts = defineEndpoint(ListPostsContract, async (ctx, c) => {
 	// Optional caller: the board is public, the service personalizes when known.
 	const page = ctx.page as OffsetPage;
 	const me = await optionalUser(c);
-	const { filas, total } = await listPostsPage(page.limit, page.offset, me?.userId ?? null);
+	const { rows, total } = await listPostsPage(page.limit, page.offset, me?.userId ?? null);
 	// Same headers the legacy paginado() set: total plus whether more remains.
 	c.header('X-Total-Count', String(total));
 	c.header('X-Has-More', String(page.offset + page.limit < Number(total)));
-	return filas;
+	return rows;
 });

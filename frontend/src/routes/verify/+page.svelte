@@ -31,9 +31,9 @@
 	let intentos = $state<number | null>(null);
 	let emailOk = $state(false);
 	let telOk = $state(false);
-	let cargandoPedir = $state(false);
-	let cargandoConfirmar = $state(false);
-	let cargandoSalir = $state(false);
+	let loadingPedir = $state(false);
+	let loadingConfirmar = $state(false);
+	let loadingSalir = $state(false);
 	let cooldown = $state(0);
 	let venceEn = $state(0);
 	let bloqueoEn = $state(0);
@@ -107,8 +107,8 @@
 	// Propósito: pide el código y arranca cooldown 60s + countdown de 15 min.
 	// Falla si: sin dato o ya verificado (400), rate-limit (429 → bloqueo visible).
 	const pedir = async () => {
-		if (!destino.trim() || cooldown > 0 || cargandoPedir || status === 'bloqueo') return;
-		cargandoPedir = true;
+		if (!destino.trim() || cooldown > 0 || loadingPedir || status === 'bloqueo') return;
+		loadingPedir = true;
 		error = '';
 		status = 'idle';
 		try {
@@ -131,18 +131,18 @@
 				marcarError(err instanceof Error ? err.message : caida('pedir el código, reintentá.'));
 			}
 		} finally {
-			cargandoPedir = false;
+			loadingPedir = false;
 		}
 	}
 
 	// Propósito: confirma los 6 dígitos; éxito muestra tilde y redirige en 1.5s.
 	// Falla si: inválido/vencido/reusado (400 mismo mensaje), bloqueo (429).
 	const confirmar = async () => {
-		if (codigo.length !== 6 || cargandoConfirmar || status === 'bloqueo' || status === 'exito') {
+		if (codigo.length !== 6 || loadingConfirmar || status === 'bloqueo' || status === 'exito') {
 			if (codigo.length !== 6) marcarError('El código mide 6 dígitos.');
 			return;
 		}
-		cargandoConfirmar = true;
+		loadingConfirmar = true;
 		try {
 			const r =
 				canal === 'email'
@@ -175,7 +175,7 @@
 				}
 			}
 		} finally {
-			cargandoConfirmar = false;
+			loadingConfirmar = false;
 		}
 	}
 
@@ -209,14 +209,14 @@
 	}
 
 	const salir = async () => {
-		cargandoSalir = true;
+		loadingSalir = true;
 		try {
 			await authApi.logout();
 		} catch {
 			// Idempotente: igual se sale en el cliente.
 		} finally {
 			session.logout();
-			cargandoSalir = false;
+			loadingSalir = false;
 			void goto('/feed');
 		}
 	}
@@ -239,7 +239,7 @@
 						? 'border-brand text-ink-900'
 						: 'border-transparent text-ink-500'}"
 				>
-					Email {#if emailOk}<Icon nombre="Check" />{/if}
+					Email {#if emailOk}<Icon name="Check" />{/if}
 				</button>
 				<button
 					role="tab"
@@ -249,13 +249,13 @@
 						? 'border-brand text-ink-900'
 						: 'border-transparent text-ink-500'}"
 				>
-					Teléfono {#if telOk}<Icon nombre="Check" />{/if}
+					Teléfono {#if telOk}<Icon name="Check" />{/if}
 				</button>
 			</div>
 
 			{#if status === 'exito'}
 				<div class="py-6 text-center">
-					<p aria-hidden="true" class="text-5xl text-success"><Icon nombre="Check" tamano={24} /></p>
+					<p aria-hidden="true" class="text-5xl text-success"><Icon name="Check" tamano={24} /></p>
 					<h1 class="mt-2 font-display text-xl font-bold text-ink-900">
 						¡Listo, tu cuenta está verificada!
 					</h1>
@@ -326,8 +326,8 @@
 						<Button
 							variant="brand"
 							onclick={confirmar}
-							loading={cargandoConfirmar}
-							disabled={cargandoConfirmar || status === 'bloqueo'}>Verificar</Button
+							loading={loadingConfirmar}
+							disabled={loadingConfirmar || status === 'bloqueo'}>Verificar</Button
 						>
 						{#if cooldown > 0}
 							<p class="text-caption text-ink-600" aria-live="polite">
@@ -336,10 +336,10 @@
 						{:else}
 							<button
 								onclick={pedir}
-								disabled={cargandoPedir || status === 'bloqueo'}
+								disabled={loadingPedir || status === 'bloqueo'}
 								class="text-body text-brand underline disabled:text-ink-400"
 							>
-								{cargandoPedir ? 'Enviando…' : 'Reenviar código'}
+								{loadingPedir ? 'Enviando…' : 'Reenviar código'}
 							</button>
 						{/if}
 					</div>
@@ -347,8 +347,8 @@
 					<Button
 						variant="brand"
 						onclick={pedir}
-						loading={cargandoPedir}
-						disabled={cargandoPedir}
+						loading={loadingPedir}
+						disabled={loadingPedir}
 						class="mt-4">Pedir código</Button
 					>
 				{/if}
@@ -364,7 +364,7 @@
 				{/if}
 			{/if}
 			<div class="mt-4">
-				<Button variant="ghost" size="sm" onclick={salir} loading={cargandoSalir}
+				<Button variant="ghost" size="sm" onclick={salir} loading={loadingSalir}
 					>Cerrar sesión</Button
 				>
 			</div>

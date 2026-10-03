@@ -17,7 +17,7 @@
 
 	let email = $state('');
 	let error = $state('');
-	let cargando = $state(false);
+	let loading = $state(false);
 	let enviado = $state(false);
 
 	// Propósito: pide el enlace y muestra siempre el mismo aviso (sin oráculo).
@@ -29,7 +29,7 @@
 			error = mal;
 			return;
 		}
-		cargando = true;
+		loading = true;
 		error = '';
 		try {
 			await recoveryApi.pedir(email.trim());
@@ -37,7 +37,7 @@
 		} catch {
 			error = caida('pedir el enlace, probá de nuevo.');
 		} finally {
-			cargando = false;
+			loading = false;
 		}
 	}
 </script>
@@ -70,11 +70,11 @@
 				variant="brand"
 				size="md"
 				type="submit"
-				loading={cargando}
-				disabled={cargando}
+				loading={loading}
+				disabled={loading}
 				class="min-h-[44px] w-full"
 			>
-				{cargando ? 'Enviando…' : 'Enviar enlace'}
+				{loading ? 'Enviando…' : 'Enviar enlace'}
 			</Button>
 		</form>
 </AuthLayout>

@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Declarar tipos e interfaces del dominio cartelera.
 // DEFINED: Post, PostInput, PostItem, ResolutionRule, RULES, Category, Template, Zone, PostMessage.
 
-// Parte pura de lo hoy duplicado entre frontend/src/lib/domain/posta.ts y los
+// Parte pura de lo hoy duplicado entre frontend/src/lib/domain/post.ts y los
 // contratos del backend. Sin valibot a propósito: el frontend valida a
 // mano y no debe heredar la dependencia; los esquemas viven en esquemas.ts.
 

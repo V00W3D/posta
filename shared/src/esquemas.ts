@@ -19,12 +19,12 @@ import { ACCOUNT_TYPE, SEX } from './enums.ts';
 /** Error de regla con campo: el backend lo envuelve en HTTPException 400
  *  (`Datos inválidos: {campo}: {mensaje}`) y el frontend muestra `mensaje`.
  *  Sin clase: fábrica + predicado (misma identidad por marca propia). */
-export type FieldError = Error & { campo: string };
-const MARCA_CAMPO = 'isFieldError';
-export const fieldError = (campo: string, mensaje: string): FieldError =>
-	Object.assign(new Error(mensaje), { name: 'FieldError', campo, [MARCA_CAMPO]: true });
+export type FieldError = Error & { field: string };
+const FIELD_MARK = 'isFieldError';
+export const fieldError = (field: string, message: string): FieldError =>
+	Object.assign(new Error(message), { name: 'FieldError', field, [FIELD_MARK]: true });
 export const isFieldError = (e: unknown): e is FieldError =>
-	e instanceof Error && (e as unknown as Record<string, unknown>)[MARCA_CAMPO] === true;
+	e instanceof Error && (e as unknown as Record<string, unknown>)[FIELD_MARK] === true;
 
 const str = (min: number, max: number, msg: string) =>
 	v.pipe(v.string(), v.minLength(min, msg), v.maxLength(max, msg));
@@ -34,12 +34,12 @@ const rango = (min: number, max: number, msg: string) =>
 /** URL http/https absoluta de como mucho 500 caracteres, o URL propia
  * relativa (/medios/<uuid>) o absoluta que la contenga (MED-01). Las
  * externas se siguen aceptando para no romper fotos existentes. */
-const MEDIOS_PROPIOS_RE = /\/medios\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+const OWN_MEDIA_RE = /\/medios\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 export const isHttpUrl = (url: string): boolean => {
 	const t = url.trim();
-	if (t.startsWith('/medios/')) return t.length <= 500 && MEDIOS_PROPIOS_RE.test(t.split('?')[0]);
-	const baja = t.toLowerCase();
-	if (baja.startsWith('javascript:') || baja.startsWith('data:') || baja.startsWith('vbscript:'))
+	if (t.startsWith('/medios/')) return t.length <= 500 && OWN_MEDIA_RE.test(t.split('?')[0]);
+	const lower = t.toLowerCase();
+	if (lower.startsWith('javascript:') || lower.startsWith('data:') || lower.startsWith('vbscript:'))
 		return false;
 	let u: URL;
 	try {
@@ -52,7 +52,7 @@ export const isHttpUrl = (url: string): boolean => {
 	return true;
 };
 
-const PostaItemInputSchema = v.object({
+const PostItemInputSchema = v.object({
 	kind: v.string(),
 	label: v.optional(v.string()),
 	data: v.optional(v.unknown(), {})
@@ -61,8 +61,8 @@ const PostaItemInputSchema = v.object({
 export const CreatePostInput = v.object({
 	categoria: v.pipe(v.string(), v.minLength(1, 'la categoría es obligatoria')),
 	titulo: str(
-		POST_LIMITS.titulo.min,
-		POST_LIMITS.titulo.max,
+		POST_LIMITS.title.min,
+		POST_LIMITS.title.max,
 		'el título mide 3 a 120 caracteres'
 	),
 	cuerpo: v.optional(
@@ -74,14 +74,14 @@ export const CreatePostInput = v.object({
 	lat: v.optional(rango(POST_LIMITS.lat.min, POST_LIMITS.lat.max, 'lat fuera de rango')),
 	lng: v.optional(rango(POST_LIMITS.lng.min, POST_LIMITS.lng.max, 'lng fuera de rango')),
 	regla_resolucion: v.optional(v.string()),
-	items: v.optional(v.array(PostaItemInputSchema)),
+	items: v.optional(v.array(PostItemInputSchema)),
 	estilo: v.optional(v.unknown())
 });
 
 export const EditPostInput = v.object({
 	categoria: v.optional(v.pipe(v.string(), v.minLength(1, 'la categoría es obligatoria'))),
 	titulo: v.optional(
-		str(POST_LIMITS.titulo.min, POST_LIMITS.titulo.max, 'el título mide 3 a 120 caracteres')
+		str(POST_LIMITS.title.min, POST_LIMITS.title.max, 'el título mide 3 a 120 caracteres')
 	),
 	cuerpo: v.optional(
 		v.pipe(v.string(), v.maxLength(POST_LIMITS.cuerpo.max, 'el cuerpo mide 2000 como máximo'))
@@ -91,8 +91,8 @@ export const EditPostInput = v.object({
 	zone: v.optional(v.string()),
 	lat: v.optional(rango(POST_LIMITS.lat.min, POST_LIMITS.lat.max, 'lat fuera de rango')),
 	lng: v.optional(rango(POST_LIMITS.lng.min, POST_LIMITS.lng.max, 'lng fuera de rango')),
-	precio: v.optional(v.pipe(v.string(), v.maxLength(POST_LIMITS.titulo.max, 'precio mide 1 a 120 caracteres'))),
-	lugar: v.optional(v.pipe(v.string(), v.maxLength(POST_LIMITS.titulo.max, 'lugar mide 1 a 120 caracteres'))),
+	precio: v.optional(v.pipe(v.string(), v.maxLength(POST_LIMITS.title.max, 'precio mide 1 a 120 caracteres'))),
+	lugar: v.optional(v.pipe(v.string(), v.maxLength(POST_LIMITS.title.max, 'lugar mide 1 a 120 caracteres'))),
 	flex_price: v.optional(v.unknown()),
 	disponible: v.optional(v.unknown()),
 	visibilidad: v.optional(v.string()),
@@ -109,13 +109,13 @@ export const CreateMessageInput = v.object({
 
 export const MeetupInput = v.object({
 	lugar: str(
-		MESSAGE_LIMITS.encuentro.min,
-		MESSAGE_LIMITS.encuentro.max,
+		MESSAGE_LIMITS.meetup.min,
+		MESSAGE_LIMITS.meetup.max,
 		'lugar y cuándo miden 1 a 200 caracteres'
 	),
 	cuando: str(
-		MESSAGE_LIMITS.encuentro.min,
-		MESSAGE_LIMITS.encuentro.max,
+		MESSAGE_LIMITS.meetup.min,
+		MESSAGE_LIMITS.meetup.max,
 		'lugar y cuándo miden 1 a 200 caracteres'
 	)
 });
@@ -141,20 +141,20 @@ export const EmailSchema = v.pipe(
 );
 
 /** Clave fuerte: 8+ con mayúscula, minúscula, dígito y especial. */
-const CLAVE_FUERTE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+const STRONG_KEY = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 export const PasswordSchema = v.pipe(
 	v.string(),
-	v.regex(CLAVE_FUERTE, 'la clave pide 8 caracteres con mayúscula, minúscula, dígito y especial')
+	v.regex(STRONG_KEY, 'la clave pide 8 caracteres con mayúscula, minúscula, dígito y especial')
 );
 
 /** Teléfono (valor no vacío): 7 a 20 caracteres del alfabeto permitido. */
 export const PHONE_RE = /^[+0-9\- ()]+$/;
-const TELEFONO_MSG = 'el teléfono pide 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis';
+const PHONE_MSG = 'el teléfono pide 7 a 20 caracteres con dígitos, +, espacios, guiones o paréntesis';
 export const PhoneValueSchema = v.pipe(
 	v.string(),
-	v.minLength(ACCOUNT_LIMITS.telefono.min, TELEFONO_MSG),
-	v.maxLength(ACCOUNT_LIMITS.telefono.max, TELEFONO_MSG),
-	v.regex(PHONE_RE, TELEFONO_MSG)
+	v.minLength(ACCOUNT_LIMITS.telefono.min, PHONE_MSG),
+	v.maxLength(ACCOUNT_LIMITS.telefono.max, PHONE_MSG),
+	v.regex(PHONE_RE, PHONE_MSG)
 );
 
 /** Sexo y tipo de cuenta del alta (enums únicos). */
@@ -226,8 +226,8 @@ export const AttributeValueSchema = v.pipe(
 );
 
 /** Normaliza la clave: trim + minúsculas (agrupa "Guiso"/"guiso", se guarda normalizada). */
-export const normalizeAttributeKey = (clave: string): string => {
-	return clave.trim().toLowerCase();
+export const normalizeAttributeKey = (key: string): string => {
+	return key.trim().toLowerCase();
 }
 
 /** Valida el set completo: array, máx 20, tipos por item y sin claves duplicadas tras normalizar. */
@@ -235,24 +235,24 @@ export const checkAttributeSet = (items: unknown): Attribute[] => {
 	if (!Array.isArray(items)) throw fieldError('atributos', 'arreglo requerido');
 	if (items.length > ATTRIBUTE_LIMITS.set.max)
 		throw fieldError('atributos', `máximo ${ATTRIBUTE_LIMITS.set.max} por usuario`);
-	const vistos = new Set<string>();
+	const seen = new Set<string>();
 	return items.map((raw, i) => {
 		const r = raw as { clave?: unknown; valor?: unknown; visible?: unknown };
 		if (typeof r?.clave !== 'string' || typeof r?.valor !== 'string')
 			throw fieldError(`atributos[${i}]`, 'clave y valor de texto requeridos');
 		if (r.visible !== undefined && typeof r.visible !== 'boolean')
 			throw fieldError(`atributos[${i}].visible`, 'booleano requerido');
-		const clave = normalizeAttributeKey(r.clave);
-		const valor = r.valor.trim();
-		const rc = v.safeParse(AttributeKeySchema, clave);
+		const key = normalizeAttributeKey(r.clave);
+		const value = r.valor.trim();
+		const rc = v.safeParse(AttributeKeySchema, key);
 		if (!rc.success)
 			throw fieldError(`atributos[${i}].clave`, rc.issues[0]?.message ?? 'clave inválida');
-		const rv = v.safeParse(AttributeValueSchema, valor);
+		const rv = v.safeParse(AttributeValueSchema, value);
 		if (!rv.success)
 			throw fieldError(`atributos[${i}].valor`, rv.issues[0]?.message ?? 'valor inválido');
-		if (vistos.has(clave)) throw fieldError(`atributos[${i}].clave`, `duplicada (${clave})`);
-		vistos.add(clave);
-		return { clave, valor, visible: (r.visible as boolean | undefined) ?? true };
+		if (seen.has(key)) throw fieldError(`atributos[${i}].clave`, `duplicada (${key})`);
+		seen.add(key);
+		return { clave: key, valor: value, visible: (r.visible as boolean | undefined) ?? true };
 	});
 }
 
@@ -283,13 +283,13 @@ export const LngSchema = v.pipe(
 	v.maxValue(POST_LIMITS.lng.max, 'lng fuera de rango')
 );
 
-export type BasePaginacion = keyof typeof PAGINATION_LIMITS;
+export type BasePagination = keyof typeof PAGINATION_LIMITS;
 
 /** Acota limit/offset de un listado: enteros, limit 1–máximo, offset ≥ 0. */
 export const normalizePagination = (
 	rawLimit: unknown,
 	rawOffset: unknown,
-	base: BasePaginacion = 'feed'
+	base: BasePagination = 'feed'
 ): { limit: number; offset: number } => {
 	const cfg = PAGINATION_LIMITS[base];
 	const nLimit = Number(rawLimit ?? cfg.defecto);
@@ -302,8 +302,8 @@ export const normalizePagination = (
 }
 
 /** Primer mensaje de un esquema para un valor (el frontend lo muestra junto al campo). */
-export const messageOf = (esquema: v.GenericSchema, valor: unknown): string | null => {
-	const r = v.safeParse(esquema, valor);
+export const messageOf = (schema: v.GenericSchema, value: unknown): string | null => {
+	const r = v.safeParse(schema, value);
 	return r.success ? null : (r.issues[0]?.message ?? 'valor inválido');
 }
 
@@ -314,15 +314,15 @@ export const messageOf = (esquema: v.GenericSchema, valor: unknown): string | nu
 
 /** Convierte un FieldError a la forma `{code, field, message}` del cable. */
 export const toValidationError = (e: FieldError): ValidationError => {
-	return validationError(e.campo, e.message);
+	return validationError(e.field, e.message);
 }
 
 /** Rechaza claves fuera de la lista: la primera extra es 400 con su nombre
  *  en `field` (el handler la envuelve con toValidationError). */
-export const checkNoExtras = (permitidas: readonly string[], valor: unknown, objeto = 'cuerpo'): void => {
-	if (typeof valor !== 'object' || valor === null || Array.isArray(valor)) return;
-	for (const k of Object.keys(valor)) {
-		if (!permitidas.includes(k)) throw fieldError(k, `campo desconocido en ${objeto}`);
+export const checkNoExtras = (permitidas: readonly string[], value: unknown, object = 'cuerpo'): void => {
+	if (typeof value !== 'object' || value === null || Array.isArray(value)) return;
+	for (const k of Object.keys(value)) {
+		if (!permitidas.includes(k)) throw fieldError(k, `campo desconocido en ${object}`);
 	}
 }
 

@@ -87,9 +87,9 @@ export type NotifyInput = {
 	destinatario: string;
 	type: NotificationType;
 	actor?: string | null;
-	objetoTipo?: string | null;
-	objetoId?: string | null;
-	agrupaClave?: string | null;
+	objectType?: string | null;
+	objectId?: string | null;
+	agrupaKey?: string | null;
 }
 
 export const notify = async (inp: NotifyInput): Promise<{ id: string } | null> => {
@@ -102,11 +102,11 @@ export const notify = async (inp: NotifyInput): Promise<{ id: string } | null> =
 		if (sil.has(inp.actor)) return null;
 	}
 	// PRIV-01: no avisar sobre posts que el destinatario no puede ver.
-	if (inp.objetoTipo === 'posta' && inp.objetoId) {
+	if (inp.objectType === 'posta' && inp.objectId) {
 		try {
 			const { postDetailById } = await import('../posts/common.ts');
 			const { canSee } = await import('../../visibility.ts');
-			const r = await postDetailById(inp.objetoId);
+			const r = await postDetailById(inp.objectId);
 			if (!r) return null;
 			const ok = await canSee(inp.destinatario, {
 				authorId: (r as unknown as Record<string, string>).author_id,
@@ -124,17 +124,17 @@ export const notify = async (inp: NotifyInput): Promise<{ id: string } | null> =
 		const aj = await fetchSettings(inp.destinatario);
 		if (aj.avisos[inp.type as keyof typeof aj.avisos] === false) return null;
 	} catch { /* defaults = avisar */ }
-	const clave = inp.agrupaClave ?? null;
+	const key = inp.agrupaKey ?? null;
 	// Agrupación: si hay un aviso sin leer con la misma clave, no se duplica
 	// (se deja el existente; el contador ya lo refleja).
-	if (clave) {
+	if (key) {
 		const prev = await orm()
 			.select({ id: notifications.id })
 			.from(notifications)
 			.where(
 				and(
 					eq(notifications.userId, inp.destinatario),
-					eq(notifications.groupKey, clave),
+					eq(notifications.groupKey, key),
 					isNull(notifications.readAt)
 				)
 			)
@@ -147,16 +147,16 @@ export const notify = async (inp: NotifyInput): Promise<{ id: string } | null> =
 			userId: inp.destinatario,
 			type: inp.type,
 			actorId: inp.actor ?? null,
-			objectType: inp.objetoTipo ?? null,
-			objectId: inp.objetoId ?? null,
-			groupKey: clave
+			objectType: inp.objectType ?? null,
+			objectId: inp.objectId ?? null,
+			groupKey: key
 		})
 		.returning({ id: notifications.id });
 	const row = ins[0];
 	// INFRA-04: tiempo real best-effort (nunca rompe el aviso).
 	try {
 		const { publish } = await import('../../../api/modules/events/hub.ts');
-		await publish(inp.destinatario, { type: 'aviso', datos: { aviso_id: row?.id ?? null, tipo: inp.type, actor: inp.actor ?? null, objeto_tipo: inp.objetoTipo ?? null, objeto_id: inp.objetoId ?? null } });
+		await publish(inp.destinatario, { type: 'aviso', datos: { aviso_id: row?.id ?? null, tipo: inp.type, actor: inp.actor ?? null, objeto_tipo: inp.objectType ?? null, objeto_id: inp.objectId ?? null } });
 	} catch { /* el aviso ya quedó */ }
 	return row ? { id: row.id } : null;
 }
@@ -193,88 +193,88 @@ export const fetchNotifications = async (userId: string, limit: number, offset: 
 // aceptar/rechazar + aviso solicitud_seguimiento; pública → sigue + aviso
 // seguidor_nuevo. Predicado único blockedBetween + block/mute (sin notify).
 
-const destinoPorUsername = async (username: string): Promise<{ id: string; deleted: boolean }> => {
-	const filas = await orm()
+const targetByUsername = async (username: string): Promise<{ id: string; deleted: boolean }> => {
+	const rows = await orm()
 		.select({ id: users.id, deleted: users.deleted })
 		.from(users)
 		.where(sql`lower(${users.username}) = lower(${username})`)
 		.limit(1);
-	const row = filas[0];
+	const row = rows[0];
 	// Baja oculta vínculos: cuenta borrada o inexistente se ve igual (404).
 	if (!row || row.deleted) throw new HTTPException(404, { message: 'No encontrado' });
 	return { id: row.id, deleted: row.deleted };
 }
 
-export const vincular = async (origenId: string, username: string, type: 'sigue' | 'cercano'): Promise<{ estado: string; cercano: boolean }> => {
-	const dest = await destinoPorUsername(username);
-	if (dest.id === origenId) throw new HTTPException(400, { message: 'Datos inválidos: no podés seguirte a vos mismo' });
-	if (await blockedBetween(origenId, dest.id)) throw new HTTPException(404, { message: 'No encontrado' });
+export const vincular = async (originId: string, username: string, type: 'sigue' | 'cercano'): Promise<{ estado: string; cercano: boolean }> => {
+	const target = await targetByUsername(username);
+	if (target.id === originId) throw new HTTPException(400, { message: 'Datos inválidos: no podés seguirte a vos mismo' });
+	if (await blockedBetween(originId, target.id)) throw new HTTPException(404, { message: 'No encontrado' });
 	if (type === 'cercano') {
 		const previo = await orm()
 			.select({ id: links.id })
 			.from(links)
-			.where(and(eq(links.originId, origenId), eq(links.destinationId, dest.id), eq(links.type, 'sigue')))
+			.where(and(eq(links.originId, originId), eq(links.destinationId, target.id), eq(links.type, 'sigue')))
 			.limit(1);
 		if (!previo[0]) throw new HTTPException(400, { message: 'Datos inválidos: seguí a la cuenta antes de marcarla como cercana' });
-		await orm().insert(links).values({ originId: origenId, destinationId: dest.id, type, status: 'aceptado' }).onConflictDoNothing();
+		await orm().insert(links).values({ originId: originId, destinationId: target.id, type, status: 'aceptado' }).onConflictDoNothing();
 		return { estado: 'sigue', cercano: true };
 	}
-	await orm().insert(links).values({ originId: origenId, destinationId: dest.id, type: 'sigue', status: 'aceptado' }).onConflictDoNothing();
+	await orm().insert(links).values({ originId: originId, destinationId: target.id, type: 'sigue', status: 'aceptado' }).onConflictDoNothing();
 	const { fetchSettings } = await import('../auth/settings.ts');
-	const aj = await fetchSettings(dest.id);
+	const aj = await fetchSettings(target.id);
 	if (aj.cuenta_privada) {
 		await orm()
 			.insert(links)
-			.values({ originId: origenId, destinationId: dest.id, type: 'sigue', status: 'pendiente' })
+			.values({ originId: originId, destinationId: target.id, type: 'sigue', status: 'pendiente' })
 			.onConflictDoUpdate({ target: [links.originId, links.destinationId, links.type], set: { status: 'pendiente' } });
 		try {
-			await notify({ destinatario: dest.id, type: 'solicitud_seguimiento', actor: origenId, agrupaClave: `sol:${dest.id}:${origenId}` });
+			await notify({ destinatario: target.id, type: 'solicitud_seguimiento', actor: originId, agrupaKey: `sol:${target.id}:${originId}` });
 		} catch { /* el vínculo ya quedó */ }
 		return { estado: 'pendiente', cercano: false };
 	}
-	return { estado: 'sigue', cercano: await isClose(origenId, dest.id) };
+	return { estado: 'sigue', cercano: await isClose(originId, target.id) };
 }
 
-export const desvincular = async (origenId: string, username: string, type: 'sigue' | 'cercano'): Promise<void> => {
-	const filas = await orm()
+export const desvincular = async (originId: string, username: string, type: 'sigue' | 'cercano'): Promise<void> => {
+	const rows = await orm()
 		.select({ id: users.id })
 		.from(users)
 		.where(sql`lower(${users.username}) = lower(${username})`)
 		.limit(1);
-	if (!filas[0]) throw new HTTPException(404, { message: 'No encontrado' });
+	if (!rows[0]) throw new HTTPException(404, { message: 'No encontrado' });
 	if (type === 'sigue') {
-		await orm().delete(links).where(and(eq(links.originId, origenId), eq(links.destinationId, filas[0].id), eq(links.type, 'sigue')));
+		await orm().delete(links).where(and(eq(links.originId, originId), eq(links.destinationId, rows[0].id), eq(links.type, 'sigue')));
 		// Al dejar de seguir se cae el cercano (lista de confianza solo sobre seguidos).
-		await orm().delete(links).where(and(eq(links.originId, origenId), eq(links.destinationId, filas[0].id), eq(links.type, 'cercano')));
+		await orm().delete(links).where(and(eq(links.originId, originId), eq(links.destinationId, rows[0].id), eq(links.type, 'cercano')));
 		return;
 	}
-	await orm().delete(links).where(and(eq(links.originId, origenId), eq(links.destinationId, filas[0].id), eq(links.type, 'cercano')));
+	await orm().delete(links).where(and(eq(links.originId, originId), eq(links.destinationId, rows[0].id), eq(links.type, 'cercano')));
 }
 
-const isClose = async (origenId: string, destinoId: string): Promise<boolean> => {
-	const filas = await orm()
+const isClose = async (originId: string, destinationId: string): Promise<boolean> => {
+	const rows = await orm()
 		.select({ id: links.id })
 		.from(links)
-		.where(and(eq(links.originId, origenId), eq(links.destinationId, destinoId), eq(links.type, 'cercano')))
+		.where(and(eq(links.originId, originId), eq(links.destinationId, destinationId), eq(links.type, 'cercano')))
 		.limit(1);
-	return Boolean(filas[0]);
+	return Boolean(rows[0]);
 }
 
 // Estado visible: sigue|pendiente|ninguno + flag cercano. Sin sesión o con
 // cuenta borrada → ninguno (baja oculta vínculos, sin borrar hasta la purga).
-export const followState = async (origenId: string | null, username: string): Promise<{ estado: string; cercano: boolean }> => {
-	const filas = await orm()
+export const followState = async (originId: string | null, username: string): Promise<{ estado: string; cercano: boolean }> => {
+	const rows = await orm()
 		.select({ id: users.id, deleted: users.deleted })
 		.from(users)
 		.where(sql`lower(${users.username}) = lower(${username})`)
 		.limit(1);
-	const row = filas[0];
+	const row = rows[0];
 	if (!row || row.deleted) throw new HTTPException(404, { message: 'No encontrado' });
-	if (!origenId) return { estado: 'ninguno', cercano: false };
+	if (!originId) return { estado: 'ninguno', cercano: false };
 	const v = await orm()
 		.select({ tipo: links.type, estado: links.status })
 		.from(links)
-		.where(and(eq(links.originId, origenId), eq(links.destinationId, row.id)));
+		.where(and(eq(links.originId, originId), eq(links.destinationId, row.id)));
 	let estado = 'ninguno';
 	let cercano = false;
 	for (const r of v) {
@@ -285,8 +285,8 @@ export const followState = async (origenId: string | null, username: string): Pr
 }
 
 // Política seguir: quién puede seguir a quién (hoy todos, salvo uno mismo y borrados).
-export const canFollow = (origenId: string, destinoId: string): boolean => {
-	return origenId !== destinoId && Boolean(destinoId);
+export const canFollow = (originId: string, destinationId: string): boolean => {
+	return originId !== destinationId && Boolean(destinationId);
 }
 
 // Predicado único de bloqueo (SOC-02): true si hay vínculo bloqueo en
@@ -295,87 +295,87 @@ export const canFollow = (origenId: string, destinoId: string): boolean => {
 export const blockedBetween = async (a: string, b: string): Promise<boolean> => {
 	if (a === b) return false;
 	const todas = await orm()
-		.select({ origenId: links.originId, destinoId: links.destinationId })
+		.select({ originId: links.originId, destinationId: links.destinationId })
 		.from(links)
 		.where(and(eq(links.type, 'bloqueo'), or(eq(links.originId, a), eq(links.destinationId, a))))
 		.limit(1000);
 	for (const r of todas) {
-		if ((r.origenId === a && r.destinoId === b) || (r.origenId === b && r.destinoId === a)) return true;
+		if ((r.originId === a && r.destinationId === b) || (r.originId === b && r.destinationId === a)) return true;
 	}
 	return false;
 }
 
 // Ids silenciados por el visor (para filtrar feed/avisos propios).
 export const mutedIds = async (userId: string): Promise<Set<string>> => {
-	const filas = await orm()
-		.select({ destinoId: links.destinationId })
+	const rows = await orm()
+		.select({ destinationId: links.destinationId })
 		.from(links)
 		.where(and(eq(links.originId, userId), eq(links.type, 'silencio')));
-	return new Set(filas.map((f) => f.destinoId));
+	return new Set(rows.map((f) => f.destinationId));
 }
 
 export const mutedUsernames = async (userId: string): Promise<Array<{ username: string }>> => {
-	const filas = await orm()
+	const rows = await orm()
 		.select({ username: users.username })
 		.from(links)
 		.innerJoin(users, eq(users.id, links.destinationId))
 		.where(and(eq(links.originId, userId), eq(links.type, 'silencio')));
-	return filas;
+	return rows;
 }
 
 // Ids bloqueados por el visor (para listas propias y filtrado).
 export const blockedUsernames = async (userId: string): Promise<Array<{ username: string }>> => {
-	const filas = await orm()
+	const rows = await orm()
 		.select({ username: users.username })
 		.from(links)
 		.innerJoin(users, eq(users.id, links.destinationId))
 		.where(and(eq(links.originId, userId), eq(links.type, 'bloqueo')));
-	return filas;
+	return rows;
 }
 
 // Autores bloqueados en cualquier sentido (para excluir sus posts del visor).
 export const blockedWith = async (userId: string): Promise<Set<string>> => {
-	const filas = await orm()
-		.select({ origenId: links.originId, destinoId: links.destinationId })
+	const rows = await orm()
+		.select({ originId: links.originId, destinationId: links.destinationId })
 		.from(links)
 		.where(and(eq(links.type, 'bloqueo'), or(eq(links.originId, userId), eq(links.destinationId, userId))))
 		.limit(5000);
 	const out = new Set<string>();
-	for (const r of filas) out.add(r.origenId === userId ? r.destinoId : r.origenId);
+	for (const r of rows) out.add(r.originId === userId ? r.destinationId : r.originId);
 	return out;
 }
 
-const idPorUsernameVivo = async (username: string): Promise<string> => {
-	const dest = await destinoPorUsername(username);
-	return dest.id;
+const liveIdByUsername = async (username: string): Promise<string> => {
+	const target = await targetByUsername(username);
+	return target.id;
 }
 
 // Bloquear: borra sigue+cercano en ambos sentidos e inserta bloqueo. Idempotente, sin notify.
-export const block = async (origenId: string, username: string): Promise<void> => {
-	const destId = await idPorUsernameVivo(username);
-	if (destId === origenId) throw new HTTPException(400, { message: 'Datos inválidos: no podés bloquearte a vos mismo' });
+export const block = async (originId: string, username: string): Promise<void> => {
+	const targetId = await liveIdByUsername(username);
+	if (targetId === originId) throw new HTTPException(400, { message: 'Datos inválidos: no podés bloquearte a vos mismo' });
 	await orm().delete(links).where(
-		and(or(and(eq(links.originId, origenId), eq(links.destinationId, destId)), and(eq(links.originId, destId), eq(links.destinationId, origenId))), or(eq(links.type, 'sigue'), eq(links.type, 'cercano')))
+		and(or(and(eq(links.originId, originId), eq(links.destinationId, targetId)), and(eq(links.originId, targetId), eq(links.destinationId, originId))), or(eq(links.type, 'sigue'), eq(links.type, 'cercano')))
 	);
-	await orm().insert(links).values({ originId: origenId, destinationId: destId, type: 'bloqueo', status: 'aceptado' }).onConflictDoNothing();
+	await orm().insert(links).values({ originId: originId, destinationId: targetId, type: 'bloqueo', status: 'aceptado' }).onConflictDoNothing();
 }
 
-export const unblock = async (origenId: string, username: string): Promise<void> => {
-	const filas = await orm().select({ id: users.id }).from(users).where(sql`lower(${users.username}) = lower(${username})`).limit(1);
-	if (!filas[0]) throw new HTTPException(404, { message: 'No encontrado' });
-	await orm().delete(links).where(and(eq(links.originId, origenId), eq(links.destinationId, filas[0].id), eq(links.type, 'bloqueo')));
+export const unblock = async (originId: string, username: string): Promise<void> => {
+	const rows = await orm().select({ id: users.id }).from(users).where(sql`lower(${users.username}) = lower(${username})`).limit(1);
+	if (!rows[0]) throw new HTTPException(404, { message: 'No encontrado' });
+	await orm().delete(links).where(and(eq(links.originId, originId), eq(links.destinationId, rows[0].id), eq(links.type, 'bloqueo')));
 }
 
-export const mute = async (origenId: string, username: string): Promise<void> => {
-	const destId = await idPorUsernameVivo(username);
-	if (destId === origenId) throw new HTTPException(400, { message: 'Datos inválidos: no podés silenciarte a vos mismo' });
-	await orm().insert(links).values({ originId: origenId, destinationId: destId, type: 'silencio', status: 'aceptado' }).onConflictDoNothing();
+export const mute = async (originId: string, username: string): Promise<void> => {
+	const targetId = await liveIdByUsername(username);
+	if (targetId === originId) throw new HTTPException(400, { message: 'Datos inválidos: no podés silenciarte a vos mismo' });
+	await orm().insert(links).values({ originId: originId, destinationId: targetId, type: 'silencio', status: 'aceptado' }).onConflictDoNothing();
 }
 
-export const unmute = async (origenId: string, username: string): Promise<void> => {
-	const filas = await orm().select({ id: users.id }).from(users).where(sql`lower(${users.username}) = lower(${username})`).limit(1);
-	if (!filas[0]) throw new HTTPException(404, { message: 'No encontrado' });
-	await orm().delete(links).where(and(eq(links.originId, origenId), eq(links.destinationId, filas[0].id), eq(links.type, 'silencio')));
+export const unmute = async (originId: string, username: string): Promise<void> => {
+	const rows = await orm().select({ id: users.id }).from(users).where(sql`lower(${users.username}) = lower(${username})`).limit(1);
+	if (!rows[0]) throw new HTTPException(404, { message: 'No encontrado' });
+	await orm().delete(links).where(and(eq(links.originId, originId), eq(links.destinationId, rows[0].id), eq(links.type, 'silencio')));
 }
 
 // SOC-03: listas y contadores. Propósito: exponer la red sigue/seguidos con
@@ -384,13 +384,13 @@ export const unmute = async (origenId: string, username: string): Promise<void> 
 // Entrada: username objetivo + visor opcional + limit/offset. Salida: perfiles
 // públicos de cada renglón (reusa perfilPublicoDe) o conteos {seguidores, seguidos}.
 const objetivoVivo = async (username: string): Promise<{ id: string; username: string; visibilidad: string }> => {
-	const filas = await orm()
+	const rows = await orm()
 		.select({ id: users.id, username: users.username, visibilidad: users.visibility })
 		.from(users)
 		.where(sql`lower(${users.username}) = lower(${username}) AND ${users.deleted} = false`)
 		.limit(1);
-	if (!filas[0]) throw new HTTPException(404, { message: 'No encontrado' });
-	return { id: filas[0].id, username: filas[0].username, visibilidad: filas[0].visibilidad ?? 'publico' };
+	if (!rows[0]) throw new HTTPException(404, { message: 'No encontrado' });
+	return { id: rows[0].id, username: rows[0].username, visibilidad: rows[0].visibilidad ?? 'publico' };
 }
 
 // La red privada solo la ve quien la sigue (PRIV-01): dueño siempre, perfil
@@ -419,13 +419,13 @@ export const countNetwork = async (username: string, viewerId: string | null = n
 	const condSeguidos = excl.length > 0
 		? and(...base, eq(links.originId, obj.id), eq(users.id, links.destinationId), sql`${users.id} NOT IN (${sql.join(excl.map((e) => sql`${e}`), sql`, `)})`)
 		: and(...base, eq(links.originId, obj.id), eq(users.id, links.destinationId));
-	const filas = await orm()
+	const rows = await orm()
 		.select({ seguidores: sql<number>`count(*) filter (where ${links.destinationId} = ${obj.id})`, seguidos: sql<number>`count(*) filter (where ${links.originId} = ${obj.id})` })
 		.from(links)
 		.innerJoin(users, sql`${users.id} = case when ${links.destinationId} = ${obj.id} then ${links.originId} else ${links.destinationId} end`)
 		.where(or(condSeguidores, condSeguidos))
 		.limit(1);
-	const f = filas[0];
+	const f = rows[0];
 	return { seguidores: Number(f?.seguidores ?? 0), seguidos: Number(f?.seguidos ?? 0) };
 }
 
@@ -445,48 +445,48 @@ export const listNetwork = async (
 	// Filtro en SQL (bajas + bloqueados) antes de paginar: total y página coherentes, orden estable.
 	const conds = [eq(links.type, 'sigue'), eq(links.status, 'aceptado'), eq(fija, obj.id), eq(users.id, col), eq(users.deleted, false)];
 	if (excl.length > 0) conds.push(sql`${users.id} NOT IN (${sql.join(excl.map((e) => sql`${e}`), sql`, `)})`);
-	const filas = await orm()
-		.select({ username: users.username, fotoUrl: users.photoUrl, bio: users.bio, tipoCuenta: users.accountType })
+	const rows = await orm()
+		.select({ username: users.username, photoUrl: users.photoUrl, bio: users.bio, accountType: users.accountType })
 		.from(links)
 		.innerJoin(users, eq(users.id, col))
 		.where(and(...conds))
 		.orderBy(users.username)
 		.limit(limit)
 		.offset(offset);
-	const out = filas.map((f) => ({ username: f.username, foto_url: f.fotoUrl, bio: f.bio, tipo_cuenta: f.tipoCuenta }));
+	const out = rows.map((f) => ({ username: f.username, foto_url: f.photoUrl, bio: f.bio, tipo_cuenta: f.accountType }));
 	return out;
 }
 
 // Solicitudes recibidas pendientes (cuenta privada: quien pide seguir espera aprobación).
 export const fetchReceivedRequests = async (userId: string): Promise<Array<{ username: string }>> => {
-	const filas = await orm()
+	const rows = await orm()
 		.select({ username: users.username })
 		.from(links)
 		.innerJoin(users, eq(users.id, links.originId))
 		.where(and(eq(links.destinationId, userId), eq(links.type, 'sigue'), eq(links.status, 'pendiente'), eq(users.deleted, false)));
-	return filas;
+	return rows;
 }
 
 // Acepta una solicitud pendiente (solo el destino): pendiente → aceptado + avisa.
-export const acceptFollowRequest = async (duenoId: string, username: string): Promise<void> => {
-	const dest = await destinoPorUsername(username);
+export const acceptFollowRequest = async (ownerId: string, username: string): Promise<void> => {
+	const target = await targetByUsername(username);
 	const r = await orm()
 		.update(links)
 		.set({ status: 'aceptado' })
-		.where(and(eq(links.originId, dest.id), eq(links.destinationId, duenoId), eq(links.type, 'sigue'), eq(links.status, 'pendiente')))
+		.where(and(eq(links.originId, target.id), eq(links.destinationId, ownerId), eq(links.type, 'sigue'), eq(links.status, 'pendiente')))
 		.returning({ id: links.id });
 	if (!r[0]) throw new HTTPException(404, { message: 'No encontrado' });
 	try {
-		await notify({ destinatario: dest.id, type: 'solicitud_aceptada', actor: duenoId, agrupaClave: `acep:${dest.id}` });
+		await notify({ destinatario: target.id, type: 'solicitud_aceptada', actor: ownerId, agrupaKey: `acep:${target.id}` });
 	} catch { /* el vínculo ya quedó */ }
 }
 
 // Rechaza una solicitud pendiente (solo el destino): la borra.
-export const rejectFollowRequest = async (duenoId: string, username: string): Promise<void> => {
-	const dest = await destinoPorUsername(username);
+export const rejectFollowRequest = async (ownerId: string, username: string): Promise<void> => {
+	const target = await targetByUsername(username);
 	const r = await orm()
 		.delete(links)
-		.where(and(eq(links.originId, dest.id), eq(links.destinationId, duenoId), eq(links.type, 'sigue'), eq(links.status, 'pendiente')))
+		.where(and(eq(links.originId, target.id), eq(links.destinationId, ownerId), eq(links.type, 'sigue'), eq(links.status, 'pendiente')))
 		.returning({ id: links.id });
 	if (!r[0]) throw new HTTPException(404, { message: 'No encontrado' });
 }
@@ -501,23 +501,23 @@ const par = (a: string, b: string): [string, string] => {
 }
 
 const idVivoPorUsername = async (username: string): Promise<{ id: string }> => {
-	const filas = await orm()
+	const rows = await orm()
 		.select({ id: users.id })
 		.from(users)
 		.where(sql`lower(${users.username}) = lower(${username}) AND ${users.deleted} = false`)
 		.limit(1);
-	if (!filas[0]) throw new HTTPException(404, { message: 'No encontrado' });
-	return { id: filas[0].id };
+	if (!rows[0]) throw new HTTPException(404, { message: 'No encontrado' });
+	return { id: rows[0].id };
 }
 
 // PRIV-02 + SOC-02: ¿puede `origen` escribirle a `destino`? Bloqueo en cualquier
 // sentido o mensajes_de=nadie → no. seguidos → solo si destino sigue a origen
 // (aceptado). Mismo 403 genérico sin decir la causa.
-export const canWrite = async (origenId: string, destinoId: string): Promise<boolean> => {
-	if (origenId === destinoId) return false;
-	if (await blockedBetween(origenId, destinoId)) return false;
+export const canWrite = async (originId: string, destinationId: string): Promise<boolean> => {
+	if (originId === destinationId) return false;
+	if (await blockedBetween(originId, destinationId)) return false;
 	const { fetchSettings } = await import('../auth/settings.ts');
-	const aj = await fetchSettings(destinoId);
+	const aj = await fetchSettings(destinationId);
 	if (aj.mensajes_de === 'nadie') return false;
 	if (aj.mensajes_de === 'seguidos') {
 		const { links } = await import('../../../schema.ts');
@@ -526,8 +526,8 @@ export const canWrite = async (origenId: string, destinoId: string): Promise<boo
 			.from(links)
 			.where(
 				and(
-					eq(links.originId, destinoId),
-					eq(links.destinationId, origenId),
+					eq(links.originId, destinationId),
+					eq(links.destinationId, originId),
 					eq(links.type, 'sigue'),
 					eq(links.status, 'aceptado')
 				)
@@ -574,20 +574,20 @@ const validarCuerpoLocal = (raw: string): string => {
 	return validateBody(raw);
 }
 
-export const sendDirectMessage = async (origenId: string, username: string, cuerpoRaw: string) => {
-	const dest = await idVivoPorUsername(username);
-	if (!(await canWrite(origenId, dest.id)))
+export const sendDirectMessage = async (originId: string, username: string, cuerpoRaw: string) => {
+	const target = await idVivoPorUsername(username);
+	if (!(await canWrite(originId, target.id)))
 		throw new HTTPException(403, { message: 'Esta cuenta no acepta mensajes' });
 	// SOC-12: hasta aceptar, el remitente no puede escribir más de un mensaje.
-	const previa = await conversacionDe(origenId, dest.id);
+	const previa = await conversacionDe(originId, target.id);
 	if (previa) {
 		const pf = await orm().select().from(conversations).where(eq(conversations.id, previa.id)).limit(1);
 		const sol = (pf[0] as unknown as { requestedBy?: string | null } | undefined)?.requestedBy ?? null;
-		if (sol === origenId)
+		if (sol === originId)
 			throw new HTTPException(403, { message: 'La solicitud sigue pendiente: esperá la respuesta para seguir escribiendo' });
 	}
 	const cuerpo = validarCuerpoLocal(cuerpoRaw);
-	const conv = await conversacionOCrear(origenId, dest.id);
+	const conv = await conversacionOCrear(originId, target.id);
 	// Solicitud: si el destino no sigue al origen y el destino nunca respondió
 	// en esta conversación, queda como solicitud hasta que responde.
 	try {
@@ -595,24 +595,24 @@ export const sendDirectMessage = async (origenId: string, username: string, cuer
 		const sigue = await orm()
 			.select({ id: links.id })
 			.from(links)
-			.where(and(eq(links.originId, dest.id), eq(links.destinationId, origenId), eq(links.type, 'sigue'), eq(links.status, 'aceptado')))
+			.where(and(eq(links.originId, target.id), eq(links.destinationId, originId), eq(links.type, 'sigue'), eq(links.status, 'aceptado')))
 			.limit(1);
 		const fila = await orm().select().from(conversations).where(eq(conversations.id, conv.id)).limit(1);
 		const c = fila[0] as unknown as { requestedBy?: string | null } | undefined;
-		if (c?.requestedBy && c.requestedBy !== origenId) {
+		if (c?.requestedBy && c.requestedBy !== originId) {
 			await orm().update(conversations).set({ requestedBy: null }).where(eq(conversations.id, conv.id));
 		} else if (!sigue[0] && !c?.requestedBy) {
 			const resp = await orm()
 				.select({ id: postMessages.id })
 				.from(postMessages)
-				.where(and(eq(postMessages.contextType, 'directo'), eq(postMessages.contextId, conv.id), eq(postMessages.authorId, dest.id), sql`${postMessages.deletedAt} IS NULL`))
+				.where(and(eq(postMessages.contextType, 'directo'), eq(postMessages.contextId, conv.id), eq(postMessages.authorId, target.id), sql`${postMessages.deletedAt} IS NULL`))
 				.limit(1);
-			if (!resp[0]) await orm().update(conversations).set({ requestedBy: origenId }).where(eq(conversations.id, conv.id));
+			if (!resp[0]) await orm().update(conversations).set({ requestedBy: originId }).where(eq(conversations.id, conv.id));
 		}
 	} catch { /* la solicitud es secundaria; el mensaje ya quedó */ }
 	const ins = await orm()
 		.insert(postMessages)
-		.values({ contextType: 'directo', contextId: conv.id, authorId: origenId, body: cuerpo })
+		.values({ contextType: 'directo', contextId: conv.id, authorId: originId, body: cuerpo })
 		.returning({ id: postMessages.id, cuerpo: postMessages.body, created_at: postMessages.createdAt });
 	const msg = ins[0];
 	if (!msg) throw new HTTPException(500, { message: 'Error interno del servidor' });
@@ -621,24 +621,24 @@ export const sendDirectMessage = async (origenId: string, username: string, cuer
 	await orm()
 		.insert(conversationState)
 		.values([
-			{ conversationId: conv.id, userId: origenId, hidden: false },
-			{ conversationId: conv.id, userId: dest.id, hidden: false }
+			{ conversationId: conv.id, userId: originId, hidden: false },
+			{ conversationId: conv.id, userId: target.id, hidden: false }
 		])
 		.onConflictDoNothing();
 	try {
 		await notify({
-			destinatario: dest.id,
+			destinatario: target.id,
 			type: 'mensaje_directo',
-			actor: origenId,
-			objetoTipo: 'conversacion',
-			objetoId: conv.id,
-			agrupaClave: `dm:${conv.id}`
+			actor: originId,
+			objectType: 'conversacion',
+			objectId: conv.id,
+			agrupaKey: `dm:${conv.id}`
 		});
 	} catch { /* el mensaje ya quedó */ }
 	// INFRA-04: el aviso ya publica; el cuerpo del mensaje va directo también.
 	try {
 		const { publish } = await import('../../../api/modules/events/hub.ts');
-		await publish(dest.id, { type: 'mensaje', datos: { conversacion_id: conv.id, mensaje_id: msg.id, cuerpo: msg.cuerpo } });
+		await publish(target.id, { type: 'mensaje', datos: { conversacion_id: conv.id, mensaje_id: msg.id, cuerpo: msg.cuerpo } });
 		// "escribiendo…" lo manda el cliente por HTTP normal (queda en el canal como tipo aparte si se usa).
 	} catch { /* el mensaje ya quedó */ }
 	return { conversacion_id: conv.id, ...(msg as Record<string, unknown>) };
@@ -730,7 +730,7 @@ export const fetchChat = async (userId: string, convId: string, limit = 50, ante
 				eq(postMessages.contextId, convId),
 				sql`${postMessages.deletedAt} IS NULL`
 			);
-	const filas = await orm()
+	const rows = await orm()
 		.select({ id: postMessages.id, author_id: postMessages.authorId, cuerpo: postMessages.body, editado_at: postMessages.editedAt, created_at: postMessages.createdAt })
 		.from(postMessages)
 		.where(cond as never)
@@ -747,7 +747,7 @@ export const fetchChat = async (userId: string, convId: string, limit = 50, ante
 		.update(conversationReads)
 		.set({ readUntil: sql`now()` })
 		.where(and(eq(conversationReads.conversationId, convId), eq(conversationReads.userId, userId)));
-	return { mensajes: filas.slice(0, lim) as Record<string, unknown>[], tiene_mas: filas.length > lim, solicitud: sol != null, solicitada_por_mi: sol === userId, con: otroId };
+	return { mensajes: rows.slice(0, lim) as Record<string, unknown>[], tiene_mas: rows.length > lim, solicitud: sol != null, solicitada_por_mi: sol === userId, con: otroId };
 }
 
 export const markRead = async (userId: string, convId: string): Promise<void> => {

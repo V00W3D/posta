@@ -67,10 +67,10 @@
 
 		<h2 class="mt-8 text-display-sm">Color base</h2>
 		<div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-			{#each pares as [nombre, hex] (nombre)}
+			{#each pares as [name, hex] (name)}
 				<div class="rounded-md border border-ink-200 p-2">
 					<div class="h-10 rounded-sm" style="background: {hex}"></div>
-					<p class="mt-1 text-caption font-semibold">{nombre}</p>
+					<p class="mt-1 text-caption font-semibold">{name}</p>
 					<p class="text-micro text-ink-600 tabular-nums">{hex}</p>
 				</div>
 			{/each}
@@ -185,9 +185,9 @@
 				etiquetaBoton="Opciones"
 				ariaLabel="Acciones de la posta"
 				items={[
-					{ etiqueta: 'Guardar', accion: () => toast.show('info', 'Guardada') },
-					{ etiqueta: 'Compartir', accion: () => toast.show('info', 'Enlace copiado') },
-					{ etiqueta: 'Reportar', peligro: true, accion: () => toast.show('error', 'Reportada') }
+					{ etiqueta: 'Guardar', action: () => toast.show('info', 'Guardada') },
+					{ etiqueta: 'Compartir', action: () => toast.show('info', 'Enlace copiado') },
+					{ etiqueta: 'Reportar', peligro: true, action: () => toast.show('error', 'Reportada') }
 				]}
 			/>
 		</div>
@@ -282,16 +282,16 @@
 
 		<h2 class="mt-8 text-display-sm">EstadoVista: cargando / vacío / error / privado</h2>
 		<div class="mt-3 flex flex-col gap-3 rounded-md border border-ink-200 p-4">
-			<EstadoVista cargando={true} error={null} vacio={false} tituloVacio="" textoVacio="">
+			<EstadoVista cargando={true} error={null} vacio={false} titleVacio="" textVacio="">
 				<span></span>
 			</EstadoVista>
 			<EstadoVista
 				cargando={false}
 				error={null}
 				vacio={true}
-				tituloVacio="Todavía no hay papelitos por acá"
-				textoVacio="¿Publicás el primero?"
-				etiquetaAccionVacio="Publicar"
+				titleVacio="Todavía no hay papelitos por acá"
+				textVacio="¿Publicás el primero?"
+				etiquetaActionVacio="Publicar"
 			>
 				<span></span>
 			</EstadoVista>
@@ -299,8 +299,8 @@
 				cargando={false}
 				error="Se cortó la conexión. Revisá tu internet y reintentá."
 				vacio={false}
-				tituloVacio=""
-				textoVacio=""
+				titleVacio=""
+				textVacio=""
 				requestId="req_demo123"
 			>
 				<span></span>
@@ -309,8 +309,8 @@
 				cargando={false}
 				error={null}
 				vacio={false}
-				tituloVacio=""
-				textoVacio=""
+				titleVacio=""
+				textVacio=""
 				sinPermiso={true}
 			>
 				<span></span>
@@ -326,7 +326,7 @@
 
 		<h2 class="mt-8 text-display-sm">Tooltip (solo escritorio)</h2>
 		<div class="mt-3 rounded-md border border-ink-200 bg-paper-raised p-4">
-			<Tooltip texto="12 postas en 5 cajas">
+			<Tooltip text="12 postas en 5 cajas">
 				<button type="button" class="cursor-pointer underline">Ver resumen</button>
 			</Tooltip>
 		</div>

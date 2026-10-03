@@ -16,19 +16,19 @@ export type AjusteSeccion = {
 		| 'peligrosa';
 	titulo: string;
 	/** Palabras que encuentra el buscador de ajustes. */
-	claves: string;
+	keys: string;
 	peligro?: boolean;
 }
 
 export const AJUSTES_SECCIONES: AjusteSeccion[] = [
-	{ id: 'perfil', titulo: 'Perfil', claves: 'perfil foto bio nombres atributos datos mapa empresa' },
-	{ id: 'seguridad', titulo: 'Seguridad', claves: 'seguridad contraseña clave email teléfono sesiones verificación verificar' },
-	{ id: 'privacidad', titulo: 'Privacidad', claves: 'privacidad privada mensajes búsqueda foto bio postas visibilidad' },
-	{ id: 'avisos', titulo: 'Avisos', claves: 'avisos notificaciones email app canales' },
-	{ id: 'bloqueados', titulo: 'Bloqueados y silenciados', claves: 'bloqueados silenciados bloquear silenciar' },
-	{ id: 'apariencia', titulo: 'Apariencia', claves: 'apariencia tema claro oscuro automático movimiento' },
-	{ id: 'datos', titulo: 'Mis datos', claves: 'datos descargar exportar cuenta' },
-	{ id: 'peligrosa', titulo: 'Zone peligrosa', claves: 'baja peligro eliminar cuenta sesiones', peligro: true }
+	{ id: 'perfil', titulo: 'Perfil', keys: 'perfil foto bio nombres atributos datos mapa empresa' },
+	{ id: 'seguridad', titulo: 'Seguridad', keys: 'seguridad contraseña clave email teléfono sesiones verificación verificar' },
+	{ id: 'privacidad', titulo: 'Privacidad', keys: 'privacidad privada mensajes búsqueda foto bio postas visibilidad' },
+	{ id: 'avisos', titulo: 'Avisos', keys: 'avisos notificaciones email app canales' },
+	{ id: 'bloqueados', titulo: 'Bloqueados y silenciados', keys: 'bloqueados silenciados bloquear silenciar' },
+	{ id: 'apariencia', titulo: 'Apariencia', keys: 'apariencia tema claro oscuro automático movimiento' },
+	{ id: 'datos', titulo: 'Mis datos', keys: 'datos descargar exportar cuenta' },
+	{ id: 'peligrosa', titulo: 'Zone peligrosa', keys: 'baja peligro eliminar cuenta sesiones', peligro: true }
 ];
 
 export type AjusteSeccionId = AjusteSeccion['id'];
@@ -69,7 +69,7 @@ export const urlSeccion = (id: AjusteSeccionId): string => {
 export const filtrarSecciones = (q: string): AjusteSeccion[] => {
 	const n = normalizar(q.trim());
 	if (!n) return AJUSTES_SECCIONES;
-	return AJUSTES_SECCIONES.filter((s) => normalizar(`${s.titulo} ${s.claves}`).includes(n));
+	return AJUSTES_SECCIONES.filter((s) => normalizar(`${s.titulo} ${s.keys}`).includes(n));
 }
 
 /** Propósito: normaliza tildes y mayúsculas para el buscador. */

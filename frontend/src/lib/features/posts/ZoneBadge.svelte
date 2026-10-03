@@ -26,21 +26,21 @@
 	/** Code de catálogo si `zone` es code o nombre conocido; null si es texto libre. */
 	let code = $derived(zone ? zonas.codigoDe(zone) : null);
 	/** Nombre largo del catálogo para el code. */
-	let nombre = $derived(code ? zonas.nombreDe(code) : null);
+	let name = $derived(code ? zonas.nameDe(code) : null);
 	/** País ISO-2 del catálogo para el code. */
 	let pais = $derived(code ? zonas.paisDe(code) : null);
 </script>
 
 {#if !zone}
 	<span class="text-caption text-ink-600">Sin zona</span>
-{:else if code && nombre}
+{:else if code && name}
 	<span
 		class="inline-flex items-center gap-1.5"
-		title={nombre}
-		aria-label={`Zone ${code}, ${nombre}`}
+		title={name}
+		aria-label={`Zone ${code}, ${name}`}
 	>
 		{#if pais}
-			<FlagPais country={pais} label={nombre} />
+			<FlagPais country={pais} label={name} />
 		{/if}
 		<span class="font-medium text-ink-900">{code}</span>
 	</span>

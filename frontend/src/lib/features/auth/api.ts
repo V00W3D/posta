@@ -126,7 +126,7 @@ export const verifyApi = {
 /** Cuenta propia: cambio de clave, email y teléfono (AUTH-11). */
 export const cuentaApi = {
 	/** Cambia la clave verificando la actual; revoca las otras sesiones. */
-	cambiarClave: (actual: string, nueva: string): Promise<{ cambiada: boolean; cerradas: number }> =>
+	cambiarKey: (actual: string, nueva: string): Promise<{ cambiada: boolean; cerradas: number }> =>
 		http.patch<{ cambiada: boolean; cerradas: number }>('/me/password', { actual, nueva }),
 
 	/** Pide el cambio de email: código al email nuevo. */

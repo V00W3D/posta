@@ -7,7 +7,7 @@
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
 	import { worldApi, type RenglonRed } from '$lib/features/world/api';
-	import { filtrarRed, textoBuscadorRed } from '$lib/features/world/red';
+	import { filtrarRed, textBuscadorRed } from '$lib/features/world/red';
 	import FilaRed from '$lib/features/world/FilaRed.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import ListaInfinita from '$lib/design-system/primitives/ListaInfinita.svelte';
@@ -21,8 +21,8 @@
 	};
 
 	let { username, lado }: Props = $props();
-	let filas = $state<RenglonRed[]>([]);
-	let cargando = $state(true);
+	let rows = $state<RenglonRed[]>([]);
+	let loading = $state(true);
 	let privada = $state(false);
 	let fallo = $state(false);
 	let offset = $state(0);
@@ -30,7 +30,7 @@
 	const LIMITE = PAGINATION_LIMITS.feed.defecto;
 	let hayMas = $state(true);
 
-	let visibles = $derived(filtrarRed(filas, consulta));
+	let visibles = $derived(filtrarRed(rows, consulta));
 	let esPropia = $derived(
 		session.getAutenticado() && session.getUsername().toLowerCase() === username.toLowerCase()
 	);
@@ -40,14 +40,14 @@
 	// Recibe usuario y lado por parámetro para no crear dependencias
 	// reactivas cuando se la llama desde el efecto de reinicio.
 	const cargarMasEn = async (u: string, l: 'seguidores' | 'seguidos') => {
-		cargando = true;
+		loading = true;
 		fallo = false;
 		try {
 			const lote =
 				l === 'seguidores'
 					? await worldApi.seguidoresDe(u, LIMITE, offset)
 					: await worldApi.seguidosDe(u, LIMITE, offset);
-			filas = [...filas, ...lote];
+			rows = [...rows, ...lote];
 			offset += lote.length;
 			hayMas = lote.length === LIMITE;
 		} catch (e) {
@@ -55,7 +55,7 @@
 				privada = true;
 			else fallo = true;
 		} finally {
-			cargando = false;
+			loading = false;
 		}
 	}
 
@@ -71,7 +71,7 @@
 		const u = username;
 		const l = lado;
 		untrack(() => {
-			filas = [];
+			rows = [];
 			offset = 0;
 			hayMas = true;
 			privada = false;
@@ -86,10 +86,10 @@
 		cargando={false}
 		error={null}
 		vacio={false}
-		tituloVacio=""
-		textoVacio=""
+		titleVacio=""
+		textVacio=""
 		sinPermiso={true}
-		textoSinPermiso="Esta lista es privada."
+		textSinPermiso="Esta lista es privada."
 	>
 		<span></span>
 	</EstadoVista>
@@ -98,24 +98,24 @@
 		<input
 			type="search"
 			class="w-full rounded-md border border-ink-300 bg-paper px-3 py-2 text-body"
-			placeholder={textoBuscadorRed(lado, filas.length)}
-			aria-label={textoBuscadorRed(lado, filas.length)}
+			placeholder={textBuscadorRed(lado, rows.length)}
+			aria-label={textBuscadorRed(lado, rows.length)}
 			bind:value={consulta}
 		/>
 	</div>
 	<EstadoVista
-		cargando={cargando && filas.length === 0}
-		error={fallo && filas.length === 0 ? caida('cargar la lista.') : null}
-		vacio={filas.length === 0 && !cargando && !fallo}
-		tituloVacio="Lista vacía"
-		textoVacio={esPropia
+		cargando={loading && rows.length === 0}
+		error={fallo && rows.length === 0 ? caida('cargar la lista.') : null}
+		vacio={rows.length === 0 && !loading && !fallo}
+		titleVacio="Lista vacía"
+		textVacio={esPropia
 			? lado === 'seguidores'
 				? 'Todavía no tenés seguidores.'
 				: 'Todavía no seguís a nadie.'
 			: `${username} todavía no tiene ${lado === 'seguidores' ? 'seguidores' : 'seguidos'}.`}
 		onreintentar={() => cargarMas()}
 	>
-		{#if cargando && filas.length === 0}
+		{#if loading && rows.length === 0}
 			<ul class="flex flex-col gap-2" aria-hidden="true">
 				{#each [0, 1, 2] as i (i)}
 					<li class="flex animate-pulse items-center gap-2 rounded-md border border-ink-200 p-2">
@@ -129,7 +129,7 @@
 				{/each}
 			</ul>
 		{:else}
-			<ListaInfinita cargandoMas={cargando} hayMas={hayMas && !consulta.trim()} errorMas={fallo ? 'fallo' : null} onmas={() => cargarMas()} onreintentar={() => cargarMas()}>
+			<ListaInfinita cargandoMas={loading} hayMas={hayMas && !consulta.trim()} errorMas={fallo ? 'fallo' : null} onmas={() => cargarMas()} onreintentar={() => cargarMas()}>
 				<ul class="flex flex-col gap-2">
 					{#each visibles as f (f.username)}
 						<FilaRed fila={f} />

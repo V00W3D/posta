@@ -28,10 +28,10 @@ const card = (
 	destino: string,
 	titulo: string,
 	descripcion: string,
-	foto: string | null,
+	photo: string | null,
 	estado: 200 | 404
 ): { html: string; estado: 200 | 404 } => {
-	const imagen = `<meta property="og:image" content="${esc(foto ?? `${new URL(url).origin}/social.svg`)}" />`;
+	const imagen = `<meta property="og:image" content="${esc(photo ?? `${new URL(url).origin}/social.svg`)}" />`;
 	const html =
 		'<!DOCTYPE html><html lang="es"><head><meta charset="utf-8" />' +
 		`<titulo>${esc(titulo)}</titulo>` +

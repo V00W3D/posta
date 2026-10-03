@@ -52,16 +52,16 @@ export const feed = defineEndpoint(FeedContract, async (ctx, c) => {
 	const { SEARCH_LIMITS } = await import('posta-shared');
 	const slugs = `${q['categoria'] ?? ''},${q['categorias'] ?? ''}`.split(',').map((s) => s.trim()).filter((s) => s.length > 0 && s.length <= SEARCH_LIMITS.slugCategoria.max);
 	const me = await optionalUser(c);
-	const { filas, total } = await searchPosts(
+	const { rows, total } = await searchPosts(
 		{
-			texto: q['q']?.trim() || null,
+			text: q['q']?.trim() || null,
 			categories: slugs,
 			zona: q['zona']?.trim() || null,
 			autor: q['autor']?.trim() || null,
 			grupo: q['grupo']?.trim() || null,
 			desde: q['desde']?.trim() || null,
 			hasta: q['hasta']?.trim() || null,
-			atributoClave: q['atributo_clave']?.trim() || null,
+			atributoKey: q['atributo_clave']?.trim() || null,
 			atributoValor: q['atributo_valor']?.trim() || null,
 			orden: q['orden'] === 'vencen_pronto' ? 'vencen-pronto' : ((q['orden'] as 'nuevas' | 'vencen-pronto' | undefined) ?? 'nuevas'),
 			origen: (q['origen'] as 'siguiendo' | undefined) ?? null
@@ -73,5 +73,5 @@ export const feed = defineEndpoint(FeedContract, async (ctx, c) => {
 	// Mismos headers que el paginado() viejo: total más si queda más.
 	c.header('X-Total-Count', String(total));
 	c.header('X-Has-More', String(page.offset + page.limit < Number(total)));
-	return filas;
+	return rows;
 });

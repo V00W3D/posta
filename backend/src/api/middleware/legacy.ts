@@ -8,7 +8,7 @@ import type { Context, MiddlewareHandler, Handler } from 'hono';
 import { vValidator } from '@hono/valibot-validator';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
-import { PAGINATION_LIMITS, type BasePaginacion } from 'posta-shared';
+import { PAGINATION_LIMITS, type BasePagination } from 'posta-shared';
 // Traductor único de issues a español (toda la 400 sale de acá).
 import { issuesToError, type IssueEntrada } from '../errors/valiboterrors.ts';
 
@@ -58,7 +58,7 @@ export const PaginacionQuery = v.object({ ...EntradasPaginacion });
 // 400 VALIDATION con campo; fuera de rango se acota, no falla.
 export const paginacion = (
 	q: { limit?: unknown; offset?: unknown },
-	base: BasePaginacion = 'feed'
+	base: BasePagination = 'feed'
 ): { limit: number; offset: number } => {
 	const cfg = PAGINATION_LIMITS[base];
 	const entero = (raw: unknown, campo: string, defecto: number): number => {

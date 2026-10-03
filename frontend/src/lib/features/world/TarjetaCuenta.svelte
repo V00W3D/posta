@@ -26,13 +26,13 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 
 	type Props = {
 		username: string;
-		nombre: string | null;
+		name: string | null;
 		foto_url: string | null;
 		bio: string | null;
 		insignia: string | null;
 		privada: boolean;
 		atributos: Array<{ clave: string; valor: string }>;
-		n_postas: number;
+		n_posts: number;
 		lado?: LadoTarjeta;
 		estilo?: string;
 		oncerrar: () => void;
@@ -40,13 +40,13 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 	};
 	let {
 		username,
-		nombre,
+		name,
 		foto_url,
 		bio,
 		insignia,
 		privada,
 		atributos,
-		n_postas,
+		n_posts,
 		lado = 'derecha',
 		estilo = '',
 		oncerrar,
@@ -54,7 +54,7 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 	}: Props = $props();
 
 	let visibles = $derived(atributosTarjeta(atributos));
-	let titulo = $derived(nombre?.trim() ? nombre : username);
+	let title = $derived(name?.trim() ? name : username);
 	let arrastre = $state(0);
 	let inicioToque: number | null = $state(null);
 
@@ -116,19 +116,19 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 	<div class="flex items-start justify-between gap-2 p-3 pb-0" style="max-height: {MAX_HOJA_TARJETA}dvh;">
 		<div class="flex min-w-0 items-center gap-2">
 			{#if foto_url && !privada}
-				<img src={foto_url} alt="Foto de {titulo}" class="h-10 w-10 shrink-0 rounded-full border border-ink-300 object-cover" loading="lazy" />
+				<img src={foto_url} alt="Foto de {title}" class="h-10 w-10 shrink-0 rounded-full border border-ink-300 object-cover" loading="lazy" />
 			{:else}
 				<span aria-hidden="true" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-paper">
-					{#if privada}<Icon nombre="Lock" />{:else}<Icon nombre="User" />{/if}
+					{#if privada}<Icon name="Lock" />{:else}<Icon name="User" />{/if}
 				</span>
 			{/if}
 			<div class="min-w-0">
-				{#if !privada}<p class="truncate text-body font-bold">{titulo}</p>{/if}
+				{#if !privada}<p class="truncate text-body font-bold">{title}</p>{/if}
 				<p class="truncate text-caption text-ink-700">@{username}</p>
 				{#if insignia && !privada}<p class="mt-0.5 inline-block rounded-full bg-ink-900 px-2 py-0.5 text-caption font-bold text-white">{insignia}</p>{/if}
 			</div>
 		</div>
-		<button type="button" aria-label="Cerrar tarjeta" class="cursor-pointer rounded px-2 py-1 font-bold" onclick={oncerrar}><Icon nombre="X" /></button>
+		<button type="button" aria-label="Cerrar tarjeta" class="cursor-pointer rounded px-2 py-1 font-bold" onclick={oncerrar}><Icon name="X" /></button>
 	</div>
 	{#if privada}
 		<p class="p-3 pt-2 text-body font-bold" role="status">Cuenta privada</p>
@@ -141,7 +141,7 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 				{/each}
 			</ul>
 		{/if}
-		<p class="px-3 pt-2 text-caption text-ink-700">{n_postas === 1 ? '1 posta publicada' : `${n_postas} postas publicadas`}</p>
+		<p class="px-3 pt-2 text-caption text-ink-700">{n_posts === 1 ? '1 posta publicada' : `${n_posts} postas publicadas`}</p>
 	{/if}
 	<button type="button" class="m-3 mb-1.5 cursor-pointer rounded-md bg-brand px-3 py-2 text-body font-bold text-white hover:brightness-110" onclick={onperfil}>Ver perfil</button>
 	<div class="mx-3 mb-3">

@@ -6,17 +6,17 @@
 // DEFINED: Bloque, Celda, Figura, Seccion, Subseccion.
 
 /** Ícono de marca: SVG oficial (Simple Icons, CC0) o distintivo tipográfico. */
-export type IconoMarca =
+export type IconBrand =
 	{ tipo: 'svg'; path: string; hex: string } | { tipo: 'texto'; texto: string };
 
 /** Celda de tabla: texto o texto con ícono identificatorio. */
-export type Celda = string | { texto: string; icono?: IconoMarca };
+export type Celda = string | { texto: string; icono?: IconBrand };
 
 export type Bloque =
 	| { tipo: 'parrafo'; texto: string }
 	| { tipo: 'lista'; items: string[] }
 	| { tipo: 'subtitulo'; texto: string }
-	| { tipo: 'tabla'; id: string; cabeza: string[]; filas: Celda[][]; leyenda: string }
+	| { tipo: 'tabla'; id: string; cabeza: string[]; rows: Celda[][]; leyenda: string }
 	| { tipo: 'figura'; id: string; svg: string; leyenda: string; fuente?: string }
 	| { tipo: 'captura'; id: string; src: string; leyenda: string; fuente?: string }
 	| { tipo: 'ref'; destino: string }
@@ -28,14 +28,14 @@ export type Bloque =
 export type Subseccion = {
 	id: string;
 	numero: string;
-	titulo: string;
+	title: string;
 	bloques: Bloque[];
 }
 
 export type Seccion = {
 	id: string;
 	numero: string;
-	titulo: string;
+	title: string;
 	bloques: Bloque[];
 	subsecciones?: Subseccion[];
 }

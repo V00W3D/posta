@@ -8,4 +8,4 @@
 
 <svelte:head><title>Normas de la comunidad — Posta</title></svelte:head>
 
-<DocLegal clave="normas" />
+<DocLegal key="normas" />

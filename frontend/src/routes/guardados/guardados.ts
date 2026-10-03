@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Filtrar por categoría, ordenar y recortar las que vencen.
 // MAIN OPERATION: filtrarGuardados + ordenarGuardados + vencenPronto.
 
-import { porVencer, type Post } from '$lib/domain/post';
+import { byExpiring, type Post } from '$lib/domain/post';
 
 export type OrdenGuardados = 'recientes' | 'vencen-pronto';
 
@@ -24,8 +24,8 @@ export const filtrarGuardados = (list: Post[], category: string): Post[] => {
 export const ordenarGuardados = (list: Post[], sort: OrdenGuardados): Post[] => {
 	if (sort !== 'vencen-pronto') return [...list];
 	return [...list].sort((a, b) => {
-		const pa = porVencer(a) ? 0 : 1;
-		const pb = porVencer(b) ? 0 : 1;
+		const pa = byExpiring(a) ? 0 : 1;
+		const pb = byExpiring(b) ? 0 : 1;
 		if (pa !== pb) return pa - pb;
 		if (!a.expires_at && !b.expires_at) return 0;
 		if (!a.expires_at) return 1;
@@ -36,7 +36,7 @@ export const ordenarGuardados = (list: Post[], sort: OrdenGuardados): Post[] => 
 
 /** Guardadas que vencen en menos de 3 días (columna CD "Vencen pronto"). */
 export const vencenPronto = (list: Post[]): Post[] => {
-	return list.filter((p) => porVencer(p));
+	return list.filter((p) => byExpiring(p));
 }
 
 /** Saca una quitada de la lista y devuelve su índice (-1 si no estaba). Puro y testeable. */

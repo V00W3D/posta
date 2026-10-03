@@ -1,10 +1,10 @@
 // TYPE: Functional
 // ROLE: Lógica pura de la pantalla /login (UI-03).
 // RESPONSIBILITY: Nombres de destino, cuenta regresiva y fecha de suspensión.
-// MAIN OPERATION: nombreDestino + formatearCuentaRegresiva + formatearFechaSuspension.
+// MAIN OPERATION: nameDestino + formatearCuentaRegresiva + formatearFechaSuspension.
 
 /** Nombre amable del destino de `?redirect=` para la línea contextual. */
-export const nombreDestino = (redirect: string | null): string | null => {
+export const nameDestino = (redirect: string | null): string | null => {
 	if (redirect === null || !redirect.startsWith('/') || redirect.startsWith('//')) return null;
 	const base = redirect.split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
 	const conocidos: Record<string, string> = {

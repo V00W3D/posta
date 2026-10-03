@@ -30,8 +30,8 @@
 	const mios = createResource(worldApi.misAtributos);
 	const miFoto = createResource(worldApi.miFoto);
 	const miBio = createResource(worldApi.miBio);
-	let filas: AtributoEdit[] = $state([]);
-	let foto: string = $state('');
+	let rows: AtributoEdit[] = $state([]);
+	let photo: string = $state('');
 	let bio: string = $state('');
 
 	// Propósito: clona lo del backend al abrir para editar sin mutar caché.
@@ -45,29 +45,29 @@
 	});
 	$effect(() => {
 		const miosData = mios.getData();
-		if (miosData) filas = miosData.map((a) => ({ ...a }));
+		if (miosData) rows = miosData.map((a) => ({ ...a }));
 	});
 	$effect(() => {
-		const fotoData = miFoto.getData();
-		if (fotoData) foto = fotoData.foto_url ?? '';
+		const photoData = miFoto.getData();
+		if (photoData) photo = photoData.foto_url ?? '';
 	});
 	$effect(() => {
 		const bioData = miBio.getData();
 		if (bioData) bio = bioData.bio ?? '';
 	});
-	let fotoVista = $derived(urlSegura(foto.trim()));
+	let photoVista = $derived(urlSegura(photo.trim()));
 	let bioLargo = $derived(bio.trim().length);
 
 	const agregar = () => {
-		if (filas.length >= MAX_ATRIBUTOS) {
+		if (rows.length >= MAX_ATRIBUTOS) {
 			toast.show('error', `Como mucho ${MAX_ATRIBUTOS} datos`);
 			return;
 		}
-		filas = [...filas, { clave: '', valor: '', visible: true }];
+		rows = [...rows, { clave: '', valor: '', visible: true }];
 	}
 
 	const quitar = (i: number) => {
-		filas = filas.filter((_, j) => j !== i);
+		rows = rows.filter((_, j) => j !== i);
 	}
 
 	const guardar = createAction((items: AtributoEdit[]) => worldApi.guardarAtributos(items), {
@@ -81,24 +81,24 @@
 
 	const enviar = (e: SubmitEvent) => {
 		e.preventDefault();
-		const malFoto = validateFoto(foto || undefined);
-		if (malFoto) {
-			toast.show('error', malFoto);
+		const malPhoto = validateFoto(photo || undefined);
+		if (malPhoto) {
+			toast.show('error', malPhoto);
 			return;
 		}
 		// Valida con el esquema compartido (misma regla y campo que la API).
 		try {
-			checkAttributeSet(filas);
+			checkAttributeSet(rows);
 		} catch (err) {
-			toast.show('error', isFieldError(err) ? `${err.campo}: ${err.message}` : 'Revisá tus datos');
+			toast.show('error', isFieldError(err) ? `${err.field}: ${err.message}` : 'Revisá tus datos');
 			return;
 		}
-		guardar.run(filas);
+		guardar.run(rows);
 	}
 
 	// Propósito: guarda solo la foto (PATCH /cuenta/foto); la tapa del cubo
 	// la dibuja. Si falla, la foto anterior queda intacta en el backend.
-	const guardarFoto = createAction((url: string) => worldApi.guardarFoto(url), {
+	const guardarPhoto = createAction((url: string) => worldApi.guardarFoto(url), {
 		ok: 'Tu foto quedó guardada',
 		fallback: caida('guardar tu foto'),
 		onDone: () => onguardado?.()
@@ -124,14 +124,14 @@
 			<div class="rounded-md border border-ink-300 p-2">
 				<Input
 					label="Mi foto (URL)"
-					bind:value={foto}
+					bind:value={photo}
 					maxlength={ACCOUNT_LIMITS.foto.max}
 					placeholder="https://…"
 					inputmode="url"
 				/>
-				{#if fotoVista}
+				{#if photoVista}
 					<img
-						src={fotoVista}
+						src={photoVista}
 						alt="Vista previa de tu foto"
 						class="mt-2 h-16 w-16 rounded-full border border-ink-300 object-cover"
 						loading="lazy"
@@ -140,17 +140,17 @@
 				<Button
 					variant="secondary"
 					onclick={() => {
-						const mal = validateFoto(foto || undefined);
+						const mal = validateFoto(photo || undefined);
 						if (mal) {
 							toast.show('error', mal);
 							return;
 						}
-						guardarFoto.run(foto.trim());
+						guardarPhoto.run(photo.trim());
 					}}
-					loading={guardarFoto.getPending()}
-					disabled={guardarFoto.getPending()}
+					loading={guardarPhoto.getPending()}
+					disabled={guardarPhoto.getPending()}
 				>
-					{guardarFoto.getPending() ? 'Guardando foto…' : 'Guardar foto'}
+					{guardarPhoto.getPending() ? 'Guardando foto…' : 'Guardar foto'}
 				</Button>
 			</div>
 			<div class="rounded-md border border-ink-300 p-2">
@@ -183,10 +183,10 @@
 				</div>
 			</div>
 			<p class="text-caption text-ink-600">
-				Contá lo que quieras mostrar en el mapa ({filas.length}/{MAX_ATRIBUTOS}). Lo
+				Contá lo que quieras mostrar en el mapa ({rows.length}/{MAX_ATRIBUTOS}). Lo
 				marcado como visible lo ve toda la gente.
 			</p>
-			{#each filas as f, i (i)}
+			{#each rows as f, i (i)}
 				<fieldset class="rounded-md border border-ink-300 p-2">
 					<legend class="px-1 text-caption font-bold text-ink-700">Dato {i + 1}</legend>
 					<div class="grid grid-cols-2 gap-2">
@@ -210,7 +210,7 @@
 				<p class="text-body text-ink-600">Todavía no cargaste ningún dato. Agregá el primero.</p>
 			{/each}
 			<div class="flex flex-wrap justify-between gap-2">
-				<Button variant="secondary" onclick={agregar} disabled={filas.length >= MAX_ATRIBUTOS}>
+				<Button variant="secondary" onclick={agregar} disabled={rows.length >= MAX_ATRIBUTOS}>
 					Agregar dato
 				</Button>
 				<div class="flex gap-2">

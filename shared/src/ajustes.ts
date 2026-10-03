@@ -110,10 +110,10 @@ export const checkSettingsPatch = (raw: unknown): Partial<Settings> => {
 }
 
 /** Fusiona fila ausente/parcial con defaults (ausente = defaults). */
-export const withDefaults = (valores: unknown): Settings => {
+export const withDefaults = (values: unknown): Settings => {
 	const base = structuredClone(SETTINGS_DEFAULT);
-	if (!valores || typeof valores !== 'object' || Array.isArray(valores)) return base;
-	const v = valores as Record<string, unknown>;
+	if (!values || typeof values !== 'object' || Array.isArray(values)) return base;
+	const v = values as Record<string, unknown>;
 	const out = { ...base, ...(v as Partial<Settings>) };
 	out.avisos = { ...base.avisos, ...((v.avisos as object) ?? {}) };
 	return out as Settings;

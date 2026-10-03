@@ -1,6 +1,6 @@
 <!--
   @component FilaRed
-  @description Fila de la lista de red: avatar 40 con insignia, nombre,
+  @description Fila de la lista de red: avatar 40 con insignia, name,
   @usuario y bio de una línea; botón de vínculo y menú ⋯ (cercano,
   silenciar, bloquear).
 -->
@@ -31,7 +31,7 @@
 
 	// Propósito: una sola acción de menú por vez; el error se avisa con toast
 	// y el menú se cierra igual. Si falla, la fila queda como estaba.
-	const accionar = async (fn: () => Promise<unknown>, ok: string, mal: string) => {
+	const actionar = async (fn: () => Promise<unknown>, ok: string, mal: string) => {
 		if (enviando) return;
 		enviando = true;
 		menu = false;
@@ -110,7 +110,7 @@
 						aria-expanded={menu}
 						onclick={() => (menu = !menu)}
 					>
-						<Icon nombre="Ellipsis" />
+						<Icon name="Ellipsis" />
 					</button>
 					{#if menu}
 						<div
@@ -122,7 +122,7 @@
 								role="menuitem"
 								class="block w-full cursor-pointer px-3 py-2 text-left text-body hover:bg-ink-100"
 								onclick={() =>
-									accionar(
+									actionar(
 										() => worldApi.marcarCercano(fila.username),
 										`${fila.username} es cercano.`,
 										caida('marcar como cercano.')
@@ -133,7 +133,7 @@
 								role="menuitem"
 								class="block w-full cursor-pointer px-3 py-2 text-left text-body hover:bg-ink-100"
 								onclick={() =>
-									accionar(
+									actionar(
 										() => worldApi.silenciarA(fila.username),
 										`Silenciaste a ${fila.username}.`,
 										caida('silenciar.')
@@ -144,7 +144,7 @@
 								role="menuitem"
 								class="block w-full cursor-pointer px-3 py-2 text-left text-body text-danger hover:bg-ink-100"
 								onclick={() =>
-									accionar(
+									actionar(
 										() => worldApi.bloquearA(fila.username),
 										`Bloqueaste a ${fila.username}.`,
 										caida('bloquear.')

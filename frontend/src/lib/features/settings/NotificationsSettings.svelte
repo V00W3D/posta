@@ -11,7 +11,7 @@
 	import { TIPOS_AVISO, patchAvisos, type MapaAvisos } from '$lib/features/settings/notifications-settings';
 
 	let avisos = $state<MapaAvisos | null>(null);
-	let cargando = $state(true);
+	let loading = $state(true);
 	let guardando = $state<string | null>(null);
 	let error = $state<string | null>(null);
 
@@ -22,22 +22,22 @@
 		} catch {
 			error = caida('cargar tus avisos. Reintentá.');
 		} finally {
-			cargando = false;
+			loading = false;
 		}
 	});
 
 	// Propósito: guarda el interruptor en el acto; si falla, vuelve atrás y avisa.
-	const alCambiar = async (clave: string, valor: boolean) => {
+	const alCambiar = async (key: string, valor: boolean) => {
 		if (!avisos || guardando) return;
-		const anterior = avisos[clave];
-		avisos = { ...avisos, [clave]: valor };
-		guardando = clave;
+		const anterior = avisos[key];
+		avisos = { ...avisos, [key]: valor };
+		guardando = key;
 		error = null;
 		try {
-			const r = await http.patch<{ avisos: MapaAvisos }>('/me/ajustes', patchAvisos(avisos, clave, valor));
+			const r = await http.patch<{ avisos: MapaAvisos }>('/me/ajustes', patchAvisos(avisos, key, valor));
 			avisos = r.avisos;
 		} catch {
-			avisos = { ...avisos, [clave]: anterior };
+			avisos = { ...avisos, [key]: anterior };
 			error = caida('guardar. Reintentá.');
 			toast.show('error', caida('guardar. Reintentá.'));
 		} finally {
@@ -48,7 +48,7 @@
 
 <section class="rounded-md border border-ink-300 bg-paper-raised p-5" aria-label="Avisos">
 	<h2 class="font-display text-lg font-bold text-ink-900">Avisos</h2>
-	{#if cargando}
+	{#if loading}
 		<p class="mt-1 text-body text-ink-600">Cargando tus avisos…</p>
 	{:else if avisos}
 		<table class="mt-3 w-full text-body">

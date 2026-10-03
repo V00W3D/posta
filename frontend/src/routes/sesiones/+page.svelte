@@ -17,14 +17,14 @@
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 
 	let sesiones = $state<SesionActiva[]>([]);
-	let cargando = $state(true);
+	let loading = $state(true);
 	let fallo = $state(false);
 	let cerrando = $state<string | null>(null);
 
 	// Propósito: lista propia con la actual marcada; sin sesión redirige a login.
 	// Si falla, muestra reintento sin romper el resto.
 	const cargar = async () => {
-		cargando = true;
+		loading = true;
 		fallo = false;
 		try {
 			sesiones = await sesionesApi.listar();
@@ -32,7 +32,7 @@
 			sesiones = [];
 			fallo = true;
 		} finally {
-			cargando = false;
+			loading = false;
 		}
 	}
 
@@ -107,11 +107,11 @@
 	</p>
 
 	<EstadoVista
-		cargando={cargando}
+		cargando={loading}
 		error={fallo ? 'No se pudieron cargar las sesiones.' : null}
 		vacio={sesiones.length === 0}
-		tituloVacio="Sin sesiones"
-		textoVacio="No hay sesiones abiertas."
+		titleVacio="Sin sesiones"
+		textVacio="No hay sesiones abiertas."
 		onreintentar={() => cargar()}
 	>
 		{#if sesiones.filter((s) => !s.actual).length > 0}

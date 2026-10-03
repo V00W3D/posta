@@ -32,6 +32,6 @@ export const urlMapaPara = (direccion: string | null): string | null => {
 
 // Propósito: una sola frase de contadores "42 postas · 318 seguidores · 120 seguidos".
 // Qué falla si: números ausentes. Efecto: 0, lo que el visor puede ver según contarRed.
-export const textoContadores = (posts: number | null, followers: number | null, following: number | null): string => {
+export const textContadores = (posts: number | null, followers: number | null, following: number | null): string => {
 	return `${posts ?? 0} postas · ${followers ?? 0} seguidores · ${following ?? 0} seguidos`;
 }

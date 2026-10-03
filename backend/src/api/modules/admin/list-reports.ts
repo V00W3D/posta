@@ -43,7 +43,7 @@ export const listReports = defineEndpoint(ListReportsContract, async (ctx, c) =>
 	// Admin guard ran before: without an admin this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const page = ctx.page as OffsetPage;
-	const { filas: rows, total } = await listReportRows(page.limit, page.offset, ctx.query['estado'] as string | undefined);
+	const { rows, total } = await listReportRows(page.limit, page.offset, ctx.query['estado'] as string | undefined);
 	// Same headers the legacy paginado() set: total plus whether more remains.
 	c.header('X-Total-Count', String(total));
 	c.header('X-Has-More', String(page.offset + page.limit < Number(total)));

@@ -49,6 +49,8 @@ export const visibleTo = (viewer: Viewer | string | null): SQL => {
 
 // Chequeo unitario para un recurso ya cargado (detalle, perfil, notificación).
 // recurso: { authorId, visibilidad, grupoId?, autorVisibilidad?, grupoVisibilidad?, esMiembro? }
+// WIRE: los campos del recurso (visibilidad, grupoId, autorVisibilidad,
+// grupoVisibilidad, esMiembro) y Viewer.rol replican columnas/contrato; se mantienen.
 export const canSee = async (
 	viewer: Viewer | string | null,
 	resource: {
@@ -135,33 +137,33 @@ export const isClose = async (viewerId: string, authorId: string): Promise<boole
 // Grupo privado: solo el nivel 'privado' pide solicitud al unirse; el resto
 // entra directo. Centraliza la comparación para que ningún módulo decida
 // por nivel de grupo por su cuenta (PRIV-02).
-export const isGroupPrivate = (visibilidad: string | null | undefined): boolean => {
-	return (visibilidad ?? 'publico') === 'privado';
+export const isGroupPrivate = (visibility: string | null | undefined): boolean => {
+	return (visibility ?? 'publico') === 'privado';
 }
 
 // Normaliza la visibilidad de grupo a 'publico'|'privado' (default publico).
 // Usar al crear/editar grupo en vez de comparar el nivel a mano (PRIV-02).
-export const normalizeGroupVisibility = (visibilidad: unknown): 'publico' | 'privado' => {
-	return visibilidad === 'privado' ? 'privado' : 'publico';
+export const normalizeGroupVisibility = (visibility: unknown): 'publico' | 'privado' => {
+	return visibility === 'privado' ? 'privado' : 'publico';
 }
 
 // Valida la visibilidad de grupo: solo 'publico'|'privado', resto es Error
 // (el llamador lo convierte a 400 con campo). Usar en vez de comparar a mano.
-export const validateGroupVisibility = (visibilidad: unknown): 'publico' | 'privado' => {
-	if (visibilidad !== 'publico' && visibilidad !== 'privado') throw new Error('visibilidad: publico o privado');
-	return visibilidad;
+export const validateGroupVisibility = (visibility: unknown): 'publico' | 'privado' => {
+	if (visibility !== 'publico' && visibility !== 'privado') throw new Error('visibilidad: publico o privado');
+	return visibility;
 }
 
 // Posta pública: solo 'publica' muestra título en la tarjeta de compartir
 // (POST-22) y es visible sin sesión. Centraliza la comparación (PRIV-02).
-export const isPublicPost = (visibilidad: string | null | undefined): boolean => {
-	return (visibilidad ?? 'publica') === 'publica';
+export const isPublicPost = (visibility: string | null | undefined): boolean => {
+	return (visibility ?? 'publica') === 'publica';
 }
 
 // Posta de grupo: el nivel 'grupo' exige publicar con grupo_id presente.
 // Centraliza la comparación para validar al crear/editar (PRIV-03).
-export const isGroupPost = (visibilidad: string | null | undefined): boolean => {
-	return visibilidad === 'grupo';
+export const isGroupPost = (visibility: string | null | undefined): boolean => {
+	return visibility === 'grupo';
 }
 
 // Perfil visible: publico siempre; seguidores solo seguidores/autor/admin; privado solo autor/admin.

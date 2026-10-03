@@ -12,18 +12,18 @@
 	 *              chip oscuro. Todo lo demás, color oficial siempre.
 	 */
 
-	import type { IconoMarca } from '$lib/features/carpeta/contenido/tipos';
+	import type { IconBrand } from '$lib/features/carpeta/contenido/tipos';
 
 	type Props = {
 		/** Ícono a renderizar. */
-		icono: IconoMarca;
+		icono: IconBrand;
 		/** Nombre para aria-label. */
-		nombre: string;
+		name: string;
 		/** Tamaño en px. */
 		size?: number;
 	};
 
-	let { icono, nombre, size = 20 }: Props = $props();
+	let { icono, name, size = 20 }: Props = $props();
 
 	const TINTA = new Set(['000000']);
 	const CHIP_OSCURO = new Set(['00FF74', 'FFD21E', '24C8D8', '7EBC6F']);
@@ -47,7 +47,7 @@
 
 {#if icono.tipo === 'svg'}
 	<span class:chip={modo === 'chip'}>
-		<svg width={size} height={size} viewBox="0 0 24 24" role="img" aria-label={nombre} {fill}>
+		<svg width={size} height={size} viewBox="0 0 24 24" role="img" aria-label={name} {fill}>
 			<path d={icono.path} />
 		</svg>
 	</span>

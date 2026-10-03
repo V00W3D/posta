@@ -4,8 +4,8 @@
 // MAIN OPERATION: repartirPegado, codigoCompleto, formatoTiempo — puras.
 
 /** Reparte un pegado en 6 celdas; null si no trae 6 dígitos. */
-export const repartirPegado = (texto: string): string[] | null => {
-	const t = texto.replace(/\D/g, '').slice(0, 6);
+export const repartirPegado = (text: string): string[] | null => {
+	const t = text.replace(/\D/g, '').slice(0, 6);
 	return t.length === 6 ? t.split('') : null;
 }
 

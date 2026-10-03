@@ -6,34 +6,34 @@ import { GLOSARIO } from './glosario';
 export const SECCION_ANEXOS: Seccion = {
 	id: 'anexos',
 	numero: '10',
-	titulo: 'Anexos',
+	title: 'Anexos',
 	bloques: [],
 	subsecciones: [
 		{
 			id: 'anexo-glosario',
 			numero: 'A',
-			titulo: 'Glosario',
+			title: 'Glosario',
 			bloques: [
 				{
 					tipo: 'tabla',
 					id: 'glosario-anexo',
 					cabeza: ['Término', 'Definición'],
 					leyenda: 'Glosario único del documento.',
-					filas: GLOSARIO.map((g) => [g.termino, g.definicion])
+					rows: GLOSARIO.map((g) => [g.termino, g.definicion])
 				}
 			]
 		},
 		{
 			id: 'anexo-api',
 			numero: 'B',
-			titulo: 'API: endpoints, acceso y códigos',
+			title: 'API: endpoints, acceso y códigos',
 			bloques: [
 				{
 					tipo: 'tabla',
 					id: 'contrato-api',
 					cabeza: ['Método', 'Ruta', 'Acceso', 'Éxito', 'Errores'],
 					leyenda: 'Contrato vigente de la API.',
-					filas: [
+					rows: [
 											['POST', '/auth/register', 'Público', '201 + {user_id}', '400, 409, 429'],
 						['POST', '/auth/login', 'Público', '200 + {user_id, username, tipo_cuenta, rol} + cookie posta_sid', '401, 429'],
 						['POST', '/auth/logout', 'Público', '200 (idempotente, borra cookie)', '—'],
@@ -115,7 +115,7 @@ export const SECCION_ANEXOS: Seccion = {
 		{
 			id: 'anexo-modelo',
 			numero: 'C',
-			titulo: 'Modelo de datos',
+			title: 'Modelo de datos',
 			bloques: [
 				{
 					tipo: 'parrafo',
@@ -166,7 +166,7 @@ export const SECCION_ANEXOS: Seccion = {
 		{
 			id: 'anexo-repo',
 			numero: 'D',
-			titulo: 'Estructura del repositorio',
+			title: 'Estructura del repositorio',
 			bloques: [
 				{
 					tipo: 'codigo',
@@ -179,7 +179,7 @@ export const SECCION_ANEXOS: Seccion = {
 		{
 			id: 'anexo-instalacion',
 			numero: 'E',
-			titulo: 'Instalación y puesta en marcha',
+			title: 'Instalación y puesta en marcha',
 			bloques: [
 				{
 					tipo: 'codigo',
@@ -197,7 +197,7 @@ export const SECCION_ANEXOS: Seccion = {
 		{
 			id: 'anexo-capturas',
 			numero: 'F',
-			titulo: 'Capturas de la aplicación',
+			title: 'Capturas de la aplicación',
 			bloques: [
 				{
 					tipo: 'parrafo',
@@ -237,7 +237,7 @@ export const SECCION_ANEXOS: Seccion = {
 		{
 			id: 'anexo-atribuciones',
 			numero: 'G',
-			titulo: 'Atribuciones',
+			title: 'Atribuciones',
 			bloques: [
 				{
 					tipo: 'lista',

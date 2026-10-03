@@ -16,7 +16,7 @@
 	import { geometriaCaja } from '$lib/features/world/dibujo';
 	import { areaClicCubo, dibujarCubo, opacidadCubo } from '$lib/features/world/cubo';
 	import { crearEstadoFotos } from '$lib/features/world/photoCache';
-	import { etiquetaCaja, lodDe, canShowPhoto } from '$lib/features/world/caja';
+	import { labelCaja, lodDe, canShowPhoto } from '$lib/features/world/caja';
 	import { entradasListaAccesible, vecinoEnDireccion, type Direccion } from '$lib/features/world/tecladoMapa';
 	import { DETALLE, THEME } from '$lib/design-system/tokens';
 	import { DURACIONES_MS, MAPA_MOV, quiereMovimientoReducido } from '$lib/design-system/movimiento';
@@ -58,7 +58,7 @@
 		onvista
 	}: Props = $props();
 
-	let lienzo: HTMLCanvasElement | undefined = $state();
+	let canvas: HTMLCanvasElement | undefined = $state();
 	let marco: HTMLDivElement | undefined = $state();
 	const PERIODO = MANZANA * 8;
 	const VEL_X = MANZANA * 0.25;
@@ -86,7 +86,7 @@
 	// Carga por rectángulo visible: debounce + abort + caché por chunk.
 	let cacheZonas = new Map<string, Parcela[]>();
 	let extraZonas = $state<Parcela[]>([]);
-	let cargandoZona = $state(false);
+	let loadingZona = $state(false);
 	let errorZona: string | null = $state(null);
 	let debounceId: ReturnType<typeof setTimeout> | undefined;
 	let abortZonas: AbortController | null = null;
@@ -101,7 +101,7 @@
 	const fotos = new Map<string, HTMLImageElement>();
 	const fotoDe = (username: string, url: string | null | undefined, privada = false): HTMLImageElement | null => {
 		if (privada || !url) return null;
-		if (!canShowPhoto({ username, n_postas: 0 }, lodDe(zoom), url)) return null;
+		if (!canShowPhoto({ username, n_posts: 0 }, lodDe(zoom), url)) return null;
 		if (!estadoFotos.puedePedir(username)) return null;
 		const vieja = fotos.get(username);
 		if (vieja) {
@@ -227,7 +227,7 @@
 	// Propósito: un redraw por cambio; a zoom lejano cajas sin foto ni texto.
 	// Qué falla si: dibuja oculta y gasta batería. Efecto: pinta ventana visible.
 	const dibujar = () => {
-		const cv = lienzo;
+		const cv = canvas;
 		if (!cv) return;
 		if (document.visibilityState === 'hidden') return;
 		const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -310,7 +310,7 @@
 					username: pl.username,
 					tipo: pl.tipo,
 					tipo_cuenta: pl.tipo_cuenta,
-					n_postas: pl.n_postas,
+					n_posts: pl.n_posts,
 					privada: pl.privada,
 					nombre: pl.nombre,
 					foto_url: pl.foto_url
@@ -320,7 +320,7 @@
 					elev: extra,
 					seleccionado: sel === true,
 					opacidad: opacidadCubo(buscaActiva, ok),
-					foto: img,
+					photo: img,
 					zoom,
 					simple: orden.length > 150
 				}
@@ -361,7 +361,7 @@
 			abortZonas?.abort();
 			const ctrl = new AbortController();
 			abortZonas = ctrl;
-			cargandoZona = true;
+			loadingZona = true;
 			errorZona = null;
 			try {
 				const { parcelas: todas, abortada } = await cargarRect(
@@ -377,13 +377,13 @@
 			} catch {
 				if (!ctrl.signal.aborted) errorZona = caida('cargar esta zona.');
 			} finally {
-				if (!ctrl.signal.aborted) cargandoZona = false;
+				if (!ctrl.signal.aborted) loadingZona = false;
 			}
 		}, DEBOUNCE_MS);
 	}
 
 	const cvTamRect = () => {
-		const r = lienzo?.getBoundingClientRect();
+		const r = canvas?.getBoundingClientRect();
 		if (!r) return null;
 		return rectVisible(cam, zoom, Math.max(300, r.width), Math.max(240, r.height));
 	}
@@ -420,13 +420,13 @@
 		}
 		const desde = { ...cam };
 		const t0 = performance.now();
-		const paso = (ahora: number) => {
+		const step = (ahora: number) => {
 			const t = Math.min(1, (ahora - t0) / DURACIONES_MS.vueloMapa);
 			const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 			cam = { x: desde.x + (destino.x - desde.x) * e, y: desde.y + (destino.y - desde.y) * e };
-			if (t < 1) id = requestAnimationFrame(paso);
+			if (t < 1) id = requestAnimationFrame(step);
 		};
-		let id = requestAnimationFrame(paso);
+		let id = requestAnimationFrame(step);
 		return () => cancelAnimationFrame(id);
 	});
 
@@ -447,14 +447,14 @@
 			elev = hayHover ? ELEV_MAX : 0;
 			return;
 		}
-		const paso = (t0: number, desde: number, meta: number) => (ahora: number) => {
+		const step = (t0: number, desde: number, meta: number) => (ahora: number) => {
 			const t = Math.min(1, (ahora - t0) / 200);
 			const ease = 1 - Math.pow(1 - t, 3);
 			elev = desde + (meta - desde) * ease;
-			if (t < 1) animId = requestAnimationFrame(paso(t0, desde, meta));
+			if (t < 1) animId = requestAnimationFrame(step(t0, desde, meta));
 			else elev = meta;
 		};
-		animId = requestAnimationFrame((ahora) => paso(ahora, elev, hayHover ? ELEV_MAX : 0)(ahora));
+		animId = requestAnimationFrame((ahora) => step(ahora, elev, hayHover ? ELEV_MAX : 0)(ahora));
 	}
 
 	let derivaId = 0;
@@ -473,8 +473,8 @@
 	}
 
 	onMount(() => {
-		const quitarRueda = () => lienzo?.removeEventListener('wheel', alRueda);
-		if (lienzo && explorable && !deriva) lienzo.addEventListener('wheel', alRueda, { passive: false });
+		const quitarRueda = () => canvas?.removeEventListener('wheel', alRueda);
+		if (canvas && explorable && !deriva) canvas.addEventListener('wheel', alRueda, { passive: false });
 		pedirZonas();
 		const alVolver = () => {
 			if (document.visibilityState === 'visible') {
@@ -487,8 +487,8 @@
 		// DIS-08: atajos de teclado +/−/0 del mapa (el listener vive acá
 		// porque zoom y cam son estado local del canvas).
 		const alZoomTeclado = (e: Event) => {
-			if (!explorable || !lienzo) return;
-			const r = lienzo.getBoundingClientRect();
+			if (!explorable || !canvas) return;
+			const r = canvas.getBoundingClientRect();
 			const cx = r.width / 2;
 			const cy = r.height / 2;
 			const d = (e as CustomEvent<number>).detail ?? 0;
@@ -534,7 +534,7 @@
 	});
 
 	const alClick = (e: MouseEvent) => {
-		if (!explorable || !lienzo) return;
+		if (!explorable || !canvas) return;
 		if (largoDisparo) {
 			largoDisparo = false;
 			return;
@@ -544,14 +544,14 @@
 		// Qué falla si: el segundo tap también selecciona. Efecto: zoom y sin selección.
 		if (esDobleToque(ultimoToque, ahora)) {
 			ultimoToque = null;
-			const r = lienzo.getBoundingClientRect();
+			const r = canvas.getBoundingClientRect();
 			applyZoomLocal(ahora.x - r.left, ahora.y - r.top, FACTOR_DOBLE_TOQUE);
 			return;
 		}
 		ultimoToque = ahora;
 		const mov = Math.hypot(e.clientX - inicioGesto.x, e.clientY - inicioGesto.y);
 		if (mov > 6) return;
-		const rc = lienzo.getBoundingClientRect();
+		const rc = canvas.getBoundingClientRect();
 		const u = golpear(cajas, e.clientX - rc.left, e.clientY - rc.top);
 		if (u) {
 			elegido = u;
@@ -563,9 +563,9 @@
 	}
 
 	const alContexto = (e: MouseEvent) => {
-		if (!explorable || !lienzo) return;
+		if (!explorable || !canvas) return;
 		e.preventDefault();
-		const r = lienzo.getBoundingClientRect();
+		const r = canvas.getBoundingClientRect();
 		const u = golpear(cajas, e.clientX - r.left, e.clientY - r.top);
 		menu = u ? { x: e.clientX - r.left, y: e.clientY - r.top, username: u } : null;
 	}
@@ -592,15 +592,15 @@
 		arrastrando = true;
 		ultimo = { x: e.clientX, y: e.clientY };
 		inicioGesto = { x: e.clientX, y: e.clientY };
-		(lienzo as HTMLCanvasElement).setPointerCapture(e.pointerId);
+		(canvas as HTMLCanvasElement).setPointerCapture(e.pointerId);
 		// Propósito: mantener presionado equivale a click derecho (celular sin ese botón).
 		// Qué falla si: se dispara tras mover. Efecto: visita directa al perfil.
 		clearTimeout(largoId);
 		const sx = e.clientX;
 		const sy = e.clientY;
 		largoId = setTimeout(() => {
-			if (!lienzo) return;
-			const r = lienzo.getBoundingClientRect();
+			if (!canvas) return;
+			const r = canvas.getBoundingClientRect();
 			const u = golpear(cajas, sx - r.left, sy - r.top);
 			if (u && Math.hypot(sx - inicioGesto.x, sy - inicioGesto.y) < 10) {
 				largoDisparo = true;
@@ -611,10 +611,10 @@
 	}
 	const alMove = (e: PointerEvent) => {
 		if (punteros.has(e.pointerId)) punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
-		if (punteros.size === 2 && lienzo) {
+		if (punteros.size === 2 && canvas) {
 			const [a, b] = [...punteros.values()];
 			const d = Math.hypot(a.x - b.x, a.y - b.y);
-			const r = lienzo.getBoundingClientRect();
+			const r = canvas.getBoundingClientRect();
 			if (pellizcoVale(pellizcoDist, d)) {
 				applyZoomLocal((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, factorPellizco(pellizcoDist, d));
 				pellizcoDist = d;
@@ -632,10 +632,10 @@
 			ultimo = { x: e.clientX, y: e.clientY };
 			return;
 		}
-		if (!explorable || !lienzo) return;
-		const r = lienzo.getBoundingClientRect();
+		if (!explorable || !canvas) return;
+		const r = canvas.getBoundingClientRect();
 		const u = golpear(cajas, e.clientX - r.left, e.clientY - r.top);
-		lienzo.style.cursor = u ? 'pointer' : '';
+		canvas.style.cursor = u ? 'pointer' : '';
 		if (u !== hover) {
 			hover = u;
 			animarElev(u !== null);
@@ -649,14 +649,14 @@
 		// Inercia: decae con MAPA_MOV.friccion hasta frenar (<0.002); ver avanzarInercia.
 		if (explorable && !deriva && !quiereMovimientoReducido() && (Math.abs(vel.x) > 0.002 || Math.abs(vel.y) > 0.002)) {
 			cancelAnimationFrame(inerciaId);
-			const paso = () => {
+			const step = () => {
 				const r = avanzarInercia(cam, vel, MAPA_MOV.friccion, false);
 				vel = r.vel;
 				cam = r.cam;
 				if (!r.activa) return;
-				inerciaId = requestAnimationFrame(paso);
+				inerciaId = requestAnimationFrame(step);
 			};
-			inerciaId = requestAnimationFrame(paso);
+			inerciaId = requestAnimationFrame(step);
 		} else vel = { x: 0, y: 0 };
 	}
 
@@ -695,18 +695,18 @@
 			}
 			return;
 		} else if (e.key === '+' || e.key === '=') {
-			const r = lienzo?.getBoundingClientRect();
+			const r = canvas?.getBoundingClientRect();
 			applyZoomLocal((r?.width ?? 300) / 2, (r?.height ?? 240) / 2, 1.15);
 			e.preventDefault();
 		} else if (e.key === '-') {
-			const r = lienzo?.getBoundingClientRect();
+			const r = canvas?.getBoundingClientRect();
 			applyZoomLocal((r?.width ?? 300) / 2, (r?.height ?? 240) / 2, 1 / 1.15);
 			e.preventDefault();
 		}
 	}
 
 	const applyZoomLocal = (cursorX: number, cursorY: number, factor: number) => {
-		const r = lienzo?.getBoundingClientRect();
+		const r = canvas?.getBoundingClientRect();
 		const W = r?.width ?? 300;
 		const H = r?.height ?? 240;
 		const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -723,20 +723,20 @@
 		const desde = zoom;
 		const camDesde = cam;
 		const t0 = performance.now();
-		const paso = (ahora: number) => {
+		const step = (ahora: number) => {
 			const t = Math.min(1, (ahora - t0) / DURACIONES_MS.zoomMapa);
 			const z = desde + (res.zoom - desde) * t;
 			zoom = z;
 			const inv = applyZoom(camDesde, desde, cursorX, cursorY, W, H, z / desde);
 			cam = inv.cam;
-			if (t < 1) requestAnimationFrame(paso);
+			if (t < 1) requestAnimationFrame(step);
 		};
-		requestAnimationFrame(paso);
+		requestAnimationFrame(step);
 	}
 	const alRueda = (e: WheelEvent) => {
 		if (!explorable || deriva) return;
 		e.preventDefault();
-		const r = lienzo?.getBoundingClientRect();
+		const r = canvas?.getBoundingClientRect();
 		if (!r) return;
 		zoomPendiente = {
 			cursorX: e.clientX - r.left,
@@ -764,7 +764,7 @@
 	aria-hidden={explorable ? undefined : 'true'}
 >
 	<canvas
-		bind:this={lienzo}
+		bind:this={canvas}
 		class="block h-full w-full touch-none {explorable ? 'cursor-grab active:cursor-grabbing' : ''}"
 		tabindex={explorable ? 0 : -1}
 		role={explorable ? 'application' : 'img'}
@@ -786,11 +786,11 @@
 			? (() => {
 					const pl = vistas.find((v) => v.username === seleccion);
 					return pl
-						? etiquetaCaja({
+						? labelCaja({
 								username: pl.username,
 								tipo: pl.tipo,
 								tipo_cuenta: pl.tipo_cuenta,
-								n_postas: pl.n_postas,
+								n_posts: pl.n_posts,
 								privada: pl.privada ?? false
 							})
 						: `Caja seleccionada: ${seleccion}`;
@@ -826,9 +826,9 @@
 			</div>
 		</div>
 	{/if}
-	{#if cargandoZona}
+	{#if loadingZona}
 		<div class="pointer-events-none absolute inset-x-0 top-6 mx-auto w-64" role="status" aria-busy="true">
-			<EstadoVista cargando={true} error={null} vacio={false} tituloVacio="" textoVacio="">
+			<EstadoVista cargando={true} error={null} vacio={false} titleVacio="" textVacio="">
 				<span></span>
 			</EstadoVista>
 		</div>
@@ -841,7 +841,7 @@
 			</button>
 		</div>
 	{/if}
-	{#if vistas.length === 0 && !cargandoZona && !errorZona}		<p
+	{#if vistas.length === 0 && !loadingZona && !errorZona}		<p
 			class="pointer-events-none absolute inset-x-0 top-6 text-center text-caption font-semibold text-ink-700"
 		>
 			La ciudad recién se está trazando: los terrenos aparecen solos al registrarse.

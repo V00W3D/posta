@@ -16,13 +16,13 @@
 
 	let { onconteo }: Props = $props();
 	let pendientes = $state<string[]>([]);
-	let cargando = $state(true);
+	let loading = $state(true);
 	let fallo = $state(false);
 
 	// Propósito: trae las pendientes; al resolver una se quita de la lista y
 	// se avisa el total nuevo. Si falla, se ofrece reintentar.
 	const cargar = async () => {
-		cargando = true;
+		loading = true;
 		fallo = false;
 		try {
 			const r = await worldApi.misSolicitudes();
@@ -31,7 +31,7 @@
 		} catch {
 			fallo = true;
 		} finally {
-			cargando = false;
+			loading = false;
 		}
 	}
 
@@ -44,11 +44,11 @@
 </script>
 
 <EstadoVista
-	{cargando}
+	cargando={loading}
 	error={fallo ? 'No se pudieron cargar las solicitudes.' : null}
 	vacio={pendientes.length === 0}
-	tituloVacio="Sin solicitudes"
-	textoVacio="Todavía no tenés solicitudes."
+	titleVacio="Sin solicitudes"
+	textVacio="Todavía no tenés solicitudes."
 	onreintentar={() => cargar()}
 >
 	<ul class="flex flex-col gap-2">
