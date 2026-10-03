@@ -4318,16 +4318,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [GRUP-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # GRUP-04 — Unirse a un grupo o solicitar ingreso
@@ -4369,10 +4369,14 @@ En un grupo público se ingresa directo; en uno privado se envía una solicitud 
   - Sin permiso: 403
 - **Postcondiciones:** Miembro activo o solicitud cerrada
 
+## Enmienda 2026-10-03
+
+Rutas reales (prefijo `/grupos`): `POST /grupos/:slug/miembros` (unirse), `POST /grupos/:slug/solicitar`, `POST /grupos/:slug/aceptar`.
+
 ## Criterios de aceptación
 
-- [ ] **CA-GRUP-04-01** · Test: grupo público admite directo; privado deja pendiente. (CU-GRUP-04-01)
-- [ ] **CA-GRUP-04-02** · Test: aceptar crea el miembro. (CU-GRUP-04-02)
+- [x] **CA-GRUP-04-01** · Test: grupo público admite directo; privado deja pendiente. (CU-GRUP-04-01) — Evidencia: 201 activo vs 201 solicitud.
+- [x] **CA-GRUP-04-02** · Test: aceptar crea el miembro. (CU-GRUP-04-02) — Evidencia: aceptar 200 → miembro activo.
 
 <!-- CARD-END id=GRUP-04 -->
 
