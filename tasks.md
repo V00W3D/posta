@@ -915,16 +915,16 @@ tipo: servicio
 alcance: TFI
 horas: 1
 depende_de: [FUND-03, FUND-17]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # FUND-04 — Handler único de rutas
@@ -958,8 +958,8 @@ Función que envuelve cada ruta: valida parámetros de ruta, query y body con es
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-04-01** · Test: `:id` mal formado da 404 y query inválida da 400 con el campo. (CU-FUND-04-01)
-- [ ] **CA-FUND-04-02** · Un chequeo de CI falla si `c.req.query` aparece fuera del handler. (CU-FUND-04-01)
+- [x] **CA-FUND-04-01** · Test: `:id` mal formado da 404 y query inválida da 400 con el campo. (CU-FUND-04-01) — Evidencia: /postas/abc→404, /feed?limit=xyz→400 field limit, POST /register {}→400 field username.
+- [x] **CA-FUND-04-02** · Un chequeo de CI falla si `c.req.query` aparece fuera del handler. (CU-FUND-04-01) — Evidencia: ci-greps.sh líneas 18/24 en verde (excepciones mount.ts y posts/common.ts).
 
 <!-- CARD-END id=FUND-04 -->
 
