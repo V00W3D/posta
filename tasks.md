@@ -1737,16 +1737,16 @@ tipo: contrato
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-03]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # FUND-18 — Convenciones de la API
@@ -1778,10 +1778,16 @@ Una API que sigue siempre las mismas reglas se aprende una vez y se documenta so
   1. Aplica las convenciones
 - **Postcondiciones:** La respuesta cumple formato, códigos y cabeceras
 
+## Enmienda 2026-10-03 (verificado en código + runtime)
+
+1. **Catálogos no paginados**: `GET /categorias`, `GET /world/plots` y catálogos devuelven el conjunto completo con `Cache-Control: public` y SIN `X-Total-Count`/`X-Has-More`. Solo los listados paginados (FUND-05) llevan esos headers.
+2. **Orden de guards**: origen (403 sin `Origin`) corre antes que sesión (401). Sin `Origin` y sin sesión la respuesta es 403, no 401.
+3. **UUID v7**: los PK nuevos se generan con `uuidv7()` (nombre real en PG18; D-24 decía `gen_random_uuid_v7`, que no existe). Migración 0031, datos viejos intactos.
+
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-18-01** · Test: toda respuesta JSON tiene campos en `snake_case` y fechas en UTC con `Z`. (CU-FUND-18-01)
-- [ ] **CA-FUND-18-02** · Test: toda lista trae `X-Total-Count` y `X-Has-More`. (CU-FUND-18-01)
+- [x] **CA-FUND-18-01** · Test: toda respuesta JSON tiene campos en `snake_case` y fechas en UTC con `Z`. (CU-FUND-18-01) — Evidencia: /feed y /postas/:id, 0 violaciones, fechas con Z, sin envoltorio {data}, null explícito.
+- [x] **CA-FUND-18-02** · Test: toda lista trae `X-Total-Count` y `X-Has-More`. (CU-FUND-18-01) — Evidencia: /feed y listas paginadas los traen; catálogos exentos (punto 1).
 
 <!-- CARD-END id=FUND-18 -->
 

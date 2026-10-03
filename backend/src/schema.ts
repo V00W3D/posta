@@ -31,7 +31,7 @@ import { sql } from 'drizzle-orm';
  * Roles de cuenta (admin, user).
  */
 export const roles = pgTable('roles', {
-	id: uuid('id').primaryKey().defaultRandom(),
+	id: uuid('id').primaryKey().default(sql`uuidv7()`),
 	name: text('name').notNull().unique(),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
@@ -40,7 +40,7 @@ export const roles = pgTable('roles', {
  * Sexos del catálogo base.
  */
 export const sexes = pgTable('sexes', {
-	id: uuid('id').primaryKey().defaultRandom(),
+	id: uuid('id').primaryKey().default(sql`uuidv7()`),
 	name: text('name').notNull().unique(),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
@@ -51,7 +51,7 @@ export const sexes = pgTable('sexes', {
  * Categorías de postas (slug, etiquetas ES/EN, acento, icono, orden, activa).
  */
 export const categories = pgTable('categorias', {
-	id: uuid('id').primaryKey().defaultRandom(),
+	id: uuid('id').primaryKey().default(sql`uuidv7()`),
 	slug: text('slug').notNull().unique(),
 	labelEs: text('label_es').notNull(),
 	labelEn: text('label_en').notNull(),
@@ -66,7 +66,7 @@ export const categories = pgTable('categorias', {
  * Zonas con polígono para verificación geográfica.
  */
 export const zones = pgTable('zones', {
-	id: uuid('id').primaryKey().defaultRandom(),
+	id: uuid('id').primaryKey().default(sql`uuidv7()`),
 	code: text('code').notNull().unique(),
 	name: text('name').notNull().unique(),
 	kind: text('kind').notNull().default('ciudad'),
@@ -84,7 +84,7 @@ export const zones = pgTable('zones', {
  * Usuarios (credenciales con hash, perfil, visibilidad, baja y suspensión).
  */
 export const users = pgTable('users', {
-	id: uuid('id').primaryKey().defaultRandom(),
+	id: uuid('id').primaryKey().default(sql`uuidv7()`),
 	username: text('username').notNull().unique(),
 	passHash: text('pass_hash').notNull(),
 	email: text('email').notNull().unique(),
@@ -122,7 +122,7 @@ export const users = pgTable('users', {
  * Nombres del usuario por partes (first/additional/last con posición).
  */
 export const userNames = pgTable('user_names', {
-	id: uuid('id').primaryKey().defaultRandom(),
+	id: uuid('id').primaryKey().default(sql`uuidv7()`),
 	userId: uuid('user_id')
 		.notNull()
 		.references(() => users.id, { onDelete: 'cascade' }),
@@ -137,7 +137,7 @@ export const userNames = pgTable('user_names', {
 export const userAttributes = pgTable(
 	'user_atributos',
 	{
-		id: uuid('id').primaryKey().defaultRandom(),
+		id: uuid('id').primaryKey().default(sql`uuidv7()`),
 		userId: uuid('user_id')
 			.notNull()
 			.references(() => users.id, { onDelete: 'cascade' }),
@@ -159,7 +159,7 @@ export const userAttributes = pgTable(
 export const tokens = pgTable(
 	'tokens',
 	{
-		id: uuid('id').primaryKey().defaultRandom(),
+		id: uuid('id').primaryKey().default(sql`uuidv7()`),
 		userId: uuid('user_id')
 			.notNull()
 			.references(() => users.id, { onDelete: 'cascade' }),
@@ -192,7 +192,7 @@ export const tokens = pgTable(
 export const posts = pgTable(
 	'postas',
 	{
-		id: uuid('id').primaryKey().defaultRandom(),
+		id: uuid('id').primaryKey().default(sql`uuidv7()`),
 		authorId: uuid('author_id')
 			.notNull()
 			.references(() => users.id, { onDelete: 'cascade' }),
@@ -231,7 +231,7 @@ export const posts = pgTable(
  * Renglones de la posta (attribute/location/date/image con posición).
  */
 export const postItems = pgTable('posta_items', {
-	id: uuid('id').primaryKey().defaultRandom(),
+	id: uuid('id').primaryKey().default(sql`uuidv7()`),
 	postId: uuid('posta_id')
 		.notNull()
 		.references(() => posts.id, { onDelete: 'cascade' }),
@@ -246,7 +246,7 @@ export const postItems = pgTable('posta_items', {
  * Mensajes de posta, directos y grupos en tabla única (por contexto_tipo+contexto_id).
  */
 export const postMessages = pgTable('mensajes', {
-	id: uuid('id').primaryKey().defaultRandom(),
+	id: uuid('id').primaryKey().default(sql`uuidv7()`),
 	contextType: text('contexto_tipo').notNull().default('posta'),
 	contextId: uuid('contexto_id').notNull(),
 	authorId: uuid('author_id')
@@ -268,7 +268,7 @@ export const postMessages = pgTable('mensajes', {
 export const conversations = pgTable(
 	'conversaciones',
 	{
-		id: uuid('id').primaryKey().defaultRandom(),
+		id: uuid('id').primaryKey().default(sql`uuidv7()`),
 		aId: uuid('a_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
 		bId: uuid('b_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
 		lastMessageAt: timestamp('ultimo_mensaje_at', { withTimezone: true }).notNull().defaultNow(),
@@ -318,7 +318,7 @@ export type InteractionType = string;
 export const postInteractions = pgTable(
 	'posta_interacciones',
 	{
-		id: uuid('id').primaryKey().defaultRandom(),
+		id: uuid('id').primaryKey().default(sql`uuidv7()`),
 		postId: uuid('posta_id')
 			.notNull()
 			.references(() => posts.id, { onDelete: 'cascade' }),
@@ -338,7 +338,7 @@ export const postInteractions = pgTable(
 export const postReports = pgTable(
 	'posta_reportes',
 	{
-		id: uuid('id').primaryKey().defaultRandom(),
+		id: uuid('id').primaryKey().default(sql`uuidv7()`),
 		postId: uuid('posta_id')
 			.notNull()
 			.references(() => posts.id, { onDelete: 'cascade' }),
@@ -363,7 +363,7 @@ export const postReports = pgTable(
 export const reports = pgTable(
 	'reportes',
 	{
-		id: uuid('id').primaryKey().defaultRandom(),
+		id: uuid('id').primaryKey().default(sql`uuidv7()`),
 		objectType: text('objeto_tipo').notNull(),
 		objectId: uuid('objeto_id').notNull(),
 		reporterId: uuid('reporter_id')
@@ -389,7 +389,7 @@ export const reports = pgTable(
 export const postViews = pgTable(
 	'posta_vistas',
 	{
-		id: uuid('id').primaryKey().defaultRandom(),
+		id: uuid('id').primaryKey().default(sql`uuidv7()`),
 		postId: uuid('posta_id')
 			.notNull()
 			.references(() => posts.id, { onDelete: 'cascade' }),
@@ -403,7 +403,7 @@ export const postViews = pgTable(
  * Plantillas de renglones por categoría (esquema JSON).
  */
 export const templates = pgTable('plantillas', {
-	id: uuid('id').primaryKey().defaultRandom(),
+	id: uuid('id').primaryKey().default(sql`uuidv7()`),
 	categoryId: uuid('categoria_id')
 		.notNull()
 		.unique()
@@ -420,7 +420,7 @@ export const templates = pgTable('plantillas', {
 export const plots = pgTable(
 	'parcelas',
 	{
-		id: uuid('id').primaryKey().defaultRandom(),
+		id: uuid('id').primaryKey().default(sql`uuidv7()`),
 		x: integer('x').notNull(),
 		y: integer('y').notNull(),
 		occupantType: text('ocupante_tipo').notNull().default('usuario'),
@@ -458,7 +458,7 @@ export const citySeq = pgTable('ciudad_seq', {
 export const groups = pgTable(
 	'grupos',
 	{
-		id: uuid('id').primaryKey().defaultRandom(),
+		id: uuid('id').primaryKey().default(sql`uuidv7()`),
 		slug: text('slug').notNull().unique(),
 		name: text('nombre').notNull(),
 		bio: text('bio'),
@@ -483,7 +483,7 @@ export const groups = pgTable(
 export const groupMembers = pgTable(
 	'grupo_miembros',
 	{
-		id: uuid('id').primaryKey().defaultRandom(),
+		id: uuid('id').primaryKey().default(sql`uuidv7()`),
 		groupId: uuid('grupo_id')
 			.notNull()
 			.references(() => groups.id, { onDelete: 'cascade' }),
@@ -517,7 +517,7 @@ export const userSettings = pgTable('user_ajustes', {
 export const links = pgTable(
 	'vinculos',
 	{
-		id: uuid('id').primaryKey().defaultRandom(),
+		id: uuid('id').primaryKey().default(sql`uuidv7()`),
 		originId: uuid('origen_id')
 			.notNull()
 			.references(() => users.id, { onDelete: 'cascade' }),
@@ -543,7 +543,7 @@ export const links = pgTable(
 export const notifications = pgTable(
 	'notificaciones',
 	{
-		id: uuid('id').primaryKey().defaultRandom(),
+		id: uuid('id').primaryKey().default(sql`uuidv7()`),
 		userId: uuid('user_id')
 			.notNull()
 			.references(() => users.id, { onDelete: 'cascade' }),
@@ -567,7 +567,7 @@ export const notifications = pgTable(
 export const media = pgTable(
 	'medios',
 	{
-		id: uuid('id').primaryKey().defaultRandom(),
+		id: uuid('id').primaryKey().default(sql`uuidv7()`),
 		ownerId: uuid('owner_id')
 			.notNull()
 			.references(() => users.id, { onDelete: 'cascade' }),
@@ -614,7 +614,7 @@ export const idemKeys = pgTable('idem_claves', {
 export const auditLog = pgTable(
 	'auditoria',
 	{
-		id: uuid('id').primaryKey().defaultRandom(),
+		id: uuid('id').primaryKey().default(sql`uuidv7()`),
 		actorId: uuid('actor_id').references(() => users.id, { onDelete: 'set null' }),
 		action: text('accion').notNull(),
 		objectType: text('objeto_tipo'),
