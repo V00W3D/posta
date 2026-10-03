@@ -5426,16 +5426,16 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [POST-13, POST-20]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-14 — Listar mis guardados
@@ -5463,9 +5463,13 @@ Lista paginada, más recientes primero, omitiendo postas borradas, vencidas o no
   1. Pide la lista
 - **Postcondiciones:** Recibe la página
 
+## Enmienda 2026-10-03
+
+Ruta real `GET /cuenta/guardados` (no `/account/saved`); orden por momento del guardado.
+
 ## Criterios de aceptación
 
-- [ ] **CA-POST-14-01** · Test: una posta borrada no aparece en la lista. (CU-POST-14-01)
+- [x] **CA-POST-14-01** · Test: una posta borrada no aparece en la lista. (CU-POST-14-01) — Evidencia: borrada ausente, viva presente, paginado con headers.
 
 <!-- CARD-END id=POST-14 -->
 
