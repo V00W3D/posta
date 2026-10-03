@@ -2569,16 +2569,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [AUTH-03]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # AUTH-12 — Listar mis sesiones abiertas
@@ -2610,9 +2610,13 @@ Lista los dispositivos con sesión abierta, agrupando tokens `session` por `fami
 
 1. La IP se muestra solo de forma aproximada (ciudad o región), nunca completa.
 
+## Enmienda 2026-10-03
+
+Ruta real `GET /me/sesiones` (no `/me/sessions`).
+
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-12-01** · Test: la lista agrupa por familia y marca la actual. (CU-AUTH-12-01)
+- [x] **CA-AUTH-12-01** · Test: la lista agrupa por familia y marca la actual. (CU-AUTH-12-01) — Evidencia: 2 familias, actual:true en 1, IP /24.
 
 <!-- CARD-END id=AUTH-12 -->
 
