@@ -547,7 +547,7 @@ export const applyModeration = async (
 	if (action === 'advertir' || action === 'suspender') {
 		try {
 			const { notify } = await import('../social/common.ts');
-			await notify({ destinatario: owner, type: 'moderacion', actor: adminId, objectType: objectType, objectId: owner, agrupaKey: `moderacion:${action}:${owner}` });
+			await notify({ destinatario: owner, type: 'moderacion', actor: adminId, objectType: objectType, objectId: objectId, agrupaKey: `moderacion:${action}:${owner}` });
 		} catch (e) {
 			log.info(JSON.stringify({ evento: 'notify moderación falló', userId: owner, accion: action, error: String(e) }));
 		}

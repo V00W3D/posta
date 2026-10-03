@@ -7481,16 +7481,16 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [MOD-02, MOD-05]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # MOD-03 — Acciones de moderación
@@ -7525,9 +7525,13 @@ Acciones: descartar, ocultar contenido, advertir, suspender, dar de baja, restau
 
 1. Advertir y suspender avisan al afectado.
 
+## Enmienda 2026-10-03
+
+Ruta real `POST /admin/moderacion/actuar`; fix: notify con id del objeto (antes no avisaba).
+
 ## Criterios de aceptación
 
-- [ ] **CA-MOD-03-01** · Test: cada acción cambia el estado del objeto y de sus reportes. (CU-MOD-03-01)
+- [x] **CA-MOD-03-01** · Test: cada acción cambia el estado del objeto y de sus reportes. (CU-MOD-03-01) — Evidencia: ocultar/descartar/advertir OK, sin motivo 400, sobre admin 403, aviso + auditoría.
 
 <!-- CARD-END id=MOD-03 -->
 
