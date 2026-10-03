@@ -692,16 +692,16 @@ tipo: modelo
 alcance: TFI
 horas: 1
 depende_de: []
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # FUND-01 — Tabla única de tokens
@@ -712,7 +712,7 @@ Un token es un valor aleatorio opaco cuyo hash se guarda en una sola tabla. Sirv
 
 ## Datos
 
-- Tabla `tokens`: `id`, `user_id` (FK a `users`, borrado en cascada), `kind` (`session` | `email_verify` | `phone_verify` | `recovery`), `token_hash` (SHA-256), `family_id` (uuid que agrupa las rotaciones de una sesión), `persistent` (bool), `expires_at`, `used_at`, `revoked_at`, `last_seen_at`, `ip`, `user_agent`, `created_at`.
+- Tabla `tokens`: `id`, `user_id` (FK a `users`, borrado en cascada), `kind` (`session` | `email_verify` | `phone_verify` | `recovery`), `token_hash` (SHA-256), `family_id` (uuid que agrupa las rotaciones de una sesión), `persistent` (bool), `expires_at`, `used_at`, `revoked_at`, `last_seen_at`, `ip`, `user_agent`, `created_at`, más `payload` (texto libre, ej. teléfono/código pendiente) e `intentos` (contador de intentos de verificación).
 - Índices: único `(kind, token_hash)`; `(user_id, kind)`; `(family_id)`; `(expires_at)`.
 - El enum `kind` vive en `shared` y lo usan backend y tests.
 
@@ -748,9 +748,9 @@ Un token es un valor aleatorio opaco cuyo hash se guarda en una sola tabla. Sirv
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-01-01** · La tabla y los índices existen y coinciden con el schema (sin drift). (CU-FUND-01-01)
-- [ ] **CA-FUND-01-02** · Test: insertar dos tokens con el mismo `(kind, token_hash)` falla. (CU-FUND-01-01)
-- [ ] **CA-FUND-01-03** · Test: borrar un usuario borra sus tokens. (CU-FUND-01-01)
+- [x] **CA-FUND-01-01** · La tabla y los índices existen y coinciden con el schema (sin drift). (CU-FUND-01-01) — Evidencia: 15 columnas + 4 índices + FK cascade verificados en posta_test vs schema.ts.
+- [x] **CA-FUND-01-02** · Test: insertar dos tokens con el mismo `(kind, token_hash)` falla. (CU-FUND-01-01) — Evidencia: unique_violation en el 2º insert; distinto kind pasa.
+- [x] **CA-FUND-01-03** · Test: borrar un usuario borra sus tokens. (CU-FUND-01-01) — Evidencia: DELETE user → 0 tokens.
 
 <!-- CARD-END id=FUND-01 -->
 
