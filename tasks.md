@@ -1093,16 +1093,16 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [AUTH-03]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # FUND-07 — Guard de sesión
@@ -1133,7 +1133,7 @@ Middleware que exige una sesión válida y carga el usuario en el contexto de la
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-07-01** · Test: sin cookie, cookie inválida y cookie vencida dan el mismo 401. (CU-FUND-07-01)
+- [x] **CA-FUND-07-01** · Test: sin cookie, cookie inválida y cookie vencida dan el mismo 401. (CU-FUND-07-01) — Evidencia: 4 casos → UNAUTHORIZED idéntico; guard único requireSession en 30+ rutas.
 
 <!-- CARD-END id=FUND-07 -->
 
