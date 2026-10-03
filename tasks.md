@@ -3045,16 +3045,16 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [PERF-01, FUND-07]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # PERF-02 — Editar biografía y nombres
@@ -3087,7 +3087,7 @@ La persona edita su biografía (hasta 280 caracteres) y sus nombres.
 
 ## Criterios de aceptación
 
-- [ ] **CA-PERF-02-01** · Test: biografía de 281 caracteres da 400. (CU-PERF-02-01)
+- [x] **CA-PERF-02-01** · Test: biografía de 281 caracteres da 400. (CU-PERF-02-01) — Evidencia: 281→400 campo bio; 280→200 y lectura OK.
 
 <!-- CARD-END id=PERF-02 -->
 
