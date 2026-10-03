@@ -2120,12 +2120,13 @@ export const validateDetail = (raw: unknown): string | null => {
 	return t;
 }
 
-// Dueño de cada objeto para el anti-autorreporte: posta su autor (no
-// borrada), perfil el propio usuario (no dado de baja), grupo su creador
-// (no borrado), mensaje su autor (no borrado). Ausente o borrado es null (404 sin oráculo).
+// Dueño de cada objeto para el anti-autorreporte: posta su autor, perfil
+// el propio usuario, grupo su creador, mensaje su autor (aunque el objeto
+// esté oculto preventivo/manual: los reportes siguen contando en la cola).
+// Solo ausente de verdad es null (404 sin oráculo).
 const reportOwnerOf = async (objectType: ReportObject, objectId: string): Promise<string | null> => {
 	if (objectType === 'posta') {
-		const f = await orm().select({ a: posts.authorId }).from(posts).where(and(eq(posts.id, objectId), eq(posts.deleted, false))).limit(1);
+		const f = await orm().select({ a: posts.authorId }).from(posts).where(eq(posts.id, objectId)).limit(1);
 		return f[0]?.a ?? null;
 	}
 	if (objectType === 'perfil') {
@@ -2136,14 +2137,16 @@ const reportOwnerOf = async (objectType: ReportObject, objectId: string): Promis
 		const f = await orm().select({ a: groups.createdBy }).from(groups).where(and(eq(groups.id, objectId), eq(groups.deleted, false))).limit(1);
 		return f[0]?.a ?? null;
 	}
-	const f = await orm().select({ a: postMessages.authorId }).from(postMessages).where(and(eq(postMessages.id, objectId), eq(postMessages.deleted, false))).limit(1);
+	const f = await orm().select({ a: postMessages.authorId }).from(postMessages).where(eq(postMessages.id, objectId)).limit(1);
 	return f[0]?.a ?? null;
 }
 
 // Reporta idempotente en la tabla única: si ya reportó devuelve false (200),
 // si no true (201). Lo propio es 400; objeto ausente es 404.
-// PENDIENTE (MOD-01): N de reports distintos que oculta preventivo hasta
-// revisión, sin decidir — no se oculta nada automáticamente.
+// MOD-02/D-15: tras insertar, si hay ≥3 reporteros distintos con cuenta de
+// ≥7 días y el objeto es posta o mensaje visible, se oculta preventivo con
+// el mismo mecanismo que ocultar manual (deleted/deleted_at) para que
+// descartar lo levante igual.
 /**
  * Reporta un objeto en la tabla única (idempotente: ya reportado → false).
  * @param reporterId Quien reporta.
@@ -2177,7 +2180,29 @@ export const reportObject = async (
 		.values({ objectType: objectType, objectId: objectId, reporterId, reason: motivo, detail: detalle })
 		.onConflictDoNothing()
 		.returning({ id: reports.id });
-	return ins.length > 0;
+	if (ins.length === 0) return false;
+	// MOD-02/D-15: perfil y grupo no se ocultan automático, requieren
+	// revisión manual; sus reportes quedan en la cola.
+	if (objectType === 'perfil' || objectType === 'grupo') return true;
+	const aged = await orm()
+		.select({ n: sql<string>`COUNT(DISTINCT ${reports.reporterId})`.as('n') })
+		.from(reports)
+		.innerJoin(users, eq(users.id, reports.reporterId))
+		.where(
+			and(
+				eq(reports.objectType, objectType),
+				eq(reports.objectId, objectId),
+				sql`${users.createdAt} <= now() - interval '7 days'`
+			)
+		);
+	if (Number(aged[0]?.n ?? 0) >= 3) {
+		// Mismo mecanismo que ocultar manual para que descartar lo levante.
+		if (objectType === 'posta')
+			await orm().update(posts).set({ deleted: true, deletedAt: sql`now()` }).where(and(eq(posts.id, objectId), eq(posts.deleted, false)));
+		else
+			await orm().update(postMessages).set({ deleted: true, deletedAt: sql`now()` }).where(and(eq(postMessages.id, objectId), eq(postMessages.deleted, false)));
+	}
+	return true;
 }
 
 // Motivo texto libre 1–200 recortado; vacío o largo es 400.

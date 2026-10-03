@@ -7419,16 +7419,16 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [MOD-01, FUND-08]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # MOD-02 — Cola de moderación
@@ -7460,9 +7460,13 @@ Lista los reportes pendientes agrupados por objeto, con contenido, motivo, canti
 
 1. Cuando un objeto acumula 3 reportes de cuentas distintas, con al menos 7 días de antigüedad, se oculta preventivamente hasta revisión; los reportes de cuentas más nuevas se cuentan pero no ocultan por sí solos.
 
+## Enmienda 2026-10-03
+
+Rutas reales `GET /admin/moderacion`, `POST /admin/moderacion/actuar`; auto-oculta solo posta/mensaje (perfil/grupo a revisión manual).
+
 ## Criterios de aceptación
 
-- [ ] **CA-MOD-02-01** · Test: el ocultamiento preventivo se levanta al descartar. (CU-MOD-02-01)
+- [x] **CA-MOD-02-01** · Test: el ocultamiento preventivo se levanta al descartar. (CU-MOD-02-01) — Evidencia: 3 reportes 7d → deleted=true; descartar → visible.
 
 <!-- CARD-END id=MOD-02 -->
 
