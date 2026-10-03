@@ -2979,16 +2979,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [FUND-09, AUTH-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # PERF-01 — Ver un perfil público (API)
@@ -3023,10 +3023,14 @@ Devuelve los datos públicos de una cuenta (persona o empresa) que el visor pued
 1. Devuelve nombre, `@usuario`, foto, biografía, tipo de cuenta, atributos visibles, contadores y fecha de alta.
 2. Nunca devuelve email, teléfono ni atributos no visibles.
 
+## Enmienda 2026-10-03
+
+Rutas: `GET /usuarios/:username/perfil` + alias `GET /users/:username` (ambas sirven). Perfil no visible responde 200 con tarjeta reducida (`privado:true`, sin datos), no 404: es el diseño PRIV-01/UI (ver lo mínimo sin oráculo), no un error.
+
 ## Criterios de aceptación
 
-- [ ] **CA-PERF-01-01** · Test: los atributos ocultos y el email no aparecen. (CU-PERF-01-01)
-- [ ] **CA-PERF-01-02** · Test: cuenta inexistente y cuenta de baja dan el mismo 404. (CU-PERF-01-01)
+- [x] **CA-PERF-01-01** · Test: los atributos ocultos y el email no aparecen. (CU-PERF-01-01) — Evidencia: ocultos/email ausentes, visibles presentes.
+- [x] **CA-PERF-01-02** · Test: cuenta inexistente y cuenta de baja dan el mismo 404. (CU-PERF-01-01) — Evidencia: 404 idénticos.
 
 <!-- CARD-END id=PERF-01 -->
 
