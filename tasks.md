@@ -6348,16 +6348,16 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [SOC-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # SOC-06 — Silenciar
@@ -6386,9 +6386,13 @@ Silenciar oculta postas y avisos de alguien solo para quien silencia, sin romper
   1. Toca **Silenciar**
 - **Postcondiciones:** Sus postas y avisos no me llegan; nadie se entera
 
+## Enmienda 2026-10-03
+
+Rutas reales `/usuarios/:username/silenciar` (no `/users/:username/mute`).
+
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-06-01** · Test: el silenciado no aparece en mi feed pero sí en el de otros. (CU-SOC-06-01)
+- [x] **CA-SOC-06-01** · Test: el silenciado no aparece en mi feed pero sí en el de otros. (CU-SOC-06-01) — Evidencia: A sin B, C con B.
 
 <!-- CARD-END id=SOC-06 -->
 
