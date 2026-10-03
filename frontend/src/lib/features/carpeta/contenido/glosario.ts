@@ -4,7 +4,7 @@
 //                  distinto en otra sección, el glosario manda.
 // DEFINES: GLOSARIO.
 
-export interface Termino {
+export type Termino = {
 	termino: string;
 	definicion: string;
 }

@@ -8,14 +8,14 @@
 	 */
 	import { subirMedio, urlFotoMostrable } from '$lib/features/medios/api';
 	import { toast } from '$lib/stores/toast.svelte';
-	import { ApiError } from '$lib/core/http';
+	import { esApiError } from '$lib/core/http';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 
-	interface Props {
+	type Props = {
 		value: string;
 		onchange: (url: string) => void;
-	}
+	};
 
 	let { value, onchange }: Props = $props();
 
@@ -26,7 +26,7 @@
 
 	// Propósito: valida tipo y tamaño en el cliente, sube y devuelve la URL
 	// propia. Si falla, muestra el motivo sin romper el formulario.
-	async function elegir(e: Event) {
+	const elegir = async (e: Event) => {
 		const input = e.currentTarget as HTMLInputElement | null;
 		const archivo = input?.files?.[0];
 		if (!archivo) return;
@@ -45,14 +45,14 @@
 			onchange(m.url);
 			toast.show('success', 'Foto subida');
 		} catch (err) {
-			toast.show('error', err instanceof ApiError ? err.message : caida('subir'));
+			toast.show('error', esApiError(err) ? err.message : caida('subir'));
 		} finally {
 			subiendo = false;
 			if (input) input.value = '';
 		}
 	}
 
-	function quitar() {
+	const quitar = () => {
 		previaLocal = null;
 		onchange('');
 	}

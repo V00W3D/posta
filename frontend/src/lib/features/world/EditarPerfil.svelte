@@ -8,7 +8,7 @@
 	 */
 	import { worldApi } from '$lib/features/world/api';
 	import { toast } from '$lib/stores/toast.svelte';
-	import { ApiError } from '$lib/core/http';
+	import { esApiError } from '$lib/core/http';
 	import { urlFotoMostrable } from '$lib/features/medios/api';
 	import SubirFoto from '$lib/features/medios/SubirFoto.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -33,14 +33,14 @@
 	let restantes = $derived(CUENTA_LIMITS.bio.max - bio.length);
 	let inicial = $derived(nombre.trim().charAt(0).toUpperCase() || '?');
 
-	function esFotoOk(u: string): boolean {
+	const esFotoOk = (u: string): boolean => {
 		const t = u.trim();
 		if (!t) return true;
 		if (t.startsWith('/medios/')) return true;
 		return esUrlHttp(t);
 	}
 
-	function esUrlHttp(u: string): boolean {
+	const esUrlHttp = (u: string): boolean => {
 		const t = u.trim();
 		if (!t) return true;
 		const b = t.toLowerCase();
@@ -53,7 +53,7 @@
 		}
 	}
 
-	async function cargar() {
+	const cargar = async () => {
 		cargando = true;
 		try {
 			const [f, b] = await Promise.all([worldApi.miFoto(), worldApi.miBio()]);
@@ -74,7 +74,7 @@
 
 	// Propósito: valida inline con las mismas reglas del backend, guarda cada
 	// campo por su endpoint y avisa con toast. Si falla, muestra el 400 con campo.
-	async function guardar() {
+	const guardar = async () => {
 		errorFoto = foto.trim() && !esFotoOk(foto) ? 'tiene que ser una URL http/https o propia (/medios/…)' : null;
 		errorBio = bio.length > CUENTA_LIMITS.bio.max ? 'como mucho 280 caracteres' : null;
 		const lasts = apellidos
@@ -101,7 +101,7 @@
 			});
 			toast.show('success', 'Perfil guardado');
 		} catch (e) {
-			toast.show('error', e instanceof ApiError ? e.message : caida('guardar'));
+			toast.show('error', esApiError(e) ? e.message : caida('guardar'));
 		} finally {
 			guardando = false;
 		}

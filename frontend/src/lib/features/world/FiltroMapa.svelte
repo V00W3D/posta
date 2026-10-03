@@ -10,9 +10,9 @@
 	import { createResource } from '$lib/core/async.svelte';
 	import { worldApi } from '$lib/features/world/api';
 
-	interface Props {
+	type Props = {
 		onfiltro?: (clave: string | null, valor: string | null) => void;
-	}
+	};
 
 	let { onfiltro }: Props = $props();
 
@@ -25,7 +25,7 @@
 
 	// Propósito: trae conteos de valores solo cuando hay clave elegida.
 	// Falla si: la clave se limpia a mitad del fetch (se ignora el lote).
-	async function elegirClave(clave: string | null) {
+	const elegirClave = async (clave: string | null) => {
 		claveElegida = clave;
 		valorElegido = null;
 		valores = [];
@@ -43,12 +43,12 @@
 		}
 	}
 
-	function elegirValor(valor: string) {
+	const elegirValor = (valor: string) => {
 		valorElegido = valorElegido === valor ? null : valor;
 		onfiltro?.(claveElegida, valorElegido);
 	}
 
-	function limpiar() {
+	const limpiar = () => {
 		claveElegida = null;
 		valorElegido = null;
 		valores = [];
@@ -63,11 +63,11 @@
 <section aria-label="Filtro del mapa" class="rounded-md border border-ink-300 bg-paper-raised p-3">
 	<h2 class="font-display text-base font-bold text-ink-900">Filtro del mapa</h2>
 	<p class="text-caption text-ink-600">Solo reordena la ciudad, no el feed.</p>
-	{#if claves.loading}
+	{#if claves.getLoading()}
 		<p class="mt-2 text-body text-ink-600" aria-busy="true">Trayendo claves…</p>
-	{:else if claves.error}
-		<p class="mt-2 text-body text-danger">{claves.error}</p>
-	{:else if ((claves.data ?? []).length === 0)}
+	{:else if claves.getError()}
+		<p class="mt-2 text-body text-danger">{claves.getError()}</p>
+	{:else if ((claves.getData() ?? []).length === 0)}
 		<p class="mt-2 text-body text-ink-600">Nadie publicó datos visibles todavía.</p>
 	{:else}
 		<label class="mt-2 block text-caption font-bold text-ink-700" for="filtro-clave">Dato a buscar</label>
@@ -78,7 +78,7 @@
 			onchange={(e) => elegirClave((e.currentTarget as HTMLSelectElement).value || null)}
 		>
 			<option value="">Elegí un dato…</option>
-			{#each claves.data ?? [] as c (c.clave)}
+			{#each claves.getData() ?? [] as c (c.clave)}
 				<option value={c.clave}>{c.clave} · {c.terrenos}</option>
 			{/each}
 		</select>

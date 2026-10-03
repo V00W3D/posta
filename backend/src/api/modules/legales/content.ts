@@ -40,7 +40,7 @@ const CUERPO_NORMAS = `Normas de la comunidad de Posta (texto base provisorio).
 6. Si ves algo que rompe estas normas, reportalo desde la posta.
 7. Romperlas puede llevar a quitar el contenido o suspender la cuenta.`;
 
-export interface DocLegal {
+export type DocLegal = {
 	clave: 'terminos' | 'privacidad' | 'normas';
 	titulo: string;
 	cuerpo: string;
@@ -52,6 +52,6 @@ export const LEGALES: DocLegal[] = [
 	{ clave: 'normas', titulo: 'Normas de la comunidad', cuerpo: CUERPO_NORMAS }
 ];
 
-export function docLegal(clave: DocLegal['clave']): DocLegal | undefined {
+export const docLegal = (clave: DocLegal['clave']): DocLegal | undefined => {
 	return LEGALES.find((d) => d.clave === clave);
 }

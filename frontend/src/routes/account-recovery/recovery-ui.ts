@@ -28,7 +28,7 @@ export const MENSAJE_EXITO = 'Contraseña cambiada. Ya podés ingresar.';
  * @param search - Query string (`location.search`).
  * @returns El token recortado o cadena vacía si no hay.
  */
-export function leerToken(search: string): string {
+export const leerToken = (search: string): string => {
 	const params = new URLSearchParams(search);
 	return (params.get('token') ?? '').trim();
 }
@@ -39,7 +39,7 @@ export function leerToken(search: string): string {
  * @param url - Href actual.
  * @returns Href sin el parámetro `token`.
  */
-export function urlSinToken(url: string): string {
+export const urlSinToken = (url: string): string => {
 	const u = new URL(url);
 	u.searchParams.delete('token');
 	return u.toString();
@@ -53,7 +53,7 @@ export function urlSinToken(url: string): string {
  * @param errorToken - Si el último fallo fue por el token.
  * @returns `true` si corresponde la tarjeta con candado.
  */
-export function esEnlaceVencido(token: string, errorToken: boolean): boolean {
+export const esEnlaceVencido = (token: string, errorToken: boolean): boolean => {
 	return token.length === 0 || errorToken;
 }
 
@@ -63,7 +63,7 @@ export function esEnlaceVencido(token: string, errorToken: boolean): boolean {
  * @param code - `code` del error de la API.
  * @returns `true` si el fallo es del token.
  */
-export function esErrorDeToken(code: string | undefined): boolean {
+export const esErrorDeToken = (code: string | undefined): boolean => {
 	if (!code) return true;
 	return /token|enlace|expir|venc|usado|invalid/i.test(code);
 }

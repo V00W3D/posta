@@ -8,7 +8,8 @@ import { HTTPException } from 'hono/http-exception';
 import {
 	ATRIBUTO_LIMITS,
 	CUENTA_LIMITS,
-	ErrorCampo,
+	esErrorCampo,
+	errorCampo,
 	chequearBio,
 	chequearClaveMapa,
 	chequearFoto,
@@ -48,7 +49,7 @@ export const runSaveField = async (userId: string, def: FieldDef, raw: unknown):
 	try {
 		value = def.check(raw);
 	} catch (e) {
-		if (e instanceof ErrorCampo) campo400(e);
+		if (esErrorCampo(e)) campo400(e);
 		throw e;
 	}
 	await orm().update(users).set({ [def.column]: value } as Partial<typeof users.$inferInsert>).where(eq(users.id, userId));
@@ -80,8 +81,8 @@ export const CLAVES_EMPRESA = ['rubro', 'direccion', 'horario', 'contacto'] as c
 export type { Atributo };
 
 /** Mapea ErrorCampo del esquema compartido a 400 con el formato del borde. */
-export function campo400(e: unknown): never {
-	if (e instanceof ErrorCampo) throw new HTTPException(400, { message: `Datos inválidos: ${e.campo}: ${e.message}` });
+export const campo400 = (e: unknown): never => {
+	if (esErrorCampo(e)) throw new HTTPException(400, { message: `Datos inválidos: ${e.campo}: ${e.message}` });
 	throw e;
 }
 
@@ -90,7 +91,7 @@ export function campo400(e: unknown): never {
 // Propósito: valida el set y rechaza claves de empresa en cuentas persona.
 // Falla con 400 si el set trae rubro/dirección/horario/contacto y la
 // cuenta no es empresa; si falla, nada se persiste (transacción).
-export async function reemplazarAtributos(userId: string, items: Atributo[]): Promise<Atributo[]> {
+export const reemplazarAtributos = async (userId: string, items: Atributo[]): Promise<Atributo[]> => {
 	const db = orm();
 	const me = await db.select({ tipo: users.tipoCuenta }).from(users).where(eq(users.id, userId)).limit(1);
 	const tipo = (me[0]?.tipo as string | undefined) ?? 'persona';
@@ -111,14 +112,16 @@ export async function reemplazarAtributos(userId: string, items: Atributo[]): Pr
 // cuenta persona; si falla, nada se persiste.
 // Propósito: valida clave+valor+visibilidad y persiste el par normalizado.
 // Falla con 400 ante dato inválido; si falla, nada se persiste.
-export async function guardarAtributo(
+export const guardarAtributo = async (
 	userId: string,
 	claveCruda: unknown,
 	raw: { valor?: unknown; visible?: unknown }
-): Promise<Atributo> {
-	let clave: string;
+): Promise<Atributo> => {
+	// `!`: campo400 no retorna nunca (lanza 400 o relanza); la
+	// const-flecha pierde el estrechamiento `never` de `function`.
+	let clave!: string;
 	try {
-		if (typeof claveCruda !== 'string') throw new ErrorCampo('clave', 'de 1 a 30 caracteres');
+		if (typeof claveCruda !== 'string') throw errorCampo('clave', 'de 1 a 30 caracteres');
 		clave = chequearClaveMapa(claveCruda);
 	} catch (e) {
 		campo400(e);
@@ -151,10 +154,10 @@ export async function guardarAtributo(
 // PERF-04: baja idempotente por clave (inexistente → 200 sin error).
 // Propósito: quitar un par sin que repetir el borrado falle.
 // Falla con 400 si la clave es inválida; nunca con 404.
-export async function quitarAtributo(userId: string, claveCruda: unknown): Promise<{ ok: true }> {
+export const quitarAtributo = async (userId: string, claveCruda: unknown): Promise<{ ok: true }> => {
 	let clave: string;
 	try {
-		if (typeof claveCruda !== 'string') throw new ErrorCampo('clave', 'de 1 a 30 caracteres');
+		if (typeof claveCruda !== 'string') throw errorCampo('clave', 'de 1 a 30 caracteres');
 		clave = chequearClaveMapa(claveCruda);
 	} catch (e) {
 		campo400(e);
@@ -166,14 +169,14 @@ export async function quitarAtributo(userId: string, claveCruda: unknown): Promi
 // PERF-05: cambia solo el flag visible de un atributo propio (inexistente → 404).
 // Propósito: ocultar/mostrar sin reenviar el valor.
 // Falla con 404 si la clave no existe; con 400 si visible no es booleano.
-export async function cambiarVisibilidadAtributo(
+export const cambiarVisibilidadAtributo = async (
 	userId: string,
 	claveCruda: unknown,
 	visible: unknown
-): Promise<Atributo> {
+): Promise<Atributo> => {
 	let clave: string;
 	try {
-		if (typeof claveCruda !== 'string') throw new ErrorCampo('clave', 'de 1 a 30 caracteres');
+		if (typeof claveCruda !== 'string') throw errorCampo('clave', 'de 1 a 30 caracteres');
 		clave = chequearClaveMapa(claveCruda);
 	} catch (e) {
 		campo400(e);
@@ -192,7 +195,7 @@ export async function cambiarVisibilidadAtributo(
 }
 
 /** Atributos del dueño (todos, incluidos privados), ordenados por clave. */
-export async function atributosPropios(userId: string): Promise<Atributo[]> {
+export const atributosPropios = async (userId: string): Promise<Atributo[]> => {
 	const filas = await orm()
 		.select({ clave: userAtributos.clave, valor: userAtributos.valor, visible: userAtributos.visible })
 		.from(userAtributos)
@@ -202,7 +205,7 @@ export async function atributosPropios(userId: string): Promise<Atributo[]> {
 }
 
 /** Atributos públicos de un username (solo visibles; case-insensitive); inexistente o borrado → 404. */
-export async function atributosPublicos(username: string): Promise<Atributo[]> {
+export const atributosPublicos = async (username: string): Promise<Atributo[]> => {
 	const u = await orm().select({ id: users.id }).from(users).where(sql`lower(${users.username}) = lower(${username}) AND ${users.deleted} = false`).limit(1);
 	const row = u[0];
 	if (!row) throw new HTTPException(404, { message: 'No encontrado' });
@@ -214,7 +217,7 @@ export async function atributosPublicos(username: string): Promise<Atributo[]> {
 }
 
 /** Claves distintas con conteo de parcelas que la muestran (solo visibles). */
-export async function clavesDelMapa(): Promise<Array<{ clave: string; terrenos: number }>> {
+export const clavesDelMapa = async (): Promise<Array<{ clave: string; terrenos: number }>> => {
 	const filas = await orm()
 		.select({ clave: userAtributos.clave, terrenos: sql<string>`COUNT(DISTINCT ${userAtributos.userId})`.as('terrenos') })
 		.from(userAtributos)
@@ -226,8 +229,9 @@ export async function clavesDelMapa(): Promise<Array<{ clave: string; terrenos: 
 }
 
 /** Valores con conteo de parcelas para una clave (solo visibles; métricas y chips del filtro). */
-export async function valoresDelMapa(clave: string): Promise<Array<{ valor: string; terrenos: number }>> {
-	let c: string;
+export const valoresDelMapa = async (clave: string): Promise<Array<{ valor: string; terrenos: number }>> => {
+	// `!`: ver arriba, campo400 no retorna nunca.
+	let c!: string;
 	try {
 		c = chequearClaveMapa(clave);
 	} catch (e) {
@@ -244,7 +248,7 @@ export async function valoresDelMapa(clave: string): Promise<Array<{ valor: stri
 }
 
 /** Visibles por usuario para el mapa: userId → [{clave, valor}]. */
-export async function visiblesPorUsuario(userIds: string[]): Promise<Map<string, Atributo[]>> {
+export const visiblesPorUsuario = async (userIds: string[]): Promise<Map<string, Atributo[]>> => {
 	const por = new Map<string, Atributo[]>();
 	if (userIds.length === 0) return por;
 	const filas = await orm()
@@ -265,26 +269,36 @@ export async function visiblesPorUsuario(userIds: string[]): Promise<Map<string,
 // de la transacción de alta (register/grupos); el UNIQUE (x,y) es la red de
 // seguridad ante carreras. Las celdas liberadas (estado != 'ocupada') se
 // reutilizan por ser las primeras libres de la espiral. Nunca se mueve a nadie.
-function* espiral(): Generator<{ x: number; y: number }> {
+const crearEspiral = (): { siguiente: () => { x: number; y: number } } => {
 	let x = 0;
 	let y = 0;
-	yield { x, y };
 	let paso = 1;
-	while (true) {
-		for (let i = 0; i < paso; i++) { x += 1; yield { x, y }; }
-		for (let i = 0; i < paso; i++) { y += 1; yield { x, y }; }
-		paso += 1;
-		for (let i = 0; i < paso; i++) { x -= 1; yield { x, y }; }
-		for (let i = 0; i < paso; i++) { y -= 1; yield { x, y }; }
-		paso += 1;
-	}
-}
+	let dir = 0; // 0:+x 1:+y 2:-x 3:-y
+	let restantes = 0;
+	let primero = true;
+	// Mismo orden que la espiral original: (0,0), +x, +y, -x×2, -y×2, +x×3…
+	const siguiente = (): { x: number; y: number } => {
+		if (primero) { primero = false; return { x, y }; }
+		if (restantes === 0) restantes = dir < 2 ? paso : paso + 1;
+		if (dir === 0) x += 1;
+		else if (dir === 1) y += 1;
+		else if (dir === 2) x -= 1;
+		else y -= 1;
+		restantes -= 1;
+		if (restantes === 0) {
+			dir = (dir + 1) % 4;
+			if (dir === 0) paso += 2;
+		}
+		return { x, y };
+	};
+	return { siguiente };
+};
 
-export async function asignarParcela(
+export const asignarParcela = async (
 	t: Omit<Db, 'transaction'> | Db,
 	ocupanteId: string,
 	ocupanteTipo = 'usuario'
-): Promise<{ x: number; y: number }> {
+): Promise<{ x: number; y: number }> => {
 	// Bloqueo a nivel de transacción: serializa la búsqueda primera-libre.
 	await t.execute(sql`SELECT pg_advisory_xact_lock(721071)`);
 	for (let intento = 0; intento < 20; intento++) {
@@ -294,7 +308,9 @@ export async function asignarParcela(
 		const ocupadas = await t.select({ x: parcelas.x, y: parcelas.y }).from(parcelas);
 		const vistas = new Set(ocupadas.map((c) => `${c.x},${c.y}`));
 		let celda = { x: 0, y: 0 };
-		for (const c of espiral()) {
+		const it = crearEspiral();
+		for (;;) {
+			const c = it.siguiente();
 			if (!vistas.has(`${c.x},${c.y}`)) { celda = c; break; }
 		}
 		try {
@@ -315,11 +331,11 @@ export async function asignarParcela(
 // ni se reordena. DECISIÓN MAPA-02: no hay columna reservada_hasta; el plazo
 // de 30d se mide con users.deleted_at (ver purgarCuentas); liberada_at solo
 // registra el momento de la reserva.
-export async function liberarParcela(
+export const liberarParcela = async (
 	t: Omit<Db, 'transaction'> | Db,
 	ocupanteId: string,
 	ocupanteTipo = 'usuario'
-): Promise<void> {
+): Promise<void> => {
 	await t
 		.update(parcelas)
 		.set({ estado: 'reservada', liberadaAt: sql`now()` })
@@ -331,12 +347,12 @@ export async function liberarParcela(
 export const COLUMNAS_CIUDAD = 32;
 
 // Deriva el plot determinista de un índice (puro, sin colisiones: cada índice da un par único).
-export function plotDe(indice: number): { x: number; y: number } {
+export const plotDe = (indice: number): { x: number; y: number } => {
 	const i = Math.max(0, Math.floor(indice));
 	return { x: i % COLUMNAS_CIUDAD, y: Math.floor(i / COLUMNAS_CIUDAD) };
 }
 
-export interface Parcela {
+export type Parcela = {
 	username: string;
 	foto_url: string | null;
 	bio: string | null;
@@ -349,7 +365,7 @@ export interface Parcela {
 	atributos: Array<{ clave: string; valor: string }>;
 }
 
-export interface PerfilPublico {
+export type PerfilPublico = {
 	user_id: string;
 	username: string;
 	nombre: string | null;
@@ -368,7 +384,7 @@ export interface PerfilPublico {
 // listado la usan). Busca case-insensitive, excluye borradas y jamás expone
 // email/teléfono/sexo/ocultos. SOC-02: bloqueadoEntre → 404 sin oráculo.
 // PRIV-01: perfil no visible → 200 con candado ({privado:true}, sin foto/bio/atributos).
-export async function perfilPublicoDe(username: string, visorId: string | null = null): Promise<PerfilPublico & { privado?: boolean }> {
+export const perfilPublicoDe = async (username: string, visorId: string | null = null): Promise<PerfilPublico & { privado?: boolean }> => {
 	const db = orm();
 	const u = await db
 		.select({
@@ -428,12 +444,12 @@ export async function perfilPublicoDe(username: string, visorId: string | null =
 // PRIV-01 inexistente: sin filtro extra de visibilidad (comentario, no rama).
 // GRUP-04: usuarios y grupos conviven como ocupantes; cada fila trae su tipo.
 // SOC-02: visorId opcional filtra ocupantes bloqueados en cualquier sentido (la caja sigue existiendo, pero el bloqueado no la abre ni la encuentra).
-export async function ciudad(q?: string, visorId: string | null = null): Promise<Parcela[]> {
+export const ciudad = async (q?: string, visorId: string | null = null): Promise<Parcela[]> => {
 	const filas = await filasCiudad(undefined, q);
 	return proyectarCiudad(await filtrarBloqueados(filas, visorId), visorId);
 }
 
-async function filtrarBloqueados(filas: FilaCiudad[], visorId: string | null): Promise<FilaCiudad[]> {
+const filtrarBloqueados = async (filas: FilaCiudad[], visorId: string | null): Promise<FilaCiudad[]> => {
 	if (!visorId || filas.length === 0) return filas;
 	const { bloqueadosCon } = await import('../social/common.ts');
 	const b = await bloqueadosCon(visorId);
@@ -444,7 +460,7 @@ async function filtrarBloqueados(filas: FilaCiudad[], visorId: string | null): P
 // Área máxima del rectángulo visible (MAPA-02): 400 celdas.
 export const MAPA_RECT_MAX_AREA = 400;
 
-interface FilaCiudad {
+type FilaCiudad = {
 	tipo: 'usuario' | 'grupo';
 	username: string;
 	fotoUrl: string | null;
@@ -458,7 +474,7 @@ interface FilaCiudad {
 	visibilidad: string | null;
 }
 
-interface FiltroCiudad {
+type FiltroCiudad = {
 	rect?: { x0: number; y0: number; x1: number; y1: number };
 	q?: string;
 	// Subconjunto de usuarios (sugerencias): evita escanear la ciudad entera.
@@ -468,11 +484,11 @@ interface FiltroCiudad {
 // Propósito: una sola lectura de ocupantes por tipo (usuarios vivos +
 // grupos vigentes) sobre la misma tabla parcelas. Si falla un lado, falla
 // todo (sin ciudad a medias). El texto q filtra por nombre (ilike).
-async function filasCiudad(
+const filasCiudad = async (
 	f?: { x0: number; y0: number; x1: number; y1: number },
 	q?: string,
 	ids?: string[]
-): Promise<FilaCiudad[]> {
+): Promise<FilaCiudad[]> => {
 	const filtro: FiltroCiudad = {};
 	if (f) filtro.rect = f;
 	if (ids) filtro.ids = ids;
@@ -536,7 +552,7 @@ async function filasCiudad(
 // PRIV-01: cuenta solo lo que el visor puede ver (publica + propia +
 // seguidores/cercanos/miembro según vínculos; admin todo).
 // GRUP-03: la posta de grupo cuenta en la caja del grupo (por grupo_id), no en la del autor.
-async function conteosDe(ids: string[], visorId: string | null = null): Promise<Map<string, number>> {
+const conteosDe = async (ids: string[], visorId: string | null = null): Promise<Map<string, number>> => {
 	const por = new Map<string, number>();
 	if (ids.length === 0) return por;
 	const { visiblePara } = await import('../../visibility.ts');
@@ -561,7 +577,7 @@ async function conteosDe(ids: string[], visorId: string | null = null): Promise<
 	return por;
 }
 
-async function proyectarCiudad(filas: FilaCiudad[], visorId: string | null = null): Promise<Parcela[]> {
+const proyectarCiudad = async (filas: FilaCiudad[], visorId: string | null = null): Promise<Parcela[]> => {
 	const porAutor = await conteosDe(filas.map((f) => f.id), visorId);
 	// PRIV-02: la caja respeta mostrar_foto/mostrar_bio (filtra lo que el dueño oculta).
 	let ajm = new Map<string, { mostrar_foto: boolean; mostrar_bio: boolean }>();
@@ -638,7 +654,7 @@ async function proyectarCiudad(filas: FilaCiudad[], visorId: string | null = nul
 // q opcional filtra por nombre (username de usuario, slug/nombre de grupo).
 // MAPA-07: vecinasDe devuelve las 8 celdas de alrededor (mismo esquema
 // plots, PRIV-01 aplicado); respeta bordes y celdas libres (solo ocupadas).
-export async function vecinasDe(x: number, y: number, visorId: string | null = null): Promise<Parcela[]> {
+export const vecinasDe = async (x: number, y: number, visorId: string | null = null): Promise<Parcela[]> => {
 	const todas = await ciudadPorRectangulo(x - 1, y - 1, x + 1, y + 1, undefined, visorId);
 	return todas.filter((p) => !(p.plot.x === x && p.plot.y === y));
 }
@@ -649,7 +665,7 @@ export async function vecinasDe(x: number, y: number, visorId: string | null = n
 // y la propia caja. Sin sesión o sin vive_en visible → lista vacía.
 // PENDIENTE (decisión abierta MAPA-07): mudanza de parcela; no implementada.
 // MAPA-13: CA-MAPA-13-01 excluye silenciadas además de bloqueadas.
-export async function sugerenciasPara(visorId: string | null): Promise<Parcela[]> {
+export const sugerenciasPara = async (visorId: string | null): Promise<Parcela[]> => {
 	if (!visorId) return [];
 	const mias = await visiblesPorUsuario([visorId]);
 	const mia = (mias.get(visorId) ?? []).find((a) => a.clave === 'vive_en');
@@ -703,7 +719,7 @@ export async function sugerenciasPara(visorId: string | null): Promise<Parcela[]
 	void fuera;
 	return candidatas.filter((p) => p.username.toLowerCase() !== yoNombre && !fuera.has(p.username.toLowerCase()) && !sil.has(idPorNombre.get(p.username.toLowerCase()) ?? '')).slice(0, 12);
 }
-export async function ciudadPorRectangulo(x0: number, y0: number, x1: number, y1: number, q?: string, visorId: string | null = null): Promise<Parcela[]> {
+export const ciudadPorRectangulo = async (x0: number, y0: number, x1: number, y1: number, q?: string, visorId: string | null = null): Promise<Parcela[]> => {
 	const f = { x0: Math.min(x0, x1), y0: Math.min(y0, y1), x1: Math.max(x0, x1), y1: Math.max(y0, y1) };
 	const area = (f.x1 - f.x0 + 1) * (f.y1 - f.y0 + 1);
 	if (area > MAPA_RECT_MAX_AREA) throw new HTTPException(400, { message: 'Datos inválidos: rectangulo: área mayor a 400 celdas', cause: { field: 'rectangulo' } });
@@ -711,14 +727,14 @@ export async function ciudadPorRectangulo(x0: number, y0: number, x1: number, y1
 }
 
 // Resumen de la ciudad: totales, extensión ocupada y celdas libres del envolvente.
-export async function resumenCiudad(): Promise<{
+export const resumenCiudad = async (): Promise<{
 	total_parcelas: number;
 	x_min: number | null;
 	y_min: number | null;
 	x_max: number | null;
 	y_max: number | null;
 	celdas_libres: number;
-}> {
+}> => {
 	const filas = await orm()
 		.select({
 			total: sql<string>`COUNT(*)`.as('total'),
@@ -744,11 +760,11 @@ export async function resumenCiudad(): Promise<{
 	};
 }
 
-export interface SugerenciaAtributo { clave: string; valor: string }
-export interface SugerenciaCuenta { tipo: 'usuario' | 'grupo'; nombre: string }
-export interface SugerenciaPosta { id: string; titulo: string; ocupante: string }
+export type SugerenciaAtributo = { clave: string; valor: string }
+export type SugerenciaCuenta = { tipo: 'usuario' | 'grupo'; nombre: string }
+export type SugerenciaPosta = { id: string; titulo: string; ocupante: string }
 
-export interface SugerenciasMapa {
+export type SugerenciasMapa = {
 	atributos: SugerenciaAtributo[];
 	cuentas: SugerenciaCuenta[];
 	postas: SugerenciaPosta[];
@@ -756,7 +772,7 @@ export interface SugerenciasMapa {
 
 // Propósito: tres grupos de hasta 4 para el panel bajo el buscador.
 // Qué falla si: q vacío o sin coincidencias. Efecto: grupos vacíos.
-export async function sugerenciasMapa(qCrudo: string, visorId: string | null): Promise<SugerenciasMapa> {
+export const sugerenciasMapa = async (qCrudo: string, visorId: string | null): Promise<SugerenciasMapa> => {
 	const q = qCrudo.trim().slice(0, 80);
 	if (!q) return { atributos: [], cuentas: [], postas: [] };
 	const patron = `%${q}%`;
@@ -845,7 +861,7 @@ export type Tienda = { rubro: string | null; direccion: string | null; horario: 
 // Decisión que toma: exige al menos un día (lun..dom) y una franja HH:MM-HH:MM.
 // Falla con false si falta día o franja; si falla, el PUT responde 400 sin persistir.
 // Los valores viven en user_atributos: rige ATRIBUTO_LIMITS.valor (1–30).
-export function horarioValido(raw: string): boolean {
+export const horarioValido = (raw: string): boolean => {
 	const v = raw.trim().toLowerCase();
 	if (v.length < ATRIBUTO_LIMITS.valor.min || v.length > ATRIBUTO_LIMITS.valor.max) return false;
 	const dias = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'];
@@ -860,7 +876,7 @@ export function horarioValido(raw: string): boolean {
 
 // Guarda la tienda del dueño: solo empresa (persona → 403); horario inválido → 400.
 // Efecto: hace upsert de las claves provistas como atributos visibles.
-export async function guardarTienda(userId: string, body: Record<string, unknown>): Promise<Tienda> {
+export const guardarTienda = async (userId: string, body: Record<string, unknown>): Promise<Tienda> => {
 	const db = orm();
 	const me = await db.select({ tipo: users.tipoCuenta }).from(users).where(eq(users.id, userId)).limit(1);
 	const tipo = (me[0]?.tipo as string | undefined) ?? 'persona';
@@ -887,27 +903,27 @@ export async function guardarTienda(userId: string, body: Record<string, unknown
 	return { rubro: get('rubro'), direccion: get('direccion'), horario: get('horario'), contacto: get('contacto') };
 }
 
-export function chequearNombres(raw: { first_name?: unknown; middle_names?: unknown; last_names?: unknown }): {
+export const chequearNombres = (raw: { first_name?: unknown; middle_names?: unknown; last_names?: unknown }): {
 	first: string;
 	middles: string[];
 	lasts: string[];
-} {
+} => {
 	if (typeof raw.first_name !== 'string' || !raw.first_name.trim() || raw.first_name.trim().length > CUENTA_LIMITS.nombre.max)
-		throw new ErrorCampo('first_name', 'el nombre mide 1 a 100 caracteres');
+		throw errorCampo('first_name', 'el nombre mide 1 a 100 caracteres');
 	const midsRaw = raw.middle_names ?? [];
 	if (!Array.isArray(midsRaw) || midsRaw.length > CUENTA_LIMITS.segundosNombres.max)
-		throw new ErrorCampo('middle_names', 'como mucho 10 segundos nombres');
+		throw errorCampo('middle_names', 'como mucho 10 segundos nombres');
 	const lastsRaw = raw.last_names;
 	if (!Array.isArray(lastsRaw) || lastsRaw.length < CUENTA_LIMITS.apellidos.min || lastsRaw.length > CUENTA_LIMITS.apellidos.max)
-		throw new ErrorCampo('last_names', 'de 1 a 10 apellidos');
+		throw errorCampo('last_names', 'de 1 a 10 apellidos');
 	const first = raw.first_name.trim();
-	const middles = midsRaw.map((m) => { if (typeof m !== 'string') throw new ErrorCampo('middle_names', 'texto requerido'); return m.trim(); }).filter(Boolean);
-	const lasts = (lastsRaw as unknown[]).map((a) => { if (typeof a !== 'string' || !a.trim()) throw new ErrorCampo('last_names', 'apellido no vacío requerido'); return (a as string).trim(); });
-	if (lasts.length === 0) throw new ErrorCampo('last_names', 'de 1 a 10 apellidos');
+	const middles = midsRaw.map((m) => { if (typeof m !== 'string') throw errorCampo('middle_names', 'texto requerido'); return m.trim(); }).filter(Boolean);
+	const lasts = (lastsRaw as unknown[]).map((a) => { if (typeof a !== 'string' || !a.trim()) throw errorCampo('last_names', 'apellido no vacío requerido'); return (a as string).trim(); });
+	if (lasts.length === 0) throw errorCampo('last_names', 'de 1 a 10 apellidos');
 	return { first, middles, lasts };
 }
 
-export async function nombresDe(userId: string) {
+export const nombresDe = async (userId: string) => {
 	const filas = await orm().select().from(userNames).where(eq(userNames.userId, userId));
 	const first = filas.filter((f) => f.kind === 'first').sort((a, b) => a.position - b.position).map((f) => f.name)[0] ?? '';
 	const middles = filas.filter((f) => f.kind === 'additional').sort((a, b) => a.position - b.position).map((f) => f.name);

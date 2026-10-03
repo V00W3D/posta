@@ -10,13 +10,13 @@
 import Field from '$lib/design-system/primitives/Field.svelte';
 import { LARGO_CODIGO, codigoCompleto, normalizarCodigo } from './campo-formulario';
 
-interface Props {
+type Props = {
 	valor: string;
 	label?: string;
 	error?: string;
 	ayuda?: string;
 	alCompletar?: (codigo: string) => void;
-}
+};
 
 let { valor = $bindable(''), label = 'Código', error, ayuda, alCompletar }: Props = $props();
 

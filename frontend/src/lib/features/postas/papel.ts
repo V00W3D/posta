@@ -6,7 +6,7 @@
  */
 
 /** Hash FNV-1a de 32 bits: seed estable por id de posta. */
-export function seedDeId(id: string): number {
+export const seedDeId = (id: string): number => {
 	let h = 0x811c9dc5;
 	for (let i = 0; i < id.length; i++) {
 		h ^= id.charCodeAt(i);
@@ -16,7 +16,7 @@ export function seedDeId(id: string): number {
 }
 
 /** PRNG mulberry32: secuencia reproducible desde el seed. */
-export function aleatorio(seed: number): () => number {
+export const aleatorio = (seed: number): () => number => {
 	let a = seed >>> 0;
 	return () => {
 		a |= 0;
@@ -33,7 +33,7 @@ export function aleatorio(seed: number): () => number {
  * frecuencia crecen con la intensidad (1–3); `torn` mete jitter con el
  * PRNG semillado por id, así cada posta es única pero estable.
  */
-export function clipPapel(borde: string, intensidad: number, id: string): string | null {
+export const clipPapel = (borde: string, intensidad: number, id: string): string | null => {
 	if (borde === 'recto') return null;
 	const n = 6 + intensidad * 4;
 	const amp = intensidad * 2.2;
@@ -64,7 +64,7 @@ export function clipPapel(borde: string, intensidad: number, id: string): string
 }
 
 /** Profundidad del recorte en % según el borde (0 = filo de la caja). */
-function profundidad(borde: string, i: number, n: number, amp: number, rnd: () => number): number {
+const profundidad = (borde: string, i: number, n: number, amp: number, rnd: () => number): number => {
 	if (borde === 'spikes') return i % 2 === 0 ? 0 : amp;
 	if (borde === 'waves') return amp / 2 + (amp / 2) * Math.sin((i / n) * Math.PI * 5);
 	// torn: muescas irregulares reales — base + desgarro profundo ocasional.
@@ -94,7 +94,7 @@ export const PAPEL_INK_OSCURO = '#14243d';
 export const PAPEL_INK_CLARO = '#ffffff';
 
 /** Luminancia relativa WCAG 2.x de un hex `#rrggbb` (0–1). */
-export function luminancia(hex: string): number {
+export const luminancia = (hex: string): number => {
 	const c = [1, 3, 5].map((i) => {
 		const v = parseInt(hex.slice(i, i + 2), 16) / 255;
 		return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
@@ -103,7 +103,7 @@ export function luminancia(hex: string): number {
 }
 
 /** Ratio de contraste WCAG entre dos hex (1–21). */
-export function contraste(a: string, b: string): number {
+export const contraste = (a: string, b: string): number => {
 	const [hi, lo] = [luminancia(a), luminancia(b)].sort((x, y) => y - x);
 	return (hi + 0.05) / (lo + 0.05);
 }
@@ -113,18 +113,18 @@ export function contraste(a: string, b: string): number {
  * claros (L≈0.8–0.9) así que siempre gana la tinta oscura. Si un pastel
  * futuro oscurece, la rama clara lo cubre sin cambiar el contrato.
  */
-export function tintaTextoFondo(fondo: string): string {
+export const tintaTextoFondo = (fondo: string): string => {
 	return contraste(fondo, PAPEL_INK_OSCURO) >= 4.5 ? PAPEL_INK_OSCURO : PAPEL_INK_CLARO;
 }
 /** Rotación del papelito en grados (±2°), determinista por id.
  *  El jitter sale del seed FNV del id; respeta reduced-motion en CSS
  *  (PostaPapel anula la transform con la media query). */
-export function rotacionPapel(id: string): number {
+export const rotacionPapel = (id: string): number => {
 	const r = aleatorio(seedDeId(`giro:${id}`))();
 	return Math.round((r * 4 - 2) * 10) / 10;
 }
 /** Tinta por defecto según textura (auto). */
-export function tintaAuto(textura: string): string {
+export const tintaAuto = (textura: string): string => {
 	if (textura === 'kraft') return 'arena';
 	if (textura === 'cuadriculado') return 'celeste';
 	return 'marfil';
@@ -137,7 +137,7 @@ export function tintaAuto(textura: string): string {
  *  hay dos copias de hex. Los alias viejos (`ventas`, `perdidos`, …)
  *  existen solo por compatibilidad con datos ya guardados. */
 /** Un par papel/cinta del catálogo (DIS-01). */
-export interface ParPapel {
+export type ParPapel = {
 	papel: string;
 	cinta: string;
 	icono: string;
@@ -178,7 +178,7 @@ export const PAPEL_POR_CATEGORIA: Record<string, { tinta: string; cinta: string 
  *  del catálogo (fuente única). El contenido va pegado en app.css porque
  *  Tailwind 4 solo registra `@theme` desde CSS; si se agrega una categoría
  *  hay que re-pegar la salida de esta función. */
-export function cssVariablesPapel(): string {
+export const cssVariablesPapel = (): string => {
 	return Object.entries(PAPELES_CATALOGO)
 		.map(([slug, v]) => `\t--color-papel-${slug}: ${v.papel};\n\t--color-cinta-${slug}: ${v.cinta};`)
 		.join('\n');
@@ -186,7 +186,7 @@ export function cssVariablesPapel(): string {
 
 /** Resuelve el papel de una categoría (tinta + color de cinta/pin). Clave
  *  desconocida → marfil con cinta de venta (visible pero sobria). */
-export function papelDeCategoria(categoria: string): { tinta: string; cinta: string } {
+export const papelDeCategoria = (categoria: string): { tinta: string; cinta: string } => {
 	const canonico = PAPELES_CATALOGO[categoria] ? categoria : (ALIAS_CATEGORIA[categoria] ?? null);
 	if (canonico && PAPELES_CATALOGO[canonico]) {
 		const v = PAPELES_CATALOGO[canonico]!;
@@ -218,14 +218,14 @@ const CATEGORIAS_CHICAS = new Set([
 ]);
 
 /** Ancho del papelito según su categoría. Puro y testeable. */
-export function anchoPapelDe(categoria: string): number {
+export const anchoPapelDe = (categoria: string): number => {
 	if (CATEGORIAS_GRANDES.has(categoria)) return TAMANO_POR_CATEGORIA.grande;
 	if (CATEGORIAS_CHICAS.has(categoria)) return TAMANO_POR_CATEGORIA.chico;
 	return TAMANO_POR_CATEGORIA.base;
 }
 
 /** ¿Este papelito va con cinta en vez de pin? Determinista por id (~1 de cada 3). */
-export function conCinta(id: string): boolean {
+export const conCinta = (id: string): boolean => {
 	return aleatorio(seedDeId(`cinta:${id}`))() < 0.34;
 }
 
@@ -233,7 +233,7 @@ export function conCinta(id: string): boolean {
  *  `clip` = clip metálico arriba, `doble` = cinta en esquinas,
  *  `cafe` = mancha de café sutil, `nada` = sin adorno. Puro y testeable. */
 export type AdornoPapel = 'clip' | 'doble' | 'cafe' | 'nada';
-export function adornoPapel(id: string): AdornoPapel {
+export const adornoPapel = (id: string): AdornoPapel => {
 	const r = aleatorio(seedDeId(`adorno:${id}`))();
 	if (r < 0.22) return 'clip';
 	if (r < 0.44) return 'doble';
@@ -244,7 +244,7 @@ export function adornoPapel(id: string): AdornoPapel {
 /** Color de avatar por usuario: solo hex de los tokens de app.css
  *  (brand, success, cinta-perdidos, brand-ink, caution, warning). */
 const AVATAR_COLORES = ['#1d40c0', '#4e6b43', '#2f6f9e', '#16307a', '#7a5f12', '#96631a'];
-export function avatarColor(username: string): string {
+export const avatarColor = (username: string): string => {
 	const u = (username || 'V').toLowerCase();
 	return AVATAR_COLORES[seedDeId(`avatar:${u}`) % AVATAR_COLORES.length]!;
 }
@@ -253,7 +253,7 @@ export function avatarColor(username: string): string {
  * Fondo pastel de la posta: resuelve la tinta (auto → default por textura)
  * y rota el tono ±8% de forma determinista por id. Siempre devuelve hex.
  */
-export function tintaFondo(id: string, textura: string, tinta: string): string {
+export const tintaFondo = (id: string, textura: string, tinta: string): string => {
 	const clave = tinta === 'auto' ? tintaAuto(textura) : tinta;
 	const base = TINTA_BASE[clave] ?? TINTA_BASE['marfil']!;
 	const rnd = aleatorio(seedDeId(`tinta:${id}`));
@@ -262,7 +262,7 @@ export function tintaFondo(id: string, textura: string, tinta: string): string {
 }
 
 /** Rota el tono de un hex en grados (hsl, preserva s/l). */
-function rotarTono(hex: string, grados: number): string {
+const rotarTono = (hex: string, grados: number): string => {
 	const r = parseInt(hex.slice(1, 3), 16) / 255;
 	const g = parseInt(hex.slice(3, 5), 16) / 255;
 	const b = parseInt(hex.slice(5, 7), 16) / 255;

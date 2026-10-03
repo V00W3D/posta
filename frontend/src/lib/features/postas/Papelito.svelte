@@ -36,12 +36,12 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		'map-pin': 'MapPin'
 	};
 
-	interface Renglon {
+	type Renglon = {
 		etiqueta: string;
 		valor: string;
-	}
+	};
 
-	interface Props {
+	type Props = {
 		posta: Posta;
 		tamano?: 'mini' | 'tarjeta' | 'completo';
 		guardada?: boolean;
@@ -63,7 +63,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		oneditar?: () => void;
 		onborrar?: () => void;
 		onautor?: () => void;
-	}
+	};
 
 	let {
 		posta,
@@ -107,7 +107,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	let detalleUrl = $derived(`/postas/${posta.id}`);
 	let sello = $derived(posta.resolved ? verboResolver(posta.categoria).toUpperCase() : porVencer(posta) ? 'VENCE EN 3 DÍAS' : null);
 
-	function parar(e: Event): void {
+	const parar = (e: Event): void => {
 		e.stopPropagation();
 	}
 </script>

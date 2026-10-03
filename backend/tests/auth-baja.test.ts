@@ -10,13 +10,11 @@ import { parcelas, roles, users } from '../src/schema.ts';
 
 const gate = HAS_DB ? test : test.skip;
 
-async function hacerAdmin(userId: string): Promise<void> {
-	const filas = await orm().select({ id: roles.id }).from(roles).where(eq(roles.name, 'admin')).limit(1);
+const hacerAdmin = async (userId: string): Promise<void> => {	const filas = await orm().select({ id: roles.id }).from(roles).where(eq(roles.name, 'admin')).limit(1);
 	await orm().update(users).set({ roleId: filas[0].id }).where(eq(users.id, userId));
 }
 
-async function estadoParcela(userId: string): Promise<string | null> {
-	const filas = await orm()
+const estadoParcela = async (userId: string): Promise<string | null> => {	const filas = await orm()
 		.select({ estado: parcelas.estado })
 		.from(parcelas)
 		.where(and(eq(parcelas.ocupanteId, userId), eq(parcelas.ocupanteTipo, 'usuario')))

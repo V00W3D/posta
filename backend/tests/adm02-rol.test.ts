@@ -11,13 +11,11 @@ import { HAS_DB, registrar, loguear, sufijo } from './helpers.ts';
 
 const gate = HAS_DB ? test : test.skip;
 
-async function hacerAdmin(userId: string): Promise<void> {
-	const filas = await orm().select({ id: roles.id }).from(roles).where(eq(roles.name, 'admin')).limit(1);
+const hacerAdmin = async (userId: string): Promise<void> => {	const filas = await orm().select({ id: roles.id }).from(roles).where(eq(roles.name, 'admin')).limit(1);
 	await orm().update(users).set({ roleId: filas[0].id }).where(eq(users.id, userId));
 }
 
-function parcheo(rol: unknown) {
-	return { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ role: rol }) };
+const parcheo = (rol: unknown) => {	return { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ role: rol }) };
 }
 
 describe('ADM-02 cambiar rol', () => {

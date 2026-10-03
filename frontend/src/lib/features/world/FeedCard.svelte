@@ -21,12 +21,12 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	import ReportarModal from '$lib/features/postas/ReportarModal.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 
-	interface Props {
+	type Props = {
 		posta: Posta;
 		onresolver?: () => void;
 		onadherir?: () => void;
 		onguardar?: () => void;
-	}
+	};
 
 	let { posta, onresolver, onadherir, onguardar }: Props = $props();
 
@@ -81,8 +81,8 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 
 	// Propósito: toggle de adhesión con sesión; sin sesión va a /login.
 	// Efecto: actualiza el conteo local y avisa al padre.
-	async function toggle(tipo: string, montoVal?: string) {
-		if (!session.autenticado) {
+	const toggle = async (tipo: string, montoVal?: string) => {
+		if (!session.getAutenticado()) {
 			await goto('/login');
 			return;
 		}
@@ -105,23 +105,23 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	// Propósito: `ofrecer` lleva monto opcional; se pide con un diálogo
 	// simple y el backend valida el decimal (400 si no corresponde).
 	// Efecto: adhiere con monto o avisa y no llama.
-	async function ofrecer() {
+	const ofrecer = async () => {
 		const monto = prompt('¿Cuánto ofrecés? (número mayor a 0, hasta 2 decimales)');
 		if (monto === null) return;
 		await toggle('ofrecer', monto.trim() || undefined);
 	}
 
-	function irChat() {
+	const irChat = () => {
 		void goto(`/postas/${posta.id}`);
 	}
 
-	function irAutor() {
+	const irAutor = () => {
 		void goto(`/user/${posta.author_username}`);
 	}
 
 	// Propósito: el autor marca Disponible/No disponible (PATCH editar).
 	// Efecto: actualiza la posta local y avisa al padre para recargar.
-	async function cambiarDisponible(valor: boolean) {
+	const cambiarDisponible = async (valor: boolean) => {
 		cambiandoDisponible = true;
 		try {
 			const actualizada = await postasApi.editar(posta.id, { disponible: valor });
@@ -136,7 +136,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	}
 
 	// Propósito: resolver es idempotente; ante éxito avisa al padre.
-	async function resolver() {
+	const resolver = async () => {
 		try {
 			await postasApi.resolver(posta.id);
 			toast.show('success', 'Posta resuelta');
@@ -147,8 +147,8 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	}
 
 	// Propósito: guardar es idempotente; sin sesión manda a /login.
-	async function guardar() {
-		if (!session.autenticado) {
+	const guardar = async () => {
+		if (!session.getAutenticado()) {
 			await goto('/login');
 			return;
 		}
@@ -163,7 +163,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	}
 
 	// Propósito: compartir copia el enlace canónico; si hay Web Share la usa.
-	async function compartir() {
+	const compartir = async () => {
 		const url = urlDeCompartir(posta.id);
 		try {
 			if (typeof navigator.share === 'function') await navigator.share({ url });
@@ -175,7 +175,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	}
 
 	// Propósito: borrar pide confirmación destructiva (UI-37) y pliega la tarjeta 180 ms.
-	async function borrar() {
+	const borrar = async () => {
 		const ok = await confirmDialog
 			.request({
 				title: '¿Borrar este papelito?',
@@ -196,12 +196,12 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 		}
 	}
 
-	function editar() {
+	const editar = () => {
 		void goto(`/postas/${posta.id}/editar`);
 	}
 
 	// Propósito: `mas` abre el verbo extra cuando hay más de 2 (hoy: ofrecer o ir al chat).
-	function mas() {
+	const mas = () => {
 		const extras = verbosDe(posta.categoria).slice(2);
 		if (extras.includes('ofrecer')) void ofrecer();
 		else irChat();

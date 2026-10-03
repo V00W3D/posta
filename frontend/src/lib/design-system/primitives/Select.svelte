@@ -14,13 +14,13 @@
 	import type { HTMLSelectAttributes } from 'svelte/elements';
 	import Field from '$lib/design-system/primitives/Field.svelte';
 
-	interface Props extends HTMLSelectAttributes {
+	type Props = HTMLSelectAttributes & {
 		value: string;
 		options: { value: string; label: string }[];
 		label?: string;
 		placeholder?: string;
 		error?: string;
-	}
+	};
 
 	let {
 		value = $bindable(''),

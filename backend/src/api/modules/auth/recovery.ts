@@ -137,7 +137,7 @@ export const resetRecovery = defineEndpoint(ResetRecoveryContract, async (ctx) =
 // Recovery de clave, antes en services/recovery.ts.
 
 // Hashea una clave con Argon2id (Bun nativo).
-async function hashPassword(plain: string): Promise<string> {
+const hashPassword = async (plain: string): Promise<string> => {
 	return Bun.password.hash(plain, { algorithm: 'argon2id' });
 }
 
@@ -146,21 +146,21 @@ const RECOVERY_SECS = 3600;
 // Error único del reset: 400 con el mismo mensaje para token inválido,
 // vencido o reutilizado (sin oráculo; distinto del 401 de sesión).
 // Mensaje canónico de la card AUTH-11: «Este enlace ya no sirve».
-function resetInvalido(): HTTPException {
+const resetInvalido = (): HTTPException => {
 	return new HTTPException(400, { message: 'Este enlace ya no sirve' });
 }
 
 // Trabajo ficticio para igualar el tiempo cuando el email no existe:
 // mismo hash + demora base que también paga el camino feliz, para que
 // medir la respuesta no revele si la cuenta existe.
-async function igualarTiempo(): Promise<void> {
+const igualarTiempo = async (): Promise<void> => {
 	createHash('sha256').update(randomBytes(32)).digest('hex');
 	await Bun.sleep(120);
 }
 
 // Recovery: siempre 200 sin oráculo (429 con 5 pedidos/email/15min).
 // El enlace viaja por la interfaz Canal (log en dev/test, smtp/sms por entorno).
-export async function pedirRecovery(email: string, ip: string): Promise<number> {
+export const pedirRecovery = async (email: string, ip: string): Promise<number> => {
 	const mail = email.trim().toLowerCase();
 	const espera = await anotarAsync('recovery', mail);
 	if (espera != null)
@@ -198,11 +198,11 @@ export async function pedirRecovery(email: string, ip: string): Promise<number> 
 // Resetea la clave con el token (un solo uso). Revoca todas las sesiones
 // solo si se pidió (cerrarSesiones, por defecto true: la casilla del
 // formulario viene tildada). La clave se valida en el contrato.
-export async function resetearRecovery(
+export const resetearRecovery = async (
 	token: string,
 	newPassword: string,
 	cerrarSesiones = true
-): Promise<void> {
+): Promise<void> => {
 	let row;
 	try {
 		row = await buscarLargo(token);

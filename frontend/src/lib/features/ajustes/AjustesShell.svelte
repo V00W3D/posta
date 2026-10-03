@@ -35,17 +35,18 @@
 	let sucio = $derived(datosAbiertos);
 	// Vista previa de lectura: usa el mismo ListaAtributos que el perfil (UI-13).
 	const previos = createResource(worldApi.misAtributos);
+	let previosData = $derived(previos.getData());
 
 	const visibles = $derived(filtrarSecciones(q));
 	const ayuda = $derived(AYUDA_AJUSTES[seccion]);
 	const indice = $derived(AJUSTES_SECCIONES.findIndex((s) => s.id === seccion));
 
-	function ir(id: AjusteSeccionId) {
+	const ir = (id: AjusteSeccionId) => {
 		void goto(urlSeccion(id));
 	}
 
 	// Propósito: teclado entre secciones (←/→ e Inicio/Fin) sin salir del tablist.
-	function alTeclado(e: KeyboardEvent) {
+	const alTeclado = (e: KeyboardEvent) => {
 		let d: 1 | -1 | null = null;
 		if (e.key === 'ArrowRight') d = 1;
 		else if (e.key === 'ArrowLeft') d = -1;
@@ -63,7 +64,7 @@
 		document.getElementById(`tab-${AJUSTES_SECCIONES[n].id}`)?.focus();
 	}
 
-	function descartar() {
+	const descartar = () => {
 		datosAbiertos = false;
 	}
 
@@ -146,9 +147,9 @@
 						<div class="mt-2">
 							<Button variant="secondary" onclick={() => { datosAbiertos = true; previos.load(); }}>Editar mis datos</Button>
 						</div>
-						{#if previos.data && previos.data.filter((a) => a.visible).length > 0}
+						{#if previosData && previosData.filter((a) => a.visible).length > 0}
 							<h3 class="mt-4 font-display text-base font-bold text-ink-900">Cómo se ve</h3>
-							<div class="mt-2"><ListaAtributos atributos={previos.data.filter((a) => a.visible)} etiqueta="Vista previa de tus datos" /></div>
+							<div class="mt-2"><ListaAtributos atributos={previosData.filter((a) => a.visible)} etiqueta="Vista previa de tus datos" /></div>
 						{/if}
 					</section>
 					<MisDatos open={datosAbiertos} onclose={() => (datosAbiertos = false)} onguardado={() => (datosAbiertos = false)} />

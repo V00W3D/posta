@@ -9,18 +9,18 @@
 	import ListaSolicitudes from '$lib/features/world/ListaSolicitudes.svelte';
 	import { session } from '$lib/stores/session.svelte';
 
-	interface Props {
+	type Props = {
 		open: boolean;
 		username: string;
 		inicial: 'seguidores' | 'seguidos' | 'solicitudes';
 		onclose?: () => void;
-	}
+	};
 
 	let { open = $bindable(false), username, inicial: inicialProp, onclose }: Props = $props();
 	let pestana = $state<'seguidores' | 'seguidos' | 'solicitudes'>('seguidores');
 
 	let esPropia = $derived(
-		session.autenticado && session.username.toLowerCase() === username.toLowerCase()
+		session.getAutenticado() && session.getUsername().toLowerCase() === username.toLowerCase()
 	);
 	let titulo = $derived(
 		pestana === 'seguidores' ? 'SEGUIDORES' : pestana === 'seguidos' ? 'SEGUIDOS' : 'SOLICITUDES'

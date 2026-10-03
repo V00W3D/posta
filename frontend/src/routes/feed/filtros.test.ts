@@ -84,7 +84,7 @@ describe('CA-UI-07-01 · filtros y orden en la URL', () => {
 });
 
 describe('CA-UI-07-02 · scroll preservado al volver del detalle', () => {
-	function memoria() {
+	const memoria = () => {
 		const mapa = new Map<string, string>();
 		return {
 			getItem: (k: string) => (mapa.has(k) ? (mapa.get(k) as string) : null),

@@ -14,12 +14,12 @@
 import { BASE_URL } from '$lib/core/http';
 
 /** Arma el enlace compartible de una posta (el que genera la vista previa al pegarlo). */
-export function urlDeCompartir(id: string, base: string = BASE_URL): string {
+export const urlDeCompartir = (id: string, base: string = BASE_URL): string => {
 	return `${base.replace(/\/+$/, '')}/compartir/postas/${id}`;
 }
 
 /** Copia un texto al portapapeles, con fallback para navegadores sin Clipboard API. */
-export async function copiarAlPortapapeles(texto: string): Promise<boolean> {
+export const copiarAlPortapapeles = async (texto: string): Promise<boolean> => {
 	try {
 		await navigator.clipboard.writeText(texto);
 		return true;

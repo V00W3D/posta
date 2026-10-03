@@ -12,7 +12,7 @@ import { browser } from '$app/environment';
  * Activa la vigilancia. `leer` devuelve el estado actual (para $state).
  * Devuelve la limpieza para `onMount`.
  */
-export function vigilarCaps(fijar: (activo: boolean) => void, leer: () => boolean): () => void {
+export const vigilarCaps = (fijar: (activo: boolean) => void, leer: () => boolean): () => void => {
 	if (!browser) return () => {};
 	const alEnfocar = (e: FocusEvent) => {
 		if ((e.target as HTMLElement | null)?.tagName === 'INPUT') {

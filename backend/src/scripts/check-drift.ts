@@ -16,18 +16,18 @@ import { PgTable } from 'drizzle-orm/pg-core';
 const TMP_DB = 'posta_drift_tmp';
 
 // URL base (misma fuente que el pool: env.ts, por partes).
-function urlBase(): string {
+const urlBase = (): string => {
 	const pass = env.PG_PASS ? `:${encodeURIComponent(env.PG_PASS)}` : '';
 	return `postgres://${encodeURIComponent(env.PG_USER)}${pass}@${env.PG_HOST}:${env.PG_PORT}`;
 }
 
 // Normaliza tipos SQL para comparar lo declarado con information_schema.
-function normalizar(tipo: string): string {
+const normalizar = (tipo: string): string => {
 	return tipo.toLowerCase().replace(/\(\d+(,\d+)?\)/g, '').replace(/\s+/g, ' ').trim();
 }
 
 // Declarado en schema.ts: tabla → (columna → tipo).
-function declarado(): Map<string, Map<string, string>> {
+const declarado = (): Map<string, Map<string, string>> => {
 	const tablas = new Map<string, Map<string, string>>();
 	for (const valor of Object.values(schema)) {
 		if (!is(valor, PgTable)) continue;
@@ -42,7 +42,7 @@ function declarado(): Map<string, Map<string, string>> {
 }
 
 // Compara lo migrado con lo declarado; devuelve la lista de diferencias.
-export async function checkDrift(): Promise<string[]> {
+export const checkDrift = async (): Promise<string[]> => {
 	const admin = postgres(`${urlBase()}/postgres`, { max: 1 });
 	try {
 		await admin.unsafe(`DROP DATABASE IF EXISTS ${TMP_DB}`);

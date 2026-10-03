@@ -7,8 +7,7 @@ import sharp from 'sharp';
 import { createApp } from '../src/app.ts';
 import { HAS_DB, ORIGEN, _resetRateLimits, loguear, registrar, sufijo } from './helpers.ts';
 const app = createApp();
-async function binario(url: string): Promise<{ status: number; headers: Headers; buf: Buffer }> {
-	const res = await app.request(url, { headers: { origin: ORIGEN } });
+const binario = async (url: string): Promise<{ status: number; headers: Headers; buf: Buffer }> => {	const res = await app.request(url, { headers: { origin: ORIGEN } });
 	return { status: res.status, headers: res.headers, buf: Buffer.from(await res.arrayBuffer()) };
 }
 

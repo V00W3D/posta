@@ -15,7 +15,7 @@ export { AVATAR_TINTAS };
  * Decide: hash simple del username → índice de la paleta.
  * Si falla (vacío): devuelve la primera tinta.
  */
-export function colorDeAvatar(username: string): string {
+export const colorDeAvatar = (username: string): string => {
 	if (!username) return AVATAR_TINTAS[0];
 	let h = 0;
 	for (let i = 0; i < username.length; i++) {
@@ -25,7 +25,7 @@ export function colorDeAvatar(username: string): string {
 }
 
 /** Iniciales (máx. 2 letras) desde un username o nombre. */
-export function inicialesDe(nombre: string): string {
+export const inicialesDe = (nombre: string): string => {
 	const limpio = nombre.replace(/^@/, '').trim();
 	if (!limpio) return '?';
 	const partes = limpio.split(/[\s._-]+/).filter(Boolean);

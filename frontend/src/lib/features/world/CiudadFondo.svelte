@@ -15,7 +15,7 @@
 	import { golpear, type CajaPantalla } from '$lib/features/world/hitTest';
 	import { geometriaCaja } from '$lib/features/world/dibujo';
 	import { areaClicCubo, dibujarCubo, opacidadCubo } from '$lib/features/world/cubo';
-	import { EstadoFotos } from '$lib/features/world/cacheFotos';
+	import { crearEstadoFotos } from '$lib/features/world/cacheFotos';
 	import { etiquetaCaja, lodDe, puedeFoto } from '$lib/features/world/caja';
 	import { entradasListaAccesible, vecinoEnDireccion, type Direccion } from '$lib/features/world/tecladoMapa';
 	import { DETALLE, THEME } from '$lib/design-system/tokens';
@@ -27,7 +27,7 @@
 	import { onMount } from 'svelte';
 	void CHUNK;
 
-	interface Props {
+	type Props = {
 		parcelas: Parcela[];
 		avenidas?: string[];
 		explorable?: boolean;
@@ -41,7 +41,7 @@
 		onterreno?: (username: string) => void;
 		onvacio?: () => void;
 		onvisitar?: (username: string) => void;
-	}
+	};
 
 	let {
 		parcelas,
@@ -97,9 +97,9 @@
 	});
 
 	const ALTURA_MANZANA = 0.55;
-	const estadoFotos = new EstadoFotos();
+	const estadoFotos = crearEstadoFotos();
 	const fotos = new Map<string, HTMLImageElement>();
-	function fotoDe(username: string, url: string | null | undefined, privada = false): HTMLImageElement | null {
+	const fotoDe = (username: string, url: string | null | undefined, privada = false): HTMLImageElement | null => {
 		if (privada || !url) return null;
 		if (!puedeFoto({ username, n_postas: 0 }, lodDe(zoom), url)) return null;
 		if (!estadoFotos.puedePedir(username)) return null;
@@ -125,7 +125,7 @@
 		return null;
 	}
 
-	function tapaOcupada(
+	const tapaOcupada = (
 		ctx: CanvasRenderingContext2D,
 		cx: number,
 		cy: number,
@@ -133,7 +133,7 @@
 		hd: number,
 		img: HTMLImageElement | null,
 		borde: string
-	) {
+	) => {
 		ctx.save();
 		ctx.beginPath();
 		ctx.moveTo(cx, cy - hd);
@@ -167,14 +167,14 @@
 		ctx.stroke();
 	}
 
-	function rombo(
+	const rombo = (
 		ctx: CanvasRenderingContext2D,
 		cx: number,
 		cy: number,
 		hw: number,
 		hd: number,
 		color: string
-	) {
+	) => {
 		ctx.fillStyle = color;
 		ctx.beginPath();
 		ctx.moveTo(cx, cy - hd);
@@ -185,7 +185,7 @@
 		ctx.fill();
 	}
 
-	function prisma(
+	const prisma = (
 		ctx: CanvasRenderingContext2D,
 		cx: number,
 		cy: number,
@@ -195,7 +195,7 @@
 		luz: string,
 		media: string,
 		sombra: string
-	) {
+	) => {
 		const yb = cy;
 		const yt = cy - zh;
 		ctx.fillStyle = media;
@@ -217,7 +217,7 @@
 		rombo(ctx, cx, yt, hw, hd, luz);
 	}
 
-	function coincide(pl: Parcela): boolean {
+	const coincide = (pl: Parcela): boolean => {
 		if (coincidentes) return coincidentes.includes(pl.username);
 		if (!resalto) return false;
 		return (pl.atributos ?? []).some((a) => a.clave === resalto.clave && a.valor === resalto.valor);
@@ -226,7 +226,7 @@
 
 	// Propósito: un redraw por cambio; a zoom lejano cajas sin foto ni texto.
 	// Qué falla si: dibuja oculta y gasta batería. Efecto: pinta ventana visible.
-	function dibujar() {
+	const dibujar = () => {
 		const cv = lienzo;
 		if (!cv) return;
 		if (document.visibilityState === 'hidden') return;
@@ -352,7 +352,7 @@
 
 	// Propósito: pedir el rect visible con debounce; cancela la anterior.
 	// Qué falla si: lo viejo pisa lo nuevo. Efecto: zonas al día o error con reintento.
-	function pedirZonas() {
+	const pedirZonas = () => {
 		if (!explorable || deriva) return;
 		clearTimeout(debounceId);
 		debounceId = setTimeout(async () => {
@@ -382,13 +382,13 @@
 		}, DEBOUNCE_MS);
 	}
 
-	function cvTamRect() {
+	const cvTamRect = () => {
 		const r = lienzo?.getBoundingClientRect();
 		if (!r) return null;
 		return rectVisible(cam, zoom, Math.max(300, r.width), Math.max(240, r.height));
 	}
 
-	function reintentarZona() {
+	const reintentarZona = () => {
 		cacheZonas.clear();
 		pedirZonas();
 	}
@@ -420,12 +420,13 @@
 		}
 		const desde = { ...cam };
 		const t0 = performance.now();
-		let id = requestAnimationFrame(function paso(ahora: number) {
+		const paso = (ahora: number) => {
 			const t = Math.min(1, (ahora - t0) / DURACIONES_MS.vueloMapa);
 			const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 			cam = { x: desde.x + (destino.x - desde.x) * e, y: desde.y + (destino.y - desde.y) * e };
 			if (t < 1) id = requestAnimationFrame(paso);
-		});
+		};
+		let id = requestAnimationFrame(paso);
 		return () => cancelAnimationFrame(id);
 	});
 
@@ -439,7 +440,7 @@
 	});
 
 	let animId = 0;
-	function animarElev(hayHover: boolean) {
+	const animarElev = (hayHover: boolean) => {
 		cancelAnimationFrame(animId);
 		const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 		if (reduce) {
@@ -458,7 +459,7 @@
 
 	let derivaId = 0;
 	let derivaVisible = true;
-	function bucleDeriva(antes: number): void {
+	const bucleDeriva = (antes: number): void => {
 		derivaId = requestAnimationFrame((ahora) => {
 			const dt = Math.min(0.1, (ahora - antes) / 1000);
 			if (derivaVisible && document.visibilityState === 'visible' && !explorable) {
@@ -532,7 +533,7 @@
 		};
 	});
 
-	function alClick(e: MouseEvent) {
+	const alClick = (e: MouseEvent) => {
 		if (!explorable || !lienzo) return;
 		if (largoDisparo) {
 			largoDisparo = false;
@@ -561,7 +562,7 @@
 		}
 	}
 
-	function alContexto(e: MouseEvent) {
+	const alContexto = (e: MouseEvent) => {
 		if (!explorable || !lienzo) return;
 		e.preventDefault();
 		const r = lienzo.getBoundingClientRect();
@@ -576,7 +577,7 @@
 	// reduced-motion se frena en seco. Qué falla si: deriva tras click.
 	let vel = { x: 0, y: 0 };
 	let inerciaId = 0;
-	function alDown(e: PointerEvent) {
+	const alDown = (e: PointerEvent) => {
 		if (!explorable) return;
 		menu = null;
 		largoDisparo = false;
@@ -608,7 +609,7 @@
 			}
 		}, 500);
 	}
-	function alMove(e: PointerEvent) {
+	const alMove = (e: PointerEvent) => {
 		if (punteros.has(e.pointerId)) punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
 		if (punteros.size === 2 && lienzo) {
 			const [a, b] = [...punteros.values()];
@@ -640,7 +641,7 @@
 			animarElev(u !== null);
 		}
 	}
-	function alUp(e?: PointerEvent) {
+	const alUp = (e?: PointerEvent) => {
 		arrastrando = false;
 		clearTimeout(largoId);
 		if (e) punteros.delete(e.pointerId);
@@ -662,7 +663,7 @@
 	// Propósito: teclado sobre el canvas (MAPA-09: flechas eligen el cubo
 	// vecino más cercano, Enter abre, Esc cierra, +/- zoom).
 	// Qué falla si: interfiere con la card. Efecto: operación sin mouse.
-	function alTeclado(e: KeyboardEvent) {
+	const alTeclado = (e: KeyboardEvent) => {
 		if (!explorable) return;
 		const puntos = vistas.map((p) => ({ username: p.username, x: p.plot.x, y: p.plot.y }));
 		const dir: Direccion | null =
@@ -704,7 +705,7 @@
 		}
 	}
 
-	function aplicarZoomLocal(cursorX: number, cursorY: number, factor: number) {
+	const aplicarZoomLocal = (cursorX: number, cursorY: number, factor: number) => {
 		const r = lienzo?.getBoundingClientRect();
 		const W = r?.width ?? 300;
 		const H = r?.height ?? 240;
@@ -732,7 +733,7 @@
 		};
 		requestAnimationFrame(paso);
 	}
-	function alRueda(e: WheelEvent) {
+	const alRueda = (e: WheelEvent) => {
 		if (!explorable || deriva) return;
 		e.preventDefault();
 		const r = lienzo?.getBoundingClientRect();

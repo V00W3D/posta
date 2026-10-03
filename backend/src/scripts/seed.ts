@@ -9,12 +9,12 @@ import { env } from '../env.ts';
 import { SMT_BOUNDARY } from './seed-data/smt.ts';
 
 // Upsert genérico por clave natural: inserta o actualiza columnas de datos.
-async function upsert(
+const upsert = async (
 	sql: postgres.Sql,
 	tabla: string,
 	clave: string,
 	filas: Array<Record<string, unknown>>
-): Promise<void> {
+): Promise<void> => {
 	if (filas.length === 0) return;
 	const cols = Object.keys(filas[0]!);
 	const datos = cols.filter((c) => c !== clave);
@@ -82,7 +82,7 @@ const PLANTILLAS: Record<string, unknown[]> = {
 };
 
 // Siembra los catálogos con upserts: seguro correr dos veces seguidas.
-export async function seed(sql: postgres.Sql): Promise<void> {
+export const seed = async (sql: postgres.Sql): Promise<void> => {
 	await upsert(sql, 'roles', 'name', [{ name: 'admin' }, { name: 'user' }]);
 	await upsert(sql, 'sexes', 'name', [{ name: 'masculino' }, { name: 'femenino' }, { name: 'otro' }]);
 	await upsert(sql, 'categorias', 'slug', CATEGORIAS);

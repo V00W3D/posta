@@ -86,7 +86,7 @@ const handlerOf = (c: Context) => {
 			}, LATIDO_MS);
 		},
 		// Client frames: ping answers pong; the rest is reserved.
-		onMessage(e: MessageEvent, ws: WSContext) {
+		onMessage: (e: MessageEvent, ws: WSContext) => {
 			try {
 				const msg = JSON.parse(String(e.data)) as { tipo?: unknown };
 				if (msg.tipo === 'ping') ws.send(JSON.stringify({ tipo: 'pong', datos: {} }));
@@ -94,7 +94,7 @@ const handlerOf = (c: Context) => {
 				// Non-JSON frames are ignored, never crash the socket.
 			}
 		},
-		onClose() {
+		onClose: () => {
 			limpiar();
 		}
 	};

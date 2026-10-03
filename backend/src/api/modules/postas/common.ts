@@ -11,7 +11,7 @@ import { createHmac } from 'node:crypto';
 import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
-import { LatSchema, LngSchema, FotoUrlSchema, MONEDAS, POSTA_LIMITS, MENSAJE_LIMITS, ErrorCampo, ESTADO_REPORTE, MOTIVO_REPORTE, OBJETO_REPORTE, REPORTE_LIMITS, TIPOS_ADHESION, VERBOS_POR_CATEGORIA, ETIQUETAS_VERBO, esTipoAdhesion, esVerboDeCategoria, verbosDe, esMontoAdhesion, type TipoAdhesion, type EstadoReporte, type MotivoReporte, type ObjetoReporte } from 'posta-shared';
+import { LatSchema, LngSchema, FotoUrlSchema, MONEDAS, POSTA_LIMITS, MENSAJE_LIMITS, errorCampo, ESTADO_REPORTE, MOTIVO_REPORTE, OBJETO_REPORTE, REPORTE_LIMITS, TIPOS_ADHESION, VERBOS_POR_CATEGORIA, ETIQUETAS_VERBO, esTipoAdhesion, esVerboDeCategoria, verbosDe, esMontoAdhesion, type TipoAdhesion, type EstadoReporte, type MotivoReporte, type ObjetoReporte } from 'posta-shared';
 import { categorias, grupos, plantillas, postaInteracciones, postaItems, postaMensajes, postaReportes, postaVistas, postas, reportes, roles, userAtributos, users, zones, type TipoInteraccion } from '../../../schema.ts';
 import { validarCuerpo, editarConPlazo, borrarPropio } from '../social/common.ts';
 export { TIPOS_ADHESION, VERBOS_POR_CATEGORIA, ETIQUETAS_VERBO, esTipoAdhesion, esVerboDeCategoria, verbosDe, esMontoAdhesion } from 'posta-shared';
@@ -22,7 +22,7 @@ import { visiblePara, type Visor } from '../../visibility.ts';
 
 
 // Normaliza el papelito con defaults; fuera de lista es 400.
-export function normalizarEstilo(v: unknown): Record<string, unknown> {
+export const normalizarEstilo = (v: unknown): Record<string, unknown> => {
 	const mala = (c: string): HTTPException =>
 		new HTTPException(400, { message: 'Datos inválidos: ' + `estilo.${c} inválido` });
 	const o = (v !== null && typeof v === 'object' ? v : {}) as Record<string, unknown>;
@@ -54,7 +54,7 @@ export function normalizarEstilo(v: unknown): Record<string, unknown> {
 export type Boundary = Array<[number, number]>;
 
 /** Ray-casting: true si el punto cae dentro del anillo. Malformado = false, sin excepciones. */
-export function contiene(boundary: unknown, lat: number, lng: number): boolean {
+export const contiene = (boundary: unknown, lat: number, lng: number): boolean => {
 	if (!Array.isArray(boundary)) return false;
 	const anillo: Array<[number, number]> = [];
 	for (const p of boundary) {
@@ -75,25 +75,25 @@ export function contiene(boundary: unknown, lat: number, lng: number): boolean {
 }
 
 /** Regla del alta: zona escrita se respeta; si no, se auto-resuelve por punto. */
-export function decidirZona(
+export const decidirZona = (
 	declarada: string | null | undefined,
 	lat: number | null | undefined,
 	lng: number | null | undefined,
 	boundaries: Array<{ name: string; boundary: unknown }>
-): string | null {
+): string | null => {
 	if (declarada) return declarada;
 	if (lat == null || lng == null) return null;
 	return boundaries.find((b) => contiene(b.boundary, lat, lng))?.name ?? null;
 }
 
-export async function listarZonas(): Promise<Record<string, unknown>[]> {
+export const listarZonas = async (): Promise<Record<string, unknown>[]> => {
 	return orm()
 		.select({ code: zones.code, name: zones.name, country: zones.country })
 		.from(zones)
 		.orderBy(asc(zones.code));
 }
 
-export interface ZonaVerificada {
+export type ZonaVerificada = {
 	dentro: boolean;
 	zona: string | null;
 	code: string | null;
@@ -101,7 +101,7 @@ export interface ZonaVerificada {
 }
 
 // Verifica un punto contra los polígonos publicados.
-export async function verificarZona(lat: number, lng: number): Promise<ZonaVerificada> {
+export const verificarZona = async (lat: number, lng: number): Promise<ZonaVerificada> => {
 	const bounds = await orm()
 		.select({
 			name: zones.name,
@@ -141,20 +141,20 @@ export const ZonaQuery = v.object({ lat: rangoZona(-90, 90, 'lat fuera de rango'
 // Si falla, la fila no existe y el conteo no la incluye.
 export const TIPO_GUARDADO = 'guardado' as const;
 
-export function tipoGuardado(): TipoInteraccion {
+export const tipoGuardado = (): TipoInteraccion => {
 	return TIPO_GUARDADO;
 }
 
-export function tipoAdhesion(tipo: TipoAdhesion): TipoInteraccion {
+export const tipoAdhesion = (tipo: TipoAdhesion): TipoInteraccion => {
 	return `adhesion:${tipo}`;
 }
 
-export function tipoReaccion(tipo: string): TipoInteraccion {
+export const tipoReaccion = (tipo: string): TipoInteraccion => {
 	return `reaccion:${tipo}`;
 }
 
 // monto solo tiene sentido con ofrecer: en otro tipo se ignora (queda NULL).
-function montoPara(tipo: TipoInteraccion, monto: unknown): string | null {
+const montoPara = (tipo: TipoInteraccion, monto: unknown): string | null => {
 	if (tipo !== 'adhesion:ofrecer' || monto === undefined || monto === null) return null;
 	const s = String(monto).trim();
 	if (!s) return null;
@@ -165,12 +165,12 @@ function montoPara(tipo: TipoInteraccion, monto: unknown): string | null {
 
 // Interactúa idempotente: si ya está devuelve false, si no true.
 // No tira ante reintentos: el único (posta, usuario, tipo) lo garantiza.
-export async function interactuar(
+export const interactuar = async (
 	postaId: string,
 	userId: string,
 	tipo: TipoInteraccion,
 	monto?: unknown
-): Promise<boolean> {
+): Promise<boolean> => {
 	const existe = await orm()
 		.select({ id: postaInteracciones.id })
 		.from(postaInteracciones)
@@ -191,11 +191,11 @@ export async function interactuar(
 }
 
 // Desinteractúa idempotente: siempre resuelve aunque no existiera.
-export async function desinteractuar(
+export const desinteractuar = async (
 	postaId: string,
 	userId: string,
 	tipo: TipoInteraccion
-): Promise<void> {
+): Promise<void> => {
 	await orm()
 		.delete(postaInteracciones)
 		.where(
@@ -208,7 +208,7 @@ export async function desinteractuar(
 }
 
 // Conteos por lote: {postaId: {tipo: count}} (un solo GROUP BY, sin N+1).
-export async function conteosDe(ids: string[]): Promise<Record<string, Record<string, number>>> {
+export const conteosDe = async (ids: string[]): Promise<Record<string, Record<string, number>>> => {
 	const out: Record<string, Record<string, number>> = {};
 	for (const id of ids) out[id] = {};
 	if (!ids.length) return out;
@@ -226,10 +226,10 @@ export async function conteosDe(ids: string[]): Promise<Record<string, Record<st
 }
 
 // Tipos propios por lote: {postaId: [tipos]} (una sola query, sin N+1).
-export async function miasDe(
+export const miasDe = async (
 	userId: string,
 	ids: string[]
-): Promise<Record<string, string[]>> {
+): Promise<Record<string, string[]>> => {
 	const out: Record<string, string[]> = {};
 	for (const id of ids) out[id] = [];
 	if (!ids.length) return out;
@@ -242,10 +242,10 @@ export async function miasDe(
 }
 
 // Postas guardadas por lote: {postaId: true} (una sola query, sin N+1).
-export async function guardadasDe(
+export const guardadasDe = async (
 	userId: string,
 	ids: string[]
-): Promise<Set<string>> {
+): Promise<Set<string>> => {
 	if (!userId || !ids.length) return new Set();
 	const filas = await orm()
 		.select({ postaId: postaInteracciones.postaId })
@@ -267,27 +267,27 @@ export async function guardadasDe(
 
 
 // Adhiere idempotente: si ya está devuelve false (200), si no true (201).
-export async function adherir(
+export const adherir = async (
 	userId: string,
 	postaId: string,
 	tipo: TipoAdhesion,
 	monto?: unknown
-): Promise<boolean> {
+): Promise<boolean> => {
 	return interactuar(postaId, userId, tipoAdhesion(tipo), monto);
 }
 
 // Quita idempotente: siempre 204 aunque no existiera.
-export async function quitarAdhesion(
+export const quitarAdhesion = async (
 	userId: string,
 	postaId: string,
 	tipo: string
-): Promise<void> {
+): Promise<void> => {
 	await desinteractuar(postaId, userId, tipoAdhesion(tipo as TipoAdhesion));
 }
 
 // Conteos por lote: {postaId: {tipo: count}} con tipos pelados (sin prefijo),
 // solo adhesiones (un solo GROUP BY, sin N+1).
-export async function conteosAdhesiones(ids: string[]): Promise<Record<string, Record<string, number>>> {
+export const conteosAdhesiones = async (ids: string[]): Promise<Record<string, Record<string, number>>> => {
 	const crudos = await conteosDe(ids);
 	const out: Record<string, Record<string, number>> = {};
 	for (const id of ids) out[id] = {};
@@ -300,10 +300,10 @@ export async function conteosAdhesiones(ids: string[]): Promise<Record<string, R
 }
 
 // Tipos propios por lote: {postaId: [tipos]} pelados (una sola query, sin N+1).
-export async function miasAdhesiones(
+export const miasAdhesiones = async (
 	userId: string,
 	ids: string[]
-): Promise<Record<string, string[]>> {
+): Promise<Record<string, string[]>> => {
 	const crudos = await miasDe(userId, ids);
 	const out: Record<string, string[]> = {};
 	for (const id of ids) out[id] = [];
@@ -316,7 +316,7 @@ export async function miasAdhesiones(
 }
 
 // vive_en visible por lote: {authorId: valor|null} (una sola query, sin N+1).
-export async function viveEnDe(ids: string[]): Promise<Record<string, string | null>> {
+export const viveEnDe = async (ids: string[]): Promise<Record<string, string | null>> => {
 	const out: Record<string, string | null> = {};
 	for (const id of ids) out[id] = null;
 	if (!ids.length) return out;
@@ -335,10 +335,10 @@ export async function viveEnDe(ids: string[]): Promise<Record<string, string | n
 }
 
 // Enriquece filas del feed con adhesiones, mías y vive_en (todo por lote, sin N+1).
-export async function enriquecerSocial(
+export const enriquecerSocial = async (
 	filas: Array<{ id: string; author_id: string }>,
 	userId: string | null
-): Promise<Record<string, Record<string, unknown>>> {
+): Promise<Record<string, Record<string, unknown>>> => {
 	const ids = filas.map((f) => f.id);
 	const [conteos, mias, vive] = await Promise.all([
 		conteosAdhesiones(ids),
@@ -362,7 +362,7 @@ export async function enriquecerSocial(
 export const COLUMNAS =
 	'id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, lat, lng, zone, regla_resolucion, resolved, estilo, vistas, created_at, updated_at, expires_at, precio, lugar, flex_price, disponible, categoria_accent, categoria_icon';
 
-export interface PostaRow {
+export type PostaRow = {
 	id: string;
 	author_id: string;
 	author_username: string;
@@ -398,7 +398,7 @@ export interface PostaRow {
 }
 
 // Columnas del feed: un solo select base Drizzle.
-function columnasFeed() {
+const columnasFeed = () => {
 	return {
 		id: postas.id,
 		author_id: postas.authorId,
@@ -435,7 +435,7 @@ function columnasFeed() {
 	};
 }
 
-function baseFeed() {
+const baseFeed = () => {
 	return orm()
 		.select(columnasFeed())
 		.from(postas)
@@ -445,12 +445,12 @@ function baseFeed() {
 }
 
 /** Base del feed para reusar en joins extra (guardados). */
-export function baseFeedFilas() {
+export const baseFeedFilas = () => {
 	return baseFeed();
 }
 
 /** Normalizar fila para reusar fuera del store. */
-export function normalizarFilaExport(r: Record<string, unknown>): PostaRow {
+export const normalizarFilaExport = (r: Record<string, unknown>): PostaRow => {
 	return normalizarFila(r);
 }
 
@@ -458,7 +458,7 @@ export function normalizarFilaExport(r: Record<string, unknown>): PostaRow {
  * AUTH-12: las postas de cuentas dadas de baja no se muestran (el perfil ya da 404).
  * GRUP-03: las postas de grupos dados de baja no se muestran (baseFeed hace leftJoin de grupos).
  * MOD-02: tampoco las de cuentas suspendidas con plazo vigente (la caja sigue, sin contenido). */
-export function vigente() {
+export const vigente = () => {
 	return and(
 		eq(postas.deleted, false),
 		eq(postas.resolved, false),
@@ -469,7 +469,7 @@ export function vigente() {
 	);
 }
 
-function normalizarFila(r: Record<string, unknown>): PostaRow {
+const normalizarFila = (r: Record<string, unknown>): PostaRow => {
 	const o = r as Record<string, unknown> & {
 		created_at: unknown;
 		expires_at: unknown;
@@ -496,13 +496,13 @@ function normalizarFila(r: Record<string, unknown>): PostaRow {
 }
 
 /** Una posta activa por id. */
-export async function postaActivaPorId(id: string): Promise<PostaRow | null> {
+export const postaActivaPorId = async (id: string): Promise<PostaRow | null> => {
 	const filas = await baseFeed().where(and(vigente(), eq(postas.id, id))).limit(1);
 	return filas[0] ? normalizarFila(filas[0] as Record<string, unknown>) : null;
 }
 
 /** Detalle sin filtro de resuelta (vigente aunque resuelta; autor activo: AUTH-12; grupo vigente: GRUP-03). */
-export async function postaDetallePorId(id: string): Promise<PostaRow | null> {
+export const postaDetallePorId = async (id: string): Promise<PostaRow | null> => {
 	const filas = await baseFeed()
 		.where(
 			and(
@@ -520,7 +520,7 @@ export async function postaDetallePorId(id: string): Promise<PostaRow | null> {
 
 // POSTA_DETALLE crudo eliminado: el detalle usa postaDetallePorId (Drizzle, misma semántica).
 
-export function postaJson(r: PostaRow, items: unknown[] = []): Record<string, unknown> {
+export const postaJson = (r: PostaRow, items: unknown[] = []): Record<string, unknown> => {
 	let estilo: unknown = {};
 	try {
 		estilo = JSON.parse(r.estilo);
@@ -567,23 +567,23 @@ const ITEM_KINDS = ['location', 'date', 'url', 'image', 'attribute'];
 // Falla 400 con el campo puntual (items[i].data.campo) para que el
 // formulario marque el renglón exacto. Usa los esquemas compartidos
 // (FUND-02): Lat/Lng/FotoUrl de posta-shared, no rangos a mano.
-function campo(i: number, sub: string, motivo: string): never {
+const campo = (i: number, sub: string, motivo: string): never => {
 	throw new HTTPException(400, {
 		message: 'Datos inválidos: ' + `items[${i}].data.${sub}: ${motivo}`,
 		cause: { field: `items[${i}].data.${sub}` }
 	});
 }
 
-function esHttpValida(url: string): boolean {
+const esHttpValida = (url: string): boolean => {
 	const r = v.safeParse(FotoUrlSchema, url);
 	return r.success;
 }
 
-export function validarItems(
+export const validarItems = (
 	items: Array<{ kind: string; data: unknown }>,
 	esquema: Array<{ kind: string; key: string; required: boolean }>,
 	categoria?: string
-): void {
+): void => {
 	for (let i = 0; i < items.length; i++) {
 		const it = items[i]!;
 		if (!ITEM_KINDS.includes(it.kind))
@@ -667,9 +667,9 @@ export function validarItems(
 	}
 }
 
-export async function esquemaDe(
+export const esquemaDe = async (
 	categoria: string
-): Promise<Array<{ kind: string; key: string; required: boolean }>> {
+): Promise<Array<{ kind: string; key: string; required: boolean }>> => {
 	const filas = await orm()
 		.select({ esquema: sql<string>`${plantillas.esquema}::TEXT`.as('esquema') })
 		.from(plantillas)
@@ -687,7 +687,7 @@ export async function esquemaDe(
 }
 
 // Coerce estricta a boolean: true/false, "true"/"1" y 1; resto es 400.
-export function coerceBool(nombre: string, v: unknown): boolean {
+export const coerceBool = (nombre: string, v: unknown): boolean => {
 	if (v === true || v === 'true' || v === '1' || v === 1) return true;
 	if (v === false || v === 'false' || v === '0' || v === 0) return false;
 	throw new HTTPException(400, {
@@ -696,7 +696,7 @@ export function coerceBool(nombre: string, v: unknown): boolean {
 	});
 }
 
-export interface CrearPostaRaw {
+export type CrearPostaRaw = {
 	categoria: string;
 	titulo: string;
 	cuerpo?: string | null;
@@ -717,7 +717,7 @@ export interface CrearPostaRaw {
 }
 
 // Texto libre 1–120 para precio/lugar; null/vacío lo borra.
-function validarPrecioLugar(nombre: string, v: unknown): string | null {
+const validarPrecioLugar = (nombre: string, v: unknown): string | null => {
 	if (v === undefined || v === null) return null;
 	const t = String(v).trim();
 	if (!t) return null;
@@ -731,7 +731,7 @@ export const VISIBILIDADES = ['publica', 'seguidores', 'cercanos', 'grupo', 'sol
 
 // Propósito: validar el nivel al crear/editar; si falla, 400 con campo.
 // PRIV-02 no existe: sin ajustes → default publica (comentario, no lectura).
-export function validarVisibilidad(v: unknown): string {
+export const validarVisibilidad = (v: unknown): string => {
 	const s = typeof v === 'string' ? v.trim() : '';
 	if (!(VISIBILIDADES as readonly string[]).includes(s))
 		throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: vale publica, seguidores, cercanos, grupo o solo_yo', cause: { field: 'visibilidad' } });
@@ -741,10 +741,10 @@ export function validarVisibilidad(v: unknown): string {
 // Núcleo del alta (sin HTTP): valida, inserta, difunde creada y devuelve la posta en formato feed.
 // PRIV-02: visibilidad ausente = publica (lo define PRIV-03; sin lectura de ajustes).
 // La usa POST /postas (con idempotencia y Location afuera).
-export async function crearPosta(
+export const crearPosta = async (
 	userId: string,
 	raw: CrearPostaRaw
-): Promise<Record<string, unknown>> {
+): Promise<Record<string, unknown>> => {
 	const categoria = raw.categoria.trim();
 	const titulo = raw.titulo.trim();
 	const cuerpo = raw.cuerpo?.trim() || '';
@@ -893,16 +893,16 @@ export async function crearPosta(
 
 /** Lista activa paginada (ordenada por creada desc). POST-20: delega en
  * buscarPostas, única consulta de listado (sin consulta propia). */
-export async function listarActivas(
+export const listarActivas = async (
 	limit: number,
 	offset: number
-): Promise<{ filas: PostaRow[]; total: string }> {
+): Promise<{ filas: PostaRow[]; total: string }> => {
 	const { filas, total } = await buscarPostas({}, null, limit, offset);
 	return { filas: filas as unknown as PostaRow[], total };
 }
 
 /** Items de una posta ordenados por posición, con data parseada. */
-export async function itemsDe(postaId: string): Promise<Record<string, unknown>[]> {
+export const itemsDe = async (postaId: string): Promise<Record<string, unknown>[]> => {
 	const filas = await orm()
 		.select({
 			kind: postaItems.kind,
@@ -919,12 +919,12 @@ export async function itemsDe(postaId: string): Promise<Record<string, unknown>[
 /** Feed global paginado: solo vigentes (sin borrada, resuelta ni vencida). */
 // Si zona viene no vacía filtra por postas.zone exacto; si categorias trae
 // slugs (coma-separados) filtra por categoria. Delega en buscarPostas (POST-09).
-export async function listarFeed(
+export const listarFeed = async (
 	limit: number,
 	offset: number,
 	zona?: string | null,
 	categoriaSlugs?: string[]
-): Promise<{ filas: PostaRow[]; total: string }> {
+): Promise<{ filas: PostaRow[]; total: string }> => {
 	const { filas, total } = await buscarPostas(
 		{ zona: zona ?? null, categorias: categoriaSlugs ?? [] },
 		null,
@@ -935,7 +935,7 @@ export async function listarFeed(
 }
 
 // Extras del feed por lote (sin N+1): n_mensajes, ultimos_mensajes (máx 2 asc) y n_guardados.
-export async function extrasDelFeed(ids: string[]): Promise<Record<string, Record<string, unknown>>> {
+export const extrasDelFeed = async (ids: string[]): Promise<Record<string, Record<string, unknown>>> => {
 	const out: Record<string, Record<string, unknown>> = {};
 	for (const id of ids) out[id] = { n_mensajes: 0, ultimos_mensajes: [], n_guardados: 0 };
 	if (!ids.length) return out;
@@ -978,7 +978,7 @@ export async function extrasDelFeed(ids: string[]): Promise<Record<string, Recor
 // ---- buscar (era services/buscar.ts) ----
 
 
-export interface FiltrosPostas {
+export type FiltrosPostas = {
 	texto?: string | null;
 	categorias?: string[];
 	zona?: string | null;
@@ -1000,12 +1000,12 @@ export interface FiltrosPostas {
 // activo; sin visor devuelve vacío (el frontend invita a login). La
 // visibilidad (PRIV-01) y la exclusión de silenciados/bloqueados se aplican
 // igual que en el feed global.
-export async function buscarPostas(
+export const buscarPostas = async (
 	filtros: FiltrosPostas,
 	visor: string | null,
 	limit: number,
 	offset: number
-): Promise<{ filas: Record<string, unknown>[]; total: string }> {
+): Promise<{ filas: Record<string, unknown>[]; total: string }> => {
 	const conds = [vigente(), visiblePara(visor)];
 	if (filtros?.origen === 'siguiendo') {
 		if (!visor) return { filas: [], total: '0' };
@@ -1149,7 +1149,7 @@ export async function buscarPostas(
 
 // Resuelve el dueño de la posta del :id para requerirDueño (pública: ajena es
 // 403). Borrada o inexistente es null (404); el :id malformado también es null.
-export async function dueñoDePosta(c: Context, _userId: string): Promise<string | null> {
+export const dueñoDePosta = async (c: Context, _userId: string): Promise<string | null> => {
 	let id: string;
 	try {
 		id = c.req.param('id') ?? '';
@@ -1166,7 +1166,7 @@ export async function dueñoDePosta(c: Context, _userId: string): Promise<string
 }
 
 // Propósito: autor o quien puede publicar por el grupo (GRUP-03).
-export async function puedeEditarPosta(userId: string, id: string): Promise<boolean> {
+export const puedeEditarPosta = async (userId: string, id: string): Promise<boolean> => {
 	let f: { authorId: string; grupoId: string | null } | undefined;
 	try {
 		const filas = await orm()
@@ -1188,8 +1188,8 @@ export async function puedeEditarPosta(userId: string, id: string): Promise<bool
 }
 // GRUP-03: la posta de grupo se edita con puedeActuarComo('publicar'); la propia, el autor.
 // PRIV-01 inexistente: sin filtro extra (comentario).
-export function requerirAutorOPermisoGrupo() {
-	return async function (c: Context, next: Next): Promise<Response | void> {
+export const requerirAutorOPermisoGrupo = () => {
+	return async (c: Context, next: Next): Promise<Response | void> => {
 		const me = usuarioDe(c);
 		let id: string;
 		try {
@@ -1233,7 +1233,7 @@ export function requerirAutorOPermisoGrupo() {
 
 // PRIV-02: el detalle resuelve el visor con su rol (el admin siempre ve).
 // userId string = compat (rol se lee una vez); Visor = ya resuelto.
-async function visorDe(userId: string | Visor | null): Promise<string | Visor> {
+const visorDe = async (userId: string | Visor | null): Promise<string | Visor> => {
 	if (!userId || typeof userId !== 'string') return userId;
 	const { orm } = await import('../../../db.ts');
 	const { roles, users } = await import('../../../schema.ts');
@@ -1252,11 +1252,11 @@ async function visorDe(userId: string | Visor | null): Promise<string | Visor> {
 // La vista cuenta 1 vez por visitante cada 24h (nunca el autor); la lectura
 // sale primero y la escritura no la bloquea (se suma después de leer).
 // userId opcional: sin sesión mis_adhesiones es [] y guardada es false.
-export async function verPosta(
+export const verPosta = async (
 	id: string,
 	userId: string | Visor | null = null,
 	ip = 'unknown'
-): Promise<Record<string, unknown>> {
+): Promise<Record<string, unknown>> => {
 	const r = await postaDetallePorId(id);
 	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
 	const { puedeVer } = await import('../../visibility.ts');
@@ -1295,7 +1295,7 @@ export async function verPosta(
 
 
 // Texto libre 1–120; null/vacío lo borra.
-function texto120(nombre: string, v: unknown): string | null {
+const texto120 = (nombre: string, v: unknown): string | null => {
 	if (v === undefined || v === null) return null;
 	const t = String(v).trim();
 	if (!t) return null;
@@ -1305,7 +1305,7 @@ function texto120(nombre: string, v: unknown): string | null {
 }
 
 // Edita la posta (la autoría la exige el guard único: ajena es 403).
-export async function editarPosta(
+export const editarPosta = async (
 	userId: string,
 	id: string,
 	raw: {
@@ -1324,7 +1324,7 @@ export async function editarPosta(
 		visibilidad?: unknown;
 		estilo?: unknown;
 	}
-): Promise<Record<string, unknown>> {
+): Promise<Record<string, unknown>> => {
 	const keys = [
 		'categoria',
 		'titulo',
@@ -1407,7 +1407,7 @@ export async function editarPosta(
 // Archiva la posta propia o la del grupo con permiso (GRUP-03).
 // Propósito: baja lógica idempotente; qué falla si: segunda vez era 404.
 // Efecto: borrada desaparece del feed/mapa/guardados/búsqueda, 200 siempre al dueño.
-export async function borrarPosta(userId: string, id: string): Promise<void> {
+export const borrarPosta = async (userId: string, id: string): Promise<void> => {
 	// El guard único ya exigió autoría (FUND-04); acá no se revalida.
 	const devueltas = await orm()
 		.update(postas)
@@ -1434,7 +1434,7 @@ export async function borrarPosta(userId: string, id: string): Promise<void> {
 
 
 // SOC-13: avisa a adheridos y guardados (una vez por usuario, sin el autor).
-export async function notificarResuelta(postaId: string): Promise<void> {
+export const notificarResuelta = async (postaId: string): Promise<void> => {
 	try {
 		const { postaInteracciones, postas: tablaPostas } = await import('../../../schema.ts');
 		const { notificar } = await import('../../../api/modules/social/common.ts');
@@ -1456,7 +1456,7 @@ export async function notificarResuelta(postaId: string): Promise<void> {
 // Marca resuelta la posta (el guard único soloAutor ya verificó autoría en la
 // ruta; acá no se re-chequea dueño). Expira se cierra sola: 400. Fija nunca
 // vence (expires_at null). Idempotente: resuelta dos veces responde 200.
-export async function resolverPosta(userId: string, id: string): Promise<Record<string, unknown>> {
+export const resolverPosta = async (userId: string, id: string): Promise<Record<string, unknown>> => {
 	const filas = await orm()
 		.select({ reglaResolucion: postas.reglaResolucion, resolved: postas.resolved })
 		.from(postas)
@@ -1505,11 +1505,11 @@ export async function resolverPosta(userId: string, id: string): Promise<Record<
 
 
 // Cartelera activa con paginado (limit/offset ya acotados por paginacion()).
-export async function listarPostas(
+export const listarPostas = async (
 	limit: number,
 	offset: number,
 	userId: string | null = null
-): Promise<{ filas: Record<string, unknown>[]; total: string }> {
+): Promise<{ filas: Record<string, unknown>[]; total: string }> => {
 	return buscarPostas({}, userId, limit, offset);
 }
 
@@ -1517,21 +1517,21 @@ export async function listarPostas(
 
 
 // Guarda idempotente: si ya está devuelve false (el handler responde 200), si no true (201).
-export async function guardarPosta(userId: string, postaId: string): Promise<boolean> {
+export const guardarPosta = async (userId: string, postaId: string): Promise<boolean> => {
 	return interactuar(postaId, userId, TIPO_GUARDADO);
 }
 
 // Quita idempotente: siempre 204 aunque no existiera.
-export async function quitarGuardado(userId: string, postaId: string): Promise<void> {
+export const quitarGuardado = async (userId: string, postaId: string): Promise<void> => {
 	await desinteractuar(postaId, userId, TIPO_GUARDADO);
 }
 
 // Lista propia paginada con forma de feed (orden guardado desc).
-export async function guardadosDe(
+export const guardadosDe = async (
 	userId: string,
 	limit: number,
 	offset: number
-): Promise<{ filas: ReturnType<typeof normalizarFilaExport>[]; total: string }> {
+): Promise<{ filas: ReturnType<typeof normalizarFilaExport>[]; total: string }> => {
 	const filas = await baseFeedFilas()
 		.innerJoin(postaInteracciones, eq(postaInteracciones.postaId, postas.id))
 		.where(
@@ -1555,14 +1555,14 @@ export async function guardadosDe(
 // ---- mensajes (era services/mensajes.ts) ----
 
 
-function visible() {
+const visible = () => {
 	return and(
 		eq(postas.deleted, false),
 		or(isNull(postas.expiresAt), gt(postas.expiresAt, sql`now()`))
 	);
 }
 
-async function exigirVisible(id: string): Promise<void> {
+const exigirVisible = async (id: string): Promise<void> => {
 	const filas = await orm()
 		.select({ id: postas.id })
 		.from(postas)
@@ -1571,7 +1571,7 @@ async function exigirVisible(id: string): Promise<void> {
 	if (!filas[0]) throw new HTTPException(404, { message: 'No encontrado' });
 }
 
-async function autorDePosta(id: string): Promise<string | null> {
+const autorDePosta = async (id: string): Promise<string | null> => {
 	const filas = await orm().select({ authorId: postas.authorId }).from(postas).where(eq(postas.id, id)).limit(1);
 	return filas[0]?.authorId ?? null;
 }
@@ -1579,11 +1579,11 @@ async function autorDePosta(id: string): Promise<string | null> {
 // Chat: lista paginada (más nuevos al final; limit/offset cargan hacia atrás).
 // Bloqueado con el autor → 404 sin oráculo. Los mensajes son públicos para
 // quien ve la posta.
-export async function listarMensajes(
+export const listarMensajes = async (
 	id: string,
 	userId: string | null = null,
 	page: { limit?: number; offset?: number } = {}
-): Promise<{ mensajes: Record<string, unknown>[]; total: number }> {
+): Promise<{ mensajes: Record<string, unknown>[]; total: number }> => {
 	await exigirVisible(id);
 	if (userId) {
 		const autor = await autorDePosta(id);
@@ -1616,11 +1616,11 @@ export async function listarMensajes(
 }
 
 // Chat: publica un mensaje con detecciones del lector (POST-16: bloqueado → 404 sin oráculo).
-export async function crearMensaje(
+export const crearMensaje = async (
 	userId: string,
 	id: string,
 	cuerpoRaw: string
-): Promise<{ mensaje: Record<string, unknown>; detecciones: ReturnType<typeof leerMensaje> }> {
+): Promise<{ mensaje: Record<string, unknown>; detecciones: ReturnType<typeof leerMensaje> }> => {
 	await exigirVisible(id);
 	const autor = await autorDePosta(id);
 	if (autor && autor !== userId) {
@@ -1665,12 +1665,12 @@ export async function crearMensaje(
 
 // Edita el propio mensaje dentro de los 15 minutos; ajeno → 403 (sin oráculo:
 // el recurso es público para quien ve la posta). El admin modera sin plazo.
-export async function editarMensaje(
+export const editarMensaje = async (
 	userId: string,
 	id: string,
 	mensajeId: string,
 	cuerpoRaw: string
-): Promise<Record<string, unknown>> {
+): Promise<Record<string, unknown>> => {
 	await exigirVisible(id);
 	const { usuarioEsAdmin } = await import('../../middleware/auth.ts');
 	const admin = await usuarioEsAdmin(userId).catch(() => false);
@@ -1679,7 +1679,7 @@ export async function editarMensaje(
 
 // Borra el propio mensaje (baja física: sin columnas de borrado en el schema);
 // ajeno → 403, salvo admin que modera.
-export async function borrarMensaje(userId: string, id: string, mensajeId: string): Promise<void> {
+export const borrarMensaje = async (userId: string, id: string, mensajeId: string): Promise<void> => {
 	await exigirVisible(id);
 	const { usuarioEsAdmin } = await import('../../middleware/auth.ts');
 	const admin = await usuarioEsAdmin(userId).catch(() => false);
@@ -1687,16 +1687,16 @@ export async function borrarMensaje(userId: string, id: string, mensajeId: strin
 }
 
 // Fija el encuentro (solo participantes): items date+attribute y constancia en el chat.
-export async function fijarEncuentro(
+export const fijarEncuentro = async (
 	userId: string,
 	id: string,
 	lugarRaw: string,
 	cuandoRaw: string
-): Promise<Record<string, unknown>> {
+): Promise<Record<string, unknown>> => {
 	const lugar = lugarRaw.trim();
 	const cuando = cuandoRaw.trim();
 	if (!lugar || [...lugar].length > MENSAJE_LIMITS.encuentro.max || !cuando || [...cuando].length > MENSAJE_LIMITS.encuentro.max) {
-		throw new ErrorCampo(!lugar ? 'lugar' : [...lugar].length > MENSAJE_LIMITS.encuentro.max ? 'lugar' : 'cuando', 'lugar y cuándo miden 1 a 200 caracteres');
+		throw errorCampo(!lugar ? 'lugar' : [...lugar].length > MENSAJE_LIMITS.encuentro.max ? 'lugar' : 'cuando', 'lugar y cuándo miden 1 a 200 caracteres');
 	}
 	const autorFilas = await orm()
 		.select({ authorId: postas.authorId })
@@ -1752,13 +1752,13 @@ export async function fijarEncuentro(
 
 // ---- lector (era services/lector.ts) ----
 
-export interface Deteccion {
+export type Deteccion = {
 	tipo: string;
 	resumen: string;
 	accion: string;
 }
 
-function sinTildes(s: string): string {
+const sinTildes = (s: string): string => {
 	return s
 		.toLowerCase()
 		.replace(/[áàäâ]/g, 'a')
@@ -1771,7 +1771,7 @@ function sinTildes(s: string): string {
 
 const tiene = (norm: string, claves: string[]): boolean => claves.some((k) => norm.includes(k));
 
-function extraerDetras(norm: string, claves: string[]): string | null {
+const extraerDetras = (norm: string, claves: string[]): string | null => {
 	for (const k of claves) {
 		const pos = norm.indexOf(k);
 		if (pos >= 0) {
@@ -1798,7 +1798,7 @@ const tieneLugar = (norm: string): boolean =>
 	tiene(norm, ['plaza', 'parque', 'esquina', 'estacion', 'shopping', 'bar ', 'cafe', 'local', 'puerta', 'entrada', 'salida', 'casa', 'laburo', 'trabajo', 'facultad', 'escuela', 'colegio', 'club', 'cancha', 'iglesia', 'plazoleta', 'avenida', 'av ', 'calle ']);
 
 /** Lee un mensaje y propone detecciones (vacío si no ve nada). */
-export function leerMensaje(cuerpo: string): Deteccion[] {
+export const leerMensaje = (cuerpo: string): Deteccion[] => {
 	const norm = sinTildes(cuerpo);
 	const out: Deteccion[] = [];
 	if (tiene(norm, ['no puedo', 'cancelo', 'cancela', 'no voy', 'no va a poder', 'se suspende'])) {
@@ -1851,7 +1851,7 @@ export function leerMensaje(cuerpo: string): Deteccion[] {
 // ---- plantilla (era services/plantilla.ts) ----
 
 
-export async function verPlantilla(slug: string): Promise<{ categoria: string; esquema: unknown }> {
+export const verPlantilla = async (slug: string): Promise<{ categoria: string; esquema: unknown }> => {
 	const filas = await orm()
 		.select({
 			categoria: categorias.slug,
@@ -1876,20 +1876,20 @@ export const OBJETOS_REPORTE = OBJETO_REPORTE;
 
 export type { EstadoReporte, MotivoReporte, ObjetoReporte };
 
-export function esEstadoReporte(e: unknown): e is EstadoReporte {
+export const esEstadoReporte = (e: unknown): e is EstadoReporte => {
 	return typeof e === 'string' && (ESTADOS_REPORTE as readonly string[]).includes(e);
 }
 
-export function esMotivoReporte(e: unknown): e is MotivoReporte {
+export const esMotivoReporte = (e: unknown): e is MotivoReporte => {
 	return typeof e === 'string' && (MOTIVOS_REPORTE as readonly string[]).includes(e);
 }
 
-export function esObjetoReporte(e: unknown): e is ObjetoReporte {
+export const esObjetoReporte = (e: unknown): e is ObjetoReporte => {
 	return typeof e === 'string' && (OBJETOS_REPORTE as readonly string[]).includes(e);
 }
 
 // Motivo de la lista cerrada; fuera de lista es 400 con campo.
-export function validarMotivoNuevo(raw: unknown): MotivoReporte {
+export const validarMotivoNuevo = (raw: unknown): MotivoReporte => {
 	const t = typeof raw === 'string' ? raw.trim() : '';
 	if (!esMotivoReporte(t))
 		throw new HTTPException(400, {
@@ -1899,7 +1899,7 @@ export function validarMotivoNuevo(raw: unknown): MotivoReporte {
 }
 
 // Detalle opcional de hasta 200 caracteres; más largo es 400 con campo.
-export function validarDetalle(raw: unknown): string | null {
+export const validarDetalle = (raw: unknown): string | null => {
 	if (raw === undefined || raw === null || raw === '') return null;
 	const t = typeof raw === 'string' ? raw.trim() : '';
 	if (!t) return null;
@@ -1913,7 +1913,7 @@ export function validarDetalle(raw: unknown): string | null {
 // Dueño de cada objeto para el anti-autorreporte: posta su autor (no
 // borrada), perfil el propio usuario (no dado de baja), grupo su creador
 // (no borrado), mensaje su autor (no borrado). Ausente o borrado es null (404 sin oráculo).
-async function duenoDe(objetoTipo: ObjetoReporte, objetoId: string): Promise<string | null> {
+const duenoDe = async (objetoTipo: ObjetoReporte, objetoId: string): Promise<string | null> => {
 	if (objetoTipo === 'posta') {
 		const f = await orm().select({ a: postas.authorId }).from(postas).where(and(eq(postas.id, objetoId), eq(postas.deleted, false))).limit(1);
 		return f[0]?.a ?? null;
@@ -1934,13 +1934,13 @@ async function duenoDe(objetoTipo: ObjetoReporte, objetoId: string): Promise<str
 // si no true (201). Lo propio es 400; objeto ausente es 404.
 // PENDIENTE (MOD-01): N de reportes distintos que oculta preventivo hasta
 // revisión, sin decidir — no se oculta nada automáticamente.
-export async function reportar(
+export const reportar = async (
 	reporterId: string,
 	objetoTipo: ObjetoReporte,
 	objetoId: string,
 	motivo: MotivoReporte,
 	detalle: string | null
-): Promise<boolean> {
+): Promise<boolean> => {
 	const dueno = await duenoDe(objetoTipo, objetoId);
 	if (!dueno) throw new HTTPException(404, { message: 'No encontrado' });
 	if (dueno === reporterId)
@@ -1960,7 +1960,7 @@ export async function reportar(
 }
 
 // Motivo texto libre 1–200 recortado; vacío o largo es 400.
-export function validarMotivo(raw: unknown): string {
+export const validarMotivo = (raw: unknown): string => {
 	const t = typeof raw === 'string' ? raw.trim() : '';
 	if (!t || t.length > REPORTE_LIMITS.motivo.max)
 		throw new HTTPException(400, {
@@ -1970,11 +1970,11 @@ export function validarMotivo(raw: unknown): string {
 }
 
 // Reporta idempotente: si ya reportó devuelve false (200), si no true (201).
-export async function reportarPosta(
+export const reportarPosta = async (
 	reporterId: string,
 	postaId: string,
 	motivo: string
-): Promise<boolean> {
+): Promise<boolean> => {
 	const existe = await orm()
 		.select({ id: postaReportes.id })
 		.from(postaReportes)
@@ -1991,11 +1991,11 @@ export async function reportarPosta(
 // Lista paginada de reportes de postas desde la tabla única (limit/offset ya
 // acotados por paginacion(), base admin). Forma igual que antes + detalle.
 // estado filtra por allowlist (pendiente|revisado|descartado); inválido es 400.
-export async function listarReportes(
+export const listarReportes = async (
 	limit: number,
 	offset: number,
 	estado?: string
-): Promise<{ filas: Record<string, unknown>[]; total: string }> {
+): Promise<{ filas: Record<string, unknown>[]; total: string }> => {
 	const e = (estado ?? '').trim();
 	if (e && !esEstadoReporte(e))
 		throw new HTTPException(400, {
@@ -2028,7 +2028,7 @@ export async function listarReportes(
 
 // Fila de reporte por id; ausente es 404. Lo usa PATCH /admin/reportes/:id
 // (MOD-03) para resolver el objeto antes de delegar en actuar().
-export async function obtenerReportePorId(id: string): Promise<{ objetoTipo: ObjetoReporte; objetoId: string }> {
+export const obtenerReportePorId = async (id: string): Promise<{ objetoTipo: ObjetoReporte; objetoId: string }> => {
 	const filas = await orm()
 		.select({ objetoTipo: reportes.objetoTipo, objetoId: reportes.objetoId })
 		.from(reportes)
@@ -2039,10 +2039,10 @@ export async function obtenerReportePorId(id: string): Promise<{ objetoTipo: Obj
 }
 
 // Cambia el estado con allowlist; estado fuera de lista es 400, id ausente es 404.
-export async function cambiarEstadoReporte(
+export const cambiarEstadoReporte = async (
 	id: string,
 	estadoRaw: string
-): Promise<Record<string, unknown>> {
+): Promise<Record<string, unknown>> => {
 	const estado = String(estadoRaw ?? '').trim();
 	if (!esEstadoReporte(estado))
 		throw new HTTPException(400, {
@@ -2076,12 +2076,12 @@ export async function cambiarEstadoReporte(
 // Intención: un visitante cuenta una vez cada 24h; el autor nunca.
 // Decide la clave (usuario o IP hasheada), purga la ventana vencida e
 // inserta; si ya existe, no suma. Falla si: la base falla (se ignora afuera).
-export async function registrarVista(
+export const registrarVista = async (
 	postaId: string,
 	authorId: string,
 	userId: string | null,
 	ip: string
-): Promise<boolean> {
+): Promise<boolean> => {
 	if (userId && userId === authorId) return false;
 	const visitante =
 		userId

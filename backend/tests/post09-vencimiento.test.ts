@@ -12,8 +12,7 @@ import { purgarPostasVencidas } from '../src/api/jobs/tasks.ts';
 
 const db = HAS_DB ? describe : describe.skip;
 
-function idsDeFeed(b: unknown): string[] {
-	const l = (b as { items?: Array<{ id: string }>; data?: Array<{ id: string }> }) ?? {};
+const idsDeFeed = (b: unknown): string[] => {	const l = (b as { items?: Array<{ id: string }>; data?: Array<{ id: string }> }) ?? {};
 	const arr = l.items ?? l.data ?? (Array.isArray(b) ? b : []);
 	return (arr as Array<{ id: string }>).map((p) => p.id);
 }

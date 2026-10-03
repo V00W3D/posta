@@ -16,17 +16,17 @@ MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import { indiceSiguiente, type TeclaMenu } from './menu-nav';
 
-	export interface ItemMenu {
+	export type ItemMenu = {
 		etiqueta: string;
 		peligro?: boolean;
 		accion: () => void;
-	}
+	};
 
-	interface Props {
+	type Props = {
 		etiquetaBoton: string;
 		items: ItemMenu[];
 		ariaLabel?: string;
-	}
+	};
 
 	let { etiquetaBoton, items, ariaLabel }: Props = $props();
 	let abierto = $state(false);
@@ -34,21 +34,21 @@ MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
 
 	// Propósito: cerrar al perder el foco o con Escape; devuelve foco al botón.
 	// Si falla (sin DOM en SSR), el menú simplemente no abre.
-	function cerrar() {
+	const cerrar = () => {
 		abierto = false;
 		caja?.querySelector<HTMLButtonElement>('[data-disparador]')?.focus();
 	}
 
-	function elegir(item: ItemMenu) {
+	const elegir = (item: ItemMenu) => {
 		abierto = false;
 		item.accion();
 	}
 
-	function onKey(e: KeyboardEvent) {
+	const onKey = (e: KeyboardEvent) => {
 		if (e.key === 'Escape') cerrar();
 	}
 
-	function onKeyItems(e: KeyboardEvent, i: number) {
+	const onKeyItems = (e: KeyboardEvent, i: number) => {
 		const tecla = e.key as TeclaMenu;
 		if (tecla !== 'ArrowDown' && tecla !== 'ArrowUp' && tecla !== 'Home' && tecla !== 'End')
 			return;
@@ -59,7 +59,7 @@ MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
 			[next]?.focus();
 	}
 
-	function onAbrir() {
+	const onAbrir = () => {
 		abierto = !abierto;
 		if (abierto)
 			queueMicrotask(() =>

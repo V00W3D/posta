@@ -51,7 +51,7 @@
 	let redAbierta: 'seguidores' | 'seguidos' | null = $state(null);
 
 	let esPropio = $derived(
-		perfil !== null && session.autenticado && session.username.toLowerCase() === perfil.username.toLowerCase()
+		perfil !== null && session.getAutenticado() && session.getUsername().toLowerCase() === perfil.username.toLowerCase()
 	);
 	let foto = $derived(urlSegura(perfil?.foto_url ?? null));
 	let inicial = $derived((perfil?.username ?? username).trim().charAt(0).toUpperCase() || '?');
@@ -63,13 +63,13 @@
 
 	// Propósito: un solo perfilPublicoDe decide 404 (no existe/borrada/bloqueo)
 	// vs reintento (red). Si es propio, trae además los atributos ocultos.
-	async function cargarPerfil() {
+	const cargarPerfil = async () => {
 		cargando = true;
 		noExiste = false;
 		falloRed = false;
 		try {
 			perfil = await worldApi.perfilDe(username);
-			if (session.autenticado && session.username.toLowerCase() === perfil.username.toLowerCase()) {
+			if (session.getAutenticado() && session.getUsername().toLowerCase() === perfil.username.toLowerCase()) {
 				ocultos = (await worldApi.misAtributos().catch(() => [])).filter((a) => !a.visible);
 			} else ocultos = [];
 			void cargarCaja();
@@ -83,7 +83,7 @@
 	}
 
 	// Propósito: las postas del autor salen de buscarPostas (?autor=) paginado.
-	async function cargarPostas() {
+	const cargarPostas = async () => {
 		cargandoPostas = true;
 		try {
 			postas = await worldApi.feed(LOTE, 0, { autor: username });
@@ -97,7 +97,7 @@
 	}
 
 	// Propósito: trae la página siguiente sin duplicar; BC muestra el fin.
-	async function cargarMas() {
+	const cargarMas = async () => {
 		if (cargandoMas || !hayMas) return;
 		cargandoMas = true;
 		try {
@@ -110,7 +110,7 @@
 	}
 
 	// Propósito: "Su caja" ubica la parcela del usuario entre las plots.
-	async function cargarCaja() {
+	const cargarCaja = async () => {
 		try {
 			const plots = await worldApi.plots();
 			parcela = plots.find((p) => p.username.toLowerCase() === username.toLowerCase()) ?? null;
@@ -119,15 +119,15 @@
 		}
 	}
 
-	function irAMensaje() {
-		if (!session.autenticado) {
+	const irAMensaje = () => {
+		if (!session.getAutenticado()) {
 			void goto(`/login?redirect=${encodeURIComponent(`/user/${perfil?.username ?? username}`)}`);
 			return;
 		}
 		void goto(`/mensajes?para=${perfil?.username ?? ''}`);
 	}
 	// Propósito: compartir copia el enlace; si falla, avisa sin romper nada.
-	async function compartir() {
+	const compartir = async () => {
 		menuAbierto = false;
 		const url = `${window.location.origin}/user/${perfil?.username ?? username}`;
 		try {
@@ -140,17 +140,17 @@
 
 	// Propósito: silenciar directo desde el ⋯; bloquear pasa por la
 	// ventana UI-39 (BloquearModal) para decidir con información.
-	async function accionar(tipo: 'silenciar' | 'bloquear') {
+	const accionar = async (tipo: 'silenciar' | 'bloquear') => {
 		menuAbierto = false;
 		if (tipo === 'bloquear') {
-			if (!session.autenticado) {
+			if (!session.getAutenticado()) {
 				void goto('/login');
 				return;
 			}
 			modalBloqueo = true;
 			return;
 		}
-		if (!session.autenticado) {
+		if (!session.getAutenticado()) {
 			void goto('/login');
 			return;
 		}

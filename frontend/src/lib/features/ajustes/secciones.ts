@@ -4,7 +4,7 @@
 // DEFINED: AJUSTES_SECCIONES, moverSeccion, redirectLogin, urlSeccion, filtrarSecciones, AYUDA_AJUSTES, APP_VERSION
 
 /** Sección de /ajustes. Id coincide con la URL (/ajustes/privacidad). */
-export interface AjusteSeccion {
+export type AjusteSeccion = {
 	id:
 		| 'perfil'
 		| 'seguridad'
@@ -49,30 +49,30 @@ export const AYUDA_AJUSTES: Record<AjusteSeccionId, { titulo: string; texto: str
 export const APP_VERSION = '0.1.0 — TFI';
 
 /** Propósito: mueve el índice de sección con reborde (teclado ←/→). */
-export function moverSeccion(actual: number, delta: 1 | -1, total: number): number {
+export const moverSeccion = (actual: number, delta: 1 | -1, total: number): number => {
 	if (total <= 0) return -1;
 	return (actual + delta + total) % total;
 }
 
 /** Propósito: decide si un visitante va a login con redirect a /ajustes. */
-export function redirectLogin(listo: boolean, autenticado: boolean, destino = '/ajustes'): string | null {
+export const redirectLogin = (listo: boolean, autenticado: boolean, destino = '/ajustes'): string | null => {
 	if (!listo) return null;
 	return autenticado ? null : `/login?redirect=${destino}`;
 }
 
 /** Propósito: URL enlazable de cada sección (/ajustes o /ajustes/:id). */
-export function urlSeccion(id: AjusteSeccionId): string {
+export const urlSeccion = (id: AjusteSeccionId): string => {
 	return id === 'perfil' ? '/ajustes' : `/ajustes/${id}`;
 }
 
 /** Propósito: filtra secciones por el buscador (título + claves, sin tildes). */
-export function filtrarSecciones(q: string): AjusteSeccion[] {
+export const filtrarSecciones = (q: string): AjusteSeccion[] => {
 	const n = normalizar(q.trim());
 	if (!n) return AJUSTES_SECCIONES;
 	return AJUSTES_SECCIONES.filter((s) => normalizar(`${s.titulo} ${s.claves}`).includes(n));
 }
 
 /** Propósito: normaliza tildes y mayúsculas para el buscador. */
-export function normalizar(s: string): string {
+export const normalizar = (s: string): string => {
 	return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }

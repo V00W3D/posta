@@ -4,11 +4,11 @@
 // MAIN OPERATION: puedeCerrarSesion + bajaConfirmada
 
 /** Propósito: la sesión actual se marca y no se cierra desde la lista (CA-UI-14-01). */
-export function puedeCerrarSesion(actual: boolean): boolean {
+export const puedeCerrarSesion = (actual: boolean): boolean => {
 	return !actual;
 }
 
 /** Propósito: la baja exige escribir BAJA en mayúsculas (sin espacios de más). */
-export function bajaConfirmada(texto: string): boolean {
+export const bajaConfirmada = (texto: string): boolean => {
 	return texto.trim() === 'BAJA';
 }

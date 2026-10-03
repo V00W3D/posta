@@ -4,18 +4,18 @@
 // MAIN OPERATION: parseFeedQuery + buildFeedQuery + contarFiltros + zonasActivas.
 
 /** Query del feed UI-07. `cats` admite varios slugs separados por coma. */
-export interface FeedQuery {
+export type FeedQuery = {
 	cats: string[];
 	zona: string;
 	q: string;
 	orden: 'nuevas' | 'vencen-pronto';
 	origen: 'todo' | 'siguiendo';
-}
+};
 
 export const ORDENES_VALIDAS = ['nuevas', 'vencen-pronto'] as const;
 
 /** Propósito: leer la URL (?cat=&zona=&q=&orden=&origen=) con tolerancia a legado (?categoria=). */
-export function parseFeedQuery(params: URLSearchParams): FeedQuery {
+export const parseFeedQuery = (params: URLSearchParams): FeedQuery => {
 	const crudo = params.get('cat') ?? params.get('categoria') ?? '';
 	const cats = crudo
 		.split(',')
@@ -32,10 +32,10 @@ export function parseFeedQuery(params: URLSearchParams): FeedQuery {
 }
 
 /** Propósito: escribir la query preservando el resto de claves no tocadas. */
-export function buildFeedQuery(
+export const buildFeedQuery = (
 	base: URLSearchParams,
 	parche: Partial<{ cat: string | undefined; zona: string | undefined; q: string | undefined; orden: string | undefined; origen: string | undefined; publicar: string | undefined }>
-): string {
+): string => {
 	const q = new URLSearchParams(base.toString());
 	for (const [k, v] of Object.entries(parche)) {
 		if (v) q.set(k, v);
@@ -48,15 +48,15 @@ export function buildFeedQuery(
 }
 
 /** Propósito: cuántos filtros activos hay (cats cuentan como uno + zona + texto). */
-export function contarFiltros(f: FeedQuery): number {
+export const contarFiltros = (f: FeedQuery): number => {
 	return (f.cats.length > 0 ? 1 : 0) + (f.zona ? 1 : 0) + (f.q ? 1 : 0);
 }
 
 /** Propósito: top-5 de zonas con cantidad de postas del lote cargado. */
-export function zonasActivas(
+export const zonasActivas = (
 	postas: Array<{ zone?: string | null }>,
 	top = 5
-): Array<{ zona: string; n: number }> {
+): Array<{ zona: string; n: number }> => {
 	const conteo = new Map<string, number>();
 	for (const p of postas) {
 		const z = (p.zone ?? '').trim();
@@ -73,12 +73,12 @@ export function zonasActivas(
 export const SCROLL_KEY = 'posta-feed-scroll';
 
 /** Propósito: guardar la posición Y actual para restaurarla al volver del detalle. */
-export function guardarScroll(storage: Pick<Storage, 'setItem'>, y: number): void {
+export const guardarScroll = (storage: Pick<Storage, 'setItem'>, y: number): void => {
 	storage.setItem(SCROLL_KEY, String(Math.max(0, Math.round(y))));
 }
 
 /** Propósito: leer y consumir la posición guardada; null si no hay nada que restaurar. */
-export function consumirScroll(storage: Pick<Storage, 'getItem' | 'removeItem'>): number | null {
+export const consumirScroll = (storage: Pick<Storage, 'getItem' | 'removeItem'>): number | null => {
 	const crudo = storage.getItem(SCROLL_KEY);
 	if (crudo === null) return null;
 	storage.removeItem(SCROLL_KEY);

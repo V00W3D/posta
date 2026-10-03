@@ -263,23 +263,23 @@ export const selfDelete = defineEndpoint(SelfDeleteContract, async (ctx, c) => {
 const EMAIL_CHANGE_SECS = 900;
 const PHONE_CHANGE_SECS = 900;
 
-function error400(msg: string): HTTPException {
+const error400 = (msg: string): HTTPException => {
 	return new HTTPException(400, { message: msg });
 }
 
-async function hashPassword(plain: string): Promise<string> {
+const hashPassword = async (plain: string): Promise<string> => {
 	return Bun.password.hash(plain, { algorithm: 'argon2id' });
 }
 
 // Cambia la clave: verifica la actual con Argon2 y revoca las otras sesiones.
 // Propósito: rotar la credencial sin cerrar la sesión actual.
 // Falla si: clave actual incorrecta (400 con campo actual).
-export async function cambiarPassword(
+export const cambiarPassword = async (
 	userId: string,
 	familiaActual: string | null,
 	actual: string,
 	nueva: string
-): Promise<number> {
+): Promise<number> => {
 	const filas = await orm()
 		.select({ passHash: users.passHash })
 		.from(users)
@@ -295,7 +295,7 @@ export async function cambiarPassword(
 // Pide el cambio de email: verifica clave, exige unicidad y emite email_change.
 // Propósito: atar el email nuevo a un código enviado al destino nuevo.
 // Falla si: clave incorrecta (400), email duplicado (409).
-export async function pedirCambioEmail(userId: string, password: string, email: string): Promise<number> {
+export const pedirCambioEmail = async (userId: string, password: string, email: string): Promise<number> => {
 	const nuevo = email.trim().toLowerCase();
 	const filas = await orm()
 		.select({ passHash: users.passHash })
@@ -325,7 +325,7 @@ export async function pedirCambioEmail(userId: string, password: string, email: 
 // Confirma el cambio de email: consume el código, aplica y limpia vemail.
 // Propósito: activar el email nuevo como no verificado avisando al anterior.
 // Falla si: código inválido/vencido/reusado (400), email tomado en carrera (409).
-export async function confirmarCambioEmail(userId: string, code: string): Promise<string> {
+export const confirmarCambioEmail = async (userId: string, code: string): Promise<string> => {
 	let row;
 	try {
 		row = await buscarCodigo(userId, 'email_change', code);
@@ -358,7 +358,7 @@ export async function confirmarCambioEmail(userId: string, code: string): Promis
 // Cambia el teléfono y lo deja sin verificar.
 // Propósito: actualizar el contacto; la verificación se hace en /verify.
 // Falla si: usuario inexistente (400).
-export async function cambiarTelefono(userId: string, phone: string): Promise<string> {
+export const cambiarTelefono = async (userId: string, phone: string): Promise<string> => {
 	const tel = phone.trim();
 	const filas = await orm().select({ id: users.id }).from(users).where(eq(users.id, userId)).limit(1);
 	if (!filas[0]) throw error400('Datos inválidos: usuario inexistente');
@@ -369,7 +369,7 @@ export async function cambiarTelefono(userId: string, phone: string): Promise<st
 // Pide el cambio de teléfono: verifica clave y emite phone_change al número nuevo.
 // Propósito: atar el teléfono nuevo a un código sin tocar el anterior hasta confirmar.
 // Falla si: clave incorrecta (400 con campo password), teléfono duplicado (409).
-export async function pedirCambioTelefono(userId: string, password: string, phone: string): Promise<number> {
+export const pedirCambioTelefono = async (userId: string, password: string, phone: string): Promise<number> => {
 	const nuevo = phone.trim();
 	const filas = await orm()
 		.select({ passHash: users.passHash })
@@ -395,7 +395,7 @@ export async function pedirCambioTelefono(userId: string, password: string, phon
 // Confirma el cambio de teléfono: consume el código y aplica el nuevo sin verificar.
 // Propósito: el anterior sigue vigente hasta que el código del nuevo se confirma.
 // Falla si: código inválido/vencido/reusado (400), teléfono tomado en carrera (409).
-export async function confirmarCambioTelefono(userId: string, code: string): Promise<string> {
+export const confirmarCambioTelefono = async (userId: string, code: string): Promise<string> => {
 	let row;
 	try {
 		row = await buscarCodigo(userId, 'phone_change', code);
@@ -431,7 +431,7 @@ export async function confirmarCambioTelefono(userId: string, code: string): Pro
 // NOTA MAPA-02: pasado el plazo la purga la hace purgarCuentas (api/jobs/tasks.ts,
 // INFRA-05, cada 24h): borra el usuario y su fila de parcela. Acá no se borra
 // nada, la fila queda para auditoría.
-export async function darDeBajaPropia(userId: string, password: string): Promise<void> {
+export const darDeBajaPropia = async (userId: string, password: string): Promise<void> => {
 	const filas = await orm()
 		.select({ passHash: users.passHash })
 		.from(users)

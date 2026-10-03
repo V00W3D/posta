@@ -10,8 +10,7 @@ import { HAS_DB, loguear, postaDe, registrar, req, sufijo } from './helpers.ts';
 
 const db = HAS_DB ? describe : describe.skip;
 
-function sinRequestId(b: unknown) {
-	const c = structuredClone(b) as { error: Record<string, unknown> };
+const sinRequestId = (b: unknown) => {	const c = structuredClone(b) as { error: Record<string, unknown> };
 	delete c.error.request_id;
 	return c;
 }

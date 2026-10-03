@@ -4,8 +4,7 @@
 import { describe, expect, test } from 'bun:test';
 import { loguear, registrar, sufijo } from './helpers.ts';
 
-function json(body: unknown): string {
-	return JSON.stringify(body);
+const json = (body: unknown): string => {	return JSON.stringify(body);
 }
 
 describe('PERF-04', () => {

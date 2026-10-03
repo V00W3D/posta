@@ -17,7 +17,7 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 	import Textarea from '$lib/design-system/primitives/Textarea.svelte';
 	import SubirFoto from '$lib/features/medios/SubirFoto.svelte';
 
-	interface Props {
+	type Props = {
 		categoria: string;
 		titulo: string;
 		cuerpo: string;
@@ -32,7 +32,7 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 		oncategoria: (slug: string) => void;
 		/** Grupo fijo (publicar como grupo): muestra leyenda en vez del input. */
 		grupoFijo?: string | null;
-	}
+	};
 
 	let {
 		categoria = $bindable(''),
@@ -51,7 +51,7 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 	}: Props = $props();
 
 	/** Tipo de input HTML según el kind de la plantilla. */
-	function tipoCampo(kind: string): string {
+	const tipoCampo = (kind: string): string => {
 		if (kind === 'date') return 'datetime-local';
 		if (kind === 'url' || kind === 'image') return 'url';
 		return 'text';

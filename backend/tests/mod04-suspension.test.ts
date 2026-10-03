@@ -11,8 +11,7 @@ import { HAS_DB, registrar, loguear, sufijo, req, _resetRateLimits } from './hel
 const gate = HAS_DB ? test : test.skip;
 const suf = sufijo();
 
-async function hacerAdmin(userId: string): Promise<void> {
-	const filas = await orm().select({ id: roles.id }).from(roles).where(eq(roles.name, 'admin')).limit(1);
+const hacerAdmin = async (userId: string): Promise<void> => {	const filas = await orm().select({ id: roles.id }).from(roles).where(eq(roles.name, 'admin')).limit(1);
 	await orm().update(users).set({ roleId: filas[0].id }).where(eq(users.id, userId));
 }
 

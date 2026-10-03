@@ -14,56 +14,78 @@ import { vigilarCaps } from '$lib/features/auth/auth-caps';
  * Prepara una página de auth: activa navegación + Bloq Mayús en onMount
  * y expone el estado reactivo común. El error lo guarda cada página;
  * acá solo se centraliza cómo limpiarlo y cómo agitar el form.
+ *
+ * @param ruta - Página actual, para la navegación vecino.
  */
-export class AuthPage {
+export type AuthPage = {
 	/** true si Bloq Mayús está activo (aviso junto al password). */
-	capsLock = $state(false);
+	getCapsLock: () => boolean;
 	/** true durante 450ms tras un error (sacude el form). */
-	sacudir = $state(false);
-	/** Id del timeout del shake (se limpia en onDestroy). */
-	private shakeId: ReturnType<typeof setTimeout> | null = null;
+	getSacudir: () => boolean;
+	/**
+	 * Limpia el banner con el setter de la página (se llama en onfocus).
+	 *
+	 * @param fijar - Setter del error de la página (ej. `(v) => (error = v)`).
+	 */
+	limpiarError: (fijar: (v: string) => void) => void;
+	/** Agita el form 450ms (banner de error visible). */
+	agitar: () => void;
+	/** Limpia el timeout del shake (se llama en onDestroy). */
+	destruir: () => void;
+};
 
-	/** @param ruta - Página actual, para la navegación vecino. */
-	constructor(private ruta: '/login' | '/register') {
-		onMount(() => {
-			const limpiarNav = activarAuthNav(this.ruta);
-			const limpiarCaps = vigilarCaps(
-				(v) => (this.capsLock = v),
-				() => this.capsLock
-			);
-			return () => {
-				limpiarNav();
-				limpiarCaps();
-			};
-		});
-		// Limpia el shake pendiente si la página se desmonta (back/swipe/flechas).
-		onDestroy(() => this.destruir());
-	}
+export const crearAuthPage = (ruta: '/login' | '/register'): AuthPage => {
+	let capsLock = $state(false);
+	let sacudir = $state(false);
+	/** Id del timeout del shake (se limpia en onDestroy). */
+	let shakeId: ReturnType<typeof setTimeout> | null = null;
+
+	/** Limpia el timeout del shake (se llama en onDestroy). */
+	const destruir = (): void => {
+		if (shakeId !== null) {
+			clearTimeout(shakeId);
+			shakeId = null;
+		}
+	};
+
+	onMount(() => {
+		const limpiarNav = activarAuthNav(ruta);
+		const limpiarCaps = vigilarCaps(
+			(v) => (capsLock = v),
+			() => capsLock
+		);
+		return () => {
+			limpiarNav();
+			limpiarCaps();
+		};
+	});
+	// Limpia el shake pendiente si la página se desmonta (back/swipe/flechas).
+	onDestroy(() => destruir());
 
 	/**
 	 * Limpia el banner con el setter de la página (se llama en onfocus).
 	 *
 	 * @param fijar - Setter del error de la página (ej. `(v) => (error = v)`).
 	 */
-	limpiarError(fijar: (v: string) => void): void {
+	const limpiarError = (fijar: (v: string) => void): void => {
 		fijar('');
-	}
+	};
 
 	/** Agita el form 450ms (banner de error visible). */
-	agitar(): void {
-		this.sacudir = true;
-		if (this.shakeId !== null) clearTimeout(this.shakeId);
-		this.shakeId = setTimeout(() => {
-			this.sacudir = false;
-			this.shakeId = null;
+	const agitar = (): void => {
+		sacudir = true;
+		if (shakeId !== null) clearTimeout(shakeId);
+		shakeId = setTimeout(() => {
+			sacudir = false;
+			shakeId = null;
 		}, 450);
-	}
+	};
 
-	/** Limpia el timeout del shake (se llama en onDestroy). */
-	destruir(): void {
-		if (this.shakeId !== null) {
-			clearTimeout(this.shakeId);
-			this.shakeId = null;
-		}
-	}
-}
+	return {
+		getCapsLock: (): boolean => capsLock,
+		getSacudir: (): boolean => sacudir,
+		limpiarError,
+		agitar,
+		destruir
+	};
+};

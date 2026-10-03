@@ -15,7 +15,7 @@
 	import type { Snippet } from 'svelte';
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
-	interface Props {
+	type Props = {
 		/** Texto del label visible. */
 		label?: string;
 		/** Mensaje de error bajo el control (concreto, con icono !). */
@@ -30,7 +30,7 @@
 		largo?: number;
 		/** Control del campo; recibe el id único. */
 		children: Snippet<[string]>;
-	}
+	};
 
 	const id: string = $props.id();
 	let { label, error, ayuda, required = false, max, largo = 0, children }: Props = $props();

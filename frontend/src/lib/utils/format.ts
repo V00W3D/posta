@@ -20,7 +20,7 @@
  * formatoFecha('2026-01-01T00:00:00Z', 'en-US'); // "1/1/2026"
  * ```
  */
-export function formatoFecha(iso: string, locale: string = 'es-AR'): string {
+export const formatoFecha = (iso: string, locale: string = 'es-AR'): string => {
 	const date = new Date(iso);
 	if (isNaN(date.getTime())) throw new RangeError(`Fecha ISO inválida: ${iso}`);
 	return date.toLocaleDateString(locale);
@@ -40,11 +40,11 @@ export function formatoFecha(iso: string, locale: string = 'es-AR'): string {
  * formatoFechaSeguro('basura'); // "fecha desconocida"
  * ```
  */
-export function formatoFechaSeguro(
+export const formatoFechaSeguro = (
 	iso: string | null | undefined,
 	locale: string = 'es-AR',
 	fallback: string = 'fecha desconocida'
-): string {
+): string => {
 	if (!iso) return fallback;
 	try {
 		return formatoFecha(iso, locale);
@@ -60,7 +60,7 @@ export function formatoFechaSeguro(
  * @param texto - Texto libre del campo "cuándo" (ej. "Mañana 18 h").
  * @returns true si hay referencia de día y algún número de hora.
  */
-export function tieneFechaHoraMinima(texto: string): boolean {
+export const tieneFechaHoraMinima = (texto: string): boolean => {
 	const v = texto.toLowerCase().trim();
 	if (!v) return false;
 	const dia =
@@ -82,7 +82,7 @@ export function tieneFechaHoraMinima(texto: string): boolean {
  * @param url - URL cruda del item.
  * @returns La URL recortada si es segura, `null` si hay que omitirla.
  */
-export function urlSegura(url: unknown): string | null {
+export const urlSegura = (url: unknown): string | null => {
 	if (typeof url !== 'string') return null;
 	const v = url.trim();
 	if (!v) return null;
@@ -128,7 +128,7 @@ export function urlSegura(url: unknown): string | null {
  * fechaPortada(new Date('2026-09-18')); // "viernes 18 de septiembre de 2026"
  * ```
  */
-export function fechaPortada(date: Date = new Date(), locale: string = 'es-AR'): string {
+export const fechaPortada = (date: Date = new Date(), locale: string = 'es-AR'): string => {
 	return date.toLocaleDateString(locale, {
 		weekday: 'long',
 		day: 'numeric',
@@ -141,7 +141,7 @@ export function fechaPortada(date: Date = new Date(), locale: string = 'es-AR'):
  * Tiempo relativo rioplatense ("hace 3 horas", "hace 2 días").
  * Puro y testeable: recibe `ahora` para no depender del reloj.
  */
-export function haceRelativo(iso: string | null | undefined, ahora: number = Date.now()): string {
+export const haceRelativo = (iso: string | null | undefined, ahora: number = Date.now()): string => {
 	if (!iso) return 'fecha desconocida';
 	const t = new Date(iso).getTime();
 	if (isNaN(t)) return 'fecha desconocida';

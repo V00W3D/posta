@@ -7,11 +7,11 @@ import { comaALista } from '$lib/utils/forms';
 import { caida } from '$lib/voz/mensajes';
 import { CUENTA_LIMITS } from 'posta-shared';
 import type { RegisterInput } from '$lib/features/auth/api';
-import { ApiError } from '$lib/core/http';
+import { esApiError } from '$lib/core/http';
 import { carasCubo, tintaCubo } from '$lib/features/world/cubo';
 
 /** Valores crudos del formulario tal cual los escribe el visitante. */
-export interface RegistroCrudo {
+export type RegistroCrudo = {
 	username: string;
 	email: string;
 	password: string;
@@ -28,7 +28,7 @@ export interface RegistroCrudo {
 
 // Propósito: convierte el texto del formulario al payload de POST /register.
 // Decide el recorte, qué opcionales viajan y los apellidos como arreglo sin vacíos.
-export function armarRegistro(v: RegistroCrudo): RegisterInput {
+export const armarRegistro = (v: RegistroCrudo): RegisterInput => {
 	const phone = v.phone.trim();
 	return {
 		username: v.username.trim(),
@@ -46,13 +46,13 @@ export function armarRegistro(v: RegistroCrudo): RegisterInput {
 }
 
 /** Error ya clasificado para la pantalla: campo afectado y mensaje a mostrar. */
-export interface ErrorRegistro {
+export type ErrorRegistro = {
 	campo: 'username' | 'email' | 'password' | 'phone' | null;
 	mensaje: string;
 }
 
 /** Normaliza el campo que manda la API al nombre del input (`user`→`username`). */
-function normalizarCampo(field: string | undefined): ErrorRegistro['campo'] {
+const normalizarCampo = (field: string | undefined): ErrorRegistro['campo'] => {
 	if (field === 'username' || field === 'user') return 'username';
 	if (field === 'email') return 'email';
 	if (field === 'password') return 'password';
@@ -62,10 +62,10 @@ function normalizarCampo(field: string | undefined): ErrorRegistro['campo'] {
 
 // Propósito: traduce el fallo de POST /register a mensaje junto al campo.
 // Decide 409→campo que choca (conserva formulario), 429→reintento, resto→banner.
-export function describirErrorRegistro(e: unknown): ErrorRegistro {
-	if (e instanceof ApiError && e.status === 429)
+export const describirErrorRegistro = (e: unknown): ErrorRegistro => {
+	if (esApiError(e) && e.status === 429)
 		return { campo: null, mensaje: 'Demasiados intentos: esperá e intentá de nuevo.' };
-	if (e instanceof ApiError && e.status === 409) {
+	if (esApiError(e) && e.status === 409) {
 		const campo = normalizarCampo(e.field);
 		if (campo === 'username')
 			return { campo, mensaje: 'Ese nombre de usuario ya está ocupado.' };
@@ -74,7 +74,7 @@ export function describirErrorRegistro(e: unknown): ErrorRegistro {
 		const mensaje = e instanceof Error ? e.message : caida('crear tu cuenta.');
 		return { campo, mensaje };
 	}
-	if (e instanceof ApiError && e.status === 400 && e.field) {
+	if (esApiError(e) && e.status === 400 && e.field) {
 		const campo = normalizarCampo(e.field);
 		return { campo, mensaje: e.message };
 	}
@@ -90,7 +90,7 @@ export function describirErrorRegistro(e: unknown): ErrorRegistro {
  * @param base - Username que chocó (puede traer @ o mayúsculas).
  * @returns Sugerencia válida de 3–30 caracteres.
  */
-export function sugerirUsuario(base: string): string {
+export const sugerirUsuario = (base: string): string => {
 	const limpio = base.replace(/^@+/, '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '_').replace(/_+/g, '_').replace(/^_+|_+$/g, '');
 	const raiz = (limpio || 'usuario').slice(0, CUENTA_LIMITS.username.max - 3);
 	const m = raiz.match(/_(\d+)$/);
@@ -99,7 +99,7 @@ export function sugerirUsuario(base: string): string {
 }
 
 /** Nivel 0–4 de la barra de fuerza del registro (4 tramos, UI-02). */
-export interface FuerzaRegistro {
+export type FuerzaRegistro = {
 	nivel: number;
 	etiqueta: '' | 'Débil' | 'Aceptable' | 'Buena' | 'Muy buena';
 }
@@ -112,7 +112,7 @@ export interface FuerzaRegistro {
  * @param password - Contraseña a medir.
  * @returns Nivel 0–4 y su etiqueta.
  */
-export function fuerzaRegistro(password: string): FuerzaRegistro {
+export const fuerzaRegistro = (password: string): FuerzaRegistro => {
 	if (password.length < 8) return { nivel: 0, etiqueta: '' };
 	const grupos = [/[A-Z]/, /[a-z]/, /\d/, /[^A-Za-z0-9]/].filter((re) => re.test(password)).length;
 	const nivel = Math.max(1, Math.min(4, grupos)) as FuerzaRegistro['nivel'];
@@ -131,7 +131,7 @@ export const RETRASO_VISTA_PREVIA_MS = 150;
  * @param username - Lo que la persona escribió.
  * @returns Inicial en mayúscula o '?'.
  */
-export function inicialVistaPrevia(username: string): string {
+export const inicialVistaPrevia = (username: string): string => {
 	const limpio = username.trim().replace(/^@+/, '');
 	if (!/^[A-Za-z0-9_]{3,30}$/.test(limpio)) return '?';
 	return limpio[0]!.toUpperCase();
@@ -144,15 +144,15 @@ export function inicialVistaPrevia(username: string): string {
  * @param tipoCuenta - Selector Persona / Empresa o club.
  * @returns Hex de la tinta base.
  */
-export function tintaVistaPrevia(tipoCuenta: 'persona' | 'empresa'): string {
+export const tintaVistaPrevia = (tipoCuenta: 'persona' | 'empresa'): string => {
 	return tintaCubo({ username: '', tipo_cuenta: tipoCuenta, n_postas: 0 });
 }
 
 /** Caras (tapa/izquierda/derecha) de la vista previa, del mismo `carasCubo` del mapa. */
-export function carasVistaPrevia(tipoCuenta: 'persona' | 'empresa'): {
+export const carasVistaPrevia = (tipoCuenta: 'persona' | 'empresa'): {
 	tapa: string;
 	izquierda: string;
 	derecha: string;
-} {
+} => {
 	return carasCubo(tintaVistaPrevia(tipoCuenta));
 }

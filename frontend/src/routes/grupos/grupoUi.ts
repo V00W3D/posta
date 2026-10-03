@@ -9,17 +9,17 @@
 import { GRUPO_LIMITS } from 'posta-shared';
 
 /** Resultado de validar el slug en el formulario de crear grupo. */
-export interface VeredictoSlug {
+export type VeredictoSlug = {
 	ok: boolean;
 	mensaje: string | null;
-}
+};
 
 /**
  * Propósito: validar el @slug con la misma regla del backend (3-30,
  * minúsculas, números, - y _, sin guiones/raya en los bordes).
  * Qué falla si: el backend responde 400/409 al crear. Efecto: veredicto.
  */
-export function validarSlugGrupo(slug: string): VeredictoSlug {
+export const validarSlugGrupo = (slug: string): VeredictoSlug => {
 	const v = slug.trim().toLowerCase();
 	if (!v) return { ok: false, mensaje: 'Elegí un @slug para tu grupo.' };
 	// Interior del slug: el total es 3–30 con primer y último alfanuméricos.
@@ -31,7 +31,7 @@ export function validarSlugGrupo(slug: string): VeredictoSlug {
 }
 
 /** Propósito: normalizar el slug antes de enviarlo (trim + minúsculas). */
-export function normalizarSlug(slug: string): string {
+export const normalizarSlug = (slug: string): string => {
 	return slug.trim().toLowerCase();
 }
 
@@ -40,7 +40,7 @@ export function normalizarSlug(slug: string): string {
  * (el vivo por GET no trae la del servidor; el 409 sí y tiene prioridad).
  * Qué falla si: la sugerencia también está ocupada. Efecto: slug candidato.
  */
-export function sugerirSlug(slug: string): string {
+export const sugerirSlug = (slug: string): string => {
 	const base = normalizarSlug(slug).replace(/[^a-z0-9_-]/g, '') || 'grupo';
 	return `${base}-${Math.floor(100 + Math.random() * 900)}`;
 }
@@ -50,7 +50,7 @@ export function sugerirSlug(slug: string): string {
  * (ApiError.sugerencia, del envelope del backend).
  * Qué falla si: el error no es un 409 con sugerencia. Efecto: slug o null.
  */
-export function sugerenciaDeError(e: unknown): string | null {
+export const sugerenciaDeError = (e: unknown): string | null => {
 	if (typeof e !== 'object' || e === null) return null;
 	const s = (e as { status?: unknown; sugerencia?: unknown }).sugerencia;
 	if ((e as { status?: unknown }).status !== 409 || typeof s !== 'string' || !s.trim())
@@ -62,7 +62,7 @@ export function sugerenciaDeError(e: unknown): string | null {
  * Propósito: traducir el rol del backend a la insignia visible.
  * Qué falla si: un rol nuevo muestra su crudo. Efecto: etiqueta en español.
  */
-export function etiquetaRol(rol: string): string {
+export const etiquetaRol = (rol: string): string => {
 	if (rol === 'owner') return 'Fundador';
 	if (rol === 'admin') return 'Admin';
 	if (rol === 'moderador') return 'Moderador';
@@ -70,22 +70,22 @@ export function etiquetaRol(rol: string): string {
 }
 
 /** Propósito: solo owner/admin (o admin del sitio) ven y usan la gestión. */
-export function puedeGestionar(
+export const puedeGestionar = (
 	membresia: { rol: string; estado: string } | null,
 	esAdminSitio: boolean
-): boolean {
+): boolean => {
 	if (esAdminSitio) return true;
 	if (!membresia || membresia.estado !== 'activo') return false;
 	return membresia.rol === 'owner' || membresia.rol === 'admin';
 }
 
 /** Propósito: solo miembros activos publican como grupo. */
-export function puedePublicar(membresia: { rol: string; estado: string } | null): boolean {
+export const puedePublicar = (membresia: { rol: string; estado: string } | null): boolean => {
 	return membresia?.estado === 'activo';
 }
 
 /** Propósito: texto del botón principal según el vínculo propio. */
-export function etiquetaAccionPrincipal(membresia: { rol: string; estado: string } | null): string {
+export const etiquetaAccionPrincipal = (membresia: { rol: string; estado: string } | null): string => {
 	if (!membresia) return 'Unirme';
 	if (membresia.estado === 'solicitud') return 'Solicitud enviada';
 	if (membresia.estado === 'invitado') return 'Aceptar invitación';

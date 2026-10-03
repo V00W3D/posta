@@ -27,7 +27,7 @@
 </script>
 
 <div class="pointer-events-none fixed inset-x-0 bottom-4 z-toast flex flex-col items-center gap-2" aria-live="polite">
-	{#each toast.list as t (t.id)}
+	{#each toast.getList() as t (t.id)}
 		{@const rol = t.type === 'error' ? 'alert' : 'status'}
 		<div
 			class="pointer-events-auto flex items-start gap-3 border border-ink-300 bg-paper-raised py-3 pr-3 pl-4 text-body shadow-md"

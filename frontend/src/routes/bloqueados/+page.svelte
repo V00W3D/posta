@@ -19,8 +19,8 @@
 
 	// Propósito: trae ambas listas con sesión; sin sesión redirige a login.
 	// Si falla la red, muestra reintento.
-	async function cargar() {
-		if (!session.autenticado && !session.cargando) {
+	const cargar = async () => {
+		if (!session.getAutenticado() && !session.getCargando()) {
 			await goto('/login?redirect=/bloqueados');
 			return;
 		}
@@ -37,13 +37,13 @@
 		}
 	}
 
-	async function deshacerBloqueo(username: string) {
+	const deshacerBloqueo = async (username: string) => {
 		await worldApi.desbloquearA(username);
 		bloqueados = bloqueados.filter((x) => x.username.toLowerCase() !== username.toLowerCase());
 		toast.show('success', `Desbloqueaste a @${username}`);
 	}
 
-	async function deshacerSilencio(username: string) {
+	const deshacerSilencio = async (username: string) => {
 		await worldApi.desilenciarA(username);
 		silenciados = silenciados.filter((x) => x.username.toLowerCase() !== username.toLowerCase());
 		toast.show('success', `Dejaste de silenciar a @${username}`);

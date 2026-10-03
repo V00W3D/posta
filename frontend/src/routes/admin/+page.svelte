@@ -18,7 +18,7 @@
 	// Reactivo (no solo al montar): en una recarga directa la sesión se valida
 	// después del primer render y hay que importar cuando llegue el rol.
 	$effect(() => {
-		if (debeCargarPanel(session.autenticado, session.rol) && !Panel) {
+		if (debeCargarPanel(session.getAutenticado(), session.getRol()) && !Panel) {
 			void import('./panel.svelte').then((m) => {
 				Panel = m.default;
 			});
@@ -33,17 +33,17 @@
 {:else}
 	<Masthead {fecha} />
 	<main class="mx-auto max-w-5xl px-4 py-8">
-		{#if !session.listo}
+		{#if !session.getListo()}
 			<div class="flex flex-col gap-2" aria-busy="true" aria-label="Cargando">
 				<div class="h-12 animate-pulse bg-ink-100" aria-hidden="true"></div>
 				<div class="h-12 animate-pulse bg-ink-100" aria-hidden="true"></div>
 			</div>
-		{:else if !session.autenticado}
+		{:else if !session.getAutenticado()}
 			<div class="mt-6 flex flex-col gap-3 border border-ink-200 bg-paper-raised px-5 py-6">
 				<p class="text-body text-ink-700">Entrá con una cuenta de administración para ver esta página.</p>
 				<a href="/login?redirect=/admin" class="text-caption underline hover:text-brand">Ir a Entrar</a>
 			</div>
-		{:else if session.rol !== 'admin'}
+		{:else if session.getRol() !== 'admin'}
 			<div class="mt-6 flex flex-col gap-3 border border-ink-200 bg-paper-raised px-5 py-6">
 				<h1 class="font-display text-2xl font-semibold text-ink-900">Esta página no existe</h1>
 				<p class="text-body text-ink-700">Puede que la hayan borrado o que ya no puedas verla.</p>

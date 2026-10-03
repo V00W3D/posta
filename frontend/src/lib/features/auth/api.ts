@@ -7,7 +7,7 @@
 import { http } from '$lib/core/http';
 
 /** Datos para crear una cuenta (nombres tal cual los pide el backend). */
-export interface RegisterInput {
+export type RegisterInput = {
 	username: string;
 	email: string;
 	password: string;
@@ -24,14 +24,14 @@ export interface RegisterInput {
 }
 
 /** Respuesta de POST /register: solo el id, sin token (decisión del dueño). */
-export interface RegisterResult {
+export type RegisterResult = {
 	user_id: string;
 }
 
 /** Respuesta de POST /login: identidad completa; la sesión queda en cookie posta_sid.
  *  `restaurada` solo viene cuando el login revirtió una baja voluntaria vigente (AUTH-12).
  *  `terminos_aceptados=false` cuando subió la versión: hay que aceptar en /terminos?pendiente=1 (LEG-01). */
-export interface LoginResult {
+export type LoginResult = {
 	user_id: string;
 	username: string;
 	tipo_cuenta: string;
@@ -42,7 +42,7 @@ export interface LoginResult {
 }
 
 /** Respuesta de GET /auth/me: identidad completa de la sesión vigente. */
-export interface MeResult {
+export type MeResult = {
 	user_id: string;
 	username: string;
 	tipo_cuenta: string;
@@ -70,7 +70,7 @@ export const authApi = {
 };
 
 /** Una familia session vigente agrupada (navegador/SO del user_agent, IP, último uso). */
-export interface SesionActiva {
+export type SesionActiva = {
 	family_id: string;
 	navegador: string;
 	sistema: string;
@@ -94,12 +94,12 @@ export const sesionesApi = {
 };
 
 /** Salida del pedido de código: segundos hasta que vence (15 min = 900). */
-export interface VerifyRequestResult {
+export type VerifyRequestResult = {
 	expires_in_secs: number;
 }
 
 /** Salida de la confirmación: siempre true si no falló. */
-export interface VerifyConfirmResult {
+export type VerifyConfirmResult = {
 	verified: boolean;
 }
 
@@ -150,12 +150,12 @@ export const cuentaApi = {
 		http.del<{ baja: boolean; dias_restaurar: number }>('/me', { password, confirmacion: 'BAJA' })
 };
 /** Salida del pedido de recovery: segundos hasta que vence (60 min = 3600). */
-export interface RecoveryRequestResult {
+export type RecoveryRequestResult = {
 	expires_in_secs: number;
 }
 
 /** Salida del reseteo: siempre true si no falló. */
-export interface RecoveryResetResult {
+export type RecoveryResetResult = {
 	reset: boolean;
 }
 

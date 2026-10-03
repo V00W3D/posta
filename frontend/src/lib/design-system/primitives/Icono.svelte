@@ -158,14 +158,14 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		Maximize
 	} as const;
 
-	interface Props {
+	type Props = {
 		nombre: NombreIcono;
 		tamano?: 16 | 20 | 24;
 		etiqueta?: string;
 		decorativo?: boolean;
 		clase?: string;
 		gira?: boolean;
-	}
+	};
 
 	let { nombre, tamano = 16, etiqueta, decorativo, clase = '', gira = false }: Props = $props();
 

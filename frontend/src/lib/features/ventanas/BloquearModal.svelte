@@ -17,13 +17,13 @@
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 
-	interface Props {
+	type Props = {
 		open: boolean;
 		username: string;
 		fotoUrl?: string | null;
 		onbloquear: () => Promise<void>;
 		onsilenciar?: () => Promise<void>;
-	}
+	};
 
 	let { open = $bindable(false), username, fotoUrl = null, onbloquear, onsilenciar }: Props =
 		$props();
@@ -32,7 +32,7 @@
 
 	// Propósito: bloquea sin doble envío; mientras envía, Esc y fondo no
 	// cierran. Si falla, muestra el error con toast y deja reintentar.
-	async function bloquear() {
+	const bloquear = async () => {
 		if (enviando) return;
 		enviando = true;
 		try {
@@ -48,7 +48,7 @@
 
 	// Propósito: silencia como alternativa suave y cierra la ventana.
 	// Si falla, muestra el error con toast.
-	async function silenciar() {
+	const silenciar = async () => {
 		if (!onsilenciar || enviando) return;
 		enviando = true;
 		try {
@@ -62,7 +62,7 @@
 		}
 	}
 
-	function cerrar() {
+	const cerrar = () => {
 		if (enviando) return;
 		open = false;
 	}

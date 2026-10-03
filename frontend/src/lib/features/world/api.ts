@@ -10,7 +10,7 @@ import type { Posta } from '$lib/domain/posta';
 import type { AtributoEdit } from '$lib/features/world/atributos';
 
 /** Una parcela de la ciudad pública (GET /world/plots). */
-export interface Parcela {
+export type Parcela = {
 	username: string;
 	foto_url?: string | null;
 	bio?: string | null;
@@ -25,7 +25,7 @@ export interface Parcela {
 }
 
 /** Perfil público de un usuario (GET /usuarios/:username/perfil). */
-export interface PerfilPublico {
+export type PerfilPublico = {
 	user_id: string;
 	username: string;
 	nombre?: string | null;
@@ -43,7 +43,7 @@ export interface PerfilPublico {
 }
 
 /** Renglón de seguidores/seguidos (perfil público recortado). */
-export interface RenglonRed {
+export type RenglonRed = {
 	username: string;
 	foto_url: string | null;
 	bio: string | null;
@@ -51,7 +51,7 @@ export interface RenglonRed {
 }
 
 /** Un atributo del perfil (GET/PUT /cuenta/atributos). */
-export interface Atributo {
+export type Atributo = {
 	clave: string;
 	valor: string;
 	visible: boolean;

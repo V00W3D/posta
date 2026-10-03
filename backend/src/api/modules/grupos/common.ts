@@ -14,13 +14,13 @@ import type { Atributo } from '../world/common.ts';
 
 // MED-01: la foto del grupo acepta URL externa o propia (/medios/<uuid>);
 // las externas se siguen aceptando para no romper fotos existentes.
-function fotoGrupoOk(v: string): boolean {
+const fotoGrupoOk = (v: string): boolean => {
 	return esUrlHttp(v.trim());
 }
 
 // Propósito: crear grupo + owner + parcela en una transacción; slug duplicado (case-insensitive) es 409.
 // Si falla el insert, no queda grupo sin parcela ni parcela sin grupo.
-export async function crearGrupo(userId: string, input: { slug: string; nombre: string; bio?: string | null; foto_url?: string | null; tipo?: string; visibilidad?: string }): Promise<{ slug: string }> {
+export const crearGrupo = async (userId: string, input: { slug: string; nombre: string; bio?: string | null; foto_url?: string | null; tipo?: string; visibilidad?: string }): Promise<{ slug: string }> => {
 	const slug = input.slug.trim().toLowerCase();
 	// Interior del slug: el total es 3–30 con primer y último alfanuméricos.
 	const interiorMin = GRUPO_LIMITS.slug.min - 2;
@@ -66,7 +66,7 @@ export async function crearGrupo(userId: string, input: { slug: string; nombre: 
 
 // Propósito: lectura pública del grupo con visibles y parcela. PRIV-01 no existe: sin filtro extra.
 // Borrado o inexistente es 404 sin oráculo.
-export async function grupoPublico(slug: string) {
+export const grupoPublico = async (slug: string) => {
 	const db = orm();
 	const g = await db.select().from(grupos).where(and(sql`lower(${grupos.slug}) = lower(${slug})`, eq(grupos.deleted, false))).limit(1);
 	const row = g[0];
@@ -78,18 +78,18 @@ export async function grupoPublico(slug: string) {
 
 // Propósito: decidir si un usuario puede editar (owner o admin del grupo, o admin del sitio).
 // Delega en puedeActuarComo (GRUP-02): un solo chequeo para editar, gestionar y publicar.
-export async function puedeEditarGrupo(userId: string, grupoId: string, esAdmin: boolean): Promise<boolean> {
+export const puedeEditarGrupo = async (userId: string, grupoId: string, esAdmin: boolean): Promise<boolean> => {
 	
 	return puedeActuarComo(userId, grupoId, 'editar', esAdmin);
 }
 
-export async function grupoIdPorSlug(slug: string): Promise<string | null> {
+export const grupoIdPorSlug = async (slug: string): Promise<string | null> => {
 	const g = await orm().select({ id: grupos.id }).from(grupos).where(and(sql`lower(${grupos.slug}) = lower(${slug})`, eq(grupos.deleted, false))).limit(1);
 	return g[0]?.id ?? null;
 }
 
 // Propósito: editar nombre/bio/foto/visibilidad de un grupo vigente. Inexistente o borrado es 404.
-export async function editarGrupo(grupoId: string, input: { nombre?: string; bio?: string | null; foto_url?: string | null; visibilidad?: string }): Promise<void> {
+export const editarGrupo = async (grupoId: string, input: { nombre?: string; bio?: string | null; foto_url?: string | null; visibilidad?: string }): Promise<void> => {
 	const set: Record<string, unknown> = { updatedAt: sql`now()` };
 	if (input.nombre !== undefined) { const n = input.nombre.trim(); if (!n || n.length > GRUPO_LIMITS.nombre.max) throw new HTTPException(400, { message: 'Datos inválidos: nombre: 1 a 80 caracteres' }); set['nombre'] = n; }
 	if (input.bio !== undefined) { if (input.bio != null && input.bio.length > CUENTA_LIMITS.bio.max) throw new HTTPException(400, { message: 'Datos inválidos: bio: hasta 280 caracteres' }); set['bio'] = input.bio?.trim() ? input.bio.trim() : null; }
@@ -108,7 +108,7 @@ export async function editarGrupo(grupoId: string, input: { nombre?: string; bio
 // Propósito: baja lógica del grupo: marca deleted y reserva la parcela (liberarParcela la
 // pasa a 'reservada', no la borra). Las postas del grupo se ocultan por filtro: vigente() y
 // postaDetallePorId excluyen postas cuyo grupo está borrado (GRUP-03).
-export async function bajaGrupo(grupoId: string): Promise<void> {
+export const bajaGrupo = async (grupoId: string): Promise<void> => {
 	const db = orm();
 	await db.transaction(async (t) => {
 		await t.update(grupos).set({ deleted: true, deletedAt: sql`now()` }).where(eq(grupos.id, grupoId));
@@ -122,12 +122,12 @@ export type EstadoMiembro = 'activo' | 'invitado' | 'solicitud';
 // Propósito: único chequeo de permiso del grupo. El admin del sitio puede todo;
 // el miembro activo puede publicar si es owner/admin (GRUP-03 lo usa), y solo
 // owner/admin gestiona miembros. Sin fila activa, nada.
-export async function puedeActuarComo(
+export const puedeActuarComo = async (
 	userId: string,
 	grupoId: string,
 	accion: 'editar' | 'gestionar' | 'publicar',
 	esAdmin = false
-): Promise<boolean> {
+): Promise<boolean> => {
 	if (esAdmin) return true;
 	const m = await orm()
 		.select({ rol: grupoMiembros.rol })
@@ -148,7 +148,7 @@ export async function puedeActuarComo(
 }
 
 // Propósito: exigir grupo vigente o 404 sin oráculo.
-export async function grupoVigenteId(slug: string): Promise<string> {
+export const grupoVigenteId = async (slug: string): Promise<string> => {
 	const g = await orm()
 		.select({ id: grupos.id })
 		.from(grupos)
@@ -158,7 +158,7 @@ export async function grupoVigenteId(slug: string): Promise<string> {
 	return g[0].id;
 }
 
-async function filaDe(grupoId: string, userId: string) {
+const filaDe = async (grupoId: string, userId: string) => {
 	const f = await orm()
 		.select()
 		.from(grupoMiembros)
@@ -167,7 +167,7 @@ async function filaDe(grupoId: string, userId: string) {
 	return f[0] ?? null;
 }
 
-async function contarOwners(grupoId: string): Promise<number> {
+const contarOwners = async (grupoId: string): Promise<number> => {
 	const r = await orm()
 		.select({ n: sql<number>`count(*)` })
 		.from(grupoMiembros)
@@ -181,7 +181,7 @@ async function contarOwners(grupoId: string): Promise<number> {
 	return Number(r[0]?.n ?? 0);
 }
 
-async function idPorUsername(username: string): Promise<string> {
+const idPorUsername = async (username: string): Promise<string> => {
 	const u = await orm()
 		.select({ id: users.id })
 		.from(users)
@@ -194,7 +194,7 @@ async function idPorUsername(username: string): Promise<string> {
 // Propósito: pedir entrar; crea fila en estado solicitud. Repetir es 409.
 // GRUP-04: unirse según visibilidad — público entra directo (activo),
 // privado queda en solicitud. Miembro activo que repite: 200 idempotente ('ya').
-export async function unirseGrupo(grupoId: string, userId: string, visibilidad: string): Promise<{ estado: string; ya: boolean }> {
+export const unirseGrupo = async (grupoId: string, userId: string, visibilidad: string): Promise<{ estado: string; ya: boolean }> => {
 	const f = await filaDe(grupoId, userId);
 	if (f) {
 		if (f.estado === 'activo') return { estado: 'activo', ya: true };
@@ -207,7 +207,7 @@ export async function unirseGrupo(grupoId: string, userId: string, visibilidad: 
 
 // Propósito: pedir entrar; crea fila en estado solicitud. Repetir es 409.
 // Bloqueo con la gestión (owner/admin) → 404 sin oráculo: nadie enumera grupos.
-export async function solicitarEntrar(grupoId: string, userId: string): Promise<void> {
+export const solicitarEntrar = async (grupoId: string, userId: string): Promise<void> => {
 	if (await filaDe(grupoId, userId)) throw new HTTPException(409, { message: 'Ya tenés un vínculo con este grupo' });
 	const { bloqueadoEntre } = await import('../social/common.ts');
 	const gestores = await orm()
@@ -223,7 +223,7 @@ export async function solicitarEntrar(grupoId: string, userId: string): Promise<
 // Propósito: un admin/owner invita por username; crea fila en estado invitado. Repetir es 409.
 // GRUP-05: bloqueo entre quien invita y el invitado → 404 sin oráculo (EX-02);
 // el aviso (notificacion invitacion_grupo) lo envía la ruta tras crear la fila.
-export async function invitarMiembro(grupoId: string, username: string, inviterId?: string): Promise<void> {
+export const invitarMiembro = async (grupoId: string, username: string, inviterId?: string): Promise<void> => {
 	const uid = await idPorUsername(username);
 	if (inviterId && inviterId !== uid) {
 		const { bloqueadoEntre } = await import('../social/common.ts');
@@ -235,7 +235,7 @@ export async function invitarMiembro(grupoId: string, username: string, inviterI
 
 // Propósito: aceptar un vínculo pendiente y activarlo como miembro.
 // El admin acepta solicitudes (username) o invitaciones; el invitado acepta la propia (sin username).
-export async function aceptarMiembro(grupoId: string, actorId: string, username: string | undefined, esGestor: boolean): Promise<void> {
+export const aceptarMiembro = async (grupoId: string, actorId: string, username: string | undefined, esGestor: boolean): Promise<void> => {
 	const uid = username ? await idPorUsername(username) : actorId;
 	if (username && !esGestor) throw new HTTPException(403, { message: 'Prohibido' });
 	const f = await filaDe(grupoId, uid);
@@ -252,7 +252,7 @@ export async function aceptarMiembro(grupoId: string, actorId: string, username:
 
 // Propósito: rechazar (borrar) un vínculo pendiente. El admin rechaza cualquiera;
 // el aludido rechaza el propio. Activo no se rechaza: se quita o se sale.
-export async function rechazarMiembro(grupoId: string, actorId: string, username: string | undefined, esGestor: boolean): Promise<void> {
+export const rechazarMiembro = async (grupoId: string, actorId: string, username: string | undefined, esGestor: boolean): Promise<void> => {
 	const uid = username ? await idPorUsername(username) : actorId;
 	if (username && !esGestor) throw new HTTPException(403, { message: 'Prohibido' });
 	const f = await filaDe(grupoId, uid);
@@ -264,7 +264,7 @@ export async function rechazarMiembro(grupoId: string, actorId: string, username
 }
 
 // Propósito: salir del grupo. El último owner activo no puede: transfiere antes (409).
-export async function salirGrupo(grupoId: string, userId: string): Promise<void> {
+export const salirGrupo = async (grupoId: string, userId: string): Promise<void> => {
 	const f = await filaDe(grupoId, userId);
 	if (!f || f.estado !== 'activo') throw new HTTPException(404, { message: 'No encontrado' });
 	if (f.rol === 'owner' && (await contarOwners(grupoId)) <= 1)
@@ -275,7 +275,7 @@ export async function salirGrupo(grupoId: string, userId: string): Promise<void>
 }
 
 // Propósito: quitar a un miembro activo (gestores). Al último owner no se lo quita (409).
-export async function quitarMiembro(grupoId: string, username: string): Promise<void> {
+export const quitarMiembro = async (grupoId: string, username: string): Promise<void> => {
 	const uid = await idPorUsername(username);
 	const f = await filaDe(grupoId, uid);
 	if (!f || f.estado !== 'activo') throw new HTTPException(404, { message: 'No encontrado' });
@@ -287,7 +287,7 @@ export async function quitarMiembro(grupoId: string, username: string): Promise<
 }
 
 // Propósito: cambiar rol de un miembro activo (gestores). Dar owner solo lo hace un owner.
-export async function cambiarRol(grupoId: string, actorId: string, username: string, rol: RolGrupo, actorEsOwner: boolean): Promise<void> {
+export const cambiarRol = async (grupoId: string, actorId: string, username: string, rol: RolGrupo, actorEsOwner: boolean): Promise<void> => {
 	if (rol === 'owner' && !actorEsOwner) throw new HTTPException(403, { message: 'Prohibido' });
 	const uid = await idPorUsername(username);
 	const f = await filaDe(grupoId, uid);
@@ -302,7 +302,7 @@ export async function cambiarRol(grupoId: string, actorId: string, username: str
 
 // Propósito: el dueño pasa la propiedad a un miembro activo y queda admin.
 // Si no es el único dueño igual funciona: el actor deja de ser owner.
-export async function transferirGrupo(grupoId: string, actorId: string, username: string): Promise<void> {
+export const transferirGrupo = async (grupoId: string, actorId: string, username: string): Promise<void> => {
 	const uid = await idPorUsername(username);
 	if (uid === actorId) throw new HTTPException(409, { message: 'Ya sos el dueño' });
 	const f = await filaDe(grupoId, uid);
@@ -321,7 +321,7 @@ export async function transferirGrupo(grupoId: string, actorId: string, username
 }
 
 // Propósito: listar miembros para los gestores; el estado propio lo ve cada uno por /mimbresia.
-export async function listarMiembros(grupoId: string) {
+export const listarMiembros = async (grupoId: string) => {
 	return orm()
 		.select({ username: users.username, rol: grupoMiembros.rol, estado: grupoMiembros.estado })
 		.from(grupoMiembros)
@@ -330,13 +330,13 @@ export async function listarMiembros(grupoId: string) {
 }
 
 // Propósito: estado del vínculo propio (o null) para pintar unirse/salir/gestionar.
-export async function miMembresia(grupoId: string, userId: string) {
+export const miMembresia = async (grupoId: string, userId: string) => {
 	const f = await filaDe(grupoId, userId);
 	return f ? { rol: f.rol, estado: f.estado } : null;
 }
 
 // Propósito: misma tabla que usuarios (PERF-03) con owner_tipo='grupo'; sin tablas paralelas.
-export async function visiblesPorGrupo(grupoIds: string[]): Promise<Map<string, Atributo[]>> {
+export const visiblesPorGrupo = async (grupoIds: string[]): Promise<Map<string, Atributo[]>> => {
 	const por = new Map<string, Atributo[]>();
 	if (grupoIds.length === 0) return por;
 	const filas = await orm()

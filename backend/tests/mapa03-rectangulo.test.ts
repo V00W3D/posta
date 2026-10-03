@@ -11,8 +11,7 @@ import { req, registrar, loguear, sufijo, HAS_DB, _resetRateLimits } from './hel
 
 const gate = HAS_DB ? test : test.skip;
 
-async function celdaDe(userId: string): Promise<{ x: number; y: number }> {
-	const filas = await orm()
+const celdaDe = async (userId: string): Promise<{ x: number; y: number }> => {	const filas = await orm()
 		.select({ x: parcelas.x, y: parcelas.y })
 		.from(parcelas)
 		.where(eq(parcelas.ocupanteId, userId))

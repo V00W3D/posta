@@ -10,41 +10,61 @@ import { session } from '$lib/stores/session.svelte';
 
 const INTERVALO = 30_000;
 
-class AvisosStore {
-	sinLeer = $state(0);
-	private timer: ReturnType<typeof setInterval> | null = null;
-
+export type AvisosStore = {
+	getSinLeer: () => number;
+	setSinLeer: (v: number) => void;
 	/** Arranca el vivo por SSE y el polling de respaldo; sin sesión no consulta. */
-	iniciar(): void {
-		if (!browser || this.timer) return;
-		void this.actualizar();
-		this.timer = setInterval(() => void this.actualizar(), INTERVALO);
-		// INFRA-04: SSE alcanza (un solo sentido); si falla, queda el polling.
-		void import('$lib/eventos').then(({ eventos }) => {
-			eventos.onEvento = () => void this.actualizar();
-			eventos.onFallback = () => void this.actualizar();
-			void import('$lib/core/http').then(({ BASE_URL }) => eventos.conectar(BASE_URL));
-		});
-	}
+	iniciar: () => void;
+	/** Refresca solo con pestaña visible y sesión. */
+	actualizar: () => Promise<void>;
+	limpiar: () => void;
+};
+
+const crearAvisos = (): AvisosStore => {
+	let sinLeer = $state(0);
+	let timer: ReturnType<typeof setInterval> | null = null;
 
 	/** Refresca solo con pestaña visible y sesión. */
-	async actualizar(): Promise<void> {
+	const actualizar = async (): Promise<void> => {
 		if (!browser || document.visibilityState !== 'visible') return;
-		if (!session.autenticado) {
-			this.sinLeer = 0;
+		if (!session.getAutenticado()) {
+			sinLeer = 0;
 			return;
 		}
 		try {
 			const r = await notificacionesApi.contador();
-			this.sinLeer = r.sin_leer;
+			sinLeer = r.sin_leer;
 		} catch {
 			// Sin red el contador queda como estaba.
 		}
-	}
+	};
 
-	limpiar(): void {
-		this.sinLeer = 0;
-	}
-}
+	/** Arranca el vivo por SSE y el polling de respaldo; sin sesión no consulta. */
+	const iniciar = (): void => {
+		if (!browser || timer) return;
+		void actualizar();
+		timer = setInterval(() => void actualizar(), INTERVALO);
+		// INFRA-04: SSE alcanza (un solo sentido); si falla, queda el polling.
+		void import('$lib/eventos').then(({ eventos }) => {
+			eventos.onEvento = () => void actualizar();
+			eventos.onFallback = () => void actualizar();
+			void import('$lib/core/http').then(({ BASE_URL }) => eventos.conectar(BASE_URL));
+		});
+	};
 
-export const avisos = new AvisosStore();
+	const limpiar = (): void => {
+		sinLeer = 0;
+	};
+
+	return {
+		getSinLeer: (): number => sinLeer,
+		setSinLeer: (v: number): void => {
+			sinLeer = v;
+		},
+		iniciar,
+		actualizar,
+		limpiar
+	};
+};
+
+export const avisos = crearAvisos();

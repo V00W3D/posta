@@ -12,9 +12,9 @@ import { etiquetaVinculo } from '$lib/features/world/vinculo';
 import { session } from '$lib/stores/session.svelte';
 import Button from '$lib/design-system/primitives/Button.svelte';
 
-interface Props {
+type Props = {
 	username: string;
-}
+};
 
 let { username }: Props = $props();
 
@@ -22,20 +22,20 @@ let estado = $state('ninguno');
 let cargando = $state(true);
 let enviando = $state(false);
 
-let esPropio = $derived(session.autenticado && session.username.toLowerCase() === username.toLowerCase());
+let esPropio = $derived(session.getAutenticado() && session.getUsername().toLowerCase() === username.toLowerCase());
 let etiqueta = $derived(etiquetaVinculo(estado));
 
 // Propósito: visitante va a /login con retorno (CU-UI-45-01); el resto
 // sigue el vínculo real de GET vinculo (azul siempre: es la acción primaria).
-function irALogin() {
+const irALogin = () => {
 	const destino = page.url.pathname + page.url.search;
 	goto(`/login?redirect=${encodeURIComponent(destino)}`);
 }
 
 // Propósito: el estado sale de GET vinculo; visitante ve Seguir y va a login.
 // Si falla, queda en ninguno y el click reintenta.
-async function cargar() {
-	if (!session.autenticado || esPropio) {
+const cargar = async () => {
+	if (!session.getAutenticado() || esPropio) {
 		cargando = false;
 		return;
 	}
@@ -50,7 +50,7 @@ async function cargar() {
 	}
 }
 
-async function alternar() {
+const alternar = async () => {
 	if (enviando) return;
 	enviando = true;
 	try {
@@ -70,7 +70,7 @@ onMount(() => void cargar());
 </script>
 
 {#if !esPropio}
-	{#if !session.autenticado}
+	{#if !session.getAutenticado()}
 		<Button variant="brand" onclick={irALogin}>Seguir</Button>
 	{:else if cargando}
 		<Button variant="brand" disabled>Cargando…</Button>

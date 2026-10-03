@@ -8,8 +8,7 @@ import { createApp } from '../src/app.ts';
 const HAS_DB = Boolean(process.env.TEST_PG_DB);
 const gate = HAS_DB ? test : test.skip;
 
-async function sesion(app: ReturnType<typeof createApp>, identifier: string, password: string): Promise<string> {
-	const l = await app.request('/login', {
+const sesion = async (app: ReturnType<typeof createApp>, identifier: string, password: string): Promise<string> => {	const l = await app.request('/login', {
 		method: 'POST',
 		headers: { 'content-type': 'application/json', origin: 'http://localhost:1420' },
 		body: JSON.stringify({ identifier, password })

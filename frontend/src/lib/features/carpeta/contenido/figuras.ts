@@ -45,7 +45,7 @@ export const FIGURAS: Record<string, string> = {
 const PELIGRO_SVG = /<script[\s>]|\son\w+\s*=/i;
 
 /** true si el SVG de la lista cerrada no trae script ni handlers. */
-export function figuraSegura(nombre: string): boolean {
+export const figuraSegura = (nombre: string): boolean => {
 	const svg = FIGURAS[nombre];
 	if (!svg) return false;
 	return !PELIGRO_SVG.test(svg);

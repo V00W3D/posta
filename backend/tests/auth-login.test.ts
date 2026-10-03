@@ -13,8 +13,7 @@ const U = `lg_${suf}`;
 const E = `${U}@ejemplo.com`;
 const P = 'Clave1234!';
 
-function login(identifier: string, password: string, recordarme?: boolean) {
-	return req('/login', {
+const login = (identifier: string, password: string, recordarme?: boolean) => {	return req('/login', {
 		method: 'POST',
 		headers: { 'content-type': 'application/json' },
 		body: JSON.stringify({ identifier, password, recordarme })

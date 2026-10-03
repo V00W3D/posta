@@ -9,13 +9,13 @@
  */
 import Field from '$lib/design-system/primitives/Field.svelte';
 
-interface Props {
+type Props = {
 	activado: boolean;
 	label?: string;
 	ayuda?: string;
 	required?: boolean;
 	disabled?: boolean;
-}
+};
 
 let {
 	activado = $bindable(false),

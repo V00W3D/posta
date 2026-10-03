@@ -7,7 +7,7 @@
 import { sql } from 'drizzle-orm';
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { chequearAjustesPatch, ErrorCampo } from 'posta-shared';
+import { chequearAjustesPatch, esErrorCampo } from 'posta-shared';
 import { orm } from '../../../db.ts';
 import { userAjustes } from '../../../schema.ts';
 import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
@@ -130,7 +130,7 @@ export const writeSettings = defineEndpoint(WriteSettingsContract, async (ctx) =
 	try {
 		patch = chequearAjustesPatch(ctx.body);
 	} catch (e) {
-		if (e instanceof ErrorCampo) throw new HTTPException(400, { message: `Datos inválidos: ${e.campo}: ${e.message}` });
+		if (esErrorCampo(e)) throw new HTTPException(400, { message: `Datos inválidos: ${e.campo}: ${e.message}` });
 		throw e;
 	}
 	const current = await leerAjustes(ctx.user.userId);

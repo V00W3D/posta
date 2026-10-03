@@ -17,18 +17,18 @@ MAIN OPERATION: Apertura como dialog con Esc y clic en scrim para cerrar
 
 	export type AlturaHoja = 'colapsada' | 'media' | 'completa';
 
-	interface Props {
+	type Props = {
 		abierta: boolean;
 		altura?: AlturaHoja;
 		titulo?: string;
 		oncerrar?: () => void;
 		children: Snippet;
-	}
+	};
 
 	let { abierta = $bindable(false), altura = 'media', titulo, oncerrar, children }: Props =
 		$props();
 
-	function cerrar() {
+	const cerrar = () => {
 		abierta = false;
 		oncerrar?.();
 	}

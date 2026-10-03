@@ -25,48 +25,52 @@ import { caida } from '$lib/voz/mensajes';
 import { session } from '$lib/stores/session.svelte';
 
 /** Error HTTP tipado: mensaje + status (0 = red) + código, campo, sugerencia y request-id del backend. */
-export class ApiError extends Error {
+const MARCA_API = 'esApiError';
+export type ApiError = Error & {
 	status: number;
 	code?: string;
 	field?: string;
 	sugerencia?: string;
 	requestId?: string;
-
-	constructor(
-		message: string,
-		status: number,
-		code?: string,
-		requestId?: string,
-		field?: string,
-		sugerencia?: string
-	) {
-		super(message);
-		this.name = 'ApiError';
-		this.status = status;
-		if (code !== undefined) this.code = code;
-		if (requestId !== undefined) this.requestId = requestId;
-		if (field !== undefined) this.field = field;
-		if (sugerencia !== undefined) this.sugerencia = sugerencia;
-	}
-}
+	[MARCA_API]: true;
+};
+export const apiError = (
+	message: string,
+	status: number,
+	code?: string,
+	requestId?: string,
+	field?: string,
+	sugerencia?: string
+): ApiError =>
+	Object.assign(new Error(message), {
+		name: 'ApiError',
+		status,
+		...(code !== undefined ? { code } : {}),
+		...(requestId !== undefined ? { requestId } : {}),
+		...(field !== undefined ? { field } : {}),
+		...(sugerencia !== undefined ? { sugerencia } : {}),
+		[MARCA_API]: true as const
+	});
+export const esApiError = (e: unknown): e is ApiError =>
+	e instanceof Error && (e as unknown as Record<string, unknown>)[MARCA_API] === true;
 
 /** Base configurable por entorno (`VITE_API_URL`, único prefijo que expone
  *  Vite por `import.meta.env`); fallback al backend local. */
 export const BASE_URL: string = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8081';
 
-export interface RequestOptions extends RequestInit {
+export type RequestOptions = RequestInit & {
 	/** Params serializados con URLSearchParams (números incluidos). */
 	query?: Record<string, string | number | boolean | null | undefined>;
 	/** En true, un 401 no expulsa a /login (el llamador lo maneja: p. ej. chat en detalle público). */
 	sinExpulsar?: boolean;
-}
+};
 
 /** Rutas que nunca expulsan a /login ante 401 (login, registro y /auth/me del arranque). */
-function esRutaPublica(path: string): boolean {
+const esRutaPublica = (path: string): boolean => {
 	return path === '/login' || path === '/register' || path === '/auth/me';
-}
+};
 
-function buildUrl(path: string, query?: RequestOptions['query']): string {
+const buildUrl = (path: string, query?: RequestOptions['query']): string => {
 	const p = path.startsWith('/') ? path : `/${path}`;
 	if (!query) return `${BASE_URL}${p}`;
 	const params = new URLSearchParams();
@@ -77,13 +81,13 @@ function buildUrl(path: string, query?: RequestOptions['query']): string {
 	return qs ? `${BASE_URL}${p}?${qs}` : `${BASE_URL}${p}`;
 }
 
-function headers(body: unknown): HeadersInit {
+const headers = (body: unknown): HeadersInit => {
 	const out: Record<string, string> = {};
 	if (body !== undefined) out['Content-Type'] = 'application/json';
 	return out;
 }
 
-async function toApiError(res: Response): Promise<ApiError> {
+const toApiError = async (res: Response): Promise<ApiError> => {
 	let message = `Error del servidor (${res.status})`;
 	let code: string | undefined;
 	let field: string | undefined;
@@ -121,7 +125,7 @@ async function toApiError(res: Response): Promise<ApiError> {
 	// Request-id para correlacionar con los logs (reglas R6): el backend lo
 	// manda en header en cada respuesta, incluso en errores.
 	const requestId = res.headers.get('x-request-id') ?? undefined;
-	return new ApiError(message, res.status, code, requestId, field, sugerencia);
+	return apiError(message, res.status, code, requestId, field, sugerencia);
 }
 
 /** true mientras hay un redirect a /login en vuelo (evita ráfagas). */
@@ -133,7 +137,7 @@ let redirigiendoLogin = false;
  * logout local (que avisa a las otras pestañas por BroadcastChannel).
  * Conserva el destino solo si es interno (empieza con / sin //).
  */
-function expulsarSesion(path: string): void {
+const expulsarSesion = (path: string): void => {
 	if (!browser) return;
 	if (esRutaPublica(path)) return;
 	if (redirigiendoLogin) return;
@@ -166,7 +170,7 @@ const REINTENTO_TRANSITORIO_MS = 300;
  * `retardoReintento429` (solo si el servidor manda `Retry-After`); el resto
  * de 4xx y los métodos no idempotentes nunca se reintentan.
  */
-export function esReintentableTransitorio(metodo: string, status: number | null): boolean {
+export const esReintentableTransitorio = (metodo: string, status: number | null): boolean => {
 	if (metodo.toUpperCase() !== 'GET') return false;
 	return status === null || status === 0 || status === 503;
 }
@@ -175,7 +179,7 @@ export function esReintentableTransitorio(metodo: string, status: number | null)
  * Retardo en ms para reintentar un 429 solo si trae `Retry-After`
  * (segundos o fecha HTTP); sin header válido devuelve null = no reintentar.
  */
-export function retardoReintento429(retryAfter: string | null): number | null {
+export const retardoReintento429 = (retryAfter: string | null): number | null => {
 	if (retryAfter === null || retryAfter.trim() === '') return null;
 	const segundos = Number(retryAfter);
 	if (Number.isFinite(segundos) && segundos >= 0) return segundos * 1000;
@@ -184,11 +188,11 @@ export function retardoReintento429(retryAfter: string | null): number | null {
 	return null;
 }
 
-function esperar(ms: number): Promise<void> {
+const esperar = (ms: number): Promise<void> => {
 	return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function doFetch(path: string, init: RequestOptions, body?: unknown): Promise<Response> {
+const doFetch = async (path: string, init: RequestOptions, body?: unknown): Promise<Response> => {
 	// `query` es propio del cliente: se serializa a la URL y no se pasa a fetch.
 	const { query, signal, ...fetchInit } = init;
 	// Timeout propio + señal del llamador: si el llamador ya trae señal se
@@ -204,7 +208,7 @@ async function doFetch(path: string, init: RequestOptions, body?: unknown): Prom
 	});
 }
 
-async function request<T>(path: string, init: RequestOptions = {}, body?: unknown): Promise<T> {
+const request = async <T>(path: string, init: RequestOptions = {}, body?: unknown): Promise<T> => {
 	let res: Response;
 	try {
 		res = await doFetch(path, init, body);
@@ -214,10 +218,10 @@ async function request<T>(path: string, init: RequestOptions = {}, body?: unknow
 			try {
 				res = await doFetch(path, init, body);
 			} catch {
-				throw new ApiError(caida('conectar con el servidor'), 0);
+				throw apiError(caida('conectar con el servidor'), 0);
 			}
 		} else {
-			throw new ApiError(caida('conectar con el servidor'), 0);
+			throw apiError(caida('conectar con el servidor'), 0);
 		}
 	}
 	// Reintento transitorio GET (R15/R16): 503 con 300ms; 429 solo con Retry-After.
@@ -226,7 +230,7 @@ async function request<T>(path: string, init: RequestOptions = {}, body?: unknow
 		try {
 			res = await doFetch(path, init, body);
 		} catch {
-			throw new ApiError(caida('conectar con el servidor'), 0);
+			throw apiError(caida('conectar con el servidor'), 0);
 		}
 	} else if ((init.method ?? 'GET').toUpperCase() === 'GET' && res.status === 429) {
 		const retardo = retardoReintento429(res.headers.get('Retry-After'));
@@ -235,7 +239,7 @@ async function request<T>(path: string, init: RequestOptions = {}, body?: unknow
 			try {
 				res = await doFetch(path, init, body);
 			} catch {
-				throw new ApiError(caida('conectar con el servidor'), 0);
+				throw apiError(caida('conectar con el servidor'), 0);
 			}
 		}
 	}
@@ -276,7 +280,7 @@ export const http = {
 				credentials: 'include'
 			});
 		} catch {
-			throw new ApiError(caida('conectar con el servidor'), 0);
+			throw apiError(caida('conectar con el servidor'), 0);
 		}
 		if (!res.ok) {
 			const err = await toApiError(res);

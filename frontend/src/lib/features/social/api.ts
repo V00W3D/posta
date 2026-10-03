@@ -7,7 +7,7 @@
 import { http } from '$lib/core/http';
 
 /** Aviso tal cual lo devuelve GET /notificaciones. */
-export interface Notificacion {
+export type Notificacion = {
 	id: string;
 	tipo: string;
 	actor_id: string | null;

@@ -56,10 +56,10 @@ export const PaginacionQuery = v.object({ ...EntradasPaginacion });
 // Paginación común: convierte limit/offset ya validados, acota al máximo de la
 // base (PAGINACION_LIMITS de posta-shared) y offset a ≥ 0. Basura no numérica =
 // 400 VALIDATION con campo; fuera de rango se acota, no falla.
-export function paginacion(
+export const paginacion = (
 	q: { limit?: unknown; offset?: unknown },
 	base: BasePaginacion = 'feed'
-): { limit: number; offset: number } {
+): { limit: number; offset: number } => {
 	const cfg = PAGINACION_LIMITS[base];
 	const entero = (raw: unknown, campo: string, defecto: number): number => {
 		if (raw === undefined || raw === null || raw === '') return defecto;
@@ -74,13 +74,13 @@ export function paginacion(
 	const nLimit = entero(q.limit, 'limit', cfg.defecto);
 	const nOffset = entero(q.offset, 'offset', 0);
 	return { limit: Math.min(cfg.maximo, Math.max(1, nLimit)), offset: Math.max(0, nOffset) };
-}
+};
 
 // Headers de paginado en todos los listados (el total lo trae el servicio).
-export function paginado(c: Context, total: number | string, limit: number, offset: number): void {
+export const paginado = (c: Context, total: number | string, limit: number, offset: number): void => {
 	c.header('X-Total-Count', String(total));
 	c.header('X-Has-More', String(offset + limit < Number(total)));
-}
+};
 
 // Fábrica: valida params (404), query (400 con campo) y body (400 con campo) con
 // los mismos ganchos de siempre, y llama handler(c, input) con lo ya parseado.
@@ -89,52 +89,58 @@ export function paginado(c: Context, total: number | string, limit: number, offs
 // entorno genérico de la ruta para tipar valid(); en runtime el dato viene
 // del vValidator que la propia fábrica montó, así que el cast no toca valores.
 type Validated<P, Q, B> = { params: P; query: Q; body: B };
-export function handler<
-	P extends v.GenericSchema,
-	Q extends v.GenericSchema,
-	B extends v.GenericSchema
->(opciones: {
-	params: P;
-	query: Q;
-	body: B;
-	handler: (c: Context, input: Validated<v.InferOutput<P>, v.InferOutput<Q>, v.InferOutput<B>>) => Response | Promise<Response>;
-}): [MiddlewareHandler, MiddlewareHandler, MiddlewareHandler, Handler];
-export function handler<P extends v.GenericSchema, Q extends v.GenericSchema>(opciones: {
-	params: P;
-	query: Q;
-	handler: (c: Context, input: Validated<v.InferOutput<P>, v.InferOutput<Q>, never>) => Response | Promise<Response>;
-}): [MiddlewareHandler, MiddlewareHandler, Handler];
-export function handler<Q extends v.GenericSchema, B extends v.GenericSchema>(opciones: {
-	query: Q;
-	body: B;
-	handler: (c: Context, input: Validated<never, v.InferOutput<Q>, v.InferOutput<B>>) => Response | Promise<Response>;
-}): [MiddlewareHandler, MiddlewareHandler, Handler];
-export function handler<Q extends v.GenericSchema>(opciones: {
-	query: Q;
-	handler: (c: Context, input: Validated<never, v.InferOutput<Q>, never>) => Response | Promise<Response>;
-}): [MiddlewareHandler, Handler];
-export function handler<P extends v.GenericSchema, B extends v.GenericSchema>(opciones: {
-	params: P;
-	body: B;
-	handler: (c: Context, input: Validated<v.InferOutput<P>, never, v.InferOutput<B>>) => Response | Promise<Response>;
-}): [MiddlewareHandler, MiddlewareHandler, Handler];
-export function handler<P extends v.GenericSchema>(opciones: {
-	params: P;
-	handler: (c: Context, input: Validated<v.InferOutput<P>, never, never>) => Response | Promise<Response>;
-}): [MiddlewareHandler, Handler];
-export function handler<B extends v.GenericSchema>(opciones: {
-	body: B;
-	handler: (c: Context, input: Validated<never, never, v.InferOutput<B>>) => Response | Promise<Response>;
-}): [MiddlewareHandler, Handler];
-export function handler(opciones: {
-	handler: (c: Context, input: Validated<never, never, never>) => Response | Promise<Response>;
-}): [Handler];
-export function handler(opciones: {
+export const handler: {
+	<P extends v.GenericSchema, Q extends v.GenericSchema, B extends v.GenericSchema>(opciones: {
+		params: P;
+		query: Q;
+		body: B;
+		handler: (c: Context, input: Validated<v.InferOutput<P>, v.InferOutput<Q>, v.InferOutput<B>>) => Response | Promise<Response>;
+	}): [MiddlewareHandler, MiddlewareHandler, MiddlewareHandler, Handler];
+	<P extends v.GenericSchema, Q extends v.GenericSchema>(opciones: {
+		params: P;
+		query: Q;
+		handler: (c: Context, input: Validated<v.InferOutput<P>, v.InferOutput<Q>, never>) => Response | Promise<Response>;
+	}): [MiddlewareHandler, MiddlewareHandler, Handler];
+	<Q extends v.GenericSchema, B extends v.GenericSchema>(opciones: {
+		query: Q;
+		body: B;
+		handler: (c: Context, input: Validated<never, v.InferOutput<Q>, v.InferOutput<B>>) => Response | Promise<Response>;
+	}): [MiddlewareHandler, MiddlewareHandler, Handler];
+	<Q extends v.GenericSchema>(opciones: {
+		query: Q;
+		handler: (c: Context, input: Validated<never, v.InferOutput<Q>, never>) => Response | Promise<Response>;
+	}): [MiddlewareHandler, Handler];
+	<P extends v.GenericSchema, B extends v.GenericSchema>(opciones: {
+		params: P;
+		body: B;
+		handler: (c: Context, input: Validated<v.InferOutput<P>, never, v.InferOutput<B>>) => Response | Promise<Response>;
+	}): [MiddlewareHandler, MiddlewareHandler, Handler];
+	<P extends v.GenericSchema>(opciones: {
+		params: P;
+		handler: (c: Context, input: Validated<v.InferOutput<P>, never, never>) => Response | Promise<Response>;
+	}): [MiddlewareHandler, Handler];
+	<B extends v.GenericSchema>(opciones: {
+		body: B;
+		handler: (c: Context, input: Validated<never, never, v.InferOutput<B>>) => Response | Promise<Response>;
+	}): [MiddlewareHandler, Handler];
+	(opciones: {
+		handler: (c: Context, input: Validated<never, never, never>) => Response | Promise<Response>;
+	}): [Handler];
+	(opciones: {
+		params?: v.GenericSchema;
+		query?: v.GenericSchema;
+		body?: v.GenericSchema;
+		handler: (c: Context, input: Validated<never, never, never>) => Response | Promise<Response>;
+	}): Array<MiddlewareHandler | Handler>;
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+} = ((opciones: {
 	params?: v.GenericSchema;
 	query?: v.GenericSchema;
 	body?: v.GenericSchema;
 	handler: (c: Context, input: Validated<never, never, never>) => Response | Promise<Response>;
-}): Array<MiddlewareHandler | Handler> {
+	// La implementación arma la tupla que cada overload promete; el `any`
+	// evita que el chequeo de asignabilidad exija la tupla exacta acá.
+}): any => {
 	const pasos: Array<MiddlewareHandler | Handler> = [];
 	if (opciones.params) pasos.push(vValidator('param', opciones.params, idNotFoundHook));
 	if (opciones.query) pasos.push(vValidator('query', opciones.query, badRequestHook('query')));
@@ -147,4 +153,4 @@ export function handler(opciones: {
 		return opciones.handler(c, input);
 	}) as Handler);
 	return pasos;
-}
+});

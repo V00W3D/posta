@@ -17,7 +17,7 @@
 	import Field from '$lib/design-system/primitives/Field.svelte';
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
 	import { swipeAuth } from '$lib/features/auth/auth-nav';
-	import { AuthPage } from '$lib/features/auth/auth-page.svelte';
+	import { crearAuthPage } from '$lib/features/auth/auth-page.svelte';
 	import {
 		validateUsername,
 		validateEmail,
@@ -80,10 +80,10 @@
 	});
 
 	/** Navegación auth + Bloq Mayús + shake (el banner queda acá). */
-	const auth = new AuthPage('/register');
+	const auth = crearAuthPage('/register');
 
 	/** Al salir, solo limpia si el foco abandonó el formulario (evita parpadeo al tabular). */
-	function alDesenfocar(): void {
+	const alDesenfocar = (): void => {
 		desenfocar(() => (foco = null));
 	}
 
@@ -120,7 +120,7 @@
 	let coinciden = $derived(!confirm || password === confirm);
 
 	// Propósito: valida un campo suelto para el blur, con las reglas del backend.
-	function validarCampo(campo: keyof typeof errores): void {
+	const validarCampo = (campo: keyof typeof errores): void => {
 		switch (campo) {
 			case 'username':
 				errores.username = validateUsername(username) ?? '';
@@ -162,7 +162,7 @@
 	] as const;
 
 	// Propósito: enfoca el primer campo con error (teclado y lector de pantalla).
-	function enfocarPrimero(): void {
+	const enfocarPrimero = (): void => {
 		requestAnimationFrame(() => {
 			for (const campo of ORDEN_CAMPOS) {
 				if (errores[campo as keyof typeof errores]) {
@@ -176,13 +176,13 @@
 	}
 
 	/** true si algún campo tiene error (tras validar todos). */
-	function hayErrores(): boolean {
+	const hayErrores = (): boolean => {
 		for (const campo of ORDEN_CAMPOS) validarCampo(campo);
 		return Object.values(errores).some(Boolean);
 	}
 
 	// Propósito: valida, registra, muestra toast y manda a /verify sin guardar sesión.
-	async function registrar(event?: SubmitEvent) {
+	const registrar = async (event?: SubmitEvent) => {
 		event?.preventDefault();
 		if (cargando) return;
 		if (hayErrores()) {
@@ -286,7 +286,7 @@
 						onsubmit={registrar}
 						class="mt-6 space-y-4"
 						novalidate
-						class:animate-shake={auth.sacudir}
+						class:animate-shake={auth.getSacudir()}
 					>
 						{#if error && errorRed}
 							<div role="alert">
@@ -407,7 +407,7 @@
 								}}
 							>
 								{#snippet aviso()}
-									{#if auth.capsLock}
+									{#if auth.getCapsLock()}
 										<span role="status" title="Tenés Bloq Mayús activado" class="text-warning">
 											<Icono nombre="ArrowBigUp" />
 										</span>

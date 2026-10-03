@@ -7,7 +7,7 @@
 import { http } from '$lib/core/http';
 
 /** Fila de usuario que devuelve `GET /admin/users` (con rol, tipo y estado). */
-export interface AdminUserRow {
+export type AdminUserRow = {
 	id: string;
 	username: string;
 	email: string;
@@ -24,7 +24,7 @@ export type AdminRole = 'admin' | 'user';
 export type ReporteEstado = 'pendiente' | 'revisado' | 'descartado';
 
 /** Un reporte de `GET /admin/reportes` (items con posta, reportero y motivo). */
-export interface Reporte {
+export type Reporte = {
 	id: string;
 	posta_id: string;
 	posta_titulo: string;
@@ -35,13 +35,13 @@ export interface Reporte {
 }
 
 /** Página de reportes del admin. */
-export interface ReportePage {
+export type ReportePage = {
 	items: Reporte[];
 	total?: number;
 }
 
 /** Filtros del buscador admin (q en username/email, rol y estado). */
-export interface AdminFiltros {
+export type AdminFiltros = {
 	q?: string;
 	rol?: 'admin' | 'user';
 	estado?: 'activo' | 'baja';
@@ -103,7 +103,7 @@ export type AccionModeracion =
 	| 'baja';
 
 /** Un registro de `GET /admin/auditoria` (quién hizo qué, sobre quién, cuándo y desde qué IP). */
-export interface AuditoriaRow {
+export type AuditoriaRow = {
 	id: string;
 	actor_id: string | null;
 	accion: string;
@@ -115,7 +115,7 @@ export interface AuditoriaRow {
 }
 
 /** Filtros de la auditoría (acción, actor y rango de fechas). */
-export interface AuditoriaFiltros {
+export type AuditoriaFiltros = {
 	accion?: string;
 	actor?: string;
 	desde?: string;
@@ -123,7 +123,7 @@ export interface AuditoriaFiltros {
 }
 
 /** Un grupo de la cola: reportes pendientes de un objeto con su autor. */
-export interface GrupoModeracion {
+export type GrupoModeracion = {
 	objeto_tipo: string;
 	objeto_id: string;
 	n_reportes: number;

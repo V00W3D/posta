@@ -22,7 +22,7 @@ import { browser } from '$app/environment';
 export const AUTH_CHANNEL = 'posta-auth';
 
 /** Usuario en memoria: lo que devuelve GET /auth/me. */
-export interface SesionUsuario {
+export type SesionUsuario = {
 	id: string;
 	username: string;
 	tipo_cuenta: string;
@@ -30,7 +30,7 @@ export interface SesionUsuario {
 	email_verificado: boolean;
 	/** UI-40: false cuando subió la versión y hay que reaceptar. */
 	terminos_aceptados?: boolean;
-}
+};
 
 let canal: BroadcastChannel | null = null;
 
@@ -40,7 +40,7 @@ let usuario = $state<SesionUsuario | null>(null);
 /** true cuando ya se resolvió el /auth/me inicial (aunque sea 401). */
 let listo = $state(false);
 
-function avisar(tipo: 'login' | 'logout'): void {
+const avisar = (tipo: 'login' | 'logout'): void => {
 	if (!browser) return;
 	try {
 		canal ??= new BroadcastChannel(AUTH_CHANNEL);
@@ -54,7 +54,7 @@ function avisar(tipo: 'login' | 'logout'): void {
  * Recarga los recursos atados a la identidad (hoy: categorías).
  * Import dinámico para no ciclar session ↔ categorias en el grafo estático.
  */
-function recargarRecursos(): void {
+const recargarRecursos = (): void => {
 	void import('$lib/stores/categorias.svelte').then((m) => m.categorias.reload());
 }
 
@@ -63,7 +63,7 @@ function recargarRecursos(): void {
  * 401 = visitante: queda null sin redirigir (el 401 del arranque nunca
  * expulsa). Solo se llama una vez al arrancar y ante aviso de otra pestaña.
  */
-async function iniciar(): Promise<void> {
+const iniciar = async (): Promise<void> => {
 	if (!browser) return;
 	try {
 		const { http } = await import('$lib/core/http');
@@ -87,7 +87,7 @@ async function iniciar(): Promise<void> {
  * Suscribe el canal entre pestañas. Devuelve void: la validación inicial
  * la dispara el layout con `iniciar()` para no ciclar session ↔ http.
  */
-function init(): void {
+const init = (): void => {
 	if (!browser || typeof window === 'undefined') return;
 	try {
 		canal ??= new BroadcastChannel(AUTH_CHANNEL);
@@ -105,7 +105,7 @@ function init(): void {
 }
 
 /** Guarda el usuario tras login (ya validado contra el backend). */
-function login(next: SesionUsuario): void {
+const login = (next: SesionUsuario): void => {
 	usuario = next;
 	listo = true;
 	avisar('login');
@@ -113,7 +113,7 @@ function login(next: SesionUsuario): void {
 }
 
 /** Limpia la sesión en memoria y avisa a las otras pestañas. */
-function logout(): void {
+const logout = (): void => {
 	usuario = null;
 	// INFRA-04: al cerrar sesión se corta el canal SSE.
 	if (browser) void import('$lib/eventos').then((m) => m.eventos.cerrar());
@@ -124,44 +124,28 @@ function logout(): void {
 /** Sesión actual: identidad en memoria y ownership. */
 export const session = {
 	/** Id del usuario logueado ('' sin sesión validada). */
-	get userId(): string {
-		return usuario?.id ?? '';
-	},
+	getUserId: (): string => usuario?.id ?? '',
 
 	/** true si hay usuario validado en memoria. */
-	get autenticado(): boolean {
-		return usuario !== null;
-	},
+	getAutenticado: (): boolean => usuario !== null,
 
 	/** true cuando ya se resolvió el /auth/me inicial. */
-	get listo(): boolean {
-		return listo;
-	},
+	getListo: (): boolean => listo,
 
 	/** true mientras /auth/me inicial no responde (alias de !listo, anti-parpadeo). */
-	get cargando(): boolean {
-		return !listo;
-	},
+	getCargando: (): boolean => !listo,
 
 	/** Nombre del usuario logueado ('' sin sesión). */
-	get username(): string {
-		return usuario?.username ?? '';
-	},
+	getUsername: (): string => usuario?.username ?? '',
 
 	/** Rol del usuario logueado ('' sin sesión). */
-	get rol(): string {
-		return usuario?.rol ?? '';
-	},
+	getRol: (): string => usuario?.rol ?? '',
 
 	/** Tipo de cuenta del usuario logueado ('' sin sesión). */
-	get tipo_cuenta(): string {
-		return usuario?.tipo_cuenta ?? '';
-	},
+	getTipoCuenta: (): string => usuario?.tipo_cuenta ?? '',
 
 	/** UI-40: false cuando hay que reaceptar términos (undefined = sin dato). */
-	get terminos_aceptados(): boolean | undefined {
-		return usuario?.terminos_aceptados;
-	},
+	getTerminosAceptados: (): boolean | undefined => usuario?.terminos_aceptados,
 
 	/** UI-40: marca los términos como aceptados tras POST /me/terminos. */
 	marcarTerminos(): void {
@@ -169,9 +153,7 @@ export const session = {
 	},
 
 	/** true si el email está verificado (false sin sesión). */
-	get email_verificado(): boolean {
-		return usuario?.email_verificado ?? false;
-	},
+	getEmailVerificado: (): boolean => usuario?.email_verificado ?? false,
 
 	init,
 	iniciar,

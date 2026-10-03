@@ -66,7 +66,7 @@ export const RegisterInput = v.object({
 export type RegisterInput = v.InferInput<typeof RegisterInput>;
 
 /** Normaliza el register (recorta, email en minúsculas, listas limpias). */
-export function normalizarRegister(val: RegisterInput): RegisterInput {
+export const normalizarRegister = (val: RegisterInput): RegisterInput => {
 	const limpio = (s: string) => s.trim();
 	return {
 		...val,
@@ -182,7 +182,7 @@ export const registerWithSession = defineEndpoint(RegisterWithSessionContract, a
 // celda libre con bloqueo; ver world/parcelas.ts).
 
 // Crea la cuenta (sin sesión) y su parcela; devuelve el user_id.
-export async function registrar(input: RegisterInput): Promise<string> {
+export const registrar = async (input: RegisterInput): Promise<string> => {
 	const norm = normalizarRegister(input);
 	if (norm.last_names.length === 0)
 		throw new HTTPException(400, {

@@ -10,7 +10,7 @@
  * @param v - Texto coma-separado.
  * @returns Partes recortadas sin vacíos.
  */
-export function comaALista(v: string): string[] {
+export const comaALista = (v: string): string[] => {
 	return v
 		.split(',')
 		.map((p) => p.trim())
@@ -23,7 +23,7 @@ export function comaALista(v: string): string[] {
  *
  * @param alSalir - Callback que limpia el estado de foco del llamador.
  */
-export function desenfocar(alSalir: () => void): void {
+export const desenfocar = (alSalir: () => void): void => {
 	requestAnimationFrame(() => {
 		if (
 			!(document.activeElement instanceof HTMLInputElement) &&

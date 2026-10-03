@@ -7,14 +7,14 @@ import { ISO_TH, ISO_TW, MANZANA, isoProyecta, manzanaCaja } from '$lib/features
 import type { Camara } from '$lib/features/world/camara';
 
 /** Propósito: una celda de grilla → centro y semiejes en pantalla. Qué falla si: diverge del hit-test. Efecto: números listos para rombo/prisma. */
-export function geometriaCaja(
+export const geometriaCaja = (
 	mx: number,
 	my: number,
 	cam: Camara,
 	zoom: number,
 	w: number,
 	h: number
-): { x: number; y: number; hw: number; hd: number } {
+): { x: number; y: number; hw: number; hd: number } => {
 	const c = manzanaCaja(mx, my);
 	const fw = c.w / MANZANA;
 	const fd = c.h / MANZANA;

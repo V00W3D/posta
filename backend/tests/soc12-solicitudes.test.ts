@@ -8,8 +8,7 @@ import { HAS_DB, req, registrar, loguear, _resetRateLimits } from './helpers.ts'
 const gate = HAS_DB ? test : test.skip;
 const ORIGIN = 'http://localhost:1420';
 
-async function enviar(c: { cookie: string }, destino: string, cuerpo: string) {
-	_resetRateLimits();
+const enviar = async (c: { cookie: string }, destino: string, cuerpo: string) => {	_resetRateLimits();
 	return req('/mensajes', {
 		method: 'POST',
 		headers: { 'content-type': 'application/json', cookie: c.cookie, origin: ORIGIN },

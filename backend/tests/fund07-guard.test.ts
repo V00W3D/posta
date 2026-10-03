@@ -9,8 +9,7 @@ import { HAS_DB, req, registrar, loguear, cookieDe, CLAVE, _resetRateLimits } fr
 
 const gate = HAS_DB ? test : test.skip;
 
-function errDe(b: unknown): { code?: string; message?: string } {
-	const e = (b as { error?: { code?: string; message?: string; request_id?: string } }).error ?? {};
+const errDe = (b: unknown): { code?: string; message?: string } => {	const e = (b as { error?: { code?: string; message?: string; request_id?: string } }).error ?? {};
 	return { code: e.code, message: e.message };
 }
 

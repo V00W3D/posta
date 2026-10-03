@@ -15,7 +15,7 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
-	import { ApiError } from '$lib/core/http';
+	import { esApiError } from '$lib/core/http';
 	import { repartirPegado, codigoCompleto, formatoTiempo, focoTrasBackspace } from '$lib/features/auth/verify-codigo';
 	import { enmascararEmail, enmascararTelefono, intentosDe } from './verificacion';
 	import AuthLayout from '$lib/features/auth/AuthLayout.svelte';
@@ -48,7 +48,7 @@
 	);
 	let titulo = $derived(canal === 'email' ? 'REVISÁ TU EMAIL' : 'REVISÁ TU TELÉFONO');
 
-	function cambiarCanal(c: Canal) {
+	const cambiarCanal = (c: Canal) => {
 		if (c === canal) return;
 		canal = c;
 		destino = '';
@@ -61,7 +61,7 @@
 		venceEn = 0;
 	}
 
-	function marcarError(msg: string, nIntentos: number | null = null) {
+	const marcarError = (msg: string, nIntentos: number | null = null) => {
 		estado = 'error';
 		error = msg;
 		if (nIntentos !== null) intentos = nIntentos;
@@ -76,7 +76,7 @@
 	}
 
 	onMount(() => {
-		if (!session.autenticado) {
+		if (!session.getAutenticado()) {
 			void goto('/login?redirect=/verify');
 			return;
 		}
@@ -106,7 +106,7 @@
 
 	// Propósito: pide el código y arranca cooldown 60s + countdown de 15 min.
 	// Falla si: sin dato o ya verificado (400), rate-limit (429 → bloqueo visible).
-	async function pedir() {
+	const pedir = async () => {
 		if (!destino.trim() || cooldown > 0 || cargandoPedir || estado === 'bloqueo') return;
 		cargandoPedir = true;
 		error = '';
@@ -122,7 +122,7 @@
 			venceEn = r.expires_in_secs;
 			celdas[0]?.focus();
 		} catch (err) {
-			if (err instanceof ApiError && err.status === 429) {
+			if (esApiError(err) && err.status === 429) {
 				estado = 'bloqueo';
 				bloqueoEn = 60;
 				cooldown = 60;
@@ -137,7 +137,7 @@
 
 	// Propósito: confirma los 6 dígitos; éxito muestra tilde y redirige en 1.5s.
 	// Falla si: inválido/vencido/reusado (400 mismo mensaje), bloqueo (429).
-	async function confirmar() {
+	const confirmar = async () => {
 		if (codigo.length !== 6 || cargandoConfirmar || estado === 'bloqueo' || estado === 'exito') {
 			if (codigo.length !== 6) marcarError('El código mide 6 dígitos.');
 			return;
@@ -157,7 +157,7 @@
 				exitoTimer = setTimeout(() => void goto('/feed'), 1500);
 			}
 		} catch (err) {
-			if (err instanceof ApiError && err.status === 429) {
+			if (esApiError(err) && err.status === 429) {
 				estado = 'bloqueo';
 				bloqueoEn = 60;
 				error = 'Demasiados intentos. Esperá e intentá de nuevo.';
@@ -179,7 +179,7 @@
 		}
 	}
 
-	function alDigitar(i: number, v: string) {
+	const alDigitar = (i: number, v: string) => {
 		const d = v.replace(/\D/g, '').slice(-1);
 		digitos[i] = d;
 		if (estado === 'error') {
@@ -190,7 +190,7 @@
 		if (codigoCompleto(digitos)) void confirmar();
 	}
 
-	function alPegado(e: ClipboardEvent) {
+	const alPegado = (e: ClipboardEvent) => {
 		const r = repartirPegado(e.clipboardData?.getData('text') ?? '');
 		if (r) {
 			e.preventDefault();
@@ -202,13 +202,13 @@
 		}
 	}
 
-	function alTecla(i: number, e: KeyboardEvent) {
+	const alTecla = (i: number, e: KeyboardEvent) => {
 		if (e.key !== 'Backspace') return;
 		const destino = focoTrasBackspace(i, digitos);
 		if (destino >= 0) celdas[destino]?.focus();
 	}
 
-	async function salir() {
+	const salir = async () => {
 		cargandoSalir = true;
 		try {
 			await authApi.logout();

@@ -10,7 +10,7 @@ import type { Bloque, Subseccion } from './tipos';
 // Propósito: una sola fuente para "Tabla N"/"Figura N"; falla si un ref
 // apunta a un id inexistente, para no publicar citas rotas.
 // Memoiza el mapa (SECCIONES es estático: se calcula una sola vez).
-function enOrden(): Bloque[] {
+const enOrden = (): Bloque[] => {
 	const out: Bloque[] = [];
 	const juntar = (bloques: Bloque[], subs?: Subseccion[]) => {
 		out.push(...bloques);
@@ -22,7 +22,7 @@ function enOrden(): Bloque[] {
 
 let memo: { tablas: Map<string, number>; figuras: Map<string, number> } | null = null;
 
-export function mapaNumeracion(): { tablas: Map<string, number>; figuras: Map<string, number> } {
+export const mapaNumeracion = (): { tablas: Map<string, number>; figuras: Map<string, number> } => {
 	if (memo) return memo;
 	const tablas = new Map<string, number>();
 	const figuras = new Map<string, number>();
@@ -35,14 +35,14 @@ export function mapaNumeracion(): { tablas: Map<string, number>; figuras: Map<st
 	return memo;
 }
 
-export function etiquetaTabla(id: string): string {
+export const etiquetaTabla = (id: string): string => {
 	const { tablas } = mapaNumeracion();
 	const n = tablas.get(id);
 	if (n === undefined) throw new Error(`Referencia a tabla inexistente: ${id}`);
 	return `Tabla ${n}`;
 }
 
-export function etiquetaFigura(id: string): string {
+export const etiquetaFigura = (id: string): string => {
 	const { figuras } = mapaNumeracion();
 	const n = figuras.get(id);
 	if (n === undefined) throw new Error(`Referencia a figura inexistente: ${id}`);
@@ -50,14 +50,14 @@ export function etiquetaFigura(id: string): string {
 }
 
 /** Resuelve {{tabla:id}} y {{figura:id}} dentro de un texto; lanza si falta el destino. */
-export function resolverTexto(texto: string): string {
+export const resolverTexto = (texto: string): string => {
 	return texto
 		.replace(/\{\{tabla:([\w-]+)\}\}/g, (_, id: string) => etiquetaTabla(id))
 		.replace(/\{\{figura:([\w-]+)\}\}/g, (_, id: string) => etiquetaFigura(id));
 }
 
 /** Todos los destinos {{...}} y bloques ref declarados en el documento. */
-export function destinosReferenciados(): string[] {
+export const destinosReferenciados = (): string[] => {
 	const out: string[] = [];
 	const re = /\{\{(tabla|figura):([\w-]+)\}\}/g;
 	const juntar = (t: string) => {

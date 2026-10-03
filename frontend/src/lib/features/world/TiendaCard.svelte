@@ -14,13 +14,13 @@
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import type { Posta } from '$lib/domain/posta';
 
-	interface Props {
+	type Props = {
 		posta: Posta;
-	}
+	};
 
 	let { posta }: Props = $props();
 
-	function ir() {
+	const ir = () => {
 		void goto(`/postas/${posta.id}`);
 	}
 </script>

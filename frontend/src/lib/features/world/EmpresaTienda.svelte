@@ -13,10 +13,10 @@
 	 * @prop {Array<{clave:string;valor:string}>} atributos - Atributos visibles.
 	 * @prop {Date} hoy - Fecha para resaltar el horario de hoy.
 	 */
-	interface Props {
+	type Props = {
 		atributos?: Array<{ clave: string; valor: string }>;
 		hoy?: Date;
-	}
+	};
 
 	let { atributos = [], hoy = new Date() }: Props = $props();
 
@@ -27,16 +27,16 @@
 		)
 	);
 
-	function etiqueta(clave: string): string {
+	const etiqueta = (clave: string): string => {
 		if (clave === 'direccion' || clave === 'dirección') return 'Dirección';
 		return clave.charAt(0).toUpperCase() + clave.slice(1);
 	}
 
-	function esDireccion(clave: string): boolean {
+	const esDireccion = (clave: string): boolean => {
 		return clave === 'direccion' || clave === 'dirección';
 	}
 
-	function esHorario(clave: string): boolean {
+	const esHorario = (clave: string): boolean => {
 		return clave === 'horario';
 	}
 

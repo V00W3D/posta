@@ -11,18 +11,18 @@ export type Pestana = 'todos' | 'sin-leer';
 export type Grupo = 'Hoy' | 'Ayer' | 'Esta semana' | 'Antes';
 
 /** Filtra según la pestaña activa (UI-19: solo Todos y Sin leer). */
-export function filtrarAvisos(items: Notificacion[], pestana: Pestana): Notificacion[] {
+export const filtrarAvisos = (items: Notificacion[], pestana: Pestana): Notificacion[] => {
 	if (pestana === 'sin-leer') return items.filter((n) => !n.leida);
 	return items;
 }
 
 /** Cantidad sin leer: debe coincidir con GET /notificaciones/contador (CA-UI-19-01). */
-export function contarSinLeer(items: Notificacion[]): number {
+export const contarSinLeer = (items: Notificacion[]): number => {
 	return items.filter((n) => !n.leida).length;
 }
 
 /** Grupo temporal de un aviso según su fecha. */
-export function grupoDe(iso: string, ahora: number = Date.now()): Grupo {
+export const grupoDe = (iso: string, ahora: number = Date.now()): Grupo => {
 	const t = new Date(iso).getTime();
 	if (isNaN(t)) return 'Antes';
 	const d = new Date(t);
@@ -37,7 +37,7 @@ export function grupoDe(iso: string, ahora: number = Date.now()): Grupo {
 }
 
 /** Agrupa manteniendo el orden Hoy/Ayer/Semana/Antes. */
-export function agruparAvisos(items: Notificacion[], ahora: number = Date.now()): { grupo: Grupo; items: Notificacion[] }[] {
+export const agruparAvisos = (items: Notificacion[], ahora: number = Date.now()): { grupo: Grupo; items: Notificacion[] }[] => {
 	const orden: Grupo[] = ['Hoy', 'Ayer', 'Esta semana', 'Antes'];
 	const mapa = new Map<Grupo, Notificacion[]>();
 	for (const n of items) {
@@ -49,14 +49,14 @@ export function agruparAvisos(items: Notificacion[], ahora: number = Date.now())
 }
 
 /** Destino del aviso al tocarlo. */
-export function destinoAviso(n: Notificacion): string {
+export const destinoAviso = (n: Notificacion): string => {
 	if (n.objeto_tipo === 'posta' && n.objeto_id) return `/postas/${n.objeto_id}`;
 	if (n.objeto_tipo === 'grupo' && n.objeto_id) return `/grupo/${n.objeto_id}`;
 	return '/feed';
 }
 
 /** Icono lucide por tipo de aviso. */
-export function iconoDe(tipo: string): string {
+export const iconoDe = (tipo: string): string => {
 	switch (tipo) {
 		case 'seguidor_nuevo':
 		case 'solicitud_seguimiento':

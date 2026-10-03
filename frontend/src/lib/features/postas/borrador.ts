@@ -4,7 +4,7 @@
 // MAIN OPERATION: guardarBorrador, leerBorrador, limpiarBorrador, haceCuanto.
 
 /** Snapshot mínimo del formulario para sobrevivir a un cierre accidental. */
-export interface BorradorPosta {
+export type BorradorPosta = {
 	categoria: string;
 	titulo: string;
 	cuerpo: string;
@@ -16,13 +16,13 @@ export interface BorradorPosta {
 }
 
 /** Clave del borrador de alta (el de edición vive bajo `posta-borrador-editar:<id>`). */
-export function claveBorrador(modo: 'crear' | 'editar', id?: string): string {
+export const claveBorrador = (modo: 'crear' | 'editar', id?: string): string => {
 	return modo === 'editar' && id ? `posta-borrador-editar:${id}` : 'posta-borrador-nueva';
 }
 
 // Propósito: serializa solo campos de texto (sin lat/lng ni estilo) para no
 // prometer una restauración total que el editor no cumple.
-export function guardarBorrador(clave: string, b: Omit<BorradorPosta, 'guardadoEn'>): BorradorPosta {
+export const guardarBorrador = (clave: string, b: Omit<BorradorPosta, 'guardadoEn'>): BorradorPosta => {
 	const snap: BorradorPosta = { ...b, guardadoEn: Date.now() };
 	try {
 		localStorage.setItem(clave, JSON.stringify(snap));
@@ -33,7 +33,7 @@ export function guardarBorrador(clave: string, b: Omit<BorradorPosta, 'guardadoE
 }
 
 /** Lee el snapshot o null si no hay o está corrupto (y lo limpia). */
-export function leerBorrador(clave: string): BorradorPosta | null {
+export const leerBorrador = (clave: string): BorradorPosta | null => {
 	let raw: string | null = null;
 	try {
 		raw = localStorage.getItem(clave);
@@ -65,7 +65,7 @@ export function leerBorrador(clave: string): BorradorPosta | null {
 }
 
 /** Borra el snapshot (tras publicar o descartar). */
-export function limpiarBorrador(clave: string): void {
+export const limpiarBorrador = (clave: string): void => {
 	try {
 		localStorage.removeItem(clave);
 	} catch {
@@ -74,7 +74,7 @@ export function limpiarBorrador(clave: string): void {
 }
 
 /** "hace 5 s" para la etiqueta AD del editor; puro y testeable. */
-export function haceCuanto(guardadoEn: number, ahora: number = Date.now()): string {
+export const haceCuanto = (guardadoEn: number, ahora: number = Date.now()): string => {
 	const s = Math.max(0, Math.round((ahora - guardadoEn) / 1000));
 	if (s < 5) return 'ahora mismo';
 	if (s < 60) return `hace ${s} s`;

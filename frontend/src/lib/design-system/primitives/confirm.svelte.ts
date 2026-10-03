@@ -13,7 +13,7 @@
  * ```
  */
 
-export interface ConfirmRequest {
+export type ConfirmRequest = {
 	title: string;
 	message: string;
 	/** Texto del botón de aceptar (default: 'Aceptar'). */
@@ -24,22 +24,20 @@ export interface ConfirmRequest {
 	danger?: boolean;
 	/** Si se indica, exige escribir este texto para habilitar el aceptar (p. ej. 'BAJA'). */
 	textoConfirmacion?: string;
-}
+};
 
-interface Pending extends Required<Omit<ConfirmRequest, 'danger' | 'textoConfirmacion'>> {
+type Pending = Required<Omit<ConfirmRequest, 'danger' | 'textoConfirmacion'>> & {
 	danger: boolean;
 	textoConfirmacion: string | null;
 	resolve: (value: boolean) => void;
-}
+};
 
 let current = $state<Pending | null>(null);
 
 /** Diálogo de confirmación global: request + estado + resolución. */
 export const confirmDialog = {
 	/** Request pendiente (`null` si no hay diálogo abierto). */
-	get current(): Pending | null {
-		return current;
-	},
+	getCurrent: (): Pending | null => current,
 
 	/**
 	 * Abre el diálogo y resuelve `true`/`false` según el botón.

@@ -180,12 +180,10 @@ const REGISTRO: Array<{ m: string; p: string; publica?: boolean; id?: boolean; a
 
 const MUTADORES = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
-function clave(m: string, p: string): string {
-	return `${m} ${p}`;
+const clave = (m: string, p: string): string => {	return `${m} ${p}`;
 }
 
-function rutasDe(app: ReturnType<typeof createApp>): Set<string> {
-	const set = new Set<string>();
+const rutasDe = (app: ReturnType<typeof createApp>): Set<string> => {	const set = new Set<string>();
 	for (const r of app.routes) {
 		const metodo = (r as { method: string }).method.toUpperCase();
 		const path = (r as { path: string }).path;
@@ -196,8 +194,7 @@ function rutasDe(app: ReturnType<typeof createApp>): Set<string> {
 }
 
 // Busca pass_hash/token_hash en cualquier nivel del JSON.
-function tieneSecreto(v: unknown): boolean {
-	if (Array.isArray(v)) return v.some(tieneSecreto);
+const tieneSecreto = (v: unknown): boolean => {	if (Array.isArray(v)) return v.some(tieneSecreto);
 	if (v && typeof v === 'object') {
 		for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
 			if (/(pass_hash|token_hash)/i.test(k)) return true;

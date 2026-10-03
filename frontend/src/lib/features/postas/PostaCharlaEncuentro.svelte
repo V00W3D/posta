@@ -23,13 +23,13 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
 
-	interface Props {
+	type Props = {
 		posta: Posta;
 		detecciones: Deteccion[];
 		encuentroAbierto: boolean;
 		onmensaje: (m: PostaMensaje, d: Deteccion[]) => void;
 		onchange?: () => void;
-	}
+	};
 
 	let {
 		posta,
@@ -58,7 +58,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 	let puedeOfertar = $derived(esVenta && !soyAutor && disponible && esFlex);
 
 	// Fija el encuentro con constancia en el feed.
-	async function fijarEncuentro() {
+	const fijarEncuentro = async () => {
 		if (!lugar.trim() || !cuando.trim() || fijando) return;
 		if (!tieneFechaHoraMinima(cuando)) {
 			errorEncuentro = 'Precisá día y hora (ej. «Mañana 18 h») para fijar el encuentro';
@@ -81,7 +81,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 	}
 
 	// Pregunta "¿Está disponible?" y abre el hilo.
-	async function preguntar() {
+	const preguntar = async () => {
 		if (preguntando) return;
 		preguntando = true;
 		try {
@@ -93,7 +93,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 	}
 
 	// El autor confirma y deja constancia.
-	async function confirmarDisponibilidad() {
+	const confirmarDisponibilidad = async () => {
 		if (confirmando) return;
 		confirmando = true;
 		try {
@@ -107,7 +107,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 	}
 
 	// Propone precio como "Te ofrezco $X".
-	async function proponerPrecio() {
+	const proponerPrecio = async () => {
 		const m = monto.trim();
 		if (!m || enviandoMonto) return;
 		enviandoMonto = true;
@@ -124,7 +124,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 	}
 
 	// Cierra la posta con confirmación.
-	async function marcarCompletada() {
+	const marcarCompletada = async () => {
 		const ok = await confirmDialog
 			.request({
 				title: 'Marcar completada',
@@ -149,7 +149,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 
 {#if esVenta}
 	<div class="mt-3 flex flex-wrap items-center gap-2 border-b border-ink-200 pb-3">
-		{#if !soyAutor && session.autenticado}
+		{#if !soyAutor && session.getAutenticado()}
 			<Button variant="secondary" size="sm" loading={preguntando} onclick={() => void preguntar()}>
 				Preguntar
 			</Button>

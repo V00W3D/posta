@@ -2,10 +2,10 @@
 // ROLE: API de medios del frontend: subida multipart a POST /medios.
 // RESPONSIBILITY: Subir un archivo y devolver {id, url, url_mini}.
 // MAIN OPERATION: subirMedio envía el FormData con credentials.
-import { ApiError, BASE_URL } from '$lib/core/http';
+import { apiError, BASE_URL } from '$lib/core/http';
 import { caida } from '$lib/voz/mensajes';
 
-export interface MedioSubido {
+export type MedioSubido = {
 	id: string;
 	url: string;
 	url_mini: string;
@@ -16,14 +16,14 @@ export interface MedioSubido {
 
 // Propósito: sube el archivo con FormData (el navegador pone el boundary;
 // no se fuerza Content-Type). Misma cookie y 401 que el resto.
-export async function subirMedio(archivo: File): Promise<MedioSubido> {
+export const subirMedio = async (archivo: File): Promise<MedioSubido> => {
 	const form = new FormData();
 	form.append('archivo', archivo);
 	let res: Response;
 	try {
 		res = await fetch(`${BASE_URL}/medios`, { method: 'POST', body: form, credentials: 'include' });
 	} catch {
-		throw new ApiError(caida('conectar con el servidor'), 0);
+		throw apiError(caida('conectar con el servidor'), 0);
 	}
 	if (!res.ok) {
 		let message = `Error del servidor (${res.status})`;
@@ -33,13 +33,13 @@ export async function subirMedio(archivo: File): Promise<MedioSubido> {
 		} catch {
 			// Sin JSON: queda el mensaje genérico.
 		}
-		throw new ApiError(message, res.status);
+		throw apiError(message, res.status);
 	}
 	return (await res.json()) as MedioSubido;
 }
 
 // URL absoluta para mostrar una foto propia o externa (la relativa cuelga de la API).
-export function urlFotoMostrable(url: string | null | undefined): string | null {
+export const urlFotoMostrable = (url: string | null | undefined): string | null => {
 	if (!url) return null;
 	const t = url.trim();
 	if (!t) return null;

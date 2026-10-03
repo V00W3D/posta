@@ -10,12 +10,10 @@ import { sql } from 'drizzle-orm';
 
 const describeDb = HAS_DB ? describe : describe.skip;
 
-async function ponerVisibilidad(postaId: string, v: string) {
-	await orm().execute(sql`UPDATE "postas" SET "visibilidad" = ${v} WHERE "id" = ${postaId}::uuid`);
+const ponerVisibilidad = async (postaId: string, v: string) => {	await orm().execute(sql`UPDATE "postas" SET "visibilidad" = ${v} WHERE "id" = ${postaId}::uuid`);
 }
 
-async function ponerVisibilidadPerfil(userId: string, v: string) {
-	await orm().execute(sql`UPDATE "users" SET "visibilidad" = ${v} WHERE "id" = ${userId}::uuid`);
+const ponerVisibilidadPerfil = async (userId: string, v: string) => {	await orm().execute(sql`UPDATE "users" SET "visibilidad" = ${v} WHERE "id" = ${userId}::uuid`);
 }
 
 describeDb('PRIV-01 matriz visiblePara/puedeVer', () => {

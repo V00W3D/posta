@@ -10,10 +10,10 @@ export const TEXTO_SIN_CONEXION =
 export type EstadoRed = 'en-linea' | 'sin-conexion';
 
 /** `offline` muestra la franja; `online` la oculta y pide reintentar. */
-export function transicionRed(estado: EstadoRed, evento: 'offline' | 'online'): {
+export const transicionRed = (estado: EstadoRed, evento: 'offline' | 'online'): {
 	estado: EstadoRed;
 	reintentar: boolean;
-} {
+} => {
 	if (evento === 'offline') return { estado: 'sin-conexion', reintentar: false };
 	return { estado: 'en-linea', reintentar: estado === 'sin-conexion' };
 }

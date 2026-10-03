@@ -6,7 +6,7 @@
 import { ATRIBUTO_LIMITS } from 'posta-shared';
 
 /** Un par clave/valor con visibilidad propia. */
-export interface AtributoEdit {
+export type AtributoEdit = {
 	clave: string;
 	valor: string;
 	visible: boolean;

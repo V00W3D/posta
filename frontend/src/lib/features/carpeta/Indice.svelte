@@ -6,9 +6,9 @@ MAIN OPERATION: Renderizar índice con puntos guía y target-counter para págin
 <script lang="ts">
 	import type { Seccion } from '$lib/features/carpeta/contenido/tipos';
 	import { mapaNumeracion } from '$lib/features/carpeta/contenido/numeracion';
-	interface Props {
+	type Props = {
 		secciones: Seccion[];
-	}
+	};
 	let { secciones }: Props = $props();
 	const nums = $derived(mapaNumeracion());
 	// Propósito: navegación con numeración automática; falla si faltan ids.

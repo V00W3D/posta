@@ -51,22 +51,22 @@ export const VERBOS_POR_CATEGORIA: Record<string, readonly TipoAdhesion[]> = {
 };
 
 /** Verbos de una categoría (vacío si la categoría es desconocida). */
-export function verbosDe(categoria: string): readonly TipoAdhesion[] {
+export const verbosDe = (categoria: string): readonly TipoAdhesion[] => {
 	return VERBOS_POR_CATEGORIA[categoria] ?? [];
 }
 
 /** true si el verbo vale para esa categoría. */
-export function esVerboDeCategoria(categoria: string, tipo: unknown): tipo is TipoAdhesion {
+export const esVerboDeCategoria = (categoria: string, tipo: unknown): tipo is TipoAdhesion => {
 	return typeof tipo === 'string' && (verbosDe(categoria) as readonly string[]).includes(tipo);
 }
 
 /** true si el valor es un verbo conocido (de cualquier categoría). */
-export function esTipoAdhesion(t: unknown): t is TipoAdhesion {
+export const esTipoAdhesion = (t: unknown): t is TipoAdhesion => {
 	return typeof t === 'string' && (TIPOS_ADHESION as readonly string[]).includes(t);
 }
 
 /** true si el monto es decimal positivo de hasta 2 decimales (solo `ofrecer`). */
-export function esMontoAdhesion(monto: unknown): boolean {
+export const esMontoAdhesion = (monto: unknown): boolean => {
 	if (monto === undefined || monto === null) return true;
 	const s = String(monto).trim();
 	if (!/^\d+(\.\d{1,2})?$/.test(s)) return false;

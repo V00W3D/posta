@@ -8,9 +8,9 @@ MAIN OPERATION: Renderizar portada institucional (logo, título, subtítulo, tab
 	import { TECNOLOGIAS_EN_USO } from '$lib/features/carpeta/contenido/tecnologias';
 	import TechIcon from '$lib/features/carpeta/TechIcon.svelte';
 	import logoUtn from '$lib/assets/utn-tuc.png';
-	interface Props {
+	type Props = {
 		portada: Portada;
-	}
+	};
 	let { portada }: Props = $props();
 	// Propósito: carátula institucional en 1 página exacta; falla si faltan datos obligatorios.
 </script>

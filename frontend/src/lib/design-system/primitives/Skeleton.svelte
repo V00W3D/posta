@@ -10,11 +10,11 @@
 	 * @prop {string} [height] - Alto CSS (ej. '20px', '8rem').
 	 */
 
-	interface Props {
+	type Props = {
 		variant?: 'rect' | 'circle' | 'text';
 		width?: string;
 		height?: string;
-	}
+	};
 
 	let { variant = 'rect', width = '100%', height }: Props = $props();
 

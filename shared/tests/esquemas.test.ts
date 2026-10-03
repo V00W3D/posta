@@ -20,12 +20,13 @@ import {
 	chequearClaveMapa,
 	normalizarPaginacion,
 	mensajeDe,
-	ErrorCampo
+	errorCampo,
+	esErrorCampo,
+	type ErrorCampo
 } from '../src/esquemas.ts';
 import { TIPO_CUENTA, SEXO, ROL, VISIBILIDAD, TIPO_VINCULO, ESTADO_VINCULO, TIPO_OCUPANTE, CONTEXTO_MENSAJE, TIPO_OBJETO, TIPO_NOTIFICACION, MOTIVO_REPORTE, ESTADO_REPORTE } from '../src/enums.ts';
 
-function campoDe(esquema: v.GenericSchema, valor: unknown): string | null {
-	const r = v.safeParse(esquema, valor);
+const campoDe = (esquema: v.GenericSchema, valor: unknown): string | null => {	const r = v.safeParse(esquema, valor);
 	if (r.success) return null;
 	const p = (r.issues[0]?.path ?? []).map((s) => String(s.key ?? '')).filter(Boolean).join('.');
 	return `${p || '?'}: ${r.issues[0]?.message}`;
@@ -70,7 +71,7 @@ describe('perfil', () => {
 			chequearBio('x'.repeat(281));
 			throw new Error('no falló');
 		} catch (e) {
-			expect(e).toBeInstanceOf(ErrorCampo);
+			expect(esErrorCampo(e)).toBe(true);
 			expect((e as ErrorCampo).campo).toBe('bio');
 		}
 		try {
@@ -90,7 +91,7 @@ describe('perfil', () => {
 				chequearFoto(mala);
 				throw new Error(`no falló: ${mala}`);
 			} catch (e) {
-				expect(e).toBeInstanceOf(ErrorCampo);
+				expect(esErrorCampo(e)).toBe(true);
 				expect((e as ErrorCampo).campo).toBe('foto_url');
 			}
 		}
@@ -116,7 +117,7 @@ describe('atributos', () => {
 				chequearAtributosSet(entrada);
 				throw new Error(`no falló: ${campo}`);
 			} catch (e) {
-				expect(e).toBeInstanceOf(ErrorCampo);
+				expect(esErrorCampo(e)).toBe(true);
 				expect((e as ErrorCampo).campo).toBe(campo);
 			}
 		}

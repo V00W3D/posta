@@ -12,11 +12,11 @@ export type TeclaMenu = 'ArrowDown' | 'ArrowUp' | 'Home' | 'End';
  * Propósito: mover el foco entre ítems con wrap circular.
  * Si falla (total 0), devuelve -1 = sin foco válido.
  */
-export function indiceSiguiente(
+export const indiceSiguiente = (
 	actual: number,
 	total: number,
 	tecla: TeclaMenu,
-): number {
+): number => {
 	if (total <= 0) return -1;
 	if (tecla === 'Home') return 0;
 	if (tecla === 'End') return total - 1;

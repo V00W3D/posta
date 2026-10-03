@@ -3,14 +3,14 @@
 // RESPONSIBILITY: Partir el cuerpo plano en intro y secciones numeradas con anclas.
 // MAIN OPERATION: seccionarLegal — cuerpo → { intro, secciones }.
 
-export interface SeccionLegal {
+export type SeccionLegal = {
 	id: string;
 	titulo: string;
 	texto: string;
 }
 
 /** Parte el cuerpo en intro (primera línea) y secciones "N. Título[: resto]". */
-export function seccionarLegal(cuerpo: string): { intro: string; secciones: SeccionLegal[] } {
+export const seccionarLegal = (cuerpo: string): { intro: string; secciones: SeccionLegal[] } => {
 	const lineas = cuerpo
 		.split('\n')
 		.map((l) => l.trim())

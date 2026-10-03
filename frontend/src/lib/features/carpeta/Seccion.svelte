@@ -15,16 +15,16 @@ MAIN OPERATION: Renderizar bloques tipados (tabla/figura con número, ref, nota,
 		etiquetaFigura
 	} from '$lib/features/carpeta/contenido/numeracion';
 	import TechIcon from '$lib/features/carpeta/TechIcon.svelte';
-	interface Props {
+	type Props = {
 		seccion: Seccion;
-	}
+	};
 	let { seccion }: Props = $props();
 	const metricas = $derived(Object.entries(METRICAS_SISTEMA));
 	const numeros = $derived(mapaNumeracion());
-	function numTabla(id: string): number {
+	const numTabla = (id: string): number => {
 		return numeros.tablas.get(id) ?? 0;
 	}
-	function numFigura(id: string): number {
+	const numFigura = (id: string): number => {
 		return numeros.figuras.get(id) ?? 0;
 	}
 	// Propósito: compone cada bloque en clases doc-* con numeración automática; falla si tipo desconocido.

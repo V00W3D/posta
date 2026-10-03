@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { hash2, isoInversa, isoProyecta, manzanaCaja } from '$lib/features/world/ciudad';
 import { aplicarZoom, ZOOM_SIMPLE } from '$lib/features/world/zoom';
 import { golpear } from '$lib/features/world/hitTest';
-import { EstadoFotos } from '$lib/features/world/cacheFotos';
+import { crearEstadoFotos } from '$lib/features/world/cacheFotos';
 import { geometriaCaja } from '$lib/features/world/dibujo';
 import { cargarRect, chunkDe, chunksDeRect, DEBOUNCE_MS } from '$lib/features/world/cargaZonas';
 import { paneo, rectVisible } from '$lib/features/world/camara';
@@ -53,7 +53,7 @@ describe('ciudad procedural', () => {
 		expect(r.y1).toBeGreaterThan(r.y0);
 	});
 	it('fotos con tope y sin reintento', () => {
-		const e = new EstadoFotos();
+		const e = crearEstadoFotos();
 		e.registrarFallo('ana');
 		expect(e.puedePedir('ana')).toBe(false);
 		for (let i = 0; i < 250; i++) e.ver(`u${i}`, `https://x/${i}.png`);

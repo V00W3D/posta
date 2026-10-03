@@ -15,8 +15,7 @@ const TMP_DB = 'posta_fund14_tmp';
 
 const URL_BASE = 'postgres://posta@127.0.0.1:5432/postgres';
 
-function sqlAdmin() {
-	return postgres(URL_BASE, { max: 1 });
+const sqlAdmin = () => {	return postgres(URL_BASE, { max: 1 });
 }
 
 describe('FUND-14: migraciones y drift', () => {

@@ -7,7 +7,7 @@
 	import type { Snippet } from 'svelte';
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
-	interface Props {
+	type Props = {
 		titulo: string;
 		bajada?: string;
 		kicker?: string;
@@ -15,7 +15,7 @@
 		volverHref?: string;
 		volverTexto?: string;
 		icono?: Snippet;
-	}
+	};
 
 	let {
 		titulo,

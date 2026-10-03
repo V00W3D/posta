@@ -72,21 +72,21 @@
 			(grupo as { visibilidad?: string } | null)?.visibilidad === 'private'
 	);
 	let soyMiembro = $derived(membresia?.estado === 'activo');
-	let gestiono = $derived(puedeGestionar(membresia, session.rol === 'admin'));
-	let puedoPublicar = $derived(puedePublicar(membresia) || session.rol === 'admin');
+	let gestiono = $derived(puedeGestionar(membresia, session.getRol() === 'admin'));
+	let puedoPublicar = $derived(puedePublicar(membresia) || session.getRol() === 'admin');
 	let destacados = $derived(miembros.filter((m) => m.estado === 'activo').slice(0, 5));
 	let accionPrincipal = $derived(etiquetaAccionPrincipal(membresia));
 
 	// Propósito: 404 honesto (no existe/dado de baja) vs reintento (red);
 	// con sesión trae además el vínculo propio.
-	async function cargar() {
+	const cargar = async () => {
 		cargando = true;
 		noExiste = false;
 		falloRed = false;
 		try {
 			grupo = await worldApi.grupoDe(slug);
 			fotoGrupo = grupo.foto_url ?? '';
-			if (session.autenticado) await cargarMembresia();
+			if (session.getAutenticado()) await cargarMembresia();
 			void cargarPostas();
 		} catch (e) {
 			grupo = null;
@@ -99,7 +99,7 @@
 	}
 
 	// Propósito: traer el vínculo propio y, si gestiona, la lista de miembros.
-	async function cargarMembresia() {
+	const cargarMembresia = async () => {
 		try {
 			const r = await worldApi.membresiaDe(slug);
 			membresia = r.membresia;
@@ -110,7 +110,7 @@
 	}
 
 	// Propósito: la lista de miembros es solo de gestores; un 403 ajeno no es error.
-	async function cargarMiembros() {
+	const cargarMiembros = async () => {
 		miembrosDenegado = false;
 		try {
 			miembros = await worldApi.miembrosDe(slug);
@@ -122,7 +122,7 @@
 	}
 
 	// Propósito: las postas del grupo salen de buscarPostas (?grupo=) paginado.
-	async function cargarPostas() {
+	const cargarPostas = async () => {
 		cargandoPostas = true;
 		try {
 			postas = await worldApi.feed(LOTE, 0, { grupo: slug });
@@ -136,7 +136,7 @@
 	}
 
 	// Propósito: trae la página siguiente sin duplicar; BC muestra el fin.
-	async function cargarMas() {
+	const cargarMas = async () => {
 		if (cargandoMas || !hayMas) return;
 		cargandoMas = true;
 		try {
@@ -148,7 +148,7 @@
 		}
 	}
 
-	async function correr(fn: () => Promise<unknown>, ok: string, mal: string) {
+	const correr = async (fn: () => Promise<unknown>, ok: string, mal: string) => {
 		accionando = true;
 		try {
 			await fn();
@@ -162,8 +162,8 @@
 	}
 
 	// Propósito: acción principal según vínculo (unirse / aceptar / salir).
-	function accionPrincipalClick() {
-		if (!session.autenticado) {
+	const accionPrincipalClick = () => {
+		if (!session.getAutenticado()) {
 			void goto(`/login?redirect=/grupo/${slug}`);
 			return;
 		}
@@ -176,7 +176,7 @@
 	}
 
 	// Propósito: salir con el error explicativo del único fundador (409).
-	async function salirConChequeo() {
+	const salirConChequeo = async () => {
 		accionando = true;
 		try {
 			await worldApi.salirGrupo(slug);
@@ -192,14 +192,14 @@
 	}
 
 	// Propósito: abrir la gestión precargando el formulario de datos.
-	function abrirGestion() {
+	const abrirGestion = () => {
 		gestionando = !gestionando;
 		if (gestionando && grupo) {
 			editNombre = grupo.nombre ?? '';
 			editBio = (grupo as { bio?: string }).bio ?? '';
 		}
 	}
-	async function compartir() {
+	const compartir = async () => {
 		const url = `${window.location.origin}/grupo/${slug}`;
 		try {
 			await navigator.clipboard.writeText(url);
@@ -428,12 +428,12 @@
 													</span>
 													<span class="font-bold">{m.username}</span>
 													<span class="rounded-full bg-ink-100 px-2 py-0.5 text-caption font-bold text-ink-700">{etiquetaRol(m.rol)}</span>
-													{#if gestiono && m.username !== session.username && m.estado === 'activo'}
+													{#if gestiono && m.username !== session.getUsername() && m.estado === 'activo'}
 														<Menu
 															etiquetaBoton="Opciones"
 															ariaLabel="Administrar a {m.username}"
 															items={[
-																...(membresia?.rol === 'owner' || session.rol === 'admin'
+																...(membresia?.rol === 'owner' || session.getRol() === 'admin'
 																	? [
 																			{
 																				etiqueta: m.rol === 'admin' ? 'Quitar admin' : 'Hacer admin',
@@ -663,7 +663,7 @@
 									<li class="flex flex-wrap items-center gap-2 rounded-md border border-ink-200 bg-paper-raised px-3 py-2 text-body">
 										<span class="font-bold">{m.username}</span>
 										<span class="rounded-full bg-ink-100 px-2 py-0.5 text-caption font-bold text-ink-700">{etiquetaRol(m.rol)}</span>
-										{#if puedeHacer(rolPropio, 'cambiarRol') && m.username !== session.username}
+										{#if puedeHacer(rolPropio, 'cambiarRol') && m.username !== session.getUsername()}
 											<select
 												class="rounded-md border border-ink-300 bg-paper px-1 py-1 text-body"
 												aria-label="Rol de {m.username}"
@@ -677,7 +677,7 @@
 												<option value="admin" selected={m.rol === 'admin'}>Admin</option>
 											</select>
 										{/if}
-										{#if m.username !== session.username}
+										{#if m.username !== session.getUsername()}
 											<Menu
 												etiquetaBoton="Opciones"
 												ariaLabel="Administrar a {m.username}"

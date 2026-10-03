@@ -16,12 +16,12 @@
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 
-	interface Props {
+	type Props = {
 		open: boolean;
 		titulo: string;
 		cuerpo: string;
 		enlace: string;
-	}
+	};
 
 	let { open = $bindable(false), titulo, cuerpo, enlace }: Props = $props();
 
@@ -31,14 +31,14 @@
 
 	// Propósito: copia el enlace y avisa con toast; si falla, muestra error.
 	// Si falla, el usuario igual ve el campo para copiarlo a mano.
-	async function copiar() {
+	const copiar = async () => {
 		const ok = await copiarAlPortapapeles(enlace);
 		toast.show(ok ? 'success' : 'error', ok ? 'Enlace copiado' : caida('copiar'));
 	}
 
 	// Propósito: abre el menú nativo (celular); si falla o se cancela, no avisa.
 	// Si falla, no hace nada: el enlace sigue disponible para copiar.
-	async function compartirNativo() {
+	const compartirNativo = async () => {
 		try {
 			await navigator.share({ title: titulo, text: cuerpo, url: enlace });
 		} catch {

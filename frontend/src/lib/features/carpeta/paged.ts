@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Exponer el Previewer y la espera de recursos listos.
 // MAIN OPERATION: Cargar Paged.js y esperar fuentes, imágenes y bandera lista.
 
-export interface PagedPreviewer {
+export type PagedPreviewer = {
 	preview(content: Element, css: unknown[], target: Element): Promise<void>;
 }
 
@@ -17,14 +17,14 @@ export const AT_PAGE_CARPETA =
 
 /** Importa Paged.js diferido (solo se usa en /carpeta). */
 // Propósito: aislar import sin tipos; falla si pagedjs no está instalado.
-export async function loadPaged(): Promise<new () => PagedPreviewer> {
+export const loadPaged = async (): Promise<new () => PagedPreviewer> => {
 	// @ts-expect-error: pagedjs v0.4.3 no distribuye tipos
 	const mod = await import('pagedjs');
 	return (mod as { Previewer: new () => PagedPreviewer }).Previewer;
 }
 
 /** Espera fuentes, imágenes y expone bandera data-carpeta-lista. */
-export async function esperarLista(origen: HTMLElement, timeoutMs = 10000): Promise<void> {
+export const esperarLista = async (origen: HTMLElement, timeoutMs = 10000): Promise<void> => {
 	const conLimite = async <T>(p: Promise<T>, ms: number): Promise<T | null> => {
 		let t: ReturnType<typeof setTimeout> | undefined;
 		try {

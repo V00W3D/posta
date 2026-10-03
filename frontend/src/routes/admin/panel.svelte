@@ -27,7 +27,6 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		type GrupoModeracion
 	} from '$lib/features/admin/api';
 	import { session } from '$lib/stores/session.svelte';
-	import { ApiError } from '$lib/core/http';
 	import { formatoFechaSeguro } from '$lib/utils/format';
 	import { fechaPortada } from '$lib/utils/format';
 	import Masthead from '$lib/features/postas/Masthead.svelte';
@@ -48,7 +47,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	} from './logica';
 
 	const fecha = fechaPortada();
-	const actorAuditoria = session.username ? `@${session.username}` : 'esta cuenta admin';
+	const actorAuditoria = session.getUsername() ? `@${session.getUsername()}` : 'esta cuenta admin';
 
 	let pestana = $state<PestanaAdmin>(pestanaDesdeParam($page.url.searchParams.get('tab')));
 
@@ -106,8 +105,8 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	const offset = $derived((pagina - 1) * porPagina);
 
 	// Propósito: lista la pestaña activa; 403 no llega acá (el gate ya filtró rol).
-	async function cargar() {
-		if (!session.autenticado) return;
+	const cargar = async () => {
+		if (!session.getAutenticado()) return;
 		cargando = true;
 		error = null;
 		foco = -1;
@@ -150,16 +149,16 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	}
 
 	// Propósito: cambia de pestaña o de página volviendo al inicio del listado.
-	function irAPestana(p: PestanaAdmin) {
+	const irAPestana = (p: PestanaAdmin) => {
 		pestana = p;
 		pagina = 1;
 		cargar();
 	}
-	function buscar() {
+	const buscar = () => {
 		pagina = 1;
 		cargar();
 	}
-	function limpiar() {
+	const limpiar = () => {
 		q = '';
 		filtroRol = '';
 		filtroEstado = '';
@@ -173,7 +172,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	}
 
 	// Propósito: abre el modal de una acción; el motivo es obligatorio si se pide.
-	function pedirAccion(input: {
+	const pedirAccion = (input: {
 		titulo: string;
 		consecuencia: string;
 		pideMotivo?: boolean;
@@ -181,7 +180,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		danger?: boolean;
 		muestraDias?: boolean;
 		ejecutar: (motivo: string, dias: number) => Promise<void>;
-	}) {
+	}) => {
 		motivo = '';
 		dias = 7;
 		errorModal = null;
@@ -194,7 +193,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	}
 
 	// Propósito: valida el motivo y corre la acción sin cerrar ante error.
-	async function confirmarModal() {
+	const confirmarModal = async () => {
 		if (!modal) return;
 		if (modal.pideMotivo && !motivo.trim()) {
 			errorModal = 'Escribí el motivo: queda registrado en la auditoría.';
@@ -213,7 +212,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		}
 	}
 
-	function accionUsuario(u: AdminUserRow, cual: 'rol' | 'baja' | 'restaurar') {
+	const accionUsuario = (u: AdminUserRow, cual: 'rol' | 'baja' | 'restaurar') => {
 		if (cual === 'rol') {
 			const nuevo: AdminRole = u.role === 'admin' ? 'user' : 'admin';
 			pedirAccion({
@@ -247,7 +246,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		}
 	}
 
-	function accionReporte(g: GrupoModeracion, accion: AccionModeracion) {
+	const accionReporte = (g: GrupoModeracion, accion: AccionModeracion) => {
 		const destructiva = accion !== 'descartar' && accion !== 'restaurar';
 		const etiqueta = etiquetaAccionReporte(accion);
 		pedirAccion({
@@ -270,7 +269,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	}
 
 	// Propósito: teclado en la tabla — flechas mueven el foco, Enter abre el detalle.
-	function teclaTabla(e: KeyboardEvent, total: number) {
+	const teclaTabla = (e: KeyboardEvent, total: number) => {
 		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
 			e.preventDefault();
 			foco = moverIndice(foco, e.key === 'ArrowDown' ? 1 : -1, total);
@@ -281,7 +280,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		}
 	}
 
-	function alternarSeleccion(id: string) {
+	const alternarSeleccion = (id: string) => {
 		const next = new Set(seleccion);
 		if (next.has(id)) next.delete(id);
 		else next.add(id);

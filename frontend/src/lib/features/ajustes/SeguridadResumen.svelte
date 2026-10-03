@@ -29,7 +29,7 @@
 
 	// Propósito: cierra las demás con confirmación; la actual nunca se toca.
 	// Si falla, toast con el motivo y la lista queda igual.
-	async function cerrarOtras() {
+	const cerrarOtras = async () => {
 		let ok = false;
 		try {
 			ok = await confirmDialog.request({
@@ -63,7 +63,7 @@
 <section class="rounded-md border border-ink-300 bg-paper-raised p-5" aria-label="Email">
 	<h2 class="font-display text-lg font-bold text-ink-900">Email</h2>
 	<p class="mt-1 text-body text-ink-600">
-		{#if session.email_verificado}<span class="font-bold text-green-700"><Icono nombre="Check" /> Verificado</span>{:else}<a class="font-bold underline" href="/verify">Sin verificar: verificar</a>{/if}
+		{#if session.getEmailVerificado()}<span class="font-bold text-green-700"><Icono nombre="Check" /> Verificado</span>{:else}<a class="font-bold underline" href="/verify">Sin verificar: verificar</a>{/if}
 		· <a class="font-bold underline" href="/cuenta">Cambiar</a> — te pide la clave actual.
 	</p>
 </section>

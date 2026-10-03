@@ -50,7 +50,7 @@
 		type VisibilidadPosta
 	} from '$lib/features/postas/visibilidad';
 
-	interface Props {
+	type Props = {
 		/** Callback al crear la posta exitosamente. */
 		oncreated: (posta: Posta) => void;
 		/** Callback para cancelar y cerrar el formulario. */
@@ -73,7 +73,7 @@
 		onguardado?: (en: number) => void;
 		/** Grupo fijo (UI-15): precarga el slug y lo muestra fijo en vez del input. */
 		grupoFijo?: string | null;
-	}
+	};
 
 	let { oncreated, oncancel, modo = 'crear', inicial = null, oneditado, oncambio, oninvalido, borradorKey = null, onmodificado, onguardado, grupoFijo = null }: Props = $props();
 
@@ -109,7 +109,7 @@
 	// para cargar datos.
 	// Propósito: el botón "Guardar borrador" de la página fuerza el guardado
 	// aunque no haya cambios desde el último autosave.
-	function guardarYa() {
+	const guardarYa = () => {
 		if (modo !== 'crear' || !borradorKey) return;
 		const snap = guardarBorrador(borradorKey, {
 			categoria,
@@ -148,8 +148,8 @@
 				.catch(() => {});
 		}
 		void categorias.load().then(() => {
-			if (!categoria && categorias.list.length > 0) {
-				categoria = modo === 'editar' && inicial ? inicial.categoria : categorias.list[0].slug;
+			if (!categoria && categorias.getList().length > 0) {
+				categoria = modo === 'editar' && inicial ? inicial.categoria : categorias.getList()[0].slug;
 				void cargarPlantilla(categoria);
 			} else if (categoria) {
 				void cargarPlantilla(categoria);
@@ -159,7 +159,7 @@
 	});
 
 	// Propósito: precarga el formulario con la posta a editar (extras desde items).
-	function precargar(p: Posta) {
+	const precargar = (p: Posta) => {
 		categoria = p.categoria;
 		titulo = p.titulo;
 		cuerpo = p.cuerpo ?? '';
@@ -246,7 +246,7 @@
 	// Propósito: trae la plantilla al elegir categoría. La caché es un
 	// objeto plano (no necesita reactividad: solo `esquema` se muestra).
 	const plantillas: Record<string, PlantillaItem[]> = {};
-	async function cargarPlantilla(slug: string): Promise<void> {
+	const cargarPlantilla = async (slug: string): Promise<void> => {
 		const hit = plantillas[slug];
 		if (hit) {
 			esquema = hit;
@@ -269,7 +269,7 @@
 	}
 
 	/** Opciones del select de categorías (desde el store). */
-	const opcionesCategoria = $derived(categorias.list.map((c) => ({ value: c.slug, label: c.label_es })));
+	const opcionesCategoria = $derived(categorias.getList().map((c) => ({ value: c.slug, label: c.label_es })));
 
 	/** Opciones del select de reglas (valor + label + hint del dominio). */
 	const opcionesRegla = REGLAS.map((r) => ({
@@ -302,22 +302,22 @@
 	let claveIntento: string | null = $state(null);
 
 	/** Cambio de categoría desde la sección Contenido. */
-	function alElegirCategoria(v: string) {
+	const alElegirCategoria = (v: string) => {
 		categoria = v;
 		void cargarPlantilla(v);
 	}
 
-	function falla(mensaje: string) {
+	const falla = (mensaje: string) => {
 		toast.show('error', mensaje);
 		oninvalido?.(mensaje);
 	}
 
-	function publish(event: SubmitEvent) {
+	const publish = (event: SubmitEvent) => {
 		event.preventDefault();
 		// Foto de la plantilla: si el fijo está vacío, se hereda.
 		const fotoPlantilla = (extras.foto ?? '').trim();
 		if (!foto.trim() && fotoPlantilla) foto = fotoPlantilla;
-		if (categorias.list.length === 0) {
+		if (categorias.getList().length === 0) {
 			falla('Todavía no hay categorías: reintentá en un momento');
 			return;
 		}
@@ -418,9 +418,9 @@
 
 	<!-- Acciones -->
 	<div class="mt-6 flex justify-end gap-2 border-t border-ink-200 pt-5">
-		<Button variant="secondary" onclick={oncancel} disabled={publicar.pending}>Cancelar</Button>
-		<Button variant="brand" type="submit" loading={publicar.pending}>
-			{publicar.pending ? (modo === 'editar' ? 'Guardando…' : 'Publicando…') : modo === 'editar' ? 'Guardar cambios' : 'Publicar'}
+		<Button variant="secondary" onclick={oncancel} disabled={publicar.getPending()}>Cancelar</Button>
+		<Button variant="brand" type="submit" loading={publicar.getPending()}>
+			{publicar.getPending() ? (modo === 'editar' ? 'Guardando…' : 'Publicando…') : modo === 'editar' ? 'Guardar cambios' : 'Publicar'}
 		</Button>
 	</div>
 </form>

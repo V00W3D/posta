@@ -147,18 +147,18 @@ const REENVIO_SECS = 60;
 
 export type VerifyKind = 'email_verify' | 'phone_verify';
 
-function error400(msg: string): HTTPException {
+const error400 = (msg: string): HTTPException => {
 	return new HTTPException(400, { message: msg });
 }
 
 // Verificación por canal: pide un código y lo envía por la interfaz Canal.
 // Propósito: emitir un código solo si el dato existe y aún no está verificado.
 // Falla si: falta el dato en el perfil (400), ya verificado (400), formato inválido (400).
-export async function pedirVerificacion(
+export const pedirVerificacion = async (
 	userId: string,
 	kind: VerifyKind,
 	value: string
-): Promise<number> {
+): Promise<number> => {
 	const dest = kind === 'email_verify' ? value.trim().toLowerCase() : value.trim();
 	if (!dest) throw error400('Datos inválidos: el destino no puede estar vacío');
 	if (kind === 'email_verify' && (!dest.includes('@') || !dest.includes('.'))) {
@@ -231,12 +231,12 @@ export async function pedirVerificacion(
 // Confirma el código en un solo uso; al 5to fallo queda bloqueado (429).
 // Propósito: validar el código sin oráculo; inválido, vencido o reutilizado dan el mismo 400.
 // Falla si: código erróneo/ausente/vencido/reusado (400), bloqueado por intentos o rate-limit (429).
-export async function confirmarVerificacion(
+export const confirmarVerificacion = async (
 	userId: string,
 	kind: VerifyKind,
 	columna: 'vemail' | 'vphone',
 	code: string
-): Promise<void> {
+): Promise<void> => {
 	const espera = await anotarAsync('verify', `${userId}:${kind}`);
 	if (espera != null)
 		throw new HTTPException(429, {

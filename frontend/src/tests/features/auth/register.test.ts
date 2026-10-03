@@ -11,7 +11,7 @@ import {
 	tintaVistaPrevia
 } from '$lib/features/auth/register';
 import { carasCubo, tintaCubo } from '$lib/features/world/cubo';
-import { ApiError } from '$lib/core/http';
+import { apiError } from '$lib/core/http';
 
 const crudo = {
 	username: '  juan_perez ',
@@ -52,23 +52,23 @@ describe('armarRegistro', () => {
 
 describe('describirErrorRegistro', () => {
 	it('409 por username va junto al campo con mensaje de ocupado', () => {
-		const r = describirErrorRegistro(new ApiError('choca', 409, 'conflicto', undefined, 'username'));
+		const r = describirErrorRegistro(apiError('choca', 409, 'conflicto', undefined, 'username'));
 		expect(r.campo).toBe('username');
 		expect(r.mensaje).toMatch(/ocupado/);
 	});
 
 	it('409 por email va junto al campo', () => {
-		const r = describirErrorRegistro(new ApiError('choca', 409, 'conflicto', undefined, 'email'));
+		const r = describirErrorRegistro(apiError('choca', 409, 'conflicto', undefined, 'email'));
 		expect(r.campo).toBe('email');
 	});
 
 	it('429 pide esperar e intentar de nuevo', () => {
-		const r = describirErrorRegistro(new ApiError('límite', 429));
+		const r = describirErrorRegistro(apiError('límite', 429));
 		expect(r.mensaje).toMatch(/esperá e intentá de nuevo/);
 	});
 
 	it('400 con field marca el campo', () => {
-		const r = describirErrorRegistro(new ApiError('clave débil', 400, 'invalido', undefined, 'password'));
+		const r = describirErrorRegistro(apiError('clave débil', 400, 'invalido', undefined, 'password'));
 		expect(r.campo).toBe('password');
 		expect(r.mensaje).toBe('clave débil');
 	});
@@ -150,7 +150,7 @@ describe('vista previa en vivo (UI-02)', () => {
 	});
 
 	it('CA-UI-02-05: describirErrorRegistro mapea field del servidor al campo', () => {
-		const r = describirErrorRegistro(new ApiError('x', 400, 'invalido', undefined, 'acepta_terminos'));
+		const r = describirErrorRegistro(apiError('x', 400, 'invalido', undefined, 'acepta_terminos'));
 		expect(r.campo).toBeNull();
 	});
 

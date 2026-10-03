@@ -19,12 +19,12 @@
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 	import type { Snippet } from 'svelte';
 
-	interface Props extends HTMLButtonAttributes {
+	type Props = HTMLButtonAttributes & {
 		variant?: ButtonVariant;
 		size?: ButtonSize;
 		loading?: boolean;
 		children: Snippet;
-	}
+	};
 
 	let {
 		variant = 'brand',

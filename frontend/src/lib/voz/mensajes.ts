@@ -29,13 +29,13 @@ export const ERROR_SERVIDOR = 'No se pudo conectar con el servidor';
  * escriba el prefijo a mano; si la redacción cambia, cambia acá.
  * Si falla (acción vacía), devuelve el genérico de carga.
  */
-export function caida(accion: string): string {
+export const caida = (accion: string): string => {
 	const a = accion.trim();
 	if (!a) return ERROR_CARGA;
 	return `No se pudo ${a}`;
 }
 /** Mensaje de error para login/registro según status; nunca incluye "Error 500". */
-export function mensajeErrorAuth(status: number): string {
+export const mensajeErrorAuth = (status: number): string => {
 	if (status === 429) return 'Demasiados intentos, esperá e intentá de nuevo.';
 	if (status === 401) return 'No coincide. Revisá y probá de nuevo.';
 	return ERROR_CARGA;

@@ -7,7 +7,7 @@
 import type { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { log } from '../../api/telemetry.ts';
-import { ErrorCampo } from 'posta-shared';
+import { esErrorCampo } from 'posta-shared';
 import { fromDbError } from './pgerrors.ts';
 
 /**
@@ -85,7 +85,7 @@ const answerHttp = (e: HTTPException, c: Context, rid: string | undefined): Resp
 export const handleError = (e: Error, c: Context): Response => {
 	const rid = c.get('requestId') as string | undefined;
 	// ErrorCampo without controller wrapping: 400 with field (FUND-03).
-	if (e instanceof ErrorCampo)
+	if (esErrorCampo(e))
 		return c.json({ error: { code: 'VALIDATION', field: e.campo, message: e.message, request_id: rid } }, 400);
 	// Expected errors: envelope with their status, logged once by level.
 	if (e instanceof HTTPException) return answerHttp(e, c, rid);

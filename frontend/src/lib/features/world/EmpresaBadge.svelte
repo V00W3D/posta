@@ -12,9 +12,9 @@ MAIN OPERATION: EmpresaBadge (badge accesible con title)
 	 */
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
-	interface Props {
+	type Props = {
 		tipo?: string | null;
-	}
+	};
 
 	let { tipo }: Props = $props();
 </script>

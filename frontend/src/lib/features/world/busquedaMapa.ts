@@ -7,7 +7,7 @@ import type { Camara } from '$lib/features/world/camara';
 import { ISO_TH, ISO_TW } from '$lib/features/world/ciudad';
 
 /** Un resultado agrupado por caja (una fila por ocupante). */
-export interface ResultadoCaja {
+export type ResultadoCaja = {
 	plot: { x: number; y: number } | null;
 	ocupante: string;
 	n_coincidencias: number;
@@ -15,7 +15,7 @@ export interface ResultadoCaja {
 }
 
 /** Respuesta de GET /mapa/buscar. */
-export interface BusquedaMapa {
+export type BusquedaMapa = {
 	resultados: ResultadoCaja[];
 	n_postas: number;
 	n_cajas: number;
@@ -23,19 +23,19 @@ export interface BusquedaMapa {
 
 /** Propósito: llevar la cámara hasta la caja elegida. Decide el centro exacto
  *  del plot en mundo iso. Qué falla si: descentra el hit-test. Efecto: cámara nueva. */
-export function viajarACaja(plot: { x: number; y: number }): Camara {
+export const viajarACaja = (plot: { x: number; y: number }): Camara => {
 	return { x: plot.x + 0.5, y: plot.y + 0.5 };
 }
 
 /** Centro en píxeles de mundo de un plot (para asertar cámara en tests). */
-export function centroMundo(plot: { x: number; y: number }): { sx: number; sy: number } {
+export const centroMundo = (plot: { x: number; y: number }): { sx: number; sy: number } => {
 	const cx = plot.x + 0.5;
 	const cy = plot.y + 0.5;
 	return { sx: (cx - cy) * (ISO_TW / 2), sy: (cx + cy) * (ISO_TH / 2) };
 }
 
 /** Contador «12 postas en 5 cajas» (singulares incluidos). */
-export function contadorBusqueda(nPostas: number, nCajas: number): string {
+export const contadorBusqueda = (nPostas: number, nCajas: number): string => {
 	const p = nPostas === 1 ? '1 posta' : `${nPostas} postas`;
 	const c = nCajas === 1 ? '1 caja' : `${nCajas} cajas`;
 	return `${p} en ${c}`;

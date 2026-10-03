@@ -43,15 +43,15 @@ export const MAX_INTENTOS_CODIGO = 5;
 // Efecto: fijar un reloj falso altera todos los chequeos de tiempo.
 let reloj: () => number = () => Date.now();
 /** Fija el reloj (tests); devolver el real con restablecerReloj. */
-export function fijarReloj(fn: () => number): void {
+export const fijarReloj = (fn: () => number): void => {
 	reloj = fn;
 }
 /** Vuelve al reloj real. */
-export function restablecerReloj(): void {
+export const restablecerReloj = (): void => {
 	reloj = () => Date.now();
 }
 /** Ahora según el reloj inyectable (ms). */
-export function ahoraMs(): number {
+export const ahoraMs = (): number => {
 	return reloj();
 }
 export const ROTACION_SEGS = 15 * 60;
@@ -59,12 +59,12 @@ export const GRACIA_SEGS = 30;
 export const VISTO_MS = 60_000;
 
 // Error único para inexistente, vencido, usado o revocado (sin oráculo).
-function invalido(): HTTPException {
+const invalido = (): HTTPException => {
 	return new HTTPException(401, { message: 'Credenciales inválidas' });
 }
 
 // Compara huellas en tiempo constante, sin cortocircuito.
-function ctEq(a: string, b: string): boolean {
+const ctEq = (a: string, b: string): boolean => {
 	const x = Buffer.from(a, 'utf8');
 	const y = Buffer.from(b, 'utf8');
 	if (x.length !== y.length) return false;
@@ -72,20 +72,20 @@ function ctEq(a: string, b: string): boolean {
 }
 
 // Huella SHA-256 para tokens largos (32 bytes aleatorios en base64url).
-function hashLargo(crudo: string): string {
+const hashLargo = (crudo: string): string => {
 	return createHash('sha256').update(crudo, 'utf8').digest('hex');
 }
 
 // Huella HMAC-SHA256(secreto, user_id|kind|código) para códigos de 6 dígitos:
 // incluye user_id y kind para que dos usuarios con el mismo código no choquen
 // contra el índice único de token_hash.
-function hashCodigo(userId: string, kind: TokenKind, codigo: string): string {
+const hashCodigo = (userId: string, kind: TokenKind, codigo: string): string => {
 	return createHmac('sha256', env.TOKEN_SECRET)
 		.update(`${userId}|${kind}|${codigo.trim()}`, 'utf8')
 		.digest('hex');
 }
 
-export interface EmitirDto {
+export type EmitirDto = {
 	userId: string;
 	kind: TokenKind;
 	/** Vida útil en segundos. */
@@ -99,7 +99,7 @@ export interface EmitirDto {
 	codigo?: string | null;
 }
 
-export interface TokenEmitido {
+export type TokenEmitido = {
 	id: string;
 	/** Valor en claro: se devuelve una sola vez, jamás se guarda ni se loguea. */
 	crudo: string;
@@ -108,7 +108,7 @@ export interface TokenEmitido {
 
 // Emite un token de cualquier kind; en kinds de un solo uso invalida los vigentes
 // del mismo (user, kind). Devuelve el crudo una sola vez.
-export async function emitir(dto: EmitirDto): Promise<TokenEmitido> {
+export const emitir = async (dto: EmitirDto): Promise<TokenEmitido> => {
 	const ahora = sql`now()`;
 	if (UN_SOLO_USO.has(dto.kind)) {
 		await orm()
@@ -153,7 +153,7 @@ export type TokenFila = typeof tokens.$inferSelect;
 
 // Busca un token largo por su valor en claro (se hashea internamente) y verifica
 // vigencia: inexistente, vencido, usado o revocado dan el mismo 401.
-export async function buscarLargo(crudo: string): Promise<TokenFila> {
+export const buscarLargo = async (crudo: string): Promise<TokenFila> => {
 	const huella = hashLargo(crudo.trim());
 	const filas = await orm()
 		.select()
@@ -169,11 +169,11 @@ export async function buscarLargo(crudo: string): Promise<TokenFila> {
 // constante. Cada fallo suma un intento; al 5to el código queda bloqueado (429).
 // Inexistente, vencido, usado, revocado o bloqueado dan el mismo error que un
 // código erróneo, salvo el bloqueo que es 429.
-export async function buscarCodigo(
+export const buscarCodigo = async (
 	userId: string,
 	kind: TokenKind,
 	codigo: string
-): Promise<TokenFila> {
+): Promise<TokenFila> => {
 	const filas = await orm()
 		.select()
 		.from(tokens)
@@ -208,13 +208,13 @@ export async function buscarCodigo(
 
 // Vigencia en memoria (reloj inyectable, para no depender del reloj de la
 // DB en tests): sin revocar, sin usar y sin vencer.
-function vigente(row: TokenFila): boolean {
+const vigente = (row: TokenFila): boolean => {
 	if (row.revokedAt != null || row.usedAt != null) return false;
 	return new Date(row.expiresAt).getTime() > ahoraMs();
 }
 
 // Consume un token de un solo uso (marca used_at); el segundo uso falla con 401.
-export async function consumir(id: string): Promise<void> {
+export const consumir = async (id: string): Promise<void> => {
 	const filas = await orm()
 		.update(tokens)
 		.set({ usedAt: sql`now()` })
@@ -227,7 +227,7 @@ export async function consumir(id: string): Promise<void> {
 // hash → verifica vigencia con el reloj inyectable → marca used_at solo si
 // sigue sin usar. Vencido, usado, revocado o inexistente: mismo error
 // genérico. Dos consumos concurrentes: solo uno marca used_at.
-export async function consumirLargo(kind: TokenKind, crudo: string): Promise<TokenFila> {
+export const consumirLargo = async (kind: TokenKind, crudo: string): Promise<TokenFila> => {
 	const huella = hashLargo(crudo.trim());
 	const filas = await orm()
 		.select()
@@ -246,7 +246,7 @@ export async function consumirLargo(kind: TokenKind, crudo: string): Promise<Tok
 }
 
 // Revoca un token puntual por su id.
-export async function revocarPorId(id: string): Promise<void> {
+export const revocarPorId = async (id: string): Promise<void> => {
 	await orm()
 		.update(tokens)
 		.set({ revokedAt: sql`now()` })
@@ -254,7 +254,7 @@ export async function revocarPorId(id: string): Promise<void> {
 }
 
 // Revoca una familia entera (cadena de rotación de una sesión).
-export async function revocarFamilia(familyId: string): Promise<void> {
+export const revocarFamilia = async (familyId: string): Promise<void> => {
 	await orm()
 		.update(tokens)
 		.set({ revokedAt: sql`now()` })
@@ -262,7 +262,7 @@ export async function revocarFamilia(familyId: string): Promise<void> {
 }
 
 // Revoca todos los tokens de un usuario, opcionalmente de un solo kind.
-export async function revocarUsuario(userId: string, kind?: TokenKind): Promise<void> {
+export const revocarUsuario = async (userId: string, kind?: TokenKind): Promise<void> => {
 	const conds = [eq(tokens.userId, userId), isNull(tokens.revokedAt)];
 	if (kind) conds.push(eq(tokens.kind, kind));
 	await orm()
@@ -272,7 +272,7 @@ export async function revocarUsuario(userId: string, kind?: TokenKind): Promise<
 }
 
 // Limpia tokens vencidos (la llama un job); devuelve cuántos borró.
-export async function limpiar(): Promise<number> {
+export const limpiar = async (): Promise<number> => {
 	const filas = await orm()
 		.delete(tokens)
 		.where(lt(tokens.expiresAt, sql`now()`))
@@ -281,14 +281,14 @@ export async function limpiar(): Promise<number> {
 }
 
 // Refresca last_seen_at como máximo una vez por minuto (sesiones).
-export async function marcarVisto(id: string, visto: Date | null): Promise<void> {
+export const marcarVisto = async (id: string, visto: Date | null): Promise<void> => {
 	if (visto && ahoraMs() - new Date(visto).getTime() < VISTO_MS) return;
 	await orm().update(tokens).set({ lastSeenAt: sql`now()` }).where(eq(tokens.id, id));
 }
 
 // Busca una sesión por su crudo sin exigir vigencia: devuelve la fila aunque
 // esté usada (para gracia/robo). Inexistente da el mismo 401 sin oráculo.
-export async function buscarSesionCruda(crudo: string): Promise<TokenFila> {
+export const buscarSesionCruda = async (crudo: string): Promise<TokenFila> => {
 	const huella = hashLargo(crudo.trim());
 	const filas = await orm()
 		.select()
@@ -301,7 +301,7 @@ export async function buscarSesionCruda(crudo: string): Promise<TokenFila> {
 }
 
 // Token vigente más nuevo de una familia (el reemplazo tras rotar).
-export async function vigenteDeFamilia(familyId: string): Promise<TokenFila | null> {
+export const vigenteDeFamilia = async (familyId: string): Promise<TokenFila | null> => {
 	const filas = await orm()
 		.select()
 		.from(tokens)
@@ -314,7 +314,7 @@ export async function vigenteDeFamilia(familyId: string): Promise<TokenFila | nu
 
 // Rota una sesión: emite un token nuevo de la misma familia y marca el viejo
 // con used_at (gracia de 30 s para pestañas en paralelo). Devuelve el crudo nuevo.
-export async function rotarSesion(row: TokenFila, ttlSecs: number): Promise<TokenEmitido> {
+export const rotarSesion = async (row: TokenFila, ttlSecs: number): Promise<TokenEmitido> => {
 	const nuevo = await emitir({
 		userId: row.userId,
 		kind: 'session',
@@ -332,11 +332,11 @@ export async function rotarSesion(row: TokenFila, ttlSecs: number): Promise<Toke
 }
 
 // Códigos de un solo uso: generar el código de 6 dígitos y enmascarar destinos.
-export function codigo6(): string {
+export const codigo6 = (): string => {
 	return String(randomInt(100000, 1000000));
 }
 
-export function enmascarar(dest: string): string {
+export const enmascarar = (dest: string): string => {
 	const at = dest.indexOf('@');
 	if (at >= 0) return `${dest[0] ?? ''}***@${dest.slice(at + 1)}`;
 	return dest.length <= 4 ? '***' : `***${dest.slice(-4)}`;
@@ -348,7 +348,7 @@ export const SESSION_DIAS = 30;
 
 // Sesiones activas por familia: listar y revocar.
 
-export interface SesionActiva {
+export type SesionActiva = {
 	family_id: string;
 	dispositivo: string;
 	navegador: string;
@@ -360,7 +360,7 @@ export interface SesionActiva {
 }
 
 // user_agent → navegador/SO aproximados (substring, sin dependencia nueva).
-function parsearAgente(ua: string | null): { navegador: string; sistema: string } {
+const parsearAgente = (ua: string | null): { navegador: string; sistema: string } => {
 	const s = ua ?? '';
 	let navegador = 'Desconocido';
 	if (/edg/i.test(s)) navegador = 'Edge';
@@ -382,7 +382,7 @@ function parsearAgente(ua: string | null): { navegador: string; sistema: string 
 // conserva /24, IPv6 los primeros 4 grupos, resto enmascarado; si no
 // parsea, devuelve null en vez de la original.
 // Propósito: dar zona aproximada sin permitir identificar el origen exacto.
-export function aproximarIp(ip: string | null): string | null {
+export const aproximarIp = (ip: string | null): string | null => {
 	if (!ip) return null;
 	if (ip.includes('.')) {
 		const p = ip.split('.');
@@ -395,7 +395,7 @@ export function aproximarIp(ip: string | null): string | null {
 
 // Familias session vigentes del usuario (no revocadas, no usadas, no vencidas),
 // una fila por family_id con el token más reciente (ip/UA/último uso).
-export async function listarSesiones(userId: string, familiaActual: string | null): Promise<SesionActiva[]> {
+export const listarSesiones = async (userId: string, familiaActual: string | null): Promise<SesionActiva[]> => {
 	const filas = await orm()
 		.select()
 		.from(tokens)
@@ -429,7 +429,7 @@ export async function listarSesiones(userId: string, familiaActual: string | nul
 
 // Dueño de una familia (user_id del token session vigente), o null si no existe.
 // Propósito: el DELETE puntual distingue ajeno (404) de propio sin oráculo.
-export async function familiaDe(familyId: string): Promise<string | null> {
+export const familiaDe = async (familyId: string): Promise<string | null> => {
 	const filas = await orm()
 		.select({ userId: tokens.userId })
 		.from(tokens)
@@ -447,7 +447,7 @@ export async function familiaDe(familyId: string): Promise<string | null> {
 }
 
 // Revoca una familia solo si es del usuario; ajena o inexistente es 404.
-export async function revocarFamiliaAjena(familyId: string, userId: string): Promise<void> {
+export const revocarFamiliaAjena = async (familyId: string, userId: string): Promise<void> => {
 	const dueño = await familiaDe(familyId);
 	if (!dueño || dueño !== userId)
 		throw new HTTPException(404, { message: 'No encontrado' });
@@ -455,7 +455,7 @@ export async function revocarFamiliaAjena(familyId: string, userId: string): Pro
 }
 
 // Revoca todas las familias del usuario menos la actual; devuelve cuántas cerró.
-export async function revocarTodasMenos(userId: string, familiaActual: string | null): Promise<number> {
+export const revocarTodasMenos = async (userId: string, familiaActual: string | null): Promise<number> => {
 	const conds = [
 		eq(tokens.userId, userId),
 		eq(tokens.kind, 'session'),
@@ -483,7 +483,7 @@ const DUMMY_HASH =
 	'$argon2id$v=19$m=19456,t=2,p=1$cG9zdGEtZHVtbXktc2FsdA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 
 // Verifica clave contra hash; cualquier fallo responde false.
-async function verifyPassword(plain: string, hash: string): Promise<boolean> {
+const verifyPassword = async (plain: string, hash: string): Promise<boolean> => {
 	try {
 		return await Bun.password.verify(plain, hash);
 	} catch {
@@ -492,7 +492,7 @@ async function verifyPassword(plain: string, hash: string): Promise<boolean> {
 }
 
 // Verifica contra el dummy cuando la cuenta no existe (anti-enumeración).
-async function verifyDummy(plain: string): Promise<boolean> {
+const verifyDummy = async (plain: string): Promise<boolean> => {
 	return verifyPassword(plain, DUMMY_HASH);
 }
 
@@ -506,13 +506,13 @@ async function verifyDummy(plain: string): Promise<boolean> {
 // MOD-02: suspendido con clave correcta recibe 403 {code:'suspendida',hasta}
 // con el motivo; con clave incorrecta ya salió 401 arriba (sin oráculo).
 // Suspendida y vencida (plazo pasado) entra igual que una cuenta normal.
-export async function abrirSesion(
+export const abrirSesion = async (
 	identifier: string,
 	password: string,
 	userAgent: string,
 	ip: string,
 	recordarme = false
-): Promise<{ crudo: string; userId: string; username: string; tipoCuenta: string; rol: string; persistente: boolean; restaurada: boolean; terminosAceptados: boolean; terminosVersion: string; emailVerificado: boolean }> {
+): Promise<{ crudo: string; userId: string; username: string; tipoCuenta: string; rol: string; persistente: boolean; restaurada: boolean; terminosAceptados: boolean; terminosVersion: string; emailVerificado: boolean }> => {
 	const lookup = identifier.includes('@') ? identifier.trim().toLowerCase() : identifier.trim();
 	const ua = (userAgent ?? '').trim() || 'unknown';
 	const filas = await orm()

@@ -14,14 +14,14 @@ MAIN OPERATION: IntersectionObserver a 600px (rootMargin) + "Ya viste todo por h
 	import type { Snippet } from 'svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 
-	interface Props {
+	type Props = {
 		cargandoMas: boolean;
 		hayMas: boolean;
 		errorMas?: string | null;
 		onmas: () => void;
 		onreintentar?: () => void;
 		children: Snippet;
-	}
+	};
 
 	let { cargandoMas, hayMas, errorMas = null, onmas, onreintentar, children }: Props =
 		$props();

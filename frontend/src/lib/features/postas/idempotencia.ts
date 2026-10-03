@@ -4,7 +4,7 @@
 // MAIN OPERATION: nuevaClave, cabezaIdempotencia.
 
 /** Genera un uuid v4 (crypto.randomUUID con fallback a Math.random). */
-export function nuevaClave(): string {
+export const nuevaClave = (): string => {
 	if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
 		return crypto.randomUUID();
 	}
@@ -17,7 +17,7 @@ export function nuevaClave(): string {
 }
 
 // Propósito: arma el header; clave vacía = sin header (no se manda basura).
-export function cabezaIdempotencia(clave: string | null | undefined): Record<string, string> {
+export const cabezaIdempotencia = (clave: string | null | undefined): Record<string, string> => {
 	const k = (clave ?? '').trim();
 	return k ? { 'Idempotency-Key': k } : {};
 }

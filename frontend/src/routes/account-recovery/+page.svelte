@@ -22,7 +22,7 @@
 
 	// Propósito: pide el enlace y muestra siempre el mismo aviso (sin oráculo).
 	// Si falla la red, banner de error; el aviso de éxito no distingue cuentas.
-	async function pedir(event: SubmitEvent) {
+	const pedir = async (event: SubmitEvent) => {
 		event.preventDefault();
 		const mal = validateEmail(email.trim());
 		if (mal) {

@@ -11,7 +11,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-	for (const t of toast.list) toast.dismiss(t.id);
+	for (const t of toast.getList()) toast.dismiss(t.id);
 	vi.useRealTimers();
 	vi.unstubAllGlobals();
 });
@@ -19,8 +19,8 @@ afterEach(() => {
 describe('toast', () => {
 	it('tope 4 visibles: el más viejo sale al entrar uno nuevo', () => {
 		for (let i = 0; i < 5; i++) toast.show('info', `mensaje ${i}`);
-		expect(toast.list).toHaveLength(4);
-		expect(toast.list.map((t) => t.message)).toEqual([
+		expect(toast.getList()).toHaveLength(4);
+		expect(toast.getList().map((t) => t.message)).toEqual([
 			'mensaje 1',
 			'mensaje 2',
 			'mensaje 3',
@@ -32,28 +32,28 @@ describe('toast', () => {
 		const a = toast.show('error', 'Se cayó la red');
 		const b = toast.show('error', 'Se cayó la red');
 		expect(b).toBe(a);
-		expect(toast.list).toHaveLength(1);
+		expect(toast.getList()).toHaveLength(1);
 	});
 
 	it('mismo mensaje con distinto tipo sí duplica', () => {
 		toast.show('error', 'Listo');
 		toast.show('success', 'Listo');
-		expect(toast.list).toHaveLength(2);
+		expect(toast.getList()).toHaveLength(2);
 	});
 
 	it('dismiss cancela el auto-dismiss (sin doble borrado ni error)', () => {
 		const id = toast.show('info', 'Hola', 4000);
 		toast.dismiss(id);
-		expect(toast.list).toHaveLength(0);
+		expect(toast.getList()).toHaveLength(0);
 		vi.advanceTimersByTime(5000);
-		expect(toast.list).toHaveLength(0);
+		expect(toast.getList()).toHaveLength(0);
 	});
 
 	it('auto-dismiss elimina al vencer el TTL', () => {
 		toast.show('info', 'Chau', 4000);
-		expect(toast.list).toHaveLength(1);
+		expect(toast.getList()).toHaveLength(1);
 		vi.advanceTimersByTime(4000);
-		expect(toast.list).toHaveLength(0);
+		expect(toast.getList()).toHaveLength(0);
 	});
 
 	it('el duplicado renueva el TTL', () => {
@@ -61,8 +61,8 @@ describe('toast', () => {
 		vi.advanceTimersByTime(3000);
 		toast.show('info', 'Renueva', 4000);
 		vi.advanceTimersByTime(3000);
-		expect(toast.list).toHaveLength(1);
+		expect(toast.getList()).toHaveLength(1);
 		vi.advanceTimersByTime(1000);
-		expect(toast.list).toHaveLength(0);
+		expect(toast.getList()).toHaveLength(0);
 	});
 });

@@ -10,14 +10,14 @@ RESPONSIBILITY: Listar filas de 56 px y avisar hover/selección; sin fetch propi
 	 * cerrar; filas de 56 px con avatar de 32 px, nombre, @usuario y
 	 * contexto. Hover levanta el cubo; clic vuela y selecciona.
 	 */
-	interface Resultado {
+	type Resultado = {
 		ocupante: string;
 		n_coincidencias: number;
 		titulo: string | null;
 		contexto: string | null;
 		foto_url: string | null;
-	}
-	interface Props {
+	};
+	type Props = {
 		total: number;
 		resultados: Resultado[];
 		cajaResaltada: string | null;
@@ -25,7 +25,7 @@ RESPONSIBILITY: Listar filas de 56 px y avisar hover/selección; sin fetch propi
 		onhover: (ocupante: string | null) => void;
 		onelegir: (ocupante: string) => void;
 		oncerrar: () => void;
-	}
+	};
 	let { total, resultados, cajaResaltada, sinResultados, onhover, onelegir, oncerrar }: Props = $props();
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import { VACIOS } from '$lib/voz/mensajes';

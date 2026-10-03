@@ -13,10 +13,10 @@ MAIN OPERATION: Envuelve un disparador; muestra texto al hover/foco tras 700ms
 	 */
 	import type { Snippet } from 'svelte';
 
-	interface Props {
+	type Props = {
 		texto: string;
 		children: Snippet;
-	}
+	};
 
 	let { texto, children }: Props = $props();
 	let visible = $state(false);
@@ -24,11 +24,11 @@ MAIN OPERATION: Envuelve un disparador; muestra texto al hover/foco tras 700ms
 
 	// Propósito: retardo 700 ms; si el dispositivo es touch no se muestra.
 	// Si falla (sin matchMedia), igual funciona con hover/foco.
-	function mostrar() {
+	const mostrar = () => {
 		if (typeof window !== 'undefined' && window.matchMedia?.('(hover: none)').matches) return;
 		timer = setTimeout(() => (visible = true), 700);
 	}
-	function ocultar() {
+	const ocultar = () => {
 		if (timer) clearTimeout(timer);
 		timer = null;
 		visible = false;

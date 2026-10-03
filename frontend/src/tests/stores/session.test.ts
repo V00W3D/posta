@@ -41,7 +41,7 @@ describe('AUTH-06: sin storage ni Bearer', () => {
 
 describe('AUTH-06: identidad y ownership', () => {
 	it('expone cargando anti-parpadeo (true hasta resolver /auth/me)', () => {
-		expect(session()).toMatch(/get cargando/);
+		expect(session()).toMatch(/getCargando/);
 	});
 
 	it('esAutor solo con usuario cargado', () => {

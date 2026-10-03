@@ -24,7 +24,7 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 		type LadoTarjeta
 	} from '$lib/features/world/tarjetaCuenta';
 
-	interface Props {
+	type Props = {
 		username: string;
 		nombre: string | null;
 		foto_url: string | null;
@@ -37,7 +37,7 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 		estilo?: string;
 		oncerrar: () => void;
 		onperfil: () => void;
-	}
+	};
 	let {
 		username,
 		nombre,
@@ -60,7 +60,7 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 
 	// Propósito: cerrar con Esc sin pelear con campos de texto.
 	// Si falla, quedan el botón X y el arrastre para cerrar.
-	function alTecla(e: KeyboardEvent) {
+	const alTecla = (e: KeyboardEvent) => {
 		const tag = (e.target as HTMLElement | null)?.tagName;
 		if (e.key === 'Escape' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
 			e.stopPropagation();
@@ -70,14 +70,14 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 
 	// Propósito: en celular, arrastrar hacia abajo cierra la hoja.
 	// Si falla, el botón X sigue cerrando.
-	function alToqueInicio(e: TouchEvent) {
+	const alToqueInicio = (e: TouchEvent) => {
 		inicioToque = e.touches[0]?.clientY ?? null;
 	}
-	function alToqueMover(e: TouchEvent) {
+	const alToqueMover = (e: TouchEvent) => {
 		if (inicioToque === null) return;
 		arrastre = Math.max(0, (e.touches[0]?.clientY ?? inicioToque) - inicioToque);
 	}
-	function alToqueFin() {
+	const alToqueFin = () => {
 		if (arrastre > 60) oncerrar();
 		arrastre = 0;
 		inicioToque = null;

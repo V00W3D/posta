@@ -15,7 +15,7 @@ MAIN OPERATION: Escucha online/offline y recarga al recuperar la red
 
 	let sinConexion = $state(browser ? !navigator.onLine : false);
 
-	function reintentar(): void {
+	const reintentar = (): void => {
 		try {
 			window.location.reload();
 		} catch {

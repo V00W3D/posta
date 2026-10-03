@@ -13,26 +13,26 @@ MAIN OPERATION: Renderiza tabs; la activa lleva subrayado 3px brand
 	 */
 	import type { Snippet } from 'svelte';
 
-	export interface Tab {
+	export type Tab = {
 		id: string;
 		etiqueta: string;
-	}
+	};
 
-	interface Props {
+	type Props = {
 		tabs: Tab[];
 		activa: string;
 		oncambio?: (id: string) => void;
 		children?: Snippet<[string]>;
-	}
+	};
 
 	let { tabs, activa = $bindable(''), oncambio, children }: Props = $props();
 
-	function elegir(id: string) {
+	const elegir = (id: string) => {
 		activa = id;
 		oncambio?.(id);
 	}
 
-	function onKey(e: KeyboardEvent) {
+	const onKey = (e: KeyboardEvent) => {
 		if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
 		e.preventDefault();
 		const i = tabs.findIndex((t) => t.id === activa);

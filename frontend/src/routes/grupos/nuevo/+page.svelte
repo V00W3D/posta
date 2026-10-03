@@ -38,7 +38,7 @@
 
 	// Propósito: disponibilidad en vivo (200 = ocupado, 404 = libre);
 	// con debounce para no pegar a la API en cada tecla.
-	function alCambiarSlug(v: string) {
+	const alCambiarSlug = (v: string) => {
 		slug = v;
 		disponible = null;
 		if (debounce) clearTimeout(debounce);
@@ -62,11 +62,11 @@
 	// Propósito: crear el grupo y leer su parcela para la pantalla de éxito.
 	// El POST no acepta visibilidad: si pidió privado se aplica con PATCH
 	// (el dueño puede editar). El 409 trae sugerencia libre clicable.
-	async function crear(e: Event) {
+	const crear = async (e: Event) => {
 		e.preventDefault();
 		error = null;
 		sugerencia = null;
-		if (!session.autenticado) {
+		if (!session.getAutenticado()) {
 			void goto('/login?redirect=/grupos/nuevo');
 			return;
 		}

@@ -15,14 +15,12 @@ interface Plot {
 	plot: { x: number; y: number };
 }
 
-async function plots(): Promise<Plot[]> {
-	const r = await req('/world/plots');
+const plots = async (): Promise<Plot[]> => {	const r = await req('/world/plots');
 	if (r.status !== 200) throw new Error(`plots → ${r.status}`);
 	return r.body as Plot[];
 }
 
-async function alta(u: string): Promise<string> {
-	_resetRateLimits();
+const alta = async (u: string): Promise<string> => {	_resetRateLimits();
 	const r = await req('/register', {
 		method: 'POST',
 		headers: { 'content-type': 'application/json' },

@@ -16,7 +16,7 @@
  * ```
  */
 
-export interface Toast {
+export type Toast = {
 	id: number;
 	type: 'info' | 'success' | 'error' | 'warning';
 	message: string;
@@ -25,7 +25,7 @@ export interface Toast {
 	onaccion?: () => void;
 	/** TTL efectivo en ms (para reanudar tras pausa por foco). */
 	ttl: number;
-}
+};
 
 let list = $state<Toast[]>([]);
 let nextId = 0;
@@ -37,7 +37,7 @@ const MAX_TOASTS = 4;
 const timers = new Map<number, ReturnType<typeof setTimeout>>();
 
 /** (Re)arma el auto-dismiss de un toast. */
-function rearmar(id: number, ttl: number): void {
+const rearmar = (id: number, ttl: number): void => {
 	const previo = timers.get(id);
 	if (previo !== undefined) clearTimeout(previo);
 	timers.set(
@@ -49,9 +49,7 @@ function rearmar(id: number, ttl: number): void {
 /** Cola de toasts: lista, show y dismiss. */
 export const toast = {
 	/** Toasts activos (para renderizar). */
-	get list(): Toast[] {
-		return list;
-	},
+	getList: (): Toast[] => list,
 
 	/**
 	 * Agrega un toast con autoeliminación.

@@ -13,25 +13,25 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import { session } from '$lib/stores/session.svelte';
 
-	interface Props {
+	type Props = {
 		fila: RenglonRed;
 		/** Solo el dueño ve Aceptar/Rechazar; se usa en /solicitudes. */
 		solicitud?: boolean;
 		onresuelta?: (username: string, aceptada: boolean) => void;
-	}
+	};
 
 	let { fila, solicitud = false, onresuelta }: Props = $props();
 	let menu = $state(false);
 	let enviando = $state(false);
 
 	let esPropio = $derived(
-		session.autenticado && session.username.toLowerCase() === fila.username.toLowerCase()
+		session.getAutenticado() && session.getUsername().toLowerCase() === fila.username.toLowerCase()
 	);
 	let inicial = $derived(fila.username.slice(0, 1).toUpperCase());
 
 	// Propósito: una sola acción de menú por vez; el error se avisa con toast
 	// y el menú se cierra igual. Si falla, la fila queda como estaba.
-	async function accionar(fn: () => Promise<unknown>, ok: string, mal: string) {
+	const accionar = async (fn: () => Promise<unknown>, ok: string, mal: string) => {
 		if (enviando) return;
 		enviando = true;
 		menu = false;
@@ -45,7 +45,7 @@
 		}
 	}
 
-	async function resolver(aceptada: boolean) {
+	const resolver = async (aceptada: boolean) => {
 		if (enviando) return;
 		enviando = true;
 		try {
@@ -101,7 +101,7 @@
 	{:else}
 		{#if !esPropio}
 			<BotonSeguir username={fila.username} />
-			{#if session.autenticado}
+			{#if session.getAutenticado()}
 				<div class="relative shrink-0">
 					<button
 						type="button"

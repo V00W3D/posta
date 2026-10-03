@@ -11,11 +11,11 @@
 	 * @prop {Array<{clave:string;valor:string}>} atributos - Pares visibles.
 	 * @prop {string} etiqueta - Texto aria de la lista.
 	 */
-	interface Props {
+	type Props = {
 		atributos?: Array<{ clave: string; valor: string }>;
 		etiqueta?: string;
 		vacio?: string | null;
-	}
+	};
 
 	let { atributos = [], etiqueta = 'Sobre mí', vacio = null }: Props = $props();
 </script>

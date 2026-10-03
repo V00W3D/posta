@@ -15,10 +15,10 @@
 	import { untrack } from 'svelte';
 	import { PAGINACION_LIMITS } from 'posta-shared';
 
-	interface Props {
+	type Props = {
 		username: string;
 		lado: 'seguidores' | 'seguidos';
-	}
+	};
 
 	let { username, lado }: Props = $props();
 	let filas = $state<RenglonRed[]>([]);
@@ -32,14 +32,14 @@
 
 	let visibles = $derived(filtrarRed(filas, consulta));
 	let esPropia = $derived(
-		session.autenticado && session.username.toLowerCase() === username.toLowerCase()
+		session.getAutenticado() && session.getUsername().toLowerCase() === username.toLowerCase()
 	);
 
 	// Propósito: trae un lote y lo suma; un 404 significa red privada ajena y
 	// se muestra el candado. Si falla la red, se ofrece reintentar.
 	// Recibe usuario y lado por parámetro para no crear dependencias
 	// reactivas cuando se la llama desde el efecto de reinicio.
-	async function cargarMasEn(u: string, l: 'seguidores' | 'seguidos') {
+	const cargarMasEn = async (u: string, l: 'seguidores' | 'seguidos') => {
 		cargando = true;
 		fallo = false;
 		try {
@@ -61,7 +61,7 @@
 
 	// Propósito: página siguiente del scroll infinito (reusa el usuario y
 	// lado vigentes sin reiniciar la lista).
-	function cargarMas() {
+	const cargarMas = () => {
 		void cargarMasEn(username, lado);
 	}
 

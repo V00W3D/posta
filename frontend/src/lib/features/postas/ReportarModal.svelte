@@ -25,12 +25,12 @@
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 
-	interface Props {
+	type Props = {
 		open: boolean;
 		objetoTipo: 'posta' | 'perfil' | 'grupo' | 'mensaje';
 		objetoId: string;
 		titulo: string;
-	}
+	};
 
 	let { open = $bindable(false), objetoTipo, objetoId, titulo }: Props = $props();
 
@@ -42,8 +42,8 @@
 
 	// Propósito: abrir exige sesión; sin ella manda a /login y no muestra nada.
 	// Efecto: resetea motivo, detalle, error y éxito en cada apertura.
-	export function abrir() {
-		if (!session.autenticado) {
+	export const abrir = () => {
+		if (!session.getAutenticado()) {
 			void goto('/login');
 			return;
 		}
@@ -57,7 +57,7 @@
 	// Propósito: valida motivo de lista + detalle ≤200 y lo manda al backend.
 	// Si falla, muestra el error en el modal y con toast. Mientras envía, el
 	// modal es bloqueante: Esc y fondo no cierran (UI-20).
-	async function enviar() {
+	const enviar = async () => {
 		const invalido = validarReporte(motivo, detalle);
 		if (invalido) {
 			error = invalido;
@@ -76,7 +76,7 @@
 		}
 	}
 
-	function cerrar() {
+	const cerrar = () => {
 		if (enviando) return;
 		open = false;
 	}

@@ -7,7 +7,7 @@
  * Un destino de navegación. El `icono` es el nombre del icono Lucide que
  * dibuja el Shell (el catálogo no importa componentes: sigue testeable en node).
  */
-export interface Destino {
+export type Destino = {
 	/** Clave estable: la usan la barra lateral, la barra inferior y el menú de cuenta. */
 	clave: 'mapa' | 'feed' | 'guardados' | 'mensajes' | 'perfil' | 'admin';
 	/** Ruta base del destino. */
@@ -39,7 +39,7 @@ export const DESTINOS: readonly Destino[] = [
 /** @deprecated Usar `Destino['clave']`. Se conserva por compatibilidad con tests previos. */
 export type DestinoId = Destino['clave'] | 'notificaciones';
 
-export interface ContextoSesion {
+export type ContextoSesion = {
 	autenticado: boolean;
 	rol: string;
 }
@@ -48,7 +48,7 @@ export interface ContextoSesion {
  * Filtra el catálogo por sesión y rol: el visitante ve solo lo público
  * (`visiblePara: 'visitante'`), el usuario suma lo propio y el admin todo.
  */
-export function destinosVisibles(ctx: ContextoSesion): Destino[] {
+export const destinosVisibles = (ctx: ContextoSesion): Destino[] => {
 	return DESTINOS.filter((d) => {
 		if (d.visiblePara === 'visitante') return true;
 		if (!ctx.autenticado) return false;
@@ -61,7 +61,7 @@ export function destinosVisibles(ctx: ContextoSesion): Destino[] {
  * Clave del destino activo para una ruta: coincide por prefijo
  * (`/postas/…` marca Feed; `/user/yo` marca Perfil). `null` si ninguno.
  */
-export function destinoActivo(ruta: string): Destino['clave'] | null {
+export const destinoActivo = (ruta: string): Destino['clave'] | null => {
 	const limpio = ruta.split('?')[0].split('#')[0];
 	for (const d of DESTINOS) {
 		if (d.prefijos.some((p) => limpio === p || limpio.startsWith(p + '/'))) return d.clave;

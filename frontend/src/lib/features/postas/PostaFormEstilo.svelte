@@ -27,7 +27,7 @@ MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
 	import PostaPapelPreview from '$lib/features/postas/PostaPapelPreview.svelte';
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
-	interface Props {
+	type Props = {
 		lat: number | null;
 		lng: number | null;
 		zonaEstado: 'idle' | 'loading' | 'inside' | 'outside' | 'error';
@@ -41,7 +41,7 @@ MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
 		opcionesRegla: Array<{ value: string; label: string }>;
 		visibilidad: VisibilidadPosta;
 		tengoGrupo: boolean;
-	}
+	};
 
 	let {
 		lat = $bindable(null),

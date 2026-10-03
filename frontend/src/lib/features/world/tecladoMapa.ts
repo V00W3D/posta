@@ -5,14 +5,14 @@
 import { etiquetaCaja, type DatoCaja } from '$lib/features/world/caja';
 
 export type Direccion = 'izquierda' | 'derecha' | 'arriba' | 'abajo';
-export interface Punto { username: string; x: number; y: number }
+export type Punto = { username: string; x: number; y: number }
 
 /** Propósito: flecha elige el vecino más cercano en esa dirección. Falla si: salta lejos. Efecto: selección sin mouse. */
-export function vecinoEnDireccion(
+export const vecinoEnDireccion = (
 	cajas: Punto[],
 	actual: string | null,
 	dir: Direccion
-): string | null {
+): string | null => {
 	if (cajas.length === 0) return null;
 	if (!actual) {
 		return cajas[0]?.username ?? null;
@@ -38,9 +38,9 @@ export function vecinoEnDireccion(
 	return mejor?.username ?? actual;
 }
 
-export interface EntradaAccesible { username: string; etiqueta: string }
+export type EntradaAccesible = { username: string; etiqueta: string }
 
 /** Propósito: lista oculta con los mismos cubos del canvas. Falla si: filtra un dato privado. Efecto: lector de pantalla equivalente. */
-export function entradasListaAccesible(cajas: Array<{ username: string; privada?: boolean | null; tipo?: string | null; tipo_cuenta?: string | null; n_postas?: number }>): EntradaAccesible[] {
+export const entradasListaAccesible = (cajas: Array<{ username: string; privada?: boolean | null; tipo?: string | null; tipo_cuenta?: string | null; n_postas?: number }>): EntradaAccesible[] => {
 	return cajas.map((c) => ({ username: c.username, etiqueta: etiquetaCaja({ username: c.username, tipo: c.tipo ?? null, tipo_cuenta: c.tipo_cuenta ?? null, n_postas: c.n_postas ?? 0, privada: c.privada ?? false }) }));
 }

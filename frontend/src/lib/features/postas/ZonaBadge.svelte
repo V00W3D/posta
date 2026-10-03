@@ -13,10 +13,10 @@
 	import { zonas } from '$lib/stores/zonas.svelte';
 	import FlagPais from '$lib/features/postas/FlagPais.svelte';
 
-	interface Props {
+	type Props = {
 		/** Code de catálogo o texto libre; null muestra «Sin zona». */
 		zone: string | null;
-	}
+	};
 
 	let { zone }: Props = $props();
 

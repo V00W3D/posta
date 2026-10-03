@@ -36,6 +36,9 @@ mapfile -t RAW_FILES < <(
     | grep -v -E '\.env\.local$' \
     | grep -v -E '(^|/)\.gitignore$' \
     | grep -v -E '(^|/)(bun\.lock|bun\.lockb|Cargo\.lock|package-lock\.json)$' \
+    | grep -v -E '(^|/)tasks\.md$' \
+    | grep -v -E '(^|/)split-tasks\.ts$' \
+    | grep -v -E '(^|/)drizzle/meta/.*\.json$' \
     | grep -v -E "^$OUT\$" \
     | grep -v -E '\.(png|jpe?g|gif|webp|bmp|avif|svg|ico|icns|pdf|woff2?|ttf|otf|eot|mp3|mp4|webm|ogg|wav|zip|gz|tar|db|sqlite)$' \
     | LC_ALL=C sort
@@ -101,7 +104,7 @@ echo
 echo "TOTAL archivos: $TOTAL_FILES | líneas: $TOTAL_LINES | peso incluido: $(hr "$TOTAL_BYTES") | peso proyecto (sin node_modules/target/.git): $(hr "$PESO_PROYECTO")"
 echo
 echo "## EXCLUIDOS (peso, sin contenido)"
-echo "target/ $(hr "$PESO_TARGET") · frontend/node_modules/ $(hr "$PESO_NODEMOD") · .git/ $(hr "$PESO_GIT") · .env/.env.local (secretos; .env.example SÍ incluido) · bun.lock / Cargo.lock / package-lock.json / .gitignore · $OUT"
+echo "target/ $(hr "$PESO_TARGET") · frontend/node_modules/ $(hr "$PESO_NODEMOD") · .git/ $(hr "$PESO_GIT") · .env/.env.local (secretos; .env.example SÍ incluido) · bun.lock / Cargo.lock / package-lock.json / .gitignore · tasks.md + split-tasks.ts (tablero vivo, no código) · drizzle/meta/*.json (snapshots generados) · $OUT"
 echo
 echo "## MÉTRICAS"
 echo "último build: $ULTIMO_BUILD | archivos dump: $TOTAL_FILES | target/: $(hr "$PESO_TARGET") | node_modules/: $(hr "$PESO_NODEMOD")"

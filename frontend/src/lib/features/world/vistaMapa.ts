@@ -6,7 +6,7 @@
 import { BUSQUEDA_LIMITS, CUENTA_LIMITS } from 'posta-shared';
 
 /** Vista pedida por URL: caja de usuario, de grupo, coordenada o búsqueda. */
-export interface VistaMapa {
+export type VistaMapa = {
 	u: string | null;
 	g: string | null;
 	x: number | null;
@@ -16,13 +16,13 @@ export interface VistaMapa {
 
 const NOMBRE_RE = new RegExp(`^[a-zA-Z0-9_.-]{${CUENTA_LIMITS.username.min},${CUENTA_LIMITS.username.max}}$`);
 
-function nombreValido(v: string | null): string | null {
+const nombreValido = (v: string | null): string | null => {
 	if (!v) return null;
 	const t = v.trim();
 	return NOMBRE_RE.test(t) ? t : null;
 }
 
-function numeroValido(v: string | null): number | null {
+const numeroValido = (v: string | null): number | null => {
 	if (v === null || v === undefined || v === '') return null;
 	const n = Number(v);
 	return Number.isFinite(n) && Math.abs(n) <= 100000 ? n : null;
@@ -30,7 +30,7 @@ function numeroValido(v: string | null): number | null {
 
 // Propósito: leer ?u=&g=&x=&y=&q= sin romper ante basura.
 // Qué falla si: un valor inválido se acepta. Efecto: null en ese campo.
-export function parsearVistaMapa(search: URLSearchParams | Record<string, string | null | undefined>): VistaMapa {
+export const parsearVistaMapa = (search: URLSearchParams | Record<string, string | null | undefined>): VistaMapa => {
 	const leer = (k: string): string | null => {
 		if (typeof (search as URLSearchParams).get === 'function') {
 			const v = (search as URLSearchParams).get(k);
@@ -52,13 +52,13 @@ export function parsearVistaMapa(search: URLSearchParams | Record<string, string
 
 // Propósito: construir la query a sincronizar en la URL (sin historial).
 // Qué falla si: incluye basura. Efecto: query mínima con lo válido.
-export function construirQueryVista(v: {
+export const construirQueryVista = (v: {
 	u?: string | null;
 	g?: string | null;
 	x?: number | null;
 	y?: number | null;
 	q?: string | null;
-}): string {
+}): string => {
 	const p = new URLSearchParams();
 	if (nombreValido(v.u ?? null)) p.set('u', (v.u as string).trim());
 	if (nombreValido(v.g ?? null)) p.set('g', (v.g as string).trim());

@@ -7,31 +7,31 @@
 export type PestanaAdmin = 'usuarios' | 'reportes' | 'auditoria';
 
 /** Filtros que el backend no soporta y se aplican en cliente sobre la página. */
-export interface FiltrosLocales {
+export type FiltrosLocales = {
 	tipo: '' | 'persona' | 'empresa';
 	altaDesde: string;
 	altaHasta: string;
-}
+};
 
 export const FILTROS_LOCALES_VACIOS: FiltrosLocales = { tipo: '', altaDesde: '', altaHasta: '' };
 
 /** Fila mínima para filtrar en cliente (subconjunto de AdminUserRow). */
-export interface FilaFiltrable {
+export type FilaFiltrable = {
 	tipo_cuenta?: string;
 	created_at: string;
-}
+};
 
 /**
  * Texto del conteo (BI): "Mostrando 1–25" o "Mostrando 0" sin filas.
  * Sin total en el body de la API, el techo es offset + filas vistas.
  */
-export function rangoMostrado(offset: number, vistos: number): string {
+export const rangoMostrado = (offset: number, vistos: number): string => {
 	if (vistos <= 0) return 'Mostrando 0';
 	return `Mostrando ${offset + 1}–${offset + vistos}`;
 }
 
 /** Propósito: aplica tipo de cuenta y rango de alta sobre la página cargada. */
-export function filtrarUsuariosLocal<T extends FilaFiltrable>(filas: T[], f: FiltrosLocales): T[] {
+export const filtrarUsuariosLocal = <T extends FilaFiltrable>(filas: T[], f: FiltrosLocales): T[] => {
 	return filas.filter((u) => {
 		if (f.tipo && (u.tipo_cuenta ?? '') !== f.tipo) return false;
 		const dia = u.created_at.slice(0, 10);
@@ -42,19 +42,19 @@ export function filtrarUsuariosLocal<T extends FilaFiltrable>(filas: T[], f: Fil
 }
 
 /** Propósito: mueve el foco por teclado en la tabla, acotado a [0, total). */
-export function moverIndice(actual: number, delta: 1 | -1, total: number): number {
+export const moverIndice = (actual: number, delta: 1 | -1, total: number): number => {
 	if (total <= 0) return -1;
 	return Math.min(total - 1, Math.max(0, actual + delta));
 }
 
 /** Propósito: lee ?tab= de la URL; cualquier valor raro cae a usuarios. */
-export function pestanaDesdeParam(tab: string | null): PestanaAdmin {
+export const pestanaDesdeParam = (tab: string | null): PestanaAdmin => {
 	if (tab === 'reportes' || tab === 'auditoria') return tab;
 	return 'usuarios';
 }
 
 /** Propósito: solo el admin autenticado recibe el bundle del panel (carga diferida). */
-export function debeCargarPanel(autenticado: boolean, rol: string | null | undefined): boolean {
+export const debeCargarPanel = (autenticado: boolean, rol: string | null | undefined): boolean => {
 	return autenticado && rol === 'admin';
 }
 
@@ -73,7 +73,7 @@ const ETIQUETAS_REPORTE: Record<AccionReporte, string> = {
 };
 
 /** Propósito: etiqueta visible de cada acción de moderación de reportes. */
-export function etiquetaAccionReporte(a: AccionReporte): string {
+export const etiquetaAccionReporte = (a: AccionReporte): string => {
 	return ETIQUETAS_REPORTE[a];
 }
 
@@ -81,7 +81,7 @@ export function etiquetaAccionReporte(a: AccionReporte): string {
  * Propósito: dice si la acción pide motivo obligatorio (toda acción
  * destructiva; sin motivo no se envía — CU-UI-29-01 alternativo).
  */
-export function accionRequiereMotivo(a: AccionReporte): boolean {
+export const accionRequiereMotivo = (a: AccionReporte): boolean => {
 	return a !== 'descartar' && a !== 'restaurar';
 }
 
@@ -89,6 +89,6 @@ export function accionRequiereMotivo(a: AccionReporte): boolean {
  * Propósito: texto del modal que muestra quién quedará registrado en la
  * auditoría (CA-UI-29-01: toda acción lo muestra).
  */
-export function textoAuditoria(actor: string): string {
+export const textoAuditoria = (actor: string): string => {
 	return `Se registra en la auditoría como ${actor}.`;
 }

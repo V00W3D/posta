@@ -10,17 +10,17 @@
 	import { formatoFechaSeguro, urlSegura } from '$lib/utils/format';
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
-	interface Props {
+	type Props = {
 		items: PostaItem[];
-	}
+	};
 
 	let { items }: Props = $props();
 
-	function texto(v: unknown): string {
+	const texto = (v: unknown): string => {
 		return typeof v === 'string' ? v : '';
 	}
 
-	function numero(v: unknown): number | null {
+	const numero = (v: unknown): number | null => {
 		return typeof v === 'number' && Number.isFinite(v) ? v : null;
 	}
 </script>

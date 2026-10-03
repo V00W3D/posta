@@ -7,31 +7,31 @@
  */
 import { http } from '$lib/core/http';
 
-export interface SugerenciaAtributo {
+export type SugerenciaAtributo = {
 	clave: string;
 	valor: string;
 }
 
-export interface SugerenciaCuenta {
+export type SugerenciaCuenta = {
 	username: string;
 	nombre: string | null;
 	foto_url: string | null;
 	tipo: string | null;
 }
 
-export interface SugerenciaPostaQ {
+export type SugerenciaPostaQ = {
 	id: string;
 	titulo: string;
 	categoria: string | null;
 }
 
-export interface SugerenciasQ {
+export type SugerenciasQ = {
 	atributos: SugerenciaAtributo[];
 	cuentas: SugerenciaCuenta[];
 	postas: SugerenciaPostaQ[];
 }
 
-export interface ItemSugerencia {
+export type ItemSugerencia = {
 	grupo: 'atributo' | 'cuenta' | 'posta';
 	indice: number;
 }
@@ -41,7 +41,7 @@ type Crudo = unknown;
 
 /** Propósito: normalizar la respuesta del endpoint a 3 grupos de hasta 4 filas. */
 // Qué falla si: el backend manda basura. Efecto: grupos vacíos.
-export function normalizarSugerencias(crudo: Crudo): SugerenciasQ {
+export const normalizarSugerencias = (crudo: Crudo): SugerenciasQ => {
 	const vacio: SugerenciasQ = { atributos: [], cuentas: [], postas: [] };
 	if (!crudo || Array.isArray(crudo)) return vacio;
 	const g = crudo as Record<string, unknown>;
@@ -75,7 +75,7 @@ export function normalizarSugerencias(crudo: Crudo): SugerenciasQ {
 
 /** Propósito: aplanar los 3 grupos en orden Atributos → Cuentas → Postas. */
 // Qué falla si: no hay nada. Efecto: lista vacía (el panel no se abre).
-export function aplanarSugerencias(s: SugerenciasQ): ItemSugerencia[] {
+export const aplanarSugerencias = (s: SugerenciasQ): ItemSugerencia[] => {
 	return [
 		...s.atributos.map((_, indice) => ({ grupo: 'atributo' as const, indice })),
 		...s.cuentas.map((_, indice) => ({ grupo: 'cuenta' as const, indice })),
@@ -85,18 +85,18 @@ export function aplanarSugerencias(s: SugerenciasQ): ItemSugerencia[] {
 
 /** Propósito: mover el índice activo con flechas, con vuelta circular. */
 // Qué falla si: la lista está vacía. Efecto: 0.
-export function moverActivo(actual: number, delta: 1 | -1, total: number): number {
+export const moverActivo = (actual: number, delta: 1 | -1, total: number): number => {
 	if (total <= 0) return 0;
 	return (actual + delta + total) % total;
 }
 
 /** Propósito: URL al aplicar lo escrito o una sugerencia (siempre /mapa). */
 // Qué falla si: el texto está vacío. Efecto: `/mapa` sin query.
-export function urlAplicarSugerencia(
+export const urlAplicarSugerencia = (
 	item: ItemSugerencia | null,
 	s: SugerenciasQ,
 	texto: string
-): string {
+): string => {
 	if (!item) {
 		const q = texto.trim();
 		return q ? `/mapa?q=${encodeURIComponent(q)}` : '/mapa';
@@ -115,7 +115,7 @@ export function urlAplicarSugerencia(
 
 /** Propósito: pedir los 3 grupos al backend (debounce lo hace el componente). */
 // Qué falla si: q vacío o red caída. Efecto: grupos vacíos, sin throw.
-export async function pedirSugerencias(q: string, signal?: AbortSignal): Promise<SugerenciasQ> {
+export const pedirSugerencias = async (q: string, signal?: AbortSignal): Promise<SugerenciasQ> => {
 	const texto = q.trim();
 	if (!texto) return { atributos: [], cuentas: [], postas: [] };
 	try {

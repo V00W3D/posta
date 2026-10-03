@@ -13,8 +13,7 @@ afterEach(() => {
 	restablecerReloj();
 });
 
-function crudoDe(cookie: string): string {
-	return cookie.split('=')[1] ?? '';
+const crudoDe = (cookie: string): string => {	return cookie.split('=')[1] ?? '';
 }
 
 describe('AUTH-05 sesión/rotación/robo (db)', () => {

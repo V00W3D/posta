@@ -11,7 +11,7 @@ import type { Categoria } from '$lib/domain/posta';
 const resource = createResource<Categoria[]>(categoriasApi.listar);
 
 /** Mapa slug → categoría, derivado una sola vez (O(1) real por render). */
-const porSlug = $derived(new Map((resource.data ?? []).map((c) => [c.slug, c])));
+const porSlug = $derived(new Map((resource.getData() ?? []).map((c) => [c.slug, c])));
 
 /**
  * Color de acento con fallback neutro del tema claro único
@@ -22,9 +22,7 @@ const ACCENT_FALLBACK = 'var(--color-ink-600)';
 /** Catálogo de categorías: carga, lista y lookups. */
 export const categorias = {
 	/** Lista para iterar en selects/tabs. */
-	get list(): Categoria[] {
-		return resource.data ?? [];
-	},
+	getList: (): Categoria[] => resource.getData() ?? [],
 
 	/** Carga el catálogo (load-once + dedupe de concurrentes). */
 	load: (): Promise<Categoria[] | null> => resource.load(),

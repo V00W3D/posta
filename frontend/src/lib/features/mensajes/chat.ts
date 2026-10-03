@@ -15,7 +15,7 @@ export const MENSAJE_AVISO = 800;
 export type Pestana = 'chats' | 'solicitudes';
 
 /** Propósito: la bandeja filtra por nombre o último mensaje y separa solicitudes. */
-export function filtrarBandeja(items: Conversacion[], texto: string, pestana: Pestana): Conversacion[] {
+export const filtrarBandeja = (items: Conversacion[], texto: string, pestana: Pestana): Conversacion[] => {
 	const q = texto.trim().toLowerCase();
 	return items.filter((c) => {
 		if (pestana === 'solicitudes' ? !c.solicitud : c.solicitud) return false;
@@ -27,7 +27,7 @@ export function filtrarBandeja(items: Conversacion[], texto: string, pestana: Pe
 }
 
 /** Etiqueta del separador de día: Hoy / Ayer / fecha corta es-AR. */
-export function etiquetaDia(iso: string, ahora: number = Date.now()): string {
+export const etiquetaDia = (iso: string, ahora: number = Date.now()): string => {
 	const d = new Date(iso);
 	const hoy = new Date(ahora);
 	const inicioHoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime();
@@ -38,13 +38,13 @@ export function etiquetaDia(iso: string, ahora: number = Date.now()): string {
 	return d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
 }
 
-function claveDia(iso: string): string {
+const claveDia = (iso: string): string => {
 	const d = new Date(iso);
 	return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 }
 
 /** Propósito: agrupa mensajes por día calendario manteniendo el orden. */
-export function agruparPorDia(msgs: MensajeDirecto[]): { dia: string; items: MensajeDirecto[] }[] {
+export const agruparPorDia = (msgs: MensajeDirecto[]): { dia: string; items: MensajeDirecto[] }[] => {
 	const grupos: { dia: string; items: MensajeDirecto[] }[] = [];
 	for (const m of msgs) {
 		const ultimo = grupos[grupos.length - 1];
@@ -62,7 +62,7 @@ export function agruparPorDia(msgs: MensajeDirecto[]): { dia: string; items: Men
  * (única señal de lectura que expone la API: su actividad posterior).
  * Si falla (sin mensajes), no se muestra nada.
  */
-export function vistoUltimoPropio(msgs: MensajeDirecto[], miId: string): boolean {
+export const vistoUltimoPropio = (msgs: MensajeDirecto[], miId: string): boolean => {
 	if (!msgs.length) return false;
 	let ultimoPropio = -1;
 	for (let i = 0; i < msgs.length; i++) {
@@ -73,7 +73,7 @@ export function vistoUltimoPropio(msgs: MensajeDirecto[], miId: string): boolean
 }
 
 /** Hora corta es-AR para burbuja y fila (HH:MM). */
-export function horaCorta(iso: string): string {
+export const horaCorta = (iso: string): string => {
 	return new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
 }
 
@@ -81,12 +81,12 @@ export function horaCorta(iso: string): string {
  * Propósito: decide si el hilo baja solo al llegar un mensaje nuevo.
  * Si la persona lee viejos (lejos del fondo), el scroll queda quieto (UI-21).
  */
-export function debeBajarAlRecibir(cercaDelFondo: boolean): boolean {
+export const debeBajarAlRecibir = (cercaDelFondo: boolean): boolean => {
 	return cercaDelFondo;
 }
 
 /** Propósito: anuncio de cada mensaje con autor y hora (UI-21, aria-label). */
-export function etiquetaMensaje(mio: boolean, otro: string, hora: string, cuerpo: string): string {
+export const etiquetaMensaje = (mio: boolean, otro: string, hora: string, cuerpo: string): string => {
 	return `${mio ? 'Vos' : otro}, ${hora}: ${cuerpo}`;
 }
 
@@ -95,6 +95,6 @@ export function etiquetaMensaje(mio: boolean, otro: string, hora: string, cuerpo
  * tal cual lo devuelve GET /mensajes). La fila muestra ese mismo valor en el
  * círculo `brand`; si falla (sin filas), el total es 0.
  */
-export function totalNoLeidos(items: Conversacion[]): number {
+export const totalNoLeidos = (items: Conversacion[]): number => {
 	return items.reduce((acc, c) => acc + (c.no_leidos > 0 ? c.no_leidos : 0), 0);
 }

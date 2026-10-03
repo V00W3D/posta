@@ -9,11 +9,11 @@ RESPONSIBILITY: Emitir zoom y centrado; sin explorar, pantalla completa ni indic
 	 * @description Grupo vertical de 40 px (Plus, Minus y LocateFixed
 	 * condicional) con aria-label y title.
 	 */
-	interface Props {
+	type Props = {
 		mostrarMiCubo: boolean;
 		onzoom: (delta: 1 | -1) => void;
 		oncentrar: () => void;
-	}
+	};
 	let { mostrarMiCubo, onzoom, oncentrar }: Props = $props();
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	const btn = 'flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border border-ink-300 bg-paper-raised shadow-sm';

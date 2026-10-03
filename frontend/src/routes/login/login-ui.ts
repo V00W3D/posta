@@ -4,7 +4,7 @@
 // MAIN OPERATION: nombreDestino + formatearCuentaRegresiva + formatearFechaSuspension.
 
 /** Nombre amable del destino de `?redirect=` para la línea contextual. */
-export function nombreDestino(redirect: string | null): string | null {
+export const nombreDestino = (redirect: string | null): string | null => {
 	if (redirect === null || !redirect.startsWith('/') || redirect.startsWith('//')) return null;
 	const base = redirect.split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
 	const conocidos: Record<string, string> = {
@@ -27,13 +27,13 @@ export function nombreDestino(redirect: string | null): string | null {
 }
 
 /** Segundos → "M:SS" para la cuenta regresiva del 429. */
-export function formatearCuentaRegresiva(segundos: number): string {
+export const formatearCuentaRegresiva = (segundos: number): string => {
 	const s = Math.max(0, Math.floor(segundos));
 	return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
 /** ISO de `hasta` → "12 de octubre" rioplatense; null si no se puede leer. */
-export function formatearFechaSuspension(hasta: string | null | undefined): string | null {
+export const formatearFechaSuspension = (hasta: string | null | undefined): string | null => {
 	if (hasta == null || hasta === '') return null;
 	const fecha = new Date(hasta);
 	if (Number.isNaN(fecha.getTime())) return null;

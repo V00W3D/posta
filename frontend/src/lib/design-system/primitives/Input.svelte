@@ -13,11 +13,11 @@
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import Field from '$lib/design-system/primitives/Field.svelte';
 
-	interface Props extends HTMLInputAttributes {
+	type Props = HTMLInputAttributes & {
 		value: string;
 		label?: string;
 		error?: string;
-	}
+	};
 
 	let {
 		value = $bindable(''),

@@ -12,7 +12,7 @@
 	import { goto } from '$app/navigation';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
-	import { ApiError, BASE_URL } from '$lib/core/http';
+	import { esApiError, BASE_URL } from '$lib/core/http';
 	import { mensajesApi, type Conversacion, type MensajeDirecto } from '$lib/features/mensajes/api';
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import {
@@ -62,23 +62,23 @@
 	let visibles = $derived(filtrarBandeja(convs, textoBusqueda, pestana));
 	let nSolicitudes = $derived(convs.filter((c) => c.solicitud).length);
 	let grupos = $derived(agruparPorDia(msgs));
-	let visto = $derived(vistoUltimoPropio(msgs, session.userId ?? ''));
-	let ultimoPropioId = $derived([...msgs].reverse().find((m) => m.author_id === session.userId)?.id);
+	let visto = $derived(vistoUltimoPropio(msgs, session.getUserId() ?? ''));
+	let ultimoPropioId = $derived([...msgs].reverse().find((m) => m.author_id === session.getUserId())?.id);
 	let aceptada = $derived(!solicitud || solicitadaPorMi);
 	let para = $derived(page.url.searchParams.get('para') ?? '');
 
 	// Propósito: decide si el hilo baja solo; si el usuario lee viejos, el scroll queda quieto.
-	function cercaDelFondo(): boolean {
+	const cercaDelFondo = (): boolean => {
 		if (!hiloEl) return true;
 		return hiloEl.scrollHeight - hiloEl.scrollTop - hiloEl.clientHeight < 120;
 	}
 
-	async function bajar() {
+	const bajar = async () => {
 		await tick();
 		hiloEl?.scrollTo({ top: hiloEl.scrollHeight });
 	}
 
-	async function cargarBandeja() {
+	const cargarBandeja = async () => {
 		falloCarga = false;
 		try {
 			const r = await mensajesApi.bandeja(50);
@@ -92,7 +92,7 @@
 	}
 
 	// Propósito: abre un chat y marca leído; ajeno (404) se muestra, no se adivina.
-	async function abrir(id: string) {
+	const abrir = async (id: string) => {
 		activa = id;
 		falloHilo = false;
 		hiloAjeno = false;
@@ -109,7 +109,7 @@
 			void cargarBandeja();
 			void bajar();
 		} catch (e) {
-			if (e instanceof ApiError && e.status === 404) hiloAjeno = true;
+			if (esApiError(e) && e.status === 404) hiloAjeno = true;
 			else falloHilo = true;
 		} finally {
 			cargandoHilo = false;
@@ -117,7 +117,7 @@
 	}
 
 	// Propósito: envía al chat activo o inicia uno desde ?para=/Nuevo; el texto se conserva si falla.
-	async function enviar() {
+	const enviar = async () => {
 		const texto = cuerpo.trim();
 		if (!texto || enviando) return;
 		if (!otro) return;
@@ -135,7 +135,7 @@
 			}
 			if (!bajarSi) void bajar();
 		} catch (e) {
-			if (e instanceof ApiError && e.status === 403) noAcepta = true;
+			if (esApiError(e) && e.status === 403) noAcepta = true;
 			else {
 				fallidos = [...fallidos, { cuerpo: texto }];
 				toast.show('error', caida('enviar. Reintentá.'));
@@ -145,7 +145,7 @@
 		}
 	}
 
-	function reintentarFallido(i: number) {
+	const reintentarFallido = (i: number) => {
 		const f = fallidos[i];
 		if (!f) return;
 		fallidos = fallidos.filter((_, j) => j !== i);
@@ -154,12 +154,12 @@
 	}
 
 	// Propósito: editar/borrar mensajes propios del hilo (SOC-11); ajeno da 404 idéntico.
-	function empezarEdicion(m: MensajeDirecto) {
+	const empezarEdicion = (m: MensajeDirecto) => {
 		editandoId = m.id;
 		editandoTexto = m.cuerpo;
 	}
 
-	async function guardarEdicion() {
+	const guardarEdicion = async () => {
 		if (!editandoId || !editandoTexto.trim()) return;
 		try {
 			await mensajesApi.editar(editandoId, editandoTexto.trim());
@@ -171,7 +171,7 @@
 		}
 	}
 
-	async function borrarMensaje(id: string) {
+	const borrarMensaje = async (id: string) => {
 		try {
 			await mensajesApi.borrar(id);
 			if (activa) await abrir(activa);
@@ -180,7 +180,7 @@
 		}
 	}
 
-	async function aceptar() {
+	const aceptar = async () => {
 		if (!activa) return;
 		try {
 			await mensajesApi.aceptarSolicitud(activa);
@@ -194,7 +194,7 @@
 		}
 	}
 
-	async function rechazar() {
+	const rechazar = async () => {
 		if (!activa) return;
 		try {
 			await mensajesApi.rechazarSolicitud(activa);
@@ -207,7 +207,7 @@
 		}
 	}
 
-	async function bloquear() {
+	const bloquear = async () => {
 		if (!otro) return;
 		try {
 			await mensajesApi.bloquear(otro);
@@ -222,7 +222,7 @@
 		}
 	}
 
-	async function silenciar() {
+	const silenciar = async () => {
 		if (!activa) return;
 		try {
 			await mensajesApi.estado(activa, { silenciada: !(activaConv?.silenciada ?? false) });
@@ -233,7 +233,7 @@
 		}
 	}
 
-	async function borrarConversacion() {
+	const borrarConversacion = async () => {
 		if (!activa) return;
 		try {
 			await mensajesApi.estado(activa, { oculta: true });
@@ -247,7 +247,7 @@
 		}
 	}
 
-	async function crearNuevo() {
+	const crearNuevo = async () => {
 		const dest = nuevoPara.trim().replace(/^@/, '');
 		const texto = nuevoTexto.trim();
 		if (!dest || !texto) return;
@@ -260,29 +260,29 @@
 			await cargarBandeja();
 			await abrir(r.conversacion_id);
 		} catch (e) {
-			if (e instanceof ApiError && e.status === 403) toast.show('error', 'No podés enviar mensajes a esta persona.');
-			else if (e instanceof ApiError && e.status === 404) toast.show('error', 'Esa cuenta no existe.');
+			if (esApiError(e) && e.status === 403) toast.show('error', 'No podés enviar mensajes a esta persona.');
+			else if (esApiError(e) && e.status === 404) toast.show('error', 'Esa cuenta no existe.');
 			else toast.show('error', caida('enviar. Reintentá.'));
 		} finally {
 			enviando = false;
 		}
 	}
 
-	function alTeclear(e: KeyboardEvent) {
+	const alTeclear = (e: KeyboardEvent) => {
 		if (e.key === 'Enter' && !e.shiftKey) {
 			e.preventDefault();
 			void enviar();
 		}
 	}
 
-	function avisarEscribiendo() {
+	const avisarEscribiendo = () => {
 		if (escribiendoTimer) clearTimeout(escribiendoTimer);
 		escribiendo = true;
 		escribiendoTimer = setTimeout(() => (escribiendo = false), 4000);
 	}
 
 	onMount(() => {
-		if (!session.autenticado) {
+		if (!session.getAutenticado()) {
 			void goto('/login?redirect=/mensajes');
 			return;
 		}
@@ -455,7 +455,7 @@
 							<p class="my-2 text-center text-micro text-ink-600">{etiquetaDia(g.dia)}</p>
 							<ul class="flex flex-col gap-1">
 								{#each g.items as m (m.id)}
-									{@const mio = m.author_id === session.userId}
+									{@const mio = m.author_id === session.getUserId()}
 									<li class="flex" class:justify-end={mio} class:justify-start={!mio}>
 										<div
 											role="article"

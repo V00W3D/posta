@@ -17,11 +17,11 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
-	interface Props {
+	type Props = {
 		clave: 'terminos' | 'privacidad' | 'normas';
 		pendiente?: boolean;
 		destino?: string;
-	}
+	};
 
 	let { clave, pendiente = false, destino = '/mapa' }: Props = $props();
 
@@ -39,8 +39,9 @@
 		void doc.load();
 	});
 
+	let docData = $derived(doc.getData());
 	let partes = $derived(
-		doc.data ? seccionarLegal(doc.data.cuerpo) : { intro: '', secciones: [] }
+		docData ? seccionarLegal(docData.cuerpo) : { intro: '', secciones: [] }
 	);
 	let activa = $state('');
 	let aceptando = $state(false);
@@ -64,14 +65,14 @@
 		return () => obs.disconnect();
 	});
 
-	function vigenciaLinda(v: string): string {
+	const vigenciaLinda = (v: string): string => {
 		const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
 		if (!m) return v;
 		return `${m[3]}/${m[2]}/${m[1]}`;
 	}
 
 	// Propósito: copia el enlace al apartado; si falla, avisa sin romper la lectura.
-	async function copiarAncla(id: string): Promise<void> {
+	const copiarAncla = async (id: string): Promise<void> => {
 		const url = `${page.url.origin}${page.url.pathname}#${id}`;
 		try {
 			await navigator.clipboard.writeText(url);
@@ -82,17 +83,17 @@
 		history.replaceState(null, '', `#${id}`);
 	}
 
-	function imprimir(): void {
+	const imprimir = (): void => {
 		window.print();
 	}
 
-	function arriba(): void {
+	const arriba = (): void => {
 		window.scrollTo({ top: 0, behavior: 'smooth' });
 	}
 
 	// Propósito: guarda la aceptación vigente y sigue al destino; falla con toast.
 	// UI-40: sin casilla marcada no se envía (el botón ya viene deshabilitado).
-	async function aceptar(): Promise<void> {
+	const aceptar = async (): Promise<void> => {
 		if (!lei || aceptando) return;
 		aceptando = true;
 		try {
@@ -108,7 +109,7 @@
 	}
 
 	// Propósito: UI-40, alternativa a no aceptar — cerrar sesión y salir al login.
-	async function salir(): Promise<void> {
+	const salir = async (): Promise<void> => {
 		if (saliendo) return;
 		saliendo = true;
 		try {
@@ -123,20 +124,20 @@
 	}
 </script>
 
-{#if doc.loading}
+{#if doc.getLoading()}
 	<p role="status" class="mx-auto max-w-2xl px-4 py-8">Cargando…</p>
-{:else if doc.error}
+{:else if doc.getError()}
 	<p role="alert" class="mx-auto max-w-2xl px-4 py-8">
 		{caida('cargar el documento')}
 		<button class="underline" onclick={() => doc.reload()}>Reintentá</button>
 	</p>
-{:else if doc.data}
-	{@const d = doc.data}
+{:else if docData}
+	{@const d = docData}
 	<div class="legal">
 		<!-- AI · AC · AD -->
 		<div data-cabecera-contenido class="legal-cabecera">
 			<a
-				href={session.autenticado ? '/mapa' : '/'}
+				href={session.getAutenticado() ? '/mapa' : '/'}
 				aria-label="Posta, inicio"
 				class="legal-logo"
 			>
@@ -148,7 +149,7 @@
 			</div>
 			<div class="legal-acciones">
 				<button type="button" class="legal-boton" onclick={imprimir}>Imprimir</button>
-				{#if session.autenticado}
+				{#if session.getAutenticado()}
 					<a href="/mapa" class="legal-boton legal-boton--fuerte">Volver a la app</a>
 				{:else}
 					<a href="/login" class="legal-boton legal-boton--fuerte">Ingresar</a>

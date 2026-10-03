@@ -9,8 +9,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { registrar, req, sufijo, _resetRateLimits, HAS_DB } from './helpers.ts';
 
-function archivosTs(dir: string, acc: string[] = []): string[] {
-	for (const e of readdirSync(dir)) {
+const archivosTs = (dir: string, acc: string[] = []): string[] => {	for (const e of readdirSync(dir)) {
 		const p = join(dir, e);
 		if (statSync(p).isDirectory()) acc.push(...archivosTs(p, []));
 		else if (p.endsWith('.ts')) acc.push(p);

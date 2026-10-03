@@ -11,11 +11,11 @@ import { counters, memCount, memClear, memReset } from '../../api/stores/counter
 // Clave de conteo según política: ip, usuario (con fallback a ip) o identificador.
 export type PoliticaPor = 'ip' | 'usuario' | 'identificador';
 
-export interface Politica {
+export type Politica = {
 	ventanaSecs: number;
 	max: number;
 	por: PoliticaPor;
-}
+};
 
 // Ventanas razonables para no trabar el uso normal en dev; el abuso
 // sostenido (fuerza bruta, spam) sí queda cortado. El conteo vive en el
@@ -41,28 +41,28 @@ export const MAX_INTENTOS = 5;
 
 const DEFAULT_POLITICA: Politica = { ventanaSecs: VENTANA_SEGS, max: MAX_INTENTOS, por: 'ip' };
 
-function politicaDe(nombre: string): Politica {
+const politicaDe = (nombre: string): Politica => {
 	return (POLITICAS as Record<string, Politica>)[nombre] ?? DEFAULT_POLITICA;
-}
+};
 
 // Políticas de autenticación: ante una caída del almacén fallan cerradas (429).
 const AUTH_CERRADAS = new Set(['login', 'register', 'verify', 'recovery']);
 
 /** ¿La política falla cerrada (429) si el almacén compartido cae? */
-export function fallaCerrada(nombre: string): boolean {
+export const fallaCerrada = (nombre: string): boolean => {
 	return AUTH_CERRADAS.has(nombre);
-}
+};
 
 // Anota un evento para la clave; al agotar el cupo devuelve los segundos de espera.
 // Compat sync (tests viejos): cuenta en la memoria del proceso.
-export function anotar(nombre: string, clave: string, ahoraMs = Date.now()): number | null {
+export const anotar = (nombre: string, clave: string, ahoraMs = Date.now()): number | null => {
 	const pol = politicaDe(nombre);
 	return memCount(nombre, clave, pol.ventanaSecs, pol.max, ahoraMs);
-}
+};
 
 // Vía real (multi-instancia): cuenta en el almacén activo. Si el almacén cae,
 // auth tira 429 (falla cerrada) y el resto devuelve null (sigue, fail-open).
-export async function anotarAsync(nombre: string, clave: string): Promise<number | null> {
+export const anotarAsync = async (nombre: string, clave: string): Promise<number | null> => {
 	const pol = politicaDe(nombre);
 	try {
 		return await counters().count(nombre, clave, pol.ventanaSecs, pol.max);
@@ -70,31 +70,31 @@ export async function anotarAsync(nombre: string, clave: string): Promise<number
 		if (fallaCerrada(nombre)) throw new HTTPException(429, { message: 'Demasiados intentos' });
 		return null;
 	}
-}
+};
 
 /** Limpia el cupo de la clave (el acierto perdona los fallos previos). */
-export function limpiar(nombre: string, clave: string): void {
+export const limpiar = (nombre: string, clave: string): void => {
 	memClear(nombre, clave);
-}
+};
 
 /** Vía real: limpia en el almacén activo (caída = sigue, salvo auth que tira 429). */
-export async function limpiarAsync(nombre: string, clave: string): Promise<void> {
+export const limpiarAsync = async (nombre: string, clave: string): Promise<void> => {
 	try {
 		await counters().clear(nombre, clave);
 	} catch {
 		if (fallaCerrada(nombre)) throw new HTTPException(429, { message: 'Demasiados intentos' });
 	}
-}
+};
 
 /** Solo para tests: vacía todos los contadores. */
-export function _resetRateLimits(): void {
+export const _resetRateLimits = (): void => {
 	memReset();
-}
+};
 
 // Resuelve la clave de conteo según la política: ip del proxy o user_id de
 // sesión (con fallback a ip si aún no hay sesión). 'identificador' (login)
 // cuenta por ip en el middleware; el identificador fino vive en el servicio.
-async function claveDe(nombre: NombrePolitica, c: Context): Promise<string> {
+const claveDe = async (nombre: NombrePolitica, c: Context): Promise<string> => {
 	const por = POLITICAS[nombre].por;
 	const ip = ipDe(c);
 	if (por === 'usuario') {
@@ -105,13 +105,13 @@ async function claveDe(nombre: NombrePolitica, c: Context): Promise<string> {
 		}
 	}
 	return `${nombre}:ip:${ip}`;
-}
+};
 
 // Middleware único: ninguna ruta define límites propios, solo limitar('politica').
 // 429 con Retry-After y cuerpo uniforme (el borde de http.ts lo arma).
 /** Middleware fábrica: aplica la política dada y falla con 429 al agotarla. */
-export function limitar(nombre: NombrePolitica): (c: Context, next: Next) => Promise<Response | void> {
-	return async function limitarMiddleware(c: Context, next: Next): Promise<Response | void> {
+export const limitar = (nombre: NombrePolitica): ((c: Context, next: Next) => Promise<Response | void>) => {
+	return async (c: Context, next: Next): Promise<Response | void> => {
 		const espera = await anotarAsync(nombre, await claveDe(nombre, c));
 		if (espera != null) {
 			throw new HTTPException(429, {
@@ -121,4 +121,4 @@ export function limitar(nombre: NombrePolitica): (c: Context, next: Next) => Pro
 		}
 		await next();
 	};
-}
+};

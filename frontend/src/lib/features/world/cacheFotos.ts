@@ -6,33 +6,39 @@
 const TOPE = 200;
 
 /** Propósito: caché testeable sin DOM: fallidas no se reintentan, con tope LRU. Qué falla si: crece sin límite o reintenta en bucle. Efecto: true = se puede pedir. */
-export class EstadoFotos {
-	private fallidas = new Set<string>();
-	private conocidas = new Map<string, string>();
+export type EstadoFotos = {
+	puedePedir: (username: string) => boolean;
+	/** Registra URL vista; devuelve false si cambió o está fallida (hay que recargar). */
+	ver: (username: string, url: string | null | undefined) => boolean;
+	registrarFallo: (username: string) => void;
+	cantidad: () => number;
+};
 
-	puedePedir(username: string): boolean {
-		return !this.fallidas.has(username);
-	}
+export const crearEstadoFotos = (): EstadoFotos => {
+	const fallidas = new Set<string>();
+	const conocidas = new Map<string, string>();
+
+	const puedePedir = (username: string): boolean => !fallidas.has(username);
 
 	/** Registra URL vista; devuelve false si cambió o está fallida (hay que recargar). */
-	ver(username: string, url: string | null | undefined): boolean {
-		if (!url || this.fallidas.has(username)) return false;
-		const previa = this.conocidas.get(username);
+	const ver = (username: string, url: string | null | undefined): boolean => {
+		if (!url || fallidas.has(username)) return false;
+		const previa = conocidas.get(username);
 		if (previa === url) return true;
-		this.conocidas.set(username, url);
-		while (this.conocidas.size > TOPE) {
-			const primera = this.conocidas.keys().next().value;
+		conocidas.set(username, url);
+		while (conocidas.size > TOPE) {
+			const primera = conocidas.keys().next().value;
 			if (primera === undefined) break;
-			this.conocidas.delete(primera);
+			conocidas.delete(primera);
 		}
 		return false;
-	}
+	};
 
-	registrarFallo(username: string): void {
-		this.fallidas.add(username);
-	}
+	const registrarFallo = (username: string): void => {
+		fallidas.add(username);
+	};
 
-	cantidad(): number {
-		return this.conocidas.size;
-	}
-}
+	const cantidad = (): number => conocidas.size;
+
+	return { puedePedir, ver, registrarFallo, cantidad };
+};

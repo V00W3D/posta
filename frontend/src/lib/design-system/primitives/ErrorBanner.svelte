@@ -5,9 +5,9 @@
 	 */
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
-	interface Props {
+	type Props = {
 		message: string;
-	}
+	};
 
 	let { message }: Props = $props();
 </script>

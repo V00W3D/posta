@@ -12,12 +12,12 @@ export const ZOOM_MAX = 4;
 export const ZOOM_SIMPLE = 0.8;
 
 /** Propósito: acotar un zoom a los límites de MAPA-06 (0.3–4). Qué falla si: el lienzo se pierde o se pixela. Efecto: zoom dentro del rango. */
-export function acotarZoom(z: number): number {
+export const acotarZoom = (z: number): number => {
 	return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
 }
 
 /** Propósito: acerca/aleja fijando el mundo bajo el cursor. Qué falla si: el punto bajo el cursor se desplaza. Efecto: zoom acotado + cámara compensada. */
-export function aplicarZoom(
+export const aplicarZoom = (
 	cam: Camara,
 	zoom: number,
 	cursorX: number,
@@ -25,7 +25,7 @@ export function aplicarZoom(
 	w: number,
 	h: number,
 	factor: number
-): { cam: Camara; zoom: number } {
+): { cam: Camara; zoom: number } => {
 	const mundoDe = (px: number, py: number, z: number) => {
 		const inv = isoInversa((px - w / 2) / z, (py - h / 2 - 60) / z);
 		return { x: inv.x + cam.x, y: inv.y + cam.y };

@@ -9,12 +9,12 @@ export const SERVICE = 'posta-backend';
 export const VERSION = '0.1.0';
 const START = Date.now();
 
-function uptime(): number {
+const uptime = (): number => {
 	return Math.floor((Date.now() - START) / 1000);
 }
 
 /** Liveness puro: proceso vivo, siempre 200 sin tocar la base. */
-export function estadoLiveness(): { status: number; cuerpo: Record<string, unknown> } {
+export const estadoLiveness = (): { status: number; cuerpo: Record<string, unknown> } => {
 	return {
 		status: 200,
 		cuerpo: { status: 'ok', service: SERVICE, version: VERSION, uptime_s: uptime() }
@@ -22,10 +22,10 @@ export function estadoLiveness(): { status: number; cuerpo: Record<string, unkno
 }
 
 // Readiness: 200 ok o 503 degraded, mismo objeto para diagnosticar.
-export async function estadoReadiness(): Promise<{
+export const estadoReadiness = async (): Promise<{
 	status: number;
 	cuerpo: Record<string, unknown>;
-}> {
+}> => {
 	const start = Date.now();
 	let dbStatus: { status: string; latency_ms: number | null; error: string | null };
 	try {

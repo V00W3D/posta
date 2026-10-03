@@ -36,12 +36,12 @@ describe('UI-39 · ventana: bloquear', () => {
 		// La alternativa existe y es visible solo si hay acción de silenciar.
 		expect(MODAL).toMatch(/Mejor silenciar/);
 		expect(MODAL).toMatch(/onsilenciar/);
-		// silenciar() llama a onsilenciar (nunca a onbloquear); bloquear()
+		// silenciar llama a onsilenciar (nunca a onbloquear); bloquear
 		// llama a onbloquear (nunca a onsilenciar).
-		const silenciar = MODAL.match(/async function silenciar\(\) \{[^}]*\}/s)?.[0] ?? '';
+		const silenciar = MODAL.match(/const silenciar = async \(\) => \{[^}]*\}/s)?.[0] ?? '';
 		expect(silenciar).toMatch(/await onsilenciar\(\)/);
 		expect(silenciar).not.toMatch(/onbloquear/);
-		const bloquear = MODAL.match(/async function bloquear\(\) \{[^}]*\}/s)?.[0] ?? '';
+		const bloquear = MODAL.match(/const bloquear = async \(\) => \{[^}]*\}/s)?.[0] ?? '';
 		expect(bloquear).toMatch(/await onbloquear\(\)/);
 		expect(bloquear).not.toMatch(/onsilenciar/);
 		// Ambas acciones existen como endpoints distintos.

@@ -18,7 +18,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-	for (const t of toast.list) toast.dismiss(t.id);
+	for (const t of toast.getList()) toast.dismiss(t.id);
 	vi.useRealTimers();
 });
 
@@ -30,13 +30,13 @@ describe('DIS-12 aviso emergente', () => {
 
 	it('TTL por defecto 5 s, 10 s con acción', () => {
 		toast.show('info', 'sin accion');
-		expect(toast.list[0].ttl).toBe(5_000);
+		expect(toast.getList()[0].ttl).toBe(5_000);
 		toast.show('info', 'con accion', undefined, 'Deshacer', () => {});
-		expect(toast.list[1].ttl).toBe(10_000);
+		expect(toast.getList()[1].ttl).toBe(10_000);
 		vi.advanceTimersByTime(5_000);
-		expect(toast.list.map((t) => t.message)).toEqual(['con accion']);
+		expect(toast.getList().map((t) => t.message)).toEqual(['con accion']);
 		vi.advanceTimersByTime(5_000);
-		expect(toast.list).toHaveLength(0);
+		expect(toast.getList()).toHaveLength(0);
 	});
 
 	it('abajo al centro y 360 px con 2 líneas', () => {
@@ -50,10 +50,10 @@ describe('DIS-12 aviso emergente', () => {
 		const id = toast.show('info', 'foco');
 		toast.pausar(id);
 		vi.advanceTimersByTime(10_000);
-		expect(toast.list).toHaveLength(1);
+		expect(toast.getList()).toHaveLength(1);
 		toast.reanudar(id);
 		vi.advanceTimersByTime(5_000);
-		expect(toast.list).toHaveLength(0);
+		expect(toast.getList()).toHaveLength(0);
 		expect(container).toContain('onfocusin');
 		expect(container).toContain('onfocusout');
 	});

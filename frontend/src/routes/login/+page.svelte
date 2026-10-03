@@ -15,14 +15,14 @@
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
 	import { swipeAuth } from '$lib/features/auth/auth-nav';
-	import { AuthPage } from '$lib/features/auth/auth-page.svelte';
+	import { crearAuthPage } from '$lib/features/auth/auth-page.svelte';
 	import { destinoSeguro } from '$lib/features/auth/login';
 	import {
 		formatearCuentaRegresiva,
 		formatearFechaSuspension,
 		nombreDestino
 	} from './login-ui';
-	import { ApiError } from '$lib/core/http';
+	import { esApiError } from '$lib/core/http';
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 	import AuthLayout from '$lib/features/auth/AuthLayout.svelte';
 
@@ -41,14 +41,14 @@
 	let temporizador: ReturnType<typeof setInterval> | null = null;
 
 	/** Navegación auth + Bloq Mayús + shake (banner y botón quedan acá). */
-	const auth = new AuthPage('/login');
+	const auth = crearAuthPage('/login');
 
 	const redirect = $derived(page.url.searchParams.get('redirect'));
 	const destinoNombre = $derived(nombreDestino(redirect));
 
 	/** Cuenta regresiva del 429: el backend manda Retry-After pero http.ts no lo
 	    expone en ApiError, así que se cuenta desde 4 minutos (lo que dice el task). */
-	function arrancarCuentaRegresiva(): void {
+	const arrancarCuentaRegresiva = (): void => {
 		if (temporizador !== null) clearInterval(temporizador);
 		segundosRestantes = 4 * 60;
 		temporizador = setInterval(() => {
@@ -63,14 +63,14 @@
 	/** El banner se va en cuanto volvés a tocar un campo. En login no hay
 	    hints de formato: ayudar a adivinar credenciales es regalarle el
 	    trabajo al atacante (los hints viven en /register). */
-	function limpiarError(): void {
+	const limpiarError = (): void => {
 		auth.limpiarError((v) => (error = v));
 		if (estado !== 'suspendida') estado = 'idle';
 	}
 
 	/** Quien ya tiene sesión no entra al form: vuelve al destino o a /mapa. */
 	$effect(() => {
-		if (session.listo && session.autenticado) {
+		if (session.getListo() && session.getAutenticado()) {
 			void goto(destinoSeguro(redirect));
 		}
 	});
@@ -84,7 +84,7 @@
 	// Propósito: valida, abre la sesión por cookie, completa la identidad
 	// con /auth/me y vuelve al destino interno (?redirect=) o a /mapa.
 	// Falla con banner + shake y toast si el backend rechaza las credenciales.
-	async function entrar(event: SubmitEvent) {
+	const entrar = async (event: SubmitEvent) => {
 		event.preventDefault();
 		if (!identidad.trim() || !password) {
 			estado = 'credenciales';
@@ -107,20 +107,20 @@
 			toast.show('success', r.restaurada ? '¡Bienvenido de vuelta! Tu cuenta se restauró.' : `Hola, ${r.username}`);
 			await goto(destinoSeguro(redirect));
 		} catch (e) {
-			if (e instanceof ApiError && e.status === 429) {
+			if (esApiError(e) && e.status === 429) {
 				estado = 'limite';
 				error = 'Demasiados intentos. Esperá 4 minutos e intentá de nuevo.';
 				arrancarCuentaRegresiva();
-			} else if (e instanceof ApiError && e.status === 403 && e.code === 'suspendida') {
+			} else if (esApiError(e) && e.status === 403 && e.code === 'suspendida') {
 				estado = 'suspendida';
 				// http.ts solo expone code, no `hasta` ni `motivo` del envelope:
 				// la fecha exacta llega como PENDIENTE (requiere tocar core/http).
 				suspendidaHasta = null;
 				error = 'Tu cuenta está suspendida.';
-			} else if (e instanceof ApiError && e.code !== undefined && /verif/.test(e.code)) {
+			} else if (esApiError(e) && e.code !== undefined && /verif/.test(e.code)) {
 				estado = 'sin_verificar';
 				error = 'Falta verificar tu email.';
-			} else if (e instanceof ApiError && e.status === 0) {
+			} else if (esApiError(e) && e.status === 0) {
 				estado = 'credenciales';
 				error = caida('conectar con el servidor, probá de nuevo.');
 			} else {
@@ -161,7 +161,7 @@
 				<p class="mt-1"><a href="/normas" class="underline hover:text-brand">Cómo apelar</a></p>
 			</div>
 		{:else}
-			<form onsubmit={entrar} class="mt-4 space-y-4" class:animate-shake={auth.sacudir}>
+			<form onsubmit={entrar} class="mt-4 space-y-4" class:animate-shake={auth.getSacudir()}>
 				<Input
 					label="Usuario o email"
 					bind:value={identidad}
@@ -182,7 +182,7 @@
 						onfocus={limpiarError}
 					>
 						{#snippet aviso()}
-							{#if auth.capsLock}
+							{#if auth.getCapsLock()}
 								<span role="status" class="flex items-center gap-1 text-warning">
 									<Icono nombre="ArrowBigUp" />
 									Tenés Bloq Mayús activado

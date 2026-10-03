@@ -11,8 +11,7 @@ const post = (path: string, body: unknown) =>
 
 // Espía stdout y devuelve los tokens del enlace de recovery emitido
 // (el logger escribe por stdout, no por console.info).
-function espiarToken(): { tokens: string[]; soltar: () => void } {
-	const tokens: string[] = [];
+const espiarToken = (): { tokens: string[]; soltar: () => void } => {	const tokens: string[] = [];
 	const orig = process.stdout.write.bind(process.stdout);
 	process.stdout.write = ((chunk: unknown, ...resto: unknown[]) => {
 		try {

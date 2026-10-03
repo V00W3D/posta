@@ -14,12 +14,12 @@
 
 	import { categorias } from '$lib/stores/categorias.svelte';
 
-	interface Props {
+	type Props = {
 		/** Slug de la categoría elegida, o 'Todas'. */
 		elegida: string;
 		/** Callback al seleccionar. */
 		onselect: (slug: string) => void;
-	}
+	};
 
 	let { elegida, onselect }: Props = $props();
 </script>
@@ -36,7 +36,7 @@
 	>
 		Todas
 	</button>
-	{#each categorias.list as c, idx (c.slug)}
+	{#each categorias.getList() as c, idx (c.slug)}
 		<button
 			class="sello shrink-0 cursor-pointer px-3 py-1 text-micro font-bold tracking-widest uppercase transition-transform {elegida ===
 			c.slug

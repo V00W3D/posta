@@ -28,8 +28,8 @@ describe('createResource', () => {
 		expect(await p2).toBe('nuevo');
 		primero.resolver('viejo');
 		expect(await p1).toBe('nuevo');
-		expect(r.data).toBe('nuevo');
-		expect(r.loading).toBe(false);
+		expect(r.getData()).toBe('nuevo');
+		expect(r.getLoading()).toBe(false);
 	});
 
 	it('invalidate limpia sin llamar al fetcher', async () => {
@@ -39,9 +39,9 @@ describe('createResource', () => {
 			return 'dato';
 		});
 		await r.load();
-		expect(r.data).toBe('dato');
+		expect(r.getData()).toBe('dato');
 		r.invalidate();
-		expect(r.data).toBeNull();
+		expect(r.getData()).toBeNull();
 		expect(llamadas).toBe(1);
 		await r.load();
 		expect(llamadas).toBe(2);

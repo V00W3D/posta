@@ -9,25 +9,25 @@ import type { Parcela } from '$lib/features/world/api';
 export const CHUNK = 4;
 export const DEBOUNCE_MS = 150;
 
-export function chunkDe(x: number, y: number): string {
+export const chunkDe = (x: number, y: number): string => {
 	return `${Math.floor(x / CHUNK)},${Math.floor(y / CHUNK)}`;
 }
 
 /** Chunks que toca el rect. */
-export function chunksDeRect(r: Rect): string[] {
+export const chunksDeRect = (r: Rect): string[] => {
 	const out = new Set<string>();
 	for (let x = r.x0; x <= r.x1; x++) for (let y = r.y0; y <= r.y1; y++) out.add(chunkDe(x, y));
 	return [...out];
 }
 
 /** Propósito: pedir solo chunks sin caché del rect, cancelando lo anterior. Qué falla si: una petición vieja pisa a una nueva. Efecto: parcelas nuevas + caché actualizada; AbortError se ignora. */
-export async function cargarRect(
+export const cargarRect = async (
 	rect: Rect,
 	cache: Map<string, Parcela[]>,
 	pedir: (r: Rect, signal: AbortSignal) => Promise<Parcela[]>,
 	senialPrevia: AbortSignal | null,
 	senialNueva: AbortSignal
-): Promise<{ parcelas: Parcela[]; abortada: boolean }> {
+): Promise<{ parcelas: Parcela[]; abortada: boolean }> => {
 	void senialPrevia;
 	const faltan = chunksDeRect(rect).filter((k) => !cache.has(k));
 	if (faltan.length === 0) return { parcelas: [...cache.values()].flat(), abortada: false };

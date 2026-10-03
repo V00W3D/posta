@@ -12,29 +12,29 @@ export const TEXTO_RESUELTA = 'Esta posta ya está resuelta';
 export const UMBRAL_CONTADOR = 800;
 
 /** El contador solo se muestra desde el umbral; antes estorba. */
-export function mostrarContador(len: number, max: number = 1000): boolean {
+export const mostrarContador = (len: number, max: number = 1000): boolean => {
 	return len >= UMBRAL_CONTADOR && max > 0;
 }
 
 /** Aceptar abre el formulario de encuentro; las demás acciones no abren nada. */
-export function accionAceptar(d: Pick<Deteccion, 'accion'>): 'abrir-encuentro' | 'nada' {
+export const accionAceptar = (d: Pick<Deteccion, 'accion'>): 'abrir-encuentro' | 'nada' => {
 	return d.accion === 'fijar_encuentro' ? 'abrir-encuentro' : 'nada';
 }
 
 /** Descartar no cambia nada más que sacar la sugerencia de la lista. */
-export function descartarSugerencia<T extends { accion: string; tipo: string }>(
+export const descartarSugerencia = <T extends { accion: string; tipo: string }>(
 	todas: T[],
 	una: T
-): T[] {
+): T[] => {
 	return todas.filter((x) => x !== una);
 }
 
 /** Mensaje optimista: aparece antes de la respuesta del servidor (CA-UI-44-01). */
-export function mensajeOptimista(
+export const mensajeOptimista = (
 	postaId: string,
 	autorId: string,
 	cuerpo: string
-): PostaMensaje {
+): PostaMensaje => {
 	return {
 		id: `tmp-${Date.now()}`,
 		posta_id: postaId,
@@ -47,10 +47,10 @@ export function mensajeOptimista(
 }
 
 /** Encuentro fijado (CD): sale de los items o de la constancia del chat. */
-export function encuentroFijadoDe(
+export const encuentroFijadoDe = (
 	items: PostaItem[],
 	mensajes: Pick<PostaMensaje, 'cuerpo'>[]
-): string | null {
+): string | null => {
 	const lugar = items.find((i) => (i.data as Record<string, unknown>)['key'] === 'lugar_encuentro');
 	const cuando = items.find((i) => i.label === 'encuentro');
 	const vl = lugar ? String((lugar.data as Record<string, unknown>)['value'] ?? '') : '';

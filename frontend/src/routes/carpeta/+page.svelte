@@ -32,14 +32,14 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 		}));
 	});
 
-	function imprimir() {
+	const imprimir = () => {
 		if (impresionBloqueada) return;
 		window.print();
 	}
 	// Propósito: encabezado/pie como texto DOM real por hoja (extraíble por
 	// pdftotext); las cajas @page nativas no sirven: Chromium las ubica fuera
 	// del área de texto y su `content:` no se extrae. La portada (hoja 1) queda limpia.
-	function inyectarEncabezadoPie(destino: Element): void {
+	const inyectarEncabezadoPie = (destino: Element): void => {
 		const hojas = Array.from(destino.querySelectorAll('.pagedjs_page'));
 		const total = hojas.length;
 		let corrido = '';

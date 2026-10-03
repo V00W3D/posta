@@ -40,7 +40,7 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 
 	let perfil = $state<{ nombre: string | null; foto_url: string | null; bio: string | null; insignia: string | null; privada: boolean } | null>(null);
 
-	let parcelas = $derived((ciudad.data ?? []) as Parcela[]);
+	let parcelas = $derived((ciudad.getData() ?? []) as Parcela[]);
 	let vista = $derived(parsearVistaCompleta(page.url.searchParams));
 	let q = $derived(vista.q ?? '');
 	let attr = $derived(vista.attr ?? '');
@@ -65,14 +65,14 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 		return elegida.plot.x >= cx ? ('izquierda' as const) : ('derecha' as const);
 	});
 	let miPlot = $derived(
-		session.autenticado
-			? (parcelas.find((p) => p.username.toLowerCase() === session.username.toLowerCase()) ?? null)
+		session.getAutenticado()
+			? (parcelas.find((p) => p.username.toLowerCase() === session.getUsername().toLowerCase()) ?? null)
 			: null
 	);
 	// Propósito: LocateFixed solo con sesión y cubo propio fuera de pantalla.
-	let verMiCubo = $derived(mostrarMiCubo(session.autenticado, miPlot?.plot ?? null, rectVista));
+	let verMiCubo = $derived(mostrarMiCubo(session.getAutenticado(), miPlot?.plot ?? null, rectVista));
 
-	function sincronizarUrl(esSeleccion = false) {
+	const sincronizarUrl = (esSeleccion = false) => {
 		if (!urlLista) return;
 		const url = `/mapa${construirQueryCompleta({ x: viaje?.x ?? null, y: viaje?.y ?? null, z: zoom, q: q || null, attr: attr || null, caja: cajaSel })}`;
 		if (esSeleccion) pushState(url, {});
@@ -80,7 +80,7 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 	}
 
 	// Propósito: buscar lo que pide la URL (el header escribe ?q=) sin campo propio.
-	async function buscarPorUrl() {
+	const buscarPorUrl = async () => {
 		if (!hayBusqueda) {
 			resultado = null;
 			return;
@@ -100,7 +100,7 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 	}
 
 	// Propósito: abrir la cuenta sin traer datos privados si es privada.
-	async function elegirCaja(username: string) {
+	const elegirCaja = async (username: string) => {
 		cajaSel = username;
 		hojaAbierta = true;
 		perfil = null;
@@ -126,14 +126,14 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 		}
 	}
 
-	function cerrarCaja() {
+	const cerrarCaja = () => {
 		cajaSel = null;
 		perfil = null;
 		hojaAbierta = false;
 		sincronizarUrl();
 	}
 
-	function viajarA(username: string) {
+	const viajarA = (username: string) => {
 		const p = parcelas.find((x) => x.username === username);
 		if (p?.plot) viaje = { ...p.plot };
 		void elegirCaja(username);
@@ -141,18 +141,18 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 
 	// Propósito: teclado total sin controles visibles (flechas/Enter/Esc/+/-/0//).
 	let indiceResaltado = $state(-1);
-	function moverResaltado(delta: 1 | -1) {
+	const moverResaltado = (delta: 1 | -1) => {
 		if (!resultadosPanel.length) return;
 		indiceResaltado = (indiceResaltado + delta + resultadosPanel.length) % resultadosPanel.length;
 		const r = resultadosPanel[indiceResaltado];
 		if (r) cajaResaltada = r.ocupante;
 	}
 
-	function irAMiCubo() {
+	const irAMiCubo = () => {
 		if (miPlot) viajarA(miPlot.username);
 	}
 
-	function quitarBusqueda() {
+	const quitarBusqueda = () => {
 		cajaSel = null;
 		perfil = null;
 		resultado = null;
@@ -160,7 +160,7 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 		replaceState(url, {});
 	}
 
-	function irAPerfil(u: string) {
+	const irAPerfil = (u: string) => {
 		const p = parcelas.find((x) => x.username === u);
 		goto(p?.tipo === 'grupo' ? `/grupo/${p.slug ?? u}` : `/user/${u}`);
 	}
@@ -238,13 +238,13 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 <svelte:head><title>Mapa — Posta</title></svelte:head>
 
 <div class="relative flex h-dvh flex-col overflow-hidden" aria-label="Mapa de la ciudad">
-	{#if ciudad.error}
+	{#if ciudad.getError()}
 		<div class="z-nav flex items-center justify-center gap-2 bg-danger-soft px-3 py-1.5 text-body" role="alert">
 			<span>{ERRORES.zonaMapa}.</span>
 			<button type="button" class="cursor-pointer font-bold underline" onclick={() => ciudad.reload()}>Reintentar</button>
 		</div>
 	{/if}
-	{#if ciudad.loading}
+	{#if ciudad.getLoading()}
 		<div class="flex min-h-0 flex-1" role="status" aria-busy="true" aria-label="Cargando ciudad"></div>
 	{:else}
 			<div class="flex min-h-0 flex-1">

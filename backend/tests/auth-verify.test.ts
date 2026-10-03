@@ -10,8 +10,7 @@ import { eq } from 'drizzle-orm';
 
 const j = (b: unknown) => JSON.stringify(b);
 
-async function pedir(cli: { llamar: Function; email?: string }, canal: string, value: string) {
-	return (cli as any).llamar(`/auth/verify/${canal}/send`, {
+const pedir = async (cli: { llamar: Function; email?: string }, canal: string, value: string) => {	return (cli as any).llamar(`/auth/verify/${canal}/send`, {
 		method: 'POST',
 		headers: { 'content-type': 'application/json' },
 		body: j({ value })

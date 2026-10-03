@@ -27,7 +27,7 @@
 	});
 
 	// Propósito: guarda el interruptor en el acto; si falla, vuelve atrás y avisa.
-	async function alCambiar(clave: string, valor: boolean) {
+	const alCambiar = async (clave: string, valor: boolean) => {
 		if (!avisos || guardando) return;
 		const anterior = avisos[clave];
 		avisos = { ...avisos, [clave]: valor };

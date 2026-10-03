@@ -6,8 +6,7 @@ import type { Context } from 'hono';
 import { exigirOrigen, requerirDueño, requerirRol } from '../src/api/middleware/auth.ts';
 
 // App mínima para probar exigirOrigen sin DB.
-function appOrigen(): Hono {
-	const app = new Hono();
+const appOrigen = (): Hono => {	const app = new Hono();
 	app.post('/muta', exigirOrigen, (c) => c.json({ ok: true }));
 	return app;
 }
@@ -36,10 +35,10 @@ describe('exigirOrigen (middleware único de mutación)', () => {
 });
 
 describe('requerirDueño (puro, sin DB)', () => {
-	function appDueño(
+	const appDueño = (
 		resolver: (c: Context, uid: string) => Promise<string | null>,
 		privado?: boolean
-	): Hono<any, any, any> {
+	): Hono<any, any, any> => {
 		const app = new Hono<{ Variables: { user: { userId: string; sessionId: string; familyId: string | null } } }>();
 		app.patch('/r/:id', (c, next) => {
 			c.set('user', { userId: 'yo', sessionId: 's', familyId: null });
@@ -80,12 +79,12 @@ describe('requerirRol fábrica', () => {
 const HAS_DB = Boolean(process.env.TEST_PG_DB ?? process.env.PG_DB);
 const ORIGIN = 'http://localhost:1420';
 
-async function clienteConCookie(
+const clienteConCookie = async (
 	app: Hono<any, any, any>,
 	cookie: string,
 	path: string,
 	init?: RequestInit
-): Promise<Response> {
+): Promise<Response> => {
 	return app.request(path, {
 		...init,
 		headers: { ...(init?.headers as Record<string, string> | undefined), cookie }
@@ -167,8 +166,7 @@ describe('guards en rutas reales (db)', () => {
 		const { users } = await import('../src/schema.ts');
 		const { eq } = await import('drizzle-orm');
 		const app = createApp();
-		async function alta(suf: string): Promise<string | null> {
-			const uname = `fund04_${suf}_${Math.random().toString(36).slice(2, 7)}`;
+		const alta = async (suf: string): Promise<string | null> => {			const uname = `fund04_${suf}_${Math.random().toString(36).slice(2, 7)}`;
 			const reg = await app.request('/register', {
 				method: 'POST',
 				headers: { 'content-type': 'application/json', origin: ORIGIN },
@@ -194,8 +192,7 @@ describe('guards en rutas reales (db)', () => {
 		const cA = await alta('a');
 		const cB = await alta('b');
 		if (!cA || !cB) return;
-		const h = (cookie: string): Record<string, string> => ({
-			cookie,
+		const h = (cookie: string): Record<string, string> => ({			cookie,
 			origin: ORIGIN,
 			'content-type': 'application/json'
 		});

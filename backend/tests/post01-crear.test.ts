@@ -13,7 +13,7 @@ import { eq } from 'drizzle-orm';
 const gate = HAS_DB ? test : test.skip;
 const foto = 'https://ejemplo.com/foto.jpg';
 
-function venta(titulo: string) {	return {
+const venta = (titulo: string) => {	return {
 		categoria: 'venta_oferta',
 		titulo,
 		cuerpo: 'Bici en buen estado',

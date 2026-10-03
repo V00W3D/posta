@@ -23,7 +23,7 @@
 
 	// Propósito: lista propia con la actual marcada; sin sesión redirige a login.
 	// Si falla, muestra reintento sin romper el resto.
-	async function cargar() {
+	const cargar = async () => {
 		cargando = true;
 		fallo = false;
 		try {
@@ -38,7 +38,7 @@
 
 	// Propósito: cerrar puntual con toast; la actual no se cierra desde la lista
 	// (CA-UI-14-01): se sale con Cerrar sesión del masthead, no desde acá.
-	async function cerrarUna(s: SesionActiva) {
+	const cerrarUna = async (s: SesionActiva) => {
 		if (!puedeCerrarSesion(s.actual)) {
 			toast.show('error', 'Esa es tu sesión actual. Usá Cerrar sesión para salir.');
 			return;
@@ -56,7 +56,7 @@
 	}
 
 	// Propósito: cerrar las demás con confirmación; la actual nunca se toca.
-	async function cerrarOtras() {
+	const cerrarOtras = async () => {
 		let ok = false;
 		try {
 			ok = await confirmDialog.request({
@@ -81,7 +81,7 @@
 		}
 	}
 
-	function fecha(iso: string): string {
+	const fecha = (iso: string): string => {
 		try {
 			return new Date(iso).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
 		} catch {
@@ -90,7 +90,7 @@
 	}
 
 	onMount(() => {
-		if (session.listo && !session.autenticado) {
+		if (session.getListo() && !session.getAutenticado()) {
 			void goto(`/login?redirect=${encodeURIComponent('/sesiones')}`);
 			return;
 		}

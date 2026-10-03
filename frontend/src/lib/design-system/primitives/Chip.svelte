@@ -14,12 +14,12 @@ MAIN OPERATION: Botón con aria-pressed; seleccionado = brand-soft + borde brand
 	import type { Snippet } from 'svelte';
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
-	interface Props {
+	type Props = {
 		seleccionado?: boolean;
 		disabled?: boolean;
 		onclick?: () => void;
 		children: Snippet;
-	}
+	};
 
 	let { seleccionado = false, disabled = false, onclick, children }: Props = $props();
 </script>

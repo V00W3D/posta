@@ -18,10 +18,10 @@ MAIN OPERATION: Renderiza un span con trazo de acento y texto versalita
 
 	import type { Snippet } from 'svelte';
 
-	interface Props {
+	type Props = {
 		color?: string;
 		children: Snippet;
-	}
+	};
 
 	let { color = 'var(--color-brand)', children }: Props = $props();
 </script>

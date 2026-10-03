@@ -10,7 +10,7 @@
 	import AjustesShell from '$lib/features/ajustes/AjustesShell.svelte';
 
 	onMount(() => {
-		const r = redirectLogin(session.listo, session.autenticado, '/ajustes');
+		const r = redirectLogin(session.getListo(), session.getAutenticado(), '/ajustes');
 		if (r) void goto(r);
 	});
 </script>

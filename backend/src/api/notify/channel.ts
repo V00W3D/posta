@@ -36,7 +36,7 @@ const secretoDe = (e: Envio): string | null => {
 export const canalLog = (): Canal => {
 	return {
 		nombre: 'log',
-		async enviar(e) {
+		enviar: async (e) => {
 			if (esProd()) {
 				log.info(JSON.stringify({ evento: 'notificación', destino: enmascarar(e.destino), plantilla: e.plantilla }));
 				return;
@@ -51,7 +51,7 @@ export const canalLog = (): Canal => {
 const canalConTransporte = (nombre: 'smtp' | 'sms', transportar: Transporte): Canal => {
 	return {
 		nombre,
-		async enviar(e) {
+		enviar: async (e) => {
 			const { asunto, texto } = renderPlantilla(e.plantilla, e.datos);
 			await transportar({ ...e, asunto, texto });
 			if (!esProd()) log.info(JSON.stringify({ evento: `notificación ${nombre}`, destino: enmascarar(e.destino), plantilla: e.plantilla }));

@@ -40,10 +40,12 @@
 	const detalle = createResource(() => postasApi.detalle(id));
 	const feed = createResource(() => postasApi.listar());
 
-	let posta = $derived(detalle.data);
+	let posta = $derived(detalle.getData());
 	let migas = $derived(posta ? migasDe(posta) : []);
-	let masAutor = $derived(posta && feed.data ? masDelAutor(feed.data, posta) : []);
-	let similares = $derived(posta && feed.data ? parecidas(feed.data, posta) : []);
+	let feedData = $derived(feed.getData());
+	let detalleError = $derived(detalle.getError());
+	let masAutor = $derived(posta && feedData ? masDelAutor(feedData, posta) : []);
+	let similares = $derived(posta && feedData ? parecidas(feedData, posta) : []);
 
 	let conteos = $state<Record<string, number>>({});
 	let mias = $state<string[]>([]);
@@ -106,8 +108,8 @@
 	onDestroy(() => mapa?.remove());
 
 	// Propósito: exige sesión para actuar; sin sesión va a /login con redirect.
-	async function exigirSesion(): Promise<boolean> {
-		if (session.autenticado || !posta) return true;
+	const exigirSesion = async (): Promise<boolean> => {
+		if (session.getAutenticado() || !posta) return true;
 		await goto(redireccionLogin(posta.id));
 		return false;
 	}
@@ -116,7 +118,7 @@
 	// Solo ofrece verbos de la categoría (UI-43); monto solo con `ofrecer`;
 	// verbo inválido (400) se avisa bajo el campo, bloqueo (404) recarga al
 	// estado no disponible.
-	async function toggleAdhesion(tipo: string) {
+	const toggleAdhesion = async (tipo: string) => {
 		if (!posta || !(await exigirSesion())) return;
 		const payload = armarAdhesionPayload(tipo, posta.categoria, undefined, esVerboDeCategoria);
 		if ('error' in payload) {
@@ -148,7 +150,7 @@
 	}
 
 	// Propósito: `mas` abre el verbo extra cuando hay más de 2 (igual que FeedCard).
-	function masVerbos() {
+	const masVerbos = () => {
 		if (!posta) return;
 		const extras = verbosDe(posta.categoria).slice(2);
 		if (extras.length > 0) void toggleAdhesion(extras[0]);
@@ -156,7 +158,7 @@
 	}
 
 	// Propósito: guardar idempotente con sesión.
-	async function guardar() {
+	const guardar = async () => {
 		if (!posta || !(await exigirSesion())) return;
 		try {
 			if (posta.guardada) await postasApi.desguardar(posta.id);
@@ -168,7 +170,7 @@
 	}
 
 	// Propósito: resolver idempotente del autor; ante éxito recarga el detalle.
-	async function resolver() {
+	const resolver = async () => {
 		if (!posta) return;
 		try {
 			await postasApi.resolver(posta.id);
@@ -180,7 +182,7 @@
 	}
 
 	// Propósito: borrar con confirmación modal y vuelta al feed (solo autor).
-	async function borrar() {
+	const borrar = async () => {
 		if (!posta) return;
 		const ok = await confirmDialog
 			.request({
@@ -203,7 +205,7 @@
 	}
 
 	// Propósito: silenciar al autor desde el detalle (no autores); sin sesión va a /login.
-	async function silenciarAutor() {
+	const silenciarAutor = async () => {
 		if (!posta || !(await exigirSesion())) return;
 		try {
 			await worldApi.silenciarA(posta.author_username);
@@ -214,7 +216,7 @@
 	}
 
 	// Propósito: abrir el menú nativo (celular); si no existe, abre la ventana UI-38.
-	async function compartirNativo() {
+	const compartirNativo = async () => {
 		if (!posta) return;
 		const url = urlDeCompartir(posta.id);
 		if (typeof navigator.share === 'function') {
@@ -229,22 +231,22 @@
 	}
 
 	// Propósito: abre el visor recordando el disparador para devolverle el foco.
-	function abrirVisor(origen: HTMLElement | null) {
+	const abrirVisor = (origen: HTMLElement | null) => {
 		visorDisparador = origen;
 		visorFoto = true;
 	}
 
 	// Propósito: cierra el visor y devuelve el foco al disparador.
-	function cerrarVisor() {
+	const cerrarVisor = () => {
 		visorFoto = false;
 		visorDisparador?.focus?.();
 		visorDisparador = null;
 	}
 
 	// Propósito: monta el minimapa de 320×200 centrado en la posta (solo con coords).
-	async function montarMapa() {
+	const montarMapa = async () => {
 		await tick();
-		const p = detalle.data;
+		const p = detalle.getData();
 		if (!p || p.lat === null || p.lng === null || !mapaEl) return;
 		const L = await cargarLeaflet();
 		const m = L.map(mapaEl, { center: [p.lat, p.lng], zoom: 15, scrollWheelZoom: false });
@@ -265,8 +267,8 @@
 
 <main class="mx-auto max-w-7xl px-4 py-6">
 	<EstadoVista
-		cargando={detalle.loading}
-		error={detalle.error && detalle.error.status !== 404 ? (detalle.error.message ?? ERRORES.carga) : null}
+		cargando={detalle.getLoading()}
+		error={detalleError && detalleError.status !== 404 ? (detalleError.message ?? ERRORES.carga) : null}
 		vacio={!posta}
 		tituloVacio="Este papelito ya no está clavado"
 		textoVacio="Capaz se borró, venció o el enlace está mal."

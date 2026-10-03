@@ -12,44 +12,44 @@ export const CLAVE = 'Clave1234!';
 
 const app = createApp();
 
-export interface Resp {
+export type Resp = {
 	status: number;
 	body: unknown;
 	headers: Headers;
-}
+};
 
-function cuerpo(res: Response): Promise<unknown> {
+const cuerpo = (res: Response): Promise<unknown> => {
 	return res.json().catch(() => null);
-}
+};
 
 // Único req(): Origin válido por defecto, JSON parseado sin tirar.
-export async function req(path: string, init: RequestInit = {}): Promise<Resp> {
+export const req = async (path: string, init: RequestInit = {}): Promise<Resp> => {
 	const res = await app.request(path, {
 		...init,
 		headers: { origin: ORIGEN, ...((init.headers as Record<string, string>) ?? {}) }
 	});
 	return { status: res.status, body: await cuerpo(res), headers: res.headers };
-}
+};
 
 // Crudo: como req() pero sin Origin por defecto (para probar exigirOrigen).
-export async function crudo(path: string, init: RequestInit = {}): Promise<Resp> {
+export const crudo = async (path: string, init: RequestInit = {}): Promise<Resp> => {
 	const res = await app.request(path, init);
 	return { status: res.status, body: await cuerpo(res), headers: res.headers };
-}
+};
 
-export function cookieDe(r: { headers: Headers }): string {
+export const cookieDe = (r: { headers: Headers }): string => {
 	return r.headers.get('set-cookie')?.split(';')[0] ?? '';
-}
+};
 
-export function sufijo(): string {
+export const sufijo = (): string => {
 	return Math.random().toString(36).slice(2, 8);
-}
+};
 
 export { _resetRateLimits };
-export async function registrar(
+export const registrar = async (
 	username: string,
 	opts?: { email?: string; password?: string; tipo_cuenta?: string }
-): Promise<{ username: string; email: string; password: string; user_id: string }> {
+): Promise<{ username: string; email: string; password: string; user_id: string }> => {
 	const email = opts?.email ?? `${username}@ejemplo.com`;
 	const password = opts?.password ?? CLAVE;
 	const r = await req('/register', {
@@ -68,18 +68,18 @@ export async function registrar(
 	});
 	if (r.status !== 201) throw new Error(`registrar ${username} → ${r.status}: ${JSON.stringify(r.body)}`);
 	return { username, email, password, user_id: (r.body as { user_id: string }).user_id };
-}
+};
 
-export interface Cliente {
+export type Cliente = {
 	username: string;
 	cookie: string;
 	user_id: string;
 	// Llama con cookie + Origin ya puestos (headers extra los pisan si hace falta).
 	llamar(path: string, init?: RequestInit): Promise<Resp>;
-}
+};
 
 // Loguea y devuelve un cliente con la cookie posta_sid (resetea rate-limit antes).
-export async function loguear(username: string, password: string = CLAVE): Promise<Cliente> {
+export const loguear = async (username: string, password: string = CLAVE): Promise<Cliente> => {
 	_resetRateLimits();
 	const r = await req('/login', {
 		method: 'POST',
@@ -100,13 +100,13 @@ export async function loguear(username: string, password: string = CLAVE): Promi
 			});
 		}
 	};
-}
+};
 
 // Publica una posta como el cliente dado y devuelve su id.
-export async function postaDe(
+export const postaDe = async (
 	cliente: Pick<Cliente, 'llamar'>,
 	opts?: { categoria?: string; titulo?: string; extra?: Record<string, unknown> }
-): Promise<string> {
+): Promise<string> => {
 	const r = await cliente.llamar('/postas', {
 		method: 'POST',
 		headers: { 'content-type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
@@ -118,4 +118,4 @@ export async function postaDe(
 	});
 	if (r.status !== 201) throw new Error(`postaDe → ${r.status}: ${JSON.stringify(r.body)}`);
 	return (r.body as { id: string }).id;
-}
+};

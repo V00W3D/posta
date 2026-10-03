@@ -24,17 +24,17 @@ MAIN OPERATION: GET /postas/:id + session.esAutor; éxito o 404 van al detalle/f
 	let id = $derived(page.params.id ?? '');
 	const detalle = createResource(() => postasApi.detalle(id));
 
-	let posta = $derived(detalle.data as Posta | null);
+	let posta = $derived(detalle.getData() as Posta | null);
 	// Propósito: 404 único — no existe, vencida o sin permiso (sin oráculo).
 	// Con grupo el backend decide: el cliente deja intentar el editor.
 	let sinPermiso = $derived(
-		!detalle.loading && (!posta || (posta && session.autenticado && !puedeEditarEnCliente(posta, session.userId)))
+		!detalle.getLoading() && (!posta || (posta && session.getAutenticado() && !puedeEditarEnCliente(posta, session.getUserId())))
 	);
 
 	// Propósito: sesión primero (para esAutor), después el detalle.
 	onMount(async () => {
 		await session.iniciar();
-		if (!session.autenticado) {
+		if (!session.getAutenticado()) {
 			await goto(`/login?redirect=/postas/${id}/editar`);
 			return;
 		}
@@ -45,7 +45,7 @@ MAIN OPERATION: GET /postas/:id + session.esAutor; éxito o 404 van al detalle/f
 <PostaEditorPagina
 	modo="editar"
 	inicial={posta}
-	cargando={detalle.loading}
+	cargando={detalle.getLoading()}
 	{sinPermiso}
 	borradorKey={null}
 />

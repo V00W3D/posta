@@ -11,8 +11,7 @@ import { eq } from 'drizzle-orm';
 const HAS_DB = Boolean(process.env.TEST_PG_DB);
 const gate = HAS_DB ? test : test.skip;
 
-async function login(path: string, identifier: string, password: string, extra: Record<string, unknown> = {}) {
-	_resetRateLimits();
+const login = async (path: string, identifier: string, password: string, extra: Record<string, unknown> = {}) => {	_resetRateLimits();
 	return req(path, {
 		method: 'POST',
 		headers: { 'content-type': 'application/json' },

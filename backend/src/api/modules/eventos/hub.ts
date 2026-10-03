@@ -3,12 +3,12 @@
 // RESPONSIBILITY: Publicar eventos propios por usuario con buffer para reconnect.
 // MAIN OPERATION: publicar(userId, evento) entrega local + NOTIFY; falla si nada (best-effort).
 
-export interface Evento {
+export type Evento = {
 	tipo: string;
 	datos?: Record<string, unknown>;
 }
 
-interface Guardado extends Evento {
+type Guardado = Evento & {
 	id: number;
 }
 
@@ -23,18 +23,18 @@ const seq = new Map<string, number>();
 let listenArranque = false;
 
 /** Solo tests: limpia el hub en proceso. */
-export function _resetEventos(): void {
+export const _resetEventos = (): void => {
 	buffers.clear();
 	listeners.clear();
 	seq.clear();
 }
 
-export function _bufferDe(userId: string): Guardado[] {
+export const _bufferDe = (userId: string): Guardado[] => {
 	return buffers.get(userId) ?? [];
 }
 
 /** Suscribe un listener a los eventos propios; devuelve desuscribir. Límite 3 por usuario. */
-export function suscribir(userId: string, fn: Listener): () => void {
+export const suscribir = (userId: string, fn: Listener): (() => void) => {
 	let set = listeners.get(userId);
 	if (!set) {
 		set = new Set();
@@ -49,7 +49,7 @@ export function suscribir(userId: string, fn: Listener): () => void {
 }
 
 /** Entrega local a los suscriptos propios (aislamiento por user:<id>). */
-function entregarLocal(userId: string, e: Guardado): void {
+const entregarLocal = (userId: string, e: Guardado): void => {
 	for (const fn of listeners.get(userId) ?? []) {
 		try {
 			fn(e);
@@ -60,7 +60,7 @@ function entregarLocal(userId: string, e: Guardado): void {
 }
 
 /** Asegura el LISTEN de PG una vez por proceso (multi-instancia). Best-effort. */
-async function asegurarListen(): Promise<void> {
+const asegurarListen = async (): Promise<void> => {
 	if (listenArranque) return;
 	listenArranque = true;
 	try {
@@ -97,7 +97,7 @@ async function asegurarListen(): Promise<void> {
  * Publica un evento solo para ese usuario. Guarda en buffer (reconnect por
  * Last-Event-ID), entrega a suscriptos locales y propaga por NOTIFY.
  */
-export async function publicar(userId: string, evento: Evento): Promise<number> {
+export const publicar = async (userId: string, evento: Evento): Promise<number> => {
 	const id = (seq.get(userId) ?? 0) + 1;
 	seq.set(userId, id);
 	const g: Guardado = { ...evento, id };
@@ -118,7 +118,7 @@ export async function publicar(userId: string, evento: Evento): Promise<number> 
 }
 
 /** Lo perdido desde lastId (exclusivo), sin duplicar; lastId inválido → todo el buffer. */
-export function perdidosDesde(userId: string, lastId: string | null): Guardado[] {
+export const perdidosDesde = (userId: string, lastId: string | null): Guardado[] => {
 	const buf = buffers.get(userId) ?? [];
 	if (!lastId) return [...buf];
 	const n = Number(lastId);

@@ -10,8 +10,7 @@ const gate = HAS_DB ? test : test.skip;
 const NUL = '00000000-0000-0000-0000-000000000000';
 const JH = { 'content-type': 'application/json' } as Record<string, string>;
 
-function sinRid(b: unknown): string {
-	const c = JSON.parse(JSON.stringify(b)) as { error?: Record<string, unknown> };
+const sinRid = (b: unknown): string => {	const c = JSON.parse(JSON.stringify(b)) as { error?: Record<string, unknown> };
 	if (c.error) delete c.error.request_id;
 	return JSON.stringify(c);
 }

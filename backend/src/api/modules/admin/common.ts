@@ -29,7 +29,7 @@ export const NuevaCategoriaInput = v.object({
 // Texto único del contrato para rol inválido (lo usan la validación previa y el resguardo post-lookup).
 const ROL_INVALIDO = `Datos inválidos: role vale ${ROL.join(' o ')}`;
 
-async function esUltimoAdmin(id: string): Promise<boolean> {
+const esUltimoAdmin = async (id: string): Promise<boolean> => {
 	const filas = await orm()
 		.select({
 			otros: sql<string>`COUNT(*) FILTER (WHERE ${users.id} <> ${id})`.as('otros'),
@@ -46,17 +46,17 @@ async function esUltimoAdmin(id: string): Promise<boolean> {
 // Lista con buscador (q en username/email, case-insensitive) y filtros rol/estado/tipo.
 // Devuelve tipo_cuenta y deleted; jamás pass_hash/tokens/teléfonos sin verificar
 // (no se seleccionan: vphone/phone quedan fuera a propósito).
-export interface FiltrosAdmin {
+export type FiltrosAdmin = {
 	q?: string;
 	rol?: string;
 	estado?: string;
 	tipo?: string;
 }
-export async function listarUsuarios(
+export const listarUsuarios = async (
 	limit: number,
 	offset: number,
 	filtros: FiltrosAdmin = {}
-): Promise<{ filas: Record<string, unknown>[]; total: string }> {
+): Promise<{ filas: Record<string, unknown>[]; total: string }> => {
 	const conds: ReturnType<typeof eq>[] = [];
 	if (filtros.q?.trim()) {
 		const q = `%${filtros.q.trim().toLowerCase()}%`;
@@ -96,11 +96,11 @@ export async function listarUsuarios(
 
 // Cambia el rol (admin|user); al último admin es 409, y auto-quite también es 409.
 // Propósito: frena dejar el sistema sin admin y que un admin se saque el rol a sí mismo por error.
-export async function cambiarRol(
+export const cambiarRol = async (
 	id: string,
 	roleRaw: string,
 	actorId?: string
-): Promise<Record<string, unknown>> {
+): Promise<Record<string, unknown>> => {
 	const role = roleRaw.trim();
 	if (!(ROL as readonly string[]).includes(role))
 		throw new HTTPException(400, { message: ROL_INVALIDO });
@@ -148,7 +148,7 @@ export async function cambiarRol(
 // Baja lógica por admin; al último admin es 409. Libera la parcela sin mover
 // a nadie, revoca las sesiones (tokens) y oculta perfil/postas/caja.
 // AUTH-12: motivo 'admin' — el login no la restaura sola (solo la voluntaria).
-export async function darDeBaja(id: string): Promise<void> {
+export const darDeBaja = async (id: string): Promise<void> => {
 	if (await esUltimoAdmin(id)) {
 		throw new HTTPException(409, {
 			message: 'no podés borrar al último admin, pasale primero el rol a otro'
@@ -168,7 +168,7 @@ export async function darDeBaja(id: string): Promise<void> {
 
 // Restaura una baja lógica (mínimo ADM-01: no existía restaurar).
 // Propósito: vuelve deleted=false y la parcela reservada a ocupada.
-export async function restaurar(id: string): Promise<Record<string, unknown>> {
+export const restaurar = async (id: string): Promise<Record<string, unknown>> => {
 	const devueltas = await orm()
 		.update(users)
 		.set({ deleted: false, deletedAt: null, bajaMotivo: null })
@@ -196,26 +196,26 @@ export async function restaurar(id: string): Promise<Record<string, unknown>> {
 	return filas[0] as Record<string, unknown>;
 }
 
-export interface ObjetoAuditado {
+export type ObjetoAuditado = {
 	tipo?: string | null;
 	id?: string | null;
 }
 
 type T = Omit<Db, 'transaction'> | Db;
-function db(externa?: T): T {
+const db = (externa?: T): T => {
 	return (externa ?? orm()) as T;
 }
 
 // Propósito: deja constancia inalterable de una acción admin. Si la
 // inserción falla, lo lleva al log sin romper la acción principal.
-export async function auditar(
+export const auditar = async (
 	actorId: string | null,
 	accion: string,
 	objeto?: ObjetoAuditado,
 	detalle?: Record<string, unknown> | null,
 	ip?: string | null,
 	externa?: T
-): Promise<void> {
+): Promise<void> => {
 	try {
 		await db(externa)
 			.insert(auditoria)
@@ -233,7 +233,7 @@ export async function auditar(
 }
 
 // Propósito: purga registros con más de 1 año (retención mínima MOD-03).
-export async function limpiarAuditoria(externa?: T): Promise<number> {
+export const limpiarAuditoria = async (externa?: T): Promise<number> => {
 	const d = db(externa);
 	const filas = await d
 		.delete(auditoria)
@@ -242,7 +242,7 @@ export async function limpiarAuditoria(externa?: T): Promise<number> {
 	return filas.length;
 }
 
-export interface NuevaCategoria {
+export type NuevaCategoria = {
 	slug: string;
 	label_es: string;
 	label_en?: string;
@@ -252,7 +252,7 @@ export interface NuevaCategoria {
 
 // Da de alta una categoría activa; slug único (minúsculas, sin espacios).
 // Propósito: el admin agrega sin tocar catálogos por SQL ni migraciones.
-export async function crearCategoria(raw: NuevaCategoria): Promise<Record<string, unknown>> {
+export const crearCategoria = async (raw: NuevaCategoria): Promise<Record<string, unknown>> => {
 	const slug = raw.slug.trim().toLowerCase();
 	if (!new RegExp(`^[a-z0-9_]{${CATEGORIA_LIMITS.slug.min},${CATEGORIA_LIMITS.slug.max}}$`).test(slug))
 		throw new HTTPException(400, { message: 'Datos inválidos: slug vale [a-z0-9_] de 2 a 40' });
@@ -278,7 +278,7 @@ export async function crearCategoria(raw: NuevaCategoria): Promise<Record<string
 
 // Desactiva sin borrar: deja de ofrecerse en el alta pero sus postas siguen visibles.
 // Propósito: una categoría con postas no se elimina (POST-05).
-export async function desactivarCategoria(slug: string): Promise<Record<string, unknown>> {
+export const desactivarCategoria = async (slug: string): Promise<Record<string, unknown>> => {
 	const filas = await orm()
 		.update(categorias)
 		.set({ active: false })
@@ -299,13 +299,13 @@ export const ACCIONES_MOD = [
 
 export type AccionMod = (typeof ACCIONES_MOD)[number];
 
-export function esAccionMod(a: unknown): a is AccionMod {
+export const esAccionMod = (a: unknown): a is AccionMod => {
 	return typeof a === 'string' && (ACCIONES_MOD as readonly string[]).includes(a);
 }
 
 // Dueño del objeto: a quién afecta la acción (posta su autor, perfil el
 // propio usuario, grupo su creador, mensaje su autor). Ausente es null.
-async function duenoDe(objetoTipo: ObjetoReporte, objetoId: string): Promise<string | null> {
+const duenoDe = async (objetoTipo: ObjetoReporte, objetoId: string): Promise<string | null> => {
 	if (objetoTipo === 'posta') {
 		const f = await orm().select({ a: postas.authorId }).from(postas).where(eq(postas.id, objetoId)).limit(1);
 		return f[0]?.a ?? null;
@@ -325,7 +325,7 @@ async function duenoDe(objetoTipo: ObjetoReporte, objetoId: string): Promise<str
 // La cola agrupa reportes pendientes por objeto: contenido, motivos, cantidad
 // y autor con su historial (reportes previos contra él y suspensiones).
 // Propósito: el admin decide con contexto en una sola llamada.
-export async function cola(): Promise<Record<string, unknown>[]> {
+export const cola = async (): Promise<Record<string, unknown>[]> => {
 	const filas = await orm()
 		.select({
 			objetoTipo: reportes.objetoTipo,
@@ -379,14 +379,14 @@ export async function cola(): Promise<Record<string, unknown>[]> {
 // quién, cuándo y qué. Si falla, nada se cerró (transacción única).
 // Advertir y suspender notifican al afectado (SOC-06 tipo moderacion).
 // Un admin no actúa sobre sí mismo ni sobre otro admin (403).
-export async function actuar(
+export const actuar = async (
 	adminId: string,
 	ip: string,
 	objetoTipo: ObjetoReporte,
 	objetoId: string,
 	accion: AccionMod,
 	opts?: { motivo?: string; dias?: number }
-): Promise<Record<string, unknown>> {
+): Promise<Record<string, unknown>> => {
 	const dueno = await duenoDe(objetoTipo, objetoId);
 	if (!dueno) throw new HTTPException(404, { message: 'No encontrado' });
 	if (dueno === adminId) throw new HTTPException(403, { message: 'Prohibido' });
@@ -469,7 +469,7 @@ export async function actuar(
 }
 
 // Levanta una suspensión antes del plazo (restaurar también lo hace).
-export async function levantarSuspension(adminId: string, ip: string, userId: string): Promise<Record<string, unknown>> {
+export const levantarSuspension = async (adminId: string, ip: string, userId: string): Promise<Record<string, unknown>> => {
 	if (userId === adminId) throw new HTTPException(403, { message: 'Prohibido' });
 	const devueltas = await orm()
 		.update(users)
@@ -482,7 +482,7 @@ export async function levantarSuspension(adminId: string, ip: string, userId: st
 }
 
 // ¿Suspensión vigente? null = puede pasar; el hasta = bloqueado.
-export function suspensionVigente(hasta: Date | string | null): Date | null {
+export const suspensionVigente = (hasta: Date | string | null): Date | null => {
 	if (!hasta) return null;
 	const h = hasta instanceof Date ? hasta : new Date(hasta);
 	if (Number.isNaN(h.getTime()) || h.getTime() <= Date.now()) return null;

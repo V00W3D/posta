@@ -9,14 +9,14 @@
 	 */
 	import IlustracionVacio from '$lib/design-system/primitives/IlustracionVacio.svelte';
 
-	interface Props {
+	type Props = {
 		/** Título del estado vacío. */
 		title?: string;
 		/** Bajada explicativa. */
 		subtitle?: string;
 		/** Ilustración DIS-18 a mostrar. */
 		ilustracion?: 'ciudad' | 'papelitos' | 'buzon' | 'campana' | 'marcador' | 'candado';
-	}
+	};
 
 	let { title = 'Todavía no hay postas', subtitle = 'Sé el primero en publicar algo en tu zona.', ilustracion = 'papelitos' }: Props = $props();
 </script>

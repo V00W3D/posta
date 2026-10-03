@@ -18,10 +18,10 @@
 	import PostaCharlaEncuentro from '$lib/features/postas/PostaCharlaEncuentro.svelte';
 	import PostaCharlaMensaje from '$lib/features/postas/PostaCharlaMensaje.svelte';
 
-	interface Props {
+	type Props = {
 		posta: Posta;
 		onchange?: () => void;
-	}
+	};
 
 	let { posta, onchange }: Props = $props();
 
@@ -47,13 +47,13 @@
 	let reportarRef = $state<{ abrir: () => void } | null>(null);
 
 	/** Mensaje nuevo desde el encuentro/precio: se suma y se actualizan detecciones. */
-	function alRecibirMensaje(m: PostaMensaje, d: Deteccion[]) {
+	const alRecibirMensaje = (m: PostaMensaje, d: Deteccion[]) => {
 		mensajes = [...mensajes, m];
 		detecciones = d;
 	}
 
 	// Propósito: refresca el feed sin pisar el input; decide si hubo error de carga.
-	async function refrescar() {
+	const refrescar = async () => {
 		try {
 			mensajes = await mensajesApi.listar(posta.id, PAGE, 0);
 			hayMas = mensajes.length >= PAGE;
@@ -67,7 +67,7 @@
 	}
 
 	// Propósito: carga los anteriores (hacia atrás) anteponiéndolos al feed.
-	async function cargarAnteriores() {
+	const cargarAnteriores = async () => {
 		try {
 			const prev = await mensajesApi.listar(posta.id, PAGE, mensajes.length);
 			if (prev.length === 0) {
@@ -82,7 +82,7 @@
 	}
 
 	// Propósito: edita el propio mensaje en ventana; si falla, error inline.
-	async function guardarEdicion(m: PostaMensaje, cuerpo: string) {
+	const guardarEdicion = async (m: PostaMensaje, cuerpo: string) => {
 		const c = cuerpo.trim();
 		if (!c) return;
 		try {
@@ -95,7 +95,7 @@
 	}
 
 	// Propósito: borra el propio mensaje con confirmación (ajeno → 403 del backend).
-	async function borrar(m: PostaMensaje) {
+	const borrar = async (m: PostaMensaje) => {
 		let ok = false;
 		try {
 			ok = await confirmDialog.request({
@@ -118,7 +118,7 @@
 
 	// Propósito: envío optimista — el mensaje aparece de inmediato y si falla
 	// queda marcado "enviando" con reintento, sin perder lo escrito.
-	async function enviar() {
+	const enviar = async () => {
 		const cuerpo = texto.trim();
 		if (!cuerpo || enviando || posta.resolved) return;
 		enviando = true;
@@ -126,7 +126,7 @@
 		const optimista: PostaMensaje = {
 			id: `tmp-${Date.now()}`,
 			posta_id: posta.id,
-			author_id: session.autenticado ? (session.userId ?? 'yo') : 'yo',
+			author_id: session.getAutenticado() ? (session.getUserId() ?? 'yo') : 'yo',
 			cuerpo,
 			created_at: new Date().toISOString(),
 			editado: false,
@@ -156,7 +156,7 @@
 	}
 
 	// Propósito: reintenta un mensaje que quedó en "fallo" sin duplicar el feed.
-	async function reintentar(id: string) {
+	const reintentar = async (id: string) => {
 		const m = mensajes.find((x) => x.id === id);
 		if (!m || enviando) return;
 		mensajes = mensajes.filter((x) => x.id !== id);
@@ -165,7 +165,7 @@
 	}
 
 	// Propósito: el campo crece con el texto (máx. 5 renglones) y avisa el resto.
-	function ajustarCampo() {
+	const ajustarCampo = () => {
 		if (!campo) return;
 		campo.style.height = 'auto';
 		const max = 5 * 24;
@@ -211,7 +211,7 @@
 		</p>
 	{/if}
 
-	{#if !session.autenticado}
+	{#if !session.getAutenticado()}
 		<p class="mt-3 text-body text-ink-700">
 			Tenés que <a href="/login" class="text-brand hover:underline">entrar</a> para participar en la charla.
 		</p>

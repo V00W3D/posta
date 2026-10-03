@@ -9,14 +9,14 @@ import { TINTA_BASE } from '$lib/features/postas/papel';
 export const MANZANA = 450;
 
 /** Hash determinista por coordenada entera → [0,1). */
-export function hash2(x: number, y: number): number {
+export const hash2 = (x: number, y: number): number => {
 	let h = (x * 374761393 + y * 668265263) | 0;
 	h = Math.imul(h ^ (h >>> 13), 1274126177);
 	return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
 }
 
 /** Ancho/alto interior de la manzana (varía con hash, determinista). */
-export function manzanaCaja(mx: number, my: number): { w: number; h: number; dx: number; dy: number } {
+export const manzanaCaja = (mx: number, my: number): { w: number; h: number; dx: number; dy: number } => {
 	const h1 = hash2(mx, my);
 	const h2 = hash2(my, mx * 3 + 7);
 	const w = 270 + Math.floor(h1 * 97); // 270–367
@@ -31,12 +31,12 @@ export const ISO_TH = 65;
 export const ISO_ZH = 24;
 
 /** Mundo → pantalla (relativo al origen, sin cámara). */
-export function isoProyecta(wx: number, wy: number, wz = 0): { x: number; y: number } {
+export const isoProyecta = (wx: number, wy: number, wz = 0): { x: number; y: number } => {
 	return { x: ((wx - wy) * ISO_TW) / 2, y: ((wx + wy) * ISO_TH) / 2 - wz * ISO_ZH };
 }
 
 /** Pantalla (relativa al origen) → mundo. Inversa exacta de isoProyecta. */
-export function isoInversa(sx: number, sy: number, wz = 0): { x: number; y: number } {
+export const isoInversa = (sx: number, sy: number, wz = 0): { x: number; y: number } => {
 	const syc = sy + wz * ISO_ZH;
 	return { x: syc / ISO_TH + sx / ISO_TW, y: syc / ISO_TH - sx / ISO_TW };
 }

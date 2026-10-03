@@ -7,8 +7,7 @@ import { registrar, loguear, postaDe, sufijo, HAS_DB } from './helpers.ts';
 
 const gate = HAS_DB ? test : test.skip;
 
-function sinSecretos(v: unknown): boolean {
-	if (Array.isArray(v)) return v.every(sinSecretos);
+const sinSecretos = (v: unknown): boolean => {	if (Array.isArray(v)) return v.every(sinSecretos);
 	if (v && typeof v === 'object') {
 		for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
 			if (/(pass_hash|token_hash|^pass$|token)/i.test(k)) return false;

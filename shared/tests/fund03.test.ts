@@ -14,7 +14,9 @@ import {
 	chequearSinExtras,
 	aErrorValidacion,
 	mensajeDe,
-	ErrorCampo
+	errorCampo,
+	esErrorCampo,
+	type ErrorCampo
 } from '../src/esquemas.ts';
 import { errorValidacion } from '../src/errores.ts';
 import {
@@ -39,7 +41,7 @@ describe('CA-FUND-03-02 · mismo valor inválido, mismo mensaje en cliente y ser
 		expect(r.success).toBe(false);
 		if (!r.success) {
 			const campo = (r.issues[0]?.path ?? []).map((s) => String(s.key ?? '')).filter(Boolean).join('.');
-			const servidor = new ErrorCampo(campo || 'username', r.issues[0]?.message ?? '');
+			const servidor = errorCampo(campo || 'username', r.issues[0]?.message ?? '');
 			expect(aErrorValidacion(servidor)).toEqual({
 				code: 'VALIDATION',
 				field: 'username',
@@ -55,7 +57,7 @@ describe('CA-FUND-03-02 · mismo valor inválido, mismo mensaje en cliente y ser
 			chequearBio(larga);
 			throw new Error('no falló');
 		} catch (e) {
-			expect(e).toBeInstanceOf(ErrorCampo);
+			expect(esErrorCampo(e)).toBe(true);
 			expect((e as ErrorCampo).message).toBe(cliente as string);
 			expect(aErrorValidacion(e as ErrorCampo).code).toBe('VALIDATION');
 		}
@@ -98,7 +100,7 @@ describe('CA-FUND-03-02 · mismo valor inválido, mismo mensaje en cliente y ser
 	});
 	test('forma {code, field, message}: fábrica y conversión', () => {
 		expect(errorValidacion('bio', 'x')).toEqual({ code: 'VALIDATION', field: 'bio', message: 'x' });
-		expect(aErrorValidacion(new ErrorCampo('clave', 'm'))).toEqual({
+		expect(aErrorValidacion(errorCampo('clave', 'm'))).toEqual({
 			code: 'VALIDATION',
 			field: 'clave',
 			message: 'm'
@@ -113,8 +115,7 @@ describe('CA-FUND-03-01 · ningún límite fuera de shared (barrido del repo)', 
 	const RAIZ = import.meta.dir + '/../../';
 	const DIRS = ['backend/src', 'frontend/src'];
 
-	async function archivos(): Promise<string[]> {
-		const lista: string[] = [];
+	const archivos = async (): Promise<string[]> => {		const lista: string[] = [];
 		for (const d of DIRS) {
 			const glob = new Bun.Glob('**/*.ts');
 			for await (const f of glob.scan({ cwd: RAIZ + d, absolute: true })) {

@@ -40,7 +40,7 @@ export type Moneda = (typeof MONEDAS)[number];
  * `data.key === 'precio'` y `data.key === 'moneda'`. Tolerante: sin
  * moneda (ventas viejas) devuelve solo precio; sin precio devuelve null.
  */
-export function precioMoneda(items: PostaItem[]): { precio: string; moneda: string | null } | null {
+export const precioMoneda = (items: PostaItem[]): { precio: string; moneda: string | null } | null => {
 	const valor = (key: string): string | null => {
 		for (const it of items) {
 			if (it.kind !== 'attribute') continue;
@@ -57,12 +57,12 @@ export function precioMoneda(items: PostaItem[]): { precio: string; moneda: stri
 }
 
 /** Formatea "ARS 15.000": sin moneda (ventas viejas) devuelve solo el precio. */
-export function formatearPrecio(precio: string, moneda: string | null): string {
+export const formatearPrecio = (precio: string, moneda: string | null): string => {
 	return moneda ? `${moneda} ${precio}` : precio;
 }
 
 /** true si la categoría es la de venta. */
-export function esVenta(categoria: string): boolean {
+export const esVenta = (categoria: string): boolean => {
 	return categoria === VENTA_SLUG;
 }
 
@@ -71,7 +71,7 @@ export function esVenta(categoria: string): boolean {
  * obligatoria, zona escrita o punto con coords, y renglones precio+moneda
  * con moneda del catálogo. Mensaje o null.
  */
-export function validarVenta(s: PostaFormState): string | null {
+export const validarVenta = (s: PostaFormState): string | null => {
 	if (!esVenta(s.categoria)) return null;
 	if (!(s.foto ?? '').trim()) return 'La venta pide foto: pegá la URL de la imagen';
 	const zona = s.zona.trim();
@@ -92,21 +92,21 @@ export function validarVenta(s: PostaFormState): string | null {
 // El frontend NO hardcodea la lista: se carga una vez y se guarda en
 // stores/categorias. `slug` es la clave estable de negocio que viaja
 // en Posta.categoria / PostaInput.categoria.
-export interface Categoria {
+export type Categoria = {
 	slug: string;
 	label_es: string;
 	accent_hex: string;
-}
+};
 
 export type PostaItemKind = 'attribute' | 'url' | 'image' | 'date' | 'location';
 
 /** Un item estructurado del detalle (GET /postas/:id → `items`). */
-export interface PostaItem {
+export type PostaItem = {
 	kind: PostaItemKind;
 	label: string;
 	data: Record<string, unknown>;
 	position: number;
-}
+};
 
 /** Estilo visual del papelito (columna `estilo` del backend, JSONB con defaults). */
 export type PostaBorde = 'recto' | 'spikes' | 'waves' | 'torn';
@@ -114,13 +114,13 @@ export type PostaTextura = 'papel' | 'kraft' | 'cuadriculado';
 export type PostaFuente = 'display' | 'texto' | 'mono';
 export type PostaTinta = 'auto' | 'marfil' | 'arena' | 'celeste' | 'menta' | 'rosa' | 'lila';
 
-export interface PostaEstilo {
+export type PostaEstilo = {
 	borde: PostaBorde;
 	intensidad: 1 | 2 | 3;
 	textura: PostaTextura;
 	fuente: PostaFuente;
 	tinta: PostaTinta;
-}
+};
 
 /** Defaults del estilo: los mismos que normaliza el backend. */
 export const ESTILO_DEFAULT: PostaEstilo = {
@@ -164,7 +164,7 @@ export const TINTAS: { value: PostaTinta; label: string }[] = [
  * Normaliza el estilo que llega de la API (tolerante: postas viejas traen
  * `{}` o claves rotas). Nunca tira: lo desconocido cae al default.
  */
-export function normalizarEstilo(raw: unknown): PostaEstilo {
+export const normalizarEstilo = (raw: unknown): PostaEstilo => {
 	const o = (raw ?? {}) as Record<string, unknown>;
 	const borde: PostaBorde = ['recto', 'spikes', 'waves', 'torn'].includes(o['borde'] as string)
 		? (o['borde'] as PostaBorde)
@@ -204,25 +204,25 @@ export {
 } from 'posta-shared';
 
 /** Verbo de resolución por categoría (etiqueta del botón del autor). */
-export function verboResolver(categoria: string): string {
+export const verboResolver = (categoria: string): string => {
 	if (categoria === 'objetos_perdidos') return 'Recuperado';
 	if (categoria === 'alerta_reporte') return 'Ya pasó';
 	return 'Resuelta';
 }
 
 /** true si vence dentro de 3 días (no resuelta, con expires_at). */
-export function porVencer(p: { resolved: boolean; expires_at: string | null }): boolean {
+export const porVencer = (p: { resolved: boolean; expires_at: string | null }): boolean => {
 	if (p.resolved || !p.expires_at) return false;
 	const ms = Date.parse(p.expires_at) - Date.now();
 	return ms > 0 && ms <= 3 * 24 * 3600 * 1000;
 }
-export interface UltimoMensaje {
+export type UltimoMensaje = {
 	author_username: string;
 	cuerpo: string;
 	created_at: string;
-}
+};
 
-export interface Posta {
+export type Posta = {
 	id: string;
 	author_id: string;
 	author_username: string;
@@ -283,12 +283,12 @@ export interface Posta {
 	mis_adhesiones?: string[];
 	/** Tipo de cuenta del autor (feed y perfil la traen). */
 	tipo_cuenta?: 'persona' | 'empresa' | string | null;
-}
+};
 
 /** Mensaje resumido del preview del feed (máx 2, asc). */
 
 /** Un renglón de la plantilla de una categoría (GET /plantillas/:categoria). */
-export interface PlantillaItem {
+export type PlantillaItem = {
 	/** Kind: location, date, url, image o attribute. */
 	kind: string;
 	/** Clave de negocio del renglón (ej. `precio`). */
@@ -299,30 +299,30 @@ export interface PlantillaItem {
 	required: boolean;
 	/** Pista corta para el vecino, o null. */
 	hint: string | null;
-}
+};
 
 /** Esquema de items de una categoría (`esquema` de GET /plantillas/:categoria). */
-export interface Plantilla {
+export type Plantilla = {
 	categoria: string;
 	esquema: PlantillaItem[];
-}
+};
 
 /** Un item estructurado del alta: kind más payload libre. */
-export interface PostaItemInput {
+export type PostaItemInput = {
 	kind: string;
 	label?: string;
 	data: Record<string, unknown>;
-}
+};
 
 /** Zona del catálogo de GET /zonas: `code` es la clave corta de negocio. */
-export interface Zona {
+export type Zona = {
 	code: string;
 	name: string;
 	/** País ISO-2 de la zona (ej. `AR`). */
 	country: string;
-}
+};
 
-export interface PostaInput {
+export type PostaInput = {
 	/** Slug de categoría del catálogo de /categorias. */
 	categoria: string;
 	titulo: string;
@@ -343,10 +343,10 @@ export interface PostaInput {
 	disponible?: boolean;
 	/** Estilo visual del papelito (borde/intensidad/textura/fuente). */
 	estilo?: PostaEstilo;
-}
+};
 
 /** Estado crudo del form, ya con nombres de la API. */
-export interface PostaFormState {
+export type PostaFormState = {
 	categoria: string;
 	titulo: string;
 	cuerpo: string;
@@ -366,7 +366,7 @@ export interface PostaFormState {
 	extras: Record<string, string>;
 	/** Estilo visual elegido en la sección Estilo. */
 	estilo: PostaEstilo;
-}
+};
 
 /**
  * Mapea el estado del form al payload de API: trimmea y omite vacíos,
@@ -375,7 +375,7 @@ export interface PostaFormState {
  * @param s - Estado crudo del form.
  * @param esquema - Renglones de la plantilla vigente (para armar `items`).
  */
-export function toPostaInput(s: PostaFormState, esquema: PlantillaItem[] = []): PostaInput {
+export const toPostaInput = (s: PostaFormState, esquema: PlantillaItem[] = []): PostaInput => {
 	const input: PostaInput = {
 		categoria: s.categoria,
 		titulo: s.titulo.trim(),
@@ -410,7 +410,7 @@ export function toPostaInput(s: PostaFormState, esquema: PlantillaItem[] = []): 
  * location → `{key, lat, lng}` del punto elegido en el mapa. Omite renglones
  * vacíos (el `required` se valida en el form y en el backend).
  */
-export function armarItems(s: PostaFormState, esquema: PlantillaItem[]): PostaItemInput[] {
+export const armarItems = (s: PostaFormState, esquema: PlantillaItem[]): PostaItemInput[] => {
 	const items: PostaItemInput[] = [];
 	for (const r of esquema) {
 		if (r.kind === 'location') {
@@ -440,7 +440,7 @@ export function armarItems(s: PostaFormState, esquema: PlantillaItem[]): PostaIt
  * Valida los renglones requeridos de la plantilla (mismo mensaje que el
  * backend: `falta item {kind} ({key})`). Devuelve el mensaje o null.
  */
-export function validarPlantilla(s: PostaFormState, esquema: PlantillaItem[]): string | null {
+export const validarPlantilla = (s: PostaFormState, esquema: PlantillaItem[]): string | null => {
 	for (const r of esquema.filter((x) => x.required)) {
 		if (r.kind === 'location') {
 			if (s.lat === null || s.lng === null) return `falta item ${r.kind} (${r.key})`;
@@ -452,7 +452,7 @@ export function validarPlantilla(s: PostaFormState, esquema: PlantillaItem[]): s
 }
 
 /** Resultado de verificación de zona para un punto geográfico. */
-export interface VerificarZonaResult {
+export type VerificarZonaResult = {
 	/** `true` si el punto cae dentro de una zona publicada. */
 	dentro: boolean;
 	/** Nombre de la zona que contiene el punto, o `null` si está fuera. */
@@ -461,10 +461,10 @@ export interface VerificarZonaResult {
 	code?: string | null;
 	/** País ISO-2 de la zona, o `null` si está fuera. */
 	country?: string | null;
-}
+};
 
 /** Mensaje del chat tal como lo devuelve GET /postas/:id/mensajes. */
-export interface PostaMensaje {
+export type PostaMensaje = {
 	id: string;
 	author_id: string;
 	cuerpo: string;
@@ -475,19 +475,19 @@ export interface PostaMensaje {
 	pendiente?: boolean;
 	/** Solo cliente: el envío falló y ofrece reintento. */
 	fallo?: boolean;
-}
+};
 
 /** Propuesta del lector: qué vio, resumen y acción sugerida (no ejecuta nada). */
-export interface Deteccion {
+export type Deteccion = {
 	tipo: string;
 	resumen: string;
 	accion: string;
-}
+};
 
 /** Respuesta de POST /postas/:id/mensajes: mensaje guardado + detecciones. */
-export interface CrearMensajeOutput {
+export type CrearMensajeOutput = {
 	mensaje: PostaMensaje;
 	detecciones: Deteccion[];
-}
+};
 
 /** Límites del chat: fuente única en posta-shared (los usa validarPlantilla). */

@@ -9,8 +9,7 @@ const j = (b: unknown) => JSON.stringify(b);
 const post = (path: string, body: unknown) =>
 	req(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: j(body) });
 
-function espiarToken(): { tokens: string[]; soltar: () => void } {
-	const tokens: string[] = [];
+const espiarToken = (): { tokens: string[]; soltar: () => void } => {	const tokens: string[] = [];
 	const orig = process.stdout.write.bind(process.stdout);
 	process.stdout.write = ((chunk: unknown, ...resto: unknown[]) => {
 		try {
@@ -24,8 +23,7 @@ function espiarToken(): { tokens: string[]; soltar: () => void } {
 	return { tokens, soltar: () => (process.stdout.write = orig) };
 }
 
-async function pedirToken(email: string): Promise<string> {
-	_resetRateLimits();
+const pedirToken = async (email: string): Promise<string> => {	_resetRateLimits();
 	const espia = espiarToken();
 	try {
 		await post('/account-recovery', { email });

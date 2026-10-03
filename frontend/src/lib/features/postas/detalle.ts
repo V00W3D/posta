@@ -6,20 +6,20 @@
 import type { Posta } from '$lib/domain/posta';
 
 /** Miga del detalle: Feed › Categoría › Título (título recortado a 40). */
-export function migasDe(p: Pick<Posta, 'categoria' | 'titulo'>): string[] {
+export const migasDe = (p: Pick<Posta, 'categoria' | 'titulo'>): string[] => {
 	const t = p.titulo.length > 40 ? `${p.titulo.slice(0, 40)}…` : p.titulo;
 	return ['Feed', p.categoria, t];
 }
 
 /** Hasta 3 del mismo autor (excluye la actual), ordenadas por fecha. */
-export function masDelAutor(todas: Posta[], actual: Posta): Posta[] {
+export const masDelAutor = (todas: Posta[], actual: Posta): Posta[] => {
 	return todas
 		.filter((p) => p.author_id === actual.author_id && p.id !== actual.id)
 		.slice(0, 3);
 }
 
 /** Hasta 3 parecidas: misma categoría y zona, de otro autor, excluye la actual. */
-export function parecidas(todas: Posta[], actual: Posta): Posta[] {
+export const parecidas = (todas: Posta[], actual: Posta): Posta[] => {
 	return todas
 		.filter(
 			(p) =>
@@ -31,26 +31,26 @@ export function parecidas(todas: Posta[], actual: Posta): Posta[] {
 }
 
 /** Destino de login para una acción sin sesión desde el detalle. */
-export function redireccionLogin(id: string): string {
+export const redireccionLogin = (id: string): string => {
 	return `/login?redirect=${encodeURIComponent(`/postas/${id}`)}`;
 }
 
 /** Filas de la sección Adhesiones (UI-43): solo los verbos de la categoría, con su conteo. */
-export function filasAdhesion(
+export const filasAdhesion = (
 	categoria: string,
 	conteos: Record<string, number>,
 	verbos: (categoria: string) => readonly string[]
-): Array<{ tipo: string; conteo: number }> {
+): Array<{ tipo: string; conteo: number }> => {
 	return verbos(categoria).map((tipo) => ({ tipo, conteo: conteos[tipo] ?? 0 }));
 }
 
 /** Arma el payload de adhesión: verbo válido de la categoría; monto solo con `ofrecer`. */
-export function armarAdhesionPayload(
+export const armarAdhesionPayload = (
 	tipo: string,
 	categoria: string,
 	monto: string | undefined,
 	esVerbo: (categoria: string, tipo: string) => boolean
-): { tipo: string; monto?: string } | { error: string } {
+): { tipo: string; monto?: string } | { error: string } => {
 	if (!esVerbo(categoria, tipo)) return { error: `«${tipo}» no vale para esta posta` };
 	const m = (monto ?? '').trim();
 	if (tipo !== 'ofrecer' && m) return { error: 'El monto solo vale con ofrecer' };

@@ -8,8 +8,7 @@ import { HAS_DB, loguear, registrar, req, sufijo } from './helpers.ts';
 
 const hayDb = HAS_DB ? describe : describe.skip;
 
-async function grupoDe(username: string, slug: string) {
-	const c = await loguear(username);
+const grupoDe = async (username: string, slug: string) => {	const c = await loguear(username);
 	const r = await c.llamar('/grupos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug, nombre: `Grupo ${slug}` }) });
 	if (r.status !== 201) throw new Error(`crear grupo → ${r.status}: ${JSON.stringify(r.body)}`);
 	return c;

@@ -10,9 +10,9 @@ import { session } from '$lib/stores/session.svelte';
 import { toast } from '$lib/stores/toast.svelte';
 import Button from '$lib/design-system/primitives/Button.svelte';
 
-interface Props {
+type Props = {
 	username: string;
-}
+};
 
 let { username }: Props = $props();
 
@@ -22,13 +22,13 @@ let cargando = $state(true);
 let enviando = $state(false);
 
 let esPropio = $derived(
-	session.autenticado && session.username.toLowerCase() === username.toLowerCase()
+	session.getAutenticado() && session.getUsername().toLowerCase() === username.toLowerCase()
 );
 
 // Propósito: el estado sale de mis listas; sin sesión o perfil propio no se muestra.
 // Si falla, se asume no bloqueado y cada acción reintenta.
-async function cargar() {
-	if (!session.autenticado || esPropio) {
+const cargar = async () => {
+	if (!session.getAutenticado() || esPropio) {
 		cargando = false;
 		return;
 	}
@@ -46,7 +46,7 @@ async function cargar() {
 	}
 }
 
-async function alternarBloqueo() {
+const alternarBloqueo = async () => {
 	if (enviando) return;
 	enviando = true;
 	try {
@@ -64,7 +64,7 @@ async function alternarBloqueo() {
 	}
 }
 
-async function alternarSilencio() {
+const alternarSilencio = async () => {
 	if (enviando) return;
 	enviando = true;
 	try {
@@ -85,7 +85,7 @@ async function alternarSilencio() {
 onMount(() => void cargar());
 </script>
 
-{#if session.autenticado && !esPropio && !cargando}
+{#if session.getAutenticado() && !esPropio && !cargando}
 	<div class="flex flex-wrap gap-2">
 		<Button variant="ghost" disabled={enviando} onclick={alternarBloqueo}>
 			{enviando ? 'Guardando…' : bloqueado ? 'Desbloquear' : 'Bloquear'}

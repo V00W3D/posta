@@ -14,14 +14,14 @@
 
 	import type { IconoMarca } from '$lib/features/carpeta/contenido/tipos';
 
-	interface Props {
+	type Props = {
 		/** Ícono a renderizar. */
 		icono: IconoMarca;
 		/** Nombre para aria-label. */
 		nombre: string;
 		/** Tamaño en px. */
 		size?: number;
-	}
+	};
 
 	let { icono, nombre, size = 20 }: Props = $props();
 

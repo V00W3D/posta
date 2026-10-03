@@ -71,15 +71,15 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 	});
 
 	// Propósito: cambia filtros/orden preservando el resto de la URL.
-	function irFeed(parche: Record<string, string | undefined>) {
+	const irFeed = (parche: Record<string, string | undefined>) => {
 		void goto(buildFeedQuery(page.url.searchParams, parche));
 	}
 
-	function limpiarFiltros() {
+	const limpiarFiltros = () => {
 		irFeed({ cat: undefined, zona: undefined, q: undefined });
 	}
 
-	function toggleCat(slug: string) {
+	const toggleCat = (slug: string) => {
 		const set = new Set(fq.cats);
 		if (set.has(slug)) set.delete(slug);
 		else set.add(slug);
@@ -89,7 +89,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 
 	// Propósito: trae un lote del feed global y lo acumula; hay más mientras
 	// el lote venga lleno (el backend no devuelve total en el body).
-	async function cargarFeed(desdeCero = false) {
+	const cargarFeed = async (desdeCero = false) => {
 		const offset = desdeCero ? 0 : feed.length;
 		if (desdeCero) {
 			cargando = true;
@@ -124,7 +124,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 
 	// Propósito: píldora "↑ N postas nuevas" sin mover la lista; al tocarla
 	// se anteponen. Falla si: el intervalo sigue con la pestaña oculta.
-	async function revisarNuevas() {
+	const revisarNuevas = async () => {
 		if (document.hidden || cargando || !ultimoId) return;
 		try {
 			const lote = await worldApi.feed(5, 0, {
@@ -141,7 +141,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 		}
 	}
 
-	function verNuevas() {
+	const verNuevas = () => {
 		feed = [...nuevas, ...feed];
 		ultimoId = nuevas[0]?.id ?? ultimoId;
 		nuevas = [];
@@ -149,7 +149,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 	}
 
 	// Propósito: tras guardar/desguardar se refleja el toggle sin perder scroll.
-	function trasGuardar(id: string) {
+	const trasGuardar = (id: string) => {
 		feed = feed.map((p) =>
 			p.id === id
 				? { ...p, guardada: !p.guardada, n_guardados: Math.max(0, (p.n_guardados ?? 0) + (p.guardada ? -1 : 1)) }
@@ -157,15 +157,15 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 		);
 	}
 
-	function trasCrear() {
+	const trasCrear = () => {
 		formAbierto = false;
 		toast.show('success', '¡Posta publicada!');
 		irFeed({ publicar: undefined });
 		void cargarFeed(true);
 	}
 
-	async function publicar() {
-		if (!session.autenticado) {
+	const publicar = async () => {
+		if (!session.getAutenticado()) {
 			guardarScroll(sessionStorage, window.scrollY);
 			await goto('/login?redirect=/feed');
 			return;
@@ -173,13 +173,13 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 		formAbierto = true;
 	}
 
-	function irDetalle(id: string) {
+	const irDetalle = (id: string) => {
 		guardarScroll(sessionStorage, window.scrollY);
 		void goto(`/postas/${id}`);
 	}
 
-	async function seguirCaja(username: string) {
-		if (!session.autenticado) {
+	const seguirCaja = async (username: string) => {
+		if (!session.getAutenticado()) {
 			await goto('/login?redirect=/feed');
 			return;
 		}
@@ -201,7 +201,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 		worldApi.sugerencias().then((s) => {
 			sugeridas = s.slice(0, 3);
 		});
-		if (page.url.searchParams.get('publicar') === '1' && session.autenticado) formAbierto = true;
+		if (page.url.searchParams.get('publicar') === '1' && session.getAutenticado()) formAbierto = true;
 		const alScroll = () => {
 			mostrarArriba = window.scrollY > window.innerHeight * 1.5;
 		};
@@ -227,7 +227,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 		if (centinela && observador) observador.observe(centinela);
 	});
 
-	function cerrarForm() {
+	const cerrarForm = () => {
 		formAbierto = false;
 		irFeed({ publicar: undefined });
 	}
@@ -316,7 +316,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 						<div class="papelito-skel" aria-hidden="true"><div class="skel-foto"></div><div class="skel-lin"></div><div class="skel-lin corta"></div></div>
 					{/each}
 				</div>
-			{:else if fq.origen === 'siguiendo' && !session.autenticado}
+			{:else if fq.origen === 'siguiendo' && !session.getAutenticado()}
 				<div class="border border-ink-300 bg-paper-raised p-8 text-center">
 					<Icono nombre="Lock" tamano={24} />
 					<p class="mt-2 font-display text-lg font-bold text-ink-900">Ingresá para ver lo de tu gente.</p>
@@ -423,7 +423,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 					<div>
 						<p class="text-body font-bold text-ink-900">Categorías</p>
 						<div class="mt-1 flex flex-wrap gap-1">
-							{#each categorias.list as c (c.slug)}
+							{#each categorias.getList() as c (c.slug)}
 								<button
 									type="button"
 									aria-pressed={fq.cats.includes(c.slug) ? 'true' : 'false'}
@@ -443,7 +443,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 						Zona
 						<input type="search" name="zona" value={fq.zona} list="zonas-feed" placeholder="Buscar zona…" class="min-h-[44px] border border-ink-300 bg-paper px-3 font-normal" />
 						<datalist id="zonas-feed">
-							{#each zonas.list as z (z.code)}<option value={z.code}>{z.name}</option>{/each}
+							{#each zonas.getList() as z (z.code)}<option value={z.code}>{z.name}</option>{/each}
 						</datalist>
 					</label>
 					<div class="flex gap-2">
@@ -504,7 +504,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 			<label class="flex flex-col gap-1 font-bold">Buscar<input type="search" name="q" value={fq.q} class="min-h-[44px] border border-ink-300 px-3 font-normal" /></label>
 			<label class="flex flex-col gap-1 font-bold">Zona<input type="search" name="zona" value={fq.zona} class="min-h-[44px] border border-ink-300 px-3 font-normal" /></label>
 			<div class="flex flex-wrap gap-1">
-				{#each categorias.list as c (c.slug)}
+				{#each categorias.getList() as c (c.slug)}
 					<button type="button" aria-pressed={fq.cats.includes(c.slug) ? 'true' : 'false'} onclick={() => toggleCat(c.slug)} class="min-h-[44px] border px-2 {fq.cats.includes(c.slug) ? 'border-ink-900 bg-ink-900 text-white' : 'border-ink-300'}">{c.label_es}</button>
 				{/each}
 			</div>

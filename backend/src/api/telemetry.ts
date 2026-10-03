@@ -25,18 +25,18 @@ const CLAVES_SECRETAS = [
 
 const NIVELES: Record<string, number> = { debug: 10, info: 20, warn: 30, error: 40 };
 
-function nivelMinimo(): number {
+const nivelMinimo = (): number => {
 	const n = (process.env.LOG_LEVEL ?? 'info').trim().toLowerCase();
 	return NIVELES[n] ?? 20;
 }
 
-function esSecreta(clave: string): boolean {
+const esSecreta = (clave: string): boolean => {
 	const k = clave.toLowerCase();
 	return CLAVES_SECRETAS.some((s) => k.includes(s));
 }
 
 // Sanea un valor: reemplaza secretos por '[oculto]'. Puro y testeable.
-export function sanear(valor: unknown): unknown {
+export const sanear = (valor: unknown): unknown => {
 	if (Array.isArray(valor)) return valor.map(sanear);
 	if (valor && typeof valor === 'object') {
 		const out: Record<string, unknown> = {};
@@ -61,7 +61,7 @@ export function sanear(valor: unknown): unknown {
 	return valor;
 }
 
-function escribir(nivel: 'debug' | 'info' | 'warn' | 'error', evento: string, campos: Record<string, unknown> = {}): void {
+const escribir = (nivel: 'debug' | 'info' | 'warn' | 'error', evento: string, campos: Record<string, unknown> = {}): void => {
 	if ((NIVELES[nivel] ?? 20) < nivelMinimo()) return;
 	// Compat: llamadas viejas que mandan todo serializado en `evento`
 	// (`log.info(JSON.stringify({evento, ...}))`); se desarma para no

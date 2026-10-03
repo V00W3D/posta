@@ -32,7 +32,7 @@ export type AuthUser = {
 // El Set-Cookie de rotación se escribe al rotar; el robo responde 401
 // directo con la cookie borrada (un throw perdería el header en el borde).
 // Si falla, sesión válida que no rota o robo sin revocar: 401 igual, sin oráculo.
-async function sesionDeCookie(c: Context, opts?: { rotar?: boolean }): Promise<AuthUser> {
+const sesionDeCookie = async (c: Context, opts?: { rotar?: boolean }): Promise<AuthUser> => {
 	const crudo = rawSessionCookie(c);
 	if (!crudo) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	let row;
@@ -90,7 +90,7 @@ async function sesionDeCookie(c: Context, opts?: { rotar?: boolean }): Promise<A
 	}
 	await marcarVisto(row.id, row.lastSeenAt);
 	return { userId: row.userId, sessionId: row.id, familyId: row.familyId };
-}
+};
 
 // Señal interna de robo: un Error marcado (sin class) que el middleware
 // convierte en 401 con cookie borrada.
@@ -106,7 +106,7 @@ const robo401 = (c: Context) => {
 };
 
 /** Middleware: exige sesión por cookie y deja el usuario en c.get("user"). */
-export async function requerirSesion(c: Context, next: Next): Promise<Response | void> {
+export const requerirSesion = async (c: Context, next: Next): Promise<Response | void> => {
 	try {
 		c.set('user', await sesionDeCookie(c));
 	} catch (e) {
@@ -114,15 +114,15 @@ export async function requerirSesion(c: Context, next: Next): Promise<Response |
 		throw e;
 	}
 	await next();
-}
+};
 
 // Exige además el rol dado (sesión válida sin rol es 403). Único guard de rol.
 /** Middleware fábrica: exige sesión + rol dado y deja el usuario en c.get("user"). */
-export function requerirRol(rol: string): (c: Context, next: Next) => Promise<Response | void> {
-	return async function requerirRolMiddleware(
+export const requerirRol = (rol: string): ((c: Context, next: Next) => Promise<Response | void>) => {
+	return async (
 		c: Context,
 		next: Next
-	): Promise<Response | void> {
+	): Promise<Response | void> => {
 		let me: AuthUser;
 		try {
 			me = await sesionDeCookie(c);
@@ -140,14 +140,14 @@ export function requerirRol(rol: string): (c: Context, next: Next) => Promise<Re
 		c.set('user', me);
 		await next();
 	};
-}
+};
 
 /** Middleware: exige sesión + rol admin (atajo del guard único de rol). */
 export const requerirAdmin = requerirRol('admin');
 
 // Propósito: decir si un usuario es admin (para permisos dentro de servicios,
 // donde no hay middleware). false si no existe o está borrado.
-export async function usuarioEsAdmin(userId: string): Promise<boolean> {
+export const usuarioEsAdmin = async (userId: string): Promise<boolean> => {
 	const filas = await orm()
 		.select({ rol: roles.name })
 		.from(users)
@@ -155,7 +155,7 @@ export async function usuarioEsAdmin(userId: string): Promise<boolean> {
 		.where(and(eq(users.id, userId), eq(users.deleted, false)))
 		.limit(1);
 	return filas[0]?.rol === 'admin';
-}
+};
 
 /** Resuelve el dueño de un recurso: el user_id dueño, o null si no existe.
  * Recibe el contexto (para leer :id u otro param) y el user_id de la sesión. */
@@ -165,14 +165,14 @@ export type ResolverDueño = (c: Context, userId: string) => Promise<string | nu
 // inexistente es 404; ajeno es 403 en recursos públicos (postas, grupos: la
 // existencia ya es visible) y 404 en privados (sin oráculo).
 /** Middleware fábrica: exige ser dueño del recurso (404 inexistente, 403/404 ajeno). */
-export function requerirDueño(
+export const requerirDueño = (
 	resolver: ResolverDueño,
 	opts?: { privado?: boolean }
-): (c: Context, next: Next) => Promise<Response | void> {
-	return async function requerirDueñoMiddleware(
+): ((c: Context, next: Next) => Promise<Response | void>) => {
+	return async (
 		c: Context,
 		next: Next
-	): Promise<Response | void> {
+	): Promise<Response | void> => {
 		const me = usuarioDe(c);
 		let dueño: string | null;
 		try {
@@ -187,23 +187,23 @@ export function requerirDueño(
 			});
 		await next();
 	};
-}
+};
 
 /** Lee el usuario que dejó el middleware de sesión/admin. */
-export function usuarioDe(c: Context): AuthUser {
+export const usuarioDe = (c: Context): AuthUser => {
 	return c.get('user') as AuthUser;
-}
+};
 
 // Sesión opcional para enriquecer feed/detalle (sin sesión devuelve null, sin 401).
 // No rota: sin handler que devuelva la cookie nueva, rotar dejaría al cliente
 // con el token viejo y el reuso tardío parecería robo.
-export async function usuarioOpcional(c: Context): Promise<AuthUser | null> {
+export const usuarioOpcional = async (c: Context): Promise<AuthUser | null> => {
 	try {
 		return await sesionDeCookie(c, { rotar: false });
 	} catch {
 		return null;
 	}
-}
+};
 
 export const SESSION_COOKIE = 'posta_sid';
 
@@ -240,15 +240,15 @@ export const rawSessionCookie = (c: Context): string | null => getCookie(c, SESS
 // Middleware único para toda ruta POST/PUT/PATCH/DELETE; reemplaza los
 // chequeos sueltos que solo tenían /logout (y el viejo /auth/refresh).
 /** Middleware: exige Origin presente y permitido (403 si falta o no coincide). */
-export async function exigirOrigen(c: Context, next: Next): Promise<Response | void> {
+export const exigirOrigen = async (c: Context, next: Next): Promise<Response | void> => {
 	const origin = c.req.header('origin');
 	if (!origin || !origenPermitido(loadConfig().corsOrigins, origin)) {
 		throw new HTTPException(403, { message: 'Prohibido' });
 	}
 	await next();
-}
+};
 
 /** IP remota vista por el proxy (para rate-limit y auditoría). */
-export function ipDe(c: Context): string {
+export const ipDe = (c: Context): string => {
 	return c.req.header('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-}
+};

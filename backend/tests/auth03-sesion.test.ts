@@ -14,12 +14,10 @@ afterEach(() => {
 	restablecerReloj();
 });
 
-function cuerpo401(b: unknown): { code?: string; message?: string } {
-	return (b as { error?: { code?: string; message?: string } }).error ?? {};
+const cuerpo401 = (b: unknown): { code?: string; message?: string } => {	return (b as { error?: { code?: string; message?: string } }).error ?? {};
 }
 
-async function vistoDe(username: string): Promise<Date> {
-	const filas = await orm().execute(
+const vistoDe = async (username: string): Promise<Date> => {	const filas = await orm().execute(
 		sql`SELECT last_seen_at FROM tokens WHERE kind = 'session' AND used_at IS NULL AND revoked_at IS NULL AND user_id = (SELECT id FROM users WHERE username = ${username}) ORDER BY created_at DESC LIMIT 1`
 	);
 	return new Date((filas as unknown as Array<{ last_seen_at: string }>)[0]!.last_seen_at);
@@ -50,8 +48,7 @@ describe('AUTH-03 validar sesión (db)', () => {
 		const r3 = await c2.llamar('/auth/me');
 
 		for (const r of [r0, r1, r2, r3]) expect(r.status).toBe(401);
-	function sinRid(e: { code?: string; message?: string; request_id?: string }) {
-			return { code: e.code, message: e.message };
+	const sinRid = (e: { code?: string; message?: string; request_id?: string }) => {			return { code: e.code, message: e.message };
 		}
 		const cuerpos = [r0, r1, r2, r3].map((r) => sinRid(cuerpo401(r.body) as { code?: string; message?: string; request_id?: string }));
 		for (const e of cuerpos) {

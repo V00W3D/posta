@@ -9,7 +9,7 @@ MAIN OPERATION: Renderiza un SVG de línea según la prop `nombre`
 	 * @component IlustracionVacio
 	 * @description Seis dibujos de línea 120x96 en ink-300 con toque de señal.
 	 */
-	interface Props { nombre?: 'ciudad' | 'papelitos' | 'buzon' | 'campana' | 'marcador' | 'candado'; }
+	type Props = { nombre?: 'ciudad' | 'papelitos' | 'buzon' | 'campana' | 'marcador' | 'candado'; };
 	let { nombre = 'papelitos' }: Props = $props();
 </script>
 

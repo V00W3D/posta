@@ -15,7 +15,7 @@
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
 	import { validatePassword, passwordChecks } from '$lib/utils/validation';
-	import { ApiError } from '$lib/core/http';
+	import { esApiError } from '$lib/core/http';
 	import {
 		MENSAJE_ENLACE_VENCIDO,
 		MENSAJE_EXITO,
@@ -54,7 +54,7 @@
 	// Propósito: resetea la clave con el token; el backend revoca las sesiones
 	// (la casilla lo confirma). Token malo → tarjeta de vencido; clave débil
 	// → error de campo con lector (role=alert).
-	async function guardar(event: SubmitEvent) {
+	const guardar = async (event: SubmitEvent) => {
 		event.preventDefault();
 		if (!token) {
 			errorToken = true;
@@ -77,9 +77,9 @@
 			exito = true;
 			toast.show('success', MENSAJE_EXITO);
 		} catch (e) {
-			if (e instanceof ApiError && esErrorDeToken(e.code) && e.status === 400) {
+			if (esApiError(e) && esErrorDeToken(e.code) && e.status === 400) {
 				errorToken = true;
-			} else if (e instanceof ApiError && e.status === 400) {
+			} else if (esApiError(e) && e.status === 400) {
 				error = e.message;
 			} else {
 				error = caida('guardar, probá de nuevo.');

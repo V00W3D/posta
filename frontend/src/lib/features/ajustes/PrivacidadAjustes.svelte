@@ -11,7 +11,7 @@
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 
-	interface Ajustes {
+	type Ajustes = {
 		cuenta_privada: boolean;
 		mensajes_de: 'todos' | 'seguidos' | 'nadie';
 		aparece_en_busqueda: boolean;
@@ -19,7 +19,7 @@
 		mostrar_bio: boolean;
 		visibilidad_default: 'publica' | 'seguidores' | 'cercanos' | 'solo_yo';
 		avisos: Record<string, boolean>;
-	};
+	};;
 
 	let ajustes = $state<Ajustes | null>(null);
 	let cargando = $state(true);
@@ -36,7 +36,7 @@
 		}
 	});
 
-	async function guardar() {
+	const guardar = async () => {
 		if (!ajustes || guardando) return;
 		guardando = true;
 		error = null;

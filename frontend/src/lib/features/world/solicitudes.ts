@@ -4,6 +4,6 @@
 // MAIN OPERATION: quitarResuelta — filtra el username y devuelve la lista nueva.
 
 /** Quita el username resuelto (aceptado o rechazado); el total es length sin recargar. */
-export function quitarResuelta(pendientes: string[], username: string): string[] {
+export const quitarResuelta = (pendientes: string[], username: string): string[] => {
 	return pendientes.filter((u) => u !== username);
 }

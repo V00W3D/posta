@@ -35,7 +35,7 @@ MAIN OPERATION: Clasifica el status y muestra el papelito o el error propio
 		queueMicrotask(() => titular?.focus());
 	});
 
-	function reintentar(): void {
+	const reintentar = (): void => {
 		try {
 			window.location.reload();
 		} catch {

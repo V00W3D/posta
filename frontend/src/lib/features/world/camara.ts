@@ -6,13 +6,13 @@
 import { ISO_TH, ISO_TW } from '$lib/features/world/ciudad';
 
 /** Cámara en px de mundo iso. */
-export interface Camara {
+export type Camara = {
 	x: number;
 	y: number;
 }
 
 /** Rectángulo de celdas enteras [x0..x1, y0..y1]. */
-export interface Rect {
+export type Rect = {
 	x0: number;
 	y0: number;
 	x1: number;
@@ -20,7 +20,7 @@ export interface Rect {
 }
 
 /** Propósito: ventana visible en mundo → rect de grilla con margen. Decide el área a pedir al backend. Qué falla si: pide de más (lento) o de menos (huecos). Efecto: rect entero con margen de 1. */
-export function rectVisible(cam: Camara, zoom: number, w: number, h: number, margen = 1): Rect {
+export const rectVisible = (cam: Camara, zoom: number, w: number, h: number, margen = 1): Rect => {
 	const tw = ISO_TW * zoom;
 	const th = ISO_TH * zoom;
 	const inv = (sx: number, sy: number) => ({ x: sy / th + sx / tw, y: sy / th - sx / tw });
@@ -43,7 +43,7 @@ export function rectVisible(cam: Camara, zoom: number, w: number, h: number, mar
 }
 
 /** Propósito: mover la cámara con un delta de pantalla usando la inversa iso. Qué falla si: el paneo va al revés. Efecto: cámara nueva sin mutar. */
-export function paneo(cam: Camara, dx: number, dy: number): Camara {
+export const paneo = (cam: Camara, dx: number, dy: number): Camara => {
 	const syc = dy;
 	const wx = syc / ISO_TH + dx / ISO_TW;
 	const wy = syc / ISO_TH - dx / ISO_TW;
@@ -54,12 +54,12 @@ export function paneo(cam: Camara, dx: number, dy: number): Camara {
 export const UMBRAL_INERCIA = 0.002;
 
 /** Propósito: un cuadro de inercia tras soltar; con movimiento reducido frena en seco. Qué falla si: la cámara deriva tras un click. Efecto: cámara y velocidad nuevas; `activa=false` frena. */
-export function avanzarInercia(
+export const avanzarInercia = (
 	cam: Camara,
 	vel: { x: number; y: number },
 	friccion: number,
 	reducido: boolean
-): { cam: Camara; vel: { x: number; y: number }; activa: boolean } {
+): { cam: Camara; vel: { x: number; y: number }; activa: boolean } => {
 	if (reducido) return { cam, vel: { x: 0, y: 0 }, activa: false };
 	const v = { x: vel.x * friccion, y: vel.y * friccion };
 	if (Math.abs(v.x) < UMBRAL_INERCIA && Math.abs(v.y) < UMBRAL_INERCIA)

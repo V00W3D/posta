@@ -30,7 +30,7 @@ const svg = (icono: { path: string; hex: string }): IconoMarca => ({
 });
 const texto = (texto: string): IconoMarca => ({ tipo: 'texto', texto });
 
-export interface Tecnologia {
+export type Tecnologia = {
 	id: string;
 	nombre: string;
 	version: string;

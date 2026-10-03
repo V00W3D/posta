@@ -16,7 +16,7 @@ import { loadConfig, isCorsOpen } from './env.ts';
 import { apiOpenApi as openApiDoc } from './api/openapi.ts';
 
 
-export function createApp(): Hono<{ Variables: { requestId: string } }> {
+export const createApp = (): Hono<{ Variables: { requestId: string } }> => {
 	const cfg = loadConfig();
 	const app = new Hono<{ Variables: { requestId: string } }>();
 

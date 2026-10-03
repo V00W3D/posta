@@ -22,14 +22,14 @@
 	} from '$lib/features/mapa/leaflet';
 	import Icono, { type NombreIcono } from '$lib/design-system/primitives/Icono.svelte';
 
-	interface Props {
+	type Props = {
 		/** Latitud del punto seleccionado. */
 		lat: number | null;
 		/** Longitud del punto seleccionado. */
 		lng: number | null;
 		/** Estado de verificación (bindeable: el form lo lee para bloquear). */
 		estado?: 'idle' | 'loading' | 'inside' | 'outside' | 'error';
-	}
+	};
 
 	let {
 		lat = $bindable(null),
@@ -73,7 +73,7 @@
 	};
 
 	/** Verifica el punto; cancela el vuelo anterior para evitar races. */
-	async function verificarPunto(latVal: number, lngVal: number): Promise<void> {
+	const verificarPunto = async (latVal: number, lngVal: number): Promise<void> => {
 		cancelador?.abort();
 		cancelador = new AbortController();
 		const { signal } = cancelador;
@@ -92,13 +92,13 @@
 	}
 
 	/** Coloca (o mueve) el marcador con el color del estado dado. */
-	function colocarMarcador(
+	const colocarMarcador = (
 		L: Awaited<ReturnType<typeof cargarLeaflet>>,
 		m: LeafletMap,
 		latVal: number,
 		lngVal: number,
 		color: EstadoMarcador
-	): void {
+	): void => {
 		if (marcador) m.removeLayer(marcador);
 		marcador = L.marker([latVal, lngVal], { icon: iconoMarcador(L, color) }).addTo(m);
 	}
@@ -139,7 +139,7 @@
 	});
 
 	/** Limpia el marcador y las coordenadas. */
-	function limpiarMarcador() {
+	const limpiarMarcador = () => {
 		cancelador?.abort();
 		if (mapa && marcador) {
 			mapa.removeLayer(marcador);
@@ -152,7 +152,7 @@
 	}
 
 	/** Fija un punto desde coordenadas tipeadas (sin mapa): lo mismo que un click. */
-	async function fijarManual(latVal: number, lngVal: number): Promise<void> {
+	const fijarManual = async (latVal: number, lngVal: number): Promise<void> => {
 		if (!mapa) return;
 		const L = await cargarLeaflet();
 		colocarMarcador(L, mapa, latVal, lngVal, 'loading');
@@ -169,7 +169,7 @@
 	let errorManual: string | null = $state(null);
 
 	/** Valida el par tipeado y lo fija en el mapa. */
-	function aplicarManual() {
+	const aplicarManual = () => {
 		const la = Number(latTexto.replace(',', '.'));
 		const ln = Number(lngTexto.replace(',', '.'));
 		if (!Number.isFinite(la) || la < -90 || la > 90) {

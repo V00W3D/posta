@@ -8,15 +8,13 @@ import { HAS_DB, loguear, registrar, sufijo } from './helpers.ts';
 
 const hayDb = HAS_DB ? describe : describe.skip;
 
-async function crearGrupo(username: string, slug: string) {
-	const c = await loguear(username);
+const crearGrupo = async (username: string, slug: string) => {	const c = await loguear(username);
 	const r = await c.llamar('/grupos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug, nombre: `Grupo ${slug}` }) });
 	if (r.status !== 201) throw new Error(`crear grupo → ${r.status}: ${JSON.stringify(r.body)}`);
 	return c;
 }
 
-async function hacerPrivado(c: { llamar: (p: string, i?: RequestInit) => Promise<{ status: number; body: unknown }> }, slug: string) {
-	const r = await c.llamar(`/grupos/${slug}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ visibilidad: 'privado' }) });
+const hacerPrivado = async (c: { llamar: (p: string, i?: RequestInit) => Promise<{ status: number; body: unknown }> }, slug: string) => {	const r = await c.llamar(`/grupos/${slug}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ visibilidad: 'privado' }) });
 	if (r.status !== 200) throw new Error(`privatizar → ${r.status}: ${JSON.stringify(r.body)}`);
 }
 

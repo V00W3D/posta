@@ -23,13 +23,13 @@ MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante �
 	import { toast } from '$lib/stores/toast.svelte';
 	import type { Posta } from '$lib/domain/posta';
 
-	interface Props {
+	type Props = {
 		modo: 'crear' | 'editar';
 		inicial?: Posta | null;
 		cargando?: boolean;
 		sinPermiso?: boolean;
 		borradorKey?: string | null;
-	}
+	};
 
 	let { modo, inicial = null, cargando = false, sinPermiso = false, borradorKey = null }: Props = $props();
 
@@ -50,7 +50,7 @@ MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante �
 	const tituloPagina = $derived(modo === 'editar' ? 'EDITAR PAPELITO' : 'PUBLICAR UN PAPELITO');
 	// Propósito: el Publicar de cabecera se habilita con lo mínimo (categoría+título);
 	// la validación completa vive en PostaForm y avisa por campo.
-	function faltaRazon(v: Posta | null): string | null {
+	const faltaRazon = (v: Posta | null): string | null => {
 		if (!v || !v.categoria) return 'Falta la categoría';
 		const t = v.titulo.trim();
 		if (!t || t === 'Título del papelito') return 'Falta el título';
@@ -68,7 +68,7 @@ MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante �
 	});
 
 	// Propósito: ir al paso y dejar el foco en su primer campo (error+foco).
-	function irAPaso(ancla: string) {
+	const irAPaso = (ancla: string) => {
 		const el = document.getElementById(ancla);
 		el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 		const campo = el?.querySelector<HTMLElement>('input, textarea, select, button');
@@ -78,21 +78,21 @@ MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante �
 
 	// Propósito: ante un error de validación, marca el paso y enfoca.
 	// Lugar (3) si habla de punto/ubicación/zona; Contenido (2) en el resto.
-	function alInvalido(mensaje: string) {
+	const alInvalido = (mensaje: string) => {
 		const esLugar = /punto|ubicación|zona|verific/i.test(mensaje);
 		pasoError = esLugar ? 'paso-3' : 'paso-2';
 		irAPaso(pasoError);
 	}
 
 	// Propósito: Publicar de cabecera/pie: dispara el submit real del formulario.
-	function publicar() {
+	const publicar = () => {
 		pasoError = null;
 		const form = document.getElementById('posta-form') as HTMLFormElement | null;
 		form?.requestSubmit();
 	}
 
 	// Propósito: salir con cambios pide confirmación; sin cambios sale directo.
-	async function salir() {
+	const salir = async () => {
 		if (sucio) {
 			const ok = await confirmDialog
 				.request({
@@ -108,11 +108,11 @@ MAIN OPERATION: Envuelve PostaForm (crear o editar) y redirige al detalle ante �
 	}
 
 	// Propósito: éxito cae al detalle con toast (createAction ya avisó).
-	async function alExito(p: Posta) {
+	const alExito = async (p: Posta) => {
 		await goto(`/postas/${p.id}`);
 	}
 
-	function pedirBorrador() {
+	const pedirBorrador = () => {
 		window.dispatchEvent(new CustomEvent('posta-guardar-borrador'));
 		toast.show('success', 'Borrador guardado en este navegador');
 	}

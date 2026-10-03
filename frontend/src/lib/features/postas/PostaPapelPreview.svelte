@@ -9,14 +9,14 @@
 	import { clipPapel, tintaFondo } from '$lib/features/postas/papel';
 	import type { PostaBorde, PostaFuente, PostaTextura, PostaTinta } from '$lib/domain/posta';
 
-	interface Props {
+	type Props = {
 		borde: PostaBorde;
 		intensidad: 1 | 2 | 3;
 		textura: PostaTextura;
 		fuente: PostaFuente;
 		tinta: PostaTinta;
 		titulo: string;
-	}
+	};
 
 	let { borde, intensidad, textura, fuente, tinta, titulo }: Props = $props();
 

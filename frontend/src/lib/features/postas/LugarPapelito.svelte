@@ -13,7 +13,7 @@
 
 	import { urlMapaEmbed, urlGoogleMaps } from '$lib/features/postas/mapa';
 
-	interface Props {
+	type Props = {
 		/** Latitud o null si la posta no tiene punto. */
 		lat: number | null;
 		/** Longitud o null si la posta no tiene punto. */
@@ -22,7 +22,7 @@
 		titulo: string;
 		/** Versión mini para el frente (default: false). */
 		mini?: boolean;
-	}
+	};
 
 	let { lat, lng, titulo, mini = false }: Props = $props();
 

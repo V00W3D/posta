@@ -11,15 +11,13 @@ import type { Zona } from '$lib/domain/posta';
 const resource = createResource<Zona[]>(zonasApi.listar);
 
 /** Mapa code → zona y nombre → zona, derivados una sola vez (O(1) real por render). */
-const porCode = $derived(new Map((resource.data ?? []).map((z) => [z.code, z])));
-const porNombre = $derived(new Map((resource.data ?? []).map((z) => [z.name, z])));
+const porCode = $derived(new Map((resource.getData() ?? []).map((z) => [z.code, z])));
+const porNombre = $derived(new Map((resource.getData() ?? []).map((z) => [z.name, z])));
 
 /** Catálogo de zonas: carga, lista y lookups. */
 export const zonas = {
 	/** Lista para iterar. */
-	get list(): Zona[] {
-		return resource.data ?? [];
-	},
+	getList: (): Zona[] => resource.getData() ?? [],
 
 	/** Carga el catálogo (load-once + dedupe de concurrentes). */
 	load: (): Promise<Zona[] | null> => resource.load(),

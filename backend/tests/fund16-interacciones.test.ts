@@ -12,8 +12,7 @@ import { interactuar, conteosDe, tipoGuardado } from '../src/api/modules/postas/
 const gate = HAS_DB ? test : test.skip;
 const suf = sufijo();
 
-async function filasDe(postaId: string, userId: string): Promise<number> {
-	const filas = await orm()
+const filasDe = async (postaId: string, userId: string): Promise<number> => {	const filas = await orm()
 		.select({ total: sql<string>`COUNT(*)`.as('total') })
 		.from(postaInteracciones)
 		.where(sql`${postaInteracciones.postaId} = ${postaId} AND ${postaInteracciones.userId} = ${userId}`);
@@ -53,8 +52,8 @@ describe('FUND-16 servicio de interacciones', () => {
 		for (const id of ids) expect(conteos[id]![tipoGuardado()]).toBe(1);
 		// Estático: conteosDe emite un solo select (sin N+1).
 		const fuente = await Bun.file(new URL('../src/api/modules/postas/common.ts', import.meta.url)).text();
-		const cuerpo = fuente.slice(fuente.indexOf('export async function conteosDe'));
-		const cuerpoCorto = cuerpo.slice(0, cuerpo.indexOf('export async function miasDe'));
+		const cuerpo = fuente.slice(fuente.indexOf('export const conteosDe = async'));
+		const cuerpoCorto = cuerpo.slice(0, cuerpo.indexOf('export const miasDe = async'));
 		expect(cuerpoCorto.match(/\.select\(/g)?.length ?? 0).toBe(1);
 		void req;
 	});

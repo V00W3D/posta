@@ -42,18 +42,18 @@ export const MAPA_MOV = {
 export const LISTA_ESCALON = { pasoMs: 30, maximo: 6 } as const;
 
 /** Retardo de entrada de la tarjeta i (0-based), acotado a 6 escalones. */
-export function retardoTarjeta(i: number): number {
+export const retardoTarjeta = (i: number): number => {
 	const n = Math.max(0, Math.floor(i));
 	return Math.min(n, LISTA_ESCALON.maximo - 1) * LISTA_ESCALON.pasoMs;
 }
 
 /** Toda duración declarada respeta el tope de 450 ms. */
-export function duracionesValidas(): boolean {
+export const duracionesValidas = (): boolean => {
 	return Object.values(DURACIONES_MS).every((d) => d <= MAX_DURACION_MS);
 }
 
 /** Indica si el usuario pide movimiento reducido. */
-export function quiereMovimientoReducido(): boolean {
+export const quiereMovimientoReducido = (): boolean => {
 	if (typeof window === 'undefined' || typeof window.matchMedia !== 'function')
 		return false;
 	return window.matchMedia('(prefers-reduced-motion: reduce)').matches;

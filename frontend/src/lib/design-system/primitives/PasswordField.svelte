@@ -15,13 +15,13 @@
 	import Field from '$lib/design-system/primitives/Field.svelte';
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
-	interface Props extends HTMLInputAttributes {
+	type Props = HTMLInputAttributes & {
 		value: string;
 		label?: string;
 		error?: string;
 		/** Aviso inline junto al ojo (ej.: Bloq Mayús). */
 		aviso?: Snippet;
-	}
+	};
 
 	let {
 		value = $bindable(''),

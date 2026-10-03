@@ -20,12 +20,12 @@ export type LadoTarjeta = 'derecha' | 'izquierda';
  * Decide: derecha si entran los 300 px, si no izquierda.
  * Si falla (número inválido), devuelve izquierda para no tapar el cubo.
  */
-export function ladoTarjeta(espacioDerechaPx: number): LadoTarjeta {
+export const ladoTarjeta = (espacioDerechaPx: number): LadoTarjeta => {
 	if (!Number.isFinite(espacioDerechaPx)) return 'izquierda';
 	return espacioDerechaPx >= ANCHO_TARJETA ? 'derecha' : 'izquierda';
 }
 
-export interface Punto {
+export type Punto = {
 	x: number;
 	y: number;
 }
@@ -35,12 +35,12 @@ export interface Punto {
  * Decide: recorta left/top para que los 300 px nunca se salgan.
  * Si falla, devuelve {x:0,y:0} antes que una posición fuera de pantalla.
  */
-export function sujetarTarjeta(
+export const sujetarTarjeta = (
 	ancla: Punto,
 	lado: LadoTarjeta,
 	vista: { ancho: number; alto: number },
 	altoEstimado = 320
-): Punto {
+): Punto => {
 	const anchoVista = Math.max(0, vista.ancho);
 	const altoVista = Math.max(0, vista.alto);
 	let x = lado === 'derecha' ? ancla.x + FLECHA_TARJETA : ancla.x - ANCHO_TARJETA - FLECHA_TARJETA;
@@ -56,7 +56,7 @@ export function sujetarTarjeta(
  * la marcan privada. De una privada solo se muestra `@usuario` (UI-11 §2).
  * Si falla (duda), no trae nada: mostrar de menos es seguro.
  */
-export function puedeTraerDatosCuenta(parcelaPrivada: boolean, perfilPrivado = false): boolean {
+export const puedeTraerDatosCuenta = (parcelaPrivada: boolean, perfilPrivado = false): boolean => {
 	return !parcelaPrivada && !perfilPrivado;
 }
 
@@ -64,6 +64,6 @@ export function puedeTraerDatosCuenta(parcelaPrivada: boolean, perfilPrivado = f
  * Propósito: recortar los atributos visibles a los 3 que la card permite.
  * Decide: conserva el orden y corta en MAX_ATRIBUTOS_TARJETA.
  */
-export function atributosTarjeta<T>(atributos: T[]): T[] {
+export const atributosTarjeta = <T>(atributos: T[]): T[] => {
 	return atributos.slice(0, MAX_ATRIBUTOS_TARJETA);
 }

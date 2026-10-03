@@ -16,7 +16,7 @@ MAIN OPERATION: Renderiza la burbuja; edita/borra vía callbacks
 	import { formatoFechaSeguro } from '$lib/utils/format';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 
-	interface Props {
+	type Props = {
 		m: PostaMensaje;
 		editando: boolean;
 		edicionTexto: string;
@@ -26,7 +26,7 @@ MAIN OPERATION: Renderiza la burbuja; edita/borra vía callbacks
 		onborrar: () => void;
 		onreportar: () => void;
 		onreintentar?: () => void;
-	}
+	};
 
 	let {
 		m,

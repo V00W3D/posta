@@ -6,7 +6,7 @@
 	 *              con la contraseña actual y muestra el enlace de descarga
 	 *              válido por 24 horas. Sin duplicar formularios.
 	 */
-	import { http, BASE_URL, ApiError } from '$lib/core/http';
+	import { http, BASE_URL, esApiError } from '$lib/core/http';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import { AVISO_COPIA_DIARIA, esLimiteDiarioDeDatos } from '$lib/features/ajustes/datos';
 
@@ -17,7 +17,7 @@
 
 	// Propósito: pedir la copia con la clave actual; el backend genera el JSON
 	// al momento y devuelve el enlace de 24 h. Si falla, muestra el motivo.
-	async function pedir() {
+	const pedir = async () => {
 		if (pidiendo || !password) return;
 		pidiendo = true;
 		error = null;
@@ -26,8 +26,8 @@
 			enlace = `${BASE_URL}${r.descarga_url}`;
 			password = '';
 		} catch (e) {
-			if (e instanceof ApiError && e.status === 403) error = 'La contraseña no coincide.';
-			else if (e instanceof ApiError && esLimiteDiarioDeDatos(e.status))
+			if (esApiError(e) && e.status === 403) error = 'La contraseña no coincide.';
+			else if (esApiError(e) && esLimiteDiarioDeDatos(e.status))
 				error = AVISO_COPIA_DIARIA;
 			else error = caida('generar tu copia. Reintentá.');
 		} finally {

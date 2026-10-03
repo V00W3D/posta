@@ -37,7 +37,7 @@
 		bell: 'Bell'
 	};
 
-	function nombreIcono(slug: string): NombreIcono {
+	const nombreIcono = (slug: string): NombreIcono => {
 		return ICONO_POR_SLUG[slug] ?? 'Bell';
 	}
 
@@ -54,7 +54,7 @@
 	const grupos = $derived(agruparAvisos(filtrados));
 
 	onMount(() => {
-		if (!session.autenticado && !session.cargando) {
+		if (!session.getAutenticado() && !session.getCargando()) {
 			void goto('/login?redirect=/notificaciones');
 			return;
 		}
@@ -68,15 +68,15 @@
 		});
 	});
 
-	async function cargar(): Promise<void> {
+	const cargar = async (): Promise<void> => {
 		await recurso.load();
-		items = recurso.data ?? [];
+		items = recurso.getData() ?? [];
 		hayMas = items.length >= PAGE;
 		referencia = items.length;
 		nuevos = 0;
 	}
 
-	async function cargarMas(): Promise<void> {
+	const cargarMas = async (): Promise<void> => {
 		if (cargandoMas || !hayMas) return;
 		cargandoMas = true;
 		try {
@@ -92,7 +92,7 @@
 	}
 
 	// Propósito: el aviso lleva al objeto y queda leído; si falla el marcado igual navega.
-	async function abrir(n: Notificacion): Promise<void> {
+	const abrir = async (n: Notificacion): Promise<void> => {
 		if (!n.leida) {
 			try {
 				await notificacionesApi.marcarLeida(n.id);
@@ -105,7 +105,7 @@
 		await goto(destinoAviso(n));
 	}
 
-	async function marcarTodas(): Promise<void> {
+	const marcarTodas = async (): Promise<void> => {
 		try {
 			await notificacionesApi.marcarTodas();
 			await avisos.actualizar();
@@ -115,7 +115,7 @@
 		}
 	}
 
-	async function marcarUna(n: Notificacion): Promise<void> {
+	const marcarUna = async (n: Notificacion): Promise<void> => {
 		try {
 			await notificacionesApi.marcarLeida(n.id);
 			await avisos.actualizar();
@@ -125,12 +125,12 @@
 		}
 	}
 
-	function verNuevos(): void {
+	const verNuevos = (): void => {
 		nuevos = 0;
 		void cargar();
 	}
 
-	function titulo(n: Notificacion): string {
+	const titulo = (n: Notificacion): string => {
 		const actor = n.actor_id ? '@usuario' : 'Alguien';
 		switch (n.tipo) {
 			case 'seguidor_nuevo':
@@ -158,7 +158,7 @@
 		}
 	}
 
-	function accion(n: Notificacion): 'solicitud' | 'seguir' | null {
+	const accion = (n: Notificacion): 'solicitud' | 'seguir' | null => {
 		if (n.tipo === 'solicitud_seguimiento' || n.tipo === 'solicitud_grupo' || n.tipo === 'invitacion_grupo') return 'solicitud';
 		if (n.tipo === 'seguidor_nuevo') return 'seguir';
 		return null;
@@ -201,8 +201,8 @@
 	{/if}
 
 	<EstadoVista
-		cargando={recurso.loading}
-		error={recurso.error?.message ?? null}
+		cargando={recurso.getLoading()}
+		error={recurso.getError()?.message ?? null}
 		vacio={filtrados.length === 0}
 		ilustracion="campana"
 		tituloVacio="No tenés avisos"

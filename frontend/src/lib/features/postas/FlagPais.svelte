@@ -9,17 +9,17 @@
 	 * @prop {string} label - Nombre para el aria-label (ej. `Argentina`).
 	 */
 
-	interface Props {
+	type Props = {
 		/** ISO-2 en mayúsculas. */
 		country: string;
 		/** Nombre del país para accesibilidad. */
 		label?: string;
-	}
+	};
 
 	let { country, label }: Props = $props();
 
 	/** Convierte ISO-2 a emoji de bandera con regionales (sin dependencias). */
-	function aBandera(iso: string): string {
+	const aBandera = (iso: string): string => {
 		const base = 0x1f1e6;
 		return [...iso.toUpperCase()]
 			.map((c) => String.fromCodePoint(base + c.charCodeAt(0) - 65))

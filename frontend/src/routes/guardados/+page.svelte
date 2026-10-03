@@ -23,11 +23,11 @@
 
 	const LIMITE = 20;
 
-	interface Quitada {
+	type Quitada = {
 		posta: Posta;
 		indice: number;
 		timer: ReturnType<typeof setTimeout>;
-	}
+	};
 
 	let lista: Posta[] = $state([]);
 	let cargando = $state(true);
@@ -44,9 +44,9 @@
 	// entre "anónimo" y cargar; si no, un refresh con sesión válida
 	// parpadea a "iniciar sesión" y nunca trae los guardados.
 	$effect(() => {
-		if (!session.cargando && !sesionLista) {
+		if (!session.getCargando() && !sesionLista) {
 			sesionLista = true;
-			if (session.autenticado) void cargar(true);
+			if (session.getAutenticado()) void cargar(true);
 			else cargando = false;
 		}
 	});
@@ -59,7 +59,7 @@
 
 	// Propósito: lote paginado de /cuenta/guardados; hay más mientras el
 	// lote venga lleno (igual que el feed, sin total en el body).
-	async function cargar(desdeCero = false) {
+	const cargar = async (desdeCero = false) => {
 		const offset = desdeCero ? 0 : lista.length;
 		if (desdeCero) {
 			cargando = true;
@@ -79,7 +79,7 @@
 
 	// Propósito: la quitada sale de la lista pero se puede deshacer 5 s;
 	// pasado ese plazo queda invisible (borrada de la vista).
-	function registrarQuitada(p: Posta) {
+	const registrarQuitada = (p: Posta) => {
 		const { resto, indice } = quitarDeLista(lista, p.id);
 		if (indice < 0) return;
 		lista = resto;
@@ -91,7 +91,7 @@
 
 	// Propósito: Quitar visible de cada papelito; desguarda en el servidor
 	// y registra la ventana de Deshacer.
-	async function quitar(p: Posta) {
+	const quitar = async (p: Posta) => {
 		try {
 			await postasApi.desguardar(p.id);
 			registrarQuitada({ ...p, guardada: false });
@@ -102,13 +102,13 @@
 
 	// Propósito: la card también puede desguardar desde su menú; el toggle
 	// ya pasó en el servidor, así que solo se registra la ventana local.
-	function trasGuardar(p: Posta) {
+	const trasGuardar = (p: Posta) => {
 		if (!p.guardada) registrarQuitada(p);
 	}
 
 	// Propósito: Deshacer vuelve a guardar en el servidor y repone la
 	// card en su posición original de la lista.
-	async function deshacer(id: string) {
+	const deshacer = async (id: string) => {
 		const q = quitadas.find((x) => x.posta.id === id);
 		if (!q) return;
 		clearTimeout(q.timer);
@@ -155,7 +155,7 @@
 			<div data-cabecera-contenido class="rounded-none border-2 border-ink-700 bg-paper p-4">
 				<div class="flex flex-wrap items-center gap-3">
 					<h1 class="font-display text-lg font-bold text-ink-900">
-						GUARDADOS{#if session.autenticado && !cargando} ({lista.length}{hayMas ? '+' : ''}){/if}
+						GUARDADOS{#if session.getAutenticado() && !cargando} ({lista.length}{hayMas ? '+' : ''}){/if}
 					</h1>
 					<div class="mx-auto flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Filtrar por categoría">
 						<button
@@ -190,7 +190,7 @@
 				</div>
 			</div>
 
-			{#if !session.autenticado && !cargando}
+			{#if !session.getAutenticado() && !cargando}
 				<EstadoVista
 					cargando={false}
 					error={null}

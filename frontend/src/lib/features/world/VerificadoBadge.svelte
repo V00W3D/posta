@@ -12,10 +12,10 @@ MAIN OPERATION: VerificadoBadge (badge accesible con title)
 	 */
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
-	interface Props {
+	type Props = {
 		mostrar?: boolean;
 		texto?: string;
-	}
+	};
 
 	let { mostrar = false, texto = 'Cuenta verificada' }: Props = $props();
 </script>

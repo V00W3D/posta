@@ -25,7 +25,7 @@
 	import type { Snippet } from 'svelte';
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
-	interface Props {
+	type Props = {
 		open: boolean;
 		title?: string;
 		/** normal 480 px (DIS-10) · formulario 640 px. */
@@ -36,7 +36,7 @@
 		children: Snippet;
 		/** Pie con acciones (derecha; secundaria a la izquierda de la principal). */
 		pie?: Snippet;
-	}
+	};
 
 	let { open = $bindable(false), title, ancho = 'normal', bloqueante = false, onclose, children, pie }: Props =
 		$props();
@@ -58,7 +58,7 @@
 	// Propósito: solo el último modal de la pila responde a Escape; si está
 	// bloqueante (enviando) no cierra. El foco vuelve al disparador al cerrar.
 	// Si está bloqueante no cierra (salvo enviando dice UI-20: Esc+fondo no cierran).
-	function instalarEscape(): void {
+	const instalarEscape = (): void => {
 		if (escapeInstalado || typeof document === 'undefined') return;
 		escapeInstalado = true;
 		document.addEventListener('keydown', (e: KeyboardEvent) => {
@@ -70,18 +70,18 @@
 		});
 	}
 
-	function close() {
+	const close = () => {
 		if (bloqueante) return;
 		open = false;
 		onclose?.();
 	}
 
-	function handleBackdrop(e: MouseEvent) {
+	const handleBackdrop = (e: MouseEvent) => {
 		if (e.target === e.currentTarget) close();
 	}
 
 	onMount(() => {
-		function trapFocus(e: KeyboardEvent) {
+		const trapFocus = (e: KeyboardEvent) => {
 			if (!open || !panelEl || e.key !== 'Tab') return;
 			const focusable = panelEl.querySelectorAll<HTMLElement>(
 				'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'

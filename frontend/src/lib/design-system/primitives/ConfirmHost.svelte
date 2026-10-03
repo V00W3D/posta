@@ -13,7 +13,7 @@
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 
-	const pending = $derived(confirmDialog.current);
+	const pending = $derived(confirmDialog.getCurrent());
 	let escrito = $state('');
 
 	// Propósito: cada request nuevo resetea el campo de confirmación.

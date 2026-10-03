@@ -9,7 +9,7 @@ import { goto } from '$app/navigation';
 import { browser } from '$app/environment';
 
 /** Página adyacente según la página actual y la dirección (-1 atrás, +1 adelante). */
-function adyacente(ruta: string, direccion: 1 | -1): string | null {
+const adyacente = (ruta: string, direccion: 1 | -1): string | null => {
 	if (ruta === '/login' && direccion === 1) return '/register';
 	if (ruta === '/register' && direccion === -1) return '/login';
 	return null;
@@ -19,7 +19,7 @@ function adyacente(ruta: string, direccion: 1 | -1): string | null {
  * Activa la navegación auth en la página dada. Devuelve la limpieza
  * para `onMount` (quita el listener de teclado).
  */
-export function activarAuthNav(ruta: '/login' | '/register'): () => void {
+export const activarAuthNav = (ruta: '/login' | '/register'): () => void => {
 	if (!browser) return () => {};
 	const teclado = (e: KeyboardEvent) => {
 		if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -36,7 +36,7 @@ export function activarAuthNav(ruta: '/login' | '/register'): () => void {
  * Acciones táctiles para el `<main>` de auth: swipe <- va a register,
  * swipe -> vuelve a login. Umbral 60px para no pelear con el scroll.
  */
-export function swipeAuth(nodo: HTMLElement, ruta: '/login' | '/register'): { destroy(): void } {
+export const swipeAuth = (nodo: HTMLElement, ruta: '/login' | '/register'): { destroy: () => void } => {
 	let inicioX: number | null = null;
 	const tocar = (e: TouchEvent) => {
 		inicioX = e.touches[0].clientX;
@@ -52,7 +52,7 @@ export function swipeAuth(nodo: HTMLElement, ruta: '/login' | '/register'): { de
 	nodo.addEventListener('touchstart', tocar, { passive: true });
 	nodo.addEventListener('touchend', soltar, { passive: true });
 	return {
-		destroy() {
+		destroy: (): void => {
 			nodo.removeEventListener('touchstart', tocar);
 			nodo.removeEventListener('touchend', soltar);
 		}

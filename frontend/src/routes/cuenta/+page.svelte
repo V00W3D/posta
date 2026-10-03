@@ -30,7 +30,7 @@
 	let textoBaja = $state('');
 	let enviando = $state<string | null>(null);
 
-	async function cambiarClave() {
+	const cambiarClave = async () => {
 		enviando = 'clave';
 		try {
 			await cuentaApi.cambiarClave(actual, nueva);
@@ -44,7 +44,7 @@
 		}
 	}
 
-	async function pedirEmail() {
+	const pedirEmail = async () => {
 		enviando = 'email';
 		try {
 			await cuentaApi.pedirEmail(emailClave, emailNuevo);
@@ -57,7 +57,7 @@
 		}
 	}
 
-	async function confirmarEmail() {
+	const confirmarEmail = async () => {
 		enviando = 'email2';
 		try {
 			await cuentaApi.confirmarEmail(codigo);
@@ -73,7 +73,7 @@
 		}
 	}
 
-	async function pedirTelefono() {
+	const pedirTelefono = async () => {
 		enviando = 'tel';
 		try {
 			await cuentaApi.pedirTelefono(telefonoClave, telefono);
@@ -86,7 +86,7 @@
 		}
 	}
 
-	async function confirmarTelefono() {
+	const confirmarTelefono = async () => {
 		enviando = 'tel2';
 		try {
 			await cuentaApi.confirmarTelefono(codigoTel);
@@ -104,7 +104,7 @@
 
 	// Baja voluntaria (AUTH-12): confirma con diálogo, verifica la clave,
 	// sale de la sesión y avisa los 30 días de restauración.
-	async function darDeBaja() {
+	const darDeBaja = async () => {
 		if (!claveBaja) {
 			toast.show('error', 'Escribí tu clave para confirmar la baja');
 			return;
@@ -134,7 +134,7 @@
 	}
 
 	onMount(() => {
-		if (session.listo && !session.autenticado) void goto('/login?redirect=/cuenta');
+		if (session.getListo() && !session.getAutenticado()) void goto('/login?redirect=/cuenta');
 	});
 </script>
 

@@ -26,7 +26,7 @@
 	import { normalizarEstilo, type PostaEstilo } from '$lib/domain/posta';
 	import type { Snippet } from 'svelte';
 
-	interface Props {
+	type Props = {
 		/** Id de la posta (seed del recorte único). */
 		id: string;
 		/** Estilo crudo o normalizado de la API. */
@@ -37,7 +37,7 @@
 		categoria?: string;
 		/** Contenido de la card (se conserva tal cual). */
 		children: Snippet;
-	}
+	};
 
 	let { id, estilo, pin = null, categoria = '', children }: Props = $props();
 

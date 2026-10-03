@@ -6,11 +6,11 @@
 	 */
 	import type { Parcela } from '$lib/features/world/api';
 
-	interface Props {
+	type Props = {
 		parcelas: Parcela[];
 		visible: { x0: number; y0: number; x1: number; y1: number } | null;
 		onviaje?: (p: { x: number; y: number }) => void;
-	}
+	};
 
 	let { parcelas, visible, onviaje }: Props = $props();
 
@@ -21,13 +21,13 @@
 	let maxX = $derived(parcelas.length ? Math.max(...parcelas.map((p) => p.plot.x)) : 8);
 	let maxY = $derived(parcelas.length ? Math.max(...parcelas.map((p) => p.plot.y)) : 8);
 
-	function esc(vx: number, vy: number): [number, number] {
+	const esc = (vx: number, vy: number): [number, number] => {
 		const rx = Math.max(1, maxX - minX + 3);
 		const ry = Math.max(1, maxY - minY + 3);
 		return [((vx - minX + 1) / rx) * W, ((vy - minY + 1) / ry) * H];
 	}
 
-	function alClick(e: MouseEvent) {
+	const alClick = (e: MouseEvent) => {
 		const el = e.currentTarget as SVGSVGElement;
 		const r = el.getBoundingClientRect();
 		const px = ((e.clientX - r.left) / Math.max(1, r.width)) * W;
@@ -38,7 +38,7 @@
 	}
 
 	// Propósito: el teclado viaja al centro de la zona visible (no hay cursor).
-	function alTecla(e: KeyboardEvent) {
+	const alTecla = (e: KeyboardEvent) => {
 		if (e.key !== 'Enter' && e.key !== ' ') return;
 		e.preventDefault();
 		onviaje?.({ x: Math.round((minX + maxX) / 2), y: Math.round((minY + maxY) / 2) });

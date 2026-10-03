@@ -14,7 +14,7 @@ export const UMBRAL_SIMPLE = 150;
 
 export type TipoCubo = 'persona' | 'empresa' | 'grupo' | 'privada';
 
-export interface DatoCubo {
+export type DatoCubo = {
 	username: string;
 	tipo?: string | null;
 	tipo_cuenta?: string | null;
@@ -27,7 +27,7 @@ export interface DatoCubo {
 }
 
 /** Propósito: tinta base por tipo DIS-16. Decide el color del cubo. Falla si: privada muestra tinta de tipo. */
-export function tintaCubo(caja: DatoCubo): string {
+export const tintaCubo = (caja: DatoCubo): string => {
 	if (caja.privada || caja.baja || caja.libre) return DETALLE.plataClaro;
 	if (caja.tipo === 'grupo') return String(TINTA_BASE['arena']);
 	if ((caja.tipo_cuenta ?? '') === 'empresa') return THEME.brandSoft;
@@ -35,7 +35,7 @@ export function tintaCubo(caja: DatoCubo): string {
 }
 
 /** Propósito: oscurecer un hex en fracción 0–1. Decide tonos de caras. Falla si: hex inválido → devuelve base. */
-export function oscurecer(hex: string, f: number): string {
+export const oscurecer = (hex: string, f: number): string => {
 	const gato = String.fromCharCode(35);
 	const m = new RegExp(`^${gato}([0-9a-f]{6})$`, 'i').exec(hex.trim());
 	if (!m || !m[1]) return hex;
@@ -48,17 +48,17 @@ export function oscurecer(hex: string, f: number): string {
 }
 
 /** Propósito: tres tonos de la misma tinta (tapa luz, izquierda media, derecha sombra). Falla si: inventa un tono fuera de la tinta. */
-export function carasCubo(base: string): { tapa: string; izquierda: string; derecha: string } {
+export const carasCubo = (base: string): { tapa: string; izquierda: string; derecha: string } => {
 	return { tapa: base, izquierda: oscurecer(base, 0.12), derecha: oscurecer(base, 0.22) };
 }
 
 /** Propósito: altura meta del cubo. Hover o selección levantan 35 px; si no, 0. */
-export function metaElev(cubo: { hover: boolean; seleccionado: boolean }): number {
+export const metaElev = (cubo: { hover: boolean; seleccionado: boolean }): number => {
 	return cubo.hover || cubo.seleccionado ? ELEV_MAX : 0;
 }
 
 /** Propósito: paso de animación suave 200 ms ease-out. Con movimiento reducido salta directo a la meta. */
-export function pasoElev(desde: number, meta: number, t: number, reducido: boolean): number {
+export const pasoElev = (desde: number, meta: number, t: number, reducido: boolean): number => {
 	if (reducido) return meta;
 	const k = Math.min(1, Math.max(0, t));
 	const ease = 1 - Math.pow(1 - k, 3);
@@ -66,27 +66,27 @@ export function pasoElev(desde: number, meta: number, t: number, reducido: boole
 }
 
 /** Propósito: seleccionar deja un solo cubo levantado; tocar el mismo lo suelta. */
-export function seleccionarCubo(anterior: string | null, clic: string | null): string | null {
+export const seleccionarCubo = (anterior: string | null, clic: string | null): string | null => {
 	if (!clic) return null;
 	return anterior === clic ? null : clic;
 }
 
 /** Propósito: con búsqueda activa los que no coinciden bajan al 35 % de opacidad. */
-export function opacidadCubo(buscaActiva: boolean, coincide: boolean): number {
+export const opacidadCubo = (buscaActiva: boolean, coincide: boolean): number => {
 	return buscaActiva && !coincide ? OPACIDAD_NO_COINCIDE : 1;
 }
 
 /** Propósito: qué dato puede ver canvas/DOM. Privada/baja/libre nunca exponen nombre, foto ni atributos. */
-export function datoCuboVisible<T extends { foto_url?: unknown; nombre?: unknown; atributos?: unknown; bio?: unknown }>(
+export const datoCuboVisible = <T extends { foto_url?: unknown; nombre?: unknown; atributos?: unknown; bio?: unknown }>(
 	caja: DatoCubo,
 	dato: T
-): T | Record<string, never> {
+): T | Record<string, never> => {
 	if (caja.privada || caja.baja || caja.libre) return {};
 	return dato;
 }
 
 /** Propósito: etiqueta accesible sin filtrar datos privados. */
-export function etiquetaCubo(caja: DatoCubo): string {
+export const etiquetaCubo = (caja: DatoCubo): string => {
 	if (caja.libre) return 'Solar libre';
 	if (caja.baja) return 'Cubo dado de baja';
 	if (caja.privada) return 'Cubo privado';
@@ -94,14 +94,14 @@ export function etiquetaCubo(caja: DatoCubo): string {
 	return `Cubo de @${caja.username}, ${tipo}, con ${caja.n_postas} postas`;
 }
 
-export interface VerticesCubo {
+export type VerticesCubo = {
 	tapa: Array<{ x: number; y: number }>;
 	izquierda: Array<{ x: number; y: number }>;
 	derecha: Array<{ x: number; y: number }>;
 }
 
 /** Propósito: vértices del prisma iso (tapa rombo + dos caras). La elevación sube la tapa. Falla si: tapa y caras no comparten borde. */
-export function verticesCubo(cx: number, cyBase: number, hw: number, hd: number, altura: number, elev = 0): VerticesCubo {
+export const verticesCubo = (cx: number, cyBase: number, hw: number, hd: number, altura: number, elev = 0): VerticesCubo => {
 	const yt = cyBase - altura - elev;
 	const tapa = [
 		{ x: cx, y: yt - hd },
@@ -125,17 +125,17 @@ export function verticesCubo(cx: number, cyBase: number, hw: number, hd: number,
 }
 
 /** Propósito: área de clic del cubo. Incluye la elevación arriba. */
-export function areaClicCubo(cx: number, cyBase: number, hw: number, hd: number, altura: number, elev = 0): { x: number; y: number; w: number; h: number } {
+export const areaClicCubo = (cx: number, cyBase: number, hw: number, hd: number, altura: number, elev = 0): { x: number; y: number; w: number; h: number } => {
 	return { x: cx - hw - 8, y: cyBase - altura - hd - elev - 8, w: hw * 2 + 16, h: altura + hd * 2 + 16 + elev };
 }
 
-function trazar(ctx: CanvasRenderingContext2D, pts: Array<{ x: number; y: number }>): void {
+const trazar = (ctx: CanvasRenderingContext2D, pts: Array<{ x: number; y: number }>): void => {
 	ctx.beginPath();
 	pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
 	ctx.closePath();
 }
 
-export interface CuboDibujoOpts {
+export type CuboDibujoOpts = {
 	altura: number;
 	elev: number;
 	seleccionado: boolean;
@@ -146,7 +146,7 @@ export interface CuboDibujoOpts {
 }
 
 /** Propósito: pintar el cubo iso con sus tres caras, foto o inicial en la tapa y contorno brand si está seleccionado. Decide tonos y tapa. Falla si: privada expone datos. */
-export function dibujarCubo(
+export const dibujarCubo = (
 	ctx: CanvasRenderingContext2D,
 	cx: number,
 	cyBase: number,
@@ -154,7 +154,7 @@ export function dibujarCubo(
 	hd: number,
 	caja: DatoCubo,
 	opts: CuboDibujoOpts
-): void {
+): void => {
 	const base = tintaCubo(caja);
 	const caras = carasCubo(base);
 	const privada = !!caja.privada || !!caja.baja || !!caja.libre;

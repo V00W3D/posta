@@ -45,9 +45,9 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	let activo = $derived(destinoActivo(ruta));
 	let esMapa = $derived(ruta === '/mapa' || ruta.startsWith('/mapa/'));
 	let destinos = $derived(
-		destinosVisibles({ autenticado: session.autenticado, rol: session.rol })
+		destinosVisibles({ autenticado: session.getAutenticado(), rol: session.getRol() })
 	);
-	let sinLeer = $derived(session.autenticado ? avisos.sinLeer : 0);
+	let sinLeer = $derived(session.getAutenticado() ? avisos.getSinLeer() : 0);
 
 	// Buscador global (AC): en /mapa ES el buscador del mapa (?q= en vivo);
 	// desde cualquier otra ruta, Enter lleva a /mapa?q=….
@@ -56,7 +56,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		if (esMapa) busqueda = page.url.searchParams.get('q') ?? '';
 	});
 	let timer: ReturnType<typeof setTimeout> | null = null;
-	function alEscribir() {
+	const alEscribir = () => {
 		if (!esMapa) return;
 		if (timer) clearTimeout(timer);
 		timer = setTimeout(() => {
@@ -67,7 +67,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			void goto(`/mapa${qs ? `?${qs}` : ''}`, { replaceState: true, keepFocus: true, noScroll: true });
 		}, 400);
 	}
-	function alEnter(e: KeyboardEvent) {
+	const alEnter = (e: KeyboardEvent) => {
 		if (e.key !== 'Enter') return;
 		const q = busqueda.trim();
 		if (esMapa) return;
@@ -82,7 +82,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	let sugTimer: ReturnType<typeof setTimeout> | null = null;
 	let sugCtl: AbortController | null = null;
 	let sugItems = $derived(aplanarSugerencias(sug));
-	function pedirSug(v: string) {
+	const pedirSug = (v: string) => {
 		if (sugTimer) clearTimeout(sugTimer);
 		sugCtl?.abort();
 		const texto = v.trim();
@@ -100,7 +100,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			});
 		}, 250);
 	}
-	function alTeclaSug(e: KeyboardEvent) {
+	const alTeclaSug = (e: KeyboardEvent) => {
 		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
 			e.preventDefault();
 			if (!sugAbierto) {
@@ -125,7 +125,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			sugAbierto = false;
 		}
 	}
-	function elegirSug(i: number) {
+	const elegirSug = (i: number) => {
 		const dest = urlAplicarSugerencia(sugItems[i] ?? null, sug, busqueda);
 		sugAbierto = false;
 		void goto(dest);
@@ -133,21 +133,21 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 
 	let menuAbierto = $state(false);
 	let botonAvatar = $state<HTMLButtonElement | null>(null);
-	function cerrarMenu(devolverFoco = false) {
+	const cerrarMenu = (devolverFoco = false) => {
 		menuAbierto = false;
 		if (devolverFoco) botonAvatar?.focus();
 	}
-	function alTeclaVentana(e: KeyboardEvent) {
+	const alTeclaVentana = (e: KeyboardEvent) => {
 		if (e.key === 'Escape' && menuAbierto) cerrarMenu(true);
 	}
-	function alClicVentana(e: MouseEvent) {
+	const alClicVentana = (e: MouseEvent) => {
 		if (!menuAbierto) return;
 		const el = e.target as HTMLElement | null;
 		if (el?.closest('[data-menu-cuenta]')) return;
 		cerrarMenu(false);
 	}
 
-	async function salir() {
+	const salir = async () => {
 		menuAbierto = false;
 		try {
 			const { http } = await import('$lib/core/http');
@@ -159,11 +159,11 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		void goto('/feed');
 	}
 
-	function publicar() {
+	const publicar = () => {
 		void goto('/feed?publicar=1');
 	}
 
-	function iniciales(nombre: string): string {
+	const iniciales = (nombre: string): string => {
 		return (nombre.trim().slice(0, 1) || '?').toUpperCase();
 	}
 
@@ -191,7 +191,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	<header class="print:hidden sticky top-0 z-nav border-b border-ink-200 bg-paper-raised">
 		<div class="mx-auto flex h-16 max-w-[72rem] items-center gap-3 px-4">
 			<a
-				href={session.autenticado ? '/mapa' : '/feed'}
+				href={session.getAutenticado() ? '/mapa' : '/feed'}
 				aria-label="Posta, inicio"
 				class="flex h-14 w-14 shrink-0 items-center justify-center font-display text-[22px] font-black tracking-tight text-brand-ink uppercase"
 			>
@@ -292,7 +292,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 				</div>
 			</div>
 			<div class="ml-auto flex shrink-0 items-center gap-2 sm:ml-0">
-				{#if session.autenticado}
+				{#if session.getAutenticado()}
 					<button
 						type="button"
 						onclick={publicar}
@@ -327,7 +327,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 							aria-label="Menú de cuenta"
 							class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-soft font-semibold text-brand"
 						>
-							{iniciales(session.username)}
+							{iniciales(session.getUsername())}
 						</button>
 						{#if menuAbierto}
 							<nav
@@ -337,7 +337,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 								<a href="/cuenta" onclick={() => cerrarMenu(false)} class="block px-4 py-2.5 hover:bg-ink-100">Mi perfil</a>
 								<a href="/guardados" onclick={() => cerrarMenu(false)} class="block px-4 py-2.5 hover:bg-ink-100">Guardados</a>
 								<a href="/ajustes" onclick={() => cerrarMenu(false)} class="block px-4 py-2.5 hover:bg-ink-100">Ajustes</a>
-								{#if session.rol === 'admin'}
+								{#if session.getRol() === 'admin'}
 									<a href="/admin" onclick={() => cerrarMenu(false)} class="block px-4 py-2.5 hover:bg-ink-100">Panel admin</a>
 								{/if}
 								<hr class="my-1 border-ink-200" />

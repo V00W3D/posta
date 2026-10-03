@@ -6,7 +6,7 @@
 import { http } from '$lib/core/http';
 
 /** Documento legal tal cual lo sirve el backend (fuente única versionada). */
-export interface DocLegal {
+export type DocLegal = {
 	version: string;
 	vigencia: string;
 	aviso: string;

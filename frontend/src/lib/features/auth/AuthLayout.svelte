@@ -11,7 +11,7 @@
  */
 import type { Snippet } from 'svelte';
 
-interface Props {
+type Props = {
 	titulo: string;
 	/** 'base' = 400 px · 'registro' = 440 px (CC). */
 	ancho?: 'base' | 'registro';
@@ -22,7 +22,7 @@ interface Props {
 	children: Snippet;
 	/** El registro usa CI para su vista previa. */
 	vistaPrevia?: Snippet;
-}
+};
 
 let {
 	titulo,

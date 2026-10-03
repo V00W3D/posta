@@ -13,11 +13,11 @@ MAIN OPERATION: Renderiza article o botón/enlace según si recibe href u onclic
 	 */
 	import type { Snippet } from 'svelte';
 
-	interface Props {
+	type Props = {
 		href?: string;
 		onclick?: () => void;
 		children: Snippet;
-	}
+	};
 
 	let { href, onclick, children }: Props = $props();
 	const cls =

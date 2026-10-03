@@ -19,7 +19,7 @@ export type TipoMedio = 'jpeg' | 'png' | 'webp';
 
 // Valida el tipo por firma mágica, no por extensión ni Content-Type.
 // Propósito: frenar el .exe renombrado a .jpg. Si la firma no cierra, 400.
-export function tipoPorFirma(b: Uint8Array): TipoMedio | null {
+export const tipoPorFirma = (b: Uint8Array): TipoMedio | null => {
 	if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpeg';
 	if (
 		b.length >= 8 &&
@@ -36,11 +36,11 @@ export function tipoPorFirma(b: Uint8Array): TipoMedio | null {
 	return null;
 }
 
-export function hashMedio(b: Uint8Array): string {
+export const hashMedio = (b: Uint8Array): string => {
 	return createHash('sha256').update(b).digest('hex');
 }
 
-export interface MedioGuardado {
+export type MedioGuardado = {
 	id: string;
 	url: string;
 	url_mini: string;
@@ -51,7 +51,7 @@ export interface MedioGuardado {
 
 // Propósito: valida firma y tamaño, reencoda a WebP sin EXIF en dos tamaños y
 // deduplica por hash (mismo archivo dos veces = un solo objeto). Si falla, error con motivo.
-export async function procesarMedio(raw: Uint8Array, ownerId: string): Promise<MedioGuardado> {
+export const procesarMedio = async (raw: Uint8Array, ownerId: string): Promise<MedioGuardado> => {
 	if (raw.length > MAX_MEDIO_BYTES)
 		throw new HTTPException(413, { message: 'la imagen supera los 5 MB' });
 	const tipo = tipoPorFirma(raw);
@@ -101,7 +101,7 @@ export async function procesarMedio(raw: Uint8Array, ownerId: string): Promise<M
 
 // Marca un medio como usado (lo adopta una foto de perfil/posta/grupo) para
 // que el job de huérfanos (INFRA-02) no lo borre.
-export interface Almacen {
+export type Almacen = {
 	readonly nombre: string;
 	guardar(bytes: Uint8Array, ownerId: string): Promise<MedioGuardado>;
 	leer(id: string, mini: boolean): Promise<Uint8Array | null>;
@@ -127,7 +127,7 @@ export const AlmacenDisco: Almacen = {
 	}
 };
 
-export async function marcarUsoMedio(id: string, por: string): Promise<void> {
+export const marcarUsoMedio = async (id: string, por: string): Promise<void> => {
 	const filas = await orm().select().from(medios).where(eq(medios.id, id)).limit(1);
 	if (!filas[0]) return;
 	await orm().update(medios).set({ usadoPor: por }).where(and(eq(medios.id, id), eq(medios.usadoPor, '')));

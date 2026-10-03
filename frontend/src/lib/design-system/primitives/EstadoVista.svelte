@@ -18,7 +18,7 @@ MAIN OPERATION: Renderiza un estado según props; el contenido va en snippet
 	import IlustracionVacio from '$lib/design-system/primitives/IlustracionVacio.svelte';
 	import { ERRORES } from '$lib/voz/mensajes';
 
-	interface Props {
+	type Props = {
 		cargando: boolean;
 		error: string | null;
 		vacio: boolean;
@@ -37,7 +37,7 @@ MAIN OPERATION: Renderiza un estado según props; el contenido va en snippet
 		onreintentar?: () => void;
 		onaccionVacio?: () => void;
 		children: Snippet;
-	}
+	};
 
 	let {
 		cargando,

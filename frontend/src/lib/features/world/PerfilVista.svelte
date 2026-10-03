@@ -18,7 +18,7 @@ import EmpresaTienda from '$lib/features/world/EmpresaTienda.svelte';
 import VerificadoBadge from '$lib/features/world/VerificadoBadge.svelte';
 import { urlSegura } from '$lib/utils/format';
 
-interface Props {
+type Props = {
 	titulo: string;
 	subtitulo?: string | null;
 	foto_url?: string | null;
@@ -26,7 +26,7 @@ interface Props {
 	atributos?: Array<{ clave: string; valor: string }>;
 	insignia?: 'persona' | 'empresa' | 'grupo' | string | null;
 	verificado?: boolean;
-}
+};
 
 let {
 	titulo,

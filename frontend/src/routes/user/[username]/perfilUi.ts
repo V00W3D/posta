@@ -11,13 +11,13 @@ export const PESTANAS = ['postas', 'sobre-mi'] as const;
 export type PestanaPerfil = (typeof PESTANAS)[number];
 
 /** Etiqueta visible de cada pestaña. */
-export function etiquetaPestana(p: PestanaPerfil): string {
+export const etiquetaPestana = (p: PestanaPerfil): string => {
 	return p === 'postas' ? 'Postas' : 'Sobre mí';
 }
 
 // Propósito: la bio se muestra hasta 3 líneas y el resto va tras "Ver más".
 // Qué falla si: bio vacía o corta. Efecto: no se recorta ni se ofrece ver más.
-export function recortarBio(bio: string | null): { visible: string | null; recortada: boolean } {
+export const recortarBio = (bio: string | null): { visible: string | null; recortada: boolean } => {
 	const texto = bio?.trim() ? bio.trim() : null;
 	if (!texto) return { visible: null, recortada: false };
 	const lineas = texto.split('\n');
@@ -27,7 +27,7 @@ export function recortarBio(bio: string | null): { visible: string | null; recor
 
 // Propósito: "Se unió en octubre de 2026" desde el alta ISO del perfil.
 // Qué falla si: alta nula o inválida. Efecto: null y la vista oculta la línea.
-export function formatearAlta(alta: string | null | undefined): string | null {
+export const formatearAlta = (alta: string | null | undefined): string | null => {
 	if (!alta) return null;
 	const d = new Date(alta);
 	if (Number.isNaN(d.getTime())) return null;
@@ -38,7 +38,7 @@ export function formatearAlta(alta: string | null | undefined): string | null {
 
 // Propósito: el propio perfil ve Editar y sus ocultos con candado; el ajeno no.
 // Qué falla si: perfil nulo. Efecto: false, sin Editar ni ocultos.
-export function esPerfilPropio(perfilUsername: string | null, sesionUsername: string | null, autenticado: boolean): boolean {
+export const esPerfilPropio = (perfilUsername: string | null, sesionUsername: string | null, autenticado: boolean): boolean => {
 	if (!autenticado || !perfilUsername || !sesionUsername) return false;
 	return perfilUsername.toLowerCase() === sesionUsername.toLowerCase();
 }

@@ -10,8 +10,7 @@ import { HAS_DB, loguear, registrar, sufijo, _resetRateLimits } from './helpers.
 
 const gate = HAS_DB ? test : test.skip;
 
-async function foto(): Promise<Record<string, string>> {
-	const tablas = ['roles', 'sexes', 'categorias', 'zones', 'plantillas'] as const;
+const foto = async (): Promise<Record<string, string>> => {	const tablas = ['roles', 'sexes', 'categorias', 'zones', 'plantillas'] as const;
 	const sql = postgres(env.PG_URL, { max: 1 });
 	try {
 		const f: Record<string, string> = {};

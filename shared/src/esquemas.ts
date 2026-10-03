@@ -17,20 +17,40 @@ import { errorValidacion, type ErrorValidacion } from './errores.ts';
 import { TIPO_CUENTA, SEXO } from './enums.ts';
 
 /** Error de regla con campo: el backend lo envuelve en HTTPException 400
- *  (`Datos inválidos: {campo}: {mensaje}`) y el frontend muestra `mensaje`. */
-export class ErrorCampo extends Error {
-	readonly campo: string;
-	constructor(campo: string, mensaje: string) {
-		super(mensaje);
-		this.name = 'ErrorCampo';
-		this.campo = campo;
-	}
-}
+ *  (`Datos inválidos: {campo}: {mensaje}`) y el frontend muestra `mensaje`.
+ *  Sin clase: fábrica + predicado (misma identidad por marca propia). */
+export type ErrorCampo = Error & { campo: string };
+const MARCA_CAMPO = 'esErrorCampo';
+export const errorCampo = (campo: string, mensaje: string): ErrorCampo =>
+	Object.assign(new Error(mensaje), { name: 'ErrorCampo', campo, [MARCA_CAMPO]: true });
+export const esErrorCampo = (e: unknown): e is ErrorCampo =>
+	e instanceof Error && (e as unknown as Record<string, unknown>)[MARCA_CAMPO] === true;
 
 const str = (min: number, max: number, msg: string) =>
 	v.pipe(v.string(), v.minLength(min, msg), v.maxLength(max, msg));
 const rango = (min: number, max: number, msg: string) =>
 	v.pipe(v.number(), v.minValue(min, msg), v.maxValue(max, msg));
+
+/** URL http/https absoluta de como mucho 500 caracteres, o URL propia
+ * relativa (/medios/<uuid>) o absoluta que la contenga (MED-01). Las
+ * externas se siguen aceptando para no romper fotos existentes. */
+const MEDIOS_PROPIOS_RE = /\/medios\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+export const esUrlHttp = (url: string): boolean => {
+	const t = url.trim();
+	if (t.startsWith('/medios/')) return t.length <= 500 && MEDIOS_PROPIOS_RE.test(t.split('?')[0]);
+	const baja = t.toLowerCase();
+	if (baja.startsWith('javascript:') || baja.startsWith('data:') || baja.startsWith('vbscript:'))
+		return false;
+	let u: URL;
+	try {
+		u = new URL(t);
+	} catch {
+		return false;
+	}
+	if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
+	if (t.length > 500) return false;
+	return true;
+};
 
 const PostaItemInputSchema = v.object({
 	kind: v.string(),
@@ -151,26 +171,7 @@ export const BioSchema = v.pipe(
 	v.maxLength(CUENTA_LIMITS.bio.max, 'como mucho 280 caracteres')
 );
 
-/** URL http/https absoluta de como mucho 500 caracteres, o URL propia
- * relativa (/medios/<uuid>) o absoluta que la contenga (MED-01). Las
- * externas se siguen aceptando para no romper fotos existentes. */
-const MEDIOS_PROPIOS_RE = /\/medios\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
-export function esUrlHttp(url: string): boolean {
-	const t = url.trim();
-	if (t.startsWith('/medios/')) return t.length <= 500 && MEDIOS_PROPIOS_RE.test(t.split('?')[0]);
-	const baja = t.toLowerCase();
-	if (baja.startsWith('javascript:') || baja.startsWith('data:') || baja.startsWith('vbscript:'))
-		return false;
-	let u: URL;
-	try {
-		u = new URL(t);
-	} catch {
-		return false;
-	}
-	if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
-	if (t.length > 500) return false;
-	return true;
-}
+/** Valida la foto del PATCH: vacía/null la borra (null); si hay algo, URL http/https de hasta 500. */
 export const FotoUrlSchema = v.pipe(
 	v.string(),
 	v.maxLength(CUENTA_LIMITS.foto.max, 'como mucho 500 caracteres'),
@@ -178,24 +179,24 @@ export const FotoUrlSchema = v.pipe(
 );
 
 /** Valida la bio del PATCH: vacía/null la borra (null); si hay algo, 1–280 ya trimmeado. */
-export function chequearBio(raw: unknown): string | null {
+export const chequearBio = (raw: unknown): string | null => {
 	if (raw === null || raw === undefined) return null;
-	if (typeof raw !== 'string') throw new ErrorCampo('bio', 'tiene que ser un texto');
+	if (typeof raw !== 'string') throw errorCampo('bio', 'tiene que ser un texto');
 	const val = raw.trim();
 	if (!val) return null;
 	const r = v.safeParse(BioSchema, val);
-	if (!r.success) throw new ErrorCampo('bio', r.issues[0]?.message ?? 'bio inválida');
+	if (!r.success) throw errorCampo('bio', r.issues[0]?.message ?? 'bio inválida');
 	return val;
 }
 
 /** Valida la foto del PATCH: vacía/null la borra (null); si hay algo, URL http/https de hasta 500. */
-export function chequearFoto(raw: unknown): string | null {
+export const chequearFoto = (raw: unknown): string | null => {
 	if (raw === null || raw === undefined) return null;
-	if (typeof raw !== 'string') throw new ErrorCampo('foto_url', 'tiene que ser una URL http/https');
+	if (typeof raw !== 'string') throw errorCampo('foto_url', 'tiene que ser una URL http/https');
 	const val = raw.trim();
 	if (!val) return null;
 	const r = v.safeParse(FotoUrlSchema, val);
-	if (!r.success) throw new ErrorCampo('foto_url', r.issues[0]?.message ?? 'foto inválida');
+	if (!r.success) throw errorCampo('foto_url', r.issues[0]?.message ?? 'foto inválida');
 	return val;
 }
 
@@ -204,11 +205,11 @@ export function chequearFoto(raw: unknown): string | null {
 // backend/src/modules/world/atributos.ts. Ahora una sola: el controlador
 // recibe el array crudo y chequearAtributosSet lo valida y normaliza.
 
-export interface Atributo {
+export type Atributo = {
 	clave: string;
 	valor: string;
 	visible: boolean;
-}
+};
 
 /** Clave ya normalizada (trim + minúsculas): 1 a 30 caracteres. */
 export const ClaveAtributoSchema = v.pipe(
@@ -225,42 +226,42 @@ export const ValorAtributoSchema = v.pipe(
 );
 
 /** Normaliza la clave: trim + minúsculas (agrupa "Guiso"/"guiso", se guarda normalizada). */
-export function normalizarClaveAtributo(clave: string): string {
+export const normalizarClaveAtributo = (clave: string): string => {
 	return clave.trim().toLowerCase();
 }
 
 /** Valida el set completo: array, máx 20, tipos por item y sin claves duplicadas tras normalizar. */
-export function chequearAtributosSet(items: unknown): Atributo[] {
-	if (!Array.isArray(items)) throw new ErrorCampo('atributos', 'arreglo requerido');
+export const chequearAtributosSet = (items: unknown): Atributo[] => {
+	if (!Array.isArray(items)) throw errorCampo('atributos', 'arreglo requerido');
 	if (items.length > ATRIBUTO_LIMITS.set.max)
-		throw new ErrorCampo('atributos', `máximo ${ATRIBUTO_LIMITS.set.max} por usuario`);
+		throw errorCampo('atributos', `máximo ${ATRIBUTO_LIMITS.set.max} por usuario`);
 	const vistos = new Set<string>();
 	return items.map((raw, i) => {
 		const r = raw as { clave?: unknown; valor?: unknown; visible?: unknown };
 		if (typeof r?.clave !== 'string' || typeof r?.valor !== 'string')
-			throw new ErrorCampo(`atributos[${i}]`, 'clave y valor de texto requeridos');
+			throw errorCampo(`atributos[${i}]`, 'clave y valor de texto requeridos');
 		if (r.visible !== undefined && typeof r.visible !== 'boolean')
-			throw new ErrorCampo(`atributos[${i}].visible`, 'booleano requerido');
+			throw errorCampo(`atributos[${i}].visible`, 'booleano requerido');
 		const clave = normalizarClaveAtributo(r.clave);
 		const valor = r.valor.trim();
 		const rc = v.safeParse(ClaveAtributoSchema, clave);
 		if (!rc.success)
-			throw new ErrorCampo(`atributos[${i}].clave`, rc.issues[0]?.message ?? 'clave inválida');
+			throw errorCampo(`atributos[${i}].clave`, rc.issues[0]?.message ?? 'clave inválida');
 		const rv = v.safeParse(ValorAtributoSchema, valor);
 		if (!rv.success)
-			throw new ErrorCampo(`atributos[${i}].valor`, rv.issues[0]?.message ?? 'valor inválido');
-		if (vistos.has(clave)) throw new ErrorCampo(`atributos[${i}].clave`, `duplicada (${clave})`);
+			throw errorCampo(`atributos[${i}].valor`, rv.issues[0]?.message ?? 'valor inválido');
+		if (vistos.has(clave)) throw errorCampo(`atributos[${i}].clave`, `duplicada (${clave})`);
 		vistos.add(clave);
 		return { clave, valor, visible: (r.visible as boolean | undefined) ?? true };
 	});
 }
 
 /** Valida la clave del filtro del mapa (GET /mapa/valores?clave=): 1 a 30 ya normalizada. */
-export function chequearClaveMapa(raw: unknown): string {
-	if (typeof raw !== 'string') throw new ErrorCampo('clave', 'de 1 a 30 caracteres');
+export const chequearClaveMapa = (raw: unknown): string => {
+	if (typeof raw !== 'string') throw errorCampo('clave', 'de 1 a 30 caracteres');
 	const c = normalizarClaveAtributo(raw);
 	const r = v.safeParse(ClaveAtributoSchema, c);
-	if (!r.success) throw new ErrorCampo('clave', r.issues[0]?.message ?? 'clave inválida');
+	if (!r.success) throw errorCampo('clave', r.issues[0]?.message ?? 'clave inválida');
 	return c;
 }
 
@@ -285,11 +286,11 @@ export const LngSchema = v.pipe(
 export type BasePaginacion = keyof typeof PAGINACION_LIMITS;
 
 /** Acota limit/offset de un listado: enteros, limit 1–máximo, offset ≥ 0. */
-export function normalizarPaginacion(
+export const normalizarPaginacion = (
 	rawLimit: unknown,
 	rawOffset: unknown,
 	base: BasePaginacion = 'feed'
-): { limit: number; offset: number } {
+): { limit: number; offset: number } => {
 	const cfg = PAGINACION_LIMITS[base];
 	const nLimit = Number(rawLimit ?? cfg.defecto);
 	const nOffset = Number(rawOffset ?? 0);
@@ -301,7 +302,7 @@ export function normalizarPaginacion(
 }
 
 /** Primer mensaje de un esquema para un valor (el frontend lo muestra junto al campo). */
-export function mensajeDe(esquema: v.GenericSchema, valor: unknown): string | null {
+export const mensajeDe = (esquema: v.GenericSchema, valor: unknown): string | null => {
 	const r = v.safeParse(esquema, valor);
 	return r.success ? null : (r.issues[0]?.message ?? 'valor inválido');
 }
@@ -312,16 +313,16 @@ export function mensajeDe(esquema: v.GenericSchema, valor: unknown): string | nu
 // el handler único de FUND-04 llamando a chequearSinExtras antes de validar).
 
 /** Convierte un ErrorCampo a la forma `{code, field, message}` del cable. */
-export function aErrorValidacion(e: ErrorCampo): ErrorValidacion {
+export const aErrorValidacion = (e: ErrorCampo): ErrorValidacion => {
 	return errorValidacion(e.campo, e.message);
 }
 
 /** Rechaza claves fuera de la lista: la primera extra es 400 con su nombre
  *  en `field` (el handler la envuelve con aErrorValidacion). */
-export function chequearSinExtras(permitidas: readonly string[], valor: unknown, objeto = 'cuerpo'): void {
+export const chequearSinExtras = (permitidas: readonly string[], valor: unknown, objeto = 'cuerpo'): void => {
 	if (typeof valor !== 'object' || valor === null || Array.isArray(valor)) return;
 	for (const k of Object.keys(valor)) {
-		if (!permitidas.includes(k)) throw new ErrorCampo(k, `campo desconocido en ${objeto}`);
+		if (!permitidas.includes(k)) throw errorCampo(k, `campo desconocido en ${objeto}`);
 	}
 }
 

@@ -10,8 +10,7 @@ import { HAS_DB, req, registrar, loguear, postaDe, sufijo, _resetRateLimits, ORI
 const gate = HAS_DB ? test : test.skip;
 
 // El helper req() parsea JSON; el HTML de la tarjeta se lee crudo.
-async function htmlDe(path: string, headers: Record<string, string> = {}): Promise<{ status: number; html: string }> {
-	const res = await createApp().request(path, { headers: { origin: ORIGEN, ...headers } });
+const htmlDe = async (path: string, headers: Record<string, string> = {}): Promise<{ status: number; html: string }> => {	const res = await createApp().request(path, { headers: { origin: ORIGEN, ...headers } });
 	return { status: res.status, html: await res.text() };
 }
 

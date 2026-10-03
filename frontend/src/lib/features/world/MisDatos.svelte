@@ -13,17 +13,17 @@
 	import { urlSegura } from '$lib/utils/format';
 	import { validateBio, validateFoto } from '$lib/utils/validation';
 	import { MAX_ATRIBUTOS, type AtributoEdit } from '$lib/features/world/atributos';
-	import { chequearAtributosSet, CUENTA_LIMITS, ATRIBUTO_LIMITS, ErrorCampo } from 'posta-shared';
+	import { chequearAtributosSet, CUENTA_LIMITS, ATRIBUTO_LIMITS, esErrorCampo } from 'posta-shared';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 
-	interface Props {
+	type Props = {
 		open: boolean;
 		onclose: () => void;
 		onguardado?: () => void;
-	}
+	};
 
 	let { open, onclose, onguardado }: Props = $props();
 
@@ -44,18 +44,21 @@
 		}
 	});
 	$effect(() => {
-		if (mios.data) filas = mios.data.map((a) => ({ ...a }));
+		const miosData = mios.getData();
+		if (miosData) filas = miosData.map((a) => ({ ...a }));
 	});
 	$effect(() => {
-		if (miFoto.data) foto = miFoto.data.foto_url ?? '';
+		const fotoData = miFoto.getData();
+		if (fotoData) foto = fotoData.foto_url ?? '';
 	});
 	$effect(() => {
-		if (miBio.data) bio = miBio.data.bio ?? '';
+		const bioData = miBio.getData();
+		if (bioData) bio = bioData.bio ?? '';
 	});
 	let fotoVista = $derived(urlSegura(foto.trim()));
 	let bioLargo = $derived(bio.trim().length);
 
-	function agregar() {
+	const agregar = () => {
 		if (filas.length >= MAX_ATRIBUTOS) {
 			toast.show('error', `Como mucho ${MAX_ATRIBUTOS} datos`);
 			return;
@@ -63,7 +66,7 @@
 		filas = [...filas, { clave: '', valor: '', visible: true }];
 	}
 
-	function quitar(i: number) {
+	const quitar = (i: number) => {
 		filas = filas.filter((_, j) => j !== i);
 	}
 
@@ -76,7 +79,7 @@
 		}
 	});
 
-	function enviar(e: SubmitEvent) {
+	const enviar = (e: SubmitEvent) => {
 		e.preventDefault();
 		const malFoto = validateFoto(foto || undefined);
 		if (malFoto) {
@@ -87,7 +90,7 @@
 		try {
 			chequearAtributosSet(filas);
 		} catch (err) {
-			toast.show('error', err instanceof ErrorCampo ? `${err.campo}: ${err.message}` : 'Revisá tus datos');
+			toast.show('error', esErrorCampo(err) ? `${err.campo}: ${err.message}` : 'Revisá tus datos');
 			return;
 		}
 		guardar.run(filas);
@@ -111,10 +114,10 @@
 </script>
 
 <Modal {open} title="Mis datos" {onclose}>
-	{#if mios.loading}
+	{#if mios.getLoading()}
 		<p class="text-body text-ink-600">Trayendo tus datos…</p>
-	{:else if mios.error}
-		<p class="text-body text-danger">{mios.error}</p>
+	{:else if mios.getError()}
+		<p class="text-body text-danger">{mios.getError()}</p>
 		<Button variant="secondary" onclick={() => mios.reload()}>Reintentar</Button>
 	{:else}
 		<form onsubmit={enviar} class="space-y-3">
@@ -144,10 +147,10 @@
 						}
 						guardarFoto.run(foto.trim());
 					}}
-					loading={guardarFoto.pending}
-					disabled={guardarFoto.pending}
+					loading={guardarFoto.getPending()}
+					disabled={guardarFoto.getPending()}
 				>
-					{guardarFoto.pending ? 'Guardando foto…' : 'Guardar foto'}
+					{guardarFoto.getPending() ? 'Guardando foto…' : 'Guardar foto'}
 				</Button>
 			</div>
 			<div class="rounded-md border border-ink-300 p-2">
@@ -172,10 +175,10 @@
 							}
 							guardarBio.run(bio.trim());
 						}}
-						loading={guardarBio.pending}
-						disabled={guardarBio.pending}
+						loading={guardarBio.getPending()}
+						disabled={guardarBio.getPending()}
 					>
-						{guardarBio.pending ? 'Guardando bio…' : 'Guardar bio'}
+						{guardarBio.getPending() ? 'Guardando bio…' : 'Guardar bio'}
 					</Button>
 				</div>
 			</div>
@@ -211,9 +214,9 @@
 					Agregar dato
 				</Button>
 				<div class="flex gap-2">
-					<Button variant="secondary" onclick={onclose} disabled={guardar.pending}>Cancelar</Button>
-					<Button variant="brand" type="submit" loading={guardar.pending}>
-						{guardar.pending ? 'Guardando…' : 'Guardar'}
+					<Button variant="secondary" onclick={onclose} disabled={guardar.getPending()}>Cancelar</Button>
+					<Button variant="brand" type="submit" loading={guardar.getPending()}>
+						{guardar.getPending() ? 'Guardando…' : 'Guardar'}
 					</Button>
 				</div>
 			</div>

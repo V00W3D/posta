@@ -8,7 +8,7 @@
 import { http } from '$lib/core/http';
 
 /** Fila de bandeja tal cual la devuelve GET /mensajes. */
-export interface Conversacion {
+export type Conversacion = {
 	conversacion_id: string;
 	con: { username: string; foto_url?: string | null } | null;
 	ultimo_mensaje: { cuerpo: string; created_at: string; author_id: string } | null;
@@ -19,7 +19,7 @@ export interface Conversacion {
 }
 
 /** Mensaje de un chat directo tal cual lo devuelve GET /mensajes/directos/:id. */
-export interface MensajeDirecto {
+export type MensajeDirecto = {
 	id: string;
 	author_id: string;
 	cuerpo: string;

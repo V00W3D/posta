@@ -14,13 +14,13 @@ MAIN OPERATION: Renderiza foto o iniciales sobre tinta derivada del username
 	import { colorDeAvatar, inicialesDe } from '$lib/design-system/avatar-color';
 	import Icono from '$lib/design-system/primitives/Icono.svelte';
 
-	interface Props {
+	type Props = {
 		username: string;
 		fotoUrl?: string | null;
 		tamano?: 24 | 32 | 40 | 64 | 96;
 		esPropio?: boolean;
 		insignia?: 'empresa' | 'grupo' | null;
-	}
+	};
 
 	let { username, fotoUrl = null, tamano = 40, esPropio = false, insignia = null }: Props =
 		$props();

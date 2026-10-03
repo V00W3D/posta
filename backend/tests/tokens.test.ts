@@ -21,8 +21,7 @@ const gate = HAS_DB ? test : test.skip;
 
 const USER_ID = '00000000-0000-4000-8000-000000000001';
 
-async function crudoEnDb(crudo: string): Promise<boolean> {
-	const porHash = await orm().select({ id: tokens.id }).from(tokens).where(eq(tokens.tokenHash, crudo)).limit(1);
+const crudoEnDb = async (crudo: string): Promise<boolean> => {	const porHash = await orm().select({ id: tokens.id }).from(tokens).where(eq(tokens.tokenHash, crudo)).limit(1);
 	if (porHash.length > 0) return true;
 	const porPayload = await orm().select({ id: tokens.id }).from(tokens).where(eq(tokens.payload, crudo)).limit(1);
 	return porPayload.length > 0;

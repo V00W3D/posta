@@ -5,7 +5,7 @@
  */
 
 /** Valida lat/lng finitos dentro de rango geográfico. */
-export function coordsValidas(lat: number, lng: number): boolean {
+export const coordsValidas = (lat: number, lng: number): boolean => {
 	return (
 		Number.isFinite(lat) &&
 		Number.isFinite(lng) &&
@@ -20,7 +20,7 @@ export function coordsValidas(lat: number, lng: number): boolean {
  * URL de embed gratuito de Google Maps para el iframe (sin API key).
  * Devuelve null si las coords no son válidas.
  */
-export function urlMapaEmbed(lat: number, lng: number): string | null {
+export const urlMapaEmbed = (lat: number, lng: number): string | null => {
 	if (!coordsValidas(lat, lng)) return null;
 	return `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
 }
@@ -29,7 +29,7 @@ export function urlMapaEmbed(lat: number, lng: number): string | null {
  * URL externa "Abrir en Google Maps" para la búsqueda por coords.
  * Devuelve null si las coords no son válidas.
  */
-export function urlGoogleMaps(lat: number, lng: number): string | null {
+export const urlGoogleMaps = (lat: number, lng: number): string | null => {
 	if (!coordsValidas(lat, lng)) return null;
 	return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 }

@@ -8,7 +8,7 @@
 export type CategoriaError = 'no-disponible' | 'servidor';
 
 /** 404, 401, 403 y 410 son el mismo papelito: no distingue inexistente de privado. */
-export function clasificarError(status: number): CategoriaError {
+export const clasificarError = (status: number): CategoriaError => {
 	if (status === 404 || status === 401 || status === 403 || status === 410) return 'no-disponible';
 	return 'servidor';
 }
@@ -29,7 +29,7 @@ export const TEXTO_MANTENIMIENTO = {
 } as const;
 
 /** Extrae un `req_…` del mensaje de error sin mostrar trazas ni rutas. */
-export function extraerRequestId(mensaje: unknown): string | null {
+export const extraerRequestId = (mensaje: unknown): string | null => {
 	if (typeof mensaje !== 'string') return null;
 	const m = mensaje.match(/req_[A-Za-z0-9_-]{4,64}/);
 	return m ? m[0] : null;

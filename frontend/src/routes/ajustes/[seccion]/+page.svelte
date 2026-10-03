@@ -14,7 +14,7 @@
 	const valida = $derived(AJUSTES_SECCIONES.some((s) => s.id === id));
 
 	onMount(() => {
-		const r = redirectLogin(session.listo, session.autenticado, `/ajustes/${page.params.seccion}`);
+		const r = redirectLogin(session.getListo(), session.getAutenticado(), `/ajustes/${page.params.seccion}`);
 		if (r) void goto(r);
 		else if (!AJUSTES_SECCIONES.some((s) => s.id === page.params.seccion)) void goto('/ajustes');
 	});

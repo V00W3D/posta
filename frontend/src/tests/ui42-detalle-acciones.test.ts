@@ -9,8 +9,8 @@ describe('detalle UI-42', () => {
 	it('CA-UI-42-01 · el visitante es llevado a /login?redirect= al intentar guardar', () => {
 		// guardar() exige sesión y redirige al detalle actual.
 		expect(redireccionLogin('abc')).toBe('/login?redirect=%2Fpostas%2Fabc');
-		expect(fuente).toMatch(/async function guardar\(\)[\s\S]*?exigirSesion/);
-		expect(fuente).toMatch(/async function exigirSesion[\s\S]*?redireccionLogin/);
+		expect(fuente).toMatch(/const guardar = async[\s\S]*?exigirSesion/);
+		expect(fuente).toMatch(/const exigirSesion = async[\s\S]*?redireccionLogin/);
 	});
 
 	it('AD: Guardar (Bookmark) y Compartir a la izquierda de Ellipsis; Silenciar y Reportar para no autores', () => {

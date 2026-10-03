@@ -17,13 +17,13 @@ import BotonSeguir from '$lib/features/world/BotonSeguir.svelte';
 import type { Parcela } from '$lib/features/world/api';
 import { urlSegura } from '$lib/utils/format';
 
-interface Props {
+type Props = {
 	parcela: Parcela;
 	atributos?: Array<{ clave: string; valor: string }>;
 	vecinas?: Parcela[];
 	oncerrar?: () => void;
 	onsaltar?: (username: string) => void;
-}
+};
 
 let { parcela, atributos = [], vecinas = [], oncerrar, onsaltar }: Props = $props();
 

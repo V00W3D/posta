@@ -7,13 +7,13 @@
 const PUBLICAS = new Set(['/', '/login', '/register', '/verify', '/account-recovery', '/terminos', '/privacidad', '/normas', '/carpeta']);
 
 /** URL de la pantalla de aceptación con destino seguro de vuelta. */
-export function urlAceptacionTerminos(redirect: string | null): string {
+export const urlAceptacionTerminos = (redirect: string | null): string => {
 	const dest = redirect && redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/mapa';
 	return `/terminos?pendiente=1&redirect=${encodeURIComponent(dest)}`;
 }
 
 /** true si la ruta es protegida y sin términos vigentes hay que bloquearla. */
-export function exigeTerminos(ruta: string, terminosAceptados: boolean): boolean {
+export const exigeTerminos = (ruta: string, terminosAceptados: boolean): boolean => {
 	if (terminosAceptados) return false;
 	const base = `/${ruta.split('?')[0].split('#')[0].split('/').filter(Boolean)[0] ?? ''}`;
 	if (PUBLICAS.has(ruta.split('?')[0].split('#')[0]) || PUBLICAS.has(base)) return false;

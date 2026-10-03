@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { filtrarGuardados, ordenarGuardados, vencenPronto, quitarDeLista, reponerEnIndice, esGris, DESHACER_MS } from './guardados';
 import type { Posta } from '$lib/domain/posta';
 
-function posta(parcial: Partial<Posta> & { id: string }): Posta {
+const posta = (parcial: Partial<Posta> & { id: string }): Posta => {
 	return {
 		author_id: 'u1',
 		author_username: 'veci',

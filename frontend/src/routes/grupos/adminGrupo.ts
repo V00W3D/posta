@@ -22,7 +22,7 @@ export type AccionAdmin =
  * gestiona nada). Qué falla si: un botón visible llama a un endpoint que
  * responde 403. Efecto: booleano para montar/ocultar la acción.
  */
-export function puedeHacer(rol: RolAdmin, accion: AccionAdmin): boolean {
+export const puedeHacer = (rol: RolAdmin, accion: AccionAdmin): boolean => {
 	if (rol === 'owner') return true;
 	if (rol === 'admin')
 		return (
@@ -36,11 +36,11 @@ export function puedeHacer(rol: RolAdmin, accion: AccionAdmin): boolean {
 }
 
 /** Propósito: explicar el único fundador que no puede salir sin transferir. */
-export function mensajeFundadorUnico(): string {
+export const mensajeFundadorUnico = (): string => {
 	return 'Sos la única persona fundadora: transferí la propiedad antes de salir.';
 }
 
 /** Propósito: texto del error cuando algo de gestión falla por permiso. */
-export function mensajeSinPermiso(): string {
+export const mensajeSinPermiso = (): string => {
 	return 'No tenés permiso para eso.';
 }

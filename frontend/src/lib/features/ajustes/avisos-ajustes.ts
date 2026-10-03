@@ -7,7 +7,7 @@
  *              se muestra deshabilitada. Puro y testeable; el .svelte solo renderiza.
  */
 
-export interface TipoAviso {
+export type TipoAviso = {
 	clave: string;
 	titulo: string;
 }
@@ -29,11 +29,11 @@ export const TIPOS_AVISO: TipoAviso[] = [
 export type MapaAvisos = Record<string, boolean>;
 
 /** Propósito: aplica un interruptor sin mutar el mapa original. */
-export function alternarAviso(avisos: MapaAvisos, clave: string, valor: boolean): MapaAvisos {
+export const alternarAviso = (avisos: MapaAvisos, clave: string, valor: boolean): MapaAvisos => {
 	return { ...avisos, [clave]: valor };
 }
 
 /** Propósito: arma el body del PATCH /me/ajustes para un interruptor. */
-export function patchAvisos(avisos: MapaAvisos, clave: string, valor: boolean): { avisos: MapaAvisos } {
+export const patchAvisos = (avisos: MapaAvisos, clave: string, valor: boolean): { avisos: MapaAvisos } => {
 	return { avisos: alternarAviso(avisos, clave, valor) };
 }

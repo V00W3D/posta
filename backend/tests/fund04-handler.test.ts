@@ -5,7 +5,7 @@
 
 import { describe, test, expect } from 'bun:test';
 import { Hono } from 'hono';
-import { ErrorCampo } from 'posta-shared';
+import { errorCampo } from 'posta-shared';
 import { createApp } from '../src/app.ts';
 
 const app = createApp();
@@ -14,7 +14,7 @@ const app = createApp();
 // producción ante un ErrorCampo sin envolver (FUND-03 PENDIENTE).
 const soloTest = new Hono();
 soloTest.get('/boom', () => {
-	throw new ErrorCampo('bio', 'bio inválida de prueba');
+	throw errorCampo('bio', 'bio inválida de prueba');
 });
 app.route('/solo-test', soloTest);
 

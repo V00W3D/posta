@@ -61,7 +61,7 @@ export type Env = {
 export const EnvSchema = BaseSchema;
 
 /** Detalle con nombre de campo: `PG_USER: ...` en vez del genérico de Valibot. */
-function detalleValibot(e: unknown): string {
+const detalleValibot = (e: unknown): string => {
 	const issues = (e as { issues?: Array<{ message?: string; path?: Array<{ key?: unknown }> }> })
 		?.issues;
 	if (issues?.length) {
@@ -79,7 +79,7 @@ function detalleValibot(e: unknown): string {
 }
 
 /** Parsea un entorno crudo (puro: sin DB, testeable). Falla con mensaje claro si falta un requerido. */
-export function parseEnv(crudo: Record<string, string | undefined>): Env {
+export const parseEnv = (crudo: Record<string, string | undefined>): Env => {
 	let base;
 	try {
 		base = v.parse(BaseSchema, {

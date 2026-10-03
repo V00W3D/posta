@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { ErrorCampo } from 'posta-shared';
+import { esErrorCampo } from 'posta-shared';
 import { exigirOrigen, requerirSesion } from '../../middleware/auth.ts';
 import { reemplazarAtributos } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
@@ -39,7 +39,7 @@ export const replaceAttributes = defineEndpoint(ReplaceAttributesContract, async
 	try {
 		items = chequearAtributosSet((ctx.body as { atributos: unknown[] }).atributos);
 	} catch (e) {
-		if (e instanceof ErrorCampo) throw new HTTPException(400, { message: `Datos inválidos: ${e.campo}: ${e.message}` });
+		if (esErrorCampo(e)) throw new HTTPException(400, { message: `Datos inválidos: ${e.campo}: ${e.message}` });
 		throw e;
 	}
 	return reemplazarAtributos(ctx.user.userId, items);

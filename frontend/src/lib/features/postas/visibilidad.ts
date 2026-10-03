@@ -16,7 +16,7 @@ export const VISIBILIDADES: ReadonlyArray<{ value: VisibilidadPosta; label: stri
 ];
 
 /** Propósito: dice si el nivel es válido (lo que el backend acepta en `visibilidad`). */
-export function esVisibilidad(v: unknown): v is VisibilidadPosta {
+export const esVisibilidad = (v: unknown): v is VisibilidadPosta => {
 	return VISIBILIDADES.some((o) => o.value === v);
 }
 
@@ -25,7 +25,7 @@ export function esVisibilidad(v: unknown): v is VisibilidadPosta {
  * `solo_yo` y cía se respetan; `grupo` no puede ser default (exige grupo
  * elegido) y cualquier valor raro cae a `publica` (default de PRIV-03).
  */
-export function defaultVisibilidad(ajustes: { visibilidad_default?: unknown } | null): VisibilidadPosta {
+export const defaultVisibilidad = (ajustes: { visibilidad_default?: unknown } | null): VisibilidadPosta => {
 	const v = ajustes?.visibilidad_default;
 	if (v === 'grupo') return 'publica';
 	return esVisibilidad(v) ? v : 'publica';
@@ -35,13 +35,13 @@ export function defaultVisibilidad(ajustes: { visibilidad_default?: unknown } | 
  * Propósito: opciones del selector; `Grupo` solo se ofrece con grupo
  * elegido (CU-UI-47-01: sin grupo no se ofrece).
  */
-export function opcionesVisibilidad(tengoGrupo: boolean): typeof VISIBILIDADES {
+export const opcionesVisibilidad = (tengoGrupo: boolean): typeof VISIBILIDADES => {
 	if (tengoGrupo) return VISIBILIDADES;
 	return VISIBILIDADES.filter((o) => o.value !== 'grupo');
 }
 
 /** Propósito: la vista previa muestra el candado si no es pública. */
-export function conCandado(v: VisibilidadPosta): boolean {
+export const conCandado = (v: VisibilidadPosta): boolean => {
 	return v !== 'publica';
 }
 
@@ -49,10 +49,10 @@ export function conCandado(v: VisibilidadPosta): boolean {
  * Propósito: valida visibilidad+grupo antes de publicar (el backend
  * responde 400 con field=visibilidad ante `grupo` sin grupo).
  */
-export function validarVisibilidad(
+export const validarVisibilidad = (
 	visibilidad: VisibilidadPosta,
 	grupoSlug: string
-): string | null {
+): string | null => {
 	if (!esVisibilidad(visibilidad)) return 'Elegí quién puede verla';
 	if (visibilidad === 'grupo' && !grupoSlug.trim())
 		return 'Elegí un grupo para la visibilidad de grupo';

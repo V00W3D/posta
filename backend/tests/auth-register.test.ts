@@ -23,8 +23,7 @@ const base = (suf: string) => ({
 	mayor_13: true
 });
 
-function cuerpo(r: { body: unknown }): { error?: { code?: string; message?: string }; user_id?: string } {
-	return r.body as { error?: { code?: string; message?: string }; user_id?: string };
+const cuerpo = (r: { body: unknown }): { error?: { code?: string; message?: string }; user_id?: string } => {	return r.body as { error?: { code?: string; message?: string }; user_id?: string };
 }
 
 describe('AUTH-01 register (db)', () => {

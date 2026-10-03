@@ -25,14 +25,14 @@ export type Bloque =
 	| { tipo: 'cita'; texto: string; fuente: string }
 	| { tipo: 'salto' };
 
-export interface Subseccion {
+export type Subseccion = {
 	id: string;
 	numero: string;
 	titulo: string;
 	bloques: Bloque[];
 }
 
-export interface Seccion {
+export type Seccion = {
 	id: string;
 	numero: string;
 	titulo: string;
@@ -40,7 +40,7 @@ export interface Seccion {
 	subsecciones?: Subseccion[];
 }
 
-export interface Portada {
+export type Portada = {
 	proyecto: string;
 	autor: string;
 	carrera: string;

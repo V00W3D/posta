@@ -11,8 +11,7 @@ import { eq } from 'drizzle-orm';
 
 const describeDb = HAS_DB ? describe : describe.skip;
 
-async function hacerAdmin(cliente: { user_id: string }): Promise<void> {
-	const r = await orm().select({ id: roles.id }).from(roles).where(eq(roles.name, 'admin')).limit(1);
+const hacerAdmin = async (cliente: { user_id: string }): Promise<void> => {	const r = await orm().select({ id: roles.id }).from(roles).where(eq(roles.name, 'admin')).limit(1);
 	await orm().update(users).set({ roleId: r[0]!.id }).where(eq(users.id, cliente.user_id));
 }
 

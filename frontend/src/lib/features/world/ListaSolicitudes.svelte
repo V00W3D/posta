@@ -10,9 +10,9 @@
 	import FilaRed from '$lib/features/world/FilaRed.svelte';
 	import EstadoVista from '$lib/design-system/primitives/EstadoVista.svelte';
 
-	interface Props {
+	type Props = {
 		onconteo?: (n: number) => void;
-	}
+	};
 
 	let { onconteo }: Props = $props();
 	let pendientes = $state<string[]>([]);
@@ -21,7 +21,7 @@
 
 	// Propósito: trae las pendientes; al resolver una se quita de la lista y
 	// se avisa el total nuevo. Si falla, se ofrece reintentar.
-	async function cargar() {
+	const cargar = async () => {
 		cargando = true;
 		fallo = false;
 		try {
@@ -35,7 +35,7 @@
 		}
 	}
 
-	function resuelta(username: string) {
+	const resuelta = (username: string) => {
 		pendientes = quitarResuelta(pendientes, username);
 		onconteo?.(pendientes.length);
 	}

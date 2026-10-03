@@ -40,3 +40,5 @@ jobs:
       - run: bun --filter 'posta-backend' db:drift
       - name: grep-chequeos (límites y consultas fuera de su fuente)
         run: sh backend/scripts/ci-greps.sh
+      - name: estilo funcional (RC-01/RC-02/RC-03)
+        run: bun scripts/check-style.ts

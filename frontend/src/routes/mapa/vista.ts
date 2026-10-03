@@ -8,7 +8,7 @@ import { ATRIBUTO_LIMITS, BUSQUEDA_LIMITS, CUENTA_LIMITS } from 'posta-shared';
 
 export type Segmento = 'todo' | 'personas' | 'grupos' | 'postas';
 
-export interface VistaCompleta {
+export type VistaCompleta = {
 	x: number | null;
 	y: number | null;
 	z: number | null;
@@ -17,11 +17,11 @@ export interface VistaCompleta {
 	caja: string | null;
 	u: string | null;
 	g: string | null;
-}
+};
 
 const NOMBRE_RE = new RegExp(`^[a-zA-Z0-9_.-]{${CUENTA_LIMITS.username.min},${CUENTA_LIMITS.username.max}}$`);
 
-function nombreValido(v: string | null): string | null {
+const nombreValido = (v: string | null): string | null => {
 	if (!v) return null;
 	const t = v.trim();
 	return NOMBRE_RE.test(t) ? t : null;
@@ -29,7 +29,7 @@ function nombreValido(v: string | null): string | null {
 
 const ATTR_RE = /^[a-zA-Z0-9_.:-]{1,61}$/;
 
-function numeroValido(v: string | null, max: number): number | null {
+const numeroValido = (v: string | null, max: number): number | null => {
 	if (v === null || v === undefined || v === '') return null;
 	const n = Number(v);
 	return Number.isFinite(n) && Math.abs(n) <= max ? n : null;
@@ -37,9 +37,9 @@ function numeroValido(v: string | null, max: number): number | null {
 
 // Propósito: leer ?x&y&z&q&attr&caja(&u&g legado) sin romper ante basura.
 // Qué falla si: un valor inválido se acepta. Efecto: null en ese campo.
-export function parsearVistaCompleta(
+export const parsearVistaCompleta = (
 	search: URLSearchParams | Record<string, string | null | undefined>
-): VistaCompleta {
+): VistaCompleta => {
 	const leer = (k: string): string | null => {
 		if (typeof (search as URLSearchParams).get === 'function') {
 			const v = (search as URLSearchParams).get(k);
@@ -68,14 +68,14 @@ export function parsearVistaCompleta(
 
 // Propósito: construir la query compartible de la vista actual.
 // Qué falla si: incluye basura. Efecto: query mínima con lo válido.
-export function construirQueryCompleta(v: {
+export const construirQueryCompleta = (v: {
 	x?: number | null;
 	y?: number | null;
 	z?: number | null;
 	q?: string | null;
 	attr?: string | null;
 	caja?: string | null;
-}): string {
+}): string => {
 	const p = new URLSearchParams();
 	if (typeof v.x === 'number' && Number.isFinite(v.x)) p.set('x', String(Math.round(v.x)));
 	if (typeof v.y === 'number' && Number.isFinite(v.y)) p.set('y', String(Math.round(v.y)));
@@ -90,13 +90,13 @@ export function construirQueryCompleta(v: {
 
 // Propósito: decidir si el cambio de URL empuja historial (selección) o lo reemplaza (movimiento).
 // Qué falla si: un movimiento empuja. Efecto: Atrás se llena de pasos del mapa.
-export function tipoActualizacionUrl(esSeleccion: boolean): 'push' | 'replace' {
+export const tipoActualizacionUrl = (esSeleccion: boolean): 'push' | 'replace' => {
 	return esSeleccion ? 'push' : 'replace';
 }
 
 // Propósito: filtrar parcelas por segmento Todo/Personas/Grupos/Postas.
 // Qué falla si: el tipo viene ausente. Efecto: se trata como usuario.
-export function filtrarPorSegmento(parcelas: Parcela[], segmento: Segmento): Parcela[] {
+export const filtrarPorSegmento = (parcelas: Parcela[], segmento: Segmento): Parcela[] => {
 	if (segmento === 'todo') return parcelas;
 	if (segmento === 'grupos') return parcelas.filter((p) => p.tipo === 'grupo');
 	if (segmento === 'personas')
@@ -106,26 +106,26 @@ export function filtrarPorSegmento(parcelas: Parcela[], segmento: Segmento): Par
 	);
 }
 
-export interface SugerenciaPersona {
+export type SugerenciaPersona = {
 	username: string;
 	nombre: string | null;
 	foto_url: string | null;
 	tipo: string | null;
-}
+};
 
-export interface SugerenciaPosta {
+export type SugerenciaPosta = {
 	ocupante: string;
 	titulo: string;
-}
+};
 
 // Propósito: armar los bloques Personas/Grupos y Postas de sugerencias.
 // Qué falla si: el texto es vacío. Efecto: listas vacías.
-export function agruparSugerencias(
+export const agruparSugerencias = (
 	texto: string,
 	parcelas: Parcela[],
 	topPostas: Array<{ ocupante: string; titulo: string }>,
 	limite = 5
-): { personas: SugerenciaPersona[]; postas: SugerenciaPosta[] } {
+): { personas: SugerenciaPersona[]; postas: SugerenciaPosta[] } => {
 	const q = texto.trim().toLowerCase();
 	if (!q) return { personas: [], postas: [] };
 	const personas = parcelas
@@ -145,14 +145,14 @@ export function agruparSugerencias(
 
 // Propósito: LocateFixed solo con sesión y cubo propio fuera de pantalla (CU-UI-11-05).
 // Qué falla si: se muestra sin sesión. Efecto: visible=false.
-export function cuboFueraDeVista(plot: { x: number; y: number } | null, rect: { x0: number; y0: number; x1: number; y1: number } | null): boolean {
+export const cuboFueraDeVista = (plot: { x: number; y: number } | null, rect: { x0: number; y0: number; x1: number; y1: number } | null): boolean => {
 	if (!plot || !rect) return true;
 	return plot.x < rect.x0 || plot.x > rect.x1 || plot.y < rect.y0 || plot.y > rect.y1;
 }
 
 // Propósito: decidir si se muestra Ir a mi cubo.
 // Qué falla si: visitante lo ve. Efecto: false sin sesión.
-export function mostrarMiCubo(autenticado: boolean, plot: { x: number; y: number } | null, rect: { x0: number; y0: number; x1: number; y1: number } | null): boolean {
+export const mostrarMiCubo = (autenticado: boolean, plot: { x: number; y: number } | null, rect: { x0: number; y0: number; x1: number; y1: number } | null): boolean => {
 	if (!autenticado || !plot) return false;
 	if (!rect) return true;
 	return cuboFueraDeVista(plot, rect);

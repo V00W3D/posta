@@ -26,19 +26,19 @@ export const CODIGOS_ERROR = [
 export type ErrorCode = (typeof CODIGOS_ERROR)[number];
 
 /** Envelope que viaja por el cable: `{error:{code,message}}`. */
-export interface ErrorEnvelope {
+export type ErrorEnvelope = {
 	error: { code: ErrorCode; message: string };
-}
+};
 
 /** Error de validación EX-03 (FUND-03): forma `{code, field, message}` que
  *  producen cliente y servidor con el mismo mensaje de `posta-shared`. */
-export interface ErrorValidacion {
+export type ErrorValidacion = {
 	code: 'VALIDATION';
 	field: string;
 	message: string;
-}
+};
 
 /** Construye un `{code, field, message}` de validación. */
-export function errorValidacion(field: string, message: string): ErrorValidacion {
+export const errorValidacion = (field: string, message: string): ErrorValidacion => {
 	return { code: 'VALIDATION', field, message };
 }

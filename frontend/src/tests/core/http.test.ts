@@ -4,7 +4,8 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiError, esReintentableTransitorio, http, retardoReintento429 } from '$lib/core/http';
+import { esApiError, esReintentableTransitorio, http, retardoReintento429 } from '$lib/core/http';
+import type { ApiError } from '$lib/core/http';
 
 function jsonResponse(body: unknown, status = 200): Response {
 	return new Response(JSON.stringify(body), {
@@ -196,7 +197,7 @@ describe('ApiError', () => {
 			vi.fn(async () => jsonResponse({ error: { message: 'Mal', code: 'VALIDATION' } }, 400))
 		);
 		const err = await http.get('/x').catch((e: unknown) => e);
-		expect(err).toBeInstanceOf(ApiError);
+		expect(esApiError(err)).toBe(true);
 		expect((err as ApiError).message).toBe('Mal');
 		expect((err as ApiError).status).toBe(400);
 		expect((err as ApiError).code).toBe('VALIDATION');
@@ -235,7 +236,7 @@ describe('ApiError', () => {
 			})
 		);
 		const err = await http.get('/x').catch((e: unknown) => e);
-		expect(err).toBeInstanceOf(ApiError);
+		expect(esApiError(err)).toBe(true);
 		expect((err as ApiError).status).toBe(0);
 	});
 
@@ -258,7 +259,7 @@ describe('ApiError', () => {
 			)
 		);
 		const err = await http.get('/x').catch((e: unknown) => e);
-		expect(err).toBeInstanceOf(ApiError);
+		expect(esApiError(err)).toBe(true);
 		expect((err as ApiError).status).toBe(0);
 		vi.restoreAllMocks();
 	});

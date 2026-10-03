@@ -13,13 +13,13 @@
 	import type { HTMLTextareaAttributes } from 'svelte/elements';
 	import Field from '$lib/design-system/primitives/Field.svelte';
 
-	interface Props extends HTMLTextareaAttributes {
+	type Props = HTMLTextareaAttributes & {
 		value: string;
 		label?: string;
 		error?: string;
 		/** Crece con el contenido hasta 8 líneas. */
 		autoajustable?: boolean;
-	}
+	};
 
 	let {
 		value = $bindable(''),
@@ -34,7 +34,7 @@
 	// Propósito: el área crece con el contenido hasta 8 líneas (card DIS-08).
 	// Si falla, el texto largo queda con scroll interno prematuro.
 	let caja: HTMLTextAreaElement | undefined = $state();
-	function autoajustar() {
+	const autoajustar = () => {
 		if (!autoajustable || !caja) return;
 		caja.style.height = 'auto';
 		const linea = parseFloat(getComputedStyle(caja).lineHeight || '24');

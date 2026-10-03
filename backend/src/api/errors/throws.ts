@@ -5,7 +5,7 @@
 // MAIN OPERATION: normalizeThrow(e) nunca vuelve: tira lo normalizado.
 
 import { HTTPException } from 'hono/http-exception';
-import { ErrorCampo } from 'posta-shared';
+import { esErrorCampo } from 'posta-shared';
 import { fromDbError } from './pgerrors.ts';
 
 /**
@@ -19,6 +19,6 @@ import { fromDbError } from './pgerrors.ts';
  * normalization even when the sub-app runs outside createApp (tests).
  */
 export const normalizeThrow = (e: unknown): never => {
-	if (e instanceof HTTPException || e instanceof ErrorCampo) throw e;
+	if (e instanceof HTTPException || esErrorCampo(e)) throw e;
 	throw fromDbError(e);
 };

@@ -12,7 +12,7 @@
 	let total = $state(0);
 
 	onMount(() => {
-		if (!session.autenticado) void goto('/login?redirect=/solicitudes');
+		if (!session.getAutenticado()) void goto('/login?redirect=/solicitudes');
 	});
 </script>
 
