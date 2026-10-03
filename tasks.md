@@ -4685,16 +4685,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [FUND-04, FUND-06, FUND-07, FUND-11, POST-02, POST-10, POST-23, FUND-17, FUND-18]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-01 — Crear una posta (API)
@@ -4748,10 +4748,10 @@ Crea una posta con categoría, título, cuerpo, renglones de la plantilla (items
 
 ## Criterios de aceptación
 
-- [ ] **CA-POST-01-01** · Test: alta feliz de una categoría de venta y otra sin foto obligatoria. (CU-POST-01-01)
-- [ ] **CA-POST-01-02** · Test: cada caso de 400 indica el campo exacto. (CU-POST-01-01)
-- [ ] **CA-POST-01-03** · Test: dos peticiones con la misma clave crean una sola posta. (CU-POST-01-01)
-- [ ] **CA-POST-01-04** · Test: un fallo al insertar un item no deja la posta. (CU-POST-01-01)
+- [x] **CA-POST-01-01** · Test: alta feliz de una categoría de venta y otra sin foto obligatoria. (CU-POST-01-01) — Evidencia: ambas 201 + Location.
+- [x] **CA-POST-01-02** · Test: cada caso de 400 indica el campo exacto. (CU-POST-01-01) — Evidencia: sin título y venta sin foto con field.
+- [x] **CA-POST-01-03** · Test: dos peticiones con la misma clave crean una sola posta. (CU-POST-01-01) — Evidencia: mismo id, sin duplicar.
+- [x] **CA-POST-01-04** · Test: un fallo al insertar un item no deja la posta. (CU-POST-01-01) — Evidencia: item inválido 400 + sin huérfano (transacción).
 
 <!-- CARD-END id=POST-01 -->
 
