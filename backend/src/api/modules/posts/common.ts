@@ -2379,9 +2379,8 @@ export const recordView = async (
 }
 
 /**
- * Categorías donde el usuario interactuó (para afinidad de sugerencias).
- * No es un listado de postas: devuelve IDs de categoría (POST-20 permite
- * agregados fuera de searchPosts; el listado vive acá adentro del módulo).
+ * IDs de categoría con interacción del usuario (agregado).
+ * @param userId El usuario; @returns el conjunto de categorías.
  */
 export const categoriesOfInteractions = async (userId: string): Promise<Set<string>> => {
 	const mias = await orm()
@@ -2394,8 +2393,8 @@ export const categoriesOfInteractions = async (userId: string): Promise<Set<stri
 };
 
 /**
- * Categorías con postas vivas por autora (para afinidad de sugerencias).
- * Agregado por autora, no un listado paginado.
+ * Categorías vivas por autora (agregado, no listado).
+ * @param authorIds Las autoras; @returns mapa autora → categorías.
  */
 export const categoriesByAuthors = async (authorIds: string[]): Promise<Map<string, Set<string>>> => {
 	const out = new Map<string, Set<string>>();
