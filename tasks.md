@@ -5302,16 +5302,16 @@ tipo: contrato
 alcance: TFI
 horas: 0.5
 depende_de: [POST-10]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-12 — Verbos de adhesión por categoría
@@ -5339,9 +5339,13 @@ Existen 13 verbos: `join_in`, `attending`, `confirm`, `already_happened`, `can_h
 
 - Duplicar la tabla de verbos en el cliente · agregar «me gusta»
 
+## Enmienda 2026-10-03
+
+Verbos reales en español: `me_sumo`, `voy`, `confirmo`, `ya_paso`, `puedo_ayudar`, `difundir`, `lo_vi`, `lo_tengo`, `pedir_turno`, `recomendar`, `ofrecer`, `interesa`, `preguntar` (13, tabla única en shared).
+
 ## Criterios de aceptación
 
-- [ ] **CA-POST-12-01** · Un chequeo de CI falla si el cliente define verbos propios. (CU-POST-12-01)
+- [x] **CA-POST-12-01** · Un chequeo de CI falla si el cliente define verbos propios. (CU-POST-12-01) — Evidencia: tabla única + ci-greps verde + sin me gusta.
 
 <!-- CARD-END id=POST-12 -->
 
