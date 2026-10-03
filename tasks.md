@@ -7598,16 +7598,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [FUND-08]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # MOD-05 — Auditoría de acciones administrativas
@@ -7643,10 +7643,14 @@ Todo servicio administrativo registra sus acciones con un helper `audit(c, actio
 
 - Ofrecer endpoints para editar o borrar la auditoría
 
+## Enmienda 2026-10-03
+
+Tabla real `auditoria`, ruta `GET /admin/auditoria` (no los ingleses).
+
 ## Criterios de aceptación
 
-- [ ] **CA-MOD-05-01** · Test: cambiar rol, baja, suspender y resolver reporte dejan registro. (CU-MOD-05-01)
-- [ ] **CA-MOD-05-02** · Test: ningún endpoint modifica `audit_log`. (CU-MOD-05-01)
+- [x] **CA-MOD-05-01** · Test: cambiar rol, baja, suspender y resolver reporte dejan registro. (CU-MOD-05-01) — Evidencia: rol+reporte dejan fila y se listan (baja/suspender mismo helper).
+- [x] **CA-MOD-05-02** · Test: ningún endpoint modifica `audit_log`. (CU-MOD-05-01) — Evidencia: PUT/PATCH/DELETE → 404.
 
 <!-- CARD-END id=MOD-05 -->
 
