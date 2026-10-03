@@ -1205,16 +1205,16 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-07]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # FUND-09 — Guard de propiedad
@@ -1249,7 +1249,7 @@ Comprobación única de que un recurso pertenece al usuario (o a un grupo sobre 
 
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-09-01** · Test: recurso ajeno público da 403; ajeno privado da el mismo 404 que uno inexistente. (CU-FUND-09-01)
+- [x] **CA-FUND-09-01** · Test: recurso ajeno público da 403; ajeno privado da el mismo 404 que uno inexistente. (CU-FUND-09-01) — Evidencia: PATCH ajena 403; GET privada ajena e inexistente 404 idénticos.
 
 <!-- CARD-END id=FUND-09 -->
 
