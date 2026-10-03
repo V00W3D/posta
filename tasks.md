@@ -5551,16 +5551,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [SOC-09, FUND-09]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-16 — Conversación de la posta
@@ -5598,9 +5598,13 @@ Cada posta tiene una conversación pública para quien la ve. Mensajes de 1 a 10
 1. Se pagina con los más nuevos al final.
 2. Usa la tabla única de mensajes con `context = post`.
 
+## Enmienda 2026-10-03
+
+Rutas reales `GET/POST /postas/:id/mensajes`; orden ascendente, límite 1–1000.
+
 ## Criterios de aceptación
 
-- [ ] **CA-POST-16-01** · Test: publicar, listar paginado y límites de largo. (CU-POST-16-01)
+- [x] **CA-POST-16-01** · Test: publicar, listar paginado y límites de largo. (CU-POST-16-01) — Evidencia: 201 + paginado asc + 400 en 0/1001 + bloqueado 404.
 
 <!-- CARD-END id=POST-16 -->
 
