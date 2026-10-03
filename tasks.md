@@ -7136,16 +7136,16 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [FUND-14, FUND-07]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # PRIV-04 — Ajustes de privacidad y avisos
@@ -7185,10 +7185,14 @@ Ajustes: cuenta privada, `messages_from` (`everyone` | `following` | `nobody`), 
 1. Cada ajuste tiene un valor por defecto en `shared`; una fila ausente equivale a los valores por defecto.
 2. Hacer privada una cuenta conserva a los seguidores actuales como aceptados.
 
+## Enmienda 2026-10-03
+
+Rutas reales `GET/PATCH /me/ajustes` (no `/me/settings`).
+
 ## Criterios de aceptación
 
-- [ ] **CA-PRIV-04-01** · Test: un ajuste inválido da 400 con el campo. (CU-PRIV-04-01)
-- [ ] **CA-PRIV-04-02** · Test: `appears_in_search = false` saca la cuenta de los resultados pero no del mapa. (CU-PRIV-04-01)
+- [x] **CA-PRIV-04-01** · Test: un ajuste inválido da 400 con el campo. (CU-PRIV-04-01) — Evidencia: valor y campo desconocido 400.
+- [x] **CA-PRIV-04-02** · Test: `appears_in_search = false` saca la cuenta de los resultados pero no del mapa. (CU-PRIV-04-01) — Evidencia: fuera de buscar, en plots.
 
 <!-- CARD-END id=PRIV-04 -->
 
