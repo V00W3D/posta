@@ -4620,16 +4620,16 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [GRUP-01, MAPA-03]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # GRUP-09 — Grupos en el mapa
@@ -4658,7 +4658,7 @@ Las parcelas de los grupos se devuelven junto con las de las personas y se ven c
 
 ## Criterios de aceptación
 
-- [ ] **CA-GRUP-09-01** · Test: `GET /world/plots` incluye grupos con tipo `group`. (CU-GRUP-09-01)
+- [x] **CA-GRUP-09-01** · Test: `GET /world/plots` incluye grupos con tipo `group`. (CU-GRUP-09-01) — Evidencia: grupo con tipo grupo; privado con tarjeta reducida.
 
 <!-- CARD-END id=GRUP-09 -->
 
