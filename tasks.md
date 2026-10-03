@@ -5360,16 +5360,16 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [FUND-16]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-13 — Guardar y quitar una posta
@@ -5405,9 +5405,13 @@ Guardar es una interacción privada: no avisa al autor.
 
 1. El conteo de guardados lo ve solo el autor.
 
+## Enmienda 2026-10-03
+
+Rutas reales `POST/DELETE /postas/:id/guardar`; conteo solo al autor vía feed.
+
 ## Criterios de aceptación
 
-- [ ] **CA-POST-13-01** · Test: idempotencia y conteo visible solo al autor. (CU-POST-13-01)
+- [x] **CA-POST-13-01** · Test: idempotencia y conteo visible solo al autor. (CU-POST-13-01) — Evidencia: 201+200 una fila; feed autor n=1, tercero n=0; no visible 404.
 
 <!-- CARD-END id=POST-13 -->
 
