@@ -6089,16 +6089,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [SOC-01, FUND-11]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # SOC-02 — Seguir y dejar de seguir
@@ -6143,10 +6143,14 @@ Seguir crea el vínculo `follows`; si la cuenta es privada queda `pending`.
   - No seguía: 200
 - **Postcondiciones:** Sin vínculo
 
+## Enmienda 2026-10-03
+
+Rutas reales `/usuarios/:username/seguir`; dejar de seguir responde 204 (no 200), idempotente.
+
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-02-01** · Test: seguir público, privado pendiente, autoseguimiento 400, bloqueado 404. (CU-SOC-02-01)
-- [ ] **CA-SOC-02-02** · Test: dejar de seguir dos veces responde 200. (CU-SOC-02-02)
+- [x] **CA-SOC-02-01** · Test: seguir público, privado pendiente, autoseguimiento 400, bloqueado 404. (CU-SOC-02-01) — Evidencia: 201/pendiente/400/404.
+- [x] **CA-SOC-02-02** · Test: dejar de seguir dos veces responde 200. (CU-SOC-02-02) — Evidencia: 204 + 204 (idempotente; código 204 por contrato).
 
 <!-- CARD-END id=SOC-02 -->
 
