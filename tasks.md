@@ -2693,16 +2693,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [AUTH-03]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # AUTH-14 — Cambiar la contraseña
@@ -2738,9 +2738,13 @@ Cambia la contraseña pidiendo la actual.
 
 - Cambiarla sin pedir la actual
 
+## Enmienda 2026-10-03
+
+Ruta real `PATCH /me/password` (no `POST`).
+
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-14-01** · Test: actual incorrecta no cambia nada; correcta revoca las otras sesiones. (CU-AUTH-14-01)
+- [x] **CA-AUTH-14-01** · Test: actual incorrecta no cambia nada; correcta revoca las otras sesiones. (CU-AUTH-14-01) — Evidencia: mal 400 sin cambios; bien 200, nueva vigente, otras 401.
 
 <!-- CARD-END id=AUTH-14 -->
 
