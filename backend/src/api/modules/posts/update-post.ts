@@ -17,16 +17,17 @@ import type { Contract } from '../../contract.ts';
  * single guard (foreign is 403), body validated by the shared schema.
  * Q-04: zone/lat/lng se eliminaron; si llegan son 400 (campo desconocido).
  */
-const CampoEliminado = (nombre: string) =>
+const RejectedField = (nombre: string) =>
 	v.optional(v.pipe(v.unknown(), v.check((x) => x === undefined, `campo desconocido: ${nombre}`)));
 
-const EditPostaBody = v.object({
+const EditPostBody = v.object({
 	...EditPostInput.entries,
-	zone: CampoEliminado('zone'),
-	lat: CampoEliminado('lat'),
-	lng: CampoEliminado('lng')
+	zone: RejectedField('zone'),
+	lat: RejectedField('lat'),
+	lng: RejectedField('lng')
 });
 
+/** Contrato del endpoint PATCH /postas/:id (edita la posta propia). */
 export const UpdatePostContract = {
 	path: '/postas/:id',
 	method: 'PATCH',
@@ -35,7 +36,7 @@ export const UpdatePostContract = {
 	guards: [enforceOrigin, requireSession, requireAuthorOrGroupRole()],
 	I: [
 		{ from: 'params', schema: v.object({ id: v.pipe(v.string(), v.uuid()) }) },
-		{ from: 'body', schema: EditPostaBody }
+		{ from: 'body', schema: EditPostBody }
 	],
 	O: v.unknown(),
 	outcomes: { 200: 'OK', 400: 'Datos inválidos', 401: 'Sin sesión', 403: 'Sin permiso', 404: 'No encontrado' },

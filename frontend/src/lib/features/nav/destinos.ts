@@ -37,6 +37,7 @@ export const DESTINOS: readonly Destino[] = [
 	{ clave: 'admin', ruta: '/admin', icono: 'ShieldCheck', etiqueta: 'Admin', visiblePara: 'admin', prefijos: ['/admin'] }
 ];
 
+/** Contexto de sesión para decidir destinos visibles en la navegación. */
 export type ContextoSesion = {
 	autenticado: boolean;
 	rol: string;

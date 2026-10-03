@@ -20,14 +20,14 @@ import type { Contract } from '../../contract.ts';
  * nothing arrives through the raw-JSON back door anymore.
  * Q-04: zone/lat/lng se eliminaron; si llegan son 400 (campo desconocido).
  */
-const CampoEliminado = (nombre: string) =>
+const RejectedField = (nombre: string) =>
 	v.optional(v.pipe(v.unknown(), v.check((x) => x === undefined, `campo desconocido: ${nombre}`)));
 
-const CreatePostaBody = v.object({
+const CreatePostBody = v.object({
 	...CreatePostInput.entries,
-	zone: CampoEliminado('zone'),
-	lat: CampoEliminado('lat'),
-	lng: CampoEliminado('lng'),
+	zone: RejectedField('zone'),
+	lat: RejectedField('lat'),
+	lng: RejectedField('lng'),
 	precio: v.optional(v.unknown()),
 	lugar: v.optional(v.unknown()),
 	flex_price: v.optional(v.unknown()),
@@ -51,7 +51,7 @@ export const CreatePostContract = {
 	tags: ['posts'],
 	guards: [enforceOrigin, requireSession, limit('posta_crear')],
 	idempotent: true,
-	I: [{ from: 'body', schema: CreatePostaBody }],
+	I: [{ from: 'body', schema: CreatePostBody }],
 	O: v.looseObject({ id: v.string() }),
 	outcomes: {
 		201: 'Creada',

@@ -101,13 +101,13 @@ const seedDemoUsers = async (sql: postgres.Sql): Promise<void> => {
 	const demos = [
 		{
 			username: 'admin',
-			rol: 'admin',
+			role: 'admin',
 			email: 'admin@posta.local',
 			password: process.env.SEED_ADMIN_PASSWORD ?? 'Admin1234!',
 		},
 		{
 			username: 'anonimo',
-			rol: 'user',
+			role: 'user',
 			email: 'anonimo@posta.local',
 			password: process.env.SEED_ANONIMO_PASSWORD ?? 'Anonimo1234!',
 		},
@@ -117,12 +117,12 @@ const seedDemoUsers = async (sql: postgres.Sql): Promise<void> => {
 		if (existe.length > 0) continue;
 		const passHash = await Bun.password.hash(d.password, { algorithm: 'argon2id' });
 		await sql.begin(async (t) => {
-			const rol = await t`SELECT id FROM roles WHERE name = ${d.rol} LIMIT 1`;
-			const rolId = (rol[0] as { id: string } | undefined)?.id;
-			if (!rolId) throw new Error(`sin rol ${d.rol}`);
+			const roleRow = await t`SELECT id FROM roles WHERE name = ${d.role} LIMIT 1`;
+			const roleId = (roleRow[0] as { id: string } | undefined)?.id;
+			if (!roleId) throw new Error(`sin rol ${d.role}`);
 			const ins = await t`
 				INSERT INTO users (username, pass_hash, email, vemail, role_id, tipo_cuenta, deleted, terminos_version, terminos_at)
-				VALUES (${d.username}, ${passHash}, ${d.email}, ${d.email}, ${rolId}, 'persona', false, '1.0.0', now())
+				VALUES (${d.username}, ${passHash}, ${d.email}, ${d.email}, ${roleId}, 'persona', false, '1.0.0', now())
 				ON CONFLICT DO NOTHING
 				RETURNING id
 			`;
@@ -133,18 +133,18 @@ const seedDemoUsers = async (sql: postgres.Sql): Promise<void> => {
 			// Parcela: primera celda libre de la espiral (mismo orden que world/common).
 			const ocupadas = await t`SELECT x, y FROM parcelas`;
 			const vistas = new Set(((ocupadas as unknown) as Array<{ x: number; y: number }>).map((c) => `${c.x},${c.y}`));
-			let x = 0, y = 0, paso = 1, dir = 0, restantes = 0, primero = true;
+			let x = 0, y = 0, step = 1, dir = 0, restantes = 0, primero = true;
 			let celda = { x: 0, y: 0 };
 			for (;;) {
 				if (primero) { primero = false; }
 				else {
-					if (restantes === 0) restantes = dir < 2 ? paso : paso + 1;
+					if (restantes === 0) restantes = dir < 2 ? step : step + 1;
 					if (dir === 0) x += 1;
 					else if (dir === 1) y += 1;
 					else if (dir === 2) x -= 1;
 					else y -= 1;
 					restantes -= 1;
-					if (restantes === 0) { dir = (dir + 1) % 4; if (dir === 0) paso += 2; }
+					if (restantes === 0) { dir = (dir + 1) % 4; if (dir === 0) step += 2; }
 				}
 				if (!vistas.has(`${x},${y}`)) { celda = { x, y }; break; }
 			}
