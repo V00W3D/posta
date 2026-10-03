@@ -140,6 +140,7 @@ import { UnmuteUserContract, unmuteUser } from './modules/social/unmute-user.ts'
 import { ListBlockedContract, listBlocked } from './modules/social/list-blocked.ts';
 import { ListMutedContract, listMuted } from './modules/social/list-muted.ts';
 import { ListFollowersContract, listFollowers } from './modules/social/list-followers.ts';
+import { SuggestAccountsContract, suggestAccounts } from './modules/social/suggest-accounts.ts';
 import { ListFollowingContract, listFollowing } from './modules/social/list-following.ts';
 import { GetCountersContract, getCounters } from './modules/social/get-counters.ts';
 import { ListRequestsContract, listRequests, ListRequestsAliasContract, listRequestsAlias } from './modules/social/list-requests.ts';
@@ -295,6 +296,7 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: ListBlockedContract, app: listBlocked },
 	{ contract: ListMutedContract, app: listMuted },
 	{ contract: ListFollowersContract, app: listFollowers },
+	{ contract: SuggestAccountsContract, app: suggestAccounts },
 	{ contract: ListFollowingContract, app: listFollowing },
 	{ contract: GetCountersContract, app: getCounters },
 	{ contract: ListRequestsContract, app: listRequests },

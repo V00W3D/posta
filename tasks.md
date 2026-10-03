@@ -6921,16 +6921,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [SOC-02, PRIV-02]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # SOC-15 — Sugerencias de cuentas para seguir (API)
@@ -6964,9 +6964,13 @@ Devuelve hasta 3 cuentas que la persona no sigue, con afinidad por atributos vis
 
 1. No usa señales de enganche (tiempo de permanencia, clics repetidos).
 
+## Enmienda 2026-10-03
+
+Ruta real `GET /sugerencias/cuentas` (no `/suggestions/accounts`) por wire; construido en esta tanda (no existía).
+
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-15-01** · Test: excluye bloqueadas, silenciadas y ya seguidas. (CU-SOC-15-01)
+- [x] **CA-SOC-15-01** · Test: excluye bloqueadas, silenciadas y ya seguidas. (CU-SOC-15-01) — Evidencia: máx 3, excluidas ausentes, motivo presente.
 
 <!-- CARD-END id=SOC-15 -->
 
