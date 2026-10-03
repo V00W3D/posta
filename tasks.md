@@ -2501,16 +2501,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [AUTH-10]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # AUTH-11 — Restablecer la contraseña
@@ -2545,8 +2545,8 @@ Consume el token de recuperación y fija una contraseña nueva.
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-11-01** · Test: reutilizar el enlace falla. (CU-AUTH-11-01)
-- [ ] **CA-AUTH-11-02** · Test: con «cerrar sesiones» todas las sesiones previas quedan revocadas. (CU-AUTH-11-01)
+- [x] **CA-AUTH-11-01** · Test: reutilizar el enlace falla. (CU-AUTH-11-01) — Evidencia: reset 200 + login OK; reuso 400 genérico.
+- [x] **CA-AUTH-11-02** · Test: con «cerrar sesiones» todas las sesiones previas quedan revocadas. (CU-AUTH-11-01) — Evidencia: sesión previa 200 → 401 tras reset.
 
 <!-- CARD-END id=AUTH-11 -->
 
