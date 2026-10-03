@@ -5835,16 +5835,16 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [POST-20]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # POST-21 — Feed (API)
@@ -5878,10 +5878,14 @@ Lista paginada de postas vigentes, más nuevas primero, con filtros de categorí
 
 1. Orden `newest` (por defecto) o `expiring_soon`.
 
+## Enmienda 2026-10-03
+
+Valores reales en español: orden `nuevas`/`vencen-pronto`, origen `siguiendo`; `zone` y `zona` rechazados con 400 (Q-04).
+
 ## Criterios de aceptación
 
-- [ ] **CA-POST-21-01** · Test: filtros por categoría y el orden `expiring_soon`. (CU-POST-21-01)
-- [ ] **CA-POST-21-02** · Test: el parámetro `zone` es rechazado con 400. (CU-POST-21-01)
+- [x] **CA-POST-21-01** · Test: filtros por categoría y el orden `expiring_soon`. (CU-POST-21-01) — Evidencia: categoría filtra; orden vencen-pronto reordena.
+- [x] **CA-POST-21-02** · Test: el parámetro `zone` es rechazado con 400. (CU-POST-21-01) — Evidencia: ?zone= y ?zona= → 400.
 
 <!-- CARD-END id=POST-21 -->
 

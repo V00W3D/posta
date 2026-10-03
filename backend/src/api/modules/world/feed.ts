@@ -9,6 +9,10 @@ import { optionalUser } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract, OffsetPage } from '../../contract.ts';
 
+const RejectedZone = v.optional(
+	v.pipe(v.unknown(), v.check((x) => x === undefined, 'zona: campo desconocido: zona'))
+);
+
 const FeedQuery = v.object({
 	q: v.optional(v.string()),
 	categoria: v.optional(v.string()),
@@ -20,7 +24,9 @@ const FeedQuery = v.object({
 	atributo_clave: v.optional(v.string()),
 	atributo_valor: v.optional(v.string()),
 	orden: v.optional(v.picklist(['nuevas', 'vencen-pronto', 'vencen_pronto'])),
-	origen: v.optional(v.picklist(['siguiendo']))
+	origen: v.optional(v.picklist(['siguiendo'])),
+	zone: RejectedZone,
+	zona: RejectedZone
 });
 
 /**
