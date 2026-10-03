@@ -1148,16 +1148,16 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-07]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # FUND-08 — Guard de rol
@@ -1188,9 +1188,13 @@ Middleware que exige que el usuario tenga un rol dado (por ejemplo `admin`).
 
 1. Todo `/admin/*` usa este guard; ninguna ruta de administración comprueba el rol por su cuenta.
 
+## Enmienda 2026-10-03
+
+Guard único `requireRole`/`requireAdmin` en middleware/auth.ts; 12 unidades admin lo usan.
+
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-08-01** · Test: un usuario común recibe 403 en cada ruta de `/admin/*`. (CU-FUND-08-01)
+- [x] **CA-FUND-08-01** · Test: un usuario común recibe 403 en cada ruta de `/admin/*`. (CU-FUND-08-01) — Evidencia: 13 rutas → común 403, sin sesión 401.
 
 <!-- CARD-END id=FUND-08 -->
 
