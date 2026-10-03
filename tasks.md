@@ -6227,16 +6227,16 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [SOC-02]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # SOC-04 — Lista de cercanos
@@ -6267,9 +6267,13 @@ Los cercanos son una lista de confianza privada: solo quien la arma la ve. Solo 
   - No lo sigue: 400
 - **Postcondiciones:** Es cercano y no se entera
 
+## Enmienda 2026-10-03
+
+Rutas reales `POST/DELETE /usuarios/:username/cercano` (+ alias `/me/cercanos/:username`).
+
 ## Criterios de aceptación
 
-- [ ] **CA-SOC-04-01** · Test: marcar sin seguir da 400 y no notifica. (CU-SOC-04-01)
+- [x] **CA-SOC-04-01** · Test: marcar sin seguir da 400 y no notifica. (CU-SOC-04-01) — Evidencia: sin seguir 400 + 0 avisos; siguiendo 200.
 
 <!-- CARD-END id=SOC-04 -->
 
