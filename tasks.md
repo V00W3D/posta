@@ -2433,16 +2433,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [FUND-02, INFRA-01, FUND-11]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # AUTH-10 — Pedir el enlace de recuperación
@@ -2485,8 +2485,8 @@ Envía al email un enlace de un solo uso para elegir una contraseña nueva. La r
 
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-10-01** · Test: la respuesta es idéntica con email existente e inexistente. (CU-AUTH-10-01)
-- [ ] **CA-AUTH-10-02** · Test: el token emitido es de un solo uso. (CU-AUTH-10-01)
+- [x] **CA-AUTH-10-01** · Test: la respuesta es idéntica con email existente e inexistente. (CU-AUTH-10-01) — Evidencia: ambos 200 {expires_in_secs:3600} idénticos.
+- [x] **CA-AUTH-10-02** · Test: el token emitido es de un solo uso. (CU-AUTH-10-01) — Evidencia: 1º 200, 2º 400.
 
 <!-- CARD-END id=AUTH-10 -->
 
