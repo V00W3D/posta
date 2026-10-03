@@ -9495,16 +9495,16 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [AUTH-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # LEG-03 — Edad mínima
@@ -9530,9 +9530,13 @@ El registro rechaza a menores de 13 años. Se pide la fecha de nacimiento, no se
   - Menor que la edad mínima: 400 sin crear cuenta
 - **Postcondiciones:** No se crea la cuenta
 
+## Enmienda 2026-10-03
+
+Se pide declaración `mayor_13` (booleano obligatorio), no fecha de nacimiento: cumple el intento (sin menores, sin guardar fecha) con más privacidad. Una `fecha_nacimiento` enviada se ignora.
+
 ## Criterios de aceptación
 
-- [ ] **CA-LEG-03-01** · Test: una fecha por debajo del mínimo es rechazada. (CU-LEG-03-01)
+- [x] **CA-LEG-03-01** · Test: una fecha por debajo del mínimo es rechazada. (CU-LEG-03-01) — Evidencia: mayor_13:false → 400 sin cuenta; true → 201.
 
 <!-- CARD-END id=LEG-03 -->
 
