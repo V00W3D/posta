@@ -336,7 +336,7 @@
 	});
 </script>
 
-<div class="mx-auto flex h-[calc(100dvh-4rem)] max-w-6xl flex-col px-2 py-2 sm:px-4">
+<div class="vista-lienzo mx-auto flex max-w-6xl flex-col px-2 pt-2 sm:px-4">
 	{#if sinConexion}
 		<p role="status" class="mb-1 rounded bg-ink-100 px-3 py-1 text-center text-caption text-ink-600">Reconectando…</p>
 	{/if}

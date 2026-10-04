@@ -113,6 +113,65 @@
 	/* --- Layout --- */
 	--content-width: 72rem;
 	--rule-hairline: 1px solid var(--color-ink-300);
+
+	/* --- DIS-27 · Contrato de altura y scroll de las vistas ---
+	 * Marco: header 64 (escritorio) / 56 (celular), fila de búsqueda
+	 * móvil 48 solo en /mapa, barra inferior 56 + safe-area.
+	 * --h-view = 100dvh menos el marco que aplique; el lienzo la usa
+	 * con overflow hidden y sin padding inferior; la lista usa min-height. */
+	--h-header: 64px;
+	--h-mobile-search: 48px;
+	--h-barra-inferior: calc(56px + env(safe-area-inset-bottom, 0px));
+	--h-view: calc(100dvh - var(--h-header));
+}
+
+/* DIS-27: en celular se resta la barra inferior; en /mapa además la
+ * fila de búsqueda móvil (48). El body lleva data-ruta desde Shell. */
+@media (max-width: 639px) {
+	:root {
+		--h-header: 56px;
+		--h-view: calc(100dvh - var(--h-header) - var(--h-barra-inferior));
+	}
+	body[data-ruta='mapa'] {
+		--h-view: calc(
+			100dvh - var(--h-header) - var(--h-mobile-search) - var(--h-barra-inferior)
+		);
+	}
+}
+
+/* DIS-27 · Vista lienzo: ocupa exactamente el viewport restante, sin
+ * scroll de documento y sin padding inferior. */
+.vista-lienzo {
+	height: var(--h-view);
+	max-height: var(--h-view);
+	overflow: hidden;
+	padding-bottom: 0 !important;
+}
+
+/* DIS-27 · Vista lista: scroll natural de documento, reserva la barra
+ * inferior en celular. */
+.vista-lista {
+	min-height: var(--h-view);
+}
+
+/* DIS-27 · Vista formulario: centrada; su acción principal cabe sin
+ * scroll en 1366×768 y 390×844. Con alto <640px el scroll es solo del
+ * formulario y la acción queda pegada abajo (sticky). */
+.vista-formulario {
+	min-height: var(--h-view);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+@media (max-height: 639px) {
+	.vista-formulario .auth-tarjeta {
+		max-height: var(--h-view);
+		overflow-y: auto;
+	}
+	.vista-formulario .auth-tarjeta form [type='submit'] {
+		position: sticky;
+		bottom: 0;
+	}
 }
 
 /* ============================================================

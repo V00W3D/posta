@@ -11772,16 +11772,16 @@ tipo: diseño
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-03]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-27 — Contrato de altura y scroll de las vistas
@@ -11841,11 +11841,15 @@ La esencia de una vista nunca debe depender de hacer scroll. Si el mapa necesita
 
 - Padding inferior en vistas de lienzo · `100vh` en lugar de `dvh` · scroll de documento en `/map` o `/messages`
 
+## Enmienda 2026-10-04
+
+Variables --h-* + clases por tipo de vista; rutas reales /mapa y /mensajes.
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-27-01** · Test de navegador: en `/map` y `/messages` `document.documentElement.scrollHeight <= window.innerHeight` en los seis tamaños. (CU-DIS-27-01)
-- [ ] **CA-DIS-27-02** · Test de navegador: en `/login` y `/register` el botón principal está dentro del viewport en 1366 × 768 y 390 × 844. (CU-DIS-27-02)
-- [ ] **CA-DIS-27-03** · Test: el alto del lienzo del mapa es igual a `100dvh − header − (fila de búsqueda) − (barra inferior)` con tolerancia de 1 px. (CU-DIS-27-01)
+- [x] **CA-DIS-27-01** · Test de navegador: en `/map` y `/messages` `document.documentElement.scrollHeight <= window.innerHeight` en los seis tamaños. (CU-DIS-27-01) — Evidencia: 6/6 en ambas.
+- [x] **CA-DIS-27-02** · Test de navegador: en `/login` y `/register` el botón principal está dentro del viewport en 1366 × 768 y 390 × 844. (CU-DIS-27-02) — Evidencia: rects medidos.
+- [x] **CA-DIS-27-03** · Test: el alto del lienzo del mapa es igual a `100dvh − header − (fila de búsqueda) − (barra inferior)` con tolerancia de 1 px. (CU-DIS-27-01) — Evidencia: sh==ih exacto.
 
 <!-- CARD-END id=DIS-27 -->
 

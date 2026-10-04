@@ -36,7 +36,7 @@ let {
 }: Props = $props();
 </script>
 
-<main class="auth-marco" data-auth-marco={ancho}>
+<main class="auth-marco vista-formulario" data-auth-marco={ancho}>
 	<div class="auth-ciudad" aria-hidden="true"></div>
 	<div class="auth-grilla">
 		<div class="auth-ai">
@@ -66,6 +66,7 @@ let {
 		position: relative;
 		overflow: clip;
 		background: var(--color-paper);
+		min-height: var(--h-view);
 	}
 	/* Ciudad no explorable: deriva lenta al 35 % degradada a paper en bordes. */
 	.auth-ciudad {
@@ -98,13 +99,14 @@ let {
 	.auth-grilla {
 		position: relative;
 		display: grid;
-		gap: 1.5rem;
+		gap: 0.75rem;
 		width: 100%;
 		max-width: 64rem;
 		margin-inline: auto;
-		padding: 1.5rem 1rem;
+		padding: 1rem;
 		grid-template-areas: 'ai' 'ad' 'cc' 'bc';
 		justify-items: center;
+		align-content: center;
 	}
 	.auth-ai {
 		grid-area: ai;
@@ -127,7 +129,24 @@ let {
 		border: 1px solid var(--color-ink-300);
 		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-lg);
-		padding: 2rem;
+		padding: 1.5rem;
+	}
+	/* DIS-27: el registro es largo; su scroll es solo de la tarjeta
+	 * (max-height = --h-view) con la acción pegada abajo (sticky en
+	 * la página). El botón principal queda siempre en el viewport. */
+	.auth-marco[data-auth-marco='registro'] .auth-tarjeta {
+		max-height: 100%;
+		min-height: 0;
+		align-self: stretch;
+		overflow-y: auto;
+	}
+	/* DIS-27: la grilla de registro mide exactamente --h-view (filas
+	 * auto salvo la tarjeta, que absorbe el resto y desplaza solo ella);
+	 * la acción pegada (sticky) queda siempre en el viewport. */
+	.auth-marco[data-auth-marco='registro'] .auth-grilla {
+		height: var(--h-view);
+		max-height: var(--h-view);
+		grid-template-rows: auto auto minmax(0, 1fr) auto;
 	}
 	.auth-marco[data-auth-marco='registro'] .auth-tarjeta {
 		width: min(100%, 440px);

@@ -237,7 +237,7 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 
 <svelte:head><title>Mapa — Posta</title></svelte:head>
 
-<div class="relative flex h-dvh flex-col overflow-hidden" aria-label="Mapa de la ciudad">
+<div class="vista-lienzo relative flex flex-col overflow-hidden" aria-label="Mapa de la ciudad">
 	{#if ciudad.getError()}
 		<div class="z-nav flex items-center justify-center gap-2 bg-danger-soft px-3 py-1.5 text-body" role="alert">
 			<span>{ERRORES.zonaMapa}.</span>

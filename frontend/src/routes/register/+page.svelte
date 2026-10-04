@@ -517,7 +517,7 @@
 							{/if}
 						</fieldset>
 
-						<div class="lg:static sticky bottom-0 -mx-6 bg-paper px-6 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:-mx-8 sm:px-8">
+						<div class="sticky bottom-0 -mx-6 bg-paper-raised px-6 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
 							<Button
 								variant="brand"
 								size="md"

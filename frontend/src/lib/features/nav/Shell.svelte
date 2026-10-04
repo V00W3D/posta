@@ -43,7 +43,19 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 
 	let ruta = $derived(page.url.pathname);
 	let activo = $derived(destinoActivo(ruta));
-	let esMapa = $derived(ruta === '/mapa' || ruta.startsWith('/mapa/'));
+	let isMap = $derived(ruta === '/mapa' || ruta.startsWith('/mapa/'));
+	let isMessages = $derived(ruta === '/mensajes' || ruta.startsWith('/mensajes'));
+	let isCanvas = $derived(isMap || isMessages);
+	let isAuth = $derived(
+		ruta === '/login' ||
+			ruta === '/register' ||
+			ruta.startsWith('/verify') ||
+			ruta.startsWith('/account-recovery')
+	);
+	let routeKey = $derived(isMap ? 'mapa' : isMessages ? 'mensajes' : 'otra');
+	$effect(() => {
+		if (typeof document !== 'undefined') document.body.dataset.ruta = routeKey;
+	});
 	let destinos = $derived(
 		destinosVisibles({ autenticado: session.getAutenticado(), rol: session.getRol() })
 	);
@@ -53,11 +65,11 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	// desde cualquier otra ruta, Enter lleva a /mapa?q=….
 	let busqueda = $state('');
 	$effect(() => {
-		if (esMapa) busqueda = page.url.searchParams.get('q') ?? '';
+		if (isMap) busqueda = page.url.searchParams.get('q') ?? '';
 	});
 	let timer: ReturnType<typeof setTimeout> | null = null;
 	const alEscribir = () => {
-		if (!esMapa) return;
+		if (!isMap) return;
 		if (timer) clearTimeout(timer);
 		timer = setTimeout(() => {
 			const q = new URLSearchParams(page.url.searchParams.toString());
@@ -70,7 +82,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	const alEnter = (e: KeyboardEvent) => {
 		if (e.key !== 'Enter') return;
 		const q = busqueda.trim();
-		if (esMapa) return;
+		if (isMap) return;
 		void goto(q ? `/mapa?q=${encodeURIComponent(q)}` : '/mapa');
 		(e.target as HTMLInputElement).blur();
 	}
@@ -189,7 +201,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 <div class="flex min-h-dvh flex-col bg-paper text-ink-900">
 	<!-- AI · AC · AD -->
 	<header class="print:hidden sticky top-0 z-nav border-b border-ink-200 bg-paper-raised">
-		<div class="mx-auto flex h-16 max-w-wide items-center gap-3 px-4">
+		<div class="mx-auto flex h-[calc(var(--h-header)-1px)] max-w-wide items-center gap-3 px-4">
 			<a
 				href={session.getAutenticado() ? '/mapa' : '/feed'}
 				aria-label="Posta, inicio"
@@ -362,9 +374,11 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 				{/if}
 			</div>
 		</div>
-		<!-- AC móvil: título o buscador del mapa -->
-		<div class="border-t border-ink-200 px-4 py-2 sm:hidden">
-			{#if esMapa}
+		<!-- AC móvil: buscador del mapa en /mapa (mide --h-mobile-search);
+		     título en el resto, salvo lienzos (/mensajes) donde el header
+		     mide solo --h-header para que --h-view sea exacta. -->
+		{#if isMap}
+			<div class="flex h-[var(--h-mobile-search)] items-center px-4 sm:hidden">
 				<label for="buscador-mapa" class="sr-only">Buscá en la ciudad</label>
 				<input
 					id="buscador-mapa"
@@ -376,10 +390,12 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 					autocomplete="off"
 					class="min-h-[44px] w-full rounded-md border border-ink-300 bg-paper px-3 text-body focus:border-brand"
 				/>
-			{:else}
+			</div>
+		{:else if !isCanvas}
+			<div class="px-4 py-2 sm:hidden">
 				<p class="truncate text-center font-display text-lg font-bold">{titulo}</p>
-			{/if}
-		</div>
+			</div>
+		{/if}
 		{#if navigating.to}
 			<div class="dis07-barra w-full" role="progressbar" aria-label="Cargando página"></div>
 		{/if}
@@ -390,7 +406,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		<!-- CI -->
 		<nav
 			aria-label="Principal"
-			class="print:hidden sticky top-16 hidden h-[calc(100dvh-4rem)] w-[72px] shrink-0 flex-col items-stretch border-r border-ink-200 bg-paper-raised sm:flex"
+			class="print:hidden sticky top-[var(--h-header)] hidden h-[var(--h-view)] w-[72px] shrink-0 flex-col items-stretch border-r border-ink-200 bg-paper-raised sm:flex"
 		>
 			<ul class="flex flex-col">
 				{#each destinos as d (d.clave)}
@@ -419,8 +435,9 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			</div>
 		</nav>
 
-		<!-- CC -->
-		<main id="contenido" tabindex="-1" class="min-w-0 flex-1 px-4 pb-16 sm:pb-8">
+		<!-- CC · en lienzo (/mapa, /mensajes) sin padding inferior ni scroll de documento;
+		     en auth el marco propio ya centra (sin pb del Shell) -->
+		<main id="contenido" tabindex="-1" class="min-w-0 flex-1 px-4" class:vista-lienzo={isCanvas} class:min-h-0={isCanvas} class:pb-16={!isCanvas && !isAuth} class:sm:pb-8={!isCanvas && !isAuth} class:px-0={isCanvas} class:sm:px-4={isCanvas} class:p-0={isAuth} class:sm:p-0={isAuth}>
 			{@render children()}
 		</main>
 	</div>
