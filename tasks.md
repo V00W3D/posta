@@ -9410,16 +9410,16 @@ tipo: prueba
 alcance: Ext
 horas: 0.5
 depende_de: [INFRA-19]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # INFRA-21 — Auditoría de accesibilidad automática (axe)
@@ -9449,10 +9449,14 @@ La accesibilidad se sostiene verificándola siempre; axe detecta automáticament
   - Infracción moderada o menor: se registra sin fallar
 - **Postcondiciones:** Cero infracciones graves o críticas
 
+## Enmienda 2026-10-04 (Q-12)
+
+`axe.spec.ts`: 5 pantallas × 2 viewports + caso construido; @axe-core/playwright agregado.
+
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-21-01** · Test: una pantalla con un botón sin nombre accesible hace fallar la auditoría. (CU-INFRA-21-01)
-- [ ] **CA-INFRA-21-02** · Las pantallas de acceso, el feed, el detalle, el perfil y el formulario de posta pasan sin infracciones graves. (CU-INFRA-21-01)
+- [x] **CA-INFRA-21-01** · Test: una pantalla con un botón sin nombre accesible hace fallar la auditoría. (CU-INFRA-21-01) — Evidencia: caso construido detecta grave.
+- [x] **CA-INFRA-21-02** · Las pantallas de acceso, el feed, el detalle, el perfil y el formulario de posta pasan sin infracciones graves. (CU-INFRA-21-01) — Evidencia: 11 passed, 0 graves.
 
 <!-- CARD-END id=INFRA-21 -->
 
