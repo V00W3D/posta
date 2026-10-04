@@ -9345,16 +9345,16 @@ tipo: prueba
 alcance: TFI
 horas: 0.5
 depende_de: [INFRA-19]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # INFRA-20 — Regresión visual con capturas de referencia
@@ -9392,10 +9392,14 @@ Un cambio visual involuntario (un hover, un espaciado, un color) debe detectarse
 
 - Actualizar las referencias para hacer pasar una prueba sin aprobación
 
+## Enmienda 2026-10-04
+
+Referencias en `shell.spec.ts-snapshots/` (default Playwright, versionadas); único camino `bun run e2e:update`.
+
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-20-01** · Test: cambiar el color de `brand` rompe la captura del header. (CU-INFRA-20-01)
-- [ ] **CA-INFRA-20-02** · Las referencias están versionadas y `bun run e2e:update` es el único camino para cambiarlas. (CU-INFRA-20-01)
+- [x] **CA-INFRA-20-01** · Test: cambiar el color de `brand` rompe la captura del header. (CU-INFRA-20-01) — Evidencia: mutación paper-raised → falla.
+- [x] **CA-INFRA-20-02** · Las referencias están versionadas y `bun run e2e:update` es el único camino para cambiarlas. (CU-INFRA-20-01) — Evidencia: script + PNGs en git.
 
 <!-- CARD-END id=INFRA-20 -->
 

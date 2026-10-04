@@ -12,6 +12,7 @@
 		"test": "vitest run --passWithNoTests",
 		"e2e:smoke": "bun e2e/world.smoke.ts",
 		"e2e": "playwright test",
+		"e2e:update": "playwright test --update-snapshots",
 		"check": "svelte-check-native --tsconfig ./tsconfig.json",
 		"lint": "oxlint --deny import/no-cycle src static",
 		"verify": "bun run check && bun run lint && bun run build",
