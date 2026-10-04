@@ -14916,16 +14916,16 @@ tipo: pantalla
 alcance: Ext
 horas: 1
 depende_de: [LEG-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # UI-31 — Documentos legales (`/terms`, `/privacy`, `/rules`)
@@ -14969,9 +14969,13 @@ Tres documentos con la misma plantilla, versión visible y texto legible.
 
 - Celular: el índice es un acordeón «Contenido» arriba.
 
+## Enmienda 2026-10-03
+
+Rutas reales `/terminos|/privacidad|/normas` (no `/terms|/privacy|/rules`); versión 1.0.0 vigente 29/09/2026.
+
 ## Criterios de aceptación
 
-- [ ] **CA-UI-31-01** · Test: los documentos se leen sin sesión y se imprimen limpios. (CU-UI-31-01)
+- [x] **CA-UI-31-01** · Test: los documentos se leen sin sesión y se imprimen limpios. (CU-UI-31-01) — Evidencia: backend público + frontend sin auth + print CSS.
 
 <!-- CARD-END id=UI-31 -->
 
