@@ -9815,11 +9815,11 @@ tipo: diseño
 alcance: TFI
 horas: 1
 depende_de: []
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
+doing: 2026-10-03
 done:
 cierre:
 commit:
@@ -9882,13 +9882,17 @@ La interfaz es el soporte; el contenido (papelitos, cubos, fotos) es el protagon
 
 - Escribir un color literal fuera del archivo de tokens · usar azul como color de interfaz · usar degradados vivos, brillos o sombras de color · comunicar un estado solo con color · alias de slugs antiguos de categoría
 
+## Enmienda 2026-10-03
+
+Código con paleta fría (paper #E8EEF2, brand azul) vs spec cálida (D-06/D-09/DIS-01). Ver Q-09.
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-01-01** · Un test falla si hay un color literal (`#hex`, `rgb()`, `hsl()`) fuera de los archivos de tokens. (CU-DIS-01-01)
-- [ ] **CA-DIS-01-02** · Un test verifica que todo par texto/fondo usado cumple AA (4.5:1 texto, 3:1 interfaz), incluidos los siete papeles con `ink-900` y los controles con su borde. (CU-DIS-01-01)
-- [ ] **CA-DIS-01-03** · Un test falla si una clase de utilidad referencia un token de color no definido. (CU-DIS-01-01)
-- [ ] **CA-DIS-01-04** · Un test verifica que `field-border` tiene al menos 3:1 contra `paper`, `paper-raised`, `paper-sunken` y la tarjeta de acceso. (CU-DIS-01-01)
-- [ ] **CA-DIS-01-05** · Un test verifica que `accent_hex` de cada categoría del catálogo coincide con su cinta en `note-palette.ts`. (CU-DIS-01-01)
+- [ ] **CA-DIS-01-01** · Un test falla si hay un color literal (`#hex`, `rgb()`, `hsl()`) fuera de los archivos de tokens. (CU-DIS-01-01) — Pendiente Q-09.
+- [ ] **CA-DIS-01-02** · Un test verifica que todo par texto/fondo usado cumple AA (4.5:1 texto, 3:1 interfaz), incluidos los siete papeles con `ink-900` y los controles con su borde. (CU-DIS-01-01) — Pendiente Q-09.
+- [ ] **CA-DIS-01-03** · Un test falla si una clase de utilidad referencia un token de color no definido. (CU-DIS-01-01) — Pendiente Q-09 (tokens huérfanos ink-100/400/500/800, field-*).
+- [ ] **CA-DIS-01-04** · Un test verifica que `field-border` tiene al menos 3:1 contra `paper`, `paper-raised`, `paper-sunken` y la tarjeta de acceso. (CU-DIS-01-01) — Pendiente Q-09.
+- [ ] **CA-DIS-01-05** · Un test verifica que `accent_hex` de cada categoría del catálogo coincide con su cinta en `note-palette.ts`. (CU-DIS-01-01) — Pendiente Q-09 (7/7 difieren).
 
 <!-- CARD-END id=DIS-01 -->
 
@@ -16890,4 +16894,5 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`) usando 
 - [ ] **Q-06** · Protección de rama en GitHub (INFRA-08): el repo privado sin Pro no permite required checks (API 403). Opciones: (a) hacer público el repo, (b) upgrade a Pro, (c) aceptar el hook pre-push como única barrera. Sin respuesta, rige (c).
 - [ ] **Q-07** · Tiempo real: D-05 y la card exigen SSE (`GET /events`), el código usa WebSocket (`GET /eventos`, D-05 lo descarta). Opciones: (a) construir SSE y eliminar WS, (b) enmendar D-05 y aceptar WS. Sin respuesta, queda WS funcionando.
 - [ ] **Q-08** · Scalar mismo origen (DOC-04): servir `/docs/scalar.js` requiere agregar `@scalar/api-reference` como dependencia (el instalado no trae el bundle; hoy sale a CDN). Opciones: (a) agregar la dependencia fijada, (b) vendorizar el bundle con hash, (c) aceptar el CDN. Sin respuesta, queda CDN.
+- [ ] **Q-09** · Dirección visual: el código usa paleta fría azul (brand #1D40C0, campos de línea) y la spec cerrada (D-06/D-09/DIS-01/DIS-08) pide papel cálido + pino + campos en caja. Opciones: (a) reimplementar a la spec, (b) enmendar la spec a lo implementado. Bloquea DIS-01/02/03/08 y el chequeo CA-01-05.
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->
