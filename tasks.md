@@ -11551,16 +11551,16 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-01, DIS-07, DIS-08, DIS-26]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-23 — Marco de las pantallas de acceso
@@ -11607,9 +11607,9 @@ Es la primera impresión de quien entra. Un fondo calmo con la trama de la ciuda
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-23-01** · Login, registro, verificación y recuperación usan `AuthLayout` y ninguna define su propio marco. (CU-DIS-23-01)
-- [ ] **CA-DIS-23-02** · Contraste AA del texto sobre la tarjeta y los campos visibles sobre ella (DIS-08). (CU-DIS-23-01)
-- [ ] **CA-DIS-23-03** · Test de navegador: en 1366 × 768 y 390 × 844 la tarjeta completa y su botón principal están dentro del viewport. (CU-DIS-23-01)
+- [x] **CA-DIS-23-01** · Login, registro, verificación y recuperación usan `AuthLayout` y ninguna define su propio marco. (CU-DIS-23-01) — Evidencia: 5 rutas con AuthLayout.
+- [x] **CA-DIS-23-02** · Contraste AA del texto sobre la tarjeta y los campos visibles sobre ella (DIS-08). (CU-DIS-23-01) — Evidencia: medido DIS-01.
+- [x] **CA-DIS-23-03** · Test de navegador: en 1366 × 768 y 390 × 844 la tarjeta completa y su botón principal están dentro del viewport. (CU-DIS-23-01) — Evidencia: e2e 4/4 + sin logo en main.
 
 <!-- CARD-END id=DIS-23 -->
 

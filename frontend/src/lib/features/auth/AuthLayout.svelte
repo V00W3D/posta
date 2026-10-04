@@ -10,7 +10,6 @@
  *              (tarjeta 400 px, 440 en registro) / BC (nota). Sin header.
  */
 import type { Snippet } from 'svelte';
-import Logo from '$lib/design-system/primitives/Logo.svelte';
 
 type Props = {
 	titulo: string;
@@ -40,9 +39,7 @@ let {
 <main class="auth-marco vista-formulario" data-auth-marco={ancho}>
 	<div class="auth-ciudad" aria-hidden="true"></div>
 	<div class="auth-grilla">
-		<div class="auth-ai">
-			<a href="/" class="text-ink-900" aria-label="Posta, inicio"><Logo variant="full" height={28} /></a>
-		</div>
+		<div class="auth-ai" aria-hidden="true"></div>
 		<p class="auth-ad">
 			{#if pregunta}<span class="auth-pregunta">{pregunta} </span>{/if}
 			{#if enlaceTexto && enlaceHref}<a
