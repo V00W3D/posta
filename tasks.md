@@ -8439,16 +8439,16 @@ tipo: infraestructura
 alcance: Ext
 horas: 1.5
 depende_de: [FUND-11, FUND-06]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # INFRA-06 — Contadores compartidos entre instancias
@@ -8474,10 +8474,14 @@ Una interfaz `Counters` con implementación en memoria (pruebas) y una compartid
   - Almacén caído: las rutas de autenticación fallan cerradas (429), el resto sigue
 - **Postcondiciones:** Un único conteo
 
+## Enmienda 2026-10-03
+
+`pgCounters` (upsert+lock) e `idem_claves` con TTL; tablas UNLOGGED vía migración 0032; sin Redis.
+
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-06-01** · Test: dos instancias comparten el conteo de una política. (CU-INFRA-06-01)
-- [ ] **CA-INFRA-06-02** · Test: una clave de idempotencia guardada por una instancia se reconoce en la otra. (CU-INFRA-06-01)
+- [x] **CA-INFRA-06-01** · Test: dos instancias comparten el conteo de una política. (CU-INFRA-06-01) — Evidencia: 3 de A → B bloqueada.
+- [x] **CA-INFRA-06-02** · Test: una clave de idempotencia guardada por una instancia se reconoce en la otra. (CU-INFRA-06-01) — Evidencia: B lee status 200 de A.
 
 <!-- CARD-END id=INFRA-06 -->
 

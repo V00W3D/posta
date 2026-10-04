@@ -564,6 +564,7 @@ export const media = pgTable(
 
 // Contadores compartidos (INFRA-03, 0024): rate-limit e idempotencia entre instancias.
 // rate_contadores cuenta ventanas (nombre+clave); idem_claves guarda respuestas (user+key, 24h).
+// NOTA INFRA-06/D-19: ambas son UNLOGGED vía migración 0032 (Drizzle no expresa UNLOGGED).
 /**
  * Contadores de rate-limit por ventana (nombre+clave).
  */
