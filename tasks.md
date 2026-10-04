@@ -8496,11 +8496,11 @@ tipo: api
 alcance: Ext
 horas: 2
 depende_de: [SOC-13, SOC-09, INFRA-06]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
+doing: 2026-10-03
 done:
 cierre:
 commit:
@@ -8541,11 +8541,15 @@ Un canal de Server-Sent Events (suficiente porque el cliente escribe por HTTP no
 
 1. Latido cada 25 segundos; se corta al cerrar sesión; hay un límite de conexiones por usuario.
 
+## Enmienda 2026-10-03
+
+Implementado como WebSocket `GET /eventos` (no SSE); hub con aislamiento + replay `?desde=`. Ver Q-07.
+
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-07-01** · Test: un usuario no recibe eventos de otro. (CU-INFRA-07-01)
-- [ ] **CA-INFRA-07-02** · Test: la reconexión con `Last-Event-ID` entrega lo perdido sin duplicar. (CU-INFRA-07-01)
-- [ ] **CA-INFRA-07-03** · Test: cerrar sesión corta el canal. (CU-INFRA-07-01)
+- [ ] **CA-INFRA-07-01** · Test: un usuario no recibe eventos de otro. (CU-INFRA-07-01) — Hub aísla (lógica OK); pendiente Q-07.
+- [ ] **CA-INFRA-07-02** · Test: la reconexión con `Last-Event-ID` entrega lo perdido sin duplicar. (CU-INFRA-07-01) — Replay existe como `?desde=`; pendiente Q-07.
+- [ ] **CA-INFRA-07-03** · Test: cerrar sesión corta el canal. (CU-INFRA-07-01) — Cierre 4401 en latido 25s; pendiente Q-07.
 
 <!-- CARD-END id=INFRA-07 -->
 
@@ -16868,4 +16872,5 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`) usando 
 - [x] **Q-04** · ¿Se eliminan las columnas `zone`/`lat`/`lng` de postas? (POST-23/POST-01) — Decisión del dueño: SÍ, son deprecadas + borrar todo lo legacy. Hecho: migración 0028, legacy.ts y DestinoId fuera.
 - [ ] **Q-05** · ¿Se implementa el backend R2/S3 de imágenes para producción? (MED-03/D-18) Requiere agregar dependencia S3 + cuentas del proveedor (que solo aporta el autor). Opciones: (a) hacerlo ahora, (b) dejar DiskStore hasta el despliegue. Sin respuesta, queda DiskStore.
 - [ ] **Q-06** · Protección de rama en GitHub (INFRA-08): el repo privado sin Pro no permite required checks (API 403). Opciones: (a) hacer público el repo, (b) upgrade a Pro, (c) aceptar el hook pre-push como única barrera. Sin respuesta, rige (c).
+- [ ] **Q-07** · Tiempo real: D-05 y la card exigen SSE (`GET /events`), el código usa WebSocket (`GET /eventos`, D-05 lo descarta). Opciones: (a) construir SSE y eliminar WS, (b) enmendar D-05 y aceptar WS. Sin respuesta, queda WS funcionando.
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->
