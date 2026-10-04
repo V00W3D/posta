@@ -3,9 +3,10 @@
 // RESPONSIBILITY: Reexportar los símbolos que otras features pueden importar.
 // DEFINED: motivos y validación de reporte UI-20.
 export {
-	MOTIVOS_REPORTE_UI,
-	DETALLE_REPORTE_MAX,
-	validarReporte,
-	puedeEnviarReporte
+	REPORT_REASONS_UI,
+	REPORT_DETAIL_MAX,
+	validateReport,
+	canSendReport
 } from './ventanas';
-export type { MotivoReporteUi } from './ventanas';
+/** Tipos públicos de ventanas. */
+export type { ReportReasonUi } from './ventanas';

@@ -11,8 +11,8 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	 * @description Adaptador fino: estado y acciones del feed sobre `Papelito`.
 	 */
 	import { goto } from '$app/navigation';
-	import { postsApi, adhesionesApi } from '$lib/features/posts';
-	import { urlDeCompartir, copiarAlPortapapeles } from '$lib/features/posts';
+	import { postsApi, responsesApi } from '$lib/features/posts';
+	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts';
 	import { verboResolver, verbsOf, VERB_LABELS } from '$lib/domain/post';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -87,11 +87,11 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 		}
 		try {
 			if (tiene(type)) {
-				await adhesionesApi.sacar(post.id, type);
+				await responsesApi.sacar(post.id, type);
 				myResponses = myResponses.filter((x) => x !== type);
 				counts = { ...counts, [type]: Math.max(0, n(type) - 1) };
 			} else {
-				await adhesionesApi.adherir(post.id, type, montoVal);
+				await responsesApi.adherir(post.id, type, montoVal);
 				myResponses = [...myResponses, type];
 				counts = { ...counts, [type]: n(type) + 1 };
 			}
@@ -163,7 +163,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 
 	// Propósito: compartir copia el enlace canónico; si hay Web Share la usa.
 	const sharePost = async () => {
-		const url = urlDeCompartir(post.id);
+		const url = shareUrl(post.id);
 		try {
 			if (typeof navigator.share === 'function') await navigator.share({ url });
 			else if (await copiarAlPortapapeles(url)) toast.show('success', 'Enlace copiado');

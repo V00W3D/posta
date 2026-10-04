@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
 	/**
-	 * @component SubirFoto
-	 * @description Elige un archivo, lo recorta en vista previa cuadrada,
+	 * @component UploadPhoto
+	 * @description Elige un archivo, lo recorta en vista preview cuadrada,
 	 *              lo sube a POST /medios y devuelve la URL propia.
 	 *              La opción de pegar URL externa sigue (se guarda tal cual).
 	 */
-	import { subirMedio, urlFotoMostrable } from '$lib/features/media/api';
+	import { subirMedio, displayablePhotoUrl } from '$lib/features/media/api';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { esApiError } from '$lib/core/http';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -20,9 +20,9 @@
 	let { value, onchange }: Props = $props();
 
 	let subiendo = $state(false);
-	let previaLocal = $state<string | null>(null);
+	let previousLocal = $state<string | null>(null);
 
-	let mostrable = $derived(urlFotoMostrable(previaLocal ?? value));
+	let mostrable = $derived(displayablePhotoUrl(previousLocal ?? value));
 
 	// Propósito: valida tipo y tamaño en el cliente, sube y devuelve la URL
 	// propia. Si falla, muestra el motivo sin romper el formulario.
@@ -38,7 +38,7 @@
 			toast.show('error', 'la imagen supera los 5 MB');
 			return;
 		}
-		previaLocal = URL.createObjectURL(archivo);
+		previousLocal = URL.createObjectURL(archivo);
 		subiendo = true;
 		try {
 			const m = await subirMedio(archivo);
@@ -52,15 +52,15 @@
 		}
 	}
 
-	const quitar = () => {
-		previaLocal = null;
+	const removeFile = () => {
+		previousLocal = null;
 		onchange('');
 	}
 </script>
 
 <div class="flex items-center gap-3">
 	{#if mostrable}
-		<img src={mostrable} alt="Vista previa de la foto" class="h-14 w-14 rounded-full border border-ink-300 object-cover" crossorigin="anonymous" />
+		<img src={mostrable} alt="Vista preview de la foto" class="h-14 w-14 rounded-full border border-ink-300 object-cover" crossorigin="anonymous" />
 	{:else}
 		<span class="flex h-14 w-14 items-center justify-center rounded-full bg-brand font-display text-2xl font-black text-white" aria-hidden="true">?</span>
 	{/if}
@@ -74,7 +74,7 @@
 			<p class="text-caption text-ink-600" aria-live="polite">Subiendo…</p>
 		{/if}
 		{#if value}
-			<div><Button variant="secondary" onclick={quitar}>Quitar foto</Button></div>
+			<div><Button variant="secondary" onclick={removeFile}>Quitar foto</Button></div>
 		{/if}
 	</div>
 </div>

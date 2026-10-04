@@ -70,7 +70,7 @@ export const authApi = {
 };
 
 /** Una familia session vigente agrupada (navegador/SO del user_agent, IP, último uso). */
-export type SesionActiva = {
+export type SessionActive = {
 	family_id: string;
 	navegador: string;
 	sistema: string;
@@ -81,9 +81,9 @@ export type SesionActiva = {
 }
 
 /** Sesiones activas: lista por familia y cierre puntual o de las demás. */
-export const sesionesApi = {
+export const sessionsApi = {
 	/** Lista las familias session vigentes del usuario (la actual marcada). */
-	listar: (): Promise<SesionActiva[]> => http.get<SesionActiva[]>('/me/sesiones'),
+	listar: (): Promise<SessionActive[]> => http.get<SessionActive[]>('/me/sesiones'),
 
 	/** Cierra una familia; si es la actual, el backend limpia la cookie (logout). */
 	cerrarUna: (familia: string): Promise<{ cerrada: boolean; actual: boolean }> =>

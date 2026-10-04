@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
 	/**
-	 * @component MisDatos
+	 * @component MyData
 	 * @description Editor de datos propios: foto, bio de 280 y pares
 	 *              clave/valor (el set completo va con PUT /cuenta/atributos).
 	 * @prop {boolean} open - Modal abierto.
@@ -11,8 +11,8 @@
 	import { createAction, createResource } from '$lib/core/async.svelte';
 	import { worldApi } from '$lib/features/world/api';
 	import { safeUrl } from '$lib/utils/format';
-	import { validateBio, validateFoto } from '$lib/utils/validation';
-	import { MAX_ATRIBUTOS, type AtributoEdit } from '$lib/features/world/attributes';
+	import { validateBio, validatePhoto } from '$lib/utils/validation';
+	import { MAX_ATTRIBUTES, type AttributeEdit } from '$lib/features/world/attributes';
 	import { checkAttributeSet, ACCOUNT_LIMITS, ATTRIBUTE_LIMITS, isFieldError } from 'posta-shared';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
@@ -27,10 +27,10 @@
 
 	let { open, onclose, onguardado }: Props = $props();
 
-	const mios = createResource(worldApi.misAtributos);
-	const miFoto = createResource(worldApi.miFoto);
+	const mios = createResource(worldApi.myAttributes);
+	const myPhoto = createResource(worldApi.myPhoto);
 	const miBio = createResource(worldApi.miBio);
-	let rows: AtributoEdit[] = $state([]);
+	let rows: AttributeEdit[] = $state([]);
 	let photo: string = $state('');
 	let bio: string = $state('');
 
@@ -39,7 +39,7 @@
 	$effect(() => {
 		if (open) {
 			mios.load();
-			miFoto.load();
+			myPhoto.load();
 			miBio.load();
 		}
 	});
@@ -48,29 +48,29 @@
 		if (miosData) rows = miosData.map((a) => ({ ...a }));
 	});
 	$effect(() => {
-		const photoData = miFoto.getData();
-		if (photoData) photo = photoData.foto_url ?? '';
+		const photoData = myPhoto.getData();
+		if (photoData) photo = photoData['foto_url'] ?? '';
 	});
 	$effect(() => {
 		const bioData = miBio.getData();
 		if (bioData) bio = bioData.bio ?? '';
 	});
-	let photoVista = $derived(safeUrl(photo.trim()));
+	let photoPreview = $derived(safeUrl(photo.trim()));
 	let bioLargo = $derived(bio.trim().length);
 
 	const agregar = () => {
-		if (rows.length >= MAX_ATRIBUTOS) {
-			toast.show('error', `Como mucho ${MAX_ATRIBUTOS} datos`);
+		if (rows.length >= MAX_ATTRIBUTES) {
+			toast.show('error', `Como mucho ${MAX_ATTRIBUTES} datos`);
 			return;
 		}
 		rows = [...rows, { clave: '', valor: '', visible: true }];
 	}
 
-	const quitar = (i: number) => {
+	const removeItem = (i: number) => {
 		rows = rows.filter((_, j) => j !== i);
 	}
 
-	const guardar = createAction((items: AtributoEdit[]) => worldApi.guardarAtributos(items), {
+	const saveAll = createAction((items: AttributeEdit[]) => worldApi.saveAttributes(items), {
 		ok: 'Tus datos quedaron guardados',
 		fallback: 'No se pudieron guardar tus datos',
 		onDone: () => {
@@ -79,9 +79,9 @@
 		}
 	});
 
-	const enviar = (e: SubmitEvent) => {
+	const handleSubmit = (e: SubmitEvent) => {
 		e.preventDefault();
-		const malPhoto = validateFoto(photo || undefined);
+		const malPhoto = validatePhoto(photo || undefined);
 		if (malPhoto) {
 			toast.show('error', malPhoto);
 			return;
@@ -93,12 +93,12 @@
 			toast.show('error', isFieldError(err) ? `${err.field}: ${err.message}` : 'Revisá tus datos');
 			return;
 		}
-		guardar.run(rows);
+		saveAll.run(rows);
 	}
 
 	// Propósito: guarda solo la foto (PATCH /cuenta/foto); la tapa del cubo
 	// la dibuja. Si falla, la foto anterior queda intacta en el backend.
-	const guardarPhoto = createAction((url: string) => worldApi.guardarFoto(url), {
+	const savePhotoAction = createAction((url: string) => worldApi.savePhoto(url), {
 		ok: 'Tu foto quedó guardada',
 		fallback: caida('guardar tu foto'),
 		onDone: () => onguardado?.()
@@ -106,7 +106,7 @@
 
 	// Propósito: guarda solo la bio (PATCH /cuenta/bio, máx 280;
 	// vacía la borra). Si falla, la bio anterior queda intacta.
-	const guardarBio = createAction((texto: string) => worldApi.guardarBio(texto), {
+	const saveBio = createAction((text: string) => worldApi.saveBio(text), {
 		ok: 'Tu bio quedó guardada',
 		fallback: caida('guardar tu bio'),
 		onDone: () => onguardado?.()
@@ -120,7 +120,7 @@
 		<p class="text-body text-danger">{mios.getError()}</p>
 		<Button variant="secondary" onclick={() => mios.reload()}>Reintentar</Button>
 	{:else}
-		<form onsubmit={enviar} class="space-y-3">
+		<form onsubmit={handleSubmit} class="space-y-3">
 			<div class="rounded-md border border-ink-300 p-2">
 				<Input
 					label="Mi foto (URL)"
@@ -129,9 +129,9 @@
 					placeholder="https://…"
 					inputmode="url"
 				/>
-				{#if photoVista}
+				{#if photoPreview}
 					<img
-						src={photoVista}
+						src={photoPreview}
 						alt="Vista previa de tu foto"
 						class="mt-2 h-16 w-16 rounded-full border border-ink-300 object-cover"
 						loading="lazy"
@@ -140,17 +140,17 @@
 				<Button
 					variant="secondary"
 					onclick={() => {
-						const mal = validateFoto(photo || undefined);
+						const mal = validatePhoto(photo || undefined);
 						if (mal) {
 							toast.show('error', mal);
 							return;
 						}
-						guardarPhoto.run(photo.trim());
+						savePhotoAction.run(photo.trim());
 					}}
-					loading={guardarPhoto.getPending()}
-					disabled={guardarPhoto.getPending()}
+					loading={savePhotoAction.getPending()}
+					disabled={savePhotoAction.getPending()}
 				>
-					{guardarPhoto.getPending() ? 'Guardando foto…' : 'Guardar foto'}
+					{savePhotoAction.getPending() ? 'Guardando foto…' : 'Guardar foto'}
 				</Button>
 			</div>
 			<div class="rounded-md border border-ink-300 p-2">
@@ -173,17 +173,17 @@
 								toast.show('error', mal);
 								return;
 							}
-							guardarBio.run(bio.trim());
+							saveBio.run(bio.trim());
 						}}
-						loading={guardarBio.getPending()}
-						disabled={guardarBio.getPending()}
+						loading={saveBio.getPending()}
+						disabled={saveBio.getPending()}
 					>
-						{guardarBio.getPending() ? 'Guardando bio…' : 'Guardar bio'}
+						{saveBio.getPending() ? 'Guardando bio…' : 'Guardar bio'}
 					</Button>
 				</div>
 			</div>
 			<p class="text-caption text-ink-600">
-				Contá lo que quieras mostrar en el mapa ({rows.length}/{MAX_ATRIBUTOS}). Lo
+				Contá lo que quieras mostrar en el mapa ({rows.length}/{MAX_ATTRIBUTES}). Lo
 				marcado como visible lo ve toda la gente.
 			</p>
 			{#each rows as f, i (i)}
@@ -201,7 +201,7 @@
 					<button
 						type="button"
 						class="cursor-pointer text-caption font-bold underline hover:text-brand"
-						onclick={() => quitar(i)}
+						onclick={() => removeItem(i)}
 					>
 						Sacar este dato
 					</button>
@@ -210,13 +210,13 @@
 				<p class="text-body text-ink-600">Todavía no cargaste ningún dato. Agregá el primero.</p>
 			{/each}
 			<div class="flex flex-wrap justify-between gap-2">
-				<Button variant="secondary" onclick={agregar} disabled={rows.length >= MAX_ATRIBUTOS}>
+				<Button variant="secondary" onclick={agregar} disabled={rows.length >= MAX_ATTRIBUTES}>
 					Agregar dato
 				</Button>
 				<div class="flex gap-2">
-					<Button variant="secondary" onclick={onclose} disabled={guardar.getPending()}>Cancelar</Button>
-					<Button variant="brand" type="submit" loading={guardar.getPending()}>
-						{guardar.getPending() ? 'Guardando…' : 'Guardar'}
+					<Button variant="secondary" onclick={onclose} disabled={saveAll.getPending()}>Cancelar</Button>
+					<Button variant="brand" type="submit" loading={saveAll.getPending()}>
+						{saveAll.getPending() ? 'Guardando…' : 'Guardar'}
 					</Button>
 				</div>
 			</div>

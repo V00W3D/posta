@@ -117,8 +117,8 @@ export const validatePhone = (phone: string): string | null => {
  * @param foto - URL ya recortada o sin recortar.
  * @returns `null` si es válida, string de error si no lo es.
  */
-/** Símbolo exportado `validateFoto`. */
-export const validateFoto = (foto: string | undefined): string | null => {
+/** Símbolo exportado `validatePhoto`. */
+export const validatePhoto = (foto: string | undefined): string | null => {
 	if (!foto) return null;
 	if (!foto.trim()) return null;
 	try {

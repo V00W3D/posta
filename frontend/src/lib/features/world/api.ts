@@ -7,7 +7,7 @@
 import { http } from '$lib/core/http';
 import type { BusquedaMapa } from '$lib/features/world/mapSearch';
 import type { Post } from '$lib/domain/post';
-import type { AtributoEdit } from '$lib/features/world/attributes';
+import type { AttributeEdit } from '$lib/features/world/attributes';
 
 /** Una parcela de la ciudad pública (GET /world/plots). */
 export type Parcela = {
@@ -92,10 +92,10 @@ export const worldApi = {
 		http.get<Post[]>('/cuenta/guardados', { query: { limit, offset } }),
 
 	/** Mis datos (todos, incluidos privados; requiere sesión). */
-	misAtributos: (): Promise<Attribute[]> => http.get<Attribute[]>('/cuenta/atributos'),
+	myAttributes: (): Promise<Attribute[]> => http.get<Attribute[]>('/cuenta/atributos'),
 
 	/** Reemplaza mis datos con el set completo (máx 20, 1–30 c/u). */
-	guardarAtributos: (atributos: AtributoEdit[]): Promise<Attribute[]> =>
+	saveAttributes: (atributos: AttributeEdit[]): Promise<Attribute[]> =>
 		http.put<Attribute[]>('/cuenta/atributos', { atributos }),
 
 	/** Crea o edita un dato propio por clave (ruta canónica PERF-04). */
@@ -111,11 +111,11 @@ export const worldApi = {
 		http.patch<Attribute>(`/me/atributos/${encodeURIComponent(key)}/visibilidad`, { visible }),
 
 	/** Mi foto de perfil (URL http/https externa; vacía la borra). */
-	miFoto: (): Promise<{ foto_url: string | null }> =>
+	myPhoto: (): Promise<{ foto_url: string | null }> =>
 		http.get<{ foto_url: string | null }>('/cuenta/foto').catch(() => ({ foto_url: null })),
 
 	/** Cambia mi foto de perfil (requiere sesión). */
-	guardarFoto: (foto_url: string): Promise<{ foto_url: string | null }> =>
+	savePhoto: (foto_url: string): Promise<{ foto_url: string | null }> =>
 		http.patch<{ foto_url: string | null }>('/cuenta/foto', { foto_url }),
 
 	/** Mi bio (requiere sesión; null = sin bio). */
@@ -123,7 +123,7 @@ export const worldApi = {
 		http.get<{ bio: string | null }>('/cuenta/bio').catch(() => ({ bio: null })),
 
 	/** Cambia mi bio (máx 280; vacía la borra; requiere sesión). */
-	guardarBio: (bio: string): Promise<{ bio: string | null }> =>
+	saveBio: (bio: string): Promise<{ bio: string | null }> =>
 		http.patch<{ bio: string | null }>('/cuenta/bio', { bio }),
 
 	/** Mis nombres (requiere sesión). */

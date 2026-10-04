@@ -17,10 +17,10 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import {
-		MOTIVOS_REPORTE_UI,
-		DETALLE_REPORTE_MAX,
-		validarReporte,
-		puedeEnviarReporte
+		REPORT_REASONS_UI,
+		REPORT_DETAIL_MAX,
+		validateReport,
+		canSendReport
 	} from '$lib/features/ventanas';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -59,7 +59,7 @@
 	// Si falla, muestra el error en el modal y con toast. Mientras envía, el
 	// modal es bloqueante: Esc y fondo no cierran (UI-20).
 	const enviar = async () => {
-		const invalido = validarReporte(motivo, detalle);
+		const invalido = validateReport(motivo, detalle);
 		if (invalido) {
 			error = invalido;
 			return;
@@ -108,7 +108,7 @@
 			<p class="text-body text-ink-700">Lo revisa el equipo de Posta. El reporte es anónimo.</p>
 			<fieldset class="flex flex-col gap-1">
 				<legend class="text-body font-bold text-ink-900">Motivo</legend>
-				{#each MOTIVOS_REPORTE_UI as m (m.valor)}
+				{#each REPORT_REASONS_UI as m (m.valor)}
 					<label
 						class="flex min-h-[44px] cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 hover:bg-ink-200"
 					>
@@ -124,14 +124,14 @@
 				Contanos más <span class="font-normal text-ink-600">(opcional)</span>
 				<textarea
 					bind:value={detalle}
-					maxlength={DETALLE_REPORTE_MAX}
+					maxlength={REPORT_DETAIL_MAX}
 					rows={2}
 					placeholder="Contanos un poco más, si querés…"
 					class="rounded-md border border-ink-300 bg-paper px-3 py-2 text-body font-normal text-ink-900"
 				></textarea>
 			</label>
 			<p class="text-caption text-ink-600" aria-live="polite">
-				{detalle.trim().length}/{DETALLE_REPORTE_MAX}
+				{detalle.trim().length}/{REPORT_DETAIL_MAX}
 			</p>
 			{#if error}
 				<p class="text-body font-bold text-danger" role="alert">{error}</p>
@@ -140,7 +140,7 @@
 				<Button variant="secondary" size="sm" type="button" disabled={enviando} onclick={cerrar}>
 					Cancelar
 				</Button>
-				<Button variant="brand" size="sm" type="submit" loading={enviando} disabled={!puedeEnviarReporte(motivo, enviando)}>
+				<Button variant="brand" size="sm" type="submit" loading={enviando} disabled={!canSendReport(motivo, enviando)}>
 					{enviando ? 'Enviando…' : 'Enviar reporte'}
 				</Button>
 			</div>

@@ -16,7 +16,7 @@
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import EmpresaBadge from '$lib/features/world/BusinessBadge.svelte';
 	import EmpresaTienda from '$lib/features/world/BusinessStore.svelte';
-	import ListaAtributos from '$lib/features/world/ListaAtributos.svelte';
+	import AttributeList from '$lib/features/world/AttributeList.svelte';
 	import VerificadoBadge from '$lib/features/world/VerifiedBadge.svelte';
 	import BotonSeguir from '$lib/features/world/FollowButton.svelte';
 	import RedModal from '$lib/features/world/RedModal.svelte';
@@ -72,7 +72,7 @@
 		try {
 			perfil = await worldApi.perfilDe(username);
 			if (session.getAutenticado() && session.getUsername().toLowerCase() === perfil.username.toLowerCase()) {
-				ocultos = (await worldApi.misAtributos().catch(() => [])).filter((a) => !a.visible);
+				ocultos = (await worldApi.myAttributes().catch(() => [])).filter((a) => !a.visible);
 			} else ocultos = [];
 			void cargarCaja();
 		} catch (e) {
@@ -389,7 +389,7 @@
 										<EmpresaTienda atributos={perfil.atributos} />
 									{/if}
 									{#if perfil.atributos.length > 0}
-										<div class="mt-3"><ListaAtributos atributos={perfil.atributos} /></div>
+										<div class="mt-3"><AttributeList attributes={perfil.atributos} /></div>
 									{:else if !esEmpresa}
 										<p class="mt-3 text-center text-body text-ink-600">@{perfil.username} no contó nada todavía.</p>
 									{/if}

@@ -65,4 +65,4 @@ if (violaciones.length > 0) {
 	for (const v of violaciones) console.error(`  ${v}`);
 	process.exit(1);
 }
-console.log('Modularidad: sin importaciones internas entre módulos.');
+console.log('Modularidad: OK (index.ts).');

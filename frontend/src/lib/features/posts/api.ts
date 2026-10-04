@@ -59,7 +59,7 @@ export const reportesApi = {
 };
 
 /** Adhesiones por posta: toggles con sesión (sin sesión → /login). */
-export const adhesionesApi = {
+export const responsesApi = {
 	/** Adhiere (201/200; `monto` solo para `ofrecer`). */
 	adherir: (id: string, type: string, monto?: string): Promise<void> =>
 		http.post<void>(`/postas/${id}/adherir`, monto ? { tipo: type, monto } : { tipo: type }),

@@ -133,7 +133,7 @@ El TFI (Plan 2024) requiere, según la Ordenanza Nº 2018 del Consejo Superior d
 
 ### Documentación institucional
 
-Los documentos de referencia del TFI están en [`docs/tfi/`](docs/tfi/):
+Los documentos de referencia del TFI están en [`docs/tfi/`](docs/tfi/_extracto.md):
 
 | Archivo | Contenido |
 |---------|-----------|

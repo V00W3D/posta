@@ -9,7 +9,7 @@
 	import { worldApi } from '$lib/features/world/api';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { esApiError } from '$lib/core/http';
-	import { urlFotoMostrable, SubirFoto } from '$lib/features/media';
+	import { displayablePhotoUrl, UploadPhoto } from '$lib/features/media';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
@@ -28,7 +28,7 @@
 	let errorBio = $state<string | null>(null);
 	let errorNames = $state<string | null>(null);
 
-	let vistaPrevia = $derived(urlFotoMostrable(photo.trim() ? photo.trim() : null));
+	let vistaPrevia = $derived(displayablePhotoUrl(photo.trim() ? photo.trim() : null));
 	let restantes = $derived(ACCOUNT_LIMITS.bio.max - bio.length);
 	let inicial = $derived(name.trim().charAt(0).toUpperCase() || '?');
 
@@ -55,7 +55,7 @@
 	const cargar = async () => {
 		loading = true;
 		try {
-			const [f, b] = await Promise.all([worldApi.miFoto(), worldApi.miBio()]);
+			const [f, b] = await Promise.all([worldApi.myPhoto(), worldApi.miBio()]);
 			photo = f.foto_url ?? '';
 			bio = b.bio ?? '';
 			const n = await worldApi.misNames().catch(() => null);
@@ -88,8 +88,8 @@
 		if (errorPhoto || errorBio || errorNames) return;
 		guardando = true;
 		try {
-			await worldApi.guardarFoto(photo.trim());
-			await worldApi.guardarBio(bio.trim());
+			await worldApi.savePhoto(photo.trim());
+			await worldApi.saveBio(bio.trim());
 			await worldApi.guardarNames({
 				first_name: name.trim(),
 				middle_names: segundos
@@ -126,7 +126,7 @@
 			<Field label="Foto (subí un archivo o pegá una URL; vacía la borra)" error={errorPhoto ?? undefined}>
 				{#snippet children(id)}
 					<span id={id}>
-						<SubirFoto value={photo} onchange={(u) => (photo = u)} />
+						<UploadPhoto value={photo} onchange={(u) => (photo = u)} />
 					</span>
 				{/snippet}
 			</Field>

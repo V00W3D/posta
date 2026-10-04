@@ -41,8 +41,8 @@ export const subirMedio = async (archivo: File): Promise<MedioSubido> => {
 }
 
 // URL absoluta para mostrar una foto propia o externa (la relativa cuelga de la API).
-/** Símbolo exportado `urlFotoMostrable`. */
-export const urlFotoMostrable = (url: string | null | undefined): string | null => {
+/** Símbolo exportado `displayablePhotoUrl`. */
+export const displayablePhotoUrl = (url: string | null | undefined): string | null => {
 	if (!url) return null;
 	const t = url.trim();
 	if (!t) return null;

@@ -7,8 +7,8 @@
 	import { goto } from '$app/navigation';
 	import { browser } from '$app/environment';
 	import { EditProfile as EditarPerfil } from '$lib/features/world';
-	import { MisDatos } from '$lib/features/world';
-	import { ListaAtributos } from '$lib/features/world';
+	import { MyData } from '$lib/features/world';
+	import { AttributeList } from '$lib/features/world';
 	import { createResource } from '$lib/core/async.svelte';
 	import { worldApi } from '$lib/features/world';
 	import PrivacidadAjustes from '$lib/features/settings/PrivacySettings.svelte';
@@ -33,8 +33,8 @@
 	let q = $state('');
 	let datosAbiertos = $state(false);
 	let sucio = $derived(datosAbiertos);
-	// Vista previa de lectura: usa el mismo ListaAtributos que el perfil (UI-13).
-	const previos = createResource(worldApi.misAtributos);
+	// Vista previa de lectura: usa el mismo AttributeList que el perfil (UI-13).
+	const previos = createResource(worldApi.myAttributes);
 	let previosData = $derived(previos.getData());
 
 	const visibles = $derived(filtrarSecciones(q));
@@ -149,10 +149,10 @@
 						</div>
 						{#if previosData && previosData.filter((a) => a.visible).length > 0}
 							<h3 class="mt-4 font-display text-base font-bold text-ink-900">Cómo se ve</h3>
-							<div class="mt-2"><ListaAtributos atributos={previosData.filter((a) => a.visible)} etiqueta="Vista previa de tus datos" /></div>
+							<div class="mt-2"><AttributeList attributes={previosData.filter((a) => a.visible)} label="Vista previa de tus datos" /></div>
 						{/if}
 					</section>
-					<MisDatos open={datosAbiertos} onclose={() => (datosAbiertos = false)} onguardado={() => (datosAbiertos = false)} />
+					<MyData open={datosAbiertos} onclose={() => (datosAbiertos = false)} onguardado={() => (datosAbiertos = false)} />
 				{:else if seccion === 'seguridad'}
 					<SeguridadResumen />
 				{:else if seccion === 'privacidad'}

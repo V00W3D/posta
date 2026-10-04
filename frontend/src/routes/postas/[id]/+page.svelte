@@ -10,7 +10,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { createResource } from '$lib/core/async.svelte';
-	import { postsApi, adhesionesApi } from '$lib/features/posts/api';
+	import { postsApi, responsesApi } from '$lib/features/posts/api';
 	import { VERB_LABELS, verboResolver, verbsOf } from '$lib/domain/post';
 	import { moreFromAuthor, crumbsOf, similarPosts, loginRedirect, responseRows, buildResponsePayload } from '$lib/features/posts/detail';
 	import { encuentroFijadoDe } from '$lib/features/posts/conversation';
@@ -31,7 +31,7 @@
 	import BotonSeguir from '$lib/features/world/FollowButton.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import CompartirModal from '$lib/features/ventanas/CompartirModal.svelte';
-	import { urlDeCompartir } from '$lib/features/posts/share';
+	import { shareUrl } from '$lib/features/posts/share';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { worldApi } from '$lib/features/world/api';
 	import { classifyError } from '$lib/features/errores/clasificar';
@@ -130,11 +130,11 @@
 		}
 		try {
 			if (myResponses.includes(type)) {
-				await adhesionesApi.sacar(post.id, type);
+				await responsesApi.sacar(post.id, type);
 				myResponses = myResponses.filter((x) => x !== type);
 				counts = { ...counts, [type]: Math.max(0, (counts[type] ?? 0) - 1) };
 			} else {
-				await adhesionesApi.adherir(post.id, type);
+				await responsesApi.adherir(post.id, type);
 				myResponses = [...myResponses, type];
 				counts = { ...counts, [type]: (counts[type] ?? 0) + 1 };
 			}
@@ -217,7 +217,7 @@
 	// Propósito: abrir el menú nativo (celular); si no existe, abre la ventana UI-38.
 	const shareNative = async () => {
 		if (!post) return;
-		const url = urlDeCompartir(post.id);
+		const url = shareUrl(post.id);
 		if (typeof navigator.share === 'function') {
 			try {
 				await navigator.share({ title: post.titulo, url });
@@ -503,7 +503,7 @@
 				bind:open={hojaCompartir}
 				titulo={post.titulo}
 				cuerpo={post.cuerpo}
-				enlace={urlDeCompartir(post.id)}
+				enlace={shareUrl(post.id)}
 			/>
 		{/if}
 	{/if}

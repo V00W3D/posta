@@ -8,7 +8,7 @@
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { sesionesApi, type SesionActiva } from '$lib/features/auth/api';
+	import { sessionsApi, type SessionActive } from '$lib/features/auth/api';
 	import { puedeCerrarSesion } from '$lib/features/settings/seguridad';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -17,7 +17,7 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 
-	let sesiones = $state<SesionActiva[]>([]);
+	let sesiones = $state<SessionActive[]>([]);
 	let loading = $state(true);
 	let fallo = $state(false);
 	let cerrando = $state<string | null>(null);
@@ -28,7 +28,7 @@
 		loading = true;
 		fallo = false;
 		try {
-			sesiones = await sesionesApi.listar();
+			sesiones = await sessionsApi.listar();
 		} catch {
 			sesiones = [];
 			fallo = true;
@@ -39,14 +39,14 @@
 
 	// Propósito: cerrar puntual con toast; la actual no se cierra desde la lista
 	// (CA-UI-14-01): se sale con Cerrar sesión del masthead, no desde acá.
-	const cerrarUna = async (s: SesionActiva) => {
+	const cerrarUna = async (s: SessionActive) => {
 		if (!puedeCerrarSesion(s.actual)) {
 			toast.show('error', ERROR_SESSION_CURRENT);
 			return;
 		}
 		cerrando = s.family_id;
 		try {
-			await sesionesApi.cerrarUna(s.family_id);
+			await sessionsApi.cerrarUna(s.family_id);
 			toast.show('success', 'Sesión cerrada');
 			sesiones = sesiones.filter((x) => x.family_id !== s.family_id);
 		} catch (e) {
@@ -72,7 +72,7 @@
 		if (!ok) return;
 		cerrando = 'todas';
 		try {
-			await sesionesApi.cerrarOtras();
+			await sessionsApi.cerrarOtras();
 			toast.show('success', 'Sesión cerrada');
 			sesiones = sesiones.filter((x) => x.actual);
 		} catch (e) {

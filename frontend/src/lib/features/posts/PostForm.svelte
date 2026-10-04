@@ -36,7 +36,7 @@
 	import {
 		validateTitulo,
 		validateCuerpo,
-		validateFoto
+		validatePhoto
 	} from '$lib/utils/validation';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import PostFormContent from '$lib/features/posts/PostFormContent.svelte';
@@ -307,7 +307,7 @@
 		const invalido =
 			validateTitulo(title) ??
 			validateCuerpo(body) ??
-			validateFoto(photo);
+			validatePhoto(photo);
 		if (invalido) {
 			falla(invalido);
 			return;

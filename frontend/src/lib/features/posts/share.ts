@@ -6,15 +6,15 @@
  *
  * @example
  * ```ts
- * import { urlDeCompartir } from '$lib/features/posts/share';
- * const url = urlDeCompartir(posta.id);
+ * import { shareUrl } from '$lib/features/posts/share';
+ * const url = shareUrl(posta.id);
  * ```
  */
 
 import { BASE_URL } from '$lib/core/http';
 
 /** Arma el enlace compartible de una posta (el que genera la vista previa al pegarlo). */
-export const urlDeCompartir = (id: string, base: string = BASE_URL): string => {
+export const shareUrl = (id: string, base: string = BASE_URL): string => {
 	return `${base.replace(/\/+$/, '')}/compartir/postas/${id}`;
 }
 

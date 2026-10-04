@@ -26,7 +26,7 @@
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import PostForm from '$lib/features/posts/PostForm.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
-	import SubirFoto from '$lib/features/media/SubirFoto.svelte';
+	import UploadPhoto from '$lib/features/media/UploadPhoto.svelte';
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
 	import { safeUrl } from '$lib/utils/format';
 	import {
@@ -622,7 +622,7 @@
 								<input id="admin-nombre" class="rounded-md border border-ink-300 bg-paper-raised px-2 py-1 text-body" bind:value={editName} />
 								<label class="text-body font-bold" for="admin-bio">Descripción</label>
 								<textarea id="admin-bio" class="rounded-md border border-ink-300 bg-paper-raised px-2 py-1 text-body" rows={3} bind:value={editBio}></textarea>
-								<SubirFoto value={fotoGrupo} onchange={(u) => (fotoGrupo = u)} />
+								<UploadPhoto value={fotoGrupo} onchange={(u) => (fotoGrupo = u)} />
 								<div>
 									<Button variant="secondary" disabled={actionando} onclick={() => correr(() => worldApi.fotoGrupo(slug, fotoGrupo).then(() => cargar()), 'Foto del grupo guardada', caida('guardar la foto'))}>Guardar foto</Button>
 								</div>

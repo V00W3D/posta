@@ -16,7 +16,7 @@
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Textarea from '$lib/design-system/primitives/Textarea.svelte';
 	import Select from '$lib/design-system/primitives/Select.svelte';
-	import SubirFoto from '$lib/features/media/SubirFoto.svelte';
+	import UploadPhoto from '$lib/features/media/UploadPhoto.svelte';
 	import { normalizarSlug, sugerenciaDeError, sugerirSlug, validarSlugGrupo } from '../grupoUi';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { ACCOUNT_LIMITS, GROUP_LIMITS } from 'posta-shared';
@@ -182,7 +182,7 @@
 				<Textarea label="Descripción" bind:value={bio} maxlength={ACCOUNT_LIMITS.bio.max} rows={3} placeholder="De qué se trata el grupo…" />
 				<div>
 					<span class="mb-1 block text-body font-bold text-ink-900" id="foto-label">Foto</span>
-					<SubirFoto value={foto} onchange={(u) => (foto = u)} />
+					<UploadPhoto value={foto} onchange={(u) => (foto = u)} />
 				</div>
 				<Select
 					label="Tipo"

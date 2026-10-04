@@ -24,10 +24,10 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	import { session } from '$lib/stores/session.svelte';
 	import { avisos } from '$lib/stores/notifications.svelte';
 	import {
-		aplanarSugerencias,
-		pedirSugerencias,
-		urlAplicarSugerencia,
-		type SugerenciasQ
+		flattenSuggestions,
+		requestSuggestions,
+		applySuggestionUrl,
+		type SuggestionsQ
 	} from '$lib/features/buscador';
 
 	let { children, titulo = 'Posta' } = $props<{ children: unknown; titulo?: string }>();
@@ -76,12 +76,12 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	}
 
 	// DIS-25: panel de sugerencias bajo el campo del header (GET /mapa/sugerencias?q=).
-	let sug: SugerenciasQ = $state({ atributos: [], cuentas: [], posts: [] });
+	let sug: SuggestionsQ = $state({ atributos: [], cuentas: [], posts: [] });
 	let sugAbierto = $state(false);
 	let sugActivo = $state(0);
 	let sugTimer: ReturnType<typeof setTimeout> | null = null;
 	let sugCtl: AbortController | null = null;
-	let sugItems = $derived(aplanarSugerencias(sug));
+	let sugItems = $derived(flattenSuggestions(sug));
 	const pedirSug = (v: string) => {
 		if (sugTimer) clearTimeout(sugTimer);
 		sugCtl?.abort();
@@ -93,10 +93,10 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		}
 		sugTimer = setTimeout(() => {
 			sugCtl = new AbortController();
-			void pedirSugerencias(texto, sugCtl.signal).then((r) => {
+			void requestSuggestions(texto, sugCtl.signal).then((r) => {
 				sug = r;
 				sugActivo = 0;
-				sugAbierto = aplanarSugerencias(r).length > 0;
+				sugAbierto = flattenSuggestions(r).length > 0;
 			});
 		}, 250);
 	}
@@ -114,7 +114,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		} else if (e.key === 'Enter') {
 			if (sugAbierto && sugItems.length > 0) {
 				e.preventDefault();
-				const dest = urlAplicarSugerencia(sugItems[sugActivo], sug, busqueda);
+				const dest = applySuggestionUrl(sugItems[sugActivo], sug, busqueda);
 				sugAbierto = false;
 				(e.target as HTMLInputElement).blur();
 				void goto(dest);
@@ -126,7 +126,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		}
 	}
 	const elegirSug = (i: number) => {
-		const dest = urlAplicarSugerencia(sugItems[i] ?? null, sug, busqueda);
+		const dest = applySuggestionUrl(sugItems[i] ?? null, sug, busqueda);
 		sugAbierto = false;
 		void goto(dest);
 	}

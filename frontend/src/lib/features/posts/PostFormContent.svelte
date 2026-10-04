@@ -15,7 +15,7 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Select from '$lib/design-system/primitives/Select.svelte';
 	import Textarea from '$lib/design-system/primitives/Textarea.svelte';
-	import { SubirFoto } from '$lib/features/media';
+	import { UploadPhoto } from '$lib/features/media';
 
 	type Props = {
 		category: string;
@@ -108,7 +108,7 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 		inputmode="url"
 		placeholder="https://… o /medios/…"
 	/>
-	<SubirFoto value={photo} onchange={(u) => (photo = u)} />
+	<UploadPhoto value={photo} onchange={(u) => (photo = u)} />
 
 	{#if category === 'venta_oferta'}
 		<label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-body text-ink-900">

@@ -5,21 +5,21 @@
 	 *              sin duplicar formularios; cerrar las demás pide confirmación.
 	 */
 	import { onMount } from 'svelte';
-	import { sesionesApi, type SesionActiva } from '$lib/features/auth';
+	import { sessionsApi, type SessionActive } from '$lib/features/auth';
 	import { session } from '$lib/stores/session.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 
-	let sesiones = $state<SesionActiva[]>([]);
+	let sesiones = $state<SessionActive[]>([]);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 	let cerrando = $state(false);
 
 	onMount(async () => {
 		try {
-			sesiones = await sesionesApi.listar();
+			sesiones = await sessionsApi.listar();
 		} catch {
 			error = 'No se pudieron cargar las sesiones.';
 		} finally {
@@ -44,7 +44,7 @@
 		if (!ok) return;
 		cerrando = true;
 		try {
-			await sesionesApi.cerrarOtras();
+			await sessionsApi.cerrarOtras();
 			sesiones = sesiones.filter((x) => x.actual);
 			toast.show('success', 'Sesión cerrada');
 		} catch (e) {

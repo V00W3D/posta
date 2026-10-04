@@ -20,7 +20,7 @@
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import CompartirModal from '$lib/features/ventanas/CompartirModal.svelte';
 	import BloquearModal from '$lib/features/ventanas/BloquearModal.svelte';
-	import { urlDeCompartir } from '$lib/features/posts/share';
+	import { shareUrl } from '$lib/features/posts/share';
 	import Tabs from '$lib/design-system/primitives/Tabs.svelte';
 	import Tooltip from '$lib/design-system/primitives/Tooltip.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
@@ -245,7 +245,7 @@
 				bind:open={demoCompartir}
 				titulo="Papelito de ejemplo"
 				cuerpo="Vista previa de cómo se ve el papelito al compartirlo."
-				enlace={urlDeCompartir('demo-123', 'https://posta.example')}
+				enlace={shareUrl('demo-123', 'https://posta.example')}
 			/>
 			<BloquearModal
 				bind:open={demoBloquear}

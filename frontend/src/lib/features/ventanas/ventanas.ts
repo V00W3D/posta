@@ -6,21 +6,21 @@
  *
  * @example
  * ```ts
- * import { MOTIVOS_REPORTE_UI, textoConfirmacionOk } from '$lib/features/ventanas/ventanas';
+ * import { REPORT_REASONS_UI, textoConfirmacionOk } from '$lib/features/ventanas/ventanas';
  * ```
  */
 
 import { REPORT_REASON } from 'posta-shared';
 
 /** Motivo de reporte con su línea de explicación (radios de UI-20). */
-export type MotivoReporteUi = {
+export type ReportReasonUi = {
 	valor: string;
 	titulo: string;
 	explicacion: string;
 }
 
 /** Los 7 motivos de UI-20 con una línea de explicación cada uno. */
-export const MOTIVOS_REPORTE_UI: MotivoReporteUi[] = [
+export const REPORT_REASONS_UI: ReportReasonUi[] = [
 	{ valor: 'spam', titulo: 'Spam', explicacion: 'Publicidad no pedida o engañosa.' },
 	{ valor: 'estafa', titulo: 'Estafa', explicacion: 'Intento de fraude o engaño.' },
 	{ valor: 'acoso', titulo: 'Acoso', explicacion: 'Insultos o persecución a alguien.' },
@@ -31,18 +31,18 @@ export const MOTIVOS_REPORTE_UI: MotivoReporteUi[] = [
 ];
 
 /** Largo máximo del detalle opcional del reporte. */
-export const DETALLE_REPORTE_MAX = 200;
+export const REPORT_DETAIL_MAX = 200;
 
 /** Valida el motivo + detalle del reporte; `null` si está todo bien. */
-export const validarReporte = (motivo: string, detalle: string): string | null => {
+export const validateReport = (motivo: string, detalle: string): string | null => {
 	if (!(REPORT_REASON as readonly string[]).includes(motivo)) return 'Elegí un motivo de la lista.';
-	if (detalle.trim().length > DETALLE_REPORTE_MAX)
+	if (detalle.trim().length > REPORT_DETAIL_MAX)
 		return 'El detalle entra en 200 caracteres.';
 	return null;
 }
 
 /** El botón Enviar reporte solo habilita con motivo elegido y sin envío en curso (CA-UI-36-01). */
-export const puedeEnviarReporte = (motivo: string, enviando: boolean): boolean => {
+export const canSendReport = (motivo: string, enviando: boolean): boolean => {
 	if (enviando) return false;
 	return (REPORT_REASON as readonly string[]).includes(motivo);
 }
