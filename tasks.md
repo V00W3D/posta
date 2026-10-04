@@ -2826,16 +2826,16 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [AUTH-09]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # AUTH-16 — Cambiar el teléfono
@@ -2866,9 +2866,13 @@ Cambia el teléfono tras confirmar un código enviado al nuevo.
   - Código incorrecto: sin cambio
 - **Postcondiciones:** Teléfono actualizado
 
+## Enmienda 2026-10-03
+
+Rutas reales `POST /me/telefono` + `/me/telefono/confirmar` (no `/me/phone`).
+
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-16-01** · Test: el teléfono anterior sigue vigente hasta confirmar. (CU-AUTH-16-01)
+- [x] **CA-AUTH-16-01** · Test: el teléfono anterior sigue vigente hasta confirmar. (CU-AUTH-16-01) — Evidencia: anterior vigente tras pedir, confirma y cambia, mal código 400.
 
 <!-- CARD-END id=AUTH-16 -->
 
