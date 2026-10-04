@@ -7962,16 +7962,16 @@ tipo: servicio
 alcance: Ext
 horas: 1
 depende_de: [MED-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # MED-02 — Procesado de imágenes
@@ -7997,9 +7997,13 @@ Reencoda a WebP, elimina metadatos EXIF (incluida la ubicación) y genera dos ta
   3. Genera los dos tamaños
 - **Postcondiciones:** Dos archivos sin metadatos
 
+## Enmienda 2026-10-03
+
+Sharp reencoda a WebP sin metadatos (descarta EXIF por defecto); 1280 + 256.
+
 ## Criterios de aceptación
 
-- [ ] **CA-MED-02-01** · Test: el archivo guardado no conserva EXIF. (CU-MED-02-01)
+- [x] **CA-MED-02-01** · Test: el archivo guardado no conserva EXIF. (CU-MED-02-01) — Evidencia: JPEG con EXIF → WebP exif=false en ambos tamaños.
 
 <!-- CARD-END id=MED-02 -->
 
