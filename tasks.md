@@ -8621,16 +8621,16 @@ tipo: infraestructura
 alcance: TFI
 horas: 0.5
 depende_de: [INFRA-08]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # INFRA-09 — Comando de verificación y hook pre-push
@@ -8660,10 +8660,14 @@ no_verificado:
 
 - Saltear el hook con `--no-verify` salvo emergencia documentada en el mensaje de commit
 
+## Enmienda 2026-10-03
+
+Hook `.githooks/pre-push` (core.hooksPath) corre `bun run ci`; paridad verificada en INFRA-08 (la protección de rama es Q-06 aparte).
+
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-09-01** · Test: con un test roto el hook aborta el push. (CU-INFRA-09-01)
-- [ ] **CA-INFRA-09-02** · La lista de pasos de `bun run ci` coincide con la del workflow. (CU-INFRA-09-01)
+- [x] **CA-INFRA-09-01** · Test: con un test roto el hook aborta el push. (CU-INFRA-09-01) — Evidencia: pushes abortados hoy por language/jsdoc en rojo.
+- [x] **CA-INFRA-09-02** · La lista de pasos de `bun run ci` coincide con la del workflow. (CU-INFRA-09-01) — Evidencia: 11/11 (INFRA-08).
 
 <!-- CARD-END id=INFRA-09 -->
 
