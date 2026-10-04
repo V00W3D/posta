@@ -16922,16 +16922,16 @@ Scalar entrega una referencia legible, con barra de navegación por etiquetas, e
 
 - Cargar scripts o fuentes desde CDN · exponer la consola de pruebas en producción · estilos con colores fuera de los tokens
 
-## Enmienda 2026-10-03
+## Enmienda 2026-10-03 + Q-08 (2026-10-04: dependencia aprobada)
 
-`/docs` sale a CDN (falta dependencia para bundle local, ver Q-08).
+Bundle local `/docs/scalar.js` (@scalar/api-reference); CSP sin externos; consola oculta en prod.
 
 ## Criterios de aceptación
 
-- [ ] **CA-DOC-04-01** · Test: `GET /docs` responde 200 y carga `/docs/scalar.js` del mismo origen. (CU-DOC-04-01) — Bloqueado Q-08.
-- [ ] **CA-DOC-04-02** · Test: la política de seguridad de contenido de `/docs` no permite orígenes externos. (CU-DOC-04-01) — Bloqueado Q-08.
-- [ ] **CA-DOC-04-03** · Test: en producción la consola de pruebas está oculta. (CU-DOC-04-02) — Bloqueado Q-08.
-- [ ] **CA-DOC-04-04** · Prueba manual: la referencia se ve con la paleta y la tipografía del producto. (CU-DOC-04-01)
+- [x] **CA-DOC-04-01** · Test: `GET /docs` responde 200 y carga `/docs/scalar.js` del mismo origen. (CU-DOC-04-01) — Evidencia: 200 + script local + JS 727KB immutable.
+- [x] **CA-DOC-04-02** · Test: la política de seguridad de contenido de `/docs` no permite orígenes externos. (CU-DOC-04-01) — Evidencia: CSP self, 0 hosts externos.
+- [x] **CA-DOC-04-03** · Test: en producción la consola de pruebas está oculta. (CU-DOC-04-02) — Evidencia: hideTestRequestButton prod true/dev false.
+- [ ] **CA-DOC-04-04** · Prueba manual: la referencia se ve con la paleta y la tipografía del producto. (CU-DOC-04-01) — Pendiente mirada del dueño (tokens en customCss).
 
 <!-- CARD-END id=DOC-04 -->
 
@@ -16957,7 +16957,7 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`) usando 
 - [x] **Q-05** · ¿Se implementa el backend R2/S3 de imágenes para producción? — Decisión del dueño: no por ahora (R2/S3 = almacenamiento de archivos en la nube para producción; requiere cuentas del autor). Queda DiskStore hasta el despliegue.
 - [x] **Q-06** · Protección de rama en GitHub — Decisión del dueño: sin protección (repo unipersonal). Rige el hook pre-push.
 - [x] **Q-07** · Tiempo real — Decisión del dueño: se acepta WebSocket (más veloz; SSE redundante). D-05 enmendada; INFRA-07 verifica el WS real.
-- [ ] **Q-08** · Scalar mismo origen (DOC-04): servir `/docs/scalar.js` requiere agregar `@scalar/api-reference` como dependencia (el instalado no trae el bundle; hoy sale a CDN). Opciones: (a) agregar la dependencia fijada, (b) vendorizar el bundle con hash, (c) aceptar el CDN. Sin respuesta, queda CDN.
+- [x] **Q-08** · Scalar mismo origen — Decisión del dueño: sí, agregar la dependencia. En construcción (DOC-04 Doing).
 - [ ] **Q-09** · Dirección visual: el código usa paleta fría azul (brand #1D40C0, campos de línea) y la spec cerrada (D-06/D-09/DIS-01/DIS-08) pide papel cálido + pino + campos en caja. Opciones: (a) reimplementar a la spec, (b) enmendar la spec a lo implementado. Bloquea DIS-01/02/03/08 y el chequeo CA-01-05.
 - [ ] **Q-10** · INFRA-24 (jscpd + knip): requiere agregar 2 dependencias de desarrollo. Opciones: (a) agregarlas, (b) verificar duplicación/imports con scripts propios sin deps. Sin respuesta, queda pendiente.
 - [ ] **Q-11** · Video promo (PROMO-08): crear `promo/` requiere agregar react, react-dom, remotion y playwright. Opciones: (a) agregarlas y construir el paquete, (b) posponer toda la épica PROMO. Sin respuesta, queda pendiente.
