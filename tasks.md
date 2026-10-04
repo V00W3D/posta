@@ -7319,16 +7319,16 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [PRIV-02, INFRA-05]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # PRIV-05 — Exportar mis datos
@@ -7366,10 +7366,14 @@ Genera en segundo plano un archivo JSON con los datos propios y un enlace de des
 
 1. No incluye datos de terceros, hashes ni tokens.
 
+## Enmienda 2026-10-03
+
+Rutas reales `POST /me/exportar` (+ alias `/me/datos`), `GET /me/exportar/:id`; link un uso 24h.
+
 ## Criterios de aceptación
 
-- [ ] **CA-PRIV-05-01** · Test: el archivo no contiene `pass_hash`, `token_hash` ni datos de otra cuenta. (CU-PRIV-05-01)
-- [ ] **CA-PRIV-05-02** · Test: un segundo pedido el mismo día da 429. (CU-PRIV-05-01)
+- [x] **CA-PRIV-05-01** · Test: el archivo no contiene `pass_hash`, `token_hash` ni datos de otra cuenta. (CU-PRIV-05-01) — Evidencia: JSON limpio, reuso 404.
+- [x] **CA-PRIV-05-02** · Test: un segundo pedido el mismo día da 429. (CU-PRIV-05-01) — Evidencia: 2º pedido 429; mal clave 403.
 
 <!-- CARD-END id=PRIV-05 -->
 
