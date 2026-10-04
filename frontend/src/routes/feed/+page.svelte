@@ -26,7 +26,6 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 	import PostForm from '$lib/features/posts/PostForm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import CategoryBar from '$lib/design-system/primitives/CategoryBar.svelte';
-	import type { IconName } from '$lib/design-system/primitives/Icon.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
@@ -37,27 +36,18 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 	const LIMITE = 20;
 
 	// Propósito: ítems de la barra de categorías (DIS-28 + UI-41): Siguiendo
-	// primero con sesión, luego las 7 del catálogo con su cinta.
+	// primero con sesión, luego el catálogo del backend (sin literales).
 	// Qué falla si: el catálogo no cargó (lista vacía). Efecto: barra mínima.
-	const ICONOS_CATEGORIA: Record<string, IconName> = {
-		venta_oferta: 'Tag',
-		objetos_perdidos: 'Search',
-		alerta_reporte: 'TriangleAlert',
-		ayuda_mutua: 'HandHeart',
-		propuesta: 'Lightbulb',
-		servicio: 'Wrench',
-		lugares: 'MapPin'
-	};
 	let itemsBarra = $derived(
 		[
 			...(session.getAutenticado()
-				? [{ slug: 'siguiendo', label: 'Siguiendo', icon: 'Users' as const, ribbon: '#1e1c18' }]
+				? [{ slug: 'siguiendo', label: 'Siguiendo', icon: 'Users' as const, ribbon: 'var(--color-ink-900)' }]
 				: []),
-			...Object.keys(ICONOS_CATEGORIA).map((slug) => ({
-				slug,
-				label: categorias.etiquetaDe(slug),
-				icon: ICONOS_CATEGORIA[slug]!,
-				ribbon: categorias.acentoDe(slug)
+			...categorias.getList().map((c) => ({
+				slug: c.slug,
+				label: categorias.labelOf(c.slug),
+				icon: categorias.iconOf(c.slug),
+				ribbon: categorias.accentOf(c.slug)
 			}))
 		]
 	);

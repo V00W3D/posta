@@ -6,6 +6,8 @@
 
 import { createResource } from '$lib/core/async.svelte';
 import { categoriasApi } from '$lib/features/posts/api';
+import { iconFor } from '$lib/features/posts/category-icons';
+import type { IconName } from '$lib/design-system/primitives/Icon.svelte';
 import type { Category } from '$lib/domain/post';
 
 const resource = createResource<Category[]>(categoriasApi.listar);
@@ -41,5 +43,20 @@ export const categorias = {
 	/** Color de acento para un slug (fallback neutro del tema claro). */
 	acentoDe(slug: string): string {
 		return bySlug.get(slug)?.accent_hex ?? ACCENT_FALLBACK;
+	},
+
+	/** Alias inglés de etiquetaDe (código nuevo en inglés, RC-04). */
+	labelOf(slug: string): string {
+		return categorias.etiquetaDe(slug);
+	},
+
+	/** Alias inglés de acentoDe (código nuevo en inglés, RC-04). */
+	accentOf(slug: string): string {
+		return categorias.acentoDe(slug);
+	},
+
+	/** Icono DIS-05 para un slug (lee el `icon` del catálogo). */
+	iconOf(slug: string): IconName {
+		return iconFor(bySlug.get(slug)?.icon ?? '');
 	}
 };

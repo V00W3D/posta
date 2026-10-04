@@ -19,7 +19,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	import PostPaper from '$lib/features/posts/PostPaper.svelte';
 	import { papelDeCategoria } from '$lib/features/posts/note-palette';
 	import { keyDetailOf, visibleVerbs, rowsOf } from '$lib/features/posts/post-note';
-	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import Menu, { type ItemMenu } from '$lib/design-system/primitives/Menu.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts/share';
@@ -27,17 +27,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	import { timeAgo, safeFullDate, formatNumber } from '$lib/utils/format';
 	import type { Post } from '$lib/domain/post';
 
-	// Propósito: el backend manda el nombre del icono de la categoría;
-	// acá se mapea al nombre de Icono (desconocido → sin icono).
-	const ICONOS: Record<string, IconName> = {
-		tag: 'Tag',
-		search: 'Search',
-		'triangle-alert': 'TriangleAlert',
-		'hand-heart': 'HandHeart',
-		lightbulb: 'Lightbulb',
-		wrench: 'Wrench',
-		'map-pin': 'MapPin'
-	};
+	import { iconFor } from '$lib/features/posts/category-icons';
 
 	type Row = {
 		label: string;
@@ -166,8 +156,8 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 			<!-- AC categoría + AD sello y menú. -->
 			<div class="fila-ac-ad">
 				<p class="ac-categoria" style:color={par.cinta}>
-					{#if post.categoria_icon && ICONOS[post.categoria_icon]}
-						<Icon name={ICONOS[post.categoria_icon]} />
+					{#if post.categoria_icon}
+						<Icon name={iconFor(post.categoria_icon)} />
 					{/if}
 					<span>{post.categoria.toUpperCase()}</span>
 				</p>

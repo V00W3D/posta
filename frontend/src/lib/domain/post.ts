@@ -99,6 +99,8 @@ export type Category = {
 	slug: string;
 	label_es: string;
 	accent_hex: string;
+	/** Nombre del icono del backend (tag, search, …; ver iconFor). */
+	icon: string;
 };
 
 /** Kinds de item estructurado que trae el detalle de una posta. */

@@ -298,13 +298,13 @@
 				selected={demoCategory}
 				onSelect={(slug) => (demoCategory = slug)}
 				items={[
-					{ slug: 'venta_oferta', label: 'Venta u oferta', icon: 'Tag', ribbon: '#a8681f' },
-					{ slug: 'objetos_perdidos', label: 'Objetos perdidos', icon: 'Search', ribbon: '#3f7390' },
-					{ slug: 'alerta_reporte', label: 'Alerta o reporte', icon: 'TriangleAlert', ribbon: '#9a3a26' },
-					{ slug: 'ayuda_mutua', label: 'Ayuda mutua', icon: 'HandHeart', ribbon: '#4e6b43' },
-					{ slug: 'propuesta', label: 'Propuesta', icon: 'Lightbulb', ribbon: '#5f4a7d' },
-					{ slug: 'servicio', label: 'Servicio', icon: 'Wrench', ribbon: '#2f6e68' },
-					{ slug: 'lugares', label: 'Lugares', icon: 'MapPin', ribbon: '#7a5f12' }
+					{ slug: 'venta_oferta', label: 'Venta u oferta', icon: 'Tag', ribbon: 'var(--color-cinta-venta_oferta)' },
+					{ slug: 'objetos_perdidos', label: 'Objetos perdidos', icon: 'Search', ribbon: 'var(--color-cinta-objetos_perdidos)' },
+					{ slug: 'alerta_reporte', label: 'Alerta o reporte', icon: 'TriangleAlert', ribbon: 'var(--color-cinta-alerta_reporte)' },
+					{ slug: 'ayuda_mutua', label: 'Ayuda mutua', icon: 'HandHeart', ribbon: 'var(--color-cinta-ayuda_mutua)' },
+					{ slug: 'propuesta', label: 'Propuesta', icon: 'Lightbulb', ribbon: 'var(--color-cinta-propuesta)' },
+					{ slug: 'servicio', label: 'Servicio', icon: 'Wrench', ribbon: 'var(--color-cinta-servicio)' },
+					{ slug: 'lugares', label: 'Lugares', icon: 'MapPin', ribbon: 'var(--color-cinta-lugares)' }
 				]}
 			/>
 			<p class="p-3 text-caption text-ink-600">Elegida: {demoCategory ?? 'Todas'}</p>

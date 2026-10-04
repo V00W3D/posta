@@ -82,7 +82,7 @@ MAIN OPERATION: Muestra los iconos, marca el seleccionado y avisa con onSelect
 
 <nav
 	aria-label="Categorías"
-	class="sticky top-0 z-30 h-12 bg-paper {conSombra ? 'border-b border-ink-200 shadow-sm' : 'border-b border-transparent'}"
+	class="sticky top-0 z-nav h-12 bg-paper {conSombra ? 'border-b border-ink-200 shadow-sm' : 'border-b border-transparent'}"
 >
 	<div
 		bind:this={barra}
