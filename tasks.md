@@ -8540,11 +8540,11 @@ tipo: infraestructura
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-14]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
+doing: 2026-10-03
 done:
 cierre:
 commit:
@@ -8575,10 +8575,14 @@ Un workflow de GitHub Actions corre en cada pull request y en la rama principal:
   - Un paso falla: el merge queda bloqueado
 - **Postcondiciones:** Solo entra código verde
 
+## Enmienda 2026-10-03
+
+Paridad workflow ↔ `bun run ci` 1:1 (11 pasos). Protección de rama no disponible (repo privado sin Pro, API 403); rige hook pre-push (INFRA-09). Ver Q-06.
+
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-08-01** · Un pull request con un test roto no se puede mezclar. (CU-INFRA-08-01)
-- [ ] **CA-INFRA-08-02** · El workflow y `bun run ci` ejecutan exactamente los mismos pasos. (CU-INFRA-08-01)
+- [ ] **CA-INFRA-08-01** · Un pull request con un test roto no se puede mezclar. (CU-INFRA-08-01) — Bloqueado Q-06: sin protección de rama en este plan.
+- [x] **CA-INFRA-08-02** · El workflow y `bun run ci` ejecutan exactamente los mismos pasos. (CU-INFRA-08-01) — Evidencia: 11/11 iguales en orden.
 
 <!-- CARD-END id=INFRA-08 -->
 
@@ -16831,4 +16835,5 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`) usando 
 - [x] **Q-03** · ¿La contraseña mínima pasa de 8 a 10? (FUND-03/AUTH-01) — Decisión del dueño: mínima 8 con mayúscula + minúscula + símbolo + número (lo que ya hace el código). Card ya enmendada.
 - [x] **Q-04** · ¿Se eliminan las columnas `zone`/`lat`/`lng` de postas? (POST-23/POST-01) — Decisión del dueño: SÍ, son deprecadas + borrar todo lo legacy. Hecho: migración 0028, legacy.ts y DestinoId fuera.
 - [ ] **Q-05** · ¿Se implementa el backend R2/S3 de imágenes para producción? (MED-03/D-18) Requiere agregar dependencia S3 + cuentas del proveedor (que solo aporta el autor). Opciones: (a) hacerlo ahora, (b) dejar DiskStore hasta el despliegue. Sin respuesta, queda DiskStore.
+- [ ] **Q-06** · Protección de rama en GitHub (INFRA-08): el repo privado sin Pro no permite required checks (API 403). Opciones: (a) hacer público el repo, (b) upgrade a Pro, (c) aceptar el hook pre-push como única barrera. Sin respuesta, rige (c).
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->
