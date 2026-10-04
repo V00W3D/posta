@@ -12,7 +12,7 @@
 	import { createResource } from '$lib/core/async.svelte';
 	import { postsApi, responsesApi } from '$lib/features/posts/api';
 	import { VERB_LABELS, verboResolver, verbsOf } from '$lib/domain/post';
-	import { moreFromAuthor, crumbsOf, similarPosts, loginRedirect, responseRows, buildResponsePayload } from '$lib/features/posts/detail';
+	import { moreFromAuthor, loginRedirect, responseRows, buildResponsePayload } from '$lib/features/posts/detail';
 	import { encuentroFijadoDe } from '$lib/features/posts/conversation';
 	import { isCategoryVerb } from '$lib/domain/post';
 	import { session } from '$lib/stores/session.svelte';
@@ -20,8 +20,7 @@
 	import { ERRORES, caida, invalidVerbFor } from '$lib/voz/messages';
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
 	import { categorias } from '$lib/stores/categories.svelte';
-	import { coverDate, safeFormatDate } from '$lib/utils/format';
-	import Masthead from '$lib/features/posts/Masthead.svelte';
+	import { safeFormatDate } from '$lib/utils/format';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import ResourceUnavailable from '$lib/features/errores/ResourceUnavailable.svelte';
@@ -30,8 +29,7 @@
 	import PostChat from '$lib/features/posts/PostChat.svelte';
 	import BotonSeguir from '$lib/features/world/FollowButton.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
-	import CompartirModal from '$lib/features/ventanas/CompartirModal.svelte';
-	import { shareUrl } from '$lib/features/posts/share';
+	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts/share';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { worldApi } from '$lib/features/world/api';
 	import { classifyError } from '$lib/features/errores/clasificar';
@@ -42,7 +40,6 @@
 	const feed = createResource(() => postsApi.listar());
 
 	let post = $derived(detail.getData());
-	let migas = $derived(post ? crumbsOf(post) : []);
 	let feedData = $derived(feed.getData());
 	let detailError = $derived(detail.getError());
 	// Propósito: 404/401/403/410 comparten la pantalla única UI-32 (sin oráculo).
@@ -52,17 +49,14 @@
 			classifyError((detailError as { status?: number }).status ?? 0) === 'no-disponible'
 	);
 	let masAutor = $derived(post && feedData ? moreFromAuthor(feedData, post) : []);
-	let similares = $derived(post && feedData ? similarPosts(feedData, post) : []);
 
 	let counts = $state<Record<string, number>>({});
 	let myResponses = $state<string[]>([]);
 	let reportRef = $state<{ abrir: () => void } | null>(null);
 	let reportModal = $state(false);
 	let deleting = $state(false);
-	let menuMas = $state(false);
 	let viewerPhoto = $state(false);
 	let viewerTrigger: HTMLElement | null = null;
-	let hojaCompartir = $state(false);
 	let isMine = $derived(post ? session.esAutor(post.author_id) : false);
 	let etiquetaVerbo = $derived(
 		(t: string) => (VERB_LABELS as Record<string, string>)[t] ?? t
@@ -91,7 +85,6 @@
 		return () => document.removeEventListener('keydown', alTecla);
 	});
 
-	const fecha = coverDate();
 
 	onMount(() => {
 		categorias.load();
@@ -226,7 +219,8 @@
 			}
 			return;
 		}
-		hojaCompartir = true;
+		const ok = await copiarAlPortapapeles(url);
+		toast.show(ok ? 'success' : 'error', ok ? 'Enlace copiado' : 'No se pudo copiar');
 	}
 
 	// Propósito: abre el visor recordando el disparador para devolverle el foco.
@@ -247,7 +241,6 @@
 	><title>{post ? `${post.titulo} — Posta` : 'Esa post no existe — Posta'}</title></svelte:head
 >
 
-<Masthead {fecha} />
 
 <main class="mx-auto max-w-7xl px-4 py-6">
 	{#if noDisponible && !detail.getLoading()}
@@ -264,75 +257,9 @@
 		onreintentar={() => detail.reload()}
 	>
 	{#if post}
-		<!-- AI / AD -->
+		<!-- AI: solo Volver (sin migas ni acciones duplicadas: viven en la posta). -->
 		<div class="flex flex-wrap items-center justify-between gap-2">
-			<nav class="flex min-h-[44px] flex-wrap items-center gap-2 text-body" aria-label="Migas de pan">
-				<Button variant="ghost" size="sm" onclick={() => history.back()}><Icon name="ArrowLeft" /> Volver</Button>
-				{#each migas as miga, i}
-					{#if i < migas.length - 1}
-						<a class="text-ink-600 hover:text-ink-900" href="/feed">{miga}</a>
-						<Icon name="ChevronRight" clase="text-ink-400" />
-					{:else}
-						<span class="font-semibold text-ink-900" aria-current="page">{miga}</span>
-					{/if}
-				{/each}
-			</nav>
-			<div class="flex items-center gap-2" aria-label="Acciones de la posta">
-				<Button variant="secondary" size="sm" onclick={() => void savePost()}>
-					{#if post.guardada}<Icon name="Bookmark" />{/if}
-					{post.guardada ? 'Guardada' : 'Guardar'}
-				</Button>
-				<Button variant="secondary" size="sm" onclick={() => void shareNative()}>Compartir</Button>
-				<div class="relative">
-					<Button
-						variant="ghost"
-						size="sm"
-						aria-label="Más acciones"
-						aria-expanded={menuMas}
-						onclick={() => (menuMas = !menuMas)}
-					>
-						<Icon name="Ellipsis" />
-					</Button>
-					{#if menuMas}
-						<ul
-							class="absolute right-0 z-menu mt-1 w-44 border border-ink-200 bg-paper py-1 shadow-lg"
-							role="menu"
-						>
-							{#if isMine}
-								<li><button role="menuitem" class="block w-full px-3 py-2 text-left text-body hover:bg-paper-raised" onclick={() => { menuMas = false; void goto(`/postas/${post.id}/editar`); }}>Editar</button></li>
-								<li><button role="menuitem" class="block w-full px-3 py-2 text-left text-body text-danger hover:bg-paper-raised" onclick={() => { menuMas = false; void deletePost(); }}>Borrar</button></li>
-							{/if}
-							{#if !isMine}
-								<li><button role="menuitem" class="block w-full px-3 py-2 text-left text-body hover:bg-paper-raised" onclick={() => { menuMas = false; void muteAuthor(); }}>Silenciar</button></li>
-							{/if}
-							<li><button role="menuitem" class="block w-full px-3 py-2 text-left text-body hover:bg-paper-raised" onclick={() => { menuMas = false; reportRef?.abrir(); }}>Reportar</button></li>
-						</ul>
-					{/if}
-				</div>
-			</div>
-		</div>
-
-		<!-- Barra pegajosa de celular: verbos + Guardar + Compartir -->
-		<div
-			class="sticky top-0 z-mapa-overlay mt-3 flex items-center gap-2 overflow-x-auto border-y border-ink-200 bg-paper py-2 lg:hidden"
-			aria-label="Acciones rápidas"
-		>
-			{#each verbsOf(post.categoria).slice(0, 2) as v}
-				<button
-					type="button"
-					class="min-h-[44px] shrink-0 border px-3 py-1 text-body {myResponses.includes(v) ? 'border-brand bg-brand-soft font-semibold' : 'border-ink-200'}"
-					aria-pressed={myResponses.includes(v)}
-					onclick={() => void toggleResponse(v)}
-				>
-					{etiquetaVerbo(v)}{counts[v] ? ` · ${counts[v]}` : ''}
-				</button>
-			{/each}
-			<button type="button" class="min-h-[44px] shrink-0 border border-ink-200 px-3 py-1 text-body" onclick={() => void savePost()}>
-				{post.guardada ? 'Guardada' : 'Guardar'} {#if post.guardada}<Icon name="Bookmark" />{/if}
-			</button>
-			<button type="button" class="min-h-[44px] shrink-0 border border-ink-200 px-3 py-1 text-body" onclick={() => void shareNative()}>
-				Compartir
-			</button>
+			<Button variant="ghost" size="sm" onclick={() => history.back()}><Icon name="ArrowLeft" /> Volver</Button>
 		</div>
 
 		<!-- CI / CC / CD -->
@@ -351,6 +278,7 @@
 					onMore={masVerbos}
 					onSave={() => void savePost()}
 					onShare={() => void shareNative()}
+					onMute={() => void muteAuthor()}
 					onReport={() => reportRef?.abrir()}
 					onEdit={() => void goto(`/postas/${post.id}/editar`)}
 					onDelete={() => void deletePost()}
@@ -380,12 +308,8 @@
 				<PostDetails items={post.items ?? []} />
 			</article>
 
-			<div class="mx-auto flex w-full max-w-form-lg flex-col" aria-label="Conversación y compartir">
+			<div class="mx-auto flex w-full max-w-form-lg flex-col" aria-label="Conversación">
 				<PostChat post={post} onchange={() => detail.reload()} />
-				<section aria-label="Compartir esta posta" class="mt-3 flex flex-wrap gap-2">
-					<Button variant="secondary" size="sm" onclick={() => (hojaCompartir = true)}>Copiar enlace</Button>
-					<Button variant="secondary" size="sm" onclick={() => void shareNative()}>Compartir</Button>
-				</section>
 			</div>
 
 			<aside class="mx-auto flex w-full max-w-panel flex-col gap-4" aria-label="Datos de la posta">
@@ -417,8 +341,8 @@
 					</section>
 				{/if}
 
-				<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Adhesiones">
-					<h2 class="font-display text-base font-semibold text-ink-900">Adhesiones</h2>
+				<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Estadísticas">
+					<h2 class="font-display text-base font-semibold text-ink-900">Estadísticas</h2>
 					<ul class="mt-2 flex flex-col gap-1">
 						{#each responseRows(post.categoria, counts, verbsOf) as f}
 							<li class="flex items-center justify-between text-body text-ink-700">
@@ -433,7 +357,7 @@
 						{/each}
 					</ul>
 					{#if responseRows(post.categoria, counts, verbsOf).every((f) => f.count === 0)}
-						<p class="text-body text-ink-600">Todavía sin adhesiones.</p>
+						<p class="text-body text-ink-600">Todavía sin respuestas.</p>
 					{/if}
 				</section>
 
@@ -457,18 +381,6 @@
 				{:else}
 					<ul class="mt-2 flex flex-col gap-2">
 						{#each masAutor as r}
-							<li><a class="block" href="/postas/{r.id}" aria-label="Ver {r.titulo}"><PostNote post={r} size="mini" /></a></li>
-						{/each}
-					</ul>
-				{/if}
-			</section>
-			<section aria-label="Parecidas">
-				<h2 class="font-display text-lg font-semibold text-ink-900">Parecidas</h2>
-				{#if similares.length === 0}
-					<p class="mt-2 text-body text-ink-600">No hay parecidas en esta categoría por ahora.</p>
-				{:else}
-					<ul class="mt-2 flex flex-col gap-2">
-						{#each similares as r}
 							<li><a class="block" href="/postas/{r.id}" aria-label="Ver {r.titulo}"><PostNote post={r} size="mini" /></a></li>
 						{/each}
 					</ul>
@@ -498,14 +410,6 @@
 			</div>
 		{/if}
 
-		{#if post}
-			<CompartirModal
-				bind:open={hojaCompartir}
-				titulo={post.titulo}
-				cuerpo={post.cuerpo}
-				enlace={shareUrl(post.id)}
-			/>
-		{/if}
 	{/if}
 	</EstadoVista>
 	{/if}

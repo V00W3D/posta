@@ -1,32 +1,14 @@
 // TYPE: Functional
 // ROLE: Lógica pura del detalle de posta (UI-08)
-// RESPONSIBILITY: Migas, relacionados y redirección post-login del detalle
-// MAIN OPERATION: migasDe, masDelAutor, parecidas, redireccionLogin
+// RESPONSIBILITY: Relacionados del autor y redirección post-login del detalle
+// MAIN OPERATION: masDelAutor, redireccionLogin
 
 import type { Post } from '$lib/domain/post';
-
-/** Miga del detalle: Feed › Categoría › Título (título recortado a 40). */
-export const crumbsOf = (p: Pick<Post, 'categoria' | 'titulo'>): string[] => {
-	const t = p.titulo.length > 40 ? `${p.titulo.slice(0, 40)}…` : p.titulo;
-	return ['Feed', p.categoria, t];
-}
 
 /** Hasta 3 del mismo autor (excluye la actual), ordenadas por fecha. */
 export const moreFromAuthor = (todas: Post[], actual: Post): Post[] => {
 	return todas
 		.filter((p) => p.author_id === actual.author_id && p.id !== actual.id)
-		.slice(0, 3);
-}
-
-/** Hasta 3 parecidas: misma categoría, de otro autor, excluye la actual. */
-export const similarPosts = (todas: Post[], actual: Post): Post[] => {
-	return todas
-		.filter(
-			(p) =>
-				p.id !== actual.id &&
-				p.categoria === actual.categoria &&
-				p.author_id !== actual.author_id
-		)
 		.slice(0, 3);
 }
 

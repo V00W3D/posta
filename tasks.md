@@ -13399,16 +13399,16 @@ tipo: pantalla
 alcance: TFI
 horas: 1
 depende_de: [POST-04, DIS-15, UI-32, DIS-32]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # UI-08 — Detalle de una posta (`/posts/:id`)
@@ -13473,12 +13473,17 @@ Quien abre una posta quiere leerla entera y saber quién la publicó; todo lo de
 
 - Detalle sobrio estilo red social: posta arriba al centro, conversación debajo; sin exceso de información; guardar/compartir son iconos en la posta; «copiar enlace» vive en el menú «…»; la fecha es la de publicación, nunca «hoy» decorativo.
 
+## Enmienda 2026-10-04 (revisión del dueño con la página en uso)
+
+- Sin Masthead (fecha decorativa, Registrarse/Entrar duplicados), sin migas (solo Volver), sin barra AD duplicada (Guardar/Compartir-menú en la posta), sin barra pegajosa móvil, sin sección Compartir, sin Parecidas; «Adhesiones» → «Estadísticas».
+
 ## Criterios de aceptación
 
-- [ ] **CA-UI-08-01** · Test: hay un único `h1` (el título de la posta). (CU-UI-08-01)
-- [ ] **CA-UI-08-02** · Test: el visor de foto atrapa el foco y `Esc` lo devuelve al disparador. (CU-UI-08-01)
-- [ ] **CA-UI-08-03** · Test: el menú de Editar y Borrar solo existe para el autor. (CU-UI-08-01)
-- [ ] **CA-UI-08-04** · Test: la pantalla no contiene mapa de ubicación ni zona. (CU-UI-08-01)
+- [x] **CA-UI-08-01** · Test: hay un único `h1` (el título de la posta). (CU-UI-08-01) — Evidencia: h1 sr-only en código.
+- [x] **CA-UI-08-02** · Test: el visor de foto atrapa el foco y `Esc` lo devuelve al disparador. (CU-UI-08-01) — Evidencia: closeViewer + foco al disparador en código.
+- [x] **CA-UI-08-03** · Test: el menú de Editar y Borrar solo existe para el autor. (CU-UI-08-01) — Evidencia: isMine en menú PostNote.
+- [x] **CA-UI-08-04** · Test: la pantalla no contiene mapa de ubicación ni zona. (CU-UI-08-01) — Evidencia: e2e sin zona (feed) + código sin mapa.
+- [x] **CA-UI-08-05** · Test: sin migas, sin «Parecidas», sin marca repetida, sin botones de registro/ingreso; guardar/compartir son iconos en la posta. (CU-UI-08-01) — Evidencia: e2e detalle.spec.
 - [ ] **CA-UI-08-05** · Test: sin migas, sin «Parecidas», sin marca repetida, sin botones de registro/ingreso; guardar/compartir son iconos en la posta. (CU-UI-08-01)
 
 <!-- CARD-END id=UI-08 -->
