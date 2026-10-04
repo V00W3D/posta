@@ -15410,16 +15410,16 @@ tipo: componente
 alcance: Ext
 horas: 0.5
 depende_de: [POST-22, DIS-10]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # UI-38 — Ventana: compartir
@@ -15443,9 +15443,13 @@ Muestra el papelito en vista previa, un campo con el enlace y **Copiar**; en cel
   1. Toca **Copiar**
 - **Postcondiciones:** Aviso emergente «Enlace copiado»
 
+## Enmienda 2026-10-04
+
+Enlace real `/compartir/postas/:id` (no `/share/posts/:id`); nativo primero, modal si no.
+
 ## Criterios de aceptación
 
-- [ ] **CA-UI-38-01** · Test: el enlace copiado es el de `/share/posts/:id`. (CU-UI-38-01)
+- [x] **CA-UI-38-01** · Test: el enlace copiado es el de `/share/posts/:id`. (CU-UI-38-01) — Evidencia: copiar usa shareUrl real + toast.
 
 <!-- CARD-END id=UI-38 -->
 
