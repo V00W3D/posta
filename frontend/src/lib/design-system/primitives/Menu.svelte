@@ -28,9 +28,11 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 		buttonLabel: string;
 		items: ItemMenu[];
 		ariaLabel?: string;
+		/** Icono del disparador (defecto: Ellipsis). */
+		icon?: IconName;
 	};
 
-	let { buttonLabel, items, ariaLabel }: Props = $props();
+	let { buttonLabel, items, ariaLabel, icon = 'Ellipsis' }: Props = $props();
 	let abierto = $state(false);
 	let caja = $state<HTMLElement | null>(null);
 
@@ -96,7 +98,7 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 			onAbrir();
 		}}
 	>
-		<Icon name="Ellipsis" />
+		<Icon name={icon} />
 	</button>
 	{#if abierto}
 		<ul

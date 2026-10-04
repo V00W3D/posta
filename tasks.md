@@ -12010,16 +12010,16 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-11, DIS-28]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-29 — Control de orden y filtros adicionales
@@ -12062,10 +12062,14 @@ Los filtros no son lo que la mayoría de las personas quiere hacer en cada visit
 
 - Selectores desplegables visibles · etiquetas «Orden» o «Filtros» en texto
 
+## Enmienda 2026-10-04
+
+Menú de orden con disparador SlidersHorizontal + punto brand; ítems con Check en el activo; integrado al feed.
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-29-01** · Test: el menú se abre y cierra con teclado y devuelve el foco al botón. (CU-DIS-29-01)
-- [ ] **CA-DIS-29-02** · Test: con un orden distinto del predeterminado el punto está visible. (CU-DIS-29-01)
+- [x] **CA-DIS-29-01** · Test: el menú se abre y cierra con teclado y devuelve el foco al botón. (CU-DIS-29-01) — Evidencia: e2e Esc + foco.
+- [x] **CA-DIS-29-02** · Test: con un orden distinto del predeterminado el punto está visible. (CU-DIS-29-01) — Evidencia: e2e punto + URL orden.
 
 <!-- CARD-END id=DIS-29 -->
 

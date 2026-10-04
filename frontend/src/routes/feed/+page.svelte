@@ -26,6 +26,7 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 	import PostForm from '$lib/features/posts/PostForm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import CategoryBar from '$lib/design-system/primitives/CategoryBar.svelte';
+	import Menu from '$lib/design-system/primitives/Menu.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
@@ -267,22 +268,26 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 	<!-- AI · AC · AD -->
 	<div data-cabecera-contenido class="pt-4">
 		<h1 class="sr-only">Feed</h1>
-		<CategoryBar items={itemsBarra} selected={seleccionadoBarra} onSelect={elegirBarra} />
+		<div class="flex items-stretch gap-1">
+			<div class="min-w-0 flex-1">
+				<CategoryBar items={itemsBarra} selected={seleccionadoBarra} onSelect={elegirBarra} />
+			</div>
+			<div class="relative flex items-center">
+				<Menu
+					buttonLabel="Orden del feed"
+					icon="SlidersHorizontal"
+					items={[
+						{ label: 'Más nuevas', icon: fq.orden === 'nuevas' ? 'Check' as const : undefined, action: () => irFeed({ orden: 'nuevas' }) },
+						{ label: 'Vencen pronto', icon: fq.orden === 'vencen-pronto' ? 'Check' as const : undefined, action: () => irFeed({ orden: 'vencen-pronto' }) }
+					]}
+				/>
+				{#if fq.orden !== 'nuevas'}
+					<span aria-hidden="true" class="absolute top-1 right-1 h-1.5 w-1.5 bg-brand"></span>
+				{/if}
+			</div>
+		</div>
 		<div class="mt-2 flex flex-wrap items-center justify-between gap-3">
-			<nav aria-label="Orden del feed" class="flex items-center gap-4">
-			<label class="flex items-center gap-1 text-body text-ink-700">
-				<span class="sr-only">Orden</span>
-				<select
-					aria-label="Orden del feed"
-					value={fq.orden}
-					onchange={(e) => irFeed({ orden: (e.currentTarget as HTMLSelectElement).value })}
-					class="min-h-[44px] border border-ink-300 bg-paper-raised px-2"
-				>
-					<option value="nuevas">Más nuevas</option>
-					<option value="vencen-pronto">Vencen pronto</option>
-				</select>
-			</label>
-		</nav>
+			<div></div>
 			<Button variant="brand" onclick={publicar}>Publicar</Button>
 		</div>
 	</div>
