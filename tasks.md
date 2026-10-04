@@ -3569,16 +3569,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [MAPA-03, POST-20, FUND-11]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # MAPA-04 — Búsqueda en el mapa (API)
@@ -3617,10 +3617,14 @@ Busca por nombre, `@usuario`, valor de atributo visible y título de posta. Devu
 3. Aplica la política `map_search`.
 4. Coincidencia: sin distinguir mayúsculas ni acentos (`unaccent`), por prefijo y por similitud de trigramas (`pg_trgm`, umbral 0.3). Orden de resultados: `@usuario` exacto, nombre por prefijo, valor de atributo, título de posta; a igualdad, más recientes primero.
 
+## Enmienda 2026-10-03
+
+Ruta real `GET /mapa/buscar` (no `/map/search`); límite 120/min.
+
 ## Criterios de aceptación
 
-- [ ] **CA-MAPA-04-01** · Test: una búsqueda por atributo visible encuentra la cuenta; por atributo oculto no. (CU-MAPA-04-01)
-- [ ] **CA-MAPA-04-02** · Test: una cuenta privada no aparece por su contenido. (CU-MAPA-04-01)
+- [x] **CA-MAPA-04-01** · Test: una búsqueda por atributo visible encuentra la cuenta; por atributo oculto no. (CU-MAPA-04-01) — Evidencia: visible encuentra, oculto [].
+- [x] **CA-MAPA-04-02** · Test: una cuenta privada no aparece por su contenido. (CU-MAPA-04-01) — Evidencia: privada [] + 429 al 121.
 
 <!-- CARD-END id=MAPA-04 -->
 
