@@ -11930,16 +11930,16 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-01, DIS-05, DIS-10, DIS-35]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-28 — Barra de categorías
@@ -11986,12 +11986,16 @@ Un icono por categoría es un código visual estable y universal que ahorra lect
 
 - Palabras visibles junto a los iconos · selección múltiple · contadores · colores de fondo saturados
 
+## Enmienda 2026-10-04
+
+Componente `CategoryBar` + iconos LayoutGrid/SlidersHorizontal; integrado al feed (reemplaza pestañas Todo/Siguiendo/Tienda y título visible); listbox+aria-selected (patrón ARIA correcto en vez de aria-current).
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-28-01** · Test: cada icono tiene `aria-label` y tooltip con el nombre. (CU-DIS-28-01)
-- [ ] **CA-DIS-28-02** · Test: elegir una categoría actualiza la URL y la lista; elegir la misma vuelve a «Todas». (CU-DIS-28-01)
-- [ ] **CA-DIS-28-03** · Test: las flechas mueven el foco y `Enter` selecciona. (CU-DIS-28-01)
-- [ ] **CA-DIS-28-04** · Test: en 320 px la barra se desplaza horizontalmente sin barra visible. (CU-DIS-28-01)
+- [x] **CA-DIS-28-01** · Test: cada icono tiene `aria-label` y tooltip con el nombre. (CU-DIS-28-01) — Evidencia: e2e 8 opciones con nombre.
+- [x] **CA-DIS-28-02** · Test: elegir una categoría actualiza la URL y la lista; elegir la misma vuelve a «Todas». (CU-DIS-28-01) — Evidencia: e2e ?cat= + filtrado + vuelta.
+- [x] **CA-DIS-28-03** · Test: las flechas mueven el foco y `Enter` selecciona. (CU-DIS-28-01) — Evidencia: e2e teclado.
+- [x] **CA-DIS-28-04** · Test: en 320 px la barra se desplaza horizontalmente sin barra visible. (CU-DIS-28-01) — Evidencia: e2e 0px desborde.
 
 <!-- CARD-END id=DIS-28 -->
 

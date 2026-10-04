@@ -25,7 +25,7 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		'Eye', 'EyeOff', 'KeyRound',
 		'BadgeCheck', 'Users', 'HandHeart', 'Lightbulb', 'Wrench',
 		'LoaderCircle', 'House', 'Dices', 'Maximize', 'Mars', 'Venus', 'VenusAndMars',
-		'Share2', 'Link2', 'Trash'
+		'Share2', 'Link2', 'Trash', 'LayoutGrid', 'SlidersHorizontal'
 	] as const;
 
 	/** Símbolo `IconName` del componente. */
@@ -104,7 +104,9 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		VenusAndMars,
 		Share2,
 		Link2,
-		Trash
+		Trash,
+		LayoutGrid,
+		SlidersHorizontal
 	} from '@lucide/svelte';
 
 	const MAPA = {
@@ -169,7 +171,9 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		VenusAndMars,
 		Share2,
 		Link2,
-		Trash
+		Trash,
+		LayoutGrid,
+		SlidersHorizontal
 	} as const;
 
 	type Props = {

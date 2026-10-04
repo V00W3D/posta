@@ -25,6 +25,8 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 	import TiendaCard from '$lib/features/world/StoreCard.svelte';
 	import PostForm from '$lib/features/posts/PostForm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import CategoryBar from '$lib/design-system/primitives/CategoryBar.svelte';
+	import type { IconName } from '$lib/design-system/primitives/Icon.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
@@ -33,6 +35,32 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 	import { buildFeedQuery, consumirScroll, contarFiltros, guardarScroll, parseFeedQuery } from './filtros';
 
 	const LIMITE = 20;
+
+	// Propósito: ítems de la barra de categorías (DIS-28 + UI-41): Siguiendo
+	// primero con sesión, luego las 7 del catálogo con su cinta.
+	// Qué falla si: el catálogo no cargó (lista vacía). Efecto: barra mínima.
+	const ICONOS_CATEGORIA: Record<string, IconName> = {
+		venta_oferta: 'Tag',
+		objetos_perdidos: 'Search',
+		alerta_reporte: 'TriangleAlert',
+		ayuda_mutua: 'HandHeart',
+		propuesta: 'Lightbulb',
+		servicio: 'Wrench',
+		lugares: 'MapPin'
+	};
+	let itemsBarra = $derived(
+		[
+			...(session.getAutenticado()
+				? [{ slug: 'siguiendo', label: 'Siguiendo', icon: 'Users' as const, ribbon: '#1e1c18' }]
+				: []),
+			...Object.keys(ICONOS_CATEGORIA).map((slug) => ({
+				slug,
+				label: categorias.etiquetaDe(slug),
+				icon: ICONOS_CATEGORIA[slug]!,
+				ribbon: categorias.acentoDe(slug)
+			}))
+		]
+	);
 	// Tienda: vista compacta de ventas+servicios (grilla densa).
 	const TIENDA_CATS = ['venta_oferta', 'servicio'];
 
@@ -61,6 +89,16 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 	);
 	let nFiltros = $derived(contarFiltros(fq));
 	let hayFiltros = $derived(nFiltros > 0);
+
+	// Propósito: selección de la barra (DIS-28 + UI-41) desde la URL.
+	// Qué falla si: la URL trae 2 categorías (muestra la primera). Efecto: filtro simple.
+	let seleccionadoBarra: string | null = $derived(
+		fq.origen === 'siguiendo' ? 'siguiendo' : (fq.cats[0] ?? null)
+	);
+	const elegirBarra = (slug: string | null): void => {
+		if (slug === 'siguiendo') irFeed({ origen: 'siguiendo', cat: undefined });
+		else irFeed({ cat: slug ?? undefined, origen: undefined });
+	};
 
 	$effect(() => {
 		void fq.cats.join(',');
@@ -237,41 +275,11 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 <!-- Feed centrado en su token; a ≥1280px suma el riel de 20rem (DIS-32) -->
 <div class="mx-auto w-full max-w-feed px-3 pb-16 lg:pb-8 xl:max-w-[calc(47.5rem+1.5rem+20rem)]">
 	<!-- AI · AC · AD -->
-	<div data-cabecera-contenido class="flex flex-wrap items-end justify-between gap-3 pt-4">
-		<div>
-			<h1 class="font-display text-3xl font-black tracking-tight text-ink-900">FEED</h1>
-			<div class="masthead-regla mt-1 h-[3px] w-24 bg-brand" aria-hidden="true"></div>
-		</div>
-		<nav aria-label="Origen del feed" class="flex items-center gap-4">
-			<div role="tablist" aria-label="Origen" class="flex gap-4">
-				<button
-					type="button"
-					role="tab"
-					aria-selected={fq.origen === 'todo' ? 'true' : 'false'}
-					class="min-h-[44px] border-b-[3px] px-1 font-display text-lg font-bold {fq.origen === 'todo'
-						? 'border-brand text-ink-900'
-						: 'border-transparent text-ink-600 hover:text-ink-900'}"
-					onclick={() => irFeed({ origen: undefined })}>Todo</button
-				>
-				<button
-					type="button"
-					role="tab"
-					aria-selected={fq.origen === 'siguiendo' ? 'true' : 'false'}
-					class="min-h-[44px] border-b-[3px] px-1 font-display text-lg font-bold {fq.origen === 'siguiendo'
-						? 'border-brand text-ink-900'
-						: 'border-transparent text-ink-600 hover:text-ink-900'}"
-					onclick={() => irFeed({ origen: 'siguiendo' })}>Siguiendo</button
-				>
-				<button
-					type="button"
-					role="tab"
-					aria-selected={esTienda ? 'true' : 'false'}
-					class="min-h-[44px] border-b-[3px] px-1 font-display text-lg font-bold {esTienda
-						? 'border-brand text-ink-900'
-						: 'border-transparent text-ink-600 hover:text-ink-900'}"
-					onclick={() => irFeed({ cat: TIENDA_CATS.join(','), origen: undefined })}>Tienda</button
-				>
-			</div>
+	<div data-cabecera-contenido class="pt-4">
+		<h1 class="sr-only">Feed</h1>
+		<CategoryBar items={itemsBarra} selected={seleccionadoBarra} onSelect={elegirBarra} />
+		<div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+			<nav aria-label="Orden del feed" class="flex items-center gap-4">
 			<label class="flex items-center gap-1 text-body text-ink-700">
 				<span class="sr-only">Orden</span>
 				<select
@@ -285,7 +293,8 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 				</select>
 			</label>
 		</nav>
-		<Button variant="brand" onclick={publicar}>Publicar</Button>
+			<Button variant="brand" onclick={publicar}>Publicar</Button>
+		</div>
 	</div>
 
 	<!-- Hoja Filtros en celular -->

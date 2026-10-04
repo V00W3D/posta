@@ -25,6 +25,7 @@
 	import Tooltip from '$lib/design-system/primitives/Tooltip.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import ListaInfinita from '$lib/design-system/primitives/ListaInfinita.svelte';
+	import CategoryBar from '$lib/design-system/primitives/CategoryBar.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 
@@ -44,6 +45,7 @@
 	let demoCompartir = $state(false);
 	let demoBloquear = $state(false);
 	let demoTab = $state('uno');
+	let demoCategory: string | null = $state(null);
 	let demoChip = $state(false);
 	let demoTexto = $state('hola');
 </script>
@@ -288,6 +290,24 @@
 				bind:activa={demoTab}
 			/>
 			<p class="mt-2 text-body text-ink-700">Activa: {demoTab}</p>
+		</div>
+
+		<h2 class="mt-8 text-display-sm">Barra de categorías (DIS-28)</h2>
+		<div class="mt-3 border border-ink-200 bg-paper-raised">
+			<CategoryBar
+				selected={demoCategory}
+				onSelect={(slug) => (demoCategory = slug)}
+				items={[
+					{ slug: 'venta_oferta', label: 'Venta u oferta', icon: 'Tag', ribbon: '#a8681f' },
+					{ slug: 'objetos_perdidos', label: 'Objetos perdidos', icon: 'Search', ribbon: '#3f7390' },
+					{ slug: 'alerta_reporte', label: 'Alerta o reporte', icon: 'TriangleAlert', ribbon: '#9a3a26' },
+					{ slug: 'ayuda_mutua', label: 'Ayuda mutua', icon: 'HandHeart', ribbon: '#4e6b43' },
+					{ slug: 'propuesta', label: 'Propuesta', icon: 'Lightbulb', ribbon: '#5f4a7d' },
+					{ slug: 'servicio', label: 'Servicio', icon: 'Wrench', ribbon: '#2f6e68' },
+					{ slug: 'lugares', label: 'Lugares', icon: 'MapPin', ribbon: '#7a5f12' }
+				]}
+			/>
+			<p class="p-3 text-caption text-ink-600">Elegida: {demoCategory ?? 'Todas'}</p>
 		</div>
 
 		<h2 class="mt-8 text-display-sm">EstadoVista: cargando / vacío / error / privado</h2>
