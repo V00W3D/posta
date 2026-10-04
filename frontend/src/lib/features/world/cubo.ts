@@ -82,17 +82,18 @@ export const verticesCubo = (cx: number, cyBase: number, hw: number, hd: number,
 		{ x: cx, y: yt + hd },
 		{ x: cx - hw, y: yt }
 	];
+	// Base anclada (DIS-16): los vértices inferiores no dependen de elev; la cara se estira.
 	const izquierda = [
 		{ x: cx - hw, y: yt },
 		{ x: cx, y: yt + hd },
-		{ x: cx, y: cyBase + hd - elev },
-		{ x: cx - hw, y: cyBase - elev }
+		{ x: cx, y: cyBase + hd },
+		{ x: cx - hw, y: cyBase }
 	];
 	const derecha = [
 		{ x: cx + hw, y: yt },
 		{ x: cx, y: yt + hd },
-		{ x: cx, y: cyBase + hd - elev },
-		{ x: cx + hw, y: cyBase - elev }
+		{ x: cx, y: cyBase + hd },
+		{ x: cx + hw, y: cyBase }
 	];
 	return { tapa, izquierda, derecha };
 }

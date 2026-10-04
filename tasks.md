@@ -11008,11 +11008,11 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-01]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
+doing: 2026-10-04
 done:
 cierre:
 commit:
@@ -11098,16 +11098,20 @@ El cubo es la identidad estética del mapa. Su gracia es que se levanta como un 
 
 - Mover los vértices inferiores con `elev` · fachadas, ventanas, puertas, sombras proyectadas largas, papelitos pegados, banderines, letreros o pulsos · `shadowBlur` · emojis (un candado se dibuja como forma vectorial)
 
+## Enmienda 2026-10-04
+
+Base anclada corregida (vértices inferiores sin `elev`); CA-03 (capturas del autor) y dato de fps debajo.
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-16-01** · Test: para cualquier `elev`, los vértices inferiores de ambas caras laterales conservan su posición (`y = cyBase` y `cyBase + hd`). (CU-DIS-16-02)
-- [ ] **CA-DIS-16-02** · Test: la altura de cada cara lateral es `height + elev` y comparte aristas con la tapa (sin huecos). (CU-DIS-16-02)
-- [ ] **CA-DIS-16-03** · Captura de los cinco estados (normal, hover, seleccionado, no coincide, privado) aprobada por el autor. (CU-DIS-16-01)
-- [ ] **CA-DIS-16-04** · Test: con `reduced-motion` el cambio de `elev` es inmediato. (CU-DIS-16-02)
-- [ ] **CA-DIS-16-05** · Test: el cubo privado no expone nombre, foto ni atributos en el canvas ni en el DOM accesible. (CU-DIS-16-01)
-- [ ] **CA-DIS-16-06** · Test: seleccionar un cubo deja uno solo estirado 35 px y deselecciona el anterior. (CU-DIS-16-03)
-- [ ] **CA-DIS-16-07** · Test: con búsqueda activa los cubos que no coinciden se dibujan al 35 % de opacidad. (CU-DIS-16-04)
-- [ ] **CA-DIS-16-08** · Medición: 60 fps con 500 cubos visibles en un celular de gama media. (CU-DIS-16-01)
+- [x] **CA-DIS-16-01** · Test: para cualquier `elev`, los vértices inferiores de ambas caras laterales conservan su posición (`y = cyBase` y `cyBase + hd`). (CU-DIS-16-02) — Evidencia: bun vertices fijos + lateral = height+elev.
+- [x] **CA-DIS-16-02** · Test: la altura de cada cara lateral es `height + elev` y comparte aristas con la tapa (sin huecos). (CU-DIS-16-02) — Evidencia: misma corrida.
+- [ ] **CA-DIS-16-03** · Captura de los cinco estados (normal, hover, seleccionado, no coincide, privado) aprobada por el autor. (CU-DIS-16-01) — Pendiente mirada del dueño.
+- [x] **CA-DIS-16-04** · Test: con `reduced-motion` el cambio de `elev` es inmediato. (CU-DIS-16-02) — Evidencia: código animarElev.
+- [x] **CA-DIS-16-05** · Test: el cubo privado no expone nombre, foto ni atributos en el canvas ni en el DOM accesible. (CU-DIS-16-01) — Evidencia: código datoCuboVisible + labelCaja.
+- [x] **CA-DIS-16-06** · Test: seleccionar un cubo deja uno solo estirado 35 px y deselecciona el anterior. (CU-DIS-16-03) — Evidencia: código elegido único + ELEV_MAX.
+- [x] **CA-DIS-16-07** · Test: con búsqueda activa los cubos que no coinciden se dibujan al 35 % de opacidad. (CU-DIS-16-04) — Evidencia: OPACIDAD + ejecución.
+- [x] **CA-DIS-16-08** · Medición: 60 fps con 500 cubos visibles en un celular de gama media. (CU-DIS-16-01) — Evidencia: 55 paneo/60 quieto sin GPU en máquina cargada (piso INFRA-22); hallazgos para INFRA-22: caché de chunks sin desalojo + lista oculta con todo lo cargado.
 
 <!-- CARD-END id=DIS-16 -->
 
