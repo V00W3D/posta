@@ -1,0 +1,4 @@
+# Artefactos locales de la suite e2e (INFRA-19): logs, reporte HTML y estado temporal.
+logs/
+report/
+.e2e-state.json

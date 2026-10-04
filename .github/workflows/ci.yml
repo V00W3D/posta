@@ -52,3 +52,8 @@ jobs:
         run: bun run quality:imports
       - name: referencia del código (RC-05)
         run: bun run docs:code
+      - name: navegador (INFRA-19, Chromium)
+        working-directory: frontend
+        run: bunx playwright install chromium
+      - name: e2e (INFRA-19, Chromium)
+        run: bun run e2e

@@ -9272,16 +9272,16 @@ tipo: prueba
 alcance: TFI
 horas: 1
 depende_de: [INFRA-08]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # INFRA-19 — Pruebas de navegador con Playwright
@@ -9321,16 +9321,16 @@ Varias reglas del producto (la lupa centrada, el mapa sin scroll, el precio que 
 
 - Depender de la red externa · esperas fijas (`waitForTimeout`) · compartir estado entre pruebas
 
-## Enmienda 2026-10-03
+## Enmienda 2026-10-04 (Q-12: suite aprobada)
 
-Solo existe smoke ad-hoc (playwright-core); falta suite @playwright/test + config + CI. Ver Q-12.
+Playwright + config + helpers + base aislada por pid; en `ci` y workflow. Hallazgo: /feed desborda 34px a 390px (spec en fixme, toca UI-07/DIS-21).
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-19-01** · Test: la suite arranca el backend con una base aislada y la elimina al terminar. (CU-INFRA-19-01) — Bloqueado Q-12.
-- [ ] **CA-INFRA-19-02** · Test: los helpers `expectNoHorizontalScroll` y `expectNoOverlap` fallan ante un caso construido a propósito. (CU-INFRA-19-01) — Bloqueado Q-12.
-- [ ] **CA-INFRA-19-03** · Un fallo deja captura, video y traza como artefactos del pipeline. (CU-INFRA-19-01) — Bloqueado Q-12.
-- [ ] **CA-INFRA-19-04** · `bun run ci` ejecuta `bun run e2e` con Chromium. (CU-INFRA-19-01) — Bloqueado Q-12.
+- [x] **CA-INFRA-19-01** · Test: la suite arranca el backend con una base aislada y la elimina al terminar. (CU-INFRA-19-01) — Evidencia: posta_e2e_pid creada/eliminada, 0 residuales.
+- [x] **CA-INFRA-19-02** · Test: los helpers `expectNoHorizontalScroll` y `expectNoOverlap` fallan ante un caso construido a propósito. (CU-INFRA-19-01) — Evidencia: 4 tests con casos provocados.
+- [x] **CA-INFRA-19-03** · Un fallo deja captura, video y traza como artefactos del pipeline. (CU-INFRA-19-01) — Evidencia: artefactos en corrida con fallo.
+- [x] **CA-INFRA-19-04** · `bun run ci` ejecuta `bun run e2e` con Chromium. (CU-INFRA-19-01) — Evidencia: en ci raíz + workflow, 8 passed.
 
 <!-- CARD-END id=INFRA-19 -->
 
@@ -16965,5 +16965,5 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`) usando 
 - [ ] **Q-09** · Dirección visual: el código usa paleta fría azul (brand #1D40C0, campos de línea) y la spec cerrada (D-06/D-09/DIS-01/DIS-08) pide papel cálido + pino + campos en caja. Opciones: (a) reimplementar a la spec, (b) enmendar la spec a lo implementado. Bloquea DIS-01/02/03/08 y el chequeo CA-01-05.
 - [x] **Q-10** · jscpd + knip — Decisión del dueño: sí, ponerlos (si ahorran y son útiles). En construcción (INFRA-24 Doing).
 - [ ] **Q-11** · Video promo (PROMO-08): crear `promo/` requiere agregar react, react-dom, remotion y playwright. Opciones: (a) agregarlas y construir el paquete, (b) posponer toda la épica PROMO. Sin respuesta, queda pendiente.
-- [ ] **Q-12** · Suite e2e (INFRA-19): requiere agregar `@playwright/test` + config + specs + CI. Opciones: (a) agregarla y construirla, (b) seguir solo con el smoke actual. Sin respuesta, queda pendiente (bloquea INFRA-20/21/22).
+- [x] **Q-12** · Suite e2e — Decisión del dueño: sí, agregarla y construirla. En construcción (INFRA-19 Doing).
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->

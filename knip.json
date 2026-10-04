@@ -39,6 +39,11 @@
 		}
 	},
 	"ignore": [],
+	"ignoreBinaries": [
+		// psql: binario del sistema usado por el setup/teardown e2e vía $ (no es
+		// dependencia npm; viene con PostgreSQL del entorno).
+		"psql"
+	],
 	"ignoreDependencies": [
 		// @scalar/api-reference: se sirve desde disco (docs.ts resuelve el bundle por ruta,
 		// sin import estático) — falso positivo del grafo.

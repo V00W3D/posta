@@ -11,6 +11,7 @@
 		"test:watch": "vitest",
 		"test": "vitest run --passWithNoTests",
 		"e2e:smoke": "bun e2e/world.smoke.ts",
+		"e2e": "playwright test",
 		"check": "svelte-check-native --tsconfig ./tsconfig.json",
 		"lint": "oxlint --deny import/no-cycle src static",
 		"verify": "bun run check && bun run lint && bun run build",
@@ -19,6 +20,7 @@
 		"carpeta:verificar": "bun scripts/verificar-carpeta.ts"
 	},
 	"devDependencies": {
+		"@playwright/test": "^1.63.0",
 		"@sveltejs/adapter-static": "^3.0.10",
 		"@sveltejs/kit": "^2.70.3",
 		"@sveltejs/vite-plugin-svelte": "^7.3.0",
