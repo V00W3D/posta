@@ -13880,16 +13880,16 @@ tipo: pantalla
 alcance: Ext
 horas: 1
 depende_de: [PRIV-04]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # UI-15 — Ajustes: privacidad (`/settings/privacy`)
@@ -13921,9 +13921,13 @@ Interruptores y selectores en lenguaje llano.
 | **AI / CI / AD / CD** | Igual que UI-13.                                                                                                                                                                                           |
 | **AC / BI / BC / BD** | Vacías.                                                                                                                                                                                                    |
 
+## Enmienda 2026-10-03
+
+Ruta real `/ajustes/privacidad` (no `/settings/privacy`); GET/PATCH `/me/ajustes`.
+
 ## Criterios de aceptación
 
-- [ ] **CA-UI-15-01** · Test: los interruptores anuncian su estado. (CU-UI-15-01)
+- [x] **CA-UI-15-01** · Test: los interruptores anuncian su estado. (CU-UI-15-01) — Evidencia: role=switch + aria-checked + label.
 
 <!-- CARD-END id=UI-15 -->
 
