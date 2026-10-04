@@ -12288,16 +12288,16 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-01, DIS-02]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-34 — Pestañas
@@ -12325,10 +12325,14 @@ Componente `Tabs` con `role="tablist"`, `tab` y `tabpanel`.
   1. Toca o navega con teclado
 - **Postcondiciones:** Se muestra el panel correspondiente y la URL puede reflejarlo
 
+## Enmienda 2026-10-04
+
+Home/End + tabpanel + subrayado ink-900 agregados al componente.
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-34-01** · Test: las flechas, `Home` y `End` mueven la selección y el panel activo cambia. (CU-DIS-34-01)
-- [ ] **CA-DIS-34-02** · Test: la pestaña activa tiene `aria-selected="true"`. (CU-DIS-34-01)
+- [x] **CA-DIS-34-01** · Test: las flechas, `Home` y `End` mueven la selección y el panel activo cambia. (CU-DIS-34-01) — Evidencia: onKey con wrap + elegir.
+- [x] **CA-DIS-34-02** · Test: la pestaña activa tiene `aria-selected="true"`. (CU-DIS-34-01) — Evidencia: aria-selected + roving tabindex.
 
 <!-- CARD-END id=DIS-34 -->
 

@@ -34,13 +34,17 @@ MAIN OPERATION: Renderiza tabs; la activa lleva subrayado 3px brand
 	}
 
 	const onKey = (e: KeyboardEvent) => {
-		if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+		if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
 		e.preventDefault();
 		const i = tabs.findIndex((t) => t.id === activa);
 		const sig =
 			e.key === 'ArrowRight'
 				? tabs[(i + 1) % tabs.length]
-				: tabs[(i - 1 + tabs.length) % tabs.length];
+				: e.key === 'ArrowLeft'
+					? tabs[(i - 1 + tabs.length) % tabs.length]
+					: e.key === 'Home'
+						? tabs[0]
+						: tabs[tabs.length - 1];
 		if (sig) {
 			const el = document.querySelector<HTMLElement>(`[data-tab="${sig.id}"]`);
 			el?.focus();
@@ -61,7 +65,7 @@ MAIN OPERATION: Renderiza tabs; la activa lleva subrayado 3px brand
 				? 'font-semibold text-ink-900'
 				: 'text-ink-600 hover:text-ink-900'}"
 			style={t.id === activa
-				? 'box-shadow: inset 0 -3px 0 var(--color-brand);'
+				? 'box-shadow: inset 0 -3px 0 var(--color-ink-900);'
 				: 'box-shadow: inset 0 -3px 0 transparent;'}
 			onclick={() => elegir(t.id)}
 		>
@@ -71,7 +75,9 @@ MAIN OPERATION: Renderiza tabs; la activa lleva subrayado 3px brand
 </div>
 
 {#if children}
-	{@render children(activa)}
+	<div role="tabpanel">
+		{@render children(activa)}
+	</div>
 {/if}
 
 <style>
