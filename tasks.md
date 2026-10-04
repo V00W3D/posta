@@ -8314,16 +8314,16 @@ tipo: contenido
 alcance: Ext
 horas: 0.5
 depende_de: [INFRA-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # INFRA-04 — Plantillas de mensaje
@@ -8349,9 +8349,13 @@ Las plantillas de código, recuperación y avisos de seguridad viven en un solo 
   - Falta un dato: error de programación
 - **Postcondiciones:** Texto final
 
+## Enmienda 2026-10-03
+
+Catálogo `PLANTILLAS` (5 claves) + `renderPlantilla` que tira ante marcador pendiente.
+
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-04-01** · Test: cada plantilla produce texto con sus datos y sin marcadores sin reemplazar. (CU-INFRA-04-01)
+- [x] **CA-INFRA-04-01** · Test: cada plantilla produce texto con sus datos y sin marcadores sin reemplazar. (CU-INFRA-04-01) — Evidencia: 5/5 OK, sin dato tira.
 
 <!-- CARD-END id=INFRA-04 -->
 
