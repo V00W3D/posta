@@ -7152,16 +7152,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [PRIV-02, POST-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # PRIV-03 — Visibilidad de cada posta
@@ -7195,9 +7195,13 @@ Al publicar o editar se elige quién puede ver la posta.
 
 1. Restringir una posta ya publicada aplica de inmediato.
 
+## Enmienda 2026-10-03
+
+Columna `postas.visibilidad`, valores `publica|seguidores|cercanos|grupo|solo_yo` (no los ingleses).
+
 ## Criterios de aceptación
 
-- [ ] **CA-PRIV-03-01** · Test: cambiar de `public` a `followers` oculta la posta a desconocidos. (CU-PRIV-03-01)
+- [x] **CA-PRIV-03-01** · Test: cambiar de `public` a `followers` oculta la posta a desconocidos. (CU-PRIV-03-01) — Evidencia: pública 200, seguidores/solo_yo 404+fuera de feed, grupo sin grupo 400.
 
 <!-- CARD-END id=PRIV-03 -->
 
