@@ -64,3 +64,5 @@ test -z "$(grep -rn --include='*.svelte' --include='*.ts' -E \"'(Usuario o contr
 test -z "$(grep -rn --include='*.svelte' '<header' frontend/src 2>/dev/null | grep -v 'features/nav/Shell.svelte' || true)"
 # DIS-13: Skeleton solo en su definición, ViewState y la página de referencia.
 test -z "$(grep -rn --include='*.svelte' '<Skeleton' frontend/src 2>/dev/null | grep -v 'primitives/Skeleton.svelte' | grep -v 'primitives/ViewState.svelte' | grep -v 'routes/_diseno/' || true)"
+# PROMO-06: colores solo en promo/src/tokens.ts (sombra rgb(0 0 0 permitida).
+test -z "$(grep -rn --include='*.tsx' --include='*.ts' -E '#[0-9a-fA-F]{3,8}|rgba?\(' promo/src 2>/dev/null | grep -v 'promo/src/tokens.ts' | grep -v 'rgb(0 0 0' || true)"

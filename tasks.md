@@ -16503,11 +16503,11 @@ tipo: componente
 alcance: Ext
 horas: 0.5
 depende_de: [PROMO-08]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
+doing: 2026-10-04
 done:
 cierre:
 commit:
@@ -16548,10 +16548,14 @@ El marco da contexto de producto sin distraer, y el fondo con la trama de la ciu
 
 - Colores saturados o degradados · reflejos o brillos · puntos de colores en la barra
 
+## Enmienda 2026-10-04
+
+WindowFrame wide/tall en promo/; colores centralizados en tokens.ts (fuente app.css); CA-01 captura pendiente del autor.
+
 ## Criterios de aceptación
 
-- [ ] **CA-PROMO-06-01** · Captura de referencia aprobada por el autor en ambos formatos. (CU-PROMO-06-01)
-- [ ] **CA-PROMO-06-02** · Test: el marco usa solo tokens de color de DIS-01. (CU-PROMO-06-01)
+- [ ] **CA-PROMO-06-01** · Captura de referencia aprobada por el autor en ambos formatos. (CU-PROMO-06-01) — Pendiente del autor.
+- [x] **CA-PROMO-06-02** · Test: el marco usa solo tokens de color de DIS-01. (CU-PROMO-06-01) — Evidencia: regla ci-greps verde.
 
 <!-- CARD-END id=PROMO-06 -->
 
