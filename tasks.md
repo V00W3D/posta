@@ -2388,16 +2388,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [AUTH-08]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # AUTH-09 — Verificar el teléfono con un código
@@ -2428,9 +2428,13 @@ Igual que la verificación de email, para el teléfono.
   - Mismas excepciones que AUTH-08
 - **Postcondiciones:** Teléfono verificado
 
+## Enmienda 2026-10-03
+
+Rutas `POST /auth/verify/phone/send|confirm`; HMAC igual que email.
+
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-09-01** · Test: ciclo completo de envío y confirmación. (CU-AUTH-09-01)
+- [x] **CA-AUTH-09-01** · Test: ciclo completo de envío y confirmación. (CU-AUTH-09-01) — Evidencia: send 200, incorrecto 400, correcto 200 + vphone.
 
 <!-- CARD-END id=AUTH-09 -->
 
