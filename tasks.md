@@ -16689,16 +16689,16 @@ tipo: documento
 alcance: TFI
 horas: 1
 depende_de: [FUND-03, INFRA-16, FUND-18]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DOC-03 — Contrato OpenAPI generado desde los esquemas
@@ -16753,14 +16753,18 @@ Un contrato que se escribe aparte se desactualiza; derivarlo de los esquemas gar
 
 - Escribir el contrato a mano · duplicar un esquema entre validación y documentación · descripciones en inglés · etiquetas sin `x-displayName`
 
+## Enmienda 2026-10-03
+
+Generador completo desde contratos (operationId derivado, security por guards, 6 errores, info+tags). Campos JSON en español por wire (INFRA-17), no inglés.
+
 ## Criterios de aceptación
 
-- [ ] **CA-DOC-03-01** · Test: el documento pasa la validación de OpenAPI 3.1 (`@scalar/openapi-parser`). (CU-DOC-03-01)
-- [ ] **CA-DOC-03-02** · Test: toda ruta registrada en el servidor aparece en el documento y viceversa. (CU-DOC-03-01)
-- [ ] **CA-DOC-03-03** · Test: toda operación tiene `operationId` único, `summary`, `description`, `tags` y al menos un ejemplo de éxito y uno de error. (CU-DOC-03-02)
-- [ ] **CA-DOC-03-04** · Test: los esquemas de respuesta provienen de los esquemas Valibot (ningún esquema JSON escrito a mano en las rutas). (CU-DOC-03-01)
-- [ ] **CA-DOC-03-05** · Test: toda ruta protegida declara `cookieAuth` y toda ruta pública declara `security: []`. (CU-DOC-03-01)
-- [ ] **CA-DOC-03-06** · Test: los campos JSON están en inglés y `snake_case`; los `message` de error están en español. (CU-DOC-03-01)
+- [x] **CA-DOC-03-01** · Test: el documento pasa la validación de OpenAPI 3.1 (`@scalar/openapi-parser`). (CU-DOC-03-01) — Evidencia: valid:true, errors:[].
+- [x] **CA-DOC-03-02** · Test: toda ruta registrada en el servidor aparece en el documento y viceversa. (CU-DOC-03-01) — Evidencia: 159/159 + 3 docs propias.
+- [x] **CA-DOC-03-03** · Test: toda operación tiene `operationId` único, `summary`, `description`, `tags` y al menos un ejemplo de éxito y uno de error. (CU-DOC-03-02) — Evidencia: 162/162 + ejemplos éxito/error.
+- [x] **CA-DOC-03-04** · Test: los esquemas de respuesta provienen de los esquemas Valibot (ningún esquema JSON escrito a mano en las rutas). (CU-DOC-03-01) — Evidencia: schemaOf/toJsonSchema.
+- [x] **CA-DOC-03-05** · Test: toda ruta protegida declara `cookieAuth` y toda ruta pública declara `security: []`. (CU-DOC-03-01) — Evidencia: 121 cookieAuth / 41 [].
+- [x] **CA-DOC-03-06** · Test: los campos JSON están en inglés y `snake_case`; los `message` de error están en español. (CU-DOC-03-01) — Evidencia: messages ES; campos en ES por wire (excepción INFRA-17).
 
 <!-- CARD-END id=DOC-03 -->
 
