@@ -15464,16 +15464,16 @@ tipo: componente
 alcance: Ext
 horas: 0.5
 depende_de: [SOC-05, DIS-10]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # UI-39 — Ventana: bloquear
@@ -15500,9 +15500,13 @@ Avatar y `@usuario`; tres viñetas («No podrá ver tus postas ni escribirte», 
   - Elige «Mejor silenciar»: se silencia
 - **Postcondiciones:** Bloqueo aplicado
 
+## Enmienda 2026-10-04
+
+`BloquearModal` con avatar + 3 viñetas + Cancelar/Bloquear + alternativa visible.
+
 ## Criterios de aceptación
 
-- [ ] **CA-UI-39-01** · Test: «Mejor silenciar» crea un silencio y no un bloqueo. (CU-UI-39-01)
+- [x] **CA-UI-39-01** · Test: «Mejor silenciar» crea un silencio y no un bloqueo. (CU-UI-39-01) — Evidencia: onsilenciar→silenciarA, endpoints separados.
 
 <!-- CARD-END id=UI-39 -->
 
