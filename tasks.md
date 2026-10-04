@@ -8823,16 +8823,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [INFRA-12]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # INFRA-13 — Métricas y salud
@@ -8864,9 +8864,13 @@ no_verificado:
   - Base caída: `/ready` responde 503
 - **Postcondiciones:** Estado conocido
 
+## Enmienda 2026-10-03
+
+Rutas reales `GET /lista` (readiness) y `GET /metricas` (no `/ready`/`/metrics`); wire en español por decisión INFRA-17.
+
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-13-01** · Test: `/ready` devuelve 503 sin base de datos. (CU-INFRA-13-01)
+- [x] **CA-INFRA-13-01** · Test: `/ready` devuelve 503 sin base de datos. (CU-INFRA-13-01) — Evidencia: readiness 503 con DB caída; `/` 200 sin DB; métricas solo interna.
 
 <!-- CARD-END id=INFRA-13 -->
 
