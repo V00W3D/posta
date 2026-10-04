@@ -5,7 +5,7 @@
  */
 
 /** Texto de la franja sin red (muestra lo último visto). */
-export const TEXTO_SIN_CONEXION =
+export const TEXT_OFFLINE =
 	'Sin conexión. Mostrando lo último que viste.' as const;
 
 /** Estado de red de la franja UI-34: en línea o sin conexión. */

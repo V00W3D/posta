@@ -10,7 +10,7 @@ MAIN OPERATION: Renderiza el aviso fijo sin red ni estado remoto
 	 * @description Pantalla estática de mantenimiento: sin red ni estado.
 	 */
 	import IlustracionVacio from '$lib/design-system/primitives/IlustracionVacio.svelte';
-	import { TEXTO_MANTENIMIENTO } from '$lib/features/errores/clasificar';
+	import { TEXT_MAINTENANCE } from '$lib/features/errores/clasificar';
 
 	let titular: HTMLElement | null = $state(null);
 
@@ -31,7 +31,7 @@ MAIN OPERATION: Renderiza el aviso fijo sin red ni estado remoto
 		tabindex="-1"
 		class="font-display text-display-lg mt-4 font-bold text-ink-900 outline-none"
 	>
-		{TEXTO_MANTENIMIENTO.titular}
+		{TEXT_MAINTENANCE.titular}
 	</h1>
-	<p class="mt-3 text-body text-ink-600">{TEXTO_MANTENIMIENTO.texto}</p>
+	<p class="mt-3 text-body text-ink-600">{TEXT_MAINTENANCE.texto}</p>
 </main>

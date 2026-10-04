@@ -11,7 +11,7 @@ MAIN OPERATION: Escucha online/offline y recarga al recuperar la red
 	 *              Reintenta sola al volver la conexión.
 	 */
 	import { browser } from '$app/environment';
-	import { TEXTO_SIN_CONEXION, networkTransition, type NetworkStatus } from './sinConexion';
+	import { TEXT_OFFLINE, networkTransition, type NetworkStatus } from './sinConexion';
 
 	let isOffline = $state(browser ? !navigator.onLine : false);
 
@@ -50,6 +50,6 @@ MAIN OPERATION: Escucha online/offline y recarga al recuperar la red
 		role="alert"
 		class="sticky top-16 z-nav border-b border-warning bg-warning-soft px-4 py-2 text-center text-body text-ink-900"
 	>
-		{TEXTO_SIN_CONEXION}
+		{TEXT_OFFLINE}
 	</div>
 {/if}

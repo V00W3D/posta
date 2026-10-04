@@ -15,19 +15,19 @@ export const classifyError = (status: number): ErrorCategory => {
 }
 
 /** Textos del papelito ya no clavado (404/401/403/410 comparten pantalla). */
-export const TEXTO_NO_DISPONIBLE = {
+export const TEXT_UNAVAILABLE = {
 	titular: 'ESTE PAPELITO YA NO ESTÁ CLAVADO',
 	texto: 'Puede que lo hayan borrado o que ya no puedas verlo.'
 } as const;
 
 /** Textos cuando algo se rompió del lado del servidor (500/503). */
-export const TEXTO_SERVIDOR = {
+export const TEXT_SERVER = {
 	titular: 'ALGO SE ROMPIÓ DE NUESTRO LADO',
 	texto: 'Probá de nuevo en un rato. Si sigue pasando, pasanos el código de abajo.'
 } as const;
 
 /** Textos de la pantalla de mantenimiento (volvemos en un rato). */
-export const TEXTO_MANTENIMIENTO = {
+export const TEXT_MAINTENANCE = {
 	titular: 'VOLVEMOS EN UN RATO',
 	texto: 'Estamos acomodando la ciudad. Probá de nuevo en unos minutos.'
 } as const;

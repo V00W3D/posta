@@ -18,7 +18,7 @@ export const SOMBRA = { largo: 32, alfa: 0.18 } as const;
 /** Ancho del marco de foto en la caja (px de mundo a zoom 1). */
 export const FOTO_MARCO = 44;
 /** Tamaño mínimo legible de texto en px; bajo esto no se dibuja texto. */
-export const TEXTO_MIN_PX = 9;
+export const TEXT_MIN_PX = 9;
 
 /** Nivel de detalle de la caja según zoom (DIS-05). */
 export type Lod = 'techo' | 'foto' | 'texto' | 'completa';
@@ -82,7 +82,7 @@ export const statusAlpha = (status: BoxStatus): number => {
 
 /** Texto efectivo en px; nunca dibujar bajo 9px. */
 export const legibleText = (pxBase: number, zoom: number): boolean => {
-	return pxBase * zoom >= TEXTO_MIN_PX;
+	return pxBase * zoom >= TEXT_MIN_PX;
 }
 
 /** Recorta nombre a 14 caracteres + … y atributo a 20. */

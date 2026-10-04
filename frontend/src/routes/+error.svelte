@@ -14,11 +14,11 @@ MAIN OPERATION: Clasifica el status y muestra el papelito o el error propio
 	import { page } from '$app/state';
 	import IlustracionVacio from '$lib/design-system/primitives/IlustracionVacio.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import ResourceUnavailable from '$lib/features/errores/ResourceUnavailable.svelte';
 	import {
 		classifyError,
 		extractRequestId,
-		TEXTO_NO_DISPONIBLE,
-		TEXTO_SERVIDOR
+		TEXT_SERVER
 	} from '$lib/features/errores/clasificar';
 
 	const status = $derived(page.status);
@@ -30,7 +30,7 @@ MAIN OPERATION: Clasifica el status y muestra el papelito o el error propio
 	// Propósito: el lector de pantalla anuncia el error al cargar.
 	// Falla si: el h1 no existe aún; efecto: queda sin anuncio inicial.
 	$effect(() => {
-		void category;
+		if (category !== 'servidor') return;
 		// Espera al próximo tick para que el h1 ya esté montado.
 		queueMicrotask(() => titular?.focus());
 	});
@@ -51,35 +51,16 @@ MAIN OPERATION: Clasifica el status y muestra el papelito o el error propio
 <main class="mx-auto flex max-w-xl flex-col items-center px-6 py-16 text-center">
 	<IlustracionVacio name="papelitos" />
 	{#if category === 'no-disponible'}
-		<h1
-			bind:this={titular}
-			tabindex="-1"
-			class="font-display text-display-lg mt-4 font-bold text-ink-900 outline-none"
-		>
-			{TEXTO_NO_DISPONIBLE.titular}
-		</h1>
-		<p class="mt-3 text-body text-ink-600">{TEXTO_NO_DISPONIBLE.texto}</p>
-		<div class="mt-8 flex flex-wrap justify-center gap-3">
-			<a
-				href="/mapa"
-				class="inline-flex items-center justify-center rounded-md bg-brand px-5 py-2.5 font-bold text-white shadow-sm"
-				>Ir al mapa</a
-			>
-			<a
-				href="/feed"
-				class="inline-flex items-center justify-center rounded-md border border-ink-300 bg-paper-raised px-5 py-2.5 font-medium text-ink-900"
-				>Ir al feed</a
-			>
-		</div>
+		<ResourceUnavailable />
 	{:else}
 		<h1
 			bind:this={titular}
 			tabindex="-1"
 			class="font-display text-display-lg mt-4 font-bold text-ink-900 outline-none"
 		>
-			{TEXTO_SERVIDOR.titular}
+			{TEXT_SERVER.titular}
 		</h1>
-		<p class="mt-3 text-body text-ink-600">{TEXTO_SERVIDOR.texto}</p>
+		<p class="mt-3 text-body text-ink-600">{TEXT_SERVER.texto}</p>
 		<div class="mt-8 flex flex-wrap justify-center gap-3">
 			<Button variant="brand" onclick={reintentar}>Reintentar</Button>
 			<a

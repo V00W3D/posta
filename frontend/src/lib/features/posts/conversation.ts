@@ -6,7 +6,7 @@
 import type { Detection, PostItem, PostMessage } from '$lib/domain/post';
 
 /** Texto exacto de la card cuando la posta está resuelta (CU-UI-44-01). */
-export const TEXTO_RESUELTA = 'Esta posta ya está resuelta';
+export const TEXT_RESOLVED = 'Esta posta ya está resuelta';
 
 /** Desde cuándo se muestra el contador del campo (card: "contador desde 800/1000"). */
 export const UMBRAL_CONTADOR = 800;

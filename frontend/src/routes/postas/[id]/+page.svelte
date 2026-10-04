@@ -24,6 +24,7 @@
 	import Masthead from '$lib/features/posts/Masthead.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
+	import ResourceUnavailable from '$lib/features/errores/ResourceUnavailable.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import PostDetails from '$lib/features/posts/PostDetails.svelte';
 	import PostChat from '$lib/features/posts/PostChat.svelte';
@@ -33,6 +34,7 @@
 	import { urlDeCompartir } from '$lib/features/posts/share';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { worldApi } from '$lib/features/world/api';
+	import { classifyError } from '$lib/features/errores/clasificar';
 
 	/** Id de la URL; la posta sale de GET /postas/:id (404 único: no existe, vencida o privada). */
 	let id = $derived(page.params.id ?? '');
@@ -43,6 +45,12 @@
 	let migas = $derived(post ? crumbsOf(post) : []);
 	let feedData = $derived(feed.getData());
 	let detailError = $derived(detail.getError());
+	// Propósito: 404/401/403/410 comparten la pantalla única UI-32 (sin oráculo).
+	let noDisponible = $derived(
+		detailError != null &&
+			!post &&
+			classifyError((detailError as { status?: number }).status ?? 0) === 'no-disponible'
+	);
 	let masAutor = $derived(post && feedData ? moreFromAuthor(feedData, post) : []);
 	let similares = $derived(post && feedData ? similarPosts(feedData, post) : []);
 
@@ -242,6 +250,9 @@
 <Masthead {fecha} />
 
 <main class="mx-auto max-w-7xl px-4 py-6">
+	{#if noDisponible && !detail.getLoading()}
+		<ResourceUnavailable />
+	{:else}
 	<EstadoVista
 		cargando={detail.getLoading()}
 		error={detailError && detailError.status !== 404 ? (detailError.message ?? ERRORES.carga) : null}
@@ -497,4 +508,5 @@
 		{/if}
 	{/if}
 	</EstadoVista>
+	{/if}
 </main>

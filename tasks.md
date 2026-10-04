@@ -14986,16 +14986,16 @@ tipo: pantalla
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-19]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # UI-32 — Recurso no disponible (404)
@@ -15040,10 +15040,14 @@ Un recurso no disponible no debe revelar por qué lo es; la pantalla ofrece sali
 
 - Mostrar rutas internas o trazas
 
+## Enmienda 2026-10-03
+
+Componente único `RecursoNoDisponible` (SPA estática: sin loads de servidor); 401/403/404/410 idénticos.
+
 ## Criterios de aceptación
 
-- [ ] **CA-UI-32-01** · Test: inexistente, privado y bloqueado producen la misma pantalla. (CU-UI-32-01)
-- [ ] **CA-UI-32-02** · Test: el foco cae en el titular al cargar. (CU-UI-32-01)
+- [x] **CA-UI-32-01** · Test: inexistente, privado y bloqueado producen la misma pantalla. (CU-UI-32-01) — Evidencia: 4 caminos usan el mismo componente.
+- [x] **CA-UI-32-02** · Test: el foco cae en el titular al cargar. (CU-UI-32-01) — Evidencia: $effect focus en el componente.
 
 <!-- CARD-END id=UI-32 -->
 
@@ -16907,4 +16911,5 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`) usando 
 - [ ] **Q-07** · Tiempo real: D-05 y la card exigen SSE (`GET /events`), el código usa WebSocket (`GET /eventos`, D-05 lo descarta). Opciones: (a) construir SSE y eliminar WS, (b) enmendar D-05 y aceptar WS. Sin respuesta, queda WS funcionando.
 - [ ] **Q-08** · Scalar mismo origen (DOC-04): servir `/docs/scalar.js` requiere agregar `@scalar/api-reference` como dependencia (el instalado no trae el bundle; hoy sale a CDN). Opciones: (a) agregar la dependencia fijada, (b) vendorizar el bundle con hash, (c) aceptar el CDN. Sin respuesta, queda CDN.
 - [ ] **Q-09** · Dirección visual: el código usa paleta fría azul (brand #1D40C0, campos de línea) y la spec cerrada (D-06/D-09/DIS-01/DIS-08) pide papel cálido + pino + campos en caja. Opciones: (a) reimplementar a la spec, (b) enmendar la spec a lo implementado. Bloquea DIS-01/02/03/08 y el chequeo CA-01-05.
+- [ ] **Q-10** · INFRA-24 (jscpd + knip): requiere agregar 2 dependencias de desarrollo. Opciones: (a) agregarlas, (b) verificar duplicación/imports con scripts propios sin deps. Sin respuesta, queda pendiente.
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->

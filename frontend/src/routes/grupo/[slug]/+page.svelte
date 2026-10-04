@@ -14,12 +14,14 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { worldApi } from '$lib/features/world/api';
+	import { classifyError } from '$lib/features/errores/clasificar';
 	import type { Post } from '$lib/domain/post';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Menu from '$lib/design-system/primitives/Menu.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
+	import ResourceUnavailable from '$lib/features/errores/ResourceUnavailable.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import PostForm from '$lib/features/posts/PostForm.svelte';
@@ -90,8 +92,9 @@
 			void loadPosts();
 		} catch (e) {
 			group = null;
-			if (e instanceof Error && 'status' in e && (e as { status: number }).status === 404)
-				noExiste = true;
+			const status = e instanceof Error && 'status' in e ? (e as { status: number }).status : 0;
+			// Propósito: 404/401/403/410 comparten la pantalla única UI-32 (sin oráculo).
+			if (classifyError(status) === 'no-disponible') noExiste = true;
 			else falloRed = true;
 		} finally {
 			loading = false;
@@ -237,10 +240,13 @@
 		</div>
 	</main>
 {:else}
+	{#if noExiste}
+		<ResourceUnavailable />
+	{:else}
 	<EstadoVista
 		cargando={false}
 		error={falloRed ? caida('cargar el grupo. Revisá tu conexión y probá de nuevo.') : null}
-		vacio={noExiste || !group}
+		vacio={!group}
 		titleVacio="Acá no hay ningún grupo"
 		textVacio="Puede que lo hayan dado de baja o que esté mal escrito. Revisá el nombre o recorré el mapa."
 		etiquetaActionVacio="Recorrer el mapa"
@@ -750,6 +756,7 @@
 			</main>
 		{/if}
 	</EstadoVista>
+	{/if}
 {/if}
 
 <!-- Publicar como grupo: formulario modal con el grupo fijo. -->

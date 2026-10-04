@@ -11,6 +11,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { worldApi, type Attribute, type Parcela, type PerfilPublico } from '$lib/features/world/api';
+	import { classifyError } from '$lib/features/errores/clasificar';
 	import type { Post } from '$lib/domain/post';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import EmpresaBadge from '$lib/features/world/BusinessBadge.svelte';
@@ -21,6 +22,7 @@
 	import RedModal from '$lib/features/world/RedModal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
+	import ResourceUnavailable from '$lib/features/errores/ResourceUnavailable.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
 	import BloquearModal from '$lib/features/ventanas/BloquearModal.svelte';
@@ -75,7 +77,9 @@
 			void cargarCaja();
 		} catch (e) {
 			perfil = null;
-			if (e instanceof Error && 'status' in e && (e as { status: number }).status === 404) noExiste = true;
+			const status = e instanceof Error && 'status' in e ? (e as { status: number }).status : 0;
+			// Propósito: 404/401/403/410 comparten la pantalla única UI-32 (sin oráculo).
+			if (classifyError(status) === 'no-disponible') noExiste = true;
 			else falloRed = true;
 		} finally {
 			loading = false;
@@ -193,10 +197,13 @@
 		</div>
 	</main>
 {:else}
+	{#if noExiste}
+		<ResourceUnavailable />
+	{:else}
 	<EstadoVista
 		cargando={false}
 		error={falloRed ? caida('cargar el perfil. Revisá tu conexión y probá de nuevo.') : null}
-		vacio={noExiste || !perfil}
+		vacio={!perfil}
 		titleVacio="Acá no hay ninguna casa"
 		textVacio="Nadie publica con ese nombre en la ciudad. Revisá cómo está escrito o recorré el mapa para conocer a la gente."
 		etiquetaActionVacio="Recorrer el mapa"
@@ -457,4 +464,5 @@
 			</main>
 		{/if}
 	</EstadoVista>
+	{/if}
 {/if}
