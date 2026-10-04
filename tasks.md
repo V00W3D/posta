@@ -9272,11 +9272,11 @@ tipo: prueba
 alcance: TFI
 horas: 1
 depende_de: [INFRA-08]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
+doing: 2026-10-03
 done:
 cierre:
 commit:
@@ -9321,12 +9321,16 @@ Varias reglas del producto (la lupa centrada, el mapa sin scroll, el precio que 
 
 - Depender de la red externa · esperas fijas (`waitForTimeout`) · compartir estado entre pruebas
 
+## Enmienda 2026-10-03
+
+Solo existe smoke ad-hoc (playwright-core); falta suite @playwright/test + config + CI. Ver Q-12.
+
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-19-01** · Test: la suite arranca el backend con una base aislada y la elimina al terminar. (CU-INFRA-19-01)
-- [ ] **CA-INFRA-19-02** · Test: los helpers `expectNoHorizontalScroll` y `expectNoOverlap` fallan ante un caso construido a propósito. (CU-INFRA-19-01)
-- [ ] **CA-INFRA-19-03** · Un fallo deja captura, video y traza como artefactos del pipeline. (CU-INFRA-19-01)
-- [ ] **CA-INFRA-19-04** · `bun run ci` ejecuta `bun run e2e` con Chromium. (CU-INFRA-19-01)
+- [ ] **CA-INFRA-19-01** · Test: la suite arranca el backend con una base aislada y la elimina al terminar. (CU-INFRA-19-01) — Bloqueado Q-12.
+- [ ] **CA-INFRA-19-02** · Test: los helpers `expectNoHorizontalScroll` y `expectNoOverlap` fallan ante un caso construido a propósito. (CU-INFRA-19-01) — Bloqueado Q-12.
+- [ ] **CA-INFRA-19-03** · Un fallo deja captura, video y traza como artefactos del pipeline. (CU-INFRA-19-01) — Bloqueado Q-12.
+- [ ] **CA-INFRA-19-04** · `bun run ci` ejecuta `bun run e2e` con Chromium. (CU-INFRA-19-01) — Bloqueado Q-12.
 
 <!-- CARD-END id=INFRA-19 -->
 
@@ -16957,4 +16961,5 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`) usando 
 - [ ] **Q-09** · Dirección visual: el código usa paleta fría azul (brand #1D40C0, campos de línea) y la spec cerrada (D-06/D-09/DIS-01/DIS-08) pide papel cálido + pino + campos en caja. Opciones: (a) reimplementar a la spec, (b) enmendar la spec a lo implementado. Bloquea DIS-01/02/03/08 y el chequeo CA-01-05.
 - [ ] **Q-10** · INFRA-24 (jscpd + knip): requiere agregar 2 dependencias de desarrollo. Opciones: (a) agregarlas, (b) verificar duplicación/imports con scripts propios sin deps. Sin respuesta, queda pendiente.
 - [ ] **Q-11** · Video promo (PROMO-08): crear `promo/` requiere agregar react, react-dom, remotion y playwright. Opciones: (a) agregarlas y construir el paquete, (b) posponer toda la épica PROMO. Sin respuesta, queda pendiente.
+- [ ] **Q-12** · Suite e2e (INFRA-19): requiere agregar `@playwright/test` + config + specs + CI. Opciones: (a) agregarla y construirla, (b) seguir solo con el smoke actual. Sin respuesta, queda pendiente (bloquea INFRA-20/21/22).
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->
