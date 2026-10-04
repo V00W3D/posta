@@ -10389,16 +10389,16 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-01, DIS-02, DIS-05]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-07 — Botón
@@ -10417,7 +10417,7 @@ El botón es el control más repetido; tenerlo en un solo componente garantiza q
 
 ## Anatomía
 
-- Alturas 32, 40 y 48; radio `md`; padding lateral 16 (12 en 32); texto `small` 14 en 32 y `body` 16 en 40/48, peso 600; icono de 16 px a 8 px del texto; área táctil mínima 44 × 44 aunque el dibujo sea menor.
+- Alturas 32, 40 y 48; rectangular (RV-17); padding lateral 16 (12 en 32); texto `small` 14 en 32 y `body` 16 en 40/48, peso 600; icono de 16 px a 8 px del texto; área táctil mínima 44 × 44 aunque el dibujo sea menor; `cursor-pointer` siempre (RV-20).
 - Estados: reposo; hover (`brand-hover` / `ink-100` según variante); active (`brand-active`, baja 1 px); foco visible (anillo de 2 px `brand` con 2 px de separación, solo con teclado); deshabilitado (`disabled-bg #E4DFD3`, `disabled-ink #8A8376`, sin sombra, `cursor: not-allowed`); cargando (spinner de 16 px en lugar del icono, texto conservado, ancho fijo, `aria-busy`).
 
 ## Historias de usuario
@@ -10458,6 +10458,7 @@ Referencia en `/_diseno` (no `/_design`); hover oscurece un paso (sin brightness
 - [x] **CA-DIS-07-01** · Test: todas las variantes y estados en la página de referencia `/_design`. (CU-DIS-07-01) — Evidencia: 5 variantes + 3 tamaños + estados.
 - [x] **CA-DIS-07-02** · Test: el botón cargando conserva su ancho y rechaza un segundo clic. (CU-DIS-07-01) — Evidencia: slot w-4 fijo + disabled.
 - [x] **CA-DIS-07-03** · Test: el foco visible aparece con teclado y no con el mouse. (CU-DIS-07-01) — Evidencia: focus-visible + anillo global.
+- [x] **CA-DIS-07-04** · Test: botón rectangular con `cursor-pointer` (RV-17/RV-20). (CU-DIS-07-01) — Evidencia: base sin radio + cursor-pointer + captura _diseno.
 
 <!-- CARD-END id=DIS-07 -->
 

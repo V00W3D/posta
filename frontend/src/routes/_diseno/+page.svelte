@@ -185,7 +185,7 @@
 		<div class="mt-3 border border-ink-200 p-4">
 			<Tarjeta>
 				<p class="font-bold text-ink-900">Tarjeta simple</p>
-				<p class="text-body text-ink-600">paper-raised, hairline, radio md, 16/20.</p>
+				<p class="text-body text-ink-600">paper-raised, hairline, rectangular, 16/20.</p>
 			</Tarjeta>
 		</div>
 
