@@ -36,7 +36,7 @@ export type Category = {
 };
 
 /** Clase de item estructurado del detalle de la posta. */
-export type PostItemKind = 'attribute' | 'url' | 'image' | 'date' | 'location';
+export type PostItemKind = 'attribute' | 'url' | 'image' | 'date';
 
 /** Un item estructurado del detalle (GET /postas/:id → `items`). */
 export type PostItem = {
@@ -99,7 +99,7 @@ export type Post = {
 
 /** Un renglón de la plantilla de una categoría (GET /plantillas/:categoria). */
 export type TemplateItem = {
-	/** Kind: location, date, url, image o attribute. */
+	/** Kind: date, url, image o attribute. */
 	kind: string;
 	/** Clave de negocio del renglón (ej. `precio`). */
 	key: string;

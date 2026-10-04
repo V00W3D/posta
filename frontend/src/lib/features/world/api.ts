@@ -71,7 +71,6 @@ export const worldApi = {
 		limit = 20,
 		offset = 0,
 		filters?: {
-			zona?: string;
 			categoria?: string;
 			q?: string;
 			autor?: string;
@@ -163,13 +162,12 @@ export const worldApi = {
 	valoresMapa: (key: string): Promise<Array<{ valor: string; terrenos: number }>> =>
 		http.get<Array<{ valor: string; terrenos: number }>>('/mapa/valores', { query: { clave: key } }),
 
-	/** Búsqueda del mapa agrupada por caja (q, clave, valor, categoria, zona). */
+	/** Búsqueda del mapa agrupada por caja (q, clave, valor, categoria). */
 	buscarMapa: (filters: {
 		q?: string;
 		clave?: string;
 		valor?: string;
 		categoria?: string;
-		zona?: string;
 		limit?: number;
 		offset?: number;
 	}): Promise<BusquedaMapa> => http.get<BusquedaMapa>('/mapa/buscar', { query: { limit: 20, ...filters } }),

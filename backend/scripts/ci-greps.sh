@@ -51,3 +51,6 @@ test -z "$(grep -rn --include='*.ts' '\.from(posts)' backend/src 2>/dev/null | g
 # escribe con process.stdout/stderr; los scripts/*.ts (checkers CLI) sí
 # pueden loguear a consola. Se excluyen comentarios y ejemplos JSDoc.
 test -z "$(grep -rn --include='*.ts' --include='*.svelte' -E 'console\.(log|error|warn|info|debug|trace)' backend/src frontend/src shared/src 2>/dev/null | grep -v '\.test\.' | grep -vE ':[0-9]+:\s*(\*|//)' || true)"
+# DIS-05/RV-01: cero emojis y pictogramas Unicode en el frontend.
+# Se excluyen comentarios y JSDoc (documentan el porqué, no renderizan).
+test -z "$(grep -rn --include='*.ts' --include='*.svelte' -P '[✓✕⋯▾↑←→‹›＋\x{1F1E6}-\x{1F1FF}\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}]' frontend/src 2>/dev/null | grep -vE ':[0-9]+:\s*(\*|//|/\*\*|<!--)' || true)"

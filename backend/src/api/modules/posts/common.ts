@@ -11,7 +11,7 @@ import { createHmac } from 'node:crypto';
 import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
-import { LatSchema, LngSchema, PhotoUrlSchema, CURRENCIES, POST_LIMITS, MESSAGE_LIMITS, fieldError, REPORT_STATUS, REPORT_REASON, REPORT_OBJECT, REPORT_LIMITS, RESPONSE_TYPES, VERBS_BY_CATEGORY, VERB_LABELS, isResponseType, isCategoryVerb, verbsOf, isResponseAmount, type ResponseType, type ReportStatus, type ReportReason, type ReportObject } from 'posta-shared';
+import { PhotoUrlSchema, CURRENCIES, POST_LIMITS, MESSAGE_LIMITS, fieldError, REPORT_STATUS, REPORT_REASON, REPORT_OBJECT, REPORT_LIMITS, RESPONSE_TYPES, VERBS_BY_CATEGORY, VERB_LABELS, isResponseType, isCategoryVerb, verbsOf, isResponseAmount, type ResponseType, type ReportStatus, type ReportReason, type ReportObject } from 'posta-shared';
 import { categories, groups, templates, postInteractions, postItems, postMessages, postViews, posts, reports, roles, userAttributes, users, type InteractionType } from '../../../schema.ts';
 import { validateBody, editWithDeadline, deleteOwn } from '../social/common.ts';
 export { RESPONSE_TYPES, VERBS_BY_CATEGORY, VERB_LABELS, isResponseType, isCategoryVerb, verbsOf, isResponseAmount } from 'posta-shared';
@@ -583,11 +583,11 @@ export const postJson = (r: PostRow, items: unknown[] = []): Record<string, unkn
 	};
 }
 
-const ITEM_KINDS = ['location', 'date', 'url', 'image', 'attribute'];
+const ITEM_KINDS = ['date', 'url', 'image', 'attribute'];
 
 // Falla 400 con el campo puntual (items[i].data.campo) para que el
-// formulario marque el renglón exacto. Usa los esquemas compartidos
-// (FUND-02): Lat/Lng/FotoUrl de posta-shared, no rangos a mano.
+// formulario marque el renglón exacto. Usa el esquema compartido
+// (FUND-02): FotoUrl de posta-shared, no rangos a mano.
 const campo = (i: number, sub: string, motivo: string): never => {
 	throw new HTTPException(400, {
 		message: 'Datos inválidos: ' + `items[${i}].data.${sub}: ${ motivo}`,
@@ -643,11 +643,6 @@ export const validateItems = (
 				if (!(CURRENCIES as readonly string[]).includes(val))
 					campo(i, 'value', `la moneda vale ${(CURRENCIES as readonly string[]).join(', ')}`);
 			}
-		} else if (it.kind === 'location') {
-			if (typeof d['lat'] !== 'number' || !v.safeParse(LatSchema, d['lat']).success)
-				campo(i, 'lat', 'lat fuera de rango');
-			if (typeof d['lng'] !== 'number' || !v.safeParse(LngSchema, d['lng']).success)
-				campo(i, 'lng', 'lng fuera de rango');
 		} else if (it.kind === 'date') {
 			if (typeof d['start'] !== 'string' || !d['start'].trim())
 				campo(i, 'start', 'fecha de inicio requerida');

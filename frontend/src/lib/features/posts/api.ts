@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Solo mapear endpoint → función tipada. Base URL, auth,
 //                  errores y unwrap de `{data}` viven en lib/core/http.ts.
 //                  Los tipos viven en lib/domain/post.ts.
-// MAIN OPERATION: postasApi, categoriasApi, zonaApi.
+// MAIN OPERATION: postasApi, categoriasApi.
 
 import { http } from '$lib/core/http';
 import { cabezaIdempotencia } from '$lib/features/posts/idempotencia';
@@ -12,8 +12,6 @@ import type {
 	PostInput,
 	Category,
 	Template,
-	VerifyZoneResult,
-	Zone,
 	PostMessage,
 	CreateMessageOutput
 } from '$lib/domain/post';
@@ -106,29 +104,4 @@ export const plantillasApi = {
 	/** Esquema de la categoría (404 si no tiene plantilla → texto libre). */
 	byCategory: (category: string): Promise<Template> =>
 		http.get<Template>(`/plantillas/${category}`)
-};
-
-/** Catálogo de zonas: `code` es la clave corta que viaja en Posta.zone. */
-export const zonasApi = {
-	listar: (): Promise<Zone[]> => http.get<Zone[]>('/zonas')
-};
-
-/**
- * Verifica si un punto (lat, lng) cae dentro de una zona publicada.
- *
- * @param lat - Latitud del punto (-90 a 90).
- * @param lng - Longitud del punto (-180 a 180).
- * @param signal - AbortSignal opcional (cancela verificaciones viejas).
- * @returns Resultado con `{ dentro, zona }`.
- *
- * @example
- * ```ts
- * const r = await zonaApi.verificar(-26.8308, -65.2053);
- * if (r.dentro) console.log(`Dentro de: ${r.zona}`);
- * ```
- */
-/** Símbolo exportado `zonaApi`. */
-export const zonaApi = {
-	verificar: (lat: number, lng: number, signal?: AbortSignal): Promise<VerifyZoneResult> =>
-		http.get<VerifyZoneResult>('/zona/verificar', { query: { lat, lng }, signal })
 };

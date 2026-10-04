@@ -28,7 +28,7 @@ export type ResolutionRule = (typeof RULES)[number]['value'];
 
 /** Regla por defecto al abrir el form. */
 export const DEFAULT_RULE: ResolutionRule = 'expira';
-/** Slug de la categoría de venta (única con foto+zona obligatorias). */
+/** Slug de la categoría de venta (única con foto obligatoria). */
 export const SALE_SLUG = 'venta_oferta';
 
 /** Monedas aceptadas para la venta (renglón `moneda` de la plantilla). */
@@ -70,16 +70,13 @@ export const esVenta = (categoria: string): boolean => {
 
 /**
  * Valida el endurecido de venta (espejo del 400 del backend): foto
- * obligatoria, zona escrita o punto con coords, y renglones precio+moneda
- * con moneda del catálogo. Mensaje o null.
+ * obligatoria y renglones precio+moneda con moneda del catálogo.
+ * Mensaje o null.
  */
 /** Símbolo exportado `validarVenta`. */
 export const validarVenta = (s: PostFormState): string | null => {
 	if (!esVenta(s.categoria)) return null;
 	if (!(s.foto ?? '').trim()) return 'La venta pide foto: pegá la URL de la imagen';
-	const zona = s.zona.trim();
-	const conPunto = s.lat !== null && s.lng !== null;
-	if (!zona && !conPunto) return 'La venta pide zona escrita o punto en el mapa';
 	const precio = (s.extras['precio'] ?? '').trim();
 	if (!precio) return 'La venta pide precio: escribí cuánto pedís';
 	const n = Number(precio.replace(/\./g, '').replace(',', '.'));
@@ -103,7 +100,7 @@ export type Category = {
 };
 
 /** Kinds de item estructurado que trae el detalle de una posta. */
-export type PostItemKind = 'attribute' | 'url' | 'image' | 'date' | 'location';
+export type PostItemKind = 'attribute' | 'url' | 'image' | 'date';
 
 /** Un item estructurado del detalle (GET /postas/:id → `items`). */
 export type PostItem = {
@@ -246,9 +243,6 @@ export type Post = {
 	tag: string | null;
 	/** URL de foto (http/https) o null si la posta no trae imagen. */
 	foto: string | null;
-	lat: number | null;
-	lng: number | null;
-	zone: string | null;
 	regla_resolucion: ResolutionRule;
 	resolved: boolean;
 	created_at: string;
@@ -288,7 +282,7 @@ export type Post = {
 	disponible?: boolean;
 	/** Lugar declarado (ej. "Perdido en") o null. */
 	lugar?: string | null;
-	/** Dónde vive el autor (texto) o null. Nunca mostrar `zone`. */
+	/** Dónde vive el autor (texto) o null. */
 	author_vive_en?: string | null;
 	/** Conteos por tipo de adhesión. */
 	adhesiones?: Record<string, number>;
@@ -302,7 +296,7 @@ export type Post = {
 
 /** Un renglón de la plantilla de una categoría (GET /plantillas/:categoria). */
 export type TemplateItem = {
-	/** Kind: location, date, url, image o attribute. */
+	/** Kind: date, url, image o attribute. */
 	kind: string;
 	/** Clave de negocio del renglón (ej. `precio`). */
 	key: string;
@@ -327,14 +321,6 @@ export type PostItemInput = {
 	data: Record<string, unknown>;
 };
 
-/** Zone del catálogo de GET /zonas: `code` es la clave corta de negocio. */
-export type Zone = {
-	code: string;
-	name: string;
-	/** País ISO-2 de la zona (ej. `AR`). */
-	country: string;
-};
-
 /** Payload de alta/edición de posta: sale de `toPostInput`, nunca se arma a mano. */
 export type PostInput = {
 	/** Slug de categoría del catálogo de /categorias. */
@@ -344,9 +330,6 @@ export type PostInput = {
 	tag?: string;
 	/** URL de foto (http/https); el backend valida con validator::url. */
 	foto?: string;
-	zone?: string;
-	lat?: number;
-	lng?: number;
 	regla_resolucion?: ResolutionRule;
 	items?: PostItemInput[];
 	/** Nivel PRIV-03 (se omite si es `publica`, el default del backend). */
@@ -366,9 +349,6 @@ export type PostFormState = {
 	cuerpo: string;
 	etiqueta: string;
 	foto?: string;
-	zona: string;
-	lat: number | null;
-	lng: number | null;
 	regla: ResolutionRule;
 	/** Nivel PRIV-03 elegido en el paso 4 (`publica` por defecto). */
 	visibilidad?: string;
@@ -383,8 +363,8 @@ export type PostFormState = {
 };
 
 /**
- * Mapea el estado del form al payload de API: trimmea y omite vacíos,
- * solo manda lat/lng si van juntos. Puro y testeable.
+ * Mapea el estado del form al payload de API: trimmea y omite vacíos.
+ * Puro y testeable.
  *
  * @param s - Estado crudo del form.
  * @param esquema - Renglones de la plantilla vigente (para armar `items`).
@@ -402,12 +382,6 @@ export const toPostInput = (s: PostFormState, esquema: TemplateItem[] = []): Pos
 	if (etiqueta) input.tag = etiqueta;
 	const foto = (s.foto ?? '').trim();
 	if (foto) input.foto = foto;
-	const zona = s.zona.trim();
-	if (zona) input.zone = zona;
-	if (s.lat !== null && s.lng !== null) {
-		input.lat = s.lat;
-		input.lng = s.lng;
-	}
 	const groupSlug = (s.grupo_slug ?? '').trim();
 	if (groupSlug) (input as unknown as Record<string, unknown>).grupo_slug = groupSlug;
 	const visibilidad = (s.visibilidad ?? '').trim();
@@ -421,24 +395,13 @@ export const toPostInput = (s: PostFormState, esquema: TemplateItem[] = []): Pos
 
 /**
  * Arma los `items[]` del alta desde la plantilla y los extras del form:
- * attribute → `{key, value}`, url/image → `{key, url}`, date → `{key, start}`,
- * location → `{key, lat, lng}` del punto elegido en el mapa. Omite renglones
- * vacíos (el `required` se valida en el form y en el backend).
+ * attribute → `{key, value}`, url/image → `{key, url}`, date → `{key, start}`.
+ * Omite renglones vacíos (el `required` se valida en el form y en el backend).
  */
 /** Símbolo exportado `armarItems`. */
 export const armarItems = (s: PostFormState, esquema: TemplateItem[]): PostItemInput[] => {
 	const items: PostItemInput[] = [];
 	for (const r of esquema) {
-		if (r.kind === 'location') {
-			if (s.lat !== null && s.lng !== null) {
-				items.push({
-					kind: 'location',
-					label: r.label_es,
-					data: { key: r.key, lat: s.lat, lng: s.lng }
-				});
-			}
-			continue;
-		}
 		const valor = (s.extras[r.key] ?? '').trim();
 		if (!valor) continue;
 		if (r.kind === 'attribute') {
@@ -458,26 +421,10 @@ export const armarItems = (s: PostFormState, esquema: TemplateItem[]): PostItemI
  */
 export const validarPlantilla = (s: PostFormState, esquema: TemplateItem[]): string | null => {
 	for (const r of esquema.filter((x) => x.required)) {
-		if (r.kind === 'location') {
-			if (s.lat === null || s.lng === null) return `falta item ${r.kind} (${r.key})`;
-			continue;
-		}
 		if (!(s.extras[r.key] ?? '').trim()) return `falta item ${r.kind} (${r.key})`;
 	}
 	return null;
 }
-
-/** Resultado de verificación de zona para un punto geográfico. */
-export type VerifyZoneResult = {
-	/** `true` si el punto cae dentro de una zona publicada. */
-	dentro: boolean;
-	/** Nombre de la zona que contiene el punto, o `null` si está fuera. */
-	zona: string | null;
-	/** Code corto de la zona, o `null` si está fuera. */
-	code?: string | null;
-	/** País ISO-2 de la zona, o `null` si está fuera. */
-	country?: string | null;
-};
 
 /** Mensaje del chat tal como lo devuelve GET /postas/:id/mensajes. */
 export type PostMessage = {

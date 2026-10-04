@@ -1,7 +1,7 @@
 <!--
   @component FilaRed
   @description Fila de la lista de red: avatar 40 con insignia, name,
-  @usuario y bio de una línea; botón de vínculo y menú ⋯ (cercano,
+  @usuario y bio de una línea; botón de vínculo y menú [icono: Ellipsis] (cercano,
   silenciar, bloquear).
 -->
 <script lang="ts">

@@ -51,7 +51,7 @@ export const MESSAGE_CONTEXT = ['chat', 'encuentro', 'sistema'] as const;
 export type MessageContext = (typeof MESSAGE_CONTEXT)[number];
 
 /** Contrato a futuro: tipo de objeto en los items estructurados de una posta. */
-export const OBJECT_TYPE = ['attribute', 'url', 'image', 'date', 'location'] as const;
+export const OBJECT_TYPE = ['attribute', 'url', 'image', 'date'] as const;
 export type ObjectType = (typeof OBJECT_TYPE)[number];
 
 /** Contrato a futuro: tipos de notificación (SOC-06). */

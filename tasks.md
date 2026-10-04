@@ -10122,16 +10122,16 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: []
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-05 — Iconos y prohibición de emojis
@@ -10180,10 +10180,14 @@ Prefiere el icono a la palabra cuando su significado es universal y estable (bus
 
 - Emojis, `✓ ✕ ⋯ ▾ ↑ ← → ‹ › ＋` o cualquier carácter que haga de icono · otra librería de iconos · mezclar grosores de trazo
 
+## Enmienda 2026-10-03
+
+Puerta única `Icon.svelte` (trazo 1.75); ci-greps prohíbe emojis/pictogramas (FlagPais/ZoneBadge eliminados por emoji+zona).
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-05-01** · Un test recorre `frontend/src` y falla ante `\p{Extended_Pictographic}` o cualquiera de esos caracteres fuera de comentarios. (CU-DIS-05-02)
-- [ ] **CA-DIS-05-02** · Todo botón que solo tiene icono tiene `aria-label`. (CU-DIS-05-01)
+- [x] **CA-DIS-05-01** · Un test recorre `frontend/src` y falla ante `\p{Extended_Pictographic}` o cualquiera de esos caracteres fuera de comentarios. (CU-DIS-05-02) — Evidencia: check ci-greps verde + 4 ⋯ en comentarios reemplazados.
+- [x] **CA-DIS-05-02** · Todo botón que solo tiene icono tiene `aria-label`. (CU-DIS-05-01) — Evidencia: barrido, todos con aria-label.
 
 <!-- CARD-END id=DIS-05 -->
 

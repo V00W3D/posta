@@ -36,7 +36,6 @@
 	import {
 		validateTitulo,
 		validateCuerpo,
-		validateCoords,
 		validateFoto
 	} from '$lib/utils/validation';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -82,9 +81,6 @@
 	let body = $state('');
 	let label = $state('');
 	let photo = $state('');
-	let zone = $state('');
-	let lat = $state<number | null>(null);
-	let lng = $state<number | null>(null);
 	let regla: ResolutionRule = $state(DEFAULT_RULE);
 	let groupSlug = $state('');
 	let visibilidad: VisibilidadPosta = $state('publica');
@@ -98,10 +94,6 @@
 	// Template de la categoría elegida (campos extra del alta).
 	let esquema: TemplateItem[] = $state([]);
 	let extras: Record<string, string> = $state({});
-	// Estado de verificación del punto (lo expone LocationPicker).
-	// Sin punto (lat/lng null) se puede publicar: la ubicación es opcional.
-	// Solo se bloquea un punto verificado como fuera del área o con error.
-	let zoneStatus: 'idle' | 'loading' | 'inside' | 'outside' | 'error' = $state('idle');
 
 	// Propósito: cargar el catálogo fuera de la fase de render; al llegar,
 	// fijar la categoría initial y traer su plantilla. Todo explícito
@@ -117,7 +109,6 @@
 			cuerpo: body,
 			etiqueta: label,
 			foto: photo,
-			zona: zone,
 			groupSlug
 		});
 		onSaved?.(snap.guardadoEn);
@@ -134,7 +125,6 @@
 				body = b.cuerpo;
 				label = b.etiqueta;
 				photo = b.foto;
-				zone = b.zona;
 				groupSlug = b.groupSlug;
 			}
 		}
@@ -165,9 +155,6 @@
 		body = p.cuerpo ?? '';
 		label = p.tag ?? '';
 		photo = p.foto ?? '';
-		zone = p.zone ?? '';
-		lat = p.lat;
-		lng = p.lng;
 		regla = p.regla_resolucion;
 		groupSlug = p.grupo_slug ?? '';
 		visibilidad = (p.visibilidad as VisibilidadPosta) ?? 'publica';
@@ -196,10 +183,7 @@
 			body.trim() !== '' ||
 			label.trim() !== '' ||
 			photo.trim() !== '' ||
-			zone.trim() !== '' ||
-			groupSlug.trim() !== '' ||
-			lat !== null ||
-			lng !== null;
+			groupSlug.trim() !== '';
 		onModified?.(sucio);
 		if (!onChange && !borradorKey) return;
 		const view: Post = {
@@ -211,9 +195,6 @@
 			cuerpo: body,
 			tag: label || null,
 			foto: photo.trim() || (extras.foto ?? '').trim() || null,
-			lat,
-			lng,
-			zone: zone || null,
 			regla_resolucion: regla,
 			resolved: false,
 			created_at: initial?.created_at ?? new Date().toISOString(),
@@ -223,8 +204,7 @@
 			items: [],
 			estilo: { borde, intensidad, textura, fuente, tinta },
 			visibilidad,
-			precio: (extras.precio ?? '').trim() || null,
-			lugar: zone || null
+			precio: (extras.precio ?? '').trim() || null
 		};
 		if (primerCambio) {
 			primerCambio = false;
@@ -235,7 +215,6 @@
 				cuerpo: body,
 				etiqueta: label,
 				foto: photo,
-				zona: zone,
 				groupSlug
 			});
 			onSaved?.(snap.guardadoEn);
@@ -328,8 +307,7 @@
 		const invalido =
 			validateTitulo(title) ??
 			validateCuerpo(body) ??
-			validateFoto(photo) ??
-			validateCoords(lat, lng);
+			validateFoto(photo);
 		if (invalido) {
 			falla(invalido);
 			return;
@@ -340,9 +318,6 @@
 			cuerpo: body,
 			etiqueta: label,
 			foto: photo,
-			zona: zone,
-			lat,
-			lng,
 			regla,
 			grupo_slug: groupSlug.trim(),
 			visibilidad,
@@ -365,20 +340,7 @@
 			falla(faltaVisibilidad);
 			return;
 		}
-		// Ubicación opcional: solo un punto fuera del área o sin verificar bloquea.
-		if (lat !== null && lng !== null && zoneStatus === 'outside') {
-			falla(
-				'Ese punto está fuera del área verificada: elegí otro o limpiá la ubicación'
-			);
-			return;
-		}
-		if (lat !== null && lng !== null && (zoneStatus === 'error' || zoneStatus === 'loading')) {
-			falla(
-				'Todavía no se verificó la ubicación: esperá un momento o limpiá la ubicación'
-			);
-			return;
-		}
-		// Tag/zona sin máximos en ninguna fuente: no se inventan.
+		// Tag sin máximo en ninguna fuente: no se inventa.
 		publishAction.run(status, (keyIntento ??= nuevaKey()));
 	}
 </script>
@@ -390,7 +352,6 @@
 		bind:body={body}
 		bind:label
 		bind:photo={photo}
-		bind:zone={zone}
 		bind:groupSlug
 		bind:flexPrecio
 		bind:extras
@@ -401,9 +362,6 @@
 	/>
 
 	<PostFormStyle
-		bind:lat
-		bind:lng
-		bind:zoneStatus
 		bind:regla
 		bind:borde
 		bind:textura

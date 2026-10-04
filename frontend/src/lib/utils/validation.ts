@@ -60,24 +60,6 @@ export const validateCuerpo = (cuerpo: string | undefined): string | null => {
 }
 
 /**
- * Valida que una coordenada geográfica esté en rango válido.
- *
- * @param lat - Latitud (-90 a 90).
- * @param lng - Longitud (-180 a 180).
- * @returns `null` si es válido, string de error si no lo es.
- */
-/** Símbolo exportado `validateCoords`. */
-export const validateCoords = (lat: number | null, lng: number | null): string | null => {
-	if (lat === null && lng === null) return null;
-	if (lat === null || lng === null) return 'Latitud y longitud deben ir juntas';
-	const { min: latMin, max: latMax } = POST_LIMITS.lat;
-	const { min: lngMin, max: lngMax } = POST_LIMITS.lng;
-	if (lat < latMin || lat > latMax) return `Latitud fuera de rango (${latMin} a ${latMax})`;
-	if (lng < lngMin || lng > lngMax) return `Longitud fuera de rango (${lngMin} a ${lngMax})`;
-	return null;
-}
-
-/**
  * Valida el nombre de usuario con el esquema compartido (3 a 30, mismo
  * mensaje que la API): `null` si es válido, string de error si no.
  *

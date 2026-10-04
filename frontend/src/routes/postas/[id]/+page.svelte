@@ -6,7 +6,7 @@
 	 *              BI vacía / BC más del autor / BD parecidas. Celular en una
 	 *              columna con barra de acciones pegajosa y campo sobre la nav.
 	 */
-	import { onMount, onDestroy, tick } from 'svelte';
+	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { createResource } from '$lib/core/async.svelte';
@@ -20,7 +20,6 @@
 	import { ERRORES, caida } from '$lib/voz/messages';
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
 	import { categorias } from '$lib/stores/categories.svelte';
-	import { cargarLeaflet, iconoMarcador } from '$lib/features/map/leaflet';
 	import { fechaPortada, formatoFechaSeguro } from '$lib/utils/format';
 	import Masthead from '$lib/features/posts/Masthead.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -84,28 +83,20 @@
 		return () => document.removeEventListener('keydown', alTecla);
 	});
 
-	let mapEl: HTMLDivElement | null = $state(null);
-	let map: { remove: () => void } | null = null;
-
 	const fecha = fechaPortada();
 
 	onMount(() => {
 		categorias.load();
-		void detail.reload().then(() => void mountMap());
+		void detail.reload();
 		void feed.reload();
 	});
 
-	// Propósito: si el id cambia sin remontar (navegación cliente), recarga
-	// datos y remonta el mapa con cleanup del anterior.
+	// Propósito: si el id cambia sin remontar (navegación cliente), recarga datos.
 	$effect(() => {
 		const current = id;
 		if (!current) return;
-		map?.remove();
-		map = null;
-		void detail.reload().then(() => void mountMap());
+		void detail.reload();
 	});
-
-	onDestroy(() => map?.remove());
 
 	// Propósito: exige sesión para actuar; sin sesión va a /login con redirect.
 	const requireSession = async (): Promise<boolean> => {
@@ -241,21 +232,6 @@
 		viewerPhoto = false;
 		viewerTrigger?.focus?.();
 		viewerTrigger = null;
-	}
-
-	// Propósito: monta el minimapa de 320×200 centrado en la posta (solo con coords).
-	const mountMap = async () => {
-		await tick();
-		const p = detail.getData();
-		if (!p || p.lat === null || p.lng === null || !mapEl) return;
-		const L = await cargarLeaflet();
-		const m = L.map(mapEl, { center: [p.lat, p.lng], zoom: 15, scrollWheelZoom: false });
-		L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-			maxZoom: 19,
-			attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-		}).addTo(m);
-		L.marker([p.lat, p.lng], { icon: iconoMarcador(L, 'idle') }).addTo(m);
-		map = m;
 	}
 </script>
 
@@ -422,20 +398,6 @@
 						</div>
 					{/if}
 				</section>
-
-				{#if post.lat !== null && post.lng !== null}
-					<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Ubicación de la posta">
-						<h2 class="font-display text-base font-semibold text-ink-900">Ubicación</h2>
-						<div bind:this={mapEl} class="mt-2 h-[200px] w-full border border-ink-200" role="img" aria-label="Minimapa de la ubicación"></div>
-						<a
-							class="mt-2 inline-flex min-h-[44px] items-center gap-1 text-body text-brand hover:underline"
-							href="/mapa?caja={encodeURIComponent(post.author_username)}"
-						>
-							<Icon name="MapPin" />
-							<span>Ver en la ciudad</span>
-						</a>
-					</section>
-				{/if}
 
 				{#if meetup}
 					<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Encuentro fijado">

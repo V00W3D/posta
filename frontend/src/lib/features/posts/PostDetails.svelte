@@ -3,12 +3,11 @@
 	 * @component PostDetails
 	 * @description Sección "Detalles" del detalle: un renglón por item según kind
 	 *              (attribute fila clave-valor, image foto, url enlace externo,
-	 *              date fecha, location coordenadas con ver en mapa). Estilo diario.
+	 *              date fecha). Estilo diario.
 	 */
 	import type { PostItem } from '$lib/domain/post';
 	import { precioMoneda, formatearPrecio } from '$lib/domain/post';
 	import { formatoFechaSeguro, urlSegura } from '$lib/utils/format';
-	import Icon from '$lib/design-system/primitives/Icon.svelte';
 
 	type Props = {
 		items: PostItem[];
@@ -18,10 +17,6 @@
 
 	const texto = (v: unknown): string => {
 		return typeof v === 'string' ? v : '';
-	}
-
-	const numero = (v: unknown): number | null => {
-		return typeof v === 'number' && Number.isFinite(v) ? v : null;
 	}
 </script>
 
@@ -81,27 +76,6 @@
 						<dt class="text-caption text-ink-600">{item.label}</dt>
 						<dd class="text-right text-body text-ink-900">
 							{formatoFechaSeguro(texto(item.data['start']), 'es-AR', 'a convenir')}
-						</dd>
-					</div>
-				{:else if item.kind === 'location'}
-					{@const lat = numero(item.data['lat'])}
-					{@const lng = numero(item.data['lng'])}
-					<div class="flex items-baseline justify-between gap-4 py-2">
-						<dt class="text-caption text-ink-600">{item.label}</dt>
-						<dd class="text-right text-body text-ink-900">
-							{#if lat !== null && lng !== null}
-								<span>{lat}, {lng}</span>
-								<a
-									class="ml-2 inline-flex items-center gap-1 text-caption text-ink-600 hover:text-ink-900"
-									href="https://www.google.com/maps/search/?api=1&query={lat},{lng}"
-									target="_blank"
-									rel="noopener noreferrer"
-								>
-									<Icon name="MapPin" /><span>ver en mapa</span>
-								</a>
-							{:else}
-								<span>—</span>
-							{/if}
 						</dd>
 					</div>
 				{/if}

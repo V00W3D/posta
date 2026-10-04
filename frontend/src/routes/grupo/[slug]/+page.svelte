@@ -2,7 +2,7 @@
 	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component GrupoPage
-	 * @description Grupo por zonas (UI-15): AI Volver / AD unirse+⋯, CI
+	 * @description Grupo por zonas (UI-15): AI Volver / AD unirse+[icono: Ellipsis], CI
 	 *              cabecera (foto96+nombre+@slug+contadores) + tabs
 	 *              Postas/Miembros/Acerca de, CC postas (grupo como autor +
 	 *              "publicó @x") + Publicar-como-grupo + miembros, CD caja
@@ -249,7 +249,7 @@
 	>
 		{#if group}
 			<main class="mx-auto w-full max-w-5xl px-3 py-4">
-				<!-- AI / AD: Volver + acción principal + ⋯ -->
+				<!-- AI / AD: Volver + acción principal + [icono: Ellipsis] -->
 				<div class="flex min-h-[44px] flex-wrap items-center justify-between gap-2">
 					<button
 						type="button"

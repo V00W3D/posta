@@ -409,7 +409,7 @@
 						<p class="truncate font-bold text-body">{otro || '…'}</p>
 						{#if otro}<p class="truncate text-caption text-ink-600">@{otro}{activaConv?.silenciada ? ' · silenciado' : ''}</p>{/if}
 					</div>
-					<!-- AD · ⋯ -->
+					<!-- AD · [icono: Ellipsis] -->
 					<div class="relative">
 						<Button variant="ghost" size="sm" onclick={() => (menuAbierto = !menuAbierto)} aria-label="Opciones del chat" aria-expanded={menuAbierto}><Icon name="Ellipsis" /></Button>
 						{#if menuAbierto}

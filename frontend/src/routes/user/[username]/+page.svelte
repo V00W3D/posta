@@ -138,7 +138,7 @@
 		}
 	}
 
-	// Propósito: silenciar directo desde el ⋯; bloquear pasa por la
+	// Propósito: silenciar directo desde el [icono: Ellipsis]; bloquear pasa por la
 	// ventana UI-39 (BloquearModal) para decidir con información.
 	const actionar = async (action: 'silenciar' | 'bloquear') => {
 		menuAbierto = false;
@@ -205,7 +205,7 @@
 	>
 		{#if perfil}
 			<main class="mx-auto w-full max-w-5xl px-3 py-4">
-				<!-- AI / AD: Volver + menú ⋯ -->
+				<!-- AI / AD: Volver + menú [icono: Ellipsis] -->
 				<div class="flex items-center justify-between">
 					<button
 						type="button"

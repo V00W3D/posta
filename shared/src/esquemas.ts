@@ -1,7 +1,7 @@
 // TYPE: Contract
 // ROLE: Esquemas valibot del dominio compartidos por backend y frontend.
 // RESPONSIBILITY: Declarar los esquemas de cuenta, perfil, atributos, coordenadas y paginación con su mensaje único.
-// DEFINED: UsernameSchema, EmailSchema, PasswordSchema, PhoneValueSchema, BioSchema, PhotoUrlSchema, AtributoItemSchema, checkAttributeSet, checkPhoto, checkBio, LatSchema, LngSchema, normalizePagination, FieldError, toValidationError, checkNoExtras.
+// DEFINED: UsernameSchema, EmailSchema, PasswordSchema, PhoneValueSchema, BioSchema, PhotoUrlSchema, AtributoItemSchema, checkAttributeSet, checkPhoto, checkBio, normalizePagination, FieldError, toValidationError, checkNoExtras.
 
 // Fuente única de las reglas hoy duplicadas: backend/src/modules/auth/contracts
 // (username 3–30, email, clave fuerte, teléfono), backend/src/modules/world/
@@ -35,8 +35,6 @@ export const isFieldError = (e: unknown): e is FieldError =>
 
 const str = (min: number, max: number, msg: string) =>
 	v.pipe(v.string(), v.minLength(min, msg), v.maxLength(max, msg));
-const rango = (min: number, max: number, msg: string) =>
-	v.pipe(v.number(), v.minValue(min, msg), v.maxValue(max, msg));
 
 /** URL http/https absoluta de como mucho 500 caracteres, o URL propia
  * relativa (/medios/<uuid>) o absoluta que la contenga (MED-01). Las
@@ -78,9 +76,6 @@ export const CreatePostInput = v.object({
 	),
 	tag: v.optional(v.string()),
 	foto: v.optional(v.pipe(v.string(), v.check(isHttpUrl, 'la foto tiene que ser una URL válida'))),
-	zone: v.optional(v.string()),
-	lat: v.optional(rango(POST_LIMITS.lat.min, POST_LIMITS.lat.max, 'lat fuera de rango')),
-	lng: v.optional(rango(POST_LIMITS.lng.min, POST_LIMITS.lng.max, 'lng fuera de rango')),
 	regla_resolucion: v.optional(v.string()),
 	items: v.optional(v.array(PostItemInputSchema)),
 	estilo: v.optional(v.unknown())
@@ -97,9 +92,6 @@ export const EditPostInput = v.object({
 	),
 	tag: v.optional(v.string()),
 	foto: v.optional(v.pipe(v.string(), v.check(isHttpUrl, 'la foto tiene que ser una URL válida'))),
-	zone: v.optional(v.string()),
-	lat: v.optional(rango(POST_LIMITS.lat.min, POST_LIMITS.lat.max, 'lat fuera de rango')),
-	lng: v.optional(rango(POST_LIMITS.lng.min, POST_LIMITS.lng.max, 'lng fuera de rango')),
 	precio: v.optional(v.pipe(v.string(), v.maxLength(POST_LIMITS.title.max, 'precio mide 1 a 120 caracteres'))),
 	lugar: v.optional(v.pipe(v.string(), v.maxLength(POST_LIMITS.title.max, 'lugar mide 1 a 120 caracteres'))),
 	flex_price: v.optional(v.unknown()),
@@ -277,23 +269,8 @@ export const checkMapKey = (raw: unknown): string => {
 	return c;
 }
 
-// Coordenadas y paginación: LatSchema/LngSchema con los rangos de POST_LIMITS
-// (mismo mensaje que CreatePostInput) y normalizePagination con los topes de
-// PAGINATION_LIMITS (feed 20/50, cartelera 100/200 según el listado).
-
-/** Latitud en rango (-90 a 90). */
-export const LatSchema = v.pipe(
-	v.number(),
-	v.minValue(POST_LIMITS.lat.min, 'lat fuera de rango'),
-	v.maxValue(POST_LIMITS.lat.max, 'lat fuera de rango')
-);
-
-/** Longitud en rango (-180 a 180). */
-export const LngSchema = v.pipe(
-	v.number(),
-	v.minValue(POST_LIMITS.lng.min, 'lng fuera de rango'),
-	v.maxValue(POST_LIMITS.lng.max, 'lng fuera de rango')
-);
+// Paginación: normalizePagination con los topes de PAGINATION_LIMITS
+// (feed 20/50, cartelera 100/200 según el listado).
 
 /** Listado con topes propios en PAGINATION_LIMITS (feed, cartelera, admin). */
 export type BasePagination = keyof typeof PAGINATION_LIMITS;

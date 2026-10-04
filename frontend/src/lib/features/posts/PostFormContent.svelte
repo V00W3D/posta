@@ -8,7 +8,7 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 	/**
 	 * @component PostFormContent
 	 * @description Sección 01 del alta: categoría, título, cuerpo, etiqueta,
-	 *              zona, foto y campos extra de la plantilla. Todo el estado
+	 *              foto y campos extra de la plantilla. Todo el estado
 	 *              vive en `PostForm` vía `bind:`; acá solo se dibuja.
 	 */
 	import { POST_LIMITS, CURRENCIES, type TemplateItem } from '$lib/domain/post';
@@ -23,7 +23,6 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 		body: string;
 		label: string;
 		photo: string;
-		zone: string;
 		groupSlug: string;
 		flexPrecio: boolean;
 		extras: Record<string, string>;
@@ -40,7 +39,6 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 		body = $bindable(''),
 		label = $bindable(''),
 		photo = $bindable(''),
-		zone = $bindable(''),
 		groupSlug = $bindable(''),
 		flexPrecio = $bindable(false),
 		extras = $bindable({}),
@@ -101,10 +99,7 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 		placeholder="Contá los detalles…"
 	/>
 
-	<div class="grid grid-cols-2 gap-3">
-		<Input label="Tag (opcional)" bind:value={label} placeholder="Ej.: urgente" />
-		<Input label="Zone" bind:value={zone} placeholder="Ej.: Barrio Sur" />
-	</div>
+	<Input label="Tag (opcional)" bind:value={label} placeholder="Ej.: urgente" />
 
 	<Input
 		label="Foto URL (opcional, externa o propia /medios/…)"
@@ -138,12 +133,6 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 						placeholder={renglon.hint ?? ''}
 						required={renglon.required}
 					/>
-				{:else if renglon.kind === 'location'}
-					<p class="text-sm text-ink-600">
-						{renglon.label_es}{renglon.required ? ' *' : ''} — se completa con el punto elegido en Ubicación:
-						abrí la sección 02 y marcá el punto.
-						{#if renglon.hint}<span class="block text-xs">{renglon.hint}</span>{/if}
-					</p>
 				{:else}
 					<Input
 						label={renglon.label_es}

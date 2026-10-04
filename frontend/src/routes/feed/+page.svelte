@@ -1,8 +1,8 @@
 <!--
 TYPE: Functional
-ROLE: Feed UI-07 — tablón por zonas AI AC AD / CC CD / BC
+ROLE: Feed UI-07 — tablón AI AC AD / CC CD / BC
 RESPONSIBILITY: Layout del feed: masthead, tabs+orden, tablón masonry 2×360px, columna 320px, fin/flotante y estados
-MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserva el scroll
+MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el scroll
 -->
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
@@ -21,7 +21,6 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { categorias } from '$lib/stores/categories.svelte';
-	import { zonas } from '$lib/stores/zones.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import TiendaCard from '$lib/features/world/StoreCard.svelte';
 	import PostForm from '$lib/features/posts/PostForm.svelte';
@@ -31,7 +30,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import type { Post } from '$lib/domain/post';
 	import type { Parcela } from '$lib/features/world/api';
-	import { buildFeedQuery, consumirScroll, contarFiltros, guardarScroll, parseFeedQuery, zonasActivas } from './filtros';
+	import { buildFeedQuery, consumirScroll, contarFiltros, guardarScroll, parseFeedQuery } from './filtros';
 
 	const LIMITE = 20;
 	// Tienda: vista compacta de ventas+servicios (grilla densa).
@@ -50,7 +49,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 	let ultimoId: string | null = $state(null);
 	let centinela: HTMLDivElement | null = $state(null);
 
-	// Propósito: ?cat=&zona=&q=&orden=&origen= filtran en el backend
+	// Propósito: ?cat=&q=&orden=&origen= filtran en el backend
 	// (buscarPostas); ?publicar=1 abre el modal (botón de la cabecera).
 	let fq = $derived(parseFeedQuery(page.url.searchParams));
 	// Propósito: la pestaña Tienda equivale al filtro de esas 2 categorías.
@@ -59,11 +58,9 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 	);
 	let nFiltros = $derived(contarFiltros(fq));
 	let hayFiltros = $derived(nFiltros > 0);
-	let zonasTop = $derived(zonasActivas(feed));
 
 	$effect(() => {
 		void fq.cats.join(',');
-		void fq.zona;
 		void fq.q;
 		void fq.orden;
 		void fq.origen;
@@ -76,7 +73,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 	}
 
 	const limpiarFiltros = () => {
-		irFeed({ cat: undefined, zona: undefined, q: undefined });
+		irFeed({ cat: undefined, q: undefined });
 	}
 
 	const toggleCat = (slug: string) => {
@@ -97,7 +94,6 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 		} else fetchingMore = true;
 		try {
 			const lote = await worldApi.feed(LIMITE, offset, {
-				...(fq.zona ? { zona: fq.zona } : {}),
 				...(fq.cats.length ? { categoria: fq.cats.join(',') } : {}),
 				...(fq.q ? { q: fq.q } : {}),
 				...(fq.origen === 'siguiendo' ? { origen: 'siguiendo' as const } : {}),
@@ -128,7 +124,6 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 		if (document.hidden || loading || !ultimoId) return;
 		try {
 			const lote = await worldApi.feed(5, 0, {
-				...(fq.zona ? { zona: fq.zona } : {}),
 				...(fq.cats.length ? { categoria: fq.cats.join(',') } : {}),
 				...(fq.q ? { q: fq.q } : {}),
 				orden: fq.orden
@@ -197,7 +192,6 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 
 	onMount(() => {
 		void categorias.load();
-		void zonas.load();
 		worldApi.sugerencias().then((s) => {
 			sugeridas = s.slice(0, 3);
 		});
@@ -411,8 +405,7 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 						e.preventDefault();
 						const datos = new FormData(e.currentTarget);
 						irFeed({
-							q: String(datos.get('q') ?? '').trim() || undefined,
-							zona: String(datos.get('zona') ?? '').trim() || undefined
+							q: String(datos.get('q') ?? '').trim() || undefined
 						});
 					}}
 				>
@@ -439,35 +432,11 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 							{/each}
 						</div>
 					</div>
-					<label class="flex flex-col gap-1 text-body font-bold text-ink-900">
-						Zone
-						<input type="search" name="zona" value={fq.zona} list="zonas-feed" placeholder="Buscar zona…" class="min-h-[44px] border border-ink-300 bg-paper px-3 font-normal" />
-						<datalist id="zonas-feed">
-							{#each zonas.getList() as z (z.code)}<option value={z.code}>{z.name}</option>{/each}
-						</datalist>
-					</label>
 					<div class="flex gap-2">
 						<Button variant="secondary" type="submit">Filtrar</Button>
 						{#if hayFiltros}<Button variant="ghost" type="button" onclick={limpiarFiltros}>Limpiar</Button>{/if}
 					</div>
 				</form>
-			</section>
-			<section aria-labelledby="t-zonas" class="mt-4 border border-ink-300 bg-paper-raised p-4">
-				<h2 id="t-zonas" class="font-display font-bold text-ink-900">Zonas activas</h2>
-				{#if zonasTop.length}
-					<ul class="mt-2 flex flex-col gap-1">
-						{#each zonasTop as z (z.zona)}
-							<li>
-								<button type="button" onclick={() => irFeed({ zona: z.zona })} class="flex min-h-[44px] w-full items-center justify-between gap-2 px-2 text-left text-body hover:bg-paper">
-									<span class="font-bold text-ink-900">{zonas.nameDe(z.zona) ?? z.zona}</span>
-									<span class="text-ink-600 tabular-nums">{z.n} hoy</span>
-								</button>
-							</li>
-						{/each}
-					</ul>
-				{:else}
-					<p class="mt-2 text-body text-ink-600">Sin actividad por zona todavía.</p>
-				{/if}
 			</section>
 			<section aria-labelledby="t-cajas" class="mt-4 border border-ink-300 bg-paper-raised p-4">
 				<h2 id="t-cajas" class="font-display font-bold text-ink-900">Cuentas para seguir</h2>
@@ -495,14 +464,12 @@ MAIN OPERATION: Lee ?cat&zona&q&orden&origen de la URL, pagina el feed y preserv
 				e.preventDefault();
 				const datos = new FormData(e.currentTarget);
 				irFeed({
-					q: String(datos.get('q') ?? '').trim() || undefined,
-					zona: String(datos.get('zona') ?? '').trim() || undefined
+					q: String(datos.get('q') ?? '').trim() || undefined
 				});
 				hojaFiltros = false;
 			}}
 		>
 			<label class="flex flex-col gap-1 font-bold">Buscar<input type="search" name="q" value={fq.q} class="min-h-[44px] border border-ink-300 px-3 font-normal" /></label>
-			<label class="flex flex-col gap-1 font-bold">Zone<input type="search" name="zona" value={fq.zona} class="min-h-[44px] border border-ink-300 px-3 font-normal" /></label>
 			<div class="flex flex-wrap gap-1">
 				{#each categorias.getList() as c (c.slug)}
 					<button type="button" aria-pressed={fq.cats.includes(c.slug) ? 'true' : 'false'} onclick={() => toggleCat(c.slug)} class="min-h-[44px] border px-2 {fq.cats.includes(c.slug) ? 'border-ink-900 bg-ink-900 text-white' : 'border-ink-300'}">{c.label_es}</button>

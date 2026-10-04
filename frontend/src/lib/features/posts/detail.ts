@@ -18,7 +18,7 @@ export const moreFromAuthor = (todas: Post[], actual: Post): Post[] => {
 		.slice(0, 3);
 }
 
-/** Hasta 3 parecidas: misma categoría y zona, de otro autor, excluye la actual. */
+/** Hasta 3 parecidas: misma categoría, de otro autor, excluye la actual. */
 export const similarPosts = (todas: Post[], actual: Post): Post[] => {
 	return todas
 		.filter(

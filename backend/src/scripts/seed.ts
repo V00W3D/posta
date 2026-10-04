@@ -51,7 +51,7 @@ const TEMPLATES: Record<string, unknown[]> = {
 	ayuda_mutua: [],
 	lugares: [
 		{ key: 'rubro', hint: 'Qué tipo de lugar es', kind: 'attribute', label_es: 'Rubro', required: true },
-		{ key: 'direccion', hint: 'Dónde queda', kind: 'location', label_es: 'Dirección', required: true },
+		{ key: 'direccion', hint: 'Dónde queda (texto)', kind: 'attribute', label_es: 'Dirección', required: true },
 		{ key: 'contacto', hint: 'Teléfono o red del lugar', kind: 'attribute', label_es: 'Contacto', required: true },
 		{ key: 'horario', hint: 'Cuándo abre', kind: 'attribute', label_es: 'Horario', required: false }
 	],

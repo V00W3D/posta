@@ -10,7 +10,6 @@ export type BorradorPosta = {
 	cuerpo: string;
 	etiqueta: string;
 	foto: string;
-	zona: string;
 	groupSlug: string;
 	guardadoEn: number;
 }
@@ -55,7 +54,6 @@ export const leerBorrador = (key: string): BorradorPosta | null => {
 			cuerpo: typeof o.cuerpo === 'string' ? o.cuerpo : '',
 			etiqueta: typeof o.etiqueta === 'string' ? o.etiqueta : '',
 			foto: typeof o.foto === 'string' ? o.foto : '',
-			zona: typeof o.zona === 'string' ? o.zona : '',
 			groupSlug: typeof o.groupSlug === 'string' ? o.groupSlug : '',
 			guardadoEn: typeof o.guardadoEn === 'number' ? o.guardadoEn : 0
 		};

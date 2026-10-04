@@ -1,13 +1,13 @@
 <!--
 TYPE: Functional
-ROLE: Secciones 02-04 del alta de postas (ubicación, resolución, estilo)
-RESPONSIBILITY: Ubicación colapsable + regla + estilo del papelito
-MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
+ROLE: Secciones 03-04 del alta de postas (resolución, estilo)
+RESPONSIBILITY: Regla + estilo del papelito
+MAIN OPERATION: Edita regla/estilo vía binds con preview
 -->
 <script lang="ts">
 	/**
 	 * @component PostFormStyle
-	 * @description Secciones 02 (Ubicación colapsable), 03 (Resolución) y 04
+	 * @description Secciones 03 (Resolución) y 04
 	 *              (Estilo del papelito con preview). Estado en `PostForm`.
 	 */
 	import {
@@ -23,14 +23,10 @@ MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
 	} from '$lib/domain/post';
 	import { opcionesVisibilidad, conCandado, type VisibilidadPosta } from '$lib/features/posts/visibility';
 	import Select from '$lib/design-system/primitives/Select.svelte';
-	import LocationPicker from '$lib/features/posts/LocationPicker.svelte';
 	import PostPaperPreview from '$lib/features/posts/PostPaperPreview.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 
 	type Props = {
-		lat: number | null;
-		lng: number | null;
-		zoneStatus: 'idle' | 'loading' | 'inside' | 'outside' | 'error';
 		regla: ResolutionRule;
 		borde: PostBorder;
 		textura: PostTexture;
@@ -44,9 +40,6 @@ MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
 	};
 
 	let {
-		lat = $bindable(null),
-		lng = $bindable(null),
-		zoneStatus = $bindable('idle'),
 		regla = $bindable('in situ' as ResolutionRule),
 		borde = $bindable(),
 		textura = $bindable(),
@@ -58,41 +51,17 @@ MAIN OPERATION: Edita ubicación/regla/estilo vía binds con preview
 		visibilidad = $bindable('publica' as VisibilidadPosta),
 		tengoGrupo = false
 	}: Props = $props();
-	let mostrarUbicacion = $state(false);
 </script>
-
-<!-- Sección: Ubicación (colapsable) -->
-<div class="mt-6 border-t border-ink-200 pt-4" id="paso-3">
-	<button
-		type="button"
-		class="type-kicker flex w-full cursor-pointer items-center gap-1.5 text-ink-900 transition-colors hover:text-brand"
-		onclick={() => (mostrarUbicacion = !mostrarUbicacion)}
-		aria-expanded={mostrarUbicacion}
-	>
-		{#if mostrarUbicacion}
-			<Icon name="ChevronDown" />
-		{:else}
-			<Icon name="ChevronRight" />
-		{/if}
-		02 — Ubicación (opcional)
-	</button>
-
-	{#if mostrarUbicacion}
-		<div class="mt-3 border-l-2 border-ink-200 pl-4">
-			<LocationPicker bind:lat bind:lng bind:status={zoneStatus} />
-		</div>
-	{/if}
-</div>
 
 <!-- Sección: Resolución -->
 <div class="mt-6 border-t border-ink-200 pt-4">
-	<p class="type-kicker mb-3">03 — Resolución</p>
+	<p class="type-kicker mb-3">02 — Resolución</p>
 	<Select label="Cómo se resuelve" bind:value={regla} options={opcionesRegla} />
 </div>
 
 <!-- Sección: Estilo del papelito -->
 <div class="mt-6 border-t border-ink-200 pt-4" id="paso-4">
-	<p class="type-kicker mb-3">04 — Estilo y visibilidad</p>
+	<p class="type-kicker mb-3">03 — Estilo y visibilidad</p>
 	<Select
 		label="Quién puede verla"
 		bind:value={visibilidad}
