@@ -1,11 +1,15 @@
 <script lang="ts">
 	/**
 	 * @component PrivacidadPage
-	 * @description Página pública de la Política de privacidad (solo lectura).
+	 * @description Redirige al PDF de la Política de privacidad.
 	 */
-	import DocLegal from '$lib/features/legales/DocLegal.svelte';
+	import { onMount } from 'svelte';
+
+	onMount(() => {
+		window.location.replace('/privacidad.pdf');
+	});
 </script>
 
 <svelte:head><title>Política de privacidad — Posta</title></svelte:head>
 
-<DocLegal key="privacidad" />
+<p class="p-8 text-body"><a href="/privacidad.pdf">Abrir la Política de privacidad (PDF)</a></p>

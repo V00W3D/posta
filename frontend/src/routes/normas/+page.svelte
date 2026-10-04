@@ -1,11 +1,15 @@
 <script lang="ts">
 	/**
 	 * @component NormasPage
-	 * @description Página pública de las Normas de la comunidad (solo lectura).
+	 * @description Redirige al PDF de las Normas de la comunidad.
 	 */
-	import DocLegal from '$lib/features/legales/DocLegal.svelte';
+	import { onMount } from 'svelte';
+
+	onMount(() => {
+		window.location.replace('/normas.pdf');
+	});
 </script>
 
 <svelte:head><title>Normas de la comunidad — Posta</title></svelte:head>
 
-<DocLegal key="normas" />
+<p class="p-8 text-body"><a href="/normas.pdf">Abrir las Normas de la comunidad (PDF)</a></p>

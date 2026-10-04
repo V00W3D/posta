@@ -427,7 +427,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			</ul>
 			<!-- BI -->
 			<div class="mt-auto px-2 pt-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-center">
-				<a href="/normas" class="block text-micro text-ink-600 hover:text-brand">Ayuda</a>
+				<a href="/normas.pdf" class="block text-micro text-ink-600 hover:text-brand">Ayuda</a>
 				<p class="mt-1 text-micro text-ink-600">v0.0.1</p>
 			</div>
 		</nav>

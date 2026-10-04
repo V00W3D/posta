@@ -159,7 +159,7 @@
 					Tu cuenta está suspendida{#if suspendidaHasta !== null}
 						hasta el {formatearFechaSuspension(suspendidaHasta)}{/if}.
 				</p>
-				<p class="mt-1"><a href="/normas" class="underline hover:text-brand">Cómo apelar</a></p>
+				<p class="mt-1"><a href="/normas.pdf" class="underline hover:text-brand">Cómo apelar</a></p>
 			</div>
 		{:else}
 			<form onsubmit={entrar} class="mt-4 space-y-4" class:animate-shake={auth.getSacudir()}>

@@ -522,9 +522,9 @@
 							>
 								<input type="checkbox" bind:checked={aceptaTerminos} class="mt-1" />
 								<span>
-									Acepto los <a href="/terminos" class="underline hover:text-brand">Términos</a>
+									Acepto los <a href="/terminos.pdf" class="underline hover:text-brand">Términos</a>
 									y la
-									<a href="/privacidad" class="underline hover:text-brand"
+									<a href="/privacidad.pdf" class="underline hover:text-brand"
 										>Política de privacidad</a
 									>.
 								</span>

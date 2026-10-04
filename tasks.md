@@ -15104,16 +15104,16 @@ tipo: pantalla
 alcance: Ext
 horas: 1
 depende_de: [LEG-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # UI-31 — Documentos legales (`/terms`, `/privacy`, `/rules`)
@@ -15168,7 +15168,7 @@ Rutas reales `/terminos|/privacidad|/normas` (no `/terms|/privacy|/rules`); vers
 ## Criterios de aceptación
 
 - [x] **CA-UI-31-01** · Test: los documentos se leen sin sesión y se imprimen limpios. (CU-UI-31-01) — Evidencia: backend público + frontend sin auth + print CSS.
-- [ ] **CA-UI-31-02** · Test: `/terminos`, `/privacidad` y `/normas` redirigen a sus PDFs (sin página intermedia). (CU-UI-31-01)
+- [x] **CA-UI-31-02** · Test: `/terminos`, `/privacidad` y `/normas` redirigen a sus PDFs (sin página intermedia). (CU-UI-31-01) — Evidencia: e2e legales.spec (200 + descarga .pdf ×3).
 
 <!-- CARD-END id=UI-31 -->
 

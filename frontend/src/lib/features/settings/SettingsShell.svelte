@@ -198,9 +198,9 @@
 		<span>v{APP_VERSION}</span>
 		<span aria-hidden="true"></span>
 		<nav aria-label="Legales" class="flex gap-3">
-			<a class="underline" href="/terminos">Términos</a>
-			<a class="underline" href="/privacidad">Privacidad</a>
-			<a class="underline" href="/normas">Ayuda</a>
+			<a class="underline" href="/terminos.pdf">Términos</a>
+			<a class="underline" href="/privacidad.pdf">Privacidad</a>
+			<a class="underline" href="/normas.pdf">Ayuda</a>
 		</nav>
 	</footer>
 </div>

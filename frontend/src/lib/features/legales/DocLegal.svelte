@@ -440,7 +440,7 @@
 			text-align: center;
 		}
 		.legal-logo,
-		.legal-actiones {
+		.legal-acciones {
 			justify-self: center;
 		}
 		.legal-acordeon {
@@ -462,7 +462,8 @@
 		}
 	}
 	@media print {
-		.legal-cabecera :is(.legal-actiones),
+		.legal-cabecera :is(.legal-acciones),
+		.legal-logo,
 		.legal-acordeon,
 		.legal-indice,
 		.legal-pie,
