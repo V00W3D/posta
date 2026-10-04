@@ -10528,16 +10528,16 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-01, DIS-05]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-09 — Avatar, insignia y chip
@@ -10572,9 +10572,13 @@ Distinguir de un vistazo quién es una cuenta y en qué estado está un dato evi
 - ¿Es molesto que cada avatar tenga un color distinto? No, si son apagados y de la misma familia; sí si compiten con el papelito.
 - ¿Es molesto una insignia de color intenso? Sí: las insignias son neutras (`ink-100` con texto `ink-700`) salvo «Resuelta» (`success-soft`) y «Vence» (`warning-soft`).
 
+## Enmienda 2026-10-04
+
+Insignia pill neutra; Chip en 44px (accesibilidad DIS-03 gana a los 32px de la card).
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-09-01** · Test: las 8 tintas cumplen contraste AA con sus iniciales. (CU-DIS-09-01)
+- [x] **CA-DIS-09-01** · Test: las 8 tintas cumplen contraste AA con sus iniciales. (CU-DIS-09-01) — Evidencia: 8/8 ≥4.5 (mín 5.30).
 
 <!-- CARD-END id=DIS-09 -->
 

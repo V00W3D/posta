@@ -1,32 +1,40 @@
 <!--
 TYPE: Functional
-ROLE: Insignia no interactiva de DIS-09 (Empresa, Grupo, Admin, Resuelta…)
-RESPONSIBILITY: Etiqueta kicker editorial sin interacción ni foco
-MAIN OPERATION: Renderiza un span con trazo de acento y texto versalita
+ROLE: Insignia pill neutra DIS-09 (Empresa, Grupo, Admin, Resuelta…)
+RESPONSIBILITY: Etiqueta pill no interactiva con tono neutro o de estado
+MAIN OPERATION: Renderiza un span pill según tono (neutra, resuelta, vence)
 -->
 <script lang="ts">
 	/**
 	 * @component Badge — Insignia DIS-09
-	 * @description Etiqueta no interactiva («Empresa», «Grupo», «Admin»,
-	 *              trazo vertical de color + versalitas con tracking, sin
-	 *              fondo relleno ni forma de píldora. Se lee como la
-	 *              volanta de una sección de diario, no como un tag de SaaS.
+	 * @description Etiqueta pill no interactiva («Empresa», «Grupo», «Admin»,
+	 *              «Resuelta», «Vence…»). Neutra (`ink-100` / `ink-700`);
+	 *              `tono="resuelta"` usa `success-soft`, `tono="vence"`
+	 *              usa `warning-soft`. Sin interacción ni foco.
 	 *
-	 * @prop {string} color - Color hex de acento (ej. accent_hex de la categoría).
+	 * @prop {string} tono - Variante de la insignia: neutra, resuelta o vence.
 	 * @prop {string} children - Texto del badge.
 	 */
 
 	import type { Snippet } from 'svelte';
 
 	type Props = {
-		color?: string;
+		tono?: 'neutra' | 'resuelta' | 'vence';
 		children: Snippet;
 	};
 
-	let { color = 'var(--color-brand)', children }: Props = $props();
+	let { tono = 'neutra', children }: Props = $props();
+
+	// Decide la pill según el tono: neutra ink, resuelta success, vence warning.
+	const clases = $derived(
+		tono === 'resuelta'
+			? 'bg-success-soft text-success-deep'
+			: tono === 'vence'
+				? 'bg-warning-soft text-warning'
+				: 'bg-ink-100 text-ink-700'
+	);
 </script>
 
-<span class="type-kicker inline-flex items-center gap-2" style="color: {color};">
-	<span class="h-2.5 w-0.5 shrink-0" style="background-color: {color};"></span>
+<span class="inline-flex items-center rounded-full px-2 py-0.5 text-caption {clases}">
 	{@render children()}
 </span>

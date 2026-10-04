@@ -175,7 +175,8 @@
 		<h2 class="mt-8 text-display-sm">Insignia (no interactiva) vs chip (filtro)</h2>
 		<div class="mt-3 flex flex-wrap items-center gap-3 rounded-md border border-ink-200 bg-paper-raised p-4">
 			<Badge>Empresa</Badge>
-			<Badge>Resuelta</Badge>
+			<Badge tono="resuelta">Resuelta</Badge>
+			<Badge tono="vence">Vence en 3 días</Badge>
 			<Chip seleccionado={demoChip} onclick={() => (demoChip = !demoChip)}>En venta</Chip>
 			<Chip>Con foto</Chip>
 		</div>
