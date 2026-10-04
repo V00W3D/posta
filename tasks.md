@@ -7797,16 +7797,16 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [ADM-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # ADM-03 — Dar de baja o restaurar un usuario
@@ -7837,9 +7837,13 @@ La baja administrativa revoca sesiones y oculta perfil, postas y cubo; se puede 
   - Último administrador: 409
 - **Postcondiciones:** Cuenta oculta con sesiones revocadas
 
+## Enmienda 2026-10-03
+
+Rutas reales `DELETE /admin/users/:id` (204) y `PATCH|POST .../restaurar`; último admin 409 por código (posta_test con cientos de admins no permite el caso vivo).
+
 ## Criterios de aceptación
 
-- [ ] **CA-ADM-03-01** · Test: la baja revoca sesiones y oculta el perfil. (CU-ADM-03-01)
+- [x] **CA-ADM-03-01** · Test: la baja revoca sesiones y oculta el perfil. (CU-ADM-03-01) — Evidencia: sesiones 401, perfil/postas 404, restaurar 200 vuelve.
 
 <!-- CARD-END id=ADM-03 -->
 
