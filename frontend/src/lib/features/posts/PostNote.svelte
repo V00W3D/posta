@@ -18,7 +18,8 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 
 	import PostPaper from '$lib/features/posts/PostPaper.svelte';
 	import { papelDeCategoria } from '$lib/features/posts/note-palette';
-	import { keyDetailOf, visibleVerbs, rowsOf } from '$lib/features/posts/post-note';
+	import { keyDetailOf, rowsOf } from '$lib/features/posts/post-note';
+	import { verbsOf } from '$lib/domain/post';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import Menu, { type ItemMenu } from '$lib/design-system/primitives/Menu.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -56,6 +57,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		onEdit?: () => void;
 		onDelete?: () => void;
 		onAuthor?: () => void;
+		onOpen?: () => void;
 	};
 
 	let {
@@ -79,14 +81,14 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		onReport,
 		onEdit,
 		onDelete,
-		onAuthor
+		onAuthor,
+		onOpen
 	}: Props = $props();
 
 	// Propósito: el papel manda el color de cinta/pin; la tinta AA la resuelve PostPaper.
 	// Si falla, se usa la tinta base y el papel nunca queda ilegible.
 	let par = $derived(papelDeCategoria(post.categoria));
 	let esChinche = $derived((post.estilo as { borde?: string } | null)?.borde === 'chinche');
-	let verbs = $derived(visibleVerbs(post.categoria));
 	let visibleRows = $derived(rowsOf(rows));
 	let activeKeyDetail = $derived(
 		(() => {
@@ -188,7 +190,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 					<div class="ci-foto-error" role="img" aria-label={`La imagen de «${post.titulo}» no cargó`}><Icon name="ImageOff" tamano={24} /></div>
 				{/if}
 				<div class="cc-texto">
-					<a class="cc-titulo" href={detalleUrl} aria-label={`Abrir «${post.titulo}»`}>
+					<a class="cc-titulo" href={detalleUrl} aria-label={`Abrir «${post.titulo}»`} onclick={() => onOpen?.()}>
 						{post.titulo}
 					</a>
 					{#if size !== 'mini'}
@@ -213,19 +215,19 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 						<span title={screenReaderDate ?? undefined}>@{post.author_username} · {timeAgo(post.created_at)}{#if screenReaderDate}<span class="sr-only"> ({screenReaderDate})</span>{/if}{post.lugar ?? post.author_vive_en ? ` · ${post.lugar ?? post.author_vive_en}` : ''}</span>
 					</button>
 					{#key myResponses.join(',')}
-					<div class="bc-verbos">
-						{#each verbs.first as v}
-							<button
-								type="button"
-								class="verbo {myResponses.includes(v) ? 'elegido dis07-sello' : ''}"
-								aria-pressed={myResponses.includes(v)}
-								onclick={(e) => { parar(e); onRespond?.(v); }}
-							>{verbLabels(v)}</button>
-						{/each}
-						{#if verbs.hasMore}
-							<button type="button" class="verbo mas" onclick={(e) => { parar(e); onMore?.(); }}>Más</button>
-						{/if}
-					</div>
+					<Menu
+						buttonLabel="Responder a la posta"
+						triggerLabel={myResponses.length ? `Respondido · ${verbLabels(myResponses[0] ?? '')}` : 'Responder'}
+						ariaLabel="Elegir cómo responder"
+						items={verbsOf(post.categoria).map((v) => ({
+							label: verbLabels(v),
+							icon: myResponses.includes(v) ? ('Check' as const) : undefined,
+							action: () => {
+								if (v === 'ofrecer' && onMore) onMore();
+								else onRespond?.(v);
+							}
+						}))}
+					/>
 					{/key}
 					{#key Object.values(counts).reduce((a, b) => a + (b ?? 0), 0)}
 					<p class="bd-conteos">
@@ -420,21 +422,6 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		border-radius: var(--radius-full);
 		background: var(--color-ink-300);
 		font-weight: 700;
-	}
-	.bc-verbos {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-	}
-	.verbo {
-		min-height: 32px;
-		padding: 0 0.75rem;
-		border: 1px solid currentColor;
-	}
-	.verbo.elegido {
-		background: var(--color-brand);
-		border-color: var(--color-brand);
-		color: var(--color-paper-raised);
 	}
 	.bd-conteos {
 		margin-left: auto;

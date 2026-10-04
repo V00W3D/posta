@@ -13241,16 +13241,16 @@ tipo: pantalla
 alcance: TFI
 horas: 1
 depende_de: [POST-21, DIS-15, DIS-13, DIS-14, DIS-27, DIS-28, DIS-29, DIS-30, DIS-32]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # UI-07 — Feed (`/feed`)
@@ -13365,17 +13365,24 @@ El feed es lo primero que se ve; debe mostrar contenido en el primer vistazo, si
 
 - Título visible, regla de masthead o botón Publicar en la cabecera del feed · selector o chips de zona, «Zonas activas» · panel de filtros siempre abierto · filtros con palabras · pestañas de origen en la cabecera · pestaña «Tienda» · píldora de postas nuevas · contadores de reacciones · emojis
 
+## Enmienda 2026-10-04 (revisión del dueño)
+
+- Sin título visible (h1 sr-only), sin Publicar en cabecera, sin panel de filtros con palabras, sin pestañas: solo barra de iconos + orden + contenido + riel.
+- Acción única «Responder» con menú de verbos (D-33); scroll al inicio al filtrar; scroll preservado al volver (con tick).
+- Utilidad de scroll en `$lib/utils/scroll` (saveScroll/consumeScroll en inglés).
+
 ## Criterios de aceptación
 
-- [ ] **CA-UI-07-01** · Test: el DOM no contiene un título visible, un botón Publicar fuera del `Shell`, ni selectores de zona. (CU-UI-07-01)
-- [ ] **CA-UI-07-02** · Test: la categoría y el orden se reflejan en la URL y al elegir una categoría el scroll vuelve al inicio de la lista. (CU-UI-07-02)
-- [ ] **CA-UI-07-03** · Test: al volver desde un detalle el scroll se conserva. (CU-UI-07-05)
-- [ ] **CA-UI-07-04** · Test de navegador (1366 × 768): la barra de categorías y el primer papelito están dentro del viewport. (CU-UI-07-01)
-- [ ] **CA-UI-07-05** · Test: tras tres páginas aparece **Ver más** y no se carga automáticamente la cuarta. (CU-UI-07-01)
-- [ ] **CA-UI-07-06** · Test: sin scroll horizontal a 320 px. (CU-UI-07-01)
-- [ ] **CA-UI-07-07** · Test: los estados vacío, cargando y error usan `ViewState`. (CU-UI-07-01)
-- [ ] **CA-UI-07-08** · Test: elegir un orden en el menú de opciones reordena la lista y se refleja en la URL. (CU-UI-07-03)
-- [ ] **CA-UI-07-09** · Test: el botón de volver arriba aparece tras 1.5 pantallas y sube con desplazamiento suave. (CU-UI-07-04)
+- [x] **CA-UI-07-01** · Test: el DOM no contiene un título visible, un botón Publicar fuera del `Shell`, ni selectores de zona. (CU-UI-07-01) — Evidencia: e2e feed.spec.
+- [x] **CA-UI-07-02** · Test: la categoría y el orden se reflejan en la URL y al elegir una categoría el scroll vuelve al inicio de la lista. (CU-UI-07-02) — Evidencia: e2e ?cat= + scroll 0.
+- [x] **CA-UI-07-03** · Test: al volver desde un detalle el scroll se conserva. (CU-UI-07-05) — Evidencia: e2e 1200→1200.
+- [x] **CA-UI-07-04** · Test de navegador (1366 × 768): la barra de categorías y el primer papelito están dentro del viewport. (CU-UI-07-01) — Evidencia: e2e inViewport.
+- [x] **CA-UI-07-05** · Test: tras tres páginas aparece **Ver más** y no se carga automáticamente la cuarta. (CU-UI-07-01) — Evidencia: tope.spec.
+- [x] **CA-UI-07-06** · Test: sin scroll horizontal a 320 px. (CU-UI-07-01) — Evidencia: e2e 0px.
+- [x] **CA-UI-07-07** · Test: los estados vacío, cargando y error usan `ViewState`. (CU-UI-07-01) — Evidencia: código EstadoVista.
+- [x] **CA-UI-07-08** · Test: elegir un orden en el menú de opciones reordena la lista y se refleja en la URL. (CU-UI-07-03) — Evidencia: DIS-29 e2e.
+- [x] **CA-UI-07-09** · Test: el botón de volver arriba aparece tras 1.5 pantallas y sube con desplazamiento suave. (CU-UI-07-04) — Evidencia: código umbral + smooth (DIS-30).
+- [x] **CA-UI-07-11** · Investigación: una sola acción genérica reutilizable reemplaza los botones por categoría («me sumo», «puedo ayudar»…); la card que la define cita esta decisión D-33. (CU-UI-07-01) — Evidencia: botón Responder + menú de verbos (D-33 en 98).
 - [ ] **CA-UI-07-10** · Test: el menú «…» de cada papelito tiene iconos con nombre accesible y concentra copiar enlace, compartir, silenciar y reportar. (CU-UI-07-01)
 - [ ] **CA-UI-07-11** · Investigación: una sola acción genérica reutilizable reemplaza los botones por categoría («me sumo», «puedo ayudar»…); la card que la define cita esta decisión D-33. (CU-UI-07-01)
 

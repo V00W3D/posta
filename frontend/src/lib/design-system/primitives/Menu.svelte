@@ -30,9 +30,11 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 		ariaLabel?: string;
 		/** Icono del disparador (defecto: Ellipsis). */
 		icon?: IconName;
+		/** Si se da, el disparador es un botón de texto en vez de icono. */
+		triggerLabel?: string;
 	};
 
-	let { buttonLabel, items, ariaLabel, icon = 'Ellipsis' }: Props = $props();
+	let { buttonLabel, items, ariaLabel, icon = 'Ellipsis', triggerLabel }: Props = $props();
 	let abierto = $state(false);
 	let caja = $state<HTMLElement | null>(null);
 
@@ -86,6 +88,23 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 	if (caja && e.relatedTarget instanceof Node && caja.contains(e.relatedTarget)) return;
 	abierto = false;
 }}>
+	{#if triggerLabel}
+		<button
+			type="button"
+			data-disparador
+			class="flex min-h-[44px] cursor-pointer items-center gap-1.5 border border-ink-300 bg-paper-raised px-3 text-body font-semibold text-ink-900 hover:border-ink-900"
+			aria-haspopup="menu"
+			aria-expanded={abierto}
+			aria-label={ariaLabel ?? buttonLabel}
+			onclick={(e) => {
+				sinBurbuja(e);
+				onAbrir();
+			}}
+		>
+			<Icon name="Reply" />
+			{triggerLabel}
+		</button>
+	{:else}
 	<button
 		type="button"
 		data-disparador
@@ -100,6 +119,7 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 	>
 		<Icon name={icon} />
 	</button>
+	{/if}
 	{#if abierto}
 		<ul
 			role="menu"

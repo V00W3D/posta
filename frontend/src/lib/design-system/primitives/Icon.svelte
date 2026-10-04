@@ -25,7 +25,7 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		'Eye', 'EyeOff', 'KeyRound',
 		'BadgeCheck', 'Users', 'HandHeart', 'Lightbulb', 'Wrench',
 		'LoaderCircle', 'House', 'Dices', 'Maximize', 'Mars', 'Venus', 'VenusAndMars',
-		'Share2', 'Link2', 'Trash', 'LayoutGrid', 'SlidersHorizontal'
+		'Share2', 'Link2', 'Trash', 'Reply', 'LayoutGrid', 'SlidersHorizontal'
 	] as const;
 
 	/** Símbolo `IconName` del componente. */
@@ -105,6 +105,7 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		Share2,
 		Link2,
 		Trash,
+		Reply,
 		LayoutGrid,
 		SlidersHorizontal
 	} from '@lucide/svelte';
@@ -172,6 +173,7 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		Share2,
 		Link2,
 		Trash,
+		Reply,
 		LayoutGrid,
 		SlidersHorizontal
 	} as const;

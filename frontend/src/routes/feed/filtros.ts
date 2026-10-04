@@ -51,19 +51,5 @@ export const contarFiltros = (query: FeedQuery): number => {
 	return (query.cats.length > 0 ? 1 : 0) + (query.q ? 1 : 0);
 }
 
-/** Clave de scroll del feed UI-07 (CA-UI-07-02). */
-export const SCROLL_KEY = 'posta-feed-scroll';
-
-/** Propósito: guardar la posición Y actual para restaurarla al volver del detalle. */
-export const guardarScroll = (storage: Pick<Storage, 'setItem'>, yPos: number): void => {
-	storage.setItem(SCROLL_KEY, String(Math.max(0, Math.round(yPos))));
-}
-
-/** Propósito: leer y consumir la posición guardada; null si no hay nada que restaurar. */
-export const consumirScroll = (storage: Pick<Storage, 'getItem' | 'removeItem'>): number | null => {
-	const raw = storage.getItem(SCROLL_KEY);
-	if (raw === null) return null;
-	storage.removeItem(SCROLL_KEY);
-	const yPos = Number(raw);
-	return Number.isFinite(yPos) && yPos > 0 ? yPos : null;
-}
+/** Scroll preservado: vive en `$lib/utils/scroll` (lo usan feed y tarjetas). */
+export { SCROLL_KEY, saveScroll, consumeScroll } from '$lib/utils/scroll';

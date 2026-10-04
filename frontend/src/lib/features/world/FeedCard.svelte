@@ -12,8 +12,9 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	 */
 	import { goto } from '$app/navigation';
 	import { postsApi, responsesApi } from '$lib/features/posts';
+	import { saveScroll } from '$lib/utils/scroll';
 	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts';
-	import { verboResolver, verbsOf, VERB_LABELS } from '$lib/domain/post';
+	import { verboResolver, VERB_LABELS } from '$lib/domain/post';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import type { Post } from '$lib/domain/post';
@@ -110,9 +111,6 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 		await toggle('ofrecer', monto.trim() || undefined);
 	}
 
-	const irChat = () => {
-		void goto(`/postas/${post.id}`);
-	}
 
 	const irAutor = () => {
 		void goto(`/user/${post.author_username}`);
@@ -199,12 +197,6 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 		void goto(`/postas/${post.id}/editar`);
 	}
 
-	// Propósito: `mas` abre el verbo extra cuando hay más de 2 (hoy: ofrecer o ir al chat).
-	const mas = () => {
-		const extras = verbsOf(post.categoria).slice(2);
-		if (extras.includes('ofrecer')) void offerAmount();
-		else irChat();
-	}
 </script>
 
 <PostNote
@@ -218,13 +210,14 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	verbLabels={etiquetaVerbo}
 	rows={rows}
 	onRespond={(t) => void toggle(t)}
-	onMore={mas}
+	onMore={() => void offerAmount()}
 	onSave={() => void savePost()}
 	onShare={() => void sharePost()}
 	onReport={() => reportRef?.abrir()}
 	onEdit={editPost}
 	onDelete={() => void deletePost()}
 	onAuthor={irAutor}
+	onOpen={() => saveScroll(sessionStorage, window.scrollY)}
 />
 {#if esVenta && isMine && !post.resolved}
 	<label class="mt-2 inline-flex min-h-[44px] cursor-pointer items-center gap-2 px-2 text-body font-semibold text-ink-700">

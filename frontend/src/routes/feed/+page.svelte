@@ -14,7 +14,7 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 	 * celular, sugerencias tras la 5.ª, scroll preservado, fotos con
 	 * proporción reservada por Papelito (4:3).
 	 */
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { worldApi } from '$lib/features/world/api';
@@ -32,7 +32,7 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import type { Post } from '$lib/domain/post';
 	import type { Parcela } from '$lib/features/world/api';
-	import { buildFeedQuery, consumirScroll, contarFiltros, guardarScroll, parseFeedQuery } from './filtros';
+	import { buildFeedQuery, consumeScroll, contarFiltros, saveScroll, parseFeedQuery } from './filtros';
 
 	const LIMITE = 20;
 
@@ -61,7 +61,6 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 	let hayMas = $state(true);
 	let errorFeed: string | null = $state(null);
 	let formAbierto = $state(false);
-	let hojaFiltros = $state(false);
 	let mostrarArriba = $state(false);
 	let nuevas = $state<Post[]>([]);
 	let sugeridas: Parcela[] = $state([]);
@@ -108,13 +107,6 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 		irFeed({ cat: undefined, q: undefined });
 	}
 
-	const toggleCat = (slug: string) => {
-		const set = new Set(fq.cats);
-		if (set.has(slug)) set.delete(slug);
-		else set.add(slug);
-		const cats = [...set];
-		irFeed({ cat: cats.length ? cats.join(',') : undefined });
-	}
 
 	// Propósito: trae un lote del feed global y lo acumula; hay más mientras
 	// el lote venga lleno (el backend no devuelve total en el body).
@@ -138,9 +130,14 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 				ultimoId = lote[0]?.id ?? null;
 				nuevas = [];
 				// Scroll preservado al volver desde un detalle (CA-UI-07-02).
-				const guardado = consumirScroll(sessionStorage);
+				const guardado = consumeScroll(sessionStorage);
 				if (guardado !== null) {
+					// Espera al render: si no, el scroll se recorta a 0.
+					await tick();
 					requestAnimationFrame(() => window.scrollTo(0, guardado));
+				} else {
+					// Cambio de filtro/orden: vuelta al inicio de la lista (CA-UI-07-02).
+					window.scrollTo(0, 0);
 				}
 			}
 		} catch (e) {
@@ -194,7 +191,7 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 
 	const publicar = async () => {
 		if (!session.getAutenticado()) {
-			guardarScroll(sessionStorage, window.scrollY);
+			saveScroll(sessionStorage, window.scrollY);
 			await goto('/login?redirect=/feed');
 			return;
 		}
@@ -202,7 +199,7 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 	}
 
 	const irDetalle = (id: string) => {
-		guardarScroll(sessionStorage, window.scrollY);
+		saveScroll(sessionStorage, window.scrollY);
 		void goto(`/postas/${id}`);
 	}
 
@@ -286,18 +283,13 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 				{/if}
 			</div>
 		</div>
-		<div class="mt-2 flex flex-wrap items-center justify-between gap-3">
-			<div></div>
-			<Button variant="brand" onclick={publicar}>Publicar</Button>
+		<div class="mt-2 flex min-h-[24px] flex-wrap items-center justify-between gap-3">
+			<div class="text-caption text-ink-600" aria-live="polite">
+				{#if fq.q}Buscando «{fq.q}».{/if}
+			</div>
 		</div>
 	</div>
 
-	<!-- Hoja Filtros en celular -->
-	<div class="mt-3 xl:hidden">
-		<Button variant="secondary" onclick={() => (hojaFiltros = true)}>
-			Filtros{nFiltros ? ` (${nFiltros})` : ''}
-		</Button>
-	</div>
 
 	<div class="mt-4 flex items-start gap-6">
 		<!-- CC: tablón -->
@@ -412,51 +404,8 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 		</main>
 
 		<!-- CD: riel de 20rem solo con pantalla ≥1280px (DIS-32) -->
-		<aside aria-label="Filtros y sugerencias" class="hidden w-80 shrink-0 xl:block">
-			<section aria-labelledby="t-filtros" class="border border-ink-300 bg-paper-raised p-4">
-				<h2 id="t-filtros" class="font-display font-bold text-ink-900">Filtros</h2>
-				<form
-					role="search"
-					aria-label="Filtros del feed"
-					class="mt-2 flex flex-col gap-2"
-					onsubmit={(e) => {
-						e.preventDefault();
-						const datos = new FormData(e.currentTarget);
-						irFeed({
-							q: String(datos.get('q') ?? '').trim() || undefined
-						});
-					}}
-				>
-					<label class="flex flex-col gap-1 text-body font-bold text-ink-900">
-						Buscar
-						<input type="search" name="q" value={fq.q} placeholder="Título o cuerpo…" class="min-h-[44px] border border-ink-300 bg-paper px-3 font-normal" />
-					</label>
-					<div>
-						<p class="text-body font-bold text-ink-900">Categorías</p>
-						<div class="mt-1 flex flex-wrap gap-1">
-							{#each categorias.getList() as c (c.slug)}
-								<button
-									type="button"
-									aria-pressed={fq.cats.includes(c.slug) ? 'true' : 'false'}
-									title={c.label_es}
-									onclick={() => toggleCat(c.slug)}
-									class="min-h-[44px] border px-2 text-body {fq.cats.includes(c.slug)
-										? 'border-ink-900 bg-ink-900 text-white'
-										: 'border-ink-300 bg-paper text-ink-900'}"
-									style={fq.cats.includes(c.slug) ? '' : `border-left: 4px solid ${c.accent_hex ?? 'var(--color-ink-300)'}`}
-								>
-									{c.label_es}
-								</button>
-							{/each}
-						</div>
-					</div>
-					<div class="flex gap-2">
-						<Button variant="secondary" type="submit">Filtrar</Button>
-						{#if hayFiltros}<Button variant="ghost" type="button" onclick={limpiarFiltros}>Limpiar</Button>{/if}
-					</div>
-				</form>
-			</section>
-			<section aria-labelledby="t-cajas" class="mt-4 border border-ink-300 bg-paper-raised p-4">
+		<aside aria-label="Sugerencias" class="hidden w-80 shrink-0 xl:block">
+			<section aria-labelledby="t-cajas" class="border border-ink-300 bg-paper-raised p-4">
 				<h2 id="t-cajas" class="font-display font-bold text-ink-900">Cuentas para seguir</h2>
 				{#if sugeridas.length}
 					<ul class="mt-2 flex flex-col gap-2">
@@ -474,31 +423,6 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 		</aside>
 	</div>
 
-	<!-- Hoja Filtros móvil -->
-	<Modal bind:open={hojaFiltros} title="Filtros" onclose={() => (hojaFiltros = false)}>
-		<form
-			class="flex flex-col gap-3"
-			onsubmit={(e) => {
-				e.preventDefault();
-				const datos = new FormData(e.currentTarget);
-				irFeed({
-					q: String(datos.get('q') ?? '').trim() || undefined
-				});
-				hojaFiltros = false;
-			}}
-		>
-			<label class="flex flex-col gap-1 font-bold">Buscar<input type="search" name="q" value={fq.q} class="min-h-[44px] border border-ink-300 px-3 font-normal" /></label>
-			<div class="flex flex-wrap gap-1">
-				{#each categorias.getList() as c (c.slug)}
-					<button type="button" aria-pressed={fq.cats.includes(c.slug) ? 'true' : 'false'} onclick={() => toggleCat(c.slug)} class="min-h-[44px] border px-2 {fq.cats.includes(c.slug) ? 'border-ink-900 bg-ink-900 text-white' : 'border-ink-300'}">{c.label_es}</button>
-				{/each}
-			</div>
-			<div class="flex gap-2">
-				<Button variant="brand" type="submit">Aplicar{nFiltros ? ` (${nFiltros})` : ''}</Button>
-				<Button variant="ghost" type="button" onclick={() => { limpiarFiltros(); hojaFiltros = false; }}>Limpiar</Button>
-			</div>
-		</form>
-	</Modal>
 
 	<Modal bind:open={formAbierto} title="Nueva posta" onclose={cerrarForm}>
 		<PostForm onCreated={trasCrear} onCancel={cerrarForm} />

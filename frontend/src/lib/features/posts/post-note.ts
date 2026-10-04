@@ -4,7 +4,6 @@
  *              verbos visibles (≤2 + Más) y renglones recortados.
  */
 
-import { verbsOf } from '$lib/domain/post';
 
 /** Dato clave CD por categoría: una sola cosa, definida por plantilla. */
 export const keyDetailOf = (
@@ -24,12 +23,6 @@ export const keyDetailOf = (
 	const place = post.vistoEn ?? post.zona;
 	if (place) return { kind: 'lugar', text: place };
 	return { kind: 'nada', text: '' };
-}
-
-/** Verbos visibles BC: hasta 2 + bandera de Más. Puro y testeable. */
-export const visibleVerbs = (category: string): { first: string[]; hasMore: boolean } => {
-	const all = verbsOf(category);
-	return { first: all.slice(0, 2), hasMore: all.length > 2 };
 }
 
 /** Renglones CC: hasta 3 pares etiqueta/valor de la plantilla. */
