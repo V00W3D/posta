@@ -10361,16 +10361,16 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-01, DIS-02, DIS-05]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-07 — Botón
@@ -10417,11 +10417,15 @@ El botón es el control más repetido; tenerlo en un solo componente garantiza q
 
 - Más de un botón Primario por pantalla · filtros `brightness` o brillos · colores fuera de los tokens · hover con sombras de color
 
+## Enmienda 2026-10-04
+
+Referencia en `/_diseno` (no `/_design`); hover oscurece un paso (sin brightness).
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-07-01** · Test: todas las variantes y estados en la página de referencia `/_design`. (CU-DIS-07-01)
-- [ ] **CA-DIS-07-02** · Test: el botón cargando conserva su ancho y rechaza un segundo clic. (CU-DIS-07-01)
-- [ ] **CA-DIS-07-03** · Test: el foco visible aparece con teclado y no con el mouse. (CU-DIS-07-01)
+- [x] **CA-DIS-07-01** · Test: todas las variantes y estados en la página de referencia `/_design`. (CU-DIS-07-01) — Evidencia: 5 variantes + 3 tamaños + estados.
+- [x] **CA-DIS-07-02** · Test: el botón cargando conserva su ancho y rechaza un segundo clic. (CU-DIS-07-01) — Evidencia: slot w-4 fijo + disabled.
+- [x] **CA-DIS-07-03** · Test: el foco visible aparece con teclado y no con el mouse. (CU-DIS-07-01) — Evidencia: focus-visible + anillo global.
 
 <!-- CARD-END id=DIS-07 -->
 

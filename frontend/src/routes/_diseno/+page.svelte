@@ -121,6 +121,15 @@
 			<Button variant="brand" loading>Publicando</Button>
 			<Button variant="brand" disabled>Deshabilitado</Button>
 		</div>
+		<!-- Referencia de estados DIS-07 (solo markup visual, sin lógica). -->
+		<div class="mt-3 flex flex-wrap items-center gap-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+			<Button variant="brand" class="hover:bg-brand-hover">Hover (brand-hover)</Button>
+			<Button variant="brand" class="bg-brand-active">Activo (brand-active)</Button>
+			<Button variant="secondary" class="bg-ink-100">Hover secundario (ink-100)</Button>
+			<Button variant="brand">Foco visible (con Tab)</Button>
+			<Button variant="secondary" disabled>Secundario deshabilitado</Button>
+			<Button variant="danger" disabled>Peligro deshabilitado</Button>
+		</div>
 
 		<h2 class="mt-8 text-display-sm">Campo con error y contador</h2>
 		<div class="mt-3 rounded-md border border-ink-200 bg-paper-raised p-4">
