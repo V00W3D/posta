@@ -51,13 +51,11 @@ const alternar = (): void => {
 		cursor: pointer;
 		background: var(--color-field);
 		border: 1px solid var(--color-field-border);
-		border-radius: var(--radius-full);
 		padding: 0.25rem 0.75rem 0.25rem 0.25rem;
 	}
 	.field-switch-bolita {
 		width: 2rem;
 		height: 1.25rem;
-		border-radius: var(--radius-full);
 		background: var(--color-ink-300);
 		position: relative;
 		transition: background-color var(--duration-fast) var(--ease-out);
@@ -69,7 +67,6 @@ const alternar = (): void => {
 		left: 2px;
 		width: 1rem;
 		height: 1rem;
-		border-radius: var(--radius-full);
 		background: var(--color-field);
 		border: 1px solid var(--color-field-border);
 		transition: transform var(--duration-fast) var(--ease-out);

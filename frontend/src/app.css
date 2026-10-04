@@ -268,11 +268,7 @@
 	--text-caption: 0.75rem;
 	--text-micro: 0.75rem; /* = caption hasta que el autor resuelva DIS-02 (micro 11) vs DIS-08 (mínimo 12): ver PENDIENTE */
 
-	--radius-xs: 2px;
-	--radius-sm: 4px;
-	--radius-md: 8px;
-	--radius-lg: 12px;
-	--radius-full: 9999px;
+	--radius-full: 9999px; /* único radio permitido (RV-17: círculos funcionales) */
 
 	/* Sombras exactas de DIS-03 (tinta 30 28 24); `lift` es el realce de
 	 * papelito arrastrado/hover y queda como extra documentado. */
@@ -487,7 +483,6 @@ a {
 }
 ::-webkit-scrollbar-thumb {
 	background: var(--color-ink-300);
-	border-radius: var(--radius-sm);
 }
 
 /* Etiqueta de sección: frase normal, sin mayúsculas ni tracking
@@ -505,7 +500,6 @@ a {
 @utility field-control {
 	width: 100%;
 	border: 1px solid var(--color-field-border);
-	border-radius: var(--radius-md);
 	background: var(--color-field);
 	padding: 0.5rem 0.75rem;
 	font-size: var(--text-body);

@@ -59,7 +59,6 @@
 	.distintivo {
 		font-family: var(--font-mono); /* token mono (DIS-02) */
 		border: 1px solid var(--doc-filete, var(--color-ink-300));
-		border-radius: var(--radius-xs);
 		padding: 0.1em 0.35em;
 		color: var(--doc-tinta-2, var(--color-ink-700));
 		white-space: nowrap;
@@ -67,7 +66,6 @@
 	.chip {
 		display: inline-flex;
 		background: var(--doc-tinta, var(--color-ink-900));
-		border-radius: var(--radius-xs);
 		padding: 3px;
 	}
 	/* Dentro de .doc-carpeta los logos usan --doc-*; fuera conserva tema. */

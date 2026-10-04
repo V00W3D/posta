@@ -2,8 +2,8 @@
 	/**
 	 * @component Skeleton
 	 * @description Placeholder de carga — un shimmer discreto en vez de un
-	 *              pulso genérico, con radios sobrios acordes al resto del
-	 *              sistema. Soporta formas: rect, circle, text.
+	 *              pulso genérico. Rectangular salvo variante circle (avatar).
+	 *              Soporta formas: rect, circle, text.
 	 *
 	 * @prop {'rect' | 'circle' | 'text'} [variant='rect'] - Forma del skeleton.
 	 * @prop {string} [width] - Ancho CSS (ej. '100%', '200px').
@@ -22,9 +22,7 @@
 		height ?? (variant === 'circle' ? '2.5rem' : variant === 'text' ? '0.9rem' : '8rem')
 	);
 
-	const radius = $derived(
-		variant === 'circle' ? '50%' : variant === 'text' ? 'var(--radius-xs)' : 'var(--radius-sm)'
-	);
+	const radius = $derived(variant === 'circle' ? '50%' : '0');
 </script>
 
 <div

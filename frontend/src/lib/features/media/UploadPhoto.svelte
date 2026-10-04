@@ -3,8 +3,8 @@
 	/**
 	 * @component UploadPhoto
 	 * @description Elige un archivo, lo recorta en vista preview cuadrada,
-	 *              lo sube a POST /medios y devuelve la URL propia.
-	 *              La opción de pegar URL externa sigue (se guarda tal cual).
+	 * lo sube a POST /medios y devuelve la URL propia.
+	 * La opción de pegar URL externa sigue (se guarda tal cual).
 	 */
 	import { subirMedio, displayablePhotoUrl } from '$lib/features/media/api';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -60,9 +60,9 @@
 
 <div class="flex items-center gap-3">
 	{#if mostrable}
-		<img src={mostrable} alt="Vista preview de la foto" class="h-14 w-14 rounded-full border border-ink-300 object-cover" crossorigin="anonymous" />
+		<img src={mostrable} alt="Vista preview de la foto" class="h-14 w-14  border border-ink-300 object-cover" crossorigin="anonymous" />
 	{:else}
-		<span class="flex h-14 w-14 items-center justify-center rounded-full bg-brand font-display text-2xl font-black text-white" aria-hidden="true">?</span>
+		<span class="flex h-14 w-14 items-center justify-center  bg-brand font-display text-2xl font-black text-white" aria-hidden="true">?</span>
 	{/if}
 	<div class="flex flex-1 flex-col gap-2">
 		<label class="text-caption text-ink-600">

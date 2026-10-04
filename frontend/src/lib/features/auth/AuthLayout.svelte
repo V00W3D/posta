@@ -119,7 +119,6 @@ let {
 		width: min(100%, 400px);
 		background: var(--color-paper-raised);
 		border: 1px solid var(--color-ink-300);
-		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-lg);
 		padding: 1.5rem;
 	}

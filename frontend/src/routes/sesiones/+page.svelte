@@ -3,8 +3,8 @@
 	/**
 	 * @component SesionesPage
 	 * @description Sesiones activas del usuario agrupadas por familia: navegador/SO,
-	 *              IP, último uso y cuál es la actual. Cierre puntual, de las demás
-	 *              (con confirmación) y de la actual (equivale al logout).
+	 * IP, último uso y cuál es la actual. Cierre puntual, de las demás
+	 * (con confirmación) y de la actual (equivale al logout).
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -118,11 +118,11 @@
 		{/if}
 		<ul class="mt-3 flex flex-col gap-3">
 			{#each sesiones as s (s.family_id)}
-				<li class="rounded-md border border-ink-300 bg-paper-raised p-3">
+				<li class=" border border-ink-300 bg-paper-raised p-3">
 					<p class="font-bold text-ink-900">
 						{s.navegador} en {s.sistema}
 						{#if s.actual}
-							<span class="ml-2 rounded-full bg-brand px-2 py-0.5 text-caption font-bold text-white">
+							<span class="ml-2  bg-brand px-2 py-0.5 text-caption font-bold text-white">
 								Esta sesión
 							</span>
 						{/if}

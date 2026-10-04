@@ -49,7 +49,6 @@ let { checked = $bindable(false), label, error, required = false, ...rest }: Pro
 		accent-color: var(--color-brand);
 		background-color: var(--color-field);
 		border: 1px solid var(--color-field-border);
-		border-radius: var(--radius-sm);
 		cursor: pointer;
 	}
 	.field-checkbox-error {

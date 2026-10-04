@@ -24,7 +24,6 @@
 	<section
 		aria-label="Detalles de la posta"
 		class="mt-4 border border-ink-200 bg-paper-raised px-6 py-4"
-		style="border-radius: var(--radius-xs);"
 	>
 		<h2 class="font-display text-lg font-semibold text-ink-900">Detalles</h2>
 		<dl class="mt-2 divide-y divide-ink-200">

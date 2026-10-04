@@ -8,8 +8,8 @@ MAIN OPERATION: Renderiza article o botón/enlace según si recibe href u onclic
 	/**
 	 * @component Tarjeta
 	 * @description `paper-raised`, borde hairline, radio `md`, sombra `sm`,
-	 *              padding 16 (20 en desktop). Clicable entera solo con una
-	 *              sola acción principal (href o onclick, nunca ambos).
+	 * padding 16 (20 en desktop). Clicable entera solo con una
+	 * sola acción principal (href o onclick, nunca ambos).
 	 */
 	import type { Snippet } from 'svelte';
 
@@ -21,7 +21,7 @@ MAIN OPERATION: Renderiza article o botón/enlace según si recibe href u onclic
 
 	let { href, onclick, children }: Props = $props();
 	const cls =
-		'block w-full rounded-md border border-ink-300 bg-paper-raised p-4 shadow-sm sm:p-6';
+		'block w-full border border-ink-300 bg-paper-raised p-4 shadow-sm sm:p-6';
 </script>
 
 {#if href}

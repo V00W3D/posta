@@ -2,9 +2,9 @@
 	/**
 	 * @component Field
 	 * @description Bloque label + control + error compartido por todos
-	 *              los primitives. El id sale de `$props.id()` (único por
-	 *              instancia), así el label siempre queda asociado al control
-	 *              — clickear el label enfoca, y la accesibilidad es correcta.
+	 * los primitives. El id sale de `$props.id()` (único por
+	 * instancia), así el label siempre queda asociado al control
+	 * — clickear el label enfoca, y la accesibilidad es correcta.
 	 *
 	 * @prop {string} [label] - Texto del label (versalitas).
 	 * @prop {string} [error] - Error bajo el control.
@@ -71,7 +71,7 @@
 	<div>
 		{#if error}
 			<p id={errorId} class="flex items-center gap-1 text-caption text-danger" role="alert">
-				<Icon name="X" tamano={16} decorativo clase="shrink-0 rounded-full bg-danger text-white" />
+				<Icon name="X" tamano={16} decorativo clase="shrink-0  bg-danger text-white" />
 				{error}
 			</p>
 		{:else if ayuda}

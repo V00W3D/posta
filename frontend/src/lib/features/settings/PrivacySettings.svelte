@@ -3,8 +3,8 @@
 	/**
 	 * @component PrivacidadAjustes
 	 * @description Sección Privacidad de /ajustes (UI-15 sobre PRIV-04): cuenta privada,
-	 *              quién puede escribirme, búsqueda del mapa, foto/bio en el cubo y
-	 *              visibilidad por defecto. Guarda en PATCH /me/ajustes.
+	 * quién puede escribirme, búsqueda del mapa, foto/bio en el cubo y
+	 * visibilidad por defecto. Guarda en PATCH /me/ajustes.
 	 */
 	import { onMount } from 'svelte';
 	import { http } from '$lib/core/http';
@@ -52,7 +52,7 @@
 	}
 </script>
 
-<section class="rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="Privacidad">
+<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Privacidad">
 	<h2 class="font-display text-lg font-bold text-ink-900">Privacidad</h2>
 	{#if loading}
 		<p class="mt-1 text-body text-ink-600">Cargando tus ajustes…</p>
@@ -61,7 +61,7 @@
 			<Switch bind:checked={ajustes.cuenta_privada} label="Cuenta privada (aprobar a quien te sigue)" />
 			<label class="flex flex-col gap-1">
 				¿Quién puede escribirme? (Todos, Gente que sigo, Nadie)
-				<select class="rounded border px-2 py-1" bind:value={ajustes.mensajes_de}>
+				<select class=" border px-2 py-1" bind:value={ajustes.mensajes_de}>
 					<option value="todos">Todos</option>
 					<option value="seguidos">Gente que sigo</option>
 					<option value="nadie">Nadie</option>
@@ -72,7 +72,7 @@
 			<Switch bind:checked={ajustes.mostrar_bio} label="Mostrar mi bio en mi cubo" />
 			<label class="flex flex-col gap-1">
 				Visibility por defecto de mis postas
-				<select class="rounded border px-2 py-1" bind:value={ajustes.visibilidad_default}>
+				<select class=" border px-2 py-1" bind:value={ajustes.visibilidad_default}>
 					<option value="publica">Pública</option>
 					<option value="seguidores">Seguidores</option>
 					<option value="cercanos">Cercanos</option>

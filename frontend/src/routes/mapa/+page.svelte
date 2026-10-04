@@ -303,7 +303,7 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 	{/if}
 
 	{#if esCelular && hayBusqueda}
-		<button type="button" aria-label="Ver resultados" class="z-nav mx-auto -mt-12 mb-2 w-fit cursor-pointer rounded-full bg-paper-raised px-4 py-2 shadow-md" onclick={() => (hojaAbierta = !hojaAbierta)}>
+		<button type="button" aria-label="Ver resultados" class="z-nav mx-auto -mt-12 mb-2 w-fit cursor-pointer  bg-paper-raised px-4 py-2 shadow-md" onclick={() => (hojaAbierta = !hojaAbierta)}>
 			{resultado?.n_posts ?? 0} resultados
 		</button>
 		{#if hojaAbierta}

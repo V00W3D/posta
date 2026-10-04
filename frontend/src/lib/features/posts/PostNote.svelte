@@ -357,7 +357,6 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		width: 100%;
 		aspect-ratio: 4 / 3;
 		object-fit: cover;
-		border-radius: var(--radius-sm);
 		background: var(--color-ink-200);
 	}
 	[data-size='mini'] .ci-foto {
@@ -377,7 +376,6 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		width: 100%;
 		aspect-ratio: 4 / 3;
 		background: var(--color-ink-200);
-		border-radius: var(--radius-sm);
 		font-size: var(--text-display); /* peldaño display (DIS-02) */
 	}
 	.cc-texto {
@@ -412,7 +410,6 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	.cc-chip {
 		display: inline-block;
 		border: 1px solid currentColor;
-		border-radius: var(--radius-full);
 		padding: 0.05rem 0.5rem;
 		font-size: var(--font-caption);
 	}
@@ -456,7 +453,6 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		min-height: 32px;
 		padding: 0 0.75rem;
 		border: 1px solid currentColor;
-		border-radius: var(--radius-sm);
 	}
 	.verbo.elegido {
 		background: var(--color-brand);
@@ -477,7 +473,6 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	}
 	.papelito-esqueleto {
 		min-height: 180px;
-		border-radius: var(--radius-md);
 		background: var(--color-ink-200);
 	}
 	@media (prefers-reduced-motion: reduce) {

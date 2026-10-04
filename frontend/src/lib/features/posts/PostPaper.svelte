@@ -93,7 +93,6 @@
 		padding-top: 0.75rem;
 		background: var(--color-paper-raised);
 		border: 1px solid var(--color-ink-300);
-		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-sm);
 		/* Hover: el papel se levanta (translateY + sombra más honda). */
 		transition:
@@ -142,7 +141,6 @@
 		width: 46px;
 		height: 20px;
 		transform: translateX(-50%);
-		border-radius: var(--radius-sm);
 		background: linear-gradient(
 			180deg,
 			var(--color-ink-200) 0%,
@@ -158,7 +156,6 @@
 		position: absolute;
 		inset: 7px 6px;
 		border: 1px solid color-mix(in srgb, var(--color-ink-700) 60%, transparent);
-		border-radius: var(--radius-xs);
 	}
 	/* Cinta doble en esquinas superiores: dos tiritas traslúcidas. */
 	.cinta-esq {
@@ -203,7 +200,6 @@
 	}
 	/* El clip-path manda: sin radio cuando hay recorte. */
 	.papel-recortado {
-		border-radius: 0;
 	}
 	.fuente-display :global(h3) {
 		font-family: var(--font-display);

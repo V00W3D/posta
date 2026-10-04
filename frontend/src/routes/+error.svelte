@@ -8,8 +8,8 @@ MAIN OPERATION: Clasifica el status y muestra el papelito o el error propio
 	/**
 	 * @component Error
 	 * @description Pantalla de error única: inexistente, privado, borrado y
-	 *              bloqueado se ven idénticos (sin oráculo); 500/503 muestra
-	 *              Reintentar y el request_id en micro. Foco al titular.
+	 * bloqueado se ven idénticos (sin oráculo); 500/503 muestra
+	 * Reintentar y el request_id en micro. Foco al titular.
 	 */
 	import { page } from '$app/state';
 	import IlustracionVacio from '$lib/design-system/primitives/IlustracionVacio.svelte';
@@ -65,7 +65,7 @@ MAIN OPERATION: Clasifica el status y muestra el papelito o el error propio
 			<Button variant="brand" onclick={reintentar}>Reintentar</Button>
 			<a
 				href="/feed"
-				class="inline-flex items-center justify-center rounded-md border border-ink-300 bg-paper-raised px-4 py-2 font-medium text-ink-900"
+				class="inline-flex items-center justify-center border border-ink-300 bg-paper-raised px-4 py-2 font-medium text-ink-900"
 				>Ir al feed</a
 			>
 		</div>

@@ -8,9 +8,9 @@ MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
 	/**
 	 * @component Menu
 	 * @description 220 px, radio `md`, sombra `md`, ítems de 40 px con
-	 *              separadores hairline y peligroso al final en `danger`.
-	 *              Cierra con `Esc` y al perder el foco. En celular (<640 px)
-	 *              el panel se ancla abajo como hoja inferior.
+	 * separadores hairline y peligroso al final en `danger`.
+	 * Cierra con `Esc` y al perder el foco. En celular (<640 px)
+	 * el panel se ancla abajo como hoja inferior.
 	 */
 	import type { Snippet } from 'svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
@@ -80,7 +80,7 @@ MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
 	<button
 		type="button"
 		data-disparador
-		class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-md text-ink-700 hover:bg-ink-200 hover:text-ink-900"
+		class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-700 hover:bg-ink-200 hover:text-ink-900"
 		aria-haspopup="menu"
 		aria-expanded={abierto}
 		aria-label={ariaLabel ?? etiquetaBoton}
@@ -91,7 +91,7 @@ MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
 	{#if abierto}
 		<ul
 			role="menu"
-			class="menu-panel rounded-md border border-ink-300 bg-paper-raised py-1 shadow-md"
+			class="menu-panel border border-ink-300 bg-paper-raised py-1 shadow-md"
 		>
 			{#each items as item, i (i)}
 				<li role="none">
@@ -133,7 +133,6 @@ MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
 			bottom: 0;
 			left: 0;
 			width: auto;
-			border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 			z-index: var(--z-hoja);
 		}
 	}

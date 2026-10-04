@@ -7,9 +7,9 @@
 	/**
 	 * @component MensajesPage
 	 * @description Bandeja + hilo de directos (UI-13/SOC-05): buscador,
-	 *              Chats·Solicitudes, burbujas por día con Visto, compositor
-	 *              con contador y SSE en vivo sin mover el scroll.
-	 *              Ajeno da 404; 403 no dice por qué (backend).
+	 * Chats·Solicitudes, burbujas por día con Visto, compositor
+	 * con contador y SSE en vivo sin mover el scroll.
+	 * Ajeno da 404; 403 no dice por qué (backend).
 	 */
 	import { onMount, tick } from 'svelte';
 	import { page } from '$app/state';
@@ -338,21 +338,21 @@
 
 <div class="vista-lienzo mx-auto flex max-w-6xl flex-col px-2 pt-2 sm:px-4">
 	{#if sinConexion}
-		<p role="status" class="mb-1 rounded bg-ink-100 px-3 py-1 text-center text-caption text-ink-600">Reconectando…</p>
+		<p role="status" class="mb-1 bg-ink-100 px-3 py-1 text-center text-caption text-ink-600">Reconectando…</p>
 	{/if}
 	<div class="grid min-h-0 flex-1 gap-2 md:grid-cols-[340px_1fr]">
 		<!-- CI · bandeja -->
-		<section aria-label="Bandeja" class="flex min-h-0 flex-col rounded border border-ink-200 bg-paper-raised" class:hidden={mobileInChat} class:md:flex={true}>
+		<section aria-label="Bandeja" class="flex min-h-0 flex-col border border-ink-200 bg-paper-raised" class:hidden={mobileInChat} class:md:flex={true}>
 			<div class="flex items-center justify-between border-b border-ink-200 px-3 py-2">
 				<h1 class="text-title font-bold">MENSAJES</h1>
 				<Button variant="ghost" size="sm" onclick={() => (nuevoAbierto = true)} aria-label="Nuevo mensaje"><Icon name="Pencil" /> Nuevo</Button>
 			</div>
 			<div class="border-b border-ink-200 px-3 py-2">
 				<label class="sr-only" for="buscar-chats">Buscar chats</label>
-				<input id="buscar-chats" type="search" placeholder="Buscar…" bind:value={textoBusqueda} class="w-full rounded border border-ink-200 bg-paper px-2 py-1 text-body" />
+				<input id="buscar-chats" type="search" placeholder="Buscar…" bind:value={textoBusqueda} class="w-full border border-ink-200 bg-paper px-2 py-1 text-body" />
 				<div role="tablist" aria-label="Chats y solicitudes" class="mt-2 flex gap-1">
-					<button role="tab" aria-selected={tab === 'chats'} onclick={() => (tab = 'chats')} class="rounded px-2 py-1 text-body" class:font-bold={tab === 'chats'}>Chats</button>
-					<button role="tab" aria-selected={tab === 'solicitudes'} onclick={() => (tab = 'solicitudes')} class="rounded px-2 py-1 text-body" class:font-bold={tab === 'solicitudes'}>Solicitudes{#if nSolicitudes > 0} ({nSolicitudes}){/if}</button>
+					<button role="tab" aria-selected={tab === 'chats'} onclick={() => (tab = 'chats')} class=" px-2 py-1 text-body" class:font-bold={tab === 'chats'}>Chats</button>
+					<button role="tab" aria-selected={tab === 'solicitudes'} onclick={() => (tab = 'solicitudes')} class=" px-2 py-1 text-body" class:font-bold={tab === 'solicitudes'}>Solicitudes{#if nSolicitudes > 0} ({nSolicitudes}){/if}</button>
 				</div>
 			</div>
 			<div class="min-h-0 flex-1 overflow-y-auto">
@@ -375,7 +375,7 @@
 									class="flex h-[72px] w-full items-center gap-2 border-b border-ink-100 px-3 text-left hover:bg-paper"
 									class:bg-brand-soft={activa === c.conversacion_id}
 								>
-									<span aria-hidden="true" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-body font-bold text-brand-ink">
+									<span aria-hidden="true" class="flex h-10 w-10 shrink-0 items-center justify-center  bg-brand-soft text-body font-bold text-brand-ink">
 										{(c.con?.username ?? '?').slice(0, 1).toUpperCase()}
 									</span>
 									<span class="min-w-0 flex-1">
@@ -386,7 +386,7 @@
 										<span class="flex items-center justify-between gap-2">
 											<span class="truncate text-caption text-ink-600" class:font-bold={c.no_leidos > 0}>{c.solicitud ? 'Te escribió por primera vez' : (c.ultimo_mensaje?.cuerpo ?? '(vacía)')}</span>
 											{#if c.no_leidos > 0}
-												<span class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-brand px-1 text-micro text-white">{c.no_leidos}</span>
+												<span class="flex h-5 min-w-5 shrink-0 items-center justify-center  bg-brand px-1 text-micro text-white">{c.no_leidos}</span>
 											{/if}
 										</span>
 									</span>
@@ -399,7 +399,7 @@
 		</section>
 
 		<!-- CC · hilo -->
-		<section aria-label="Conversación" class="min-h-0 flex-col rounded border border-ink-200 bg-paper-raised" class:hidden={!mobileInChat} class:flex={true} class:md:flex={true}>
+		<section aria-label="Conversación" class="min-h-0 flex-col border border-ink-200 bg-paper-raised" class:hidden={!mobileInChat} class:flex={true} class:md:flex={true}>
 			{#if !activa && !para}
 				<div class="flex flex-1 items-center justify-center p-6 text-center text-body text-ink-600">
 					<p>Elegí una conversación.</p>
@@ -407,8 +407,8 @@
 			{:else}
 				<!-- AC · cabecera -->
 				<div class="flex items-center gap-2 border-b border-ink-200 px-3 py-2">
-					<button type="button" class="rounded px-2 py-1 md:hidden" aria-label="Volver a la bandeja" onclick={() => (mobileInChat = false)}><Icon name="ArrowLeft" /></button>
-					<span aria-hidden="true" class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-soft font-bold text-brand-ink">{otro.slice(0, 1).toUpperCase()}</span>
+					<button type="button" class=" px-2 py-1 md:hidden" aria-label="Volver a la bandeja" onclick={() => (mobileInChat = false)}><Icon name="ArrowLeft" /></button>
+					<span aria-hidden="true" class="flex h-10 w-10 items-center justify-center  bg-brand-soft font-bold text-brand-ink">{otro.slice(0, 1).toUpperCase()}</span>
 					<div class="min-w-0 flex-1">
 						<p class="truncate font-bold text-body">{otro || '…'}</p>
 						{#if otro}<p class="truncate text-caption text-ink-600">@{otro}{activaConv?.silenciada ? ' · silenciado' : ''}</p>{/if}
@@ -417,7 +417,7 @@
 					<div class="relative">
 						<Button variant="ghost" size="sm" onclick={() => (menuAbierto = !menuAbierto)} aria-label="Opciones del chat" aria-expanded={menuAbierto}><Icon name="Ellipsis" /></Button>
 						{#if menuAbierto}
-							<ul class="absolute right-0 z-menu w-48 rounded border border-ink-200 bg-paper-raised py-1 shadow">
+							<ul class="absolute right-0 z-menu w-48 border border-ink-200 bg-paper-raised py-1 shadow">
 								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={mute}>{activaConv?.silenciada ? 'Dejar de silenciar' : 'Silenciar chat'}</button></li>
 								<li><a class="block px-3 py-2 text-body hover:bg-paper" href={`/user/${otro}`}>Ver perfil</a></li>
 								<li><button type="button" class="w-full px-3 py-2 text-left text-body hover:bg-paper" onclick={block}>Bloquear</button></li>
@@ -464,7 +464,7 @@
 										<div
 											role="article"
 											aria-label={labelMessage(mio, otro, shortTime(m.created_at), m.cuerpo)}
-											class="max-w-[75%] rounded-lg px-3 py-1.5 text-body"
+											class="max-w-[75%] px-3 py-1.5 text-body"
 											class:bg-brand={mio}
 											class:text-white={mio}
 											class:bg-paper={!mio}
@@ -475,7 +475,7 @@
 											{#if mio}
 												{#if editingId === m.id}
 													<div class="mt-1 flex gap-1">
-														<input bind:value={editingText} maxlength={MENSAJE_MAX} aria-label="Editar mensaje" class="w-full rounded bg-white/20 px-1 text-body" />
+														<input bind:value={editingText} maxlength={MENSAJE_MAX} aria-label="Editar mensaje" class="w-full bg-white/20 px-1 text-body" />
 														<button type="button" class="font-bold underline" onclick={saveEdit}>Guardar</button>
 														<button type="button" class="underline" onclick={() => (editingId = null)}>Cancelar</button>
 													</div>
@@ -495,7 +495,7 @@
 							<p class="mt-1 text-right text-micro text-ink-600">Visto</p>
 						{/if}
 						{#each fallidos as f, i}
-							<p role="alert" class="mt-1 rounded border border-red-700 bg-paper px-2 py-1 text-body text-red-700">
+							<p role="alert" class="mt-1 border border-red-700 bg-paper px-2 py-1 text-body text-red-700">
 								No se envió: {f.body} <button type="button" class="font-bold underline" onclick={() => reintentarFallido(i)}>Reintentar</button>
 							</p>
 						{/each}
@@ -517,7 +517,7 @@
 							maxlength={MENSAJE_MAX}
 							disabled={!aceptada || enviando}
 							placeholder={aceptada ? 'Escribí tu mensaje… (Enter envía)' : 'Aceptá la solicitud para responder'}
-							class="max-h-36 w-full resize-none rounded border border-ink-200 bg-paper px-2 py-1 text-body disabled:opacity-50"
+							class="max-h-36 w-full resize-none border border-ink-200 bg-paper px-2 py-1 text-body disabled:opacity-50"
 						></textarea>
 						<div class="mt-1 flex items-center justify-between">
 							{#if body.length >= MENSAJE_AVISO}
@@ -535,12 +535,12 @@
 
 	{#if nuevoAbierto}
 		<div role="dialog" aria-modal="true" aria-label="Nuevo mensaje" class="fixed inset-0 z-hoja flex items-center justify-center bg-ink-900/50 p-4">
-			<form class="w-full max-w-sm rounded bg-paper-raised p-4" onsubmit={(e) => { e.preventDefault(); void createNew(); }}>
+			<form class="w-full max-w-sm bg-paper-raised p-4" onsubmit={(e) => { e.preventDefault(); void createNew(); }}>
 				<h2 class="font-bold text-title">Nuevo mensaje</h2>
 				<label class="mt-2 block text-body" for="nuevo-para">Para (@usuario)</label>
-				<input id="nuevo-para" bind:value={nuevoPara} autocomplete="off" class="mt-1 w-full rounded border border-ink-200 bg-paper px-2 py-1 text-body" />
+				<input id="nuevo-para" bind:value={nuevoPara} autocomplete="off" class="mt-1 w-full border border-ink-200 bg-paper px-2 py-1 text-body" />
 				<label class="mt-2 block text-body" for="nuevo-texto">Mensaje</label>
-				<textarea id="nuevo-texto" bind:value={nuevoTexto} maxlength={MENSAJE_MAX} rows={3} class="mt-1 w-full rounded border border-ink-200 bg-paper px-2 py-1 text-body"></textarea>
+				<textarea id="nuevo-texto" bind:value={nuevoTexto} maxlength={MENSAJE_MAX} rows={3} class="mt-1 w-full border border-ink-200 bg-paper px-2 py-1 text-body"></textarea>
 				<div class="mt-3 flex justify-end gap-2">
 					<Button variant="ghost" size="sm" onclick={() => (nuevoAbierto = false)}>Cancelar</Button>
 					<Button type="submit" variant="brand" size="sm" disabled={!nuevoPara.trim() || !nuevoTexto.trim() || enviando}>Enviar</Button>

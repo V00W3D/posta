@@ -3,7 +3,7 @@
 	/**
 	 * @component MyData
 	 * @description Editor de datos propios: foto, bio de 280 y pares
-	 *              clave/valor (el set completo va con PUT /cuenta/atributos).
+	 * clave/valor (el set completo va con PUT /cuenta/atributos).
 	 * @prop {boolean} open - Modal abierto.
 	 * @prop {() => void} onclose - Cierra sin guardar.
 	 * @prop {() => void} onguardado - Tras guardar bien (recarga ciudad).
@@ -121,7 +121,7 @@
 		<Button variant="secondary" onclick={() => mios.reload()}>Reintentar</Button>
 	{:else}
 		<form onsubmit={handleSubmit} class="space-y-3">
-			<div class="rounded-md border border-ink-300 p-2">
+			<div class=" border border-ink-300 p-2">
 				<Input
 					label="Mi foto (URL)"
 					bind:value={photo}
@@ -133,7 +133,7 @@
 					<img
 						src={photoPreview}
 						alt="Vista previa de tu foto"
-						class="mt-2 h-16 w-16 rounded-full border border-ink-300 object-cover"
+						class="mt-2 h-16 w-16  border border-ink-300 object-cover"
 						loading="lazy"
 					/>
 				{/if}
@@ -153,7 +153,7 @@
 					{savePhotoAction.getPending() ? 'Guardando foto…' : 'Guardar foto'}
 				</Button>
 			</div>
-			<div class="rounded-md border border-ink-300 p-2">
+			<div class=" border border-ink-300 p-2">
 				<label class="field-label" for="misdatos-bio">Mi bio</label>
 				<textarea
 					id="misdatos-bio"
@@ -187,7 +187,7 @@
 				marcado como visible lo ve toda la gente.
 			</p>
 			{#each rows as f, i (i)}
-				<fieldset class="rounded-md border border-ink-300 p-2">
+				<fieldset class=" border border-ink-300 p-2">
 					<legend class="px-1 text-caption font-bold text-ink-700">Dato {i + 1}</legend>
 					<div class="grid grid-cols-2 gap-2">
 						<Input label="Clave" bind:value={f.clave} maxlength={ATTRIBUTE_LIMITS.clave.max} required placeholder="Ej.: comida favorita" />

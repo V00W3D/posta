@@ -38,7 +38,6 @@
 
 <style>
 	.papel-recortado {
-		border-radius: 0;
 	}
 	.fuente-display .preview-titulo {
 		font-family: var(--font-display);

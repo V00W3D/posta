@@ -3,9 +3,9 @@
 	/**
 	 * @component BloquearModal
 	 * @description Ventana de bloqueo (UI-20): avatar y @usuario, lo que pasa
-	 *              al bloquear en 3 viñetas, Cancelar (foco inicial) y
-	 *              Bloquear (danger), con alternativa visible "Mejor silenciar".
-	 *              Reutiliza Modal; mientras envía es bloqueante.
+	 * al bloquear en 3 viñetas, Cancelar (foco inicial) y
+	 * Bloquear (danger), con alternativa visible "Mejor silenciar".
+	 * Reutiliza Modal; mientras envía es bloqueante.
 	 *
 	 * @prop {boolean} open - Apertura (bindeable).
 	 * @prop {string} username - Usuario a bloquear.
@@ -72,10 +72,10 @@
 	<div class="flex flex-col gap-4">
 		<div class="flex items-center gap-3">
 			{#if fotoUrl}
-				<img src={fotoUrl} alt="Foto de @{username}" class="h-12 w-12 rounded-full object-cover" />
+				<img src={fotoUrl} alt="Foto de @{username}" class="h-12 w-12  object-cover" />
 			{:else}
 				<span
-					class="flex h-12 w-12 items-center justify-center rounded-full bg-ink-300 text-body font-bold text-ink-700"
+					class="flex h-12 w-12 items-center justify-center  bg-ink-300 text-body font-bold text-ink-700"
 					aria-hidden="true"
 				>
 					{username.slice(0, 1).toUpperCase()}

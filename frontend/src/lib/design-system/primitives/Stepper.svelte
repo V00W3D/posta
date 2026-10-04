@@ -8,10 +8,10 @@ MAIN OPERATION: Renderiza pasos y avisa con onchange(id) al tocar un completado
 	/**
 	 * @component Stepper — Indicador de pasos DIS-36
 	 * @description Fila de pasos con círculo de 24px y etiqueta small 14:
-	 *              actual `ink-900` con número blanco, completado `brand`
-	 *              con Check clicable, pendiente borde `ink-400` no clicable;
-	 *              conector 1px `ink-200` (`brand` entre completados).
-	 *              En celular se reduce a «Paso N de M» + barra de 4px.
+	 * actual `ink-900` con número blanco, completado `brand`
+	 * con Check clicable, pendiente borde `ink-400` no clicable;
+	 * conector 1px `ink-200` (`brand` entre completados).
+	 * En celular se reduce a «Paso N de M» + barra de 4px.
 	 *
 	 * @prop {StepItem[]} pasos - Pasos con id, etiqueta y estado.
 	 * @prop {(id: string) => void} onchange - Se llama con el id al tocar un paso completado.
@@ -60,7 +60,7 @@ MAIN OPERATION: Renderiza pasos y avisa con onchange(id) al tocar un completado
 			>
 				<span
 					aria-hidden="true"
-					class="flex h-6 w-6 items-center justify-center rounded-full bg-brand text-white"
+					class="flex h-6 w-6 items-center justify-center  bg-brand text-white"
 				>
 					<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
 						<path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -70,14 +70,14 @@ MAIN OPERATION: Renderiza pasos y avisa con onchange(id) al tocar un completado
 			</button>
 		{:else if p.estado === 'actual'}
 			<span class="flex min-h-[44px] shrink-0 items-center gap-1.5 px-2 text-small font-semibold text-ink-900" aria-current="step">
-				<span aria-hidden="true" class="flex h-6 w-6 items-center justify-center rounded-full bg-ink-900 text-small font-semibold text-white">
+				<span aria-hidden="true" class="flex h-6 w-6 items-center justify-center  bg-ink-900 text-small font-semibold text-white">
 					{i + 1}
 				</span>
 				{p.label}
 			</span>
 		{:else}
 			<span class="flex min-h-[44px] shrink-0 items-center gap-1.5 px-2 text-small text-ink-600" aria-disabled="true">
-				<span aria-hidden="true" class="flex h-6 w-6 items-center justify-center rounded-full border border-ink-400 text-small">
+				<span aria-hidden="true" class="flex h-6 w-6 items-center justify-center  border border-ink-400 text-small">
 					{i + 1}
 				</span>
 				{p.label}
@@ -89,7 +89,7 @@ MAIN OPERATION: Renderiza pasos y avisa con onchange(id) al tocar un completado
 <!-- Celular: «Paso N de M» + barra de 4px -->
 <div class="flex min-h-[44px] flex-col justify-center gap-1 sm:hidden" aria-label="Pasos del formulario">
 	<p class="text-small text-ink-700" role="status">Paso {currentIndex + 1} de {pasos.length}</p>
-	<div class="h-1 w-full overflow-hidden rounded-full bg-ink-200" aria-hidden="true">
-		<div class="h-full rounded-full bg-brand transition-all" style="width: {Math.round(avance * 100)}%"></div>
+	<div class="h-1 w-full overflow-hidden  bg-ink-200" aria-hidden="true">
+		<div class="h-full  bg-brand transition-all" style="width: {Math.round(avance * 100)}%"></div>
 	</div>
 </div>

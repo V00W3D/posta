@@ -8,8 +8,8 @@ MAIN OPERATION: Renderiza la burbuja; edita/borra vía callbacks
 	/**
 	 * @component PostChatMessage
 	 * @description Una burbuja del feed: propio a la derecha (tinta plena),
-	 *              ajeno a la izquierda. Editar (ventana 15 min), borrar y
-	 *              reportar salen por callbacks al padre.
+	 * ajeno a la izquierda. Editar (ventana 15 min), borrar y
+	 * reportar salen por callbacks al padre.
 	 */
 	import { session } from '$lib/stores/session.svelte';
 	import { MESSAGE_LIMITS, type PostMessage } from '$lib/domain/post';
@@ -54,7 +54,7 @@ MAIN OPERATION: Renderiza la burbuja; edita/borra vía callbacks
 <li class="flex items-end gap-2 {propio ? 'justify-end' : 'justify-start'}">
 	{#if !propio}
 		<span
-			class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink-200 text-caption font-semibold text-ink-700"
+			class="flex h-6 w-6 shrink-0 items-center justify-center  bg-ink-200 text-caption font-semibold text-ink-700"
 			aria-hidden="true"
 		>
 			{(etiqueta.slice(0, 1) ?? '?').toUpperCase()}
@@ -64,7 +64,6 @@ MAIN OPERATION: Renderiza la burbuja; edita/borra vía callbacks
 		class="max-w-[80%] border border-ink-200 px-3 py-2 {propio
 			? 'bg-brand-soft text-ink-900'
 			: 'bg-paper-raised text-ink-900'}"
-		style="border-radius: var(--radius-xs);"
 	>
 		<p class="text-caption opacity-70">
 			{etiqueta} · {safeFormatDate(m.created_at)}{m.editado ? ' · editado' : ''}{m.pendiente

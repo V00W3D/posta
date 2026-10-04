@@ -3,8 +3,8 @@
 	/**
 	 * @component ExportarDatos
 	 * @description Sección Datos de /ajustes (PRIV-03): pide la copia de datos
-	 *              con la contraseña actual y muestra el enlace de descarga
-	 *              válido por 24 horas. Sin duplicar formularios.
+	 * con la contraseña actual y muestra el enlace de descarga
+	 * válido por 24 horas. Sin duplicar formularios.
 	 */
 	import { http, BASE_URL, esApiError } from '$lib/core/http';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -36,7 +36,7 @@
 	}
 </script>
 
-<section class="rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="Descargar mis datos">
+<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Descargar mis datos">
 	<h2 class="font-display text-lg font-bold text-ink-900">Descargar mis datos</h2>
 	<p class="mt-1 text-body text-ink-600">
 		Tu perfil, atributos, postas, mensajes, vínculos y guardados en un JSON. El enlace dura 24
@@ -62,7 +62,7 @@
 				Contraseña actual
 				<input
 					id="datos-password"
-					class="rounded border border-ink-300 px-2 py-1 font-normal"
+					class=" border border-ink-300 px-2 py-1 font-normal"
 					type="password"
 					autocomplete="current-password"
 					bind:value={password}

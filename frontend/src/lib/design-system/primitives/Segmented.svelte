@@ -71,7 +71,6 @@
 		display: flex;
 		min-height: 2.5rem;
 		border: 1px solid var(--color-field-border);
-		border-radius: var(--radius-md);
 		background-color: var(--color-field);
 		padding: 0.25rem;
 		gap: 0.25rem;
@@ -79,7 +78,6 @@
 	.segmented-option {
 		flex: 1;
 		min-height: 2rem;
-		border-radius: var(--radius-md);
 		font-size: var(--text-body);
 		font-weight: 600;
 		color: inherit;

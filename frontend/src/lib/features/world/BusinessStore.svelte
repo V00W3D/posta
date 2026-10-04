@@ -7,9 +7,9 @@
 	/**
 	 * @component EmpresaTienda
 	 * @description Ficha de tienda de una cuenta empresa (UI-46): rubro, dirección
-	 *              con enlace al mapa, horario con la línea de hoy resaltada y
-	 *              contacto (claves reservadas de PERF-04). No renderiza nada si
-	 *              no hay ninguna de esas claves.
+	 * con enlace al mapa, horario con la línea de hoy resaltada y
+	 * contacto (claves reservadas de PERF-04). No renderiza nada si
+	 * no hay ninguna de esas claves.
 	 * @prop {Array<{clave:string;valor:string}>} atributos - Atributos visibles.
 	 * @prop {Date} hoy - Fecha para resaltar el horario de hoy.
 	 */
@@ -49,7 +49,7 @@
 </script>
 
 {#if ficha.length > 0}
-	<dl class="mt-3 rounded-md border border-ink-300 bg-paper p-3" aria-label="Datos de la tienda">
+	<dl class="mt-3 border border-ink-300 bg-paper p-3" aria-label="Datos de la tienda">
 		{#each ficha as a (a.clave)}
 			<div class="flex gap-2 py-0.5 text-body">
 				<dt class="shrink-0 font-bold text-ink-900">{etiqueta(a.clave)}:</dt>

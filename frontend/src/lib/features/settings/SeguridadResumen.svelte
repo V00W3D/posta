@@ -2,7 +2,7 @@
 	/**
 	 * @component SeguridadResumen
 	 * @description Tarjeta Seguridad de /ajustes: enlaza a /cuenta, /verify y /sesiones
-	 *              sin duplicar formularios; cerrar las demás pide confirmación.
+	 * sin duplicar formularios; cerrar las demás pide confirmación.
 	 */
 	import { onMount } from 'svelte';
 	import { sessionsApi, type SessionActive } from '$lib/features/auth';
@@ -55,12 +55,12 @@
 	}
 </script>
 
-<section class="rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="Contraseña">
+<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Contraseña">
 	<h2 class="font-display text-lg font-bold text-ink-900">Contraseña</h2>
 	<p class="mt-1 text-body text-ink-600"><a class="font-bold underline" href="/cuenta">Cambiar</a> — te pide la key actual.</p>
 </section>
 
-<section class="rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="Email">
+<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Email">
 	<h2 class="font-display text-lg font-bold text-ink-900">Email</h2>
 	<p class="mt-1 text-body text-ink-600">
 		{#if session.getEmailVerificado()}<span class="font-bold text-green-700"><Icon name="Check" /> Verificado</span>{:else}<a class="font-bold underline" href="/verify">Sin verificar: verificar</a>{/if}
@@ -68,12 +68,12 @@
 	</p>
 </section>
 
-<section class="rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="Teléfono">
+<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Teléfono">
 	<h2 class="font-display text-lg font-bold text-ink-900">Teléfono</h2>
 	<p class="mt-1 text-body text-ink-600"><a class="font-bold underline" href="/verify">Verificar en /verify</a> · <a class="font-bold underline" href="/cuenta">Cambiar</a></p>
 </section>
 
-<section class="rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="Seguridad">
+<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Seguridad">
 	<h2 class="font-display text-lg font-bold text-ink-900">Seguridad</h2>
 	<ul class="mt-2 flex flex-col gap-2 text-body">
 		<li><a class="font-bold underline" href="/cuenta">Cambiar contraseña, email y teléfono</a> — te pide la key actual.</li>

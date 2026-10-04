@@ -70,9 +70,9 @@
 		{:else}
 			<ul class="mt-2 flex flex-col gap-2">
 				{#each bloqueados as b (b.username)}
-					<li class="flex items-center justify-between rounded-md border border-ink-300 bg-paper-raised p-2">
+					<li class="flex items-center justify-between border border-ink-300 bg-paper-raised p-2">
 						<a href={`/user/${b.username}`} class="flex items-center gap-2 font-bold underline">
-							<span aria-hidden="true" class="flex h-8 w-8 items-center justify-center rounded-full bg-ink-300 font-display text-sm text-ink-900 uppercase">
+							<span aria-hidden="true" class="flex h-8 w-8 items-center justify-center  bg-ink-300 font-display text-sm text-ink-900 uppercase">
 								{b.username.slice(0, 1)}
 							</span>
 							@{b.username}</a
@@ -88,9 +88,9 @@
 		{:else}
 			<ul class="mt-2 flex flex-col gap-2">
 				{#each silenciados as s (s.username)}
-					<li class="flex items-center justify-between rounded-md border border-ink-300 bg-paper-raised p-2">
+					<li class="flex items-center justify-between border border-ink-300 bg-paper-raised p-2">
 						<a href={`/user/${s.username}`} class="flex items-center gap-2 font-bold underline">
-							<span aria-hidden="true" class="flex h-8 w-8 items-center justify-center rounded-full bg-ink-300 font-display text-sm text-ink-900 uppercase">
+							<span aria-hidden="true" class="flex h-8 w-8 items-center justify-center  bg-ink-300 font-display text-sm text-ink-900 uppercase">
 								{s.username.slice(0, 1)}
 							</span>
 							@{s.username}</a

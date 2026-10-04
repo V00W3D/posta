@@ -9,7 +9,7 @@
 	/**
 	 * @component Button
 	 * @description Botón con variantes, tamaños y loading. Acepta cualquier
-	 *              atributo HTML de button vía `...rest` (type, aria-*, ...).
+	 * atributo HTML de button vía `...rest` (type, aria-*, ...).
 	 *
 	 * @prop {ButtonVariant} [variant='brand'] - Variante de color.
 	 * @prop {ButtonSize} [size='md'] - Tamaño.
@@ -40,7 +40,7 @@
 	// Propósito: alturas 32/40/48, radio md, padding lateral 16; cargando con
 	// ancho fijo y aria-busy; active con translateY(1px). Si falla, es un botón.
 	const base =
-		'relative inline-flex items-center justify-center gap-2 rounded-md font-medium transition-all duration-(--duration-fast) disabled:cursor-not-allowed disabled:bg-disabled-bg disabled:text-disabled-ink disabled:shadow-none disabled:border-transparent active:translate-y-[1px] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand [&_svg]:size-4 [&_svg]:shrink-0 before:absolute before:-inset-2 before:content-[""] before:min-h-[44px] before:min-w-[44px]';
+		'relative inline-flex items-center justify-center gap-2 font-medium transition-all duration-(--duration-fast) disabled:cursor-not-allowed disabled:bg-disabled-bg disabled:text-disabled-ink disabled:shadow-none disabled:border-transparent active:translate-y-[1px] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand [&_svg]:size-4 [&_svg]:shrink-0 before:absolute before:-inset-2 before:content-[""] before:min-h-[44px] before:min-w-[44px]';
 
 	const variants: Record<ButtonVariant, string> = {
 		principal: 'bg-senal text-on-senal hover:bg-brand-hover active:bg-brand-active font-bold shadow-sm',
@@ -68,7 +68,7 @@
 	aria-busy={loading || undefined}
 	{...rest}
 >
-  <!-- Slot de icono siempre reservado (w-4): reposo y cargando miden igual. -->
+ <!-- Slot de icono siempre reservado (w-4): reposo y cargando miden igual. -->
  	<span class="inline-flex w-4 shrink-0 items-center justify-center" aria-hidden="true">
  		{#if loading}
  			<span

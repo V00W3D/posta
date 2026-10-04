@@ -31,7 +31,7 @@
 		{@const rol = t.type === 'error' ? 'alert' : 'status'}
 		<div
 			class="pointer-events-auto flex items-start gap-3 border border-ink-300 bg-paper-raised py-3 pr-3 pl-4 text-body shadow-md"
-			style="width: 360px; max-width: calc(100vw - 2rem); border-left: 3px solid {accents[t.type]}; border-radius: var(--radius-sm);"
+			style="width: 360px; max-width: calc(100vw - 2rem); border-left: 3px solid {accents[t.type]};"
 			role={rol}
 			onfocusin={() => toast.pausar(t.id)}
 			onfocusout={() => toast.reanudar(t.id)}

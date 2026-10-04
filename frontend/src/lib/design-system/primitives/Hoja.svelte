@@ -8,8 +8,8 @@ MAIN OPERATION: Apertura como dialog con Esc y clic en scrim para cerrar
 	/**
 	 * @component Hoja
 	 * @description Bottom sheet solo celular: agarradera 36×4, esquinas
-	 *              superiores `lg`, fondo `paper-raised` + `scrim`. Tres
-	 *              alturas: colapsada 96 px, media 50 %, completa 90 %.
+	 * superiores `lg`, fondo `paper-raised` + `scrim`. Tres
+	 * alturas: colapsada 96 px, media 50 %, completa 90 %.
 	 */
 	import type { Snippet } from 'svelte';
 	import { fly } from 'svelte/transition';
@@ -54,12 +54,12 @@ MAIN OPERATION: Apertura como dialog con Esc y clic en scrim para cerrar
 			aria-modal="true"
 			aria-label={titulo ?? 'Panel inferior'}
 			class="absolute right-0 bottom-0 left-0 overflow-y-auto border-t border-ink-300 bg-paper-raised"
-			style="height: {alto}; border-radius: var(--radius-lg) var(--radius-lg) 0 0;"
+			style="height: {alto};"
 			transition:fly={{ duration: 220, y: 24 }}
 		>
 			<div class="flex justify-center pt-2" aria-hidden="true">
 				<span
-					class="rounded-full bg-ink-300"
+					class=" bg-ink-300"
 					style="width: 36px; height: 4px;"
 				></span>
 			</div>

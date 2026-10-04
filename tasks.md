@@ -10021,16 +10021,16 @@ tipo: diseño
 alcance: TFI
 horas: 0.5
 depende_de: []
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-03 — Medidas, espaciado y elevación
@@ -10053,7 +10053,7 @@ Un conjunto cerrado de medidas evita el espaciado desmedido y garantiza que lo p
 - Controles: alturas 32 (compacto), 40 (estándar), 48 (acción principal de formulario); área táctil mínima 44 × 44 aunque el dibujo sea menor. Iconos 16, 20, 24. Avatares 24, 32, 40, 64, 96.
 - Marco de la aplicación: header 64 (escritorio) y 56 (celular); barra lateral 72 de ancho; barra inferior 56 más `env(safe-area-inset-bottom)`; fila de búsqueda móvil 48 (solo `/map`).
 - Anchos de contenido: `reading 40rem`, `feed 47.5rem`, `form 25rem` (login) y `27.5rem` (registro), `panel 20rem`, `wide 72rem`, `canvas 100 %`.
-- Radios: `xs 2`, `sm 4`, `md 8`, `lg 12`, `full`. Sombras: `sm 0 1px 2px / 0.08`, `md 0 6px 16px -8px / 0.16`, `lg 0 18px 40px -18px / 0.20`, todas con `rgb(30 28 24 / a)`.
+- Esquinas: todo rectangular (RV-17); solo son redondos el avatar, el spinner, el contador, el Publicar móvil, el chinche y la foto de avatar en papelitos. Sombras: `sm 0 1px 2px / 0.08`, `md 0 6px 16px -8px / 0.16`, `lg 0 18px 40px -18px / 0.20`, todas con `rgb(30 28 24 / a)`.
 - Breakpoints: celular menor a 640, tablet de 640 a 1023, escritorio desde 1024, ancho desde 1440.
 
 ## Historias de usuario
@@ -10092,6 +10092,7 @@ Tokens exactos + peldaños + táctil 44; `scripts/check-layout.ts` en CI.
 
 - [x] **CA-DIS-03-01** · Test: no hay valores de espaciado, radio o sombra literales fuera de los tokens. (CU-DIS-03-01) — Evidencia: check-layout verde.
 - [x] **CA-DIS-03-02** · Test: todo control interactivo tiene un área táctil de al menos 44 × 44. (CU-DIS-03-01) — Evidencia: Modal/Chip/Menu/checkboxes a 44.
+- [x] **CA-DIS-03-03** · Test: ningún `border-radius`/`rounded-*` fuera de círculos funcionales (RV-17). (CU-DIS-03-01) — Evidencia: ci-greps RV-17 verde + capturas login/feed cuadradas.
 
 <!-- CARD-END id=DIS-03 -->
 

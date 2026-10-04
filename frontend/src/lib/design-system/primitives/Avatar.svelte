@@ -8,8 +8,8 @@ MAIN OPERATION: Renderiza foto o iniciales sobre tinta derivada del username
 	/**
 	 * @component Avatar
 	 * @description Círculo 24/32/40/64/96 con foto o iniciales sobre la tinta
-	 *              de `colorDeAvatar`. Anillo `brand` si es la persona actual;
-	 *              insignia de empresa/grupo (40 % del tamaño, abajo-derecha).
+	 * de `colorDeAvatar`. Anillo `brand` si es la persona actual;
+	 * insignia de empresa/grupo (40 % del tamaño, abajo-derecha).
 	 */
 	import { colorDeAvatar, inicialesDe } from '$lib/design-system/avatar-color';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
@@ -56,7 +56,7 @@ MAIN OPERATION: Renderiza foto o iniciales sobre tinta derivada del username
 	{#if insignia}
 		<span
 			aria-hidden="true"
-			class="absolute right-0 bottom-0 flex items-center justify-center rounded-sm bg-paper-raised text-ink-900"
+			class="absolute right-0 bottom-0 flex items-center justify-center bg-paper-raised text-ink-900"
 			style="width: {Math.round(
 				tamano * 0.4
 			)}px; height: {Math.round(tamano * 0.4)}px; border: 1px solid var(--color-ink-300);"

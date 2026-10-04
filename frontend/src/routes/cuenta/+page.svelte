@@ -3,7 +3,7 @@
 	/**
 	 * @component CuentaPage
 	 * @description Ajustes mínimos de la cuenta (AUTH-11 + AUTH-12): cambiar clave, email,
-	 *              teléfono y baja voluntaria con restauración de 30 días. Sin PERF-05.
+	 * teléfono y baja voluntaria con restauración de 30 días. Sin PERF-05.
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -143,7 +143,7 @@
 <div class="mx-auto w-full max-w-xl px-3 py-4">
 	<h1 class="font-display text-xl font-bold text-ink-900">Mi cuenta</h1>
 
-	<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-4">
+	<section class="mt-4 border border-ink-300 bg-paper-raised p-4">
 		<h2 class="font-bold text-ink-900">Cambiar key</h2>
 		<div class="mt-2 flex flex-col gap-2">
 			<Field label="Clave actual"><input type="password" bind:value={actual} autocomplete="current-password" /></Field>
@@ -152,7 +152,7 @@
 		</div>
 	</section>
 
-	<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-4">
+	<section class="mt-4 border border-ink-300 bg-paper-raised p-4">
 		<h2 class="font-bold text-ink-900">Cambiar email</h2>
 		{#if pasoEmail === 'pedir'}
 			<div class="mt-2 flex flex-col gap-2">
@@ -168,7 +168,7 @@
 		{/if}
 	</section>
 
-	<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-4">
+	<section class="mt-4 border border-ink-300 bg-paper-raised p-4">
 		<h2 class="font-bold text-ink-900">Cambiar teléfono</h2>
 		{#if pasoTel === 'pedir'}
 			<div class="mt-2 flex flex-col gap-2">
@@ -184,7 +184,7 @@
 		{/if}
 	</section>
 
-	<section class="mt-4 rounded-md border border-danger bg-paper-raised p-4">
+	<section class="mt-4 border border-danger bg-paper-raised p-4">
 		<h2 class="font-bold text-danger">Dar de baja mi cuenta</h2>
 		<p class="mt-1 text-body text-ink-600">
 			Tu cuenta se elimina en 30 días. Si volvés a entrar, se restaura.

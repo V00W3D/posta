@@ -169,7 +169,6 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 		font-weight: 400;
 		padding: 0.35rem 0.6rem;
 		border: 1px solid var(--doc-filete, #c9c4b8);
-		border-radius: 2px;
 		width: 16rem;
 		max-width: 100%;
 		min-width: 0;
@@ -187,7 +186,6 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 		background: var(--doc-acento, #9c4a24);
 		color: #fff;
 		padding: 0.5rem 1rem;
-		border-radius: 2px;
 		text-decoration: none;
 		font-size: 9pt;
 		font-weight: 600;
@@ -198,7 +196,6 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 		color: var(--doc-tinta, #17171a);
 		border: 1px solid var(--doc-filete, #c9c4b8);
 		padding: 0.5rem 1rem;
-		border-radius: 2px;
 		font-size: 9pt;
 		font-weight: 600;
 	}

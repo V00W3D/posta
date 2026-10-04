@@ -196,7 +196,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 
 <a
 	href="#contenido"
-	class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-tooltip focus:rounded focus:bg-brand focus:px-4 focus:py-2 focus:text-white"
+	class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-tooltip focus:bg-brand focus:px-4 focus:py-2 focus:text-white"
 >
 	Saltar al contenido
 </a>
@@ -240,7 +240,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 							id="sugerencias-header"
 							role="listbox"
 							aria-label="Sugerencias"
-							class="absolute inset-x-0 top-full z-menu mt-1 max-h-72 overflow-y-auto rounded-lg border border-ink-300 bg-paper-raised p-1 shadow-md"
+							class="absolute inset-x-0 top-full z-menu mt-1 max-h-72 overflow-y-auto border border-ink-300 bg-paper-raised p-1 shadow-md"
 						>
 							{#if sug.atributos.length > 0}
 								<p class="px-2 pt-1 text-caption font-bold text-ink-700" aria-hidden="true">
@@ -254,7 +254,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 									role="option"
 									aria-selected={sugItems[sugActivo]?.grupo === 'atributo' &&
 										sugItems[sugActivo]?.indice === i}
-									class="flex w-full cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-left text-body {sugItems[sugActivo]?.grupo === 'atributo' && sugItems[sugActivo]?.indice === i ? 'bg-brand-soft' : ''}"
+									class="flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 text-left text-body {sugItems[sugActivo]?.grupo === 'atributo' && sugItems[sugActivo]?.indice === i ? 'bg-brand-soft' : ''}"
 									onmouseenter={() => (sugActivo = idx)}
 									onclick={() => elegirSug(idx)}
 								>
@@ -273,7 +273,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 									role="option"
 									aria-selected={sugItems[sugActivo]?.grupo === 'cuenta' &&
 										sugItems[sugActivo]?.indice === i}
-									class="flex w-full cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-left text-body {sugItems[sugActivo]?.grupo === 'cuenta' && sugItems[sugActivo]?.indice === i ? 'bg-brand-soft' : ''}"
+									class="flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 text-left text-body {sugItems[sugActivo]?.grupo === 'cuenta' && sugItems[sugActivo]?.indice === i ? 'bg-brand-soft' : ''}"
 									onmouseenter={() => (sugActivo = idx)}
 									onclick={() => elegirSug(idx)}
 								>
@@ -290,7 +290,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 									role="option"
 									aria-selected={sugItems[sugActivo]?.grupo === 'posta' &&
 										sugItems[sugActivo]?.indice === i}
-									class="flex w-full cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-left text-body {sugItems[sugActivo]?.grupo === 'posta' && sugItems[sugActivo]?.indice === i ? 'bg-brand-soft' : ''}"
+									class="flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 text-left text-body {sugItems[sugActivo]?.grupo === 'posta' && sugItems[sugActivo]?.indice === i ? 'bg-brand-soft' : ''}"
 									onmouseenter={() => (sugActivo = idx)}
 									onclick={() => elegirSug(idx)}
 								>
@@ -306,14 +306,14 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 					<button
 						type="button"
 						onclick={publicar}
-						class="hidden min-h-[44px] items-center gap-2 rounded-md bg-senal px-4 font-semibold text-on-senal sm:inline-flex"
+						class="hidden min-h-[44px] items-center gap-2 bg-senal px-4 font-semibold text-on-senal sm:inline-flex"
 					>
 						<Plus size={16} strokeWidth={1.75} aria-hidden="true" /> Publicar
 					</button>
 					<a
 						href="/notificaciones"
 						aria-label={sinLeer > 0 ? `Avisos, ${sinLeer} sin leer` : 'Avisos'}
-						class="relative flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-ink-700 hover:bg-ink-100"
+						class="relative flex min-h-[44px] min-w-[44px] items-center justify-center text-ink-700 hover:bg-ink-100"
 					>
 						<Bell size={20} strokeWidth={1.75} aria-hidden="true" />
 						{#if sinLeer > 0}
@@ -342,7 +342,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 						{#if menuAbierto}
 							<nav
 								aria-label="Cuenta"
-								class="absolute right-0 z-menu mt-2 w-[220px] rounded-md bg-paper-raised py-1 shadow-md"
+								class="absolute right-0 z-menu mt-2 w-[220px] bg-paper-raised py-1 shadow-md"
 							>
 								<a href="/cuenta" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Mi perfil</a>
 								<a href="/guardados" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Guardados</a>
@@ -365,7 +365,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 					<a href="/login" class="font-semibold text-brand">Ingresar</a>
 					<a
 						href="/register"
-						class="inline-flex min-h-[44px] items-center rounded-md bg-senal px-4 font-semibold text-on-senal"
+						class="inline-flex min-h-[44px] items-center bg-senal px-4 font-semibold text-on-senal"
 					>
 						Crear cuenta
 					</a>
@@ -373,8 +373,8 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			</div>
 		</div>
 		<!-- AC móvil: buscador del mapa en /mapa (mide --h-mobile-search);
-		     título en el resto, salvo lienzos (/mensajes) donde el header
-		     mide solo --h-header para que --h-view sea exacta. -->
+		 título en el resto, salvo lienzos (/mensajes) donde el header
+		 mide solo --h-header para que --h-view sea exacta. -->
 		{#if isMap}
 			<div class="flex h-[var(--h-mobile-search)] items-center px-4 sm:hidden">
 				<label for="buscador-mapa" class="sr-only">Buscá en la ciudad</label>
@@ -433,7 +433,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		</nav>
 
 		<!-- CC · en lienzo (/mapa, /mensajes) sin padding inferior ni scroll de documento;
-		     en auth el marco propio ya centra (sin pb del Shell) -->
+		 en auth el marco propio ya centra (sin pb del Shell) -->
 		<main id="contenido" tabindex="-1" class="min-w-0 flex-1 px-4" class:vista-lienzo={isCanvas} class:min-h-0={isCanvas} class:pb-16={!isCanvas && !isAuth} class:sm:pb-8={!isCanvas && !isAuth} class:px-0={isCanvas} class:sm:px-4={isCanvas} class:p-0={isAuth} class:sm:p-0={isAuth}>
 			{@render children()}
 		</main>

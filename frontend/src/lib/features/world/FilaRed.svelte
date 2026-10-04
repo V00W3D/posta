@@ -1,8 +1,8 @@
 <!--
-  @component FilaRed
-  @description Fila de la lista de red: avatar 40 con insignia, name,
-  @usuario y bio de una línea; botón de vínculo y menú [icono: Ellipsis] (cercano,
-  silenciar, bloquear).
+ @component FilaRed
+ @description Fila de la lista de red: avatar 40 con insignia, name,
+ @usuario y bio de una línea; botón de vínculo y menú [icono: Ellipsis] (cercano,
+ silenciar, bloquear).
 -->
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
@@ -60,13 +60,13 @@
 	}
 </script>
 
-<li class="flex items-center gap-2 rounded-md border border-ink-300 bg-paper-raised p-2">
+<li class="flex items-center gap-2 border border-ink-300 bg-paper-raised p-2">
 	{#if fila.foto_url}
-		<img src={fila.foto_url} alt="" class="h-10 w-10 shrink-0 rounded-full object-cover" loading="lazy" />
+		<img src={fila.foto_url} alt="" class="h-10 w-10 shrink-0  object-cover" loading="lazy" />
 	{:else}
 		<span
 			aria-hidden="true"
-			class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-body font-bold text-brand"
+			class="flex h-10 w-10 shrink-0 items-center justify-center  bg-brand-soft text-body font-bold text-brand"
 		>
 			{inicial}
 		</span>
@@ -84,7 +84,7 @@
 	{#if solicitud}
 		<button
 			type="button"
-			class="min-h-[44px] shrink-0 cursor-pointer rounded bg-brand px-3 text-body font-bold text-white disabled:opacity-50"
+			class="min-h-[44px] shrink-0 cursor-pointer bg-brand px-3 text-body font-bold text-white disabled:opacity-50"
 			disabled={enviando}
 			onclick={() => resolver(true)}
 		>
@@ -92,7 +92,7 @@
 		</button>
 		<button
 			type="button"
-			class="min-h-[44px] shrink-0 cursor-pointer rounded border border-ink-300 px-3 text-body font-bold text-ink-800 disabled:opacity-50"
+			class="min-h-[44px] shrink-0 cursor-pointer border border-ink-300 px-3 text-body font-bold text-ink-800 disabled:opacity-50"
 			disabled={enviando}
 			onclick={() => resolver(false)}
 		>
@@ -105,7 +105,7 @@
 				<div class="relative shrink-0">
 					<button
 						type="button"
-						class="min-h-[44px] min-w-[44px] cursor-pointer rounded px-2 text-body font-bold text-ink-600 hover:text-ink-900"
+						class="min-h-[44px] min-w-[44px] cursor-pointer px-2 text-body font-bold text-ink-600 hover:text-ink-900"
 						aria-label="Más acciones para {fila.username}"
 						aria-expanded={menu}
 						onclick={() => (menu = !menu)}
@@ -114,7 +114,7 @@
 					</button>
 					{#if menu}
 						<div
-							class="absolute right-0 z-mapa-overlay w-48 rounded-md border border-ink-300 bg-paper-raised py-1 shadow-md"
+							class="absolute right-0 z-mapa-overlay w-48 border border-ink-300 bg-paper-raised py-1 shadow-md"
 							role="menu"
 						>
 							<button

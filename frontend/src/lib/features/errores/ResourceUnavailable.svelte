@@ -8,8 +8,8 @@ MAIN OPERATION: Muestra el papelito ya no clavado con foco al titular
 	/**
 	 * @component ResourceUnavailable
 	 * @description Pantalla única UI-32: inexistente, privado, borrado y
-	 *              bloqueado se ven idénticos (sin oráculo). Foco al titular
-	 *              para que el lector de pantalla anuncie el aviso al cargar.
+	 * bloqueado se ven idénticos (sin oráculo). Foco al titular
+	 * para que el lector de pantalla anuncie el aviso al cargar.
 	 */
 	import IlustracionVacio from '$lib/design-system/primitives/IlustracionVacio.svelte';
 	import { TEXT_UNAVAILABLE } from '$lib/features/errores/clasificar';
@@ -37,12 +37,12 @@ MAIN OPERATION: Muestra el papelito ya no clavado con foco al titular
 	<div class="mt-8 flex flex-wrap justify-center gap-3">
 		<a
 			href="/mapa"
-			class="inline-flex items-center justify-center rounded-md bg-brand px-4 py-2 font-bold text-white shadow-sm"
+			class="inline-flex items-center justify-center bg-brand px-4 py-2 font-bold text-white shadow-sm"
 			>Ir al mapa</a
 		>
 		<a
 			href="/feed"
-			class="inline-flex items-center justify-center rounded-md border border-ink-300 bg-paper-raised px-4 py-2 font-medium text-ink-900"
+			class="inline-flex items-center justify-center border border-ink-300 bg-paper-raised px-4 py-2 font-medium text-ink-900"
 			>Ir al feed</a
 		>
 	</div>

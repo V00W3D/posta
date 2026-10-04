@@ -7,12 +7,12 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 	/**
 	 * @component TarjetaCuenta
 	 * @description Tarjeta de 300 px anclada junto al cubo (DIS-17): foto,
-	 *              nombre, `@usuario`, insignia, bio a 2 líneas, hasta 3
-	 *              atributos y cantidad de postas, con botones **Ver perfil** y
- *              **Seguir** (UI-45). Privada: solo `@usuario`, candado y
-	 *              Privada: solo `@usuario`, candado y «Cuenta privada» sin
-	 *              pedir datos. En celular es hoja inferior (máx. 45 %) que
-	 *              se cierra arrastrando hacia abajo.
+	 * nombre, `@usuario`, insignia, bio a 2 líneas, hasta 3
+	 * atributos y cantidad de postas, con botones **Ver perfil** y
+ * **Seguir** (UI-45). Privada: solo `@usuario`, candado y
+	 * Privada: solo `@usuario`, candado y «Cuenta privada» sin
+	 * pedir datos. En celular es hoja inferior (máx. 45 %) que
+	 * se cierra arrastrando hacia abajo.
 	 */
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import BotonSeguir from '$lib/features/world/FollowButton.svelte';
@@ -90,7 +90,7 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 	aria-label={privada ? `Cuenta privada de @${username}` : `Tarjeta de @${username}`}
 	role="dialog"
 	aria-modal="false"
-	class="tarjeta-cuenta pointer-events-auto z-mapa-overlay flex flex-col overflow-y-auto rounded-lg border border-ink-300 bg-paper-raised shadow-md max-sm:fixed max-sm:right-0 max-sm:bottom-0 max-sm:left-0 max-sm:w-auto max-sm:rounded-b-none"
+	class="tarjeta-cuenta pointer-events-auto z-mapa-overlay flex flex-col overflow-y-auto border border-ink-300 bg-paper-raised shadow-md max-sm:fixed max-sm:right-0 max-sm:bottom-0 max-sm:left-0 max-sm:w-auto max-sm:rounded-b-none"
 	style="width: {ANCHO_TARJETA}px; max-width: calc(100dvw - 2rem); max-height: min(70dvh, 520px); {estilo}"
 >
 	<span
@@ -111,24 +111,24 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 		style="touch-action: pan-y; transform: translateY({arrastre}px);"
 		aria-hidden="true"
 	>
-		<span class="rounded-full bg-ink-300" style="width: 36px; height: 4px;"></span>
+		<span class=" bg-ink-300" style="width: 36px; height: 4px;"></span>
 	</div>
 	<div class="flex items-start justify-between gap-2 p-3 pb-0" style="max-height: {MAX_HOJA_TARJETA}dvh;">
 		<div class="flex min-w-0 items-center gap-2">
 			{#if foto_url && !privada}
-				<img src={foto_url} alt="Foto de {title}" class="h-10 w-10 shrink-0 rounded-full border border-ink-300 object-cover" loading="lazy" />
+				<img src={foto_url} alt="Foto de {title}" class="h-10 w-10 shrink-0  border border-ink-300 object-cover" loading="lazy" />
 			{:else}
-				<span aria-hidden="true" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-paper">
+				<span aria-hidden="true" class="flex h-10 w-10 shrink-0 items-center justify-center  bg-paper">
 					{#if privada}<Icon name="Lock" />{:else}<Icon name="User" />{/if}
 				</span>
 			{/if}
 			<div class="min-w-0">
 				{#if !privada}<p class="truncate text-body font-bold">{title}</p>{/if}
 				<p class="truncate text-caption text-ink-700">@{username}</p>
-				{#if insignia && !privada}<p class="mt-0.5 inline-block rounded-full bg-ink-900 px-2 py-0.5 text-caption font-bold text-white">{insignia}</p>{/if}
+				{#if insignia && !privada}<p class="mt-0.5 inline-block  bg-ink-900 px-2 py-0.5 text-caption font-bold text-white">{insignia}</p>{/if}
 			</div>
 		</div>
-		<button type="button" aria-label="Cerrar tarjeta" class="min-h-[44px] min-w-[44px] cursor-pointer rounded px-2 py-1 font-bold" onclick={oncerrar}><Icon name="X" /></button>
+		<button type="button" aria-label="Cerrar tarjeta" class="min-h-[44px] min-w-[44px] cursor-pointer px-2 py-1 font-bold" onclick={oncerrar}><Icon name="X" /></button>
 	</div>
 	{#if privada}
 		<p class="p-3 pt-2 text-body font-bold" role="status">Cuenta privada</p>
@@ -137,13 +137,13 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 		{#if visibles.length > 0}
 			<ul class="flex flex-wrap gap-1.5 px-3 pt-2" aria-label="Atributos visibles">
 				{#each visibles as a (a.clave)}
-					<li class="rounded-full bg-paper px-2 py-0.5 text-caption"><strong>{a.clave}:</strong> {a.valor}</li>
+					<li class=" bg-paper px-2 py-0.5 text-caption"><strong>{a.clave}:</strong> {a.valor}</li>
 				{/each}
 			</ul>
 		{/if}
 		<p class="px-3 pt-2 text-caption text-ink-700">{n_posts === 1 ? '1 posta publicada' : `${n_posts} postas publicadas`}</p>
 	{/if}
-	<button type="button" class="m-3 mb-1.5 cursor-pointer rounded-md bg-brand px-3 py-2 text-body font-bold text-white hover:brightness-110" onclick={onperfil}>Ver perfil</button>
+	<button type="button" class="m-3 mb-1.5 cursor-pointer bg-brand px-3 py-2 text-body font-bold text-white hover:brightness-110" onclick={onperfil}>Ver perfil</button>
 	<div class="mx-3 mb-3">
 		<BotonSeguir username={username} />
 	</div>

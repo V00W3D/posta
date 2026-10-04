@@ -3,9 +3,9 @@
 	/**
 	 * @component PerfilPage
 	 * @description Perfil por zonas (UI-12): AI Volver / AD Editar perfil
-	 *              (solo propio), CI cabecera (avatar96+nombre+@+bio+contadores),
-	 *              CC pestañas Postas/Sobre mí, CD Su lugar en el mapa + alta,
-	 *              BC paginación. Celular centrado + tabs sticky.
+	 * (solo propio), CI cabecera (avatar96+nombre+@+bio+contadores),
+	 * CC pestañas Postas/Sobre mí, CD Su lugar en el mapa + alta,
+	 * BC paginación. Celular centrado + tabs sticky.
 	 */
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
@@ -180,20 +180,20 @@
 	<!-- Esqueleto de cabecera + 2 tarjetas (UI-10). -->
 	<main class="mx-auto w-full max-w-5xl animate-pulse px-3 py-4" aria-label="Cargando perfil">
 		<div class="flex items-center justify-between">
-			<div class="h-5 w-20 rounded bg-ink-200"></div>
-			<div class="h-8 w-8 rounded-full bg-ink-200"></div>
+			<div class="h-5 w-20 bg-ink-200"></div>
+			<div class="h-8 w-8  bg-ink-200"></div>
 		</div>
 		<div class="mt-4 flex items-center gap-4">
-			<div class="h-24 w-24 shrink-0 rounded-full bg-ink-200"></div>
+			<div class="h-24 w-24 shrink-0  bg-ink-200"></div>
 			<div class="flex-1 space-y-2">
-				<div class="h-6 w-2/3 rounded bg-ink-200"></div>
-				<div class="h-4 w-1/3 rounded bg-ink-200"></div>
-				<div class="h-4 w-full rounded bg-ink-200"></div>
+				<div class="h-6 w-2/3 bg-ink-200"></div>
+				<div class="h-4 w-1/3 bg-ink-200"></div>
+				<div class="h-4 w-full bg-ink-200"></div>
 			</div>
 		</div>
 		<div class="mx-auto mt-6 max-w-reading space-y-3">
-			<div class="h-40 rounded-md bg-ink-200"></div>
-			<div class="h-40 rounded-md bg-ink-200"></div>
+			<div class="h-40 bg-ink-200"></div>
+			<div class="h-40 bg-ink-200"></div>
 		</div>
 	</main>
 {:else}
@@ -228,7 +228,7 @@
 						<div class="relative">
 						<button
 							type="button"
-							class="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full text-xl font-black hover:bg-ink-100"
+							class="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center  text-xl font-black hover:bg-ink-100"
 							aria-label="Opciones del perfil"
 							aria-expanded={menuAbierto}
 							onclick={() => (menuAbierto = !menuAbierto)}
@@ -237,23 +237,23 @@
 						</button>
 						{#if menuAbierto}
 							<div
-								class="absolute right-0 z-mapa-overlay mt-1 w-52 rounded-md border border-ink-300 bg-paper-raised p-1 shadow-lg"
+								class="absolute right-0 z-mapa-overlay mt-1 w-52 border border-ink-300 bg-paper-raised p-1 shadow-lg"
 								role="menu"
 							>
 								{#if esPropio}
 									<a
 										href="/ajustes"
 										role="menuitem"
-										class="block min-h-[44px] rounded px-3 py-2 text-body font-bold hover:bg-ink-100"
+										class="block min-h-[44px] px-3 py-2 text-body font-bold hover:bg-ink-100"
 									>
 										Editar perfil
 									</a>
 								{:else}
-									<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer rounded px-3 py-2 text-left text-body hover:bg-ink-100" onclick={() => actionar('silenciar')}>Silenciar</button>
-									<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer rounded px-3 py-2 text-left text-body hover:bg-ink-100" onclick={() => actionar('bloquear')}>Bloquear</button>
-									<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer rounded px-3 py-2 text-left text-body hover:bg-ink-100" onclick={() => { menuAbierto = false; reportarRef?.abrir(); }}>Reportar</button>
+									<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer px-3 py-2 text-left text-body hover:bg-ink-100" onclick={() => actionar('silenciar')}>Silenciar</button>
+									<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer px-3 py-2 text-left text-body hover:bg-ink-100" onclick={() => actionar('bloquear')}>Bloquear</button>
+									<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer px-3 py-2 text-left text-body hover:bg-ink-100" onclick={() => { menuAbierto = false; reportarRef?.abrir(); }}>Reportar</button>
 								{/if}
-								<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer rounded px-3 py-2 text-left text-body hover:bg-ink-100" onclick={compartir}>Compartir perfil</button>
+								<button type="button" role="menuitem" class="block min-h-[44px] w-full cursor-pointer px-3 py-2 text-left text-body hover:bg-ink-100" onclick={compartir}>Compartir perfil</button>
 							</div>
 						{/if}
 						</div>
@@ -262,7 +262,7 @@
 
 				{#if perfil.privado && !esPropio}
 					<!-- Cuenta privada: cabecera + candado + solicitar. -->
-					<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-4 text-center" aria-label="Cuenta privada">
+					<section class="mt-4 border border-ink-300 bg-paper-raised p-4 text-center" aria-label="Cuenta privada">
 						<h1 class="font-display text-2xl font-black text-ink-900">@{perfil.username}</h1>
 						<p class="mt-4 text-6xl" aria-hidden="true"><Icon name="Lock" tamano={24} /></p>
 						<p class="mt-2 text-body text-ink-700">Esta cuenta es privada. Seguila para ver sus postas.</p>
@@ -279,11 +279,11 @@
 									<img
 										src={foto}
 										alt="Foto de {perfil.username}"
-										class="h-24 w-24 shrink-0 rounded-full border-2 border-brand object-cover"
+										class="h-24 w-24 shrink-0  border-2 border-brand object-cover"
 									/>
 								{:else}
 									<span
-										class="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-2 border-brand bg-brand font-display text-4xl font-black text-white"
+										class="flex h-24 w-24 shrink-0 items-center justify-center  border-2 border-brand bg-brand font-display text-4xl font-black text-white"
 										aria-hidden="true"
 									>
 										{inicial}
@@ -309,15 +309,15 @@
 										{/if}
 									{/if}
 									<div class="mt-2 flex items-center justify-center gap-1 text-body sm:justify-start" role="group" aria-label="Contadores">
-										<button type="button" class="cursor-pointer rounded px-1 font-bold hover:text-brand" onclick={() => { pestana = 'postas'; document.getElementById('postas')?.scrollIntoView(); }}>
+										<button type="button" class="cursor-pointer px-1 font-bold hover:text-brand" onclick={() => { pestana = 'postas'; document.getElementById('postas')?.scrollIntoView(); }}>
 											{posts.length} postas
 										</button>
 										<span aria-hidden="true">·</span>
-										<button type="button" class="cursor-pointer rounded px-1 hover:text-brand" onclick={() => (redAbierta = 'seguidores')}>
+										<button type="button" class="cursor-pointer px-1 hover:text-brand" onclick={() => (redAbierta = 'seguidores')}>
 											<strong>{perfil.n_seguidores ?? 0}</strong> seguidores
 										</button>
 										<span aria-hidden="true">·</span>
-										<button type="button" class="cursor-pointer rounded px-1 hover:text-brand" onclick={() => (redAbierta = 'seguidos')}>
+										<button type="button" class="cursor-pointer px-1 hover:text-brand" onclick={() => (redAbierta = 'seguidos')}>
 											<strong>{perfil.n_seguidos ?? 0}</strong> seguidos
 										</button>
 									</div>
@@ -395,7 +395,7 @@
 									{/if}
 									{#if esPropio && ocultos.length > 0}
 										<h2 class="mt-4 font-display text-lg font-bold text-ink-900">Solo vos los ves <Icon name="Lock" /></h2>
-										<dl class="mt-2 rounded-md border border-dashed border-ink-300 bg-paper p-4" aria-label="Datos ocultos">
+										<dl class="mt-2 border border-dashed border-ink-300 bg-paper p-4" aria-label="Datos ocultos">
 											{#each ocultos as a (a.clave)}
 												<div class="flex gap-2 border-b border-ink-200 py-2 last:border-0">
 													<dt class="w-32 shrink-0 font-bold break-words text-body text-ink-900"><Icon name="Lock" /> {a.clave}</dt>
@@ -418,10 +418,10 @@
 									<Button variant="ghost" onclick={irAMensaje}>Mensaje</Button>
 								</div>
 							{/if}
-							<section class="rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="Su lugar en el mapa">
+							<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Su lugar en el mapa">
 								<h2 class="font-display text-lg font-bold text-ink-900">Su lugar en el mapa</h2>
 								{#if parcela}
-									<svg viewBox="0 0 320 200" class="mt-2 h-[200px] w-full rounded-md border border-ink-200 bg-paper" role="img" aria-label="Recorte del mapa con la caja de {perfil.username}">
+									<svg viewBox="0 0 320 200" class="mt-2 h-[200px] w-full border border-ink-200 bg-paper" role="img" aria-label="Recorte del mapa con la caja de {perfil.username}">
 										{#each Array.from({ length: 40 }) as _, i}
 											{@const cx = 20 + (i % 8) * 36}
 											{@const cy = 18 + Math.floor(i / 8) * 36}

@@ -1,8 +1,8 @@
 <!--
-  @component ListaRed
-  @description Lista paginada de seguidores o seguidos: filas con avatar,
-  bio y vínculo; buscador fijo que filtra lo cargado; esqueleto al cargar,
-  candado ante lista privada ajena y vacío por pestaña.
+ @component ListaRed
+ @description Lista paginada de seguidores o seguidos: filas con avatar,
+ bio y vínculo; buscador fijo que filtra lo cargado; esqueleto al cargar,
+ candado ante lista privada ajena y vacío por pestaña.
 -->
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
@@ -97,7 +97,7 @@
 	<div class="sticky top-0 z-mapa-overlay bg-paper-raised pb-2">
 		<input
 			type="search"
-			class="w-full rounded-md border border-ink-300 bg-paper px-3 py-2 text-body"
+			class="w-full border border-ink-300 bg-paper px-3 py-2 text-body"
 			placeholder={textBuscadorRed(lado, rows.length)}
 			aria-label={textBuscadorRed(lado, rows.length)}
 			bind:value={consulta}
@@ -118,13 +118,13 @@
 		{#if loading && rows.length === 0}
 			<ul class="flex flex-col gap-2" aria-hidden="true">
 				{#each [0, 1, 2] as i (i)}
-					<li class="flex animate-pulse items-center gap-2 rounded-md border border-ink-200 p-2">
-						<span class="h-10 w-10 shrink-0 rounded-full bg-ink-200"></span>
+					<li class="flex animate-pulse items-center gap-2 border border-ink-200 p-2">
+						<span class="h-10 w-10 shrink-0  bg-ink-200"></span>
 						<span class="flex-1">
-							<span class="block h-3 w-1/3 rounded bg-ink-200"></span>
-							<span class="mt-1 block h-3 w-2/3 rounded bg-ink-200"></span>
+							<span class="block h-3 w-1/3 bg-ink-200"></span>
+							<span class="mt-1 block h-3 w-2/3 bg-ink-200"></span>
 						</span>
-						<span class="h-8 w-20 rounded bg-ink-200"></span>
+						<span class="h-8 w-20 bg-ink-200"></span>
 					</li>
 				{/each}
 			</ul>

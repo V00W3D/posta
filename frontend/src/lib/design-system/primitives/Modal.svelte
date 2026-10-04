@@ -162,7 +162,7 @@
 			class="flex max-h-[92vh] w-full flex-col border
 				border-ink-300 bg-paper-raised
 				shadow-lg sm:max-h-[85vh]"
-			style="max-width: {ancho === 'formulario' ? 'var(--container-reading)' : 'var(--container-form-lg)'}; border-radius: var(--radius-lg);"
+			style="max-width: {ancho === 'formulario' ? 'var(--container-reading)' : 'var(--container-form-lg)'};"
 			transition:fly={{ duration: 220, y: 12 }}
 		>
 			{#if title}

@@ -292,7 +292,6 @@
 		width: 6px;
 		height: 6px;
 		margin-left: 2px;
-		border-radius: var(--radius-full);
 		background: var(--color-senal);
 		vertical-align: super;
 	}
@@ -319,7 +318,6 @@
 		min-height: 44px;
 		padding: 0.5rem 1rem;
 		border: 1px solid var(--color-ink-300);
-		border-radius: var(--radius-md);
 		background: var(--color-paper-raised);
 	}
 	.legal-boton--fuerte {
@@ -355,7 +353,6 @@
 	.legal-indice a {
 		display: block;
 		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius-md);
 		color: var(--color-ink-700);
 	}
 	.legal-indice a[aria-current='true'] {

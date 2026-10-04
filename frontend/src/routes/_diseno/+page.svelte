@@ -3,8 +3,8 @@
 	/**
 	 * @component DisenoPage
 	 * @description Referencia visual de DIS-01 (tokens y papelitos) y DIS-03
-	 *              (componentes base y estados). Solo en desarrollo: en
-	 *              producción muestra "no existe".
+	 * (componentes base y estados). Solo en desarrollo: en
+	 * producción muestra "no existe".
 	 */
 	import { PAPELES_CATALOGO, papelDeCategoria } from '$lib/features/posts/note-palette';
 	import { THEME } from '$lib/design-system/tokens';
@@ -68,8 +68,8 @@
 		<h2 class="mt-8 text-display-sm">Color base</h2>
 		<div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
 			{#each pares as [name, hex] (name)}
-				<div class="rounded-md border border-ink-200 p-2">
-					<div class="h-10 rounded-sm" style="background: {hex}"></div>
+				<div class=" border border-ink-200 p-2">
+					<div class="h-10 " style="background: {hex}"></div>
 					<p class="mt-1 text-caption font-semibold">{name}</p>
 					<p class="text-micro text-ink-600 tabular-nums">{hex}</p>
 				</div>
@@ -81,7 +81,7 @@
 			{#each Object.entries(PAPELES_CATALOGO) as [slug, par] (slug)}
 				{@const resuelto = papelDeCategoria(slug)}
 				<article
-					class="rounded-md border border-ink-200 p-3"
+					class=" border border-ink-200 p-3"
 					style="background: {resuelto.tinta}; border-top: 6px solid {resuelto.cinta}"
 				>
 					<p class="text-caption font-bold uppercase" style="color: {resuelto.cinta}">
@@ -94,7 +94,7 @@
 		</div>
 
 		<h2 class="mt-8 text-display-sm">Tipografía</h2>
-		<div class="mt-3 space-y-2 rounded-md border border-ink-200 bg-paper-raised p-4">
+		<div class="mt-3 space-y-2 border border-ink-200 bg-paper-raised p-4">
 			<p class="text-display-xl">Display XL 44</p>
 			<p class="text-display-lg">Display LG 30</p>
 			<p class="text-display">Display 24</p>
@@ -109,12 +109,12 @@
 		<p class="mt-1 text-caption text-ink-600">
 			Principal = amarillo `senal`, uno por pantalla. Alturas 32 / 40 / 48.
 		</p>
-		<div class="mt-3 flex flex-wrap items-center gap-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+		<div class="mt-3 flex flex-wrap items-center gap-3 border border-ink-200 bg-paper-raised p-4">
 			{#each ['principal', 'brand', 'secondary', 'texto', 'danger'] as v}
 				<Button variant={v as 'principal'} size="md">{v}</Button>
 			{/each}
 		</div>
-		<div class="mt-3 flex flex-wrap items-center gap-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+		<div class="mt-3 flex flex-wrap items-center gap-3 border border-ink-200 bg-paper-raised p-4">
 			<Button variant="brand" size="sm">Chico 32</Button>
 			<Button variant="brand" size="md">Medio 40</Button>
 			<Button variant="brand" size="lg">Grande 48</Button>
@@ -122,7 +122,7 @@
 			<Button variant="brand" disabled>Deshabilitado</Button>
 		</div>
 		<!-- Referencia de estados DIS-07 (solo markup visual, sin lógica). -->
-		<div class="mt-3 flex flex-wrap items-center gap-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+		<div class="mt-3 flex flex-wrap items-center gap-3 border border-ink-200 bg-paper-raised p-4">
 			<Button variant="brand" class="hover:bg-brand-hover">Hover (brand-hover)</Button>
 			<Button variant="brand" class="bg-brand-active">Activo (brand-active)</Button>
 			<Button variant="secondary" class="bg-ink-100">Hover secundario (ink-100)</Button>
@@ -132,7 +132,7 @@
 		</div>
 
 		<h2 class="mt-8 text-display-sm">Campo con error y contador</h2>
-		<div class="mt-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+		<div class="mt-3 border border-ink-200 bg-paper-raised p-4">
 			<Field
 				label="Nombre de usuario"
 				ayuda="3 a 30 caracteres, sin espacios."
@@ -164,7 +164,7 @@
 		</div>
 
 		<h2 class="mt-8 text-display-sm">Avatar: 5 tamaños + insignias</h2>
-		<div class="mt-3 flex flex-wrap items-end gap-4 rounded-md border border-ink-200 bg-paper-raised p-4">
+		<div class="mt-3 flex flex-wrap items-end gap-4 border border-ink-200 bg-paper-raised p-4">
 			<Avatar username="ana" tamano={24} />
 			<Avatar username="beto" tamano={32} />
 			<Avatar username="cami" tamano={40} esPropio />
@@ -173,7 +173,7 @@
 		</div>
 
 		<h2 class="mt-8 text-display-sm">Insignia (no interactiva) vs chip (filtro)</h2>
-		<div class="mt-3 flex flex-wrap items-center gap-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+		<div class="mt-3 flex flex-wrap items-center gap-3 border border-ink-200 bg-paper-raised p-4">
 			<Badge>Empresa</Badge>
 			<Badge tono="resuelta">Resuelta</Badge>
 			<Badge tono="vence">Vence en 3 días</Badge>
@@ -182,7 +182,7 @@
 		</div>
 
 		<h2 class="mt-8 text-display-sm">Tarjeta genérica</h2>
-		<div class="mt-3 rounded-md border border-ink-200 p-4">
+		<div class="mt-3 border border-ink-200 p-4">
 			<Tarjeta>
 				<p class="font-bold text-ink-900">Tarjeta simple</p>
 				<p class="text-body text-ink-600">paper-raised, hairline, radio md, 16/20.</p>
@@ -190,7 +190,7 @@
 		</div>
 
 		<h2 class="mt-8 text-display-sm">Menú (220 px, hoja en celular)</h2>
-		<div class="mt-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+		<div class="mt-3 border border-ink-200 bg-paper-raised p-4">
 			<Menu
 				etiquetaBoton="Opciones"
 				ariaLabel="Acciones de la posta"
@@ -203,7 +203,7 @@
 		</div>
 
 		<h2 class="mt-8 text-display-sm">Hoja inferior (3 alturas, solo celular)</h2>
-		<div class="mt-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+		<div class="mt-3 border border-ink-200 bg-paper-raised p-4">
 			<Button variant="secondary" onclick={() => (demoHoja = true)}>Abrir hoja</Button>
 			<Hoja bind:abierta={demoHoja} altura="media" titulo="Filtros">
 				<p class="text-body text-ink-700">Contenido de la hoja: 96 px / 50 % / 90 %.</p>
@@ -211,7 +211,7 @@
 		</div>
 
 		<h2 class="mt-8 text-display-sm">Modal 440 / 640, foco atrapado y devuelto</h2>
-		<div class="mt-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+		<div class="mt-3 border border-ink-200 bg-paper-raised p-4">
 			<Button variant="secondary" onclick={() => (demoModal = true)}>Abrir modal</Button>
 			<Modal bind:open={demoModal} title="Confirmar" ancho="normal">
 				<p class="text-body text-ink-700">El foco queda atrapado y vuelve al disparador.</p>
@@ -223,7 +223,7 @@
 		</div>
 
 		<h2 class="mt-8 text-display-sm">Ventanas globales UI-20 (mismo Modal 440)</h2>
-		<div class="mt-3 flex flex-wrap gap-2 rounded-md border border-ink-200 bg-paper-raised p-4">
+		<div class="mt-3 flex flex-wrap gap-2 border border-ink-200 bg-paper-raised p-4">
 			<Button
 				variant="secondary"
 				onclick={() =>
@@ -266,7 +266,7 @@
 		</div>
 
 		<h2 class="mt-8 text-display-sm">Toast 360 (`role=status`, error `alert`)</h2>
-		<div class="mt-3 flex flex-wrap gap-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+		<div class="mt-3 flex flex-wrap gap-3 border border-ink-200 bg-paper-raised p-4">
 			<Button variant="secondary" onclick={() => toast.show('success', 'Guardado')}>Éxito</Button>
 			<Button variant="secondary" onclick={() => toast.show('error', caida('guardar'))}>Error</Button>
 			<Button
@@ -278,7 +278,7 @@
 		</div>
 
 		<h2 class="mt-8 text-display-sm">Pestañas</h2>
-		<div class="mt-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+		<div class="mt-3 border border-ink-200 bg-paper-raised p-4">
 			<Tabs
 				tabs={[
 					{ id: 'uno', etiqueta: 'Recientes' },
@@ -291,7 +291,7 @@
 		</div>
 
 		<h2 class="mt-8 text-display-sm">EstadoVista: cargando / vacío / error / privado</h2>
-		<div class="mt-3 flex flex-col gap-3 rounded-md border border-ink-200 p-4">
+		<div class="mt-3 flex flex-col gap-3 border border-ink-200 p-4">
 			<EstadoVista cargando={true} error={null} vacio={false} titleVacio="" textVacio="">
 				<span></span>
 			</EstadoVista>
@@ -328,14 +328,14 @@
 		</div>
 
 		<h2 class="mt-8 text-display-sm">Lista infinita + Skeleton 1.4 s</h2>
-		<div class="mt-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+		<div class="mt-3 border border-ink-200 bg-paper-raised p-4">
 			<ListaInfinita cargandoMas={false} hayMas={false} onmas={() => {}}>
 				<Skeleton variant="rect" height="48px" />
 			</ListaInfinita>
 		</div>
 
 		<h2 class="mt-8 text-display-sm">Tooltip (solo escritorio)</h2>
-		<div class="mt-3 rounded-md border border-ink-200 bg-paper-raised p-4">
+		<div class="mt-3 border border-ink-200 bg-paper-raised p-4">
 			<Tooltip text="12 postas en 5 cajas">
 				<button type="button" class="cursor-pointer underline">Ver resumen</button>
 			</Tooltip>
@@ -343,10 +343,10 @@
 
 		<h2 class="mt-8 text-display-sm">Elevación y capas</h2>
 		<div class="mt-3 flex flex-wrap gap-3">
-			<div class="rounded-md bg-paper-raised p-4 shadow-sm">sm · reposo</div>
-			<div class="rounded-md bg-paper-raised p-4 shadow-md">md · hover/menú</div>
-			<div class="rounded-md bg-paper-raised p-4 shadow-lg">lg · modal</div>
-			<div class="rounded-md bg-paper-raised p-4 shadow-lift">lift · papelito</div>
+			<div class=" bg-paper-raised p-4 shadow-sm">sm · reposo</div>
+			<div class=" bg-paper-raised p-4 shadow-md">md · hover/menú</div>
+			<div class=" bg-paper-raised p-4 shadow-lg">lg · modal</div>
+			<div class=" bg-paper-raised p-4 shadow-lift">lift · papelito</div>
 		</div>
 		<p class="mt-2 text-caption text-ink-600">
 			z: mapa 0 · overlay 10 · nav 30 · menú 40 · hoja 50 · toast 60 · tooltip 70

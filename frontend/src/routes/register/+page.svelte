@@ -2,11 +2,11 @@
 	/**
 	 * @component RegisterPage
 	 * @description Pantalla /register según UI-02: zonas AI (logo) / AC (vacía) /
-	 *              AD ("¿Ya tenés cuenta?" + Ingresar), CI (panel decorativo 40 %
-	 *              con caja en obra) / CC (tarjeta 440 px "CREÁ TU CUENTA") y
-	 *              BI (Ayuda) / BC (aviso del código). Valida al salir, enfoca el
-	 *              primer error al enviar, deshabilita solo mientras envía y ante
-	 *              un 409 sugiere @usuario_2. Éxito: toast y redirección a /verify.
+	 * AD ("¿Ya tenés cuenta?" + Ingresar), CI (panel decorativo 40 %
+	 * con caja en obra) / CC (tarjeta 440 px "CREÁ TU CUENTA") y
+	 * BI (Ayuda) / BC (aviso del código). Valida al salir, enfoca el
+	 * primer error al enviar, deshabilita solo mientras envía y ante
+	 * un 409 sugiere @usuario_2. Éxito: toast y redirección a /verify.
 	 */
 	import { goto } from '$app/navigation';
 	import { onDestroy } from 'svelte';
@@ -418,7 +418,7 @@
 								<div class="mt-1.5 flex items-center gap-1.5" aria-live="polite">
 									{#each [1, 2, 3, 4] as tramo}
 										<span
-											class="h-1.5 flex-1 rounded-full {tramo <= fuerza.nivel
+											class="h-1.5 flex-1  {tramo <= fuerza.nivel
 												? fuerza.nivel === 1
 													? 'bg-danger'
 													: fuerza.nivel === 2

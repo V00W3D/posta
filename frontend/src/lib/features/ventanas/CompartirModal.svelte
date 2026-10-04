@@ -3,8 +3,8 @@
 	/**
 	 * @component CompartirModal
 	 * @description Ventana de compartir (UI-38): vista previa del papelito,
-	 *              campo con el enlace y Copiar, menú nativo en celular
-	 *              y toast "Enlace copiado". Reutiliza Modal.
+	 * campo con el enlace y Copiar, menú nativo en celular
+	 * y toast "Enlace copiado". Reutiliza Modal.
 	 *
 	 * @prop {boolean} open - Apertura (bindeable).
 	 * @prop {string} titulo - Título de la posta (vista previa).
@@ -49,7 +49,7 @@
 
 <Modal bind:open title="Compartir" onclose={() => (open = false)}>
 	<div class="flex flex-col gap-3">
-		<blockquote class="rounded-md border border-ink-300 bg-paper px-3 py-2">
+		<blockquote class=" border border-ink-300 bg-paper px-3 py-2">
 			<p class="text-body font-bold text-ink-900">{titulo}</p>
 			<p class="line-clamp-3 text-body text-ink-700">{cuerpo}</p>
 		</blockquote>
@@ -61,7 +61,7 @@
 				value={enlace}
 				aria-label="Enlace para compartir"
 				onfocus={(e) => e.currentTarget.select()}
-				class="min-h-[44px] rounded-md border border-ink-300 bg-paper px-3 text-body font-normal text-ink-900"
+				class="min-h-[44px] border border-ink-300 bg-paper px-3 text-body font-normal text-ink-900"
 			/>
 		</label>
 		<div class="flex justify-end gap-2">

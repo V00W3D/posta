@@ -2,7 +2,7 @@
 	/**
 	 * @component AvisosAjustes
 	 * @description Sección Avisos de /ajustes (UI-16): tabla de tipos por canal
-	 *              (En la app, Email) con interruptores. Guarda en PATCH /me/ajustes.
+	 * (En la app, Email) con interruptores. Guarda en PATCH /me/ajustes.
 	 */
 	import { onMount } from 'svelte';
 	import { caida } from '$lib/voz/messages';
@@ -46,7 +46,7 @@
 	}
 </script>
 
-<section class="rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="Avisos">
+<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Avisos">
 	<h2 class="font-display text-lg font-bold text-ink-900">Avisos</h2>
 	{#if loading}
 		<p class="mt-1 text-body text-ink-600">Cargando tus avisos…</p>

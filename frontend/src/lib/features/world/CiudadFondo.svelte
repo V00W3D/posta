@@ -3,7 +3,7 @@
 	/**
 	 * @component CiudadFondo
 	 * @description Capa fina sobre camara/zoom/hitTest/dibujo/cacheFotos/cargaZonas:
-	 *              solo orquesta canvas, gestos y carga por rectángulo visible.
+	 * solo orquesta canvas, gestos y carga por rectángulo visible.
 	 *
 	 * @prop {Parcela[]} parcelas - Base inicial (el mapa completa por zonas).
 	 * @prop {boolean} explorable - Interactiva con pan/zoom/hit-test.
@@ -810,7 +810,7 @@
 				role="menu"
 				tabindex={-1}
 				aria-label={`Perfil de ${menu.username}: opciones`}
-				class="absolute rounded-lg border border-ink-300 bg-paper-raised p-1 shadow-lg"
+				class="absolute border border-ink-300 bg-paper-raised p-1 shadow-lg"
 				style={`left: ${menu.x}px; top: ${menu.y}px;`}
 				onclick={(e) => e.stopPropagation()}
 				onkeydown={() => {}}
@@ -818,7 +818,7 @@
 				<button
 					type="button"
 					role="menuitem"
-					class="cursor-pointer rounded-md px-3 py-2 text-body font-bold text-ink-900 hover:bg-paper"
+					class="cursor-pointer px-3 py-2 text-body font-bold text-ink-900 hover:bg-paper"
 					onclick={() => menu && onvisitar?.(menu.username)}
 				>
 					Visitar la casa de {menu.username}
@@ -834,9 +834,9 @@
 		</div>
 	{/if}
 	{#if errorZona}
-		<div class="absolute inset-x-0 top-6 z-mapa-overlay mx-auto w-fit rounded-md border border-ink-300 bg-paper-raised p-3 text-center">
+		<div class="absolute inset-x-0 top-6 z-mapa-overlay mx-auto w-fit border border-ink-300 bg-paper-raised p-3 text-center">
 			<p class="mb-2 text-body text-danger">{errorZona}</p>
-			<button type="button" class="cursor-pointer rounded-md px-3 py-1 font-bold" onclick={reintentarZona}>
+			<button type="button" class="cursor-pointer px-3 py-1 font-bold" onclick={reintentarZona}>
 				Reintentar zona
 			</button>
 		</div>

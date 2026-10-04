@@ -8,8 +8,8 @@ MAIN OPERATION: Botón con aria-pressed; seleccionado = brand-soft + borde brand
 	/**
 	 * @component Chip
 	 * @description Filtro interactivo de 32 px: borde hairline; seleccionado =
-	 *              `brand-soft` + borde `brand` + tilde. La insignia (Badge)
-	 *              es no interactiva; el chip siempre es un filtro.
+	 * `brand-soft` + borde `brand` + tilde. La insignia (Badge)
+	 * es no interactiva; el chip siempre es un filtro.
 	 */
 	import type { Snippet } from 'svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
@@ -26,7 +26,7 @@ MAIN OPERATION: Botón con aria-pressed; seleccionado = brand-soft + borde brand
 
 <button
 	type="button"
-	class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full px-3 text-body whitespace-nowrap transition-colors {seleccionado
+	class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5  px-3 text-body whitespace-nowrap transition-colors {seleccionado
 		? 'bg-brand-soft font-semibold text-ink-900'
 		: 'bg-transparent text-ink-700 hover:text-ink-900'} {disabled
 		? 'cursor-not-allowed opacity-50'

@@ -3,8 +3,8 @@
 	/**
 	 * @component Page
 	 * @description Mis guardadas (UI-22): contador, chips por categoría,
-	 *              orden, rejilla de 2 columnas con Quitar visible y columna
-	 *              "Vencen pronto". Quitar ofrece Deshacer durante 5 s.
+	 * orden, rejilla de 2 columnas con Quitar visible y columna
+	 * "Vencen pronto". Quitar ofrece Deshacer durante 5 s.
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -165,7 +165,7 @@
 					<div class="mx-auto flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Filtrar por categoría">
 						<button
 							type="button"
-							class="min-h-[44px] rounded-full border-2 px-3 py-1 text-body font-semibold {category === 'todas' ? 'border-ink-900 bg-ink-900 text-paper' : 'border-ink-300 bg-paper text-ink-700'}"
+							class="min-h-[44px]  border-2 px-3 py-1 text-body font-semibold {category === 'todas' ? 'border-ink-900 bg-ink-900 text-paper' : 'border-ink-300 bg-paper text-ink-700'}"
 							aria-pressed={category === 'todas'}
 							onclick={() => (category = 'todas')}
 						>
@@ -174,7 +174,7 @@
 						{#each catsPresentes as cat (cat)}
 							<button
 								type="button"
-								class="min-h-[44px] rounded-full border-2 px-3 py-1 text-body font-semibold {category === cat ? 'border-ink-900 bg-ink-900 text-paper' : 'border-ink-300 bg-paper text-ink-700'}"
+								class="min-h-[44px]  border-2 px-3 py-1 text-body font-semibold {category === cat ? 'border-ink-900 bg-ink-900 text-paper' : 'border-ink-300 bg-paper text-ink-700'}"
 								aria-pressed={category === cat}
 								onclick={() => (category = category === cat ? 'todas' : cat)}
 							>

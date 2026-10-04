@@ -34,13 +34,13 @@ RESPONSIBILITY: Listar filas de 56 px y avisar hover/selección; sin fetch propi
 <section aria-label="Resultados de la búsqueda" class="w-80 border-r border-ink-300 bg-paper-raised">
 	<div class="flex items-center justify-between gap-2 px-3 py-2">
 		<h2 class="text-body font-semibold">{total === 1 ? '1 resultado' : `${total} resultados`}</h2>
-		<button type="button" aria-label="Quitar búsqueda" title="Quitar búsqueda" class="cursor-pointer rounded px-1.5" onclick={oncerrar}><Icon name="X" /></button>
+		<button type="button" aria-label="Quitar búsqueda" title="Quitar búsqueda" class="cursor-pointer px-1.5" onclick={oncerrar}><Icon name="X" /></button>
 	</div>
 	{#if sinResultados}
 		<div class="flex flex-col items-center gap-2 px-4 py-6 text-center" role="status">
 			<p class="text-body font-bold">{VACIOS.mapa.titulo}</p>
 			<p class="text-body">{VACIOS.mapa.texto}</p>
-			<button type="button" class="cursor-pointer rounded-md bg-brand px-3 py-1.5 text-body font-bold text-white" onclick={oncerrar}>Quitar búsqueda</button>
+			<button type="button" class="cursor-pointer bg-brand px-3 py-1.5 text-body font-bold text-white" onclick={oncerrar}>Quitar búsqueda</button>
 		</div>
 	{:else}
 		<ul class="overflow-y-auto">
@@ -56,9 +56,9 @@ RESPONSIBILITY: Listar filas de 56 px y avisar hover/selección; sin fetch propi
 						onclick={() => onelegir(r.ocupante)}
 					>
 						{#if r.foto_url}
-							<img src={r.foto_url} alt="" class="h-8 w-8 rounded-full object-cover" loading="lazy" />
+							<img src={r.foto_url} alt="" class="h-8 w-8  object-cover" loading="lazy" />
 						{:else}
-							<span aria-hidden="true" class="flex h-8 w-8 items-center justify-center rounded-full bg-paper text-body"><Icon name="User" /></span>
+							<span aria-hidden="true" class="flex h-8 w-8 items-center justify-center  bg-paper text-body"><Icon name="User" /></span>
 						{/if}
 						<span class="min-w-0 flex-1">
 							<span class="block truncate font-bold">{r.ocupante}</span>

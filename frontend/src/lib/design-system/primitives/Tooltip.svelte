@@ -74,7 +74,6 @@ MAIN OPERATION: Envuelve un disparador; muestra texto al hover/foco tras 700ms
 		z-index: var(--z-tooltip);
 		max-width: 220px;
 		padding: 0.3rem 0.55rem;
-		border-radius: var(--radius-sm);
 		background: var(--color-ink-900);
 		color: var(--color-paper-raised);
 		white-space: nowrap;

@@ -303,7 +303,7 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 					<button
 						type="button"
 						onclick={verNuevas}
-						class="min-h-[44px] rounded-full bg-ink-900 px-4 font-bold text-white shadow"
+						class="min-h-[44px]  bg-ink-900 px-4 font-bold text-white shadow"
 						aria-live="polite"
 					>
 						<Icon name="ArrowUp" /> {nuevas.length} {nuevas.length === 1 ? 'posta nueva' : 'postas nuevas'}
@@ -508,7 +508,7 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 				const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 				window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
 			}}
-			class="fixed right-4 bottom-20 z-mapa-overlay flex h-11 w-11 items-center justify-center rounded-full bg-ink-900 text-xl font-black text-white shadow-lg lg:bottom-6"
+			class="fixed right-4 bottom-20 z-mapa-overlay flex h-11 w-11 items-center justify-center  bg-ink-900 text-xl font-black text-white shadow-lg lg:bottom-6"
 		><Icon name="ArrowUp" /></button
 		>
 	{/if}

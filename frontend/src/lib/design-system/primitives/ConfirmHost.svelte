@@ -2,10 +2,10 @@
 	/**
 	 * @component ConfirmHost
 	 * @description Host único del diálogo de confirmación — se monta una vez
-	 *              en el layout y sirve a todos los `confirmDialog.request()`.
-	 *              Reutiliza Modal para no tener dos sistemas de diálogo.
-	 *              UI-37: foco inicial en Cancelar (nunca en el destructivo)
-	 *              y campo de confirmación para la baja (texto `BAJA`).
+	 * en el layout y sirve a todos los `confirmDialog.request()`.
+	 * Reutiliza Modal para no tener dos sistemas de diálogo.
+	 * UI-37: foco inicial en Cancelar (nunca en el destructivo)
+	 * y campo de confirmación para la baja (texto `BAJA`).
 	 */
 
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
@@ -39,13 +39,13 @@
 					autocomplete="off"
 					aria-label="Texto de confirmación"
 					placeholder={pending.textoConfirmacion}
-					class="min-h-[44px] rounded-md border border-ink-300 bg-paper px-3 text-body font-normal text-ink-900"
+					class="min-h-[44px] border border-ink-300 bg-paper px-3 text-body font-normal text-ink-900"
 				/>
 			</label>
 		{/if}
 		<div class="flex justify-end gap-2">
 			<!-- Propósito: Cancelar es el primer foco (autofocus): ninguna
-			     acción destructiva arranca con el foco en el botón danger. -->
+			 acción destructiva arranca con el foco en el botón danger. -->
 			<Button variant="secondary" size="sm" autofocus onclick={confirmDialog.cancel}>
 				{pending.cancelLabel}
 			</Button>

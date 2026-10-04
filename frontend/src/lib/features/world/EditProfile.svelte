@@ -3,8 +3,8 @@
 	/**
 	 * @component EditarPerfil
 	 * @description Editor de foto, bio y nombres propios con vista previa,
-	 *              contador de bio y toasts. La foto sigue siendo URL pegada
-	 *              (decisión MED-01: sin subida de archivo).
+	 * contador de bio y toasts. La foto sigue siendo URL pegada
+	 * (decisión MED-01: sin subida de archivo).
 	 */
 	import { worldApi } from '$lib/features/world/api';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -109,16 +109,16 @@
 	onMount(() => void cargar());
 </script>
 
-<section aria-label="Editar mi perfil" class="rounded-md border border-ink-300 bg-paper-raised p-4">
+<section aria-label="Editar mi perfil" class=" border border-ink-300 bg-paper-raised p-4">
 	<h2 class="font-display text-lg font-bold text-ink-900">Mi perfil</h2>
 	{#if loading}
 		<p class="mt-2 text-body text-ink-600">Cargando…</p>
 	{:else}
 		<div class="mt-3 flex items-center gap-3">
 			{#if vistaPrevia}
-				<img src={vistaPrevia} alt="Vista previa de tu foto" class="h-14 w-14 rounded-full border border-ink-300 object-cover" />
+				<img src={vistaPrevia} alt="Vista previa de tu foto" class="h-14 w-14  border border-ink-300 object-cover" />
 			{:else}
-				<span class="flex h-14 w-14 items-center justify-center rounded-full bg-brand font-display text-2xl font-black text-white" aria-hidden="true">{inicial}</span>
+				<span class="flex h-14 w-14 items-center justify-center  bg-brand font-display text-2xl font-black text-white" aria-hidden="true">{inicial}</span>
 			{/if}
 			<p class="text-caption text-ink-600">Vista previa de cómo queda tu caja.</p>
 		</div>

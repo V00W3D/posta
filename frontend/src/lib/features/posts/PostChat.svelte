@@ -190,7 +190,6 @@
 	aria-label="Conversación de la posta"
 	bind:this={zonaCharla}
 	class="flex min-h-0 flex-col border border-ink-200 bg-paper-raised px-4 py-3"
-	style="border-radius: var(--radius-xs);"
 >
 	<h2 class="font-display text-lg font-semibold text-ink-900">
 		Conversación · {total}

@@ -3,10 +3,10 @@
 	/**
 	 * @component GruposNuevoPage
 	 * @description Crear grupo (UI-24): tarjeta central de 560 px (nombre,
-	 *              @slug con disponibilidad en vivo, descripción, foto, tipo
-	 *              Público/Privado y reglas) con botón amarillo Crear grupo.
-	 *              Al terminar: pantalla "¡Ya tenés tu grupo en el mapa!" con
-	 *              el recorte de su cubo y Ver en el mapa.
+	 * @slug con disponibilidad en vivo, descripción, foto, tipo
+	 * Público/Privado y reglas) con botón amarillo Crear grupo.
+	 * Al terminar: pantalla "¡Ya tenés tu grupo en el mapa!" con
+	 * el recorte de su cubo y Ver en el mapa.
 	 */
 	import { goto } from '$app/navigation';
 	import { worldApi } from '$lib/features/world/api';
@@ -135,12 +135,12 @@
 
 	{#if creado}
 		<!-- Pantalla de éxito con su parcela. -->
-		<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-6 text-center" aria-label="Grupo creado">
+		<section class="mt-4 border border-ink-300 bg-paper-raised p-6 text-center" aria-label="Grupo creado">
 			<p class="text-6xl" aria-hidden="true"><Icon name="Users" tamano={24} /></p>
 			<h1 class="mt-2 font-display text-2xl font-black text-ink-900">¡Ya tenés tu grupo en el mapa!</h1>
 			<p class="mt-1 text-body text-ink-700">Tu grupo <strong>@{creado.slug}</strong> ya tiene su cubo en la ciudad.</p>
 			{#if creado.plot}
-				<svg viewBox="0 0 320 200" class="mx-auto mt-4 h-[200px] w-full max-w-panel rounded-md border border-ink-200 bg-paper" role="img" aria-label="Recorte del mapa con el cubo de tu grupo">
+				<svg viewBox="0 0 320 200" class="mx-auto mt-4 h-[200px] w-full max-w-panel border border-ink-200 bg-paper" role="img" aria-label="Recorte del mapa con el cubo de tu grupo">
 					{#each Array.from({ length: 40 }) as _, i}
 						{@const cx = 20 + (i % 8) * 36}
 						{@const cy = 18 + Math.floor(i / 8) * 36}
@@ -154,7 +154,7 @@
 			</div>
 		</section>
 	{:else}
-		<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="Crear grupo">
+		<section class="mt-4 border border-ink-300 bg-paper-raised p-4" aria-label="Crear grupo">
 			<h1 class="font-display text-2xl font-black text-ink-900">Crear grupo</h1>
 			<p class="mt-1 text-body text-ink-600">Tu comunidad con su propio cubo en el mapa.</p>
 			<form class="mt-4 flex flex-col gap-4" onsubmit={crear}>

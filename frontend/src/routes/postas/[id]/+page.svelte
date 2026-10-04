@@ -2,9 +2,9 @@
 	/**
 	 * @component PostaDetailPage
 	 * @description Detalle por zonas (UI-08): AI Volver+migas / AD acciones;
-	 *              CI papelito 560 / CC conversación 520 / CD lateral 320;
-	 *              BI vacía / BC más del autor / BD parecidas. Celular en una
-	 *              columna con barra de acciones pegajosa y campo sobre la nav.
+	 * CI papelito 560 / CC conversación 520 / CD lateral 320;
+	 * BI vacía / BC más del autor / BD parecidas. Celular en una
+	 * columna con barra de acciones pegajosa y campo sobre la nav.
 	 */
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
@@ -392,7 +392,7 @@
 				<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Autor">
 					<h2 class="font-display text-base font-semibold text-ink-900">Autor</h2>
 					<div class="mt-2 flex items-center gap-3">
-						<span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-ink-200 text-xl font-semibold text-ink-700" aria-hidden="true">
+						<span class="flex h-16 w-16 shrink-0 items-center justify-center  bg-ink-200 text-xl font-semibold text-ink-700" aria-hidden="true">
 							{post.author_username.slice(0, 1).toUpperCase()}
 						</span>
 						<div class="min-w-0">

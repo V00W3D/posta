@@ -3,9 +3,9 @@
 	/**
 	 * @component ReportarModal
 	 * @description Modal único de reporte (UI-20): radios de motivo con una
-	 *              línea de explicación + detalle opcional /200. Pie Cancelar
-	 *              y Enviar reporte (azul); éxito con tilde. Sirve para
-	 *              postas, perfiles, grupos y mensajes con el mismo contrato.
+	 * línea de explicación + detalle opcional /200. Pie Cancelar
+	 * y Enviar reporte (azul); éxito con tilde. Sirve para
+	 * postas, perfiles, grupos y mensajes con el mismo contrato.
 	 *
 	 * @prop {boolean} open - Apertura (bindeable).
 	 * @prop {'posta'|'perfil'|'grupo'|'mensaje'} objectType - Qué se reporta.
@@ -87,7 +87,7 @@
 	{#if exito}
 		<div class="flex flex-col items-center gap-3 py-6 text-center">
 			<span
-				class="flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white"
+				class="flex h-12 w-12 items-center justify-center  bg-brand text-white"
 				aria-hidden="true"
 			>
 				<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -110,7 +110,7 @@
 				<legend class="text-body font-bold text-ink-900">Motivo</legend>
 				{#each REPORT_REASONS_UI as m (m.valor)}
 					<label
-						class="flex min-h-[44px] cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 hover:bg-ink-200"
+						class="flex min-h-[44px] cursor-pointer items-start gap-2 px-2 py-1.5 hover:bg-ink-200"
 					>
 						<input type="radio" name="motivo-reporte" value={m.valor} bind:group={motivo} class="mt-1" />
 						<span class="text-body text-ink-900">
@@ -127,7 +127,7 @@
 					maxlength={REPORT_DETAIL_MAX}
 					rows={2}
 					placeholder="Contanos un poco más, si querés…"
-					class="rounded-md border border-ink-300 bg-paper px-3 py-2 text-body font-normal text-ink-900"
+					class=" border border-ink-300 bg-paper px-3 py-2 text-body font-normal text-ink-900"
 				></textarea>
 			</label>
 			<p class="text-caption text-ink-600" aria-live="polite">

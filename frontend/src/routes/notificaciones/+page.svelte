@@ -3,9 +3,9 @@
 	/**
 	 * @component Page
 	 * @description Pantalla de avisos por zonas (UI-19): AI título, AC pestañas
-	 *              Todos/Sin leer, AD marcar todo + engranaje; CI avatar+icono,
-	 *              CC filas 72px agrupadas, CD acciones; BC carga de más;
-	 *              estados vacío/error/en-vivo.
+	 * Todos/Sin leer, AD marcar todo + engranaje; CI avatar+icono,
+	 * CC filas 72px agrupadas, CD acciones; BC carga de más;
+	 * estados vacío/error/en-vivo.
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -175,7 +175,7 @@
 					type="button"
 					aria-pressed={pestana === id}
 					onclick={() => (pestana = id as Pestana)}
-					class="min-h-[44px] rounded-full px-3 text-body"
+					class="min-h-[44px]  px-3 text-body"
 					class:bg-brand-soft={pestana === id}
 					class:text-brand-ink={pestana === id}
 					class:font-bold={pestana === id}
@@ -194,7 +194,7 @@
 
 	{#if nuevos > 0}
 		<div class="mt-3 flex justify-center">
-			<button type="button" onclick={verNuevos} class="rounded-full bg-brand px-4 py-2 text-body text-on-brand" aria-live="polite">
+			<button type="button" onclick={verNuevos} class=" bg-brand px-4 py-2 text-body text-on-brand" aria-live="polite">
 				<Icon name="ArrowUp" /> {nuevos} aviso{nuevos === 1 ? '' : 's'} nuevo{nuevos === 1 ? '' : 's'}
 			</button>
 		</div>
@@ -215,15 +215,15 @@
 			<ul class="space-y-2">
 				{#each g.items as n (n.id)}
 					<li
-						class="flex min-h-[72px] items-center gap-3 rounded border border-ink-200 bg-paper-raised p-2"
+						class="flex min-h-[72px] items-center gap-3 border border-ink-200 bg-paper-raised p-2"
 						class:bg-brand-soft={!n.leida}
 					>
 						<!-- CI: avatar + icono de tipo -->
 						<div class="relative shrink-0">
-							<span class="flex h-10 w-10 items-center justify-center rounded-full bg-paper text-body font-bold" aria-hidden="true">
+							<span class="flex h-10 w-10 items-center justify-center  bg-paper text-body font-bold" aria-hidden="true">
 								{n.actor_id ? n.actor_id.slice(0, 1).toUpperCase() : '·'}
 							</span>
-							<span class="absolute -right-1 -bottom-1 rounded-full bg-paper-raised p-0.5" aria-hidden="true">
+							<span class="absolute -right-1 -bottom-1  bg-paper-raised p-0.5" aria-hidden="true">
 								<Icon name={nameIcono(iconFor(n.tipo))} />
 							</span>
 						</div>
@@ -232,19 +232,19 @@
 							<span class="block truncate text-body" class:font-bold={!n.leida}>{titulo(n)}</span>
 							<span class="block text-caption text-ink-600">{timeAgo(n.created_at)}</span>
 						</button>
-						{#if !n.leida}<span class="h-2 w-2 shrink-0 rounded-full bg-brand" aria-label="Sin leer"></span>{/if}
+						{#if !n.leida}<span class="h-2 w-2 shrink-0  bg-brand" aria-label="Sin leer"></span>{/if}
 						<!-- CD: actiones -->
 						{#if action(n) === 'solicitud'}
 							<span class="flex shrink-0 gap-1">
-								<button type="button" class="min-h-[44px] rounded bg-brand px-2 text-caption text-on-brand" onclick={() => abrir(n)}>Aceptar</button>
-								<button type="button" class="min-h-[44px] rounded border border-ink-300 px-2 text-caption" onclick={() => marcarUna(n)}>Rechazar</button>
+								<button type="button" class="min-h-[44px] bg-brand px-2 text-caption text-on-brand" onclick={() => abrir(n)}>Aceptar</button>
+								<button type="button" class="min-h-[44px] border border-ink-300 px-2 text-caption" onclick={() => marcarUna(n)}>Rechazar</button>
 							</span>
 						{:else if action(n) === 'seguir'}
-							<button type="button" class="min-h-[44px] shrink-0 rounded border border-ink-300 px-2 text-caption" onclick={() => abrir(n)}>Seguir también</button>
+							<button type="button" class="min-h-[44px] shrink-0 border border-ink-300 px-2 text-caption" onclick={() => abrir(n)}>Seguir también</button>
 						{/if}
 						<details class="relative shrink-0">
 							<summary class="flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center" aria-label="Más acciones"><Icon name="Ellipsis" /></summary>
-							<div class="absolute right-0 z-menu w-44 rounded border border-ink-200 bg-paper-raised p-1 shadow-md">
+							<div class="absolute right-0 z-menu w-44 border border-ink-200 bg-paper-raised p-1 shadow-md">
 								<button type="button" class="block min-h-[44px] w-full px-2 text-left text-body" onclick={() => marcarUna(n)}>Marcar como leída</button>
 								<a href="/ajustes?seccion=avisos" class="block px-2 py-2 text-left text-body">Silenciar este tipo</a>
 							</div>
@@ -256,7 +256,7 @@
 		<!-- BC -->
 		{#if hayMas}
 			<div class="mt-6 text-center">
-				<button type="button" onclick={cargarMas} disabled={loadingMore} class="min-h-[44px] rounded border border-ink-300 px-4 text-body">
+				<button type="button" onclick={cargarMas} disabled={loadingMore} class="min-h-[44px] border border-ink-300 px-4 text-body">
 					{loadingMore ? 'Cargando…' : 'Cargar más'}
 				</button>
 			</div>

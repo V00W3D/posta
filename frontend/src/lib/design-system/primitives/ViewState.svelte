@@ -8,8 +8,8 @@ MAIN OPERATION: Renderiza un estado según props; el contenido va en snippet
 	/**
 	 * @component EstadoVista
 	 * @description Un solo componente para los tres estados de cada lista:
-	 *              skeleton con aria-busy, error con reintento y vacío con
-	 *              acción. El contenido listo va en el snippet `children`.
+	 * skeleton con aria-busy, error con reintento y vacío con
+	 * acción. El contenido listo va en el snippet `children`.
 	 */
 	import type { Snippet } from 'svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';

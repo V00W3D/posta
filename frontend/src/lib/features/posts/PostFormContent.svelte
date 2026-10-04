@@ -8,8 +8,8 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 	/**
 	 * @component PostFormContent
 	 * @description Sección 01 del alta: categoría, título, cuerpo, etiqueta,
-	 *              foto y campos extra de la plantilla. Todo el estado
-	 *              vive en `PostForm` vía `bind:`; acá solo se dibuja.
+	 * foto y campos extra de la plantilla. Todo el estado
+	 * vive en `PostForm` vía `bind:`; acá solo se dibuja.
 	 */
 	import { POST_LIMITS, CURRENCIES, type TemplateItem } from '$lib/domain/post';
 	import Input from '$lib/design-system/primitives/Input.svelte';
@@ -80,7 +80,7 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 	/>
 
 	{#if groupFixed}
-		<p class="rounded-md bg-ink-100 px-3 py-2 text-body font-bold text-ink-900">
+		<p class=" bg-ink-100 px-3 py-2 text-body font-bold text-ink-900">
 			Se publica como @{groupFixed}
 		</p>
 	{:else}
