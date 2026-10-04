@@ -193,7 +193,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			<a
 				href={session.getAutenticado() ? '/mapa' : '/feed'}
 				aria-label="Posta, inicio"
-				class="flex h-14 w-14 shrink-0 items-center justify-center font-display text-[22px] font-black tracking-tight text-brand-ink uppercase"
+				class="flex h-14 w-14 shrink-0 items-center justify-center font-display text-display-sm font-black tracking-tight text-brand-ink uppercase"
 			>
 				posta<span aria-hidden="true" class="-ml-0.5 -mt-3 h-1.5 w-1.5 rounded-full bg-senal"></span>
 			</a>
@@ -310,7 +310,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 							{#key sinLeer}
 							<span
 								aria-hidden="true"
-								class="dis07-rodillo absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger px-1 text-[11px] font-bold text-white"
+								class="dis07-rodillo absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger px-1 text-micro font-bold text-white"
 							>
 								{sinLeer > 9 ? '9+' : sinLeer}
 							</span>
@@ -399,7 +399,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 						<a
 							href={d.ruta}
 							aria-current={activo === d.clave ? 'page' : undefined}
-							class="relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] {activo === d.clave
+							class="relative flex h-16 flex-col items-center justify-center gap-1 text-micro {activo === d.clave
 								? 'bg-brand-soft font-semibold text-brand'
 								: 'text-ink-700 hover:bg-ink-100'}"
 						>
@@ -454,7 +454,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 								href={d.ruta}
 								aria-current={activo === d.clave ? 'page' : undefined}
 								aria-label={d.etiqueta}
-								class="flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] {activo === d.clave
+								class="flex flex-1 flex-col items-center justify-center gap-0.5 text-micro {activo === d.clave
 									? 'font-semibold text-brand'
 									: 'text-ink-700'}"
 							>
@@ -466,7 +466,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 							<a
 								href="/login"
 								aria-label={d.etiqueta + ' (requiere cuenta)'}
-								class="flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] text-ink-700"
+								class="flex flex-1 flex-col items-center justify-center gap-0.5 text-micro text-ink-700"
 							>
 								<Icon size={20} strokeWidth={1.75} aria-hidden="true" />
 								{d.etiqueta}

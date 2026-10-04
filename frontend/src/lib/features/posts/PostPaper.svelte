@@ -222,7 +222,7 @@
 		font-family: var(--font-body);
 	}
 	.fuente-mono :global(h3) {
-		font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+		font-family: var(--font-mono); /* token mono (DIS-02) */
 	}
 	/* La rotación es decorativa: no se mueve si el usuario la reduce. */
 	@media (prefers-reduced-motion: reduce) {

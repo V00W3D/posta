@@ -345,7 +345,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	.menu-btn {
 		min-width: 44px;
 		min-height: 44px;
-		font-size: 1.2rem;
+		font-size: var(--text-display-sm); /* peldaño display-sm (DIS-02) */
 		line-height: 1;
 	}
 	.fila-centro {
@@ -378,7 +378,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		aspect-ratio: 4 / 3;
 		background: var(--color-ink-200);
 		border-radius: var(--radius-sm);
-		font-size: 1.5rem;
+		font-size: var(--text-display); /* peldaño display (DIS-02) */
 	}
 	.cc-texto {
 		min-width: 0;

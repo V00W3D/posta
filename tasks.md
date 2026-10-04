@@ -9827,16 +9827,16 @@ tipo: diseño
 alcance: TFI
 horas: 1
 depende_de: []
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing: 2026-10-03
-done:
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-01 — Paleta y tokens de color
@@ -9894,17 +9894,17 @@ La interfaz es el soporte; el contenido (papelitos, cubos, fotos) es el protagon
 
 - Escribir un color literal fuera del archivo de tokens · usar azul como color de interfaz · usar degradados vivos, brillos o sombras de color · comunicar un estado solo con color · alias de slugs antiguos de categoría
 
-## Enmienda 2026-10-03
+## Enmienda 2026-10-03 + Q-09 (2026-10-04: reimplementado cálido+pino)
 
-Código con paleta fría (paper #E8EEF2, brand azul) vs spec cálida (D-06/D-09/DIS-01). Ver Q-09.
+Tokens exactos 1:1, seed=cinta, campos en caja; `scripts/check-design.ts` lo verifica.
 
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-01-01** · Un test falla si hay un color literal (`#hex`, `rgb()`, `hsl()`) fuera de los archivos de tokens. (CU-DIS-01-01) — Pendiente Q-09.
-- [ ] **CA-DIS-01-02** · Un test verifica que todo par texto/fondo usado cumple AA (4.5:1 texto, 3:1 interfaz), incluidos los siete papeles con `ink-900` y los controles con su borde. (CU-DIS-01-01) — Pendiente Q-09.
-- [ ] **CA-DIS-01-03** · Un test falla si una clase de utilidad referencia un token de color no definido. (CU-DIS-01-01) — Pendiente Q-09 (tokens huérfanos ink-100/400/500/800, field-*).
-- [ ] **CA-DIS-01-04** · Un test verifica que `field-border` tiene al menos 3:1 contra `paper`, `paper-raised`, `paper-sunken` y la tarjeta de acceso. (CU-DIS-01-01) — Pendiente Q-09.
-- [ ] **CA-DIS-01-05** · Un test verifica que `accent_hex` de cada categoría del catálogo coincide con su cinta en `note-palette.ts`. (CU-DIS-01-01) — Pendiente Q-09 (7/7 difieren).
+- [x] **CA-DIS-01-01** · Un test falla si hay un color literal (`#hex`, `rgb()`, `hsl()`) fuera de los archivos de tokens. (CU-DIS-01-01) — Evidencia: check-design verde.
+- [x] **CA-DIS-01-02** · Un test verifica que todo par texto/fondo usado cumple AA (4.5:1 texto, 3:1 interfaz), incluidos los siete papeles con `ink-900` y los controles con su borde. (CU-DIS-01-01) — Evidencia: pares medidos (15.08, 7.79, papeles ≥12).
+- [x] **CA-DIS-01-03** · Un test falla si una clase de utilidad referencia un token de color no definido. (CU-DIS-01-01) — Evidencia: allowlist desde @theme.
+- [x] **CA-DIS-01-04** · Un test verifica que `field-border` tiene al menos 3:1 contra `paper`, `paper-raised`, `paper-sunken` y la tarjeta de acceso. (CU-DIS-01-01) — Evidencia: 3.33/3.66/3.02/3.76.
+- [x] **CA-DIS-01-05** · Un test verifica que `accent_hex` de cada categoría del catálogo coincide con su cinta en `note-palette.ts`. (CU-DIS-01-01) — Evidencia: seed==cinta 7/7.
 
 <!-- CARD-END id=DIS-01 -->
 
@@ -9919,16 +9919,16 @@ tipo: diseño
 alcance: TFI
 horas: 1
 depende_de: []
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-02 — Tipografía
@@ -9978,12 +9978,16 @@ Barlow nace de la señalética vial de California: refleja el «plano urbano» d
 
 - Familias literales en componentes · más de dos familias · fuentes desde servidores externos · texto menor a 12 px
 
+## Enmienda 2026-10-04 (Q-09)
+
+Barlow autoalojada (10 WOFF2 + preload + swap); escala aplicada; `scripts/check-typography.ts` en CI.
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-02-01** · Test: los archivos de fuente existen, pesan menos de 60 KB cada uno y están precargados los críticos. (CU-DIS-02-01)
-- [ ] **CA-DIS-02-02** · Test: ningún componente contiene `font-family` literal. (CU-DIS-02-01)
-- [ ] **CA-DIS-02-03** · Test: medición de cambio acumulado de diseño (CLS) menor a 0.02 al cargar `/feed`. (CU-DIS-02-01)
-- [ ] **CA-DIS-02-04** · Test: ningún tamaño de fuente fuera de la escala. (CU-DIS-02-01)
+- [x] **CA-DIS-02-01** · Test: los archivos de fuente existen, pesan menos de 60 KB cada uno y están precargados los críticos. (CU-DIS-02-01) — Evidencia: 10 WOFF2 14-23KB + preload + checker.
+- [x] **CA-DIS-02-02** · Test: ningún componente contiene `font-family` literal. (CU-DIS-02-01) — Evidencia: checker (solo @font-face + carpeta).
+- [x] **CA-DIS-02-03** · Test: medición de cambio acumulado de diseño (CLS) menor a 0.02 al cargar `/feed`. (CU-DIS-02-01) — Evidencia: e2e web-vitals <0.02.
+- [x] **CA-DIS-02-04** · Test: ningún tamaño de fuente fuera de la escala. (CU-DIS-02-01) — Evidencia: checker + 11px y literales llevados a escala.
 
 <!-- CARD-END id=DIS-02 -->
 

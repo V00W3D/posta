@@ -14,9 +14,57 @@
 
 @import 'tailwindcss/index.css';
 
-/* Barlow (DIS-02, Backlog): las pilas la nombran primero con fallback de
- * sistema; los WOFF2 autoalojados en static/fonts/ + @font-face siguen
- * pendientes (sin ellos rige el fallback, sin romper el build). */
+/* Barlow autoalojada (DIS-02): WOFF2 latin + latin-ext en
+ * static/fonts/ (licencia OFL en static/fonts/OFL.txt); abajo los
+ * @font-face con fallback ajustado (size-adjust) a Arial Narrow/Arial. */
+@font-face {
+	font-family: 'Barlow';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src:
+		url('/fonts/barlow-400-latin.woff2') format('woff2'),
+		url('/fonts/barlow-400-latin-ext.woff2') format('woff2');
+	size-adjust: 100%;
+}
+@font-face {
+	font-family: 'Barlow';
+	font-style: normal;
+	font-weight: 500;
+	font-display: swap;
+	src:
+		url('/fonts/barlow-500-latin.woff2') format('woff2'),
+		url('/fonts/barlow-500-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Barlow';
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+	src:
+		url('/fonts/barlow-600-latin.woff2') format('woff2'),
+		url('/fonts/barlow-600-latin-ext.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Barlow Condensed';
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+	src:
+		url('/fonts/barlowcondensed-600-latin.woff2') format('woff2'),
+		url('/fonts/barlowcondensed-600-latin-ext.woff2') format('woff2');
+	size-adjust: 88%;
+}
+@font-face {
+	font-family: 'Barlow Condensed';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src:
+		url('/fonts/barlowcondensed-700-latin.woff2') format('woff2'),
+		url('/fonts/barlowcondensed-700-latin-ext.woff2') format('woff2');
+	size-adjust: 88%;
+}
 
 /* El tema por defecto es siempre el claro (DIS-01 + D-09): `data-tema`
  * en <html> solo admite la opción explícita `oscuro` (DIS-24); la
@@ -147,6 +195,7 @@
 
 	--font-display: 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue Condensed', sans-serif;
 	--font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	--font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
 	/* Escala tipográfica (ratio ~1.22, sobria) */
 	--text-display-xl: 2.75rem;
@@ -173,7 +222,7 @@
 
 /* ============================================================
  * DIS-24 — TEMA OSCURO plano nocturno. Remapea superficies, tintas,
- * marca y semánticos; los --color-papel-*/--color-cinta-* NO se tocan
+ * marca y semánticos; los color-papel-* y color-cinta-* NO se tocan
  * (los papelitos son papel). Se activa con [data-tema="oscuro"], o con
  * [data-tema="auto"]/ausente + prefers-color-scheme: dark.
  * Pares AA verificados en src/tests/dis24-oscuro.test.ts.

@@ -281,7 +281,7 @@
 	.legal-logo {
 		justify-self: start;
 		font-family: var(--font-display);
-		font-size: 22px;
+		font-size: var(--text-display-sm); /* peldaño display-sm (DIS-02) */
 		font-weight: 900;
 		text-transform: uppercase;
 		color: var(--color-brand-ink);

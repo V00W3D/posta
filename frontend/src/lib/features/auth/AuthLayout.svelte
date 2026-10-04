@@ -146,7 +146,7 @@ let {
 	/* Título display 30 px con regla hairline debajo. */
 	.auth-titulo {
 		font-family: var(--font-display);
-		font-size: 30px;
+		font-size: var(--text-display-lg); /* peldaño display-lg (DIS-02) */
 		line-height: 1.1;
 		padding-bottom: 0.5rem;
 		border-bottom: 1px solid var(--color-ink-300);

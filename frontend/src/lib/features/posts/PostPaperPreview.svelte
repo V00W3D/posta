@@ -49,7 +49,7 @@
 		font-weight: 600;
 	}
 	.fuente-mono .preview-titulo {
-		font-family: ui-monospace, Menlo, Consolas, monospace;
+		font-family: var(--font-mono); /* token mono (DIS-02) */
 		font-weight: 600;
 	}
 </style>

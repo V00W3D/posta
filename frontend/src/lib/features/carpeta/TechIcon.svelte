@@ -57,7 +57,7 @@
 
 <style>
 	.distintivo {
-		font-family: ui-monospace, monospace;
+		font-family: var(--font-mono); /* token mono (DIS-02) */
 		border: 1px solid var(--doc-filete, var(--color-ink-300));
 		border-radius: var(--radius-xs);
 		padding: 0.1em 0.35em;
