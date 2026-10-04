@@ -3325,16 +3325,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [PERF-02]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # PERF-06 — Datos de tienda de una empresa
@@ -3370,10 +3370,14 @@ Una cuenta de empresa puede publicar rubro, dirección, horario y contacto.
 
 - Exigir datos de tienda a una persona
 
+## Enmienda 2026-10-03
+
+Ruta real `PUT /me/tienda` (no `/me/store`); horario `día HH:MM-HH:MM`.
+
 ## Criterios de aceptación
 
-- [ ] **CA-PERF-06-01** · Test: una persona no puede cargar datos de tienda. (CU-PERF-06-01)
-- [ ] **CA-PERF-06-02** · Test: el horario se valida por día y franja. (CU-PERF-06-01)
+- [x] **CA-PERF-06-01** · Test: una persona no puede cargar datos de tienda. (CU-PERF-06-01) — Evidencia: persona 403.
+- [x] **CA-PERF-06-02** · Test: el horario se valida por día y franja. (CU-PERF-06-01) — Evidencia: válido 200, inválido 400.
 
 <!-- CARD-END id=PERF-06 -->
 
