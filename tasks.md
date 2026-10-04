@@ -8266,16 +8266,16 @@ tipo: infraestructura
 alcance: Ext
 horas: 1
 depende_de: [INFRA-01, INFRA-04]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # INFRA-03 — Envío de SMS
@@ -8301,9 +8301,13 @@ Implementación SMS del canal para códigos de verificación, sobre Twilio Verif
   - Falla: reintenta
 - **Postcondiciones:** SMS entregado
 
+## Enmienda 2026-10-03
+
+SMS genérico por `SMS_URL` (sin Twilio Verify: cuentas del autor); sin proveedor sigue vía log en dev. Texto 57 caracteres, 1 segmento.
+
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-03-01** · Test: el mensaje cabe en un SMS y no incluye datos sensibles además del código. (CU-INFRA-03-01)
+- [x] **CA-INFRA-03-01** · Test: el mensaje cabe en un SMS y no incluye datos sensibles además del código. (CU-INFRA-03-01) — Evidencia: 57 chars + solo código.
 
 <!-- CARD-END id=INFRA-03 -->
 
