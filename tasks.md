@@ -12412,16 +12412,16 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-01, DIS-02]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-36 — Indicador de pasos
@@ -12451,9 +12451,13 @@ Componente `Stepper` que muestra el avance de un formulario de varios pasos.
   - Toca un paso completado: vuelve a él
 - **Postcondiciones:** El indicador refleja el paso actual
 
+## Enmienda 2026-10-04
+
+`Stepper.svelte` (completados clicables, móvil Paso N de M); editor migrado.
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-36-01** · Test: los pasos completados son clicables y los pendientes no. (CU-DIS-36-01)
+- [x] **CA-DIS-36-01** · Test: los pasos completados son clicables y los pendientes no. (CU-DIS-36-01) — Evidencia: disabled por estado + móvil.
 
 <!-- CARD-END id=DIS-36 -->
 

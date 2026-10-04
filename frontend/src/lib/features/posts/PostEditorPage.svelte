@@ -17,6 +17,7 @@ MAIN OPERATION: Envuelve PostForm (crear o editar) y redirige al detalle ante é
 	import PostNote from '$lib/features/posts/PostNote.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
+	import Stepper from '$lib/design-system/primitives/Stepper.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { haceCuanto } from '$lib/features/posts/borrador';
@@ -46,6 +47,14 @@ MAIN OPERATION: Envuelve PostForm (crear o editar) y redirige al detalle ante é
 		{ n: 3, nombre: 'Lugar', ancla: 'paso-3' },
 		{ n: 4, nombre: 'Estilo y publicar', ancla: 'paso-4' }
 	];
+
+	let pasosStepper = $derived(
+		PASOS.map((p) => ({
+			id: p.ancla,
+			label: p.nombre,
+			estado: (pasoError ? p.ancla === pasoError : p.n === 1) ? ('actual' as const) : ('completado' as const)
+		}))
+	);
 
 	const tituloPagina = $derived(mode === 'editar' ? 'EDITAR PAPELITO' : 'PUBLICAR UN PAPELITO');
 	// Propósito: el Publicar de cabecera se habilita con lo mínimo (categoría+título);
@@ -136,21 +145,7 @@ MAIN OPERATION: Envuelve PostForm (crear o editar) y redirige al detalle ante é
 				<Button variant="ghost" size="sm" onclick={() => void salir()}><Icon name="ArrowLeft" /> Volver</Button>
 				<h1 class="font-display text-lg font-semibold text-ink-900">{tituloPagina}</h1>
 			</div>
-			<nav class="flex min-h-[44px] items-center gap-1 overflow-x-auto" aria-label="Pasos del formulario">
-				{#each PASOS as p}
-					<button
-						type="button"
-						class="flex min-h-[44px] shrink-0 items-center gap-1.5 px-2 text-body {pasoError === p.ancla ? 'font-semibold text-danger' : 'text-ink-700 hover:text-ink-900'}"
-						aria-current={pasoError === p.ancla ? 'step' : undefined}
-						onclick={() => irAPaso(p.ancla)}
-					>
-						<span
-							class="flex h-6 w-6 items-center justify-center rounded-full text-caption font-semibold {pasoError === p.ancla ? 'bg-danger text-white' : 'bg-ink-200 text-ink-700'}"
-							aria-hidden="true">{p.n}</span>
-						{p.nombre}
-					</button>
-				{/each}
-			</nav>
+			<Stepper pasos={pasosStepper} onchange={(id) => irAPaso(id)} />
 			<div class="flex min-h-[44px] items-center gap-2" aria-label="Borrador y publicar">
 				<p class="text-caption text-ink-600" role="status">{borradorTexto}</p>
 				<Button variant="brand" size="sm" disabled={deshabilitado} title={falta ?? 'Publicar el papelito'} onclick={publicar}>
