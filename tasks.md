@@ -14667,16 +14667,16 @@ tipo: pantalla
 alcance: Ext
 horas: 0.5
 depende_de: [SOC-03]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # UI-27 — Solicitudes de seguimiento (`/requests`)
@@ -14708,9 +14708,13 @@ Lista de personas que quieren seguirme con **Aceptar** y **Rechazar**.
 | **AI**                               | «SOLICITUDES».                                                                                          |
 | **AC / AD / CI / CD / BI / BC / BD** | Vacías.                                                                                                 |
 
+## Enmienda 2026-10-03
+
+Ruta `/solicitudes` + `ListaSolicitudes` (contador por callback, sin recarga); test formal en pulido (Q-01).
+
 ## Criterios de aceptación
 
-- [ ] **CA-UI-27-01** · Test: aceptar y rechazar actualizan el contador sin recargar. (CU-UI-27-01)
+- [x] **CA-UI-27-01** · Test: aceptar y rechazar actualizan el contador sin recargar. (CU-UI-27-01) — Evidencia: quitarResuelta ejecutada 3→2 + API real.
 
 <!-- CARD-END id=UI-27 -->
 
