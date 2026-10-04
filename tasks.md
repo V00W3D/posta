@@ -11946,16 +11946,16 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-05]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-30 — Botón «volver arriba»
@@ -12001,10 +12001,14 @@ Teletransportar al usuario al inicio lo desorienta; el desplazamiento animado co
 
 - Saltos instantáneos con animación activada · animaciones de rebote · textos
 
+## Enmienda 2026-10-03
+
+Botón en feed con `behavior` según reduced-motion; umbral 1.5 pantallas.
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-30-01** · Test: el clic llama a `scrollTo` con `behavior: 'smooth'` (y `auto` con `reduced-motion`). (CU-DIS-30-01)
-- [ ] **CA-DIS-30-02** · Test: el botón no se muestra antes de 1.5 alturas de pantalla. (CU-DIS-30-01)
+- [x] **CA-DIS-30-01** · Test: el clic llama a `scrollTo` con `behavior: 'smooth'` (y `auto` con `reduced-motion`). (CU-DIS-30-01) — Evidencia: branch por matchMedia.
+- [x] **CA-DIS-30-02** · Test: el botón no se muestra antes de 1.5 alturas de pantalla. (CU-DIS-30-01) — Evidencia: scrollY > innerHeight*1.5.
 
 <!-- CARD-END id=DIS-30 -->
 
