@@ -3,8 +3,7 @@
 // RESPONSIBILITY: Solo decidir y pintar el cubo de una cuenta o grupo.
 // MAIN OPERATION: dibujarCubo (tapa+izquierda+derecha con tinta por tipo y elevación).
 
-import { DETALLE, THEME } from '$lib/design-system/tokens';
-import { TINTA_BASE } from '$lib/features/posts';
+import { THEME } from '$lib/design-system/tokens';
 
 /** Opacidad de no coincidentes con búsqueda activa. */
 export const OPACIDAD_NO_COINCIDE = 0.35;
@@ -22,12 +21,12 @@ export type DatoCubo = {
 	foto_url?: string | null;
 }
 
-/** Propósito: tinta base por tipo DIS-16. Decide el color del cubo. Falla si: privada muestra tinta de tipo. */
+/** Propósito: tinta base por tipo DIS-01. Decide el color del cubo. Falla si: privada muestra tinta de tipo. */
 export const tintaCubo = (box: DatoCubo): string => {
-	if (box.privada || box.baja || box.libre) return DETALLE.plataClaro;
-	if (box.tipo === 'grupo') return String(TINTA_BASE['arena']);
-	if ((box.tipo_cuenta ?? '') === 'empresa') return THEME.brandSoft;
-	return String(TINTA_BASE['marfil']);
+	if (box.privada || box.baja || box.libre) return THEME.cubePrivate[0]!;
+	if (box.tipo === 'grupo') return THEME.cubeGroup[0]!;
+	if ((box.tipo_cuenta ?? '') === 'empresa') return THEME.cubeBusiness[0]!;
+	return THEME.cubePerson[0]!;
 }
 
 /** Propósito: oscurecer un hex en fracción 0–1. Decide tonos de caras. Falla si: hex inválido → devuelve base. */
@@ -45,6 +44,11 @@ export const oscurecer = (hex: string, f: number): string => {
 
 /** Propósito: tres tonos de la misma tinta (tapa luz, izquierda media, derecha sombra). Falla si: inventa un tono fuera de la tinta. */
 export const carasCubo = (base: string): { tapa: string; izquierda: string; derecha: string } => {
+	// Triples exactos de DIS-01; si la base no es una tapa conocida se deriva.
+	const triples = [THEME.cubePerson, THEME.cubeBusiness, THEME.cubeGroup, THEME.cubePrivate] as const;
+	for (const t of triples) {
+		if (t[0].toLowerCase() === base.toLowerCase()) return { tapa: t[0], izquierda: t[1], derecha: t[2] };
+	}
 	return { tapa: base, izquierda: oscurecer(base, 0.12), derecha: oscurecer(base, 0.22) };
 }
 

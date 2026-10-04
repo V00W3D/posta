@@ -9,8 +9,8 @@ const COOKIE_SCHEME = 'cookieAuth';
 
 /** CSS de Scalar con los tokens del producto (fondo paper, acento brand). */
 const CUSTOM_CSS = [
-	':root{--scalar-color-accent:#1d40c0;--scalar-background-1:#e8eef2;--scalar-background-2:#ffffff;}',
-	'.light-mode{--scalar-color-accent:#1d40c0;--scalar-background-1:#e8eef2;}',
+	':root{--scalar-color-accent:#1f5c4d;--scalar-background-1:#f4f1ea;--scalar-background-2:#fdfcf9;}',
+	'.light-mode{--scalar-color-accent:#1f5c4d;--scalar-background-1:#f4f1ea;}',
 	'body{font-family:Barlow,system-ui,sans-serif;}'
 ].join('\n');
 

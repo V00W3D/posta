@@ -45,9 +45,9 @@ export const isoInverse = (sx: number, sy: number, wz = 0): { x: number; y: numb
  *  Valores espejo de @theme vía tokens.ts; las manzanas usan los pasteles
  *  de papel.ts (marfil y arena). */
 export const PALETA = {
-	fondo: THEME.paper,
-	calle: THEME.paper,
-	avenida: THEME.ink200,
+	fondo: THEME.suelo,
+	calle: THEME.calle,
+	avenida: THEME.linea,
 	manzana: TINTA_BASE['marfil']!,
 	manzanaLuz: TINTA_BASE['marfil']!,
 	manzanaMedia: TINTA_BASE['arena']!,

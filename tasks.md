@@ -16962,7 +16962,7 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`) usando 
 - [x] **Q-06** · Protección de rama en GitHub — Decisión del dueño: sin protección (repo unipersonal). Rige el hook pre-push.
 - [x] **Q-07** · Tiempo real — Decisión del dueño: se acepta WebSocket (más veloz; SSE redundante). D-05 enmendada; INFRA-07 verifica el WS real.
 - [x] **Q-08** · Scalar mismo origen — Decisión del dueño: sí, agregar la dependencia. En construcción (DOC-04 Doing).
-- [ ] **Q-09** · Dirección visual: el código usa paleta fría azul (brand #1D40C0, campos de línea) y la spec cerrada (D-06/D-09/DIS-01/DIS-08) pide papel cálido + pino + campos en caja. Opciones: (a) reimplementar a la spec, (b) enmendar la spec a lo implementado. Bloquea DIS-01/02/03/08 y el chequeo CA-01-05.
+- [x] **Q-09** · Dirección visual — Decisión del dueño: reimplementar cálido+pino (la spec manda). En construcción (DIS-01 Doing).
 - [x] **Q-10** · jscpd + knip — Decisión del dueño: sí, ponerlos (si ahorran y son útiles). En construcción (INFRA-24 Doing).
 - [ ] **Q-11** · Video promo (PROMO-08): crear `promo/` requiere agregar react, react-dom, remotion y playwright. Opciones: (a) agregarlas y construir el paquete, (b) posponer toda la épica PROMO. Sin respuesta, queda pendiente.
 - [x] **Q-12** · Suite e2e — Decisión del dueño: sí, agregarla y construirla. En construcción (INFRA-19 Doing).

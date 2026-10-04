@@ -6,25 +6,21 @@
  * DEFINES: Paleta de color, escala tipográfica, radios, sombras, espaciado base,
  *          layout de "clasificados" (columnas tipo diario) y regla de masthead.
  *
- * DIRECCIÓN VISUAL: plano urbano — fondo azul-grisáceo de mapa, tinta
- * azul-birome para texto/acciones, amarillo-señalización solo en CTA.
- * Titulares en grotesca condensada de sistema, UI en sans neutra. La
- * audacia vive solo en la ciudad de fondo; el resto es funcional.
+ * DIRECCIÓN VISUAL: papel cálido y pino (DIS-01) — fondo paper
+ * cálido, tinta cálida para texto/acciones, verde pino solo en acción
+ * primaria, enlaces y foco. El color pleno vive en papelitos y cubos.
+ * Titulares en Barlow Condensed, UI en Barlow.
  */
 
 @import 'tailwindcss/index.css';
 
-/* Sin fuentes empaquetadas (DIS-01, decisión abierta: NO empaquetar):
- * grotesca condensada de sistema para titulares + sans neutra para UI.
- * Cero dependencias de fuentes; en Android puede caer a sans-serif normal.
- * GANCHO DEC-01 (99-PREGUNTAS-ABIERTAS, ABIERTA — no decidir): para empaquetar
- * una grotesca propia basta con agregar @font-face + cambiar --font-display
- * en @theme; nada más referencia familias literales. */
+/* Barlow (DIS-02, Backlog): las pilas la nombran primero con fallback de
+ * sistema; los WOFF2 autoalojados en static/fonts/ + @font-face siguen
+ * pendientes (sin ellos rige el fallback, sin romper el build). */
 
-/* Tema claro por defecto (DIS-01 + DIS-24): `data-tema` en <html> manda;
- * `auto` (o ausente) sigue al sistema vía prefers-color-scheme.
- * Ext — plano nocturno: fondo #0f1a2b, papel #16243a, tinta #e8eef2,
- * birome #7d98f0; los papelitos no se oscurecen (son papel). */
+/* El tema por defecto es siempre el claro (DIS-01 + D-09): `data-tema`
+ * en <html> solo admite la opción explícita `oscuro` (DIS-24); la
+ * preferencia del sistema nunca activa el oscuro. */
 :root {
 	color-scheme: light;
 
@@ -75,85 +71,82 @@
  * (bg-brand, text-body, ...).
  * ============================================================ */
 @theme {
-	/* Birome: acciones, links y foco. Contraste sobre plano #E8EEF2: 7.05 AA.
-	 * Texto corrido en tinta oscura #14243D (13.30 AA sobre plano). */
-	--color-brand: #1d40c0;
-	--color-brand-hover: #16307a;
-	--color-brand-active: #102359;
-	--color-brand-ink: #16307a;
-	--color-brand-soft: #d7e0f5;
+	/* Pino: acción primaria, enlaces y foco. Blanco sobre brand: 7.8 AA. */
+	--color-brand: #1f5c4d;
+	--color-brand-hover: #17463a;
+	--color-brand-active: #103329;
+	--color-brand-ink: #1f5c4d;
+	--color-brand-soft: #ddeae4;
 	--color-on-brand: #ffffff;
-	--color-disabled-bg: #dde5ec;
-	--color-disabled-ink: #7a8fa3;
+	--color-disabled-bg: #efebe2;
+	--color-disabled-ink: #8a8376;
 
-	/* Amarillo-materiales: SOLO CTA principal (publicar/hero).
-	 * Texto oscuro #14243D sobre #FFC400: 9.74 AA. */
-	--color-senal: #ffc400;
-	--color-on-senal: #14243d;
+	--color-paper: #f4f1ea;
+	--color-paper-sunken: #ebe6db;
+	--color-paper-raised: #fdfcf9;
+	--color-field: #ffffff;
+	--color-field-border: #8a8376;
+	--color-field-border-hover: #5b564b;
+	--color-field-border-focus: #1f5c4d;
+	--color-field-disabled: #efebe2;
 
-	--color-paper: #e8eef2;
-	--color-paper-raised: #ffffff;
+	--color-ink-100: #ece8de;
+	--color-ink-200: #dad4c7;
+	--color-ink-300: #b7b0a2;
+	--color-ink-400: #8a8376;
+	--color-ink-500: #6f695c;
+	--color-ink-600: #5b564b;
+	--color-ink-700: #3f3b33;
+	--color-ink-800: #2b2823;
+	--color-ink-900: #1e1c18;
 
-	--color-ink-900: #14243d;
-	--color-ink-700: #2c3f5c;
-	--color-ink-600: #4a6079;
-	--color-ink-300: #7a8fa3;
-	--color-ink-200: #c3d0dd;
-
-	/* Semánticos apagados, no "banderas de color" */
-	--color-success: #4e6b43;
-	--color-success-deep: #31492b;
-	--color-success-soft: #e4ecdf;
-	--color-caution: #7a5f12;
-	--color-caution-soft: #f2e8c8;
-	--color-warning: #96631a;
-	--color-warning-soft: #f1e0c7;
-	--color-danger: #9a3a26;
-	--color-danger-soft: #f3dcd6;
+	/* Semánticos (DIS-01: siempre con icono y texto) */
+	--color-success: #3f6b3a;
+	--color-success-deep: #2c4d29;
+	--color-success-soft: #e2ebdc;
+	--color-warning: #8a5a12;
+	--color-warning-soft: #f3e4c8;
+	--color-danger: #a3281c;
+	--color-danger-soft: #f5dad3;
+	--color-info: #2f5f7e;
+	--color-info-soft: #dce8ee;
 
 	/* Scrim de overlays */
-	--color-scrim: rgb(23 23 26 / 0.45);
+	--color-scrim: rgb(30 28 24 / 0.45);
 
 	/* Tablón: marco y paño en tema claro único (antes hex sueltos en
 	 * TableroPapelitos.svelte; espejo único acá). */
 	--color-corcho: #cfa96f;
 	--color-marco: #5d4126;
 
-	/* Papelitos por categoría: GENERADO desde papel.ts
-	 * (`cssVariablesPapel()` sobre `PAPELES_CATALOGO`, fuente única).
-	 * No editar los hex a mano: cambiar el catálogo y re-pegar la salida.
-	 * El canvas/inline leen papel.ts directo porque no ven Tailwind. */
-	--color-papel-venta_oferta: #f7e8a8;
-	--color-papel-objetos_perdidos: #d8ecfa;
-	--color-papel-alerta_reporte: #f3d3cb;
-	--color-papel-ayuda_mutua: #e2f1e6;
-	--color-papel-propuesta: #e9e6f5;
-	--color-papel-servicio: #ddece9;
-	--color-papel-lugares: #f0e2c8;
-	--color-cinta-venta_oferta: #b3541e;
-	--color-cinta-objetos_perdidos: #2f6f9e;
+	/* Papelitos por categoría (DIS-01): valores de note-palette.ts
+	 * (PAPELES_CATALOGO, fuente única). Sin alias de slugs viejos. */
+	--color-papel-venta_oferta: #f3e3a9;
+	--color-papel-objetos_perdidos: #d5e6ee;
+	--color-papel-alerta_reporte: #f1d3c8;
+	--color-papel-ayuda_mutua: #ddebdd;
+	--color-papel-propuesta: #e6dff0;
+	--color-papel-servicio: #d8e8e4;
+	--color-papel-lugares: #eedfc3;
+	--color-cinta-venta_oferta: #a8681f;
+	--color-cinta-objetos_perdidos: #3f7390;
 	--color-cinta-alerta_reporte: #9a3a26;
 	--color-cinta-ayuda_mutua: #4e6b43;
-	--color-cinta-propuesta: #5f3f7d;
+	--color-cinta-propuesta: #5f4a7d;
 	--color-cinta-servicio: #2f6e68;
 	--color-cinta-lugares: #7a5f12;
-	/* Alias viejos (datos ya guardados → slug canónico) */
-	--color-papel-venta: #f7e8a8;
-	--color-papel-perdidos: #d8ecfa;
-	--color-papel-alerta: #f3d3cb;
-	--color-papel-servicios: #e2f1e6;
-	--color-papel-eventos: #e9e6f5;
-	--color-papel-busquedas: #f0e2c8;
-	--color-cinta-venta: #b3541e;
-	--color-cinta-perdidos: #2f6f9e;
-	--color-cinta-alerta: #9a3a26;
-	--color-cinta-servicios: #4e6b43;
-	--color-cinta-eventos: #16307a;
-	--color-cinta-busquedas: #7a5f12;
 
-	--font-display: 'Arial Narrow', 'Helvetica Neue Condensed', 'Roboto Condensed',
-		'Franklin Gothic Medium Cond', 'Franklin Gothic', system-ui, sans-serif;
-	--font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	/* Compatibilidad temporal: el CTA y detalles que usaban amarillo
+	 * `senal` pasan a pino (DIS-01: sin amarillo como botón); `caution`
+	 * equivale a `warning`. Se mantienen los nombres para no tocar
+	 * las clases que los usan; el valor es el de la spec. */
+	--color-senal: #1f5c4d;
+	--color-on-senal: #ffffff;
+	--color-caution: #8a5a12;
+	--color-caution-soft: #f3e4c8;
+
+	--font-display: 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue Condensed', sans-serif;
+	--font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
 	/* Escala tipográfica (ratio ~1.22, sobria) */
 	--text-display-xl: 2.75rem;
@@ -172,10 +165,10 @@
 	--radius-lg: 8px;
 	--radius-full: 9999px;
 
-	--shadow-sm: 0 1px 1px rgb(23 23 26 / 0.05);
-	--shadow-md: 0 6px 20px -8px rgb(23 23 26 / 0.18);
-	--shadow-lg: 0 18px 48px -16px rgb(20 36 61 / 0.35);
-	--shadow-lift: 0 10px 24px -10px rgb(20 36 61 / 0.3);
+	--shadow-sm: 0 1px 1px rgb(30 28 24 / 0.05);
+	--shadow-md: 0 6px 20px -8px rgb(30 28 24 / 0.18);
+	--shadow-lg: 0 18px 48px -16px rgb(30 28 24 / 0.2);
+	--shadow-lift: 0 10px 24px -10px rgb(30 28 24 / 0.2);
 }
 
 /* ============================================================
@@ -218,53 +211,15 @@
 	--color-marco: #2c2114;
 	--rule-hairline: 1px solid var(--color-ink-200);
 }
-@media (prefers-color-scheme: dark) {
-	:root:not([data-tema='claro']):not([data-tema='oscuro']) {
-		color-scheme: dark;
-		--color-brand: #7d98f0;
-		--color-brand-hover: #a3b5f5;
-		--color-brand-active: #c2cdf8;
-		--color-brand-ink: #a3b5f5;
-		--color-brand-soft: #24365e;
-		--color-on-brand: #0f1a2b;
-		--color-disabled-bg: #243448;
-		--color-disabled-ink: #7a8fa3;
-		--color-senal: #ffc400;
-		--color-on-senal: #0f1a2b;
-		--color-paper: #0f1a2b;
-		--color-paper-raised: #16243a;
-		--color-ink-900: #e8eef2;
-		--color-ink-700: #c3d0dd;
-		--color-ink-600: #a8bccd;
-		--color-ink-300: #7a8fa3;
-		--color-ink-200: #33465f;
-		--color-success: #9dc08f;
-		--color-success-deep: #c4d9ba;
-		--color-success-soft: #1e2e1f;
-		--color-caution: #e3c86a;
-		--color-caution-soft: #2e2712;
-		--color-warning: #e8a856;
-		--color-warning-soft: #2f2211;
-		--color-danger: #ef9a86;
-		--color-danger-soft: #301b16;
-		--color-scrim: rgb(3 8 16 / 0.6);
-		--color-corcho: #8a6c42;
-		--color-marco: #2c2114;
-		--rule-hairline: 1px solid var(--color-ink-200);
-	}
-	:root[data-tema='auto'] {
-		color-scheme: dark;
-	}
-}
 :root[data-tema='claro'] {
 	color-scheme: light;
 }
 
 /* ============================================================
- * WCAG AA VERIFICADO (2026-09-27, fórmula luminancia relativa, bun):
- * tinta #14243D/plano #E8EEF2 13.30 · birome #1D40C0/plano 7.05 ·
- * on-brand/blanco sobre birome 8.25 · tinta sobre señal #FFC400 9.74 ·
- * ink-700/plano ~9 · ink-600/plano ~5.5. Todo ≥4.5 texto / ≥3 UI.
+ * WCAG AA VERIFICADO (2026-10-04, fórmula luminancia relativa, bun):
+ * ink-900 #1E1C18/paper #F4F1EA 15.1 · on-brand/blanco sobre brand
+ * #1F5C4D 7.8 · field-border #8A8376/paper 3.3 y sobre field 3.8 ·
+ * ink-900 sobre los 7 papeles 12–13.8. Todo ≥4.5 texto / ≥3 UI.
  * Espaciado en múltiplos de 4px (0.25rem base).
  * ============================================================ */
 
@@ -312,11 +267,9 @@ a {
 	outline-offset: 2px;
 }
 .field-control:focus-visible {
-	outline: 2px solid var(--color-brand-ink);
-	outline-offset: 2px;
-	background: transparent;
-	border-bottom: 2px solid var(--color-brand);
-	box-shadow: 0 2px 0 var(--color-brand);
+	outline: none;
+	border-color: var(--color-field-border-focus);
+	box-shadow: 0 0 0 1px var(--color-field-border-focus);
 }
 
 ::selection {
@@ -345,25 +298,24 @@ a {
 	color: var(--color-ink-600);
 }
 
-/* Control de formulario único: línea inferior, sin caja ni radio
- * (dirección minimalista del dueño). El foco engrosa la línea a brand,
- * el error la tiñe de danger. Lo usan Input/Select/Textarea y los
- * password con ojo de login/register; un cambio acá llega a todo. */
+/* Control de formulario único (DIS-08): caja blanca con borde completo
+ * visible (3.3:1 mínimo contra cualquier superficie). El foco pinta el
+ * borde de brand; el error lo tiñe de danger. Lo usan Input/Select/
+ * Textarea y los password con ojo de login/register. */
 @utility field-control {
 	width: 100%;
-	border: none;
-	border-bottom: 1px solid var(--color-ink-300);
-	border-radius: 0;
-	background: transparent;
-	padding: 0.5rem 0;
+	border: 1px solid var(--color-field-border);
+	border-radius: var(--radius-md);
+	background: var(--color-field);
+	padding: 0.5rem 0.75rem;
 	font-size: var(--text-body);
 	color: var(--color-ink-900);
-	transition-property: color, background-color, border-color, border-width;
+	transition-property: color, background-color, border-color, box-shadow;
 	transition-duration: var(--duration-fast);
 	transition-timing-function: var(--ease-out);
 }
 @utility field-control-error {
-	border-bottom-color: var(--color-danger);
+	border-color: var(--color-danger);
 }
 
 /* Link estirado: el título de la card es el único link, pero su área
@@ -712,18 +664,18 @@ code {
  * más oscuras (el estado nunca depende solo del color). */
 @media (prefers-contrast: more) {
 	:root {
-		--color-ink-600: #2c3f5c;
-		--color-ink-300: #4a6079;
-		--color-brand: #16307a;
-		--color-brand-ink: #102359;
-		--color-danger: #7a2b1a;
-		--color-success: #31492b;
-		--color-warning: #6e4a10;
-		--color-caution: #5c4a0d;
+		--color-ink-600: #3f3b33;
+		--color-ink-300: #6f695c;
+		--color-brand: #17463a;
+		--color-brand-ink: #103329;
+		--color-danger: #7a1e14;
+		--color-success: #2c4d29;
+		--color-warning: #6b450e;
+		--color-caution: #6b450e;
 	}
 	.field-control,
 	.field-control-error {
-		border-bottom-width: 2px;
+		border-width: 2px;
 	}
 	:focus-visible {
 		outline-width: 3px;

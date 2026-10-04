@@ -37,13 +37,13 @@ const upsert = async (
 }
 
 const CATEGORIES = [
-	{ slug: 'venta_oferta', label_es: 'Venta/Oferta', label_en: 'For sale / Offer', accent_hex: '#B7791F', icon: 'tag', sort_order: 1, active: true },
-	{ slug: 'objetos_perdidos', label_es: 'Objetos perdidos', label_en: 'Lost & found', accent_hex: '#3B6E8F', icon: 'search', sort_order: 2, active: true },
-	{ slug: 'alerta_reporte', label_es: 'Alerta/Reporte', label_en: 'Alert / Report', accent_hex: '#B4432A', icon: 'triangle-alert', sort_order: 3, active: true },
-	{ slug: 'ayuda_mutua', label_es: 'Ayuda mutua', label_en: 'Mutual aid', accent_hex: '#5F7A52', icon: 'hand-heart', sort_order: 4, active: true },
-	{ slug: 'propuesta', label_es: 'Propuesta', label_en: 'Proposal', accent_hex: '#7C5295', icon: 'lightbulb', sort_order: 5, active: true },
-	{ slug: 'servicio', label_es: 'Servicio', label_en: 'Service', accent_hex: '#3F7068', icon: 'wrench', sort_order: 6, active: true },
-	{ slug: 'lugares', label_es: 'Lugares', label_en: 'Places', accent_hex: '#8A6D3B', icon: 'map-pin', sort_order: 7, active: true }
+	{ slug: 'venta_oferta', label_es: 'Venta/Oferta', label_en: 'For sale / Offer', accent_hex: '#A8681F', icon: 'tag', sort_order: 1, active: true },
+	{ slug: 'objetos_perdidos', label_es: 'Objetos perdidos', label_en: 'Lost & found', accent_hex: '#3F7390', icon: 'search', sort_order: 2, active: true },
+	{ slug: 'alerta_reporte', label_es: 'Alerta/Reporte', label_en: 'Alert / Report', accent_hex: '#9A3A26', icon: 'triangle-alert', sort_order: 3, active: true },
+	{ slug: 'ayuda_mutua', label_es: 'Ayuda mutua', label_en: 'Mutual aid', accent_hex: '#4E6B43', icon: 'hand-heart', sort_order: 4, active: true },
+	{ slug: 'propuesta', label_es: 'Propuesta', label_en: 'Proposal', accent_hex: '#5F4A7D', icon: 'lightbulb', sort_order: 5, active: true },
+	{ slug: 'servicio', label_es: 'Servicio', label_en: 'Service', accent_hex: '#2F6E68', icon: 'wrench', sort_order: 6, active: true },
+	{ slug: 'lugares', label_es: 'Lugares', label_en: 'Places', accent_hex: '#7A5F12', icon: 'map-pin', sort_order: 7, active: true }
 ];
 
 const TEMPLATES: Record<string, unknown[]> = {

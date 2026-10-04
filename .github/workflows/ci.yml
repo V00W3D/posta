@@ -44,6 +44,8 @@ jobs:
         run: bun scripts/check-style.ts
       - name: idioma del código (RC-04)
         run: bun scripts/check-language.ts
+      - name: paleta y tokens (DIS-01)
+        run: bun scripts/check-design.ts
       - name: duplicación (INFRA-24, jscpd ≤3 %/70 tokens)
         run: bun run quality:duplication
       - name: código sin uso (INFRA-24, knip)

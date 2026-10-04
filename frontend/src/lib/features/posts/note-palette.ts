@@ -91,8 +91,8 @@ export const TINTA_BASE: Record<string, string> = {
 
 /** Tintas candidatas: oscura = --color-ink-900 (texto sobre pastel claro);
  *  clara = --color-paper-raised (reserva si un fondo futuro oscurece). */
-export const PAPEL_INK_OSCURO = '#14243d';
-export const PAPEL_INK_CLARO = '#ffffff';
+export const PAPEL_INK_OSCURO = '#1e1c18';
+export const PAPEL_INK_CLARO = '#fdfcf9';
 
 /** Luminancia relativa WCAG 2.x de un hex `#rrggbb` (0–1). */
 export const luminancia = (hex: string): number => {
@@ -144,15 +144,17 @@ export type ParPapel = {
 	cinta: string;
 	icono: string;
 }
-/** Los 7 pares del catálogo, en orden de `sort_order` del seed. */
+/** Los 7 pares del catálogo (DIS-01), en orden de `sort_order` del seed.
+ *  Fuente única: app.css los espeja y `accent_hex` del seed coincide
+ *  con la cinta. */
 export const PAPELES_CATALOGO: Record<string, ParPapel> = {
-	venta_oferta: { papel: '#f7e8a8', cinta: '#b3541e', icono: 'tag' },
-	objetos_perdidos: { papel: '#d8ecfa', cinta: '#2f6f9e', icono: 'search' },
-	alerta_reporte: { papel: '#f3d3cb', cinta: '#9a3a26', icono: 'triangle-alert' },
-	ayuda_mutua: { papel: '#e2f1e6', cinta: '#4e6b43', icono: 'hand-heart' },
-	propuesta: { papel: '#e9e6f5', cinta: '#5f3f7d', icono: 'lightbulb' },
-	servicio: { papel: '#ddece9', cinta: '#2f6e68', icono: 'wrench' },
-	lugares: { papel: '#f0e2c8', cinta: '#7a5f12', icono: 'map-pin' }
+	venta_oferta: { papel: '#f3e3a9', cinta: '#a8681f', icono: 'tag' },
+	objetos_perdidos: { papel: '#d5e6ee', cinta: '#3f7390', icono: 'search' },
+	alerta_reporte: { papel: '#f1d3c8', cinta: '#9a3a26', icono: 'triangle-alert' },
+	ayuda_mutua: { papel: '#ddebdd', cinta: '#4e6b43', icono: 'hand-heart' },
+	propuesta: { papel: '#e6dff0', cinta: '#5f4a7d', icono: 'lightbulb' },
+	servicio: { papel: '#d8e8e4', cinta: '#2f6e68', icono: 'wrench' },
+	lugares: { papel: '#eedfc3', cinta: '#7a5f12', icono: 'map-pin' }
 };
 /** Alias de slugs viejos → slug canónico (datos ya guardados). */
 const ALIAS_CATEGORIA: Record<string, string> = {
@@ -181,7 +183,7 @@ export const papelDeCategoria = (category: string): { tinta: string; cinta: stri
 		const v = PAPELES_CATALOGO[canonico]!;
 		return { tinta: v.papel, cinta: v.cinta };
 	}
-	return { tinta: TINTA_BASE['marfil']!, cinta: '#b3541e' };
+	return { tinta: TINTA_BASE['marfil']!, cinta: '#a8681f' };
 }
 
 /** ¿Este papelito va con cinta en vez de pin? Determinista por id (~1 de cada 3). */
