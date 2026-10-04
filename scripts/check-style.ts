@@ -9,7 +9,7 @@ const ALLOW_NEW = new Set([
   "Map", "Set", "WeakMap", "WeakSet", "Date", "URL", "URLSearchParams",
   "Error", "TypeError", "RangeError", "SyntaxError", "Promise", "RegExp",
   "FormData", "AbortController", "AbortSignal", "Headers", "Request", "Response", "Hono",
-  "HTTPException", "CustomEvent", "KeyboardEvent", "IntersectionObserver", "BroadcastChannel",
+  "HTTPException", "CustomEvent", "KeyboardEvent", "IntersectionObserver", "ResizeObserver", "BroadcastChannel",
   "WebSocket", "Image", "Uint8Array", "Previewer",
 ]);
 

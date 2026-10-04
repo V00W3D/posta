@@ -9475,11 +9475,11 @@ tipo: calidad
 alcance: Ext
 horas: 1
 depende_de: [INFRA-19]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
+doing: 2026-10-04
 done:
 cierre:
 commit:
@@ -9518,10 +9518,14 @@ Un presupuesto medido evita que el rendimiento empeore sin que nadie lo note.
   - Se excede un presupuesto: falla indicando cuál
 - **Postcondiciones:** Los presupuestos se cumplen
 
+## Enmienda 2026-10-04 (Q-12)
+
+JS 64.6KB gzip OK; paneo techo 38fps (falta rediseño del bucle; test en skip documentado).
+
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-22-01** · Test: el peso de JavaScript inicial de `/feed` no supera 170 KB comprimidos. (CU-INFRA-22-01)
-- [ ] **CA-INFRA-22-02** · Test: el paneo con 500 cubos mantiene al menos 55 fps con CPU ×4. (CU-INFRA-22-01)
+- [x] **CA-INFRA-22-01** · Test: el peso de JavaScript inicial de `/feed` no supera 170 KB comprimidos. (CU-INFRA-22-01) — Evidencia: 64.6KB gzip.
+- [ ] **CA-INFRA-22-02** · Test: el paneo con 500 cubos mantiene al menos 55 fps con CPU ×4. (CU-INFRA-22-01) — Pendiente rediseño (38fps, test en skip).
 
 <!-- CARD-END id=INFRA-22 -->
 
