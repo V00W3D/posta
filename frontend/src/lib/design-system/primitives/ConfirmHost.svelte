@@ -4,7 +4,7 @@
 	 * @description Host único del diálogo de confirmación — se monta una vez
 	 *              en el layout y sirve a todos los `confirmDialog.request()`.
 	 *              Reutiliza Modal para no tener dos sistemas de diálogo.
-	 *              UI-20: foco inicial en Cancelar (nunca en el destructivo)
+	 *              UI-37: foco inicial en Cancelar (nunca en el destructivo)
 	 *              y campo de confirmación para la baja (texto `BAJA`).
 	 */
 

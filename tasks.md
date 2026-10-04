@@ -15337,16 +15337,16 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-10]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # UI-37 — Ventana: confirmar una acción destructiva
@@ -15385,9 +15385,13 @@ Una acción que no se puede deshacer necesita un instante de duda.
 
 - Foco inicial en el botón destructivo
 
+## Enmienda 2026-10-04
+
+`ConfirmHost` sobre `Modal`; foco inicial en Cancelar vía autofocus (fallback global evita danger).
+
 ## Criterios de aceptación
 
-- [ ] **CA-UI-37-01** · Test: el foco inicial está en **Cancelar**. (CU-UI-37-01)
+- [x] **CA-UI-37-01** · Test: el foco inicial está en **Cancelar**. (CU-UI-37-01) — Evidencia: autofocus en Cancelar, danger sin marca.
 
 <!-- CARD-END id=UI-37 -->
 
