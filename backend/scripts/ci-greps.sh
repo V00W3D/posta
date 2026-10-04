@@ -62,3 +62,5 @@ test -z "$(grep -rn --include='*.ts' --include='*.svelte' -E 'toLocale(Date|Time
 test -z "$(grep -rn --include='*.svelte' --include='*.ts' -E \"'(Usuario o contraseña incorrectos|Demasiados intentos|No pudimos|Se cortó la conexión|Ese código|Código inválido|Escribí tu clave|Escribí BAJA|Falta verificar|cuenta está suspendida|Completá tu identidad|No podés enviar mensajes a esta persona|no vale para esta posta)'\" frontend/src 2>/dev/null | grep -v 'lib/voz/messages.ts' || true)"
 # DIS-06: ningún <header> fuera del Shell.
 test -z "$(grep -rn --include='*.svelte' '<header' frontend/src 2>/dev/null | grep -v 'features/nav/Shell.svelte' || true)"
+# DIS-13: Skeleton solo en su definición, ViewState y la página de referencia.
+test -z "$(grep -rn --include='*.svelte' '<Skeleton' frontend/src 2>/dev/null | grep -v 'primitives/Skeleton.svelte' | grep -v 'primitives/ViewState.svelte' | grep -v 'routes/_diseno/' || true)"

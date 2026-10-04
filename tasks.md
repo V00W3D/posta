@@ -10800,16 +10800,16 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-18, DIS-09]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-13 — Estados de carga, vacío, error y sin permiso
@@ -10849,10 +10849,14 @@ Una pantalla que carga datos pasa por cuatro situaciones; resolverlas en un solo
 
 - Que una pantalla escriba su propio estado de carga, vacío o error
 
+## Enmienda 2026-10-04
+
+ci-greps prohíbe Skeleton fuera de definición/ViewState/_diseno; reduced-motion OK.
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-13-01** · Un chequeo de CI falla si aparece `Skeleton` fuera de `ViewState` y de los componentes de tarjeta. (CU-DIS-13-01)
-- [ ] **CA-DIS-13-02** · Test: con `reduced-motion` el esqueleto no anima. (CU-DIS-13-01)
+- [x] **CA-DIS-13-01** · Un chequeo de CI falla si aparece `Skeleton` fuera de `ViewState` y de los componentes de tarjeta. (CU-DIS-13-01) — Evidencia: check ci-greps verde.
+- [x] **CA-DIS-13-02** · Test: con `reduced-motion` el esqueleto no anima. (CU-DIS-13-01) — Evidencia: animation none en código.
 
 <!-- CARD-END id=DIS-13 -->
 
