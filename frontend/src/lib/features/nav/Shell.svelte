@@ -201,7 +201,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 <div class="flex min-h-dvh flex-col bg-paper text-ink-900">
 	<!-- AI · AC · AD -->
 	<header class="print:hidden sticky top-0 z-nav border-b border-ink-200 bg-paper-raised">
-		<div class="mx-auto flex h-[calc(var(--h-header)-1px)] max-w-wide items-center gap-3 px-4">
+		<div class="flex h-[calc(var(--h-header)-1px)] w-full items-center gap-3 px-4">
 			<a
 				href={session.getAutenticado() ? '/mapa' : '/feed'}
 				aria-label="Posta, inicio"
@@ -395,7 +395,8 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	</header>
 	<FranjaSinConexion />
 
-	<div class="mx-auto flex w-full max-w-wide flex-1">
+	<!-- Fila bajo el header: barra lateral a x=0 + contenido en el resto (DIS-32, sin max-width común) -->
+	<div class="flex w-full flex-1">
 		<!-- CI -->
 		<nav
 			aria-label="Principal"

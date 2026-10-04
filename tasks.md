@@ -12152,16 +12152,16 @@ tipo: diseño
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-03]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-32 — Rieles y anchos de contenido
@@ -12202,10 +12202,14 @@ Un conjunto compacto en el medio de la pantalla desperdicia el espacio y desalin
 
 - Envolver barra lateral y contenido en un `max-width` con `margin: auto`
 
+## Enmienda 2026-10-04
+
+Shell con fila [sidebar 72px | contenido]; feed max-w-feed + riel ≥1280px.
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-32-01** · Test de navegador: a 1920 × 1080 la barra lateral empieza en `x = 0`. (CU-DIS-32-01)
-- [ ] **CA-DIS-32-02** · Test: el contenido del feed mide como máximo `47.5rem` más el riel. (CU-DIS-32-01)
+- [x] **CA-DIS-32-01** · Test de navegador: a 1920 × 1080 la barra lateral empieza en `x = 0`. (CU-DIS-32-01) — Evidencia: x=0 w=72 medido.
+- [x] **CA-DIS-32-02** · Test: el contenido del feed mide como máximo `47.5rem` más el riel. (CU-DIS-32-01) — Evidencia: 69rem con riel medido.
 
 <!-- CARD-END id=DIS-32 -->
 

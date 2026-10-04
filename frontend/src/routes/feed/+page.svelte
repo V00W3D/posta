@@ -229,7 +229,8 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 
 <svelte:head><title>Feed — Posta</title></svelte:head>
 
-<div class="mx-auto w-full max-w-6xl px-3 pb-16 lg:pb-8">
+<!-- Feed centrado en su token; a ≥1280px suma el riel de 20rem (DIS-32) -->
+<div class="mx-auto w-full max-w-feed px-3 pb-16 lg:pb-8 xl:max-w-[calc(47.5rem+1.5rem+20rem)]">
 	<!-- AI · AC · AD -->
 	<div data-cabecera-contenido class="flex flex-wrap items-end justify-between gap-3 pt-4">
 		<div>
@@ -283,7 +284,7 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 	</div>
 
 	<!-- Hoja Filtros en celular -->
-	<div class="mt-3 lg:hidden">
+	<div class="mt-3 xl:hidden">
 		<Button variant="secondary" onclick={() => (hojaFiltros = true)}>
 			Filtros{nFiltros ? ` (${nFiltros})` : ''}
 		</Button>
@@ -393,8 +394,8 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 			{/if}
 		</main>
 
-		<!-- CD -->
-		<aside aria-label="Filtros y sugerencias" class="hidden w-80 shrink-0 lg:block">
+		<!-- CD: riel de 20rem solo con pantalla ≥1280px (DIS-32) -->
+		<aside aria-label="Filtros y sugerencias" class="hidden w-80 shrink-0 xl:block">
 			<section aria-labelledby="t-filtros" class="border border-ink-300 bg-paper-raised p-4">
 				<h2 id="t-filtros" class="font-display font-bold text-ink-900">Filtros</h2>
 				<form
@@ -520,17 +521,8 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 		gap: 12px;
 		padding: 16px;
 	}
-	@media (min-width: 640px) {
-		.tienda-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-	}
-	@media (min-width: 1024px) {
-		.tienda-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-	}
-	@media (min-width: 1440px) {
-		.tienda-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-	}
 	.sugerencias-movil { display: none; }
-	@media (max-width: 1023px) {
+	@media (max-width: 1279px) {
 		.sugerencias-movil { display: block; }
 	}
 	.papelito-skel {
