@@ -13,7 +13,7 @@
  */
 
 /** Límites del dominio: fuente única en posta-shared (re-export local). */
-export { POST_LIMITS, MESSAGE_LIMITS, ACCOUNT_LIMITS, ATTRIBUTE_LIMITS, PAGINATION_LIMITS } from 'posta-shared';
+export { POST_LIMITS, MESSAGE_LIMITS } from 'posta-shared';
 
 import { formatPrice } from '$lib/utils/format';
 
@@ -35,8 +35,6 @@ export const SALE_SLUG = 'venta_oferta';
 
 /** Monedas aceptadas para la venta (renglón `moneda` de la plantilla). */
 export const CURRENCIES = ['ARS', 'USD', 'UYU', 'CLP', 'PEN', 'MXN', 'BRL', 'EUR'] as const;
-
-export type Currency = (typeof CURRENCIES)[number];
 
 /**
  * Extrae precio+moneda de los items del detalle: busca attribute con
@@ -204,16 +202,7 @@ export const normalizarEstilo = (raw: unknown): PostStyle => {
 }
 
 /** Tipos de adhesión y tabla categoría→verbos: fuente única en posta-shared. */
-export {
-	RESPONSE_TYPES,
-	VERBS_BY_CATEGORY,
-	VERB_LABELS,
-	isResponseType,
-	isCategoryVerb,
-	verbsOf,
-	isResponseAmount,
-	type ResponseType
-} from 'posta-shared';
+export { VERB_LABELS, isCategoryVerb, verbsOf } from 'posta-shared';
 
 /** Verbo de resolución por categoría (etiqueta del botón del autor). */
 export const verboResolver = (categoria: string): string => {

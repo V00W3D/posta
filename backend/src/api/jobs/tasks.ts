@@ -147,6 +147,3 @@ export const TASKS_INFRA05 = [
 	{ nombre: 'limpiarNotificaciones', everyMs: 24 * 60 * 60 * 1000, fn: cleanNotifications },
 	{ nombre: 'limpiarAuditoria', everyMs: 24 * 60 * 60 * 1000, fn: cleanAudit }
 ] as const;
-
-/** Alias histórico (INFRA-02): no usar en código nuevo. */
-export const TASKS_INFRA02 = TASKS_INFRA05;

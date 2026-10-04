@@ -93,13 +93,3 @@ export const debeBajarAlRecibir = (cercaDelFondo: boolean): boolean => {
 export const labelMessage = (mio: boolean, otro: string, hora: string, cuerpo: string): string => {
 	return `${mio ? 'Vos' : otro}, ${hora}: ${cuerpo}`;
 }
-
-/**
- * Total de no leídos de la bandeja (suma de `no_leidos` por fila).
- * @param items - Filas de la bandeja.
- * @returns Total de mensajes sin leer.
- */
-/** Símbolo exportado `totalNoLeidos`. */
-export const totalNoLeidos = (items: Conversacion[]): number => {
-	return items.reduce((acc, c) => acc + (c.no_leidos > 0 ? c.no_leidos : 0), 0);
-}

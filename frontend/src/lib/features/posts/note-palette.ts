@@ -173,20 +173,6 @@ const ALIAS_CATEGORIA: Record<string, string> = {
 	avisos: 'lugares',
 	aviso: 'lugares'
 };
-/** Símbolo exportado `PAPEL_POR_CATEGORIA`. */
-export const PAPEL_POR_CATEGORIA: Record<string, { tinta: string; cinta: string }> = Object.fromEntries(
-	Object.entries({ ...PAPELES_CATALOGO, ...Object.fromEntries(Object.entries(ALIAS_CATEGORIA).map(([a, c]) => [a, PAPELES_CATALOGO[c]!])) }).map(([k, v]) => [k, { tinta: v.papel, cinta: v.cinta }])
-);
-/** Genera las variables CSS `--color-papel-*` y `--color-cinta-*` a partir
- *  del catálogo (fuente única). El contenido va pegado en app.css porque
- *  Tailwind 4 solo registra `@theme` desde CSS; si se agrega una categoría
- *  hay que re-pegar la salida de esta función. */
-export const cssVariablesPapel = (): string => {
-	return Object.entries(PAPELES_CATALOGO)
-		.map(([slug, v]) => `\t--color-papel-${slug}: ${v.papel};\n\t--color-cinta-${slug}: ${v.cinta};`)
-		.join('\n');
-}
-
 /** Resuelve el papel de una categoría (tinta + color de cinta/pin). Clave
  *  desconocida → marfil con cinta de venta (visible pero sobria). */
 export const papelDeCategoria = (category: string): { tinta: string; cinta: string } => {
@@ -196,35 +182,6 @@ export const papelDeCategoria = (category: string): { tinta: string; cinta: stri
 		return { tinta: v.papel, cinta: v.cinta };
 	}
 	return { tinta: TINTA_BASE['marfil']!, cinta: '#b3541e' };
-}
-
-/** Tamaño del papelito por categoría (px de ancho).
- *  Grandes alerta/perdidos (+40), chicos servicios/avisos (-40), resto 320. */
-export const TAMANO_POR_CATEGORIA = { base: 320, grande: 360, chico: 280 } as const;
-
-/** Familias de tamaño por categoría (claves del backend). */
-const CATEGORIAS_GRANDES = new Set([
-	'alerta',
-	'alertas',
-	'perdidos',
-	'perdido',
-	'perdida',
-	'perdidas'
-]);
-const CATEGORIAS_CHICAS = new Set([
-	'servicios',
-	'servicio',
-	'avisos',
-	'aviso',
-	'evento',
-	'eventos'
-]);
-
-/** Ancho del papelito según su categoría. Puro y testeable. */
-export const anchoPapelDe = (category: string): number => {
-	if (CATEGORIAS_GRANDES.has(category)) return TAMANO_POR_CATEGORIA.grande;
-	if (CATEGORIAS_CHICAS.has(category)) return TAMANO_POR_CATEGORIA.chico;
-	return TAMANO_POR_CATEGORIA.base;
 }
 
 /** ¿Este papelito va con cinta en vez de pin? Determinista por id (~1 de cada 3). */
@@ -242,14 +199,6 @@ export const adornoPapel = (id: string): AdornoPapel => {
 	if (r < 0.44) return 'doble';
 	if (r < 0.62) return 'cafe';
 	return 'nada';
-}
-
-/** Color de avatar por usuario: solo hex de los tokens de app.css
- *  (brand, success, cinta-perdidos, brand-ink, caution, warning). */
-const AVATAR_COLORES = ['#1d40c0', '#4e6b43', '#2f6f9e', '#16307a', '#7a5f12', '#96631a'];
-export const avatarColor = (username: string): string => {
-	const u = (username || 'V').toLowerCase();
-	return AVATAR_COLORES[seedDeId(`avatar:${u}`) % AVATAR_COLORES.length]!;
 }
 
 /**

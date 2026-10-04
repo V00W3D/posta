@@ -1,50 +1,9 @@
 // TYPE: Functional
 // ROLE: Lógica pura de la conversación del detalle (UI-44)
-// RESPONSIBILITY: Texto de resuelta, contador, sugerencias y encuentro fijado
-// MAIN OPERATION: encuentroFijadoDe, aplicarSugerencia, mostrarContador
+// RESPONSIBILITY: Encuentro fijado del detalle
+// MAIN OPERATION: encuentroFijadoDe
 
-import type { Detection, PostItem, PostMessage } from '$lib/domain/post';
-
-/** Texto exacto de la card cuando la posta está resuelta (CU-UI-44-01). */
-export const TEXT_RESOLVED = 'Esta posta ya está resuelta';
-
-/** Desde cuándo se muestra el contador del campo (card: "contador desde 800/1000"). */
-export const UMBRAL_CONTADOR = 800;
-
-/** El contador solo se muestra desde el umbral; antes estorba. */
-export const mostrarContador = (len: number, max: number = 1000): boolean => {
-	return len >= UMBRAL_CONTADOR && max > 0;
-}
-
-/** Aceptar abre el formulario de encuentro; las demás acciones no abren nada. */
-export const actionAceptar = (d: Pick<Detection, 'accion'>): 'abrir-encuentro' | 'nada' => {
-	return d.accion === 'fijar_encuentro' ? 'abrir-encuentro' : 'nada';
-}
-
-/** Descartar no cambia nada más que sacar la sugerencia de la lista. */
-export const descartarSugerencia = <T extends { accion: string; tipo: string }>(
-	todas: T[],
-	una: T
-): T[] => {
-	return todas.filter((x) => x !== una);
-}
-
-/** Mensaje optimista: aparece antes de la respuesta del servidor (CA-UI-44-01). */
-export const mensajeOptimista = (
-	postId: string,
-	authorId: string,
-	cuerpo: string
-): PostMessage => {
-	return {
-		id: `tmp-${Date.now()}`,
-		posta_id: postId,
-		author_id: authorId,
-		cuerpo,
-		created_at: new Date().toISOString(),
-		editado: false,
-		pendiente: true
-	} as PostMessage;
-}
+import type { PostItem, PostMessage } from '$lib/domain/post';
 
 /** Encuentro fijado (CD): sale de los items o de la constancia del chat. */
 export const encuentroFijadoDe = (

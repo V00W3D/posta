@@ -58,18 +58,3 @@ export const resolverTexto = (texto: string): string => {
 		.replace(/\{\{tabla:([\w-]+)\}\}/g, (_, id: string) => labelTabla(id))
 		.replace(/\{\{figura:([\w-]+)\}\}/g, (_, id: string) => labelFigura(id));
 }
-
-/** Todos los destinos {{...}} y bloques ref declarados en el documento. */
-export const destinosReferenciados = (): string[] => {
-	const out: string[] = [];
-	const re = /\{\{(tabla|figura):([\w-]+)\}\}/g;
-	const juntar = (t: string) => {
-		for (const m of t.matchAll(re)) out.push(m[2]);
-	};
-	for (const b of enOrden()) {
-		if (b.tipo === 'parrafo' || b.tipo === 'nota' || b.tipo === 'cita') juntar(b.texto);
-		if (b.tipo === 'lista') b.items.forEach(juntar);
-		if (b.tipo === 'ref') out.push(b.destino);
-	}
-	return out;
-}

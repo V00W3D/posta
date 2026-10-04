@@ -6,11 +6,11 @@
 	 */
 	import { goto } from '$app/navigation';
 	import { browser } from '$app/environment';
-	import EditarPerfil from '$lib/features/world/EditProfile.svelte';
-	import MisDatos from '$lib/features/world/MisDatos.svelte';
-	import ListaAtributos from '$lib/features/world/ListaAtributos.svelte';
+	import { EditProfile as EditarPerfil } from '$lib/features/world';
+	import { MisDatos } from '$lib/features/world';
+	import { ListaAtributos } from '$lib/features/world';
 	import { createResource } from '$lib/core/async.svelte';
-	import { worldApi } from '$lib/features/world/api';
+	import { worldApi } from '$lib/features/world';
 	import PrivacidadAjustes from '$lib/features/settings/PrivacySettings.svelte';
 	import AvisosAjustes from '$lib/features/settings/NotificationsSettings.svelte';
 	import SeguridadResumen from '$lib/features/settings/SeguridadResumen.svelte';

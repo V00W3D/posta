@@ -18,11 +18,6 @@ export const filtrarAvisos = (items: Notificacion[], pestana: Pestana): Notifica
 	return items;
 }
 
-/** Cantidad sin leer: debe coincidir con GET /notificaciones/contador (CA-UI-19-01). */
-export const contarSinLeer = (items: Notificacion[]): number => {
-	return items.filter((n) => !n.leida).length;
-}
-
 /** Grupo temporal de un aviso según su fecha. */
 export const groupOf = (iso: string, ahora: number = Date.now()): Group => {
 	const t = new Date(iso).getTime();

@@ -7,16 +7,8 @@
 export const DOBLE_TOQUE_MS = 300;
 /** Distancia máxima entre los dos toques (px). */
 export const DOBLE_TOQUE_DIST = 24;
-/** Movimiento máximo para que un toque siga siendo toque (px). */
-export const TOQUE_QUIETO = 10;
-/** Duración para mantener presionado y visitar el perfil (ms). */
-export const LARGO_MS = 500;
 /** Cambio mínimo de distancia de pellizco para aplicar zoom (px). */
 export const PELLIZCO_MIN = 4;
-/** Movimiento mínimo para anular el toque largo (px). */
-export const ARRASTRE_ANULA_LARGO = 10;
-/** Movimiento máximo para que un clic/tap seleccione (px). */
-export const CLIC_QUIETO = 6;
 /** Factor de zoom del doble toque. */
 export const FACTOR_DOBLE_TOQUE = 1.5;
 
@@ -42,9 +34,4 @@ export const pellizcoVale = (distAntes: number, distAhora: number): boolean => {
 export const factorPellizco = (distAntes: number, distAhora: number): number => {
 	if (!(distAntes > 0)) return 1;
 	return distAhora / distAntes;
-}
-
-/** Propósito: decidir si el dedo se quedó quieto para toque largo. Qué falla si: visita el perfil tras arrastrar. Efecto: true solo bajo el umbral. */
-export const toqueQuieto = (inicio: { x: number; y: number }, actual: { x: number; y: number }): boolean => {
-	return Math.hypot(actual.x - inicio.x, actual.y - inicio.y) < ARRASTRE_ANULA_LARGO;
 }

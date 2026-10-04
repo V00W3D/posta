@@ -12,7 +12,7 @@ import { env } from '../../../env.ts';
 import { roles, tokens, users } from '../../../schema.ts';
 import type { TokenKind as TokenKindBase } from 'posta-shared';
 import { recordAsync, clearAsync } from '../../middleware/limits.ts';
-import { LEGAL_VERSION } from '../../../api/modules/legales/content.ts';
+import { LEGAL_VERSION } from '../../../api/modules/legales/index.ts';
 
 // Tokens: único lugar donde viven (sesión, verificación, recovery).
 // Núcleo FUND-01 (vive en shared: session|email_verify|phone_verify|recovery);
@@ -39,20 +39,9 @@ const SINGLE_USE: ReadonlySet<TokenKind> = new Set([
 export const MAX_CODE_ATTEMPTS = 5;
 
 // AUTH-05: rotación tras 15 min de vida, gracia de 30 s para el token viejo
-// (pestañas en paralelo), last_seen_at máx 1/min. Reloj inyectable para tests.
-// Propósito: que los tests controlen el tiempo sin tocar la DB; si falla,
-// la rotación rota antes o nunca y la gracia deja de proteger.
-// Efecto: fijar un reloj falso altera todos los chequeos de tiempo.
+// (pestañas en paralelo), last_seen_at máx 1/min.
 let clock: () => number = () => Date.now();
-/** Fija el reloj (tests); devolver el real con restablecerReloj. */
-export const setClock = (fn: () => number): void => {
-	clock = fn;
-}
-/** Vuelve al reloj real. */
-export const resetClock = (): void => {
-	clock = () => Date.now();
-}
-/** Ahora según el reloj inyectable (ms). */
+/** Ahora (ms). */
 export const nowMs = (): number => {
 	return clock();
 }
@@ -233,38 +222,6 @@ export const consume = async (id: string): Promise<void> => {
 		.where(and(eq(tokens.id, id), isNull(tokens.usedAt)))
 		.returning({ id: tokens.id });
 	if (!rows[0]) throw invalid();
-}
-
-// Consume un token largo por (kind, valor en claro) en un paso atómico:
-// hash → verifica vigencia con el reloj inyectable → marca used_at solo si
-// sigue sin usar. Vencido, usado, revocado o inexistente: mismo error
-// genérico. Dos consumos concurrentes: solo uno marca used_at.
-/** Símbolo exportado `consumeLong`. */
-export const consumeLong = async (kind: TokenKind, raw: string): Promise<TokenRow> => {
-	const digest = hashLong(raw.trim());
-	const rows = await orm()
-		.select()
-		.from(tokens)
-		.where(and(eq(tokens.kind, kind), eq(tokens.tokenHash, digest)))
-		.limit(1);
-	const row = rows[0];
-	if (!row || !ctEq(row.tokenHash, digest) || !isValid(row)) throw invalid();
-	const marked = await orm()
-		.update(tokens)
-		.set({ usedAt: sql`now()` })
-		.where(and(eq(tokens.id, row.id), isNull(tokens.usedAt), isNull(tokens.revokedAt)))
-		.returning();
-	if (!marked[0]) throw invalid();
-	return marked[0] as TokenRow;
-}
-
-// Revoca un token puntual por su id.
-/** Símbolo exportado `revokeById`. */
-export const revokeById = async (id: string): Promise<void> => {
-	await orm()
-		.update(tokens)
-		.set({ revokedAt: sql`now()` })
-		.where(and(eq(tokens.id, id), isNull(tokens.revokedAt)));
 }
 
 // Revoca una familia entera (cadena de rotación de una sesión).

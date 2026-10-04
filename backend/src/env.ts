@@ -59,9 +59,6 @@ export type Env = {
 	PG_URL: string;
 };
 
-/** Esquema Valibot del entorno (requeridos y defaults). */
-export const EnvSchema = BaseSchema;
-
 /** Detalle con nombre de campo: `PG_USER: ...` en vez del genérico de Valibot. */
 const detalleValibot = (e: unknown): string => {
 	const issues = (e as { issues?: Array<{ message?: string; path?: Array<{ key?: unknown }> }> })
@@ -163,9 +160,6 @@ export type Config = {
 	corsOrigins: string[];
 	logLevel: string;
 };
-
-/** Orígenes CORS de desarrollo (frontend local). */
-export const DEFAULT_ORIGINS = ['http://localhost:1420', 'http://127.0.0.1:1420'];
 
 /**
  * Arma la config desde el entorno parseado.

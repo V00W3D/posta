@@ -1,10 +1,9 @@
 /**
  * @module papelito
  * @description Lógica pura del Papelito (DIS-04): dato clave por categoría,
- *              verbos visibles (≤2 + Más), renglones recortados y chequeo AA.
+ *              verbos visibles (≤2 + Más) y renglones recortados.
  */
 
-import { contraste, PAPEL_INK_OSCURO, PAPEL_INK_CLARO, PAPELES_CATALOGO } from './note-palette';
 import { verbsOf } from '$lib/domain/post';
 
 /** Dato clave CD por categoría: una sola cosa, definida por plantilla. */
@@ -39,21 +38,4 @@ export const rowsOf = (
 	max = 3
 ): Array<{ label: string; value: string }> => {
 	return items.filter((r) => r.label.trim() && r.value.trim()).slice(0, max);
-}
-
-/** ¿El par tinta/papel cumple AA (≥4.5)? Recorre el catálogo + tintas base. */
-export const paperInkPairsAA = (): Array<{ paper: string; ink: string; ratio: number; aa: boolean }> => {
-	const papers = Object.values(PAPELES_CATALOGO).map((p) => p.papel);
-	const inks = [PAPEL_INK_OSCURO, PAPEL_INK_CLARO];
-	return papers.flatMap((paper) =>
-		inks.map((ink) => {
-			const ratio = Math.round(contraste(paper, ink) * 100) / 100;
-			return { paper, ink, ratio, aa: ratio >= 4.5 };
-		})
-	);
-}
-
-/** ¿Hay al menos una tinta AA para este papel? */
-export const paperHasAaInk = (paper: string): boolean => {
-	return contraste(paper, PAPEL_INK_OSCURO) >= 4.5 || contraste(paper, PAPEL_INK_CLARO) >= 4.5;
 }

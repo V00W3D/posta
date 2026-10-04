@@ -42,14 +42,6 @@ export const rectVisible = (cam: Camara, zoom: number, w: number, h: number, mar
 	};
 }
 
-/** Propósito: mover la cámara con un delta de pantalla usando la inversa iso. Qué falla si: el paneo va al revés. Efecto: cámara nueva sin mutar. */
-export const paneo = (cam: Camara, dx: number, dy: number): Camara => {
-	const syc = dy;
-	const wx = syc / ISO_TH + dx / ISO_TW;
-	const wy = syc / ISO_TH - dx / ISO_TW;
-	return { x: cam.x - wx, y: cam.y - wy };
-}
-
 /** Umbral bajo el cual la inercia se considera frenada (mundo/cuadro). */
 export const UMBRAL_INERCIA = 0.002;
 

@@ -408,25 +408,6 @@ export const releasePlot = async (
 		.where(and(eq(plots.occupantId, ocupanteId), eq(plots.occupantType, ocupanteTipo), eq(plots.status, 'ocupada')));
 }
 
-// Ancho histórico de la grilla (solo backfill de la migración 0003; ya no es
-// fuente de verdad: la ciudad se lee de la tabla plots, sin ancho fijo).
-/**
- * Ancho histórico de la grilla (solo backfill de la migración 0003).
- */
-export const CITY_COLUMNS = 32;
-
-// Deriva el plot determinista de un índice (puro, sin colisiones: cada índice da un par único).
-/**
- * Deriva el plot determinista de un índice (puro, sin DB).
- * @param indice Índice no negativo.
- * @returns Coordenadas {x, y}.
- */
-/** Símbolo exportado `plotOf`. */
-export const plotOf = (indice: number): { x: number; y: number } => {
-	const i = Math.max(0, Math.floor(indice));
-	return { x: i % CITY_COLUMNS, y: Math.floor(i / CITY_COLUMNS) };
-}
-
 /**
  * Parcela de la ciudad (ocupante, coords, conteo y atributos visibles).
  */

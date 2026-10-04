@@ -11,10 +11,10 @@ import { createHmac } from 'node:crypto';
 import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
-import { PhotoUrlSchema, CURRENCIES, POST_LIMITS, MESSAGE_LIMITS, fieldError, REPORT_STATUS, REPORT_REASON, REPORT_OBJECT, REPORT_LIMITS, RESPONSE_TYPES, VERBS_BY_CATEGORY, VERB_LABELS, isResponseType, isCategoryVerb, verbsOf, isResponseAmount, type ResponseType, type ReportStatus, type ReportReason, type ReportObject } from 'posta-shared';
+import { PhotoUrlSchema, CURRENCIES, POST_LIMITS, MESSAGE_LIMITS, fieldError, REPORT_STATUS, REPORT_REASON, REPORT_OBJECT, REPORT_LIMITS, RESPONSE_TYPES, isResponseType, isCategoryVerb, isResponseAmount, type ResponseType, type ReportStatus, type ReportReason, type ReportObject } from 'posta-shared';
 import { categories, groups, templates, postInteractions, postItems, postMessages, postViews, posts, reports, roles, userAttributes, users, type InteractionType } from '../../../schema.ts';
-import { validateBody, editWithDeadline, deleteOwn } from '../social/common.ts';
-export { RESPONSE_TYPES, VERBS_BY_CATEGORY, VERB_LABELS, isResponseType, isCategoryVerb, verbsOf, isResponseAmount } from 'posta-shared';
+import { validateBody, editWithDeadline, deleteOwn } from '../../../api/modules/social/index.ts';
+export { RESPONSE_TYPES, isResponseType, isCategoryVerb, isResponseAmount } from 'posta-shared';
 import { userOf } from '../../middleware/auth.ts';
 import { visibleTo, type Viewer } from '../../visibility.ts';
 
@@ -66,14 +66,6 @@ export const normalizeStyle = (v: unknown): Record<string, unknown> => {
 export const SAVED_TYPE = 'guardado' as const;
 
 /**
- * Tipo de interacción guardado.
- * @returns El tipo guardado.
- */
-export const savedType = (): InteractionType => {
-	return SAVED_TYPE;
-}
-
-/**
  * Tipo de interacción para una adhesión.
  * @param type Tipo de respuesta.
  * @returns El tipo de interacción.
@@ -81,16 +73,6 @@ export const savedType = (): InteractionType => {
 /** Símbolo exportado `respondType`. */
 export const respondType = (type: ResponseType): InteractionType => {
 	return `adhesion:${ type}`;
-}
-
-/**
- * Tipo de interacción para una reacción.
- * @param type Reacción.
- * @returns El tipo de interacción.
- */
-/** Símbolo exportado `reactionType`. */
-export const reactionType = (type: string): InteractionType => {
-	return `reaccion:${ type}`;
 }
 
 // monto solo tiene sentido con ofrecer: en otro tipo se ignora (queda NULL).
@@ -379,9 +361,6 @@ export const enrichSocial = async (
 /**
  * Columnas del select de postas del feed.
  */
-export const COLUMNAS =
-	'id, author_id, author_username, categoria, titulo, cuerpo, tag, foto, regla_resolucion, resolved, estilo, vistas, created_at, updated_at, expires_at, precio, lugar, flex_price, disponible, categoria_accent, categoria_icon';
-
 /**
  * Fila de posta del feed (proyección pública con autor, grupo y categoría).
  */
@@ -917,16 +896,6 @@ export const createPostRow = async (
 	return { ...postJson(active, await itemsOf((row as { id: string }).id)), adhesiones: {}, mis_adhesiones: [], guardada: false };
 }
 
-/** Lista activa paginada (ordenada por creada desc). POST-20: delega en
- * searchPosts, única consulta de listado (sin consulta propia). */
-export const listActivePosts = async (
-	limit: number,
-	offset: number
-): Promise<{ rows: PostRow[]; total: string }> => {
-	const { rows, total } = await searchPosts({}, null, limit, offset);
-	return { rows: rows as unknown as PostRow[], total };
-}
-
 /** Items de una posta ordenados por posición, con data parseada. */
 export const itemsOf = async (postId: string): Promise<Record<string, unknown>[]> => {
 	const rows = await orm()
@@ -940,23 +909,6 @@ export const itemsOf = async (postId: string): Promise<Record<string, unknown>[]
 		.where(eq(postItems.postId, postId))
 		.orderBy(asc(postItems.position));
 	return rows.map((it) => ({ ...it, data: JSON.parse(it.data) }));
-}
-
-/** Feed global paged: solo vigentes (sin borrada, resuelta ni vencida). */
-// POST-21 (Q-04): sin filtros geográficos; categories filtra por categoria.
-// Delega en searchPosts (POST-09).
-export const listFeed = async (
-	limit: number,
-	offset: number,
-	categoriaSlugs?: string[]
-): Promise<{ rows: PostRow[]; total: string }> => {
-	const { rows, total } = await searchPosts(
-		{ categories: categoriaSlugs ?? [] },
-		null,
-		limit,
-		offset
-	);
-	return { rows: rows as unknown as PostRow[], total };
 }
 
 // Extras del feed por lote (sin N+1): n_mensajes, ultimos_mensajes (máx 2 asc) y n_guardados.
@@ -1056,7 +1008,7 @@ export const searchPosts = async (
 		);
 	}
 	if (visor) {
-		const { blockedWith, mutedIds } = await import('../../../api/modules/social/common.ts');
+		const { blockedWith, mutedIds } = await import('../../../api/modules/social/index.ts');
 		const [b, s] = await Promise.all([blockedWith(visor), mutedIds(visor)]);
 		const excl = new Set([...b, ...s]);
 		if (excl.size > 0) {
@@ -1186,57 +1138,7 @@ export const searchPosts = async (
 
 // ---- autoria (era services/autoria.ts) ----
 
-/**
- * Dueño de la posta del :id para el guard (borrada/inexistente → null).
- * @param c Contexto Hono.
- * @param _userId No usado (compat).
- * @returns authorId o null.
- */
-/** Símbolo exportado `postOwnerOf`. */
-export const postOwnerOf = async (c: Context, _userId: string): Promise<string | null> => {
-	let id: string;
-	try {
-		id = c.req.param('id') ?? '';
-	} catch {
-		return null;
-	}
-	if (!id) return null;
-	const rows = await orm()
-		.select({ authorId: posts.authorId })
-		.from(posts)
-		.where(and(eq(posts.id, id), eq(posts.deleted, false)))
-		.limit(1);
-	return rows[0]?.authorId ?? null;
-}
-
 // Propósito: autor o quien puede publicar por el grupo (GRUP-03).
-/**
- * Dice si el usuario puede editar la posta (autor o rol publicar del grupo).
- * @param userId Usuario.
- * @param id Posta.
- * @returns True si puede editar.
- */
-/** Símbolo exportado `canEditPost`. */
-export const canEditPost = async (userId: string, id: string): Promise<boolean> => {
-	let f: { authorId: string; groupId: string | null } | undefined;
-	try {
-		const rows = await orm()
-			.select({ authorId: posts.authorId, groupId: posts.groupId })
-			.from(posts)
-			.where(and(eq(posts.id, id), eq(posts.deleted, false)))
-			.limit(1);
-		f = rows[0];
-	} catch {
-		return false;
-	}
-	if (!f) return false;
-	if (f.authorId === userId) return true;
-	if (!f.groupId) return false;
-	const { canActAs } = await import('../groups/common.ts');
-	const { userIsAdmin } = await import('../../middleware/auth.ts');
-	const isAdmin = await userIsAdmin(userId).catch(() => false);
-	return canActAs(userId, f.groupId, 'publicar', isAdmin);
-}
 // GRUP-03: la posta de grupo se edita con puedeActuarComo('publicar'); la propia, el autor.
 // PRIV-01 inexistente: sin filtro extra (comentario).
 /**
@@ -1335,7 +1237,7 @@ export const viewPost = async (
 	if (!ok) throw new HTTPException(404, { message: 'No encontrado' });
 	const vid = typeof visor === 'string' ? visor : (visor?.id ?? null);
 	if (vid && vid !== (r as unknown as Record<string, string>).author_id) {
-		const { blockedBetween } = await import('../../../api/modules/social/common.ts');
+		const { blockedBetween } = await import('../../../api/modules/social/index.ts');
 		if (await blockedBetween(vid, (r as unknown as Record<string, string>).author_id)) throw new HTTPException(404, { message: 'No encontrado' });
 	}
 	const [counts, mine, homeVal, guardadas] = await Promise.all([
@@ -1508,7 +1410,7 @@ export const deletePostRow = async (userId: string, id: string): Promise<void> =
 export const notifyResolved = async (postId: string): Promise<void> => {
 	try {
 		const { postInteractions, posts: tablaPostas } = await import('../../../schema.ts');
-		const { notify } = await import('../../../api/modules/social/common.ts');
+		const { notify } = await import('../../../api/modules/social/index.ts');
 		const p = await orm().select({ authorId: tablaPostas.authorId }).from(tablaPostas).where(eq(tablaPostas.id, postId)).limit(1);
 		const autor = p[0]?.authorId ?? null;
 		const rows = await orm().select({ userId: postInteractions.userId }).from(postInteractions).where(eq(postInteractions.postId, postId));
@@ -1627,39 +1529,6 @@ export const unmarkSaved = async (userId: string, postId: string): Promise<void>
 }
 
 // Lista propia paginada con forma de feed (orden guardado desc).
-/**
- * Postas guardadas propias paginadas con forma de feed (orden guardado desc).
- * @param userId Dueño.
- * @param limit Cuántas traer.
- * @param offset Desde dónde.
- * @returns Filas y total.
- */
-/** Símbolo exportado `savedPageOf`. */
-export const savedPageOf = async (
-	userId: string,
-	limit: number,
-	offset: number
-): Promise<{ rows: ReturnType<typeof normalizeRowExport>[]; total: string }> => {
-	const rows = await baseFeedRows()
-		.innerJoin(postInteractions, eq(postInteractions.postId, posts.id))
-		.where(
-			and(
-				vigente(),
-				visibleTo(userId),
-				eq(postInteractions.userId, userId),
-				eq(postInteractions.type, SAVED_TYPE)
-			)
-		)
-		.orderBy(sql`"posta_interacciones"."created_at" DESC`)
-		.limit(limit)
-		.offset(offset);
-	const count = await orm()
-		.select({ total: sql<string>`COUNT(*)`.as('total') })
-		.from(postInteractions)
-		.where(and(eq(postInteractions.userId, userId), eq(postInteractions.type, SAVED_TYPE)));
-	return { rows: rows.map((f) => normalizeRowExport(f as Record<string, unknown>)), total: String(count[0]?.total ?? '0') };
-}
-
 // ---- mensajes (era services/mensajes.ts) ----
 
 
@@ -1705,7 +1574,7 @@ export const listMessageRows = async (
 	if (userId) {
 		const autor = await postAuthorOf(id);
 		if (autor && autor !== userId) {
-			const { blockedBetween } = await import('../../../api/modules/social/common.ts');
+			const { blockedBetween } = await import('../../../api/modules/social/index.ts');
 			if (await blockedBetween(userId, autor)) throw new HTTPException(404, { message: 'No encontrado' });
 		}
 	}
@@ -1750,7 +1619,7 @@ export const createMessageRow = async (
 	await requireVisiblePost(id);
 	const autor = await postAuthorOf(id);
 	if (autor && autor !== userId) {
-		const { blockedBetween } = await import('../../../api/modules/social/common.ts');
+		const { blockedBetween } = await import('../../../api/modules/social/index.ts');
 		if (await blockedBetween(userId, autor)) throw new HTTPException(404, { message: 'No encontrado' });
 	}
 	const cuerpo = validateBody(cuerpoRaw);
@@ -1769,7 +1638,7 @@ export const createMessageRow = async (
 	// SOC-06: avisa al autor y a cada participante del hilo, sin autoaviso
 	// (notify() ya filtra uno mismo, bloqueados y silenciados).
 	try {
-		const { notify } = await import('../../../api/modules/social/common.ts');
+		const { notify } = await import('../../../api/modules/social/index.ts');
 		const hilos = await orm()
 			.select({ authorId: postMessages.authorId })
 			.from(postMessages)
@@ -1781,7 +1650,7 @@ export const createMessageRow = async (
 			await notify({ destinatario: d, type: 'mensaje_posta', actor: userId, objectType: 'posta', objectId: id, agrupaKey: `msg:${id}` });
 		// INFRA-04: el cuerpo del mensaje de posta también viaja (el aviso ya publicó).
 		try {
-			const { publish } = await import('../../../api/modules/events/hub.ts');
+			const { publish } = await import('../../../api/modules/events/index.ts');
 			for (const d of destinos)
 				await publish(d, { type: 'mensaje_posta', datos: { posta_id: id, mensaje_id: msg.id, cuerpo: msg.cuerpo } });
 		} catch { /* el mensaje ya quedó */ }
@@ -2198,23 +2067,6 @@ export const reportObject = async (
 			await orm().update(postMessages).set({ deleted: true, deletedAt: sql`now()` }).where(and(eq(postMessages.id, objectId), eq(postMessages.deleted, false)));
 	}
 	return true;
-}
-
-// Motivo texto libre 1–200 recortado; vacío o largo es 400.
-/**
- * Valida el motivo de reporte de posta (texto libre 1–200).
- * @param raw Valor crudo.
- * @returns Motivo recortado.
- * @throws HTTPException 400 si vacío o largo.
- */
-/** Símbolo exportado `validateReason`. */
-export const validateReason = (raw: unknown): string => {
-	const t = typeof raw === 'string' ? raw.trim() : '';
-	if (!t || t.length > REPORT_LIMITS.motivo.max)
-		throw new HTTPException(400, {
-			message: 'Datos inválidos: motivo mide 1 a 200 caracteres'
-		});
-	return t;
 }
 
 // Lista paginada de reports de posts desde la tabla única (limit/offset ya

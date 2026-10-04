@@ -134,38 +134,6 @@ export const processMedia = async (raw: Uint8Array, ownerId: string): Promise<Sa
 // Marca un medio como usado (lo adopta una foto de perfil/posta/grupo) para
 // que el job de huérfanos (INFRA-02) no lo borre.
 /**
- * Interfaz de almacenamiento de medios (disco local u objetos según entorno).
- */
-export type MediaStore = {
-	readonly nombre: string;
-	save(bytes: Uint8Array, ownerId: string): Promise<SavedMedia>;
-	read(id: string, mini: boolean): Promise<Uint8Array | null>;
-}
-
-// Propósito: abstrae el almacenamiento (MED-03): disco local en desarrollo,
-// objetos en producción. Los servicios usan esta interfaz, no rutas de disco.
-// Decisión que toma: dónde persiste cada variante WebP. Falla si: el id no
-// existe o el archivo se perdió (devuelve null, la ruta responde 404).
-/**
- * Almacén en disco local (guarda y lee las variantes WebP).
- */
-export const DiskStore: MediaStore = {
-	nombre: 'disco',
-	async save(bytes: Uint8Array, ownerId: string): Promise<SavedMedia> {
-		return processMedia(bytes, ownerId);
-	},
-	async read(id: string, mini: boolean): Promise<Uint8Array | null> {
-		try {
-			const { readFile } = await import('node:fs/promises');
-			const data = await readFile(path.join(MEDIA_DIR, mini ? `${id}.mini.webp` : `${id}.webp`));
-			return new Uint8Array(data);
-		} catch {
-			return null;
-		}
-	}
-};
-
-/**
  * Marca un medio como usado por un perfil/posta/grupo (evita el job de huérfanos).
  * @param id Id del medio.
  * @param by Quién lo usa (p. ej. `perfil:<userId>`).

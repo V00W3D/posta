@@ -25,23 +25,6 @@ const listeners = new Map<string, Set<Listener>>();
 const seq = new Map<string, number>();
 let listenStarted = false;
 
-/** Solo tests: limpia el hub en proceso. */
-export const _resetEvents = (): void => {
-	buffers.clear();
-	listeners.clear();
-	seq.clear();
-}
-
-/**
- * Buffer en memoria de eventos del usuario (solo tests e inspección).
- * @param userId Dueño del buffer.
- * @returns Eventos guardados para reconnect.
- */
-/** Símbolo exportado `_bufferOf`. */
-export const _bufferOf = (userId: string): StoredEvent[] => {
-	return buffers.get(userId) ?? [];
-}
-
 /** Suscribe un listener a los eventos propios; devuelve desuscribir. Límite 3 por usuario. */
 export const subscribe = (userId: string, fn: Listener): (() => void) => {
 	let set = listeners.get(userId);

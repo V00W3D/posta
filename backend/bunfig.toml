@@ -1,2 +1,2 @@
-[test]
-preload = ["./tests/preload-env.ts"]
+# Sin preload: tests/ fuera hasta pulido final (51d9d73); se quitó el
+# preload fantasma a ./tests/preload-env.ts que ya no existe.

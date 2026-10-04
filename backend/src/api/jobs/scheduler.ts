@@ -117,15 +117,3 @@ export const startJobs = (): void => {
 		INTERVALS.push(setInterval(() => void runTask(t), t.everyMs));
 	}
 };
-
-/** Solo tests: limpia el registro y frena intervalos. */
-export const _resetJobs = (): void => {
-	for (const i of INTERVALS) clearInterval(i);
-	INTERVALS.length = 0;
-	REGISTRY.length = 0;
-};
-
-/** Solo tests: expone el registro de tareas planificadas (solo lectura). */
-export const _jobRegistry = (): readonly ScheduledTask[] => {
-	return REGISTRY;
-};

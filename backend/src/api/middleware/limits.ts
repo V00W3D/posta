@@ -6,7 +6,7 @@
 import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { ipOf, userOf } from './auth.ts';
-import { counters, memCount, memClear, memReset } from '../../api/stores/counters.ts';
+import { counters } from '../../api/stores/counters.ts';
 
 // Clave de conteo según política: ip, usuario (con fallback a ip) o identificador.
 /** Símbolo exportado `PolicyBy`. */
@@ -61,14 +61,6 @@ export const failsClosed = (name: string): boolean => {
 	return CLOSED_AUTH.has(name);
 };
 
-// Anota un evento para la clave; al agotar el cupo devuelve los segundos de espera.
-// Compat sync (tests viejos): cuenta en la memoria del proceso.
-/** Símbolo exportado `record`. */
-export const record = (name: string, key: string, nowMs = Date.now()): number | null => {
-	const pol = policyOf(name);
-	return memCount(name, key, pol.windowSecs, pol.max, nowMs);
-};
-
 // Vía real (multi-instancia): cuenta en el almacén activo. Si el almacén cae,
 // auth tira 429 (falla cerrada) y el resto devuelve null (sigue, fail-open).
 /** Símbolo exportado `recordAsync`. */
@@ -82,11 +74,6 @@ export const recordAsync = async (name: string, key: string): Promise<number | n
 	}
 };
 
-/** Limpia el cupo de la key (el acierto perdona los fallos previos). */
-export const clear = (name: string, key: string): void => {
-	memClear(name, key);
-};
-
 /** Vía real: limpia en el almacén activo (caída = sigue, salvo auth que tira 429). */
 export const clearAsync = async (name: string, key: string): Promise<void> => {
 	try {
@@ -94,11 +81,6 @@ export const clearAsync = async (name: string, key: string): Promise<void> => {
 	} catch {
 		if (failsClosed(name)) throw new HTTPException(429, { message: 'Demasiados intentos' });
 	}
-};
-
-/** Solo para tests: vacía todos los contadores. */
-export const _resetRateLimits = (): void => {
-	memReset();
 };
 
 // Resuelve la clave de conteo según la política: ip del proxy o user_id de

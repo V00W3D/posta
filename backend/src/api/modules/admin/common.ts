@@ -580,15 +580,3 @@ export const liftUserSuspension = async (adminId: string, ip: string, userId: st
 }
 
 // ¿Suspensión vigente? null = puede pasar; el hasta = bloqueado.
-/**
- * Dice si una suspensión sigue vigente.
- * @param until - Fin de la suspensión (fecha o texto).
- * @returns La fecha si bloquea, o `null` si ya pasó o es inválida.
- */
-/** Símbolo exportado `activeSuspension`. */
-export const activeSuspension = (until: Date | string | null): Date | null => {
-	if (!until) return null;
-	const h = until instanceof Date ? until : new Date(until);
-	if (Number.isNaN(h.getTime()) || h.getTime() <= Date.now()) return null;
-	return h;
-}

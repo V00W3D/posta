@@ -6,7 +6,6 @@
 import type { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { createHash } from 'node:crypto';
-import { memFindAnswer, memReset, memSaveAnswer } from '../api/stores/counters.ts';
 import { counters } from '../api/stores/counters.ts';
 import type { StoredAnswer } from '../api/stores/counters.ts';
 
@@ -29,36 +28,6 @@ export const normalizeKey = (raw: string | null | undefined): string | null => {
 			cause: { field: 'Idempotency-Key' }
 		});
 	return v.toLowerCase();
-};
-
-// Compat sincrónica (tests viejos): memoria del proceso.
-/**
- * Busca la respuesta guardada en memoria (solo compat de tests viejos).
- * @param userId Dueño de la clave. @param key Clave de idempotencia. @returns Respuesta guardada o null.
- */
-export const findSaved = (userId: string, key: string): { body: string; location: string | null; status: number; hash?: string } | null => {
-	const e = memFindAnswer(userId, key);
-	if (!e) return null;
-	const out: { body: string; location: string | null; status: number; hash?: string } = {
-		body: e.body,
-		location: e.location,
-		status: e.status
-	};
-	if (e.hash != null) out.hash = e.hash;
-	return out;
-};
-
-/**
- * Guarda la respuesta en memoria (solo compat de tests viejos).
- * @param userId Dueño de la clave. @param key Clave. @param body Cuerpo serializado. @param location Location o null. @param status Estado HTTP. @param hash Hash del body.
- */
-export const saveSaved = (userId: string, key: string, body: string, location: string | null, status: number, hash?: string): void => {
-	memSaveAnswer(userId, key, hash == null ? { body, location, status } : { body, location, status, hash });
-};
-
-/** Solo tests: limpia la memoria de idempotencia. */
-export const resetSaved = (): void => {
-	memReset();
 };
 
 // Camino asincrónico real sobre el store activo (caída = corre directo, fail-open).
@@ -100,43 +69,6 @@ export const saveSavedAsync = async (
 /** Hash del body para detectar reintento con otro contenido (misma clave = 422). @param value Body a hashear. @returns Hex sha256. */
 export const bodyHash = (value: unknown): string => {
 	return createHash('sha256').update(JSON.stringify(value) ?? 'null', 'utf8').digest('hex');
-};
-
-// Envuelve una producción con Idempotency-Key: sin clave corre directo; con clave
-// el reintento responde mismo estado, body y Location sin repetir el efecto.
-// Misma clave con otro hash (body cambiado): 422 sin correr.
-// `produce` responde el body ya serializado (reuso byte por byte).
-/**
- * Ejecuta `produce` con idempotencia por header (reintento seguro sin duplicar efectos).
- * @param c Contexto Hono. @param userId Dueño de la clave. @param produce Fabrica la respuesta. @param hash Hash del body actual.
- * @returns Respuesta nueva o repetida. @throws HTTPException 400/422 según clave.
- */
-/** Símbolo exportado `idempotent`. */
-export const idempotent = async (
-	c: Context,
-	userId: string,
-	produce: () => Promise<{ body: string; location?: string | null; status?: number }>,
-	hash?: string
-): Promise<Response> => {
-	const key = normalizeKey(c.req.header('Idempotency-Key'));
-	if (key) {
-		const prev = await findSavedAsync(userId, key);
-		if (prev) {
-			if (hash != null && prev.hash != null && prev.hash !== hash)
-				throw new HTTPException(422, {
-					message: 'Datos inválidos: la Idempotency-Key ya se usó con otro contenido'
-				});
-			if (prev.location) c.header('Location', prev.location);
-			c.header('Content-Type', 'application/json');
-			return c.body(prev.body, prev.status as 200);
-		}
-	}
-	const r = await produce();
-	const status = r.status ?? 200;
-	if (key) await saveSavedAsync(userId, key, r.body, r.location ?? null, status, hash);
-	if (r.location) c.header('Location', r.location);
-	c.header('Content-Type', 'application/json');
-	return c.body(r.body, status as 200);
 };
 
 /**

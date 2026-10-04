@@ -9,8 +9,7 @@
 	import { worldApi } from '$lib/features/world/api';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { esApiError } from '$lib/core/http';
-	import { urlFotoMostrable } from '$lib/features/media/api';
-	import SubirFoto from '$lib/features/media/SubirFoto.svelte';
+	import { urlFotoMostrable, SubirFoto } from '$lib/features/media';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';

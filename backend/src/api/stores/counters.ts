@@ -192,13 +192,3 @@ export const counters = (): Counters => {
 
 // Single shared PG store: one object so identity checks stay meaningful.
 const pgStore: Counters = pgCounters();
-
-/** Tests only: injects the store (simulates 1 or N instances). */
-export const useCounters = (c: Counters): void => {
-	active = c;
-};
-
-/** Tests only: back to empty memory. */
-export const resetCounters = async (): Promise<void> => {
-	active = memoryCounters();
-};

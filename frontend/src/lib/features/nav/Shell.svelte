@@ -20,7 +20,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		ShieldCheck
 	} from '@lucide/svelte';
 	import { DESTINOS, destinoActivo, destinosVisibles, type Destino } from './destinos';
-	import FranjaSinConexion from '$lib/features/errores/FranjaSinConexion.svelte';
+	import { FranjaSinConexion } from '$lib/features/errores';
 	import { session } from '$lib/stores/session.svelte';
 	import { avisos } from '$lib/stores/notifications.svelte';
 	import {
@@ -28,7 +28,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		pedirSugerencias,
 		urlAplicarSugerencia,
 		type SugerenciasQ
-	} from '$lib/features/buscador/sugerencias';
+	} from '$lib/features/buscador';
 
 	let { children, titulo = 'Posta' } = $props<{ children: unknown; titulo?: string }>();
 

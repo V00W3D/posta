@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Solo decidir qué se dibuja por coordenada de manzana.
 // MAIN OPERATION: manzanaCaja (caja de manzana) + isoProyecta (mundo a pantalla).
 import { THEME } from '$lib/design-system/tokens';
-import { TINTA_BASE } from '$lib/features/posts/note-palette';
+import { TINTA_BASE } from '$lib/features/posts';
 
 /** Grilla base de manzana en px de mundo. */
 export const MANZANA = 450;

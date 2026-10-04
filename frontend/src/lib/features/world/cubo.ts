@@ -4,17 +4,10 @@
 // MAIN OPERATION: dibujarCubo (tapa+izquierda+derecha con tinta por tipo y elevación).
 
 import { DETALLE, THEME } from '$lib/design-system/tokens';
-import { TINTA_BASE } from '$lib/features/posts/note-palette';
+import { TINTA_BASE } from '$lib/features/posts';
 
-/** Elevación máxima por hover o selección; opacidad de no coincidentes; topes de lote. */
-export const ELEV_MAX = 35;
+/** Opacidad de no coincidentes con búsqueda activa. */
 export const OPACIDAD_NO_COINCIDE = 0.35;
-export const MAX_CUBOS = 500;
-/** Cantidad de cubos a partir de la cual se usa dibujo simplificado. */
-export const UMBRAL_SIMPLE = 150;
-
-/** Clase de cubo iso: cuenta persona/empresa, grupo o parcela privada. */
-export type TipoCubo = 'persona' | 'empresa' | 'grupo' | 'privada';
 
 /** Datos mínimos de un cubo para tinta, elevación y etiqueta. */
 export type DatoCubo = {
@@ -55,25 +48,6 @@ export const carasCubo = (base: string): { tapa: string; izquierda: string; dere
 	return { tapa: base, izquierda: oscurecer(base, 0.12), derecha: oscurecer(base, 0.22) };
 }
 
-/** Propósito: altura meta del cubo. Hover o selección levantan 35 px; si no, 0. */
-export const metaElev = (cubo: { hover: boolean; seleccionado: boolean }): number => {
-	return cubo.hover || cubo.seleccionado ? ELEV_MAX : 0;
-}
-
-/** Propósito: paso de animación suave 200 ms ease-out. Con movimiento reducido salta directo a la meta. */
-export const pasoElev = (desde: number, meta: number, t: number, reducido: boolean): number => {
-	if (reducido) return meta;
-	const k = Math.min(1, Math.max(0, t));
-	const ease = 1 - Math.pow(1 - k, 3);
-	return desde + (meta - desde) * ease;
-}
-
-/** Propósito: seleccionar deja un solo cubo levantado; tocar el mismo lo suelta. */
-export const seleccionarCubo = (anterior: string | null, clic: string | null): string | null => {
-	if (!clic) return null;
-	return anterior === clic ? null : clic;
-}
-
 /** Propósito: con búsqueda activa los que no coinciden bajan al 35 % de opacidad. */
 export const opacidadCubo = (buscaActiva: boolean, coincide: boolean): number => {
 	return buscaActiva && !coincide ? OPACIDAD_NO_COINCIDE : 1;
@@ -86,15 +60,6 @@ export const datoCuboVisible = <T extends { foto_url?: unknown; nombre?: unknown
 ): T | Record<string, never> => {
 	if (box.privada || box.baja || box.libre) return {};
 	return dato;
-}
-
-/** Propósito: etiqueta accesible sin filtrar datos privados. */
-export const labelCubo = (box: DatoCubo): string => {
-	if (box.libre) return 'Solar libre';
-	if (box.baja) return 'Cubo dado de baja';
-	if (box.privada) return 'Cubo privado';
-	const type = box.tipo === 'grupo' ? 'grupo' : box.tipo_cuenta === 'empresa' ? 'empresa' : 'persona';
-	return `Cubo de @${box.username}, ${type}, con ${box.n_posts} postas`;
 }
 
 /** Vértices del prisma iso: tapa rombo y dos caras laterales. */

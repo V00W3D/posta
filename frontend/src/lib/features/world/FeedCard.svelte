@@ -11,14 +11,13 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	 * @description Adaptador fino: estado y acciones del feed sobre `Papelito`.
 	 */
 	import { goto } from '$app/navigation';
-	import { postsApi, adhesionesApi } from '$lib/features/posts/api';
-	import { urlDeCompartir, copiarAlPortapapeles } from '$lib/features/posts/share';
+	import { postsApi, adhesionesApi } from '$lib/features/posts';
+	import { urlDeCompartir, copiarAlPortapapeles } from '$lib/features/posts';
 	import { verboResolver, verbsOf, VERB_LABELS } from '$lib/domain/post';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import type { Post } from '$lib/domain/post';
-	import PostNote from '$lib/features/posts/PostNote.svelte';
-	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
+	import { PostNote, ReportModal as ReportarModal } from '$lib/features/posts';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 
 	type Props = {

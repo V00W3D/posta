@@ -1,0 +1,56 @@
+{
+	"$schema": "https://unpkg.com/knip@6/schema.json",
+	"workspaces": {
+		".": {
+			"entry": ["scripts/*.ts"],
+			"project": ["scripts/**/*.ts"]
+		},
+		"backend": {
+			// src/index.ts y src/db.ts: detectados por defecto (redundantes según hint).
+			// Sin tests en el repo (51d9d73: fuera hasta pulido final) → sin patrones tests/*.
+			"entry": [
+				"src/scripts/*.ts",
+				"src/api/modules/legales/index.ts",
+				"src/api/modules/events/index.ts",
+				"src/api/modules/social/index.ts"
+			],
+			"project": ["src/**/*.ts"]
+		},
+		"frontend": {
+			// vite.config.ts y svelte.config.js: autodetectados (redundantes según hint).
+			"entry": [
+				"src/routes/**/*.svelte",
+				"src/routes/**/*.ts",
+				"e2e/**/*.ts",
+				"scripts/*.ts",
+				"static/**/*",
+				"src/lib/features/auth/index.ts",
+				"src/lib/features/buscador/index.ts",
+				"src/lib/features/errores/index.ts",
+				"src/lib/features/media/index.ts",
+				"src/lib/features/posts/index.ts",
+				"src/lib/features/ventanas/index.ts",
+				"src/lib/features/world/index.ts"
+			],
+			"project": ["src/**/*.{ts,svelte}", "e2e/**/*.ts", "scripts/**/*.ts"]
+		},
+		"shared": {
+			"project": ["src/**/*.ts"]
+		}
+	},
+	"ignore": [],
+	"ignoreDependencies": [
+		// @scalar/api-reference: se sirve desde disco (docs.ts resuelve el bundle por ruta,
+		// sin import estático) — falso positivo del grafo.
+		"@scalar/api-reference",
+		// tailwindcss v4: se consume vía `@import "tailwindcss"` en app.css y el plugin
+		// @tailwindcss/vite (paquete aparte) — knip no sigue CSS (.css excluido del project).
+		"tailwindcss",
+		// Toolchain de formato sin import estático (se corre por CLI); sin config propia
+		// en el repo, los plugins se activan por flags del toolchain.
+		"prettier",
+		"prettier-plugin-svelte",
+		"prettier-plugin-tailwindcss"
+	],
+	"ignoreExportsUsedInFile": true
+}

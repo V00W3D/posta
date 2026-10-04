@@ -195,7 +195,7 @@ export const notify = async (inp: NotifyInput): Promise<{ id: string } | null> =
 	const row = ins[0];
 	// INFRA-04: tiempo real best-effort (nunca rompe el aviso).
 	try {
-		const { publish } = await import('../../../api/modules/events/hub.ts');
+		const { publish } = await import('../../../api/modules/events/index.ts');
 		await publish(inp.destinatario, { type: 'aviso', datos: { aviso_id: row?.id ?? null, tipo: inp.type, actor: inp.actor ?? null, objeto_tipo: inp.objectType ?? null, objeto_id: inp.objectId ?? null } });
 	} catch { /* el aviso ya quedó */ }
 	return row ? { id: row.id } : null;
@@ -361,18 +361,6 @@ export const followState = async (originId: string | null, username: string): Pr
 		if (r.tipo === 'cercano') cercano = true;
 	}
 	return { estado, cercano };
-}
-
-// Política seguir: quién puede seguir a quién (hoy todos, salvo uno mismo y borrados).
-/**
- * Dice si el origen puede seguir al destino (distintos y destino válido).
- * @param originId Quien sigue.
- * @param destinationId Destino.
- * @returns True si se permite.
- */
-/** Símbolo exportado `canFollow`. */
-export const canFollow = (originId: string, destinationId: string): boolean => {
-	return originId !== destinationId && Boolean(destinationId);
 }
 
 // Predicado único de bloqueo (SOC-02): true si hay vínculo bloqueo en
@@ -837,7 +825,7 @@ export const sendDirectMessage = async (originId: string, username: string, cuer
 	} catch { /* el mensaje ya quedó */ }
 	// INFRA-04: el aviso ya publica; el cuerpo del mensaje va directo también.
 	try {
-		const { publish } = await import('../../../api/modules/events/hub.ts');
+		const { publish } = await import('../../../api/modules/events/index.ts');
 		await publish(target.id, { type: 'mensaje', datos: { conversacion_id: conv.id, mensaje_id: msg.id, cuerpo: msg.cuerpo } });
 		// "escribiendo…" lo manda el cliente por HTTP normal (queda en el canal como tipo aparte si se usa).
 	} catch { /* el mensaje ya quedó */ }

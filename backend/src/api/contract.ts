@@ -116,28 +116,3 @@ export const parseCursor = (query: Record<string, unknown>, max: number): Cursor
 		throw new HTTPException(400, { message: 'Datos inválidos: cursor: texto', cause: { field: 'cursor' } });
 	return { limit, cursor: (cursor as string | undefined) ?? null };
 };
-
-/**
- * Responde una página offset: ítems más headers de total.
- * @param c Contexto Hono. @param items Ítems de la página. @param total Total del conteo. @param page Página parseada.
- * @returns Respuesta JSON 200 con `X-Total-Count` y `X-Has-More`.
- */
-/** Símbolo exportado `answerOffset`. */
-export const answerOffset = <T>(c: Context, items: T[], total: number, page: OffsetPage): Response => {
-	c.header('X-Total-Count', String(total));
-	c.header('X-Has-More', String(page.offset + items.length < total));
-	return c.json(items, 200);
-};
-
-/**
- * Responde una página por cursor: ítems más próximo cursor (null = última).
- * @param c Contexto Hono. @param rows Filas (limit+1 para detectar más). @param limit Límite pedido. @param take Extrae el valor `by` del ítem.
- * @returns Respuesta JSON 200 con `{ items, next }`.
- */
-/** Símbolo exportado `answerCursor`. */
-export const answerCursor = <T>(c: Context, rows: T[], limit: number, take: (item: T) => string): Response => {
-	const hasMore = rows.length > limit;
-	const items = hasMore ? rows.slice(0, limit) : rows;
-	const next = hasMore ? take(items[items.length - 1] as T) : null;
-	return c.json({ items, next }, 200);
-};

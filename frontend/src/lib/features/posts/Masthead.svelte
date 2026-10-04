@@ -11,7 +11,7 @@
 	import { goto } from '$app/navigation';
 	import { session } from '$lib/stores/session.svelte';
 	import { avisos } from '$lib/stores/notifications.svelte';
-	import { authApi } from '$lib/features/auth/api';
+	import { authApi } from '$lib/features/auth';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import type { Snippet } from 'svelte';

@@ -30,15 +30,6 @@ export const MOTIVOS_REPORTE_UI: MotivoReporteUi[] = [
 	{ valor: 'otro', titulo: 'Otro', explicacion: 'Algo distinto a lo anterior.' }
 ];
 
-/** Los valores cubren exactamente el enum compartido (ni uno más ni uno menos). */
-export const motivosCubrenContrato = (): boolean => {
-	const ui = new Set(MOTIVOS_REPORTE_UI.map((m) => m.valor));
-	const contrato = new Set<string>(REPORT_REASON as readonly string[]);
-	if (ui.size !== contrato.size) return false;
-	for (const v of ui) if (!contrato.has(v)) return false;
-	return true;
-}
-
 /** Largo máximo del detalle opcional del reporte. */
 export const DETALLE_REPORTE_MAX = 200;
 

@@ -27,13 +27,6 @@ const isProd = (): boolean => {
 	return process.env.NODE_ENV === 'production' || process.env.BUN_MODE === 'prod';
 };
 
-const secretOf = (e: Delivery): string | null => {
-	const p = PLANTILLAS[e.template];
-	if (p?.secreto === 'codigo') return e.data.codigo ?? null;
-	if (p?.secreto === 'enlace') return e.data.enlace ?? null;
-	return null;
-};
-
 /** Channel log: conserva el comportamiento actual (código al log) salvo en prod. */
 export const logChannel = (): Channel => {
 	return {
@@ -123,22 +116,12 @@ export const channelFromEnv = (o: { smtp?: Channel | Transport; sms?: Channel | 
 // Rebotes: destinos que rebotaron no se reenvían (en proceso; sin servicio externo).
 const bounces = new Set<string>();
 
-/** Registra un rebote o queja para no reenviar a ese destino. */
-export const registerBounce = (to: string): void => {
-	bounces.add(to.trim().toLowerCase());
-};
-
 /**
  * Dice si el destino rebotó (para no reenviarle).
  * @param to Destino a consultar. @returns True si tiene rebote registrado.
  */
 export const hasBounce = (to: string): boolean => {
 	return bounces.has(to.trim().toLowerCase());
-};
-
-/** Solo tests: limpia el registro en proceso. */
-export const clearBounces = (): void => {
-	bounces.clear();
 };
 
 const BACKOFF_MS = [0, 1000, 4000];
@@ -172,6 +155,4 @@ export const notify = (e: Delivery, channel: Channel = channelFromEnv(), wait?: 
 	// Sin romper la petición: el llamante no espera al proveedor.
 	void p.catch(() => {});
 	return p;
-};
-
-export { secretOf };
+}

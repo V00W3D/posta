@@ -146,10 +146,6 @@ export const HIGH_5XX_RATE = 0.05;
 /** Muestra mínima para evaluar la tasa 5xx. */
 export const MIN_5XX_SAMPLES = 20;
 
-/** Alias viejos (tests): el JSON manda, los nombres internos ya son ingleses. */
-export const TASA_5XX_UMBRAL = HIGH_5XX_RATE;
-export const TASA_5XX_MIN_MUESTRAS = MIN_5XX_SAMPLES;
-
 type Cell = { total: number; msTotal: number; msMax: number; byStatus: Record<string, number> };
 
 const cells = new Map<string, Cell>();
@@ -191,9 +187,6 @@ export type MetricsSnapshot = {
 	alertas: { tasa5xxAlta: boolean; umbral5xx: number; muestrasMinimas: number };
 };
 
-/** Alias del tipo viejo: el JSON de /metricas no cambia (compatibilidad wire). */
-export type Snapshot = MetricsSnapshot;
-
 // Propósito: foto actual para GET /metricas, con la señal de alerta calculada.
 // Qué falla si: nunca tira; con cero peticiones la tasa es 0.
 // Las claves del JSON se conservan en español (contrato wire de /metricas).
@@ -221,12 +214,4 @@ export const metricsSnapshot = (poolMax: number): MetricsSnapshot => {
 			muestrasMinimas: MIN_5XX_SAMPLES
 		}
 	};
-};
-
-// Solo tests: vacía la ventana en memoria.
-/** Símbolo exportado `resetMetrics`. */
-export const resetMetrics = (): void => {
-	cells.clear();
-	fivexx = 0;
-	total = 0;
 };

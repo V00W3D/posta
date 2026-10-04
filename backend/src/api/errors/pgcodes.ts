@@ -311,6 +311,3 @@ export const PG_CODES = {
 	DATA_CORRUPTED: 'XX001',
 	INDEX_CORRUPTED: 'XX002'
 } as const;
-
-/** Un código SQLSTATE cualquiera de la tabla. */
-export type PgCode = (typeof PG_CODES)[keyof typeof PG_CODES];

@@ -11,7 +11,7 @@
 	 * @prop {string} cuerpo - Cuerpo de la posta (vista previa).
 	 * @prop {string} enlace - Enlace compartible ya armado.
 	 */
-	import { copiarAlPortapapeles } from '$lib/features/posts/share';
+	import { copiarAlPortapapeles } from '$lib/features/posts';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';

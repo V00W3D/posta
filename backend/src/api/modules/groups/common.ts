@@ -158,8 +158,6 @@ export const deactivateGroup = async (groupId: string): Promise<void> => {
 
 /** Roles posibles de un miembro dentro del grupo. */
 export type GroupRole = 'owner' | 'admin' | 'miembro';
-/** Estados posibles del vínculo de un usuario con el grupo. */
-export type MemberStatus = 'activo' | 'invitado' | 'solicitud';
 
 // Propósito: único chequeo de permiso del grupo. El admin del sitio puede todo;
 // el miembro activo puede publicar si es owner/admin (GRUP-03 lo usa), y solo

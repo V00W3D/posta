@@ -24,12 +24,8 @@ export const VACIOS = {
 	guardados: { titulo: 'Todavía no guardaste nada', texto: 'Tocá el marcador en una posta y la ves acá.' },
 	privado: { titulo: 'Esto es privado', texto: 'No podés ver esto con tu cuenta actual.' }
 } as const;
-/** Símbolo exportado `KeyVacio`. */
-export type KeyVacio = keyof typeof VACIOS;
 /** Símbolo exportado `ERRORES`. */
 export const ERRORES = { red: ERROR_RED, carga: ERROR_CARGA, zonaMapa: ERROR_ZONA_MAPA, noEncontrado: VACIO_404 } as const;
-/** Error genérico de red del cliente HTTP: sin tecnicismos, con voseo. */
-export const ERROR_SERVIDOR = 'No se pudo conectar con el servidor';
 /**
  * Propósito: frasear cualquier fallo de acción con la voz de la app.
  * Decide el texto ("No se pudo <accion>") para que ningún componente
@@ -89,9 +85,3 @@ export const ERROR_DM_NO_ACCOUNT = 'Esa cuenta no existe.';
 export const ERROR_ADMIN_REASON = 'Escribí el motivo: queda registrado en la auditoría.';
 /** Texto de posta: verbo que no corresponde a la categoría. */
 export const invalidVerbFor = (type: string): string => `«${type}» no vale para esta posta`;
-/** Mensaje de error para login/registro según status; nunca incluye "Error 500". */
-export const authErrorMessage = (status: number): string => {
-	if (status === 429) return 'Demasiados intentos, esperá e intentá de nuevo.';
-	if (status === 401) return 'No coincide. Revisá y probá de nuevo.';
-	return ERROR_CARGA;
-}

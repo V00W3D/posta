@@ -15,7 +15,7 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Select from '$lib/design-system/primitives/Select.svelte';
 	import Textarea from '$lib/design-system/primitives/Textarea.svelte';
-	import SubirFoto from '$lib/features/media/SubirFoto.svelte';
+	import { SubirFoto } from '$lib/features/media';
 
 	type Props = {
 		category: string;

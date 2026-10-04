@@ -8,7 +8,7 @@ import { caida } from '$lib/voz/messages';
 import { ACCOUNT_LIMITS } from 'posta-shared';
 import type { RegisterInput } from '$lib/features/auth/api';
 import { esApiError } from '$lib/core/http';
-import { carasCubo, tintaCubo } from '$lib/features/world/cubo';
+import { carasCubo, tintaCubo } from '$lib/features/world';
 
 /** Valores crudos del formulario tal cual los escribe el visitante. */
 export type RegistroCrudo = {

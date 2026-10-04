@@ -159,38 +159,6 @@ export const userIsAdmin = async (userId: string): Promise<boolean> => {
 	return rows[0]?.rol === 'admin';
 };
 
-/** Resuelve el owner de un recurso: el user_id owner, o null si no existe.
- * Recibe el contexto (para leer :id u otro param) y el user_id de la sesión. */
-export type OwnerResolver = (c: Context, userId: string) => Promise<string | null>;
-
-// Exige autoría sobre un recurso (va después de requerirSesion en la cadena):
-// inexistente es 404; ajeno es 403 en recursos públicos (posts, groups: la
-// existencia ya es visible) y 404 en privados (sin oráculo).
-/** Middleware fábrica: exige ser owner del recurso (404 inexistente, 403/404 ajeno). */
-export const requireOwner = (
-	resolver: OwnerResolver,
-	opts?: { privado?: boolean }
-): ((c: Context, next: Next) => Promise<Response | void>) => {
-	return async (
-		c: Context,
-		next: Next
-	): Promise<Response | void> => {
-		const me = userOf(c);
-		let owner: string | null;
-		try {
-			owner = await resolver(c, me.userId);
-		} catch {
-			throw new HTTPException(404, { message: 'No encontrado' });
-		}
-		if (!owner) throw new HTTPException(404, { message: 'No encontrado' });
-		if (owner !== me.userId)
-			throw new HTTPException(opts?.privado ? 404 : 403, {
-				message: opts?.privado ? 'No encontrado' : 'Prohibido'
-			});
-		await next();
-	};
-};
-
 /** Lee el usuario que dejó el middleware de sesión/admin. */
 export const userOf = (c: Context): AuthUser => {
 	return c.get('user') as AuthUser;

@@ -21,7 +21,7 @@
 		DETALLE_REPORTE_MAX,
 		validarReporte,
 		puedeEnviarReporte
-	} from '$lib/features/ventanas/ventanas';
+	} from '$lib/features/ventanas';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 

@@ -131,21 +131,6 @@ export const formatPrice = (amount: number, currency: string = 'ARS'): string =>
 };
 
 /**
- * Contador abreviado desde 10.000 ("12,4 mil"); debajo, número pleno.
- * @param n Conteo no negativo; @returns Contador compacto es-AR.
- */
-export const formatCount = (n: number): string => {
-	const v = Math.max(0, Math.floor(n));
-	if (v < 10000) return numAR.format(v);
-	if (v < 1000000) {
-		const miles = Math.floor(v / 100) / 10;
-		return `${numAR1.format(miles)} mil`;
-	}
-	const m = Math.floor(v / 100000) / 10;
-	return `${numAR1.format(m)} M`;
-};
-
-/**
  * Fecha de portada editorial ("viernes 18 de septiembre de 2026").
  * @param date A formatear (hoy); @param locale Siempre es-AR; @returns Fecha larga en minúsculas.
  */

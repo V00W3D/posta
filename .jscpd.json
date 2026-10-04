@@ -1,0 +1,8 @@
+{
+	"threshold": 3,
+	"minTokens": 70,
+	"format": ["typescript", "svelte", "css"],
+	"ignore": ["**/node_modules/**", "**/.svelte-kit/**", "**/build/**", "**/drizzle/**", "**/*.test.ts"],
+	"reporters": ["console"],
+	"absolute": false
+}

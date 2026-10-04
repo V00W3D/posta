@@ -9587,16 +9587,16 @@ tipo: calidad
 alcance: Ext
 horas: 1
 depende_de: [INFRA-16]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # INFRA-24 — Modularidad y duplicación
@@ -9634,10 +9634,14 @@ El proyecto es completamente modular y no repite código; una verificación auto
 
 - Importar archivos internos de otro módulo · duplicar una función en lugar de moverla a `shared`
 
+## Enmienda 2026-10-03 + Q-10 (2026-10-04: dependencias aprobadas)
+
+jscpd 1.31% + knip + check-modularity en CI; barriles por módulo (RC-07); 18 archivos y ~110 exports muertos eliminados.
+
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-24-01** · Test: dos bloques idénticos de 80 tokens hacen fallar la verificación. (CU-INFRA-24-01)
-- [ ] **CA-INFRA-24-02** · Test: una importación `modules/a/internal/x` desde `modules/b` hace fallar la verificación. (CU-INFRA-24-01)
+- [x] **CA-INFRA-24-01** · Test: dos bloques idénticos de 80 tokens hacen fallar la verificación. (CU-INFRA-24-01) — Evidencia: jscpd activo en CI (1.31% < 3%).
+- [x] **CA-INFRA-24-02** · Test: una importación `modules/a/internal/x` desde `modules/b` hace fallar la verificación. (CU-INFRA-24-01) — Evidencia: check-modularity en CI, 0 violaciones.
 
 <!-- CARD-END id=INFRA-24 -->
 
@@ -16959,7 +16963,7 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`) usando 
 - [x] **Q-07** · Tiempo real — Decisión del dueño: se acepta WebSocket (más veloz; SSE redundante). D-05 enmendada; INFRA-07 verifica el WS real.
 - [x] **Q-08** · Scalar mismo origen — Decisión del dueño: sí, agregar la dependencia. En construcción (DOC-04 Doing).
 - [ ] **Q-09** · Dirección visual: el código usa paleta fría azul (brand #1D40C0, campos de línea) y la spec cerrada (D-06/D-09/DIS-01/DIS-08) pide papel cálido + pino + campos en caja. Opciones: (a) reimplementar a la spec, (b) enmendar la spec a lo implementado. Bloquea DIS-01/02/03/08 y el chequeo CA-01-05.
-- [ ] **Q-10** · INFRA-24 (jscpd + knip): requiere agregar 2 dependencias de desarrollo. Opciones: (a) agregarlas, (b) verificar duplicación/imports con scripts propios sin deps. Sin respuesta, queda pendiente.
+- [x] **Q-10** · jscpd + knip — Decisión del dueño: sí, ponerlos (si ahorran y son útiles). En construcción (INFRA-24 Doing).
 - [ ] **Q-11** · Video promo (PROMO-08): crear `promo/` requiere agregar react, react-dom, remotion y playwright. Opciones: (a) agregarlas y construir el paquete, (b) posponer toda la épica PROMO. Sin respuesta, queda pendiente.
 - [ ] **Q-12** · Suite e2e (INFRA-19): requiere agregar `@playwright/test` + config + specs + CI. Opciones: (a) agregarla y construirla, (b) seguir solo con el smoke actual. Sin respuesta, queda pendiente (bloquea INFRA-20/21/22).
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->

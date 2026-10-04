@@ -21,13 +21,18 @@
 		"lint": "bun --filter 'frontend' lint",
 		"verify": "bun install && bun run test && bun run typecheck",
 		"docs:code": "bun scripts/check-jsdoc.ts && bunx typedoc",
-		"ci": "bun install && bun run test && bun run typecheck && bun --filter 'frontend' lint && bun --filter 'frontend' build && bun --filter 'posta-backend' db:migrate && bun --filter 'posta-backend' db:drift && sh backend/scripts/ci-greps.sh && bun scripts/check-style.ts && bun scripts/check-language.ts && bun run docs:code",
+		"quality:duplication": "bunx jscpd backend/src frontend/src shared/src",
+		"quality:unused": "bunx knip",
+		"quality:imports": "bun scripts/check-modularity.ts",
+		"ci": "bun install && bun run test && bun run typecheck && bun --filter 'frontend' lint && bun --filter 'frontend' build && bun --filter 'posta-backend' db:migrate && bun --filter 'posta-backend' db:drift && sh backend/scripts/ci-greps.sh && bun scripts/check-style.ts && bun scripts/check-language.ts && bun run quality:duplication && bun run quality:unused && bun run quality:imports && bun run docs:code"
 	},
 	"devDependencies": {
-		"typedoc": "^0.28.0",
+		"jscpd": "5.4.0",
+		"knip": "6.39.0",
 		"prettier": "^3.9.8",
 		"prettier-plugin-svelte": "^4.1.1",
-		"prettier-plugin-tailwindcss": "^0.8.1"
+		"prettier-plugin-tailwindcss": "^0.8.1",
+		"typedoc": "^0.28.0"
 	},
 	"overrides": {
 		"typedoc>typescript": "5.9.3"

@@ -9,7 +9,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { legalesApi, type DocLegal } from '$lib/features/legales/api';
-	import { authApi } from '$lib/features/auth/api';
+	import { authApi } from '$lib/features/auth';
 	import { seccionarLegal } from '$lib/features/legales/secciones';
 	import { createResource } from '$lib/core/async.svelte';
 	import { toast } from '$lib/stores/toast.svelte';

@@ -43,11 +43,3 @@ export const FIGURAS: Record<string, string> = {
  * `{@html}` es seguro porque la fuente nunca es externa. Igual se verifica
  * en tests que ningún valor traiga `<script` ni atributos `on*`.
  */
-const PELIGRO_SVG = /<script[\s>]|\son\w+\s*=/i;
-
-/** true si el SVG de la lista cerrada no trae script ni handlers. */
-export const figuraSegura = (name: string): boolean => {
-	const svg = FIGURAS[name];
-	if (!svg) return false;
-	return !PELIGRO_SVG.test(svg);
-}

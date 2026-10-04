@@ -5,7 +5,7 @@
 	 *              sin duplicar formularios; cerrar las demás pide confirmación.
 	 */
 	import { onMount } from 'svelte';
-	import { sesionesApi, type SesionActiva } from '$lib/features/auth/api';
+	import { sesionesApi, type SesionActiva } from '$lib/features/auth';
 	import { session } from '$lib/stores/session.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { toast } from '$lib/stores/toast.svelte';

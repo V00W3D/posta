@@ -88,13 +88,6 @@ export const aplanarSugerencias = (s: SugerenciasQ): ItemSugerencia[] => {
 	];
 }
 
-/** Propósito: mover el índice activo con flechas, con vuelta circular. */
-// Qué falla si: la lista está vacía. Efecto: 0.
-export const moverActivo = (actual: number, delta: 1 | -1, total: number): number => {
-	if (total <= 0) return 0;
-	return (actual + delta + total) % total;
-}
-
 /** Propósito: URL al aplicar lo escrito o una sugerencia (siempre /mapa). */
 // Qué falla si: el texto está vacío. Efecto: `/mapa` sin query.
 export const urlAplicarSugerencia = (
