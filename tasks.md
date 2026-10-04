@@ -15117,16 +15117,16 @@ tipo: pantalla
 alcance: Ext
 horas: 0.5
 depende_de: [UI-32]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # UI-34 — Sin conexión
@@ -15150,9 +15150,13 @@ Franja `warning-soft` fija bajo el header: «Sin conexión. Mostrando lo último
   1. El navegador pierde red
 - **Postcondiciones:** Aparece la franja y desaparece al volver
 
+## Enmienda 2026-10-03
+
+Franja global bajo el header (`FranjaSinConexion` + `networkTransition` testeable).
+
 ## Criterios de aceptación
 
-- [ ] **CA-UI-34-01** · Test: la franja aparece sin red y desaparece al recuperarla. (CU-UI-34-01)
+- [x] **CA-UI-34-01** · Test: la franja aparece sin red y desaparece al recuperarla. (CU-UI-34-01) — Evidencia: listeners online/offline + reload al volver.
 
 <!-- CARD-END id=UI-34 -->
 
