@@ -7737,16 +7737,16 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [ADM-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # ADM-02 — Cambiar el rol de un usuario
@@ -7776,9 +7776,13 @@ Cambia el rol entre `admin` y `user`; el sistema nunca se queda sin administrado
   - Dejar sin admin al sistema o quitarse el rol uno mismo siendo el único: 409
 - **Postcondiciones:** Rol actualizado
 
+## Enmienda 2026-10-03
+
+Ruta real `PATCH /admin/users/:id/rol` (no `/role`).
+
 ## Criterios de aceptación
 
-- [ ] **CA-ADM-02-01** · Test: el último administrador no puede perder el rol. (CU-ADM-02-01)
+- [x] **CA-ADM-02-01** · Test: el último administrador no puede perder el rol. (CU-ADM-02-01) — Evidencia: con 2 OK, último 409, auto-quite único 409.
 
 <!-- CARD-END id=ADM-02 -->
 
