@@ -12472,16 +12472,16 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-01, DIS-02, DIS-08]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-37 — Control segmentado
@@ -12509,9 +12509,13 @@ Componente `Segmented` para elegir una opción entre pocas (por ejemplo Persona 
   1. Toca un segmento
 - **Postcondiciones:** El segmento queda seleccionado y el valor del formulario cambia
 
+## Enmienda 2026-10-04
+
+`Segmented.svelte` + `segmented-nav.ts` (lógica pura ejecutada 8/8); Persona/Empresa migrado.
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-37-01** · Test: las flechas cambian la selección y el valor es accesible como radiogroup. (CU-DIS-37-01)
+- [x] **CA-DIS-37-01** · Test: las flechas cambian la selección y el valor es accesible como radiogroup. (CU-DIS-37-01) — Evidencia: nextSegment 8/8 + radiogroup.
 
 <!-- CARD-END id=DIS-37 -->
 

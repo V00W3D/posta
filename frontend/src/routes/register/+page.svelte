@@ -16,6 +16,7 @@
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
 	import Radio from '$lib/design-system/primitives/Radio.svelte';
+	import Segmented from '$lib/design-system/primitives/Segmented.svelte';
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
 	import { swipeAuth } from '$lib/features/auth/auth-nav';
 	import { crearAuthPage } from '$lib/features/auth/auth-page.svelte';
@@ -486,10 +487,14 @@
 
 						<fieldset>
 							<legend class="mb-1.5 text-caption font-medium">Tipo de cuenta</legend>
-							<div class="flex flex-col gap-2">
-								<Radio bind:group={accountType} value="persona" label="Persona — Para vos." />
-								<Radio bind:group={accountType} value="empresa" label="Empresa o club — Negocios e instituciones." />
-							</div>
+							<Segmented
+								bind:value={accountType}
+								name="accountType"
+								options={[
+									{ value: 'persona', label: 'Persona — Para vos.' },
+									{ value: 'empresa', label: 'Empresa o club — Negocios e instituciones.' }
+								]}
+							/>
 						</fieldset>
 
 						<fieldset>
