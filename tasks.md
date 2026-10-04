@@ -7673,16 +7673,16 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-08, FUND-05]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # ADM-01 — Listar y buscar usuarios
@@ -7716,9 +7716,13 @@ Lista paginada con búsqueda por usuario o email y filtros por rol, estado y tip
 
 1. Nunca devuelve hash, tokens ni teléfono sin verificar.
 
+## Enmienda 2026-10-03
+
+SELECT cerrado sin sensibles; filtros `q/rol/estado/tipo`.
+
 ## Criterios de aceptación
 
-- [ ] **CA-ADM-01-01** · Test: buscador y filtros; la respuesta no trae campos sensibles. (CU-ADM-01-01)
+- [x] **CA-ADM-01-01** · Test: buscador y filtros; la respuesta no trae campos sensibles. (CU-ADM-01-01) — Evidencia: q/filtros filtran, 7 claves sin hash/token/teléfono, común 403.
 
 <!-- CARD-END id=ADM-01 -->
 
