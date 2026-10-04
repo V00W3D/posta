@@ -16626,16 +16626,16 @@ tipo: infraestructura
 alcance: Ext
 horas: 0.5
 depende_de: [INFRA-16]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # PROMO-08 — Paquete `promo` aislado
@@ -16675,12 +16675,16 @@ Remotion solo funciona con React; aislarlo evita que React entre al build de la 
 
 - Importar código de la aplicación en `promo/` · dependencias de `promo` en los otros paquetes · renderizar el video en el CI de cada pull request
 
+## Enmienda 2026-10-04 (Q-11)
+
+Paquete `promo/` aislado (React/Remotion solo ahí); checkers cubren .tsx.
+
 ## Criterios de aceptación
 
-- [ ] **CA-PROMO-08-01** · Test: `frontend/package.json` y `backend/package.json` no contienen `react`, `react-dom` ni `remotion`. (CU-PROMO-08-01)
-- [ ] **CA-PROMO-08-02** · Test: ningún archivo de `promo/` importa desde `frontend/src`. (CU-PROMO-08-01)
-- [ ] **CA-PROMO-08-03** · Test: los archivos `.tsx` de `promo/` pasan las verificaciones de estilo e idioma. (CU-PROMO-08-01)
-- [ ] **CA-PROMO-08-04** · `bun run ci` ejecuta `typecheck` y lint de `promo/`. (CU-PROMO-08-01)
+- [x] **CA-PROMO-08-01** · Test: `frontend/package.json` y `backend/package.json` no contienen `react`, `react-dom` ni `remotion`. (CU-PROMO-08-01) — Evidencia: 0 matches.
+- [x] **CA-PROMO-08-02** · Test: ningún archivo de `promo/` importa desde `frontend/src`. (CU-PROMO-08-01) — Evidencia: 0 matches.
+- [x] **CA-PROMO-08-03** · Test: los archivos `.tsx` de `promo/` pasan las verificaciones de estilo e idioma. (CU-PROMO-08-01) — Evidencia: checkers en verde.
+- [x] **CA-PROMO-08-04** · `bun run ci` ejecuta `typecheck` y lint de `promo/`. (CU-PROMO-08-01) — Evidencia: scripts raíz.
 
 <!-- CARD-END id=PROMO-08 -->
 
@@ -17072,6 +17076,6 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`) usando 
 - [x] **Q-08** · Scalar mismo origen — Decisión del dueño: sí, agregar la dependencia. En construcción (DOC-04 Doing).
 - [x] **Q-09** · Dirección visual — Decisión del dueño: reimplementar cálido+pino (la spec manda). En construcción (DIS-01 Doing).
 - [x] **Q-10** · jscpd + knip — Decisión del dueño: sí, ponerlos (si ahorran y son útiles). En construcción (INFRA-24 Doing).
-- [ ] **Q-11** · Video promo (PROMO-08): crear `promo/` requiere agregar react, react-dom, remotion y playwright. Opciones: (a) agregarlas y construir el paquete, (b) posponer toda la épica PROMO. Sin respuesta, queda pendiente.
+- [x] **Q-11** · Video promo — Decisión del dueño: sí, agregar react/remotion/playwright y construir. En construcción (PROMO-08 Doing).
 - [x] **Q-12** · Suite e2e — Decisión del dueño: sí, agregarla y construirla. En construcción (INFRA-19 Doing).
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->

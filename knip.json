@@ -36,6 +36,16 @@
 		},
 		"shared": {
 			"project": ["src/**/*.ts"]
+		},
+		"promo": {
+			"entry": ["src/index.ts", "capture/*.ts", "remotion.config.ts"],
+			"project": ["src/**/*.{ts,tsx}", "capture/*.ts"],
+			// @remotion/fonts + playwright: se usan en PROMO-02/03/07 (aún stubs);
+			// sin import estático todavía.
+			"ignoreDependencies": [
+				"@remotion/fonts",
+				"playwright"
+			]
 		}
 	},
 	"ignore": [],

@@ -88,7 +88,7 @@ export const checkSource = (file: string, raw: string): Violation[] => {
   return v;
 };
 
-const SCOPES = ["backend", "frontend/src", "shared", "scripts"];
+const SCOPES = ["backend", "frontend/src", "shared", "scripts", "promo"];
 const EXCLUDE = [/node_modules/, /\/build\//, /\.svelte-kit\//, /drizzle\//, /\.test\./, /check-style/];
 
 const walk = async (dir: string, acc: string[]): Promise<void> => {
@@ -99,7 +99,7 @@ const walk = async (dir: string, acc: string[]): Promise<void> => {
     const p = dir + "/" + e.name;
     if (EXCLUDE.some((rx) => rx.test(p))) continue;
     if (e.isDirectory()) await walk(p, acc);
-    else if (/\.ts$/.test(p) || /\.svelte$/.test(p)) acc.push(p);
+    else if (/\.tsx?$/.test(p) || /\.svelte$/.test(p)) acc.push(p);
   }
 };
 

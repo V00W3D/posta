@@ -180,7 +180,7 @@ export const checkFileName = (file: string, dict: Dict): Violation[] => {
   return [{ file, line: 1, word: bad, suggestion: suggest(name, dict) + ext }];
 };
 
-const SCOPES = ["backend", "frontend/src", "shared", "scripts"];
+const SCOPES = ["backend", "frontend/src", "shared", "scripts", "promo"];
 const EXCLUDE = [/node_modules/, /\/build\//, /\.svelte-kit\//, /drizzle\//, /check-language/];
 
 const walk = async (dir: string, acc: string[]): Promise<void> => {
@@ -195,7 +195,7 @@ const walk = async (dir: string, acc: string[]): Promise<void> => {
     if (isDir) {
       acc.push(p + "/"); // las carpetas también se verifican por nombre
       await walk(p, acc);
-    } else if (/\.ts$/.test(p) || /\.svelte$/.test(p)) acc.push(p);
+    } else if (/\.tsx?$/.test(p) || /\.svelte$/.test(p)) acc.push(p);
   }
 };
 
