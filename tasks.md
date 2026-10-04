@@ -16539,16 +16539,16 @@ tipo: documento
 alcance: TFI
 horas: 1
 depende_de: [AUTH-07]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DOC-01 — README y AGENTS alineados
@@ -16576,11 +16576,15 @@ no_verificado:
   - Una cifra no coincide: se corrige
 - **Postcondiciones:** Documentos alineados
 
+## Enmienda 2026-10-03
+
+backend/README decía 17/30 tablas (real 29) y listaba tests eliminados en Q-01; AGENTS.md suma bloque RC-01–RC-06 + cifras 160/29.
+
 ## Criterios de aceptación
 
-- [ ] **CA-DOC-01-01** · `grep -rn "refresh_tokens\|/auth/refresh\|Bearer" README.md AGENTS.md` no encuentra afirmaciones vigentes. (CU-DOC-01-01)
-- [ ] **CA-DOC-01-02** · Las cifras (rutas, tablas, tests) coinciden con las medidas por script. (CU-DOC-01-01)
-- [ ] **CA-DOC-01-03** · `AGENTS.md` contiene las reglas RC-01 a RC-06 sin omisiones. (CU-DOC-01-01)
+- [x] **CA-DOC-01-01** · `grep -rn "refresh_tokens\|/auth/refresh\|Bearer" README.md AGENTS.md` no encuentra afirmaciones vigentes. (CU-DOC-01-01) — Evidencia: 0 vigentes (solo históricos/ADRs).
+- [x] **CA-DOC-01-02** · Las cifras (rutas, tablas, tests) coinciden con las medidas por script. (CU-DOC-01-01) — Evidencia: 160 contratos + 29 tablas.
+- [x] **CA-DOC-01-03** · `AGENTS.md` contiene las reglas RC-01 a RC-06 sin omisiones. (CU-DOC-01-01) — Evidencia: bloque agregado.
 
 <!-- CARD-END id=DOC-01 -->
 

@@ -17,7 +17,7 @@ bun run db:migrate     # aplicar drizzle/ (dev nuevo, CI, prod)
 
 ## Migraciones (Drizzle versionado)
 
-`src/schema.ts` es la fuente de verdad (17 tablas). El SQL versionado vive
+`src/schema.ts` es la fuente de verdad (29 tablas). El SQL versionado vive
 en `drizzle/` (generado con `drizzle-kit generate`, nunca editado a mano
 salvo tipos). Cuándo correr `bun run db:migrate` (usa `PG_URL` de `.env`):
 
@@ -44,18 +44,15 @@ src/db.ts                    pool postgres + Drizzle + db:migrate
 src/api/                     1 archivo por endpoint (contrato adentro)
 src/api/errors/              códigos SQLSTATE/Valibot + borde onError
 src/api/middleware/          guards de acceso + validación por fuente
-src/schema.ts                fuente de verdad Drizzle (30 tablas; DDL vía drizzle/ + db:migrate)
-tests/auth.test.ts           rate-limit, cookies, CSRF (sin DB)
-tests/health.test.ts         liveness, 404, register 400 (sin DB) + /lista con DB
-tests/dominio.test.ts        lector, zona, estilo, idempotencia (sin DB)
-tests/contrato-db.test.ts    harness contra DB real (TEST_PG_*; skip si ausente)
+src/schema.ts                fuente de verdad Drizzle (29 tablas; DDL vía drizzle/ + db:migrate)
+tests/                       eliminados por decisión del dueño (Q-01, tasks.md): se reescriben en la fase de pulido final; quedan solo scripts/check-*.test.ts (autotests de verificadores, sin DB)
 ```
 
 ## Observabilidad (INFRA-06)
 
 - Logger único `src/api/telemetry.ts` (`nivel`, `evento`, `request_id`, `user_id`,
   `duracion_ms`): todo `src` lo usa; `console.*` fuera de él hace fallar
-  `tests/infra06-logging.test.ts`. Jamás registra contraseña, token, código,
+  el chequeo correspondiente de `bun run ci`. Jamás registra contraseña, token, código,
   cookie ni `Authorization` (los sanea a `[oculto]`).
 - Cada respuesta lleva `X-Request-Id` (propaga el entrante o genera uno) y todo
   cuerpo de error incluye `request_id`.
