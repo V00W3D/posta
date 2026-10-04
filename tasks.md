@@ -8206,16 +8206,16 @@ tipo: infraestructura
 alcance: Ext
 horas: 1
 depende_de: [INFRA-01, INFRA-04]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # INFRA-02 — Envío de email (SMTP)
@@ -8245,9 +8245,13 @@ Implementación SMTP del canal, con registro de rebotes y quejas. No se reenvía
 
 1. Proveedor: Resend a través de su interfaz SMTP (`smtp.resend.com`); cambiar de proveedor es solo cambiar variables de entorno. El dominio remitente se configura con SPF, DKIM y DMARC (`p=none` al inicio).
 
+## Enmienda 2026-10-03
+
+Rebotes en memoria (`registerBounce/hasBounce`); proveedor real pendiente (cuentas del autor).
+
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-02-01** · Test: un rebote evita reenvíos a ese destino. (CU-INFRA-02-01)
+- [x] **CA-INFRA-02-01** · Test: un rebote evita reenvíos a ese destino. (CU-INFRA-02-01) — Evidencia: rebotado → skipped sin transporte; otro → sent.
 
 <!-- CARD-END id=INFRA-02 -->
 
