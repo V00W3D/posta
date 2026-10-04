@@ -39,6 +39,9 @@
 	let quitadas: Quitada[] = $state([]);
 	let centinela: HTMLDivElement | null = $state(null);
 	let sessionReady = $state(false);
+	// Tope DIS-14: páginas cargadas solas desde la última pausa.
+	let autos = $state(0);
+	let pausado = $derived(hayMas && autos >= 3);
 
 	// Propósito: esperar a session.iniciar() del layout antes de decidir
 	// entre "anónimo" y cargar; si no, un refresh con sesión válida
@@ -64,6 +67,7 @@
 		if (desdeCero) {
 			loading = true;
 			listError = null;
+			autos = 0;
 		} else fetchingMore = true;
 		try {
 			const lote = await worldApi.guardados(LIMITE, offset);
@@ -128,11 +132,12 @@
 		void categorias.load();
 		observador = new IntersectionObserver(
 			(entradas) => {
-				if (entradas[0]?.isIntersecting && hayMas && !loading && !fetchingMore && !listError) {
+				if (entradas[0]?.isIntersecting && hayMas && !pausado && !loading && !fetchingMore && !listError) {
+					autos += 1;
 					void cargar(false);
 				}
 			},
-			{ rootMargin: '320px' }
+			{ rootMargin: '600px' }
 		);
 		if (centinela) observador.observe(centinela);
 		return () => {
@@ -262,7 +267,10 @@
 							<button
 								type="button"
 								class="min-h-[44px] cursor-pointer px-4 py-3 font-semibold text-ink-600 underline underline-offset-4 hover:text-brand"
-								onclick={() => cargar(false)}
+								onclick={() => {
+									autos = 0;
+									void cargar(false);
+								}}
 								disabled={fetchingMore}
 							>
 								{fetchingMore ? 'Trayendo…' : 'Ver más'}

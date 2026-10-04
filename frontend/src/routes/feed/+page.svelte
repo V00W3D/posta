@@ -48,6 +48,9 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 	let sugeridas: Parcela[] = $state([]);
 	let ultimoId: string | null = $state(null);
 	let centinela: HTMLDivElement | null = $state(null);
+	// Tope DIS-14: páginas cargadas solas desde la última pausa.
+	let autos = $state(0);
+	let pausado = $derived(hayMas && autos >= 3);
 
 	// Propósito: ?cat=&q=&orden=&origen= filtran en el backend
 	// (buscarPostas); ?publicar=1 abre el modal (botón de la cabecera).
@@ -91,6 +94,7 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 		if (desdeCero) {
 			loading = true;
 			errorFeed = null;
+			autos = 0;
 		} else fetchingMore = true;
 		try {
 			const lote = await worldApi.feed(LIMITE, offset, {
@@ -202,7 +206,8 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 		window.addEventListener('scroll', alScroll, { passive: true });
 		observador = new IntersectionObserver(
 			(entradas) => {
-				if (entradas[0]?.isIntersecting && hayMas && !loading && !fetchingMore && !errorFeed) {
+				if (entradas[0]?.isIntersecting && hayMas && !pausado && !loading && !fetchingMore && !errorFeed) {
+					autos += 1;
 					void cargarFeed(false);
 				}
 			},
@@ -384,6 +389,14 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 						<div class="mt-6 text-center" aria-live="polite">
 							{#if fetchingMore}
 								<p class="text-body text-ink-600" role="status">Cargando más papelitos…</p>
+							{:else if pausado && feed.length}
+								<Button
+									variant="secondary"
+									onclick={() => {
+										autos = 0;
+										void cargarFeed(false);
+									}}>Ver más</Button
+								>
 							{:else if !hayMas && feed.length}
 								<p class="text-body text-ink-600">Ya viste todo por hoy</p>
 							{/if}

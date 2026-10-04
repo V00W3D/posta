@@ -10871,16 +10871,16 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-13]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-14 — Lista con carga progresiva
@@ -10916,9 +10916,13 @@ Un scroll sin fin tiene como objetivo retener; una lista con pausas explícitas 
 
 - Scroll sin fin automático más allá de tres páginas
 
+## Enmienda 2026-10-04
+
+Tope maxAuto=3 + botón Ver más; spec e2e `tope.spec.ts` (101 postas).
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-14-01** · Test: pide la página siguiente a 600 px del final y no antes, y se detiene tras la tercera. (CU-DIS-14-01)
+- [x] **CA-DIS-14-01** · Test: pide la página siguiente a 600 px del final y no antes, y se detiene tras la tercera. (CU-DIS-14-01) — Evidencia: e2e Ver más + 4ª página.
 
 <!-- CARD-END id=DIS-14 -->
 
@@ -11497,11 +11501,11 @@ Landmarks (`header`, `nav`, `main`, `aside`), un único `h1` por pantalla, anunc
 
 ## Enmienda 2026-10-04
 
-axe.spec ampliado: 11 pantallas × 2 viewports; CA-02 manual pendiente del dueño.
+axe.spec ampliado: 11 pantallas × 2 viewports (un login por viewport por el tope 10/15min); CA-02 manual pendiente del dueño.
 
 ## Criterios de aceptación
 
-- [x] **CA-DIS-22-01** · Una auditoría automática (axe) en CI no da errores graves en las pantallas de UI-02 a UI-12 a 390 y 1280 px. (CU-DIS-22-01) — Evidencia: 21/21 e2e axe.
+- [x] **CA-DIS-22-01** · Una auditoría automática (axe) en CI no da errores graves en las pantallas de UI-02 a UI-12 a 390 y 1280 px. (CU-DIS-22-01) — Evidencia: 19/19 e2e axe.
 - [ ] **CA-DIS-22-02** · Prueba manual con lector de pantalla del flujo registro, publicar y búsqueda en el mapa. (CU-DIS-22-01) — Pendiente del dueño (lector real).
 
 <!-- CARD-END id=DIS-22 -->

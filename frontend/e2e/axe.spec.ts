@@ -56,8 +56,8 @@ for (const viewport of AXE_VIEWPORTS) {
 		});
 	}
 
-	/** CA-INFRA-21-02 (detalle con datos): crea una posta y audita su detalle. */
-	test(`axe ${viewport.name} detalle de posta sin graves`, async ({ page }) => {
+	/** CA-INFRA-21-02 (con sesión): detalle + mensajes + guardados sin graves (un solo login por el tope de 10/15min). */
+	test(`axe ${viewport.name} detalle, mensajes y guardados sin graves`, async ({ page }) => {
 		const api = process.env['E2E_API_URL'] ?? 'http://127.0.0.1:18081';
 		// Todo por el navegador (el Origin lo pone el frontend solo, como un usuario
 		// real): login por API y alta de la posta a auditar. Requiere el usuario
@@ -93,22 +93,7 @@ for (const viewport of AXE_VIEWPORTS) {
 		const id = (JSON.parse(creada.text) as { id: string }).id;
 		await openAt(page, viewport, `/postas/${id}`);
 		await auditPage(page, `${viewport.name} /postas/${id}`);
-	});
-
-	/** UI-20/UI-22 con sesión: bandeja y guardados sin graves. */
-	test(`axe ${viewport.name} mensajes y guardados sin graves`, async ({ page }) => {
-		const api = process.env['E2E_API_URL'] ?? 'http://127.0.0.1:18081';
-		await openAt(page, viewport, '/login');
-		const loginStatus = await page.evaluate(async (apiUrl) => {
-			const r = await fetch(`${apiUrl}/login`, {
-				method: 'POST',
-				credentials: 'include',
-				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ identifier: 'e2e@posta.local', password: 'E2e1234!' })
-			});
-			return r.status;
-		}, api);
-		expect(loginStatus).toBe(200);
+		/** UI-20/UI-22 con la misma sesión: bandeja y guardados sin graves. */
 		await openAt(page, viewport, '/mensajes');
 		await auditPage(page, `${viewport.name} /mensajes`);
 		await openAt(page, viewport, '/guardados');

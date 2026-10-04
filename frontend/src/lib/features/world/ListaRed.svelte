@@ -129,7 +129,7 @@
 				{/each}
 			</ul>
 		{:else}
-			<ListaInfinita cargandoMas={loading} hayMas={hayMas && !consulta.trim()} errorMas={fallo ? 'fallo' : null} onmas={() => cargarMas()} onreintentar={() => cargarMas()}>
+			<ListaInfinita cargandoMas={loading} hayMas={hayMas && !consulta.trim()} errorMas={fallo ? 'fallo' : null} onmas={() => cargarMas()} onreintentar={() => cargarMas()} listKey="{username}:{lado}">
 				<ul class="flex flex-col gap-2">
 					{#each visibles as f (f.username)}
 						<FilaRed fila={f} />
