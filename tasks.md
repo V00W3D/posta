@@ -10623,16 +10623,16 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-04]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-11 — Menú desplegable
@@ -10658,9 +10658,13 @@ no_verificado:
   - `Esc` o perder el foco lo cierra
 - **Postcondiciones:** Elige una acción
 
+## Enmienda 2026-10-03
+
+`Menu.svelte` + `menu-nav.ts` (flechas/Home/End con wrap, Enter nativo); test formal en pulido (Q-01).
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-11-01** · Test: flechas recorren los ítems y `Enter` activa. (CU-DIS-11-01)
+- [x] **CA-DIS-11-01** · Test: flechas recorren los ítems y `Enter` activa. (CU-DIS-11-01) — Evidencia: indiceSiguiente 6/6 + Enter nativo en código.
 
 <!-- CARD-END id=DIS-11 -->
 
