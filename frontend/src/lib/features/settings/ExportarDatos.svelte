@@ -36,7 +36,7 @@
 	}
 </script>
 
-<section class="rounded-md border border-ink-300 bg-paper-raised p-5" aria-label="Descargar mis datos">
+<section class="rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="Descargar mis datos">
 	<h2 class="font-display text-lg font-bold text-ink-900">Descargar mis datos</h2>
 	<p class="mt-1 text-body text-ink-600">
 		Tu perfil, atributos, postas, mensajes, vínculos y guardados en un JSON. El enlace dura 24

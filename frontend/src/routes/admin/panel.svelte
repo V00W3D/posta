@@ -619,7 +619,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					{#if pagina > 1}
 						<Button variant="secondary" size="sm" disabled={loading} onclick={() => { pagina = pagina - 1; cargar(); }}>{pagina - 1}</Button>
 					{/if}
-					<span aria-current="page" class="bg-ink-900 px-2.5 py-1 text-caption text-paper">{pagina}</span>
+					<span aria-current="page" class="bg-ink-900 px-2 py-1 text-caption text-paper">{pagina}</span>
 					{#if hayMas}
 						<Button variant="secondary" size="sm" disabled={loading} onclick={() => { pagina = pagina + 1; cargar(); }}>{pagina + 1}</Button>
 					{/if}
@@ -646,7 +646,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		<!-- CD: detalle de 400 px (pantalla completa en celular) -->
 		{#if detalleUsuario ?? detalleGrupo ?? detalleAuditoria}
 			<aside
-				class="fixed inset-0 z-hoja overflow-y-auto border border-ink-200 bg-paper-raised px-5 py-4 lg:static lg:z-auto lg:w-[400px] lg:shrink-0"
+				class="fixed inset-0 z-hoja overflow-y-auto border border-ink-200 bg-paper-raised px-4 py-4 lg:static lg:z-auto lg:w-[400px] lg:shrink-0"
 				aria-label="Detalle"
 			>
 				<div class="mb-3 flex items-center justify-between">

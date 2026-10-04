@@ -229,7 +229,7 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 
 <svelte:head><title>Feed — Posta</title></svelte:head>
 
-<div class="mx-auto w-full max-w-6xl px-3 pb-24 lg:pb-8">
+<div class="mx-auto w-full max-w-6xl px-3 pb-16 lg:pb-8">
 	<!-- AI · AC · AD -->
 	<div data-cabecera-contenido class="flex flex-wrap items-end justify-between gap-3 pt-4">
 		<div>

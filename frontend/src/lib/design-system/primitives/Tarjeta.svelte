@@ -21,7 +21,7 @@ MAIN OPERATION: Renderiza article o botón/enlace según si recibe href u onclic
 
 	let { href, onclick, children }: Props = $props();
 	const cls =
-		'block w-full rounded-md border border-ink-300 bg-paper-raised p-4 shadow-sm sm:p-5';
+		'block w-full rounded-md border border-ink-300 bg-paper-raised p-4 shadow-sm sm:p-6';
 </script>
 
 {#if href}

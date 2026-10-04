@@ -16,7 +16,7 @@ RESPONSIBILITY: Emitir zoom y centrado; sin explorar, pantalla completa ni indic
 	};
 	let { mostrarMiCubo, onzoom, oncentrar }: Props = $props();
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
-	const btn = 'flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border border-ink-300 bg-paper-raised shadow-sm';
+	const btn = 'flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-md border border-ink-300 bg-paper-raised shadow-sm';
 </script>
 
 <div class="pointer-events-auto z-mapa-overlay flex flex-col gap-1" role="toolbar" aria-label="Controles del mapa">

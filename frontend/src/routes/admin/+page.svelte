@@ -39,12 +39,12 @@
 				<div class="h-12 animate-pulse bg-ink-100" aria-hidden="true"></div>
 			</div>
 		{:else if !session.getAutenticado()}
-			<div class="mt-6 flex flex-col gap-3 border border-ink-200 bg-paper-raised px-5 py-6">
+			<div class="mt-6 flex flex-col gap-3 border border-ink-200 bg-paper-raised px-4 py-6">
 				<p class="text-body text-ink-700">Entrá con una cuenta de administración para ver esta página.</p>
 				<a href="/login?redirect=/admin" class="text-caption underline hover:text-brand">Ir a Entrar</a>
 			</div>
 		{:else if session.getRol() !== 'admin'}
-			<div class="mt-6 flex flex-col gap-3 border border-ink-200 bg-paper-raised px-5 py-6">
+			<div class="mt-6 flex flex-col gap-3 border border-ink-200 bg-paper-raised px-4 py-6">
 				<h1 class="font-display text-2xl font-semibold text-ink-900">Esta página no existe</h1>
 				<p class="text-body text-ink-700">Puede que la hayan borrado o que ya no puedas verla.</p>
 				<a href="/mapa" class="text-caption underline hover:text-brand">Volver al mundo</a>

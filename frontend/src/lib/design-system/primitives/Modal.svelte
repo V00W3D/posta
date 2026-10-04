@@ -162,7 +162,7 @@
 			class="flex max-h-[92vh] w-full flex-col border
 				border-ink-300 bg-paper-raised
 				shadow-lg sm:max-h-[85vh]"
-			style="max-width: {ancho === 'formulario' ? '640px' : '480px'}; border-radius: var(--radius-lg);"
+			style="max-width: {ancho === 'formulario' ? 'var(--container-reading)' : 'var(--container-form-lg)'}; border-radius: var(--radius-lg);"
 			transition:fly={{ duration: 220, y: 12 }}
 		>
 			{#if title}
@@ -174,7 +174,7 @@
 					</h2>
 					<button
 						type="button"
-						class="flex h-7 w-7 cursor-pointer items-center justify-center text-ink-600 transition-colors hover:bg-ink-200 hover:text-ink-900"
+						class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-600 transition-colors hover:bg-ink-200 hover:text-ink-900"
 						onclick={close}
 						aria-label="Cerrar"
 					>
@@ -183,7 +183,7 @@
 				</div>
 			{/if}
 
-			<div class="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+			<div class="min-h-0 flex-1 overflow-y-auto px-6 py-4">
 				{@render children()}
 			</div>
 			{#if pie}

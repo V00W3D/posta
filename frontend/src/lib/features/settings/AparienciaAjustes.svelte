@@ -29,7 +29,7 @@
 	});
 </script>
 
-<section class="rounded-md border border-ink-300 bg-paper-raised p-5" aria-label="Apariencia">
+<section class="rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="Apariencia">
 	<h2 class="font-display text-lg font-bold text-ink-900">Apariencia</h2>
 	<fieldset class="mt-3 flex flex-col gap-2 text-body">
 		<legend class="font-bold">Tema</legend>

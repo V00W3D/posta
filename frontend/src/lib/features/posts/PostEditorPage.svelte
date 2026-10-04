@@ -161,7 +161,7 @@ MAIN OPERATION: Envuelve PostForm (crear o editar) y redirige al detalle ante é
 
 		<!-- CC / CD -->
 		<div class="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
-			<div class="mx-auto w-full max-w-[640px]" aria-label="Formulario">
+			<div class="mx-auto w-full max-w-reading" aria-label="Formulario">
 				{#if mode === 'editar' && initial}
 					<PostForm
 						mode="editar"
@@ -186,7 +186,7 @@ MAIN OPERATION: Envuelve PostForm (crear o editar) y redirige al detalle ante é
 				{/if}
 
 				<!-- BI / BC / BD -->
-				<div class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-ink-200 pt-5">
+				<div class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-ink-200 pt-4">
 					<Button variant="secondary" onclick={pedirBorrador}>Guardar borrador</Button>
 					<div class="flex gap-2">
 						<Button variant="ghost" onclick={() => void salir()}>Cancelar</Button>
@@ -198,7 +198,7 @@ MAIN OPERATION: Envuelve PostForm (crear o editar) y redirige al detalle ante é
 			</div>
 
 			<!-- CD: preview viva sticky -->
-			<aside class="hidden w-full max-w-[360px] lg:sticky lg:top-4 lg:block" aria-label="Vista previa">
+			<aside class="hidden w-full max-w-panel lg:sticky lg:top-4 lg:block" aria-label="Vista previa">
 				<div class="flex items-center justify-between" role="group" aria-label="Tamaño de la vista previa">
 					<p class="type-kicker">Cómo queda</p>
 					<div class="flex gap-1">

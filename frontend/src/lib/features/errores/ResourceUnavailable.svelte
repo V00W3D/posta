@@ -37,12 +37,12 @@ MAIN OPERATION: Muestra el papelito ya no clavado con foco al titular
 	<div class="mt-8 flex flex-wrap justify-center gap-3">
 		<a
 			href="/mapa"
-			class="inline-flex items-center justify-center rounded-md bg-brand px-5 py-2.5 font-bold text-white shadow-sm"
+			class="inline-flex items-center justify-center rounded-md bg-brand px-4 py-2 font-bold text-white shadow-sm"
 			>Ir al mapa</a
 		>
 		<a
 			href="/feed"
-			class="inline-flex items-center justify-center rounded-md border border-ink-300 bg-paper-raised px-5 py-2.5 font-medium text-ink-900"
+			class="inline-flex items-center justify-center rounded-md border border-ink-300 bg-paper-raised px-4 py-2 font-medium text-ink-900"
 			>Ir al feed</a
 		>
 	</div>

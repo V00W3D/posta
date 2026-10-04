@@ -47,7 +47,7 @@
 				bind:value
 				{required}
 				{autocomplete}
-				class="field-control pr-10 placeholder:text-ink-600/50 {error ? 'field-control-error' : ''}"
+				class="field-control pr-12 placeholder:text-ink-600/50 {error ? 'field-control-error' : ''}"
 				{...rest}
 			/>
 			<div class="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-1.5">

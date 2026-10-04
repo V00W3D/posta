@@ -165,7 +165,7 @@
 					autocomplete="new-password"
 					error={!coinciden ? 'No coincide con la contraseña nueva.' : ''}
 				/>
-				<label class="flex cursor-pointer items-center gap-1.5 text-caption text-ink-600">
+				<label class="flex min-h-[44px] cursor-pointer items-center gap-1.5 text-caption text-ink-600">
 					<input
 						type="checkbox"
 						bind:checked={cerrarSesiones}

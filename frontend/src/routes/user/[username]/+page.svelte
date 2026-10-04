@@ -191,7 +191,7 @@
 				<div class="h-4 w-full rounded bg-ink-200"></div>
 			</div>
 		</div>
-		<div class="mx-auto mt-6 max-w-[560px] space-y-3">
+		<div class="mx-auto mt-6 max-w-reading space-y-3">
 			<div class="h-40 rounded-md bg-ink-200"></div>
 			<div class="h-40 rounded-md bg-ink-200"></div>
 		</div>
@@ -262,7 +262,7 @@
 
 				{#if perfil.privado && !esPropio}
 					<!-- Cuenta privada: cabecera + candado + solicitar. -->
-					<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-5 text-center" aria-label="Cuenta privada">
+					<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-4 text-center" aria-label="Cuenta privada">
 						<h1 class="font-display text-2xl font-black text-ink-900">@{perfil.username}</h1>
 						<p class="mt-4 text-6xl" aria-hidden="true"><Icon name="Lock" tamano={24} /></p>
 						<p class="mt-2 text-body text-ink-700">Esta cuenta es privada. Seguila para ver sus postas.</p>
@@ -335,7 +335,7 @@
 
 							<!-- CC: pestañas pegajosas + contenido -->
 							<div class="sticky top-0 z-mapa-overlay -mx-3 mt-4 border-y border-ink-200 bg-paper px-3" role="tablist" aria-label="Secciones del perfil">
-								<div class="mx-auto flex max-w-[560px] gap-1">
+								<div class="mx-auto flex max-w-reading gap-1">
 									{#each ['postas', 'sobre-mi'] as t}
 										<button
 											type="button"
@@ -351,7 +351,7 @@
 							</div>
 
 							{#if pestana === 'postas'}
-								<div id="postas" class="mx-auto mt-4 max-w-[560px]">
+								<div id="postas" class="mx-auto mt-4 max-w-reading">
 									<EstadoVista
 										cargando={loadingPosts}
 										error={null}
@@ -384,7 +384,7 @@
 									{/if}
 								</div>
 							{:else}
-								<div class="mx-auto mt-4 max-w-[560px]">
+								<div class="mx-auto mt-4 max-w-reading">
 									{#if esEmpresa}
 										<EmpresaTienda atributos={perfil.atributos} />
 									{/if}

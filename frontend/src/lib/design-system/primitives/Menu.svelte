@@ -98,7 +98,7 @@ MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
 					<button
 						type="button"
 						role="menuitem"
-						class="flex h-10 w-full cursor-pointer items-center px-4 text-left text-body {item.peligro
+						class="flex min-h-[44px] w-full cursor-pointer items-center px-4 text-left text-body {item.peligro
 							? 'font-semibold text-danger hover:bg-danger hover:text-white'
 							: 'text-ink-900 hover:bg-ink-200'}"
 						onclick={() => elegir(item)}

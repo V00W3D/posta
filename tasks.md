@@ -10002,16 +10002,16 @@ tipo: diseño
 alcance: TFI
 horas: 0.5
 depende_de: []
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-03 — Medidas, espaciado y elevación
@@ -10061,10 +10061,14 @@ Un conjunto cerrado de medidas evita el espaciado desmedido y garantiza que lo p
 
 - Márgenes o paddings fuera de la escala · alturas de control fuera de 32, 40 y 48 · anchos máximos literales en componentes
 
+## Enmienda 2026-10-04 (Q-09)
+
+Tokens exactos + peldaños + táctil 44; `scripts/check-layout.ts` en CI.
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-03-01** · Test: no hay valores de espaciado, radio o sombra literales fuera de los tokens. (CU-DIS-03-01)
-- [ ] **CA-DIS-03-02** · Test: todo control interactivo tiene un área táctil de al menos 44 × 44. (CU-DIS-03-01)
+- [x] **CA-DIS-03-01** · Test: no hay valores de espaciado, radio o sombra literales fuera de los tokens. (CU-DIS-03-01) — Evidencia: check-layout verde.
+- [x] **CA-DIS-03-02** · Test: todo control interactivo tiene un área táctil de al menos 44 × 44. (CU-DIS-03-01) — Evidencia: Modal/Chip/Menu/checkboxes a 44.
 
 <!-- CARD-END id=DIS-03 -->
 

@@ -189,7 +189,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 <div class="flex min-h-dvh flex-col bg-paper text-ink-900">
 	<!-- AI · AC · AD -->
 	<header class="print:hidden sticky top-0 z-nav border-b border-ink-200 bg-paper-raised">
-		<div class="mx-auto flex h-16 max-w-[72rem] items-center gap-3 px-4">
+		<div class="mx-auto flex h-16 max-w-wide items-center gap-3 px-4">
 			<a
 				href={session.getAutenticado() ? '/mapa' : '/feed'}
 				aria-label="Posta, inicio"
@@ -198,7 +198,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 				posta<span aria-hidden="true" class="-ml-0.5 -mt-3 h-1.5 w-1.5 rounded-full bg-senal"></span>
 			</a>
 			<div class="hidden flex-1 justify-center sm:flex">
-				<div class="relative w-full max-w-[480px] xl:max-w-[640px]">
+				<div class="relative w-full max-w-form-lg xl:max-w-reading">
 					<span aria-hidden="true" class="absolute top-1/2 left-3 -translate-y-1/2 text-ink-500">
 						<Search size={16} strokeWidth={1.75} />
 					</span>
@@ -223,7 +223,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 						role="combobox"
 						aria-expanded={sugAbierto && sugItems.length > 0}
 						aria-controls="sugerencias-header"
-						class="h-10 w-full rounded-md border border-ink-300 bg-paper pr-3 pl-10 text-body placeholder:text-ink-500 focus:border-brand focus:ring-2 focus:ring-brand"
+						class="min-h-[44px] w-full rounded-md border border-ink-300 bg-paper pr-3 pl-12 text-body placeholder:text-ink-500 focus:border-brand focus:ring-2 focus:ring-brand"
 					/>
 					{#if sugAbierto && sugItems.length > 0}
 						<div
@@ -296,14 +296,14 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 					<button
 						type="button"
 						onclick={publicar}
-						class="hidden h-10 items-center gap-2 rounded-md bg-senal px-4 font-semibold text-on-senal sm:inline-flex"
+						class="hidden min-h-[44px] items-center gap-2 rounded-md bg-senal px-4 font-semibold text-on-senal sm:inline-flex"
 					>
 						<Plus size={16} strokeWidth={1.75} aria-hidden="true" /> Publicar
 					</button>
 					<a
 						href="/notificaciones"
 						aria-label={sinLeer > 0 ? `Avisos, ${sinLeer} sin leer` : 'Avisos'}
-						class="relative flex h-10 w-10 items-center justify-center rounded-md text-ink-700 hover:bg-ink-100"
+						class="relative flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-ink-700 hover:bg-ink-100"
 					>
 						<Bell size={20} strokeWidth={1.75} aria-hidden="true" />
 						{#if sinLeer > 0}
@@ -334,17 +334,17 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 								aria-label="Cuenta"
 								class="absolute right-0 z-menu mt-2 w-[220px] rounded-md bg-paper-raised py-1 shadow-md"
 							>
-								<a href="/cuenta" onclick={() => cerrarMenu(false)} class="block px-4 py-2.5 hover:bg-ink-100">Mi perfil</a>
-								<a href="/guardados" onclick={() => cerrarMenu(false)} class="block px-4 py-2.5 hover:bg-ink-100">Guardados</a>
-								<a href="/ajustes" onclick={() => cerrarMenu(false)} class="block px-4 py-2.5 hover:bg-ink-100">Ajustes</a>
+								<a href="/cuenta" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Mi perfil</a>
+								<a href="/guardados" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Guardados</a>
+								<a href="/ajustes" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Ajustes</a>
 								{#if session.getRol() === 'admin'}
-									<a href="/admin" onclick={() => cerrarMenu(false)} class="block px-4 py-2.5 hover:bg-ink-100">Panel admin</a>
+									<a href="/admin" onclick={() => cerrarMenu(false)} class="block px-4 py-2 hover:bg-ink-100">Panel admin</a>
 								{/if}
 								<hr class="my-1 border-ink-200" />
 								<button
 									type="button"
 									onclick={salir}
-									class="block w-full px-4 py-2.5 text-left text-danger hover:bg-ink-100"
+									class="block w-full px-4 py-2 text-left text-danger hover:bg-ink-100"
 								>
 									Cerrar sesión
 								</button>
@@ -355,7 +355,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 					<a href="/login" class="font-semibold text-brand">Ingresar</a>
 					<a
 						href="/register"
-						class="inline-flex h-10 items-center rounded-md bg-senal px-4 font-semibold text-on-senal"
+						class="inline-flex min-h-[44px] items-center rounded-md bg-senal px-4 font-semibold text-on-senal"
 					>
 						Crear cuenta
 					</a>
@@ -374,7 +374,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 					onkeydown={alEnter}
 					placeholder="Buscá en la ciudad"
 					autocomplete="off"
-					class="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-body focus:border-brand"
+					class="min-h-[44px] w-full rounded-md border border-ink-300 bg-paper px-3 text-body focus:border-brand"
 				/>
 			{:else}
 				<p class="truncate text-center font-display text-lg font-bold">{titulo}</p>
@@ -386,7 +386,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	</header>
 	<FranjaSinConexion />
 
-	<div class="mx-auto flex w-full max-w-[72rem] flex-1">
+	<div class="mx-auto flex w-full max-w-wide flex-1">
 		<!-- CI -->
 		<nav
 			aria-label="Principal"
@@ -420,7 +420,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		</nav>
 
 		<!-- CC -->
-		<main id="contenido" tabindex="-1" class="min-w-0 flex-1 px-4 pb-24 sm:pb-10">
+		<main id="contenido" tabindex="-1" class="min-w-0 flex-1 px-4 pb-16 sm:pb-8">
 			{@render children()}
 		</main>
 	</div>

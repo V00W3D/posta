@@ -48,6 +48,8 @@ jobs:
         run: bun scripts/check-design.ts
       - name: tipografía (DIS-02)
         run: bun scripts/check-typography.ts
+      - name: medidas y escala (DIS-03)
+        run: bun scripts/check-layout.ts
       - name: duplicación (INFRA-24, jscpd ≤3 %/70 tokens)
         run: bun run quality:duplication
       - name: código sin uso (INFRA-24, knip)

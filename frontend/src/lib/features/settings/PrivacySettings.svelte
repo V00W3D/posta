@@ -51,7 +51,7 @@
 	}
 </script>
 
-<section class="rounded-md border border-ink-300 bg-paper-raised p-5" aria-label="Privacidad">
+<section class="rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="Privacidad">
 	<h2 class="font-display text-lg font-bold text-ink-900">Privacidad</h2>
 	{#if loading}
 		<p class="mt-1 text-body text-ink-600">Cargando tus ajustes…</p>

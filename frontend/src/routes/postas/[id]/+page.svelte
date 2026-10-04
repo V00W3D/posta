@@ -337,7 +337,7 @@
 
 		<!-- CI / CC / CD -->
 		<div class="mt-4 grid gap-6 lg:grid-cols-[minmax(0,560px)_minmax(0,520px)_minmax(0,320px)] lg:justify-center lg:items-start">
-			<article class="mx-auto w-full max-w-[560px]" aria-label="Papelito completo">
+			<article class="mx-auto w-full max-w-reading" aria-label="Papelito completo">
 				<PostNote
 					post={post}
 					size="completo"
@@ -380,7 +380,7 @@
 				<PostDetails items={post.items ?? []} />
 			</article>
 
-			<div class="mx-auto flex w-full max-w-[520px] flex-col" aria-label="Conversación y compartir">
+			<div class="mx-auto flex w-full max-w-form-lg flex-col" aria-label="Conversación y compartir">
 				<PostChat post={post} onchange={() => detail.reload()} />
 				<section aria-label="Compartir esta posta" class="mt-3 flex flex-wrap gap-2">
 					<Button variant="secondary" size="sm" onclick={() => (hojaCompartir = true)}>Copiar enlace</Button>
@@ -388,7 +388,7 @@
 				</section>
 			</div>
 
-			<aside class="mx-auto flex w-full max-w-[320px] flex-col gap-4" aria-label="Datos de la posta">
+			<aside class="mx-auto flex w-full max-w-panel flex-col gap-4" aria-label="Datos de la posta">
 				<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Autor">
 					<h2 class="font-display text-base font-semibold text-ink-900">Autor</h2>
 					<div class="mt-2 flex items-center gap-3">

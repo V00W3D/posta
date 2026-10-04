@@ -234,7 +234,7 @@
 				<div class="h-4 w-1/3 rounded bg-ink-200"></div>
 			</div>
 		</div>
-		<div class="mx-auto mt-6 max-w-[560px] space-y-3">
+		<div class="mx-auto mt-6 max-w-reading space-y-3">
 			<div class="h-40 rounded-md bg-ink-200"></div>
 			<div class="h-40 rounded-md bg-ink-200"></div>
 		</div>
@@ -311,7 +311,7 @@
 
 				{#if esPrivado && !soyMiembro}
 					<!-- Grupo privado sin ser miembro: cabecera + candado + solicitar. -->
-					<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-5 text-center" aria-label="Grupo privado">
+					<section class="mt-4 rounded-md border border-ink-300 bg-paper-raised p-4 text-center" aria-label="Grupo privado">
 						<h1 class="font-display text-2xl font-black text-ink-900">{group.nombre}</h1>
 						<p class="text-body text-ink-600">@{group.slug}</p>
 						<p class="mt-4 text-6xl" aria-hidden="true"><Icon name="Lock" tamano={24} /></p>
@@ -363,7 +363,7 @@
 
 							<!-- CC: pestañas pegajosas -->
 							<div class="sticky top-0 z-mapa-overlay -mx-3 mt-4 border-y border-ink-200 bg-paper px-3" role="tablist" aria-label="Secciones del grupo">
-								<div class="mx-auto flex max-w-[560px] gap-1">
+								<div class="mx-auto flex max-w-reading gap-1">
 									{#each [{ id: 'postas', etiqueta: 'Postas' }, { id: 'miembros', etiqueta: 'Miembros' }, { id: 'acerca', etiqueta: 'Acerca de' }] as t}
 										<button
 											type="button"
@@ -379,7 +379,7 @@
 							</div>
 
 							{#if pestana === 'postas'}
-								<div class="mx-auto mt-4 max-w-[560px]">
+								<div class="mx-auto mt-4 max-w-reading">
 									{#if puedoPublicar}
 										<div class="mb-3">
 											<Button variant="brand" onclick={() => (publicando = !publicando)}>
@@ -420,7 +420,7 @@
 									{/if}
 								</div>
 							{:else if pestana === 'miembros'}
-								<div class="mx-auto mt-4 max-w-[560px]">
+								<div class="mx-auto mt-4 max-w-reading">
 									{#if miembrosDenegado}
 										<p class="text-center text-body text-ink-600">Solo los gestores ven la lista de miembros.</p>
 									{:else if miembros.length === 0}
@@ -490,7 +490,7 @@
 									{/if}
 								</div>
 							{:else}
-								<div class="mx-auto mt-4 max-w-[560px]">
+								<div class="mx-auto mt-4 max-w-reading">
 									<dl class="rounded-md border border-ink-300 bg-paper-raised p-4" aria-label="Acerca del grupo">
 										<div class="flex gap-2 border-b border-ink-200 py-2">
 											<dt class="w-32 shrink-0 font-bold text-body text-ink-900">Tipo</dt>
@@ -576,7 +576,7 @@
 					{@const solicitudes = miembros.filter((m) => m.estado === 'solicitud')}
 					{@const invitaciones = miembros.filter((m) => m.estado === 'invitado')}
 					{@const activos = miembros.filter((m) => m.estado === 'activo')}
-					<section class="mx-auto mt-6 max-w-[560px] rounded-md border border-ink-300 bg-paper p-4" aria-label="Administrar grupo">
+					<section class="mx-auto mt-6 max-w-reading rounded-md border border-ink-300 bg-paper p-4" aria-label="Administrar grupo">
 						<div class="flex min-h-[44px] flex-wrap items-center justify-between gap-2">
 							<button
 								type="button"

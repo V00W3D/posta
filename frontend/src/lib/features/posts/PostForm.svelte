@@ -375,7 +375,7 @@
 	/>
 
 	<!-- Actiones -->
-	<div class="mt-6 flex justify-end gap-2 border-t border-ink-200 pt-5">
+	<div class="mt-6 flex justify-end gap-2 border-t border-ink-200 pt-4">
 		<Button variant="secondary" onclick={onCancel} disabled={publishAction.getPending()}>Cancelar</Button>
 		<Button variant="brand" type="submit" loading={publishAction.getPending()}>
 			{publishAction.getPending() ? (mode === 'editar' ? 'Guardando…' : 'Publicando…') : mode === 'editar' ? 'Guardar cambios' : 'Publicar'}

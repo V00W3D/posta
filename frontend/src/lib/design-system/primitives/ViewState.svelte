@@ -66,7 +66,7 @@ MAIN OPERATION: Renderiza un estado según props; el contenido va en snippet
 		<Skeleton variant="text" width="30%" />
 	</div>
 {:else if error}
-	<div class="rounded-none border border-ink-300 bg-paper-raised py-10 text-center" role="alert">
+	<div class="rounded-none border border-ink-300 bg-paper-raised py-12 text-center" role="alert">
 		<Icon name="TriangleAlert" clase="mx-auto mb-2" />
 		<p class="mb-1 text-body text-ink-900">{ERRORES.carga}</p>
 		<p class="mb-3 text-caption text-ink-600">{error}</p>

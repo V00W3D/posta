@@ -90,7 +90,7 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 	aria-label={privada ? `Cuenta privada de @${username}` : `Tarjeta de @${username}`}
 	role="dialog"
 	aria-modal="false"
-	class="tarjeta-cuenta pointer-events-auto z-mapa-overlay flex flex-col overflow-y-auto rounded-xl border border-ink-300 bg-paper-raised shadow-md max-sm:fixed max-sm:right-0 max-sm:bottom-0 max-sm:left-0 max-sm:w-auto max-sm:rounded-b-none"
+	class="tarjeta-cuenta pointer-events-auto z-mapa-overlay flex flex-col overflow-y-auto rounded-lg border border-ink-300 bg-paper-raised shadow-md max-sm:fixed max-sm:right-0 max-sm:bottom-0 max-sm:left-0 max-sm:w-auto max-sm:rounded-b-none"
 	style="width: {ANCHO_TARJETA}px; max-width: calc(100dvw - 2rem); max-height: min(70dvh, 520px); {estilo}"
 >
 	<span
@@ -128,7 +128,7 @@ RESPONSIBILITY: Mostrar la cuenta junto al cubo y cerrarse con Esc/X/fondo
 				{#if insignia && !privada}<p class="mt-0.5 inline-block rounded-full bg-ink-900 px-2 py-0.5 text-caption font-bold text-white">{insignia}</p>{/if}
 			</div>
 		</div>
-		<button type="button" aria-label="Cerrar tarjeta" class="cursor-pointer rounded px-2 py-1 font-bold" onclick={oncerrar}><Icon name="X" /></button>
+		<button type="button" aria-label="Cerrar tarjeta" class="min-h-[44px] min-w-[44px] cursor-pointer rounded px-2 py-1 font-bold" onclick={oncerrar}><Icon name="X" /></button>
 	</div>
 	{#if privada}
 		<p class="p-3 pt-2 text-body font-bold" role="status">Cuenta privada</p>

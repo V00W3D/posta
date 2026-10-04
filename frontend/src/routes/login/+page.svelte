@@ -197,7 +197,7 @@
 					</p>
 				</div>
 
-				<label class="flex cursor-pointer items-center gap-1.5 text-caption text-ink-600">
+				<label class="flex min-h-[44px] cursor-pointer items-center gap-1.5 text-caption text-ink-600">
 					<input type="checkbox" bind:checked={recordar} class="h-3.5 w-3.5 accent-(--color-brand)" />
 					Recordarme en este dispositivo
 				</label>

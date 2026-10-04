@@ -464,7 +464,7 @@
 										<div
 											role="article"
 											aria-label={labelMessage(mio, otro, shortTime(m.created_at), m.cuerpo)}
-											class="max-w-[75%] rounded-2xl px-3 py-1.5 text-body"
+											class="max-w-[75%] rounded-lg px-3 py-1.5 text-body"
 											class:bg-brand={mio}
 											class:text-white={mio}
 											class:bg-paper={!mio}

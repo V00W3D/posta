@@ -497,7 +497,7 @@
 											sex = v;
 											foco = 'sex';
 										}}
-										class="min-h-[44px] cursor-pointer px-1 py-2.5 text-caption transition-colors {sex ===
+										class="min-h-[44px] cursor-pointer px-1 py-2 text-caption transition-colors {sex ===
 										v
 											? 'bg-brand text-on-brand'
 											: 'text-ink-600 hover:bg-ink-200 hover:text-ink-900'}"
@@ -519,7 +519,7 @@
 										onclick={() => {
 											accountType = v as 'persona' | 'empresa';
 										}}
-										class="min-h-[44px] cursor-pointer border px-3 py-2.5 text-left transition-colors {accountType ===
+										class="min-h-[44px] cursor-pointer border px-3 py-2 text-left transition-colors {accountType ===
 										v
 											? 'border-ink-900 bg-brand text-on-brand'
 											: 'border-ink-300 text-ink-600 hover:border-ink-600'}"
