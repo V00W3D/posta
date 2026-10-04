@@ -7546,16 +7546,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [MOD-03, AUTH-02]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # MOD-04 — Suspender una cuenta
@@ -7585,9 +7585,13 @@ Una cuenta suspendida no puede iniciar sesión hasta el plazo; sus sesiones se r
   - Suspender a otro admin: 403
 - **Postcondiciones:** Sesiones revocadas; al intentar entrar ve el aviso con el plazo
 
+## Enmienda 2026-10-03
+
+Suspensión vía `POST /admin/moderacion/actuar` (accion `suspender`, `dias`+motivo); login 403 `{suspendida,hasta,motivo}`.
+
 ## Criterios de aceptación
 
-- [ ] **CA-MOD-04-01** · Test: el suspendido no inicia sesión ni conserva sesiones; al vencer vuelve a entrar. (CU-MOD-04-01)
+- [x] **CA-MOD-04-01** · Test: el suspendido no inicia sesión ni conserva sesiones; al vencer vuelve a entrar. (CU-MOD-04-01) — Evidencia: sesiones 401, login 403 con plazo, vencido 200, otro admin 403.
 
 <!-- CARD-END id=MOD-04 -->
 
