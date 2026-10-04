@@ -68,7 +68,7 @@ export const ERROR_VERIFY_VENCIDO = 'Ese código venció. Pedí uno nuevo.';
 /** Límite de intentos. */
 export const ERROR_VERIFY_LIMITE = 'Demasiados intentos. Esperá e intentá de nuevo.';
 /** Largo del código. */
-export const ERROR_VERIFY_SEIS = 'El código mide 6 dígitos.';
+export const ERROR_VERIFY_SEIS = 'El código debe medir 6 dígitos.';
 /** Código inválido. */
 export const ERROR_VERIFY_INVALIDO = 'Ese código no es válido.';
 /** Código inválido con intentos restantes. */

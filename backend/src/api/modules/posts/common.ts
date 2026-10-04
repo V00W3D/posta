@@ -615,7 +615,7 @@ export const validateItems = (
 				if (!/^\d+(\.\d{1,2})?$/.test(normalizado)) campo(i, 'value', 'el precio es decimal positivo de hasta 2 decimales');
 				else {
 					const n = Number(normalizado);
-					if (!Number.isFinite(n) || n <= 0) campo(i, 'value', 'el precio tiene que ser un número mayor a 0');
+					if (!Number.isFinite(n) || n <= 0) campo(i, 'value', 'el precio debe ser un número mayor a 0');
 				}
 			}
 			if (key === 'moneda') {
@@ -631,7 +631,7 @@ export const validateItems = (
 			if (typeof d['url'] !== 'string' || !d['url'].trim())
 				campo(i, 'url', 'url requerida');
 			if (!isValidHttpUrl((d['url'] as string).trim()))
-				campo(i, 'url', 'tiene que ser una URL http/https');
+				campo(i, 'url', 'debe ser una URL http/https');
 		}
 	}
 	for (const req of esquema.filter((r) => r.required)) {
@@ -740,7 +740,7 @@ const validatePricePlace = (nombre: string, v: unknown): string | null => {
 	const t = String(v).trim();
 	if (!t) return null;
 	if (t.length > POST_LIMITS.title.max)
-		throw new HTTPException(400, { message: 'Datos inválidos: ' + `${ nombre} mide 1 a 120 caracteres`, cause: { field: nombre } });
+		throw new HTTPException(400, { message: 'Datos inválidos: ' + `${ nombre} debe medir 1 a 120 caracteres`, cause: { field: nombre } });
 	return t;
 }
 
@@ -1266,7 +1266,7 @@ const text120 = (nombre: string, v: unknown): string | null => {
 	const t = String(v).trim();
 	if (!t) return null;
 	if (t.length > POST_LIMITS.title.max)
-		throw new HTTPException(400, { message: 'Datos inválidos: ' + `${ nombre} mide 1 a 120 caracteres` });
+		throw new HTTPException(400, { message: 'Datos inválidos: ' + `${ nombre} debe medir 1 a 120 caracteres` });
 	return t;
 }
 
@@ -1719,7 +1719,7 @@ export const setMeetupRow = async (
 	const lugar = lugarRaw.trim();
 	const cuando = cuandoRaw.trim();
 	if (!lugar || [...lugar].length > MESSAGE_LIMITS.meetup.max || !cuando || [...cuando].length > MESSAGE_LIMITS.meetup.max) {
-		throw fieldError(!lugar ? 'lugar' : [...lugar].length > MESSAGE_LIMITS.meetup.max ? 'lugar' : 'cuando', 'lugar y cuándo miden 1 a 200 caracteres');
+		throw fieldError(!lugar ? 'lugar' : [...lugar].length > MESSAGE_LIMITS.meetup.max ? 'lugar' : 'cuando', 'lugar y cuándo deben medir 1 a 200 caracteres');
 	}
 	const autorRows = await orm()
 		.select({ authorId: posts.authorId })
@@ -1979,7 +1979,7 @@ export const validateDetail = (raw: unknown): string | null => {
 	if (!t) return null;
 	if (t.length > REPORT_LIMITS.detalle.max)
 		throw new HTTPException(400, {
-			message: 'Datos inválidos: detalle mide hasta 200 caracteres'
+			message: 'Datos inválidos: detalle debe medir hasta 200 caracteres'
 		});
 	return t;
 }

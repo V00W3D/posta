@@ -316,7 +316,7 @@ export const createCategoryRecord = async (raw: NewCategory): Promise<Record<str
 		throw new HTTPException(400, { message: 'Datos inválidos: slug vale [a-z0-9_] de 2 a 40' });
 	const spanishLabel = raw.label_es.trim();
 	if (spanishLabel.length < CATEGORY_LIMITS.label.min || spanishLabel.length > CATEGORY_LIMITS.label.max)
-		throw new HTTPException(400, { message: 'Datos inválidos: label_es mide 2 a 60 caracteres' });
+		throw new HTTPException(400, { message: 'Datos inválidos: label_es debe medir 2 a 60 caracteres' });
 	try {
 		const rows = await orm()
 			.insert(categories)

@@ -39,7 +39,7 @@ export const RegisterInput = v.object({
 	username: UsernameSchema,
 	email: EmailSchema,
 	password: PasswordSchema,
-	first_name: str(ACCOUNT_LIMITS.nombre.min, ACCOUNT_LIMITS.nombre.max, 'el nombre mide 1 a 100 caracteres'),
+	first_name: str(ACCOUNT_LIMITS.nombre.min, ACCOUNT_LIMITS.nombre.max, 'el nombre debe medir 1 a 100 caracteres'),
 	middle_names: v.optional(
 		v.pipe(v.array(v.string()), v.maxLength(ACCOUNT_LIMITS.segundosNames.max, 'como mucho 10 segundos names')),
 		[]

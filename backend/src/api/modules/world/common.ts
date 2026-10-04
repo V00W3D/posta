@@ -1062,7 +1062,7 @@ export const checkNames = (raw: { first_name?: unknown; middle_names?: unknown; 
 	lasts: string[];
 } => {
 	if (typeof raw.first_name !== 'string' || !raw.first_name.trim() || raw.first_name.trim().length > ACCOUNT_LIMITS.nombre.max)
-		throw fieldError('first_name', 'el nombre mide 1 a 100 caracteres');
+		throw fieldError('first_name', 'el nombre debe medir 1 a 100 caracteres');
 	const midsRaw = raw.middle_names ?? [];
 	if (!Array.isArray(midsRaw) || midsRaw.length > ACCOUNT_LIMITS.segundosNames.max)
 		throw fieldError('middle_names', 'como mucho 10 segundos nombres');

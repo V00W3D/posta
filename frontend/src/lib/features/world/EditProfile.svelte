@@ -74,14 +74,14 @@
 	// Propósito: valida inline con las mismas reglas del backend, guarda cada
 	// campo por su endpoint y avisa con toast. Si falla, muestra el 400 con campo.
 	const guardar = async () => {
-		errorPhoto = photo.trim() && !esPhotoOk(photo) ? 'tiene que ser una URL http/https o propia (/medios/…)' : null;
+		errorPhoto = photo.trim() && !esPhotoOk(photo) ? 'debe ser una URL http/https o propia (/medios/…)' : null;
 		errorBio = bio.length > ACCOUNT_LIMITS.bio.max ? 'como mucho 280 caracteres' : null;
 		const lasts = apellidos
 			.split(',')
 			.map((s) => s.trim())
 			.filter(Boolean);
 		errorNames = !name.trim()
-			? 'el nombre mide 1 a 100 caracteres'
+			? 'el nombre debe medir 1 a 100 caracteres'
 			: lasts.length === 0
 				? 'de 1 a 10 apellidos'
 				: null;

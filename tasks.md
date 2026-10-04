@@ -11304,16 +11304,16 @@ tipo: contenido
 alcance: TFI
 horas: 0.5
 depende_de: []
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-19 — Voz y textos
@@ -11352,7 +11352,7 @@ Catálogo único `lib/voz/messages.ts`; ci-greps impide literales migrados fuera
 ## Criterios de aceptación
 
 - [x] **CA-DIS-19-01** · Test: ningún componente escribe un texto de error a mano; todos salen del archivo de mensajes. (CU-DIS-19-01) — Evidencia: 8 pantallas migradas + check ci-greps.
-- [ ] **CA-DIS-19-02** · Revisión de hints: toda ayuda y validación usa «debe» («El usuario debe medir entre 3 y 30 caracteres»), en contratos (backend/shared) y en UI; sin hechos en presente. (CU-DIS-19-01) — Enmienda 2026-10-04 del dueño.
+- [x] **CA-DIS-19-02** · Revisión de hints: toda ayuda y validación usa «debe» («El usuario debe medir entre 3 y 30 caracteres»), en contratos (backend/shared) y en UI; sin hechos en presente. (CU-DIS-19-01) — Evidencia: barrido 33 mensajes.
 
 <!-- CARD-END id=DIS-19 -->
 

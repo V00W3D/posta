@@ -34,7 +34,7 @@ export const VerifyRequestInput = v.object({
 
 /** Símbolo exportado `VerifyConfirmInput`. */
 export const VerifyConfirmInput = v.object({
-	code: v.pipe(v.string(), v.length(6, 'el código mide 6 dígitos'))
+	code: v.pipe(v.string(), v.length(6, 'el código debe medir 6 dígitos'))
 });
 
 

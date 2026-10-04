@@ -69,13 +69,13 @@ export const CreatePostInput = v.object({
 	titulo: str(
 		POST_LIMITS.title.min,
 		POST_LIMITS.title.max,
-		'el título mide 3 a 120 caracteres'
+		'el título debe medir 3 a 120 caracteres'
 	),
 	cuerpo: v.optional(
-		v.pipe(v.string(), v.maxLength(POST_LIMITS.cuerpo.max, 'el cuerpo mide 2000 como máximo'))
+		v.pipe(v.string(), v.maxLength(POST_LIMITS.cuerpo.max, 'el cuerpo debe medir 2000 como máximo'))
 	),
 	tag: v.optional(v.string()),
-	foto: v.optional(v.pipe(v.string(), v.check(isHttpUrl, 'la foto tiene que ser una URL válida'))),
+	foto: v.optional(v.pipe(v.string(), v.check(isHttpUrl, 'la foto debe ser una URL válida'))),
 	regla_resolucion: v.optional(v.string()),
 	items: v.optional(v.array(PostItemInputSchema)),
 	estilo: v.optional(v.unknown())
@@ -85,15 +85,15 @@ export const CreatePostInput = v.object({
 export const EditPostInput = v.object({
 	categoria: v.optional(v.pipe(v.string(), v.minLength(1, 'la categoría es obligatoria'))),
 	titulo: v.optional(
-		str(POST_LIMITS.title.min, POST_LIMITS.title.max, 'el título mide 3 a 120 caracteres')
+		str(POST_LIMITS.title.min, POST_LIMITS.title.max, 'el título debe medir 3 a 120 caracteres')
 	),
 	cuerpo: v.optional(
-		v.pipe(v.string(), v.maxLength(POST_LIMITS.cuerpo.max, 'el cuerpo mide 2000 como máximo'))
+		v.pipe(v.string(), v.maxLength(POST_LIMITS.cuerpo.max, 'el cuerpo debe medir 2000 como máximo'))
 	),
 	tag: v.optional(v.string()),
-	foto: v.optional(v.pipe(v.string(), v.check(isHttpUrl, 'la foto tiene que ser una URL válida'))),
-	precio: v.optional(v.pipe(v.string(), v.maxLength(POST_LIMITS.title.max, 'precio mide 1 a 120 caracteres'))),
-	lugar: v.optional(v.pipe(v.string(), v.maxLength(POST_LIMITS.title.max, 'lugar mide 1 a 120 caracteres'))),
+	foto: v.optional(v.pipe(v.string(), v.check(isHttpUrl, 'la foto debe ser una URL válida'))),
+	precio: v.optional(v.pipe(v.string(), v.maxLength(POST_LIMITS.title.max, 'precio debe medir 1 a 120 caracteres'))),
+	lugar: v.optional(v.pipe(v.string(), v.maxLength(POST_LIMITS.title.max, 'lugar debe medir 1 a 120 caracteres'))),
 	flex_price: v.optional(v.unknown()),
 	disponible: v.optional(v.unknown()),
 	visibilidad: v.optional(v.string()),
@@ -105,7 +105,7 @@ export const CreateMessageInput = v.object({
 	cuerpo: str(
 		MESSAGE_LIMITS.cuerpo.min,
 		MESSAGE_LIMITS.cuerpo.max,
-		'el cuerpo mide 1 a 1000 caracteres'
+		'el cuerpo debe medir 1 a 1000 caracteres'
 	)
 });
 
@@ -114,12 +114,12 @@ export const MeetupInput = v.object({
 	lugar: str(
 		MESSAGE_LIMITS.meetup.min,
 		MESSAGE_LIMITS.meetup.max,
-		'lugar y cuándo miden 1 a 200 caracteres'
+		'lugar y cuándo deben medir 1 a 200 caracteres'
 	),
 	cuando: str(
 		MESSAGE_LIMITS.meetup.min,
 		MESSAGE_LIMITS.meetup.max,
-		'lugar y cuándo miden 1 a 200 caracteres'
+		'lugar y cuándo deben medir 1 a 200 caracteres'
 	)
 });
 
@@ -131,8 +131,8 @@ export const MeetupInput = v.object({
 export const UsernameSchema = v.pipe(
 	v.string(),
 	v.trim(),
-	v.minLength(ACCOUNT_LIMITS.username.min, 'el usuario mide 3 a 30 caracteres'),
-	v.maxLength(ACCOUNT_LIMITS.username.max, 'el usuario mide 3 a 30 caracteres')
+	v.minLength(ACCOUNT_LIMITS.username.min, 'el usuario debe medir 3 a 30 caracteres'),
+	v.maxLength(ACCOUNT_LIMITS.username.max, 'el usuario debe medir 3 a 30 caracteres')
 );
 
 /** Email: recorta, minúsculas y formato. */
@@ -178,13 +178,13 @@ export const BioSchema = v.pipe(
 export const PhotoUrlSchema = v.pipe(
 	v.string(),
 	v.maxLength(ACCOUNT_LIMITS.foto.max, 'como mucho 500 caracteres'),
-	v.check(isHttpUrl, 'tiene que ser una URL http/https')
+	v.check(isHttpUrl, 'debe ser una URL http/https')
 );
 
 /** Valida la bio del PATCH: vacía/null la borra (null); si hay algo, 1–280 ya trimmeado. */
 export const checkBio = (raw: unknown): string | null => {
 	if (raw === null || raw === undefined) return null;
-	if (typeof raw !== 'string') throw fieldError('bio', 'tiene que ser un texto');
+	if (typeof raw !== 'string') throw fieldError('bio', 'debe ser un texto');
 	const val = raw.trim();
 	if (!val) return null;
 	const r = v.safeParse(BioSchema, val);
@@ -195,7 +195,7 @@ export const checkBio = (raw: unknown): string | null => {
 /** Valida la foto del PATCH: vacía/null la borra (null); si hay algo, URL http/https de hasta 500. */
 export const checkPhoto = (raw: unknown): string | null => {
 	if (raw === null || raw === undefined) return null;
-	if (typeof raw !== 'string') throw fieldError('foto_url', 'tiene que ser una URL http/https');
+	if (typeof raw !== 'string') throw fieldError('foto_url', 'debe ser una URL http/https');
 	const val = raw.trim();
 	if (!val) return null;
 	const r = v.safeParse(PhotoUrlSchema, val);
@@ -319,5 +319,5 @@ export const checkNoExtras = (permitidas: readonly string[], value: unknown, obj
 /** Texto q de la búsqueda del mapa/feed: hasta 80 (SEARCH_LIMITS). */
 export const SearchTextSchema = v.pipe(
 	v.string(),
-	v.maxLength(SEARCH_LIMITS.q.max, 'la búsqueda mide 80 como máximo')
+	v.maxLength(SEARCH_LIMITS.q.max, 'la búsqueda debe medir 80 como máximo')
 );

@@ -40,7 +40,7 @@ export const EmailChangeRequestInput = v.object({
 
 /** Símbolo exportado `ConfirmEmailChangeInput`. */
 export const ConfirmEmailChangeInput = v.object({
-	code: v.pipe(v.string(), v.length(6, 'el código mide 6 dígitos'))
+	code: v.pipe(v.string(), v.length(6, 'el código debe medir 6 dígitos'))
 });
 
 /** Símbolo exportado `ChangePhoneInput`. */
@@ -56,7 +56,7 @@ export const PhoneChangeRequestInput = v.object({
 
 /** Símbolo exportado `ConfirmPhoneChangeInput`. */
 export const ConfirmPhoneChangeInput = v.object({
-	code: v.pipe(v.string(), v.length(6, 'el código mide 6 dígitos'))
+	code: v.pipe(v.string(), v.length(6, 'el código debe medir 6 dígitos'))
 });
 
 /** Símbolo exportado `SelfDeleteInput`. */

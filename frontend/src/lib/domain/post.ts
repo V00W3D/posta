@@ -82,7 +82,7 @@ export const validarVenta = (s: PostFormState): string | null => {
 	const precio = (s.extras['precio'] ?? '').trim();
 	if (!precio) return 'La venta pide precio: escribí cuánto pedís';
 	const n = Number(precio.replace(/\./g, '').replace(',', '.'));
-	if (!Number.isFinite(n) || n <= 0) return 'El precio tiene que ser un número mayor a 0';
+	if (!Number.isFinite(n) || n <= 0) return 'El precio debe ser un número mayor a 0';
 	const moneda = (s.extras['moneda'] ?? '').trim();
 	if (!moneda) return 'La venta pide moneda: elegí una del listado';
 	if (!(CURRENCIES as readonly string[]).includes(moneda))
