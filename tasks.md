@@ -4049,16 +4049,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [MAPA-03]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # MAPA-12 — Cuentas vecinas de una parcela
@@ -4089,9 +4089,13 @@ Devuelve las cuentas de las ocho celdas que rodean una parcela.
   - Sin vecinas: fila oculta
 - **Postcondiciones:** Tocar una vecina la selecciona
 
+## Enmienda 2026-10-03
+
+Ruta real `GET /world/plots/vecinas` (no `/neighbors`).
+
 ## Criterios de aceptación
 
-- [ ] **CA-MAPA-12-01** · Test: respeta bordes y celdas libres. (CU-MAPA-12-01)
+- [x] **CA-MAPA-12-01** · Test: respeta bordes y celdas libres. (CU-MAPA-12-01) — Evidencia: ocupada 4 adyacentes, libre [], borde OK.
 
 <!-- CARD-END id=MAPA-12 -->
 
