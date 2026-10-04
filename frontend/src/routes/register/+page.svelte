@@ -1,9 +1,9 @@
 <script lang="ts">
 	/**
 	 * @component RegisterPage
-	 * @description Pantalla /register según UI-02: zonas AI (logo) / AC (vacía) /
-	 * AD ("¿Ya tenés cuenta?" + Ingresar), CI (panel decorativo 40 %
-	 * con caja en obra) / CC (tarjeta 440 px "CREÁ TU CUENTA") y
+	 * @description Pantalla /register según UI-02: zonas AI (vacía) / AC (vacía) /
+	 * AD ("¿Ya tenés cuenta?" + Ingresar), CI (vista previa del cubo) /
+	 * CC (tarjeta ancha "CREÁ TU CUENTA") y
 	 * BI (Ayuda) / BC (aviso del código). Valida al salir, enfoca el
 	 * primer error al enviar, deshabilita solo mientras envía y ante
 	 * un 409 sugiere @usuario_2. Éxito: toast y redirección a /verify.
@@ -15,8 +15,7 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
-	import Radio from '$lib/design-system/primitives/Radio.svelte';
-	import Segmented from '$lib/design-system/primitives/Segmented.svelte';
+		import Segmented from '$lib/design-system/primitives/Segmented.svelte';
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
 	import { swipeAuth } from '$lib/features/auth/auth-nav';
 	import { crearAuthPage } from '$lib/features/auth/auth-page.svelte';
@@ -286,7 +285,7 @@
 		</div>
 	{/snippet}
 	<div use:swipeAuth={'/register'}>
-		<p class="mt-1 text-body text-ink-600">Tu caja queda fija en el mapa.</p>
+		<p class="mt-1 text-body text-ink-600">Tu cuenta queda fija en el mapa.</p>
 
 				{#if exito}
 					<div role="status" class="flex flex-col items-center gap-2 py-8 text-center">
@@ -478,10 +477,22 @@
 
 						<fieldset>
 							<legend class="mb-1.5 text-caption font-medium">Sexo</legend>
-							<div class="flex flex-col gap-2">
-								<Radio bind:group={sex} value="masculino" label="Masc." />
-								<Radio bind:group={sex} value="femenino" label="Fem." />
-								<Radio bind:group={sex} value="otro" label="Otro" />
+							<div class="flex gap-2">
+								{#each [{ v: 'masculino', e: 'Masculino', i: 'Mars' }, { v: 'femenino', e: 'Femenino', i: 'Venus' }, { v: 'otro', e: 'Otro', i: 'VenusAndMars' }] as const as o}
+									<button
+										type="button"
+										aria-pressed={sex === o.v}
+										aria-label={o.e}
+										title={o.e}
+										onclick={() => (sex = o.v)}
+										class="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 border px-2 text-body font-semibold {sex === o.v
+											? 'border-ink-900 bg-ink-900 text-white'
+											: 'border-field-border bg-field text-ink-900 hover:border-ink-900'}"
+									>
+										<Icon name={o.i} />
+										<span class="sr-only">{o.e}</span>
+									</button>
+								{/each}
 							</div>
 						</fieldset>
 
@@ -491,10 +502,15 @@
 								bind:value={accountType}
 								name="accountType"
 								options={[
-									{ value: 'persona', label: 'Persona — Para vos.' },
-									{ value: 'empresa', label: 'Empresa o club — Negocios e instituciones.' }
+									{ value: 'persona', label: 'Personal' },
+									{ value: 'empresa', label: 'Empresa' }
 								]}
 							/>
+							<p class="mt-1 text-caption text-ink-600">
+								{accountType === 'empresa'
+									? 'Empresa o club: para negocios e instituciones, con datos de tienda.'
+									: 'Personal: tu cuenta como persona.'}
+							</p>
 						</fieldset>
 
 						<fieldset>
@@ -522,7 +538,7 @@
 							{/if}
 						</fieldset>
 
-						<div class="sticky bottom-0 -mx-6 bg-paper-raised px-6 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+						<div class="mt-4">
 							<Button
 								variant="brand"
 								size="md"

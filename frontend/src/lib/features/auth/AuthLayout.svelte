@@ -138,7 +138,8 @@ let {
 		grid-template-rows: auto auto minmax(0, 1fr) auto;
 	}
 	.auth-marco[data-auth-marco='registro'] .auth-tarjeta {
-		width: min(100%, 440px);
+		width: 480px;
+		max-width: 100%;
 	}
 	/* Cinta senal 56×18 px a −4° sobre el borde superior izquierdo. */
 	.auth-cinta {

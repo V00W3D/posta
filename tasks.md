@@ -10194,7 +10194,7 @@ Prefiere el icono a la palabra cuando su significado es universal y estable (bus
 
 ## Datos
 
-- Equivalencias: `Check`, `X`, `Ellipsis`, `ChevronDown`, `ChevronLeft`, `ChevronRight`, `ArrowLeft`, `ArrowRight`, `ArrowUp`, `Plus`, `Minus`, `LocateFixed`, `Lock`, `MessageCircle`, `Bookmark`, `ImageOff`, `Tag`, `User`, `FileText`, `Flag`, `Scissors`, `Pencil`, `Search`, `Bell`, `Map`, `Newspaper`, `MessagesSquare`, `CircleUserRound`, `ShieldCheck`, `Settings`, `Send`, `Eye`, `EyeOff`, `SlidersHorizontal`, `LayoutGrid`, `TriangleAlert`, `HandHeart`, `Lightbulb`, `Wrench`, `MapPin`.
+- Equivalencias: `Check`, `X`, `Ellipsis`, `ChevronDown`, `ChevronLeft`, `ChevronRight`, `ArrowLeft`, `ArrowRight`, `ArrowUp`, `Plus`, `Minus`, `LocateFixed`, `Lock`, `MessageCircle`, `Bookmark`, `ImageOff`, `Tag`, `User`, `FileText`, `Flag`, `Scissors`, `Pencil`, `Search`, `Bell`, `Map`, `Newspaper`, `MessagesSquare`, `CircleUserRound`, `ShieldCheck`, `Settings`, `Send`, `Eye`, `EyeOff`, `SlidersHorizontal`, `LayoutGrid`, `TriangleAlert`, `HandHeart`, `Lightbulb`, `Wrench`, `MapPin`, `Mars`, `Venus`, `VenusAndMars`.
 
 ## Historias de usuario
 
@@ -12724,11 +12724,11 @@ tipo: pantalla
 alcance: TFI
 horas: 1
 depende_de: [AUTH-01, DIS-23, DIS-16, DIS-08, LEG-01, DIS-26, DIS-27, DIS-37]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
+doing: 2026-10-04
 done:
 cierre:
 commit:
@@ -12838,8 +12838,8 @@ El registro es el momento de mayor abandono; una vista previa real del propio cu
 - [ ] **CA-UI-02-07** · Test: `Tab` recorre los campos en orden visual y `Enter` envía. (CU-UI-02-01)
 - [ ] **CA-UI-02-08** · Test de navegador: los seis campos y el botón están dentro del viewport en 1366 × 768 y 390 × 844. (CU-UI-02-01)
 - [ ] **CA-UI-02-09** · Test de navegador: cada campo tiene fondo `#FFFFFF` y borde visible. (CU-UI-02-01)
-- [ ] **CA-UI-02-10** · Test: «sexo» son 3 botones horizontales con icono y seleccionado distinto; «tipo de cuenta» solo Personal/Empresa con explicación debajo. (CU-UI-02-01)
-- [ ] **CA-UI-02-11** · Test de navegador: el botón Crear cuenta queda pegado al final del contenedor, sin aire. (CU-UI-02-01)
+- [x] **CA-UI-02-10** · Test: «sexo» son 3 botones horizontales con icono y seleccionado distinto; «tipo de cuenta» solo Personal/Empresa con explicación debajo. (CU-UI-02-01) — Evidencia: e2e + capturas.
+- [x] **CA-UI-02-11** · Test de navegador: el botón Crear cuenta queda pegado al final del contenedor, sin aire. (CU-UI-02-01) — Evidencia: e2e ULTIMO=BUTTON.
 
 <!-- CARD-END id=UI-02 -->
 

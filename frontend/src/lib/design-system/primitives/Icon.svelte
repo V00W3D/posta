@@ -24,7 +24,7 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		'CircleCheck', 'CircleX', 'Circle', 'TriangleAlert',
 		'Eye', 'EyeOff', 'KeyRound',
 		'BadgeCheck', 'Users', 'HandHeart', 'Lightbulb', 'Wrench',
-		'LoaderCircle', 'House', 'Dices', 'Maximize'
+		'LoaderCircle', 'House', 'Dices', 'Maximize', 'Mars', 'Venus', 'VenusAndMars'
 	] as const;
 
 	/** Símbolo `IconName` del componente. */
@@ -97,7 +97,10 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		ArrowBigUp,
 		House,
 		Dices,
-		Maximize
+		Maximize,
+		Mars,
+		Venus,
+		VenusAndMars
 	} from '@lucide/svelte';
 
 	const MAPA = {
@@ -156,7 +159,10 @@ MAIN OPERATION: Renderiza el icono pedido en 16/20/24 px con la etiqueta accesib
 		ArrowBigUp,
 		House,
 		Dices,
-		Maximize
+		Maximize,
+		Mars,
+		Venus,
+		VenusAndMars
 	} as const;
 
 	type Props = {
