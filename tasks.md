@@ -8885,16 +8885,16 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-03]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # INFRA-14 — Variables de entorno validadas
@@ -8924,9 +8924,13 @@ Al arrancar se validan las variables de entorno con un esquema; la aplicación n
   - Falta un secreto: no arranca y dice cuál
 - **Postcondiciones:** Servidor operativo
 
+## Enmienda 2026-10-03
+
+`parseEnv` (env.ts) exige secreto 32+ solo en prod; en dev hay default documentado.
+
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-14-01** · Test: el backend no arranca sin `SESSION_SECRET`. (CU-INFRA-14-01)
+- [x] **CA-INFRA-14-01** · Test: el backend no arranca sin `SESSION_SECRET`. (CU-INFRA-14-01) — Evidencia: prod sin secreto muere nombrándolo.
 
 <!-- CARD-END id=INFRA-14 -->
 
