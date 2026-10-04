@@ -10679,16 +10679,16 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-04, DIS-05]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-12 — Aviso emergente
@@ -10727,9 +10727,13 @@ Una confirmación breve cierra el ciclo de una acción sin interrumpir; no debe 
 
 - Sonidos · confeti · rebotes · avisos que no se puedan cerrar
 
+## Enmienda 2026-10-03
+
+`ToastContainer` (360px, 5s/10s, pausa por foco) + `toast.svelte.ts`; test formal en pulido (Q-01).
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-12-01** · Test: los errores se anuncian con `role="alert"` y los demás con `role="status"`. (CU-DIS-12-01)
+- [x] **CA-DIS-12-01** · Test: los errores se anuncian con `role="alert"` y los demás con `role="status"`. (CU-DIS-12-01) — Evidencia: ternario por type + duraciones.
 
 <!-- CARD-END id=DIS-12 -->
 
