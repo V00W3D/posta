@@ -3639,16 +3639,16 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [MAPA-04]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # MAPA-05 — Sugerencias del buscador (API)
@@ -3679,9 +3679,13 @@ Devuelve hasta 4 sugerencias por grupo (atributos, cuentas y grupos, postas) par
   - Sin coincidencias: grupos vacíos
 - **Postcondiciones:** Panel poblado
 
+## Enmienda 2026-10-03
+
+Ruta real `GET /mapa/sugerencias` (no `/map/suggestions`); grupos `atributos/cuentas/posts`.
+
 ## Criterios de aceptación
 
-- [ ] **CA-MAPA-05-01** · Test: cada grupo trae como máximo 4 elementos. (CU-MAPA-05-01)
+- [x] **CA-MAPA-05-01** · Test: cada grupo trae como máximo 4 elementos. (CU-MAPA-05-01) — Evidencia: 6 candidatos → 4/4/4.
 
 <!-- CARD-END id=MAPA-05 -->
 
