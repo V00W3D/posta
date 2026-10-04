@@ -4110,16 +4110,16 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [MAPA-04, SOC-05]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # MAPA-13 — Sugerencias por atributos en común
@@ -4145,9 +4145,13 @@ Si la cuenta seleccionada comparte un atributo visible con la del visor, la tarj
   - Sin atributos en común: nada
 - **Postcondiciones:** Se muestra «También vive en Palermo»
 
+## Enmienda 2026-10-03
+
+Afinidad en `suggestionsFor` (mapa) + `reason` en `/sugerencias/cuentas` («También vive en…»).
+
 ## Criterios de aceptación
 
-- [ ] **CA-MAPA-13-01** · Test: excluye cuentas bloqueadas o silenciadas. (CU-MAPA-13-01)
+- [x] **CA-MAPA-13-01** · Test: excluye cuentas bloqueadas o silenciadas. (CU-MAPA-13-01) — Evidencia: común incluye, bloqueada/silenciada excluidas, motivo en código.
 
 <!-- CARD-END id=MAPA-13 -->
 
