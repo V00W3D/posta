@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/messages';
+	import { caida, ERROR_LOGIN_CREDENCIALES, ERROR_LOGIN_IDENTIDAD, ERROR_LOGIN_LIMITE, ERROR_LOGIN_UNVERIFIED, ERROR_LOGIN_SUSPENDED, ERROR_LOGIN_TERMS } from '$lib/voz/messages';
 	/**
 	 * @component LoginPage
 	 * @description Ingreso por zonas (UI-03): AI logo, AD crear cuenta, CC tarjeta
@@ -88,7 +88,7 @@
 		event.preventDefault();
 		if (!identidad.trim() || !password) {
 			status = 'credenciales';
-			error = 'Completá tu identidad y tu contraseña.';
+			error = ERROR_LOGIN_IDENTIDAD;
 			return;
 		}
 		loading = true;
@@ -100,7 +100,7 @@
 			session.login({ id: r.user_id, username: me.username, tipo_cuenta: me.tipo_cuenta, rol: me.rol, email_verificado: me.email_verificado ?? false, terminos_aceptados: r.terminos_aceptados });
 			// LEG-01: versión nueva sin aceptar → a /terminos a aceptar antes de seguir.
 			if (!r.terminos_aceptados) {
-				toast.show('error', 'Cambiaron los términos: aceptalos para seguir.');
+				toast.show('error', ERROR_LOGIN_TERMS);
 				await goto(`/terminos?pendiente=1&redirect=${encodeURIComponent(destinoSeguro(redirect))}`);
 				return;
 			}
@@ -109,23 +109,23 @@
 		} catch (e) {
 			if (esApiError(e) && e.status === 429) {
 				status = 'limite';
-				error = 'Demasiados intentos. Esperá 4 minutos e intentá de nuevo.';
+				error = ERROR_LOGIN_LIMITE;
 				arrancarCuentaRegresiva();
 			} else if (esApiError(e) && e.status === 403 && e.code === 'suspendida') {
 				status = 'suspendida';
 				// http.ts solo expone code, no `hasta` ni `motivo` del envelope:
 				// la fecha exacta llega como PENDIENTE (requiere tocar core/http).
 				suspendidaHasta = null;
-				error = 'Tu cuenta está suspendida.';
+				error = ERROR_LOGIN_SUSPENDED;
 			} else if (esApiError(e) && e.code !== undefined && /verif/.test(e.code)) {
 				status = 'sin_verificar';
-				error = 'Falta verificar tu email.';
+				error = ERROR_LOGIN_UNVERIFIED;
 			} else if (esApiError(e) && e.status === 0) {
 				status = 'credenciales';
 				error = caida('conectar con el servidor, probá de nuevo.');
 			} else {
 				status = 'credenciales';
-				error = 'Usuario o contraseña incorrectos.';
+				error = ERROR_LOGIN_CREDENCIALES;
 				// CU-UI-03-02: solo la contraseña se vacía y el foco vuelve a ella.
 				password = '';
 				document.querySelector<HTMLInputElement>('input[name="password"]')?.focus();

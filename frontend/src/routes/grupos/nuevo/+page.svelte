@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/messages';
+	import { caida, ERROR_GROUP_NAME, ERROR_GROUP_SLUG, slugOcupadoCon } from '$lib/voz/messages';
 	/**
 	 * @component GruposNuevoPage
 	 * @description Crear grupo (UI-24): tarjeta central de 560 px (nombre,
@@ -72,11 +72,11 @@
 		}
 		const v = validarSlugGrupo(slug);
 		if (!v.ok || !name.trim()) {
-			error = v.mensaje ?? 'Ponéle un nombre a tu grupo.';
+			error = v.mensaje ?? ERROR_GROUP_NAME;
 			return;
 		}
 		if (disponible === false) {
-			error = 'Ese @slug ya está ocupado. Probá con otro.';
+			error = ERROR_GROUP_SLUG;
 			return;
 		}
 		creando = true;
@@ -109,7 +109,7 @@
 			const s = sugerenciaDeError(e);
 			if (s) {
 				sugerencia = s;
-				error = `Ese @slug ya está ocupado. Probá con @${s}.`;
+				error = slugOcupadoCon(s);
 			} else {
 				error = e instanceof Error ? e.message : caida('crear el grupo. Reintentá.');
 			}

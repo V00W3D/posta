@@ -5,7 +5,7 @@ RESPONSIBILITY: Una sola pantalla densa con tabs, filtros, tabla, detalle y acti
 MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+motivo
 -->
 <script lang="ts">
-	import { caida } from '$lib/voz/messages';
+	import { caida, ERROR_INESPERADO, ERROR_ADMIN_REASON } from '$lib/voz/messages';
 	/**
 	 * @component Panel
 	 * @description Panel admin sobrio (UI-17): AI título+tabs+buscador, CI filtros
@@ -142,7 +142,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 				hayMas = auditoria.length === byPage;
 			}
 		} catch (e) {
-			error = e instanceof Error ? e.message : 'Error inesperado';
+			error = e instanceof Error ? e.message : ERROR_INESPERADO;
 		} finally {
 			loading = false;
 		}
@@ -196,7 +196,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 	const confirmarModal = async () => {
 		if (!modal) return;
 		if (modal.pideMotivo && !motivo.trim()) {
-			errorModal = 'Escribí el motivo: queda registrado en la auditoría.';
+			errorModal = ERROR_ADMIN_REASON;
 			return;
 		}
 		actuando = true;

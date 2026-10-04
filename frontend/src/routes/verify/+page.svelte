@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/messages';
+	import { caida, invalidCodeWith, ERROR_VERIFY_INVALIDO, ERROR_VERIFY_LIMITE, ERROR_VERIFY_SEIS, ERROR_VERIFY_VENCIDO } from '$lib/voz/messages';
 	/**
 	 * @component VerifyPage
 	 * @description Verificación en 2 pasos (UI-04): tarjeta 440px con 6 casillas,
@@ -86,7 +86,7 @@
 				venceEn -= 1;
 				if (venceEn === 0 && pedido && status === 'idle') {
 					status = 'vencido';
-					error = 'Ese código venció. Pedí uno nuevo.';
+					error = ERROR_VERIFY_VENCIDO;
 				}
 			}
 			if (bloqueoEn > 0) {
@@ -126,7 +126,7 @@
 				status = 'bloqueo';
 				bloqueoEn = 60;
 				cooldown = 60;
-				error = 'Demasiados intentos. Esperá e intentá de nuevo.';
+				error = ERROR_VERIFY_LIMITE;
 			} else {
 				marcarError(err instanceof Error ? err.message : caida('pedir el código, reintentá.'));
 			}
@@ -139,7 +139,7 @@
 	// Falla si: inválido/vencido/reusado (400 mismo mensaje), bloqueo (429).
 	const confirmar = async () => {
 		if (codigo.length !== 6 || loadingConfirmar || status === 'bloqueo' || status === 'exito') {
-			if (codigo.length !== 6) marcarError('El código mide 6 dígitos.');
+			if (codigo.length !== 6) marcarError(ERROR_VERIFY_SEIS);
 			return;
 		}
 		loadingConfirmar = true;
@@ -160,16 +160,16 @@
 			if (esApiError(err) && err.status === 429) {
 				status = 'bloqueo';
 				bloqueoEn = 60;
-				error = 'Demasiados intentos. Esperá e intentá de nuevo.';
+				error = ERROR_VERIFY_LIMITE;
 			} else {
-				const msg = err instanceof Error ? err.message : 'Ese código no es válido.';
+				const msg = err instanceof Error ? err.message : ERROR_VERIFY_INVALIDO;
 				const n = intentosDe(msg);
 				if (/venci/i.test(msg)) {
 					status = 'vencido';
-					error = 'Ese código venció. Pedí uno nuevo.';
+					error = ERROR_VERIFY_VENCIDO;
 				} else {
 					marcarError(
-						n !== null ? msg : `Ese código no es válido.${intentos !== null ? ` Te quedan ${intentos} intentos.` : ''}`,
+						n !== null ? msg : invalidCodeWith(intentos),
 						n
 					);
 				}

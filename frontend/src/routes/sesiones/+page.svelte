@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/messages';
+	import { caida, ERROR_SESSION_CURRENT, ERROR_SESSIONS_LOAD, ERROR_SESSIONS_CLOSE } from '$lib/voz/messages';
 	/**
 	 * @component SesionesPage
 	 * @description Sesiones activas del usuario agrupadas por familia: navegador/SO,
@@ -41,7 +41,7 @@
 	// (CA-UI-14-01): se sale con Cerrar sesión del masthead, no desde acá.
 	const cerrarUna = async (s: SesionActiva) => {
 		if (!puedeCerrarSesion(s.actual)) {
-			toast.show('error', 'Esa es tu sesión actual. Usá Cerrar sesión para salir.');
+			toast.show('error', ERROR_SESSION_CURRENT);
 			return;
 		}
 		cerrando = s.family_id;
@@ -76,7 +76,7 @@
 			toast.show('success', 'Sesión cerrada');
 			sesiones = sesiones.filter((x) => x.actual);
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'No se pudieron cerrar las sesiones');
+			toast.show('error', e instanceof Error ? e.message : ERROR_SESSIONS_CLOSE);
 		} finally {
 			cerrando = null;
 		}
@@ -103,7 +103,7 @@
 
 	<EstadoVista
 		cargando={loading}
-		error={fallo ? 'No se pudieron cargar las sesiones.' : null}
+		error={fallo ? ERROR_SESSIONS_LOAD : null}
 		vacio={sesiones.length === 0}
 		titleVacio="Sin sesiones"
 		textVacio="No hay sesiones abiertas."

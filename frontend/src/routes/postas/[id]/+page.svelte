@@ -17,7 +17,7 @@
 	import { isCategoryVerb } from '$lib/domain/post';
 	import { session } from '$lib/stores/session.svelte';
 	import PostNote from '$lib/features/posts/PostNote.svelte';
-	import { ERRORES, caida } from '$lib/voz/messages';
+	import { ERRORES, caida, invalidVerbFor } from '$lib/voz/messages';
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
 	import { categorias } from '$lib/stores/categories.svelte';
 	import { coverDate, safeFormatDate } from '$lib/utils/format';
@@ -117,7 +117,7 @@
 			return;
 		}
 		if (!isCategoryVerb(post.categoria, type)) {
-			toast.show('error', `«${type}» no vale para esta posta`);
+			toast.show('error', invalidVerbFor(type));
 			return;
 		}
 		try {

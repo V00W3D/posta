@@ -11199,16 +11199,16 @@ tipo: contenido
 alcance: TFI
 horas: 0.5
 depende_de: []
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-19 — Voz y textos
@@ -11240,9 +11240,13 @@ Tono sobrio, formal y cercano, sin exclamaciones, sin jerga de marketing y sin f
 
 - Textos de marketing, pasos numerados o tutoriales dentro de la interfaz
 
+## Enmienda 2026-10-03
+
+Catálogo único `lib/voz/messages.ts`; ci-greps impide literales migrados fuera de él.
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-19-01** · Test: ningún componente escribe un texto de error a mano; todos salen del archivo de mensajes. (CU-DIS-19-01)
+- [x] **CA-DIS-19-01** · Test: ningún componente escribe un texto de error a mano; todos salen del archivo de mensajes. (CU-DIS-19-01) — Evidencia: 8 pantallas migradas + check ci-greps.
 
 <!-- CARD-END id=DIS-19 -->
 

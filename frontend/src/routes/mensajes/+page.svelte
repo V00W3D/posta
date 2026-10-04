@@ -1,5 +1,9 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/messages';
+	import {
+	caida,
+	ERROR_DM_BLOCKED,
+	ERROR_DM_NO_ACCOUNT
+} from '$lib/voz/messages';
 	/**
 	 * @component MensajesPage
 	 * @description Bandeja + hilo de directos (UI-13/SOC-05): buscador,
@@ -260,8 +264,8 @@
 			await loadInbox();
 			await abrir(r.conversacion_id);
 		} catch (e) {
-			if (esApiError(e) && e.status === 403) toast.show('error', 'No podés enviar mensajes a esta persona.');
-			else if (esApiError(e) && e.status === 404) toast.show('error', 'Esa cuenta no existe.');
+			if (esApiError(e) && e.status === 403) toast.show('error', ERROR_DM_BLOCKED);
+			else if (esApiError(e) && e.status === 404) toast.show('error', ERROR_DM_NO_ACCOUNT);
 			else toast.show('error', caida('enviar. Reintentá.'));
 		} finally {
 			enviando = false;
@@ -448,7 +452,7 @@
 						</div>
 					{/if}
 					{#if noAcepta}
-						<p role="alert" class="border-b border-ink-200 px-3 py-2 text-body">No podés send mensajes a esta persona.</p>
+						<p role="alert" class="border-b border-ink-200 px-3 py-2 text-body">{ERROR_DM_BLOCKED}</p>
 					{/if}
 					<div bind:this={hiloEl} role="log" aria-live="polite" aria-label={`Mensajes con ${otro}`} class="min-h-0 flex-1 overflow-y-auto px-3 py-2">
 						{#each groups as g (g.dia + g.items[0]?.id)}

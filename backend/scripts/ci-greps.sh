@@ -58,3 +58,5 @@ test -z "$(grep -rn --include='*.ts' --include='*.svelte' -P '[✓✕⋯▾↑�
 test -z "$(grep -rn --include='*.svelte' --include='*.css' -E 'z-index:\s*[0-9]|z-\[[0-9]|z-[0-9]+[^a-z-]' frontend/src 2>/dev/null | grep -v 'diagramas/' | grep -vE ':[0-9]+:\s*(\*|//|/\*\*|<!--)' || true)"
 # DIS-33: fechas/números/moneda solo desde lib/utils/format.ts.
 test -z "$(grep -rn --include='*.ts' --include='*.svelte' -E 'toLocale(Date|Time|String)|new Intl\.|Intl\.(Number|DateTime|RelativeTime)Format' frontend/src 2>/dev/null | grep -v 'lib/utils/format.ts' | grep -v '\.test\.' | grep -vE ':[0-9]+:\s*(\*|//|/\*\*|<!--)' || true)"
+# DIS-19: los textos de error salen de lib/voz/messages.ts, no a mano.
+test -z "$(grep -rn --include='*.svelte' --include='*.ts' -E \"'(Usuario o contraseña incorrectos|Demasiados intentos|No pudimos|Se cortó la conexión|Ese código|Código inválido|Escribí tu clave|Escribí BAJA|Falta verificar|cuenta está suspendida|Completá tu identidad|No podés enviar mensajes a esta persona|no vale para esta posta)'\" frontend/src 2>/dev/null | grep -v 'lib/voz/messages.ts' || true)"

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { caida } from '$lib/voz/messages';
+	import { caida, ERROR_DELETE_PASSWORD, ERROR_DELETE_CONFIRM, ERROR_CODE_INVALID } from '$lib/voz/messages';
 	/**
 	 * @component CuentaPage
 	 * @description Ajustes mínimos de la cuenta (AUTH-11 + AUTH-12): cambiar clave, email,
@@ -67,7 +67,7 @@
 			emailKey = '';
 			codigo = '';
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'Código inválido');
+			toast.show('error', e instanceof Error ? e.message : ERROR_CODE_INVALID);
 		} finally {
 			enviando = null;
 		}
@@ -96,7 +96,7 @@
 			telefonoKey = '';
 			codigoTel = '';
 		} catch (e) {
-			toast.show('error', e instanceof Error ? e.message : 'Código inválido');
+			toast.show('error', e instanceof Error ? e.message : ERROR_CODE_INVALID);
 		} finally {
 			enviando = null;
 		}
@@ -106,11 +106,11 @@
 	// sale de la sesión y avisa los 30 días de restauración.
 	const darDeBaja = async () => {
 		if (!keyBaja) {
-			toast.show('error', 'Escribí tu clave para confirmar la baja');
+			toast.show('error', ERROR_DELETE_PASSWORD);
 			return;
 		}
 		if (!bajaConfirmada(textoBaja)) {
-			toast.show('error', 'Escribí BAJA en mayúsculas para confirmar');
+			toast.show('error', ERROR_DELETE_CONFIRM);
 			return;
 		}
 		const ok = await confirmDialog.request({

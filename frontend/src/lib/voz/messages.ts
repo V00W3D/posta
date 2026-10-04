@@ -42,6 +42,53 @@ export const caida = (action: string): string => {
 	if (!a) return ERROR_CARGA;
 	return `No se pudo ${a}`;
 }
+/** Error inesperado con tono sobrio: sin tecnicismos, con voseo. */
+export const ERROR_INESPERADO = 'No pudimos hacer eso. Reintentá.';
+/** Código de verificación que no coincide. */
+export const ERROR_CODE_INVALID = 'Código inválido';
+/** Textos de cuenta: confirmaciones de baja. */
+export const ERROR_DELETE_PASSWORD = 'Escribí tu clave para confirmar la baja';
+export const ERROR_DELETE_CONFIRM = 'Escribí BAJA en mayúsculas para confirmar';
+/** Textos de sesiones. */
+export const ERROR_SESSION_CURRENT = 'Esa es tu sesión actual. Usá Cerrar sesión para salir.';
+/** No se pudieron cerrar. */
+export const ERROR_SESSIONS_CLOSE = 'No se pudieron cerrar las sesiones';
+/** No se pudieron cargar. */
+export const ERROR_SESSIONS_LOAD = 'No se pudieron cargar las sesiones.';
+/** Textos de login. */
+export const ERROR_LOGIN_IDENTIDAD = 'Completá tu identidad y tu contraseña.';
+/** Términos cambiados. */
+export const ERROR_LOGIN_TERMS = 'Cambiaron los términos: aceptalos para seguir.';
+/** Límite de intentos. */
+export const ERROR_LOGIN_LIMITE = 'Demasiados intentos. Esperá 4 minutos e intentá de nuevo.';
+/** Cuenta suspendida. */
+export const ERROR_LOGIN_SUSPENDED = 'Tu cuenta está suspendida.';
+/** Falta verificación. */
+export const ERROR_LOGIN_UNVERIFIED = 'Falta verificar tu email.';
+/** Credenciales. */
+export const ERROR_LOGIN_CREDENCIALES = 'Usuario o contraseña incorrectos.';
+/** Textos de verificación. */
+export const ERROR_VERIFY_VENCIDO = 'Ese código venció. Pedí uno nuevo.';
+/** Límite de intentos. */
+export const ERROR_VERIFY_LIMITE = 'Demasiados intentos. Esperá e intentá de nuevo.';
+/** Largo del código. */
+export const ERROR_VERIFY_SEIS = 'El código mide 6 dígitos.';
+/** Código inválido. */
+export const ERROR_VERIFY_INVALIDO = 'Ese código no es válido.';
+/** Código inválido con intentos restantes. */
+export const invalidCodeWith = (intentos: number | null): string =>
+	intentos !== null ? `Ese código no es válido. Te quedan ${intentos} intentos.` : 'Ese código no es válido.';
+/** Textos de grupos. */
+export const ERROR_GROUP_NAME = 'Ponéle un nombre a tu grupo.';
+export const ERROR_GROUP_SLUG = 'Ese @slug ya está ocupado. Probá con otro.';
+export const slugOcupadoCon = (s: string): string => `Ese @slug ya está ocupado. Probá con @${s}.`;
+/** Textos de directos: 403/404 y aviso en hilo. */
+export const ERROR_DM_BLOCKED = 'No podés enviar mensajes a esta persona.';
+export const ERROR_DM_NO_ACCOUNT = 'Esa cuenta no existe.';
+/** Textos de admin. */
+export const ERROR_ADMIN_REASON = 'Escribí el motivo: queda registrado en la auditoría.';
+/** Texto de posta: verbo que no corresponde a la categoría. */
+export const invalidVerbFor = (type: string): string => `«${type}» no vale para esta posta`;
 /** Mensaje de error para login/registro según status; nunca incluye "Error 500". */
 export const authErrorMessage = (status: number): string => {
 	if (status === 429) return 'Demasiados intentos, esperá e intentá de nuevo.';
