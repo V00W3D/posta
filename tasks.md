@@ -8072,16 +8072,16 @@ tipo: proceso
 alcance: Ext
 horas: 0.5
 depende_de: [MED-01, INFRA-05]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # MED-04 — Limpieza de imágenes huérfanas
@@ -8108,9 +8108,13 @@ Una tarea diaria borra las imágenes sin uso con más de 24 horas.
   - Falla: se registra y continúa
 - **Postcondiciones:** Almacén sin huérfanas
 
+## Enmienda 2026-10-03
+
+Tarea `limpiarMedios` diaria (`usado_por=''` + 24h); falla aislada por ítem.
+
 ## Criterios de aceptación
 
-- [ ] **CA-MED-04-01** · Test: borra las huérfanas y conserva las usadas. (CU-MED-04-01)
+- [x] **CA-MED-04-01** · Test: borra las huérfanas y conserva las usadas. (CU-MED-04-01) — Evidencia: huérfana vieja borrada, reciente y usada conservadas.
 
 <!-- CARD-END id=MED-04 -->
 
