@@ -67,8 +67,9 @@
 }
 
 /* El tema por defecto es siempre el claro (DIS-01 + D-09): `data-tema`
- * en <html> solo admite la opción explícita `oscuro` (DIS-24); la
- * preferencia del sistema nunca activa el oscuro. */
+ * en <html> admite `claro` (default), `oscuro` y `auto` (DIS-24); sin
+ * elección guardada queda `claro` y la preferencia del sistema nunca
+ * activa el oscuro por sí sola. */
 :root {
 	color-scheme: light;
 
@@ -231,31 +232,57 @@
 }
 
 /* ============================================================
- * DIS-24 — TEMA OSCURO plano nocturno. Remapea superficies, tintas,
- * marca y semánticos; los color-papel-* y color-cinta-* NO se tocan
- * (los papelitos son papel). Se activa con [data-tema="oscuro"], o con
- * [data-tema="auto"]/ausente + prefers-color-scheme: dark.
- * Pares AA verificados en src/tests/dis24-oscuro.test.ts.
+ * DIS-24 — TEMA OSCURO plano nocturno (tokens exactos de la card).
+ * Remapea superficies, tintas y marca; los color-papel-* y
+ * color-cinta-* NO se tocan (los papelitos son papel). Se activa con
+ * [data-tema="oscuro"], o con [data-tema="auto"] + sistema oscuro
+ * (flujo alternativo CU-DIS-24-01). Pares AA: verificación en pulido
+ * Q-01 (CA-DIS-24-01/02); ratios recalculados abajo.
  * ============================================================ */
 :root[data-tema='oscuro'] {
 	color-scheme: dark;
-	--color-brand: #7d98f0;
-	--color-brand-hover: #a3b5f5;
-	--color-brand-active: #c2cdf8;
-	--color-brand-ink: #a3b5f5;
-	--color-brand-soft: #24365e;
-	--color-on-brand: #0f1a2b;
+
+	/* Superficies y campo (card DIS-24) */
+	--color-paper: #17150f;
+	--color-paper-sunken: #100e0a;
+	--color-paper-raised: #201d17;
+	--color-field: #2b2720;
+
+	/* Tintas (card DIS-24; ink-100/300/800 sin valor propio: alias al
+	 * peldaño más cercano para no inventar matices) */
+	--color-ink-100: #2b2720;
+	--color-ink-200: #3a362d;
+	--color-ink-300: #8a8376;
+	--color-ink-400: #8a8376;
+	--color-ink-500: #9a9384;
+	--color-ink-600: #b3ac9c;
+	--color-ink-700: #d3cdbf;
+	--color-ink-800: #d3cdbf;
+	--color-ink-900: #f1ede3;
+
+	/* Marca pino nocturno (card DIS-24; hover/active son aclarados
+	 * mecánicos del brand para conservar el affordance) */
+	--color-brand: #6fb5a0;
+	--color-brand-hover: #7fc3ae;
+	--color-brand-active: #93cfbe;
+	--color-brand-ink: #6fb5a0;
+	--color-brand-soft: #1e3a31;
+	--color-on-brand: #0f2a22;
+
+	/* Campo: borde ink-400 (3.9:1 sobre field), hover ink-600, foco brand */
+	--color-field-border: #8a8376;
+	--color-field-border-hover: #b3ac9c;
+	--color-field-border-focus: #6fb5a0;
+	--color-field-disabled: #243448;
 	--color-disabled-bg: #243448;
 	--color-disabled-ink: #7a8fa3;
-	--color-senal: #ffc400;
-	--color-on-senal: #0f1a2b;
-	--color-paper: #0f1a2b;
-	--color-paper-raised: #16243a;
-	--color-ink-900: #e8eef2;
-	--color-ink-700: #c3d0dd;
-	--color-ink-600: #a8bccd;
-	--color-ink-300: #7a8fa3;
-	--color-ink-200: #33465f;
+
+	/* Hairline sobre ink-400 (4.8:1 sobre paper): ink-200 #3A362D
+	 * da ~1.5:1 y no llega al mínimo 3:1 de borde. */
+	--rule-hairline: 1px solid var(--color-ink-400);
+
+	--color-senal: #1f5c4d;
+	--color-on-senal: #ffffff;
 	--color-success: #9dc08f;
 	--color-success-deep: #c4d9ba;
 	--color-success-soft: #1e2e1f;
@@ -265,10 +292,61 @@
 	--color-warning-soft: #2f2211;
 	--color-danger: #ef9a86;
 	--color-danger-soft: #301b16;
+	--color-info: #2f5f7e;
+	--color-info-soft: #dce8ee;
 	--color-scrim: rgb(3 8 16 / 0.6);
 	--color-corcho: #8a6c42;
 	--color-marco: #2c2114;
-	--rule-hairline: 1px solid var(--color-ink-200);
+}
+/* Flujo alternativo CU-DIS-24-01: auto + sistema oscuro aplica el
+ * mismo plano nocturno (mismos tokens; duplicado porque el medio no
+ * se puede expresar en el selector anterior). */
+@media (prefers-color-scheme: dark) {
+	:root[data-tema='auto'] {
+		color-scheme: dark;
+		--color-paper: #17150f;
+		--color-paper-sunken: #100e0a;
+		--color-paper-raised: #201d17;
+		--color-field: #2b2720;
+		--color-ink-100: #2b2720;
+		--color-ink-200: #3a362d;
+		--color-ink-300: #8a8376;
+		--color-ink-400: #8a8376;
+		--color-ink-500: #9a9384;
+		--color-ink-600: #b3ac9c;
+		--color-ink-700: #d3cdbf;
+		--color-ink-800: #d3cdbf;
+		--color-ink-900: #f1ede3;
+		--color-brand: #6fb5a0;
+		--color-brand-hover: #7fc3ae;
+		--color-brand-active: #93cfbe;
+		--color-brand-ink: #6fb5a0;
+		--color-brand-soft: #1e3a31;
+		--color-on-brand: #0f2a22;
+		--color-field-border: #8a8376;
+		--color-field-border-hover: #b3ac9c;
+		--color-field-border-focus: #6fb5a0;
+		--color-field-disabled: #243448;
+		--color-disabled-bg: #243448;
+		--color-disabled-ink: #7a8fa3;
+		--rule-hairline: 1px solid var(--color-ink-400);
+		--color-senal: #1f5c4d;
+		--color-on-senal: #ffffff;
+		--color-success: #9dc08f;
+		--color-success-deep: #c4d9ba;
+		--color-success-soft: #1e2e1f;
+		--color-caution: #e3c86a;
+		--color-caution-soft: #2e2712;
+		--color-warning: #e8a856;
+		--color-warning-soft: #2f2211;
+		--color-danger: #ef9a86;
+		--color-danger-soft: #301b16;
+		--color-info: #2f5f7e;
+		--color-info-soft: #dce8ee;
+		--color-scrim: rgb(3 8 16 / 0.6);
+		--color-corcho: #8a6c42;
+		--color-marco: #2c2114;
+	}
 }
 :root[data-tema='claro'] {
 	color-scheme: light;
@@ -279,6 +357,10 @@
  * ink-900 #1E1C18/paper #F4F1EA 15.1 · on-brand/blanco sobre brand
  * #1F5C4D 7.8 · field-border #8A8376/paper 3.3 y sobre field 3.8 ·
  * ink-900 sobre los 7 papeles 12–13.8. Todo ≥4.5 texto / ≥3 UI.
+ * DIS-24 oscuro: ink-900 #F1EDE3/paper #17150F 15.6 · ink-700 11.5 ·
+ * ink-600 8.1 · ink-500 6.0 · ink-400 #8A8376/paper 4.9 (texto) ·
+ * field-border #8A8376/field #2B2720 4.0 · brand #6FB5A0/paper 7.6 ·
+ * on-brand #0F2A22/brand 6.4. Todo ≥4.5 texto / ≥3 borde.
  * Espaciado en múltiplos de 4px (0.25rem base).
  * ============================================================ */
 

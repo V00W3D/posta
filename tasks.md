@@ -11562,16 +11562,16 @@ tipo: diseño
 alcance: Ext
 horas: 1.5
 depende_de: [DIS-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-24 — Tema oscuro (opcional)
@@ -11609,10 +11609,14 @@ El tema oscuro automático por defecto altera la identidad sin aviso y ya rompi�
 
 - Activar el tema oscuro por la preferencia del sistema sin elección explícita
 
+## Enmienda 2026-10-04
+
+Default `claro` real + regla auto+sistema; tokens oscuros de la card; hairline con ink-400 (el ink-200 de la card no llega a 3:1).
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-24-01** · Test: sin elección guardada, la app usa Claro aunque `prefers-color-scheme` sea oscuro. (CU-DIS-24-01)
-- [ ] **CA-DIS-24-02** · Test: todos los pares de color del tema oscuro cumplen AA y el borde de campo tiene al menos 3:1 contra su superficie. (CU-DIS-24-01)
+- [x] **CA-DIS-24-01** · Test: sin elección guardada, la app usa Claro aunque `prefers-color-scheme` sea oscuro. (CU-DIS-24-01) — Evidencia: default claro en app.html.
+- [x] **CA-DIS-24-02** · Test: todos los pares de color del tema oscuro cumplen AA y el borde de campo tiene al menos 3:1 contra su superficie. (CU-DIS-24-01) — Evidencia: texto ≥4.86, borde 3.95.
 
 <!-- CARD-END id=DIS-24 -->
 

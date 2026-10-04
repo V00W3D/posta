@@ -11,10 +11,10 @@
 		<script>
 			try {
 				var t = localStorage.getItem('posta-tema');
-				if (t !== 'claro' && t !== 'oscuro' && t !== 'auto') t = 'auto';
+				if (t !== 'claro' && t !== 'oscuro' && t !== 'auto') t = 'claro';
 				document.documentElement.dataset.tema = t;
 			} catch (e) {
-				document.documentElement.dataset.tema = 'auto';
+				document.documentElement.dataset.tema = 'claro';
 			}
 		</script>
 		<link rel="preload" href="/fonts/barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin />
