@@ -16,10 +16,10 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		MessagesSquare,
 		Newspaper,
 		Plus,
-		Search,
 		ShieldCheck
 	} from '@lucide/svelte';
 	import { DESTINOS, destinoActivo, destinosVisibles, type Destino } from './destinos';
+	import SearchField from '$lib/design-system/primitives/SearchField.svelte';
 	import { FranjaSinConexion } from '$lib/features/errores';
 	import { session } from '$lib/stores/session.svelte';
 	import { avisos } from '$lib/stores/notifications.svelte';
@@ -211,32 +211,27 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			</a>
 			<div class="hidden flex-1 justify-center sm:flex">
 				<div class="relative w-full max-w-form-lg xl:max-w-reading">
-					<span aria-hidden="true" class="absolute top-1/2 left-3 -translate-y-1/2 text-ink-500">
-						<Search size={16} strokeWidth={1.75} />
-					</span>
 					<label for="buscador-global" class="sr-only">Buscá en la ciudad</label>
-					<input
-						id="buscador-global"
-						type="search"
-						bind:value={busqueda}
-						oninput={() => {
-							alEscribir();
-							pedirSug(busqueda);
-						}}
-						onkeydown={alTeclaSug}
-						onfocus={() => {
-							if (sugItems.length > 0) sugAbierto = true;
-						}}
-						onblur={() => {
-							setTimeout(() => (sugAbierto = false), 120);
-						}}
-						placeholder="Buscá en la ciudad: bici, peluquería, @maria"
-						autocomplete="off"
-						role="combobox"
-						aria-expanded={sugAbierto && sugItems.length > 0}
-						aria-controls="sugerencias-header"
-						class="min-h-[44px] w-full rounded-md border border-ink-300 bg-paper pr-3 pl-12 text-body placeholder:text-ink-500 focus:border-brand focus:ring-2 focus:ring-brand"
-					/>
+				<SearchField
+					id="buscador-global"
+					bind:value={busqueda}
+					oninput={() => {
+						alEscribir();
+						pedirSug(busqueda);
+					}}
+					onkeydown={alTeclaSug}
+					onfocus={() => {
+						if (sugItems.length > 0) sugAbierto = true;
+					}}
+					onblur={() => {
+						setTimeout(() => (sugAbierto = false), 120);
+					}}
+					placeholder="Buscá en la ciudad: bici, peluquería, @maria"
+					autocomplete="off"
+					role="combobox"
+					aria-expanded={sugAbierto && sugItems.length > 0}
+					aria-controls="sugerencias-header"
+				/>
 					{#if sugAbierto && sugItems.length > 0}
 						<div
 							id="sugerencias-header"
@@ -380,15 +375,13 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		{#if isMap}
 			<div class="flex h-[var(--h-mobile-search)] items-center px-4 sm:hidden">
 				<label for="buscador-mapa" class="sr-only">Buscá en la ciudad</label>
-				<input
+				<SearchField
 					id="buscador-mapa"
-					type="search"
 					bind:value={busqueda}
 					oninput={alEscribir}
 					onkeydown={alEnter}
 					placeholder="Buscá en la ciudad"
 					autocomplete="off"
-					class="min-h-[44px] w-full rounded-md border border-ink-300 bg-paper px-3 text-body focus:border-brand"
 				/>
 			</div>
 		{:else if !isCanvas}

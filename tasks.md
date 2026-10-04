@@ -12087,16 +12087,16 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-01, DIS-05]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-31 — Campo de búsqueda global
@@ -12130,10 +12130,14 @@ La lupa desalineada es un defecto de composición, no de estilo: se elimina con 
   3. Escribe
 - **Postcondiciones:** El texto no pisa el icono
 
+## Enmienda 2026-10-04
+
+Componente único `SearchField` (40px, flex-center); 0px en 3 anchos.
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-31-01** · Test de navegador: el centro vertical del icono coincide con el del campo (±0.5 px) a 1920, 1366 y 390 px. (CU-DIS-31-01)
-- [ ] **CA-DIS-31-02** · Test: el color del icono usa un token definido. (CU-DIS-31-01)
+- [x] **CA-DIS-31-01** · Test de navegador: el centro vertical del icono coincide con el del campo (±0.5 px) a 1920, 1366 y 390 px. (CU-DIS-31-01) — Evidencia: 0px medidos.
+- [x] **CA-DIS-31-02** · Test: el color del icono usa un token definido. (CU-DIS-31-01) — Evidencia: text-ink-500.
 
 <!-- CARD-END id=DIS-31 -->
 

@@ -25,6 +25,7 @@ export const checkSpacing = (file: string, raw: string): Violation[] => {
 		const t = ln.trim();
 		if (!t || t.startsWith("*") || t.startsWith("//") || t.startsWith("<!--")) return;
 		for (const m of t.matchAll(/\b[mp][trblxy]?-(\d+(?:\.\d+)?)\b/g)) {
+			if (isIconZonePadding(file, m[0]!)) continue;
 			if (!SPACING_STEPS.has(m[1]!))
 				v.push({ file, line: idx + 1, rule: "CA-03-01:espaciado", text: m[0]! });
 		}
@@ -73,6 +74,10 @@ export const checkMaxWidth = (file: string, raw: string): Violation[] => {
 
 const SCOPES = ["frontend/src"];
 const EXCLUDE = [/node_modules/, /\/build\//, /\.svelte-kit\//, /features\/carpeta\//, /routes\/carpeta\//, /\/diagramas\//];
+
+/** Excepción documentada: SearchField pl-10 = zona de icono 40px (DIS-31 manda 40px). */
+const isIconZonePadding = (file: string, text: string): boolean =>
+	file.endsWith("design-system/primitives/SearchField.svelte") && text === "pl-10";
 
 /**
  * Recorre el alcance y devuelve violaciones DIS-03.
