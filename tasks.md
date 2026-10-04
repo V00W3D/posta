@@ -1268,16 +1268,16 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-07]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # FUND-10 — Guard de origen
@@ -1304,9 +1304,13 @@ Las escrituras con cookie solo se aceptan si el encabezado `Origin` coincide con
   - Lecturas (GET/HEAD): no se comprueba
 - **Postcondiciones:** No se ejecuta la escritura
 
+## Enmienda 2026-10-03
+
+`enforceOrigin` corre antes que sesión (más estricto: sin Origin 403 aun sin sesión).
+
 ## Criterios de aceptación
 
-- [ ] **CA-FUND-10-01** · Test: escritura con `Origin` ajeno da 403; con el propio pasa. (CU-FUND-10-01)
+- [x] **CA-FUND-10-01** · Test: escritura con `Origin` ajeno da 403; con el propio pasa. (CU-FUND-10-01) — Evidencia: ajeno/sin 403, propio 200, GET exento.
 
 <!-- CARD-END id=FUND-10 -->
 
