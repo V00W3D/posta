@@ -16,6 +16,7 @@
 	import { session } from '$lib/stores/session.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import Logo from '$lib/design-system/primitives/Logo.svelte';
 
 	type Props = {
 		key: 'terminos' | 'privacidad' | 'normas';
@@ -141,7 +142,7 @@
 				aria-label="Posta, inicio"
 				class="legal-logo"
 			>
-				posta<span aria-hidden="true" class="legal-punto"></span>
+				<Logo variant="full" height={24} />
 			</a>
 			<div class="legal-titulo">
 				<h1 class="legal-h1">{d.titulo}</h1>

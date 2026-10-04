@@ -11694,11 +11694,11 @@ tipo: diseño
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-01, DIS-02]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
+doing: 2026-10-04
 done:
 cierre:
 commit:

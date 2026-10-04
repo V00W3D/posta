@@ -20,6 +20,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	} from '@lucide/svelte';
 	import { DESTINOS, destinoActivo, destinosVisibles, type Destino } from './destinos';
 	import SearchField from '$lib/design-system/primitives/SearchField.svelte';
+	import Logo from '$lib/design-system/primitives/Logo.svelte';
 	import { FranjaSinConexion } from '$lib/features/errores';
 	import { session } from '$lib/stores/session.svelte';
 	import { avisos } from '$lib/stores/notifications.svelte';
@@ -205,9 +206,9 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			<a
 				href={session.getAutenticado() ? '/mapa' : '/feed'}
 				aria-label="Posta, inicio"
-				class="flex h-14 w-14 shrink-0 items-center justify-center font-display text-display-sm font-black tracking-tight text-brand-ink uppercase"
+				class="flex h-14 shrink-0 items-center justify-center px-1 text-ink-900"
 			>
-				posta<span aria-hidden="true" class="-ml-0.5 -mt-3 h-1.5 w-1.5 rounded-full bg-senal"></span>
+				<Logo variant="full" height={24} />
 			</a>
 			<div class="hidden flex-1 justify-center sm:flex">
 				<div class="relative w-full max-w-form-lg xl:max-w-reading">
@@ -417,7 +418,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 								<span aria-hidden="true" class="absolute top-0 left-0 h-full w-[3px] bg-brand"></span>
 							{/if}
 							<Icon size={24} strokeWidth={1.75} aria-hidden="true" />
-							{d.etiqueta}
+							{d.label}
 						</a>
 					</li>
 				{/each}
@@ -464,23 +465,23 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 							<a
 								href={d.ruta}
 								aria-current={activo === d.clave ? 'page' : undefined}
-								aria-label={d.etiqueta}
+								aria-label={d.label}
 								class="flex flex-1 flex-col items-center justify-center gap-0.5 text-micro {activo === d.clave
 									? 'font-semibold text-brand'
 									: 'text-ink-700'}"
 							>
 								<Icon size={20} strokeWidth={1.75} aria-hidden="true" />
-								{d.etiqueta}
+								{d.label}
 							</a>
 						{:else}
 							<!-- Sin sesión, las pestañas protegidas llevan a entrar. -->
 							<a
 								href="/login"
-								aria-label={d.etiqueta + ' (requiere cuenta)'}
+								aria-label={d.label + ' (requiere cuenta)'}
 								class="flex flex-1 flex-col items-center justify-center gap-0.5 text-micro text-ink-700"
 							>
 								<Icon size={20} strokeWidth={1.75} aria-hidden="true" />
-								{d.etiqueta}
+								{d.label}
 							</a>
 						{/if}
 					</li>

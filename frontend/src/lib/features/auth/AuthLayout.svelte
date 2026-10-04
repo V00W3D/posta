@@ -1,7 +1,7 @@
 <script lang="ts">
 /**
  * @component AuthLayout
- * @description Marco único de las pantallas de acceso (DIS-23): fondo ciudad
+ * @description Marco único de las pantallas de acceso (DIS-23): bg ciudad
  *              no explorable con deriva lenta al 35 % degradado a paper en los
  *              bordes (en celular paper liso; sin deriva con reduced-motion),
  *              tarjeta-papelito centrada (paper-raised, hairline, radio md,
@@ -10,6 +10,7 @@
  *              (tarjeta 400 px, 440 en registro) / BC (nota). Sin header.
  */
 import type { Snippet } from 'svelte';
+import Logo from '$lib/design-system/primitives/Logo.svelte';
 
 type Props = {
 	titulo: string;
@@ -40,7 +41,7 @@ let {
 	<div class="auth-ciudad" aria-hidden="true"></div>
 	<div class="auth-grilla">
 		<div class="auth-ai">
-			<a href="/" class="font-display text-display-lg text-brand" aria-label="Posta, inicio">posta·</a>
+			<a href="/" class="text-ink-900" aria-label="Posta, inicio"><Logo variant="full" height={28} /></a>
 		</div>
 		<p class="auth-ad">
 			{#if pregunta}<span class="auth-pregunta">{pregunta} </span>{/if}
