@@ -377,6 +377,16 @@ a {
 	border-color: var(--color-danger);
 }
 
+/* Autocompletado del navegador (DIS-08 CA-05): Chrome pinta su propio
+ * fondo; se fuerza la superficie field con un inset generoso. */
+input.field-control:-webkit-autofill,
+textarea.field-control:-webkit-autofill,
+select.field-control:-webkit-autofill {
+	-webkit-box-shadow: 0 0 0 100px var(--color-field) inset;
+	-webkit-text-fill-color: var(--color-ink-900);
+	caret-color: var(--color-ink-900);
+}
+
 /* Link estirado: el título de la card es el único link, pero su área
  * cubre toda la card (los botones flotan con z-mapa-overlay por encima). Misma
  * navegación con mouse o teclado, sin HTML inválido. */

@@ -14,9 +14,10 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import CodeInput from '$lib/design-system/primitives/CodeInput.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import { esApiError } from '$lib/core/http';
-	import { repartirPegado, codigoCompleto, formatoTiempo, focoTrasBackspace } from '$lib/features/auth/verify-codigo';
+	import { formatoTiempo } from '$lib/features/auth/verify-codigo';
 	import { maskEmail, maskPhone, intentosDe } from './verificacion';
 	import AuthLayout from '$lib/features/auth/AuthLayout.svelte';
 
@@ -24,7 +25,7 @@
 
 	let canal = $state<Canal>(page.url.searchParams.get('canal') === 'phone' ? 'phone' : 'email');
 	let destino = $state(page.url.searchParams.get('email') ?? '');
-	let digitos = $state<string[]>(['', '', '', '', '', '']);
+	let codigo = $state('');
 	let pedido = $state(false);
 	let status = $state<'idle' | 'error' | 'vencido' | 'bloqueo' | 'exito'>('idle');
 	let error = $state('');
@@ -40,9 +41,7 @@
 	let vibrar = $state(false);
 	let exitoTimer: ReturnType<typeof setTimeout> | null = null;
 	let intervalo: ReturnType<typeof setInterval> | null = null;
-	let celdas: HTMLInputElement[] = [];
 
-	let codigo = $derived(digitos.join(''));
 	let destinoMascara = $derived(
 		!destino ? '' : canal === 'email' ? maskEmail(destino) : maskPhone(destino)
 	);
@@ -52,7 +51,7 @@
 		if (c === canal) return;
 		canal = c;
 		destino = '';
-		digitos = ['', '', '', '', '', ''];
+		codigo = '';
 		pedido = false;
 		status = 'idle';
 		error = '';
@@ -117,10 +116,9 @@
 					? await verifyApi.pedirEmail(destino.trim())
 					: await verifyApi.pedirTelefono(destino.trim());
 			pedido = true;
-			digitos = ['', '', '', '', '', ''];
+			codigo = '';
 			cooldown = 60;
 			venceEn = r.expires_in_secs;
-			celdas[0]?.focus();
 		} catch (err) {
 			if (esApiError(err) && err.status === 429) {
 				status = 'bloqueo';
@@ -179,33 +177,19 @@
 		}
 	}
 
-	const alDigitar = (i: number, v: string) => {
-		const d = v.replace(/\D/g, '').slice(-1);
-		digitos[i] = d;
+	// Propósito: confirma solo el cambio al estado de error; CodeInput reparte el
+	// pegado y avanza el foco. Auto-confirma al completar los 6 dígitos.
+	$effect(() => {
+		if (pedido && codigo.length === 6 && status === 'idle' && !loadingConfirmar) {
+			void confirmar();
+		}
+	});
+
+	const alEscribir = () => {
 		if (status === 'error') {
 			status = pedido ? 'idle' : status;
 			if (status === 'idle') error = '';
 		}
-		if (d && i < 5) celdas[i + 1]?.focus();
-		if (codigoCompleto(digitos)) void confirmar();
-	}
-
-	const alPegado = (e: ClipboardEvent) => {
-		const r = repartirPegado(e.clipboardData?.getData('text') ?? '');
-		if (r) {
-			e.preventDefault();
-			digitos = r;
-			error = '';
-			if (status === 'error') status = 'idle';
-			celdas[5]?.focus();
-			void confirmar();
-		}
-	}
-
-	const alTecla = (i: number, e: KeyboardEvent) => {
-		if (e.key !== 'Backspace') return;
-		const destino = focoTrasBackspace(i, digitos);
-		if (destino >= 0) celdas[destino]?.focus();
 	}
 
 	const salir = async () => {
@@ -292,28 +276,14 @@
 				</button>
 
 				{#if pedido}
-					<div
-						class="mt-4 grid max-w-full grid-cols-6 gap-2 {vibrar ? 'verify-vibra' : ''}"
-						role="group"
-						aria-label="Código de 6 dígitos"
-					>
-						{#each digitos as d, i (i)}
-							<input
-								bind:this={celdas[i]}
-								class="h-[60px] w-full min-w-0 border bg-paper text-center font-display text-xl font-bold text-ink-900 focus:border-brand focus:outline-none max-sm:h-[52px] {status ===
-									'error' || status === 'vencido'
-									? 'border-danger'
-									: 'border-ink-300'}"
-								inputmode="numeric"
-								autocomplete="one-time-code"
-								maxlength={1}
-								aria-label={`Dígito ${i + 1} de 6`}
-								value={d}
-								oninput={(e) => alDigitar(i, (e.target as HTMLInputElement).value)}
-								onpaste={alPegado}
-								onkeydown={(e) => alTecla(i, e)}
-							/>
-						{/each}
+					<div class={vibrar ? 'verify-vibra' : ''} oninput={alEscribir}>
+						<CodeInput
+							bind:value={codigo}
+							digitos={6}
+							label="Código de 6 dígitos"
+							required
+							error={status === 'error' || status === 'vencido' ? error : undefined}
+						/>
 					</div>
 					{#if venceEn > 0}
 						<p class="mt-2 text-caption text-ink-600" aria-live="polite">

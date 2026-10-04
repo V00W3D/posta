@@ -161,7 +161,7 @@
 					maxlength={ACCOUNT_LIMITS.bio.max}
 					rows={3}
 					placeholder="Contá quién sos en una línea…"
-					class="field-control resize-y placeholder:text-ink-600/50 focus:border-b-2 focus:border-b-brand"
+					class="field-control resize-y placeholder:text-ink-600/50"
 				></textarea>
 				<div class="mt-1 flex items-center justify-between gap-2">
 					<p class="text-caption text-ink-600">{bioLargo}/280</p>

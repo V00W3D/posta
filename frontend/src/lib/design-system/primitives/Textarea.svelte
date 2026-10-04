@@ -54,7 +54,7 @@
 			{rows}
 			{required}
 			bind:value
-			class="field-control resize-y placeholder:text-ink-600/50 focus:border-b-2 focus:border-b-brand disabled:opacity-50 {error
+			class="field-control resize-y placeholder:text-ink-600/50 disabled:opacity-50 {error
 				? 'field-control-error'
 				: ''}"
 			{...rest}></textarea>

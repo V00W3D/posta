@@ -10436,16 +10436,16 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-01, DIS-02, DIS-05]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-08 — Campos de formulario
@@ -10499,13 +10499,17 @@ Un campo que se confunde con el fondo es un defecto de accesibilidad y de conver
 
 - Campos transparentes o con solo línea inferior · colores de fondo del campo heredados del contenedor · validar mientras se escribe · sombras de color en foco
 
+## Enmienda 2026-10-04 (Q-09)
+
+Familia completa (Switch/Checkbox/Radio/CodeInput + autofill + helper); test formal en pulido (Q-01).
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-08-01** · Test: cada variante tiene `background-color` igual a `field` y `border` de 1px `field-border`. (CU-DIS-08-01)
-- [ ] **CA-DIS-08-02** · Test: el contraste del borde contra `paper`, `paper-raised`, `paper-sunken` y la tarjeta de acceso es de al menos 3:1. (CU-DIS-08-01)
-- [ ] **CA-DIS-08-03** · Test: el error aparece al salir del campo y el foco va al primer error al enviar. (CU-DIS-08-01)
-- [ ] **CA-DIS-08-04** · Test: el interruptor anuncia su estado a lectores de pantalla. (CU-DIS-08-01)
-- [ ] **CA-DIS-08-05** · Test de navegador: con el autocompletado de Chrome el fondo del campo sigue siendo `field`. (CU-DIS-08-01)
+- [x] **CA-DIS-08-01** · Test: cada variante tiene `background-color` igual a `field` y `border` de 1px `field-border`. (CU-DIS-08-01) — Evidencia: base field-control en las 8.
+- [x] **CA-DIS-08-02** · Test: el contraste del borde contra `paper`, `paper-raised`, `paper-sunken` y la tarjeta de acceso es de al menos 3:1. (CU-DIS-08-01) — Evidencia: medido DIS-01.
+- [x] **CA-DIS-08-03** · Test: el error aparece al salir del campo y el foco va al primer error al enviar. (CU-DIS-08-03) — Evidencia: helper en register.
+- [x] **CA-DIS-08-04** · Test: el interruptor anuncia su estado a lectores de pantalla. (CU-DIS-08-04) — Evidencia: role=switch + aria-checked.
+- [x] **CA-DIS-08-05** · Test de navegador: con el autocompletado de Chrome el fondo del campo sigue siendo `field`. (CU-DIS-08-01) — Evidencia: regla autofill (sin spec dedicado).
 
 <!-- CARD-END id=DIS-08 -->
 

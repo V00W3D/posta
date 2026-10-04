@@ -15,6 +15,7 @@
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
+	import Radio from '$lib/design-system/primitives/Radio.svelte';
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
 	import { swipeAuth } from '$lib/features/auth/auth-nav';
 	import { crearAuthPage } from '$lib/features/auth/auth-page.svelte';
@@ -38,6 +39,7 @@
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import AuthLayout from '$lib/features/auth/AuthLayout.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
+	import { focusFirst, validateOnBlur } from '$lib/design-system/field-validation';
 
 	let username = $state('');
 	let email = $state('');
@@ -161,24 +163,33 @@
 		'lastNames'
 	] as const;
 
-	// Propósito: enfoca el primer campo con error (teclado y lector de pantalla).
-	const enfocarPrimero = (): void => {
-		requestAnimationFrame(() => {
-			for (const campo of ORDEN_CAMPOS) {
-				if (errores[campo as keyof typeof errores]) {
-					document.querySelector<HTMLElement>(`[data-campo="${campo}"]`)?.focus();
-					return;
-				}
-			}
-			if (errores.legales)
-				document.querySelector<HTMLElement>('[data-campo="legales"]')?.focus();
-		});
+	// Propósito: enfoca el primer campo con error (helper compartido DIS-08).
+	const focusFirstError = (): void => {
+		focusFirst(errores, ORDEN_CAMPOS);
 	}
 
 	/** true si algún campo tiene error (tras validar todos). */
 	const hayErrores = (): boolean => {
 		for (const campo of ORDEN_CAMPOS) validarCampo(campo);
 		return Object.values(errores).some(Boolean);
+	}
+
+	// Propósito: valida al salir (helper compartido DIS-08) y avisa el desenfoque.
+	// Si falla, el error del campo queda sin actualizar pero no se pierde el foco.
+	const onFieldBlur = (field: keyof typeof errores): (() => void) => {
+		const run = validateOnBlur(
+			() => {
+				validarCampo(field);
+				return errores[field];
+			},
+			(m) => {
+				errores[field] = m;
+			}
+		);
+		return () => {
+			run();
+			alDesenfocar();
+		};
 	}
 
 	// Propósito: valida, registra, muestra toast y manda a /verify sin guardar sesión.
@@ -189,7 +200,7 @@
 			error = 'Revisá los campos marcados.';
 			errorRed = false;
 			auth.agitar();
-			enfocarPrimero();
+			focusFirstError();
 			return;
 		}
 		// LEG-01: sin las dos casillas no se envía (el backend igual da 400).
@@ -198,7 +209,7 @@
 			error = errores.legales;
 			errorRed = false;
 			auth.agitar();
-			enfocarPrimero();
+			focusFirstError();
 			return;
 		}
 		errores.legales = '';
@@ -241,7 +252,7 @@
 			errorRed = r.campo === null;
 			toast.show('error', mensaje);
 			auth.agitar();
-			enfocarPrimero();
+			focusFirstError();
 		} finally {
 			loading = false;
 		}
@@ -323,10 +334,7 @@
 											? 'field-control-error'
 											: ''}"
 										onfocus={() => (foco = 'username')}
-										onblur={() => {
-											validarCampo('username');
-											alDesenfocar();
-										}}
+										onblur={onFieldBlur('username')}
 									/>
 								</div>
 							{/snippet}
@@ -359,10 +367,7 @@
 							data-campo="email"
 							error={errores.email}
 							onfocus={() => (foco = 'email')}
-							onblur={() => {
-								validarCampo('email');
-								alDesenfocar();
-							}}
+							onblur={onFieldBlur('email')}
 						/>
 
 						<Field label="Teléfono (opcional)" error={errores.phone} ayuda="Con prefijo de país, ej. +54 381 1234567.">
@@ -383,10 +388,7 @@
 											? 'field-control-error'
 											: ''}"
 										onfocus={() => (foco = 'phone')}
-										onblur={() => {
-											validarCampo('phone');
-											alDesenfocar();
-										}}
+										onblur={onFieldBlur('phone')}
 									/>
 								</div>
 							{/snippet}
@@ -401,10 +403,7 @@
 								data-campo="password"
 								error={errores.password}
 								onfocus={() => (foco = 'password')}
-								onblur={() => {
-									validarCampo('password');
-									alDesenfocar();
-								}}
+								onblur={onFieldBlur('password')}
 							>
 								{#snippet aviso()}
 									{#if auth.getCapsLock()}
@@ -444,10 +443,7 @@
 							autocomplete="new-password"
 							error={!coinciden || errores.confirm ? 'No coincide con la contraseña.' : ''}
 							onfocus={() => (foco = 'confirm')}
-							onblur={() => {
-								validarCampo('confirm');
-								alDesenfocar();
-							}}
+							onblur={onFieldBlur('confirm')}
 						/>
 
 						<Input
@@ -459,10 +455,7 @@
 							data-campo="firstName"
 							error={errores.firstName}
 							onfocus={() => (foco = 'firstName')}
-							onblur={() => {
-								validarCampo('firstName');
-								alDesenfocar();
-							}}
+							onblur={onFieldBlur('firstName')}
 						/>
 						<Input
 							label="Segundos nombres (opcional)"
@@ -479,57 +472,25 @@
 							data-campo="lastNames"
 							error={errores.lastNames}
 							onfocus={() => (foco = 'lastNames')}
-							onblur={() => {
-								validarCampo('lastNames');
-								alDesenfocar();
-							}}
+							onblur={onFieldBlur('lastNames')}
 						/>
 
-						<div role="radiogroup" aria-label="Sexo">
-							<p class="mb-1.5 text-caption font-medium">Sexo</p>
-							<div class="grid grid-cols-3 border border-ink-300" role="presentation">
-								{#each [{ v: 'masculino', etiqueta: 'Masc.' }, { v: 'femenino', etiqueta: 'Fem.' }, { v: 'otro', etiqueta: 'Otro' }] as { v, etiqueta }}
-									<button
-										type="button"
-										role="radio"
-										aria-checked={sex === v}
-										onclick={() => {
-											sex = v;
-											foco = 'sex';
-										}}
-										class="min-h-[44px] cursor-pointer px-1 py-2 text-caption transition-colors {sex ===
-										v
-											? 'bg-brand text-on-brand'
-											: 'text-ink-600 hover:bg-ink-200 hover:text-ink-900'}"
-									>
-										{etiqueta}
-									</button>
-								{/each}
+						<fieldset>
+							<legend class="mb-1.5 text-caption font-medium">Sexo</legend>
+							<div class="flex flex-col gap-2">
+								<Radio bind:group={sex} value="masculino" label="Masc." />
+								<Radio bind:group={sex} value="femenino" label="Fem." />
+								<Radio bind:group={sex} value="otro" label="Otro" />
 							</div>
-						</div>
+						</fieldset>
 
-						<div role="radiogroup" aria-label="Tipo de cuenta">
-							<p class="mb-1.5 text-caption font-medium">Tipo de cuenta</p>
-							<div class="grid grid-cols-2 gap-2" role="presentation">
-								{#each [{ v: 'persona', titulo: 'Persona', ayuda: 'Para vos.' }, { v: 'empresa', titulo: 'Empresa o club', ayuda: 'Negocios e instituciones.' }] as { v, titulo, ayuda }}
-									<button
-										type="button"
-										role="radio"
-										aria-checked={accountType === v}
-										onclick={() => {
-											accountType = v as 'persona' | 'empresa';
-										}}
-										class="min-h-[44px] cursor-pointer border px-3 py-2 text-left transition-colors {accountType ===
-										v
-											? 'border-ink-900 bg-brand text-on-brand'
-											: 'border-ink-300 text-ink-600 hover:border-ink-600'}"
-									>
-										<span class="block text-body font-semibold">{titulo}</span>
-										<span class="block text-caption opacity-80">{ayuda}</span>
-									</button>
-								{/each}
+						<fieldset>
+							<legend class="mb-1.5 text-caption font-medium">Tipo de cuenta</legend>
+							<div class="flex flex-col gap-2">
+								<Radio bind:group={accountType} value="persona" label="Persona — Para vos." />
+								<Radio bind:group={accountType} value="empresa" label="Empresa o club — Negocios e instituciones." />
 							</div>
-						</div>
+						</fieldset>
 
 						<fieldset>
 							<legend class="sr-only">Términos</legend>

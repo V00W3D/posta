@@ -12,6 +12,7 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Checkbox from '$lib/design-system/primitives/Checkbox.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import PasswordField from '$lib/design-system/primitives/PasswordField.svelte';
 	import { swipeAuth } from '$lib/features/auth/auth-nav';
@@ -197,10 +198,7 @@
 					</p>
 				</div>
 
-				<label class="flex min-h-[44px] cursor-pointer items-center gap-1.5 text-caption text-ink-600">
-					<input type="checkbox" bind:checked={recordar} class="h-3.5 w-3.5 accent-(--color-brand)" />
-					Recordarme en este dispositivo
-				</label>
+				<Checkbox bind:checked={recordar} label="Recordarme en este dispositivo" />
 
 				{#if status === 'credenciales' && error}
 					<p role="alert" class="border border-danger bg-danger-soft px-3 py-2 text-caption text-danger">

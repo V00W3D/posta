@@ -39,7 +39,7 @@
 			{id}
 			{required}
 			bind:value
-			class="field-control focus:border-b-2 focus:border-b-brand {error
+			class="field-control {error
 				? 'field-control-error'
 				: ''}"
 			{...rest}

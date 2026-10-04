@@ -4,6 +4,7 @@
 	 * @description Sección Apariencia de /ajustes: tema y reducir movimiento, preferencia local.
 	 */
 	import { browser } from '$app/environment';
+	import Switch from '$lib/design-system/primitives/Switch.svelte';
 
 	type Tema = 'claro' | 'oscuro' | 'auto';
 
@@ -37,9 +38,8 @@
 		<label class="flex items-center gap-2"><input type="radio" name="tema" value="oscuro" bind:group={tema} />Oscuro</label>
 		<label class="flex items-center gap-2"><input type="radio" name="tema" value="auto" bind:group={tema} />Automático</label>
 	</fieldset>
-	<label class="mt-3 flex items-center gap-2 text-body">
-		<input type="checkbox" role="switch" aria-checked={reducir} bind:checked={reducir} />
-		Reducir movimiento
-	</label>
+	<div class="mt-3">
+		<Switch bind:checked={reducir} label="Reducir movimiento" />
+	</div>
 	<p class="mt-2 text-caption text-ink-600">Se guarda en este dispositivo.</p>
 </section>

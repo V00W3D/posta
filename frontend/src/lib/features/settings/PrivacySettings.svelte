@@ -10,6 +10,7 @@
 	import { http } from '$lib/core/http';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Switch from '$lib/design-system/primitives/Switch.svelte';
 
 	type Ajustes = {
 		cuenta_privada: boolean;
@@ -57,10 +58,7 @@
 		<p class="mt-1 text-body text-ink-600">Cargando tus ajustes…</p>
 	{:else if ajustes}
 		<div class="mt-3 flex flex-col gap-3 text-body">
-			<label class="flex items-center gap-2">
-				<input type="checkbox" role="switch" aria-checked={ajustes.cuenta_privada} bind:checked={ajustes.cuenta_privada} />
-				Cuenta privada (aprobar a quien te sigue)
-			</label>
+			<Switch bind:checked={ajustes.cuenta_privada} label="Cuenta privada (aprobar a quien te sigue)" />
 			<label class="flex flex-col gap-1">
 				¿Quién puede escribirme? (Todos, Gente que sigo, Nadie)
 				<select class="rounded border px-2 py-1" bind:value={ajustes.mensajes_de}>
@@ -69,18 +67,9 @@
 					<option value="nadie">Nadie</option>
 				</select>
 			</label>
-			<label class="flex items-center gap-2">
-				<input type="checkbox" role="switch" aria-checked={ajustes.aparece_en_busqueda} bind:checked={ajustes.aparece_en_busqueda} />
-				Aparecer en la búsqueda del mapa
-			</label>
-			<label class="flex items-center gap-2">
-				<input type="checkbox" role="switch" aria-checked={ajustes.mostrar_foto} bind:checked={ajustes.mostrar_foto} />
-				Mostrar mi foto en mi cubo
-			</label>
-			<label class="flex items-center gap-2">
-				<input type="checkbox" role="switch" aria-checked={ajustes.mostrar_bio} bind:checked={ajustes.mostrar_bio} />
-				Mostrar mi bio en mi cubo
-			</label>
+			<Switch bind:checked={ajustes.aparece_en_busqueda} label="Aparecer en la búsqueda del mapa" />
+			<Switch bind:checked={ajustes.mostrar_foto} label="Mostrar mi foto en mi cubo" />
+			<Switch bind:checked={ajustes.mostrar_bio} label="Mostrar mi bio en mi cubo" />
 			<label class="flex flex-col gap-1">
 				Visibility por defecto de mis postas
 				<select class="rounded border px-2 py-1" bind:value={ajustes.visibilidad_default}>
