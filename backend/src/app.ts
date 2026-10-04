@@ -5,6 +5,7 @@
 
 import { log } from './api/telemetry.ts';
 import { Hono } from 'hono';
+import { serveStatic } from 'hono/bun';
 import { cors } from 'hono/cors';
 import { timeout } from 'hono/timeout';
 // Borde único de errores (onError + notFound de Hono): vive en api/errors.
@@ -83,11 +84,14 @@ export const createApp = (): Hono<{ Variables: { requestId: string } }> => {
 	});
 	// Referencia Scalar desde el mismo origen (sin CDN): HTML + bundle ESM local.
 	const scalarFile = Bun.file(resolveScalarBundle());
+	const scalarStaticDir = resolveScalarBundle().replace(/standalone\.esm\.js$/, '');
 	app.get('/docs/scalar.js', async (c) => {
 		c.header('Content-Type', 'text/javascript; charset=utf-8');
 		c.header('Cache-Control', 'public, max-age=31536000, immutable');
 		return c.body(await scalarFile.arrayBuffer());
 	});
+	// Trozos diferidos del bundle (import dinámico de standalone.esm.js).
+	app.use('/docs/chunks/*', serveStatic({ root: scalarStaticDir, rewriteRequestPath: (p) => p.replace(/^\/docs\//, '/') }));
 	app.get('/docs', (c) => {
 		c.header('Content-Type', 'text/html; charset=utf-8');
 		c.header('Content-Security-Policy', DOCS_CSP);

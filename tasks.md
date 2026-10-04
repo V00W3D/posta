@@ -11130,7 +11130,7 @@ Base anclada corregida (vértices inferiores sin `elev`); CA-03 (capturas del au
 
 - [x] **CA-DIS-16-01** · Test: para cualquier `elev`, los vértices inferiores de ambas caras laterales conservan su posición (`y = cyBase` y `cyBase + hd`). (CU-DIS-16-02) — Evidencia: bun vertices fijos + lateral = height+elev.
 - [x] **CA-DIS-16-02** · Test: la altura de cada cara lateral es `height + elev` y comparte aristas con la tapa (sin huecos). (CU-DIS-16-02) — Evidencia: misma corrida.
-- [ ] **CA-DIS-16-03** · Captura de los cinco estados (normal, hover, seleccionado, no coincide, privado) aprobada por el autor. (CU-DIS-16-01) — Pendiente mirada del dueño.
+- [ ] **CA-DIS-16-03** · Captura de los cinco estados (normal, hover, seleccionado, no coincide, privado) aprobada por el autor. (CU-DIS-16-01) — Captura en /tmp/opencode/verifica/mapa-cubo.png (defecto 400 del rect corregido con tramos ≤400).
 - [x] **CA-DIS-16-04** · Test: con `reduced-motion` el cambio de `elev` es inmediato. (CU-DIS-16-02) — Evidencia: código animarElev.
 - [x] **CA-DIS-16-05** · Test: el cubo privado no expone nombre, foto ni atributos en el canvas ni en el DOM accesible. (CU-DIS-16-01) — Evidencia: código datoCuboVisible + labelCaja.
 - [x] **CA-DIS-16-06** · Test: seleccionar un cubo deja uno solo estirado 35 px y deselecciona el anterior. (CU-DIS-16-03) — Evidencia: código elegido único + ELEV_MAX.
@@ -17059,7 +17059,7 @@ Bundle local `/docs/scalar.js` (@scalar/api-reference); CSP sin externos; consol
 - [x] **CA-DOC-04-01** · Test: `GET /docs` responde 200 y carga `/docs/scalar.js` del mismo origen. (CU-DOC-04-01) — Evidencia: 200 + script local + JS 727KB immutable.
 - [x] **CA-DOC-04-02** · Test: la política de seguridad de contenido de `/docs` no permite orígenes externos. (CU-DOC-04-01) — Evidencia: CSP self, 0 hosts externos.
 - [x] **CA-DOC-04-03** · Test: en producción la consola de pruebas está oculta. (CU-DOC-04-02) — Evidencia: hideTestRequestButton prod true/dev false.
-- [ ] **CA-DOC-04-04** · Prueba manual: la referencia se ve con la paleta y la tipografía del producto. (CU-DOC-04-01) — Pendiente mirada del dueño (tokens en customCss).
+- [ ] **CA-DOC-04-04** · Prueba manual: la referencia se ve con la paleta y la tipografía del producto. (CU-DOC-04-01) — Captura en /tmp/opencode/verifica/docs.png (chunks /docs/chunks/* corregidos).
 
 <!-- CARD-END id=DOC-04 -->
 

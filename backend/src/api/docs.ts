@@ -1,6 +1,6 @@
 // TYPE: Functional
 // ROLE: Referencia Scalar de la API servida desde el mismo origen.
-// RESPONSIBILITY: HTML de /docs y bundle local /docs/scalar.js sin CDN.
+// RESPONSIBILITY: HTML de /docs y bundle local (/docs/scalar.js + /docs/chunks/*) sin CDN.
 // MAIN OPERATION: docsHtml arma la página; resolveScalarBundle ubica el ESM.
 
 
