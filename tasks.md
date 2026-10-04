@@ -15062,16 +15062,16 @@ tipo: pantalla
 alcance: Ext
 horas: 0.5
 depende_de: [UI-32]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # UI-33 — Error del servidor (500 / 503)
@@ -15096,9 +15096,13 @@ Misma estructura que UI-32 con el titular «ALGO SE ROMPIÓ DE NUESTRO LADO», b
   2. Toca **Reintentar**
 - **Postcondiciones:** La petición se repite
 
+## Enmienda 2026-10-03
+
+extractRequestId acepta UUID (el backend genera UUID, no `req_…`).
+
 ## Criterios de aceptación
 
-- [ ] **CA-UI-33-01** · Test: la pantalla muestra el `request_id` y ninguna traza. (CU-UI-33-01)
+- [x] **CA-UI-33-01** · Test: la pantalla muestra el `request_id` y ninguna traza. (CU-UI-33-01) — Evidencia: titular + Reintentar + Código: + sin message crudo.
 
 <!-- CARD-END id=UI-33 -->
 

@@ -32,9 +32,9 @@ export const TEXT_MAINTENANCE = {
 	texto: 'Estamos acomodando la ciudad. Probá de nuevo en unos minutos.'
 } as const;
 
-/** Extrae un `req_…` del mensaje de error sin mostrar trazas ni rutas. */
+/** Extrae un `req_…` o UUID del mensaje de error sin mostrar trazas ni rutas. */
 export const extractRequestId = (message: unknown): string | null => {
 	if (typeof message !== 'string') return null;
-	const m = message.match(/req_[A-Za-z0-9_-]{4,64}/);
+	const m = message.match(/req_[A-Za-z0-9_-]{4,64}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
 	return m ? m[0] : null;
 }
