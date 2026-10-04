@@ -11269,11 +11269,11 @@ tipo: diseño
 alcance: Ext
 horas: 1
 depende_de: [DIS-04]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
+doing: 2026-10-03
 done:
 cierre:
 commit:
@@ -11318,10 +11318,14 @@ El movimiento confirma una acción y orienta; no entretiene.
 - Animaciones de más de 450 ms
 - Rebotes mayores a 2 px · rodillos de contadores · confeti · animaciones de entrada con retraso mayor a 120 ms
 
+## Enmienda 2026-10-03
+
+Reduced-motion global + locales OK. 3 loops ambientales >450ms (deriva 60s, shimmers 1.4s/1.2s) vs criterio literal "ninguna": se deja a diseño (¿se excluyen loops infinitos o se acortan?).
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-20-01** · Test: con `prefers-reduced-motion` no hay movimiento no esencial. (CU-DIS-20-01)
-- [ ] **CA-DIS-20-02** · Ninguna animación dura más de 450 ms. (CU-DIS-20-01)
+- [x] **CA-DIS-20-01** · Test: con `prefers-reduced-motion` no hay movimiento no esencial. (CU-DIS-20-01) — Evidencia: global 0.01ms + locales + JS.
+- [ ] **CA-DIS-20-02** · Ninguna animación dura más de 450 ms. (CU-DIS-20-01) — 3 loops ambientales superan; pendiente diseño.
 
 <!-- CARD-END id=DIS-20 -->
 
