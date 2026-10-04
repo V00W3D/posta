@@ -10063,16 +10063,16 @@ tipo: diseño
 alcance: TFI
 horas: 0.5
 depende_de: []
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-04 — Tokens de capas y movimiento
@@ -10109,9 +10109,13 @@ Escalas fijas de apilamiento y duración.
 
 - Escribir un `z-index` numérico suelto
 
+## Enmienda 2026-10-03
+
+Tokens --z-* (0/10/30/40/50/60/70) y duraciones en app.css; reduced-motion 0.01ms vale como corte (más estricto que 1ms).
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-04-01** · Test: no hay `z-index` numérico fuera de los tokens. (CU-DIS-04-01)
+- [x] **CA-DIS-04-01** · Test: no hay `z-index` numérico fuera de los tokens. (CU-DIS-04-01) — Evidencia: check ci-greps + Shell a z-tooltip.
 
 <!-- CARD-END id=DIS-04 -->
 
