@@ -28,7 +28,7 @@
 	type Props = {
 		open: boolean;
 		title?: string;
-		/** normal 480 px (DIS-10) · formulario 640 px. */
+		/** normal 440 px (DIS-10) · formulario 640 px. */
 		ancho?: 'normal' | 'formulario';
 		/** Si es true, Esc y clic en el fondo no cierran (p. ej. mientras se envía). */
 		bloqueante?: boolean;

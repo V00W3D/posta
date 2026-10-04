@@ -15285,16 +15285,16 @@ tipo: componente
 alcance: Ext
 horas: 0.5
 depende_de: [MOD-01, DIS-10]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # UI-36 — Ventana: reportar
@@ -15320,9 +15320,13 @@ Modal de 440 px (hoja inferior en celular) con título «REPORTAR», lista de mo
   3. Toca **Enviar reporte**
 - **Postcondiciones:** «Gracias, lo vamos a revisar.» con `[icono: Check]`
 
+## Enmienda 2026-10-04
+
+`ReportModal` sobre `Modal` (440px default); envío deshabilitado sin motivo + doble defensa.
+
 ## Criterios de aceptación
 
-- [ ] **CA-UI-36-01** · Test: sin motivo el botón está deshabilitado. (CU-UI-36-01)
+- [x] **CA-UI-36-01** · Test: sin motivo el botón está deshabilitado. (CU-UI-36-01) — Evidencia: disabled por canSendReport + validate.
 
 <!-- CARD-END id=UI-36 -->
 
