@@ -1,14 +1,14 @@
 <!--
 TYPE: Functional
 ROLE: Menú desplegable 220px (hoja inferior en celular)
-RESPONSIBILITY: Lista de actiones con Esc/foco-out, ítem peligroso al final
+RESPONSIBILITY: Lista de actiones con Esc/foco-out, ítem dangerso al final
 MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se ancla abajo
 -->
 <script lang="ts">
 	/**
 	 * @component Menu
 	 * @description 220 px, rectangular, sombra `md`, ítems de 40 px con
-	 * icono opcional, separadores hairline y peligroso al final en `danger`.
+	 * icono opcional, separadores hairline y dangerso al final en `danger`.
 	 * Cierra con `Esc` y al perder el foco. En celular (<640 px)
 	 * el panel se ancla abajo como hoja inferior.
 	 */
@@ -18,19 +18,19 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 
 	/** Símbolo `ItemMenu` del componente. */
 	export type ItemMenu = {
-		etiqueta: string;
-		peligro?: boolean;
+		label: string;
+		danger?: boolean;
 		icon?: IconName;
 		action: () => void;
 	};
 
 	type Props = {
-		etiquetaBoton: string;
+		buttonLabel: string;
 		items: ItemMenu[];
 		ariaLabel?: string;
 	};
 
-	let { etiquetaBoton, items, ariaLabel }: Props = $props();
+	let { buttonLabel, items, ariaLabel }: Props = $props();
 	let abierto = $state(false);
 	let caja = $state<HTMLElement | null>(null);
 
@@ -48,6 +48,12 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 
 	const onKey = (e: KeyboardEvent) => {
 		if (e.key === 'Escape') cerrar();
+	}
+
+	// Propósito: el menú vive dentro de tarjetas-enlace; sus clics nunca
+	// activan el enlace exterior. Qué falla si: navegaría al detalle al elegir.
+	const sinBurbuja = (e: Event): void => {
+		e.stopPropagation();
 	}
 
 	const onKeyItems = (e: KeyboardEvent, i: number) => {
@@ -84,8 +90,11 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 		class="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-700 hover:bg-ink-200 hover:text-ink-900"
 		aria-haspopup="menu"
 		aria-expanded={abierto}
-		aria-label={ariaLabel ?? etiquetaBoton}
-		onclick={() => onAbrir()}
+		aria-label={ariaLabel ?? buttonLabel}
+		onclick={(e) => {
+			sinBurbuja(e);
+			onAbrir();
+		}}
 	>
 		<Icon name="Ellipsis" />
 	</button>
@@ -99,16 +108,19 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 					<button
 						type="button"
 						role="menuitem"
-						class="flex min-h-[44px] w-full cursor-pointer items-center gap-2 px-4 text-left text-body {item.peligro
+						class="flex min-h-[44px] w-full cursor-pointer items-center gap-2 px-4 text-left text-body {item.danger
 							? 'font-semibold text-danger hover:bg-danger hover:text-white'
 							: 'text-ink-900 hover:bg-ink-200'}"
-						onclick={() => elegir(item)}
+						onclick={(e) => {
+							sinBurbuja(e);
+							elegir(item);
+						}}
 						onkeydown={(e) => onKeyItems(e, i)}
 					>
 						{#if item.icon}<Icon name={item.icon} />{/if}
-						{item.etiqueta}
+						{item.label}
 					</button>
-					{#if i === items.length - 2 && items[items.length - 1]?.peligro}
+					{#if i === items.length - 2 && items[items.length - 1]?.danger}
 						<hr class="border-ink-300" aria-hidden="true" />
 					{/if}
 				</li>

@@ -20,6 +20,9 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	import { papelDeCategoria } from '$lib/features/posts/note-palette';
 	import { keyDetailOf, visibleVerbs, rowsOf } from '$lib/features/posts/post-note';
 	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
+	import Menu, { type ItemMenu } from '$lib/design-system/primitives/Menu.svelte';
+	import { toast } from '$lib/stores/toast.svelte';
+	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts/share';
 	import { verboResolver, byExpiring } from '$lib/domain/post';
 	import { timeAgo, safeFullDate, formatNumber } from '$lib/utils/format';
 	import type { Post } from '$lib/domain/post';
@@ -114,8 +117,25 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		})()
 	);
 	let screenReaderDate = $derived(safeFullDate(post.created_at));
-	let menuAbierto = $state(false);
 	let detalleUrl = $derived(`/postas/${post.id}`);
+
+	// Propósito: ítems del menú «…» con icono (D-33); copiar enlace siempre.
+	// Qué falla si: sin portapapeles (fallback en el helper). Efecto: toast.
+	const copiarEnlace = async (): Promise<void> => {
+		const ok = await copiarAlPortapapeles(shareUrl(post.id));
+		toast.show(ok ? 'success' : 'error', ok ? 'Enlace copiado' : 'No se pudo copiar');
+	}
+	let itemsMenu: ItemMenu[] = $derived(
+		([
+			onSave ? { label: saved ? 'Quitar de guardados' : 'Guardar', icon: 'Bookmark' as const, action: () => onSave?.() } : null,
+			{ label: 'Copiar enlace', icon: 'Link2' as const, action: () => void copiarEnlace() },
+			onShare ? { label: 'Compartir', icon: 'Share2' as const, action: () => onShare?.() } : null,
+			onMute ? { label: `Silenciar a @${post.author_username}`, icon: 'EyeOff' as const, action: () => onMute?.() } : null,
+			onReport ? { label: 'Reportar', icon: 'Flag' as const, action: () => onReport?.() } : null,
+			isMine && onEdit ? { label: 'Editar', icon: 'Pencil' as const, action: () => onEdit?.() } : null,
+			isMine && onDelete ? { label: 'Borrar', icon: 'Trash' as const, danger: true, action: () => onDelete?.() } : null
+		] as (ItemMenu | null)[]).filter((x): x is ItemMenu => x !== null)
+	);
 	let sello = $derived(post.resolved ? verboResolver(post.categoria).toUpperCase() : byExpiring(post) ? 'VENCE EN 3 DÍAS' : null);
 
 	const parar = (e: Event): void => {
@@ -156,45 +176,10 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 						<span class="sello dis07-sello">{sello}</span>
 					{/if}
 					{#if size !== 'mini'}
-						<button
-							type="button"
-							class="menu-btn"
-							aria-label="Opciones de la posta"
-							aria-expanded={menuAbierto}
-							aria-haspopup="menu"
-							onclick={(e) => {
-								parar(e);
-								menuAbierto = !menuAbierto;
-							}}
-						><Icon name="Ellipsis" /></button>
-						{#if menuAbierto}
-							<div role="menu" aria-label="Opciones">
-								{#if onSave}
-									{#key String(saved)}
-									<button type="button" role="menuitem" class={saved ? 'dis07-marcador' : ''} onclick={(e) => { parar(e); onSave?.(); menuAbierto = false; }}>
-										{saved ? 'Quitar de guardados' : 'Guardar'}
-									</button>
-									{/key}
-								{/if}
-								{#if onShare}
-									<button type="button" role="menuitem" onclick={(e) => { parar(e); onShare?.(); menuAbierto = false; }}>Compartir</button>
-								{/if}
-								{#if onMute}
-									<button type="button" role="menuitem" onclick={(e) => { parar(e); onMute?.(); menuAbierto = false; }}>
-										Silenciar a @{post.author_username}
-									</button>
-								{/if}
-								{#if onReport}
-									<button type="button" role="menuitem" onclick={(e) => { parar(e); onReport?.(); menuAbierto = false; }}>Reportar</button>
-								{/if}
-								{#if isMine && onEdit}
-									<button type="button" role="menuitem" onclick={(e) => { parar(e); onEdit?.(); menuAbierto = false; }}>Editar</button>
-								{/if}
-								{#if isMine && onDelete}
-									<button type="button" role="menuitem" onclick={(e) => { parar(e); onDelete?.(); menuAbierto = false; }}>Borrar</button>
-								{/if}
-							</div>
-						{/if}
+						<Menu
+							buttonLabel="Opciones de la posta"
+							items={itemsMenu}
+						/>
 					{/if}
 				</div>
 			</div>
@@ -341,12 +326,6 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		font-size: var(--font-caption);
 		font-weight: 700;
 		padding: 0.1rem 0.4rem;
-	}
-	.menu-btn {
-		min-width: 44px;
-		min-height: 44px;
-		font-size: var(--text-display-sm); /* peldaño display-sm (DIS-02) */
-		line-height: 1;
 	}
 	.fila-centro {
 		display: flex;

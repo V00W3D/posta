@@ -10194,7 +10194,7 @@ Prefiere el icono a la palabra cuando su significado es universal y estable (bus
 
 ## Datos
 
-- Equivalencias: `Check`, `X`, `Ellipsis`, `ChevronDown`, `ChevronLeft`, `ChevronRight`, `ArrowLeft`, `ArrowRight`, `ArrowUp`, `Plus`, `Minus`, `LocateFixed`, `Lock`, `MessageCircle`, `Bookmark`, `ImageOff`, `Tag`, `User`, `FileText`, `Flag`, `Scissors`, `Pencil`, `Search`, `Bell`, `Map`, `Newspaper`, `MessagesSquare`, `CircleUserRound`, `ShieldCheck`, `Settings`, `Send`, `Eye`, `EyeOff`, `SlidersHorizontal`, `LayoutGrid`, `TriangleAlert`, `HandHeart`, `Lightbulb`, `Wrench`, `MapPin`, `Mars`, `Venus`, `VenusAndMars`.
+- Equivalencias: `Check`, `X`, `Ellipsis`, `ChevronDown`, `ChevronLeft`, `ChevronRight`, `ArrowLeft`, `ArrowRight`, `ArrowUp`, `Plus`, `Minus`, `LocateFixed`, `Lock`, `MessageCircle`, `Bookmark`, `ImageOff`, `Tag`, `User`, `FileText`, `Flag`, `Scissors`, `Pencil`, `Search`, `Bell`, `Map`, `Newspaper`, `MessagesSquare`, `CircleUserRound`, `ShieldCheck`, `Settings`, `Send`, `Eye`, `EyeOff`, `SlidersHorizontal`, `LayoutGrid`, `TriangleAlert`, `HandHeart`, `Lightbulb`, `Wrench`, `MapPin`, `Mars`, `Venus`, `VenusAndMars`, `Share2`, `Link2`, `Trash`.
 
 ## Historias de usuario
 
@@ -10964,11 +10964,11 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-01, DIS-05, DIS-09, DIS-33]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
+doing: 2026-10-04
 done:
 cierre:
 commit:
@@ -11045,7 +11045,7 @@ Es el objeto central de la red: debe leerse en un segundo, ser el mismo en todas
 - [ ] **CA-DIS-15-03** · Test de navegador: con precios de 1 a 14 dígitos, título de 120 caracteres, cuerpo de 2000 y 12 renglones, a 320, 360 y 720 px de ancho `scrollWidth <= clientWidth` y ningún elemento se superpone con otro. (CU-DIS-15-01)
 - [ ] **CA-DIS-15-04** · Test: el hover cambia solo `box-shadow` y `translate`; ninguna regla `:hover` define `rotate`, `filter`, `outline` ni `drop-shadow`. (CU-DIS-15-02)
 - [ ] **CA-DIS-15-05** · Test: la tarjeta es un enlace al detalle y sus botones internos no la activan. (CU-DIS-15-01)
-- [ ] **CA-DIS-15-06** · Test: el menú «…» tiene iconos con nombre accesible y todo botón de la tarjeta muestra `cursor-pointer`. (CU-DIS-15-01) — Enmienda 2026-10-04 del dueño.
+- [x] **CA-DIS-15-06** · Test: el menú «…» tiene iconos con nombre accesible y todo botón de la tarjeta muestra `cursor-pointer`. (CU-DIS-15-01) — Evidencia: e2e ITEMS + captura menú.
 
 <!-- CARD-END id=DIS-15 -->
 

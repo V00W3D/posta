@@ -296,13 +296,13 @@
 							</Button>
 						{/if}
 						<Menu
-							etiquetaBoton="Opciones"
+							buttonLabel="Opciones"
 							ariaLabel="Opciones del grupo"
 							items={[
-								{ etiqueta: 'Compartir', action: compartir },
-								{ etiqueta: 'Reportar', action: () => reportarRef?.abrir() },
+								{ label: 'Compartir', action: compartir },
+								{ label: 'Reportar', action: () => reportarRef?.abrir() },
 								...(gestiono
-									? [{ etiqueta: 'Administrar', action: abrirGestion }]
+									? [{ label: 'Administrar', action: abrirGestion }]
 									: [])
 							]}
 						/>
@@ -436,13 +436,13 @@
 													<span class=" bg-ink-100 px-2 py-0.5 text-caption font-bold text-ink-700">{labelRol(m.rol)}</span>
 													{#if gestiono && m.username !== session.getUsername() && m.estado === 'activo'}
 														<Menu
-															etiquetaBoton="Opciones"
+															buttonLabel="Opciones"
 															ariaLabel="Administrar a {m.username}"
 															items={[
 																...(membresia?.rol === 'owner' || session.getRol() === 'admin'
 																	? [
 																			{
-																				etiqueta: m.rol === 'admin' ? 'Quitar admin' : 'Hacer admin',
+																				label: m.rol === 'admin' ? 'Quitar admin' : 'Hacer admin',
 																				action: () =>
 																					correr(
 																						() =>
@@ -456,8 +456,8 @@
 																		]
 																	: []),
 																{
-																	etiqueta: 'Quitar del grupo',
-																	peligro: true,
+																	label: 'Quitar del grupo',
+																	danger: true,
 																	action: () =>
 																		correr(
 																			() => worldApi.quitarDe(slug, m.username).then(() => cargarMiembros()),
@@ -685,10 +685,10 @@
 										{/if}
 										{#if m.username !== session.getUsername()}
 											<Menu
-												etiquetaBoton="Opciones"
+												buttonLabel="Opciones"
 												ariaLabel="Administrar a {m.username}"
 												items={puedeHacer(rolPropio, 'expulsar')
-													? [{ etiqueta: 'Quitar del grupo', peligro: true, action: () => correr(() => worldApi.quitarDe(slug, m.username).then(() => cargarMiembros()), 'Miembro quitadx', caida('quitar')) }]
+													? [{ label: 'Quitar del grupo', danger: true, action: () => correr(() => worldApi.quitarDe(slug, m.username).then(() => cargarMiembros()), 'Miembro quitadx', caida('quitar')) }]
 													: []}
 											/>
 										{/if}

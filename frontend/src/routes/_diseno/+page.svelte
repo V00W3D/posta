@@ -192,12 +192,12 @@
 		<h2 class="mt-8 text-display-sm">Menú (220 px, hoja en celular)</h2>
 		<div class="mt-3 border border-ink-200 bg-paper-raised p-4">
 			<Menu
-				etiquetaBoton="Opciones"
+				buttonLabel="Opciones"
 				ariaLabel="Acciones de la posta"
 				items={[
-					{ etiqueta: 'Guardar', action: () => toast.show('info', 'Guardada') },
-					{ etiqueta: 'Compartir', action: () => toast.show('info', 'Enlace copiado') },
-					{ etiqueta: 'Reportar', peligro: true, action: () => toast.show('error', 'Reportada') }
+					{ label: 'Guardar', action: () => toast.show('info', 'Guardada') },
+					{ label: 'Compartir', action: () => toast.show('info', 'Enlace copiado') },
+					{ label: 'Reportar', danger: true, action: () => toast.show('error', 'Reportada') }
 				]}
 			/>
 		</div>
