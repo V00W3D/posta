@@ -11193,16 +11193,16 @@ tipo: contenido
 alcance: TFI
 horas: 1
 depende_de: [DIS-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-18 — Ilustraciones de estados vacíos
@@ -11230,9 +11230,13 @@ Seis dibujos SVG de línea de 120 × 96 px en `ink-400` con un detalle `brand`: 
 
 - Imágenes externas · emojis
 
+## Enmienda 2026-10-04
+
+6 variantes inline en `IlustracionVacio` (284–562 B c/u); ink-400 + detalle brand.
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-18-01** · Las seis ilustraciones pesan menos de 3 KB y usan solo tokens. (CU-DIS-18-01)
+- [x] **CA-DIS-18-01** · Las seis ilustraciones pesan menos de 3 KB y usan solo tokens. (CU-DIS-18-01) — Evidencia: ramas <600B, 0 literales.
 
 <!-- CARD-END id=DIS-18 -->
 
