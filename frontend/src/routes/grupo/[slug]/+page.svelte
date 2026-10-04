@@ -26,7 +26,7 @@
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import SubirFoto from '$lib/features/media/SubirFoto.svelte';
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
-	import { urlSegura } from '$lib/utils/format';
+	import { safeUrl } from '$lib/utils/format';
 	import {
 		labelActionPrincipal,
 		labelRol,
@@ -65,7 +65,7 @@
 	let editBio = $state('');
 	let bajaName = $state('');
 
-	let foto = $derived(urlSegura(group?.foto_url ?? null));
+	let foto = $derived(safeUrl(group?.foto_url ?? null));
 	let inicial = $derived((group?.nombre ?? slug).trim().charAt(0).toUpperCase() || '?');
 	let esPrivado = $derived(
 		(group as { visibilidad?: string } | null)?.visibilidad === 'privado' ||

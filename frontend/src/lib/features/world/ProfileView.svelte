@@ -16,7 +16,7 @@
 import EmpresaBadge from '$lib/features/world/BusinessBadge.svelte';
 import EmpresaTienda from '$lib/features/world/BusinessStore.svelte';
 import VerificadoBadge from '$lib/features/world/VerifiedBadge.svelte';
-import { urlSegura } from '$lib/utils/format';
+import { safeUrl } from '$lib/utils/format';
 
 type Props = {
 	title: string;
@@ -38,7 +38,7 @@ let {
 	verificado = false
 }: Props = $props();
 
-let foto = $derived(urlSegura(foto_url ?? null));
+let foto = $derived(safeUrl(foto_url ?? null));
 let inicial = $derived(title.trim().charAt(0).toUpperCase() || '?');
 let textoBio = $derived(bio?.trim() ? bio.trim() : null);
 let esGrupo = $derived(insignia === 'grupo');

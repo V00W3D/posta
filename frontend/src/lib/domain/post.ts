@@ -15,6 +15,8 @@
 /** Límites del dominio: fuente única en posta-shared (re-export local). */
 export { POST_LIMITS, MESSAGE_LIMITS, ACCOUNT_LIMITS, ATTRIBUTE_LIMITS, PAGINATION_LIMITS } from 'posta-shared';
 
+import { formatPrice } from '$lib/utils/format';
+
 /** Reglas de resolución: valor de API + label + hint juntos (no en 3 lugares). */
 export const RULES = [
 	{ value: 'consenso', label: 'Consenso', hint: 'se resuelve entre las partes' },
@@ -60,7 +62,9 @@ export const precioMoneda = (items: PostItem[]): { precio: string; moneda: strin
 
 /** Formatea "ARS 15.000": sin moneda (ventas viejas) devuelve solo el precio. */
 export const formatearPrecio = (precio: string, moneda: string | null): string => {
-	return moneda ? `${moneda} ${precio}` : precio;
+	const n = Number(precio.replaceAll('.', '').replace(',', '.'));
+	if (!moneda || !Number.isFinite(n)) return moneda ? `${moneda} ${precio}` : precio;
+	return formatPrice(n, moneda);
 }
 
 /** true si la categoría es la de venta. */

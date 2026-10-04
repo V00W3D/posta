@@ -3,6 +3,8 @@
 // RESPONSIBILITY: Recorte de bio, etiquetas de pestañas y fecha de alta del perfil
 // MAIN OPERATION: recortarBio (bio hasta N líneas con "Ver más")
 
+import { formatMonthYear } from '$lib/utils/format';
+
 /** Cantidad de líneas visibles de la bio antes de "Ver más" (UI-12). */
 export const BIO_LINEAS = 3;
 
@@ -31,9 +33,7 @@ export const formatearAlta = (joinedAt: string | null | undefined): string | nul
 	if (!joinedAt) return null;
 	const date = new Date(joinedAt);
 	if (Number.isNaN(date.getTime())) return null;
-	const month = date.toLocaleString('es-AR', { month: 'long', timeZone: 'UTC' });
-	const year = date.getUTCFullYear();
-	return `${month} de ${year}`;
+	return formatMonthYear(date);
 }
 
 // Propósito: el propio perfil ve Editar y sus ocultos con candado; el ajeno no.

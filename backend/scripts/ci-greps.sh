@@ -56,3 +56,5 @@ test -z "$(grep -rn --include='*.ts' --include='*.svelte' -E 'console\.(log|erro
 test -z "$(grep -rn --include='*.ts' --include='*.svelte' -P '[✓✕⋯▾↑←→‹›＋\x{1F1E6}-\x{1F1FF}\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}]' frontend/src 2>/dev/null | grep -vE ':[0-9]+:\s*(\*|//|/\*\*|<!--)' || true)"
 # DIS-04: sin z-index numérico fuera de los tokens --z-* (salvo SVG generados).
 test -z "$(grep -rn --include='*.svelte' --include='*.css' -E 'z-index:\s*[0-9]|z-\[[0-9]|z-[0-9]+[^a-z-]' frontend/src 2>/dev/null | grep -v 'diagramas/' | grep -vE ':[0-9]+:\s*(\*|//|/\*\*|<!--)' || true)"
+# DIS-33: fechas/números/moneda solo desde lib/utils/format.ts.
+test -z "$(grep -rn --include='*.ts' --include='*.svelte' -E 'toLocale(Date|Time|String)|new Intl\.|Intl\.(Number|DateTime|RelativeTime)Format' frontend/src 2>/dev/null | grep -v 'lib/utils/format.ts' | grep -v '\.test\.' | grep -vE ':[0-9]+:\s*(\*|//|/\*\*|<!--)' || true)"

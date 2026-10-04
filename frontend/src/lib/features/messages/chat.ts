@@ -7,6 +7,7 @@
 
 import type { Conversacion, MensajeDirecto } from './api';
 import { MESSAGE_LIMITS } from 'posta-shared';
+import { shortDate, shortTime as horaCortaFmt } from '$lib/utils/format';
 
 /** Límite del cuerpo (único en MESSAGE_LIMITS): 1–1000; el contador avisa desde 800. */
 export const MENSAJE_MAX = MESSAGE_LIMITS.cuerpo.max;
@@ -36,7 +37,7 @@ export const labelDia = (iso: string, ahora: number = Date.now()): string => {
 	const t = d.getTime();
 	if (t >= inicioHoy) return 'Hoy';
 	if (t >= inicioAyer) return 'Ayer';
-	return d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
+	return shortDate(d);
 }
 
 const keyDia = (iso: string): string => {
@@ -76,9 +77,7 @@ export const vistoUltimoPropio = (msgs: MensajeDirecto[], miId: string): boolean
 }
 
 /** Hora corta es-AR para burbuja y fila (HH:MM). */
-export const horaCorta = (iso: string): string => {
-	return new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
-}
+export const shortTime = (iso: string): string => horaCortaFmt(iso);
 
 /**
  * Decide si el hilo baja solo al llegar un mensaje nuevo.

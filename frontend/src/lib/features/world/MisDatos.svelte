@@ -10,7 +10,7 @@
 	 */
 	import { createAction, createResource } from '$lib/core/async.svelte';
 	import { worldApi } from '$lib/features/world/api';
-	import { urlSegura } from '$lib/utils/format';
+	import { safeUrl } from '$lib/utils/format';
 	import { validateBio, validateFoto } from '$lib/utils/validation';
 	import { MAX_ATRIBUTOS, type AtributoEdit } from '$lib/features/world/attributes';
 	import { checkAttributeSet, ACCOUNT_LIMITS, ATTRIBUTE_LIMITS, isFieldError } from 'posta-shared';
@@ -55,7 +55,7 @@
 		const bioData = miBio.getData();
 		if (bioData) bio = bioData.bio ?? '';
 	});
-	let photoVista = $derived(urlSegura(photo.trim()));
+	let photoVista = $derived(safeUrl(photo.trim()));
 	let bioLargo = $derived(bio.trim().length);
 
 	const agregar = () => {

@@ -13,6 +13,7 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
+	import { dateTime } from '$lib/utils/format';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 
@@ -81,13 +82,7 @@
 		}
 	}
 
-	const fecha = (iso: string): string => {
-		try {
-			return new Date(iso).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
-		} catch {
-			return iso;
-		}
-	}
+	const fecha = (iso: string): string => dateTime(iso);
 
 	onMount(() => {
 		if (session.getListo() && !session.getAutenticado()) {

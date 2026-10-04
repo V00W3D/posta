@@ -7,11 +7,11 @@
 	 */
 	import type { Component } from 'svelte';
 	import { session } from '$lib/stores/session.svelte';
-	import { fechaPortada } from '$lib/utils/format';
+	import { coverDate } from '$lib/utils/format';
 	import Masthead from '$lib/features/posts/Masthead.svelte';
 	import { debeCargarPanel } from './logica';
 
-	const fecha = fechaPortada();
+	const fecha = coverDate();
 	let Panel = $state<Component | null>(null);
 
 	// Propósito: trae el panel solo para el admin (carga diferida del criterio).

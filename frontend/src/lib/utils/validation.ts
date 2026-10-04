@@ -111,7 +111,7 @@ export const validatePhone = (phone: string): string | null => {
 /**
  * Valida la foto opcional con el esquema compartido (vacía vale; si hay algo
  * tiene que ser URL http/https absoluta, mismo mensaje que la API).
- * El render tolerante a relativas sigue en `urlSegura` (format): eso es
+ * El render tolerante a relativas sigue en `safeUrl` (format): eso es
  * mostrar, no validar.
  *
  * @param foto - URL ya recortada o sin recortar.

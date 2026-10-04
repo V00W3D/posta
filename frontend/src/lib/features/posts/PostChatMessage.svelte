@@ -13,7 +13,7 @@ MAIN OPERATION: Renderiza la burbuja; edita/borra vía callbacks
 	 */
 	import { session } from '$lib/stores/session.svelte';
 	import { MESSAGE_LIMITS, type PostMessage } from '$lib/domain/post';
-	import { formatoFechaSeguro } from '$lib/utils/format';
+	import { safeFormatDate } from '$lib/utils/format';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 
 	type Props = {
@@ -67,7 +67,7 @@ MAIN OPERATION: Renderiza la burbuja; edita/borra vía callbacks
 		style="border-radius: var(--radius-xs);"
 	>
 		<p class="text-caption opacity-70">
-			{etiqueta} · {formatoFechaSeguro(m.created_at)}{m.editado ? ' · editado' : ''}{m.pendiente
+			{etiqueta} · {safeFormatDate(m.created_at)}{m.editado ? ' · editado' : ''}{m.pendiente
 				? ' · enviando…'
 				: ''}
 		</p>

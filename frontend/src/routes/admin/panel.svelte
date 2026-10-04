@@ -27,8 +27,8 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		type GrupoModeracion
 	} from '$lib/features/admin/api';
 	import { session } from '$lib/stores/session.svelte';
-	import { formatoFechaSeguro } from '$lib/utils/format';
-	import { fechaPortada } from '$lib/utils/format';
+	import { safeFormatDate } from '$lib/utils/format';
+	import { coverDate } from '$lib/utils/format';
 	import Masthead from '$lib/features/posts/Masthead.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
@@ -46,7 +46,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 		type PestanaAdmin
 	} from './logica';
 
-	const fecha = fechaPortada();
+	const fecha = coverDate();
 	const actorAuditoria = session.getUsername() ? `@${session.getUsername()}` : 'esta cuenta admin';
 
 	let pestana = $state<PestanaAdmin>(pestanaDesdeParam($page.url.searchParams.get('tab')));
@@ -470,7 +470,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 										<td class="px-3 py-2 text-ink-700">{u.role}</td>
 										<td class="px-3 py-2 text-ink-700">{u.tipo_cuenta ?? '—'}</td>
 										<td class="px-3 py-2 text-ink-700">{u.deleted ? 'Dada de baja' : 'Activa'}</td>
-										<td class="px-3 py-2 text-ink-600">{formatoFechaSeguro(u.created_at)}</td>
+										<td class="px-3 py-2 text-ink-600">{safeFormatDate(u.created_at)}</td>
 										<td class="px-3 py-2" onclick={(e) => e.stopPropagation()}>
 											<button type="button" class="text-caption underline hover:text-brand" onclick={() => (detalleId = u.id)}>
 												Ver
@@ -532,7 +532,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 										<td class="px-3 py-2 text-ink-700">{g.reportes[0]?.detalle ?? g.reportes[0]?.motivo ?? '—'}</td>
 										<td class="px-3 py-2 text-ink-700">{g.motivos[0] ?? '—'}</td>
 										<td class="px-3 py-2 text-ink-700">{g.n_reportes}</td>
-										<td class="px-3 py-2 text-ink-600">{g.reportes[0]?.createdAt ? formatoFechaSeguro(g.reportes[0].createdAt ?? '') : '—'}</td>
+										<td class="px-3 py-2 text-ink-600">{g.reportes[0]?.createdAt ? safeFormatDate(g.reportes[0].createdAt ?? '') : '—'}</td>
 									</tr>
 								{/each}
 							</tbody>
@@ -585,7 +585,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 										<td class="px-3 py-2 text-ink-900">{a.accion}</td>
 										<td class="px-3 py-2 text-ink-700">{a.objeto_tipo ?? '—'} {a.objeto_id?.slice(0, 8) ?? ''}</td>
 										<td class="px-3 py-2 text-ink-700">{a.ip ?? '—'}</td>
-										<td class="px-3 py-2 text-ink-600">{formatoFechaSeguro(a.created_at)}</td>
+										<td class="px-3 py-2 text-ink-600">{safeFormatDate(a.created_at)}</td>
 									</tr>
 								{/each}
 							</tbody>
@@ -600,7 +600,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 									onclick={() => (detalleId = a.id)}
 								>
 									<p class="text-body font-medium text-ink-900">{a.accion}</p>
-									<p class="text-caption text-ink-600">{formatoFechaSeguro(a.created_at)} · {a.ip ?? 'sin IP'}</p>
+									<p class="text-caption text-ink-600">{safeFormatDate(a.created_at)} · {a.ip ?? 'sin IP'}</p>
 								</button>
 							</li>
 						{/each}
@@ -663,7 +663,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 						<div class="flex justify-between"><dt>Rol</dt><dd>{u.role}</dd></div>
 						<div class="flex justify-between"><dt>Tipo</dt><dd>{u.tipo_cuenta ?? '—'}</dd></div>
 						<div class="flex justify-between"><dt>Estado</dt><dd>{u.deleted ? 'Dada de baja' : 'Activa'}</dd></div>
-						<div class="flex justify-between"><dt>Alta</dt><dd>{formatoFechaSeguro(u.created_at)}</dd></div>
+						<div class="flex justify-between"><dt>Alta</dt><dd>{safeFormatDate(u.created_at)}</dd></div>
 					</dl>
 					<div class="mt-4 flex flex-col gap-2">
 						<Button variant="secondary" size="sm" onclick={() => actionUsuario(u, 'rol')}>
@@ -688,7 +688,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 					<ul class="mt-3 flex flex-col gap-2">
 						{#each g.reportes as r, i (i)}
 							<li class="border border-ink-200 px-3 py-2 text-caption text-ink-700">
-								{r.motivo}{r.detalle ? ` — ${r.detalle}` : ''}{r.createdAt ? ` · ${formatoFechaSeguro(r.createdAt)}` : ''}
+								{r.motivo}{r.detalle ? ` — ${r.detalle}` : ''}{r.createdAt ? ` · ${safeFormatDate(r.createdAt)}` : ''}
 							</li>
 						{/each}
 					</ul>
@@ -706,7 +706,7 @@ MAIN OPERATION: Panel carga cada pestaña contra adminApi y actúa con modal+mot
 						<div class="flex justify-between"><dt>Actor</dt><dd>{a.actor_id ?? '—'}</dd></div>
 						<div class="flex justify-between"><dt>Objeto</dt><dd>{a.objeto_tipo ?? '—'} {a.objeto_id ?? ''}</dd></div>
 						<div class="flex justify-between"><dt>IP</dt><dd>{a.ip ?? '—'}</dd></div>
-						<div class="flex justify-between"><dt>Fecha</dt><dd>{formatoFechaSeguro(a.created_at)}</dd></div>
+						<div class="flex justify-between"><dt>Fecha</dt><dd>{safeFormatDate(a.created_at)}</dd></div>
 					</dl>
 					{#if a.detalle}
 						<pre class="mt-3 overflow-x-auto border border-ink-200 bg-paper px-3 py-2 text-caption text-ink-700">{JSON.stringify(a.detalle, null, 2)}</pre>

@@ -12144,16 +12144,16 @@ tipo: contrato
 alcance: TFI
 horas: 0.5
 depende_de: []
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-33 — Formato de fechas, números y moneda
@@ -12186,10 +12186,14 @@ Reglas únicas para mostrar fechas, números y precios, en un módulo `format` q
 
 - Formatear fechas o precios a mano en un componente
 
+## Enmienda 2026-10-03
+
+Módulo único `lib/utils/format.ts` (RelativeTime/NumberFormat es-AR); ci-greps lo impone.
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-33-01** · Test: «hace 3 h», «ayer», «4 oct» y «4 oct 2025» se producen en los umbrales indicados. (CU-DIS-33-01)
-- [ ] **CA-DIS-33-02** · Test: 12500 ARS se muestra «$ 12.500» y 80 USD «US$ 80». (CU-DIS-33-01)
+- [x] **CA-DIS-33-01** · Test: «hace 3 h», «ayer», «4 oct» y «4 oct 2025» se producen en los umbrales indicados. (CU-DIS-33-01) — Evidencia: salidas exactas verificadas.
+- [x] **CA-DIS-33-02** · Test: 12500 ARS se muestra «$ 12.500» y 80 USD «US$ 80». (CU-DIS-33-01) — Evidencia: salidas exactas + contador 12,4 mil.
 
 <!-- CARD-END id=DIS-33 -->
 

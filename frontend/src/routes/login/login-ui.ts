@@ -3,6 +3,8 @@
 // RESPONSIBILITY: Nombres de destino, cuenta regresiva y fecha de suspensión.
 // MAIN OPERATION: nameDestino + formatearCuentaRegresiva + formatearFechaSuspension.
 
+import { safeFormatDate } from '$lib/utils/format';
+
 /** Nombre amable del destino de `?redirect=` para la línea contextual. */
 export const nameDestino = (redirect: string | null): string | null => {
 	if (redirect === null || !redirect.startsWith('/') || redirect.startsWith('//')) return null;
@@ -32,10 +34,10 @@ export const formatearCuentaRegresiva = (segundos: number): string => {
 	return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-/** ISO de `hasta` → "12 de octubre" rioplatense; null si no se puede leer. */
+/** ISO de `hasta` → fecha corta DIS-33 ("12 oct"); null si no se puede leer. */
 export const formatearFechaSuspension = (until: string | null | undefined): string | null => {
 	if (until == null || until === '') return null;
 	const fecha = new Date(until);
 	if (Number.isNaN(fecha.getTime())) return null;
-	return fecha.toLocaleDateString('es-AR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+	return safeFormatDate(until);
 }

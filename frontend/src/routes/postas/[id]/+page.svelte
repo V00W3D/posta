@@ -20,7 +20,7 @@
 	import { ERRORES, caida } from '$lib/voz/messages';
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
 	import { categorias } from '$lib/stores/categories.svelte';
-	import { fechaPortada, formatoFechaSeguro } from '$lib/utils/format';
+	import { coverDate, safeFormatDate } from '$lib/utils/format';
 	import Masthead from '$lib/features/posts/Masthead.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
@@ -83,7 +83,7 @@
 		return () => document.removeEventListener('keydown', alTecla);
 	});
 
-	const fecha = fechaPortada();
+	const fecha = coverDate();
 
 	onMount(() => {
 		categorias.load();
@@ -429,7 +429,7 @@
 				<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Datos de publicación">
 					<h2 class="font-display text-base font-semibold text-ink-900">Datos</h2>
 					<p class="mt-1 text-body text-ink-700">
-						Publicada {formatoFechaSeguro(post.created_at)}{typeof post.vistas === 'number' ? ` · ${post.vistas} vistas` : ''}{post.expires_at ? ` · Vence ${formatoFechaSeguro(post.expires_at)}` : ''}
+						Publicada {safeFormatDate(post.created_at)}{typeof post.vistas === 'number' ? ` · ${post.vistas} vistas` : ''}{post.expires_at ? ` · Vence ${safeFormatDate(post.expires_at)}` : ''}
 					</p>
 					{#if post.resolved}<p class="mt-1 text-body font-semibold text-ink-900" role="status">Resuelta</p>{/if}
 				</section>

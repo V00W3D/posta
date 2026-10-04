@@ -15,7 +15,7 @@ import EmpresaTienda from '$lib/features/world/BusinessStore.svelte';
 import BotonSeguir from '$lib/features/world/FollowButton.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 import type { Parcela } from '$lib/features/world/api';
-import { urlSegura } from '$lib/utils/format';
+import { safeUrl } from '$lib/utils/format';
 
 type Props = {
 	parcela: Parcela;
@@ -29,7 +29,7 @@ let { parcela, atributos = [], vecinas = [], oncerrar, onsaltar }: Props = $prop
 
 let title = $derived(parcela.tipo === 'grupo' ? (parcela.nombre?.trim() ? parcela.nombre : parcela.username) : parcela.username);
 let inicial = $derived(title.trim().charAt(0).toUpperCase() || 'V');
-let photo = $derived(urlSegura(parcela.foto_url ?? null));
+let photo = $derived(safeUrl(parcela.foto_url ?? null));
 let esEmpresa = $derived(parcela.tipo_cuenta === 'empresa');
 let esGrupo = $derived(parcela.tipo === 'grupo');
 let target = $derived(esGrupo ? `/grupo/${parcela.slug ?? parcela.username}` : `/user/${parcela.username}`);

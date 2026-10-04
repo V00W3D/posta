@@ -21,7 +21,7 @@
 	import { avisos } from '$lib/stores/notifications.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
-	import { haceRelativo } from '$lib/utils/format';
+	import { timeAgo } from '$lib/utils/format';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
 
@@ -230,7 +230,7 @@
 						<!-- CC: fila -->
 						<button type="button" class="min-w-0 flex-1 cursor-pointer text-left" onclick={() => abrir(n)} aria-label={n.leida ? titulo(n) : `${titulo(n)} (sin leer)`}>
 							<span class="block truncate text-body" class:font-bold={!n.leida}>{titulo(n)}</span>
-							<span class="block text-caption text-ink-600">{haceRelativo(n.created_at)}</span>
+							<span class="block text-caption text-ink-600">{timeAgo(n.created_at)}</span>
 						</button>
 						{#if !n.leida}<span class="h-2 w-2 shrink-0 rounded-full bg-brand" aria-label="Sin leer"></span>{/if}
 						<!-- CD: actiones -->

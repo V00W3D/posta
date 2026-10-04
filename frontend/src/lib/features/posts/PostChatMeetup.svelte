@@ -19,7 +19,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 		type Post,
 		type PostMessage
 	} from '$lib/domain/post';
-	import { tieneFechaHoraMinima } from '$lib/utils/format';
+	import { hasMinDateTime } from '$lib/utils/format';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
 
@@ -60,7 +60,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 	// Fija el encuentro con constancia en el feed.
 	const fijarEncuentro = async () => {
 		if (!lugar.trim() || !cuando.trim() || fijando) return;
-		if (!tieneFechaHoraMinima(cuando)) {
+		if (!hasMinDateTime(cuando)) {
 			errorEncuentro = 'Precisá día y hora (ej. «Mañana 18 h») para fijar el encuentro';
 			return;
 		}

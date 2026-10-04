@@ -7,7 +7,7 @@
 	 */
 	import type { PostItem } from '$lib/domain/post';
 	import { precioMoneda, formatearPrecio } from '$lib/domain/post';
-	import { formatoFechaSeguro, urlSegura } from '$lib/utils/format';
+	import { safeFormatDate, safeUrl } from '$lib/utils/format';
 
 	type Props = {
 		items: PostItem[];
@@ -42,7 +42,7 @@
 						</dd>
 					</div>
 				{:else if item.kind === 'image'}
-					{@const src = urlSegura(item.data['url'])}
+					{@const src = safeUrl(item.data['url'])}
 					{#if src}
 						<div class="py-2">
 							<dt class="text-caption text-ink-600">{item.label}</dt>
@@ -57,7 +57,7 @@
 						</div>
 					{/if}
 				{:else if item.kind === 'url'}
-					{@const href = urlSegura(item.data['url'])}
+					{@const href = safeUrl(item.data['url'])}
 					{#if href}
 						<div class="flex items-baseline justify-between gap-4 py-2">
 							<dt class="text-caption text-ink-600">{item.label}</dt>
@@ -75,7 +75,7 @@
 					<div class="flex items-baseline justify-between gap-4 py-2">
 						<dt class="text-caption text-ink-600">{item.label}</dt>
 						<dd class="text-right text-body text-ink-900">
-							{formatoFechaSeguro(texto(item.data['start']), 'es-AR', 'a convenir')}
+							{safeFormatDate(texto(item.data['start']), 'es-AR', 'a convenir')}
 						</dd>
 					</div>
 				{/if}

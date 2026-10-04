@@ -26,7 +26,7 @@
 	import BloquearModal from '$lib/features/ventanas/BloquearModal.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
-	import { urlSegura } from '$lib/utils/format';
+	import { safeUrl } from '$lib/utils/format';
 	import { labelPestana, formatearAlta, recortarBio, type PestanaPerfil } from './perfilUi';
 
 	const LOTE = 20;
@@ -53,7 +53,7 @@
 	let esPropio = $derived(
 		perfil !== null && session.getAutenticado() && session.getUsername().toLowerCase() === perfil.username.toLowerCase()
 	);
-	let foto = $derived(urlSegura(perfil?.foto_url ?? null));
+	let foto = $derived(safeUrl(perfil?.foto_url ?? null));
 	let inicial = $derived((perfil?.username ?? username).trim().charAt(0).toUpperCase() || '?');
 	let verificado = $derived(Boolean(perfil?.email_verificado || perfil?.telefono_verificado));
 	let bio = $derived(recortarBio(perfil?.bio ?? null));

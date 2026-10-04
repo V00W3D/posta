@@ -21,7 +21,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	import { keyDetailOf, visibleVerbs, rowsOf } from '$lib/features/posts/post-note';
 	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
 	import { verboResolver, byExpiring } from '$lib/domain/post';
-	import { haceRelativo } from '$lib/utils/format';
+	import { timeAgo, safeFullDate, formatNumber } from '$lib/utils/format';
 	import type { Post } from '$lib/domain/post';
 
 	// Propósito: el backend manda el nombre del icono de la categoría;
@@ -96,13 +96,24 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	let verbs = $derived(visibleVerbs(post.categoria));
 	let visibleRows = $derived(rowsOf(rows));
 	let activeKeyDetail = $derived(
-		keyDetail ??
-		keyDetailOf(post.categoria, {
-			precio: post.precio ?? null,
-			moneda: null,
-			zona: post.lugar ?? post.author_vive_en ?? null
-		})
+		(() => {
+			const base =
+				keyDetail ??
+				keyDetailOf(post.categoria, {
+					precio: post.precio ?? null,
+					moneda: null,
+					zona: post.lugar ?? post.author_vive_en ?? null
+				});
+			// Propósito: el precio crudo del backend ("12500") se agrupa es-AR.
+			// Si no parsea a número se muestra tal cual, sin romper la tarjeta.
+			if (base.kind === 'precio' && base.text) {
+				const n = Number(base.text.replace(/\./g, '').replace(',', '.'));
+				if (Number.isFinite(n)) return { ...base, text: formatNumber(n) };
+			}
+			return base;
+		})()
 	);
+	let screenReaderDate = $derived(safeFullDate(post.created_at));
 	let menuAbierto = $state(false);
 	let detalleUrl = $derived(`/postas/${post.id}`);
 	let sello = $derived(post.resolved ? verboResolver(post.categoria).toUpperCase() : byExpiring(post) ? 'VENCE EN 3 DÍAS' : null);
@@ -224,7 +235,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 				<div class="fila-abajo">
 					<button type="button" class="bi-autor" onclick={(e) => { parar(e); onAuthor?.(); }} aria-label={`Ver perfil de ${post.author_username}`}>
 						<span class="bi-avatar" aria-hidden="true">{(post.author_username ?? '?').slice(0, 1).toUpperCase()}</span>
-						<span>@{post.author_username} · {haceRelativo(post.created_at)}{post.lugar ?? post.author_vive_en ? ` · ${post.lugar ?? post.author_vive_en}` : ''}</span>
+						<span title={screenReaderDate ?? undefined}>@{post.author_username} · {timeAgo(post.created_at)}{#if screenReaderDate}<span class="sr-only"> ({screenReaderDate})</span>{/if}{post.lugar ?? post.author_vive_en ? ` · ${post.lugar ?? post.author_vive_en}` : ''}</span>
 					</button>
 					{#key myResponses.join(',')}
 					<div class="bc-verbos">

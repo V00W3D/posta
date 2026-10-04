@@ -21,7 +21,7 @@
 		labelDia,
 		labelMessage,
 		filtrarBandeja,
-		horaCorta,
+		shortTime,
 		MENSAJE_AVISO,
 		MENSAJE_MAX,
 		vistoUltimoPropio
@@ -377,7 +377,7 @@
 									<span class="min-w-0 flex-1">
 										<span class="flex items-baseline justify-between gap-2">
 											<strong class="truncate text-body" class:font-bold={c.no_leidos > 0}>{c.con?.username ?? '¿?'}</strong>
-											<time class="shrink-0 text-micro text-ink-600">{c.ultimo_mensaje ? horaCorta(c.ultimo_mensaje.created_at) : ''}</time>
+											<time class="shrink-0 text-micro text-ink-600">{c.ultimo_mensaje ? shortTime(c.ultimo_mensaje.created_at) : ''}</time>
 										</span>
 										<span class="flex items-center justify-between gap-2">
 											<span class="truncate text-caption text-ink-600" class:font-bold={c.no_leidos > 0}>{c.solicitud ? 'Te escribió por primera vez' : (c.ultimo_mensaje?.cuerpo ?? '(vacía)')}</span>
@@ -459,7 +459,7 @@
 									<li class="flex" class:justify-end={mio} class:justify-start={!mio}>
 										<div
 											role="article"
-											aria-label={labelMessage(mio, otro, horaCorta(m.created_at), m.cuerpo)}
+											aria-label={labelMessage(mio, otro, shortTime(m.created_at), m.cuerpo)}
 											class="max-w-[75%] rounded-2xl px-3 py-1.5 text-body"
 											class:bg-brand={mio}
 											class:text-white={mio}
@@ -467,7 +467,7 @@
 											class:text-ink={!mio}
 										>
 											<p class="break-words">{m.cuerpo}</p>
-											<p class="text-right text-micro opacity-70">{horaCorta(m.created_at)}{m.editado_at ? ' · editado' : ''}</p>
+											<p class="text-right text-micro opacity-70">{shortTime(m.created_at)}{m.editado_at ? ' · editado' : ''}</p>
 											{#if mio}
 												{#if editingId === m.id}
 													<div class="mt-1 flex gap-1">
