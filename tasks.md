@@ -7886,16 +7886,16 @@ tipo: api
 alcance: Ext
 horas: 1.5
 depende_de: [FUND-07, FUND-11, FUND-18]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # MED-01 — Subir una imagen
@@ -7940,10 +7940,14 @@ Acepta JPEG, PNG y WebP de hasta 5 MB, valida el tipo por el contenido y devuelv
 
 - Validar el tipo por la extensión o el `Content-Type`
 
+## Enmienda 2026-10-03
+
+Validación por firma mágica (`typeFromSignature`); dedup SHA-256.
+
 ## Criterios de aceptación
 
-- [ ] **CA-MED-01-01** · Test: un `.exe` renombrado a `.jpg` da 400. (CU-MED-01-01)
-- [ ] **CA-MED-01-02** · Test: el mismo archivo dos veces guarda un solo objeto. (CU-MED-01-01)
+- [x] **CA-MED-01-01** · Test: un `.exe` renombrado a `.jpg` da 400. (CU-MED-01-01) — Evidencia: bytes MZ → 400 por firma.
+- [x] **CA-MED-01-02** · Test: el mismo archivo dos veces guarda un solo objeto. (CU-MED-01-01) — Evidencia: 2×201 mismo id, 1 fila.
 
 <!-- CARD-END id=MED-01 -->
 
