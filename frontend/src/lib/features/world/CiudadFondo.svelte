@@ -96,7 +96,9 @@
 		return base.filter((p) => (vistos.has(p.username) ? false : (vistos.add(p.username), true)));
 	});
 
-	const ALTURA_MANZANA = 0.55;
+	// Altura base del cubo: el prisma debe leerse como volumen (las caras
+	// laterales de 6px se perdían y la manzana parecía plana).
+	const ALTURA_MANZANA = 1.4;
 	const estadoFotos = crearEstadoFotos();
 	const fotos = new Map<string, HTMLImageElement>();
 	const fotoDe = (username: string, url: string | null | undefined, privada = false): HTMLImageElement | null => {
@@ -296,14 +298,16 @@
 			const ok = buscaActiva ? coincide(pl) : true;
 			// Batch por color + lote simple: >150 visibles salta minis/atributo.
 			const extra = elegido === pl.username ? ELEV_MAX : hover === pl.username ? elev : 0;
-			const area = areaClicCubo(g.x, g.y, g.hw, g.hd, zh, extra);
+			// DIS-16: el cubo se apoya sobre la manzana (base en su tapa).
+			const baseCubo = g.y - zh;
+			const area = areaClicCubo(g.x, baseCubo, g.hw, g.hd, zh, extra);
 			cajas.push({ x: area.x, y: area.y, w: area.w, h: area.h, username: pl.username });
 			const img = fotoDe(pl.username, pl.foto_url, pl.privada ?? false);
 			// DIS-16: cubo iso (tapa+izquierda+derecha) con tinta por tipo y elevación.
 			dibujarCubo(
 				ctx,
 				g.x,
-				g.y,
+				baseCubo,
 				g.hw,
 				g.hd,
 				{

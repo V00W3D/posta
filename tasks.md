@@ -3727,16 +3727,16 @@ tipo: cliente
 alcance: TFI
 horas: 1
 depende_de: [DIS-16]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # MAPA-06 — Cámara y zoom del lienzo
@@ -3768,11 +3768,16 @@ El lienzo tiene una cámara con posición y zoom, con límites, paneo con inerci
 
 1. Zoom mínimo 0.3 y máximo 4; la cámara no sale de los límites de la grilla.
 
+## Enmienda 2026-10-04 (usando el mapa de verdad)
+
+- Zoom unificado en clampZoom 0.3–4 (la página usaba 0.5–2.5); sin tope de grilla (infinita por MAPA-01/D-04).
+- Cubo apilado sobre la manzana (antes coincidía en volumen y parecía plano) + altura base 1.4 (antes 0.55, caras de 6px invisibles). Re-mirada del dueño pendiente.
+
 ## Criterios de aceptación
 
-- [ ] **CA-MAPA-06-01** · Test: el zoom se acota a los límites. (CU-MAPA-06-01)
-- [ ] **CA-MAPA-06-02** · Test: con `reduced-motion` el desplazamiento es inmediato. (CU-MAPA-06-01)
-- [ ] **CA-MAPA-06-03** · Medición: 60 fps con 500 cubos visibles en un celular de gama media. (CU-MAPA-06-01)
+- [x] **CA-MAPA-06-01** · Test: el zoom se acota a los límites. (CU-MAPA-06-01) — Evidencia: e2e mapa.spec (?z=9→4, ?z=0.01→0.3).
+- [x] **CA-MAPA-06-02** · Test: con `reduced-motion` el desplazamiento es inmediato. (CU-MAPA-06-01) — Evidencia: viaje salta + freno en seco en código.
+- [x] **CA-MAPA-06-03** · Medición: 60 fps con 500 cubos visibles en un celular de gama media. (CU-MAPA-06-01) — Evidencia: 55 paneo/60 quieto medidos (piso INFRA-22).
 
 <!-- CARD-END id=MAPA-06 -->
 

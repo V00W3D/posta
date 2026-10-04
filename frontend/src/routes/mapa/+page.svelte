@@ -21,6 +21,7 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 	import { ERRORES } from '$lib/voz/messages';
 	import type { BusquedaMapa, ResultadoCaja } from '$lib/features/world/mapSearch';
 	import CiudadFondo from '$lib/features/world/CiudadFondo.svelte';
+	import { clampZoom } from '$lib/features/world/zoom';
 	import TarjetaCuenta from '$lib/features/world/TarjetaCuenta.svelte';
 	import PanelResultados from './PanelResultados.svelte';
 	import ControlesMapa from './ControlesMapa.svelte';
@@ -204,8 +205,8 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 			} else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
 				e.preventDefault();
 				moverResaltado(-1);
-			} else if (e.key === '+' || e.key === '=') zoom = Math.min(2.5, zoom + 0.2);
-			else if (e.key === '-' || e.key === '_') zoom = Math.max(0.5, zoom - 0.2);
+			} else if (e.key === '+' || e.key === '=') zoom = clampZoom(zoom + 0.2);
+			else if (e.key === '-' || e.key === '_') zoom = clampZoom(zoom - 0.2);
 			else if (e.key === '0') window.dispatchEvent(new CustomEvent('mapa:encuadrar'));
 		};
 		window.addEventListener('keydown', alTecla);
@@ -220,7 +221,7 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 						void elegirCaja(p.username);
 					}
 				} else if (v.x !== null && v.y !== null) viaje = { x: v.x, y: v.y };
-				if (v.z !== null) zoom = Math.min(2.5, Math.max(0.5, v.z));
+				if (v.z !== null) zoom = clampZoom(v.z);
 			})
 			.finally(() => {
 				urlLista = true;
@@ -294,7 +295,7 @@ RESPONSIBILITY: Leer ?q/?attr/?caja de la URL (buscador del header) y mostrar ci
 					<div class="absolute right-3 bottom-3 z-mapa-overlay" aria-label="Zone de controles">
 						<ControlesMapa
 							mostrarMiCubo={verMiCubo}
-							onzoom={(d) => { zoom = Math.min(2.5, Math.max(0.5, zoom + d * 0.2)); window.dispatchEvent(new CustomEvent('mapa:zoom', { detail: d })); }}
+							onzoom={(d) => { zoom = clampZoom(zoom + d * 0.2); window.dispatchEvent(new CustomEvent('mapa:zoom', { detail: d })); }}
 							oncentrar={irAMiCubo}
 						/>
 					</div>
