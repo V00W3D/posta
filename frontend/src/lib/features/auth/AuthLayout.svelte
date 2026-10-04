@@ -82,15 +82,6 @@ let {
 			radial-gradient(100% 70% at 100% 50%, transparent 30%, var(--color-paper) 75%),
 			repeating-linear-gradient(30deg, var(--color-ink-300) 0 2px, transparent 2px 44px),
 			repeating-linear-gradient(-30deg, var(--color-ink-300) 0 2px, transparent 2px 44px);
-		animation: auth-deriva 60s linear infinite alternate;
-	}
-	@keyframes auth-deriva {
-		from {
-			transform: translateX(-12px);
-		}
-		to {
-			transform: translateX(12px);
-		}
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.auth-ciudad {

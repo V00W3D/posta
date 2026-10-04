@@ -55,6 +55,7 @@ La fuente de verdad de los pasos de verificación es `.github/workflows/ci.yml`;
 - Está **prohibido** desactivar, saltear o debilitar un test, una regla de lint o un chequeo para que pase. Si un test está mal, se corrige el test y se explica por qué en el commit.
 - Está **prohibido** hacer push con algo en rojo. Si algo no puede ejecutarse (por ejemplo, falta la base de datos), se declara en `cierre.no_verificado`; nunca se marca como verificado.
 - Está **prohibido** usar `--no-verify`, salvo una emergencia documentada en el mensaje del commit.
+- **Verificación visual obligatoria.** Toda card de interfaz (`DIS`, `UI`, `PROMO`) se verifica usando la aplicación real en el navegador (Playwright o `agent-browser`): se recrean las situaciones de uso como visitante, usuario y administrador, se capturan pantallas y se juzgan como ingeniero de diseño y de software antes de darla por hecha. El código sin usar la página no cuenta como verificado.
 
 ## 6. Cómo se marcan los criterios
 
@@ -101,6 +102,10 @@ Los textos visibles no usan la palabra «caja» ni frases como «crear mi caja»
 - **RV-14 · Cada control existe una sola vez.** Publicar, el buscador, la marca y el botón de volver arriba tienen un único dueño (`Shell` o su componente); ninguna pantalla los duplica.
 - **RV-15 · Sin hiperlocalidad.** No existen zonas, barrios, coordenadas de posta, mapas de ubicación ni filtros geográficos.
 - **RV-16 · Sin ganchos de enganche.** Sin contadores de reacciones públicos, rachas, insignias de logro, avisos de «hay novedades», reproducción automática ni scroll sin fin más allá de tres páginas.
+- **RV-17 · Cero bordes redondeados.** Prohibido `border-radius` en todo `frontend/src` (salvo círculos funcionales: avatar, contador con número y el botón Publicar de la barra inferior, que son redondos por forma, no por decoración). Todo lo demás es rectangular. Un chequeo de CI lo verifica.
+- **RV-18 · Marca en un solo lugar permanente.** El `Logo` vive únicamente en el header del `Shell`. Ninguna pantalla (acceso, detalle, vacíos, promos) repite la marca, el isotipo ni la palabra «posta» como marca.
+- **RV-19 · Hints, no hechos.** Los mensajes de validación y ayuda usan «debé» («El usuario debe medir entre 3 y 30 caracteres»), nunca el hecho presente («mide entre…»).
+- **RV-20 · Todo lo interactivo muestra `cursor-pointer`.** Botones, enlaces, ítems de menú, filas clicables y controles: sin excepción.
 
 ## 10. Reglas de código (RC)
 
@@ -672,6 +677,8 @@ Estas decisiones están cerradas y razonadas. No se vuelven a preguntar; si una 
 - **D-29 · Fuentes del estilo de posta:** las tres de la superfamilia Barlow; tintas: `ink-900`, `ink-700` y `brand`. (POST-23)
 - **D-30 · Rendimiento medido:** LCP menor a 2.5 s, CLS menor a 0.02, 170 KB de JavaScript inicial y 55 fps con 500 cubos. (INFRA-22)
 - **D-31 · Una sola consola de pruebas de API:** Scalar en `/docs`, con la consola «Probar» solo en desarrollo y staging. (DOC-04)
+- **D-32 · Sin bordes redondeados ni marca duplicada (decisión del dueño 2026-10-04).** Cero `border-radius` salvo círculos funcionales (RV-17); el logo vive solo en el header (RV-18); la deriva de `AuthLayout` se elimina por molesta; los documentos legales se sirven como PDF, no como páginas (UI-31). (DIS-23, UI-02, UI-03, UI-08, UI-31)
+- **D-33 · Acción única de posta en investigación (2026-10-04).** Los botones por posta («me sumo», «puedo ayudar», «más»…) se reemplazan por una sola acción genérica reutilizable; el menú «…» lleva iconos y concentra copiar enlace, compartir, silenciar y reportar. Detalle en UI-07/UI-42. (UI-07, UI-08, UI-42, DIS-15)
 
 ## Lo único que solo puede aportar el autor
 
@@ -10014,19 +10021,23 @@ tipo: diseño
 alcance: TFI
 horas: 0.5
 depende_de: []
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-04
-done: 2026-10-04
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # DIS-03 — Medidas, espaciado y elevación
+
+## Enmienda 2026-10-04 (decisión del dueño: cero bordes redondeados)
+
+- Se elimina la escala de radios (todo rectangular, RV-17; solo círculos funcionales). Se agrega chequeo de CI que falla ante `border-radius`/`rounded-*` fuera de la allowlist (avatar, contador, Publicar).
 
 ## Qué es
 
@@ -10377,19 +10388,23 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-01, DIS-02, DIS-05]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-04
-done: 2026-10-04
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # DIS-07 — Botón
+
+## Enmienda 2026-10-04 (decisión del dueño)
+
+- Botón rectangular (sin radio, RV-17) y siempre `cursor-pointer` (RV-20).
 
 ## Qué es
 
@@ -10609,23 +10624,27 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-07, DIS-04]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-04
-done: 2026-10-04
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # DIS-10 — Modal y hoja inferior
 
+## Enmienda 2026-10-04 (decisión del dueño: cero bordes redondeados)
+
+- Modal y hoja rectangulares (sin radio, RV-17).
+
 ## Qué es
 
-**Modal**: 480 px (640 para formularios), radio `lg`, sombra `lg`, cabecera con título y `[icono: X]` a la derecha, cuerpo y pie con acciones alineadas a la derecha (la secundaria a la izquierda de la principal). **Hoja inferior** (solo celular): agarradera de 36 × 4 px, esquinas superiores `lg`, alturas colapsada (96 px), media (50 %) y completa (90 %), con fondo atenuado detrás.
+**Modal**: 480 px (640 para formularios), sombra `lg`, cabecera con título y `[icono: X]` a la derecha, cuerpo y pie con acciones alineadas a la derecha (la secundaria a la izquierda de la principal). **Hoja inferior** (solo celular): agarradera de 36 × 4 px, alturas colapsada (96 px), media (50 %) y completa (90 %), con fondo atenuado detrás.
 
 ## Razón de existir
 
@@ -10675,23 +10694,27 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-04]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # DIS-11 — Menú desplegable
 
+## Enmienda 2026-10-04 (decisión del dueño: cero bordes redondeados)
+
+- Menú rectangular (sin radio, RV-17); ítems con iconos y `cursor-pointer` (RV-20).
+
 ## Qué es
 
-220 px de ancho, radio `md`, sombra `md`, ítems de 40 px, separadores hairline y el ítem peligroso al final en `danger`. En celular se presenta como hoja inferior.
+220 px de ancho, sombra `md`, ítems de 40 px, separadores hairline y el ítem peligroso al final en `danger`. En celular se presenta como hoja inferior.
 
 ## Historias de usuario
 
@@ -11018,6 +11041,7 @@ Es el objeto central de la red: debe leerse en un segundo, ser el mismo en todas
 - [ ] **CA-DIS-15-03** · Test de navegador: con precios de 1 a 14 dígitos, título de 120 caracteres, cuerpo de 2000 y 12 renglones, a 320, 360 y 720 px de ancho `scrollWidth <= clientWidth` y ningún elemento se superpone con otro. (CU-DIS-15-01)
 - [ ] **CA-DIS-15-04** · Test: el hover cambia solo `box-shadow` y `translate`; ninguna regla `:hover` define `rotate`, `filter`, `outline` ni `drop-shadow`. (CU-DIS-15-02)
 - [ ] **CA-DIS-15-05** · Test: la tarjeta es un enlace al detalle y sus botones internos no la activan. (CU-DIS-15-01)
+- [ ] **CA-DIS-15-06** · Test: el menú «…» tiene iconos con nombre accesible y todo botón de la tarjeta muestra `cursor-pointer`. (CU-DIS-15-01) — Enmienda 2026-10-04 del dueño.
 
 <!-- CARD-END id=DIS-15 -->
 
@@ -11275,16 +11299,16 @@ tipo: contenido
 alcance: TFI
 horas: 0.5
 depende_de: []
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # DIS-19 — Voz y textos
@@ -11323,6 +11347,7 @@ Catálogo único `lib/voz/messages.ts`; ci-greps impide literales migrados fuera
 ## Criterios de aceptación
 
 - [x] **CA-DIS-19-01** · Test: ningún componente escribe un texto de error a mano; todos salen del archivo de mensajes. (CU-DIS-19-01) — Evidencia: 8 pantallas migradas + check ci-greps.
+- [ ] **CA-DIS-19-02** · Revisión de hints: toda ayuda y validación usa «debe» («El usuario debe medir entre 3 y 30 caracteres»), en contratos (backend/shared) y en UI; sin hechos en presente. (CU-DIS-19-01) — Enmienda 2026-10-04 del dueño.
 
 <!-- CARD-END id=DIS-19 -->
 
@@ -11546,8 +11571,8 @@ Es la primera impresión de quien entra. Un fondo calmo con la trama de la ciuda
 ## Anatomía
 
 - Fondo: `paper-sunken` con líneas isométricas (30° y −30°, separación 44 px) en `ink-200` al 60 %, estático (sin animación). En celular, color liso.
-- Tarjeta: `paper-raised`, borde 1px `ink-200`, radio `lg`, sombra `lg`, padding 32 (24 en celular), ancho 25rem (27.5rem en registro) y 100 % − 32 px en celular. Título en `display` 26 con filete `ink-200` debajo. Una cinta decorativa de 56 × 18 px, color de la cinta de `sale_offer` al 85 %, inclinada −4°, pegada al borde superior izquierdo.
-- Marca: `Logo` completo arriba a la izquierda; enlace alternativo arriba a la derecha («¿No tenés cuenta? **Crear cuenta**») en `small` con enlace `ink-900` subrayado.
+- Tarjeta: `paper-raised`, borde 1px `ink-200`, sombra `lg`, padding 32 (24 en celular), ancha (ver UI-02/UI-03) y 100 % − 32 px en celular. Título en `display` 26 con filete `ink-200` debajo. Una cinta decorativa de 56 × 18 px, color de la cinta de `sale_offer` al 85 %, inclinada −4°, pegada al borde superior izquierdo. Sin `Logo` (RV-18).
+- Marca: sin `Logo` ni marca en las pantallas de acceso (RV-18: vive solo en el header); enlace alternativo arriba a la derecha («¿No tenés cuenta? **Crear cuenta**») en `small` con enlace `ink-900` subrayado.
 
 ## Historias de usuario
 
@@ -12787,7 +12812,15 @@ El registro es el momento de mayor abandono; una vista previa real del propio cu
 
 ## No hacer
 
-- Texto explicativo o promocional en la vista previa · datos falsos (la vista previa muestra solo lo que la persona escribió) · pasos numerados · un cubo distinto al del mapa · validar mientras se escribe · otro botón primario · fondo animado
+- Texto explicativo o promocional en la vista previa · datos falsos (la vista previa muestra solo lo que la persona escribió) · pasos numerados · un cubo distinto al del mapa · validar mientras se escribe · otro botón primario · fondo animado · radios en tarjeta, campos y botones (RV-17) · repetir el `Logo` (vive en el header, RV-18)
+
+## Enmienda 2026-10-04 (revisión del dueño con la página en uso)
+
+- Tarjeta más ancha que 27.5rem (respira mejor; sigue cabiendo sin scroll en 1366×768 y 390×844).
+- «Sexo»: 3 botones en horizontal con icono cada uno (masculino, femenino, otro/prefiero no decirlo), estilo seleccionado distinto del default.
+- «Tipo de cuenta»: solo **Personal | Empresa** en el segmentado; la explicación de cada una va debajo en letra pequeña, no dentro del botón.
+- El botón **Crear cuenta** queda pegado al final del contenedor, sin aire entre él y lo de arriba.
+- Hints con «debe» (RV-19).
 
 ## Criterios de aceptación
 
@@ -12800,6 +12833,8 @@ El registro es el momento de mayor abandono; una vista previa real del propio cu
 - [ ] **CA-UI-02-07** · Test: `Tab` recorre los campos en orden visual y `Enter` envía. (CU-UI-02-01)
 - [ ] **CA-UI-02-08** · Test de navegador: los seis campos y el botón están dentro del viewport en 1366 × 768 y 390 × 844. (CU-UI-02-01)
 - [ ] **CA-UI-02-09** · Test de navegador: cada campo tiene fondo `#FFFFFF` y borde visible. (CU-UI-02-01)
+- [ ] **CA-UI-02-10** · Test: «sexo» son 3 botones horizontales con icono y seleccionado distinto; «tipo de cuenta» solo Personal/Empresa con explicación debajo. (CU-UI-02-01)
+- [ ] **CA-UI-02-11** · Test de navegador: el botón Crear cuenta queda pegado al final del contenedor, sin aire. (CU-UI-02-01)
 
 <!-- CARD-END id=UI-02 -->
 
@@ -12905,7 +12940,7 @@ Es la puerta de quien vuelve: pocos elementos, campos bien visibles y un único 
 | **AC** | Vacía.                                                                                                                                                                                                                                                                                                                              |
 | **AD** | «¿No tenés cuenta?» + enlace **Crear cuenta**.                                                                                                                                                                                                                                                                                      |
 | **CI** | Vacía.                                                                                                                                                                                                                                                                                                                              |
-| **CC** | Tarjeta de 25rem (DIS-23): título «Ingresá» (`display` 26) con filete; campo «Usuario o email»; campo «Contraseña» con ojo; fila con casilla «Recordarme» a la izquierda y «¿Olvidaste tu contraseña?» a la derecha; botón primario **Ingresar** de 48 px a todo el ancho. Todos los campos son blancos con borde visible (DIS-08). |
+| **CC** | Tarjeta más ancha que 25rem: título «Ingresá» (`display` 26) con filete; campo «Usuario o email»; campo «Contraseña» con ojo; fila inline con casilla «Recordarme en este dispositivo» a la izquierda y «¿Olvidaste tu contraseña?» a la derecha; botón primario **Ingresar** de 48 px a todo el ancho. Todos los campos son blancos con borde visible (DIS-08). |
 | **CD** | Vacía.                                                                                                                                                                                                                                                                                                                              |
 | **BI** | Vacía.                                                                                                                                                                                                                                                                                                                              |
 | **BC** | «Si entrás desde una computadora compartida, no marques _Recordarme_.» en `caption`.                                                                                                                                                                                                                                                |
@@ -12922,7 +12957,11 @@ Es la puerta de quien vuelve: pocos elementos, campos bien visibles y un único 
 
 ## No hacer
 
-- Ingreso social · texto de marketing · ilustraciones · segundo botón primario · distinguir usuario inexistente de clave incorrecta · guardar la contraseña en estado global · campos transparentes o de solo línea · fondo animado
+- Ingreso social · texto de marketing · ilustraciones · segundo botón primario · distinguir usuario inexistente de clave incorrecta · guardar la contraseña en estado global · campos transparentes o de solo línea · fondo animado · radios en tarjeta, campos y botones (RV-17) · repetir el `Logo` (vive en el header, RV-18)
+
+## Enmienda 2026-10-04 (revisión del dueño con la página en uso)
+
+- Tarjeta más ancha (el login respira); «Recordarme en este dispositivo» inline con su casilla en la misma fila.
 
 ## Criterios de aceptación
 
@@ -12933,6 +12972,7 @@ Es la puerta de quien vuelve: pocos elementos, campos bien visibles y un único 
 - [ ] **CA-UI-03-05** · Test: el foco inicial está en el primer campo y `Enter` envía. (CU-UI-03-01)
 - [ ] **CA-UI-03-06** · Test de navegador: cada campo tiene fondo `#FFFFFF` y borde con al menos 3:1 contra la tarjeta. (CU-UI-03-01)
 - [ ] **CA-UI-03-07** · Test de navegador: la tarjeta y el botón están dentro del viewport en 1366 × 768 y 390 × 844. (CU-UI-03-01)
+- [ ] **CA-UI-03-08** · Test de navegador: «Recordarme en este dispositivo» y su casilla comparten la misma fila inline. (CU-UI-03-01)
 
 <!-- CARD-END id=UI-03 -->
 
@@ -13315,6 +13355,8 @@ El feed es lo primero que se ve; debe mostrar contenido en el primer vistazo, si
 - [ ] **CA-UI-07-07** · Test: los estados vacío, cargando y error usan `ViewState`. (CU-UI-07-01)
 - [ ] **CA-UI-07-08** · Test: elegir un orden en el menú de opciones reordena la lista y se refleja en la URL. (CU-UI-07-03)
 - [ ] **CA-UI-07-09** · Test: el botón de volver arriba aparece tras 1.5 pantallas y sube con desplazamiento suave. (CU-UI-07-04)
+- [ ] **CA-UI-07-10** · Test: el menú «…» de cada papelito tiene iconos con nombre accesible y concentra copiar enlace, compartir, silenciar y reportar. (CU-UI-07-01)
+- [ ] **CA-UI-07-11** · Investigación: una sola acción genérica reutilizable reemplaza los botones por categoría («me sumo», «puedo ayudar»…); la card que la define cita esta decisión D-33. (CU-UI-07-01)
 
 <!-- CARD-END id=UI-07 -->
 
@@ -13376,15 +13418,15 @@ Quien abre una posta quiere leerla entera y saber quién la publicó; todo lo de
 
 | Zona      | Contenido                                                                                                                                                                                             |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **AI**    | `[icono: ArrowLeft]` con el texto «Volver» y migas separadas por `[icono: ChevronRight]` (Feed, categoría, título).                                                                                   |
+| **AI**    | `[icono: ArrowLeft]` con el texto «Volver» (sin migas: exceso de información).                                                                                   |
 | **AC**    | Vacía.                                                                                                                                                                                                |
-| **AD**    | `[icono: Ellipsis]` con **Editar** y **Borrar** solo para el autor (o quien actúa por el grupo); para el resto, vacía.                                                                                |
-| **CI**    | Papelito _completo_ de 560 px: cinta, categoría, sello de estado, foto 4:3 con visor a pantalla completa, título (`display-lg`), cuerpo entero, renglones de la plantilla, dato destacado y etiqueta. |
+| **AD**    | Vacía (las acciones viven en la posta, no arriba ni lejos).                                                                                |
+| **CI**    | Papelito _completo_ de 560 px: cinta, categoría, sello de estado, foto 4:3 con visor a pantalla completa, título (`display-lg`), cuerpo entero, renglones de la plantilla, dato destacado y etiqueta. Los botones **Guardar** (`[icono: Bookmark]`) y **Compartir** (`[icono: Share2]`) son iconos dentro del pie de la posta, nunca arriba ni lejos. |
 | **CC**    | Vacía (la conversación se agrega en UI-44).                                                                                                                                                           |
-| **CD**    | Columna de 20rem: **Autor** (avatar de 64 px, nombre, `@usuario`, insignia, botón **Ver su lugar en el mapa**); datos «Publicada hace 3 h · 42 vistas · Vence en 27 días».                            |
+| **CD**    | Columna de 20rem: **Autor** (avatar de 64 px, nombre, `@usuario`, insignia, botón **Ver su lugar en el mapa**); datos «Publicada hace 3 h · 42 vistas · Vence en 27 días». Sin botones de registro/ingreso (el header ya los muestra).                            |
 | **BI**    | Vacía.                                                                                                                                                                                                |
-| **BC**    | «Más de @maria»: 3 papelitos _mini_.                                                                                                                                                                  |
-| **BD**    | «Parecidas»: 3 papelitos _mini_ de la misma categoría.                                                                                                                                                |
+| **BC**    | «Más de @maria»: 3 papelitos _mini_. La sección de adhesiones pasa a llamarse «Estadísticas» (ver UI-43).                                                                                                                                                |
+| **BD**    | Vacía (sin «Parecidas»: nadie la pide mirando una posta).                                                                                                                                                |
 | **Capas** | Visor de foto (fondo `scrim`, `Esc` cierra) y confirmación de borrado (UI-37).                                                                                                                        |
 
 ## Estados
@@ -13397,7 +13439,11 @@ Quien abre una posta quiere leerla entera y saber quién la publicó; todo lo de
 
 ## No hacer
 
-- Mapa de ubicación o pin · zona o barrio · conteo de guardados a terceros · emojis
+- Mapa de ubicación o pin · zona o barrio · conteo de guardados a terceros · emojis · migas de pan · sección «Parecidas» · marca o logo repetido (RV-18) · fecha actual decorativa · botones de registro/ingreso duplicados del header
+
+## Enmienda 2026-10-04 (revisión del dueño con la página en uso)
+
+- Detalle sobrio estilo red social: posta arriba al centro, conversación debajo; sin exceso de información; guardar/compartir son iconos en la posta; «copiar enlace» vive en el menú «…»; la fecha es la de publicación, nunca «hoy» decorativo.
 
 ## Criterios de aceptación
 
@@ -13405,6 +13451,7 @@ Quien abre una posta quiere leerla entera y saber quién la publicó; todo lo de
 - [ ] **CA-UI-08-02** · Test: el visor de foto atrapa el foco y `Esc` lo devuelve al disparador. (CU-UI-08-01)
 - [ ] **CA-UI-08-03** · Test: el menú de Editar y Borrar solo existe para el autor. (CU-UI-08-01)
 - [ ] **CA-UI-08-04** · Test: la pantalla no contiene mapa de ubicación ni zona. (CU-UI-08-01)
+- [ ] **CA-UI-08-05** · Test: sin migas, sin «Parecidas», sin marca repetida, sin botones de registro/ingreso; guardar/compartir son iconos en la posta. (CU-UI-08-01)
 
 <!-- CARD-END id=UI-08 -->
 
@@ -15052,23 +15099,27 @@ tipo: pantalla
 alcance: Ext
 horas: 1
 depende_de: [LEG-01]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # UI-31 — Documentos legales (`/terms`, `/privacy`, `/rules`)
 
 ## Qué es
 
-Tres documentos con la misma plantilla, versión visible y texto legible.
+Términos, privacidad y normas NO son páginas: cada ruta redirige al PDF del documento (versión visible en el nombre o dentro del PDF).
+
+## Enmienda 2026-10-04 (decisión del dueño)
+
+- `/terminos`, `/privacidad` y `/normas` redirigen a sus PDFs; se elimina la plantilla de página de documento (rótulos, índice pegajoso, navegación entre documentos). Los enlaces del registro apuntan a los PDFs. El texto final lo aporta el autor (98-Lo único).
 
 ## Historias de usuario
 
@@ -15112,6 +15163,7 @@ Rutas reales `/terminos|/privacidad|/normas` (no `/terms|/privacy|/rules`); vers
 ## Criterios de aceptación
 
 - [x] **CA-UI-31-01** · Test: los documentos se leen sin sesión y se imprimen limpios. (CU-UI-31-01) — Evidencia: backend público + frontend sin auth + print CSS.
+- [ ] **CA-UI-31-02** · Test: `/terminos`, `/privacidad` y `/normas` redirigen a sus PDFs (sin página intermedia). (CU-UI-31-01)
 
 <!-- CARD-END id=UI-31 -->
 
@@ -15760,7 +15812,7 @@ Agrega al detalle las acciones sociales sobre la posta.
 
 | Zona                                      | Contenido                                                                                                                                                  |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **AD**                                    | Se agregan **Guardar** (`[icono: Bookmark]`) y **Compartir** a la izquierda de `[icono: Ellipsis]`, que suma **Silenciar** y **Reportar** para no autores. |
+| **AD**                                    | Vacía (D-33: guardar/compartir son iconos en la posta; copiar enlace y resto viven en el menú «…»). |
 | **Capas**                                 | Ventanas de reporte (UI-36) y de compartir (UI-38).                                                                                                        |
 | **AI / AC / CI / CC / CD / BI / BC / BD** | Igual que UI-08.                                                                                                                                           |
 
@@ -15827,6 +15879,7 @@ Agrega al detalle los verbos de adhesión de la categoría y quiénes adhirieron
 ## Criterios de aceptación
 
 - [ ] **CA-UI-43-01** · Test: solo se ofrecen los verbos de la categoría. (CU-UI-43-01)
+- [ ] **CA-UI-43-02** · Test: la sección se llama «Estadísticas» y muestra los conteos sin jerga interna. (CU-UI-43-01) — Enmienda 2026-10-04 del dueño.
 
 <!-- CARD-END id=UI-43 -->
 
