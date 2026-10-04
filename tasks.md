@@ -16639,16 +16639,16 @@ tipo: documento
 alcance: TFI
 horas: 1
 depende_de: [DOC-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DOC-02 — Carpeta del TFI alineada
@@ -16672,9 +16672,13 @@ La carpeta (`/folder`) y sus diagramas (auth, DER de identidad, contexto, casos 
   1. Regenera diagramas y PDF
 - **Postcondiciones:** `bun run folder:verify` pasa
 
+## Enmienda 2026-10-03
+
+Ruta real `/carpeta`, comando `carpeta:verificar` (no `/folder`/`folder:verify`).
+
 ## Criterios de aceptación
 
-- [ ] **CA-DOC-02-01** · `bun run folder:verify` pasa sobre el PDF regenerado. (CU-DOC-02-01)
+- [x] **CA-DOC-02-01** · `bun run folder:verify` pasa sobre el PDF regenerado. (CU-DOC-02-01) — Evidencia: carpeta:verificar PASÓ (45 págs A4, 12 controles).
 
 <!-- CARD-END id=DOC-02 -->
 
