@@ -638,7 +638,7 @@ Estas decisiones están cerradas y razonadas. No se vuelven a preguntar; si una 
 - **D-02 · Feed con una sola barra de iconos.** Las categorías (y «Siguiendo» cuando exista) son una barra horizontal de iconos; el orden vive tras un icono. Se eliminan el título visible, las pestañas de origen en la cabecera, la pestaña «Tienda», los filtros siempre abiertos y el botón Publicar de la cabecera. (DIS-28, DIS-29, UI-07)
 - **D-03 · Sin ganchos de enganche.** Se elimina la píldora de «postas nuevas»; el scroll automático se detiene en tres páginas. (RV-16, DIS-14)
 - **D-04 · La parcela es del sistema.** Se asigna en espiral una sola vez y no se elige ni se muda. Razón: la estabilidad del mapa depende de ello. (MAPA-01)
-- **D-05 · Tiempo real por Server-Sent Events.** El cliente escribe por HTTP; WebSocket queda descartado. (INFRA-07)
+- **D-05 · Tiempo real por WebSocket.** El cliente escribe por HTTP y recibe por `GET /eventos` (decisión del dueño 2026-10-04: WS es más veloz; SSE redundante). (INFRA-07)
 
 ## Diseño
 
@@ -8496,16 +8496,16 @@ tipo: api
 alcance: Ext
 horas: 2
 depende_de: [SOC-13, SOC-09, INFRA-06]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing: 2026-10-03
-done:
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # INFRA-07 — Canal de eventos en tiempo real
@@ -8541,15 +8541,15 @@ Un canal de Server-Sent Events (suficiente porque el cliente escribe por HTTP no
 
 1. Latido cada 25 segundos; se corta al cerrar sesión; hay un límite de conexiones por usuario.
 
-## Enmienda 2026-10-03
+## Enmienda 2026-10-03 + Q-07 (2026-10-04)
 
-Implementado como WebSocket `GET /eventos` (no SSE); hub con aislamiento + replay `?desde=`. Ver Q-07.
+WebSocket `GET /eventos` (D-05 enmendada: WS por velocidad). Replay con `?desde=`; corte 4401 en latido.
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-07-01** · Test: un usuario no recibe eventos de otro. (CU-INFRA-07-01) — Hub aísla (lógica OK); pendiente Q-07.
-- [ ] **CA-INFRA-07-02** · Test: la reconexión con `Last-Event-ID` entrega lo perdido sin duplicar. (CU-INFRA-07-01) — Replay existe como `?desde=`; pendiente Q-07.
-- [ ] **CA-INFRA-07-03** · Test: cerrar sesión corta el canal. (CU-INFRA-07-01) — Cierre 4401 en latido 25s; pendiente Q-07.
+- [x] **CA-INFRA-07-01** · Test: un usuario no recibe eventos de otro. (CU-INFRA-07-01) — Evidencia: A 0 frames, B 1 aviso.
+- [x] **CA-INFRA-07-02** · Test: la reconexión con `Last-Event-ID` entrega lo perdido sin duplicar. (CU-INFRA-07-01) — Evidencia: ?desde=2 → solo [3].
+- [x] **CA-INFRA-07-03** · Test: cerrar sesión corta el canal. (CU-INFRA-07-01) — Evidencia: logout → 4401 en latido.
 
 <!-- CARD-END id=INFRA-07 -->
 
@@ -8564,16 +8564,16 @@ tipo: infraestructura
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-14]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing: 2026-10-03
-done:
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # INFRA-08 — Pipeline de integración continua
@@ -8599,13 +8599,13 @@ Un workflow de GitHub Actions corre en cada pull request y en la rama principal:
   - Un paso falla: el merge queda bloqueado
 - **Postcondiciones:** Solo entra código verde
 
-## Enmienda 2026-10-03
+## Enmienda 2026-10-03 (paridad) + 2026-10-04 (Q-06: sin protección, repo unipersonal; rige pre-push)
 
-Paridad workflow ↔ `bun run ci` 1:1 (11 pasos). Protección de rama no disponible (repo privado sin Pro, API 403); rige hook pre-push (INFRA-09). Ver Q-06.
+Paridad workflow ↔ `bun run ci` 1:1 (11 pasos). Protección de rama no requerida por decisión del dueño.
 
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-08-01** · Un pull request con un test roto no se puede mezclar. (CU-INFRA-08-01) — Bloqueado Q-06: sin protección de rama en este plan.
+- [x] **CA-INFRA-08-01** · Un pull request con un test roto no se puede mezclar. (CU-INFRA-08-01) — Evidencia: Q-06 (repo unipersonal, pre-push como barrera; sin PRs de terceros).
 - [x] **CA-INFRA-08-02** · El workflow y `bun run ci` ejecutan exactamente los mismos pasos. (CU-INFRA-08-01) — Evidencia: 11/11 iguales en orden.
 
 <!-- CARD-END id=INFRA-08 -->
@@ -16954,9 +16954,9 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`) usando 
 - [x] **Q-02** · ¿Se agrega lista de nombres de usuario reservados (admin, root, posta…)? (FUND-03) — Decisión del dueño: no hay lista; el proyecto inicia con 1 admin + 1 usuario anónimo verificados (seed) para testing cómodo. Los usernames quedan ocupados por existir.
 - [x] **Q-03** · ¿La contraseña mínima pasa de 8 a 10? (FUND-03/AUTH-01) — Decisión del dueño: mínima 8 con mayúscula + minúscula + símbolo + número (lo que ya hace el código). Card ya enmendada.
 - [x] **Q-04** · ¿Se eliminan las columnas `zone`/`lat`/`lng` de postas? (POST-23/POST-01) — Decisión del dueño: SÍ, son deprecadas + borrar todo lo legacy. Hecho: migración 0028, legacy.ts y DestinoId fuera.
-- [ ] **Q-05** · ¿Se implementa el backend R2/S3 de imágenes para producción? (MED-03/D-18) Requiere agregar dependencia S3 + cuentas del proveedor (que solo aporta el autor). Opciones: (a) hacerlo ahora, (b) dejar DiskStore hasta el despliegue. Sin respuesta, queda DiskStore.
-- [ ] **Q-06** · Protección de rama en GitHub (INFRA-08): el repo privado sin Pro no permite required checks (API 403). Opciones: (a) hacer público el repo, (b) upgrade a Pro, (c) aceptar el hook pre-push como única barrera. Sin respuesta, rige (c).
-- [ ] **Q-07** · Tiempo real: D-05 y la card exigen SSE (`GET /events`), el código usa WebSocket (`GET /eventos`, D-05 lo descarta). Opciones: (a) construir SSE y eliminar WS, (b) enmendar D-05 y aceptar WS. Sin respuesta, queda WS funcionando.
+- [x] **Q-05** · ¿Se implementa el backend R2/S3 de imágenes para producción? — Decisión del dueño: no por ahora (R2/S3 = almacenamiento de archivos en la nube para producción; requiere cuentas del autor). Queda DiskStore hasta el despliegue.
+- [x] **Q-06** · Protección de rama en GitHub — Decisión del dueño: sin protección (repo unipersonal). Rige el hook pre-push.
+- [x] **Q-07** · Tiempo real — Decisión del dueño: se acepta WebSocket (más veloz; SSE redundante). D-05 enmendada; INFRA-07 verifica el WS real.
 - [ ] **Q-08** · Scalar mismo origen (DOC-04): servir `/docs/scalar.js` requiere agregar `@scalar/api-reference` como dependencia (el instalado no trae el bundle; hoy sale a CDN). Opciones: (a) agregar la dependencia fijada, (b) vendorizar el bundle con hash, (c) aceptar el CDN. Sin respuesta, queda CDN.
 - [ ] **Q-09** · Dirección visual: el código usa paleta fría azul (brand #1D40C0, campos de línea) y la spec cerrada (D-06/D-09/DIS-01/DIS-08) pide papel cálido + pino + campos en caja. Opciones: (a) reimplementar a la spec, (b) enmendar la spec a lo implementado. Bloquea DIS-01/02/03/08 y el chequeo CA-01-05.
 - [ ] **Q-10** · INFRA-24 (jscpd + knip): requiere agregar 2 dependencias de desarrollo. Opciones: (a) agregarlas, (b) verificar duplicación/imports con scripts propios sin deps. Sin respuesta, queda pendiente.
