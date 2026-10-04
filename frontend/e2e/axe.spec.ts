@@ -12,8 +12,17 @@ const AXE_VIEWPORTS = [
 	{ name: '1280', width: 1280, height: 800 }
 ] as const;
 
-/** Pantallas sin datos: existen siempre tras el setup. */
-const STATIC_PATHS = ['/feed', '/login', '/mapa', '/user/e2e_vecino'] as const;
+/** Pantallas sin datos: existen siempre tras el setup (UI-02..UI-05, UI-31). */
+const STATIC_PATHS = [
+	'/feed',
+	'/login',
+	'/register',
+	'/verify',
+	'/account-recovery',
+	'/terminos',
+	'/mapa',
+	'/user/e2e_vecino'
+] as const;
 
 /**
  * Audita lo visible y separa por impacto: serious/critical fallan,
@@ -84,5 +93,25 @@ for (const viewport of AXE_VIEWPORTS) {
 		const id = (JSON.parse(creada.text) as { id: string }).id;
 		await openAt(page, viewport, `/postas/${id}`);
 		await auditPage(page, `${viewport.name} /postas/${id}`);
+	});
+
+	/** UI-20/UI-22 con sesión: bandeja y guardados sin graves. */
+	test(`axe ${viewport.name} mensajes y guardados sin graves`, async ({ page }) => {
+		const api = process.env['E2E_API_URL'] ?? 'http://127.0.0.1:18081';
+		await openAt(page, viewport, '/login');
+		const loginStatus = await page.evaluate(async (apiUrl) => {
+			const r = await fetch(`${apiUrl}/login`, {
+				method: 'POST',
+				credentials: 'include',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ identifier: 'e2e@posta.local', password: 'E2e1234!' })
+			});
+			return r.status;
+		}, api);
+		expect(loginStatus).toBe(200);
+		await openAt(page, viewport, '/mensajes');
+		await auditPage(page, `${viewport.name} /mensajes`);
+		await openAt(page, viewport, '/guardados');
+		await auditPage(page, `${viewport.name} /guardados`);
 	});
 }

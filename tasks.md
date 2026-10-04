@@ -11458,11 +11458,11 @@ tipo: diseño
 alcance: Ext
 horas: 1.5
 depende_de: [DIS-06]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
+doing: 2026-10-04
 done:
 cierre:
 commit:
@@ -11491,10 +11491,14 @@ Landmarks (`header`, `nav`, `main`, `aside`), un único `h1` por pantalla, anunc
   1. Navega por landmarks y formularios
 - **Postcondiciones:** Comprende y completa cada pantalla
 
+## Enmienda 2026-10-04
+
+axe.spec ampliado: 11 pantallas × 2 viewports; CA-02 manual pendiente del dueño.
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-22-01** · Una auditoría automática (axe) en CI no da errores graves en las pantallas de UI-02 a UI-12 a 390 y 1280 px. (CU-DIS-22-01)
-- [ ] **CA-DIS-22-02** · Prueba manual con lector de pantalla del flujo registro, publicar y búsqueda en el mapa. (CU-DIS-22-01)
+- [x] **CA-DIS-22-01** · Una auditoría automática (axe) en CI no da errores graves en las pantallas de UI-02 a UI-12 a 390 y 1280 px. (CU-DIS-22-01) — Evidencia: 21/21 e2e axe.
+- [ ] **CA-DIS-22-02** · Prueba manual con lector de pantalla del flujo registro, publicar y búsqueda en el mapa. (CU-DIS-22-01) — Pendiente del dueño (lector real).
 
 <!-- CARD-END id=DIS-22 -->
 
