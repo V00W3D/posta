@@ -2,24 +2,25 @@
 TYPE: Functional
 ROLE: Menú desplegable 220px (hoja inferior en celular)
 RESPONSIBILITY: Lista de actiones con Esc/foco-out, ítem peligroso al final
-MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
+MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se ancla abajo
 -->
 <script lang="ts">
 	/**
 	 * @component Menu
-	 * @description 220 px, radio `md`, sombra `md`, ítems de 40 px con
-	 * separadores hairline y peligroso al final en `danger`.
+	 * @description 220 px, rectangular, sombra `md`, ítems de 40 px con
+	 * icono opcional, separadores hairline y peligroso al final en `danger`.
 	 * Cierra con `Esc` y al perder el foco. En celular (<640 px)
 	 * el panel se ancla abajo como hoja inferior.
 	 */
 	import type { Snippet } from 'svelte';
-	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
 	import { indiceSiguiente, type TeclaMenu } from './menu-nav';
 
 	/** Símbolo `ItemMenu` del componente. */
 	export type ItemMenu = {
 		etiqueta: string;
 		peligro?: boolean;
+		icon?: IconName;
 		action: () => void;
 	};
 
@@ -98,12 +99,13 @@ MAIN OPERATION: Botón disparador + panel; en <640px el panel se ancla abajo
 					<button
 						type="button"
 						role="menuitem"
-						class="flex min-h-[44px] w-full cursor-pointer items-center px-4 text-left text-body {item.peligro
+						class="flex min-h-[44px] w-full cursor-pointer items-center gap-2 px-4 text-left text-body {item.peligro
 							? 'font-semibold text-danger hover:bg-danger hover:text-white'
 							: 'text-ink-900 hover:bg-ink-200'}"
 						onclick={() => elegir(item)}
 						onkeydown={(e) => onKeyItems(e, i)}
 					>
+						{#if item.icon}<Icon name={item.icon} />{/if}
 						{item.etiqueta}
 					</button>
 					{#if i === items.length - 2 && items[items.length - 1]?.peligro}
