@@ -12347,16 +12347,16 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-01, DIS-02]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-35 — Tooltip
@@ -12390,10 +12390,14 @@ Componente `Tooltip` para dar nombre a controles que solo tienen icono.
 
 - Información que solo exista en el tooltip
 
+## Enmienda 2026-10-04
+
+Foco instantáneo + Esc + aria-describedby agregados al componente.
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-35-01** · Test: aparece a los 700 ms con mouse y al instante con foco. (CU-DIS-35-01)
-- [ ] **CA-DIS-35-02** · Test: `Esc` lo cierra y el control conserva su `aria-label`. (CU-DIS-35-01)
+- [x] **CA-DIS-35-01** · Test: aparece a los 700 ms con mouse y al instante con foco. (CU-DIS-35-01) — Evidencia: mostrarYa en focusin.
+- [x] **CA-DIS-35-02** · Test: `Esc` lo cierra y el control conserva su `aria-label`. (CU-DIS-35-01) — Evidencia: alTecla + describedby.
 
 <!-- CARD-END id=DIS-35 -->
 

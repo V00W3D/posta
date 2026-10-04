@@ -21,6 +21,7 @@ MAIN OPERATION: Envuelve un disparador; muestra texto al hover/foco tras 700ms
 	let { text, children }: Props = $props();
 	let visible = $state(false);
 	let timer: ReturnType<typeof setTimeout> | null = null;
+	const globoId = `tooltip-${Math.random().toString(36).slice(2, 8)}`;
 
 	// Propósito: retardo 700 ms; si el dispositivo es touch no se muestra.
 	// Si falla (sin matchMedia), igual funciona con hover/foco.
@@ -28,24 +29,35 @@ MAIN OPERATION: Envuelve un disparador; muestra texto al hover/foco tras 700ms
 		if (typeof window !== 'undefined' && window.matchMedia?.('(hover: none)').matches) return;
 		timer = setTimeout(() => (visible = true), 700);
 	}
+	const mostrarYa = () => {
+		if (typeof window !== 'undefined' && window.matchMedia?.('(hover: none)').matches) return;
+		if (timer) clearTimeout(timer);
+		timer = null;
+		visible = true;
+	};
 	const ocultar = () => {
 		if (timer) clearTimeout(timer);
 		timer = null;
 		visible = false;
-	}
+	};
+	const alTecla = (e: KeyboardEvent) => {
+		if (e.key === 'Escape') ocultar();
+	};
 </script>
 
 <span
 	class="tooltip-caja"
 	role="presentation"
+	aria-describedby={visible ? globoId : undefined}
 	onmouseenter={mostrar}
 	onmouseleave={ocultar}
-	onfocusin={mostrar}
+	onfocusin={mostrarYa}
 	onfocusout={ocultar}
+	onkeydown={alTecla}
 >
 	{@render children()}
 	{#if visible}
-		<span role="tooltip" class="tooltip-globo text-micro">{text}</span>
+		<span role="tooltip" id={globoId} class="tooltip-globo text-micro">{text}</span>
 	{/if}
 </span>
 
