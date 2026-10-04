@@ -47,3 +47,7 @@ test -z "$(grep -rn --include='*.ts' -E 'visibilidad.{0,40}(===|!==)' backend/sr
 # de autocompletado (world/common.ts: título top-4, sin paginado ni conteos)
 # e items de una posta.
 test -z "$(grep -rn --include='*.ts' '\.from(posts)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'api/modules/posts/common.ts' | grep -v 'api/modules/world/common.ts' | grep -v 'api/modules/auth/export-data.ts' | grep -v 'api/modules/admin/common.ts' | grep -v '\.from(postItems)' || true)"
+# INFRA-12: sin console.* fuera del logger. El logger (api/telemetry.ts)
+# escribe con process.stdout/stderr; los scripts/*.ts (checkers CLI) sí
+# pueden loguear a consola. Se excluyen comentarios y ejemplos JSDoc.
+test -z "$(grep -rn --include='*.ts' --include='*.svelte' -E 'console\.(log|error|warn|info|debug|trace)' backend/src frontend/src shared/src 2>/dev/null | grep -v '\.test\.' | grep -vE ':[0-9]+:\s*(\*|//)' || true)"

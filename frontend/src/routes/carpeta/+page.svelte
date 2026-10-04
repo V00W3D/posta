@@ -87,8 +87,8 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 			inyectarEncabezadoPie(destino);
 			paginado = true;
 			document.body.dataset.carpetaLista = 'true';
-		} catch (e) {
-			console.warn('Paged.js no disponible.', e);
+		} catch {
+			// Paged.js no disponible: se marca el fallo sin consola (INFRA-12).
 			fallo = true;
 			document.body.dataset.carpetaLista = 'error';
 		}

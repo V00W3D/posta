@@ -8763,16 +8763,16 @@ tipo: servicio
 alcance: Ext
 horas: 1
 depende_de: [FUND-04]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # INFRA-12 — Registro estructurado
@@ -8800,11 +8800,15 @@ Un único logger emite eventos estructurados (`level`, `event`, `request_id`, `u
 
 - Usar `console.*` fuera del logger
 
+## Enmienda 2026-10-03
+
+Logger único `telemetry.ts` (sanear secretos, stdout/stderr); ci-greps prohíbe `console.*` en src.
+
 ## Criterios de aceptación
 
-- [ ] **CA-INFRA-12-01** · Test: un login con contraseña incorrecta no deja la contraseña en el registro. (CU-INFRA-12-01)
-- [ ] **CA-INFRA-12-02** · Test: todo error trae el `request_id` del encabezado. (CU-INFRA-12-01)
-- [ ] **CA-INFRA-12-03** · Una regla de lint prohíbe `console.*`. (CU-INFRA-12-01)
+- [x] **CA-INFRA-12-01** · Test: un login con contraseña incorrecta no deja la contraseña en el registro. (CU-INFRA-12-01) — Evidencia: solo ip/userId + sanear() verificado.
+- [x] **CA-INFRA-12-02** · Test: todo error trae el `request_id` del encabezado. (CU-INFRA-12-01) — Evidencia: header/body coinciden (propagado y generado).
+- [x] **CA-INFRA-12-03** · Una regla de lint prohíbe `console.*`. (CU-INFRA-12-01) — Evidencia: check en ci-greps + 1 uso real eliminado.
 
 <!-- CARD-END id=INFRA-12 -->
 
