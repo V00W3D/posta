@@ -21,11 +21,28 @@ type Props = Omit<HTMLInputAttributes, 'type' | 'checked'> & {
 	checked: boolean;
 	label?: string;
 	error?: string;
+	/** Etiqueta al lado de la caja en la misma fila (ej. Recordarme). */
+	inline?: boolean;
 };
 
-let { checked = $bindable(false), label, error, required = false, ...rest }: Props = $props();
+let { checked = $bindable(false), label, error, required = false, inline = false, ...rest }: Props = $props();
 </script>
 
+{#if inline}
+	<label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-body text-ink-900">
+		<input
+			type="checkbox"
+			bind:checked
+			{required}
+			aria-invalid={error ? 'true' : undefined}
+			aria-label={label}
+			class="field-checkbox {error ? 'field-checkbox-error' : ''}"
+			{...rest}
+		/>
+		<span>{label}</span>
+	</label>
+	{#if error}<p class="mt-1 text-caption text-danger">{error}</p>{/if}
+{:else}
 <Field {label} {error} required={required ?? false}>
 	{#snippet children(id)}
 		<input
@@ -39,6 +56,7 @@ let { checked = $bindable(false), label, error, required = false, ...rest }: Pro
 		/>
 	{/snippet}
 </Field>
+{/if}
 
 <style>
 	/* Casilla con superficie propia: fondo field, borde completo visible. */

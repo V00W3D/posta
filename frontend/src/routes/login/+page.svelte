@@ -198,7 +198,7 @@
 					</p>
 				</div>
 
-				<Checkbox bind:checked={recordar} label="Recordarme en este dispositivo" />
+				<Checkbox inline bind:checked={recordar} label="Recordarme en este dispositivo" />
 
 				{#if status === 'credenciales' && error}
 					<p role="alert" class="border border-danger bg-danger-soft px-3 py-2 text-caption text-danger">

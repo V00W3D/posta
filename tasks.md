@@ -12854,11 +12854,11 @@ tipo: pantalla
 alcance: TFI
 horas: 1
 depende_de: [AUTH-02, DIS-23, DIS-08, DIS-26, DIS-27]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
+doing: 2026-10-04
 done:
 cierre:
 commit:
@@ -12977,7 +12977,7 @@ Es la puerta de quien vuelve: pocos elementos, campos bien visibles y un único 
 - [ ] **CA-UI-03-05** · Test: el foco inicial está en el primer campo y `Enter` envía. (CU-UI-03-01)
 - [ ] **CA-UI-03-06** · Test de navegador: cada campo tiene fondo `#FFFFFF` y borde con al menos 3:1 contra la tarjeta. (CU-UI-03-01)
 - [ ] **CA-UI-03-07** · Test de navegador: la tarjeta y el botón están dentro del viewport en 1366 × 768 y 390 × 844. (CU-UI-03-01)
-- [ ] **CA-UI-03-08** · Test de navegador: «Recordarme en este dispositivo» y su casilla comparten la misma fila inline. (CU-UI-03-01)
+- [x] **CA-UI-03-08** · Test de navegador: «Recordarme en este dispositivo» y su casilla comparten la misma fila inline. (CU-UI-03-01) — Evidencia: e2e + tarjeta 448px.
 
 <!-- CARD-END id=UI-03 -->
 

@@ -109,11 +109,12 @@ let {
 	.auth-ci {
 		display: none;
 	}
-	/* Tarjeta-papelito: paper-raised, hairline, radio md, sombra lg. */
+	/* Tarjeta-papelito: paper-raised, hairline, rectangular, sombra lg. */
 	.auth-tarjeta {
 		position: relative;
 		grid-area: cc;
-		width: min(100%, 400px);
+		width: 448px;
+		max-width: 100%;
 		background: var(--color-paper-raised);
 		border: 1px solid var(--color-ink-300);
 		box-shadow: var(--shadow-lg);
