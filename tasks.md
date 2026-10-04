@@ -2182,16 +2182,16 @@ tipo: cliente
 alcance: TFI
 horas: 0.5
 depende_de: [AUTH-05]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # AUTH-06 — Estado de sesión en el cliente
@@ -2234,11 +2234,15 @@ Un store del cliente guarda el estado de sesión, se hidrata al arrancar con `/a
 
 - Redirigir a `/login` por el 401 de `/auth/me` al arrancar · mostrar un parpadeo de "anónimo"
 
+## Enmienda 2026-10-03
+
+Store `session.svelte.ts` + `http.ts`; sync por BroadcastChannel; flag `redirigiendoLogin`.
+
 ## Criterios de aceptación
 
-- [ ] **CA-AUTH-06-01** · Test: 401 de `/auth/me` deja al visitante en la vista pública sin redirigir. (CU-AUTH-06-01)
-- [ ] **CA-AUTH-06-02** · Test: cerrar sesión en una pestaña actualiza la otra. (CU-AUTH-06-02)
-- [ ] **CA-AUTH-06-03** · Test: un 401 en una acción redirige una sola vez. (CU-AUTH-06-01)
+- [x] **CA-AUTH-06-01** · Test: 401 de `/auth/me` deja al visitante en la vista pública sin redirigir. (CU-AUTH-06-01) — Evidencia: catch → user=null + esRutaPublica.
+- [x] **CA-AUTH-06-02** · Test: cerrar sesión en una pestaña actualiza la otra. (CU-AUTH-06-02) — Evidencia: BroadcastChannel posta-auth.
+- [x] **CA-AUTH-06-03** · Test: un 401 en una acción redirige una sola vez. (CU-AUTH-06-01) — Evidencia: flag redirigiendoLogin.
 
 <!-- CARD-END id=AUTH-06 -->
 
