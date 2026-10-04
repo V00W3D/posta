@@ -10626,16 +10626,16 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-07, DIS-04]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-10 — Modal y hoja inferior
@@ -10682,6 +10682,7 @@ Las ventanas existen para decisiones que no deben tomarse a la ligera; deben pod
 
 - [x] **CA-DIS-10-01** · Test: el foco queda atrapado y se devuelve al disparador. (CU-DIS-10-01) — Evidencia: trapFocus + restore + Esc.
 - [x] **CA-DIS-10-02** · Test: ningún modal tiene el foco inicial en un botón destructivo. (CU-DIS-10-01) — Evidencia: fallback evita danger + 0 autofocus en danger.
+- [x] **CA-DIS-10-03** · Test: modal y hoja rectangulares (RV-17). (CU-DIS-10-01) — Evidencia: sin radius en código + ci-greps RV-17.
 
 <!-- CARD-END id=DIS-10 -->
 
