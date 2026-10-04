@@ -9661,16 +9661,16 @@ tipo: cliente
 alcance: Ext
 horas: 1
 depende_de: [LEG-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # LEG-02 — Reaceptación ante una versión nueva
@@ -9698,9 +9698,13 @@ Si cambia la versión de los términos, la persona debe volver a aceptarlos ante
   - No acepta: puede cerrar sesión pero no usar la app
 - **Postcondiciones:** Versión actualizada
 
+## Enmienda 2026-10-03
+
+Versión en `LEGAL_VERSION` vs `users.terminos_version`; `POST /me/terminos` sella; layout redirige.
+
 ## Criterios de aceptación
 
-- [ ] **CA-LEG-02-01** · Test: subir la versión obliga a aceptar de nuevo en el siguiente ingreso. (CU-LEG-02-01)
+- [x] **CA-LEG-02-01** · Test: subir la versión obliga a aceptar de nuevo en el siguiente ingreso. (CU-LEG-02-01) — Evidencia: versión vieja → aceptados:false; aceptar → true + rutas exigen.
 
 <!-- CARD-END id=LEG-02 -->
 
