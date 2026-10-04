@@ -16779,11 +16779,11 @@ tipo: pantalla
 alcance: TFI
 horas: 0.5
 depende_de: [DOC-03]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
+doing: 2026-10-03
 done:
 cierre:
 commit:
@@ -16846,11 +16846,15 @@ Scalar entrega una referencia legible, con barra de navegación por etiquetas, e
 
 - Cargar scripts o fuentes desde CDN · exponer la consola de pruebas en producción · estilos con colores fuera de los tokens
 
+## Enmienda 2026-10-03
+
+`/docs` sale a CDN (falta dependencia para bundle local, ver Q-08).
+
 ## Criterios de aceptación
 
-- [ ] **CA-DOC-04-01** · Test: `GET /docs` responde 200 y carga `/docs/scalar.js` del mismo origen. (CU-DOC-04-01)
-- [ ] **CA-DOC-04-02** · Test: la política de seguridad de contenido de `/docs` no permite orígenes externos. (CU-DOC-04-01)
-- [ ] **CA-DOC-04-03** · Test: en producción la consola de pruebas está oculta. (CU-DOC-04-02)
+- [ ] **CA-DOC-04-01** · Test: `GET /docs` responde 200 y carga `/docs/scalar.js` del mismo origen. (CU-DOC-04-01) — Bloqueado Q-08.
+- [ ] **CA-DOC-04-02** · Test: la política de seguridad de contenido de `/docs` no permite orígenes externos. (CU-DOC-04-01) — Bloqueado Q-08.
+- [ ] **CA-DOC-04-03** · Test: en producción la consola de pruebas está oculta. (CU-DOC-04-02) — Bloqueado Q-08.
 - [ ] **CA-DOC-04-04** · Prueba manual: la referencia se ve con la paleta y la tipografía del producto. (CU-DOC-04-01)
 
 <!-- CARD-END id=DOC-04 -->
@@ -16877,4 +16881,5 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`) usando 
 - [ ] **Q-05** · ¿Se implementa el backend R2/S3 de imágenes para producción? (MED-03/D-18) Requiere agregar dependencia S3 + cuentas del proveedor (que solo aporta el autor). Opciones: (a) hacerlo ahora, (b) dejar DiskStore hasta el despliegue. Sin respuesta, queda DiskStore.
 - [ ] **Q-06** · Protección de rama en GitHub (INFRA-08): el repo privado sin Pro no permite required checks (API 403). Opciones: (a) hacer público el repo, (b) upgrade a Pro, (c) aceptar el hook pre-push como única barrera. Sin respuesta, rige (c).
 - [ ] **Q-07** · Tiempo real: D-05 y la card exigen SSE (`GET /events`), el código usa WebSocket (`GET /eventos`, D-05 lo descarta). Opciones: (a) construir SSE y eliminar WS, (b) enmendar D-05 y aceptar WS. Sin respuesta, queda WS funcionando.
+- [ ] **Q-08** · Scalar mismo origen (DOC-04): servir `/docs/scalar.js` requiere agregar `@scalar/api-reference` como dependencia (el instalado no trae el bundle; hoy sale a CDN). Opciones: (a) agregar la dependencia fijada, (b) vendorizar el bundle con hash, (c) aceptar el CDN. Sin respuesta, queda CDN.
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->
