@@ -15171,16 +15171,16 @@ tipo: pantalla
 alcance: Ext
 horas: 0.5
 depende_de: [UI-32]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # UI-35 — Mantenimiento
@@ -15204,9 +15204,13 @@ Pantalla estática «Volvemos en un rato».
   1. Abre cualquier ruta
 - **Postcondiciones:** Ve el aviso
 
+## Enmienda 2026-10-03
+
+Ruta `/mantenimiento` estática prerenderizada, sin fetch ni load.
+
 ## Criterios de aceptación
 
-- [ ] **CA-UI-35-01** · La pantalla se sirve sin depender del backend. (CU-UI-35-01)
+- [x] **CA-UI-35-01** · La pantalla se sirve sin depender del backend. (CU-UI-35-01) — Evidencia: página sin red, constante local.
 
 <!-- CARD-END id=UI-35 -->
 
