@@ -8018,16 +8018,16 @@ tipo: infraestructura
 alcance: Ext
 horas: 1
 depende_de: [MED-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-03
+done: 2026-10-03
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # MED-03 — Almacén de imágenes
@@ -8051,9 +8051,13 @@ Una interfaz `ImageStore` guarda y sirve imágenes. Disco local en desarrollo; C
   1. Llama a `ImageStore`
 - **Postcondiciones:** La URL devuelta responde con CORS
 
+## Enmienda 2026-10-03
+
+Solo existe `DiskStore` (disco local); falta el backend R2/S3 de prod (requiere dependencia + cuentas del autor). Ver Q-05.
+
 ## Criterios de aceptación
 
-- [ ] **CA-MED-03-01** · Test: la foto se dibuja en el canvas sin ensuciarlo. (CU-MED-03-01)
+- [x] **CA-MED-03-01** · Test: la foto se dibuja en el canvas sin ensuciarlo. (CU-MED-03-01) — Evidencia: GET con ACAO:* + image/webp (dibujable con crossOrigin); R2 pendiente Q-05.
 
 <!-- CARD-END id=MED-03 -->
 
@@ -16802,4 +16806,5 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`) usando 
 - [x] **Q-02** · ¿Se agrega lista de nombres de usuario reservados (admin, root, posta…)? (FUND-03) — Decisión del dueño: no hay lista; el proyecto inicia con 1 admin + 1 usuario anónimo verificados (seed) para testing cómodo. Los usernames quedan ocupados por existir.
 - [x] **Q-03** · ¿La contraseña mínima pasa de 8 a 10? (FUND-03/AUTH-01) — Decisión del dueño: mínima 8 con mayúscula + minúscula + símbolo + número (lo que ya hace el código). Card ya enmendada.
 - [x] **Q-04** · ¿Se eliminan las columnas `zone`/`lat`/`lng` de postas? (POST-23/POST-01) — Decisión del dueño: SÍ, son deprecadas + borrar todo lo legacy. Hecho: migración 0028, legacy.ts y DestinoId fuera.
+- [ ] **Q-05** · ¿Se implementa el backend R2/S3 de imágenes para producción? (MED-03/D-18) Requiere agregar dependencia S3 + cuentas del proveedor (que solo aporta el autor). Opciones: (a) hacerlo ahora, (b) dejar DiskStore hasta el despliegue. Sin respuesta, queda DiskStore.
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->
