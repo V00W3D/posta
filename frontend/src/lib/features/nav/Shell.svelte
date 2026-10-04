@@ -135,6 +135,8 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			}
 			alEnter(e);
 		} else if (e.key === 'Escape') {
+			// Frena el borrado nativo del type=search: Escape solo cierra el panel.
+			e.preventDefault();
 			sugAbierto = false;
 		}
 	}
@@ -202,11 +204,11 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 <div class="flex min-h-dvh flex-col bg-paper text-ink-900">
 	<!-- AI · AC · AD -->
 	<header class="print:hidden sticky top-0 z-nav border-b border-ink-200 bg-paper-raised">
-		<div class="flex h-[calc(var(--h-header)-1px)] w-full items-center gap-3 px-4">
+		<div class="flex h-[calc(var(--h-header)-1px)] w-full items-center gap-3 pr-4 pl-0">
 			<a
 				href={session.getAutenticado() ? '/mapa' : '/feed'}
 				aria-label="Posta, inicio"
-				class="flex h-14 shrink-0 items-center justify-center px-1 text-ink-900"
+				class="flex h-14 w-[72px] shrink-0 items-center justify-center text-ink-900"
 			>
 				<Logo variant="full" height={24} />
 			</a>

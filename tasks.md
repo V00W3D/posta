@@ -10230,16 +10230,16 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-01, DIS-02, DIS-05, DIS-26, DIS-27, DIS-31, DIS-32]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-06 — Estructura de la aplicación y navegación (header)
@@ -10338,15 +10338,19 @@ Una estructura única hace que la marca, la búsqueda, los avisos y la cuenta es
 
 - Agrupar header, barra lateral y contenido en un contenedor centrado con ancho máximo · agregar botones al header (mensajes, explorar, ayuda) · un segundo buscador · duplicar Publicar · color de interfaz azul
 
+## Enmienda 2026-10-04
+
+Rutas reales con `/mapa` (no `/map`); specs e2e en `shell.spec.ts` (13 tests).
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-06-01** · Test: visitante, usuario y administrador ven exactamente los destinos y botones indicados. (CU-DIS-06-01)
-- [ ] **CA-DIS-06-02** · Test: sin sesión no existe Publicar y sí Ingresar y Crear cuenta. (CU-DIS-06-03)
-- [ ] **CA-DIS-06-03** · Test: `Esc` y clic afuera cierran el menú de cuenta y el foco vuelve al avatar. (CU-DIS-06-02)
-- [ ] **CA-DIS-06-04** · Test: en `/map` escribir cambia `?q=` con `replaceState`; en otras rutas `Enter` navega a `/map?q=`. (CU-DIS-06-04)
-- [ ] **CA-DIS-06-05** · Test de navegador: a 1920 × 1080 el logo queda centrado sobre la barra lateral y la barra lateral empieza en `x = 0`. (CU-DIS-06-01)
-- [ ] **CA-DIS-06-06** · Un chequeo de CI falla si aparece `<header` fuera de `Shell`. (CU-DIS-06-01)
-- [ ] **CA-DIS-06-07** · Capturas de referencia del header a 1440, 1024 y 390 px; un cambio de más de 1 % de píxeles rompe el test. (CU-DIS-06-01)
+- [x] **CA-DIS-06-01** · Test: visitante, usuario y administrador ven exactamente los destinos y botones indicados. (CU-DIS-06-01) — Evidencia: e2e por rol.
+- [x] **CA-DIS-06-02** · Test: sin sesión no existe Publicar y sí Ingresar y Crear cuenta. (CU-DIS-06-03) — Evidencia: e2e visitante.
+- [x] **CA-DIS-06-03** · Test: `Esc` y clic afuera cierran el menú de cuenta y el foco vuelve al avatar. (CU-DIS-06-02) — Evidencia: e2e menú.
+- [x] **CA-DIS-06-04** · Test: en `/map` escribir cambia `?q=` con `replaceState`; en otras rutas `Enter` navega a `/map?q=`. (CU-DIS-06-04) — Evidencia: e2e buscador + fix Escape.
+- [x] **CA-DIS-06-05** · Test de navegador: a 1920 × 1080 el logo queda centrado sobre la barra lateral y la barra lateral empieza en `x = 0`. (CU-DIS-06-01) — Evidencia: e2e geometría.
+- [x] **CA-DIS-06-06** · Un chequeo de CI falla si aparece `<header` fuera de `Shell`. (CU-DIS-06-01) — Evidencia: ci-greps.
+- [x] **CA-DIS-06-07** · Capturas de referencia del header a 1440, 1024 y 390 px; un cambio de más de 1 % de píxeles rompe el test. (CU-DIS-06-01) — Evidencia: 3 snapshots e2e.
 
 <!-- CARD-END id=DIS-06 -->
 

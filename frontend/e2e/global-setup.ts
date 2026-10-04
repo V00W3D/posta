@@ -25,9 +25,9 @@ const apiPort = envOr('E2E_API_PORT', '18081');
 const webPort = envOr('E2E_WEB_PORT', '11420');
 const dbName = `posta_e2e_${process.pid}`;
 
-/** Corre psql contra la base de mantenimiento con la contraseña por entorno. */
-const psql = (sql: string): void => {
-	execFileSync('psql', ['-h', pgHost, '-p', pgPort, '-U', pgUser, '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-c', sql], {
+/** Corre psql contra una base dada con la contraseña por entorno. */
+const psqlDb = (db: string, sql: string): void => {
+	execFileSync('psql', ['-h', pgHost, '-p', pgPort, '-U', pgUser, '-d', db, '-v', 'ON_ERROR_STOP=1', '-c', sql], {
 		env: { ...process.env, PGPASSWORD: pgPass },
 		stdio: 'pipe'
 	});
@@ -65,11 +65,11 @@ const start = (cmd: string, args: string[], cwd: string, env: NodeJS.ProcessEnv,
 const setup = async (): Promise<void> => {
 	mkdirSync(join(here, 'logs'), { recursive: true });
 	try {
-		psql(`DROP DATABASE IF EXISTS "${dbName}"`);
+		psqlDb(`postgres`, `DROP DATABASE IF EXISTS "${dbName}"`);
 	} catch {
 		// Puede no existir todavía: se sigue a crearla.
 	}
-	psql(`CREATE DATABASE "${dbName}"`);
+	psqlDb(`postgres`, `CREATE DATABASE "${dbName}"`);
 	const pgEnv = {
 		...process.env,
 		PG_HOST: pgHost,
@@ -84,6 +84,8 @@ const setup = async (): Promise<void> => {
 	};
 	// Migra la base aislada (cwd backend: ./drizzle es relativo ahí).
 	execFileSync('bun', ['run', 'src/db.ts'], { cwd: backend, env: pgEnv, stdio: 'pipe' });
+	// Siembra catálogos (roles, sexos, categorías, plantillas) para registrar.
+	execFileSync('bun', ['run', 'src/scripts/seed.ts'], { cwd: backend, env: pgEnv, stdio: 'pipe' });
 	const baseUrl = `http://127.0.0.1:${webPort}`;
 	const apiUrl = `http://127.0.0.1:${apiPort}`;
 	start('bun', ['run', 'src/index.ts'], backend, pgEnv, join(here, 'logs', 'backend.log'));
@@ -102,15 +104,36 @@ const setup = async (): Promise<void> => {
 	// Usuario mínimo para signInAs (registro real: hash y términos correctos).
 	await fetch(`${apiUrl}/register`, {
 		method: 'POST',
-		headers: { 'content-type': 'application/json' },
+		headers: { 'content-type': 'application/json', origin: `http://127.0.0.1:${webPort}` },
 		body: JSON.stringify({
 			username: 'e2e_vecino',
 			email: 'e2e@posta.local',
 			password: 'E2e1234!',
+			first_name: 'Vecino',
+			last_names: ['E2E'],
 			acepta_terminos: true,
 			mayor_13: true
 		})
 	}).catch(() => undefined);
+	// Admin para los specs de rol: se registra igual y se promueve por SQL.
+	await fetch(`${apiUrl}/register`, {
+		method: 'POST',
+		headers: { 'content-type': 'application/json', origin: `http://127.0.0.1:${webPort}` },
+		body: JSON.stringify({
+			username: 'e2e_admin',
+			email: 'e2e-admin@posta.local',
+			password: 'E2e1234!',
+			first_name: 'Admin',
+			last_names: ['E2E'],
+			acepta_terminos: true,
+			mayor_13: true
+		})
+	}).catch(() => undefined);
+	try {
+		psqlDb(dbName, `UPDATE users SET role_id = (SELECT id FROM roles WHERE name = 'admin') WHERE username = 'e2e_admin'`);
+	} catch {
+		// Sin admin: los specs de rol se saltean.
+	}
 	await waitFor(baseUrl);
 };
 

@@ -72,7 +72,7 @@ export const expectNoOverlap = async (a: Locator, b: Locator): Promise<void> => 
 export const signInAs = async (page: Page, email: string, password: string): Promise<void> => {
 	await page.goto(baseUrl() + '/login', { waitUntil: 'domcontentloaded' });
 	await page.getByLabel(/correo|email/i).fill(email);
-	await page.getByLabel(/contrase/i).fill(password);
+	await page.getByLabel('Contraseña', { exact: true }).fill(password);
 	await page.getByRole('button', { name: /ingresar|entrar|iniciar/i }).click();
 	await page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 15_000 });
 };
