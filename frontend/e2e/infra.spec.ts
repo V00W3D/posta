@@ -51,13 +51,8 @@ test.describe('helpers ante casos construidos (CA-19-02)', () => {
 
 for (const viewport of SMOKE_VIEWPORTS) {
 	for (const path of ['/feed', '/login']) {
-		// HALLAZGO (fuera de límite INFRA-19, para las cards DIS): /feed a 390px
-		// desborda 34px por el layout raíz (div sw=424 con viewport 390). Se marca
-		// fixme con evidencia en vez de ocultar el bug ni tocar src/.
-		const conocido = viewport.name === 'mobile' && path === '/feed';
 		/** Smoke real: la ruta abre sin scroll horizontal. */
 		test(`smoke ${viewport.name} ${viewport.width}x${viewport.height}: ${path} sin scroll`, async ({ page }) => {
-			test.fixme(conocido, 'desborde real de 34px en el layout raíz de /feed a 390px (pendiente DIS)');
 			await openAt(page, viewport, path);
 			await expect(page).toHaveTitle(/.+/);
 			await expectNoHorizontalScroll(page);

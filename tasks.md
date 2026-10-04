@@ -11388,16 +11388,16 @@ tipo: diseño
 alcance: Ext
 horas: 1.5
 depende_de: [DIS-06]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
-doing:
-done:
+doing: 2026-10-04
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-21 — Diseño adaptable
@@ -11425,9 +11425,13 @@ Breakpoints: celular menor a 640, tablet de 640 a 1023, escritorio desde 1024, a
   1. Recorre las pantallas
 - **Postcondiciones:** Nada se corta ni desborda
 
+## Enmienda 2026-10-04
+
+42/42 combinaciones sin scroll (fixme /feed 390px resuelto por DIS-32).
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-21-01** · Test: sin scroll horizontal en los siete anchos de prueba. (CU-DIS-21-01)
+- [x] **CA-DIS-21-01** · Test: sin scroll horizontal en los siete anchos de prueba. (CU-DIS-21-01) — Evidencia: 6 rutas × 7 anchos OK.
 
 <!-- CARD-END id=DIS-21 -->
 
