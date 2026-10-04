@@ -46,8 +46,9 @@ const sembrar = (): void => {
 test('feed pide 3 páginas auto y se detiene hasta Ver más', async ({ page }) => {
 	const base = baseUrl();
 	sembrar();
-	await openAt(page, DESKTOP, '/feed');
-	await page.goto(`${base}/feed`, { waitUntil: 'domcontentloaded' });
+	// Aislado por búsqueda: otras specs paralelas siembran sus propias postas.
+	await openAt(page, DESKTOP, '/feed?q=DIS-14');
+	await page.goto(`${base}/feed?q=DIS-14`, { waitUntil: 'domcontentloaded' });
 	// Baja hasta el final varias veces (fuerza intersecciones del centinela).
 	await page.mouse.move(680, 400);
 	for (let i = 0; i < 14; i++) {
@@ -55,10 +56,21 @@ test('feed pide 3 páginas auto y se detiene hasta Ver más', async ({ page }) =
 		await page.waitForTimeout(1000);
 	}
 	const verMas = page.getByRole('button', { name: /ver más/i });
-	await expect(verMas, 'tras 3 páginas aparece Ver más').toBeVisible({ timeout: 15_000 });
-	const antes = await page.locator('article').count();
+	await expect(verMas, 'tras 3 páginas aparece Ver más').toBeVisible({ timeout: 20_000 });
+	// Espera a que el conteo se estabilice (CI paralela: carga lenta).
+	let antes = await page.locator('article').count();
+	for (let i = 0; i < 6; i++) {
+		await page.waitForTimeout(2000);
+		const ahora = await page.locator('article').count();
+		if (ahora === antes) break;
+		antes = ahora;
+	}
 	await verMas.click();
-	await page.waitForTimeout(2000);
+	await page.waitForFunction(
+		(n) => document.querySelectorAll('article').length > n,
+		antes,
+		{ timeout: 20_000 }
+	);
 	const despues = await page.locator('article').count();
 	expect(despues, 'Ver más carga la cuarta página').toBeGreaterThan(antes);
 });

@@ -159,7 +159,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 					{#if post.categoria_icon}
 						<Icon name={iconFor(post.categoria_icon)} />
 					{/if}
-					<span>{post.categoria.toUpperCase()}</span>
+					<span class="ac-nombre">{post.categoria.toUpperCase()}</span>
 				</p>
 				<div class="ad-estado">
 					{#if sello}
@@ -250,11 +250,11 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		box-shadow: var(--shadow-sm);
 		transition:
 			translate var(--duration-base) var(--ease-out),
-			rotate var(--duration-base) var(--ease-out);
+			box-shadow var(--duration-base) var(--ease-out);
 	}
 	.papelito-zonas:hover {
 		translate: 0 -4px;
-		rotate: 0.4deg;
+		box-shadow: var(--shadow-md);
 	}
 	.papelito-zonas:focus-within {
 		outline: 2px solid var(--color-brand);
@@ -303,6 +303,10 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		font-weight: 700;
 		letter-spacing: 0.04em;
 	}
+	/* Nombre en ink-700 (DIS-01): la cinta no llega a 4.5 como texto. */
+	.ac-nombre {
+		color: var(--color-ink-700);
+	}
 	.ad-estado {
 		display: flex;
 		align-items: center;
@@ -350,12 +354,14 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	.cc-texto {
 		min-width: 0;
 		flex: 1;
+		overflow-wrap: anywhere;
 	}
 	.cc-titulo {
 		display: -webkit-box;
 		-webkit-line-clamp: 2;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
+		overflow-wrap: anywhere;
 		font-size: var(--font-display-sm);
 		font-weight: 700;
 	}
@@ -375,6 +381,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	}
 	.cc-valor {
 		font-weight: 600;
+		overflow-wrap: anywhere;
 	}
 	.cc-chip {
 		display: inline-block;
@@ -416,6 +423,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	}
 	.bc-verbos {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 0.4rem;
 	}
 	.verbo {

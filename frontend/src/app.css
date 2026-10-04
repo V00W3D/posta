@@ -881,6 +881,12 @@ code {
 	.field-control-error {
 		border-width: 2px;
 	}
+	/* Oculto visual que no infla scrollWidth: el nowrap de Tailwind
+	 * estira el contenido; acá se permite partir en cualquier punto. */
+	.sr-only {
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
 	:focus-visible {
 		outline-width: 3px;
 	}

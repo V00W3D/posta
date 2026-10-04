@@ -1,0 +1,97 @@
+// TYPE: Functional
+// ROLE: Spec e2e del papelito (CA-DIS-15-01/03/05).
+// RESPONSIBILITY: Matriz 7 cats × 3 tamaños + extremos sin desborde + menú sin navegar.
+// MAIN OPERATION: Ninguna (spec; siembra por SQL directo, sin rate-limits).
+import { execFileSync } from 'node:child_process';
+import { expect, test } from "@playwright/test";
+import { openAt } from "./helpers.ts";
+
+const envOr = (name: string, fallback: string): string => process.env[name] ?? fallback;
+const DB = process.env['E2E_PG_DB'] ?? 'postgres';
+const psql = (sql: string): void => {
+	execFileSync('psql', ['-h', envOr('PG_HOST', '127.0.0.1'), '-p', envOr('PG_PORT', '5432'), '-U', envOr('PG_USER', envOr('TEST_PG_USER', 'posta')), '-d', DB, '-v', 'ON_ERROR_STOP=1', '-c', sql], { env: { ...process.env, PGPASSWORD: envOr('PG_PASS', envOr('TEST_PG_PASS', 'posta_dev_2026')) }, stdio: 'pipe' });
+};
+
+const CATS: [string, string][] = [
+	['venta_oferta', 'recto'], ['objetos_perdidos', 'spikes'], ['alerta_reporte', 'waves'],
+	['ayuda_mutua', 'torn'], ['propuesta', 'recto'], ['servicio', 'spikes'], ['lugares', 'waves']
+];
+
+test('matriz papelito', async ({ page }) => {
+	for (const [i, [slug, borde]] of CATS.entries()) {
+		psql(`INSERT INTO postas (id, author_id, categoria_id, titulo, cuerpo, estilo, created_at)
+			SELECT '22222222-2222-7222-8222-2222222222${String(i).padStart(2, '0')}', v.id, c.id, 'Muestra ${slug} numero ${i}', 'Cuerpo de muestra para la matriz.', jsonb_build_object('borde', '${borde}'), now() - (${i} || ' minutes')::interval
+			FROM (SELECT id FROM users WHERE username = 'e2e_vecino' LIMIT 1) v
+			CROSS JOIN (SELECT id FROM categorias WHERE slug = '${slug}' LIMIT 1) c
+			ON CONFLICT (id) DO NOTHING`);
+	}
+	await openAt(page, { name: 'desk', width: 1366, height: 768 }, '/feed');
+	await page.waitForTimeout(2500);
+	await page.screenshot({ path: '/tmp/opencode/verifica/v2-matriz-feed.png', fullPage: false });
+	const primero = await page.locator('article a.cc-titulo').first().getAttribute('href');
+	expect(primero, 'hay postas').toBeTruthy();
+	await page.goto(`http://127.0.0.1:11420${primero}`, { waitUntil: 'domcontentloaded' });
+	await page.waitForTimeout(2000);
+	await page.screenshot({ path: '/tmp/opencode/verifica/v2-matriz-detalle.png', fullPage: false });
+	// Mini en la vista previa del editor (con sesión por API).
+	const api = process.env['E2E_API_URL'] ?? 'http://127.0.0.1:18081';
+	await openAt(page, { name: 'desk', width: 1366, height: 768 }, '/login');
+	await page.evaluate(async (apiUrl) => {
+		await fetch(`${apiUrl}/login`, {
+			method: 'POST',
+			credentials: 'include',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ identifier: 'e2e@posta.local', password: 'E2e1234!' })
+		});
+	}, api);
+	await openAt(page, { name: 'desk', width: 1366, height: 768 }, '/postas/nueva');
+	await page.waitForTimeout(1500);
+	const modoMini = page.getByRole('button', { name: 'Mapa' }).first();
+	if (await modoMini.count()) {
+		await modoMini.click();
+		await page.waitForTimeout(800);
+	}
+	await page.screenshot({ path: '/tmp/opencode/verifica/v2-matriz-mini.png', fullPage: false });
+});
+
+/** CA-DIS-15-03: extremos sin desborde visible a 320/360/720 + CA-15-05 menú sin navegar. */
+test('papelito estres y menu no navega', async ({ page }) => {
+	const titulo = 'T'.repeat(120);
+	const cuerpo = 'C'.repeat(2000);
+	psql(`INSERT INTO postas (id, author_id, categoria_id, titulo, cuerpo, precio, created_at)
+		SELECT '11111111-1111-7111-8111-111111111111', v.id, c.id, '${titulo}', '${cuerpo}', '12345678901234', now()
+		FROM (SELECT id FROM users WHERE username = 'e2e_vecino' LIMIT 1) v
+		CROSS JOIN (SELECT id FROM categorias WHERE slug = 'venta_oferta' LIMIT 1) c
+		ON CONFLICT (id) DO NOTHING`);
+	psql(`INSERT INTO posta_items (posta_id, kind, label, data, position)
+		SELECT '11111111-1111-7111-8111-111111111111', 'attribute', 'Renglon ' || g, jsonb_build_object('value', repeat('x', 500)), g
+		FROM generate_series(1, 12) g
+		ON CONFLICT DO NOTHING`);
+	for (const vp of [{ name: 'm320', width: 320, height: 700 }, { name: 'm360', width: 360, height: 740 }, { name: 'd720', width: 720, height: 900 }]) {
+		await openAt(page, vp, '/feed');
+		await page.waitForTimeout(2000);
+		const desborda = await page.evaluate(() => {
+			const card = document.querySelector('article');
+			if (!card) return 'sin-card';
+			const out: string[] = [];
+			for (const el of card.querySelectorAll('*')) {
+				const h = el as HTMLElement;
+				if (h.classList.contains('sr-only') || h.getAttribute('aria-hidden') === 'true') continue;
+				const pos = getComputedStyle(h).position;
+				if (pos === 'absolute' || pos === 'fixed') continue;
+				if (h.scrollWidth - h.clientWidth > 2) out.push(`${h.tagName}.${(h.className as string).toString().slice(0, 30)}:${h.scrollWidth - h.clientWidth}`);
+			}
+			return JSON.stringify(out.slice(0, 5));
+		});
+		console.log(`${vp.name} over=${desborda}`);
+		expect(desborda === '[]', `sin desborde visible a ${vp.width}: ${desborda}`).toBe(true);
+	}
+	// CA-05: el menú interno no navega al detalle.
+	await openAt(page, { name: 'desk', width: 1366, height: 768 }, '/feed');
+	await page.waitForTimeout(2000);
+	await page.getByRole('button', { name: 'Opciones de la posta' }).first().click();
+	await page.getByRole('menuitem', { name: 'Copiar enlace' }).click();
+	await page.waitForTimeout(500);
+	expect(page.url()).toContain('/feed');
+	await page.screenshot({ path: '/tmp/opencode/verifica/v2-papelito.png' });
+});

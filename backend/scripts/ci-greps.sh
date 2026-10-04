@@ -72,3 +72,5 @@ test -z "$(grep -rn --include='*.svelte' --include='*.css' 'border-radius' front
 test -z "$(grep -rln --include='*.svelte' 'rounded-full' frontend/src 2>/dev/null | grep -v 'primitives/Avatar.svelte' | grep -v 'primitives/Button.svelte' | grep -v 'features/nav/Shell.svelte' || true)"
 # RV-17 (chinche de marca + avatar en papelitos): en PostNote/PostPaper solo radius-full.
 test -z "$(grep -rn --include='*.svelte' 'border-radius' frontend/src/lib/features/posts/PostNote.svelte frontend/src/lib/features/posts/PostPaper.svelte 2>/dev/null | grep -v 'var(--radius-full)' || true)"
+# DIS-15 CA-04: el hover del papelito solo cambia box-shadow y translate.
+test -z "$(grep -rn --include='*.svelte' -A3 ':hover' frontend/src/lib/features/posts/PostNote.svelte frontend/src/lib/features/posts/PostPaper.svelte 2>/dev/null | grep -E 'rotate:|filter:|outline:|drop-shadow' | grep -v ': none' || true)"

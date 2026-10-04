@@ -101,7 +101,7 @@
 	}
 	.giro:hover .papelito {
 		translate: 0 -4px;
-		filter: drop-shadow(0 14px 22px color-mix(in srgb, var(--color-ink-900) 32%, transparent));
+		box-shadow: var(--shadow-md);
 	}
 	/* Tira de cinta adhesiva arriba, levemente rotada y traslúcida. */
 	.cinta {

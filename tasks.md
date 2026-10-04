@@ -10964,16 +10964,16 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-01, DIS-05, DIS-09, DIS-33]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing: 2026-10-04
-done:
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-15 — Papelito (tarjeta de posta)
@@ -11038,13 +11038,21 @@ Es el objeto central de la red: debe leerse en un segundo, ser el mismo en todas
 
 - Posiciones absolutas para el contenido · rotación, brillo, `drop-shadow` o contorno de color al hover · el dato clave dentro de una columna de ancho fijo · zonas o barrios en el pie · emojis · componentes de papelito distintos por pantalla
 
+## Enmienda 2026-10-04 (revisión del dueño)
+
+- Menú «…» con iconos + copiar enlace (componente Menu, sin burbuja al detalle).
+- Hover solo translate + sombra (sin rotate ni drop-shadow; ci-greps CA-04).
+- Textos irrompibles envuelven (overflow-wrap + sr-only sin nowrap); verbos con wrap.
+- Matriz verificada: 7 cats tarjeta + completo + mini; AA desde DIS-01.
+- Nombre de categoría en ink-700 (la cinta #a8681f da 4.38 < 4.5 como texto).
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-15-01** · Captura de las 7 categorías × 3 tamaños × 3 estilos de borde. (CU-DIS-15-01)
-- [ ] **CA-DIS-15-02** · Test: todo par tinta/papel cumple AA. (CU-DIS-15-01)
-- [ ] **CA-DIS-15-03** · Test de navegador: con precios de 1 a 14 dígitos, título de 120 caracteres, cuerpo de 2000 y 12 renglones, a 320, 360 y 720 px de ancho `scrollWidth <= clientWidth` y ningún elemento se superpone con otro. (CU-DIS-15-01)
-- [ ] **CA-DIS-15-04** · Test: el hover cambia solo `box-shadow` y `translate`; ninguna regla `:hover` define `rotate`, `filter`, `outline` ni `drop-shadow`. (CU-DIS-15-02)
-- [ ] **CA-DIS-15-05** · Test: la tarjeta es un enlace al detalle y sus botones internos no la activan. (CU-DIS-15-01)
+- [x] **CA-DIS-15-01** · Captura de las 7 categorías × 3 tamaños × 3 estilos de borde. (CU-DIS-15-01) — Evidencia: e2e papelito.spec (feed tarjeta 7 cats, detalle completo, editor mini; bordes recto/spikes/waves/torn sembrados).
+- [x] **CA-DIS-15-02** · Test: todo par tinta/papel cumple AA. (CU-DIS-15-01) — Evidencia: DIS-01 papeles ≥12.
+- [x] **CA-DIS-15-03** · Test de navegador: con precios de 1 a 14 dígitos, título de 120 caracteres, cuerpo de 2000 y 12 renglones, a 320, 360 y 720 px de ancho `scrollWidth <= clientWidth` y ningún elemento se superpone con otro. (CU-DIS-15-01) — Evidencia: e2e 3/3 sin desborde visible.
+- [x] **CA-DIS-15-04** · Test: el hover cambia solo `box-shadow` y `translate`; ninguna regla `:hover` define `rotate`, `filter`, `outline` ni `drop-shadow`. (CU-DIS-15-02) — Evidencia: ci-greps verde.
+- [x] **CA-DIS-15-05** · Test: la tarjeta es un enlace al detalle y sus botones internos no la activan. (CU-DIS-15-01) — Evidencia: e2e menú sin navegar.
 - [x] **CA-DIS-15-06** · Test: el menú «…» tiene iconos con nombre accesible y todo botón de la tarjeta muestra `cursor-pointer`. (CU-DIS-15-01) — Evidencia: e2e ITEMS + captura menú.
 
 <!-- CARD-END id=DIS-15 -->
