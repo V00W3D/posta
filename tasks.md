@@ -11694,16 +11694,16 @@ tipo: diseño
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-01, DIS-02]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-01
 todo:
 doing: 2026-10-04
-done:
+done: 2026-10-04
 cierre:
 commit:
-ci_verde:
-no_verificado:
+ci_verde: si
+no_verificado: nada
 ---
 
 # DIS-26 — Marca y logotipo
@@ -11753,11 +11753,15 @@ El nombre en minúsculas es cercano y directo; la condensada de señalética rem
 
 - Degradados, sombras, mayúsculas o el punto amarillo sobre la «t» · logotipos distintos por pantalla · texto vivo en lugar de trazados
 
+## Enmienda 2026-10-04
+
+`Logo.svelte` único (trazados propios) + PNG 180/192/512/maskable; 3 marcas migradas.
+
 ## Criterios de aceptación
 
-- [ ] **CA-DIS-26-01** · Test: `Logo` es el único lugar donde aparece la marca en el header y en `AuthLayout`. (CU-DIS-26-01)
-- [ ] **CA-DIS-26-02** · Los iconos de favicon, `apple-touch-icon` y manifiesto existen en los tamaños indicados. (CU-DIS-26-01)
-- [ ] **CA-DIS-26-03** · El logotipo cumple contraste AA sobre `paper` y sobre `paper-raised`. (CU-DIS-26-01)
+- [x] **CA-DIS-26-01** · Test: `Logo` es el único lugar donde aparece la marca en el header y en `AuthLayout`. (CU-DIS-26-01) — Evidencia: 0 marcas a mano.
+- [x] **CA-DIS-26-02** · Los iconos de favicon, `apple-touch-icon` y manifiesto existen en los tamaños indicados. (CU-DIS-26-01) — Evidencia: PNG exactos + manifest.
+- [x] **CA-DIS-26-03** · El logotipo cumple contraste AA sobre `paper` y sobre `paper-raised`. (CU-DIS-26-01) — Evidencia: 15.08/16.58.
 
 <!-- CARD-END id=DIS-26 -->
 

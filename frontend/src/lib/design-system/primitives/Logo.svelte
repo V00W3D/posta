@@ -32,9 +32,9 @@ MAIN OPERATION: Renderiza las variantes full, icon_mark y monochrome con área d
 	// Propósito: respeta el mínimo de 16 px; si piden menos, se fija en 16.
 	let h = $derived(Math.max(16, height));
 	// Propósito: decide el color de letras y pin según variant y tema.
-	let ink = $derived(variant === 'icon_mark' ? '#ffffff' : 'currentColor');
-	let pin = $derived(variant === 'monochrome' ? 'currentColor' : '#1f5c4d');
-	let bg = $derived('#1f5c4d');
+	let ink = $derived(variant === 'icon_mark' ? 'var(--color-on-brand)' : 'currentColor');
+	let pin = $derived(variant === 'monochrome' ? 'currentColor' : 'var(--color-brand)');
+	let bg = $derived('var(--color-brand)');
 </script>
 
 {#if variant === 'icon_mark'}

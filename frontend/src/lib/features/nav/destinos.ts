@@ -1,6 +1,6 @@
 // TYPE: Contract
 // ROLE: Vocabulario único de navegación de la app
-// RESPONSIBILITY: Catálogo de destinos (clave, ruta, icono, etiqueta, visiblePara) y activo por prefijo
+// RESPONSIBILITY: Catálogo de destinos (clave, ruta, icono, label, visiblePara) y activo por prefijo
 // DEFINED: Destino, DESTINOS, destinosVisibles, destinoActivo
 
 /**
@@ -15,7 +15,7 @@ export type Destino = {
 	/** Nombre del icono Lucide (p. ej. 'Map', 'Newspaper'). */
 	icono: string;
 	/** Etiqueta visible (11 px bajo el icono en la barra lateral). */
-	etiqueta: string;
+	label: string;
 	/** Quién puede verlo: visitante, usuario logueado o solo admin. */
 	visiblePara: 'visitante' | 'usuario' | 'admin';
 	/** Prefijos que marcan este destino como activo (además de la ruta base). */
@@ -29,12 +29,12 @@ export type Destino = {
  */
 /** Símbolo exportado `DESTINOS`. */
 export const DESTINOS: readonly Destino[] = [
-	{ clave: 'mapa', ruta: '/mapa', icono: 'Map', etiqueta: 'Mapa', visiblePara: 'visitante', prefijos: ['/mapa'] },
-	{ clave: 'feed', ruta: '/feed', icono: 'Newspaper', etiqueta: 'Feed', visiblePara: 'visitante', prefijos: ['/feed', '/postas'] },
-	{ clave: 'guardados', ruta: '/guardados', icono: 'Bookmark', etiqueta: 'Guardados', visiblePara: 'usuario', prefijos: ['/guardados'] },
-	{ clave: 'mensajes', ruta: '/mensajes', icono: 'MessagesSquare', etiqueta: 'Mensajes', visiblePara: 'usuario', prefijos: ['/mensajes'] },
-	{ clave: 'perfil', ruta: '/cuenta', icono: 'CircleUserRound', etiqueta: 'Perfil', visiblePara: 'usuario', prefijos: ['/cuenta', '/user', '/ajustes'] },
-	{ clave: 'admin', ruta: '/admin', icono: 'ShieldCheck', etiqueta: 'Admin', visiblePara: 'admin', prefijos: ['/admin'] }
+	{ clave: 'mapa', ruta: '/mapa', icono: 'Map', label: 'Mapa', visiblePara: 'visitante', prefijos: ['/mapa'] },
+	{ clave: 'feed', ruta: '/feed', icono: 'Newspaper', label: 'Feed', visiblePara: 'visitante', prefijos: ['/feed', '/postas'] },
+	{ clave: 'guardados', ruta: '/guardados', icono: 'Bookmark', label: 'Guardados', visiblePara: 'usuario', prefijos: ['/guardados'] },
+	{ clave: 'mensajes', ruta: '/mensajes', icono: 'MessagesSquare', label: 'Mensajes', visiblePara: 'usuario', prefijos: ['/mensajes'] },
+	{ clave: 'perfil', ruta: '/cuenta', icono: 'CircleUserRound', label: 'Perfil', visiblePara: 'usuario', prefijos: ['/cuenta', '/user', '/ajustes'] },
+	{ clave: 'admin', ruta: '/admin', icono: 'ShieldCheck', label: 'Admin', visiblePara: 'admin', prefijos: ['/admin'] }
 ];
 
 /** Contexto de sesión para decidir destinos visibles en la navegación. */
