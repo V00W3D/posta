@@ -17701,16 +17701,15 @@ tipo: pantalla
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-11]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
 doing: 2026-10-05
-done:
-cierre:
+done: 2026-10-05
+cierre: "Clamp horizontal en Menu.svelte; e2e ui49 1366+390 + screenshot menú completo."
 commit:
 ci_verde:
-no_verificado:
 ---
 
 # UI-49 — Menú de filtros recortado en el viewport
