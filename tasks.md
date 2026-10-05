@@ -19047,3 +19047,42 @@ Perfilar backend `bun test` + e2e críticos, eliminar esperas fijas y cuellos, p
 - [ ] **CA-INFRA-24-01** · Test: tiempos medidos antes/después; suites unitarias en ms, e2e sin waits fijos evitables.
 
 <!-- CARD-END id=INFRA-24 -->
+
+<!-- CARD-START id=MAPA-12 -->
+
+---
+
+id: MAPA-12
+titulo: "Quitar el mapa completo"
+epica: MAPA
+tipo: demolición
+alcance: TFI
+horas: 3
+depende_de: []
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# MAPA-12 — Quitar el mapa completo
+
+## Decisión 2026-10-05 (dueño)
+
+- El mapa es sobrecarga y overkill para la tesis: se quita la idea completa (vista /mapa, Leaflet, parcelas/cubos/islas visuales). El buscador global se reubica (el feed ya soporta ?q=). ISLA-01 se cancela (columnas isla_x/isla_y quedan como dato inerte o se revierten en la demolición). Cards MAPA-06/08/09/10/11 se cancelan.
+
+## Qué es
+
+Inventario de dependencias (/mapa, world/*, buscador, e2e, shell) → quitar ruta, canvas, endpoints huérfanos y specs → CI verde.
+
+## Criterios de aceptación
+
+- [ ] **CA-MAPA-12-01** · Test: 0 rutas /mapa, 0 Leaflet, buscador lleva al feed, CI verde.
+
+<!-- CARD-END id=MAPA-12 -->
