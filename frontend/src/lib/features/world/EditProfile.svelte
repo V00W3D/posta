@@ -15,7 +15,7 @@
 	import Input from '$lib/design-system/primitives/Input.svelte';
 	import Textarea from '$lib/design-system/primitives/Textarea.svelte';
 	import { onMount } from 'svelte';
-	import { ACCOUNT_LIMITS } from 'posta-shared';
+	import { ACCOUNT_LIMITS } from '$lib/contracts/limits';
 
 	let photo = $state('');
 	let bio = $state('');

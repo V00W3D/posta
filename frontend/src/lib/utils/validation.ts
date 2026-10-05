@@ -2,24 +2,24 @@
  * @module validation
  * @description Reglas de validación del form. Los números salen de
  *              `POST_LIMITS` y los esquemas de cuenta/perfil de
- *              `posta-shared` (misma regla y mensaje que la API).
+ *              `$lib/contracts` (misma regla y mensaje que la API).
  *              Cada función retorna `null` si es válido, o string de error.
  *              Incluye `passwordChecks`, la única fuente de la fortaleza
  *              0–5 de la contraseña.
  */
 
 import { POST_LIMITS } from '$lib/domain/post';
+import { ACCOUNT_LIMITS } from '$lib/contracts/limits';
+import { isFieldError } from '$lib/contracts/errors';
 import {
 	checkBio,
 	checkPhoto,
 	PasswordSchema,
-	ACCOUNT_LIMITS,
 	EmailSchema,
-	isFieldError,
 	messageOf,
 	PhoneValueSchema,
 	UsernameSchema
-} from 'posta-shared';
+} from '$lib/contracts/schemas';
 
 /**
  * Valida que un título de posta tenga la longitud requerida.

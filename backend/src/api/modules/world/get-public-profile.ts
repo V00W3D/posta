@@ -4,7 +4,7 @@
 // MAIN OPERATION: getPublicProfile (+getPublicProfileAlias) are ready Hono apps.
 
 import * as v from 'valibot';
-import { UsernameSchema } from 'posta-shared';
+import { UsernameSchema } from '../../../contracts/index.ts';
 import { optionalUser } from '../../middleware/auth.ts';
 import { publicProfileOf } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';

@@ -7,7 +7,7 @@
 import { sql } from 'drizzle-orm';
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { checkSettingsPatch, isFieldError } from 'posta-shared';
+import { checkSettingsPatch, isFieldError } from '../../../contracts/index.ts';
 import { orm } from '../../../db.ts';
 import { userSettings } from '../../../schema.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';

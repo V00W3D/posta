@@ -4,7 +4,7 @@
 // MAIN OPERATION: listUsers is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { SEARCH_LIMITS } from 'posta-shared';
+import { SEARCH_LIMITS } from '../../../contracts/index.ts';
 import { requireRole } from '../../middleware/auth.ts';
 import { listUsersAdmin } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';

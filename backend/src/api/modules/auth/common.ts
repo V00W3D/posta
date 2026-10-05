@@ -10,7 +10,7 @@ import { log } from '../../../api/telemetry.ts';
 import { orm } from '../../../db.ts';
 import { env } from '../../../env.ts';
 import { roles, tokens, users } from '../../../schema.ts';
-import type { TokenKind as TokenKindBase } from 'posta-shared';
+import type { TokenKind as TokenKindBase } from '../../../contracts/index.ts';
 import { recordAsync, clearAsync } from '../../middleware/limits.ts';
 import { LEGAL_VERSION } from '../../../api/modules/legales/index.ts';
 

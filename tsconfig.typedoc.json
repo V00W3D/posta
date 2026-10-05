@@ -10,5 +10,5 @@
 		"noEmit": true,
 		"types": []
 	},
-	"include": ["backend/src", "shared/src", "frontend/src/lib"]
+	"include": ["backend/src", "frontend/src/lib"]
 }

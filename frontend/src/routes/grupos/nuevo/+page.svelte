@@ -19,7 +19,7 @@
 	import UploadPhoto from '$lib/features/media/UploadPhoto.svelte';
 	import { normalizarSlug, sugerenciaDeError, sugerirSlug, validarSlugGrupo } from '../grupoUi';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
-	import { ACCOUNT_LIMITS, GROUP_LIMITS } from 'posta-shared';
+	import { ACCOUNT_LIMITS, GROUP_LIMITS } from '$lib/contracts/limits';
 
 	let name = $state('');
 	let slug = $state('');

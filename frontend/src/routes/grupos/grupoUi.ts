@@ -6,7 +6,7 @@
 // MAIN OPERATION: validarSlugGrupo + normalizarSlug + sugerirSlug +
 // sugerenciaDeError + etiquetaRol + puedeGestionar.
 
-import { GROUP_LIMITS } from 'posta-shared';
+import { GROUP_LIMITS } from '$lib/contracts/limits';
 
 /** Resultado de validar el slug en el formulario de crear grupo. */
 export type VeredictoSlug = {

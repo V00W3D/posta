@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { MeetupInput } from 'posta-shared';
+import { MeetupInput } from '../../../contracts/index.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { setMeetupRow } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';

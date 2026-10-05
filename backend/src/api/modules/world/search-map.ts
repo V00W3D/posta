@@ -12,7 +12,7 @@ import { limit } from '../../middleware/limits.ts';
 import { optionalUser } from '../../middleware/auth.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract, OffsetPage } from '../../contract.ts';
-import { ATTRIBUTE_LIMITS, SEARCH_LIMITS, ACCOUNT_LIMITS } from 'posta-shared';
+import { ATTRIBUTE_LIMITS, SEARCH_LIMITS, ACCOUNT_LIMITS } from '../../../contracts/index.ts';
 
 const MapSearchQuery = v.object({
 	q: v.optional(v.pipe(v.string(), v.maxLength(SEARCH_LIMITS.q.max, 'q: hasta 80 caracteres'))),

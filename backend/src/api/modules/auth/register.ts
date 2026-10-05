@@ -19,7 +19,7 @@ import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 // Contrato del alta (validación + normalización), antes en contracts/register.ts.
 // Las reglas de cuenta (username, email, clave, teléfono, sexo, tipo) viven en
-// posta-shared (FUND-02): misma regla, mismo mensaje, mismo campo que el frontend.
+// posta-shared (FUND-02): misma regla, mismo mensaje, mismo campo que el frontend (backend/src/contracts).
 
 import {
 	UsernameSchema,
@@ -29,7 +29,7 @@ import {
 	SexSchema,
 	AccountTypeSchema,
 	ACCOUNT_LIMITS
-} from 'posta-shared';
+} from '../../../contracts/index.ts';
 
 const str = (min: number, max: number, msg: string) =>
 	v.pipe(v.string(), v.minLength(min, msg), v.maxLength(max, msg));

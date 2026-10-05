@@ -5,7 +5,7 @@
 
 import { and, asc, count, desc, eq, gt, isNull, lt, or, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
-import { MESSAGE_LIMITS } from "posta-shared";
+import { MESSAGE_LIMITS } from "../../../contracts/index.ts";
 import { orm } from "../../../db.ts";
 import { conversations, conversationState, conversationReads, notifications, postMessages, users, links } from "../../../schema.ts";
 

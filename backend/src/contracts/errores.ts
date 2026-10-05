@@ -32,7 +32,7 @@ export type ErrorEnvelope = {
 };
 
 /** Error de validación EX-03 (FUND-03): forma `{code, field, message}` que
- *  producen cliente y servidor con el mismo mensaje de `posta-shared`. */
+ *  producen cliente y servidor con el mismo mensaje de `backend/src/contracts`. */
 export type ValidationError = {
 	code: 'VALIDATION';
 	field: string;

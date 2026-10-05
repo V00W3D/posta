@@ -9,12 +9,12 @@
 # Correr desde la raíz del repo: sh backend/scripts/ci-greps.sh
 set -eu
 
-# FUND-03: ningún límite de validación fuera de shared (salvo
-# minLength(1 de no-vacío). Replica shared/tests/fund03.test.ts.
-test -z "$(grep -rn --include='*.ts' -E 'v\.(maxLength|minLength|maxValue|minValue)\([0-9]' backend/src frontend/src 2>/dev/null | grep -v '/shared/' | grep -v '\.test\.' | grep -vE 'minLength\(1[,)]' || true)"
+# FUND-03: ningún límite de validación fuera de contratos (salvo
+# minLength(1 de no-vacío). Fuente: backend/src/contracts (duplicado UX en frontend/src/lib/contracts).
+test -z "$(grep -rn --include='*.ts' -E 'v\.(maxLength|minLength|maxValue|minValue)\([0-9]' backend/src frontend/src 2>/dev/null | grep -v '/contracts/' | grep -v '\.test\.' | grep -vE 'minLength\(1[,)]' || true)"
 # FUND-03: sin .length contra números de límite (caja/detalle
 # recortan muestra, env es secreto operativo: no validan).
-test -z "$(grep -rn --include='*.ts' -E '\.length\s*(>=?|<=?|===?)\s*(2[0-9]|[3-9][0-9]|[0-9]{3,})\b' backend/src frontend/src 2>/dev/null | grep -v '/shared/' | grep -v '\.test\.' | grep -v 'features/world/caja.ts' | grep -v 'features/posts/detail.ts' | grep -v 'src/env.ts' || true)"
+test -z "$(grep -rn --include='*.ts' -E '\.length\s*(>=?|<=?|===?)\s*(2[0-9]|[3-9][0-9]|[0-9]{3,})\b' backend/src frontend/src 2>/dev/null | grep -v '/contracts/' | grep -v '\.test\.' | grep -v 'features/world/caja.ts' | grep -v 'features/posts/detail.ts' | grep -v 'src/env.ts' || true)"
 test -z "$(grep -rln 'c\.req\.query' backend/src/api backend/src/db.ts backend/src/env.ts backend/src/app.ts 2>/dev/null | grep -v 'api/mount.ts' || true)"
 # (Excepción: api/mount.ts lee la query cruda solo para paginación, que valida
 # a mano con 400+campo vía parseOffset/parseCursor.)
@@ -28,10 +28,10 @@ test -z "$(grep -rn --include='*.ts' 'c\.req\.param' backend/src 2>/dev/null | g
 # identificador (common/recovery/verify vía recordAsync de limits).
 test -z "$(grep -rn --include='*.ts' -E 'memCount|memClear|recordAsync|[^_]record\(' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'v\.record(' | grep -v 'api/stores/counters.ts' | grep -v 'api/middleware/limits.ts' | grep -v 'api/modules/auth/common.ts' | grep -v 'api/modules/auth/verify.ts' | grep -v 'api/modules/auth/recovery.ts' | grep -v 'api/modules/auth/login.ts' || true)"
 # POST-12: el cliente no define verbos propios; la tabla única vive
-# en shared (posta-shared). Solo vale re-exportar desde
-# frontend/src/lib/domain/post.ts. Tampoco hay «me gusta».
-test -z "$(grep -rn --include='*.ts' -E 'VERBS_BY_CATEGORY\s*[:=]|RESPONSE_TYPES\s*=' frontend/src 2>/dev/null | grep -v '\.test\.' || true)"
-test -z "$(grep -rni --include='*.ts' --include='*.svelte' -E 'me_gusta|me gusta' frontend/src backend/src shared/src 2>/dev/null | grep -v '\.test\.' || true)"
+# en backend/src/contracts. El frontend solo duplica la tabla en
+# frontend/src/lib/contracts/verbs.ts (paridad con test). Tampoco hay «me gusta».
+test -z "$(grep -rn --include='*.ts' -E 'VERBS_BY_CATEGORY\s*[:=]|RESPONSE_TYPES\s*=' frontend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'lib/contracts/verbs.ts' || true)"
+test -z "$(grep -rni --include='*.ts' --include='*.svelte' -E 'me_gusta|me gusta' frontend/src backend/src 2>/dev/null | grep -v '\.test\.' || true)"
 # PRIV-02: ninguna comparación de visibilidad fuera del predicado único
 # (backend/src/api/visibility.ts). Vale chequear
 # presencia (undefined) y validar el enum en el alta; lo prohibido es
@@ -51,7 +51,7 @@ test -z "$(grep -rn --include='*.ts' '\.from(posts)' backend/src 2>/dev/null | g
 # INFRA-12: sin console.* fuera del logger. El logger (api/telemetry.ts)
 # escribe con process.stdout/stderr; los scripts/*.ts (checkers CLI) sí
 # pueden loguear a consola. Se excluyen comentarios y ejemplos JSDoc.
-test -z "$(grep -rn --include='*.ts' --include='*.svelte' -E 'console\.(log|error|warn|info|debug|trace)' backend/src frontend/src shared/src 2>/dev/null | grep -v '\.test\.' | grep -vE ':[0-9]+:\s*(\*|//)' || true)"
+test -z "$(grep -rn --include='*.ts' --include='*.svelte' -E 'console\.(log|error|warn|info|debug|trace)' backend/src frontend/src 2>/dev/null | grep -v '\.test\.' | grep -vE ':[0-9]+:\s*(\*|//)' || true)"
 # DIS-05/RV-01: cero emojis y pictogramas Unicode en el frontend.
 # Se excluyen comentarios y JSDoc (documentan el porqué, no renderizan).
 test -z "$(grep -rn --include='*.ts' --include='*.svelte' -P '[✓✕⋯▾↑←→‹›＋\x{1F1E6}-\x{1F1FF}\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}]' frontend/src 2>/dev/null | grep -vE ':[0-9]+:\s*(\*|//|/\*\*|<!--)' || true)"

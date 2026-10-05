@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { CreateMessageInput, UsernameSchema } from 'posta-shared';
+import { CreateMessageInput, UsernameSchema } from '../../../contracts/index.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { sendDirectMessage } from './common.ts';

@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { isFieldError } from 'posta-shared';
+import { isFieldError } from '../../../contracts/index.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { replaceAttributeSet } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
@@ -34,7 +34,7 @@ export const ReplaceAttributesContract = {
  */
 export const replaceAttributes = defineEndpoint(ReplaceAttributesContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
-	const { checkAttributeSet } = await import('posta-shared');
+	const { checkAttributeSet } = await import('../../../contracts/index.ts');
 	let items;
 	try {
 		items = checkAttributeSet((ctx.body as { atributos: unknown[] }).atributos);

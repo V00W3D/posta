@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Relacionados del autor y redirección post-login del detalle
 // MAIN OPERATION: redireccionLogin, responseRows
 
-import { verbsOfProperties } from 'posta-shared';
+import { verbsOfProperties } from '../../contracts/verbs.ts';
 
 /** Destino de login para una acción sin sesión desde el detalle inline. */
 export const loginRedirect = (id: string): string => {

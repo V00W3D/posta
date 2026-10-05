@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { EditPostInput } from 'posta-shared';
+import { EditPostInput } from '../../../contracts/index.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { requireAuthorOrGroupRole } from './common.ts';
 import { editPost } from './common.ts';

@@ -9,7 +9,7 @@ import * as v from 'valibot';
 import { log } from '../../../api/telemetry.ts';
 import { orm, type Db } from '../../../db.ts';
 import { auditLog, categories, groups, postMessages, posts, plots, reports, roles, users } from '../../../schema.ts';
-import { CATEGORY_LIMITS, MODERATION_LIMITS, ROLE } from 'posta-shared';
+import { CATEGORY_LIMITS, MODERATION_LIMITS, ROLE } from '../../../contracts/index.ts';
 import { revokeUser } from '../auth/common.ts';
 import { releasePlot } from '../world/common.ts';
 import type { ReportObject } from '../posts/common.ts';

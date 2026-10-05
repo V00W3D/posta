@@ -4,7 +4,7 @@
 // MAIN OPERATION: listPublicAttributes is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { UsernameSchema } from 'posta-shared';
+import { UsernameSchema } from '../../../contracts/index.ts';
 import { publicAttributes } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';

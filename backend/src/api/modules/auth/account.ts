@@ -10,7 +10,7 @@ import { log } from '../../../api/telemetry.ts';
 import { and, eq, sql } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
 import { users } from '../../../schema.ts';
-import { PasswordSchema, EmailSchema, PhoneValueSchema } from 'posta-shared';
+import { PasswordSchema, EmailSchema, PhoneValueSchema } from '../../../contracts/index.ts';
 import { enforceOrigin, requireSession, clearSessionCookie, ipOf } from '../../middleware/auth.ts';
 import {
 	searchCode,

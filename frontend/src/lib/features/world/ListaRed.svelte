@@ -13,7 +13,7 @@
 	import ListaInfinita from '$lib/design-system/primitives/ListaInfinita.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { untrack } from 'svelte';
-	import { PAGINATION_LIMITS } from 'posta-shared';
+	import { PAGINATION_LIMITS } from '../../contracts/limits.ts';
 
 	type Props = {
 		username: string;

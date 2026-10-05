@@ -15,7 +15,7 @@ import {
 	checkPhoto,
 	AttributeValueSchema,
 	type Attribute
-} from 'posta-shared';
+} from '../../../contracts/index.ts';
 import * as v from 'valibot';
 import { orm, type Db } from '../../../db.ts';
 import { groupMembers, groups, plots, posts, roles, userAttributes, userNames, users } from '../../../schema.ts';
@@ -90,9 +90,9 @@ export const bioDef: FieldDef = { column: 'bio', bodyKey: 'bio', respKey: 'bio',
  * Claves de atributo reservadas a cuentas empresa (rubro, dirección, horario, contacto).
  */
 export const BUSINESS_KEYS = ['rubro', 'direccion', 'horario', 'contacto'] as const;
-// Wire: Attribute mirrors posta-shared (external contract, kept as-is).
+// Wire: Attribute mirrors backend/src/contracts (external contract, kept as-is).
 /**
- * Atributo de perfil (clave, valor, visible); espeja el contrato de posta-shared.
+ * Atributo de perfil (clave, valor, visible); espeja el contrato de backend/src/contracts.
  */
 export type { Attribute };
 

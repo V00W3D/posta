@@ -4,7 +4,7 @@
 // MAIN OPERATION: parsearVistaCompleta / construirQueryCompleta / filtrarPorSegmento
 
 import type { Parcela } from '$lib/features/world/api';
-import { ATTRIBUTE_LIMITS, SEARCH_LIMITS, ACCOUNT_LIMITS } from 'posta-shared';
+import { ATTRIBUTE_LIMITS, SEARCH_LIMITS, ACCOUNT_LIMITS } from '$lib/contracts/limits';
 
 export type Segmento = 'todo' | 'personas' | 'grupos' | 'postas';
 

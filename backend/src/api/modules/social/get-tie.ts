@@ -4,7 +4,7 @@
 // MAIN OPERATION: getTie is a ready Hono app answering the contract.
 
 import * as v from 'valibot';
-import { UsernameSchema } from 'posta-shared';
+import { UsernameSchema } from '../../../contracts/index.ts';
 import { optionalUser } from '../../middleware/auth.ts';
 import { followState } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';

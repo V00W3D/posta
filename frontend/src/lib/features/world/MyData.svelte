@@ -13,7 +13,9 @@
 	import { safeUrl } from '$lib/utils/format';
 	import { validateBio, validatePhoto } from '$lib/utils/validation';
 	import { MAX_ATTRIBUTES, type AttributeEdit } from '$lib/features/world/attributes';
-	import { checkAttributeSet, ACCOUNT_LIMITS, ATTRIBUTE_LIMITS, isFieldError } from 'posta-shared';
+	import { checkAttributeSet } from '../../contracts/schemas.ts';
+	import { ACCOUNT_LIMITS, ATTRIBUTE_LIMITS } from '../../contracts/limits.ts';
+	import { isFieldError } from '../../contracts/errors.ts';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';

@@ -7,7 +7,7 @@
 import type { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { log } from '../../api/telemetry.ts';
-import { isFieldError } from 'posta-shared';
+import { isFieldError } from '../../contracts/index.ts';
 import { fromDbError } from './pgerrors.ts';
 
 /**

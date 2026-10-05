@@ -7,7 +7,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../db.ts';
 import { groupMembers, groups, plots, userAttributes, users } from '../../../schema.ts';
-import { isHttpUrl, ACCOUNT_LIMITS, GROUP_LIMITS } from 'posta-shared';
+import { isHttpUrl, ACCOUNT_LIMITS, GROUP_LIMITS } from '../../../contracts/index.ts';
 import { isGroupPrivate, normalizeGroupVisibility, validateGroupVisibility } from '../../visibility.ts';
 import { assignIsland, assignPlot, releasePlot } from '../world/common.ts';
 import type { Attribute } from '../world/common.ts';

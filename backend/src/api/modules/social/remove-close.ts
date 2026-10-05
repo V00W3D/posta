@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { UsernameSchema } from 'posta-shared';
+import { UsernameSchema } from '../../../contracts/index.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { desvincular } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';

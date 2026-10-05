@@ -6,7 +6,7 @@
  */
 
 import type { Conversacion, MensajeDirecto } from './api';
-import { MESSAGE_LIMITS } from 'posta-shared';
+import { MESSAGE_LIMITS } from '../../contracts/limits.ts';
 import { shortDate, shortTime as horaCortaFmt } from '$lib/utils/format';
 
 /** Límite del cuerpo (único en MESSAGE_LIMITS): 1–1000; el contador avisa desde 800. */

@@ -34,9 +34,6 @@
 			],
 			"project": ["src/**/*.{ts,svelte}", "e2e/**/*.ts", "scripts/**/*.ts"]
 		},
-		"shared": {
-			"project": ["src/**/*.ts"]
-		},
 		"promo": {
 			"entry": ["src/index.ts", "capture/*.ts", "remotion.config.ts"],
 			"project": ["src/**/*.{ts,tsx}", "capture/*.ts"],

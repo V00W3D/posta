@@ -7,7 +7,7 @@
 import { eq } from 'drizzle-orm';
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { checkBio } from 'posta-shared';
+import { checkBio } from '../../../contracts/index.ts';
 import { orm } from '../../../db.ts';
 import { userNames, users } from '../../../schema.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';

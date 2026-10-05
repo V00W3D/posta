@@ -12,11 +12,11 @@
  * ```
  */
 
-/** Límites del dominio: fuente única en posta-shared (re-export local). */
-export { POST_LIMITS, MESSAGE_LIMITS } from 'posta-shared';
+/** Límites del dominio: duplicados de $lib/contracts (fuente única: backend). */
+export { POST_LIMITS, MESSAGE_LIMITS } from '../contracts/limits.ts';
 
 import { formatPrice } from '$lib/utils/format';
-import { verbsOf, verbsOfProperties } from 'posta-shared';
+import { verbsOf, verbsOfProperties } from '../contracts/verbs.ts';
 
 /** Reglas de resolución: valor de API + label + hint juntos (no en 3 lugares). */
 export const RULES = [
@@ -173,8 +173,8 @@ export const TINTAS: { value: PostInk; label: string }[] = [
 	{ value: 'lila', label: 'Lila' }
 ];
 
-/** Tipos de adhesión y tabla categoría→verbos: fuente única en posta-shared. */
-export { VERB_LABELS, isCategoryVerb, verbsOf } from 'posta-shared';
+/** Tipos de adhesión y tabla categoría→verbos: duplicados de $lib/contracts. */
+export { VERB_LABELS, isCategoryVerb, verbsOf } from '../contracts/verbs.ts';
 
 /** Verbos vigentes de un post: unión de sus propiedades; fallback legacy a su categoría. */
 export const verbsForPost = (post: { categoria: string; propiedades?: string[] }): readonly string[] => {
@@ -460,4 +460,4 @@ export type CreateMessageOutput = {
 	detecciones: Detection[];
 };
 
-/** Límites del chat: fuente única en posta-shared (los usa validarPlantilla). */
+/** Límites del chat: duplicados de $lib/contracts (los usa validarPlantilla). */

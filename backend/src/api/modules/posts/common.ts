@@ -11,10 +11,10 @@ import { createHmac } from 'node:crypto';
 import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
-import { PhotoUrlSchema, CURRENCIES, POST_LIMITS, MESSAGE_LIMITS, fieldError, REPORT_STATUS, REPORT_REASON, REPORT_OBJECT, REPORT_LIMITS, RESPONSE_TYPES, isResponseType, isCategoryVerb, isPropertyVerb, isPropiedad, isResponseAmount, type ResponseType, type ReportStatus, type ReportReason, type ReportObject } from 'posta-shared';
+import { PhotoUrlSchema, CURRENCIES, POST_LIMITS, MESSAGE_LIMITS, fieldError, REPORT_STATUS, REPORT_REASON, REPORT_OBJECT, REPORT_LIMITS, RESPONSE_TYPES, isResponseType, isCategoryVerb, isPropertyVerb, isPropiedad, isResponseAmount, type ResponseType, type ReportStatus, type ReportReason, type ReportObject } from '../../../contracts/index.ts';
 import { categories, groups, templates, postInteractions, postItems, postMessages, postViews, posts, reports, roles, userAttributes, users, type InteractionType } from '../../../schema.ts';
 import { validateBody, editWithDeadline, deleteOwn } from '../../../api/modules/social/index.ts';
-export { RESPONSE_TYPES, isResponseType, isCategoryVerb, isPropertyVerb, isResponseAmount } from 'posta-shared';
+export { RESPONSE_TYPES, isResponseType, isCategoryVerb, isPropertyVerb, isResponseAmount } from '../../../contracts/index.ts';
 import { userOf } from '../../middleware/auth.ts';
 import { visibleTo, type Viewer } from '../../visibility.ts';
 
@@ -221,7 +221,7 @@ export const savedSetOf = async (
 // ---- adhesiones (era services/adhesiones.ts; conteos/mías pelados llevan sufijo para no chocar con interacciones) ----
 
 
-// Fuente única: la tabla categoría→verbos vive en posta-shared y se re-exporta.
+// Fuente única: la tabla categoría→verbos vive en backend/src/contracts y se re-exporta.
 
 
 // Adhiere idempotente: si ya está devuelve false (200), si no true (201).
@@ -569,7 +569,7 @@ const ITEM_KINDS = ['date', 'url', 'image', 'attribute'];
 
 // Falla 400 con el campo puntual (items[i].data.campo) para que el
 // formulario marque el renglón exacto. Usa el esquema compartido
-// (FUND-02): FotoUrl de posta-shared, no rangos a mano.
+// (FUND-02): FotoUrl de backend/src/contracts, no rangos a mano.
 const campo = (i: number, sub: string, motivo: string): never => {
 	throw new HTTPException(400, {
 		message: 'Datos inválidos: ' + `items[${i}].data.${sub}: ${ motivo}`,
@@ -789,8 +789,8 @@ export const createPostRow = async (
 	const propiedades = rawProps.filter((p) => isPropiedad(p));
 	if (rawProps.length > 0 && propiedades.length !== rawProps.length)
 		throw new HTTPException(400, { message: 'Datos inválidos: propiedades: vale mercado, ayuda, aviso o dialogo', cause: { field: 'propiedades' } });
-	if (propiedades.length > 3)
-		throw new HTTPException(400, { message: 'Datos inválidos: propiedades: como máximo 3', cause: { field: 'propiedades' } });
+	if (propiedades.length > 4)
+		throw new HTTPException(400, { message: 'Datos inválidos: propiedades: como máximo 4', cause: { field: 'propiedades' } });
 	// PROP-01 (transición): con propiedades se deriva la categoría legacy para
 	// la FK; sin ellas rige el camino viejo (categoria obligatoria).
 	const PROP_TO_SLUG: Record<string, string> = { 'mercado': 'venta_oferta', 'ayuda': 'ayuda_mutua', 'aviso': 'alerta_reporte', 'dialogo': 'propuesta' };
@@ -1934,7 +1934,7 @@ export const REPORT_REASONS = REPORT_REASON;
 export const REPORT_OBJECTS = REPORT_OBJECT;
 
 /**
- * Tipos de reporte re-exportados de posta-shared.
+ * Tipos de reporte re-exportados de backend/src/contracts.
  */
 export type { ReportStatus, ReportReason, ReportObject };
 

@@ -225,6 +225,13 @@
       "when": 1791226400000,
       "tag": "0034_islas_por_cuenta",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": 7,
+      "when": 1791312800000,
+      "tag": "0035_prop10_cuatro_propiedades",
+      "breakpoints": true
     }
   ]
 }

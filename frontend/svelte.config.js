@@ -14,10 +14,7 @@ const config = {
 			fallback: 'index.html',
 			precompress: false,
 			strict: true
-		}),
-		alias: {
-			'posta-shared': '../shared/src/index.ts'
-		}
+		})
 	}
 };
 

@@ -7,8 +7,7 @@
     "skipLibCheck": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
-    "types": ["bun"],
-    "paths": { "posta-shared": ["../shared/src/index.ts"] }
+    "types": ["bun"]
   },
   "include": ["src/**/*", "tests/**/*"]
 }

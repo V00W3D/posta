@@ -70,7 +70,7 @@ export const CreatePostInput = v.object({
 		v.pipe(
 			v.array(v.string()),
 			v.minLength(1, 'el post debe tener al menos 1 propiedad'),
-			v.maxLength(3, 'el post debe tener como máximo 3 propiedades'),
+			v.maxLength(4, 'el post debe tener como máximo 4 propiedades'),
 			v.check(
 				(arr) => arr.every((p) => (['mercado', 'ayuda', 'aviso', 'dialogo'] as readonly string[]).includes(p)),
 				'propiedad desconocida: vale mercado, ayuda, aviso o dialogo'

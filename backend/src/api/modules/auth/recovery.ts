@@ -11,7 +11,7 @@ import { log } from '../../../api/telemetry.ts';
 import { and, eq } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
 import { users } from '../../../schema.ts';
-import { PasswordSchema, EmailSchema } from 'posta-shared';
+import { PasswordSchema, EmailSchema } from '../../../contracts/index.ts';
 import { enforceOrigin, ipOf } from '../../middleware/auth.ts';
 import { recordAsync, limit } from '../../middleware/limits.ts';
 import { searchLong, consume, emit, revokeUser } from './common.ts';

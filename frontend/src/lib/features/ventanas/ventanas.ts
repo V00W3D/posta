@@ -10,7 +10,7 @@
  * ```
  */
 
-import { REPORT_REASON } from 'posta-shared';
+import { REPORT_REASON } from '../../contracts/enums.ts';
 
 /** Motivo de reporte con su línea de explicación (radios de UI-20). */
 export type ReportReasonUi = {

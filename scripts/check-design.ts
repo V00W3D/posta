@@ -250,7 +250,7 @@ export const checkCintas = (seed: Map<string, string>, cintas: Map<string, strin
   return v;
 };
 
-const SCOPES = ["frontend/src", "backend/src", "shared/src", "scripts"];
+const SCOPES = ["frontend/src", "backend/src", "scripts"];
 const EXCLUDE = [/node_modules/, /\/build\//, /\.svelte-kit\//, /drizzle\//, /\.test\./, /check-design/];
 
 const walk = async (dir: string, acc: string[]): Promise<void> => {

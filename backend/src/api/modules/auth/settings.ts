@@ -6,7 +6,7 @@
 import { eq } from 'drizzle-orm';
 import { orm } from '../../../db.ts';
 import { userSettings } from '../../../schema.ts';
-import { SETTINGS_DEFAULT, withDefaults, type Settings } from 'posta-shared';
+import { SETTINGS_DEFAULT, withDefaults, type Settings } from '../../../contracts/index.ts';
 
 // Propósito: una sola lectura para servicios (seguir, mensajes, buscar, crear, avisos).
 // Si falla, devuelve defaults (fila ausente = defaults).

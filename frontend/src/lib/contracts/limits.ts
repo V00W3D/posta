@@ -1,0 +1,81 @@
+// TYPE: Contract
+// ROLE: Límites duplicados para UX temprana (fuente única: backend/src/contracts).
+// RESPONSIBILITY: Duplicar los topes que el frontend usa para recorte/mensaje temprano (paridad con backend).
+// DEFINED: POST_LIMITS, MESSAGE_LIMITS, ACCOUNT_LIMITS, ATTRIBUTE_LIMITS, GROUP_LIMITS, CATEGORY_LIMITS, REPORT_LIMITS, SEARCH_LIMITS, PAGINATION_LIMITS.
+
+// Fuente única: antes vivían duplicados en frontend/src/lib/domain/post.ts
+// (POST_LIMITS, MESSAGE_LIMITS), hardcodeados en los esquemas valibot del
+// backend (3/30/160/500/20), en backend/src/modules/world/{atributos,service}.ts,
+// en grupos/service.ts (80/160), categorias.ts (2/40/60), reportes.ts (200),
+// store.ts y editar.ts (120), mensajes.ts (200) y buscar-mapa.ts (30/80).
+// Los valores son los ya vigentes en ambos lados; cambiarlos es cambio de
+// contrato y va por unidad propia.
+
+/** Límites del dominio (backend: CHECK + valibot; frontend: atributos HTML). */
+export const POST_LIMITS = {
+	title: { min: 3, max: 120 },
+	cuerpo: { max: 2000 }
+} as const;
+
+/** Límites del chat (backend: valibot; encuentro 1–200 cada campo). */
+export const MESSAGE_LIMITS = {
+	cuerpo: { min: 1, max: 1000 },
+	meetup: { min: 1, max: 200 }
+} as const;
+
+/** Límites de la cuenta (register, login, foto y bio del perfil). */
+export const ACCOUNT_LIMITS = {
+	username: { min: 3, max: 30 },
+	email: { max: 320 },
+	clave: { min: 8 },
+	telefono: { min: 7, max: 20 },
+	bio: { max: 280 },
+	foto: { max: 500 },
+	nombre: { min: 1, max: 100 },
+	apellidos: { min: 1, max: 10 },
+	segundosNames: { max: 10 }
+} as const;
+
+/** Límites de los atributos libres del perfil (PUT /cuenta/atributos). */
+export const ATTRIBUTE_LIMITS = {
+	set: { max: 20 },
+	clave: { min: 1, max: 30 },
+	valor: { min: 1, max: 30 }
+} as const;
+
+/** Límites de los grupos (crear/editar: slug 3–30, nombre 1–80; bio y foto reusan ACCOUNT_LIMITS). */
+export const GROUP_LIMITS = {
+	slug: { min: 3, max: 30 },
+	nombre: { min: 1, max: 80 }
+} as const;
+
+/** Límites de las categorías del admin (slug 2–40, etiqueta 2–60). */
+export const CATEGORY_LIMITS = {
+	slug: { min: 2, max: 40 },
+	label: { min: 2, max: 60 }
+} as const;
+
+/** Límites de los reportes (motivo 1–200, detalle opcional de hasta 200). */
+export const REPORT_LIMITS = {
+	motivo: { min: 1, max: 200 },
+	detalle: { max: 200 }
+} as const;
+
+/** Límites de la búsqueda (texto q de hasta 80, q del admin de hasta 100, slugs de hasta 30). */
+export const SEARCH_LIMITS = {
+	q: { max: 80 },
+	qAdmin: { max: 100 },
+	slugCategoria: { max: 30 }
+} as const;
+
+/** Límite del motivo de moderación del admin (texto recortado a 200). */
+export const MODERATION_LIMITS = {
+	motivo: { max: 200 }
+} as const;
+
+/** Paginación de los listados (feed del mundo, cartelera de postas y admin). */
+export const PAGINATION_LIMITS = {
+	feed: { defecto: 20, maximo: 50 },
+	cartelera: { defecto: 100, maximo: 200 },
+	admin: { defecto: 20, maximo: 100 }
+} as const;

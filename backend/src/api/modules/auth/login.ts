@@ -5,7 +5,7 @@
 // MAIN OPERATION: login (+ loginAlias) are ready Hono apps.
 
 import * as v from 'valibot';
-import { ACCOUNT_LIMITS } from 'posta-shared';
+import { ACCOUNT_LIMITS } from '../../../contracts/index.ts';
 import { enforceOrigin, setSessionCookie, ipOf } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { openSession } from './common.ts';

@@ -7,7 +7,7 @@
 
 import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
-import { CreatePostInput } from 'posta-shared';
+import { CreatePostInput } from '../../../contracts/index.ts';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { createPostRow } from './common.ts';
