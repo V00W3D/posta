@@ -28,7 +28,10 @@ test('detalle inline POST-10', async ({ page }) => {
 	await expect(page.getByLabel('Detalle expandido de la posta')).toBeVisible();
 	await expect(page.getByRole('tab', { name: 'Respuestas' })).toHaveCount(0);
 	await expect(page.getByRole('tab', { name: 'Comentarios' })).toHaveCount(0);
-	await expect(page.getByRole('heading', { name: 'Estadísticas' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Comentarios' }).first()).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Métricas' }).first()).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Más' }).first()).toBeVisible();
+	expect(await page.getByRole('heading', { name: 'Estadísticas' }).count()).toBe(0);
 	await page.getByRole('button', { name: /Acciones de / }).first().click();
 	await expect(page.getByRole('menuitem', { name: 'Ver perfil' }).first()).toBeVisible();
 	await page.screenshot({ path: '/tmp/opencode/verifica/post10-redirect-inline.png', fullPage: false });

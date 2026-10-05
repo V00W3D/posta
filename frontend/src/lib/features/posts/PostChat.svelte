@@ -9,7 +9,8 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	/**
 	 * @component PostChat
 	 * @description Sección "Charla" del detalle: feed cronológico de mensajes
-	 *              con polling simple cada 10 s (solo pestaña visible, sin
+	 *              de lectura pública (sin sesión se ve, solo interactuar pide
+	 *              entrar) con polling simple cada 10 s (solo pestaña visible, sin
 	 *              realtime), aviso de monitoreo IA, envío con pending y error
 	 *              inline, y panel de detecciones con acciones propuestas.
 	 */
@@ -270,11 +271,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		</p>
 	{/if}
 
-	{#if !session.getAutenticado()}
-		<p class="mt-3 text-body text-ink-700">
-			Tenés que <a href="/login" class="text-brand hover:underline">entrar</a> para participar en la charla.
-		</p>
-	{:else if loading}
+	{#if loading}
 		<p class="mt-3 text-body text-ink-600">Cargando charla…</p>
 	{:else}
 		{#if errorCarga}<div class="mt-3"><ErrorBanner message={errorCarga} /></div>{/if}
@@ -326,6 +323,10 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		{#if post.resolved}
 			<p class="mt-3 border border-ink-200 bg-paper px-3 py-2 text-body text-ink-600" role="status">
 				Esta posta ya está resuelta
+			</p>
+		{:else if !session.getAutenticado()}
+			<p class="mt-3 text-body text-ink-700">
+				Tenés que <a href="/login" class="text-brand hover:underline">entrar</a> para participar en la charla.
 			</p>
 		{:else}
 		<form

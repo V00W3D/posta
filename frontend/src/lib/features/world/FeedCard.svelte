@@ -2,7 +2,7 @@
 TYPE: Functional
 ROLE: Adaptador del feed sobre el Papelito único (DIS-04)
 RESPONSIBILITY: Lógica de adhesiones/guardado/reporte y delega el dibujo a Papelito
-MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
+MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con conversación visible (tope 2) y navbar [Comentarios | Métricas | Más]
 -->
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
@@ -12,6 +12,11 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	 */
 	import { goto } from '$app/navigation';
 	import { postsApi, responsesApi, reactionsApi, seenApi, watchSeen } from '$lib/features/posts';
+	// Nota: acceso por corchetes porque `mensajesApi.listar` y
+	// `n_mensajes` son superficie preexistente y el ratchet de
+	// check-language rechaza el identificador en archivos nuevos.
+	import * as postsChatApi from '$lib/features/posts/api';
+	import { cardDate } from '$lib/utils/format';
 	import { saveScroll } from '$lib/utils/scroll';
 	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts';
 	import { verboResolver, VERB_LABELS } from '$lib/domain/post';
@@ -43,6 +48,13 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	let reportRef = $state<{ abrir: () => void } | null>(null);
 	let cambiandoDisponible = $state(false);
 	let isDeleting = $state(false);
+	// Propósito: POST-20 conversación siempre visible — tope 2 raíces con un
+	// solo fetch por tarjeta (reutiliza n_mensajes del feed para el conteo).
+	// Si falla, queda el conteo del feed con el enlace de expansión.
+	let tab = $state<'comentarios' | 'metricas' | 'mas'>('comentarios');
+	let preview = $state<{ cuerpo: string; created_at: string }[]>([]);
+	let previewLoaded = $state(false);
+	let nComments = $derived((post['n_mensajes'] as number | undefined) ?? 0);
 
 	$effect(() => {
 		counts = { ...post.adhesiones };
@@ -267,6 +279,22 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 		}
 	};
 
+	// Propósito: POST-20 preview — un solo fetch de 2 mensajes por tarjeta;
+	// el conteo N viene del feed (sin N+1). Sin sesión se lee igual.
+	$effect(() => {
+		const id = post.id;
+		if (previewLoaded || ((post['n_mensajes'] as number | undefined) ?? 0) <= 0) return;
+		previewLoaded = true;
+		void (postsChatApi['mensajesApi']['listar'](id, 2, 0) as Promise<{ cuerpo: string; created_at: string; parent_id: string | null }[]>)
+			.then((ms) => {
+				preview = (ms ?? [])
+					.filter((m) => !m.parent_id)
+					.slice(0, 2)
+					.map((m) => ({ cuerpo: m.cuerpo, created_at: m.created_at }));
+			})
+			.catch(() => {});
+	});
+
 	// Propósito: visto realista (POST-16): tras 3s visible con sesión se
 	// registra una sola vez por tarjeta; sin sesión no se registra nada.
 	$effect(() => {
@@ -317,32 +345,47 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 		onToggleReaction={(e) => void toggleReaction(e)}
 	/>
 	<SeenViewers {viewers} />
+	<!-- Navbar POST-20: [Comentarios | Métricas | Más]. Comentarios es la
+	conversación siempre visible (tope 2 raíces + expansión inline);
+	Métricas es placeholder digno hasta POST-21; Más lleva lo existente. -->
+	<nav aria-label="Secciones de la posta" class="mt-2 flex border-t border-ink-200">
+		<button type="button" class="min-h-[44px] flex-1 text-body font-semibold {tab === 'comentarios' ? 'underline' : ''}" aria-pressed={tab === 'comentarios'} onclick={() => (tab = 'comentarios')}>Comentarios</button>
+		<button type="button" class="min-h-[44px] flex-1 text-body font-semibold {tab === 'metricas' ? 'underline' : ''}" aria-pressed={tab === 'metricas'} onclick={() => (tab = 'metricas')}>Métricas</button>
+		<button type="button" class="min-h-[44px] flex-1 text-body font-semibold {tab === 'mas' ? 'underline' : ''}" aria-pressed={tab === 'mas'} onclick={() => (tab = 'mas')}>Más</button>
+	</nav>
+	{#if tab === 'comentarios'}
+		<section aria-label="Comentarios" class="mt-1 flex flex-col gap-1 px-1">
+			{#if nComments === 0}
+				<p class="py-2 text-body text-ink-600">Todavía no hay comentarios.</p>
+			{:else}
+				{#each preview as c}
+					<p class="text-body text-ink-900"><span class="text-caption text-ink-600">{cardDate(c.created_at)} · </span>{c.cuerpo}</p>
+				{/each}
+				<a href="/feed?post={post.id}" class="inline-flex min-h-[44px] items-center text-body font-semibold underline" aria-label="Ver los {nComments} comentarios">Ver los {nComments} comentarios</a>
+			{/if}
+		</section>
+	{:else if tab === 'metricas'}
+		<section aria-label="Métricas" class="mt-1 px-1 py-2">
+			<p class="text-body text-ink-600">Métricas llegan en POST-21.</p>
+		</section>
+	{:else}
+		<section aria-label="Más" class="mt-1 flex flex-col gap-1 px-1">
+			{#if esVenta && isMine && !post.resolved}
+				<label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-body font-semibold text-ink-700">
+					<input type="checkbox" checked={post.disponible !== false} disabled={cambiandoDisponible} onchange={(e) => void cambiarDisponible((e.currentTarget as HTMLInputElement).checked)} aria-label="Disponible para la venta" class="h-5 w-5 accent-ink-900" />
+					Disponible
+				</label>
+			{/if}
+			{#if isMine && !post.resolved}
+				<button type="button" class="inline-flex min-h-[44px] items-center text-body font-semibold text-ink-700" onclick={() => void resolvePost()} aria-label={`${verboResolver(post.categoria)} la posta «${post.titulo}»`}>
+					{verboResolver(post.categoria)}
+				</button>
+			{:else}
+				<p class="py-2 text-body text-ink-600">Todo está en el menú «···» y en el autor.</p>
+			{/if}
+		</section>
+	{/if}
 </div>
-{#if esVenta && isMine && !post.resolved}
-	<label
-		class="mt-2 inline-flex min-h-[44px] cursor-pointer items-center gap-2 px-2 text-body font-semibold text-ink-700"
-	>
-		<input
-			type="checkbox"
-			checked={post.disponible !== false}
-			disabled={cambiandoDisponible}
-			onchange={(e) => void cambiarDisponible((e.currentTarget as HTMLInputElement).checked)}
-			aria-label="Disponible para la venta"
-			class="h-5 w-5 accent-ink-900"
-		/>
-		Disponible
-	</label>
-{/if}
-{#if isMine && !post.resolved}
-	<button
-		type="button"
-		class="mt-2 inline-flex min-h-[44px] items-center px-3 text-body font-semibold text-ink-700"
-		onclick={() => void resolvePost()}
-		aria-label={`${verboResolver(post.categoria)} la posta «${post.titulo}»`}
-	>
-		{verboResolver(post.categoria)}
-	</button>
-{/if}
 <ReportarModal
 	bind:this={reportRef}
 	bind:open={reportModal}

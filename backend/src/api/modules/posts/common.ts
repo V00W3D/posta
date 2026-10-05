@@ -1690,10 +1690,11 @@ const postAuthorOf = async (id: string): Promise<string | null> => {
 }
 
 // Chat: lista paginada (más nuevos al final; limit/offset cargan hacia atrás).
-// Bloqueado con el autor → 404 sin oráculo. Los mensajes son públicos para
-// quien ve la posta.
+// Misma guarda que el detalle público: invisible o bloqueado con el autor →
+// 404 sin oráculo (anónimo solo ve postas públicas). Los mensajes son
+// públicos para quien ve la posta.
 /**
- * Chat de la posta paginado (más nuevos al final; bloqueado con el autor → 404).
+ * Chat de la posta paginado (más nuevos al final; bloqueado o invisible → 404).
  * @param id Posta.
  * @param userId Visor o null.
  * @param page Límite y offset.
@@ -1706,9 +1707,20 @@ export const listMessageRows = async (
 	userId: string | null = null,
 	page: { limit?: number; offset?: number } = {}
 ): Promise<{ mensajes: Record<string, unknown>[]; total: number }> => {
-	await requireVisiblePost(id);
+	const r = await postDetailById(id);
+	if (!r) throw new HTTPException(404, { message: 'No encontrado' });
+	const { canSee } = await import('../../visibility.ts');
+	const visor = await viewerOf(userId);
+	const ok = await canSee(visor, {
+		authorId: (r as unknown as Record<string, string>).author_id,
+		visibilidad: ((r as unknown as Record<string, string>).visibilidad as string) ?? 'publica',
+		grupoId: ((r as unknown as Record<string, string>).grupo_id as string) ?? null,
+		autorVisibilidad: ((r as unknown as Record<string, string>).autor_visibilidad as string) ?? 'publico',
+		grupoVisibilidad: ((r as unknown as Record<string, string>).grupo_visibilidad as string) ?? 'publico'
+	});
+	if (!ok) throw new HTTPException(404, { message: 'No encontrado' });
 	if (userId) {
-		const autor = await postAuthorOf(id);
+		const autor = (r as unknown as Record<string, string>).author_id;
 		if (autor && autor !== userId) {
 			const { blockedBetween } = await import('../../../api/modules/social/index.ts');
 			if (await blockedBetween(userId, autor)) throw new HTTPException(404, { message: 'No encontrado' });

@@ -14,7 +14,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 	import { session } from '$lib/stores/session.svelte';
 	import { MESSAGE_LIMITS, type PostMessage } from '$lib/domain/post';
 	import { visualDepth } from '$lib/features/posts/thread';
-	import { safeFormatDate } from '$lib/utils/format';
+	import { cardDate } from '$lib/utils/format';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 
 	type Props = {
@@ -91,7 +91,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 			: 'bg-paper-raised text-ink-900'}"
 	>
 		<p class="text-caption opacity-70">
-			{etiqueta} · {safeFormatDate(m.created_at)}{m.editado ? ' · editado' : ''}{m.pendiente
+			{etiqueta} · {cardDate(m.created_at)}{m.editado ? ' · editado' : ''}{m.pendiente
 				? ' · enviando…'
 				: ''}{replyTo ? ` · responde a ${replyTo}` : ''}
 		</p>
