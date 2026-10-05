@@ -205,7 +205,7 @@ export const normalizarEstilo = (raw: unknown): PostStyle => {
 }
 
 /** Tipos de adhesión y tabla categoría→verbos: fuente única en posta-shared. */
-export { VERB_LABELS, isCategoryVerb, verbsOf, VERBS_BY_PROPERTY, verbsOfProperties, verbsOfProperty } from 'posta-shared';
+export { VERB_LABELS, isCategoryVerb, verbsOf } from 'posta-shared';
 
 /** Verbos vigentes de un post: unión de sus propiedades; fallback legacy a su categoría. */
 export const verbsForPost = (post: { categoria: string; propiedades?: string[] }): readonly string[] => {
