@@ -112,6 +112,23 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	);
 	let screenReaderDate = $derived(safeFullDate(post.created_at));
 	let detalleUrl = $derived(`/postas/${post.id}`);
+	// Propósito: el lugar no se duplica ni en la fila del autor ni como dato
+	// clave cuando ya va en los renglones etiquetados (PROP-09).
+	// Si falla, se muestra igual que antes.
+	let showKeyDetail = $derived(
+		activeKeyDetail && activeKeyDetail.kind !== 'nada' && size !== 'mini'
+			? activeKeyDetail.kind === 'lugar' && visibleRows.some((r) => r.label === 'Lugar')
+				? null
+				: activeKeyDetail
+			: null
+	);
+	let placeInAuthor = $derived(
+		post.lugar ?? post.author_vive_en
+			? activeKeyDetail?.kind === 'lugar'
+				? null
+				: (post.lugar ?? post.author_vive_en)
+			: null
+	);
 
 	// Propósito: ítems del menú «…» con icono (D-33); copiar enlace siempre.
 	// Qué falla si: sin portapapeles (fallback en el helper). Efecto: toast.
@@ -214,8 +231,8 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 						{/if}
 					{/if}
 				</div>
-				{#if activeKeyDetail && activeKeyDetail.kind !== 'nada' && size !== 'mini'}
-					<p class="cd-clave" data-kind={activeKeyDetail.kind}>{activeKeyDetail.text}</p>
+				{#if showKeyDetail}
+					<p class="cd-clave" data-kind={showKeyDetail.kind}>{showKeyDetail.kind === 'lugar' ? `Lugar: ${showKeyDetail.text}` : showKeyDetail.text}</p>
 				{/if}
 			</div>
 			{#if size !== 'mini'}
@@ -223,7 +240,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 				<div class="fila-abajo">
 					<button type="button" class="bi-autor" onclick={(e) => { parar(e); onAuthor?.(); }} aria-label={`Ver perfil de ${post.author_username}`}>
 						<span class="bi-avatar" aria-hidden="true">{(post.author_username ?? '?').slice(0, 1).toUpperCase()}</span>
-						<span title={screenReaderDate ?? undefined}>@{post.author_username} · {timeAgo(post.created_at)}{#if screenReaderDate}<span class="sr-only"> ({screenReaderDate})</span>{/if}{post.lugar ?? post.author_vive_en ? ` · ${post.lugar ?? post.author_vive_en}` : ''}</span>
+						<span title={screenReaderDate ?? undefined}>@{post.author_username} · {timeAgo(post.created_at)}{#if screenReaderDate}<span class="sr-only"> ({screenReaderDate})</span>{/if}{placeInAuthor ? ` · ${placeInAuthor}` : ''}</span>
 					</button>
 					{#key myResponses.join(',')}
 					<Menu

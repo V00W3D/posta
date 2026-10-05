@@ -17856,16 +17856,15 @@ tipo: cliente
 alcance: TFI
 horas: 0.5
 depende_de: [PROP-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
-done:
-cierre:
+doing: 2026-10-05
+done: 2026-10-05
+cierre: "Lugar etiquetado y único (screenshot + conteo 1); check+language OK."
 commit:
 ci_verde:
-no_verificado:
 ---
 
 # PROP-09 — Renglones con etiqueta y sin duplicar
