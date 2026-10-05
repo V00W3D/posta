@@ -18766,11 +18766,15 @@ tipo: cliente
 alcance: TFI
 horas: 2
 depende_de: [POST-11]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
 doing: 2026-10-05
+done: 2026-10-05
+cierre: "Región sin título (hideTitle) + ganchos data-*; 0 reacciones; e2e + screenshots. Hilos → POST-14."
+commit:
+ci_verde:
 done:
 cierre:
 commit:
