@@ -19399,11 +19399,15 @@ tipo: cliente
 alcance: TFI
 horas: 2
 depende_de: [POST-17]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
 doing: 2026-10-05
+done: 2026-10-05
+cierre: "Botón Plus adentro abajo-izquierda; hold 400ms + modal; e2e + screenshots; post15 verde."
+commit:
+ci_verde:
 done:
 cierre:
 commit:
@@ -19438,11 +19442,11 @@ tipo: cliente
 alcance: TFI
 horas: 3
 depende_de: [POST-18, POST-14]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:
