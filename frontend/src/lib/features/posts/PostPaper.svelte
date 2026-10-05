@@ -38,7 +38,6 @@
 		position: relative;
 		background: var(--color-paper-raised);
 		border: 1px solid var(--color-ink-300);
-		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-sm);
 		transition:
 			translate var(--duration-base) var(--ease-out),
