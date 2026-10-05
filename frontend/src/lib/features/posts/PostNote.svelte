@@ -1,7 +1,7 @@
 <!--
 TYPE: Functional
 ROLE: Tarjeta formal única de posta en feed, guardados, perfil, grupo y detalle
-RESPONSIBILITY: Tarjeta monocroma con cabecera formal autor-fecha y fila de iconos por propiedad
+RESPONSIBILITY: Tarjeta monocroma con cabecera formal autor-fecha e iconos por propiedad en cabecera
 MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto compacta y acciones
 -->
 <script lang="ts">
@@ -85,8 +85,8 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		onOpen
 	}: Props = $props();
 
-	// Propósito: fila de iconos puros bajo el título (UI-52); la
-	// tarjeta es monocroma, sin color por propiedad ni categoría legacy.
+	// Propósito: iconos puros en la cabecera superior derecha (UI-57),
+	// junto al «···»; la tarjeta es monocroma, sin color por propiedad.
 	// Si falla, se usa un solo icono sin romper la tarjeta.
 	let propiedad = $derived(propertyOfPost(post));
 	// Propósito: iconografía pura (UI-52): una fila con un icono por
@@ -189,6 +189,9 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 					<span class="cabecera-usuario">@{post.author_username}{placeInAuthor ? ` · ${placeInAuthor}` : ''}</span>
 				</button>
 				<span class="ad-estado">
+					{#if size !== 'mini'}
+						<p class="cc-propiedades">{#each propiedades as p (p)}<span class="cc-prop" title={propertyLabel(p)}><Icon name={iconForProperty(p)} tamano={20} etiqueta={propertyLabel(p)} /></span>{/each}</p>
+					{/if}
 					{#if sello}
 						<span class="sello dis07-sello">{sello}</span>
 					{/if}
@@ -221,7 +224,6 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 						{post.titulo}
 					</a>
 					{#if size !== 'mini'}
-						<p class="cc-propiedades">{#each propiedades as p (p)}<span class="cc-prop" title={propertyLabel(p)}><Icon name={iconForProperty(p)} etiqueta={propertyLabel(p)} /></span>{/each}</p>
 						<p class="cc-cuerpo">{post.cuerpo}</p>
 						{#each visibleRows as r}
 							<p class="cc-renglon"><span class="cc-etiqueta">{r.label}</span> <span class="cc-valor">{r.value}</span></p>
@@ -350,14 +352,17 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		gap: 0.5rem;
 		min-width: 0;
 	}
-	/* Fila de iconos puros por propiedad (UI-52): sin texto visible,
-	 * envuelve sin romper la tarjeta; el nombre va en etiqueta/title. */
+	/* Fila de iconos puros por propiedad (UI-52, UI-57 en cabecera
+	 * superior derecha junto al «···»): sin texto visible, en línea,
+	 * sin romper la tarjeta; el nombre va en etiqueta/title. */
 	.cc-propiedades {
 		display: flex;
-		flex-wrap: wrap;
+		flex: none;
+		flex-wrap: nowrap;
 		align-items: center;
 		gap: 0.35rem;
-		margin: 0.25rem 0 0;
+		margin: 0;
+		min-width: 0;
 		color: var(--color-ink-600);
 	}
 	.cc-prop {
@@ -424,8 +429,9 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		-webkit-box-orient: vertical;
 		overflow: hidden;
 		overflow-wrap: anywhere;
-		font-size: var(--font-display-sm);
-		font-weight: 700;
+		font-size: var(--text-display);
+		font-weight: 800;
+		line-height: 1.15;
 	}
 	.cc-cuerpo {
 		display: -webkit-box;
