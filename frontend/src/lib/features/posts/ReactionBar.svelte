@@ -193,7 +193,7 @@ MAIN OPERATION: Abre popup/modal y delega el toggle de cada emoji al padre
 		padding: 0.3rem;
 		border: 1px solid var(--color-ink-300);
 		background: var(--color-paper-raised);
-		box-shadow: 0 -2px 8px rgb(0 0 0 / 0.12);
+		box-shadow: var(--shadow-md);
 	}
 	.opcion {
 		display: inline-flex;
