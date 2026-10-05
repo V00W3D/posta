@@ -474,14 +474,21 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	}
 	.cc-texto {
 		min-width: 0;
-		flex: 1;
+		max-width: 100%;
+		flex: 1 1 0;
 		overflow-wrap: anywhere;
 	}
+	/* Título a 2 líneas sin desborde (UI-57): el clamp legacy
+	 * (-webkit-line-clamp) desborda el "…" 8px en cajas angostas
+	 * porque la última línea queda exacta; bloque + altura máxima
+	 * de 2 líneas recorta igual sin scroll horizontal. */
 	.cc-titulo {
-		display: -webkit-box;
-		-webkit-line-clamp: 2;
-		-webkit-box-orient: vertical;
+		display: block;
 		overflow: hidden;
+		min-width: 0;
+		max-width: 100%;
+		max-height: 3.45rem;
+		max-height: 2lh;
 		overflow-wrap: anywhere;
 		font-size: var(--text-display);
 		font-weight: 800;
