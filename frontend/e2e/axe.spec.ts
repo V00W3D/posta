@@ -91,8 +91,9 @@ for (const viewport of AXE_VIEWPORTS) {
 		}, api);
 		expect(creada.status, `crear posta para axe: ${creada.text}`).toBe(201);
 		const id = (JSON.parse(creada.text) as { id: string }).id;
-		await openAt(page, viewport, `/postas/${id}`);
-		await auditPage(page, `${viewport.name} /postas/${id}`);
+		// POST-10: el detalle vive inline en /feed?post= (se audita expandido).
+		await openAt(page, viewport, `/feed?post=${id}`);
+		await auditPage(page, `${viewport.name} /feed?post=${id}`);
 		/** UI-20/UI-22 con la misma sesión: bandeja y guardados sin graves. */
 		await openAt(page, viewport, '/mensajes');
 		await auditPage(page, `${viewport.name} /mensajes`);

@@ -112,13 +112,13 @@ MAIN OPERATION: Envuelve PostForm (crear o editar) y redirige al detalle ante é
 				.catch(() => false);
 			if (!ok) return;
 		}
-		if (mode === 'editar' && initial) await goto(`/postas/${initial.id}`);
+		if (mode === 'editar' && initial) await goto(`/feed?post=${initial.id}`);
 		else await goto('/feed');
 	}
 
-	// Propósito: éxito cae al detalle con toast (createAction ya avisó).
+	// Propósito: éxito cae al inline del feed con toast (createAction ya avisó).
 	const alExito = async (p: Post) => {
-		await goto(`/postas/${p.id}`);
+		await goto(`/feed?post=${p.id}`);
 	}
 
 	const pedirBorrador = () => {

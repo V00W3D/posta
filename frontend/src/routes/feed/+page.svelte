@@ -22,6 +22,7 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	import { toast } from '$lib/stores/toast.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import TiendaCard from '$lib/features/world/StoreCard.svelte';
+	import PostExpandido from './PostExpandido.svelte';
 	import PostForm from '$lib/features/posts/PostForm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Menu from '$lib/design-system/primitives/Menu.svelte';
@@ -64,6 +65,8 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	let esTienda = $derived(fq.prop === TIENDA_PROP);
 	let nFiltros = $derived(contarFiltros(fq));
 	let hayFiltros = $derived(nFiltros > 0);
+	// Propósito: clave del último filtro que disparó carga (ver $effect de carga).
+	let filterKey = $state('');
 
 	// Propósito: toggle de propiedad desde el menú (elegir la activa vuelve a Todas).
 	const elegirProp = (slug: string | null): void => {
@@ -72,10 +75,12 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	};
 
 	$effect(() => {
-		void fq.prop;
-		void fq.q;
-		void fq.orden;
-		void fq.origen;
+		// Propósito: recarga solo cuando cambian los filtros/orden reales;
+		// ?post= (expandir/colapsar inline, POST-10) no recarga la lista
+		// ni toca el scroll (antes recargaba por identidad nueva del objeto).
+		const key = `${fq.prop}|${fq.q}|${fq.orden}|${fq.origen}`;
+		if (key === filterKey) return;
+		filterKey = key;
 		void cargarFeed(true);
 	});
 
@@ -179,9 +184,42 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 		formAbierto = true;
 	}
 
+	// Propósito: ?post= expande ese post inline en su tarjeta (POST-10);
+	// sin ?post= no hay expansión. El scroll se conserva: expandir y
+	// colapsar no navegan ni recargan la lista; al colapsar se vuelve
+	// al punto previo a expandir.
+	let postExpandido = $derived(page.url.searchParams.get('post'));
+	let yPrevio = $state<number | null>(null);
+
+	// Propósito: expande inline en el lugar (POST-10): setea ?post= sin
+	// perder el scroll ni recargar el feed.
+	const expandir = (id: string) => {
+		if (postExpandido == null) yPrevio = window.scrollY;
+		void goto(buildFeedQuery(page.url.searchParams, { post: id }), { replaceState: false, noScroll: true });
+	}
+
+	// Propósito: colapsa volviendo a quitar ?post= y restaura el punto
+	// previo a expandir (o conserva el actual si se entró por enlace).
+	const colapsar = () => {
+		const y = yPrevio;
+		yPrevio = null;
+		void goto(buildFeedQuery(page.url.searchParams, { post: undefined }), { replaceState: false, noScroll: true }).then(() => {
+			if (y !== null) requestAnimationFrame(() => window.scrollTo(0, y));
+		});
+	}
+
+	// Propósito: con ?post= al cargar o al expandir, lleva la vista a la
+	// tarjeta expandida sin recargar la lista.
+	$effect(() => {
+		const id = postExpandido;
+		if (!id || loading) return;
+		tick().then(() => {
+			document.querySelector(`[data-post-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'start' });
+		});
+	});
+
 	const irDetalle = (id: string) => {
-		saveScroll(sessionStorage, window.scrollY);
-		void goto(`/postas/${id}`);
+		expandir(id);
 	}
 
 	const seguirCaja = async (username: string) => {
@@ -339,15 +377,28 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 						{#if esTienda}
 							<div class="tienda-grid">
 								{#each feed as p (p.id)}
-									<TiendaCard post={p} />
+									<div data-post-id={p.id}>
+										<TiendaCard post={p} />
+										{#if postExpandido === p.id}
+											<PostExpandido postId={p.id} onClose={colapsar} onChange={() => cargarFeed(true)} />
+										{/if}
+									</div>
 								{/each}
 							</div>
 						{:else}
+						{#if postExpandido && !feed.some((p) => p.id === postExpandido)}
+							<div class="mb-4" data-post-id={postExpandido}>
+								<PostExpandido postId={postExpandido} onClose={colapsar} onChange={() => cargarFeed(true)} />
+							</div>
+						{/if}
 						<div class="tablon">
 							{#each feed as p, i (p.id)}
-								<article class="tablon-item">
+								<article class="tablon-item" data-post-id={p.id}>
 									<button type="button" class="sr-only whitespace-normal break-all" onclick={() => irDetalle(p.id)}>Abrir el post «{p.titulo}»</button>
 									<FeedCard post={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} />
+									{#if postExpandido === p.id}
+										<PostExpandido postId={p.id} onClose={colapsar} onChange={() => cargarFeed(true)} />
+									{/if}
 								</article>
 								{#if i === 4 && sugeridas.length}
 									<aside class="tablon-item sugerencias-movil" aria-label="Cuentas para seguir">

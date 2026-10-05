@@ -30,8 +30,12 @@ test('matriz papelito', async ({ page }) => {
 	await page.screenshot({ path: '/tmp/opencode/verifica/v2-matriz-feed.png', fullPage: false });
 	const primero = await page.locator('article a.cc-titulo').first().getAttribute('href');
 	expect(primero, 'hay postas').toBeTruthy();
+	// POST-10: el href canónico redirige al inline del feed.
 	await page.goto(`http://127.0.0.1:11420${primero}`, { waitUntil: 'domcontentloaded' });
+	await page.waitForURL('**/feed*post=*', { timeout: 10_000 });
 	await page.waitForTimeout(2000);
+	expect(page.url()).toContain('/feed?post=');
+	await expect(page.getByLabel('Detalle expandido de la posta')).toBeVisible();
 	await page.screenshot({ path: '/tmp/opencode/verifica/v2-matriz-detalle.png', fullPage: false });
 	// Mini en la vista previa del editor (con sesión por API).
 	const api = process.env['E2E_API_URL'] ?? 'http://127.0.0.1:18081';

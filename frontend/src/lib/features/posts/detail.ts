@@ -13,9 +13,9 @@ export const moreFromAuthor = (todas: Post[], actual: Post): Post[] => {
 		.slice(0, 3);
 }
 
-/** Destino de login para una acción sin sesión desde el detalle. */
+/** Destino de login para una acción sin sesión desde el detalle inline. */
 export const loginRedirect = (id: string): string => {
-	return `/login?redirect=${encodeURIComponent(`/postas/${id}`)}`;
+	return `/login?redirect=${encodeURIComponent(`/feed?post=${id}`)}`;
 }
 
 /** Filas de la sección Adhesiones (UI-43): verbos de las propiedades, fallback a categoría. */

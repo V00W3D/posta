@@ -47,7 +47,7 @@ export const agruparAvisos = (items: Notificacion[], ahora: number = Date.now())
 
 /** Destino del aviso al tocarlo. */
 export const destinoAviso = (n: Notificacion): string => {
-	if (n.objeto_tipo === 'posta' && n.objeto_id) return `/postas/${n.objeto_id}`;
+	if (n.objeto_tipo === 'posta' && n.objeto_id) return `/feed?post=${n.objeto_id}`;
 	if (n.objeto_tipo === 'grupo' && n.objeto_id) return `/grupo/${n.objeto_id}`;
 	return '/feed';
 }

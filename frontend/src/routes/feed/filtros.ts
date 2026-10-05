@@ -63,6 +63,7 @@ export const buildFeedQuery = (
 		orden: string | undefined;
 		origen: string | undefined;
 		publicar: string | undefined;
+		post: string | undefined;
 	}>
 ): string => {
 	const query = new URLSearchParams(base.toString());

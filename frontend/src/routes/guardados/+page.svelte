@@ -250,7 +250,7 @@
 								<ul class="mt-2 flex flex-col gap-2">
 									{#each pronto as p (p.id)}
 										<li>
-											<a href="/postas/{p.id}" class="block min-h-[44px] rounded-none border border-ink-200 px-3 py-2 text-body font-semibold text-ink-800 hover:text-brand">
+											<a href="/feed?post={p.id}" class="block min-h-[44px] rounded-none border border-ink-200 px-3 py-2 text-body font-semibold text-ink-800 hover:text-brand">
 												{p.titulo}
 											</a>
 										</li>

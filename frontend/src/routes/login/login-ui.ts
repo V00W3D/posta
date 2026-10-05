@@ -24,6 +24,7 @@ export const nameDestino = (redirect: string | null): string | null => {
 		return quien ? `el perfil de ${quien}` : null;
 	}
 	if (base.startsWith('/postas/')) return 'la posta que pediste';
+	if (redirect.includes('post=')) return 'la posta que pediste';
 	if (base.startsWith('/grupos/')) return 'el grupo que pediste';
 	return 'la página que pediste';
 }

@@ -38,21 +38,33 @@ test('feed UI-07', async ({ page }) => {
 	await page.waitForTimeout(1500);
 	const y = await page.evaluate(() => window.scrollY);
 	expect(y, 'scroll al inicio').toBeLessThan(100);
-	// CA-03: detalle y volver conserva scroll (clic en tarjeta visible).
+	// CA-03 POST-10: expandir inline y colapsar sin navegar, scroll conservado.
 	await page.mouse.wheel(0, 1200);
 	await page.waitForTimeout(800);
-	const visible = page.locator('article').filter({ has: page.getByRole('link') });
+	const visible = page.locator('article.tablon-item');
 	const n = await visible.count();
+	expect(n, 'hay tarjetas').toBeGreaterThan(0);
 	const objetivo = visible.nth(Math.min(2, n - 1));
 	await objetivo.scrollIntoViewIfNeeded();
 	await page.waitForTimeout(400);
 	const yAntes = await page.evaluate(() => window.scrollY);
-	await objetivo.getByRole('link').first().click({ force: true });
-	await page.waitForURL('**/postas/**', { timeout: 10_000 });
-	await page.goBack();
-	await page.waitForTimeout(2000);
+	// POST-10: "Abrir el post" expande inline (vía teclado: el botón es
+	// solo-lectura-en-pantalla; el clic de mouse lo intercepta la tarjeta).
+	const abrir = objetivo.getByRole('button', { name: /Abrir el post/ });
+	await abrir.focus();
+	await page.keyboard.press('Enter');
+	await page.waitForURL('**/feed*post=*', { timeout: 10_000 });
+	await expect(page.getByLabel('Detalle expandido de la posta')).toBeVisible();
+	await page.screenshot({ path: '/tmp/opencode/verifica/post10-expandida.png', fullPage: false });
+	const yExpandida = await page.evaluate(() => window.scrollY);
+	// Colapsar vuelve a quitar ?post= sin navegar a otra ruta.
+	await page.getByRole('button', { name: 'Colapsar' }).click();
+	await page.waitForTimeout(800);
+	expect(page.url()).toContain('/feed');
+	expect(page.url()).not.toContain('post=');
+	expect(await page.getByLabel('Detalle expandido de la posta').count()).toBe(0);
 	const yDespues = await page.evaluate(() => window.scrollY);
-	expect(Math.abs(yDespues - yAntes), `scroll conservado (${yAntes}→${yDespues})`).toBeLessThan(120);
+	expect(Math.abs(yDespues - yAntes), `scroll conservado (${yAntes}→${yExpandida}→${yDespues})`).toBeLessThan(240);
 	// CA-06: sin scroll horizontal a 320.
 	await page.setViewportSize({ width: 320, height: 700 });
 	await page.waitForTimeout(800);
