@@ -19442,11 +19442,15 @@ tipo: cliente
 alcance: TFI
 horas: 3
 depende_de: [POST-18, POST-14]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
 doing: 2026-10-05
+done: 2026-10-05
+cierre: "Conversación inline (tope 2 + ver más) + navbar triple; fuera Estadísticas; GET mensajes público; e2e post20 + screenshots."
+commit:
+ci_verde:
 done:
 cierre:
 commit:
@@ -19481,11 +19485,11 @@ tipo: cliente
 alcance: TFI
 horas: 3
 depende_de: [POST-20]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:
