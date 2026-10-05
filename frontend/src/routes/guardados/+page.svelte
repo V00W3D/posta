@@ -93,7 +93,7 @@
 		quitadas = [...quitadas.filter((q) => q.post.id !== p.id), { post: p, indice, timer }];
 	}
 
-	// Propósito: Quitar visible de cada papelito; desguarda en el servidor
+	// Propósito: Quitar visible de cada posta; desguarda en el servidor
 	// y registra la ventana de Deshacer.
 	const quitar = async (p: Post) => {
 		try {
@@ -201,7 +201,7 @@
 					error={null}
 					vacio={true}
 					titleVacio="Todavía no guardaste nada"
-					textVacio="Guardá papelitos para encontrarlos después."
+					textVacio="Guardá postas para encontrarlas después."
 					ilustracion="marcador"
 					etiquetaActionVacio="Iniciar sesión"
 					onactionVacio={() => goto('/login')}
@@ -214,19 +214,19 @@
 					error={listError ?? null}
 					vacio={visibles.length === 0}
 					titleVacio="Todavía no guardaste nada"
-					textVacio="Guardá papelitos para encontrarlos después."
+					textVacio="Guardá postas para encontrarlas después."
 					ilustracion="marcador"
 					etiquetaActionVacio="Ir al feed"
 					onreintentar={() => cargar(true)}
 					onactionVacio={() => goto('/feed')}
 				>
 					<div class="flex flex-col gap-4 lg:flex-row lg:items-start">
-						<!-- CC: rejilla de papelitos, 2 columnas -->
+						<!-- CC: rejilla de postas, 2 columnas -->
 						<div class="grid min-w-0 flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
 							{#each visibles as p (p.id)}
 								{#if esGris(p)}
-									<div class="rounded-none border-2 border-ink-300 bg-ink-100 p-4" aria-label="Papelito no disponible">
-										<p class="text-body font-semibold text-ink-500">Este papelito ya no está</p>
+									<div class="rounded-none border-2 border-ink-300 bg-ink-100 p-4" aria-label="Posta no disponible">
+										<p class="text-body font-semibold text-ink-500">Esta posta ya no está</p>
 										<Button variant="ghost" onclick={() => void quitar(p)}>
 											<Icon name="BookmarkX" /> Quitar
 										</Button>

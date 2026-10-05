@@ -75,7 +75,7 @@ test('POST-20: comentarios visibles + navbar sin Estadísticas', async ({ page }
 	// Lectura de mensajes exige sesión en el backend: se entra como vecino.
 	await entrar(page, 'e2e_vecino');
 	await openAt(page, { width: 1366, height: 900 }, '/feed?q=POSTVEINTE');
-	const card = page.locator('article.tablon-item, article', { hasText: 'POSTVEINTE' }).first();
+	const card = page.locator('article.muro-item, article', { hasText: 'POSTVEINTE' }).first();
 	await expect(card).toBeVisible({ timeout: 10_000 });
 	// 1) Tarjeta muestra comentarios sin expandir (tope 2 + enlace con N).
 	await expect(card.getByText('Comentario raíz uno POSTVEINTE')).toBeVisible({ timeout: 10_000 });

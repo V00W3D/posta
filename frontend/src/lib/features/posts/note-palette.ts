@@ -1,6 +1,6 @@
 /**
  * @module papel
- * @description Geometría y tinta deterministas de los papelitos: clip-path
+ * @description Geometría y tinta deterministas de los postas: clip-path
  *              poligonal por borde (spikes/waves/torn) y fondo pastel con
  *              variación de tono por id. Puro y testeable.
  */
@@ -33,8 +33,8 @@ export const aleatorio = (seed: number): () => number => {
  * frecuencia crecen con la intensidad (1–3); `torn` mete jitter con el
  * PRNG semillado por id, así cada posta es única pero estable.
  */
-/** Símbolo exportado `clipPapel`. */
-export const clipPapel = (borde: string, intensidad: number, id: string): string | null => {
+/** Símbolo exportado `clipFondo`. */
+export const clipFondo = (borde: string, intensidad: number, id: string): string | null => {
 	if (borde === 'recto') return null;
 	const n = 6 + intensidad * 4;
 	const amp = intensidad * 2.2;
@@ -90,30 +90,30 @@ export const tintaAuto = (textura: string): string => {
 	return 'marfil';
 }
 
-/** Papel por categoría: color de papel + sujetador (pin o cinta).
+/** Fondo por categoría: color de fondo + acento.
  *  Fuente única: los slugs canónicos son los 7 del catálogo del backend
  *  (GET /categorias, seed `categorias`); `papel.cssVariables()` genera las
  *  variables `--color-papel-*` / `--color-cinta-*` de app.css, así que no
  *  hay dos copias de hex. Los alias viejos (`ventas`, `perdidos`, …)
  *  existen solo por compatibilidad con datos ya guardados. */
-/** Un par papel/cinta del catálogo (DIS-01). */
-export type ParPapel = {
-	papel: string;
-	cinta: string;
+/** Un par fondo/acento del catálogo (DIS-01). */
+export type ParFondo = {
+	fondo: string;
+	acento: string;
 	icono: string;
 }
 /** Los 7 pares del catálogo (DIS-01), en orden de `sort_order` del seed.
  *  Fuente única: app.css los espeja y `accent_hex` del seed coincide
  *  con la cinta. La categoría legacy solo vive en el wire; la UI visible
  *  usa propiedades (PROPERTY_PAPERS) desde D-34. */
-export const PAPELES_CATALOGO: Record<string, ParPapel> = {
-	venta_oferta: { papel: '#f3e3a9', cinta: '#a8681f', icono: 'tag' },
-	objetos_perdidos: { papel: '#d5e6ee', cinta: '#3f7390', icono: 'search' },
-	alerta_reporte: { papel: '#f1d3c8', cinta: '#9a3a26', icono: 'triangle-alert' },
-	ayuda_mutua: { papel: '#ddebdd', cinta: '#4e6b43', icono: 'hand-heart' },
-	propuesta: { papel: '#e6dff0', cinta: '#5f4a7d', icono: 'lightbulb' },
-	servicio: { papel: '#d8e8e4', cinta: '#2f6e68', icono: 'wrench' },
-	lugares: { papel: '#eedfc3', cinta: '#7a5f12', icono: 'map-pin' }
+export const FONDOS_CATALOGO: Record<string, ParFondo> = {
+	venta_oferta: { fondo: '#f3e3a9', acento: '#a8681f', icono: 'tag' },
+	objetos_perdidos: { fondo: '#d5e6ee', acento: '#3f7390', icono: 'search' },
+	alerta_reporte: { fondo: '#f1d3c8', acento: '#9a3a26', icono: 'triangle-alert' },
+	ayuda_mutua: { fondo: '#ddebdd', acento: '#4e6b43', icono: 'hand-heart' },
+	propuesta: { fondo: '#e6dff0', acento: '#5f4a7d', icono: 'lightbulb' },
+	servicio: { fondo: '#d8e8e4', acento: '#2f6e68', icono: 'wrench' },
+	lugares: { fondo: '#eedfc3', acento: '#7a5f12', icono: 'map-pin' }
 };
 /** Alias de slugs viejos → slug canónico (datos ya guardados). */
 const ALIAS_CATEGORIA: Record<string, string> = {
@@ -134,16 +134,16 @@ const ALIAS_CATEGORIA: Record<string, string> = {
 	avisos: 'lugares',
 	aviso: 'lugares'
 };
-/** Resuelve el papel de una categoría (tinta + color de cinta/pin). Clave
- *  desconocida → marfil con cinta de venta (visible pero sobria).
+/** Resuelve el fondo de una categoría (tinta + acento). Clave
+ *  desconocida → marfil con acento de venta (visible pero sobria).
  *  Uso interno/compatibilidad: la UI visible usa `PROPERTY_PAPERS`. */
-export const papelDeCategoria = (category: string): { tinta: string; cinta: string } => {
-	const canonico = PAPELES_CATALOGO[category] ? category : (ALIAS_CATEGORIA[category] ?? null);
-	if (canonico && PAPELES_CATALOGO[canonico]) {
-		const v = PAPELES_CATALOGO[canonico]!;
-		return { tinta: v.papel, cinta: v.cinta };
+export const fondoDeCategoria = (category: string): { tinta: string; acento: string } => {
+	const canonico = FONDOS_CATALOGO[category] ? category : (ALIAS_CATEGORIA[category] ?? null);
+	if (canonico && FONDOS_CATALOGO[canonico]) {
+		const v = FONDOS_CATALOGO[canonico]!;
+		return { tinta: v.fondo, acento: v.acento };
 	}
-	return { tinta: TINTA_BASE['marfil']!, cinta: '#a8681f' };
+	return { tinta: TINTA_BASE['marfil']!, acento: '#a8681f' };
 }
 
 /** Mapeo legacy slug → propiedad (espejo de PROPERTY_BY_SLUG del dominio,
@@ -158,14 +158,14 @@ const LEGACY_SLUG_TO_PROPERTY: Record<string, string> = {
 	'lugares': 'aviso'
 };
 
-/** Papel por propiedad visible (D-34): la cinta hereda el color de la
+/** Fondo por propiedad visible (D-34): el acento hereda el color de la
  *  categoría legacy equivalente (mercado→venta, ayuda→ayuda_mutua,
  *  aviso→alerta_reporte, diálogo→propuesta). */
-export const PROPERTY_PAPERS: Record<string, { tinta: string; cinta: string }> = {
-	'mercado': { tinta: '#f3e3a9', cinta: '#a8681f' },
-	'ayuda': { tinta: '#ddebdd', cinta: '#4e6b43' },
-	'aviso': { tinta: '#f1d3c8', cinta: '#9a3a26' },
-	'dialogo': { tinta: '#e6dff0', cinta: '#5f4a7d' }
+export const PROPERTY_PAPERS: Record<string, { tinta: string; acento: string }> = {
+	'mercado': { tinta: '#f3e3a9', acento: '#a8681f' },
+	'ayuda': { tinta: '#ddebdd', acento: '#4e6b43' },
+	'aviso': { tinta: '#f1d3c8', acento: '#9a3a26' },
+	'dialogo': { tinta: '#e6dff0', acento: '#5f4a7d' }
 };
 
 /**

@@ -2,7 +2,7 @@
 TYPE: Functional
 ROLE: Pantalla de error única de la app
 RESPONSIBILITY: 404/privado/borrado/bloqueado idénticos y 500/503 sin trazas
-MAIN OPERATION: Clasifica el status y muestra el papelito o el error propio
+MAIN OPERATION: Clasifica el status y muestra el posta o el error propio
 -->
 <script lang="ts">
 	/**
@@ -49,7 +49,7 @@ MAIN OPERATION: Clasifica el status y muestra el papelito o el error propio
 </svelte:head>
 
 <main class="mx-auto flex max-w-xl flex-col items-center px-6 py-16 text-center">
-	<IlustracionVacio name="papelitos" />
+	<IlustracionVacio name="postas" />
 	{#if category === 'no-disponible'}
 		<ResourceUnavailable />
 	{:else}

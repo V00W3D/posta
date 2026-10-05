@@ -8,7 +8,7 @@
  *
  * DIRECCIÓN VISUAL: papel cálido y pino (DIS-01) — fondo paper
  * cálido, tinta cálida para texto/acciones, verde pino solo en acción
- * primaria, enlaces y foco. El color pleno vive en papelitos y cubos.
+ * primaria, enlaces y foco. El color pleno vive en postas y cubos.
  * Titulares en Barlow Condensed, UI en Barlow.
  */
 
@@ -74,8 +74,8 @@
 	color-scheme: light;
 
 	/* --- Capas (z-index, DIS-04): nadie escribe un número suelto --- */
-	--z-mapa: 0;
-	--z-mapa-overlay: 10;
+	--z-base: 0;
+	--z-flotante: 10;
 	--z-nav: 30;
 	--z-menu: 40;
 	--z-hoja: 50;
@@ -89,7 +89,7 @@
 /* ============================================================
  * TOKENS BASE (sin color): espaciado, layout y movimiento.
  * Los colores viven en @theme (claro por defecto; el oscuro remapea
- * abajo sin tocar los papelitos).
+ * abajo sin tocar los postas).
  * ============================================================ */
 :root {
 	/* --- Espaciado base (lo usa el CSS plano; Tailwind trae su propia escala) --- */
@@ -222,27 +222,7 @@
 	/* Scrim de overlays */
 	--color-scrim: rgb(30 28 24 / 0.45);
 
-	/* Tablón: marco y paño en tema claro único (antes hex sueltos en
-	 * TableroPapelitos.svelte; espejo único acá). */
-	--color-corcho: #cfa96f;
-	--color-marco: #5d4126;
-
-	/* Papelitos por categoría (DIS-01): valores de note-palette.ts
-	 * (PAPELES_CATALOGO, fuente única). Sin alias de slugs viejos. */
-	--color-papel-venta_oferta: #f3e3a9;
-	--color-papel-objetos_perdidos: #d5e6ee;
-	--color-papel-alerta_reporte: #f1d3c8;
-	--color-papel-ayuda_mutua: #ddebdd;
-	--color-papel-propuesta: #e6dff0;
-	--color-papel-servicio: #d8e8e4;
-	--color-papel-lugares: #eedfc3;
-	--color-cinta-venta_oferta: #a8681f;
-	--color-cinta-objetos_perdidos: #3f7390;
-	--color-cinta-alerta_reporte: #9a3a26;
-	--color-cinta-ayuda_mutua: #4e6b43;
-	--color-cinta-propuesta: #5f4a7d;
-	--color-cinta-servicio: #2f6e68;
-	--color-cinta-lugares: #7a5f12;
+	/* Muro: paño en tema claro único. */
 
 	/* Compatibilidad temporal: el CTA y detalles que usaban amarillo
 	 * `senal` pasan a pino (DIS-01: sin amarillo como botón); `caution`
@@ -271,7 +251,7 @@
 	--radius-full: 9999px; /* único radio permitido (RV-17: círculos funcionales) */
 
 	/* Sombras exactas de DIS-03 (tinta 30 28 24); `lift` es el realce de
-	 * papelito arrastrado/hover y queda como extra documentado. */
+	 * posta arrastrado/hover y queda como extra documentado. */
 	--shadow-sm: 0 1px 2px rgb(30 28 24 / 0.08);
 	--shadow-md: 0 6px 16px -8px rgb(30 28 24 / 0.16);
 	--shadow-lg: 0 18px 40px -18px rgb(30 28 24 / 0.2);
@@ -288,8 +268,7 @@
 
 /* ============================================================
  * DIS-24 — TEMA OSCURO plano nocturno (tokens exactos de la card).
- * Remapea superficies, tintas y marca; los color-papel-* y
- * color-cinta-* NO se tocan (los papelitos son papel). Se activa con
+ * Remapea superficies, tintas y marca. Se activa con
  * [data-tema="oscuro"], o con [data-tema="auto"] + sistema oscuro
  * (flujo alternativo CU-DIS-24-01). Pares AA: verificación en pulido
  * Q-01 (CA-DIS-24-01/02); ratios recalculados abajo.
@@ -350,8 +329,6 @@
 	--color-info: #2f5f7e;
 	--color-info-soft: #dce8ee;
 	--color-scrim: rgb(3 8 16 / 0.6);
-	--color-corcho: #8a6c42;
-	--color-marco: #2c2114;
 }
 /* Flujo alternativo CU-DIS-24-01: auto + sistema oscuro aplica el
  * mismo plano nocturno (mismos tokens; duplicado porque el medio no
@@ -399,8 +376,6 @@
 		--color-info: #2f5f7e;
 		--color-info-soft: #dce8ee;
 		--color-scrim: rgb(3 8 16 / 0.6);
-		--color-corcho: #8a6c42;
-		--color-marco: #2c2114;
 	}
 }
 :root[data-tema='claro'] {
@@ -523,7 +498,7 @@ select.field-control:-webkit-autofill {
 }
 
 /* Link estirado: el título de la card es el único link, pero su área
- * cubre toda la card (los botones flotan con z-mapa-overlay por encima). Misma
+ * cubre toda la card (los botones flotan con z-flotante por encima). Misma
  * navegación con mouse o teclado, sin HTML inválido. */
 @utility stretched-link {
 	&::after {
@@ -540,12 +515,12 @@ select.field-control:-webkit-autofill {
 
 /* Capas de apilamiento (DIS-04): utilidades nominales sobre los tokens
  * --z-*. Nada usa z-10/z-20/... sueltos: la escala fija es
- * mapa 0, overlay 10, nav 30, menú 40, hoja/modal 50, aviso 60, tooltip 70. */
-@utility z-mapa {
-	z-index: var(--z-mapa);
+ * base 0, flotante 10, nav 30, menú 40, hoja/modal 50, aviso 60, tooltip 70. */
+@utility z-base {
+	z-index: var(--z-base);
 }
-@utility z-mapa-overlay {
-	z-index: var(--z-mapa-overlay);
+@utility z-flotante {
+	z-index: var(--z-flotante);
 }
 @utility z-nav {
 	z-index: var(--z-nav);
@@ -574,6 +549,13 @@ select.field-control:-webkit-autofill {
  * viven en sus reglas). */
 body {
 	line-height: 1.5;
+}
+
+/* Los fieldset traen min-width: min-content del navegador y revientan
+ * cualquier grilla angosta (registro en 390px: 430px de overflow).
+ * Reseteo global: el legend no se toca. */
+fieldset {
+	min-width: 0;
 }
 
 /* ============================================================
@@ -652,12 +634,12 @@ body {
 }
 
 /* ============================================================
- * PAPELITOS — texturas de papel + fondo cartelera corcho.
+ * POSTAS — texturas de papel.
  * Solo tema claro: gradientes + ruido SVG inline (sin assets).
  * ============================================================ */
 
 /* Paño moderno: lienzo claro neutro con grilla sutil (múltiplos de 4).
- * Sin kraft/corcho/madera/bordes rasgados. Radio consistente pequeño,
+ * Sin madera/bordes rasgados. Radio consistente pequeño,
  * superficies paper/paper-raised, sombra sobria por elevación. */
 body {
 	background-color: var(--color-paper);
@@ -667,9 +649,9 @@ body {
 .textura-papel {
 	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-/* Textura kraft: tono madera + fibra horizontal. */
+/* Textura kraft: tono leonado + fibra horizontal. */
 .textura-kraft {
-	background-color: var(--color-corcho);
+	background-color: #8a6c42;
 	background-image:
 		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E"),
 		repeating-linear-gradient(0deg, transparent 0 3px, rgb(120 85 40 / 0.05) 3px 4px);
@@ -686,14 +668,19 @@ body {
 		auto;
 }
 
+/* Shimmer global de carga (esqueletos, fotos): mismo pulso en toda la app. */
+@keyframes skel-pulso {
+	from { background-position: 200% 0; }
+	to { background-position: -200% 0; }
+}
+
 /* ============================================================
  * DIS-07 — MOVIMIENTO (duraciones exactas del task, tope 450ms).
- * Clases: .dis07-sello 180 · .dis07-marcador 220 · .dis07-papelito 300 ·
+ * Clases: .dis07-sello 180 · .dis07-marcador 220 · .dis07-posta 300 ·
  * .dis07-pagina 150 · .dis07-barra 2px brand · .dis07-tarjeta escalón
  * (--dis07-i: 30ms ×6) · .dis07-pliegue (borrar) · .dis07-rodillo 120 ·
- * .dis07-foto-mapa 120 · .dis07-destello señal. Hundir botón 1px en
- * Button.svelte. Mapa: fricción 0.92 / zoom 180 / vuelo 450 ease-in-out
- * (movimiento.ts); con reduced-motion salta sin volar.
+ * .dis07-destello señal. Hundir botón 1px en
+ * Button.svelte; con reduced-motion salta sin volar.
  * ============================================================ */
 @keyframes dis07-sello {
 	from {
@@ -717,7 +704,7 @@ body {
 		transform: translateY(1px) scale(0.98);
 	}
 }
-@keyframes dis07-papelito {
+@keyframes dis07-posta {
 	0% {
 		transform: translateY(-14px) rotate(-1.5deg);
 		opacity: 0;
@@ -764,8 +751,8 @@ body {
 .dis07-marcador {
 	animation: dis07-marcador 220ms cubic-bezier(0.34, 1.4, 0.64, 1);
 }
-.dis07-papelito {
-	animation: dis07-papelito 300ms cubic-bezier(0.34, 1.4, 0.64, 1);
+.dis07-posta {
+	animation: dis07-posta 300ms cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 .dis07-pagina {
 	animation: dis07-pagina 150ms var(--ease-out);
@@ -791,9 +778,6 @@ body {
 	display: inline-block;
 	animation: dis07-rodillo 120ms var(--ease-out);
 }
-.dis07-foto-mapa {
-	transition: opacity 120ms var(--ease-out);
-}
 .dis07-destello {
 	background: var(--color-senal);
 	animation: dis07-destello 300ms var(--ease-out) forwards;
@@ -808,14 +792,13 @@ body {
 @media (prefers-reduced-motion: reduce) {
 	.dis07-sello,
 	.dis07-marcador,
-	.dis07-papelito,
+	.dis07-posta,
 	.dis07-tarjeta,
 	.dis07-rodillo {
 		animation-name: dis07-pagina;
 		animation-duration: 0.01ms;
 	}
-	.dis07-pliegue,
-	.dis07-foto-mapa {
+	.dis07-pliegue {
 		transition-property: opacity;
 		transition-duration: 0.01ms;
 	}
@@ -853,7 +836,7 @@ body {
 	--text-body: 1.0625rem;
 	--text-display: 1.75rem;
 }
-:root[data-density='compacta'] .papelito-zonas {
+:root[data-density='compacta'] .posta-zonas {
 	gap: 0.5rem;
 	padding: 0.75rem 0.9rem 0.85rem;
 }

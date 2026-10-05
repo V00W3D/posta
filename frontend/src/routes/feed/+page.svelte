@@ -12,7 +12,7 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	 * Publicar de cabecera; CC tablón masonry con píldora de nuevas; CD
 	 * Filtros/Zonas/Cajas; BC fin o spinner + flotante ↑; hoja Filtros en
 	 * celular, sugerencias tras la 5.ª, scroll preservado, fotos con
-	 * proporción reservada por Papelito (4:3).
+	 * proporción reservada por Posta (4:3).
 	 */
 	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -315,9 +315,9 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 
 	<div class="mt-4 flex items-start gap-6">
 		<!-- CC: tablón -->
-		<main aria-label="Tablón del feed" class="min-w-0 flex-1">
+		<main aria-label="Muro del feed" class="min-w-0 flex-1">
 			{#if nuevas.length}
-				<div class="sticky top-2 z-mapa-overlay mb-2 flex justify-center">
+				<div class="sticky top-2 z-flotante mb-2 flex justify-center">
 					<button
 						type="button"
 						onclick={verNuevas}
@@ -329,9 +329,9 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 				</div>
 			{/if}
 			{#if loading}
-				<div class="tablon" aria-busy="true" aria-label="Cargando postas">
+				<div class="muro" aria-busy="true" aria-label="Cargando postas">
 					{#each [0, 1, 2, 3] as i (i)}
-						<div class="papelito-skel" aria-hidden="true"><div class="skel-foto"></div><div class="skel-lin"></div><div class="skel-lin corta"></div></div>
+						<div class="post-skel" aria-hidden="true"><div class="skel-foto"></div><div class="skel-lin"></div><div class="skel-lin corta"></div></div>
 					{/each}
 				</div>
 			{:else if fq.origen === 'siguiendo' && !session.getAutenticado()}
@@ -347,17 +347,17 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 					cargando={false}
 					error={errorFeed}
 					vacio={feed.length === 0}
-					ilustracion="papelitos"
+					ilustracion="postas"
 					titleVacio={hayFiltros
 						? 'Nada con esos filtros.'
 						: fq.origen === 'siguiendo'
 							? 'Todavía no seguís a nadie.'
-							: 'Todavía no hay papelitos por acá. ¿Publicás el primero?'}
+							: 'Todavía no hay postas por acá. ¿Publicás la primera?'}
 					textVacio={hayFiltros
 						? 'Probá quitar filtros o buscar otra palabra.'
 						: fq.origen === 'siguiendo'
 							? 'Seguí cuentas para ver sus postas acá.'
-							: 'Cuando la gente publique, lo vas a ver en tu tablón.'}
+							: 'Cuando la gente publique, lo vas a ver en tu muro.'}
 					etiquetaActionVacio={hayFiltros ? 'Quitar filtros' : 'Publicar'}
 					onactionVacio={hayFiltros ? limpiarFiltros : publicar}
 					onreintentar={() => cargarFeed(true)}
@@ -391,9 +391,9 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 								<PostExpandido postId={postExpandido} onClose={colapsar} onChange={() => cargarFeed(true)} />
 							</div>
 						{/if}
-						<div class="tablon">
+						<div class="muro">
 							{#each feed as p, i (p.id)}
-								<article class="tablon-item" data-post-id={p.id}>
+								<article class="muro-item" data-post-id={p.id}>
 									<button type="button" class="sr-only whitespace-normal break-all" onclick={() => irDetalle(p.id)}>Abrir el post «{p.titulo}»</button>
 									{#if postExpandido === p.id}
 										<div class="detalle-reserva">
@@ -404,7 +404,7 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 									{/if}
 								</article>
 								{#if i === 4 && sugeridas.length}
-									<aside class="tablon-item sugerencias-movil" aria-label="Cuentas para seguir">
+									<aside class="muro-item sugerencias-movil" aria-label="Cuentas para seguir">
 										<p class="mb-2 font-display font-bold text-ink-900">Cuentas para seguir</p>
 										{#each sugeridas as s (s.username)}
 											<div class="mb-2 flex items-center justify-between gap-2 border border-ink-300 bg-paper-raised p-2">
@@ -420,7 +420,7 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 						<!-- BC -->
 						<div class="mt-6 text-center" aria-live="polite">
 							{#if fetchingMore}
-								<p class="text-body text-ink-600" role="status">Cargando más papelitos…</p>
+								<p class="text-body text-ink-600" role="status">Cargando más postas…</p>
 							{:else if pausado && feed.length}
 								<Button
 									variant="secondary"
@@ -447,11 +447,12 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 			{/if}
 		</main>
 
-		<!-- CD: riel de 20rem solo con pantalla ≥1280px (DIS-32) -->
-		<aside aria-label="Sugerencias" class="hidden w-80 shrink-0 xl:block">
-			<section aria-labelledby="t-cajas" class="border border-ink-300 bg-paper-raised p-4">
-				<h2 id="t-cajas" class="font-display font-bold text-ink-900">Cuentas para seguir</h2>
-				{#if sugeridas.length}
+		<!-- CD: riel de 20rem solo con pantalla ≥1280px (DIS-32).
+		     Sin sugerencias no se dibuja: módulo vacío es AI slop. -->
+		{#if sugeridas.length}
+			<aside aria-label="Sugerencias" class="hidden w-80 shrink-0 xl:block">
+				<section aria-labelledby="t-cajas" class="border border-ink-300 bg-paper-raised p-4">
+					<h2 id="t-cajas" class="font-display font-bold text-ink-900">Cuentas para seguir</h2>
 					<ul class="mt-2 flex flex-col gap-2">
 						{#each sugeridas as s (s.username)}
 							<li class="flex items-center justify-between gap-2">
@@ -460,11 +461,9 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 							</li>
 						{/each}
 					</ul>
-				{:else}
-					<p class="mt-2 text-body text-ink-600">Sin sugerencias por ahora.</p>
-				{/if}
-			</section>
-		</aside>
+				</section>
+			</aside>
+		{/if}
 	</div>
 
 
@@ -480,23 +479,23 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 				const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 				window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
 			}}
-			class="fixed right-4 bottom-20 z-mapa-overlay flex h-11 w-11 items-center justify-center  bg-ink-900 text-xl font-black text-white shadow-lg lg:bottom-6"
+			class="fixed right-4 bottom-20 z-flotante flex h-11 w-11 items-center justify-center  bg-ink-900 text-xl font-black text-white shadow-lg lg:bottom-6"
 		><Icon name="ArrowUp" /></button
 		>
 	{/if}
 </div>
 
 <style>
-	.tablon {
-		background-color: color-mix(in srgb, var(--color-corcho) 8%, transparent);
+	.muro {
+		background-color: color-mix(in srgb, var(--color-ink-300) 14%, transparent);
 		columns: 2 360px;
 		column-gap: 24px;
 		padding: 24px;
 	}
 	@media (max-width: 1023px) {
-		.tablon { columns: 1; }
+		.muro { columns: 1; }
 	}
-	.tablon-item {
+	.muro-item {
 		break-inside: avoid;
 		margin-bottom: 24px;
 		/* UI-56: ancla estable al expandir sin scrollIntoView (no salta). */
@@ -540,7 +539,7 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	@media (max-width: 1279px) {
 		.sugerencias-movil { display: block; }
 	}
-	.papelito-skel {
+	.post-skel {
 		break-inside: avoid;
 		margin-bottom: 16px;
 		border: 1px solid var(--color-ink-300);
@@ -555,10 +554,6 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	.skel-foto { aspect-ratio: 4 / 3; }
 	.skel-lin { height: 12px; margin-top: 8px; }
 	.skel-lin.corta { width: 70%; }
-	@keyframes skel-pulso {
-		from { background-position: 200% 0; }
-		to { background-position: -200% 0; }
-	}
 	@media (prefers-reduced-motion: reduce) {
 		.skel-foto, .skel-lin { animation: none; }
 	}

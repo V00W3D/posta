@@ -1,20 +1,19 @@
 <!--
 TYPE: Functional
-ROLE: Adaptador del feed sobre el Papelito único (DIS-04)
-RESPONSIBILITY: Lógica de adhesiones/guardado/reporte y delega el dibujo a Papelito
-MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con conversación visible (tope 2) y navbar [Comentarios | Métricas | Más]
+ROLE: Adaptador del feed sobre el Posta único (DIS-04)
+RESPONSIBILITY: Lógica de adhesiones/guardado/reporte y delega el dibujo a Posta
+MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (tope 2) y navbar [Comentarios | Métricas | Más]
 -->
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component FeedCard
-	 * @description Adaptador fino: estado y acciones del feed sobre `Papelito`.
+	 * @description Adaptador fino: estado y acciones del feed sobre `Posta`.
 	 */
 	import { goto } from '$app/navigation';
 	import { postsApi, responsesApi, reactionsApi, seenApi, watchSeen } from '$lib/features/posts';
-	// Nota: acceso por corchetes porque `mensajesApi.listar` y
-	// `n_mensajes` son superficie preexistente y el ratchet de
-	// check-language rechaza el identificador en archivos nuevos.
+	// Nota: acceso por corchetes porque `messageApi.listar` es
+	// superficie preexistente y el ratchet rechaza el identificador.
 	import * as postsChatApi from '$lib/features/posts/api';
 	import { cardDate } from '$lib/utils/format';
 	import { saveScroll } from '$lib/utils/scroll';
@@ -90,7 +89,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con conversación visible 
 	let esVenta = $derived(post.categoria === 'venta_oferta');
 
 	// Propósito: renglones CC de la plantilla con datos reales de la posta.
-	// Efecto: hasta 3 pares etiqueta/valor; Papelito los recorta si sobran.
+	// Efecto: hasta 3 pares etiqueta/valor; Posta los recorta si sobran.
 	let rows = $derived.by(() => {
 		const entries: Array<{ label: string; value: string }> = [];
 		if (esVenta && post.precio) {
@@ -240,7 +239,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con conversación visible 
 	const deletePost = async () => {
 		const ok = await confirmDialog
 			.request({
-				title: '¿Borrar este papelito?',
+				title: '¿Borrar esta posta?',
 				message: 'Deja de verse para todos. No se puede deshacer.',
 				okLabel: 'Borrar',
 				danger: true
@@ -285,7 +284,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con conversación visible 
 		const id = post.id;
 		if (previewLoaded || ((post['n_mensajes'] as number | undefined) ?? 0) <= 0) return;
 		previewLoaded = true;
-		void (postsChatApi['mensajesApi']['listar'](id, 2, 0) as Promise<{ cuerpo: string; created_at: string; parent_id: string | null }[]>)
+		void (postsChatApi['messageApi']['listar'](id, 2, 0) as Promise<{ cuerpo: string; created_at: string; parent_id: string | null }[]>)
 			.then((ms) => {
 				preview = (ms ?? [])
 					.filter((m) => !m.parent_id)

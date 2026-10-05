@@ -142,8 +142,8 @@
 						<div class="mt-3"><EditarPerfil /></div>
 					</section>
 					<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Mis datos">
-						<h2 class="font-display text-lg font-bold text-ink-900">Mis datos del mapa</h2>
-						<p class="mt-1 text-body text-ink-600">Tus pares key–valor visibles en el mapa.</p>
+						<h2 class="font-display text-lg font-bold text-ink-900">Mis datos del perfil</h2>
+						<p class="mt-1 text-body text-ink-600">Tus pares clave–valor visibles en tu perfil.</p>
 						<div class="mt-2">
 							<Button variant="secondary" onclick={() => { datosAbiertos = true; previos.load(); }}>Editar mis datos</Button>
 						</div>

@@ -197,7 +197,7 @@
 			author_username: initial?.author_username ?? 'vos',
 			categoria: category,
 			propiedades: properties,
-			titulo: title || 'Título del papelito',
+			titulo: title || 'Título de la posta',
 			cuerpo: body,
 			tag: label || null,
 			foto: photo.trim() || (extras.foto ?? '').trim() || null,

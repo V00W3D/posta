@@ -171,7 +171,7 @@
 					bind:value={visibilidad}
 					options={[
 						{ value: 'publico', label: 'Público — cualquiera lo ve y pide unirse' },
-						{ value: 'privado', label: 'Privado — solo miembros ven sus papelitos' }
+						{ value: 'privado', label: 'Privado — solo miembros ven sus postas' }
 					]}
 				/>
 				<Textarea label="Reglas (opcional)" bind:value={reglas} maxlength={500} rows={3} placeholder="Ej.: nada de spam, avisá si ya no está disponible…" />

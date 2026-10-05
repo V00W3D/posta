@@ -218,7 +218,7 @@
 <svelte:head><title>Grupo {slug} — Posta</title></svelte:head>
 
 {#if loading}
-	<!-- Esqueleto de cabecera + 2 papelitos (UI-15). -->
+	<!-- Esqueleto de cabecera + 2 postas (UI-15). -->
 	<main class="mx-auto w-full max-w-5xl animate-pulse px-3 py-4" aria-label="Cargando grupo">
 		<div class="flex items-center justify-between">
 			<div class="h-5 w-20 bg-ink-200"></div>
@@ -271,7 +271,7 @@
 									Miembro <Icon name="ChevronDown" />
 								</Button>
 								{#if menuMiembro}
-									<div class="absolute right-0 z-mapa-overlay mt-1 w-52 border border-ink-300 bg-paper-raised p-1 shadow-lg" role="menu">
+									<div class="absolute right-0 z-flotante mt-1 w-52 border border-ink-300 bg-paper-raised p-1 shadow-lg" role="menu">
 										<button
 											type="button"
 											role="menuitem"
@@ -316,7 +316,7 @@
 						<p class="text-body text-ink-600">@{group.slug}</p>
 						<p class="mt-4 text-6xl" aria-hidden="true"><Icon name="Lock" tamano={24} /></p>
 						<p class="mt-2 font-bold text-body text-ink-900">Grupo privado</p>
-						<p class="mt-1 text-body text-ink-700">Solo los miembros ven sus papelitos.</p>
+						<p class="mt-1 text-body text-ink-700">Solo los miembros ven sus postas.</p>
 						<div class="mt-4 flex justify-center">
 							<Button variant="brand" disabled={actionando || membresia?.estado === 'solicitud'} onclick={actionPrincipalClick}>
 								{membresia?.estado === 'solicitud' ? 'Solicitud enviada' : 'Solicitar unirme'}
@@ -362,7 +362,7 @@
 							</section>
 
 							<!-- CC: pestañas pegajosas -->
-							<div class="sticky top-0 z-mapa-overlay -mx-3 mt-4 border-y border-ink-200 bg-paper px-3" role="tablist" aria-label="Secciones del grupo">
+							<div class="sticky top-0 z-flotante -mx-3 mt-4 border-y border-ink-200 bg-paper px-3" role="tablist" aria-label="Secciones del grupo">
 								<div class="mx-auto flex max-w-reading gap-1">
 									{#each [{ id: 'postas', etiqueta: 'Postas' }, { id: 'miembros', etiqueta: 'Miembros' }, { id: 'acerca', etiqueta: 'Acerca de' }] as t}
 										<button
@@ -391,7 +391,7 @@
 										cargando={loadingPosts}
 										error={null}
 										vacio={posts.length === 0}
-										titleVacio="Sin papelitos todavía"
+										titleVacio="Sin postas todavía"
 										textVacio="Este grupo todavía no publicó nada."
 									>
 										<div class="flex flex-col gap-3">
@@ -411,7 +411,7 @@
 										<div class="mt-4 text-center">
 											{#if hayMas}
 												<Button variant="ghost" disabled={loadingMore} onclick={cargarMas}>
-													{loadingMore ? 'Cargando…' : 'Ver más papelitos'}
+													{loadingMore ? 'Cargando…' : 'Ver más postas'}
 												</Button>
 											{:else}
 												<p class="text-caption text-ink-600">Ya viste todo por hoy</p>
@@ -744,7 +744,7 @@
 			groupFixed={group.slug}
 			onCreated={() => {
 				publicando = false;
-				toast.show('success', 'Papelito publicado como grupo');
+				toast.show('success', 'Posta publicado como grupo');
 				void loadPosts();
 			}}
 			onCancel={() => (publicando = false)}

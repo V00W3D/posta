@@ -1,10 +1,10 @@
 // TYPE: Contract
 // ROLE: API pública de la feature posts (única puerta entre features, RC-07).
 // RESPONSIBILITY: Reexportar los símbolos que otras features pueden importar.
-// DEFINED: TINTA_BASE, postsApi, responsesApi, share, PostNote, ReportModal, ReactionBar, SeenViewers, PostMetrics.
+// DEFINED: TINTA_BASE, postsApi, responsesApi, reactionsApi, seenApi, messageApi, share, PostNote, ReportModal, ReactionBar, SeenViewers, PostMetrics.
 export { TINTA_BASE } from './note-palette';
 export { shareUrl, copiarAlPortapapeles } from './share';
-export { postsApi, responsesApi, reactionsApi, seenApi } from './api';
+export { postsApi, responsesApi, reactionsApi, seenApi, messageApi } from './api';
 export { watchSeen, SEEN_DWELL_MS } from './seenObserver';
 export { default as PostNote } from './PostNote.svelte';
 export { default as ReportModal } from './ReportModal.svelte';

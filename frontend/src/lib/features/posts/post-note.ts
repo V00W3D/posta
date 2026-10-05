@@ -1,6 +1,6 @@
 /**
- * @module papelito
- * @description Lógica pura del Papelito (DIS-04): dato clave por categoría,
+ * @module posta
+ * @description Lógica pura del Posta (DIS-04): dato clave por categoría,
  *              verbos visibles (≤2 + Más) y renglones recortados.
  */
 

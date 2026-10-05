@@ -1,6 +1,6 @@
 <!--
 TYPE: Functional
-ROLE: Única fuente de la marca Posta (wordmark con pin e isotipo)
+ROLE: Única fuente de la marca Posta (wordmark con pelota e isotipo péndulo)
 RESPONSIBILITY: Dibujar el logotipo como SVG con trazados propios sin depender de la fuente
 MAIN OPERATION: Renderiza las variantes full, icon_mark y monochrome con área de respeto y mínimo
 -->
@@ -8,12 +8,12 @@ MAIN OPERATION: Renderiza las variantes full, icon_mark y monochrome con área d
 	/**
 	 * @component Logo
 	 * @description Marca Posta (DIS-26): wordmark geométrico propio en
-	 *              minúsculas + pin (círculo brand) e isotipo «p» blanca
-	 *              sobre cuadrado brand. Todo con <path>/<circle>/<rect>,
-	 *              sin <text>: no depende de la carga de Barlow. Las letras
-	 *              son trazados geométricos propios (no la Barlow exacta),
-	 *              documentados como tales. Área de respeto: media altura de
-	 *              la «p»; mínimo 16 px de height (wordmark) y 16 px (isotipo).
+	 *              minúsculas + pelota (círculo brand). Isotipo péndulo:
+	 *              palito vertical que sostiene la pelota al centro.
+	 *              Todo con primitivas verificables (rects + anillos
+	 *              concéntricos con evenodd + una ese de trazo con remates
+	 *              redondos), sin <text>: no depende de la carga de Barlow. Área de respeto:
+	 *              media altura de la «p»; mínimo 16 px de height.
 	 *
 	 * @prop {'full'|'icon_mark'|'monochrome'} variant - full: header y acceso;
 	 *   icon_mark: favicon e iconos; monochrome: impresión en ink-900.
@@ -48,42 +48,50 @@ MAIN OPERATION: Renderiza las variantes full, icon_mark y monochrome con área d
 		style="display:inline-block;vertical-align:middle"
 	>
 		<rect x="0" y="0" width="32" height="32" rx="7" fill={bg} />
-		<!-- Isotipo «p»: asta vertical + panza, trazado propio con margen óptico 6 px. -->
-		<path
-			d="M11 6 v20 h2.6 v-6.2 h1.4 a5.4 5.4 0 0 0 0-10.8 h-4 z M14 11.4 h1 a2.4 2.4 0 0 1 0 4.8 h-1 z"
-			fill={ink}
-		/>
+		<!-- Isotipo péndulo: palito vertical que sostiene la pelota al centro. -->
+		<rect x="15" y="5" width="2" height="22" fill={ink} />
+		<circle cx="16" cy="16" r="6.5" fill={ink} />
 	</svg>
 {:else}
 	<svg
 		height={h}
-		width={h * 4.6}
-		viewBox="0 0 138 30"
+		width={h * 3.07}
+		viewBox="0 0 92 30"
 		role="img"
 		aria-label={label}
 		class={clase}
-		style="display:inline-block;vertical-align:middle"
+		style="display:inline-block;vertical-align:middle;max-width:100%;height:auto"
 	>
-		<!-- Wordmark geométrico propio «posta» en minúsculas, altura x 20 px. -->
-		<g fill={ink}>
-			<!-- p: asta + panza -->
-			<path d="M6 5 v20 h3.4 v-7.4 h1.8 a6.3 6.3 0 0 0 0-12.6 H6 z M9.4 8.4 h1.6 a2.9 2.9 0 0 1 0 5.8 H9.4 z" />
+		<!-- Wordmark geométrico propio «posta» en minúsculas: anillos
+		     concéntricos (p, o, a) + rects (t) + ese de trazo. -->
+		<g fill={ink} fill-rule="evenodd">
+			<!-- p: asta + anillo -->
+			<path
+				d="M6 2 h3.2 v24 h-3.2 z M6.4 15 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 z M9.6 15 a3.8 3.8 0 1 0 7.6 0 a3.8 3.8 0 1 0 -7.6 0 z"
+			/>
 			<!-- o: anillo -->
 			<path
-				d="M21.5 11.2 a6.3 6.3 0 1 0 0 12.6 a6.3 6.3 0 0 0 0-12.6 z M27.8 17.5 a2.9 2.9 0 1 1-5.8 0 a2.9 2.9 0 0 1 5.8 0 z"
+				d="M22 15 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 z M25.2 15 a3.8 3.8 0 1 0 7.6 0 a3.8 3.8 0 1 0 -7.6 0 z"
 			/>
-			<!-- s: doble curva simplificada -->
+			<!-- a: anillo + asta derecha -->
 			<path
-				d="M36.5 14.2 q0-3 5-3 q4.4 0 4.4 2.8 q0 2-3 2.4 l-2.6 0.4 q-1.4 0.2-1.4 1.1 q0 1 2 1 q2.4 0 2.6-1.2 h3.2 q-0.2 3.4-5.8 3.4 q-5 0-5-3.2 q0-2.2 3-2.6 l2.8-0.4 q1.4-0.2 1.4-1 q0-1-1.8-1 q-2 0-2.2 1.1 z"
-			/>
-			<!-- t: asta + travesaño -->
-			<path d="M50.5 5.4 h3.4 v5.8 h3 v3 h-3 v7.2 q0 1.6 1.6 1.6 h1.4 v3 h-2.2 q-4.2 0-4.2-4.6 z" />
-			<!-- a: panza + asta derecha -->
-			<path
-				d="M62.5 17.5 a6.3 6.3 0 1 0 6.3 6.3 v0.4 h3.4 v-13 h-3.4 v1.6 a5.6 5.6 0 0 0-6.3-1.6 z M68.4 14.6 h1.8 v5.8 h-1.8 a2.9 2.9 0 0 1 0-5.8 z"
+				d="M63 15 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 z M66.2 15 a3.8 3.8 0 1 0 7.6 0 a3.8 3.8 0 1 0 -7.6 0 z M73.8 8 h3.2 v16 h-3.2 z"
 			/>
 		</g>
-		<!-- Chinche: círculo brand de 0.26 em, separado 0.12 em de la «a», centrado en altura x. -->
-		<circle cx="82" cy="19" r="3.9" fill={pin} />
+		<!-- s: trazo con remates redondos -->
+		<path
+			d="M49 11.5 C49 9 46.5 8 43.8 8 C41 8 39 9.6 39 12 C39 14 40.6 15.2 43.2 15.7 L47.8 16.6 C50.4 17.1 52 18.4 52 20.8 C52 23.2 49.4 24.5 46.4 24.5 C43.2 24.5 40.8 23 40.2 20.5"
+			fill="none"
+			stroke={ink}
+			stroke-width="3.4"
+			stroke-linecap="round"
+		/>
+		<!-- t: asta + travesaño -->
+		<g fill={ink}>
+			<rect x="54.6" y="2" width="3.2" height="22" />
+			<rect x="51" y="9.4" width="10.4" height="3.2" />
+		</g>
+		<!-- Pelota: círculo brand al final del wordmark. -->
+		<circle cx="85" cy="15" r="3.9" fill={pin} />
 	</svg>
 {/if}

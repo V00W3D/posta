@@ -27,7 +27,7 @@
 
 ## Qué es posta
 
-**posta** — tu lugar propio en una comunidad compartida: publicás lo tuyo y te visitan. Es una red social hiperlocal con cartelera y grupos, dicha sin vueltas.
+**posta** — tu lugar propio en una comunidad compartida: publicás lo tuyo y te visitan. Es una red social hiperlocal con grupos, dicha sin vueltas.
 
 La diferencia con una red social clásica: el eje no es el *vínculo entre personas* (seguidores, amigos, likes) sino el *contenido circulante en una comunidad* — las "postas" que la gente comparte (lo que vende, lo que busca, lo que encontró, lo que quiere avisar).
 
@@ -41,7 +41,7 @@ Ese es el efecto buscado: información viva, circulante, real — que la gente y
 
 ## Casos de uso principales
 
-> Estado real: la cartelera, el registro/login, el feed y los
+> Estado real: el registro/login, el feed y los
 > grupos funcionan hoy. La búsqueda y la creación "agénticas", el
 > reconocimiento de imágenes y la voz son el objetivo del proyecto, no una
 > capacidad actual: no hay endpoints de borradores ni de voz (las tablas de
@@ -71,7 +71,7 @@ El objetivo es que el usuario saque una foto y la IA de visión identifique el o
 - ❌ App con IA por voz o imagen (sin transcripción ni endpoints de voz; las tablas de borradores se eliminaron)
 - ❌ App empaquetada (sin `src-tauri/`; Tauri previsto)
 
-**Es una red social hiperlocal con cartelera.** Las postas pueden ser públicas o de un grupo. La privacidad por grupos finos y los vínculos entre usuarios están en diseño.
+**Es una red social hiperlocal.** Las postas pueden ser públicas o de un grupo. La privacidad por grupos finos y los vínculos entre usuarios están en diseño.
 
 > El proyecto está en desarrollo activo. El modelo de privacidad de postas (pública vs. restringida) y el sistema de vínculos entre usuarios está en etapa de diseño.
 
@@ -99,7 +99,7 @@ backend/src/
 ├── config/              # env Valibot + app Hono + pool postgres
 ├── modules/health/      # GET / (liveness) + GET /lista (readiness) + /openapi.json
 ├── modules/auth/        # register, login, logout, me, verify×4, recovery×2 (cookie posta_sid, tabla tokens)
-├── modules/postas/      # cartelera, chat, encuentro, guardar/adherir/reportar, catálogos y zonas
+├── modules/postas/      # postas, chat, encuentro, guardar/adherir/reportar, catálogos y zonas
 ├── modules/grupos/      # grupos, miembros e invitaciones
 ├── modules/world/       # feed, foto/bio/nombres/atributos, perfil
 ├── modules/admin/       # ABM de usuarios con rol
@@ -108,7 +108,7 @@ backend/src/
 frontend/src/
 ├── lib/core/            # http (ApiError) + async (Resource/Action)
 ├── lib/domain/          # Tipos, límites y reglas (posta.ts)
-├── lib/features/postas/ # UI de cartelera + api delgada
+├── lib/features/postas/ # UI de postas + api delgada
 ├── lib/features/carpeta/  # Carpeta TFI web (ruta /carpeta, imprime a PDF)
 ├── lib/design-system/   # Primitivas + Field + ConfirmHost
 ├── lib/stores/          # theme, toast, session, categorias

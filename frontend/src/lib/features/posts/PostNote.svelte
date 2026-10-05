@@ -6,7 +6,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 -->
 <script lang="ts">
 	/**
-	 * @component Papelito
+	 * @component Posta
 	 * @description Tarjeta única de posta (DIS-04): mini/tarjeta/completo con
 	 *              anatomía por zonas AI AC AD / CI CC CD / BI BC BD. La tarjeta
 	 *              es un enlace al detalle; los botones internos paran la
@@ -19,7 +19,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	import PostPaper from '$lib/features/posts/PostPaper.svelte';
 	import PostDetails from '$lib/features/posts/PostDetails.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
-	import { safeFormatDate } from '$lib/utils/format';
+	import { safeFormatDate, safeUrl } from '$lib/utils/format';
 	import { propertyOfPost, propertyLabel } from '$lib/features/posts/note-palette';
 	import { keyDetailOf, rowsOf } from '$lib/features/posts/post-note';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
@@ -231,6 +231,14 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	// imagen-rota compacto en vez de un hueco gigante.
 	// Si falla, queda el recuadro con icono y la tarjeta no se rompe.
 	let brokenLocal = $state(false);
+	// Propósito: shimmer mientras la foto carga (se apaga al cargar o fallar).
+	let fotoLista = $state(false);
+	// Propósito: la foto del backend llega relativa (/medios/…) y cuelga de la API;
+	// safeUrl la absolutiza igual que en perfil y grupo.
+	let fotoSrc = $derived(safeUrl(post.foto));
+	// Propósito: la API expone miniatura (?t=mini) solo para medios propios;
+	// el feed pide mini primero y la completa solo si hace falta.
+	let fotoMini = $derived(fotoSrc && fotoSrc.includes('/medios/') ? `${fotoSrc}?t=mini` : null);
 	// Propósito: modal de detalle (POST-12): el contenido que antes vivía en
 	// la pestaña Detalle (foto, renglones, lector, datos) se abre desde el
 	// "···" sin navegar. Si falla, el modal cierra sin romper la tarjeta.
@@ -238,6 +246,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	$effect(() => {
 		void post.foto;
 		brokenLocal = false;
+		fotoLista = false;
 	});
 	let photoFailed = $derived(imageError || brokenLocal);
 </script>
@@ -246,7 +255,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	<!-- Estado privada: no se dibuja contenido. -->
 	<span class="sr-only">Contenido privado</span>
 {:else if loading}
-	<div role="status" aria-label="Cargando posta" class="papelito-esqueleto animate-pulse">
+	<div role="status" aria-label="Cargando posta" class="post-esqueleto animate-pulse">
 		<span class="sr-only">Cargando…</span>
 	</div>
 {:else}
@@ -254,7 +263,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		<article
 			aria-label={`Post de @${post.author_username}: ${post.titulo}`}
 			data-size={size}
-			class="papelito-zonas {isMine ? 'es-mia' : ''} {isDeleting ? 'borrandose' : ''} {post.resolved
+			class="post-zonas {isMine ? 'es-mia' : ''} {isDeleting ? 'borrandose' : ''} {post.resolved
 				? 'resuelta'
 				: ''}"
 		>
@@ -353,19 +362,25 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 			</div>
 			<!-- CI foto 4:3 (mini 40×40) + CC texto + CD dato key. -->
 			<div class="fila-centro">
-				{#if post.foto && !photoFailed}
-					<img
+				{#if fotoSrc && !photoFailed}
+						<img
 						class="ci-foto"
-						src={post.foto}
+						class:foto-cargando={!fotoLista}
+						src={fotoSrc}
+						srcset={fotoMini ? `${fotoMini} 400w, ${fotoSrc} 1200w` : undefined}
+						sizes="(max-width: 700px) 100vw, 700px"
 						alt={post.titulo}
 						loading="lazy"
 						width={size === 'mini' ? 40 : 400}
 						height={size === 'mini' ? 40 : 300}
+						onload={() => {
+							fotoLista = true;
+						}}
 						onerror={() => {
 							brokenLocal = true;
 						}}
 					/>
-				{:else if post.foto && photoFailed}
+				{:else if fotoSrc && photoFailed}
 					<div
 						class="ci-foto-error"
 						role="img"
@@ -477,7 +492,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 {/if}
 
 <style>
-	.papelito-zonas {
+	.post-zonas {
 		position: relative;
 		display: flex;
 		flex-direction: column;
@@ -490,11 +505,11 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 			translate var(--duration-base) var(--ease-out),
 			box-shadow var(--duration-base) var(--ease-out);
 	}
-	.papelito-zonas:hover {
+	.post-zonas:hover {
 		translate: 0 -4px;
 		box-shadow: var(--shadow-md);
 	}
-	.papelito-zonas:focus-within {
+	.post-zonas:focus-within {
 		outline: 2px solid var(--color-brand);
 		outline-offset: 2px;
 	}
@@ -619,22 +634,45 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		align-items: flex-start;
 		min-width: 0;
 	}
-	/* UI-59 cómoda: la foto sangra de borde a borde de la tarjeta. */
+	/* Con foto la fila es columna: el wrap por bases no dispara
+	 * (foto 100% + texto base 0 caben en una línea) y el texto
+	 * quedaba aplastado a la derecha. */
+	.fila-centro:has(> .ci-foto) {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	/* UI-59 cómoda: la foto sangra de borde a borde de la tarjeta.
+	 * flex-basis 100% la fuerza a su propia fila: sin esto el texto
+	 * queda aplastado en una columna angosta a su derecha. */
 	.ci-foto {
 		width: calc(100% + 2rem);
 		margin: 0 -1rem;
-		flex: none;
+		flex: 1 1 100%;
 		aspect-ratio: 16 / 9;
 		object-fit: cover;
 		background: var(--color-ink-100);
+	}
+	/* Mientras la foto carga se ve el shimmer del sistema en vez de
+	 * un gris plano (mismo keyframe global que el esqueleto). */
+	.ci-foto.foto-cargando {
+		background: linear-gradient(90deg, var(--color-ink-200) 25%, var(--color-ink-100) 50%, var(--color-ink-200) 75%);
+		background-size: 200% 100%;
+		animation: skel-pulso 1.2s ease-in-out infinite;
+	}
+	@keyframes skel-pulso {
+		from { background-position: 200% 0; }
+		to { background-position: -200% 0; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.ci-foto.foto-cargando { animation: none; }
 	}
 	[data-size='mini'] .ci-foto {
 		width: 40px;
 		height: 40px;
 		aspect-ratio: auto;
 	}
-	[data-size='mini'].papelito-zonas,
-	.papelito-zonas[data-size='mini'] {
+	[data-size='mini'].post-zonas,
+	.post-zonas[data-size='mini'] {
 		max-width: 120px;
 		min-height: 96px;
 	}
@@ -672,13 +710,16 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		font-weight: 800;
 		line-height: 1.15;
 	}
+	/* Cuerpo a 3 líneas sin desborde (igual que .cc-titulo): el clamp legacy
+	 * (-webkit-line-clamp) desborda el "…" en cajas angostas;
+	 * bloque + altura máxima de 3 líneas recorta igual. */
 	.cc-cuerpo {
-		display: -webkit-box;
-		-webkit-line-clamp: 3;
-		-webkit-box-orient: vertical;
+		display: block;
 		overflow: hidden;
 		min-width: 0;
 		max-width: 100%;
+		max-height: 4.22rem;
+		max-height: 3lh;
 		overflow-wrap: anywhere;
 	}
 	[data-size='completo'] .cc-cuerpo {
@@ -797,13 +838,13 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		align-items: center;
 		gap: 0.25rem;
 	}
-	.papelito-esqueleto {
+	.post-esqueleto {
 		min-height: 180px;
 		background: var(--color-ink-200);
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.papelito-zonas,
-		.papelito-zonas:hover {
+		.post-zonas,
+		.post-zonas:hover {
 			translate: none;
 			rotate: none;
 		}

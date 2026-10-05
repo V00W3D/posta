@@ -13,6 +13,7 @@
 	 */
 	import { goto } from '$app/navigation';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import { safeUrl } from '$lib/utils/format';
 	import type { Post } from '$lib/domain/post';
 
 	type Props = {
@@ -23,6 +24,7 @@
 
 	// Propósito: si la foto cae, mostrar el recuadro imagen-rota compacto.
 	let rota = $state(false);
+	let fotoSrc = $derived(safeUrl(post.foto));
 	$effect(() => {
 		void post.foto;
 		rota = false;
@@ -46,9 +48,9 @@
 		}
 	}}
 >
-	{#if post.foto && !rota}
+	{#if fotoSrc && !rota}
 		<img
-			src={post.foto}
+			src={fotoSrc}
 			alt={`Foto de ${post.titulo}`}
 			loading="lazy"
 			class="aspect-[4/3] w-full object-cover"
@@ -56,9 +58,9 @@
 		/>
 	{:else}
 		<span
-			role={post.foto ? 'img' : undefined}
-			aria-label={post.foto ? `La imagen de «${post.titulo}» no cargó` : undefined}
-			aria-hidden={post.foto ? undefined : 'true'}
+			role={fotoSrc ? 'img' : undefined}
+			aria-label={fotoSrc ? `La imagen de «${post.titulo}» no cargó` : undefined}
+			aria-hidden={fotoSrc ? undefined : 'true'}
 			class="flex aspect-[4/3] w-full items-center justify-center bg-ink-100 text-ink-600"
 		>
 			<Icon name="ImageOff" tamano={24} />

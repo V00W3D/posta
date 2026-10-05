@@ -8,15 +8,15 @@
 /** Categoría de la pantalla de error única: no disponible o servidor. */
 export type ErrorCategory = 'no-disponible' | 'servidor';
 
-/** 404, 401, 403 y 410 son el mismo papelito: no distingue inexistente de privado. */
+/** 404, 401, 403 y 410 son el mismo posta: no distingue inexistente de privado. */
 export const classifyError = (status: number): ErrorCategory => {
 	if (status === 404 || status === 401 || status === 403 || status === 410) return 'no-disponible';
 	return 'servidor';
 }
 
-/** Textos del papelito ya no clavado (404/401/403/410 comparten pantalla). */
+/** Textos del posta ya no clavado (404/401/403/410 comparten pantalla). */
 export const TEXT_UNAVAILABLE = {
-	titular: 'ESTE PAPELITO YA NO ESTÁ CLAVADO',
+	titular: 'ESTA POSTA YA NO EXISTE',
 	texto: 'Puede que lo hayan borrado o que ya no puedas verlo.'
 } as const;
 

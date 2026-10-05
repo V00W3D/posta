@@ -8,7 +8,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	/**
 	 * @component PostExpandido
 	 * @description Composición del detalle inline (POST-10): la misma
-	 *              composición de routes/postas/[id] — papelito completo,
+	 *              composición de routes/postas/[id] — posta completo,
 	 *              detalles, conversación y lateral — montada dentro de la
 	 *              tarjeta del feed. No cambia la lógica del detalle.
 	 */
@@ -313,7 +313,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 				? (detailError.message ?? ERRORES.carga)
 				: null}
 			vacio={!post}
-			titleVacio="Este papelito ya no está clavado"
+			titleVacio="Esta posta ya no existe"
 			textVacio="Capaz se borró, venció o el enlace está mal."
 			etiquetaActionVacio="Colapsar"
 			onactionVacio={onClose}
@@ -323,7 +323,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 				<div class="flex justify-end">
 					<Button variant="ghost" size="sm" onclick={onClose}>Colapsar</Button>
 				</div>
-				<article class="mx-auto w-full" aria-label="Papelito completo">
+				<article class="mx-auto w-full" aria-label="Posta completa">
 					<PostNote
 						{post}
 						size="completo"

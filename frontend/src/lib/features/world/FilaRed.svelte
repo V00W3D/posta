@@ -114,7 +114,7 @@
 					</button>
 					{#if menu}
 						<div
-							class="absolute right-0 z-mapa-overlay w-48 border border-ink-300 bg-paper-raised py-1 shadow-md"
+							class="absolute right-0 z-flotante w-48 border border-ink-300 bg-paper-raised py-1 shadow-md"
 							role="menu"
 						>
 							<button

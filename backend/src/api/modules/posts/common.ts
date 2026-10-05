@@ -21,9 +21,9 @@ import { visibleTo, type Viewer } from '../../visibility.ts';
 // ---- estilo (era services/estilo.ts) ----
 
 
-// Normaliza el papelito con defaults; fuera de lista es 400.
+// Normaliza el posta con defaults; fuera de lista es 400.
 /**
- * Normaliza el estilo del papelito con defaults (borde, intensidad, textura, fuente, tinta).
+ * Normaliza el estilo del posta con defaults (borde, intensidad, textura, fuente, tinta).
  * @param v Valor crudo a normalizar.
  * @returns Estilo normalizado.
  * @throws HTTPException 400 si algún campo está fuera de lista.

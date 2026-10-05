@@ -147,7 +147,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 <div class="flex min-h-dvh flex-col bg-paper text-ink-900">
 	<!-- AI · AC · AD -->
 	<header class="print:hidden sticky top-0 z-nav border-b border-ink-200 bg-paper-raised">
-		<div class="flex h-[calc(var(--h-header)-1px)] w-full items-center gap-3 pr-4 pl-0">
+		<div class="relative flex h-[calc(var(--h-header)-1px)] w-full items-center gap-3 pr-4 pl-4">
 			<a
 				href="/feed"
 				aria-label="Posta, inicio"
@@ -155,7 +155,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			>
 				<Logo variant="full" height={24} />
 			</a>
-			<div class="hidden flex-1 justify-center sm:flex">
+			<div class="hidden flex-1 justify-center sm:flex lg:absolute lg:top-1/2 lg:left-1/2 lg:w-full lg:max-w-form-lg lg:-translate-x-1/2 lg:-translate-y-1/2">
 				<div class="relative w-full max-w-form-lg xl:max-w-reading">
 					<label for="buscador-global" class="sr-only">Buscá postas</label>
 				<SearchField
@@ -168,7 +168,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 				/>
 				</div>
 			</div>
-			<div class="ml-auto flex shrink-0 items-center gap-2 sm:ml-0">
+			<div class="ml-auto flex shrink-0 items-center gap-2 sm:ml-0 lg:ml-auto">
 				{#if session.getAutenticado()}
 					<button
 						type="button"
@@ -292,8 +292,8 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 					</li>
 				{/each}
 			</ul>
-			<!-- BI -->
-			<div class="mt-auto px-2 pt-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-center">
+			<!-- BI: pie del riel con hairline superior, aire simétrico. -->
+			<div class="mt-auto border-t border-ink-200 px-2 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-center">
 				<a href="/normas.pdf" class="block text-micro text-ink-600 hover:text-brand">Ayuda</a>
 				<p class="mt-1 text-micro text-ink-600">v0.0.1</p>
 			</div>

@@ -2,8 +2,7 @@
 	/**
 	 * @component RegisterPage
 	 * @description Pantalla /register según UI-02: zonas AI (vacía) / AC (vacía) /
-	 * AD ("¿Ya tenés cuenta?" + Ingresar), CI (vista previa del cubo) /
-	 * CC (tarjeta ancha "CREÁ TU CUENTA") y
+	 * AD ("¿Ya tenés cuenta?" + Ingresar) / CC (tarjeta ancha "CREÁ TU CUENTA") y
 	 * BI (Ayuda) / BC (aviso del código). Valida al salir, enfoca el
 	 * primer error al enviar, deshabilita solo mientras envía y ante
 	 * un 409 sugiere @usuario_2. Éxito: toast y redirección a /verify.
@@ -29,11 +28,8 @@
 	import { comaALista, desenfocar } from '$lib/utils/forms';
 	import {
 		armarRegistro,
-		carasVistaPrevia,
 		describirErrorRegistro,
 		fuerzaRegistro,
-		inicialVistaPrevia,
-		RETRASO_VISTA_PREVIA_MS,
 		sugerirUsuario
 	} from '$lib/features/auth/register';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
@@ -59,22 +55,6 @@
 	let exito = $state(false);
 	/** Sugerencia clicable ante un 409 de username (CU-UI-02-01). */
 	let sugerencia = $state('');
-	/** Username con 150 ms de retraso para la vista previa (CU-UI-02-02). */
-	let previoDeb = $state('');
-	let previoId: ReturnType<typeof setTimeout> | null = null;
-	$effect(() => {
-		const actual = username;
-		const cuenta = accountType;
-		void cuenta;
-		if (previoId !== null) clearTimeout(previoId);
-		previoId = setTimeout(() => (previoDeb = actual), RETRASO_VISTA_PREVIA_MS);
-		return () => {
-			if (previoId !== null) clearTimeout(previoId);
-		};
-	});
-	/** Cubo en vivo con el mismo dibujo del mapa (tinta por tipo + inicial). */
-	let previoInicial = $derived(inicialVistaPrevia(previoDeb));
-	let previoCaras = $derived(carasVistaPrevia(accountType));
 	/** Id del goto diferido tras el éxito (se limpia en onDestroy). */
 	let gotoId: ReturnType<typeof setTimeout> | null = null;
 	onDestroy(() => {
@@ -269,23 +249,8 @@
 	enlaceHref="/login"
 	nota="Al registrarte recibirás un código para verificar tu email."
 >
-	{#snippet vistaPrevia()}
-		<div
-			class="flex h-full min-h-105 flex-col items-center justify-center gap-3 border border-ink-300 bg-sand p-8 text-center"
-		>
-			<p class="text-caption text-ink-600">Vista previa</p>
-			<svg width="200" height="170" viewBox="0 0 200 170" role="img" aria-label="Vista previa de tu cubo en el mapa">
-				<polygon points="100,20 180,60 100,100 20,60" fill={previoCaras.tapa} stroke="currentColor" stroke-width="1.5" />
-				<polygon points="20,60 100,100 100,150 20,110" fill={previoCaras.izquierda} />
-				<polygon points="180,60 100,100 100,150 180,110" fill={previoCaras.derecha} />
-				<text x="100" y="62" text-anchor="middle" dominant-baseline="middle" font-size="28" font-weight="700" fill="currentColor">{previoInicial}</text>
-			</svg>
-			<p class="text-body-lg font-semibold">@{previoDeb.trim().replace(/^@+/, '') || 'usuario'}</p>
-			<p class="text-body text-ink-600">{firstName.trim() || 'Tu nombre'}</p>
-		</div>
-	{/snippet}
 	<div use:swipeAuth={'/register'}>
-		<p class="mt-1 text-body text-ink-600">Tu cuenta queda fija en el mapa.</p>
+		<p class="mt-1 text-body text-ink-600">Creá tu cuenta para participar.</p>
 
 				{#if exito}
 					<div role="status" class="flex flex-col items-center gap-2 py-8 text-center">

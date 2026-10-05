@@ -1,5 +1,5 @@
 // TYPE: Functional
-// ROLE: Spec e2e del papelito (CA-DIS-15-01/03/05).
+// ROLE: Spec e2e de la tarjeta de post (CA-DIS-15-01/03/05).
 // RESPONSIBILITY: Matriz 7 cats × 3 tamaños + extremos sin desborde + menú sin navegar.
 // MAIN OPERATION: Ninguna (spec; siembra por SQL directo, sin rate-limits).
 import { execFileSync } from 'node:child_process';
@@ -17,7 +17,7 @@ const CATS: [string, string][] = [
 	['ayuda_mutua', 'torn'], ['propuesta', 'recto'], ['servicio', 'spikes'], ['lugares', 'waves']
 ];
 
-test('matriz papelito', async ({ page }) => {
+test('matriz tarjeta de post', async ({ page }) => {
 	for (const [i, [slug, borde]] of CATS.entries()) {
 		psql(`INSERT INTO postas (id, author_id, categoria_id, propiedades, titulo, cuerpo, estilo, created_at)
 			SELECT '22222222-2222-7222-8222-2222222222${String(i).padStart(2, '0')}', v.id, c.id, CASE c.slug WHEN 'venta_oferta' THEN '{mercado}' WHEN 'servicio' THEN '{mercado}' WHEN 'objetos_perdidos' THEN '{ayuda}' WHEN 'ayuda_mutua' THEN '{ayuda}' ELSE '{aviso}' END::text[], 'Muestra ${slug} numero ${i}', 'Cuerpo de muestra para la matriz.', jsonb_build_object('borde', '${borde}'), now() - (${i} || ' minutes')::interval
@@ -59,7 +59,7 @@ test('matriz papelito', async ({ page }) => {
 });
 
 /** CA-DIS-15-03: extremos sin desborde visible a 320/360/720 + CA-15-05 menú sin navegar. */
-test('papelito estres y menu no navega', async ({ page }) => {
+test('post estres y menu no navega', async ({ page }) => {
 	const titulo = 'T'.repeat(120);
 	const cuerpo = 'C'.repeat(2000);
 	psql(`INSERT INTO postas (id, author_id, categoria_id, propiedades, titulo, cuerpo, precio, created_at)
@@ -96,5 +96,5 @@ test('papelito estres y menu no navega', async ({ page }) => {
 	await page.getByRole('menuitem', { name: 'Copiar enlace' }).click();
 	await expect.poll(async () => page.url(), { timeout: 5_000 }).toContain('/feed');
 	expect(page.url()).toContain('/feed');
-	await page.screenshot({ path: '/tmp/opencode/verifica/v2-papelito.png' });
+	await page.screenshot({ path: '/tmp/opencode/verifica/v2-post-matriz.png' });
 });

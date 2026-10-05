@@ -2,11 +2,11 @@
 	import { caida } from '$lib/voz/messages';
 	/**
 	 * @component DisenoPage
-	 * @description Referencia visual de DIS-01 (tokens y papelitos) y DIS-03
+	 * @description Referencia visual de DIS-01 (tokens y postas) y DIS-03
 	 * (componentes base y estados). Solo en desarrollo: en
 	 * producción muestra "no existe".
 	 */
-	import { PAPELES_CATALOGO, papelDeCategoria } from '$lib/features/posts/note-palette';
+	import { FONDOS_CATALOGO, fondoDeCategoria } from '$lib/features/posts/note-palette';
 	import { THEME } from '$lib/design-system/tokens';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
@@ -76,15 +76,15 @@
 			{/each}
 		</div>
 
-		<h2 class="mt-8 text-display-sm">Papelitos por categoría (7)</h2>
+		<h2 class="mt-8 text-display-sm">Postas por categoría (7)</h2>
 		<div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-			{#each Object.entries(PAPELES_CATALOGO) as [slug, par] (slug)}
-				{@const resuelto = papelDeCategoria(slug)}
+			{#each Object.entries(FONDOS_CATALOGO) as [slug, par] (slug)}
+				{@const resuelto = fondoDeCategoria(slug)}
 				<article
 					class=" border border-ink-200 p-3"
-					style="background: {resuelto.tinta}; border-top: 6px solid {resuelto.cinta}"
+					style="background: {resuelto.tinta}; border-top: 6px solid {resuelto.acento}"
 				>
-					<p class="text-caption font-bold uppercase" style="color: {resuelto.cinta}">
+					<p class="text-caption font-bold uppercase" style="color: {resuelto.acento}">
 						{par.icono} · {slug}
 					</p>
 					<p class="mt-1 text-body font-semibold text-ink-900">Título de ejemplo</p>
@@ -228,7 +228,7 @@
 				variant="secondary"
 				onclick={() =>
 					void confirmDialog.request({
-						title: '¿Borrar este papelito?',
+						title: '¿Borrar esta posta?',
 						message: 'Deja de verse para todos. No se puede deshacer.',
 						okLabel: 'Borrar',
 						danger: true
@@ -253,8 +253,8 @@
 			<Button variant="secondary" onclick={() => (demoBloquear = true)}>Bloquear</Button>
 			<CompartirModal
 				bind:open={demoCompartir}
-				titulo="Papelito de ejemplo"
-				cuerpo="Vista previa de cómo se ve el papelito al compartirlo."
+				titulo="Posta de ejemplo"
+				cuerpo="Vista previa de cómo se ve la posta al compartirlo."
 				enlace={shareUrl('demo-123', 'https://posta.example')}
 			/>
 			<BloquearModal
@@ -299,7 +299,7 @@
 				cargando={false}
 				error={null}
 				vacio={true}
-				titleVacio="Todavía no hay papelitos por acá"
+				titleVacio="Todavía no hay postas por acá"
 				textVacio="¿Publicás el primero?"
 				etiquetaActionVacio="Publicar"
 			>
@@ -346,7 +346,7 @@
 			<div class=" bg-paper-raised p-4 shadow-sm">sm · reposo</div>
 			<div class=" bg-paper-raised p-4 shadow-md">md · hover/menú</div>
 			<div class=" bg-paper-raised p-4 shadow-lg">lg · modal</div>
-			<div class=" bg-paper-raised p-4 shadow-lift">lift · papelito</div>
+			<div class=" bg-paper-raised p-4 shadow-lift">lift · posta</div>
 		</div>
 		<p class="mt-2 text-caption text-ink-600">
 			z: mapa 0 · overlay 10 · nav 30 · menú 40 · hoja 50 · toast 60 · tooltip 70

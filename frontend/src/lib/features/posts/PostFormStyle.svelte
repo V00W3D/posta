@@ -1,14 +1,14 @@
 <!--
 TYPE: Functional
 ROLE: Secciones 03-04 del alta de postas (resolución, estilo)
-RESPONSIBILITY: Regla + estilo del papelito
+RESPONSIBILITY: Regla + estilo del posta
 MAIN OPERATION: Edita regla/estilo vía binds con preview
 -->
 <script lang="ts">
 	/**
 	 * @component PostFormStyle
 	 * @description Secciones 03 (Resolución) y 04
-	 *              (Estilo del papelito con preview). Estado en `PostForm`.
+	 *              (Estilo del posta con preview). Estado en `PostForm`.
 	 */
 	import {
 		BORDES,
@@ -59,7 +59,7 @@ MAIN OPERATION: Edita regla/estilo vía binds con preview
 	<Select label="Cómo se resuelve" bind:value={regla} options={ruleOptions} />
 </div>
 
-<!-- Sección: Estilo del papelito -->
+<!-- Sección: Estilo del posta -->
 <div class="mt-6 border-t border-ink-200 pt-4" id="paso-4">
 	<p class="type-kicker mb-3">03 — Estilo y visibilidad</p>
 	<Select

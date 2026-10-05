@@ -2,7 +2,7 @@
 TYPE: Functional
 ROLE: Pantalla única de recurso no disponible (UI-32)
 RESPONSIBILITY: Titular + texto + Ir al feed
-MAIN OPERATION: Muestra el papelito ya no clavado con foco al titular
+MAIN OPERATION: Muestra el posta ya no clavado con foco al titular
 -->
 <script lang="ts">
 	/**
@@ -25,7 +25,7 @@ MAIN OPERATION: Muestra el papelito ya no clavado con foco al titular
 </script>
 
 <div class="mx-auto flex max-w-xl flex-col items-center px-6 py-16 text-center">
-	<IlustracionVacio name="papelitos" />
+	<IlustracionVacio name="postas" />
 	<h1
 		bind:this={titular}
 		tabindex="-1"

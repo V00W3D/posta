@@ -94,7 +94,7 @@
 		<span></span>
 	</EstadoVista>
 {:else}
-	<div class="sticky top-0 z-mapa-overlay bg-paper-raised pb-2">
+	<div class="sticky top-0 z-flotante bg-paper-raised pb-2">
 		<input
 			type="search"
 			class="w-full border border-ink-300 bg-paper px-3 py-2 text-body"

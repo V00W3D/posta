@@ -170,19 +170,30 @@ test.describe('shell CA-04: buscador global', () => {
 });
 
 test.describe('shell CA-05: geometría a 1920x1080', () => {
-	test('logo centrado sobre la sidebar y sidebar en x=0', async ({ page }) => {
+	test('header simétrico y sidebar en x=0', async ({ page }) => {
 		await openAt(page, DESKTOP, '/feed');
 		const sidebar = sidebarDe(page);
-		const logo = page.getByRole('link', { name: 'Posta, inicio' });
 		const cajaBarra = await sidebar.boundingBox();
-		const cajaLogo = await logo.boundingBox();
 		expect(cajaBarra, 'sidebar sin caja').not.toBeNull();
-		expect(cajaLogo, 'logo sin caja').not.toBeNull();
-		if (!cajaBarra || !cajaLogo) return;
+		if (!cajaBarra) return;
 		expect(cajaBarra.x, 'la sidebar no empieza en x=0').toBe(0);
-		const centroBarra = cajaBarra.x + cajaBarra.width / 2;
-		const centroLogo = cajaLogo.x + cajaLogo.width / 2;
-		expect(Math.abs(centroLogo - centroBarra), `logo en ${centroLogo}, barra en ${centroBarra}`).toBeLessThanOrEqual(4);
+		// Simetría perfecta del header: padding izquierdo == derecho (16/16).
+		const fila = page.locator('header > div').first();
+		const cajaFila = await fila.boundingBox();
+		expect(cajaFila, 'header sin caja').not.toBeNull();
+		if (!cajaFila) return;
+		const logo = page.getByRole('link', { name: 'Posta, inicio' });
+		const cajaLogo = await logo.boundingBox();
+		expect(cajaLogo, 'logo sin caja').not.toBeNull();
+		if (!cajaLogo) return;
+		expect(Math.round(cajaLogo.x), 'logo alineado al padding del header').toBe(16);
+		// Buscador centrado al viewport (centro exacto ±2px).
+		const campo = page.getByRole('searchbox').first();
+		const cajaCampo = await campo.boundingBox();
+		expect(cajaCampo, 'buscador sin caja').not.toBeNull();
+		if (!cajaCampo) return;
+		const centroCampo = cajaCampo.x + cajaCampo.width / 2;
+		expect(Math.abs(centroCampo - 960), `buscador en ${centroCampo}`).toBeLessThanOrEqual(2);
 	});
 });
 

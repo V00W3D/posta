@@ -4,7 +4,7 @@
  * @description Marco único de las pantallas de acceso (DIS-23): bg ciudad
  *              no explorable con deriva lenta al 35 % degradado a paper en los
  *              bordes (en celular paper liso; sin deriva con reduced-motion),
- *              tarjeta-papelito centrada (paper-raised, hairline, radio md,
+ *              tarjeta-posta centrada (paper-raised, hairline, radio md,
  *              sombra lg) con cinta senal de 56×18 px a −4° arriba a la
  *              izquierda. Zonas AI (marca) / AD (pregunta+enlace) / CC
  *              (tarjeta 400 px, 440 en registro) / BC (nota). Sin header.
@@ -20,8 +20,6 @@ type Props = {
 	enlaceHref?: string;
 	nota?: string;
 	children: Snippet;
-	/** El registro usa CI para su vista previa. */
-	vistaPrevia?: Snippet;
 };
 
 let {
@@ -31,8 +29,7 @@ let {
 	enlaceTexto = '',
 	enlaceHref = '',
 	nota = '',
-	children,
-	vistaPrevia
+	children
 }: Props = $props();
 </script>
 
@@ -47,9 +44,6 @@ let {
 					class="font-semibold text-brand underline hover:text-brand-hover">{enlaceTexto}</a
 				>{/if}
 		</p>
-		{#if vistaPrevia}
-			<aside class="auth-ci">{@render vistaPrevia()}</aside>
-		{/if}
 		<section aria-label={titulo} class="auth-tarjeta">
 			<span class="auth-cinta" aria-hidden="true"></span>
 			<h1 class="auth-titulo">{titulo}</h1>
@@ -106,10 +100,7 @@ let {
 		font-size: var(--text-caption);
 		color: var(--color-ink-600);
 	}
-	.auth-ci {
-		display: none;
-	}
-	/* Tarjeta-papelito: paper-raised, hairline, rectangular, sombra lg. */
+	/* Tarjeta-posta: paper-raised, hairline, rectangular, sombra lg. */
 	.auth-tarjeta {
 		position: relative;
 		grid-area: cc;
@@ -171,23 +162,21 @@ let {
 	@media (min-width: 1024px) {
 		.auth-grilla {
 			grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-			grid-template-areas: 'ai ac ad' 'ci cc cd' 'bi bc bd';
+			grid-template-areas: 'ai ac ad' 'cb cc cd' 'bi bc bd';
 			align-items: center;
 		}
 		.auth-ad {
 			justify-self: end;
 		}
-		.auth-ci {
-			display: block;
-			grid-area: ci;
-		}
 	}
 	@media (max-width: 639px) {
-		/* Celular: paper liso, sin ciudad. */
+		/* Celular: paper liso, sin ciudad. La regla de registro (480px)
+		 * tiene más especificidad: hay que repetirla acá. */
 		.auth-ciudad {
 			display: none;
 		}
-		.auth-tarjeta {
+		.auth-tarjeta,
+		.auth-marco[data-auth-marco='registro'] .auth-tarjeta {
 			width: calc(100% - 32px);
 		}
 	}

@@ -20,8 +20,8 @@ DEFINES: 6 escenas, textos en pantalla, correspondencia escena↔código/ruta
 |---|--------|----------------------|--------------------------|---------------|
 | 1 | 0–3 s | `/mapa`: la ciudad iso de cubos; la cámara se acerca y un cubo se levanta al seleccionarlo. | «Tu terreno propio en una ciudad compartida.» | Mapa cubo — `frontend/src/routes/mapa/`, `GET /world/plots` |
 | 2 | 3–7 s | Buscador del header: se escribe «bici»; aparecen sugerencias y los cubos que coinciden se resaltan. | «Buscá "bici" y encontrá quién la tiene.» | Búsqueda — `lib/features/buscador/sugerencias.ts`, `GET /mapa/sugerencias`, `GET /mapa/buscar` |
-| 3 | 7–12 s | Se abre la tarjeta de una cuenta: perfil público con su papelito real (mismo componente `Papelito`). | «Cada cuenta muestra lo suyo.» | Tarjeta/perfil — `GET /usuarios/:username/perfil`, componente `Papelito` (DIS-15) |
-| 4 | 12–18 s | `/publicar`: se completa el formulario y se publica; el papelito nuevo cae en el feed. | «Publicá lo tuyo.» | Publicar — `frontend/src/routes/publicar/`, `POST /postas` |
+| 3 | 7–12 s | Se abre la tarjeta de una cuenta: perfil público con su posta real (mismo componente `PostNote`). | «Cada cuenta muestra lo suyo.» | Tarjeta/perfil — `GET /usuarios/:username/perfil`, componente `Papelito` (DIS-15) |
+| 4 | 12–18 s | `/publicar`: se completa el formulario y se publica; la posta nueva cae en el feed. | «Publicá lo tuyo.» | Publicar — `frontend/src/routes/publicar/`, `POST /postas` |
 | 5 | 18–24 s | `/feed`: lista de postas de varias categorías, más nuevas primero; scroll corto. | «Mirá lo que pasa cerca.» | Feed — `frontend/src/routes/feed/`, `GET /feed`, `GET /categorias` |
 | 6 | 24–30 s | Vuelta a la ciudad completa en `/mapa`; fundido a la marca `posta`. | «Posta.» (solo marca) | Marca — `frontend/static/` (`llms.txt`, `humans.txt`), cierre sobre el mapa |
 

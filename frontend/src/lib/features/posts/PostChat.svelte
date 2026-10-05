@@ -15,7 +15,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	 *              inline, y panel de detecciones con acciones propuestas.
 	 */
 	import { onMount, onDestroy } from 'svelte';
-	import { mensajesApi } from '$lib/features/posts/api';
+	import { messageApi } from '$lib/features/posts/api';
 	import { session } from '$lib/stores/session.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { MESSAGE_LIMITS, type Detection, type Post, type PostMessage } from '$lib/domain/post';
@@ -79,7 +79,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	// Propósito: refresca el feed sin pisar el input; decide si hubo error de carga.
 	const refrescar = async () => {
 		try {
-			messages = await mensajesApi.listar(post.id, PAGE, 0);
+			messages = await messageApi.listar(post.id, PAGE, 0);
 			hayMas = messages.length >= PAGE;
 			total = messages.length;
 			errorCarga = '';
@@ -93,7 +93,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	// Propósito: carga los anteriores (hacia atrás) anteponiéndolos al feed.
 	const cargarAnteriores = async () => {
 		try {
-			const prev = await mensajesApi.listar(post.id, PAGE, messages.length);
+			const prev = await messageApi.listar(post.id, PAGE, messages.length);
 			if (prev.length === 0) {
 				hayMas = false;
 				return;
@@ -110,7 +110,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		const c = body.trim();
 		if (!c) return;
 		try {
-			const upd = await mensajesApi.editar(post.id, m.id, c);
+			const upd = await messageApi.editar(post.id, m.id, c);
 			messages = messages.map((x) => (x.id === m.id ? upd : x));
 			editingId = null;
 		} catch (e) {
@@ -133,7 +133,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		}
 		if (!ok) return;
 		try {
-			await mensajesApi.borrar(post.id, m.id);
+			await messageApi.borrar(post.id, m.id);
 			messages = messages.filter((x) => x.id !== m.id);
 		} catch (e) {
 			errorEnvio = e instanceof Error ? e.message : caida('borrar');
@@ -163,7 +163,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		replyTo = null;
 		ajustarCampo();
 		try {
-			const out = await mensajesApi.crear(post.id, body, parent);
+			const out = await messageApi.crear(post.id, body, parent);
 			messages = messages.map((m) => (m.id === optimista.id ? out.mensaje : m));
 			detecciones = out.detecciones ?? [];
 			cancelConstancia = (out.detecciones ?? []).some((d) => d.accion === 'registrar_cancelacion');

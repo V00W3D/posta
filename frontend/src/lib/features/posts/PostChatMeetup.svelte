@@ -10,7 +10,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 	 * @component PostChatMeetup
 	 * @description Acciones de la charla en ventas (encuentro, precio, cierre).
 	 */
-	import { mensajesApi, postsApi } from '$lib/features/posts/api';
+	import { messageApi, postsApi } from '$lib/features/posts/api';
 	import { session } from '$lib/stores/session.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import {
@@ -67,7 +67,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 		fijando = true;
 		errorEncuentro = '';
 		try {
-			const m = await mensajesApi.encuentro(post.id, lugar.trim(), cuando.trim());
+			const m = await messageApi.encuentro(post.id, lugar.trim(), cuando.trim());
 			onmensaje(m, detecciones.filter((d) => d.accion !== 'fijar_encuentro'));
 			encuentroAbierto = false;
 			lugar = '';
@@ -85,7 +85,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 		if (preguntando) return;
 		preguntando = true;
 		try {
-			const out = await mensajesApi.crear(post.id, '¿Está disponible?');
+			const out = await messageApi.crear(post.id, '¿Está disponible?');
 			onmensaje(out.mensaje, out.detecciones ?? []);
 		} finally {
 			preguntando = false;
@@ -98,7 +98,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 		confirmando = true;
 		try {
 			await postsApi.editar(post.id, { disponible: true });
-			const out = await mensajesApi.crear(post.id, 'Sí, disponible');
+			const out = await messageApi.crear(post.id, 'Sí, disponible');
 			onmensaje(out.mensaje, out.detecciones ?? []);
 			onchange?.();
 		} finally {
@@ -113,7 +113,7 @@ MAIN OPERATION: Formularios de encuentro/precio + botones de detección
 		enviandoMonto = true;
 		errorMonto = '';
 		try {
-			const out = await mensajesApi.crear(post.id, `Te ofrezco $${m}`);
+			const out = await messageApi.crear(post.id, `Te ofrezco $${m}`);
 			onmensaje(out.mensaje, out.detecciones ?? []);
 			monto = '';
 		} catch (e) {

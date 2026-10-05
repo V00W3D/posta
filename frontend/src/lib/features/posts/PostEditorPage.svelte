@@ -9,7 +9,7 @@ MAIN OPERATION: Envuelve PostForm (crear o editar) y redirige al detalle ante é
 	 * @component PostEditorPage
 	 * @description Chrome UI-09: AI Volver+Cancelar/título, AC pasos clicables,
 	 *              AD borrador+Publicar; CC PostForm; CD preview viva sticky
-	 *              (Papelito tarjeta/mini/completo); BI borrador, BD Publicar.
+	 *              (Posta tarjeta/mini/completo); BI borrador, BD Publicar.
 	 *              Celular: pasos en fila + preview en desplegable.
 	 */
 	import { goto } from '$app/navigation';
@@ -56,13 +56,13 @@ MAIN OPERATION: Envuelve PostForm (crear o editar) y redirige al detalle ante é
 		}))
 	);
 
-	const tituloPagina = $derived(mode === 'editar' ? 'EDITAR PAPELITO' : 'PUBLICAR UN PAPELITO');
+	const tituloPagina = $derived(mode === 'editar' ? 'EDITAR POSTA' : 'PUBLICAR UNA POSTA');
 	// Propósito: el Publicar de cabecera se habilita con lo mínimo (categoría+título);
 	// la validación completa vive en PostForm y avisa por campo.
 	const faltaRazon = (v: Post | null): string | null => {
 		if (!v || !v.categoria) return 'Falta la categoría';
 		const t = v.titulo.trim();
-		if (!t || t === 'Título del papelito') return 'Falta el título';
+		if (!t || t === 'Título de la posta') return 'Falta el título';
 		return null;
 	}
 	let falta = $derived(faltaRazon(vista));
@@ -134,7 +134,7 @@ MAIN OPERATION: Envuelve PostForm (crear o editar) y redirige al detalle ante é
 		cargando={loading}
 		error={null}
 		vacio={sinPermiso}
-		titleVacio="Este papelito ya no está clavado"
+		titleVacio="Esta posta ya no existe"
 		textVacio="Capaz se borró, venció o no tenés permiso para editarlo."
 		etiquetaActionVacio="Volver al feed"
 		onactionVacio={() => goto('/feed')}
@@ -148,7 +148,7 @@ MAIN OPERATION: Envuelve PostForm (crear o editar) y redirige al detalle ante é
 			<Stepper pasos={pasosStepper} onchange={(id) => irAPaso(id)} />
 			<div class="flex min-h-[44px] items-center gap-2" aria-label="Borrador y publicar">
 				<p class="text-caption text-ink-600" role="status">{borradorTexto}</p>
-				<Button variant="brand" size="sm" disabled={deshabilitado} title={falta ?? 'Publicar el papelito'} onclick={publicar}>
+				<Button variant="brand" size="sm" disabled={deshabilitado} title={falta ?? 'Publicar la posta'} onclick={publicar}>
 					{mode === 'editar' ? 'Guardar' : 'Publicar'}
 				</Button>
 			</div>
@@ -185,7 +185,7 @@ MAIN OPERATION: Envuelve PostForm (crear o editar) y redirige al detalle ante é
 					<Button variant="secondary" onclick={pedirBorrador}>Guardar borrador</Button>
 					<div class="flex gap-2">
 						<Button variant="ghost" onclick={() => void salir()}>Cancelar</Button>
-						<Button variant="brand" disabled={deshabilitado} title={falta ?? 'Publicar el papelito'} onclick={publicar}>
+						<Button variant="brand" disabled={deshabilitado} title={falta ?? 'Publicar la posta'} onclick={publicar}>
 							{mode === 'editar' ? 'Guardar cambios' : 'Publicar'}
 						</Button>
 					</div>
@@ -213,7 +213,7 @@ MAIN OPERATION: Envuelve PostForm (crear o editar) y redirige al detalle ante é
 					{#if vista}
 						<PostNote post={vista} size={vistaModo} />
 					{:else}
-						<p class="border border-dashed border-ink-200 p-4 text-body text-ink-600">Empezá a escribir y acá ves tu papelito.</p>
+						<p class="border border-dashed border-ink-200 p-4 text-body text-ink-600">Empezá a escribir y acá ves tu posta.</p>
 					{/if}
 				</div>
 			</aside>
@@ -227,7 +227,7 @@ MAIN OPERATION: Envuelve PostForm (crear o editar) y redirige al detalle ante é
 					{#if vista}
 						<PostNote post={vista} size="tarjeta" />
 					{:else}
-						<p class="text-body text-ink-600">Empezá a escribir y acá ves tu papelito.</p>
+						<p class="text-body text-ink-600">Empezá a escribir y acá ves tu posta.</p>
 					{/if}
 				</div>
 			</details>

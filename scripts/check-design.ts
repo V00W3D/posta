@@ -220,7 +220,7 @@ export const parseSeedAccents = (seed: string): Map<string, string> => {
   return out;
 };
 
-/** Parsea PAPELES_CATALOGO slug → cinta desde note-palette.ts (por posición, sin nombrar claves). */
+/** Parsea FONDOS_CATALOGO slug → acento desde note-palette.ts (por posición, sin nombrar claves). */
 export const parseCintas = (palette: string): Map<string, string> => {
   const out = new Map<string, string>();
   const rx = /(\w+):\s*\{\s*\w+:\s*'([^']+)'\s*,\s*\w+:\s*'([^']+)'/g;
@@ -233,7 +233,7 @@ export const parseCintas = (palette: string): Map<string, string> => {
 };
 
 /**
- * Intención: CA-01-05 — el accent_hex del seed coincide con la cinta del papelito;
+ * Intención: CA-01-05 — el accent_hex del seed coincide con el acento del posta;
  * qué falla si: se compara con mayúsculas distintas → se normaliza a minúsculas.
  * Efecto: una violación por categoría divergente.
  */
@@ -242,9 +242,9 @@ export const checkCintas = (seed: Map<string, string>, cintas: Map<string, strin
   for (const [slug, acc] of seed) {
     const cinta = cintas.get(slug);
     if (!cinta) {
-      v.push({ file: "frontend/src/lib/features/posts/note-palette.ts", line: 1, rule: "CA-01-05:cinta-faltante:" + slug, text: `sin cinta para ${slug}` });
+      v.push({ file: "frontend/src/lib/features/posts/note-palette.ts", line: 1, rule: "CA-01-05:acento-faltante:" + slug, text: `sin acento para ${slug}` });
     } else if (cinta !== acc) {
-      v.push({ file: "frontend/src/lib/features/posts/note-palette.ts", line: 1, rule: "CA-01-05:deriva:" + slug, text: `${slug}: seed ${acc} != cinta ${cinta}` });
+      v.push({ file: "frontend/src/lib/features/posts/note-palette.ts", line: 1, rule: "CA-01-05:deriva:" + slug, text: `${slug}: seed ${acc} != acento ${cinta}` });
     }
   }
   return v;

@@ -26,7 +26,7 @@ MAIN OPERATION: Renderiza un estado según props; el contenido va en snippet
 		textVacio: string;
 		etiquetaReintento?: string;
 		etiquetaActionVacio?: string;
-		ilustracion?: 'ciudad' | 'papelitos' | 'buzon' | 'campana' | 'marcador' | 'candado';
+		ilustracion?: 'ciudad' | 'postas' | 'buzon' | 'campana' | 'marcador' | 'candado';
 		/** Estado sin permiso: candado + "Esto es privado" + acción. */
 		sinPermiso?: boolean;
 		textSinPermiso?: string;
@@ -47,7 +47,7 @@ MAIN OPERATION: Renderiza un estado según props; el contenido va en snippet
 		textVacio,
 		etiquetaReintento = 'Reintentar',
 		etiquetaActionVacio,
-		ilustracion = 'papelitos',
+		ilustracion = 'postas',
 		sinPermiso = false,
 		textSinPermiso = 'Esto es privado',
 		etiquetaActionPermiso,

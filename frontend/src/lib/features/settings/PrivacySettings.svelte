@@ -3,7 +3,7 @@
 	/**
 	 * @component PrivacidadAjustes
 	 * @description Sección Privacidad de /ajustes (UI-15 sobre PRIV-04): cuenta privada,
-	 * quién puede escribirme, búsqueda del mapa, foto/bio en el cubo y
+	 * quién puede escribirme, aparecer en búsquedas, foto/bio en el perfil y
 	 * visibilidad por defecto. Guarda en PATCH /me/ajustes.
 	 */
 	import { onMount } from 'svelte';
@@ -67,9 +67,9 @@
 					<option value="nadie">Nadie</option>
 				</select>
 			</label>
-			<Switch bind:checked={ajustes.aparece_en_busqueda} label="Aparecer en la búsqueda del mapa" />
-			<Switch bind:checked={ajustes.mostrar_foto} label="Mostrar mi foto en mi cubo" />
-			<Switch bind:checked={ajustes.mostrar_bio} label="Mostrar mi bio en mi cubo" />
+			<Switch bind:checked={ajustes.aparece_en_busqueda} label="Aparecer en las búsquedas" />
+			<Switch bind:checked={ajustes.mostrar_foto} label="Mostrar mi foto en mi perfil" />
+			<Switch bind:checked={ajustes.mostrar_bio} label="Mostrar mi bio en mi perfil" />
 			<label class="flex flex-col gap-1">
 				Visibility por defecto de mis postas
 				<select class=" border px-2 py-1" bind:value={ajustes.visibilidad_default}>

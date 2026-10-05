@@ -5,7 +5,7 @@
 import { describe, expect, test } from "bun:test";
 import { checkCintas, checkContrastes, checkLiterals, checkTokenClasses, contraste, parseCintas, parseSeedAccents, parseTokens, strip, stripComments } from "./check-design";
 
-const CSS = ":root{--color-ink-100:#ece8de;--color-ink-900:#1e1c18;--color-paper:#f4f1ea;--color-brand:#1f5c4d;--color-on-brand:#ffffff;--color-field:#ffffff;--color-field-border:#8a8376;--color-paper-raised:#fdfcf9;--color-paper-sunken:#ebe6db;--color-papel-venta_oferta:#f3e3a9;}";
+const CSS = ":root{--color-ink-100:#ece8de;--color-ink-900:#1e1c18;--color-paper:#f4f1ea;--color-brand:#1f5c4d;--color-on-brand:#ffffff;--color-field:#ffffff;--color-field-border:#8a8376;--color-paper-raised:#fdfcf9;--color-paper-sunken:#ebe6db;--color-post-fondo-venta_oferta:#f3e3a9;}";
 
 describe("check-design", () => {
   test("CA-01-01: literal fuera de tokens falla, en app.css pasa, comentario no cuenta", () => {
@@ -27,7 +27,7 @@ describe("check-design", () => {
     const bad = new Map([["ink-900", "#1e1c18"], ["paper", "#1e1c18"]]);
     expect(checkContrastes(bad).some((x) => x.rule.startsWith("CA-01-02"))).toBe(true);
   });
-  test("CA-01-05: seed y cinta iguales pasan, deriva falla", () => {
+  test("CA-01-05: seed y acento iguales pasan, deriva falla", () => {
     const seed = parseSeedAccents("slug: 'lugares', x: 1, accent_hex: '#7A5F12'");
     const pal = parseCintas("lugares: { papel: '#eedfc3', cinta: '#7a5f12'");
     expect(checkCintas(seed, pal).length).toBe(0);

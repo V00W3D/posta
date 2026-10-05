@@ -45,17 +45,7 @@ export const THEME = {
 	danger: '#a3281c',
 	dangerSoft: '#f5dad3',
 	info: '#2f5f7e',
-	infoSoft: '#dce8ee',
-	corcho: '#cfa96f',
-	marco: '#5d4126',
-	// Cubos del mapa (DIS-01): tapa luz, cara izquierda media, derecha sombra.
-	cubePerson: ['#f0e7d2', '#e1d5bb', '#cfc1a3'],
-	cubeBusiness: ['#d5e5dd', '#bfd4ca', '#a5bfb3'],
-	cubeGroup: ['#ebd6bf', '#ddc3a6', '#c9ac8b'],
-	cubePrivate: ['#e3dfd6', '#d3cec3', '#beb8ab'],
-	suelo: '#ebe6db',
-	calle: '#f7f4ee',
-	linea: '#dad4c7'
+	infoSoft: '#dce8ee'
 } as const;
 // Paleta de 8 tintas apagadas para avatares (contraste AA con blanco).
 // Vive acá para que ningún componente tenga hex sueltos.

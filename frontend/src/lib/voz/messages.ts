@@ -9,7 +9,7 @@ export const ERROR_CARGA = 'No pudimos cargar esto';
 /** Símbolo exportado `ERROR_ZONA_MAPA`. */
 export const ERROR_ZONA_MAPA = 'No pudimos cargar esta zona';
 /** Símbolo exportado `VACIO_404`. */
-export const VACIO_404 = 'Este papelito ya no está clavado.';
+export const VACIO_404 = 'Esta posta ya no existe.';
 /** Símbolo exportado `ERRORES`. */
 export const ERRORES = { red: ERROR_RED, carga: ERROR_CARGA, zonaMapa: ERROR_ZONA_MAPA, noEncontrado: VACIO_404 } as const;
 /**

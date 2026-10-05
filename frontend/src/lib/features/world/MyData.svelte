@@ -98,8 +98,8 @@
 		saveAll.run(rows);
 	}
 
-	// Propósito: guarda solo la foto (PATCH /cuenta/foto); la tapa del cubo
-	// la dibuja. Si falla, la foto anterior queda intacta en el backend.
+	// Propósito: guarda solo la foto (PATCH /cuenta/foto).
+	// Si falla, la foto anterior queda intacta en el backend.
 	const savePhotoAction = createAction((url: string) => worldApi.savePhoto(url), {
 		ok: 'Tu foto quedó guardada',
 		fallback: caida('guardar tu foto'),
@@ -185,7 +185,7 @@
 				</div>
 			</div>
 			<p class="text-caption text-ink-600">
-				Contá lo que quieras mostrar en el mapa ({rows.length}/{MAX_ATTRIBUTES}). Lo
+				Contá lo que quieras mostrar en tu perfil ({rows.length}/{MAX_ATTRIBUTES}). Lo
 				marcado como visible lo ve toda la gente.
 			</p>
 			{#each rows as f, i (i)}
@@ -198,7 +198,7 @@
 					<p class="mt-1 text-caption text-ink-600">{f.clave.trim().length}/30 · {f.valor.trim().length}/30</p>
 					<label class="mt-2 flex min-h-[44px] cursor-pointer items-center gap-2 text-body text-ink-700">
 						<input type="checkbox" bind:checked={f.visible} class="h-5 w-5 accent-brand" />
-						Visible en el mapa
+						Visible en tu perfil
 					</label>
 					<button
 						type="button"

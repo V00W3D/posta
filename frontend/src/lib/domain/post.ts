@@ -1,6 +1,6 @@
 /**
  * @module posta
- * @description Dominio cartelera — tipos, límites y reglas en un solo lugar.
+ * @description Dominio red social — tipos, límites y reglas en un solo lugar.
  *              Única fuente del frontend para longitudes, rangos, reglas de
  *              resolución y el mapeo form-state → payload de API (el form
  *              ya habla con nombres de la API).
@@ -115,14 +115,14 @@ export type PostItem = {
 	position: number;
 };
 
-/** Estilo visual del papelito (columna `estilo` del backend, JSONB con defaults). */
+/** Estilo visual del posta (columna `estilo` del backend, JSONB con defaults). */
 export type PostBorder = 'recto' | 'spikes' | 'waves' | 'torn';
 export type PostTexture = 'papel' | 'kraft' | 'cuadriculado';
 export type PostFont = 'display' | 'texto' | 'mono';
-/** Tintas del papelito: `auto` hereda el acento de la categoría. */
+/** Tintas del posta: `auto` hereda el acento de la categoría. */
 export type PostInk = 'auto' | 'marfil' | 'arena' | 'celeste' | 'menta' | 'rosa' | 'lila';
 
-/** Estilo visual del papelito: borde, intensidad, textura, fuente y tinta. */
+/** Estilo visual del posta: borde, intensidad, textura, fuente y tinta. */
 export type PostStyle = {
 	borde: PostBorder;
 	intensidad: 1 | 2 | 3;
@@ -140,7 +140,7 @@ export const STYLE_DEFAULT: PostStyle = {
 	tinta: 'auto'
 };
 
-/** Opciones de borde del papelito para el selector de estilo. */
+/** Opciones de borde de la posta para el selector de estilo. */
 export const BORDES: { value: PostBorder; label: string }[] = [
 	{ value: 'recto', label: 'Recto' },
 	{ value: 'spikes', label: 'Picos' },
@@ -148,21 +148,21 @@ export const BORDES: { value: PostBorder; label: string }[] = [
 	{ value: 'torn', label: 'Rasgado' }
 ];
 
-/** Opciones de textura del papelito para el selector de estilo. */
+/** Opciones de textura de la posta para el selector de estilo. */
 export const TEXTURAS: { value: PostTexture; label: string }[] = [
 	{ value: 'papel', label: 'Papel' },
 	{ value: 'kraft', label: 'Kraft' },
 	{ value: 'cuadriculado', label: 'Cuadriculado' }
 ];
 
-/** Opciones de fuente del papelito para el selector de estilo. */
+/** Opciones de fuente de la posta para el selector de estilo. */
 export const FUENTES_ESTILO: { value: PostFont; label: string }[] = [
 	{ value: 'display', label: 'Titular' },
 	{ value: 'texto', label: 'Texto' },
 	{ value: 'mono', label: 'Mono' }
 ];
 
-/** Opciones de tinta del papelito para el selector de estilo. */
+/** Opciones de tinta de la posta para el selector de estilo. */
 export const TINTAS: { value: PostInk; label: string }[] = [
 	{ value: 'auto', label: 'Auto' },
 	{ value: 'marfil', label: 'Marfil' },
@@ -229,7 +229,7 @@ export type Post = {
 	expires_at: string | null;
 	/** Items estructurados del detalle; vacío si la posta es de texto libre. */
 	items: PostItem[];
-	/** Estilo visual del papelito (backend lo normaliza con defaults). */
+	/** Estilo visual del posta (backend lo normaliza con defaults). */
 	estilo: PostStyle;
 	/** Contadores del feed social (GET /feed, GET /cuenta/guardados). */
 	vistas?: number;
@@ -346,7 +346,7 @@ export type PostInput = {
 	flex_price?: boolean;
 	/** Disponibilidad (solo venta, la cambia el autor). */
 	disponible?: boolean;
-	/** Estilo visual del papelito (borde/intensidad/textura/fuente). */
+	/** Estilo visual del posta (borde/intensidad/textura/fuente). */
 	estilo?: PostStyle;
 };
 
