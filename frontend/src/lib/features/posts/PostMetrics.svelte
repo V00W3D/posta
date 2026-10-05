@@ -64,8 +64,8 @@ MAIN OPERATION: Dibuja columnas, filas o torta desde los conteos del frontend
 		`Métricas del post: ${rows.map((f) => `${f.label} ${f.value}`).join(', ')}.`
 	);
 
-	const INKS = ['#1c1917', '#57534e', '#a8a29e', '#b45309'];
-	const colorOf = (i: number): string => INKS[i % INKS.length] ?? '#1c1917';
+	const INKS = ['var(--color-ink-900)', 'var(--color-ink-500)', 'var(--color-ink-300)', 'var(--color-ink-700)'];
+	const colorOf = (i: number): string => INKS[i % INKS.length] ?? 'var(--color-ink-900)';
 
 	// Propósito: punto del círculo para un ángulo (torta dibujada a mano).
 	const pointAt = (cx: number, cy: number, r: number, ang: number): [number, number] => {
@@ -122,7 +122,7 @@ MAIN OPERATION: Dibuja columnas, filas o torta desde los conteos del frontend
 				<path
 					d={arcPath(100, 100, 80, s.from, s.to)}
 					fill={colorOf(i)}
-					stroke="#fafaf9"
+					stroke="var(--color-paper-raised)"
 					stroke-width="2"
 				>
 					<title>{s.label}: {s.value}</title>
