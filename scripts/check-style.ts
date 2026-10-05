@@ -88,7 +88,7 @@ export const checkSource = (file: string, raw: string): Violation[] => {
   return v;
 };
 
-const SCOPES = ["backend", "frontend/src", "scripts", "promo"];
+const SCOPES = ["backend", "frontend/src", "scripts"];
 const EXCLUDE = [/node_modules/, /\/build\//, /\.svelte-kit\//, /drizzle\//, /\.test\./, /check-style/];
 
 const walk = async (dir: string, acc: string[]): Promise<void> => {

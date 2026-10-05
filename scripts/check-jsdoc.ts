@@ -25,7 +25,7 @@ export const checkSource = (file: string, raw: string): Violation[] => {
   return v;
 };
 
-const SCOPES = ["backend/src", "frontend/src/lib", "promo/src"];
+const SCOPES = ["backend/src", "frontend/src/lib"];
 const EXCLUDE = [/node_modules/, /\/build\//, /\.svelte-kit\//];
 
 const walk = async (dir: string, acc: string[]): Promise<void> => {

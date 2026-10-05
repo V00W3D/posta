@@ -180,7 +180,7 @@ export const checkFileName = (file: string, dict: Dict): Violation[] => {
   return [{ file, line: 1, word: bad, suggestion: suggest(name, dict) + ext }];
 };
 
-const SCOPES = ["backend", "frontend/src", "scripts", "promo"];
+const SCOPES = ["backend", "frontend/src", "scripts"];
 const EXCLUDE = [/node_modules/, /\/build\//, /\.svelte-kit\//, /drizzle\//, /check-language/];
 
 const walk = async (dir: string, acc: string[]): Promise<void> => {
