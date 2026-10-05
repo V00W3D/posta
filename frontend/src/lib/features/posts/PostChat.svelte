@@ -194,7 +194,7 @@
 	<h2 class="font-display text-lg font-semibold text-ink-900">
 		Conversación · {total}
 	</h2>
-	<p class="mt-0.5 text-caption text-ink-600">Conversación monitoreada por IA — propone, no decide</p>
+	<p class="mt-0.5 text-caption text-ink-600">Conversación con lector — propone, no decide</p>
 
 	<PostChatMeetup
 		{post}
