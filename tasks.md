@@ -17323,9 +17323,9 @@ fechas:
 backlog: 2026-10-04
 todo:
 doing: 2026-10-05
-done:
-cierre:
-commit:
+done: 2026-10-05
+cierre: "Modelo dual verificado en vivo: crear con propiedades (201), legacy sin cambios (201), filtro ?prop= (mercado 3/aviso 7), adherir a_favor en dialogo (201) y ofrecer rechazado (400); datos de prueba dados de baja, 0 restos. Falta UI de verbos por propiedad y retiro de categoria_id (PROP-02)."
+commit: 2a35e4f,e6b04ee,7799290
 ci_verde:
 no_verificado:
 ---
