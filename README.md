@@ -27,9 +27,9 @@
 
 ## Qué es posta
 
-**posta** — tu terreno propio en una ciudad compartida: publicás lo tuyo y te visitan. Es una red social hiperlocal con mapa por parcelas, dicha sin vueltas.
+**posta** — tu lugar propio en una comunidad compartida: publicás lo tuyo y te visitan. Es una red social hiperlocal con cartelera y grupos, dicha sin vueltas.
 
-La diferencia con una red social clásica: el eje no es el *vínculo entre personas* (seguidores, amigos, likes) sino el *contenido circulante en una comunidad* anclado a un lugar — las "postas" que la gente comparte (lo que vende, lo que busca, lo que encontró, lo que quiere avisar) — y la *caja propia en la ciudad*: cada usuario y cada grupo tiene una parcela persistente en el mapa, siempre en el mismo lugar.
+La diferencia con una red social clásica: el eje no es el *vínculo entre personas* (seguidores, amigos, likes) sino el *contenido circulante en una comunidad* — las "postas" que la gente comparte (lo que vende, lo que busca, lo que encontró, lo que quiere avisar).
 
 El nombre surge del uso coloquial argentino:
 > "Amigo, viste la posta del restaurante pepito ayer? Ahora les ponen cheddar a los sanguches de milanesa."  
@@ -41,7 +41,7 @@ Ese es el efecto buscado: información viva, circulante, real — que la gente y
 
 ## Casos de uso principales
 
-> Estado real: la cartelera, el registro/login, la ciudad por parcelas y los
+> Estado real: la cartelera, el registro/login, el feed y los
 > grupos funcionan hoy. La búsqueda y la creación "agénticas", el
 > reconocimiento de imágenes y la voz son el objetivo del proyecto, no una
 > capacidad actual: no hay endpoints de borradores ni de voz (las tablas de
@@ -55,7 +55,7 @@ El objetivo es que la IA transcriba la voz y actúe como agente: no solo buscar 
 
 ### 2. Creación de postas (manual hoy, borrador conversacional pendiente)
 
-Un usuario publica una posta desde el formulario con mapa. El objetivo es iniciar el borrador por voz (*"encontré este teléfono en X lugar..."*) y corregirlo conversacionalmente; hoy la posta se crea y edita a mano y la ruta `/agente` se dio de baja.
+Un usuario publica una posta desde el formulario. El objetivo es iniciar el borrador por voz (*"encontré este teléfono en X lugar..."*) y corregirlo conversacionalmente; hoy la posta se crea y edita a mano y la ruta `/agente` se dio de baja.
 
 ### 3. Reconocimiento de imágenes (pendiente)
 
@@ -71,7 +71,7 @@ El objetivo es que el usuario saque una foto y la IA de visión identifique el o
 - ❌ App con IA por voz o imagen (sin transcripción ni endpoints de voz; las tablas de borradores se eliminaron)
 - ❌ App empaquetada (sin `src-tauri/`; Tauri previsto)
 
-**Es una red social hiperlocal con mapa por parcelas.** Las postas pueden ser públicas o de un grupo, y cada usuario y cada grupo tiene su caja en la ciudad. La privacidad por grupos finos y los vínculos entre usuarios están en diseño.
+**Es una red social hiperlocal con cartelera.** Las postas pueden ser públicas o de un grupo. La privacidad por grupos finos y los vínculos entre usuarios están en diseño.
 
 > El proyecto está en desarrollo activo. El modelo de privacidad de postas (pública vs. restringida) y el sistema de vínculos entre usuarios está en etapa de diseño.
 
@@ -100,8 +100,8 @@ backend/src/
 ├── modules/health/      # GET / (liveness) + GET /lista (readiness) + /openapi.json
 ├── modules/auth/        # register, login, logout, me, verify×4, recovery×2 (cookie posta_sid, tabla tokens)
 ├── modules/postas/      # cartelera, chat, encuentro, guardar/adherir/reportar, catálogos y zonas
-├── modules/grupos/      # grupos con caja compartida, miembros e invitaciones
-├── modules/world/       # feed, plots por rectángulo, foto/bio/nombres/atributos, perfil, mapa/buscar
+├── modules/grupos/      # grupos, miembros e invitaciones
+├── modules/world/       # feed, foto/bio/nombres/atributos, perfil
 ├── modules/admin/       # ABM de usuarios con rol
 └── schema.ts            # Drizzle espejo de las migraciones (sin DDL)
 
@@ -109,7 +109,6 @@ frontend/src/
 ├── lib/core/            # http (ApiError) + async (Resource/Action)
 ├── lib/domain/          # Tipos, límites y reglas (posta.ts)
 ├── lib/features/postas/ # UI de cartelera + api delgada
-├── lib/features/mapa/   # Leaflet (carga diferida)
 ├── lib/features/carpeta/  # Carpeta TFI web (ruta /carpeta, imprime a PDF)
 ├── lib/design-system/   # Primitivas + Field + ConfirmHost
 ├── lib/stores/          # theme, toast, session, categorias
@@ -195,9 +194,7 @@ cd frontend && bun run e2e:smoke
 | Auth (recovery `POST /recovery/request`, `POST /recovery/reset`) | ✅ Funcional (token hasheado 60 min, sin oráculo, Argon2) |
 | ABM de usuarios / admin (`GET /admin/users`, `PATCH /admin/users/{id}/rol`, `DELETE /admin/users/{id}`, `PATCH /admin/users/{id}/restaurar`, `GET /admin/reportes`, `PATCH /admin/reportes/{id}`) | ✅ Funcional (exige `AdminUser`; baja lógica con restauración; moderación de reportes) |
 | Postas / Cartelera (`GET /postas`, `GET /postas/{id}` (+1 vista), `POST /postas` con items en `posta_items`, `PATCH /postas/{id}`, `PATCH /postas/{id}/resolver`, `DELETE /postas/{id}`, `GET+POST /postas/{id}/mensajes`, `POST /postas/{id}/encuentro`, `POST+DELETE /postas/{id}/guardar`, `POST /postas/{id}/adherir`, `DELETE /postas/{id}/adherir/{tipo}`, `POST /postas/{id}/reportar`, `GET /cuenta/guardados`) | ✅ Funcional (detalle + edición incluidos; regla `fija` sin vencimiento) |
-| Ciudad por parcelas (`GET /world/plots?x0&y0&x1&y1`, `GET /world/plots/resumen`) | ✅ Funcional (parcela persistente por usuario/grupo; no se mueve ante bajas ajenas) |
-| Mapa y búsqueda (`GET /mapa/claves`, `GET /mapa/valores`, `GET /mapa/buscar`) | ✅ Funcional (búsqueda por texto/categoría/zona/atributo agrupada por caja) |
-| Grupos (`POST /grupos`, `GET/PATCH/DELETE /grupos/{slug}`, miembros, invitaciones, solicitudes, transferencia) | ✅ Funcional (caja compartida en la ciudad; postas de grupo) |
+| Grupos (`POST /grupos`, `GET/PATCH/DELETE /grupos/{slug}`, miembros, invitaciones, solicitudes, transferencia) | ✅ Funcional (postas de grupo) |
 | Cuenta (`PATCH+GET /cuenta/foto`, `PATCH+GET /cuenta/bio`, `PATCH+GET /cuenta/nombres`, `PUT+GET /cuenta/atributos`, `GET /usuarios/:username/perfil`, `GET /usuarios/:username/atributos`) | ✅ Funcional (atributos con visibilidad por dato) |
 | Zonas geográficas (`GET /zona/verificar`, `GET /zonas`) | ✅ Funcional (polígono SMT + catálogo global sin polígono) |
 | Categorías (`GET /categorias`) y plantillas (`GET /plantillas/{categoria}`) | ✅ Funcional (7 categorías; `lugares` con rubro, dirección, contacto y horario) |

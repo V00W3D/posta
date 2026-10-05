@@ -15,7 +15,7 @@ SvelteKit 2 con Svelte 5, Tailwind 4 y Vite, compilado como **SPA estática** (`
 ```
 core/            http (ApiError, cliente único) y async (Resource/Action)
 domain/          tipos, límites y reglas (posta.ts); deben coincidir con las validaciones del backend
-features/        postas/ (cartelera), auth/ (login, registro), mapa/ (Leaflet, carga diferida), carpeta/ (carpeta TFI)
+features/        postas/ (cartelera), auth/ (login, registro), carpeta/ (carpeta TFI)
 design-system/   primitivas (Button, Modal, Field...) y ConfirmHost
 stores/          theme, toast, session, categorias
 utils/           format, validation

@@ -21,7 +21,6 @@ import {
 	code6,
 	mask
 } from './common.ts';
-import { releasePlot } from '../world/common.ts';
 import { defineEndpoint, type Ctx } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 // Contratos de credenciales propias, antes en contracts/cuenta.ts.
@@ -438,11 +437,10 @@ export const confirmPhoneChangeCode = async (userId: string, code: string): Prom
 // Baja voluntaria propia, antes en services/baja.ts.
 
 // Da de baja la cuenta propia: verifica la clave con Argon2, marca
-// deleted+baja_motivo='voluntaria', deja la parcela 'reservada' 30 días
-// (liberarParcela) sin mover a nadie, y revoca todas las sesiones.
+// deleted+baja_motivo='voluntaria' y revoca todas las sesiones.
 // Falla si: clave incorrecta (400 con campo password), cuenta ya dada de baja (404).
-// NOTA MAPA-02: pasado el plazo la purga la hace purgarCuentas (api/jobs/tasks.ts,
-// INFRA-05, cada 24h): borra el usuario y su fila de parcela. Acá no se borra
+// NOTA: pasado el plazo la purga la hace purgarCuentas (api/jobs/tasks.ts,
+// INFRA-05, cada 24h): borra el usuario. Acá no se borra
 // nada, la fila queda para auditoría.
 /** Símbolo exportado `deleteOwnAccount`. */
 export const deleteOwnAccount = async (userId: string, password: string): Promise<void> => {
@@ -461,7 +459,6 @@ export const deleteOwnAccount = async (userId: string, password: string): Promis
 			.where(and(eq(users.id, userId), eq(users.deleted, false)))
 			.returning({ id: users.id });
 		if (returned.length === 0) throw new HTTPException(404, { message: 'No encontrado' });
-		await releasePlot(t, userId);
 	});
 	await revokeUser(userId, 'session');
 }

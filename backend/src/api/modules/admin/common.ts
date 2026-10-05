@@ -8,10 +8,9 @@ import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
 import { log } from '../../../api/telemetry.ts';
 import { orm, type Db } from '../../../db.ts';
-import { auditLog, categories, groups, postMessages, posts, plots, reports, roles, users } from '../../../schema.ts';
+import { auditLog, categories, groups, postMessages, posts, reports, roles, users } from '../../../schema.ts';
 import { CATEGORY_LIMITS, MODERATION_LIMITS, ROLE } from '../../../contracts/index.ts';
 import { revokeUser } from '../auth/common.ts';
-import { releasePlot } from '../world/common.ts';
 import type { ReportObject } from '../posts/common.ts';
 
 /** Entrada para cambiar el rol de un usuario (`admin` o `user`). */
@@ -165,11 +164,11 @@ export const updateUserRole = async (
 	return row as Record<string, unknown>;
 }
 
-// Baja lógica por admin; al último admin es 409. Libera la parcela sin mover
-// a nadie, revoca las sesiones (tokens) y oculta perfil/posts/caja.
+// Baja lógica por admin; al último admin es 409. Revoca
+// las sesiones (tokens) y oculta perfil/posts.
 // AUTH-12: motivo 'admin' — el login no la restaura sola (solo la voluntaria).
 /**
- * Da de baja un usuario: marca borrado, reserva su parcela y revoca sus sesiones.
+ * Da de baja un usuario: marca borrado y revoca sus sesiones.
  * @param id - Usuario a dar de baja.
  * @throws HTTPException 404 si no existe; 409 si es el último admin.
  */
@@ -187,15 +186,14 @@ export const deactivateUser = async (id: string): Promise<void> => {
 			.where(and(eq(users.id, id), eq(users.deleted, false)))
 			.returning({ id: users.id });
 		if (updated.length === 0) throw new HTTPException(404, { message: 'No encontrado' });
-		await releasePlot(t, id);
 	});
 	await revokeUser(id, 'session');
 }
 
 // Restaura una baja lógica (mínimo ADM-01: no existía restaurar).
-// Propósito: vuelve deleted=false y la parcela reservada a ocupada.
+// Propósito: vuelve deleted=false.
 /**
- * Restaura una baja lógica y reocupa su parcela reservada.
+ * Restaura una baja lógica.
  * @param id - Usuario a restaurar.
  * @returns Fila actualizada del usuario.
  * @throws HTTPException 404 si no existe.
@@ -208,10 +206,6 @@ export const restoreDeletedUser = async (id: string): Promise<Record<string, unk
 		.where(eq(users.id, id))
 		.returning({ id: users.id });
 	if (updated.length === 0) throw new HTTPException(404, { message: 'No encontrado' });
-	await orm()
-		.update(plots)
-		.set({ status: 'ocupada', releasedAt: null })
-		.where(and(eq(plots.occupantId, id), eq(plots.occupantType, 'usuario')));
 	const rows = await orm()
 		.select({
 			id: users.id,

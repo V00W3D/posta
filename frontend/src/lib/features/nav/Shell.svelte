@@ -12,7 +12,6 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		Bell,
 		Bookmark,
 		CircleUserRound,
-		Map as IconMap,
 		MessagesSquare,
 		Newspaper,
 		Plus,
@@ -24,17 +23,10 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	import { FranjaSinConexion } from '$lib/features/errores';
 	import { session } from '$lib/stores/session.svelte';
 	import { avisos } from '$lib/stores/notifications.svelte';
-	import {
-		flattenSuggestions,
-		requestSuggestions,
-		applySuggestionUrl,
-		type SuggestionsQ
-	} from '$lib/features/buscador';
 
 	let { children, titulo = 'Posta' } = $props<{ children: unknown; titulo?: string }>();
 
-	const ICONOS: Record<Destino['clave'], typeof IconMap> = {
-		mapa: IconMap,
+	const ICONOS: Record<Destino['clave'], typeof Newspaper> = {
 		feed: Newspaper,
 		guardados: Bookmark,
 		mensajes: MessagesSquare,
@@ -44,16 +36,16 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 
 	let ruta = $derived(page.url.pathname);
 	let activo = $derived(destinoActivo(ruta));
-	let isMap = $derived(ruta === '/mapa' || ruta.startsWith('/mapa/'));
+	let isFeed = $derived(ruta === '/feed');
 	let isMessages = $derived(ruta === '/mensajes' || ruta.startsWith('/mensajes'));
-	let isCanvas = $derived(isMap || isMessages);
+	let isCanvas = $derived(isMessages);
 	let isAuth = $derived(
 		ruta === '/login' ||
 			ruta === '/register' ||
 			ruta.startsWith('/verify') ||
 			ruta.startsWith('/account-recovery')
 	);
-	let routeKey = $derived(isMap ? 'mapa' : isMessages ? 'mensajes' : 'otra');
+	let routeKey = $derived(isFeed ? 'feed' : isMessages ? 'mensajes' : 'otra');
 	$effect(() => {
 		if (typeof document !== 'undefined') document.body.dataset.ruta = routeKey;
 	});
@@ -62,88 +54,30 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	);
 	let sinLeer = $derived(session.getAutenticado() ? avisos.getSinLeer() : 0);
 
-	// Buscador global (AC): en /mapa ES el buscador del mapa (?q= en vivo);
-	// desde cualquier otra ruta, Enter lleva a /mapa?q=….
+	// Buscador global (AC): en /feed filtra en vivo (?q=);
+	// desde cualquier otra ruta, Enter lleva a /feed?q=….
 	let busqueda = $state('');
 	$effect(() => {
-		if (isMap) busqueda = page.url.searchParams.get('q') ?? '';
+		if (isFeed) busqueda = page.url.searchParams.get('q') ?? '';
 	});
 	let timer: ReturnType<typeof setTimeout> | null = null;
 	const alEscribir = () => {
-		if (!isMap) return;
+		if (!isFeed) return;
 		if (timer) clearTimeout(timer);
 		timer = setTimeout(() => {
 			const q = new URLSearchParams(page.url.searchParams.toString());
 			if (busqueda.trim()) q.set('q', busqueda.trim());
 			else q.delete('q');
 			const qs = q.toString();
-			void goto(`/mapa${qs ? `?${qs}` : ''}`, { replaceState: true, keepFocus: true, noScroll: true });
+			void goto(`/feed${qs ? `?${qs}` : ''}`, { replaceState: true, keepFocus: true, noScroll: true });
 		}, 400);
 	}
 	const alEnter = (e: KeyboardEvent) => {
 		if (e.key !== 'Enter') return;
 		const q = busqueda.trim();
-		if (isMap) return;
-		void goto(q ? `/mapa?q=${encodeURIComponent(q)}` : '/mapa');
+		if (isFeed) return;
+		void goto(q ? `/feed?q=${encodeURIComponent(q)}` : '/feed');
 		(e.target as HTMLInputElement).blur();
-	}
-
-	// DIS-25: panel de sugerencias bajo el campo del header (GET /mapa/sugerencias?q=).
-	let sug: SuggestionsQ = $state({ atributos: [], cuentas: [], posts: [] });
-	let sugAbierto = $state(false);
-	let sugActivo = $state(0);
-	let sugTimer: ReturnType<typeof setTimeout> | null = null;
-	let sugCtl: AbortController | null = null;
-	let sugItems = $derived(flattenSuggestions(sug));
-	const pedirSug = (v: string) => {
-		if (sugTimer) clearTimeout(sugTimer);
-		sugCtl?.abort();
-		const texto = v.trim();
-		if (!texto) {
-			sug = { atributos: [], cuentas: [], posts: [] };
-			sugAbierto = false;
-			return;
-		}
-		sugTimer = setTimeout(() => {
-			sugCtl = new AbortController();
-			void requestSuggestions(texto, sugCtl.signal).then((r) => {
-				sug = r;
-				sugActivo = 0;
-				sugAbierto = flattenSuggestions(r).length > 0;
-			});
-		}, 250);
-	}
-	const alTeclaSug = (e: KeyboardEvent) => {
-		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-			e.preventDefault();
-			if (!sugAbierto) {
-				if (sugItems.length > 0) sugAbierto = true;
-				return;
-			}
-			const n = sugItems.length;
-			if (!n) return;
-			sugActivo =
-				e.key === 'ArrowDown' ? (sugActivo + 1) % n : (sugActivo - 1 + n) % n;
-		} else if (e.key === 'Enter') {
-			if (sugAbierto && sugItems.length > 0) {
-				e.preventDefault();
-				const dest = applySuggestionUrl(sugItems[sugActivo], sug, busqueda);
-				sugAbierto = false;
-				(e.target as HTMLInputElement).blur();
-				void goto(dest);
-				return;
-			}
-			alEnter(e);
-		} else if (e.key === 'Escape') {
-			// Frena el borrado nativo del type=search: Escape solo cierra el panel.
-			e.preventDefault();
-			sugAbierto = false;
-		}
-	}
-	const elegirSug = (i: number) => {
-		const dest = applySuggestionUrl(sugItems[i] ?? null, sug, busqueda);
-		sugAbierto = false;
-		void goto(dest);
 	}
 
 	let menuAbierto = $state(false);
@@ -191,10 +125,10 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		return (name.trim().slice(0, 1) || '?').toUpperCase();
 	}
 
-	/** Pestañas móviles: Mapa · Feed · Publicar · Mensajes · Perfil. */
+	/** Pestañas móviles: Feed · Guardados · Publicar · Mensajes · Perfil. */
 	const TABS: ({ clave: Destino['clave'] } | null)[] = [
-		{ clave: 'mapa' },
 		{ clave: 'feed' },
+		{ clave: 'guardados' },
 		null,
 		{ clave: 'mensajes' },
 		{ clave: 'perfil' }
@@ -215,7 +149,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	<header class="print:hidden sticky top-0 z-nav border-b border-ink-200 bg-paper-raised">
 		<div class="flex h-[calc(var(--h-header)-1px)] w-full items-center gap-3 pr-4 pl-0">
 			<a
-				href={session.getAutenticado() ? '/mapa' : '/feed'}
+				href="/feed"
 				aria-label="Posta, inicio"
 				class="flex h-14 w-[72px] shrink-0 items-center justify-center text-ink-900"
 			>
@@ -223,91 +157,15 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			</a>
 			<div class="hidden flex-1 justify-center sm:flex">
 				<div class="relative w-full max-w-form-lg xl:max-w-reading">
-					<label for="buscador-global" class="sr-only">Buscá en la ciudad</label>
+					<label for="buscador-global" class="sr-only">Buscá postas</label>
 				<SearchField
 					id="buscador-global"
 					bind:value={busqueda}
-					oninput={() => {
-						alEscribir();
-						pedirSug(busqueda);
-					}}
-					onkeydown={alTeclaSug}
-					onfocus={() => {
-						if (sugItems.length > 0) sugAbierto = true;
-					}}
-					onblur={() => {
-						setTimeout(() => (sugAbierto = false), 120);
-					}}
-					placeholder="Buscá en la ciudad: bici, peluquería, @maria"
+					oninput={alEscribir}
+					onkeydown={alEnter}
+					placeholder="Buscá postas: bici, peluquería"
 					autocomplete="off"
-					role="combobox"
-					aria-expanded={sugAbierto && sugItems.length > 0}
-					aria-controls="sugerencias-header"
 				/>
-					{#if sugAbierto && sugItems.length > 0}
-						<div
-							id="sugerencias-header"
-							role="listbox"
-							aria-label="Sugerencias"
-							class="absolute inset-x-0 top-full z-menu mt-1 max-h-72 overflow-y-auto border border-ink-300 bg-paper-raised p-1 shadow-md"
-						>
-							{#if sug.atributos.length > 0}
-								<p class="px-2 pt-1 text-caption font-bold text-ink-700" aria-hidden="true">
-									Atributos
-								</p>
-							{/if}
-							{#each sug.atributos as a, i (`a-${i}`)}
-								{@const idx = i}
-								<button
-									type="button"
-									role="option"
-									aria-selected={sugItems[sugActivo]?.grupo === 'atributo' &&
-										sugItems[sugActivo]?.indice === i}
-									class="flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 text-left text-body {sugItems[sugActivo]?.grupo === 'atributo' && sugItems[sugActivo]?.indice === i ? 'bg-brand-soft' : ''}"
-									onmouseenter={() => (sugActivo = idx)}
-									onclick={() => elegirSug(idx)}
-								>
-									<span class="truncate">{a.clave ? `${a.clave}: ` : ''}{a.valor}</span>
-								</button>
-							{/each}
-							{#if sug.cuentas.length > 0}
-								<p class="px-2 pt-1 text-caption font-bold text-ink-700" aria-hidden="true">
-									Cuentas y grupos
-								</p>
-							{/if}
-							{#each sug.cuentas as c, i (`c-${i}`)}
-								{@const idx = sug.atributos.length + i}
-								<button
-									type="button"
-									role="option"
-									aria-selected={sugItems[sugActivo]?.grupo === 'cuenta' &&
-										sugItems[sugActivo]?.indice === i}
-									class="flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 text-left text-body {sugItems[sugActivo]?.grupo === 'cuenta' && sugItems[sugActivo]?.indice === i ? 'bg-brand-soft' : ''}"
-									onmouseenter={() => (sugActivo = idx)}
-									onclick={() => elegirSug(idx)}
-								>
-									<span class="truncate">{c.nombre ?? c.username} @{c.username}</span>
-								</button>
-							{/each}
-							{#if sug.posts.length > 0}
-								<p class="px-2 pt-1 text-caption font-bold text-ink-700" aria-hidden="true">Postas</p>
-							{/if}
-							{#each sug.posts as p, i (`p-${i}`)}
-								{@const idx = sug.atributos.length + sug.cuentas.length + i}
-								<button
-									type="button"
-									role="option"
-									aria-selected={sugItems[sugActivo]?.grupo === 'posta' &&
-										sugItems[sugActivo]?.indice === i}
-									class="flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 text-left text-body {sugItems[sugActivo]?.grupo === 'posta' && sugItems[sugActivo]?.indice === i ? 'bg-brand-soft' : ''}"
-									onmouseenter={() => (sugActivo = idx)}
-									onclick={() => elegirSug(idx)}
-								>
-									<span class="truncate">{p.titulo}</span>
-								</button>
-							{/each}
-						</div>
-					{/if}
 				</div>
 			</div>
 			<div class="ml-auto flex shrink-0 items-center gap-2 sm:ml-0">
@@ -381,18 +239,18 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 				{/if}
 			</div>
 		</div>
-		<!-- AC móvil: buscador del mapa en /mapa (mide --h-mobile-search);
+		<!-- AC móvil: buscador del feed en /feed (mide --h-mobile-search);
 		 título en el resto, salvo lienzos (/mensajes) donde el header
 		 mide solo --h-header para que --h-view sea exacta. -->
-		{#if isMap}
+		{#if isFeed}
 			<div class="flex h-[var(--h-mobile-search)] items-center px-4 sm:hidden">
-				<label for="buscador-mapa" class="sr-only">Buscá en la ciudad</label>
+				<label for="buscador-feed" class="sr-only">Buscá postas</label>
 				<SearchField
-					id="buscador-mapa"
+					id="buscador-feed"
 					bind:value={busqueda}
 					oninput={alEscribir}
 					onkeydown={alEnter}
-					placeholder="Buscá en la ciudad"
+					placeholder="Buscá postas"
 					autocomplete="off"
 				/>
 			</div>
@@ -441,14 +299,14 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 			</div>
 		</nav>
 
-		<!-- CC · en lienzo (/mapa, /mensajes) sin padding inferior ni scroll de documento;
+		<!-- CC · en lienzo (/mensajes) sin padding inferior ni scroll de documento;
 		 en auth el marco propio ya centra (sin pb del Shell) -->
 		<main id="contenido" tabindex="-1" class="min-w-0 flex-1 px-4" class:vista-lienzo={isCanvas} class:min-h-0={isCanvas} class:pb-16={!isCanvas && !isAuth} class:sm:pb-8={!isCanvas && !isAuth} class:px-0={isCanvas} class:sm:px-4={isCanvas} class:p-0={isAuth} class:sm:p-0={isAuth}>
 			{@render children()}
 		</main>
 	</div>
 
-	<!-- BC móvil: barra inferior Mapa · Feed · Publicar · Mensajes · Perfil -->
+	<!-- BC móvil: barra inferior Feed · Guardados · Publicar · Mensajes · Perfil -->
 	<nav
 		aria-label="Principal móvil"
 		class="print:hidden fixed inset-x-0 bottom-0 z-nav border-t border-ink-200 bg-paper-raised sm:hidden"

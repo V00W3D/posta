@@ -18,7 +18,7 @@ export const SECCION_RESUMEN: Seccion = {
 		{
 			tipo: 'parrafo',
 			texto:
-				'Se implementó una red social hiperlocal con mapa por parcelas: API REST en TypeScript (Bun, Hono, Drizzle, Valibot) con sesión en cookie HttpOnly única (tabla única de tokens, sin token en el cuerpo ni endpoint de refresco) y un cliente web como SPA estática con cartelera filtrable, publicación con mapa, ciudad por parcelas persistentes, grupos con caja compartida, categorías y verificación geográfica, sobre un modelo de datos PostgreSQL de 20 tablas con borrado lógico y rotación de sesiones con detección de robo.'
+				'Se implementó una red social hiperlocal con cartelera: API REST en TypeScript (Bun, Hono, Drizzle, Valibot) con sesión en cookie HttpOnly única (tabla única de tokens, sin token en el cuerpo ni endpoint de refresco) y un cliente web como SPA estática con cartelera filtrable, publicación, grupos, categorías y verificación geográfica, sobre un modelo de datos PostgreSQL de 27 tablas con borrado lógico y rotación de sesiones con detección de robo.'
 		},
 		{
 			tipo: 'lista',

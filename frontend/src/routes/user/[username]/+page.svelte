@@ -4,13 +4,13 @@
 	 * @component PerfilPage
 	 * @description Perfil por zonas (UI-12): AI Volver / AD Editar perfil
 	 * (solo propio), CI cabecera (avatar96+nombre+@+bio+contadores),
-	 * CC pestañas Postas/Sobre mí, CD Su lugar en el mapa + alta,
+	 * CC pestañas Postas/Sobre mí, CD datos + alta,
 	 * BC paginación. Celular centrado + tabs sticky.
 	 */
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { worldApi, type Attribute, type Parcela, type PerfilPublico } from '$lib/features/world/api';
+	import { worldApi, type Attribute, type PerfilPublico } from '$lib/features/world/api';
 	import { classifyError } from '$lib/features/errores/clasificar';
 	import type { Post } from '$lib/domain/post';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
@@ -48,7 +48,6 @@
 	let modalReporte = $state(false);
 	let modalBloqueo = $state(false);
 	let reportarRef = $state<{ abrir: () => void } | null>(null);
-	let parcela: Parcela | null = $state(null);
 	let ocultos: Attribute[] = $state([]);
 	let redAbierta: 'seguidores' | 'seguidos' | null = $state(null);
 
@@ -74,7 +73,7 @@
 			if (session.getAutenticado() && session.getUsername().toLowerCase() === perfil.username.toLowerCase()) {
 				ocultos = (await worldApi.myAttributes().catch(() => [])).filter((a) => !a.visible);
 			} else ocultos = [];
-			void cargarCaja();
+
 		} catch (e) {
 			perfil = null;
 			const status = e instanceof Error && 'status' in e ? (e as { status: number }).status : 0;
@@ -110,16 +109,6 @@
 			hayMas = lote.length === LOTE;
 		} finally {
 			loadingMore = false;
-		}
-	}
-
-	// Propósito: "Su caja" ubica la parcela del usuario entre las plots.
-	const cargarCaja = async () => {
-		try {
-			const plots = await worldApi.plots();
-			parcela = plots.find((p) => p.username.toLowerCase() === username.toLowerCase()) ?? null;
-		} catch {
-			parcela = null;
 		}
 	}
 
@@ -205,9 +194,9 @@
 		error={falloRed ? caida('cargar el perfil. Revisá tu conexión y probá de nuevo.') : null}
 		vacio={!perfil}
 		titleVacio="Acá no hay ninguna casa"
-		textVacio="Nadie publica con ese nombre en la ciudad. Revisá cómo está escrito o recorré el mapa para conocer a la gente."
-		etiquetaActionVacio="Recorrer el mapa"
-		onactionVacio={() => goto('/mapa')}
+		textVacio="Nadie publica con ese nombre. Revisá cómo está escrito o recorré el feed para conocer a la gente."
+		etiquetaActionVacio="Recorrer el feed"
+		onactionVacio={() => goto('/feed')}
 		onreintentar={() => cargarPerfil()}
 	>
 		{#if perfil}
@@ -217,7 +206,7 @@
 					<button
 						type="button"
 						class="min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
-						onclick={() => goto('/mapa')}
+						onclick={() => goto('/feed')}
 					>
 						<Icon name="ArrowLeft" /> Volver
 					</button>
@@ -409,7 +398,7 @@
 						</div>
 
 						<!-- CD: columna de 320px -->
-						<aside class="mt-6 flex flex-col gap-3 lg:mt-0" aria-label="Acciones y lugar en el mapa">
+						<aside class="mt-6 flex flex-col gap-3 lg:mt-0" aria-label="Acciones y datos">
 							{#if esPropio}
 								<Button variant="brand" onclick={() => goto('/ajustes')}>Editar perfil</Button>
 							{:else}
@@ -418,31 +407,9 @@
 									<Button variant="ghost" onclick={irAMensaje}>Mensaje</Button>
 								</div>
 							{/if}
-							<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Su lugar en el mapa">
-								<h2 class="font-display text-lg font-bold text-ink-900">Su lugar en el mapa</h2>
-								{#if parcela}
-									<svg viewBox="0 0 320 200" class="mt-2 h-[200px] w-full border border-ink-200 bg-paper" role="img" aria-label="Recorte del mapa con la caja de {perfil.username}">
-										{#each Array.from({ length: 40 }) as _, i}
-											{@const cx = 20 + (i % 8) * 36}
-											{@const cy = 18 + Math.floor(i / 8) * 36}
-											{@const es = parcela != null && (parcela.plot.x % 8) === i % 8 && (parcela.plot.y % 5) === Math.floor(i / 8)}
-											<rect x={cx} y={cy} width={28} height={28} rx={3} fill={es ? 'var(--color-brand)' : 'var(--color-ink-200)'} />
-										{/each}
-									</svg>
-									<button
-										type="button"
-										class="mt-2 min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
-										onclick={() => goto(`/mapa?q=${encodeURIComponent(username)}`)}
-									>
-										Ver en el mapa
-									</button>
-								{:else}
-									<p class="mt-2 text-body text-ink-600">Todavía no tiene lugar asignado.</p>
-								{/if}
-								{#if altaTexto}
-									<p class="mt-2 text-caption text-ink-600">Se unió en {altaTexto}</p>
-								{/if}
-							</section>
+							{#if altaTexto}
+								<p class="text-caption text-ink-600">Se unió en {altaTexto}</p>
+							{/if}
 						</aside>
 					</div>
 				{/if}

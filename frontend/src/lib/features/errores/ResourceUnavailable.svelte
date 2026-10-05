@@ -1,7 +1,7 @@
 <!--
 TYPE: Functional
 ROLE: Pantalla única de recurso no disponible (UI-32)
-RESPONSIBILITY: Titular + texto + Ir al mapa / Ir al feed idénticos
+RESPONSIBILITY: Titular + texto + Ir al feed
 MAIN OPERATION: Muestra el papelito ya no clavado con foco al titular
 -->
 <script lang="ts">
@@ -36,13 +36,8 @@ MAIN OPERATION: Muestra el papelito ya no clavado con foco al titular
 	<p class="mt-3 text-body text-ink-600">{TEXT_UNAVAILABLE.texto}</p>
 	<div class="mt-8 flex flex-wrap justify-center gap-3">
 		<a
-			href="/mapa"
-			class="inline-flex items-center justify-center bg-brand px-4 py-2 font-bold text-white shadow-sm"
-			>Ir al mapa</a
-		>
-		<a
 			href="/feed"
-			class="inline-flex items-center justify-center border border-ink-300 bg-paper-raised px-4 py-2 font-medium text-ink-900"
+			class="inline-flex items-center justify-center bg-brand px-4 py-2 font-bold text-white shadow-sm"
 			>Ir al feed</a
 		>
 	</div>

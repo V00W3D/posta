@@ -5,7 +5,6 @@ Tutor/a: [COMPLETAR: tutor/a académico/a]
 
 /* THANKS */
 Colaboradores de OpenStreetMap: límite de la zona piloto (licencia ODbL)
-Leaflet: mapa de la interfaz
 [COMPLETAR: agradecimientos personales (tutor/a, docentes) a criterio del autor]
 
 /* SITE */
@@ -13,5 +12,5 @@ Proyecto: Posta, Trabajo Final Integrador
 Last update: 2026/09/20
 Language: Español (Argentina)
 Standards: HTML5, CSS3, REST sobre HTTP con JSON
-Components: Svelte 5, SvelteKit 2, Tailwind CSS 4, Vite, Leaflet, Hono, Drizzle, Valibot, PostgreSQL
+Components: Svelte 5, SvelteKit 2, Tailwind CSS 4, Vite, Hono, Drizzle, Valibot, PostgreSQL
 Software: TypeScript, Bun

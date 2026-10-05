@@ -488,7 +488,7 @@ const verifyDummy = async (plain: string): Promise<boolean> => {
 // Abre sesión única; con recordarme dura 30 días y la cookie es persistente,
 // sin él dura 24 horas y la cookie muere al cerrar el navegador.
 // AUTH-12: si la cuenta tiene baja voluntaria vigente (<30d), la restaura
-// (deleted=false, parcela reservada→ocupada) y avisa con restaurada=true.
+// (deleted=false) y avisa con restaurada=true.
 // Baja de admin o plazo vencido: 401 genérico, sin restaurar ni revelar nada.
 // NOTA: pasado el plazo la purga la haría el job de INFRA-02 (inexistente:
 // solo comentario, acá no se borra nada).
@@ -562,7 +562,6 @@ export const openSession = async (
 				.update(users)
 				.set({ deleted: false, deletedAt: null, deactivationReason: null })
 				.where(and(eq(users.id, found.id), eq(users.deleted, true)));
-			await t.execute(sql`UPDATE "parcelas" SET "estado" = 'ocupada', "liberada_at" = NULL WHERE "ocupante_id" = ${found.id} AND "ocupante_tipo" = 'usuario' AND "estado" = 'reservada'`);
 		});
 		restored = true;
 		log.info(JSON.stringify({ evento: 'cuenta restaurada tras baja voluntaria', ...{ userId: found.id, ip } }));

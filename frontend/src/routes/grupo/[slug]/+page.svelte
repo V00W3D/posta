@@ -248,9 +248,9 @@
 		error={falloRed ? caida('cargar el grupo. Revisá tu conexión y probá de nuevo.') : null}
 		vacio={!group}
 		titleVacio="Acá no hay ningún grupo"
-		textVacio="Puede que lo hayan dado de baja o que esté mal escrito. Revisá el nombre o recorré el mapa."
-		etiquetaActionVacio="Recorrer el mapa"
-		onactionVacio={() => goto('/mapa')}
+		textVacio="Puede que lo hayan dado de baja o que esté mal escrito. Revisá el nombre o recorré el feed."
+		etiquetaActionVacio="Recorrer el feed"
+		onactionVacio={() => goto('/feed')}
 		onreintentar={() => cargar()}
 	>
 		{#if group}
@@ -260,7 +260,7 @@
 					<button
 						type="button"
 						class="min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
-						onclick={() => goto('/mapa')}
+						onclick={() => goto('/feed')}
 					>
 						<Icon name="ArrowLeft" /> Volver
 					</button>
@@ -515,30 +515,8 @@
 							{/if}
 						</div>
 
-						<!-- CD: caja del grupo + destacados -->
-						<aside class="mt-6 flex flex-col gap-3 lg:mt-0" aria-label="Caja y datos del grupo">
-							<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="La caja del grupo">
-								<h2 class="font-display text-lg font-bold text-ink-900">Su lugar en el mapa</h2>
-								{#if group.plot}
-									<svg viewBox="0 0 320 200" class="mt-2 h-[200px] w-full border border-ink-200 bg-paper" role="img" aria-label="Recorte del mapa con la caja de {group.nombre}">
-										{#each Array.from({ length: 40 }) as _, i}
-											{@const cx = 20 + (i % 8) * 36}
-											{@const cy = 18 + Math.floor(i / 8) * 36}
-											{@const es = group.plot != null && group.plot.x % 8 === i % 8 && group.plot.y % 5 === Math.floor(i / 8)}
-											<rect x={cx} y={cy} width={28} height={28} rx={3} fill={es ? 'var(--color-ink-900)' : 'var(--color-ink-200)'} />
-										{/each}
-									</svg>
-									<button
-										type="button"
-										class="mt-2 min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
-										onclick={() => goto(`/mapa?q=${encodeURIComponent(group?.slug ?? slug)}`)}
-									>
-										Ver en el mapa
-									</button>
-								{:else}
-									<p class="mt-2 text-body text-ink-600">Todavía no tiene caja asignada.</p>
-								{/if}
-							</section>
+						<!-- CD: datos del grupo + destacados -->
+						<aside class="mt-6 flex flex-col gap-3 lg:mt-0" aria-label="Datos del grupo">
 							{#if (group.atributos ?? []).some((a) => a.clave.toLowerCase() === 'reglas' && a.valor.trim())}
 								<section class=" border border-ink-300 bg-paper-raised p-4" aria-label="Reglas del grupo">
 									<h2 class="font-display text-lg font-bold text-ink-900">Reglas</h2>
@@ -648,7 +626,7 @@
 												return;
 											}
 											correr(
-												() => worldApi.bajaGrupo(slug).then(() => goto('/mapa')),
+												() => worldApi.bajaGrupo(slug).then(() => goto('/feed')),
 												'Grupo dado de baja',
 												caida('dar de baja')
 											);

@@ -1388,7 +1388,7 @@ export const editPost = async (
 
 // Archiva la posta propia o la del grupo con permiso (GRUP-03).
 // Propósito: baja lógica idempotente; qué falla si: segunda vez era 404.
-// Efecto: borrada desaparece del feed/mapa/guardados/búsqueda, 200 siempre al dueño.
+// Efecto: borrada desaparece del feed/guardados/búsqueda, 200 siempre al dueño.
 /**
  * Archiva la posta (baja lógica idempotente; ya borrada con permiso → 200).
  * @param userId Dueño o con permiso.

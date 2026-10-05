@@ -13,7 +13,6 @@ export const nameDestino = (redirect: string | null): string | null => {
 		'/guardados': 'Guardados',
 		'/publicar': 'Publicar',
 		'/ajustes': 'Ajustes',
-		'/mapa': 'Mapa',
 		'/feed': 'Feed',
 		'/verify': 'Verificación',
 		'/tablero': 'Tablero'

@@ -99,7 +99,7 @@ MAIN OPERATION: Paginar con Paged.js tras esperar recursos; imprime o descarga P
 
 <div class="doc-carpeta">
 	<div class="doc-barra no-print">
-		<a href="/mapa"><Icon name="ArrowLeft" /> Volver al mundo</a>
+		<a href="/feed"><Icon name="ArrowLeft" /> Volver al feed</a>
 		<label class="doc-buscar"
 			>Buscar en la carpeta
 			<input

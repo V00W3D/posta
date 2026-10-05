@@ -8,7 +8,7 @@ const PUBLICAS = new Set(['/', '/login', '/register', '/verify', '/account-recov
 
 /** URL de la pantalla de aceptación con destino seguro de vuelta. */
 export const urlAceptacionTerminos = (redirect: string | null): string => {
-	const dest = redirect && redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/mapa';
+	const dest = redirect && redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/feed';
 	return `/terminos?pendiente=1&redirect=${encodeURIComponent(dest)}`;
 }
 

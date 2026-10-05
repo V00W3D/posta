@@ -1,6 +1,6 @@
 // TYPE: Functional
 // ROLE: Lógica pura de la tarjeta de tienda del perfil (UI-46)
-// RESPONSIBILITY: Día de hoy en horario, enlace al mapa para la dirección y texto de contadores
+// RESPONSIBILITY: Día de hoy en horario, enlace al feed para la dirección y texto de contadores
 // MAIN OPERATION: indiceLineaHoy (línea del horario que toca hoy)
 
 /** Abreviatura del día de una fecha (getDay: 0=domingo). */
@@ -19,10 +19,10 @@ export const indiceLineaHoy = (horario: string | null, fecha: Date = new Date())
 	return lineas.findIndex((l) => l.toLowerCase().includes(hoy));
 }
 
-// Propósito: la dirección de la tienda lleva al mapa con esa búsqueda.
+// Propósito: la dirección de la tienda lleva al feed con esa búsqueda.
 // Qué falla si: dirección vacía. Efecto: null y la vista muestra texto plano.
-/** URL del mapa buscando la dirección, o null si no hay dirección. */
+/** URL del feed buscando la dirección, o null si no hay dirección. */
 export const urlMapaPara = (direccion: string | null): string | null => {
 	if (!direccion?.trim()) return null;
-	return `/mapa?q=${encodeURIComponent(direccion.trim())}`;
+	return `/feed?q=${encodeURIComponent(direccion.trim())}`;
 }

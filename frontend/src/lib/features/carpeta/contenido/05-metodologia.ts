@@ -50,7 +50,7 @@ export const SECCION_METODOLOGIA: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Síntesis: el stack combina correctitud (TypeScript en ambos lados, validación con Valibot en cliente y servidor) con costo operativo nulo (todo abierto, PostgreSQL local, mapas OSM sin API keys). Frente a alternativas generalistas (JWT, frameworks con virtual DOM, mapas pagos), se eligió en cada caso la herramienta que deja el mecanismo visible y auditable.'
+						'Síntesis: el stack combina correctitud (TypeScript en ambos lados, validación con Valibot en cliente y servidor) con costo operativo nulo (todo abierto, PostgreSQL local, datos OSM sin API keys). Frente a alternativas generalistas (JWT, frameworks con virtual DOM, mapas pagos), se eligió en cada caso la herramienta que deja el mecanismo visible y auditable.'
 				},
 				{
 					tipo: 'tabla',

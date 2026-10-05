@@ -24,7 +24,7 @@
 		destino?: string;
 	};
 
-	let { key, pendiente = false, destino = '/mapa' }: Props = $props();
+	let { key, pendiente = false, destino = '/feed' }: Props = $props();
 
 	const ORDEN = [
 		{ clave: 'terminos', titulo: 'Términos de uso', ruta: '/terminos' },
@@ -138,7 +138,7 @@
 		<!-- AI · AC · AD -->
 		<div data-cabecera-contenido class="legal-cabecera">
 			<a
-				href={session.getAutenticado() ? '/mapa' : '/'}
+				href={session.getAutenticado() ? '/feed' : '/'}
 				aria-label="Posta, inicio"
 				class="legal-logo"
 			>
@@ -151,7 +151,7 @@
 			<div class="legal-acciones">
 				<button type="button" class="legal-boton" onclick={imprimir}>Imprimir</button>
 				{#if session.getAutenticado()}
-					<a href="/mapa" class="legal-boton legal-boton--fuerte">Volver a la app</a>
+					<a href="/feed" class="legal-boton legal-boton--fuerte">Volver a la app</a>
 				{:else}
 					<a href="/login" class="legal-boton legal-boton--fuerte">Ingresar</a>
 				{/if}

@@ -226,7 +226,7 @@ const TAG_DESCRIPTIONS: Record<string, string> = Object.fromEntries([
 	['media', 'Subida y lectura de archivos multimedia.'],
 	['legales', 'Términos, privacidad, normas y su aceptación.'],
 	['health', 'Salud del servicio: liveness, readiness y métricas.'],
-	['world', 'Ciudad, parcelas, mapa, feed y perfil público.'],
+	['world', 'Feed, perfil público y atributos.'],
 	['catalogs', 'Catálogos públicos: categorías y plantillas.'],
 	['eventos', 'Eventos en vivo por WebSocket.'],
 	['docs', 'Documentación de la API (este documento y Scalar).']
@@ -234,7 +234,7 @@ const TAG_DESCRIPTIONS: Record<string, string> = Object.fromEntries([
 
 const tagGroupsOf = (tags: string[]): Array<Record<string, unknown>> => {
 	const groupOf = (tag: string): string => {
-		if (['auth', 'social', 'world'].includes(tag)) return 'Personas y ciudad';
+		if (['auth', 'social', 'world'].includes(tag)) return 'Personas';
 		if (['posts', 'groups', 'media', 'eventos'].includes(tag)) return 'Contenido';
 		if (['admin', 'health', 'legales', 'catalogs'].includes(tag)) return 'Plataforma';
 		return 'Documentación';
@@ -280,7 +280,7 @@ export const apiOpenApi = (): Record<string, unknown> => {
 		info: {
 			title: 'Posta API',
 			version: backendVersion(),
-			description: 'API REST de Posta: postas, grupos, ciudad y vínculos, con sesión por cookie.',
+			description: 'API REST de Posta: postas, grupos y vínculos, con sesión por cookie.',
 			contact: { name: 'Posta — TFI UTN-FRT' },
 			license: { name: 'Uso académico — todos los derechos reservados' }
 		},

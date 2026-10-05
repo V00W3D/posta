@@ -270,7 +270,7 @@ export const checkAttributeSet = (items: unknown): Attribute[] => {
 	});
 }
 
-/** Valida la clave del filtro del mapa (GET /mapa/valores?clave=): 1 a 30 ya normalizada. */
+/** Valida la clave de atributo (1 a 30 ya normalizada). */
 export const checkMapKey = (raw: unknown): string => {
 	if (typeof raw !== 'string') throw fieldError('clave', 'de 1 a 30 caracteres');
 	const c = normalizeAttributeKey(raw);

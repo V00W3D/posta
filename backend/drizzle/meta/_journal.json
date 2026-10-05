@@ -232,6 +232,13 @@
       "when": 1791312800000,
       "tag": "0035_prop10_cuatro_propiedades",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": 7,
+      "when": 1791399200000,
+      "tag": "0036_mapa12_reversion",
+      "breakpoints": true
     }
   ]
 }

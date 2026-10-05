@@ -9,7 +9,7 @@
  */
 export type Destino = {
 	/** Clave estable: la usan la barra lateral, la barra inferior y el menú de cuenta. */
-	clave: 'mapa' | 'feed' | 'guardados' | 'mensajes' | 'perfil' | 'admin';
+	clave: 'feed' | 'guardados' | 'mensajes' | 'perfil' | 'admin';
 	/** Ruta base del destino. */
 	ruta: string;
 	/** Nombre del icono Lucide (p. ej. 'Map', 'Newspaper'). */
@@ -24,12 +24,11 @@ export type Destino = {
 
 /**
  * Catálogo único: ningún enlace de barra lateral, barra inferior o menú
- * de cuenta vive fuera de acá. Orden de la barra: Mapa · Feed · Guardados ·
+ * de cuenta vive fuera de acá. Orden de la barra: Feed · Guardados ·
  * Mensajes · Perfil; Admin al final si corresponde.
  */
 /** Símbolo exportado `DESTINOS`. */
 export const DESTINOS: readonly Destino[] = [
-	{ clave: 'mapa', ruta: '/mapa', icono: 'Map', label: 'Mapa', visiblePara: 'visitante', prefijos: ['/mapa'] },
 	{ clave: 'feed', ruta: '/feed', icono: 'Newspaper', label: 'Feed', visiblePara: 'visitante', prefijos: ['/feed', '/postas'] },
 	{ clave: 'guardados', ruta: '/guardados', icono: 'Bookmark', label: 'Guardados', visiblePara: 'usuario', prefijos: ['/guardados'] },
 	{ clave: 'mensajes', ruta: '/mensajes', icono: 'MessagesSquare', label: 'Mensajes', visiblePara: 'usuario', prefijos: ['/mensajes'] },

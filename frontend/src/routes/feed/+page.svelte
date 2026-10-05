@@ -30,7 +30,7 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import type { Post } from '$lib/domain/post';
-	import type { Parcela } from '$lib/features/world/api';
+	import type { AccountSuggestion } from '$lib/features/world/api';
 	import { buildFeedQuery, consumeScroll, contarFiltros, saveScroll, parseFeedQuery } from './filtros';
 	import { iconForProperty } from '$lib/features/posts/category-icons';
 	import { propertyLabel } from '$lib/features/posts/note-palette';
@@ -51,7 +51,7 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	let formAbierto = $state(false);
 	let mostrarArriba = $state(false);
 	let nuevas = $state<Post[]>([]);
-	let sugeridas: Parcela[] = $state([]);
+	let sugeridas: AccountSuggestion[] = $state([]);
 	let ultimoId: string | null = $state(null);
 	let centinela: HTMLDivElement | null = $state(null);
 	// Tope DIS-14: páginas cargadas solas desde la última pausa.
@@ -235,6 +235,12 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	let observador: IntersectionObserver | null = null;
 	let intervalo: ReturnType<typeof setInterval> | null = null;
 
+	// Propósito: ?publicar=1 abre el modal también al navegar sin recargar
+	// (el botón Publicar del header hace goto a la misma ruta; onMount no repite).
+	$effect(() => {
+		if (page.url.searchParams.get('publicar') === '1' && session.getAutenticado()) formAbierto = true;
+	});
+
 	onMount(() => {
 		worldApi.sugerencias().then((s) => {
 			sugeridas = s.slice(0, 3);
@@ -350,7 +356,7 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 					textVacio={hayFiltros
 						? 'Probá quitar filtros o buscar otra palabra.'
 						: fq.origen === 'siguiendo'
-							? 'Seguí cajas para ver sus postas acá.'
+							? 'Seguí cuentas para ver sus postas acá.'
 							: 'Cuando la gente publique, lo vas a ver en tu tablón.'}
 					etiquetaActionVacio={hayFiltros ? 'Quitar filtros' : 'Publicar'}
 					onactionVacio={hayFiltros ? limpiarFiltros : publicar}
@@ -365,9 +371,6 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 										<Button variant="secondary" onclick={() => seguirCaja(s.username)}>Seguir</Button>
 									</div>
 								{/each}
-							</div>
-							<div class="mb-4 flex justify-center">
-								<Button variant="ghost" onclick={() => goto('/mapa')}>Ir al mapa</Button>
 							</div>
 						{/if}
 						{#if esTienda}

@@ -3755,13 +3755,13 @@ tipo: cliente
 alcance: TFI
 horas: 1
 depende_de: [DIS-16]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Cancelada por MAPA-12 (mapa fuera de la tesis)."
 commit:
 ci_verde:
 no_verificado:
@@ -3878,13 +3878,13 @@ tipo: cliente
 alcance: TFI
 horas: 1
 depende_de: [DIS-16, MAPA-06]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Cancelada por MAPA-12 (mapa fuera de la tesis)."
 commit:
 ci_verde:
 no_verificado:
@@ -3934,13 +3934,13 @@ tipo: cliente
 alcance: TFI
 horas: 1
 depende_de: [MAPA-08]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Cancelada por MAPA-12 (mapa fuera de la tesis)."
 commit:
 ci_verde:
 no_verificado:
@@ -3995,13 +3995,13 @@ tipo: cliente
 alcance: Ext
 horas: 1
 depende_de: [MAPA-06]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Cancelada por MAPA-12 (mapa fuera de la tesis)."
 commit:
 ci_verde:
 no_verificado:
@@ -4049,13 +4049,13 @@ tipo: cliente
 alcance: Ext
 horas: 1
 depende_de: [MAPA-06, MAPA-04]
-estado: Backlog
+estado: Cancelada
 fechas:
 backlog: 2026-10-01
 todo:
 doing:
 done:
-cierre:
+cierre: "Cancelada por MAPA-12 (mapa fuera de la tesis)."
 commit:
 ci_verde:
 no_verificado:
@@ -17894,13 +17894,13 @@ tipo: cliente
 alcance: TFI
 horas: 2
 depende_de: [DIS-01]
-estado: Doing
+estado: Cancelada
 fechas:
 backlog: 2026-10-04
 todo:
 doing: 2026-10-05
 done:
-cierre:
+cierre: "Cancelada por MAPA-12 (mapa fuera de la tesis)."
 commit:
 ci_verde:
 no_verificado:
@@ -19059,11 +19059,15 @@ tipo: demolición
 alcance: TFI
 horas: 3
 depende_de: []
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
 doing: 2026-10-05
+done: 2026-10-05
+cierre: "Vista, motor, 8 endpoints, islas y parcelas fuera; buscador a /feed?q=; e2e y docs sincronizados."
+commit:
+ci_verde:
 done:
 cierre:
 commit:

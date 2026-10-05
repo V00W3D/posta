@@ -69,7 +69,7 @@
 		if (status !== 'suspendida') status = 'idle';
 	}
 
-	/** Quien ya tiene sesión no entra al form: vuelve al destino o a /mapa. */
+	/** Quien ya tiene sesión no entra al form: vuelve al destino o a /feed. */
 	$effect(() => {
 		if (session.getListo() && session.getAutenticado()) {
 			void goto(destinoSeguro(redirect));
@@ -83,7 +83,7 @@
 	});
 
 	// Propósito: valida, abre la sesión por cookie, completa la identidad
-	// con /auth/me y vuelve al destino interno (?redirect=) o a /mapa.
+	// con /auth/me y vuelve al destino interno (?redirect=) o a /feed.
 	// Falla con banner + shake y toast si el backend rechaza las credenciales.
 	const entrar = async (event: SubmitEvent) => {
 		event.preventDefault();

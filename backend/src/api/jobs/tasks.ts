@@ -7,7 +7,7 @@ import { and, eq, lt, sql } from 'drizzle-orm';
 import { unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { orm, type Db } from '../../db.ts';
-import { media, notifications, plots, posts, tokens, users } from '../../schema.ts';
+import { media, notifications, posts, tokens, users } from '../../schema.ts';
 import { cleanTokens as cleanTokensBase } from '../modules/auth/common.ts';
 import { cleanAudit as cleanAuditBase } from '../modules/admin/common.ts';
 import { MEDIA_DIR } from '../modules/media/common.ts';
@@ -35,11 +35,8 @@ export const cleanTokens = async (external?: T): Promise<number> => {
 
 /**
  * Purga cuentas con baja voluntaria de más de 30 días: borra el
- * usuario (cascada) y borra su fila de parcela para que la celda quede
- * disponible en la espiral. La baja de admin no se toca.
- * DECISIÓN MAPA-02 (auditada): no existe columna reservada_hasta; el plazo se
- * mide con users.deleted_at + 30d (fuente de verdad). plots.liberada_at
- * solo marca cuándo se reservó/liberó, no define el vencimiento. No migrar.
+ * usuario (cascada). La baja de admin no se toca.
+ * El plazo se mide con users.deleted_at + 30d (fuente de verdad).
  */
 /** Símbolo exportado `purgeAccounts`. */
 export const purgeAccounts = async (external?: T): Promise<number> => {
@@ -57,11 +54,6 @@ export const purgeAccounts = async (external?: T): Promise<number> => {
 	let n = 0;
 	for (const v of expired) {
 		await d.delete(users).where(eq(users.id, v.id));
-		// Borrar la fila (no marcar 'libre'): asignarParcela considera libre
-		// solo la celda sin fila; una fila 'libre' seguiría ocupando su (x,y).
-		await d
-			.delete(plots)
-			.where(and(eq(plots.occupantId, v.id), eq(plots.occupantType, 'usuario')));
 		n += 1;
 	}
 	return n;

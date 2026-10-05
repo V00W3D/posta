@@ -106,14 +106,6 @@ import {
 	downloadDataAlias
 } from './modules/auth/privacy.ts';
 import { FeedContract, feed } from './modules/world/feed.ts';
-import { PlotsContract, plots } from './modules/world/list-plots.ts';
-import { IslasContract, islas } from './modules/world/islas.ts';
-import { PlotsSummaryContract, plotsSummary } from './modules/world/plots-summary.ts';
-import { PlotNeighboursContract, plotNeighbours } from './modules/world/plot-neighbours.ts';
-import { MapSuggestionsContract, mapSuggestions } from './modules/world/map-suggestions.ts';
-import { SearchMapContract, searchMap } from './modules/world/search-map.ts';
-import { MapKeysContract, mapKeys } from './modules/world/map-keys.ts';
-import { MapValuesContract, mapValues } from './modules/world/map-values.ts';
 import { UpdatePhotoContract, updatePhoto, UpdatePhotoAliasContract, updatePhotoAlias } from './modules/world/update-photo.ts';
 import { ReadPhotoContract, readPhoto, ReadPhotoAliasContract, readPhotoAlias } from './modules/world/read-photo.ts';
 import { UpdateBioContract, updateBio } from './modules/world/update-bio.ts';
@@ -254,14 +246,6 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: RequestDataAliasContract, app: requestDataAlias },
 	{ contract: DownloadDataAliasContract, app: downloadDataAlias },
 	{ contract: FeedContract, app: feed },
-	{ contract: PlotsContract, app: plots },
-	{ contract: IslasContract, app: islas },
-	{ contract: PlotsSummaryContract, app: plotsSummary },
-	{ contract: PlotNeighboursContract, app: plotNeighbours },
-	{ contract: MapSuggestionsContract, app: mapSuggestions },
-	{ contract: SearchMapContract, app: searchMap },
-	{ contract: MapKeysContract, app: mapKeys },
-	{ contract: MapValuesContract, app: mapValues },
 	{ contract: UpdatePhotoContract, app: updatePhoto },
 	{ contract: UpdatePhotoAliasContract, app: updatePhotoAlias },
 	{ contract: ReadPhotoContract, app: readPhoto },

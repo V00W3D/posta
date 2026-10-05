@@ -5,8 +5,7 @@
 	 * @description Crear grupo (UI-24): tarjeta central de 560 px (nombre,
 	 * @slug con disponibilidad en vivo, descripción, foto, tipo
 	 * Público/Privado y reglas) con botón amarillo Crear grupo.
-	 * Al terminar: pantalla "¡Ya tenés tu grupo en el mapa!" con
-	 * el recorte de su cubo y Ver en el mapa.
+	 * Al terminar: pantalla de éxito con enlace a ver el grupo.
 	 */
 	import { goto } from '$app/navigation';
 	import { worldApi } from '$lib/features/world/api';
@@ -34,7 +33,7 @@
 	let consultando = $state(false);
 	let disponible: boolean | null = $state(null);
 	let debounce: ReturnType<typeof setTimeout> | null = $state(null);
-	let creado: { slug: string; plot: { x: number; y: number } | null } | null = $state(null);
+	let creado: { slug: string } | null = $state(null);
 
 	// Propósito: disponibilidad en vivo (200 = ocupado, 404 = libre);
 	// con debounce para no pegar a la API en cada tecla.
@@ -59,7 +58,7 @@
 		}, 400);
 	}
 
-	// Propósito: crear el grupo y leer su parcela para la pantalla de éxito.
+	// Propósito: crear el grupo para la pantalla de éxito.
 	// El POST no acepta visibilidad: si pidió privado se aplica con PATCH
 	// (el dueño puede editar). El 409 trae sugerencia libre clicable.
 	const crear = async (e: Event) => {
@@ -96,14 +95,7 @@
 					// El grupo ya existe; el tipo se ajusta en Administrar.
 				}
 			}
-			let plot: { x: number; y: number } | null = null;
-			try {
-				const g = await worldApi.groupOf(r.slug);
-				plot = g.plot ?? null;
-			} catch {
-				plot = null;
-			}
-			creado = { slug: r.slug, plot };
+			creado = { slug: r.slug };
 			toast.show('success', 'Grupo creado');
 		} catch (e) {
 			const s = sugerenciaDeError(e);
@@ -126,7 +118,7 @@
 		<button
 			type="button"
 			class="min-h-[44px] cursor-pointer text-caption font-bold underline hover:text-brand"
-			onclick={() => goto('/mapa')}
+			onclick={() => goto('/feed')}
 		>
 			<Icon name="ArrowLeft" /> Cancelar
 		</button>
@@ -134,29 +126,19 @@
 	</div>
 
 	{#if creado}
-		<!-- Pantalla de éxito con su parcela. -->
+		<!-- Pantalla de éxito. -->
 		<section class="mt-4 border border-ink-300 bg-paper-raised p-6 text-center" aria-label="Grupo creado">
 			<p class="text-6xl" aria-hidden="true"><Icon name="Users" tamano={24} /></p>
-			<h1 class="mt-2 font-display text-2xl font-black text-ink-900">¡Ya tenés tu grupo en el mapa!</h1>
-			<p class="mt-1 text-body text-ink-700">Tu grupo <strong>@{creado.slug}</strong> ya tiene su cubo en la ciudad.</p>
-			{#if creado.plot}
-				<svg viewBox="0 0 320 200" class="mx-auto mt-4 h-[200px] w-full max-w-panel border border-ink-200 bg-paper" role="img" aria-label="Recorte del mapa con el cubo de tu grupo">
-					{#each Array.from({ length: 40 }) as _, i}
-						{@const cx = 20 + (i % 8) * 36}
-						{@const cy = 18 + Math.floor(i / 8) * 36}
-						{@const es = creado.plot != null && creado.plot.x % 8 === i % 8 && creado.plot.y % 5 === Math.floor(i / 8)}
-						<rect x={cx} y={cy} width={28} height={28} rx={3} fill={es ? 'var(--color-brand)' : 'var(--color-ink-200)'} />
-					{/each}
-				</svg>
-			{/if}
+			<h1 class="mt-2 font-display text-2xl font-black text-ink-900">¡Grupo creado!</h1>
+			<p class="mt-1 text-body text-ink-700">Tu grupo <strong>@{creado.slug}</strong> ya está listo.</p>
 			<div class="mt-4 flex flex-col justify-center gap-2 sm:flex-row">
-				<Button variant="brand" onclick={() => goto(`/mapa?q=${encodeURIComponent(creado?.slug ?? '')}`)}>Ver en el mapa</Button>
+				<Button variant="brand" onclick={() => goto(`/grupo/${encodeURIComponent(creado?.slug ?? '')}`)}>Ver el grupo</Button>
 			</div>
 		</section>
 	{:else}
 		<section class="mt-4 border border-ink-300 bg-paper-raised p-4" aria-label="Crear grupo">
 			<h1 class="font-display text-2xl font-black text-ink-900">Crear grupo</h1>
-			<p class="mt-1 text-body text-ink-600">Tu comunidad con su propio cubo en el mapa.</p>
+			<p class="mt-1 text-body text-ink-600">Tu comunidad con su propio espacio.</p>
 			<form class="mt-4 flex flex-col gap-4" onsubmit={crear}>
 				<Input label="Nombre" bind:value={name} placeholder="Ej.: Vecinos del Norte" maxlength={GROUP_LIMITS.nombre.max} required />
 				<div>

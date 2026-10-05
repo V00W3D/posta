@@ -1,11 +1,12 @@
 // TYPE: Declarative/Data
 // ROLE: Schema Drizzle fuente de verdad de las tablas (DDL vía drizzle/ + db:migrate).
 // RESPONSIBILITY: Declarar las 15 tablas del dominio para tipar queries y generar migraciones.
-// DEFINES: roles, sexes, categorias, users, user_names, user_atributos, tokens, parcelas, grupos, grupo_miembros, postas, posta_items, posta_mensajes, posta_interacciones, posta_reportes, reportes, plantillas, rate_contadores, idem_claves.
+// DEFINES: roles, sexes, categorias, users, user_names, user_atributos, tokens, grupos, grupo_miembros, postas, posta_items, posta_mensajes, posta_interacciones, posta_reportes, reportes, plantillas, rate_contadores, idem_claves.
 // NOTA FUND-07: posta_borradores y posta_borrador_mensajes se eliminaron (sin uso, sin asistente de IA);
 // NOTA POST-03: pos_x/pos_y de postas se eliminaron con PATCH /postas/:id/posicion (legado del tablero).
 // NOTA FUND-08: posta_guardados y posta_adhesiones se unificaron en posta_interacciones (0011).
 // NOTA Q-04: lat/lng/zone de postas y la tabla zones se eliminaron (sin filtros geográficos).
+// NOTA MAPA-12: la ciudad persistente y las coordenadas de isla de users y grupos se eliminaron con el mapa (0036).
 
 import {
 	pgTable,
@@ -90,24 +91,17 @@ export const users = pgTable('users', {
 	// AUTH-12: 'voluntaria' (DELETE /me, restaurable 30d) | 'admin' (DELETE /admin/users/:id, no se restaura sola) | null.
 	deactivationReason: text('baja_motivo'),
 	// MOD-02: suspensión temporal (reversible 0021). Con plazo vigente no inicia
-	// sesión (403 solo con clave correcta) ni conserva sesiones; la parcela sigue.
+	// sesión (403 solo con clave correcta) ni conserva sesiones.
 	suspendedUntil: timestamp('suspendido_hasta', { withTimezone: true }),
 	suspensionReason: text('suspension_motivo'),
 	// LEG-01: versión de legales aceptada + cuándo (null = debe aceptar).
 	termsVersion: text('terminos_version'),
 	termsAt: timestamp('terminos_at', { withTimezone: true }),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-	// ISLA-01 (paso 1, aditivo): coordenadas de isla por cuenta (persona o grupo
-	// con caja). Nulables durante la transición; UNIQUE por tabla. Tolerancia:
-	// los valores se generan en espiral entera + offset 10000 en x, así que la
-	// igualdad exacta de floats basta (sin épsilon).
-	islaX: doublePrecision('isla_x'),
-	islaY: doublePrecision('isla_y')
+	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
 }, (t) => [
 	uniqueIndex('uq_users_username_ci').on(sql`lower(${t.username})`),
-	uniqueIndex('uq_users_email_ci').on(sql`lower(${t.email})`),
-	uniqueIndex('uq_users_isla_xy').on(t.islaX, t.islaY)
+	uniqueIndex('uq_users_email_ci').on(sql`lower(${t.email})`)
 ]);
 
 /**
@@ -403,48 +397,11 @@ export const templates = pgTable('plantillas', {
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
 
-// Parcelas persistentes de la ciudad (MAPA-01): cada caja aloja un ocupante.
-// Grilla sin ancho fijo: x/y crecen sin tope (sin COLUMNAS fijas en DB).
-/**
- * Parcelas persistentes de la ciudad (cada caja aloja un ocupante usuario o grupo).
- */
-export const plots = pgTable(
-	'parcelas',
-	{
-		id: uuid('id').primaryKey().default(sql`uuidv7()`),
-		x: integer('x').notNull(),
-		y: integer('y').notNull(),
-		occupantType: text('ocupante_tipo').notNull().default('usuario'),
-		// GRUP-01: sin FK a users (el ocupante puede ser un grupo; lo dice ocupante_tipo).
-		occupantId: uuid('ocupante_id'),
-		status: text('estado').notNull().default('ocupada'),
-		assignedAt: timestamp('asignada_at', { withTimezone: true }).notNull().defaultNow(),
-		releasedAt: timestamp('liberada_at', { withTimezone: true })
-	},
-	(t) => [
-		uniqueIndex('uq_parcelas_xy').on(t.x, t.y),
-		uniqueIndex('uq_parcelas_ocupante').on(t.occupantType, t.occupantId),
-		index('idx_parcelas_xy').on(t.x, t.y),
-		index('idx_parcelas_estado').on(t.status)
-	]
-);
-
-// Contador de la grilla (MAPA-01): una sola fila (id=1); proximo = próximo x
-// libre de la fila y=0. El UPDATE ... RETURNING serializa altas concurrentes
-// con el lock de fila (sin asesora ni LOCK TABLE).
-/**
- * Contador legacy de la grilla (una sola fila; hoy asigna por espiral).
- */
-export const citySeq = pgTable('ciudad_seq', {
-	id: smallint('id').primaryKey().default(1),
-	nextIndex: integer('proximo').notNull().default(0)
-});
-
-// Grupos con caja propia (GRUP-01): el nombre sí es visible (comentario,
+// Grupos (GRUP-01): el nombre sí es visible (comentario,
 // decisión del dueño: a diferencia de las cajas de usuarios). PRIV-01 no
 // existe: sin columna de visibilidad (comentario, no rama).
 /**
- * Grupos con caja propia en la ciudad.
+ * Grupos.
  */
 export const groups = pgTable(
 	'grupos',
@@ -461,12 +418,9 @@ export const groups = pgTable(
 		deleted: boolean('deleted').notNull().default(false),
 		deletedAt: timestamp('deleted_at', { withTimezone: true }),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-		// ISLA-01 (paso 1, aditivo): isla del grupo con caja (ver users.isla_x).
-		islaX: doublePrecision('isla_x'),
-		islaY: doublePrecision('isla_y')
+		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
 	},
-	(t) => [uniqueIndex('uq_grupos_slug_ci').on(sql`lower(${t.slug})`), uniqueIndex('uq_grupos_isla_xy').on(t.islaX, t.islaY)]
+	(t) => [uniqueIndex('uq_grupos_slug_ci').on(sql`lower(${t.slug})`)]
 );
 
 // Miembros del grupo (GRUP-02: rol owner|admin|miembro, estado activo|invitado|solicitud;

@@ -1,27 +1,19 @@
 // TYPE: Functional
-// ROLE: API de la feature world — ciudad, feed global y perfil propio.
+// ROLE: API de la feature world — feed global y perfil propio.
 // RESPONSIBILITY: Solo mapear endpoint → función tipada. Base URL, auth,
 //                  errores y unwrap de `{data}` viven en lib/core/http.ts.
-// MAIN OPERATION: worldApi (plots, feed, atributos, mapa).
+// MAIN OPERATION: worldApi (feed, atributos, grupos, sugerencias).
 
 import { http } from '$lib/core/http';
-import type { BusquedaMapa } from '$lib/features/world/mapSearch';
 import type { Post } from '$lib/domain/post';
 import type { AttributeEdit } from '$lib/features/world/attributes';
 
-/** Una parcela de la ciudad pública (GET /world/plots). */
-export type Parcela = {
+/** Cuenta sugerida para seguir (GET /suggestions/cuentas). */
+export type AccountSuggestion = {
 	username: string;
-	foto_url?: string | null;
-	bio?: string | null;
-	plot: { x: number; y: number };
-	n_posts: number;
-	atributos?: Array<{ clave: string; valor: string }>;
-	tipo_cuenta?: 'persona' | 'empresa' | string | null;
-	tipo?: 'usuario' | 'grupo' | string | null;
-	slug?: string | null;
-	nombre?: string | null;
-	privada?: boolean;
+	photo_url: string | null;
+	bio: string | null;
+	reason: string;
 }
 
 /** Perfil público de un usuario (GET /usuarios/:username/perfil). */
@@ -56,15 +48,8 @@ export type Attribute = {
 	valor: string;
 	visible: boolean;
 }
-/** Cliente de la feature world: ciudad pública, feed, guardados y datos propios. */
+/** Cliente de la feature world: feed, guardados y datos propios. */
 export const worldApi = {
-	/** Ciudad pública: parcelas del rectángulo (?x0&y0&x1&y1) o todas sin query. */
-	plots: (rect?: { x0: number; y0: number; x1: number; y1: number }, signal?: AbortSignal): Promise<Parcela[]> =>
-		http.get<Parcela[]>('/world/plots', {
-			query: rect ? { ...rect } : undefined,
-			...(signal ? { signal } : {})
-		}),
-
 	/** Feed global paginado vía buscarPostas (filtros + orden nuevas|vencen-pronto).
 	 *  Sin total en body: hay más mientras el lote venga lleno. */
 	feed: (
@@ -151,35 +136,15 @@ export const worldApi = {
 	dejarDeSeguir: (username: string): Promise<void> =>
 		http.del(`/usuarios/${encodeURIComponent(username)}/seguir`),
 
-	/** Datos visibles de un usuario (para el seleccionado del mapa). */
+	/** Datos visibles de un usuario (para su perfil). */
 	atributosDe: (username: string): Promise<Attribute[]> =>
 		http.get<Attribute[]>(`/usuarios/${encodeURIComponent(username)}/atributos`),
 
-	/** Claves del mapa con conteo de terrenos. */
-	keysMapa: (): Promise<Array<{ clave: string; terrenos: number }>> =>
-		http.get<Array<{ clave: string; terrenos: number }>>('/mapa/claves'),
-
-	/** Valores de una clave con conteo (chips del filtro). */
-	valoresMapa: (key: string): Promise<Array<{ valor: string; terrenos: number }>> =>
-		http.get<Array<{ valor: string; terrenos: number }>>('/mapa/valores', { query: { clave: key } }),
-
-	/** Búsqueda del mapa agrupada por caja (q, clave, valor, categoria). */
-	buscarMapa: (filters: {
-		q?: string;
-		clave?: string;
-		valor?: string;
-		categoria?: string;
-		limit?: number;
-		offset?: number;
-	}): Promise<BusquedaMapa> => http.get<BusquedaMapa>('/mapa/buscar', { query: { limit: 20, ...filters } }),
-
-	/** Vecinas de una celda (?x&y, 8 celdas, mismo esquema plots). */
-	vecinas: (x: number, y: number): Promise<Parcela[]> =>
-		http.get<Parcela[]>('/world/plots/vecinas', { query: { x, y } }),
-
-	/** Sugerencias por vive_en visible (requiere sesión; sin sesión → []). */
-	sugerencias: (): Promise<Parcela[]> =>
-		http.get<Parcela[]>('/mapa/sugerencias').catch(() => []),
+	/** Cuentas afines para seguir (requiere sesión; sin sesión → []). */
+	sugerencias: (): Promise<AccountSuggestion[]> =>
+		http.get<{ suggestions: AccountSuggestion[] }>('/suggestions/cuentas', { sinExpulsar: true })
+			.then((r) => r.suggestions ?? [])
+			.catch(() => []),
 
 	/** Crear un grupo (requiere sesión; 201 con el slug). */
 	crearGrupo: (input: {
@@ -192,7 +157,7 @@ export const worldApi = {
 	}): Promise<{ slug: string }> => http.post<{ slug: string }>('/grupos', input),
 
 	/** Grupo público por slug (reusa la vista de perfil). */
-	groupOf: (slug: string): Promise<PerfilPublico & { id?: string; slug: string; nombre: string; tipo?: string; visibilidad?: string; plot?: { x: number; y: number } | null }> =>
+	groupOf: (slug: string): Promise<PerfilPublico & { id?: string; slug: string; nombre: string; tipo?: string; visibilidad?: string }> =>
 		http.get(`/grupos/${encodeURIComponent(slug)}`),
 
 	/** Mi vínculo con el grupo (requiere sesión; null = sin vínculo). */

@@ -1,6 +1,6 @@
 // TYPE: Functional
-// ROLE: Smoke E2E: landing + world/feed + sesión (registro, login, publicar, logout) contra API real
-// RESPONSIBILITY: Verificar punta a punta que / , /world y /feed cargan y que un vecino nuevo se registra, entra, publica y sale por UI
+// ROLE: Smoke E2E: feed + sesión (registro, login, publicar, logout) contra API real
+// RESPONSIBILITY: Verificar punta a punta que / y /feed cargan y que un vecino nuevo se registra, entra, publica y sale por UI
 // MAIN OPERATION: main(): abre Chromium, corre 7 aserciones y sale distinto de cero si alguna falla
 // Uso: BASE_URL=http://127.0.0.1:1420 API_URL=http://127.0.0.1:8081 bun run e2e:smoke
 // (los servidores los levanta quien lo invoca, igual que el job `e2e` de CI).
@@ -30,7 +30,7 @@ async function check(nombre: string, fn: () => Promise<void>): Promise<void> {
 // Se espera red quieta y se re-chequea lo tipeado antes de seguir.
 async function ir(page: Page, ruta: string): Promise<void> {
 	await page.goto(BASE + ruta, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
-	// Tras el login el world/feed pueden seguir pidiendo (ciudad, feed):
+	// Tras el login el feed puede seguir pidiendo:
 	// se intenta quietud y se sigue igual; `rellenar` verifica hidratación.
 	try {
 		await page.waitForLoadState('networkidle', { timeout: 5_000 });
@@ -68,29 +68,19 @@ async function main(): Promise<void> {
 			await page.waitForURL('**/feed', { timeout: TIMEOUT });
 		});
 
-		// (b) El world legacy redirige al feed.
-		await check('/world legacy redirige a /feed', async () => {
-			await page.goto(BASE + '/world', { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
-			await page.waitForURL('**/feed', { timeout: TIMEOUT });
-		});
 
 		// (c) El feed carga y la API real responde el feed (entra al navegador).
 		await check('feed /feed carga y la API responde el feed', async () => {
 			const respuestaApi = page.waitForResponse(
-				(r) => r.url().includes('/postas') && r.request().method() === 'GET',
+				(r) => r.url().includes('/feed') && r.request().method() === 'GET',
 				{ timeout: TIMEOUT }
 			);
 			await page.goto(BASE + '/feed', { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
-			await page.getByRole('heading', { name: 'Lo último' }).waitFor({ timeout: TIMEOUT });
+			await page.getByRole('heading', { name: 'Feed' }).first().waitFor({ timeout: TIMEOUT });
 			const res = await respuestaApi;
 			if (res.status() !== 200) throw new Error(`feed devolvió ${res.status()}`);
 		});
 
-		// (legacy) /tablero redirige al feed.
-		await check('/tablero legacy redirige a /feed', async () => {
-			await page.goto(BASE + '/tablero', { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
-			await page.waitForURL('**/feed', { timeout: TIMEOUT });
-		});
 
 		// Salud de la API real.
 		await check('API GET / responde 200', async () => {
@@ -112,12 +102,17 @@ async function main(): Promise<void> {
 			// se ancla al inicio para no ambiguar.
 			await rellenar(page.getByLabel(/^Nombre/), 'E2e');
 			await rellenar(page.getByLabel(/^Apellidos/), 'Tester');
+			// LEG-01: sin las dos casillas el registro no se envía.
+			await page.getByLabel(/Acepto los Términos/).check();
+			await page.getByLabel(/13 años o más/).check();
 			await page.getByRole('button', { name: 'Crear cuenta' }).click();
-			await page.getByRole('status').getByText('¡Cuenta creada!').waitFor({ timeout: TIMEOUT });
+			await page.getByRole('status').getByText('¡Cuenta creada!').first().waitFor({ timeout: TIMEOUT });
 		});
 
-		// (d2) Login por UI: /login entra y vuelve al world con saludo propio.
-		await check('login por UI entra y el world saluda', async () => {
+		// (d2) Login por UI: /login entra y vuelve al feed con saludo propio.
+		// Ojo: el registro deja cookie de sesión: se limpia para probar el login.
+		await check('login por UI entra y el feed saluda', async () => {
+			await page.context().clearCookies();
 			const respuestaLogin = page.waitForResponse(
 				(r) => r.url() === API + '/login' && r.request().method() === 'POST',
 				{ timeout: TIMEOUT }
@@ -125,23 +120,22 @@ async function main(): Promise<void> {
 			await ir(page, '/login');
 			await rellenar(page.getByLabel('Usuario o email'), username);
 			await rellenar(page.locator('form input[type="password"]'), password);
-			await page.locator('form').getByRole('button', { name: 'Entrar' }).click();
+			await page.locator('form').getByRole('button', { name: 'Ingresar' }).click();
 			const res = await respuestaLogin;
 			if (res.status() < 200 || res.status() >= 300)
 				throw new Error(`POST /login devolvió ${res.status()}`);
-			const cuerpo = (await res.json()) as { token?: string };
-			if (!cuerpo.token) throw new Error('POST /login no devolvió token');
-			await page.waitForURL('**/world', { timeout: TIMEOUT });
+			const cuerpo = (await res.json()) as { username?: string };
+			if (cuerpo.username !== username) throw new Error('POST /login no devolvió el usuario');
+			await page.waitForURL('**/feed', { timeout: TIMEOUT });
 			// Ojo: el toast de bienvenida dice lo mismo que el header:
-			// se acota al banner para no ambiguar.
-			await page.getByRole('banner').getByText(`Hola, ${username}`).waitFor({ timeout: TIMEOUT });
+			// se toma la primera coincidencia para no ambiguar.
+			await page.getByText(`Hola, ${username}`).first().waitFor({ timeout: TIMEOUT });
 		});
 
-		// (d3) Publicar por UI: el feed abre "Nueva posta en tu terreno" en
+		// (d3) Publicar por UI: el feed abre "Nueva posta" en
 		// categoría Propuesta (plantilla sin requeridos) y el título queda visible.
-		// Ojo: la sesión vive solo en memoria: se navega por el link Feed
-		// (SPA, sin recarga) porque un goto pierde el access y el refresh
-		// tras recarga hoy responde 403 (ver PENDIENTE).
+		// Ojo: la sesión va en cookie HttpOnly: se navega por el link Feed
+		// (SPA, sin recarga) para no depender de la rehidratación.
 		await check('publicar por UI muestra la posta en el feed', async () => {
 			const respuestaCrear = page.waitForResponse(
 				(r) => r.url() === API + '/postas' && r.request().method() === 'POST',
@@ -156,7 +150,7 @@ async function main(): Promise<void> {
 			for (let intento = 0; intento < 4 && !modalVisto; intento++) {
 				await page.getByRole('button', { name: 'Publicar' }).first().click();
 				try {
-					await page.getByText('Nueva posta en tu terreno').waitFor({ timeout: 5000 });
+					await page.getByText('Nueva posta').first().waitFor({ timeout: 5000 });
 					modalVisto = true;
 				} catch {
 					await page.waitForFunction(() => document.querySelector('[role="dialog"]') !== null, undefined, { timeout: 2_000 }).catch(() => undefined);
@@ -164,7 +158,7 @@ async function main(): Promise<void> {
 			}
 			if (!modalVisto) throw new Error('el modal de publicar no abrió');
 			const dialogo = page.getByRole('dialog');
-			await dialogo.getByLabel('Categoría').selectOption('propuesta');
+			// PROP-10: sin select de categoría (propiedades con default 'aviso').
 			await rellenar(dialogo.getByLabel('Título'), titulo);
 			await rellenar(dialogo.getByLabel(/Cuerpo/), 'Publicada por el smoke e2e.');
 			await dialogo.getByRole('button', { name: 'Publicar' }).click();
@@ -174,39 +168,31 @@ async function main(): Promise<void> {
 			if (!creada.id) throw new Error('POST /postas no devolvió id');
 			postaId = creada.id;
 			await page.getByText(titulo).first().waitFor({ timeout: TIMEOUT });
+			// Limpieza inmediata con la sesión vigente (fetch del navegador
+			// lleva la cookie; evita re-entrar por API tras el logout).
+			const borrada = await page.evaluate(
+				async ({ api, id }: { api: string; id: string }) => {
+					const r = await fetch(`${api}/postas/${id}`, { method: 'DELETE', credentials: 'include' });
+					return r.status;
+				},
+				{ api: API, id: postaId }
+			);
+			console.log(`  limpieza — DELETE /postas/${postaId}: ${borrada}`);
+			if (borrada !== 204 && borrada !== 200) throw new Error(`DELETE devolvió ${borrada}`);
+			postaId = '';
 		});
 
-		// (d4) Logout por UI en el feed: vuelve a mostrar Entrar.
+		// (d4) Logout por UI en el feed: menú de cuenta → Cerrar sesión, vuelve a mostrar Entrar.
 		await check('logout por UI vuelve a Entrar', async () => {
-			await page.getByRole('button', { name: 'Salir' }).click();
-			await page.getByRole('link', { name: 'Entrar' }).waitFor({ timeout: TIMEOUT });
+			await page.getByRole('button', { name: 'Menú de cuenta' }).click();
+			await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+			await page.getByRole('link', { name: 'Ingresar' }).waitFor({ timeout: TIMEOUT });
 		});
 	} finally {
-		// Limpieza: se borra la posta creada vía API (el token de la UI
-		// quedó revocado por el logout: se pide uno fresco por API).
 		// El user demo queda; sin endpoint de borrado de users se purga
-		// por SQL en CI si hace falta.
-		if (postaId) {
-			try {
-				const login = await fetch(`${API}/login`, {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ identity: username, password })
-				});
-				if (!login.ok) throw new Error(`POST /login devolvió ${login.status}`);
-				const sesion = (await login.json()) as { token?: string };
-				if (!sesion.token) throw new Error('POST /login no devolvió token');
-				const res = await fetch(`${API}/postas/${postaId}`, {
-					method: 'DELETE',
-					headers: { Authorization: `Bearer ${sesion.token}` }
-				});
-				console.log(`  limpieza — DELETE /postas/${postaId}: ${res.status}`);
-				if (res.status !== 204) throw new Error(`DELETE devolvió ${res.status}`);
-			} catch (e) {
-				fallas += 1;
-				console.error(`  FALLO — limpieza: no se pudo borrar la posta: ${String(e)}`);
-			}
-		}
+		// por SQL en CI si hace falta. La posta se borró en (d3) con la
+		// sesión vigente; si quedó (postaId no vacío), se informa.
+		if (postaId) console.error(`  AVISO — limpieza pendiente: /postas/${postaId} no se borró`);
 		await browser.close();
 	}
 	if (fallas > 0) {

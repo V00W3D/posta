@@ -20,7 +20,6 @@ const STATIC_PATHS = [
 	'/verify',
 	'/account-recovery',
 	'/terminos',
-	'/mapa',
 	'/user/e2e_vecino'
 ] as const;
 

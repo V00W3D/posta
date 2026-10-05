@@ -12,7 +12,6 @@ export const SECCION_REFERENCIAS: Seccion = {
 		{
 			tipo: 'lista',
 			items: [
-				`Agafonkin, V. (2026). Leaflet (v1.9.4). https://leafletjs.com. (Consulta: 19/09/2026).`,
 				`Hono Contributors. (2026). Hono (v4.13.9). https://hono.dev. (Consulta: [COMPLETAR: fecha de consulta]).`,
 				`Biryukov, A., et al. (2021). RFC 9106: Argon2 memory-hard function. IRTF. https://datatracker.ietf.org/doc/html/rfc9106. (Consulta: 19/09/2026).`,
 				`Drizzle Team. (2026). Drizzle ORM (v0.45.3). https://orm.drizzle.team. (Consulta: [COMPLETAR: fecha de consulta]).`,

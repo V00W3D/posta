@@ -37,14 +37,14 @@ export type AjusteSeccionId = AjusteSeccion['id'];
 
 /** Ayuda contextual (CD 280px) por sección: 2 líneas + enlace. */
 export const AYUDA_AJUSTES: Record<AjusteSeccionId, { titulo: string; texto: string; enlace: string; enlaceTexto: string }> = {
-	perfil: { titulo: 'Tu perfil', texto: 'La foto y la bio se ven en tu caja del mapa. Los atributos visibles alimentan la búsqueda.', enlace: '/mapa', enlaceTexto: 'Ver mi caja' },
+	perfil: { titulo: 'Tu perfil', texto: 'La foto y la bio se ven en tu perfil. Los atributos visibles alimentan la búsqueda.', enlace: '/cuenta', enlaceTexto: 'Ver mi perfil' },
 	seguridad: { titulo: 'Tu seguridad', texto: 'Si no reconocés una sesión, cerrala. Cambiar la clave cierra las demás sesiones.', enlace: '/sesiones', enlaceTexto: 'Ver sesiones' },
 	privacidad: { titulo: '¿Cuenta privada?', texto: 'Con cuenta privada aprobás a cada seguidor. Nadie ve tus postas sin tu permiso.', enlace: '/bloqueados', enlaceTexto: 'Ver bloqueados' },
 	avisos: { titulo: 'Tus avisos', texto: 'Elegí qué te avisa en la app y qué te llega por email. Podés silenciar un tipo.', enlace: '/notificaciones', enlaceTexto: 'Ver avisos' },
 	bloqueados: { titulo: 'Bloqueos', texto: 'Una cuenta bloqueada no te escribe ni te avisa. Silenciar solo apaga sus avisos.', enlace: '/bloqueados', enlaceTexto: 'Gestionar lista' },
-	apariencia: { titulo: 'Apariencia', texto: 'El tema se guarda en este dispositivo. Automático sigue tu sistema.', enlace: '/mapa', enlaceTexto: 'Probar en el mapa' },
+	apariencia: { titulo: 'Apariencia', texto: 'El tema se guarda en este dispositivo. Automático sigue tu sistema.', enlace: '/feed', enlaceTexto: 'Probar en el feed' },
 	datos: { titulo: 'Tus datos', texto: 'Podés descargar todo lo tuyo antes de irte. La descarga llega por email.', enlace: '/cuenta', enlaceTexto: 'Ir a mi cuenta' },
-	peligrosa: { titulo: 'Dar de baja', texto: 'Tu cuenta se apaga 30 días: si volvés a entrar, se restaura. Después se libera tu caja.', enlace: '/cuenta', enlaceTexto: 'Leer antes en mi cuenta' }
+	peligrosa: { titulo: 'Dar de baja', texto: 'Tu cuenta se apaga 30 días: si volvés a entrar, se restaura. Después se borra.', enlace: '/cuenta', enlaceTexto: 'Leer antes en mi cuenta' }
 };
 
 /** Versión visible en BI. Fuente única: package.json en build; acá el fallback. */

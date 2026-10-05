@@ -13,7 +13,6 @@ import { roles, sexes, userNames, users } from '../../../schema.ts';
 import { enforceOrigin, setSessionCookie, ipOf } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { openSession } from './common.ts';
-import { assignIsland, assignPlot } from '../world/common.ts';
 import { LEGAL_VERSION } from '../../../api/modules/legales/index.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
@@ -180,10 +179,7 @@ export const registerWithSession = defineEndpoint(RegisterWithSessionContract, a
 // 409 con el campo que choca (el envelope pone code CONFLICT; el campo viaja
 // en el message, igual que el resto del backend). Se chequea username antes
 // que email para un campo determinista cuando chocan ambos.
-// NOTA MAPA-01: la parcela se asigna en esta misma transacción (primera
-// celda libre con bloqueo; ver world/plots.ts).
-
-// Crea la cuenta (sin sesión) y su parcela; devuelve el user_id.
+// Crea la cuenta (sin sesión); devuelve el user_id.
 /** Símbolo exportado `registerAccount`. */
 export const registerAccount = async (input: RegisterInput): Promise<string> => {
 	const norm = normalizeRegister(input);
@@ -272,9 +268,6 @@ export const registerAccount = async (input: RegisterInput): Promise<string> => 
 			await t.insert(userNames).values({ userId: u.id, kind: k, name: n, position: p });
 		}
 		// Grupos no existen (GRUP-01): solo usuarios (comentario, sin rama).
-		await assignPlot(t, u.id);
-		// ISLA-01 paso 1 (doble escritura aditiva): además de la parcela, la isla.
-		await assignIsland(t, u.id, 'users');
 		return u.id as string;
 	});
 	log.info('usuario registrado', { user_id: userId });

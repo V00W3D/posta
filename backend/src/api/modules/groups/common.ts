@@ -1,15 +1,14 @@
 // TYPE: Functional
-// ROLE: Lógica compartida de groups: CRUD con parcela y membresías con permisos.
+// ROLE: Lógica compartida de groups: CRUD y membresías con permisos.
 // RESPONSIBILITY: Crear/leer/editar/dar de baja groups y gestionar membresías y visibles.
 // MAIN OPERATION: createGroupRecord/publicGroup/editGroup/deactivateGroup + canActAs y transiciones.
 
 import { and, eq, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { orm } from '../../../db.ts';
-import { groupMembers, groups, plots, userAttributes, users } from '../../../schema.ts';
+import { groupMembers, groups, userAttributes, users } from '../../../schema.ts';
 import { isHttpUrl, ACCOUNT_LIMITS, GROUP_LIMITS } from '../../../contracts/index.ts';
 import { isGroupPrivate, normalizeGroupVisibility, validateGroupVisibility } from '../../visibility.ts';
-import { assignIsland, assignPlot, releasePlot } from '../world/common.ts';
 import type { Attribute } from '../world/common.ts';
 
 // MED-01: la foto del grupo acepta URL externa o propia (/media/<uuid>);
@@ -18,10 +17,9 @@ const groupPhotoOk = (v: string): boolean => {
 	return isHttpUrl(v.trim());
 }
 
-// Propósito: crear grupo + owner + parcela en una transacción; slug duplicado (case-insensitive) es 409.
-// Si falla el insert, no queda grupo sin parcela ni parcela sin grupo.
+// Propósito: crear grupo + owner en una transacción; slug duplicado (case-insensitive) es 409.
 /**
- * Crea el grupo con su dueño y su parcela en una transacción.
+ * Crea el grupo con su dueño en una transacción.
  * @param userId - Creador, queda como `owner`.
  * @param input - Slug, nombre, bio, foto, tipo y visibilidad inicial.
  * @returns Slug normalizado del grupo creado.
@@ -53,9 +51,6 @@ export const createGroupRecord = async (userId: string, input: { slug: string; n
 			const ins = await t.insert(groups).values({ slug, name, bio: input.bio?.trim() ? input.bio.trim() : null, photoUrl: input.foto_url?.trim() ? input.foto_url.trim() : null, type: (input.tipo ?? 'comunidad').trim() || 'comunidad', visibility: normalizeGroupVisibility(input.visibilidad), createdBy: userId }).returning({ id: groups.id });
 			const groupId = ins[0]!.id;
 			await t.insert(groupMembers).values({ groupId: groupId, userId, role: 'owner', status: 'activo' });
-			await assignPlot(t, groupId, 'grupo');
-			// ISLA-01 paso 1 (doble escritura aditiva): además de la parcela, la isla.
-			await assignIsland(t, groupId, 'grupos');
 		});
 	} catch (e) {
 		const code = (e as { code?: string })?.code ?? (e as { cause?: { code?: string } })?.cause?.code;
@@ -74,10 +69,10 @@ export const createGroupRecord = async (userId: string, input: { slug: string; n
 	return { slug };
 }
 
-// Propósito: lectura pública del grupo con visibles y parcela. PRIV-01 no existe: sin filtro extra.
+// Propósito: lectura pública del grupo con visibles. PRIV-01 no existe: sin filtro extra.
 // Borrado o inexistente es 404 sin oráculo.
 /**
- * Lee un grupo vigente con sus atributos visibles y su parcela.
+ * Lee un grupo vigente con sus atributos visibles.
  * @param slug - Slug del grupo (insensible a mayúsculas).
  * @returns Ficha pública del grupo.
  * @throws HTTPException 404 si no existe o está borrado.
@@ -89,8 +84,7 @@ export const publicGroup = async (slug: string) => {
 	const row = g[0];
 	if (!row) throw new HTTPException(404, { message: 'No encontrado' });
 	const vis = await visibleAttributesByGroup([row.id]);
-	const par = await db.select({ x: plots.x, y: plots.y }).from(plots).where(and(eq(plots.occupantType, 'grupo'), eq(plots.occupantId, row.id), eq(plots.status, 'ocupada'))).limit(1);
-	return { id: row.id, slug: row.slug, nombre: row.name, bio: row.bio ?? null, foto_url: row.photoUrl ?? null, tipo: row.type, visibilidad: row.visibility, plot: par[0] ? { x: par[0].x, y: par[0].y } : null, atributos: (vis.get(row.id) ?? []).map((a) => ({ clave: a.clave, valor: a.valor })) };
+	return { id: row.id, slug: row.slug, nombre: row.name, bio: row.bio ?? null, foto_url: row.photoUrl ?? null, tipo: row.type, visibilidad: row.visibility, atributos: (vis.get(row.id) ?? []).map((a) => ({ clave: a.clave, valor: a.valor })) };
 }
 
 // Propósito: decidir si un usuario puede editar (owner o admin del grupo, o admin del sitio).
@@ -143,18 +137,16 @@ export const editGroup = async (groupId: string, input: { nombre?: string; bio?:
 	await orm().update(groups).set(set).where(and(eq(groups.id, groupId), eq(groups.deleted, false)));
 }
 
-// Propósito: baja lógica del grupo: marca deleted y reserva la parcela (liberarParcela la
-// pasa a 'reservada', no la borra). Las posts del grupo se ocultan por filtro: vigente() y
-// postDetailById excluyen posts cuyo grupo está borrado (GRUP-03).
+// Propósito: baja lógica del grupo: marca deleted. Las posts del grupo se ocultan
+// por filtro: vigente() y postDetailById excluyen posts cuyo grupo está borrado (GRUP-03).
 /**
- * Da de baja un grupo: lo marca borrado y reserva su parcela.
+ * Da de baja un grupo: lo marca borrado.
  * @param groupId - Id del grupo a dar de baja.
  */
 export const deactivateGroup = async (groupId: string): Promise<void> => {
 	const db = orm();
 	await db.transaction(async (t) => {
 		await t.update(groups).set({ deleted: true, deletedAt: sql`now()` }).where(eq(groups.id, groupId));
-		await releasePlot(t, groupId, 'grupo');
 	});
 }
 

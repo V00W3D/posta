@@ -10,7 +10,6 @@ import {
 	siBun,
 	siGit,
 	siHuggingface,
-	siLeaflet,
 	siOpenstreetmap,
 	siPostgresql,
 	siPrettier,
@@ -152,24 +151,13 @@ export const TECNOLOGIAS: Tecnologia[] = [
 		justificacion: 'Mismo pipeline que Vite; tests node puros y rápidos.'
 	},
 	{
-		id: 'leaflet',
-		nombre: 'Leaflet',
-		version: '1.9.4',
-		estado: 'en-uso',
-		icono: svg(siLeaflet),
-		url: 'https://leafletjs.com',
-		rol: 'Mapa interactivo para elegir ubicación (carga diferida).',
-		justificacion:
-			'Liviano y suficiente para punto + tiles OSM; frente a MapLibre/GL, sin WebGL ni API keys.'
-	},
-	{
 		id: 'osm',
 		nombre: 'OpenStreetMap',
 		version: 'datos OSM (ODbL)',
 		estado: 'en-uso',
 		icono: svg(siOpenstreetmap),
 		url: 'https://www.openstreetmap.org/copyright',
-		rol: 'Tiles del mapa y límite del departamento Capital (relation 3486117) como zona verificada.',
+		rol: 'Límite del departamento Capital (relation 3486117) como zona verificada.',
 		justificacion:
 			'Datos abiertos con licencia ODbL que permite el uso con atribución; sin vendor lock-in ni keys.'
 	},

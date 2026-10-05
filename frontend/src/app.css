@@ -116,7 +116,7 @@
 
 	/* --- DIS-27 · Contrato de altura y scroll de las vistas ---
 	 * Marco: header 64 (escritorio) / 56 (celular), fila de búsqueda
-	 * móvil 48 solo en /mapa, barra inferior 56 + safe-area.
+	 * móvil 48 solo en /feed, barra inferior 56 + safe-area.
 	 * --h-view = 100dvh menos el marco que aplique; el lienzo la usa
 	 * con overflow hidden y sin padding inferior; la lista usa min-height. */
 	--h-header: 64px;
@@ -125,14 +125,14 @@
 	--h-view: calc(100dvh - var(--h-header));
 }
 
-/* DIS-27: en celular se resta la barra inferior; en /mapa además la
+/* DIS-27: en celular se resta la barra inferior; en /feed además la
  * fila de búsqueda móvil (48). El body lleva data-ruta desde Shell. */
 @media (max-width: 639px) {
 	:root {
 		--h-header: 56px;
 		--h-view: calc(100dvh - var(--h-header) - var(--h-barra-inferior));
 	}
-	body[data-ruta='mapa'] {
+	body[data-ruta='feed'] {
 		--h-view: calc(
 			100dvh - var(--h-header) - var(--h-mobile-search) - var(--h-barra-inferior)
 		);

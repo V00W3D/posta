@@ -59,11 +59,10 @@ const sidebarDe = (page: Parameters<typeof openAt>[0]) =>
 	page.getByRole('navigation', { name: 'Principal' });
 
 test.describe('shell CA-01: destinos por rol', () => {
-	/** Visitante ve Mapa+Feed (+Ingresar) y no ve destinos de usuario. */
-	test('visitante ve Mapa y Feed, sin Guardados/Mensajes/Perfil/Admin', async ({ page }) => {
+	/** Visitante ve Feed (+Ingresar) y no ve destinos de usuario. */
+	test('visitante ve Feed, sin Guardados/Mensajes/Perfil/Admin', async ({ page }) => {
 		await openAt(page, DESKTOP, '/feed');
 		const nav = sidebarDe(page);
-		await expect(nav.getByRole('link', { name: 'Mapa' })).toBeVisible();
 		await expect(nav.getByRole('link', { name: 'Feed' })).toBeVisible();
 		await expect(nav.getByRole('link', { name: 'Guardados' })).toHaveCount(0);
 		await expect(nav.getByRole('link', { name: 'Mensajes' })).toHaveCount(0);
@@ -72,12 +71,12 @@ test.describe('shell CA-01: destinos por rol', () => {
 		await expect(page.getByRole('link', { name: 'Ingresar' })).toBeVisible();
 	});
 
-	/** Usuario ve Mapa/Feed/Guardados/Mensajes/Perfil y no ve Admin. */
-	test('usuario ve sus cinco destinos, sin Admin', async ({ page }) => {
+	/** Usuario ve Feed/Guardados/Mensajes/Perfil y no ve Admin. */
+	test('usuario ve sus cuatro destinos, sin Admin', async ({ page }) => {
 		await entrarComo(page, 'e2e_usr1');
 		await openAt(page, DESKTOP, '/feed');
 		const nav = sidebarDe(page);
-		for (const dest of ['Mapa', 'Feed', 'Guardados', 'Mensajes', 'Perfil']) {
+		for (const dest of ['Feed', 'Guardados', 'Mensajes', 'Perfil']) {
 			await expect(nav.getByRole('link', { name: dest })).toBeVisible();
 		}
 		await expect(nav.getByRole('link', { name: 'Admin' })).toHaveCount(0);
@@ -101,8 +100,8 @@ test.describe('shell CA-02: sin sesión no hay Publicar', () => {
 		await openAt(page, DESKTOP, '/feed');
 		const header = page.locator('header').first();
 		await expect(header.getByRole('button', { name: /publicar/i })).toHaveCount(0);
-		await expect(page.getByRole('link', { name: 'Ingresar' })).toBeVisible();
-		await expect(page.getByRole('link', { name: 'Crear cuenta' })).toBeVisible();
+		await expect(header.getByRole('link', { name: 'Ingresar' })).toBeVisible();
+		await expect(header.getByRole('link', { name: 'Crear cuenta' })).toBeVisible();
 	});
 	// Nota: el círculo Publicar de la barra inferior móvil sí se muestra sin
 	// sesión (anatomía BC lo lista incondicional), pero ?publicar=1 solo abre
@@ -133,33 +132,36 @@ test.describe('shell CA-03: menú de cuenta', () => {
 });
 
 test.describe('shell CA-04: buscador global', () => {
-	/** En /mapa escribir actualiza ?q= con replaceState, sin recargar. */
-	test('en /mapa escribir actualiza ?q= sin recargar', async ({ page }) => {
-		await openAt(page, DESKTOP, '/mapa');
+	/** En /feed escribir actualiza ?q= con replaceState, sin recargar. */
+	test('en /feed escribir actualiza ?q= sin recargar', async ({ page }) => {
+		await entrarComo(page, 'e2e_usr1');
+		await openAt(page, DESKTOP, '/feed');
 		await page.evaluate(() => {
 			(window as unknown as { __marca: number }).__marca = 7;
 		});
-		await page.getByPlaceholder(/buscá en la ciudad/i).first().fill('bici');
+		await page.getByPlaceholder(/buscá postas/i).first().fill('bici');
+		// El debounce es setTimeout: el reloj falso del openAt lo congela.
+		await page.clock.runFor(1000);
 		await expect.poll(async () => new URL(page.url()).searchParams.get('q'), { timeout: 10_000 }).toBe('bici');
 		// replaceState no recarga: la marca en window sobrevive.
 		expect(await page.evaluate(() => (window as unknown as { __marca: number }).__marca)).toBe(7);
 	});
 
-	/** En /feed Enter navega a /mapa con la query escrita. */
-	test('en /feed Enter navega a /mapa?q=', async ({ page }) => {
-		await openAt(page, DESKTOP, '/feed');
-		const campo = page.getByPlaceholder(/buscá en la ciudad/i).first();
+	/** Fuera del feed, Enter navega a /feed con la query escrita. */
+	test('fuera del feed Enter navega a /feed?q=', async ({ page }) => {
+		await entrarComo(page, 'e2e_usr1');
+		await openAt(page, DESKTOP, '/cuenta');
+		const campo = page.getByPlaceholder(/buscá postas/i).first();
 		await campo.fill('peluqueria');
-		await page.keyboard.press('Escape');
 		await campo.press('Enter');
-		await page.waitForURL((url) => url.pathname === '/mapa', { timeout: 15_000 });
+		await page.waitForURL((url) => url.pathname === '/feed', { timeout: 15_000 });
 	});
 
-	test('hallazgo: /mapa conserva ?q= al llegar desde el buscador', async ({ page }) => {
-		await openAt(page, DESKTOP, '/feed');
-		const campo = page.getByPlaceholder(/buscá en la ciudad/i).first();
+	test('hallazgo: /feed conserva ?q= al llegar desde el buscador', async ({ page }) => {
+		await entrarComo(page, 'e2e_usr1');
+		await openAt(page, DESKTOP, '/cuenta');
+		const campo = page.getByPlaceholder(/buscá postas/i).first();
 		await campo.fill('peluqueria');
-		await page.keyboard.press('Escape');
 		await campo.press('Enter');
 		await expect
 			.poll(() => new URL(page.url()).searchParams.get('q'), { timeout: 15_000 })

@@ -35,7 +35,7 @@ export const SECCION_PLAN: Seccion = {
 				[
 					'3. Cliente web',
 					'16–18/09/2026',
-					'Cartelera, publicación, filtros, mapa, estados',
+					'Cartelera, publicación, filtros, estados',
 					'25*'
 				],
 				[

@@ -85,8 +85,6 @@ export const SECCION_ANEXOS: Seccion = {
 						['GET', '/admin/reportes', 'Admin', '200 + lista', '401, 403'],
 						['PATCH', '/admin/reportes/{id}', 'Admin', '200 + reporte', '400, 401, 403, 404'],
 						['GET', '/feed', 'Público', '200 + lista', '—'],
-						['GET', '/world/plots', 'Público', '200 + parcelas del rectángulo', '400'],
-						['GET', '/world/plots/resumen', 'Público', '200 + totales', '—'],
 						['GET', '/cuenta/foto', 'Sesión', '200', '401'],
 						['PATCH', '/cuenta/foto', 'Sesión', '200', '400, 401'],
 						['GET', '/cuenta/bio', 'Sesión', '200', '401'],
@@ -97,9 +95,6 @@ export const SECCION_ANEXOS: Seccion = {
 						['PUT', '/cuenta/atributos', 'Sesión', '200 + conjunto', '400, 401'],
 						['GET', '/usuarios/{username}/atributos', 'Público', '200 + visibles', '404'],
 						['GET', '/usuarios/{username}/perfil', 'Público', '200 + perfil', '404'],
-						['GET', '/mapa/claves', 'Público', '200 + lista', '—'],
-						['GET', '/mapa/valores', 'Público', '200 + lista', '400, 429'],
-						['GET', '/mapa/buscar', 'Público', '200 + resultados por caja', '400, 429'],
 						['GET', '/', 'Público', '200 (liveness)', '—'],
 						['HEAD', '/', 'Público', '200 sin cuerpo', '—'],
 						['GET', '/lista', 'Público', '200 (readiness con DB)', '503'],
@@ -127,7 +122,7 @@ export const SECCION_ANEXOS: Seccion = {
 					tipo: 'figura',
 					id: 'fig-der-identidad',
 					svg: 'der-identidad',
-					leyenda: 'DER — dominio identidad (users, tokens, parcelas, grupos).',
+					leyenda: 'DER — dominio identidad (users, tokens, grupos).',
 					fuente: 'Elaboración propia desde backend/src/schema.ts.'
 				},
 				{
@@ -141,7 +136,7 @@ export const SECCION_ANEXOS: Seccion = {
 				{
 					tipo: 'parrafo',
 					texto:
-						'Treinta tablas en cuatro dominios. Identidad: roles, sexes, users (con borrado lógico), user_names (nombres por kind y posición), user_atributos (clave, valor, visible), tokens (tabla única de sesión, verificación y recupero: kind, token_hash, family_id, persistente, payload, intentos) y parcelas (x, y, ocupante usuario o grupo, estado). Contenido: categorias (catálogo con slug único), plantillas (esquema de items por categoría), zones (polígono GeoJSON), postas (autor, categoría, grupo opcional, resolved/resolved_by, borrado lógico), posta_items, posta_mensajes, posta_interacciones (guardados, adhesiones y reacciones unificadas), posta_reportes, reportes, posta_vistas y medios. Social y grupos: grupos y grupo_miembros, vinculos, notificaciones, conversaciones con lecturas y estado. Soporte: user_ajustes, rate_contadores, idem_claves, auditoria y ciudad_seq. Sin tablas de borradores (posta_borradores, posta_borrador_mensajes) ni endpoints de borradores o voz. PK marcadas con * y FK con flecha, cardinalidad pata de gallo.'
+						'Veintisiete tablas en cuatro dominios. Identidad: roles, sexes, users (con borrado lógico), user_names (nombres por kind y posición), user_atributos (clave, valor, visible), tokens (tabla única de sesión, verificación y recupero: kind, token_hash, family_id, persistente, payload, intentos). Contenido: categorias (catálogo con slug único), plantillas (esquema de items por categoría), zones (polígono GeoJSON), postas (autor, categoría, grupo opcional, resolved/resolved_by, borrado lógico), posta_items, posta_mensajes, posta_interacciones (guardados, adhesiones y reacciones unificadas), posta_reportes, reportes, posta_vistas y medios. Social y grupos: grupos y grupo_miembros, vinculos, notificaciones, conversaciones con lecturas y estado. Soporte: user_ajustes, rate_contadores, idem_claves y auditoria. Sin tablas de borradores (posta_borradores, posta_borrador_mensajes) ni endpoints de borradores o voz. PK marcadas con * y FK con flecha, cardinalidad pata de gallo.'
 				},
 				{
 					tipo: 'parrafo',
@@ -173,7 +168,7 @@ export const SECCION_ANEXOS: Seccion = {
 					tipo: 'codigo',
 					lenguaje: 'text',
 					texto:
-						'backend/src/\n  index.ts app.ts db.ts env.ts schema.ts\n  api/           endpoints por contrato (1 archivo por endpoint)\n  api/errors/    códigos SQLSTATE/Valibot + borde onError\n  api/middleware/ guards de acceso + validación por fuente\n  drizzle/         Migraciones SQL generadas (drizzle-kit generate)\nfrontend/src/\n  lib/core/         http + async (Resource/Action)\n  lib/domain/       tipos, límites y reglas\n  lib/features/     postas, mapa, carpeta\n  lib/design-system/ primitivas + Field + ConfirmHost\n  lib/stores/       theme, toast, session, categorias'
+						'backend/src/\n  index.ts app.ts db.ts env.ts schema.ts\n  api/           endpoints por contrato (1 archivo por endpoint)\n  api/errors/    códigos SQLSTATE/Valibot + borde onError\n  api/middleware/ guards de acceso + validación por fuente\n  drizzle/         Migraciones SQL generadas (drizzle-kit generate)\nfrontend/src/\n  lib/core/         http + async (Resource/Action)\n  lib/domain/       tipos, límites y reglas\n  lib/features/     postas, carpeta\n  lib/design-system/ primitivas + Field + ConfirmHost\n  lib/stores/       theme, toast, session, categorias'
 				}
 			]
 		},
@@ -209,14 +204,14 @@ export const SECCION_ANEXOS: Seccion = {
 					tipo: 'captura',
 					id: 'fig-captura-cartelera-claro',
 					src: '/capturas/cartelera-claro.png',
-					leyenda: 'Cartelera con datos (claro) — 4 postas, filtros por categoría y mapa.',
+					leyenda: 'Cartelera con datos (claro) — 4 postas y filtros por categoría.',
 					fuente: 'Captura 1440 px, tema claro.'
 				},
 				{
 					tipo: 'captura',
 					id: 'fig-captura-formulario',
 					src: '/capturas/formulario-mapa.png',
-					leyenda: 'Formulario de publicación con selector de ubicación en mapa.',
+					leyenda: 'Formulario de publicación.',
 					fuente: 'Captura 1440 px.'
 				},
 				{
@@ -230,7 +225,7 @@ export const SECCION_ANEXOS: Seccion = {
 					tipo: 'captura',
 					id: 'fig-captura-detalle',
 					src: '/capturas/detalle-posta.png',
-					leyenda: 'Detalle de una posta con mapa y datos de autor.',
+					leyenda: 'Detalle de una posta con datos de autor.',
 					fuente: 'Captura 1440 px.'
 				}
 			]
@@ -244,7 +239,7 @@ export const SECCION_ANEXOS: Seccion = {
 					tipo: 'lista',
 					items: [
 						'Logos de tecnologías: Simple Icons, dominio público CC0; colores oficiales de cada marca.',
-						'Datos geográficos y tiles: Atribución a los contribuidores de OpenStreetMap, licencia ODbL (openstreetmap.org/copyright); atribución visible en el mapa.',
+						'Datos geográficos: límite del departamento Capital de OpenStreetMap, licencia ODbL (openstreetmap.org/copyright).',
 						'Logo UTN-FRT: marca de la Universidad Tecnológica Nacional, uso académico.',
 						'Tipografías Fraunces y Figtree: SIL Open Font License (Fontsource).'
 					]

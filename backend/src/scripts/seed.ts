@@ -129,70 +129,8 @@ const seedDemoUsers = async (sql: postgres.Sql): Promise<void> => {
 			`;
 			const userId = (ins[0] as { id: string } | undefined)?.id;
 			if (!userId) return;
-			await t`INSERT INTO user_names (user_id, kind, name, position) VALUES (${userId}, 'first', ${d.username}, 1) ON CONFLICT DO NOTHING`;
 			await t`INSERT INTO user_names (user_id, kind, name, position) VALUES (${userId}, 'last', ${d.username}, 1) ON CONFLICT DO NOTHING`;
-			// Parcela: primera celda libre de la espiral (mismo orden que world/common).
-			const ocupadas = await t`SELECT x, y FROM parcelas`;
-			const vistas = new Set(((ocupadas as unknown) as Array<{ x: number; y: number }>).map((c) => `${c.x},${c.y}`));
-			let x = 0, y = 0, step = 1, dir = 0, restantes = 0, primero = true;
-			let celda = { x: 0, y: 0 };
-			for (;;) {
-				if (primero) { primero = false; }
-				else {
-					if (restantes === 0) restantes = dir < 2 ? step : step + 1;
-					if (dir === 0) x += 1;
-					else if (dir === 1) y += 1;
-					else if (dir === 2) x -= 1;
-					else y -= 1;
-					restantes -= 1;
-					if (restantes === 0) { dir = (dir + 1) % 4; if (dir === 0) step += 2; }
-				}
-				if (!vistas.has(`${x},${y}`)) { celda = { x, y }; break; }
-			}
-			await t`INSERT INTO parcelas (x, y, ocupante_tipo, ocupante_id, estado) VALUES (${celda.x}, ${celda.y}, 'usuario', ${userId}, 'ocupada') ON CONFLICT DO NOTHING`;
-			// ISLA-01 paso 1: isla demo (misma espiral, grilla propia con offset +10000 en x).
-			const islas = await t`SELECT isla_x AS x, isla_y AS y FROM users WHERE isla_x IS NOT NULL UNION SELECT isla_x AS x, isla_y AS y FROM grupos WHERE isla_x IS NOT NULL`;
-			const vistasIsla = new Set(((islas as unknown) as Array<{ x: number; y: number }>).map((c) => `${c.x},${c.y}`));
-			let ix = 0, iy = 0, istep = 1, idir = 0, irest = 0, iprimero = true;
-			let isla = { x: 10000, y: 0 };
-			for (;;) {
-				if (iprimero) { iprimero = false; }
-				else {
-					if (irest === 0) irest = idir < 2 ? istep : istep + 1;
-					if (idir === 0) ix += 1;
-					else if (idir === 1) iy += 1;
-					else if (idir === 2) ix -= 1;
-					else iy -= 1;
-					irest -= 1;
-					if (irest === 0) { idir = (idir + 1) % 4; if (idir === 0) istep += 2; }
-				}
-				if (!vistasIsla.has(`${ix + 10000},${iy}`)) { isla = { x: ix + 10000, y: iy }; break; }
-			}
-			await t`UPDATE users SET isla_x = ${isla.x}, isla_y = ${isla.y} WHERE id = ${userId} AND isla_x IS NULL`;
 		});
-	}
-	// ISLA-01: demos preexistentes sin isla (admin/anonimo de antes) la reciben acá.
-	const sinIsla = await sql`SELECT id FROM users WHERE isla_x IS NULL ORDER BY created_at, id`;
-	for (const f of sinIsla) {
-		const userId = (f as { id: string }).id;
-		const islas = await sql`SELECT isla_x AS x, isla_y AS y FROM users WHERE isla_x IS NOT NULL UNION SELECT isla_x AS x, isla_y AS y FROM grupos WHERE isla_x IS NOT NULL`;
-		const vistasIsla = new Set(((islas as unknown) as Array<{ x: number; y: number }>).map((c) => `${c.x},${c.y}`));
-		let ix = 0, iy = 0, istep = 1, idir = 0, irest = 0, iprimero = true;
-		let isla = { x: 10000, y: 0 };
-		for (;;) {
-			if (iprimero) { iprimero = false; }
-			else {
-				if (irest === 0) irest = idir < 2 ? istep : istep + 1;
-				if (idir === 0) ix += 1;
-				else if (idir === 1) iy += 1;
-				else if (idir === 2) ix -= 1;
-				else iy -= 1;
-				irest -= 1;
-				if (irest === 0) { idir = (idir + 1) % 4; if (idir === 0) istep += 2; }
-			}
-			if (!vistasIsla.has(`${ix + 10000},${iy}`)) { isla = { x: ix + 10000, y: iy }; break; }
-		}
-		await sql`UPDATE users SET isla_x = ${isla.x}, isla_y = ${isla.y} WHERE id = ${userId} AND isla_x IS NULL`;
 	}
 }
 
