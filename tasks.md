@@ -18711,3 +18711,120 @@ Solo investigación con evidencia: identificar el modelo del video, listar candi
 - [ ] **CA-IA-01-01** · Informe con modelo identificado, 2–3 candidatas con peso/RAM/licencia y propuesta de integración con fuentes.
 
 <!-- CARD-END id=IA-01 -->
+
+<!-- CARD-START id=UI-58 -->
+
+---
+
+id: UI-58
+titulo: "Cabecera en 4 zonas"
+epica: UI
+tipo: componente
+alcance: TFI
+horas: 0.5
+depende_de: [UI-53, UI-57]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# UI-58 — Cabecera en 4 zonas
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- El nombre quedó separado del avatar. Orden fijo: izquierda foto+@usuario juntos (disparan el menú de autor UI-55); centro fecha/hora; derecha iconos de propiedad; esquina final el "···".
+
+## Qué es
+
+Cabecera con 4 zonas en ese orden, sin separaciones raras, sin solapes a 320/390/1366.
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-58-01** · Test: avatar pegado al @usuario a la izquierda, fecha al centro, iconos a la derecha, "···" en la esquina; 0 solapes.
+
+<!-- CARD-END id=UI-58 -->
+
+<!-- CARD-START id=POST-13 -->
+
+---
+
+id: POST-13
+titulo: "Región única de conversación"
+epica: POST
+tipo: cliente
+alcance: TFI
+horas: 2
+depende_de: [POST-11]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# POST-13 — Región única de conversación
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- Las pestañas Comentarios/Respuestas se colapsan en UN contenedor sin nombre: caja para comentar + lista limitada de comentarios debajo, cada comentario con sus respuestas (1 nivel). Sin likes, dislikes ni reacciones (decisión del dueño: nada de buscar aprobación). El modelo de decisiones juzgará/ordenará después (IA-02/IA-03); la región deja los ganchos listos sin modelo aún.
+
+## Qué es
+
+Sin tabs de conversación: una región con caja + N comentarios con hilo; sin reacciones en ningún lado; Más conserva acciones del post.
+
+## Criterios de aceptación
+
+- [ ] **CA-POST-13-01** · Test: sin pestañas Comentarios/Respuestas; caja + comentarios con respuesta; 0 botones de reacción.
+
+<!-- CARD-END id=POST-13 -->
+
+<!-- CARD-START id=IA-02 -->
+
+---
+
+id: IA-02
+titulo: "Identificar el Jev abierto y descargable"
+epica: IA
+tipo: investigación
+alcance: TFI
+horas: 1
+depende_de: [IA-01]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# IA-02 — Identificar el Jev abierto y descargable
+
+## Enmienda 2026-10-05 (corrección del dueño a IA-01)
+
+- IA-01 erró el foco: Jev es para DECIDIR (no genera texto) y existe un equivalente gratis y open source, descargable, que hace lo mismo. Midudev lo usó en vivo sin latencia (QR → chat → juicio en tiempo real). Hay que identificarlo con nombre, repo, pesos, licencia y latencia real, más el video exacto.
+
+## Qué es
+
+Solo investigación: nombre + repo + pesos + licencia + latencia medida por terceros del clon abierto de Jev (candidato: Von/ModernBERT u otro), y el video de midudev. Sin código hasta IA-03.
+
+## Criterios de aceptación
+
+- [ ] **CA-IA-02-01** · Informe con el modelo exacto, cómo descargarlo, licencia y evidencia de tiempo real.
+
+<!-- CARD-END id=IA-02 -->
