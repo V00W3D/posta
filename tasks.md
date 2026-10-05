@@ -18723,11 +18723,15 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [UI-53, UI-57]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
+done: 2026-10-05
+cierre: "4 zonas autor|fecha|iconos|···; avatar pegado al nombre; e2e por rects + screenshots."
+commit:
+ci_verde:
 done:
 cierre:
 commit:
@@ -18762,11 +18766,11 @@ tipo: cliente
 alcance: TFI
 horas: 2
 depende_de: [POST-11]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:
@@ -18801,13 +18805,13 @@ tipo: investigación
 alcance: TFI
 horas: 1
 depende_de: [IA-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
-done:
-cierre:
+doing: 2026-10-05
+done: 2026-10-05
+cierre: "Von 1.3 (Apache-2.0, 395M, ~1.5GB, ms de latencia, /v1/systemone compatible) confirmado con repo+pesos+fuentes; alternativa Laya (multilingüe, mejor para español); video exacto de midudev no localizado. Informe completo en historial."
 commit:
 ci_verde:
 no_verificado:
