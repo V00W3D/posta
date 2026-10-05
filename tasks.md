@@ -17390,15 +17390,15 @@ tipo: servicio
 alcance: TFI
 horas: 1
 depende_de: [PROP-01]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-04
 todo:
 doing: 2026-10-05
-done:
-cierre:
+done: 2026-10-05
+cierre: "CA en vivo: precio sin moneda 400, ofrecer+monto 201, resolver con consenso resolved:true; sello VENDIDO en UI (PROP-07). Datos de prueba dados de baja."
 commit:
-ci_verde:
+ci_verde: 2026-10-05 (bun run ci exit 0 en commit PROP-06/07)
 no_verificado:
 ---
 
@@ -17666,16 +17666,15 @@ tipo: cliente
 alcance: TFI
 horas: 1
 depende_de: [PROP-01]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
 doing: 2026-10-05
-done:
-cierre:
+done: 2026-10-05
+cierre: "DIÁLOGO/AVISO/AYUDA/MERCADO en feed (screenshot), 0 slugs visibles, VENDIDO en detalle, CI 50 e2e."
 commit:
-ci_verde:
-no_verificado:
+ci_verde: 2026-10-05 (bun run ci exit 0)
 ---
 
 # PROP-07 — Rótulos por propiedad en tarjetas
