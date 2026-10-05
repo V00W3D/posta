@@ -19059,11 +19059,11 @@ tipo: demolición
 alcance: TFI
 horas: 3
 depende_de: []
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:
