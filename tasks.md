@@ -17765,6 +17765,8 @@ Si la foto no carga, la tarjeta muestra el estado imagen-rota compacto de DIS-15
 ## Criterios de aceptación
 
 - [ ] **CA-UI-50-01** · Test de navegador: post con foto 404 muestra recuadro con icono, sin hueco mayor a la proporción 4:3.
+- [ ] **CA-UI-50-02** · Test de navegador: el precio vive dentro de la tarjeta en la fila del dato clave, nunca suelto afuera ni superpuesto (feed, tienda y detalle).
+- [ ] **CA-UI-50-03** · Test de navegador: título, cuerpo y renglones largos envuelven sin romper la tarjeta (`scrollWidth <= clientWidth`, sin solapes) a 320, 390 y 1366 px.
 
 <!-- CARD-END id=UI-50 -->
 
@@ -17818,11 +17820,11 @@ tipo: cliente
 alcance: TFI
 horas: 1
 depende_de: [PROP-01, PROP-05]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:
