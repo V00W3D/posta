@@ -490,15 +490,15 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	.tablon {
 		background-color: color-mix(in srgb, var(--color-corcho) 8%, transparent);
 		columns: 2 360px;
-		column-gap: 16px;
-		padding: 16px;
+		column-gap: 24px;
+		padding: 24px;
 	}
 	@media (max-width: 1023px) {
 		.tablon { columns: 1; }
 	}
 	.tablon-item {
 		break-inside: avoid;
-		margin-bottom: 16px;
+		margin-bottom: 24px;
 		/* UI-56: ancla estable al expandir sin scrollIntoView (no salta). */
 		scroll-margin-top: 16px;
 		/* Estres 320: el item no impone min-content a la columna;

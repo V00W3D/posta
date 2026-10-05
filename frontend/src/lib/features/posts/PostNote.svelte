@@ -340,8 +340,8 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		position: relative;
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		padding: 0.75rem 0.9rem 0.85rem;
+		gap: 0.75rem;
+		padding: 1rem 1rem 1.1rem;
 		min-width: 0;
 		overflow: hidden;
 		box-shadow: var(--shadow-sm);
@@ -376,6 +376,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		gap: 0.5rem;
 		min-width: 0;
 		max-width: 100%;
+		min-height: var(--toque-min);
 		flex-wrap: wrap;
 		overflow: hidden;
 	}
@@ -470,14 +471,16 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	.fila-centro {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.6rem;
+		gap: 0.75rem;
 		align-items: flex-start;
 		min-width: 0;
 	}
+	/* UI-59 cómoda: la foto sangra de borde a borde de la tarjeta. */
 	.ci-foto {
-		width: 112px;
+		width: calc(100% + 2rem);
+		margin: 0 -1rem;
 		flex: none;
-		aspect-ratio: 4 / 3;
+		aspect-ratio: 16 / 9;
 		object-fit: cover;
 		background: var(--color-ink-100);
 	}
@@ -495,9 +498,10 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 112px;
+		width: calc(100% + 2rem);
+		margin: 0 -1rem;
 		flex: none;
-		aspect-ratio: 4 / 3;
+		aspect-ratio: 16 / 9;
 		background: var(--color-ink-100);
 		font-size: var(--text-display); /* peldaño display (DIS-02) */
 	}
@@ -518,6 +522,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		max-width: 100%;
 		max-height: 3.45rem;
 		max-height: 2lh;
+		min-height: var(--toque-min);
 		overflow-wrap: anywhere;
 		font-size: var(--text-display);
 		font-weight: 800;
@@ -598,6 +603,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.5rem 0.75rem;
+		min-height: var(--toque-min);
 	}
 	.bi-autor-wrap {
 		position: relative;
@@ -618,23 +624,27 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		gap: 0.4rem;
 		font-size: var(--font-caption);
 		min-width: 0;
+		min-height: var(--toque-min);
+		padding-block: 0.5rem;
 	}
 	.bi-avatar {
 		display: inline-flex;
 		flex: none;
 		align-items: center;
 		justify-content: center;
-		width: 24px;
-		height: 24px;
+		width: 32px;
+		height: 32px;
 		border-radius: var(--radius-full);
 		background: var(--color-ink-300);
 		font-weight: 700;
 	}
+	/* UI-59: conteos discretos, nunca protagonistas. */
 	.bd-conteos {
 		margin-left: auto;
 		display: flex;
-		gap: 0.6rem;
-		font-size: var(--font-caption);
+		gap: 0.75rem;
+		font-size: var(--text-micro);
+		color: var(--color-ink-600);
 		font-variant-numeric: tabular-nums;
 	}
 	.bd-conteo {

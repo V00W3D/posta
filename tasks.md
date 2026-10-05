@@ -19102,11 +19102,15 @@ tipo: pantalla
 alcance: TFI
 horas: 3
 depende_de: [UI-58]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
+done: 2026-10-05
+cierre: "Tarjetas cómodas (táctiles 44px, aire+33%, foto 16:9); Apariencia con texto/densidad persistidos; QA Roberto 20 tarjetas + screenshots."
+commit:
+ci_verde:
 done:
 cierre:
 commit:

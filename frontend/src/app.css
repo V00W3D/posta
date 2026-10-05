@@ -842,6 +842,25 @@ body {
 	}
 }
 
+/* UI-59 cómoda: tamaño de texto (3 pasos) y densidad por cuenta.
+ * data-texto escala el cuerpo de la tarjeta; data-densidad compacta
+ * recorta aire sin reordenar (título>iconos>cuerpo intacto). */
+:root[data-text='chico'] {
+	--text-body: 0.875rem;
+	--text-display: 1.375rem;
+}
+:root[data-text='grande'] {
+	--text-body: 1.0625rem;
+	--text-display: 1.75rem;
+}
+:root[data-density='compacta'] .papelito-zonas {
+	gap: 0.5rem;
+	padding: 0.75rem 0.9rem 0.85rem;
+}
+:root[data-density='compacta'] .ci-foto {
+	aspect-ratio: 4 / 3;
+}
+
 /* ============================================================
  * DIS-08 — RESPONSIVE Y ACCESIBILIDAD VISUAL.
  * Sin scroll horizontal en 320–1536: el contenido nunca impone un
