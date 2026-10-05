@@ -1,8 +1,8 @@
 <!--
 TYPE: Functional
-ROLE: Tarjeta única de posta en feed, guardados, perfil, grupo y detalle
-RESPONSIBILITY: Un solo Papelito mini/tarjeta/completo con anatomía por zonas
-MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
+ROLE: Tarjeta formal única de posta en feed, guardados, perfil, grupo y detalle
+RESPONSIBILITY: Tarjeta monocroma con título primero e insignia secundaria
+MAIN OPERATION: Renderiza título, insignia, cuerpo, foto compacta y acciones
 -->
 <script lang="ts">
 	/**
@@ -17,14 +17,14 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	 */
 
 	import PostPaper from '$lib/features/posts/PostPaper.svelte';
-	import { paperOfProperty, propertyOfPost, propertyLabel } from '$lib/features/posts/note-palette';
+	import { propertyOfPost, propertyLabel } from '$lib/features/posts/note-palette';
 	import { keyDetailOf, rowsOf } from '$lib/features/posts/post-note';
 	import { verbsForPost } from '$lib/domain/post';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import Menu, { type ItemMenu } from '$lib/design-system/primitives/Menu.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts/share';
-	import { verboResolver, byExpiring, SLUG_BY_PROPERTY } from '$lib/domain/post';
+	import { verboResolver, byExpiring } from '$lib/domain/post';
 	import { timeAgo, safeFullDate, formatNumber } from '$lib/utils/format';
 	import type { Post } from '$lib/domain/post';
 
@@ -85,12 +85,10 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		onOpen
 	}: Props = $props();
 
-	// Propósito: el papel manda el color de cinta/pin por propiedad visible
-	// (D-34, sin categorías a la vista); la tinta AA la resuelve PostPaper.
-	// Si falla, se usa la tinta base y el papel nunca queda ilegible.
+	// Propósito: insignia secundaria discreta bajo el título (UI-52); la
+	// tarjeta es monocroma, sin color por propiedad ni categoría legacy.
+	// Si falla, se usa el rótulo base sin romper la tarjeta.
 	let propiedad = $derived(propertyOfPost(post));
-	let par = $derived(paperOfProperty(propiedad));
-	let esChinche = $derived((post.estilo as { borde?: string } | null)?.borde === 'chinche');
 	let visibleRows = $derived(rowsOf(rows));
 	let activeKeyDetail = $derived(
 		(() => {
@@ -172,24 +170,15 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		<span class="sr-only">Cargando…</span>
 	</div>
 {:else}
-	<PostPaper id={post.id} estilo={post.estilo} pin={par.cinta} categoria={SLUG_BY_PROPERTY[propiedad] ?? post.categoria}>
+	<PostPaper id={post.id} estilo={post.estilo}>
 		<article
 			aria-label={`Post de @${post.author_username}: ${post.titulo}`}
 			data-size={size}
 			class="papelito-zonas {isMine ? 'es-mia' : ''} {isDeleting ? 'borrandose' : ''} {post.resolved ? 'resuelta' : ''}"
 		>
-			<!-- AI cinta/chinche: 56×18 -4°; chinche 14px si borde=chinche. -->
-			{#if esChinche}
-				<span class="ai-chinche" style:background={par.cinta} aria-hidden="true"></span>
-			{:else}
-				<span class="ai-cinta" style:background={par.cinta} aria-hidden="true"></span>
-			{/if}
-			<!-- AC propiedad + AD sello y menú. -->
+			<!-- Encabezado formal: menú/sello a la derecha, sin cinta ni pin. -->
 			<div class="fila-ac-ad">
-				<p class="ac-categoria" style:color={par.cinta}>
-					<Icon name={iconForProperty(propiedad)} />
-					<span class="ac-nombre">{propertyLabel(propiedad)}</span>
-				</p>
+				<span class="ad-espacio" aria-hidden="true"></span>
 				<div class="ad-estado">
 					{#if sello}
 						<span class="sello dis07-sello">{sello}</span>
@@ -222,6 +211,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 						{post.titulo}
 					</a>
 					{#if size !== 'mini'}
+						<p class="cc-insignia"><Icon name={iconForProperty(propiedad)} /><span>{propertyLabel(propiedad)}</span></p>
 						<p class="cc-cuerpo">{post.cuerpo}</p>
 						{#each visibleRows as r}
 							<p class="cc-renglon"><span class="cc-etiqueta">{r.label}</span> <span class="cc-valor">{r.value}</span></p>
@@ -302,42 +292,30 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		transition: transform 180ms ease-in;
 		transform: perspective(600px) rotateX(-90deg);
 	}
-	/* AI: cinta 56×18 -4° sobresale 8px; chinche 14px. */
-	.ai-cinta {
-		position: absolute;
-		top: -8px;
-		left: 50%;
-		width: 56px;
-		height: 18px;
-		transform: translateX(-50%) rotate(-4deg);
-		opacity: 0.85;
-	}
-	.ai-chinche {
-		position: absolute;
-		top: -7px;
-		left: 50%;
-		width: 14px;
-		height: 14px;
-		border-radius: var(--radius-full);
-		transform: translateX(-50%);
+	/* Encabezado: solo sello y menú, alineados a la derecha. */
+	.ad-espacio {
+		flex: 1;
 	}
 	.fila-ac-ad {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
+		justify-content: flex-end;
 		gap: 0.5rem;
 	}
-	.ac-categoria {
-		display: flex;
+	/* Insignia secundaria discreta bajo el título (UI-52): tinta neutra,
+	 * sin color por propiedad, nunca encabeza la tarjeta. */
+	.cc-insignia {
+		display: inline-flex;
 		align-items: center;
-		gap: 0.35rem;
+		gap: 0.3rem;
+		margin: 0.25rem 0 0;
 		font-size: var(--font-caption);
-		font-weight: 700;
+		font-weight: 600;
 		letter-spacing: 0.04em;
-	}
-	/* Nombre en ink-700 (DIS-01): la cinta no llega a 4.5 como texto. */
-	.ac-nombre {
-		color: var(--color-ink-700);
+		color: var(--color-ink-600);
+		border: 1px solid var(--color-ink-300);
+		border-radius: var(--radius-full);
+		padding: 0.05rem 0.5rem;
 	}
 	.ad-estado {
 		display: flex;
