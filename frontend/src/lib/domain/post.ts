@@ -233,6 +233,8 @@ export type Post = {
 	author_username: string;
 	/** Slug de categoría del catálogo de /categorias (fuente de verdad). */
 	categoria: string;
+	/** Propiedades PROP-01 (las manda el backend; vacío en vistas viejas). */
+	propiedades?: string[];
 	titulo: string;
 	cuerpo: string;
 	tag: string | null;
@@ -316,10 +318,39 @@ export type PostItemInput = {
 	data: Record<string, unknown>;
 };
 
+/** Propiedades PROP-01 con su etiqueta visible. */
+export const PROPIEDADES = [
+	{ value: 'mercado', label: 'Mercado' },
+	{ value: 'ayuda', label: 'Ayuda' },
+	{ value: 'aviso', label: 'Aviso' },
+	{ value: 'dialogo', label: 'Diálogo' }
+] as const;
+
+/** Slug legacy para la primera propiedad (compatibilidad de plantilla/vista). */
+export const SLUG_BY_PROPERTY: Record<string, string> = {
+	'mercado': 'venta_oferta',
+	'ayuda': 'ayuda_mutua',
+	'aviso': 'alerta_reporte',
+	'dialogo': 'propuesta'
+};
+
+/** Propiedad para un slug legacy (edición de posts viejos). */
+export const PROPERTY_BY_SLUG: Record<string, string> = {
+	'venta_oferta': 'mercado',
+	'servicio': 'mercado',
+	'objetos_perdidos': 'ayuda',
+	'ayuda_mutua': 'ayuda',
+	'alerta_reporte': 'aviso',
+	'propuesta': 'aviso',
+	'lugares': 'aviso'
+};
+
 /** Payload de alta/edición de posta: sale de `toPostInput`, nunca se arma a mano. */
 export type PostInput = {
 	/** Slug de categoría del catálogo de /categorias. */
 	categoria: string;
+	/** Propiedades PROP-01 (1 a 3). */
+	propiedades?: string[];
 	titulo: string;
 	cuerpo?: string;
 	tag?: string;
@@ -340,6 +371,8 @@ export type PostInput = {
 /** Estado crudo del form, ya con nombres de la API. */
 export type PostFormState = {
 	categoria: string;
+	/** Propiedades PROP-01 (1 a 3); la categoría legacy deriva de la primera. */
+	propiedades: string[];
 	titulo: string;
 	cuerpo: string;
 	etiqueta: string;
@@ -368,6 +401,7 @@ export type PostFormState = {
 export const toPostInput = (s: PostFormState, esquema: TemplateItem[] = []): PostInput => {
 	const input: PostInput = {
 		categoria: s.categoria,
+		propiedades: s.propiedades,
 		titulo: s.titulo.trim(),
 		regla_resolucion: s.regla
 	};

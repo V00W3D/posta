@@ -18,6 +18,9 @@
 		DEFAULT_RULE,
 		RULES,
 		STYLE_DEFAULT,
+		PROPIEDADES,
+		SLUG_BY_PROPERTY,
+		PROPERTY_BY_SLUG,
 		toPostInput,
 		validarVenta,
 		validarPlantilla,
@@ -77,6 +80,8 @@
 	let { onCreated, onCancel, mode = 'crear', initial = null, onEdited, onChange, onInvalid, borradorKey = null, onModified, onSaved, groupFixed = null }: Props = $props();
 
 	let category = $state('');
+	/** Propiedades PROP-01 (1 a 3); la categoría legacy deriva de la primera. */
+	let properties: string[] = $state(['aviso']);
 	let title = $state('');
 	let body = $state('');
 	let label = $state('');
@@ -105,6 +110,7 @@
 		if (mode !== 'crear' || !borradorKey) return;
 		const snap = guardarBorrador(borradorKey, {
 			categoria: category,
+			propiedades: properties,
 			titulo: title,
 			cuerpo: body,
 			etiqueta: label,
@@ -138,18 +144,17 @@
 				.catch(() => {});
 		}
 		void categorias.load().then(() => {
-			if (!category && categorias.getList().length > 0) {
-				category = mode === 'editar' && initial ? initial.categoria : categorias.getList()[0].slug;
-				void cargarPlantilla(category);
-			} else if (category) {
-				void cargarPlantilla(category);
+			if (!category) {
+				category = mode === 'editar' && initial ? initial.categoria : (SLUG_BY_PROPERTY[properties[0]!] ?? 'alerta_reporte');
 			}
+			void cargarPlantilla(category);
 		});
 		return () => window.removeEventListener('posta-guardar-borrador', guardarYa);
 	});
 
 	// Propósito: precarga el formulario con la posta a editar (extras desde items).
 	const precargar = (p: Post) => {
+		properties = p.propiedades?.length ? [...p.propiedades] : [PROPERTY_BY_SLUG[p.categoria] ?? 'aviso'];
 		category = p.categoria;
 		title = p.titulo;
 		body = p.cuerpo ?? '';
@@ -191,6 +196,7 @@
 			author_id: initial?.author_id ?? '',
 			author_username: initial?.author_username ?? 'vos',
 			categoria: category,
+			propiedades: properties,
 			titulo: title || 'Título del papelito',
 			cuerpo: body,
 			tag: label || null,
@@ -211,6 +217,7 @@
 		} else if (borradorKey && mode === 'crear' && sucio) {
 			const snap = guardarBorrador(borradorKey, {
 				categoria: category,
+				propiedades: properties,
 				titulo: title,
 				cuerpo: body,
 				etiqueta: label,
@@ -247,11 +254,8 @@
 		}
 	}
 
-	/** Opciones del select de categorías (desde el store). */
-	const opcionesCategoria = $derived(categorias.getList().map((c) => ({ value: c.slug, label: c.label_es })));
-
 	/** Opciones del select de reglas (valor + label + hint del dominio). */
-	const opcionesRegla = RULES.map((r) => ({
+	const ruleOptions = RULES.map((r) => ({
 		value: r.value,
 		label: `${r.label} — ${r.hint}`
 	}));
@@ -280,10 +284,13 @@
 	// conserva en reintentos del mismo intento y se renueva tras el éxito.
 	let keyIntento: string | null = $state(null);
 
-	/** Cambio de categoría desde la sección Contenido. */
-	const alElegirCategoria = (v: string) => {
-		category = v;
-		void cargarPlantilla(v);
+	/** Cambio de propiedades desde Contenido: deriva la categoría legacy + plantilla. */
+	const onPropertiesChange = (next: string[]) => {
+		const validas = next.filter((p) => PROPIEDADES.some((o) => o.value === p)).slice(0, 3);
+		if (validas.length === 0) return;
+		properties = validas;
+		category = SLUG_BY_PROPERTY[validas[0]!] ?? 'alerta_reporte';
+		void cargarPlantilla(category);
 	}
 
 	const falla = (mensaje: string) => {
@@ -296,12 +303,8 @@
 		// Foto de la plantilla: si el fijo está vacío, se hereda.
 		const templatePhoto = (extras.foto ?? '').trim();
 		if (!photo.trim() && templatePhoto) photo = templatePhoto;
-		if (categorias.getList().length === 0) {
-			falla('Todavía no hay categorías: reintentá en un momento');
-			return;
-		}
-		if (!category) {
-			falla('Elegí una categoría');
+		if (properties.length === 0) {
+			falla('Elegí al menos una propiedad');
 			return;
 		}
 		const invalido =
@@ -314,6 +317,7 @@
 		}
 		const status: PostFormState = {
 			categoria: category,
+			propiedades: properties,
 			titulo: title,
 			cuerpo: body,
 			etiqueta: label,
@@ -348,6 +352,8 @@
 <form id="posta-form" onsubmit={publish}>
 	<PostFormContent
 		bind:category={category}
+		{properties}
+		onProperties={onPropertiesChange}
 		bind:title
 		bind:body={body}
 		bind:label
@@ -356,8 +362,6 @@
 		bind:flexPrecio
 		bind:extras
 		{esquema}
-		{opcionesCategoria}
-		onCategory={alElegirCategoria}
 		{groupFixed}
 	/>
 
@@ -369,7 +373,7 @@
 		bind:tinta
 		bind:intensidad
 		{title}
-		{opcionesRegla}
+		{ruleOptions}
 		bind:visibilidad
 		tengoGrupo={(groupFixed ?? groupSlug).trim() !== ''}
 	/>

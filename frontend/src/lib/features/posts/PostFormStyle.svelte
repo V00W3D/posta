@@ -34,7 +34,7 @@ MAIN OPERATION: Edita regla/estilo vía binds con preview
 		tinta: PostInk;
 		intensidad: 1 | 2 | 3;
 		title: string;
-		opcionesRegla: Array<{ value: string; label: string }>;
+		ruleOptions: Array<{ value: string; label: string }>;
 		visibilidad: VisibilidadPosta;
 		tengoGrupo: boolean;
 	};
@@ -47,7 +47,7 @@ MAIN OPERATION: Edita regla/estilo vía binds con preview
 		tinta = $bindable(),
 		intensidad = $bindable(2 as 1 | 2 | 3),
 		title,
-		opcionesRegla,
+		ruleOptions,
 		visibilidad = $bindable('publica' as VisibilidadPosta),
 		tengoGrupo = false
 	}: Props = $props();
@@ -56,7 +56,7 @@ MAIN OPERATION: Edita regla/estilo vía binds con preview
 <!-- Sección: Resolución -->
 <div class="mt-6 border-t border-ink-200 pt-4">
 	<p class="type-kicker mb-3">02 — Resolución</p>
-	<Select label="Cómo se resuelve" bind:value={regla} options={opcionesRegla} />
+	<Select label="Cómo se resuelve" bind:value={regla} options={ruleOptions} />
 </div>
 
 <!-- Sección: Estilo del papelito -->

@@ -6,6 +6,7 @@
 /** Snapshot mínimo del formulario para sobrevivir a un cierre accidental. */
 export type BorradorPosta = {
 	categoria: string;
+	propiedades: string[];
 	titulo: string;
 	cuerpo: string;
 	etiqueta: string;
@@ -50,6 +51,7 @@ export const leerBorrador = (key: string): BorradorPosta | null => {
 		if (typeof o.titulo !== 'string') return null;
 		return {
 			categoria: typeof o.categoria === 'string' ? o.categoria : '',
+			propiedades: Array.isArray(o.propiedades) ? (o.propiedades as unknown[]).filter((p): p is string => typeof p === 'string') : [],
 			titulo: o.titulo,
 			cuerpo: typeof o.cuerpo === 'string' ? o.cuerpo : '',
 			etiqueta: typeof o.etiqueta === 'string' ? o.etiqueta : '',

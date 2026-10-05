@@ -19,6 +19,8 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 
 	type Props = {
 		category: string;
+		properties: string[];
+		onProperties: (next: string[]) => void;
 		title: string;
 		body: string;
 		label: string;
@@ -27,14 +29,14 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 		flexPrecio: boolean;
 		extras: Record<string, string>;
 		esquema: TemplateItem[];
-		opcionesCategoria: Array<{ value: string; label: string }>;
-		onCategory: (slug: string) => void;
 		/** Grupo fijo (publicar como grupo): muestra leyenda en vez del input. */
 		groupFixed?: string | null;
 	};
 
 	let {
 		category = $bindable(''),
+		properties,
+		onProperties,
 		title = $bindable(''),
 		body = $bindable(''),
 		label = $bindable(''),
@@ -43,10 +45,25 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 		flexPrecio = $bindable(false),
 		extras = $bindable({}),
 		esquema,
-		opcionesCategoria,
-		onCategory,
 		groupFixed = null
 	}: Props = $props();
+
+	/** Etiquetas visibles de las 4 propiedades (PROP-01). */
+	const PROPERTY_LABELS: Record<string, string> = {
+		'mercado': 'Mercado',
+		'ayuda': 'Ayuda',
+		'aviso': 'Aviso',
+		'dialogo': 'Diálogo'
+	};
+
+	/** Activa o desactiva una propiedad (1 a 3). */
+	const alternarPropiedad = (p: string): void => {
+		if (properties.includes(p)) {
+			if (properties.length > 1) onProperties(properties.filter((x) => x !== p));
+		} else if (properties.length < 3) {
+			onProperties([...properties, p]);
+		}
+	};
 
 	/** Tipo de input HTML según el kind de la plantilla. */
 	const tipoCampo = (kind: string): string => {
@@ -59,16 +76,23 @@ MAIN OPERATION: Edita los campos vía binds; avisa cambio de categoría
 <p class="type-kicker mb-3" id="paso-1">01 — Contenido</p>
 
 <div class="space-y-4" id="paso-2">
-	<Select
-		label="Categoría"
-		bind:value={category}
-		options={opcionesCategoria}
-		required
-		onchange={(e) => {
-			const v = (e.currentTarget as HTMLSelectElement | null)?.value ?? '';
-			if (v) onCategory(v);
-		}}
-	/>
+	<fieldset>
+		<legend class="mb-1.5 text-caption font-medium">Propiedades (1 a 3)</legend>
+		<div class="flex flex-wrap gap-2" role="group" aria-label="Propiedades del post">
+			{#each Object.keys(PROPERTY_LABELS) as p}
+				<button
+					type="button"
+					aria-pressed={properties.includes(p)}
+					onclick={() => alternarPropiedad(p)}
+					class="min-h-[44px] cursor-pointer border px-3 text-body font-semibold {properties.includes(p)
+						? 'border-ink-900 bg-ink-900 text-white'
+						: 'border-field-border bg-field text-ink-900 hover:border-ink-900'}"
+				>
+					{PROPERTY_LABELS[p]}
+				</button>
+			{/each}
+		</div>
+	</fieldset>
 
 	<Input
 		label="Título"

@@ -96,10 +96,10 @@ export const VERB_LABELS_DIALOGO: Record<string, string> = {
 
 /** Tabla única propiedad → verbos. Backend y frontend la usan; nadie la duplica. */
 export const VERBS_BY_PROPERTY: Record<string, readonly string[]> = {
-	mercado: ['ofrecer', 'pedir_turno', 'preguntar', 'interesa'],
-	ayuda: ['puedo_ayudar', 'lo_tengo', 'lo_vi', 'difundir', 'preguntar'],
-	aviso: ['confirmo', 'ya_paso', 'interesa', 'difundir', 'recomendar', 'preguntar'],
-	dialogo: ['a_favor', 'en_contra', 'preguntar']
+	'mercado': ['ofrecer', 'pedir_turno', 'preguntar', 'interesa'],
+	'ayuda': ['puedo_ayudar', 'lo_tengo', 'lo_vi', 'difundir', 'preguntar'],
+	'aviso': ['confirmo', 'ya_paso', 'interesa', 'difundir', 'recomendar', 'preguntar'],
+	'dialogo': ['a_favor', 'en_contra', 'preguntar']
 };
 
 /** Verbos de una propiedad (vacío si es desconocida). */

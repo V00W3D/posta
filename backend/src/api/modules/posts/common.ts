@@ -793,9 +793,9 @@ export const createPostRow = async (
 		throw new HTTPException(400, { message: 'Datos inválidos: propiedades: como máximo 3', cause: { field: 'propiedades' } });
 	// PROP-01 (transición): con propiedades se deriva la categoría legacy para
 	// la FK; sin ellas rige el camino viejo (categoria obligatoria).
-	const PROP_A_SLUG: Record<string, string> = { mercado: 'venta_oferta', ayuda: 'ayuda_mutua', aviso: 'alerta_reporte', dialogo: 'propuesta' };
-	const SLUG_A_PROP: Record<string, string> = { venta_oferta: 'mercado', servicio: 'mercado', objetos_perdidos: 'ayuda', ayuda_mutua: 'ayuda', alerta_reporte: 'aviso', propuesta: 'aviso', lugares: 'aviso' };
-	const categoria = propiedades.length > 0 ? (PROP_A_SLUG[propiedades[0]!] ?? 'alerta_reporte') : (raw.categoria ?? '').trim();
+	const PROP_TO_SLUG: Record<string, string> = { 'mercado': 'venta_oferta', 'ayuda': 'ayuda_mutua', 'aviso': 'alerta_reporte', 'dialogo': 'propuesta' };
+	const SLUG_TO_PROP: Record<string, string> = { 'venta_oferta': 'mercado', 'servicio': 'mercado', 'objetos_perdidos': 'ayuda', 'ayuda_mutua': 'ayuda', 'alerta_reporte': 'aviso', 'propuesta': 'aviso', 'lugares': 'aviso' };
+	const categoria = propiedades.length > 0 ? (PROP_TO_SLUG[propiedades[0]!] ?? 'alerta_reporte') : (raw.categoria ?? '').trim();
 	if (!propiedades.length && !categoria)
 		throw new HTTPException(400, { message: 'Datos inválidos: categoria: la categoría es obligatoria', cause: { field: 'categoria' } });
 	const titulo = raw.titulo.trim();
@@ -867,7 +867,7 @@ export const createPostRow = async (
 				authorId: userId,
 				groupId,
 				categoryId: category.id,
-				propiedades: propiedades.length > 0 ? propiedades : [SLUG_A_PROP[categoria] ?? 'aviso'],
+				propiedades: propiedades.length > 0 ? propiedades : [SLUG_TO_PROP[categoria] ?? 'aviso'],
 				title: titulo,
 				body: cuerpo,
 				tag,
@@ -1037,7 +1037,7 @@ export const searchPosts = async (
 	}
 	const f = filtros ?? {};
 	if (f.categories?.length) conds.push(inArray(categories.slug, f.categories));
-	if (f.propiedades?.length) conds.push(sql`${posts.propiedades} && ${f.propiedades}`);
+	if (f.propiedades?.length) conds.push(sql`${posts.propiedades} && ARRAY[${sql.join(f.propiedades.map((p) => sql`${p}`), sql`, `)}]`);
 	if (f.autor) conds.push(sql`lower(${users.username}) = lower(${f.autor})`);
 	if (f.grupo) conds.push(sql`(lower(${groups.slug}) = lower(${f.grupo}))`);
 	if (f.desde) {
