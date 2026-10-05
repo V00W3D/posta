@@ -501,6 +501,11 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 		margin-bottom: 16px;
 		/* UI-56: ancla estable al expandir sin scrollIntoView (no salta). */
 		scroll-margin-top: 16px;
+		/* Estres 320: el item no impone min-content a la columna;
+		   la tarjeta rompe adentro en vez de ensanchar la página. */
+		min-width: 0;
+		max-width: 100%;
+		overflow: hidden;
 	}
 	.detalle-reserva {
 		/* UI-56: reserva de altura mientras carga el detalle diferido:

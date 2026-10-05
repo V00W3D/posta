@@ -528,6 +528,8 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		-webkit-line-clamp: 3;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
+		min-width: 0;
+		max-width: 100%;
 		overflow-wrap: anywhere;
 	}
 	[data-size='completo'] .cc-cuerpo {
@@ -535,6 +537,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	}
 	.cc-renglon {
 		min-width: 0;
+		max-width: 100%;
 		overflow-wrap: anywhere;
 	}
 	.cc-etiqueta {
@@ -561,11 +564,14 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	.cd-clave {
 		flex: 1 1 auto;
 		min-width: 0;
+		max-width: 100%;
 		margin: 0;
 		font-weight: 800;
 		text-align: right;
-		white-space: nowrap;
-		overflow-wrap: normal;
+		/* Estres 320: el precio largo no es nowrap (rompía la fila);
+		   envuelve a su línea alineado a la derecha. */
+		white-space: normal;
+		overflow-wrap: anywhere;
 		font-variant-numeric: tabular-nums;
 	}
 	.cd-key[data-kind='fecha'] {
