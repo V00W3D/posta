@@ -1,7 +1,7 @@
 // TYPE: Contract
 // ROLE: Límites numéricos del dominio compartidos por backend y frontend.
-// RESPONSIBILITY: Declarar los límites de postas, mensajes, cuenta, atributos, grupos, categorías, reportes, búsqueda y paginación como fuente única.
-// DEFINED: POST_LIMITS, MESSAGE_LIMITS, ACCOUNT_LIMITS, ATTRIBUTE_LIMITS, GROUP_LIMITS, CATEGORY_LIMITS, REPORT_LIMITS, SEARCH_LIMITS, PAGINATION_LIMITS.
+// RESPONSIBILITY: Declarar los límites de postas, mensajes, cuenta, atributos, grupos, categorías, reportes y búsqueda como fuente única.
+// DEFINED: POST_LIMITS, MESSAGE_LIMITS, ACCOUNT_LIMITS, ATTRIBUTE_LIMITS, GROUP_LIMITS, CATEGORY_LIMITS, REPORT_LIMITS, SEARCH_LIMITS.
 
 // Fuente única: antes vivían duplicados en frontend/src/lib/domain/post.ts
 // (POST_LIMITS, MESSAGE_LIMITS), hardcodeados en los esquemas valibot del
@@ -71,11 +71,4 @@ export const SEARCH_LIMITS = {
 /** Límite del motivo de moderación del admin (texto recortado a 200). */
 export const MODERATION_LIMITS = {
 	motivo: { max: 200 }
-} as const;
-
-/** Paginación de los listados (feed del mundo, cartelera de postas y admin). */
-export const PAGINATION_LIMITS = {
-	feed: { defecto: 20, maximo: 50 },
-	cartelera: { defecto: 100, maximo: 200 },
-	admin: { defecto: 20, maximo: 100 }
 } as const;

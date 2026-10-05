@@ -1,7 +1,7 @@
 // TYPE: Contract
 // ROLE: Esquemas valibot del dominio compartidos por backend y frontend.
-// RESPONSIBILITY: Declarar los esquemas de cuenta, perfil, atributos, coordenadas y paginación con su mensaje único.
-// DEFINED: UsernameSchema, EmailSchema, PasswordSchema, PhoneValueSchema, BioSchema, PhotoUrlSchema, AtributoItemSchema, checkAttributeSet, checkPhoto, checkBio, normalizePagination, FieldError, toValidationError, checkNoExtras.
+// RESPONSIBILITY: Declarar los esquemas de cuenta, perfil, atributos y coordenadas con su mensaje único.
+// DEFINED: UsernameSchema, EmailSchema, PasswordSchema, PhoneValueSchema, BioSchema, PhotoUrlSchema, AtributoItemSchema, checkAttributeSet, checkPhoto, checkBio, FieldError.
 
 // Fuente única de las reglas hoy duplicadas: backend/src/modules/auth/contracts
 // (username 3–30, email, clave fuerte, teléfono), backend/src/modules/world/
@@ -12,8 +12,7 @@
 // frontend los adopta para no contradecir al backend.
 
 import * as v from 'valibot';
-import { POST_LIMITS, MESSAGE_LIMITS, ACCOUNT_LIMITS, ATTRIBUTE_LIMITS, PAGINATION_LIMITS, SEARCH_LIMITS } from './limites.ts';
-import { validationError, type ValidationError } from './errores.ts';
+import { POST_LIMITS, MESSAGE_LIMITS, ACCOUNT_LIMITS, ATTRIBUTE_LIMITS } from './limites.ts';
 import { ACCOUNT_TYPE, SEX } from './enums.ts';
 
 /** Error de regla con campo: el backend lo envuelve en HTTPException 400
@@ -279,56 +278,3 @@ export const checkMapKey = (raw: unknown): string => {
 	if (!r.success) throw fieldError('clave', r.issues[0]?.message ?? 'clave inválida');
 	return c;
 }
-
-// Paginación: normalizePagination con los topes de PAGINATION_LIMITS
-// (feed 20/50, cartelera 100/200 según el listado).
-
-/** Listado con topes propios en PAGINATION_LIMITS (feed, cartelera, admin). */
-export type BasePagination = keyof typeof PAGINATION_LIMITS;
-
-/** Acota limit/offset de un listado: enteros, limit 1–máximo, offset ≥ 0. */
-export const normalizePagination = (
-	rawLimit: unknown,
-	rawOffset: unknown,
-	base: BasePagination = 'feed'
-): { limit: number; offset: number } => {
-	const cfg = PAGINATION_LIMITS[base];
-	const nLimit = Number(rawLimit ?? cfg.defecto);
-	const nOffset = Number(rawOffset ?? 0);
-	const limit = Number.isFinite(nLimit)
-		? Math.min(cfg.maximo, Math.max(1, Math.floor(nLimit)))
-		: cfg.defecto;
-	const offset = Number.isFinite(nOffset) ? Math.max(0, Math.floor(nOffset)) : 0;
-	return { limit, offset };
-}
-
-/** Primer mensaje de un esquema para un valor (el frontend lo muestra junto al campo). */
-export const messageOf = (schema: v.GenericSchema, value: unknown): string | null => {
-	const r = v.safeParse(schema, value);
-	return r.success ? null : (r.issues[0]?.message ?? 'valor inválido');
-}
-
-// Coincidencia cliente/servidor (FUND-03, CU-FUND-03-01): el formulario usa
-// messageOf (mismo texto) y el servidor envuelve el FieldError en 400 con la
-// forma {code, field, message}. Campo desconocido en el body: 400 (lo aplica
-// el handler único de FUND-04 llamando a checkNoExtras antes de validar).
-
-/** Convierte un FieldError a la forma `{code, field, message}` del cable. */
-export const toValidationError = (e: FieldError): ValidationError => {
-	return validationError(e.field, e.message);
-}
-
-/** Rechaza claves fuera de la lista: la primera extra es 400 con su nombre
- *  en `field` (el handler la envuelve con toValidationError). */
-export const checkNoExtras = (permitidas: readonly string[], value: unknown, object = 'cuerpo'): void => {
-	if (typeof value !== 'object' || value === null || Array.isArray(value)) return;
-	for (const k of Object.keys(value)) {
-		if (!permitidas.includes(k)) throw fieldError(k, `campo desconocido en ${object}`);
-	}
-}
-
-/** Texto q de la búsqueda del mapa/feed: hasta 80 (SEARCH_LIMITS). */
-export const SearchTextSchema = v.pipe(
-	v.string(),
-	v.maxLength(SEARCH_LIMITS.q.max, 'la búsqueda debe medir 80 como máximo')
-);
