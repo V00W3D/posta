@@ -19188,11 +19188,15 @@ tipo: completo
 alcance: TFI
 horas: 2
 depende_de: [POST-10]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
 doing: 2026-10-05
+done: 2026-10-05
+cierre: "Visto con dwell 3s solo con sesión; quiénes solo autor (403 resto); e2e + screenshots."
+commit:
+ci_verde:
 done:
 cierre:
 commit:
