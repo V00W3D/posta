@@ -224,6 +224,16 @@
 
 	/* Muro: paño en tema claro único. */
 
+	/* Fondos por categoría (DIS-01): espejo de FONDOS_CATALOGO en
+	 * note-palette.ts (fuente única de hex). Sin alias de slugs viejos. */
+	--color-post-fondo-venta_oferta: #f3e3a9;
+	--color-post-fondo-objetos_perdidos: #d5e6ee;
+	--color-post-fondo-alerta_reporte: #f1d3c8;
+	--color-post-fondo-ayuda_mutua: #ddebdd;
+	--color-post-fondo-propuesta: #e6dff0;
+	--color-post-fondo-servicio: #d8e8e4;
+	--color-post-fondo-lugares: #eedfc3;
+
 	/* Compatibilidad temporal: el CTA y detalles que usaban amarillo
 	 * `senal` pasan a pino (DIS-01: sin amarillo como botón); `caution`
 	 * equivale a `warning`. Se mantienen los nombres para no tocar

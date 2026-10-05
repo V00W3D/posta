@@ -6,7 +6,7 @@
 export type Violation = { file: string; line: number; rule: string; text: string };
 
 /** Prefijos de color que distinguen un token de color de un tamaño/borde. */
-const COLOR_PREFIX = /^(ink|paper|field|brand|on-brand|on-senal|senal|caution|success|warning|danger|info|scrim|corcho|marco|disabled)(-|$)/;
+const COLOR_PREFIX = /^(ink|paper|post|field|brand|on-brand|on-senal|senal|caution|success|warning|danger|info|scrim|disabled)(-|$)/;
 
 /** Archivos donde los literales de color están permitidos (fuente de tokens o generados). */
 const isTokenFile = (file: string): boolean =>
@@ -181,7 +181,7 @@ export const paresContraste = (): Array<{ fg: string; bg: string; min: number; r
     { fg: "ink-900", bg: "paper", min: 4.5, rule: "CA-01-02" },
     { fg: "on-brand", bg: "brand", min: 4.5, rule: "CA-01-02" },
   ];
-  for (const p of papeles) out.push({ fg: "ink-900", bg: "papel-" + p, min: 4.5, rule: "CA-01-02" });
+  for (const p of papeles) out.push({ fg: "ink-900", bg: "post-fondo-" + p, min: 4.5, rule: "CA-01-02" });
   for (const bg of ["paper", "paper-raised", "paper-sunken", "field"]) {
     out.push({ fg: "field-border", bg, min: 3, rule: "CA-01-04" });
   }
