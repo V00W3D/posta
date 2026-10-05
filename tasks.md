@@ -17318,11 +17318,11 @@ tipo: modelo
 alcance: TFI
 horas: 1.5
 depende_de: [FUND-14]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-04
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:

@@ -22,8 +22,10 @@ const baseUrl = (): string => {
 }
 
 // Normaliza tipos SQL para comparar lo declarado con information_schema.
+// information_schema dice ARRAY para text[]: se equipara (solo hay arrays de texto).
 const normalize = (tipo: string): string => {
-	return tipo.toLowerCase().replace(/\(\d+(,\d+)?\)/g, '').replace(/\s+/g, ' ').trim();
+	const t = tipo.toLowerCase().replace(/\(\d+(,\d+)?\)/g, '').replace(/\s+/g, ' ').trim();
+	return t === 'array' ? 'text[]' : t;
 }
 
 // Declarado en schema.ts: tabla → (columna → tipo).

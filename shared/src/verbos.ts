@@ -73,3 +73,48 @@ export const isResponseAmount = (monto: unknown): boolean => {
 	if (!/^\d+(\.\d{1,2})?$/.test(s)) return false;
 	return Number(s) > 0;
 }
+
+/** Las 4 propiedades de un post (PROP-01, rework: reemplazan a las categorías). */
+export const PROPIEDADES = ['mercado', 'ayuda', 'aviso', 'dialogo'] as const;
+
+/** Propiedad de un post. */
+export type Propiedad = (typeof PROPIEDADES)[number];
+
+/** true si el valor es una propiedad conocida. */
+export const isPropiedad = (t: unknown): t is Propiedad => {
+	return typeof t === 'string' && (PROPIEDADES as readonly string[]).includes(t);
+}
+
+/** Verbos nuevos solo de `dialogo` (posturas, no puntaje). */
+export const VERBOS_DIALOGO = ['a_favor', 'en_contra'] as const;
+
+/** Etiqueta en español de los verbos de diálogo. */
+export const VERB_LABELS_DIALOGO: Record<string, string> = {
+	a_favor: 'A favor',
+	en_contra: 'En contra'
+};
+
+/** Tabla única propiedad → verbos. Backend y frontend la usan; nadie la duplica. */
+export const VERBS_BY_PROPERTY: Record<string, readonly string[]> = {
+	mercado: ['ofrecer', 'pedir_turno', 'preguntar', 'interesa'],
+	ayuda: ['puedo_ayudar', 'lo_tengo', 'lo_vi', 'difundir', 'preguntar'],
+	aviso: ['confirmo', 'ya_paso', 'interesa', 'difundir', 'recomendar', 'preguntar'],
+	dialogo: ['a_favor', 'en_contra', 'preguntar']
+};
+
+/** Verbos de una propiedad (vacío si es desconocida). */
+export const verbsOfProperty = (propiedad: string): readonly string[] => {
+	return VERBS_BY_PROPERTY[propiedad] ?? [];
+}
+
+/** Verbos de un conjunto de propiedades (unión sin duplicar, en orden). */
+export const verbsOfProperties = (propiedades: readonly string[]): readonly string[] => {
+	const out: string[] = [];
+	for (const p of propiedades) for (const v of verbsOfProperty(p)) if (!out.includes(v)) out.push(v);
+	return out;
+}
+
+/** true si el verbo vale para al menos una de las propiedades. */
+export const isPropertyVerb = (propiedades: readonly string[], type: unknown): boolean => {
+	return typeof type === 'string' && verbsOfProperties(propiedades).includes(type);
+}

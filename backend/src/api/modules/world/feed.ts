@@ -56,11 +56,13 @@ export const feed = defineEndpoint(FeedContract, async (ctx, c) => {
 	const q = ctx.query as Record<string, string | undefined>;
 	const { SEARCH_LIMITS } = await import('posta-shared');
 	const slugs = `${q['categoria'] ?? ''},${q['categorias'] ?? ''}`.split(',').map((s) => s.trim()).filter((s) => s.length > 0 && s.length <= SEARCH_LIMITS.slugCategoria.max);
+	const props = `${q['prop'] ?? ''},${q['props'] ?? ''}`.split(',').map((s) => s.trim()).filter((s) => ['mercado', 'ayuda', 'aviso', 'dialogo'].includes(s));
 	const me = await optionalUser(c);
 	const { rows, total } = await searchPosts(
 		{
 			text: q['q']?.trim() || null,
 			categories: slugs,
+			propiedades: props,
 			autor: q['autor']?.trim() || null,
 			grupo: q['grupo']?.trim() || null,
 			desde: q['desde']?.trim() || null,

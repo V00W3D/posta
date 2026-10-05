@@ -183,6 +183,8 @@ export const posts = pgTable(
 		categoryId: uuid('categoria_id')
 			.notNull()
 			.references(() => categories.id),
+		// PROP-01: 1 a 3 propiedades (reemplaza a la categoría).
+		propiedades: text('propiedades').array().notNull(),
 		title: text('titulo').notNull(),
 		body: text('cuerpo').notNull().default(''),
 		tag: text('tag'),

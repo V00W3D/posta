@@ -11,10 +11,10 @@ import { createHmac } from 'node:crypto';
 import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
-import { PhotoUrlSchema, CURRENCIES, POST_LIMITS, MESSAGE_LIMITS, fieldError, REPORT_STATUS, REPORT_REASON, REPORT_OBJECT, REPORT_LIMITS, RESPONSE_TYPES, isResponseType, isCategoryVerb, isResponseAmount, type ResponseType, type ReportStatus, type ReportReason, type ReportObject } from 'posta-shared';
+import { PhotoUrlSchema, CURRENCIES, POST_LIMITS, MESSAGE_LIMITS, fieldError, REPORT_STATUS, REPORT_REASON, REPORT_OBJECT, REPORT_LIMITS, RESPONSE_TYPES, isResponseType, isCategoryVerb, isPropertyVerb, isPropiedad, isResponseAmount, type ResponseType, type ReportStatus, type ReportReason, type ReportObject } from 'posta-shared';
 import { categories, groups, templates, postInteractions, postItems, postMessages, postViews, posts, reports, roles, userAttributes, users, type InteractionType } from '../../../schema.ts';
 import { validateBody, editWithDeadline, deleteOwn } from '../../../api/modules/social/index.ts';
-export { RESPONSE_TYPES, isResponseType, isCategoryVerb, isResponseAmount } from 'posta-shared';
+export { RESPONSE_TYPES, isResponseType, isCategoryVerb, isPropertyVerb, isResponseAmount } from 'posta-shared';
 import { userOf } from '../../middleware/auth.ts';
 import { visibleTo, type Viewer } from '../../visibility.ts';
 
@@ -394,6 +394,7 @@ export type PostRow = {
 	grupo_visibilidad: string | null;
 	categoria_accent: string;
 	categoria_icon: string;
+	propiedades: string[];
 }
 
 // Columnas del feed: un solo select base Drizzle.
@@ -427,7 +428,8 @@ const feedColumns = () => {
 		autor_visibilidad: users.visibility,
 		grupo_visibilidad: groups.visibility,
 		categoria_accent: categories.accentHex,
-		categoria_icon: categories.icon
+		categoria_icon: categories.icon,
+		propiedades: posts.propiedades,
 	};
 }
 
@@ -558,6 +560,7 @@ export const postJson = (r: PostRow, items: unknown[] = []): Record<string, unkn
 		disponible: (r as PostRow).disponible ?? true,
 		categoria_accent: (r as PostRow).categoria_accent ?? '',
 		categoria_icon: (r as PostRow).categoria_icon ?? '',
+		propiedades: (r as PostRow).propiedades ?? [],
 		items
 	};
 }
@@ -718,7 +721,8 @@ export const coerceBoolean = (nombre: string, v: unknown): boolean => {
  * Entrada cruda para crear una posta (sin HTTP).
  */
 export type CreatePostRaw = {
-	categoria: string;
+	categoria?: string;
+	propiedades?: string[];
 	titulo: string;
 	cuerpo?: string | null;
 	tag?: string | null;
@@ -781,7 +785,19 @@ export const createPostRow = async (
 	userId: string,
 	raw: CreatePostRaw
 ): Promise<Record<string, unknown>> => {
-	const categoria = raw.categoria.trim();
+	const rawProps = Array.isArray(raw.propiedades) ? raw.propiedades.map((p) => String(p)) : [];
+	const propiedades = rawProps.filter((p) => isPropiedad(p));
+	if (rawProps.length > 0 && propiedades.length !== rawProps.length)
+		throw new HTTPException(400, { message: 'Datos inválidos: propiedades: vale mercado, ayuda, aviso o dialogo', cause: { field: 'propiedades' } });
+	if (propiedades.length > 3)
+		throw new HTTPException(400, { message: 'Datos inválidos: propiedades: como máximo 3', cause: { field: 'propiedades' } });
+	// PROP-01 (transición): con propiedades se deriva la categoría legacy para
+	// la FK; sin ellas rige el camino viejo (categoria obligatoria).
+	const PROP_A_SLUG: Record<string, string> = { mercado: 'venta_oferta', ayuda: 'ayuda_mutua', aviso: 'alerta_reporte', dialogo: 'propuesta' };
+	const SLUG_A_PROP: Record<string, string> = { venta_oferta: 'mercado', servicio: 'mercado', objetos_perdidos: 'ayuda', ayuda_mutua: 'ayuda', alerta_reporte: 'aviso', propuesta: 'aviso', lugares: 'aviso' };
+	const categoria = propiedades.length > 0 ? (PROP_A_SLUG[propiedades[0]!] ?? 'alerta_reporte') : (raw.categoria ?? '').trim();
+	if (!propiedades.length && !categoria)
+		throw new HTTPException(400, { message: 'Datos inválidos: categoria: la categoría es obligatoria', cause: { field: 'categoria' } });
 	const titulo = raw.titulo.trim();
 	const cuerpo = raw.cuerpo?.trim() || '';
 	const tag = raw.tag?.trim() || null;
@@ -851,6 +867,7 @@ export const createPostRow = async (
 				authorId: userId,
 				groupId,
 				categoryId: category.id,
+				propiedades: propiedades.length > 0 ? propiedades : [SLUG_A_PROP[categoria] ?? 'aviso'],
 				title: titulo,
 				body: cuerpo,
 				tag,
@@ -966,6 +983,8 @@ export const feedExtras = async (ids: string[]): Promise<Record<string, Record<s
 export type PostFilters = {
 	text?: string | null;
 	categories?: string[];
+	/** PROP-01: filtra por propiedades (operador && de Postgres). */
+	propiedades?: string[];
 	autor?: string | null;
 	grupo?: string | null;
 	desde?: string | null;
@@ -1018,6 +1037,7 @@ export const searchPosts = async (
 	}
 	const f = filtros ?? {};
 	if (f.categories?.length) conds.push(inArray(categories.slug, f.categories));
+	if (f.propiedades?.length) conds.push(sql`${posts.propiedades} && ${f.propiedades}`);
 	if (f.autor) conds.push(sql`lower(${users.username}) = lower(${f.autor})`);
 	if (f.grupo) conds.push(sql`(lower(${groups.slug}) = lower(${f.grupo}))`);
 	if (f.desde) {

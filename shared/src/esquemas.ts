@@ -65,7 +65,18 @@ const PostItemInputSchema = v.object({
 
 /** Entrada validada para crear una posta. */
 export const CreatePostInput = v.object({
-	categoria: v.pipe(v.string(), v.minLength(1, 'la categoría es obligatoria')),
+	categoria: v.optional(v.pipe(v.string(), v.minLength(1, 'la categoría es obligatoria'))),
+	propiedades: v.optional(
+		v.pipe(
+			v.array(v.string()),
+			v.minLength(1, 'el post debe tener al menos 1 propiedad'),
+			v.maxLength(3, 'el post debe tener como máximo 3 propiedades'),
+			v.check(
+				(arr) => arr.every((p) => (['mercado', 'ayuda', 'aviso', 'dialogo'] as readonly string[]).includes(p)),
+				'propiedad desconocida: vale mercado, ayuda, aviso o dialogo'
+			)
+		)
+	),
 	titulo: str(
 		POST_LIMITS.title.min,
 		POST_LIMITS.title.max,
