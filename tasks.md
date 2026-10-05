@@ -18477,12 +18477,15 @@ tipo: servidor
 alcance: TFI
 horas: 0.5
 depende_de: [PROP-01]
-estado: Todo
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo: 2026-10-05
 doing:
-cierre: "Absorbida por INFRA-23: el tope 3→4 se resuelve en la nueva ubicación (backend 0035 ya lista en árbol)."
+done: 2026-10-05
+cierre: "Absorbida por INFRA-23: CHECK 1–4 (0035) + contratos con maxLength(4); 201 medido con las 4."
+commit:
+ci_verde:
 done:
 cierre:
 commit:
@@ -18927,11 +18930,11 @@ tipo: cliente
 alcance: TFI
 horas: 0.5
 depende_de: []
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:
@@ -18966,11 +18969,15 @@ tipo: servidor
 alcance: TFI
 horas: 2
 depende_de: []
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
 doing: 2026-10-05
+done: 2026-10-05
+cierre: "shared borrado; backend/src/contracts fuente única; frontend duplica mínimo con paridad; 201 con 4 props; tests 39."
+commit:
+ci_verde:
 done:
 cierre:
 commit:
