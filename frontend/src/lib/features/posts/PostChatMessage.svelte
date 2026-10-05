@@ -51,7 +51,11 @@ MAIN OPERATION: Renderiza la burbuja; edita/borra vía callbacks
 	});
 </script>
 
-<li class="flex items-end gap-2 {propio ? 'justify-end' : 'justify-start'}">
+<li
+	class="flex items-end gap-2 {propio ? 'justify-end' : 'justify-start'}"
+	data-message-id={m.id}
+	data-author={m.author_id}
+>
 	{#if !propio}
 		<span
 			class="flex h-6 w-6 shrink-0 items-center justify-center  bg-ink-200 text-caption font-semibold text-ink-700"

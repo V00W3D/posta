@@ -1,3 +1,9 @@
+<!--
+TYPE: Functional
+ROLE: Sección Charla del detalle de la posta
+RESPONSIBILITY: Feed cronológico de mensajes con envío y polling simple
+MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
+-->
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
 	/**
@@ -20,10 +26,11 @@
 
 	type Props = {
 		post: Post;
+		hideTitle?: boolean;
 		onchange?: () => void;
 	};
 
-	let { post, onchange }: Props = $props();
+	let { post, hideTitle = false, onchange }: Props = $props();
 
 	let messages = $state<PostMessage[]>([]);
 	let loading = $state(true);
@@ -191,10 +198,12 @@
 	bind:this={zonaCharla}
 	class="flex min-h-0 flex-col border border-ink-200 bg-paper-raised px-4 py-3"
 >
-	<h2 class="font-display text-lg font-semibold text-ink-900">
-		Conversación · {total}
-	</h2>
-	<p class="mt-0.5 text-caption text-ink-600">Conversación con lector — propone, no decide</p>
+	{#if !hideTitle}
+		<h2 class="font-display text-lg font-semibold text-ink-900">
+			Conversación · {total}
+		</h2>
+		<p class="mt-0.5 text-caption text-ink-600">Conversación con lector — propone, no decide</p>
+	{/if}
 
 	<PostChatMeetup
 		{post}

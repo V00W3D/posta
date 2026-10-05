@@ -1,8 +1,8 @@
 <!--
 TYPE: Functional
-ROLE: Detalle expandido inline del feed (POST-10 + nav POST-11, detalle en modal POST-12)
+ROLE: Detalle expandido inline del feed (POST-10 + región POST-13, detalle en modal POST-12)
 RESPONSIBILITY: Composición del detalle de una posta dentro de su tarjeta del feed
-MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + nav de 3 pestañas (Comentarios/PostChat, Respuestas, Más); el detalle vive en el modal del "···" de PostNote
+MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + región de conversación (PostChat) y bloque Más; el detalle vive en el modal del "···" de PostNote
 -->
 <script lang="ts">
 	/**
@@ -62,12 +62,12 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + nav de 3 pest
 	// Propósito: texto del encuentro fijado para el modal de detalle del "···" (POST-12).
 	let meetupText = $derived(post ? encuentroFijadoDe(post.items ?? [], []) : null);
 
-	// Propósito: nav inferior del post (POST-11, POST-12): organiza el contenido
-	// debajo del papelito en 3 pestañas; todo inline, nada navega.
-	// El detalle vive en el modal del "···" de PostNote, no como pestaña.
-	// Sin contador vivo en Comentarios: PostChat no expone conteo y
-	// tocarlo está fuera del límite (solo routes/feed/).
-	let tab = $state<'comentarios' | 'respuestas' | 'mas'>('comentarios');
+	// Propósito: región única de conversación (POST-13): sin pestañas ni
+	// título propio; PostChat trae caja + lista con "Cargar anteriores".
+	// Sin contador vivo: PostChat no expone conteo y tocarlo está fuera
+	// del límite (solo routes/feed/). data-post-id: gancho estable para
+	// correlacionar decisiones futuras (IA-02); sin modelo ni llamadas.
+	// (sin estado de tab: Comentarios/Respuestas colapsados en la región).
 
 	// Propósito: espejar counts/adhesiones de la posta cargada (igual que el detalle).
 	$effect(() => {
@@ -270,50 +270,30 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + nav de 3 pest
 					/>
 				</article>
 
-				<div aria-label="Secciones del post" class="mt-4 flex w-full border-b border-ink-200" role="tablist">
-					{#each [{ id: 'comentarios', label: 'Comentarios' }, { id: 'respuestas', label: 'Respuestas' }, { id: 'mas', label: 'Más' }] as t}
-						<button
-							type="button"
-							role="tab"
-							aria-selected={tab === t.id}
-							aria-label={t.label}
-							class="min-h-[44px] flex-1 px-2 text-body {tab === t.id ? 'font-semibold text-ink-900 underline underline-offset-4' : 'text-ink-600'}"
-							onclick={() => (tab = t.id as typeof tab)}
-						>{t.label}</button>
-					{/each}
+				<div class="mt-4 flex w-full flex-col" aria-label="Conversación" data-post-id={post.id}>
+					<PostChat post={post} hideTitle onchange={() => detail.reload()} />
 				</div>
 
-				{#if tab === 'comentarios'}
-				<div class="mt-4 flex w-full flex-col" aria-label="Conversación" role="tabpanel">
-					<PostChat post={post} onchange={() => detail.reload()} />
-				</div>
-				{/if}
-
-				{#if tab === 'respuestas'}
-				<div class="mt-4 border border-ink-200 bg-paper-raised p-3" aria-label="Estadísticas" role="tabpanel">
-					<h2 class="font-display text-base font-semibold text-ink-900">Estadísticas</h2>
-					<ul class="mt-2 flex flex-col gap-1">
-						{#each responseRows(post.categoria, counts, verbsOf, post.propiedades ?? []) as f}
-							<li class="flex items-center justify-between text-body text-ink-700">
-								<button
-									type="button"
-									class="min-h-[44px] text-left hover:underline {myResponses.includes(f.type) ? 'font-semibold' : ''}"
-									aria-pressed={myResponses.includes(f.type)}
-									aria-label="Adherir con {etiquetaVerbo(f.type)}"
-									onclick={() => void toggleResponse(f.type)}
-								>{etiquetaVerbo(f.type)}</button><span class="font-semibold">{f.count}</span>
-							</li>
-						{/each}
-					</ul>
-					{#if responseRows(post.categoria, counts, verbsOf, post.propiedades ?? []).every((f) => f.count === 0)}
-						<p class="text-body text-ink-600">Todavía sin respuestas.</p>
-					{/if}
-				</div>
-				{/if}
-
-
-				{#if tab === 'mas'}
-				<div class="mt-4 flex w-full flex-col gap-4" aria-label="Más acciones" role="tabpanel">
+				<div class="mt-4 flex w-full flex-col gap-4" aria-label="Más">
+					<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Estadísticas">
+						<h2 class="font-display text-base font-semibold text-ink-900">Estadísticas</h2>
+						<ul class="mt-2 flex flex-col gap-1">
+							{#each responseRows(post.categoria, counts, verbsOf, post.propiedades ?? []) as f}
+								<li class="flex items-center justify-between text-body text-ink-700">
+									<button
+										type="button"
+										class="min-h-[44px] text-left hover:underline {myResponses.includes(f.type) ? 'font-semibold' : ''}"
+										aria-pressed={myResponses.includes(f.type)}
+										aria-label="Adherir con {etiquetaVerbo(f.type)}"
+										onclick={() => void toggleResponse(f.type)}
+									>{etiquetaVerbo(f.type)}</button><span class="font-semibold">{f.count}</span>
+								</li>
+							{/each}
+						</ul>
+						{#if responseRows(post.categoria, counts, verbsOf, post.propiedades ?? []).every((f) => f.count === 0)}
+							<p class="text-body text-ink-600">Todavía sin respuestas.</p>
+						{/if}
+					</section>
 					<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Acciones extra">
 						<h2 class="font-display text-base font-semibold text-ink-900">Más</h2>
 						<div class="mt-2 flex flex-col gap-1">
@@ -325,7 +305,6 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + nav de 3 pest
 						</div>
 					</section>
 				</div>
-				{/if}
 
 				<ReportarModal
 					bind:this={reportRef}
