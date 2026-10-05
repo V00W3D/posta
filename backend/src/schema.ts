@@ -238,13 +238,16 @@ export const postMessages = pgTable('mensajes', {
 		.notNull()
 		.references(() => users.id, { onDelete: 'cascade' }),
 	body: text('cuerpo').notNull(),
+	// POST-14: hilos anidados — padre opcional del mismo contexto; NULL = raíz.
+	// Borrado del padre → SET NULL (los hijos quedan como raíces, no se pierden).
+	parentId: uuid('parent_id'),
 	// SOC-05: tabla única (posta|directo|grupo); posta usa contexto_id=posta.id,
 	// directo usa contexto_id=conversacion.id. MOD-02: deleted oculta sin borrar.
 	editedAt: timestamp('editado_at', { withTimezone: true }),
 	deleted: boolean('deleted').notNull().default(false),
 	deletedAt: timestamp('deleted_at', { withTimezone: true }),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
-}, (t) => [index('idx_mensajes_ctx_created').on(t.contextType, t.contextId, t.createdAt, t.id)]);
+}, (t) => [index('idx_mensajes_ctx_created').on(t.contextType, t.contextId, t.createdAt, t.id), index('idx_mensajes_parent').on(t.parentId)]);
 
 // SOC-05: directos entre dos usuarios (par ordenado a_id<b_id, único).
 /**

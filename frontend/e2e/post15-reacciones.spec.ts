@@ -73,12 +73,14 @@ test('reacciones POST-15: sin comentar, sin reaccionar, privacidad de autor', as
 	await openAt(page, { width: 1366, height: 900 }, `/feed?post=${POST_ID}`);
 	const zona = page.getByLabel('Detalle expandido de la posta');
 	await expect(zona).toBeVisible({ timeout: 10_000 });
+	await zona.getByRole('button', { name: /Reaccionar \(/ }).click();
 	const corazon = zona.getByRole('button', { name: /Reaccionar con ❤️/ });
 	await expect(corazon).toBeVisible();
 	await corazon.click();
-	await expect(zona.getByRole('button', { name: /Reaccionar con ❤️ \(1\)/ })).toBeVisible({ timeout: 10_000 });
+	await expect(zona.getByRole('button', { name: /Mi reacción ❤️, 1 en total/ })).toBeVisible({ timeout: 10_000 });
 	// Vecino: comenta SIN reaccionar de nuevo (el comentario no toca reacciones).
-	await zona.getByRole('textbox', { name: 'Mensaje' }).fill('Comentario sin reacción quince');
+	await zona.getByRole('button', { name: 'Abrir comentarios' }).click();
+	await zona.getByPlaceholder('Escribir algo...').fill('Comentario sin reacción quince');
 	await zona.getByRole('button', { name: 'Enviar' }).click();
 	await expect(zona.getByText('Comentario sin reacción quince')).toBeVisible({ timeout: 10_000 });
 	// Otro usuario (vecino) ve conteos pero NO quién (UI + API 403).

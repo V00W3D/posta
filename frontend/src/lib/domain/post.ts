@@ -442,6 +442,8 @@ export type PostMessage = {
 	id: string;
 	author_id: string;
 	cuerpo: string;
+	/** Padre del hilo (POST-14); ausente o null = raíz. */
+	parent_id?: string | null;
 	created_at: string;
 	/** true si fue editado (lo muestra la burbuja como "editado"). */
 	editado?: boolean;

@@ -52,10 +52,13 @@ export const CreateMessageContract = {
 export const createMessage = defineEndpoint(CreateMessageContract, async (ctx) => {
 	// Session guard ran before: without a caller this line never executes.
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
+	const parentRaw = ctx.body['parent_id'];
+	const parentId = typeof parentRaw === 'string' && parentRaw.trim() ? parentRaw.trim() : null;
 	const { mensaje, detecciones } = await createMessageRow(
 		ctx.user.userId,
 		String(ctx.params['id']),
-		String(ctx.body['cuerpo'])
+		String(ctx.body['cuerpo']),
+		parentId
 	);
 	return { status: 201, body: { mensaje, detecciones } };
 });

@@ -110,13 +110,14 @@ export const EditPostInput = v.object({
 	estilo: v.optional(v.unknown())
 });
 
-/** Entrada validada para un mensaje del chat (cuerpo 1–1000). */
+/** Entrada validada para un mensaje del chat (cuerpo 1–1000; parent_id opcional para responder en hilo POST-14). */
 export const CreateMessageInput = v.object({
 	cuerpo: str(
 		MESSAGE_LIMITS.cuerpo.min,
 		MESSAGE_LIMITS.cuerpo.max,
 		'el cuerpo debe medir 1 a 1000 caracteres'
-	)
+	),
+	parent_id: v.optional(v.pipe(v.string(), v.uuid('el padre debe ser un UUID válido')))
 });
 
 /** Entrada validada para proponer un encuentro (lugar y cuándo). */

@@ -23,6 +23,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
 	import PostChatMeetup from '$lib/features/posts/PostChatMeetup.svelte';
 	import PostChatMessage from '$lib/features/posts/PostChatMessage.svelte';
+	import { buildThread, type ThreadNode } from '$lib/features/posts/thread';
 
 	type Props = {
 		post: Post;
@@ -49,6 +50,14 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	let encuentroAbierto = $state(false);
 	let timer: ReturnType<typeof setInterval> | null = null;
 	let editingId = $state<string | null>(null);
+	let replyTo = $state<PostMessage | null>(null);
+	let collapsedIds = $state<string[]>([]);
+	// Propósito: POST-14 hilos — árbol padre→hijos con profundidad por mensaje.
+	const thread = $derived(buildThread(messages));
+	const byId = $derived(new Map(messages.map((m) => [m.id, m])));
+	/** Etiqueta del destinatario de la respuesta ("Vos" o "La otra persona"). */
+	const labelOf = (m: PostMessage): string =>
+		m.author_id && m.author_id === session.getUserId() ? 'Vos' : 'La otra persona';
 	// Propósito: POST-18 comentarios bajo demanda — colapsado por defecto;
 	// el botón "Comentarios · N" expande la lista y la caja de envío.
 	// Si falla, queda colapsado sin romper el detalle.
@@ -141,15 +150,18 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 			posta_id: post.id,
 			author_id: session.getAutenticado() ? (session.getUserId() ?? 'yo') : 'yo',
 			cuerpo: body,
+			parent_id: replyTo?.id ?? null,
 			created_at: new Date().toISOString(),
 			editado: false,
 			pendiente: true
 		} as PostMessage;
+		const parent = replyTo?.id ?? null;
 		messages = [...messages, optimista];
 		texto = '';
+		replyTo = null;
 		ajustarCampo();
 		try {
-			const out = await mensajesApi.crear(post.id, body);
+			const out = await mensajesApi.crear(post.id, body, parent);
 			messages = messages.map((m) => (m.id === optimista.id ? out.mensaje : m));
 			detecciones = out.detecciones ?? [];
 			cancelConstancia = (out.detecciones ?? []).some((d) => d.accion === 'registrar_cancelacion');
@@ -162,6 +174,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 				m.id === optimista.id ? { ...m, pendiente: false, fallo: true } : m
 			);
 			texto = body;
+			if (parent) replyTo = byId.get(parent) ?? null;
 			errorEnvio = e instanceof Error ? e.message : caida('enviar');
 		} finally {
 			enviando = false;
@@ -185,6 +198,13 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		field.style.height = `${Math.min(field.scrollHeight, max)}px`;
 	}
 
+
+	// Propósito: colapsa o expande una rama del hilo (solo visual, el hilo sigue).
+	const toggleBranch = (id: string) => {
+		collapsedIds = collapsedIds.includes(id)
+			? collapsedIds.filter((x) => x !== id)
+			: [...collapsedIds, id];
+	}
 
 	onMount(() => {
 		void refrescar();
@@ -262,28 +282,44 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 				Cargar anteriores
 			</Button>
 		{/if}
-		<ol class="mt-3 flex min-h-0 flex-col gap-2 overflow-y-auto" aria-live="polite" aria-label="Mensajes de la conversación">
-			{#each messages as m (m.id)}
-				<PostChatMessage
-					{m}
-					editando={editingId === m.id}
-					{editText}
-					onempezarEdicion={() => {
-						editingId = m.id;
-						editText = m.cuerpo;
-					}}
-					onedicionTexto={(v) => (editText = v)}
-					onguardarEdicion={() => void saveEdit(m, editText)}
-					onborrar={() => void borrar(m)}
-					onreintentar={() => void reintentar(m.id)}
-					onreportar={() => {
-						reportedMessage = m.id;
-						reportRef?.abrir();
-					}}
-				/>
-			{:else}
-				<li class="text-body text-ink-600">Todavía no hay mensajes. Rompé el hielo.</li>
-			{/each}
+		<ol class="mt-3 flex min-h-0 flex-col gap-2 overflow-y-auto" aria-live="polite" aria-label="Mensajes de la conversación" data-thread-root>
+			{#snippet rama(nodos: ThreadNode[])}
+				{#each nodos as n (n.message.id)}
+					{@const collapsed = collapsedIds.includes(n.message.id)}
+					<PostChatMessage
+						m={n.message}
+						depth={n.depth}
+						replyTo={n.message.parent_id ? labelOf(byId.get(n.message.parent_id) ?? n.message) : null}
+						collapsed={collapsed}
+						childCount={n.children.length}
+						editando={editingId === n.message.id}
+						{editText}
+						onempezarEdicion={() => {
+							editingId = n.message.id;
+							editText = n.message.cuerpo;
+						}}
+						onedicionTexto={(v) => (editText = v)}
+						onguardarEdicion={() => void saveEdit(n.message, editText)}
+						onborrar={() => void borrar(n.message)}
+						onreintentar={() => void reintentar(n.message.id)}
+						onresponder={() => {
+							replyTo = n.message;
+							field?.focus();
+						}}
+						ontoggle={() => toggleBranch(n.message.id)}
+						onreportar={() => {
+							reportedMessage = n.message.id;
+							reportRef?.abrir();
+						}}
+					/>
+					{#if n.children.length > 0 && !collapsed}
+						{@render rama(n.children)}
+					{/if}
+				{:else}
+					<li class="text-body text-ink-600">Todavía no hay mensajes. Rompé el hielo.</li>
+				{/each}
+			{/snippet}
+			{@render rama(thread)}
 		</ol>
 
 		{#if post.resolved}
@@ -298,6 +334,19 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 				void enviar();
 			}}
 		>
+			{#if replyTo}
+				<p class="mb-1 flex min-h-[44px] items-center justify-between gap-2 text-caption text-ink-700">
+					<span>Respondiendo a {labelOf(replyTo)}</span>
+					<button
+						type="button"
+						class="font-semibold underline"
+						aria-label="Cancelar respuesta"
+						onclick={() => (replyTo = null)}
+					>
+						Cancelar
+					</button>
+				</p>
+			{/if}
 			<label class="sr-only" for="campo-charla">Escribir algo</label>
 			<div class="flex items-start gap-2">
 				<span

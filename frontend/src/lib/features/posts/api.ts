@@ -109,8 +109,11 @@ export const mensajesApi = {
 		}),
 
 	/** Guarda un mensaje; responde el mensaje más las detecciones del lector. */
-	crear: (id: string, cuerpo: string): Promise<CreateMessageOutput> =>
-		http.post<CreateMessageOutput>(`/postas/${id}/mensajes`, { cuerpo }),
+	crear: (id: string, cuerpo: string, parent_id?: string | null): Promise<CreateMessageOutput> =>
+		http.post<CreateMessageOutput>(
+			`/postas/${id}/mensajes`,
+			parent_id ? { cuerpo, parent_id } : { cuerpo }
+		),
 
 	/** Edita el propio mensaje dentro de los 15 minutos. */
 	editar: (id: string, messageId: string, cuerpo: string): Promise<PostMessage> =>

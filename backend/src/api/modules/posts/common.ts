@@ -1726,6 +1726,7 @@ export const listMessageRows = async (
 			id: postMessages.id,
 			author_id: postMessages.authorId,
 			cuerpo: postMessages.body,
+			parent_id: postMessages.parentId,
 			editado_at: postMessages.editedAt,
 			created_at: postMessages.createdAt
 		})
@@ -1738,19 +1739,57 @@ export const listMessageRows = async (
 }
 
 // Chat: publica un mensaje con detecciones del lector (POST-16: bloqueado → 404 sin oráculo).
+// POST-14: parentId opcional — el padre debe ser un mensaje vivo de la misma posta;
+// se camina la cadena de padres y más de MAX_THREAD_DEPTH (20) niveles es 400.
+export const MAX_THREAD_DEPTH = 20;
+
+/**
+ * Profundidad del mensaje (0 = raíz): cuenta padres hasta NULL.
+ * @param parentId Padre directo o null.
+ * @param id Posta (los padres deben ser del mismo contexto).
+ * @returns Profundidad que tendría el hijo.
+ * @throws HTTPException 400 si el padre es de otra posta, está borrado o se supera el tope.
+ */
+export const threadDepthOf = async (parentId: string | null, id: string): Promise<number> => {
+	if (!parentId) return 0;
+	let depth = 0;
+	let current: string | null = parentId;
+	const seen = new Set<string>();
+	while (current) {
+		if (seen.has(current))
+			throw new HTTPException(400, { message: 'Datos inválidos: padre: ciclo en el hilo', cause: { field: 'parent_id' } });
+		seen.add(current);
+		const rows: Array<{ contextId: string; contextType: string; deleted: boolean; parentId: string | null }> = await orm()
+			.select({ contextId: postMessages.contextId, contextType: postMessages.contextType, deleted: postMessages.deleted, parentId: postMessages.parentId })
+			.from(postMessages)
+			.where(eq(postMessages.id, current))
+			.limit(1);
+		const p = rows[0];
+		if (!p || p.contextId !== id || p.contextType !== 'posta' || p.deleted)
+			throw new HTTPException(400, { message: 'Datos inválidos: padre: debe ser un mensaje de esta posta', cause: { field: 'parent_id' } });
+		depth += 1;
+		if (depth > MAX_THREAD_DEPTH)
+			throw new HTTPException(400, { message: `Datos inválidos: padre: el hilo no puede pasar los ${MAX_THREAD_DEPTH} niveles`, cause: { field: 'parent_id' } });
+		current = p.parentId;
+	}
+	return depth;
+}
+
 /**
  * Publica un mensaje en el chat de la posta (avisa a autor y participantes, publica evento).
  * @param userId Autor del mensaje.
  * @param id Posta.
  * @param cuerpoRaw Texto crudo.
+ * @param parentId Padre del hilo o null (raíz).
  * @returns Mensaje creado y detecciones del lector.
  * @throws HTTPException 404 si la posta no es visible o hay bloqueo.
  */
-/** Símbolo exportado `createMessageRow`. */
+ /** Símbolo exportado `createMessageRow`. */
 export const createMessageRow = async (
 	userId: string,
 	id: string,
-	cuerpoRaw: string
+	cuerpoRaw: string,
+	parentId: string | null = null
 ): Promise<{ mensaje: Record<string, unknown>; detecciones: ReturnType<typeof readMessage> }> => {
 	await requireVisiblePost(id);
 	const autor = await postAuthorOf(id);
@@ -1759,13 +1798,15 @@ export const createMessageRow = async (
 		if (await blockedBetween(userId, autor)) throw new HTTPException(404, { message: 'No encontrado' });
 	}
 	const cuerpo = validateBody(cuerpoRaw);
+	await threadDepthOf(parentId, id);
 	const ins = await orm()
 		.insert(postMessages)
-		.values({ contextType: "posta" as const, contextId: id, authorId: userId, body: cuerpo })
+		.values({ contextType: "posta" as const, contextId: id, authorId: userId, body: cuerpo, parentId })
 		.returning({
 			id: postMessages.id,
 			author_id: postMessages.authorId,
 			cuerpo: postMessages.body,
+			parent_id: postMessages.parentId,
 			editado_at: postMessages.editedAt,
 			created_at: postMessages.createdAt
 		});
