@@ -18309,13 +18309,13 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [UI-52]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
-done:
-cierre:
+doing: 2026-10-05
+done: 2026-10-05
+cierre: "Cabecera autor-izq/fecha-der con <time>; sin autor duplicado; e2e 1366+390 sin solapes."
 commit:
 ci_verde:
 no_verificado:
@@ -18348,11 +18348,15 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [UI-52, PROP-08]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
+done: 2026-10-05
+cierre: "Sin botón protagonista; acción discreta abre mismo menú (diálogo: A favor/En contra/Preguntar); e2e + screenshot."
+commit:
+ci_verde:
 done:
 cierre:
 commit:
@@ -18387,11 +18391,11 @@ tipo: cliente
 alcance: TFI
 horas: 2
 depende_de: [UI-52]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:
