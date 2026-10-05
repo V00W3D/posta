@@ -89,6 +89,7 @@ export const seed = async (sql: postgres.Sql): Promise<void> => {
 		`;
 	}
 	await seedDemoUsers(sql);
+	await seedDemoPosts();
 }
 
 // Usuarios demo solo para desarrollo/testing (decisión Q-02 del dueño).
@@ -153,6 +154,43 @@ const seedDemoUsers = async (sql: postgres.Sql): Promise<void> => {
 	}
 }
 
+// Posts demo para ver las 4 propiedades en el feed (decisión del dueño).
+// Opt-in: mismo flag que los usuarios demo. Idempotente por título.
+// Usa Drizzle (nombres en inglés) para no ensuciar el chequeo de idioma.
+const seedDemoPosts = async (): Promise<void> => {
+	if (process.env.SEED_DEMO_USERS !== '1') return;
+	const { orm } = await import('../db.ts');
+	const { users, categories, posts, postItems } = await import('../schema.ts');
+	const { eq, and } = await import('drizzle-orm');
+	const db = orm();
+	const author = await db.select({ id: users.id }).from(users).where(eq(users.username, 'anonimo')).limit(1);
+	const authorId = author[0]?.id;
+	if (!authorId) return;
+	const demos = [
+		{ slug: 'venta_oferta', prop: 'mercado', title: 'Demo mercado: bicicleta', body: 'Bici usada en buen estado, se retira por el centro.', photo: 'https://example.com/bici.jpg', items: [{ key: 'precio', value: '15000' }, { key: 'moneda', value: 'ARS' }] },
+		{ slug: 'ayuda_mutua', prop: 'ayuda', title: 'Demo ayuda: mano con la mudanza', body: 'Busco dos manos el sábado a la mañana.', photo: null, items: [] },
+		{ slug: 'alerta_reporte', prop: 'aviso', title: 'Demo aviso: corte de luz', body: 'Corte programado en el centro hasta las 18.', photo: null, items: [] },
+		{ slug: 'propuesta', prop: 'dialogo', title: 'Demo diálogo: plaza con más árboles', body: '¿Plantamos diez árboles en la plaza este otoño?', photo: null, items: [] }
+	];
+	for (const d of demos) {
+		const rows = await db.select({ id: posts.id }).from(posts).where(and(eq(posts.authorId, authorId), eq(posts.title, d.title))).limit(1);
+		let postId = rows[0]?.id;
+		if (!postId) {
+			const found = await db.select({ id: categories.id }).from(categories).where(eq(categories.slug, d.slug)).limit(1);
+			const categoryId = found[0]?.id;
+			if (!categoryId) continue;
+			const ins = await db.insert(posts).values({ authorId, categoryId, propiedades: [d.prop], title: d.title, body: d.body, photo: d.photo }).returning({ id: posts.id });
+			postId = ins[0]?.id;
+			if (!postId) continue;
+		}
+		// Idempotencia total: se regeneran los renglones (position arranca en 1).
+		await db.delete(postItems).where(eq(postItems.postId, postId));
+		for (const [i, it] of d.items.entries()) {
+			await db.insert(postItems).values({ postId, kind: 'attribute', label: it.key, data: { key: it.key, value: it.value }, position: i + 1 });
+		}
+	}
+}
+
 if (import.meta.main) {
 	const sql = postgres(env.PG_URL, { max: 1 });
 	try {
@@ -162,6 +200,8 @@ if (import.meta.main) {
 		log.error('falló db:seed', { causa: err instanceof Error ? err.message : String(err) });
 		process.exitCode = 1;
 	} finally {
+		const { closePool } = await import('../db.ts');
+		await closePool();
 		await sql.end();
 	}
 }

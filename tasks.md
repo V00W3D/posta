@@ -17390,11 +17390,11 @@ tipo: servicio
 alcance: TFI
 horas: 1
 depende_de: [PROP-01]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-04
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:
@@ -17614,6 +17614,46 @@ Un post con `diálogo` abre un debate: plantea una postura y recibe adhesiones `
 - [ ] **CA-PROP-05-02** · Test: el autor cierra el diálogo y queda sello de cierre. (CU-PROP-05-01)
 
 <!-- CARD-END id=PROP-05 -->
+
+<!-- CARD-START id=PROP-06 -->
+
+---
+
+id: PROP-06
+titulo: "Barra de propiedades en el feed"
+epica: PROP
+tipo: cliente
+alcance: TFI
+horas: 1
+depende_de: [PROP-01]
+estado: Doing
+fechas:
+backlog: 2026-10-05
+todo:
+doing: 2026-10-05
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# PROP-06 — Barra de propiedades en el feed
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- La CategoryBar con 7 categorías legacy queda deprecada: el feed filtra por las 4 propiedades con `?prop=`.
+
+## Qué es
+
+La barra del feed muestra Todas + mercado, ayuda, aviso y diálogo. Tocar una filtra por `?prop=` (backend ya filtra por `&&` de Postgres); tocarla de nuevo vuelve a Todas. La vista Tienda equivale a `prop=mercado`. URLs viejas `?cat=` se mapean a su propiedad.
+
+## Criterios de aceptación
+
+- [ ] **CA-PROP-06-01** · Test: tocar Aviso pone `?prop=aviso` y el feed trae solo aviso; `?cat=propuesta` legacy mapea a aviso. (feed.spec)
+- [ ] **CA-PROP-06-02** · Seed demo siembra 1 post por propiedad (idempotente) para ver el rework en desarrollo.
+
+<!-- CARD-END id=PROP-06 -->
 
 <!-- CARD-START id=ISLA-01 -->
 

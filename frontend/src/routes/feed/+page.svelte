@@ -2,7 +2,7 @@
 TYPE: Functional
 ROLE: Feed UI-07 — tablón AI AC AD / CC CD / BC
 RESPONSIBILITY: Layout del feed: masthead, tabs+orden, tablón masonry 2×360px, columna 320px, fin/flotante y estados
-MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el scroll
+MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el scroll
 -->
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
@@ -20,12 +20,11 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 	import { worldApi } from '$lib/features/world/api';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
-	import { categorias } from '$lib/stores/categories.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
 	import TiendaCard from '$lib/features/world/StoreCard.svelte';
 	import PostForm from '$lib/features/posts/PostForm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import CategoryBar from '$lib/design-system/primitives/CategoryBar.svelte';
+	import PropertyBar from '$lib/design-system/primitives/PropertyBar.svelte';
 	import Menu from '$lib/design-system/primitives/Menu.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
@@ -36,24 +35,22 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 
 	const LIMITE = 20;
 
-	// Propósito: ítems de la barra de categorías (DIS-28 + UI-41): Siguiendo
-	// primero con sesión, luego el catálogo del backend (sin literales).
-	// Qué falla si: el catálogo no cargó (lista vacía). Efecto: barra mínima.
+	// Propósito: ítems de la barra de propiedades (PROP D-34–D-40): Siguiendo
+	// primero con sesión, luego las 4 propiedades combinables (sin literales de categorías).
+	// Qué falla si: nada (lista estática). Efecto: barra completa siempre.
 	let itemsBarra = $derived(
 		[
 			...(session.getAutenticado()
 				? [{ slug: 'siguiendo', label: 'Siguiendo', icon: 'Users' as const, ribbon: 'var(--color-ink-900)' }]
 				: []),
-			...categorias.getList().map((c) => ({
-				slug: c.slug,
-				label: categorias.labelOf(c.slug),
-				icon: categorias.iconOf(c.slug),
-				ribbon: categorias.accentOf(c.slug)
-			}))
+			{ slug: 'mercado', label: 'Mercado', icon: 'Tag' as const, ribbon: 'var(--color-cinta-venta_oferta)' },
+			{ slug: 'ayuda', label: 'Ayuda', icon: 'HandHeart' as const, ribbon: 'var(--color-cinta-ayuda_mutua)' },
+			{ slug: 'aviso', label: 'Aviso', icon: 'TriangleAlert' as const, ribbon: 'var(--color-cinta-alerta_reporte)' },
+			{ slug: 'dialogo', label: 'Diálogo', icon: 'Lightbulb' as const, ribbon: 'var(--color-cinta-propuesta)' }
 		]
 	);
-	// Tienda: vista compacta de ventas+servicios (grilla densa).
-	const TIENDA_CATS = ['venta_oferta', 'servicio'];
+	// Tienda: vista compacta de la propiedad mercado (antes ventas+servicios).
+	const TIENDA_PROP = 'mercado';
 
 	let feed: Post[] = $state([]);
 	let loading = $state(true);
@@ -70,28 +67,26 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 	let autos = $state(0);
 	let pausado = $derived(hayMas && autos >= 3);
 
-	// Propósito: ?cat=&q=&orden=&origen= filtran en el backend
+	// Propósito: ?prop=&q=&orden=&origen= filtran en el backend
 	// (buscarPostas); ?publicar=1 abre el modal (botón de la cabecera).
 	let fq = $derived(parseFeedQuery(page.url.searchParams));
-	// Propósito: la pestaña Tienda equivale al filtro de esas 2 categorías.
-	let esTienda = $derived(
-		fq.cats.length === TIENDA_CATS.length && TIENDA_CATS.every((c) => fq.cats.includes(c))
-	);
+	// Propósito: la pestaña Tienda equivale a la propiedad mercado.
+	let esTienda = $derived(fq.prop === TIENDA_PROP);
 	let nFiltros = $derived(contarFiltros(fq));
 	let hayFiltros = $derived(nFiltros > 0);
 
-	// Propósito: selección de la barra (DIS-28 + UI-41) desde la URL.
-	// Qué falla si: la URL trae 2 categorías (muestra la primera). Efecto: filtro simple.
+	// Propósito: selección de la barra (PROP) desde la URL.
+	// Qué falla si: la URL trae una propiedad inválida (vuelve a Todas). Efecto: filtro simple.
 	let seleccionadoBarra: string | null = $derived(
-		fq.origen === 'siguiendo' ? 'siguiendo' : (fq.cats[0] ?? null)
+		fq.origen === 'siguiendo' ? 'siguiendo' : fq.prop
 	);
 	const elegirBarra = (slug: string | null): void => {
-		if (slug === 'siguiendo') irFeed({ origen: 'siguiendo', cat: undefined });
-		else irFeed({ cat: slug ?? undefined, origen: undefined });
+		if (slug === 'siguiendo') irFeed({ origen: 'siguiendo', prop: undefined });
+		else irFeed({ prop: slug ?? undefined, origen: undefined });
 	};
 
 	$effect(() => {
-		void fq.cats.join(',');
+		void fq.prop;
 		void fq.q;
 		void fq.orden;
 		void fq.origen;
@@ -104,7 +99,7 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 	}
 
 	const limpiarFiltros = () => {
-		irFeed({ cat: undefined, q: undefined });
+		irFeed({ prop: undefined, q: undefined });
 	}
 
 
@@ -119,7 +114,7 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 		} else fetchingMore = true;
 		try {
 			const lote = await worldApi.feed(LIMITE, offset, {
-				...(fq.cats.length ? { categoria: fq.cats.join(',') } : {}),
+				...(fq.prop ? { prop: fq.prop } : {}),
 				...(fq.q ? { q: fq.q } : {}),
 				...(fq.origen === 'siguiendo' ? { origen: 'siguiendo' as const } : {}),
 				orden: fq.orden
@@ -154,7 +149,7 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 		if (document.hidden || loading || !ultimoId) return;
 		try {
 			const lote = await worldApi.feed(5, 0, {
-				...(fq.cats.length ? { categoria: fq.cats.join(',') } : {}),
+				...(fq.prop ? { prop: fq.prop } : {}),
 				...(fq.q ? { q: fq.q } : {}),
 				orden: fq.orden
 			});
@@ -221,7 +216,6 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 	let intervalo: ReturnType<typeof setInterval> | null = null;
 
 	onMount(() => {
-		void categorias.load();
 		worldApi.sugerencias().then((s) => {
 			sugeridas = s.slice(0, 3);
 		});
@@ -267,7 +261,7 @@ MAIN OPERATION: Lee ?cat&q&orden&origen de la URL, pagina el feed y preserva el 
 		<h1 class="sr-only">Feed</h1>
 		<div class="flex items-stretch gap-1">
 			<div class="min-w-0 flex-1">
-				<CategoryBar items={itemsBarra} selected={seleccionadoBarra} onSelect={elegirBarra} />
+				<PropertyBar items={itemsBarra} selected={seleccionadoBarra} onSelect={elegirBarra} />
 			</div>
 			<div class="relative flex items-center">
 				<Menu

@@ -45,8 +45,9 @@ test -z "$(grep -rn --include='*.ts' -E 'visibilidad.{0,40}(===|!==)' backend/sr
 # moderación, autoria), conteos agregados del mapa (world/common.ts),
 # exportación de datos propios (api/modules/auth/export-data.ts), sugerencias
 # de autocompletado (world/common.ts: título top-4, sin paginado ni conteos)
-# e items de una posta.
-test -z "$(grep -rn --include='*.ts' '\.from(posts)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'api/modules/posts/common.ts' | grep -v 'api/modules/world/common.ts' | grep -v 'api/modules/auth/export-data.ts' | grep -v 'api/modules/admin/common.ts' | grep -v '\.from(postItems)' || true)"
+# e items de una posta. Excepción: scripts/seed.ts (siembra demo en dev,
+# no lista posts a usuarios).
+test -z "$(grep -rn --include='*.ts' '\.from(posts)' backend/src 2>/dev/null | grep -v '\.test\.' | grep -v 'api/modules/posts/common.ts' | grep -v 'api/modules/world/common.ts' | grep -v 'api/modules/auth/export-data.ts' | grep -v 'api/modules/admin/common.ts' | grep -v 'src/scripts/seed.ts' | grep -v '\.from(postItems)' || true)"
 # INFRA-12: sin console.* fuera del logger. El logger (api/telemetry.ts)
 # escribe con process.stdout/stderr; los scripts/*.ts (checkers CLI) sí
 # pueden loguear a consola. Se excluyen comentarios y ejemplos JSDoc.

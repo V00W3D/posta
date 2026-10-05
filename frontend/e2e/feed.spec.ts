@@ -26,14 +26,14 @@ test('feed UI-07', async ({ page }) => {
 	expect(await page.getByRole('button', { name: 'Publicar' }).count()).toBe(0);
 	expect(await page.getByText(/zona/i).count()).toBe(0);
 	// CA-04: barra y primer papelito en viewport.
-	await expect(page.getByRole('navigation', { name: /categor/i }).first()).toBeVisible();
+	await expect(page.getByRole('navigation', { name: /propiedad/i }).first()).toBeVisible();
 	const primera = page.locator('article').first();
 	await expect(primera).toBeInViewport();
-	// CA-02: categoría filtra, URL cambia y scroll vuelve arriba.
+	// CA-02: propiedad filtra, URL cambia y scroll vuelve arriba.
 	await page.mouse.wheel(0, 1500);
 	await page.waitForTimeout(800);
-	await page.getByRole('navigation', { name: /categor/i }).first().getByRole('option', { name: 'Propuesta' }).click();
-	await page.waitForURL('**cat=propuesta**', { timeout: 10_000 });
+	await page.getByRole('navigation', { name: /propiedad/i }).first().getByRole('option', { name: 'Aviso' }).click();
+	await page.waitForURL('**prop=aviso**', { timeout: 10_000 });
 	await page.waitForTimeout(1500);
 	const y = await page.evaluate(() => window.scrollY);
 	expect(y, 'scroll al inicio').toBeLessThan(100);

@@ -1,24 +1,24 @@
 <!--
 TYPE: Functional
-ROLE: Barra horizontal de iconos para cambiar de categoría en el feed
+ROLE: Barra horizontal de iconos para filtrar el feed por propiedad del post
 RESPONSIBILITY: Navegación por iconos con selección única y teclado
 MAIN OPERATION: Muestra los iconos, marca el seleccionado y avisa con onSelect
 -->
 <script lang="ts">
 	/**
-	 * @component CategoryBar
+	 * @component PropertyBar
 	 * @description Barra pegajosa de 48 px solo con iconos (DIS-28): una
-	 *              categoría a la vez, tocar el seleccionado vuelve a Todas.
+	 *              propiedad a la vez, tocar la seleccionada vuelve a Todas.
 	 *              Flechas mueven el focusIndex, Enter/Espacio selecciona.
 	 *
-	 * @prop {CategoryItem[]} items - Categorías con icono y color de cinta.
-	 * @prop {string|null} selected - Slug activo o null para Todas.
+	 * @prop {PropertyItem[]} items - Propiedades con icono y color de cinta.
+	 * @prop {string|null} selected - Prop activa o null para Todas.
 	 * @prop {(slug: string|null)=>void} onSelect - Avisa el cambio de sección.
 	 */
 	import Icon, { type IconName } from '$lib/design-system/primitives/Icon.svelte';
 	import Tooltip from '$lib/design-system/primitives/Tooltip.svelte';
 
-	type CategoryItem = {
+	type PropertyItem = {
 		slug: string;
 		label: string;
 		icon: IconName;
@@ -26,7 +26,7 @@ MAIN OPERATION: Muestra los iconos, marca el seleccionado y avisa con onSelect
 	};
 
 	type Props = {
-		items: CategoryItem[];
+		items: PropertyItem[];
 		selected?: string | null;
 		onSelect: (slug: string | null) => void;
 	};
@@ -81,13 +81,13 @@ MAIN OPERATION: Muestra los iconos, marca el seleccionado y avisa con onSelect
 </script>
 
 <nav
-	aria-label="Categorías"
+	aria-label="Propiedades"
 	class="sticky top-0 z-nav h-12 bg-paper {conSombra ? 'border-b border-ink-200 shadow-sm' : 'border-b border-transparent'}"
 >
 	<div
 		bind:this={barra}
 		role="listbox"
-		aria-label="Elegir categoría"
+		aria-label="Elegir propiedad"
 		aria-orientation="horizontal"
 		class="barra-scroll relative mx-auto flex h-12 max-w-3xl items-stretch gap-1 overflow-x-auto px-4"
 	>

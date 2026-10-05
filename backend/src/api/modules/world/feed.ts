@@ -17,6 +17,9 @@ const FeedQuery = v.object({
 	q: v.optional(v.string()),
 	categoria: v.optional(v.string()),
 	categorias: v.optional(v.string()),
+	/** PROP: filtra por propiedades (?prop=mercado&props=ayuda). */
+	prop: v.optional(v.string()),
+	props: v.optional(v.string()),
 	autor: v.optional(v.string()),
 	grupo: v.optional(v.string()),
 	desde: v.optional(v.string()),

@@ -25,7 +25,7 @@
 	import Tooltip from '$lib/design-system/primitives/Tooltip.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import ListaInfinita from '$lib/design-system/primitives/ListaInfinita.svelte';
-	import CategoryBar from '$lib/design-system/primitives/CategoryBar.svelte';
+	import PropertyBar from '$lib/design-system/primitives/PropertyBar.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 
@@ -292,19 +292,16 @@
 			<p class="mt-2 text-body text-ink-700">Activa: {demoTab}</p>
 		</div>
 
-		<h2 class="mt-8 text-display-sm">Barra de categorías (DIS-28)</h2>
+		<h2 class="mt-8 text-display-sm">Barra de propiedades (PROP)</h2>
 		<div class="mt-3 border border-ink-200 bg-paper-raised">
-			<CategoryBar
+			<PropertyBar
 				selected={demoCategory}
 				onSelect={(slug) => (demoCategory = slug)}
 				items={[
-					{ slug: 'venta_oferta', label: 'Venta u oferta', icon: 'Tag', ribbon: 'var(--color-cinta-venta_oferta)' },
-					{ slug: 'objetos_perdidos', label: 'Objetos perdidos', icon: 'Search', ribbon: 'var(--color-cinta-objetos_perdidos)' },
-					{ slug: 'alerta_reporte', label: 'Alerta o reporte', icon: 'TriangleAlert', ribbon: 'var(--color-cinta-alerta_reporte)' },
-					{ slug: 'ayuda_mutua', label: 'Ayuda mutua', icon: 'HandHeart', ribbon: 'var(--color-cinta-ayuda_mutua)' },
-					{ slug: 'propuesta', label: 'Propuesta', icon: 'Lightbulb', ribbon: 'var(--color-cinta-propuesta)' },
-					{ slug: 'servicio', label: 'Servicio', icon: 'Wrench', ribbon: 'var(--color-cinta-servicio)' },
-					{ slug: 'lugares', label: 'Lugares', icon: 'MapPin', ribbon: 'var(--color-cinta-lugares)' }
+					{ slug: 'mercado', label: 'Mercado', icon: 'Tag', ribbon: 'var(--color-cinta-venta_oferta)' },
+					{ slug: 'ayuda', label: 'Ayuda', icon: 'HandHeart', ribbon: 'var(--color-cinta-ayuda_mutua)' },
+					{ slug: 'aviso', label: 'Aviso', icon: 'TriangleAlert', ribbon: 'var(--color-cinta-alerta_reporte)' },
+					{ slug: 'dialogo', label: 'Diálogo', icon: 'Lightbulb', ribbon: 'var(--color-cinta-propuesta)' }
 				]}
 			/>
 			<p class="p-3 text-caption text-ink-600">Elegida: {demoCategory ?? 'Todas'}</p>
