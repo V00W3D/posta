@@ -9,7 +9,7 @@ import { orm } from '../../../db.ts';
 import { groupMembers, groups, plots, userAttributes, users } from '../../../schema.ts';
 import { isHttpUrl, ACCOUNT_LIMITS, GROUP_LIMITS } from 'posta-shared';
 import { isGroupPrivate, normalizeGroupVisibility, validateGroupVisibility } from '../../visibility.ts';
-import { assignPlot, releasePlot } from '../world/common.ts';
+import { assignIsland, assignPlot, releasePlot } from '../world/common.ts';
 import type { Attribute } from '../world/common.ts';
 
 // MED-01: la foto del grupo acepta URL externa o propia (/media/<uuid>);
@@ -54,6 +54,8 @@ export const createGroupRecord = async (userId: string, input: { slug: string; n
 			const groupId = ins[0]!.id;
 			await t.insert(groupMembers).values({ groupId: groupId, userId, role: 'owner', status: 'activo' });
 			await assignPlot(t, groupId, 'grupo');
+			// ISLA-01 paso 1 (doble escritura aditiva): además de la parcela, la isla.
+			await assignIsland(t, groupId, 'grupos');
 		});
 	} catch (e) {
 		const code = (e as { code?: string })?.code ?? (e as { cause?: { code?: string } })?.cause?.code;

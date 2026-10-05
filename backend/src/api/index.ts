@@ -107,6 +107,7 @@ import {
 } from './modules/auth/privacy.ts';
 import { FeedContract, feed } from './modules/world/feed.ts';
 import { PlotsContract, plots } from './modules/world/list-plots.ts';
+import { IslasContract, islas } from './modules/world/islas.ts';
 import { PlotsSummaryContract, plotsSummary } from './modules/world/plots-summary.ts';
 import { PlotNeighboursContract, plotNeighbours } from './modules/world/plot-neighbours.ts';
 import { MapSuggestionsContract, mapSuggestions } from './modules/world/map-suggestions.ts';
@@ -254,6 +255,7 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: DownloadDataAliasContract, app: downloadDataAlias },
 	{ contract: FeedContract, app: feed },
 	{ contract: PlotsContract, app: plots },
+	{ contract: IslasContract, app: islas },
 	{ contract: PlotsSummaryContract, app: plotsSummary },
 	{ contract: PlotNeighboursContract, app: plotNeighbours },
 	{ contract: MapSuggestionsContract, app: mapSuggestions },

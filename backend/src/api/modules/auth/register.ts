@@ -13,7 +13,7 @@ import { roles, sexes, userNames, users } from '../../../schema.ts';
 import { enforceOrigin, setSessionCookie, ipOf } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
 import { openSession } from './common.ts';
-import { assignPlot } from '../world/common.ts';
+import { assignIsland, assignPlot } from '../world/common.ts';
 import { LEGAL_VERSION } from '../../../api/modules/legales/index.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
@@ -273,6 +273,8 @@ export const registerAccount = async (input: RegisterInput): Promise<string> => 
 		}
 		// Grupos no existen (GRUP-01): solo usuarios (comentario, sin rama).
 		await assignPlot(t, u.id);
+		// ISLA-01 paso 1 (doble escritura aditiva): además de la parcela, la isla.
+		await assignIsland(t, u.id, 'users');
 		return u.id as string;
 	});
 	log.info('usuario registrado', { user_id: userId });

@@ -385,6 +385,67 @@ export const assignPlot = async (
 	throw new Error('sin celda libre tras reintentos');
 }
 
+/**
+ * Asigna isla a una cuenta (usuario o grupo): misma espiral que assignPlot
+ * pero en grilla propia con offset +10000 en x (sin chocar con parcelas).
+ * @param t Transacción o DB.
+ * @param id Id de la cuenta en su tabla.
+ * @param tabla Tabla ('users' o 'grupos').
+ * @returns Coordenadas de isla asignadas.
+ */
+// Propósito: primera celda libre de la grilla de islas (espiral + offset);
+// si ya tiene isla, la conserva. Efecto: setea isla_x/isla_y en su tabla.
+/** Símbolo exportado `assignIsland`. */
+export const assignIsland = async (
+	t: Omit<Db, 'transaction'> | Db,
+	id: string,
+	tabla: 'users' | 'grupos' = 'users'
+): Promise<{ x: number; y: number }> => {
+	// Misma espiral que assignPlot, grilla separada con offset +10000 en x.
+	// Tolerancia: valores enteros en double precision, igualdad exacta basta.
+	await t.execute(sql`SELECT pg_advisory_xact_lock(721072)`);
+	const col = tabla === 'users' ? users : groups;
+	for (let intento = 0; intento < 20; intento++) {
+		const rows = await t
+			.select({ x: col.islaX, y: col.islaY })
+			.from(col)
+			.where(and(sql`${col.islaX} IS NOT NULL`, sql`${col.islaY} IS NOT NULL`));
+		const vistas = new Set(rows.map((c) => `${c.x},${c.y}`));
+		let celda = { x: 10000, y: 0 };
+		const it = createSpiral();
+		for (;;) {
+			const c = it.siguiente();
+			const gx = c.x + 10000;
+			if (!vistas.has(`${gx},${c.y}`)) { celda = { x: gx, y: c.y }; break; }
+		}
+		try {
+			const ya = await t
+				.select({ x: col.islaX })
+				.from(col)
+				.where(eq(col.id, id))
+				.limit(1);
+			if (ya[0]?.x != null) {
+				const cur = await t
+					.select({ x: col.islaX, y: col.islaY })
+					.from(col)
+					.where(eq(col.id, id))
+					.limit(1);
+				return { x: Number(cur[0]?.x), y: Number(cur[0]?.y) };
+			}
+			await t
+				.update(col)
+				.set({ islaX: celda.x, islaY: celda.y } as never)
+				.where(and(eq(col.id, id), sql`${col.islaX} IS NULL`));
+			return celda;
+		} catch (e) {
+			const msg = String(e);
+			if (/isla_xy|duplicate|unique/i.test(msg) && intento < 19) continue;
+			throw e;
+		}
+	}
+	throw new Error('sin isla libre tras reintentos');
+}
+
 // Propósito: liberar la parcela del ocupante sin mover a nadie más.
 // La fila pasa a 'reservada' (MAPA-02 decide la reutilización); nunca se borra
 // ni se reordena. DECISIÓN MAPA-02: no hay columna reservada_hasta; el plazo

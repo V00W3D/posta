@@ -15,6 +15,7 @@ import {
 	timestamp,
 	jsonb,
 	numeric,
+	doublePrecision,
 	smallint,
 	integer,
 	bigint,
@@ -96,10 +97,17 @@ export const users = pgTable('users', {
 	termsVersion: text('terminos_version'),
 	termsAt: timestamp('terminos_at', { withTimezone: true }),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+	// ISLA-01 (paso 1, aditivo): coordenadas de isla por cuenta (persona o grupo
+	// con caja). Nulables durante la transición; UNIQUE por tabla. Tolerancia:
+	// los valores se generan en espiral entera + offset 10000 en x, así que la
+	// igualdad exacta de floats basta (sin épsilon).
+	islaX: doublePrecision('isla_x'),
+	islaY: doublePrecision('isla_y')
 }, (t) => [
 	uniqueIndex('uq_users_username_ci').on(sql`lower(${t.username})`),
-	uniqueIndex('uq_users_email_ci').on(sql`lower(${t.email})`)
+	uniqueIndex('uq_users_email_ci').on(sql`lower(${t.email})`),
+	uniqueIndex('uq_users_isla_xy').on(t.islaX, t.islaY)
 ]);
 
 /**
@@ -453,9 +461,12 @@ export const groups = pgTable(
 		deleted: boolean('deleted').notNull().default(false),
 		deletedAt: timestamp('deleted_at', { withTimezone: true }),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+		// ISLA-01 (paso 1, aditivo): isla del grupo con caja (ver users.isla_x).
+		islaX: doublePrecision('isla_x'),
+		islaY: doublePrecision('isla_y')
 	},
-	(t) => [uniqueIndex('uq_grupos_slug_ci').on(sql`lower(${t.slug})`)]
+	(t) => [uniqueIndex('uq_grupos_slug_ci').on(sql`lower(${t.slug})`), uniqueIndex('uq_grupos_isla_xy').on(t.islaX, t.islaY)]
 );
 
 // Miembros del grupo (GRUP-02: rol owner|admin|miembro, estado activo|invitado|solicitud;
