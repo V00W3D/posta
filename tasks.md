@@ -19271,11 +19271,11 @@ tipo: cliente
 alcance: TFI
 horas: 2
 depende_de: [POST-15]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:
@@ -19310,11 +19310,15 @@ tipo: cliente
 alcance: TFI
 horas: 2
 depende_de: [POST-13]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
 doing: 2026-10-05
+done: 2026-10-05
+cierre: "0 Responder visible; Comentarios colapsado con contador; caja con avatar + Escribir algo...; e2e + screenshots."
+commit:
+ci_verde:
 done:
 cierre:
 commit:
