@@ -18391,11 +18391,15 @@ tipo: cliente
 alcance: TFI
 horas: 2
 depende_de: [UI-52]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
 doing: 2026-10-05
+done: 2026-10-05
+cierre: "Detalle inline (PostExpandido) + redirect ?post=; consumidores migrados; e2e 21 + screenshots."
+commit:
+ci_verde:
 done:
 cierre:
 commit:
@@ -18430,11 +18434,11 @@ tipo: cliente
 alcance: TFI
 horas: 2
 depende_de: [POST-10, UI-54]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:
