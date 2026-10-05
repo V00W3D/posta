@@ -312,21 +312,28 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	/* Cabecera formal (UI-53): autor izq + estado der + fecha der;
 	 * flex con min-width:0, sin solapes a 320/390/1366. */
 	.cabecera {
+		min-width: 0;
+		flex-wrap: wrap;
 		justify-content: flex-start;
 	}
 	.cabecera-autor {
 		flex: 1 1 auto;
+		min-width: 0;
+		overflow: hidden;
 	}
 	.ad-estado {
-		margin-left: auto;
+		flex: none;
 	}
 	.cabecera-usuario {
+		min-width: 0;
+		flex: 1 1 auto;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 	.cabecera-fecha {
 		flex: none;
+		margin-left: auto;
 		font-size: var(--font-caption);
 		color: var(--color-ink-600);
 		white-space: nowrap;
@@ -341,6 +348,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		align-items: center;
 		justify-content: flex-end;
 		gap: 0.5rem;
+		min-width: 0;
 	}
 	/* Fila de iconos puros por propiedad (UI-52): sin texto visible,
 	 * envuelve sin romper la tarjeta; el nombre va en etiqueta/title. */
@@ -358,6 +366,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	}
 	.ad-estado {
 		display: flex;
+		flex: none;
 		align-items: center;
 		gap: 0.4rem;
 	}
@@ -497,6 +506,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	}
 	.bi-avatar {
 		display: inline-flex;
+		flex: none;
 		align-items: center;
 		justify-content: center;
 		width: 24px;
