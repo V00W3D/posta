@@ -22,7 +22,6 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	import { safeFormatDate } from '$lib/utils/format';
 	import { propertyOfPost, propertyLabel } from '$lib/features/posts/note-palette';
 	import { keyDetailOf, rowsOf } from '$lib/features/posts/post-note';
-	import { verbsForPost } from '$lib/domain/post';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import Menu, { type ItemMenu } from '$lib/design-system/primitives/Menu.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -282,23 +281,8 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 					{:else if isMine}
 						<!-- Estado honesto: propia → sin acción, con motivo. -->
 						<span class="respuesta-discreta esta-off" title="Es tu propia posta">Tu posta</span>
-					{:else}
-						<span class="respuesta-discreta">
-							<Menu
-								buttonLabel="Responder a la posta"
-								icon="Reply"
-								ariaLabel="Elegir cómo responder"
-								items={verbsForPost(post).map((v) => ({
-									label: verbLabels(v),
-									icon: myResponses.includes(v) ? ('Check' as const) : undefined,
-									action: () => {
-										if (v === 'ofrecer' && onMore) onMore();
-										else onRespond?.(v);
-									}
-								}))}
-							/>
-							<span class="respuesta-etiqueta" aria-hidden="true">{myResponses.length ? `Respondido · ${verbLabels(myResponses[0] ?? '')}` : 'Responder'}</span>
-						</span>
+					{:else if myResponses.length}
+						<span class="respuesta-discreta" title="Ya adheriste con {verbLabels(myResponses[0] ?? '')}">· {verbLabels(myResponses[0] ?? '')}</span>
 					{/if}
 					{/key}
 					{#key Object.values(counts).reduce((a, b) => a + (b ?? 0), 0)}

@@ -334,8 +334,8 @@ let reactionCounts = $state<Record<string, number>>({});
 					<ReactionBar counts={reactionCounts} myReacts={reactionMine} reactors={reactors} onToggle={(e) => void toggleReaction(e)} />
 				</div>
 
-				<div class="mt-4 flex w-full flex-col" aria-label="Conversación" data-post-id={post.id}>
-					<PostChat post={post} hideTitle onchange={() => detail.reload()} />
+				<div class="mt-4 flex w-full flex-col" aria-label="Comentarios" data-post-id={post.id}>
+					<PostChat post={post} hideTitle colapsable onchange={() => detail.reload()} />
 				</div>
 
 				<div class="mt-4 flex w-full flex-col gap-4" aria-label="Más">

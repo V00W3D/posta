@@ -27,10 +27,11 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	type Props = {
 		post: Post;
 		hideTitle?: boolean;
+		colapsable?: boolean;
 		onchange?: () => void;
 	};
 
-	let { post, hideTitle = false, onchange }: Props = $props();
+	let { post, hideTitle = false, colapsable = false, onchange }: Props = $props();
 
 	let messages = $state<PostMessage[]>([]);
 	let loading = $state(true);
@@ -48,6 +49,11 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	let encuentroAbierto = $state(false);
 	let timer: ReturnType<typeof setInterval> | null = null;
 	let editingId = $state<string | null>(null);
+	// Propósito: POST-18 comentarios bajo demanda — colapsado por defecto;
+	// el botón "Comentarios · N" expande la lista y la caja de envío.
+	// Si falla, queda colapsado sin romper el detalle.
+	let abierto = $state(false);
+	let inicial = $derived((session.getUsername() || '?').slice(0, 1).toUpperCase());
 	let editText = $state('');
 	let reportedMessage = $state('');
 	let reportModal = $state(false);
@@ -198,6 +204,30 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	bind:this={zonaCharla}
 	class="flex min-h-0 flex-col border border-ink-200 bg-paper-raised px-4 py-3"
 >
+	{#if colapsable && !abierto}
+		<button
+			type="button"
+			class="flex min-h-[44px] w-full items-center justify-between px-1 text-left"
+			aria-expanded="false"
+			aria-label="Abrir comentarios"
+			onclick={() => (abierto = true)}
+		>
+			<span class="font-display text-base font-semibold text-ink-900">Comentarios{total ? ` · ${total}` : ''}</span>
+			<span class="text-body text-ink-600" aria-hidden="true">▾</span>
+		</button>
+	{:else}
+	{#if colapsable}
+		<button
+			type="button"
+			class="flex min-h-[44px] w-full items-center justify-between px-1 text-left"
+			aria-expanded="true"
+			aria-label="Cerrar comentarios"
+			onclick={() => (abierto = false)}
+		>
+			<span class="font-display text-base font-semibold text-ink-900">Comentarios{total ? ` · ${total}` : ''}</span>
+			<span class="text-body text-ink-600" aria-hidden="true">▴</span>
+		</button>
+	{/if}
 	{#if !hideTitle}
 		<h2 class="font-display text-lg font-semibold text-ink-900">
 			Conversación · {total}
@@ -268,19 +298,25 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 				void enviar();
 			}}
 		>
-			<label class="sr-only" for="campo-charla">Escribí tu mensaje</label>
-			<textarea
-				id="campo-charla"
-				bind:this={field}
-				class="max-h-[120px] min-h-[44px] w-full resize-none border border-ink-200 bg-paper px-3 py-2 text-body text-ink-900"
-				bind:value={texto}
-				oninput={() => ajustarCampo()}
-				rows="2"
-				maxlength={MESSAGE_LIMITS.cuerpo.max}
-				placeholder="Escribí tu mensaje…"
-				aria-label="Mensaje"
-				aria-describedby="contador-charla"
-			></textarea>
+			<label class="sr-only" for="campo-charla">Escribir algo</label>
+			<div class="flex items-start gap-2">
+				<span
+					class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink-300 font-semibold text-ink-900"
+					aria-hidden="true"
+				>{inicial}</span>
+				<textarea
+					id="campo-charla"
+					bind:this={field}
+					class="max-h-[120px] min-h-[44px] w-full resize-none border border-ink-200 bg-paper px-3 py-2 text-body text-ink-900"
+					bind:value={texto}
+					oninput={() => ajustarCampo()}
+					rows="2"
+					maxlength={MESSAGE_LIMITS.cuerpo.max}
+					placeholder="Escribir algo..."
+					aria-label="Escribir algo"
+					aria-describedby="contador-charla"
+				></textarea>
+			</div>
 			<div class="mt-1 flex items-center justify-between gap-2">
 				{#if texto.length >= 800}
 					<span id="contador-charla" class="text-caption text-ink-600" aria-live="polite">
@@ -304,4 +340,5 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		objectId={reportedMessage}
 		titulo="Reportar mensaje"
 	 />
+	{/if}
 </section>
