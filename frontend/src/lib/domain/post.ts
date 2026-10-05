@@ -174,7 +174,7 @@ export const TINTAS: { value: PostInk; label: string }[] = [
 ];
 
 /** Tipos de adhesión y tabla categoría→verbos: duplicados de $lib/contracts. */
-export { VERB_LABELS, isCategoryVerb, verbsOf } from '../contracts/verbs.ts';
+export { VERB_LABELS, isCategoryVerb } from '../contracts/verbs.ts';
 
 /** Verbos vigentes de un post: unión de sus propiedades; fallback legacy a su categoría. */
 export const verbsForPost = (post: { categoria: string; propiedades?: string[] }): readonly string[] => {
