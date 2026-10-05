@@ -19,6 +19,8 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { MESSAGE_LIMITS, type Detection, type Post, type PostMessage } from '$lib/domain/post';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import Avatar from '$lib/design-system/primitives/Avatar.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import ErrorBanner from '$lib/design-system/primitives/ErrorBanner.svelte';
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
 	import PostChatMeetup from '$lib/features/posts/PostChatMeetup.svelte';
@@ -62,7 +64,6 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	// el botón "Comentarios · N" expande la lista y la caja de envío.
 	// Si falla, queda colapsado sin romper el detalle.
 	let abierto = $state(false);
-	let inicial = $derived((session.getUsername() || '?').slice(0, 1).toUpperCase());
 	let editText = $state('');
 	let reportedMessage = $state('');
 	let reportModal = $state(false);
@@ -233,7 +234,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 			onclick={() => (abierto = true)}
 		>
 			<span class="font-display text-base font-semibold text-ink-900">Comentarios{total ? ` · ${total}` : ''}</span>
-			<span class="text-body text-ink-600" aria-hidden="true">▾</span>
+			<span class="text-body text-ink-600" aria-hidden="true"><Icon name="ChevronDown" /></span>
 		</button>
 	{:else}
 	{#if colapsable}
@@ -349,10 +350,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 			{/if}
 			<label class="sr-only" for="campo-charla">Escribir algo</label>
 			<div class="flex items-start gap-2">
-				<span
-					class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink-300 font-semibold text-ink-900"
-					aria-hidden="true"
-				>{inicial}</span>
+				<Avatar username={session.getUsername() || '?'} tamano={32} />
 				<textarea
 					id="campo-charla"
 					bind:this={field}

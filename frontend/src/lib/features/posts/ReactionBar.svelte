@@ -160,7 +160,6 @@ MAIN OPERATION: Abre popup/modal y delega el toggle de cada emoji al padre
 		min-height: var(--toque-min);
 		padding: 0.15rem 0.5rem;
 		border: 1px solid var(--color-ink-300);
-		border-radius: 0;
 		background: var(--color-paper-raised);
 		font-size: var(--font-body);
 		line-height: 1;
@@ -182,7 +181,7 @@ MAIN OPERATION: Abre popup/modal y delega el toggle de cada emoji al padre
 	.telon {
 		position: fixed;
 		inset: 0;
-		z-index: 40;
+		z-index: var(--z-menu);
 		background: transparent;
 	}
 	.popup {
@@ -193,7 +192,6 @@ MAIN OPERATION: Abre popup/modal y delega el toggle de cada emoji al padre
 		gap: 0.15rem;
 		padding: 0.3rem;
 		border: 1px solid var(--color-ink-300);
-		border-radius: 0;
 		background: var(--color-paper-raised);
 		box-shadow: 0 -2px 8px rgb(0 0 0 / 0.12);
 	}
@@ -205,7 +203,6 @@ MAIN OPERATION: Abre popup/modal y delega el toggle de cada emoji al padre
 		min-height: var(--toque-min);
 		padding: 0.15rem 0.4rem;
 		border: 1px solid transparent;
-		border-radius: 0;
 		font-size: var(--font-body);
 		line-height: 1;
 		cursor: pointer;
