@@ -18832,3 +18832,42 @@ Solo investigación: nombre + repo + pesos + licencia + latencia medida por terc
 - [ ] **CA-IA-02-01** · Informe con el modelo exacto, cómo descargarlo, licencia y evidencia de tiempo real.
 
 <!-- CARD-END id=IA-02 -->
+
+<!-- CARD-START id=POST-14 -->
+
+---
+
+id: POST-14
+titulo: "Respuestas a comentarios (1 nivel)"
+epica: POST
+tipo: completo
+alcance: TFI
+horas: 2
+depende_de: [POST-13]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# POST-14 — Respuestas a comentarios (1 nivel)
+
+## Enmienda 2026-10-05 (pedido del dueño, parte de POST-13)
+
+- Cada comentario debe poder recibir respuestas (hilo de 1 nivel). El backend no tiene campo padre en mensajes (verificado: sin padre/parent/reply en schema.ts) ni endpoint de respuesta; el frontend muestra burbujas planas. Requiere migración (columna padre + validación) y UI de hilo.
+
+## Qué es
+
+Migración + endpoint + hilo de 1 nivel en la región de conversación.
+
+## Criterios de aceptación
+
+- [ ] **CA-POST-14-01** · Test: responder un comentario lo anida bajo él; el modelo futuro puede juzgar por hilo.
+
+<!-- CARD-END id=POST-14 -->
