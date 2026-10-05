@@ -19,7 +19,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	import PostPaper from '$lib/features/posts/PostPaper.svelte';
 	import { paperOfProperty, propertyOfPost, propertyLabel } from '$lib/features/posts/note-palette';
 	import { keyDetailOf, rowsOf } from '$lib/features/posts/post-note';
-	import { verbsOf } from '$lib/domain/post';
+	import { verbsForPost } from '$lib/domain/post';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import Menu, { type ItemMenu } from '$lib/design-system/primitives/Menu.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -219,7 +219,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 						buttonLabel="Responder a la posta"
 						triggerLabel={myResponses.length ? `Respondido · ${verbLabels(myResponses[0] ?? '')}` : 'Responder'}
 						ariaLabel="Elegir cómo responder"
-						items={verbsOf(post.categoria).map((v) => ({
+						items={verbsForPost(post).map((v) => ({
 							label: verbLabels(v),
 							icon: myResponses.includes(v) ? ('Check' as const) : undefined,
 							action: () => {

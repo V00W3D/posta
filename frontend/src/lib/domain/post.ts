@@ -16,6 +16,7 @@
 export { POST_LIMITS, MESSAGE_LIMITS } from 'posta-shared';
 
 import { formatPrice } from '$lib/utils/format';
+import { verbsOf, verbsOfProperties } from 'posta-shared';
 
 /** Reglas de resolución: valor de API + label + hint juntos (no en 3 lugares). */
 export const RULES = [
@@ -204,7 +205,14 @@ export const normalizarEstilo = (raw: unknown): PostStyle => {
 }
 
 /** Tipos de adhesión y tabla categoría→verbos: fuente única en posta-shared. */
-export { VERB_LABELS, isCategoryVerb, verbsOf } from 'posta-shared';
+export { VERB_LABELS, isCategoryVerb, verbsOf, VERBS_BY_PROPERTY, verbsOfProperties, verbsOfProperty } from 'posta-shared';
+
+/** Verbos vigentes de un post: unión de sus propiedades; fallback legacy a su categoría. */
+export const verbsForPost = (post: { categoria: string; propiedades?: string[] }): readonly string[] => {
+	const props = post.propiedades ?? [];
+	if (props.length > 0) return verbsOfProperties(props);
+	return verbsOf(post.categoria);
+}
 
 /** Verbo de resolución por categoría (etiqueta del botón del autor). */
 export const verboResolver = (categoria: string): string => {

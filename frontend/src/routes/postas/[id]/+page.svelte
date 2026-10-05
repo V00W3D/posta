@@ -11,7 +11,7 @@
 	import { goto } from '$app/navigation';
 	import { createResource } from '$lib/core/async.svelte';
 	import { postsApi, responsesApi } from '$lib/features/posts/api';
-	import { VERB_LABELS, verboResolver, verbsOf } from '$lib/domain/post';
+	import { VERB_LABELS, verboResolver, verbsOf, verbsForPost } from '$lib/domain/post';
 	import { moreFromAuthor, loginRedirect, responseRows, buildResponsePayload } from '$lib/features/posts/detail';
 	import { encuentroFijadoDe } from '$lib/features/posts/conversation';
 	import { isCategoryVerb } from '$lib/domain/post';
@@ -144,7 +144,7 @@
 	// Propósito: `mas` abre el verbo extra cuando hay más de 2 (igual que FeedCard).
 	const masVerbos = () => {
 		if (!post) return;
-		const extras = verbsOf(post.categoria).slice(2);
+		const extras = verbsForPost(post).slice(2);
 		if (extras.length > 0) void toggleResponse(extras[0]);
 		else void goto(`/postas/${post.id}`);
 	}
@@ -344,7 +344,7 @@
 				<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Estadísticas">
 					<h2 class="font-display text-base font-semibold text-ink-900">Estadísticas</h2>
 					<ul class="mt-2 flex flex-col gap-1">
-						{#each responseRows(post.categoria, counts, verbsOf) as f}
+						{#each responseRows(post.categoria, counts, verbsOf, post.propiedades ?? []) as f}
 							<li class="flex items-center justify-between text-body text-ink-700">
 								<button
 									type="button"
@@ -356,7 +356,7 @@
 							</li>
 						{/each}
 					</ul>
-					{#if responseRows(post.categoria, counts, verbsOf).every((f) => f.count === 0)}
+					{#if responseRows(post.categoria, counts, verbsOf, post.propiedades ?? []).every((f) => f.count === 0)}
 						<p class="text-body text-ink-600">Todavía sin respuestas.</p>
 					{/if}
 				</section>
