@@ -18877,6 +18877,7 @@ Migración + endpoint + hilo de 1 nivel en la región de conversación.
 ## Criterios de aceptación
 
 - [ ] **CA-POST-14-01** · Test: responder un comentario lo anida bajo él; el modelo futuro puede juzgar por hilo.
+- [ ] **CA-POST-14-02** · Test de stress: hilo de 10 niveles legible (sangría con tope + colapso); propuestas de mejora si hay un solo camino.
 
 <!-- CARD-END id=POST-14 -->
 
@@ -19309,11 +19310,11 @@ tipo: cliente
 alcance: TFI
 horas: 2
 depende_de: [POST-13]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:
