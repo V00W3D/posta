@@ -19016,11 +19016,15 @@ tipo: servidor
 alcance: TFI
 horas: 2
 depende_de: []
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
 doing: 2026-10-05
+done: 2026-10-05
+cierre: "Unit 39 tests en 65ms; e2e 0 sleeps fijos, 55 passed en 1:50. Resto es browser+servidores (piso ~1min sin recortar cobertura)."
+commit:
+ci_verde:
 done:
 cierre:
 commit:
