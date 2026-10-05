@@ -208,11 +208,11 @@ MAIN OPERATION: Dibuja columnas, filas o torta desde los conteos del frontend
 		max-width: 320px;
 	}
 	.etiq {
-		font-size: 11px;
+		font-size: var(--text-micro);
 		fill: var(--color-ink-700);
 	}
 	.num {
-		font-size: 12px;
+		font-size: var(--text-caption);
 		font-weight: 700;
 		fill: var(--color-ink-900);
 	}
