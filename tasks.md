@@ -18846,29 +18846,24 @@ Solo investigación: nombre + repo + pesos + licencia + latencia medida por terc
 ---
 
 id: POST-14
-titulo: "Respuestas a comentarios (1 nivel)"
+titulo: "Hilos de comentarios anidados"
 epica: POST
 tipo: completo
 alcance: TFI
-horas: 2
+horas: 3
 depende_de: [POST-13]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
-done:
-cierre:
-commit:
-ci_verde:
-no_verificado:
+doing: 2026-10-05
 ---
 
-# POST-14 — Respuestas a comentarios (1 nivel)
+# POST-14 — Hilos de comentarios anidados
 
 ## Enmienda 2026-10-05 (pedido del dueño, parte de POST-13)
 
-- Cada comentario debe poder recibir respuestas (hilo de 1 nivel). El backend no tiene campo padre en mensajes (verificado: sin padre/parent/reply en schema.ts) ni endpoint de respuesta; el frontend muestra burbujas planas. Requiere migración (columna padre + validación) y UI de hilo.
+- Cada comentario puede responderse, N niveles (usuario1→2→3→4...). El backend no tiene campo padre en mensajes (verificado: sin padre/parent/reply en schema.ts). Lógica infinita como Reddit, visual con tope: sangría máxima + colapso por rama para legibilidad.
 
 ## Qué es
 
@@ -19271,11 +19266,15 @@ tipo: cliente
 alcance: TFI
 horas: 2
 depende_de: [POST-15]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
 doing: 2026-10-05
+done: 2026-10-05
+cierre: "Botón discreto + popup arriba (5+«+») + modal con 10; conteos y quiénes intactos; e2e + screenshots."
+commit:
+ci_verde:
 done:
 cierre:
 commit:
