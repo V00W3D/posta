@@ -45,7 +45,7 @@ MAIN OPERATION: Dibuja un botón por emoji de la lista cerrada y delega el toggl
 		<span class="vacio">Todavía sin reacciones</span>
 	{/if}
 </div>
-{#if reactors}
+{#if reactors && Object.values(reactors).some((nombres) => nombres.length)}
 	<ul class="quienes" aria-label="Quiénes reaccionaron (solo visible para vos, autor)">
 		{#each Object.entries(reactors) as [emoji, nombres] (emoji)}
 			{#if nombres.length}
