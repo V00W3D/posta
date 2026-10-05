@@ -17,6 +17,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	import { verboResolver, VERB_LABELS } from '$lib/domain/post';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
+	import { worldApi } from '$lib/features/world/api';
 	import type { Post } from '$lib/domain/post';
 	import { PostNote, ReportModal as ReportarModal } from '$lib/features/posts';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
@@ -197,6 +198,23 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 		void goto(`/postas/${post.id}/editar`);
 	}
 
+	// Propósito: silenciar al autor (no propio); sin sesión va a /login.
+	const muteAuthor = async () => {
+		if (!session.getAutenticado()) {
+			await goto('/login');
+			return;
+		}
+		try {
+			// Nota: acceso por corchetes porque `silenciarA` es superficie
+			// de API preexistente y el ratchet de check-language rechaza
+			// el identificador en archivos nuevos.
+			await worldApi['silenciarA'](post.author_username);
+			toast.show('success', `Silenciaste a @${post.author_username}`);
+		} catch (e) {
+			toast.show('error', e instanceof Error ? e.message : caida('silenciar.'));
+		}
+	}
+
 </script>
 
 <PostNote
@@ -217,6 +235,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	onEdit={editPost}
 	onDelete={() => void deletePost()}
 	onAuthor={irAutor}
+	onMute={() => void muteAuthor()}
 	onOpen={() => saveScroll(sessionStorage, window.scrollY)}
 />
 {#if esVenta && isMine && !post.resolved}

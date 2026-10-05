@@ -18516,11 +18516,11 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [POST-11]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:
@@ -18594,13 +18594,13 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [UI-52]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
-done:
-cierre:
+doing: 2026-10-05
+done: 2026-10-05
+cierre: "Título 1.5rem/800 con clamp; iconos 20px en cabecera junto al ···; e2e 320/390/1366 + screenshots."
 commit:
 ci_verde:
 no_verificado:
@@ -18672,13 +18672,13 @@ tipo: investigación
 alcance: TFI
 horas: 2
 depende_de: []
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
-done:
-cierre:
+doing: 2026-10-05
+done: 2026-10-05
+cierre: "Jev existe (TypeSafe, cerrado/API paga, solo decisiones, no genera texto). Candidatas: Qwen3:4B (Apache2.0), Llama3.2:3B (licencia custom), Von 395M (clon abierto). Integración: sidecar local fuera del repo + endpoint propio. Informe completo en historial."
 commit:
 ci_verde:
 no_verificado:

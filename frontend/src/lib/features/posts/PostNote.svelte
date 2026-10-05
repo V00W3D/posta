@@ -145,10 +145,19 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 			onSave ? { label: saved ? 'Quitar de guardados' : 'Guardar', icon: 'Bookmark' as const, action: () => onSave?.() } : null,
 			{ label: 'Copiar enlace', icon: 'Link2' as const, action: () => void copiarEnlace() },
 			onShare ? { label: 'Compartir', icon: 'Share2' as const, action: () => onShare?.() } : null,
-			onMute ? { label: `Silenciar a @${post.author_username}`, icon: 'EyeOff' as const, action: () => onMute?.() } : null,
 			onReport ? { label: 'Reportar', icon: 'Flag' as const, action: () => onReport?.() } : null,
 			isMine && onEdit ? { label: 'Editar', icon: 'Pencil' as const, action: () => onEdit?.() } : null,
 			isMine && onDelete ? { label: 'Borrar', icon: 'Trash' as const, danger: true, action: () => onDelete?.() } : null
+		] as (ItemMenu | null)[]).filter((x): x is ItemMenu => x !== null)
+	);
+	// Propósito: menú emergente del autor (UI-55): avatar+nombre disparan
+	// Ver perfil y Silenciar; Silenciar sale del "···" para no duplicar.
+	// Si falla, el menú cierra sin navegar.
+	let authorOpen = $state(false);
+	let authorItems: ItemMenu[] = $derived(
+		([
+			onAuthor ? { label: 'Ver perfil', icon: 'User' as const, action: () => { authorOpen = false; onAuthor?.(); } } : null,
+			!isMine && onMute ? { label: `Silenciar a @${post.author_username}`, icon: 'EyeOff' as const, action: () => { authorOpen = false; onMute?.(); } } : null
 		] as (ItemMenu | null)[]).filter((x): x is ItemMenu => x !== null)
 	);
 	let sello = $derived(post.resolved ? verboResolver(post.categoria).toUpperCase() : byExpiring(post) ? 'VENCE EN 3 DÍAS' : null);
@@ -184,10 +193,24 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		>
 			<!-- Encabezado formal (UI-53): autor a la izquierda, fecha a la derecha. -->
 			<div class="fila-ac-ad cabecera">
-				<button type="button" class="bi-autor cabecera-autor" onclick={(e) => { parar(e); onAuthor?.(); }} aria-label={`Ver perfil de ${post.author_username}`}>
-					<span class="bi-avatar" aria-hidden="true">{(post.author_username ?? '?').slice(0, 1).toUpperCase()}</span>
-					<span class="cabecera-usuario">@{post.author_username}{placeInAuthor ? ` · ${placeInAuthor}` : ''}</span>
-				</button>
+				<div class="bi-autor-wrap" onfocusout={(e) => { if (e.currentTarget instanceof Node && e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)) return; authorOpen = false; }} onkeydown={(e) => { if (e.key === 'Escape') authorOpen = false; }}>
+					<button type="button" class="bi-autor cabecera-autor" onclick={(e) => { parar(e); authorOpen = !authorOpen; }} aria-haspopup="menu" aria-expanded={authorOpen} aria-label={`Acciones de ${post.author_username}`}>
+						<span class="bi-avatar" aria-hidden="true">{(post.author_username ?? '?').slice(0, 1).toUpperCase()}</span>
+						<span class="cabecera-usuario">@{post.author_username}{placeInAuthor ? ` · ${placeInAuthor}` : ''}</span>
+					</button>
+					{#if authorOpen && authorItems.length}
+						<ul role="menu" aria-label={`Acciones de ${post.author_username}`} class="menu-autor border border-ink-300 bg-paper-raised py-1 shadow-md">
+							{#each authorItems as item (item.label)}
+								<li role="none">
+									<button type="button" role="menuitem" class="flex min-h-[44px] w-full cursor-pointer items-center gap-2 px-4 text-left text-body text-ink-900 hover:bg-ink-200" onclick={(e) => { parar(e); item.action(); }} aria-label={item.label}>
+										{#if item.icon}<Icon name={item.icon} />{/if}
+										{item.label}
+									</button>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				</div>
 				<span class="ad-estado">
 					{#if size !== 'mini'}
 						<p class="cc-propiedades">{#each propiedades as p (p)}<span class="cc-prop" title={propertyLabel(p)}><Icon name={iconForProperty(p)} tamano={20} etiqueta={propertyLabel(p)} /></span>{/each}</p>
@@ -502,6 +525,19 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.5rem 0.75rem;
+	}
+	.bi-autor-wrap {
+		position: relative;
+		display: flex;
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+	.menu-autor {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		z-index: var(--z-menu);
+		width: 220px;
 	}
 	.bi-autor {
 		display: flex;

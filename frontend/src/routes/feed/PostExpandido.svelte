@@ -30,7 +30,6 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + nav de 4 pest
 	import ResourceUnavailable from '$lib/features/errores/ResourceUnavailable.svelte';
 	import PostDetails from '$lib/features/posts/PostDetails.svelte';
 	import PostChat from '$lib/features/posts/PostChat.svelte';
-	import BotonSeguir from '$lib/features/world/FollowButton.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts/share';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -356,39 +355,13 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + nav de 4 pest
 
 				{#if tab === 'mas'}
 				<div class="mt-4 flex w-full flex-col gap-4" aria-label="Más acciones" role="tabpanel">
-					<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Autor">
-						<h2 class="font-display text-base font-semibold text-ink-900">Autor</h2>
-						<div class="mt-2 flex items-center gap-3">
-							<span class="flex h-16 w-16 shrink-0 items-center justify-center bg-ink-200 text-xl font-semibold text-ink-700" aria-hidden="true">
-								{post.author_username.slice(0, 1).toUpperCase()}
-							</span>
-							<div class="min-w-0">
-								<p class="truncate text-body font-semibold text-ink-900">@{post.author_username}</p>
-								{#if post.author_vive_en}<p class="text-caption text-ink-600">{post.author_vive_en}</p>{/if}
-							</div>
-						</div>
-						{#if !isMine}
-							<div class="mt-2 flex gap-2">
-								<BotonSeguir username={post.author_username} />
-							</div>
-						{/if}
-					</section>
-
-					<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Acciones">
-						<h2 class="font-display text-base font-semibold text-ink-900">Acciones</h2>
+					<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Acciones extra">
+						<h2 class="font-display text-base font-semibold text-ink-900">Más</h2>
 						<div class="mt-2 flex flex-col gap-1">
-							<button type="button" class="min-h-[44px] text-left text-body text-ink-700 hover:underline" onclick={() => void shareNative()}>Compartir</button>
-							<button type="button" class="min-h-[44px] text-left text-body text-ink-700 hover:underline" onclick={() => void savePost()}>{post.guardada ? 'Desguardar' : 'Guardar'}</button>
-							<button type="button" class="min-h-[44px] text-left text-body text-ink-700 hover:underline" onclick={() => reportRef?.abrir()}>Reportar</button>
-							{#if !isMine}
-								<button type="button" class="min-h-[44px] text-left text-body text-ink-700 hover:underline" onclick={() => void muteAuthor()}>Silenciar a @{post.author_username}</button>
-							{/if}
 							{#if isMine && !post.resolved}
 								<button type="button" class="min-h-[44px] text-left text-body font-semibold text-ink-700 hover:underline" onclick={() => void resolvePost()}>{verboResolver(post.categoria)}</button>
-							{/if}
-							{#if isMine}
-								<button type="button" class="min-h-[44px] text-left text-body text-ink-700 hover:underline" onclick={() => void goto(`/postas/${post.id}/editar`)}>Editar</button>
-								<button type="button" class="min-h-[44px] text-left text-body text-ink-700 hover:underline" onclick={() => void deletePost()}>Borrar</button>
+							{:else}
+								<p class="text-body text-ink-600">Sin acciones extra: todo está en el menú «···» y en el autor.</p>
 							{/if}
 						</div>
 					</section>
