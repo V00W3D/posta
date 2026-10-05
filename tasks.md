@@ -18852,11 +18852,15 @@ tipo: completo
 alcance: TFI
 horas: 3
 depende_de: [POST-13]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
 doing: 2026-10-05
+done: 2026-10-05
+cierre: "parent_id + tope 20 (0037); hilos N niveles con tope visual 6 + colapso; stress 10 niveles; e2e + screenshots."
+commit:
+ci_verde:
 ---
 
 # POST-14 — Hilos de comentarios anidados
