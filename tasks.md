@@ -18504,3 +18504,198 @@ Migración que ensancha el CHECK a 1–4 + ajuste de validación Valibot si topa
 - [ ] **CA-PROP-10-01** · Test: crear post con las 4 propiedades devuelve 201 y el feed muestra 4 iconos.
 
 <!-- CARD-END id=PROP-10 -->
+
+<!-- CARD-START id=UI-55 -->
+
+---
+
+id: UI-55
+titulo: "Autor como menú y Más sin duplicar"
+epica: UI
+tipo: componente
+alcance: TFI
+horas: 1
+depende_de: [POST-11]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# UI-55 — Autor como menú y Más sin duplicar
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- La pestaña Más repite los botones del menú "···" y menciona al autor de nuevo: información duplicada. El autor debe ser un menú emergente: al tocar avatar/nombre salen las acciones con él (ver perfil, seguir, mensaje, silenciar). Más queda solo con acciones del post que no estén en "···" (o "···" absorbe Más: sin dos lugares para lo mismo).
+
+## Qué es
+
+Cabecera de autor clicable abre menú (perfil, seguir, mensaje, silenciar); Más sin duplicados del "···" ni bloque de autor repetido.
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-55-01** · Test: tocar autor abre menú con sus acciones; ninguna acción existe en dos lugares a la vez.
+
+<!-- CARD-END id=UI-55 -->
+
+<!-- CARD-START id=UI-56 -->
+
+---
+
+id: UI-56
+titulo: "Expandir fluido sin salto"
+epica: UI
+tipo: componente
+alcance: TFI
+horas: 1
+depende_de: [POST-10]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# UI-56 — Expandir fluido sin salto
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- Al hacer clic en un post la página "se hace mierda unos segundos": salto horrible, nada fluido. Causa probable: el expandido carga GET /postas/:id y monta todo de golpe (scroll, skeletons, composición).
+
+## Qué es
+
+Expandir sin salto visible: reserva de altura o skeleton estable, sin mover el scroll, datos del detalle precargados o transición que no rompa el layout.
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-56-01** · Test de navegador: al expandir, el scroll no salta y no hay frames con layout roto (medir con captura de posiciones antes/después).
+
+<!-- CARD-END id=UI-56 -->
+
+<!-- CARD-START id=UI-57 -->
+
+---
+
+id: UI-57
+titulo: "Títulos e iconos con presencia"
+epica: UI
+tipo: componente
+alcance: TFI
+horas: 0.5
+depende_de: [UI-52]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# UI-57 — Títulos e iconos con presencia
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- Títulos chicos e iconos tímidos. Subir tamaño de títulos y de iconos de propiedad; los iconos van arriba a la derecha, agrupados en línea a la izquierda del botón "···".
+
+## Qué es
+
+Título con más tamaño/peso; fila de iconos de propiedad en la cabecera derecha, a la izquierda del "···"; la leyenda del feed sigue explicando cada icono.
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-57-01** · Test: iconos arriba-derecha junto al "···", título con mayor tamaño, sin solapes a 320/390/1366.
+
+<!-- CARD-END id=UI-57 -->
+
+<!-- CARD-START id=POST-12 -->
+
+---
+
+id: POST-12
+titulo: "Detalle en modal desde el menú"
+epica: POST
+tipo: cliente
+alcance: TFI
+horas: 1
+depende_de: [POST-11]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# POST-12 — Detalle en modal desde el menú
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- La pestaña Detalle sobra como pestaña: el detalle debe ser un ítem del menú "···" que abre un modal (más cómodo y apropiado). El nav inferior queda en [Comentarios | Respuestas | Más].
+
+## Qué es
+
+Ítem "Ver detalle" en el "···" abre modal con fotos, renglones, lector, datos; la pestaña Detalle desaparece del nav.
+
+## Criterios de aceptación
+
+- [ ] **CA-POST-12-01** · Test: "···" → Ver detalle abre modal con el detalle; el nav tiene 3 pestañas; nada navega.
+
+<!-- CARD-END id=POST-12 -->
+
+<!-- CARD-START id=IA-01 -->
+
+---
+
+id: IA-01
+titulo: "Investigar modelo abierto para estadísticas y moderación"
+epica: IA
+tipo: investigación
+alcance: TFI
+horas: 2
+depende_de: []
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# IA-01 — Investigar modelo abierto para estadísticas y moderación
+
+## Enmienda 2026-10-05 (pedido del dueño + video de midudev)
+
+- El dueño quiere (sin dinero): un modelo open source y gratis, estilo "Jev" del video de midudev (juzgaba comentarios de un chat vía QR), que trabaje SOBRE los posts: genere estadísticas estéticas/automáticas por post según su tema (sin hardcodear nada a mano) y modere el chat. Pregunta: ¿qué modelo (variante abierta de ese), cuánto pesa, dónde corre, cuánto tarda, cómo se integra sin romper las reglas del TFI (código propio, sin dependencias injustificadas)?
+
+## Qué es
+
+Solo investigación con evidencia: identificar el modelo del video, listar candidatas abiertas (peso, RAM, latencia, licencia), proponer integración mínima (p.ej. servicio local tipo Ollama fuera del repo + endpoint propio) y riesgos para la tesis. Sin código ni dependencias hasta IA-02.
+
+## Criterios de aceptación
+
+- [ ] **CA-IA-01-01** · Informe con modelo identificado, 2–3 candidatas con peso/RAM/licencia y propuesta de integración con fuentes.
+
+<!-- CARD-END id=IA-01 -->
