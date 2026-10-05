@@ -1741,15 +1741,10 @@ export const listMessageRows = async (
 // Chat: publica un mensaje con detecciones del lector (POST-16: bloqueado → 404 sin oráculo).
 // POST-14: parentId opcional — el padre debe ser un mensaje vivo de la misma posta;
 // se camina la cadena de padres y más de MAX_THREAD_DEPTH (20) niveles es 400.
+/** Tope de anidamiento del hilo (POST-14): más niveles es 400. */
 export const MAX_THREAD_DEPTH = 20;
 
-/**
- * Profundidad del mensaje (0 = raíz): cuenta padres hasta NULL.
- * @param parentId Padre directo o null.
- * @param id Posta (los padres deben ser del mismo contexto).
- * @returns Profundidad que tendría el hijo.
- * @throws HTTPException 400 si el padre es de otra posta, está borrado o se supera el tope.
- */
+/** Profundidad del mensaje (0 = raíz); 400 si el padre es ajeno o se supera el tope. */
 export const threadDepthOf = async (parentId: string | null, id: string): Promise<number> => {
 	if (!parentId) return 0;
 	let depth = 0;

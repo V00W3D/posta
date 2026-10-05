@@ -18,11 +18,7 @@ export type ThreadNode = {
 	descendants: number;
 };
 
-/**
- * Arma el árbol del hilo desde la lista plana cronológica.
- * @param messages Mensajes planos con parent_id opcional.
- * @returns Raíces con hijos anidados en orden cronológico.
- */
+/** Arma el árbol del hilo desde la lista plana cronológica. */
 export const buildThread = (messages: PostMessage[]): ThreadNode[] => {
 	const byId = new Map<string, ThreadNode>();
 	for (const m of messages) byId.set(m.id, { message: m, children: [], depth: 0, descendants: 0 });
@@ -48,9 +44,5 @@ export const buildThread = (messages: PostMessage[]): ThreadNode[] => {
 	return roots;
 };
 
-/**
- * Profundidad visual con tope: la sangría no crece más allá del máximo.
- * @param depth Profundidad lógica.
- * @returns Profundidad visual recortada al tope.
- */
+/** Profundidad visual con tope (la sangría no crece más allá del máximo). */
 export const visualDepth = (depth: number): number => Math.min(Math.max(0, depth), MAX_VISUAL_DEPTH);
