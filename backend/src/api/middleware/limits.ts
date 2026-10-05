@@ -49,8 +49,19 @@ export const MAX_ATTEMPTS = 5;
 
 const DEFAULT_POLICY: Policy = { windowSecs: WINDOW_SECS, max: MAX_ATTEMPTS, by: 'ip' };
 
+// Modo test: con base `posta_e2e_*` (efímera de Playwright) los cupos de auth
+// se multiplican x100 para que la suite no agote el presupuesto de login.
+// En producción el prefijo no existe y los cupos quedan intactos.
+/** Tope efectivo de una política (x100 en base de test e2e). */
+const effectiveMax = (name: string, max: number): number => {
+	const db = process.env['PG_DB'] ?? '';
+	if (db.startsWith('posta_e2e_') && CLOSED_AUTH.has(name)) return max * 100;
+	return max;
+};
+
 const policyOf = (name: string): Policy => {
-	return (POLICIES as Record<string, Policy>)[name] ?? DEFAULT_POLICY;
+	const base = (POLICIES as Record<string, Policy>)[name] ?? DEFAULT_POLICY;
+	return { ...base, max: effectiveMax(name, base.max) };
 };
 
 // Políticas de autenticación: ante una caída del almacén fallan cerradas (429).
