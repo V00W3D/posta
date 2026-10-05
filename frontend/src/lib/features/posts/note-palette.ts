@@ -83,48 +83,6 @@ export const TINTA_BASE: Record<string, string> = {
 	lila: '#e9e6f5'
 };
 
-/**
- * Contraste WCAG sobre el pastel: el fondo pastel va inline y el tema de
- * la app es claro único, así que la tinta se elige solo por luminancia
- * del fondo para sostener AA (≥4.5) sobre el pastel.
- */
-
-/** Tintas candidatas: oscura = --color-ink-900 (texto sobre pastel claro);
- *  clara = --color-paper-raised (reserva si un fondo futuro oscurece). */
-export const PAPEL_INK_OSCURO = '#1e1c18';
-export const PAPEL_INK_CLARO = '#fdfcf9';
-
-/** Luminancia relativa WCAG 2.x de un hex `#rrggbb` (0–1). */
-export const luminancia = (hex: string): number => {
-	const c = [1, 3, 5].map((i) => {
-		const v = parseInt(hex.slice(i, i + 2), 16) / 255;
-		return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-	});
-	return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
-}
-
-/** Ratio de contraste WCAG entre dos hex (1–21). */
-export const contraste = (a: string, b: string): number => {
-	const [hi, lo] = [luminancia(a), luminancia(b)].sort((x, y) => y - x);
-	return (hi + 0.05) / (lo + 0.05);
-}
-
-/**
- * Tinta de texto AA (≥4.5) sobre un fondo pastel dado. Los 6 pasteles son
- * claros (L≈0.8–0.9) así que siempre gana la tinta oscura. Si un pastel
- * futuro oscurece, la rama clara lo cubre sin cambiar el contrato.
- */
-/** Símbolo exportado `tintaTextoFondo`. */
-export const tintaTextoFondo = (fondo: string): string => {
-	return contraste(fondo, PAPEL_INK_OSCURO) >= 4.5 ? PAPEL_INK_OSCURO : PAPEL_INK_CLARO;
-}
-/** Rotación del papelito en grados (±2°), determinista por id.
- *  El jitter sale del seed FNV del id; respeta reduced-motion en CSS
- *  (PostPaper anula la transform con la media query). */
-export const rotacionPapel = (id: string): number => {
-	const r = aleatorio(seedDeId(`giro:${id}`))();
-	return Math.round((r * 4 - 2) * 10) / 10;
-}
 /** Tinta por defecto según textura (auto). */
 export const tintaAuto = (textura: string): string => {
 	if (textura === 'kraft') return 'arena';
@@ -178,7 +136,7 @@ const ALIAS_CATEGORIA: Record<string, string> = {
 };
 /** Resuelve el papel de una categoría (tinta + color de cinta/pin). Clave
  *  desconocida → marfil con cinta de venta (visible pero sobria).
- *  Uso interno/compatibilidad: la UI visible usa `paperOfProperty`. */
+ *  Uso interno/compatibilidad: la UI visible usa `PROPERTY_PAPERS`. */
 export const papelDeCategoria = (category: string): { tinta: string; cinta: string } => {
 	const canonico = PAPELES_CATALOGO[category] ? category : (ALIAS_CATEGORIA[category] ?? null);
 	if (canonico && PAPELES_CATALOGO[canonico]) {
@@ -224,28 +182,6 @@ export const propertyOfPost = (post: { propiedades?: string[] | null; categoria:
 export const propertyLabel = (propiedad: string): string => {
 	if (propiedad === 'dialogo') return 'DIÁLOGO';
 	return propiedad.toUpperCase();
-}
-
-/** Resuelve el papel de una propiedad visible (tinta + cinta). */
-export const paperOfProperty = (propiedad: string): { tinta: string; cinta: string } => {
-	return PROPERTY_PAPERS[propiedad] ?? PROPERTY_PAPERS['aviso']!;
-}
-
-/** ¿Este papelito va con cinta en vez de pin? Determinista por id (~1 de cada 3). */
-export const conCinta = (id: string): boolean => {
-	return aleatorio(seedDeId(`cinta:${id}`))() < 0.34;
-}
-
-/** Adorno extra del papelito (además de pin/cinta), determinista por id.
- *  `clip` = clip metálico arriba, `doble` = cinta en esquinas,
- *  `cafe` = mancha de café sutil, `nada` = sin adorno. Puro y testeable. */
-export type AdornoPapel = 'clip' | 'doble' | 'cafe' | 'nada';
-export const adornoPapel = (id: string): AdornoPapel => {
-	const r = aleatorio(seedDeId(`adorno:${id}`))();
-	if (r < 0.22) return 'clip';
-	if (r < 0.44) return 'doble';
-	if (r < 0.62) return 'cafe';
-	return 'nada';
 }
 
 /**

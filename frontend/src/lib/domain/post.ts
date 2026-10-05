@@ -173,37 +173,6 @@ export const TINTAS: { value: PostInk; label: string }[] = [
 	{ value: 'lila', label: 'Lila' }
 ];
 
-/**
- * Normaliza el estilo que llega de la API (tolerante: postas viejas traen
- * `{}` o claves rotas). Nunca tira: lo desconocido cae al default.
- */
-export const normalizarEstilo = (raw: unknown): PostStyle => {
-	const o = (raw ?? {}) as Record<string, unknown>;
-	const borde: PostBorder = ['recto', 'spikes', 'waves', 'torn'].includes(o['borde'] as string)
-		? (o['borde'] as PostBorder)
-		: STYLE_DEFAULT.borde;
-	const intensidad: 1 | 2 | 3 =
-		o['intensidad'] === 2 || o['intensidad'] === 3 ? (o['intensidad'] as 1 | 2 | 3) : 1;
-	const textura: PostTexture = ['papel', 'kraft', 'cuadriculado'].includes(o['textura'] as string)
-		? (o['textura'] as PostTexture)
-		: STYLE_DEFAULT.textura;
-	const fuente: PostFont = ['display', 'texto', 'mono'].includes(o['fuente'] as string)
-		? (o['fuente'] as PostFont)
-		: STYLE_DEFAULT.fuente;
-	const tinta: PostInk = [
-		'auto',
-		'marfil',
-		'arena',
-		'celeste',
-		'menta',
-		'rosa',
-		'lila'
-	].includes(o['tinta'] as string)
-		? (o['tinta'] as PostInk)
-		: STYLE_DEFAULT.tinta;
-	return { borde, intensidad, textura, fuente, tinta };
-}
-
 /** Tipos de adhesión y tabla categoría→verbos: fuente única en posta-shared. */
 export { VERB_LABELS, isCategoryVerb, verbsOf } from 'posta-shared';
 

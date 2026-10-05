@@ -1,17 +1,9 @@
 // TYPE: Functional
 // ROLE: Lógica pura del detalle de posta (UI-08)
 // RESPONSIBILITY: Relacionados del autor y redirección post-login del detalle
-// MAIN OPERATION: masDelAutor, redireccionLogin, responseRows
+// MAIN OPERATION: redireccionLogin, responseRows
 
-import type { Post } from '$lib/domain/post';
 import { verbsOfProperties } from 'posta-shared';
-
-/** Hasta 3 del mismo autor (excluye la actual), ordenadas por fecha. */
-export const moreFromAuthor = (todas: Post[], actual: Post): Post[] => {
-	return todas
-		.filter((p) => p.author_id === actual.author_id && p.id !== actual.id)
-		.slice(0, 3);
-}
 
 /** Destino de login para una acción sin sesión desde el detalle inline. */
 export const loginRedirect = (id: string): string => {
