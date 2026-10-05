@@ -19,10 +19,10 @@ const CATS: [string, string][] = [
 
 test('matriz papelito', async ({ page }) => {
 	for (const [i, [slug, borde]] of CATS.entries()) {
-		psql(`INSERT INTO postas (id, author_id, categoria_id, titulo, cuerpo, estilo, created_at)
-			SELECT '22222222-2222-7222-8222-2222222222${String(i).padStart(2, '0')}', v.id, c.id, 'Muestra ${slug} numero ${i}', 'Cuerpo de muestra para la matriz.', jsonb_build_object('borde', '${borde}'), now() - (${i} || ' minutes')::interval
+		psql(`INSERT INTO postas (id, author_id, categoria_id, propiedades, titulo, cuerpo, estilo, created_at)
+			SELECT '22222222-2222-7222-8222-2222222222${String(i).padStart(2, '0')}', v.id, c.id, CASE c.slug WHEN 'venta_oferta' THEN '{mercado}' WHEN 'servicio' THEN '{mercado}' WHEN 'objetos_perdidos' THEN '{ayuda}' WHEN 'ayuda_mutua' THEN '{ayuda}' ELSE '{aviso}' END::text[], 'Muestra ${slug} numero ${i}', 'Cuerpo de muestra para la matriz.', jsonb_build_object('borde', '${borde}'), now() - (${i} || ' minutes')::interval
 			FROM (SELECT id FROM users WHERE username = 'e2e_vecino' LIMIT 1) v
-			CROSS JOIN (SELECT id FROM categorias WHERE slug = '${slug}' LIMIT 1) c
+			CROSS JOIN (SELECT id, slug FROM categorias WHERE slug = '${slug}' LIMIT 1) c
 			ON CONFLICT (id) DO NOTHING`);
 	}
 	await openAt(page, { name: 'desk', width: 1366, height: 768 }, '/feed');
@@ -58,8 +58,8 @@ test('matriz papelito', async ({ page }) => {
 test('papelito estres y menu no navega', async ({ page }) => {
 	const titulo = 'T'.repeat(120);
 	const cuerpo = 'C'.repeat(2000);
-	psql(`INSERT INTO postas (id, author_id, categoria_id, titulo, cuerpo, precio, created_at)
-		SELECT '11111111-1111-7111-8111-111111111111', v.id, c.id, '${titulo}', '${cuerpo}', '12345678901234', now()
+	psql(`INSERT INTO postas (id, author_id, categoria_id, propiedades, titulo, cuerpo, precio, created_at)
+		SELECT '11111111-1111-7111-8111-111111111111', v.id, c.id, '{mercado}', '${titulo}', '${cuerpo}', '12345678901234', now()
 		FROM (SELECT id FROM users WHERE username = 'e2e_vecino' LIMIT 1) v
 		CROSS JOIN (SELECT id FROM categorias WHERE slug = 'venta_oferta' LIMIT 1) c
 		ON CONFLICT (id) DO NOTHING`);

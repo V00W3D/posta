@@ -10,8 +10,8 @@ const envOr = (name: string, fallback: string): string => process.env[name] ?? f
 
 test('detalle sobrio', async ({ page }) => {
 	const db = process.env['E2E_PG_DB'] ?? 'postgres';
-	execFileSync('psql', ['-h', envOr('PG_HOST', '127.0.0.1'), '-p', envOr('PG_PORT', '5432'), '-U', envOr('PG_USER', envOr('TEST_PG_USER', 'posta')), '-d', db, '-v', 'ON_ERROR_STOP=1', '-c', `INSERT INTO postas (id, author_id, categoria_id, titulo, cuerpo, created_at)
-		SELECT '33333333-3333-7333-8333-333333333333', v.id, c.id, 'Bicicleta detalle sobrio', 'Se retira por el centro', now()
+	execFileSync('psql', ['-h', envOr('PG_HOST', '127.0.0.1'), '-p', envOr('PG_PORT', '5432'), '-U', envOr('PG_USER', envOr('TEST_PG_USER', 'posta')), '-d', db, '-v', 'ON_ERROR_STOP=1', '-c', `INSERT INTO postas (id, author_id, categoria_id, propiedades, titulo, cuerpo, created_at)
+		SELECT '33333333-3333-7333-8333-333333333333', v.id, c.id, '{aviso}', 'Bicicleta detalle sobrio', 'Se retira por el centro', now()
 		FROM (SELECT id FROM users WHERE username = 'e2e_vecino' LIMIT 1) v
 		CROSS JOIN (SELECT id FROM categorias WHERE slug = 'propuesta' LIMIT 1) c
 		ON CONFLICT (id) DO NOTHING`], { env: { ...process.env, PGPASSWORD: envOr('PG_PASS', envOr('TEST_PG_PASS', 'posta_dev_2026')) }, stdio: 'pipe' });

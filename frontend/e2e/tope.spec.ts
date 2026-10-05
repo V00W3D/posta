@@ -35,8 +35,8 @@ const psqlE2e = (sql: string): void => {
  */
 const sembrar = (): void => {
 	psqlE2e(`DELETE FROM postas WHERE titulo LIKE 'Tope DIS-14 %'`);
-	psqlE2e(`INSERT INTO postas (author_id, categoria_id, titulo, cuerpo, created_at)
-		SELECT v.id, c.id, 'Tope DIS-14 ' || g, 'cuerpo',
+	psqlE2e(`INSERT INTO postas (author_id, categoria_id, propiedades, titulo, cuerpo, created_at)
+		SELECT v.id, c.id, '{aviso}', 'Tope DIS-14 ' || g, 'cuerpo',
 			now() - ((${SEED_TOTAL} - g) || ' seconds')::interval
 		FROM generate_series(1, ${SEED_TOTAL}) g
 		CROSS JOIN (SELECT id FROM users WHERE username = 'e2e_vecino' LIMIT 1) v

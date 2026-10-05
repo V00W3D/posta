@@ -13,8 +13,8 @@ const psql = (sql: string): void => {
 };
 
 test('feed UI-07', async ({ page }) => {
-	psql(`INSERT INTO postas (author_id, categoria_id, titulo, cuerpo, created_at)
-		SELECT v.id, c.id, 'UI07 ' || g, 'cuerpo', now() - ((30 - g) || ' seconds')::interval
+	psql(`INSERT INTO postas (author_id, categoria_id, propiedades, titulo, cuerpo, created_at)
+		SELECT v.id, c.id, '{aviso}', 'UI07 ' || g, 'cuerpo', now() - ((30 - g) || ' seconds')::interval
 		FROM generate_series(1, 30) g
 		CROSS JOIN (SELECT id FROM users WHERE username = 'e2e_vecino' LIMIT 1) v
 		CROSS JOIN (SELECT id FROM categorias WHERE slug = 'propuesta' LIMIT 1) c
