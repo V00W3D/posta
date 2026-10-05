@@ -72,17 +72,23 @@ Se frena y se pregunta cuando: dos cards se contradicen; hace falta una dependen
 
 | Término           | Significado                                                                                                                                                                 |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Posta**         | Una publicación (vendo, busco, encontré, aviso, evento…).                                                                                                                   |
-| **Papelito**      | Cómo se ve una posta: un papel con cinta o chinche. Es un solo componente en todas las pantallas.                                                                           |
+| **Post**          | Una publicación (mercado, ayuda, aviso, diálogo…). Antes «posta»; la palabra «posta» queda solo para la marca.                                                             |
+| **Papelito**      | Cómo se ve un post: un papel con cinta o chinche. Es un solo componente en todas las pantallas.                                                                            |
+| **Propiedad**     | Cada comportamiento de un post: `mercado`, `ayuda`, `aviso`, `diálogo`. Un post tiene una o varias; cada una cambia cómo se muestra y qué se puede hacer con él.           |
+| **Isla**          | El territorio de una cuenta en el mar: una forma geométrica propia, estática, elegida al registrarse. Su tamaño depende de la actividad reciente; sus distritos y edificios reflejan las propiedades de sus posts. |
+| **Mar**           | El fondo del mundo: agua quieta con trama de olas. Llenar el vacío es su trabajo; no hay nada más en él salvo puentes y barquitos con significado.                        |
+| **Distrito**      | Zona de una isla dedicada a una propiedad (mercado, plaza de diálogo…). Nace cuando esa propiedad predomina en los posts de la cuenta.                                      |
+| **Edificio**      | Pictograma fijo de un distrito (mercadito, faro, plaza…): sprites idénticos para todos, solo cambia su tamaño y cantidad. Nunca una textura generada.                        |
+| **Puente**        | Unión visible entre dos islas que interactúan seguido. Nace con el trato, muere con el olvido.                                                                              |
+| **Barquito**      | Una conversación activa entre dos islas, dibujada yendo y viniendo. Sin conversación, sin barquito.                                                                         |
+| **Marea**         | La regla del territorio: crece con la actividad de los últimos 30 días y se achica con la inactividad, con un mínimo digno.                                                  |
 | **Cuenta**        | Una persona o una empresa. Un **grupo** es una comunidad con miembros.                                                                                                      |
 | **Perfil**        | La página pública de una cuenta (`/user/:username`) o de un grupo (`/group/:slug`).                                                                                         |
-| **Cubo**          | La representación de una cuenta o grupo en el mapa: un prisma isométrico. Es un recurso estético del mapa, no un concepto del producto.                                     |
-| **Parcela**       | La celda fija de la grilla del mapa que ocupa cada cuenta o grupo.                                                                                                          |
-| **Mapa**          | La ciudad de cubos; reemplaza a la búsqueda clásica. Se divide en **sectores** (rectángulos de la grilla) que se cargan según lo que se ve.                                 |
-| **Feed**          | Lista de postas, más nuevas primero. Es la pantalla de inicio de todas las personas. Posta no es una cartelera hiperlocal: no existen zonas, barrios ni ubicación de posta. |
+| **Mapa**          | El archipiélago de islas; reemplaza a la ciudad de cubos. Se navega igual (arrastrar, zoom, buscar) pero cada forma cuenta algo de su dueño.                                 |
+| **Feed**          | Lista de posts, más nuevas primero. Es la pantalla de inicio de todas las personas. Posta no es una cartelera hiperlocal: no existen zonas, barrios ni ubicación de post. |
 | `[icono: Nombre]` | Un icono de `@lucide/svelte` llamado `Nombre`, trazo 1.75. Nunca un carácter Unicode.                                                                                       |
 
-Los textos visibles no usan la palabra «caja» ni frases como «crear mi caja». Se dice «cuenta», «perfil» o, al hablar del dibujo en el mapa, «cubo».
+Los textos visibles no usan la palabra «caja» ni frases como «crear mi caja». Se dice «cuenta», «perfil» o, al hablar del dibujo en el mapa, «isla». La palabra «posta/postas» no se usa para el objeto (es «post/posts»); «posta» es solo la marca. «Cubo», «parcela», «manzana» y «ciudad de cubos» son vocabulario muerto del mapa anterior: no se usan más.
 
 ## 9. Reglas visuales globales (RV)
 
@@ -106,6 +112,7 @@ Los textos visibles no usan la palabra «caja» ni frases como «crear mi caja»
 - **RV-18 · Marca en un solo lugar permanente.** El `Logo` vive únicamente en el header del `Shell`. Ninguna pantalla (acceso, detalle, vacíos, promos) repite la marca, el isotipo ni la palabra «posta» como marca.
 - **RV-19 · Hints, no hechos.** Los mensajes de validación y ayuda usan «debé» («El usuario debe medir entre 3 y 30 caracteres»), nunca el hecho presente («mide entre…»).
 - **RV-20 · Todo lo interactivo muestra `cursor-pointer`.** Botones, enlaces, ítems de menú, filas clicables y controles: sin excepción.
+- **RV-21 · Cero `#`.** Prohibido el carácter `#` como sintaxis de etiquetado, hashtag o atajo en toda la interfaz, la API y la documentación de uso. No se parsea, no se autocompleta, no se enlaza, no se sugiere. Las propiedades (épica PROP) son el único sistema de clasificación.
 
 ## 10. Reglas de código (RC)
 
@@ -679,6 +686,13 @@ Estas decisiones están cerradas y razonadas. No se vuelven a preguntar; si una 
 - **D-31 · Una sola consola de pruebas de API:** Scalar en `/docs`, con la consola «Probar» solo en desarrollo y staging. (DOC-04)
 - **D-32 · Sin bordes redondeados ni marca duplicada (decisión del dueño 2026-10-04).** Cero `border-radius` salvo círculos funcionales (RV-17); el logo vive solo en el header (RV-18); la deriva de `AuthLayout` se elimina por molesta; los documentos legales se sirven como PDF, no como páginas (UI-31). (DIS-23, UI-02, UI-03, UI-08, UI-31)
 - **D-33 · Acción única de posta en investigación (2026-10-04).** Los botones por posta («me sumo», «puedo ayudar», «más»…) se reemplazan por una sola acción genérica reutilizable; el menú «…» lleva iconos y concentra copiar enlace, compartir, silenciar y reportar. Detalle en UI-07/UI-42. (UI-07, UI-08, UI-42, DIS-15)
+- **D-34 · Un solo post con propiedades (decisión del dueño 2026-10-04, rework).** Se eliminan las categorías: todo post es uno solo y lleva una o varias propiedades (`mercado`, `ayuda`, `aviso`, `diálogo`), que cambian cómo se muestra y qué se permite hacer con él. `mercado` absorbe venta+servicios+tienda; `ayuda` absorbe ayuda mutua+objetos perdidos (se pule); `aviso` absorbe alerta/reporte+propuestas+lugares (lugares muere); `diálogo` es nuevo (debate con posturas). Una propiedad puede combinarse con otra (un aviso de un local es `aviso`+`mercado`). Épica PROP; las cards POST-*/DIS-15/DIS-28/UI-07/UI-08/UI-09/UI-10/UI-41-47 vuelven a Backlog.
+- **D-35 · El objeto se dice «post» (decisión del dueño 2026-10-04).** La interfaz dice «post/posts» («Publicar un post»); «posta» queda solo para la marca. El componente visual sigue siendo Papelito. Las rutas `/postas/*` NO cambian (wire en español, RC-04/INFRA-17: evita una migración sin valor).
+- **D-36 · Islas estáticas en un mar (decisión del dueño 2026-10-04, rework).** El mapa de cubos muere y lo reemplaza un archipiélago, de una sola vez (sin convivencia): mar quieto con trama de olas, una isla por cuenta elegida al registrarse con separación mínima y ayudante de simetría (snap a X/Y ajenas sin ocupar su lugar), islas estáticas para siempre (posición fija como el username). Épica ISLA; las cards MAPA-*/UI-11/DIS-16/DIS-17/UI-12/UI-23/UI-24/GRUP-09/AUTH-01/UI-02/PROMO-01 vuelven a Backlog. El bug del vacío lejano no se arregla: muere con el mapa viejo.
+- **D-37 · Territorio por marea (decisión del dueño 2026-10-04).** La isla crece con la actividad de los últimos 30 días y se achica con la inactividad, con un mínimo digno. Nunca por pago ni por antigüedad sola.
+- **D-38 · Puentes por trato, barquitos por charla (decisión del dueño 2026-10-04).** Dos islas se unen con un puente solo si interactúan seguido (nace con el trato, muere con el olvido); cada conversación activa es un barquito entre ambas. Los grupos son archipiélagos. La cercanía base la da la afinidad.
+- **D-39 · Distritos con edificios-icono, sin texturas generadas (decisión del dueño 2026-10-04).** Cada propiedad predominante levanta su distrito con pictogramas fijos (mercadito, faro, plaza de diálogo…): mismo sprite para todos, varía tamaño y cantidad. Estilo geométrico abstracto (sin ilustración): lo que no se sabe dibujar se resuelve con geometría.
+- **D-40 · Cero `#` (decisión del dueño 2026-10-04).** Nada de hashtags en ningún lado (RV-21): dar libertad de etiquetado llena la app de ruido. Las propiedades son el único sistema de clasificación.
 
 ## Lo único que solo puede aportar el autor
 
@@ -1821,19 +1835,21 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-01, FUND-02, FUND-03, FUND-04, FUND-11, MAPA-01]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # AUTH-01 — Registrar una cuenta (API)
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -3336,19 +3352,21 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [PERF-02]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # PERF-06 — Datos de tienda de una empresa
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -3403,19 +3421,21 @@ tipo: modelo
 alcance: TFI
 horas: 1
 depende_de: [FUND-14]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # MAPA-01 — Parcela persistente de cada cuenta
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -3474,19 +3494,21 @@ tipo: proceso
 alcance: Ext
 horas: 1
 depende_de: [MAPA-01, INFRA-05]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # MAPA-02 — Reserva y liberación de parcela
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -3528,19 +3550,21 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [MAPA-01, PRIV-02]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # MAPA-03 — Parcelas por rectángulo visible
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -3596,19 +3620,21 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [MAPA-03, POST-20, FUND-11]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # MAPA-04 — Búsqueda en el mapa (API)
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -3666,19 +3692,21 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [MAPA-04]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # MAPA-05 — Sugerencias del buscador (API)
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -3727,19 +3755,21 @@ tipo: cliente
 alcance: TFI
 horas: 1
 depende_de: [DIS-16]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-04
-done: 2026-10-04
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # MAPA-06 — Cámara y zoom del lienzo
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -3805,6 +3835,8 @@ no_verificado:
 ---
 
 # MAPA-07 — Carga de sectores del mapa en el cliente
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -4081,19 +4113,21 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [MAPA-03]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # MAPA-12 — Cuentas vecinas de una parcela
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -4142,19 +4176,21 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [MAPA-04, SOC-05]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # MAPA-13 — Sugerencias por atributos en común
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -4700,19 +4736,21 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [GRUP-01, MAPA-03]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # GRUP-09 — Grupos en el mapa
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -4753,19 +4791,21 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [FUND-04, FUND-06, FUND-07, FUND-11, POST-02, POST-10, POST-23, FUND-17, FUND-18]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-01 — Crear una posta (API)
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -4834,19 +4874,21 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [POST-10]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-02 — Plantilla de cada categoría
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -4894,19 +4936,21 @@ tipo: modelo
 alcance: TFI
 horas: 0.5
 depende_de: [POST-01]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-03 — Regla de resolución de una posta
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -4950,19 +4994,21 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [PRIV-02, POST-01, POST-23]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-04 — Detalle de una posta (API)
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -5016,19 +5062,21 @@ tipo: servicio
 alcance: TFI
 horas: 0.5
 depende_de: [POST-04]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-05 — Contar vistas de una posta
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -5069,19 +5117,21 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [POST-01, FUND-09, POST-23]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-06 — Editar una posta
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -5130,19 +5180,21 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [POST-01, FUND-09]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-07 — Borrar una posta
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -5191,19 +5243,21 @@ tipo: api
 alcance: TFI
 horas: 1
 depende_de: [POST-03]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-08 — Resolver una posta
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -5254,19 +5308,21 @@ tipo: proceso
 alcance: TFI
 horas: 0.5
 depende_de: [POST-03, INFRA-05]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-09 — Vencimiento de postas
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -5308,19 +5364,21 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [FUND-15]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-10 — Catálogo de categorías
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -5370,19 +5428,21 @@ tipo: contrato
 alcance: TFI
 horas: 0.5
 depende_de: [POST-10]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-12 — Verbos de adhesión por categoría
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -5428,19 +5488,21 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [FUND-16]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-13 — Guardar y quitar una posta
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -5494,19 +5556,21 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [POST-13, POST-20]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-14 — Listar mis guardados
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -5552,19 +5616,21 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [POST-12, FUND-16]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-15 — Adherir a una posta con un verbo
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -5619,19 +5685,21 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [SOC-09, FUND-09]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-16 — Conversación de la posta
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -5687,19 +5755,21 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [POST-16]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-17 — Editar y borrar un mensaje de la posta
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -5749,19 +5819,21 @@ tipo: servicio
 alcance: Ext
 horas: 1
 depende_de: [POST-16]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-18 — Lector de acuerdos
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -5810,19 +5882,21 @@ tipo: api
 alcance: Ext
 horas: 0.5
 depende_de: [POST-18]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-19 — Fijar un encuentro
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -5870,19 +5944,21 @@ tipo: servicio
 alcance: TFI
 horas: 1
 depende_de: [PRIV-02, FUND-05]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-20 — Búsqueda unificada de postas
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -5931,19 +6007,21 @@ tipo: api
 alcance: TFI
 horas: 0.5
 depende_de: [POST-20]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-21 — Feed (API)
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -5996,19 +6074,21 @@ tipo: api
 alcance: Ext
 horas: 1
 depende_de: [POST-04]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-22 — Compartir una posta
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -6057,19 +6137,21 @@ tipo: modelo
 alcance: TFI
 horas: 1
 depende_de: [FUND-14, POST-10]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-03
-done: 2026-10-03
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # POST-23 — Modelo de datos de la posta
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -10969,19 +11051,21 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-01, DIS-05, DIS-09, DIS-33]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-04
-done: 2026-10-04
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # DIS-15 — Papelito (tarjeta de posta)
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -11073,20 +11157,22 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-01]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-04
-done: 2026-10-04
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 no_verificado:
 ---
 
 # DIS-16 — Cubo del mapa
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -11720,6 +11806,8 @@ no_verificado:
 
 # DIS-25 — Panel de sugerencias del buscador
 
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
+
 ## Qué es
 
 Panel bajo el buscador del header con tres grupos de hasta 4 filas: **Atributos** (por ejemplo `vive_en: Palermo`), **Cuentas y grupos** (avatar, nombre, `@usuario`) y **Postas** (icono de categoría y título). Se abre al escribir; las teclas de flecha arriba y abajo recorren, `Enter` aplica, `Esc` cierra.
@@ -11943,19 +12031,21 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [DIS-01, DIS-05, DIS-10, DIS-35]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-04
-done: 2026-10-04
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # DIS-28 — Barra de categorías
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -12023,19 +12113,21 @@ tipo: componente
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-11, DIS-28]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-04
-done: 2026-10-04
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # DIS-29 — Control de orden y filtros adicionales
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -13246,19 +13338,21 @@ tipo: pantalla
 alcance: TFI
 horas: 1
 depende_de: [POST-21, DIS-15, DIS-13, DIS-14, DIS-27, DIS-28, DIS-29, DIS-30, DIS-32]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-04
-done: 2026-10-04
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # UI-07 — Feed (`/feed`)
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -13404,19 +13498,21 @@ tipo: pantalla
 alcance: TFI
 horas: 1
 depende_de: [POST-04, DIS-15, UI-32, DIS-32]
-estado: Done
+estado: Backlog
 fechas:
 backlog: 2026-10-01
 todo:
-doing: 2026-10-04
-done: 2026-10-04
+doing:
+done:
 cierre:
 commit:
-ci_verde: si
-no_verificado: nada
+ci_verde:
+no_verificado:
 ---
 
 # UI-08 — Detalle de una posta (`/posts/:id`)
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -13517,6 +13613,8 @@ no_verificado:
 ---
 
 # UI-09 — Crear una posta (`/posts/new`)
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -13621,6 +13719,8 @@ no_verificado:
 
 # UI-10 — Editar una posta (`/posts/:id/edit`)
 
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
+
 ## Qué es
 
 El mismo formulario de creación, precargado con los datos de la posta.
@@ -13682,6 +13782,8 @@ no_verificado:
 ---
 
 # UI-11 — Mapa (`/map`)
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -13850,6 +13952,8 @@ no_verificado:
 ---
 
 # UI-12 — Perfil (`/user/:username`)
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -14609,6 +14713,8 @@ no_verificado:
 
 # UI-23 — Grupo (`/group/:slug`)
 
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
+
 ## Qué es
 
 Página de un grupo con cabecera, pestañas de postas y miembros, y su lugar en el mapa.
@@ -14691,6 +14797,8 @@ no_verificado:
 ---
 
 # UI-24 — Crear un grupo (`/groups/new`)
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -15759,6 +15867,8 @@ no_verificado:
 
 # UI-41 — Feed: «Siguiendo» en la barra de categorías
 
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
+
 ## Qué es
 
 Agrega a la barra de categorías un ítem inicial `[icono: Users]` «Siguiendo», separado de las categorías por un filete vertical de 1px `ink-200`.
@@ -15825,6 +15935,8 @@ no_verificado:
 
 # UI-42 — Detalle de posta: guardar, compartir, silenciar y reportar
 
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
+
 ## Qué es
 
 Agrega al detalle las acciones sociales sobre la posta.
@@ -15884,6 +15996,8 @@ no_verificado:
 ---
 
 # UI-43 — Detalle de posta: adhesiones
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -15945,6 +16059,8 @@ no_verificado:
 ---
 
 # UI-44 — Detalle de posta: conversación
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -16024,6 +16140,8 @@ no_verificado:
 
 # UI-45 — Relación con una cuenta: seguir, mensaje y acciones en perfil y mapa
 
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
+
 ## Qué es
 
 Agrega al perfil y a la tarjeta del mapa los botones de relación con la cuenta.
@@ -16086,6 +16204,8 @@ no_verificado:
 
 # UI-46 — Perfil: tarjeta de tienda y contadores de red
 
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
+
 ## Qué es
 
 Agrega al perfil los contadores de seguidores y seguidos y, para empresas, la tarjeta de tienda.
@@ -16144,6 +16264,8 @@ no_verificado:
 ---
 
 # UI-47 — Formulario de posta: selector de visibilidad
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -16261,6 +16383,8 @@ no_verificado:
 ---
 
 # PROMO-01 — Guion y storyboard del video promocional
+
+## Enmienda 2026-10-04 (rework islas+propiedades, decisión del dueño): vuelve a Backlog; la reemplaza la épica ISLA/PROP.
 
 ## Qué es
 
@@ -17181,4 +17305,682 @@ Regla de uso: quien implementa agrega acá lo que no está claro (`[ ]`) usando 
 - [x] **Q-10** · jscpd + knip — Decisión del dueño: sí, ponerlos (si ahorran y son útiles). En construcción (INFRA-24 Doing).
 - [x] **Q-11** · Video promo — Decisión del dueño: sí, agregar react/remotion/playwright y construir. En construcción (PROMO-08 Doing).
 - [x] **Q-12** · Suite e2e — Decisión del dueño: sí, agregarla y construirla. En construcción (INFRA-19 Doing).
+- [ ] **Q-13** · Dos decisiones de criterio propio en el rework (ISLA/PROP) para veto del dueño: (a) las rutas `/postas/*` NO se renombran a `/posts/*` (wire en español, evita migración; D-35); (b) la posición de la isla es fija para siempre como el username (ISLA-02). Si el dueño quiere otra cosa, se enmienda.
 <!-- CARD-END id=99-PREGUNTAS-ABIERTAS -->
+<!-- CARD-START id=PROP-01 -->
+
+---
+
+id: PROP-01
+titulo: "Post único con propiedades"
+epica: PROP
+tipo: modelo
+alcance: TFI
+horas: 1.5
+depende_de: [FUND-14]
+estado: Backlog
+fechas:
+backlog: 2026-10-04
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# PROP-01 — Post único con propiedades
+
+## Enmienda 2026-10-04 (rework, decisión del dueño)
+
+- Nace de POST-10/POST-12 (categorías y verbos mueren). Un post, N propiedades.
+
+## Qué es
+
+Todo post es uno solo: sin categorías, sin tipos. Cada post lleva una o varias propiedades (`mercado`, `ayuda`, `aviso`, `diálogo`) que cambian cómo se muestra y qué se puede hacer con él. En la interfaz el objeto se dice «post» (D-35).
+
+## Datos
+
+- Columna `propiedades` en `posts`: arreglo de 1 a 3 valores (`mercado` | `ayuda` | `aviso` | `dialogo`), con CHECK. Sin columna de categoría (migración que la retira cuando ningún código la lea).
+- Cada propiedad define: formulario que pide, acciones que ofrece, distrito que levanta en la isla (ISLA-04) y reglas de resolución y vencimiento.
+
+## Historias de usuario
+
+- **HU-PROP-01-01** · Como persona que publica quiero un solo botón de publicar y marcar qué es mi post, para no adivinar en qué cajón entra.
+
+## Casos de uso
+
+### CU-PROP-01-01 · Publicar con propiedades
+
+- **Historia:** HU-PROP-01-01
+- **Actor:** Usuario
+- **Precondiciones:** Sesión abierta
+- **Flujo principal:**
+  1. Escribe título y cuerpo
+  2. Marca una o más propiedades (al menos una)
+  3. Completa lo que cada propiedad pide
+  4. Publica
+- **Flujos alternativos:**
+  - Sin propiedades: 400 con el campo
+  - Propiedad desconocida: 400
+  - Combinación inválida: 400 (la card de cada propiedad dice cuáles)
+- **Postcondiciones:** Post creado con sus propiedades
+
+## No hacer
+
+- Categorías con otro nombre · hashtags o etiquetas libres (RV-21, D-40) · más de 3 propiedades por post
+
+## Criterios de aceptación
+
+- [ ] **CA-PROP-01-01** · Test: un post con `mercado`+`aviso` se crea y cada propiedad aporta su comportamiento. (CU-PROP-01-01)
+- [ ] **CA-PROP-01-02** · Test: `categoria` en el body da 400 (ya no existe). (CU-PROP-01-01)
+- [ ] **CA-PROP-01-03** · Test: la interfaz dice «post/posts» y nunca «posta/postas» fuera de la marca. (CU-PROP-01-01)
+
+<!-- CARD-END id=PROP-01 -->
+
+<!-- CARD-START id=PROP-02 -->
+
+---
+
+id: PROP-02
+titulo: "Propiedad mercado"
+epica: PROP
+tipo: servicio
+alcance: TFI
+horas: 1
+depende_de: [PROP-01]
+estado: Backlog
+fechas:
+backlog: 2026-10-04
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# PROP-02 — Propiedad mercado
+
+## Enmienda 2026-10-04 (rework, decisión del dueño)
+
+- Absorbe venta, servicios y tienda. Nace de POST-08/POST-23/PERF-06.
+
+## Qué es
+
+Un post con `mercado` ofrece algo: precio, disponibilidad y la respuesta `ofrecer` (con monto). Levanta distrito mercado en la isla (ISLA-04).
+
+## Historias de usuario
+
+- **HU-PROP-02-01** · Como persona que vende u ofrece un servicio quiero poner precio y cerrar el trato, para comerciar sin vueltas.
+
+## Casos de uso
+
+### CU-PROP-02-01 · Publicar en el mercado
+
+- **Historia:** HU-PROP-02-01
+- **Actor:** Usuario
+- **Precondiciones:** Propiedad `mercado` marcada
+- **Flujo principal:**
+  1. Carga precio (decimal positivo, ARS o USD) y disponibilidad
+  2. Publica
+  3. Otro responde `ofrecer` con monto opcional
+  4. El autor resuelve y queda sello «VENDIDO»
+- **Flujos alternativos:**
+  - Precio sin moneda o inválido: 400
+- **Postcondiciones:** Venta visible, resoluble y con encuentro fijable
+
+## Criterios de aceptación
+
+- [ ] **CA-PROP-02-01** · Test: precio sin moneda da 400; `ofrecer` con monto funciona y resuelve con sello. (CU-PROP-02-01)
+
+<!-- CARD-END id=PROP-02 -->
+
+<!-- CARD-START id=PROP-03 -->
+
+---
+
+id: PROP-03
+titulo: "Propiedad ayuda"
+epica: PROP
+tipo: servicio
+alcance: TFI
+horas: 1
+depende_de: [PROP-01]
+estado: Backlog
+fechas:
+backlog: 2026-10-04
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# PROP-03 — Propiedad ayuda
+
+## Enmienda 2026-10-04 (rework, decisión del dueño)
+
+- Absorbe ayuda mutua y objetos perdidos; se pule. Nace de POST-12/POST-15.
+
+## Qué es
+
+Un post con `ayuda` pide o da una mano: sin precio, con respuestas `puedo_ayudar`, `lo_tengo`, `lo_vi`, `difundir`, `preguntar`. Levanta distrito faro en la isla (ISLA-04).
+
+## Historias de usuario
+
+- **HU-PROP-03-01** · Como persona que necesita o da ayuda quiero pedirla sin precio de por medio, para que ayudar no parezca vender.
+
+## Casos de uso
+
+### CU-PROP-03-01 · Pedir ayuda
+
+- **Historia:** HU-PROP-03-01
+- **Actor:** Usuario
+- **Precondiciones:** Propiedad `ayuda` marcada
+- **Flujo principal:**
+  1. Describe qué necesita o qué ofrece gratis
+  2. Otro responde con un verbo de ayuda
+  3. El autor resuelve con sello «RECUPERADO» o «RESUELTA»
+- **Flujos alternativos:**
+  - Con precio: 400 (`ayuda` no lleva precio; eso es `mercado`)
+- **Postcondiciones:** Ayuda coordinada en la conversación
+
+## Criterios de aceptación
+
+- [ ] **CA-PROP-03-01** · Test: `ayuda` con precio da 400; los verbos de ayuda responden y resuelven. (CU-PROP-03-01)
+
+<!-- CARD-END id=PROP-03 -->
+
+<!-- CARD-START id=PROP-04 -->
+
+---
+
+id: PROP-04
+titulo: "Propiedad aviso"
+epica: PROP
+tipo: servicio
+alcance: TFI
+horas: 1
+depende_de: [PROP-01]
+estado: Backlog
+fechas:
+backlog: 2026-10-04
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# PROP-04 — Propiedad aviso
+
+## Enmienda 2026-10-04 (rework, decisión del dueño)
+
+- Absorbe alerta/reporte, propuestas y lugares (lugares muere). Nace de POST-12/POST-15.
+
+## Qué es
+
+Un post con `aviso` cuenta algo: un alerta, una propuesta o el aviso de un local nuevo. Respuestas `confirmo`, `ya_paso`, `interesa`, `difundir`, `preguntar`. Se combina con `mercado` (aviso de un local).
+
+## Historias de usuario
+
+- **HU-PROP-04-01** · Como persona que quiere avisar o proponer algo quiero hacerlo sin encajar en venta ni ayuda, para que mi mensaje llegue igual.
+
+## Casos de uso
+
+### CU-PROP-04-01 · Avisar
+
+- **Historia:** HU-PROP-04-01
+- **Actor:** Usuario
+- **Precondiciones:** Propiedad `aviso` marcada
+- **Flujo principal:**
+  1. Cuenta lo que pasa o propone
+  2. Otros confirman (`confirmo`), marcan `ya_paso` o difunden
+- **Postcondiciones:** Aviso visible con su estado (vigente/pasó)
+
+## Criterios de aceptación
+
+- [ ] **CA-PROP-04-01** · Test: `aviso`+`mercado` combinados funcionan (precio de mercado, difusión de aviso). (CU-PROP-04-01)
+
+<!-- CARD-END id=PROP-04 -->
+
+<!-- CARD-START id=PROP-05 -->
+
+---
+
+id: PROP-05
+titulo: "Propiedad diálogo"
+epica: PROP
+tipo: servicio
+alcance: TFI
+horas: 1.5
+depende_de: [PROP-01]
+estado: Backlog
+fechas:
+backlog: 2026-10-04
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# PROP-05 — Propiedad diálogo
+
+## Enmienda 2026-10-04 (rework, decisión del dueño)
+
+- Propiedad nueva: el debate que no entraba en ningún lado. Levanta plaza con tribunas (ISLA-04).
+
+## Qué es
+
+Un post con `diálogo` abre un debate: plantea una postura y recibe adhesiones `a_favor` y `en_contra` (verbos nuevos, solo de esta propiedad), más conversación. Sin precio, sin resolución de venta: se cierra por tiempo o por el autor.
+
+## Historias de usuario
+
+- **HU-PROP-05-01** · Como persona que quiere debatir (política, ideas, decisiones) quiero un lugar con reglas, para discutir sin que sea una pelea.
+
+## Casos de uso
+
+### CU-PROP-05-01 · Abrir un diálogo
+
+- **Historia:** HU-PROP-05-01
+- **Actor:** Usuario
+- **Precondiciones:** Propiedad `diálogo` marcada
+- **Flujo principal:**
+  1. Plantea su postura
+  2. Otros adhieren `a_favor` o `en_contra` con conteo visible por lado
+  3. Se conversa con las reglas de siempre (sin insultos: rige MOD-01)
+- **Flujos alternativos:**
+  - Con precio: 400
+  - Bloqueado por el autor: 404
+- **Postcondiciones:** Diálogo con posturas contadas y conversación viva
+
+## No hacer
+
+- «Me gusta» ni conteos de enganche (RV-16): los lados son posturas, no puntaje
+
+## Criterios de aceptación
+
+- [ ] **CA-PROP-05-01** · Test: `a_favor`/`en_contra` cuentan por lado; fuera de `diálogo` dan 400. (CU-PROP-05-01)
+- [ ] **CA-PROP-05-02** · Test: el autor cierra el diálogo y queda sello de cierre. (CU-PROP-05-01)
+
+<!-- CARD-END id=PROP-05 -->
+
+<!-- CARD-START id=ISLA-01 -->
+
+---
+
+id: ISLA-01
+titulo: "Mar e islas"
+epica: ISLA
+tipo: cliente
+alcance: TFI
+horas: 2
+depende_de: [DIS-01]
+estado: Backlog
+fechas:
+backlog: 2026-10-04
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# ISLA-01 — Mar e islas
+
+## Enmienda 2026-10-04 (rework, decisión del dueño)
+
+- Reemplaza al mapa de cubos de una sola vez (D-36). El bug del vacío lejano muere acá: el vacío ES el mar.
+
+## Qué es
+
+El mundo es un mar quieto (fondo plano + trama de olas en SVG repetido, sin animación o una sola lenta) con una isla por cuenta: forma geométrica asimétrica propia generada por semilla del username (nunca ilustración), tinta de la cuenta. Se navega igual que antes (arrastrar, zoom, buscar).
+
+## Razón de existir
+
+Cada forma del mapa tiene que contar algo de su dueño; la grilla infinita no contaba nada y salía cara de dibujar.
+
+## Historias de usuario
+
+- **HU-ISLA-01-01** · Como persona que abre el mapa quiero ver un archipiélago con identidad, para reconocer a cada cuenta de un vistazo.
+
+## Casos de uso
+
+### CU-ISLA-01-01 · Ver el archipiélago
+
+- **Historia:** HU-ISLA-01-01
+- **Actor:** Cualquiera
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Abre `/mapa`
+  2. Ve el mar y las islas con sus distritos
+- **Flujos alternativos:**
+  - Sin cuentas cerca: solo mar (correcto, no es un error)
+- **Postcondiciones:** Archipiélago visible sin scroll de página
+
+## El sistema
+
+1. Coordenadas de isla en la cuenta (`isla_x`, `isla_y` flotantes, UNIQUE por par con tolerancia de separación mínima).
+2. Estilo geométrico abstracto: lo que no se sabe dibujar se resuelve con geometría (D-39).
+
+## No hacer
+
+- Cubos, parcelas, grilla, manzanas, simetría procedural de ciudad · animaciones de agua complejas · barcos decorativos sin significado
+
+## Criterios de aceptación
+
+- [ ] **CA-ISLA-01-01** · Test: dos cuentas tienen formas distintas y estables (misma semilla, misma forma). (CU-ISLA-01-01)
+- [ ] **CA-ISLA-01-02** · Test de navegador: lejos de toda isla solo hay mar, sin errores ni avisos. (CU-ISLA-01-01)
+- [ ] **CA-ISLA-01-03** · Captura del archipiélago aprobada por el autor. (CU-ISLA-01-01)
+
+<!-- CARD-END id=ISLA-01 -->
+
+<!-- CARD-START id=ISLA-02 -->
+
+---
+
+id: ISLA-02
+titulo: "Posición al registrarse"
+epica: ISLA
+tipo: pantalla
+alcance: TFI
+horas: 1.5
+depende_de: [ISLA-01, AUTH-01]
+estado: Backlog
+fechas:
+backlog: 2026-10-04
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# ISLA-02 — Posición al registrarse
+
+## Enmienda 2026-10-04 (rework, decisión del dueño)
+
+- La posición la elige la persona (no el sistema), con separación y simetría. Toca AUTH-01/UI-02.
+
+## Qué es
+
+Al registrarse, la persona elige dónde vive su isla en un mini-mar con las islas existentes (puntos sin datos ajenos): toca un lugar libre, con separación mínima obligatoria y ayudante de simetría que pega la X o la Y a las islas vecinas (snap visual estilo Figma) sin ocupar jamás su lugar. La posición es fija para siempre, como el username.
+
+## Historias de usuario
+
+- **HU-ISLA-02-01** · Como persona que se registra quiero elegir mi lugar en el mundo, para fundar mi isla donde me gusta.
+
+## Casos de uso
+
+### CU-ISLA-02-01 · Elegir el lugar
+
+- **Historia:** HU-ISLA-02-01
+- **Actor:** Visitante
+- **Precondiciones:** Formulario de registro
+- **Flujo principal:**
+  1. Ve el mini-mar con las islas existentes
+  2. Toca un lugar libre (o acepta el sugerido)
+  3. Alinea con guías si quiere
+  4. Confirma con la cuenta
+- **Flujos alternativos:**
+  - Demasiado cerca: no lo permite y sugiere el punto libre más cercano
+  - Sin elegir: no se crea la cuenta (la posición es obligatoria)
+- **Postcondiciones:** Cuenta creada con `isla_x`, `isla_y` únicos y separados
+
+## El sistema
+
+1. La separación mínima la define el servidor y la valida (400 si se viola; el cliente la pre-valida).
+2. El mini-mar no expone datos de terceros: solo posiciones.
+
+## Criterios de aceptación
+
+- [ ] **CA-ISLA-02-01** · Test: dos altas eligen el mismo punto; solo una lo logra. (CU-ISLA-02-01)
+- [ ] **CA-ISLA-02-02** · Test: un punto a menos de la separación mínima da 400 con sugerencia. (CU-ISLA-02-01)
+- [ ] **CA-ISLA-02-03** · Test de navegador: las guías de simetría aparecen al alinear X o Y. (CU-ISLA-02-01)
+
+<!-- CARD-END id=ISLA-02 -->
+
+<!-- CARD-START id=ISLA-03 -->
+
+---
+
+id: ISLA-03
+titulo: "Territorio y marea"
+epica: ISLA
+tipo: servicio
+alcance: TFI
+horas: 1
+depende_de: [ISLA-01]
+estado: Backlog
+fechas:
+backlog: 2026-10-04
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# ISLA-03 — Territorio y marea
+
+## Enmienda 2026-10-04 (rework, decisión del dueño)
+
+## Qué es
+
+El tamaño de la isla lo da la marea: crece con la actividad de los últimos 30 días (posts, respuestas, mensajes) y se achica con la inactividad, con un mínimo digno que nunca humilla. Nunca por pago ni por antigüedad sola.
+
+## Historias de usuario
+
+- **HU-ISLA-03-01** · Como persona que usa la red quiero que mi isla crezca con mi actividad, para ver mi esfuerzo en el mapa.
+
+## Casos de uso
+
+### CU-ISLA-03-01 · Crecer y menguar
+
+- **Historia:** HU-ISLA-03-01
+- **Actor:** Sistema
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Cada día recalcula el radio por actividad de 30 días
+  2. La isla se dibuja con ese radio
+- **Flujos alternativos:**
+  - Cuenta nueva o inactiva: radio mínimo
+- **Postcondiciones:** El mapa siempre refleja actividad reciente, no historia
+
+## No hacer
+
+- Territorio por pago, por antigüedad o sin tope · rachas o insignias visibles (RV-16)
+
+## Criterios de aceptación
+
+- [ ] **CA-ISLA-03-01** · Test: 30 días de actividad dan más radio que 0; la inactividad total vuelve al mínimo. (CU-ISLA-03-01)
+- [ ] **CA-ISLA-03-02** · Test: el radio tiene tope máximo y mínimo digno. (CU-ISLA-03-01)
+
+<!-- CARD-END id=ISLA-03 -->
+
+<!-- CARD-START id=ISLA-04 -->
+
+---
+
+id: ISLA-04
+titulo: "Distritos y edificios"
+epica: ISLA
+tipo: cliente
+alcance: TFI
+horas: 1.5
+depende_de: [ISLA-01, PROP-01]
+estado: Backlog
+fechas:
+backlog: 2026-10-04
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# ISLA-04 — Distritos y edificios
+
+## Enmienda 2026-10-04 (rework, decisión del dueño)
+
+## Qué es
+
+Cada propiedad predominante de la cuenta levanta su distrito con edificios-icono: mercadito con toldo (mercado), faro (ayuda), cartel de avisos (aviso), plaza con tribunas (diálogo). Mismo sprite para todos; varía tamaño y cantidad según cuánto de esa propiedad hay. Sin texturas generadas, sin ilustración: geometría.
+
+## Historias de usuario
+
+- **HU-ISLA-04-01** · Como persona que mira una isla quiero saber a qué se dedica su dueño sin leer nada, para decidir si me interesa.
+
+## Casos de uso
+
+### CU-ISLA-04-01 · Ver un distrito
+
+- **Historia:** HU-ISLA-04-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Cuenta con posts con propiedades
+- **Flujo principal:**
+  1. Mira la isla
+  2. Reconoce el distrito por su edificio
+- **Postcondiciones:** La isla cuenta su historia visual
+
+## Criterios de aceptación
+
+- [ ] **CA-ISLA-04-01** · Test: 50 posts de mercado muestran mercado grande; 2 muestran puestito. (CU-ISLA-04-01)
+- [ ] **CA-ISLA-04-02** · Captura de los 4 distritos aprobada por el autor. (CU-ISLA-04-01)
+
+<!-- CARD-END id=ISLA-04 -->
+
+<!-- CARD-START id=ISLA-05 -->
+
+---
+
+id: ISLA-05
+titulo: "Puentes y barquitos"
+epica: ISLA
+tipo: servicio
+alcance: TFI
+horas: 1.5
+depende_de: [ISLA-01]
+estado: Backlog
+fechas:
+backlog: 2026-10-04
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# ISLA-05 — Puentes y barquitos
+
+## Enmienda 2026-10-04 (rework, decisión del dueño)
+
+## Qué es
+
+Dos islas se unen con un puente solo si interactúan seguido (respuestas y mensajes mutuos en los últimos 30 días): nace con el trato y muere con el olvido. Cada conversación activa es un barquito yendo y viniendo entre ambas. Los grupos son archipiélagos: sus islas derivan hacia un centro común. La cercanía base la da la afinidad (atributos en común).
+
+## Historias de usuario
+
+- **HU-ISLA-05-01** · Como persona que habla seguido con alguien quiero ver nuestro puente, para que el mapa dibuje mi vida social real.
+
+## Casos de uso
+
+### CU-ISLA-05-01 · Ganar y perder un puente
+
+- **Historia:** HU-ISLA-05-01
+- **Actor:** Sistema
+- **Precondiciones:** —
+- **Flujo principal:**
+  1. Recalcula trato mutuo cada día
+  2. Sobre el umbral: puente; bajo el umbral: se cae
+- **Postcondiciones:** El mapa dibuja relaciones vivas, no declaraciones
+
+## No hacer
+
+- Puentes por «amistad» declarada · cercanía elegida a mano · barcos sin conversación
+
+## Criterios de aceptación
+
+- [ ] **CA-ISLA-05-01** · Test: trato mutuo sostenido levanta puente; 30 días sin trato lo tumban. (CU-ISLA-05-01)
+- [ ] **CA-ISLA-05-02** · Test: cada conversación activa tiene su barquito y ninguna conversación cerrada lo tiene. (CU-ISLA-05-01)
+
+<!-- CARD-END id=ISLA-05 -->
+
+<!-- CARD-START id=ISLA-06 -->
+
+---
+
+id: ISLA-06
+titulo: "Hover con card y visita al perfil"
+epica: ISLA
+tipo: cliente
+alcance: TFI
+horas: 1
+depende_de: [ISLA-01]
+estado: Backlog
+fechas:
+backlog: 2026-10-04
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# ISLA-06 — Hover con card y visita al perfil
+
+## Enmienda 2026-10-04 (rework, decisión del dueño)
+
+- Recicla la tarjeta de cuenta (DIS-17); la abren el hover y el toque.
+
+## Qué es
+
+Señalar una isla muestra arriba su card emergente: avatar, `@usuario`, postas por propiedad (mercado/ayuda/aviso/diálogo), tamaño de territorio, puentes activos y botón **Ver perfil**. Nada de métricas vanidosas (seguidores, likes: RV-16).
+
+## Historias de usuario
+
+- **HU-ISLA-06-01** · Como persona que explora quiero saber de quién es una isla sin salir del mapa, para decidir si la visito.
+
+## Casos de uso
+
+### CU-ISLA-06-01 · Ver la card de una isla
+
+- **Historia:** HU-ISLA-06-01
+- **Actor:** Cualquiera
+- **Precondiciones:** Isla visible
+- **Flujo principal:**
+  1. Señala o toca la isla
+  2. Ve la card arriba
+  3. Toca **Ver perfil** si quiere
+- **Flujos alternativos:**
+  - Cuenta privada: card mínima (`@usuario` + candado)
+- **Postcondiciones:** Card informativa sin salir del mapa
+
+## Criterios de aceptación
+
+- [ ] **CA-ISLA-06-01** · Test: la card muestra postas por propiedad y territorio, sin seguidores ni likes. (CU-ISLA-06-01)
+- [ ] **CA-ISLA-06-02** · Test: **Ver perfil** navega al perfil. (CU-ISLA-06-01)
+
+<!-- CARD-END id=ISLA-06 -->
