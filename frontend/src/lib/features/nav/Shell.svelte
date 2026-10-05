@@ -161,6 +161,15 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 		if (el?.closest('[data-menu-cuenta]')) return;
 		cerrarMenu(false);
 	}
+	// Cierra al presionar (antes de que un re-render entre mousedown y
+	// mouseup pueda desmontar el blanco y anular el click); el onclick
+	// queda como respaldo.
+	const alPointerVentana = (e: PointerEvent) => {
+		if (!menuAbierto) return;
+		const el = e.target as HTMLElement | null;
+		if (el?.closest('[data-menu-cuenta]')) return;
+		cerrarMenu(false);
+	}
 
 	const salir = async () => {
 		menuAbierto = false;
@@ -192,7 +201,7 @@ MAIN OPERATION: Shell decide qué zonas mostrar según ruta, sesión y rol
 	];
 </script>
 
-<svelte:window onkeydown={alTeclaVentana} onclick={alClicVentana} />
+<svelte:window onkeydown={alTeclaVentana} onclick={alClicVentana} onpointerdown={alPointerVentana} />
 
 <a
 	href="#contenido"
