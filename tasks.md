@@ -19090,3 +19090,159 @@ Inventario de dependencias (/mapa, world/*, buscador, e2e, shell) → quitar rut
 - [ ] **CA-MAPA-12-01** · Test: 0 rutas /mapa, 0 Leaflet, buscador lleva al feed, CI verde.
 
 <!-- CARD-END id=MAPA-12 -->
+
+<!-- CARD-START id=UI-59 -->
+
+---
+
+id: UI-59
+titulo: "Posts cómodos + personalización granular"
+epica: UI
+tipo: pantalla
+alcance: TFI
+horas: 3
+depende_de: [UI-58]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# UI-59 — Posts cómodos + personalización granular
+
+## Enmienda 2026-10-05 (pedido del dueño + persona Roberto)
+
+- Roberto, 20, vuelve de trabajar y quiere scrollear sin fricción para relajarse. Anatomía de las grandes (X/IG/Threads/FB): cabecera compacta avatar+nombre+tiempo, media generosa, barra de acciones solo-iconos, aire entre tarjetas, una columna que se lee sola. Además personalización granular sin arruinar la experiencia: tamaño de texto (3 pasos) + densidad (cómoda/compacta), persistidos en ajustes de la cuenta.
+
+## Qué es
+
+Pulido del post a esa anatomía + Ajustes→Apariencia con texto/densidad persistidos (endpoint de ajustes existente).
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-59-01** · Test: sesión de scroll de 20 tarjetas sin solapes ni saltos; ajustes persisten tras recargar.
+
+<!-- CARD-END id=UI-59 -->
+
+<!-- CARD-START id=POST-15 -->
+
+---
+
+id: POST-15
+titulo: "Reacciones con emoji"
+epica: POST
+tipo: completo
+alcance: TFI
+horas: 3
+depende_de: [POST-13]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# POST-15 — Reacciones con emoji
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- Cualquiera puede reaccionar a cualquier post con emojis, con o sin comentario (y comentario sin reacción). Quién reaccionó/comentó lo ve SOLO el autor del post; los demás ven conteos agregados. Requiere sesión (como toda interacción).
+
+## Qué es
+
+Migración (reacciones por post+usuario) + endpoints + UI + privacidad: detalle de quién solo para el autor.
+
+## Criterios de aceptación
+
+- [ ] **CA-POST-15-01** · Test: reacciono sin comentar y comento sin reaccionar; otro usuario no ve quién; el autor sí.
+
+<!-- CARD-END id=POST-15 -->
+
+<!-- CARD-START id=POST-16 -->
+
+---
+
+id: POST-16
+titulo: "Visto realista solo para el autor"
+epica: POST
+tipo: completo
+alcance: TFI
+horas: 2
+depende_de: [POST-10]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# POST-16 — Visto realista solo para el autor
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- Como el visto de WhatsApp: el autor sabe quiénes vieron su post (con sesión y dwell real, no conteo inflado); nadie más lo ve. El +1 vista anónimo actual se mantiene como conteo público.
+
+## Qué es
+
+Registro visto por (post, usuario) + endpoint solo-autor + UI en el post para el autor.
+
+## Criterios de aceptación
+
+- [ ] **CA-POST-16-01** · Test: ver un post con sesión registra el visto; solo el autor lo lista.
+
+<!-- CARD-END id=POST-16 -->
+
+<!-- CARD-START id=IA-04 -->
+
+---
+
+id: IA-04
+titulo: "Laya infiere intención de reacciones y comentarios"
+epica: IA
+tipo: completo
+alcance: TFI
+horas: 4
+depende_de: [IA-03, POST-15]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# IA-04 — Laya infiere intención de reacciones y comentarios
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- Laya (decisión del dueño en IA-03) toma reacción+comentario por persona e infiere qué intenta decir la gente de cada post, sin hardcodear temas. Correlaciona quién hizo cada cosa, pero esa autoría solo la ve el autor del post.
+
+## Qué es
+
+Tras IA-03: endpoint propio que manda (reacción, comentario) a Laya local y guarda intención por post; UI de intención agregada + detalle solo-autor.
+
+## Criterios de aceptación
+
+- [ ] **CA-IA-04-01** · Test: reacción sola, comentario solo y ambos generan intención; privacidad como POST-15.
+
+<!-- CARD-END id=IA-04 -->
