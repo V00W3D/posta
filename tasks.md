@@ -18434,11 +18434,15 @@ tipo: cliente
 alcance: TFI
 horas: 2
 depende_de: [POST-10, UI-54]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
 doing: 2026-10-05
+done: 2026-10-05
+cierre: "Nav de 4 pestañas inline (Comentarios/Respuestas/Detalle/Más); sin duplicar tarjeta; e2e + screenshots."
+commit:
+ci_verde:
 done:
 cierre:
 commit:
