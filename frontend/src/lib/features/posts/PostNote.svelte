@@ -2,7 +2,7 @@
 TYPE: Functional
 ROLE: Tarjeta formal única de posta en feed, guardados, perfil, grupo y detalle
 RESPONSIBILITY: Tarjeta monocroma con cabecera formal autor-fecha e iconos por propiedad en cabecera
-MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto compacta y acciones; el "···" abre el modal de detalle (foto, renglones, lector, datos)
+MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto compacta y acciones; el disparador de reacciones vive abajo-izquierda dentro de la tarjeta; el "···" abre el modal de detalle (foto, renglones, lector, datos)
 -->
 <script lang="ts">
 	/**
@@ -23,6 +23,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	import { propertyOfPost, propertyLabel } from '$lib/features/posts/note-palette';
 	import { keyDetailOf, rowsOf } from '$lib/features/posts/post-note';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
+	import ReactionBar from '$lib/features/posts/ReactionBar.svelte';
 	import Menu, { type ItemMenu } from '$lib/design-system/primitives/Menu.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts/share';
@@ -61,6 +62,10 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		onDelete?: () => void;
 		onAuthor?: () => void;
 		onOpen?: () => void;
+		reactionCounts?: Record<string, number>;
+		reactionMine?: string[];
+		reactionReactors?: Record<string, string[]> | null;
+		onToggleReaction?: (emoji: string) => void;
 	};
 
 	let {
@@ -86,7 +91,11 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		onEdit,
 		onDelete,
 		onAuthor,
-		onOpen
+		onOpen,
+		reactionCounts,
+		reactionMine = [],
+		reactionReactors = null,
+		onToggleReaction
 	}: Props = $props();
 
 	// Propósito: iconos puros en la cabecera superior derecha (UI-57),
@@ -97,7 +106,9 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	// propiedad del post; fallback a la legacy cuando viene vacío.
 	// Si falla, muestra un solo icono sin romper la tarjeta.
 	let propiedades = $derived(
-		(post.propiedades?.length ? post.propiedades : [propiedad]).filter((p, i, a) => a.indexOf(p) === i)
+		(post.propiedades?.length ? post.propiedades : [propiedad]).filter(
+			(p, i, a) => a.indexOf(p) === i
+		)
 	);
 	let visibleRows = $derived(rowsOf(rows));
 	let activeKeyDetail = $derived(
@@ -131,7 +142,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 			: null
 	);
 	let placeInAuthor = $derived(
-		post.lugar ?? post.author_vive_en
+		(post.lugar ?? post.author_vive_en)
 			? activeKeyDetail?.kind === 'lugar'
 				? null
 				: (post.lugar ?? post.author_vive_en)
@@ -144,33 +155,77 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	const copiarEnlace = async (): Promise<void> => {
 		const ok = await copiarAlPortapapeles(shareUrl(post.id));
 		toast.show(ok ? 'success' : 'error', ok ? 'Enlace copiado' : 'No se pudo copiar');
-	}
+	};
 	let itemsMenu: ItemMenu[] = $derived(
-		([
-			{ label: 'Ver detalle', icon: 'Eye' as const, action: () => { detalleAbierto = true; } },
-			onSave ? { label: saved ? 'Quitar de guardados' : 'Guardar', icon: 'Bookmark' as const, action: () => onSave?.() } : null,
-			{ label: 'Copiar enlace', icon: 'Link2' as const, action: () => void copiarEnlace() },
-			onShare ? { label: 'Compartir', icon: 'Share2' as const, action: () => onShare?.() } : null,
-			onReport ? { label: 'Reportar', icon: 'Flag' as const, action: () => onReport?.() } : null,
-			isMine && onEdit ? { label: 'Editar', icon: 'Pencil' as const, action: () => onEdit?.() } : null,
-			isMine && onDelete ? { label: 'Borrar', icon: 'Trash' as const, danger: true, action: () => onDelete?.() } : null
-		] as (ItemMenu | null)[]).filter((x): x is ItemMenu => x !== null)
+		(
+			[
+				{
+					label: 'Ver detalle',
+					icon: 'Eye' as const,
+					action: () => {
+						detalleAbierto = true;
+					}
+				},
+				onSave
+					? {
+							label: saved ? 'Quitar de guardados' : 'Guardar',
+							icon: 'Bookmark' as const,
+							action: () => onSave?.()
+						}
+					: null,
+				{ label: 'Copiar enlace', icon: 'Link2' as const, action: () => void copiarEnlace() },
+				onShare ? { label: 'Compartir', icon: 'Share2' as const, action: () => onShare?.() } : null,
+				onReport ? { label: 'Reportar', icon: 'Flag' as const, action: () => onReport?.() } : null,
+				isMine && onEdit
+					? { label: 'Editar', icon: 'Pencil' as const, action: () => onEdit?.() }
+					: null,
+				isMine && onDelete
+					? { label: 'Borrar', icon: 'Trash' as const, danger: true, action: () => onDelete?.() }
+					: null
+			] as (ItemMenu | null)[]
+		).filter((x): x is ItemMenu => x !== null)
 	);
 	// Propósito: menú emergente del autor (UI-55): avatar+nombre disparan
 	// Ver perfil y Silenciar; Silenciar sale del "···" para no duplicar.
 	// Si falla, el menú cierra sin navegar.
 	let authorOpen = $state(false);
 	let authorItems: ItemMenu[] = $derived(
-		([
-			onAuthor ? { label: 'Ver perfil', icon: 'User' as const, action: () => { authorOpen = false; onAuthor?.(); } } : null,
-			!isMine && onMute ? { label: `Silenciar a @${post.author_username}`, icon: 'EyeOff' as const, action: () => { authorOpen = false; onMute?.(); } } : null
-		] as (ItemMenu | null)[]).filter((x): x is ItemMenu => x !== null)
+		(
+			[
+				onAuthor
+					? {
+							label: 'Ver perfil',
+							icon: 'User' as const,
+							action: () => {
+								authorOpen = false;
+								onAuthor?.();
+							}
+						}
+					: null,
+				!isMine && onMute
+					? {
+							label: `Silenciar a @${post.author_username}`,
+							icon: 'EyeOff' as const,
+							action: () => {
+								authorOpen = false;
+								onMute?.();
+							}
+						}
+					: null
+			] as (ItemMenu | null)[]
+		).filter((x): x is ItemMenu => x !== null)
 	);
-	let sello = $derived(post.resolved ? verboResolver(post.categoria).toUpperCase() : byExpiring(post) ? 'VENCE EN 3 DÍAS' : null);
+	let sello = $derived(
+		post.resolved
+			? verboResolver(post.categoria).toUpperCase()
+			: byExpiring(post)
+				? 'VENCE EN 3 DÍAS'
+				: null
+	);
 
 	const parar = (e: Event): void => {
 		e.stopPropagation();
-	}
+	};
 
 	// Propósito: si la foto cae (404/error), se muestra el recuadro
 	// imagen-rota compacto en vez de un hueco gigante.
@@ -199,20 +254,67 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		<article
 			aria-label={`Post de @${post.author_username}: ${post.titulo}`}
 			data-size={size}
-			class="papelito-zonas {isMine ? 'es-mia' : ''} {isDeleting ? 'borrandose' : ''} {post.resolved ? 'resuelta' : ''}"
+			class="papelito-zonas {isMine ? 'es-mia' : ''} {isDeleting ? 'borrandose' : ''} {post.resolved
+				? 'resuelta'
+				: ''}"
 		>
 			<!-- Encabezado formal (UI-60): izquierda autor | centro iconos | derecha fecha + ···. -->
 			<div class="fila-ac-ad cabecera">
-				<div class="cab-zona cab-zona-autor bi-autor-wrap" data-zona="autor" onfocusout={(e) => { if (e.currentTarget instanceof Node && e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)) return; authorOpen = false; }} onkeydown={(e) => { if (e.key === 'Escape') authorOpen = false; }} >
-					<button type="button" class="bi-autor cabecera-autor" onclick={(e) => { parar(e); authorOpen = !authorOpen; }} aria-haspopup="menu" aria-expanded={authorOpen} aria-label={`Acciones de ${post.author_username}`}>
-						<span class="bi-avatar" data-ui="avatar" aria-hidden="true">{(post.author_username ?? '?').slice(0, 1).toUpperCase()}</span>
-						<span class="cabecera-usuario" data-ui="usuario">@{post.author_username}{placeInAuthor ? ` · ${placeInAuthor}` : ''}</span>
+				<div
+					class="cab-zona cab-zona-autor bi-autor-wrap"
+					data-zona="autor"
+					onfocusout={(e) => {
+						if (
+							e.currentTarget instanceof Node &&
+							e.relatedTarget instanceof Node &&
+							e.currentTarget.contains(e.relatedTarget)
+						)
+							return;
+						authorOpen = false;
+					}}
+					onkeydown={(e) => {
+						if (e.key === 'Escape') authorOpen = false;
+					}}
+				>
+					<button
+						type="button"
+						class="bi-autor cabecera-autor"
+						onclick={(e) => {
+							parar(e);
+							authorOpen = !authorOpen;
+						}}
+						aria-haspopup="menu"
+						aria-expanded={authorOpen}
+						aria-label={`Acciones de ${post.author_username}`}
+					>
+						<span class="bi-avatar" data-ui="avatar" aria-hidden="true"
+							>{(post.author_username ?? '?').slice(0, 1).toUpperCase()}</span
+						>
+						<span class="cabecera-usuario" data-ui="usuario"
+							>@{post.author_username}{placeInAuthor ? ` · ${placeInAuthor}` : ''}</span
+						>
 					</button>
 					{#if authorOpen && authorItems.length}
-						<ul role="menu" aria-label={`Acciones de ${post.author_username}`} class="menu-autor border border-ink-300 bg-paper-raised py-1 shadow-md">
+						<ul
+							role="menu"
+							aria-label={`Acciones de ${post.author_username}`}
+							class="menu-autor border border-ink-300 bg-paper-raised py-1 shadow-md"
+						>
 							{#each authorItems as item (item.label)}
 								<li role="none">
-									<button type="button" role="menuitem" class="flex min-h-[44px] w-full cursor-pointer items-center gap-2 px-4 text-left text-body text-ink-900 hover:bg-ink-200" onclick={(e) => { parar(e); item.action(); }} onkeydown={(e) => { if (e.key === 'Escape') authorOpen = false; }} aria-label={item.label}>
+									<button
+										type="button"
+										role="menuitem"
+										class="flex min-h-[44px] w-full cursor-pointer items-center gap-2 px-4 text-left text-body text-ink-900 hover:bg-ink-200"
+										onclick={(e) => {
+											parar(e);
+											item.action();
+										}}
+										onkeydown={(e) => {
+											if (e.key === 'Escape') authorOpen = false;
+										}}
+										aria-label={item.label}
+									>
 										{#if item.icon}<Icon name={item.icon} />{/if}
 										{item.label}
 									</button>
@@ -223,19 +325,29 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 				</div>
 				<span class="cab-zona cab-zona-iconos ad-estado" data-zona="iconos" data-ui="iconos">
 					{#if size !== 'mini'}
-						<p class="cc-propiedades">{#each propiedades as p (p)}<span class="cc-prop" title={propertyLabel(p)}><Icon name={iconForProperty(p)} tamano={20} etiqueta={propertyLabel(p)} /></span>{/each}</p>
+						<p class="cc-propiedades">
+							{#each propiedades as p (p)}<span class="cc-prop" title={propertyLabel(p)}
+									><Icon name={iconForProperty(p)} tamano={20} etiqueta={propertyLabel(p)} /></span
+								>{/each}
+						</p>
 					{/if}
 					{#if sello}
 						<span class="sello dis07-sello">{sello}</span>
 					{/if}
 				</span>
-				<time class="cab-zona cab-zona-fecha cabecera-fecha" data-zona="fecha" data-ui="fecha" datetime={post.created_at} title={screenReaderDate ?? undefined}>{cardDateText}{#if screenReaderDate}<span class="sr-only"> ({screenReaderDate})</span>{/if}</time>
+				<time
+					class="cab-zona cab-zona-fecha cabecera-fecha"
+					data-zona="fecha"
+					data-ui="fecha"
+					datetime={post.created_at}
+					title={screenReaderDate ?? undefined}
+					>{cardDateText}{#if screenReaderDate}<span class="sr-only">
+							({screenReaderDate})</span
+						>{/if}</time
+				>
 				<span class="cab-zona cab-zona-mas" data-zona="mas" data-ui="mas">
 					{#if size !== 'mini'}
-						<Menu
-							buttonLabel="Opciones de la posta"
-							items={itemsMenu}
-						/>
+						<Menu buttonLabel="Opciones de la posta" items={itemsMenu} />
 					{/if}
 				</span>
 			</div>
@@ -249,19 +361,34 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 						loading="lazy"
 						width={size === 'mini' ? 40 : 400}
 						height={size === 'mini' ? 40 : 300}
-						onerror={() => { brokenLocal = true; }}
+						onerror={() => {
+							brokenLocal = true;
+						}}
 					/>
 				{:else if post.foto && photoFailed}
-					<div class="ci-foto-error" role="img" aria-label={`La imagen de «${post.titulo}» no cargó`}><Icon name="ImageOff" tamano={24} /></div>
+					<div
+						class="ci-foto-error"
+						role="img"
+						aria-label={`La imagen de «${post.titulo}» no cargó`}
+					>
+						<Icon name="ImageOff" tamano={24} />
+					</div>
 				{/if}
 				<div class="cc-texto">
-					<a class="cc-titulo" href={detalleUrl} aria-label={`Abrir el post «${post.titulo}»`} onclick={() => onOpen?.()}>
+					<a
+						class="cc-titulo"
+						href={detalleUrl}
+						aria-label={`Abrir el post «${post.titulo}»`}
+						onclick={() => onOpen?.()}
+					>
 						{post.titulo}
 					</a>
 					{#if size !== 'mini'}
 						<p class="cc-cuerpo">{post.cuerpo}</p>
 						{#each visibleRows as r}
-							<p class="cc-renglon"><span class="cc-etiqueta">{r.label}</span> <span class="cc-valor">{r.value}</span></p>
+							<p class="cc-renglon">
+								<span class="cc-etiqueta">{r.label}</span> <span class="cc-valor">{r.value}</span>
+							</p>
 						{/each}
 						{#if post.tag}
 							<span class="cc-chip">{post.tag}</span>
@@ -269,29 +396,49 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 					{/if}
 				</div>
 				{#if showKeyDetail}
-					<p class="cd-clave" data-kind={showKeyDetail.kind}>{showKeyDetail.kind === 'lugar' ? `Lugar: ${showKeyDetail.text}` : showKeyDetail.text}</p>
+					<p class="cd-clave" data-kind={showKeyDetail.kind}>
+						{showKeyDetail.kind === 'lugar' ? `Lugar: ${showKeyDetail.text}` : showKeyDetail.text}
+					</p>
 				{/if}
 			</div>
 			{#if size !== 'mini'}
 				<!-- BI respuesta discreta (UI-54) + BD conteos (el autor vive en la cabecera, UI-53). -->
 				<div class="fila-abajo">
-					{#key myResponses.join(',')}
-					{#if post.resolved}
-						<!-- Estado honesto: resuelta/vendida → sin acción, con motivo. -->
-						<span class="respuesta-discreta esta-off" title="Esta posta ya está resuelta">Resuelta</span>
-					{:else if isMine}
-						<!-- Estado honesto: propia → sin acción, con motivo. -->
-						<span class="respuesta-discreta esta-off" title="Es tu propia posta">Tu posta</span>
-					{:else if myResponses.length}
-						<span class="respuesta-discreta" title="Ya adheriste con {verbLabels(myResponses[0] ?? '')}">· {verbLabels(myResponses[0] ?? '')}</span>
+					{#if onToggleReaction}
+						<ReactionBar
+							counts={reactionCounts ?? {}}
+							myReacts={reactionMine}
+							reactors={reactionReactors}
+							onToggle={(e) => onToggleReaction?.(e)}
+						/>
 					{/if}
+					{#key myResponses.join(',')}
+						{#if post.resolved}
+							<!-- Estado honesto: resuelta/vendida → sin acción, con motivo. -->
+							<span class="respuesta-discreta esta-off" title="Esta posta ya está resuelta"
+								>Resuelta</span
+							>
+						{:else if isMine}
+							<!-- Estado honesto: propia → sin acción, con motivo. -->
+							<span class="respuesta-discreta esta-off" title="Es tu propia posta">Tu posta</span>
+						{:else if myResponses.length}
+							<span
+								class="respuesta-discreta"
+								title="Ya adheriste con {verbLabels(myResponses[0] ?? '')}"
+								>· {verbLabels(myResponses[0] ?? '')}</span
+							>
+						{/if}
 					{/key}
 					{#key Object.values(counts).reduce((a, b) => a + (b ?? 0), 0)}
-					<p class="bd-conteos">
-						<span class="bd-conteo"><Icon name="MessageCircle" /> {post.n_mensajes ?? 0}</span>
-						<span class="dis07-rodillo">+{Object.values(counts).reduce((a, b) => a + (b ?? 0), 0)}</span>
-						{#if isMine}<span class="bd-conteo"><Icon name="Bookmark" /> {post.n_guardados ?? 0}</span>{/if}
-					</p>
+						<p class="bd-conteos">
+							<span class="bd-conteo"><Icon name="MessageCircle" /> {post.n_mensajes ?? 0}</span>
+							<span class="dis07-rodillo"
+								>+{Object.values(counts).reduce((a, b) => a + (b ?? 0), 0)}</span
+							>
+							{#if isMine}<span class="bd-conteo"
+									><Icon name="Bookmark" /> {post.n_guardados ?? 0}</span
+								>{/if}
+						</p>
 					{/key}
 				</div>
 			{/if}
@@ -300,7 +447,12 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	<Modal bind:open={detalleAbierto} title={post.titulo}>
 		<div class="flex flex-col gap-4" aria-label="Detalle de la posta">
 			{#if post.foto && !photoFailed}
-				<img src={post.foto} alt="Foto de {post.titulo}" class="aspect-[4/3] w-full object-cover" loading="lazy" />
+				<img
+					src={post.foto}
+					alt="Foto de {post.titulo}"
+					class="aspect-[4/3] w-full object-cover"
+					loading="lazy"
+				/>
 			{/if}
 			<PostDetails items={post.items ?? []} />
 			{#if meetupText}
@@ -312,9 +464,13 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 			<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Datos de publicación">
 				<h2 class="font-display text-base font-semibold text-ink-900">Datos</h2>
 				<p class="mt-1 text-body text-ink-700">
-					Publicada {safeFormatDate(post.created_at)}{typeof post.vistas === 'number' ? ` · ${post.vistas} vistas` : ''}{post.expires_at ? ` · Vence ${safeFormatDate(post.expires_at)}` : ''}
+					Publicada {safeFormatDate(post.created_at)}{typeof post.vistas === 'number'
+						? ` · ${post.vistas} vistas`
+						: ''}{post.expires_at ? ` · Vence ${safeFormatDate(post.expires_at)}` : ''}
 				</p>
-				{#if post.resolved}<p class="mt-1 text-body font-semibold text-ink-900" role="status">{verboResolver(post.categoria)}</p>{/if}
+				{#if post.resolved}<p class="mt-1 text-body font-semibold text-ink-900" role="status">
+						{verboResolver(post.categoria)}
+					</p>{/if}
 			</section>
 		</div>
 	</Modal>

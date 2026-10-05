@@ -20,7 +20,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	import { worldApi } from '$lib/features/world/api';
 	import type { Post } from '$lib/domain/post';
 	import { PostNote, ReportModal as ReportarModal } from '$lib/features/posts';
-	import { ReactionBar, SeenViewers } from '$lib/features/posts';
+	import { SeenViewers } from '$lib/features/posts';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 
 	type Props = {
@@ -74,9 +74,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	let etiquetaVerbo = $derived((t: string) => (VERB_LABELS as Record<string, string>)[t] ?? t);
 	// Propósito: el lugar exacto de un evento solo lo ven el autor y
 	// quienes marcaron Voy; al resto se les pide marcar Voy primero.
-	let canSeePlace = $derived(
-		post.categoria !== 'lugares' || isMine || myResponses.includes('voy')
-	);
+	let canSeePlace = $derived(post.categoria !== 'lugares' || isMine || myResponses.includes('voy'));
 	let esVenta = $derived(post.categoria === 'venta_oferta');
 
 	// Propósito: renglones CC de la plantilla con datos reales de la posta.
@@ -99,7 +97,10 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 						: 'Lugar';
 			entries.push({
 				label: et,
-				value: post.categoria === 'lugares' && !canSeePlace ? 'Privado · marcá Voy para verlo' : post.lugar
+				value:
+					post.categoria === 'lugares' && !canSeePlace
+						? 'Privado · marcá Voy para verlo'
+						: post.lugar
 			});
 		}
 		return entries.slice(0, 3);
@@ -126,7 +127,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : caida('registrar'));
 		}
-	}
+	};
 
 	// Propósito: toggle de reacción con sesión; sin sesión va a /login.
 	// Efecto: actualiza el conteo local y mis emojis.
@@ -139,7 +140,10 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 			if (reactionMine.includes(emoji)) {
 				await reactionsApi.sacar(post.id, emoji);
 				reactionMine = reactionMine.filter((x) => x !== emoji);
-				reactionCounts = { ...reactionCounts, [emoji]: Math.max(0, (reactionCounts[emoji] ?? 0) - 1) };
+				reactionCounts = {
+					...reactionCounts,
+					[emoji]: Math.max(0, (reactionCounts[emoji] ?? 0) - 1)
+				};
 			} else {
 				await reactionsApi.reaccionar(post.id, emoji);
 				reactionMine = [...reactionMine, emoji];
@@ -149,7 +153,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : caida('registrar'));
 		}
-	}
+	};
 	// simple y el backend valida el decimal (400 si no corresponde).
 	// Efecto: adhiere con monto o avisa y no llama.
 	// Propósito: `ofrecer` lleva monto opcional; se pide con un diálogo
@@ -159,12 +163,11 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 		const monto = prompt('¿Cuánto ofrecés? (número mayor a 0, hasta 2 decimales)');
 		if (monto === null) return;
 		await toggle('ofrecer', monto.trim() || undefined);
-	}
-
+	};
 
 	const irAutor = () => {
 		void goto(`/user/${post.author_username}`);
-	}
+	};
 
 	// Propósito: el autor marca Disponible/No disponible (PATCH editar).
 	// Efecto: actualiza la posta local y avisa al padre para recargar.
@@ -180,7 +183,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 		} finally {
 			cambiandoDisponible = false;
 		}
-	}
+	};
 
 	// Propósito: resolver es idempotente; ante éxito avisa al padre.
 	const resolvePost = async () => {
@@ -191,7 +194,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : caida('resolver'));
 		}
-	}
+	};
 
 	// Propósito: guardar es idempotente; sin sesión manda a /login.
 	const savePost = async () => {
@@ -207,7 +210,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : caida('guardar'));
 		}
-	}
+	};
 
 	// Propósito: compartir copia el enlace canónico; si hay Web Share la usa.
 	const sharePost = async () => {
@@ -219,7 +222,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 		} catch {
 			// El usuario cerró el diálogo: no es un error.
 		}
-	}
+	};
 
 	// Propósito: borrar pide confirmación destructiva (UI-37) y pliega la tarjeta 180 ms.
 	const deletePost = async () => {
@@ -241,11 +244,11 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 			isDeleting = false;
 			toast.show('error', e instanceof Error ? e.message : caida('borrar'));
 		}
-	}
+	};
 
 	const editPost = () => {
 		void goto(`/postas/${post.id}/editar`);
-	}
+	};
 
 	// Propósito: silenciar al autor (no propio); sin sesión va a /login.
 	const muteAuthor = async () => {
@@ -262,7 +265,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : caida('silenciar.'));
 		}
-	}
+	};
 
 	// Propósito: visto realista (POST-16): tras 3s visible con sesión se
 	// registra una sola vez por tarjeta; sin sesión no se registra nada.
@@ -288,32 +291,37 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 </script>
 
 <div bind:this={card}>
-<PostNote
-	post={post}
-	size="tarjeta"
-	saved={post.guardada}
-	isDeleting={isDeleting}
-	isMine={isMine}
-	myResponses={myResponses}
-	counts={counts}
-	verbLabels={etiquetaVerbo}
-	rows={rows}
-	onRespond={(t) => void toggle(t)}
-	onMore={() => void offerAmount()}
-	onSave={() => void savePost()}
-	onShare={() => void sharePost()}
-	onReport={() => reportRef?.abrir()}
-	onEdit={editPost}
-	onDelete={() => void deletePost()}
-	onAuthor={irAutor}
-	onMute={() => void muteAuthor()}
-	onOpen={() => saveScroll(sessionStorage, window.scrollY)}
-/>
-<ReactionBar counts={reactionCounts} myReacts={reactionMine} reactors={reactors} onToggle={(e) => void toggleReaction(e)} />
-<SeenViewers viewers={viewers} />
+	<PostNote
+		{post}
+		size="tarjeta"
+		saved={post.guardada}
+		{isDeleting}
+		{isMine}
+		{myResponses}
+		{counts}
+		verbLabels={etiquetaVerbo}
+		{rows}
+		onRespond={(t) => void toggle(t)}
+		onMore={() => void offerAmount()}
+		onSave={() => void savePost()}
+		onShare={() => void sharePost()}
+		onReport={() => reportRef?.abrir()}
+		onEdit={editPost}
+		onDelete={() => void deletePost()}
+		onAuthor={irAutor}
+		onMute={() => void muteAuthor()}
+		onOpen={() => saveScroll(sessionStorage, window.scrollY)}
+		{reactionCounts}
+		{reactionMine}
+		reactionReactors={reactors}
+		onToggleReaction={(e) => void toggleReaction(e)}
+	/>
+	<SeenViewers {viewers} />
 </div>
 {#if esVenta && isMine && !post.resolved}
-	<label class="mt-2 inline-flex min-h-[44px] cursor-pointer items-center gap-2 px-2 text-body font-semibold text-ink-700">
+	<label
+		class="mt-2 inline-flex min-h-[44px] cursor-pointer items-center gap-2 px-2 text-body font-semibold text-ink-700"
+	>
 		<input
 			type="checkbox"
 			checked={post.disponible !== false}

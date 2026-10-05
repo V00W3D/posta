@@ -24,7 +24,6 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + región de co
 	import { isCategoryVerb } from '$lib/domain/post';
 	import { session } from '$lib/stores/session.svelte';
 	import PostNote from '$lib/features/posts/PostNote.svelte';
-	import ReactionBar from '$lib/features/posts/ReactionBar.svelte';
 	import { ERRORES, caida, invalidVerbFor } from '$lib/voz/messages';
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -57,7 +56,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + región de co
 
 	let counts = $state<Record<string, number>>({});
 	let myResponses = $state<string[]>([]);
-let reactionCounts = $state<Record<string, number>>({});
+	let reactionCounts = $state<Record<string, number>>({});
 	let reactionMine = $state<string[]>([]);
 	let reactors = $state<Record<string, string[]> | null>(null);
 	let viewers = $state<string[] | null>(null);
@@ -87,7 +86,6 @@ let reactionCounts = $state<Record<string, number>>({});
 		}
 	});
 
-
 	onMount(() => {
 		// UI-56: una sola carga inicial; el $effect de abajo la cubre si
 		// el id ya está fijo (createResource dedupea el vuelo compartido).
@@ -114,7 +112,7 @@ let reactionCounts = $state<Record<string, number>>({});
 		if (session.getAutenticado() || !post) return true;
 		await goto(loginRedirect(post.id));
 		return false;
-	}
+	};
 
 	// Propósito: toggle de adhesión con sesión (misma lógica del detalle).
 	const toggleResponse = async (type: string) => {
@@ -147,7 +145,7 @@ let reactionCounts = $state<Record<string, number>>({});
 			}
 			toast.show('error', e instanceof Error ? e.message : caida('registrar'));
 		}
-	}
+	};
 
 	// Propósito: toggle de reacción con sesión (misma lógica de adhesión).
 	const toggleReaction = async (emoji: string) => {
@@ -156,7 +154,10 @@ let reactionCounts = $state<Record<string, number>>({});
 			if (reactionMine.includes(emoji)) {
 				await reactionsApi.sacar(post.id, emoji);
 				reactionMine = reactionMine.filter((x) => x !== emoji);
-				reactionCounts = { ...reactionCounts, [emoji]: Math.max(0, (reactionCounts[emoji] ?? 0) - 1) };
+				reactionCounts = {
+					...reactionCounts,
+					[emoji]: Math.max(0, (reactionCounts[emoji] ?? 0) - 1)
+				};
 			} else {
 				await reactionsApi.reaccionar(post.id, emoji);
 				reactionMine = [...reactionMine, emoji];
@@ -166,7 +167,7 @@ let reactionCounts = $state<Record<string, number>>({});
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : caida('registrar'));
 		}
-	}
+	};
 
 	// Propósito: visto realista (POST-16): tras 3s visible con sesión se
 	// registra una sola vez por detalle; sin sesión no se registra nada.
@@ -194,7 +195,7 @@ let reactionCounts = $state<Record<string, number>>({});
 		const p = post;
 		if (!p || !session.esAutor(p.author_id) || reactors) return;
 		void reactionsApi
-.reactors(p.id)
+			.reactors(p.id)
 			.then((r) => {
 				reactors = r.reactors ?? null;
 			})
@@ -205,7 +206,7 @@ let reactionCounts = $state<Record<string, number>>({});
 		if (!post) return;
 		const extras = verbsForPost(post).slice(2);
 		if (extras.length > 0) void toggleResponse(extras[0]);
-	}
+	};
 
 	// Propósito: guardar idempotente con sesión.
 	const savePost = async () => {
@@ -218,7 +219,7 @@ let reactionCounts = $state<Record<string, number>>({});
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : caida('guardar'));
 		}
-	}
+	};
 
 	// Propósito: resolver idempotente del autor; ante éxito recarga el detalle.
 	const resolvePost = async () => {
@@ -231,7 +232,7 @@ let reactionCounts = $state<Record<string, number>>({});
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : caida('resolver'));
 		}
-	}
+	};
 
 	// Propósito: borrar con confirmación modal y colapsar (solo autor).
 	const deletePost = async () => {
@@ -255,7 +256,7 @@ let reactionCounts = $state<Record<string, number>>({});
 			deleting = false;
 			toast.show('error', e instanceof Error ? e.message : caida('borrar'));
 		}
-	}
+	};
 
 	// Propósito: silenciar al autor (no autores); sin sesión va a /login.
 	const muteAuthor = async () => {
@@ -266,7 +267,7 @@ let reactionCounts = $state<Record<string, number>>({});
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : caida('silenciar.'));
 		}
-	}
+	};
 
 	// Propósito: abrir el menú nativo (celular); si no existe, copia el enlace.
 	const shareNative = async () => {
@@ -282,21 +283,31 @@ let reactionCounts = $state<Record<string, number>>({});
 		}
 		const ok = await copiarAlPortapapeles(url);
 		toast.show(ok ? 'success' : 'error', ok ? 'Enlace copiado' : 'No se pudo copiar');
-	}
-
+	};
 </script>
 
-<section bind:this={detailSection} aria-label="Detalle expandido de la posta" class="detalle-inline" aria-busy={detail.getLoading()}>
+<section
+	bind:this={detailSection}
+	aria-label="Detalle expandido de la posta"
+	class="detalle-inline"
+	aria-busy={detail.getLoading()}
+>
 	{#if noDisponible && !detail.getLoading()}
 		<ResourceUnavailable />
 	{:else if detail.getLoading() && !post}
 		<!-- UI-56: skeleton estable del tamaño final: reserva altura para
 		     que el montaje diferido no colapse ni mueva el scroll. -->
-		<div class="detalle-skel" aria-hidden="true"><div class="skel-foto"></div><div class="skel-lin"></div><div class="skel-lin corta"></div></div>
+		<div class="detalle-skel" aria-hidden="true">
+			<div class="skel-foto"></div>
+			<div class="skel-lin"></div>
+			<div class="skel-lin corta"></div>
+		</div>
 	{:else}
 		<EstadoVista
 			cargando={detail.getLoading()}
-			error={detailError && detailError.status !== 404 ? (detailError.message ?? ERRORES.carga) : null}
+			error={detailError && detailError.status !== 404
+				? (detailError.message ?? ERRORES.carga)
+				: null}
 			vacio={!post}
 			titleVacio="Este papelito ya no está clavado"
 			textVacio="Capaz se borró, venció o el enlace está mal."
@@ -310,15 +321,15 @@ let reactionCounts = $state<Record<string, number>>({});
 				</div>
 				<article class="mx-auto w-full" aria-label="Papelito completo">
 					<PostNote
-						post={post}
+						{post}
 						size="completo"
 						saved={post.guardada}
 						isDeleting={deleting}
-						isMine={isMine}
-						myResponses={myResponses}
-						counts={counts}
+						{isMine}
+						{myResponses}
+						{counts}
 						verbLabels={etiquetaVerbo}
-						meetupText={meetupText}
+						{meetupText}
 						onRespond={(t) => void toggleResponse(t)}
 						onMore={masVerbos}
 						onSave={() => void savePost()}
@@ -328,30 +339,33 @@ let reactionCounts = $state<Record<string, number>>({});
 						onEdit={() => void goto(`/postas/${post.id}/editar`)}
 						onDelete={() => void deletePost()}
 						onAuthor={() => void goto(`/user/${post.author_username}`)}
+						{reactionCounts}
+						{reactionMine}
+						reactionReactors={reactors}
+						onToggleReaction={(e) => void toggleReaction(e)}
 					/>
 				</article>
-				<div class="mt-2" aria-label="Reacciones">
-					<ReactionBar counts={reactionCounts} myReacts={reactionMine} reactors={reactors} onToggle={(e) => void toggleReaction(e)} />
-				</div>
 
 				<div class="mt-4 flex w-full flex-col" aria-label="Comentarios" data-post-id={post.id}>
-					<PostChat post={post} hideTitle colapsable onchange={() => detail.reload()} />
+					<PostChat {post} hideTitle colapsable onchange={() => detail.reload()} />
 				</div>
 
 				<div class="mt-4 flex w-full flex-col gap-4" aria-label="Más">
 					<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Estadísticas">
 						<h2 class="font-display text-base font-semibold text-ink-900">Estadísticas</h2>
-						<SeenViewers viewers={viewers} />
+						<SeenViewers {viewers} />
 						<ul class="mt-2 flex flex-col gap-1">
 							{#each responseRows(post.categoria, counts, verbsOf, post.propiedades ?? []) as f}
 								<li class="flex items-center justify-between text-body text-ink-700">
 									<button
 										type="button"
-										class="min-h-[44px] text-left hover:underline {myResponses.includes(f.type) ? 'font-semibold' : ''}"
+										class="min-h-[44px] text-left hover:underline {myResponses.includes(f.type)
+											? 'font-semibold'
+											: ''}"
 										aria-pressed={myResponses.includes(f.type)}
 										aria-label="Adherir con {etiquetaVerbo(f.type)}"
-										onclick={() => void toggleResponse(f.type)}
-									>{etiquetaVerbo(f.type)}</button><span class="font-semibold">{f.count}</span>
+										onclick={() => void toggleResponse(f.type)}>{etiquetaVerbo(f.type)}</button
+									><span class="font-semibold">{f.count}</span>
 								</li>
 							{/each}
 						</ul>
@@ -363,9 +377,15 @@ let reactionCounts = $state<Record<string, number>>({});
 						<h2 class="font-display text-base font-semibold text-ink-900">Más</h2>
 						<div class="mt-2 flex flex-col gap-1">
 							{#if isMine && !post.resolved}
-								<button type="button" class="min-h-[44px] text-left text-body font-semibold text-ink-700 hover:underline" onclick={() => void resolvePost()}>{verboResolver(post.categoria)}</button>
+								<button
+									type="button"
+									class="min-h-[44px] text-left text-body font-semibold text-ink-700 hover:underline"
+									onclick={() => void resolvePost()}>{verboResolver(post.categoria)}</button
+								>
 							{:else}
-								<p class="text-body text-ink-600">Sin acciones extra: todo está en el menú «···» y en el autor.</p>
+								<p class="text-body text-ink-600">
+									Sin acciones extra: todo está en el menú «···» y en el autor.
+								</p>
 							{/if}
 						</div>
 					</section>
@@ -378,7 +398,6 @@ let reactionCounts = $state<Record<string, number>>({});
 					objectId={post.id}
 					titulo="Reportar post"
 				/>
-
 			{/if}
 		</EstadoVista>
 	{/if}
@@ -401,19 +420,39 @@ let reactionCounts = $state<Record<string, number>>({});
 		padding: 12px;
 		min-height: 320px;
 	}
-	.skel-foto, .skel-lin {
-		background: linear-gradient(90deg, var(--color-ink-200) 25%, var(--color-ink-100) 50%, var(--color-ink-200) 75%);
+	.skel-foto,
+	.skel-lin {
+		background: linear-gradient(
+			90deg,
+			var(--color-ink-200) 25%,
+			var(--color-ink-100) 50%,
+			var(--color-ink-200) 75%
+		);
 		background-size: 200% 100%;
 		animation: skel-pulso 1.2s ease-in-out infinite;
 	}
-	.skel-foto { aspect-ratio: 4 / 3; }
-	.skel-lin { height: 12px; margin-top: 8px; }
-	.skel-lin.corta { width: 70%; }
+	.skel-foto {
+		aspect-ratio: 4 / 3;
+	}
+	.skel-lin {
+		height: 12px;
+		margin-top: 8px;
+	}
+	.skel-lin.corta {
+		width: 70%;
+	}
 	@keyframes skel-pulso {
-		from { background-position: 200% 0; }
-		to { background-position: -200% 0; }
+		from {
+			background-position: 200% 0;
+		}
+		to {
+			background-position: -200% 0;
+		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.skel-foto, .skel-lin { animation: none; }
+		.skel-foto,
+		.skel-lin {
+			animation: none;
+		}
 	}
 </style>

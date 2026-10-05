@@ -1,16 +1,20 @@
 <!--
 TYPE: Functional
-ROLE: Botón discreto de reacciones con popup hacia arriba y modal completo (POST-17)
-RESPONSIBILITY: Disparador compacto, popup con 5 frecuentes + «más» y modal con la lista cerrada
-MAIN OPERATION: Abre popup/modal y delega el toggle de cada emoji al padre
+ROLE: Botón de reacciones dentro del post con press-and-hold y modal completo (POST-19)
+RESPONSIBILITY: Disparador icono-only, popup hacia arriba con 5 frecuentes + «más» y modal con la lista cerrada
+MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de cada emoji al padre
 -->
 <script lang="ts">
 	/**
 	 * @component ReactionBar
-	 * @description Selector compacto de reacciones (POST-17): un botón
-	 *              discreto con el total (o mi emoji). El popup muestra los
-	 *              5 primeros de la lista cerrada + «más»; el modal, los 10.
-	 *              Los conteos agregados y quiénes (solo autor) se conservan.
+	 * @description Selector compacto de reacciones (POST-19): vive DENTRO
+	 *              de la tarjeta PostNote abajo-izquierda. Disparador
+	 *              icono-only (Plus, o mi emoji si reaccioné) con conteo
+	 *              discreto. Click o press-and-hold (400ms, mouse y táctil)
+	 *              abre el popup hacia arriba; soltar sobre un emoji
+	 *              reacciona con ese, soltar fuera cierra. «Más» abre el
+	 *              modal con los 10. Teclado: Enter/Espacio abre, flechas
+	 *              eligen, Escape cierra. Sin sesión, el padre invita a entrar.
 	 */
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
@@ -29,28 +33,38 @@ MAIN OPERATION: Abre popup/modal y delega el toggle de cada emoji al padre
 	// la lista cerrada (frecuencia global fija, orden canónico del contrato).
 	// Si falla el conteo, se muestra 0 sin romper el botón.
 	const POPUP_EMOJIS = REACTION_EMOJIS.slice(0, 5);
+	const HOLD_MS = 400;
 	let open = $state(false);
 	let showAll = $state(false);
 	let triggerEl = $state<HTMLElement | null>(null);
-	let popupXY = $state({ x: 0, y: 0 });
+	let holdTimer = $state<ReturnType<typeof setTimeout> | null>(null);
+	let holding = $state(false);
+	let suppressClick = $state(false);
+	let suppressOptionClick = $state(false);
+	let hoverEmoji = $state<string | null>(null);
 
 	const n = (e: string): number => counts[e] ?? 0;
 	const mine = (e: string): boolean => myReacts.includes(e);
 	let total = $derived(Object.values(counts).reduce((a, b) => a + (b ?? 0), 0));
 	let myFirst = $derived(myReacts[0] ?? null);
 
+	// Propósito: abrir el popup anclado sobre el disparador (hacia arriba
+	// con CSS puro, sin medir: el fixed medido se rompe con la contención
+	// paint de content-visibility de los ancestros). Efecto: siempre arriba.
+	const openPopup = (): void => {
+		open = true;
+	};
 	// Propósito: abrir/cerrar el popup devolviendo el foco al disparador;
 	// Escape cierra sin reaccionar. Efecto: el foco queda gestionado.
 	const toggle = (): void => {
-		open = !open;
-		if (open && triggerEl) {
-			const r = triggerEl.getBoundingClientRect();
-			popupXY = { x: Math.max(8, r.left), y: Math.max(8, r.top) };
-		}
-		if (!open) triggerEl?.focus();
+		if (open) {
+			open = false;
+			triggerEl?.focus();
+		} else openPopup();
 	};
 	const closePopup = (): void => {
 		open = false;
+		hoverEmoji = null;
 	};
 	const choose = (emoji: string): void => {
 		closePopup();
@@ -68,7 +82,92 @@ MAIN OPERATION: Abre popup/modal y delega el toggle de cada emoji al padre
 			triggerEl?.focus();
 		}
 	};
+
+	// Propósito: press-and-hold (mouse y táctil): 400ms abren el popup y
+	// el deslizamiento elige; soltar fuera cierra sin reaccionar.
+	// Si el hold no llega al umbral, el click simple abre el popup.
+	// Efecto: una sola reacción o ninguna; el timer siempre se limpia.
+	const clearHold = (): void => {
+		if (holdTimer) {
+			clearTimeout(holdTimer);
+			holdTimer = null;
+		}
+	};
+	const onPressStart = (e: PointerEvent): void => {
+		if (e.pointerType === 'mouse' && e.button !== 0) return;
+		clearHold();
+		hoverEmoji = null;
+		suppressOptionClick = false;
+		holdTimer = setTimeout(() => {
+			holdTimer = null;
+			holding = true;
+			openPopup();
+		}, HOLD_MS);
+	};
+	const onPressMove = (e: PointerEvent): void => {
+		if (!holding || !open) return;
+		const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-emoji]');
+		hoverEmoji = hit?.getAttribute('data-emoji') ?? null;
+	};
+	const onPressEnd = (): void => {
+		const wasHolding = holding;
+		clearHold();
+		holding = false;
+		if (!wasHolding) return;
+		// El hold consumió el gesto: el click que sigue no alterna.
+		suppressClick = true;
+		const picked = hoverEmoji;
+		if (open && picked) {
+			// El pointerup sobre la opción dispara su click justo después:
+			// se ignora una vez para no reaccionar dos veces (toggle doble).
+			suppressOptionClick = true;
+			if (picked === 'mas') openModal();
+			else choose(picked);
+		} else closePopup();
+		triggerEl?.focus();
+	};
+	const onOptionClick = (emoji: string): void => {
+		if (suppressOptionClick) {
+			suppressOptionClick = false;
+			return;
+		}
+		choose(emoji);
+	};
+	const onMoreClick = (): void => {
+		if (suppressOptionClick) {
+			suppressOptionClick = false;
+			return;
+		}
+		openModal();
+	};
+	const onTriggerClick = (): void => {
+		if (suppressClick) {
+			suppressClick = false;
+			return;
+		}
+		toggle();
+	};
+
+	// Propósito: flechas eligen opción dentro del popup (accesibilidad).
+	// Efecto: el foco rota entre las opciones sin salir del popup.
+	const onPopupKey = (e: KeyboardEvent): void => {
+		onKey(e);
+		if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+		e.preventDefault();
+		const group = e.currentTarget;
+		if (!(group instanceof HTMLElement)) return;
+		const options = [...group.querySelectorAll('button')];
+		const at = options.indexOf(document.activeElement as HTMLButtonElement);
+		const next =
+			e.key === 'ArrowRight'
+				? (at + 1) % options.length
+				: (at - 1 + options.length) % options.length;
+		options[next]?.focus();
+	};
 </script>
+
+<!-- El deslizamiento del hold sale del botón: se escucha en la ventana. -->
+<svelte:window onpointermove={onPressMove} onpointerup={onPressEnd} />
 
 <div class="reacciones" aria-label="Reacciones con emoji">
 	<button
@@ -80,44 +179,54 @@ MAIN OPERATION: Abre popup/modal y delega el toggle de cada emoji al padre
 		aria-label={myFirst
 			? `Mi reacción ${myFirst}, ${total} en total. Elegir reacción`
 			: `Reaccionar (${total})`}
-		onclick={toggle}
+		onclick={onTriggerClick}
 		onkeydown={onKey}
+		onpointerdown={onPressStart}
+		onpointercancel={() => {
+			clearHold();
+			holding = false;
+			closePopup();
+		}}
+		oncontextmenu={(e) => {
+			e.preventDefault();
+		}}
 	>
 		{#if myFirst}
 			<span aria-hidden="true">{myFirst}</span>
 		{:else}
-			<Icon name="HandHeart" tamano={16} decorativo />
+			<Icon name="Plus" tamano={16} decorativo />
 		{/if}
 		<span class="n">{total}</span>
 	</button>
 	{#if open}
-		<!-- svelte-ignore a11y_no_static_element_interactions a11y_no_noninteractive_element_interactions a11y_click_events_have_key_events -->
-		<div class="telon" onclick={closePopup} role="presentation">
-			<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-			<div
-				class="popup"
-				role="group"
-				aria-label="Elegir reacción"
-				onkeydown={onKey}
-				tabindex="-1"
-				style="left: {popupXY.x}px; top: {popupXY.y}px;"
-			>
-				{#each POPUP_EMOJIS as emoji (emoji)}
-					<button
-						type="button"
-						class="opcion {mine(emoji) ? 'es-mia' : ''}"
-						aria-pressed={mine(emoji)}
-						aria-label={`Reaccionar con ${emoji} (${n(emoji)})`}
-						onclick={() => choose(emoji)}
-					><span aria-hidden="true">{emoji}</span><span class="n">{n(emoji)}</span></button>
-				{/each}
+		<!-- svelte-ignore a11y_no_static_element_interactions a11y_click_events_have_key_events -->
+		<div class="telon" onclick={closePopup} role="presentation"></div>
+		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+		<div
+			class="popup"
+			role="group"
+			aria-label="Elegir reacción"
+			onkeydown={onPopupKey}
+			tabindex="-1"
+		>
+			{#each POPUP_EMOJIS as emoji (emoji)}
 				<button
 					type="button"
-					class="opcion mas"
-					aria-label="Más reacciones"
-					onclick={openModal}
-				><Icon name="Plus" tamano={16} decorativo /></button>
-			</div>
+					class="opcion {mine(emoji) ? 'es-mia' : ''} {hoverEmoji === emoji ? 'apuntada' : ''}"
+					data-emoji={emoji}
+					aria-pressed={mine(emoji)}
+					aria-label={`Reaccionar con ${emoji} (${n(emoji)})`}
+					onclick={() => onOptionClick(emoji)}
+					><span aria-hidden="true">{emoji}</span><span class="n">{n(emoji)}</span></button
+				>
+			{/each}
+			<button
+				type="button"
+				class="opcion mas {hoverEmoji === 'mas' ? 'apuntada' : ''}"
+				data-emoji="mas"
+				aria-label="Más reacciones"
+				onclick={onMoreClick}><Icon name="Plus" tamano={16} decorativo /></button
+			>
 		</div>
 	{/if}
 </div>
@@ -142,7 +251,8 @@ MAIN OPERATION: Abre popup/modal y delega el toggle de cada emoji al padre
 				aria-pressed={mine(emoji)}
 				aria-label={`Reaccionar con ${emoji} (${n(emoji)})`}
 				onclick={() => choose(emoji)}
-			><span aria-hidden="true">{emoji}</span><span class="n">{n(emoji)}</span></button>
+				><span aria-hidden="true">{emoji}</span><span class="n">{n(emoji)}</span></button
+			>
 		{/each}
 	</div>
 </Modal>
@@ -165,6 +275,11 @@ MAIN OPERATION: Abre popup/modal y delega el toggle de cada emoji al padre
 		line-height: 1;
 		cursor: pointer;
 		color: var(--color-ink-800);
+		/* El hold largo no selecciona ni llama al menú táctil. */
+		user-select: none;
+		-webkit-user-select: none;
+		-webkit-touch-callout: none;
+		touch-action: none;
 	}
 	.disparador:hover {
 		background: var(--color-ink-100);
@@ -185,8 +300,10 @@ MAIN OPERATION: Abre popup/modal y delega el toggle de cada emoji al padre
 		background: transparent;
 	}
 	.popup {
-		position: fixed;
-		transform: translateY(calc(-100% - 0.4rem));
+		position: absolute;
+		bottom: calc(100% + 0.4rem);
+		left: 0;
+		z-index: var(--z-menu);
 		display: flex;
 		align-items: center;
 		gap: 0.15rem;
@@ -222,6 +339,12 @@ MAIN OPERATION: Abre popup/modal y delega el toggle de cada emoji al padre
 		opacity: 1;
 		border-color: currentColor;
 		background: var(--color-ink-100);
+	}
+	.opcion.apuntada {
+		opacity: 1;
+		background: var(--color-ink-100);
+		outline: 2px solid var(--color-ink-900);
+		outline-offset: 1px;
 	}
 	.opcion .n {
 		font-size: var(--text-micro);
