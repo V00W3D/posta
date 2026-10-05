@@ -18264,11 +18264,15 @@ tipo: pantalla
 alcance: TFI
 horas: 2
 depende_de: [DIS-15]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
+done: 2026-10-05
+cierre: "Contenedor formal único sin cinta/pin/color por propiedad; título primero, insignia secundaria; check+language OK, screenshot feed."
+commit:
+ci_verde:
 done:
 cierre:
 commit:
