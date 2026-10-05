@@ -366,7 +366,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con conversación visible 
 		</section>
 	{:else if tab === 'metricas'}
 		<section aria-label="Métricas" class="mt-1 px-1 py-2">
-			<PostMetrics comments={nComments} views={post.vistas ?? 0} reactions={rcounts} responseCounts={counts} />
+			<PostMetrics comments={nComments} views={post.vistas ?? 0} reactions={reactionCounts} responseCounts={counts} />
 		</section>
 	{:else}
 		<section aria-label="Más" class="mt-1 flex flex-col gap-1 px-1">
