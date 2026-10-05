@@ -18252,3 +18252,199 @@ Señalar una isla muestra arriba su card emergente: avatar, `@usuario`, postas p
 - [ ] **CA-ISLA-06-02** · Test: **Ver perfil** navega al perfil. (CU-ISLA-06-01)
 
 <!-- CARD-END id=ISLA-06 -->
+
+<!-- CARD-START id=UI-52 -->
+
+---
+
+id: UI-52
+titulo: "Tarjeta formal monocroma"
+epica: UI
+tipo: pantalla
+alcance: TFI
+horas: 2
+depende_de: [DIS-15]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# UI-52 — Tarjeta formal monocroma
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- Molestan los colores por propiedad y ver la categoría/propiedad primero. Una sola paleta: fondo de superficie + tinta, un solo color de acento para acciones. Se jubila la estética de "papelitos" (cinta, pin, texturas) por un contenedor formal, profesional y reconocible.
+
+## Qué es
+
+Contenedor único de post: superficie clara, borde sutil, sin color por propiedad ni cinta/pin; título primero, descripción después; la propiedad (si se muestra) como insignia secundaria abajo del título, nunca encabezando.
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-52-01** · Test de navegador: ninguna tarjeta usa color de fondo por propiedad; un solo acento en acciones.
+- [ ] **CA-UI-52-02** · Test: título primero, descripción después, sin cinta/pin/textura visible.
+
+<!-- CARD-END id=UI-52 -->
+
+<!-- CARD-START id=UI-53 -->
+
+---
+
+id: UI-53
+titulo: "Cabecera de tarjeta: autor y fecha"
+epica: UI
+tipo: componente
+alcance: TFI
+horas: 1
+depende_de: [UI-52]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# UI-53 — Cabecera de tarjeta: autor y fecha
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- Arriba a la izquierda: foto de perfil + nombre de usuario con "@". Arriba a la derecha: fecha/hora de publicación. Nada de propiedad o categoría encabezando.
+
+## Qué es
+
+Cabecera en dos extremos: izquierda autor (avatar + @usuario, clicable al perfil), derecha fecha/hora relativa + completa para lector.
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-53-01** · Test de navegador a 320/390/1366: autor arriba-izquierda con avatar y "@", fecha arriba-derecha, sin solapes.
+
+<!-- CARD-END id=UI-53 -->
+
+<!-- CARD-START id=UI-54 -->
+
+---
+
+id: UI-54
+titulo: "Responder discreto"
+epica: UI
+tipo: componente
+alcance: TFI
+horas: 1
+depende_de: [UI-52, PROP-08]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# UI-54 — Responder discreto
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- El botón "Responder" es molesto por simplemente existir: ocupa, grita y aparece hasta cuando no corresponde (post propio, ya respondido, sin sesión). Debe volverse una acción secundaria discreta dentro del nav inferior, con estados honestos (resuelto/vendido = sin responder).
+
+## Qué es
+
+Responder deja de ser botón protagonista: vive en el nav inferior como acción secundaria (icono + etiqueta), deshabilitada con motivo cuando no corresponde; los verbos por propiedad (PROP-08) se mantienen.
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-54-01** · Test: sin botón "Responder" protagonista en la tarjeta; acción secundaria en nav inferior con estado honesto (propio/ya respondido/resuelto).
+
+<!-- CARD-END id=UI-54 -->
+
+<!-- CARD-START id=POST-10 -->
+
+---
+
+id: POST-10
+titulo: "Sin páginas dedicadas de post"
+epica: POST
+tipo: cliente
+alcance: TFI
+horas: 2
+depende_de: [UI-52]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# POST-10 — Sin páginas dedicadas de post
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- Quitar las páginas dedicadas (`/postas/[id]`): ningún clic en un post lleva a una página especial. Todo pasa dentro del post expandido en el feed. La ruta vieja redirige al feed con el post expandido (compatibilidad con enlaces compartidos).
+
+## Qué es
+
+El detalle vive inline: el post se expande en su lugar (detalle, fotos, lector, estadísticas). `/postas/[id]` redirige a `/feed?post=[id]` expandido; enlaces viejos siguen funcionando.
+
+## Criterios de aceptación
+
+- [ ] **CA-POST-10-01** · Test: clic en título/foto no navega; el post se expande inline. Ruta vieja redirige al feed expandido.
+
+<!-- CARD-END id=POST-10 -->
+
+<!-- CARD-START id=POST-11 -->
+
+---
+
+id: POST-11
+titulo: "Nav inferior del post con comentarios"
+epica: POST
+tipo: cliente
+alcance: TFI
+horas: 2
+depende_de: [POST-10, UI-54]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# POST-11 — Nav inferior del post con comentarios
+
+## Enmienda 2026-10-05 (pedido del dueño + propuesta de E.)
+
+- Nav de botones en la parte inferior del post: Comentarios (inline, con caja para dejar el tuyo), Respuestas (adhesiones por verbo, discreto), Detalle (fotos, renglones, lector, estadísticas), Compartir/Guardar/Reportar. Propuesta de E.: 4 pestañas [Comentarios | Respuestas | Detalle | Más]; contador de comentarios en la pestaña; sin modal ni página.
+
+## Qué es
+
+Barra inferior expansible por post con 4 secciones inline; comentarios con hilo simple y caja de escritura (requiere sesión, si no invita a entrar).
+
+## Criterios de aceptación
+
+- [ ] **CA-POST-11-01** · Test: el nav inferior abre Comentarios inline con caja funcional; Respuestas conserva verbos por propiedad; nada navega fuera del feed.
+
+<!-- CARD-END id=POST-11 -->
