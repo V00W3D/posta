@@ -1,8 +1,8 @@
 <!--
 TYPE: Functional
-ROLE: Detalle expandido inline del feed (POST-10 + nav POST-11)
+ROLE: Detalle expandido inline del feed (POST-10 + nav POST-11, detalle en modal POST-12)
 RESPONSIBILITY: Composición del detalle de una posta dentro de su tarjeta del feed
-MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + nav de 4 pestañas (Comentarios/PostChat, Respuestas, Detalle, Más)
+MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + nav de 3 pestañas (Comentarios/PostChat, Respuestas, Más); el detalle vive en el modal del "···" de PostNote
 -->
 <script lang="ts">
 	/**
@@ -24,11 +24,9 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + nav de 4 pest
 	import PostNote from '$lib/features/posts/PostNote.svelte';
 	import { ERRORES, caida, invalidVerbFor } from '$lib/voz/messages';
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
-	import { safeFormatDate } from '$lib/utils/format';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import ResourceUnavailable from '$lib/features/errores/ResourceUnavailable.svelte';
-	import PostDetails from '$lib/features/posts/PostDetails.svelte';
 	import PostChat from '$lib/features/posts/PostChat.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts/share';
@@ -59,17 +57,17 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + nav de 4 pest
 	let reportRef = $state<{ abrir: () => void } | null>(null);
 	let reportModal = $state(false);
 	let deleting = $state(false);
-	let viewerPhoto = $state(false);
-	let viewerTrigger: HTMLElement | null = null;
 	let isMine = $derived(post ? session.esAutor(post.author_id) : false);
 	let etiquetaVerbo = $derived((t: string) => (VERB_LABELS as Record<string, string>)[t] ?? t);
-	let meetup = $derived(post ? encuentroFijadoDe(post.items ?? [], []) : null);
+	// Propósito: texto del encuentro fijado para el modal de detalle del "···" (POST-12).
+	let meetupText = $derived(post ? encuentroFijadoDe(post.items ?? [], []) : null);
 
-	// Propósito: nav inferior del post (POST-11): organiza el contenido
-	// debajo del papelito en 4 pestañas; todo inline, nada navega.
+	// Propósito: nav inferior del post (POST-11, POST-12): organiza el contenido
+	// debajo del papelito en 3 pestañas; todo inline, nada navega.
+	// El detalle vive en el modal del "···" de PostNote, no como pestaña.
 	// Sin contador vivo en Comentarios: PostChat no expone conteo y
 	// tocarlo está fuera del límite (solo routes/feed/).
-	let tab = $state<'comentarios' | 'respuestas' | 'detalle' | 'mas'>('comentarios');
+	let tab = $state<'comentarios' | 'respuestas' | 'mas'>('comentarios');
 
 	// Propósito: espejar counts/adhesiones de la posta cargada (igual que el detalle).
 	$effect(() => {
@@ -79,18 +77,6 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + nav de 4 pest
 		}
 	});
 
-	// Propósito: Esc cierra el visor y devuelve el foco al disparador.
-	$effect(() => {
-		if (!viewerPhoto) return;
-		const nodo = document.getElementById(`visor-foto-${postId}`);
-		(viewerTrigger as HTMLElement | null)?.blur?.();
-		nodo?.focus();
-		const alTecla = (e: KeyboardEvent) => {
-			if (e.key === 'Escape') closeViewer();
-		};
-		document.addEventListener('keydown', alTecla);
-		return () => document.removeEventListener('keydown', alTecla);
-	});
 
 	onMount(() => {
 		void detail.reload();
@@ -227,18 +213,6 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + nav de 4 pest
 		toast.show(ok ? 'success' : 'error', ok ? 'Enlace copiado' : 'No se pudo copiar');
 	}
 
-	// Propósito: abre el visor recordando el disparador para devolverle el foco.
-	const openViewer = (source: HTMLElement | null) => {
-		viewerTrigger = source;
-		viewerPhoto = true;
-	}
-
-	// Propósito: cierra el visor y devuelve el foco al disparador.
-	const closeViewer = () => {
-		viewerPhoto = false;
-		viewerTrigger?.focus?.();
-		viewerTrigger = null;
-	}
 </script>
 
 <section aria-label="Detalle expandido de la posta" class="detalle-inline">
@@ -269,6 +243,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + nav de 4 pest
 						myResponses={myResponses}
 						counts={counts}
 						verbLabels={etiquetaVerbo}
+						meetupText={meetupText}
 						onRespond={(t) => void toggleResponse(t)}
 						onMore={masVerbos}
 						onSave={() => void savePost()}
@@ -282,7 +257,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + nav de 4 pest
 				</article>
 
 				<div aria-label="Secciones del post" class="mt-4 flex w-full border-b border-ink-200" role="tablist">
-					{#each [{ id: 'comentarios', label: 'Comentarios' }, { id: 'respuestas', label: 'Respuestas' }, { id: 'detalle', label: 'Detalle' }, { id: 'mas', label: 'Más' }] as t}
+					{#each [{ id: 'comentarios', label: 'Comentarios' }, { id: 'respuestas', label: 'Respuestas' }, { id: 'mas', label: 'Más' }] as t}
 						<button
 							type="button"
 							role="tab"
@@ -322,36 +297,6 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + nav de 4 pest
 				</div>
 				{/if}
 
-				{#if tab === 'detalle'}
-				<div class="mt-4 flex w-full flex-col gap-4" role="tabpanel" aria-label="Detalle">
-					{#if post.foto}
-						<button
-							type="button"
-							class="block w-full"
-							aria-label="Ampliar foto de la posta"
-							onclick={(e) => openViewer(e.currentTarget)}
-						>
-							<img src={post.foto} alt="Foto de {post.titulo}" class="aspect-[4/3] w-full object-cover" loading="lazy" />
-						</button>
-					{/if}
-					<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Renglones">
-						<PostDetails items={post.items ?? []} />
-					</section>
-					{#if meetup}
-						<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Encuentro fijado">
-							<h2 class="font-display text-base font-semibold text-ink-900">Encuentro fijado</h2>
-							<p class="mt-1 text-body text-ink-700">{meetup}</p>
-						</section>
-					{/if}
-					<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Datos de publicación">
-						<h2 class="font-display text-base font-semibold text-ink-900">Datos</h2>
-						<p class="mt-1 text-body text-ink-700">
-							Publicada {safeFormatDate(post.created_at)}{typeof post.vistas === 'number' ? ` · ${post.vistas} vistas` : ''}{post.expires_at ? ` · Vence ${safeFormatDate(post.expires_at)}` : ''}
-						</p>
-						{#if post.resolved}<p class="mt-1 text-body font-semibold text-ink-900" role="status">{verboResolver(post.categoria)}</p>{/if}
-					</section>
-				</div>
-				{/if}
 
 				{#if tab === 'mas'}
 				<div class="mt-4 flex w-full flex-col gap-4" aria-label="Más acciones" role="tabpanel">
@@ -376,19 +321,6 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + nav de 4 pest
 					titulo="Reportar post"
 				/>
 
-				{#if viewerPhoto && post.foto}
-					<div
-						id="visor-foto-{postId}"
-						class="fixed inset-0 z-hoja flex items-center justify-center bg-black/90 p-4"
-						role="dialog"
-						aria-modal="true"
-						aria-label="Foto de {post.titulo}"
-						tabindex="-1"
-					>
-						<img src={post.foto} alt="Foto de {post.titulo}" class="max-h-full max-w-full object-contain" />
-						<Button variant="secondary" size="sm" onclick={closeViewer}>Cerrar (Esc)</Button>
-					</div>
-				{/if}
 			{/if}
 		</EstadoVista>
 	{/if}

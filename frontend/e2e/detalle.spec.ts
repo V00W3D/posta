@@ -18,7 +18,7 @@ test('detalle inline POST-10', async ({ page }) => {
 	// POST-10: /postas/:id redirige a /feed?post=:id …
 	await openAt(page, { name: 'desk', width: 1366, height: 768 }, '/postas/33333333-3333-7333-8333-333333333333');
 	await page.waitForURL('**/feed?post=33333333-3333-7333-8333-333333333333', { timeout: 10_000 });
-	// … y el detalle vive inline en la tarjeta: Estadísticas en Respuestas + Autor en Más.
+	// … y el detalle vive inline en la tarjeta: Estadísticas en Respuestas + autor en su menú (UI-55).
 	await page.waitForTimeout(2500);
 	expect(await page.getByRole('navigation', { name: /migas/i }).count()).toBe(0);
 	expect(await page.getByText('Parecidas').count()).toBe(0);
@@ -28,7 +28,7 @@ test('detalle inline POST-10', async ({ page }) => {
 	await expect(page.getByLabel('Detalle expandido de la posta')).toBeVisible();
 	await page.getByRole('tab', { name: 'Respuestas' }).click();
 	await expect(page.getByRole('heading', { name: 'Estadísticas' })).toBeVisible();
-	await page.getByRole('tab', { name: 'Más' }).click();
-	await expect(page.getByRole('heading', { name: 'Autor' })).toBeVisible();
+	await page.getByRole('button', { name: /Acciones de / }).first().click();
+	await expect(page.getByRole('menuitem', { name: 'Ver perfil' }).first()).toBeVisible();
 	await page.screenshot({ path: '/tmp/opencode/verifica/post10-redirect-inline.png', fullPage: false });
 });

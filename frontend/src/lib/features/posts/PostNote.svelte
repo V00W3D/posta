@@ -2,7 +2,7 @@
 TYPE: Functional
 ROLE: Tarjeta formal única de posta en feed, guardados, perfil, grupo y detalle
 RESPONSIBILITY: Tarjeta monocroma con cabecera formal autor-fecha e iconos por propiedad en cabecera
-MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto compacta y acciones
+MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto compacta y acciones; el "···" abre el modal de detalle (foto, renglones, lector, datos)
 -->
 <script lang="ts">
 	/**
@@ -17,6 +17,9 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	 */
 
 	import PostPaper from '$lib/features/posts/PostPaper.svelte';
+	import PostDetails from '$lib/features/posts/PostDetails.svelte';
+	import Modal from '$lib/design-system/primitives/Modal.svelte';
+	import { safeFormatDate } from '$lib/utils/format';
 	import { propertyOfPost, propertyLabel } from '$lib/features/posts/note-palette';
 	import { keyDetailOf, rowsOf } from '$lib/features/posts/post-note';
 	import { verbsForPost } from '$lib/domain/post';
@@ -48,6 +51,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		verbLabels?: (t: string) => string;
 		rows?: Row[];
 		keyDetail?: { kind: string; text: string } | null;
+		meetupText?: string | null;
 		onRespond?: (tipo: string) => void;
 		onMore?: () => void;
 		onSave?: () => void;
@@ -73,6 +77,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		verbLabels = (t: string) => t,
 		rows = [],
 		keyDetail = null,
+		meetupText = null,
 		onRespond,
 		onMore,
 		onSave,
@@ -142,6 +147,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	}
 	let itemsMenu: ItemMenu[] = $derived(
 		([
+			{ label: 'Ver detalle', icon: 'Eye' as const, action: () => { detalleAbierto = true; } },
 			onSave ? { label: saved ? 'Quitar de guardados' : 'Guardar', icon: 'Bookmark' as const, action: () => onSave?.() } : null,
 			{ label: 'Copiar enlace', icon: 'Link2' as const, action: () => void copiarEnlace() },
 			onShare ? { label: 'Compartir', icon: 'Share2' as const, action: () => onShare?.() } : null,
@@ -170,6 +176,10 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	// imagen-rota compacto en vez de un hueco gigante.
 	// Si falla, queda el recuadro con icono y la tarjeta no se rompe.
 	let brokenLocal = $state(false);
+	// Propósito: modal de detalle (POST-12): el contenido que antes vivía en
+	// la pestaña Detalle (foto, renglones, lector, datos) se abre desde el
+	// "···" sin navegar. Si falla, el modal cierra sin romper la tarjeta.
+	let detalleAbierto = $state(false);
 	$effect(() => {
 		void post.foto;
 		brokenLocal = false;
@@ -300,6 +310,27 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 			{/if}
 		</article>
 	</PostPaper>
+	<Modal bind:open={detalleAbierto} title={post.titulo}>
+		<div class="flex flex-col gap-4" aria-label="Detalle de la posta">
+			{#if post.foto && !photoFailed}
+				<img src={post.foto} alt="Foto de {post.titulo}" class="aspect-[4/3] w-full object-cover" loading="lazy" />
+			{/if}
+			<PostDetails items={post.items ?? []} />
+			{#if meetupText}
+				<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Encuentro fijado">
+					<h2 class="font-display text-base font-semibold text-ink-900">Encuentro fijado</h2>
+					<p class="mt-1 text-body text-ink-700">{meetupText}</p>
+				</section>
+			{/if}
+			<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Datos de publicación">
+				<h2 class="font-display text-base font-semibold text-ink-900">Datos</h2>
+				<p class="mt-1 text-body text-ink-700">
+					Publicada {safeFormatDate(post.created_at)}{typeof post.vistas === 'number' ? ` · ${post.vistas} vistas` : ''}{post.expires_at ? ` · Vence ${safeFormatDate(post.expires_at)}` : ''}
+				</p>
+				{#if post.resolved}<p class="mt-1 text-body font-semibold text-ink-900" role="status">{verboResolver(post.categoria)}</p>{/if}
+			</section>
+		</div>
+	</Modal>
 {/if}
 
 <style>
