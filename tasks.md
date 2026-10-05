@@ -19485,11 +19485,15 @@ tipo: cliente
 alcance: TFI
 horas: 3
 depende_de: [POST-20]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
 doing: 2026-10-05
+done: 2026-10-05
+cierre: "Métricas reales (comentarios/reacciones/vistos/adhesiones) con columnas/filas/torta en SVG propio; qué/cómo seleccionables; e2e + screenshots."
+commit:
+ci_verde:
 done:
 cierre:
 commit:
