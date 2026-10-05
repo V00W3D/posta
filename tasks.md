@@ -18477,11 +18477,11 @@ tipo: servidor
 alcance: TFI
 horas: 0.5
 depende_de: [PROP-01]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:
@@ -18914,3 +18914,120 @@ Prototipo FUERA del repo: Laya local juzgando comentarios reales en español (in
 - [ ] **CA-IA-03-01** · Informe con latencia medida + 10 comentarios juzgados y propuesta de endpoint propio.
 
 <!-- CARD-END id=IA-03 -->
+
+<!-- CARD-START id=PROMO-10 -->
+
+---
+
+id: PROMO-10
+titulo: "Quitar video promocional"
+epica: PROMO
+tipo: cliente
+alcance: TFI
+horas: 0.5
+depende_de: []
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# PROMO-10 — Quitar video promocional
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- Fuera el video promocional (landing y donde más viva). Sin placeholders rotos ni links muertos.
+
+## Qué es
+
+Quitar reproductor, archivo/asset y referencias; la landing queda sin video.
+
+## Criterios de aceptación
+
+- [ ] **CA-PROMO-10-01** · Test: 0 referencias al video en la app; landing sin huecos ni errores.
+
+<!-- CARD-END id=PROMO-10 -->
+
+<!-- CARD-START id=INFRA-23 -->
+
+---
+
+id: INFRA-23
+titulo: "Quitar workspace shared"
+epica: INFRA
+tipo: servidor
+alcance: TFI
+horas: 2
+depende_de: []
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# INFRA-23 — Quitar workspace shared
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- No más workspace `shared` (`posta-shared`). Decidir destino de cada export que usan backend y frontend (ver lista en informe previo a demoler) y eliminar el workspace, sus imports y su config. PROP-10 queda absorbido: el tope 3→4 se resuelve en la nueva ubicación.
+
+## Qué es
+
+Inventario de consumidores → reubicar (backend como fuente o duplicación justificada mínimo) → borrar workspace → CI verde.
+
+## Criterios de aceptación
+
+- [ ] **CA-INFRA-23-01** · Test: 0 imports a `posta-shared`, workspace borrado, CI verde, 201 con 4 propiedades.
+
+<!-- CARD-END id=INFRA-23 -->
+
+<!-- CARD-START id=INFRA-24 -->
+
+---
+
+id: INFRA-24
+titulo: "Tests en milisegundos"
+epica: INFRA
+tipo: servidor
+alcance: TFI
+horas: 2
+depende_de: []
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# INFRA-24 — Tests en milisegundos
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- La base de test está casi sin datos: si algo tarda +1s, algo está mal en el código. Medir dónde va el tiempo (conexión, migraciones, waits fijos, polling) y dejarlo en milisegundos.
+
+## Qué es
+
+Perfilar backend `bun test` + e2e críticos, eliminar esperas fijas y cuellos, presupuestar cada suite.
+
+## Criterios de aceptación
+
+- [ ] **CA-INFRA-24-01** · Test: tiempos medidos antes/después; suites unitarias en ms, e2e sin waits fijos evitables.
+
+<!-- CARD-END id=INFRA-24 -->
