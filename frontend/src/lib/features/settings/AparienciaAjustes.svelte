@@ -7,7 +7,7 @@
 	import { browser } from '$app/environment';
 	import Switch from '$lib/design-system/primitives/Switch.svelte';
 	import { session } from '$lib/stores/session.svelte';
-	import { worldApi } from '$lib/features/world/api';
+	import { worldApi } from '$lib/features/world';
 	import {
 		APPEARANCE_DEFAULT,
 		APPEARANCE_KEYS,

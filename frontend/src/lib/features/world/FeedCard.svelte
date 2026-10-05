@@ -20,8 +20,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	import { worldApi } from '$lib/features/world/api';
 	import type { Post } from '$lib/domain/post';
 	import { PostNote, ReportModal as ReportarModal } from '$lib/features/posts';
-	import ReactionBar from '$lib/features/posts/ReactionBar.svelte';
-	import SeenViewers from '$lib/features/posts/SeenViewers.svelte';
+	import { ReactionBar, SeenViewers } from '$lib/features/posts';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 
 	type Props = {
