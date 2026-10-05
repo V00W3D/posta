@@ -17,7 +17,9 @@ export const RESPONSE_TYPES = [
 	'recomendar',
 	'ofrecer',
 	'interesa',
-	'preguntar'
+	'preguntar',
+	'a_favor',
+	'en_contra'
 ] as const;
 
 /** Verbo de adhesión a una posta (sin like genérico). */
@@ -25,19 +27,21 @@ export type ResponseType = (typeof RESPONSE_TYPES)[number];
 
 /** Etiqueta en español de cada verbo (botón de adhesión). */
 export const VERB_LABELS: Record<ResponseType, string> = {
-	me_sumo: 'Me sumo',
-	voy: 'Voy',
-	confirmo: 'Confirmar',
-	ya_paso: 'Ya pasó',
-	puedo_ayudar: 'Puedo ayudar',
-	difundir: 'Difundir',
-	lo_vi: 'Lo vi',
-	lo_tengo: 'Lo tengo',
-	pedir_turno: 'Pedir turno',
-	recomendar: 'Recomendar',
-	ofrecer: 'Ofrecer',
-	interesa: 'Me interesa',
-	preguntar: 'Preguntar'
+	'me_sumo': 'Me sumo',
+	'voy': 'Voy',
+	'confirmo': 'Confirmar',
+	'ya_paso': 'Ya pasó',
+	'puedo_ayudar': 'Puedo ayudar',
+	'difundir': 'Difundir',
+	'lo_vi': 'Lo vi',
+	'lo_tengo': 'Lo tengo',
+	'pedir_turno': 'Pedir turno',
+	'recomendar': 'Recomendar',
+	'ofrecer': 'Ofrecer',
+	'interesa': 'Me interesa',
+	'preguntar': 'Preguntar',
+	'a_favor': 'A favor',
+	'en_contra': 'En contra'
 };
 
 /** Tabla única categoría → verbos. Backend y frontend la usan; nadie la duplica. */
@@ -84,15 +88,6 @@ export type Propiedad = (typeof PROPIEDADES)[number];
 export const isPropiedad = (t: unknown): t is Propiedad => {
 	return typeof t === 'string' && (PROPIEDADES as readonly string[]).includes(t);
 }
-
-/** Verbos nuevos solo de `dialogo` (posturas, no puntaje). */
-export const VERBOS_DIALOGO = ['a_favor', 'en_contra'] as const;
-
-/** Etiqueta en español de los verbos de diálogo. */
-export const VERB_LABELS_DIALOGO: Record<string, string> = {
-	a_favor: 'A favor',
-	en_contra: 'En contra'
-};
 
 /** Tabla única propiedad → verbos. Backend y frontend la usan; nadie la duplica. */
 export const VERBS_BY_PROPERTY: Record<string, readonly string[]> = {
