@@ -18516,11 +18516,15 @@ tipo: componente
 alcance: TFI
 horas: 1
 depende_de: [POST-11]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
 doing: 2026-10-05
+done: 2026-10-05
+cierre: "Menú de autor (perfil+silenciar); Más solo con lo exclusivo; e2e ui55 + screenshot."
+commit:
+ci_verde:
 done:
 cierre:
 commit:
@@ -18633,11 +18637,11 @@ tipo: cliente
 alcance: TFI
 horas: 1
 depende_de: [POST-11]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:
