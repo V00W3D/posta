@@ -18294,6 +18294,7 @@ Contenedor único de post: superficie clara, borde sutil, sin color por propieda
 
 - [ ] **CA-UI-52-01** · Test de navegador: ninguna tarjeta usa color de fondo por propiedad; un solo acento en acciones.
 - [ ] **CA-UI-52-02** · Test: título primero, descripción después, sin cinta/pin/textura visible.
+- [ ] **CA-UI-52-03** · Test de navegador (e2e ui52-iconos): la tarjeta muestra una fila de iconos puros (uno por propiedad, sin letras visibles, con nombre accesible); leyenda al pie del feed.
 
 <!-- CARD-END id=UI-52 -->
 
@@ -18452,3 +18453,42 @@ Barra inferior expansible por post con 4 secciones inline; comentarios con hilo 
 - [ ] **CA-POST-11-01** · Test: el nav inferior abre Comentarios inline con caja funcional; Respuestas conserva verbos por propiedad; nada navega fuera del feed.
 
 <!-- CARD-END id=POST-11 -->
+
+<!-- CARD-START id=PROP-10 -->
+
+---
+
+id: PROP-10
+titulo: "Propiedades hasta 4 por post"
+epica: PROP
+tipo: servidor
+alcance: TFI
+horas: 0.5
+depende_de: [PROP-01]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# PROP-10 — Propiedades hasta 4 por post
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- Un post puede llevar TODAS las propiedades si la persona quiere. El CHECK `postas_propiedades_check` (migración 0033) topa en 3 y rechaza 4 (medido en e2e: viola la restricción con `{mercado,ayuda,aviso,dialogo}`).
+
+## Qué es
+
+Migración que ensancha el CHECK a 1–4 + ajuste de validación Valibot si topa en 3.
+
+## Criterios de aceptación
+
+- [ ] **CA-PROP-10-01** · Test: crear post con las 4 propiedades devuelve 201 y el feed muestra 4 iconos.
+
+<!-- CARD-END id=PROP-10 -->
