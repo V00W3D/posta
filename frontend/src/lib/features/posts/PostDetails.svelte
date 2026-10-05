@@ -15,6 +15,9 @@
 
 	let { items }: Props = $props();
 
+	// Propósito: foto caída del detalle muestra recuadro compacto, no hueco.
+	let rotas = $state<Record<number, boolean>>({});
+
 	const texto = (v: unknown): string => {
 		return typeof v === 'string' ? v : '';
 	}
@@ -34,9 +37,9 @@
 					{@const esPrecio = item.data['key'] === 'precio'}
 					{@const pm = esPrecio ? precioMoneda(items) : null}
 					{@const key = texto(item.data['key'])}
-					<div class="flex items-baseline justify-between gap-4 py-2">
-						<dt class="text-caption text-ink-600">{item.label || key}</dt>
-						<dd class="text-right text-body text-ink-900">
+					<div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
+						<dt class="min-w-0 wrap-break-word text-caption text-ink-600">{item.label || key}</dt>
+						<dd class="min-w-0 wrap-break-word text-right text-body text-ink-900 {esPrecio ? 'whitespace-nowrap tabular-nums' : ''}">
 							{pm ? formatearPrecio(pm.precio, pm.moneda) : texto(item.data['value'])}
 						</dd>
 					</div>
@@ -46,21 +49,28 @@
 						<div class="py-2">
 							<dt class="text-caption text-ink-600">{item.label}</dt>
 							<dd class="mt-1">
-								<img
-									{src}
-									alt={item.label}
-									loading="lazy"
-									class="aspect-video w-full border border-ink-200 object-cover"
-								/>
+								{#if !rotas[item.position]}
+									<img
+										{src}
+										alt={item.label}
+										loading="lazy"
+										class="aspect-[4/3] w-full max-w-md border border-ink-200 bg-ink-100 object-cover"
+										onerror={() => { rotas = { ...rotas, [item.position]: true }; }}
+									/>
+								{:else}
+									<span role="img" aria-label={`La imagen «${item.label}» no cargó`} class="flex aspect-[4/3] w-full max-w-md items-center justify-center border border-ink-200 bg-ink-100 text-caption text-ink-600">
+										Imagen no disponible
+									</span>
+								{/if}
 							</dd>
 						</div>
 					{/if}
 				{:else if item.kind === 'url'}
 					{@const href = safeUrl(item.data['url'])}
 					{#if href}
-						<div class="flex items-baseline justify-between gap-4 py-2">
-							<dt class="text-caption text-ink-600">{item.label}</dt>
-							<dd class="text-right text-body">
+						<div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
+							<dt class="min-w-0 wrap-break-word text-caption text-ink-600">{item.label}</dt>
+							<dd class="min-w-0 wrap-break-word text-right text-body">
 								<a
 									{href}
 									target="_blank"
@@ -71,9 +81,9 @@
 						</div>
 					{/if}
 				{:else if item.kind === 'date'}
-					<div class="flex items-baseline justify-between gap-4 py-2">
-						<dt class="text-caption text-ink-600">{item.label}</dt>
-						<dd class="text-right text-body text-ink-900">
+					<div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
+						<dt class="min-w-0 wrap-break-word text-caption text-ink-600">{item.label}</dt>
+						<dd class="min-w-0 wrap-break-word text-right text-body text-ink-900">
 							{safeFormatDate(texto(item.data['start']), 'es-AR', 'a convenir')}
 						</dd>
 					</div>

@@ -17740,11 +17740,11 @@ tipo: pantalla
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-15]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:
@@ -17820,16 +17820,15 @@ tipo: cliente
 alcance: TFI
 horas: 1
 depende_de: [PROP-01, PROP-05]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
 doing: 2026-10-05
-done:
-cierre:
+done: 2026-10-05
+cierre: "Menú y Estadísticas por propiedad (diálogo: A favor/En contra/Preguntar en navegador). check+language OK."
 commit:
 ci_verde:
-no_verificado:
 ---
 
 # PROP-08 — Verbos de respuesta por propiedad

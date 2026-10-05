@@ -135,6 +135,16 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	const parar = (e: Event): void => {
 		e.stopPropagation();
 	}
+
+	// Propósito: si la foto cae (404/error), se muestra el recuadro
+	// imagen-rota compacto en vez de un hueco gigante.
+	// Si falla, queda el recuadro con icono y la tarjeta no se rompe.
+	let brokenLocal = $state(false);
+	$effect(() => {
+		void post.foto;
+		brokenLocal = false;
+	});
+	let photoFailed = $derived(imageError || brokenLocal);
 </script>
 
 {#if post.visibilidad === 'privada' && !isMine}
@@ -177,7 +187,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 			</div>
 			<!-- CI foto 4:3 (mini 40×40) + CC texto + CD dato key. -->
 			<div class="fila-centro">
-				{#if post.foto && !imageError}
+				{#if post.foto && !photoFailed}
 					<img
 						class="ci-foto"
 						src={post.foto}
@@ -185,8 +195,9 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 						loading="lazy"
 						width={size === 'mini' ? 40 : 400}
 						height={size === 'mini' ? 40 : 300}
+						onerror={() => { brokenLocal = true; }}
 					/>
-				{:else if post.foto && imageError}
+				{:else if post.foto && photoFailed}
 					<div class="ci-foto-error" role="img" aria-label={`La imagen de «${post.titulo}» no cargó`}><Icon name="ImageOff" tamano={24} /></div>
 				{/if}
 				<div class="cc-texto">
@@ -249,6 +260,8 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		flex-direction: column;
 		gap: 0.5rem;
 		padding: 0.75rem 0.9rem 0.85rem;
+		min-width: 0;
+		overflow: hidden;
 		box-shadow: var(--shadow-sm);
 		transition:
 			translate var(--duration-base) var(--ease-out),
@@ -325,14 +338,17 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	}
 	.fila-centro {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 0.6rem;
 		align-items: flex-start;
+		min-width: 0;
 	}
 	.ci-foto {
-		width: 100%;
+		width: 112px;
+		flex: none;
 		aspect-ratio: 4 / 3;
 		object-fit: cover;
-		background: var(--color-ink-200);
+		background: var(--color-ink-100);
 	}
 	[data-size='mini'] .ci-foto {
 		width: 40px;
@@ -348,9 +364,10 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 100%;
+		width: 112px;
+		flex: none;
 		aspect-ratio: 4 / 3;
-		background: var(--color-ink-200);
+		background: var(--color-ink-100);
 		font-size: var(--text-display); /* peldaño display (DIS-02) */
 	}
 	.cc-texto {
@@ -377,6 +394,10 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	[data-size='completo'] .cc-cuerpo {
 		display: block;
 	}
+	.cc-renglon {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
 	.cc-etiqueta {
 		font-size: var(--font-caption);
 		color: var(--color-ink-600);
@@ -395,6 +416,18 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		font-weight: 800;
 		text-align: right;
 		white-space: nowrap;
+	}
+	/* Fila del dato clave: vive dentro de la tarjeta, no se sale ni se
+	 * superpone; si no cabe pasa a su propia línea (flex-wrap del padre). */
+	.cd-clave {
+		flex: 1 1 auto;
+		min-width: 0;
+		margin: 0;
+		font-weight: 800;
+		text-align: right;
+		white-space: nowrap;
+		overflow-wrap: normal;
+		font-variant-numeric: tabular-nums;
 	}
 	.cd-key[data-kind='fecha'] {
 		border: 1px solid currentColor;
