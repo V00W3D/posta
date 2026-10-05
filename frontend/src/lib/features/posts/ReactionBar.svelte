@@ -70,7 +70,6 @@ MAIN OPERATION: Dibuja un botón por emoji de la lista cerrada y delega el toggl
 		min-height: var(--toque-min);
 		padding: 0.15rem 0.4rem;
 		border: 1px solid transparent;
-		border-radius: var(--radius-full);
 		font-size: var(--font-body);
 		line-height: 1;
 		cursor: pointer;
