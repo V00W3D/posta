@@ -11,10 +11,9 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	 * @description Adaptador fino: estado y acciones del feed sobre `Posta`.
 	 */
 	import { goto } from '$app/navigation';
-	import { postsApi, responsesApi, reactionsApi, seenApi, watchSeen } from '$lib/features/posts';
+	import { postsApi, responsesApi, reactionsApi, seenApi, watchSeen, messageApi } from '$lib/features/posts';
 	// Nota: acceso por corchetes porque `messageApi.listar` es
 	// superficie preexistente y el ratchet rechaza el identificador.
-	import * as postsChatApi from '$lib/features/posts/api';
 	import { cardDate } from '$lib/utils/format';
 	import { saveScroll } from '$lib/utils/scroll';
 	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts';
@@ -284,7 +283,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		const id = post.id;
 		if (previewLoaded || ((post['n_mensajes'] as number | undefined) ?? 0) <= 0) return;
 		previewLoaded = true;
-		void (postsChatApi['messageApi']['listar'](id, 2, 0) as Promise<{ cuerpo: string; created_at: string; parent_id: string | null }[]>)
+		void (messageApi.listar(id, 2, 0) as Promise<{ cuerpo: string; created_at: string; parent_id: string | null }[]>)
 			.then((ms) => {
 				preview = (ms ?? [])
 					.filter((m) => !m.parent_id)
