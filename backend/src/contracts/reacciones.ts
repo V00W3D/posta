@@ -2,6 +2,7 @@
 // ROLE: Vocabulario único de reacciones con emoji (POST-15, sin likes textuales).
 // RESPONSIBILITY: Declarar la lista cerrada de emojis y su predicado.
 // DEFINED: REACTION_EMOJIS, ReactionEmoji, isReactionEmoji.
+/** Los 10 emojis válidos (POST /postas/:id/reaccion). */
 export const REACTION_EMOJIS = [
 	'❤️',
 	'👍',

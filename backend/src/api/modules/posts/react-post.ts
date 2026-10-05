@@ -12,12 +12,7 @@ import { activePostById, react } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
-/**
- * The contract removes all doubt: session write, emoji must be in the
- * closed list (anything else is 400), idempotent (201 new, 200 already
- * reacted), blocked authors hide as 404. No migration: reuses
- * posta_interacciones as `reaccion:<emoji>`, unique per (post, user, emoji).
- */
+/** Contrato: escritura con sesión, emoji de lista cerrada (resto 400), idempotente 201/200. */
 export const ReactPostContract = {
 	path: '/postas/:id/reaccion',
 	method: 'POST',

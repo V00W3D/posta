@@ -10,11 +10,7 @@ import { postDetailById, reactCounts, mineReacts, reactorsOf } from './common.ts
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
 
-/**
- * The contract removes all doubt: counts are public (no session needed),
- * `my_reactions` only with session, `reactors` only for the post author
- * (anyone else gets 403), missing posts are 404 without oracle.
- */
+/** Contrato: conteos públicos, `my_reactions` con sesión, `reactors` solo autor (resto 403). */
 export const ListReactionsContract = {
 	path: '/postas/:id/reacciones',
 	method: 'GET',

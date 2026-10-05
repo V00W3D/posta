@@ -309,13 +309,7 @@ export const mineResponds = async (
 // posta_interacciones con tipo `reaccion:<emoji>` (sin migración: la tabla ya
 // lo contempla desde FUND-08). La lista cerrada vive en contracts/reacciones.
 
-/**
- * Reacciona idempotente: si ya está devuelve false (200), si no true (201).
- * @param userId Usuario.
- * @param postId Posta.
- * @param emoji Emoji de la lista cerrada.
- * @returns True si se creó, false si ya existía.
- */
+/** Reacciona idempotente: true si se creó (201), false si ya estaba (200). */
 export const react = async (
 	userId: string,
 	postId: string,
@@ -324,12 +318,7 @@ export const react = async (
 	return interact(postId, userId, `reaccion:${emoji}`);
 }
 
-/**
- * Quita la reacción (idempotente).
- * @param userId Usuario.
- * @param postId Posta.
- * @param emoji Emoji.
- */
+/** Quita la reacción (idempotente). */
 export const unreact = async (
 	userId: string,
 	postId: string,
@@ -338,11 +327,7 @@ export const unreact = async (
 	await uninteract(postId, userId, `reaccion:${emoji}`);
 }
 
-/**
- * Conteos de reacciones por lote con emojis pelados (sin prefijo), públicos.
- * @param ids Ids de postas.
- * @returns Mapa postaId → emoji → conteo.
- */
+/** Conteos de reacciones por lote, públicos. */
 export const reactCounts = async (ids: string[]): Promise<Record<string, Record<string, number>>> => {
 	const rawCounts = await countsOf(ids);
 	const out: Record<string, Record<string, number>> = {};
@@ -355,12 +340,7 @@ export const reactCounts = async (ids: string[]): Promise<Record<string, Record<
 	return out;
 }
 
-/**
- * Reacciones propias por lote con emojis pelados.
- * @param userId Usuario.
- * @param ids Ids de postas.
- * @returns Mapa postaId → emojis propios.
- */
+/** Reacciones propias por lote. */
 export const mineReacts = async (
 	userId: string,
 	ids: string[]
@@ -376,12 +356,7 @@ export const mineReacts = async (
 	return out;
 }
 
-/**
- * Quién reaccionó: lista por emoji con username (solo para el autor; el
- * endpoint exige autoría y da 403 al resto).
- * @param postId Posta.
- * @returns Mapa emoji → usernames.
- */
+/** Quién reaccionó por emoji (solo para el autor; el resto recibe 403). */
 export const reactorsOf = async (postId: string): Promise<Record<string, string[]>> => {
 	const out: Record<string, string[]> = {};
 	const rows = await orm()
