@@ -21,6 +21,9 @@ import { DeleteMessageContract, deleteMessage } from './modules/posts/delete-mes
 import { SetMeetupContract, setMeetup } from './modules/posts/set-meetup.ts';
 import { JoinPostContract, joinPost } from './modules/posts/join-post.ts';
 import { LeaveJoinContract, leaveJoin } from './modules/posts/leave-join.ts';
+import { ReactPostContract, reactPost } from './modules/posts/react-post.ts';
+import { UnreactPostContract, unreactPost } from './modules/posts/unreact-post.ts';
+import { ListReactionsContract, listReactions } from './modules/posts/list-reactions.ts';
 import { SavePostContract, savePost } from './modules/posts/save-post.ts';
 import { UnsavePostContract, unsavePost } from './modules/posts/unsave-post.ts';
 import { ListSavedContract, listSaved } from './modules/posts/list-saved.ts';
@@ -185,6 +188,9 @@ export const apiRoutes: Array<{ contract: Contract; app: Hono }> = [
 	{ contract: SetMeetupContract, app: setMeetup },
 	{ contract: JoinPostContract, app: joinPost },
 	{ contract: LeaveJoinContract, app: leaveJoin },
+	{ contract: ReactPostContract, app: reactPost },
+	{ contract: UnreactPostContract, app: unreactPost },
+	{ contract: ListReactionsContract, app: listReactions },
 	{ contract: SavePostContract, app: savePost },
 	{ contract: UnsavePostContract, app: unsavePost },
 	{ contract: ListSavedContract, app: listSaved },

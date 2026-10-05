@@ -263,6 +263,10 @@ export type Post = {
 	adhesiones?: Record<string, number>;
 	/** Tipos adheridos por mí (vacío sin sesión). */
 	mis_adhesiones?: string[];
+	/** Conteos por emoji de reacción (públicos). */
+	reacciones?: Record<string, number>;
+	/** Emojis reaccionados por mí (vacío sin sesión). */
+	my_reactions?: string[];
 	/** Tipo de cuenta del autor (feed y perfil la traen). */
 	tipo_cuenta?: 'persona' | 'empresa' | string | null;
 };

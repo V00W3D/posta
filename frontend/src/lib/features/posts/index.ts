@@ -4,6 +4,6 @@
 // DEFINED: TINTA_BASE, postsApi, responsesApi, share, PostNote, ReportModal.
 export { TINTA_BASE } from './note-palette';
 export { shareUrl, copiarAlPortapapeles } from './share';
-export { postsApi, responsesApi } from './api';
+export { postsApi, responsesApi, reactionsApi } from './api';
 export { default as PostNote } from './PostNote.svelte';
 export { default as ReportModal } from './ReportModal.svelte';

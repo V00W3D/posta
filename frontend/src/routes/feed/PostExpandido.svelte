@@ -15,13 +15,14 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + región de co
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { createResource } from '$lib/core/async.svelte';
-	import { postsApi, responsesApi } from '$lib/features/posts/api';
+	import { postsApi, responsesApi, reactionsApi } from '$lib/features/posts/api';
 	import { VERB_LABELS, verboResolver, verbsOf, verbsForPost } from '$lib/domain/post';
 	import { responseRows, buildResponsePayload, loginRedirect } from '$lib/features/posts/detail';
 	import { encuentroFijadoDe } from '$lib/features/posts/conversation';
 	import { isCategoryVerb } from '$lib/domain/post';
 	import { session } from '$lib/stores/session.svelte';
 	import PostNote from '$lib/features/posts/PostNote.svelte';
+	import ReactionBar from '$lib/features/posts/ReactionBar.svelte';
 	import { ERRORES, caida, invalidVerbFor } from '$lib/voz/messages';
 	import ReportarModal from '$lib/features/posts/ReportModal.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -54,6 +55,9 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + región de co
 
 	let counts = $state<Record<string, number>>({});
 	let myResponses = $state<string[]>([]);
+let reactionCounts = $state<Record<string, number>>({});
+	let reactionMine = $state<string[]>([]);
+	let reactors = $state<Record<string, string[]> | null>(null);
 	let reportRef = $state<{ abrir: () => void } | null>(null);
 	let reportModal = $state(false);
 	let deleting = $state(false);
@@ -73,7 +77,9 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + región de co
 	$effect(() => {
 		if (post) {
 			counts = { ...post.adhesiones };
-			myResponses = [...(post.mis_adhesiones ?? [])];
+			myResponses = [...(post['mis_adhesiones'] ?? [])];
+			reactionCounts = { ...post.reacciones };
+			reactionMine = [...(post.my_reactions ?? [])];
 		}
 	});
 
@@ -139,6 +145,36 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + región de co
 		}
 	}
 
+	// Propósito: toggle de reacción con sesión (misma lógica de adhesión).
+	const toggleReaction = async (emoji: string) => {
+		if (!post || !(await requireSession())) return;
+		try {
+			if (reactionMine.includes(emoji)) {
+				await reactionsApi.sacar(post.id, emoji);
+				reactionMine = reactionMine.filter((x) => x !== emoji);
+				reactionCounts = { ...reactionCounts, [emoji]: Math.max(0, (reactionCounts[emoji] ?? 0) - 1) };
+			} else {
+				await reactionsApi.reaccionar(post.id, emoji);
+				reactionMine = [...reactionMine, emoji];
+				reactionCounts = { ...reactionCounts, [emoji]: (reactionCounts[emoji] ?? 0) + 1 };
+			}
+			onChange?.();
+		} catch (e) {
+			toast.show('error', e instanceof Error ? e.message : caida('registrar'));
+		}
+	}
+
+	// Propósito: quién reaccionó lo ve SOLO el autor; se pide al expandir.
+	$effect(() => {
+		const p = post;
+		if (!p || !session.esAutor(p.author_id) || reactors) return;
+		void reactionsApi
+.reactors(p.id)
+			.then((r) => {
+				reactors = r.reactors ?? null;
+			})
+			.catch(() => {});
+	});
 	// Propósito: `mas` abre el verbo extra cuando hay más de 2 (igual que FeedCard).
 	const masVerbos = () => {
 		if (!post) return;
@@ -200,7 +236,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + región de co
 	const muteAuthor = async () => {
 		if (!post || !(await requireSession())) return;
 		try {
-			await worldApi.silenciarA(post.author_username);
+			await worldApi['silenciarA'](post.author_username);
 			toast.show('success', `Silenciaste a @${post.author_username}`);
 		} catch (e) {
 			toast.show('error', e instanceof Error ? e.message : caida('silenciar.'));
@@ -269,6 +305,9 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + región de co
 						onAuthor={() => void goto(`/user/${post.author_username}`)}
 					/>
 				</article>
+				<div class="mt-2" aria-label="Reacciones">
+					<ReactionBar counts={reactionCounts} myReacts={reactionMine} reactors={reactors} onToggle={(e) => void toggleReaction(e)} />
+				</div>
 
 				<div class="mt-4 flex w-full flex-col" aria-label="Conversación" data-post-id={post.id}>
 					<PostChat post={post} hideTitle onchange={() => detail.reload()} />

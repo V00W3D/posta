@@ -7,5 +7,6 @@ export * from './enums.ts';
 export * from './errores.ts';
 export * from './post.ts';
 export * from './verbos.ts';
+export * from './reacciones.ts';
 export * from './esquemas.ts';
 export * from './ajustes.ts';

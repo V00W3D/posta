@@ -69,6 +69,27 @@ export const responsesApi = {
 		http.del<void>(`/postas/${id}/adherir/${encodeURIComponent(type)}`)
 };
 
+/** Reacciones con emoji por posta: toggles con sesión (sin sesión → /login). */
+export const reactionsApi = {
+	/** Reacciona con un emoji de la lista (201/200). */
+	reaccionar: (id: string, emoji: string): Promise<void> =>
+		http.post<void>(`/postas/${id}/reaccion`, { emoji }),
+
+	/** Saca la reacción (204). */
+	sacar: (id: string, emoji: string): Promise<void> =>
+		http.del<void>(`/postas/${id}/reaccion/${encodeURIComponent(emoji)}`),
+
+	/** Conteos agregados (públicos) + mías (con sesión). */
+	listar: (id: string): Promise<{ counts: Record<string, number>; my_reactions: string[] }> =>
+		http.get<{ counts: Record<string, number>; my_reactions: string[] }>(`/postas/${id}/reacciones`),
+
+	/** Quién reaccionó por emoji (solo el autor; resto 403). */
+	reactors: (id: string): Promise<{ counts: Record<string, number>; my_reactions: string[]; reactors: Record<string, string[]> }> =>
+		http.get<{ counts: Record<string, number>; my_reactions: string[]; reactors: Record<string, string[]> }>(
+			`/postas/${id}/reacciones?detalle=reactors`
+		)
+};
+
 /** Chat por posta: feed cronológico, alta con detecciones y encuentro. */
 export const mensajesApi = {
 	/** Lista los mensajes en orden cronológico (requiere sesión para escribir; leer tolera 401 sin expulsar). */

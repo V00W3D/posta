@@ -11,7 +11,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	 * @description Adaptador fino: estado y acciones del feed sobre `Papelito`.
 	 */
 	import { goto } from '$app/navigation';
-	import { postsApi, responsesApi } from '$lib/features/posts';
+	import { postsApi, responsesApi, reactionsApi } from '$lib/features/posts';
 	import { saveScroll } from '$lib/utils/scroll';
 	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts';
 	import { verboResolver, VERB_LABELS } from '$lib/domain/post';
@@ -20,6 +20,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	import { worldApi } from '$lib/features/world/api';
 	import type { Post } from '$lib/domain/post';
 	import { PostNote, ReportModal as ReportarModal } from '$lib/features/posts';
+	import ReactionBar from '$lib/features/posts/ReactionBar.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 
 	type Props = {
@@ -33,6 +34,9 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 
 	let counts = $state<Record<string, number>>({});
 	let myResponses = $state<string[]>([]);
+	let reactionCounts = $state<Record<string, number>>({});
+	let reactionMine = $state<string[]>([]);
+	let reactors = $state<Record<string, string[]> | null>(null);
 	let reportModal = $state(false);
 	let reportRef = $state<{ abrir: () => void } | null>(null);
 	let cambiandoDisponible = $state(false);
@@ -40,7 +44,26 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 
 	$effect(() => {
 		counts = { ...post.adhesiones };
-		myResponses = [...(post.mis_adhesiones ?? [])];
+		myResponses = [...(post['mis_adhesiones'] ?? [])];
+		reactionCounts = { ...post.reacciones };
+		reactionMine = [...(post.my_reactions ?? [])];
+	});
+
+	// Propósito: quién reaccionó lo ve SOLO el autor; se pide una sola
+	// vez por tarjeta y solo si soy el autor. Si falla, queda null y la
+	// lista no se dibuja (los conteos agregados siguen visibles).
+	$effect(() => {
+		const id = post.id;
+		const soy = session.esAutor(post.author_id);
+		if (!soy || !session.getAutenticado() || reactors) return;
+		void reactionsApi
+			.reactors(id)
+			.then((r) => {
+				reactors = r.reactors ?? null;
+				reactionCounts = { ...r.counts };
+				reactionMine = [...(r.my_reactions ?? [])];
+			})
+			.catch(() => {});
 	});
 
 	const tiene = (t: string) => myResponses.includes(t);
@@ -103,6 +126,30 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 		}
 	}
 
+	// Propósito: toggle de reacción con sesión; sin sesión va a /login.
+	// Efecto: actualiza el conteo local y mis emojis.
+	const toggleReaction = async (emoji: string) => {
+		if (!session.getAutenticado()) {
+			await goto('/login');
+			return;
+		}
+		try {
+			if (reactionMine.includes(emoji)) {
+				await reactionsApi.sacar(post.id, emoji);
+				reactionMine = reactionMine.filter((x) => x !== emoji);
+				reactionCounts = { ...reactionCounts, [emoji]: Math.max(0, (reactionCounts[emoji] ?? 0) - 1) };
+			} else {
+				await reactionsApi.reaccionar(post.id, emoji);
+				reactionMine = [...reactionMine, emoji];
+				reactionCounts = { ...reactionCounts, [emoji]: (reactionCounts[emoji] ?? 0) + 1 };
+			}
+			onadherir?.();
+		} catch (e) {
+			toast.show('error', e instanceof Error ? e.message : caida('registrar'));
+		}
+	}
+	// simple y el backend valida el decimal (400 si no corresponde).
+	// Efecto: adhiere con monto o avisa y no llama.
 	// Propósito: `ofrecer` lleva monto opcional; se pide con un diálogo
 	// simple y el backend valida el decimal (400 si no corresponde).
 	// Efecto: adhiere con monto o avisa y no llama.
@@ -238,6 +285,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	onMute={() => void muteAuthor()}
 	onOpen={() => saveScroll(sessionStorage, window.scrollY)}
 />
+<ReactionBar counts={reactionCounts} myReacts={reactionMine} reactors={reactors} onToggle={(e) => void toggleReaction(e)} />
 {#if esVenta && isMine && !post.resolved}
 	<label class="mt-2 inline-flex min-h-[44px] cursor-pointer items-center gap-2 px-2 text-body font-semibold text-ink-700">
 		<input

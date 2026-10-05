@@ -302,6 +302,106 @@ export const mineResponds = async (
 	return out;
 }
 
+// ---- reacciones con emoji (POST-15) ----
+
+// Decisión documentada: única por (posta, usuario, emoji) —un usuario puede
+// poner varios emojis distintos, cada uno idempotente—. Reusa
+// posta_interacciones con tipo `reaccion:<emoji>` (sin migración: la tabla ya
+// lo contempla desde FUND-08). La lista cerrada vive en contracts/reacciones.
+
+/**
+ * Reacciona idempotente: si ya está devuelve false (200), si no true (201).
+ * @param userId Usuario.
+ * @param postId Posta.
+ * @param emoji Emoji de la lista cerrada.
+ * @returns True si se creó, false si ya existía.
+ */
+export const react = async (
+	userId: string,
+	postId: string,
+	emoji: string
+): Promise<boolean> => {
+	return interact(postId, userId, `reaccion:${emoji}`);
+}
+
+/**
+ * Quita la reacción (idempotente).
+ * @param userId Usuario.
+ * @param postId Posta.
+ * @param emoji Emoji.
+ */
+export const unreact = async (
+	userId: string,
+	postId: string,
+	emoji: string
+): Promise<void> => {
+	await uninteract(postId, userId, `reaccion:${emoji}`);
+}
+
+/**
+ * Conteos de reacciones por lote con emojis pelados (sin prefijo), públicos.
+ * @param ids Ids de postas.
+ * @returns Mapa postaId → emoji → conteo.
+ */
+export const reactCounts = async (ids: string[]): Promise<Record<string, Record<string, number>>> => {
+	const rawCounts = await countsOf(ids);
+	const out: Record<string, Record<string, number>> = {};
+	for (const id of ids) out[id] = {};
+	for (const [id, mapa] of Object.entries(rawCounts)) {
+		for (const [type, total] of Object.entries(mapa)) {
+			if (type.startsWith('reaccion:')) out[id]![type.slice('reaccion:'.length)] = total;
+		}
+	}
+	return out;
+}
+
+/**
+ * Reacciones propias por lote con emojis pelados.
+ * @param userId Usuario.
+ * @param ids Ids de postas.
+ * @returns Mapa postaId → emojis propios.
+ */
+export const mineReacts = async (
+	userId: string,
+	ids: string[]
+): Promise<Record<string, string[]>> => {
+	const rawCounts = await mineOf(userId, ids);
+	const out: Record<string, string[]> = {};
+	for (const id of ids) out[id] = [];
+	for (const [id, tipos] of Object.entries(rawCounts)) {
+		out[id] = tipos
+			.filter((t) => t.startsWith('reaccion:'))
+			.map((t) => t.slice('reaccion:'.length));
+	}
+	return out;
+}
+
+/**
+ * Quién reaccionó: lista por emoji con username (solo para el autor; el
+ * endpoint exige autoría y da 403 al resto).
+ * @param postId Posta.
+ * @returns Mapa emoji → usernames.
+ */
+export const reactorsOf = async (postId: string): Promise<Record<string, string[]>> => {
+	const out: Record<string, string[]> = {};
+	const rows = await orm()
+		.select({ type: postInteractions.type, username: users.username })
+		.from(postInteractions)
+		.innerJoin(users, eq(users.id, postInteractions.userId))
+		.where(
+			and(
+				eq(postInteractions.postId, postId),
+				like(postInteractions.type, 'reaccion:%')
+			)
+		);
+	for (const f of rows) {
+		const emoji = f.type.slice('reaccion:'.length);
+		(out[emoji] ??= []).push(f.username);
+	}
+	for (const k of Object.keys(out)) out[k]!.sort();
+	return out;
+}
+
 // vive_en visible por lote: {authorId: valor|null} (una sola query, sin N+1).
 /**
  * Vive_en visible por lote de autores.
@@ -340,16 +440,20 @@ export const enrichSocial = async (
 	userId: string | null
 ): Promise<Record<string, Record<string, unknown>>> => {
 	const ids = rows.map((f) => f.id);
-	const [counts, mine, homeVal] = await Promise.all([
+	const [counts, mine, homeVal, reactionCounts, reactionMine] = await Promise.all([
 		respondCounts(ids),
 		userId ? mineResponds(userId, ids) : Promise.resolve({} as Record<string, string[]>),
-		homeOf([...new Set(rows.map((f) => f.author_id))])
+		homeOf([...new Set(rows.map((f) => f.author_id))]),
+		reactCounts(ids),
+		userId ? mineReacts(userId, ids) : Promise.resolve({} as Record<string, string[]>)
 	]);
 	const out: Record<string, Record<string, unknown>> = {};
 	for (const f of rows) {
 		out[f.id] = {
 			adhesiones: counts[f.id] ?? {},
 			mis_adhesiones: userId ? (mine[f.id] ?? []) : [],
+			reacciones: reactionCounts[f.id] ?? {},
+			my_reactions: userId ? (reactionMine[f.id] ?? []) : [],
 			author_vive_en: homeVal[f.author_id] ?? null
 		};
 	}
@@ -910,7 +1014,7 @@ export const createPostRow = async (
 	}
 	const active = await activePostById((row as { id: string }).id);
 	if (!active) throw new HTTPException(404, { message: 'No encontrado' });
-	return { ...postJson(active, await itemsOf((row as { id: string }).id)), adhesiones: {}, mis_adhesiones: [], guardada: false };
+	return { ...postJson(active, await itemsOf((row as { id: string }).id)), adhesiones: {}, mis_adhesiones: [], reacciones: {}, my_reactions: [], guardada: false };
 }
 
 /** Items de una posta ordenados por posición, con data parseada. */
@@ -1260,11 +1364,13 @@ export const viewPost = async (
 		const { blockedBetween } = await import('../../../api/modules/social/index.ts');
 		if (await blockedBetween(vid, (r as unknown as Record<string, string>).author_id)) throw new HTTPException(404, { message: 'No encontrado' });
 	}
-	const [counts, mine, homeVal, guardadas] = await Promise.all([
+	const [counts, mine, homeVal, guardadas, reactionCounts, reactionMine] = await Promise.all([
 		respondCounts([id]),
 		vid ? mineResponds(vid, [id]) : Promise.resolve({} as Record<string, string[]>),
 		homeOf([r.author_id]),
-		vid ? savedSetOf(vid, [id]) : Promise.resolve(new Set<string>())
+		vid ? savedSetOf(vid, [id]) : Promise.resolve(new Set<string>()),
+		reactCounts([id]),
+		vid ? mineReacts(vid, [id]) : Promise.resolve({} as Record<string, string[]>)
 	]);
 	const sumo = await recordView(id, r.author_id, vid, ip);
 	const vistas = r.vistas + (sumo ? 1 : 0);
@@ -1272,6 +1378,8 @@ export const viewPost = async (
 		...postJson({ ...r, vistas }, await itemsOf(id)),
 		adhesiones: counts[id] ?? {},
 		mis_adhesiones: vid ? (mine[id] ?? []) : [],
+		reacciones: reactionCounts[id] ?? {},
+		my_reactions: vid ? (reactionMine[id] ?? []) : [],
 		guardada: vid ? guardadas.has(id) : false,
 		author_vive_en: homeVal[r.author_id] ?? null
 	};
