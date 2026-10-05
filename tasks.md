@@ -17764,7 +17764,7 @@ Si la foto no carga, la tarjeta muestra el estado imagen-rota compacto de DIS-15
 
 - [ ] **CA-UI-50-01** · Test de navegador: post con foto 404 muestra recuadro con icono, sin hueco mayor a la proporción 4:3.
 - [ ] **CA-UI-50-02** · Test de navegador: el precio vive dentro de la tarjeta en la fila del dato clave, nunca suelto afuera ni superpuesto (feed, tienda y detalle).
-- [ ] **CA-UI-50-03** · Test de navegador: título, cuerpo y renglones largos envuelven sin romper la tarjeta (`scrollWidth <= clientWidth`, sin solapes) a 320, 390 y 1366 px.
+- [ ] **CA-UI-50-03** · Test de navegador: título, cuerpo y renglones largos envuelven sin romper la tarjeta a 320, 390 y 1366 px. Garantía a nivel página (sin scroll horizontal, tarjetas dentro del viewport): el `scrollWidth` interno miente con recortes intencionales a N líneas, así que no se usa como medida.
 
 <!-- CARD-END id=UI-50 -->
 

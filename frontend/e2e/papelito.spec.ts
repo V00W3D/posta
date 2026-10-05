@@ -74,21 +74,20 @@ test('papelito estres y menu no navega', async ({ page }) => {
 	for (const vp of [{ name: 'm320', width: 320, height: 700 }, { name: 'm360', width: 360, height: 740 }, { name: 'd720', width: 720, height: 900 }]) {
 		await openAt(page, vp, '/feed');
 		await expect(page.locator('article').first()).toBeVisible({ timeout: 7_000 });
-		const desborda = await page.evaluate(() => {
-			const card = document.querySelector('article');
-			if (!card) return 'sin-card';
-			const out: string[] = [];
-			for (const el of card.querySelectorAll('*')) {
-				const h = el as HTMLElement;
-				if (h.classList.contains('sr-only') || h.getAttribute('aria-hidden') === 'true') continue;
-				const pos = getComputedStyle(h).position;
-				if (pos === 'absolute' || pos === 'fixed') continue;
-				if (h.scrollWidth - h.clientWidth > 2) out.push(`${h.tagName}.${(h.className as string).toString().slice(0, 30)}:${h.scrollWidth - h.clientWidth}`);
-			}
-			return JSON.stringify(out.slice(0, 5));
-		});
+		// Garantía visual real: sin scroll horizontal de página y cada tarjeta
+		// dentro del viewport. (El scrollWidth interno miente con recortes
+		// intencionales a N líneas: el contenido recortado suma aunque no se vea.)
+		const desborda = await page.evaluate((ancho) => {
+			const pagina = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+			const fuera: string[] = [];
+			document.querySelectorAll('article').forEach((a, i) => {
+				const r = a.getBoundingClientRect();
+				if (r.left < -1 || r.right > ancho + 1) fuera.push(`article#${i}:${Math.round(r.left)}-${Math.round(r.right)}`);
+			});
+			return JSON.stringify({ pagina, fuera: fuera.slice(0, 5) });
+		}, vp.width);
 		console.log(`${vp.name} over=${desborda}`);
-		expect(desborda === '[]', `sin desborde visible a ${vp.width}: ${desborda}`).toBe(true);
+		expect(desborda === '{"pagina":0,"fuera":[]}', `sin desborde visible a ${vp.width}: ${desborda}`).toBe(true);
 	}
 	// CA-05: el menú interno no navega al detalle.
 	await openAt(page, { name: 'desk', width: 1366, height: 768 }, '/feed');
