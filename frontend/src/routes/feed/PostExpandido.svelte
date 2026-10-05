@@ -79,13 +79,23 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + nav de 3 pest
 
 
 	onMount(() => {
-		void detail.reload();
+		// UI-56: una sola carga inicial; el $effect de abajo la cubre si
+		// el id ya está fijo (createResource dedupea el vuelo compartido).
+		void detail.load();
 	});
 
 	// Propósito: si el id cambia sin remontar, recarga datos.
+	// UI-56: no refetchea en el montaje inicial (ya lo hizo load()).
+	let firstSeenId: string | null = null;
 	$effect(() => {
 		const current = postId;
 		if (!current) return;
+		if (firstSeenId === null) {
+			firstSeenId = current;
+			return;
+		}
+		if (current === firstSeenId) return;
+		firstSeenId = current;
 		void detail.reload();
 	});
 
@@ -215,9 +225,13 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + nav de 3 pest
 
 </script>
 
-<section aria-label="Detalle expandido de la posta" class="detalle-inline">
+<section aria-label="Detalle expandido de la posta" class="detalle-inline" aria-busy={detail.getLoading()}>
 	{#if noDisponible && !detail.getLoading()}
 		<ResourceUnavailable />
+	{:else if detail.getLoading() && !post}
+		<!-- UI-56: skeleton estable del tamaño final: reserva altura para
+		     que el montaje diferido no colapse ni mueva el scroll. -->
+		<div class="detalle-skel" aria-hidden="true"><div class="skel-foto"></div><div class="skel-lin"></div><div class="skel-lin corta"></div></div>
 	{:else}
 		<EstadoVista
 			cargando={detail.getLoading()}
@@ -331,5 +345,31 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + nav de 3 pest
 		margin-top: 0.75rem;
 		border-top: 1px solid var(--color-ink-200);
 		padding-top: 0.75rem;
+		/* UI-56: altura mínima estable durante la carga diferida. */
+		min-height: 320px;
+		content-visibility: auto;
+		contain-intrinsic-size: auto 480px;
+	}
+	/* UI-56: skeleton del tamaño final (sin frames vacíos). */
+	.detalle-skel {
+		border: 1px solid var(--color-ink-300);
+		background: var(--color-paper-raised);
+		padding: 12px;
+		min-height: 320px;
+	}
+	.skel-foto, .skel-lin {
+		background: linear-gradient(90deg, var(--color-ink-200) 25%, var(--color-ink-100) 50%, var(--color-ink-200) 75%);
+		background-size: 200% 100%;
+		animation: skel-pulso 1.2s ease-in-out infinite;
+	}
+	.skel-foto { aspect-ratio: 4 / 3; }
+	.skel-lin { height: 12px; margin-top: 8px; }
+	.skel-lin.corta { width: 70%; }
+	@keyframes skel-pulso {
+		from { background-position: 200% 0; }
+		to { background-position: -200% 0; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.skel-foto, .skel-lin { animation: none; }
 	}
 </style>

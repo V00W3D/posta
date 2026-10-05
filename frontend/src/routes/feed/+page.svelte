@@ -208,15 +208,11 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 		});
 	}
 
-	// Propósito: con ?post= al cargar o al expandir, lleva la vista a la
-	// tarjeta expandida sin recargar la lista.
-	$effect(() => {
-		const id = postExpandido;
-		if (!id || loading) return;
-		tick().then(() => {
-			document.querySelector(`[data-post-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'start' });
-		});
-	});
+	// Propósito: con ?post= al cargar o al expandir, la tarjeta expandida
+	// queda anclada con scroll-margin (CSS) sin mover el scroll del
+	// usuario: el scrollIntoView automático se eliminó (UI-56: saltaba
+	// la página al montar el detalle diferido). Expandir/colapsar no
+	// tocan window.scrollY salvo la restauración de colapsar.
 
 	const irDetalle = (id: string) => {
 		expandir(id);
@@ -397,7 +393,9 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 								<article class="tablon-item" data-post-id={p.id}>
 									<button type="button" class="sr-only whitespace-normal break-all" onclick={() => irDetalle(p.id)}>Abrir el post «{p.titulo}»</button>
 									{#if postExpandido === p.id}
-										<PostExpandido postId={p.id} onClose={colapsar} onChange={() => cargarFeed(true)} />
+										<div class="detalle-reserva">
+											<PostExpandido postId={p.id} onClose={colapsar} onChange={() => cargarFeed(true)} />
+										</div>
 									{:else}
 										<FeedCard post={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} />
 									{/if}
@@ -498,6 +496,15 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	.tablon-item {
 		break-inside: avoid;
 		margin-bottom: 16px;
+		/* UI-56: ancla estable al expandir sin scrollIntoView (no salta). */
+		scroll-margin-top: 16px;
+	}
+	.detalle-reserva {
+		/* UI-56: reserva de altura mientras carga el detalle diferido:
+		   evita el colapso a 0 y el salto al pintar el contenido final. */
+		min-height: 320px;
+		content-visibility: auto;
+		contain-intrinsic-size: auto 480px;
 	}
 	.tienda-grid {
 		display: grid;
