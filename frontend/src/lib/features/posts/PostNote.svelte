@@ -236,22 +236,33 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 				{/if}
 			</div>
 			{#if size !== 'mini'}
-				<!-- BI verbos + BD conteos (el autor vive en la cabecera, UI-53). -->
+				<!-- BI respuesta discreta (UI-54) + BD conteos (el autor vive en la cabecera, UI-53). -->
 				<div class="fila-abajo">
 					{#key myResponses.join(',')}
-					<Menu
-						buttonLabel="Responder a la posta"
-						triggerLabel={myResponses.length ? `Respondido · ${verbLabels(myResponses[0] ?? '')}` : 'Responder'}
-						ariaLabel="Elegir cómo responder"
-						items={verbsForPost(post).map((v) => ({
-							label: verbLabels(v),
-							icon: myResponses.includes(v) ? ('Check' as const) : undefined,
-							action: () => {
-								if (v === 'ofrecer' && onMore) onMore();
-								else onRespond?.(v);
-							}
-						}))}
-					/>
+					{#if post.resolved}
+						<!-- Estado honesto: resuelta/vendida → sin acción, con motivo. -->
+						<span class="respuesta-discreta esta-off" title="Esta posta ya está resuelta">Resuelta</span>
+					{:else if isMine}
+						<!-- Estado honesto: propia → sin acción, con motivo. -->
+						<span class="respuesta-discreta esta-off" title="Es tu propia posta">Tu posta</span>
+					{:else}
+						<span class="respuesta-discreta">
+							<Menu
+								buttonLabel="Responder a la posta"
+								icon="Reply"
+								ariaLabel="Elegir cómo responder"
+								items={verbsForPost(post).map((v) => ({
+									label: verbLabels(v),
+									icon: myResponses.includes(v) ? ('Check' as const) : undefined,
+									action: () => {
+										if (v === 'ofrecer' && onMore) onMore();
+										else onRespond?.(v);
+									}
+								}))}
+							/>
+							<span class="respuesta-etiqueta" aria-hidden="true">{myResponses.length ? `Respondido · ${verbLabels(myResponses[0] ?? '')}` : 'Responder'}</span>
+						</span>
+					{/if}
 					{/key}
 					{#key Object.values(counts).reduce((a, b) => a + (b ?? 0), 0)}
 					<p class="bd-conteos">
@@ -455,6 +466,21 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	.cd-key[data-kind='fecha'] {
 		border: 1px solid currentColor;
 		padding: 0.25rem 0.5rem;
+	}
+	/* Respuesta discreta (UI-54): icono + etiqueta pequeña en la
+	 * misma fila de conteos; sin botón protagonista. */
+	.respuesta-discreta {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		font-size: var(--font-caption);
+		color: var(--color-ink-600);
+	}
+	.respuesta-etiqueta {
+		white-space: nowrap;
+	}
+	.esta-off {
+		font-style: italic;
 	}
 	.fila-abajo {
 		display: flex;
