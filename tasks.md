@@ -17779,16 +17779,15 @@ tipo: pantalla
 alcance: TFI
 horas: 0.5
 depende_de: [PROP-01]
-estado: Backlog
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
-done:
-cierre:
+doing: 2026-10-05
+done: 2026-10-05
+cierre: "«Post de @usuario» y «Abrir el post» en feed/detalle; check+language OK."
 commit:
 ci_verde:
-no_verificado:
 ---
 
 # UI-51 — Voz «post» en nombres accesibles

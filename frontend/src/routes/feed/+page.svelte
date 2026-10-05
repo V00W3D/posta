@@ -341,7 +341,7 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 						<div class="tablon">
 							{#each feed as p, i (p.id)}
 								<article class="tablon-item">
-									<button type="button" class="sr-only whitespace-normal break-all" onclick={() => irDetalle(p.id)}>Abrir «{p.titulo}»</button>
+									<button type="button" class="sr-only whitespace-normal break-all" onclick={() => irDetalle(p.id)}>Abrir el post «{p.titulo}»</button>
 									<FeedCard post={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} />
 								</article>
 								{#if i === 4 && sugeridas.length}

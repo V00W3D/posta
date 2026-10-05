@@ -157,7 +157,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 {:else}
 	<PostPaper id={post.id} estilo={post.estilo} pin={par.cinta} categoria={SLUG_BY_PROPERTY[propiedad] ?? post.categoria}>
 		<article
-			aria-label={`Posta de ${post.author_username}: ${post.titulo}`}
+			aria-label={`Post de @${post.author_username}: ${post.titulo}`}
 			data-size={size}
 			class="papelito-zonas {isMine ? 'es-mia' : ''} {isDeleting ? 'borrandose' : ''} {post.resolved ? 'resuelta' : ''}"
 		>
@@ -201,7 +201,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 					<div class="ci-foto-error" role="img" aria-label={`La imagen de «${post.titulo}» no cargó`}><Icon name="ImageOff" tamano={24} /></div>
 				{/if}
 				<div class="cc-texto">
-					<a class="cc-titulo" href={detalleUrl} aria-label={`Abrir «${post.titulo}»`} onclick={() => onOpen?.()}>
+					<a class="cc-titulo" href={detalleUrl} aria-label={`Abrir el post «${post.titulo}»`} onclick={() => onOpen?.()}>
 						{post.titulo}
 					</a>
 					{#if size !== 'mini'}
