@@ -17700,11 +17700,11 @@ tipo: cliente
 alcance: TFI
 horas: 2
 depende_de: [DIS-01]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-04
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:
