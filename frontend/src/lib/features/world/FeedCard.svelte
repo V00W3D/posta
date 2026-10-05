@@ -11,7 +11,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	 * @description Adaptador fino: estado y acciones del feed sobre `Papelito`.
 	 */
 	import { goto } from '$app/navigation';
-	import { postsApi, responsesApi, reactionsApi } from '$lib/features/posts';
+	import { postsApi, responsesApi, reactionsApi, seenApi, watchSeen } from '$lib/features/posts';
 	import { saveScroll } from '$lib/utils/scroll';
 	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts';
 	import { verboResolver, VERB_LABELS } from '$lib/domain/post';
@@ -21,6 +21,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	import type { Post } from '$lib/domain/post';
 	import { PostNote, ReportModal as ReportarModal } from '$lib/features/posts';
 	import ReactionBar from '$lib/features/posts/ReactionBar.svelte';
+	import SeenViewers from '$lib/features/posts/SeenViewers.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 
 	type Props = {
@@ -37,6 +38,8 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	let reactionCounts = $state<Record<string, number>>({});
 	let reactionMine = $state<string[]>([]);
 	let reactors = $state<Record<string, string[]> | null>(null);
+	let viewers = $state<string[] | null>(null);
+	let card = $state<HTMLElement | null>(null);
 	let reportModal = $state(false);
 	let reportRef = $state<{ abrir: () => void } | null>(null);
 	let cambiandoDisponible = $state(false);
@@ -262,8 +265,30 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 		}
 	}
 
+	// Propósito: visto realista (POST-16): tras 3s visible con sesión se
+	// registra una sola vez por tarjeta; sin sesión no se registra nada.
+	$effect(() => {
+		const element = card;
+		if (!element) return;
+		return watchSeen(element, post.id);
+	});
+
+	// Propósito: quién vio lo ve SOLO el autor; se pide una sola vez por
+	// tarjeta y solo si soy el autor. Si falla, queda null y no se dibuja nada.
+	$effect(() => {
+		const id = post.id;
+		const soy = session.esAutor(post.author_id);
+		if (!soy || !session.getAutenticado() || viewers) return;
+		void seenApi
+			.viewers(id)
+			.then((r) => {
+				viewers = r.viewers ?? null;
+			})
+			.catch(() => {});
+	});
 </script>
 
+<div bind:this={card}>
 <PostNote
 	post={post}
 	size="tarjeta"
@@ -286,6 +311,8 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con las acciones del feed
 	onOpen={() => saveScroll(sessionStorage, window.scrollY)}
 />
 <ReactionBar counts={reactionCounts} myReacts={reactionMine} reactors={reactors} onToggle={(e) => void toggleReaction(e)} />
+<SeenViewers viewers={viewers} />
+</div>
 {#if esVenta && isMine && !post.resolved}
 	<label class="mt-2 inline-flex min-h-[44px] cursor-pointer items-center gap-2 px-2 text-body font-semibold text-ink-700">
 		<input

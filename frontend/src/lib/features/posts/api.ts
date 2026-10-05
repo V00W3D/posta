@@ -90,6 +90,16 @@ export const reactionsApi = {
 		)
 };
 
+/** Visto realista POST-16: registro tras dwell + lista solo para el autor. */
+export const seenApi = {
+	/** Registra mi visto (201 nuevo, 200 ya visto o autor propio; requiere sesión). */
+	mark: (id: string): Promise<{ seen: boolean }> =>
+		http.post<{ seen: boolean }>(`/postas/${id}/seen`, {}),
+
+	/** Quiénes vieron (solo el autor; resto 403). */
+	viewers: (id: string): Promise<{ viewers: string[] }> =>
+		http.get<{ viewers: string[] }>(`/postas/${id}/seen`)
+};
 /** Chat por posta: feed cronológico, alta con detecciones y encuentro. */
 export const mensajesApi = {
 	/** Lista los mensajes en orden cronológico (requiere sesión para escribir; leer tolera 401 sin expulsar). */

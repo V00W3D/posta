@@ -15,7 +15,9 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + región de co
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { createResource } from '$lib/core/async.svelte';
-	import { postsApi, responsesApi, reactionsApi } from '$lib/features/posts/api';
+	import { postsApi, responsesApi, reactionsApi, seenApi } from '$lib/features/posts/api';
+	import { watchSeen } from '$lib/features/posts/seenObserver';
+	import SeenViewers from '$lib/features/posts/SeenViewers.svelte';
 	import { VERB_LABELS, verboResolver, verbsOf, verbsForPost } from '$lib/domain/post';
 	import { responseRows, buildResponsePayload, loginRedirect } from '$lib/features/posts/detail';
 	import { encuentroFijadoDe } from '$lib/features/posts/conversation';
@@ -58,6 +60,8 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + región de co
 let reactionCounts = $state<Record<string, number>>({});
 	let reactionMine = $state<string[]>([]);
 	let reactors = $state<Record<string, string[]> | null>(null);
+	let viewers = $state<string[] | null>(null);
+	let detailSection = $state<HTMLElement | null>(null);
 	let reportRef = $state<{ abrir: () => void } | null>(null);
 	let reportModal = $state(false);
 	let deleting = $state(false);
@@ -164,6 +168,26 @@ let reactionCounts = $state<Record<string, number>>({});
 		}
 	}
 
+	// Propósito: visto realista (POST-16): tras 3s visible con sesión se
+	// registra una sola vez por detalle; sin sesión no se registra nada.
+	$effect(() => {
+		const element = detailSection;
+		if (!element) return;
+		return watchSeen(element, postId);
+	});
+
+	// Propósito: quién vio lo ve SOLO el autor; se pide junto a quién
+	// reaccionó. Si falla, queda null y no se dibuja nada.
+	$effect(() => {
+		const p = post;
+		if (!p || !session.esAutor(p.author_id) || viewers) return;
+		void seenApi
+			.viewers(p.id)
+			.then((r) => {
+				viewers = r.viewers ?? null;
+			})
+			.catch(() => {});
+	});
 	// Propósito: quién reaccionó lo ve SOLO el autor; se pide al expandir.
 	$effect(() => {
 		const p = post;
@@ -261,7 +285,7 @@ let reactionCounts = $state<Record<string, number>>({});
 
 </script>
 
-<section aria-label="Detalle expandido de la posta" class="detalle-inline" aria-busy={detail.getLoading()}>
+<section bind:this={detailSection} aria-label="Detalle expandido de la posta" class="detalle-inline" aria-busy={detail.getLoading()}>
 	{#if noDisponible && !detail.getLoading()}
 		<ResourceUnavailable />
 	{:else if detail.getLoading() && !post}
@@ -316,6 +340,7 @@ let reactionCounts = $state<Record<string, number>>({});
 				<div class="mt-4 flex w-full flex-col gap-4" aria-label="Más">
 					<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Estadísticas">
 						<h2 class="font-display text-base font-semibold text-ink-900">Estadísticas</h2>
+						<SeenViewers viewers={viewers} />
 						<ul class="mt-2 flex flex-col gap-1">
 							{#each responseRows(post.categoria, counts, verbsOf, post.propiedades ?? []) as f}
 								<li class="flex items-center justify-between text-body text-ink-700">

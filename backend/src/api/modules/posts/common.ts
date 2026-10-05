@@ -402,6 +402,39 @@ export const reactorsOf = async (postId: string): Promise<Record<string, string[
 	return out;
 }
 
+// ---- visto realista solo para el autor (POST-16) ----
+
+// Decisión documentada: el +1 anónimo de posta_vistas (POST-02) sigue como
+// conteo público; el QUIÉN vive acá como interacción fija `visto`, única por
+// (posta, usuario) e idempotente vía interact(). Sin migración: la tabla ya
+// contempla tipos libres desde FUND-08. El autor nunca se registra a sí mismo.
+
+/**
+ * Tipo de interacción para el visto del autor (POST-16).
+ */
+export const SEEN_TYPE = 'visto' as const;
+
+/**
+ * Registra el visto idempotente (false si ya estaba, true si se creó).
+ * @param userId Usuario que vio. @param postId Posta vista. @returns True si se creó.
+ */
+export const markSeen = async (userId: string, postId: string): Promise<boolean> => {
+	return interact(postId, userId, SEEN_TYPE);
+}
+
+/**
+ * Quiénes vieron: usernames ordenados (solo autor; el endpoint da 403 al resto).
+ * @param postId Posta. @returns Usernames que la vieron con sesión.
+ */
+export const viewersOf = async (postId: string): Promise<string[]> => {
+	const rows = await orm()
+		.select({ username: users.username })
+		.from(postInteractions)
+		.innerJoin(users, eq(users.id, postInteractions.userId))
+		.where(and(eq(postInteractions.postId, postId), eq(postInteractions.type, SEEN_TYPE)));
+	return rows.map((f) => f.username).sort();
+}
+
 // vive_en visible por lote: {authorId: valor|null} (una sola query, sin N+1).
 /**
  * Vive_en visible por lote de autores.
