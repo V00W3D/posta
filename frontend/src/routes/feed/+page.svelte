@@ -31,8 +31,13 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	import type { Post } from '$lib/domain/post';
 	import type { Parcela } from '$lib/features/world/api';
 	import { buildFeedQuery, consumeScroll, contarFiltros, saveScroll, parseFeedQuery } from './filtros';
+	import { iconForProperty } from '$lib/features/posts/category-icons';
+	import { propertyLabel } from '$lib/features/posts/note-palette';
 
 	const LIMITE = 20;
+
+	/** Leyenda mínima de la iconografía pura de propiedades (UI-52). */
+	const LEYENDA_PROPS = ['mercado', 'ayuda', 'aviso', 'dialogo'];
 
 	// Tienda: vista compacta de la propiedad mercado (antes ventas+servicios).
 	const TIENDA_PROP = 'mercado';
@@ -375,6 +380,14 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 							{/if}
 							<div bind:this={centinela} aria-hidden="true" class="h-1"></div>
 						</div>
+						<!-- Leyenda discreta de la iconografía de propiedades (UI-52):
+						     el menú de filtros solo marca con Check, así que esta
+						     línea enseña qué significa cada icono. -->
+						<p class="leyenda-prop">
+							{#each LEYENDA_PROPS as p (p)}
+								<span class="leyenda-item" title={propertyLabel(p)}><Icon name={iconForProperty(p)} etiqueta={propertyLabel(p)} /> {propertyLabel(p).charAt(0) + propertyLabel(p).slice(1).toLowerCase()}</span>
+							{/each}
+						</p>
 					{/snippet}
 				</EstadoVista>
 			{/if}
@@ -439,7 +452,23 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 		gap: 12px;
 		padding: 16px;
 	}
-	.sugerencias-movil { display: none; }
+ 	.sugerencias-movil { display: none; }
+	/* Leyenda discreta de iconos de propiedad (UI-52): una sola línea. */
+	.leyenda-prop {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem 1rem;
+		margin: 1rem 0 0;
+		font-size: var(--font-caption);
+		color: var(--color-ink-600);
+	}
+	.leyenda-item {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+	}
 	@media (max-width: 1279px) {
 		.sugerencias-movil { display: block; }
 	}

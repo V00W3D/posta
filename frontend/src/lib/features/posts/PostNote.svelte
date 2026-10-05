@@ -1,8 +1,8 @@
 <!--
 TYPE: Functional
 ROLE: Tarjeta formal única de posta en feed, guardados, perfil, grupo y detalle
-RESPONSIBILITY: Tarjeta monocroma con título primero e insignia secundaria
-MAIN OPERATION: Renderiza título, insignia, cuerpo, foto compacta y acciones
+RESPONSIBILITY: Tarjeta monocroma con título primero y fila de iconos por propiedad
+MAIN OPERATION: Renderiza título, iconos de propiedad, cuerpo, foto compacta y acciones
 -->
 <script lang="ts">
 	/**
@@ -85,10 +85,16 @@ MAIN OPERATION: Renderiza título, insignia, cuerpo, foto compacta y acciones
 		onOpen
 	}: Props = $props();
 
-	// Propósito: insignia secundaria discreta bajo el título (UI-52); la
+	// Propósito: fila de iconos puros bajo el título (UI-52); la
 	// tarjeta es monocroma, sin color por propiedad ni categoría legacy.
-	// Si falla, se usa el rótulo base sin romper la tarjeta.
+	// Si falla, se usa un solo icono sin romper la tarjeta.
 	let propiedad = $derived(propertyOfPost(post));
+	// Propósito: iconografía pura (UI-52): una fila con un icono por
+	// propiedad del post; fallback a la legacy cuando viene vacío.
+	// Si falla, muestra un solo icono sin romper la tarjeta.
+	let propiedades = $derived(
+		(post.propiedades?.length ? post.propiedades : [propiedad]).filter((p, i, a) => a.indexOf(p) === i)
+	);
 	let visibleRows = $derived(rowsOf(rows));
 	let activeKeyDetail = $derived(
 		(() => {
@@ -211,7 +217,7 @@ MAIN OPERATION: Renderiza título, insignia, cuerpo, foto compacta y acciones
 						{post.titulo}
 					</a>
 					{#if size !== 'mini'}
-						<p class="cc-insignia"><Icon name={iconForProperty(propiedad)} /><span>{propertyLabel(propiedad)}</span></p>
+						<p class="cc-propiedades">{#each propiedades as p (p)}<span class="cc-prop" title={propertyLabel(p)}><Icon name={iconForProperty(p)} etiqueta={propertyLabel(p)} /></span>{/each}</p>
 						<p class="cc-cuerpo">{post.cuerpo}</p>
 						{#each visibleRows as r}
 							<p class="cc-renglon"><span class="cc-etiqueta">{r.label}</span> <span class="cc-valor">{r.value}</span></p>
@@ -302,20 +308,19 @@ MAIN OPERATION: Renderiza título, insignia, cuerpo, foto compacta y acciones
 		justify-content: flex-end;
 		gap: 0.5rem;
 	}
-	/* Insignia secundaria discreta bajo el título (UI-52): tinta neutra,
-	 * sin color por propiedad, nunca encabeza la tarjeta. */
-	.cc-insignia {
+	/* Fila de iconos puros por propiedad (UI-52): sin texto visible,
+	 * envuelve sin romper la tarjeta; el nombre va en etiqueta/title. */
+	.cc-propiedades {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.35rem;
+		margin: 0.25rem 0 0;
+		color: var(--color-ink-600);
+	}
+	.cc-prop {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.3rem;
-		margin: 0.25rem 0 0;
-		font-size: var(--font-caption);
-		font-weight: 600;
-		letter-spacing: 0.04em;
-		color: var(--color-ink-600);
-		border: 1px solid var(--color-ink-300);
-		border-radius: var(--radius-full);
-		padding: 0.05rem 0.5rem;
 	}
 	.ad-estado {
 		display: flex;
