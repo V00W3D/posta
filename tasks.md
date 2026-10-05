@@ -18477,11 +18477,12 @@ tipo: servidor
 alcance: TFI
 horas: 0.5
 depende_de: [PROP-01]
-estado: Doing
+estado: Todo
 fechas:
 backlog: 2026-10-05
-todo:
-doing: 2026-10-05
+todo: 2026-10-05
+doing:
+cierre: "Absorbida por INFRA-23: el tope 3→4 se resuelve en la nueva ubicación (backend 0035 ya lista en árbol)."
 done:
 cierre:
 commit:
@@ -18965,11 +18966,11 @@ tipo: servidor
 alcance: TFI
 horas: 2
 depende_de: []
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:
