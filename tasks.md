@@ -19258,3 +19258,81 @@ Tras IA-03: endpoint propio que manda (reacción, comentario) a Laya local y gua
 - [ ] **CA-IA-04-01** · Test: reacción sola, comentario solo y ambos generan intención; privacidad como POST-15.
 
 <!-- CARD-END id=IA-04 -->
+
+<!-- CARD-START id=POST-17 -->
+
+---
+
+id: POST-17
+titulo: "Reacciones emergentes con modal"
+epica: POST
+tipo: cliente
+alcance: TFI
+horas: 2
+depende_de: [POST-15]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# POST-17 — Reacciones emergentes con modal
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- Nada de fila visible de emojis: un botón que despliega 4–5 emojis hacia arriba + "+" final; soltar sobre "+" abre modal con todos los emojis. Minimalista, elegante, formal. Los conteos agregados se conservan (discretos); quiénes solo autor (POST-15 intacto).
+
+## Qué es
+
+Botón picker (popup arriba con 4–5 + "+" → modal completo); fila actual de ReactionBar se va.
+
+## Criterios de aceptación
+
+- [ ] **CA-POST-17-01** · Test: sin fila de emojis visible; popup, "+" abre modal, reacciono desde ambos; conteos intactos.
+
+<!-- CARD-END id=POST-17 -->
+
+<!-- CARD-START id=POST-18 -->
+
+---
+
+id: POST-18
+titulo: "Comentarios bajo demanda"
+epica: POST
+tipo: cliente
+alcance: TFI
+horas: 2
+depende_de: [POST-13]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# POST-18 — Comentarios bajo demanda
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- Fuera todo lo que diga "Responder" (botón y acción discreta). Una sola sección "Comentarios", cerrada por defecto; al tocar abre: textarea con MI foto de perfil y placeholder "Escribir algo...". Las adhesiones por verbo siguen existiendo pero sin CTA "Responder": se hacen desde las filas de Estadísticas (decisión E. para no matar PROP-08; el dueño puede pedir quitarlas después).
+
+## Qué es
+
+Sin "Responder" en ningún lado; Comentarios colapsado con contador; caja con avatar + "Escribir algo...".
+
+## Criterios de aceptación
+
+- [ ] **CA-POST-18-01** · Test: 0 textos "Responder" visibles; Comentarios abre al tocar con caja+avatar; comento y aparece.
+
+<!-- CARD-END id=POST-18 -->
