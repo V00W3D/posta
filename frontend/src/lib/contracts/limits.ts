@@ -1,7 +1,7 @@
 // TYPE: Contract
 // ROLE: Límites duplicados para UX temprana (fuente única: backend/src/contracts).
 // RESPONSIBILITY: Duplicar los topes que el frontend usa para recorte/mensaje temprano (paridad con backend).
-// DEFINED: POST_LIMITS, MESSAGE_LIMITS, ACCOUNT_LIMITS, ATTRIBUTE_LIMITS, GROUP_LIMITS, CATEGORY_LIMITS, REPORT_LIMITS, SEARCH_LIMITS, PAGINATION_LIMITS.
+// DEFINED: POST_LIMITS, MESSAGE_LIMITS, ACCOUNT_LIMITS, ATTRIBUTE_LIMITS, GROUP_LIMITS, CATEGORY_LIMITS, REPORT_LIMITS, PAGINATION_LIMITS.
 
 // Fuente única: antes vivían duplicados en frontend/src/lib/domain/post.ts
 // (POST_LIMITS, MESSAGE_LIMITS), hardcodeados en los esquemas valibot del
@@ -59,13 +59,6 @@ export const CATEGORY_LIMITS = {
 export const REPORT_LIMITS = {
 	motivo: { min: 1, max: 200 },
 	detalle: { max: 200 }
-} as const;
-
-/** Límites de la búsqueda (texto q de hasta 80, q del admin de hasta 100, slugs de hasta 30). */
-export const SEARCH_LIMITS = {
-	q: { max: 80 },
-	qAdmin: { max: 100 },
-	slugCategoria: { max: 30 }
 } as const;
 
 /** Límite del motivo de moderación del admin (texto recortado a 200). */

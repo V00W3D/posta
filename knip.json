@@ -25,7 +25,6 @@
 				"scripts/*.ts",
 				"static/**/*",
 				"src/lib/features/auth/index.ts",
-				"src/lib/features/buscador/index.ts",
 				"src/lib/features/errores/index.ts",
 				"src/lib/features/media/index.ts",
 				"src/lib/features/posts/index.ts",

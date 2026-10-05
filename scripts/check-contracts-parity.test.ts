@@ -70,7 +70,7 @@ describe("contracts-parity", () => {
 	test("CA-INFRA-23-01: topes duplicados iguales al backend", async () => {
 		const back = await read(`${BACK}/limites.ts`);
 		const front = await read(`${FRONT}/limits.ts`);
-		for (const name of ["POST_LIMITS", "MESSAGE_LIMITS", "ACCOUNT_LIMITS", "ATTRIBUTE_LIMITS", "GROUP_LIMITS", "SEARCH_LIMITS", "REPORT_LIMITS"]) {
+		for (const name of ["POST_LIMITS", "MESSAGE_LIMITS", "ACCOUNT_LIMITS", "ATTRIBUTE_LIMITS", "GROUP_LIMITS", "REPORT_LIMITS"]) {
 			expect(blockOf(front, name)).toBe(blockOf(back, name));
 		}
 	});
