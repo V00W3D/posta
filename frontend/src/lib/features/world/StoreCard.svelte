@@ -24,7 +24,7 @@
 
 	// Propósito: si la foto cae, mostrar el recuadro imagen-rota compacto.
 	let rota = $state(false);
-	let fotoSrc = $derived(safeUrl(post.foto));
+	let photoSrc = $derived(safeUrl(post.foto));
 	$effect(() => {
 		void post.foto;
 		rota = false;
@@ -48,9 +48,9 @@
 		}
 	}}
 >
-	{#if fotoSrc && !rota}
+	{#if photoSrc && !rota}
 		<img
-			src={fotoSrc}
+			src={photoSrc}
 			alt={`Foto de ${post.titulo}`}
 			loading="lazy"
 			class="aspect-[4/3] w-full object-cover"
@@ -58,9 +58,9 @@
 		/>
 	{:else}
 		<span
-			role={fotoSrc ? 'img' : undefined}
-			aria-label={fotoSrc ? `La imagen de «${post.titulo}» no cargó` : undefined}
-			aria-hidden={fotoSrc ? undefined : 'true'}
+			role={photoSrc ? 'img' : undefined}
+			aria-label={photoSrc ? `La imagen de «${post.titulo}» no cargó` : undefined}
+			aria-hidden={photoSrc ? undefined : 'true'}
 			class="flex aspect-[4/3] w-full items-center justify-center bg-ink-100 text-ink-600"
 		>
 			<Icon name="ImageOff" tamano={24} />

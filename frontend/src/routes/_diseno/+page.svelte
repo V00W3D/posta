@@ -6,7 +6,7 @@
 	 * (componentes base y estados). Solo en desarrollo: en
 	 * producción muestra "no existe".
 	 */
-	import { FONDOS_CATALOGO, fondoDeCategoria } from '$lib/features/posts/note-palette';
+	import { BACKGROUNDS, backgroundOfCategory } from '$lib/features/posts/note-palette';
 	import { THEME } from '$lib/design-system/tokens';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Field from '$lib/design-system/primitives/Field.svelte';
@@ -78,8 +78,8 @@
 
 		<h2 class="mt-8 text-display-sm">Postas por categoría (7)</h2>
 		<div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-			{#each Object.entries(FONDOS_CATALOGO) as [slug, par] (slug)}
-				{@const resuelto = fondoDeCategoria(slug)}
+			{#each Object.entries(BACKGROUNDS) as [slug, par] (slug)}
+				{@const resuelto = backgroundOfCategory(slug)}
 				<article
 					class=" border border-ink-200 p-3"
 					style="background: {resuelto.tinta}; border-top: 6px solid {resuelto.acento}"

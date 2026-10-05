@@ -232,13 +232,13 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	// Si falla, queda el recuadro con icono y la tarjeta no se rompe.
 	let brokenLocal = $state(false);
 	// Propósito: shimmer mientras la foto carga (se apaga al cargar o fallar).
-	let fotoLista = $state(false);
+	let photoLoaded = $state(false);
 	// Propósito: la foto del backend llega relativa (/medios/…) y cuelga de la API;
 	// safeUrl la absolutiza igual que en perfil y grupo.
-	let fotoSrc = $derived(safeUrl(post.foto));
+	let photoSrc = $derived(safeUrl(post.foto));
 	// Propósito: la API expone miniatura (?t=mini) solo para medios propios;
 	// el feed pide mini primero y la completa solo si hace falta.
-	let fotoMini = $derived(fotoSrc && fotoSrc.includes('/medios/') ? `${fotoSrc}?t=mini` : null);
+	let photoMini = $derived(photoSrc && photoSrc.includes('/medios/') ? `${photoSrc}?t=mini` : null);
 	// Propósito: modal de detalle (POST-12): el contenido que antes vivía en
 	// la pestaña Detalle (foto, renglones, lector, datos) se abre desde el
 	// "···" sin navegar. Si falla, el modal cierra sin romper la tarjeta.
@@ -246,7 +246,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	$effect(() => {
 		void post.foto;
 		brokenLocal = false;
-		fotoLista = false;
+		photoLoaded = false;
 	});
 	let photoFailed = $derived(imageError || brokenLocal);
 </script>
@@ -362,25 +362,25 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 			</div>
 			<!-- CI foto 4:3 (mini 40×40) + CC texto + CD dato key. -->
 			<div class="fila-centro">
-				{#if fotoSrc && !photoFailed}
+				{#if photoSrc && !photoFailed}
 						<img
 						class="ci-foto"
-						class:foto-cargando={!fotoLista}
-						src={fotoSrc}
-						srcset={fotoMini ? `${fotoMini} 400w, ${fotoSrc} 1200w` : undefined}
+						class:foto-cargando={!photoLoaded}
+						src={photoSrc}
+						srcset={photoMini ? `${photoMini} 400w, ${photoSrc} 1200w` : undefined}
 						sizes="(max-width: 700px) 100vw, 700px"
 						alt={post.titulo}
 						loading="lazy"
 						width={size === 'mini' ? 40 : 400}
 						height={size === 'mini' ? 40 : 300}
 						onload={() => {
-							fotoLista = true;
+							photoLoaded = true;
 						}}
 						onerror={() => {
 							brokenLocal = true;
 						}}
 					/>
-				{:else if fotoSrc && photoFailed}
+				{:else if photoSrc && photoFailed}
 					<div
 						class="ci-foto-error"
 						role="img"

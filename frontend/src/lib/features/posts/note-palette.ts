@@ -106,7 +106,7 @@ export type ParFondo = {
  *  Fuente única: app.css los espeja y `accent_hex` del seed coincide
  *  con la cinta. La categoría legacy solo vive en el wire; la UI visible
  *  usa propiedades (PROPERTY_PAPERS) desde D-34. */
-export const FONDOS_CATALOGO: Record<string, ParFondo> = {
+export const BACKGROUNDS: Record<string, ParFondo> = {
 	venta_oferta: { fondo: '#f3e3a9', acento: '#a8681f', icono: 'tag' },
 	objetos_perdidos: { fondo: '#d5e6ee', acento: '#3f7390', icono: 'search' },
 	alerta_reporte: { fondo: '#f1d3c8', acento: '#9a3a26', icono: 'triangle-alert' },
@@ -137,10 +137,10 @@ const ALIAS_CATEGORIA: Record<string, string> = {
 /** Resuelve el fondo de una categoría (tinta + acento). Clave
  *  desconocida → marfil con acento de venta (visible pero sobria).
  *  Uso interno/compatibilidad: la UI visible usa `PROPERTY_PAPERS`. */
-export const fondoDeCategoria = (category: string): { tinta: string; acento: string } => {
-	const canonico = FONDOS_CATALOGO[category] ? category : (ALIAS_CATEGORIA[category] ?? null);
-	if (canonico && FONDOS_CATALOGO[canonico]) {
-		const v = FONDOS_CATALOGO[canonico]!;
+export const backgroundOfCategory = (category: string): { tinta: string; acento: string } => {
+	const canonico = BACKGROUNDS[category] ? category : (ALIAS_CATEGORIA[category] ?? null);
+	if (canonico && BACKGROUNDS[canonico]) {
+		const v = BACKGROUNDS[canonico]!;
 		return { tinta: v.fondo, acento: v.acento };
 	}
 	return { tinta: TINTA_BASE['marfil']!, acento: '#a8681f' };

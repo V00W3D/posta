@@ -220,7 +220,7 @@ export const parseSeedAccents = (seed: string): Map<string, string> => {
   return out;
 };
 
-/** Parsea FONDOS_CATALOGO slug → acento desde note-palette.ts (por posición, sin nombrar claves). */
+/** Parsea BACKGROUNDS slug → acento desde note-palette.ts (por posición, sin nombrar claves). */
 export const parseCintas = (palette: string): Map<string, string> => {
   const out = new Map<string, string>();
   const rx = /(\w+):\s*\{\s*\w+:\s*'([^']+)'\s*,\s*\w+:\s*'([^']+)'/g;
