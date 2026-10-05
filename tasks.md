@@ -18930,11 +18930,15 @@ tipo: cliente
 alcance: TFI
 horas: 0.5
 depende_de: []
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
 doing: 2026-10-05
+done: 2026-10-05
+cierre: "Paquete promo/ borrado + referencias (workspaces, scripts, greps, knip); app intacta."
+commit:
+ci_verde:
 done:
 cierre:
 commit:
@@ -19012,11 +19016,11 @@ tipo: servidor
 alcance: TFI
 horas: 2
 depende_de: []
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:
