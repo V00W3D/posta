@@ -25,7 +25,6 @@
 	import Tooltip from '$lib/design-system/primitives/Tooltip.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import ListaInfinita from '$lib/design-system/primitives/ListaInfinita.svelte';
-	import PropertyBar from '$lib/design-system/primitives/PropertyBar.svelte';
 	import Skeleton from '$lib/design-system/primitives/Skeleton.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 
@@ -45,7 +44,6 @@
 	let demoCompartir = $state(false);
 	let demoBloquear = $state(false);
 	let demoTab = $state('uno');
-	let demoCategory: string | null = $state(null);
 	let demoChip = $state(false);
 	let demoTexto = $state('hola');
 </script>
@@ -290,21 +288,6 @@
 				bind:activa={demoTab}
 			/>
 			<p class="mt-2 text-body text-ink-700">Activa: {demoTab}</p>
-		</div>
-
-		<h2 class="mt-8 text-display-sm">Barra de propiedades (PROP)</h2>
-		<div class="mt-3 border border-ink-200 bg-paper-raised">
-			<PropertyBar
-				selected={demoCategory}
-				onSelect={(slug) => (demoCategory = slug)}
-				items={[
-					{ slug: 'mercado', label: 'Mercado', icon: 'Tag', ribbon: 'var(--color-cinta-venta_oferta)' },
-					{ slug: 'ayuda', label: 'Ayuda', icon: 'HandHeart', ribbon: 'var(--color-cinta-ayuda_mutua)' },
-					{ slug: 'aviso', label: 'Aviso', icon: 'TriangleAlert', ribbon: 'var(--color-cinta-alerta_reporte)' },
-					{ slug: 'dialogo', label: 'Diálogo', icon: 'Lightbulb', ribbon: 'var(--color-cinta-propuesta)' }
-				]}
-			/>
-			<p class="p-3 text-caption text-ink-600">Elegida: {demoCategory ?? 'Todas'}</p>
 		</div>
 
 		<h2 class="mt-8 text-display-sm">EstadoVista: cargando / vacío / error / privado</h2>

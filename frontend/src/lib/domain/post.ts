@@ -208,6 +208,7 @@ export { VERB_LABELS, isCategoryVerb, verbsOf } from 'posta-shared';
 
 /** Verbo de resolución por categoría (etiqueta del botón del autor). */
 export const verboResolver = (categoria: string): string => {
+	if (categoria === 'venta_oferta') return 'Vendido';
 	if (categoria === 'objetos_perdidos') return 'Recuperado';
 	if (categoria === 'alerta_reporte') return 'Ya pasó';
 	return 'Resuelta';

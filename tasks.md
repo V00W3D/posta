@@ -17655,6 +17655,41 @@ La barra del feed muestra Todas + mercado, ayuda, aviso y diálogo. Tocar una fi
 
 <!-- CARD-END id=PROP-06 -->
 
+<!-- CARD-START id=PROP-07 -->
+
+---
+
+id: PROP-07
+titulo: "Rótulos por propiedad en tarjetas"
+epica: PROP
+tipo: cliente
+alcance: TFI
+horas: 1
+depende_de: [PROP-01]
+estado: Doing
+fechas:
+backlog: 2026-10-05
+todo:
+doing: 2026-10-05
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# PROP-07 — Rótulos por propiedad en tarjetas
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- Cero slugs de categoría visibles: la tarjeta muestra MERCADO/AYUDA/AVISO/DIÁLOGO con icono y cinta de la propiedad.
+
+## Criterios de aceptación
+
+- [ ] **CA-PROP-07-01** · Feed y detalle muestran rótulo de propiedad, sin slugs legacy visibles.
+
+<!-- CARD-END id=PROP-07 -->
+
 <!-- CARD-START id=ISLA-01 -->
 
 ---

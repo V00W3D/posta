@@ -366,7 +366,7 @@
 					<p class="mt-1 text-body text-ink-700">
 						Publicada {safeFormatDate(post.created_at)}{typeof post.vistas === 'number' ? ` · ${post.vistas} vistas` : ''}{post.expires_at ? ` · Vence ${safeFormatDate(post.expires_at)}` : ''}
 					</p>
-					{#if post.resolved}<p class="mt-1 text-body font-semibold text-ink-900" role="status">Resuelta</p>{/if}
+					{#if post.resolved}<p class="mt-1 text-body font-semibold text-ink-900" role="status">{verboResolver(post.categoria)}</p>{/if}
 				</section>
 			</aside>
 		</div>

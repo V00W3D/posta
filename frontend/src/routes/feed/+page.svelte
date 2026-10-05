@@ -24,7 +24,6 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	import TiendaCard from '$lib/features/world/StoreCard.svelte';
 	import PostForm from '$lib/features/posts/PostForm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
-	import PropertyBar from '$lib/design-system/primitives/PropertyBar.svelte';
 	import Menu from '$lib/design-system/primitives/Menu.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
@@ -35,20 +34,6 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 
 	const LIMITE = 20;
 
-	// Propósito: ítems de la barra de propiedades (PROP D-34–D-40): Siguiendo
-	// primero con sesión, luego las 4 propiedades combinables (sin literales de categorías).
-	// Qué falla si: nada (lista estática). Efecto: barra completa siempre.
-	let itemsBarra = $derived(
-		[
-			...(session.getAutenticado()
-				? [{ slug: 'siguiendo', label: 'Siguiendo', icon: 'Users' as const, ribbon: 'var(--color-ink-900)' }]
-				: []),
-			{ slug: 'mercado', label: 'Mercado', icon: 'Tag' as const, ribbon: 'var(--color-cinta-venta_oferta)' },
-			{ slug: 'ayuda', label: 'Ayuda', icon: 'HandHeart' as const, ribbon: 'var(--color-cinta-ayuda_mutua)' },
-			{ slug: 'aviso', label: 'Aviso', icon: 'TriangleAlert' as const, ribbon: 'var(--color-cinta-alerta_reporte)' },
-			{ slug: 'dialogo', label: 'Diálogo', icon: 'Lightbulb' as const, ribbon: 'var(--color-cinta-propuesta)' }
-		]
-	);
 	// Tienda: vista compacta de la propiedad mercado (antes ventas+servicios).
 	const TIENDA_PROP = 'mercado';
 
@@ -75,14 +60,10 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	let nFiltros = $derived(contarFiltros(fq));
 	let hayFiltros = $derived(nFiltros > 0);
 
-	// Propósito: selección de la barra (PROP) desde la URL.
-	// Qué falla si: la URL trae una propiedad inválida (vuelve a Todas). Efecto: filtro simple.
-	let seleccionadoBarra: string | null = $derived(
-		fq.origen === 'siguiendo' ? 'siguiendo' : fq.prop
-	);
-	const elegirBarra = (slug: string | null): void => {
-		if (slug === 'siguiendo') irFeed({ origen: 'siguiendo', prop: undefined });
-		else irFeed({ prop: slug ?? undefined, origen: undefined });
+	// Propósito: toggle de propiedad desde el menú (elegir la activa vuelve a Todas).
+	const elegirProp = (slug: string | null): void => {
+		if (slug === null || fq.prop === slug) irFeed({ prop: undefined });
+		else irFeed({ prop: slug });
 	};
 
 	$effect(() => {
@@ -260,16 +241,18 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	<div data-cabecera-contenido class="pt-4">
 		<h1 class="sr-only">Feed</h1>
 		<div class="flex items-stretch gap-1">
-			<div class="min-w-0 flex-1">
-				<PropertyBar items={itemsBarra} selected={seleccionadoBarra} onSelect={elegirBarra} />
-			</div>
 			<div class="relative flex items-center">
 				<Menu
-					buttonLabel="Orden del feed"
+					buttonLabel="Filtros del feed"
 					icon="SlidersHorizontal"
 					items={[
-						{ label: 'Más nuevas', icon: fq.orden === 'nuevas' ? 'Check' as const : undefined, action: () => irFeed({ orden: 'nuevas' }) },
-						{ label: 'Vencen pronto', icon: fq.orden === 'vencen-pronto' ? 'Check' as const : undefined, action: () => irFeed({ orden: 'vencen-pronto' }) }
+						{ label: 'Propiedad: Todas', icon: !fq.prop ? 'Check' as const : undefined, action: () => elegirProp(null) },
+						{ label: 'Propiedad: Mercado', icon: fq.prop === 'mercado' ? 'Check' as const : undefined, action: () => elegirProp('mercado') },
+						{ label: 'Propiedad: Ayuda', icon: fq.prop === 'ayuda' ? 'Check' as const : undefined, action: () => elegirProp('ayuda') },
+						{ label: 'Propiedad: Aviso', icon: fq.prop === 'aviso' ? 'Check' as const : undefined, action: () => elegirProp('aviso') },
+						{ label: 'Propiedad: Diálogo', icon: fq.prop === 'dialogo' ? 'Check' as const : undefined, action: () => elegirProp('dialogo') },
+						{ label: 'Orden: Más nuevas', icon: fq.orden === 'nuevas' ? 'Check' as const : undefined, action: () => irFeed({ orden: 'nuevas' }) },
+						{ label: 'Orden: Vencen pronto', icon: fq.orden === 'vencen-pronto' ? 'Check' as const : undefined, action: () => irFeed({ orden: 'vencen-pronto' }) }
 					]}
 				/>
 				{#if fq.orden !== 'nuevas'}

@@ -17,18 +17,18 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 	 */
 
 	import PostPaper from '$lib/features/posts/PostPaper.svelte';
-	import { papelDeCategoria } from '$lib/features/posts/note-palette';
+	import { paperOfProperty, propertyOfPost, propertyLabel } from '$lib/features/posts/note-palette';
 	import { keyDetailOf, rowsOf } from '$lib/features/posts/post-note';
 	import { verbsOf } from '$lib/domain/post';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import Menu, { type ItemMenu } from '$lib/design-system/primitives/Menu.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts/share';
-	import { verboResolver, byExpiring } from '$lib/domain/post';
+	import { verboResolver, byExpiring, SLUG_BY_PROPERTY } from '$lib/domain/post';
 	import { timeAgo, safeFullDate, formatNumber } from '$lib/utils/format';
 	import type { Post } from '$lib/domain/post';
 
-	import { iconFor } from '$lib/features/posts/category-icons';
+	import { iconForProperty } from '$lib/features/posts/category-icons';
 
 	type Row = {
 		label: string;
@@ -85,9 +85,11 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		onOpen
 	}: Props = $props();
 
-	// Propósito: el papel manda el color de cinta/pin; la tinta AA la resuelve PostPaper.
+	// Propósito: el papel manda el color de cinta/pin por propiedad visible
+	// (D-34, sin categorías a la vista); la tinta AA la resuelve PostPaper.
 	// Si falla, se usa la tinta base y el papel nunca queda ilegible.
-	let par = $derived(papelDeCategoria(post.categoria));
+	let propiedad = $derived(propertyOfPost(post));
+	let par = $derived(paperOfProperty(propiedad));
 	let esChinche = $derived((post.estilo as { borde?: string } | null)?.borde === 'chinche');
 	let visibleRows = $derived(rowsOf(rows));
 	let activeKeyDetail = $derived(
@@ -143,7 +145,7 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 		<span class="sr-only">Cargando…</span>
 	</div>
 {:else}
-	<PostPaper id={post.id} estilo={post.estilo} pin={par.cinta} categoria={post.categoria}>
+	<PostPaper id={post.id} estilo={post.estilo} pin={par.cinta} categoria={SLUG_BY_PROPERTY[propiedad] ?? post.categoria}>
 		<article
 			aria-label={`Posta de ${post.author_username}: ${post.titulo}`}
 			data-size={size}
@@ -155,13 +157,11 @@ MAIN OPERATION: Renderiza las zonas AI AC AD / CI CC CD / BI BC BD de una posta
 			{:else}
 				<span class="ai-cinta" style:background={par.cinta} aria-hidden="true"></span>
 			{/if}
-			<!-- AC categoría + AD sello y menú. -->
+			<!-- AC propiedad + AD sello y menú. -->
 			<div class="fila-ac-ad">
 				<p class="ac-categoria" style:color={par.cinta}>
-					{#if post.categoria_icon}
-						<Icon name={iconFor(post.categoria_icon)} />
-					{/if}
-					<span class="ac-nombre">{post.categoria.toUpperCase()}</span>
+					<Icon name={iconForProperty(propiedad)} />
+					<span class="ac-nombre">{propertyLabel(propiedad)}</span>
 				</p>
 				<div class="ad-estado">
 					{#if sello}
