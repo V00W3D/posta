@@ -17701,11 +17701,11 @@ tipo: pantalla
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-11]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:
@@ -17740,16 +17740,15 @@ tipo: pantalla
 alcance: TFI
 horas: 0.5
 depende_de: [DIS-15]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
 doing: 2026-10-05
-done:
-cierre:
+done: 2026-10-05
+cierre: "Recuadro imagen-rota compacto, precio dentro (120.000), textos con clamp; e2e ui50 + screenshots 320/390/1366."
 commit:
 ci_verde:
-no_verificado:
 ---
 
 # UI-50 — Foto rota en tarjetas del feed

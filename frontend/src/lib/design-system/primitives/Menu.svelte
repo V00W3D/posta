@@ -37,6 +37,28 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 	let { buttonLabel, items, ariaLabel, icon = 'Ellipsis', triggerLabel }: Props = $props();
 	let abierto = $state(false);
 	let caja = $state<HTMLElement | null>(null);
+	let panel = $state<HTMLElement | null>(null);
+
+	// Propósito: el panel nunca sale del viewport horizontal; si se
+	// recorta a la izquierda se alinea al borde, y si se recorta a la
+	// derecha vuelve al lado por defecto. En celular es hoja inferior fija.
+	$effect(() => {
+		if (!abierto || !panel) return;
+		const el = panel;
+		requestAnimationFrame(() => {
+			if (matchMedia('(max-width: 639px)').matches) return;
+			el.style.left = '';
+			el.style.right = '';
+			const r = el.getBoundingClientRect();
+			if (r.left < 0) {
+				el.style.left = '0';
+				el.style.right = 'auto';
+			} else if (r.right > window.innerWidth) {
+				el.style.left = 'auto';
+				el.style.right = '0';
+			}
+		});
+	});
 
 	// Propósito: cerrar al perder el foco o con Escape; devuelve foco al botón.
 	// Si falla (sin DOM en SSR), el menú simplemente no abre.
@@ -122,6 +144,7 @@ MAIN OPERATION: Botón disparador + panel rectangular; en <640px el panel se anc
 	{/if}
 	{#if abierto}
 		<ul
+			bind:this={panel}
 			role="menu"
 			class="menu-panel border border-ink-300 bg-paper-raised py-1 shadow-md"
 		>
