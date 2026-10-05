@@ -19356,11 +19356,11 @@ tipo: pantalla
 alcance: TFI
 horas: 3
 depende_de: [UI-58]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:
