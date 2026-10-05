@@ -19344,3 +19344,159 @@ Sin "Responder" en ningún lado; Comentarios colapsado con contador; caja con av
 - [ ] **CA-POST-18-01** · Test: 0 textos "Responder" visibles; Comentarios abre al tocar con caja+avatar; comento y aparece.
 
 <!-- CARD-END id=POST-18 -->
+
+<!-- CARD-START id=UI-60 -->
+
+---
+
+id: UI-60
+titulo: "Header centrado, botones sanos y CSS minimalista"
+epica: UI
+tipo: pantalla
+alcance: TFI
+horas: 3
+depende_de: [UI-58]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# UI-60 — Header centrado, botones sanos y CSS minimalista
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- Header: izquierda avatar+@usuario | centro fila de iconos de propiedad | derecha fecha "dd/mm/aaaa - hace X" (relativo corto, máx 2 cifras; 3 solo pasado un siglo) + "···" en la esquina. Fecha absoluta+relativa desde format.ts (nada a mano). Todos los botones/menús de la tarjeta sanos (···, autor, menús rotos hoy). CSS minimalista/formal/legible con iconos en vez de letras, verificado con screenshot de TODAS las tarjetas del feed, no de una.
+
+## Qué es
+
+Reorden + formato de fecha corto + reparación de botones/menús + pulido CSS con QA visual tarjeta por tarjeta.
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-60-01** · Test: orden avatar|iconos|fecha+···, fecha "dd/mm/aaaa - hace 2 d", menús abren sanos, screenshots de todas las tarjetas.
+
+<!-- CARD-END id=UI-60 -->
+
+<!-- CARD-START id=POST-19 -->
+
+---
+
+id: POST-19
+titulo: "Reacción press-and-hold dentro del post"
+epica: POST
+tipo: cliente
+alcance: TFI
+horas: 2
+depende_de: [POST-17]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# POST-19 — Reacción press-and-hold dentro del post
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- El botón de reaccionar vive DENTRO del post abajo-izquierda, encima del navbar, sin letras (icono lindo, no el actual). Mantener apretado despliega emojis; soltar sobre uno reacciona; "+" final abre el modal. La fila/barra de reacciones fuera del post se va.
+
+## Qué es
+
+Botón con press-and-hold + modal; ReactionBar externa eliminada; conteos discretos + quiénes autor intactos.
+
+## Criterios de aceptación
+
+- [ ] **CA-POST-19-01** · Test: hold despliega, soltar reacciona, "+" abre modal, sin fila externa.
+
+<!-- CARD-END id=POST-19 -->
+
+<!-- CARD-START id=POST-20 -->
+
+---
+
+id: POST-20
+titulo: "Comentarios siempre visibles + navbar"
+epica: POST
+tipo: cliente
+alcance: TFI
+horas: 3
+depende_de: [POST-18, POST-14]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# POST-20 — Comentarios siempre visibles + navbar
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- Comentarios visibles sin abrir nada: cada tarjeta muestra la conversación (tope sensato + "ver más"). Navbar inferior [Comentarios | Métricas | Más]. Se quita "Estadísticas" de la vista principal (rework en Métricas; verbos backend intactos). Comentarios estéticos: fecha + relativo corto, botones icono-only para reaccionar/responder. Tercera sección del navbar a charlar con el dueño (propuesta E.: "Actividad": visto + quiénes, solo autor).
+
+## Qué es
+
+Conversación inline en tarjeta + navbar de 3; sin Estadísticas a la vista; comentarios lindos con iconos.
+
+## Criterios de aceptación
+
+- [ ] **CA-POST-20-01** · Test: comentarios visibles sin expandir; navbar 3 secciones; 0 "Estadísticas" a la vista; botones icono-only.
+
+<!-- CARD-END id=POST-20 -->
+
+<!-- CARD-START id=POST-21 -->
+
+---
+
+id: POST-21
+titulo: "Métricas automáticas en frontend"
+epica: POST
+tipo: cliente
+alcance: TFI
+horas: 3
+depende_de: [POST-20]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# POST-21 — Métricas automáticas en frontend
+
+## Enmienda 2026-10-05 (pedido del dueño)
+
+- Sección Métricas con datos que ya tenemos (conteo comentarios, % por emoji, vistos): el usuario elige QUÉ ver y CÓMO (columnas, filas, torta), dibujado a mano en SVG/Svelte sin dependencias (TFI código propio). Laya enchufará intención después (IA-04).
+
+## Qué es
+
+Gráficos propios + selector qué/cómo sobre datos reales del post.
+
+## Criterios de aceptación
+
+- [ ] **CA-POST-21-01** · Test: métricas reales por post con los 3 tipos de gráfico seleccionables.
+
+<!-- CARD-END id=POST-21 -->
