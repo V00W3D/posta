@@ -30,6 +30,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import EstadoVista from '$lib/design-system/primitives/ViewState.svelte';
 	import ResourceUnavailable from '$lib/features/errores/ResourceUnavailable.svelte';
 	import PostChat from '$lib/features/posts/PostChat.svelte';
+	import PostMetrics from '$lib/features/posts/PostMetrics.svelte';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts/share';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -64,9 +65,8 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	let reportRef = $state<{ abrir: () => void } | null>(null);
 	let reportModal = $state(false);
 	let deleting = $state(false);
-	// Propósito: POST-20 navbar [Comentarios | Métricas | Más]; Métricas es
-	// placeholder digno hasta POST-21 (el bloque Estadísticas se retiró de
-	// la vista principal; verbos y endpoints intactos).
+	// Propósito: POST-20 navbar [Comentarios | Métricas | Más]; Métricas
+	// usa PostMetrics (POST-21, SVG propio determinista del frontend).
 	let tab = $state<'comentarios' | 'metricas' | 'mas'>('comentarios');
 	let isMine = $derived(post ? session.esAutor(post.author_id) : false);
 	let etiquetaVerbo = $derived((t: string) => (VERB_LABELS as Record<string, string>)[t] ?? t);
@@ -351,40 +351,64 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 				</article>
 
 				<nav aria-label="Secciones de la posta" class="mt-4 flex border-y border-ink-200">
-					<button type="button" class="min-h-[44px] flex-1 text-body font-semibold {tab === 'comentarios' ? 'underline' : ''}" aria-pressed={tab === 'comentarios'} onclick={() => (tab = 'comentarios')}>Comentarios</button>
-					<button type="button" class="min-h-[44px] flex-1 text-body font-semibold {tab === 'metricas' ? 'underline' : ''}" aria-pressed={tab === 'metricas'} onclick={() => (tab = 'metricas')}>Métricas</button>
-					<button type="button" class="min-h-[44px] flex-1 text-body font-semibold {tab === 'mas' ? 'underline' : ''}" aria-pressed={tab === 'mas'} onclick={() => (tab = 'mas')}>Más</button>
+					<button
+						type="button"
+						class="min-h-[44px] flex-1 text-body font-semibold {tab === 'comentarios'
+							? 'underline'
+							: ''}"
+						aria-pressed={tab === 'comentarios'}
+						onclick={() => (tab = 'comentarios')}>Comentarios</button
+					>
+					<button
+						type="button"
+						class="min-h-[44px] flex-1 text-body font-semibold {tab === 'metricas'
+							? 'underline'
+							: ''}"
+						aria-pressed={tab === 'metricas'}
+						onclick={() => (tab = 'metricas')}>Métricas</button
+					>
+					<button
+						type="button"
+						class="min-h-[44px] flex-1 text-body font-semibold {tab === 'mas' ? 'underline' : ''}"
+						aria-pressed={tab === 'mas'}
+						onclick={() => (tab = 'mas')}>Más</button
+					>
 				</nav>
 
 				{#if tab === 'comentarios'}
-				<div class="mt-4 flex w-full flex-col" aria-label="Comentarios" data-post-id={post.id}>
-					<PostChat {post} hideTitle colapsable={false} onchange={() => detail.reload()} />
-				</div>
+					<div class="mt-4 flex w-full flex-col" aria-label="Comentarios" data-post-id={post.id}>
+						<PostChat {post} hideTitle colapsable={false} onchange={() => detail.reload()} />
+					</div>
 				{:else if tab === 'metricas'}
-				<section class="mt-4 border border-ink-200 bg-paper-raised p-3" aria-label="Métricas">
-					<h2 class="font-display text-base font-semibold text-ink-900">Métricas</h2>
-					<p class="mt-1 text-body text-ink-600">Métricas llegan en POST-21.</p>
-					<SeenViewers {viewers} />
-				</section>
-				{:else}
-				<div class="mt-4 flex w-full flex-col gap-4" aria-label="Más">
-					<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Acciones extra">
-						<h2 class="font-display text-base font-semibold text-ink-900">Más</h2>
-						<div class="mt-2 flex flex-col gap-1">
-							{#if isMine && !post.resolved}
-								<button
-									type="button"
-									class="min-h-[44px] text-left text-body font-semibold text-ink-700 hover:underline"
-									onclick={() => void resolvePost()}>{verboResolver(post.categoria)}</button
-								>
-							{:else}
-								<p class="text-body text-ink-600">
-									Sin acciones extra: todo está en el menú «···» y en el autor.
-								</p>
-							{/if}
-						</div>
+					<section class="mt-4 border border-ink-200 bg-paper-raised p-3" aria-label="Métricas">
+						<h2 class="font-display text-base font-semibold text-ink-900">Métricas</h2>
+						<PostMetrics
+							comments={post.n_mensajes ?? 0}
+							views={post.vistas ?? 0}
+							reactions={reactionCounts}
+							responseCounts={counts}
+						/>
+						<SeenViewers {viewers} />
 					</section>
-				</div>
+				{:else}
+					<div class="mt-4 flex w-full flex-col gap-4" aria-label="Más">
+						<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Acciones extra">
+							<h2 class="font-display text-base font-semibold text-ink-900">Más</h2>
+							<div class="mt-2 flex flex-col gap-1">
+								{#if isMine && !post.resolved}
+									<button
+										type="button"
+										class="min-h-[44px] text-left text-body font-semibold text-ink-700 hover:underline"
+										onclick={() => void resolvePost()}>{verboResolver(post.categoria)}</button
+									>
+								{:else}
+									<p class="text-body text-ink-600">
+										Sin acciones extra: todo está en el menú «···» y en el autor.
+									</p>
+								{/if}
+							</div>
+						</section>
+					</div>
 				{/if}
 
 				<ReportarModal

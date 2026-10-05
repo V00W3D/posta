@@ -25,7 +25,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con conversación visible 
 	import { worldApi } from '$lib/features/world/api';
 	import type { Post } from '$lib/domain/post';
 	import { PostNote, ReportModal as ReportarModal } from '$lib/features/posts';
-	import { SeenViewers } from '$lib/features/posts';
+	import { SeenViewers, PostMetrics } from '$lib/features/posts';
 	import { confirmDialog } from '$lib/design-system/primitives/confirm.svelte';
 
 	type Props = {
@@ -366,7 +366,7 @@ MAIN OPERATION: Renderiza un Papelito tamaño tarjeta con conversación visible 
 		</section>
 	{:else if tab === 'metricas'}
 		<section aria-label="Métricas" class="mt-1 px-1 py-2">
-			<p class="text-body text-ink-600">Métricas llegan en POST-21.</p>
+			<PostMetrics comments={nComments} views={post.vistas ?? 0} reactions={rcounts} responseCounts={counts} />
 		</section>
 	{:else}
 		<section aria-label="Más" class="mt-1 flex flex-col gap-1 px-1">
