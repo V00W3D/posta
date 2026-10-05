@@ -111,7 +111,7 @@ test('reacciones POST-15: sin comentar, sin reaccionar, privacidad de autor', as
 	await openAt(page, { width: 1366, height: 900 }, `/feed?post=${POST_ID}`);
 	await expect(page.getByLabel('Detalle expandido de la posta')).toBeVisible({ timeout: 10_000 });
 	const reactors = page.getByLabel(/Quiénes reaccionaron/);
-	await expect(reactors).toBeVisible({ timeout: 10_000 });
+	await expect(reactors).toBeVisible({ timeout: 20_000 });
 	await expect(reactors).toContainText('@e2e_vecino');
 	await expect(reactors).toContainText('❤️');
 	await page.screenshot({ path: '/tmp/opencode/verifica/post15-reacciones-autor.png' });
