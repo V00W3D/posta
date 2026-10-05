@@ -113,6 +113,48 @@ export const safeFullDate = (iso: string | null | undefined): string | null => {
 	return fullDate(d);
 };
 /**
+ * Fecha numérica es-AR "dd/mm/aaaa" para cabecera de tarjeta (UI-60).
+ * @param date Ya parseada; @returns Día/mes/año con ceros.
+ */
+export const numericDate = (date: Date): string => {
+	const dd = String(date.getDate()).padStart(2, '0');
+	const mm = String(date.getMonth() + 1).padStart(2, '0');
+	return `${dd}/${mm}/${date.getFullYear()}`;
+};
+
+/**
+ * Relativo corto UI-60 ("hace 1 min", "hace 2 d", "hace 1 mes").
+ * Máx 2 cifras por unidad: si pasa de 99 sube a la siguiente.
+ * @param iso ISO-8601 o ausente; @param now Reloj inyectable en ms; @returns Relativo corto o "fecha desconocida".
+ */
+export const shortAgo = (iso: string | null | undefined, now: number = Date.now()): string => {
+	if (!iso) return 'fecha desconocida';
+	const t = new Date(iso).getTime();
+	if (isNaN(t)) return 'fecha desconocida';
+	const diffMin = Math.max(0, Math.floor((now - t) / 60000));
+	if (diffMin < 1) return 'recién';
+	if (diffMin <= 99) return `hace ${diffMin} min`;
+	const hs = Math.floor(diffMin / 60);
+	if (hs <= 99) return `hace ${hs} h`;
+	const dias = Math.floor(hs / 24);
+	if (dias <= 99) return `hace ${dias} d`;
+	const meses = Math.floor(dias / 30);
+	if (meses <= 99) return `hace ${meses} mes`;
+	const anos = Math.floor(dias / 365);
+	return `hace ${anos} años`;
+};
+
+/**
+ * Cabecera UI-60: "dd/mm/aaaa - hace X" (absoluta + relativo corto).
+ * @param iso ISO-8601 o ausente; @param now Reloj inyectable en ms; @returns Fecha compuesta o fallback.
+ */
+export const cardDate = (iso: string | null | undefined, now: number = Date.now()): string => {
+	if (!iso) return 'fecha desconocida';
+	const d = new Date(iso);
+	if (isNaN(d.getTime())) return 'fecha desconocida';
+	return `${numericDate(d)} - ${shortAgo(iso, now)}`;
+};
+/**
  * Número con miles es-AR ("12.500").
  * @param n Número a formatear; @returns Número agrupado es-AR.
  */

@@ -27,7 +27,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	import { toast } from '$lib/stores/toast.svelte';
 	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts/share';
 	import { verboResolver, byExpiring } from '$lib/domain/post';
-	import { timeAgo, safeFullDate, formatNumber } from '$lib/utils/format';
+	import { safeFullDate, cardDate, formatNumber } from '$lib/utils/format';
 	import type { Post } from '$lib/domain/post';
 
 	import { iconForProperty } from '$lib/features/posts/category-icons';
@@ -137,6 +137,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 				: (post.lugar ?? post.author_vive_en)
 			: null
 	);
+	let cardDateText = $derived(cardDate(post.created_at));
 
 	// Propósito: ítems del menú «…» con icono (D-33); copiar enlace siempre.
 	// Qué falla si: sin portapapeles (fallback en el helper). Efecto: toast.
@@ -200,9 +201,9 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 			data-size={size}
 			class="papelito-zonas {isMine ? 'es-mia' : ''} {isDeleting ? 'borrandose' : ''} {post.resolved ? 'resuelta' : ''}"
 		>
-			<!-- Encabezado formal (UI-58): 4 zonas fijas autor | fecha | iconos | ···. -->
+			<!-- Encabezado formal (UI-60): izquierda autor | centro iconos | derecha fecha + ···. -->
 			<div class="fila-ac-ad cabecera">
-				<div class="cab-zona cab-zona-autor bi-autor-wrap" data-zona="autor" onfocusout={(e) => { if (e.currentTarget instanceof Node && e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)) return; authorOpen = false; }} onkeydown={(e) => { if (e.key === 'Escape') authorOpen = false; }}>
+				<div class="cab-zona cab-zona-autor bi-autor-wrap" data-zona="autor" onfocusout={(e) => { if (e.currentTarget instanceof Node && e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)) return; authorOpen = false; }} onkeydown={(e) => { if (e.key === 'Escape') authorOpen = false; }} >
 					<button type="button" class="bi-autor cabecera-autor" onclick={(e) => { parar(e); authorOpen = !authorOpen; }} aria-haspopup="menu" aria-expanded={authorOpen} aria-label={`Acciones de ${post.author_username}`}>
 						<span class="bi-avatar" data-ui="avatar" aria-hidden="true">{(post.author_username ?? '?').slice(0, 1).toUpperCase()}</span>
 						<span class="cabecera-usuario" data-ui="usuario">@{post.author_username}{placeInAuthor ? ` · ${placeInAuthor}` : ''}</span>
@@ -211,7 +212,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 						<ul role="menu" aria-label={`Acciones de ${post.author_username}`} class="menu-autor border border-ink-300 bg-paper-raised py-1 shadow-md">
 							{#each authorItems as item (item.label)}
 								<li role="none">
-									<button type="button" role="menuitem" class="flex min-h-[44px] w-full cursor-pointer items-center gap-2 px-4 text-left text-body text-ink-900 hover:bg-ink-200" onclick={(e) => { parar(e); item.action(); }} aria-label={item.label}>
+									<button type="button" role="menuitem" class="flex min-h-[44px] w-full cursor-pointer items-center gap-2 px-4 text-left text-body text-ink-900 hover:bg-ink-200" onclick={(e) => { parar(e); item.action(); }} onkeydown={(e) => { if (e.key === 'Escape') authorOpen = false; }} aria-label={item.label}>
 										{#if item.icon}<Icon name={item.icon} />{/if}
 										{item.label}
 									</button>
@@ -220,7 +221,6 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 						</ul>
 					{/if}
 				</div>
-				<time class="cab-zona cab-zona-fecha cabecera-fecha" data-zona="fecha" data-ui="fecha" datetime={post.created_at} title={screenReaderDate ?? undefined}>{timeAgo(post.created_at)}{#if screenReaderDate}<span class="sr-only"> ({screenReaderDate})</span>{/if}</time>
 				<span class="cab-zona cab-zona-iconos ad-estado" data-zona="iconos" data-ui="iconos">
 					{#if size !== 'mini'}
 						<p class="cc-propiedades">{#each propiedades as p (p)}<span class="cc-prop" title={propertyLabel(p)}><Icon name={iconForProperty(p)} tamano={20} etiqueta={propertyLabel(p)} /></span>{/each}</p>
@@ -229,6 +229,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 						<span class="sello dis07-sello">{sello}</span>
 					{/if}
 				</span>
+				<time class="cab-zona cab-zona-fecha cabecera-fecha" data-zona="fecha" data-ui="fecha" datetime={post.created_at} title={screenReaderDate ?? undefined}>{cardDateText}{#if screenReaderDate}<span class="sr-only"> ({screenReaderDate})</span>{/if}</time>
 				<span class="cab-zona cab-zona-mas" data-zona="mas" data-ui="mas">
 					{#if size !== 'mini'}
 						<Menu
@@ -381,7 +382,10 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		text-overflow: ellipsis;
 	}
 	.cab-zona-iconos {
-		margin-left: auto;
+		flex: 1 1 auto;
+		display: flex;
+		justify-content: center;
+		min-width: 0;
 	}
 	.cab-zona-mas {
 		flex: none;
@@ -601,6 +605,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		left: 0;
 		z-index: var(--z-menu);
 		width: 220px;
+		max-width: calc(100vw - 1rem);
 	}
 	.bi-autor {
 		display: flex;
