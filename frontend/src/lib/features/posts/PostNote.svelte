@@ -201,12 +201,12 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 			data-size={size}
 			class="papelito-zonas {isMine ? 'es-mia' : ''} {isDeleting ? 'borrandose' : ''} {post.resolved ? 'resuelta' : ''}"
 		>
-			<!-- Encabezado formal (UI-53): autor a la izquierda, fecha a la derecha. -->
+			<!-- Encabezado formal (UI-58): 4 zonas fijas autor | fecha | iconos | ···. -->
 			<div class="fila-ac-ad cabecera">
-				<div class="bi-autor-wrap" onfocusout={(e) => { if (e.currentTarget instanceof Node && e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)) return; authorOpen = false; }} onkeydown={(e) => { if (e.key === 'Escape') authorOpen = false; }}>
+				<div class="cab-zona cab-zona-autor bi-autor-wrap" data-zona="autor" onfocusout={(e) => { if (e.currentTarget instanceof Node && e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)) return; authorOpen = false; }} onkeydown={(e) => { if (e.key === 'Escape') authorOpen = false; }}>
 					<button type="button" class="bi-autor cabecera-autor" onclick={(e) => { parar(e); authorOpen = !authorOpen; }} aria-haspopup="menu" aria-expanded={authorOpen} aria-label={`Acciones de ${post.author_username}`}>
-						<span class="bi-avatar" aria-hidden="true">{(post.author_username ?? '?').slice(0, 1).toUpperCase()}</span>
-						<span class="cabecera-usuario">@{post.author_username}{placeInAuthor ? ` · ${placeInAuthor}` : ''}</span>
+						<span class="bi-avatar" data-ui="avatar" aria-hidden="true">{(post.author_username ?? '?').slice(0, 1).toUpperCase()}</span>
+						<span class="cabecera-usuario" data-ui="usuario">@{post.author_username}{placeInAuthor ? ` · ${placeInAuthor}` : ''}</span>
 					</button>
 					{#if authorOpen && authorItems.length}
 						<ul role="menu" aria-label={`Acciones de ${post.author_username}`} class="menu-autor border border-ink-300 bg-paper-raised py-1 shadow-md">
@@ -221,13 +221,16 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 						</ul>
 					{/if}
 				</div>
-				<span class="ad-estado">
+				<time class="cab-zona cab-zona-fecha cabecera-fecha" data-zona="fecha" data-ui="fecha" datetime={post.created_at} title={screenReaderDate ?? undefined}>{timeAgo(post.created_at)}{#if screenReaderDate}<span class="sr-only"> ({screenReaderDate})</span>{/if}</time>
+				<span class="cab-zona cab-zona-iconos ad-estado" data-zona="iconos" data-ui="iconos">
 					{#if size !== 'mini'}
 						<p class="cc-propiedades">{#each propiedades as p (p)}<span class="cc-prop" title={propertyLabel(p)}><Icon name={iconForProperty(p)} tamano={20} etiqueta={propertyLabel(p)} /></span>{/each}</p>
 					{/if}
 					{#if sello}
 						<span class="sello dis07-sello">{sello}</span>
 					{/if}
+				</span>
+				<span class="cab-zona cab-zona-mas" data-zona="mas" data-ui="mas">
 					{#if size !== 'mini'}
 						<Menu
 							buttonLabel="Opciones de la posta"
@@ -235,7 +238,6 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 						/>
 					{/if}
 				</span>
-				<time class="cabecera-fecha" datetime={post.created_at} title={screenReaderDate ?? undefined}>{timeAgo(post.created_at)}{#if screenReaderDate}<span class="sr-only"> ({screenReaderDate})</span>{/if}</time>
 			</div>
 			<!-- CI foto 4:3 (mini 40×40) + CC texto + CD dato key. -->
 			<div class="fila-centro">
@@ -365,31 +367,58 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		transition: transform 180ms ease-in;
 		transform: perspective(600px) rotateX(-90deg);
 	}
-	/* Cabecera formal (UI-53): autor izq + estado der + fecha der;
-	 * flex con min-width:0, sin solapes a 320/390/1366. */
+	/* Cabecera formal (UI-58): 4 zonas fijas autor | fecha | iconos | ···;
+	 * flex que no se empujan (min-width:0, ellipsis), a 320 envuelve
+	 * sin solapes ni scroll horizontal. */
 	.cabecera {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
 		min-width: 0;
+		max-width: 100%;
 		flex-wrap: wrap;
-		justify-content: flex-start;
+		overflow: hidden;
+	}
+	.cab-zona {
+		min-width: 0;
+		flex: none;
+	}
+	.cab-zona-autor {
+		flex: 1 1 auto;
+		display: flex;
+		min-width: 0;
+		max-width: 100%;
+	}
+	.cab-zona-fecha {
+		flex: 0 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.cab-zona-iconos {
+		margin-left: auto;
+	}
+	.cab-zona-mas {
+		flex: none;
 	}
 	.cabecera-autor {
-		flex: 1 1 auto;
-		min-width: 0;
+		flex: 0 1 auto;
+		width: fit-content;
+		max-width: 100%;
+		justify-content: flex-start;
 		overflow: hidden;
 	}
 	.ad-estado {
 		flex: none;
 	}
 	.cabecera-usuario {
-		min-width: 0;
-		flex: 1 1 auto;
+		flex: none;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 	.cabecera-fecha {
 		flex: none;
-		margin-left: auto;
 		font-size: var(--font-caption);
 		color: var(--color-ink-600);
 		white-space: nowrap;
