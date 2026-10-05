@@ -16112,6 +16112,7 @@ Agrega al detalle la conversación pública de la posta, las sugerencias del lec
 - [ ] **CA-UI-44-01** · Test: el mensaje enviado aparece antes de la respuesta del servidor. (CU-UI-44-01)
 - [ ] **CA-UI-44-02** · Test: la conversación es una región `aria-live="polite"`. (CU-UI-44-01)
 - [ ] **CA-UI-44-03** · Test: **Aceptar** fija el encuentro y **Descartar** no cambia nada. (CU-UI-44-02)
+- [ ] **CA-UI-44-04** · El texto no dice «IA»: el lector es por reglas, sin modelos (POST-18). (CU-UI-44-01) — Enmienda 2026-10-05: el detalle dice «Conversación monitoreada por IA»; debe decir «lector» o quitarse.
 
 <!-- CARD-END id=UI-44 -->
 
@@ -17688,6 +17689,202 @@ ci_verde: 2026-10-05 (bun run ci exit 0)
 - [ ] **CA-PROP-07-01** · Feed y detalle muestran rótulo de propiedad, sin slugs legacy visibles.
 
 <!-- CARD-END id=PROP-07 -->
+
+<!-- CARD-START id=UI-49 -->
+
+---
+
+id: UI-49
+titulo: "Menú de filtros recortado en el viewport"
+epica: UI
+tipo: pantalla
+alcance: TFI
+horas: 0.5
+depende_de: [DIS-11]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# UI-49 — Menú de filtros recortado en el viewport
+
+## Enmienda 2026-10-05 (QA con navegador real en /feed)
+
+- El menú "Filtros del feed" abre hacia la izquierda y sus ítems quedan cortados por el borde ("piedad: Mercado", "en: Vencen pronto"). Evidencia: /tmp/opencode/verifica/qa-feed-menu.png.
+
+## Qué es
+
+El menú desplegable del feed nunca sale del viewport: abre hacia el lado con lugar (o se alinea al disparador) en cualquier ancho.
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-49-01** · Test de navegador a 1366 y 390 px: todos los ítems del menú visibles, sin recorte horizontal.
+
+<!-- CARD-END id=UI-49 -->
+
+<!-- CARD-START id=UI-50 -->
+
+---
+
+id: UI-50
+titulo: "Foto rota en tarjetas del feed"
+epica: UI
+tipo: pantalla
+alcance: TFI
+horas: 0.5
+depende_de: [DIS-15]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# UI-50 — Foto rota en tarjetas del feed
+
+## Enmienda 2026-10-05 (QA con navegador real en /feed)
+
+- Un post con foto inalcanzable deja un hueco beige gigante (~600 px) en vez del estado imagen-rota (recuadro `ink-100` con `[icono: ImageOff]`). Evidencia: /tmp/opencode/verifica/qa-feed-medio.png y qa-feed-tiendam.png (TiendaCard también).
+
+## Qué es
+
+Si la foto no carga, la tarjeta muestra el estado imagen-rota compacto de DIS-15, en feed, tienda y detalle.
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-50-01** · Test de navegador: post con foto 404 muestra recuadro con icono, sin hueco mayor a la proporción 4:3.
+
+<!-- CARD-END id=UI-50 -->
+
+<!-- CARD-START id=UI-51 -->
+
+---
+
+id: UI-51
+titulo: "Voz «post» en nombres accesibles"
+epica: UI
+tipo: pantalla
+alcance: TFI
+horas: 0.5
+depende_de: [PROP-01]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# UI-51 — Voz «post» en nombres accesibles
+
+## Enmienda 2026-10-05 (QA con navegador real en /feed, D-35)
+
+- El lector anuncia "Posta de anonimo: ..." (article) y "Abrir «...»" hereda contexto de posta. La interfaz debe decir «post».
+
+## Qué es
+
+Nombres accesibles de tarjetas y enlaces usan «post» («Post de @usuario: título»), nunca «posta» fuera de la marca.
+
+## Criterios de aceptación
+
+- [ ] **CA-UI-51-01** · Test: ningún `aria-label` visible en feed/detalle contiene «posta» salvo la marca.
+
+<!-- CARD-END id=UI-51 -->
+
+<!-- CARD-START id=PROP-08 -->
+
+---
+
+id: PROP-08
+titulo: "Verbos de respuesta por propiedad"
+epica: PROP
+tipo: cliente
+alcance: TFI
+horas: 1
+depende_de: [PROP-01, PROP-05]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# PROP-08 — Verbos de respuesta por propiedad
+
+## Enmienda 2026-10-05 (QA con navegador real en /feed)
+
+- En un post DIÁLOGO, "Elegir cómo responder" ofrece Me sumo/Puedo ayudar/Difundir/Preguntar (verbos legacy de propuesta) en vez de A favor/En contra/Preguntar; la sección Estadísticas del detalle lista los mismos verbos equivocados. El backend ya valida por propiedad (isPropertyVerb). Evidencia: /tmp/opencode/verifica/qa-responder.png y qa-detalle.png.
+
+## Qué es
+
+Responder y Estadísticas usan VERBS_BY_PROPERTY (shared) según las propiedades del post, no los verbos de la categoría legacy.
+
+## Criterios de aceptación
+
+- [ ] **CA-PROP-08-01** · Test de navegador: en diálogo el menú ofrece A favor/En contra/Preguntar; en mercado ofrece Ofrecer entre ellos.
+- [ ] **CA-PROP-08-02** · Test: Estadísticas del detalle lista los verbos de las propiedades del post.
+
+<!-- CARD-END id=PROP-08 -->
+
+<!-- CARD-START id=PROP-09 -->
+
+---
+
+id: PROP-09
+titulo: "Renglones con etiqueta y sin duplicar"
+epica: PROP
+tipo: cliente
+alcance: TFI
+horas: 0.5
+depende_de: [PROP-01]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# PROP-09 — Renglones con etiqueta y sin duplicar
+
+## Enmienda 2026-10-05 (QA con navegador real en /feed)
+
+- El valor de un renglón ("Tucumán") flota solo al borde derecho de la tarjeta, sin su etiqueta, y además se repite en la fila del autor ("@beto_compra · hace 6 días · Tucumán"). Evidencia: /tmp/opencode/verifica/qa-feed-abajo.png.
+
+## Qué es
+
+Cada renglón visible muestra etiqueta + valor juntos; el lugar no se duplica en la fila del autor cuando ya va como renglón.
+
+## Criterios de aceptación
+
+- [ ] **CA-PROP-09-01** · Test de navegador: ningún valor de renglón aparece sin su etiqueta ni duplicado en la tarjeta.
+
+<!-- CARD-END id=PROP-09 -->
 
 <!-- CARD-START id=ISLA-01 -->
 
