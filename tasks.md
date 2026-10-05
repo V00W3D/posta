@@ -19356,11 +19356,15 @@ tipo: pantalla
 alcance: TFI
 horas: 3
 depende_de: [UI-58]
-estado: Doing
+estado: Done
 fechas:
 backlog: 2026-10-05
 todo:
 doing: 2026-10-05
+done: 2026-10-05
+cierre: "Orden avatar|iconos|fecha+··· por rects; fecha dd/mm/aaaa + relativo corto; menús sanos; e2e ui60 + screenshots 1366/390."
+commit:
+ci_verde:
 done:
 cierre:
 commit:
@@ -19395,11 +19399,11 @@ tipo: cliente
 alcance: TFI
 horas: 2
 depende_de: [POST-17]
-estado: Backlog
+estado: Doing
 fechas:
 backlog: 2026-10-05
 todo:
-doing:
+doing: 2026-10-05
 done:
 cierre:
 commit:
