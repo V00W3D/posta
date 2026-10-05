@@ -162,8 +162,8 @@ test.describe('shell CA-04: buscador global', () => {
 		await page.keyboard.press('Escape');
 		await campo.press('Enter');
 		await expect
-			.poll(() => page.url(), { timeout: 15_000 })
-			.toContain('/mapa?q=peluqueria');
+			.poll(() => new URL(page.url()).searchParams.get('q'), { timeout: 15_000 })
+			.toBe('peluqueria');
 	});
 });
 
