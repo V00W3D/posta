@@ -378,9 +378,10 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 							<div class="tienda-grid">
 								{#each feed as p (p.id)}
 									<div data-post-id={p.id}>
-										<TiendaCard post={p} />
 										{#if postExpandido === p.id}
 											<PostExpandido postId={p.id} onClose={colapsar} onChange={() => cargarFeed(true)} />
+										{:else}
+											<TiendaCard post={p} />
 										{/if}
 									</div>
 								{/each}
@@ -395,9 +396,10 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 							{#each feed as p, i (p.id)}
 								<article class="tablon-item" data-post-id={p.id}>
 									<button type="button" class="sr-only whitespace-normal break-all" onclick={() => irDetalle(p.id)}>Abrir el post «{p.titulo}»</button>
-									<FeedCard post={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} />
 									{#if postExpandido === p.id}
 										<PostExpandido postId={p.id} onClose={colapsar} onChange={() => cargarFeed(true)} />
+									{:else}
+										<FeedCard post={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} />
 									{/if}
 								</article>
 								{#if i === 4 && sugeridas.length}

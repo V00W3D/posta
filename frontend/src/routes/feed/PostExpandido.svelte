@@ -1,8 +1,8 @@
 <!--
 TYPE: Functional
-ROLE: Detalle expandido inline del feed (POST-10 fase 1)
+ROLE: Detalle expandido inline del feed (POST-10 + nav POST-11)
 RESPONSIBILITY: Composición del detalle de una posta dentro de su tarjeta del feed
-MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + PostDetails + PostChat + lateral
+MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + nav de 4 pestañas (Comentarios/PostChat, Respuestas, Detalle, Más)
 -->
 <script lang="ts">
 	/**
@@ -65,6 +65,12 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + PostDetails +
 	let isMine = $derived(post ? session.esAutor(post.author_id) : false);
 	let etiquetaVerbo = $derived((t: string) => (VERB_LABELS as Record<string, string>)[t] ?? t);
 	let meetup = $derived(post ? encuentroFijadoDe(post.items ?? [], []) : null);
+
+	// Propósito: nav inferior del post (POST-11): organiza el contenido
+	// debajo del papelito en 4 pestañas; todo inline, nada navega.
+	// Sin contador vivo en Comentarios: PostChat no expone conteo y
+	// tocarlo está fuera del límite (solo routes/feed/).
+	let tab = $state<'comentarios' | 'respuestas' | 'detalle' | 'mas'>('comentarios');
 
 	// Propósito: espejar counts/adhesiones de la posta cargada (igual que el detalle).
 	$effect(() => {
@@ -274,34 +280,82 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + PostDetails +
 						onDelete={() => void deletePost()}
 						onAuthor={() => void goto(`/user/${post.author_username}`)}
 					/>
+				</article>
+
+				<div aria-label="Secciones del post" class="mt-4 flex w-full border-b border-ink-200" role="tablist">
+					{#each [{ id: 'comentarios', label: 'Comentarios' }, { id: 'respuestas', label: 'Respuestas' }, { id: 'detalle', label: 'Detalle' }, { id: 'mas', label: 'Más' }] as t}
+						<button
+							type="button"
+							role="tab"
+							aria-selected={tab === t.id}
+							aria-label={t.label}
+							class="min-h-[44px] flex-1 px-2 text-body {tab === t.id ? 'font-semibold text-ink-900 underline underline-offset-4' : 'text-ink-600'}"
+							onclick={() => (tab = t.id as typeof tab)}
+						>{t.label}</button>
+					{/each}
+				</div>
+
+				{#if tab === 'comentarios'}
+				<div class="mt-4 flex w-full flex-col" aria-label="Conversación" role="tabpanel">
+					<PostChat post={post} onchange={() => detail.reload()} />
+				</div>
+				{/if}
+
+				{#if tab === 'respuestas'}
+				<div class="mt-4 border border-ink-200 bg-paper-raised p-3" aria-label="Estadísticas" role="tabpanel">
+					<h2 class="font-display text-base font-semibold text-ink-900">Estadísticas</h2>
+					<ul class="mt-2 flex flex-col gap-1">
+						{#each responseRows(post.categoria, counts, verbsOf, post.propiedades ?? []) as f}
+							<li class="flex items-center justify-between text-body text-ink-700">
+								<button
+									type="button"
+									class="min-h-[44px] text-left hover:underline {myResponses.includes(f.type) ? 'font-semibold' : ''}"
+									aria-pressed={myResponses.includes(f.type)}
+									aria-label="Adherir con {etiquetaVerbo(f.type)}"
+									onclick={() => void toggleResponse(f.type)}
+								>{etiquetaVerbo(f.type)}</button><span class="font-semibold">{f.count}</span>
+							</li>
+						{/each}
+					</ul>
+					{#if responseRows(post.categoria, counts, verbsOf, post.propiedades ?? []).every((f) => f.count === 0)}
+						<p class="text-body text-ink-600">Todavía sin respuestas.</p>
+					{/if}
+				</div>
+				{/if}
+
+				{#if tab === 'detalle'}
+				<div class="mt-4 flex w-full flex-col gap-4" role="tabpanel" aria-label="Detalle">
 					{#if post.foto}
 						<button
 							type="button"
-							class="mt-2 block w-full"
+							class="block w-full"
 							aria-label="Ampliar foto de la posta"
 							onclick={(e) => openViewer(e.currentTarget)}
 						>
 							<img src={post.foto} alt="Foto de {post.titulo}" class="aspect-[4/3] w-full object-cover" loading="lazy" />
 						</button>
 					{/if}
-					{#if isMine && !post.resolved}
-						<button
-							type="button"
-							class="mt-2 inline-flex min-h-[44px] items-center px-3 text-body font-semibold text-ink-700"
-							onclick={() => void resolvePost()}
-							aria-label={`${verboResolver(post.categoria)} la posta «${post.titulo}»`}
-						>
-							{verboResolver(post.categoria)}
-						</button>
+					<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Renglones">
+						<PostDetails items={post.items ?? []} />
+					</section>
+					{#if meetup}
+						<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Encuentro fijado">
+							<h2 class="font-display text-base font-semibold text-ink-900">Encuentro fijado</h2>
+							<p class="mt-1 text-body text-ink-700">{meetup}</p>
+						</section>
 					{/if}
-					<PostDetails items={post.items ?? []} />
-				</article>
-
-				<div class="mt-4 flex w-full flex-col" aria-label="Conversación">
-					<PostChat post={post} onchange={() => detail.reload()} />
+					<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Datos de publicación">
+						<h2 class="font-display text-base font-semibold text-ink-900">Datos</h2>
+						<p class="mt-1 text-body text-ink-700">
+							Publicada {safeFormatDate(post.created_at)}{typeof post.vistas === 'number' ? ` · ${post.vistas} vistas` : ''}{post.expires_at ? ` · Vence ${safeFormatDate(post.expires_at)}` : ''}
+						</p>
+						{#if post.resolved}<p class="mt-1 text-body font-semibold text-ink-900" role="status">{verboResolver(post.categoria)}</p>{/if}
+					</section>
 				</div>
+				{/if}
 
-				<aside class="mt-4 flex w-full flex-col gap-4" aria-label="Datos de la posta">
+				{#if tab === 'mas'}
+				<div class="mt-4 flex w-full flex-col gap-4" aria-label="Más acciones" role="tabpanel">
 					<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Autor">
 						<h2 class="font-display text-base font-semibold text-ink-900">Autor</h2>
 						<div class="mt-2 flex items-center gap-3">
@@ -320,41 +374,26 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + PostDetails +
 						{/if}
 					</section>
 
-					{#if meetup}
-						<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Encuentro fijado">
-							<h2 class="font-display text-base font-semibold text-ink-900">Encuentro fijado</h2>
-							<p class="mt-1 text-body text-ink-700">{meetup}</p>
-						</section>
-					{/if}
-
-					<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Estadísticas">
-						<h2 class="font-display text-base font-semibold text-ink-900">Estadísticas</h2>
-						<ul class="mt-2 flex flex-col gap-1">
-							{#each responseRows(post.categoria, counts, verbsOf, post.propiedades ?? []) as f}
-								<li class="flex items-center justify-between text-body text-ink-700">
-									<button
-										type="button"
-										class="min-h-[44px] text-left hover:underline {myResponses.includes(f.type) ? 'font-semibold' : ''}"
-										aria-pressed={myResponses.includes(f.type)}
-										aria-label="Adherir con {etiquetaVerbo(f.type)}"
-										onclick={() => void toggleResponse(f.type)}
-									>{etiquetaVerbo(f.type)}</button><span class="font-semibold">{f.count}</span>
-								</li>
-							{/each}
-						</ul>
-						{#if responseRows(post.categoria, counts, verbsOf, post.propiedades ?? []).every((f) => f.count === 0)}
-							<p class="text-body text-ink-600">Todavía sin respuestas.</p>
-						{/if}
+					<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Acciones">
+						<h2 class="font-display text-base font-semibold text-ink-900">Acciones</h2>
+						<div class="mt-2 flex flex-col gap-1">
+							<button type="button" class="min-h-[44px] text-left text-body text-ink-700 hover:underline" onclick={() => void shareNative()}>Compartir</button>
+							<button type="button" class="min-h-[44px] text-left text-body text-ink-700 hover:underline" onclick={() => void savePost()}>{post.guardada ? 'Desguardar' : 'Guardar'}</button>
+							<button type="button" class="min-h-[44px] text-left text-body text-ink-700 hover:underline" onclick={() => reportRef?.abrir()}>Reportar</button>
+							{#if !isMine}
+								<button type="button" class="min-h-[44px] text-left text-body text-ink-700 hover:underline" onclick={() => void muteAuthor()}>Silenciar a @{post.author_username}</button>
+							{/if}
+							{#if isMine && !post.resolved}
+								<button type="button" class="min-h-[44px] text-left text-body font-semibold text-ink-700 hover:underline" onclick={() => void resolvePost()}>{verboResolver(post.categoria)}</button>
+							{/if}
+							{#if isMine}
+								<button type="button" class="min-h-[44px] text-left text-body text-ink-700 hover:underline" onclick={() => void goto(`/postas/${post.id}/editar`)}>Editar</button>
+								<button type="button" class="min-h-[44px] text-left text-body text-ink-700 hover:underline" onclick={() => void deletePost()}>Borrar</button>
+							{/if}
+						</div>
 					</section>
-
-					<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Datos de publicación">
-						<h2 class="font-display text-base font-semibold text-ink-900">Datos</h2>
-						<p class="mt-1 text-body text-ink-700">
-							Publicada {safeFormatDate(post.created_at)}{typeof post.vistas === 'number' ? ` · ${post.vistas} vistas` : ''}{post.expires_at ? ` · Vence ${safeFormatDate(post.expires_at)}` : ''}
-						</p>
-						{#if post.resolved}<p class="mt-1 text-body font-semibold text-ink-900" role="status">{verboResolver(post.categoria)}</p>{/if}
-					</section>
-				</aside>
+				</div>
+				{/if}
 
 				<ReportarModal
 					bind:this={reportRef}
