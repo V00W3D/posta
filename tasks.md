@@ -18875,3 +18875,42 @@ Migración + endpoint + hilo de 1 nivel en la región de conversación.
 - [ ] **CA-POST-14-01** · Test: responder un comentario lo anida bajo él; el modelo futuro puede juzgar por hilo.
 
 <!-- CARD-END id=POST-14 -->
+
+<!-- CARD-START id=IA-03 -->
+
+---
+
+id: IA-03
+titulo: "Prototipo Laya para juzgar comentarios"
+epica: IA
+tipo: investigación
+alcance: TFI
+horas: 3
+depende_de: [IA-02, POST-13]
+estado: Backlog
+fechas:
+backlog: 2026-10-05
+todo:
+doing:
+done:
+cierre:
+commit:
+ci_verde:
+no_verificado:
+---
+
+# IA-03 — Prototipo Laya para juzgar comentarios
+
+## Decisión 2026-10-05 (dueño)
+
+- Midudev usó Jev; para Posta usamos Laya (convaiinnovations/laya, Apache-2.0, multilingüe, clon abierto de Jev). Nada de Jev pago en el proyecto.
+
+## Qué es
+
+Prototipo FUERA del repo: Laya local juzgando comentarios reales en español (insulto sí/no, tema, tono) vía su API de decisiones; medir latencia en la PC del dueño y calidad del juicio. Sin dependencias ni código en el repo hasta que el prototipo mida bien.
+
+## Criterios de aceptación
+
+- [ ] **CA-IA-03-01** · Informe con latencia medida + 10 comentarios juzgados y propuesta de endpoint propio.
+
+<!-- CARD-END id=IA-03 -->
