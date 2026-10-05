@@ -26,14 +26,14 @@ test('matriz papelito', async ({ page }) => {
 			ON CONFLICT (id) DO NOTHING`);
 	}
 	await openAt(page, { name: 'desk', width: 1366, height: 768 }, '/feed');
-	await page.waitForTimeout(2500);
+	await expect(page.locator('article').first()).toBeVisible({ timeout: 7_000 });
 	await page.screenshot({ path: '/tmp/opencode/verifica/v2-matriz-feed.png', fullPage: false });
 	const primero = await page.locator('article a.cc-titulo').first().getAttribute('href');
 	expect(primero, 'hay postas').toBeTruthy();
 	// POST-10: el href canónico redirige al inline del feed.
 	await page.goto(`http://127.0.0.1:11420${primero}`, { waitUntil: 'domcontentloaded' });
 	await page.waitForURL('**/feed*post=*', { timeout: 10_000 });
-	await page.waitForTimeout(2000);
+	await expect(page.getByLabel('Detalle expandido de la posta')).toBeVisible({ timeout: 7_000 });
 	expect(page.url()).toContain('/feed?post=');
 	await expect(page.getByLabel('Detalle expandido de la posta')).toBeVisible();
 	await page.screenshot({ path: '/tmp/opencode/verifica/v2-matriz-detalle.png', fullPage: false });
@@ -49,11 +49,11 @@ test('matriz papelito', async ({ page }) => {
 		});
 	}, api);
 	await openAt(page, { name: 'desk', width: 1366, height: 768 }, '/postas/nueva');
-	await page.waitForTimeout(1500);
+	await expect(page.getByRole('button', { name: 'Mapa' }).first()).toBeVisible({ timeout: 7_000 });
 	const modoMini = page.getByRole('button', { name: 'Mapa' }).first();
 	if (await modoMini.count()) {
 		await modoMini.click();
-		await page.waitForTimeout(800);
+		await expect(page.locator('article, canvas').first()).toBeVisible({ timeout: 7_000 });
 	}
 	await page.screenshot({ path: '/tmp/opencode/verifica/v2-matriz-mini.png', fullPage: false });
 });
@@ -73,7 +73,7 @@ test('papelito estres y menu no navega', async ({ page }) => {
 		ON CONFLICT DO NOTHING`);
 	for (const vp of [{ name: 'm320', width: 320, height: 700 }, { name: 'm360', width: 360, height: 740 }, { name: 'd720', width: 720, height: 900 }]) {
 		await openAt(page, vp, '/feed');
-		await page.waitForTimeout(2000);
+		await expect(page.locator('article').first()).toBeVisible({ timeout: 7_000 });
 		const desborda = await page.evaluate(() => {
 			const card = document.querySelector('article');
 			if (!card) return 'sin-card';
@@ -92,10 +92,10 @@ test('papelito estres y menu no navega', async ({ page }) => {
 	}
 	// CA-05: el menú interno no navega al detalle.
 	await openAt(page, { name: 'desk', width: 1366, height: 768 }, '/feed');
-	await page.waitForTimeout(2000);
+	await expect(page.locator('article').first()).toBeVisible({ timeout: 7_000 });
 	await page.getByRole('button', { name: 'Opciones de la posta' }).first().click();
 	await page.getByRole('menuitem', { name: 'Copiar enlace' }).click();
-	await page.waitForTimeout(500);
+	await expect.poll(async () => page.url(), { timeout: 5_000 }).toContain('/feed');
 	expect(page.url()).toContain('/feed');
 	await page.screenshot({ path: '/tmp/opencode/verifica/v2-papelito.png' });
 });

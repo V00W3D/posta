@@ -19,7 +19,7 @@ test('iconos puros multi-propiedad', async ({ page }) => {
 		CROSS JOIN (SELECT id FROM categorias WHERE slug = 'venta_oferta' LIMIT 1) c
 		ON CONFLICT (id) DO UPDATE SET propiedades = EXCLUDED.propiedades, titulo = EXCLUDED.titulo`);
 	await openAt(page, { width: 1366, height: 900 }, '/feed?q=ICONOS');
-	await page.waitForTimeout(2500);
+	await expect(page.locator("article, main").first()).toBeVisible({ timeout: 7_000 });
 	const n = await page.evaluate(() => {
 		const cards = [...document.querySelectorAll('article')];
 		const card = cards.find((a) => a.textContent?.includes('ICONOS')) ?? cards[0];

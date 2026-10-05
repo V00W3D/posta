@@ -33,16 +33,16 @@ async function ir(page: Page, ruta: string): Promise<void> {
 	// Tras el login el world/feed pueden seguir pidiendo (ciudad, feed):
 	// se intenta quietud y se sigue igual; `rellenar` verifica hidratación.
 	try {
-		await page.waitForLoadState('networkidle', { timeout: 15_000 });
+		await page.waitForLoadState('networkidle', { timeout: 5_000 });
 	} catch {
-		await page.waitForTimeout(2000);
+		await page.waitForFunction(() => document.readyState === 'complete', undefined, { timeout: 5_000 }).catch(() => undefined);
 	}
 }
 
 async function rellenar(campo: Locator, valor: string): Promise<void> {
 	for (let intento = 0; intento < 3; intento++) {
 		await campo.fill(valor);
-		await campo.page().waitForTimeout(500);
+		await campo.page().waitForFunction((v) => (document.activeElement as HTMLInputElement)?.value === v, valor, { timeout: 2_000 }).catch(() => undefined);
 		if ((await campo.inputValue()) === valor) return;
 	}
 	throw new Error('el campo no retiene el valor (hidratación tardía)');
@@ -159,7 +159,7 @@ async function main(): Promise<void> {
 					await page.getByText('Nueva posta en tu terreno').waitFor({ timeout: 5000 });
 					modalVisto = true;
 				} catch {
-					await page.waitForTimeout(2000);
+					await page.waitForFunction(() => document.querySelector('[role="dialog"]') !== null, undefined, { timeout: 2_000 }).catch(() => undefined);
 				}
 			}
 			if (!modalVisto) throw new Error('el modal de publicar no abrió');

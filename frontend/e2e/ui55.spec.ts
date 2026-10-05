@@ -15,10 +15,10 @@ test('ui55 menu autor sin duplicar', async ({ page }) => {
 		CROSS JOIN (SELECT id FROM categorias WHERE slug = 'venta_oferta' LIMIT 1) c
 		ON CONFLICT (id) DO UPDATE SET titulo = EXCLUDED.titulo`);
 	await openAt(page, { width: 1366, height: 900 }, '/feed?q=UI55');
-	await page.waitForTimeout(2500);
+	await expect(page.locator('article').first()).toBeVisible({ timeout: 7_000 });
 	const autor = page.getByRole('button', { name: /Acciones de / }).first();
 	await autor.click();
-	await page.waitForTimeout(500);
+	await expect(page.getByRole('menuitem').first()).toBeVisible({ timeout: 7_000 });
 	const items = await page.getByRole('menuitem').allTextContents();
 	console.log('AUTOR-MENU=' + JSON.stringify(items));
 	await page.screenshot({ path: '/tmp/opencode/verifica/ui55-menu-autor.png' });

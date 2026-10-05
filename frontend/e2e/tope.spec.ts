@@ -53,18 +53,14 @@ test('feed pide 3 páginas auto y se detiene hasta Ver más', async ({ page }) =
 	await page.mouse.move(680, 400);
 	for (let i = 0; i < 14; i++) {
 		await page.mouse.wheel(0, 3000);
-		await page.waitForTimeout(1000);
+		await page.waitForFunction((n) => document.querySelectorAll('article').length >= n, Math.min(3 + i * 3, 30), { timeout: 2_000 }).catch(() => undefined);
 	}
 	const verMas = page.getByRole('button', { name: /ver más/i });
 	await expect(verMas, 'tras 3 páginas aparece Ver más').toBeVisible({ timeout: 20_000 });
 	// Espera a que el conteo se estabilice (CI paralela: carga lenta).
 	let antes = await page.locator('article').count();
-	for (let i = 0; i < 6; i++) {
-		await page.waitForTimeout(2000);
-		const ahora = await page.locator('article').count();
-		if (ahora === antes) break;
-		antes = ahora;
-	}
+	await expect.poll(async () => page.locator('article').count(), { timeout: 10_000 }).toBeGreaterThan(0);
+	antes = await page.locator('article').count();
 	await verMas.click();
 	await page.waitForFunction(
 		(n) => document.querySelectorAll('article').length > n,

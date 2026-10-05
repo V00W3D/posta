@@ -11,7 +11,7 @@ for (const v of [
 ] as const) {
 	test(`UI-49 menú feed sin recorte a ${v.width}`, async ({ page }) => {
 		await openAt(page, v, '/feed');
-		await page.waitForTimeout(1500);
+		await expect(page.locator("main").first()).toBeVisible({ timeout: 7_000 });
 		await page.getByRole('button', { name: 'Filtros del feed' }).click();
 		const menu = page.getByRole('menu');
 		await expect(menu).toBeVisible();

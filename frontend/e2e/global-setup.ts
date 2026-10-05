@@ -43,7 +43,7 @@ const waitFor = async (url: string, tries = 90): Promise<void> => {
 		} catch {
 			// Todavía no escucha.
 		}
-		await new Promise((r) => setTimeout(r, 1000));
+		await new Promise((r) => setTimeout(r, 250));
 	}
 	throw new Error(`timeout esperando ${url}`);
 };

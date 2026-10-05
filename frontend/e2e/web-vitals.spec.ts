@@ -10,7 +10,7 @@ import { openAt } from "./helpers.ts";
 test("CLS de /feed menor a 0.02", async ({ page }) => {
 	await openAt(page, { width: 1366, height: 768 }, "/feed");
 	await page.evaluate(() => document.fonts.ready);
-	await page.waitForTimeout(2500);
+	await expect(page.locator("article, main").first()).toBeVisible({ timeout: 7_000 });
 	const cls: number = await page.evaluate(
 		() =>
 			new Promise((resolve) => {

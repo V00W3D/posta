@@ -26,7 +26,7 @@ export const openAt = async (page: Page, viewport: Viewport, path: string): Prom
 	});
 	await page.goto(baseUrl() + path, { waitUntil: 'domcontentloaded' });
 	try {
-		await page.waitForLoadState('networkidle', { timeout: 15_000 });
+		await page.waitForLoadState('networkidle', { timeout: 5_000 });
 	} catch {
 		// El feed sigue encuestando (ciudad, notificaciones): se sigue igual.
 	}

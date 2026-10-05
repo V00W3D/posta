@@ -103,7 +103,7 @@ test.skip('perf: paneo con 500 cubos mantiene 55fps con CPUx4', async ({ page })
 	// Espera a que el mapa traiga la ciudad (el mapa pide por rectángulo visible).
 	const plotsRes = page.waitForResponse((r) => r.url().includes('/world/plots'), { timeout: 30_000 });
 	await plotsRes.catch(() => undefined);
-	await page.waitForTimeout(2000);
+	await expect(page.locator("article, main").first()).toBeVisible({ timeout: 7_000 });
 	const cdp = await page.context().newCDPSession(page);
 	await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
 	const box = await page.locator('canvas').first().boundingBox();

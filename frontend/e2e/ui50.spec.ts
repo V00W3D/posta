@@ -23,7 +23,7 @@ test('ui50 foto-rota precio-dentro texto-largo', async ({ page }) => {
 		ON CONFLICT (id) DO UPDATE SET foto = EXCLUDED.foto, precio = EXCLUDED.precio, titulo = EXCLUDED.titulo, cuerpo = EXCLUDED.cuerpo`);
 	for (const vp of [{ name: 'm320', width: 320, height: 700 }, { name: 'm390', width: 390, height: 780 }, { name: 'desk', width: 1366, height: 768 }]) {
 		await openAt(page, vp, '/feed');
-		await page.waitForTimeout(2500);
+		await expect(page.locator("article, main").first()).toBeVisible({ timeout: 7_000 });
 		// CA-01: la foto rota se vuelve recuadro compacto (no hueco gigante).
 		const fotoErr = await page.evaluate(() => {
 			const cards = [...document.querySelectorAll('article')];
