@@ -1,8 +1,8 @@
 <!--
 TYPE: Functional
 ROLE: Tarjeta formal única de posta en feed, guardados, perfil, grupo y detalle
-RESPONSIBILITY: Tarjeta monocroma con título primero y fila de iconos por propiedad
-MAIN OPERATION: Renderiza título, iconos de propiedad, cuerpo, foto compacta y acciones
+RESPONSIBILITY: Tarjeta monocroma con cabecera formal autor-fecha y fila de iconos por propiedad
+MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto compacta y acciones
 -->
 <script lang="ts">
 	/**
@@ -182,10 +182,13 @@ MAIN OPERATION: Renderiza título, iconos de propiedad, cuerpo, foto compacta y 
 			data-size={size}
 			class="papelito-zonas {isMine ? 'es-mia' : ''} {isDeleting ? 'borrandose' : ''} {post.resolved ? 'resuelta' : ''}"
 		>
-			<!-- Encabezado formal: menú/sello a la derecha, sin cinta ni pin. -->
-			<div class="fila-ac-ad">
-				<span class="ad-espacio" aria-hidden="true"></span>
-				<div class="ad-estado">
+			<!-- Encabezado formal (UI-53): autor a la izquierda, fecha a la derecha. -->
+			<div class="fila-ac-ad cabecera">
+				<button type="button" class="bi-autor cabecera-autor" onclick={(e) => { parar(e); onAuthor?.(); }} aria-label={`Ver perfil de ${post.author_username}`}>
+					<span class="bi-avatar" aria-hidden="true">{(post.author_username ?? '?').slice(0, 1).toUpperCase()}</span>
+					<span class="cabecera-usuario">@{post.author_username}{placeInAuthor ? ` · ${placeInAuthor}` : ''}</span>
+				</button>
+				<span class="ad-estado">
 					{#if sello}
 						<span class="sello dis07-sello">{sello}</span>
 					{/if}
@@ -195,7 +198,8 @@ MAIN OPERATION: Renderiza título, iconos de propiedad, cuerpo, foto compacta y 
 							items={itemsMenu}
 						/>
 					{/if}
-				</div>
+				</span>
+				<time class="cabecera-fecha" datetime={post.created_at} title={screenReaderDate ?? undefined}>{timeAgo(post.created_at)}{#if screenReaderDate}<span class="sr-only"> ({screenReaderDate})</span>{/if}</time>
 			</div>
 			<!-- CI foto 4:3 (mini 40×40) + CC texto + CD dato key. -->
 			<div class="fila-centro">
@@ -232,12 +236,8 @@ MAIN OPERATION: Renderiza título, iconos de propiedad, cuerpo, foto compacta y 
 				{/if}
 			</div>
 			{#if size !== 'mini'}
-				<!-- BI autor+lugar + BC verbos + BD conteos. -->
+				<!-- BI verbos + BD conteos (el autor vive en la cabecera, UI-53). -->
 				<div class="fila-abajo">
-					<button type="button" class="bi-autor" onclick={(e) => { parar(e); onAuthor?.(); }} aria-label={`Ver perfil de ${post.author_username}`}>
-						<span class="bi-avatar" aria-hidden="true">{(post.author_username ?? '?').slice(0, 1).toUpperCase()}</span>
-						<span title={screenReaderDate ?? undefined}>@{post.author_username} · {timeAgo(post.created_at)}{#if screenReaderDate}<span class="sr-only"> ({screenReaderDate})</span>{/if}{placeInAuthor ? ` · ${placeInAuthor}` : ''}</span>
-					</button>
 					{#key myResponses.join(',')}
 					<Menu
 						buttonLabel="Responder a la posta"
@@ -297,6 +297,29 @@ MAIN OPERATION: Renderiza título, iconos de propiedad, cuerpo, foto compacta y 
 	.borrandose {
 		transition: transform 180ms ease-in;
 		transform: perspective(600px) rotateX(-90deg);
+	}
+	/* Cabecera formal (UI-53): autor izq + estado der + fecha der;
+	 * flex con min-width:0, sin solapes a 320/390/1366. */
+	.cabecera {
+		justify-content: flex-start;
+	}
+	.cabecera-autor {
+		flex: 1 1 auto;
+	}
+	.ad-estado {
+		margin-left: auto;
+	}
+	.cabecera-usuario {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.cabecera-fecha {
+		flex: none;
+		font-size: var(--font-caption);
+		color: var(--color-ink-600);
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
 	}
 	/* Encabezado: solo sello y menú, alineados a la derecha. */
 	.ad-espacio {
