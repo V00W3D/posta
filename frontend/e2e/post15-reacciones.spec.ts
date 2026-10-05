@@ -71,17 +71,18 @@ test('reacciones POST-15: sin comentar, sin reaccionar, privacidad de autor', as
 	// Vecino: reacciona SIN comentar (e2e_vecino lo siembra el setup global).
 	await entrar(page, 'e2e_vecino');
 	await openAt(page, { width: 1366, height: 900 }, `/feed?post=${POST_ID}`);
-	await expect(page.getByLabel('Detalle expandido de la posta')).toBeVisible({ timeout: 10_000 });
-	const corazon = page.getByRole('button', { name: /Reaccionar con ❤️/ }).first();
+	const zona = page.getByLabel('Detalle expandido de la posta');
+	await expect(zona).toBeVisible({ timeout: 10_000 });
+	const corazon = zona.getByRole('button', { name: /Reaccionar con ❤️/ });
 	await expect(corazon).toBeVisible();
 	await corazon.click();
-	await expect(page.getByRole('button', { name: /Reaccionar con ❤️ \(1\)/ }).first()).toBeVisible({ timeout: 10_000 });
+	await expect(zona.getByRole('button', { name: /Reaccionar con ❤️ \(1\)/ })).toBeVisible({ timeout: 10_000 });
 	// Vecino: comenta SIN reaccionar de nuevo (el comentario no toca reacciones).
-	await page.getByRole('textbox', { name: 'Mensaje' }).fill('Comentario sin reacción quince');
-	await page.getByRole('button', { name: 'Enviar' }).click();
-	await expect(page.getByText('Comentario sin reacción quince')).toBeVisible({ timeout: 10_000 });
+	await zona.getByRole('textbox', { name: 'Mensaje' }).fill('Comentario sin reacción quince');
+	await zona.getByRole('button', { name: 'Enviar' }).click();
+	await expect(zona.getByText('Comentario sin reacción quince')).toBeVisible({ timeout: 10_000 });
 	// Otro usuario (vecino) ve conteos pero NO quién (UI + API 403).
-	await expect(page.getByLabel(/Quiénes reaccionaron/)).toHaveCount(0);
+	await expect(zona.getByLabel(/Quiénes reaccionaron/)).toHaveCount(0);
 	const apiBase = process.env['E2E_API_URL'] ?? 'http://127.0.0.1:18081';
 	const vedado = await page.evaluate(
 		async ({ api, postId }: { api: string; postId: string }) => {
@@ -109,8 +110,9 @@ test('reacciones POST-15: sin comentar, sin reaccionar, privacidad de autor', as
 	// Autor: ve quién reaccionó.
 	await entrar(page, 'e2e_autor15@posta.local');
 	await openAt(page, { width: 1366, height: 900 }, `/feed?post=${POST_ID}`);
-	await expect(page.getByLabel('Detalle expandido de la posta')).toBeVisible({ timeout: 10_000 });
-	const reactors = page.getByLabel(/Quiénes reaccionaron/);
+	const zonaAutor = page.getByLabel('Detalle expandido de la posta');
+	await expect(zonaAutor).toBeVisible({ timeout: 10_000 });
+	const reactors = zonaAutor.getByLabel(/Quiénes reaccionaron/);
 	await expect(reactors).toBeVisible({ timeout: 20_000 });
 	await expect(reactors).toContainText('@e2e_vecino');
 	await expect(reactors).toContainText('❤️');

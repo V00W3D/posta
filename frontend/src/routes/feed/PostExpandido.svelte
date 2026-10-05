@@ -189,6 +189,7 @@ let reactionCounts = $state<Record<string, number>>({});
 			.catch(() => {});
 	});
 	// Propósito: quién reaccionó lo ve SOLO el autor; se pide al expandir.
+	// Propósito: quién reaccionó lo ve SOLO el autor; se pide al expandir.
 	$effect(() => {
 		const p = post;
 		if (!p || !session.esAutor(p.author_id) || reactors) return;
