@@ -79,7 +79,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	// Propósito: refresca el feed sin pisar el input; decide si hubo error de carga.
 	const refrescar = async () => {
 		try {
-			messages = await messageApi.listar(post.id, PAGE, 0);
+			messages = await messageApi.list(post.id, PAGE, 0);
 			hayMas = messages.length >= PAGE;
 			total = messages.length;
 			errorCarga = '';
@@ -93,7 +93,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	// Propósito: carga los anteriores (hacia atrás) anteponiéndolos al feed.
 	const cargarAnteriores = async () => {
 		try {
-			const prev = await messageApi.listar(post.id, PAGE, messages.length);
+			const prev = await messageApi.list(post.id, PAGE, messages.length);
 			if (prev.length === 0) {
 				hayMas = false;
 				return;

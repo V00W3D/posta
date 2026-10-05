@@ -103,7 +103,7 @@ export const seenApi = {
 /** Chat por posta: feed cronológico, alta con detecciones y encuentro. */
 export const messageApi = {
 	/** Lista los mensajes en orden cronológico (lectura pública en postas visibles; escribir exige sesión). */
-	listar: (id: string, limit = 50, offset = 0): Promise<PostMessage[]> =>
+	list: (id: string, limit = 50, offset = 0): Promise<PostMessage[]> =>
 		http.get<PostMessage[]>(`/postas/${id}/mensajes?limit=${limit}&offset=${offset}`, {
 			sinExpulsar: true
 		}),
