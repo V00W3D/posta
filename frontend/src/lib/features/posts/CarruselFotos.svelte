@@ -18,6 +18,7 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 	 * @prop {boolean} open - Apertura (bindeable).
 	 */
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import PostChat from '$lib/features/posts/PostChat.svelte';
 	import { safeUrl } from '$lib/utils/format';
 	import type { Post } from '$lib/domain/post';
@@ -63,8 +64,8 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 				<div class="principal">
 					<img src={urls[i]} alt={`Foto ${i + 1} de ${urls.length} de «${post.titulo}»`} />
 					{#if urls.length > 1}
-						<button type="button" class="flecha izq" aria-label="Foto anterior" onclick={() => ir(i - 1)}>‹</button>
-						<button type="button" class="flecha der" aria-label="Foto siguiente" onclick={() => ir(i + 1)}>›</button>
+						<button type="button" class="flecha izq" aria-label="Foto anterior" onclick={() => ir(i - 1)}><Icon name="ChevronLeft" tamano={24} /></button>
+						<button type="button" class="flecha der" aria-label="Foto siguiente" onclick={() => ir(i + 1)}><Icon name="ChevronRight" tamano={24} /></button>
 						<p class="contador" aria-hidden="true">{i + 1} / {urls.length}</p>
 					{/if}
 				</div>

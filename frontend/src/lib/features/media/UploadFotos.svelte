@@ -17,6 +17,7 @@
 	import { esApiError } from '$lib/core/http';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import Input from '$lib/design-system/primitives/Input.svelte';
+	import Icon from '$lib/design-system/primitives/Icon.svelte';
 
 	type Props = {
 		values: string[];
@@ -83,9 +84,9 @@
 				<li class="relative">
 					<img src={displayablePhotoUrl(url)} alt={`Foto ${i + 1}`} class="h-14 w-14 border border-ink-300 object-cover" crossorigin="anonymous" />
 					<div class="mt-1 flex gap-1">
-						<button type="button" class="min-h-[32px] min-w-[32px] border border-ink-300 text-caption" aria-label={`Mover foto ${i + 1} antes`} disabled={i === 0} onclick={() => mover(i, -1)}>‹</button>
-						<button type="button" class="min-h-[32px] min-w-[32px] border border-ink-300 text-caption" aria-label={`Mover foto ${i + 1} después`} disabled={i === values.length - 1} onclick={() => mover(i, 1)}>›</button>
-						<button type="button" class="min-h-[32px] min-w-[32px] border border-ink-300 text-caption" aria-label={`Quitar foto ${i + 1}`} onclick={() => quitar(i)}>×</button>
+						<button type="button" class="flex min-h-[32px] min-w-[32px] items-center justify-center border border-ink-300" aria-label={`Mover foto ${i + 1} antes`} disabled={i === 0} onclick={() => mover(i, -1)}><Icon name="ChevronLeft" tamano={16} /></button>
+						<button type="button" class="flex min-h-[32px] min-w-[32px] items-center justify-center border border-ink-300" aria-label={`Mover foto ${i + 1} después`} disabled={i === values.length - 1} onclick={() => mover(i, 1)}><Icon name="ChevronRight" tamano={16} /></button>
+						<button type="button" class="flex min-h-[32px] min-w-[32px] items-center justify-center border border-ink-300" aria-label={`Quitar foto ${i + 1}`} onclick={() => quitar(i)}><Icon name="X" tamano={16} /></button>
 					</div>
 				</li>
 			{/each}
