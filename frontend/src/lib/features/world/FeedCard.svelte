@@ -12,6 +12,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	 */
 	import { goto } from '$app/navigation';
 	import { postsApi, responsesApi, reactionsApi, seenApi, watchSeen } from '$lib/features/posts';
+	import { crearReacciones } from '$lib/features/posts/estado-reaccion.svelte';
 	import { cardDate } from '$lib/utils/format';
 	import { saveScroll } from '$lib/utils/scroll';
 	import { shareUrl, copiarAlPortapapeles } from '$lib/features/posts';
@@ -37,8 +38,19 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 
 	let counts = $state<Record<string, number>>({});
 	let myResponses = $state<string[]>([]);
-	let reactionCounts = $state<Record<string, number>>({});
-	let reactionMine = $state<string[]>([]);
+	const reacciones = crearReacciones(
+		() => post.id,
+		{
+			exigirSesion: async () => {
+				if (session.getAutenticado()) return true;
+				await goto('/login');
+				return false;
+			},
+			avisar: () => onadherir?.()
+		}
+	);
+	const reactionCounts = $derived(reacciones.conteos);
+	const reactionMine = $derived(reacciones.mias);
 	let reactors = $state<Record<string, { username: string; created_at: string }[]> | null>(null);
 	let viewers = $state<string[] | null>(null);
 	let card = $state<HTMLElement | null>(null);
@@ -53,8 +65,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	$effect(() => {
 		counts = { ...post.adhesiones };
 		myResponses = [...(post['mis_adhesiones'] ?? [])];
-		reactionCounts = { ...post.reacciones };
-		reactionMine = [...(post.my_reactions ?? [])];
+		reacciones.sincronizar({ ...(post.reacciones ?? {}) }, [...(post.my_reactions ?? [])]);
 	});
 
 	// Propósito: quién reaccionó lo ve SOLO el autor; se pide una sola
@@ -68,8 +79,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 			.reactors(id)
 			.then((r) => {
 				reactors = r.reactors ?? null;
-				reactionCounts = { ...r.counts };
-				reactionMine = [...(r.my_reactions ?? [])];
+				reacciones.sincronizar({ ...r.counts }, [...(r.my_reactions ?? [])]);
 			})
 			.catch(() => {});
 	});
@@ -136,30 +146,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	};
 
 	// Propósito: toggle de reacción con sesión; sin sesión va a /login.
-	// Efecto: actualiza el conteo local y mis emojis.
-	const toggleReaction = async (emoji: string) => {
-		if (!session.getAutenticado()) {
-			await goto('/login');
-			return;
-		}
-		try {
-			if (reactionMine.includes(emoji)) {
-				await reactionsApi.sacar(post.id, emoji);
-				reactionMine = reactionMine.filter((x) => x !== emoji);
-				reactionCounts = {
-					...reactionCounts,
-					[emoji]: Math.max(0, (reactionCounts[emoji] ?? 0) - 1)
-				};
-			} else {
-				await reactionsApi.reaccionar(post.id, emoji);
-				reactionMine = [...reactionMine, emoji];
-				reactionCounts = { ...reactionCounts, [emoji]: (reactionCounts[emoji] ?? 0) + 1 };
-			}
-			onadherir?.();
-		} catch (e) {
-			toast.error(e, 'registrar');
-		}
-	};
+	const toggleReaction = (emoji: string): Promise<void> => reacciones.alternar(emoji);
 	// simple y el backend valida el decimal (400 si no corresponde).
 	// Efecto: adhiere con monto o avisa y no llama.
 	// Propósito: `ofrecer` lleva monto opcional; se pide con un diálogo

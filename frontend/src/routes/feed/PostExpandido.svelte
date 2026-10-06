@@ -16,6 +16,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	import { goto } from '$app/navigation';
 	import { createResource } from '$lib/core/async.svelte';
 	import { postsApi, responsesApi, reactionsApi, seenApi } from '$lib/features/posts/api';
+	import { crearReacciones } from '$lib/features/posts/estado-reaccion.svelte';
 	import { watchSeen } from '$lib/features/posts/seenObserver';
 	import SeenViewers from '$lib/features/posts/SeenViewers.svelte';
 	import { VERB_LABELS, verboResolver, verbsForPost } from '$lib/domain/post';
@@ -57,8 +58,12 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 
 	let counts = $state<Record<string, number>>({});
 	let myResponses = $state<string[]>([]);
-	let reactionCounts = $state<Record<string, number>>({});
-	let reactionMine = $state<string[]>([]);
+	const reacciones = crearReacciones(() => post?.id ?? null, {
+		exigirSesion: () => requireSession(),
+		avisar: () => onChange?.()
+	});
+	const reactionCounts = $derived(reacciones.conteos);
+	const reactionMine = $derived(reacciones.mias);
 	let reactors = $state<Record<string, { username: string; created_at: string }[]> | null>(null);
 	let viewers = $state<string[] | null>(null);
 	let detailSection = $state<HTMLElement | null>(null);
@@ -85,8 +90,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 		if (post) {
 			counts = { ...post.adhesiones };
 			myResponses = [...(post['mis_adhesiones'] ?? [])];
-			reactionCounts = { ...post.reacciones };
-			reactionMine = [...(post.my_reactions ?? [])];
+			reacciones.sincronizar({ ...(post.reacciones ?? {}) }, [...(post.my_reactions ?? [])]);
 		}
 	});
 
@@ -152,26 +156,7 @@ MAIN OPERATION: Carga GET /postas/:id y dibuja PostNote completo + navbar [Comen
 	};
 
 	// Propósito: toggle de reacción con sesión (misma lógica de adhesión).
-	const toggleReaction = async (emoji: string) => {
-		if (!post || !(await requireSession())) return;
-		try {
-			if (reactionMine.includes(emoji)) {
-				await reactionsApi.sacar(post.id, emoji);
-				reactionMine = reactionMine.filter((x) => x !== emoji);
-				reactionCounts = {
-					...reactionCounts,
-					[emoji]: Math.max(0, (reactionCounts[emoji] ?? 0) - 1)
-				};
-			} else {
-				await reactionsApi.reaccionar(post.id, emoji);
-				reactionMine = [...reactionMine, emoji];
-				reactionCounts = { ...reactionCounts, [emoji]: (reactionCounts[emoji] ?? 0) + 1 };
-			}
-			onChange?.();
-		} catch (e) {
-			toast.error(e, 'registrar');
-		}
-	};
+	const toggleReaction = (emoji: string): Promise<void> => reacciones.alternar(emoji);
 
 	// Propósito: visto realista (POST-16): tras 3s visible con sesión se
 	// registra una sola vez por detalle; sin sesión no se registra nada.
