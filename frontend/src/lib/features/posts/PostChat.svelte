@@ -477,7 +477,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		margin: 0.25rem 0 0 13px;
 		padding-left: 8px;
 	}
-	/* Codo de empalme: la línea del padre entra por la izquierda y dobla hacia abajo */
+	/* Empalme: la línea del padre baja y dobla a la derecha (viene de arriba, va a la derecha) */
 	.hilo::before {
 		content: '';
 		position: absolute;
@@ -485,20 +485,18 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		top: -0.25rem;
 		width: 33px;
 		height: 14px;
-		border-top: 2px solid var(--color-ink-200);
-		border-right: 2px solid var(--color-ink-200);
-		border-top-right-radius: 10px;
+		border-left: 2px solid var(--color-ink-200);
+		border-bottom: 2px solid var(--color-ink-200);
+		border-bottom-left-radius: 10px;
 	}
-	/* Espina del grupo: baja continua desde el codo hasta la última respuesta */
-	.hilo::after {
+	/* Tramo por hermana: cada una baja su espina hasta la próxima; la última no dibuja y la línea muere en su codo */
+	.hilo > :global(li:not(:last-child))::after {
 		content: '';
 		position: absolute;
-		left: 0;
-		top: calc(14px - 0.25rem);
-		bottom: 8px;
-		width: 2px;
-		border-radius: 2px;
-		background: var(--color-ink-200);
+		left: -8px;
+		top: 14px;
+		bottom: -0.5rem;
+		border-left: 2px solid var(--color-ink-200);
 	}
 	.hilo > :global(li) {
 		position: relative;
