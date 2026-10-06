@@ -191,12 +191,7 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 			e.preventDefault();
 		}}
 	>
-		{#if myFirst}
-			<span aria-hidden="true">{myFirst}</span>
-		{:else}
-			<Icon name="Plus" tamano={16} decorativo />
-		{/if}
-		{#if total > 0}<span class="n">{total}</span>{/if}
+		<Icon name="Plus" tamano={16} decorativo />
 	</button>
 	{#if open}
 		<!-- svelte-ignore a11y_no_static_element_interactions a11y_click_events_have_key_events -->
@@ -241,12 +236,13 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 					type="button"
 					class="circulo {mine(emoji) ? 'es-mio' : ''}"
 					aria-pressed={mine(emoji)}
-					aria-label={`${emoji}: ${c}. ${mine(emoji) ? 'Toca para quitarla' : 'Toca para sumarte'}`}
+					aria-label={`${emoji} por ${(reactors?.[emoji] ?? []).join(', ') || 'nadie'}. ${mine(emoji) ? 'Toca para quitarla' : 'Toca para sumarte'}`}
 					title={(reactors?.[emoji] ?? []).map((u) => `@${u}`).join(', ')}
 					onclick={() => onToggle?.(emoji)}
 				><span aria-hidden="true">{emoji}</span><span class="n">{c}</span></button>
 			{/if}
 		{/each}
+		<span class="total-circulos">{Object.values(counts).reduce((a, b) => a + (b ?? 0), 0)}</span>
 	</span>
 {/if}
 <Modal bind:open={showAll} title="Elegí tu reacción">
@@ -271,29 +267,34 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	}
 	.circulos {
 		display: inline-flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
+		align-items: center;
 		margin-left: 0.4rem;
 	}
 	.circulo {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
-		min-width: 32px;
-		min-height: 32px;
-		padding: 0.1rem 0.5rem;
-		border: 1px solid var(--color-ink-300);
+		justify-content: center;
+		width: 28px;
+		height: 28px;
+		margin-left: -8px;
+		border: 2px solid var(--color-paper-raised);
 		border-radius: 999px;
 		background: var(--color-paper);
-		font-size: 0.85rem;
+		font-size: 14px;
 		line-height: 1;
 	}
+	.circulo:first-child {
+		margin-left: 0;
+	}
 	.circulo.es-mio {
-		border-color: var(--color-ink-900);
 		background: var(--color-ink-100);
 	}
 	.circulo .n {
-		font-size: 0.75rem;
+		display: none;
+	}
+	.total-circulos {
+		margin-left: 0.35rem;
+		font-size: 0.8rem;
 		color: var(--color-ink-700);
 	}
 	.disparador {
