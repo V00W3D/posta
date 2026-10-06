@@ -118,7 +118,7 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 	}
 	.principal {
 		position: relative;
-		background: #000;
+		background: var(--color-ink-900);
 		aspect-ratio: 4 / 3;
 		max-height: 55vh;
 		min-height: 0;
@@ -136,8 +136,8 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 		width: 44px;
 		height: 44px;
 		border: 0;
-		background: rgb(3 8 16 / 0.55);
-		color: #fff;
+		background: var(--color-scrim);
+		color: var(--color-paper);
 		font-size: 1.75rem;
 		line-height: 1;
 		cursor: pointer;
@@ -156,9 +156,9 @@ MAIN OPERATION: CarruselFotos (modal; el Modal base atrapa foco y cierra con Esc
 		right: 0.75rem;
 		bottom: 0.5rem;
 		margin: 0;
-		color: #fff;
+		color: var(--color-paper);
 		font-size: var(--text-caption);
-		background: rgb(3 8 16 / 0.55);
+		background: var(--color-scrim);
 		padding: 0.125rem 0.5rem;
 	}
 	.tira {

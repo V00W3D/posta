@@ -139,8 +139,8 @@ MAIN OPERATION: GaleriaFotos (grilla táctil; el carrusel vive en CarruselFotos)
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: rgb(3 8 16 / 0.55);
-		color: #fff;
+		background: var(--color-scrim);
+		color: var(--color-paper);
 		font-family: var(--font-display);
 		font-size: var(--text-display-lg);
 		font-weight: 800;
