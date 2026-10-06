@@ -318,11 +318,16 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 				</p>
 			{/if}
 			<label class="sr-only" for="campo-charla">Escribir algo</label>
-			<div class="relative">
+			<div class="flex items-start gap-2">
+				<div class="flex w-10 shrink-0 flex-col items-center gap-0.5 pt-1">
+					<Avatar username={session.getUsername() || '?'} tamano={32} />
+					<span class="max-w-10 truncate text-caption text-ink-600">{session.getUsername() || ''}</span>
+				</div>
+				<div class="relative min-w-0 flex-1">
 				<textarea
 					id="campo-charla"
 					bind:this={field}
-					class="max-h-[120px] min-h-[64px] w-full resize-none border border-ink-200 bg-paper px-3 py-2 pb-10 text-body text-ink-900"
+					class="globo max-h-[120px] min-h-[64px] w-full resize-none border border-ink-200 bg-paper px-3 py-2 pr-10 text-body text-ink-900"
 					bind:value={texto}
 					oninput={() => ajustarCampo()}
 					rows="2"
@@ -333,13 +338,14 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 				></textarea>
 				<button
 					type="button"
-					class="absolute bottom-2 left-2 inline-flex min-h-[32px] min-w-[32px] items-center justify-center text-ink-600 hover:text-ink-900"
+					class="absolute right-2 bottom-2 inline-flex min-h-[32px] min-w-[32px] items-center justify-center text-ink-600 hover:text-ink-900"
 					aria-label="Adjuntar foto, video o archivo"
 					disabled={subiendo}
 					onclick={() => campoArchivo?.click()}
 				>
 					<Icon name="Paperclip" tamano={16} decorativo />
 				</button>
+				</div>
 			</div>
 			{#if adjuntos.length > 0}
 				<ul class="mt-1 flex flex-wrap gap-1" aria-label="Archivos adjuntos">
@@ -351,7 +357,14 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 					{/each}
 				</ul>
 			{/if}
-			<div class="mt-1 flex items-center justify-end gap-2">
+			<div class="mt-1 flex items-center justify-between gap-2">
+				{#if texto.length > 0}
+					<span id="contador-charla" class="text-caption text-ink-600" aria-live="polite">
+						{texto.length}/{MESSAGE_LIMITS.cuerpo.max}
+					</span>
+				{:else}
+					<span class="text-caption text-ink-600" aria-hidden="true"></span>
+				{/if}
 				<input
 					type="file"
 					class="sr-only"
@@ -362,14 +375,7 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 					aria-hidden="true"
 					onchange={(e) => void adjuntar((e.currentTarget as HTMLInputElement).files)}
 				/>
-				{#if texto.length >= 800}
-					<span id="contador-charla" class="text-caption text-ink-600" aria-live="polite">
-						{texto.length}/{MESSAGE_LIMITS.cuerpo.max}
-					</span>
-				{:else}
-					<span class="text-caption text-ink-600" aria-hidden="true"></span>
-				{/if}
-				<Button variant="brand" size="sm" loading={enviando || subiendo} onclick={() => void enviar()}>
+				<Button variant="brand" size="sm" class="!px-3" loading={enviando || subiendo} onclick={() => void enviar()}>
 					<Icon name="Send" tamano={16} decorativo />
 					Enviar
 				</Button>
@@ -451,3 +457,9 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	 />
 	{/if}
 </section>
+
+<style>
+	.globo {
+		border-radius: 1rem 1rem 1rem 0.25rem;
+	}
+</style>

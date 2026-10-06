@@ -18,7 +18,8 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	 */
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
-	import { REACTION_EMOJIS } from '$lib/contracts/reacciones';
+	import Button from '$lib/design-system/primitives/Button.svelte';
+	import { REACTION_EMOJIS, isReactionEmoji } from '$lib/contracts/reacciones';
 
 	type Props = {
 		counts?: Record<string, number>;
@@ -36,6 +37,8 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	const HOLD_MS = 400;
 	let open = $state(false);
 	let showAll = $state(false);
+	let emojiLibre = $state('');
+	let emojiError = $state('');
 	let triggerEl = $state<HTMLElement | null>(null);
 	let holdTimer = $state<ReturnType<typeof setTimeout> | null>(null);
 	let holding = $state(false);
@@ -246,7 +249,33 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	</span>
 {/if}
 <Modal bind:open={showAll} title="Elegí tu reacción">
-	<div class="modal-lista" role="group" aria-label="Todas las reacciones">
+	<form
+		class="mb-3 flex items-center gap-2"
+		onsubmit={(e) => {
+			e.preventDefault();
+			const v = emojiLibre.trim();
+			if (!isReactionEmoji(v)) {
+				emojiError = 'Tiene que ser un único emoji';
+				return;
+			}
+			emojiError = '';
+			emojiLibre = '';
+			choose(v);
+		}}
+	>
+		<label class="sr-only" for="emoji-libre">Cualquier emoji</label>
+		<input
+			id="emoji-libre"
+			class="min-h-[44px] w-20 border border-ink-300 bg-paper px-2 py-1 text-center text-body text-ink-900"
+			bind:value={emojiLibre}
+			placeholder="😎"
+			maxlength={8}
+			aria-describedby={emojiError ? 'emoji-error' : undefined}
+		/>
+		<Button variant="brand" size="sm" type="submit">Usar</Button>
+		{#if emojiError}<span id="emoji-error" class="text-caption text-danger" role="alert">{emojiError}</span>{/if}
+	</form>
+	<div class="modal-lista" role="group" aria-label="Reacciones rápidas">
 		{#each REACTION_EMOJIS as emoji (emoji)}
 			<button
 				type="button"
@@ -300,10 +329,11 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 	.disparador {
 		display: inline-flex;
 		align-items: center;
+		justify-content: center;
 		gap: 0.3rem;
-		min-width: var(--toque-min);
-		min-height: var(--toque-min);
-		padding: 0.15rem 0.5rem;
+		min-width: 32px;
+		min-height: 32px;
+		padding: 0;
 		border: none;
 		background: transparent;
 		font-size: var(--font-body);

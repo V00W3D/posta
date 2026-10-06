@@ -445,9 +445,6 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 							<span class="respuesta-discreta esta-off" title="Esta posta ya está resuelta"
 								>Resuelta</span
 							>
-						{:else if isMine}
-							<!-- Estado honesto: propia → sin acción, con motivo. -->
-							<span class="respuesta-discreta esta-off" title="Es tu propia posta">Tu posta</span>
 						{:else if myResponses.length}
 							<span
 								class="respuesta-discreta"

@@ -7,7 +7,7 @@ import * as v from 'valibot';
 import { HTTPException } from 'hono/http-exception';
 import { enforceOrigin, requireSession } from '../../middleware/auth.ts';
 import { limit } from '../../middleware/limits.ts';
-import { isReactionEmoji, REACTION_EMOJIS } from '../../../contracts/reacciones.ts';
+import { isReactionEmoji } from '../../../contracts/reacciones.ts';
 import { activePostById, react } from './common.ts';
 import { defineEndpoint } from '../../mount.ts';
 import type { Contract } from '../../contract.ts';
@@ -51,7 +51,7 @@ export const reactPost = defineEndpoint(ReactPostContract, async (ctx) => {
 	if (!ctx.user) throw new HTTPException(401, { message: 'Credenciales inválidas' });
 	const emoji = String(ctx.body['emoji']);
 	if (!isReactionEmoji(emoji))
-		throw new HTTPException(400, { message: `Datos inválidos: emoji vale ${(REACTION_EMOJIS as readonly string[]).join(' ')}` });
+		throw new HTTPException(400, { message: 'Datos inválidos: emoji: tiene que ser un único emoji' });
 	const me = ctx.user.userId;
 	const activePost = await activePostById(String(ctx.params['id']));
 	if (!activePost) throw new HTTPException(404, { message: 'No encontrado' });
