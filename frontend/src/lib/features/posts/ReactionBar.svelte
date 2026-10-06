@@ -292,12 +292,12 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 					<ul>
 						{#each filas as f}
 							<li class="detalle-fila">
-								<span class="detalle-fecha">{fmtFecha(f.created_at)}</span>
 								{#if f.username}
 									<span class="detalle-quien">@{f.username}</span>
 								{:else}
 									<span class="detalle-quien anon">cuenta privada</span>
 								{/if}
+								<span class="detalle-fecha">{fmtFecha(f.created_at)}</span>
 							</li>
 						{/each}
 					</ul>
