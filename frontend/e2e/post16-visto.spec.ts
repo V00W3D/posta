@@ -88,8 +88,7 @@ test('visto POST-16: dwell con sesión registra; solo el autor lista', async ({ 
 	// Autor: lista el visto del vecino (UI + API).
 	await entrar(page, 'e2e_autor16@posta.local');
 	await openAt(page, { width: 1366, height: 900 }, `/feed?post=${POST_ID}`);
-	await expect(page.getByLabel('Detalle expandido de la posta')).toBeVisible({ timeout: 10_000 });
-	const lista = await page.evaluate(
+	await expect(page.getByLabel('Detalle expandido de la posta')).toBeVisible({ timeout: 10_000 });	const lista = await page.evaluate(
 		async ({ apiUrl, postId }: { apiUrl: string; postId: string }) => {
 			const r = await fetch(`${apiUrl}/postas/${postId}/seen`, { credentials: 'include' });
 			return { status: r.status, body: r.status === 200 ? await r.json() : null };
@@ -98,6 +97,9 @@ test('visto POST-16: dwell con sesión registra; solo el autor lista', async ({ 
 	);
 	expect(lista.status).toBe(200);
 	expect(lista.body.viewers).toContain('e2e_vecino16');
+	// Los vistos viven en la pestaña Métricas (analítica del autor).
+	const zona16 = page.getByLabel('Detalle expandido de la posta');
+	await zona16.getByRole('button', { name: 'Métricas' }).click();
 	const visto = page.getByLabel(/Quiénes vieron/);
 	await expect(visto).toBeVisible({ timeout: 10_000 });
 	await expect(visto).toContainText('@e2e_vecino16');

@@ -88,12 +88,12 @@ test('POST-20: comentarios visibles + navbar sin Estadísticas', async ({ page }
 	// 3) Cero "Estadísticas" a la vista en la tarjeta.
 	await expect(card.getByText('Estadísticas')).toHaveCount(0);
 	await page.screenshot({ path: '/tmp/opencode/verifica/post20-tarjeta.png' });
-	// 4) Métricas = placeholder digno.
+	// 4) Métricas = gráficos propios (POST-21 aterrizó: ya no hay placeholder).
 	await card.getByRole('button', { name: 'Métricas' }).click();
-	await expect(card.getByText('Métricas llegan en POST-21.')).toBeVisible();
+	await expect(card.getByRole('region', { name: 'Métricas del post' })).toBeVisible();
 	await page.screenshot({ path: '/tmp/opencode/verifica/post20-metricas.png' });
 	// 5) Expandido: navbar triple, conversación y sin Estadísticas.
-	await card.getByRole('button', { name: 'Comentarios' }).click();
+	await card.getByRole('navigation', { name: 'Secciones de la posta' }).getByRole('button', { name: 'Comentarios' }).click();
 	await card.getByRole('link', { name: /Ver los 3 comentarios/ }).click();
 	const zona = page.getByLabel('Detalle expandido de la posta');
 	await expect(zona).toBeVisible({ timeout: 10_000 });
