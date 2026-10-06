@@ -190,7 +190,8 @@ export const posts = pgTable(
 		title: text('titulo').notNull(),
 		body: text('cuerpo').notNull().default(''),
 		tag: text('tag'),
-		photo: text('foto'),
+		// POST-22: galería de hasta 6 fotos (antes una sola columna `foto`).
+		photos: text('fotos').array().notNull().default([]),
 		resolutionRule: text('regla_resolucion').notNull().default('expira'),
 		resolved: boolean('resolved').notNull().default(false),
 		resolvedBy: uuid('resolved_by').references(() => users.id, { onDelete: 'set null' }),

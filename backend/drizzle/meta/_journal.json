@@ -246,6 +246,13 @@
       "when": 1791485600000,
       "tag": "0037_post14_hilos",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": 7,
+      "when": 1791485700000,
+      "tag": "0038_post_fotos_array",
+      "breakpoints": true
     }
   ]
 }

@@ -488,7 +488,7 @@ export type PostRow = {
 	titulo: string;
 	cuerpo: string;
 	tag: string | null;
-	foto: string | null;
+	fotos: string[];
 	regla_resolucion: string;
 	resolved: boolean;
 	resolved_by: string | null;
@@ -523,7 +523,7 @@ const feedColumns = () => {
 		titulo: posts.title,
 		cuerpo: posts.body,
 		tag: posts.tag,
-		foto: posts.photo,
+		fotos: posts.photos,
 		regla_resolucion: posts.resolutionRule,
 		resolved: posts.resolved,
 		resolved_by: posts.resolvedBy,
@@ -656,7 +656,7 @@ export const postJson = (r: PostRow, items: unknown[] = []): Record<string, unkn
 		titulo: r.titulo,
 		cuerpo: r.cuerpo,
 		tag: r.tag,
-		foto: r.foto,
+		fotos: r.fotos ?? [],
 		regla_resolucion: r.regla_resolucion,
 		resolved: r.resolved,
 		resolved_by: (r as PostRow).resolved_by ?? null,
@@ -838,7 +838,7 @@ export type CreatePostRaw = {
 	titulo: string;
 	cuerpo?: string | null;
 	tag?: string | null;
-	foto?: string | null;
+	fotos?: string[] | null;
 	regla_resolucion?: string | null;
 	precio?: string | null;
 	lugar?: string | null;
@@ -913,7 +913,7 @@ export const createPostRow = async (
 	const titulo = raw.titulo.trim();
 	const cuerpo = raw.cuerpo?.trim() || '';
 	const tag = raw.tag?.trim() || null;
-	const photo = raw.foto?.trim() || null;
+	const photos = Array.isArray(raw.fotos) ? raw.fotos.map((u) => String(u).trim()).filter(Boolean) : [];
 	const regla = raw.regla_resolucion?.trim() || 'expira';
 	if (!['consenso', 'claim', 'expira', 'fija'].includes(regla)) {
 		throw new HTTPException(400, {
@@ -969,8 +969,8 @@ export const createPostRow = async (
 	if (isGroupPost(visibilidad) && !groupId)
 		throw new HTTPException(400, { message: 'Datos inválidos: visibilidad: grupo pide publicar en un grupo', cause: { field: 'visibilidad' } });
 	if (categoria === 'venta_oferta') {
-		if (!photo)
-			throw new HTTPException(400, { message: 'Datos inválidos: foto: la venta pide foto', cause: { field: 'foto' } });
+		if (photos.length === 0)
+			throw new HTTPException(400, { message: 'Datos inválidos: fotos: la venta pide al menos 1 foto', cause: { field: 'fotos' } });
 	}
 	const ins = await orm().transaction(async (tx) => {
 		const head = await tx
@@ -983,7 +983,7 @@ export const createPostRow = async (
 				title: titulo,
 				body: cuerpo,
 				tag,
-				photo,
+				photos,
 				resolutionRule: regla,
 				expiresAt: regla === 'fija' ? null : sql`now() + interval '30 days'`,
 				price: precio,
@@ -1012,9 +1012,9 @@ export const createPostRow = async (
 	const row = ins[0];
 	if (!row) throw new HTTPException(500, { message: 'Error interno del servidor' });
 	log.info(JSON.stringify({ evento: 'posta creada', ...{ postId: (row as { id: string }).id } }));
-	// MED-01: si la foto apunta a un medio propio, se marca usado (INFRA-02 no lo purga).
-	if (photo) {
-		const m = /^https?:\/\/[^/]+(\/media\/[0-9a-f-]{36})/i.exec(photo) ?? /^(\/media\/[0-9a-f-]{36})/i.exec(photo);
+	// MED-01: cada foto que apunta a un medio propio se marca usada (INFRA-02 no la purga).
+	for (const photo of photos) {
+		const m = /^https?:\/\/[^/]+(\/medios?\/[0-9a-f-]{36})/i.exec(photo) ?? /^(\/medios?\/[0-9a-f-]{36})/i.exec(photo);
 		if (m) {
 			const { markMediaUsage } = await import('../media/common.ts');
 			await markMediaUsage(m[1].split('?')[0].split('/').pop()!, `posta:${(row as { id: string }).id}`);
@@ -1424,7 +1424,7 @@ export const editPost = async (
 		titulo?: string;
 		cuerpo?: string;
 		tag?: string | null;
-		foto?: string | null;
+		fotos?: string[] | null;
 		precio?: string | null;
 		lugar?: string | null;
 		flex_price?: unknown;
@@ -1438,7 +1438,7 @@ export const editPost = async (
 		'titulo',
 		'cuerpo',
 		'tag',
-		'foto',
+		'fotos',
 		'precio',
 		'lugar',
 		'flex_price',
@@ -1468,7 +1468,7 @@ export const editPost = async (
 	if (raw.titulo !== undefined) cambios['title'] = raw.titulo.trim();
 	if (raw.cuerpo !== undefined) cambios['body'] = raw.cuerpo.trim();
 	if (raw.tag !== undefined) cambios['tag'] = raw.tag?.trim() || null;
-	if (raw.foto !== undefined) cambios['photo'] = raw.foto?.trim() || null;
+	if (raw.fotos !== undefined) cambios['photos'] = Array.isArray(raw.fotos) ? raw.fotos.map((u) => String(u).trim()).filter(Boolean) : [];
 	if (raw.precio !== undefined) cambios['price'] = text120('precio', raw.precio);
 	if (raw.lugar !== undefined) cambios['place'] = text120('lugar', raw.lugar);
 	if (raw.flex_price !== undefined) cambios['flexPrice'] = coerceBoolean('flex_price', raw.flex_price);

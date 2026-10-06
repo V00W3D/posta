@@ -22,11 +22,11 @@
 
 	let { post }: Props = $props();
 
-	// Propósito: si la foto cae, mostrar el recuadro imagen-rota compacto.
+	// Propósito: portada = primera foto; si cae, recuadro imagen-rota compacto.
 	let rota = $state(false);
-	let photoSrc = $derived(safeUrl(post.foto));
+	let photoSrc = $derived(safeUrl(post.fotos[0]));
 	$effect(() => {
-		void post.foto;
+		void post.fotos;
 		rota = false;
 	});
 

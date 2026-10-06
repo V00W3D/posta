@@ -18,6 +18,8 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 
 	import PostPaper from '$lib/features/posts/PostPaper.svelte';
 	import PostDetails from '$lib/features/posts/PostDetails.svelte';
+	import GaleriaFotos from '$lib/features/posts/GaleriaFotos.svelte';
+	import CarruselFotos from '$lib/features/posts/CarruselFotos.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import { safeFormatDate, safeUrl } from '$lib/utils/format';
 	import { propertyOfPost, propertyLabel } from '$lib/features/posts/note-palette';
@@ -227,28 +229,13 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		e.stopPropagation();
 	};
 
-	// Propósito: si la foto cae (404/error), se muestra el recuadro
-	// imagen-rota compacto en vez de un hueco gigante.
-	// Si falla, queda el recuadro con icono y la tarjeta no se rompe.
-	let brokenLocal = $state(false);
-	// Propósito: shimmer mientras la foto carga (se apaga al cargar o fallar).
-	let photoLoaded = $state(false);
-	// Propósito: la foto del backend llega relativa (/medios/…) y cuelga de la API;
-	// safeUrl la absolutiza igual que en perfil y grupo.
-	let photoSrc = $derived(safeUrl(post.foto));
-	// Propósito: la API expone miniatura (?t=mini) solo para medios propios;
-	// el feed pide mini primero y la completa solo si hace falta.
-	let photoMini = $derived(photoSrc && photoSrc.includes('/medios/') ? `${photoSrc}?t=mini` : null);
+	// Propósito: carrusel de fotos (índice tocado en la galería).
 	// Propósito: modal de detalle (POST-12): el contenido que antes vivía en
 	// la pestaña Detalle (foto, renglones, lector, datos) se abre desde el
 	// "···" sin navegar. Si falla, el modal cierra sin romper la tarjeta.
+	let carruselAbierto = $state(false);
+	let carruselIndice = $state(0);
 	let detalleAbierto = $state(false);
-	$effect(() => {
-		void post.foto;
-		brokenLocal = false;
-		photoLoaded = false;
-	});
-	let photoFailed = $derived(imageError || brokenLocal);
 </script>
 
 {#if post.visibilidad === 'privada' && !isMine}
@@ -360,34 +347,28 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 					{/if}
 				</span>
 			</div>
-			<!-- CI foto 4:3 (mini 40×40) + CC texto + CD dato key. -->
+			<!-- CI galería + CC texto + CD dato key. -->
 			<div class="fila-centro">
-				{#if photoSrc && !photoFailed}
+				{#if size === 'mini'}
+					{#if post.fotos.length > 0}
 						<img
-						class="ci-foto"
-						class:foto-cargando={!photoLoaded}
-						src={photoSrc}
-						srcset={photoMini ? `${photoMini} 400w, ${photoSrc} 1200w` : undefined}
-						sizes="(max-width: 700px) 100vw, 700px"
-						alt={post.titulo}
-						loading="lazy"
-						width={size === 'mini' ? 40 : 400}
-						height={size === 'mini' ? 40 : 300}
-						onload={() => {
-							photoLoaded = true;
-						}}
-						onerror={() => {
-							brokenLocal = true;
+							class="ci-foto"
+							src={safeUrl(post.fotos[0])}
+							alt=""
+							loading="lazy"
+							width={40}
+							height={40}
+						/>
+					{/if}
+				{:else if post.fotos.length > 0}
+					<GaleriaFotos
+						fotos={post.fotos}
+						titulo={post.titulo}
+						onAbrir={(i) => {
+							carruselIndice = i;
+							carruselAbierto = true;
 						}}
 					/>
-				{:else if photoSrc && photoFailed}
-					<div
-						class="ci-foto-error"
-						role="img"
-						aria-label={`La imagen de «${post.titulo}» no cargó`}
-					>
-						<Icon name="ImageOff" tamano={24} />
-					</div>
 				{/if}
 				<div class="cc-texto">
 					<a
@@ -461,14 +442,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	</PostPaper>
 	<Modal bind:open={detalleAbierto} title={post.titulo}>
 		<div class="flex flex-col gap-4" aria-label="Detalle de la posta">
-			{#if post.foto && !photoFailed}
-				<img
-					src={post.foto}
-					alt="Foto de {post.titulo}"
-					class="aspect-[4/3] w-full object-cover"
-					loading="lazy"
-				/>
-			{/if}
+			<GaleriaFotos fotos={post.fotos} titulo={post.titulo} />
 			<PostDetails items={post.items ?? []} />
 			{#if meetupText}
 				<section class="border border-ink-200 bg-paper-raised p-3" aria-label="Encuentro fijado">
@@ -489,6 +463,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 			</section>
 		</div>
 	</Modal>
+	<CarruselFotos fotos={post.fotos} {post} bind:indice={carruselIndice} bind:open={carruselAbierto} />
 {/if}
 
 <style>
@@ -634,58 +609,25 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		align-items: flex-start;
 		min-width: 0;
 	}
-	/* Con foto la fila es columna: el wrap por bases no dispara
-	 * (foto 100% + texto base 0 caben en una línea) y el texto
+	/* Con galería la fila es columna: el wrap por bases no dispara
+	 * (galería 100% + texto base 0 caben en una línea) y el texto
 	 * quedaba aplastado a la derecha. */
-	.fila-centro:has(> .ci-foto) {
+	.fila-centro:has(> .galeria) {
 		flex-direction: column;
 		align-items: stretch;
 	}
-	/* UI-59 cómoda: la foto sangra de borde a borde de la tarjeta.
-	 * flex-basis 100% la fuerza a su propia fila: sin esto el texto
-	 * queda aplastado en una columna angosta a su derecha. */
-	.ci-foto {
-		width: calc(100% + 2rem);
-		margin: 0 -1rem;
-		flex: 1 1 100%;
-		aspect-ratio: 16 / 9;
-		object-fit: cover;
-		background: var(--color-ink-100);
-	}
-	/* Mientras la foto carga se ve el shimmer del sistema en vez de
-	 * un gris plano (mismo keyframe global que el esqueleto). */
-	.ci-foto.foto-cargando {
-		background: linear-gradient(90deg, var(--color-ink-200) 25%, var(--color-ink-100) 50%, var(--color-ink-200) 75%);
-		background-size: 200% 100%;
-		animation: skel-pulso 1.2s ease-in-out infinite;
-	}
-	@keyframes skel-pulso {
-		from { background-position: 200% 0; }
-		to { background-position: -200% 0; }
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.ci-foto.foto-cargando { animation: none; }
-	}
+	/* Mini: pulgar 40×40 sin sangrado. */
 	[data-size='mini'] .ci-foto {
 		width: 40px;
 		height: 40px;
 		aspect-ratio: auto;
+		object-fit: cover;
+		background: var(--color-ink-100);
 	}
 	[data-size='mini'].post-zonas,
 	.post-zonas[data-size='mini'] {
 		max-width: 120px;
 		min-height: 96px;
-	}
-	.ci-foto-error {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: calc(100% + 2rem);
-		margin: 0 -1rem;
-		flex: none;
-		aspect-ratio: 16 / 9;
-		background: var(--color-ink-100);
-		font-size: var(--text-display); /* peldaño display (DIS-02) */
 	}
 	.cc-texto {
 		min-width: 0;

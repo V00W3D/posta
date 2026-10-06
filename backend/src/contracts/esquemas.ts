@@ -85,7 +85,12 @@ export const CreatePostInput = v.object({
 		v.pipe(v.string(), v.maxLength(POST_LIMITS.cuerpo.max, 'el cuerpo debe medir 2000 como máximo'))
 	),
 	tag: v.optional(v.string()),
-	foto: v.optional(v.pipe(v.string(), v.check(isHttpUrl, 'la foto debe ser una URL válida'))),
+	fotos: v.optional(
+		v.pipe(
+			v.array(v.pipe(v.string(), v.check(isHttpUrl, 'cada foto debe ser una URL válida'))),
+			v.maxLength(POST_LIMITS.fotos.max, 'como máximo 6 fotos por posta')
+		)
+	),
 	regla_resolucion: v.optional(v.string()),
 	items: v.optional(v.array(PostItemInputSchema)),
 	estilo: v.optional(v.unknown())
@@ -101,7 +106,12 @@ export const EditPostInput = v.object({
 		v.pipe(v.string(), v.maxLength(POST_LIMITS.cuerpo.max, 'el cuerpo debe medir 2000 como máximo'))
 	),
 	tag: v.optional(v.string()),
-	foto: v.optional(v.pipe(v.string(), v.check(isHttpUrl, 'la foto debe ser una URL válida'))),
+	fotos: v.optional(
+		v.pipe(
+			v.array(v.pipe(v.string(), v.check(isHttpUrl, 'cada foto debe ser una URL válida'))),
+			v.maxLength(POST_LIMITS.fotos.max, 'como máximo 6 fotos por posta')
+		)
+	),
 	precio: v.optional(v.pipe(v.string(), v.maxLength(POST_LIMITS.title.max, 'precio debe medir 1 a 120 caracteres'))),
 	lugar: v.optional(v.pipe(v.string(), v.maxLength(POST_LIMITS.title.max, 'lugar debe medir 1 a 120 caracteres'))),
 	flex_price: v.optional(v.unknown()),

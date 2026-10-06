@@ -39,7 +39,7 @@
 	import {
 		validateTitulo,
 		validateCuerpo,
-		validatePhoto
+		validateFotos
 	} from '$lib/utils/validation';
 	import Button from '$lib/design-system/primitives/Button.svelte';
 	import PostFormContent from '$lib/features/posts/PostFormContent.svelte';
@@ -85,7 +85,7 @@
 	let title = $state('');
 	let body = $state('');
 	let label = $state('');
-	let photo = $state('');
+	let photos: string[] = $state([]);
 	let regla: ResolutionRule = $state(DEFAULT_RULE);
 	let groupSlug = $state('');
 	let visibilidad: VisibilidadPosta = $state('publica');
@@ -114,7 +114,7 @@
 			titulo: title,
 			cuerpo: body,
 			etiqueta: label,
-			foto: photo,
+			fotos: photos,
 			groupSlug
 		});
 		onSaved?.(snap.guardadoEn);
@@ -130,7 +130,7 @@
 				title = b.titulo;
 				body = b.cuerpo;
 				label = b.etiqueta;
-				photo = b.foto;
+				photos = [...(b.fotos ?? [])];
 				groupSlug = b.groupSlug;
 			}
 		}
@@ -159,7 +159,7 @@
 		title = p.titulo;
 		body = p.cuerpo ?? '';
 		label = p.tag ?? '';
-		photo = p.foto ?? '';
+		photos = [...(p.fotos ?? [])];
 		regla = p.regla_resolucion;
 		groupSlug = p.grupo_slug ?? '';
 		visibilidad = (p.visibilidad as VisibilidadPosta) ?? 'publica';
@@ -187,7 +187,7 @@
 			title.trim() !== '' ||
 			body.trim() !== '' ||
 			label.trim() !== '' ||
-			photo.trim() !== '' ||
+			photos.length > 0 ||
 			groupSlug.trim() !== '';
 		onModified?.(sucio);
 		if (!onChange && !borradorKey) return;
@@ -200,7 +200,7 @@
 			titulo: title || 'Título de la posta',
 			cuerpo: body,
 			tag: label || null,
-			foto: photo.trim() || (extras.foto ?? '').trim() || null,
+			fotos: [...photos, ...((extras.foto ?? '').trim() ? [(extras.foto ?? '').trim() as string] : [])].slice(0, 6),
 			regla_resolucion: regla,
 			resolved: false,
 			created_at: initial?.created_at ?? new Date().toISOString(),
@@ -221,7 +221,7 @@
 				titulo: title,
 				cuerpo: body,
 				etiqueta: label,
-				foto: photo,
+				fotos: photos,
 				groupSlug
 			});
 			onSaved?.(snap.guardadoEn);
@@ -302,7 +302,7 @@
 		event.preventDefault();
 		// Foto de la plantilla: si el fijo está vacío, se hereda.
 		const templatePhoto = (extras.foto ?? '').trim();
-		if (!photo.trim() && templatePhoto) photo = templatePhoto;
+		if (photos.length === 0 && templatePhoto) photos = [templatePhoto];
 		if (properties.length === 0) {
 			falla('Elegí al menos una propiedad');
 			return;
@@ -310,7 +310,7 @@
 		const invalido =
 			validateTitulo(title) ??
 			validateCuerpo(body) ??
-			validatePhoto(photo);
+			validateFotos(photos);
 		if (invalido) {
 			falla(invalido);
 			return;
@@ -321,7 +321,7 @@
 			titulo: title,
 			cuerpo: body,
 			etiqueta: label,
-			foto: photo,
+			fotos: photos,
 			regla,
 			grupo_slug: groupSlug.trim(),
 			visibilidad,
@@ -357,7 +357,7 @@
 		bind:title
 		bind:body={body}
 		bind:label
-		bind:photo={photo}
+		bind:photos={photos}
 		bind:groupSlug
 		bind:flexPrecio
 		bind:extras

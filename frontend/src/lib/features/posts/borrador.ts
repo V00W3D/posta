@@ -10,7 +10,7 @@ export type BorradorPosta = {
 	titulo: string;
 	cuerpo: string;
 	etiqueta: string;
-	foto: string;
+	fotos: string[];
 	groupSlug: string;
 	guardadoEn: number;
 }
@@ -55,7 +55,7 @@ export const leerBorrador = (key: string): BorradorPosta | null => {
 			titulo: o.titulo,
 			cuerpo: typeof o.cuerpo === 'string' ? o.cuerpo : '',
 			etiqueta: typeof o.etiqueta === 'string' ? o.etiqueta : '',
-			foto: typeof o.foto === 'string' ? o.foto : '',
+			fotos: Array.isArray(o.fotos) ? (o.fotos as unknown[]).filter((u): u is string => typeof u === 'string') : (typeof (o as { foto?: unknown }).foto === 'string' && (o as { foto?: unknown }).foto ? [(o as { foto?: string }).foto as string] : []),
 			groupSlug: typeof o.groupSlug === 'string' ? o.groupSlug : '',
 			guardadoEn: typeof o.guardadoEn === 'number' ? o.guardadoEn : 0
 		};

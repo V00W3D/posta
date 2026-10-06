@@ -14,7 +14,8 @@
 /** Límites del dominio (backend: CHECK + valibot; frontend: atributos HTML). */
 export const POST_LIMITS = {
 	title: { min: 3, max: 120 },
-	cuerpo: { max: 2000 }
+	cuerpo: { max: 2000 },
+	fotos: { max: 6 }
 } as const;
 
 /** Límites del chat (backend: valibot; encuentro 1–200 cada campo). */

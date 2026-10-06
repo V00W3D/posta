@@ -79,6 +79,6 @@ export const shareCard = defineEndpoint(ShareCardContract, async (ctx, c) => {
 		const t = card(url, destino, 'Posta', 'Esa posta no existe o ya no está vigente.', null, 404);
 		return { status: 404, html: t.html, headers: { 'Cache-Control': 'public, max-age=60' } };
 	}
-	const t = card(url, destino, r.titulo, (r.cuerpo || '').slice(0, 200) || r.titulo, r.foto, 200);
+	const t = card(url, destino, r.titulo, (r.cuerpo || '').slice(0, 200) || r.titulo, (r.fotos?.[0] ?? null), 200);
 	return { status: 200, html: t.html, headers: { 'Cache-Control': 'public, max-age=300' } };
 });

@@ -79,7 +79,7 @@ export const esVenta = (categoria: string): boolean => {
 /** Símbolo exportado `validarVenta`. */
 export const validarVenta = (s: PostFormState): string | null => {
 	if (!esVenta(s.categoria)) return null;
-	if (!(s.foto ?? '').trim()) return 'La venta pide foto: pegá la URL de la imagen';
+	if (s.fotos.length === 0) return 'La venta pide al menos 1 foto';
 	const precio = (s.extras['precio'] ?? '').trim();
 	if (!precio) return 'La venta pide precio: escribí cuánto pedís';
 	const n = Number(precio.replace(/\./g, '').replace(',', '.'));
@@ -216,8 +216,8 @@ export type Post = {
 	titulo: string;
 	cuerpo: string;
 	tag: string | null;
-	/** URL de foto (http/https) o null si la posta no trae imagen. */
-	foto: string | null;
+	/** URLs de fotos en orden (vacío si la posta no trae imágenes). */
+	fotos: string[];
 	regla_resolucion: ResolutionRule;
 	resolved: boolean;
 	created_at: string;
@@ -336,8 +336,8 @@ export type PostInput = {
 	titulo: string;
 	cuerpo?: string;
 	tag?: string;
-	/** URL de foto (http/https); el backend valida con validator::url. */
-	foto?: string;
+	/** URLs de fotos (máx 6); el backend valida cada URL. */
+	fotos?: string[];
 	regla_resolucion?: ResolutionRule;
 	items?: PostItemInput[];
 	/** Nivel PRIV-03 (se omite si es `publica`, el default del backend). */
@@ -358,7 +358,7 @@ export type PostFormState = {
 	titulo: string;
 	cuerpo: string;
 	etiqueta: string;
-	foto?: string;
+	fotos: string[];
 	regla: ResolutionRule;
 	/** Nivel PRIV-03 elegido en el paso 4 (`publica` por defecto). */
 	visibilidad?: string;
@@ -391,8 +391,8 @@ export const toPostInput = (s: PostFormState, esquema: TemplateItem[] = []): Pos
 	if (cuerpo) input.cuerpo = cuerpo;
 	const etiqueta = s.etiqueta.trim();
 	if (etiqueta) input.tag = etiqueta;
-	const foto = (s.foto ?? '').trim();
-	if (foto) input.foto = foto;
+	const fotos = s.fotos.map((u) => u.trim()).filter(Boolean);
+	if (fotos.length > 0) input.fotos = fotos;
 	const groupSlug = (s.grupo_slug ?? '').trim();
 	if (groupSlug) (input as unknown as Record<string, unknown>).grupo_slug = groupSlug;
 	const visibilidad = (s.visibilidad ?? '').trim();

@@ -131,6 +131,22 @@ export const validatePhoto = (foto: string | undefined): string | null => {
 }
 
 /**
+ * Valida la galería del form: como mucho 6, cada una URL válida.
+ *
+ * @param fotos - URLs en orden (ya recortadas o sin recortar).
+ * @returns `null` si es válida, string de error si no lo es.
+ */
+/** Símbolo exportado `validateFotos`. */
+export const validateFotos = (fotos: string[]): string | null => {
+	if (fotos.length > POST_LIMITS.fotos.max) return `como máximo ${POST_LIMITS.fotos.max} fotos por posta`;
+	for (const foto of fotos) {
+		const mal = validatePhoto(foto);
+		if (mal) return mal;
+	}
+	return null;
+}
+
+/**
  * Valida la bio del perfil con el esquema compartido: vacía vale (borra);
  * si hay algo, como mucho 280 caracteres (mismo mensaje que la API).
  *

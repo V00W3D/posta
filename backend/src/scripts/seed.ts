@@ -147,10 +147,10 @@ const seedDemoPosts = async (): Promise<void> => {
 	const authorId = author[0]?.id;
 	if (!authorId) return;
 	const demos = [
-		{ slug: 'venta_oferta', prop: 'mercado', title: 'Demo mercado: bicicleta', body: 'Bici usada en buen estado, se retira por el centro.', photo: 'https://example.com/bici.jpg', items: [{ key: 'precio', value: '15000' }, { key: 'moneda', value: 'ARS' }] },
-		{ slug: 'ayuda_mutua', prop: 'ayuda', title: 'Demo ayuda: mano con la mudanza', body: 'Busco dos manos el sábado a la mañana.', photo: null, items: [] },
-		{ slug: 'alerta_reporte', prop: 'aviso', title: 'Demo aviso: corte de luz', body: 'Corte programado en el centro hasta las 18.', photo: null, items: [] },
-		{ slug: 'propuesta', prop: 'dialogo', title: 'Demo diálogo: plaza con más árboles', body: '¿Plantamos diez árboles en la plaza este otoño?', photo: null, items: [] }
+		{ slug: 'venta_oferta', prop: 'mercado', title: 'Demo mercado: bicicleta', body: 'Bici usada en buen estado, se retira por el centro.', photos: ['https://example.com/bici.jpg'], items: [{ key: 'precio', value: '15000' }, { key: 'moneda', value: 'ARS' }] },
+		{ slug: 'ayuda_mutua', prop: 'ayuda', title: 'Demo ayuda: mano con la mudanza', body: 'Busco dos manos el sábado a la mañana.', photos: [], items: [] },
+		{ slug: 'alerta_reporte', prop: 'aviso', title: 'Demo aviso: corte de luz', body: 'Corte programado en el centro hasta las 18.', photos: [], items: [] },
+		{ slug: 'propuesta', prop: 'dialogo', title: 'Demo diálogo: plaza con más árboles', body: '¿Plantamos diez árboles en la plaza este otoño?', photos: [], items: [] }
 	];
 	for (const d of demos) {
 		const rows = await db.select({ id: posts.id }).from(posts).where(and(eq(posts.authorId, authorId), eq(posts.title, d.title))).limit(1);
@@ -159,7 +159,7 @@ const seedDemoPosts = async (): Promise<void> => {
 			const found = await db.select({ id: categories.id }).from(categories).where(eq(categories.slug, d.slug)).limit(1);
 			const categoryId = found[0]?.id;
 			if (!categoryId) continue;
-			const ins = await db.insert(posts).values({ authorId, categoryId, propiedades: [d.prop], title: d.title, body: d.body, photo: d.photo }).returning({ id: posts.id });
+			const ins = await db.insert(posts).values({ authorId, categoryId, propiedades: [d.prop], title: d.title, body: d.body, photos: d.photos }).returning({ id: posts.id });
 			postId = ins[0]?.id;
 			if (!postId) continue;
 		}

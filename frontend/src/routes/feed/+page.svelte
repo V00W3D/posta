@@ -488,16 +488,14 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 <style>
 	.muro {
 		background-color: color-mix(in srgb, var(--color-ink-300) 14%, transparent);
-		columns: 2 360px;
-		column-gap: 24px;
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
 		padding: 24px;
-	}
-	@media (max-width: 1023px) {
-		.muro { columns: 1; }
+		max-width: 44rem;
+		margin-inline: auto;
 	}
 	.muro-item {
-		break-inside: avoid;
-		margin-bottom: 24px;
 		/* UI-56: ancla estable al expandir sin scrollIntoView (no salta). */
 		scroll-margin-top: 16px;
 		/* Estres 320: el item no impone min-content a la columna;
