@@ -84,13 +84,13 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 </script>
 
 <li
-	class="group w-fit min-w-0 max-w-[85%]" 
+	class="group w-fit min-w-0 max-w-full"
 	data-message-id={m.id}
 	data-author={m.author_id}
 	data-depth={depth}
 >
-	<div class="flex min-w-0 items-stretch justify-start gap-2">
-		<div class="flex w-6 shrink-0 flex-col items-center">
+	<div class="fila">
+		<div class="col-avatar flex w-6 shrink-0 flex-col items-center">
 			<span
 				class="mt-0.5 flex h-6 w-6 items-center justify-center bg-ink-200 text-caption font-semibold text-ink-700"
 				aria-hidden="true"
@@ -101,6 +101,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 				<span class="cola" aria-hidden="true"></span>
 			{/if}
 		</div>
+	<div class="fit">
 	<div
 		class="min-w-0 w-fit border border-ink-200 px-2.5 py-1.5 {propio
 			? 'border-transparent bg-ink-100 text-ink-900'
@@ -145,8 +146,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 			</div>
 		{/if}
 	</div>
-	</div>
-	<div class="acciones mt-0.5 flex items-center justify-end gap-0.5">
+	<div class="acciones">
 			<button
 				type="button"
 				class="accion"
@@ -187,7 +187,9 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 				</button>
 			{/if}
 	</div>
-	{@render children?.()}
+	</div>
+	<div class="hijas">{@render children?.()}</div>
+	</div>
 </li>
 
 <style>
@@ -225,7 +227,39 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 		border-radius: 2px;
 		background: var(--color-ink-200);
 	}
+	.fila {
+		display: inline-grid;
+		grid-template-columns: 1.5rem minmax(0, 1fr);
+		column-gap: 0.5rem;
+		min-width: 0;
+		max-width: 100%;
+	}
+	.col-avatar {
+		grid-column: 1;
+		grid-row: 1;
+	}
+	.fit {
+		display: flex;
+		flex-direction: column;
+		width: fit-content;
+		max-width: 100%;
+		min-width: 0;
+	}
+	.fit > .acciones {
+		align-self: end;
+	}
+	.hijas {
+		grid-column: 2;
+		min-width: 0;
+	}
 	.acciones {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 0.125rem;
+		margin-top: 0.125rem;
+		width: fit-content;
+		justify-self: end;
 		opacity: 0;
 		transition: opacity 120ms ease-out;
 	}
