@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
+	import CabeceraPerfil from '$lib/features/world/CabeceraPerfil.svelte';
 	/**
 	 * @component PerfilPage
 	 * @description Perfil por zonas (UI-12): AI Volver / AD Editar perfil
@@ -253,28 +254,20 @@
 					<div class="mt-4 gap-6 lg:grid lg:grid-cols-[1fr_320px]">
 						<div class="min-w-0">
 							<!-- CI: cabecera del perfil -->
-							<section class="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left" aria-label="Cabecera del perfil">
-								{#if foto}
-									<img
-										src={foto}
-										alt="Foto de {perfil.username}"
-										class="h-24 w-24 shrink-0  border-2 border-brand object-cover"
-									/>
-								{:else}
-									<span
-										class="flex h-24 w-24 shrink-0 items-center justify-center  border-2 border-brand bg-brand font-display text-4xl font-black text-white"
-										aria-hidden="true"
-									>
-										{inicial}
-									</span>
-								{/if}
-								<div class="min-w-0 flex-1">
-									<h1 class="flex flex-wrap items-center justify-center gap-1.5 font-display text-2xl font-black text-ink-900 sm:justify-start">
-										{perfil.username}
-										<EmpresaBadge tipo={perfil.tipo_cuenta} />
-										<VerificadoBadge mostrar={verificado} />
-									</h1>
-									<p class="text-body text-ink-600">@{perfil.username}</p>
+							<CabeceraPerfil
+								foto={foto}
+								altFoto={`Foto de ${perfil!.username}`}
+								inicial={inicial}
+								nombre={perfil!.username}
+								handle={perfil!.username}
+								etiqueta="Cabecera del perfil"
+								acento="brand"
+							>
+								{#snippet distintivos()}
+									<EmpresaBadge tipo={perfil!.tipo_cuenta} />
+									<VerificadoBadge mostrar={verificado} />
+								{/snippet}
+								{#snippet resumen()}
 									{#if bioVisible}
 										<p class="mt-1 max-w-[60ch] text-body break-words whitespace-pre-line text-ink-800">{bioVisible}</p>
 										{#if bio.recortada}
@@ -287,21 +280,23 @@
 											</button>
 										{/if}
 									{/if}
+								{/snippet}
+								{#snippet contadores()}
 									<div class="mt-2 flex items-center justify-center gap-1 text-body sm:justify-start" role="group" aria-label="Contadores">
 										<button type="button" class="cursor-pointer px-1 font-bold hover:text-brand" onclick={() => { pestana = 'postas'; document.getElementById('postas')?.scrollIntoView(); }}>
 											{posts.length} postas
 										</button>
 										<span aria-hidden="true">·</span>
 										<button type="button" class="cursor-pointer px-1 hover:text-brand" onclick={() => (redAbierta = 'seguidores')}>
-											<strong>{perfil.n_seguidores ?? 0}</strong> seguidores
+											<strong>{perfil!.n_seguidores ?? 0}</strong> seguidores
 										</button>
 										<span aria-hidden="true">·</span>
 										<button type="button" class="cursor-pointer px-1 hover:text-brand" onclick={() => (redAbierta = 'seguidos')}>
-											<strong>{perfil.n_seguidos ?? 0}</strong> seguidos
+											<strong>{perfil!.n_seguidos ?? 0}</strong> seguidos
 										</button>
 									</div>
-								</div>
-							</section>
+								{/snippet}
+							</CabeceraPerfil>
 
 							{#if redAbierta && perfil}
 								<RedModal

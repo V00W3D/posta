@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { caida } from '$lib/voz/messages';
+	import CabeceraPerfil from '$lib/features/world/CabeceraPerfil.svelte';
 	/**
 	 * @component GrupoPage
 	 * @description Grupo por zonas (UI-15): AI Volver / AD unirse+[icono: Ellipsis], CI
@@ -328,30 +329,23 @@
 					<div class="mt-4 gap-6 lg:grid lg:grid-cols-[1fr_320px]">
 						<div class="min-w-0">
 							<!-- CI: cabecera del grupo -->
-							<section class="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left" aria-label="Cabecera del grupo">
-								{#if foto}
-									<img
-										src={foto}
-										alt="Foto de {group.nombre}"
-										class="h-24 w-24 shrink-0  border-2 border-ink-900 object-cover"
-									/>
-								{:else}
-									<span
-										class="flex h-24 w-24 shrink-0 items-center justify-center  border-2 border-ink-900 bg-ink-900 font-display text-4xl font-black text-white"
-										aria-hidden="true"
-									>
-										{inicial}
-									</span>
-								{/if}
-								<div class="min-w-0 flex-1">
-									<h1 class="flex flex-wrap items-center justify-center gap-1.5 font-display text-display-lg font-black text-ink-900 sm:justify-start">
-										{group.nombre}
-										<span class=" bg-ink-900 px-1.5 py-0.5 text-caption font-bold text-white" title="Grupo">Grupo</span>
-									</h1>
-									<p class="text-body text-ink-600">@{group.slug}</p>
-									{#if group.bio?.trim()}
-										<p class="mt-1 max-w-[60ch] text-body break-words whitespace-pre-line text-ink-800">{group.bio.trim()}</p>
+							<CabeceraPerfil
+								foto={foto}
+								altFoto={`Foto de ${group!.nombre}`}
+								inicial={inicial}
+								nombre={group!.nombre}
+								handle={group!.slug}
+								etiqueta="Cabecera del grupo"
+							>
+								{#snippet distintivos()}
+									<span class="bg-ink-900 px-1.5 py-0.5 text-caption font-bold text-white" title="Grupo">Grupo</span>
+								{/snippet}
+								{#snippet resumen()}
+									{#if group!.bio?.trim()}
+										<p class="mt-1 max-w-[60ch] text-body break-words whitespace-pre-line text-ink-800">{group!.bio.trim()}</p>
 									{/if}
+								{/snippet}
+								{#snippet contadores()}
 									<p class="mt-2 flex items-center justify-center gap-1 text-body sm:justify-start" role="group" aria-label="Contadores">
 										{#if miembros.length > 0}
 											<strong>{miembros.filter((m) => m.estado === 'activo').length}</strong> miembros
@@ -359,8 +353,8 @@
 										{/if}
 										<strong>{posts.length}</strong> posts
 									</p>
-								</div>
-							</section>
+								{/snippet}
+							</CabeceraPerfil>
 
 							<!-- CC: pestañas pegajosas -->
 							<div class="sticky top-0 z-flotante -mx-3 mt-4 border-y border-ink-200 bg-paper px-3">
