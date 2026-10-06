@@ -470,54 +470,39 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 
 <style>
 	.hilo {
-		position: relative;
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
-		margin: 0.25rem 0 0 13px;
-		padding-left: 8px;
 	}
-	/* Empalme: la línea del padre baja y dobla a la derecha (viene de arriba, va a la derecha) */
-	.hilo::before {
+	.hilo > :global(li) {
+		position: relative;
+	}
+	/* Codo: del eje del avatar padre (13) al avatar (22px, curva 8px) */
+	.hilo > :global(li)::before {
 		content: '';
 		position: absolute;
-		left: -33px;
-		top: -0.25rem;
-		width: 35px;
-		height: 19px;
+		left: -22px;
+		top: -1px;
+		width: 22px;
+		height: 15px;
 		border-left: 2px solid var(--color-ink-200);
 		border-bottom: 2px solid var(--color-ink-200);
-		border-bottom-left-radius: 10px;
+		border-bottom-left-radius: 8px;
 	}
-	/* Recto para las no-últimas: la espina las cruza sin codo, solo la última lo lleva */
+	/* Recto para las no-últimas: la espina las cruza sin curva, solo la última lleva codo */
 	.hilo > :global(li:not(:last-child))::before {
 		top: 13px;
 		height: 0;
 		border-left: none;
 		border-bottom-left-radius: 0;
 	}
-	/* Tramo por hermana: cada una baja su espina hasta la próxima; la última no dibuja y la línea muere en su codo */
+	/* Tramo: de punta a punta hasta la próxima (pisa el codo, mismo color: invisible); la última no dibuja */
 	.hilo > :global(li:not(:last-child))::after {
 		content: '';
 		position: absolute;
-		left: -8px;
-		top: 14px;
+		left: -22px;
+		top: 0;
 		bottom: -0.5rem;
 		border-left: 2px solid var(--color-ink-200);
-	}
-	.hilo > :global(li) {
-		position: relative;
-	}
-	/* Codo redondeado: baja por la espina y dobla hacia el avatar */
-	.hilo > :global(li)::before {
-		content: '';
-		position: absolute;
-		left: -8px;
-		top: 0;
-		width: 10px;
-		height: 14px;
-		border-left: 2px solid var(--color-ink-200);
-		border-bottom: 2px solid var(--color-ink-200);
-		border-bottom-left-radius: 8px;
 	}
 </style>
