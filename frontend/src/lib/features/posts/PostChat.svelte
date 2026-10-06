@@ -469,11 +469,23 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 
 <style>
 	.hilo {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
 		margin: 0.25rem 0 0 11px;
 		padding-left: 13px;
+	}
+	/* Una sola línea continua por grupo: sin cortes ni segmentos */
+	.hilo::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 4px;
+		bottom: 8px;
+		width: 2px;
+		border-radius: 2px;
+		background: var(--color-ink-200);
 	}
 	.hilo > :global(li) {
 		position: relative;
@@ -484,23 +496,10 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 		position: absolute;
 		left: -13px;
 		top: 0;
-		width: 15px;
-		height: 24px;
-		border-left: 2px solid var(--color-ink-300);
-		border-bottom: 2px solid var(--color-ink-300);
-		border-bottom-left-radius: 12px;
-	}
-	.hilo > :global(li:first-child)::before {
-		top: -0.25rem;
-		height: calc(24px + 0.25rem);
-	}
-	/* Espina: sigue bajando hasta la próxima hermana */
-	.hilo > :global(li:not(:last-child))::after {
-		content: '';
-		position: absolute;
-		left: -13px;
-		top: 24px;
-		bottom: -0.5rem;
-		border-left: 2px solid var(--color-ink-300);
+		width: 13px;
+		height: 14px;
+		border-left: 2px solid var(--color-ink-200);
+		border-bottom: 2px solid var(--color-ink-200);
+		border-bottom-left-radius: 8px;
 	}
 </style>
