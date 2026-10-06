@@ -253,6 +253,13 @@
       "when": 1791485700000,
       "tag": "0038_post_fotos_array",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": 7,
+      "when": 1791485800000,
+      "tag": "0039_mensaje_reacciones",
+      "breakpoints": true
     }
   ]
 }

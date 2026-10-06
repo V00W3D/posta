@@ -105,7 +105,7 @@ MAIN OPERATION: GaleriaFotos (grilla táctil; el carrusel vive en CarruselFotos)
 		padding: 0;
 		border: 0;
 		background: var(--color-ink-100);
-		cursor: zoom-in;
+		cursor: pointer;
 	}
 	.galeria[data-n='1'] .foto-celda {
 		aspect-ratio: 16 / 9;

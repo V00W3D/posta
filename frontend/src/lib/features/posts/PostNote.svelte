@@ -22,7 +22,6 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	import CarruselFotos from '$lib/features/posts/CarruselFotos.svelte';
 	import Modal from '$lib/design-system/primitives/Modal.svelte';
 	import { safeFormatDate, safeUrl } from '$lib/utils/format';
-	import { propertyOfPost, propertyLabel } from '$lib/features/posts/note-palette';
 	import { keyDetailOf, rowsOf } from '$lib/features/posts/post-note';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 	import ReactionBar from '$lib/features/posts/ReactionBar.svelte';
@@ -34,7 +33,6 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	import { safeFullDate, cardDate, formatNumber } from '$lib/utils/format';
 	import type { Post } from '$lib/domain/post';
 
-	import { iconForProperty } from '$lib/features/posts/category-icons';
 
 	type Row = {
 		label: string;
@@ -71,6 +69,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		mostrarDisponible?: boolean;
 		onAuthor?: () => void;
 		onOpen?: () => void;
+		onAbrirPost?: ((id: string) => void) | null;
 		reactionCounts?: Record<string, number>;
 		reactionMine?: string[];
 		reactionReactors?: Record<string, { username: string; created_at: string }[]> | null;
@@ -108,6 +107,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		mostrarDisponible = false,
 		onAuthor,
 		onOpen,
+		onAbrirPost = null,
 		reactionCounts,
 		reactionMine = [],
 		reactionReactors = null,
@@ -116,17 +116,6 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 	}: Props = $props();
 
 	// Propósito: iconos puros en la cabecera superior derecha (UI-57),
-	// junto al «···»; la tarjeta se tiñe por propiedad (PostPaper).
-	// Si falla, se usa un solo icono sin romper la tarjeta.
-	let propiedad = $derived(propertyOfPost(post));
-	// Propósito: iconografía pura (UI-52): una fila con un icono por
-	// propiedad del post; fallback a la legacy cuando viene vacío.
-	// Si falla, muestra un solo icono sin romper la tarjeta.
-	let propiedades = $derived(
-		(post.propiedades?.length ? post.propiedades : [propiedad]).filter(
-			(p, i, a) => a.indexOf(p) === i
-		)
-	);
 	let activeKeyDetail = $derived(
 		(() => {
 			const base =
@@ -279,7 +268,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		<span class="sr-only">Cargando…</span>
 	</div>
 {:else}
-	<PostPaper id={post.id} estilo={post.estilo} propiedad={propiedad}>
+	<PostPaper id={post.id} estilo={post.estilo}>
 		<article
 			aria-label={`Post de @${post.author_username}: ${post.titulo}`}
 			data-size={size}
@@ -354,11 +343,7 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 				</div>
 				<span class="cab-zona cab-zona-iconos ad-estado" data-zona="iconos" data-ui="iconos">
 					{#if size !== 'mini'}
-						<p class="cc-propiedades">
-							{#each propiedades as p (p)}<span class="cc-prop" title={propertyLabel(p)}
-									><Icon name={iconForProperty(p)} tamano={20} etiqueta={propertyLabel(p)} /></span
-								>{/each}
-						</p>
+						
 					{/if}
 					{#if sello}
 						<span class="sello dis07-sello">{sello}</span>
@@ -408,7 +393,12 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 						class="cc-titulo"
 						href={detalleUrl}
 						aria-label={`Abrir el post «${post.titulo}»`}
-						onclick={() => onOpen?.()}
+						onclick={(e) => {
+							if (onAbrirPost) {
+								e.preventDefault();
+								onAbrirPost(post.id);
+							} else onOpen?.();
+						}}
 					>
 						{post.titulo}
 					</a>
@@ -601,23 +591,6 @@ MAIN OPERATION: Renderiza cabecera (avatar+autor, fecha), título, cuerpo, foto 
 		justify-content: flex-end;
 		gap: 0.5rem;
 		min-width: 0;
-	}
-	/* Fila de iconos puros por propiedad (UI-52, UI-57 en cabecera
-	 * superior derecha junto al «···»): sin texto visible, en línea,
-	 * sin romper la tarjeta; el nombre va en etiqueta/title. */
-	.cc-propiedades {
-		display: flex;
-		flex: none;
-		flex-wrap: nowrap;
-		align-items: center;
-		gap: 0.35rem;
-		margin: 0;
-		min-width: 0;
-		color: var(--color-ink-600);
-	}
-	.cc-prop {
-		display: inline-flex;
-		align-items: center;
 	}
 	.ad-estado {
 		display: flex;

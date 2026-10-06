@@ -30,9 +30,10 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		onresolver?: () => void;
 		onadherir?: () => void;
 		onguardar?: () => void;
+		onAbrirPost?: ((id: string) => void) | null;
 	};
 
-	let { post, onresolver, onadherir, onguardar }: Props = $props();
+	let { post, onresolver, onadherir, onguardar, onAbrirPost = null }: Props = $props();
 
 	let counts = $state<Record<string, number>>({});
 	let myResponses = $state<string[]>([]);
@@ -297,7 +298,15 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 	});
 </script>
 
-<div bind:this={card}>
+<div
+	bind:this={card}
+	onclick={(e) => {
+		if (!onAbrirPost) return;
+		const t = e.target as HTMLElement | null;
+		if (t?.closest('button, a, input, textarea, select, form, [role="dialog"], video, audio')) return;
+		onAbrirPost(post.id);
+	}}
+>
 {#snippet pie()}
 		<PostChat {post} hideTitle formArriba />
 	{/snippet}
@@ -325,6 +334,7 @@ MAIN OPERATION: Renderiza un Posta tamaño tarjeta con conversación visible (to
 		mostrarDisponible={esVenta && isMine && !post.resolved}
 		{pie}
 		onAuthor={irAutor}
+		onAbrirPost={onAbrirPost}
 		onMute={() => void muteAuthor()}
 		onOpen={() => saveScroll(sessionStorage, window.scrollY)}
 		{reactionCounts}

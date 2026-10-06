@@ -16,6 +16,9 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 	import { visualDepth } from '$lib/features/posts/thread';
 	import { cardDate } from '$lib/utils/format';
 	import Button from '$lib/design-system/primitives/Button.svelte';
+	import ReactionBar from '$lib/features/posts/ReactionBar.svelte';
+	import { messageApi } from '$lib/features/posts/api';
+	import { toast } from '$lib/stores/toast.svelte';
 	import Icon from '$lib/design-system/primitives/Icon.svelte';
 
 	type Props = {
@@ -64,6 +67,36 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 	// Propósito: propio → "Vos", ajeno → "La otra persona" (sin username).
 	const propio = $derived(session.esAutor(m.author_id));
 	const etiqueta = $derived(propio ? 'Vos' : 'La otra persona');
+	let rCounts = $state<Record<string, number>>({});
+	let rMine = $state<string[]>([]);
+	const rTotal = $derived(Object.values(rCounts).reduce((a, b) => a + (b ?? 0), 0));
+	const cargarR = async (): Promise<void> => {
+		try {
+			const r = await messageApi.contar(m.id);
+			rCounts = r.counts;
+			rMine = r.my_reactions;
+		} catch {
+			/* sin conteos: la fila no se dibuja */
+		}
+	};
+	const toggleR = async (emoji: string): Promise<void> => {
+		if (!session.getAutenticado()) {
+			toast.show('error', 'Tenés que entrar para reaccionar');
+			return;
+		}
+		try {
+			if (rMine.includes(emoji)) await messageApi.sacar(m.id, emoji);
+			else await messageApi.reaccionar(m.id, emoji);
+		} catch (e) {
+			toast.show('error', e instanceof Error ? e.message : 'No se pudo reaccionar');
+			return;
+		}
+		await cargarR();
+	};
+	$effect(() => {
+		void m.id;
+		void cargarR();
+	});
 	/** Ventana de edición propia: 15 minutos desde la creación. */
 	const puedeEditar = $derived.by(() => {
 		if (!propio) return false;
@@ -146,6 +179,17 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 			</div>
 		{/if}
 	</div>
+	{#if rTotal > 0 || session.getAutenticado()}
+		<div class="reacciones-msg">
+			<ReactionBar
+				postId={m.id}
+				cargarDetalle={(id) => messageApi.reacciones(id)}
+				counts={rCounts}
+				myReacts={rMine}
+				onToggle={(emoji) => void toggleR(emoji)}
+			/>
+		</div>
+	{/if}
 	<div class="acciones">
 			<button
 				type="button"
@@ -245,6 +289,9 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 		max-width: 100%;
 		min-width: 0;
 	}
+	.reacciones-msg {
+		margin-top: 0.125rem;
+	}
 	.fit > .acciones {
 		align-self: end;
 	}
@@ -263,7 +310,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 		opacity: 0;
 		transition: opacity 120ms ease-out;
 	}
-	.group:hover .acciones,
+	.group:hover:not(:has(.group:hover)) .acciones,
 	.acciones:focus-within {
 		opacity: 1;
 	}

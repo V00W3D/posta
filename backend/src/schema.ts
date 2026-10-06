@@ -322,6 +322,25 @@ export const postInteractions = pgTable(
 );
 
 /**
+ * Reacciones a mensajes (únicas por mensaje+usuario+emoji).
+ */
+export const messageReactions = pgTable(
+	'mensaje_reacciones',
+	{
+		id: uuid('id').primaryKey().default(sql`uuidv7()`),
+		messageId: uuid('mensaje_id')
+			.notNull()
+			.references(() => postMessages.id, { onDelete: 'cascade' }),
+		userId: uuid('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		emoji: text('emoji').notNull(),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [uniqueIndex('uq_mensaje_reacciones_mensaje_user_emoji').on(t.messageId, t.userId, t.emoji)]
+);
+
+/**
  * Reportes de postas (endpoint viejo; único por posta+reportero).
  */
 export const postReports = pgTable(

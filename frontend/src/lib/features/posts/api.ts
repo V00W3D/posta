@@ -125,7 +125,27 @@ export const messageApi = {
 
 	/** Fija el encuentro (lugar + cuándo); responde el mensaje de constancia. */
 	encuentro: (id: string, lugar: string, cuando: string): Promise<PostMessage> =>
-		http.post<PostMessage>(`/postas/${id}/encuentro`, { lugar, cuando })
+		http.post<PostMessage>(`/postas/${id}/encuentro`, { lugar, cuando }),
+
+	/** Reacciona a un comentario (201/200). */
+	reaccionar: (messageId: string, emoji: string): Promise<void> =>
+		http.post<void>(`/mensajes/${messageId}/reaccion`, { emoji }),
+
+	/** Saca la reacción a un comentario (204). */
+	sacar: (messageId: string, emoji: string): Promise<void> =>
+		http.del<void>(`/mensajes/${messageId}/reaccion/${encodeURIComponent(emoji)}`),
+
+	/** Conteos + mías (público). */
+	contar: (messageId: string): Promise<{ counts: Record<string, number>; my_reactions: string[] }> =>
+		http.get<{ counts: Record<string, number>; my_reactions: string[] }>(
+			`/mensajes/${messageId}/reacciones`
+		),
+
+	/** Conteos + mías + quién (esto último solo autor del post o admin; resto 403). */
+	reacciones: (messageId: string): Promise<{ counts: Record<string, number>; my_reactions: string[]; reactors: Record<string, { username: string; created_at: string }[]> }> =>
+		http.get<{ counts: Record<string, number>; my_reactions: string[]; reactors: Record<string, { username: string; created_at: string }[]> }>(
+			`/mensajes/${messageId}/reacciones?detalle=reactors`
+		)
 };
 
 /** Catálogo de categorías (fuente de verdad del backend). */

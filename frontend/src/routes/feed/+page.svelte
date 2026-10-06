@@ -21,7 +21,6 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import FeedCard from '$lib/features/world/FeedCard.svelte';
-	import TiendaCard from '$lib/features/world/StoreCard.svelte';
 	import PostExpandido from './PostExpandido.svelte';
 	import PostForm from '$lib/features/posts/PostForm.svelte';
 	import Button from '$lib/design-system/primitives/Button.svelte';
@@ -32,16 +31,10 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	import type { Post } from '$lib/domain/post';
 	import type { AccountSuggestion } from '$lib/features/world/api';
 	import { buildFeedQuery, consumeScroll, contarFiltros, saveScroll, parseFeedQuery } from './filtros';
-	import { iconForProperty } from '$lib/features/posts/category-icons';
-	import { propertyLabel } from '$lib/features/posts/note-palette';
 
 	const LIMITE = 20;
 
-	/** Leyenda mínima de la iconografía pura de propiedades (UI-52). */
-	const LEYENDA_PROPS = ['mercado', 'ayuda', 'aviso', 'dialogo'];
 
-	// Tienda: vista compacta de la propiedad mercado (antes ventas+servicios).
-	const TIENDA_PROP = 'mercado';
 
 	let feed: Post[] = $state([]);
 	let loading = $state(true);
@@ -60,18 +53,10 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	// Propósito: ?prop=&q=&orden=&origen= filtran en el backend
 	// (buscarPostas); ?publicar=1 abre el modal (botón de la cabecera).
 	let fq = $derived(parseFeedQuery(page.url.searchParams));
-	// Propósito: la pestaña Tienda equivale a la propiedad mercado.
-	let esTienda = $derived(fq.prop === TIENDA_PROP);
 	let nFiltros = $derived(contarFiltros(fq));
 	let hayFiltros = $derived(nFiltros > 0);
 	// Propósito: clave del último filtro que disparó carga (ver $effect de carga).
 	let filterKey = $state('');
-
-	// Propósito: toggle de propiedad desde el menú (elegir la activa vuelve a Todas).
-	const elegirProp = (slug: string | null): void => {
-		if (slug === null || fq.prop === slug) irFeed({ prop: undefined });
-		else irFeed({ prop: slug });
-	};
 
 	$effect(() => {
 		// Propósito: recarga solo cuando cambian los filtros/orden reales;
@@ -188,6 +173,7 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	// colapsar no navegan ni recargan la lista; al colapsar se vuelve
 	// al punto previo a expandir.
 	let postExpandido = $derived(page.url.searchParams.get('post'));
+	let postModal = $state<string | null>(null);
 	let yPrevio = $state<number | null>(null);
 
 	// Propósito: expande inline en el lugar (POST-10): setea ?post= sin
@@ -273,11 +259,6 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 					buttonLabel="Filtros del feed"
 					icon="SlidersHorizontal"
 					items={[
-						{ label: 'Propiedad: Todas', icon: !fq.prop ? 'Check' as const : undefined, action: () => elegirProp(null) },
-						{ label: 'Propiedad: Mercado', icon: fq.prop === 'mercado' ? 'Check' as const : undefined, action: () => elegirProp('mercado') },
-						{ label: 'Propiedad: Ayuda', icon: fq.prop === 'ayuda' ? 'Check' as const : undefined, action: () => elegirProp('ayuda') },
-						{ label: 'Propiedad: Aviso', icon: fq.prop === 'aviso' ? 'Check' as const : undefined, action: () => elegirProp('aviso') },
-						{ label: 'Propiedad: Diálogo', icon: fq.prop === 'dialogo' ? 'Check' as const : undefined, action: () => elegirProp('dialogo') },
 						{ label: 'Orden: Más nuevas', icon: fq.orden === 'nuevas' ? 'Check' as const : undefined, action: () => irFeed({ orden: 'nuevas' }) },
 						{ label: 'Orden: Vencen pronto', icon: fq.orden === 'vencen-pronto' ? 'Check' as const : undefined, action: () => irFeed({ orden: 'vencen-pronto' }) }
 					]}
@@ -345,19 +326,6 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 					onreintentar={() => cargarFeed(true)}
 				>
 					{#snippet children()}
-						{#if esTienda}
-							<div class="tienda-grid">
-								{#each feed as p (p.id)}
-									<div data-post-id={p.id}>
-										{#if postExpandido === p.id}
-											<PostExpandido postId={p.id} onClose={colapsar} onChange={() => cargarFeed(true)} />
-										{:else}
-											<TiendaCard post={p} />
-										{/if}
-									</div>
-								{/each}
-							</div>
-						{:else}
 						{#if postExpandido && !feed.some((p) => p.id === postExpandido)}
 							<div class="mb-4" data-post-id={postExpandido}>
 								<PostExpandido postId={postExpandido} onClose={colapsar} onChange={() => cargarFeed(true)} />
@@ -372,12 +340,12 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 											<PostExpandido postId={p.id} onClose={colapsar} onChange={() => cargarFeed(true)} />
 										</div>
 									{:else}
-										<FeedCard post={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} />
+										<FeedCard post={p} onresolver={() => cargarFeed(true)} onguardar={() => trasGuardar(p.id)} onAbrirPost={(id) => (postModal = id)} />
 									{/if}
 								</article>
 							{/each}
 						</div>
-						{/if}
+						
 						<!-- BC -->
 						<div class="mt-6 text-center" aria-live="polite">
 							{#if fetchingMore}
@@ -395,14 +363,7 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 							{/if}
 							<div bind:this={centinela} aria-hidden="true" class="h-1"></div>
 						</div>
-						<!-- Leyenda discreta de la iconografía de propiedades (UI-52):
-						     el menú de filtros solo marca con Check, así que esta
-						     línea enseña qué significa cada icono. -->
-						<p class="leyenda-prop">
-							{#each LEYENDA_PROPS as p (p)}
-								<span class="leyenda-item" title={propertyLabel(p)}><Icon name={iconForProperty(p)} etiqueta={propertyLabel(p)} /> {propertyLabel(p).charAt(0) + propertyLabel(p).slice(1).toLowerCase()}</span>
-							{/each}
-						</p>
+
 					{/snippet}
 				</EstadoVista>
 			{/if}
@@ -413,6 +374,12 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 	<Modal bind:open={formAbierto} title="Nueva posta" onclose={cerrarForm}>
 		<PostForm onCreated={trasCrear} onCancel={cerrarForm} />
 	</Modal>
+
+	{#if postModal}
+		<Modal open title="Posta" onclose={() => (postModal = null)}>
+			<PostExpandido postId={postModal} onClose={() => (postModal = null)} onChange={() => cargarFeed(true)} />
+		</Modal>
+	{/if}
 
 	{#if mostrarArriba}
 		<button
@@ -454,28 +421,9 @@ MAIN OPERATION: Lee ?prop&q&orden&origen de la URL, pagina el feed y preserva el
 		content-visibility: auto;
 		contain-intrinsic-size: auto 480px;
 	}
-	.tienda-grid {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 12px;
-		padding: 16px;
-	}
+
 	/* Leyenda discreta de iconos de propiedad (UI-52): una sola línea. */
-	.leyenda-prop {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: center;
-		gap: 0.4rem 1rem;
-		margin: 1rem 0 0;
-		font-size: var(--font-caption);
-		color: var(--color-ink-600);
-	}
-	.leyenda-item {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-	}
+
 	@media (max-width: 1279px) {
 		.sugerencias-movil { display: block; }
 	}

@@ -12,7 +12,7 @@ import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import * as v from 'valibot';
 import { PhotoUrlSchema, CURRENCIES, POST_LIMITS, MESSAGE_LIMITS, fieldError, REPORT_STATUS, REPORT_REASON, REPORT_OBJECT, REPORT_LIMITS, RESPONSE_TYPES, isResponseType, isCategoryVerb, isPropertyVerb, isPropiedad, isResponseAmount, type ResponseType, type ReportStatus, type ReportReason, type ReportObject } from '../../../contracts/index.ts';
-import { categories, groups, templates, postInteractions, postItems, postMessages, postViews, posts, reports, roles, userAttributes, users, type InteractionType } from '../../../schema.ts';
+import { categories, groups, messageReactions, templates, postInteractions, postItems, postMessages, postViews, posts, reports, roles, userAttributes, users, type InteractionType } from '../../../schema.ts';
 import { validateBody, editWithDeadline, deleteOwn } from '../../../api/modules/social/index.ts';
 export { RESPONSE_TYPES, isResponseType, isCategoryVerb, isPropertyVerb, isResponseAmount } from '../../../contracts/index.ts';
 import { userOf } from '../../middleware/auth.ts';
@@ -389,6 +389,59 @@ export const tieneRol = async (userId: string, rol: string): Promise<boolean> =>
 		.where(eq(users.id, userId));
 	return rows.some((r) => r.name === rol);
 }
+
+/** Mensaje visible (no borrado) por id. */
+export const mensajeVisible = async (id: string) => {
+	const rows = await orm()
+		.select({ id: postMessages.id, contextType: postMessages.contextType, contextId: postMessages.contextId, authorId: postMessages.authorId })
+		.from(postMessages)
+		.where(and(eq(postMessages.id, id), eq(postMessages.deleted, false)));
+	return rows[0] ?? null;
+};
+
+/** Agrega reacción a un mensaje (idempotente: true si se creó). */
+export const reactMensaje = async (userId: string, mensajeId: string, emoji: string): Promise<boolean> => {
+	try {
+		await orm().insert(messageReactions).values({ messageId: mensajeId, userId, emoji });
+		return true;
+	} catch {
+		return false;
+	}
+};
+
+/** Quita reacción a un mensaje (idempotente). */
+export const unreactMensaje = async (userId: string, mensajeId: string, emoji: string): Promise<void> => {
+	await orm()
+		.delete(messageReactions)
+		.where(
+			and(
+				eq(messageReactions.messageId, mensajeId),
+				eq(messageReactions.userId, userId),
+				eq(messageReactions.emoji, emoji)
+			)
+		);
+};
+
+/** Conteos de reacciones de un mensaje. */
+export const countsMensaje = async (mensajeId: string): Promise<Record<string, number>> => {
+	const rows = await orm()
+		.select({ emoji: messageReactions.emoji, total: sql<string>`COUNT(*)`.as('total') })
+		.from(messageReactions)
+		.where(eq(messageReactions.messageId, mensajeId))
+		.groupBy(messageReactions.emoji);
+	const out: Record<string, number> = {};
+	for (const r of rows) out[r.emoji] = Number(r.total);
+	return out;
+};
+
+/** Emojis propios en un mensaje. */
+export const mineMensaje = async (userId: string, mensajeId: string): Promise<string[]> => {
+	const rows = await orm()
+		.select({ emoji: messageReactions.emoji })
+		.from(messageReactions)
+		.where(and(eq(messageReactions.messageId, mensajeId), eq(messageReactions.userId, userId)));
+	return rows.map((r) => r.emoji);
+};
 
 // ---- visto realista solo para el autor (POST-16) ----
 

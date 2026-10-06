@@ -923,3 +923,8 @@ code {
  * se declara el esquema para que el navegador no fuerce un modo oscuro
  * automático sobre formularios y scrollbars) y zoom de texto 200 %:
  * el layout usa unidades relativas y flex-wrap, sin anchos fijos en px. */
+
+/* Botones con mano: Tailwind no la pone por defecto. */
+button:not(:disabled) {
+	cursor: pointer;
+}

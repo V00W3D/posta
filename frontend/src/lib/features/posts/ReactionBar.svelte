@@ -26,13 +26,14 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 
 	type Props = {
 		postId?: string | null;
+		cargarDetalle?: ((id: string) => Promise<{ reactors?: Record<string, { username: string; created_at: string }[]> | null }>) | null;
 		counts?: Record<string, number>;
 		myReacts?: string[];
 		reactors?: Record<string, { username: string; created_at: string }[]> | null;
 		onToggle?: (emoji: string) => void;
 	};
 
-	let { postId = null, counts = {}, myReacts = [], reactors = null, onToggle }: Props = $props();
+	let { postId = null, cargarDetalle = null, counts = {}, myReacts = [], reactors = null, onToggle }: Props = $props();
 
 	// Propósito: el popup muestra una sola regla simple — los 5 primeros de
 	// la lista cerrada (frecuencia global fija, orden canónico del contrato).
@@ -68,7 +69,7 @@ MAIN OPERATION: Abre popup (click, hold 400ms o teclado) y delega el toggle de c
 		detalle = null;
 		if (!postId) return;
 		try {
-			const r = await reactionsApi.reactors(postId);
+			const r = cargarDetalle ? await cargarDetalle(postId) : await reactionsApi.reactors(postId);
 			detalle = r.reactors ?? null;
 		} catch {
 			detallePrivado = true;
