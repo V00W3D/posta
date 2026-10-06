@@ -82,8 +82,10 @@ MAIN OPERATION: Dibuja columnas, filas o torta desde los conteos del frontend
 </script>
 
 <section aria-label="Métricas del post" class="metricas">
+	{#if total === 0}
+		<p class="vacio">Sin actividad todavía.</p>
+	{:else}
 	<div class="grupo" role="group" aria-label="Qué métricas ver">
-		<span class="rotulo" aria-hidden="true">Qué</span>
 		{#each OPTIONS as op (op.key)}
 			<button
 				type="button"
@@ -96,7 +98,6 @@ MAIN OPERATION: Dibuja columnas, filas o torta desde los conteos del frontend
 		{/each}
 	</div>
 	<div class="grupo" role="group" aria-label="Cómo verlo">
-		<span class="rotulo" aria-hidden="true">Cómo</span>
 		{#each MODES as m (m.key)}
 			<button
 				type="button"
@@ -112,11 +113,7 @@ MAIN OPERATION: Dibuja columnas, filas o torta desde los conteos del frontend
 		<p class="aviso" role="status">{notice}</p>
 	{/if}
 
-	{#if total === 0}
-		<p class="vacio">
-			Todavía sin actividad: reacciones, comentarios, vistos y adhesiones en cero.
-		</p>
-	{:else if mode === 'pie'}
+	{#if mode === 'pie'}
 		<svg viewBox="0 0 200 200" role="img" aria-label={summary} class="lienzo">
 			{#each slices as s, i (s.key)}
 				<path
@@ -165,6 +162,7 @@ MAIN OPERATION: Dibuja columnas, filas o torta desde los conteos del frontend
 			{/each}
 		</tbody>
 	</table>
+	{/if}
 </section>
 
 <style>
@@ -179,14 +177,9 @@ MAIN OPERATION: Dibuja columnas, filas o torta desde los conteos del frontend
 		align-items: center;
 		gap: 0.375rem;
 	}
-	.rotulo {
-		font-size: var(--font-caption);
-		color: var(--color-ink-600);
-		margin-right: 0.25rem;
-	}
 	.pastilla {
-		min-height: 44px;
-		padding: 0 0.75rem;
+		min-height: 36px;
+		padding: 0 0.625rem;
 		border: 1px solid var(--color-ink-300);
 		background: var(--color-paper);
 		color: var(--color-ink-700);
