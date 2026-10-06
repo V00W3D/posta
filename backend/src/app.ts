@@ -5,15 +5,13 @@
 
 import { log } from './api/telemetry.ts';
 import { Hono } from 'hono';
-import { serveStatic } from 'hono/bun';
 import { cors } from 'hono/cors';
 import { timeout } from 'hono/timeout';
 // Borde único de errores (onError + notFound de Hono): vive en api/errors.
 import { handleError, handleNotFound } from './api/errors/on-error.ts';
 import { apiOpenApi } from './api/openapi.ts';
 import { mountApi } from './api/index.ts';
-import { DOCS_CSP, docsHtml, resolveScalarBundle } from './api/docs.ts';
-import { loadConfig, isCorsOpen, env } from './env.ts';
+import { loadConfig, isCorsOpen } from './env.ts';
 import { apiOpenApi as openApiDoc } from './api/openapi.ts';
 
 
@@ -77,28 +75,11 @@ export const createApp = (): Hono<{ Variables: { requestId: string } }> => {
 		c.header('Cache-Control', 'no-store');
 		return c.json(openApiDoc() as object);
 	});
-	// Docs vivas generadas de los contratos (api/*), visibles en Scalar.
+	// Spec JSON generada de los contratos (sin UI).
 	app.get('/api-openapi.json', (c) => {
 		c.header('Cache-Control', 'no-store');
 		return c.json(apiOpenApi() as object);
 	});
-	// Referencia Scalar desde el mismo origen (sin CDN): HTML + bundle ESM local.
-	const scalarFile = Bun.file(resolveScalarBundle());
-	const scalarStaticDir = resolveScalarBundle().replace(/standalone\.esm\.js$/, '');
-	app.get('/docs/scalar.js', async (c) => {
-		c.header('Content-Type', 'text/javascript; charset=utf-8');
-		c.header('Cache-Control', 'public, max-age=31536000, immutable');
-		return c.body(await scalarFile.arrayBuffer());
-	});
-	// Trozos diferidos del bundle (import dinámico de standalone.esm.js).
-	app.use('/docs/chunks/*', serveStatic({ root: scalarStaticDir, rewriteRequestPath: (p) => p.replace(/^\/docs\//, '/') }));
-	app.get('/docs', (c) => {
-		c.header('Content-Type', 'text/html; charset=utf-8');
-		c.header('Content-Security-Policy', DOCS_CSP);
-		c.header('Cache-Control', 'no-store');
-		return c.html(docsHtml(env.BUN_MODE === 'prod'));
-	});
-
 	app.notFound(handleNotFound);
 
 	// Borde único de errores: vive en api/errors (onError + notFound de Hono).

@@ -266,8 +266,7 @@ export const apiOpenApi = (): Record<string, unknown> => {
 	});
 	const paths: Record<string, unknown> = {
 		'/openapi.json': staticDoc('Spec OpenAPI', 'Especificación OpenAPI generada desde los contratos.'),
-		'/api-openapi.json': staticDoc('Spec OpenAPI generada', 'Alias de /openapi.json: la misma especificación.'),
-		'/docs': staticDoc('Scalar docs', 'Documentación interactiva Scalar de la API.')
+		'/api-openapi.json': staticDoc('Spec OpenAPI generada', 'Alias de /openapi.json: la misma especificación.')
 	};
 	for (const { contract } of apiRoutes) {
 		// OpenAPI nombra params {id}; los contratos usan :id de Hono.
