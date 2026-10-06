@@ -80,20 +80,21 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 </script>
 
 <li
-	class="group flex w-full min-w-0 items-end justify-start gap-2"
+	class="group w-fit min-w-0 max-w-[85%]" 
 	style={indentPx > 0 ? `padding-left: ${indentPx}px` : undefined}
 	data-message-id={m.id}
 	data-author={m.author_id}
 	data-depth={depth}
 >
+	<div class="flex min-w-0 items-start justify-start gap-2">
 	<span
-			class="flex h-6 w-6 shrink-0 items-center justify-center bg-ink-200 text-caption font-semibold text-ink-700"
+			class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center bg-ink-200 text-caption font-semibold text-ink-700"
 			aria-hidden="true"
 		>
 			{(etiqueta.slice(0, 1) ?? '?').toUpperCase()}
 		</span>
 	<div
-		class="min-w-0 max-w-[85%] shrink border border-ink-200 px-3 py-2 {propio
+		class="min-w-0 w-fit border border-ink-200 px-2.5 py-1.5 {propio
 			? 'border-transparent bg-ink-100 text-ink-900'
 			: 'bg-paper text-ink-900'}"
 	>
@@ -135,7 +136,9 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 				</button>
 			</div>
 		{/if}
-		<div class="acciones mt-1 flex items-center justify-end gap-1">
+	</div>
+	</div>
+	<div class="acciones mt-0.5 flex items-center justify-end gap-0.5">
 			<button
 				type="button"
 				class="accion"
@@ -174,7 +177,6 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 					<Icon name="Flag" tamano={16} decorativo />
 				</button>
 			{/if}
-		</div>
 	</div>
 </li>
 
@@ -183,8 +185,8 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		min-width: 32px;
-		min-height: 32px;
+		min-width: 28px;
+		min-height: 28px;
 		color: var(--color-ink-600);
 	}
 	.accion:hover {
