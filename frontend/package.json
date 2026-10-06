@@ -8,13 +8,9 @@
 		"build": "vite build",
 		"preview": "vite preview --port 1420",
 		"prepare": "svelte-kit sync || echo ''",
-		"e2e:smoke": "bun e2e/world.smoke.ts",
 		"check": "svelte-check-native --tsconfig ./tsconfig.json",
 		"lint": "oxlint --deny import/no-cycle src static",
-		"verify": "bun run check && bun run lint && bun run build",
-		"carpeta:diagramas": "bun scripts/carpeta-diagramas.ts",
-		"carpeta:pdf": "bun scripts/carpeta-pdf.ts",
-		"carpeta:verificar": "bun scripts/verificar-carpeta.ts"
+		"verify": "bun run check && bun run lint && bun run build"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-static": "^3.0.10",
