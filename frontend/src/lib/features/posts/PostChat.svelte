@@ -428,10 +428,14 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 							reportedMessage = n.message.id;
 							reportRef?.abrir();
 						}}
-					/>
-					{#if n.children.length > 0 && !collapsed}
-						{@render rama(n.children)}
-					{/if}
+										>
+						{#if n.children.length > 0 && !collapsed}
+							<ol class="hilo" aria-label="Respuestas">
+								{@render rama(n.children)}
+							</ol>
+						{/if}
+					</PostChatMessage>
+
 				{:else}
 					<li class="text-body text-ink-600">Todavía no hay mensajes. Rompé el hielo.</li>
 				{/each}
@@ -462,3 +466,14 @@ MAIN OPERATION: Lista, envía y refresca mensajes; delega encuentro y burbuja
 	 />
 	{/if}
 </section>
+
+<style>
+	.hilo {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		margin: 0.5rem 0 0 11px;
+		padding-left: 13px;
+		border-left: 2px solid var(--color-ink-200);
+	}
+</style>

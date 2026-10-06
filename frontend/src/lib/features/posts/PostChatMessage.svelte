@@ -20,6 +20,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 
 	type Props = {
 		m: PostMessage;
+		children?: import('svelte').Snippet;
 		editando: boolean;
 		editText: string;
 		/** Profundidad lógica del hilo (la sangría se topa sola). */
@@ -54,7 +55,8 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 		onreportar,
 		onresponder = () => {},
 		ontoggle = () => {},
-		onreintentar = () => {}
+		onreintentar = () => {},
+		children
 	}: Props = $props();
 
 	// Propósito: propio → "Vos", ajeno → "La otra persona" (sin username).
@@ -81,7 +83,6 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 
 <li
 	class="group w-fit min-w-0 max-w-[85%]" 
-	style={indentPx > 0 ? `padding-left: ${indentPx}px` : undefined}
 	data-message-id={m.id}
 	data-author={m.author_id}
 	data-depth={depth}
@@ -150,12 +151,13 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 			{#if childCount > 0}
 				<button
 					type="button"
-					class="accion"
+					class="accion ancha"
 					aria-expanded={collapsed ? 'false' : 'true'}
 					aria-label={collapsed ? `Mostrar ${childCount} respuestas` : 'Ocultar respuestas'}
 					onclick={ontoggle}
 				>
 					<Icon name={collapsed ? 'ChevronDown' : 'ChevronUp'} tamano={16} decorativo />
+					<span class="conteo">{childCount === 1 ? '1 respuesta' : `${childCount} respuestas`}</span>
 				</button>
 			{/if}
 			{#if propio}
@@ -178,6 +180,7 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 				</button>
 			{/if}
 	</div>
+	{@render children?.()}
 </li>
 
 <style>
@@ -191,6 +194,12 @@ MAIN OPERATION: Renderiza la burbuja con sangría con tope; edita/borra/responde
 	}
 	.accion:hover {
 		color: var(--color-ink-900);
+	}
+	.accion.ancha {
+		gap: 0.25rem;
+		padding: 0 0.4rem;
+		font-size: var(--font-caption);
+		color: var(--color-ink-700);
 	}
 	.acciones {
 		opacity: 0;
